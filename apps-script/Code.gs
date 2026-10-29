@@ -14,7 +14,7 @@ function gh(path) {
 }
 
 function fail(d, msg) {
-  GmailApp.sendEmail(Session.getActiveUser().getEmail(), '[失敗] Podcast 收斂 ' + d, msg);
+  MailApp.sendEmail(Session.getActiveUser().getEmail(), '[失敗] Podcast 收斂 ' + d, msg);
 }
 
 // 時間觸發器呼叫這個
@@ -60,7 +60,7 @@ function run(d) {
       + '<div style="font-size:13px;color:#ff7a45;font-weight:700">今天帶走 ' + s.takeaways.length + ' 件事</div>' + li
       + '<p style="font-size:13px;color:#7a869a;margin-top:16px">完整 PDF 在附件' + (s.pages ? '（' + s.pages + ' 頁）' : '') + '，也已存到 Drive「Podcast 收斂」資料夾。資訊整理，不是買賣建議。</p></div>';
     const text = s.headline + '\n\n' + s.takeaways.map((t, i) => (i + 1) + '. ' + t).join('\n') + '\n\n完整 PDF 在附件。';
-    GmailApp.sendEmail(Session.getActiveUser().getEmail(), s.subject, text, { htmlBody: html, attachments: [blob], name: 'Podcast 收斂' });
+    MailApp.sendEmail(Session.getActiveUser().getEmail(), s.subject, text, { htmlBody: html, attachments: [blob], name: 'Podcast 收斂' });
   } catch (e) {
     fail(d, '執行錯誤：' + (e && e.stack || e));
   }
