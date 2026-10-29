@@ -5,12 +5,10 @@
 ## 每日流程
 
 ```
-09:00  Claude 雲端排程「每日 Podcast 收斂」（claude.ai routine，約 5–10 分鐘）
-       1. 收集近 7 天科技／AI、投資 Podcast 新集數，查證、收斂成一期
+08:30  Claude 雲端排程「每日 Podcast 收斂（GitHub）」（claude.ai routine，掛著這個 repo，約 3–10 分鐘）
+       1. 收集近 7 天科技／AI、投資 Podcast 新集數（跳過 state/covered.json），查證、收斂成一期
        2. 用 tool/make_pdf.js + pdf.css 產生 PDF
-       3. 傳 PDF 到 Claude App
-       4. 推 issues/DATE/podcast.pdf + summary.json 到這個 repo（09:30 前）
-       5. 更新 Artifact 頁面與完整筆記
+       3. 推 issues/DATE/（podcast.pdf、summary.json、issue.html）、notes/DATE.md、更新 state/covered.json
          ↓
 09:30  Google Apps Script `daily`（觸發時間落在 09:30–10:00 之間）
        1. 用 GitHub API 抓今天的 podcast.pdf 與 summary.json（還沒推上來就每 15 分鐘重試，最多 4 次）
@@ -21,7 +19,7 @@
 ```
 
 任何一步失敗：
-- 雲端排程失敗 → Claude 寄「[失敗] Podcast 收斂 MM/DD」，並在 Claude App 通知。
+- 雲端排程失敗 → Claude 寄「[失敗] Podcast 收斂 MM/DD」（推不上 GitHub 時信裡附今天一句話＋帶走 3 件事）。
 - Apps Script 抓不到檔案或出錯 → 寄「[失敗] Podcast 收斂 DATE」，內文寫原因（例如 HTTP 404 代表雲端沒推上來）。
 
 ## 結構
@@ -29,7 +27,11 @@
 ```
 issues/DATE/podcast.pdf     當期 PDF（390×693，一頁一張卡）
 issues/DATE/summary.json    信件內容（見下）
+issues/DATE/issue.html      當期 HTML 片段
+notes/DATE.md               完整筆記
+state/covered.json          已收過的集數（排程每天更新）
 tool/make_pdf.js, pdf.css   產生 PDF：node make_pdf.js issue.html pdf.css out.pdf
+tool/issue-template.html    版面範本
 apps-script/Code.gs         貼在 script.google.com 的程式（正本）
 ```
 
@@ -49,11 +51,12 @@ apps-script/Code.gs         貼在 script.google.com 的程式（正本）
 
 | 元件 | 位置 | 備註 |
 |---|---|---|
-| 雲端排程 | claude.ai → Code → Routines「每日 Podcast 收斂」 | 每天 09:00 台北時間，需要 Claude GitHub App 能存取這個 repo |
+| 雲端排程 | claude.ai → Code → Routines「每日 Podcast 收斂（GitHub）」trig_01SWDjN5zW9Jxp8MiEWVJ7sr | 每天 08:30 台北時間；repo 設為來源，靠 Claude GitHub App 推檔 |
+| 舊排程（已停用） | Claude App 排程任務「每日 Podcast 收斂」 | 會傳 PDF 到 Claude App、更新 Artifact，但推不了 GitHub |
 | Apps Script | script.google.com「Podcast 收斂」 | 觸發器 `daily`，每天 09:30–10:00 |
 | GitHub token | Apps Script → 專案設定 → 指令碼屬性 `GITHUB_TOKEN` | fine-grained，只對這個 repo 有 Contents: Read-only，**每年要換新** |
 | Drive 資料夾 | 「Podcast 收斂」 | folder ID `12uhMlol10Gg0YlNbYUhUibKftuNVqhbl` |
-| Artifact 頁面 | https://claude.ai/artifact/4gr2DV9bWZpbp3LdrZpEXy | 每期內容、完整筆記、已收集數清單 |
+| Artifact 頁面 | https://claude.ai/artifact/4gr2DV9bWZpbp3LdrZpEXy | 只有到 10/29 的舊期數（新排程不更新） |
 
 ## Apps Script 重新設定（換電腦或重建時）
 
@@ -75,5 +78,5 @@ apps-script/Code.gs         貼在 script.google.com 的程式（正本）
 ## 維護
 
 - **token 到期**（建立後一年）：重做「重新設定」第 1 步，更新指令碼屬性即可，程式不用改。
-- 要暫停：claude.ai 停用 routine，並在 Apps Script 觸發條件頁刪掉 `daily`。
+- 要暫停：claude.ai 停用 routine「每日 Podcast 收斂（GitHub）」，並在 Apps Script 觸發條件頁刪掉 `daily`。
 - 重寄某一天：Apps Script 裡把 `testSample` 的日期改成那天再執行。
