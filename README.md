@@ -33,6 +33,7 @@ state/covered.json          已收過的集數（排程每天更新）
 tool/make_pdf.js, pdf.css   產生 PDF：node make_pdf.js issue.html pdf.css out.pdf
 tool/issue-template.html    版面範本
 apps-script/Code.gs         貼在 script.google.com 的程式（正本）
+routine/                    雲端排程任務的設定與指令全文（見 routine/README.md）
 ```
 
 `summary.json`：
