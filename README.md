@@ -13,7 +13,7 @@
        5. 更新 Artifact 頁面與完整筆記
          ↓
 09:30  Google Apps Script `daily`（觸發時間落在 09:30–10:00 之間）
-       1. 用 GitHub API 抓今天的 podcast.pdf 與 summary.json
+       1. 用 GitHub API 抓今天的 podcast.pdf 與 summary.json（還沒推上來就每 15 分鐘重試，最多 4 次）
        2. 存到 Drive「Podcast 收斂」資料夾：Podcast收斂_DATE.pdf（同名舊檔丟垃圾桶）
        3. 用 Gmail API 寄信給自己：主旨、今天一句話、帶走 3 件事，PDF 當附件
          ↓

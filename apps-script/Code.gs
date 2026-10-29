@@ -60,21 +60,39 @@ function fail(d, msg) {
   send('[失敗] Podcast 收斂 ' + d, msg);
 }
 
+const RETRY_MINUTES = 15;
+const MAX_RETRIES = 4;
+
 // 時間觸發器呼叫這個
 function daily() {
-  run(Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'));
+  run(Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'), true);
+}
+
+// 由 daily 排的一次性重試
+function retry() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'retry').forEach(t => ScriptApp.deleteTrigger(t));
+  daily();
 }
 
 // 手動測試用：跑 10/29 的範例
 function testSample() {
-  run('2026-10-29');
+  run('2026-10-29', false);
 }
 
-function run(d) {
+function run(d, canRetry) {
   try {
     const pdfRes = gh('issues/' + d + '/podcast.pdf');
     if (pdfRes.getResponseCode() !== 200) {
-      return fail(d, '找不到今天的 PDF（HTTP ' + pdfRes.getResponseCode() + '）。雲端排程可能沒有推上 GitHub。');
+      // 雲端排程可能還沒推上來：每 15 分鐘再試，最多 4 次
+      const props = PropertiesService.getScriptProperties();
+      const key = 'retries_' + d;
+      const n = Number(props.getProperty(key) || 0);
+      if (canRetry && pdfRes.getResponseCode() === 404 && n < MAX_RETRIES) {
+        props.setProperty(key, String(n + 1));
+        ScriptApp.newTrigger('retry').timeBased().after(RETRY_MINUTES * 60 * 1000).create();
+        return;
+      }
+      return fail(d, '找不到今天的 PDF（HTTP ' + pdfRes.getResponseCode() + '，已重試 ' + n + ' 次）。雲端排程可能沒有推上 GitHub。');
     }
     const sumRes = gh('issues/' + d + '/summary.json');
     if (sumRes.getResponseCode() !== 200) {
