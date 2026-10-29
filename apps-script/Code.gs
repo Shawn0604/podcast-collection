@@ -1,5 +1,6 @@
 // Podcast 收斂：每天從 GitHub 抓當天 PDF，存 Drive 並寄到 Gmail（附件）。
 // GITHUB_TOKEN 放在「專案設定 → 指令碼屬性」，不要寫進程式碼。
+// 需要在左側「服務」加入 Gmail API（GmailApp/MailApp 會把主旨的 emoji 變亂碼）。
 const REPO = 'Shawn0604/podcast-collection';
 const FOLDER_ID = '12uhMlol10Gg0YlNbYUhUibKftuNVqhbl';
 const TZ = 'Asia/Taipei';
@@ -13,8 +14,50 @@ function gh(path) {
   });
 }
 
+// 用 Gmail API 寄 UTF-8 信，主旨與寄件人名稱用 RFC 2047 編碼
+function send(subject, text, html, blob) {
+  const me = Session.getActiveUser().getEmail();
+  const enc = s => '=?UTF-8?B?' + Utilities.base64Encode(s, Utilities.Charset.UTF_8) + '?=';
+  const b64 = s => Utilities.base64Encode(s, Utilities.Charset.UTF_8).replace(/.{76}/g, '$&\r\n');
+  const mix = 'mix' + Utilities.getUuid(), alt = 'alt' + Utilities.getUuid();
+  const lines = [
+    'From: ' + enc('Podcast 收斂') + ' <' + me + '>',
+    'To: ' + me,
+    'Subject: ' + enc(subject),
+    'MIME-Version: 1.0',
+    'Content-Type: multipart/mixed; boundary="' + mix + '"',
+    '',
+    '--' + mix,
+    'Content-Type: multipart/alternative; boundary="' + alt + '"',
+    '',
+    '--' + alt,
+    'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    b64(text),
+    '--' + alt,
+    'Content-Type: text/html; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    b64(html || text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>')),
+    '--' + alt + '--',
+  ];
+  if (blob) {
+    lines.push(
+      '--' + mix,
+      'Content-Type: application/pdf; name="' + enc(blob.getName()) + '"',
+      'Content-Disposition: attachment; filename="' + enc(blob.getName()) + '"',
+      'Content-Transfer-Encoding: base64',
+      '',
+      Utilities.base64Encode(blob.getBytes()).replace(/.{76}/g, '$&\r\n'));
+  }
+  lines.push('--' + mix + '--');
+  const raw = Utilities.base64EncodeWebSafe(lines.join('\r\n'), Utilities.Charset.UTF_8);
+  Gmail.Users.Messages.send({ raw: raw }, 'me');
+}
+
 function fail(d, msg) {
-  MailApp.sendEmail(Session.getActiveUser().getEmail(), '[失敗] Podcast 收斂 ' + d, msg);
+  send('[失敗] Podcast 收斂 ' + d, msg);
 }
 
 // 時間觸發器呼叫這個
@@ -60,9 +103,10 @@ function run(d) {
       + '<div style="font-size:13px;color:#ff7a45;font-weight:700">今天帶走 ' + s.takeaways.length + ' 件事</div>' + li
       + '<p style="font-size:13px;color:#7a869a;margin-top:16px">完整 PDF 在附件' + (s.pages ? '（' + s.pages + ' 頁）' : '') + '，也已存到 Drive「Podcast 收斂」資料夾。資訊整理，不是買賣建議。</p></div>';
     const text = s.headline + '\n\n' + s.takeaways.map((t, i) => (i + 1) + '. ' + t).join('\n') + '\n\n完整 PDF 在附件。';
-    MailApp.sendEmail(Session.getActiveUser().getEmail(), s.subject, text, { htmlBody: html, attachments: [blob], name: 'Podcast 收斂' });
+    send(s.subject, text, html, blob);
   } catch (e) {
-    fail(d, '執行錯誤：' + (e && e.stack || e));
+    try { fail(d, '執行錯誤：' + (e && e.stack || e)); }
+    catch (e2) { MailApp.sendEmail(Session.getActiveUser().getEmail(), '[失敗] Podcast 收斂 ' + d, '執行錯誤：' + e + '\n寄信也失敗：' + e2); }
   }
 }
 
