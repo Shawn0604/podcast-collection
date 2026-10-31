@@ -4,8 +4,8 @@ title: 資本支出的口徑：融資租賃與營業租賃
 kind: 概念
 domains: [商業, 金融, 雲端運算]
 first_seen: 2026-10-31
-last_updated: 2026-10-31
-related: [free-cash-flow, ai-datacenter-capex]
+last_updated: 2026-11-01
+related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-inflation-rba]
 ---
 
 # 資本支出的口徑：融資租賃與營業租賃
@@ -31,6 +31,8 @@ Microsoft 2026 年曆年資本支出指引從約 1,900 億美元降到約 1,750 
 ## 跨領域關聯
 - [[free-cash-flow]]：營業租賃租金壓低營業現金流，資本支出變小但 FCF 不一定變好。
 - [[ai-datacenter-capex]]：資本支出指引的數字取決於會計口徑。
+- [[gpu-compute-pricing]]：大廠改用營業租賃租機房／算力，建設成本變成出租方的長約收入；出租方若靠高殖利率債融資，風險落在中間層（推論，週複習 2026-11-01）
+- [[australia-inflation-rba]]：兩者都是換口徑看數字：央行去掉汽油用截尾平均看趨勢，投資人要把營業租賃加回才能比較各家資本支出（推論，週複習 2026-11-01）
 
 ## 待釐清
 - Q1 FY27 資本支出指引 500 億美元，需用法說會逐字稿重新確認。
@@ -48,3 +50,4 @@ Microsoft 2026 年曆年資本支出指引從約 1,900 億美元降到約 1,750 
 ## 更新紀錄
 - 2026-10-31：新建（來自 issues/2026-10-31）
 - 2026-10-31：v4 重新產出：3,291 億租約改引 10-K 報導 [S6]、補 Hood「很小的好處」、500 億指引標待確認（來自 issues/2026-10-31）
+- 2026-11-01：週複習：列為本週概念 ②；新增與 gpu-compute-pricing、australia-inflation-rba 的雙向關聯（來自 weekly/2026-11-01）

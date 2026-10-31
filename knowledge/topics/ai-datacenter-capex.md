@@ -4,8 +4,8 @@ title: AI 資料中心建置成本與資本支出
 kind: 概念
 domains: [AI, 半導體, 能源, 雲端運算]
 first_seen: 2026-10-29
-last_updated: 2026-10-31
-related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflation-rates, enterprise-ai-diffusion, capex-lease-accounting]
+last_updated: 2026-11-01
+related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflation-rates, enterprise-ai-diffusion, capex-lease-accounting, australia-inflation-rba]
 ---
 
 # AI 資料中心建置成本與資本支出
@@ -43,6 +43,7 @@ related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflatio
 - [[oil-shock-inflation-rates]]：油價→通膨→利率，決定發債蓋機房的成本。
 - [[enterprise-ai-diffusion]]：企業端導入速度決定 capex 多快回收。
 - [[capex-lease-accounting]]：資本支出的數字取決於租約怎麼分類，跨公司比較要先統一口徑（2026-10-31）。
+- [[australia-inflation-rba]]：CommBank 把 AI 投資潮列為推高澳洲物價的原因之一（觀點）；機房建設不只受利率影響，也推升通膨（推論，週複習 2026-11-01）
 
 ## 待釐清
 - Altman 的 $70B 是五年 TCO，Patel $60B 是建置成本，口徑不同，不能直接比。
@@ -63,3 +64,4 @@ related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflatio
 - 2026-10-31：建檔（整理自 issues/2026-10-29、2026-10-30 的 Patel／Altman 數字）；補上 Alphabet、Amazon Q3 資本支出與自由現金流（來自 issues/2026-10-31）
 - 2026-10-31：週複習：釐清「TCO vs 建置成本」為本週概念 ③，串起 10/30 Altman 與 10/31 財報（來自 weekly/2026-10-31）
 - 2026-10-31：v3 重新產出：補 Microsoft 使用年限調整與指引、Meta 2026 指引、SK hynix Q3 與長約（來自 issues/2026-10-31）
+- 2026-11-01：週複習：TCO 併入本週概念 ⑤；新增與 australia-inflation-rba 的雙向關聯（AI 投資潮推升通膨）（來自 weekly/2026-11-01）

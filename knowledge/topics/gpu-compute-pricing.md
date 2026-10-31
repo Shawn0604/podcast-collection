@@ -4,8 +4,8 @@ title: GPU 租金與 token 價格：算力中間層的利潤擠壓
 kind: 概念
 domains: [AI, 雲端運算, 金融]
 first_seen: 2026-10-30
-last_updated: 2026-10-31
-related: [ai-datacenter-capex, anthropic-ipo, oil-shock-inflation-rates, enterprise-ai-diffusion]
+last_updated: 2026-11-01
+related: [ai-datacenter-capex, anthropic-ipo, oil-shock-inflation-rates, enterprise-ai-diffusion, capex-lease-accounting]
 ---
 
 # GPU 租金與 token 價格
@@ -35,6 +35,7 @@ GPU 租金是每顆 GPU 每小時的租用價格（成本端）；token 價格�
 - [[anthropic-ipo]]：S-1 的毛利與算力承諾是這個擠壓的直接證據。
 - [[oil-shock-inflation-rates]]：GPU 租金成本含電力與融資；油價與利率同時高時，靠高殖利率債撐的 neocloud 最先受壓（推論，週複習 2026-10-31）
 - [[enterprise-ai-diffusion]]：企業卡在工作流導入，token 用量長得慢、價格又跌，中間層兩頭被夾（推論，週複習 2026-10-31）
+- [[capex-lease-accounting]]：大廠改用營業租賃租機房／算力，建設成本變成出租方的長約收入；出租方若靠高殖利率債融資，風險落在中間層（推論，週複習 2026-11-01）
 
 ## 待釐清
 - 15% 殖利率與 82–83% 毛利只來自二手摘要。
@@ -46,3 +47,4 @@ GPU 租金是每顆 GPU 每小時的租用價格（成本端）；token 價格�
 ## 更新紀錄
 - 2026-10-31：建檔（整理自 issues/2026-10-30、2026-10-31）
 - 2026-10-31：週複習：新增與 oil-shock-inflation-rates、enterprise-ai-diffusion 的雙向關聯（來自 weekly/2026-10-31）
+- 2026-11-01：週複習：GPU 租金併入本週概念 ⑤；新增與 capex-lease-accounting 的雙向關聯（來自 weekly/2026-11-01）

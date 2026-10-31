@@ -1,0 +1,232 @@
+{
+ "date": "2026-11-01",
+ "week": "2026-10-25～2026-10-31",
+ "sources": [
+  {
+   "id": 1,
+   "title": "An Interview with Palantir CTO Shyam Sankar About the AI Religious War",
+   "publisher": "Stratechery",
+   "date": "2026-10-29",
+   "url": "https://stratechery.com/2026/an-interview-with-palantir-cto-shyam-sankar-about-the-ai-religious-war/",
+   "type": "Podcast",
+   "supports": "概念 ⑥、Q7：企業單位是工作流、靠 AI 裁員的客戶幾乎沒達標、排產 2 週→不到 10 分鐘、benchmark 看不出自家流程價值（10/29）"
+  },
+  {
+   "id": 2,
+   "title": "Why Sam Altman is against a single…（Cheeky Pint 逐字稿）",
+   "publisher": "Cheeky Pint",
+   "date": "2026-10-29",
+   "url": "https://cheekypint.substack.com/p/why-sam-altman-is-against-a-single",
+   "type": "Podcast",
+   "supports": "概念 ⑤：1GW 五年 TCO 先抓 700 億美元、目標 200 億（10/30）"
+  },
+  {
+   "id": 3,
+   "title": "TMTB Podcast Intel: Sam Altman on…（含 Monetary Matters／Steve Hou 摘要）",
+   "publisher": "TMTB／Ethmos AI",
+   "date": "2026-10-29",
+   "url": "https://www.tmtbreakout.com/p/tmtb-podcast-intel-sam-altman-on",
+   "type": "專家分析",
+   "supports": "概念 ⑤、關聯 3、Q6：token 價格指數 5 月底起持平偏跌、CoreWeave 相關債殖利率最高約 15%（二手，10/30）"
+  },
+  {
+   "id": 4,
+   "title": "The IPO Buzz: Anthropic (ANT Proposed) Files its S-1",
+   "publisher": "IPOScoop",
+   "date": "2026-10-26",
+   "url": "https://www.iposcoop.com/the-ipo-buzz-anthropic-ant-proposed-files-its-s-1/",
+   "type": "新聞",
+   "supports": "事件 7、待追蹤 ③：10/26 申報 S-1、代號 ANT、12 個月營收 197 億美元、最快 11/9 那週路演（轉述 Bloomberg）"
+  },
+  {
+   "id": 5,
+   "title": "Federal Reserve issues FOMC statement (October 28, 2026)",
+   "publisher": "Federal Reserve",
+   "date": "2026-10-28",
+   "url": "https://federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm",
+   "type": "官方",
+   "supports": "事件 5、概念 ③、Q10：維持 3.75%–4.00%、10 比 2、兩票主張升息、「通膨仍偏高」（10/31）"
+  },
+  {
+   "id": 6,
+   "title": "Alphabet Announces Third Quarter 2026 Results (earnings release)",
+   "publisher": "Alphabet",
+   "date": "2026-10-28",
+   "url": "https://s206.q4cdn.com/479360582/files/doc_financials/2026/q3/2026q3-alphabet-earnings-release.pdf",
+   "type": "官方",
+   "supports": "事件 1、概念 ①、Q1：capex 514 億美元、當季 FCF −91 億美元（10/31）"
+  },
+  {
+   "id": 7,
+   "title": "Alphabet disappoints Wall Street despite record results, shares plunge over 8% and test $300",
+   "publisher": "XTB",
+   "date": "2026-10-28",
+   "url": "https://www.xtb.com/en/market-analysis/alphabet-disappoints-wall-street-despite-record-results-shares-plunge-over-8-and-test-300",
+   "type": "專家分析",
+   "supports": "事件 1：盤後跌約 8%、市場改看現金流（10/31）"
+  },
+  {
+   "id": 8,
+   "title": "Amazon (AMZN) Q3 2026 Earnings Call Transcript",
+   "publisher": "The Motley Fool（法說會逐字稿）",
+   "date": "2026-10-30",
+   "url": "https://www.fool.com/earnings/call-transcripts/2026/10/30/amazon-amzn-q3-2026-earnings-call-transcript/",
+   "type": "新聞",
+   "supports": "事件 3、Q9：AWS 年增 39.3%、全年 capex 約 2,200 億美元、backlog 5,780 億美元、Jassy「很好的能見度」（10/31）"
+  },
+  {
+   "id": 9,
+   "title": "Oil prices set for sharp monthly rise on Hormuz strikes and US threat to hit Iran",
+   "publisher": "The National",
+   "date": "2026-10-30",
+   "url": "https://www.thenationalnews.com/business/markets/2026/10/30/oil-prices-set-for-sharp-monthly-rise-on-hormuz-strikes-and-us-threat-to-hit-iran/",
+   "type": "新聞",
+   "supports": "事件 5、待追蹤 ②：Brent 117.56 美元、月漲約 15%、油輪遇襲、川普稱選舉前不攻擊伊朗（10/31）"
+  },
+  {
+   "id": 10,
+   "title": "The Strait of Hormuz is the world's most important oil transit chokepoint",
+   "publisher": "U.S. Energy Information Administration",
+   "date": "2023-11-21",
+   "url": "https://www.eia.gov/todayinenergy/detail.php?id=61002",
+   "type": "官方",
+   "supports": "概念 ③、Q5：每日約 2,100 萬桶、占全球消費約 21%、繞道閒置容量約 350 萬桶／日（10/31）"
+  },
+  {
+   "id": 11,
+   "title": "How to Calculate Free Cash Flow",
+   "publisher": "Investing.com",
+   "date": "2026-04-23",
+   "url": "https://www.investing.com/academy/analysis/how-to-calculate-free-cash-flow",
+   "type": "技術文件",
+   "supports": "概念 ①：FCF＝營業現金流−資本支出（10/31）"
+  },
+  {
+   "id": 12,
+   "title": "Meta (Q3 Results): strong quarter, spending still a question",
+   "publisher": "Hargreaves Lansdown",
+   "date": "2026-10-22",
+   "url": "https://www.hl.co.uk/shares/share-research/meta-q3-results-strong-quarter-spending-still-a-question",
+   "type": "專家分析",
+   "supports": "事件 1、概念 ①：Meta FCF −21 億美元（去年同期 +106 億）（10/31）"
+  },
+  {
+   "id": 13,
+   "title": "Microsoft earnings: Cloud growth overshadows CAPEX & FCF questions",
+   "publisher": "XTB",
+   "date": "2026-10-28",
+   "url": "https://www.xtb.com/en/market-analysis/microsoft-results-cloud-growth-overshadows-capex-questions",
+   "type": "專家分析",
+   "supports": "事件 2：Microsoft 資本支出 393.7 億美元、年增 103%（10/31）"
+  },
+  {
+   "id": 14,
+   "title": "Microsoft holds the line on AI spending plans",
+   "publisher": "CFO Dive",
+   "date": "2026-07-30",
+   "url": "https://www.cfodive.com/news/microsoft-holds-line-ai-spending-plans/826648/",
+   "type": "新聞",
+   "supports": "事件 2、概念 ②、Q3：使用年限 15 年改 25 年；指引約 1,900 億降到約 1,750 億美元；Hood「融資租賃計入資本支出、營業租賃不計」（10/31）"
+  },
+  {
+   "id": 15,
+   "title": "Finance Lease in Accounting: Definition, Criteria, and Example",
+   "publisher": "Corporate Finance Institute",
+   "date": "2026-01-06",
+   "url": "https://corporatefinanceinstitute.com/resources/accounting/finance-lease",
+   "type": "技術文件",
+   "supports": "概念 ②、Q2：融資租賃判定條件（租期約 75% 以上經濟年限、現值約 90% 以上公允價值）（10/31）"
+  },
+  {
+   "id": 16,
+   "title": "SK hynix pledges to return $75 bil. to shareholders",
+   "publisher": "The Korea Times",
+   "date": "2026-10-28",
+   "url": "https://www.koreatimes.co.kr/business/companies/20261028/sk-hynix-logs-record-q3-operating-profit-of-628-bil",
+   "type": "新聞",
+   "supports": "事件 4：營業利益 83.33 兆韓元、年增 632%；HBM 售完到 2029 年（10/31）"
+  },
+  {
+   "id": 17,
+   "title": "CPI rose 4.3% in the year to September 2026",
+   "publisher": "Australian Bureau of Statistics",
+   "date": "2026-10-28",
+   "url": "https://www.abs.gov.au/media-centre/media-releases/cpi-rose-43-year-september-2026",
+   "type": "官方",
+   "supports": "事件 6、概念 ④、Q4：CPI 年增 4.3%（8 月 4.0%）、截尾平均 3.6%、汽油 9 月月增 9.4% 且不在截尾平均內（10/31）"
+  },
+  {
+   "id": 18,
+   "title": "CommBank economists forecast November RBA interest rate hike as inflation risks build",
+   "publisher": "Commonwealth Bank of Australia",
+   "date": "2026-10-28",
+   "url": "https://commbank.com.au/articles/newsroom/2026/10/commbank-november-rba-rate-hike-inflation-risks.html",
+   "type": "專家分析",
+   "supports": "事件 6、關聯 2、待追蹤 ①：預期 11/3 升到 4.85%、市場定價約九成、第五次升息、目標 2–3%、AI 投資潮列為推高價格原因之一（10/31）"
+  },
+  {
+   "id": 19,
+   "title": "RBA Monetary Policy Statement: Cash Rate Rises to 4.60% in September 2026",
+   "publisher": "Admiral Markets",
+   "date": "2026-09-29",
+   "url": "https://admiralmarkets.com/analytics/traders-blog/rba-monetary-policy-statement",
+   "type": "新聞",
+   "supports": "待追蹤 ①：9/29 由 4.35% 升到 4.60%，2026 年第四次升息（10/31）"
+  },
+  {
+   "id": 20,
+   "title": "Underlying Inflation Measures: Explaining the Trimmed Mean and Weighted Median",
+   "publisher": "Australian Bureau of Statistics",
+   "date": "2019-04-17",
+   "url": "https://www.abs.gov.au:443/statistics/research/underlying-inflation-measures-explaining-trimmed-mean-and-weighted-median",
+   "type": "技術文件",
+   "supports": "概念 ④：截尾平均用 87 個類別，去掉上下各 15% 權重、取中間 70%（10/31）"
+  },
+  {
+   "id": 21,
+   "title": "Statement on Monetary Policy – August 2024, Box C: Headline and Underlying Inflation",
+   "publisher": "Reserve Bank of Australia",
+   "date": "2024-08-06",
+   "url": "https://www.rba.gov.au/publications/smp/2024/aug/box-c-headline-and-underlying-inflation.html",
+   "type": "官方",
+   "supports": "概念 ④：整體通膨會向截尾平均靠攏，反之不會（10/31）"
+  }
+ ],
+ "reading": [
+  {
+   "level": "入門",
+   "title": "Finance Lease in Accounting: Definition, Criteria, and Example",
+   "publisher": "Corporate Finance Institute",
+   "url": "https://corporatefinanceinstitute.com/resources/accounting/finance-lease",
+   "why": "本週新概念：一頁看懂融資租賃的判定條件，讀懂 Microsoft 指引下修的前提"
+  },
+  {
+   "level": "入門",
+   "title": "How to Calculate Free Cash Flow",
+   "publisher": "Investing.com",
+   "url": "https://www.investing.com/academy/analysis/how-to-calculate-free-cash-flow",
+   "why": "本週最核心的概念：FCF 公式與怎麼從現金流量表算"
+  },
+  {
+   "level": "深入",
+   "title": "Statement on Monetary Policy – August 2024, Box C: Headline and Underlying Inflation",
+   "publisher": "Reserve Bank of Australia",
+   "url": "https://www.rba.gov.au/publications/smp/2024/aug/box-c-headline-and-underlying-inflation.html",
+   "why": "澳洲央行自己說明為什麼用截尾平均預測通膨；到墨爾本後看新聞用得到"
+  },
+  {
+   "level": "深入",
+   "title": "Why Sam Altman is against a single…（Cheeky Pint 逐字稿）",
+   "publisher": "Cheeky Pint",
+   "url": "https://cheekypint.substack.com/p/why-sam-altman-is-against-a-single",
+   "why": "讀 Compute 與 Revenue per gigawatt 兩段，理解機房成本從哪來"
+  },
+  {
+   "level": "產業",
+   "title": "An Interview with Palantir CTO Shyam Sankar About the AI Religious War",
+   "publisher": "Stratechery",
+   "url": "https://stratechery.com/2026/an-interview-with-palantir-cto-shyam-sankar-about-the-ai-religious-war/",
+   "why": "需求端：企業怎麼把 AI 接進工作流，capex 才回得了本"
+  }
+ ]
+}

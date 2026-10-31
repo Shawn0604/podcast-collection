@@ -4,7 +4,7 @@ title: 油價衝擊→通膨→利率：荷莫茲海峽如何影響科技股
 kind: 概念
 domains: [能源, 國際政治, 地緣經濟, 經濟, 金融]
 first_seen: 2026-10-31
-last_updated: 2026-10-31
+last_updated: 2026-11-01
 related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-inflation-rba]
 ---
 
@@ -56,3 +56,4 @@ related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-in
 - 2026-10-31：新建（來自 issues/2026-10-31）
 - 2026-10-31：週複習：新增與 gpu-compute-pricing 的雙向關聯（能源／利率→算力成本）（來自 weekly/2026-10-31）
 - 2026-10-31：v3 重新產出：補澳洲 9 月 CPI 與央行反應，新增與 australia-inflation-rba 的關聯（來自 issues/2026-10-31）
+- 2026-11-01：週複習：列為本週概念 ③，補上美澳央行同時偏向升息的對照（來自 weekly/2026-11-01）

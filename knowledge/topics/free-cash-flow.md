@@ -4,7 +4,7 @@ title: 自由現金流（FCF）：營收創新高，為什麼股價還大跌
 kind: 概念
 domains: [商業, 金融, 雲端運算]
 first_seen: 2026-10-31
-last_updated: 2026-10-31
+last_updated: 2026-11-01
 related: [ai-datacenter-capex, oil-shock-inflation-rates, enterprise-ai-diffusion, anthropic-ipo, capex-lease-accounting]
 ---
 
@@ -58,3 +58,4 @@ related: [ai-datacenter-capex, oil-shock-inflation-rates, enterprise-ai-diffusio
 - 2026-10-31：新建（來自 issues/2026-10-31）
 - 2026-10-31：週複習：新增與 anthropic-ipo 的雙向關聯；確認為本週主線核心概念（來自 weekly/2026-10-31）
 - 2026-10-31：v3 重新產出：補 Microsoft、Meta 的 FCF 案例；新增與 capex-lease-accounting 的關聯；待釐清的租賃口徑部分有答案（來自 issues/2026-10-31）
+- 2026-11-01：週複習：列為本週概念 ①，以 Alphabet、Meta 同季 FCF 轉負串起 10/29–10/31（來自 weekly/2026-11-01）

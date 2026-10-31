@@ -4,7 +4,7 @@ title: Anthropic IPO（S-1 申報）
 kind: 事件
 domains: [AI, 金融, 創業]
 first_seen: 2026-10-28
-last_updated: 2026-10-31
+last_updated: 2026-11-01
 related: [ai-datacenter-capex, gpu-compute-pricing, free-cash-flow]
 ---
 
@@ -44,3 +44,4 @@ S-1 是美國公司上市前向 SEC 申報的公開說明書，包含財務、�
 ## 更新紀錄
 - 2026-10-31：建檔（整理自 issues/2026-10-28～10-31 的討論）；補上 IPOScoop 的 S-1 數字（來自 issues/2026-10-31）
 - 2026-10-31：週複習：新增與 free-cash-flow 的雙向關聯；列入下週待追蹤（路演、S-1 淨損口徑）（來自 weekly/2026-10-31）
+- 2026-11-01：週複習：列為本週事件 7 與待追蹤 ③（最快 11/9 那週路演）（來自 weekly/2026-11-01）

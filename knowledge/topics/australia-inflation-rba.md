@@ -4,8 +4,8 @@ title: 澳洲通膨與澳洲央行利率：整體通膨與截尾平均
 kind: 概念
 domains: [經濟, 金融, 地緣經濟]
 first_seen: 2026-10-31
-last_updated: 2026-10-31
-related: [oil-shock-inflation-rates]
+last_updated: 2026-11-01
+related: [oil-shock-inflation-rates, ai-datacenter-capex, capex-lease-accounting]
 ---
 
 # 澳洲通膨與澳洲央行利率
@@ -30,6 +30,8 @@ related: [oil-shock-inflation-rates]
 
 ## 跨領域關聯
 - [[oil-shock-inflation-rates]]：荷莫茲油價衝擊在澳洲的傳導；對照 Fed 10 月維持 3.75–4.00%、兩票主張升息。
+- [[ai-datacenter-capex]]：CommBank 把 AI 投資潮列為推高澳洲物價的原因之一（觀點）；機房建設不只受利率影響，也推升通膨（推論，週複習 2026-11-01）
+- [[capex-lease-accounting]]：兩者都是換口徑看數字：央行去掉汽油用截尾平均看趨勢，投資人要把營業租賃加回才能比較各家資本支出（推論，週複習 2026-11-01）
 
 ## 待釐清
 - （2026-10-31 v4 已解決）2026 年升息次數：確認為四次 [S6]，與 CommBank 一致 [S5]。舊說法引用 OrbitRemit 決議表「2–8 月停在 4.35%」有誤：該頁內文寫「今年第四次升息」，與自己的表格矛盾 [S4]。尚未用 RBA 官網原始決議逐一核對。
@@ -47,3 +49,4 @@ related: [oil-shock-inflation-rates]
 ## 更新紀錄
 - 2026-10-31：新建（來自 issues/2026-10-31）
 - 2026-10-31：v4 重新產出：修正升息次數（四次，非一次），補 [S6]；待釐清改為已解決（來自 issues/2026-10-31）
+- 2026-11-01：週複習：列為本週概念 ④（截尾平均）；新增與 ai-datacenter-capex、capex-lease-accounting 的雙向關聯；待追蹤 11/3 決議（來自 weekly/2026-11-01）

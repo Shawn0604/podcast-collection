@@ -4,7 +4,7 @@ title: 企業 AI 擴散：單位是工作流，不是人頭
 kind: 概念
 domains: [AI, 管理, 產品, 軟體工程]
 first_seen: 2026-10-29
-last_updated: 2026-10-31
+last_updated: 2026-11-01
 related: [ai-datacenter-capex, free-cash-flow, gpu-compute-pricing]
 ---
 
@@ -44,3 +44,4 @@ related: [ai-datacenter-capex, free-cash-flow, gpu-compute-pricing]
 ## 更新紀錄
 - 2026-10-31：建檔（整理自 issues/2026-10-29）
 - 2026-10-31：週複習：新增與 gpu-compute-pricing 的雙向關聯（擴散速度→token 需求）（來自 weekly/2026-10-31）
+- 2026-11-01：週複習：列為本週概念 ⑥，測驗 Q7（來自 weekly/2026-11-01）
