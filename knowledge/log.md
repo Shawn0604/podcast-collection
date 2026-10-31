@@ -5,3 +5,4 @@
 2026-10-31｜新建：free-cash-flow、oil-shock-inflation-rates；從 issues/ 與 notes/ 建檔 ai-datacenter-capex、gpu-compute-pricing、enterprise-ai-diffusion、anthropic-ipo｜更新：ai-datacenter-capex（Alphabet／Amazon Q3 capex 與 FCF）、anthropic-ipo（S-1 數字）｜新關聯：free-cash-flow↔ai-datacenter-capex、free-cash-flow↔oil-shock-inflation-rates、oil-shock-inflation-rates↔ai-datacenter-capex、enterprise-ai-diffusion↔free-cash-flow
 2026-10-31｜週複習｜新關聯：oil-shock-inflation-rates↔gpu-compute-pricing、enterprise-ai-diffusion↔gpu-compute-pricing、anthropic-ipo↔free-cash-flow
 2026-10-31｜v3 重新產出｜新建：capex-lease-accounting、australia-inflation-rba｜更新：free-cash-flow（Microsoft、Meta FCF）、ai-datacenter-capex（Microsoft 使用年限調整、Meta 指引、SK hynix 長約）、oil-shock-inflation-rates（澳洲傳導）｜新關聯：capex-lease-accounting↔free-cash-flow、capex-lease-accounting↔ai-datacenter-capex、australia-inflation-rba↔oil-shock-inflation-rates
+2026-10-31｜v4 重新產出｜新建：無｜更新：australia-inflation-rba（升息次數修正為四次）、capex-lease-accounting（10-K 租約來源、500 億指引待確認）｜新關聯：無

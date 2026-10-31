@@ -20,7 +20,7 @@ related: [oil-shock-inflation-rates]
 澳洲央行以整體通膨為目標，區間 2–3%；整體通膨會因能源價格或政府政策大幅波動，央行用截尾平均等基礎通膨判斷能否持續回到目標 [S2]。央行研究發現整體通膨會向截尾平均靠攏，反之則不會 [S2]。
 
 ## 背景
-2026 年 9 月 29 日，澳洲央行以 9 比 0 把利率從 4.35% 升到 4.60%，為 2011 年以來最高 [S4]。
+2026 年 9 月 29 日，澳洲央行以 9 比 0 把利率從 4.35% 升到 4.60%，為 2011 年以來最高 [S4]。2026 年共升息四次：2 月 3.85%、3 月 4.10%、5 月 4.35%、9 月 4.60% [S6]；CommBank 稱 11 月若升息將是今年第五次 [S5]。
 
 ## 案例
 2026 年 9 月 CPI 年增 4.3%（8 月 4.0%），單月 0.8%，第三季 1.3%；截尾平均 3.6%（8 月下修為 3.5%）。住房年增 5.2% 為最大貢獻項（新建住宅 4.7%、電費也有貢獻），交通年增 8.7%，汽油 9 月月增 9.4%、8 月 14.8%，汽油不在截尾平均內 [S3]。CommBank 預期 11 月 3 日升息到 4.85%，市場定價約九成 [S5]。
@@ -32,7 +32,8 @@ related: [oil-shock-inflation-rates]
 - [[oil-shock-inflation-rates]]：荷莫茲油價衝擊在澳洲的傳導；對照 Fed 10 月維持 3.75–4.00%、兩票主張升息。
 
 ## 待釐清
-- 2026 年升息次數：CommBank 文中提到「今年四次升息」，OrbitRemit 決議表顯示 2–8 月停在 4.35%、只有 9 月升息 [S4][S5]；需用央行原始資料核對。
+- （2026-10-31 v4 已解決）2026 年升息次數：確認為四次 [S6]，與 CommBank 一致 [S5]。舊說法引用 OrbitRemit 決議表「2–8 月停在 4.35%」有誤：該頁內文寫「今年第四次升息」，與自己的表格矛盾 [S4]。尚未用 RBA 官網原始決議逐一核對。
+- CommBank 文中截尾平均寫 3.7%，統計局月度數字 3.6%，可能是季度／月度口徑差異，未查證。
 - 11 月 3 日決議結果。
 
 ## 來源
@@ -40,7 +41,9 @@ related: [oil-shock-inflation-rates]
 - [S2] Statement on Monetary Policy – August 2024, Box C — Reserve Bank of Australia，2024-08-06，https://www.rba.gov.au/publications/smp/2024/aug/box-c-headline-and-underlying-inflation.html（支持：目標與基礎通膨的角色）
 - [S3] CPI rose 4.3% in the year to September 2026 — Australian Bureau of Statistics，2026-10-28，https://www.abs.gov.au/media-centre/media-releases/cpi-rose-43-year-september-2026（支持：9 月 CPI 數字）
 - [S4] RBA raises cash rate to 4.60% — highest since 2011 — OrbitRemit，2026-09-29，https://blog.orbitremit.com/rba-rate-hike-september-2026/（支持：9 月升息）
-- [S5] CommBank economists forecast November RBA interest rate hike as inflation risks build — CommBank，2026-10-28，https://commbank.com.au/articles/newsroom/2026/10/commbank-november-rba-rate-hike-inflation-risks.html（支持：11 月預期與理由）
+- [S5] CommBank economists forecast November RBA interest rate hike as inflation risks build — CommBank，2026-10-28，https://commbank.com.au/articles/newsroom/2026/10/commbank-november-rba-rate-hike-inflation-risks.html（支持：11 月預期與理由、第五次升息）
+- [S6] RBA Monetary Policy Statement: Cash Rate Rises to 4.60% in September 2026 — Admiral Markets，2026-09-29，https://admiralmarkets.com/analytics/traders-blog/rba-monetary-policy-statement（支持：2026 年四次升息的日期與利率）
 
 ## 更新紀錄
 - 2026-10-31：新建（來自 issues/2026-10-31）
+- 2026-10-31：v4 重新產出：修正升息次數（四次，非一次），補 [S6]；待釐清改為已解決（來自 issues/2026-10-31）
