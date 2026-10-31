@@ -5,7 +5,7 @@ kind: 概念
 domains: [商業, 金融, 雲端運算]
 first_seen: 2026-10-31
 last_updated: 2026-10-31
-related: [ai-datacenter-capex, oil-shock-inflation-rates, enterprise-ai-diffusion]
+related: [ai-datacenter-capex, oil-shock-inflation-rates, enterprise-ai-diffusion, anthropic-ipo]
 ---
 
 # 自由現金流（FCF）
@@ -37,6 +37,7 @@ related: [ai-datacenter-capex, oil-shock-inflation-rates, enterprise-ai-diffusio
 - [[ai-datacenter-capex]]：capex 是 FCF 轉負的直接原因。
 - [[oil-shock-inflation-rates]]：利率決定 FCF 缺口的融資成本與估值折現率。
 - [[enterprise-ai-diffusion]]：雲端營收要靠企業擴散才能轉成現金。
+- [[anthropic-ipo]]：S-1 的虧損與算力承諾，會被市場用 FCF 的角度檢驗（推論，週複習 2026-10-31）
 
 ## 待釐清
 - 各公司 FCF 定義不同（是否扣融資租賃）。
@@ -49,3 +50,4 @@ related: [ai-datacenter-capex, oil-shock-inflation-rates, enterprise-ai-diffusio
 
 ## 更新紀錄
 - 2026-10-31：新建（來自 issues/2026-10-31）
+- 2026-10-31：週複習：新增與 anthropic-ipo 的雙向關聯；確認為本週主線核心概念（來自 weekly/2026-10-31）

@@ -53,3 +53,4 @@ related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflatio
 
 ## 更新紀錄
 - 2026-10-31：建檔（整理自 issues/2026-10-29、2026-10-30 的 Patel／Altman 數字）；補上 Alphabet、Amazon Q3 資本支出與自由現金流（來自 issues/2026-10-31）
+- 2026-10-31：週複習：釐清「TCO vs 建置成本」為本週概念 ③，串起 10/30 Altman 與 10/31 財報（來自 weekly/2026-10-31）

@@ -5,7 +5,7 @@ kind: 概念
 domains: [AI, 管理, 產品, 軟體工程]
 first_seen: 2026-10-29
 last_updated: 2026-10-31
-related: [ai-datacenter-capex, free-cash-flow]
+related: [ai-datacenter-capex, free-cash-flow, gpu-compute-pricing]
 ---
 
 # 企業 AI 擴散
@@ -33,6 +33,7 @@ related: [ai-datacenter-capex, free-cash-flow]
 ## 跨領域關聯
 - [[ai-datacenter-capex]]：需求端擴散慢，供給端 capex 回收就慢。
 - [[free-cash-flow]]：Reddit 10/30 下修展望、市場擔心 AI 改變使用者行為侵蝕軟體業務，是擴散的另一面。
+- [[gpu-compute-pricing]]：擴散速度決定 token 用量與算力租得出去多少（推論，週複習 2026-10-31）
 
 ## 待釐清
 - 「2 週→10 分鐘」無客戶名、無評測細節。
@@ -42,3 +43,4 @@ related: [ai-datacenter-capex, free-cash-flow]
 
 ## 更新紀錄
 - 2026-10-31：建檔（整理自 issues/2026-10-29）
+- 2026-10-31：週複習：新增與 gpu-compute-pricing 的雙向關聯（擴散速度→token 需求）（來自 weekly/2026-10-31）

@@ -5,7 +5,7 @@ kind: 事件
 domains: [AI, 金融, 創業]
 first_seen: 2026-10-28
 last_updated: 2026-10-31
-related: [ai-datacenter-capex, gpu-compute-pricing]
+related: [ai-datacenter-capex, gpu-compute-pricing, free-cash-flow]
 ---
 
 # Anthropic IPO（S-1 申報）
@@ -32,6 +32,7 @@ S-1 是美國公司上市前向 SEC 申報的公開說明書，包含財務、�
 ## 跨領域關聯
 - [[ai-datacenter-capex]]：模型公司的算力承諾＝雲端業者的 backlog 與 capex。
 - [[gpu-compute-pricing]]：毛利口徑之爭（82–83% vs 88%）。
+- [[free-cash-flow]]：Alphabet 營收創新高仍跌 8%，市場在問現金；S-1 會被同一把尺量（推論，週複習 2026-10-31）
 
 ## 待釐清
 - 淨損 $109.74B 數字異常大，可能含非現金項目，需對照 S-1 原文。
@@ -42,3 +43,4 @@ S-1 是美國公司上市前向 SEC 申報的公開說明書，包含財務、�
 
 ## 更新紀錄
 - 2026-10-31：建檔（整理自 issues/2026-10-28～10-31 的討論）；補上 IPOScoop 的 S-1 數字（來自 issues/2026-10-31）
+- 2026-10-31：週複習：新增與 free-cash-flow 的雙向關聯；列入下週待追蹤（路演、S-1 淨損口徑）（來自 weekly/2026-10-31）

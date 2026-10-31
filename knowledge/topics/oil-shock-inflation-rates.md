@@ -5,7 +5,7 @@ kind: 概念
 domains: [能源, 國際政治, 地緣經濟, 經濟, 金融]
 first_seen: 2026-10-31
 last_updated: 2026-10-31
-related: [free-cash-flow, ai-datacenter-capex]
+related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing]
 ---
 
 # 油價衝擊→通膨→利率
@@ -35,6 +35,7 @@ related: [free-cash-flow, ai-datacenter-capex]
 ## 跨領域關聯
 - [[free-cash-flow]]：利率決定 FCF 缺口的融資成本。
 - [[ai-datacenter-capex]]：機房也耗能，能源價格同時影響建置與營運成本。
+- [[gpu-compute-pricing]]：能源與利率推高 GPU 租金的電力與融資成本（推論，週複習 2026-10-31）
 
 ## 待釐清
 - EIA 數字為 2022 年基準，2026 戰時實際通過量需更新。
@@ -48,3 +49,4 @@ related: [free-cash-flow, ai-datacenter-capex]
 
 ## 更新紀錄
 - 2026-10-31：新建（來自 issues/2026-10-31）
+- 2026-10-31：週複習：新增與 gpu-compute-pricing 的雙向關聯（能源／利率→算力成本）（來自 weekly/2026-10-31）

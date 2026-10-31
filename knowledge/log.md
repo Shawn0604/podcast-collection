@@ -3,3 +3,4 @@
 每天一行：日期｜新建的主題｜更新的主題｜新增的關聯。每週複習會讀這份。
 
 2026-10-31｜新建：free-cash-flow、oil-shock-inflation-rates；從 issues/ 與 notes/ 建檔 ai-datacenter-capex、gpu-compute-pricing、enterprise-ai-diffusion、anthropic-ipo｜更新：ai-datacenter-capex（Alphabet／Amazon Q3 capex 與 FCF）、anthropic-ipo（S-1 數字）｜新關聯：free-cash-flow↔ai-datacenter-capex、free-cash-flow↔oil-shock-inflation-rates、oil-shock-inflation-rates↔ai-datacenter-capex、enterprise-ai-diffusion↔free-cash-flow
+2026-10-31｜週複習｜新關聯：oil-shock-inflation-rates↔gpu-compute-pricing、enterprise-ai-diffusion↔gpu-compute-pricing、anthropic-ipo↔free-cash-flow

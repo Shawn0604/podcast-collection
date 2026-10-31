@@ -5,7 +5,7 @@ kind: 概念
 domains: [AI, 雲端運算, 金融]
 first_seen: 2026-10-30
 last_updated: 2026-10-31
-related: [ai-datacenter-capex, anthropic-ipo]
+related: [ai-datacenter-capex, anthropic-ipo, oil-shock-inflation-rates, enterprise-ai-diffusion]
 ---
 
 # GPU 租金與 token 價格
@@ -33,6 +33,8 @@ GPU 租金是每顆 GPU 每小時的租用價格（成本端）；token 價格�
 ## 跨領域關聯
 - [[ai-datacenter-capex]]：GPU 租金是 capex 的「租用版」，兩者連動。
 - [[anthropic-ipo]]：S-1 的毛利與算力承諾是這個擠壓的直接證據。
+- [[oil-shock-inflation-rates]]：GPU 租金成本含電力與融資；油價與利率同時高時，靠高殖利率債撐的 neocloud 最先受壓（推論，週複習 2026-10-31）
+- [[enterprise-ai-diffusion]]：企業卡在工作流導入，token 用量長得慢、價格又跌，中間層兩頭被夾（推論，週複習 2026-10-31）
 
 ## 待釐清
 - 15% 殖利率與 82–83% 毛利只來自二手摘要。
@@ -43,3 +45,4 @@ GPU 租金是每顆 GPU 每小時的租用價格（成本端）；token 價格�
 
 ## 更新紀錄
 - 2026-10-31：建檔（整理自 issues/2026-10-30、2026-10-31）
+- 2026-10-31：週複習：新增與 oil-shock-inflation-rates、enterprise-ai-diffusion 的雙向關聯（來自 weekly/2026-10-31）
