@@ -1,4 +1,137 @@
 {
-  "updated": "",
-  "topics": []
+  "updated": "2026-10-31",
+  "topics": [
+    {
+      "slug": "ai-datacenter-capex",
+      "title": "AI 資料中心建置成本與資本支出",
+      "kind": "概念",
+      "domains": [
+        "AI",
+        "半導體",
+        "能源",
+        "雲端運算"
+      ],
+      "summary": "1GW 機房要數百億美元；Alphabet、Amazon 每季 capex 已超過營業現金流",
+      "first_seen": "2026-10-29",
+      "last_updated": "2026-10-31",
+      "related": [
+        "gpu-compute-pricing",
+        "free-cash-flow",
+        "anthropic-ipo",
+        "oil-shock-inflation-rates",
+        "enterprise-ai-diffusion"
+      ],
+      "issues": [
+        "2026-10-29",
+        "2026-10-30",
+        "2026-10-31"
+      ]
+    },
+    {
+      "slug": "gpu-compute-pricing",
+      "title": "GPU 租金與 token 價格：算力中間層的利潤擠壓",
+      "kind": "概念",
+      "domains": [
+        "AI",
+        "雲端運算",
+        "金融"
+      ],
+      "summary": "GPU 租金漲、token 價格不漲，neocloud 中間層被夾",
+      "first_seen": "2026-10-30",
+      "last_updated": "2026-10-31",
+      "related": [
+        "ai-datacenter-capex",
+        "anthropic-ipo"
+      ],
+      "issues": [
+        "2026-10-30",
+        "2026-10-31"
+      ]
+    },
+    {
+      "slug": "enterprise-ai-diffusion",
+      "title": "企業 AI 擴散：單位是工作流，不是人頭",
+      "kind": "概念",
+      "domains": [
+        "AI",
+        "管理",
+        "產品",
+        "軟體工程"
+      ],
+      "summary": "模型夠強，卡關在接進工作流；靠 AI 裁員的客戶大多沒達標",
+      "first_seen": "2026-10-29",
+      "last_updated": "2026-10-31",
+      "related": [
+        "ai-datacenter-capex",
+        "free-cash-flow"
+      ],
+      "issues": [
+        "2026-10-29"
+      ]
+    },
+    {
+      "slug": "anthropic-ipo",
+      "title": "Anthropic IPO（S-1 申報）",
+      "kind": "事件",
+      "domains": [
+        "AI",
+        "金融",
+        "創業"
+      ],
+      "summary": "10/26 申報 S-1（ANT），TTM 營收 $19.7B，虧損與算力承諾巨大",
+      "first_seen": "2026-10-28",
+      "last_updated": "2026-10-31",
+      "related": [
+        "ai-datacenter-capex",
+        "gpu-compute-pricing"
+      ],
+      "issues": [
+        "2026-10-30",
+        "2026-10-31"
+      ]
+    },
+    {
+      "slug": "free-cash-flow",
+      "title": "自由現金流（FCF）：營收創新高，為什麼股價還大跌",
+      "kind": "概念",
+      "domains": [
+        "商業",
+        "金融",
+        "雲端運算"
+      ],
+      "summary": "FCF＝營業現金流−資本支出；Alphabet Q3 FCF -$9.1B",
+      "first_seen": "2026-10-31",
+      "last_updated": "2026-10-31",
+      "related": [
+        "ai-datacenter-capex",
+        "oil-shock-inflation-rates",
+        "enterprise-ai-diffusion"
+      ],
+      "issues": [
+        "2026-10-31"
+      ]
+    },
+    {
+      "slug": "oil-shock-inflation-rates",
+      "title": "油價衝擊→通膨→利率：荷莫茲海峽如何影響科技股",
+      "kind": "概念",
+      "domains": [
+        "能源",
+        "國際政治",
+        "地緣經濟",
+        "經濟",
+        "金融"
+      ],
+      "summary": "海峽占全球石油消費約 21%；油價→通膨→Fed 出現升息票→成長股承壓",
+      "first_seen": "2026-10-31",
+      "last_updated": "2026-10-31",
+      "related": [
+        "free-cash-flow",
+        "ai-datacenter-capex"
+      ],
+      "issues": [
+        "2026-10-31"
+      ]
+    }
+  ]
 }

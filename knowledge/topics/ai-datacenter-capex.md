@@ -1,0 +1,55 @@
+---
+slug: ai-datacenter-capex
+title: AI 資料中心建置成本與資本支出
+kind: 概念
+domains: [AI, 半導體, 能源, 雲端運算]
+first_seen: 2026-10-29
+last_updated: 2026-10-31
+related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflation-rates, enterprise-ai-diffusion]
+---
+
+# AI 資料中心建置成本與資本支出
+
+## 一句話
+蓋 1GW 的 AI 機房要花數百億美元，大型科技公司每季把比營業現金流還多的錢投進去，市場開始問「回本了沒」。
+
+## 是什麼
+資本支出（capex，買機器、蓋廠房的錢，會先列資產再慢慢折舊）是 AI 基礎建設的主要成本。業界常用「每 GW（十億瓦）電力容量」當作機房規模單位。
+
+## 原理
+成本由晶片（GPU／TPU）、電力與冷卻、土地與建物組成；晶片數年就要汰換，所以折舊快。總持有成本（TCO）要把建置成本與數年營運、電費加起來，和單純「建置成本」口徑不同。
+
+## 背景
+- 2026-10-29 本刊：Patel 估 1GW 建置成本從約 $40B 升到 $60B 以上（來源見 issues/2026-10-29，Chipstrat）。
+- 2026-10-29 Cheeky Pint：Altman 說 1GW 五年總持有成本「先抓 $70B」，降到 $20B 會很好；他主張用機器人蓋機房、晶片廠與渦輪 [S1][S2]。
+
+## 案例
+- Alphabet 2026 Q3 資本支出 $51.4B，上年同期約 $24.0B；當季自由現金流 -$9.1B [S3][S4]。
+- Amazon 2026 Q3 現金資本支出 $75.9B，全年預期約 $220B，2027「會明顯更多」[S5]。
+- Alphabet 2026 全年資本支出指引 $195–205B（7 月給出），等於 Q4 要花約 $63–73B（XTB 推算）[S4]。
+
+## 產業影響
+- 事實：AWS Q3 年增 39.3%、Google Cloud 年增 103%，需求是真的 [S3][S5]。
+- 觀點：XTB 認為市場「不再只因 AI 成長率就給獎勵」，開始看現金流 [S4]。
+- 推論：資本支出大於營業現金流時，公司要靠發債或增資補缺口（Alphabet 當季發債約 $28.7B、增資約 $12.4B [S4]），利率越高、這筆錢越貴。
+
+## 跨領域關聯
+- [[gpu-compute-pricing]]：上游 GPU 租金漲、下游 token 價格不漲，中間層被夾。
+- [[free-cash-flow]]：capex 直接從營業現金流扣掉，是 FCF 轉負的主因。
+- [[anthropic-ipo]]：模型公司的算力承諾就是雲端業者的 capex 與 backlog。
+- [[oil-shock-inflation-rates]]：油價→通膨→利率，決定發債蓋機房的成本。
+- [[enterprise-ai-diffusion]]：企業端導入速度決定 capex 多快回收。
+
+## 待釐清
+- Altman 的 $70B 是五年 TCO，Patel $60B 是建置成本，口徑不同，不能直接比。
+- 各家 capex 是否含融資租賃，口徑不一。
+
+## 來源
+- [S1] Why Sam Altman is against a single…（Cheeky Pint 逐字稿）— Cheeky Pint，2026-10-29，https://cheekypint.substack.com/p/why-sam-altman-is-against-a-single（支持：$70B／$20B、機器人蓋機房；取自 issues/2026-10-30，本次未重新開啟）
+- [S2] Sam Altman: robots, self-replicating data centres — TNW，2026-10-29，https://thenextweb.com/news/sam-altman-openai-robots-self-replicating-data-centres-cheeky-pint（支持：機器人蓋機房；取自 issues/2026-10-30）
+- [S3] Alphabet Q3 2026 Earnings Release — Alphabet，2026-10-28，https://s206.q4cdn.com/479360582/files/doc_financials/2026/q3/2026q3-alphabet-earnings-release.pdf（支持：capex、FCF、Cloud 成長）
+- [S4] Alphabet disappoints Wall Street despite record results — XTB，2026-10-28，https://www.xtb.com/en/market-analysis/alphabet-disappoints-wall-street-despite-record-results-shares-plunge-over-8-and-test-300（支持：全年指引、融資金額、觀點）
+- [S5] Amazon Q3 2026 Earnings Call Transcript — The Motley Fool，2026-10-30，https://www.fool.com/earnings/call-transcripts/2026/10/30/amazon-amzn-q3-2026-earnings-call-transcript/（支持：AWS 39.3%、capex $75.9B、$220B、2027 更多）
+
+## 更新紀錄
+- 2026-10-31：建檔（整理自 issues/2026-10-29、2026-10-30 的 Patel／Altman 數字）；補上 Alphabet、Amazon Q3 資本支出與自由現金流（來自 issues/2026-10-31）

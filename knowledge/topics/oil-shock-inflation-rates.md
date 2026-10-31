@@ -1,0 +1,50 @@
+---
+slug: oil-shock-inflation-rates
+title: 油價衝擊→通膨→利率：荷莫茲海峽如何影響科技股
+kind: 概念
+domains: [能源, 國際政治, 地緣經濟, 經濟, 金融]
+first_seen: 2026-10-31
+last_updated: 2026-10-31
+related: [free-cash-flow, ai-datacenter-capex]
+---
+
+# 油價衝擊→通膨→利率
+
+## 一句話
+荷莫茲海峽一出事，油價上漲推高通膨，央行就不敢降息甚至想升息，連帶讓靠借錢蓋機房的科技公司變貴。
+
+## 是什麼
+荷莫茲海峽是波斯灣出口石油的唯一海路。2022 年平均每天約 2,100 萬桶石油通過，約占全球石油液體消費 21%，另有約五分之一的全球 LNG 貿易經過 [S1]。
+
+## 原理
+- 供給衝擊：海峽受阻時，繞道管線（沙烏地東西線 500 萬桶／日、阿聯酋到 Fujairah 150 萬桶／日）估計只有約 350 萬桶／日的閒置容量可用 [S1]，遠小於通過量，所以價格反應很大。
+- 傳導：油價→運輸、電力、原料成本→通膨。央行面對通膨偏高時傾向維持或提高利率。
+- 對科技：利率高→折現率高→遠期現金流的現值降低；FCF 為負、需要融資的公司受影響更大。
+
+## 背景
+- EIA 估 2022 年經過海峽的原油與凝析油 82% 運往亞洲；中、印、日、韓合計約 67% [S1]。台灣也高度依賴中東能源（推論，需另找官方數字）。
+
+## 案例
+- 2026-10-30：Brent $117.56、WTI $104.17，Brent 本月約漲 15%，連續第四個月上漲；IRGC 稱一艘油輪觸雷，另一艘被小艇貼附炸藥 [S2]。
+- 2026-10-28：Fed 維持 3.75%–4.00%，10 比 2，Cook 與 Hammack 主張升息一碼；聲明稱「通膨仍偏高」「經濟活動強勁擴張」[S3]。
+
+## 產業影響
+- 事實：10/30 能源股走強（Exxon、Chevron 盤前上漲），科技股大跌 [S4]。
+- 推論：當 Fed 內部出現升息票，市場在「能源受益、長天期成長股受壓」之間輪動。
+
+## 跨領域關聯
+- [[free-cash-flow]]：利率決定 FCF 缺口的融資成本。
+- [[ai-datacenter-capex]]：機房也耗能，能源價格同時影響建置與營運成本。
+
+## 待釐清
+- EIA 數字為 2022 年基準，2026 戰時實際通過量需更新。
+- 台灣能源進口結構的官方數字待補。
+
+## 來源
+- [S1] The Strait of Hormuz is the world's most important oil transit chokepoint — U.S. EIA，2023-11-21，https://www.eia.gov/todayinenergy/detail.php?id=61002（支持：流量、占比、繞道管線、亞洲占比）
+- [S2] Oil prices set for sharp monthly rise on Hormuz strikes and US threat to hit Iran — The National，2026-10-30，https://www.thenationalnews.com/business/markets/2026/10/30/oil-prices-set-for-sharp-monthly-rise-on-hormuz-strikes-and-us-threat-to-hit-iran/（支持：油價、事件）
+- [S3] Federal Reserve issues FOMC statement — Federal Reserve，2026-10-28，https://federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm（支持：利率、票數、聲明文字）
+- [S4] Stock Market Today (Oct. 30, 2026) — TheStreet，2026-10-30，https://thestreet.com/stock-market-today/stock-market-today-dow-jones-sp-500-nasdaq-updates-oct-30-2026（支持：能源股、科技股）
+
+## 更新紀錄
+- 2026-10-31：新建（來自 issues/2026-10-31）
