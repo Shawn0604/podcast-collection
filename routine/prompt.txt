@@ -26,7 +26,7 @@ repo Shawn0604/podcast-collection 已 clone 在工作目錄（找不到就 find 
 
 == 3. 查證與來源規則（非常重要）==
 - 每個寫進報告的網址都必須是你這次用 WebFetch 打開過、而且內容真的支持那句話的頁面。絕不編造網址、不猜網址、不用搜尋結果頁或首頁充數。
-- 事實、觀點、推論要分得清楚，但用句子交代，不要每句貼標籤：事實直述並附來源（「根據 Alphabet 財報」）；觀點寫出是誰說的；我們的推論寫「我們認為」並說出前提，主要放在「分析判斷」框。<span class="c f">事實</span>／<span class="c o">觀點</span>／<span class="c i">推論</span> 標籤只在今日情報頁、或一句話容易被誤讀時才用。
+- 區分已確認事實與分析推論：事實句尾附可點的 [n]；觀點寫出是誰說的；推論句首加 <span class="c i">推論</span>，或放進頁底「核心結論」框（框內不必逐句標）。
 - 數字要寫單位與時間點；來源互相矛盾時寫出來，不要挑一個。不給買賣建議。
 - sources.json 每筆：id（數字，從 1 開始，與 PDF 的 [n] 對應）、title、publisher（發布機構）、date（YYYY-MM-DD，原文發布日）、url（原始網址）、type（官方／原始研究／技術文件／白皮書／新聞／專家分析／產業報告／Podcast）、supports（支持報告裡哪一句或哪一段）。
 - 延伸閱讀放在 sources.json 的 reading 陣列：level（入門／深入／產業）、title、publisher、url、why；三個層級各至少 1 筆，同樣必須打開確認過。
