@@ -63,8 +63,6 @@ if (html && src) {
   }
   const used = new Set(hrefs.map(norm));
   for (const x of src.sources || []) if (x.url && !used.has(norm(x.url))) err(`來源 ${x.id} 沒有在 PDF 裡被引用或列出`);
-  if (!/class="c f"/.test(html)) warn('沒有任何「事實」標記');
-  if (!/class="c (o|i)"/.test(html)) warn('沒有任何「觀點／推論」標記');
   if (/<style|<html|<script/i.test(html)) err('issue.html 不能有 <style>／<html>／<script>');
 }
 

@@ -7,7 +7,7 @@ DATE＝今天台北時間 YYYY-MM-DD（TZ=Asia/Taipei date +%F，應為週日）
 == 0. 讀本週資料（以 repo 內容為主，不需要大量上網）==
 repo Shawn0604/podcast-collection 已 clone 在工作目錄（找不到就 find / -maxdepth 4 -name podcast-collection -type d）。git checkout main && git pull。
 讀：本週每天的 issues/*/report.md、summary.json、sources.json；knowledge/log.md 本週的紀錄；本週新建或更新的 knowledge/topics/*.md；knowledge/index.json。
-也讀 tool/issue-template.html（版型與 class）、tool/pdf.css、tool/check_issue.js。
+也讀 routine/writing-guide.md（寫作規範，寫稿前一定要讀完）、tool/issue-template.html（版型與 class）、tool/pdf.css、tool/check_issue.js。
 本週如果有新發展推翻了週間的說法，可以用 WebSearch／WebFetch 補查，但新網址一樣要打開確認過。
 
 == 1. 內容 ==
@@ -16,7 +16,9 @@ repo Shawn0604/podcast-collection 已 clone 在工作目錄（找不到就 find 
 - 跨領域關聯：3–4 條，說明不同領域的事件或概念怎麼互相影響（例如能源價格 → 資料中心選址 → 雲端定價）。
 - 待追蹤：下週值得注意的 2–3 件事。
 - 10 題測驗：混合題型（概念理解、因果推理、應用情境、事實／觀點／推論判斷、跨領域連結），每題 4 個選項；答案與解析放在後面的頁面，解析要指回是哪一天、哪個主題。
-- 來源規則同每日：每個網址都必須是確認過、真的支持那句話的頁面，多半直接沿用本週 sources.json 的網址。絕不編造。標記 事實／觀點／推論。
+- 來源規則同每日：每個網址都必須是確認過、真的支持那句話的頁面，多半直接沿用本週 sources.json 的網址。絕不編造。
+- 寫法照 routine/writing-guide.md：事件與概念用完整段落說清楚因果，不條列片段；數字有比較基準；來源寫進句子；本週的整體判斷放在封面後第一頁或跨領域關聯頁，要有前提與下週觀察指標。條列只用在事件清單、測驗選項、來源與延伸閱讀。
+- 交稿前用 writing-guide.md 第 9 節自我檢查。
 
 == 2. 產出（全部放 weekly/DATE/）==
 a) report.md：完整版（本週事件、概念、關聯、待追蹤、10 題測驗含答案解析、資料來源、延伸閱讀）。

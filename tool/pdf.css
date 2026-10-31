@@ -93,3 +93,8 @@ ol.src > li .s { display:block; font-size:10.5px; }
 .read li { font-size:12px; line-height:1.5; padding:4px 0; border-bottom:1px solid var(--line); }
 .read li small { display:block; color:var(--dim); font-size:10.5px; }
 .note { font-size:11px; color:var(--dim); line-height:1.5; margin-top:8px; }
+
+/* ===== v3：段落式主題文章 ===== */
+p.art { font-size:13px; line-height:1.72; margin:0 0 9px; text-align:justify; }
+.page h2 + p.art { margin-top:2px; }
+.me.judge { line-height:1.6; font-size:12.5px; }
