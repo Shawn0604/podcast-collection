@@ -79,6 +79,11 @@ function testSample() {
   run('2026-10-29', false);
 }
 
+// 手動測試用：重寄今天的每日信（週日或 weekly/今天 有檔案時也會寄週複習）
+function testToday() {
+  run(Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'), false);
+}
+
 function run(d, canRetry) {
   try {
     const pdfRes = gh('issues/' + d + '/podcast.pdf');
@@ -92,7 +97,8 @@ function run(d, canRetry) {
         ScriptApp.newTrigger('retry').timeBased().after(RETRY_MINUTES * 60 * 1000).create();
         return;
       }
-      return fail(d, '找不到今天的 PDF（HTTP ' + pdfRes.getResponseCode() + '，已重試 ' + n + ' 次）。雲端排程可能沒有推上 GitHub。');
+      fail(d, '找不到今天的 PDF（HTTP ' + pdfRes.getResponseCode() + '，已重試 ' + n + ' 次）。雲端排程可能沒有推上 GitHub。');
+      return weekly(d);
     }
     const sumRes = gh('issues/' + d + '/summary.json');
     if (sumRes.getResponseCode() !== 200) {
@@ -112,19 +118,54 @@ function run(d, canRetry) {
     while (old.hasNext()) old.next().setTrashed(true);
     folder.createFile(blob);
 
-    // 寄信：白底深字、PDF 當附件、沒有外部連結
-    const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const li = s.takeaways.map((t, i) => '<p style="margin:6px 0;font-size:15px;line-height:1.6"><b style="color:#ff7a45">' + (i + 1) + '</b>　' + esc(t) + '</p>').join('');
-    const html = '<div style="font-family:-apple-system,\'PingFang TC\',sans-serif;color:#1a2233;max-width:480px">'
-      + '<div style="font-size:12px;color:#7a869a"><b style="color:#ff7a45">PODCAST 收斂</b>　' + d.slice(5).replace('-', '/') + '</div>'
-      + '<div style="font-size:22px;font-weight:900;line-height:1.35;margin:10px 0 16px">' + esc(s.headline) + '</div>'
-      + '<div style="font-size:13px;color:#ff7a45;font-weight:700">今天帶走 ' + s.takeaways.length + ' 件事</div>' + li
-      + '<p style="font-size:13px;color:#7a869a;margin-top:16px">完整 PDF 在附件' + (s.pages ? '（' + s.pages + ' 頁）' : '') + '，也已存到 Drive「Podcast 收斂」資料夾。資訊整理，不是買賣建議。</p></div>';
-    const text = s.headline + '\n\n' + s.takeaways.map((t, i) => (i + 1) + '. ' + t).join('\n') + '\n\n完整 PDF 在附件。';
-    send(s.subject, text, html, blob);
+    const m = mail(d, s, 'PODCAST 收斂', '今天帶走');
+    send(s.subject, m.text, m.html, blob);
   } catch (e) {
     try { fail(d, '執行錯誤：' + (e && e.stack || e)); }
     catch (e2) { MailApp.sendEmail(Session.getActiveUser().getEmail(), '[失敗] Podcast 收斂 ' + d, '執行錯誤：' + e + '\n寄信也失敗：' + e2); }
+  }
+  weekly(d);
+}
+
+// 信件內文：白底深字、PDF 當附件、沒有外部連結
+function mail(d, s, label, lead) {
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const li = s.takeaways.map((t, i) => '<p style="margin:6px 0;font-size:15px;line-height:1.6"><b style="color:#ff7a45">' + (i + 1) + '</b>　' + esc(t) + '</p>').join('');
+  const html = '<div style="font-family:-apple-system,\'PingFang TC\',sans-serif;color:#1a2233;max-width:480px">'
+    + '<div style="font-size:12px;color:#7a869a"><b style="color:#ff7a45">' + label + '</b>　' + d.slice(5).replace('-', '/') + '</div>'
+    + '<div style="font-size:22px;font-weight:900;line-height:1.35;margin:10px 0 16px">' + esc(s.headline) + '</div>'
+    + '<div style="font-size:13px;color:#ff7a45;font-weight:700">' + lead + ' ' + s.takeaways.length + ' 件事</div>' + li
+    + '<p style="font-size:13px;color:#7a869a;margin-top:16px">完整 PDF 在附件' + (s.pages ? '（' + s.pages + ' 頁）' : '') + '，也已存到 Drive「Podcast 收斂」資料夾。資訊整理，不是買賣建議。</p></div>';
+  const text = s.headline + '\n\n' + s.takeaways.map((t, i) => (i + 1) + '. ' + t).join('\n') + '\n\n完整 PDF 在附件。';
+  return { html: html, text: text };
+}
+
+// 週複習：weekly/DATE/ 有檔案就另外寄一封；週日卻沒有就寄失敗信。錯誤不影響每日信。
+function weekly(d) {
+  try {
+    const res = gh('weekly/' + d + '/podcast.pdf');
+    if (res.getResponseCode() === 404) {
+      const now = new Date();
+      if (Utilities.formatDate(now, TZ, 'u') === '7' && d === Utilities.formatDate(now, TZ, 'yyyy-MM-dd')) {
+        fail(d, '今天是週日，但找不到本週複習（weekly/' + d + '/podcast.pdf）。週複習排程可能沒有推上 GitHub。');
+      }
+      return;
+    }
+    if (res.getResponseCode() !== 200) return fail(d, '週複習 PDF 抓取失敗（HTTP ' + res.getResponseCode() + '）。');
+    const sumRes = gh('weekly/' + d + '/summary.json');
+    if (sumRes.getResponseCode() !== 200) return fail(d, '找不到週複習的 summary.json（HTTP ' + sumRes.getResponseCode() + '）。');
+    const s = JSON.parse(sumRes.getContentText('UTF-8'));
+    if (!s.subject || !s.headline || !Array.isArray(s.takeaways)) return fail(d, '週複習 summary.json 缺欄位。');
+    const name = 'Podcast週複習_' + d + '.pdf';
+    const blob = res.getBlob().setName(name).setContentType('application/pdf');
+    const folder = DriveApp.getFolderById(FOLDER_ID);
+    const old = folder.getFilesByName(name);
+    while (old.hasNext()) old.next().setTrashed(true);
+    folder.createFile(blob);
+    const m = mail(d, s, '每週複習', '本週記住');
+    send(s.subject, m.text, m.html, blob);
+  } catch (e) {
+    try { fail(d, '週複習執行錯誤：' + (e && e.stack || e)); } catch (e2) { }
   }
 }
 
