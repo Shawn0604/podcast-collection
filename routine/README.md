@@ -43,4 +43,5 @@
 ## 歷史
 
 - 2026-10-29：從 Claude App 排程（不能掛 repo、推不了 GitHub）改成 API 建立的排程。
-- 2026-10-31：v2 升級，從 Podcast 摘要改成「每日國際情報＋長期知識庫」，新增來源規範、連結檢查、知識庫、每週複習。舊版指令與版型保留在 git 歷史與 `tool/issue-template-v1.html`。
+- 2026-10-31：v2 升級，從 Podcast 摘要改成「每日國際情報＋長期知識庫」，新增來源規範、連結檢查、知識庫、每週複習。
+- 2026-10-31：v4 寫作規範（routine/writing-guide.md）：一頁五段、短句條列；make_pdf.js 加上版面重疊檢查。舊版指令與版型保留在 git 歷史與 tool/issue-template-v1.html。
