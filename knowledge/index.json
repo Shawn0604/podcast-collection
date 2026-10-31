@@ -11,7 +11,7 @@
         "能源",
         "雲端運算"
       ],
-      "summary": "1GW 機房要數百億美元；Alphabet、Amazon 每季 capex 已超過營業現金流",
+      "summary": "1GW 機房要數百億美元；大廠 capex 超過營業現金流，SK hynix HBM 售完到 2029",
       "first_seen": "2026-10-29",
       "last_updated": "2026-10-31",
       "related": [
@@ -19,7 +19,8 @@
         "free-cash-flow",
         "anthropic-ipo",
         "oil-shock-inflation-rates",
-        "enterprise-ai-diffusion"
+        "enterprise-ai-diffusion",
+        "capex-lease-accounting"
       ],
       "issues": [
         "2026-10-29",
@@ -103,14 +104,15 @@
         "金融",
         "雲端運算"
       ],
-      "summary": "FCF＝營業現金流−資本支出；Alphabet Q3 FCF -$9.1B",
+      "summary": "FCF＝營業現金流−資本支出；Alphabet、Meta 單季轉負，Microsoft FCF 只剩淨利的 51%",
       "first_seen": "2026-10-31",
       "last_updated": "2026-10-31",
       "related": [
         "ai-datacenter-capex",
         "oil-shock-inflation-rates",
         "enterprise-ai-diffusion",
-        "anthropic-ipo"
+        "anthropic-ipo",
+        "capex-lease-accounting"
       ],
       "issues": [
         "2026-10-31"
@@ -127,13 +129,53 @@
         "經濟",
         "金融"
       ],
-      "summary": "海峽占全球石油消費約 21%；油價→通膨→Fed 出現升息票→成長股承壓",
+      "summary": "海峽占全球石油消費約 21%；油價→通膨→升息，美國 Fed 兩票、澳洲 9 月通膨 4.3%",
       "first_seen": "2026-10-31",
       "last_updated": "2026-10-31",
       "related": [
         "free-cash-flow",
         "ai-datacenter-capex",
-        "gpu-compute-pricing"
+        "gpu-compute-pricing",
+        "australia-inflation-rba"
+      ],
+      "issues": [
+        "2026-10-31"
+      ]
+    },
+    {
+      "slug": "capex-lease-accounting",
+      "title": "資本支出的口徑：融資租賃與營業租賃",
+      "kind": "概念",
+      "domains": [
+        "商業",
+        "金融",
+        "雲端運算"
+      ],
+      "summary": "融資租賃算資本支出、營業租賃不算；Microsoft 改分類讓 2026 指引降 150 億美元",
+      "first_seen": "2026-10-31",
+      "last_updated": "2026-10-31",
+      "related": [
+        "free-cash-flow",
+        "ai-datacenter-capex"
+      ],
+      "issues": [
+        "2026-10-31"
+      ]
+    },
+    {
+      "slug": "australia-inflation-rba",
+      "title": "澳洲通膨與澳洲央行利率：整體通膨與截尾平均",
+      "kind": "概念",
+      "domains": [
+        "經濟",
+        "金融",
+        "地緣經濟"
+      ],
+      "summary": "9 月通膨 4.3%、截尾平均 3.6%，高於 2–3% 目標；利率 4.60%，11 月可能再升",
+      "first_seen": "2026-10-31",
+      "last_updated": "2026-10-31",
+      "related": [
+        "oil-shock-inflation-rates"
       ],
       "issues": [
         "2026-10-31"

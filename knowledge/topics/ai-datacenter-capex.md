@@ -5,7 +5,7 @@ kind: 概念
 domains: [AI, 半導體, 能源, 雲端運算]
 first_seen: 2026-10-29
 last_updated: 2026-10-31
-related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflation-rates, enterprise-ai-diffusion]
+related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflation-rates, enterprise-ai-diffusion, capex-lease-accounting]
 ---
 
 # AI 資料中心建置成本與資本支出
@@ -27,6 +27,9 @@ related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflatio
 - Alphabet 2026 Q3 資本支出 $51.4B，上年同期約 $24.0B；當季自由現金流 -$9.1B [S3][S4]。
 - Amazon 2026 Q3 現金資本支出 $75.9B，全年預期約 $220B，2027「會明顯更多」[S5]。
 - Alphabet 2026 全年資本支出指引 $195–205B（7 月給出），等於 Q4 要花約 $63–73B（XTB 推算）[S4]。
+- Microsoft 2027 會計年度第一季購置設備支出 393.7 億美元，比一年前多一倍以上，Azure 年增 48% [S20]；7 月把 2026 年曆年資本支出指引從約 1,900 億降到約 1,750 億美元，原因是資料中心使用年限從 15 年改為 25 年、更多租約改列營業租賃，Hood 稱實際投資預期不變 [S21]。尚未起租的資料中心租約 3,291 億美元（2027–2033 會計年度起租）[S21]。
+- Meta 2026 年資本支出指引 1,350–1,450 億美元，Q3 單季 349 億美元 [S22]。
+- SK hynix 2026 Q3 營收 104.6 兆韓元（年增 328%）、營業利益 83.33 兆韓元；HBM 與 DRAM 售完到 2029 年，2027–28 年過半產能已簽長約 [S23]。
 
 ## 產業影響
 - 事實：AWS Q3 年增 39.3%、Google Cloud 年增 103%，需求是真的 [S3][S5]。
@@ -39,6 +42,7 @@ related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflatio
 - [[anthropic-ipo]]：模型公司的算力承諾就是雲端業者的 capex 與 backlog。
 - [[oil-shock-inflation-rates]]：油價→通膨→利率，決定發債蓋機房的成本。
 - [[enterprise-ai-diffusion]]：企業端導入速度決定 capex 多快回收。
+- [[capex-lease-accounting]]：資本支出的數字取決於租約怎麼分類，跨公司比較要先統一口徑（2026-10-31）。
 
 ## 待釐清
 - Altman 的 $70B 是五年 TCO，Patel $60B 是建置成本，口徑不同，不能直接比。
@@ -50,7 +54,12 @@ related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflatio
 - [S3] Alphabet Q3 2026 Earnings Release — Alphabet，2026-10-28，https://s206.q4cdn.com/479360582/files/doc_financials/2026/q3/2026q3-alphabet-earnings-release.pdf（支持：capex、FCF、Cloud 成長）
 - [S4] Alphabet disappoints Wall Street despite record results — XTB，2026-10-28，https://www.xtb.com/en/market-analysis/alphabet-disappoints-wall-street-despite-record-results-shares-plunge-over-8-and-test-300（支持：全年指引、融資金額、觀點）
 - [S5] Amazon Q3 2026 Earnings Call Transcript — The Motley Fool，2026-10-30，https://www.fool.com/earnings/call-transcripts/2026/10/30/amazon-amzn-q3-2026-earnings-call-transcript/（支持：AWS 39.3%、capex $75.9B、$220B、2027 更多）
+- [S20] Microsoft earnings: Cloud growth overshadows CAPEX & FCF questions — XTB，2026-10-28，https://www.xtb.com/en/market-analysis/microsoft-results-cloud-growth-overshadows-capex-questions（支持：Q1 FY27 capex、Azure）
+- [S21] Microsoft says cash will keep flowing from AI, shares rise — The Edge Malaysia，2026-07-29，https://ceomorningbrief.theedgemalaysia.com/article/2026/1194/World/21/812556（支持：使用年限改變、指引下修、未起租租約）
+- [S22] Meta (Q3 Results): strong quarter, spending still a question — Hargreaves Lansdown，2026-10-22，https://www.hl.co.uk/shares/share-research/meta-q3-results-strong-quarter-spending-still-a-question（支持：Meta capex）
+- [S23] SK hynix pledges to return $75 bil. to shareholders — The Korea Times，2026-10-28，https://www.koreatimes.co.kr/business/companies/20261028/sk-hynix-logs-record-q3-operating-profit-of-628-bil（支持：SK hynix 業績與長約）
 
 ## 更新紀錄
 - 2026-10-31：建檔（整理自 issues/2026-10-29、2026-10-30 的 Patel／Altman 數字）；補上 Alphabet、Amazon Q3 資本支出與自由現金流（來自 issues/2026-10-31）
 - 2026-10-31：週複習：釐清「TCO vs 建置成本」為本週概念 ③，串起 10/30 Altman 與 10/31 財報（來自 weekly/2026-10-31）
+- 2026-10-31：v3 重新產出：補 Microsoft 使用年限調整與指引、Meta 2026 指引、SK hynix Q3 與長約（來自 issues/2026-10-31）
