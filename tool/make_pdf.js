@@ -14,7 +14,8 @@ const html = '<!doctype html><html><head><meta charset="utf-8"><style>' + fs.rea
   const clash = await p.$$eval('.page', ps => ps.map((el, i) => {
     const abs = [...el.children].filter(c => getComputedStyle(c).position === 'absolute' && !c.classList.contains('sun') && c.textContent.trim());
     if (!abs.length) return 0;
-    const flow = [...el.querySelectorAll('*')].filter(c => !c.closest('.sun') && !abs.some(a => a.contains(c)) && c.textContent.trim() && !c.children.length);
+    // 量每個有文字的區塊（含框線與內距），不只最內層標籤，才量得到框內的純文字
+    const flow = [...el.querySelectorAll('*')].filter(c => !c.closest('.sun') && !abs.some(a => a.contains(c)) && c.textContent.trim());
     const bottom = Math.max(0, ...flow.map(c => c.getBoundingClientRect().bottom));
     return abs.some(a => bottom > a.getBoundingClientRect().top - 2) ? i + 1 : 0;
   }).filter(Boolean));
