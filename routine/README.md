@@ -1,36 +1,46 @@
-# 雲端排程任務：每日 Podcast 收斂（GitHub）
+# 雲端排程任務
 
-每天產生當期 PDF 並推上這個 repo 的 Claude 雲端排程（claude.ai routine）。推上來之後，Apps Script 會接手寄信、存 Drive（見上層 [README](../README.md)）。
+兩個 Claude 雲端排程（claude.ai routine），都掛著這個 repo 當來源。排程本身的指令只有一句：「git pull 後照 `routine/*.txt` 執行」。**要改內容，直接改這個資料夾裡的 txt 並 push 就好**，不用動排程設定。
 
-## 設定
+| | 每日情報＋知識 | 每週複習 |
+|---|---|---|
+| 指令 | [prompt.txt](prompt.txt) | [weekly-prompt.txt](weekly-prompt.txt) |
+| 時間 | 每天台北 08:00（cron `0 0 * * *` UTC） | 每週日台北 07:00（cron `0 23 * * 6` UTC） |
+| 產出 | `issues/DATE/` | `weekly/DATE/` |
+| 寄信 | Apps Script 09:30 寄「🧠 MM/DD｜…」 | Apps Script 週日寄完每日信後再寄「📚 週複習 MM/DD｜…」 |
+| 模型 | `claude-opus-5-5` | `claude-opus-5-5` |
+| 工具 | Bash、Read、Write、Edit、Glob、Grep、WebSearch、WebFetch | 同左 |
 
-| 項目 | 值 |
+排程 ID 與管理頁：claude.ai → Code → Routines。
+
+## 每期產出（issues/DATE/ 或 weekly/DATE/）
+
+| 檔案 | 內容 |
 |---|---|
-| 名稱 | 每日 Podcast 收斂（GitHub） |
-| ID | `trig_01SWDjN5zW9Jxp8MiEWVJ7sr` |
-| 管理頁 | https://claude.ai/code/routines/trig_01SWDjN5zW9Jxp8MiEWVJ7sr |
-| 時間 | cron `30 0 * * *`（UTC）＝每天台北 08:30；實際啟動會晚幾分鐘 |
-| 模型 | `claude-opus-5-5` |
-| 來源 repo | `https://github.com/Shawn0604/podcast-collection`（啟動時自動 clone，靠 Claude GitHub App 的權限推回 main） |
-| 工具 | Bash、Read、Write、Edit、Glob、Grep、WebSearch、WebFetch、TodoWrite |
-| 連接器 | Gmail（只在失敗時寄「[失敗] Podcast 收斂 MM/DD」） |
-| 指令全文 | [prompt.txt](prompt.txt) |
+| `podcast.pdf` | 寄出的 PDF（390×693 手機版，連結可點） |
+| `summary.json` | 信件主旨、一句話、3 件要記住的事、頁數、用到的知識庫主題 |
+| `report.md` | 完整 Markdown 報告，比 PDF 深 |
+| `issue.html` | PDF 的 HTML 原稿 |
+| `sources.json` | 每個來源的名稱、機構、日期、網址、類型、支持哪項資訊；延伸閱讀（入門／深入／產業） |
 
-## 每次執行做什麼
+## 品質關卡
 
-1. 讀 `state/covered.json`，往回找 7 天的新集數（固定 10 個節目＋探索 NEW）。
-2. 查證（✅／⚠️）、收斂成一期，照 `tool/issue-template.html` 的版型寫 HTML。
-3. 用 `tool/make_pdf.js` + `tool/pdf.css` 產生 390×693 的 PDF。
-4. 推上 main：`issues/DATE/podcast.pdf`、`summary.json`、`issue.html`、`notes/DATE.md`，並更新 `state/covered.json`。
-5. 失敗時用 Gmail 寄失敗信；PDF 做好但推不上去時，信裡附上今天一句話＋帶走 3 件事。
+`tool/check_issue.js` 在推送前必跑，有錯誤就不准推：
 
-## 修改排程
+- 每個連結都是 http(s)，而且都在 `sources.json` 裡；每個來源都有被引用；`[n]` 與來源編號一致。
+- 不能有範本網址（example.com）；來源欄位完整、日期格式正確。
+- PDF 裡每個連結都真的有可點的超連結註解。
+- `summary.json` 欄位齊全；`report.md` 有資料來源段落。
+- `summary.topics` 的每個知識庫主題都存在，而且有當天的更新紀錄。
+- `--online` 會實際連線檢查網址（404 算錯誤；被擋的列為警告，排程要再用 WebFetch 確認）。
 
-- **改指令**：在管理頁編輯，或請 Claude Code 用 RemoteTrigger 的 update 改。改完記得同步更新這裡的 `prompt.txt`。
-- **API 注意事項**：改 `job_config` 時一定要送完整的 `ccr`（environment_id、session_context、events），不能只送一部分。只改 `enabled`、`name`、`cron_expression` 的話可以單獨送。
-- **查執行記錄**：管理頁的歷史記錄，或用 RemoteTrigger 的 `list_runs`／`get_run_log`。
-- **重建**：用上表的設定和 `prompt.txt` 建一個新 routine，記得把這個 repo 設為來源，不然推不上去。
+## API 注意事項
 
-## 為什麼不用原本的 Claude App 排程
+- 改 `job_config` 時要送完整的 `ccr`（environment_id、session_context、events），不能只送一部分；只改 `enabled`、`name`、`cron_expression` 可以單獨送。
+- 查執行記錄：管理頁的歷史記錄，或 RemoteTrigger 的 `list_runs`／`get_run_log`。
+- 重建時記得把這個 repo 設為來源，不然推不上去。
 
-舊的「每日 Podcast 收斂」（`trig_01UL5HuHHNMvfneCF5uTxRqX`，已停用）是在 Claude App 建的。它能傳 PDF 到 Claude App、更新 Artifact 頁面，但它的介面沒辦法掛 repo，雲端環境裡也沒有 `add_repo` 工具，所以推不了 GitHub。用 API 建的排程可以掛 repo，但沒有 Artifact 工具，所以改成把已收集數清單和筆記都放在這個 repo 裡。
+## 歷史
+
+- 2026-10-29：從 Claude App 排程（不能掛 repo、推不了 GitHub）改成 API 建立的排程。
+- 2026-10-31：v2 升級，從 Podcast 摘要改成「每日國際情報＋長期知識庫」，新增來源規範、連結檢查、知識庫、每週複習。舊版指令與版型保留在 git 歷史與 `tool/issue-template-v1.html`。
