@@ -54,8 +54,8 @@ routine/            雲端排程的指令全文與設定（見 routine/README.md
 
 | 元件 | 位置 | 備註 |
 |---|---|---|
-| 每日排程 | claude.ai → Code → Routines「每日 Podcast 收斂（GitHub）」trig_01SWDjN5zW9Jxp8MiEWVJ7sr | 每天 08:00 台北；指令在 routine/prompt.txt |
-| 每週複習排程 | claude.ai → Code → Routines「每週複習」 | 每週日 07:00 台北；指令在 routine/weekly-prompt.txt |
+| 每日排程 | claude.ai → Code → Routines「每日情報＋知識（GitHub）」trig_01SWDjN5zW9Jxp8MiEWVJ7sr | 每天 08:00 台北；指令在 routine/prompt.txt |
+| 每週複習排程 | claude.ai → Code → Routines「每週複習（GitHub）」trig_01XcUUwtbjTuTw71mihKzngt | 每週日 07:00 台北；指令在 routine/weekly-prompt.txt |
 | 舊排程（已停用） | Claude App 排程任務「每日 Podcast 收斂」 | 會傳 PDF 到 Claude App、更新 Artifact，但推不了 GitHub |
 | Apps Script | script.google.com「Podcast 收斂」 | 觸發器 `daily`，每天 09:30–10:00 |
 | GitHub token | Apps Script → 專案設定 → 指令碼屬性 `GITHUB_TOKEN` | fine-grained，只對這個 repo 有 Contents: Read-only，**每年要換新** |
