@@ -104,3 +104,5 @@ p.art { font-size:13px; line-height:1.72; margin:0 0 9px; text-align:justify; }
 ul.pts.tight li { font-size:13px; line-height:1.5; padding:3px 0 3px 14px; border-bottom:0; }
 ul.pts.tight li::before { top:10px; width:5px; height:5px; }
 .page h2.one { font-size:21px; margin-bottom:10px; }
+.me.conc { position:static; margin-top:8px; }
+ul.pts.tight li { font-size:12.5px; line-height:1.45; }

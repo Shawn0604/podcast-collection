@@ -34,7 +34,7 @@ repo Shawn0604/podcast-collection 已 clone 在工作目錄（找不到就 find 
 == 4. 產出（全部放 issues/DATE/）==
 寫法一律照 routine/writing-guide.md（v4）：精簡、重點優先。每個主題 PDF 一頁，固定五段「發生什麼／原因／原理／產業影響／核心結論」，用短句條列；數字要有比較基準並說明意義；專業名詞第一次出現附白話解釋；事實附 [n]，推論加標籤或放結論框；不重複、不用比喻與口號。以資訊密度為優先，不以字數為準。
 a) report.md：完整版，同樣用五段結構與短句條列，每段可比 PDF 多 1–2 條細節。結構：今日一句話 → 今日重要情報（每則：描述式標題＋1–2 條短句，附來源）→ 深入主題（發生什麼／原因／原理／產業影響／核心結論；文末一行列出相關知識庫主題）→ 新舊知識關聯 → 今日知識測驗（含答案與解析）→ 資料來源（名稱、機構、日期、網址、支持哪項資訊）→ 延伸閱讀（入門／深入／產業）。網址用 Markdown 連結。
-b) issue.html：照 tool/issue-template.html 的頁序與 class：封面 → 今日重要情報（每則標題＋1–2 條短句）→ 每個主題剛好 1 頁（h2 標題；四段用 <div class="lb"> 小標＋<ul class="pts tight"> 條列：發生什麼、原因、原理、產業影響；頁底 <div class="me"><b>核心結論：</b>…</div>）→ 新舊知識關聯 → 今日知識測驗（3–5 題）→ 答案與解析 → 資料來源（可能 2 頁）→ 延伸閱讀。每頁一個 <section class="page">，390×693 不可超出，不要寫 <style>／<html>／<script>。所有連結用 <a href="完整網址">，PDF 才點得開。主題放不下一頁時刪減資訊，不要縮小字級，也不要拆成兩頁。
+b) issue.html：照 tool/issue-template.html 的頁序與 class：封面 → 今日重要情報（每則標題＋1–2 條短句）→ 每個主題剛好 1 頁（h2 標題；四段用 <div class="lb"> 小標＋<ul class="pts tight"> 條列：發生什麼、原因、原理、產業影響；接著 <div class="me conc"><b>核心結論：</b>…</div>（跟著內容往下排）；全頁約 7–8 條，make_pdf.js 出現任何 WARNING 都要刪減到沒有）→ 新舊知識關聯 → 今日知識測驗（3–5 題）→ 答案與解析 → 資料來源（可能 2 頁）→ 延伸閱讀。每頁一個 <section class="page">，390×693 不可超出，不要寫 <style>／<html>／<script>。所有連結用 <a href="完整網址">，PDF 才點得開。主題放不下一頁時刪減資訊，不要縮小字級，也不要拆成兩頁。
 c) sources.json（見第 3 步）。
 d) summary.json：{"date":"DATE","subject":"🧠 MM/DD｜今天一句話（20 字內）","headline":"今天一句話","takeaways":["今天要記住的第 1 件事","第 2 件","第 3 件"],"pages":PDF 頁數,"topics":["今天用到或更新的知識庫 slug"]}。takeaways 每件 40 字內、純文字、不放連結。subject、headline 用描述句（誰發生了什麼），不刻意押韻、對仗或製造金句。
 
