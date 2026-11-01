@@ -2,7 +2,9 @@
 頁序：封面 → 今日情報＋未來 7 天 → 對你的影響＋接上以前學過的 → 主題（每個 1 頁）→ 測驗 → 答案＋資料來源＋延伸閱讀＋本期刪除。
 規則：每頁 <section class="page v5">；出處寫進句子並做成連結，不放 ✅⚠️、推論標籤、[n] 上標；
 判斷只放在 .me 結論框與 .view（本報看法），以「我們認為」開頭；頁碼與進度條由 make_pdf.js 自動填入。
-內容較短的頁可加 class="roomy"。來源頁加 class="sources"。 -->
+內容較短的頁可加 class="roomy"。來源頁加 class="sources"。
+v5.1：深度主題 2 頁（主題一示範：背景／發生什麼／關鍵數據 → 原因與原理（.chain）／產業影響（table.cmp）／結論框／可以這樣問）。
+主題二示範時間不夠時的 1 頁版。元件：.big、.bars、table.cmp、.chain、dl.term、ul.pts、.talk。 -->
 <section class="page v5">
   <div class="sun"></div>
   <div class="top"><b>每日情報＋知識</b><span>11/01</span></div>
@@ -13,13 +15,13 @@
     <li><a href="https://www.gartner.com/en/newsroom/press-releases/2026-02-26-gartner-says-surging-memory-costs-will-reduce-global-pc-and-smartphone-shipments-in-2026">Gartner</a> 預估記憶體占 PC 成本由 <span class="nw">16% 升到 23%</span></li>
     <li><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm">Fed</a> 維持 <span class="nw">3.75–4.00%</span>，2 票主張升息</li>
   </ol>
-  <div class="nav"><b>2 個主題</b> <span>記憶體漲價 <i>第 4 頁</i></span> · <span>Fed 暫停 <i>第 5 頁</i></span></div>
+  <div class="nav"><b>2 個主題</b> <span>記憶體漲價 <i>第 4 頁</i></span> · <span>Fed 暫停 <i>第 6 頁</i></span></div>
   <div class="foot">整理可能有小誤差，以原始公告為準。</div>
 </section>
 
 <section class="page v5">
   <div class="top"><b>每日情報＋知識</b><span>11/01</span></div>
-  <div class="kicker">01 今日情報 <span>主題見第 4、5 頁</span></div>
+  <div class="kicker">01 今日情報 <span>主題見第 4–6 頁</span></div>
   <div class="news">
     <div class="h"><span class="cat">市場</span>晶片股跟著 Intel 全球下跌</div>
     <div class="b">據 <a href="https://www.globalbankingandfinance.com/intel-warning-sparks-chip-rout-pc-weakness-clouds-turnaround/">Reuters</a>，Intel 10/30 盤中一度重挫約 30%，Dell、HPE、Super Micro 跌 <span class="nw">6–11%</span>。</div>
@@ -50,19 +52,48 @@
 
 <section class="page v5">
   <div class="top"><b>每日情報＋知識</b><span>11/01</span></div>
-  <div class="kicker">03 主題一 <span>半導體 × 硬體</span></div>
+  <div class="kicker">03 主題一 <span>半導體 × 硬體｜看懂發生什麼</span></div>
   <h2>AI 搶走記憶體產能，<br>Intel 先吃到帳單</h2>
   <div class="big"><div class="num">38%</div><div class="lab">Intel 第四季非 GAAP 毛利率指引，上季 44.1%</div></div>
-  <p class="body"><b>發生什麼</b>　據 <a href="https://www.sec.gov/Archives/edgar/data/0000050863/000005086326000188/q326earningsrelease.htm">Intel 財報</a>，第三季營收 <span class="nw">165 億美元</span>、年增 21%。資料中心年增 78%，PC 部門年減 5%。</p>
-  <p class="body"><b>為什麼重要</b>　PC 約占 Intel 營收一半，財務長 Zinsner 說放緩「至少到明年上半年」。據 <a href="https://www.tomshardware.com/tech-industry/semiconductors/micron-says-the-silicon-gap-between-hbm-and-ddr5-is-widening-with-every-generation">Tom's Hardware</a> 轉述 Micron，同容量 HBM 約耗 DDR5 三倍晶圓。</p>
-  <p class="body wrap"><b>接下來看</b>　<a href="https://www.gartner.com/en/newsroom/press-releases/2026-02-26-gartner-says-surging-memory-costs-will-reduce-global-pc-and-smartphone-shipments-in-2026">Gartner</a> 2 月預估，今年記憶體占 PC 物料成本將由 16% 升至 23%。同份預估中，PC 出貨將年減 10.4%。</p>
+  <h3>背景</h3>
+  <ul class="pts">
+    <li>記憶體分兩種：AI 晶片旁的 HBM，和 PC、手機用的 DDR5。據 <a href="https://tomshardware.com/pc-components/ram/hbm-is-eating-your-ram">Tom's Hardware</a>，兩者搶的是同一批晶圓產能。</li>
+    <li>PC 約占 Intel 營收一半，記憶體一漲價，這塊最先受影響。</li>
+  </ul>
+  <h3>發生什麼</h3>
+  <ul class="pts">
+    <li>據 <a href="https://www.sec.gov/Archives/edgar/data/0000050863/000005086326000188/q326earningsrelease.htm">Intel 財報</a>，第三季營收 <span class="nw">165 億美元</span>、年增 21%；資料中心年增 78%，PC 部門年減 5%。</li>
+    <li>第四季營收指引 <span class="nw">150–160 億美元</span>；財務長 Zinsner 說 PC 放緩「至少到明年上半年」。</li>
+  </ul>
+  <h3>關鍵數據</h3>
   <div class="bars"><div class="bar" style="--v:16"><span>2025</span><b>16%</b></div><div class="bar now" style="--v:23"><span>2026 預估</span><b>23%</b></div></div>
-  <p class="cap">記憶體占 PC 物料成本；2026 為 Gartner 2 月預估。</p>
+  <p class="cap">記憶體占 PC 物料成本；<a href="https://www.gartner.com/en/newsroom/press-releases/2026-02-26-gartner-says-surging-memory-costs-will-reduce-global-pc-and-smartphone-shipments-in-2026">Gartner</a> 2 月預估。</p>
+</section>
+
+<section class="page v5">
+  <div class="top"><b>每日情報＋知識</b><span>11/01</span></div>
+  <div class="kicker">03 主題一 <span>半導體 × 硬體｜看懂為什麼</span></div>
+  <div class="cont">主題一（續）</div>
+  <h3>原因與原理</h3>
+  <div class="chain">
+    <div>AI 晶片需要大量 HBM</div>
+    <div>同容量 HBM 約耗 DDR5 三倍晶圓<small>據 <a href="https://www.tomshardware.com/tech-industry/semiconductors/micron-says-the-silicon-gap-between-hbm-and-ddr5-is-widening-with-every-generation">Tom's Hardware</a> 轉述 Micron</small></div>
+    <div>晶圓轉給 HBM，DDR5 變少、變貴</div>
+    <div>PC 成本上升，出貨轉弱</div>
+  </div>
+  <h3>產業影響</h3>
+  <table class="cmp">
+    <tr><th>對象</th><th>已看到的數字</th></tr>
+    <tr><td>Intel PC 部門</td><td>第三季年減 5%</td></tr>
+    <tr><td>全球 PC 出貨</td><td><a href="https://www.gartner.com/en/newsroom/press-releases/2026-02-26-gartner-says-surging-memory-costs-will-reduce-global-pc-and-smartphone-shipments-in-2026">Gartner</a> 預估今年年減 10.4%</td></tr>
+    <tr><td>Dell、HPE、Super Micro</td><td>據 <a href="https://www.globalbankingandfinance.com/intel-warning-sparks-chip-rout-pc-weakness-clouds-turnaround/">Reuters</a>，10/30 跌 6–11%</td></tr>
+  </table>
   <div class="me"><dl>
     <dt>判斷</dt><dd>我們認為 AI 建置的成本，有一部分正轉嫁給 PC <span class="nw">與手機</span></dd>
     <dt>前提</dt><dd>記憶體廠持續把產能優先給 HBM</dd>
     <dt>觀察</dt><dd>DDR5 合約價；Intel 第四季毛利率能否守住 38%</dd>
   </dl></div>
+  <div class="talk"><b>可以這樣問</b>記憶體占 PC 成本由 16% 升到 23%，你們會吸收，還是轉嫁給客戶？</div>
 </section>
 
 <section class="page v5 roomy">

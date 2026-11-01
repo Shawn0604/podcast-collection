@@ -141,3 +141,35 @@ ol.take li::before { content:counter(t); display:inline-block; vertical-align:1p
 .sources .top { margin-bottom:12px; }
 .sources .ans { padding:5px 11px; line-height:1.5; }
 .foot a { color:var(--dim); }
+
+/* ===== v5.1 元件：條列、比較表、流程圖、名詞解釋、跟專業人士聊 ===== */
+/* 主題頁小標用 <h3>；條列用 <ul class="pts">，每條一句 */
+ul.pts { list-style:none; margin:0 0 4px; padding:0; }
+ul.pts li { position:relative; padding:3px 0 3px 14px; font-size:13.5px; line-height:1.6; color:var(--body); text-wrap:pretty; }
+ul.pts li::before { content:""; position:absolute; left:2px; top:12px; width:5px; height:5px; border-radius:50%; background:var(--me); }
+/* 比較表：<table class="cmp"><tr><th>…</th></tr><tr><td>…</td></tr></table>，最多 4 欄 5 列 */
+table.cmp { width:100%; border-collapse:collapse; margin:4px 0 8px; font-size:12px; line-height:1.45; font-variant-numeric:tabular-nums; }
+table.cmp th { text-align:left; font-size:11px; font-weight:700; color:var(--dim); padding:5px 6px; border-bottom:1px solid var(--line); }
+table.cmp td { padding:5px 6px; color:var(--body); border-bottom:1px solid rgba(44,61,99,.6); vertical-align:top; }
+table.cmp td:first-child { color:var(--text); font-weight:700; }
+table.cmp tr:last-child td { border-bottom:0; }
+table.cmp .hi { color:var(--acc); font-weight:700; }
+/* 流程圖（因果鏈）：<div class="chain"><div>AI 需求增加</div><div>HBM 搶走晶圓</div>…</div>，3–5 步，每步 16 字內 */
+.chain { display:flex; flex-direction:column; gap:11px; margin:4px 0 8px; }
+.chain > div { position:relative; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:5px 11px; font-size:12.5px; line-height:1.45; color:var(--text); }
+.chain > div:not(:last-child)::after { content:""; position:absolute; left:22px; bottom:-9px; border:5px solid transparent; border-top:6px solid var(--me); border-bottom:0; }
+.chain > div:last-child { border-color:var(--acc); }
+.chain small { display:block; color:var(--dim); font-size:11px; }
+/* 橫向流程（2–3 步、短字）：<div class="chain row">…</div> */
+.chain.row { flex-direction:row; gap:16px; }
+.chain.row > div { flex:1; text-align:center; }
+.chain.row > div:not(:last-child)::after { left:auto; right:-13px; bottom:auto; top:50%; transform:translateY(-50%); border:6px solid transparent; border-left:7px solid var(--me); border-right:0; }
+/* 名詞解釋：<dl class="term"><dt>HBM</dt><dd>疊在 AI 晶片旁的高速記憶體</dd></dl> */
+dl.term { display:grid; grid-template-columns:auto 1fr; gap:3px 10px; margin:6px 0 8px; padding:8px 10px; border-left:2px solid var(--line); font-size:12px; line-height:1.5; }
+dl.term dt { font-weight:700; color:var(--text); white-space:nowrap; }
+dl.term dd { margin:0; color:var(--dim); }
+/* 跟專業人士聊：<div class="talk"><b>可以這樣問</b>…</div> */
+.talk { margin-top:10px; padding:9px 12px; border:1px dashed rgba(143,184,255,.55); border-radius:10px; font-size:12.5px; line-height:1.6; color:var(--body); }
+.talk b { display:block; color:var(--me); font-size:11.5px; margin-bottom:2px; }
+/* 主題的第二頁：頁首下直接接內容 */
+.cont { font-size:11px; color:var(--dim); margin:-6px 0 0; }
