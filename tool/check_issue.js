@@ -66,6 +66,18 @@ if (html && src) {
   if (/<style|<html|<script/i.test(html)) err('issue.html 不能有 <style>／<html>／<script>');
 }
 
+// 3b. v5 每日版型：出處寫進句子，不放查證符號與上標
+if (html && /class="page v5/.test(html)) {
+  const body = html.replace(/<!--[\s\S]*?-->/g, '');
+  const text = body.replace(/<[^>]+>/g, ' ');
+  if (/[✅⚠]/.test(text)) err('v5 頁面不能有 ✅／⚠️ 符號');
+  if (/class="(ref|c [fio]|v (ok|wn|inf))"/.test(body)) err('v5 頁面不能有 [n] 上標或事實／推論標籤；出處寫進句子');
+  const leak = text.match(/knowledge\/|issues\/|\b[\w-]+\.(md|json)\b/);
+  if (leak) err('PDF 內文出現內部路徑：' + leak[0]);
+  if (/待確認|待查|TBD|TODO/.test(text)) err('PDF 內文有未完成字樣（待確認等）');
+  if (!/可能有小誤差/.test(text)) warn('封面或最後一頁缺「整理可能有小誤差，以原始公告為準」');
+}
+
 // 4. report.md
 const md = read(path.join(dir, 'report.md'));
 if (md && src) {

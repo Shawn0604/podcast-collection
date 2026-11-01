@@ -25,7 +25,7 @@
 
 ## 品質關卡
 
-`tool/check_issue.js` 在推送前必跑，有錯誤就不准推：
+`tool/make_pdf.js --strict`（每日）與 `tool/check_issue.js` 在推送前必跑，有錯誤就不准推。make_pdf --strict 檢查超出版面、內部路徑、查證符號、未完成字樣、連結點擊高度與最小字級；check_issue.js 檢查：
 
 - 每個連結都是 http(s)，而且都在 `sources.json` 裡；每個來源都有被引用；`[n]` 與來源編號一致。
 - 不能有範本網址（example.com）；來源欄位完整、日期格式正確。
@@ -45,3 +45,4 @@
 - 2026-10-29：從 Claude App 排程（不能掛 repo、推不了 GitHub）改成 API 建立的排程。
 - 2026-10-31：v2 升級，從 Podcast 摘要改成「每日國際情報＋長期知識庫」，新增來源規範、連結檢查、知識庫、每週複習。
 - 2026-10-31：v4 寫作規範（routine/writing-guide.md）：一頁五段、短句條列；make_pdf.js 加上版面重疊檢查。舊版指令與版型保留在 git 歷史與 tool/issue-template-v1.html。
+- 2026-11-01：v5 每日版型（tool/issue-template-v5.html、tool/pdf-v5.css）：PDF 拿掉 ✅⚠️ 與 [n]，出處寫進句子做成連結；新增「對你的影響」「未來 7 天」、頁碼與進度條；make_pdf.js 加 --strict 檢查；小組分工見 routine/team.md。每週複習維持 pdf.css。

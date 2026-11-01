@@ -1,0 +1,143 @@
+/* v5 每日版型（2026-11-01 起）。每週複習仍用 pdf.css。
+   頁碼與進度條由 make_pdf.js 依實際頁數填入，不要在 CSS 寫死頁數。 */
+:root { color-scheme: dark;
+  --bg:#0f1b33; --ground:#0a1428; --card:#17264a; --line:#2c3d63; --text:#eef2f8; --dim:#b4c1da; --body:#d6deee;
+  --acc:#ff7a45; --up:#ff8a80; --down:#7ee2a8; --hl:#ffe066; --me:#8fb8ff;
+  --font:"Noto Sans CJK TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; }
+@page { size: 390px 693px; margin: 0; }
+*, *::before, *::after { box-sizing:border-box; margin:0; }
+body { margin:0; background:var(--bg); color:var(--text); font-family:var(--font); font-variant-ligatures:none; font-feature-settings:"liga" 0; }
+
+/* 每頁一張卡；內容由上往下排，.foot 用 margin-top:auto 貼底 */
+.page { position:relative; page-break-after:always; width:390px; height:693px; overflow:hidden; border-radius:18px; padding:28px 24px 16px;
+  display:flex; flex-direction:column;
+  background:linear-gradient(180deg, #13224099 0, var(--bg) 220px), var(--bg); --p:1; }
+/* 進度條：--p＝第幾頁、--n＝總頁數，由 make_pdf.js 填入（裝飾，不含文字） */
+.page::before { content:""; position:absolute; top:14px; left:24px; right:21px; height:3px; pointer-events:none;
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--n,7) - 3px), var(--bg) calc(100% / var(--n,7) - 3px) calc(100% / var(--n,7))),
+    linear-gradient(90deg, var(--me) calc(var(--p) * 100% / var(--n,7) - 4px), rgba(255,255,255,.13) 0); }
+
+/* 連結：看得出能點，但不搶眼。不要用 position/z-index 提層級：會讓 PDF 文字順序錯亂 */
+.page a { color:inherit; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; text-decoration-color:rgba(180,193,218,.55); }
+/* 點擊高度 ≥ 24px：行內元素的上下 padding 只放大點擊框，不改變行高 */
+.page a { padding:4px 1px; white-space:nowrap; }
+.nw { white-space:nowrap; }
+
+.top { display:flex; align-items:baseline; font-size:11px; color:var(--dim); letter-spacing:.5px; margin-bottom:16px; }
+.top b { color:var(--text); font-weight:700; letter-spacing:1.5px; flex:1; }
+.top::after { content:attr(data-pn); margin-left:10px; padding-left:10px; border-left:1px solid var(--line); color:var(--text); font-weight:700; font-variant-numeric:tabular-nums; }
+
+.kicker { font-size:12.5px; color:var(--acc); font-weight:700; letter-spacing:.5px; margin-bottom:7px; }
+.kicker span { color:var(--dim); font-weight:400; margin-left:4px; }
+h1 { font-size:36px; line-height:1.28; font-weight:900; margin:8px 0 0; letter-spacing:.5px; }
+h2 { font-size:22px; line-height:1.35; font-weight:900; margin:0 0 10px; text-wrap:balance; }
+h3 { font-size:12.5px; color:var(--hl); font-weight:700; letter-spacing:.5px; margin:14px 0 6px; }
+p.body { font-size:13.5px; line-height:1.62; margin-bottom:8px; color:var(--body); }
+p.body > b:first-child { color:var(--text); }
+/* 內容較短的頁加 class="page v5 roomy"：放大內文行距，讓版面填滿 */
+.page.roomy p.body { font-size:14px; line-height:1.75; margin-bottom:12px; }
+.page.roomy .me { margin-top:16px; }
+p.body:not(.wrap), ol.take li, .news .h, .news .b, .imp, .cal, .did, .view, .me dd, .quiz .qt, .ans, .foot, .big .lab, .cap { text-wrap:pretty; }
+mark { background:var(--hl); color:#1a1a1a; padding:0 3px; border-radius:3px; font-weight:700; }
+
+/* 查證標記 */
+.v { display:inline-block; font-size:11px; font-weight:700; border-radius:4px; padding:0 4px; margin-left:2px; vertical-align:1px; white-space:nowrap; }
+.ok { background:rgba(126,226,168,.18); color:var(--down); }
+.wn { background:rgba(255,224,102,.16); color:var(--hl); }
+.inf { background:rgba(143,184,255,.16); color:var(--me); }
+.ref { font-size:11px; color:var(--dim); vertical-align:super; line-height:0; padding:0 1px; white-space:nowrap; }
+
+/* 封面 */
+.sun { position:absolute; width:260px; height:260px; border-radius:50%; top:-120px; right:-110px; pointer-events:none;
+  background:radial-gradient(circle, rgba(143,184,255,.16), rgba(143,184,255,0) 70%); }
+.page:first-of-type .kicker { margin-top:14px; }
+.page:first-of-type h1 { padding-bottom:20px; border-bottom:1px solid var(--line); }
+.legend { display:grid; grid-template-columns:auto 1fr; gap:5px 8px; align-items:center; margin-top:auto; font-size:11px; color:var(--dim); line-height:1.4; border-top:1px solid var(--line); padding-top:10px; }
+
+/* 帶走 3 件事 */
+ol.take { list-style:none; counter-reset:t; margin:10px 0 0; padding:0; }
+ol.take li { counter-increment:t; font-size:15.5px; line-height:1.6; padding:13px 0 13px 36px; border-bottom:1px solid var(--line); color:var(--body); }
+ol.take li:last-child { border-bottom:0; }
+/* 題號用行內 inline-block（不用 absolute），PDF 擷取順序才會是「1 句子」 */
+ol.take li::before { content:counter(t); display:inline-block; vertical-align:1px; margin:0 12px 0 -36px; width:24px; height:24px; border-radius:50%; border:1.5px solid var(--me); color:var(--me); font-weight:900; font-size:12.5px; text-align:center; line-height:21px; }
+
+/* 封面導覽：今天 3 個主題 */
+.nav { margin-top:auto; margin-bottom:4px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:11px 14px 12px; font-size:13.5px; line-height:1.9; color:var(--dim); }
+.nav b { display:block; font-size:11px; color:var(--dim); font-weight:700; letter-spacing:1px; margin-bottom:2px; }
+.nav span { color:var(--text); font-weight:700; white-space:nowrap; }
+.nav i { font-style:normal; font-weight:400; font-size:11px; color:var(--me); margin-left:2px; }
+
+/* 情報卡 */
+.news { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 13px; margin-bottom:8px; }
+.news .h { font-size:14.5px; font-weight:700; line-height:1.45; }
+.news .h .cat { font-size:11px; color:var(--dim); font-weight:700; margin-right:7px; white-space:nowrap; letter-spacing:1px; }
+.news .b { font-size:13px; line-height:1.6; color:var(--body); margin-top:4px; }
+
+/* 主題頁：大數字（視覺焦點） */
+.big { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:14px; padding:12px 0; margin:2px 0 14px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+.big .num { font-size:50px; line-height:1; font-weight:900; color:var(--acc); letter-spacing:-.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.big .lab { font-size:12.5px; line-height:1.5; color:var(--dim); text-wrap:balance; }
+
+/* 長條圖：--v 為數值，寬度 = v × 8px */
+.bars { display:grid; gap:6px; margin:4px 0 4px; }
+.bar { display:flex; align-items:center; gap:8px; font-size:11px; color:var(--dim); }
+.bar span { width:66px; flex:none; }
+.bar::before { content:""; order:1; flex:none; height:12px; width:calc(var(--v) * 8px); border-radius:0 3px 3px 0; background:#4a5f8c; }
+.bar b { order:2; font-size:13px; color:var(--text); font-variant-numeric:tabular-nums; }
+.bar.now::before { background:var(--acc); }
+.bar.now span { color:var(--text); }
+.bar.now b { color:var(--acc); }
+.cap { font-size:11px; color:var(--dim); line-height:1.45; margin:2px 0 0; }
+
+/* 主題頁結論（本報觀點：藍色系） */
+.me { margin-top:12px; background:rgba(143,184,255,.09); border-left:3px solid var(--me); border-radius:0 10px 10px 0; padding:9px 13px; font-size:13px; line-height:1.6; }
+.me b { color:var(--me); }
+.me dl { display:grid; grid-template-columns:auto 1fr; gap:3px 10px; margin:0; }
+.me dt { color:var(--me); font-weight:700; white-space:nowrap; font-size:12px; padding-top:1px; }
+.me dd { margin:0; }
+
+/* 對你的影響：已發生 = 事實（中性），本報看法 = 判斷（藍色左線＋淡底） */
+.imp { display:grid; grid-template-columns:40px 1fr; gap:8px; padding:7px 0; border-bottom:1px solid var(--line); font-size:13px; line-height:1.55; color:var(--body); }
+.imp:last-of-type { border-bottom:0; }
+.imp .k { font-size:12px; font-weight:900; color:var(--text); padding-top:2px; }
+.did b, .view b { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.5px; margin-right:6px; }
+.did b { color:var(--dim); }
+.view { margin-top:4px; padding:3px 8px; background:rgba(143,184,255,.09); border-left:2px solid var(--me); border-radius:0 6px 6px 0; color:var(--text); }
+.view b { color:var(--me); }
+
+/* 未來 7 天 */
+.cal { display:grid; grid-template-columns:50px 1fr; gap:8px; padding:7px 0; border-bottom:1px solid var(--line); font-size:13px; line-height:1.5; }
+.cal:last-of-type { border-bottom:0; }
+.cal .d { font-weight:900; color:var(--text); font-variant-numeric:tabular-nums; }
+.cal small { display:block; color:var(--dim); font-size:11.5px; margin-top:1px; }
+
+/* 測驗：選項一行一個 */
+.quiz { padding:10px 0; border-bottom:1px solid var(--line); }
+.quiz .qt { font-size:15px; font-weight:700; line-height:1.55; }
+.quiz .qt small { color:var(--dim); font-weight:400; font-size:11px; margin-left:6px; border:1px solid var(--line); border-radius:4px; padding:0 5px; white-space:nowrap; }
+.opts { display:grid; grid-template-columns:1fr; gap:4px; margin-top:7px; font-size:13px; line-height:1.5; color:var(--body); }
+.opts span { display:block; background:var(--card); border-radius:7px; padding:3px 10px; }
+.opts b { color:var(--me); margin-right:8px; }
+.ans { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:7px 11px; font-size:12px; line-height:1.55; color:var(--body); }
+.ans b { color:var(--text); }
+
+/* 來源：整列可點，每列 ≥ 28px */
+.src, .ext { display:grid; grid-template-columns:20px 1fr; gap:6px; border-bottom:1px solid rgba(44,61,99,.6); }
+.src .n { color:var(--dim); font-size:11px; padding-top:5px; text-align:right; font-variant-numeric:tabular-nums; }
+.src a, .ext a { white-space:normal; display:inline-block; padding:5.5px 0; margin-right:5px; font-size:12px; line-height:1.3; color:var(--text); }
+.src small { color:var(--dim); font-size:11px; line-height:1.3; }
+.src small { white-space:nowrap; }
+.src small::before { content:"· "; color:#5d6f96; }
+.ext .lab::after { content:"："; }
+.src > div, .ext > div { padding-bottom:1px; font-size:11px; line-height:1.3; }
+.ext { grid-template-columns:auto 1fr; border-bottom:0; margin-top:2px; }
+.ext .lab { font-size:11px; color:var(--dim); padding-top:4px; }
+
+.foot { margin-top:auto; padding-top:8px; font-size:11px; color:var(--dim); line-height:1.45; }
+.sources { padding-bottom:16px; }
+.sources .foot { line-height:1.4; padding-top:6px; }
+.sources .kicker { margin-bottom:2px; }
+.sources .top { margin-bottom:12px; }
+.sources .ans { padding:5px 11px; line-height:1.5; }
+.foot a { color:var(--dim); }

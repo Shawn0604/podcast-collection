@@ -11,8 +11,12 @@ repo Shawn0604/podcast-collection 已 clone 在工作目錄（找不到就 find 
 - 最近 7 天的 issues/*/summary.json，以及最近 3 天的 issues/*/report.md：避免重複，找延續性。
 - state/covered.json：已用過的集數與文章，不要重複當作新聞。
 - routine/writing-guide.md：寫作規範與新舊寫法範例。這份決定文章怎麼寫，寫稿前一定要讀完。
-- tool/issue-template.html（版型）、tool/pdf.css、tool/check_issue.js。
+- routine/team.md：小組分工與每個角色的通過標準。整期照這個流程做。
+- tool/issue-template-v5.html（版型與 class，內容是 11/01 的實際範例）、tool/pdf-v5.css、tool/make_pdf.js、tool/check_issue.js。（tool/issue-template.html 與 pdf.css 是每週複習用的舊版型，每日不要用。）
 如果 knowledge/index.json 的 topics 是空的：先從 issues/ 與 notes/ 既有內容整理出 3–5 個基礎主題寫進知識庫（每個事實都要有來源，沒有就不寫）。
+
+== 0b. 小組流程（照 routine/team.md）==
+依序換成各角色做事，每個角色只改自己負責的檔案：① 主編選題 → ② 來源查核員逐句查核 → ④ 用字編輯寫 issue.html／report.md → ⑤ 美感設計師處理版面 → ⑥ 使用者體驗＋⑦ 測試員驗收。驗收有 FAIL 就退回負責的角色修，最多 2 輪；還不過就刪掉有問題的內容。有 Agent 工具而且時間夠時，②、⑥、⑦ 可以各開一個子代理並行；時間緊就自己依序跑，不要因此誤了 09:30。
 
 == 1. 收集（近 72 小時為主，重大背景可到 7 天）==
 領域：AI、半導體、硬體、科技、商業、經濟、金融、軟體工程、IT、雲端運算、國際政治、地緣經濟、創業、管理、產品、科學、能源、其他新興技術。
@@ -22,19 +26,34 @@ repo Shawn0604/podcast-collection 已 clone 在工作目錄（找不到就 find 
 == 2. 選題 ==
 - 今日重要情報 4–6 則：影響大、跨領域、或是長期趨勢的轉折點。不是新聞堆疊。
 - 深入學習主題 2–3 個：挑能讓 Shawn 長期受益的概念（原理、產業結構、因果），優先挑能和知識庫既有主題連起來的。知識庫已寫得很完整的主題不要重講，改寫「今天的新發展」並更新該主題。
+- 封面一句話：把今天串成一個因果或判斷，30 字內，不要和任何一則情報標題相同，不要說得太滿。
+- 未來 7 天 3–5 項（台北時間）：日期、事件、要看的數字。日期要對到官方頁面。
+- 對你的影響：台股、澳洲、工作、生活各一列，每列分「已發生」（只放今天以前的事實）與「本報看法」。沒有關聯就寫「今天無」。
+- 同一事件全期只當一次主角：已寫成主題的事件，不再列進今日情報。
 - 沒有好內容就少寫，重品質不重頁數。
 
 == 3. 查證與來源規則（非常重要）==
 - 每個寫進報告的網址都必須是你這次用 WebFetch 打開過、而且內容真的支持那句話的頁面。絕不編造網址、不猜網址、不用搜尋結果頁或首頁充數。
-- 區分已確認事實與分析推論：事實句尾附可點的 [n]；觀點寫出是誰說的；推論句首加 <span class="c i">推論</span>，或放進頁底「核心結論」框（框內不必逐句標）。
+- PDF 不放 ✅／⚠️、推論標籤或 [n] 上標。出處寫進句子，而且出處那幾個字就是連結：「據 <a href="…">Intel 財報</a>，…」「<a href="…">Gartner</a> 2 月預估…」；只有二手來源時寫「據 Reuters（FinanceFeeds 轉述）」。
+- 事實與判斷分開：判斷只能放在主題頁的結論框（.me）和「本報看法」（.view），一律用「我們認為」開頭；其他句子都必須是有出處的事實。觀點寫出是誰說的。
+- 預測要寫明是誰、何時預估（例如「Gartner 2 月預估」），不能寫成已經發生；日期在今天之後的事，不能放進「已發生」。
+- 財報數字註明 GAAP 或非 GAAP；股價與指數寫明盤中或收盤、標的與日期；「史上最大」「首次」要有原始資料佐證。
+- 查不到一致來源的數字直接刪掉，列進最後一頁「本期刪除」。PDF 不能出現「待確認」。封面與最後一頁固定有「整理可能有小誤差，以原始公告為準」。
 - 數字要寫單位與時間點；來源互相矛盾時寫出來，不要挑一個。不給買賣建議。
-- sources.json 每筆：id（數字，從 1 開始，與 PDF 的 [n] 對應）、title、publisher（發布機構）、date（YYYY-MM-DD，原文發布日）、url（原始網址）、type（官方／原始研究／技術文件／白皮書／新聞／專家分析／產業報告／Podcast）、supports（支持報告裡哪一句或哪一段）。
+- sources.json 每筆：id（數字，從 1 開始，與 PDF 最後一頁來源清單的編號對應）、title、publisher（發布機構）、date（YYYY-MM-DD，原文發布日）、url（原始網址）、type（官方／原始研究／技術文件／白皮書／新聞／專家分析／產業報告／Podcast）、supports（支持報告裡哪一句或哪一段）。
 - 延伸閱讀放在 sources.json 的 reading 陣列：level（入門／深入／產業）、title、publisher、url、why；三個層級各至少 1 筆，同樣必須打開確認過。
 
 == 4. 產出（全部放 issues/DATE/）==
-寫法一律照 routine/writing-guide.md（v4）：精簡、重點優先。每個主題 PDF 一頁，固定五段「發生什麼／原因／原理／產業影響／核心結論」，用短句條列；數字要有比較基準並說明意義；專業名詞第一次出現附白話解釋；事實附 [n]，推論加標籤或放結論框；不重複、不用比喻與口號。以資訊密度為優先，不以字數為準。
+寫法一律照 routine/writing-guide.md（v5）：精簡、重點優先。PDF 每個主題一頁：大數字卡＋三段（發生什麼／為什麼重要（原因與原理）／接下來看）＋結論框（判斷／前提／觀察）；report.md 仍用完整五段。數字要有比較基準並說明意義；專業名詞第一次出現附白話解釋；出處寫進句子；不重複、不用比喻與口號。
 a) report.md：完整版，同樣用五段結構與短句條列，每段可比 PDF 多 1–2 條細節。結構：今日一句話 → 今日重要情報（每則：描述式標題＋1–2 條短句，附來源）→ 深入主題（發生什麼／原因／原理／產業影響／核心結論；文末一行列出相關知識庫主題）→ 新舊知識關聯 → 今日知識測驗（含答案與解析）→ 資料來源（名稱、機構、日期、網址、支持哪項資訊）→ 延伸閱讀（入門／深入／產業）。網址用 Markdown 連結。
-b) issue.html：照 tool/issue-template.html 的頁序與 class：封面 → 今日重要情報（每則標題＋1–2 條短句）→ 每個主題剛好 1 頁（h2 標題；四段用 <div class="lb"> 小標＋<ul class="pts tight"> 條列：發生什麼、原因、原理、產業影響；接著 <div class="me conc"><b>核心結論：</b>…</div>（跟著內容往下排）；全頁約 7–8 條，make_pdf.js 出現任何 WARNING 都要刪減到沒有）→ 新舊知識關聯 → 今日知識測驗（3–5 題）→ 答案與解析 → 資料來源（可能 2 頁）→ 延伸閱讀。每頁一個 <section class="page">，390×693 不可超出，不要寫 <style>／<html>／<script>。所有連結用 <a href="完整網址">，PDF 才點得開。主題放不下一頁時刪減資訊，不要縮小字級，也不要拆成兩頁。
+b) issue.html：照 tool/issue-template-v5.html 的頁序與 class，每頁 <section class="page v5">（內容較短的頁加 roomy、來源頁加 sources）：
+   1 封面：今天一句話、閱讀時間、帶走 3 件事（每件帶數字、22 字內）、主題導覽與頁碼、誤差說明一行。去掉空白 ≤ 150 字。
+   2 今日情報（2–4 則，主題以外的事）＋未來 7 天
+   3 對你的影響（已發生／本報看法）＋接上以前學過的（寫中文主題名與日期，不寫檔名或 slug）
+   4… 每個主題剛好 1 頁
+   測驗 1 頁：3 題，只放題目（1 題回憶、1 題應用、1 題複習 3–7 天前的舊期並標日期），選項一行一個
+   最後 1 頁：測驗答案、資料來源（只列內文連到的）、延伸閱讀 1–2 篇、本期刪除、免責聲明
+   平日最多 7 頁（3 個主題時 8 頁）。390×693 不可超出，不要寫 <style>／<html>／<script>。頁碼與進度條由 make_pdf.js 自動填，不要手寫。所有連結用 <a href="完整網址">。放不下時刪資訊，不縮字、不拆頁。
 c) sources.json（見第 3 步）。
 d) summary.json：{"date":"DATE","subject":"🧠 MM/DD｜今天一句話（20 字內）","headline":"今天一句話","takeaways":["今天要記住的第 1 件事","第 2 件","第 3 件"],"pages":PDF 頁數,"topics":["今天用到或更新的知識庫 slug"]}。takeaways 每件 40 字內、純文字、不放連結。subject、headline 用描述句（誰發生了什麼），不刻意押韻、對仗或製造金句。
 
@@ -47,9 +66,9 @@ d) summary.json：{"date":"DATE","subject":"🧠 MM/DD｜今天一句話（20 �
 
 == 6. 產生 PDF 與檢查 ==
 在 repo 外建工作資料夾（例如 /home/claude/pod）。
-1) node 〈repo〉/tool/make_pdf.js 〈repo〉/issues/DATE/issue.html 〈repo〉/tool/pdf.css 〈repo〉/issues/DATE/podcast.pdf。沒有 playwright 就 npm i playwright 並 npx playwright install chromium；沒有中文字型就裝 fonts-noto-cjk。有 WARNING 說某頁超出版面，就刪減或拆頁後重跑，直到沒有警告。
+1) node 〈repo〉/tool/make_pdf.js 〈repo〉/issues/DATE/issue.html 〈repo〉/tool/pdf-v5.css 〈repo〉/issues/DATE/podcast.pdf --strict。沒有 playwright 就 npm i playwright 並 npx playwright install chromium；沒有中文字型就裝 fonts-noto-cjk。有 ERROR（exit 1）不准推；WARNING（超出版面、頁面太空、連結點擊高度、字級、「我們認為」位置）也要修到沒有。
 2) 有 qpdf 就 qpdf --object-streams=generate --compress-streams=y --replace-input 〈PDF〉。
-3) 對照 routine/writing-guide.md 第 9 節的自我檢查清單，逐項看過 report.md 與 issue.html，不符合就改寫後回到 1)。
+3) 測試員驗收（routine/team.md ⑦）：把每頁渲染成圖片逐張看，沒有裁切、重疊、孤字；再對照 routine/writing-guide.md 第 9 節自我檢查清單看過 report.md 與 issue.html。不符合就退回負責角色改寫後回到 1)。
 4) node 〈repo〉/tool/check_issue.js 〈repo〉 issues/DATE --online。有 ERROR 就修正後從 1) 重來，直到「通過」。WARN 裡說打不開或被擋的網址，用 WebFetch 再確認一次；確認不了就換來源或刪掉那句。
 
 == 7. 推上 GitHub ==
