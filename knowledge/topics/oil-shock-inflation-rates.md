@@ -5,7 +5,7 @@ kind: 概念
 domains: [能源, 國際政治, 地緣經濟, 經濟, 金融]
 first_seen: 2026-10-31
 last_updated: 2026-11-01
-related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-inflation-rba]
+related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-inflation-rba, monetary-policy-lag]
 ---
 
 # 油價衝擊→通膨→利率
@@ -28,6 +28,7 @@ related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-in
 - 2026-10-30：Brent $117.56、WTI $104.17，Brent 本月約漲 15%，連續第四個月上漲；IRGC 稱一艘油輪觸雷，另一艘被小艇貼附炸藥 [S2]。
 - 2026-10-28：Fed 維持 3.75%–4.00%，10 比 2，Cook 與 Hammack 主張升息一碼；聲明稱「通膨仍偏高」「經濟活動強勁擴張」[S3]。
 - 澳洲：2026 年 9 月 CPI 年增 4.3%（8 月 4.0%），汽油 9 月月增 9.4%、8 月 14.8%，交通年增 8.7%；截尾平均 3.6% [S10]。澳洲央行 9/29 升息到 4.60% [S11]，CommBank 預期 11/3 再升到 4.85%，理由之一是中東衝突推高能源價格 [S12]。
+- 2026-11-01 補：美國 9 月 CPI 年增 3.7%、核心 2.6%，差距主要來自能源；CME FedWatch 12 月升息機率 85%（一個月前 42%）[S13]。10 月 Brent 月漲幅來源不一：The National 約 15% [S2]，FinanceFeeds 13.6%（WTI 15.2%）[S14]。
 
 ## 產業影響
 - 事實：10/30 能源股走強（Exxon、Chevron 盤前上漲），科技股大跌 [S4]。
@@ -38,6 +39,7 @@ related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-in
 - [[ai-datacenter-capex]]：機房也耗能，能源價格同時影響建置與營運成本。
 - [[gpu-compute-pricing]]：能源與利率推高 GPU 租金的電力與融資成本（推論，週複習 2026-10-31）
 - [[australia-inflation-rba]]：同一油價衝擊在澳洲的傳導與央行反應（2026-10-31）。
+- [[monetary-policy-lag]]：升息要 1–2 年才壓到物價，油價衝擊下央行要判斷能源通膨是否擴散到核心（2026-11-01）。
 
 ## 待釐清
 - EIA 數字為 2022 年基準，2026 戰時實際通過量需更新。
@@ -51,9 +53,12 @@ related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-in
 - [S10] CPI rose 4.3% in the year to September 2026 — Australian Bureau of Statistics，2026-10-28，https://www.abs.gov.au/media-centre/media-releases/cpi-rose-43-year-september-2026（支持：澳洲 CPI、汽油）
 - [S11] RBA raises cash rate to 4.60% — highest since 2011 — OrbitRemit，2026-09-29，https://blog.orbitremit.com/rba-rate-hike-september-2026/（支持：9 月升息）
 - [S12] CommBank economists forecast November RBA interest rate hike as inflation risks build — CommBank，2026-10-28，https://commbank.com.au/articles/newsroom/2026/10/commbank-november-rba-rate-hike-inflation-risks.html（支持：11 月升息預期與理由）
+- [S13] October 2026 Fed Meeting: Live Updates and Commentary — Kiplinger，2026-10-28，https://www.kiplinger.com/investing/live/fed-meeting-updates-and-commentary-october-2026（支持：9 月 CPI、12 月升息機率）
+- [S14] Brent Crude Oil Price at $113.43: OPEC+ Meets Sunday — FinanceFeeds，2026-10-31，https://financefeeds.com/brent-crude-oil-price-113-saturday-week-ahead-after-october-13-6-percent-gain-hormuz-mines-midterms-jobs-report-bull-120-bear-106/（支持：另一組月漲幅、OPEC+ 11/1 會議）
 
 ## 更新紀錄
 - 2026-10-31：新建（來自 issues/2026-10-31）
 - 2026-10-31：週複習：新增與 gpu-compute-pricing 的雙向關聯（能源／利率→算力成本）（來自 weekly/2026-10-31）
 - 2026-10-31：v3 重新產出：補澳洲 9 月 CPI 與央行反應，新增與 australia-inflation-rba 的關聯（來自 issues/2026-10-31）
 - 2026-11-01：週複習：列為本週概念 ③，補上美澳央行同時偏向升息的對照（來自 weekly/2026-11-01）
+- 2026-11-01：補 9 月核心 CPI、12 月升息機率、10 月油價月漲幅的來源矛盾，新增與 monetary-policy-lag 的關聯（來自 issues/2026-11-01）

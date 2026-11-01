@@ -21,12 +21,14 @@
         "oil-shock-inflation-rates",
         "enterprise-ai-diffusion",
         "capex-lease-accounting",
-        "australia-inflation-rba"
+        "australia-inflation-rba",
+        "memory-crowding-out"
       ],
       "issues": [
         "2026-10-29",
         "2026-10-30",
-        "2026-10-31"
+        "2026-10-31",
+        "2026-11-01"
       ]
     },
     {
@@ -46,11 +48,13 @@
         "anthropic-ipo",
         "oil-shock-inflation-rates",
         "enterprise-ai-diffusion",
-        "capex-lease-accounting"
+        "capex-lease-accounting",
+        "memory-crowding-out"
       ],
       "issues": [
         "2026-10-30",
-        "2026-10-31"
+        "2026-10-31",
+        "2026-11-01"
       ]
     },
     {
@@ -114,10 +118,12 @@
         "oil-shock-inflation-rates",
         "enterprise-ai-diffusion",
         "anthropic-ipo",
-        "capex-lease-accounting"
+        "capex-lease-accounting",
+        "memory-crowding-out"
       ],
       "issues": [
-        "2026-10-31"
+        "2026-10-31",
+        "2026-11-01"
       ]
     },
     {
@@ -131,17 +137,19 @@
         "經濟",
         "金融"
       ],
-      "summary": "海峽占全球石油消費約 21%；油價→通膨→升息，美國 Fed 兩票、澳洲 9 月通膨 4.3%",
+      "summary": "海峽占全球石油消費約 21%；油價→通膨→升息，Fed 10 比 2 按兵不動、12 月升息機率 85%",
       "first_seen": "2026-10-31",
       "last_updated": "2026-11-01",
       "related": [
         "free-cash-flow",
         "ai-datacenter-capex",
         "gpu-compute-pricing",
-        "australia-inflation-rba"
+        "australia-inflation-rba",
+        "monetary-policy-lag"
       ],
       "issues": [
-        "2026-10-31"
+        "2026-10-31",
+        "2026-11-01"
       ]
     },
     {
@@ -181,10 +189,53 @@
       "related": [
         "oil-shock-inflation-rates",
         "ai-datacenter-capex",
-        "capex-lease-accounting"
+        "capex-lease-accounting",
+        "monetary-policy-lag"
       ],
       "issues": [
-        "2026-10-31"
+        "2026-10-31",
+        "2026-11-01"
+      ]
+    },
+    {
+      "slug": "memory-crowding-out",
+      "title": "記憶體排擠：AI 的 HBM 搶走 PC 與手機的記憶體產能",
+      "kind": "概念",
+      "domains": [
+        "半導體",
+        "硬體",
+        "AI",
+        "科技"
+      ],
+      "summary": "同容量 HBM 約需 DDR5 三倍晶圓；產能轉給 AI，PC 記憶體變貴，Intel Q4 指引低於預期",
+      "first_seen": "2026-11-01",
+      "last_updated": "2026-11-01",
+      "related": [
+        "ai-datacenter-capex",
+        "free-cash-flow",
+        "gpu-compute-pricing"
+      ],
+      "issues": [
+        "2026-11-01"
+      ]
+    },
+    {
+      "slug": "monetary-policy-lag",
+      "title": "貨幣政策時滯與前瞻指引",
+      "kind": "概念",
+      "domains": [
+        "經濟",
+        "金融"
+      ],
+      "summary": "升息要 9–24 個月才壓到物價；Fed 9 月升息後暫停，Warsh 不給前瞻指引",
+      "first_seen": "2026-11-01",
+      "last_updated": "2026-11-01",
+      "related": [
+        "oil-shock-inflation-rates",
+        "australia-inflation-rba"
+      ],
+      "issues": [
+        "2026-11-01"
       ]
     }
   ]

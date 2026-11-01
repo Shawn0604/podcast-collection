@@ -5,7 +5,7 @@ kind: 概念
 domains: [商業, 金融, 雲端運算]
 first_seen: 2026-10-31
 last_updated: 2026-11-01
-related: [ai-datacenter-capex, oil-shock-inflation-rates, enterprise-ai-diffusion, anthropic-ipo, capex-lease-accounting]
+related: [ai-datacenter-capex, oil-shock-inflation-rates, enterprise-ai-diffusion, anthropic-ipo, capex-lease-accounting, memory-crowding-out]
 ---
 
 # 自由現金流（FCF）
@@ -41,6 +41,7 @@ related: [ai-datacenter-capex, oil-shock-inflation-rates, enterprise-ai-diffusio
 - [[enterprise-ai-diffusion]]：雲端營收要靠企業擴散才能轉成現金。
 - [[anthropic-ipo]]：S-1 的虧損與算力承諾，會被市場用 FCF 的角度檢驗（推論，週複習 2026-10-31）
 - [[capex-lease-accounting]]：營業租賃租金列在營業現金流、不進資本支出；比較各家 FCF 前要先統一租賃口徑（2026-10-31）。
+- [[memory-crowding-out]]：Intel 2026 年不預期現金流轉正，PC 疲弱與記憶體漲價加重壓力（2026-11-01）。
 
 ## 待釐清
 - 各公司 FCF 定義不同（是否扣融資租賃）。2026-10-31 補充：Microsoft 的資本支出口徑包含融資租賃、不含營業租賃（見 capex-lease-accounting）；Alphabet、Meta 的口徑尚未逐一核對。
@@ -59,3 +60,4 @@ related: [ai-datacenter-capex, oil-shock-inflation-rates, enterprise-ai-diffusio
 - 2026-10-31：週複習：新增與 anthropic-ipo 的雙向關聯；確認為本週主線核心概念（來自 weekly/2026-10-31）
 - 2026-10-31：v3 重新產出：補 Microsoft、Meta 的 FCF 案例；新增與 capex-lease-accounting 的關聯；待釐清的租賃口徑部分有答案（來自 issues/2026-10-31）
 - 2026-11-01：週複習：列為本週概念 ①，以 Alphabet、Meta 同季 FCF 轉負串起 10/29–10/31（來自 weekly/2026-11-01）
+- 2026-11-01：新增與 memory-crowding-out 的雙向關聯（來自 issues/2026-11-01）

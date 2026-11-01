@@ -7,3 +7,4 @@
 2026-10-31｜v3 重新產出｜新建：capex-lease-accounting、australia-inflation-rba｜更新：free-cash-flow（Microsoft、Meta FCF）、ai-datacenter-capex（Microsoft 使用年限調整、Meta 指引、SK hynix 長約）、oil-shock-inflation-rates（澳洲傳導）｜新關聯：capex-lease-accounting↔free-cash-flow、capex-lease-accounting↔ai-datacenter-capex、australia-inflation-rba↔oil-shock-inflation-rates
 2026-10-31｜v4 重新產出｜新建：無｜更新：australia-inflation-rba（升息次數修正為四次）、capex-lease-accounting（10-K 租約來源、500 億指引待確認）｜新關聯：無
 2026-11-01｜週複習｜新關聯：australia-inflation-rba↔ai-datacenter-capex、capex-lease-accounting↔gpu-compute-pricing、australia-inflation-rba↔capex-lease-accounting
+2026-11-01｜新建：memory-crowding-out、monetary-policy-lag｜更新：oil-shock-inflation-rates（9 月核心 CPI、12 月升息機率、10 月油價漲幅來源矛盾）｜新關聯：memory-crowding-out↔ai-datacenter-capex、memory-crowding-out↔free-cash-flow、memory-crowding-out↔gpu-compute-pricing、monetary-policy-lag↔oil-shock-inflation-rates、monetary-policy-lag↔australia-inflation-rba
