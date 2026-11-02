@@ -1,4 +1,5 @@
 // usage: node check_issue.js <repo> <issues/DATE 或 weekly/DATE> [--pdf podcast.pdf] [--online]
+// sources.json 的來源若有 "verified": "webfetch"（或 "data.js"），--online 連不上時不再列警告。
 // 檢查來源、連結、summary、report、知識庫與 PDF 超連結。有 ERROR 就 exit 1，不要推。
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const args = process.argv.slice(2);
@@ -66,16 +67,20 @@ if (html && src) {
   if (/<style|<html|<script/i.test(html)) err('issue.html 不能有 <style>／<html>／<script>');
 }
 
-// 3b. v5 每日版型：出處寫進句子，不放查證符號與上標
-if (html && /class="page v5/.test(html)) {
+// 3b. v5／v6 每日版型：出處寫進句子，不放查證符號與上標
+if (html && /class="page v[56]/.test(html)) {
   const body = html.replace(/<!--[\s\S]*?-->/g, '');
   const text = body.replace(/<[^>]+>/g, ' ');
-  if (/[✅⚠]/.test(text)) err('v5 頁面不能有 ✅／⚠️ 符號');
-  if (/class="(ref|c [fio]|v (ok|wn|inf))"/.test(body)) err('v5 頁面不能有 [n] 上標或事實／推論標籤；出處寫進句子');
+  if (/[✅⚠]/.test(text)) err('每日頁面不能有 ✅／⚠️ 符號');
+  if (/class="(ref|c [fio]|v (ok|wn|inf))"/.test(body)) err('每日頁面不能有 [n] 上標或舊版事實／推論標籤；出處寫進句子（v6 用 tg f／c／a／r）');
   const leak = text.match(/knowledge\/|issues\/|\b[\w-]+\.(md|json)\b/);
   if (leak) err('PDF 內文出現內部路徑：' + leak[0]);
   if (/待確認|待查|TBD|TODO/.test(text)) err('PDF 內文有未完成字樣（待確認等）');
-  if (!/可能有小誤差/.test(text)) warn('封面或最後一頁缺「整理可能有小誤差，以原始公告為準」');
+  if (!/可能有(小)?誤差/.test(text)) warn('封面或最後一頁缺「可能有誤差，以原始公告為準」');
+  if (/class="page v6/.test(html)) {
+    if (/我們認為/.test(text) && !/class="(tg a|view)"/.test(body)) warn('有「我們認為」但沒有分析標籤或本報判斷框');
+    if (!fs.existsSync(path.join(dir, 'factcheck.md'))) err('v6 需要 factcheck.md（查核表與本報計算的算式）');
+  }
 }
 
 // 4. report.md
@@ -123,8 +128,8 @@ if (fs.existsSync(pdfPath)) {
       try {
         const r = await fetch(x.url, { method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'Mozilla/5.0 (link check)' } });
         if (r.status === 404 || r.status === 410) err(`網址打不開（HTTP ${r.status}）：${x.url}`);
-        else if (r.status >= 400) warn(`網址回 HTTP ${r.status}（可能擋機器人，請用 WebFetch 確認）：${x.url}`);
-      } catch (e) { warn(`連不上（可能是沙箱網路限制，請用 WebFetch 確認）：${x.url}`); }
+        else if (r.status >= 400 && !x.verified) warn(`網址回 HTTP ${r.status}（可能擋機器人，請用 WebFetch 確認）：${x.url}`);
+      } catch (e) { if (!x.verified) warn(`連不上（可能是沙箱網路限制，請用 WebFetch 確認）：${x.url}`); }
     }));
   }
   console.log(`連結 ${new Set(hrefs).size} 個｜PDF 可點連結 ${pdfUris.length} 個｜來源 ${srcById.size} 筆｜延伸閱讀 ${readUrls.size} 筆`);

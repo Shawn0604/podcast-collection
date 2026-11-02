@@ -1,0 +1,1151 @@
+{
+ "fetched_at": "2026-11-02T09:18:36.399Z",
+ "fred": [
+  {
+   "key": "fred-SP500",
+   "id": "SP500",
+   "name": "S&P 500 指數",
+   "yoy": false,
+   "latest": {
+    "date": "2026-10-28",
+    "value": 7743.98
+   },
+   "page": "https://fred.stlouisfed.org/series/SP500"
+  },
+  {
+   "key": "fred-NASDAQCOM",
+   "id": "NASDAQCOM",
+   "name": "Nasdaq 綜合指數",
+   "yoy": false,
+   "latest": {
+    "date": "2026-10-29",
+    "value": 26184.72
+   },
+   "page": "https://fred.stlouisfed.org/series/NASDAQCOM"
+  },
+  {
+   "key": "fred-VIXCLS",
+   "id": "VIXCLS",
+   "name": "VIX 波動率指數",
+   "yoy": false,
+   "latest": {
+    "date": "2026-10-29",
+    "value": 17.2
+   },
+   "page": "https://fred.stlouisfed.org/series/VIXCLS"
+  },
+  {
+   "key": "fred-DGS10",
+   "id": "DGS10",
+   "name": "美國 10 年期公債殖利率",
+   "yoy": false,
+   "latest": {
+    "date": "2026-10-29",
+    "value": 4.98
+   },
+   "page": "https://fred.stlouisfed.org/series/DGS10"
+  },
+  {
+   "key": "fred-DGS2",
+   "id": "DGS2",
+   "name": "美國 2 年期公債殖利率",
+   "yoy": false,
+   "latest": {
+    "date": "2026-10-29",
+    "value": 4.61
+   },
+   "page": "https://fred.stlouisfed.org/series/DGS2"
+  },
+  {
+   "key": "fred-T10Y2Y",
+   "id": "T10Y2Y",
+   "name": "美債 10 年減 2 年利差",
+   "yoy": false,
+   "latest": {
+    "date": "2026-10-30",
+    "value": 0.38
+   },
+   "page": "https://fred.stlouisfed.org/series/T10Y2Y"
+  },
+  {
+   "key": "fred-DFEDTARU",
+   "id": "DFEDTARU",
+   "name": "Fed 目標利率上限",
+   "yoy": false,
+   "latest": {
+    "date": "2026-11-01",
+    "value": 4
+   },
+   "page": "https://fred.stlouisfed.org/series/DFEDTARU"
+  },
+  {
+   "key": "fred-BAMLH0A0HYM2",
+   "id": "BAMLH0A0HYM2",
+   "name": "美國高收益債利差",
+   "yoy": false,
+   "latest": {
+    "date": "2026-10-29",
+    "value": 3.26
+   },
+   "page": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"
+  },
+  {
+   "key": "fred-DTWEXBGS",
+   "id": "DTWEXBGS",
+   "name": "美元廣義貿易加權指數",
+   "yoy": false,
+   "latest": {
+    "date": "2026-10-23",
+    "value": 121.3202
+   },
+   "page": "https://fred.stlouisfed.org/series/DTWEXBGS"
+  },
+  {
+   "key": "fred-DEXTAUS",
+   "id": "DEXTAUS",
+   "name": "美元兌新台幣",
+   "yoy": false,
+   "latest": {
+    "date": "2026-10-23",
+    "value": 32.54
+   },
+   "page": "https://fred.stlouisfed.org/series/DEXTAUS"
+  },
+  {
+   "key": "fred-DEXUSAL",
+   "id": "DEXUSAL",
+   "name": "澳幣兌美元",
+   "yoy": false,
+   "latest": {
+    "date": "2026-10-23",
+    "value": 0.7037
+   },
+   "page": "https://fred.stlouisfed.org/series/DEXUSAL"
+  },
+  {
+   "key": "fred-DEXJPUS",
+   "id": "DEXJPUS",
+   "name": "美元兌日圓",
+   "yoy": false,
+   "latest": {
+    "date": "2026-10-23",
+    "value": 156.87
+   },
+   "page": "https://fred.stlouisfed.org/series/DEXJPUS"
+  },
+  {
+   "key": "fred-DEXCHUS",
+   "id": "DEXCHUS",
+   "name": "美元兌人民幣",
+   "yoy": false,
+   "latest": {
+    "date": "2026-10-23",
+    "value": 6.6702
+   },
+   "page": "https://fred.stlouisfed.org/series/DEXCHUS"
+  },
+  {
+   "key": "fred-DCOILBRENTEU",
+   "id": "DCOILBRENTEU",
+   "name": "Brent 原油現貨",
+   "yoy": false,
+   "latest": {
+    "date": "2026-10-27",
+    "value": 123.1
+   },
+   "page": "https://fred.stlouisfed.org/series/DCOILBRENTEU"
+  },
+  {
+   "key": "fred-DCOILWTICO",
+   "id": "DCOILWTICO",
+   "name": "WTI 原油現貨",
+   "yoy": false,
+   "latest": {
+    "date": "2026-10-27",
+    "value": 103.37
+   },
+   "page": "https://fred.stlouisfed.org/series/DCOILWTICO"
+  },
+  {
+   "key": "fred-DHHNGSP",
+   "id": "DHHNGSP",
+   "name": "Henry Hub 天然氣現貨",
+   "yoy": false,
+   "latest": {
+    "date": "2026-10-27",
+    "value": 2.76
+   },
+   "page": "https://fred.stlouisfed.org/series/DHHNGSP"
+  },
+  {
+   "key": "fred-CPIAUCSL-yoy",
+   "id": "CPIAUCSL",
+   "name": "美國 CPI 年增率",
+   "yoy": true,
+   "latest": {
+    "date": "2026-09-01",
+    "value": 3.72
+   },
+   "page": "https://fred.stlouisfed.org/series/CPIAUCSL"
+  },
+  {
+   "key": "fred-CPILFESL-yoy",
+   "id": "CPILFESL",
+   "name": "美國核心 CPI 年增率",
+   "yoy": true,
+   "latest": {
+    "date": "2026-09-01",
+    "value": 2.57
+   },
+   "page": "https://fred.stlouisfed.org/series/CPILFESL"
+  },
+  {
+   "key": "fred-PCEPILFE-yoy",
+   "id": "PCEPILFE",
+   "name": "美國核心 PCE 年增率",
+   "yoy": true,
+   "latest": {
+    "date": "2026-09-01",
+    "value": 3.12
+   },
+   "page": "https://fred.stlouisfed.org/series/PCEPILFE"
+  },
+  {
+   "key": "fred-UNRATE",
+   "id": "UNRATE",
+   "name": "美國失業率",
+   "yoy": false,
+   "latest": {
+    "date": "2026-09-01",
+    "value": 4.2
+   },
+   "page": "https://fred.stlouisfed.org/series/UNRATE"
+  },
+  {
+   "key": "fred-PAYEMS",
+   "id": "PAYEMS",
+   "name": "美國非農就業人數",
+   "yoy": false,
+   "latest": {
+    "date": "2026-09-01",
+    "value": 159044
+   },
+   "page": "https://fred.stlouisfed.org/series/PAYEMS"
+  },
+  {
+   "key": "fred-GDPC1-yoy",
+   "id": "GDPC1",
+   "name": "美國實質 GDP 年增率",
+   "yoy": true,
+   "latest": {
+    "date": "2026-07-01",
+    "value": 2.07
+   },
+   "page": "https://fred.stlouisfed.org/series/GDPC1"
+  },
+  {
+   "key": "fred-INDPRO",
+   "id": "INDPRO",
+   "name": "美國工業生產指數",
+   "yoy": false,
+   "latest": {
+    "date": "2026-09-01",
+    "value": 103.9506
+   },
+   "page": "https://fred.stlouisfed.org/series/INDPRO"
+  },
+  {
+   "key": "fred-RSAFS",
+   "id": "RSAFS",
+   "name": "美國零售銷售",
+   "yoy": false,
+   "latest": {
+    "date": "2026-09-01",
+    "value": 745021
+   },
+   "page": "https://fred.stlouisfed.org/series/RSAFS"
+  },
+  {
+   "key": "fred-MORTGAGE30US",
+   "id": "MORTGAGE30US",
+   "name": "美國 30 年期房貸利率",
+   "yoy": false,
+   "latest": {
+    "date": "2026-10-29",
+    "value": 7.24
+   },
+   "page": "https://fred.stlouisfed.org/series/MORTGAGE30US"
+  },
+  {
+   "key": "fred-WALCL",
+   "id": "WALCL",
+   "name": "Fed 資產負債表規模",
+   "yoy": false,
+   "latest": {
+    "date": "2026-10-28",
+    "value": 6745635
+   },
+   "page": "https://fred.stlouisfed.org/series/WALCL"
+  }
+ ],
+ "sec": [
+  {
+   "key": "sec-AMZN-PaymentsToAcquireProductiveAssets",
+   "ticker": "AMZN",
+   "concept": "capex",
+   "tag": "PaymentsToAcquireProductiveAssets",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 215192000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/"
+  },
+  {
+   "key": "sec-AMZN-NetCashProvidedByUsedInOperatingActivities",
+   "ticker": "AMZN",
+   "concept": "operating_cash_flow",
+   "tag": "NetCashProvidedByUsedInOperatingActivities",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 168300000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/"
+  },
+  {
+   "key": "sec-AMZN-RevenueFromContractWithCustomerExcludingAssessedTax",
+   "ticker": "AMZN",
+   "concept": "revenue",
+   "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 797455000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/"
+  },
+  {
+   "key": "sec-AMZN-OperatingIncomeLoss",
+   "ticker": "AMZN",
+   "concept": "operating_income",
+   "tag": "OperatingIncomeLoss",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 104366000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/"
+  },
+  {
+   "key": "sec-AMZN-NetIncomeLoss",
+   "ticker": "AMZN",
+   "concept": "net_income",
+   "tag": "NetIncomeLoss",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 134779000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/"
+  },
+  {
+   "key": "sec-MSFT-PaymentsToAcquirePropertyPlantAndEquipment",
+   "ticker": "MSFT",
+   "concept": "capex",
+   "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 135921000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/"
+  },
+  {
+   "key": "sec-MSFT-NetCashProvidedByUsedInOperatingActivities",
+   "ticker": "MSFT",
+   "concept": "operating_cash_flow",
+   "tag": "NetCashProvidedByUsedInOperatingActivities",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 195878000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/"
+  },
+  {
+   "key": "sec-MSFT-RevenueFromContractWithCustomerExcludingAssessedTax",
+   "ticker": "MSFT",
+   "concept": "revenue",
+   "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 346445000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/"
+  },
+  {
+   "key": "sec-MSFT-OperatingIncomeLoss",
+   "ticker": "MSFT",
+   "concept": "operating_income",
+   "tag": "OperatingIncomeLoss",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 163191000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/"
+  },
+  {
+   "key": "sec-MSFT-NetIncomeLoss",
+   "ticker": "MSFT",
+   "concept": "net_income",
+   "tag": "NetIncomeLoss",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 142631000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/"
+  },
+  {
+   "key": "sec-MSFT-ResearchAndDevelopmentExpense",
+   "ticker": "MSFT",
+   "concept": "rnd",
+   "tag": "ResearchAndDevelopmentExpense",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 36463000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/"
+  },
+  {
+   "key": "sec-GOOGL-PaymentsToAcquirePropertyPlantAndEquipment",
+   "ticker": "GOOGL",
+   "concept": "capex",
+   "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 159804000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/"
+  },
+  {
+   "key": "sec-GOOGL-NetCashProvidedByUsedInOperatingActivities",
+   "ticker": "GOOGL",
+   "concept": "operating_cash_flow",
+   "tag": "NetCashProvidedByUsedInOperatingActivities",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 179551000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/"
+  },
+  {
+   "key": "sec-GOOGL-Revenues",
+   "ticker": "GOOGL",
+   "concept": "revenue",
+   "tag": "Revenues",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 471098000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/"
+  },
+  {
+   "key": "sec-GOOGL-OperatingIncomeLoss",
+   "ticker": "GOOGL",
+   "concept": "operating_income",
+   "tag": "OperatingIncomeLoss",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 156976000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/"
+  },
+  {
+   "key": "sec-GOOGL-NetIncomeLoss",
+   "ticker": "GOOGL",
+   "concept": "net_income",
+   "tag": "NetIncomeLoss",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 235694000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/"
+  },
+  {
+   "key": "sec-GOOGL-ResearchAndDevelopmentExpense",
+   "ticker": "GOOGL",
+   "concept": "rnd",
+   "tag": "ResearchAndDevelopmentExpense",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 74463000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/"
+  },
+  {
+   "key": "sec-META-PaymentsToAcquirePropertyPlantAndEquipment",
+   "ticker": "META",
+   "concept": "capex",
+   "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 104438000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/"
+  },
+  {
+   "key": "sec-META-NetCashProvidedByUsedInOperatingActivities",
+   "ticker": "META",
+   "concept": "operating_cash_flow",
+   "tag": "NetCashProvidedByUsedInOperatingActivities",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 133087000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/"
+  },
+  {
+   "key": "sec-META-RevenueFromContractWithCustomerExcludingAssessedTax",
+   "ticker": "META",
+   "concept": "revenue",
+   "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 241606000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/"
+  },
+  {
+   "key": "sec-META-OperatingIncomeLoss",
+   "ticker": "META",
+   "concept": "operating_income",
+   "tag": "OperatingIncomeLoss",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 79380000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/"
+  },
+  {
+   "key": "sec-META-NetIncomeLoss",
+   "ticker": "META",
+   "concept": "net_income",
+   "tag": "NetIncomeLoss",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 75249000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/"
+  },
+  {
+   "key": "sec-META-ResearchAndDevelopmentExpense",
+   "ticker": "META",
+   "concept": "rnd",
+   "tag": "ResearchAndDevelopmentExpense",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 76544000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/"
+  },
+  {
+   "key": "sec-NVDA-PaymentsToAcquireProductiveAssets",
+   "ticker": "NVDA",
+   "concept": "capex",
+   "tag": "PaymentsToAcquireProductiveAssets",
+   "latest_quarter": "2026-07-26",
+   "ttm": {
+    "end": "2026-07-26",
+    "value": 7354000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/"
+  },
+  {
+   "key": "sec-NVDA-NetCashProvidedByUsedInOperatingActivities",
+   "ticker": "NVDA",
+   "concept": "operating_cash_flow",
+   "tag": "NetCashProvidedByUsedInOperatingActivities",
+   "latest_quarter": "2026-07-26",
+   "ttm": {
+    "end": "2026-07-26",
+    "value": 134360000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/"
+  },
+  {
+   "key": "sec-NVDA-Revenues",
+   "ticker": "NVDA",
+   "concept": "revenue",
+   "tag": "Revenues",
+   "latest_quarter": "2026-07-26",
+   "ttm": {
+    "end": "2026-07-26",
+    "value": 302969000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/"
+  },
+  {
+   "key": "sec-NVDA-OperatingIncomeLoss",
+   "ticker": "NVDA",
+   "concept": "operating_income",
+   "tag": "OperatingIncomeLoss",
+   "latest_quarter": "2026-07-26",
+   "ttm": {
+    "end": "2026-07-26",
+    "value": 197579000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/"
+  },
+  {
+   "key": "sec-NVDA-NetIncomeLoss",
+   "ticker": "NVDA",
+   "concept": "net_income",
+   "tag": "NetIncomeLoss",
+   "latest_quarter": "2026-07-26",
+   "ttm": {
+    "end": "2026-07-26",
+    "value": 192879000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/"
+  },
+  {
+   "key": "sec-NVDA-ResearchAndDevelopmentExpense",
+   "ticker": "NVDA",
+   "concept": "rnd",
+   "tag": "ResearchAndDevelopmentExpense",
+   "latest_quarter": "2026-07-26",
+   "ttm": {
+    "end": "2026-07-26",
+    "value": 23592000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/"
+  },
+  {
+   "key": "sec-AAPL-PaymentsToAcquirePropertyPlantAndEquipment",
+   "ticker": "AAPL",
+   "concept": "capex",
+   "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "latest_quarter": "2026-06-27",
+   "ttm": {
+    "end": "2026-06-27",
+    "value": 10041000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000020/"
+  },
+  {
+   "key": "sec-AAPL-NetCashProvidedByUsedInOperatingActivities",
+   "ticker": "AAPL",
+   "concept": "operating_cash_flow",
+   "tag": "NetCashProvidedByUsedInOperatingActivities",
+   "latest_quarter": "2026-06-27",
+   "ttm": {
+    "end": "2026-06-27",
+    "value": 146724000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000020/"
+  },
+  {
+   "key": "sec-AAPL-RevenueFromContractWithCustomerExcludingAssessedTax",
+   "ticker": "AAPL",
+   "concept": "revenue",
+   "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "latest_quarter": "2026-06-27",
+   "ttm": {
+    "end": "2026-06-27",
+    "value": 466823000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000020/"
+  },
+  {
+   "key": "sec-AAPL-OperatingIncomeLoss",
+   "ticker": "AAPL",
+   "concept": "operating_income",
+   "tag": "OperatingIncomeLoss",
+   "latest_quarter": "2026-06-27",
+   "ttm": {
+    "end": "2026-06-27",
+    "value": 154859000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000020/"
+  },
+  {
+   "key": "sec-AAPL-NetIncomeLoss",
+   "ticker": "AAPL",
+   "concept": "net_income",
+   "tag": "NetIncomeLoss",
+   "latest_quarter": "2026-06-27",
+   "ttm": {
+    "end": "2026-06-27",
+    "value": 128930000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000020/"
+  },
+  {
+   "key": "sec-AAPL-ResearchAndDevelopmentExpense",
+   "ticker": "AAPL",
+   "concept": "rnd",
+   "tag": "ResearchAndDevelopmentExpense",
+   "latest_quarter": "2026-06-27",
+   "ttm": {
+    "end": "2026-06-27",
+    "value": 42901000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000020/"
+  },
+  {
+   "key": "sec-TSLA-PaymentsToAcquirePropertyPlantAndEquipment",
+   "ticker": "TSLA",
+   "concept": "capex",
+   "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 15407000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/"
+  },
+  {
+   "key": "sec-TSLA-NetCashProvidedByUsedInOperatingActivities",
+   "ticker": "TSLA",
+   "concept": "operating_cash_flow",
+   "tag": "NetCashProvidedByUsedInOperatingActivities",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 18710000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/"
+  },
+  {
+   "key": "sec-TSLA-RevenueFromContractWithCustomerExcludingAssessedTax",
+   "ticker": "TSLA",
+   "concept": "revenue",
+   "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 103570000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/"
+  },
+  {
+   "key": "sec-TSLA-OperatingIncomeLoss",
+   "ticker": "TSLA",
+   "concept": "operating_income",
+   "tag": "OperatingIncomeLoss",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 3466000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/"
+  },
+  {
+   "key": "sec-TSLA-NetIncomeLoss",
+   "ticker": "TSLA",
+   "concept": "net_income",
+   "tag": "NetIncomeLoss",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 3218000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/"
+  },
+  {
+   "key": "sec-TSLA-ResearchAndDevelopmentExpense",
+   "ticker": "TSLA",
+   "concept": "rnd",
+   "tag": "ResearchAndDevelopmentExpense",
+   "latest_quarter": "2026-09-30",
+   "ttm": {
+    "end": "2026-09-30",
+    "value": 8861000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/"
+  },
+  {
+   "key": "sec-ORCL-PaymentsToAcquirePropertyPlantAndEquipment",
+   "ticker": "ORCL",
+   "concept": "capex",
+   "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "latest_quarter": "2026-08-31",
+   "ttm": {
+    "end": "2026-08-31",
+    "value": 75660000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526389274/"
+  },
+  {
+   "key": "sec-ORCL-NetCashProvidedByUsedInOperatingActivities",
+   "ticker": "ORCL",
+   "concept": "operating_cash_flow",
+   "tag": "NetCashProvidedByUsedInOperatingActivities",
+   "latest_quarter": "2026-08-31",
+   "ttm": {
+    "end": "2026-08-31",
+    "value": 46940000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526389274/"
+  },
+  {
+   "key": "sec-ORCL-RevenueFromContractWithCustomerExcludingAssessedTax",
+   "ticker": "ORCL",
+   "concept": "revenue",
+   "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "latest_quarter": "2026-08-31",
+   "ttm": {
+    "end": "2026-08-31",
+    "value": 71777000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526389274/"
+  },
+  {
+   "key": "sec-ORCL-OperatingIncomeLoss",
+   "ticker": "ORCL",
+   "concept": "operating_income",
+   "tag": "OperatingIncomeLoss",
+   "latest_quarter": "2026-08-31",
+   "ttm": {
+    "end": "2026-08-31",
+    "value": 23056000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526389274/"
+  },
+  {
+   "key": "sec-ORCL-NetIncomeLoss",
+   "ticker": "ORCL",
+   "concept": "net_income",
+   "tag": "NetIncomeLoss",
+   "latest_quarter": "2026-08-31",
+   "ttm": {
+    "end": "2026-08-31",
+    "value": 18920000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526389274/"
+  },
+  {
+   "key": "sec-ORCL-ResearchAndDevelopmentExpense",
+   "ticker": "ORCL",
+   "concept": "rnd",
+   "tag": "ResearchAndDevelopmentExpense",
+   "latest_quarter": "2026-08-31",
+   "ttm": {
+    "end": "2026-08-31",
+    "value": 10183000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526389274/"
+  },
+  {
+   "key": "sec-AVGO-PaymentsToAcquirePropertyPlantAndEquipment",
+   "ticker": "AVGO",
+   "concept": "capex",
+   "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "latest_quarter": "2026-08-02",
+   "ttm": {
+    "end": "2026-08-02",
+    "value": 1250000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/"
+  },
+  {
+   "key": "sec-AVGO-NetCashProvidedByUsedInOperatingActivities",
+   "ticker": "AVGO",
+   "concept": "operating_cash_flow",
+   "tag": "NetCashProvidedByUsedInOperatingActivities",
+   "latest_quarter": "2026-08-02",
+   "ttm": {
+    "end": "2026-08-02",
+    "value": 40653000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/"
+  },
+  {
+   "key": "sec-AVGO-RevenueFromContractWithCustomerExcludingAssessedTax",
+   "ticker": "AVGO",
+   "concept": "revenue",
+   "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "latest_quarter": "2026-08-02",
+   "ttm": {
+    "end": "2026-08-02",
+    "value": 89104000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/"
+  },
+  {
+   "key": "sec-AVGO-OperatingIncomeLoss",
+   "ticker": "AVGO",
+   "concept": "operating_income",
+   "tag": "OperatingIncomeLoss",
+   "latest_quarter": "2026-08-02",
+   "ttm": {
+    "end": "2026-08-02",
+    "value": 42814000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/"
+  },
+  {
+   "key": "sec-AVGO-NetIncomeLoss",
+   "ticker": "AVGO",
+   "concept": "net_income",
+   "tag": "NetIncomeLoss",
+   "latest_quarter": "2019-08-04",
+   "ttm": {
+    "end": "2019-08-04",
+    "value": 2992000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1730168/000173016819000118/"
+  },
+  {
+   "key": "sec-AVGO-ResearchAndDevelopmentExpense",
+   "ticker": "AVGO",
+   "concept": "rnd",
+   "tag": "ResearchAndDevelopmentExpense",
+   "latest_quarter": "2026-08-02",
+   "ttm": {
+    "end": "2026-08-02",
+    "value": 11836000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/"
+  },
+  {
+   "key": "sec-AMD-PaymentsToAcquirePropertyPlantAndEquipment",
+   "ticker": "AMD",
+   "concept": "capex",
+   "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "latest_quarter": "2026-06-27",
+   "ttm": {
+    "end": "2026-06-27",
+    "value": 1677000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000123/"
+  },
+  {
+   "key": "sec-AMD-NetCashProvidedByUsedInOperatingActivities",
+   "ticker": "AMD",
+   "concept": "operating_cash_flow",
+   "tag": "NetCashProvidedByUsedInOperatingActivities",
+   "latest_quarter": "2026-06-27",
+   "ttm": {
+    "end": "2026-06-27",
+    "value": 10080000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000123/"
+  },
+  {
+   "key": "sec-AMD-RevenueFromContractWithCustomerExcludingAssessedTax",
+   "ticker": "AMD",
+   "concept": "revenue",
+   "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "latest_quarter": "2026-06-27",
+   "ttm": {
+    "end": "2026-06-27",
+    "value": 41305000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000123/"
+  },
+  {
+   "key": "sec-AMD-OperatingIncomeLoss",
+   "ticker": "AMD",
+   "concept": "operating_income",
+   "tag": "OperatingIncomeLoss",
+   "latest_quarter": "2026-06-27",
+   "ttm": {
+    "end": "2026-06-27",
+    "value": 6488000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000123/"
+  },
+  {
+   "key": "sec-AMD-NetIncomeLoss",
+   "ticker": "AMD",
+   "concept": "net_income",
+   "tag": "NetIncomeLoss",
+   "latest_quarter": "2026-06-27",
+   "ttm": {
+    "end": "2026-06-27",
+    "value": 6434000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000123/"
+  },
+  {
+   "key": "sec-AMD-ResearchAndDevelopmentExpense",
+   "ticker": "AMD",
+   "concept": "rnd",
+   "tag": "ResearchAndDevelopmentExpense",
+   "latest_quarter": "2026-06-27",
+   "ttm": {
+    "end": "2026-06-27",
+    "value": 9394000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000123/"
+  },
+  {
+   "key": "sec-INTC-PaymentsToAcquirePropertyPlantAndEquipment",
+   "ticker": "INTC",
+   "concept": "capex",
+   "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "latest_quarter": "2026-09-26",
+   "ttm": {
+    "end": "2026-09-26",
+    "value": 13704000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000191/"
+  },
+  {
+   "key": "sec-INTC-NetCashProvidedByUsedInOperatingActivities",
+   "ticker": "INTC",
+   "concept": "operating_cash_flow",
+   "tag": "NetCashProvidedByUsedInOperatingActivities",
+   "latest_quarter": "2026-09-26",
+   "ttm": {
+    "end": "2026-09-26",
+    "value": 17472000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000191/"
+  },
+  {
+   "key": "sec-INTC-RevenueFromContractWithCustomerExcludingAssessedTax",
+   "ticker": "INTC",
+   "concept": "revenue",
+   "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "latest_quarter": "2026-09-26",
+   "ttm": {
+    "end": "2026-09-26",
+    "value": 59892000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000191/"
+  },
+  {
+   "key": "sec-INTC-OperatingIncomeLoss",
+   "ticker": "INTC",
+   "concept": "operating_income",
+   "tag": "OperatingIncomeLoss",
+   "latest_quarter": "2026-09-26",
+   "ttm": {
+    "end": "2026-09-26",
+    "value": 1762000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000191/"
+  },
+  {
+   "key": "sec-INTC-NetIncomeLoss",
+   "ticker": "INTC",
+   "concept": "net_income",
+   "tag": "NetIncomeLoss",
+   "latest_quarter": "2026-09-26",
+   "ttm": {
+    "end": "2026-09-26",
+    "value": -12032000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000191/"
+  },
+  {
+   "key": "sec-INTC-ResearchAndDevelopmentExpense",
+   "ticker": "INTC",
+   "concept": "rnd",
+   "tag": "ResearchAndDevelopmentExpense",
+   "latest_quarter": "2026-09-26",
+   "ttm": {
+    "end": "2026-09-26",
+    "value": 13452000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000191/"
+  },
+  {
+   "key": "sec-MU-PaymentsToAcquirePropertyPlantAndEquipment",
+   "ticker": "MU",
+   "concept": "capex",
+   "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "latest_quarter": "2026-09-03",
+   "ttm": {
+    "end": "2026-09-03",
+    "value": 30712000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/"
+  },
+  {
+   "key": "sec-MU-NetCashProvidedByUsedInOperatingActivities",
+   "ticker": "MU",
+   "concept": "operating_cash_flow",
+   "tag": "NetCashProvidedByUsedInOperatingActivities",
+   "latest_quarter": "2026-09-03",
+   "ttm": {
+    "end": "2026-09-03",
+    "value": 89675000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/"
+  },
+  {
+   "key": "sec-MU-RevenueFromContractWithCustomerExcludingAssessedTax",
+   "ticker": "MU",
+   "concept": "revenue",
+   "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "latest_quarter": "2026-09-03",
+   "ttm": {
+    "end": "2026-09-03",
+    "value": 133188000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/"
+  },
+  {
+   "key": "sec-MU-OperatingIncomeLoss",
+   "ticker": "MU",
+   "concept": "operating_income",
+   "tag": "OperatingIncomeLoss",
+   "latest_quarter": "2026-09-03",
+   "ttm": {
+    "end": "2026-09-03",
+    "value": 99340000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/"
+  },
+  {
+   "key": "sec-MU-NetIncomeLoss",
+   "ticker": "MU",
+   "concept": "net_income",
+   "tag": "NetIncomeLoss",
+   "latest_quarter": "2026-09-03",
+   "ttm": {
+    "end": "2026-09-03",
+    "value": 84969000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/"
+  },
+  {
+   "key": "sec-MU-ResearchAndDevelopmentExpense",
+   "ticker": "MU",
+   "concept": "rnd",
+   "tag": "ResearchAndDevelopmentExpense",
+   "latest_quarter": "2026-09-03",
+   "ttm": {
+    "end": "2026-09-03",
+    "value": 5650000000
+   },
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/"
+  }
+ ],
+ "failed": [
+  {
+   "sec": "AMZN",
+   "concept": "rnd"
+  }
+ ]
+}

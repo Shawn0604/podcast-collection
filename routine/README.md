@@ -17,38 +17,43 @@
 
 | 檔案 | 內容 |
 |---|---|
-| `podcast.pdf` | 寄出的 PDF（390×693 手機版，連結可點；每日約 10–13 頁） |
+| `podcast.pdf` | 寄出的 PDF（每日：A4 直式研究報告，約 10 頁；每週複習：390×693 手機版）；連結可點 |
 | `summary.json` | 信件主旨、一句話、3 件要記住的事、頁數、用到的知識庫主題 |
 | `report.md` | 完整 Markdown 報告，比 PDF 深 |
 | `issue.html` | PDF 的 HTML 原稿 |
 | `sources.json` | 每個來源的名稱、機構、日期、網址、類型、支持哪項資訊；延伸閱讀（入門／深入／產業） |
-| `factcheck.md` | （每日）關鍵數字的查核紀錄：數字、來源 1、來源 2 或官方文件、判定；本期刪除的數字與原因 |
+| `factcheck.md` | （每日）關鍵數字的查核紀錄：數字、來源 1、來源 2 或官方文件、判定；本報計算的算式與複算；本期刪除的數字與原因 |
 
-## 每日內容規格（v5.1）
+## 每日內容規格（v6，2026-11-02 起）
 
-原則：完整、精準、淺顯易懂、好閱讀。目標是長期累積商業、科技、經濟與企業經營的知識，能和 CEO 與專業人士對談。
+目標：讓 Shawn 真正理解金融市場、經濟與產業，每期都累積長期知識，而不是被大量新聞轟炸。版面參考 JPMorgan、BlackRock、Morningstar 的研究報告。
 
 | 項目 | 規格 |
 |---|---|
-| 頁序 | 封面 → 今日重要情報（約 5 則，1–2 頁）→ 未來 7 天＋對你的影響 → 深度主題 2 個（各 2 頁）→ 接上以前學過的 → 測驗 → 答案＋資料來源＋延伸閱讀 |
-| 深度主題 | 第 1 頁：背景／發生什麼／關鍵數據（圖表）；第 2 頁：原因與原理（流程圖）／產業影響（比較表）／結論框（判斷／前提／觀察）／可以這樣問 |
-| 來源 | 先查固定官方清單（Fed、BLS、BEA、EIA、SEC、RBA、ABS、台積電、證交所等）；關鍵數字要官方原始文件或兩個獨立來源；出處寫進句子做成連結，不放 ✅⚠️ 與 [n] |
-| 視覺 | 每頁至少一個圖表、比較表、流程圖或大數字卡；留白約 15–25% |
-| 篇幅 | 約 10–13 頁、10–12 分鐘；時間不夠時少一則情報或把第二個主題縮成 1 頁 |
+| 格式 | A4 直式 PDF（794×1123 px），白底、襯線標題、留白；每頁頁首與頁碼 |
+| 頁序（約 10 頁） | 封面與重點摘要 → 市場與總經儀表板 → 今日要聞（3–5 則）→ 深度研究（1 個主題，4–5 頁）→ 知識累積區 → 行事曆、來源、方法 |
+| 深度研究 | 背景、發生什麼、運作機制、歷史數據、產業與供應鏈、全球經濟與政策、市場共識、情境、風險、觀察指標、本報判斷 |
+| 證據標籤 | 每條條列標「事實／共識／分析／風險」；判斷只在分析標籤與「本報判斷」框 |
+| 數據 | 每張圖表寫來源（連結）、日期、單位、比較基準；歷史資料用 tool/data.js 抓 FRED 與 SEC EDGAR 官方序列；儀表板列一年前、10 年平均與百分位 |
+| 來源 | 官方統計與企業申報優先；關鍵數字要官方原始文件或兩個獨立來源 |
+| 知識累積 | 今日概念卡、知識地圖（和舊主題的關係）、研究紀錄、複習測驗；同步更新 knowledge/ |
 
 | 檔案 | 用途 |
 |---|---|
-| [prompt.txt](prompt.txt) | 每日排程指令 |
-| [writing-guide.md](writing-guide.md) | 寫作規範（第 0 節是 v5.1 每日 PDF 規則） |
-| [team.md](team.md) | 小組分工：7 個角色、各自能改的檔案與通過標準 |
-| [../tool/issue-template-v5.html](../tool/issue-template-v5.html) | 每日版型範本（主題一示範 2 頁版） |
-| [../tool/pdf-v5.css](../tool/pdf-v5.css) | 每日樣式與元件：.big、.bars、table.cmp、.chain、dl.term、ul.pts、.talk |
+| [prompt.txt](prompt.txt) | 每日排程指令（研究流程、資料、查證、產出） |
+| [writing-guide.md](writing-guide.md) | 寫作規範（第 0 節是 v6 每日規則；第 1–9 節給每週複習） |
+| [team.md](team.md) | 小組分工：7 個角色（含資料分析師）、各自能改的檔案與通過標準 |
+| [../tool/issue-template-v6.html](../tool/issue-template-v6.html) | 每日版型範本（11/02 實際一期） |
+| [../tool/pdf-v6.css](../tool/pdf-v6.css) | 每日樣式與元件：.kpis、.keybox、ul.ev＋.tg、.news、figure.chart／table、ol.flow、.view、.concept、.kmap、.tl |
+| [../tool/charts.js](../tool/charts.js) | 圖表引擎：make_pdf 自動注入，把 data-spec 畫成 SVG（line、column、stack、bar） |
+| [../tool/data.js](../tool/data.js) | 官方歷史資料：FRED 時間序列與統計、SEC EDGAR 財報（單季、曆年、近 12 個月） |
 
+v5（390×693 手機版，tool/issue-template-v5.html、pdf-v5.css）保留供舊期重建，不再用於新的一期。
 每週複習仍用 `tool/issue-template.html` 與 `tool/pdf.css`。
 
 ## 品質關卡
 
-`tool/make_pdf.js --strict`（每日）與 `tool/check_issue.js` 在推送前必跑，有錯誤就不准推。make_pdf --strict 檢查超出版面、內部路徑、查證符號、未完成字樣、連結點擊高度與最小字級；check_issue.js 檢查：
+`tool/make_pdf.js --strict`（每日）與 `tool/check_issue.js` 在推送前必跑，有錯誤就不准推。make_pdf --strict 檢查超出版面、內部路徑、查證符號、未完成字樣與最小字級；v6 另外檢查每張圖表的來源連結、日期與單位、證據標籤、判斷句是否有分析標籤、要聞則數與頁數（v5 另查連結點擊高度）；check_issue.js 檢查：
 
 - 每個連結都是 http(s)，而且都在 `sources.json` 裡；每個來源都有被引用；`[n]` 與來源編號一致。
 - 不能有範本網址（example.com）；來源欄位完整、日期格式正確。

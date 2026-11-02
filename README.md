@@ -171,7 +171,7 @@ Apps Script 內建的 `GmailApp` 和 `MailApp` 都會把主旨的 emoji（🧠�
 
 ```
 issues/DATE/            每日一期
-  podcast.pdf             寄出的 PDF（390×693 手機版，連結可點）
+  podcast.pdf             寄出的 PDF（每日 A4 研究報告；每週 390×693 手機版；連結可點）
   summary.json            信件主旨、一句話、3 件要記住的事、頁數、用到的知識庫主題
   report.md               完整 Markdown 版
   issue.html              PDF 的 HTML 原稿
@@ -185,9 +185,13 @@ routine/                雲端排程的指令（見 routine/README.md）
   weekly-prompt.txt       週複習指令
   writing-guide.md        寫作規範
 tool/
-  make_pdf.js             HTML → PDF，含版面檢查
-  pdf.css                 版面樣式
-  issue-template.html     版型範本（主題一是實際範例）
+  make_pdf.js             HTML → PDF，含版面檢查（頁面大小取自 .page）
+  pdf-v6.css              每日 A4 研究報告樣式
+  issue-template-v6.html  每日版型範本（11/02 實際一期）
+  charts.js               v6 圖表引擎（data-spec → SVG）
+  data.js                 官方歷史資料：FRED、SEC EDGAR
+  pdf.css                 每週複習樣式
+  issue-template.html     每週複習版型範本
   issue-template-v1.html  v1 舊版型（保留參考）
   check_issue.js          推送前的來源、連結、知識庫檢查
 apps-script/Code.gs     貼在 script.google.com 的程式（正本）

@@ -1,0 +1,11 @@
+這是 v6 每日市場研究的「測試執行」。所有規則照 routine/prompt.txt，但以下幾點覆寫它：
+
+- 工作分支是 v6-test：git fetch origin && git checkout v6-test && git pull。絕不 checkout、merge 或 push main。
+- 產出放 test/DATE-r2/（DATE 是今天，r2 代表第二次測試；取代 prompt.txt 裡所有的 issues/DATE/）。檢查改用：node 〈repo〉/tool/check_issue.js 〈repo〉 test/DATE-r2 --online。
+- 這次重點測試：① 歷史資料改讀 data/latest/ 快照（tool/data.js 會自動切換）是否順利；② 圖表標籤避讓與新的圖內文字檢查；③ sources.json 的 verified 欄位。深度研究請選一個需要用到快照裡 FRED 或 SEC 歷史資料的主題，並避開 test/ 與 issues/ 今天已寫過的兩個主題（雲端資本支出、荷莫茲油價溢價）。
+- 知識庫（knowledge/）與 state/ 的更新照常做，但只 commit 到 v6-test。
+- 沒有 09:30 的時限，但仍照 prompt.txt 第 1 節的時間分配走。
+- 不寄任何信，成功或失敗都不寄。
+- 另外寫 test/DATE-r2/RUN-NOTES.md，記下：各階段實際耗時；快照有沒有涵蓋你需要的系列、哪些要靠後備；make_pdf --strict 與 check_issue.js 的最後輸出；遇到的問題；具體改進建議。
+- 失敗時也要把已完成的部分和 RUN-NOTES.md 推上去。
+- 推送：git add test knowledge state && git commit -m "v6 test DATE r2" && git push origin v6-test（失敗就 git pull --rebase origin v6-test 後重試）。

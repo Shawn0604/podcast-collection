@@ -1,0 +1,48 @@
+{
+  "_說明": "GitHub Actions（.github/workflows/data.yml）每天台北 07:30 用 tool/fetch_data.js 抓這些系列，存到 data/latest/。雲端排程抓不到 FRED／SEC 時，tool/data.js 會自動改讀快照。要追蹤新的系列就加在這裡。",
+  "fred": [
+    { "id": "SP500", "name": "S&P 500 指數" },
+    { "id": "NASDAQCOM", "name": "Nasdaq 綜合指數" },
+    { "id": "VIXCLS", "name": "VIX 波動率指數" },
+    { "id": "DGS10", "name": "美國 10 年期公債殖利率" },
+    { "id": "DGS2", "name": "美國 2 年期公債殖利率" },
+    { "id": "T10Y2Y", "name": "美債 10 年減 2 年利差" },
+    { "id": "DGS30", "name": "美國 30 年期公債殖利率" },
+    { "id": "T10Y3M", "name": "美債 10 年減 3 個月利差" },
+    { "id": "DFII10", "name": "美國 10 年期實質殖利率（TIPS）" },
+    { "id": "T10YIE", "name": "美國 10 年期損益兩平通膨" },
+    { "id": "THREEFYTP10", "name": "美國 10 年期期限溢價（Kim-Wright 模型）" },
+    { "id": "DFEDTARU", "name": "Fed 目標利率上限" },
+    { "id": "DFEDTAR", "name": "Fed 目標利率（2008-12 以前）" },
+    { "id": "BAMLH0A0HYM2", "name": "美國高收益債利差" },
+    { "id": "DTWEXBGS", "name": "美元廣義貿易加權指數" },
+    { "id": "DEXTAUS", "name": "美元兌新台幣" },
+    { "id": "DEXUSAL", "name": "澳幣兌美元" },
+    { "id": "DEXJPUS", "name": "美元兌日圓" },
+    { "id": "DEXCHUS", "name": "美元兌人民幣" },
+    { "id": "DCOILBRENTEU", "name": "Brent 原油現貨" },
+    { "id": "DCOILWTICO", "name": "WTI 原油現貨" },
+    { "id": "DHHNGSP", "name": "Henry Hub 天然氣現貨" },
+    { "id": "CPIAUCSL", "name": "美國 CPI 年增率", "yoy": true },
+    { "id": "CPILFESL", "name": "美國核心 CPI 年增率", "yoy": true },
+    { "id": "PCEPILFE", "name": "美國核心 PCE 年增率", "yoy": true },
+    { "id": "UNRATE", "name": "美國失業率" },
+    { "id": "PAYEMS", "name": "美國非農就業人數" },
+    { "id": "GDPC1", "name": "美國實質 GDP 年增率", "yoy": true },
+    { "id": "INDPRO", "name": "美國工業生產指數" },
+    { "id": "RSAFS", "name": "美國零售銷售" },
+    { "id": "MORTGAGE30US", "name": "美國 30 年期房貸利率" },
+    { "id": "WALCL", "name": "Fed 資產負債表規模" }
+  ],
+  "sec": {
+    "tickers": ["AMZN", "MSFT", "GOOGL", "META", "NVDA", "AAPL", "TSLA", "ORCL", "AVGO", "AMD", "INTC", "MU"],
+    "concepts": {
+      "capex": ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"],
+      "operating_cash_flow": ["NetCashProvidedByUsedInOperatingActivities"],
+      "revenue": ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues"],
+      "operating_income": ["OperatingIncomeLoss"],
+      "net_income": ["NetIncomeLoss"],
+      "rnd": ["ResearchAndDevelopmentExpense"]
+    }
+  }
+}

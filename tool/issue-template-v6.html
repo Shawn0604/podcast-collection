@@ -1,0 +1,412 @@
+<!-- v6 每日市場研究範本（A4 直式；內容為 2026-11-02 一期改寫，數字皆來自已查證來源與 SEC／FRED 官方資料）。
+頁序（約 10 頁）：1 封面與重點摘要 → 2 市場與總經儀表板 → 3–4 今日要聞（3–5 則）→ 5–9 深度研究（一個主題，5 頁）
+→ 10 知識累積區 → 11 行事曆＋資料來源＋方法與聲明。
+規則：每頁 <section class="page v6">，深度研究頁加 deep，知識頁加 know，最後一頁加 last；頁首 .rh、頁尾 .rf 每頁都要，頁碼由 make_pdf.js 填。
+證據標籤：<span class="tg f">事實</span>／<span class="tg c">共識</span>／<span class="tg a">分析</span>／<span class="tg r">風險</span>，用在 ul.ev 每條開頭。
+每張圖（figure.chart data-spec）與表（figure.table）都要有 .src：來源（連結）、資料日期、單位、比較基準。圖表資料用 tool/data.js 抓，不要憑記憶。 -->
+
+<!-- ============ 1 封面 ============ -->
+<section class="page v6">
+  <div class="rh"><b>每日市場研究</b><span>重點摘要</span></div>
+  <div class="mast">
+    <div class="name">每日市場研究<small>DAILY MARKETS &amp; ECONOMY RESEARCH</small></div>
+    <div class="meta"><b>2026 年 11 月 2 日（週一）</b><br>資料截至台北時間 11/02 08:00</div>
+  </div>
+  <div class="kicker">今日深度研究｜AI 基礎建設 × 企業財務</div>
+  <h1>四大雲端廠一年投入 6,153 億美元蓋算力，<br>已用掉九成營業現金流</h1>
+  <p class="lede">Amazon、Microsoft、Alphabet、Meta 近 12 個月購置設備的支出，是一年前的 1.9 倍、2018 年的 9 倍。訂單（積壓訂單約 1.8 兆美元）證明需求存在，但錢要先花、營收要好幾年才回來。今天這期拆解這個循環怎麼運作、誰受益、誰承擔風險。</p>
+  <div class="cols">
+    <div>
+      <div class="keybox">
+        <div class="t">今天要記住的三件事</div>
+        <ol>
+          <li><b>投資規模創新高。</b>四大雲端廠近 12 個月設備支出合計 6,153 億美元，占營業現金流 91%；2018–2024 年這個比例在 38–55% 之間（SEC 申報，本報計算）。</li>
+          <li><b>訂單多、變現慢。</b>Microsoft 6,770 億美元商用積壓訂單中，約 30% 會在 12 個月內認列；其餘要更久才變成營收。</li>
+          <li><b>台灣是供應端的受益者。</b>第三季 GDP 年增 14.36%，投資年增 26.36%，半導體設備進口增 35.66%。</li>
+        </ol>
+      </div>
+      <div class="ask"><b>今日研究問題</b>雲端廠的訂單，能不能及時變成現金，撐住這一輪設備支出？答案見第 9 頁「本報判斷」。</div>
+    </div>
+    <div class="side">
+      <div class="blk"><h4>本期內容</h4>
+        <ul class="toc">
+          <li><span>市場與總經儀表板</span><span>2</span></li>
+          <li><span>今日要聞（3 則）</span><span>3–4</span></li>
+          <li><span>深度研究：AI 資本支出循環</span><span>5–9</span></li>
+          <li><span>知識累積區</span><span>10</span></li>
+          <li><span>行事曆、來源與方法</span><span>11</span></li>
+        </ul>
+      </div>
+      <div class="blk"><h4>閱讀時間</h4>約 15 分鐘；只看第 1、5、9 頁約 4 分鐘。</div>
+      <div class="blk"><h4>本報標示</h4>
+        <p class="legend"><span class="tg f">事實</span>有出處的已發生事項</p>
+        <p class="legend"><span class="tg c">共識</span>市場定價或多數機構預期</p>
+        <p class="legend"><span class="tg a">分析</span>本報的推論與判斷</p>
+        <p class="legend"><span class="tg r">風險</span>可能讓判斷出錯的事</p>
+      </div>
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="l">四大雲端廠設備支出<br>近 12 個月合計</div><div class="num">6,153<small>億美元</small></div><div class="d">一年前 3,298 億，<span class="up">+87%</span></div></div>
+    <div class="kpi"><div class="l">設備支出 ÷<br>營業現金流</div><div class="num">91<small>%</small></div><div class="d">2018–24 年 38–55%</div></div>
+    <div class="kpi"><div class="l">台灣第三季<br>GDP 年增率</div><div class="num">14.36<small>%</small></div><div class="d">第二季 12.93%</div></div>
+    <div class="kpi"><div class="l">Brent 原油<br>10/27</div><div class="num">123<small>美元</small></div><div class="d">10 年平均 72，<span class="up">+70%</span></div></div>
+  </div>
+  <p class="note">指標卡的出處與日期見第 2 頁儀表板、第 4 頁表 2 與第 5 頁圖 3。</p>
+  <div class="rf"><span>資料整理可能有誤差，以原始公告為準｜僅供研究學習，非投資建議</span></div>
+</section>
+
+<!-- ============ 2 市場與總經儀表板 ============ -->
+<section class="page v6">
+  <div class="rh"><b>每日市場研究</b><span>市場與總經儀表板</span></div>
+  <h2><span class="no">01　儀表板</span>先看位置，再看變化：今天的數字在過去十年處於哪裡</h2>
+  <p>單日漲跌容易誤導。下表把每個指標和「一年前」以及「過去 10 年區間」比較；百分位 90 代表比過去十年 90% 的時間都高。</p>
+  <figure class="table">
+    <figcaption><span class="no">表 1</span>主要市場與總經指標：最新值、一年前、10 年位置</figcaption>
+    <table class="data">
+      <tr><th>指標</th><th class="n">最新</th><th>資料日</th><th class="n">一年前</th><th class="n">10 年平均</th><th>10 年百分位</th></tr>
+      <tr><td class="k">S&amp;P 500 指數（收盤）</td><td class="n">7,720</td><td>10/29</td><td class="n">6,891</td><td class="n">4,203</td><td><span class="pct"><i style="left:99%"></i></span>99</td></tr>
+      <tr><td class="k">美國 10 年期公債殖利率</td><td class="n">4.98%</td><td>10/29</td><td class="n">4.08%</td><td class="n">2.93%</td><td><span class="pct"><i style="left:99%"></i></span>99</td></tr>
+      <tr><td class="k">Fed 政策利率上限</td><td class="n">4.00%</td><td>11/01</td><td class="n">4.00%</td><td class="n">2.61%</td><td><span class="pct"><i style="left:68%"></i></span>68</td></tr>
+      <tr><td class="k">VIX 波動率指數</td><td class="n">17.2</td><td>10/29</td><td class="n">16.9</td><td class="n">18.6</td><td><span class="pct"><i style="left:52%"></i></span>52</td></tr>
+      <tr><td class="k">Brent 原油（美元／桶）</td><td class="n">123.1</td><td>10/27</td><td class="n">65.5</td><td class="n">72.3</td><td><span class="pct"><i style="left:99%"></i></span>99</td></tr>
+      <tr><td class="k">美元兌新台幣</td><td class="n">32.54</td><td>10/23</td><td class="n">30.78</td><td class="n">30.49</td><td><span class="pct"><i style="left:95%"></i></span>95</td></tr>
+      <tr><td class="k">澳幣兌美元</td><td class="n">0.704</td><td>10/23</td><td class="n">0.652</td><td class="n">0.700</td><td><span class="pct"><i style="left:52%"></i></span>52</td></tr>
+      <tr class="hl"><td class="k">澳洲 CPI 年增率</td><td class="n">4.3%</td><td>9 月</td><td colspan="3">8 月 4.0%；RBA 目標 2–3%</td></tr>
+      <tr class="hl"><td class="k">澳洲現金利率</td><td class="n">4.60%</td><td>9/30</td><td colspan="3">今年第四次升息後</td></tr>
+    </table>
+    <div class="src">資料來源：<a href="https://fred.stlouisfed.org/series/SP500">FRED</a>（SP500、DGS10、DFEDTARU、VIXCLS、DCOILBRENTEU、DEXTAUS、DEXUSAL，下載日 2026-11-02）；<a href="https://www.abs.gov.au/media-centre/media-releases/cpi-rose-43-year-september-2026">ABS</a> 2026-10-28；<a href="https://www.commbank.com.au/articles/newsroom/2026/09/rba-official-cash-rate-decision-september-2026.html">CommBank</a> 2026-09-30。單位：指數點、%、美元、匯率。比較基準：一年前同日最接近交易日；10 年＝2016-10 起的日資料，本報計算。FRED 匯率與油價有數日落後。</div>
+  </figure>
+  <figure class="chart" data-spec='{"type":"line","unit":"%","fmt":2,"labels":["2016","","","","","","","","","","","","2017","","","","","","","","","","","","2018","","","","","","","","","","","","2019","","","","","","","","","","","","2020","","","","","","","","","","","","2021","","","","","","","","","","","","2022","","","","","","","","","","","","2023","","","","","","","","","","","","2024","","","","","","","","","","","","2025","","","","","","","","","","","","2026","","","","","","","","",""],"series":[{"name":"美國 10 年期公債殖利率","data":[1.94,1.74,1.78,1.83,1.84,1.49,1.46,1.58,1.6,1.84,2.37,2.45,2.45,2.36,2.4,2.29,2.21,2.31,2.3,2.12,2.33,2.38,2.42,2.4,2.72,2.87,2.74,2.95,2.83,2.85,2.96,2.86,3.05,3.15,3.01,2.69,2.63,2.73,2.41,2.51,2.14,2,2.02,1.5,1.68,1.69,1.78,1.92,1.51,1.13,0.7,0.64,0.65,0.66,0.55,0.72,0.69,0.88,0.84,0.93,1.11,1.44,1.74,1.65,1.58,1.45,1.24,1.3,1.52,1.55,1.43,1.52,1.79,1.83,2.32,2.89,2.85,2.98,2.67,3.15,3.83,4.1,3.68,3.88,3.52,3.92,3.48,3.44,3.64,3.81,3.97,4.09,4.59,4.88,4.37,3.88,3.99,4.25,4.2,4.69,4.51,4.36,4.09,3.91,3.81,4.28,4.18,4.58,4.58,4.24,4.23,4.17,4.41,4.24,4.37,4.23,4.16,4.11,4.02,4.18,4.26,3.97,4.3,4.4,4.45,4.44,4.75,4.75,5.29,4.98]}],"ref":[{"y":2.93,"label":"10 年平均 2.93%"}],"last":true,"height":200}'>
+    <figcaption><span class="no">圖 1</span>美國 10 年期公債殖利率：借錢蓋機房的基準成本，處在 10 年高檔</figcaption>
+    <div class="src">資料來源：<a href="https://fred.stlouisfed.org/series/DGS10">FRED DGS10</a>（美國財政部），月底值，2016-01 至 2026-10-29。單位：%。比較基準：10 年平均。</div>
+  </figure>
+  <ul class="ev">
+    <li><span class="tg a">分析</span><span>股價與借錢成本同時在 10 年高位。對大舉投資、需要對外融資的公司，利率越高，投資要求的報酬也越高；這是今天深度研究的背景。</span></li>
+  </ul>
+  <div class="rf"><span>資料整理可能有誤差，以原始公告為準｜僅供研究學習，非投資建議</span></div>
+</section>
+
+<!-- ============ 3 今日要聞 1–2 ============ -->
+<section class="page v6">
+  <div class="rh"><b>每日市場研究</b><span>今日要聞</span></div>
+  <h2><span class="no">02　今日要聞</span>三件事，各自說明為什麼重要</h2>
+
+  <div class="news">
+    <div class="cat">央行與利率<span>澳洲｜決議：台北時間 11/03 11:30</span></div>
+    <h3>RBA 明天可能第五次升息，市場定價八成以上</h3>
+    <ul class="ev">
+      <li><span class="tg f">事實</span><span>據 <a href="https://www.abs.gov.au/media-centre/media-releases/cpi-rose-43-year-september-2026">ABS</a>，9 月 CPI 年增 4.3%（8 月 4.0%），截尾平均（去掉漲跌最極端項目後的平均）3.6%，都高於 2–3% 目標；汽油 9 月單月漲 9.4%。</span></li>
+      <li><span class="tg c">共識</span><span><a href="https://www.commbank.com.au/articles/newsroom/2026/10/commbank-november-rba-rate-hike-inflation-risks.html">CommBank</a> 10/28 預期升到 4.85%，估市場定價約九成；<a href="https://www.stonex.com/en-gb/news-and-analysis/hot-cpi-reinforces-rba-hike-bets-though-cracks-remain-in-the-economy-2026-10-29/">StoneX</a> 10/29 寫逾八成。NAB、Westpac、ANZ 也預期升息。</span></li>
+      <li><span class="tg r">風險</span><span>經濟已轉弱：失業率 4.7%；據 <a href="https://propertyinvestmentprofessionals.com.au/blog/rba-november-2026-rate-decision-preview-property-investors">PIP</a> 轉述 Cotality，9 月房價月減 1.1%，連六個月下跌。</span></li>
+    </ul>
+    <div class="why"><b>為什麼重要</b>澳洲房貸多為浮動利率、固定期短（<a href="https://www.rba.gov.au/publications/smp/2023/feb/box-a-mortgage-interest-payments-in-advanced-economies.html">RBA</a>），升息約 2–3 個月就反映到家庭月付。明天要看的不是升不升，而是聲明有沒有暗示「這是最後一次」。</div>
+  </div>
+
+  <div class="news">
+    <div class="cat">能源<span>OPEC+｜11/01 會議</span></div>
+    <h3>OPEC+ 七國維持 12 月產量，油價壓力沒有從供給端解除</h3>
+    <ul class="ev">
+      <li><span class="tg f">事實</span><span>沙烏地、俄羅斯等七國決定 12 月維持 9 月產量要求，聯合目標約 3,100 萬桶／日（<a href="https://www.thenationalnews.com/business/energy/2026/11/01/opec-holds-december-oil-output-targets-steady-as-iran-war-disrupts-supply/">The National</a>、<a href="https://newsonair.gov.in/seven-opec-countries-keep-december-2026-oil-production-quotas-unchanged/">News On AIR</a>）。</span></li>
+      <li><span class="tg f">事實</span><span>荷莫茲海峽 2 月底起實際封閉；Brent 10/30 收 117.64 美元，連四個月上漲。</span></li>
+      <li><span class="tg a">分析</span><span>據 The National，多數成員因戰事實際產量已低於目標；「維持配額」因此不代表實際供給穩定，油價短期仍由戰事與航運決定。</span></li>
+    </ul>
+    <div class="why"><b>為什麼重要</b>油價經汽油與運費進入 CPI，是澳洲與美國通膨居高的原因之一。下次會議 11/29。</div>
+    <figure class="chart" data-spec='{"type":"line","unit":"美元／桶","labels":["2016","","","","","","","","","","","","2017","","","","","","","","","","","","2018","","","","","","","","","","","","2019","","","","","","","","","","","","2020","","","","","","","","","","","","2021","","","","","","","","","","","","2022","","","","","","","","","","","","2023","","","","","","","","","","","","2024","","","","","","","","","","","","2025","","","","","","","","","","","","2026","","","","","","","","",""],"series":[{"name":"Brent","data":[33.14,35.92,36.75,45.64,49.26,48.05,40.76,47.94,48.24,46.2,47.95,54.96,55.25,53.36,52.2,49.46,49.4,47.08,51.99,52.69,57.02,61.35,63.53,66.73,67.78,66.08,69.02,75.92,76.45,77.44,74.16,76.94,82.72,74.84,57.71,50.57,62.46,65.03,67.93,72.19,66.78,67.52,64.07,61.04,60.99,59.3,64.5,67.77,57.77,51.31,14.85,18.11,34.15,41.64,43.13,45.22,40.3,36.33,46.84,51.22,55.25,65.86,63.52,67.73,69.36,76.94,77.72,73.45,77.81,83.1,70.86,77.24,92.35,103.08,107.29,108.36,125.53,119.78,111.51,96.55,88.9,93.3,85.61,82.82,83.42,83.21,79.19,81.32,71.98,74.51,85.22,87.29,95.86,86.82,81.72,77.69,82.98,84.57,86.17,88.23,79.41,87.26,81.39,80.2,72.35,73.25,74.16,74.58,77.11,74.76,77.23,63.37,64.32,68.15,73.43,67.83,68.52,65.44,64.07,61.35,72.25,71.32,126.69,124.24,92.88,70.46,96.95,89.75,115.91,123.1]}],"ref":[{"y":72.36,"label":"10 年平均"}],"last":true,"height":190}'>
+      <figcaption><span class="no">圖 2</span>Brent 原油月底價格：今年最高 126.7 美元（3 月），與 2022 年高點 125.5 美元相當</figcaption>
+      <div class="src">資料來源：<a href="https://fred.stlouisfed.org/series/DCOILBRENTEU">FRED DCOILBRENTEU</a>（EIA），2016-01 至 2026-10-27。單位：美元／桶。比較基準：10 年平均 72.4。</div>
+    </figure>
+  </div>
+  <div class="rf"><span>資料整理可能有誤差，以原始公告為準｜僅供研究學習，非投資建議</span></div>
+</section>
+
+<!-- ============ 4 今日要聞 3＋簡訊 ============ -->
+<section class="page v6">
+  <div class="rh"><b>每日市場研究</b><span>今日要聞</span></div>
+  <div class="news">
+    <div class="cat">經濟<span>台灣｜主計總處 10/30 概估</span></div>
+    <h3>台灣第三季 GDP 年增 14.36%，連續四季兩位數成長</h3>
+    <div class="cols even">
+      <div>
+        <ul class="ev">
+          <li><span class="tg f">事實</span><span>據 <a href="https://focustaiwan.tw/business/202610300021">中央社</a>，第三季 GDP 年增 14.36%，比 8 月預估高 2.94 個百分點；前三季累計 14.22%。</span></li>
+          <li><span class="tg f">事實</span><span>投資（含存貨）年增 26.36%，資本設備進口增 58.5%，其中半導體設備增 35.66%；民間消費年增 5.37%。</span></li>
+          <li><span class="tg c">共識</span><span><a href="https://think.ing.com/snaps/taiwans-gdp-beats-forecasts-yet-again-in-3q">ING</a> 指出市場原預估 12%，並把全年預測上調到 13.1%、2027 年 9.5%。</span></li>
+          <li><span class="tg r">風險</span><span>ING 提醒今年基期很高，之後幾季的年增率會被壓低；成長高度集中在 AI 供應鏈。</span></li>
+        </ul>
+      </div>
+      <figure class="table" style="margin-top:0">
+        <figcaption><span class="no">表 2</span>台灣 GDP 年增率與組成</figcaption>
+        <table class="data">
+          <tr><th>項目</th><th class="n">年增率</th></tr>
+          <tr class="hl"><td>GDP，2026 Q3</td><td class="n">14.36%</td></tr>
+          <tr><td>GDP，2026 Q2</td><td class="n">12.93%</td></tr>
+          <tr><td>市場預估（Q3）</td><td class="n">12%</td></tr>
+          <tr><td>投資（含存貨）</td><td class="n">26.36%</td></tr>
+          <tr><td>資本設備進口</td><td class="n">58.5%</td></tr>
+          <tr><td>民間消費</td><td class="n">5.37%</td></tr>
+        </table>
+        <div class="src">資料來源：<a href="https://focustaiwan.tw/business/202610300021">中央社</a>轉述主計總處，2026-10-30；ING 2026-10-30。單位：實質年增率 %。比較基準：去年同季。</div>
+      </figure>
+    </div>
+    <div class="why"><b>為什麼重要</b>這是深度研究的供應端：美國雲端廠的設備支出，變成台灣的出口與投資。雲端廠支出的方向，直接決定台灣明年的成長率。</div>
+  </div>
+
+  <h3>其他值得知道</h3>
+  <ul class="ev">
+    <li><span class="tg f">事實</span><span><b>日本央行維持 1.25%。</b>據 <a href="https://forexfundamentals.com/economic-calendar/boj/2026-10-30">Forex Fundamentals</a>，日銀 10/30 按兵不動，9 月才由 1% 升到 1.25%。本週 Fed、日銀都暫停，RBA 是唯一可能繼續升息的主要央行。</span></li>
+    <li><span class="tg f">事實</span><span><b>Apple 美東 11/2 盤後公布財報。</b>上季指引毛利率 47–48%，上季實際 50.1% 含約 2 個百分點關稅退款（<a href="https://9to5mac.com/2026/10/06/apple-sets-q4-2026-earnings-release-for-november-2/">9to5Mac</a>）。要看記憶體漲價是否壓到毛利率。</span></li>
+  </ul>
+
+  <h3>今天的新聞怎麼連在一起</h3>
+  <ol class="flow">
+    <li><b>雲端廠擴產</b>設備支出一年 6,153 億美元</li>
+    <li><b>供應鏈接單</b>台灣投資年增 26%</li>
+    <li class="cash"><b>成本上升</b>記憶體、電力、油價走高</li>
+    <li class="cash"><b>利率居高</b>美債 4.98%、RBA 可能升息</li>
+  </ol>
+  <p class="note">前兩步是需求，後兩步是成本；第 5–9 頁深度研究看兩者誰先改變。</p>
+  <div class="rf"><span>資料整理可能有誤差，以原始公告為準｜僅供研究學習，非投資建議</span></div>
+</section>
+
+<!-- ============ 5 深度研究 1：背景與規模 ============ -->
+<section class="page v6 deep">
+  <div class="rh"><b>每日市場研究</b><span>深度研究｜AI 資本支出循環</span></div>
+  <h2><span class="no">03　深度研究</span>AI 資本支出循環：訂單先到、現金先出，誰來撐過中間這段</h2>
+  <div class="cols wide-side">
+    <div>
+      <h3>摘要</h3>
+      <ul class="ev">
+        <li><span class="tg f">事實</span><span>四大雲端廠近 12 個月（至 2026-09-30）購置設備合計 6,153 億美元，比一年前多 87%，是 2018 年的 9.2 倍。</span></li>
+        <li><span class="tg f">事實</span><span>同期營業現金流合計 6,768 億美元，設備支出占 91%；Amazon 一家是 128%，自由現金流為負。</span></li>
+        <li><span class="tg a">分析</span><span>這一輪投資由已簽約的訂單支撐，和 2000 年「先蓋再找客戶」不同；但訂單變成現金要 1–3 年以上，這段期間的資金缺口由借錢與壓縮股東回饋來補。</span></li>
+      </ul>
+    </div>
+    <div class="side">
+      <h4>為什麼今天研究這題</h4>
+      過去兩週四家公司都公布了第三季財報與 10-Q，第一次能用官方申報資料完整比較這一輪投資的規模。
+      <h4>本主題的知識庫紀錄</h4>
+      10/29 建置成本、10/31 自由現金流、11/01 記憶體排擠（見第 10 頁）。
+    </div>
+  </div>
+  <figure class="chart" data-spec='{"type":"stack","unit":"十億美元","labels":["2018","2019","2020","2021","2022","2023","2024","2025","近12月"],"series":[{"name":"Amazon","data":[13.4,16.9,40.1,61.1,63.6,52.7,83,131.8,215.2]},{"name":"Microsoft","data":[14.2,13.5,17.6,23.2,24.8,35.2,55.6,83.1,135.9]},{"name":"Alphabet","data":[25.1,23.5,22.3,24.6,31.5,32.3,52.5,91.4,159.8]},{"name":"Meta","data":[13.9,15.1,15.2,18.7,31.2,27,37.3,69.7,104.4]}],"hl":8,"last":true,"fmt":0,"height":260}'>
+    <figcaption><span class="no">圖 3</span>四大雲端廠購置設備支出：2018 年 666 億美元 → 近 12 個月 6,153 億美元</figcaption>
+    <div class="src">資料來源：SEC EDGAR XBRL，各公司 10-K／10-Q（<a href="https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/">Amazon</a>、<a href="https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/">Microsoft</a>、<a href="https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/">Alphabet</a>、<a href="https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/">Meta</a> 最新 10-Q），2018-01 至 2026-09-30。單位：十億美元，現金流量表「購置不動產與設備」總額；Microsoft 會計年度已對齊曆年。比較基準：曆年合計；「近12月」＝2025-10 至 2026-09。本報計算。</div>
+  </figure>
+  <h3>背景：為什麼現在花這麼多</h3>
+  <ul class="ev">
+    <li><span class="tg f">事實</span><span>需求超過供給：據 BeInCrypto（<a href="https://www.mitrade.com/insights/news/live-news/article-3-2217322-20261030">Mitrade 轉載</a>），Amazon 執行長 Jassy 說 2026 年產能不足、預期 2027 年也不足。</span></li>
+    <li><span class="tg f">事實</span><span>單位成本也在漲：<a href="https://www.gartner.com/en/newsroom/press-releases/2026-02-26-gartner-says-surging-memory-costs-will-reduce-global-pc-and-smartphone-shipments-in-2026">Gartner</a> 2 月預估記憶體占 PC 物料成本由 16% 升到 23%，原因是記憶體產能優先供應 AI 伺服器。</span></li>
+  </ul>
+  <div class="rf"><span>資料整理可能有誤差，以原始公告為準｜僅供研究學習，非投資建議</span></div>
+</section>
+
+<!-- ============ 6 深度研究 2：運作機制 ============ -->
+<section class="page v6 deep">
+  <div class="rh"><b>每日市場研究</b><span>深度研究｜AI 資本支出循環</span></div>
+  <h3>運作機制：一筆 AI 訂單從簽約到收回現金</h3>
+  <ol class="flow">
+    <li><b>簽約</b>客戶簽多年期算力合約，計入積壓訂單（RPO）</li>
+    <li class="cash"><b>先付錢</b>雲端廠買晶片、蓋機房，現金流出</li>
+    <li><b>供應鏈認列</b>晶片、記憶體、代工廠先收到營收</li>
+    <li><b>交付與認列</b>機房上線後，雲端廠逐月認列營收</li>
+    <li class="cash"><b>折舊</b>設備成本分多年攤提，壓低之後的利潤</li>
+  </ol>
+  <ul class="ev">
+    <li><span class="tg a">分析</span><span>關鍵在時間差：第 2 步的現金流出發生在今天，第 4 步的收入分散在之後數年。所以營收成長快的公司，自由現金流反而可能轉負。</span></li>
+  </ul>
+  <dl class="term">
+    <dt>積壓訂單（RPO）</dt><dd>已簽約、還沒認列的營收（remaining performance obligations）。不是現金，也不保證全數實現。</dd>
+    <dt>自由現金流</dt><dd>營業現金流減去設備支出，等於公司真正能自由運用的現金。</dd>
+    <dt>資本密集度</dt><dd>本報用「設備支出 ÷ 營業現金流」衡量：超過 100% 代表本業賺的現金不夠付投資。</dd>
+  </dl>
+  <figure class="table">
+    <figcaption><span class="no">表 3</span>三大雲端：訂單規模與變現速度（2026 年第三季）</figcaption>
+    <table class="data">
+      <tr><th>公司</th><th class="n">雲端營收年增</th><th class="n">積壓訂單</th><th>多快變成營收</th></tr>
+      <tr><td class="k">Microsoft</td><td class="n">Azure 48%</td><td class="n">6,770 億（年增 73%）</td><td>約 30% 在 12 個月內</td></tr>
+      <tr><td class="k">Amazon</td><td class="n">AWS 39%</td><td class="n">5,780 億</td><td>未揭露；一年前約 2,000 億</td></tr>
+      <tr><td class="k">Alphabet</td><td class="n">Cloud 103%</td><td class="n">5,610 億</td><td>略高於 55% 在 24 個月內</td></tr>
+    </table>
+    <div class="src">資料來源：<a href="https://business-news-today.com/microsoft-azure-revenue-jumps-48-to-33-2bn-as-ai-backlog-reaches-677bn/">Business News Today</a> 2026-10-28、<a href="https://fourweekmba.com/ai-microsoft-backlog-holds-at-677b-12-month-slice-is-203b/">FourWeekMBA</a>（依 Microsoft 10-Q）、<a href="https://www.datastudios.org/post/amazon-q3-2026-results-aws-39-percent-growth-46-billion-220-billion-capex">DataStudios</a> 2026-10、<a href="https://fourweekmba.com/ai-googles-commitments-hit-924b-1-65x-its-cloud-backlog/">FourWeekMBA</a>（Google 財務長說法）。單位：美元；年增率對去年同季。口徑不同：Microsoft 為全公司商用 RPO，Alphabet 為 Cloud 積壓訂單。</div>
+  </figure>
+  <ul class="ev">
+    <li><span class="tg f">事實</span><span>三家合計約 1.8 兆美元（本報加總）。依 FourWeekMBA 推算，Microsoft 12 個月內會認列的約 2,030 億美元。</span></li>
+    <li><span class="tg r">風險</span><span>RPO 的估計「可能涉及重大判斷」（Microsoft 10-Q）；Microsoft 未揭露單一客戶占比。訂單若集中在少數 AI 公司，任何一家縮減用量，都會讓積壓訂單縮水。</span></li>
+  </ul>
+  <div class="rf"><span>資料整理可能有誤差，以原始公告為準｜僅供研究學習，非投資建議</span></div>
+</section>
+
+<!-- ============ 7 深度研究 3：歷史比較 ============ -->
+<section class="page v6 deep">
+  <div class="rh"><b>每日市場研究</b><span>深度研究｜AI 資本支出循環</span></div>
+  <h3>歷史比較：這一輪的投資強度在過去十年處於哪裡</h3>
+  <figure class="chart" data-spec='{"type":"line","unit":"設備支出 ÷ 營業現金流（%）","labels":["2018","2019","2020","2021","2022","2023","2024","2025","近12月"],"series":[{"name":"Amazon","data":[44,44,61,132,136,62,72,94,128]},{"name":"Microsoft","data":[31,25,26,28,29,34,44,52,69]},{"name":"Alphabet","data":[52,43,34,27,34,32,42,56,89]},{"name":"Meta","data":[48,42,39,32,62,38,41,60,78]}],"ref":[{"y":100,"label":"100%：本業現金不夠付投資"}],"hl":8,"last":true,"height":270}'>
+    <figcaption><span class="no">圖 4</span>資本密集度：四家同時升到 10 年來最高，Amazon 第二次超過 100%</figcaption>
+    <div class="src">資料來源：SEC EDGAR XBRL（同圖 3：<a href="https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/">Amazon</a>、<a href="https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/">Microsoft</a>、<a href="https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/">Alphabet</a>、<a href="https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/">Meta</a> 10-K／10-Q），2018 至 2026-09-30。單位：%＝購置設備 ÷ 營業現金流。比較基準：曆年；「近12月」＝2025-10 至 2026-09。本報計算。</div>
+  </figure>
+  <h3>從歷史學到什麼</h3>
+  <ul class="ev">
+    <li><span class="tg f">事實</span><span>上一次超過 100% 是 Amazon 2021–22 年（132%、136%）。2023 年 Amazon 設備支出由 636 億降到 527 億美元（−17%），比例回到 62%（SEC 申報，本報計算）。</span></li>
+    <li><span class="tg f">事實</span><span>不同的是廣度：2021–22 年只有 Amazon 一家偏高，四家合計 46–55%；這次四家同時創 10 年新高，合計 91%。</span></li>
+    <li><span class="tg a">分析</span><span>這次的投資是為已簽約的雲端合約建置，縮手的代價是無法交付、流失客戶，所以支出彈性可能比 2023 年 Amazon 減支時更低。</span></li>
+    <li><span class="tg r">風險</span><span>相關不等於因果：資本密集度上升不必然代表報酬變差，也可能是營收認列落後。判斷要等之後幾季雲端營業利益率與折舊的變化。</span></li>
+  </ul>
+  <figure class="table">
+    <figcaption><span class="no">表 4</span>近 12 個月現金流：誰的本業現金撐得住</figcaption>
+    <table class="data">
+      <tr><th>公司</th><th class="n">營業現金流</th><th class="n">購置設備</th><th class="n">差額（自由現金流）</th><th class="n">一年前比例</th></tr>
+      <tr><td class="k">Amazon</td><td class="n">1,683</td><td class="n">2,152</td><td class="n up">−469</td><td class="n">92%</td></tr>
+      <tr><td class="k">Microsoft</td><td class="n">1,959</td><td class="n">1,359</td><td class="n">600</td><td class="n">47%</td></tr>
+      <tr><td class="k">Alphabet</td><td class="n">1,796</td><td class="n">1,598</td><td class="n">198</td><td class="n">51%</td></tr>
+      <tr><td class="k">Meta</td><td class="n">1,331</td><td class="n">1,044</td><td class="n">287</td><td class="n">58%</td></tr>
+    </table>
+    <div class="src">資料來源：SEC EDGAR XBRL 10-Q（同圖 3），2025-10 至 2026-09-30。單位：億美元。Amazon 自家定義（扣除設備出售與補助）的自由現金流為 −424 億（<a href="https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Third-Quarter-Results/">Amazon IR</a> 2026-10-29），與本表總額口徑不同。比較基準：一年前同期的設備支出 ÷ 營業現金流。</div>
+  </figure>
+  <div class="rf"><span>資料整理可能有誤差，以原始公告為準｜僅供研究學習，非投資建議</span></div>
+</section>
+
+<!-- ============ 8 深度研究 4：產業、供應鏈、總經與政策 ============ -->
+<section class="page v6 deep">
+  <div class="rh"><b>每日市場研究</b><span>深度研究｜AI 資本支出循環</span></div>
+  <h3>產業與供應鏈：錢流到哪裡</h3>
+  <figure class="table">
+    <figcaption><span class="no">表 5</span>AI 資本支出的價值鏈：每一層今天看到的數據</figcaption>
+    <table class="data">
+      <tr><th style="width:110px">層級</th><th>代表</th><th>最新數據</th><th style="width:96px">位置</th></tr>
+      <tr><td class="k">雲端服務</td><td>Amazon、Microsoft、Alphabet、Meta</td><td>設備支出近 12 個月 6,153 億美元；Amazon 自由現金流為負</td><td class="up">付錢的一方</td></tr>
+      <tr><td class="k">記憶體</td><td>SK hynix、Micron、Samsung</td><td>據 <a href="https://www.koreatimes.co.kr/business/companies/20261028/sk-hynix-logs-record-q3-operating-profit-of-628-bil">Korea Times</a>，SK hynix 第三季營業利益創新高，HBM 與 DRAM 產能已售完到 2029 年</td><td class="dn">收錢的一方</td></tr>
+      <tr><td class="k">晶圓代工</td><td>台積電</td><td><a href="https://www.sec.gov/Archives/edgar/data/0001046179/000104617926000680/tsm-revenue20261008.htm">台積電 6-K</a>：9 月營收年增 54.6%</td><td class="dn">收錢的一方</td></tr>
+      <tr><td class="k">國家經濟</td><td>台灣</td><td>第三季 GDP 年增 14.36%；半導體設備進口增 35.66%（<a href="https://focustaiwan.tw/business/202610300021">中央社</a>）</td><td class="dn">受益</td></tr>
+      <tr><td class="k">下游硬體</td><td>PC、手機品牌</td><td>Gartner 預估記憶體占 PC 物料成本升到 23%</td><td class="up">成本被推高</td></tr>
+    </table>
+    <div class="src">資料來源：如表內連結，及 <a href="https://www.gartner.com/en/newsroom/press-releases/2026-02-26-gartner-says-surging-memory-costs-will-reduce-global-pc-and-smartphone-shipments-in-2026">Gartner</a>；資料日期 2026-02-26（Gartner）至 2026-10-30（中央社）。單位：如各列所示。比較基準：去年同期。</div>
+  </figure>
+  <ul class="ev">
+    <li><span class="tg a">分析</span><span>利潤目前集中在供應鏈上游：雲端廠先付錢，記憶體與代工廠先認列營收。只要雲端廠的支出不減，上游的能見度就延續到 2027–28 年長約期間。</span></li>
+  </ul>
+  <h3>全球經濟與政策：資金成本與總體環境</h3>
+  <ul class="ev">
+    <li><span class="tg f">事實</span><span>資金變貴：美國 10 年期公債殖利率 4.98%，10 年平均 2.93%（圖 1）。據 <a href="https://www.xtb.com/en/market-analysis/alphabet-disappoints-wall-street-despite-record-results-shares-plunge-over-8-and-test-300">XTB</a>，Alphabet 第三季發債約 287 億美元。</span></li>
+    <li><span class="tg f">事實</span><span>會計口徑在變：Microsoft 把資料中心使用年限由 15 年改為 25 年，更多租約改列營業租賃，尚未起租的租約 3,291 億美元（<a href="https://ceomorningbrief.theedgemalaysia.com/article/2026/1194/World/21/812556">The Edge</a>）。</span></li>
+    <li><span class="tg f">事實</span><span>市場反應分歧：Alphabet 財報創紀錄，股價仍一度跌逾 8%；XTB 認為市場「不再只因 AI 成長率就給獎勵」，開始看現金流。</span></li>
+    <li><span class="tg a">分析</span><span>使用年限拉長會降低每年折舊、讓帳面利潤好看，但不改變現金流出。比較各家獲利時，應優先看現金流，而不是營業利益率。</span></li>
+    <li><span class="tg r">風險</span><span>能源與地緣政治：油價在 10 年高位、荷莫茲海峽封閉；電力供應與成本也是資料中心擴建的限制。</span></li>
+  </ul>
+  <div class="rf"><span>資料整理可能有誤差，以原始公告為準｜僅供研究學習，非投資建議</span></div>
+</section>
+
+<!-- ============ 9 深度研究 5：情境與判斷 ============ -->
+<section class="page v6 deep">
+  <div class="rh"><b>每日市場研究</b><span>深度研究｜AI 資本支出循環</span></div>
+  <h3>未來可能的發展：三種情境</h3>
+  <figure class="table scen">
+    <figcaption><span class="no">表 6</span>未來 12 個月情境（本報分析，非預測機率）</figcaption>
+    <table class="data">
+      <tr><th style="width:92px">情境</th><th>需要什麼條件</th><th>會看到什麼</th><th>對台灣供應鏈</th></tr>
+      <tr><td class="k base">基本：續投<br>但放緩</td><td>訂單持續轉成營收，利率不再大幅上升</td><td>資本密集度維持 80–100%，2027 年增速下降</td><td>出口維持高檔，年增率因基期回落</td></tr>
+      <tr><td class="k bull">樂觀：營收追上</td><td>短期 RPO 占比上升、雲端營業利益率不降</td><td>自由現金流在 2027 年轉正，市場重新獎勵投資</td><td>長約延續，能見度最高</td></tr>
+      <tr><td class="k bear">悲觀：急踩剎車</td><td>大客戶縮減用量，或融資成本再升</td><td>2023 年 Amazon 式減支 15–20%</td><td>設備與記憶體訂單最先被砍</td></tr>
+    </table>
+    <div class="src">資料來源：本報依表 3、表 4 與圖 4 推論；2023 年減幅參考 Amazon <a href="https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/">SEC 申報</a>（−17%）。資料日期：2026-09-30。單位：%。比較基準：近 12 個月。</div>
+  </figure>
+  <ul class="ev">
+    <li><span class="tg r">風險</span><span>情境不是預測：表中條件是「如果發生」，不代表哪一種比較可能；最大的不確定來自少數 AI 客戶的用量，這部分公司沒有揭露。</span></li>
+  </ul>
+  <h3>要追蹤的指標</h3>
+  <figure class="table">
+    <figcaption><span class="no">表 7</span>觀察清單：哪個數字變化會改變判斷</figcaption>
+    <table class="data">
+      <tr><th>指標</th><th class="n">最新</th><th>往哪裡走代表什麼</th><th>下次更新</th></tr>
+      <tr><td class="k">四大設備支出 ÷ 營業現金流</td><td class="n">91%</td><td>升破 100%：資金缺口擴大</td><td>2027 年 2 月（第四季財報）</td></tr>
+      <tr><td class="k">Microsoft 12 個月內 RPO 占比</td><td class="n">約 30%</td><td>上升：訂單變現加快</td><td>2027 年 1 月</td></tr>
+      <tr><td class="k">Alphabet 2027 資本支出指引</td><td class="n">尚未公布</td><td>增幅低於 2026：循環放緩</td><td>第四季法說</td></tr>
+      <tr><td class="k">台積電月營收年增</td><td class="n">54.6%</td><td>連續放緩：上游先反映</td><td>約 11/10</td></tr>
+    </table>
+    <div class="src">資料來源：同圖 3（<a href="https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/">SEC 申報</a>）、表 3（<a href="https://fourweekmba.com/ai-microsoft-backlog-holds-at-677b-12-month-slice-is-203b/">FourWeekMBA</a>）、表 5（<a href="https://www.sec.gov/Archives/edgar/data/0001046179/000104617926000680/tsm-revenue20261008.htm">台積電 6-K</a>）；資料日期 2026-09-30 至 2026-10-30。單位：%。比較基準：上一期公布值。</div>
+  </figure>
+  <div class="view">
+    <div class="t">本報判斷</div>
+    <p>我們認為這一輪投資有真實訂單支撐，短期不是泡沫問題，而是<b>時間差與集中度</b>問題：錢先付出去，營收分好幾年回來，而訂單集中在少數 AI 客戶。未來兩季最值得看的不是資本支出的絕對金額，而是「12 個月內會認列的訂單」增加得夠不夠快。</p>
+    <p class="note">前提：大客戶照約使用，利率不再大幅上升。若 Microsoft 短期 RPO 占比下降、同時資本密集度破 100%，本判斷要修正。</p>
+  </div>
+  <div class="ask"><b>可以這樣問</b>「你們的積壓訂單有多少集中在前五大客戶？其中多少能在 12 個月內變成營收？」<br>「算力合約有沒有用量彈性條款？需求放緩時，訂單會縮水多少？」</div>
+  <div class="rf"><span>資料整理可能有誤差，以原始公告為準｜僅供研究學習，非投資建議</span></div>
+</section>
+
+<!-- ============ 10 知識累積區 ============ -->
+<section class="page v6 know">
+  <div class="rh"><b>每日市場研究</b><span>知識累積區</span></div>
+  <h2><span class="no">04　知識累積區</span>今天學到的概念，和以前學過的怎麼接起來</h2>
+  <div class="concept">
+    <div class="nm">資本密集度<small>新概念｜企業財務</small></div>
+    <div class="fx">資本密集度 ＝ 購置設備支出 ÷ 營業現金流</div>
+    <ul class="pts">
+      <li>衡量本業賺到的現金，有多少被拿去投資。低於 50%：還有大量現金可以配股、買回或存起來；超過 100%：要靠借錢或動用存款。</li>
+      <li>和「資本支出 ÷ 營收」不同：營收不等於現金，用現金流比較能看出資金壓力。</li>
+      <li>限制：比例高不代表投資錯誤。要搭配投資報酬（之後的營業利益與現金流）一起看。</li>
+    </ul>
+  </div>
+  <h3>知識地圖：這個主題連到哪些舊主題</h3>
+  <div class="kmap">
+    <div class="node"><span class="d">10/29</span><b>AI 資料中心建置成本</b>1GW 機房要數百億美元：投資的「單價」</div>
+    <div class="node"><span class="d">10/31</span><b>自由現金流</b>營業現金流－設備支出：今天的資本密集度是它的比例版</div>
+    <div class="node"><span class="d">11/01</span><b>記憶體排擠</b>AI 搶走記憶體產能：投資推高下游成本</div>
+    <div class="node now"><span class="d">11/02</span><b>雲端積壓訂單（RPO）</b>需求的證據，但不是現金</div>
+    <div class="node now"><span class="d">11/02</span><b>資本密集度</b>本業現金被投資吃掉多少</div>
+    <div class="node"><span class="d">11/01</span><b>貨幣政策時滯</b>利率影響借錢蓋機房的成本</div>
+  </div>
+  <h3>研究紀錄：「AI 資本支出」這條線的演進</h3>
+  <ul class="tl">
+    <li><span class="d">10/29</span>起點：Dylan Patel 估 1GW 建置成本由約 400 億升到 600 億美元以上。問題是「蓋一座要多少錢」。</li>
+    <li><span class="d">10/31</span>從成本轉向現金：Alphabet 第三季自由現金流轉負，學到自由現金流的定義。</li>
+    <li><span class="d">11/01</span>從雲端轉向供應鏈：記憶體漲價，Intel 與 PC 廠承擔成本。</li>
+    <li><span class="d">11/02</span>用十年官方數據比較：四家同時創投資強度新高；問題變成「訂單多快變現」。</li>
+    <li><span class="d">下一步</span>追 2027 年資本支出指引，以及雲端營業利益率能否抵銷折舊上升。</li>
+  </ul>
+  <h3>自我測驗</h3>
+  <ol class="quiz">
+    <li>某公司營業現金流 1,000 億、設備支出 1,200 億，資本密集度是多少？代表什麼？<span class="ans">答：120%。本業現金不夠付投資，差額 200 億要靠借錢、發股或動用存款。</span></li>
+    <li>（複習 10/31）Amazon 營業現金流年增 29%，為何自由現金流仍為負？<span class="ans">答：設備支出增加得更快（一年前 1,201 億 → 2,152 億美元）。</span></li>
+  </ol>
+  <div class="rf"><span>資料整理可能有誤差，以原始公告為準｜僅供研究學習，非投資建議</span></div>
+</section>
+
+<!-- ============ 11 行事曆、來源、方法 ============ -->
+<section class="page v6 last">
+  <div class="rh"><b>每日市場研究</b><span>行事曆、資料來源與方法</span></div>
+  <figure class="table">
+    <figcaption><span class="no">表 8</span>未來兩週要看的事（台北時間）</figcaption>
+    <table class="data">
+      <tr><th style="width:76px">日期</th><th>事件</th><th>要看的數字</th></tr>
+      <tr><td class="k">11/03</td><td>Apple 法說會 06:00</td><td>毛利率是否守住 47%</td></tr>
+      <tr><td class="k">11/03</td><td>RBA 利率決議＋貨幣政策聲明 11:30</td><td>是否升到 4.85%、有沒有暗示再升</td></tr>
+      <tr><td class="k">11/04</td><td>美國期中選舉開票</td><td>能源與關稅政策預期</td></tr>
+      <tr><td class="k nw">約 11/10</td><td>台積電 10 月營收</td><td>年增率是否維持 50% 左右</td></tr>
+      <tr><td class="k">11/29</td><td>OPEC+ 下次會議</td><td>是否宣布增產時程</td></tr>
+    </table>
+    <div class="src">資料來源：<a href="https://9to5mac.com/2026/10/06/apple-sets-q4-2026-earnings-release-for-november-2/">9to5Mac</a>（Apple）、<a href="https://www.commbank.com.au/articles/newsroom/2026/10/commbank-november-rba-rate-hike-inflation-risks.html">CommBank</a>（RBA）、<a href="https://www.thenationalnews.com/business/energy/2026/11/01/opec-holds-december-oil-output-targets-steady-as-iran-war-disrupts-supply/">The National</a>（OPEC+），查詢日 2026-11-02；台積電月營收日期依往例推估。單位：無。比較基準：上次公布值。</div>
+  </figure>
+  <h3>資料來源</h3>
+  <ol class="srcs">
+    <li>SEC EDGAR XBRL：Amazon、Microsoft、Alphabet、Meta 10-K／10-Q（2018–2026-09-30）<span class="ty">｜官方</span></li>
+    <li>FRED：SP500、DGS10、DFEDTARU、VIXCLS、DCOILBRENTEU、DEXTAUS、DEXUSAL，下載日 2026-11-02<span class="ty">｜官方統計彙整</span></li>
+    <li>Amazon IR，Third Quarter Results，2026-10-29<span class="ty">｜官方</span></li>
+    <li>ABS，CPI rose 4.3% in the year to September，2026-10-28<span class="ty">｜官方</span></li>
+    <li>RBA，Mortgage interest payments in advanced economies，2023-02<span class="ty">｜官方研究</span></li>
+    <li>台積電 6-K 月營收公告，2026-10-08<span class="ty">｜官方</span></li>
+    <li>中央社（主計總處概估），2026-10-30；ING，2026-10-30<span class="ty">｜新聞／研究機構</span></li>
+    <li>Gartner 新聞稿，2026-02-26<span class="ty">｜產業研究</span></li>
+    <li>CommBank 2026-09-30、10-28；StoneX 10-29；PIP 10-31<span class="ty">｜銀行與券商研究</span></li>
+    <li>The National、News On AIR 2026-11-01；Forex Fundamentals；9to5Mac<span class="ty">｜新聞</span></li>
+    <li>Business News Today、FourWeekMBA、DataStudios、Mitrade、XTB、The Edge、Korea Times（2026-07 至 10）<span class="ty">｜新聞與分析，引用處已標示</span></li>
+  </ol>
+  <h3>方法與標示</h3>
+  <ul class="pts">
+    <li><b>資料優先順序：</b>政府與央行統計、企業申報（SEC、公司 IR）→ 研究機構 → 主要媒體。單一二手來源的數字不作為圖表主數據。</li>
+    <li><b>歷史比較：</b>預設比較一年前與 10 年區間；本報自行計算的數字皆註明「本報計算」與口徑。</li>
+    <li><b>標示：</b>事實＝有出處的已發生事項；共識＝市場定價或多家機構預期；分析＝本報推論；風險＝可能讓判斷出錯的因素。相關不等於因果，分析段會寫出前提。</li>
+  </ul>
+  <div class="disc">本報告為個人研究與學習用途，整理自公開資料，可能有誤差，以原始公告為準；不構成任何投資建議。本期刪除：無。</div>
+  <div class="rf"><span>資料整理可能有誤差，以原始公告為準｜僅供研究學習，非投資建議</span></div>
+</section>

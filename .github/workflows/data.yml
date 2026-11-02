@@ -1,0 +1,43 @@
+# 每天台北 07:30（UTC 23:30）抓 FRED 與 SEC EDGAR 官方資料，存到 data/latest/，
+# 讓 08:00 的雲端排程（沙箱連不到 FRED／SEC）可以讀快照。系列清單在 tool/data-series.json。
+name: data snapshot
+
+on:
+  schedule:
+    - cron: '30 23 * * *'
+  workflow_dispatch:
+  # 系列清單或抓取程式改了就立刻重抓一次
+  push:
+    paths:
+      - tool/data-series.json
+      - tool/fetch_data.js
+      - tool/data.js
+      - .github/workflows/data.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-snapshot-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch official series
+        run: node tool/fetch_data.js
+      - name: Commit snapshot
+        run: |
+          git config user.name "data-snapshot[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/latest
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "data snapshot $(TZ=Asia/Taipei date +%F)"
+          for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin HEAD:"${GITHUB_REF_NAME}" && exit 0; sleep 5; done
+          exit 1
