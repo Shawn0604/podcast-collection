@@ -4,8 +4,8 @@ title: 澳洲通膨與澳洲央行利率：整體通膨與截尾平均
 kind: 概念
 domains: [經濟, 金融, 地緣經濟]
 first_seen: 2026-10-31
-last_updated: 2026-11-01
-related: [oil-shock-inflation-rates, ai-datacenter-capex, capex-lease-accounting, monetary-policy-lag]
+last_updated: 2026-11-02
+related: [oil-shock-inflation-rates, ai-datacenter-capex, capex-lease-accounting, monetary-policy-lag, australia-mortgage-cash-flow]
 ---
 
 # 澳洲通膨與澳洲央行利率
@@ -52,3 +52,4 @@ related: [oil-shock-inflation-rates, ai-datacenter-capex, capex-lease-accounting
 - 2026-10-31：v4 重新產出：修正升息次數（四次，非一次），補 [S6]；待釐清改為已解決（來自 issues/2026-10-31）
 - 2026-11-01：週複習：列為本週概念 ④（截尾平均）；新增與 ai-datacenter-capex、capex-lease-accounting 的雙向關聯；待追蹤 11/3 決議（來自 weekly/2026-11-01）
 - 2026-11-01：新增與 monetary-policy-lag 的雙向關聯（來自 issues/2026-11-01）
+- 2026-11-02：11/3 決議前瞻：CommBank 預期 4.85%（第五次），市場定價八到九成；截尾平均 3.6%（統計局月度）與 3.7%（季度口徑）差異確認為口徑不同；新增與 australia-mortgage-cash-flow 的關聯（來自 issues/2026-11-02）

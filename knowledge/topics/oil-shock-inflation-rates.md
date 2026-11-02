@@ -5,7 +5,7 @@ kind: 概念
 domains: [能源, 國際政治, 地緣經濟, 經濟, 金融]
 first_seen: 2026-10-31
 last_updated: 2026-11-01
-related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-inflation-rba, monetary-policy-lag]
+related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-inflation-rba, monetary-policy-lag, australia-mortgage-cash-flow]
 ---
 
 # 油價衝擊→通膨→利率

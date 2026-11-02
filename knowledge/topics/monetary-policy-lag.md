@@ -4,8 +4,8 @@ title: 貨幣政策時滯與前瞻指引：為什麼央行升息後會先停一�
 kind: 概念
 domains: [經濟, 金融]
 first_seen: 2026-11-01
-last_updated: 2026-11-01
-related: [oil-shock-inflation-rates, australia-inflation-rba]
+last_updated: 2026-11-02
+related: [oil-shock-inflation-rates, australia-inflation-rba, australia-mortgage-cash-flow]
 ---
 
 # 貨幣政策時滯與前瞻指引
@@ -52,3 +52,4 @@ related: [oil-shock-inflation-rates, australia-inflation-rba]
 
 ## 更新紀錄
 - 2026-11-01：新建（來自 issues/2026-11-01）
+- 2026-11-02：補充最快的一段：澳洲浮動房貸月付 2–3 個月內反映升息（RBA SMP 2023 Box A）；新增與 australia-mortgage-cash-flow 的關聯（來自 issues/2026-11-02）

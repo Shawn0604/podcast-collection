@@ -4,8 +4,8 @@ title: 記憶體排擠：AI 的 HBM 搶走 PC 與手機的記憶體產能
 kind: 概念
 domains: [半導體, 硬體, AI, 科技]
 first_seen: 2026-11-01
-last_updated: 2026-11-01
-related: [ai-datacenter-capex, free-cash-flow, gpu-compute-pricing]
+last_updated: 2026-11-02
+related: [ai-datacenter-capex, free-cash-flow, gpu-compute-pricing, cloud-backlog-rpo]
 ---
 
 # 記憶體排擠
@@ -55,3 +55,4 @@ AI 晶片用的 HBM 每 GB 要吃掉約三倍晶圓，記憶體廠把產能給�
 
 ## 更新紀錄
 - 2026-11-01：新建（來自 issues/2026-11-01）
+- 2026-11-02：據 BeInCrypto，Amazon 把 2026 設備預算由 2,000 億提高到約 2,200 億，理由之一是記憶體成本；新增與 cloud-backlog-rpo 的關聯（來自 issues/2026-11-02）

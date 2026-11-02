@@ -4,8 +4,8 @@ title: AI 資料中心建置成本與資本支出
 kind: 概念
 domains: [AI, 半導體, 能源, 雲端運算]
 first_seen: 2026-10-29
-last_updated: 2026-11-01
-related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflation-rates, enterprise-ai-diffusion, capex-lease-accounting, australia-inflation-rba, memory-crowding-out]
+last_updated: 2026-11-02
+related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflation-rates, enterprise-ai-diffusion, capex-lease-accounting, australia-inflation-rba, memory-crowding-out, cloud-backlog-rpo]
 ---
 
 # AI 資料中心建置成本與資本支出
@@ -67,3 +67,4 @@ related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflatio
 - 2026-10-31：v3 重新產出：補 Microsoft 使用年限調整與指引、Meta 2026 指引、SK hynix Q3 與長約（來自 issues/2026-10-31）
 - 2026-11-01：週複習：TCO 併入本週概念 ⑤；新增與 australia-inflation-rba 的雙向關聯（AI 投資潮推升通膨）（來自 weekly/2026-11-01）
 - 2026-11-01：新增與 memory-crowding-out 的雙向關聯（來自 issues/2026-11-01）
+- 2026-11-02：三大雲端積壓訂單合計約 1.8 兆美元；台灣 Q3 投資年增 26.36%、半導體設備進口 +35.66%（中央社）；新增與 cloud-backlog-rpo 的關聯（來自 issues/2026-11-02）

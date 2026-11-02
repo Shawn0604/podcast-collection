@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-01",
+  "updated": "2026-11-02",
   "topics": [
     {
       "slug": "ai-datacenter-capex",
@@ -13,7 +13,7 @@
       ],
       "summary": "1GW 機房要數百億美元；大廠 capex 超過營業現金流，SK hynix HBM 售完到 2029",
       "first_seen": "2026-10-29",
-      "last_updated": "2026-11-01",
+      "last_updated": "2026-11-02",
       "related": [
         "gpu-compute-pricing",
         "free-cash-flow",
@@ -22,13 +22,15 @@
         "enterprise-ai-diffusion",
         "capex-lease-accounting",
         "australia-inflation-rba",
-        "memory-crowding-out"
+        "memory-crowding-out",
+        "cloud-backlog-rpo"
       ],
       "issues": [
         "2026-10-29",
         "2026-10-30",
         "2026-10-31",
-        "2026-11-01"
+        "2026-11-01",
+        "2026-11-02"
       ]
     },
     {
@@ -49,7 +51,8 @@
         "oil-shock-inflation-rates",
         "enterprise-ai-diffusion",
         "capex-lease-accounting",
-        "memory-crowding-out"
+        "memory-crowding-out",
+        "cloud-backlog-rpo"
       ],
       "issues": [
         "2026-10-30",
@@ -110,20 +113,22 @@
         "金融",
         "雲端運算"
       ],
-      "summary": "FCF＝營業現金流−資本支出；Alphabet、Meta 單季轉負，Microsoft FCF 只剩淨利的 51%",
+      "summary": "FCF＝營業現金流−資本支出；Alphabet、Meta 單季轉負，Microsoft FCF 只剩淨利的 51%；Amazon 近 12 個月 FCF −424 億",
       "first_seen": "2026-10-31",
-      "last_updated": "2026-11-01",
+      "last_updated": "2026-11-02",
       "related": [
         "ai-datacenter-capex",
         "oil-shock-inflation-rates",
         "enterprise-ai-diffusion",
         "anthropic-ipo",
         "capex-lease-accounting",
-        "memory-crowding-out"
+        "memory-crowding-out",
+        "cloud-backlog-rpo"
       ],
       "issues": [
         "2026-10-31",
-        "2026-11-01"
+        "2026-11-01",
+        "2026-11-02"
       ]
     },
     {
@@ -145,7 +150,8 @@
         "ai-datacenter-capex",
         "gpu-compute-pricing",
         "australia-inflation-rba",
-        "monetary-policy-lag"
+        "monetary-policy-lag",
+        "australia-mortgage-cash-flow"
       ],
       "issues": [
         "2026-10-31",
@@ -183,18 +189,20 @@
         "金融",
         "地緣經濟"
       ],
-      "summary": "9 月通膨 4.3%、截尾平均 3.6%，高於 2–3% 目標；今年已升息四次到 4.60%，11 月可能第五次",
+      "summary": "9 月 CPI 4.3%、截尾平均 3.6%；已升息四次到 4.60%，11/3 市場押第五次",
       "first_seen": "2026-10-31",
-      "last_updated": "2026-11-01",
+      "last_updated": "2026-11-02",
       "related": [
         "oil-shock-inflation-rates",
         "ai-datacenter-capex",
         "capex-lease-accounting",
-        "monetary-policy-lag"
+        "monetary-policy-lag",
+        "australia-mortgage-cash-flow"
       ],
       "issues": [
         "2026-10-31",
-        "2026-11-01"
+        "2026-11-01",
+        "2026-11-02"
       ]
     },
     {
@@ -209,14 +217,16 @@
       ],
       "summary": "同容量 HBM 約需 DDR5 三倍晶圓；產能轉給 AI，PC 記憶體變貴，Intel Q4 指引低於預期",
       "first_seen": "2026-11-01",
-      "last_updated": "2026-11-01",
+      "last_updated": "2026-11-02",
       "related": [
         "ai-datacenter-capex",
         "free-cash-flow",
-        "gpu-compute-pricing"
+        "gpu-compute-pricing",
+        "cloud-backlog-rpo"
       ],
       "issues": [
-        "2026-11-01"
+        "2026-11-01",
+        "2026-11-02"
       ]
     },
     {
@@ -229,13 +239,57 @@
       ],
       "summary": "升息要 9–24 個月才壓到物價；Fed 9 月升息後暫停，Warsh 不給前瞻指引",
       "first_seen": "2026-11-01",
-      "last_updated": "2026-11-01",
+      "last_updated": "2026-11-02",
       "related": [
         "oil-shock-inflation-rates",
-        "australia-inflation-rba"
+        "australia-inflation-rba",
+        "australia-mortgage-cash-flow"
       ],
       "issues": [
-        "2026-11-01"
+        "2026-11-01",
+        "2026-11-02"
+      ]
+    },
+    {
+      "slug": "cloud-backlog-rpo",
+      "title": "雲端積壓訂單（RPO）：已簽約、未認列的營收",
+      "kind": "概念",
+      "domains": [
+        "雲端運算",
+        "AI",
+        "金融"
+      ],
+      "summary": "三大雲端積壓訂單約 1.8 兆美元；只有一部分在 12–24 個月內變營收，現金先流出",
+      "first_seen": "2026-11-02",
+      "last_updated": "2026-11-02",
+      "related": [
+        "free-cash-flow",
+        "ai-datacenter-capex",
+        "memory-crowding-out",
+        "gpu-compute-pricing"
+      ],
+      "issues": [
+        "2026-11-02"
+      ]
+    },
+    {
+      "slug": "australia-mortgage-cash-flow",
+      "title": "澳洲房貸現金流管道：升息為何先打到房貸族",
+      "kind": "概念",
+      "domains": [
+        "經濟",
+        "金融"
+      ],
+      "summary": "澳洲多為浮動房貸、固定期約 2 年，升息 2–3 個月內月付就增加",
+      "first_seen": "2026-11-02",
+      "last_updated": "2026-11-02",
+      "related": [
+        "australia-inflation-rba",
+        "monetary-policy-lag",
+        "oil-shock-inflation-rates"
+      ],
+      "issues": [
+        "2026-11-02"
       ]
     }
   ]

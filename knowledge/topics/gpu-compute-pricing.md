@@ -5,7 +5,7 @@ kind: 概念
 domains: [AI, 雲端運算, 金融]
 first_seen: 2026-10-30
 last_updated: 2026-11-01
-related: [ai-datacenter-capex, anthropic-ipo, oil-shock-inflation-rates, enterprise-ai-diffusion, capex-lease-accounting, memory-crowding-out]
+related: [ai-datacenter-capex, anthropic-ipo, oil-shock-inflation-rates, enterprise-ai-diffusion, capex-lease-accounting, memory-crowding-out, cloud-backlog-rpo]
 ---
 
 # GPU 租金與 token 價格

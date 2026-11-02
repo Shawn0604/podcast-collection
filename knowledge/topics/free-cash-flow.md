@@ -4,8 +4,8 @@ title: 自由現金流（FCF）：營收創新高，為什麼股價還大跌
 kind: 概念
 domains: [商業, 金融, 雲端運算]
 first_seen: 2026-10-31
-last_updated: 2026-11-01
-related: [ai-datacenter-capex, oil-shock-inflation-rates, enterprise-ai-diffusion, anthropic-ipo, capex-lease-accounting, memory-crowding-out]
+last_updated: 2026-11-02
+related: [ai-datacenter-capex, oil-shock-inflation-rates, enterprise-ai-diffusion, anthropic-ipo, capex-lease-accounting, memory-crowding-out, cloud-backlog-rpo]
 ---
 
 # 自由現金流（FCF）
@@ -61,3 +61,4 @@ related: [ai-datacenter-capex, oil-shock-inflation-rates, enterprise-ai-diffusio
 - 2026-10-31：v3 重新產出：補 Microsoft、Meta 的 FCF 案例；新增與 capex-lease-accounting 的關聯；待釐清的租賃口徑部分有答案（來自 issues/2026-10-31）
 - 2026-11-01：週複習：列為本週概念 ①，以 Alphabet、Meta 同季 FCF 轉負串起 10/29–10/31（來自 weekly/2026-11-01）
 - 2026-11-01：新增與 memory-crowding-out 的雙向關聯（來自 issues/2026-11-01）
+- 2026-11-02：Amazon 近 12 個月設備支出 2,152 億、自由現金流 −424 億（去年 +148 億），營業現金流年增 29%（Amazon IR）；新增與 cloud-backlog-rpo 的關聯（來自 issues/2026-11-02）
