@@ -197,6 +197,7 @@ tool/
 apps-script/Code.gs     貼在 script.google.com 的程式（正本）
 samples/                版型排版測試輸出
 notes/                  v1 時期的筆記（10/30–10/31）
+research/benchmarks/    標竿研究：別人的每日財經報告怎麼做（由 .claude/agents/market-report-researcher.md 產出）
 ```
 
 `summary.json`（Apps Script 只用前五個欄位，這五個欄位不能改名）：

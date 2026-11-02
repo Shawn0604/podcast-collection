@@ -34,9 +34,12 @@
 | **⑥ 讀者體驗** | 以 Shawn（想真正弄懂市場的工程師）的角度讀一遍 | 無 | 每頁停留時間、卡住處、前 3 個改進 | 封面 1 分鐘讀完；全期約 15 分鐘；看完能說出今日研究問題的答案與理由；分得出事實、共識、分析、風險；學到至少一個能長期用的概念 |
 | **⑦ 測試員** | 建置、自動檢查、逐頁目視 | 無 | PASS／FAIL 表，每個問題寫頁碼與該由誰修 | make_pdf --strict 0 ERROR 0 WARNING；check_issue.js --online 通過；逐頁圖片無裁切、重疊、孤字 |
 
-## 每週一次：標竿研究（主編兼任）
+## 標竿研究（標竿研究員）
 
-週日每週複習時，挑一份機構研究報告（JPMorgan Guide to the Markets、BlackRock Weekly Commentary、Morningstar、IMF WEO、RBA SMP 等）看版面與寫法，把「本週可學的 1–2 招」寫進 notes/，附示範句與要改的頁。主編決定是否寫進 writing-guide.md。
+研究市面上的每日財經報告怎麼做、讀者體驗如何，由獨立的子代理 `.claude/agents/market-report-researcher.md` 負責，不佔每日排程的時間。報告寫在 `research/benchmarks/`，研究對象清單在 `research/benchmarks/catalog.md`。
+
+- 什麼時候跑：要改版前、或想看看別人怎麼做時，叫它跑一輪（每次 3–5 個對象）。
+- 它只寫研究報告與建議，不改 tool/、routine/。主編看完決定要不要採用，採用的照「改版本身」的流程先測試再上線。
 
 ## 改版本身（tool/、routine/）
 
