@@ -76,6 +76,7 @@ const html = '<!doctype html><html><head><meta charset="utf-8"><style>' + fs.rea
             if (!/來源/.test(s) || !src.querySelector('a')) errors.push(`第 ${n} 頁「${name}」來源沒寫或沒有連結`);
             if (!/\d{4}[-/]\d{1,2}/.test(s)) errors.push(`第 ${n} 頁「${name}」沒有資料日期（YYYY-MM-DD 或 YYYY-MM）`);
             if (!/單位/.test(s)) errors.push(`第 ${n} 頁「${name}」沒有標示單位`);
+            if (/本報計算/.test(s) && !/定義/.test(s)) errors.push(`第 ${n} 頁「${name}」有本報計算，但來源列沒有寫「定義」（指標怎麼算）`);
           });
           // 圖表內的文字：不可超出圖框，也不可互相壓到
           el.querySelectorAll('figure.chart .plot svg').forEach(svg => {
@@ -113,6 +114,9 @@ const html = '<!doctype html><html><head><meta charset="utf-8"><style>' + fs.rea
         if (!document.querySelector('.page.deep')) errors.push('缺深度研究頁（.page.deep）');
         document.querySelectorAll('.page.deep').forEach(el => { if (!el.querySelector('.tg')) warns.push(`第 ${pages.indexOf(el) + 1} 頁（深度研究）沒有任何事實／共識／分析／風險標籤`); });
         if (!document.querySelector('.page.know')) errors.push('缺知識累積頁（.page.know）');
+        const nx = pages[0]?.querySelectorAll('.next li').length || 0;
+        if (nx < 2 || nx > 3) warns.push(`封面「接下來要看」${nx} 項，規格是 2–3 項（.next）`);
+        if (![...document.querySelectorAll('.page.deep figure.table figcaption')].some(c => /歷史對照/.test(c.innerText))) warns.push('深度研究沒有「歷史對照」表（同一組指標比較過去相似時點與今天）');
       }
       return { errors, warns: [...new Set(warns)] };
     }, { H, v6 });

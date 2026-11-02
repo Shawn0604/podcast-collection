@@ -65,7 +65,7 @@ Podcast（All-In、Odd Lots、Acquired、Invest Like the Best、股癌、財經M
 - 快照沒有、即時又連不到的資料（雲端常見），依序：① WebFetch 讀官方網頁或新聞稿裡的數字；② raw.githubusercontent.com 上的 datasets（例如 datasets/oil-prices 的 EIA 日資料、datasets/s-and-p-500、datasets/bond-yields-us-10y），.src 寫「EIA，經 datasets/oil-prices 彙整」；③ 都不行就不畫那張圖，改成有出處的比較表。不要沿用舊期的數字當成今天的。
 - 台灣、澳洲、日本等 FRED 沒有或太舊的資料：從官方網站的統計表或新聞稿取得（主計總處、ABS、RBA statistical tables、台積電月營收），用 WebFetch 確認後手動填，並在 .src 寫出表名與下載日。RBA 網站常擋程式下載，改用 WebFetch 讀頁面。
 - 抓不到可靠的歷史資料，就不畫那張圖；不要用新聞裡的零碎數字拼成時間序列。
-- 每個「本報計算」的數字（加總、比例、平均、百分位）要在 factcheck.md 寫出算式與原始數字，資料分析師複算一次。
+- 每個「本報計算」的數字（加總、比例、平均、百分位）要在 factcheck.md 寫出算式與原始數字，資料分析師複算一次；圖表 .src 也要寫「定義：…」一句算式（見 writing-guide.md §0.4）。
 - 圖表資料以 JSON 寫進 <figure class="chart" data-spec='…'>，由 tool/charts.js 畫；格式見 tool/charts.js 檔頭。
 - 引用的 FRED 系列頁（data.js 輸出的 page）與 SEC 申報頁（filing_page）要列進 sources.json（type「官方」，verified「data.js」）。用 WebFetch 打開確認過的來源加 verified「webfetch」，check_issue.js --online 在沙箱連不上時就不會再列警告。
 
@@ -87,13 +87,13 @@ Podcast（All-In、Odd Lots、Acquired、Invest Like the Best、股癌、財經M
 
 == 4. 產出（全部放 issues/DATE/）==
 a) issue.html：照 tool/issue-template-v6.html 的結構與 class。每頁 <section class="page v6">，頁首 <div class="rh">、頁尾 <div class="rf"> 每頁都要（頁碼由 make_pdf.js 自動填）。頁序與篇幅（約 10 頁，不為湊頁數加內容）：
-   1 封面（1 頁）：刊頭、日期、深度研究標題（描述句、40 字內）、導言 2–3 句、今天要記住的三件事（每件帶數字）、今日研究問題、4 個指標卡（每個有比較基準）、目錄、閱讀時間、標籤說明。
+   1 封面（1 頁）：刊頭、日期、深度研究標題（描述句、40 字內）、導言 2–3 句、今天要記住的三件事（每件帶數字）、今日研究問題、接下來要看（.next，2–3 項：日期時間＋事件＋要看的數字，取自最後一頁行事曆）、4 個指標卡（每個有比較基準）、目錄、閱讀時間、標籤說明。
    2 市場與總經儀表板（1 頁）：表格 7–10 個指標（最新、資料日、一年前、10 年平均、10 年百分位），用 data.js 的 stats；外加 1 張和今天主題最相關的長期圖。指標固定以美股、美債、Fed、VIX、油價、美元兌台幣、澳幣兌美元為主，再加 1–3 個今天相關的。
    3–4 今日要聞（1–2 頁）：3–5 則，每則用 .news：分類、描述式標題、2–4 條帶標籤的條列（至少一條事實；有市場預期就寫共識；有反方就寫風險）、「為什麼重要」一段。適合的話附一張小表或圖。可加「其他值得知道」與「今天的新聞怎麼連在一起」（ol.flow）。
    5–9 深度研究（4–5 頁，每頁加 class="page v6 deep"）：
      第 1 頁：章節標題、摘要（3 條，標籤）、為什麼今天研究這題、歷史規模圖。
      第 2 頁：運作機制（ol.flow 3–5 步）、名詞解釋（dl.term）、最新數據表。
-     第 3 頁：歷史比較圖＋「從歷史學到什麼」（相同與不同之處）＋輔助表。
+     第 3 頁：歷史比較圖＋「從歷史學到什麼」：歷史對照表（figcaption「歷史對照：…」，同一組指標比較 2–3 個過去時點與今天，最後一列「這次不同」）＋相同與不同的標籤條列。
      第 4 頁：產業與供應鏈（價值鏈表）、全球經濟與政策。
      第 5 頁：情境表（基本／樂觀／悲觀）、風險、觀察指標表、本報判斷（.view）、可以這樣問（.ask，1–2 個能拿去問 CEO 或專業人士的問題）。
    10 知識累積區（1 頁，class="page v6 know"）：今日概念卡（.concept：定義、公式或判讀規則、限制）、知識地圖（.kmap：今天和既有主題的關係，寫日期）、研究紀錄（.tl：這個主題在本刊的演進與下一步）、自我測驗 2–3 題（至少 1 題複習 3–7 天前的舊期並標日期，答案寫在題目下方 .ans）。
