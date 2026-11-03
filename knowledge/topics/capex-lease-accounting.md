@@ -4,8 +4,8 @@ title: 資本支出的口徑：融資租賃與營業租賃
 kind: 概念
 domains: [商業, 金融, 雲端運算]
 first_seen: 2026-10-31
-last_updated: 2026-11-01
-related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-inflation-rba]
+last_updated: 2026-11-03
+related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-inflation-rba, ai-capex-financing]
 ---
 
 # 資本支出的口徑：融資租賃與營業租賃
@@ -24,6 +24,7 @@ AI 資料中心建設量大，雲端業者除了自己蓋，也大量向開發�
 
 ## 案例
 Microsoft 2026 年曆年資本支出指引從約 1,900 億美元降到約 1,750 億美元，Hood 表示「除了使用年限的影響，2026 年的資本支出預期不變」[S2][S3]。截至 2026-06-30，Microsoft 另有 3,291 億美元尚未起租的租約（主要是資料中心），起租時間在 2027–2033 會計年度，租期 1–20 年，數字出自 10-K [S6]。2027 會計年度第一季公布的購置設備支出為 393.7 億美元，7 月給的同季資本支出指引（含融資租賃）是 500 億美元，兩者口徑不同 [S2][S4]（2026-10-31 v4：500 億指引本次未能重新打開 [S2] 查證，暫列待確認）。
+- Oracle 執行長 Magouyrk 2026-09-10 法說：算力「不一定要由 Oracle 出資本支出」；424B5（2026-11-02）預期增加供應商融資、租賃等負債。改租會把負擔從債券轉到租約（本報 11/03 分析）。
 
 ## 產業影響
 觀點：TIKR 分析師 Gian Estrada 認為重分類把成本移進營業現金流，並沒有減少支出，較低的指引美化了現金流畫面 [S5]。觀點：Morningstar 的 Dan Romanoff 認為這項調整對利潤率只是小幅加分，並不具爭議 [S3]。推論：比較 Microsoft、Alphabet、Meta 的資本支出與自由現金流前，要先確認各自是否計入租賃。
@@ -51,3 +52,4 @@ Microsoft 2026 年曆年資本支出指引從約 1,900 億美元降到約 1,750 
 - 2026-10-31：新建（來自 issues/2026-10-31）
 - 2026-10-31：v4 重新產出：3,291 億租約改引 10-K 報導 [S6]、補 Hood「很小的好處」、500 億指引標待確認（來自 issues/2026-10-31）
 - 2026-11-01：週複習：列為本週概念 ②；新增與 gpu-compute-pricing、australia-inflation-rba 的雙向關聯（來自 weekly/2026-11-01）
+- 2026-11-03：新增 Oracle 租賃／夥伴出資說法；新關聯 ai-capex-financing（來自 issues/2026-11-03）

@@ -4,8 +4,8 @@ title: 自由現金流（FCF）：營收創新高，為什麼股價還大跌
 kind: 概念
 domains: [商業, 金融, 雲端運算]
 first_seen: 2026-10-31
-last_updated: 2026-11-02
-related: [ai-datacenter-capex, oil-shock-inflation-rates, enterprise-ai-diffusion, anthropic-ipo, capex-lease-accounting, memory-crowding-out, cloud-backlog-rpo]
+last_updated: 2026-11-03
+related: [ai-datacenter-capex, oil-shock-inflation-rates, enterprise-ai-diffusion, anthropic-ipo, capex-lease-accounting, memory-crowding-out, cloud-backlog-rpo, ai-capex-financing, credit-spread]
 ---
 
 # 自由現金流（FCF）
@@ -30,6 +30,7 @@ related: [ai-datacenter-capex, oil-shock-inflation-rates, enterprise-ai-diffusio
 - Amazon 2026 Q3 現金資本支出 $75.9B，全年約 $220B，2027 會更多 [S4]。
 - Microsoft 2027 會計年度第一季（2026 年 7–9 月）自由現金流 186.3 億美元，只相當於淨利的 51%，一年前是 92% [S5]。2026 會計年度資本支出 1,159.5 億美元，占營業現金流 63%（2024 年度 38%）[S6]。
 - Meta 2026 Q3 資本支出 349 億美元，自由現金流 −21 億美元，一年前 +106 億美元；HL 認為不排除增資 [S7]。
+- Oracle 近 12 個月（至 2026-08-31）營業現金流 469 億、購置設備 757 億，差額 −287 億；缺口以 11/02 股債各 100 億美元補（SEC 10-Q 本報計算；FWP、424B5）。
 
 ## 產業影響
 - 觀點：XTB 認為投資人轉而聚焦 EPS、惡化的現金流與未來更高的 capex [S3]。
@@ -62,3 +63,4 @@ related: [ai-datacenter-capex, oil-shock-inflation-rates, enterprise-ai-diffusio
 - 2026-11-01：週複習：列為本週概念 ①，以 Alphabet、Meta 同季 FCF 轉負串起 10/29–10/31（來自 weekly/2026-11-01）
 - 2026-11-01：新增與 memory-crowding-out 的雙向關聯（來自 issues/2026-11-01）
 - 2026-11-02：Amazon 近 12 個月設備支出 2,152 億、自由現金流 −424 億（去年 +148 億），營業現金流年增 29%（Amazon IR）；新增與 cloud-backlog-rpo 的關聯（來自 issues/2026-11-02）
+- 2026-11-03：新增 Oracle FCF −287 億與股債融資；新關聯 ai-capex-financing、credit-spread（來自 issues/2026-11-03）

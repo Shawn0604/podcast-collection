@@ -4,8 +4,8 @@ title: 雲端積壓訂單（RPO）：已簽約、未認列的營收
 kind: 概念
 domains: [雲端運算, AI, 金融]
 first_seen: 2026-11-02
-last_updated: 2026-11-02
-related: [free-cash-flow, ai-datacenter-capex, memory-crowding-out, gpu-compute-pricing]
+last_updated: 2026-11-03
+related: [free-cash-flow, ai-datacenter-capex, memory-crowding-out, gpu-compute-pricing, ai-capex-financing]
 ---
 
 # 雲端積壓訂單（RPO）
@@ -27,6 +27,7 @@ RPO（remaining performance obligations，剩餘履約義務）＝已開票未�
 - 2026 Q3 AWS 積壓訂單 5,780 億（一年前約 2,000 億），AWS 營收年增 39% [S5][S6]。
 - 2026 Q3 Google Cloud 積壓訂單 5,610 億（上季 5,140 億），營收年增 103%；財務長稱略高於 55% 在 24 個月內認列 [S3]。
 - 三家合計約 1.8 兆美元（本報加總，口徑不同）。
+- 據 24/7 Wall St.（2026-11-02），Oracle 積壓訂單 6,640 億美元；Oracle 以此支撐 11/02 股債 200 億美元融資（本報 11/03 深度研究）。
 
 ## 產業影響
 事實：Amazon 近 12 個月自由現金流 −424 億 [S6]；台灣 Q3 投資年增 26.36% [S7]。推論：積壓訂單集中在少數 AI 客戶時，客戶縮減用量的風險會同時打到營收預期與設備投資。
@@ -52,3 +53,4 @@ RPO（remaining performance obligations，剩餘履約義務）＝已開票未�
 
 ## 更新紀錄
 - 2026-11-02：新建（來自 issues/2026-11-02）
+- 2026-11-03：新增 Oracle RPO 6,640 億（單一來源）；新關聯 ai-capex-financing（來自 issues/2026-11-03）
