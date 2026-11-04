@@ -1,0 +1,291 @@
+{
+ "date": "2026-11-04",
+ "sources": [
+  {
+   "id": 1,
+   "title": "Statement by the Monetary Policy Board: Monetary Policy Decision (Media Release 2026-30)",
+   "publisher": "Reserve Bank of Australia",
+   "date": "2026-11-03",
+   "url": "https://www.rba.gov.au/media-releases/2026/mr-26-30.html",
+   "type": "官方",
+   "supports": "封面、深度研究：升息 25 基點到 4.85%、六比三投票、通膨 2027 年底回到 3% 以下延後約三季、失業率預測上修；圖 3、表 3、表 4",
+   "verified": "webfetch"
+  },
+  {
+   "id": 2,
+   "title": "RBA lifts interest rates to highest level in 18 years to try to dampen inflation",
+   "publisher": "ABC News",
+   "date": "2026-11-03",
+   "url": "https://www.abc.net.au/news/2026-11-03/rba-lifts-interest-rates-november-2026-highest-rate-in-18-years/107340050",
+   "type": "新聞",
+   "supports": "2008 年底以來最高、今年第五次、失業率 4.7%→2028 年底 5.1%（8 月 4.8%）、Bullock「超額需求」引述、Bassanese 觀點",
+   "verified": "webfetch"
+  },
+  {
+   "id": 3,
+   "title": "RBA hikes cash rate to 18-year high of 4.85 per cent — as it happened",
+   "publisher": "ABC News",
+   "date": "2026-11-03",
+   "url": "https://www.abc.net.au/news/2026-11-03/rba-interest-rates-markets-live-coverage/107338216",
+   "type": "新聞",
+   "supports": "表 3、表 5、表 6：決議前定價 89.2%、Canstar 60 萬房貸月付 +456、平均浮動利率 6.74%、Macquarie 11/19 調升、澳幣跌 0.3% 到 69.76 美分、年底通膨預測 4.5%（前 3.6%）、工資 3.4% 物價 3.7%、截尾平均 3.7%、各機構觀點",
+   "verified": "webfetch"
+  },
+  {
+   "id": 4,
+   "title": "RBA's Bullock warns of recession feel at 4.85%",
+   "publisher": "Grafa",
+   "date": "2026-11-03",
+   "url": "https://grafa.com/en/news/australia/rba-s-bullock-warns-of-recession-feel-at-4-85",
+   "type": "新聞",
+   "supports": "Bullock「會覺得像衰退」引述；三票反對後市場下調再升息押注；平均浮動利率 6.75%",
+   "verified": "webfetch"
+  },
+  {
+   "id": 5,
+   "title": "Statement by Glenn Stevens, Governor: Monetary Policy (2008-03-04)",
+   "publisher": "Reserve Bank of Australia",
+   "date": "2008-03-04",
+   "url": "https://www.rba.gov.au/media-releases/2008/mr-08-03.html",
+   "type": "官方",
+   "supports": "圖 3、表 4：2008 年 3 月現金利率 7.25%，CPI 3%、基礎通膨約 3.5%",
+   "verified": "webfetch"
+  },
+  {
+   "id": 6,
+   "title": "Statement by Glenn Stevens, Governor: Monetary Policy (2010-11-02)",
+   "publisher": "Reserve Bank of Australia",
+   "date": "2010-11-02",
+   "url": "https://www.rba.gov.au/media-releases/2010/mr-10-26.html",
+   "type": "官方",
+   "supports": "圖 3、表 4：2010 年 11 月現金利率 4.75%，基礎通膨約 2.5%，CPI 因菸稅略高",
+   "verified": "webfetch"
+  },
+  {
+   "id": 7,
+   "title": "Statement by Michele Bullock, Governor: Monetary Policy Decision (2023-12-05)",
+   "publisher": "Reserve Bank of Australia",
+   "date": "2023-12-05",
+   "url": "https://www.rba.gov.au/media-releases/2023/mr-23-35.html",
+   "type": "官方",
+   "supports": "圖 3：2023 年 12 月維持現金利率 4.35%（確認 11 月升息後的水準）",
+   "verified": "webfetch"
+  },
+  {
+   "id": 8,
+   "title": "RBA raises rates to 12-year high as inflation fight continues",
+   "publisher": "Free Malaysia Today（Reuters）",
+   "date": "2023-11-07",
+   "url": "https://www.freemalaysiatoday.com/category/business/2023/11/07/rba-raises-rates-to-12-year-high-as-inflation-fight-continues",
+   "type": "新聞",
+   "supports": "圖 3、表 4：2023-11-07 升息到 4.35%，第三季 CPI 5.4%",
+   "verified": "webfetch"
+  },
+  {
+   "id": 9,
+   "title": "RBA leaves its cash rate unchanged at 3.6% as widely expected",
+   "publisher": "investingLive",
+   "date": "2025-11-04",
+   "url": "https://investinglive.com/centralbank/rba-leaves-its-cash-rate-unchanged-at-36-as-widely-expected-20251104",
+   "type": "新聞",
+   "supports": "一年前現金利率 3.60%（封面指標卡、表 3）",
+   "verified": "webfetch"
+  },
+  {
+   "id": 10,
+   "title": "Unemployment rate at 4.7% in September",
+   "publisher": "Australian Bureau of Statistics",
+   "date": "2026-10-15",
+   "url": "https://www.abs.gov.au/media-centre/media-releases/unemployment-rate-47-september",
+   "type": "官方",
+   "supports": "表 3、表 5、表 7：9 月失業率 4.7%、就業減少 3.9 萬人",
+   "verified": "webfetch"
+  },
+  {
+   "id": 11,
+   "title": "When will the RBA meet in 2026",
+   "publisher": "The Adviser",
+   "date": "2026-01-01",
+   "url": "https://www.theadviser.com.au/borrower/47930-when-will-the-rba-meet-in-2026",
+   "type": "新聞",
+   "supports": "表 8：RBA 12 月 7–8 日開會",
+   "verified": "webfetch"
+  },
+  {
+   "id": 12,
+   "title": "AMD Reports Third Quarter 2026 Financial Results（Form 8-K Exhibit 99.1）",
+   "publisher": "Advanced Micro Devices（SEC EDGAR）",
+   "date": "2026-11-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/0000002488/000000248826000188/q32026991.htm",
+   "type": "官方",
+   "supports": "要聞 1、圖 2、封面指標卡：營收 133.77 億美元（一年前 92.46 億）、資料中心 85 億年增 97%、毛利率、EPS、第四季指引約 170 億",
+   "verified": "webfetch"
+  },
+  {
+   "id": 13,
+   "title": "AMD 10-Q（XBRL，季度至 2026-06-27）",
+   "publisher": "Advanced Micro Devices（SEC EDGAR）",
+   "date": "2026-07-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000123/",
+   "type": "官方",
+   "supports": "圖 2：2024Q3–2026Q2 單季營收",
+   "verified": "data.js"
+  },
+  {
+   "id": 14,
+   "title": "Brent Crude $106 After 7.6% Plunge",
+   "publisher": "FinanceFeeds",
+   "date": "2026-11-03",
+   "url": "https://financefeeds.com/brent-crude-oil-price-106-tuesday-after-7-6-percent-plunge-qeshm-strike-report-midterms-bull-113-bear-100/",
+   "type": "新聞",
+   "supports": "要聞 2、表 7：Brent 11/2 結算 104.77、跌 7.63%；WTI 96.46；格什姆島報導後約 106",
+   "verified": "webfetch"
+  },
+  {
+   "id": 15,
+   "title": "Oil prices fall 8% on US-Iran peace hopes",
+   "publisher": "News Karnataka",
+   "date": "2026-11-03",
+   "url": "https://newskarnataka.com/business/oil-prices-fall-8-on-us-iran-peace-hopes/03112026/",
+   "type": "新聞",
+   "supports": "要聞 2：Brent 結算 104.77（第二來源）、美伊談判發言",
+   "verified": "webfetch"
+  },
+  {
+   "id": 16,
+   "title": "Stock Market Today Live, November 3, 2026",
+   "publisher": "StockTitan",
+   "date": "2026-11-03",
+   "url": "https://www.stocktitan.net/articles/stock-market-today-live-november-3-2026",
+   "type": "新聞",
+   "supports": "要聞 3、表 2：QQQ +0.62%、SPY +0.31%、DIA −0.44%",
+   "verified": "webfetch"
+  },
+  {
+   "id": 17,
+   "title": "Chip Rally Powers Stock Gains on US Election Day: Markets Wrap",
+   "publisher": "Bloomberg（swissinfo.ch 轉載）",
+   "date": "2026-11-03",
+   "url": "https://www.swissinfo.ch/eng/chip-rally-powers-stock-gains-on-us-election-day%3a-markets-wrap/92317079",
+   "type": "新聞",
+   "supports": "要聞 3、表 2、表 8：10 年美債 4.95%（+4 基點，美東 14:00）、美元指數 +0.3%、投票所 18:00 關閉",
+   "verified": "webfetch"
+  },
+  {
+   "id": 18,
+   "title": "FRED SP500（S&P 500）",
+   "publisher": "Federal Reserve Bank of St. Louis",
+   "date": "2026-11-03",
+   "url": "https://fred.stlouisfed.org/series/SP500",
+   "type": "官方",
+   "supports": "表 1 儀表板；表 1",
+   "verified": "data.js"
+  },
+  {
+   "id": 19,
+   "title": "FRED DGS10（10 年美債）",
+   "publisher": "Federal Reserve Bank of St. Louis",
+   "date": "2026-11-03",
+   "url": "https://fred.stlouisfed.org/series/DGS10",
+   "type": "官方",
+   "supports": "表 1 儀表板；表 1",
+   "verified": "data.js"
+  },
+  {
+   "id": 20,
+   "title": "FRED DGS2（2 年美債）",
+   "publisher": "Federal Reserve Bank of St. Louis",
+   "date": "2026-11-03",
+   "url": "https://fred.stlouisfed.org/series/DGS2",
+   "type": "官方",
+   "supports": "表 1 儀表板；表 1",
+   "verified": "data.js"
+  },
+  {
+   "id": 21,
+   "title": "FRED DFEDTARU（Fed 目標上限）",
+   "publisher": "Federal Reserve Bank of St. Louis",
+   "date": "2026-11-03",
+   "url": "https://fred.stlouisfed.org/series/DFEDTARU",
+   "type": "官方",
+   "supports": "表 1 儀表板；表 4",
+   "verified": "data.js"
+  },
+  {
+   "id": 22,
+   "title": "FRED DFEDTAR（Fed 目標（2008 以前））",
+   "publisher": "Federal Reserve Bank of St. Louis",
+   "date": "2026-11-03",
+   "url": "https://fred.stlouisfed.org/series/DFEDTAR",
+   "type": "官方",
+   "supports": "表 1 儀表板；表 4",
+   "verified": "data.js"
+  },
+  {
+   "id": 23,
+   "title": "FRED VIXCLS（VIX）",
+   "publisher": "Federal Reserve Bank of St. Louis",
+   "date": "2026-11-03",
+   "url": "https://fred.stlouisfed.org/series/VIXCLS",
+   "type": "官方",
+   "supports": "表 1 儀表板；表 1",
+   "verified": "data.js"
+  },
+  {
+   "id": 24,
+   "title": "FRED DCOILBRENTEU（Brent）",
+   "publisher": "Federal Reserve Bank of St. Louis",
+   "date": "2026-11-03",
+   "url": "https://fred.stlouisfed.org/series/DCOILBRENTEU",
+   "type": "官方",
+   "supports": "表 1 儀表板；表 1",
+   "verified": "data.js"
+  },
+  {
+   "id": 25,
+   "title": "FRED DEXTAUS（美元兌新台幣）",
+   "publisher": "Federal Reserve Bank of St. Louis",
+   "date": "2026-11-03",
+   "url": "https://fred.stlouisfed.org/series/DEXTAUS",
+   "type": "官方",
+   "supports": "表 1 儀表板；圖 1、圖 4、表 4",
+   "verified": "data.js"
+  },
+  {
+   "id": 26,
+   "title": "FRED DEXUSAL（澳幣兌美元）",
+   "publisher": "Federal Reserve Bank of St. Louis",
+   "date": "2026-11-03",
+   "url": "https://fred.stlouisfed.org/series/DEXUSAL",
+   "type": "官方",
+   "supports": "表 1 儀表板；圖 1、圖 4、表 4",
+   "verified": "data.js"
+  }
+ ],
+ "reading": [
+  {
+   "level": "入門",
+   "title": "RBA lifts interest rates to highest level in 18 years",
+   "publisher": "ABC News",
+   "url": "https://www.abc.net.au/news/2026-11-03/rba-lifts-interest-rates-november-2026-highest-rate-in-18-years/107340050",
+   "why": "用一般讀者的語言說明這次升息、投票分歧與對房貸族的影響。",
+   "verified": "webfetch"
+  },
+  {
+   "level": "深入",
+   "title": "Statement by the Monetary Policy Board（2026-11-03）",
+   "publisher": "Reserve Bank of Australia",
+   "url": "https://www.rba.gov.au/media-releases/2026/mr-26-30.html",
+   "why": "原文只有一頁，可對照 2008、2010 年的聲明看央行用字怎麼變。",
+   "verified": "webfetch"
+  },
+  {
+   "level": "產業",
+   "title": "AMD Third Quarter 2026 Financial Results",
+   "publisher": "AMD（SEC EDGAR）",
+   "url": "https://www.sec.gov/Archives/edgar/data/0000002488/000000248826000188/q32026991.htm",
+   "why": "分部門營收與第四季指引，看 AI 投資怎麼變成晶片供應商的收入。",
+   "verified": "webfetch"
+  }
+ ]
+}

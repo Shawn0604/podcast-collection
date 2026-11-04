@@ -4,8 +4,8 @@ title: 澳洲房貸現金流管道：升息為何先打到房貸族
 kind: 概念
 domains: [經濟, 金融]
 first_seen: 2026-11-02
-last_updated: 2026-11-02
-related: [australia-inflation-rba, monetary-policy-lag, oil-shock-inflation-rates]
+last_updated: 2026-11-04
+related: [australia-inflation-rba, monetary-policy-lag, oil-shock-inflation-rates, real-policy-rate]
 ---
 
 # 澳洲房貸現金流管道
@@ -24,6 +24,7 @@ RBA 調高現金利率 → 浮動房貸利率跟著調 → 通知期與調整後
 
 ## 案例
 2026 年 RBA 已升息四次到 4.60%，11/3 市場定價升息逾八成 [S3]；9 月房價月減 1.1%、第六個月下跌，就業減少 39,300 人（據 PIP）[S4]。
+2026-11-03 升到 4.85% 後：Macquarie 11/19 起浮動房貸參考利率與存款利率各升 0.25；Canstar 估 60 萬澳幣房貸最低月付自 2 月以來多 456 澳幣，平均浮動利率將到 6.74%（ABC 直播）。本報計算：60 萬、30 年，0.25 個百分點約多 99 澳幣／月。
 
 ## 產業影響
 推論：浮動房貸族先承受升息，零售、餐飲等內需產業比出口業更早感受到。
@@ -35,7 +36,7 @@ RBA 調高現金利率 → 浮動房貸利率跟著調 → 通知期與調整後
 
 ## 待釐清
 - 2026 年澳洲浮動與固定房貸的最新占比。
-- 11/3 決議結果與新貨幣政策聲明。
+- （2026-11-04 已解決）11/3 升到 4.85%；其他三大銀行的轉嫁日期。
 
 ## 來源
 - [S1] Box A: Mortgage Interest Payments in Advanced Economies — RBA，2023-02，https://www.rba.gov.au/publications/smp/2023/feb/box-a-mortgage-interest-payments-in-advanced-economies.html（支持：浮動比例、固定期、2–3 個月）
@@ -45,3 +46,4 @@ RBA 調高現金利率 → 浮動房貸利率跟著調 → 通知期與調整後
 
 ## 更新紀錄
 - 2026-11-02：新建（來自 issues/2026-11-02）
+- 2026-11-04：補上第五次升息後的銀行轉嫁與月付數字；待釐清「11/3 決議結果」已解決（來自 issues/2026-11-04）

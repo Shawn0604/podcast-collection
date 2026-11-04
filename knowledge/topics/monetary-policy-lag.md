@@ -4,8 +4,8 @@ title: 貨幣政策時滯與前瞻指引：為什麼央行升息後會先停一�
 kind: 概念
 domains: [經濟, 金融]
 first_seen: 2026-11-01
-last_updated: 2026-11-03
-related: [oil-shock-inflation-rates, australia-inflation-rba, australia-mortgage-cash-flow, ai-capex-financing, credit-spread]
+last_updated: 2026-11-04
+related: [oil-shock-inflation-rates, australia-inflation-rba, australia-mortgage-cash-flow, ai-capex-financing, credit-spread, real-policy-rate]
 ---
 
 # 貨幣政策時滯與前瞻指引
@@ -30,6 +30,7 @@ related: [oil-shock-inflation-rates, australia-inflation-rba, australia-mortgage
 - 2026-10-28 Fed：9 月升息後維持 3.75%–4.00%，10 比 2，Cook 與 Hammack 主張再升一碼 [S4]；聲明改說「累積更多資訊」再決定 [S5]。
 - Warsh：「貨幣這帖藥開始有一點效果」 [S6]；2% PCE 是硬目標，危機以外不做前瞻指引，12 月不預先承諾 [S5]。
 - 9 月 CPI 年增 3.7%、核心 2.6%；CME FedWatch 12 月升息機率 85%（一個月前 42%） [S6]。
+2026-11-03：RBA 第五次升息到 4.85%；ABC 引央行說利率變化要 12–18 個月才完整傳到經濟，完整影響要到 2028 年才看得清楚。
 
 ## 產業影響
 - 推論：不給前瞻指引，市場波動集中在 CPI、PCE、就業等數據公布日。
@@ -54,3 +55,4 @@ related: [oil-shock-inflation-rates, australia-inflation-rba, australia-mortgage
 - 2026-11-01：新建（來自 issues/2026-11-01）
 - 2026-11-02：補充最快的一段：澳洲浮動房貸月付 2–3 個月內反映升息（RBA SMP 2023 Box A）；新增與 australia-mortgage-cash-flow 的關聯（來自 issues/2026-11-02）
 - 2026-11-03：新關聯 ai-capex-financing、credit-spread（Fed 利率決定公司發債的基準美債殖利率；來自 issues/2026-11-03）
+- 2026-11-04：RBA 12–18 個月的說法；新增與 real-policy-rate 的關聯（來自 issues/2026-11-04）

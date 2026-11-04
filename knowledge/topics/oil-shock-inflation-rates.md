@@ -4,8 +4,8 @@ title: 油價衝擊→通膨→利率：荷莫茲海峽如何影響科技股
 kind: 概念
 domains: [能源, 國際政治, 地緣經濟, 經濟, 金融]
 first_seen: 2026-10-31
-last_updated: 2026-11-03
-related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-inflation-rba, monetary-policy-lag, australia-mortgage-cash-flow]
+last_updated: 2026-11-04
+related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-inflation-rba, monetary-policy-lag, australia-mortgage-cash-flow, real-policy-rate]
 ---
 
 # 油價衝擊→通膨→利率
@@ -30,6 +30,7 @@ related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-in
 - 澳洲：2026 年 9 月 CPI 年增 4.3%（8 月 4.0%），汽油 9 月月增 9.4%、8 月 14.8%，交通年增 8.7%；截尾平均 3.6% [S10]。澳洲央行 9/29 升息到 4.60% [S11]，CommBank 預期 11/3 再升到 4.85%，理由之一是中東衝突推高能源價格 [S12]。
 - 2026-11-01 補：美國 9 月 CPI 年增 3.7%、核心 2.6%，差距主要來自能源；CME FedWatch 12 月升息機率 85%（一個月前 42%）[S13]。10 月 Brent 月漲幅來源不一：The National 約 15% [S2]，FinanceFeeds 13.6%（WTI 15.2%）[S14]。
 - ISM 10 月製造業價格指數 75.2（9 月 77.9），連 25 個月上升，ISM 點名關稅與中東衝突推高石油相關產品（ISM 2026-11-02）；11/02 伊朗與卡達談判第三天，Brent 盤中跌到 108.30 美元（TheStreet、Angel One）。
+2026-11-02：美伊談判消息讓 Brent 單日跌 7.63% 到 104.77 美元，WTI 96.46；11/3 美軍打擊格什姆島報導後回到約 106（FinanceFeeds、News Karnataka）。RBA 11/3 把澳洲年底整體通膨預測由 3.6% 上修到 4.5%。
 
 ## 產業影響
 - 事實：10/30 能源股走強（Exxon、Chevron 盤前上漲），科技股大跌 [S4]。
@@ -64,3 +65,4 @@ related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-in
 - 2026-11-01：週複習：列為本週概念 ③，補上美澳央行同時偏向升息的對照（來自 weekly/2026-11-01）
 - 2026-11-01：補 9 月核心 CPI、12 月升息機率、10 月油價月漲幅的來源矛盾，新增與 monetary-policy-lag 的關聯（來自 issues/2026-11-01）
 - 2026-11-03：新增 ISM 價格指數與 11/02 油價下跌；無新關聯（來自 issues/2026-11-03）
+- 2026-11-04：Brent 11/2 急跌與 RBA 通膨預測上修；新增與 real-policy-rate 的關聯（來自 issues/2026-11-04）

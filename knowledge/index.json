@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-03",
+ "updated": "2026-11-04",
  "topics": [
   {
    "slug": "ai-datacenter-capex",
@@ -11,9 +11,9 @@
     "能源",
     "雲端運算"
    ],
-   "summary": "1GW 機房要數百億美元；大廠 capex 超過營業現金流，SK hynix HBM 售完到 2029；Oracle 近 12 個月 757 億，是營業現金流 1.6 倍",
+   "summary": "1GW 機房要數百億美元；大廠 capex 超過營業現金流，SK hynix HBM 售完到 2029；Oracle 近 12 個月 757 億，是營業現金流 1.6 倍；AMD 2026Q3 資料中心營收 85 億美元、年增 97%",
    "first_seen": "2026-10-29",
-   "last_updated": "2026-11-03",
+   "last_updated": "2026-11-04",
    "related": [
     "gpu-compute-pricing",
     "free-cash-flow",
@@ -32,7 +32,8 @@
     "2026-10-31",
     "2026-11-01",
     "2026-11-02",
-    "2026-11-03"
+    "2026-11-03",
+    "2026-11-04"
    ]
   },
   {
@@ -149,19 +150,21 @@
    ],
    "summary": "海峽占全球石油消費約 21%；油價→通膨→升息，Fed 10 比 2 按兵不動、12 月升息機率 85%",
    "first_seen": "2026-10-31",
-   "last_updated": "2026-11-03",
+   "last_updated": "2026-11-04",
    "related": [
     "free-cash-flow",
     "ai-datacenter-capex",
     "gpu-compute-pricing",
     "australia-inflation-rba",
     "monetary-policy-lag",
-    "australia-mortgage-cash-flow"
+    "australia-mortgage-cash-flow",
+    "real-policy-rate"
    ],
    "issues": [
     "2026-10-31",
     "2026-11-01",
-    "2026-11-03"
+    "2026-11-03",
+    "2026-11-04"
    ]
   },
   {
@@ -197,20 +200,22 @@
     "金融",
     "地緣經濟"
    ],
-   "summary": "9 月 CPI 4.3%、截尾平均 3.6%；已升息四次到 4.60%，11/3 市場押第五次",
+   "summary": "RBA 以截尾平均看趨勢；2026-11-03 六比三升到 4.85%（今年第五次、2008 年底以來最高），通膨 2027 年底才回到 3% 以下",
    "first_seen": "2026-10-31",
-   "last_updated": "2026-11-02",
+   "last_updated": "2026-11-04",
    "related": [
     "oil-shock-inflation-rates",
     "ai-datacenter-capex",
     "capex-lease-accounting",
     "monetary-policy-lag",
-    "australia-mortgage-cash-flow"
+    "australia-mortgage-cash-flow",
+    "real-policy-rate"
    ],
    "issues": [
     "2026-10-31",
     "2026-11-01",
-    "2026-11-02"
+    "2026-11-02",
+    "2026-11-04"
    ]
   },
   {
@@ -247,18 +252,20 @@
    ],
    "summary": "升息要 9–24 個月才壓到物價；Fed 9 月升息後暫停，Warsh 不給前瞻指引",
    "first_seen": "2026-11-01",
-   "last_updated": "2026-11-03",
+   "last_updated": "2026-11-04",
    "related": [
     "oil-shock-inflation-rates",
     "australia-inflation-rba",
     "australia-mortgage-cash-flow",
     "ai-capex-financing",
-    "credit-spread"
+    "credit-spread",
+    "real-policy-rate"
    ],
    "issues": [
     "2026-11-01",
     "2026-11-02",
-    "2026-11-03"
+    "2026-11-03",
+    "2026-11-04"
    ]
   },
   {
@@ -295,14 +302,16 @@
    ],
    "summary": "澳洲多為浮動房貸、固定期約 2 年，升息 2–3 個月內月付就增加",
    "first_seen": "2026-11-02",
-   "last_updated": "2026-11-02",
+   "last_updated": "2026-11-04",
    "related": [
     "australia-inflation-rba",
     "monetary-policy-lag",
-    "oil-shock-inflation-rates"
+    "oil-shock-inflation-rates",
+    "real-policy-rate"
    ],
    "issues": [
-    "2026-11-02"
+    "2026-11-02",
+    "2026-11-04"
    ]
   },
   {
@@ -347,6 +356,27 @@
    ],
    "issues": [
     "2026-11-03"
+   ]
+  },
+  {
+   "slug": "real-policy-rate",
+   "title": "實質政策利率：名目利率扣掉通膨",
+   "kind": "概念",
+   "domains": [
+    "經濟",
+    "金融"
+   ],
+   "summary": "政策利率減通膨才是真實負擔；RBA 4.85% 減截尾 3.7% 約 1.15，低於 2008（3.75）與 2010（2.25）升息高點",
+   "first_seen": "2026-11-04",
+   "last_updated": "2026-11-04",
+   "related": [
+    "australia-inflation-rba",
+    "monetary-policy-lag",
+    "australia-mortgage-cash-flow",
+    "oil-shock-inflation-rates"
+   ],
+   "issues": [
+    "2026-11-04"
    ]
   }
  ]

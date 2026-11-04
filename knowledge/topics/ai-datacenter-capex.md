@@ -4,7 +4,7 @@ title: AI 資料中心建置成本與資本支出
 kind: 概念
 domains: [AI, 半導體, 能源, 雲端運算]
 first_seen: 2026-10-29
-last_updated: 2026-11-03
+last_updated: 2026-11-04
 related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflation-rates, enterprise-ai-diffusion, capex-lease-accounting, australia-inflation-rba, memory-crowding-out, cloud-backlog-rpo, ai-capex-financing]
 ---
 
@@ -31,6 +31,7 @@ related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflatio
 - Meta 2026 年資本支出指引 1,350–1,450 億美元，Q3 單季 349 億美元 [S22]。
 - SK hynix 2026 Q3 營收 104.6 兆韓元（年增 328%）、營業利益 83.33 兆韓元；HBM 與 DRAM 售完到 2029 年，2027–28 年過半產能已簽長約 [S23]。
 - Oracle 近 12 個月購置設備 757 億美元，是一年前 274 億的 2.8 倍、營業現金流的 1.6 倍；11/02 發股發債共 200 億美元，新債殖利率 7.06–8.67%（SEC 10-Q 本報計算；Oracle FWP 2026-11-02）。
+2026-11-03：AMD 第三季營收 133.8 億美元（年增 45%），資料中心 85 億、年增 97%；第四季指引約 170 億（AMD 8-K）。雲端業者的設備支出在供應商端變成營收。
 
 ## 產業影響
 - 事實：AWS Q3 年增 39.3%、Google Cloud 年增 103%，需求是真的 [S3][S5]。
@@ -70,3 +71,4 @@ related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflatio
 - 2026-11-01：新增與 memory-crowding-out 的雙向關聯（來自 issues/2026-11-01）
 - 2026-11-02：三大雲端積壓訂單合計約 1.8 兆美元；台灣 Q3 投資年增 26.36%、半導體設備進口 +35.66%（中央社）；新增與 cloud-backlog-rpo 的關聯（來自 issues/2026-11-02）
 - 2026-11-03：新增 Oracle 設備支出與外部融資；新關聯 ai-capex-financing（來自 issues/2026-11-03）
+- 2026-11-04：AMD 第三季資料中心營收與第四季指引（來自 issues/2026-11-04）
