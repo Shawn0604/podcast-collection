@@ -4,7 +4,7 @@ title: 記憶體排擠：AI 的 HBM 搶走 PC 與手機的記憶體產能
 kind: 概念
 domains: [半導體, 硬體, AI, 科技]
 first_seen: 2026-11-01
-last_updated: 2026-11-02
+last_updated: 2026-11-05
 related: [ai-datacenter-capex, free-cash-flow, gpu-compute-pricing, cloud-backlog-rpo]
 ---
 
@@ -31,6 +31,8 @@ AI 晶片用的 HBM 每 GB 要吃掉約三倍晶圓，記憶體廠把產能給�
 - Apple：快閃記憶體價格約為一年前五倍，TechInsights 估 2026 年 NAND 支出約 250 億美元，去年同量約 60 億 [S3]。
 - 記憶體占 PC 物料成本由 2025 年 16% 升到 23%（Gartner 預估） [S4]。
 
+- 2026-11-05 補：據 StockTitan，Qualcomm 截至 9/27 一季營收 103.2 億美元、年減 8%，手機晶片銷售年減 26%；是否與記憶體排擠有關尚未查證（待法說逐字稿）。
+
 ## 產業影響
 - 事實：10/30 Dell、HPE、Super Micro 跌 6%–11%，ASML 跌逾 6%、KOSPI 跌 3.5% [S6]。
 - 觀點：Seaport 的 Jay Goldberg 認為 Intel「在 15 年來最差的 PC 市場生產太多 PC 晶片」 [S6]。
@@ -56,3 +58,4 @@ AI 晶片用的 HBM 每 GB 要吃掉約三倍晶圓，記憶體廠把產能給�
 ## 更新紀錄
 - 2026-11-01：新建（來自 issues/2026-11-01）
 - 2026-11-02：據 BeInCrypto，Amazon 把 2026 設備預算由 2,000 億提高到約 2,200 億，理由之一是記憶體成本；新增與 cloud-backlog-rpo 的關聯（來自 issues/2026-11-02）
+- 2026-11-05：補 Qualcomm 手機晶片衰退（待查證與記憶體排擠的關係）（來自 issues/2026-11-05）

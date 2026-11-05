@@ -4,8 +4,8 @@ title: 油價衝擊→通膨→利率：荷莫茲海峽如何影響科技股
 kind: 概念
 domains: [能源, 國際政治, 地緣經濟, 經濟, 金融]
 first_seen: 2026-10-31
-last_updated: 2026-11-04
-related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-inflation-rba, monetary-policy-lag, australia-mortgage-cash-flow, real-policy-rate]
+last_updated: 2026-11-05
+related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-inflation-rba, monetary-policy-lag, australia-mortgage-cash-flow, real-policy-rate, geopolitical-risk-premium]
 ---
 
 # 油價衝擊→通膨→利率
@@ -32,6 +32,8 @@ related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-in
 - ISM 10 月製造業價格指數 75.2（9 月 77.9），連 25 個月上升，ISM 點名關稅與中東衝突推高石油相關產品（ISM 2026-11-02）；11/02 伊朗與卡達談判第三天，Brent 盤中跌到 108.30 美元（TheStreet、Angel One）。
 2026-11-02：美伊談判消息讓 Brent 單日跌 7.63% 到 104.77 美元，WTI 96.46；11/3 美軍打擊格什姆島報導後回到約 106（FinanceFeeds、News Karnataka）。RBA 11/3 把澳洲年底整體通膨預測由 3.6% 上修到 4.5%。
 
+- 2026-11-05 補：美國期中選舉民主黨拿下兩院，Brent 1 月期貨 11/4 跌 8.7% 收 94.62、WTI 跌 8.3% 收 88.12，Brent 為 8/31 以來最低（Bloomberg 經 Rigzone）；波斯灣出口 10 月 1,710 萬桶／日、約戰前四分之三（OilPrice 引 Vortexa）；EIA 10 月 STEO 估第四季仍關閉 450 萬桶／日、4Q26 Brent 105 美元。FRED：Brent 現貨 4/7 138.21 為 10 年最高，7/1 69.24，9/15 130.80。
+
 ## 產業影響
 - 事實：10/30 能源股走強（Exxon、Chevron 盤前上漲），科技股大跌 [S4]。
 - 推論：當 Fed 內部出現升息票，市場在「能源受益、長天期成長股受壓」之間輪動。
@@ -42,6 +44,8 @@ related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-in
 - [[gpu-compute-pricing]]：能源與利率推高 GPU 租金的電力與融資成本（推論，週複習 2026-10-31）
 - [[australia-inflation-rba]]：同一油價衝擊在澳洲的傳導與央行反應（2026-10-31）。
 - [[monetary-policy-lag]]：升息要 1–2 年才壓到物價，油價衝擊下央行要判斷能源通膨是否擴散到核心（2026-11-01）。
+
+- [[geopolitical-risk-premium]]：油價可拆成供需與風險溢價；11/4 選後下跌主要是溢價消退（2026-11-05）。
 
 ## 待釐清
 - EIA 數字為 2022 年基準，2026 戰時實際通過量需更新。
@@ -66,3 +70,4 @@ related: [free-cash-flow, ai-datacenter-capex, gpu-compute-pricing, australia-in
 - 2026-11-01：補 9 月核心 CPI、12 月升息機率、10 月油價月漲幅的來源矛盾，新增與 monetary-policy-lag 的關聯（來自 issues/2026-11-01）
 - 2026-11-03：新增 ISM 價格指數與 11/02 油價下跌；無新關聯（來自 issues/2026-11-03）
 - 2026-11-04：Brent 11/2 急跌與 RBA 通膨預測上修；新增與 real-policy-rate 的關聯（來自 issues/2026-11-04）
+- 2026-11-05：選後油價急跌，拆出風險溢價；新增與 geopolitical-risk-premium 的關聯（來自 issues/2026-11-05）

@@ -4,8 +4,8 @@ title: 信用利差：借錢的風險價格
 kind: 概念
 domains: [金融, 債券]
 first_seen: 2026-11-03
-last_updated: 2026-11-03
-related: [ai-capex-financing, monetary-policy-lag, free-cash-flow]
+last_updated: 2026-11-05
+related: [ai-capex-financing, monetary-policy-lag, free-cash-flow, geopolitical-risk-premium]
 ---
 
 # 信用利差
@@ -36,6 +36,8 @@ related: [ai-capex-financing, monetary-policy-lag, free-cash-flow]
 - [[monetary-policy-lag]]：Fed 利率影響無風險利率那一段。
 - [[free-cash-flow]]：FCF 為負時要借錢，利差決定補缺口的成本。
 
+- [[geopolitical-risk-premium]]：同屬風險溢價：一個是怕斷貨，一個是怕違約（2026-11-05）。
+
 ## 待釐清
 - 投資等級與 BBB 級利差（BAMLC0A0CM、BAMLC0A4CBBB）已加入資料快照，下一次寫利差時補上 10 年歷史。
 
@@ -45,3 +47,4 @@ related: [ai-capex-financing, monetary-policy-lag, free-cash-flow]
 
 ## 更新紀錄
 - 2026-11-03：新建（來自 issues/2026-11-03，今日概念卡）
+- 2026-11-05：新增與 geopolitical-risk-premium 的關聯（兩種風險溢價對照）（來自 issues/2026-11-05）

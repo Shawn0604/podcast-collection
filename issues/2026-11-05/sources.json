@@ -1,0 +1,281 @@
+{
+ "date": "2026-11-05",
+ "sources": [
+  {
+   "id": 1,
+   "title": "Brent 原油現貨價（DCOILBRENTEU）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-04",
+   "url": "https://fred.stlouisfed.org/series/DCOILBRENTEU",
+   "type": "官方",
+   "supports": "表 1、圖 2、圖 3、表 5",
+   "verified": "data.js"
+  },
+  {
+   "id": 2,
+   "title": "WTI 原油現貨價（DCOILWTICO）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-04",
+   "url": "https://fred.stlouisfed.org/series/DCOILWTICO",
+   "type": "官方",
+   "supports": "表 1",
+   "verified": "data.js"
+  },
+  {
+   "id": 3,
+   "title": "美國 10 年期公債殖利率（DGS10）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-04",
+   "url": "https://fred.stlouisfed.org/series/DGS10",
+   "type": "官方",
+   "supports": "表 1、表 5、封面指標卡",
+   "verified": "data.js"
+  },
+  {
+   "id": 4,
+   "title": "美國 2 年期公債殖利率（DGS2）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-04",
+   "url": "https://fred.stlouisfed.org/series/DGS2",
+   "type": "官方",
+   "supports": "表 1",
+   "verified": "data.js"
+  },
+  {
+   "id": 5,
+   "title": "S&P 500 指數（SP500）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-04",
+   "url": "https://fred.stlouisfed.org/series/SP500",
+   "type": "官方",
+   "supports": "表 1",
+   "verified": "data.js"
+  },
+  {
+   "id": 6,
+   "title": "VIX 波動率指數（VIXCLS）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-04",
+   "url": "https://fred.stlouisfed.org/series/VIXCLS",
+   "type": "官方",
+   "supports": "表 1",
+   "verified": "data.js"
+  },
+  {
+   "id": 7,
+   "title": "Fed 政策利率上限（DFEDTARU）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-04",
+   "url": "https://fred.stlouisfed.org/series/DFEDTARU",
+   "type": "官方",
+   "supports": "表 1",
+   "verified": "data.js"
+  },
+  {
+   "id": 8,
+   "title": "10 年損益兩平通膨率（T10YIE）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-04",
+   "url": "https://fred.stlouisfed.org/series/T10YIE",
+   "type": "官方",
+   "supports": "表 1、表 5、表 8",
+   "verified": "data.js"
+  },
+  {
+   "id": 9,
+   "title": "美元兌新台幣（DEXTAUS）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-04",
+   "url": "https://fred.stlouisfed.org/series/DEXTAUS",
+   "type": "官方",
+   "supports": "表 1",
+   "verified": "data.js"
+  },
+  {
+   "id": 10,
+   "title": "澳幣兌美元（DEXUSAL）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-04",
+   "url": "https://fred.stlouisfed.org/series/DEXUSAL",
+   "type": "官方",
+   "supports": "表 1",
+   "verified": "data.js"
+  },
+  {
+   "id": 11,
+   "title": "美國 CPI（年增率）（CPIAUCSL）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-04",
+   "url": "https://fred.stlouisfed.org/series/CPIAUCSL",
+   "type": "官方",
+   "supports": "圖 1、表 5、封面指標卡",
+   "verified": "data.js"
+  },
+  {
+   "id": 12,
+   "title": "Short-Term Energy Outlook, October 2026",
+   "publisher": "U.S. Energy Information Administration",
+   "date": "2026-10-06",
+   "url": "https://www.eia.gov/outlooks/steo/archives/oct26.pdf",
+   "type": "官方",
+   "supports": "深度研究：第四季被迫關閉產量 450 萬桶／日、5 月高峰 1,090 萬、庫存變化、4Q26 Brent 105 美元與 2027 年 84 美元預估；表 4、表 7、表 8",
+   "verified": "webfetch"
+  },
+  {
+   "id": 13,
+   "title": "Short-Term Energy Outlook（下次發布日）",
+   "publisher": "U.S. Energy Information Administration",
+   "date": "2026-10-06",
+   "url": "https://www.eia.gov/outlooks/steo/",
+   "type": "官方",
+   "supports": "行事曆：下次 STEO 11/10；表 8、表 9",
+   "verified": "webfetch"
+  },
+  {
+   "id": 14,
+   "title": "Future release – November 2026（Economy）",
+   "publisher": "Australian Bureau of Statistics",
+   "date": "2026-11-05",
+   "url": "https://www.abs.gov.au/release-calendar/future-releases/202611/rcc_economy",
+   "type": "官方",
+   "supports": "行事曆：放款指標 11/11、薪資價格指數 11/18、10 月 CPI 11/25；封面接下來要看",
+   "verified": "webfetch"
+  },
+  {
+   "id": 15,
+   "title": "Oil Plunges as Election Shifts Iran Outlook（Bloomberg）",
+   "publisher": "Rigzone",
+   "date": "2026-11-04",
+   "url": "https://www.rigzone.com/news/oil_plunges_as_election_shifts_iran_outlook-04-nov-2026-185012-article",
+   "type": "新聞",
+   "supports": "Brent 期貨 94.62（−8.7%）、WTI 88.12（−8.3%）、8/31 以來最低、Rystad 與 Kpler、柴油庫存、摩根大通過剩看法；表 4、表 5、表 6",
+   "verified": "webfetch"
+  },
+  {
+   "id": 16,
+   "title": "Brent oil slides to $94 on Iran uncertainty after US midterms",
+   "publisher": "The National",
+   "date": "2026-11-04",
+   "url": "https://www.thenationalnews.com/business/energy/2026/11/04/brent-oil-slides-to-94-on-iran-uncertainty-after-us-midterms/",
+   "type": "新聞",
+   "supports": "當週跌逾 15%、Tambawala 對 Fed 的看法；表 4",
+   "verified": "webfetch"
+  },
+  {
+   "id": 17,
+   "title": "Oil Crashes 9% as Trump and Vance Blame Iran War for Midterm Rout",
+   "publisher": "OilPrice.com",
+   "date": "2026-11-04",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Crashes-9-as-Trump-and-Vance-Blame-Iran-War-for-Midterm-Rout.html",
+   "type": "新聞",
+   "supports": "Vortexa 波斯灣出口 1,710 萬桶／日、EIA 週庫存、川普與伊朗最高領袖說法、Enverus 看法；表 4、表 6、表 8",
+   "verified": "webfetch"
+  },
+  {
+   "id": 18,
+   "title": "Stock Market Today (Nov. 4, 2026)",
+   "publisher": "TheStreet",
+   "date": "2026-11-04",
+   "url": "https://www.thestreet.com/stock-market-today/stock-market-today-dow-jones-sp-500-nasdaq-updates-nov-04-2026",
+   "type": "新聞",
+   "supports": "道瓊、S&P 500、Nasdaq 收盤；封面指標卡",
+   "verified": "webfetch"
+  },
+  {
+   "id": 19,
+   "title": "Markets News, Nov. 4, 2026（Investopedia）",
+   "publisher": "Yahoo Finance",
+   "date": "2026-11-04",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/stock-market-today-dow-futures-135650348.html",
+   "type": "新聞",
+   "supports": "10 年期殖利率 4.97%→4.89%、VIX 16.61、黃金 4,070；表 2、儀表板",
+   "verified": "webfetch"
+  },
+  {
+   "id": 20,
+   "title": "US futures sharply higher after Democratic rout in midterm elections（AP）",
+   "publisher": "BNN Bloomberg",
+   "date": "2026-11-04",
+   "url": "https://www.bnnbloomberg.ca/markets/2026/11/04/us-futures-sharply-higher-after-democratic-route-in-midterm-elections/",
+   "type": "新聞",
+   "supports": "Capital Economics 看法、歐元與日圓、國防股；表 2、表 6",
+   "verified": "webfetch"
+  },
+  {
+   "id": 21,
+   "title": "US midterms: What Trump's defeat means for Europe and global markets",
+   "publisher": "Euronews",
+   "date": "2026-11-04",
+   "url": "https://www.euronews.com/2026/11/04/us-midterms-what-trumps-defeat-means-for-europe-and-global-markets",
+   "type": "新聞",
+   "supports": "眾議院席次、殖利率與黃金、Lombard Odier 與 ING 看法、301 條款",
+   "verified": "webfetch"
+  },
+  {
+   "id": 22,
+   "title": "US Midterm Election Results 2026: What They Mean for Markets",
+   "publisher": "XTB",
+   "date": "2026-11-04",
+   "url": "https://www.xtb.com/en/education/us-midterm-election-results-markets",
+   "type": "專家分析",
+   "supports": "參議院 54 比 44、Stifel 提醒",
+   "verified": "webfetch"
+  },
+  {
+   "id": 23,
+   "title": "Stock Market Today Live, November 4, 2026",
+   "publisher": "StockTitan",
+   "date": "2026-11-04",
+   "url": "https://www.stocktitan.net/articles/stock-market-today-live-november-4-2026",
+   "type": "新聞",
+   "supports": "Qualcomm 營收 103.2 億、年減 8%、手機晶片 −26%、指引、盤後股價；表 3",
+   "verified": "webfetch"
+  },
+  {
+   "id": 24,
+   "title": "Oil prices continue slide amid hopes for peace, opening of Strait of Hormuz",
+   "publisher": "Al Jazeera",
+   "date": "2026-06-17",
+   "url": "https://www.aljazeera.com/economy/2026/6/17/oil-prices-continue-slide-amid-hopes-for-peace-opening-of-strait-of-hormuz",
+   "type": "新聞",
+   "supports": "6 月談判消息後 Brent 4 個交易日跌 17 美元、「完全由情緒驅動」",
+   "verified": "webfetch"
+  },
+  {
+   "id": 25,
+   "title": "2026 Iran war fuel crisis",
+   "publisher": "Wikipedia",
+   "date": "2026-11-05",
+   "url": "https://en.wikipedia.org/wiki/2026_Iran_war_fuel_crisis",
+   "type": "專家分析",
+   "supports": "2 月底開戰、荷莫茲受阻影響約兩成全球石油供給（背景）",
+   "verified": "webfetch"
+  }
+ ],
+ "reading": [
+  {
+   "level": "入門",
+   "title": "Oil prices continue slide amid hopes for peace, opening of Strait of Hormuz",
+   "publisher": "Al Jazeera",
+   "url": "https://www.aljazeera.com/economy/2026/6/17/oil-prices-continue-slide-amid-hopes-for-peace-opening-of-strait-of-hormuz",
+   "why": "今年第一次風險溢價消退的現場紀錄，對照今天讀很清楚。",
+   "verified": "webfetch"
+  },
+  {
+   "level": "深入",
+   "title": "Short-Term Energy Outlook, October 2026",
+   "publisher": "U.S. EIA",
+   "url": "https://www.eia.gov/outlooks/steo/archives/oct26.pdf",
+   "why": "官方的供需、關閉產量與庫存估計，是區分「溢價」和「基本面」的基準。",
+   "verified": "webfetch"
+  },
+  {
+   "level": "產業",
+   "title": "Oil Plunges as Election Shifts Iran Outlook",
+   "publisher": "Bloomberg（Rigzone 轉載）",
+   "url": "https://www.rigzone.com/news/oil_plunges_as_election_shifts_iran_outlook-04-nov-2026-185012-article",
+   "why": "ICIS、Rystad、Kpler、摩根大通的產業觀點與部位數據。",
+   "verified": "webfetch"
+  }
+ ]
+}

@@ -1,383 +1,414 @@
 {
- "updated": "2026-11-04",
- "topics": [
-  {
-   "slug": "ai-datacenter-capex",
-   "title": "AI 資料中心建置成本與資本支出",
-   "kind": "概念",
-   "domains": [
-    "AI",
-    "半導體",
-    "能源",
-    "雲端運算"
-   ],
-   "summary": "1GW 機房要數百億美元；大廠 capex 超過營業現金流，SK hynix HBM 售完到 2029；Oracle 近 12 個月 757 億，是營業現金流 1.6 倍；AMD 2026Q3 資料中心營收 85 億美元、年增 97%",
-   "first_seen": "2026-10-29",
-   "last_updated": "2026-11-04",
-   "related": [
-    "gpu-compute-pricing",
-    "free-cash-flow",
-    "anthropic-ipo",
-    "oil-shock-inflation-rates",
-    "enterprise-ai-diffusion",
-    "capex-lease-accounting",
-    "australia-inflation-rba",
-    "memory-crowding-out",
-    "cloud-backlog-rpo",
-    "ai-capex-financing"
-   ],
-   "issues": [
-    "2026-10-29",
-    "2026-10-30",
-    "2026-10-31",
-    "2026-11-01",
-    "2026-11-02",
-    "2026-11-03",
-    "2026-11-04"
-   ]
-  },
-  {
-   "slug": "gpu-compute-pricing",
-   "title": "GPU 租金與 token 價格：算力中間層的利潤擠壓",
-   "kind": "概念",
-   "domains": [
-    "AI",
-    "雲端運算",
-    "金融"
-   ],
-   "summary": "GPU 租金漲、token 價格不漲，neocloud 中間層被夾",
-   "first_seen": "2026-10-30",
-   "last_updated": "2026-11-01",
-   "related": [
-    "ai-datacenter-capex",
-    "anthropic-ipo",
-    "oil-shock-inflation-rates",
-    "enterprise-ai-diffusion",
-    "capex-lease-accounting",
-    "memory-crowding-out",
-    "cloud-backlog-rpo"
-   ],
-   "issues": [
-    "2026-10-30",
-    "2026-10-31",
-    "2026-11-01"
-   ]
-  },
-  {
-   "slug": "enterprise-ai-diffusion",
-   "title": "企業 AI 擴散：單位是工作流，不是人頭",
-   "kind": "概念",
-   "domains": [
-    "AI",
-    "管理",
-    "產品",
-    "軟體工程"
-   ],
-   "summary": "模型夠強，卡關在接進工作流；靠 AI 裁員的客戶大多沒達標",
-   "first_seen": "2026-10-29",
-   "last_updated": "2026-11-01",
-   "related": [
-    "ai-datacenter-capex",
-    "free-cash-flow",
-    "gpu-compute-pricing"
-   ],
-   "issues": [
-    "2026-10-29"
-   ]
-  },
-  {
-   "slug": "anthropic-ipo",
-   "title": "Anthropic IPO（S-1 申報）",
-   "kind": "事件",
-   "domains": [
-    "AI",
-    "金融",
-    "創業"
-   ],
-   "summary": "10/26 申報 S-1（ANT），TTM 營收 $19.7B，虧損與算力承諾巨大",
-   "first_seen": "2026-10-28",
-   "last_updated": "2026-11-01",
-   "related": [
-    "ai-datacenter-capex",
-    "gpu-compute-pricing",
-    "free-cash-flow"
-   ],
-   "issues": [
-    "2026-10-30",
-    "2026-10-31"
-   ]
-  },
-  {
-   "slug": "free-cash-flow",
-   "title": "自由現金流（FCF）：營收創新高，為什麼股價還大跌",
-   "kind": "概念",
-   "domains": [
-    "商業",
-    "金融",
-    "雲端運算"
-   ],
-   "summary": "FCF＝營業現金流−資本支出；Alphabet、Meta 單季轉負，Amazon 近 12 個月 FCF −424 億；Oracle −287 億，改靠股債融資",
-   "first_seen": "2026-10-31",
-   "last_updated": "2026-11-03",
-   "related": [
-    "ai-datacenter-capex",
-    "oil-shock-inflation-rates",
-    "enterprise-ai-diffusion",
-    "anthropic-ipo",
-    "capex-lease-accounting",
-    "memory-crowding-out",
-    "cloud-backlog-rpo",
-    "ai-capex-financing",
-    "credit-spread"
-   ],
-   "issues": [
-    "2026-10-31",
-    "2026-11-01",
-    "2026-11-02",
-    "2026-11-03"
-   ]
-  },
-  {
-   "slug": "oil-shock-inflation-rates",
-   "title": "油價衝擊→通膨→利率：荷莫茲海峽如何影響科技股",
-   "kind": "概念",
-   "domains": [
-    "能源",
-    "國際政治",
-    "地緣經濟",
-    "經濟",
-    "金融"
-   ],
-   "summary": "海峽占全球石油消費約 21%；油價→通膨→升息，Fed 10 比 2 按兵不動、12 月升息機率 85%",
-   "first_seen": "2026-10-31",
-   "last_updated": "2026-11-04",
-   "related": [
-    "free-cash-flow",
-    "ai-datacenter-capex",
-    "gpu-compute-pricing",
-    "australia-inflation-rba",
-    "monetary-policy-lag",
-    "australia-mortgage-cash-flow",
-    "real-policy-rate"
-   ],
-   "issues": [
-    "2026-10-31",
-    "2026-11-01",
-    "2026-11-03",
-    "2026-11-04"
-   ]
-  },
-  {
-   "slug": "capex-lease-accounting",
-   "title": "資本支出的口徑：融資租賃與營業租賃",
-   "kind": "概念",
-   "domains": [
-    "商業",
-    "金融",
-    "雲端運算"
-   ],
-   "summary": "融資租賃算資本支出、營業租賃不算；Microsoft 改分類讓 2026 指引降 150 億美元",
-   "first_seen": "2026-10-31",
-   "last_updated": "2026-11-03",
-   "related": [
-    "free-cash-flow",
-    "ai-datacenter-capex",
-    "gpu-compute-pricing",
-    "australia-inflation-rba",
-    "ai-capex-financing"
-   ],
-   "issues": [
-    "2026-10-31",
-    "2026-11-03"
-   ]
-  },
-  {
-   "slug": "australia-inflation-rba",
-   "title": "澳洲通膨與澳洲央行利率：整體通膨與截尾平均",
-   "kind": "概念",
-   "domains": [
-    "經濟",
-    "金融",
-    "地緣經濟"
-   ],
-   "summary": "RBA 以截尾平均看趨勢；2026-11-03 六比三升到 4.85%（今年第五次、2008 年底以來最高），通膨 2027 年底才回到 3% 以下",
-   "first_seen": "2026-10-31",
-   "last_updated": "2026-11-04",
-   "related": [
-    "oil-shock-inflation-rates",
-    "ai-datacenter-capex",
-    "capex-lease-accounting",
-    "monetary-policy-lag",
-    "australia-mortgage-cash-flow",
-    "real-policy-rate"
-   ],
-   "issues": [
-    "2026-10-31",
-    "2026-11-01",
-    "2026-11-02",
-    "2026-11-04"
-   ]
-  },
-  {
-   "slug": "memory-crowding-out",
-   "title": "記憶體排擠：AI 的 HBM 搶走 PC 與手機的記憶體產能",
-   "kind": "概念",
-   "domains": [
-    "半導體",
-    "硬體",
-    "AI",
-    "科技"
-   ],
-   "summary": "同容量 HBM 約需 DDR5 三倍晶圓；產能轉給 AI，PC 記憶體變貴，Intel Q4 指引低於預期",
-   "first_seen": "2026-11-01",
-   "last_updated": "2026-11-02",
-   "related": [
-    "ai-datacenter-capex",
-    "free-cash-flow",
-    "gpu-compute-pricing",
-    "cloud-backlog-rpo"
-   ],
-   "issues": [
-    "2026-11-01",
-    "2026-11-02"
-   ]
-  },
-  {
-   "slug": "monetary-policy-lag",
-   "title": "貨幣政策時滯與前瞻指引",
-   "kind": "概念",
-   "domains": [
-    "經濟",
-    "金融"
-   ],
-   "summary": "升息要 9–24 個月才壓到物價；Fed 9 月升息後暫停，Warsh 不給前瞻指引",
-   "first_seen": "2026-11-01",
-   "last_updated": "2026-11-04",
-   "related": [
-    "oil-shock-inflation-rates",
-    "australia-inflation-rba",
-    "australia-mortgage-cash-flow",
-    "ai-capex-financing",
-    "credit-spread",
-    "real-policy-rate"
-   ],
-   "issues": [
-    "2026-11-01",
-    "2026-11-02",
-    "2026-11-03",
-    "2026-11-04"
-   ]
-  },
-  {
-   "slug": "cloud-backlog-rpo",
-   "title": "雲端積壓訂單（RPO）：已簽約、未認列的營收",
-   "kind": "概念",
-   "domains": [
-    "雲端運算",
-    "AI",
-    "金融"
-   ],
-   "summary": "三大雲端積壓訂單約 1.8 兆美元；只有一部分在 12–24 個月內變營收，現金先流出",
-   "first_seen": "2026-11-02",
-   "last_updated": "2026-11-03",
-   "related": [
-    "free-cash-flow",
-    "ai-datacenter-capex",
-    "memory-crowding-out",
-    "gpu-compute-pricing",
-    "ai-capex-financing"
-   ],
-   "issues": [
-    "2026-11-02",
-    "2026-11-03"
-   ]
-  },
-  {
-   "slug": "australia-mortgage-cash-flow",
-   "title": "澳洲房貸現金流管道：升息為何先打到房貸族",
-   "kind": "概念",
-   "domains": [
-    "經濟",
-    "金融"
-   ],
-   "summary": "澳洲多為浮動房貸、固定期約 2 年，升息 2–3 個月內月付就增加",
-   "first_seen": "2026-11-02",
-   "last_updated": "2026-11-04",
-   "related": [
-    "australia-inflation-rba",
-    "monetary-policy-lag",
-    "oil-shock-inflation-rates",
-    "real-policy-rate"
-   ],
-   "issues": [
-    "2026-11-02",
-    "2026-11-04"
-   ]
-  },
-  {
-   "slug": "ai-capex-financing",
-   "title": "AI 投資的外部融資：本業現金不夠時，錢從哪裡來",
-   "kind": "概念",
-   "domains": [
-    "AI",
-    "金融",
-    "雲端運算"
-   ],
-   "summary": "Oracle 設備支出是營業現金流的 1.6 倍，11/02 股債各發 100 億美元，新債殖利率 7.06–8.67%",
-   "first_seen": "2026-11-03",
-   "last_updated": "2026-11-03",
-   "related": [
-    "free-cash-flow",
-    "ai-datacenter-capex",
-    "cloud-backlog-rpo",
-    "capex-lease-accounting",
-    "credit-spread",
-    "monetary-policy-lag"
-   ],
-   "issues": [
-    "2026-11-03"
-   ]
-  },
-  {
-   "slug": "credit-spread",
-   "title": "信用利差：借錢的風險價格",
-   "kind": "概念",
-   "domains": [
-    "金融",
-    "債券"
-   ],
-   "summary": "公司債殖利率減同期美債；高收益債利差 3.26%（10/29），Oracle 7 年債 3.05 個百分點",
-   "first_seen": "2026-11-03",
-   "last_updated": "2026-11-03",
-   "related": [
-    "ai-capex-financing",
-    "monetary-policy-lag",
-    "free-cash-flow"
-   ],
-   "issues": [
-    "2026-11-03"
-   ]
-  },
-  {
-   "slug": "real-policy-rate",
-   "title": "實質政策利率：名目利率扣掉通膨",
-   "kind": "概念",
-   "domains": [
-    "經濟",
-    "金融"
-   ],
-   "summary": "政策利率減通膨才是真實負擔；RBA 4.85% 減截尾 3.7% 約 1.15，低於 2008（3.75）與 2010（2.25）升息高點",
-   "first_seen": "2026-11-04",
-   "last_updated": "2026-11-04",
-   "related": [
-    "australia-inflation-rba",
-    "monetary-policy-lag",
-    "australia-mortgage-cash-flow",
-    "oil-shock-inflation-rates"
-   ],
-   "issues": [
-    "2026-11-04"
-   ]
-  }
- ]
+  "updated": "2026-11-05",
+  "topics": [
+    {
+      "slug": "ai-datacenter-capex",
+      "title": "AI 資料中心建置成本與資本支出",
+      "kind": "概念",
+      "domains": [
+        "AI",
+        "半導體",
+        "能源",
+        "雲端運算"
+      ],
+      "summary": "1GW 機房要數百億美元；大廠 capex 超過營業現金流，SK hynix HBM 售完到 2029；Oracle 近 12 個月 757 億，是營業現金流 1.6 倍；AMD 2026Q3 資料中心營收 85 億美元、年增 97%",
+      "first_seen": "2026-10-29",
+      "last_updated": "2026-11-04",
+      "related": [
+        "gpu-compute-pricing",
+        "free-cash-flow",
+        "anthropic-ipo",
+        "oil-shock-inflation-rates",
+        "enterprise-ai-diffusion",
+        "capex-lease-accounting",
+        "australia-inflation-rba",
+        "memory-crowding-out",
+        "cloud-backlog-rpo",
+        "ai-capex-financing"
+      ],
+      "issues": [
+        "2026-10-29",
+        "2026-10-30",
+        "2026-10-31",
+        "2026-11-01",
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04"
+      ]
+    },
+    {
+      "slug": "gpu-compute-pricing",
+      "title": "GPU 租金與 token 價格：算力中間層的利潤擠壓",
+      "kind": "概念",
+      "domains": [
+        "AI",
+        "雲端運算",
+        "金融"
+      ],
+      "summary": "GPU 租金漲、token 價格不漲，neocloud 中間層被夾",
+      "first_seen": "2026-10-30",
+      "last_updated": "2026-11-01",
+      "related": [
+        "ai-datacenter-capex",
+        "anthropic-ipo",
+        "oil-shock-inflation-rates",
+        "enterprise-ai-diffusion",
+        "capex-lease-accounting",
+        "memory-crowding-out",
+        "cloud-backlog-rpo"
+      ],
+      "issues": [
+        "2026-10-30",
+        "2026-10-31",
+        "2026-11-01"
+      ]
+    },
+    {
+      "slug": "enterprise-ai-diffusion",
+      "title": "企業 AI 擴散：單位是工作流，不是人頭",
+      "kind": "概念",
+      "domains": [
+        "AI",
+        "管理",
+        "產品",
+        "軟體工程"
+      ],
+      "summary": "模型夠強，卡關在接進工作流；靠 AI 裁員的客戶大多沒達標",
+      "first_seen": "2026-10-29",
+      "last_updated": "2026-11-01",
+      "related": [
+        "ai-datacenter-capex",
+        "free-cash-flow",
+        "gpu-compute-pricing"
+      ],
+      "issues": [
+        "2026-10-29"
+      ]
+    },
+    {
+      "slug": "anthropic-ipo",
+      "title": "Anthropic IPO（S-1 申報）",
+      "kind": "事件",
+      "domains": [
+        "AI",
+        "金融",
+        "創業"
+      ],
+      "summary": "10/26 申報 S-1（ANT），TTM 營收 $19.7B，虧損與算力承諾巨大",
+      "first_seen": "2026-10-28",
+      "last_updated": "2026-11-01",
+      "related": [
+        "ai-datacenter-capex",
+        "gpu-compute-pricing",
+        "free-cash-flow"
+      ],
+      "issues": [
+        "2026-10-30",
+        "2026-10-31"
+      ]
+    },
+    {
+      "slug": "free-cash-flow",
+      "title": "自由現金流（FCF）：營收創新高，為什麼股價還大跌",
+      "kind": "概念",
+      "domains": [
+        "商業",
+        "金融",
+        "雲端運算"
+      ],
+      "summary": "FCF＝營業現金流−資本支出；Alphabet、Meta 單季轉負，Amazon 近 12 個月 FCF −424 億；Oracle −287 億，改靠股債融資",
+      "first_seen": "2026-10-31",
+      "last_updated": "2026-11-03",
+      "related": [
+        "ai-datacenter-capex",
+        "oil-shock-inflation-rates",
+        "enterprise-ai-diffusion",
+        "anthropic-ipo",
+        "capex-lease-accounting",
+        "memory-crowding-out",
+        "cloud-backlog-rpo",
+        "ai-capex-financing",
+        "credit-spread"
+      ],
+      "issues": [
+        "2026-10-31",
+        "2026-11-01",
+        "2026-11-02",
+        "2026-11-03"
+      ]
+    },
+    {
+      "slug": "oil-shock-inflation-rates",
+      "title": "油價衝擊→通膨→利率：荷莫茲海峽如何影響科技股",
+      "kind": "概念",
+      "domains": [
+        "能源",
+        "國際政治",
+        "地緣經濟",
+        "經濟",
+        "金融"
+      ],
+      "summary": "海峽占全球石油消費約 21%；油價→通膨→升息；11/4 選後 Brent 跌 8.7% 到 94.62，主要是戰爭風險溢價消退",
+      "first_seen": "2026-10-31",
+      "last_updated": "2026-11-05",
+      "related": [
+        "free-cash-flow",
+        "ai-datacenter-capex",
+        "gpu-compute-pricing",
+        "australia-inflation-rba",
+        "monetary-policy-lag",
+        "australia-mortgage-cash-flow",
+        "real-policy-rate",
+        "geopolitical-risk-premium"
+      ],
+      "issues": [
+        "2026-10-31",
+        "2026-11-01",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05"
+      ]
+    },
+    {
+      "slug": "capex-lease-accounting",
+      "title": "資本支出的口徑：融資租賃與營業租賃",
+      "kind": "概念",
+      "domains": [
+        "商業",
+        "金融",
+        "雲端運算"
+      ],
+      "summary": "融資租賃算資本支出、營業租賃不算；Microsoft 改分類讓 2026 指引降 150 億美元",
+      "first_seen": "2026-10-31",
+      "last_updated": "2026-11-03",
+      "related": [
+        "free-cash-flow",
+        "ai-datacenter-capex",
+        "gpu-compute-pricing",
+        "australia-inflation-rba",
+        "ai-capex-financing"
+      ],
+      "issues": [
+        "2026-10-31",
+        "2026-11-03"
+      ]
+    },
+    {
+      "slug": "australia-inflation-rba",
+      "title": "澳洲通膨與澳洲央行利率：整體通膨與截尾平均",
+      "kind": "概念",
+      "domains": [
+        "經濟",
+        "金融",
+        "地緣經濟"
+      ],
+      "summary": "RBA 以截尾平均看趨勢；2026-11-03 六比三升到 4.85%（今年第五次、2008 年底以來最高），通膨 2027 年底才回到 3% 以下",
+      "first_seen": "2026-10-31",
+      "last_updated": "2026-11-05",
+      "related": [
+        "oil-shock-inflation-rates",
+        "ai-datacenter-capex",
+        "capex-lease-accounting",
+        "monetary-policy-lag",
+        "australia-mortgage-cash-flow",
+        "real-policy-rate",
+        "geopolitical-risk-premium"
+      ],
+      "issues": [
+        "2026-10-31",
+        "2026-11-01",
+        "2026-11-02",
+        "2026-11-04",
+        "2026-11-05"
+      ]
+    },
+    {
+      "slug": "memory-crowding-out",
+      "title": "記憶體排擠：AI 的 HBM 搶走 PC 與手機的記憶體產能",
+      "kind": "概念",
+      "domains": [
+        "半導體",
+        "硬體",
+        "AI",
+        "科技"
+      ],
+      "summary": "同容量 HBM 約需 DDR5 三倍晶圓；產能轉給 AI，PC 記憶體變貴，Intel Q4 指引低於預期",
+      "first_seen": "2026-11-01",
+      "last_updated": "2026-11-05",
+      "related": [
+        "ai-datacenter-capex",
+        "free-cash-flow",
+        "gpu-compute-pricing",
+        "cloud-backlog-rpo"
+      ],
+      "issues": [
+        "2026-11-01",
+        "2026-11-02",
+        "2026-11-05"
+      ]
+    },
+    {
+      "slug": "monetary-policy-lag",
+      "title": "貨幣政策時滯與前瞻指引",
+      "kind": "概念",
+      "domains": [
+        "經濟",
+        "金融"
+      ],
+      "summary": "升息要 9–24 個月才壓到物價；Fed 9 月升息後暫停，Warsh 不給前瞻指引",
+      "first_seen": "2026-11-01",
+      "last_updated": "2026-11-05",
+      "related": [
+        "oil-shock-inflation-rates",
+        "australia-inflation-rba",
+        "australia-mortgage-cash-flow",
+        "ai-capex-financing",
+        "credit-spread",
+        "real-policy-rate",
+        "geopolitical-risk-premium"
+      ],
+      "issues": [
+        "2026-11-01",
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-05"
+      ]
+    },
+    {
+      "slug": "cloud-backlog-rpo",
+      "title": "雲端積壓訂單（RPO）：已簽約、未認列的營收",
+      "kind": "概念",
+      "domains": [
+        "雲端運算",
+        "AI",
+        "金融"
+      ],
+      "summary": "三大雲端積壓訂單約 1.8 兆美元；只有一部分在 12–24 個月內變營收，現金先流出",
+      "first_seen": "2026-11-02",
+      "last_updated": "2026-11-03",
+      "related": [
+        "free-cash-flow",
+        "ai-datacenter-capex",
+        "memory-crowding-out",
+        "gpu-compute-pricing",
+        "ai-capex-financing"
+      ],
+      "issues": [
+        "2026-11-02",
+        "2026-11-03"
+      ]
+    },
+    {
+      "slug": "australia-mortgage-cash-flow",
+      "title": "澳洲房貸現金流管道：升息為何先打到房貸族",
+      "kind": "概念",
+      "domains": [
+        "經濟",
+        "金融"
+      ],
+      "summary": "澳洲多為浮動房貸、固定期約 2 年，升息 2–3 個月內月付就增加",
+      "first_seen": "2026-11-02",
+      "last_updated": "2026-11-04",
+      "related": [
+        "australia-inflation-rba",
+        "monetary-policy-lag",
+        "oil-shock-inflation-rates",
+        "real-policy-rate"
+      ],
+      "issues": [
+        "2026-11-02",
+        "2026-11-04"
+      ]
+    },
+    {
+      "slug": "ai-capex-financing",
+      "title": "AI 投資的外部融資：本業現金不夠時，錢從哪裡來",
+      "kind": "概念",
+      "domains": [
+        "AI",
+        "金融",
+        "雲端運算"
+      ],
+      "summary": "Oracle 設備支出是營業現金流的 1.6 倍，11/02 股債各發 100 億美元，新債殖利率 7.06–8.67%",
+      "first_seen": "2026-11-03",
+      "last_updated": "2026-11-03",
+      "related": [
+        "free-cash-flow",
+        "ai-datacenter-capex",
+        "cloud-backlog-rpo",
+        "capex-lease-accounting",
+        "credit-spread",
+        "monetary-policy-lag"
+      ],
+      "issues": [
+        "2026-11-03"
+      ]
+    },
+    {
+      "slug": "credit-spread",
+      "title": "信用利差：借錢的風險價格",
+      "kind": "概念",
+      "domains": [
+        "金融",
+        "債券"
+      ],
+      "summary": "公司債殖利率減同期美債；高收益債利差 3.26%（10/29），Oracle 7 年債 3.05 個百分點",
+      "first_seen": "2026-11-03",
+      "last_updated": "2026-11-05",
+      "related": [
+        "ai-capex-financing",
+        "monetary-policy-lag",
+        "free-cash-flow",
+        "geopolitical-risk-premium"
+      ],
+      "issues": [
+        "2026-11-03",
+        "2026-11-05"
+      ]
+    },
+    {
+      "slug": "real-policy-rate",
+      "title": "實質政策利率：名目利率扣掉通膨",
+      "kind": "概念",
+      "domains": [
+        "經濟",
+        "金融"
+      ],
+      "summary": "政策利率減通膨才是真實負擔；RBA 4.85% 減截尾 3.7% 約 1.15，低於 2008（3.75）與 2010（2.25）升息高點",
+      "first_seen": "2026-11-04",
+      "last_updated": "2026-11-04",
+      "related": [
+        "australia-inflation-rba",
+        "monetary-policy-lag",
+        "australia-mortgage-cash-flow",
+        "oil-shock-inflation-rates"
+      ],
+      "issues": [
+        "2026-11-04"
+      ]
+    },
+    {
+      "slug": "geopolitical-risk-premium",
+      "title": "地緣政治風險溢價：油價裡「怕斷貨」的那一段",
+      "kind": "概念",
+      "domains": [
+        "能源",
+        "國際政治",
+        "金融"
+      ],
+      "summary": "風險溢價≈現價−只看供需的價格；2026 年 Brent 由戰前 71 漲到 138、跌回 69、再到 131，11/4 選後一天跌 8.7%",
+      "first_seen": "2026-11-05",
+      "last_updated": "2026-11-05",
+      "related": [
+        "oil-shock-inflation-rates",
+        "monetary-policy-lag",
+        "credit-spread",
+        "australia-inflation-rba"
+      ],
+      "issues": [
+        "2026-11-05"
+      ]
+    }
+  ]
 }

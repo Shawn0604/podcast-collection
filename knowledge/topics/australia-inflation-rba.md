@@ -4,8 +4,8 @@ title: 澳洲通膨與澳洲央行利率：整體通膨與截尾平均
 kind: 概念
 domains: [經濟, 金融, 地緣經濟]
 first_seen: 2026-10-31
-last_updated: 2026-11-04
-related: [oil-shock-inflation-rates, ai-datacenter-capex, capex-lease-accounting, monetary-policy-lag, australia-mortgage-cash-flow, real-policy-rate]
+last_updated: 2026-11-05
+related: [oil-shock-inflation-rates, ai-datacenter-capex, capex-lease-accounting, monetary-policy-lag, australia-mortgage-cash-flow, real-policy-rate, geopolitical-risk-premium]
 ---
 
 # 澳洲通膨與澳洲央行利率
@@ -35,6 +35,8 @@ related: [oil-shock-inflation-rates, ai-datacenter-capex, capex-lease-accounting
 - [[capex-lease-accounting]]：兩者都是換口徑看數字：央行去掉汽油用截尾平均看趨勢，投資人要把營業租賃加回才能比較各家資本支出（推論，週複習 2026-11-01）
 - [[monetary-policy-lag]]：RBA 自己的模型估升息效果高峰在 1–2 年後，解釋為何連升四次通膨仍偏高（推論，2026-11-01）。
 
+- [[geopolitical-risk-premium]]：RBA 年底通膨預測含能源假設，油價溢價消退可能讓預測偏高（2026-11-05）。
+
 ## 待釐清
 - （2026-10-31 v4 已解決）2026 年升息次數：確認為四次 [S6]，與 CommBank 一致 [S5]。舊說法引用 OrbitRemit 決議表「2–8 月停在 4.35%」有誤：該頁內文寫「今年第四次升息」，與自己的表格矛盾 [S4]。尚未用 RBA 官網原始決議逐一核對。
 - CommBank 文中截尾平均寫 3.7%，統計局月度數字 3.6%，可能是季度／月度口徑差異，未查證。
@@ -56,3 +58,4 @@ related: [oil-shock-inflation-rates, ai-datacenter-capex, capex-lease-accounting
 - 2026-11-01：新增與 monetary-policy-lag 的雙向關聯（來自 issues/2026-11-01）
 - 2026-11-02：11/3 決議前瞻：CommBank 預期 4.85%（第五次），市場定價八到九成；截尾平均 3.6%（統計局月度）與 3.7%（季度口徑）差異確認為口徑不同；新增與 australia-mortgage-cash-flow 的關聯（來自 issues/2026-11-02）
 - 2026-11-04：11/3 決議結果：4.85%、六比三；新預測；待釐清「11 月 3 日決議結果」已解決；新增與 real-policy-rate 的關聯（來自 issues/2026-11-04）
+- 2026-11-05：新增與 geopolitical-risk-premium 的關聯；下次觀察 11/18 薪資價格指數、11/25 10 月 CPI（ABS 行事曆）（來自 issues/2026-11-05）

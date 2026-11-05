@@ -4,8 +4,8 @@ title: 貨幣政策時滯與前瞻指引：為什麼央行升息後會先停一�
 kind: 概念
 domains: [經濟, 金融]
 first_seen: 2026-11-01
-last_updated: 2026-11-04
-related: [oil-shock-inflation-rates, australia-inflation-rba, australia-mortgage-cash-flow, ai-capex-financing, credit-spread, real-policy-rate]
+last_updated: 2026-11-05
+related: [oil-shock-inflation-rates, australia-inflation-rba, australia-mortgage-cash-flow, ai-capex-financing, credit-spread, real-policy-rate, geopolitical-risk-premium]
 ---
 
 # 貨幣政策時滯與前瞻指引
@@ -40,6 +40,8 @@ related: [oil-shock-inflation-rates, australia-inflation-rba, australia-mortgage
 - [[oil-shock-inflation-rates]]：油價推高整體通膨，央行要判斷是否擴散到核心；時滯讓判斷更難。
 - [[australia-inflation-rba]]：RBA 2026 年升息四次仍未壓下通膨，與效果 1–2 年才到高峰一致（推論）。
 
+- [[geopolitical-risk-premium]]：油價溢價消退要數月才進 CPI，央行看的是之後的物價（2026-11-05）。
+
 ## 待釐清
 - Fed 官方聲明與記者會逐字稿本次未能直接打開，聲明措辭來自 404K Research 轉述，待核對 federalreserve.gov。
 
@@ -56,3 +58,4 @@ related: [oil-shock-inflation-rates, australia-inflation-rba, australia-mortgage
 - 2026-11-02：補充最快的一段：澳洲浮動房貸月付 2–3 個月內反映升息（RBA SMP 2023 Box A）；新增與 australia-mortgage-cash-flow 的關聯（來自 issues/2026-11-02）
 - 2026-11-03：新關聯 ai-capex-financing、credit-spread（Fed 利率決定公司發債的基準美債殖利率；來自 issues/2026-11-03）
 - 2026-11-04：RBA 12–18 個月的說法；新增與 real-policy-rate 的關聯（來自 issues/2026-11-04）
+- 2026-11-05：新增與 geopolitical-risk-premium 的關聯（油價回落到 CPI 的時間差）（來自 issues/2026-11-05）
