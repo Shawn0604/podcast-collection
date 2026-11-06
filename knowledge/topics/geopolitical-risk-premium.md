@@ -4,8 +4,8 @@ title: 地緣政治風險溢價：油價裡「怕斷貨」的那一段
 kind: 概念
 domains: [能源, 國際政治, 金融]
 first_seen: 2026-11-05
-last_updated: 2026-11-05
-related: [oil-shock-inflation-rates, monetary-policy-lag, credit-spread, australia-inflation-rba]
+last_updated: 2026-11-06
+related: [oil-shock-inflation-rates, monetary-policy-lag, credit-spread, australia-inflation-rba, data-center-politics]
 ---
 
 # 地緣政治風險溢價
@@ -59,3 +59,4 @@ related: [oil-shock-inflation-rates, monetary-policy-lag, credit-spread, austral
 
 ## 更新紀錄
 - 2026-11-05：新建（來自 issues/2026-11-05）
+- 2026-11-06：11/5 油價反彈 3–4%（荷莫茲油輪起火消息未證實），溢價一天跌、一天回；同一套「政治事件→預期→價格」邏輯用在資料中心股；新關聯 data-center-politics（來自 issues/2026-11-06）

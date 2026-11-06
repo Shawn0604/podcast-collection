@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-05",
+  "updated": "2026-11-06",
   "topics": [
     {
       "slug": "ai-datacenter-capex",
@@ -11,9 +11,9 @@
         "能源",
         "雲端運算"
       ],
-      "summary": "1GW 機房要數百億美元；大廠 capex 超過營業現金流，SK hynix HBM 售完到 2029；Oracle 近 12 個月 757 億，是營業現金流 1.6 倍；AMD 2026Q3 資料中心營收 85 億美元、年增 97%",
+      "summary": "1GW 機房要數百億美元；大廠 capex 超過營業現金流，SK hynix HBM 售完到 2029；Oracle 近 12 個月 757 億，是營業現金流 1.6 倍；AMD 2026Q3 資料中心營收 85 億美元、年增 97%；11/6 選後州級暫停令風險，UBS 估 2028 年約 30% 新增容量受影響",
       "first_seen": "2026-10-29",
-      "last_updated": "2026-11-04",
+      "last_updated": "2026-11-06",
       "related": [
         "gpu-compute-pricing",
         "free-cash-flow",
@@ -24,7 +24,8 @@
         "australia-inflation-rba",
         "memory-crowding-out",
         "cloud-backlog-rpo",
-        "ai-capex-financing"
+        "ai-capex-financing",
+        "data-center-politics"
       ],
       "issues": [
         "2026-10-29",
@@ -33,7 +34,8 @@
         "2026-11-01",
         "2026-11-02",
         "2026-11-03",
-        "2026-11-04"
+        "2026-11-04",
+        "2026-11-06"
       ]
     },
     {
@@ -234,17 +236,19 @@
       ],
       "summary": "同容量 HBM 約需 DDR5 三倍晶圓；產能轉給 AI，PC 記憶體變貴，Intel Q4 指引低於預期",
       "first_seen": "2026-11-01",
-      "last_updated": "2026-11-05",
+      "last_updated": "2026-11-06",
       "related": [
         "ai-datacenter-capex",
         "free-cash-flow",
         "gpu-compute-pricing",
-        "cloud-backlog-rpo"
+        "cloud-backlog-rpo",
+        "data-center-politics"
       ],
       "issues": [
         "2026-11-01",
         "2026-11-02",
-        "2026-11-05"
+        "2026-11-05",
+        "2026-11-06"
       ]
     },
     {
@@ -332,17 +336,19 @@
       ],
       "summary": "Oracle 設備支出是營業現金流的 1.6 倍，11/02 股債各發 100 億美元，新債殖利率 7.06–8.67%",
       "first_seen": "2026-11-03",
-      "last_updated": "2026-11-03",
+      "last_updated": "2026-11-06",
       "related": [
         "free-cash-flow",
         "ai-datacenter-capex",
         "cloud-backlog-rpo",
         "capex-lease-accounting",
         "credit-spread",
-        "monetary-policy-lag"
+        "monetary-policy-lag",
+        "data-center-politics"
       ],
       "issues": [
-        "2026-11-03"
+        "2026-11-03",
+        "2026-11-06"
       ]
     },
     {
@@ -399,15 +405,59 @@
       ],
       "summary": "風險溢價≈現價−只看供需的價格；2026 年 Brent 由戰前 71 漲到 138、跌回 69、再到 131，11/4 選後一天跌 8.7%",
       "first_seen": "2026-11-05",
-      "last_updated": "2026-11-05",
+      "last_updated": "2026-11-06",
       "related": [
         "oil-shock-inflation-rates",
         "monetary-policy-lag",
         "credit-spread",
-        "australia-inflation-rba"
+        "australia-inflation-rba",
+        "data-center-politics"
       ],
       "issues": [
-        "2026-11-05"
+        "2026-11-05",
+        "2026-11-06"
+      ]
+    },
+    {
+      "slug": "data-center-politics",
+      "title": "資料中心政策風險：州級審批、電價與暫停令",
+      "kind": "產業",
+      "domains": [
+        "AI",
+        "半導體",
+        "能源",
+        "美國政治"
+      ],
+      "summary": "選後德州等州主張暫停資料中心，11/5 費半一天跌 12.25%；UBS 估 2028 年約 30% 新增容量有風險，但雲端設備支出仍是一年前 1.87 倍",
+      "first_seen": "2026-11-06",
+      "last_updated": "2026-11-06",
+      "related": [
+        "ai-datacenter-capex",
+        "ai-capex-financing",
+        "memory-crowding-out",
+        "geopolitical-risk-premium",
+        "drawdown-correction"
+      ],
+      "issues": [
+        "2026-11-06"
+      ]
+    },
+    {
+      "slug": "drawdown-correction",
+      "title": "回撤與修正：用「距前高」比較市場壓力",
+      "kind": "概念",
+      "domains": [
+        "股票市場",
+        "金融"
+      ],
+      "summary": "回撤＝現價÷前高−1；−10% 修正、−20% 熊市；Nasdaq 11/5 −11.9%，2022 年最深 −33%",
+      "first_seen": "2026-11-06",
+      "last_updated": "2026-11-06",
+      "related": [
+        "data-center-politics"
+      ],
+      "issues": [
+        "2026-11-06"
       ]
     }
   ]

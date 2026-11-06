@@ -4,8 +4,8 @@ title: AI 資料中心建置成本與資本支出
 kind: 概念
 domains: [AI, 半導體, 能源, 雲端運算]
 first_seen: 2026-10-29
-last_updated: 2026-11-04
-related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflation-rates, enterprise-ai-diffusion, capex-lease-accounting, australia-inflation-rba, memory-crowding-out, cloud-backlog-rpo, ai-capex-financing]
+last_updated: 2026-11-06
+related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflation-rates, enterprise-ai-diffusion, capex-lease-accounting, australia-inflation-rba, memory-crowding-out, cloud-backlog-rpo, ai-capex-financing, data-center-politics]
 ---
 
 # AI 資料中心建置成本與資本支出
@@ -49,6 +49,7 @@ related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflatio
 - [[memory-crowding-out]]：HBM 需求吃掉一般 DRAM 產能，資料中心建置的成本有一部分轉到 PC 與手機（2026-11-01）。
 
 ## 待釐清
+- （2026-11-06）州級資料中心暫停令是否成真，見 [[data-center-politics]]。
 - Altman 的 $70B 是五年 TCO，Patel $60B 是建置成本，口徑不同，不能直接比。
 - 各家 capex 是否含融資租賃，口徑不一。
 
@@ -72,3 +73,4 @@ related: [gpu-compute-pricing, free-cash-flow, anthropic-ipo, oil-shock-inflatio
 - 2026-11-02：三大雲端積壓訂單合計約 1.8 兆美元；台灣 Q3 投資年增 26.36%、半導體設備進口 +35.66%（中央社）；新增與 cloud-backlog-rpo 的關聯（來自 issues/2026-11-02）
 - 2026-11-03：新增 Oracle 設備支出與外部融資；新關聯 ai-capex-financing（來自 issues/2026-11-03）
 - 2026-11-04：AMD 第三季資料中心營收與第四季指引（來自 issues/2026-11-04）
+- 2026-11-06：選後資料中心政策風險：UBS 估 2028 年約 30% 新增容量有風險；四大雲端近 12 月設備支出 6,153 億，是一年前 1.87 倍；新關聯 data-center-politics（來自 issues/2026-11-06）

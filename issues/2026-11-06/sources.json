@@ -1,0 +1,341 @@
+{
+ "date": "2026-11-06",
+ "sources": [
+  {
+   "title": "Nasdaq 綜合指數（NASDAQCOM）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-05",
+   "url": "https://fred.stlouisfed.org/series/NASDAQCOM",
+   "type": "官方",
+   "supports": "表 1、圖 2、表 5",
+   "verified": "data.js",
+   "id": 1
+  },
+  {
+   "title": "S&P 500 指數（SP500）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-05",
+   "url": "https://fred.stlouisfed.org/series/SP500",
+   "type": "官方",
+   "supports": "表 1",
+   "verified": "data.js",
+   "id": 2
+  },
+  {
+   "title": "VIX 波動率指數（VIXCLS）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-05",
+   "url": "https://fred.stlouisfed.org/series/VIXCLS",
+   "type": "官方",
+   "supports": "表 1、圖 1、表 5、表 8",
+   "verified": "data.js",
+   "id": 3
+  },
+  {
+   "title": "美國 10 年期公債殖利率（DGS10）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-05",
+   "url": "https://fred.stlouisfed.org/series/DGS10",
+   "type": "官方",
+   "supports": "表 1、表 5",
+   "verified": "data.js",
+   "id": 4
+  },
+  {
+   "title": "美國 2 年期公債殖利率（DGS2）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-05",
+   "url": "https://fred.stlouisfed.org/series/DGS2",
+   "type": "官方",
+   "supports": "表 1",
+   "verified": "data.js",
+   "id": 5
+  },
+  {
+   "title": "Fed 政策利率上限（DFEDTARU）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-05",
+   "url": "https://fred.stlouisfed.org/series/DFEDTARU",
+   "type": "官方",
+   "supports": "表 1、表 5",
+   "verified": "data.js",
+   "id": 6
+  },
+  {
+   "title": "高收益債利差（BAMLH0A0HYM2）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-05",
+   "url": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2",
+   "type": "官方",
+   "supports": "表 1",
+   "verified": "data.js",
+   "id": 7
+  },
+  {
+   "title": "Brent 原油現貨（DCOILBRENTEU）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-05",
+   "url": "https://fred.stlouisfed.org/series/DCOILBRENTEU",
+   "type": "官方",
+   "supports": "表 1",
+   "verified": "data.js",
+   "id": 8
+  },
+  {
+   "title": "美元兌新台幣（DEXTAUS）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-05",
+   "url": "https://fred.stlouisfed.org/series/DEXTAUS",
+   "type": "官方",
+   "supports": "表 1",
+   "verified": "data.js",
+   "id": 9
+  },
+  {
+   "title": "澳幣兌美元（DEXUSAL）",
+   "publisher": "FRED, Federal Reserve Bank of St. Louis",
+   "date": "2026-11-05",
+   "url": "https://fred.stlouisfed.org/series/DEXUSAL",
+   "type": "官方",
+   "supports": "表 1",
+   "verified": "data.js",
+   "id": 10
+  },
+  {
+   "title": "Amazon 2026 年第三季 10-Q（設備支出）",
+   "publisher": "Amazon／SEC EDGAR",
+   "date": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/",
+   "type": "官方",
+   "supports": "圖 3、封面指標卡、表 8",
+   "verified": "data.js",
+   "id": 11
+  },
+  {
+   "title": "Microsoft 2026 年第三季 10-Q（設備支出）",
+   "publisher": "Microsoft／SEC EDGAR",
+   "date": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/",
+   "type": "官方",
+   "supports": "圖 3、封面指標卡、表 8",
+   "verified": "data.js",
+   "id": 12
+  },
+  {
+   "title": "Alphabet 2026 年第三季 10-Q（設備支出）",
+   "publisher": "Alphabet／SEC EDGAR",
+   "date": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/",
+   "type": "官方",
+   "supports": "圖 3、封面指標卡、表 8",
+   "verified": "data.js",
+   "id": 13
+  },
+  {
+   "title": "Meta 2026 年第三季 10-Q（設備支出）",
+   "publisher": "Meta／SEC EDGAR",
+   "date": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/",
+   "type": "官方",
+   "supports": "圖 3、封面指標卡、表 8",
+   "verified": "data.js",
+   "id": 14
+  },
+  {
+   "title": "Stock market today: Dow plunges 1,800 points, Nasdaq enters correction in AI trade meltdown",
+   "publisher": "Yahoo Finance",
+   "date": "2026-11-05",
+   "url": "https://finance.yahoo.com/markets/live/stock-market-today-thursday-november-5-dow-sp-500-nasdaq-plunge-chip-stocks-melt-down-193726491.html",
+   "type": "新聞",
+   "supports": "封面指標卡（Nasdaq、VIX、費半）、第 2 頁 11/5 收盤、表 2、表 4、圖 2 最後一點",
+   "verified": "webfetch",
+   "id": 15
+  },
+  {
+   "title": "Stocks plunge as Dem midterm sweep fuels AI regulatory concerns",
+   "publisher": "Fox Business",
+   "date": "2026-11-05",
+   "url": "https://www.foxbusiness.com/markets/stocks-nov-5-2026",
+   "type": "新聞",
+   "supports": "Nasdaq 進入修正、Nvidia −9.26%、表 6 新雲與 Meta、Rochlitz 與 Ellerbroek 引述",
+   "verified": "webfetch",
+   "id": 16
+  },
+  {
+   "title": "The Stock Market Today Live, November 5, 2026",
+   "publisher": "StockTitan",
+   "date": "2026-11-05",
+   "url": "https://www.stocktitan.net/articles/stock-market-today-live-november-5-2026",
+   "type": "新聞",
+   "supports": "表 4 個股收盤、表 2 FedWatch、英格蘭銀行 8 比 1",
+   "verified": "webfetch",
+   "id": 17
+  },
+  {
+   "title": "Trading Day: A November 5 market bonfire（Reuters, Jamie McGeever）",
+   "publisher": "Reuters（Investing.com 轉載）",
+   "date": "2026-11-05",
+   "url": "https://ca.investing.com/news/economy-news/trading-day-a-november-5-market-bonfire-4936524",
+   "type": "新聞",
+   "supports": "英格蘭銀行三年來首次升息、Fed 升息延到 3 月、短天期殖利率 −12 基點、油價 +3–4%、就業預估、澳幣 −1%",
+   "verified": "webfetch",
+   "id": 18
+  },
+  {
+   "title": "Gathering AI storm clouds doom tech stocks to darkest day in a year（Reuters）",
+   "publisher": "Korea Times",
+   "date": "2026-11-06",
+   "url": "https://www.koreatimes.co.kr/world/20261106/gathering-ai-storm-clouds-doom-tech-stocks-to-darkest-day-in-a-year",
+   "type": "新聞",
+   "supports": "UBS 2028 年約 30% 新增容量有風險",
+   "verified": "webfetch",
+   "id": 19
+  },
+  {
+   "title": "Bloomberg 報導：州長選舉讓資料中心暫停令成為選項（Insurance Journal 轉載）",
+   "publisher": "Insurance Journal",
+   "date": "2026-11-05",
+   "url": "https://www.insurancejournal.com/news/southcentral/2026/11/05/891726.htm",
+   "type": "新聞",
+   "supports": "Hinojosa 暫停主張、Jefferies、SemiAnalysis 德州近 30%、Acton、Bottoms、Cantrill",
+   "verified": "webfetch",
+   "id": 20
+  },
+  {
+   "title": "首爾經濟日報：前所未見的 AI 恐慌賣壓襲擊華爾街",
+   "publisher": "Seoul Economic Daily",
+   "date": "2026-11-06",
+   "url": "https://en.sedaily.com/international/2026/11/06/unprecedented-ai-panic-selling-hits-wall-street-after",
+   "type": "新聞",
+   "supports": "費半 9,011.14、−12.25%、2020/3/16 以來最大、高盛 45%",
+   "verified": "webfetch",
+   "id": 21
+  },
+  {
+   "title": "Goldman sees US data center growth intact despite opposition（Reuters）",
+   "publisher": "The Star",
+   "date": "2026-10-05",
+   "url": "https://www.thestar.com.my/tech/tech-news/2026/10/05/goldman-sees-us-data-center-growth-intact-despite-opposition",
+   "type": "新聞",
+   "supports": "Reuters/Ipsos 14%、高盛 2027 年前景大致不變",
+   "verified": "webfetch",
+   "id": 22
+  },
+  {
+   "title": "Short-Term Energy Outlook: Electricity, Coal and Renewables",
+   "publisher": "U.S. Energy Information Administration",
+   "date": "2026-10-06",
+   "url": "https://www.eia.gov/outlooks/steo/report/elec_coal_renew.php",
+   "type": "官方",
+   "supports": "住宅電價 16.5／17.3／18.2 美分",
+   "verified": "webfetch",
+   "id": 23
+  },
+  {
+   "title": "Short-Term Energy Outlook（下次發布 2026-11-10）",
+   "publisher": "U.S. Energy Information Administration",
+   "date": "2026-10-06",
+   "url": "https://www.eia.gov/outlooks/steo/",
+   "type": "官方",
+   "supports": "表 9 行事曆 11/10",
+   "verified": "webfetch（11/05 期確認）",
+   "id": 24
+  },
+  {
+   "title": "ABS Release calendar: Economy, November 2026",
+   "publisher": "Australian Bureau of Statistics",
+   "date": "2026-11-05",
+   "url": "https://www.abs.gov.au/release-calendar/future-releases/202611/rcc_economy",
+   "type": "官方",
+   "supports": "表 9 行事曆 11/18、11/25",
+   "verified": "webfetch（11/05 期確認）",
+   "id": 25
+  },
+  {
+   "title": "Taipei Times 11/6 台股收盤報導",
+   "publisher": "Taipei Times",
+   "date": "2026-11-06",
+   "url": "https://www.taipeitimes.com/News/biz/archives/2026/11/06/2003867229",
+   "type": "新聞",
+   "supports": "表 3 台股 41,574.72、−1,374.19 點",
+   "verified": "webfetch",
+   "id": 26
+  },
+  {
+   "title": "Taiwan weighted falls 3.20% to 41,574.72（中央社）",
+   "publisher": "ad-hoc-news",
+   "date": "2026-11-05",
+   "url": "https://www.ad-hoc-news.de/boerse/news/marktberichte/taiwan-weighted-falls-3-20-prozent-to-41-574-72-as-ai-concerns-hit-tech-shares/70465865",
+   "type": "新聞",
+   "supports": "台股收盤第二來源、台積電 −0.88% 到 2,240 元",
+   "verified": "webfetch",
+   "id": 27
+  },
+  {
+   "title": "TSMC sinks 10%, UMC down",
+   "publisher": "Yahoo Finance",
+   "date": "2026-11-05",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/tsmc-sinks-10-umc-down-182304636.html",
+   "type": "新聞",
+   "supports": "台積電 ADR 盤中 −9.19%",
+   "verified": "webfetch",
+   "id": 28
+  },
+  {
+   "title": "Global Stock Markets Today: November 5, 2026（AP）",
+   "publisher": "STL.News",
+   "date": "2026-11-05",
+   "url": "https://www.stl.news/global-stock-markets-today-november-5-2026/",
+   "type": "新聞",
+   "supports": "表 3 KOSPI、日經、恒生、ASX；SK 海力士、Advantest",
+   "verified": "webfetch",
+   "id": 29
+  },
+  {
+   "title": "What Drives the Market: Top Morning News (November 5, 2026)",
+   "publisher": "XTB",
+   "date": "2026-11-05",
+   "url": "https://www.xtb.com/cy/market-analysis/news-and-research/what-drives-the-market-top-morning-news-november-5-2026",
+   "type": "專家分析",
+   "supports": "英格蘭銀行會前預期、荷莫茲油輪消息、Arm 財報",
+   "verified": "webfetch",
+   "id": 30
+  },
+  {
+   "title": "Fattail：英格蘭銀行升息到 4% 的決議整理",
+   "publisher": "Fattail",
+   "date": "2026-11-05",
+   "url": "https://fattail.ai/boe-hike-4pct-inflation-peak/",
+   "type": "專家分析",
+   "supports": "Mann 主張 2 碼、英國 9 月 CPI 3.5%、明年年中約 5%",
+   "verified": "webfetch",
+   "id": 31
+  }
+ ],
+ "reading": [
+  {
+   "level": "入門",
+   "title": "Stocks plunge as Dem midterm sweep fuels AI regulatory concerns",
+   "publisher": "Fox Business",
+   "url": "https://www.foxbusiness.com/markets/stocks-nov-5-2026",
+   "why": "一篇看懂 11/5 發生什麼、市場怎麼解讀選舉與資料中心",
+   "verified": "webfetch"
+  },
+  {
+   "level": "深入",
+   "title": "Bloomberg 報導：州長選舉讓資料中心暫停令成為選項（Insurance Journal 轉載）",
+   "publisher": "Insurance Journal",
+   "url": "https://www.insurancejournal.com/news/southcentral/2026/11/05/891726.htm",
+   "why": "各州候選人對資料中心的具體主張，以及 Jefferies 的州級風險分級",
+   "verified": "webfetch"
+  },
+  {
+   "level": "產業",
+   "title": "Goldman sees US data center growth intact despite opposition（Reuters）",
+   "publisher": "The Star",
+   "url": "https://www.thestar.com.my/tech/tech-news/2026/10/05/goldman-sees-us-data-center-growth-intact-despite-opposition",
+   "why": "選前高盛對美國資料中心容量與用電成長的預估，可和選後對照",
+   "verified": "webfetch"
+  }
+ ]
+}

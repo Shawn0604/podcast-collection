@@ -4,8 +4,8 @@ title: AI 投資的外部融資：本業現金不夠時，錢從哪裡來
 kind: 概念
 domains: [AI, 金融, 雲端運算]
 first_seen: 2026-11-03
-last_updated: 2026-11-03
-related: [free-cash-flow, ai-datacenter-capex, cloud-backlog-rpo, capex-lease-accounting, credit-spread, monetary-policy-lag]
+last_updated: 2026-11-06
+related: [free-cash-flow, ai-datacenter-capex, cloud-backlog-rpo, capex-lease-accounting, credit-spread, monetary-policy-lag, data-center-politics]
 ---
 
 # AI 投資的外部融資
@@ -69,3 +69,4 @@ AI 機房的設備支出超過本業現金時，缺口要靠發債、發股或�
 
 ## 更新紀錄
 - 2026-11-03：新建（來自 issues/2026-11-03，深度研究）
+- 2026-11-06：11/5 新雲（IREN、Nebius、Applied Digital）各跌逾 14%，容量延後最傷靠外部融資的公司；新關聯 data-center-politics（來自 issues/2026-11-06）
