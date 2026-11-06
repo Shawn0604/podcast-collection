@@ -2,26 +2,39 @@
 
 兩個 Claude 雲端排程（claude.ai routine），都掛著這個 repo 當來源。排程本身的指令只有一句：「git pull 後照 `routine/*.txt` 執行」。**要改內容，直接改這個資料夾裡的 txt 並 push 就好**，不用動排程設定。
 
-| | 每日精選（v7） | 每週複習（2026-11-06 起暫停） |
+整體架構、圖與操作說明見根目錄的 [README.md](../README.md)。這裡只記排程本身。
+
+| | 每日（早上五分鐘） | 測試 | 每週複習 |
+|---|---|---|---|
+| 狀態 | 啟用 | 平常停用 | 2026-11-06 起暫停 |
+| 指令 | [prompt.txt](prompt.txt)＋[sources.md](sources.md) | [test-prompt.txt](test-prompt.txt)（覆寫 prompt.txt 的部分規則） | [weekly-prompt.txt](weekly-prompt.txt) |
+| ID | `trig_01SWDjN5zW9Jxp8MiEWVJ7sr` | `trig_01KXuvUKsoAtjTr32Z9Cx1Sj` | `trig_01XcUUwtbjTuTw71mihKzngt` |
+| 時間 | 每天台北 08:00（cron `0 0 * * *` UTC） | 手動執行 | 每週日台北 07:00（cron `0 23 * * 6` UTC） |
+| 分支 | `main` | `v7-test` | `main` |
+| 產出 | `issues/DATE/` | `test/DATE-v7/`＋`RUN-NOTES.md` | `weekly/DATE/` |
+| 寄信 | v7：routine 自己用 Gmail 寄給 Shawn<br/>v7.1：不寄，Apps Script 08:45 依訂閱者組信寄出 | 不寄 | Apps Script（已停） |
+| 模型 | `claude-opus-5-5` | 同左 | 同左 |
+| 工具 | Bash、Read、Write、Edit、Glob、Grep、WebSearch、WebFetch、Gmail；**`disallowed_tools`: Agent、Task** | 同左 | Bash、Read、Write、Edit、Glob、Grep、WebSearch、WebFetch |
+
+排程管理頁：claude.ai → Code → Routines。排程的指令只有一句「git pull 後照 `routine/*.txt` 執行」，**要改內容，改這個資料夾的檔案並 push 就好**，不用動排程設定。
+
+## 雲端排程的限制（實測）
+
+| 限制 | 影響 | 對策 |
 |---|---|---|
-| 指令 | [prompt.txt](prompt.txt)＋[sources.md](sources.md) | [weekly-prompt.txt](weekly-prompt.txt) |
-| 時間 | 每天台北 08:00（cron `0 0 * * *` UTC） | 每週日台北 07:00（cron `0 23 * * 6` UTC） |
-| 產出 | `issues/DATE/` | `weekly/DATE/` |
-| 寄信 | routine 自己用 Gmail 寄「📬 MM/DD｜…」HTML 信 | Apps Script 週日寄「📚 週複習 MM/DD｜…」 |
-| 模型 | `claude-opus-5-5` | `claude-opus-5-5` |
-| 工具 | Bash、Read、Write、Edit、Glob、Grep、WebSearch、WebFetch、Gmail；停用 Agent | Bash、Read、Write、Edit、Glob、Grep、WebSearch、WebFetch |
+| WebFetch 只能打開「這次 WebSearch 結果裡出現過」的網址；其他網址會跳出沒人能回答的權限確認，約 5 分鐘後逾時（`PROVENANCE_REQUIRED`） | 不能直接打開 sources.md 裡的網址、YouTube 頁面，也不能跟著轉址 | 影音由 GitHub Actions 先抓成 `data/latest/media.json`；新聞一律先搜尋再打開；遇到 REDIRECT 換來源 |
+| 子代理（Agent）的 WebFetch 一樣會卡住 | 整個執行停住 | 排程設定 `disallowed_tools: ["Agent","Task"]` |
+| 沙箱連不到 FRED、SEC | 抓不到官方數據 | GitHub Actions 07:30 存快照，`tool/data.js` 自動讀快照 |
+| FRED 常落後 1–2 個交易日 | 市場數字不是最新 | 表下註明每列的資料日 |
 
-排程 ID 與管理頁：claude.ai → Code → Routines。
+## 每期產出（v7.1）
 
-## 每日精選 v7（2026-11-07 起）
-
-形式模仿 Abnormal Returns（每天挑選、分類列連結）與 TLDR（每則標題＋2–3 句＋長度，讀者自己決定要不要點）。不做 PDF。
-
-1. 台北 07:30 GitHub Actions（`.github/workflows/data.yml`）：`tool/fetch_data.js` 抓 FRED／SEC，`tool/fetch_media.js` 照 `sources.md` 的 Podcast RSS 抓最近 96 小時的新集數，存到 `data/latest/`。
-2. 台北 08:00 routine：讀 `data/latest/media.json`，WebSearch＋WebFetch 找新聞與文章，照 `tool/digest-template.html` 寫信，Gmail 寄出，`issues/DATE/`（digest.html、summary.json、sources.json）與 `state/covered.json` 推上 main。
-
-要改內容只改 `prompt.txt`；要加減節目只改 `sources.md`。
-雲端 routine 的 WebFetch 只能打開這次搜尋結果裡出現過的網址，其他網址會卡在權限確認、約 5 分鐘後逾時，所以影音來源由 Actions 先抓好。
+| 檔案 | 內容 |
+|---|---|
+| `sections.json` | Apps Script 組信用：`subject`、`sections.<key>.{title,html}`、`text.<key>` |
+| `digest.html` | 全部區塊串成的完整一封信（存檔） |
+| `summary.json` | 主旨、標題、3 件事、則數、備註 |
+| `sources.json` | 每則的區塊、類型、來源、網址、長度、怎麼確認的（webfetch／media.json） |
 
 以下 v6 的說明保留給舊期參考。
 
