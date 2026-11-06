@@ -12,6 +12,8 @@ on:
       - tool/data-series.json
       - tool/fetch_data.js
       - tool/data.js
+      - tool/fetch_media.js
+      - routine/sources.md
       - .github/workflows/data.yml
 
 permissions:
@@ -32,6 +34,10 @@ jobs:
           node-version: '22'
       - name: Fetch official series
         run: node tool/fetch_data.js
+      # Podcast RSS 的新集數（清單在 routine/sources.md）；失敗不影響官方資料
+      - name: Fetch podcast episodes
+        continue-on-error: true
+        run: node tool/fetch_media.js
       - name: Commit snapshot
         run: |
           git config user.name "data-snapshot[bot]"

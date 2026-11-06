@@ -1,11 +1,9 @@
-這是 v6 每日市場研究的「測試執行」。所有規則照 routine/prompt.txt，但以下幾點覆寫它：
+這是 v7 每日精選的「測試執行」。所有規則照 routine/prompt.txt，但以下幾點覆寫它：
 
-- 工作分支是 v6-test：git fetch origin && git checkout v6-test && git pull。絕不 checkout、merge 或 push main。
-- 產出放 test/DATE-r3/（DATE 是今天，r3 代表第三次測試；取代 prompt.txt 裡所有的 issues/DATE/）。檢查改用：node 〈repo〉/tool/check_issue.js 〈repo〉 test/DATE-r3 --online。
-- 這次重點測試標竿研究採用的三項改動（見 writing-guide.md §0.4、§0.6 與 tool/issue-template-v6.html）：① 圖表 .src 的「定義」欄：每個有「本報計算」的圖表都寫出算式；② 深度研究的「歷史對照」表：同一組官方指標比較 2–3 個過去時點與今天，最後一列寫「這次不同」；③ 封面「接下來要看」2–3 項，和最後一頁行事曆一致。深度研究請選一個需要用到快照裡 FRED 或 SEC 歷史資料的主題，並避開 test/ 與 issues/ 已寫過的主題（雲端資本支出、荷莫茲油價溢價、長期利率與期限溢價）。
-- 知識庫（knowledge/）與 state/ 的更新照常做，但只 commit 到 v6-test。
-- 沒有 09:30 的時限，但仍照 prompt.txt 第 1 節的時間分配走。
-- 不寄任何信，成功或失敗都不寄。
-- 另外寫 test/DATE-r3/RUN-NOTES.md，記下：各階段實際耗時；快照有沒有涵蓋你需要的系列、哪些要靠後備；make_pdf --strict 與 check_issue.js 的最後輸出；遇到的問題；具體改進建議；另外以讀者角度評估這三項改動：定義是否看得懂、歷史對照表有沒有幫助理解、封面接下來要看是否實用。
+- 工作分支是 v7-test：git fetch origin && git checkout v7-test && git pull origin v7-test。絕不 checkout、merge 或 push main。
+- 產出放 test/DATE-v7/（取代 prompt.txt 裡所有的 issues/DATE/）。
+- 沒有 09:00 的時限。
+- 寄信照 prompt.txt 第 6 節，但主旨前加「[測試] 」。只寄到 shawn901011@gmail.com。
+- 另外寫 test/DATE-v7/RUN-NOTES.md，記下：各階段實際耗時；media.json 的 fetched_at、各來源有幾集新內容、failed 清單；說明欄與章節夠不夠寫摘要；有沒有任何 WebFetch 卡在權限確認（網址與來源）；寄信有沒有成功、回傳的 message id；遇到的問題與改進建議。
 - 失敗時也要把已完成的部分和 RUN-NOTES.md 推上去。
-- 推送：git add test knowledge state && git commit -m "v6 test DATE r3" && git push origin v6-test（失敗就 git pull --rebase origin v6-test 後重試）。
+- 推送：git add test state && git commit -m "v7 test DATE" && git push origin v7-test（失敗就 git pull --rebase origin v7-test 後重試）。

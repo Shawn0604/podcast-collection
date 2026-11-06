@@ -2,16 +2,28 @@
 
 兩個 Claude 雲端排程（claude.ai routine），都掛著這個 repo 當來源。排程本身的指令只有一句：「git pull 後照 `routine/*.txt` 執行」。**要改內容，直接改這個資料夾裡的 txt 並 push 就好**，不用動排程設定。
 
-| | 每日情報＋知識 | 每週複習 |
+| | 每日精選（v7） | 每週複習 |
 |---|---|---|
-| 指令 | [prompt.txt](prompt.txt) | [weekly-prompt.txt](weekly-prompt.txt) |
+| 指令 | [prompt.txt](prompt.txt)＋[sources.md](sources.md) | [weekly-prompt.txt](weekly-prompt.txt) |
 | 時間 | 每天台北 08:00（cron `0 0 * * *` UTC） | 每週日台北 07:00（cron `0 23 * * 6` UTC） |
 | 產出 | `issues/DATE/` | `weekly/DATE/` |
-| 寄信 | Apps Script 09:30 寄「🧠 MM/DD｜…」 | Apps Script 週日寄完每日信後再寄「📚 週複習 MM/DD｜…」 |
+| 寄信 | routine 自己用 Gmail 寄「📬 MM/DD｜…」HTML 信 | Apps Script 週日寄「📚 週複習 MM/DD｜…」 |
 | 模型 | `claude-opus-5-5` | `claude-opus-5-5` |
-| 工具 | Bash、Read、Write、Edit、Glob、Grep、WebSearch、WebFetch | 同左 |
+| 工具 | Bash、Read、Write、Edit、Glob、Grep、WebSearch、WebFetch、Gmail；停用 Agent | Bash、Read、Write、Edit、Glob、Grep、WebSearch、WebFetch |
 
 排程 ID 與管理頁：claude.ai → Code → Routines。
+
+## 每日精選 v7（2026-11-07 起）
+
+形式模仿 Abnormal Returns（每天挑選、分類列連結）與 TLDR（每則標題＋2–3 句＋長度，讀者自己決定要不要點）。不做 PDF。
+
+1. 台北 07:30 GitHub Actions（`.github/workflows/data.yml`）：`tool/fetch_data.js` 抓 FRED／SEC，`tool/fetch_media.js` 照 `sources.md` 的 Podcast RSS 抓最近 96 小時的新集數，存到 `data/latest/`。
+2. 台北 08:00 routine：讀 `data/latest/media.json`，WebSearch＋WebFetch 找新聞與文章，照 `tool/digest-template.html` 寫信，Gmail 寄出，`issues/DATE/`（digest.html、summary.json、sources.json）與 `state/covered.json` 推上 main。
+
+要改內容只改 `prompt.txt`；要加減節目只改 `sources.md`。
+雲端 routine 的 WebFetch 只能打開這次搜尋結果裡出現過的網址，其他網址會卡在權限確認、約 5 分鐘後逾時，所以影音來源由 Actions 先抓好。
+
+以下 v6 的說明保留給舊期參考。
 
 ## 每期產出（issues/DATE/ 或 weekly/DATE/）
 
