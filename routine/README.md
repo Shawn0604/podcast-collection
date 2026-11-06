@@ -2,7 +2,7 @@
 
 兩個 Claude 雲端排程（claude.ai routine），都掛著這個 repo 當來源。排程本身的指令只有一句：「git pull 後照 `routine/*.txt` 執行」。**要改內容，直接改這個資料夾裡的 txt 並 push 就好**，不用動排程設定。
 
-| | 每日精選（v7） | 每週複習 |
+| | 每日精選（v7） | 每週複習（2026-11-06 起暫停） |
 |---|---|---|
 | 指令 | [prompt.txt](prompt.txt)＋[sources.md](sources.md) | [weekly-prompt.txt](weekly-prompt.txt) |
 | 時間 | 每天台北 08:00（cron `0 0 * * *` UTC） | 每週日台北 07:00（cron `0 23 * * 6` UTC） |
