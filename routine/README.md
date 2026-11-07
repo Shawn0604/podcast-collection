@@ -12,7 +12,7 @@
 | 時間 | 每天台北 08:00（cron `0 0 * * *` UTC） | 手動執行 | 每週日台北 07:00（cron `0 23 * * 6` UTC） |
 | 分支 | `main` | `v7-test` | `main` |
 | 產出 | `issues/DATE/` | `test/DATE-v7/`＋`RUN-NOTES.md` | `weekly/DATE/` |
-| 寄信 | v7：routine 自己用 Gmail 寄給 Shawn<br/>v7.1：不寄，Apps Script 08:45 依訂閱者組信寄出 | 不寄 | Apps Script（已停） |
+| 寄信 | 不寄（只有失敗時寄通知給 Shawn）；Apps Script 08:45 依訂閱者組信寄出 | 不寄 | Apps Script（已停） |
 | 模型 | `claude-opus-5-5` | 同左 | 同左 |
 | 工具 | Bash、Read、Write、Edit、Glob、Grep、WebSearch、WebFetch、Gmail；**`disallowed_tools`: Agent、Task** | 同左 | Bash、Read、Write、Edit、Glob、Grep、WebSearch、WebFetch |
 

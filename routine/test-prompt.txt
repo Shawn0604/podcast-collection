@@ -1,9 +1,8 @@
-這是 v7 每日精選的「測試執行」。所有規則照 routine/prompt.txt，但以下幾點覆寫它：
+這是每日精選 v7.1（訂閱版）的「測試執行」。所有規則照 routine/prompt.txt，但以下幾點覆寫它：
 
 - 工作分支是 v7-test：git fetch origin && git checkout v7-test && git pull origin v7-test。絕不 checkout、merge 或 push main。
 - 產出放 test/DATE-v7/（取代 prompt.txt 裡所有的 issues/DATE/）。
-- 沒有 09:00 的時限。
-- 寄信照 prompt.txt 第 6 節，但主旨前加「[測試] 」。只寄到 shawn901011@gmail.com。
-- 另外寫 test/DATE-v7/RUN-NOTES.md，記下：各階段實際耗時；media.json 的 fetched_at、各來源有幾集新內容、failed 清單；說明欄與章節夠不夠寫摘要；有沒有任何 WebFetch 卡在權限確認（網址與來源）；寄信有沒有成功、回傳的 message id；遇到的問題與改進建議。
+- 沒有 08:40 的時限。不寄任何信（成功或失敗都不寄）。
+- 另外寫 test/DATE-v7/RUN-NOTES.md，記下：各階段實際耗時；media.json 的 fetched_at、各來源有幾集新內容；每個區塊放了幾則、哪個區塊最難湊；sections.json 格式檢查的輸出；有沒有任何 WebFetch 卡在權限確認；遇到的問題與改進建議。
 - 失敗時也要把已完成的部分和 RUN-NOTES.md 推上去。
 - 推送：git add test state && git commit -m "v7 test DATE" && git push origin v7-test（失敗就 git pull --rebase origin v7-test 後重試）。

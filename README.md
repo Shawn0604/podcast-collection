@@ -34,19 +34,15 @@
 
 | 項目 | 狀態 |
 |---|---|
-| **v7 個人版**（`main`） | ✅ 上線中。每天 08:00 routine 自己用 Gmail 寄一封給 Shawn |
-| **v7.1 訂閱版**（`v7-test` 分支） | 🟡 已完成、已測試，**等待切換到 main** |
-| 訂閱網站（Apps Script＋Cloudflare Pages） | ✅ 已部署，https://fiveminute-5hu.pages.dev 可以打開 |
-| fiveminute.brief 寄信 | 🟡 測試信已寄出（在寄件備份），但還沒確認送達 Shawn 的信箱；新帳號可能被 Google 暫時延遲 |
+| **v7.1 訂閱版**（`main`） | ✅ 2026-11-07 起上線。routine 每天產生 `sections.json`，Apps Script 08:45 依訂閱者寄出 |
+| 訂閱網站（Apps Script＋Cloudflare Pages） | ✅ https://fiveminute-5hu.pages.dev |
+| fiveminute.brief 寄信 | ✅ 已確認能送達（11/07） |
+| data snapshot Action | ✅ 2026-11-07 起改成台北 02:17、05:17 各跑一次（原本 07:30 會被 GitHub 延到 11 點） |
 | 每週複習 | ⏸ 2026-11-06 起暫停（v6 的 PDF 複習，和 v7 內容不搭） |
 | 舊的 Apps Script「Podcast 收斂」（Shawn 帳號） | ⏹ 觸發器應刪除，已由 fiveminute.brief 帳號的新專案取代 |
+| `v7-test` 分支 | 🧪 之後改版先在這裡測試（見第 8 節） |
 
-**切換到 v7.1 前要確認的事**
-1. Shawn 的信箱收到 fiveminute.brief 寄的測試信。
-2. 把 `v7-test` 的 `routine/prompt.txt`、`tool/digest-template.html`、`apps-script/`、`site/` 帶到 `main`。
-3. 隔天早上確認收到「早上五分鐘」，再把訂閱網址給親友。
-
-切換前，Apps Script 每天 08:45 找不到 `sections.json`，會寄一封「[失敗] 早上五分鐘」給 Shawn，可以忽略。
+**開放親友訂閱前**：確認 Shawn 收到第一封由 Apps Script 依訂閱區塊寄出的「早上五分鐘」，再分享訂閱網址。
 
 ---
 
@@ -310,11 +306,11 @@ podcast-collection/
 │   ├── test-prompt.txt        ← 測試排程的覆寫規則
 │   ├── README.md              ← 排程設定與 v6 舊規格
 │   └── weekly-prompt.txt      ← 每週複習（已暫停）
-├── apps-script/               ← （v7-test）貼到 fiveminute.brief 的 Apps Script 專案
+├── apps-script/               ← 貼到 fiveminute.brief 的 Apps Script 專案
 │   ├── Code.gs                ← 訂閱 API、每天組信寄信、setup、testToMe
 │   ├── Page.html              ← 訂閱／修改喜好頁
 │   └── README.md              ← 部署步驟
-├── site/                      ← （v7-test）上傳到 Cloudflare Pages
+├── site/                      ← 上傳到 Cloudflare Pages
 │   ├── index.html             ← 短網址外框，iframe 嵌入 Apps Script
 │   └── README.md
 ├── tool/
@@ -327,7 +323,7 @@ podcast-collection/
 ├── .github/workflows/data.yml ← 每天凌晨 02:17、05:17 的 data snapshot Action
 ├── data/latest/               ← Action 產生的快照（不要手改）
 ├── issues/DATE/               ← 每期成品
-│   ├── sections.json          ← （v7.1）Apps Script 讀這個組信
+│   ├── sections.json          ← Apps Script 讀這個組信
 │   ├── digest.html            ← 完整一封信（存檔用）
 │   ├── summary.json           ← 主旨、3 件事、則數、備註
 │   └── sources.json           ← 每則的來源、網址、怎麼確認的
@@ -398,14 +394,14 @@ timeline
                : 不做 PDF，改寄 TLDR 式 HTML 信
                : Podcast 改由 Action 抓 RSS
                : 週複習暫停
-    2026-11-07 : v7.1 訂閱版（v7-test）
+    2026-11-07 : v7.1 訂閱版上線
                : 訂閱網站、勾選區塊、每人不同的信
                : 改名「早上五分鐘」、專用寄件帳號、Cloudflare 短網址
 ```
 
 | 版本 | 日期 | 重點 |
 |---|---|---|
-| v7.1 | 2026-11-07 | 訂閱版：Apps Script 訂閱網站（雙重確認、修改喜好、退訂）、依勾選區塊組信、品牌「早上五分鐘」、寄件帳號 fiveminute.brief、Cloudflare Pages 短網址。在 `v7-test`，待切換 |
+| v7.1 | 2026-11-07 | 訂閱版：Apps Script 訂閱網站（雙重確認、修改喜好、退訂）、依勾選區塊組信、品牌「早上五分鐘」、寄件帳號 fiveminute.brief、Cloudflare Pages 短網址。11/07 切換到 main |
 | v7 | 2026-11-06 | 方向改變：從「把全部內容放進 PDF」改成「提供部分資訊＋連結，讀者自己決定要不要點」。模仿 Abnormal Returns＋TLDR；routine 直接寄 HTML 信；Podcast 由 Action 抓 RSS；不再需要 Apps Script 寄 PDF |
 | v6 | 2026-11-02 | A4 直式研究報告，約 11 頁：儀表板、要聞、4–5 頁深度研究、知識累積區、證據標籤。完整說明見 [docs/v6-README.md](docs/v6-README.md) |
 | v1–v5 | 2026-10-29 起 | 390×693 手機版 PDF，Podcast 收斂 |

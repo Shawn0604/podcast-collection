@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- 早上五分鐘的短網址入口（Cloudflare Pages）。訂閱頁本身由 Apps Script 提供，這裡用全版 iframe 包起來，
+     網址列維持短網址；?t=、?confirm= 等參數原樣轉給 Apps Script。APP 換部署網址時要一起改。 -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>早上五分鐘｜訂閱</title>
+<meta name="description" content="每天早上 9 點前，5 分鐘看完市場與科技重點。勾選你想收的區塊，免費訂閱。">
+<meta property="og:title" content="早上五分鐘">
+<meta property="og:description" content="每天早上 9 點前，5 分鐘看完市場與科技重點。勾選你想收的區塊，免費訂閱。">
+<meta property="og:type" content="website">
+<style>
+  html, body { margin:0; height:100%; background:#f4f5f7; }
+  iframe { border:0; width:100%; height:100%; display:block; }
+  noscript { display:block; padding:24px; font:15px sans-serif; }
+</style>
+</head>
+<body>
+<iframe id="app" title="早上五分鐘訂閱頁" allow="clipboard-write"></iframe>
+<noscript>請開啟 JavaScript，或直接前往 <a id="direct" href="https://script.google.com/macros/s/AKfycbxTsUMnYHOME-Hmdyazlp69g_C6c6VKM9w4_33kM7fLwqrJSJa41Gm8iqyW8MugeEwP/exec">訂閱頁</a>。</noscript>
+<script>
+  const APP = 'https://script.google.com/macros/s/AKfycbxTsUMnYHOME-Hmdyazlp69g_C6c6VKM9w4_33kM7fLwqrJSJa41Gm8iqyW8MugeEwP/exec';
+  document.getElementById('app').src = APP + location.search;
+</script>
+</body>
+</html>
