@@ -324,7 +324,7 @@ podcast-collection/
 │   ├── data-series.json       ← 要抓哪些 FRED 系列與 SEC 公司
 │   ├── digest-template.html   ← 信件各區塊的 HTML 版型
 │   └── （其餘為 v6 的 PDF 工具，保留給舊期）
-├── .github/workflows/data.yml ← 每天 02:17、05:17 的 data snapshot Action
+├── .github/workflows/data.yml ← 每天凌晨 02:17、05:17 的 data snapshot Action
 ├── data/latest/               ← Action 產生的快照（不要手改）
 ├── issues/DATE/               ← 每期成品
 │   ├── sections.json          ← （v7.1）Apps Script 讀這個組信
