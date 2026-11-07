@@ -55,7 +55,7 @@
 ```mermaid
 flowchart LR
     subgraph GA["GitHub Actions（免費）"]
-        DA["data snapshot<br/>每天 07:30"]
+        DA["data snapshot<br/>每天 02:17、05:17"]
     end
     subgraph SRC["外部來源"]
         RSS["13 個 Podcast RSS"]
@@ -96,7 +96,7 @@ flowchart LR
 
 | 角色 | 負責 | 為什麼是它 |
 |---|---|---|
-| **GitHub Actions** | 每天 07:30 抓 Podcast RSS 的新集數、FRED／SEC 官方數據，存成快照 | Claude 雲端排程打不開 YouTube／Podcast 頁面、連不到 FRED，GitHub 可以 |
+| **GitHub Actions** | 每天凌晨（02:17、05:17）抓 Podcast RSS 的新集數、FRED／SEC 官方數據，存成快照 | Claude 雲端排程打不開 YouTube／Podcast 頁面、連不到 FRED，GitHub 可以 |
 | **Claude 雲端排程（routine）** | 搜尋新聞、讀快照、挑選、寫摘要，把每個區塊存成 `sections.json` 推上 GitHub | 只有它能上網研究、判斷、寫作 |
 | **GitHub repo** | 存指令、來源清單、快照、每期成品、已推薦清單 | 各方透過它交換檔案；所有改動都有版本紀錄 |
 | **Google Apps Script** | 訂閱網頁（訂閱、確認、修改、取消）、訂閱者名單、每天依每人勾選的區塊組信寄出 | 免費、能用 Gmail 寄信、能存試算表，而且能當網站 |
@@ -114,7 +114,7 @@ sequenceDiagram
     participant R as Claude routine
     participant AS as Apps Script
     participant U as 訂閱者
-    Note over GA: 07:30
+    Note over GA: 02:17、05:17（GitHub 可能延遲數小時）
     GA->>G: fetch_data.js → data/latest/fred-*、sec-*
     GA->>G: fetch_media.js → data/latest/media.json（最近 96 小時的新集數）
     Note over R: 08:00（實際約 08:07 開始）
@@ -324,7 +324,7 @@ podcast-collection/
 │   ├── data-series.json       ← 要抓哪些 FRED 系列與 SEC 公司
 │   ├── digest-template.html   ← 信件各區塊的 HTML 版型
 │   └── （其餘為 v6 的 PDF 工具，保留給舊期）
-├── .github/workflows/data.yml ← 每天 07:30 的 data snapshot Action
+├── .github/workflows/data.yml ← 每天 02:17、05:17 的 data snapshot Action
 ├── data/latest/               ← Action 產生的快照（不要手改）
 ├── issues/DATE/               ← 每期成品
 │   ├── sections.json          ← （v7.1）Apps Script 讀這個組信
@@ -344,7 +344,7 @@ podcast-collection/
 | 東西 | 位置 | 帳號 |
 |---|---|---|
 | GitHub repo | `Shawn0604/podcast-collection`（私人） | Shawn0604 |
-| data snapshot Action | `.github/workflows/data.yml`，cron `30 23 * * *` UTC＝台北 07:30；改到 `sources.md`、`tool/fetch_*.js` 時也會自動跑 | — |
+| data snapshot Action | `.github/workflows/data.yml`，cron `17 18 * * *`、`17 21 * * *` UTC＝台北 02:17、05:17（GitHub 排程常延遲，避開整點、跑兩次）；改到 `sources.md`、`tool/fetch_*.js` 時也會自動跑 | — |
 | 每日 routine | claude.ai → Code → Routines「每日精選 v7（GitHub）」`trig_01SWDjN5zW9Jxp8MiEWVJ7sr`，cron `0 0 * * *` UTC＝台北 08:00，停用 Agent／Task | Shawn 的 Claude |
 | 測試 routine | 「每日精選 v7 測試（一次性）」`trig_01KXuvUKsoAtjTr32Z9Cx1Sj`，平常停用 | Shawn 的 Claude |
 | 週複習 routine | `trig_01XcUUwtbjTuTw71mihKzngt`，暫停 | Shawn 的 Claude |

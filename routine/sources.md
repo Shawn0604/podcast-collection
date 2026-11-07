@@ -1,7 +1,7 @@
 # 每日精選：固定追蹤的來源
 
 要加減來源，只改這個檔案。
-Podcast RSS 由 GitHub Actions（tool/fetch_media.js）每天台北 07:30 抓新集數，存到 data/latest/media.json，08:00 的 routine 直接讀。
+Podcast RSS 由 GitHub Actions（tool/fetch_media.js）每天台北 02:17、05:17 抓新集數，存到 data/latest/media.json，08:00 的 routine 直接讀。
 新增節目：在「Podcast RSS」段落加一行「- 名稱：RSS 網址」。RSS 網址可以在 Apple Podcasts 或 SoundOn 的節目頁找，或請 Claude 幫你查。這些節目大多也有 YouTube 版，信裡的連結會連到 Podcast 頁面。
 
 ## Podcast RSS

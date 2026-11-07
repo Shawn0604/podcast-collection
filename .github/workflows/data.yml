@@ -1,10 +1,13 @@
-# 每天台北 07:30（UTC 23:30）抓 FRED 與 SEC EDGAR 官方資料，存到 data/latest/，
-# 讓 08:00 的雲端排程（沙箱連不到 FRED／SEC）可以讀快照。系列清單在 tool/data-series.json。
+# 每天抓 FRED、SEC EDGAR 官方資料與 Podcast RSS 新集數，存到 data/latest/，
+# 讓台北 08:00 的雲端排程（沙箱連不到 FRED／SEC，也打不開 Podcast 頁面）可以讀快照。
+# 排程時間：GitHub 的 cron 在整點附近常延遲 3 小時以上（11/06、11/07 設 07:30 實際 11:01–11:31 才跑），
+# 所以排在台北 02:17 與 05:17 兩次、避開整點；就算都延遲 3 小時，08:00 前也至少會有一次跑完。
 name: data snapshot
 
 on:
   schedule:
-    - cron: '30 23 * * *'
+    - cron: '17 18 * * *'   # 台北 02:17
+    - cron: '17 21 * * *'   # 台北 05:17
   workflow_dispatch:
   # 系列清單或抓取程式改了就立刻重抓一次
   push:

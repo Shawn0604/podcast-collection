@@ -1,5 +1,5 @@
 // usage: node fetch_media.js
-// 由 GitHub Actions 每天台北 07:30 執行（.github/workflows/data.yml）：讀 routine/sources.md「Podcast RSS」段落，
+// 由 GitHub Actions 每天台北 02:17、05:17 執行（.github/workflows/data.yml）：讀 routine/sources.md「Podcast RSS」段落，
 // 抓最近 WINDOW_H 小時的新集數，存到 data/latest/media.json。
 // 雲端排程的 WebFetch 打不開沒在搜尋結果出現過的網址（會卡在權限確認），所以影音來源改由這裡先抓好。
 const fs = require('fs'), path = require('path');

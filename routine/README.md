@@ -24,7 +24,7 @@
 |---|---|---|
 | WebFetch 只能打開「這次 WebSearch 結果裡出現過」的網址；其他網址會跳出沒人能回答的權限確認，約 5 分鐘後逾時（`PROVENANCE_REQUIRED`） | 不能直接打開 sources.md 裡的網址、YouTube 頁面，也不能跟著轉址 | 影音由 GitHub Actions 先抓成 `data/latest/media.json`；新聞一律先搜尋再打開；遇到 REDIRECT 換來源 |
 | 子代理（Agent）的 WebFetch 一樣會卡住 | 整個執行停住 | 排程設定 `disallowed_tools: ["Agent","Task"]` |
-| 沙箱連不到 FRED、SEC | 抓不到官方數據 | GitHub Actions 07:30 存快照，`tool/data.js` 自動讀快照 |
+| 沙箱連不到 FRED、SEC | 抓不到官方數據 | GitHub Actions 每天凌晨（02:17、05:17）存快照，`tool/data.js` 自動讀快照 |
 | FRED 常落後 1–2 個交易日 | 市場數字不是最新 | 表下註明每列的資料日 |
 
 ## 每期產出（v7.1）

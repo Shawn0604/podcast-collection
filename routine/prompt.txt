@@ -17,7 +17,7 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
   · 不要 WebFetch YouTube 或 Podcast 頁面找新集數，影音一律用 data/latest/media.json。
   · 新聞與文章先 WebSearch，再 WebFetch 搜尋結果裡的網址。不要自己拼網址。
   · 不要用 Agent／子代理（同樣會卡住）。可以一次並行送出多個 WebSearch／WebFetch。
-- 影音與 Podcast：讀 data/latest/media.json（GitHub Actions 台北 07:30 從各節目的 Podcast RSS 抓好，清單是 routine/sources.md）。每集有 title、url、published、minutes、chapters（說明裡的時間軸）、description（節目說明）。只考慮過去 72 小時發布、而且 state/covered.json 沒有的集數（比對 url 與 title）。url 是空的或只是節目首頁時，WebSearch「節目名＋集數標題」找單集頁（Apple Podcasts、Spotify 或節目官網），WebFetch 確認後用那個網址；找不到就用節目首頁。fetched_at 不是今天就在 RUN-NOTES 或 summary.json 註明；failed 裡的來源略過。
+- 影音與 Podcast：讀 data/latest/media.json（GitHub Actions 每天凌晨從各節目的 Podcast RSS 抓好，清單是 routine/sources.md）。每集有 title、url、published、minutes、chapters（說明裡的時間軸）、description（節目說明）。只考慮過去 72 小時發布、而且 state/covered.json 沒有的集數（比對 url 與 title）。url 是空的或只是節目首頁時，WebSearch「節目名＋集數標題」找單集頁（Apple Podcasts、Spotify 或節目官網），WebFetch 確認後用那個網址；找不到就用節目首頁。fetched_at 不是今天就在 RUN-NOTES 或 summary.json 註明；failed 裡的來源略過。
 - 新聞與官方數據：WebSearch 找過去 24 小時重要的事件，優先官方來源（Fed、BLS、BEA、RBA、ABS、台積電 IR、主計總處、央行）。
 - 文章與研究：sources.md 的 Substack、研究機構，用 WebSearch 找它們最近的文章。
 - Facebook：只收 sources.md 列出的公開粉專；讀不到內容就只放連結並寫「未能讀取內容」。
