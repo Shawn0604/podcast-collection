@@ -1,0 +1,90 @@
+// usage: node tool/check_digest.js issues/DATE [--weekly]
+// routine 推送前的檢查：sections.json 格式、各區塊則數、連結樣式、重複推薦、來源紀錄。
+// 有 ERROR 就 exit 1，routine 不准推。週日本週精選加 --weekly（則數範圍不同，可以沿用本週推薦過的網址）。
+const fs = require('fs'), path = require('path');
+const dir = process.argv[2];
+const weekly = process.argv.includes('--weekly');
+if (!dir) { console.error('usage: node tool/check_digest.js issues/DATE [--weekly]'); process.exit(2); }
+
+const errors = [], warns = [];
+const err = m => errors.push(m), warn = m => warns.push(m);
+const read = f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+
+const KEYS = ['takeaways', 'markets', 'macro', 'tw', 'ai', 'podcasts', 'calendar'];
+const ITEMS = ['macro', 'tw', 'ai', 'podcasts'];
+// 每區塊的則數範圍（以「值得點嗎」計）
+const RANGE = weekly
+  ? { macro: [1, 3], tw: [1, 3], ai: [1, 3], podcasts: [1, 5] }
+  : { macro: [1, 4], tw: [1, 4], ai: [1, 4], podcasts: [1, 6] };
+const TOTAL = weekly ? [5, 14] : [8, 18];
+const BLUE = '#1c64d6';
+
+let j;
+try { j = read('sections.json'); } catch (e) { console.log('ERROR sections.json 讀不到或不是合法 JSON：' + e.message); process.exit(1); }
+
+const date = path.basename(dir).slice(0, 10);
+if (j.date !== date) err(`date 是 ${j.date}，資料夾是 ${date}`);
+if (!/^📬 /.test(j.subject || '')) err('subject 要以「📬 」開頭');
+if (weekly && !/本週精選/.test(j.subject || '')) err('週日的 subject 要有「本週精選」');
+for (const k of KEYS) if (!j.sections?.[k]?.html) err(`缺少區塊 ${k} 或 html 是空的`);
+for (const k of KEYS) if (!j.text?.[k]) warn(`text.${k}（純文字版）是空的`);
+
+const all = KEYS.map(k => j.sections?.[k]?.html || '').join('\n');
+for (const bad of ['<script', '<style', '<img', 'example.com', '待確認']) if (all.includes(bad)) err(`內容裡有「${bad}」`);
+for (const [, href] of all.matchAll(/<a\s[^>]*href="([^"]*)"/g)) if (!/^https?:\/\//.test(href)) err(`連結不是 http(s)：${href}`);
+
+// 每則：藍色標題連結＋藍框按鈕，兩者連到同一個網址
+const itemUrls = [];
+let total = 0;
+for (const k of ITEMS) {
+  const h = j.sections?.[k]?.html || '';
+  const n = (h.match(/值得點嗎/g) || []).length;
+  total += n;
+  const [lo, hi] = RANGE[k];
+  if (n < lo || n > hi) err(`${k} 有 ${n} 則，應該 ${lo}–${hi} 則`);
+  const buttons = [...h.matchAll(/<a\s[^>]*href="([^"]+)"[^>]*border:1\.5px solid #1c64d6[^>]*>/g)].map(m => m[1]);
+  if (buttons.length !== n) err(`${k} 有 ${n} 則，但藍框按鈕有 ${buttons.length} 個（每則最後都要有「閱讀原文 →」或「收聽 →」）`);
+  const titles = [...h.matchAll(/<a\s[^>]*href="([^"]+)"[^>]*font-size:16px[^>]*>/g)];
+  for (const t of titles) if (!t[0].includes(`color:${BLUE}`) || !t[0].includes('underline')) err(`${k} 的標題連結不是藍色加底線：${t[1]}`);
+  if (titles.length !== n) err(`${k} 有 ${n} 則，但標題連結有 ${titles.length} 個`);
+  itemUrls.push(...buttons.map(u => [k, u]));
+}
+if (total < TOTAL[0] || total > TOTAL[1]) err(`全部 ${total} 則，應該 ${TOTAL[0]}–${TOTAL[1]} 則`);
+
+// 同一期不能有兩則用同一個網址
+const seen = new Map();
+for (const [k, u] of itemUrls) {
+  if (seen.has(u)) err(`同一個網址出現兩次（${seen.get(u)}、${k}）：${u}`);
+  seen.set(u, k);
+}
+
+// takeaways 至少 3 個連結；calendar 至少 2 項連結
+if ((j.sections?.takeaways?.html.match(/<a\s/g) || []).length < 3) err('takeaways 要有 3 件事，每件都附「來源 →」');
+if ((j.sections?.calendar?.html.match(/<a\s/g) || []).length < 2) err('calendar 至少要有 2 項，每項附行事曆連結');
+for (const k of ['takeaways', 'calendar']) {
+  for (const [tag] of (j.sections?.[k]?.html || '').matchAll(/<a\s[^>]*>/g)) if (!tag.includes(BLUE)) err(`${k} 的連結不是藍色：${tag}`);
+}
+
+// 平日：不能推薦前 3 天已推薦過的網址（舊期沒有 sections.json，也看 sources.json）。
+// 只是網站首頁的網址（有些 Podcast 單集沒有自己的頁面，只能連節目首頁）不算重複。
+if (!weekly) {
+  const issues = path.dirname(path.resolve(dir));
+  const prev = fs.readdirSync(issues).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d < date).sort().slice(-3);
+  const isHome = u => { try { return new URL(u).pathname.replace(/\/+$/, '') === ''; } catch { return false; } };
+  for (const d of prev) {
+    const old = ['sections.json', 'sources.json'].map(f => path.join(issues, d, f)).filter(fs.existsSync).map(f => fs.readFileSync(f, 'utf8')).join('\n');
+    for (const [k, u] of itemUrls) if (!isHome(u) && old.includes(u)) err(`${k} 的網址 ${d} 已經推薦過：${u}`);
+  }
+}
+
+// 每則的網址都要記在 sources.json
+try {
+  const src = read('sources.json');
+  const urls = new Set((src.items || []).map(i => i.url));
+  for (const [k, u] of itemUrls) if (!urls.has(u)) err(`${k} 的網址沒有記在 sources.json：${u}`);
+} catch (e) { err('sources.json 讀不到或不是合法 JSON'); }
+
+for (const w of warns) console.log('WARN  ' + w);
+for (const e of errors) console.log('ERROR ' + e);
+console.log(errors.length ? `不通過：${errors.length} 個 ERROR` : `通過（${total} 則${warns.length ? `，${warns.length} 個 WARN` : ''}）`);
+process.exit(errors.length ? 1 : 0);

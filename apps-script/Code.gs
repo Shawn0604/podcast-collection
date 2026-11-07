@@ -156,7 +156,11 @@ function unsubscribe(token) {
 }
 
 // ===== 每天寄信 =====
-function daily() { run(today(), true); }
+// 週六休刊（週一到週五日報、週日本週精選），和 routine/prompt.txt 的星期規則一致
+function daily() {
+  if (Utilities.formatDate(new Date(), TZ, 'u') === '6') return;
+  run(today(), true);
+}
 
 // 由 run 排的一次性重試
 function retry() {
@@ -243,7 +247,13 @@ function note(msg, button, link) {
 }
 function mail(to, subject, html) { send(to, subject, html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), html, null); }
 
-function fail(d, msg) { send(ADMIN, '[失敗] 早上五分鐘 ' + d, msg, null, null); }
+// 失敗通知附上查原因的地方：routine 的執行紀錄、GitHub 上當天的資料夾
+const ROUTINE_URL = 'https://claude.ai/code/routines/trig_01SWDjN5zW9Jxp8MiEWVJ7sr';
+function fail(d, msg) {
+  msg += '\n\n查原因：\n- routine 執行紀錄：' + ROUTINE_URL + '\n- GitHub 當天資料夾：https://github.com/' + REPO + '/tree/main/issues/' + d
+    + '\n- data snapshot Action：https://github.com/' + REPO + '/actions/workflows/data.yml';
+  send(ADMIN, '[失敗] 早上五分鐘 ' + d, msg, null, null);
+}
 
 // ===== GitHub 與 Gmail =====
 function gh(path, ref) {

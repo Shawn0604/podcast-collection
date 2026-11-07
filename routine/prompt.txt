@@ -5,6 +5,11 @@
 不要把內容全部寫進信裡；寫到「讓讀者知道值不值得點」就停。用自然的繁體中文。
 DATE＝今天台北時間 YYYY-MM-DD（TZ=Asia/Taipei date +%F），MM/DD＝月／日。
 
+== 先看今天星期幾（TZ=Asia/Taipei date +%u：1＝週一 … 7＝週日）==
+- 週一到週五：照下面全部規則做日報。
+- 週六：休刊。不產出檔案、不推送、不寄信，直接結束（Apps Script 週六也不寄）。
+- 週日：做「本週精選」，照第 8 節；第 1、2 節的找內容與挑選改用第 8 節的做法，其餘規則照舊。
+
 == 最重要的事 ==
 08:40 前把 issues/DATE/sections.json 推上 GitHub main。Apps Script 08:45 會讀它，依每位訂閱者勾選的區塊組信寄出（你不寄信）。時間不夠就少挑幾則，不要遲推。
 
@@ -24,7 +29,7 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
 
 == 2. 挑選（5 分鐘）==
 每則用三個問題判斷：① 跟市場、總經、科技產業有關，而且是新的；② 看完能學到東西，不只是價格漲跌；③ 來源可信（官方、一手訪談、知名研究者）。
-同一件事只放一次（放最好的那個來源，放進最相關的區塊）。state/covered.json 有的不再放。
+同一個事件全信只放 1 則：例如同一份就業報告、同一場股市大跌，就算有不同媒體、不同角度，也只挑最好的一篇，其他角度寫進那則的摘要或「值得點嗎」，空出來的位置放別的事件。放進最相關的區塊。state/covered.json 有的不再放。
 
 == 3. 區塊（訂閱者勾選的單位，key 與名稱固定，不要改）==
   takeaways 今天要記住的 3 件事（每個人都會收到）：每件一句（40 字內、帶一個數字），句尾連到對應項目或原始來源。三件盡量來自不同區塊。
@@ -49,6 +54,7 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
 - 新聞與文章的每個連結，都必須是你這次用 WebFetch 打開過、內容符合摘要的頁面；Podcast 連結直接用 media.json 的 url（sources.json 的 verified 寫「media.json」）。不編造網址、不猜網址、不用搜尋結果頁或首頁充數。打不開就換來源或刪掉那則。
 - 數字寫明是誰說的、什麼時候；預測寫成「X 預估」。只有單一二手來源的數字，寫「據 X 報導」。
 - 不給買賣建議。
+- 更正：讀最近 3 天的 issues 時，如果發現寫錯的地方（數字、日期、人名、方向），在今天 takeaways 區塊的最後加一行「更正：MM/DD 那期寫成…，正確是…」並附「來源 →」連結。沒有錯就不寫。
 
 == 5. 產出（issues/DATE/）==
 - sections.json（Apps Script 讀這個檔組信，格式不能錯）：
@@ -63,12 +69,13 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
      "calendar":{"title":"接下來要看","html":"…"}},
    "text":{"<同樣的 key>":"純文字版：每則標題、一句說明、網址各一行"}}
   html 只放區塊的內容（不含區塊標題，Apps Script 會加），照 tool/digest-template.html 的 inline style；不要 <script>、外部 CSS 或圖片。每個區塊的 html 要能單獨閱讀，不要寫「見上方」。
-  寫法：用 python3 或 node 組 JSON 再 json.dump／JSON.stringify，不要手寫跳脫字元。寫完跑 node -e "const j=require('./issues/DATE/sections.json');for(const k of ['takeaways','markets','macro','tw','ai','podcasts','calendar'])if(!j.sections[k]?.html)throw k;console.log('ok')"。
+  寫法：用 python3 或 node 組 JSON 再 json.dump／JSON.stringify，不要手寫跳脫字元。
 - digest.html：所有區塊依上面的順序串成一份完整信件（存檔用），外層與區塊標題照 tool/digest-template.html。
 - summary.json：{"date":"DATE","subject":"同 sections.json","headline":"今天最重要那件事的完整描述句","takeaways":["第 1 件","第 2 件","第 3 件"],"items":N,"notes":"資料落後、來源失敗等備註"}
 - sources.json：{"date":"DATE","items":[{"section":"macro|tw|ai|podcasts|calendar","type":"...","source":"頻道或機構","title":"...","url":"...","length":"52 分鐘|約 8 分鐘閱讀|","verified":"webfetch|media.json"}]}
 
-推送前自我檢查：每個 <a> 的網址都在 sources.json；沒有 example.com、沒有「待確認」；每則都有「值得點嗎」；任何一個區塊單獨寄出都看得懂。
+推送前一定要跑 node tool/check_digest.js issues/DATE（週日加 --weekly），印出「通過」才能推。有 ERROR 就修正後重跑，不要跳過；08:40 前還修不好，就刪掉出問題的那幾則再跑一次。
+另外自己看一遍：任何一個區塊單獨寄出都看得懂；同一個事件沒有放兩次。
 
 == 6. 推上 GitHub ==
 把今天放進信裡的 Podcast 與文章加進 state/covered.json（格式同既有項目：date、show、title、url；文章的 show 寫「來源（文章）」）。Podcast 的 title 與 url 照抄 media.json 的原始值（不要翻譯、不要換成別的網址），下次才比對得到。
@@ -77,3 +84,15 @@ git add issues/DATE state && git commit -m "digest DATE" && git push origin main
 == 7. 失敗處理 ==
 任何步驟失敗都不要直接結束：內容少一點也要在 08:40 前推出通過格式檢查的 sections.json。
 真的推不出去，就用 Gmail send_message（沒載入就 ToolSearch 搜 "Gmail send"）寄「[失敗] 早上五分鐘 MM/DD」到 shawn901011@gmail.com：失敗在哪一步、錯誤訊息、已經找到的連結清單。只寄給這個地址，不寄給訂閱者。
+
+== 8. 週日：本週精選 ==
+讀者平日沒空看的，週日一次補齊。不另外找新聞，從本週一到週五的 issues/*/sections.json 與 sources.json 重新挑。
+- subject：「📬 本週精選 MM/DD｜一句話（本週最重要的事）」。
+- 區塊 key 照舊（Apps Script 照訂閱者勾選組信），title 改成本週版：
+  takeaways「本週要記住的 3 件事」：一週裡最重要的 3 件事。
+  markets「本週市場」：同一張表，欄位改成最新、一週前、一年前、資料日；一週前取 data.js 輸出裡 recent 最接近 7 天前的那筆。
+  macro／tw／ai：各 1–3 則，挑本週最重要、到今天仍值得看的。可以沿用平日那一則的網址；摘要改寫成一週的角度（發生什麼、後來怎樣），提到後續發展時要 WebSearch＋WebFetch 確認。
+  podcasts「本週值得補聽」：3–5 集，從本週各期的 podcasts 挑。
+  calendar「下週要看」：3–5 項。
+- 每則格式、連結樣式、查證規則都照第 3、4 節。這些內容平日已經推薦過，state/covered.json 不用再加。
+- 推送前跑 node tool/check_digest.js issues/DATE --weekly。
