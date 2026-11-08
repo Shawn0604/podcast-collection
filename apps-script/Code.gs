@@ -88,6 +88,9 @@ function doGet(e) {
   if (url && /\/exec$/.test(url) && props().getProperty('WEB_URL') !== url) props().setProperty('WEB_URL', url);
 
   const p = e.parameter || {};
+  if (p.issue) return issuePage(p.issue);
+  if ('archive' in p) return archivePage();
+
   const t = HtmlService.createTemplateFromFile('Page');
   t.sections = SECTIONS;
   t.mode = 'signup';
@@ -95,20 +98,119 @@ function doGet(e) {
   t.email = '';
   t.keys = KEYS;
   t.status = '';
+  t.rating = '';
+  t.date = '';
   const token = p.confirm || p.t;
   if (token) {
     const r = findRow('token', token);
     if (!r) t.mode = 'invalid';
     else {
-      if (p.confirm && r.status === 'pending') { update(r, { status: 'active' }); r.status = 'active'; t.mode = 'confirmed'; }
-      else t.mode = 'manage';
+      if (p.confirm && r.status === 'pending') {
+        update(r, { status: 'active' }); r.status = 'active'; t.mode = 'confirmed';
+        try { sendWelcome(r); } catch (err) { console.error('歡迎信失敗：' + err); }
+      } else if (p.rate && /^(up|down)$/.test(p.rate) && /^\d{4}-\d{2}-\d{2}$/.test(p.d || '')) {
+        rate(r, p.d, p.rate); t.mode = 'rated'; t.rating = p.rate; t.date = p.d;
+      } else t.mode = 'manage';
       t.token = r.token; t.email = r.email; t.keys = r.keys; t.status = r.status;
     }
   }
   t.home = webUrl();
-  // 允許被 PUBLIC_URL 的頁面用 iframe 嵌入
-  return t.evaluate().setTitle('早上五分鐘｜訂閱').addMetaTag('viewport', 'width=device-width, initial-scale=1')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  return frameable(t.evaluate().setTitle('早上五分鐘｜訂閱'));
+}
+
+// 允許被 PUBLIC_URL 的頁面用 iframe 嵌入
+function frameable(out) {
+  return out.addMetaTag('viewport', 'width=device-width, initial-scale=1').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+// ===== 網頁版與過去各期 =====
+// 第一期訂閱版。之前的 issues/ 是 v6、v7，沒有 sections.json。
+const FIRST_ISSUE = '2026-11-07';
+
+// 讀某一期的 sections.json（快取 6 小時；找不到回 null）
+function issueJson(d) {
+  const cache = CacheService.getScriptCache(), key = 'issue_' + d;
+  const hit = cache.get(key);
+  if (hit) return hit === 'none' ? null : JSON.parse(hit);
+  const res = gh('issues/' + d + '/sections.json');
+  const body = res.getResponseCode() === 200 ? res.getContentText('UTF-8') : 'none';
+  // 今天的還沒推上來時只記 10 分鐘，過去沒出刊的日子（週六）記 6 小時
+  if (body.length < 90000) cache.put(key, body, body === 'none' && d >= today() ? 600 : 21600);
+  return body === 'none' ? null : JSON.parse(body);
+}
+
+function shell(title, body) {
+  return frameable(HtmlService.createHtmlOutput('<!DOCTYPE html><html><head><base target="_top"><meta charset="utf-8"></head>'
+    + '<body style="margin:0;background:#f4f5f7"><div style="max-width:640px;margin:0 auto;padding:24px 16px 48px">'
+    + '<div style="background:#fff;border-radius:12px;padding:20px 16px">' + body + '</div></div></body></html>').setTitle(title));
+}
+
+function issuePage(d) {
+  const j = /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= FIRST_ISSUE ? issueJson(d) : null;
+  if (!j) return shell('早上五分鐘', '<p style="font-family:sans-serif">找不到 ' + esc(d) + ' 這一期（週六休刊）。</p><p style="font-family:sans-serif"><a href="' + esc(webUrl() + '?archive') + '">看過去各期 →</a></p>');
+  return shell(j.subject.replace(/^📬\s*/, '') + '｜早上五分鐘', assemble(j, KEYS, '', { web: true }).html);
+}
+
+function archivePage() {
+  const out = [];
+  const day = 24 * 3600e3;
+  for (let t = Date.now(); out.length < 30; t -= day) {
+    const d = Utilities.formatDate(new Date(t), TZ, 'yyyy-MM-dd');
+    if (d < FIRST_ISSUE) break;
+    const j = issueJson(d);
+    if (j) out.push('<li style="margin:10px 0"><a href="' + esc(webUrl() + '?issue=' + d) + '" style="color:#1c64d6;text-decoration:underline">' + esc(j.subject.replace(/^📬\s*/, '')) + '</a></li>');
+  }
+  return shell('過去各期｜早上五分鐘', '<div style="font-family:-apple-system,\'PingFang TC\',sans-serif;color:#1a2233;line-height:1.6">'
+    + '<div style="font-size:13px;font-weight:700;color:#d9480f">早上五分鐘</div><h1 style="font-size:22px;margin:6px 0 12px">過去各期</h1>'
+    + (out.length ? '<ul style="padding-left:20px;margin:0">' + out.join('') + '</ul>' : '<p>還沒有存檔。</p>')
+    + '<p style="margin-top:20px"><a href="' + esc(webUrl()) + '" style="color:#1c64d6;text-decoration:underline">訂閱 →</a></p></div>');
+}
+
+// ===== 每期評分（👍／👎 與一句意見），存在試算表的「評分」分頁 =====
+const RATINGS = '評分';
+function ratingsSheet() {
+  const ss = sheet().getParent();
+  let s = ss.getSheetByName(RATINGS);
+  if (!s) { s = ss.insertSheet(RATINGS); s.appendRow(['time', 'date', 'email', 'rating', 'comment']); }
+  return s;
+}
+// 試算表會把 YYYY-MM-DD 自動轉成日期，比對前統一轉回字串
+const cellDate = v => v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd') : String(v);
+function findRating(s, email, d) {
+  const vals = s.getDataRange().getValues();
+  for (let i = vals.length - 1; i >= 1; i--) if (vals[i][2] === email && cellDate(vals[i][1]) === d) return i + 1;
+  return 0;
+}
+// 同一個人同一期只留一筆，重按就更新
+function rate(r, d, v) {
+  const s = ratingsSheet(), row = findRating(s, r.email, d);
+  if (row) s.getRange(row, 1, 1, 4).setValues([[new Date(), d, r.email, v]]);
+  else s.appendRow([new Date(), d, r.email, v, '']);
+}
+// 由 Page.html 的 google.script.run 呼叫
+function saveComment(token, d, text) {
+  const r = findRow('token', token);
+  if (!r) return { ok: false, msg: '連結已失效。' };
+  text = String(text || '').trim().slice(0, 1000);
+  if (!text) return { ok: false, msg: '還沒寫內容。' };
+  const s = ratingsSheet(), row = findRating(s, r.email, d);
+  if (row) s.getRange(row, 5).setValue(text);
+  else s.appendRow([new Date(), d, r.email, '', text]);
+  return { ok: true, msg: '收到了，謝謝！' };
+}
+
+// ===== 歡迎信：確認訂閱後馬上寄，附最近一期 =====
+function sendWelcome(r) {
+  let j = null;
+  for (let i = 0; i < 8 && !j; i++) {
+    const d = Utilities.formatDate(new Date(Date.now() - i * 24 * 3600e3), TZ, 'yyyy-MM-dd');
+    if (d < FIRST_ISSUE) break;
+    j = issueJson(d);
+  }
+  const intro = '歡迎訂閱！每週一到五早上 9 點前寄出，週日是「本週精選」，週六休刊。下面是最近一期，照你勾選的區塊排好，先看看長什麼樣子。';
+  if (!j) return mail(r.email, '歡迎訂閱早上五分鐘', note(intro.replace('下面是最近一期，照你勾選的區塊排好，先看看長什麼樣子。', '明天早上會收到第一封。'), '修改喜好', manageUrl(r.token)));
+  const m = assemble(j, r.keys, r.token, { intro: esc(intro) });
+  send(r.email, '歡迎訂閱早上五分鐘｜先看最近一期', m.text, m.html, manageUrl(r.token));
 }
 
 // 以下三個由 Page.html 的 google.script.run 呼叫
@@ -176,9 +278,8 @@ function sendSampleToMe(path, ref) {
   const j = res.getResponseCode() === 200 ? JSON.parse(res.getContentText('UTF-8')) : null;
   if (!j) throw new Error('找不到 sections.json');
   const me = findRow('email', ADMIN);
-  const keys = me ? me.keys : KEYS;
-  const m = assemble(j, keys, manageUrl(me ? me.token : ''));
-  send(ADMIN, '[測試] ' + j.subject, m.text, m.html, manageUrl(me ? me.token : ''));
+  const m = assemble(j, me ? me.keys : KEYS, me ? me.token : '');
+  send(ADMIN, '[測試] ' + j.subject, m.text, m.html, me ? manageUrl(me.token) : null);
 }
 
 function run(d, canRetry) {
@@ -202,9 +303,8 @@ function run(d, canRetry) {
     for (const r of rows()) {
       if (r.status !== 'active' || String(r.last_sent) === d) continue;
       try {
-        const url = manageUrl(r.token);
-        const m = assemble(j, r.keys, url);
-        send(r.email, j.subject, m.text, m.html, url);
+        const m = assemble(j, r.keys, r.token);
+        send(r.email, j.subject, m.text, m.html, manageUrl(r.token));
         update(r, { last_sent: d });
         sent++;
       } catch (e) {
@@ -219,22 +319,37 @@ function run(d, canRetry) {
   }
 }
 
-// 依勾選的區塊組信：刊頭 → 3 件事 → 勾選的區塊（固定順序）→ 頁尾
-function assemble(j, keys, url) {
+// 依勾選的區塊組信：刊頭（則數、閱讀時間、目錄、網頁版）→ 3 件事 → 勾選的區塊（固定順序）→ 頁尾
+// token：訂閱者的 token（有的話頁尾放評分與修改喜好）；opts.web：網頁版（不放「在網頁上看」與評分）；opts.intro：歡迎信開頭的一段話
+function assemble(j, keys, token, opts) {
+  opts = opts || {};
   const S = j.sections, T = j.text || {};
   const d = new Date(j.date + 'T00:00:00+08:00');
   const wd = '日一二三四五六'[Number(Utilities.formatDate(d, TZ, 'u')) % 7];
   const picked = SECTIONS.filter(s => keys.indexOf(s.key) >= 0 && S[s.key] && S[s.key].html);
+  const items = picked.reduce((n, s) => n + (S[s.key].html.match(/值得點嗎/g) || []).length, 0);
+  const minutes = Math.max(2, Math.ceil(items / 3));
+  const issueUrl = webUrl() + '?issue=' + j.date;
+  const url = token ? manageUrl(token) : '';
+  const blue = 'color:#1c64d6;text-decoration:underline';
   const title = s => '<div style="font-size:13px;font-weight:700;color:#495057;border-bottom:2px solid #1a2233;padding-bottom:4px;margin-top:24px">' + esc(S[s.key].title || s.label) + '</div>';
+  const rateBtn = (v, label) => '<a href="' + esc(webUrl() + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#1c64d6;border:1.5px solid #1c64d6;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
   const html = '<div style="max-width:600px;margin:0 auto;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#1a2233;font-size:15px;line-height:1.6">'
-    + '<div style="font-size:12px;color:#7a869a;letter-spacing:.5px"><b style="color:#d9480f">早上五分鐘</b>　' + j.date.slice(5).replace('-', '/') + '（' + wd + '）</div>'
+    + (opts.intro ? '<div style="border-left:4px solid #d9480f;padding:8px 12px;margin-bottom:16px;font-size:14px">' + opts.intro + '</div>' : '')
+    + '<div style="font-size:12px;color:#7a869a;letter-spacing:.5px"><b style="color:#d9480f">早上五分鐘</b>　' + j.date.slice(5).replace('-', '/') + '（' + wd + '）・' + items + ' 則・約 ' + minutes + ' 分鐘'
+    + (opts.web ? '' : '　<a href="' + esc(issueUrl) + '" style="' + blue + ';white-space:nowrap">在網頁上看 →</a>') + '</div>'
+    + '<div style="font-size:12px;color:#7a869a;margin-top:2px">' + picked.map(s => esc(S[s.key].title || s.label)).join('・') + '</div>'
     + S.takeaways.html
     + picked.map(s => title(s) + S[s.key].html).join('')
-    + '<div style="font-size:11px;color:#adb5bd;margin-top:28px;border-top:1px solid #e9ecef;padding-top:8px">資訊整理，不是買賣建議。摘要依各來源內容撰寫，細節以原文為準。<br>你收到這封信是因為訂閱了早上五分鐘。<a href="' + esc(url) + '" style="color:#adb5bd">修改喜好或取消訂閱</a></div>'
+    + (token && !opts.web ? '<div style="margin-top:28px;padding:12px 0;border-top:1px solid #e9ecef"><div style="font-size:14px;font-weight:700;margin-bottom:8px">今天這期對你有用嗎？</div>' + rateBtn('up', '👍 有用') + rateBtn('down', '👎 普通') + '</div>' : '')
+    + '<div style="font-size:12px;color:#868e96;margin-top:12px">覺得不錯？把 <a href="' + esc(webUrl()) + '" style="' + blue + '">' + esc(webUrl().replace(/^https?:\/\//, '')) + '</a> 傳給朋友訂閱。</div>'
+    + '<div style="font-size:11px;color:#adb5bd;margin-top:12px;border-top:1px solid #e9ecef;padding-top:8px">資訊整理，不是買賣建議。摘要依各來源內容撰寫，細節以原文為準。'
+    + (url ? '<br>你收到這封信是因為訂閱了早上五分鐘。<a href="' + esc(url) + '" style="color:#868e96;text-decoration:underline">修改喜好或取消訂閱</a>' : '')
+    + '　<a href="' + esc(webUrl() + '?archive') + '" style="color:#868e96;text-decoration:underline">過去各期</a></div>'
     + '</div>';
-  const text = ['早上五分鐘 ' + j.date, '', T.takeaways || '']
+  const text = ['早上五分鐘 ' + j.date + '（' + items + ' 則・約 ' + minutes + ' 分鐘）', '在網頁上看：' + issueUrl, '', T.takeaways || '']
     .concat(picked.map(s => '\n【' + (S[s.key].title || s.label) + '】\n' + (T[s.key] || '')))
-    .concat(['', '修改喜好或取消訂閱：' + url]).join('\n');
+    .concat(url ? ['', '修改喜好或取消訂閱：' + url] : []).join('\n');
   return { html: html, text: text };
 }
 

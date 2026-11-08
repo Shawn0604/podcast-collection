@@ -36,6 +36,7 @@
 |---|---|
 | **v7.1 訂閱版**（`main`） | ✅ 2026-11-07 起上線。routine 每天產生 `sections.json`，Apps Script 08:45 依訂閱者寄出 |
 | **發刊日** | 週一到週五日報；**週六休刊**；**週日「本週精選」**（2026-11-08 起） |
+| **讀者功能**（2026-11-08 起） | 刊頭有則數、閱讀時間、目錄、「在網頁上看」；信末有 👍／👎 評分與轉寄；確認訂閱後立刻寄歡迎信附最近一期；網頁版 `?issue=日期`、過去各期 `?archive` |
 | **推送前檢查** | `tool/check_digest.js`：區塊、則數、連結樣式、重複推薦、來源紀錄，不通過不准推 |
 | 訂閱網站（Apps Script＋Cloudflare Pages） | ✅ https://fiveminute-5hu.pages.dev |
 | fiveminute.brief 寄信 | ✅ 已確認能送達（11/07） |
@@ -285,6 +286,8 @@ flowchart TD
 | **改挑選標準、寫法、則數** | 改 [routine/prompt.txt](routine/prompt.txt)，推上 main，隔天生效 |
 | **新增或改名區塊** | 同時改 `routine/prompt.txt` 第 3 節和 `apps-script/Code.gs` 的 `SECTIONS`，Apps Script 要發佈新版本 |
 | **改訂閱頁的文字或樣式** | 改 `apps-script/Page.html`，貼到 Apps Script → 部署 → 管理部署作業 → 編輯 → 版本選「新版本」 |
+| **看讀者評分與意見** | 打開「早上五分鐘 訂閱者」試算表的「評分」分頁（時間、期數、email、👍／👎、意見） |
+| **看某一期的網頁版** | https://fiveminute-5hu.pages.dev/?issue=2026-11-09 ；過去各期：https://fiveminute-5hu.pages.dev/?archive |
 | **看誰訂閱了** | 打開 fiveminute.brief 雲端硬碟裡的「早上五分鐘 訂閱者」試算表 |
 | **手動幫人退訂** | 在試算表把那一列的 `status` 改成 `unsubscribed` |
 | **寄一封樣本給自己** | Apps Script 函式選單選 `testToMe` → 執行（讀 `v7-test` 分支的測試期） |

@@ -46,6 +46,9 @@ flowchart LR
 | `savePrefs(token, keys)` | 修改頁的「儲存」 | 更新勾選；如果原本已退訂，就恢復成 active |
 | `unsubscribe(token)` | 修改頁的「取消訂閱」 | `status = unsubscribed` |
 | `daily()` | 觸發器 08:45 | 抓今天的 `sections.json`，寄給每位 `active` 而且今天還沒寄過（`last_sent`）的人；抓不到就每 15 分鐘重試，最多 4 次 |
+| `doGet` 的 `?issue=日期`／`?archive` | 有人打開網頁版 | 從 GitHub 讀那一期的 `sections.json`（快取 6 小時）組成完整一期；`?archive` 列出 2026-11-07 以後各期 |
+| `?rate=up\|down&d=日期&t=token` | 信末的 👍／👎 | 記到試算表「評分」分頁（同一人同一期只留一筆），顯示感謝頁，可再寫一句意見（`saveComment`） |
+| `sendWelcome(r)` | 確認訂閱時 | 寄歡迎信，附最近一期（照他勾選的區塊） |
 | `testToMe()` | 你在編輯器手動執行 | 把 `v7-test` 分支的測試期寄給 `ADMIN`，標題加「[測試]」 |
 
 ## 設定值
