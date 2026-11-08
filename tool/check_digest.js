@@ -51,6 +51,32 @@ for (const k of ITEMS) {
 }
 if (total < TOTAL[0] || total > TOTAL[1]) err(`全部 ${total} 則，應該 ${TOTAL[0]}–${TOTAL[1]} 則`);
 
+// 寫作：中文標題、黑名單用語是 ERROR；長度與重複句型是 WARN（routine 自己看著改）
+const strip = h => h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const cjk = t => (t.match(/[一-鿿]/g) || []).length;
+const BANNED = ['本報', '本期', '值得注意的是', '此外', '總的來說', '綜上', '意味著', '凸顯', '一塊拼圖', '轉趨', '持續關注', '密切關注', '引發關注', '深度解析', '賦能', '生態系', '依節目說明', '——'];
+const text = strip(all);
+for (const b of BANNED) if (text.includes(b)) err(`用了不要用的寫法「${b}」：${text.slice(Math.max(0, text.indexOf(b) - 15), text.indexOf(b) + 15)}`);
+let startsWithWant = 0;
+for (const k of ITEMS) {
+  const h = j.sections?.[k]?.html || '';
+  for (const m of h.matchAll(/<a\s[^>]*font-size:16px[^>]*>([\s\S]*?)<\/a>/g)) {
+    const t = strip(m[1]);
+    if (cjk(t) < t.length * 0.4) err(`${k} 的標題要寫中文，不要放原文標題：${t}`);
+    else if (t.length > 26) warn(`${k} 的標題超過 26 字：${t}`);
+  }
+  for (const m of h.matchAll(/<div style="margin:4px 0">([\s\S]*?)<\/div>/g)) {
+    const t = strip(m[1]);
+    if (t.length > 90) warn(`${k} 的摘要 ${t.length} 字，太長（建議 70 字內）：${t.slice(0, 30)}…`);
+  }
+  for (const m of h.matchAll(/值得點嗎：<\/b>([\s\S]*?)<\/div>/g)) {
+    const t = strip(m[1]);
+    if (t.length > 35) warn(`${k} 的「值得點嗎」${t.length} 字，太長（建議 25 字內）：${t.slice(0, 25)}…`);
+    if (/^想/.test(t)) startsWithWant++;
+  }
+}
+if (startsWithWant >= 3) warn(`有 ${startsWithWant} 則「值得點嗎」都用「想…」開頭，換幾種說法`);
+
 // 同一期不能有兩則用同一個網址
 const seen = new Map();
 for (const [k, u] of itemUrls) {
