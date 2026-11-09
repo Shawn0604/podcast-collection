@@ -1,7 +1,7 @@
 {
- "fetched_at": "2026-11-09T08:46:37.817Z",
+ "fetched_at": "2026-11-09T15:04:17.316Z",
  "date": "2026-11-09",
- "seed_run": true,
+ "seed_run": false,
  "active": {
   "markets": 1,
   "macro": 1,
@@ -10,8 +10,50 @@
   "podcasts": 1,
   "calendar": 1
  },
- "podcasts": {},
- "youtube": {},
+ "podcasts": {
+  "pod:oddlots": [
+   {
+    "id": "pod|pod:oddlots|This Is How New York City Takes Out Its Trash",
+    "title": "This Is How New York City Takes Out Its Trash",
+    "url": "https://omny.fm/shows/odd-lots/this-is-how-new-york-city-takes-out-its-trash",
+    "minutes": 53,
+    "published": "2026-11-09T09:00:00.000Z",
+    "first_seen": "2026-11-09"
+   }
+  ],
+  "pod:a16z": [
+   {
+    "id": "pod|pod:a16z|Scott Kupor on Building a16z and Rebuilding the Federal Workforce",
+    "title": "Scott Kupor on Building a16z and Rebuilding the Federal Workforce",
+    "url": "https://a16z.simplecast.com/episodes/scott-kupor-on-building-a16z-and-rebuilding-the-federal-workforce-EU8R_X0j",
+    "minutes": 57,
+    "published": "2026-11-09T11:00:00.000Z",
+    "first_seen": "2026-11-09"
+   }
+  ]
+ },
+ "youtube": {
+  "yt:shasha77": [
+   {
+    "id": "yt|-D1QbkbOGI0",
+    "title": "美股只能賣不能買！中國為何封殺跨境券商？540億美元資產怎麼辦？｜志祺七七",
+    "url": "https://www.youtube.com/watch?v=-D1QbkbOGI0",
+    "views": "5.7萬",
+    "ago": "4 小時前",
+    "first_seen": "2026-11-09"
+   }
+  ],
+  "yt:raydu": [
+   {
+    "id": "yt|kCglWy6fY5A",
+    "title": "這隻影片會讓你的晚餐更好吃!! 洛杉磯的台灣料理顛覆了我的想像...",
+    "url": "https://www.youtube.com/watch?v=kCglWy6fY5A",
+    "views": "12萬",
+    "ago": "4 小時前",
+    "first_seen": "2026-11-09"
+   }
+  ]
+ },
  "nba": {
   "nba:phi": {
    "record": "9-2",

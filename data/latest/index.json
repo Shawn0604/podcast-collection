@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-11-09T08:46:01.166Z",
+ "fetched_at": "2026-11-09T15:03:40.192Z",
  "fred": [
   {
    "key": "fred-SP500",
@@ -128,7 +128,7 @@
    "name": "Fed 目標利率上限",
    "yoy": false,
    "latest": {
-    "date": "2026-11-08",
+    "date": "2026-11-09",
     "value": 4
    },
    "page": "https://fred.stlouisfed.org/series/DFEDTARU"
@@ -150,8 +150,8 @@
    "name": "美國高收益債利差",
    "yoy": false,
    "latest": {
-    "date": "2026-11-05",
-    "value": 3.48
+    "date": "2026-11-06",
+    "value": 3.42
    },
    "page": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"
   },
@@ -161,7 +161,7 @@
    "name": "美國投資等級公司債利差",
    "yoy": false,
    "latest": {
-    "date": "2026-11-05",
+    "date": "2026-11-06",
     "value": 0.93
    },
    "page": "https://fred.stlouisfed.org/series/BAMLC0A0CM"
@@ -172,7 +172,7 @@
    "name": "美國 BBB 級公司債利差",
    "yoy": false,
    "latest": {
-    "date": "2026-11-05",
+    "date": "2026-11-06",
     "value": 1.16
    },
    "page": "https://fred.stlouisfed.org/series/BAMLC0A4CBBB"
