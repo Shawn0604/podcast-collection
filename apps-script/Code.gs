@@ -11,7 +11,8 @@ const TZ = 'Asia/Taipei';
 // 失敗通知與測試信寄到這裡；setup 也會把它加成全區塊訂閱者。寄件信箱是執行這個專案的帳號。
 const ADMIN = 'shawn901011@gmail.com';
 const SHEET = '訂閱者';
-const COLS = ['email', 'sections', 'token', 'status', 'created', 'updated', 'last_sent'];
+// ref：這個人的推薦碼（8 碼，和 token 分開，分享出去也改不到設定）；referred_by：誰推薦他來的（對方的 ref）
+const COLS = ['email', 'sections', 'token', 'status', 'created', 'updated', 'last_sent', 'ref', 'referred_by'];
 // 訂閱者可勾選的區塊；key 與 routine/prompt.txt 第 3 節一致。takeaways 每個人都會收到。
 const SECTIONS = [
   { key: 'markets', label: '市場數字', desc: '美股、美債、VIX、油價、台幣與澳幣，附一年前比較' },
@@ -29,6 +30,8 @@ const props = () => PropertiesService.getScriptProperties();
 const owner = () => Session.getEffectiveUser().getEmail();
 const today = () => Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
 const newToken = () => Utilities.getUuid().replace(/-/g, '');
+const newRef = () => Utilities.getUuid().replace(/-/g, '').slice(0, 8);
+const REF = /^[0-9a-f]{8}$/;
 // 追蹤項目（Podcast 節目、YouTube 頻道、NBA 球隊、主題）的 key，清單在 site/menu.json；這裡只檢查格式
 const FOLLOW_KEY = /^(pod|yt|nba|topic):[a-z0-9-]{1,30}$/;
 const cleanKeys = keys => {
@@ -50,7 +53,7 @@ function setup() {
   const me = ADMIN;
   if (!findRow('email', me)) {
     const now = new Date();
-    sheet().appendRow([me, KEYS.join(','), newToken(), 'active', now, now, '']);
+    sheet().appendRow([me, KEYS.join(','), newToken(), 'active', now, now, '', newRef(), '']);
   }
   ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
   Logger.log('試算表：https://docs.google.com/spreadsheets/d/' + id + '\n觸發器：已全部刪除（每天的信由 GitHub Actions 寄）'
@@ -77,6 +80,17 @@ function findRow(col, val) {
   const v = String(val).trim().toLowerCase();
   return rows().find(r => String(r[col]).trim().toLowerCase() === v) || null;
 }
+function refOf(r) {
+  if (REF.test(String(r.ref || ''))) return r.ref;
+  const s = sheet();
+  if (s.getRange(1, COLS.length).getValue() === '') s.getRange(1, 1, 1, COLS.length).setValues([COLS]);
+  r.ref = newRef();
+  s.getRange(r.row, COLS.indexOf('ref') + 1).setValue(r.ref);
+  return r.ref;
+}
+// 有幾個朋友透過這個推薦碼訂閱（確認過、還在訂閱的）
+function refCount(ref, all) { return (all || rows()).filter(x => x.referred_by === ref && x.status === 'active').length; }
+
 function update(r, fields) {
   const s = sheet();
   Object.keys(fields).forEach(k => s.getRange(r.row, COLS.indexOf(k) + 1).setValue(fields[k]));
@@ -121,6 +135,7 @@ function pageState(p) {
     rate(r, p.d, p.rate); st.mode = 'rated'; st.rating = p.rate; st.date = p.d;
   } else st.mode = 'manage';
   st.token = r.token; st.email = r.email; st.keys = r.keys; st.status = r.status;
+  st.ref = refOf(r); st.refCount = refCount(st.ref);
   return st;
 }
 
@@ -231,7 +246,7 @@ function sendWelcome(r) {
 }
 
 // 以下三個由 Page.html 的 google.script.run 呼叫
-function subscribe(email, keys, wish) {
+function subscribe(email, keys, wish, ref) {
   email = String(email || '').trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, msg: 'Email 格式不對。' };
   keys = cleanKeys(keys);
@@ -241,6 +256,9 @@ function subscribe(email, keys, wish) {
   lock.waitLock(10000);
   try {
     const r = findRow('email', email);
+    // 推薦碼要存在、而且不是自己的
+    const by = REF.test(String(ref || '')) ? findRow('ref', ref) : null;
+    const referredBy = by && String(by.email).toLowerCase() !== email ? by.ref : '';
     if (r && r.status === 'active') {
       // 不透露是否已訂閱，只把管理連結寄到那個信箱
       mail(email, '早上五分鐘：修改喜好的連結', note('你已經訂閱了早上五分鐘。要修改區塊或取消訂閱，請點下面的連結。', '修改喜好', manageUrl(r.token)));
@@ -248,11 +266,11 @@ function subscribe(email, keys, wish) {
       // 同一個信箱 10 分鐘內不重寄確認信，避免被拿來洗信
       if (r.status === 'pending' && new Date() - new Date(r.updated) < 10 * 60e3) return { ok: true, msg: '確認信已寄出，請到信箱點連結（也看一下垃圾郵件）。' };
       const token = newToken();
-      update(r, { sections: keys.join(','), token: token, status: 'pending' });
+      update(r, Object.assign({ sections: keys.join(','), token: token, status: 'pending' }, referredBy && !r.referred_by ? { referred_by: referredBy } : {}));
       mail(email, '請確認訂閱早上五分鐘', note('點下面的按鈕完成訂閱。如果不是你本人申請，忽略這封信即可。', '確認訂閱', webUrl() + '?confirm=' + token));
     } else {
       const token = newToken(), now = new Date();
-      sheet().appendRow([email, keys.join(','), token, 'pending', now, now, '']);
+      sheet().appendRow([email, keys.join(','), token, 'pending', now, now, '', newRef(), referredBy]);
       mail(email, '請確認訂閱早上五分鐘', note('點下面的按鈕完成訂閱。如果不是你本人申請，忽略這封信即可。', '確認訂閱', webUrl() + '?confirm=' + token));
     }
   } finally { lock.releaseLock(); }
@@ -298,9 +316,9 @@ function doPost(e) {
     switch (p.api) {
       case 'page': {
         const st = pageState(p);
-        return out({ ok: true, mode: st.mode, token: st.token, email: st.email, keys: st.keys, status: st.status, rating: st.rating, date: st.date });
+        return out({ ok: true, mode: st.mode, token: st.token, email: st.email, keys: st.keys, status: st.status, rating: st.rating, date: st.date, ref: st.ref || '', refCount: st.refCount || 0 });
       }
-      case 'subscribe': return out(subscribe(p.email, p.keys, p.wish));
+      case 'subscribe': return out(subscribe(p.email, p.keys, p.wish, p.ref));
       case 'savePrefs': return out(savePrefs(p.token, p.keys, p.wish));
       case 'unsubscribe': return out(unsubscribe(p.token));
       case 'comment': return out(saveComment(p.token, p.date, p.text));
@@ -322,7 +340,7 @@ function doPost(e) {
 
 function apiSubscribers() {
   return { ok: true, subscribers: rows().filter(r => r.status === 'active').map(r => ({
-    email: String(r.email).trim().toLowerCase(), keys: r.keys, token: r.token, last_sent: r.last_sent ? cellDate(r.last_sent) : '' })) };
+    email: String(r.email).trim().toLowerCase(), keys: r.keys, token: r.token, last_sent: r.last_sent ? cellDate(r.last_sent) : '', ref: refOf(r) })) };
 }
 
 function apiSent(p) {
@@ -404,6 +422,16 @@ function run(d, canRetry) {
   }
 }
 
+// 收件匣預覽文字（Gmail、Apple Mail 在主旨下面顯示的那一行）：用「今天要記住的 3 件事」的前兩件。
+// 放在信件最前面、看不見；後面補空白字元，避免預覽接著顯示刊頭的文字。
+function preheader(S) {
+  const t = String((S.takeaways && S.takeaways.html) || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+    .replace(/來源 →/g, '').replace(/今天要記住的 3 件事/, '').replace(/(^|\s)[1-3](\s|　)+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  return '<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#ffffff;opacity:0">'
+    + esc(t.slice(0, 120)) + '&#847;&zwnj;&nbsp;'.repeat(60) + '</div>';
+}
+
 // 依勾選的區塊組信：刊頭（則數、閱讀時間、目錄、網頁版）→ 3 件事 → 勾選的區塊（固定順序）→ 頁尾
 // token：訂閱者的 token（有的話頁尾放評分與修改喜好）；opts.web：網頁版（不放「在網頁上看」與評分）；opts.intro：歡迎信開頭的一段話
 function assemble(j, keys, token, opts) {
@@ -420,18 +448,19 @@ function assemble(j, keys, token, opts) {
   const title = s => '<div style="font-size:13px;font-weight:700;color:#3E5A4F;border-bottom:2px solid #0F3D2E;padding-bottom:4px;margin-top:24px">' + esc(S[s.key].title || s.label) + '</div>';
   const rateBtn = (v, label) => '<a href="' + esc(webUrl() + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#3F8F12;border:1.5px solid #3F8F12;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
   const html = '<div style="max-width:600px;margin:0 auto;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#0F3D2E;font-size:15px;line-height:1.6">'
+    + (opts.web ? '' : preheader(S))
     + (opts.intro ? '<div style="border-left:4px solid #0F3D2E;padding:8px 12px;margin-bottom:16px;font-size:14px">' + opts.intro + '</div>' : '')
     + '<div style="background:#0F3D2E;border-radius:12px;padding:12px 16px;margin-bottom:10px"><img src="' + webUrl() + '/icons/mark-email.png" width="20" height="21" alt="" style="vertical-align:middle;border:0"><b style="color:#ffffff;font-size:15px;vertical-align:middle;letter-spacing:.5px;margin-left:8px">早上五分鐘</b><span style="color:#C6F432;font-size:13px;font-weight:700;vertical-align:middle;float:right;line-height:24px">' + j.date.slice(5).replace('-', '/') + '（' + wd + '）</span></div>'
-    + '<div style="font-size:12px;color:#6F837A;letter-spacing:.5px">' + items + ' 則・約 ' + minutes + ' 分鐘'
+    + '<div style="font-size:12px;color:#5E7268;letter-spacing:.5px">' + items + ' 則・約 ' + minutes + ' 分鐘'
     + (opts.web ? '' : '　<a href="' + esc(issueUrl) + '" style="' + blue + ';white-space:nowrap">在網頁上看 →</a>') + '</div>'
-    + '<div style="font-size:12px;color:#6F837A;margin-top:2px">' + picked.map(s => esc(S[s.key].title || s.label)).join('・') + '</div>'
+    + '<div style="font-size:12px;color:#5E7268;margin-top:2px">' + picked.map(s => esc(S[s.key].title || s.label)).join('・') + '</div>'
     + S.takeaways.html
     + picked.map(s => title(s) + S[s.key].html).join('')
     + (token && !opts.web ? '<div style="margin-top:28px;padding:12px 0;border-top:1px solid #E3EAE5"><div style="font-size:14px;font-weight:700;margin-bottom:8px">今天這期對你有用嗎？</div>' + rateBtn('up', '👍 有用') + rateBtn('down', '👎 普通') + '</div>' : '')
-    + '<div style="font-size:12px;color:#8A9A92;margin-top:12px">覺得不錯？把 <a href="' + esc(webUrl()) + '" style="' + blue + '">' + esc(webUrl().replace(/^https?:\/\//, '')) + '</a> 傳給朋友訂閱。</div>'
-    + '<div style="font-size:11px;color:#A9B7B0;margin-top:12px;border-top:1px solid #E3EAE5;padding-top:8px">資訊整理，不是買賣建議。摘要依各來源內容撰寫，細節以原文為準。'
-    + (url ? '<br>你收到這封信是因為訂閱了早上五分鐘。<a href="' + esc(url) + '" style="color:#8A9A92;text-decoration:underline">修改喜好或取消訂閱</a>' : '')
-    + '　<a href="' + esc(webUrl() + '?archive') + '" style="color:#8A9A92;text-decoration:underline">過去各期</a></div>'
+    + '<div style="font-size:12px;color:#66786F;margin-top:12px">覺得不錯？把 <a href="' + esc(webUrl()) + '" style="' + blue + '">' + esc(webUrl().replace(/^https?:\/\//, '')) + '</a> 傳給朋友訂閱。</div>'
+    + '<div style="font-size:11px;color:#66786F;margin-top:12px;border-top:1px solid #E3EAE5;padding-top:8px">資訊整理，不是買賣建議。摘要依各來源內容撰寫，細節以原文為準。'
+    + (url ? '<br>你收到這封信是因為訂閱了早上五分鐘。<a href="' + esc(url) + '" style="color:#66786F;text-decoration:underline">修改喜好或取消訂閱</a>' : '')
+    + '　<a href="' + esc(webUrl() + '?archive') + '" style="color:#66786F;text-decoration:underline">過去各期</a></div>'
     + '</div>';
   const text = ['早上五分鐘 ' + j.date + '（' + items + ' 則・約 ' + minutes + ' 分鐘）', '在網頁上看：' + issueUrl, '', T.takeaways || '']
     .concat(picked.map(s => '\n【' + (S[s.key].title || s.label) + '】\n' + (T[s.key] || '')))
@@ -448,7 +477,7 @@ function note(msg, button, link) {
     + '<b style="color:#ffffff;font-size:15px;vertical-align:middle;letter-spacing:.5px;margin-left:8px">早上五分鐘</b></div>'
     + '<p style="margin:0 0 16px">' + esc(msg) + '</p>'
     + '<p style="margin:0 0 16px"><a href="' + esc(link) + '" style="display:inline-block;background:#0F3D2E;color:#ffffff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:700">' + esc(button) + ' →</a></p>'
-    + '<p style="font-size:12px;color:#8A9A92;margin:0">按鈕打不開就複製這個網址：<br>' + esc(link) + '</p></div>';
+    + '<p style="font-size:12px;color:#66786F;margin:0">按鈕打不開就複製這個網址：<br>' + esc(link) + '</p></div>';
 }
 function mail(to, subject, html) { send(to, subject, html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), html, null); }
 

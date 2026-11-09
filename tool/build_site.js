@@ -44,6 +44,15 @@ issues.forEach((it, i) => {
   page = meta(page, /<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="' + esc(it.desc) + '">');
   page = meta(page, /<meta property="og:type" content="[^"]*">/, '<meta property="og:type" content="article">');
   page = meta(page, /<meta property="og:image" content="[^"]*">/, '<meta property="og:image" content="' + og + '">');
+  // 結構化資料：讓 Google 知道這是一篇有日期、標題、圖片的文章
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'NewsArticle', inLanguage: 'zh-Hant',
+    headline: it.title, description: it.desc, image: [og], url, mainEntityOfPage: url,
+    datePublished: d + 'T08:40:00+08:00',
+    author: { '@type': 'Organization', name: '早上五分鐘', url: SITE + '/' },
+    publisher: { '@type': 'Organization', name: '早上五分鐘', logo: { '@type': 'ImageObject', url: SITE + '/icons/android-chrome-512.png' } },
+  };
+  page = page.replace('</head>', () => '<script type="application/ld+json">' + json(ld) + '</script>\n</head>');
   // 畫面先放好內容（沒跑 JS 也看得到），JS 載入後用同樣的資料重畫一次並綁上按鈕
   page = meta(page, /<main class="wrap" id="view">[\s\S]*?<\/main>/, '<main class="wrap" id="view"><div class="narrow" style="padding-top:28px"><div class="glass reader"><div class="paper">' + html + '</div></div></div></main>');
   page = page.replace('<script>\nconst APP', () => '<script>window.__ISSUE = ' + json(data) + ';</script>\n<script>\nconst APP');

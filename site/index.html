@@ -29,12 +29,12 @@
 <style>
   :root {
     --green:#0F3D2E; --lime:#C6F432; --leaf:#3F8F12;
-    --ink:#0F3D2E; --ink2:#3E5A4F; --muted:#6F837A; --bad:#B42318;
+    --ink:#0F3D2E; --ink2:#3E5A4F; --muted:#5E7268; --bad:#B42318;
     --bg:#F2F5EF;
     --glass:rgba(255,255,255,.55); --glass-strong:rgba(255,255,255,.78); --edge:rgba(255,255,255,.85);
     --hair:rgba(15,61,46,.09); --shadow:0 1px 1px rgba(15,61,46,.04), 0 14px 40px rgba(15,61,46,.08);
     --sheen:linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,0) 45%);
-    --hi:var(--leaf);                         /* 淺色底上的強調色 */
+    --hi:#367C10;                             /* 淺色底上的強調字：葉綠調深一點，對比度才夠（4.7:1） */
     --btn:var(--green); --btn-fg:#fff;        /* 淺色底上的主要按鈕 */
     --on:var(--green); --on-fg:#fff; --on-mark:var(--lime);
     --b1:#cfe4d6; --b2:#b9dccb; --b3:#d3e6de; --b4:#c9ddd9;
@@ -294,7 +294,8 @@
 
   footer { margin:56px 0 0; padding:40px 24px 120px; border-radius:36px 36px 0 0; text-align:center; font-size:13px; }
   footer .mark { width:34px; height:auto; display:block; margin:0 auto 14px; }
-  footer .links { display:flex; gap:22px; justify-content:center; margin-bottom:14px; font-weight:700; font-size:14px; }
+  footer .links { display:flex; flex-wrap:wrap; gap:8px 20px; justify-content:center; margin-bottom:14px; font-weight:700; font-size:14px; }
+  footer .links a { white-space:nowrap; }
   footer .links a { color:#fff; text-decoration:none; }
   footer .links a:hover { color:rgba(255,255,255,.7); }
   footer p { color:rgba(255,255,255,.55); margin:0 auto; max-width:40em; }
@@ -331,6 +332,12 @@ const APP = 'https://script.google.com/macros/s/AKfycbxTsUMnYHOME-Hmdyazlp69g_C6
 const MENU = fetch('/menu.json', { cache: 'no-cache' }).then(r => r.json());
 let ALL = ['markets', 'macro', 'tw', 'ai', 'podcasts', 'calendar']; // 新訂閱預設勾 core；載入菜單後以 menu 為準
 const q = new URLSearchParams(location.search);
+// 推薦碼：朋友分享的 /?ref=xxxxxxxx。記在這台裝置上，之後訂閱時一起送出（Apps Script 會檢查是不是有效的推薦碼）
+const REF_RE = /^[0-9a-f]{8}$/;
+const REF = (() => {
+  const v = REF_RE.test(q.get('ref') || '') ? q.get('ref') : '';
+  try { if (v) localStorage.setItem('fm_ref', v); const s = localStorage.getItem('fm_ref') || ''; return REF_RE.test(s) ? s : ''; } catch (e) { return v; }
+})();
 const view = document.getElementById('view');
 const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
@@ -455,7 +462,7 @@ async function renderHome() {
   view.innerHTML =
     '<div class="hero slab">'
     + '<div>'
-    + '<span class="eyebrow rise"><span class="dot"></span>週一到週五，早上 9 點前寄到</span>'
+    + '<span class="eyebrow rise"><span class="dot"></span>' + (q.get('ref') && REF ? '你的朋友推薦你來看看' : '週一到週五，早上 9 點前寄到') + '</span>'
     + '<h1 class="rise d1"><span class="ln">一杯<em>咖啡</em>的時間，</span><br><span class="ln">看完昨晚的市場</span></h1>'
     + '<p class="lead rise d2">美股、台股、利率、AI，昨晚發生的重要事情，我們挑出十幾則，每則用一兩句話講完，再告訴你原文值不值得點開。你常聽的 Podcast、常看的 YouTube、支持的球隊有新消息，也會一起寫進去。</p>'
     + '<div class="rise d3" id="start">' + captureHTML('', '免費訂閱')
@@ -513,7 +520,7 @@ async function renderHome() {
     if (!okEmail(input.value)) return shake(cap, input);
     const keys = picked();
     if (!keys.length) { toast('至少要勾一項', false); document.getElementById('pick').scrollIntoView({ behavior: 'smooth' }); return; }
-    const r = await run({ api: 'subscribe', email: input.value.trim(), keys, wish: document.getElementById('wish').value },
+    const r = await run({ api: 'subscribe', email: input.value.trim(), keys, wish: document.getElementById('wish').value, ref: REF },
       document.getElementById('go' + id), document.getElementById('msg' + id));
     if (r.ok) renderCheckEmail(input.value.trim(), keys);
   }
@@ -550,14 +557,39 @@ async function renderManage(st) {
     + '<textarea id="wish" rows="2" maxlength="500" placeholder="寫下頻道、Podcast、球隊或主題的名字，我們會看看能不能加。"></textarea>'
     + '<div class="row" id="saverow"><button class="btn primary" id="go">儲存</button>'
     + (st.status !== 'unsubscribed' ? '<span style="flex:1"></span><button class="btn text" id="unsub">取消訂閱</button>' : '') + '</div>'
-    + '<div class="msg" id="msg"></div></div></div></div>' + FOOT;
+    + '<div class="msg" id="msg"></div></div></div>' + refCard(st) + '</div>' + FOOT;
   const go = document.getElementById('go');
   const save = () => run({ api: 'savePrefs', token: st.token, keys: picked(), wish: document.getElementById('wish').value }, go, document.getElementById('msg'));
+  bindRefCard(st);
   const upd = dock('儲存', save, [document.getElementById('saverow')]);
   bindPicker(upd); upd();
   go.onclick = save;
   const un = document.getElementById('unsub');
   if (un) un.onclick = () => { if (confirm('確定要取消訂閱嗎？')) run({ api: 'unsubscribe', token: st.token }, un, document.getElementById('msg')); };
+}
+
+// 推薦給朋友：你的推薦連結和已經推薦了幾位（確認過、還在訂閱的）
+const refUrl = ref => location.origin + '/?ref=' + ref;
+function refCard(st) {
+  if (!st.ref || st.status === 'unsubscribed') return '';
+  const n = st.refCount || 0;
+  return '<div class="slab cta rise d2" style="text-align:left;padding:28px 24px">'
+    + '<h3>推薦給朋友</h3>'
+    + '<p>' + (n ? '已經有 <b style="color:#fff">' + n + '</b> 位朋友用你的連結訂閱，謝謝你！' : '覺得有用的話，把這個連結傳給朋友。他們訂閱並確認後，會算在你的推薦裡。') + '</p>'
+    + '<div class="capture dglass" style="max-width:none"><input id="reflink" readonly value="' + esc(refUrl(st.ref)) + '" aria-label="你的推薦連結"><button class="btn lime" id="refcopy">複製</button></div>'
+    + (navigator.share ? '<div class="row"><button class="btn ghost small" id="refshare">分享到 LINE、FB…</button></div>' : '')
+    + '</div>';
+}
+function bindRefCard(st) {
+  const c = document.getElementById('refcopy');
+  if (!c) return;
+  const url = refUrl(st.ref);
+  c.onclick = async () => {
+    try { await navigator.clipboard.writeText(url); toast('推薦連結已複製', true); }
+    catch (e) { const i = document.getElementById('reflink'); i.select(); toast('請長按連結複製', false); }
+  };
+  const sh = document.getElementById('refshare');
+  if (sh) sh.onclick = async () => { try { await navigator.share({ title: '早上五分鐘', text: '每天早上 5 分鐘看完昨晚的市場，我覺得不錯，推薦給你：', url }); } catch (e) {} };
 }
 
 // ===== 評分後的感謝頁 =====
@@ -594,7 +626,7 @@ function bindCta() {
   const sub = async () => {
     if (!okEmail(input.value)) return shake(document.getElementById('cap'), input);
     let keys = ALL; try { keys = (await MENU).groups.find(g => g.id === 'core').items.map(i => i.key); } catch (e) {}
-    const r = await run({ api: 'subscribe', email: input.value.trim(), keys, wish: '' }, go, document.getElementById('msg'));
+    const r = await run({ api: 'subscribe', email: input.value.trim(), keys, wish: '', ref: REF }, go, document.getElementById('msg'));
     if (r.ok) renderCheckEmail(input.value.trim(), keys);
   };
   go.onclick = sub;
@@ -690,7 +722,7 @@ function renderCheckEmail(email, keys) {
     + '</div></div>' + FOOT;
   scrollTo({ top: 0 });
   const b = document.getElementById('resend');
-  b.onclick = () => run({ api: 'subscribe', email: email, keys: keys || ALL, wish: '' }, b, document.getElementById('msg'));
+  b.onclick = () => run({ api: 'subscribe', email: email, keys: keys || ALL, wish: '', ref: REF }, b, document.getElementById('msg'));
 }
 
 // ===== 關於、隱私權 =====
@@ -710,8 +742,8 @@ function renderAbout() {
 }
 function renderPrivacy() {
   document.title = '隱私權｜早上五分鐘';
-  view.innerHTML = prose('隱私權', '最後更新：2026 年 11 月 9 日', [
-    ['我們存什麼', '你的 Email、勾選的區塊、訂閱狀態和時間、你填的「清單上沒有你想看的」，以及評分和意見。'],
+  view.innerHTML = prose('隱私權', '最後更新：2026 年 11 月 10 日', [
+    ['我們存什麼', '你的 Email、勾選的區塊、訂閱狀態和時間、你填的「清單上沒有你想看的」，以及評分和意見。如果你是用朋友的推薦連結訂閱的，也會記下是哪個推薦連結（只用來算推薦人數）。'],
     ['存在哪裡', '資料存在 Google 試算表，信件由 Gmail 寄出，網站放在 Cloudflare。這些服務會依它們自己的規定處理資料。'],
     ['不做什麼', '不賣、不出租、不交給任何人。網站沒有廣告，也沒有放追蹤碼。'],
     ['怎麼取消或刪除', '每封信最下面都有「取消訂閱」。想把資料完全刪掉，寫信到 <a href="mailto:fiveminute.brief@gmail.com">fiveminute.brief@gmail.com</a>，我們會在 7 天內刪除並回信告訴你。']

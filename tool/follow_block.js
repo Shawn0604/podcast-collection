@@ -6,7 +6,7 @@ const root = path.join(__dirname, '..');
 
 const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const BLUE = 'color:#3F8F12;text-decoration:underline';
-const SMALL = 'font-size:12px;color:#6F837A';
+const SMALL = 'font-size:12px;color:#5E7268';
 const tpe = (iso, opt) => new Intl.DateTimeFormat('zh-TW', Object.assign({ timeZone: 'Asia/Taipei' }, opt)).format(new Date(iso));
 const tpeDate = iso => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date(iso));
 const addDays = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);

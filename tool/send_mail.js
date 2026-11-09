@@ -35,6 +35,16 @@ const weekday = d => new Date(d + 'T12:00:00Z').getUTCDay(); // 0＝週日 … 6
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const manageUrl = token => PUBLIC_URL + '?t=' + token;
 
+// 收件匣預覽文字（Gmail、Apple Mail 在主旨下面顯示的那一行）：用「今天要記住的 3 件事」的前兩件。
+// 放在信件最前面、看不見；後面補空白字元，避免預覽接著顯示刊頭的文字。
+function preheader(S) {
+  const t = String((S.takeaways && S.takeaways.html) || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+    .replace(/來源 →/g, '').replace(/今天要記住的 3 件事/, '').replace(/(^|\s)[1-3](\s|　)+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  return '<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#ffffff;opacity:0">'
+    + esc(t.slice(0, 120)) + '&#847;&zwnj;&nbsp;'.repeat(60) + '</div>';
+}
+
 // ===== 組信（照搬 Code.gs 的 assemble，加上「你追的更新」） =====
 // opts.web：網頁版（tool/build_site.js 用），不放「在網頁上看」
 function assemble(j, keys, token, opts) {
@@ -51,19 +61,20 @@ function assemble(j, keys, token, opts) {
   const title = s => '<div style="font-size:13px;font-weight:700;color:#3E5A4F;border-bottom:2px solid #0F3D2E;padding-bottom:4px;margin-top:24px">' + esc(S[s.key].title || s.label) + '</div>';
   const rateBtn = (v, label) => '<a href="' + esc(PUBLIC_URL + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#3F8F12;border:1.5px solid #3F8F12;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
   const html = '<div style="max-width:600px;margin:0 auto;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#0F3D2E;font-size:15px;line-height:1.6">'
+    + (opts.web ? '' : preheader(S))
     + '<div style="background:#0F3D2E;border-radius:12px;padding:12px 16px;margin-bottom:10px"><img src="' + PUBLIC_URL + '/icons/mark-email.png" width="20" height="21" alt="" style="vertical-align:middle;border:0"><b style="color:#ffffff;font-size:15px;vertical-align:middle;letter-spacing:.5px;margin-left:8px">早上五分鐘</b><span style="color:#C6F432;font-size:13px;font-weight:700;vertical-align:middle;float:right;line-height:24px">' + j.date.slice(5).replace('-', '/') + '（' + wd + '）</span></div>'
-    + '<div style="font-size:12px;color:#6F837A;letter-spacing:.5px">' + items + ' 則・約 ' + minutes + ' 分鐘'
+    + '<div style="font-size:12px;color:#5E7268;letter-spacing:.5px">' + items + ' 則・約 ' + minutes + ' 分鐘'
     + (F ? '・你追的 ' + F.count + ' 項有更新' : '')
     + (opts.web ? '' : '　<a href="' + esc(issueUrl) + '" style="' + blue + ';white-space:nowrap">在網頁上看 →</a>') + '</div>'
-    + '<div style="font-size:12px;color:#6F837A;margin-top:2px">' + picked.map(s => esc(S[s.key].title || s.label)).join('・') + '</div>'
+    + '<div style="font-size:12px;color:#5E7268;margin-top:2px">' + picked.map(s => esc(S[s.key].title || s.label)).join('・') + '</div>'
     + S.takeaways.html
     + (F ? F.html : '')
     + picked.map(s => title(s) + S[s.key].html).join('')
     + (token ? '<div style="margin-top:28px;padding:12px 0;border-top:1px solid #E3EAE5"><div style="font-size:14px;font-weight:700;margin-bottom:8px">今天這期對你有用嗎？</div>' + rateBtn('up', '👍 有用') + rateBtn('down', '👎 普通') + '</div>' : '')
-    + '<div style="font-size:12px;color:#8A9A92;margin-top:12px">覺得不錯？把 <a href="' + esc(PUBLIC_URL) + '" style="' + blue + '">' + esc(PUBLIC_URL.replace(/^https?:\/\//, '')) + '</a> 傳給朋友訂閱。</div>'
-    + '<div style="font-size:11px;color:#A9B7B0;margin-top:12px;border-top:1px solid #E3EAE5;padding-top:8px">資訊整理，不是買賣建議。摘要依各來源內容撰寫，細節以原文為準。'
-    + (url ? '<br>你收到這封信是因為訂閱了早上五分鐘。<a href="' + esc(url) + '" style="color:#8A9A92;text-decoration:underline">修改喜好或取消訂閱</a>' : '')
-    + '　<a href="' + esc(PUBLIC_URL + '?archive') + '" style="color:#8A9A92;text-decoration:underline">過去各期</a></div>'
+    + '<div style="font-size:12px;color:#66786F;margin-top:12px">覺得不錯？把 <a href="' + esc(PUBLIC_URL + (opts.ref ? '/?ref=' + opts.ref : '')) + '" style="' + blue + '">' + (opts.ref ? '你的推薦連結' : esc(PUBLIC_URL.replace(/^https?:\/\//, ''))) + '</a> 傳給朋友訂閱。</div>'
+    + '<div style="font-size:11px;color:#66786F;margin-top:12px;border-top:1px solid #E3EAE5;padding-top:8px">資訊整理，不是買賣建議。摘要依各來源內容撰寫，細節以原文為準。'
+    + (url ? '<br>你收到這封信是因為訂閱了早上五分鐘。<a href="' + esc(url) + '" style="color:#66786F;text-decoration:underline">修改喜好或取消訂閱</a>' : '')
+    + '　<a href="' + esc(PUBLIC_URL + '?archive') + '" style="color:#66786F;text-decoration:underline">過去各期</a></div>'
     + '</div>';
   const text = ['早上五分鐘 ' + j.date + '（' + items + ' 則・約 ' + minutes + ' 分鐘）', '在網頁上看：' + issueUrl, '', T.takeaways || '']
     .concat(F ? [F.text] : [])
@@ -157,7 +168,7 @@ async function main() {
   for (const r of todo) {
     try {
       const keys = (r.keys || []).filter(k => MENU.byKey[k]);
-      const m = assemble(j, keys, r.token);
+      const m = assemble(j, keys, r.token, { ref: r.ref });
       await send(r.email, j.subject, m.text, m.html, manageUrl(r.token));
       pending.push(r.email);
       sent++;
