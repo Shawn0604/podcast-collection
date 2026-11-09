@@ -11,6 +11,7 @@ on:
       - issues/*/summary.json
       - issues/*/sections.json
       - tool/build_site.js
+      - tool/og_image.py
       - tool/send_mail.js
       - tool/follow_block.js
       - .github/workflows/site.yml
@@ -36,6 +37,8 @@ jobs:
           rsync -a --exclude 'README.md' site/ _site/
           # 每一期做成靜態網頁 /issues/日期/，另外產生 latest.json、archive.json、sitemap.xml、robots.txt
           # （repo 是 private，網頁不能直接讀 GitHub，所以在部署時做好）
+          # 每期的分享預覽圖（Pillow＋思源黑體）。做不成也照常部署，那幾期用預設圖
+          (sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk >/dev/null && pip install -q pillow && python3 tool/og_image.py _site) || echo "分享圖沒做成，用預設圖"
           node tool/build_site.js _site
           ls -la _site
       - name: Deploy to Cloudflare Pages

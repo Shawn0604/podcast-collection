@@ -1,0 +1,13 @@
+{
+  "name": "早上五分鐘",
+  "short_name": "早上五分鐘",
+  "description": "週一到週五早上 9 點前，美股、台股、利率、AI 昨晚的重點，一封信看完。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F2F5EF",
+  "theme_color": "#0F3D2E",
+  "icons": [
+    { "src": "/icons/android-chrome-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/android-chrome-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

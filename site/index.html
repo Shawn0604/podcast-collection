@@ -21,6 +21,8 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap">
@@ -272,6 +274,13 @@
   .paper .sk { background:linear-gradient(90deg, #eef2ee 25%, #f7f9f7 50%, #eef2ee 75%); background-size:200% 100%; }
   .reader-bar { display:flex; gap:8px; align-items:center; justify-content:space-between; padding:6px 6px 14px; flex-wrap:wrap; }
   .cta { padding:34px 24px; margin-top:20px; text-align:center; }
+  .pagers { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .pager { display:block; padding:16px 18px; border-radius:22px; text-decoration:none; transition:transform .15s; }
+  .pager:hover { transform:translateY(-2px); }
+  .pager.next { text-align:right; grid-column:2; }
+  .pager small { display:block; font-size:13px; font-weight:700; color:var(--hi); margin-bottom:2px; }
+  .pager span { font-weight:700; line-height:1.45; }
+  @media (max-width:560px) { .pagers { grid-template-columns:1fr; } .pager.next { grid-column:1; } }
   .cta h3 { font-size:26px; margin:0 0 6px; color:#fff; }
   .cta p { color:rgba(255,255,255,.72); margin:0 0 18px; }
   .cta .capture { margin:0 auto; }
@@ -332,7 +341,10 @@ const FOOT = '<footer class="slab">' + MARK + '<div class="links"><a href="/">�
 const ICON = {
   check: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M8 12.5l3 3 5-6"/></svg>',
   mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4 7.5l8 6 8-6"/></svg>',
-  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  sliders: '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+  eye: '<svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',
+  chat: '<svg viewBox="0 0 24 24"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V16.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/></svg>'
 };
 
 // 呼叫 Apps Script。用 text/plain 避免 CORS 預檢；不帶 cookie，所以和登入幾個 Google 帳號無關。
@@ -453,6 +465,13 @@ async function renderHome() {
     + '</div>'
     + '<div id="today"><div class="dglass today"><div class="sk" style="width:35%"></div><div class="sk" style="height:22px;width:85%"></div><div class="sk"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></div>'
     + '</div>'
+
+    + '<section id="why"><div class="sec-h"><h2>跟自己看新聞有什麼不同？</h2><p>新聞很多，真正跟你有關的沒幾則。</p></div>'
+    + '<div class="steps">'
+    + '<div class="glass step"><div class="ic">' + ICON.sliders + '</div><b>只寄你勾的</b><span>不想看 AI 就關掉，有在聽股癌就勾起來。每個人收到的信都不一樣。</span></div>'
+    + '<div class="glass step"><div class="ic">' + ICON.eye + '</div><b>先告訴你值不值得點</b><span>每則一兩句講完，再說原文多了什麼。有興趣才點，沒興趣就跳過。</span></div>'
+    + '<div class="glass step"><div class="ic">' + ICON.chat + '</div><b>白話，不用懂財經</b><span>專有名詞會換成一般說法，每則都附原文連結，想查證可以自己點。</span></div>'
+    + '</div></section>'
 
     + '<section id="how"><div class="sec-h"><h2>怎麼收</h2><p>不用下載 App，也不用註冊帳號，信箱就收得到。</p></div>'
     + '<div class="steps">'
@@ -601,11 +620,17 @@ async function showIssue(d) {
 }
 
 // r.html 和信件內容相同（只有 core 區塊）
-function renderIssue(title, html) {
+// nav：靜態頁才有 { newer, older }（tool/build_site.js 放的），各是 { date, title } 或 null
+function renderIssue(title, html, nav) {
   document.title = title + '｜早上五分鐘';
+  const link = (x, label, cls) => x
+    ? '<a class="glass pager ' + cls + '" href="/issues/' + esc(x.date) + '/"><small>' + label + '</small><span>' + esc(String(x.title).replace(/^(本週精選\s*)?\d+\/\d+｜/, '')) + '</span></a>'
+    : '<span></span>';
+  const pager = nav && (nav.older || nav.newer) ? '<div class="pagers">' + link(nav.older, '← 上一期', 'prev') + link(nav.newer, '下一期 →', 'next') + '</div>' : '';
   view.innerHTML = '<div class="narrow" style="padding-top:28px"><div class="glass reader rise"><div class="reader-bar"><a class="btn ghost small" href="/?archive">← 過去各期</a>'
     + '<button class="btn ghost small" id="share">分享這期</button></div>'
     + '<div class="paper">' + html + '</div></div>'
+    + pager
     + ctaHTML('想每天收到？', '週一到週五早上 9 點前寄到信箱，不用錢。') + '</div>' + FOOT;
   document.getElementById('share').onclick = async () => {
     const data = { title: title, url: location.href };
@@ -695,7 +720,7 @@ function renderPrivacy() {
 
 // ===== 依網址決定畫面 =====
 (async function route() {
-  if (window.__ISSUE) return renderIssue(window.__ISSUE.title, window.__ISSUE.html);
+  if (window.__ISSUE) return renderIssue(window.__ISSUE.title, window.__ISSUE.html, window.__ISSUE);
   const pth = location.pathname.replace(/\/+$/, '');
   if (pth === '/about') return renderAbout();
   if (pth === '/privacy') return renderPrivacy();
