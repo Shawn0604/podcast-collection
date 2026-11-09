@@ -1,30 +1,30 @@
-# site：訂閱頁的短網址（Cloudflare Pages）
+# site：訂閱網站（Cloudflare Pages）
 
 **網址**：https://fiveminute-5hu.pages.dev（Cloudflare Pages 專案 `fiveminute`，`fiveminute` 已被別人使用，所以 Cloudflare 自動加了 `-5hu`）
 
-Apps Script 的網址很長（`https://script.google.com/macros/s/AKfy…/exec`），而且 repo 是私人的，不能用 GitHub Pages。所以在 Cloudflare 放一個只有外框的 `index.html`，用全版 iframe 嵌入 Apps Script 的訂閱頁。
+`index.html` 是整個訂閱網站的畫面：訂閱、確認訂閱、修改喜好、取消訂閱、評分後的意見、網頁版、過去各期。資料都在 Apps Script（訂閱者試算表），網頁用 `fetch` 呼叫 Apps Script 的 `doPost` JSON API。
 
 ```mermaid
 flowchart LR
-    U(["讀者"]) -->|"fiveminute-5hu.pages.dev/?t=abc"| CF["index.html<br/>（Cloudflare）"]
-    CF -->|"iframe：/exec?t=abc<br/>網址參數原樣轉過去"| AS["Apps Script 網頁<br/>（Page.html）"]
+    U(["讀者"]) -->|"fiveminute-5hu.pages.dev/?t=abc"| CF["index.html<br/>（Cloudflare，畫面）"]
+    CF -->|"fetch POST {api:'page', t:'abc'}"| AS["Apps Script doPost<br/>（資料、確認信）"]
+    AS <--> SH[("訂閱者試算表")]
 ```
 
-- 網址列一直顯示短網址。
-- `?t=`（修改喜好）、`?confirm=`（確認訂閱）等參數會原樣轉給 Apps Script。
-- `<head>` 有 `og:title`、`og:description`，傳 LINE 時預覽會顯示「早上五分鐘」和簡介。
-- Apps Script 的 `doGet` 要設 `setXFrameOptionsMode(ALLOWALL)` 才能被嵌入（`apps-script/Code.gs` 已經有）。
+**為什麼不再用 iframe 包 Apps Script 的網頁**：瀏覽器同時登入多個 Google 帳號時，Google 會在 iframe 裡顯示「很抱歉，目前無法開啟這個檔案」，時好時壞。改成 `fetch` 之後，跨網域請求不帶 Google 的 cookie，跟登入幾個帳號無關。
 
-## 什麼時候要重新上傳
+| 網址 | 畫面 | 呼叫的 API |
+|---|---|---|
+| `/` | 訂閱表單 | 送出時 `subscribe` |
+| `/?confirm=token` | 確認訂閱（寄歡迎信）→ 修改喜好 | `page` |
+| `/?t=token` | 修改喜好、取消訂閱 | `page`；`savePrefs`、`unsubscribe` |
+| `/?rate=up\|down&d=日期&t=token` | 記評分、寫一句意見 | `page`；`comment` |
+| `/?issue=日期` | 網頁版 | `issue` |
+| `/?archive` | 過去各期 | `archive` |
 
-這個頁面裡沒有內容，**幾乎永遠不用再上傳**：
-
-| 改了什麼 | 要重新上傳嗎 |
-|---|---|
-| 每天的信件內容、Podcast 清單 | ❌ |
-| 訂閱頁的文字、區塊、樣式（`apps-script/Page.html`） | ❌（在 Apps Script 發佈新版本即可） |
-| LINE 預覽的標題、簡介 | ⭕ |
-| Apps Script 的 `/exec` 網址變了 | ⭕ 改 `index.html` 裡的 `APP` |
+- 網頁裡的 `SECTIONS` 要和 `apps-script/Code.gs` 的 `SECTIONS` 一致（兩邊都要改）。
+- `APP` 是 Apps Script 的 `/exec` 網址；換部署網址時要一起改。
+- 改這個檔案、推上 main 就會自動部署（見下面）。
 
 ## 自動部署
 

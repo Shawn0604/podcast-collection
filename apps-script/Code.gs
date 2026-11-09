@@ -1,5 +1,7 @@
 // 早上五分鐘（v7.1 訂閱版）
-// - 網頁（部署成網頁應用程式）：訂閱、確認、修改喜好、取消訂閱。畫面在 Page.html。
+// - 網頁畫面在 Cloudflare Pages（site/index.html），它用 fetch 呼叫下面的 doPost API 讀寫資料。
+//   直接打開 /exec 的舊畫面（doGet＋Page.html）還留著當備案。
+//   為什麼不用 iframe 包 Apps Script：瀏覽器同時登入多個 Google 帳號時會顯示「很抱歉，目前無法開啟這個檔案」。
 // - 每天的信改由 GitHub Actions 寄（.github/workflows/mail.yml + tool/send_mail.js）。它透過下面的 doPost API
 //   讀訂閱者名單、回寫 last_sent。這裡的 daily()/run() 留著當手動備案，不再排觸發器。
 // 指令碼屬性：GITHUB_TOKEN（讀私人 repo）、SEND_API_KEY（與 GitHub secret 相同）；SHEET_ID、WEB_URL 由程式自己寫入。
@@ -94,29 +96,27 @@ function doGet(e) {
 
   const t = HtmlService.createTemplateFromFile('Page');
   t.sections = SECTIONS;
-  t.mode = 'signup';
-  t.token = '';
-  t.email = '';
-  t.keys = KEYS;
-  t.status = '';
-  t.rating = '';
-  t.date = '';
-  const token = p.confirm || p.t;
-  if (token) {
-    const r = findRow('token', token);
-    if (!r) t.mode = 'invalid';
-    else {
-      if (p.confirm && r.status === 'pending') {
-        update(r, { status: 'active' }); r.status = 'active'; t.mode = 'confirmed';
-        try { sendWelcome(r); } catch (err) { console.error('歡迎信失敗：' + err); }
-      } else if (p.rate && /^(up|down)$/.test(p.rate) && /^\d{4}-\d{2}-\d{2}$/.test(p.d || '')) {
-        rate(r, p.d, p.rate); t.mode = 'rated'; t.rating = p.rate; t.date = p.d;
-      } else t.mode = 'manage';
-      t.token = r.token; t.email = r.email; t.keys = r.keys; t.status = r.status;
-    }
-  }
+  const st = pageState(p);
+  Object.keys(st).forEach(k => t[k] = st[k]);
   t.home = webUrl();
   return frameable(t.evaluate().setTitle('早上五分鐘｜訂閱'));
+}
+
+// 依網址參數決定畫面：signup／invalid／confirmed（順便寄歡迎信）／rated（順便記評分）／manage
+function pageState(p) {
+  const st = { mode: 'signup', token: '', email: '', keys: KEYS, status: '', rating: '', date: '' };
+  const token = p.confirm || p.t;
+  if (!token) return st;
+  const r = findRow('token', token);
+  if (!r) { st.mode = 'invalid'; return st; }
+  if (p.confirm && r.status === 'pending') {
+    update(r, { status: 'active' }); r.status = 'active'; st.mode = 'confirmed';
+    try { sendWelcome(r); } catch (err) { console.error('歡迎信失敗：' + err); }
+  } else if (p.rate && /^(up|down)$/.test(p.rate) && /^\d{4}-\d{2}-\d{2}$/.test(p.d || '')) {
+    rate(r, p.d, p.rate); st.mode = 'rated'; st.rating = p.rate; st.date = p.d;
+  } else st.mode = 'manage';
+  st.token = r.token; st.email = r.email; st.keys = r.keys; st.status = r.status;
+  return st;
 }
 
 // 允許被 PUBLIC_URL 的頁面用 iframe 嵌入
@@ -146,21 +146,32 @@ function shell(title, body) {
     + '<div style="background:#fff;border-radius:12px;padding:20px 16px">' + body + '</div></div></body></html>').setTitle(title));
 }
 
-function issuePage(d) {
-  const j = /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= FIRST_ISSUE ? issueJson(d) : null;
-  if (!j) return shell('早上五分鐘', '<p style="font-family:sans-serif">找不到 ' + esc(d) + ' 這一期（週六休刊）。</p><p style="font-family:sans-serif"><a href="' + esc(webUrl() + '?archive') + '">看過去各期 →</a></p>');
-  return shell(j.subject.replace(/^📬\s*/, '') + '｜早上五分鐘', assemble(j, KEYS, '', { web: true }).html);
+function issueData(d) {
+  const j = /^\d{4}-\d{2}-\d{2}$/.test(d || '') && d >= FIRST_ISSUE ? issueJson(d) : null;
+  if (!j) return { ok: false, msg: '找不到 ' + d + ' 這一期（週六休刊）。' };
+  return { ok: true, date: d, title: j.subject.replace(/^📬\s*/, ''), html: assemble(j, KEYS, '', { web: true }).html };
 }
 
-function archivePage() {
-  const out = [];
+function archiveData() {
+  const items = [];
   const day = 24 * 3600e3;
-  for (let t = Date.now(); out.length < 30; t -= day) {
+  for (let t = Date.now(); items.length < 30; t -= day) {
     const d = Utilities.formatDate(new Date(t), TZ, 'yyyy-MM-dd');
     if (d < FIRST_ISSUE) break;
     const j = issueJson(d);
-    if (j) out.push('<li style="margin:10px 0"><a href="' + esc(webUrl() + '?issue=' + d) + '" style="color:#1c64d6;text-decoration:underline">' + esc(j.subject.replace(/^📬\s*/, '')) + '</a></li>');
+    if (j) items.push({ date: d, title: j.subject.replace(/^📬\s*/, '') });
   }
+  return { ok: true, items: items };
+}
+
+function issuePage(d) {
+  const r = issueData(d);
+  if (!r.ok) return shell('早上五分鐘', '<p style="font-family:sans-serif">' + esc(r.msg) + '</p><p style="font-family:sans-serif"><a href="' + esc(webUrl() + '?archive') + '">看過去各期 →</a></p>');
+  return shell(r.title + '｜早上五分鐘', r.html);
+}
+
+function archivePage() {
+  const out = archiveData().items.map(i => '<li style="margin:10px 0"><a href="' + esc(webUrl() + '?issue=' + i.date) + '" style="color:#1c64d6;text-decoration:underline">' + esc(i.title) + '</a></li>');
   return shell('過去各期｜早上五分鐘', '<div style="font-family:-apple-system,\'PingFang TC\',sans-serif;color:#1a2233;line-height:1.6">'
     + '<div style="font-size:13px;font-weight:700;color:#d9480f">早上五分鐘</div><h1 style="font-size:22px;margin:6px 0 12px">過去各期</h1>'
     + (out.length ? '<ul style="padding-left:20px;margin:0">' + out.join('') + '</ul>' : '<p>還沒有存檔。</p>')
@@ -258,36 +269,60 @@ function unsubscribe(token) {
   return { ok: true, msg: '已取消訂閱，不會再寄信給你。想回來的話，在這頁重新勾選並儲存即可。' };
 }
 
-// ===== 給 GitHub Actions 的 API（tool/send_mail.js 呼叫） =====
-// POST JSON：{ key, api: 'subscribers' } → 有效訂閱者；{ key, api: 'sent', date, emails: [...] } → 回寫 last_sent
-// key 放在 POST 內文（不放網址），要和指令碼屬性 SEND_API_KEY 相同。
+// ===== JSON API（doPost） =====
+// 網頁（site/index.html）：{ api: 'page', t | confirm | rate+d+t } 取得畫面狀態；subscribe、savePrefs、unsubscribe、comment、issue、archive
+// GitHub Actions（tool/send_mail.js）：{ key, api: 'subscribers' } 有效訂閱者；{ key, api: 'sent', date, emails } 回寫 last_sent
+// 這兩個要帶 key（放在 POST 內文，不放網址），和指令碼屬性 SEND_API_KEY 相同。
 function doPost(e) {
   const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
   let p;
   try { p = JSON.parse(e.postData.contents); } catch (err) { return out({ ok: false, error: 'bad json' }); }
-  const key = props().getProperty('SEND_API_KEY');
-  if (!key || p.key !== key) return out({ ok: false, error: 'unauthorized' });
-  if (p.api === 'subscribers') {
-    return out({ ok: true, subscribers: rows().filter(r => r.status === 'active').map(r => ({
-      email: String(r.email).trim().toLowerCase(), keys: r.keys, token: r.token, last_sent: r.last_sent ? cellDate(r.last_sent) : '' })) });
+  try {
+    switch (p.api) {
+      case 'page': {
+        const st = pageState(p);
+        return out({ ok: true, mode: st.mode, token: st.token, email: st.email, keys: st.keys, status: st.status, rating: st.rating, date: st.date });
+      }
+      case 'subscribe': return out(subscribe(p.email, p.keys));
+      case 'savePrefs': return out(savePrefs(p.token, p.keys));
+      case 'unsubscribe': return out(unsubscribe(p.token));
+      case 'comment': return out(saveComment(p.token, p.date, p.text));
+      case 'issue': return out(issueData(p.date));
+      case 'archive': return out(archiveData());
+      case 'subscribers':
+      case 'sent': {
+        const key = props().getProperty('SEND_API_KEY');
+        if (!key || p.key !== key) return out({ ok: false, error: 'unauthorized' });
+        return out(p.api === 'subscribers' ? apiSubscribers() : apiSent(p));
+      }
+    }
+    return out({ ok: false, error: 'unknown api' });
+  } catch (err) {
+    console.error(err);
+    return out({ ok: false, error: String(err && err.message || err), msg: '出了點問題，請稍後再試。' });
   }
-  if (p.api === 'sent') {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(p.date || '') || !Array.isArray(p.emails)) return out({ ok: false, error: 'bad args' });
-    const lock = LockService.getScriptLock();
-    lock.waitLock(20000);
-    try {
-      const want = {};
-      p.emails.forEach(m => want[String(m).trim().toLowerCase()] = true);
-      // 一次讀全表，只寫 last_sent 一欄（不動 updated，那是使用者改喜好的時間）
-      const s = sheet(), col = COLS.indexOf('last_sent') + 1;
-      let n = 0;
-      rows().forEach(r => {
-        if (want[String(r.email).trim().toLowerCase()]) { s.getRange(r.row, col).setNumberFormat('@').setValue(p.date); n++; }
-      });
-      return out({ ok: true, updated: n });
-    } finally { lock.releaseLock(); }
-  }
-  return out({ ok: false, error: 'unknown api' });
+}
+
+function apiSubscribers() {
+  return { ok: true, subscribers: rows().filter(r => r.status === 'active').map(r => ({
+    email: String(r.email).trim().toLowerCase(), keys: r.keys, token: r.token, last_sent: r.last_sent ? cellDate(r.last_sent) : '' })) };
+}
+
+function apiSent(p) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(p.date || '') || !Array.isArray(p.emails)) return { ok: false, error: 'bad args' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const want = {};
+    p.emails.forEach(m => want[String(m).trim().toLowerCase()] = true);
+    // 一次讀全表，只寫 last_sent 一欄（不動 updated，那是使用者改喜好的時間）
+    const s = sheet(), col = COLS.indexOf('last_sent') + 1;
+    let n = 0;
+    rows().forEach(r => {
+      if (want[String(r.email).trim().toLowerCase()]) { s.getRange(r.row, col).setNumberFormat('@').setValue(p.date); n++; }
+    });
+    return { ok: true, updated: n };
+  } finally { lock.releaseLock(); }
 }
 
 // ===== 每天寄信（手動備案；平常由 GitHub Actions 寄） =====

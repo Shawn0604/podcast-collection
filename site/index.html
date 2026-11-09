@@ -1,6 +1,9 @@
 <!doctype html>
-<!-- 早上五分鐘的短網址入口（Cloudflare Pages）。訂閱頁本身由 Apps Script 提供，這裡用全版 iframe 包起來，
-     網址列維持短網址；?t=、?confirm= 等參數原樣轉給 Apps Script。APP 換部署網址時要一起改。 -->
+<!-- 早上五分鐘：訂閱、確認、修改喜好、評分、網頁版、過去各期（Cloudflare Pages）。
+     畫面全部在這裡；資料由 Apps Script 的 doPost JSON API 處理（apps-script/Code.gs）。
+     不用 iframe 包 Apps Script：瀏覽器同時登入多個 Google 帳號時，Google 會顯示「很抱歉，目前無法開啟這個檔案」。
+     fetch 跨網域預設不帶 Google 的 cookie，所以不受登入幾個帳號影響。
+     SECTIONS 要和 Code.gs 的 SECTIONS 一致；APP 換部署網址時要一起改。 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
@@ -11,17 +14,181 @@
 <meta property="og:description" content="每天早上 9 點前，5 分鐘看完市場與科技重點。勾選你想收的區塊，免費訂閱。">
 <meta property="og:type" content="website">
 <style>
-  html, body { margin:0; height:100%; background:#f4f5f7; }
-  iframe { border:0; width:100%; height:100%; display:block; }
-  noscript { display:block; padding:24px; font:15px sans-serif; }
+  :root { --ink:#1a2233; --muted:#6b7686; --line:#e3e7ec; --accent:#d9480f; --soft:#fff4e6; --bg:#f4f5f7; --ok:#2b8a3e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 -apple-system,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif; }
+  .wrap { max-width:560px; margin:0 auto; padding:32px 16px 48px; }
+  .wrap.wide { max-width:640px; }
+  .brand { font-size:13px; font-weight:700; color:var(--accent); letter-spacing:.5px; }
+  .brand a { color:inherit; text-decoration:none; }
+  h1 { font-size:26px; line-height:1.3; margin:6px 0 8px; }
+  .lead { color:var(--muted); margin:0 0 20px; }
+  .card { background:#fff; border-radius:12px; padding:20px 16px; box-shadow:0 1px 3px rgba(0,0,0,.06); overflow-wrap:anywhere; }
+  .fixed { background:var(--soft); border-radius:8px; padding:10px 12px; font-size:14px; margin-bottom:14px; }
+  .opt { display:flex; gap:12px; align-items:flex-start; padding:12px; border:1.5px solid var(--line); border-radius:10px; margin-bottom:10px; cursor:pointer; transition:border-color .15s, background .15s; }
+  .opt:hover { border-color:#c7ced6; }
+  .opt input { margin-top:4px; width:18px; height:18px; accent-color:var(--accent); flex:none; }
+  .opt.on { border-color:var(--accent); background:#fffaf5; }
+  .opt b { display:block; }
+  .opt span { color:var(--muted); font-size:13px; }
+  label.email { display:block; font-weight:700; margin:18px 0 6px; }
+  input[type=email], textarea { width:100%; padding:12px; font:inherit; font-size:16px; border:1.5px solid var(--line); border-radius:10px; }
+  input[type=email]:focus, textarea:focus { outline:none; border-color:var(--accent); }
+  button { font:inherit; font-weight:700; border:0; border-radius:10px; padding:12px 18px; cursor:pointer; }
+  .primary { background:var(--accent); color:#fff; width:100%; margin-top:16px; }
+  .primary:disabled { opacity:.6; cursor:default; }
+  .link { background:none; color:var(--muted); text-decoration:underline; padding:8px 0; margin-top:8px; }
+  .msg { margin-top:14px; padding:10px 12px; border-radius:8px; font-size:14px; display:none; }
+  .msg.ok { display:block; background:#ebfbee; color:var(--ok); }
+  .msg.err { display:block; background:#fff5f5; color:#c92a2a; }
+  .foot { color:var(--muted); font-size:12px; margin-top:18px; text-align:center; }
+  .foot a { color:var(--muted); }
+  .banner { background:#ebfbee; color:var(--ok); border-radius:8px; padding:10px 12px; margin-bottom:14px; font-weight:700; }
+  .loading { color:var(--muted); padding:24px 0; }
+  .archive li { margin:10px 0; }
+  a.blue { color:#1c64d6; }
 </style>
 </head>
 <body>
-<iframe id="app" title="早上五分鐘訂閱頁" allow="clipboard-write"></iframe>
-<noscript>請開啟 JavaScript，或直接前往 <a id="direct" href="https://script.google.com/macros/s/AKfycbxTsUMnYHOME-Hmdyazlp69g_C6c6VKM9w4_33kM7fLwqrJSJa41Gm8iqyW8MugeEwP/exec">訂閱頁</a>。</noscript>
+<div class="wrap" id="wrap">
+  <div class="brand"><a href="/">早上五分鐘</a></div>
+  <div id="view"><p class="loading">載入中…</p></div>
+</div>
+<noscript><div class="wrap">請開啟 JavaScript 才能訂閱。</div></noscript>
 <script>
-  const APP = 'https://script.google.com/macros/s/AKfycbxTsUMnYHOME-Hmdyazlp69g_C6c6VKM9w4_33kM7fLwqrJSJa41Gm8iqyW8MugeEwP/exec';
-  document.getElementById('app').src = APP + location.search;
+const APP = 'https://script.google.com/macros/s/AKfycbxTsUMnYHOME-Hmdyazlp69g_C6c6VKM9w4_33kM7fLwqrJSJa41Gm8iqyW8MugeEwP/exec';
+const SECTIONS = [
+  { key: 'markets', label: '市場數字', desc: '美股、美債、VIX、油價、台幣與澳幣，附一年前比較' },
+  { key: 'macro', label: '總經與央行', desc: 'Fed、RBA、通膨、就業、利率與全球市場大事' },
+  { key: 'tw', label: '台股與半導體', desc: '台股、台積電與供應鏈、全球半導體與記憶體' },
+  { key: 'ai', label: 'AI 與科技產業', desc: 'AI 公司與模型、雲端與資料中心、大型科技、創投' },
+  { key: 'podcasts', label: 'Podcast 精選', desc: 'All-In、Odd Lots、股癌、M觀點等節目的新集數，附建議收聽段落' },
+  { key: 'calendar', label: '接下來要看', desc: '未來幾天的重要數據與事件' },
+];
+const ALL = SECTIONS.map(s => s.key);
+const q = new URLSearchParams(location.search);
+const view = document.getElementById('view');
+const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const FOOT = '<div class="foot">免費。資訊整理，不是買賣建議。每封信底部都有修改喜好與取消訂閱的連結。<br>'
+  + '我們只存你的 email、勾選的區塊和你給的評分，不會交給任何人。想刪除資料，寫信到 fiveminute.brief@gmail.com。</div>';
+
+// 呼叫 Apps Script。用 text/plain 避免 CORS 預檢；不帶 cookie，所以和登入幾個 Google 帳號無關。
+async function api(body) {
+  try {
+    const res = await fetch(APP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    const j = await res.json();
+    if (!j.ok && !j.msg) j.msg = '出了點問題，請稍後再試。';
+    return j;
+  } catch (e) {
+    return { ok: false, msg: '連不上伺服器，請檢查網路後再試一次。' };
+  }
+}
+
+// ===== 訂閱／修改喜好 =====
+function renderForm(st) {
+  const signup = st.mode === 'signup';
+  const keys = st.keys || ALL;
+  view.innerHTML = (signup
+      ? '<h1>早上 9 點前，5 分鐘看完市場與科技重點</h1>'
+        + '<p class="lead">週一到週五，從新聞、官方數據與 Podcast 裡挑十幾則值得看的，每則一兩句話加上「值得點嗎」，要不要點開由你決定。週日是本週精選，週六休刊。勾選你想收的區塊就好。</p>'
+        + '<p class="lead" style="margin-top:-10px"><a class="blue" href="?archive">先看過去幾期 →</a></p>'
+      : '<h1>修改你的訂閱</h1><p class="lead">' + esc(st.email) + (st.status === 'unsubscribed' ? '（目前已取消訂閱，重新勾選並儲存就會恢復）' : '') + '</p>')
+    + '<div class="card">'
+    + (st.mode === 'confirmed' ? '<div class="banner">訂閱完成！歡迎信已經寄出，裡面有最近一期。</div>' : '')
+    + '<div class="fixed"><b>今天要記住的 3 件事</b>　每封都有，一眼看完當天最重要的事</div>'
+    + SECTIONS.map(s => {
+        const on = keys.indexOf(s.key) >= 0;
+        return '<label class="opt' + (on ? ' on' : '') + '"><input type="checkbox" name="sec" value="' + s.key + '"' + (on ? ' checked' : '') + '>'
+          + '<div><b>' + esc(s.label) + '</b><span>' + esc(s.desc) + '</span></div></label>';
+      }).join('')
+    + (signup
+      ? '<label class="email" for="email">你的 Email</label><input type="email" id="email" placeholder="you@example.com" autocomplete="email">'
+        + '<button class="primary" id="go">訂閱</button>'
+      : '<button class="primary" id="go">儲存</button>'
+        + (st.status !== 'unsubscribed' ? '<button class="link" id="unsub">取消訂閱</button>' : ''))
+    + '<div class="msg" id="msg"></div></div>' + FOOT;
+
+  view.querySelectorAll('.opt input').forEach(cb => cb.addEventListener('change', () => cb.closest('.opt').classList.toggle('on', cb.checked)));
+  const picked = () => [...view.querySelectorAll('.opt input:checked')].map(x => x.value);
+  const go = document.getElementById('go');
+  go.onclick = () => run(signup
+    ? { api: 'subscribe', email: document.getElementById('email').value, keys: picked() }
+    : { api: 'savePrefs', token: st.token, keys: picked() });
+  const un = document.getElementById('unsub');
+  if (un) un.onclick = () => { if (confirm('確定要取消訂閱嗎？')) run({ api: 'unsubscribe', token: st.token }); };
+}
+
+async function run(body) {
+  const go = document.getElementById('go'), m = document.getElementById('msg');
+  go.disabled = true;
+  m.className = 'msg'; m.textContent = '';
+  const r = await api(body);
+  m.className = 'msg ' + (r.ok ? 'ok' : 'err');
+  m.textContent = r.msg;
+  go.disabled = false;
+}
+
+// ===== 評分後的感謝頁 =====
+function renderRated(st) {
+  const up = st.rating === 'up';
+  view.innerHTML = '<h1>' + (up ? '謝謝，很高興有幫上忙' : '謝謝告訴我們') + '</h1>'
+    + '<p class="lead">' + esc(st.date) + ' 這期的評分已記下來。</p>'
+    + '<div class="card"><label class="email" for="comment" style="margin-top:0">' + (up ? '哪一則最有用？（可以不填）' : '哪裡可以更好？（可以不填）') + '</label>'
+    + '<textarea id="comment" rows="4" maxlength="1000" placeholder="例如：Podcast 那區很實用、市場數字可以拿掉、某句看不懂…"></textarea>'
+    + '<button class="primary" id="go">送出</button><div class="msg" id="msg"></div></div>'
+    + '<div class="foot"><a href="?t=' + encodeURIComponent(st.token) + '">修改喜好</a>　<a href="?archive">過去各期</a></div>';
+  document.getElementById('go').onclick = () => run({ api: 'comment', token: st.token, date: st.date, text: document.getElementById('comment').value });
+}
+
+function renderInvalid() {
+  view.innerHTML = '<h1>這個連結已經失效</h1><p class="lead">可能已經重新訂閱過。請回到訂閱頁再申請一次。</p>'
+    + '<div class="card"><a class="blue" href="/">前往訂閱頁</a></div>';
+}
+
+function renderError(msg) {
+  view.innerHTML = '<h1>暫時打不開</h1><p class="lead">' + esc(msg) + '</p><div class="card"><a class="blue" href="' + esc(location.href) + '">重新整理</a></div>';
+}
+
+// ===== 網頁版與過去各期 =====
+async function showIssue(d) {
+  document.getElementById('wrap').classList.add('wide');
+  const r = await api({ api: 'issue', date: d });
+  if (!r.ok) {
+    view.innerHTML = '<p class="lead" style="margin-top:12px">' + esc(r.msg) + '</p><div class="card"><a class="blue" href="?archive">看過去各期 →</a></div>';
+    return;
+  }
+  document.title = r.title + '｜早上五分鐘';
+  // r.html 是 Apps Script 用 routine 寫的 sections.json 組出來的（和信件內容相同）
+  view.innerHTML = '<div class="card" style="margin-top:12px">' + r.html + '</div>'
+    + '<div class="foot"><a href="/">訂閱</a>　<a href="?archive">過去各期</a></div>';
+}
+
+async function showArchive() {
+  document.title = '過去各期｜早上五分鐘';
+  const r = await api({ api: 'archive' });
+  if (!r.ok) return renderError(r.msg);
+  view.innerHTML = '<h1>過去各期</h1><div class="card">'
+    + (r.items.length
+      ? '<ul class="archive" style="padding-left:20px;margin:0">' + r.items.map(i => '<li><a class="blue" href="?issue=' + esc(i.date) + '">' + esc(i.title) + '</a></li>').join('') + '</ul>'
+      : '<p>還沒有存檔。</p>')
+    + '</div><div class="foot"><a href="/">訂閱 →</a></div>';
+}
+
+// ===== 依網址決定畫面 =====
+(async function route() {
+  if (q.get('issue')) return showIssue(q.get('issue'));
+  if (q.has('archive')) return showArchive();
+  if (!q.get('t') && !q.get('confirm')) return renderForm({ mode: 'signup', keys: ALL });
+  const body = { api: 'page' };
+  ['t', 'confirm', 'rate', 'd'].forEach(k => { if (q.get(k)) body[k] = q.get(k); });
+  const st = await api(body);
+  if (!st.ok) return renderError(st.msg);
+  if (st.mode === 'invalid') return renderInvalid();
+  if (st.mode === 'rated') return renderRated(st);
+  // 確認或評分只做一次：把網址換成修改喜好的網址，重新整理就不會再送一次
+  if (q.get('confirm') || q.get('rate')) history.replaceState(null, '', '?t=' + encodeURIComponent(st.token));
+  renderForm(st);
+})();
 </script>
 </body>
 </html>
