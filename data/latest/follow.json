@@ -1,0 +1,618 @@
+{
+ "fetched_at": "2026-11-09T08:46:37.817Z",
+ "date": "2026-11-09",
+ "seed_run": true,
+ "active": {
+  "markets": 1,
+  "macro": 1,
+  "tw": 1,
+  "ai": 1,
+  "podcasts": 1,
+  "calendar": 1
+ },
+ "podcasts": {},
+ "youtube": {},
+ "nba": {
+  "nba:phi": {
+   "record": "9-2",
+   "standing": "1st in Atlantic Division",
+   "last": {
+    "date": "2026-11-08T20:30Z",
+    "home": false,
+    "opp": "chi",
+    "opp_name": "Chicago Bulls",
+    "us": "127",
+    "them": "121",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-11T01:00Z",
+    "home": true,
+    "opp": "bos",
+    "opp_name": "Boston Celtics",
+    "win": false
+   }
+  },
+  "nba:gs": {
+   "record": "7-3",
+   "standing": "2nd in Pacific Division",
+   "last": {
+    "date": "2026-11-08T01:30Z",
+    "home": true,
+    "opp": "orl",
+    "opp_name": "Orlando Magic",
+    "us": "126",
+    "them": "119",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-10T03:00Z",
+    "home": true,
+    "opp": "no",
+    "opp_name": "New Orleans Pelicans",
+    "win": false
+   }
+  },
+  "nba:lal": {
+   "record": "9-2",
+   "standing": "1st in Pacific Division",
+   "last": {
+    "date": "2026-11-08T23:00Z",
+    "home": false,
+    "opp": "det",
+    "opp_name": "Detroit Pistons",
+    "us": "121",
+    "them": "116",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-10T00:00Z",
+    "home": false,
+    "opp": "atl",
+    "opp_name": "Atlanta Hawks",
+    "win": false
+   }
+  },
+  "nba:bos": {
+   "record": "8-2",
+   "standing": "2nd in Atlantic Division",
+   "last": {
+    "date": "2026-11-09T01:00Z",
+    "home": false,
+    "opp": "mil",
+    "opp_name": "Milwaukee Bucks",
+    "us": "117",
+    "them": "97",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-11T01:00Z",
+    "home": false,
+    "opp": "phi",
+    "opp_name": "Philadelphia 76ers",
+    "win": false
+   }
+  },
+  "nba:ny": {
+   "record": "5-4",
+   "standing": "3rd in Atlantic Division",
+   "last": {
+    "date": "2026-11-08T01:00Z",
+    "home": false,
+    "opp": "cle",
+    "opp_name": "Cleveland Cavaliers",
+    "us": "109",
+    "them": "97",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-11T00:30Z",
+    "home": true,
+    "opp": "mil",
+    "opp_name": "Milwaukee Bucks",
+    "win": false
+   }
+  },
+  "nba:okc": {
+   "record": "8-2",
+   "standing": "1st in Northwest Division",
+   "last": {
+    "date": "2026-11-08T01:00Z",
+    "home": true,
+    "opp": "wsh",
+    "opp_name": "Washington Wizards",
+    "us": "114",
+    "them": "75",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-11T04:00Z",
+    "home": false,
+    "opp": "por",
+    "opp_name": "Portland Trail Blazers",
+    "win": false
+   }
+  },
+  "nba:den": {
+   "record": "5-3",
+   "standing": "4th in Northwest Division",
+   "last": {
+    "date": "2026-11-07T22:00Z",
+    "home": false,
+    "opp": "ind",
+    "opp_name": "Indiana Pacers",
+    "us": "114",
+    "them": "102",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-10T01:30Z",
+    "home": false,
+    "opp": "hou",
+    "opp_name": "Houston Rockets",
+    "win": false
+   }
+  },
+  "nba:mil": {
+   "record": "1-9",
+   "standing": "5th in Central Division",
+   "last": {
+    "date": "2026-11-09T01:00Z",
+    "home": true,
+    "opp": "bos",
+    "opp_name": "Boston Celtics",
+    "us": "97",
+    "them": "117",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-11T00:30Z",
+    "home": false,
+    "opp": "ny",
+    "opp_name": "New York Knicks",
+    "win": false
+   }
+  },
+  "nba:dal": {
+   "record": "6-4",
+   "standing": "4th in Southwest Division",
+   "last": {
+    "date": "2026-11-09T00:30Z",
+    "home": true,
+    "opp": "bkn",
+    "opp_name": "Brooklyn Nets",
+    "us": "130",
+    "them": "93",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-10T01:00Z",
+    "home": true,
+    "opp": "ind",
+    "opp_name": "Indiana Pacers",
+    "win": false
+   }
+  },
+  "nba:mia": {
+   "record": "4-6",
+   "standing": "2nd in Southeast Division",
+   "last": {
+    "date": "2026-11-09T02:00Z",
+    "home": false,
+    "opp": "sac",
+    "opp_name": "Sacramento Kings",
+    "us": "114",
+    "them": "108",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-11T02:00Z",
+    "home": false,
+    "opp": "utah",
+    "opp_name": "Utah Jazz",
+    "win": false
+   }
+  },
+  "nba:cle": {
+   "record": "5-5",
+   "standing": "2nd in Central Division",
+   "last": {
+    "date": "2026-11-08T01:00Z",
+    "home": true,
+    "opp": "ny",
+    "opp_name": "New York Knicks",
+    "us": "97",
+    "them": "109",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-10T00:00Z",
+    "home": false,
+    "opp": "cha",
+    "opp_name": "Charlotte Hornets",
+    "win": false
+   }
+  },
+  "nba:hou": {
+   "record": "7-3",
+   "standing": "2nd in Southwest Division",
+   "last": {
+    "date": "2026-11-08T02:00Z",
+    "home": false,
+    "opp": "phx",
+    "opp_name": "Phoenix Suns",
+    "us": "99",
+    "them": "102",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-10T01:30Z",
+    "home": true,
+    "opp": "den",
+    "opp_name": "Denver Nuggets",
+    "win": false
+   }
+  },
+  "nba:min": {
+   "record": "8-3",
+   "standing": "2nd in Northwest Division",
+   "last": {
+    "date": "2026-11-09T00:00Z",
+    "home": true,
+    "opp": "utah",
+    "opp_name": "Utah Jazz",
+    "us": "115",
+    "them": "100",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-13T01:00Z",
+    "home": true,
+    "opp": "dal",
+    "opp_name": "Dallas Mavericks",
+    "win": false
+   }
+  },
+  "nba:sa": {
+   "record": "8-2",
+   "standing": "1st in Southwest Division",
+   "last": {
+    "date": "2026-11-08T03:00Z",
+    "home": false,
+    "opp": "por",
+    "opp_name": "Portland Trail Blazers",
+    "us": "125",
+    "them": "103",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-10T02:00Z",
+    "home": false,
+    "opp": "phx",
+    "opp_name": "Phoenix Suns",
+    "win": false
+   }
+  },
+  "nba:phx": {
+   "record": "3-5",
+   "standing": "3rd in Pacific Division",
+   "last": {
+    "date": "2026-11-08T02:00Z",
+    "home": true,
+    "opp": "hou",
+    "opp_name": "Houston Rockets",
+    "us": "102",
+    "them": "99",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-10T02:00Z",
+    "home": true,
+    "opp": "sa",
+    "opp_name": "San Antonio Spurs",
+    "win": false
+   }
+  },
+  "nba:lac": {
+   "record": "2-7",
+   "standing": "4th in Pacific Division",
+   "last": {
+    "date": "2026-11-09T02:00Z",
+    "home": true,
+    "opp": "no",
+    "opp_name": "New Orleans Pelicans",
+    "us": "139",
+    "them": "123",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-11T02:00Z",
+    "home": false,
+    "opp": "phx",
+    "opp_name": "Phoenix Suns",
+    "win": false
+   }
+  },
+  "nba:chi": {
+   "record": "1-8",
+   "standing": "4th in Central Division",
+   "last": {
+    "date": "2026-11-08T20:30Z",
+    "home": true,
+    "opp": "phi",
+    "opp_name": "Philadelphia 76ers",
+    "us": "121",
+    "them": "127",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-12T01:00Z",
+    "home": true,
+    "opp": "sa",
+    "opp_name": "San Antonio Spurs",
+    "win": false
+   }
+  },
+  "nba:ind": {
+   "record": "3-7",
+   "standing": "3rd in Central Division",
+   "last": {
+    "date": "2026-11-07T22:00Z",
+    "home": true,
+    "opp": "den",
+    "opp_name": "Denver Nuggets",
+    "us": "102",
+    "them": "114",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-10T01:00Z",
+    "home": false,
+    "opp": "dal",
+    "opp_name": "Dallas Mavericks",
+    "win": false
+   }
+  },
+  "nba:orl": {
+   "record": "2-7",
+   "standing": "5th in Southeast Division",
+   "last": {
+    "date": "2026-11-08T01:30Z",
+    "home": false,
+    "opp": "gs",
+    "opp_name": "Golden State Warriors",
+    "us": "119",
+    "them": "126",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-11T03:00Z",
+    "home": false,
+    "opp": "sac",
+    "opp_name": "Sacramento Kings",
+    "win": false
+   }
+  },
+  "nba:mem": {
+   "record": "6-3",
+   "standing": "3rd in Southwest Division",
+   "last": {
+    "date": "2026-11-07T01:00Z",
+    "home": true,
+    "opp": "okc",
+    "opp_name": "Oklahoma City Thunder",
+    "us": "97",
+    "them": "128",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-10T00:30Z",
+    "home": false,
+    "opp": "tor",
+    "opp_name": "Toronto Raptors",
+    "win": false
+   }
+  },
+  "nba:sac": {
+   "record": "1-9",
+   "standing": "5th in Pacific Division",
+   "last": {
+    "date": "2026-11-09T02:00Z",
+    "home": true,
+    "opp": "mia",
+    "opp_name": "Miami Heat",
+    "us": "108",
+    "them": "114",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-11T03:00Z",
+    "home": true,
+    "opp": "orl",
+    "opp_name": "Orlando Magic",
+    "win": false
+   }
+  },
+  "nba:no": {
+   "record": "4-6",
+   "standing": "5th in Southwest Division",
+   "last": {
+    "date": "2026-11-09T02:00Z",
+    "home": false,
+    "opp": "lac",
+    "opp_name": "LA Clippers",
+    "us": "123",
+    "them": "139",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-10T03:00Z",
+    "home": false,
+    "opp": "gs",
+    "opp_name": "Golden State Warriors",
+    "win": false
+   }
+  },
+  "nba:atl": {
+   "record": "7-4",
+   "standing": "1st in Southeast Division",
+   "last": {
+    "date": "2026-11-08T00:30Z",
+    "home": true,
+    "opp": "bkn",
+    "opp_name": "Brooklyn Nets",
+    "us": "124",
+    "them": "121",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-10T00:00Z",
+    "home": true,
+    "opp": "lal",
+    "opp_name": "Los Angeles Lakers",
+    "win": false
+   }
+  },
+  "nba:det": {
+   "record": "6-3",
+   "standing": "1st in Central Division",
+   "last": {
+    "date": "2026-11-08T23:00Z",
+    "home": true,
+    "opp": "lal",
+    "opp_name": "Los Angeles Lakers",
+    "us": "116",
+    "them": "121",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-10T00:00Z",
+    "home": true,
+    "opp": "wsh",
+    "opp_name": "Washington Wizards",
+    "win": false
+   }
+  },
+  "nba:tor": {
+   "record": "5-4",
+   "standing": "3rd in Atlantic Division",
+   "last": {
+    "date": "2026-11-07T01:00Z",
+    "home": false,
+    "opp": "mil",
+    "opp_name": "Milwaukee Bucks",
+    "us": "121",
+    "them": "107",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-10T00:30Z",
+    "home": true,
+    "opp": "mem",
+    "opp_name": "Memphis Grizzlies",
+    "win": false
+   }
+  },
+  "nba:bkn": {
+   "record": "2-8",
+   "standing": "5th in Atlantic Division",
+   "last": {
+    "date": "2026-11-09T00:30Z",
+    "home": false,
+    "opp": "dal",
+    "opp_name": "Dallas Mavericks",
+    "us": "93",
+    "them": "130",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-12T01:00Z",
+    "home": false,
+    "opp": "no",
+    "opp_name": "New Orleans Pelicans",
+    "win": false
+   }
+  },
+  "nba:cha": {
+   "record": "3-7",
+   "standing": "4th in Southeast Division",
+   "last": {
+    "date": "2026-11-07T00:00Z",
+    "home": true,
+    "opp": "bos",
+    "opp_name": "Boston Celtics",
+    "us": "80",
+    "them": "119",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-10T00:00Z",
+    "home": true,
+    "opp": "cle",
+    "opp_name": "Cleveland Cavaliers",
+    "win": false
+   }
+  },
+  "nba:por": {
+   "record": "6-3",
+   "standing": "3rd in Northwest Division",
+   "last": {
+    "date": "2026-11-08T03:00Z",
+    "home": true,
+    "opp": "sa",
+    "opp_name": "San Antonio Spurs",
+    "us": "103",
+    "them": "125",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-11T04:00Z",
+    "home": true,
+    "opp": "okc",
+    "opp_name": "Oklahoma City Thunder",
+    "win": false
+   }
+  },
+  "nba:utah": {
+   "record": "1-9",
+   "standing": "5th in Northwest Division",
+   "last": {
+    "date": "2026-11-09T00:00Z",
+    "home": false,
+    "opp": "min",
+    "opp_name": "Minnesota Timberwolves",
+    "us": "100",
+    "them": "115",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-11T02:00Z",
+    "home": true,
+    "opp": "mia",
+    "opp_name": "Miami Heat",
+    "win": false
+   }
+  },
+  "nba:wsh": {
+   "record": "4-6",
+   "standing": "2nd in Southeast Division",
+   "last": {
+    "date": "2026-11-08T01:00Z",
+    "home": false,
+    "opp": "okc",
+    "opp_name": "Oklahoma City Thunder",
+    "us": "75",
+    "them": "114",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-10T00:00Z",
+    "home": false,
+    "opp": "det",
+    "opp_name": "Detroit Pistons",
+    "win": false
+   }
+  }
+ },
+ "failed": []
+}
