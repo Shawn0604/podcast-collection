@@ -145,7 +145,7 @@ async function main() {
     let me = null;
     try { me = (await api({ api: 'subscribers' })).subscribers.find(r => r.email === ADMIN) || null; }
     catch (e) { console.warn('讀不到訂閱者名單，用全部區塊、不附連結寄測試信：' + e.message); }
-    const m = assemble(j, me ? me.keys : ALL_KEYS, me ? me.token : '');
+    const m = assemble(j, me ? me.keys : ALL_KEYS, me ? me.token : '', { ref: me ? me.ref : '' });
     await send(ADMIN, '[測試] ' + j.subject, m.text, m.html, me ? manageUrl(me.token) : null);
     console.log('測試信已寄給 ' + ADMIN + '（' + file + '）');
     return;
