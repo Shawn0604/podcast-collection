@@ -1,6 +1,10 @@
 # Apps Script：訂閱網站與每日寄信
 
-這個資料夾的兩個檔案貼在 **fiveminute.brief@gmail.com** 帳號的 Apps Script 專案「早上五分鐘」裡。它同時是：
+這個資料夾是 **fiveminute.brief@gmail.com** 帳號的 Apps Script 專案「早上五分鐘」（scriptId 在 `.clasp.json`）。
+
+**自動部署**：main 上的 `apps-script/` 一改，`.github/workflows/apps-script.yml` 就用 clasp 把 `Code.gs`、`Page.html`、`appsscript.json` 上傳，並更新正式部署（`/exec` 網址不變）。不用再手動複製貼上。授權在 repo secret `CLASPRC_JSON`；失效時的處理寫在那個 workflow 檔的開頭。要在 Apps Script 編輯器裡直接改程式的話，記得把改動也放回這裡，否則下次自動部署會蓋掉。
+
+它同時是：
 
 - **訂閱網站**：訂閱、確認、修改喜好、取消訂閱（`doGet`＋`Page.html`）
 - **訂閱者名單**：存在同帳號雲端硬碟的試算表「早上五分鐘 訂閱者」
