@@ -31,7 +31,7 @@
 
 | 檔案 | 內容 |
 |---|---|
-| `sections.json` | 寄信 Action（tool/send_mail.js）與 Apps Script 網頁版組信用：`subject`、`sections.<key>.{title,html}`、`text.<key>` |
+| `sections.json` | 寄信 Action（tool/send_mail.js）與 Apps Script 網頁版組信用；另有 `episodes`（追蹤節目新集的一句話）、`topics`（追蹤主題的新聞），給「你追的更新」：`subject`、`sections.<key>.{title,html}`、`text.<key>` |
 | `digest.html` | 全部區塊串成的完整一封信（存檔） |
 | `summary.json` | 主旨、標題、3 件事、則數、備註 |
 | `sources.json` | 每則的區塊、類型、來源、網址、長度、怎麼確認的（webfetch／media.json） |

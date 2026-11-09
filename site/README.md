@@ -22,7 +22,14 @@ flowchart LR
 | `/?issue=日期` | 網頁版 | `issue` |
 | `/?archive` | 過去各期 | `archive` |
 
-- 網頁裡的 `SECTIONS` 要和 `apps-script/Code.gs` 的 `SECTIONS` 一致（兩邊都要改）。
+- 可勾選的項目都在 `menu.json`（訂閱頁、`tool/fetch_follow.js`、`tool/send_mail.js`、routine 共用）。要加 YouTube 頻道、Podcast、球隊或主題，只改這個檔：
+  - Podcast：`source` 要和 `routine/sources.md` 的節目名稱一樣（RSS 網址寫在 sources.md）
+  - YouTube：`handle` 是頻道網址 `youtube.com/@xxx` 的 `@xxx`
+  - NBA：`espn` 是 ESPN 的球隊代號
+  - 主題：`search` 是給 routine 的搜尋關鍵字
+  - key 一旦有人訂閱就不要改；格式是 `pod:`、`yt:`、`nba:`、`topic:` 加小寫英數
+- `menu.json` 的 `core` 要和 `apps-script/Code.gs` 的 `SECTIONS` 一致（兩邊都要改）。
+- 讀者在「我還想追」填的內容存在訂閱者試算表的「想追」分頁。
 - `APP` 是 Apps Script 的 `/exec` 網址；換部署網址時要一起改。
 - 改這個檔案、推上 main 就會自動部署（見下面）。
 

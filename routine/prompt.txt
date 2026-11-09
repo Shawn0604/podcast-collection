@@ -15,7 +15,7 @@ DATE＝今天台北時間 YYYY-MM-DD（TZ=Asia/Taipei date +%F），MM/DD＝月�
 
 == 0. 開工（5 分鐘）==
 repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxdepth 4 -name podcast-collection -type d）。git checkout main && git pull。
-讀：routine/sources.md（固定追蹤的來源）、state/covered.json（已推薦過的，不要重複）、最近 3 天的 issues/*/summary.json、tool/digest-template.html（區塊與每則的 HTML 版型）。
+讀：routine/sources.md（固定追蹤的來源）、state/covered.json（已推薦過的，不要重複）、最近 3 天的 issues/*/summary.json、tool/digest-template.html（區塊與每則的 HTML 版型）、site/menu.json（訂閱頁的菜單）、data/latest/follow.json（讀者追蹤項目的新東西，第 5.5 節用）。
 
 == 1. 找內容（30 分鐘）==
 雲端排程的 WebFetch 只能打開「這次 WebSearch 結果裡出現過」的網址；其他網址（例如從 repo 檔案讀到的）會卡在沒人能回答的權限確認，約 5 分鐘後逾時。所以：
@@ -94,7 +94,10 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
      "ai":{"title":"AI 與科技產業","html":"…"},
      "podcasts":{"title":"Podcast 精選","html":"…"},
      "calendar":{"title":"接下來要看","html":"…"}},
-   "text":{"<同樣的 key>":"純文字版：每則標題、一句說明、網址各一行"}}
+   "text":{"<同樣的 key>":"純文字版：每則標題、一句說明、網址各一行"},
+   "episodes":{"<集數 url>":"一句話：這集在聊什麼"},
+   "topics":{"topic:xxx":{"html":"…","text":"…"}}}
+  episodes、topics 見第 5.5 節；沒有內容就給空物件 {}。
   html 只放區塊的內容（不含區塊標題，Apps Script 會加），照 tool/digest-template.html 的 inline style；不要 <script>、外部 CSS 或圖片。每個區塊的 html 要能單獨閱讀，不要寫「見上方」。
   寫法：用 python3 或 node 組 JSON 再 json.dump／JSON.stringify，不要手寫跳脫字元。
 - digest.html：所有區塊依上面的順序串成一份完整信件（存檔用），外層與區塊標題照 tool/digest-template.html。
@@ -103,6 +106,12 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
 
 推送前一定要跑 node tool/check_digest.js issues/DATE（週日加 --weekly），印出「通過」才能推。有 ERROR 就修正後重跑，不要跳過；08:40 前還修不好，就刪掉出問題的那幾則再跑一次。
 另外自己看一遍：任何一個區塊單獨寄出都看得懂；同一個事件沒有放兩次。
+
+== 5.5 讀者追蹤的項目（episodes、topics，10 分鐘內做完）==
+訂閱者除了上面的區塊，還可以追蹤個別的 Podcast 節目、YouTube 頻道、NBA 球隊和主題（清單在 site/menu.json）。NBA 比分與 YouTube 新片由寄信程式直接從 data/latest/follow.json 組成，你不用寫。你只要做兩件事：
+- episodes：data/latest/follow.json 的 podcasts 裡，first_seen 是今天（週日：週六或今天）的每一集，依 media.json 同一集（比對 url）的說明欄與時間軸，寫一句話（30 字內）說這集在聊什麼，key 是那集的 url。說明欄只有廣告或連結（例如股癌）就不要寫這一集，信裡會只顯示「出新集」和連結。不要假裝聽過。
+- topics：follow.json 的 active 裡、key 以 topic: 開頭的每個主題（人數大於 0 才做），照 menu.json 該主題的 desc 與 search，WebSearch 過去 24 小時的新聞。有真正值得看的才挑 1–2 則，格式和 macro 等區塊每則一樣（類型｜來源｜長度、中文標題連結、摘要、值得點嗎、閱讀原文按鈕），寫進 topics[key].html 與 topics[key].text。沒有值得看的就不要放這個 key，不要為了填滿硬湊；同一則新聞已經放在上面的區塊就不要重複。active 是空的（讀不到名單）就跳過 topics。
+寫作規則（第 3.5 節）一樣適用。
 
 == 6. 推上 GitHub ==
 把今天放進信裡的 Podcast 與文章加進 state/covered.json（格式同既有項目：date、show、title、url；文章的 show 寫「來源（文章）」）。Podcast 的 title 與 url 照抄 media.json 的原始值（不要翻譯、不要換成別的網址），下次才比對得到。

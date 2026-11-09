@@ -91,6 +91,19 @@ for (const k of ['takeaways', 'calendar']) {
   for (const [tag] of (j.sections?.[k]?.html || '').matchAll(/<a\s[^>]*>/g)) if (!tag.includes(BLUE)) err(`${k} 的連結不是藍色：${tag}`);
 }
 
+// 讀者追蹤的項目（第 5.5 節）：episodes 是 { url: 一句話 }，topics 的 key 要在 site/menu.json 裡
+const menuKeys = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'site', 'menu.json'), 'utf8')).groups.flatMap(g => g.items.map(i => i.key)));
+if (j.episodes && typeof j.episodes !== 'object') err('episodes 要是物件 { 集數 url: 一句話 }');
+for (const [u, t] of Object.entries(j.episodes || {})) {
+  if (!/^https?:\/\//.test(u)) err(`episodes 的 key 要是集數網址：${u}`);
+  if (typeof t !== 'string' || t.length > 60) err(`episodes 的說明要是 60 字內的一句話：${u}`);
+}
+for (const [k, v] of Object.entries(j.topics || {})) {
+  if (!k.startsWith('topic:') || !menuKeys.has(k)) err(`topics 的 key 不在 site/menu.json：${k}`);
+  if (!v || !v.html) { err(`topics.${k} 沒有 html（沒有內容就不要放這個 key）`); continue; }
+  for (const [tag] of v.html.matchAll(/<a\s[^>]*>/g)) if (!tag.includes(BLUE) && !/border:1\.5px solid #1c64d6|border:1px solid #1c64d6/.test(tag)) err(`topics.${k} 的連結不是藍色：${tag}`);
+}
+
 // 平日：不能推薦前 3 天已推薦過的網址（舊期沒有 sections.json，也看 sources.json）。
 // 只是網站首頁的網址（有些 Podcast 單集沒有自己的頁面，只能連節目首頁）不算重複。
 if (!weekly) {

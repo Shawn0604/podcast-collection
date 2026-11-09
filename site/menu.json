@@ -1,0 +1,109 @@
+{
+  "_說明": "訂閱頁的菜單（唯一來源）。訂閱頁、tool/fetch_follow.js、tool/send_mail.js、routine 都讀這個檔。key 一旦有人訂閱就不要改。podcast 的 source 要和 routine/sources.md 的節目名稱完全一樣。core 的 key 要和 apps-script/Code.gs 的 SECTIONS 一致。",
+  "groups": [
+    {
+      "id": "core",
+      "label": "市場與總經",
+      "desc": "每天精選，從新聞、官方數據裡挑",
+      "items": [
+        { "key": "markets", "label": "市場數字", "desc": "美股、美債、VIX、油價、台幣與澳幣，附一年前比較" },
+        { "key": "macro", "label": "總經與央行", "desc": "Fed、RBA、通膨、就業、利率與全球市場大事" },
+        { "key": "tw", "label": "台股與半導體", "desc": "台股、台積電與供應鏈、全球半導體與記憶體" },
+        { "key": "ai", "label": "AI 與科技產業", "desc": "AI 公司與模型、雲端與資料中心、大型科技、創投" },
+        { "key": "podcasts", "label": "Podcast 精選", "desc": "從下面所有節目的新集數裡挑幾集，附建議收聽段落" },
+        { "key": "calendar", "label": "接下來要看", "desc": "未來幾天的重要數據與事件" }
+      ]
+    },
+    {
+      "id": "podcast",
+      "label": "Podcast",
+      "desc": "勾你常聽的節目，出新集就通知你",
+      "items": [
+        { "key": "pod:gooaye", "label": "股癌 Gooaye", "source": "股癌 Gooaye" },
+        { "key": "pod:mview", "label": "M觀點", "source": "M觀點" },
+        { "key": "pod:macromicro", "label": "財經M平方 After Meeting", "source": "財經M平方 After Meeting" },
+        { "key": "pod:allin", "label": "All-In", "source": "All-In" },
+        { "key": "pod:oddlots", "label": "Odd Lots", "source": "Odd Lots" },
+        { "key": "pod:acquired", "label": "Acquired", "source": "Acquired" },
+        { "key": "pod:iltb", "label": "Invest Like the Best", "source": "Invest Like the Best" },
+        { "key": "pod:dwarkesh", "label": "Dwarkesh Podcast", "source": "Dwarkesh Podcast" },
+        { "key": "pod:bigtech", "label": "Big Technology Podcast", "source": "Big Technology Podcast" },
+        { "key": "pod:20vc", "label": "20VC", "source": "20VC" },
+        { "key": "pod:monetary", "label": "Monetary Matters", "source": "Monetary Matters" },
+        { "key": "pod:a16z", "label": "a16z", "source": "a16z" },
+        { "key": "pod:tbpn", "label": "TBPN", "source": "TBPN" }
+      ]
+    },
+    {
+      "id": "youtube",
+      "label": "YouTube",
+      "desc": "勾你常看的頻道，出新片就通知你",
+      "items": [
+        { "key": "yt:xiaolin", "label": "小Lin說", "handle": "@xiao_lin_shuo" },
+        { "key": "yt:yutinghao", "label": "游庭皓的財經皓角", "handle": "@yutinghaofinance" },
+        { "key": "yt:shasha77", "label": "志祺七七", "handle": "@shasha77" },
+        { "key": "yt:laogao", "label": "老高與小茉", "handle": "@laogao" },
+        { "key": "yt:chuchushoe", "label": "啾啾鞋", "handle": "@chuchushoeTW" },
+        { "key": "yt:joeman", "label": "Joeman", "handle": "@joeman" },
+        { "key": "yt:tgop", "label": "這群人 TGOP", "handle": "@thisgroupofpeople" },
+        { "key": "yt:tsaiaga", "label": "蔡阿嘎", "handle": "@TsaiAGa" },
+        { "key": "yt:raydu", "label": "阿滴", "handle": "@rayduenglish" },
+        { "key": "yt:hook", "label": "HOOK", "handle": "@helloiamhook" }
+      ]
+    },
+    {
+      "id": "nba",
+      "label": "NBA 球隊",
+      "desc": "前一天的比分、目前戰績、下一場的台灣時間",
+      "items": [
+        { "key": "nba:phi", "label": "費城 76人", "espn": "phi" },
+        { "key": "nba:gs", "label": "金州 勇士", "espn": "gs" },
+        { "key": "nba:lal", "label": "洛杉磯 湖人", "espn": "lal" },
+        { "key": "nba:bos", "label": "波士頓 塞爾提克", "espn": "bos" },
+        { "key": "nba:ny", "label": "紐約 尼克", "espn": "ny" },
+        { "key": "nba:okc", "label": "奧克拉荷馬 雷霆", "espn": "okc" },
+        { "key": "nba:den", "label": "丹佛 金塊", "espn": "den" },
+        { "key": "nba:mil", "label": "密爾瓦基 公鹿", "espn": "mil" },
+        { "key": "nba:dal", "label": "達拉斯 獨行俠", "espn": "dal" },
+        { "key": "nba:mia", "label": "邁阿密 熱火", "espn": "mia" },
+        { "key": "nba:cle", "label": "克里夫蘭 騎士", "espn": "cle" },
+        { "key": "nba:hou", "label": "休士頓 火箭", "espn": "hou" },
+        { "key": "nba:min", "label": "明尼蘇達 灰狼", "espn": "min" },
+        { "key": "nba:sa", "label": "聖安東尼奧 馬刺", "espn": "sa" },
+        { "key": "nba:phx", "label": "鳳凰城 太陽", "espn": "phx" },
+        { "key": "nba:lac", "label": "洛杉磯 快艇", "espn": "lac" },
+        { "key": "nba:chi", "label": "芝加哥 公牛", "espn": "chi" },
+        { "key": "nba:ind", "label": "印第安納 溜馬", "espn": "ind" },
+        { "key": "nba:orl", "label": "奧蘭多 魔術", "espn": "orl" },
+        { "key": "nba:mem", "label": "曼菲斯 灰熊", "espn": "mem" },
+        { "key": "nba:sac", "label": "沙加緬度 國王", "espn": "sac" },
+        { "key": "nba:no", "label": "紐奧良 鵜鶘", "espn": "no" },
+        { "key": "nba:atl", "label": "亞特蘭大 老鷹", "espn": "atl" },
+        { "key": "nba:det", "label": "底特律 活塞", "espn": "det" },
+        { "key": "nba:tor", "label": "多倫多 暴龍", "espn": "tor" },
+        { "key": "nba:bkn", "label": "布魯克林 籃網", "espn": "bkn" },
+        { "key": "nba:cha", "label": "夏洛特 黃蜂", "espn": "cha" },
+        { "key": "nba:por", "label": "波特蘭 拓荒者", "espn": "por" },
+        { "key": "nba:utah", "label": "猶他 爵士", "espn": "utah" },
+        { "key": "nba:wsh", "label": "華盛頓 巫師", "espn": "wsh" }
+      ]
+    },
+    {
+      "id": "topic",
+      "label": "主題追蹤",
+      "desc": "每天幫你看新聞，有值得看的才出現（1–2 則）",
+      "items": [
+        { "key": "topic:fx", "label": "日圓與旅遊換匯", "desc": "日圓、美元、韓元走勢，換匯時機", "search": "日圓 匯率 / 台幣 匯率 / 換匯" },
+        { "key": "topic:travel", "label": "旅遊與機票", "desc": "機票促銷、航空公司、出國新規定", "search": "機票 促銷 / 航空 / 出國 入境規定 / 旅展" },
+        { "key": "topic:housing", "label": "台灣房市", "desc": "房價、房貸利率、打房政策", "search": "台灣 房價 / 房貸 / 央行 信用管制 / 新青安" },
+        { "key": "topic:gadgets", "label": "3C 新品", "desc": "iPhone、手機、筆電新品與發表會", "search": "Apple / iPhone / Samsung / 新手機 / 發表會" },
+        { "key": "topic:crypto", "label": "加密貨幣", "desc": "比特幣、以太幣價格與監管", "search": "比特幣 / 以太幣 / 加密貨幣 監管 / ETF" },
+        { "key": "topic:salary", "label": "薪資、稅與補助", "desc": "基本工資、報稅、勞健保、政府補助", "search": "基本工資 / 報稅 / 勞保 / 健保 / 補助 / 普發" },
+        { "key": "topic:health", "label": "健康與醫療", "desc": "新研究、疫苗、流行疾病、健保新制", "search": "疾管署 / 流感 / 疫苗 / 醫學研究 / 健保" },
+        { "key": "topic:screen", "label": "影劇與串流", "desc": "Netflix、Disney+ 新片、台劇、票房", "search": "Netflix / Disney+ / 台劇 / 電影 票房 / 金馬" },
+        { "key": "topic:baseball", "label": "中職與台灣棒球", "desc": "中華職棒、中華隊、旅外球員", "search": "中職 / 中華隊 / 旅外 球員" },
+        { "key": "topic:ohtani", "label": "大谷翔平與 MLB", "desc": "大谷翔平、道奇、MLB 大事", "search": "大谷翔平 / 道奇 / MLB" }
+      ]
+    }
+  ]
+}

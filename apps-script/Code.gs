@@ -29,7 +29,12 @@ const props = () => PropertiesService.getScriptProperties();
 const owner = () => Session.getEffectiveUser().getEmail();
 const today = () => Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
 const newToken = () => Utilities.getUuid().replace(/-/g, '');
-const cleanKeys = keys => KEYS.filter(k => (keys || []).indexOf(k) >= 0);
+// 追蹤項目（Podcast 節目、YouTube 頻道、NBA 球隊、主題）的 key，清單在 site/menu.json；這裡只檢查格式
+const FOLLOW_KEY = /^(pod|yt|nba|topic):[a-z0-9-]{1,30}$/;
+const cleanKeys = keys => {
+  const ks = (keys || []).map(String);
+  return KEYS.filter(k => ks.indexOf(k) >= 0).concat(ks.filter((k, i) => FOLLOW_KEY.test(k) && ks.indexOf(k) === i)).slice(0, 150);
+};
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // ===== 第一次設定：在編輯器選 setup 執行一次 =====
@@ -226,11 +231,12 @@ function sendWelcome(r) {
 }
 
 // 以下三個由 Page.html 的 google.script.run 呼叫
-function subscribe(email, keys) {
+function subscribe(email, keys, wish) {
   email = String(email || '').trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, msg: 'Email 格式不對。' };
   keys = cleanKeys(keys);
-  if (!keys.length) return { ok: false, msg: '請至少勾選一個區塊。' };
+  if (!keys.length) return { ok: false, msg: '請至少勾選一個項目。' };
+  saveWish(email, wish);
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -253,13 +259,24 @@ function subscribe(email, keys) {
   return { ok: true, msg: '確認信已寄出，請到信箱點連結（也看一下垃圾郵件）。' };
 }
 
-function savePrefs(token, keys) {
+function savePrefs(token, keys, wish) {
   const r = findRow('token', token);
   if (!r) return { ok: false, msg: '連結已失效，請重新訂閱。' };
   keys = cleanKeys(keys);
-  if (!keys.length) return { ok: false, msg: '請至少勾選一個區塊；不想收了請按「取消訂閱」。' };
+  if (!keys.length) return { ok: false, msg: '請至少勾選一個項目；不想收了請按「取消訂閱」。' };
   update(r, { sections: keys.join(','), status: 'active' });
-  return { ok: true, msg: '已儲存，下一封就照新的區塊寄。' };
+  saveWish(r.email, wish);
+  return { ok: true, msg: '已儲存，下一封就照新的選擇寄。' + (String(wish || '').trim() ? '想追的東西也收到了。' : '') };
+}
+
+// 「我還想追」：存在試算表的「想追」分頁，給 Shawn 看要不要加進菜單（site/menu.json）
+function saveWish(email, wish) {
+  wish = String(wish || '').trim().slice(0, 500);
+  if (!wish) return;
+  const ss = sheet().getParent();
+  let s = ss.getSheetByName('想追');
+  if (!s) { s = ss.insertSheet('想追'); s.appendRow(['time', 'email', 'wish']); }
+  s.appendRow([new Date(), email, wish]);
 }
 
 function unsubscribe(token) {
@@ -283,8 +300,8 @@ function doPost(e) {
         const st = pageState(p);
         return out({ ok: true, mode: st.mode, token: st.token, email: st.email, keys: st.keys, status: st.status, rating: st.rating, date: st.date });
       }
-      case 'subscribe': return out(subscribe(p.email, p.keys));
-      case 'savePrefs': return out(savePrefs(p.token, p.keys));
+      case 'subscribe': return out(subscribe(p.email, p.keys, p.wish));
+      case 'savePrefs': return out(savePrefs(p.token, p.keys, p.wish));
       case 'unsubscribe': return out(unsubscribe(p.token));
       case 'comment': return out(saveComment(p.token, p.date, p.text));
       case 'issue': return out(issueData(p.date));
