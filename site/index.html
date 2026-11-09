@@ -306,7 +306,7 @@
     <a class="logo" href="/"><img src="/icons/favicon.svg" alt="">早上五分鐘</a>
     <span class="sp"></span>
     <a class="tab hide-s" href="/#how">怎麼收</a>
-    <a class="tab" href="?archive">過去各期</a>
+    <a class="tab" href="/?archive">過去各期</a>
     <a class="btn primary small" href="/#start" id="navcta">免費訂閱</a>
   </div>
 </header>
@@ -325,7 +325,7 @@ const view = document.getElementById('view');
 const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
 const MARK = '<svg class="mark" viewBox="0 0 81.4 86.9" aria-hidden="true"><g transform="translate(-10.10 -4.50)"><path transform="translate(11.75 86) scale(0.1 -0.1)" d="M269 -14Q183 -14 128.0 9.5Q73 33 47.5 79.0Q22 125 24 190L176 204Q176 163 201.0 140.5Q226 118 272 118Q324 118 348.0 147.0Q372 176 372 228Q372 256 366.0 277.0Q360 298 349.0 312.5Q338 327 322.0 334.0Q306 341 285 341Q270 341 256.0 337.0Q242 333 231.0 325.0Q220 317 212.0 305.0Q204 293 200 277H36L68 661H512V527H204L186 322H190Q201 380 240.0 415.5Q279 451 349 451Q412 451 454.5 422.5Q497 394 518.5 343.0Q540 292 540 224Q540 144 509.0 91.0Q478 38 417.5 12.0Q357 -14 269 -14Z" fill="#FFFFFF"/><path d="M82 14 L72 40" fill="none" stroke="#C6F432" stroke-width="11" stroke-linecap="round"/></g></svg>';
-const FOOT = '<footer class="slab">' + MARK + '<div class="links"><a href="/">訂閱</a><a href="?archive">過去各期</a><a href="mailto:fiveminute.brief@gmail.com">聯絡我們</a></div>'
+const FOOT = '<footer class="slab">' + MARK + '<div class="links"><a href="/">訂閱</a><a href="/?archive">過去各期</a><a href="/about">關於</a><a href="/privacy">隱私權</a><a href="mailto:fiveminute.brief@gmail.com">聯絡我們</a></div>'
   + '<p>免費。資訊整理，不是買賣建議。每封信底部都有修改喜好與取消訂閱的連結。<br>'
   + '我們只存你的 email、勾選的區塊和你給的評分，不會交給任何人。想刪除資料，寫信到 fiveminute.brief@gmail.com。</p></footer>';
 const ICON = {
@@ -493,14 +493,15 @@ async function renderHome() {
     if (!okEmail(input.value)) return shake(cap, input);
     const keys = picked();
     if (!keys.length) { toast('至少要勾一項', false); document.getElementById('pick').scrollIntoView({ behavior: 'smooth' }); return; }
-    await run({ api: 'subscribe', email: input.value.trim(), keys, wish: document.getElementById('wish').value },
+    const r = await run({ api: 'subscribe', email: input.value.trim(), keys, wish: document.getElementById('wish').value },
       document.getElementById('go' + id), document.getElementById('msg' + id));
+    if (r.ok) renderCheckEmail(input.value.trim(), keys);
   }
 
   // 今天這期預覽
   const s = await latestIssue();
   const box = document.getElementById('today');
-  if (!s) { box.innerHTML = '<div class="dglass today"><h3>先看看以前寄過什麼</h3><p class="head">一期大概 10 到 15 則。</p><div class="more"><span></span><a href="?archive">過去各期 →</a></div></div>'; return; }
+  if (!s) { box.innerHTML = '<div class="dglass today"><h3>先看看以前寄過什麼</h3><p class="head">一期大概 10 到 15 則。</p><div class="more"><span></span><a href="/?archive">過去各期 →</a></div></div>'; return; }
   const t = md(s.date), isToday = s.date === taipeiDate(0);
   const title = String(s.subject || '').replace(/^\S*\s*\d+\/\d+｜/, '');
   box.innerHTML = '<div class="dglass today rise">'
@@ -508,7 +509,7 @@ async function renderHome() {
     + '<h3>' + esc(title) + '</h3>'
     + (s.headline ? '<p class="head">' + esc(s.headline) + '</p>' : '')
     + '<ol class="tk">' + (s.takeaways || []).slice(0, 3).map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ol>'
-    + '<div class="more"><span>今天要記住的 3 件事</span><a href="?issue=' + esc(s.date) + '">看整期 →</a></div></div>';
+    + '<div class="more"><span>今天要記住的 3 件事</span><a href="/issues/' + esc(s.date) + '/">看整期 →</a></div></div>';
 }
 function faq(qs, a) { return '<details><summary>' + qs + '</summary><p>' + a + '</p></details>'; }
 
@@ -548,7 +549,7 @@ function renderRated(st) {
     + '<div class="glass rise d1" style="padding:22px"><label class="field" for="comment">' + (up ? '哪一則最有用？（可以不填）' : '哪裡不好？（可以不填）') + '</label>'
     + '<textarea id="comment" rows="4" maxlength="1000" placeholder="例如：Podcast 那區很實用、市場數字可以拿掉、某句看不懂…"></textarea>'
     + '<div class="row"><button class="btn primary" id="go">送出</button></div><div class="msg" id="msg"></div></div>'
-    + '<div class="row" style="justify-content:center;margin-top:20px"><a class="btn ghost small" href="?t=' + encodeURIComponent(st.token) + '">修改喜好</a><a class="btn ghost small" href="?archive">過去各期</a></div></div>' + FOOT;
+    + '<div class="row" style="justify-content:center;margin-top:20px"><a class="btn ghost small" href="/?t=' + encodeURIComponent(st.token) + '">修改喜好</a><a class="btn ghost small" href="/?archive">過去各期</a></div></div>' + FOOT;
   const go = document.getElementById('go');
   go.onclick = () => run({ api: 'comment', token: st.token, date: st.date, text: document.getElementById('comment').value }, go, document.getElementById('msg'));
 }
@@ -573,30 +574,40 @@ function bindCta() {
   const sub = async () => {
     if (!okEmail(input.value)) return shake(document.getElementById('cap'), input);
     let keys = ALL; try { keys = (await MENU).groups.find(g => g.id === 'core').items.map(i => i.key); } catch (e) {}
-    run({ api: 'subscribe', email: input.value.trim(), keys, wish: '' }, go, document.getElementById('msg'));
+    const r = await run({ api: 'subscribe', email: input.value.trim(), keys, wish: '' }, go, document.getElementById('msg'));
+    if (r.ok) renderCheckEmail(input.value.trim(), keys);
   };
   go.onclick = sub;
   input.addEventListener('keydown', e => { if (e.key === 'Enter') sub(); });
 }
 
 // ===== 網頁版 =====
+// 有靜態頁（/issues/日期/，部署時 tool/build_site.js 做的）就直接畫；舊網址 ?issue=日期 先找靜態頁，沒有才問 Apps Script
 async function showIssue(d) {
+  try {
+    const s = await fetch('/issues/' + encodeURIComponent(d) + '/issue.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null);
+    if (s && s.date === d) return location.replace('/issues/' + d + '/');
+  } catch (e) {}
   const t = md(d);
-  view.innerHTML = '<div class="narrow" style="padding-top:28px"><div class="glass reader"><div class="reader-bar"><a class="btn ghost small" href="?archive">← 過去各期</a><span class="muted num" style="font-size:14px;font-weight:700">' + t.m + '/' + t.d + '（' + t.w + '）</span></div>'
+  view.innerHTML = '<div class="narrow" style="padding-top:28px"><div class="glass reader"><div class="reader-bar"><a class="btn ghost small" href="/?archive">← 過去各期</a><span class="muted num" style="font-size:14px;font-weight:700">' + t.m + '/' + t.d + '（' + t.w + '）</span></div>'
     + '<div class="paper"><div class="sk" style="width:40%"></div><div class="sk"></div><div class="sk"></div><div class="sk" style="width:60%"></div><div class="sk" style="margin-top:28px"></div><div class="sk"></div><div class="sk" style="width:75%"></div></div></div></div>';
   const r = await api({ api: 'issue', date: d });
   if (!r.ok) {
-    view.innerHTML = '<div class="narrow"><div class="page-h"><h1>找不到這一期</h1><p>' + esc(r.msg) + '</p></div><a class="btn primary" href="?archive">看過去各期 →</a></div>' + FOOT;
+    view.innerHTML = '<div class="narrow"><div class="page-h"><h1>找不到這一期</h1><p>' + esc(r.msg) + '</p></div><a class="btn primary" href="/?archive">看過去各期 →</a></div>' + FOOT;
     return;
   }
-  document.title = r.title + '｜早上五分鐘';
-  // r.html 是 Apps Script 用 routine 寫的 sections.json 組出來的（和信件內容相同）
-  view.innerHTML = '<div class="narrow" style="padding-top:28px"><div class="glass reader rise"><div class="reader-bar"><a class="btn ghost small" href="?archive">← 過去各期</a>'
+  renderIssue(r.title, r.html);
+}
+
+// r.html 和信件內容相同（只有 core 區塊）
+function renderIssue(title, html) {
+  document.title = title + '｜早上五分鐘';
+  view.innerHTML = '<div class="narrow" style="padding-top:28px"><div class="glass reader rise"><div class="reader-bar"><a class="btn ghost small" href="/?archive">← 過去各期</a>'
     + '<button class="btn ghost small" id="share">分享這期</button></div>'
-    + '<div class="paper">' + r.html + '</div></div>'
+    + '<div class="paper">' + html + '</div></div>'
     + ctaHTML('想每天收到？', '週一到週五早上 9 點前寄到信箱，不用錢。') + '</div>' + FOOT;
   document.getElementById('share').onclick = async () => {
-    const data = { title: r.title, url: location.href };
+    const data = { title: title, url: location.href };
     if (navigator.share) { try { await navigator.share(data); } catch (e) {} return; }
     try { await navigator.clipboard.writeText(location.href); toast('連結已複製', true); } catch (e) { toast('複製失敗，請手動複製網址', false); }
   };
@@ -604,18 +615,21 @@ async function showIssue(d) {
 }
 
 // ===== 過去各期 =====
+// 先讀部署時做好的 /archive.json（快）；沒有才問 Apps Script
 async function showArchive() {
   document.title = '過去各期｜早上五分鐘';
   view.innerHTML = '<div class="narrow"><div class="page-h"><h1>過去各期</h1><p>點進去就能看。</p></div><div class="glass list">'
     + [1, 2, 3, 4].map(() => '<div class="issue-row"><div class="cal"></div><div class="t"><div class="sk" style="width:70%"></div><div class="sk" style="width:30%;height:10px"></div></div></div>').join('') + '</div></div>';
-  const r = await api({ api: 'archive' });
+  let r = null, local = false;
+  try { r = await fetch('/archive.json', { cache: 'no-cache' }).then(x => x.ok ? x.json() : null); local = !!(r && r.items); } catch (e) {}
+  if (!local) r = await api({ api: 'archive' });
   if (!r.ok) return renderError(r.msg);
   view.innerHTML = '<div class="narrow"><div class="page-h rise"><h1>過去各期</h1><p>點進去就能看。</p></div><div class="glass list rise d1">'
     + (r.items.length
       ? r.items.map(i => {
         const t = md(i.date), weekly = /本週精選/.test(i.title);
         const title = String(i.title).replace(/^(本週精選\s*)?\d+\/\d+｜/, '');
-        return '<a class="issue-row" href="?issue=' + esc(i.date) + '"><div class="cal"><small>' + t.m + ' 月</small><b>' + t.d + '</b></div>'
+        return '<a class="issue-row" href="' + (local ? '/issues/' + esc(i.date) + '/' : '/?issue=' + esc(i.date)) + '"><div class="cal"><small>' + t.m + ' 月</small><b>' + t.d + '</b></div>'
           + '<div class="t">' + esc(title) + '<small>' + (weekly ? '<span class="tag">本週精選</span>' : '') + '星期' + t.w + '</small></div><span class="go">›</span></a>';
       }).join('')
       : '<p class="center muted" style="padding:20px">還沒有存檔。</p>')
@@ -623,8 +637,67 @@ async function showArchive() {
   bindCta();
 }
 
+// ===== 訂閱後：去信箱按確認 =====
+function mailHome(email) {
+  const dom = String(email).split('@')[1] || '';
+  if (/^(gmail|googlemail)\.com$/.test(dom)) return { name: 'Gmail', url: 'https://mail.google.com/mail/u/0/#search/from%3Afiveminute.brief%40gmail.com+in%3Aanywhere' };
+  if (/^(outlook|hotmail|live|msn)\./.test(dom)) return { name: 'Outlook', url: 'https://outlook.live.com/mail/0/' };
+  if (/^yahoo\./.test(dom)) return { name: 'Yahoo 信箱', url: 'https://mail.yahoo.com/' };
+  if (/^(icloud|me|mac)\.com$/.test(dom)) return { name: 'iCloud 郵件', url: 'https://www.icloud.com/mail' };
+  return null;
+}
+function renderCheckEmail(email, keys) {
+  const h = mailHome(email), gmail = h && h.name === 'Gmail';
+  document.title = '去信箱按確認｜早上五分鐘';
+  document.querySelectorAll('.dock').forEach(x => x.remove());
+  view.innerHTML = '<div class="narrow"><div class="slab cta rise" style="margin-top:28px;padding:44px 24px">'
+    + '<div class="step"><div class="ic" style="margin:0 auto 16px;width:56px;height:56px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)">' + ICON.mail + '</div></div>'
+    + '<h3 style="font-size:30px">去信箱按確認</h3>'
+    + '<p>確認信寄到 <b style="color:#fff">' + esc(email) + '</b>，按信裡的「確認訂閱」就完成了，馬上會收到最近一期。</p>'
+    + (h ? '<a class="btn lime" href="' + h.url + '" target="_blank" rel="noopener">打開 ' + h.name + ' →</a>' : '')
+    + '</div>'
+    + '<div class="glass faq rise d1" style="margin-top:16px">'
+    + '<details open><summary>找不到確認信？</summary><p>' + (gmail ? '看一下「促銷內容」分頁和垃圾郵件。' : '看一下垃圾郵件。') + '寄件人是 fiveminute.brief@gmail.com，主旨是「請確認訂閱早上五分鐘」。</p></details>'
+    + '<details><summary>怎麼讓之後的信不會被擋？</summary><p>把 fiveminute.brief@gmail.com 加進聯絡人。' + (gmail ? '如果信跑到「促銷內容」，把它拖到「主要」分頁，Gmail 會記住。' : '') + '</p></details>'
+    + '<details><summary>還是沒收到？</summary><p>可以再寄一次（10 分鐘內只會寄一封），或回首頁檢查 Email 有沒有打錯。</p>'
+    + '<div class="row" style="margin:0 0 16px"><button class="btn primary small" id="resend">再寄一次</button><a class="btn ghost small" href="/">重新填</a></div><div class="msg" id="msg"></div></details>'
+    + '</div></div>' + FOOT;
+  scrollTo({ top: 0 });
+  const b = document.getElementById('resend');
+  b.onclick = () => run({ api: 'subscribe', email: email, keys: keys || ALL, wish: '' }, b, document.getElementById('msg'));
+}
+
+// ===== 關於、隱私權 =====
+function prose(title, lead, parts) {
+  return '<div class="narrow"><div class="page-h rise"><h1>' + title + '</h1><p>' + lead + '</p></div><div class="glass faq rise d1" style="padding:8px 4px">'
+    + parts.map(x => '<div style="padding:14px 22px;border-top:1px solid var(--hair)"><h3 style="font-size:19px;margin:6px 0 8px">' + x[0] + '</h3><p style="margin:0 0 8px;color:var(--ink2)">' + x[1] + '</p></div>').join('')
+    + '</div></div>';
+}
+function renderAbout() {
+  document.title = '關於｜早上五分鐘';
+  view.innerHTML = prose('關於早上五分鐘', '一封讓你花 5 分鐘，知道今天該知道什麼的信。', [
+    ['這是什麼', '週一到週五早上 9 點前寄出，整理昨晚到今早的美股、台股、Fed、AI 新聞，還有你追的 Podcast、YouTube 和球隊。每則一兩句講完，附上原文連結，並說明值不值得點進去看。週日寄一週整理，週六休息。'],
+    ['內容怎麼來', '每天早上由 AI（Anthropic 的 Claude）照一份固定的來源清單，讀新聞、官方數據和節目，挑出值得看的寫成摘要。市場數字來自 FRED 等官方資料庫。寫法有固定規則：不放原文標題、不寫空話、每則都附來源。'],
+    ['要注意的地方', 'AI 整理也會出錯。重要的事請點原文確認。這是資訊整理，不是投資建議，要不要買賣請自己判斷。'],
+    ['誰在做', '這是個人經營的小專案，不是媒體公司。有問題、建議，或發現哪裡寫錯，寫信到 <a href="mailto:fiveminute.brief@gmail.com">fiveminute.brief@gmail.com</a>。']
+  ]) + FOOT;
+}
+function renderPrivacy() {
+  document.title = '隱私權｜早上五分鐘';
+  view.innerHTML = prose('隱私權', '最後更新：2026 年 11 月 9 日', [
+    ['我們存什麼', '你的 Email、勾選的區塊、訂閱狀態和時間、你填的「清單上沒有你想看的」，以及評分和意見。'],
+    ['存在哪裡', '資料存在 Google 試算表，信件由 Gmail 寄出，網站放在 Cloudflare。這些服務會依它們自己的規定處理資料。'],
+    ['不做什麼', '不賣、不出租、不交給任何人。網站沒有廣告，也沒有放追蹤碼。'],
+    ['怎麼取消或刪除', '每封信最下面都有「取消訂閱」。想把資料完全刪掉，寫信到 <a href="mailto:fiveminute.brief@gmail.com">fiveminute.brief@gmail.com</a>，我們會在 7 天內刪除並回信告訴你。']
+  ]) + FOOT;
+}
+
 // ===== 依網址決定畫面 =====
 (async function route() {
+  if (window.__ISSUE) return renderIssue(window.__ISSUE.title, window.__ISSUE.html);
+  const pth = location.pathname.replace(/\/+$/, '');
+  if (pth === '/about') return renderAbout();
+  if (pth === '/privacy') return renderPrivacy();
   if (q.get('issue')) return showIssue(q.get('issue'));
   if (q.has('archive')) return showArchive();
   if (!q.get('t') && !q.get('confirm')) return renderHome();

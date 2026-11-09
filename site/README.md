@@ -33,7 +33,10 @@ flowchart LR
 - `APP` 是 Apps Script 的 `/exec` 網址；換部署網址時要一起改。
 - 品牌色：墨綠 `#0F3D2E`（文字、按鈕、深色區塊）；萊姆 `#C6F432` 只能放在墨綠或黑底上，淺色底上的強調色用葉綠 `#3F8F12`。圖示在 `icons/` 和 `favicon.ico`。
 - 外觀是 iOS 式玻璃（`backdrop-filter`）加上會飄動的晨光色塊背景，支援深色模式與「減少動態效果」。信件 HTML 的顏色是寫死的，所以網頁版放在白紙卡片裡。
-- 首頁的「今天這期」讀 `/latest.json`：部署時把 `issues/` 最新一期的 `summary.json` 複製過去（repo 是 private，網頁不能直接讀 GitHub）。routine 推新的 `summary.json` 也會觸發部署。
+- 部署時 `tool/build_site.js` 會：把每一期做成靜態網頁 `/issues/日期/`（內容和信件一樣，用 `tool/send_mail.js` 的 `assemble`；有自己的標題、摘要、canonical，Google 收錄得到），並產生 `/latest.json`（首頁「今天這期」）、`/archive.json`（過去各期）、`sitemap.xml`、`robots.txt`。repo 是 private，網頁不能直接讀 GitHub，所以在部署時做好。routine 推新一期也會觸發部署。
+- 舊網址 `/?issue=日期`（信裡的「在網頁上看」）會先找 `/issues/日期/issue.json`，有就轉到靜態頁，沒有才問 Apps Script。
+- `/about`（關於）和 `/privacy`（隱私權）也在 `index.html` 裡，依網址路徑顯示。Cloudflare Pages 找不到檔案時會回傳 `index.html`（因為沒有 404.html），所以這兩個網址可以用。
+- 訂閱成功後會換成「去信箱按確認」頁：依 Email 網域給「打開 Gmail／Outlook…」按鈕、找不到信的說明、再寄一次。
 - 改這個檔案、推上 main 就會自動部署（見下面）。
 
 ## 自動部署

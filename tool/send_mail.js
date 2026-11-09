@@ -11,7 +11,8 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const nodemailer = require('nodemailer');
+// tool/build_site.js 也會 require 這個檔來組網頁版（不寄信，所以不載入 nodemailer）
+const nodemailer = require.main === module ? require('nodemailer') : null;
 const follow = require('./follow_block');
 
 const REPO = 'Shawn0604/podcast-collection';
@@ -35,7 +36,9 @@ const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const manageUrl = token => PUBLIC_URL + '?t=' + token;
 
 // ===== 組信（照搬 Code.gs 的 assemble，加上「你追的更新」） =====
-function assemble(j, keys, token) {
+// opts.web：網頁版（tool/build_site.js 用），不放「在網頁上看」
+function assemble(j, keys, token, opts) {
+  opts = opts || {};
   const F = follow.make(j.date, keys, FOLLOW, j, MENU);
   const S = j.sections, T = j.text || {};
   const wd = '日一二三四五六'[weekday(j.date)];
@@ -51,7 +54,7 @@ function assemble(j, keys, token) {
     + '<div style="background:#0F3D2E;border-radius:12px;padding:12px 16px;margin-bottom:10px"><img src="' + PUBLIC_URL + '/icons/mark-email.png" width="20" height="21" alt="" style="vertical-align:middle;border:0"><b style="color:#ffffff;font-size:15px;vertical-align:middle;letter-spacing:.5px;margin-left:8px">早上五分鐘</b><span style="color:#C6F432;font-size:13px;font-weight:700;vertical-align:middle;float:right;line-height:24px">' + j.date.slice(5).replace('-', '/') + '（' + wd + '）</span></div>'
     + '<div style="font-size:12px;color:#6F837A;letter-spacing:.5px">' + items + ' 則・約 ' + minutes + ' 分鐘'
     + (F ? '・你追的 ' + F.count + ' 項有更新' : '')
-    + '　<a href="' + esc(issueUrl) + '" style="' + blue + ';white-space:nowrap">在網頁上看 →</a></div>'
+    + (opts.web ? '' : '　<a href="' + esc(issueUrl) + '" style="' + blue + ';white-space:nowrap">在網頁上看 →</a>') + '</div>'
     + '<div style="font-size:12px;color:#6F837A;margin-top:2px">' + picked.map(s => esc(S[s.key].title || s.label)).join('・') + '</div>'
     + S.takeaways.html
     + (F ? F.html : '')
@@ -170,6 +173,10 @@ async function main() {
   if (errors.length) await fail(d, '寄出 ' + sent + ' 封，有 ' + errors.length + ' 個問題：\n' + errors.join('\n'));
 }
 
-main()
-  .catch(e => fail(today(), '執行錯誤：' + (e && e.stack || e)))
-  .finally(() => transport && transport.close());
+module.exports = { assemble, KEYS };
+
+if (require.main === module) {
+  main()
+    .catch(e => fail(today(), '執行錯誤：' + (e && e.stack || e)))
+    .finally(() => transport && transport.close());
+}
