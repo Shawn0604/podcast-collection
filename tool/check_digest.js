@@ -57,6 +57,12 @@ const cjk = t => (t.match(/[一-鿿]/g) || []).length;
 const BANNED = ['本報', '本期', '值得注意的是', '此外', '總的來說', '綜上', '意味著', '凸顯', '一塊拼圖', '轉趨', '持續關注', '密切關注', '引發關注', '深度解析', '賦能', '生態系', '依節目說明', '——'];
 const text = strip(all);
 for (const b of BANNED) if (text.includes(b)) err(`用了不要用的寫法「${b}」：${text.slice(Math.max(0, text.indexOf(b) - 15), text.indexOf(b) + 15)}`);
+// 白話（prompt.txt 3.6）：不看財經新聞的人看不懂的詞。只提醒不擋，因為有括號說明時可以用
+const JARGON = [/FOMC/, /\bYoY\b/i, /\bQoQ\b/i, /\bcapex\b/i, /\bguidance\b/i, /\bhawkish\b/i, /\bdovish\b/i, /鷹派/, /鴿派/, /基點/, /\d\s*bp\b/i, /非農/, /殖利率/, /軟著陸/, /\bEPS\b/];
+for (const re of JARGON) {
+  const m = text.match(re);
+  if (m) warn(`不懂財經的人可能看不懂「${m[0]}」，換成白話或加括號說明：${text.slice(Math.max(0, m.index - 15), m.index + 20)}`);
+}
 let startsWithWant = 0;
 for (const k of ITEMS) {
   const h = j.sections?.[k]?.html || '';
