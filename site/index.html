@@ -10,7 +10,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>早上五分鐘｜每天 5 分鐘看完市場與科技重點</title>
+<title>早上五分鐘｜每天早上的市場與科技整理</title>
 <meta name="description" content="每天早上 9 點前，5 分鐘看完市場與科技重點。勾選你想收的區塊，免費訂閱。">
 <meta property="og:title" content="早上五分鐘">
 <meta property="og:description" content="每天早上 9 點前，5 分鐘看完市場與科技重點。勾選你想收的區塊，免費訂閱。">
@@ -261,7 +261,7 @@
   <div class="glass">
     <a class="logo" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb15c"/><stop offset="1" stop-color="#e8590c"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg)"/><circle cx="32" cy="40" r="13" fill="#fff"/><rect x="10" y="40" width="44" height="14" fill="url(#lg)"/><rect x="14" y="44" width="36" height="3" rx="1.5" fill="#fff" opacity=".7"/></svg>早上五分鐘</a>
     <span class="sp"></span>
-    <a class="tab hide-s" href="/#how">怎麼運作</a>
+    <a class="tab hide-s" href="/#how">怎麼收</a>
     <a class="tab" href="?archive">過去各期</a>
     <a class="btn primary small" href="/#start" id="navcta">免費訂閱</a>
   </div>
@@ -331,7 +331,7 @@ function renderGroups(menu, keys) {
     const body = '<div class="' + (chip ? 'chips' : 'tiles') + '">' + g.items.map(it => option(it, keys.indexOf(it.key) >= 0, chip)).join('') + '</div>';
     if (g.id === 'core') {
       return '<div class="grp"><div class="grp-h"><b>' + esc(g.label) + '</b><span>' + esc(g.desc) + '</span></div>'
-        + '<div class="fixed"><span class="badge">每封都有</span><div><b>今天要記住的 3 件事</b>　一眼看完當天最重要的事</div></div>' + body + '</div>';
+        + '<div class="fixed"><span class="badge">固定</span><div><b>今天要記住的 3 件事</b>　每封開頭先講最重要的三件</div></div>' + body + '</div>';
     }
     // 其他分類預設收合；已經有勾的就展開
     return '<details class="grp"' + (n ? ' open' : '') + '><summary><div class="grp-h"><b>' + esc(g.label) + '</b><span class="count" data-g="' + g.id + '">' + (n ? '已選 ' + n : '') + '</span>'
@@ -383,40 +383,40 @@ async function renderHome() {
   view.innerHTML =
     '<div class="hero">'
     + '<div>'
-    + '<span class="eyebrow glass rise"><span class="dot"></span>週一到週五・早上 9 點前送到</span>'
-    + '<h1 class="rise d1">早上 <em>5 分鐘</em>，<br>看完你在追的一切</h1>'
-    + '<p class="lead rise d2">從新聞、官方數據與 Podcast 裡挑十幾則值得看的，每則一兩句話，再告訴你「值得點嗎」。你追的節目、YouTube 頻道、球隊和主題有更新，也一起整理好。</p>'
+    + '<span class="eyebrow glass rise"><span class="dot"></span>週一到週五，早上 9 點前寄到</span>'
+    + '<h1 class="rise d1">一杯<em>咖啡</em>的時間，<br>看完昨晚的市場</h1>'
+    + '<p class="lead rise d2">美股、台股、Fed、AI，昨晚有什麼重要的，我們挑十幾則出來，每則一兩句講完，也會說原文值不值得點。你在聽的 Podcast、看的 YouTube、支持的球隊有新東西，也會順便寫進去。</p>'
     + '<div class="rise d3" id="start"><div class="capture glass" id="cap"><input type="email" id="email" placeholder="輸入你的 Email" autocomplete="email" aria-label="Email"><button class="btn primary" id="go">免費訂閱</button></div>'
     + '<div class="msg" id="msg"></div>'
-    + '<div class="trust"><span>完全免費</span><span>約 3 分鐘讀完</span><span>隨時一鍵取消</span></div>'
-    + '<p class="hint">預設收「市場與總經」全部區塊。<a href="#pick">想自己挑？往下選 ↓</a></p></div>'
+    + '<div class="trust"><span>不用錢</span><span>大概 3 分鐘看完</span><span>隨時可以退訂</span></div>'
+    + '<p class="hint">沒特別選的話，會收到市場與總經的全部內容。<a href="#pick">想自己勾，往下拉 ↓</a></p></div>'
     + '</div>'
     + '<div id="today"><div class="glass today"><div class="sk" style="width:35%"></div><div class="sk" style="height:22px;width:85%"></div><div class="sk"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></div>'
     + '</div>'
 
-    + '<section id="how"><div class="sec-h"><h2>每天早上，三步就好</h2><p>不用下載 App，不用註冊帳號，信箱打開就能看。</p></div>'
+    + '<section id="how"><div class="sec-h"><h2>怎麼收</h2><p>不用下載 App，也不用註冊帳號，信箱就收得到。</p></div>'
     + '<div class="steps">'
-    + '<div class="glass step"><div class="ic">☑︎</div><b>挑你要的</b><span>市場、總經、台股、AI 每天精選；另外 ' + nFollow + ' 個節目、頻道、球隊和主題，想追就勾。</span></div>'
-    + '<div class="glass step"><div class="ic">✉︎</div><b>收確認信</b><span>點信裡的連結就完成，馬上寄給你最近一期。</span></div>'
-    + '<div class="glass step"><div class="ic">☀︎</div><b>9 點前讀完</b><span>每則都附來源和「值得點嗎」，想深入再點，不想就略過。週日是本週精選。</span></div>'
+    + '<div class="glass step"><div class="ic">☑︎</div><b>勾想看的</b><span>市場、總經、台股、AI 每天都有；另外還有 ' + nFollow + ' 個節目、頻道、球隊和主題，有在追的就勾起來。</span></div>'
+    + '<div class="glass step"><div class="ic">✉︎</div><b>去信箱按確認</b><span>我們會寄一封確認信，按下裡面的連結就好，馬上會收到最近一期。</span></div>'
+    + '<div class="glass step"><div class="ic">☀︎</div><b>隔天早上開始收</b><span>週一到週五 9 點前寄到，每則都有原文連結，有興趣再點。週日寄一週整理，週六休息。</span></div>'
     + '</div></section>'
 
-    + '<section id="pick"><div class="sec-h"><h2>挑你想收的內容</h2><p>只寄你勾的。之後每封信底部都能改。</p></div>'
+    + '<section id="pick"><div class="sec-h"><h2>想看哪些？</h2><p>只會寄你勾的。之後想改，每封信最下面都有連結。</p></div>'
     + '<div class="narrow"><div class="glass picker">' + renderGroups(menu, ALL)
-    + '<div class="finish"><label class="field" for="wish">我還想追（可以不填）</label>'
-    + '<textarea id="wish" rows="2" maxlength="500" placeholder="例如：某個 YouTube 頻道、Podcast、球隊或主題。我們看過後會加進清單。"></textarea>'
+    + '<div class="finish"><label class="field" for="wish">清單上沒有你想看的？（可以不填）</label>'
+    + '<textarea id="wish" rows="2" maxlength="500" placeholder="寫下頻道、Podcast、球隊或主題的名字，我們會看看能不能加。"></textarea>'
     + '<label class="field" for="email2" style="margin-top:16px">你的 Email</label>'
-    + '<div class="capture glass" id="cap2" style="max-width:none"><input type="email" id="email2" placeholder="you@example.com" autocomplete="email"><button class="btn primary" id="go2">用這些設定訂閱</button></div>'
+    + '<div class="capture glass" id="cap2" style="max-width:none"><input type="email" id="email2" placeholder="you@example.com" autocomplete="email"><button class="btn primary" id="go2">訂閱</button></div>'
     + '<div class="msg" id="msg2"></div></div>'
     + '</div></div></section>'
 
     + '<section><div class="sec-h"><h2>常見問題</h2></div><div class="narrow"><div class="glass faq">'
-    + faq('要錢嗎？', '不用，完全免費，也沒有付費方案。')
-    + faq('多久寄一次？', '週一到週五每天早上 9 點前一封；週日是本週精選；週六休刊。')
-    + faq('內容從哪裡來？', '新聞、官方數據（FRED、央行、政府統計）和你選的 Podcast、YouTube 頻道。每則都附原始來源，可以自己點進去查。')
-    + faq('可以只收某幾個區塊嗎？', '可以。上面關掉不想要的區塊就好；之後每封信底部都有「修改喜好」連結。')
-    + faq('這是投資建議嗎？', '不是。這是資訊整理，幫你省下翻新聞的時間，買賣請自己判斷。')
-    + faq('怎麼取消？', '每封信底部都有取消訂閱連結，按一下就好。')
+    + faq('要錢嗎？', '不用，也沒有付費版。')
+    + faq('多久寄一次？', '週一到週五早上 9 點前各一封，週日寄一週整理，週六休息。')
+    + faq('內容從哪裡來？', '新聞、官方數據（FRED、央行、政府統計），還有你勾的 Podcast 和 YouTube 頻道。每則都附原文連結。')
+    + faq('可以只收台股嗎？', '可以，上面把其他的關掉就好。之後每封信最下面也能改。')
+    + faq('這是投資建議嗎？', '不是。我們只整理資訊，要不要買賣還是你自己決定。')
+    + faq('怎麼退訂？', '每封信最下面都有「取消訂閱」，按一下就好。')
     + '</div></div></section>' + FOOT;
 
   const sync = [() => { const e = document.getElementById('email').value, e2 = document.getElementById('email2'); if (!e2.value) e2.value = e; }];
@@ -439,7 +439,7 @@ async function renderHome() {
       return;
     }
     const keys = picked();
-    if (!keys.length) { toast('至少要勾一個區塊喔', false); document.getElementById('pick').scrollIntoView({ behavior: 'smooth' }); return; }
+    if (!keys.length) { toast('至少要勾一項', false); document.getElementById('pick').scrollIntoView({ behavior: 'smooth' }); return; }
     await run({ api: 'subscribe', email: input.value.trim(), keys, wish: document.getElementById('wish').value },
       document.getElementById('go' + id), document.getElementById('msg' + id));
   }
@@ -447,7 +447,7 @@ async function renderHome() {
   // 今天這期預覽
   const s = await latestIssue();
   const box = document.getElementById('today');
-  if (!s) { box.innerHTML = '<div class="glass today"><h3>看看過去幾期長什麼樣</h3><p class="head">每期大約 10 到 15 則，3 分鐘看完。</p><div class="more"><span></span><a href="?archive">過去各期 →</a></div></div>'; return; }
+  if (!s) { box.innerHTML = '<div class="glass today"><h3>先看看以前寄過什麼</h3><p class="head">一期大概 10 到 15 則。</p><div class="more"><span></span><a href="?archive">過去各期 →</a></div></div>'; return; }
   const t = md(s.date), isToday = s.date === taipeiDate(0);
   const title = String(s.subject || '').replace(/^\S*\s*\d+\/\d+｜/, '');
   box.innerHTML = '<div class="glass today rise">'
@@ -455,7 +455,7 @@ async function renderHome() {
     + '<h3>' + esc(title) + '</h3>'
     + (s.headline ? '<p class="head">' + esc(s.headline) + '</p>' : '')
     + '<ol class="tk">' + (s.takeaways || []).slice(0, 3).map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ol>'
-    + '<div class="more"><span class="muted">今天要記住的 3 件事</span><a href="?issue=' + esc(s.date) + '">讀完整一期 →</a></div></div>';
+    + '<div class="more"><span class="muted">今天要記住的 3 件事</span><a href="?issue=' + esc(s.date) + '">看整期 →</a></div></div>';
 }
 function faq(qs, a) { return '<details><summary>' + qs + '</summary><p>' + a + '</p></details>'; }
 
@@ -468,13 +468,13 @@ async function renderManage(st) {
   document.title = '修改訂閱｜早上五分鐘';
   document.getElementById('navcta').style.display = 'none';
   view.innerHTML = '<div class="narrow"><div class="page-h rise">'
-    + (st.mode === 'confirmed' ? '<div class="glass banner">🎉 訂閱完成！歡迎信已經寄出，裡面有最近一期。</div>' : '')
-    + '<h1>' + (st.mode === 'confirmed' ? '想再調整一下嗎？' : '修改你的訂閱') + '</h1>'
+    + (st.mode === 'confirmed' ? '<div class="glass banner">訂閱好了！歡迎信寄出去了，裡面有最近一期。</div>' : '')
+    + '<h1>' + (st.mode === 'confirmed' ? '要不要再調一下？' : '你的訂閱') + '</h1>'
     + '<p>' + esc(st.email) + (st.status === 'unsubscribed' ? '（目前已取消訂閱，重新勾選並儲存就會恢復）' : '') + '</p></div>'
     + '<div class="glass picker rise d1">' + renderGroups(menu, keys)
-    + '<div class="finish"><label class="field" for="wish">我還想追（可以不填）</label>'
-    + '<textarea id="wish" rows="2" maxlength="500" placeholder="例如：某個 YouTube 頻道、Podcast、球隊或主題。我們看過後會加進清單。"></textarea>'
-    + '<div class="row" id="saverow"><button class="btn primary" id="go">儲存設定</button>'
+    + '<div class="finish"><label class="field" for="wish">清單上沒有你想看的？（可以不填）</label>'
+    + '<textarea id="wish" rows="2" maxlength="500" placeholder="寫下頻道、Podcast、球隊或主題的名字，我們會看看能不能加。"></textarea>'
+    + '<div class="row" id="saverow"><button class="btn primary" id="go">儲存</button>'
     + (st.status !== 'unsubscribed' ? '<span class="sp" style="flex:1"></span><button class="btn text" id="unsub">取消訂閱</button>' : '') + '</div>'
     + '<div class="msg" id="msg"></div></div></div></div>' + FOOT;
   const go = document.getElementById('go');
@@ -490,9 +490,9 @@ async function renderManage(st) {
 function renderRated(st) {
   const up = st.rating === 'up';
   document.getElementById('navcta').style.display = 'none';
-  view.innerHTML = '<div class="narrow"><div class="page-h rise"><div style="font-size:44px">' + (up ? '🙌' : '🙏') + '</div><h1>' + (up ? '謝謝，很高興有幫上忙' : '謝謝告訴我們') + '</h1>'
-    + '<p>' + esc(st.date) + ' 這期的評分已記下來。</p></div>'
-    + '<div class="glass rise d1" style="padding:22px"><label class="field" for="comment">' + (up ? '哪一則最有用？（可以不填）' : '哪裡可以更好？（可以不填）') + '</label>'
+  view.innerHTML = '<div class="narrow"><div class="page-h rise"><h1>' + (up ? '謝謝！' : '謝謝，收到了') + '</h1>'
+    + '<p>' + esc(st.date) + ' 這期的評分記下來了。</p></div>'
+    + '<div class="glass rise d1" style="padding:22px"><label class="field" for="comment">' + (up ? '哪一則最有用？（可以不填）' : '哪裡不好？（可以不填）') + '</label>'
     + '<textarea id="comment" rows="4" maxlength="1000" placeholder="例如：Podcast 那區很實用、市場數字可以拿掉、某句看不懂…"></textarea>'
     + '<div class="row"><button class="btn primary" id="go">送出</button></div><div class="msg" id="msg"></div></div>'
     + '<div class="row" style="justify-content:center;margin-top:20px"><a class="btn ghost small" href="?t=' + encodeURIComponent(st.token) + '">修改喜好</a><a class="btn ghost small" href="?archive">過去各期</a></div></div>' + FOOT;
@@ -525,9 +525,9 @@ async function showIssue(d) {
   view.innerHTML = '<div class="narrow" style="padding-top:28px"><div class="glass reader rise"><div class="reader-bar"><a class="btn ghost small" href="?archive">← 過去各期</a>'
     + '<button class="btn ghost small" id="share">分享這期</button></div>'
     + '<div class="paper">' + r.html + '</div></div>'
-    + '<div class="glass cta rise d1"><h3>喜歡這期嗎？</h3><p>每天早上 9 點前寄到你的信箱，免費。</p>'
+    + '<div class="glass cta rise d1"><h3>想每天收到？</h3><p>週一到週五早上 9 點前寄到信箱，不用錢。</p>'
     + '<div class="capture glass" id="cap"><input type="email" id="email" placeholder="輸入你的 Email" autocomplete="email" aria-label="Email"><button class="btn primary" id="go">免費訂閱</button></div>'
-    + '<p class="hint"><a href="/#pick">想自己挑區塊？</a></p><div class="msg" id="msg"></div></div></div>' + FOOT;
+    + '<p class="hint"><a href="/#pick">想自己勾要看哪些？</a></p><div class="msg" id="msg"></div></div></div>' + FOOT;
   document.getElementById('share').onclick = async () => {
     const data = { title: r.title, url: location.href };
     if (navigator.share) { try { await navigator.share(data); } catch (e) {} return; }
@@ -546,11 +546,11 @@ async function showIssue(d) {
 // ===== 過去各期 =====
 async function showArchive() {
   document.title = '過去各期｜早上五分鐘';
-  view.innerHTML = '<div class="narrow"><div class="page-h"><h1>過去各期</h1><p>每一期都可以直接在網頁上看。</p></div><div class="glass list">'
+  view.innerHTML = '<div class="narrow"><div class="page-h"><h1>過去各期</h1><p>點進去就能看。</p></div><div class="glass list">'
     + [1, 2, 3, 4].map(() => '<div class="issue-row"><div class="cal"></div><div class="t"><div class="sk" style="width:70%"></div><div class="sk" style="width:30%;height:10px"></div></div></div>').join('') + '</div></div>';
   const r = await api({ api: 'archive' });
   if (!r.ok) return renderError(r.msg);
-  view.innerHTML = '<div class="narrow"><div class="page-h rise"><h1>過去各期</h1><p>每一期都可以直接在網頁上看。</p></div><div class="glass list rise d1">'
+  view.innerHTML = '<div class="narrow"><div class="page-h rise"><h1>過去各期</h1><p>點進去就能看。</p></div><div class="glass list rise d1">'
     + (r.items.length
       ? r.items.map(i => {
         const t = md(i.date), weekly = /本週精選/.test(i.title);
@@ -559,7 +559,7 @@ async function showArchive() {
           + '<div class="t">' + esc(title) + '<small>' + (weekly ? '<span class="pill">本週精選</span>　' : '') + '星期' + t.w + '</small></div><span class="go">›</span></a>';
       }).join('')
       : '<p class="center muted" style="padding:20px">還沒有存檔。</p>')
-    + '</div><div class="glass cta rise d2"><h3>明天早上直接寄給你</h3><p>免費，隨時一鍵取消。</p><a class="btn primary" href="/#start">免費訂閱</a></div></div>' + FOOT;
+    + '</div><div class="glass cta rise d2"><h3>想每天收到？</h3><p>不用錢，不想看了隨時退訂。</p><a class="btn primary" href="/#start">訂閱</a></div></div>' + FOOT;
 }
 
 // ===== 依網址決定畫面 =====
