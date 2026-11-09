@@ -440,11 +440,15 @@ function assemble(j, keys, token, opts) {
 }
 
 // 確認信、管理連結信的內文
+// 刊頭和每日信相同：墨綠橫條＋白色標誌（萊姆只放在墨綠底上）
 function note(msg, button, link) {
-  return '<div style="font-family:-apple-system,\'PingFang TC\',sans-serif;color:#0F3D2E;max-width:480px;font-size:15px;line-height:1.6">'
-    + '<div style="font-size:12px;color:#0F3D2E;font-weight:700">早上五分鐘</div><p>' + esc(msg) + '</p>'
-    + '<p><a href="' + esc(link) + '" style="display:inline-block;background:#0F3D2E;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:700">' + esc(button) + '</a></p>'
-    + '<p style="font-size:12px;color:#8A9A92">按鈕打不開就複製這個網址：<br>' + esc(link) + '</p></div>';
+  return '<div style="font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#0F3D2E;max-width:480px;font-size:15px;line-height:1.7">'
+    + '<div style="background:#0F3D2E;border-radius:12px;padding:12px 16px;margin-bottom:16px">'
+    + '<img src="' + webUrl() + '/icons/mark-email.png" width="20" height="21" alt="" style="vertical-align:middle;border:0">'
+    + '<b style="color:#ffffff;font-size:15px;vertical-align:middle;letter-spacing:.5px;margin-left:8px">早上五分鐘</b></div>'
+    + '<p style="margin:0 0 16px">' + esc(msg) + '</p>'
+    + '<p style="margin:0 0 16px"><a href="' + esc(link) + '" style="display:inline-block;background:#0F3D2E;color:#ffffff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:700">' + esc(button) + ' →</a></p>'
+    + '<p style="font-size:12px;color:#8A9A92;margin:0">按鈕打不開就複製這個網址：<br>' + esc(link) + '</p></div>';
 }
 function mail(to, subject, html) { send(to, subject, html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), html, null); }
 
