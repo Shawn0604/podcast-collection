@@ -34,7 +34,7 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
 == 3. 區塊（訂閱者勾選的單位，key 與名稱固定，不要改）==
   takeaways 今天要記住的 3 件事（每個人都會收到）：每件一句（40 字內、帶一個數字），句尾連到對應項目或原始來源。三件盡量來自不同區塊。
   markets   市場數字：一張 6–7 列的小表（S&P 500、Nasdaq、美國 10 年債、VIX、Brent、美元兌台幣、澳幣兌美元），欄位：最新、前一日、一年前、資料日。數字用 DATA_OFFLINE=1 node tool/data.js fred <ID> 取（stats 有 latest／prior／year_ago），ID 依序是 SP500、NASDAQCOM、DGS10、VIXCLS、DCOILBRENTEU、DEXTAUS、DEXUSAL；不要憑記憶。FRED 常落後 1–2 個交易日，表下註明各列的資料日。
-  macro     總經與央行（2–4 則）：Fed、RBA、其他央行、通膨、就業、GDP、利率與匯率、全球市場大事。
+  macro     經濟與利率（2–4 則）：Fed、RBA、其他央行、通膨、就業、GDP、利率與匯率、全球市場大事。
   tw        台股與半導體（2–4 則）：台股、台積電與台灣供應鏈、全球半導體與記憶體。
   ai        AI 與科技產業（2–4 則）：AI 公司與模型、雲端與資料中心、大型科技公司、創投。
   podcasts  Podcast 精選（3–6 則）：只放 media.json 的集數。
@@ -89,7 +89,7 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
    "sections":{
      "takeaways":{"title":"今天要記住的 3 件事","html":"…"},
      "markets":{"title":"市場數字","html":"…"},
-     "macro":{"title":"總經與央行","html":"…"},
+     "macro":{"title":"經濟與利率","html":"…"},
      "tw":{"title":"台股與半導體","html":"…"},
      "ai":{"title":"AI 與科技產業","html":"…"},
      "podcasts":{"title":"Podcast 精選","html":"…"},

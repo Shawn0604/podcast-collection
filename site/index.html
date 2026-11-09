@@ -12,9 +12,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>早上五分鐘｜每天早上的市場與科技整理</title>
-<meta name="description" content="週一到週五早上 9 點前，美股、台股、Fed、AI 昨晚的重點，一封信看完。免費訂閱。">
+<meta name="description" content="週一到週五早上 9 點前，美股、台股、利率、AI 昨晚的重點，一封信看完。免費訂閱。">
 <meta property="og:title" content="早上五分鐘">
-<meta property="og:description" content="週一到週五早上 9 點前，美股、台股、Fed、AI 昨晚的重點，一封信看完。免費訂閱。">
+<meta property="og:description" content="週一到週五早上 9 點前，美股、台股、利率、AI 昨晚的重點，一封信看完。免費訂閱。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://fiveminute-5hu.pages.dev/icons/social-green-1024.png">
 <meta name="theme-color" content="#0F3D2E">
@@ -121,8 +121,9 @@
   .eyebrow { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:rgba(255,255,255,.85); padding:6px 14px 6px 10px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); }
   .eyebrow .dot { width:8px; height:8px; border-radius:50%; background:var(--lime); animation:pulse 2s infinite; }
   @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(198,244,50,.6); } 70% { box-shadow:0 0 0 8px rgba(198,244,50,0); } 100% { box-shadow:0 0 0 0 rgba(198,244,50,0); } }
-  .hero h1 { font-size:clamp(36px, 6vw, 62px); line-height:1.1; letter-spacing:-.5px; margin:20px 0 18px; font-weight:800; color:#fff; }
+  .hero h1 { font-size:clamp(34px, 5vw, 54px); line-height:1.1; letter-spacing:-.5px; margin:20px 0 18px; font-weight:800; color:#fff; }
   .hero h1 em { font-style:normal; color:var(--lime); }
+  .hero h1 .ln { white-space:nowrap; }
   .hero .lead { color:rgba(255,255,255,.78); font-size:17px; margin:0 0 26px; max-width:32em; }
   .capture { display:flex; gap:8px; padding:6px; border-radius:999px; max-width:520px; }
   .capture input { flex:1; min-width:0; border:0; background:transparent; font:inherit; font-size:16px; color:inherit; padding:10px 14px; outline:none; }
@@ -443,19 +444,19 @@ async function renderHome() {
     '<div class="hero slab">'
     + '<div>'
     + '<span class="eyebrow rise"><span class="dot"></span>週一到週五，早上 9 點前寄到</span>'
-    + '<h1 class="rise d1">一杯<em>咖啡</em>的時間，<br>看完昨晚的市場</h1>'
-    + '<p class="lead rise d2">美股、台股、Fed、AI，昨晚有什麼重要的，我們挑十幾則出來，每則一兩句講完，也會說原文值不值得點。你在聽的 Podcast、看的 YouTube、支持的球隊有新東西，也會順便寫進去。</p>'
+    + '<h1 class="rise d1"><span class="ln">一杯<em>咖啡</em>的時間，</span><br><span class="ln">看完昨晚的市場</span></h1>'
+    + '<p class="lead rise d2">美股、台股、利率、AI，昨晚發生的重要事情，我們挑出十幾則，每則用一兩句話講完，再告訴你原文值不值得點開。你常聽的 Podcast、常看的 YouTube、支持的球隊有新消息，也會一起寫進去。</p>'
     + '<div class="rise d3" id="start">' + captureHTML('', '免費訂閱')
     + '<div class="msg" id="msg"></div>'
     + '<div class="trust"><span>不用錢</span><span>大概 3 分鐘看完</span><span>隨時可以退訂</span></div>'
-    + '<p class="hint">沒特別選的話，會收到市場與總經的全部內容。<a href="#pick">想自己勾，往下拉 ↓</a></p></div>'
+    + '<p class="hint">不想自己選也沒關係，會先收到「每天精選」的全部內容。<a href="#pick">想自己選，往下拉 ↓</a></p></div>'
     + '</div>'
     + '<div id="today"><div class="dglass today"><div class="sk" style="width:35%"></div><div class="sk" style="height:22px;width:85%"></div><div class="sk"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></div>'
     + '</div>'
 
     + '<section id="how"><div class="sec-h"><h2>怎麼收</h2><p>不用下載 App，也不用註冊帳號，信箱就收得到。</p></div>'
     + '<div class="steps">'
-    + '<div class="glass step"><div class="ic">' + ICON.check + '</div><span class="n">01</span><b>勾想看的</b><span>市場、總經、台股、AI 每天都有；另外還有 ' + nFollow + ' 個節目、頻道、球隊和主題，有在追的就勾起來。</span></div>'
+    + '<div class="glass step"><div class="ic">' + ICON.check + '</div><span class="n">01</span><b>勾想看的</b><span>股市、經濟、台股、AI 每天都有；另外還有 ' + nFollow + ' 個節目、頻道、球隊和主題，有在追的就勾起來。</span></div>'
     + '<div class="glass step"><div class="ic">' + ICON.mail + '</div><span class="n">02</span><b>去信箱按確認</b><span>我們會寄一封確認信，按下裡面的連結就好，馬上會收到最近一期。</span></div>'
     + '<div class="glass step"><div class="ic">' + ICON.clock + '</div><span class="n">03</span><b>隔天早上開始收</b><span>週一到週五 9 點前寄到，每則都有原文連結，有興趣再點。週日寄一週整理，週六休息。</span></div>'
     + '</div></section>'
@@ -472,7 +473,7 @@ async function renderHome() {
     + '<section><div class="sec-h"><h2>常見問題</h2></div><div class="narrow"><div class="glass faq">'
     + faq('要錢嗎？', '不用，也沒有付費版。')
     + faq('多久寄一次？', '週一到週五早上 9 點前各一封，週日寄一週整理，週六休息。')
-    + faq('內容從哪裡來？', '新聞、官方數據（FRED、央行、政府統計），還有你勾的 Podcast 和 YouTube 頻道。每則都附原文連結。')
+    + faq('內容從哪裡來？', '新聞、政府和央行公布的數字，還有你勾的 Podcast 和 YouTube 頻道。每則都附原文連結，可以自己點進去看。')
     + faq('可以只收台股嗎？', '可以，上面把其他的關掉就好。之後每封信最下面也能改。')
     + faq('這是投資建議嗎？', '不是。我們只整理資訊，要不要買賣還是你自己決定。')
     + faq('怎麼退訂？', '每封信最下面都有「取消訂閱」，按一下就好。')
@@ -676,8 +677,8 @@ function prose(title, lead, parts) {
 function renderAbout() {
   document.title = '關於｜早上五分鐘';
   view.innerHTML = prose('關於早上五分鐘', '一封讓你花 5 分鐘，知道今天該知道什麼的信。', [
-    ['這是什麼', '週一到週五早上 9 點前寄出，整理昨晚到今早的美股、台股、Fed、AI 新聞，還有你追的 Podcast、YouTube 和球隊。每則一兩句講完，附上原文連結，並說明值不值得點進去看。週日寄一週整理，週六休息。'],
-    ['內容怎麼來', '每天早上由 AI（Anthropic 的 Claude）照一份固定的來源清單，讀新聞、官方數據和節目，挑出值得看的寫成摘要。市場數字來自 FRED 等官方資料庫。寫法有固定規則：不放原文標題、不寫空話、每則都附來源。'],
+    ['這是什麼', '週一到週五早上 9 點前寄出，整理昨晚到今早的美股、台股、利率、AI 新聞，還有你追的 Podcast、YouTube 和球隊。每則一兩句講完，附上原文連結，並說明值不值得點進去看。週日寄一週整理，週六休息。'],
+    ['內容怎麼來', '每天早上由 AI（Anthropic 的 Claude）照一份固定的來源清單，讀新聞、官方數據和節目，挑出值得看的寫成摘要。股價、利率這些數字來自政府公開的資料。寫法有固定規則：用白話寫、不寫空話、每則都附來源。'],
     ['要注意的地方', 'AI 整理也會出錯。重要的事請點原文確認。這是資訊整理，不是投資建議，要不要買賣請自己判斷。'],
     ['誰在做', '這是個人經營的小專案，不是媒體公司。有問題、建議，或發現哪裡寫錯，寫信到 <a href="mailto:fiveminute.brief@gmail.com">fiveminute.brief@gmail.com</a>。']
   ]) + FOOT;

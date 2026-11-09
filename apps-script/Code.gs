@@ -15,7 +15,7 @@ const COLS = ['email', 'sections', 'token', 'status', 'created', 'updated', 'las
 // 訂閱者可勾選的區塊；key 與 routine/prompt.txt 第 3 節一致。takeaways 每個人都會收到。
 const SECTIONS = [
   { key: 'markets', label: '市場數字', desc: '美股、美債、VIX、油價、台幣與澳幣，附一年前比較' },
-  { key: 'macro', label: '總經與央行', desc: 'Fed、RBA、通膨、就業、利率與全球市場大事' },
+  { key: 'macro', label: '經濟與利率', desc: '美國和澳洲的升降息、物價、就業，還有全球市場大事' },
   { key: 'tw', label: '台股與半導體', desc: '台股、台積電與供應鏈、全球半導體與記憶體' },
   { key: 'ai', label: 'AI 與科技產業', desc: 'AI 公司與模型、雲端與資料中心、大型科技、創投' },
   { key: 'podcasts', label: 'Podcast 精選', desc: 'All-In、Odd Lots、股癌、M觀點等節目的新集數，附建議收聽段落' },
