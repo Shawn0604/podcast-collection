@@ -111,10 +111,14 @@ function smtp() {
   }
   return transport;
 }
+// Gmail 會把同一個對話串裡「跟前一封一樣」的內容折成「•••」。
+// 每封信最後加一段看不見、每次都不同的字，Gmail 就不會把內文折起來。
+const unique = () => '<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;color:#ffffff">'
+  + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '</div>';
 function send(to, subject, text, html, unsubUrl) {
   return smtp().sendMail({
     from: { name: '早上五分鐘', address: env.GMAIL_USER },
-    to, subject, text, html: html || esc(text).replace(/\n/g, '<br>'),
+    to, subject, text, html: (html || esc(text).replace(/\n/g, '<br>')) + unique(),
     headers: unsubUrl ? { 'List-Unsubscribe': '<' + unsubUrl + '>' } : {},
   });
 }
@@ -146,7 +150,7 @@ async function main() {
     try { me = (await api({ api: 'subscribers' })).subscribers.find(r => r.email === ADMIN) || null; }
     catch (e) { console.warn('讀不到訂閱者名單，用全部區塊、不附連結寄測試信：' + e.message); }
     const m = assemble(j, me ? me.keys : ALL_KEYS, me ? me.token : '', { ref: me ? me.ref : '' });
-    await send(ADMIN, '[測試] ' + j.subject, m.text, m.html, me ? manageUrl(me.token) : null);
+    await send(ADMIN, '[測試 ' + new Date().toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false }) + '] ' + j.subject, m.text, m.html, me ? manageUrl(me.token) : null);
     console.log('測試信已寄給 ' + ADMIN + '（' + file + '）');
     return;
   }
