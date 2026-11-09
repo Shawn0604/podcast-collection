@@ -44,22 +44,23 @@ function assemble(j, keys, token) {
   const minutes = Math.max(2, Math.ceil(items / 3));
   const issueUrl = PUBLIC_URL + '?issue=' + j.date;
   const url = token ? manageUrl(token) : '';
-  const blue = 'color:#1c64d6;text-decoration:underline';
-  const title = s => '<div style="font-size:13px;font-weight:700;color:#495057;border-bottom:2px solid #1a2233;padding-bottom:4px;margin-top:24px">' + esc(S[s.key].title || s.label) + '</div>';
-  const rateBtn = (v, label) => '<a href="' + esc(PUBLIC_URL + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#1c64d6;border:1.5px solid #1c64d6;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
-  const html = '<div style="max-width:600px;margin:0 auto;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#1a2233;font-size:15px;line-height:1.6">'
-    + '<div style="font-size:12px;color:#7a869a;letter-spacing:.5px"><b style="color:#d9480f">早上五分鐘</b>　' + j.date.slice(5).replace('-', '/') + '（' + wd + '）・' + items + ' 則・約 ' + minutes + ' 分鐘'
+  const blue = 'color:#3F8F12;text-decoration:underline';
+  const title = s => '<div style="font-size:13px;font-weight:700;color:#3E5A4F;border-bottom:2px solid #0F3D2E;padding-bottom:4px;margin-top:24px">' + esc(S[s.key].title || s.label) + '</div>';
+  const rateBtn = (v, label) => '<a href="' + esc(PUBLIC_URL + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#3F8F12;border:1.5px solid #3F8F12;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
+  const html = '<div style="max-width:600px;margin:0 auto;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#0F3D2E;font-size:15px;line-height:1.6">'
+    + '<div style="background:#0F3D2E;border-radius:12px;padding:12px 16px;margin-bottom:10px"><img src="' + PUBLIC_URL + '/icons/mark-email.png" width="20" height="21" alt="" style="vertical-align:middle;border:0"><b style="color:#ffffff;font-size:15px;vertical-align:middle;letter-spacing:.5px;margin-left:8px">早上五分鐘</b><span style="color:#C6F432;font-size:13px;font-weight:700;vertical-align:middle;float:right;line-height:24px">' + j.date.slice(5).replace('-', '/') + '（' + wd + '）</span></div>'
+    + '<div style="font-size:12px;color:#6F837A;letter-spacing:.5px">' + items + ' 則・約 ' + minutes + ' 分鐘'
     + (F ? '・你追的 ' + F.count + ' 項有更新' : '')
     + '　<a href="' + esc(issueUrl) + '" style="' + blue + ';white-space:nowrap">在網頁上看 →</a></div>'
-    + '<div style="font-size:12px;color:#7a869a;margin-top:2px">' + picked.map(s => esc(S[s.key].title || s.label)).join('・') + '</div>'
+    + '<div style="font-size:12px;color:#6F837A;margin-top:2px">' + picked.map(s => esc(S[s.key].title || s.label)).join('・') + '</div>'
     + S.takeaways.html
     + (F ? F.html : '')
     + picked.map(s => title(s) + S[s.key].html).join('')
-    + (token ? '<div style="margin-top:28px;padding:12px 0;border-top:1px solid #e9ecef"><div style="font-size:14px;font-weight:700;margin-bottom:8px">今天這期對你有用嗎？</div>' + rateBtn('up', '👍 有用') + rateBtn('down', '👎 普通') + '</div>' : '')
-    + '<div style="font-size:12px;color:#868e96;margin-top:12px">覺得不錯？把 <a href="' + esc(PUBLIC_URL) + '" style="' + blue + '">' + esc(PUBLIC_URL.replace(/^https?:\/\//, '')) + '</a> 傳給朋友訂閱。</div>'
-    + '<div style="font-size:11px;color:#adb5bd;margin-top:12px;border-top:1px solid #e9ecef;padding-top:8px">資訊整理，不是買賣建議。摘要依各來源內容撰寫，細節以原文為準。'
-    + (url ? '<br>你收到這封信是因為訂閱了早上五分鐘。<a href="' + esc(url) + '" style="color:#868e96;text-decoration:underline">修改喜好或取消訂閱</a>' : '')
-    + '　<a href="' + esc(PUBLIC_URL + '?archive') + '" style="color:#868e96;text-decoration:underline">過去各期</a></div>'
+    + (token ? '<div style="margin-top:28px;padding:12px 0;border-top:1px solid #E3EAE5"><div style="font-size:14px;font-weight:700;margin-bottom:8px">今天這期對你有用嗎？</div>' + rateBtn('up', '👍 有用') + rateBtn('down', '👎 普通') + '</div>' : '')
+    + '<div style="font-size:12px;color:#8A9A92;margin-top:12px">覺得不錯？把 <a href="' + esc(PUBLIC_URL) + '" style="' + blue + '">' + esc(PUBLIC_URL.replace(/^https?:\/\//, '')) + '</a> 傳給朋友訂閱。</div>'
+    + '<div style="font-size:11px;color:#A9B7B0;margin-top:12px;border-top:1px solid #E3EAE5;padding-top:8px">資訊整理，不是買賣建議。摘要依各來源內容撰寫，細節以原文為準。'
+    + (url ? '<br>你收到這封信是因為訂閱了早上五分鐘。<a href="' + esc(url) + '" style="color:#8A9A92;text-decoration:underline">修改喜好或取消訂閱</a>' : '')
+    + '　<a href="' + esc(PUBLIC_URL + '?archive') + '" style="color:#8A9A92;text-decoration:underline">過去各期</a></div>'
     + '</div>';
   const text = ['早上五分鐘 ' + j.date + '（' + items + ' 則・約 ' + minutes + ' 分鐘）', '在網頁上看：' + issueUrl, '', T.takeaways || '']
     .concat(F ? [F.text] : [])

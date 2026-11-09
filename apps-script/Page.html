@@ -4,7 +4,7 @@
 <base target="_top">
 <meta charset="utf-8">
 <style>
-  :root { --ink:#1a2233; --muted:#6b7686; --line:#e3e7ec; --accent:#d9480f; --soft:#fff4e6; --bg:#f4f5f7; --ok:#2b8a3e; }
+  :root { --ink:#0F3D2E; --muted:#6b7686; --line:#e3e7ec; --accent:#0F3D2E; --soft:#EEF4EC; --bg:#F2F5EF; --ok:#3F8F12; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 -apple-system,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif; }
   .wrap { max-width:560px; margin:0 auto; padding:32px 16px 48px; }
@@ -16,7 +16,7 @@
   .opt { display:flex; gap:12px; align-items:flex-start; padding:12px; border:1.5px solid var(--line); border-radius:10px; margin-bottom:10px; cursor:pointer; transition:border-color .15s, background .15s; }
   .opt:hover { border-color:#c7ced6; }
   .opt input { margin-top:4px; width:18px; height:18px; accent-color:var(--accent); flex:none; }
-  .opt.on { border-color:var(--accent); background:#fffaf5; }
+  .opt.on { border-color:var(--accent); background:#F5F9F3; }
   .opt b { display:block; }
   .opt span { color:var(--muted); font-size:13px; }
   label.email { display:block; font-weight:700; margin:18px 0 6px; }
@@ -56,7 +56,7 @@
   <? if (mode === 'signup') { ?>
     <h1>早上 9 點前，5 分鐘看完市場與科技重點</h1>
     <p class="lead">週一到週五，從新聞、官方數據與 Podcast 裡挑十幾則值得看的，每則一兩句話加上「值得點嗎」，要不要點開由你決定。週日是本週精選，週六休刊。勾選你想收的區塊就好。</p>
-    <p class="lead" style="margin-top:-10px"><a href="<?= home ?>?archive" style="color:#1c64d6">先看過去幾期 →</a></p>
+    <p class="lead" style="margin-top:-10px"><a href="<?= home ?>?archive" style="color:#3F8F12">先看過去幾期 →</a></p>
   <? } else { ?>
     <h1>修改你的訂閱</h1>
     <p class="lead"><?= email ?><?= status === 'unsubscribed' ? '（目前已取消訂閱，重新勾選並儲存就會恢復）' : '' ?></p>

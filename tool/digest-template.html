@@ -1,43 +1,44 @@
-<!-- v7.1 早上五分鐘信件版型。全部 inline style（Gmail 會去掉 <style>）。內容與網址都是範例。
+<!-- v7.1 早上五分鐘信件版型。品牌色：墨綠 #0F3D2E（文字、標題線）、葉綠 #3F8F12（連結、按鈕）；萊姆 #C6F432 只能放在墨綠底上（刊頭）。全部 inline style（Gmail 會去掉 <style>）。內容與網址都是範例。
      Apps Script（apps-script/Code.gs 的 assemble）負責：外層 div、刊頭、區塊標題、頁尾（修改喜好／取消訂閱）。
      routine 只寫每個區塊的內容，放進 sections.json 的 sections.<key>.html；digest.html 存檔時照下面整份的樣子串起來。 -->
-<div style="max-width:600px;margin:0 auto;font-family:-apple-system,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif;color:#1a2233;font-size:15px;line-height:1.6">
+<div style="max-width:600px;margin:0 auto;font-family:-apple-system,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif;color:#0F3D2E;font-size:15px;line-height:1.6">
 
   <!-- 刊頭（Apps Script） -->
-  <div style="font-size:12px;color:#7a869a;letter-spacing:.5px"><b style="color:#d9480f">早上五分鐘</b>　11/07（六）</div>
+  <div style="background:#0F3D2E;border-radius:12px;padding:12px 16px;margin-bottom:10px"><img src="https://fiveminute-5hu.pages.dev/icons/mark-email.png" width="20" height="21" alt="" style="vertical-align:middle;border:0"><b style="color:#ffffff;font-size:15px;vertical-align:middle;letter-spacing:.5px;margin-left:8px">早上五分鐘</b><span style="color:#C6F432;font-size:13px;font-weight:700;vertical-align:middle;float:right;line-height:24px">11/07（六）</span></div>
+  <div style="font-size:12px;color:#6F837A;letter-spacing:.5px">9 則・約 3 分鐘</div>
 
-  <!-- takeaways 區塊：外框也是內容的一部分。只用左邊一條橘線，不要用底色（手機深色模式下淺色底會變成刺眼的亮塊） -->
-  <div style="border-left:4px solid #d9480f;padding:4px 0 4px 14px;margin:14px 0 20px">
-    <div style="font-size:13px;font-weight:700;color:#d9480f;margin-bottom:4px">今天要記住的 3 件事</div>
-    <div style="margin:4px 0"><b>1</b>　費城半導體指數 11/5 跌 12.25%，是 2020 年 3 月以來最大單日跌幅。<a href="https://example.com/a" style="color:#1c64d6;text-decoration:underline;white-space:nowrap">來源 →</a></div>
+  <!-- takeaways 區塊：外框也是內容的一部分。只用左邊一條墨綠線，不要用底色（手機深色模式下淺色底會變成刺眼的亮塊） -->
+  <div style="border-left:4px solid #0F3D2E;padding:4px 0 4px 14px;margin:14px 0 20px">
+    <div style="font-size:13px;font-weight:700;color:#0F3D2E;margin-bottom:4px">今天要記住的 3 件事</div>
+    <div style="margin:4px 0"><b>1</b>　費城半導體指數 11/5 跌 12.25%，是 2020 年 3 月以來最大單日跌幅。<a href="https://example.com/a" style="color:#3F8F12;text-decoration:underline;white-space:nowrap">來源 →</a></div>
     <div style="margin:4px 0"><b>2</b>　…</div>
     <div style="margin:4px 0"><b>3</b>　…</div>
   </div>
 
   <!-- 區塊標題（Apps Script；takeaways 以外的區塊都有） -->
-  <div style="font-size:13px;font-weight:700;color:#495057;border-bottom:2px solid #1a2233;padding-bottom:4px;margin-top:24px">市場數字</div>
+  <div style="font-size:13px;font-weight:700;color:#3E5A4F;border-bottom:2px solid #0F3D2E;padding-bottom:4px;margin-top:24px">市場數字</div>
   <!-- markets 區塊內容 -->
   <table style="width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 4px">
-    <tr style="color:#7a869a;text-align:right"><td style="text-align:left;padding:3px 0">指標</td><td>最新</td><td>前一日</td><td>一年前</td><td>資料日</td></tr>
-    <tr style="text-align:right;border-top:1px solid #e9ecef"><td style="text-align:left;padding:3px 0">S&amp;P 500</td><td><b>6,512</b></td><td>6,640</td><td>5,870</td><td>11/05</td></tr>
+    <tr style="color:#6F837A;text-align:right"><td style="text-align:left;padding:3px 0">指標</td><td>最新</td><td>前一日</td><td>一年前</td><td>資料日</td></tr>
+    <tr style="text-align:right;border-top:1px solid #E3EAE5"><td style="text-align:left;padding:3px 0">S&amp;P 500</td><td><b>6,512</b></td><td>6,640</td><td>5,870</td><td>11/05</td></tr>
   </table>
-  <div style="font-size:11px;color:#868e96">資料：<a href="https://fred.stlouisfed.org/" style="color:#868e96">FRED</a>，收盤值。</div>
+  <div style="font-size:11px;color:#8A9A92">資料：<a href="https://fred.stlouisfed.org/" style="color:#8A9A92">FRED</a>，收盤值。</div>
 
-  <div style="font-size:13px;font-weight:700;color:#495057;border-bottom:2px solid #1a2233;padding-bottom:4px;margin-top:24px">Podcast 精選</div>
-  <!-- macro／tw／ai／podcasts 的一則（重複）。可以點的地方一律藍色：標題藍字加底線，最後一個按鈕。
+  <div style="font-size:13px;font-weight:700;color:#3E5A4F;border-bottom:2px solid #0F3D2E;padding-bottom:4px;margin-top:24px">Podcast 精選</div>
+  <!-- macro／tw／ai／podcasts 的一則（重複）。可以點的地方一律葉綠色：標題葉綠字加底線，最後一個按鈕。
        按鈕文字：新聞、官方、文章、研究用「閱讀原文 →」；Podcast 用「收聽 →」；FB 用「查看貼文 →」。標題和按鈕連到同一個網址。 -->
   <div style="margin:12px 0 20px">
-    <div style="font-size:12px;color:#7a869a">Podcast｜All-In｜82 分鐘｜依節目介紹</div>
-    <a href="https://example.com/b" style="font-size:16px;font-weight:700;color:#1c64d6;text-decoration:underline">選後資料中心會不會被叫停？四位矽谷投資人吵起來</a>
+    <div style="font-size:12px;color:#6F837A">Podcast｜All-In｜82 分鐘｜依節目介紹</div>
+    <a href="https://example.com/b" style="font-size:16px;font-weight:700;color:#3F8F12;text-decoration:underline">選後資料中心會不會被叫停？四位矽谷投資人吵起來</a>
     <div style="margin:4px 0">民主黨大勝後，各州可能收緊資料中心審批。四位主持人對 AI 股會不會再跌看法完全相反。</div>
-    <div style="font-size:13px;color:#495057"><b style="color:#2b8a3e">值得點嗎：</b>18:00–31:00 在吵資料中心，其他可以跳過。</div>
-    <div style="margin-top:8px"><a href="https://example.com/b" style="display:inline-block;font-size:13px;font-weight:700;color:#1c64d6;border:1.5px solid #1c64d6;border-radius:6px;padding:4px 12px;text-decoration:none">收聽 →</a></div>
+    <div style="font-size:13px;color:#3E5A4F"><b style="color:#3F8F12">值得點嗎：</b>18:00–31:00 在吵資料中心，其他可以跳過。</div>
+    <div style="margin-top:8px"><a href="https://example.com/b" style="display:inline-block;font-size:13px;font-weight:700;color:#3F8F12;border:1.5px solid #3F8F12;border-radius:6px;padding:4px 12px;text-decoration:none">收聽 →</a></div>
   </div>
 
-  <div style="font-size:13px;font-weight:700;color:#495057;border-bottom:2px solid #1a2233;padding-bottom:4px;margin-top:24px">接下來要看</div>
+  <div style="font-size:13px;font-weight:700;color:#3E5A4F;border-bottom:2px solid #0F3D2E;padding-bottom:4px;margin-top:24px">接下來要看</div>
   <!-- calendar 區塊的一項（重複） -->
-  <div style="margin:6px 0"><b>11/13（四）20:30</b>　美國 10 月 CPI：核心年增率是否回到 3% 以下。<a href="https://example.com/c" style="color:#1c64d6;text-decoration:underline;white-space:nowrap">BLS 行事曆 →</a></div>
+  <div style="margin:6px 0"><b>11/13（四）20:30</b>　美國 10 月 CPI：核心年增率是否回到 3% 以下。<a href="https://example.com/c" style="color:#3F8F12;text-decoration:underline;white-space:nowrap">BLS 行事曆 →</a></div>
 
   <!-- 頁尾（Apps Script） -->
-  <div style="font-size:11px;color:#adb5bd;margin-top:28px;border-top:1px solid #e9ecef;padding-top:8px">資訊整理，不是買賣建議。摘要依各來源內容撰寫，細節以原文為準。<br>你收到這封信是因為訂閱了早上五分鐘。<a href="#" style="color:#adb5bd">修改喜好或取消訂閱</a></div>
+  <div style="font-size:11px;color:#A9B7B0;margin-top:28px;border-top:1px solid #E3EAE5;padding-top:8px">資訊整理，不是買賣建議。摘要依各來源內容撰寫，細節以原文為準。<br>你收到這封信是因為訂閱了早上五分鐘。<a href="#" style="color:#A9B7B0">修改喜好或取消訂閱</a></div>
 </div>

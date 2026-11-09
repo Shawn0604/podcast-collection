@@ -17,7 +17,7 @@ const RANGE = weekly
   ? { macro: [1, 3], tw: [1, 3], ai: [1, 3], podcasts: [1, 5] }
   : { macro: [1, 4], tw: [1, 4], ai: [1, 4], podcasts: [1, 6] };
 const TOTAL = weekly ? [5, 14] : [8, 18];
-const BLUE = '#1c64d6';
+const BLUE = '#3F8F12'; // 連結色（葉綠）
 
 let j;
 try { j = read('sections.json'); } catch (e) { console.log('ERROR sections.json 讀不到或不是合法 JSON：' + e.message); process.exit(1); }
@@ -33,7 +33,7 @@ const all = KEYS.map(k => j.sections?.[k]?.html || '').join('\n');
 for (const bad of ['<script', '<style', '<img', 'example.com', '待確認']) if (all.includes(bad)) err(`內容裡有「${bad}」`);
 for (const [, href] of all.matchAll(/<a\s[^>]*href="([^"]*)"/g)) if (!/^https?:\/\//.test(href)) err(`連結不是 http(s)：${href}`);
 
-// 每則：藍色標題連結＋藍框按鈕，兩者連到同一個網址
+// 每則：葉綠色標題連結＋葉綠框按鈕，兩者連到同一個網址
 const itemUrls = [];
 let total = 0;
 for (const k of ITEMS) {
@@ -42,10 +42,10 @@ for (const k of ITEMS) {
   total += n;
   const [lo, hi] = RANGE[k];
   if (n < lo || n > hi) err(`${k} 有 ${n} 則，應該 ${lo}–${hi} 則`);
-  const buttons = [...h.matchAll(/<a\s[^>]*href="([^"]+)"[^>]*border:1\.5px solid #1c64d6[^>]*>/g)].map(m => m[1]);
-  if (buttons.length !== n) err(`${k} 有 ${n} 則，但藍框按鈕有 ${buttons.length} 個（每則最後都要有「閱讀原文 →」或「收聽 →」）`);
+  const buttons = [...h.matchAll(/<a\s[^>]*href="([^"]+)"[^>]*border:1\.5px solid #3F8F12[^>]*>/g)].map(m => m[1]);
+  if (buttons.length !== n) err(`${k} 有 ${n} 則，但葉綠框按鈕有 ${buttons.length} 個（每則最後都要有「閱讀原文 →」或「收聽 →」）`);
   const titles = [...h.matchAll(/<a\s[^>]*href="([^"]+)"[^>]*font-size:16px[^>]*>/g)];
-  for (const t of titles) if (!t[0].includes(`color:${BLUE}`) || !t[0].includes('underline')) err(`${k} 的標題連結不是藍色加底線：${t[1]}`);
+  for (const t of titles) if (!t[0].includes(`color:${BLUE}`) || !t[0].includes('underline')) err(`${k} 的標題連結不是葉綠色加底線：${t[1]}`);
   if (titles.length !== n) err(`${k} 有 ${n} 則，但標題連結有 ${titles.length} 個`);
   itemUrls.push(...buttons.map(u => [k, u]));
 }
@@ -88,7 +88,7 @@ for (const [k, u] of itemUrls) {
 if ((j.sections?.takeaways?.html.match(/<a\s/g) || []).length < 3) err('takeaways 要有 3 件事，每件都附「來源 →」');
 if ((j.sections?.calendar?.html.match(/<a\s/g) || []).length < 2) err('calendar 至少要有 2 項，每項附行事曆連結');
 for (const k of ['takeaways', 'calendar']) {
-  for (const [tag] of (j.sections?.[k]?.html || '').matchAll(/<a\s[^>]*>/g)) if (!tag.includes(BLUE)) err(`${k} 的連結不是藍色：${tag}`);
+  for (const [tag] of (j.sections?.[k]?.html || '').matchAll(/<a\s[^>]*>/g)) if (!tag.includes(BLUE)) err(`${k} 的連結不是葉綠色：${tag}`);
 }
 
 // 讀者追蹤的項目（第 5.5 節）：episodes 是 { url: 一句話 }，topics 的 key 要在 site/menu.json 裡
@@ -101,7 +101,7 @@ for (const [u, t] of Object.entries(j.episodes || {})) {
 for (const [k, v] of Object.entries(j.topics || {})) {
   if (!k.startsWith('topic:') || !menuKeys.has(k)) err(`topics 的 key 不在 site/menu.json：${k}`);
   if (!v || !v.html) { err(`topics.${k} 沒有 html（沒有內容就不要放這個 key）`); continue; }
-  for (const [tag] of v.html.matchAll(/<a\s[^>]*>/g)) if (!tag.includes(BLUE) && !/border:1\.5px solid #1c64d6|border:1px solid #1c64d6/.test(tag)) err(`topics.${k} 的連結不是藍色：${tag}`);
+  for (const [tag] of v.html.matchAll(/<a\s[^>]*>/g)) if (!tag.includes(BLUE) && !/border:1\.5px solid #3F8F12|border:1px solid #3F8F12/.test(tag)) err(`topics.${k} 的連結不是葉綠色：${tag}`);
 }
 
 // 平日：不能推薦前 3 天已推薦過的網址（舊期沒有 sections.json，也看 sources.json）。

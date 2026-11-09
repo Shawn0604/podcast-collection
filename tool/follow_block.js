@@ -5,8 +5,8 @@ const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 
 const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const BLUE = 'color:#1c64d6;text-decoration:underline';
-const SMALL = 'font-size:12px;color:#7a869a';
+const BLUE = 'color:#3F8F12;text-decoration:underline';
+const SMALL = 'font-size:12px;color:#6F837A';
 const tpe = (iso, opt) => new Intl.DateTimeFormat('zh-TW', Object.assign({ timeZone: 'Asia/Taipei' }, opt)).format(new Date(iso));
 const tpeDate = iso => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date(iso));
 const addDays = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
@@ -73,7 +73,7 @@ function make(date, keys, follow, issue, M) {
         html: '<div style="margin:12px 0"><b>🎙️ ' + esc(it.label) + '</b>　<span style="' + SMALL + '">出新集</span>'
           + eps.map(e => '<div style="font-size:14px;margin-top:2px"><a href="' + esc(e.url) + '" style="' + BLUE + '">' + esc(e.title) + '</a>'
             + (e.minutes ? '<span style="' + SMALL + '">　' + e.minutes + ' 分鐘</span>' : '')
-            + (episodes[e.url] ? '<div style="color:#495057">' + esc(episodes[e.url]) + '</div>' : '') + '</div>').join('') + '</div>',
+            + (episodes[e.url] ? '<div style="color:#3E5A4F">' + esc(episodes[e.url]) + '</div>' : '') + '</div>').join('') + '</div>',
         text: '🎙️ ' + it.label + ' 出新集\n' + eps.map(e => e.title + (e.minutes ? '（' + e.minutes + ' 分鐘）' : '') + (episodes[e.url] ? '\n' + episodes[e.url] : '') + '\n' + e.url).join('\n'),
       });
     } else if (it.group === 'topic') {
@@ -88,7 +88,7 @@ function make(date, keys, follow, issue, M) {
   if (!blocks.length) return null;
   return {
     count: blocks.length,
-    html: '<div style="font-size:13px;font-weight:700;color:#495057;border-bottom:2px solid #1a2233;padding-bottom:4px;margin-top:24px">你追的更新</div>'
+    html: '<div style="font-size:13px;font-weight:700;color:#3E5A4F;border-bottom:2px solid #0F3D2E;padding-bottom:4px;margin-top:24px">你追的更新</div>'
       + blocks.map(b => b.html).join(''),
     text: '\n【你追的更新】\n' + blocks.map(b => b.text).join('\n\n'),
   };
