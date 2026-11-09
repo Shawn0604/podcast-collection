@@ -91,9 +91,10 @@
   @media (prefers-color-scheme: dark) { .slab { border:1px solid rgba(255,255,255,.08); } }
 
   /* ===== 版面 ===== */
-  .wrap { max-width:1120px; margin:0 auto; padding:0 16px; }
-  .narrow { max-width:720px; margin:0 auto; }
-  .nav { position:sticky; top:12px; z-index:20; margin:12px auto 0; max-width:1120px; padding:0 16px; }
+  /* 全站同一個寬度：導覽列、首頁大區塊、三步驟、選單、常見問題、過去各期、網頁版都對齊 */
+  .wrap { max-width:992px; margin:0 auto; padding:0 16px; }
+  .narrow { width:100%; }
+  .nav { position:sticky; top:12px; z-index:20; margin:12px auto 0; max-width:992px; padding:0 16px; }
   .nav .glass { display:flex; align-items:center; gap:6px; padding:7px 7px 7px 10px; border-radius:999px; }
   .logo { display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.5px; text-decoration:none; white-space:nowrap; font-size:16px; }
   .logo img { width:32px; height:32px; flex:none; border-radius:9px; display:block; }
