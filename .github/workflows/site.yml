@@ -1,5 +1,5 @@
 # 把 site/ 部署到 Cloudflare Pages（專案 fiveminute，網址 https://fiveminute-5hu.pages.dev）。
-# main 上的 site/ 有改就自動部署；也可以在 Actions 頁手動按「Run workflow」。
+# main 上的 site/ 有改、或 routine 推了新一期的 summary.json，就自動部署；也可以在 Actions 頁手動按「Run workflow」。
 # 需要 repo secrets：CLOUDFLARE_API_TOKEN（權限 Account → Cloudflare Pages → Edit）、CLOUDFLARE_ACCOUNT_ID。
 name: deploy site
 
@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - site/**
+      - issues/*/summary.json
       - .github/workflows/site.yml
   workflow_dispatch:
 
@@ -29,6 +30,9 @@ jobs:
         run: |
           mkdir -p _site
           rsync -a --exclude 'README.md' site/ _site/
+          # 首頁的「最新一期」讀 /latest.json（repo 是 private，網頁不能直接讀 GitHub）
+          latest=$(ls issues/*/summary.json | sort | tail -1)
+          [ -n "$latest" ] && cp "$latest" _site/latest.json
           ls -la _site
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
