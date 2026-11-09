@@ -7,11 +7,11 @@ DATE＝今天台北時間 YYYY-MM-DD（TZ=Asia/Taipei date +%F），MM/DD＝月�
 
 == 先看今天星期幾（TZ=Asia/Taipei date +%u：1＝週一 … 7＝週日）==
 - 週一到週五：照下面全部規則做日報。
-- 週六：休刊。不產出檔案、不推送、不寄信，直接結束（Apps Script 週六也不寄）。
+- 週六：休刊。不產出檔案、不推送、不寄信，直接結束（寄信的 GitHub Action 週六也不寄）。
 - 週日：做「本週精選」，照第 8 節；第 1、2 節的找內容與挑選改用第 8 節的做法，其餘規則照舊。
 
 == 最重要的事 ==
-08:40 前把 issues/DATE/sections.json 推上 GitHub main。Apps Script 08:45 會讀它，依每位訂閱者勾選的區塊組信寄出（你不寄信）。時間不夠就少挑幾則，不要遲推。
+08:40 前把 issues/DATE/sections.json 推上 GitHub main。推上 main 的那一刻，GitHub Action（.github/workflows/mail.yml）就會讀它，依每位訂閱者勾選的區塊組信寄出（你不寄信）。所以只推一次、推完整的版本；推了之後再修正，已經寄出的人不會收到修正版。時間不夠就少挑幾則，不要遲推。
 
 == 0. 開工（5 分鐘）==
 repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxdepth 4 -name podcast-collection -type d）。git checkout main && git pull。
@@ -84,7 +84,7 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
 - 更正：讀最近 3 天的 issues 時，如果發現寫錯的地方（數字、日期、人名、方向），在今天 takeaways 區塊的最後加一行「更正：MM/DD 那期寫成…，正確是…」並附「來源 →」連結。沒有錯就不寫。
 
 == 5. 產出（issues/DATE/）==
-- sections.json（Apps Script 讀這個檔組信，格式不能錯）：
+- sections.json（GitHub Action 讀這個檔組信，格式不能錯）：
   {"date":"DATE","subject":"📬 MM/DD｜一句話（20 字內，描述今天最重要的事）",
    "sections":{
      "takeaways":{"title":"今天要記住的 3 件事","html":"…"},

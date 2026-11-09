@@ -1,0 +1,173 @@
+// 早上五分鐘：寄給訂閱者（由 .github/workflows/mail.yml 執行）
+// - 讀 issues/DATE/sections.json，依每位訂閱者勾選的區塊組信（版面與 apps-script/Code.gs 的 assemble 相同），用 Gmail SMTP 寄出。
+// - 訂閱者名單在 Google 試算表，經 Apps Script 網頁應用程式的 ?api=subscribers 讀取；寄完用 api=sent 回寫 last_sent。
+//
+// 環境變數：
+//   GMAIL_USER, GMAIL_APP_PASSWORD   寄件帳號（fiveminute.brief）與它的應用程式密碼
+//   SEND_API_KEY                     與 Apps Script 指令碼屬性 SEND_API_KEY 相同
+//   MODE        live（寄給所有訂閱者）｜test（只寄給 ADMIN，主旨加 [測試]，不回寫）。預設 test
+//   ISSUE       期數資料夾，例如 issues/2026-11-09 或 test/2026-11-08-v7。預設 issues/今天
+//   SCHEDULED   1＝備援排程觸發：今天的檔案不存在時寄失敗通知（週六休刊除外）
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const nodemailer = require('nodemailer');
+
+const REPO = 'Shawn0604/podcast-collection';
+const ADMIN = 'shawn901011@gmail.com';
+const PUBLIC_URL = 'https://fiveminute-5hu.pages.dev';
+const APP_URL = process.env.APPS_SCRIPT_URL || 'https://script.google.com/macros/s/AKfycbxTsUMnYHOME-Hmdyazlp69g_C6c6VKM9w4_33kM7fLwqrJSJa41Gm8iqyW8MugeEwP/exec';
+const ROUTINE_URL = 'https://claude.ai/code/routines/trig_01SWDjN5zW9Jxp8MiEWVJ7sr';
+// 與 apps-script/Code.gs 的 SECTIONS 一致（順序就是信裡的順序）
+const SECTIONS = [
+  { key: 'markets', label: '市場數字' },
+  { key: 'macro', label: '總經與央行' },
+  { key: 'tw', label: '台股與半導體' },
+  { key: 'ai', label: 'AI 與科技產業' },
+  { key: 'podcasts', label: 'Podcast 精選' },
+  { key: 'calendar', label: '接下來要看' },
+];
+const KEYS = SECTIONS.map(s => s.key);
+const SENT_BATCH = 20;
+
+const env = process.env;
+const MODE = env.MODE === 'live' ? 'live' : 'test';
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
+const weekday = d => new Date(d + 'T12:00:00Z').getUTCDay(); // 0＝週日 … 6＝週六
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const manageUrl = token => PUBLIC_URL + '?t=' + token;
+
+// ===== 組信（照搬 Code.gs 的 assemble） =====
+function assemble(j, keys, token) {
+  const S = j.sections, T = j.text || {};
+  const wd = '日一二三四五六'[weekday(j.date)];
+  const picked = SECTIONS.filter(s => keys.indexOf(s.key) >= 0 && S[s.key] && S[s.key].html);
+  const items = picked.reduce((n, s) => n + (S[s.key].html.match(/值得點嗎/g) || []).length, 0);
+  const minutes = Math.max(2, Math.ceil(items / 3));
+  const issueUrl = PUBLIC_URL + '?issue=' + j.date;
+  const url = token ? manageUrl(token) : '';
+  const blue = 'color:#1c64d6;text-decoration:underline';
+  const title = s => '<div style="font-size:13px;font-weight:700;color:#495057;border-bottom:2px solid #1a2233;padding-bottom:4px;margin-top:24px">' + esc(S[s.key].title || s.label) + '</div>';
+  const rateBtn = (v, label) => '<a href="' + esc(PUBLIC_URL + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#1c64d6;border:1.5px solid #1c64d6;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
+  const html = '<div style="max-width:600px;margin:0 auto;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#1a2233;font-size:15px;line-height:1.6">'
+    + '<div style="font-size:12px;color:#7a869a;letter-spacing:.5px"><b style="color:#d9480f">早上五分鐘</b>　' + j.date.slice(5).replace('-', '/') + '（' + wd + '）・' + items + ' 則・約 ' + minutes + ' 分鐘'
+    + '　<a href="' + esc(issueUrl) + '" style="' + blue + ';white-space:nowrap">在網頁上看 →</a></div>'
+    + '<div style="font-size:12px;color:#7a869a;margin-top:2px">' + picked.map(s => esc(S[s.key].title || s.label)).join('・') + '</div>'
+    + S.takeaways.html
+    + picked.map(s => title(s) + S[s.key].html).join('')
+    + (token ? '<div style="margin-top:28px;padding:12px 0;border-top:1px solid #e9ecef"><div style="font-size:14px;font-weight:700;margin-bottom:8px">今天這期對你有用嗎？</div>' + rateBtn('up', '👍 有用') + rateBtn('down', '👎 普通') + '</div>' : '')
+    + '<div style="font-size:12px;color:#868e96;margin-top:12px">覺得不錯？把 <a href="' + esc(PUBLIC_URL) + '" style="' + blue + '">' + esc(PUBLIC_URL.replace(/^https?:\/\//, '')) + '</a> 傳給朋友訂閱。</div>'
+    + '<div style="font-size:11px;color:#adb5bd;margin-top:12px;border-top:1px solid #e9ecef;padding-top:8px">資訊整理，不是買賣建議。摘要依各來源內容撰寫，細節以原文為準。'
+    + (url ? '<br>你收到這封信是因為訂閱了早上五分鐘。<a href="' + esc(url) + '" style="color:#868e96;text-decoration:underline">修改喜好或取消訂閱</a>' : '')
+    + '　<a href="' + esc(PUBLIC_URL + '?archive') + '" style="color:#868e96;text-decoration:underline">過去各期</a></div>'
+    + '</div>';
+  const text = ['早上五分鐘 ' + j.date + '（' + items + ' 則・約 ' + minutes + ' 分鐘）', '在網頁上看：' + issueUrl, '', T.takeaways || '']
+    .concat(picked.map(s => '\n【' + (S[s.key].title || s.label) + '】\n' + (T[s.key] || '')))
+    .concat(url ? ['', '修改喜好或取消訂閱：' + url] : []).join('\n');
+  return { html, text };
+}
+
+// ===== Apps Script 訂閱者 API =====
+async function api(body) {
+  if (!env.SEND_API_KEY) throw new Error('沒有設定 SEND_API_KEY');
+  const res = await fetch(APP_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ key: env.SEND_API_KEY }, body)),
+    redirect: 'follow',
+  });
+  const raw = await res.text();
+  let j;
+  try { j = JSON.parse(raw); } catch (e) { throw new Error('Apps Script 回傳的不是 JSON（HTTP ' + res.status + '）。是不是還沒部署新版本？開頭：' + raw.slice(0, 120)); }
+  if (!j.ok) throw new Error('Apps Script API 錯誤：' + j.error);
+  return j;
+}
+
+// ===== Gmail SMTP =====
+let transport;
+function smtp() {
+  if (!transport) {
+    if (!env.GMAIL_USER || !env.GMAIL_APP_PASSWORD) throw new Error('沒有設定 GMAIL_USER / GMAIL_APP_PASSWORD');
+    transport = nodemailer.createTransport({
+      host: 'smtp.gmail.com', port: 465, secure: true, pool: true, maxConnections: 1,
+      auth: { user: env.GMAIL_USER, pass: env.GMAIL_APP_PASSWORD.replace(/\s+/g, '') },
+    });
+  }
+  return transport;
+}
+function send(to, subject, text, html, unsubUrl) {
+  return smtp().sendMail({
+    from: { name: '早上五分鐘', address: env.GMAIL_USER },
+    to, subject, text, html: html || esc(text).replace(/\n/g, '<br>'),
+    headers: unsubUrl ? { 'List-Unsubscribe': '<' + unsubUrl + '>' } : {},
+  });
+}
+async function fail(d, msg) {
+  msg += '\n\n查原因：\n- 寄信 Action：https://github.com/' + REPO + '/actions/workflows/mail.yml'
+    + '\n- routine 執行紀錄：' + ROUTINE_URL
+    + '\n- GitHub 當天資料夾：https://github.com/' + REPO + '/tree/main/issues/' + d;
+  console.error(msg);
+  try { await send(ADMIN, '[失敗] 早上五分鐘 ' + d, msg); } catch (e) { console.error('失敗通知也寄不出去：' + e.message); }
+  process.exitCode = 1;
+}
+
+async function main() {
+  const d = today();
+  const dir = env.ISSUE || 'issues/' + d;
+  const file = path.join(dir, 'sections.json');
+  if (!fs.existsSync(file)) {
+    if (env.SCHEDULED === '1' && MODE === 'live' && weekday(d) !== 6) {
+      return fail(d, '找不到今天的 ' + file + '。雲端排程可能沒有推上 GitHub。今天沒有寄給任何訂閱者。');
+    }
+    console.log('沒有 ' + file + '，不寄。');
+    return;
+  }
+  const j = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!j.date || !j.subject || !j.sections || !j.sections.takeaways) return fail(d, file + ' 缺欄位（date / subject / sections.takeaways）。沒有寄給任何訂閱者。');
+
+  if (MODE === 'test') {
+    let me = null;
+    try { me = (await api({ api: 'subscribers' })).subscribers.find(r => r.email === ADMIN) || null; }
+    catch (e) { console.warn('讀不到訂閱者名單，用全部區塊、不附連結寄測試信：' + e.message); }
+    const m = assemble(j, me ? me.keys : KEYS, me ? me.token : '');
+    await send(ADMIN, '[測試] ' + j.subject, m.text, m.html, me ? manageUrl(me.token) : null);
+    console.log('測試信已寄給 ' + ADMIN + '（' + file + '）');
+    return;
+  }
+
+  // live：只寄今天這一期，避免手動重跑時把舊的一期寄出去
+  if (j.date !== d) return fail(d, file + ' 的日期是 ' + j.date + '，不是今天，沒有寄。');
+  const subs = (await api({ api: 'subscribers' })).subscribers;
+  const todo = subs.filter(r => r.last_sent !== j.date);
+  console.log('訂閱者 ' + subs.length + ' 人，今天還沒寄的 ' + todo.length + ' 人');
+
+  const errors = [];
+  let pending = [], sent = 0;
+  const flush = async () => {
+    if (!pending.length) return;
+    try { await api({ api: 'sent', date: j.date, emails: pending }); }
+    catch (e) { errors.push('回寫 last_sent 失敗（下次重跑這些人會再收到一次）：' + e.message); }
+    pending = [];
+  };
+  for (const r of todo) {
+    try {
+      const keys = (r.keys || []).filter(k => KEYS.indexOf(k) >= 0);
+      const m = assemble(j, keys, r.token);
+      await send(r.email, j.subject, m.text, m.html, manageUrl(r.token));
+      pending.push(r.email);
+      sent++;
+      if (pending.length >= SENT_BATCH) await flush();
+    } catch (e) {
+      errors.push(r.email + '：' + e.message);
+      // Gmail 當天寄信上限：停下來，剩下的人沒標 last_sent，下次重跑會補寄
+      if (/limit|quota|5\.4\.5|daily/i.test(e.message)) { errors.push('已達 Gmail 寄信上限，停止寄送。'); break; }
+    }
+  }
+  await flush();
+  console.log('寄出 ' + sent + ' 封');
+  if (errors.length) await fail(d, '寄出 ' + sent + ' 封，有 ' + errors.length + ' 個問題：\n' + errors.join('\n'));
+}
+
+main()
+  .catch(e => fail(today(), '執行錯誤：' + (e && e.stack || e)))
+  .finally(() => transport && transport.close());

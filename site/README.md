@@ -26,7 +26,18 @@ flowchart LR
 | LINE 預覽的標題、簡介 | ⭕ |
 | Apps Script 的 `/exec` 網址變了 | ⭕ 改 `index.html` 裡的 `APP` |
 
-## 上傳步驟
+## 自動部署
+
+`.github/workflows/site.yml`：main 上的 `site/` 一改，GitHub Actions 就自動部署到 Cloudflare Pages 專案 `fiveminute`，不用再手動拖資料夾。也可以到 repo 的 **Actions → deploy site → Run workflow** 手動部署。
+
+需要的 repo secrets（Settings → Secrets and variables → Actions）：
+
+| Secret | 內容 |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | Cloudflare 自訂 token，權限只有 Account → Cloudflare Pages → Edit，期限一年（2027-11 到期要換） |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare「Workers & Pages」頁右側的 Account ID |
+
+## 手動上傳步驟（自動部署壞掉時的備案）
 
 1. Cloudflare → **Workers & Pages** → **Create application**。
 2. 新版畫面要按最下面的 **「Continue to Pages」**。如果選「Upload your static files」，會變成 Worker，網址是 `*.workers.dev`。

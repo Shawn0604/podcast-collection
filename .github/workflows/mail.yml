@@ -1,0 +1,54 @@
+# 早上五分鐘：寄信給訂閱者（tool/send_mail.js）。
+# - routine 把 issues/DATE/sections.json 推上 main 時立刻寄（push 觸發幾乎不延遲；排程常延遲 3 小時，所以不靠排程準時）。
+# - 台北 09:30 的排程是備援：push 觸發沒跑或中途失敗時補寄；今天的檔案不存在就寄失敗通知。已寄過的人不會重複收到。
+# - 手動：Actions → mail → Run workflow。預設只寄測試信給 ADMIN；mode 選 live 才會寄給所有訂閱者。
+# 需要 repo secrets：GMAIL_USER、GMAIL_APP_PASSWORD、SEND_API_KEY（與 Apps Script 指令碼屬性相同）。
+name: mail
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - issues/*/sections.json
+  schedule:
+    - cron: '30 1 * * *'   # 台北 09:30，備援
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'test＝只寄給 ADMIN；live＝寄給所有訂閱者（只能寄今天這期）'
+        type: choice
+        options: [test, live]
+        default: test
+      issue:
+        description: '期數資料夾（例如 issues/2026-11-09、test/2026-11-08-v7），空白＝今天'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+# 同一時間只跑一個，避免 push 與備援排程同時寄
+concurrency:
+  group: mail
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install nodemailer
+        run: npm install --no-save --no-package-lock nodemailer@6.9.16
+      - name: Send
+        run: node tool/send_mail.js
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'live' }}
+          ISSUE: ${{ inputs.issue }}
+          SCHEDULED: ${{ github.event_name == 'schedule' && '1' || '' }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          SEND_API_KEY: ${{ secrets.SEND_API_KEY }}

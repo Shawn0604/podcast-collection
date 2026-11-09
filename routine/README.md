@@ -12,7 +12,7 @@
 | 時間 | 每天台北 08:00（cron `0 0 * * *` UTC） | 手動執行 | 每週日台北 07:00（cron `0 23 * * 6` UTC） |
 | 分支 | `main` | `v7-test` | `main` |
 | 產出 | `issues/DATE/` | `test/DATE-v7/`＋`RUN-NOTES.md` | `weekly/DATE/` |
-| 寄信 | 不寄（只有失敗時寄通知給 Shawn）；Apps Script 08:45 依訂閱者組信寄出 | 不寄 | Apps Script（已停） |
+| 寄信 | 不寄（只有失敗時寄通知給 Shawn）；推上 main 時 GitHub Action（mail.yml）依訂閱者組信寄出 | 不寄 | Apps Script（已停） |
 | 模型 | `claude-opus-5-5` | 同左 | 同左 |
 | 工具 | Bash、Read、Write、Edit、Glob、Grep、WebSearch、WebFetch、Gmail；**`disallowed_tools`: Agent、Task** | 同左 | Bash、Read、Write、Edit、Glob、Grep、WebSearch、WebFetch |
 
@@ -31,7 +31,7 @@
 
 | 檔案 | 內容 |
 |---|---|
-| `sections.json` | Apps Script 組信用：`subject`、`sections.<key>.{title,html}`、`text.<key>` |
+| `sections.json` | 寄信 Action（tool/send_mail.js）與 Apps Script 網頁版組信用：`subject`、`sections.<key>.{title,html}`、`text.<key>` |
 | `digest.html` | 全部區塊串成的完整一封信（存檔） |
 | `summary.json` | 主旨、標題、3 件事、則數、備註 |
 | `sources.json` | 每則的區塊、類型、來源、網址、長度、怎麼確認的（webfetch／media.json） |

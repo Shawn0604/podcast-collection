@@ -1,7 +1,8 @@
 // 早上五分鐘（v7.1 訂閱版）
 // - 網頁（部署成網頁應用程式）：訂閱、確認、修改喜好、取消訂閱。畫面在 Page.html。
-// - 每天 08:45：從 GitHub 抓 issues/DATE/sections.json，依每位訂閱者勾選的區塊組信，用 Gmail 寄出。
-// 指令碼屬性：GITHUB_TOKEN（讀私人 repo）；SHEET_ID、WEB_URL 由程式自己寫入。
+// - 每天的信改由 GitHub Actions 寄（.github/workflows/mail.yml + tool/send_mail.js）。它透過下面的 doPost API
+//   讀訂閱者名單、回寫 last_sent。這裡的 daily()/run() 留著當手動備案，不再排觸發器。
+// 指令碼屬性：GITHUB_TOKEN（讀私人 repo）、SEND_API_KEY（與 GitHub secret 相同）；SHEET_ID、WEB_URL 由程式自己寫入。
 // 左側「服務」要加入 Gmail API（GmailApp/MailApp 會把主旨的 emoji 變亂碼）。
 const REPO = 'Shawn0604/podcast-collection';
 const TZ = 'Asia/Taipei';
@@ -30,7 +31,7 @@ const cleanKeys = keys => KEYS.filter(k => (keys || []).indexOf(k) >= 0);
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // ===== 第一次設定：在編輯器選 setup 執行一次 =====
-// 建立訂閱者試算表、把自己加成全區塊訂閱者、換掉舊的觸發器。
+// 建立訂閱者試算表、把自己加成全區塊訂閱者、刪掉所有觸發器（每天的信改由 GitHub 寄，不再排 daily）。
 function setup() {
   let id = props().getProperty('SHEET_ID');
   if (!id) {
@@ -45,8 +46,8 @@ function setup() {
     sheet().appendRow([me, KEYS.join(','), newToken(), 'active', now, now, '']);
   }
   ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger('daily').timeBased().atHour(8).nearMinute(45).everyDays(1).inTimezone(TZ).create();
-  Logger.log('試算表：https://docs.google.com/spreadsheets/d/' + id + '\n觸發器：每天 08:45（台北）');
+  Logger.log('試算表：https://docs.google.com/spreadsheets/d/' + id + '\n觸發器：已全部刪除（每天的信由 GitHub Actions 寄）'
+    + (props().getProperty('SEND_API_KEY') ? '' : '\n注意：指令碼屬性還沒有 SEND_API_KEY，GitHub 讀不到訂閱者名單'));
 }
 
 // ===== 試算表 =====
@@ -257,7 +258,39 @@ function unsubscribe(token) {
   return { ok: true, msg: '已取消訂閱，不會再寄信給你。想回來的話，在這頁重新勾選並儲存即可。' };
 }
 
-// ===== 每天寄信 =====
+// ===== 給 GitHub Actions 的 API（tool/send_mail.js 呼叫） =====
+// POST JSON：{ key, api: 'subscribers' } → 有效訂閱者；{ key, api: 'sent', date, emails: [...] } → 回寫 last_sent
+// key 放在 POST 內文（不放網址），要和指令碼屬性 SEND_API_KEY 相同。
+function doPost(e) {
+  const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+  let p;
+  try { p = JSON.parse(e.postData.contents); } catch (err) { return out({ ok: false, error: 'bad json' }); }
+  const key = props().getProperty('SEND_API_KEY');
+  if (!key || p.key !== key) return out({ ok: false, error: 'unauthorized' });
+  if (p.api === 'subscribers') {
+    return out({ ok: true, subscribers: rows().filter(r => r.status === 'active').map(r => ({
+      email: String(r.email).trim().toLowerCase(), keys: r.keys, token: r.token, last_sent: r.last_sent ? cellDate(r.last_sent) : '' })) });
+  }
+  if (p.api === 'sent') {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(p.date || '') || !Array.isArray(p.emails)) return out({ ok: false, error: 'bad args' });
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      const want = {};
+      p.emails.forEach(m => want[String(m).trim().toLowerCase()] = true);
+      // 一次讀全表，只寫 last_sent 一欄（不動 updated，那是使用者改喜好的時間）
+      const s = sheet(), col = COLS.indexOf('last_sent') + 1;
+      let n = 0;
+      rows().forEach(r => {
+        if (want[String(r.email).trim().toLowerCase()]) { s.getRange(r.row, col).setNumberFormat('@').setValue(p.date); n++; }
+      });
+      return out({ ok: true, updated: n });
+    } finally { lock.releaseLock(); }
+  }
+  return out({ ok: false, error: 'unknown api' });
+}
+
+// ===== 每天寄信（手動備案；平常由 GitHub Actions 寄） =====
 // 週六休刊（週一到週五日報、週日本週精選），和 routine/prompt.txt 的星期規則一致
 function daily() {
   if (Utilities.formatDate(new Date(), TZ, 'u') === '6') return;
@@ -301,7 +334,7 @@ function run(d, canRetry) {
     const errors = [];
     let sent = 0;
     for (const r of rows()) {
-      if (r.status !== 'active' || String(r.last_sent) === d) continue;
+      if (r.status !== 'active' || (r.last_sent && cellDate(r.last_sent) === d)) continue;
       try {
         const m = assemble(j, r.keys, r.token);
         send(r.email, j.subject, m.text, m.html, manageUrl(r.token));

@@ -4,7 +4,9 @@
 
 - **訂閱網站**：訂閱、確認、修改喜好、取消訂閱（`doGet`＋`Page.html`）
 - **訂閱者名單**：存在同帳號雲端硬碟的試算表「早上五分鐘 訂閱者」
-- **寄信程式**：每天 08:45 從 GitHub 抓 `issues/DATE/sections.json`，依每位訂閱者勾選的區塊組信，用 Gmail 寄出
+- **名單 API**：給 GitHub Actions 讀訂閱者、回寫 `last_sent`（`doPost`）
+
+**每天的信不在這裡寄**，改由 GitHub Actions 寄（`.github/workflows/mail.yml`＋`tool/send_mail.js`，用 fiveminute.brief 的 Gmail 應用程式密碼走 SMTP）：routine 一把 `issues/DATE/sections.json` 推上 main 就立刻寄；台北 09:30 的排程當備援。確認信、歡迎信、修改喜好連結信仍由這裡的 Gmail API 寄。
 
 訂閱者看到的網址是 Cloudflare 的短網址（見 [../site/README.md](../site/README.md)），裡面用 iframe 嵌入這個網頁應用程式。
 
@@ -21,7 +23,7 @@ flowchart LR
         S1["subscribe()"]
         S2["savePrefs()"]
         S3["unsubscribe()"]
-        D["daily()<br/>觸發器 08:45"]
+        D["doPost<br/>名單 API"]
         A["assemble()<br/>依勾選組信"]
         SD["send()<br/>Gmail API"]
     end
@@ -31,21 +33,22 @@ flowchart LR
     P2 -- google.script.run --> S2 & S3
     S1 & S2 & S3 <--> SH
     S1 --> SD
-    D --> GH
-    D --> SH
-    D --> A --> SD
+    GA["GitHub Actions<br/>mail.yml"] -- "POST {key, api}" --> D
+    D <--> SH
+    GA --> GH
 ```
 
 ## 主要函式
 
 | 函式 | 誰呼叫 | 做什麼 |
 |---|---|---|
-| `setup()` | 你在編輯器手動執行一次 | 建立試算表、把 `ADMIN` 加成全區塊訂閱者、刪掉所有舊觸發器、建立每天 08:45 的 `daily` |
+| `setup()` | 你在編輯器手動執行一次 | 建立試算表、把 `ADMIN` 加成全區塊訂閱者、刪掉所有觸發器（不再排 `daily`） |
 | `doGet(e)` | 有人打開網址 | 沒參數：訂閱頁；`?confirm=token`：確認並顯示「訂閱完成」；`?t=token`：修改喜好頁 |
 | `subscribe(email, keys)` | 訂閱頁的按鈕 | 新信箱：建立 pending 並寄確認信；已訂閱：只寄修改喜好連結；10 分鐘內不重寄 |
 | `savePrefs(token, keys)` | 修改頁的「儲存」 | 更新勾選；如果原本已退訂，就恢復成 active |
 | `unsubscribe(token)` | 修改頁的「取消訂閱」 | `status = unsubscribed` |
-| `daily()` | 觸發器 08:45 | 抓今天的 `sections.json`，寄給每位 `active` 而且今天還沒寄過（`last_sent`）的人；抓不到就每 15 分鐘重試，最多 4 次 |
+| `doPost(e)` | GitHub Actions（`tool/send_mail.js`） | 內文 JSON 的 `key` 要等於指令碼屬性 `SEND_API_KEY`。`api: 'subscribers'` 回傳有效訂閱者（email、keys、token、last_sent）；`api: 'sent'` 把一批 email 的 `last_sent` 設成 `date` |
+| `daily()` | 手動備案（沒有觸發器） | GitHub 寄信壞掉時，可以在編輯器手動執行：寄給今天還沒寄過的人 |
 | `doGet` 的 `?issue=日期`／`?archive` | 有人打開網頁版 | 從 GitHub 讀那一期的 `sections.json`（快取 6 小時）組成完整一期；`?archive` 列出 2026-11-07 以後各期 |
 | `?rate=up\|down&d=日期&t=token` | 信末的 👍／👎 | 記到試算表「評分」分頁（同一人同一期只留一筆），顯示感謝頁，可再寫一句意見（`saveComment`） |
 | `sendWelcome(r)` | 確認訂閱時 | 寄歡迎信，附最近一期（照他勾選的區塊） |
@@ -60,6 +63,7 @@ flowchart LR
 | | `PUBLIC_URL` | `https://fiveminute-5hu.pages.dev`：信裡連結用的短網址；留空就用 Apps Script 原網址 |
 | | `SECTIONS` | 可勾選的區塊；key 要和 `routine/prompt.txt` 第 3 節一致 |
 | 指令碼屬性 | `GITHUB_TOKEN` | fine-grained token，只能讀這個 repo（`github_pat_…`），2027-11-07 到期 |
+| | `SEND_API_KEY` | 一長串隨機字，和 GitHub repo secret `SEND_API_KEY` 相同；GitHub 用它讀名單 |
 | | `SHEET_ID` | `setup` 自動寫入 |
 | | `WEB_URL` | 第一次從 `/exec` 打開網頁時自動寫入 |
 | 服務 | Gmail API | 識別碼 `Gmail`（用 Gmail API 寄信，主旨的 emoji 才不會變亂碼） |
