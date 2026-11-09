@@ -4,20 +4,20 @@
     {
       "id": "core",
       "label": "市場與總經",
-      "desc": "每天精選，從新聞、官方數據裡挑",
+      "desc": "每天都有，從新聞和官方數據挑重點",
       "items": [
-        { "key": "markets", "label": "市場數字", "desc": "美股、美債、VIX、油價、台幣與澳幣，附一年前比較" },
-        { "key": "macro", "label": "總經與央行", "desc": "Fed、RBA、通膨、就業、利率與全球市場大事" },
-        { "key": "tw", "label": "台股與半導體", "desc": "台股、台積電與供應鏈、全球半導體與記憶體" },
-        { "key": "ai", "label": "AI 與科技產業", "desc": "AI 公司與模型、雲端與資料中心、大型科技、創投" },
-        { "key": "podcasts", "label": "Podcast 精選", "desc": "從下面所有節目的新集數裡挑幾集，附建議收聽段落" },
-        { "key": "calendar", "label": "接下來要看", "desc": "未來幾天的重要數據與事件" }
+        { "key": "markets", "label": "市場數字", "desc": "美股、美債、VIX、油價、台幣、澳幣，順便跟一年前比" },
+        { "key": "macro", "label": "總經與央行", "desc": "Fed、RBA、通膨、就業、利率，還有全球市場大事" },
+        { "key": "tw", "label": "台股與半導體", "desc": "台股、台積電和供應鏈、全球半導體、記憶體" },
+        { "key": "ai", "label": "AI 與科技產業", "desc": "AI 公司和模型、雲端、資料中心、科技大廠、創投" },
+        { "key": "podcasts", "label": "Podcast 精選", "desc": "從下面這些節目的新集數挑幾集，告訴你從哪裡開始聽" },
+        { "key": "calendar", "label": "接下來要看", "desc": "接下來幾天有哪些數據要公布、哪些事要注意" }
       ]
     },
     {
       "id": "podcast",
       "label": "Podcast",
-      "desc": "勾你常聽的節目，出新集就通知你",
+      "desc": "有在聽的就勾，出新集會告訴你",
       "items": [
         { "key": "pod:gooaye", "label": "股癌 Gooaye", "source": "股癌 Gooaye" },
         { "key": "pod:mview", "label": "M觀點", "source": "M觀點" },
@@ -37,7 +37,7 @@
     {
       "id": "youtube",
       "label": "YouTube",
-      "desc": "勾你常看的頻道，出新片就通知你",
+      "desc": "有在看的就勾，出新片會告訴你",
       "items": [
         { "key": "yt:xiaolin", "label": "小Lin說", "handle": "@xiao_lin_shuo" },
         { "key": "yt:yutinghao", "label": "游庭皓的財經皓角", "handle": "@yutinghaofinance" },
@@ -54,7 +54,7 @@
     {
       "id": "nba",
       "label": "NBA 球隊",
-      "desc": "前一天的比分、目前戰績、下一場的台灣時間",
+      "desc": "昨天比分、現在戰績、下一場台灣時間幾點",
       "items": [
         { "key": "nba:phi", "label": "費城 76人", "espn": "phi" },
         { "key": "nba:gs", "label": "金州 勇士", "espn": "gs" },
@@ -91,16 +91,16 @@
     {
       "id": "topic",
       "label": "主題追蹤",
-      "desc": "每天幫你看新聞，有值得看的才出現（1–2 則）",
+      "desc": "有值得看的新聞才會出現，一天最多 1～2 則",
       "items": [
-        { "key": "topic:fx", "label": "日圓與旅遊換匯", "desc": "日圓、美元、韓元走勢，換匯時機", "search": "日圓 匯率 / 台幣 匯率 / 換匯" },
-        { "key": "topic:travel", "label": "旅遊與機票", "desc": "機票促銷、航空公司、出國新規定", "search": "機票 促銷 / 航空 / 出國 入境規定 / 旅展" },
+        { "key": "topic:fx", "label": "日圓與旅遊換匯", "desc": "日圓、美元、韓元的匯率，什麼時候換比較划算", "search": "日圓 匯率 / 台幣 匯率 / 換匯" },
+        { "key": "topic:travel", "label": "旅遊與機票", "desc": "機票特價、航空公司消息、出國新規定", "search": "機票 促銷 / 航空 / 出國 入境規定 / 旅展" },
         { "key": "topic:housing", "label": "台灣房市", "desc": "房價、房貸利率、打房政策", "search": "台灣 房價 / 房貸 / 央行 信用管制 / 新青安" },
         { "key": "topic:gadgets", "label": "3C 新品", "desc": "iPhone、手機、筆電新品與發表會", "search": "Apple / iPhone / Samsung / 新手機 / 發表會" },
         { "key": "topic:crypto", "label": "加密貨幣", "desc": "比特幣、以太幣價格與監管", "search": "比特幣 / 以太幣 / 加密貨幣 監管 / ETF" },
         { "key": "topic:salary", "label": "薪資、稅與補助", "desc": "基本工資、報稅、勞健保、政府補助", "search": "基本工資 / 報稅 / 勞保 / 健保 / 補助 / 普發" },
         { "key": "topic:health", "label": "健康與醫療", "desc": "新研究、疫苗、流行疾病、健保新制", "search": "疾管署 / 流感 / 疫苗 / 醫學研究 / 健保" },
-        { "key": "topic:screen", "label": "影劇與串流", "desc": "Netflix、Disney+ 新片、台劇、票房", "search": "Netflix / Disney+ / 台劇 / 電影 票房 / 金馬" },
+        { "key": "topic:screen", "label": "影劇與串流", "desc": "Netflix、Disney+ 新片、台劇、電影票房", "search": "Netflix / Disney+ / 台劇 / 電影 票房 / 金馬" },
         { "key": "topic:baseball", "label": "中職與台灣棒球", "desc": "中華職棒、中華隊、旅外球員", "search": "中職 / 中華隊 / 旅外 球員" },
         { "key": "topic:ohtani", "label": "大谷翔平與 MLB", "desc": "大谷翔平、道奇、MLB 大事", "search": "大谷翔平 / 道奇 / MLB" }
       ]
