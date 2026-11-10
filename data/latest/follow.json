@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-11-10T01:30:59.254Z",
+ "fetched_at": "2026-11-10T03:34:27.646Z",
  "date": "2026-11-10",
  "seed_run": false,
  "active": {
@@ -71,13 +71,23 @@
   ]
  },
  "youtube": {
+  "yt:shasha77": [
+   {
+    "id": "yt|-D1QbkbOGI0",
+    "title": "美股只能賣不能買！中國為何封殺跨境券商？540億美元資產怎麼辦？｜志祺七七",
+    "url": "https://www.youtube.com/watch?v=-D1QbkbOGI0",
+    "views": "17萬",
+    "ago": "16 小時前",
+    "first_seen": "2026-11-09"
+   }
+  ],
   "yt:raydu": [
    {
     "id": "yt|kCglWy6fY5A",
     "title": "這隻影片會讓你的晚餐更好吃!! 洛杉磯的台灣料理顛覆了我的想像...",
     "url": "https://www.youtube.com/watch?v=kCglWy6fY5A",
-    "views": "27萬",
-    "ago": "15 小時前",
+    "views": "28萬",
+    "ago": "17 小時前",
     "first_seen": "2026-11-09"
    }
   ]
@@ -124,22 +134,22 @@
    }
   },
   "nba:lal": {
-   "record": "9-2",
+   "record": "10-2",
    "standing": "1st in Pacific Division",
    "last": {
-    "date": "2026-11-08T23:00Z",
-    "home": false,
-    "opp": "det",
-    "opp_name": "Detroit Pistons",
-    "us": "121",
-    "them": "116",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-10T00:00Z",
     "home": false,
     "opp": "atl",
     "opp_name": "Atlanta Hawks",
+    "us": "124",
+    "them": "114",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-12T01:00Z",
+    "home": false,
+    "opp": "mil",
+    "opp_name": "Milwaukee Bucks",
     "win": false
    }
   },
@@ -284,22 +294,22 @@
    }
   },
   "nba:cle": {
-   "record": "5-5",
+   "record": "5-6",
    "standing": "2nd in Central Division",
    "last": {
-    "date": "2026-11-08T01:00Z",
-    "home": true,
-    "opp": "ny",
-    "opp_name": "New York Knicks",
-    "us": "97",
-    "them": "109",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-10T00:00Z",
     "home": false,
     "opp": "cha",
     "opp_name": "Charlotte Hornets",
+    "us": "112",
+    "them": "124",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-12T00:00Z",
+    "home": false,
+    "opp": "ny",
+    "opp_name": "New York Knicks",
     "win": false
    }
   },
@@ -464,22 +474,22 @@
    }
   },
   "nba:mem": {
-   "record": "6-3",
-   "standing": "3rd in Southwest Division",
+   "record": "7-3",
+   "standing": "2nd in Southwest Division",
    "last": {
-    "date": "2026-11-07T01:00Z",
-    "home": true,
-    "opp": "okc",
-    "opp_name": "Oklahoma City Thunder",
-    "us": "97",
-    "them": "128",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-10T00:30Z",
     "home": false,
     "opp": "tor",
     "opp_name": "Toronto Raptors",
+    "us": "118",
+    "them": "102",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-12T01:00Z",
+    "home": true,
+    "opp": "den",
+    "opp_name": "Denver Nuggets",
     "win": false
    }
   },
@@ -524,64 +534,62 @@
    }
   },
   "nba:atl": {
-   "record": "7-4",
+   "record": "7-5",
    "standing": "1st in Southeast Division",
    "last": {
-    "date": "2026-11-08T00:30Z",
-    "home": true,
-    "opp": "bkn",
-    "opp_name": "Brooklyn Nets",
-    "us": "124",
-    "them": "121",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-10T00:00Z",
     "home": true,
     "opp": "lal",
     "opp_name": "Los Angeles Lakers",
+    "us": "114",
+    "them": "124",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-14T01:00Z",
+    "home": false,
+    "opp": "chi",
+    "opp_name": "Chicago Bulls",
     "win": false
    }
   },
   "nba:det": {
-   "record": "6-3",
+   "record": "7-3",
    "standing": "1st in Central Division",
    "last": {
-    "date": "2026-11-08T23:00Z",
-    "home": true,
-    "opp": "lal",
-    "opp_name": "Los Angeles Lakers",
-    "us": "116",
-    "them": "121",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-10T00:00Z",
     "home": true,
     "opp": "wsh",
     "opp_name": "Washington Wizards",
-    "us": "68",
-    "them": "58",
+    "us": "122",
+    "them": "111",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-13T00:00Z",
+    "home": false,
+    "opp": "wsh",
+    "opp_name": "Washington Wizards",
     "win": false
    }
   },
   "nba:tor": {
-   "record": "5-4",
-   "standing": "3rd in Atlantic Division",
+   "record": "5-5",
+   "standing": "4th in Atlantic Division",
    "last": {
-    "date": "2026-11-07T01:00Z",
-    "home": false,
-    "opp": "mil",
-    "opp_name": "Milwaukee Bucks",
-    "us": "121",
-    "them": "107",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-10T00:30Z",
     "home": true,
     "opp": "mem",
     "opp_name": "Memphis Grizzlies",
+    "us": "102",
+    "them": "118",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-12T00:00Z",
+    "home": true,
+    "opp": "bos",
+    "opp_name": "Boston Celtics",
     "win": false
    }
   },
@@ -606,22 +614,22 @@
    }
   },
   "nba:cha": {
-   "record": "3-7",
-   "standing": "4th in Southeast Division",
+   "record": "4-7",
+   "standing": "3rd in Southeast Division",
    "last": {
-    "date": "2026-11-07T00:00Z",
-    "home": true,
-    "opp": "bos",
-    "opp_name": "Boston Celtics",
-    "us": "80",
-    "them": "119",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-10T00:00Z",
     "home": true,
     "opp": "cle",
     "opp_name": "Cleveland Cavaliers",
+    "us": "124",
+    "them": "112",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-13T02:00Z",
+    "home": false,
+    "opp": "phx",
+    "opp_name": "Phoenix Suns",
     "win": false
    }
   },
@@ -666,31 +674,29 @@
    }
   },
   "nba:wsh": {
-   "record": "4-6",
-   "standing": "2nd in Southeast Division",
+   "record": "4-7",
+   "standing": "3rd in Southeast Division",
    "last": {
-    "date": "2026-11-08T01:00Z",
-    "home": false,
-    "opp": "okc",
-    "opp_name": "Oklahoma City Thunder",
-    "us": "75",
-    "them": "114",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-10T00:00Z",
     "home": false,
     "opp": "det",
     "opp_name": "Detroit Pistons",
-    "us": "58",
-    "them": "68",
+    "us": "111",
+    "them": "122",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-12T00:00Z",
+    "home": false,
+    "opp": "ind",
+    "opp_name": "Indiana Pacers",
     "win": false
    }
   }
  },
  "failed": [
   {
-   "key": "yt:shasha77",
+   "key": "yt:tgop",
    "error": "頁面裡沒有 ytInitialData（可能被擋）"
   }
  ]
