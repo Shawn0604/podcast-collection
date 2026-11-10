@@ -47,15 +47,22 @@ function preheader(S) {
 
 // ===== 組信（照搬 Code.gs 的 assemble，加上「你追的更新」） =====
 // opts.web：網頁版（tool/build_site.js 用），不放「在網頁上看」
-// 內文用黑字、中性灰。sections.json 裡舊的綠色系文字色、框線色在這裡換掉；
-// 刊頭的 background 和連結的葉綠 #3F8F12 不動。
-const NEUTRAL = { '#0F3D2E': '#1F2328', '#3E5A4F': '#444444', '#5E7268': '#666666', '#66786F': '#666666',
-  '#6F837A': '#666666', '#8A9A92': '#666666', '#A9B7B0': '#666666', '#E3EAE5': '#E5E5E5' };
+// 信件外觀照一般成熟日報：白底、黑字、黑色底線連結、灰底重點框。綠色只出現在 logo 圖上。
+// routine 寫的 sections.json 照 check_digest 用葉綠連結、墨綠框線；顯示時在這裡全部換成黑白灰。
+const NEUTRAL = { '#0F3D2E': '#1A1A1A', '#1F2328': '#1A1A1A', '#3F8F12': '#1A1A1A', '#3E5A4F': '#444444',
+  '#5E7268': '#666666', '#66786F': '#666666', '#6F837A': '#666666', '#8A9A92': '#666666', '#A9B7B0': '#666666', '#E3EAE5': '#E5E5E5' };
 const NEUTRAL_RE = new RegExp('((?:color:\\s*|solid\\s+))(' + Object.keys(NEUTRAL).join('|') + ')', 'gi');
-// 每則的大標題、「值得點嗎：」也改黑字（routine 照 check_digest 寫葉綠，顯示時才換），綠色只留給小連結和按鈕
-const neutral = h => String(h || '').replace(NEUTRAL_RE, (m, p, c) => p + NEUTRAL[c.toUpperCase()])
-  .replace(/font-size:16px;font-weight:700;color:#3F8F12;text-decoration:underline/gi, 'font-size:16px;font-weight:700;color:#1F2328;text-decoration:none')
-  .replace(/<b style="color:#3F8F12">/gi, '<b style="color:#1F2328">');
+const neutral = h => String(h || '')
+  .replace(/border-left:4px solid #(?:0F3D2E|1F2328|1A1A1A);padding:4px 0 4px 14px;/gi, 'background:#F5F5F5;border-radius:8px;padding:14px 16px;')
+  .replace(NEUTRAL_RE, (m, p, c) => p + NEUTRAL[c.toUpperCase()])
+  .replace(/font-size:16px;font-weight:700;color:#1A1A1A;text-decoration:underline/gi, 'font-size:16px;font-weight:700;color:#1A1A1A;text-decoration:none')
+  .replace(/border:1\.5px solid #1A1A1A/gi, 'border:1px solid #1A1A1A');
+// 刊頭：logo＋刊名，右邊日期，下面一條細線
+const masthead = (base, date, wd) => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #E5E5E5;margin-bottom:14px"><tr>'
+  + '<td style="padding:0 0 12px"><img src="' + base + '/icons/android-chrome-192.png" width="32" height="32" alt="" style="vertical-align:middle;border:0;border-radius:8px">'
+  + '<b style="font-size:18px;color:#1A1A1A;vertical-align:middle;margin-left:10px;letter-spacing:.5px">早上五分鐘</b></td>'
+  + (date ? '<td align="right" style="padding:0 0 12px;font-size:13px;color:#666666;white-space:nowrap">' + Number(date.slice(5, 7)) + ' 月 ' + Number(date.slice(8, 10)) + ' 日・週' + wd + '</td>' : '')
+  + '</tr></table>';
 
 function assemble(j, keys, token, opts) {
   opts = opts || {};
@@ -67,12 +74,12 @@ function assemble(j, keys, token, opts) {
   const minutes = Math.max(2, Math.ceil(items / 3));
   const issueUrl = PUBLIC_URL + '?issue=' + j.date;
   const url = token ? manageUrl(token) : '';
-  const blue = 'color:#3F8F12;text-decoration:underline';
+  const blue = 'color:#1A1A1A;text-decoration:underline';
   const title = s => '<div style="font-size:13px;font-weight:700;color:#444444;border-bottom:2px solid #1F2328;padding-bottom:4px;margin-top:24px">' + esc(S[s.key].title || s.label) + '</div>';
-  const rateBtn = (v, label) => '<a href="' + esc(PUBLIC_URL + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#3F8F12;border:1.5px solid #3F8F12;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
+  const rateBtn = (v, label) => '<a href="' + esc(PUBLIC_URL + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#1A1A1A;border:1px solid #1A1A1A;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
   const html = neutral('<div style="max-width:600px;margin:0 auto;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#1F2328;font-size:15px;line-height:1.6">'
     + (opts.web ? '' : preheader(S))
-    + '<div style="background:#0F3D2E;border-radius:12px;padding:12px 16px;margin-bottom:10px"><img src="' + PUBLIC_URL + '/icons/mark-email.png" width="20" height="21" alt="" style="vertical-align:middle;border:0"><b style="color:#ffffff;font-size:15px;vertical-align:middle;letter-spacing:.5px;margin-left:8px">早上五分鐘</b><span style="color:#C6F432;font-size:13px;font-weight:700;vertical-align:middle;float:right;line-height:24px">' + j.date.slice(5).replace('-', '/') + '（' + wd + '）</span></div>'
+    + masthead(PUBLIC_URL, j.date, wd)
     + '<div style="font-size:12px;color:#666666;letter-spacing:.5px">' + items + ' 則・約 ' + minutes + ' 分鐘'
     + (F ? '・你追的 ' + F.count + ' 項有更新' : '')
     + (opts.web ? '' : '　<a href="' + esc(issueUrl) + '" style="' + blue + ';white-space:nowrap">在網頁上看 →</a>') + '</div>'

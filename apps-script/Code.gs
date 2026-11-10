@@ -191,11 +191,11 @@ function issuePage(d) {
 }
 
 function archivePage() {
-  const out = archiveData().items.map(i => '<li style="margin:10px 0"><a href="' + esc(webUrl() + '?issue=' + i.date) + '" style="color:#3F8F12;text-decoration:underline">' + esc(i.title) + '</a></li>');
+  const out = archiveData().items.map(i => '<li style="margin:10px 0"><a href="' + esc(webUrl() + '?issue=' + i.date) + '" style="color:#1A1A1A;text-decoration:underline">' + esc(i.title) + '</a></li>');
   return shell('過去各期｜早上五分鐘', '<div style="font-family:-apple-system,\'PingFang TC\',sans-serif;color:#1F2328;line-height:1.6">'
     + '<div style="font-size:13px;font-weight:700;color:#1F2328">早上五分鐘</div><h1 style="font-size:22px;margin:6px 0 12px">過去各期</h1>'
     + (out.length ? '<ul style="padding-left:20px;margin:0">' + out.join('') + '</ul>' : '<p>還沒有存檔。</p>')
-    + '<p style="margin-top:20px"><a href="' + esc(webUrl()) + '" style="color:#3F8F12;text-decoration:underline">訂閱 →</a></p></div>');
+    + '<p style="margin-top:20px"><a href="' + esc(webUrl()) + '" style="color:#1A1A1A;text-decoration:underline">訂閱 →</a></p></div>');
 }
 
 // ===== 每期評分（👍／👎 與一句意見），存在試算表的「評分」分頁 =====
@@ -434,6 +434,23 @@ function preheader(S) {
 
 // 依勾選的區塊組信：刊頭（則數、閱讀時間、目錄、網頁版）→ 3 件事 → 勾選的區塊（固定順序）→ 頁尾
 // token：訂閱者的 token（有的話頁尾放評分與修改喜好）；opts.web：網頁版（不放「在網頁上看」與評分）；opts.intro：歡迎信開頭的一段話
+// 信件外觀照一般成熟日報：白底、黑字、黑色底線連結、灰底重點框。綠色只出現在 logo 圖上。
+// routine 寫的 sections.json 照 check_digest 用葉綠連結、墨綠框線；顯示時在這裡全部換成黑白灰。
+const NEUTRAL = { '#0F3D2E': '#1A1A1A', '#1F2328': '#1A1A1A', '#3F8F12': '#1A1A1A', '#3E5A4F': '#444444',
+  '#5E7268': '#666666', '#66786F': '#666666', '#6F837A': '#666666', '#8A9A92': '#666666', '#A9B7B0': '#666666', '#E3EAE5': '#E5E5E5' };
+const NEUTRAL_RE = new RegExp('((?:color:\\s*|solid\\s+))(' + Object.keys(NEUTRAL).join('|') + ')', 'gi');
+const neutral = h => String(h || '')
+  .replace(/border-left:4px solid #(?:0F3D2E|1F2328|1A1A1A);padding:4px 0 4px 14px;/gi, 'background:#F5F5F5;border-radius:8px;padding:14px 16px;')
+  .replace(NEUTRAL_RE, (m, p, c) => p + NEUTRAL[c.toUpperCase()])
+  .replace(/font-size:16px;font-weight:700;color:#1A1A1A;text-decoration:underline/gi, 'font-size:16px;font-weight:700;color:#1A1A1A;text-decoration:none')
+  .replace(/border:1\.5px solid #1A1A1A/gi, 'border:1px solid #1A1A1A');
+// 刊頭：logo＋刊名，右邊日期，下面一條細線
+const masthead = (base, date, wd) => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #E5E5E5;margin-bottom:14px"><tr>'
+  + '<td style="padding:0 0 12px"><img src="' + base + '/icons/android-chrome-192.png" width="32" height="32" alt="" style="vertical-align:middle;border:0;border-radius:8px">'
+  + '<b style="font-size:18px;color:#1A1A1A;vertical-align:middle;margin-left:10px;letter-spacing:.5px">早上五分鐘</b></td>'
+  + (date ? '<td align="right" style="padding:0 0 12px;font-size:13px;color:#666666;white-space:nowrap">' + Number(date.slice(5, 7)) + ' 月 ' + Number(date.slice(8, 10)) + ' 日・週' + wd + '</td>' : '')
+  + '</tr></table>';
+
 function assemble(j, keys, token, opts) {
   opts = opts || {};
   const S = j.sections, T = j.text || {};
@@ -444,13 +461,13 @@ function assemble(j, keys, token, opts) {
   const minutes = Math.max(2, Math.ceil(items / 3));
   const issueUrl = webUrl() + '?issue=' + j.date;
   const url = token ? manageUrl(token) : '';
-  const blue = 'color:#3F8F12;text-decoration:underline';
+  const blue = 'color:#1A1A1A;text-decoration:underline';
   const title = s => '<div style="font-size:13px;font-weight:700;color:#444444;border-bottom:2px solid #1F2328;padding-bottom:4px;margin-top:24px">' + esc(S[s.key].title || s.label) + '</div>';
-  const rateBtn = (v, label) => '<a href="' + esc(webUrl() + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#3F8F12;border:1.5px solid #3F8F12;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
-  const html = '<div style="max-width:600px;margin:0 auto;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#1F2328;font-size:15px;line-height:1.6">'
+  const rateBtn = (v, label) => '<a href="' + esc(webUrl() + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#1A1A1A;border:1px solid #1A1A1A;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
+  const html = neutral('<div style="max-width:600px;margin:0 auto;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#1F2328;font-size:15px;line-height:1.6">'
     + (opts.web ? '' : preheader(S))
     + (opts.intro ? '<div style="border-left:4px solid #1F2328;padding:8px 12px;margin-bottom:16px;font-size:14px">' + opts.intro + '</div>' : '')
-    + '<div style="background:#0F3D2E;border-radius:12px;padding:12px 16px;margin-bottom:10px"><img src="' + webUrl() + '/icons/mark-email.png" width="20" height="21" alt="" style="vertical-align:middle;border:0"><b style="color:#ffffff;font-size:15px;vertical-align:middle;letter-spacing:.5px;margin-left:8px">早上五分鐘</b><span style="color:#C6F432;font-size:13px;font-weight:700;vertical-align:middle;float:right;line-height:24px">' + j.date.slice(5).replace('-', '/') + '（' + wd + '）</span></div>'
+    + masthead(webUrl(), j.date, wd)
     + '<div style="font-size:12px;color:#666666;letter-spacing:.5px">' + items + ' 則・約 ' + minutes + ' 分鐘'
     + (opts.web ? '' : '　<a href="' + esc(issueUrl) + '" style="' + blue + ';white-space:nowrap">在網頁上看 →</a>') + '</div>'
     + '<div style="font-size:12px;color:#666666;margin-top:2px">' + picked.map(s => esc(S[s.key].title || s.label)).join('・') + '</div>'
@@ -461,7 +478,7 @@ function assemble(j, keys, token, opts) {
     + '<div style="font-size:11px;color:#666666;margin-top:12px;border-top:1px solid #E5E5E5;padding-top:8px">資訊整理，不是買賣建議。摘要依各來源內容撰寫，細節以原文為準。'
     + (url ? '<br>你收到這封信是因為訂閱了早上五分鐘。<a href="' + esc(url) + '" style="color:#666666;text-decoration:underline">修改喜好或取消訂閱</a>' : '')
     + '　<a href="' + esc(webUrl() + '?archive') + '" style="color:#666666;text-decoration:underline">過去各期</a></div>'
-    + '</div>';
+    + '</div>');
   const text = ['早上五分鐘 ' + j.date + '（' + items + ' 則・約 ' + minutes + ' 分鐘）', '在網頁上看：' + issueUrl, '', T.takeaways || '']
     .concat(picked.map(s => '\n【' + (S[s.key].title || s.label) + '】\n' + (T[s.key] || '')))
     .concat(url ? ['', '修改喜好或取消訂閱：' + url] : []).join('\n');
@@ -469,14 +486,12 @@ function assemble(j, keys, token, opts) {
 }
 
 // 確認信、管理連結信的內文
-// 刊頭和每日信相同：墨綠橫條＋白色標誌（萊姆只放在墨綠底上）
+// 刊頭和每日信相同：logo＋刊名、細線
 function note(msg, button, link) {
   return '<div style="font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#1F2328;max-width:480px;font-size:15px;line-height:1.7">'
-    + '<div style="background:#0F3D2E;border-radius:12px;padding:12px 16px;margin-bottom:16px">'
-    + '<img src="' + webUrl() + '/icons/mark-email.png" width="20" height="21" alt="" style="vertical-align:middle;border:0">'
-    + '<b style="color:#ffffff;font-size:15px;vertical-align:middle;letter-spacing:.5px;margin-left:8px">早上五分鐘</b></div>'
+    + masthead(webUrl(), '', '')
     + '<p style="margin:0 0 16px">' + esc(msg) + '</p>'
-    + '<p style="margin:0 0 16px"><a href="' + esc(link) + '" style="display:inline-block;background:#0F3D2E;color:#ffffff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:700">' + esc(button) + ' →</a></p>'
+    + '<p style="margin:0 0 16px"><a href="' + esc(link) + '" style="display:inline-block;background:#1A1A1A;color:#ffffff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:700">' + esc(button) + ' →</a></p>'
     + '<p style="font-size:12px;color:#666666;margin:0">按鈕打不開就複製這個網址：<br>' + esc(link) + '</p></div>';
 }
 function mail(to, subject, html) { send(to, subject, html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), html, null); }
