@@ -138,6 +138,19 @@
   .trust { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:18px; color:rgba(255,255,255,.72); font-size:14px; }
   .trust span::before { content:'✓ '; color:var(--lime); font-weight:800; }
   .hint { font-size:14px; color:rgba(255,255,255,.6); margin:12px 0 0; }
+  /* 訂閱方式：Email／LINE（有設定 LINE 官方帳號才出現） */
+  .seg { display:inline-flex; gap:4px; padding:4px; border-radius:999px; margin-bottom:12px; }
+  .seg[hidden] { display:none; }
+  .seg button { border:0; background:transparent; color:inherit; font:inherit; font-size:14px; font-weight:700; padding:8px 18px; border-radius:999px; cursor:pointer; opacity:.75; }
+  .seg button.on { background:#fff; color:var(--ink); opacity:1; }
+  .linepane { display:flex; gap:16px; align-items:center; padding:12px 12px 12px 16px; border-radius:24px; max-width:520px; text-align:left; }
+  .linepane[hidden] { display:none; }
+  .linepane img { width:92px; height:92px; border-radius:12px; background:#fff; padding:5px; flex:none; }
+  .linepane p { margin:0 0 10px; font-size:14px; line-height:1.6; color:rgba(255,255,255,.85); }
+  .btn.line { background:#06C755; color:#fff; }
+  .cta .seg { margin-left:auto; margin-right:auto; }
+  .cta .linepane { margin:0 auto; }
+  @media (max-width:700px) { .linepane img { display:none; } }
   .hint a { color:#fff; text-decoration:underline; text-underline-offset:3px; font-weight:700; text-decoration:none; }
 
   /* 今天這期 */
@@ -451,6 +464,27 @@ function shake(cap, input) {
   if (input.value) toast('Email 格式好像不對，再檢查一下', false);
 }
 const okEmail = v => /^\S+@\S+\.\S+$/.test(v.trim());
+// 訂閱方式：Email（輸入框）或 LINE（加好友就訂閱）。LINE 那邊要等 /line.json 讀到官方帳號才顯示
+const LINEINFO = fetch('/line.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+const choiceHTML = (label) => '<div class="seg dglass" id="seg" hidden><button class="on" data-m="email">Email 訂閱</button><button data-m="line">LINE 訂閱</button></div>'
+  + captureHTML('', label)
+  + '<div class="linepane dglass" id="linepane" hidden><img id="lineqr" alt="LINE 好友 QR code"><div><p>加好友就訂閱好了，不用填 Email。每天早上在 LINE 收到當天的 3 件事，還能直接下載 PDF 傳給家人。</p>'
+  + '<a class="btn line" id="lineadd" target="_blank" rel="noopener">加入 LINE 好友</a></div></div>';
+async function bindChoice() {
+  const info = await LINEINFO;
+  const seg = document.getElementById('seg');
+  if (!info || !info.basicId || !seg) return;
+  const id = info.basicId.replace(/^@/, '');
+  document.getElementById('lineadd').href = 'https://line.me/R/ti/p/' + encodeURIComponent('@' + id);
+  document.getElementById('lineqr').src = 'https://qr-official.line.me/sid/L/' + encodeURIComponent(id) + '.png';
+  seg.hidden = false;
+  const cap = document.getElementById('cap'), pane = document.getElementById('linepane');
+  seg.querySelectorAll('button').forEach(b => b.onclick = () => {
+    seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    const line = b.dataset.m === 'line';
+    cap.style.display = line ? 'none' : ''; pane.hidden = !line;
+  });
+}
 const captureHTML = (id, label) => '<div class="capture dglass" id="cap' + id + '"><input type="email" id="email' + id + '" placeholder="輸入你的 Email" autocomplete="email" aria-label="Email"><button class="btn lime" id="go' + id + '">' + label + '</button></div>';
 
 // ===== 首頁：訂閱 =====
@@ -465,7 +499,7 @@ async function renderHome() {
     + '<span class="eyebrow rise"><span class="dot"></span>' + (q.get('ref') && REF ? '你的朋友推薦你來看看' : '週一到週五，早上 9 點前寄到') + '</span>'
     + '<h1 class="rise d1"><span class="ln">一杯<em>咖啡</em>的時間，</span><br><span class="ln">看完昨晚的市場</span></h1>'
     + '<p class="lead rise d2">美股、台股、利率、AI，昨晚發生的重要事情，我們挑出十幾則，每則用一兩句話講完，再告訴你原文值不值得點開。你常聽的 Podcast、常看的 YouTube、支持的球隊有新消息，也會一起寫進去。</p>'
-    + '<div class="rise d3" id="start">' + captureHTML('', '免費訂閱')
+    + '<div class="rise d3" id="start">' + choiceHTML('免費訂閱')
     + '<div class="msg" id="msg"></div>'
     + '<div class="trust"><span>不用錢</span><span>大概 3 分鐘看完</span><span>隨時可以退訂</span></div>'
     + '<p class="hint">不想自己選也沒關係，會先收到「每天精選」的全部內容。<a href="#pick">想自己選，往下拉 ↓</a></p></div>'
@@ -512,6 +546,7 @@ async function renderHome() {
   document.getElementById('email').addEventListener('keydown', e => { if (e.key === 'Enter') submit(1); });
   document.getElementById('email2').addEventListener('keydown', e => { if (e.key === 'Enter') submit(2); });
   document.getElementById('go').onclick = () => submit(1);
+  bindChoice();
   document.getElementById('go2').onclick = () => submit(2);
 
   async function submit(which) {
@@ -551,7 +586,7 @@ async function renderManage(st) {
   view.innerHTML = '<div class="narrow"><div class="page-h rise">'
     + (st.mode === 'confirmed' ? '<div class="banner">訂閱好了！歡迎信寄出去了，裡面有最近一期。</div>' : '')
     + '<h1>' + (st.mode === 'confirmed' ? '要不要再調一下？' : '你的訂閱') + '</h1>'
-    + '<p>' + esc(st.email) + (st.status === 'unsubscribed' ? '（目前已取消訂閱，重新勾選並儲存就會恢復）' : '') + '</p></div>'
+    + '<p>' + (st.lineOnly ? '用 LINE 訂閱' : esc(st.email)) + (st.status === 'unsubscribed' ? '（目前已取消訂閱，重新勾選並儲存就會恢復）' : '') + '</p></div>'
     + '<div class="glass picker rise d1">' + renderGroups(menu, keys)
     + '<div class="finish"><label class="field" for="wish">清單上沒有你想看的？（可以不填）</label>'
     + '<textarea id="wish" rows="2" maxlength="500" placeholder="寫下頻道、Podcast、球隊或主題的名字，我們會看看能不能加。"></textarea>'
@@ -573,7 +608,7 @@ async function renderManage(st) {
 // /line.json（部署時從 LINE 讀的官方帳號 ID）不存在就表示還沒設定 LINE，不顯示這張卡片。
 async function lineCard(st) {
   const box = document.getElementById('linecard');
-  if (!box || st.status === 'unsubscribed' || !st.lineCode) return;
+  if (!box || st.status === 'unsubscribed' || !st.lineCode || st.lineOnly) return;
   let info = null;
   try { const r = await fetch('/line.json', { cache: 'no-cache' }); if (r.ok) info = await r.json(); } catch (e) {}
   if (!info || !info.basicId) return;
@@ -650,7 +685,7 @@ function renderError(msg) {
 
 // 墨綠的訂閱區塊（網頁版、過去各期的最下面）
 function ctaHTML(title, sub) {
-  return '<div class="slab cta rise d1"><h3>' + title + '</h3><p>' + sub + '</p>' + captureHTML('', '免費訂閱')
+  return '<div class="slab cta rise d1"><h3>' + title + '</h3><p>' + sub + '</p>' + choiceHTML('免費訂閱')
     + '<p class="hint"><a href="/#pick">想自己勾要看哪些？</a></p><div class="msg" id="msg"></div></div>';
 }
 function bindCta() {
@@ -663,6 +698,7 @@ function bindCta() {
   };
   go.onclick = sub;
   input.addEventListener('keydown', e => { if (e.key === 'Enter') sub(); });
+  bindChoice();
 }
 
 // ===== 網頁版 =====

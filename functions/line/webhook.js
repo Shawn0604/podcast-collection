@@ -1,11 +1,12 @@
 // LINE 官方帳號的 webhook：https://fiveminute-5hu.pages.dev/line/webhook（Cloudflare Pages Function）
+// - 加好友（或傳「訂閱」）＝ 用 LINE 訂閱：Apps Script lineFollow 建一筆 LINE 訂閱者，回歡迎訊息＋最新一期卡片
 // - 讀者在「你的訂閱」頁按「用 LINE 綁定」，LINE 會帶好訊息「綁定 xxxxxxxx」，送出後這裡收到 → 請 Apps Script 記下 LINE userId
 // - 傳「取消」或封鎖官方帳號 → 解除綁定
 // 為什麼不直接用 Apps Script 當 webhook：Apps Script 讀不到 X-Line-Signature 標頭，無法確認訊息真的來自 LINE。
 // 需要的 Pages secrets（.github/workflows/site.yml 部署時從 GitHub secrets 寫入）：
 //   LINE_CHANNEL_SECRET、LINE_CHANNEL_ACCESS_TOKEN、SEND_API_KEY
 const APP = 'https://script.google.com/macros/s/AKfycbxTsUMnYHOME-Hmdyazlp69g_C6c6VKM9w4_33kM7fLwqrJSJa41Gm8iqyW8MugeEwP/exec';
-const SITE = 'https://fiveminute-5hu.pages.dev';
+import { lineCard, SITE } from '../../lib/line_card.mjs';
 
 async function verify(secret, body, sig) {
   if (!secret || !sig) return false;
@@ -23,29 +24,49 @@ async function app(env, body) {
   return r.json();
 }
 
-async function reply(env, token, text) {
+// 回覆（reply）不算在每月推播額度裡。每則可以是字串或已經組好的訊息
+async function reply(env, token, ...msgs) {
+  const messages = msgs.filter(Boolean).map(m => typeof m === 'string' ? { type: 'text', text: m } : m).slice(0, 5);
   await fetch('https://api.line.me/v2/bot/message/reply', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.LINE_CHANNEL_ACCESS_TOKEN },
-    body: JSON.stringify({ replyToken: token, messages: [{ type: 'text', text }] }),
+    body: JSON.stringify({ replyToken: token, messages }),
   });
 }
+// 最新一期的卡片（部署時做好的 /latest.json）
+async function latestCard() {
+  try { const r = await fetch(SITE + '/latest.json'); if (!r.ok) return null; const s = await r.json(); return s.date ? lineCard(s) : null; }
+  catch (e) { return null; }
+}
+async function follow(env, ev, uid) {
+  const r = await app(env, { api: 'lineFollow', userId: uid });
+  if (!r.ok) { await reply(env, ev.replyToken, r.msg || '訂閱失敗，請稍後再試，或到 ' + SITE + ' 用 Email 訂閱。'); return; }
+  const tail = r.manage ? '\n\n不想收了傳「取消」。調整設定：' + r.manage : '';
+  const card = r.already ? null : await latestCard();
+  await reply(env, ev.replyToken, r.msg + tail, card ? '先看看最近一期 👇' : null, card);
+}
 
-const HELP = '這裡是早上五分鐘。\n要在 LINE 收到每天這一期：到「你的訂閱」頁勾選「LINE 通知」，按「用 LINE 綁定」，把帶出來的訊息送出就好。\n'
-  + '還沒訂閱的話先到 ' + SITE + ' 訂閱。\n不想收了傳「取消」。';
+const HELP = '這裡是早上五分鐘，週一到週五早上 9 點前送上當天要記住的 3 件事。\n'
+  + '・傳「訂閱」開始收\n・傳「取消」停止\n・傳「最新」看最近一期\n'
+  + '已經用 Email 訂閱的話，在「你的訂閱」頁打開「LINE 通知」就能綁定。';
 
 async function handle(env, ev) {
   const uid = ev.source && ev.source.userId;
   if (!uid) return;
   if (ev.type === 'unfollow') { await app(env, { api: 'lineUnbind', userId: uid }); return; }
-  if (ev.type === 'follow') { await reply(env, ev.replyToken, HELP); return; }
+  if (ev.type === 'follow') { await follow(env, ev, uid); return; }
   if (ev.type !== 'message' || !ev.message || ev.message.type !== 'text') return;
   const t = ev.message.text.trim();
   const m = t.match(/綁定\s*([0-9a-f]{8})/i);
   if (m) {
     const r = await app(env, { api: 'lineBind', code: m[1].toLowerCase(), userId: uid });
     await reply(env, ev.replyToken, r.msg || (r.ok ? '綁定好了！' : '綁定失敗，請稍後再試。'));
-  } else if (/^(取消|取消通知|取消 LINE 通知|停止)$/i.test(t)) {
+  } else if (/^(訂閱|開始|subscribe)$/i.test(t)) {
+    await follow(env, ev, uid);
+  } else if (/^(最新|今天|今日)$/.test(t)) {
+    const card = await latestCard();
+    await reply(env, ev.replyToken, card || '還沒有可以看的一期。');
+  } else if (/^(取消|取消訂閱|取消通知|取消 LINE 通知|停止)$/i.test(t)) {
     const r = await app(env, { api: 'lineUnbind', userId: uid });
     await reply(env, ev.replyToken, r.msg || '已取消。');
   } else {

@@ -157,39 +157,18 @@ async function fail(d, msg) {
 // 有綁定 LINE 的訂閱者（試算表 line 欄 = LINE userId），寄信成功後再推一張卡片：今天 3 件事＋「看全文」「下載 PDF」。
 // LINE 機器人不能傳 PDF 檔，所以用按鈕連到網站上的 PDF（tool/build_pdf.js 部署時做好）。
 // 需要 GitHub secret LINE_CHANNEL_ACCESS_TOKEN；沒有就不推。免費方案每月訊息數有限，超過時 LINE 會回錯誤，記在失敗通知裡。
-function lineMessage(j) {
-  const wd = '日一二三四五六'[weekday(j.date)];
-  const items = String((j.text && j.text.takeaways) || '').split('\n')
-    .map(t => t.replace(/\s*https?:\/\/\S+/g, '').trim()).filter(Boolean).slice(0, 3);
-  const page = PUBLIC_URL + '/issues/' + j.date + '/';
-  const C = { ink: '#33302E', sub: '#66605C', red: '#990F3D', box: '#FFF1E5' };
-  const txt = (text, o) => Object.assign({ type: 'text', text, wrap: true, color: C.ink, size: 'sm' }, o || {});
-  return {
-    type: 'flex',
-    altText: String(j.subject || '早上五分鐘').replace(/^📬\s*/, ''),
-    contents: {
-      type: 'bubble', size: 'mega',
-      header: { type: 'box', layout: 'horizontal', paddingBottom: '8px', contents: [
-        txt('早上五分鐘', { weight: 'bold', size: 'md', flex: 0 }),
-        txt(Number(j.date.slice(5, 7)) + ' 月 ' + Number(j.date.slice(8, 10)) + ' 日・週' + wd, { size: 'xs', color: C.sub, align: 'end', gravity: 'center' }),
-      ] },
-      body: { type: 'box', layout: 'vertical', spacing: 'md', backgroundColor: C.box, cornerRadius: '8px', margin: 'none', paddingAll: '14px', contents:
-        [txt('今天要記住的 3 件事', { weight: 'bold', size: 'xs', color: C.sub })]
-          .concat(items.map((t, i) => ({ type: 'box', layout: 'horizontal', spacing: 'sm', contents: [
-            txt(String(i + 1), { weight: 'bold', flex: 0 }), txt(t) ] }))) },
-      footer: { type: 'box', layout: 'horizontal', spacing: 'sm', contents: [
-        { type: 'button', style: 'primary', color: C.red, height: 'sm', action: { type: 'uri', label: '看全文', uri: page } },
-        { type: 'button', style: 'secondary', height: 'sm', action: { type: 'uri', label: '下載 PDF', uri: page + 'fiveminute-' + j.date + '.pdf' } },
-      ] },
-    },
-  };
+// 卡片版面在 lib/line_card.mjs（webhook 加好友時也用同一張）
+let cardMod = null;
+async function lineMessage(j) {
+  cardMod = cardMod || await import(require('url').pathToFileURL(path.join(__dirname, '..', 'lib', 'line_card.mjs')).href);
+  return cardMod.lineCard({ date: j.date, subject: j.subject, takeaways: String((j.text && j.text.takeaways) || '').split('\n') });
 }
 async function linePush(to, j) {
   if (!env.LINE_CHANNEL_ACCESS_TOKEN || !to) return false;
   const r = await fetch('https://api.line.me/v2/bot/message/push', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.LINE_CHANNEL_ACCESS_TOKEN },
-    body: JSON.stringify({ to, messages: [lineMessage(j)] }),
+    body: JSON.stringify({ to, messages: [await lineMessage(j)] }),
   });
   if (!r.ok) throw new Error('LINE ' + r.status + ' ' + (await r.text()).slice(0, 200));
   return true;
@@ -239,6 +218,15 @@ async function main() {
   };
   for (const r of todo) {
     try {
+      // 只用 LINE 訂閱的人（email 欄是 line:LINE userId）：不寄信，只推 LINE
+      if (String(r.email).indexOf('line:') === 0) {
+        if (!env.LINE_CHANNEL_ACCESS_TOKEN) { errors.push('有 LINE 訂閱者但沒有 LINE_CHANNEL_ACCESS_TOKEN'); continue; }
+        await linePush(r.line, j);
+        lineSent++;
+        pending.push(r.email);
+        if (pending.length >= SENT_BATCH) await flush();
+        continue;
+      }
       const keys = (r.keys || []).filter(k => MENU.byKey[k]);
       const m = assemble(j, keys, r.token, { ref: r.ref });
       await send(r.email, j.subject, m.text, m.html, manageUrl(r.token));

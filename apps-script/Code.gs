@@ -105,18 +105,50 @@ function lineBind(code, userId) {
   if (!r) return { ok: false, msg: '找不到這個綁定碼，請到「你的訂閱」頁重新按「用 LINE 綁定」。' };
   ensureHeader();
   update(r, { line: userId });
+  // 先加好友（自動變成 LINE 訂閱者）再綁 Email 的人：停掉那筆 LINE 訂閱，免得每天收到兩次
+  rows().filter(x => isLineOnly(x) && x.line === userId && x.status === 'active').forEach(x => update(x, { status: 'unsubscribed' }));
   return { ok: true, msg: '綁定好了！之後每天早上除了 Email，也會在 LINE 收到這一期。' };
 }
 // 封鎖官方帳號或傳「取消」：這個 LINE 帳號綁的訂閱全部解除
 function lineUnbind(userId) {
-  let n = 0;
-  rows().filter(x => x.line === userId).forEach(x => { update(x, { line: '' }); n++; });
-  return { ok: true, n, msg: n ? '已取消 LINE 通知，Email 照常寄。想再收到，到「你的訂閱」頁重新綁定。' : '這個 LINE 帳號沒有綁定訂閱。' };
+  let n = 0, lineOnly = false;
+  rows().filter(x => x.line === userId).forEach(x => {
+    if (isLineOnly(x)) { update(x, { status: 'unsubscribed' }); lineOnly = true; }
+    else update(x, { line: '' });
+    n++;
+  });
+  return { ok: true, n, msg: !n ? '你目前沒有用 LINE 訂閱。' : lineOnly ? '已取消訂閱，不會再收到了。想回來的話傳「訂閱」給我。' : '已取消 LINE 通知，Email 照常寄。想再收到，到「你的訂閱」頁重新綁定。' };
+}
+// 只用 LINE 訂閱的人（沒有 Email）：email 欄存「line:LINE userId」，其他欄位和 Email 訂閱者一樣
+const LINE_PREFIX = 'line:';
+function isLineOnly(r) { return String(r.email || '').toLowerCase().indexOf(LINE_PREFIX) === 0; }
+// 加官方帳號好友（或傳「訂閱」）＝ 用 LINE 訂閱：不用確認信，直接生效，收「每天精選」全部區塊
+function lineFollow(userId) {
+  if (!/^U[0-9a-f]{32}$/.test(String(userId || ''))) return { ok: false, msg: '無法辨識 LINE 帳號。' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const all = rows();
+    const bound = all.find(x => x.line === userId && x.status === 'active' && !isLineOnly(x));
+    if (bound) return { ok: true, already: true, token: bound.token, msg: '你已經用 Email 訂閱，也綁定了這個 LINE，每天早上兩邊都會收到。' };
+    const id = (LINE_PREFIX + userId).toLowerCase();
+    const r = all.find(x => String(x.email).trim().toLowerCase() === id);
+    ensureHeader();
+    if (r) {
+      const again = r.status === 'active';
+      if (!again) update(r, { status: 'active', line: userId });
+      return { ok: true, already: again, token: r.token, msg: again ? '你已經用 LINE 訂閱了。' : '歡迎回來！明天早上 9 點前會在這裡收到最新一期。' };
+    }
+    const token = newToken(), now = new Date();
+    sheet().appendRow([LINE_PREFIX + userId, KEYS.join(','), token, 'active', now, now, '', newRef(), '', userId]);
+    return { ok: true, created: true, token, msg: '訂閱好了！週一到週五早上 9 點前，會在這裡收到當天要記住的 3 件事，可以直接看全文或下載 PDF。' };
+  } finally { lock.releaseLock(); }
 }
 // 「你的訂閱」頁取消勾選 LINE 通知
 function lineOff(token) {
   const r = findRow('token', token);
   if (!r) return { ok: false, msg: '連結已失效。' };
+  if (isLineOnly(r)) { update(r, { status: 'unsubscribed' }); return { ok: true, msg: '已取消訂閱。' }; }
   update(r, { line: '' });
   return { ok: true, msg: '已取消 LINE 通知，Email 照常寄。' };
 }
@@ -169,7 +201,8 @@ function pageState(p) {
   } else st.mode = 'manage';
   st.token = r.token; st.email = r.email; st.keys = r.keys; st.status = r.status;
   st.ref = refOf(r); st.refCount = refCount(st.ref);
-  st.line = !!r.line; st.lineCode = lineCode(r.token);
+  st.line = !!r.line; st.lineCode = lineCode(r.token); st.lineOnly = isLineOnly(r);
+  if (st.lineOnly) st.email = '';
   return st;
 }
 
@@ -341,7 +374,7 @@ function unsubscribe(token) {
 // ===== JSON API（doPost） =====
 // 網頁（site/index.html）：{ api: 'page', t | confirm | rate+d+t } 取得畫面狀態；subscribe、savePrefs、unsubscribe、comment、issue、archive
 // GitHub Actions（tool/send_mail.js）：{ key, api: 'subscribers' } 有效訂閱者；{ key, api: 'sent', date, emails } 回寫 last_sent
-// Cloudflare 的 LINE webhook（functions/line/webhook.js）：{ key, api: 'lineBind', code, userId }、{ key, api: 'lineUnbind', userId }
+// Cloudflare 的 LINE webhook（functions/line/webhook.js）：{ key, api: 'lineBind', code, userId }、{ key, api: 'lineUnbind', userId }、{ key, api: 'lineFollow', userId }
 // 這幾個要帶 key（放在 POST 內文，不放網址），和指令碼屬性 SEND_API_KEY 相同。
 function doPost(e) {
   const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
@@ -351,7 +384,7 @@ function doPost(e) {
     switch (p.api) {
       case 'page': {
         const st = pageState(p);
-        return out({ ok: true, mode: st.mode, token: st.token, email: st.email, keys: st.keys, status: st.status, rating: st.rating, date: st.date, ref: st.ref || '', refCount: st.refCount || 0, line: !!st.line, lineCode: st.lineCode || '' });
+        return out({ ok: true, mode: st.mode, token: st.token, email: st.email, keys: st.keys, status: st.status, rating: st.rating, date: st.date, ref: st.ref || '', refCount: st.refCount || 0, line: !!st.line, lineCode: st.lineCode || '', lineOnly: !!st.lineOnly });
       }
       case 'subscribe': return out(subscribe(p.email, p.keys, p.wish, p.ref));
       case 'savePrefs': return out(savePrefs(p.token, p.keys, p.wish));
@@ -363,11 +396,13 @@ function doPost(e) {
       case 'subscribers':
       case 'sent':
       case 'lineBind':
-      case 'lineUnbind': {
+      case 'lineUnbind':
+      case 'lineFollow': {
         const key = props().getProperty('SEND_API_KEY');
         if (!key || p.key !== key) return out({ ok: false, error: 'unauthorized' });
         if (p.api === 'lineBind') return out(lineBind(p.code, p.userId));
         if (p.api === 'lineUnbind') return out(lineUnbind(p.userId));
+        if (p.api === 'lineFollow') { const r = lineFollow(p.userId); if (r.token) r.manage = manageUrl(r.token); delete r.token; return out(r); }
         return out(p.api === 'subscribers' ? apiSubscribers() : apiSent(p));
       }
     }
