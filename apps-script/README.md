@@ -1,131 +1,114 @@
-# Apps Script：訂閱網站與每日寄信
+# Apps Script：訂閱者資料 API
 
-這個資料夾是 **fiveminute.brief@gmail.com** 帳號的 Apps Script 專案「早上五分鐘」（scriptId 在 `.clasp.json`）。
+← 回到 [總覽](../README.md)
 
-**自動部署**：main 上的 `apps-script/` 一改，`.github/workflows/apps-script.yml` 就用 clasp 把 `Code.gs`、`Page.html`、`appsscript.json` 上傳，並更新正式部署（`/exec` 網址不變）。不用再手動複製貼上。授權在 repo secret `CLASPRC_JSON`；失效時的處理寫在那個 workflow 檔的開頭。要在 Apps Script 編輯器裡直接改程式的話，記得把改動也放回這裡，否則下次自動部署會蓋掉。
+這個資料夾是 **fiveminute.brief@gmail.com** 帳號的 Apps Script 專案「早上五分鐘」（scriptId `1MJg79rGwnCoiehbW7ZVIFzboGwligxAJNd8FypndvMhbWtARwLl-cCoI`）。它負責：
 
-它同時是：
-
-- **訂閱網站**：訂閱、確認、修改喜好、取消訂閱（`doGet`＋`Page.html`）
 - **訂閱者名單**：存在同帳號雲端硬碟的試算表「早上五分鐘 訂閱者」
-- **名單 API**：給 GitHub Actions 讀訂閱者、回寫 `last_sent`（`doPost`）
+- **JSON API**（`doPost`）：給網站、寄信的 GitHub Action、LINE webhook 讀寫名單
+- **確認信、歡迎信、修改喜好連結信**：用 Gmail API 寄（每天的信不在這裡寄，見 [docs/email.md](../docs/email.md)）
 
-**每天的信不在這裡寄**，改由 GitHub Actions 寄（`.github/workflows/mail.yml`＋`tool/send_mail.js`，用 fiveminute.brief 的 Gmail 應用程式密碼走 SMTP）：routine 一把 `issues/DATE/sections.json` 推上 main 就立刻寄；台北 09:30 的排程當備援。確認信、歡迎信、修改喜好連結信仍由這裡的 Gmail API 寄。
+畫面全部由網站（[site/index.html](../site/index.html)）自己畫，這裡只回傳資料。
 
-訂閱者看到的網址是 Cloudflare 的短網址（見 [../site/README.md](../site/README.md)），裡面用 iframe 嵌入這個網頁應用程式。
-
-## 架構
+**自動部署**：main 上的 `apps-script/` 一改，[apps-script.yml](../.github/workflows/apps-script.yml) 就用 clasp 上傳並更新正式部署（`/exec` 網址不變），不用手動複製貼上。授權在 repo secret `CLASPRC_JSON`；失效時的處理寫在那個 workflow 檔的開頭。**不要在 Apps Script 編輯器裡直接改程式**，下次自動部署會蓋掉。
 
 ```mermaid
 flowchart LR
-    subgraph Page["Page.html（瀏覽器）"]
-        P1["訂閱表單"]
-        P2["修改喜好／取消訂閱"]
-    end
-    subgraph Code["Code.gs（Google 伺服器）"]
-        G["doGet<br/>依 ?t=、?confirm= 顯示不同畫面"]
-        S1["subscribe()"]
-        S2["savePrefs()"]
-        S3["unsubscribe()"]
-        D["doPost<br/>名單 API"]
-        A["assemble()<br/>依勾選組信"]
-        SD["send()<br/>Gmail API"]
-    end
-    SH[("訂閱者試算表")]
-    GH[("GitHub<br/>issues/DATE/sections.json")]
-    P1 -- google.script.run --> S1
-    P2 -- google.script.run --> S2 & S3
-    S1 & S2 & S3 <--> SH
-    S1 --> SD
-    GA["GitHub Actions<br/>mail.yml"] -- "POST {key, api}" --> D
-    D <--> SH
-    GA --> GH
+    W["網站 index.html"] -->|"page、subscribe、savePrefs、<br/>unsubscribe、lineOff、comment"| D["doPost"]
+    M["mail.yml<br/>send_mail.js"] -->|"key＋subscribers、sent"| D
+    L["LINE webhook<br/>（Cloudflare）"] -->|"key＋lineFollow、lineBind、<br/>lineUnbind、lineManage"| D
+    D <--> SH[("訂閱者試算表")]
+    D -->|"確認信、歡迎信"| GM["Gmail API"]
 ```
 
-## 主要函式
+## API（`doPost`）
 
-| 函式 | 誰呼叫 | 做什麼 |
+請求是 POST，內文是 JSON（網站用 `Content-Type: text/plain`，避免跨網域預檢），回傳 JSON。
+
+**公開的**（網站呼叫，用 token 辨識是誰）：
+
+| `api` | 參數 | 做什麼 |
 |---|---|---|
-| `setup()` | 你在編輯器手動執行一次 | 建立試算表、把 `ADMIN` 加成全區塊訂閱者、刪掉所有觸發器（不再排 `daily`） |
-| `doGet(e)` | 有人打開網址 | 沒參數：訂閱頁；`?confirm=token`：確認並顯示「訂閱完成」；`?t=token`：修改喜好頁 |
-| `subscribe(email, keys)` | 訂閱頁的按鈕 | 新信箱：建立 pending 並寄確認信；已訂閱：只寄修改喜好連結；10 分鐘內不重寄 |
-| `savePrefs(token, keys)` | 修改頁的「儲存」 | 更新勾選；如果原本已退訂，就恢復成 active |
-| `unsubscribe(token)` | 修改頁的「取消訂閱」 | `status = unsubscribed` |
-| `doPost(e)` | GitHub Actions（`tool/send_mail.js`） | 內文 JSON 的 `key` 要等於指令碼屬性 `SEND_API_KEY`。`api: 'subscribers'` 回傳有效訂閱者（email、keys、token、last_sent）；`api: 'sent'` 把一批 email 的 `last_sent` 設成 `date` |
-| `daily()` | 手動備案（沒有觸發器） | GitHub 寄信壞掉時，可以在編輯器手動執行：寄給今天還沒寄過的人 |
-| `doGet` 的 `?issue=日期`／`?archive` | 有人打開網頁版 | 從 GitHub 讀那一期的 `sections.json`（快取 6 小時）組成完整一期；`?archive` 列出 2026-11-07 以後各期 |
-| `?rate=up\|down&d=日期&t=token` | 信末的 👍／👎 | 記到試算表「評分」分頁（同一人同一期只留一筆），顯示感謝頁，可再寫一句意見（`saveComment`） |
-| `sendWelcome(r)` | 確認訂閱時 | 寄歡迎信，附最近一期（照他勾選的區塊） |
-| `testToMe()` | 你在編輯器手動執行 | 把 `v7-test` 分支的測試期寄給 `ADMIN`，標題加「[測試]」 |
+| `page` | `t` 或 `confirm`，評分時加 `rate`、`d` | 回傳畫面狀態：`mode`（signup／invalid／confirmed／rated／manage）、email、keys、status、推薦碼與人數、`line`（有沒有綁 LINE）、`lineCode`（綁定碼）、`lineOnly`。`confirm` 會把 pending 改成 active 並寄歡迎信；`rate` 會記評分 |
+| `subscribe` | `email`、`keys`、`wish`、`ref` | 新信箱：建立 pending 並寄確認信；已訂閱：只寄修改喜好連結（不透露是否已訂閱）；同一信箱 10 分鐘內不重寄 |
+| `savePrefs` | `token`、`keys`、`wish` | 更新勾選；原本已退訂的恢復成 active |
+| `unsubscribe` | `token` | `status = unsubscribed` |
+| `lineOff` | `token` | 關掉 LINE 通知（只用 LINE 的人等於取消訂閱） |
+| `comment` | `token`、`date`、`text` | 評分後的一句意見 |
+| `issue`、`archive` | `date` | 舊網頁版的備援：從 GitHub 讀某一期／列出各期（網站平常讀部署時做好的檔案） |
+
+**要帶 `key` 的**（`key` 要等於指令碼屬性 `SEND_API_KEY`）：
+
+| `api` | 誰呼叫 | 做什麼 |
+|---|---|---|
+| `subscribers` | send_mail.js | 有效訂閱者：email、keys、token、last_sent、ref、line |
+| `sent` | send_mail.js | 把一批 email 的 `last_sent` 設成 `date` |
+| `lineFollow` | LINE webhook | 加好友＝用 LINE 訂閱：建立或恢復 `line:<userId>` 這筆；已用 Email 綁定的人不另建。回傳歡迎文字與設定頁網址 |
+| `lineBind` | LINE webhook | 綁定碼對到訂閱者 → `line` 欄寫入 userId；同一個 LINE 的「只用 LINE」那筆停掉 |
+| `lineUnbind` | LINE webhook | 封鎖或傳「取消」：Email 訂閱者清掉 `line`；只用 LINE 的人取消訂閱 |
+| `lineManage` | LINE webhook | 選單「我的設定」：回傳他的設定頁網址 |
+
+## 試算表
+
+**「訂閱者」分頁欄位**：
+
+| 欄位 | 內容 |
+|---|---|
+| `email` | 小寫 Email；只用 LINE 訂閱的人是 `line:<LINE userId>` |
+| `sections` | 勾選的項目 key，逗號分隔（見 `site/menu.json`） |
+| `token` | 隨機字串，修改喜好連結 `/?t=token` 用 |
+| `status` | `pending`（還沒確認）／`active`／`unsubscribed` |
+| `created`、`updated` | 時間 |
+| `last_sent` | 最後一次寄出的那期日期（YYYY-MM-DD），避免重複寄 |
+| `ref` | 這個人的 8 碼推薦碼（舊訂閱者第一次被讀到時自動補上） |
+| `referred_by` | 用誰的推薦碼訂閱的 |
+| `line` | 綁定的 LINE userId（`U` 開頭） |
+
+新增欄位時，第一列的欄名會由程式自己補上（`ensureHeader`）。
+
+其他分頁：**「評分」**（time、date、email、rating、comment）、**「想追」**（time、email、wish：讀者希望新增的項目）。
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending: 網站送出 Email
+    [*] --> active: 加 LINE 好友（只用 LINE）
+    pending --> active: 點確認信連結
+    active --> active: 修改勾選、綁定或關掉 LINE
+    active --> unsubscribed: 取消訂閱、（只用 LINE 的人）封鎖或傳「取消」
+    unsubscribed --> active: 重新勾選並儲存、重新加好友
+```
 
 ## 設定值
 
 | 位置 | 名稱 | 值 |
 |---|---|---|
-| `Code.gs` 常數 | `REPO` | `Shawn0604/podcast-collection` |
-| | `ADMIN` | `shawn901011@gmail.com`：失敗通知與測試信的收件人，`setup` 也會把它加成訂閱者 |
-| | `PUBLIC_URL` | `https://fiveminute-5hu.pages.dev`：信裡連結用的短網址；留空就用 Apps Script 原網址 |
-| | `SECTIONS` | 可勾選的區塊；key 要和 `routine/prompt.txt` 第 3 節一致 |
-| 指令碼屬性 | `GITHUB_TOKEN` | fine-grained token，只能讀這個 repo（`github_pat_…`），2027-11-07 到期 |
-| | `SEND_API_KEY` | 一長串隨機字，和 GitHub repo secret `SEND_API_KEY` 相同；GitHub 用它讀名單 |
-| | `SHEET_ID` | `setup` 自動寫入 |
-| | `WEB_URL` | 第一次從 `/exec` 打開網頁時自動寫入 |
-| 服務 | Gmail API | 識別碼 `Gmail`（用 Gmail API 寄信，主旨的 emoji 才不會變亂碼） |
+| `Code.gs` 常數 | `ADMIN` | `shawn901011@gmail.com`：失敗通知與測試信的收件人，`setup` 也會把它加成訂閱者 |
+| | `PUBLIC_URL` | `https://fiveminute-5hu.pages.dev`：信裡連結用的網址 |
+| | `SECTIONS` | 「每天精選」的區塊；要和 `site/menu.json` 的 core、`routine/prompt.txt` 第 3 節一致 |
+| | `COLS` | 試算表欄位順序 |
+| 指令碼屬性 | `SEND_API_KEY` | 和 GitHub repo secret `SEND_API_KEY` 相同 |
+| | `GITHUB_TOKEN` | fine-grained token，只能讀這個 repo（`issue`／`archive` 備援用），2027-11-07 到期 |
+| | `SHEET_ID`、`WEB_URL` | 程式自己寫入 |
+| 服務 | Gmail API | 識別碼 `Gmail`（用 Gmail API 寄，主旨的 emoji 才不會變亂碼） |
 
-**試算表欄位**：`email`｜`sections`（逗號分隔的 key）｜`token`｜`status`（pending／active／unsubscribed）｜`created`｜`updated`｜`last_sent`（YYYY-MM-DD）
+## 其他函式
 
-## 第一次部署（或換帳號重建）
+| 函式 | 用途 |
+|---|---|
+| `setup()` | 第一次建立試算表、把 `ADMIN` 加成訂閱者、刪掉所有觸發器。在編輯器手動執行一次 |
+| `daily()` | 備案：GitHub 寄信壞掉時，可以在編輯器手動執行，寄給今天還沒寄過的人 |
+| `testToMe()` | 把 `v7-test` 分支的測試期寄給 `ADMIN` |
+| `assemble()`、`note()` | 歡迎信（附最近一期）、確認信的版面，配色和每天的信相同（`neutral()`、`masthead()`） |
 
-全程用 **fiveminute.brief** 帳號。建議用**無痕視窗**只登入這一個帳號，同時登入多個 Google 帳號時，Apps Script 的對話框常常打不開。
+## 本機測試
 
-```mermaid
-flowchart TD
-    A["1 建新專案「早上五分鐘」"] --> B["2 貼 Code.gs、新增 HTML 檔 Page"]
-    B --> C["3 加 Gmail API 服務<br/>時區設台北"]
-    C --> D["4 指令碼屬性加 GITHUB_TOKEN"]
-    D --> E["5 執行 setup，授權"]
-    E --> F["6 部署 → 網頁應用程式<br/>執行身分：我／存取：所有人"]
-    F --> G["7 打開 /exec 網址一次"]
-    G --> H["8 執行 testToMe<br/>確認 ADMIN 收到信"]
-```
-
-1. https://script.google.com/ → **新專案**，命名「早上五分鐘」。
-2. 把 `Code.gs` 的內容貼進預設的 code.gs；左側「檔案」**＋ → HTML**，檔名 `Page`，貼上 `Page.html`。儲存。
-3. 左側「服務」**＋ → Gmail API → 新增**。如果 ＋ 沒反應，到「專案設定」勾選「在編輯器中顯示 appsscript.json」，把內容換成：
-   ```json
-   {
-     "timeZone": "Asia/Taipei",
-     "dependencies": {
-       "enabledAdvancedServices": [
-         { "userSymbol": "Gmail", "serviceId": "gmail", "version": "v1" }
-       ]
-     },
-     "exceptionLogging": "STACKDRIVER",
-     "runtimeVersion": "V8"
-   }
-   ```
-4. 「專案設定」→ 時區 **(GMT+08:00) 台北** →「指令碼屬性」新增 `GITHUB_TOKEN`。token 在 GitHub → Settings → Developer settings → Fine-grained tokens 建立：只選 `podcast-collection`，Contents 設 **Read-only**。
-5. 函式選單選 `setup` → 執行。授權時看到「Google 尚未驗證這個應用程式」，按「進階 → 前往（不安全）」，這是自己寫的程式，屬於正常情況。
-6. **部署 → 新增部署作業 → 網頁應用程式**：執行身分「我」、存取「所有人」→ 部署，複製 `/exec` 網址。
-7. 用瀏覽器打開 `/exec` 網址一次，程式會記下 `WEB_URL`。
-8. 函式選單選 `testToMe` → 執行，`ADMIN` 應該收到「[測試] 📬 …」。
-
-**`/exec` 網址如果換了**（例如不小心「新增部署作業」），要一起改 [../site/index.html](../site/index.html) 的 `APP` 並重新上傳 Cloudflare。
-
-## 之後更新程式
-
-1. 把新的 `Code.gs`、`Page.html` 貼進專案，儲存。
-2. **部署 → 管理部署作業 → 點那筆 → 鉛筆（編輯）→ 版本選「新版本」→ 部署。**
-
-⚠️ 一定要「編輯現有部署、發佈新版本」，不要「新增部署作業」，這樣 `/exec` 網址才不會變。只改 `daily`、`assemble` 這類背景程式時，觸發器會直接用最新儲存的程式碼，但網頁（`doGet`、`Page.html`）一定要發佈新版本才會更新。
+`node tool/test_code_gs.js`：用假的 `SpreadsheetApp`、`Utilities` 等載入 `Code.gs`，呼叫 `doPost` 驗證 LINE 訂閱、綁定、取消、設定頁等流程，不會動到真的試算表、也不寄信。改了 `Code.gs` 的 LINE 相關程式先跑一次。
 
 ## 疑難排解
 
 | 狀況 | 原因 | 解法 |
 |---|---|---|
-| 「服務」的 ＋ 按了沒反應 | 瀏覽器同時登入多個 Google 帳號 | 無痕視窗只登入 fiveminute.brief，或改用上面的 appsscript.json 方法 |
-| `testToMe` 出現「下列引數無效：id」 | 還沒跑 `setup`，沒有 `SHEET_ID` | 先執行 `setup`（新版程式會直接顯示「請先執行 setup」） |
-| `找不到 sections.json` | `GITHUB_TOKEN` 沒設好，或那天的檔案還沒推上 GitHub | 檢查指令碼屬性；確認 repo 裡有 `issues/DATE/sections.json` |
-| 短網址頁面空白或「拒絕連線」 | 網頁還是舊版，沒有允許 iframe 嵌入 | 發佈新版本（新版 `doGet` 有 `setXFrameOptionsMode(ALLOWALL)`） |
-| 執行成功、寄件備份有信，但收件人沒收到 | 新帳號第一次大量寄信，Google 可能暫時扣住 | 等幾小時；用網頁版 Gmail 手動寄幾封普通信，建立正常紀錄 |
-| 頁面上方有一條灰字「此應用程式由 Google Apps Script 使用者建立」 | Google 對一般帳號強制顯示 | 無法移除，不影響使用 |
+| apps-script.yml 出現 `invalid_grant` | clasp 授權失效 | 照 workflow 檔開頭：重新 `npx @google/clasp@2.4.2 login`（選 fiveminute.brief），再更新 secret `CLASPRC_JSON` |
+| 寄信 Action 說 `unauthorized` | GitHub 和 Apps Script 的 `SEND_API_KEY` 不一樣 | 兩邊設成同一個值 |
+| 新帳號寄出的確認信對方沒收到 | Google 暫時扣住新帳號的大量寄信 | 等幾小時；用網頁版 Gmail 手動寄幾封普通信建立正常紀錄 |
+| 用無痕視窗登入 fiveminute.brief 被擋 | Google 的安全檢查 | 用平常已經登入的瀏覽器 |

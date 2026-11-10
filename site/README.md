@@ -1,68 +1,100 @@
-# site：訂閱網站（Cloudflare Pages）
+# 網站（Cloudflare Pages）
 
-**網址**：https://fiveminute-5hu.pages.dev（Cloudflare Pages 專案 `fiveminute`，`fiveminute` 已被別人使用，所以 Cloudflare 自動加了 `-5hu`）
+← 回到 [總覽](../README.md)
 
-`index.html` 是整個訂閱網站的畫面：訂閱、確認訂閱、修改喜好、取消訂閱、評分後的意見、網頁版、過去各期。資料都在 Apps Script（訂閱者試算表），網頁用 `fetch` 呼叫 Apps Script 的 `doPost` JSON API。
+**網址**：https://fiveminute-5hu.pages.dev（Cloudflare Pages 專案 `fiveminute`；`fiveminute` 這個名字已被別人用，所以自動加了 `-5hu`）
+
+`index.html` 是整個網站：所有頁面都在這一個檔裡，依網址決定畫哪一頁。訂閱者資料在 Apps Script（訂閱者試算表），網頁用 `fetch` 呼叫它的 `doPost` JSON API（見 [apps-script/README.md](../apps-script/README.md)）。改了推上 main 就自動部署（[site.yml](../.github/workflows/site.yml)）。
 
 ```mermaid
 flowchart LR
-    U(["讀者"]) -->|"fiveminute-5hu.pages.dev/?t=abc"| CF["index.html<br/>（Cloudflare，畫面）"]
-    CF -->|"fetch POST {api:'page', t:'abc'}"| AS["Apps Script doPost<br/>（資料、確認信）"]
+    U(["讀者"]) --> CF["index.html<br/>（Cloudflare）"]
+    CF -->|"fetch POST {api:'page', t:'abc'}"| AS["Apps Script doPost"]
     AS <--> SH[("訂閱者試算表")]
+    CF -->|"讀部署時做好的檔案"| ST["/latest.json、/archive.json<br/>/issues/DATE/、/line.json"]
 ```
 
-**為什麼不再用 iframe 包 Apps Script 的網頁**：瀏覽器同時登入多個 Google 帳號時，Google 會在 iframe 裡顯示「很抱歉，目前無法開啟這個檔案」，時好時壞。改成 `fetch` 之後，跨網域請求不帶 Google 的 cookie，跟登入幾個帳號無關。
+## 頁面
 
-| 網址 | 畫面 | 呼叫的 API |
+| 網址 | 畫面 | 資料從哪來 |
 |---|---|---|
-| `/` | 訂閱表單 | 送出時 `subscribe` |
-| `/?confirm=token` | 確認訂閱（寄歡迎信）→ 修改喜好 | `page` |
-| `/?t=token` | 修改喜好、取消訂閱 | `page`；`savePrefs`、`unsubscribe` |
-| `/?rate=up\|down&d=日期&t=token` | 記評分、寫一句意見 | `page`；`comment` |
-| `/?issue=日期` | 網頁版 | `issue` |
-| `/?archive` | 過去各期 | `archive` |
+| `/` | 首頁：訂閱（**Email／LINE 切換**）、今天這期預覽、為什麼選我們、怎麼收、勾選項目、常見問題 | `/latest.json`、`menu.json`、`/line.json`；送出時 API `subscribe` |
+| `/?confirm=token` | 確認訂閱 → 「訂閱好了」並顯示設定頁 | API `page`（同時寄歡迎信） |
+| `/?t=token` | 你的訂閱：改勾選、**LINE 通知**、推薦給朋友、取消訂閱 | API `page`、`savePrefs`、`unsubscribe`、`lineOff` |
+| `/?rate=up\|down&d=日期&t=token` | 信末評分後的感謝頁，可以寫一句意見 | API `page`、`comment` |
+| `/issues/日期/` | 某一期的網頁版：上一期／下一期、**下載 PDF**、分享這期、訂閱 | 部署時做好的靜態頁 |
+| `/?issue=日期` | 舊網址：有靜態頁就轉過去，沒有才問 Apps Script | `/issues/日期/issue.json` |
+| `/?archive` | 過去各期 | `/archive.json`，沒有才問 Apps Script |
+| `/about`、`/privacy` | 關於、隱私權 | 寫在 `index.html` |
 
-- 可勾選的項目都在 `menu.json`（訂閱頁、`tool/fetch_follow.js`、`tool/send_mail.js`、routine 共用）。要加 YouTube 頻道、Podcast、球隊或主題，只改這個檔：
-  - Podcast：`source` 要和 `routine/sources.md` 的節目名稱一樣（RSS 網址寫在 sources.md）
-  - YouTube：`handle` 是頻道網址 `youtube.com/@xxx` 的 `@xxx`
-  - NBA：`espn` 是 ESPN 的球隊代號
-  - 主題：`search` 是給 routine 的搜尋關鍵字
-  - key 一旦有人訂閱就不要改；格式是 `pod:`、`yt:`、`nba:`、`topic:` 加小寫英數
-- `menu.json` 的 `core` 要和 `apps-script/Code.gs` 的 `SECTIONS` 一致（兩邊都要改）。
-- 讀者在「我還想追」填的內容存在訂閱者試算表的「想追」分頁。
-- `APP` 是 Apps Script 的 `/exec` 網址；換部署網址時要一起改。
-- 品牌色：墨綠 `#0F3D2E`（文字、按鈕、深色區塊）；萊姆 `#C6F432` 只能放在墨綠或黑底上，淺色底上的強調色用葉綠 `#3F8F12`。圖示在 `icons/` 和 `favicon.ico`。
-- 外觀是 iOS 式玻璃（`backdrop-filter`）加上會飄動的晨光色塊背景，支援深色模式與「減少動態效果」。信件 HTML 的顏色是寫死的，所以網頁版放在白紙卡片裡。
-- 部署時 `tool/build_site.js` 會：把每一期做成靜態網頁 `/issues/日期/`（內容和信件一樣，用 `tool/send_mail.js` 的 `assemble`；有自己的標題、摘要、canonical，Google 收錄得到），並產生 `/latest.json`（首頁「今天這期」）、`/archive.json`（過去各期）、`sitemap.xml`、`robots.txt`。repo 是 private，網頁不能直接讀 GitHub，所以在部署時做好。routine 推新一期也會觸發部署。
-- 每期頁面下方有上一期／下一期。部署時 `tool/og_image.py`（Pillow＋思源黑體）先畫好每期的分享預覽圖 `/issues/日期/og.png`，`build_site.js` 看到就放進 `og:image`；做不成就用 `icons/social-green-1024.png`。
-- 推薦朋友：每位訂閱者在試算表有 `ref`（8 碼推薦碼，和 token 分開）和 `referred_by`。`/?ref=推薦碼` 會記在瀏覽器（localStorage `fm_ref`），訂閱時一起送出；Apps Script 只接受存在、而且不是自己的推薦碼。「你的訂閱」頁顯示推薦連結和已確認的推薦人數；每日信頁尾的連結也是讀者自己的推薦連結。
-- 每期頁面有「下載 PDF」：部署時 `tool/build_pdf.js` 用 Chrome 把每期印成手機尺寸的 PDF（`/issues/日期/fiveminute-日期.pdf`），方便用 LINE 傳給家人。做不成的那期就不放按鈕。
-- LINE 通知：「你的訂閱」頁勾「LINE 通知」→ 按「用 LINE 綁定」，LINE 帶好訊息「綁定 xxxxxxxx」（由 token 算出的 8 碼）送給官方帳號 → `functions/line/webhook.js`（Cloudflare Pages Function，驗 LINE 簽章）請 Apps Script `lineBind` 把 LINE userId 寫進試算表 `line` 欄。傳「取消」或封鎖官方帳號就解除。每天寄信成功後 `tool/send_mail.js` 推一張卡片（3 件事＋看全文＋下載 PDF）。
-  - 需要 GitHub secrets：`LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN`（LINE Developers → 你的 Messaging API channel）。部署時寫進 Pages secrets，並產生 `/line.json`（官方帳號 ID）；沒有 `/line.json` 網頁就不顯示 LINE 選項。
-  - LINE 後台要設 Webhook URL `https://fiveminute-5hu.pages.dev/line/webhook`、開啟 Use webhook、關掉自動回應訊息。
-  - 免費方案每月推播訊息數有限（台灣輕用量方案 200 則），超過會寫進寄信失敗通知。
-- `site.webmanifest`：手機「加到主畫面」時的名稱、圖示和顏色。
-- 舊網址 `/?issue=日期`（信裡的「在網頁上看」）會先找 `/issues/日期/issue.json`，有就轉到靜態頁，沒有才問 Apps Script。
-- `/about`（關於）和 `/privacy`（隱私權）也在 `index.html` 裡，依網址路徑顯示。Cloudflare Pages 找不到檔案時會回傳 `index.html`（因為沒有 404.html），所以這兩個網址可以用。
-- 訂閱成功後會換成「去信箱按確認」頁：依 Email 網域給「打開 Gmail／Outlook…」按鈕、找不到信的說明、再寄一次。
-- 改這個檔案、推上 main 就會自動部署（見下面）。
+訂閱成功後會換成「去信箱按確認」頁：依 Email 網域給「打開 Gmail／Outlook…」按鈕、找不到信時的說明、再寄一次。
+
+`/about`、`/privacy` 能用，是因為 Cloudflare Pages 找不到檔案時會回傳 `index.html`（沒有 `404.html`），再由 `index.html` 依網址路徑顯示。
+
+## 部署時產生的檔案
+
+[site.yml](../.github/workflows/site.yml) 把 `site/` 複製到 `_site/`，再依序執行：
+
+| 步驟 | 產生 | 說明 |
+|---|---|---|
+| [tool/og_image.py](../tool/og_image.py) | `/issues/日期/og.png` | 每期的分享預覽圖（1200×630，LINE、FB 分享時顯示）。需要 Pillow＋思源黑體，做不成就用預設圖 |
+| [tool/build_pdf.js](../tool/build_pdf.js) | `/issues/日期/fiveminute-日期.pdf` | 每期一份手機尺寸的 PDF（Chrome 列印），最近 60 期。做不成的那期不放下載按鈕 |
+| [tool/build_site.js](../tool/build_site.js) | `/issues/日期/index.html`、`issue.json`、`/latest.json`、`/archive.json`、`sitemap.xml`、`robots.txt` | 每期一個靜態頁：自己的標題、摘要、canonical、分享圖、NewsArticle 結構化資料，內容先畫好（沒跑 JS 也看得到、Google 收錄得到） |
+| LINE | `/line.json` | 從 LINE 讀官方帳號 ID（`basicId`）。有這個檔，首頁才顯示「LINE 訂閱」、設定頁才顯示「LINE 通知」 |
+
+repo 是私人的，網頁不能直接讀 GitHub，所以這些都在部署時做好。routine 推新一期也會觸發部署。
+
+`functions/line/webhook.js` 會一起部署成 `/line/webhook`（Cloudflare Pages Function），見 [docs/line.md](../docs/line.md)。
+
+## 可以勾選的項目：menu.json
+
+`menu.json` 是唯一的選單，訂閱頁、`tool/fetch_follow.js`、`tool/send_mail.js`、routine 共用。要加 YouTube 頻道、Podcast、球隊或主題，只改這個檔：
+
+- `core`：「每天精選」的區塊，要和 `apps-script/Code.gs` 的 `SECTIONS` 一致
+- Podcast：`source` 要和 `routine/sources.md` 的節目名稱一樣（RSS 網址寫在 sources.md）
+- YouTube：`handle` 是頻道網址 `youtube.com/@xxx` 的 `@xxx`
+- NBA：`espn` 是 ESPN 的球隊代號
+- 主題：`search` 是給 routine 的搜尋關鍵字
+- key 的格式是 `pod:`、`yt:`、`nba:`、`topic:` 加小寫英數；**一旦有人訂閱就不要改**
+
+讀者在「清單上沒有你想看的？」填的內容，存在試算表的「想追」分頁。
+
+## 推薦朋友
+
+- 每位訂閱者有一組 8 碼推薦碼（試算表 `ref` 欄，和 token 分開）。
+- `/?ref=推薦碼` 會記在瀏覽器（localStorage `fm_ref`），之後訂閱時一起送出；Apps Script 只接受存在、而且不是自己的推薦碼，記在新訂閱者的 `referred_by`。
+- 「你的訂閱」頁顯示推薦連結和已確認的推薦人數；每封信頁尾的連結也是讀者自己的推薦連結。
+
+## 外觀與品牌
+
+- **網站**：iOS 式玻璃（`backdrop-filter`）、會飄動的晨光色塊背景，支援深色模式與「減少動態效果」。所有區塊同寬（960px）。
+- **品牌色**：墨綠 `#0F3D2E`（文字、按鈕、深色區塊）；萊姆 `#C6F432` **只能放在墨綠或黑底上**；淺色底上的強調色用葉綠（文字用調深的 `#367C10`，對比度才夠）。
+- **圖示**：`icons/`（`favicon.svg` 為主）、`favicon.ico`、`site.webmanifest`（手機「加到主畫面」的名稱、圖示、顏色）。
+- **每期的網頁版**用的是信件的 HTML（配色是信件的 FT 風格，見 [docs/email.md](../docs/email.md)），放在白紙卡片裡。
+- **文字**：要白話、不像 AI 寫的，讓不懂財經的人也看得懂。
+
+`APP`（`index.html` 開頭）是 Apps Script 的 `/exec` 網址；換部署網址時要一起改，`functions/line/webhook.js` 裡也有一份。網址如果換成自己的網域，要一起改 `apps-script/Code.gs` 的 `PUBLIC_URL`、`tool/send_mail.js` 的 `PUBLIC_URL`、`tool/build_site.js` 的 `SITE`、`lib/line_card.mjs` 的 `SITE`。
+
+## 本機預覽
+
+`.claude/launch.json` 有兩個設定：
+
+- `site`：用 `python -m http.server 8787` 直接看 `site/`（首頁、about 等）
+- `built-site`：先在本機建好 `_site/`，再用有 SPA fallback 的伺服器在 8788 看（每期靜態頁、PDF）
+
+```bash
+rm -rf _site && cp -r site _site && python tool/og_image.py _site && node tool/build_pdf.js _site && node tool/build_site.js _site
+```
+
+本機做 PDF 要指定 Chrome：`CHROME="C:/Program Files/Google/Chrome/Application/chrome.exe" node tool/build_pdf.js _site`。
 
 ## 自動部署
 
-`.github/workflows/site.yml`：main 上的 `site/` 一改，GitHub Actions 就自動部署到 Cloudflare Pages 專案 `fiveminute`，不用再手動拖資料夾。也可以到 repo 的 **Actions → deploy site → Run workflow** 手動部署。
+`.github/workflows/site.yml`：main 上的 `site/`、每期內容、建站程式、`functions/`、`lib/` 一改就自動部署；也可以在 Actions → **deploy site** → Run workflow 手動部署。最後一步會列出最近幾次部署，確認正式版是哪一次。
 
-需要的 repo secrets（Settings → Secrets and variables → Actions）：
+需要的 repo secrets：`CLOUDFLARE_API_TOKEN`（權限只有 Account → Cloudflare Pages → Edit，2027-11 到期要換）、`CLOUDFLARE_ACCOUNT_ID`；LINE 功能另外需要 `LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN`、`SEND_API_KEY`。
 
-| Secret | 內容 |
-|---|---|
-| `CLOUDFLARE_API_TOKEN` | Cloudflare 自訂 token，權限只有 Account → Cloudflare Pages → Edit，期限一年（2027-11 到期要換） |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare「Workers & Pages」頁右側的 Account ID |
+### 手動上傳（自動部署壞掉時的備案）
 
-## 手動上傳步驟（自動部署壞掉時的備案）
-
-1. Cloudflare → **Workers & Pages** → **Create application**。
-2. 新版畫面要按最下面的 **「Continue to Pages」**。如果選「Upload your static files」，會變成 Worker，網址是 `*.workers.dev`。
-3. **Upload assets** → 專案名稱 `fiveminute` → 拖入這個 `site` 資料夾 → **Deploy site**。
-4. 之後更新：進 `fiveminute` 專案 → **Create deployment** → 再拖一次資料夾。
-
-如果網址變了（例如換成自己的網域），要一起改 `apps-script/Code.gs` 的 `PUBLIC_URL`，信裡的連結才會用新網址。
+1. Cloudflare → **Workers & Pages** → `fiveminute` 專案 → **Create deployment**。
+2. 拖入本機建好的 `_site` 資料夾。注意：手動上傳不會包含 `functions/`，LINE webhook 會暫時失效，修好自動部署後再部署一次。

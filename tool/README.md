@@ -1,0 +1,63 @@
+# 工具程式（tool/）
+
+← 回到 [總覽](../README.md)
+
+每支程式的開頭都有用法和說明，這裡是索引。「誰執行」寫的是平常自動跑的地方；全部都可以在本機手動跑。
+
+## 寄信與 LINE
+
+| 程式 | 誰執行 | 做什麼 |
+|---|---|---|
+| [send_mail.js](send_mail.js) | [mail.yml](../.github/workflows/mail.yml) | 讀 `issues/DATE/sections.json`，向 Apps Script 要訂閱者名單，依每人勾選的區塊組信（`assemble`），用 Gmail SMTP 寄出，回寫 `last_sent`；有 LINE 的人推卡片。也被 `build_site.js`、`build_pdf.js` 拿來組網頁版。見 [docs/email.md](../docs/email.md) |
+| [follow_block.js](follow_block.js) | send_mail.js | 組「你追的更新」：讀者勾的 Podcast／YouTube／NBA／主題有新東西時才出現 |
+| [../lib/line_card.mjs](../lib/line_card.mjs) | send_mail.js、LINE webhook | LINE 卡片版面（3 件事＋看全文＋下載 PDF） |
+| [line_richmenu.py](line_richmenu.py) | [line-richmenu.yml](../.github/workflows/line-richmenu.yml) | 畫 LINE 圖文選單（2500×1686），同時輸出每格的位置 `richmenu.json` |
+| [line_richmenu.js](line_richmenu.js) | line-richmenu.yml | 上傳圖文選單到 LINE、設成預設、刪掉舊的；每格按下去做什麼寫在 `ACTIONS`。見 [docs/line.md](../docs/line.md) |
+
+## 網站
+
+| 程式 | 誰執行 | 做什麼 |
+|---|---|---|
+| [build_site.js](build_site.js) | [site.yml](../.github/workflows/site.yml) | 每期做成靜態頁 `/issues/DATE/`（標題、摘要、分享圖、結構化資料、上一期／下一期、下載 PDF），另外產生 `latest.json`、`archive.json`、`sitemap.xml`、`robots.txt` |
+| [build_pdf.js](build_pdf.js) | site.yml | 每期一份手機尺寸 PDF（120×213mm，Chrome 列印）：`/issues/DATE/fiveminute-DATE.pdf`，最近 60 期。本機用 `CHROME=Chrome 路徑` 指定瀏覽器 |
+| [og_image.py](og_image.py) | site.yml | 每期的分享預覽圖 `/issues/DATE/og.png`（1200×630，Pillow＋思源黑體；本機用微軟正黑體） |
+
+## 內容檢查（routine 推送前）
+
+| 程式 | 誰執行 | 做什麼 |
+|---|---|---|
+| [check_digest.js](check_digest.js) | routine（推送前一定要過） | `node tool/check_digest.js issues/DATE [--weekly]`。有 ERROR 就不准推 |
+| [digest-template.html](digest-template.html) | routine 照著寫 | 每個區塊的 HTML 版型（每則的結構、連結和按鈕的樣式） |
+
+`check_digest.js` 擋下（ERROR）：
+
+- 日期、主旨格式（`📬 ` 開頭；週日要有「本週精選」）
+- 缺少區塊、各區塊和全部的則數不在範圍內
+- 每則的標題連結、按鈕數量和樣式不對；連結不是 http(s)
+- 標題放英文原文、用了不要用的寫法（「值得注意的是」「意味著」…）
+- 同一個網址出現兩次、已經推薦過（`state/covered.json`）、沒記在 `sources.json`
+- 3 件事不是 3 件或沒附「來源 →」；行事曆少於 2 項
+- 各區塊 HTML 超過 80KB（Gmail 約 102KB 會截斷）
+- `episodes`、`topics` 格式不對
+
+提醒（WARN，routine 也要修）：不懂財經的人可能看不懂的術語（FOMC、殖利率、非農、bp、EPS…）、標題太長、摘要太長、「值得點嗎」太長或每則都用同一種說法、純文字版是空的。
+
+## 抓資料（給 routine 讀的快照）
+
+| 程式 | 誰執行 | 做什麼 |
+|---|---|---|
+| [fetch_media.js](fetch_media.js) | [data.yml](../.github/workflows/data.yml) | 讀 `routine/sources.md` 的 Podcast RSS，抓最近的新集數 → `data/latest/media.json` |
+| [fetch_follow.js](fetch_follow.js) | data.yml | 依 `site/menu.json` 抓讀者追蹤的 Podcast、YouTube 頻道、NBA 球隊的新東西 → `data/latest/follow.json`、`state/follow_seen.json` |
+| [fetch_data.js](fetch_data.js) | data.yml | 照 `data-series.json` 抓 FRED、SEC EDGAR 官方數據 → `data/latest/` |
+| [data.js](data.js) | routine | 讀 FRED／SEC（雲端連不到時自動改讀快照）：`node tool/data.js fred DGS10 --from 2025-01-01` |
+| [data-series.json](data-series.json) | fetch_data.js | 要抓哪些 FRED 系列和 SEC 公司 |
+
+## 測試
+
+| 程式 | 做什麼 |
+|---|---|
+| [test_code_gs.js](test_code_gs.js) | `node tool/test_code_gs.js`：用假的試算表載入 `apps-script/Code.gs`，驗證 LINE 訂閱、綁定、取消、設定頁等流程，不碰真的資料 |
+
+## 舊版（v1–v6 的 PDF 報告，保留給舊期）
+
+`make_pdf.js`、`check_issue.js`、`charts.js`、`issue-template*.html`、`pdf*.css`。現在每天的內容不再用這些，說明見 [docs/v6-README.md](../docs/v6-README.md) 和 [routine/README.md](../routine/README.md) 的舊版段落。

@@ -1,0 +1,96 @@
+# 日常操作、帳號與出錯處理
+
+← 回到 [總覽](../README.md)
+
+## 我想…要動哪裡
+
+| 我想… | 怎麼做 |
+|---|---|
+| **改挑選標準、寫法、則數** | 改 [routine/prompt.txt](../routine/prompt.txt)，推上 main，隔天生效 |
+| **加減追蹤的 Podcast（給 routine 讀）** | 改 [routine/sources.md](../routine/sources.md) 的「Podcast RSS」段落；推上去 data Action 會立刻重抓 |
+| **加讀者可以勾的 Podcast／YouTube／球隊／主題** | 只改 [site/menu.json](../site/menu.json)（格式見 [site/README.md](../site/README.md)） |
+| **新增或改名「每天精選」的區塊** | 三個地方一起改：`site/menu.json` 的 core（`tool/send_mail.js` 直接讀這裡）、`apps-script/Code.gs` 的 `SECTIONS`、`routine/prompt.txt` 第 3 節。區塊的 key 一旦有人訂閱就不要改 |
+| **改網站的文字或樣式** | 改 `site/index.html`，推上去自動部署 |
+| **改信件外觀** | 改 `tool/send_mail.js`（`assemble`、`NEUTRAL`、`masthead`）；確認信等在 `apps-script/Code.gs` 的 `note()`。見 [email.md](email.md) |
+| **改 LINE 卡片** | 改 `lib/line_card.mjs` |
+| **改 LINE 圖文選單** | 改 `tool/line_richmenu.py`（畫圖）和 `tool/line_richmenu.js`（按鈕動作），推上去自動上傳 |
+| **寄一封測試信給自己** | GitHub → Actions → **mail** → Run workflow（`mode` 留 test，`issue` 可填 `issues/2026-11-10`）。有綁 LINE 的話也會推一張卡片 |
+| **手動補寄今天的信** | 同上，`mode` 選 **live**。已寄過的人不會重複收到 |
+| **看誰訂閱了** | fiveminute.brief 雲端硬碟的試算表「早上五分鐘 訂閱者」；`email` 是 `line:U…` 的是只用 LINE 訂閱的人 |
+| **手動幫人退訂** | 試算表那一列的 `status` 改成 `unsubscribed` |
+| **看讀者評分與意見** | 同一個試算表的「評分」分頁；「想追」分頁是讀者希望新增的項目 |
+| **看今天 routine 跑得怎樣** | claude.ai → Code → Routines → 每日精選 v7 → 最近一次執行 |
+| **重新部署網站** | Actions → **deploy site** → Run workflow |
+
+**改了 `issues/*/sections.json` 會觸發正式寄信。** 不要隨手改舊期的 `sections.json` 並推上 main；要改信件外觀，改組信的程式（`send_mail.js`），不要改內容檔。
+
+---
+
+## 帳號、金鑰與設定位置
+
+| 東西 | 位置 | 帳號 |
+|---|---|---|
+| GitHub repo | `Shawn0604/podcast-collection`（私人） | Shawn0604 |
+| 每日 routine | claude.ai → Code → Routines「每日精選 v7」`trig_01SWDjN5zW9Jxp8MiEWVJ7sr`，台北 08:00 | Shawn 的 Claude |
+| 測試 routine | `trig_01KXuvUKsoAtjTr32Z9Cx1Sj`（平常停用，用 `v7-test` 分支） | Shawn 的 Claude |
+| 週複習 routine | `trig_01XcUUwtbjTuTw71mihKzngt`（暫停） | Shawn 的 Claude |
+| Apps Script 專案「早上五分鐘」 | scriptId `1MJg79rGwnCoiehbW7ZVIFzboGwligxAJNd8FypndvMhbWtARwLl-cCoI` | fiveminute.brief |
+| 訂閱者試算表 | fiveminute.brief 的雲端硬碟 | fiveminute.brief |
+| Cloudflare Pages 專案 | `fiveminute` → https://fiveminute-5hu.pages.dev | Shawn 的 Cloudflare |
+| LINE 官方帳號 | 早上五分鐘 `@208hbnot`；provider `fiveminute`（LINE Developers） | — |
+
+**GitHub repo secrets**（Settings → Secrets and variables → Actions）
+
+| Secret | 用途 | 誰用 |
+|---|---|---|
+| `GMAIL_USER`、`GMAIL_APP_PASSWORD` | fiveminute.brief 的 Gmail 應用程式密碼，寄信用 | mail.yml |
+| `SEND_API_KEY` | 讀寫訂閱者名單的鑰匙；**和 Apps Script 指令碼屬性 `SEND_API_KEY` 相同** | mail.yml、site.yml（寫進 Cloudflare 給 LINE webhook） |
+| `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` | 部署網站；token 權限只有 Account → Cloudflare Pages → Edit，**約 2027-11 到期** | site.yml |
+| `CLASPRC_JSON` | fiveminute.brief 的 clasp 登入檔，自動部署 Apps Script | apps-script.yml |
+| `LINE_CHANNEL_SECRET` | 驗證 LINE 送來的訊息是真的 | site.yml → Cloudflare |
+| `LINE_CHANNEL_ACCESS_TOKEN` | 推 LINE 訊息、回覆、設定圖文選單 | mail.yml、site.yml、line-richmenu.yml |
+
+**Cloudflare Pages secrets**（不用手動設）：`LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN`、`SEND_API_KEY`，site.yml 每次部署時從 GitHub secrets 寫入。
+
+**Apps Script 指令碼屬性**：`SEND_API_KEY`（同上）、`GITHUB_TOKEN`（讀私人 repo，舊網頁版備援用，2027-11-07 到期）；`SHEET_ID`、`WEB_URL` 程式自己寫入。
+
+---
+
+## 出錯時會怎樣
+
+| 狀況 | 系統會怎麼做 | 你會看到 |
+|---|---|---|
+| routine 08:40 前沒推出今天的 `sections.json` | 09:30 備援排程發現沒有檔案 | 收到「[失敗] 早上五分鐘」，訂閱者當天沒信 |
+| `check_digest.js` 不通過 | routine 修正後重跑；修不好就刪掉出問題的幾則 | 信照常寄，則數可能少一點 |
+| 寄給某位訂閱者失敗 | 跳過，繼續寄其他人；碰到 Gmail 每日上限就停 | 收到失敗清單；沒寄到的人下次重跑會補寄（用 `last_sent` 判斷） |
+| LINE 推送失敗（例如超過每月額度） | 記下來，Email 照常寄 | 失敗通知裡列出哪些人的 LINE 沒推到 |
+| GitHub Actions 整個掛掉 | 什麼都不會跑 | 看 https://www.githubstatus.com ；恢復後手動 Run workflow 補寄 |
+| 網站部署成功但正式網址沒更新 | 曾發生過一次（Cloudflare 的問題） | site.yml 最後一步會列出最近部署；再部署一次通常就好 |
+| 分享圖或 PDF 做不出來 | 跳過，網站照常部署 | 那一期用預設分享圖、沒有「下載 PDF」按鈕 |
+| Apps Script 授權失效（`invalid_grant`） | apps-script.yml 失敗 | 照 `.github/workflows/apps-script.yml` 開頭的步驟重新登入 clasp |
+
+---
+
+## 費用與上限
+
+| 項目 | 費用 | 上限 |
+|---|---|---|
+| GitHub 私人 repo＋Actions | 免費 | 每月 2,000 分鐘，目前每天用不到 10 分鐘 |
+| Claude 雲端排程 | 包含在 Claude 訂閱方案 | 每天約 10–15 分鐘 |
+| Gmail SMTP 寄信 | 免費 | 一般 Gmail 帳號每天約 500 位收件人（Google 公布的上限，實際可能更嚴）；訂閱者變多要換 Resend、Amazon SES 等，只要改 `send_mail.js` 的 `send()` |
+| Apps Script、試算表 | 免費 | 遠低於上限 |
+| Cloudflare Pages（含 Function） | 免費 | Function 每天 10 萬次請求 |
+| LINE 官方帳號 | 免費方案 | **每月推播 200 則**（台灣輕用量方案）。每天推給每位 LINE 讀者算 1 則，一個月約 22 則，**免費方案大約夠 9 位 LINE 讀者**；回覆訊息（加好友、按選單）不算。超過要升級付費方案 |
+
+---
+
+## 踩過的坑
+
+- **GitHub 排程常延遲 3 小時以上**，所以準時的事一律用 push 觸發，排程只當備援。
+- **雲端排程的 WebFetch 只能打開搜尋結果裡出現過的網址**，其他網址會卡住逾時，所以 Podcast、YouTube 由 data Action 先抓好。
+- **Google 會擋 fiveminute.brief 從無痕視窗登入**（「無法驗證帳戶屬於您本人」），要用平常已登入的瀏覽器。
+- **瀏覽器同時登入多個 Google 帳號時，Apps Script 的網頁常打不開**，所以網站改成自己畫畫面、用 `fetch` 呼叫 Apps Script。
+- **Gmail 會把同一個對話串裡重複的內容折成「•••」**：每封信尾加了一段看不見、每次不同的字；測試信主旨加時間，各自成一串。
+- **Apps Script 讀不到 HTTP 標頭**，沒辦法驗證 LINE 簽章，所以 LINE webhook 放在 Cloudflare。
+- **LINE 官方帳號預設開著「自動回應訊息」**，要到 LINE Official Account Manager → 回應設定 關掉，不然每則訊息都會多一則罐頭回覆。
+- **Windows 上 bash heredoc 會把中文變亂碼**：寫中文的修改用檔案，再用 `python -X utf8` 執行。

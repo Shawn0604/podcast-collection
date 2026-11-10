@@ -1,0 +1,102 @@
+# 信件
+
+← 回到 [總覽](../README.md)
+
+每天的信由 GitHub Actions 寄（[.github/workflows/mail.yml](../.github/workflows/mail.yml) 執行 [tool/send_mail.js](../tool/send_mail.js)），用 fiveminute.brief 的 Gmail 應用程式密碼走 SMTP。確認信、歡迎信、修改喜好連結信由 Apps Script 寄（見 [apps-script/README.md](../apps-script/README.md)）。
+
+## 什麼時候寄
+
+```mermaid
+flowchart LR
+    R["routine 推<br/>issues/DATE/sections.json"] -->|"push 立刻觸發"| M["mail.yml（live）"]
+    C["台北 09:30 排程"] -->|"備援"| M
+    H["手動 Run workflow"] -->|"預設 test"| M
+    M --> S["send_mail.js"]
+    S -->|"api: subscribers"| AS["Apps Script"]
+    S -->|"每人一封"| U(["訂閱者"])
+    S -->|"api: sent"| AS
+```
+
+| 模式 | 寄給誰 | 什麼時候 |
+|---|---|---|
+| **live** | 所有 `active` 而且今天還沒寄過（`last_sent` 不是今天）的訂閱者 | push 觸發、09:30 備援、手動選 live |
+| **test** | 只寄給 ADMIN（shawn901011@gmail.com），主旨前面加「[測試 HH:MM]」，不回寫 `last_sent` | 手動 Run workflow 的預設 |
+
+- live 只寄「今天」這一期（`sections.json` 的 `date` 要等於今天），避免手動重跑時把舊的一期寄出去。
+- 每寄出 20 封就回寫一次 `last_sent`，中途失敗重跑時不會重複寄。
+- 只用 LINE 訂閱的人（試算表 `email` 是 `line:U…`）不寄信，只推 LINE 卡片；有綁 LINE 的 Email 訂閱者，寄信成功後再推一張卡片。見 [line.md](line.md)。
+- 碰到 Gmail 寄信上限就停，剩下的人下次重跑補寄。
+
+## 一封信怎麼組成
+
+routine 只寫一次內容，按區塊存在 `sections.json`；`assemble()` 依每個人勾選的區塊組出不同的信。
+
+```mermaid
+flowchart TB
+    subgraph J["issues/DATE/sections.json"]
+        T0["takeaways 今天要記住的 3 件事"]
+        S1["markets 市場數字"]
+        S2["macro 經濟與利率"]
+        S3["tw 台股與半導體"]
+        S4["ai AI 與科技產業"]
+        S5["podcasts Podcast 精選"]
+        S6["calendar 接下來要看"]
+        EP["episodes、topics<br/>（你追的更新）"]
+    end
+    A["訂閱者 A：勾全部"] --- MA["刊頭＋3 件事＋6 個區塊＋頁尾"]
+    B["訂閱者 B：勾台股、Podcast、追 All-In"] --- MB["刊頭＋3 件事＋你追的更新＋台股＋Podcast＋頁尾"]
+    T0 --> MA & MB
+    S1 & S2 & S3 & S4 & S5 & S6 --> MA
+    S3 & S5 & EP --> MB
+```
+
+由上到下：
+
+| 部分 | 內容 |
+|---|---|
+| 收件匣預覽文字 | 看不見的一段，Gmail 會在主旨下面顯示「3 件事」 |
+| 刊頭 | logo＋「早上五分鐘」，右邊「11 月 10 日・週二」，下面一條細線 |
+| 資訊列 | 「9 則・約 3 分鐘・你追的 N 項有更新　在網頁上看 →」、本期區塊列表 |
+| 今天要記住的 3 件事 | 鮭魚粉底框，每件句尾「來源 →」 |
+| 你追的更新 | 讀者勾的 Podcast、YouTube、球隊、主題有新內容時才出現（`tool/follow_block.js`） |
+| 各區塊 | 區塊標題＋每則：類型｜來源｜長度、標題（可點）、摘要、「值得點嗎：」、「閱讀原文 →」按鈕 |
+| 評分 | 「今天這期對你有用嗎？」👍 有用／👎 普通 → 網站記錄並可留一句意見 |
+| 頁尾 | 「覺得不錯？把你的推薦連結傳給朋友訂閱」、免責聲明、修改喜好或取消訂閱、過去各期 |
+
+## 外觀
+
+參考 Morning Brew、1440、FT 等成熟日報：白底、黑字，只有能點的地方有顏色。**綠色只出現在 logo 圖上。**
+
+| 用途 | 顏色 |
+|---|---|
+| 內文 | 暖灰黑 `#33302E` |
+| 說明文字 | 暖灰 `#66605C` |
+| 分隔線 | `#E6D9CE` |
+| 連結、按鈕、標題底線與箭頭 | 酒紅 `#990F3D`（白底對比 9:1，夠暗，不會被當成台股的漲跌紅） |
+| 3 件事底框 | 鮭魚粉 `#FFF1E5` |
+
+**每則標題**是暖灰黑粗體，加酒紅底線和「→」，讓讀者知道可以點。
+
+routine 寫的 `sections.json` 仍照 `check_digest.js` 的規定用葉綠色（`#3F8F12`）連結和墨綠框線；**組信時 `neutral()` 把它們全部換成上面的配色**。所以改信件外觀只要改 `send_mail.js`，不用改 routine，也不用動已經寫好的舊期。Apps Script 的 `Code.gs` 有一份相同的 `neutral()`／`masthead()`（確認信、歡迎信用）。
+
+## Gmail 相關的細節
+
+| 問題 | 做法 |
+|---|---|
+| Gmail 把同一個對話串裡重複的內容折成「•••」 | 每封信最後加一段看不見、每次不同的字（`send()` 的 `unique()`）；測試信主旨加時間，各自成一串 |
+| 信太長會被 Gmail 截斷（約 102KB） | 一封約 15–40KB；`check_digest.js` 在各區塊 HTML 超過 80KB 時擋下 |
+| 退訂 | 每封信帶 `List-Unsubscribe` 標頭（指向修改喜好頁），Gmail 會在上方顯示「取消訂閱」 |
+| 分類 | 目前會進 Gmail 的「更新」分頁；讀者把信拖到「主要」一次，之後就會留在主要 |
+| 純文字版 | 每封信同時附純文字版（`sections.json` 的 `text`） |
+
+## 測試信
+
+1. GitHub → Actions → **mail** → Run workflow。
+2. `mode` 留 **test**；`issue` 可以指定某一期（例如 `issues/2026-11-10`），留空就是今天。
+3. ADMIN 會收到「[測試 HH:MM] 📬 …」，內容照 ADMIN 在試算表裡勾的區塊、帶 ADMIN 自己的推薦連結。ADMIN 有綁 LINE 的話也會收到卡片。
+
+本機只想看樣子、不寄信：
+
+```bash
+node -e "const {assemble,KEYS}=require('./tool/send_mail.js');require('fs').writeFileSync('preview.html','<meta charset=utf-8>'+assemble(require('./issues/2026-11-10/sections.json'),KEYS,'tok',{ref:'abcd1234'}).html)"
+```
