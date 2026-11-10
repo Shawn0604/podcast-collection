@@ -41,14 +41,19 @@ async function latestCard() {
 async function follow(env, ev, uid) {
   const r = await app(env, { api: 'lineFollow', userId: uid });
   if (!r.ok) { await reply(env, ev.replyToken, r.msg || '訂閱失敗，請稍後再試，或到 ' + SITE + ' 用 Email 訂閱。'); return; }
-  const tail = r.manage ? '\n\n不想收了傳「取消」。調整設定：' + r.manage : '';
+  const tail = '\n\n用下面的選單可以看今天這期、過去各期，或調整設定。';
   const card = r.already ? null : await latestCard();
   await reply(env, ev.replyToken, r.msg + tail, card ? '先看看最近一期 👇' : null, card);
 }
 
-const HELP = '這裡是早上五分鐘，週一到週五早上 9 點前送上當天要記住的 3 件事。\n'
-  + '・傳「訂閱」開始收\n・傳「取消」停止\n・傳「最新」看最近一期\n'
-  + '已經用 Email 訂閱的話，在「你的訂閱」頁打開「LINE 通知」就能綁定。';
+const HELP = '早上五分鐘：週一到週五早上 9 點前，在這裡收到當天要記住的 3 件事。\n\n'
+  + '用下面的選單最方便：\n'
+  + '・今天這期：最近一期的重點，可以看全文、下載 PDF\n'
+  + '・過去各期：以前的每一期\n'
+  + '・分享給朋友：把訂閱連結傳給家人朋友\n'
+  + '・我的設定：調整要看的內容、停止訂閱\n\n'
+  + '也可以直接打字：「最新」「訂閱」「取消」。\n'
+  + '想用 Email 收（內容比較完整）：' + SITE;
 
 async function handle(env, ev) {
   const uid = ev.source && ev.source.userId;
@@ -63,7 +68,14 @@ async function handle(env, ev) {
     await reply(env, ev.replyToken, r.msg || (r.ok ? '綁定好了！' : '綁定失敗，請稍後再試。'));
   } else if (/^(訂閱|開始|subscribe)$/i.test(t)) {
     await follow(env, ev, uid);
-  } else if (/^(最新|今天|今日)$/.test(t)) {
+  } else if (/^(設定|我的設定|修改|喜好)$/.test(t)) {
+    const r = await app(env, { api: 'lineManage', userId: uid });
+    await reply(env, ev.replyToken, r.ok
+      ? '這是你的設定頁' + (r.email ? '（' + r.email + '）' : '') + '，可以調整要看的內容、開關 LINE 通知或停止訂閱：\n' + r.manage
+      : (r.msg || '找不到你的訂閱。'));
+  } else if (/^(怎麼用|說明|幫助|help|\?|？)$/i.test(t)) {
+    await reply(env, ev.replyToken, HELP);
+  } else if (/^(最新|今天|今日|今天這期)$/.test(t)) {
     const card = await latestCard();
     await reply(env, ev.replyToken, card || '還沒有可以看的一期。');
   } else if (/^(取消|取消訂閱|取消通知|取消 LINE 通知|停止)$/i.test(t)) {

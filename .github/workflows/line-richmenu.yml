@@ -1,0 +1,38 @@
+# LINE 官方帳號的圖文選單（聊天室下方的按鈕）：畫圖（tool/line_richmenu.py）→ 上傳並設成預設（tool/line_richmenu.js）。
+# 改了這兩個檔、或在 Actions 頁手動按「Run workflow」時執行。需要 repo secret：LINE_CHANNEL_ACCESS_TOKEN。
+name: line rich menu
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tool/line_richmenu.py
+      - tool/line_richmenu.js
+      - .github/workflows/line-richmenu.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  richmenu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Draw menu
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk >/dev/null
+          pip install -q pillow
+          python3 tool/line_richmenu.py richmenu.png
+      - name: Upload to LINE
+        run: node tool/line_richmenu.js richmenu.png
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: richmenu
+          path: richmenu.png

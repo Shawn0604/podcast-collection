@@ -122,6 +122,13 @@ function lineUnbind(userId) {
 // 只用 LINE 訂閱的人（沒有 Email）：email 欄存「line:LINE userId」，其他欄位和 Email 訂閱者一樣
 const LINE_PREFIX = 'line:';
 function isLineOnly(r) { return String(r.email || '').toLowerCase().indexOf(LINE_PREFIX) === 0; }
+// 選單「我的設定」：這個 LINE 帳號目前的訂閱（有綁 Email 的優先），回修改喜好的連結
+function lineManage(userId) {
+  const mine = rows().filter(x => x.line === userId && x.status === 'active');
+  const r = mine.find(x => !isLineOnly(x)) || mine[0];
+  if (!r) return { ok: false, msg: '你目前沒有訂閱。傳「訂閱」就能開始收。' };
+  return { ok: true, manage: manageUrl(r.token), email: isLineOnly(r) ? '' : String(r.email) };
+}
 // 加官方帳號好友（或傳「訂閱」）＝ 用 LINE 訂閱：不用確認信，直接生效，收「每天精選」全部區塊
 function lineFollow(userId) {
   if (!/^U[0-9a-f]{32}$/.test(String(userId || ''))) return { ok: false, msg: '無法辨識 LINE 帳號。' };
@@ -397,11 +404,13 @@ function doPost(e) {
       case 'sent':
       case 'lineBind':
       case 'lineUnbind':
-      case 'lineFollow': {
+      case 'lineFollow':
+      case 'lineManage': {
         const key = props().getProperty('SEND_API_KEY');
         if (!key || p.key !== key) return out({ ok: false, error: 'unauthorized' });
         if (p.api === 'lineBind') return out(lineBind(p.code, p.userId));
         if (p.api === 'lineUnbind') return out(lineUnbind(p.userId));
+        if (p.api === 'lineManage') return out(lineManage(p.userId));
         if (p.api === 'lineFollow') { const r = lineFollow(p.userId); if (r.token) r.manage = manageUrl(r.token); delete r.token; return out(r); }
         return out(p.api === 'subscribers' ? apiSubscribers() : apiSent(p));
       }
