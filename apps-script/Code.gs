@@ -12,7 +12,7 @@ const TZ = 'Asia/Taipei';
 const ADMIN = 'shawn901011@gmail.com';
 const SHEET = '訂閱者';
 // ref：這個人的推薦碼（8 碼，和 token 分開，分享出去也改不到設定）；referred_by：誰推薦他來的（對方的 ref）
-const COLS = ['email', 'sections', 'token', 'status', 'created', 'updated', 'last_sent', 'ref', 'referred_by'];
+const COLS = ['email', 'sections', 'token', 'status', 'created', 'updated', 'last_sent', 'ref', 'referred_by', 'line'];
 // 訂閱者可勾選的區塊；key 與 routine/prompt.txt 第 3 節一致。takeaways 每個人都會收到。
 const SECTIONS = [
   { key: 'markets', label: '市場數字', desc: '美股、美債、VIX、油價、台幣與澳幣，附一年前比較' },
@@ -88,6 +88,39 @@ function refOf(r) {
   s.getRange(r.row, COLS.indexOf('ref') + 1).setValue(r.ref);
   return r.ref;
 }
+// 試算表第一列的欄名補齊（加新欄位後，舊試算表要補上）
+function ensureHeader() {
+  const s = sheet();
+  if (s.getRange(1, COLS.length).getValue() === '') s.getRange(1, 1, 1, COLS.length).setValues([COLS]);
+}
+// LINE 綁定碼：由 token 算出來（不洩漏 token，也不用另外存）。讀者在 LINE 傳「綁定 xxxxxxxx」給官方帳號
+function lineCode(token) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'line:' + token)
+    .slice(0, 4).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+}
+// Cloudflare 的 LINE webhook 呼叫（帶 SEND_API_KEY）：綁定碼 → 記下 LINE userId
+function lineBind(code, userId) {
+  if (!/^[0-9a-f]{8}$/.test(String(code || '')) || !/^U[0-9a-f]{32}$/.test(String(userId || ''))) return { ok: false, msg: '綁定碼不對。' };
+  const r = rows().find(x => x.token && x.status !== 'unsubscribed' && lineCode(x.token) === code);
+  if (!r) return { ok: false, msg: '找不到這個綁定碼，請到「你的訂閱」頁重新按「用 LINE 綁定」。' };
+  ensureHeader();
+  update(r, { line: userId });
+  return { ok: true, msg: '綁定好了！之後每天早上除了 Email，也會在 LINE 收到這一期。' };
+}
+// 封鎖官方帳號或傳「取消」：這個 LINE 帳號綁的訂閱全部解除
+function lineUnbind(userId) {
+  let n = 0;
+  rows().filter(x => x.line === userId).forEach(x => { update(x, { line: '' }); n++; });
+  return { ok: true, n, msg: n ? '已取消 LINE 通知，Email 照常寄。想再收到，到「你的訂閱」頁重新綁定。' : '這個 LINE 帳號沒有綁定訂閱。' };
+}
+// 「你的訂閱」頁取消勾選 LINE 通知
+function lineOff(token) {
+  const r = findRow('token', token);
+  if (!r) return { ok: false, msg: '連結已失效。' };
+  update(r, { line: '' });
+  return { ok: true, msg: '已取消 LINE 通知，Email 照常寄。' };
+}
+
 // 有幾個朋友透過這個推薦碼訂閱（確認過、還在訂閱的）
 function refCount(ref, all) { return (all || rows()).filter(x => x.referred_by === ref && x.status === 'active').length; }
 
@@ -136,6 +169,7 @@ function pageState(p) {
   } else st.mode = 'manage';
   st.token = r.token; st.email = r.email; st.keys = r.keys; st.status = r.status;
   st.ref = refOf(r); st.refCount = refCount(st.ref);
+  st.line = !!r.line; st.lineCode = lineCode(r.token);
   return st;
 }
 
@@ -307,7 +341,8 @@ function unsubscribe(token) {
 // ===== JSON API（doPost） =====
 // 網頁（site/index.html）：{ api: 'page', t | confirm | rate+d+t } 取得畫面狀態；subscribe、savePrefs、unsubscribe、comment、issue、archive
 // GitHub Actions（tool/send_mail.js）：{ key, api: 'subscribers' } 有效訂閱者；{ key, api: 'sent', date, emails } 回寫 last_sent
-// 這兩個要帶 key（放在 POST 內文，不放網址），和指令碼屬性 SEND_API_KEY 相同。
+// Cloudflare 的 LINE webhook（functions/line/webhook.js）：{ key, api: 'lineBind', code, userId }、{ key, api: 'lineUnbind', userId }
+// 這幾個要帶 key（放在 POST 內文，不放網址），和指令碼屬性 SEND_API_KEY 相同。
 function doPost(e) {
   const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
   let p;
@@ -316,18 +351,23 @@ function doPost(e) {
     switch (p.api) {
       case 'page': {
         const st = pageState(p);
-        return out({ ok: true, mode: st.mode, token: st.token, email: st.email, keys: st.keys, status: st.status, rating: st.rating, date: st.date, ref: st.ref || '', refCount: st.refCount || 0 });
+        return out({ ok: true, mode: st.mode, token: st.token, email: st.email, keys: st.keys, status: st.status, rating: st.rating, date: st.date, ref: st.ref || '', refCount: st.refCount || 0, line: !!st.line, lineCode: st.lineCode || '' });
       }
       case 'subscribe': return out(subscribe(p.email, p.keys, p.wish, p.ref));
       case 'savePrefs': return out(savePrefs(p.token, p.keys, p.wish));
       case 'unsubscribe': return out(unsubscribe(p.token));
+      case 'lineOff': return out(lineOff(p.token));
       case 'comment': return out(saveComment(p.token, p.date, p.text));
       case 'issue': return out(issueData(p.date));
       case 'archive': return out(archiveData());
       case 'subscribers':
-      case 'sent': {
+      case 'sent':
+      case 'lineBind':
+      case 'lineUnbind': {
         const key = props().getProperty('SEND_API_KEY');
         if (!key || p.key !== key) return out({ ok: false, error: 'unauthorized' });
+        if (p.api === 'lineBind') return out(lineBind(p.code, p.userId));
+        if (p.api === 'lineUnbind') return out(lineUnbind(p.userId));
         return out(p.api === 'subscribers' ? apiSubscribers() : apiSent(p));
       }
     }
@@ -340,7 +380,7 @@ function doPost(e) {
 
 function apiSubscribers() {
   return { ok: true, subscribers: rows().filter(r => r.status === 'active').map(r => ({
-    email: String(r.email).trim().toLowerCase(), keys: r.keys, token: r.token, last_sent: r.last_sent ? cellDate(r.last_sent) : '', ref: refOf(r) })) };
+    email: String(r.email).trim().toLowerCase(), keys: r.keys, token: r.token, last_sent: r.last_sent ? cellDate(r.last_sent) : '', ref: refOf(r), line: String(r.line || '') })) };
 }
 
 function apiSent(p) {

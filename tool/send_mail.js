@@ -153,6 +153,48 @@ async function fail(d, msg) {
   process.exitCode = 1;
 }
 
+// ===== LINE 通知 =====
+// 有綁定 LINE 的訂閱者（試算表 line 欄 = LINE userId），寄信成功後再推一張卡片：今天 3 件事＋「看全文」「下載 PDF」。
+// LINE 機器人不能傳 PDF 檔，所以用按鈕連到網站上的 PDF（tool/build_pdf.js 部署時做好）。
+// 需要 GitHub secret LINE_CHANNEL_ACCESS_TOKEN；沒有就不推。免費方案每月訊息數有限，超過時 LINE 會回錯誤，記在失敗通知裡。
+function lineMessage(j) {
+  const wd = '日一二三四五六'[weekday(j.date)];
+  const items = String((j.text && j.text.takeaways) || '').split('\n')
+    .map(t => t.replace(/\s*https?:\/\/\S+/g, '').trim()).filter(Boolean).slice(0, 3);
+  const page = PUBLIC_URL + '/issues/' + j.date + '/';
+  const C = { ink: '#33302E', sub: '#66605C', red: '#990F3D', box: '#FFF1E5' };
+  const txt = (text, o) => Object.assign({ type: 'text', text, wrap: true, color: C.ink, size: 'sm' }, o || {});
+  return {
+    type: 'flex',
+    altText: String(j.subject || '早上五分鐘').replace(/^📬\s*/, ''),
+    contents: {
+      type: 'bubble', size: 'mega',
+      header: { type: 'box', layout: 'horizontal', paddingBottom: '8px', contents: [
+        txt('早上五分鐘', { weight: 'bold', size: 'md', flex: 0 }),
+        txt(Number(j.date.slice(5, 7)) + ' 月 ' + Number(j.date.slice(8, 10)) + ' 日・週' + wd, { size: 'xs', color: C.sub, align: 'end', gravity: 'center' }),
+      ] },
+      body: { type: 'box', layout: 'vertical', spacing: 'md', backgroundColor: C.box, cornerRadius: '8px', margin: 'none', paddingAll: '14px', contents:
+        [txt('今天要記住的 3 件事', { weight: 'bold', size: 'xs', color: C.sub })]
+          .concat(items.map((t, i) => ({ type: 'box', layout: 'horizontal', spacing: 'sm', contents: [
+            txt(String(i + 1), { weight: 'bold', flex: 0 }), txt(t) ] }))) },
+      footer: { type: 'box', layout: 'horizontal', spacing: 'sm', contents: [
+        { type: 'button', style: 'primary', color: C.red, height: 'sm', action: { type: 'uri', label: '看全文', uri: page } },
+        { type: 'button', style: 'secondary', height: 'sm', action: { type: 'uri', label: '下載 PDF', uri: page + 'fiveminute-' + j.date + '.pdf' } },
+      ] },
+    },
+  };
+}
+async function linePush(to, j) {
+  if (!env.LINE_CHANNEL_ACCESS_TOKEN || !to) return false;
+  const r = await fetch('https://api.line.me/v2/bot/message/push', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.LINE_CHANNEL_ACCESS_TOKEN },
+    body: JSON.stringify({ to, messages: [lineMessage(j)] }),
+  });
+  if (!r.ok) throw new Error('LINE ' + r.status + ' ' + (await r.text()).slice(0, 200));
+  return true;
+}
+
 async function main() {
   const d = today();
   const dir = env.ISSUE || 'issues/' + d;
@@ -174,6 +216,10 @@ async function main() {
     const m = assemble(j, me ? me.keys : ALL_KEYS, me ? me.token : '', { ref: me ? me.ref : '' });
     await send(ADMIN, '[測試 ' + new Date().toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false }) + '] ' + j.subject, m.text, m.html, me ? manageUrl(me.token) : null);
     console.log('測試信已寄給 ' + ADMIN + '（' + file + '）');
+    if (me && me.line) {
+      try { if (await linePush(me.line, j)) console.log('LINE 測試訊息已推送'); else console.log('沒有 LINE_CHANNEL_ACCESS_TOKEN，沒推 LINE'); }
+      catch (e) { console.warn('LINE 推送失敗：' + e.message); }
+    }
     return;
   }
 
@@ -184,7 +230,7 @@ async function main() {
   console.log('訂閱者 ' + subs.length + ' 人，今天還沒寄的 ' + todo.length + ' 人');
 
   const errors = [];
-  let pending = [], sent = 0;
+  let pending = [], sent = 0, lineSent = 0;
   const flush = async () => {
     if (!pending.length) return;
     try { await api({ api: 'sent', date: j.date, emails: pending }); }
@@ -198,6 +244,10 @@ async function main() {
       await send(r.email, j.subject, m.text, m.html, manageUrl(r.token));
       pending.push(r.email);
       sent++;
+      if (r.line) {
+        try { if (await linePush(r.line, j)) lineSent++; }
+        catch (e) { errors.push(r.email + ' 的 LINE 通知：' + e.message); }
+      }
       if (pending.length >= SENT_BATCH) await flush();
     } catch (e) {
       errors.push(r.email + '：' + e.message);
@@ -206,11 +256,11 @@ async function main() {
     }
   }
   await flush();
-  console.log('寄出 ' + sent + ' 封');
+  console.log('寄出 ' + sent + ' 封，LINE ' + lineSent + ' 則');
   if (errors.length) await fail(d, '寄出 ' + sent + ' 封，有 ' + errors.length + ' 個問題：\n' + errors.join('\n'));
 }
 
-module.exports = { assemble, KEYS };
+module.exports = { assemble, KEYS, lineMessage };
 
 if (require.main === module) {
   main()

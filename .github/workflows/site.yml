@@ -12,6 +12,7 @@ on:
       - issues/*/sections.json
       - tool/build_site.js
       - tool/build_pdf.js
+      - functions/**
       - tool/og_image.py
       - tool/send_mail.js
       - tool/follow_block.js
@@ -29,6 +30,8 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      HAS_LINE: ${{ secrets.LINE_CHANNEL_SECRET != '' && 'yes' || 'no' }}
     steps:
       - uses: actions/checkout@v4
       # 只上傳網頁檔，README.md 不放到網站上
@@ -43,7 +46,27 @@ jobs:
           # 每期一份手機尺寸的 PDF（Chrome 列印，用上面裝的思源黑體）。做不成的那幾期就不放下載按鈕
           node tool/build_pdf.js _site || echo "PDF 沒做成"
           node tool/build_site.js _site
+          # LINE 官方帳號的 ID（@xxx），訂閱頁的「用 LINE 綁定」按鈕要用。沒設 LINE secret 就不做，網頁也不顯示 LINE 選項
+          if [ -n "$LINE_TOKEN" ]; then
+            curl -sf -H "Authorization: Bearer $LINE_TOKEN" https://api.line.me/v2/bot/info | jq '{basicId, displayName}' > _site/line.json || rm -f _site/line.json
+            cat _site/line.json || true
+          fi
           ls -la _site
+        env:
+          LINE_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+      # LINE webhook（functions/line/webhook.js）要用的金鑰寫進 Cloudflare Pages。沒設 LINE secret 就跳過
+      - name: Pages secrets for LINE webhook
+        if: ${{ env.HAS_LINE == 'yes' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          LINE_CHANNEL_SECRET: ${{ secrets.LINE_CHANNEL_SECRET }}
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          SEND_API_KEY: ${{ secrets.SEND_API_KEY }}
+        run: |
+          node -e 'const e=process.env;require("fs").writeFileSync("/tmp/line-secrets.json",JSON.stringify({LINE_CHANNEL_SECRET:e.LINE_CHANNEL_SECRET,LINE_CHANNEL_ACCESS_TOKEN:e.LINE_CHANNEL_ACCESS_TOKEN,SEND_API_KEY:e.SEND_API_KEY}))'
+          npx -y wrangler@3 pages secret bulk /tmp/line-secrets.json --project-name=fiveminute
+          rm -f /tmp/line-secrets.json
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:

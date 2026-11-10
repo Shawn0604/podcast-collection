@@ -557,15 +557,47 @@ async function renderManage(st) {
     + '<textarea id="wish" rows="2" maxlength="500" placeholder="寫下頻道、Podcast、球隊或主題的名字，我們會看看能不能加。"></textarea>'
     + '<div class="row" id="saverow"><button class="btn primary" id="go">儲存</button>'
     + (st.status !== 'unsubscribed' ? '<span style="flex:1"></span><button class="btn text" id="unsub">取消訂閱</button>' : '') + '</div>'
-    + '<div class="msg" id="msg"></div></div></div>' + refCard(st) + '</div>' + FOOT;
+    + '<div class="msg" id="msg"></div></div></div><div id="linecard"></div>' + refCard(st) + '</div>' + FOOT;
   const go = document.getElementById('go');
   const save = () => run({ api: 'savePrefs', token: st.token, keys: picked(), wish: document.getElementById('wish').value }, go, document.getElementById('msg'));
   bindRefCard(st);
+  lineCard(st);
   const upd = dock('儲存', save, [document.getElementById('saverow')]);
   bindPicker(upd); upd();
   go.onclick = save;
   const un = document.getElementById('unsub');
   if (un) un.onclick = () => { if (confirm('確定要取消訂閱嗎？')) run({ api: 'unsubscribe', token: st.token }, un, document.getElementById('msg')); };
+}
+
+// LINE 通知：勾選後用 LINE 綁定（傳「綁定 xxxxxxxx」給官方帳號，functions/line/webhook.js 收到後記下）。
+// /line.json（部署時從 LINE 讀的官方帳號 ID）不存在就表示還沒設定 LINE，不顯示這張卡片。
+async function lineCard(st) {
+  const box = document.getElementById('linecard');
+  if (!box || st.status === 'unsubscribed' || !st.lineCode) return;
+  let info = null;
+  try { const r = await fetch('/line.json', { cache: 'no-cache' }); if (r.ok) info = await r.json(); } catch (e) {}
+  if (!info || !info.basicId) return;
+  const msgText = '綁定 ' + st.lineCode;
+  const link = 'https://line.me/R/oaMessage/' + encodeURIComponent(info.basicId) + '/?' + encodeURIComponent(msgText);
+  const steps = '<div style="margin-top:14px;padding:16px 18px;border-radius:16px;background:rgba(127,127,127,.08)">'
+    + '<p style="margin:0 0 12px">按下面的按鈕會打開 LINE，訊息已經幫你打好，直接送出就綁定好了。</p>'
+    + '<a class="btn primary" href="' + esc(link) + '" target="_blank" rel="noopener">用 LINE 綁定</a>'
+    + '<p class="muted" style="margin:12px 0 0;font-size:14px">在電腦上看的話：用手機 LINE 加好友 <b>' + esc(info.basicId) + '</b>，再傳「' + esc(msgText) + '」。送出後<a href="" onclick="location.reload();return false">重新整理這頁</a>就會看到已綁定。</p></div>';
+  const done = '<div class="msg ok" style="display:block;text-align:left;margin-top:14px">已綁定 LINE。每天早上會在 LINE 收到這一期的重點，可以直接看全文或下載 PDF。</div>';
+  box.innerHTML = '<div class="glass picker rise d2" style="margin-top:16px">'
+    + '<label class="opt' + (st.line ? ' on' : '') + '"><div><b>LINE 通知</b><span>每天早上也在 LINE 收到這期的 3 件事，可以直接看全文或下載 PDF 轉給家人。</span></div>'
+    + '<input type="checkbox" class="sw" id="lineon"' + (st.line ? ' checked' : '') + '></label>'
+    + '<div id="linebox">' + (st.line ? done : '') + '</div></div>';
+  const cb = document.getElementById('lineon'), lb = document.getElementById('linebox');
+  cb.onchange = async () => {
+    cb.closest('label').classList.toggle('on', cb.checked);
+    if (cb.checked) { lb.innerHTML = st.line ? done : steps; return; }
+    if (!st.line) { lb.innerHTML = ''; return; }
+    if (!confirm('確定不要 LINE 通知了嗎？Email 會照常寄。')) { cb.checked = true; cb.closest('label').classList.add('on'); return; }
+    const r = await api({ api: 'lineOff', token: st.token });
+    toast(r.msg || (r.ok ? '已取消 LINE 通知' : '出了點問題'), r.ok);
+    if (r.ok) { st.line = false; lb.innerHTML = ''; } else { cb.checked = true; cb.closest('label').classList.add('on'); }
+  };
 }
 
 // 推薦給朋友：你的推薦連結和已經推薦了幾位（確認過、還在訂閱的）

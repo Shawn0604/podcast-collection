@@ -3,6 +3,7 @@
 # - 台北 09:30 的排程是備援：push 觸發沒跑或中途失敗時補寄；今天的檔案不存在就寄失敗通知。已寄過的人不會重複收到。
 # - 手動：Actions → mail → Run workflow。預設只寄測試信給 ADMIN；mode 選 live 才會寄給所有訂閱者。
 # 需要 repo secrets：GMAIL_USER、GMAIL_APP_PASSWORD、SEND_API_KEY（與 Apps Script 指令碼屬性相同）。
+# 選用：LINE_CHANNEL_ACCESS_TOKEN（有綁定 LINE 的訂閱者，寄信後再推一張卡片）。
 name: mail
 
 on:
@@ -52,3 +53,4 @@ jobs:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           SEND_API_KEY: ${{ secrets.SEND_API_KEY }}
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}

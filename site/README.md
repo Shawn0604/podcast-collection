@@ -37,6 +37,10 @@ flowchart LR
 - 每期頁面下方有上一期／下一期。部署時 `tool/og_image.py`（Pillow＋思源黑體）先畫好每期的分享預覽圖 `/issues/日期/og.png`，`build_site.js` 看到就放進 `og:image`；做不成就用 `icons/social-green-1024.png`。
 - 推薦朋友：每位訂閱者在試算表有 `ref`（8 碼推薦碼，和 token 分開）和 `referred_by`。`/?ref=推薦碼` 會記在瀏覽器（localStorage `fm_ref`），訂閱時一起送出；Apps Script 只接受存在、而且不是自己的推薦碼。「你的訂閱」頁顯示推薦連結和已確認的推薦人數；每日信頁尾的連結也是讀者自己的推薦連結。
 - 每期頁面有「下載 PDF」：部署時 `tool/build_pdf.js` 用 Chrome 把每期印成手機尺寸的 PDF（`/issues/日期/fiveminute-日期.pdf`），方便用 LINE 傳給家人。做不成的那期就不放按鈕。
+- LINE 通知：「你的訂閱」頁勾「LINE 通知」→ 按「用 LINE 綁定」，LINE 帶好訊息「綁定 xxxxxxxx」（由 token 算出的 8 碼）送給官方帳號 → `functions/line/webhook.js`（Cloudflare Pages Function，驗 LINE 簽章）請 Apps Script `lineBind` 把 LINE userId 寫進試算表 `line` 欄。傳「取消」或封鎖官方帳號就解除。每天寄信成功後 `tool/send_mail.js` 推一張卡片（3 件事＋看全文＋下載 PDF）。
+  - 需要 GitHub secrets：`LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN`（LINE Developers → 你的 Messaging API channel）。部署時寫進 Pages secrets，並產生 `/line.json`（官方帳號 ID）；沒有 `/line.json` 網頁就不顯示 LINE 選項。
+  - LINE 後台要設 Webhook URL `https://fiveminute-5hu.pages.dev/line/webhook`、開啟 Use webhook、關掉自動回應訊息。
+  - 免費方案每月推播訊息數有限（台灣輕用量方案 200 則），超過會寫進寄信失敗通知。
 - `site.webmanifest`：手機「加到主畫面」時的名稱、圖示和顏色。
 - 舊網址 `/?issue=日期`（信裡的「在網頁上看」）會先找 `/issues/日期/issue.json`，有就轉到靜態頁，沒有才問 Apps Script。
 - `/about`（關於）和 `/privacy`（隱私權）也在 `index.html` 裡，依網址路徑顯示。Cloudflare Pages 找不到檔案時會回傳 `index.html`（因為沒有 404.html），所以這兩個網址可以用。
