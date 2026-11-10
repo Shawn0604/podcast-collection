@@ -775,11 +775,11 @@ function renderAbout() {
 }
 function renderPrivacy() {
   document.title = '隱私權｜早上五分鐘';
-  view.innerHTML = prose('隱私權', '最後更新：2026 年 11 月 10 日', [
-    ['我們存什麼', '你的 Email、勾選的區塊、訂閱狀態和時間、你填的「清單上沒有你想看的」，以及評分和意見。如果你是用朋友的推薦連結訂閱的，也會記下是哪個推薦連結（只用來算推薦人數）。'],
-    ['存在哪裡', '資料存在 Google 試算表，信件由 Gmail 寄出，網站放在 Cloudflare。這些服務會依它們自己的規定處理資料。'],
+  view.innerHTML = prose('隱私權', '最後更新：2026 年 11 月 11 日', [
+    ['我們存什麼', '你的 Email、勾選的區塊、訂閱狀態和時間、你填的「清單上沒有你想看的」，以及評分和意見。如果你是用朋友的推薦連結訂閱的，也會記下是哪個推薦連結（只用來算推薦人數）。有開 LINE 通知的話，會存 LINE 給我們的使用者 ID（一串代碼，看不到你的名字、電話或聊天內容），只用來每天推送這一期。'],
+    ['存在哪裡', '資料存在 Google 試算表，信件由 Gmail 寄出，LINE 通知由 LINE 官方帳號送出，網站放在 Cloudflare。這些服務會依它們自己的規定處理資料。'],
     ['不做什麼', '不賣、不出租、不交給任何人。網站沒有廣告，也沒有放追蹤碼。'],
-    ['怎麼取消或刪除', '每封信最下面都有「取消訂閱」。想把資料完全刪掉，寫信到 <a href="mailto:fiveminute.brief@gmail.com">fiveminute.brief@gmail.com</a>，我們會在 7 天內刪除並回信告訴你。']
+    ['怎麼取消或刪除', '每封信最下面都有「取消訂閱」；LINE 通知可以在「你的訂閱」頁關掉，或在 LINE 傳「取消」、封鎖官方帳號。想把資料完全刪掉，寫信到 <a href="mailto:fiveminute.brief@gmail.com">fiveminute.brief@gmail.com</a>，我們會在 7 天內刪除並回信告訴你。']
   ]) + FOOT;
 }
 
