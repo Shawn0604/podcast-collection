@@ -36,6 +36,7 @@ flowchart LR
 - 部署時 `tool/build_site.js` 會：把每一期做成靜態網頁 `/issues/日期/`（內容和信件一樣，用 `tool/send_mail.js` 的 `assemble`；有自己的標題、摘要、canonical，Google 收錄得到），並產生 `/latest.json`（首頁「今天這期」）、`/archive.json`（過去各期）、`sitemap.xml`、`robots.txt`。repo 是 private，網頁不能直接讀 GitHub，所以在部署時做好。routine 推新一期也會觸發部署。
 - 每期頁面下方有上一期／下一期。部署時 `tool/og_image.py`（Pillow＋思源黑體）先畫好每期的分享預覽圖 `/issues/日期/og.png`，`build_site.js` 看到就放進 `og:image`；做不成就用 `icons/social-green-1024.png`。
 - 推薦朋友：每位訂閱者在試算表有 `ref`（8 碼推薦碼，和 token 分開）和 `referred_by`。`/?ref=推薦碼` 會記在瀏覽器（localStorage `fm_ref`），訂閱時一起送出；Apps Script 只接受存在、而且不是自己的推薦碼。「你的訂閱」頁顯示推薦連結和已確認的推薦人數；每日信頁尾的連結也是讀者自己的推薦連結。
+- 每期頁面有「下載 PDF」：部署時 `tool/build_pdf.js` 用 Chrome 把每期印成手機尺寸的 PDF（`/issues/日期/fiveminute-日期.pdf`），方便用 LINE 傳給家人。做不成的那期就不放按鈕。
 - `site.webmanifest`：手機「加到主畫面」時的名稱、圖示和顏色。
 - 舊網址 `/?issue=日期`（信裡的「在網頁上看」）會先找 `/issues/日期/issue.json`，有就轉到靜態頁，沒有才問 Apps Script。
 - `/about`（關於）和 `/privacy`（隱私權）也在 `index.html` 裡，依網址路徑顯示。Cloudflare Pages 找不到檔案時會回傳 `index.html`（因為沒有 404.html），所以這兩個網址可以用。

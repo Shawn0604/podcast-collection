@@ -2,6 +2,7 @@
 // - 每一期做成靜態網頁 _site/issues/日期/index.html：一點就開、Google 收錄得到、分享時有自己的標題和摘要。
 //   內容和信件相同（用 tool/send_mail.js 的 assemble，只放 core 區塊），外框是 site/index.html；頁面下方有上一期／下一期。
 //   _site/issues/日期/og.png（tool/og_image.py 先做好）存在時，當作分享預覽圖。
+//   _site/issues/日期/fiveminute-日期.pdf（tool/build_pdf.js 先做好）存在時，頁面上放「下載 PDF」。
 // - _site/issues/日期/issue.json：首頁的 ?issue=日期 舊網址用來判斷有沒有靜態頁，有就轉過去。
 // - _site/latest.json（首頁「今天這期」）、_site/archive.json（過去各期）、_site/sitemap.xml、_site/robots.txt。
 'use strict';
@@ -34,7 +35,8 @@ issues.forEach((it, i) => {
   const d = it.date, url = SITE + '/issues/' + d + '/';
   const html = assemble(it.j, KEYS, '', { web: true }).html;
   const near = x => x ? { date: x.date, title: x.title } : null;
-  const data = { date: d, title: it.title, html, newer: near(issues[i - 1]), older: near(issues[i + 1]) };
+  const pdf = fs.existsSync(path.join(OUT, 'issues', d, 'fiveminute-' + d + '.pdf')) ? '/issues/' + d + '/fiveminute-' + d + '.pdf' : '';
+  const data = { date: d, title: it.title, html, newer: near(issues[i - 1]), older: near(issues[i + 1]), pdf };
   const og = fs.existsSync(path.join(OUT, 'issues', d, 'og.png')) ? url + 'og.png' : SITE + '/icons/social-green-1024.png';
 
   let page = tpl;

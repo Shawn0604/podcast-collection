@@ -11,6 +11,7 @@ on:
       - issues/*/summary.json
       - issues/*/sections.json
       - tool/build_site.js
+      - tool/build_pdf.js
       - tool/og_image.py
       - tool/send_mail.js
       - tool/follow_block.js
@@ -39,6 +40,8 @@ jobs:
           # （repo 是 private，網頁不能直接讀 GitHub，所以在部署時做好）
           # 每期的分享預覽圖（Pillow＋思源黑體）。做不成也照常部署，那幾期用預設圖
           (sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk >/dev/null && pip install -q pillow && python3 tool/og_image.py _site) || echo "分享圖沒做成，用預設圖"
+          # 每期一份手機尺寸的 PDF（Chrome 列印，用上面裝的思源黑體）。做不成的那幾期就不放下載按鈕
+          node tool/build_pdf.js _site || echo "PDF 沒做成"
           node tool/build_site.js _site
           ls -la _site
       - name: Deploy to Cloudflare Pages
