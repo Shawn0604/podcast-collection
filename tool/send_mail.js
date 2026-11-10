@@ -47,26 +47,26 @@ function preheader(S) {
 
 // ===== 組信（照搬 Code.gs 的 assemble，加上「你追的更新」） =====
 // opts.web：網頁版（tool/build_site.js 用），不放「在網頁上看」
-// 信件外觀照一般成熟日報：白底、黑字、紅色連結、灰底重點框。綠色只出現在 logo 圖上。
+// 信件外觀照一般成熟日報：白底、暖灰黑字、酒紅連結、鮭魚粉重點框。綠色只出現在 logo 圖上。
 // routine 寫的 sections.json 照 check_digest 用葉綠連結、墨綠框線；顯示時在這裡全部換成黑白灰。
-// 連結、按鈕用紅色（#C8102E，白底對比 5.9:1），其餘黑白灰
-const RED = '#C8102E';
-const NEUTRAL = { '#0F3D2E': '#1A1A1A', '#1F2328': '#1A1A1A', '#3F8F12': RED, '#3E5A4F': '#444444',
-  '#5E7268': '#666666', '#66786F': '#666666', '#6F837A': '#666666', '#8A9A92': '#666666', '#A9B7B0': '#666666', '#E3EAE5': '#E5E5E5' };
+// 連結、按鈕用紅色（#990F3D，白底對比 5.9:1），其餘黑白灰
+const RED = '#990F3D';
+const NEUTRAL = { '#0F3D2E': '#33302E', '#1F2328': '#33302E', '#3F8F12': RED, '#3E5A4F': '#33302E',
+  '#5E7268': '#66605C', '#66786F': '#66605C', '#6F837A': '#66605C', '#8A9A92': '#66605C', '#A9B7B0': '#66605C', '#E3EAE5': '#E6D9CE' };
 const NEUTRAL_RE = new RegExp('((?:color:\\s*|solid\\s+))(' + Object.keys(NEUTRAL).join('|') + ')', 'gi');
 const neutral = h => String(h || '')
-  .replace(/border-left:4px solid #(?:0F3D2E|1F2328|1A1A1A);padding:4px 0 4px 14px;/gi, 'background:#F5F5F5;border-radius:8px;padding:14px 16px;')
-  .replace(/<b style="color:#3F8F12">/gi, '<b style="color:#1A1A1A">')
+  .replace(/border-left:4px solid #(?:0F3D2E|1F2328|1A1A1A);padding:4px 0 4px 14px;/gi, 'background:#FFF1E5;border-radius:8px;padding:14px 16px;')
+  .replace(/<b style="color:#3F8F12">/gi, '<b style="color:#33302E">')
   // 每則大標題：黑色粗體＋紅色底線＋紅色箭頭，一看就知道可以點
   .replace(/(<a\s[^>]*?)font-size:16px;font-weight:700;color:#3F8F12;text-decoration:underline([^>]*>)([\s\S]*?)<\/a>/gi,
-    (m, a, b, t) => a + 'font-size:16px;font-weight:700;color:#1A1A1A;text-decoration:underline;text-decoration-color:' + RED + ';text-underline-offset:3px' + b + t + '<span style="color:' + RED + ';text-decoration:none">&nbsp;→</span></a>')
+    (m, a, b, t) => a + 'font-size:16px;font-weight:700;color:#33302E;text-decoration:underline;text-decoration-color:' + RED + ';text-underline-offset:3px' + b + t + '<span style="color:' + RED + ';text-decoration:none">&nbsp;→</span></a>')
   .replace(NEUTRAL_RE, (m, p, c) => p + NEUTRAL[c.toUpperCase()])
-  .replace(/border:1\.5px solid #C8102E/gi, 'border:1px solid #C8102E');
+  .replace(/border:1\.5px solid #990F3D/gi, 'border:1px solid #990F3D');
 // 刊頭：logo＋刊名，右邊日期，下面一條細線
-const masthead = (base, date, wd) => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #E5E5E5;margin-bottom:14px"><tr>'
+const masthead = (base, date, wd) => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #E6D9CE;margin-bottom:14px"><tr>'
   + '<td style="padding:0 0 12px"><img src="' + base + '/icons/android-chrome-192.png" width="32" height="32" alt="" style="vertical-align:middle;border:0;border-radius:8px">'
-  + '<b style="font-size:18px;color:#1A1A1A;vertical-align:middle;margin-left:10px;letter-spacing:.5px">早上五分鐘</b></td>'
-  + (date ? '<td align="right" style="padding:0 0 12px;font-size:13px;color:#666666;white-space:nowrap">' + Number(date.slice(5, 7)) + ' 月 ' + Number(date.slice(8, 10)) + ' 日・週' + wd + '</td>' : '')
+  + '<b style="font-size:18px;color:#33302E;vertical-align:middle;margin-left:10px;letter-spacing:.5px">早上五分鐘</b></td>'
+  + (date ? '<td align="right" style="padding:0 0 12px;font-size:13px;color:#66605C;white-space:nowrap">' + Number(date.slice(5, 7)) + ' 月 ' + Number(date.slice(8, 10)) + ' 日・週' + wd + '</td>' : '')
   + '</tr></table>';
 
 function assemble(j, keys, token, opts) {
@@ -80,23 +80,23 @@ function assemble(j, keys, token, opts) {
   const issueUrl = PUBLIC_URL + '?issue=' + j.date;
   const url = token ? manageUrl(token) : '';
   const blue = 'color:' + RED + ';text-decoration:underline';
-  const title = s => '<div style="font-size:13px;font-weight:700;color:#444444;border-bottom:2px solid #1F2328;padding-bottom:4px;margin-top:24px">' + esc(S[s.key].title || s.label) + '</div>';
-  const rateBtn = (v, label) => '<a href="' + esc(PUBLIC_URL + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#1A1A1A;border:1px solid #1A1A1A;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
+  const title = s => '<div style="font-size:13px;font-weight:700;color:#33302E;border-bottom:2px solid #1F2328;padding-bottom:4px;margin-top:24px">' + esc(S[s.key].title || s.label) + '</div>';
+  const rateBtn = (v, label) => '<a href="' + esc(PUBLIC_URL + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#33302E;border:1px solid #33302E;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
   const html = neutral('<div style="max-width:600px;margin:0 auto;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#1F2328;font-size:15px;line-height:1.6">'
     + (opts.web ? '' : preheader(S))
     + masthead(PUBLIC_URL, j.date, wd)
-    + '<div style="font-size:12px;color:#666666;letter-spacing:.5px">' + items + ' 則・約 ' + minutes + ' 分鐘'
+    + '<div style="font-size:12px;color:#66605C;letter-spacing:.5px">' + items + ' 則・約 ' + minutes + ' 分鐘'
     + (F ? '・你追的 ' + F.count + ' 項有更新' : '')
     + (opts.web ? '' : '　<a href="' + esc(issueUrl) + '" style="' + blue + ';white-space:nowrap">在網頁上看 →</a>') + '</div>'
-    + '<div style="font-size:12px;color:#666666;margin-top:2px">' + picked.map(s => esc(S[s.key].title || s.label)).join('・') + '</div>'
+    + '<div style="font-size:12px;color:#66605C;margin-top:2px">' + picked.map(s => esc(S[s.key].title || s.label)).join('・') + '</div>'
     + S.takeaways.html
     + (F ? F.html : '')
     + picked.map(s => title(s) + S[s.key].html).join('')
-    + (token ? '<div style="margin-top:28px;padding:12px 0;border-top:1px solid #E5E5E5"><div style="font-size:14px;font-weight:700;margin-bottom:8px">今天這期對你有用嗎？</div>' + rateBtn('up', '👍 有用') + rateBtn('down', '👎 普通') + '</div>' : '')
-    + '<div style="font-size:12px;color:#666666;margin-top:12px">覺得不錯？把 <a href="' + esc(PUBLIC_URL + (opts.ref ? '/?ref=' + opts.ref : '')) + '" style="' + blue + '">' + (opts.ref ? '你的推薦連結' : esc(PUBLIC_URL.replace(/^https?:\/\//, ''))) + '</a> 傳給朋友訂閱。</div>'
-    + '<div style="font-size:11px;color:#666666;margin-top:12px;border-top:1px solid #E5E5E5;padding-top:8px">資訊整理，不是買賣建議。摘要依各來源內容撰寫，細節以原文為準。'
-    + (url ? '<br>你收到這封信是因為訂閱了早上五分鐘。<a href="' + esc(url) + '" style="color:#666666;text-decoration:underline">修改喜好或取消訂閱</a>' : '')
-    + '　<a href="' + esc(PUBLIC_URL + '?archive') + '" style="color:#666666;text-decoration:underline">過去各期</a></div>'
+    + (token ? '<div style="margin-top:28px;padding:12px 0;border-top:1px solid #E6D9CE"><div style="font-size:14px;font-weight:700;margin-bottom:8px">今天這期對你有用嗎？</div>' + rateBtn('up', '👍 有用') + rateBtn('down', '👎 普通') + '</div>' : '')
+    + '<div style="font-size:12px;color:#66605C;margin-top:12px">覺得不錯？把 <a href="' + esc(PUBLIC_URL + (opts.ref ? '/?ref=' + opts.ref : '')) + '" style="' + blue + '">' + (opts.ref ? '你的推薦連結' : esc(PUBLIC_URL.replace(/^https?:\/\//, ''))) + '</a> 傳給朋友訂閱。</div>'
+    + '<div style="font-size:11px;color:#66605C;margin-top:12px;border-top:1px solid #E6D9CE;padding-top:8px">資訊整理，不是買賣建議。摘要依各來源內容撰寫，細節以原文為準。'
+    + (url ? '<br>你收到這封信是因為訂閱了早上五分鐘。<a href="' + esc(url) + '" style="color:#66605C;text-decoration:underline">修改喜好或取消訂閱</a>' : '')
+    + '　<a href="' + esc(PUBLIC_URL + '?archive') + '" style="color:#66605C;text-decoration:underline">過去各期</a></div>'
     + '</div>');
   const text = ['早上五分鐘 ' + j.date + '（' + items + ' 則・約 ' + minutes + ' 分鐘）', '在網頁上看：' + issueUrl, '', T.takeaways || '']
     .concat(F ? [F.text] : [])
