@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-11-09T16:20:06.483Z",
+ "fetched_at": "2026-11-10T01:30:59.254Z",
  "date": "2026-11-10",
  "seed_run": false,
  "active": {
@@ -21,6 +21,26 @@
     "first_seen": "2026-11-09"
    }
   ],
+  "pod:bigtech": [
+   {
+    "id": "pod|pod:bigtech|Jensen and The Honeypot",
+    "title": "Jensen and The Honeypot",
+    "url": "https://www.bigtechnology.com/",
+    "minutes": 27,
+    "published": "2026-11-09T16:58:00.000Z",
+    "first_seen": "2026-11-10"
+   }
+  ],
+  "pod:monetary": [
+   {
+    "id": "pod|pod:monetary|Structural Flows Will Support Stocks Until the U.S. Treasury Crisis in 2027 | Cem Karsan & Noel Smith | Kai Asset Management",
+    "title": "Structural Flows Will Support Stocks Until the U.S. Treasury Crisis in 2027 | Cem Karsan & Noel Smith | Kai Asset Management",
+    "url": "",
+    "minutes": 65,
+    "published": "2026-11-09T23:28:00.000Z",
+    "first_seen": "2026-11-10"
+   }
+  ],
   "pod:a16z": [
    {
     "id": "pod|pod:a16z|Scott Kupor on Building a16z and Rebuilding the Federal Workforce",
@@ -30,26 +50,34 @@
     "published": "2026-11-09T11:00:00.000Z",
     "first_seen": "2026-11-09"
    }
+  ],
+  "pod:tbpn": [
+   {
+    "id": "pod|pod:tbpn|Jensen Huang Admits to Affair With Alleged Chinese Spy | Diet TBPN",
+    "title": "Jensen Huang Admits to Affair With Alleged Chinese Spy | Diet TBPN",
+    "url": "https://share.transistor.fm/s/f0237921",
+    "minutes": 34,
+    "published": "2026-11-09T23:10:42.000Z",
+    "first_seen": "2026-11-10"
+   },
+   {
+    "id": "pod|pod:tbpn|Jensen Secures Top Spot on Naughty List, Rockefeller Christmas Tree Delivered, Timeline in Turmoil | Jonathan Neman, Bryce Strauss, Adam Blake, Adarsh Kulkarni, Josh Payne",
+    "title": "Jensen Secures Top Spot on Naughty List, Rockefeller Christmas Tree Delivered, Timeline in Turmoil | Jonathan Neman, Bryce Strauss, Adam Blake, Adarsh Kulkarni, Josh Payne",
+    "url": "https://share.transistor.fm/s/a7961b2c",
+    "minutes": 128,
+    "published": "2026-11-09T21:49:20.000Z",
+    "first_seen": "2026-11-10"
+   }
   ]
  },
  "youtube": {
-  "yt:shasha77": [
-   {
-    "id": "yt|-D1QbkbOGI0",
-    "title": "美股只能賣不能買！中國為何封殺跨境券商？海外投資的門要關上了嗎？",
-    "url": "https://www.youtube.com/watch?v=-D1QbkbOGI0",
-    "views": "9.1萬",
-    "ago": "5 小時前",
-    "first_seen": "2026-11-09"
-   }
-  ],
   "yt:raydu": [
    {
     "id": "yt|kCglWy6fY5A",
     "title": "這隻影片會讓你的晚餐更好吃!! 洛杉磯的台灣料理顛覆了我的想像...",
     "url": "https://www.youtube.com/watch?v=kCglWy6fY5A",
-    "views": "17萬",
-    "ago": "5 小時前",
+    "views": "27萬",
+    "ago": "15 小時前",
     "first_seen": "2026-11-09"
    }
   ]
@@ -532,6 +560,8 @@
     "home": true,
     "opp": "wsh",
     "opp_name": "Washington Wizards",
+    "us": "68",
+    "them": "58",
     "win": false
    }
   },
@@ -652,9 +682,16 @@
     "home": false,
     "opp": "det",
     "opp_name": "Detroit Pistons",
+    "us": "58",
+    "them": "68",
     "win": false
    }
   }
  },
- "failed": []
+ "failed": [
+  {
+   "key": "yt:shasha77",
+   "error": "頁面裡沒有 ytInitialData（可能被擋）"
+  }
+ ]
 }
