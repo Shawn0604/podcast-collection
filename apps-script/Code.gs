@@ -192,8 +192,8 @@ function issuePage(d) {
 
 function archivePage() {
   const out = archiveData().items.map(i => '<li style="margin:10px 0"><a href="' + esc(webUrl() + '?issue=' + i.date) + '" style="color:#3F8F12;text-decoration:underline">' + esc(i.title) + '</a></li>');
-  return shell('過去各期｜早上五分鐘', '<div style="font-family:-apple-system,\'PingFang TC\',sans-serif;color:#0F3D2E;line-height:1.6">'
-    + '<div style="font-size:13px;font-weight:700;color:#0F3D2E">早上五分鐘</div><h1 style="font-size:22px;margin:6px 0 12px">過去各期</h1>'
+  return shell('過去各期｜早上五分鐘', '<div style="font-family:-apple-system,\'PingFang TC\',sans-serif;color:#1F2328;line-height:1.6">'
+    + '<div style="font-size:13px;font-weight:700;color:#1F2328">早上五分鐘</div><h1 style="font-size:22px;margin:6px 0 12px">過去各期</h1>'
     + (out.length ? '<ul style="padding-left:20px;margin:0">' + out.join('') + '</ul>' : '<p>還沒有存檔。</p>')
     + '<p style="margin-top:20px"><a href="' + esc(webUrl()) + '" style="color:#3F8F12;text-decoration:underline">訂閱 →</a></p></div>');
 }
@@ -445,22 +445,22 @@ function assemble(j, keys, token, opts) {
   const issueUrl = webUrl() + '?issue=' + j.date;
   const url = token ? manageUrl(token) : '';
   const blue = 'color:#3F8F12;text-decoration:underline';
-  const title = s => '<div style="font-size:13px;font-weight:700;color:#3E5A4F;border-bottom:2px solid #0F3D2E;padding-bottom:4px;margin-top:24px">' + esc(S[s.key].title || s.label) + '</div>';
+  const title = s => '<div style="font-size:13px;font-weight:700;color:#444444;border-bottom:2px solid #1F2328;padding-bottom:4px;margin-top:24px">' + esc(S[s.key].title || s.label) + '</div>';
   const rateBtn = (v, label) => '<a href="' + esc(webUrl() + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#3F8F12;border:1.5px solid #3F8F12;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
-  const html = '<div style="max-width:600px;margin:0 auto;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#0F3D2E;font-size:15px;line-height:1.6">'
+  const html = '<div style="max-width:600px;margin:0 auto;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#1F2328;font-size:15px;line-height:1.6">'
     + (opts.web ? '' : preheader(S))
-    + (opts.intro ? '<div style="border-left:4px solid #0F3D2E;padding:8px 12px;margin-bottom:16px;font-size:14px">' + opts.intro + '</div>' : '')
+    + (opts.intro ? '<div style="border-left:4px solid #1F2328;padding:8px 12px;margin-bottom:16px;font-size:14px">' + opts.intro + '</div>' : '')
     + '<div style="background:#0F3D2E;border-radius:12px;padding:12px 16px;margin-bottom:10px"><img src="' + webUrl() + '/icons/mark-email.png" width="20" height="21" alt="" style="vertical-align:middle;border:0"><b style="color:#ffffff;font-size:15px;vertical-align:middle;letter-spacing:.5px;margin-left:8px">早上五分鐘</b><span style="color:#C6F432;font-size:13px;font-weight:700;vertical-align:middle;float:right;line-height:24px">' + j.date.slice(5).replace('-', '/') + '（' + wd + '）</span></div>'
-    + '<div style="font-size:12px;color:#5E7268;letter-spacing:.5px">' + items + ' 則・約 ' + minutes + ' 分鐘'
+    + '<div style="font-size:12px;color:#666666;letter-spacing:.5px">' + items + ' 則・約 ' + minutes + ' 分鐘'
     + (opts.web ? '' : '　<a href="' + esc(issueUrl) + '" style="' + blue + ';white-space:nowrap">在網頁上看 →</a>') + '</div>'
-    + '<div style="font-size:12px;color:#5E7268;margin-top:2px">' + picked.map(s => esc(S[s.key].title || s.label)).join('・') + '</div>'
+    + '<div style="font-size:12px;color:#666666;margin-top:2px">' + picked.map(s => esc(S[s.key].title || s.label)).join('・') + '</div>'
     + S.takeaways.html
     + picked.map(s => title(s) + S[s.key].html).join('')
-    + (token && !opts.web ? '<div style="margin-top:28px;padding:12px 0;border-top:1px solid #E3EAE5"><div style="font-size:14px;font-weight:700;margin-bottom:8px">今天這期對你有用嗎？</div>' + rateBtn('up', '👍 有用') + rateBtn('down', '👎 普通') + '</div>' : '')
-    + '<div style="font-size:12px;color:#66786F;margin-top:12px">覺得不錯？把 <a href="' + esc(webUrl()) + '" style="' + blue + '">' + esc(webUrl().replace(/^https?:\/\//, '')) + '</a> 傳給朋友訂閱。</div>'
-    + '<div style="font-size:11px;color:#66786F;margin-top:12px;border-top:1px solid #E3EAE5;padding-top:8px">資訊整理，不是買賣建議。摘要依各來源內容撰寫，細節以原文為準。'
-    + (url ? '<br>你收到這封信是因為訂閱了早上五分鐘。<a href="' + esc(url) + '" style="color:#66786F;text-decoration:underline">修改喜好或取消訂閱</a>' : '')
-    + '　<a href="' + esc(webUrl() + '?archive') + '" style="color:#66786F;text-decoration:underline">過去各期</a></div>'
+    + (token && !opts.web ? '<div style="margin-top:28px;padding:12px 0;border-top:1px solid #E5E5E5"><div style="font-size:14px;font-weight:700;margin-bottom:8px">今天這期對你有用嗎？</div>' + rateBtn('up', '👍 有用') + rateBtn('down', '👎 普通') + '</div>' : '')
+    + '<div style="font-size:12px;color:#666666;margin-top:12px">覺得不錯？把 <a href="' + esc(webUrl()) + '" style="' + blue + '">' + esc(webUrl().replace(/^https?:\/\//, '')) + '</a> 傳給朋友訂閱。</div>'
+    + '<div style="font-size:11px;color:#666666;margin-top:12px;border-top:1px solid #E5E5E5;padding-top:8px">資訊整理，不是買賣建議。摘要依各來源內容撰寫，細節以原文為準。'
+    + (url ? '<br>你收到這封信是因為訂閱了早上五分鐘。<a href="' + esc(url) + '" style="color:#666666;text-decoration:underline">修改喜好或取消訂閱</a>' : '')
+    + '　<a href="' + esc(webUrl() + '?archive') + '" style="color:#666666;text-decoration:underline">過去各期</a></div>'
     + '</div>';
   const text = ['早上五分鐘 ' + j.date + '（' + items + ' 則・約 ' + minutes + ' 分鐘）', '在網頁上看：' + issueUrl, '', T.takeaways || '']
     .concat(picked.map(s => '\n【' + (S[s.key].title || s.label) + '】\n' + (T[s.key] || '')))
@@ -471,13 +471,13 @@ function assemble(j, keys, token, opts) {
 // 確認信、管理連結信的內文
 // 刊頭和每日信相同：墨綠橫條＋白色標誌（萊姆只放在墨綠底上）
 function note(msg, button, link) {
-  return '<div style="font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#0F3D2E;max-width:480px;font-size:15px;line-height:1.7">'
+  return '<div style="font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#1F2328;max-width:480px;font-size:15px;line-height:1.7">'
     + '<div style="background:#0F3D2E;border-radius:12px;padding:12px 16px;margin-bottom:16px">'
     + '<img src="' + webUrl() + '/icons/mark-email.png" width="20" height="21" alt="" style="vertical-align:middle;border:0">'
     + '<b style="color:#ffffff;font-size:15px;vertical-align:middle;letter-spacing:.5px;margin-left:8px">早上五分鐘</b></div>'
     + '<p style="margin:0 0 16px">' + esc(msg) + '</p>'
     + '<p style="margin:0 0 16px"><a href="' + esc(link) + '" style="display:inline-block;background:#0F3D2E;color:#ffffff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:700">' + esc(button) + ' →</a></p>'
-    + '<p style="font-size:12px;color:#66786F;margin:0">按鈕打不開就複製這個網址：<br>' + esc(link) + '</p></div>';
+    + '<p style="font-size:12px;color:#666666;margin:0">按鈕打不開就複製這個網址：<br>' + esc(link) + '</p></div>';
 }
 function mail(to, subject, html) { send(to, subject, html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), html, null); }
 
