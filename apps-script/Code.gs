@@ -434,16 +434,21 @@ function preheader(S) {
 
 // 依勾選的區塊組信：刊頭（則數、閱讀時間、目錄、網頁版）→ 3 件事 → 勾選的區塊（固定順序）→ 頁尾
 // token：訂閱者的 token（有的話頁尾放評分與修改喜好）；opts.web：網頁版（不放「在網頁上看」與評分）；opts.intro：歡迎信開頭的一段話
-// 信件外觀照一般成熟日報：白底、黑字、黑色底線連結、灰底重點框。綠色只出現在 logo 圖上。
+// 信件外觀照一般成熟日報：白底、黑字、紅色連結、灰底重點框。綠色只出現在 logo 圖上。
 // routine 寫的 sections.json 照 check_digest 用葉綠連結、墨綠框線；顯示時在這裡全部換成黑白灰。
-const NEUTRAL = { '#0F3D2E': '#1A1A1A', '#1F2328': '#1A1A1A', '#3F8F12': '#1A1A1A', '#3E5A4F': '#444444',
+// 連結、按鈕用紅色（#C8102E，白底對比 5.9:1），其餘黑白灰
+const RED = '#C8102E';
+const NEUTRAL = { '#0F3D2E': '#1A1A1A', '#1F2328': '#1A1A1A', '#3F8F12': RED, '#3E5A4F': '#444444',
   '#5E7268': '#666666', '#66786F': '#666666', '#6F837A': '#666666', '#8A9A92': '#666666', '#A9B7B0': '#666666', '#E3EAE5': '#E5E5E5' };
 const NEUTRAL_RE = new RegExp('((?:color:\\s*|solid\\s+))(' + Object.keys(NEUTRAL).join('|') + ')', 'gi');
 const neutral = h => String(h || '')
   .replace(/border-left:4px solid #(?:0F3D2E|1F2328|1A1A1A);padding:4px 0 4px 14px;/gi, 'background:#F5F5F5;border-radius:8px;padding:14px 16px;')
+  .replace(/<b style="color:#3F8F12">/gi, '<b style="color:#1A1A1A">')
+  // 每則大標題：黑色粗體＋紅色底線＋紅色箭頭，一看就知道可以點
+  .replace(/(<a\s[^>]*?)font-size:16px;font-weight:700;color:#3F8F12;text-decoration:underline([^>]*>)([\s\S]*?)<\/a>/gi,
+    (m, a, b, t) => a + 'font-size:16px;font-weight:700;color:#1A1A1A;text-decoration:underline;text-decoration-color:' + RED + ';text-underline-offset:3px' + b + t + '<span style="color:' + RED + ';text-decoration:none">&nbsp;→</span></a>')
   .replace(NEUTRAL_RE, (m, p, c) => p + NEUTRAL[c.toUpperCase()])
-  .replace(/font-size:16px;font-weight:700;color:#1A1A1A;text-decoration:underline/gi, 'font-size:16px;font-weight:700;color:#1A1A1A;text-decoration:none')
-  .replace(/border:1\.5px solid #1A1A1A/gi, 'border:1px solid #1A1A1A');
+  .replace(/border:1\.5px solid #C8102E/gi, 'border:1px solid #C8102E');
 // 刊頭：logo＋刊名，右邊日期，下面一條細線
 const masthead = (base, date, wd) => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #E5E5E5;margin-bottom:14px"><tr>'
   + '<td style="padding:0 0 12px"><img src="' + base + '/icons/android-chrome-192.png" width="32" height="32" alt="" style="vertical-align:middle;border:0;border-radius:8px">'
@@ -461,7 +466,7 @@ function assemble(j, keys, token, opts) {
   const minutes = Math.max(2, Math.ceil(items / 3));
   const issueUrl = webUrl() + '?issue=' + j.date;
   const url = token ? manageUrl(token) : '';
-  const blue = 'color:#1A1A1A;text-decoration:underline';
+  const blue = 'color:' + RED + ';text-decoration:underline';
   const title = s => '<div style="font-size:13px;font-weight:700;color:#444444;border-bottom:2px solid #1F2328;padding-bottom:4px;margin-top:24px">' + esc(S[s.key].title || s.label) + '</div>';
   const rateBtn = (v, label) => '<a href="' + esc(webUrl() + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#1A1A1A;border:1px solid #1A1A1A;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
   const html = neutral('<div style="max-width:600px;margin:0 auto;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#1F2328;font-size:15px;line-height:1.6">'
