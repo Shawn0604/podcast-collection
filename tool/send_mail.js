@@ -124,6 +124,11 @@ async function api(body) {
   return j;
 }
 
+// 後台「今天」頁看的寄送紀錄（Apps Script「寄送紀錄」分頁）。寫不進去不影響寄信
+async function runLog(o) {
+  try { await api(Object.assign({ api: 'runLog' }, o)); } catch (e) { console.warn('寄送紀錄寫入失敗：' + e.message); }
+}
+
 // ===== Gmail SMTP =====
 let transport;
 function smtp() {
@@ -169,6 +174,7 @@ async function lineMessage(j, opts) {
   cardMod = cardMod || await import(require('url').pathToFileURL(path.join(__dirname, '..', 'lib', 'line_card.mjs')).href);
   return cardMod.lineCard({ date: j.date, subject: j.subject, takeaways: String((j.text && j.text.takeaways) || '').split('\n') }, opts);
 }
+let personalFail = 0;
 async function personal(j, r) {
   const keys = (r.keys || []).filter(k => MENU.byKey[k]);
   const m = assemble(j, keys.length ? keys : KEYS, '', { web: true, ref: r.ref });
@@ -179,7 +185,7 @@ async function linePush(to, j, r, pre) {
   if (!env.LINE_CHANNEL_ACCESS_TOKEN || !to) return false;
   let opts = pre || {};
   // 存不了個人版就退回共用的網頁版，至少還是收得到，記在 log 裡
-  if (!pre && r && r.token) { try { opts = await personal(j, r); } catch (e) { console.warn('個人版存檔失敗，LINE 改連共用版：' + e.message); } }
+  if (!pre && r && r.token) { try { opts = await personal(j, r); } catch (e) { personalFail++; console.warn('個人版存檔失敗，LINE 改連共用版：' + e.message); } }
   const res = await fetch('https://api.line.me/v2/bot/message/push', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.LINE_CHANNEL_ACCESS_TOKEN },
@@ -212,6 +218,7 @@ async function main() {
     const m = assemble(j, me ? me.keys : ALL_KEYS, me ? me.token : '', { ref: me ? me.ref : '' });
     await send(ADMIN, '[測試 ' + new Date().toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false }) + '] ' + j.subject, m.text, m.html, me ? manageUrl(me.token) : null);
     console.log('測試信已寄給 ' + ADMIN + '（' + file + '）');
+    await runLog({ date: j.date, mode: 'test', total: 1, sent: 1, line: me && me.line ? 1 : 0, personalFail, errors: [] });
     if (me && me.line) {
       try { if (await linePush(me.line, j, me, pv)) console.log('LINE 測試訊息已推送'); else console.log('沒有 LINE_CHANNEL_ACCESS_TOKEN，沒推 LINE'); }
       catch (e) { console.warn('LINE 推送失敗：' + e.message); }
@@ -247,7 +254,7 @@ async function main() {
       const keys = (r.keys || []).filter(k => MENU.byKey[k]);
       // 先存個人版：信裡「在網頁上看」、網站登入後看到的、LINE「看我的全文」都是這一份。存不了也照寄
       let pv = null;
-      try { pv = await personal(j, r); } catch (e) { console.warn(r.email + ' 個人版存檔失敗：' + e.message); }
+      try { pv = await personal(j, r); } catch (e) { personalFail++; console.warn(r.email + ' 個人版存檔失敗：' + e.message); }
       const m = assemble(j, keys, r.token, { ref: r.ref });
       await send(r.email, j.subject, m.text, m.html, manageUrl(r.token));
       pending.push(r.email);
@@ -265,6 +272,7 @@ async function main() {
   }
   await flush();
   console.log('寄出 ' + sent + ' 封，LINE ' + lineSent + ' 則');
+  await runLog({ date: j.date, mode: 'live', total: todo.length, sent, line: lineSent, personalFail, errors });
   if (errors.length) await fail(d, '寄出 ' + sent + ' 封，有 ' + errors.length + ' 個問題：\n' + errors.join('\n'));
 }
 

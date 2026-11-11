@@ -1,0 +1,250 @@
+<!doctype html>
+<!-- 早上五分鐘 後台：/admin。Cloudflare Access 只放管理者進來；資料由 functions/admin/api 提供（見那個檔案開頭的說明）。 -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>後台｜早上五分鐘</title>
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --green:#0F3D2E; --lime:#C6F432; --leaf:#3F8F12; --line:#06C755; --red:#B42318; --amber:#B54708;
+    --bg:#F3F6F2; --card:#FFFFFF; --ink:#0F2A20; --ink2:#3E5A4F; --muted:#5E7268; --hair:#E2E9E4; --soft:#EEF3EF;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0C1512; --card:#13201B; --ink:#E8F0EB; --ink2:#B8C9C0; --muted:#8FA59A; --hair:#22332B; --soft:#1A2A23; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; font-size:15px; line-height:1.55; }
+  a { color:var(--leaf); }
+  header { position:sticky; top:0; z-index:10; background:var(--green); color:#fff; }
+  .bar { max-width:1180px; margin:0 auto; display:flex; align-items:center; gap:14px; padding:10px 16px; }
+  .brand { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-weight:800; white-space:nowrap; }
+  .brand img { width:28px; height:28px; border-radius:7px; }
+  .brand small { font-weight:700; color:var(--lime); }
+  .tabs { display:flex; gap:4px; margin-left:8px; }
+  .tabs button { border:0; background:transparent; color:rgba(255,255,255,.75); font:inherit; font-weight:700; padding:8px 14px; border-radius:999px; cursor:pointer; }
+  .tabs button.on { background:rgba(255,255,255,.14); color:#fff; }
+  .sp { flex:1; }
+  .who { font-size:13px; color:rgba(255,255,255,.7); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:220px; }
+  .bar a.site { color:#fff; font-size:13px; white-space:nowrap; }
+  main { max-width:1180px; margin:0 auto; padding:22px 16px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  h2 { font-size:17px; margin:0 0 12px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .grid { display:grid; gap:14px; }
+  .grid > * { min-width:0; } /* 表格在窄螢幕自己捲動，不要撐破版面 */
+  .g4 { grid-template-columns:repeat(4, 1fr); }
+  .g3 { grid-template-columns:repeat(3, 1fr); }
+  .g2 { grid-template-columns:1fr 1fr; }
+  @media (max-width:900px) { .g4 { grid-template-columns:1fr 1fr; } .g3, .g2 { grid-template-columns:1fr; } .who { display:none; } }
+  @media (max-width:560px) { .g4 { grid-template-columns:1fr; } .bar a.site { display:none; } }
+  .card { background:var(--card); border:1px solid var(--hair); border-radius:16px; padding:16px 18px; }
+  .card + .card, .grid + .card, .card + .grid, .grid + .grid { margin-top:14px; }
+  .step { display:flex; gap:12px; align-items:flex-start; }
+  .dot { width:28px; height:28px; border-radius:50%; flex:none; display:grid; place-items:center; font-weight:800; font-size:14px; color:#fff; }
+  .ok .dot { background:var(--leaf); } .bad .dot { background:var(--red); } .wait .dot { background:#9AA9A1; } .warn .dot { background:var(--amber); }
+  .step b { display:block; }
+  .step div span { display:block; font-size:13px; color:var(--muted); }
+  .kpi b { display:block; font-size:30px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.2; }
+  .kpi span { font-size:13px; color:var(--muted); }
+  .meter { height:10px; border-radius:999px; background:var(--soft); overflow:hidden; margin:8px 0 6px; }
+  .meter i { display:block; height:100%; background:var(--leaf); border-radius:999px; }
+  .meter.hot i { background:var(--red); } .meter.warm i { background:var(--amber); }
+  .note { font-size:13px; color:var(--muted); }
+  .alert { border-color:#F4C7C3; background:color-mix(in srgb, var(--red) 7%, var(--card)); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { text-align:left; font-size:12px; color:var(--muted); font-weight:700; padding:6px 8px; border-bottom:1px solid var(--hair); white-space:nowrap; }
+  td { padding:9px 8px; border-bottom:1px solid var(--hair); vertical-align:middle; }
+  tr.click { cursor:pointer; } tr.click:hover td { background:var(--soft); }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .tag { display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--soft); color:var(--ink2); white-space:nowrap; }
+  .tag.active { background:color-mix(in srgb, var(--leaf) 16%, var(--card)); color:var(--leaf); }
+  .tag.unsubscribed { background:color-mix(in srgb, var(--red) 12%, var(--card)); color:var(--red); }
+  .tag.pending { background:color-mix(in srgb, var(--amber) 14%, var(--card)); color:var(--amber); }
+  .tag.line { background:color-mix(in srgb, var(--line) 16%, var(--card)); color:#078a3c; }
+  .person { display:flex; align-items:center; gap:10px; min-width:0; }
+  .person .t { min-width:0; } .person .t b, .person .t small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .person small { color:var(--muted); font-size:12px; }
+  .av { width:32px; height:32px; border-radius:50%; flex:none; object-fit:cover; background:var(--lime); color:var(--green); display:grid; place-items:center; font-weight:800; }
+  .tools { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  input[type=search], select { font:inherit; padding:9px 12px; border-radius:10px; border:1px solid var(--hair); background:var(--card); color:var(--ink); }
+  input[type=search] { flex:1; min-width:200px; }
+  .btn { font:inherit; font-size:14px; font-weight:700; border:1px solid var(--hair); background:var(--card); color:var(--ink); padding:8px 14px; border-radius:10px; cursor:pointer; text-decoration:none; display:inline-block; }
+  .btn.pri { background:var(--green); color:#fff; border-color:var(--green); }
+  .btn.danger { color:var(--red); border-color:color-mix(in srgb, var(--red) 40%, var(--hair)); }
+  .btn:disabled { opacity:.5; cursor:wait; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .scrim { position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:20; }
+  .drawer { position:fixed; top:0; right:0; bottom:0; width:min(480px, 100%); background:var(--bg); z-index:21; overflow:auto; padding:20px 18px 40px; box-shadow:-10px 0 40px rgba(0,0,0,.2); }
+  .drawer .close { float:right; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:0; font-size:14px; }
+  dt { color:var(--muted); }
+  .sk { height:14px; border-radius:6px; background:var(--soft); margin:8px 0; }
+  .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--green); color:#fff; padding:10px 16px; border-radius:12px; font-weight:700; z-index:30; display:none; }
+  .toast.err { background:var(--red); }
+  svg text { fill:var(--muted); font-size:10px; }
+  .empty { color:var(--muted); text-align:center; padding:18px; }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="/admin/"><img src="/icons/android-chrome-192.png" alt="">早上五分鐘 <small>後台</small></a>
+  <nav class="tabs"><button data-tab="today" class="on">今天</button><button data-tab="subs">訂閱者</button></nav>
+  <span class="sp"></span><span class="who" id="who"></span><a class="site" href="/" target="_blank">打開網站 ↗</a>
+</div></header>
+<main id="main"><div class="card"><div class="sk" style="width:30%"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const main = $('#main');
+const WD = '日一二三四五六';
+const md = d => { const x = new Date(d + 'T12:00:00+08:00'); return (x.getMonth() + 1) + '/' + x.getDate() + '（' + WD[x.getDay()] + '）'; };
+const CH = { email: 'Email', line: 'LINE', both: 'Email＋LINE' };
+const ST = { active: '訂閱中', unsubscribed: '已取消', pending: '待確認' };
+let MENU = {}, OV = null, SUBS = null;
+fetch('/menu.json').then(r => r.json()).then(m => m.groups.forEach(g => g.items.forEach(i => MENU[i.key] = i.label))).catch(() => {});
+
+function toast(t, ok) { const el = $('#toast'); el.textContent = t; el.className = 'toast' + (ok ? '' : ' err'); el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 3500); }
+async function get(path) {
+  const r = await fetch('/admin/api/' + path, { credentials: 'same-origin' });
+  if (r.status === 403) throw new Error('沒有權限。請用管理者的 Google 帳號登入（Cloudflare Access）。');
+  const j = await r.json().catch(() => ({ ok: false, msg: '伺服器回傳的不是 JSON' }));
+  if (!j.ok) throw new Error(j.msg || j.error || '讀不到資料');
+  return j;
+}
+async function act(id, a) {
+  const r = await fetch('/admin/api/action', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify({ id, act: a }) });
+  return r.json().catch(() => ({ ok: false, msg: '出了點問題' }));
+}
+const fail = e => { main.innerHTML = '<div class="card alert"><h2>打不開</h2><p>' + esc(e.message) + '</p><button class="btn" onclick="location.reload()">重新整理</button></div>'; };
+const avatar = s => s.linePic ? '<img class="av" src="' + esc(s.linePic) + '" alt="" referrerpolicy="no-referrer">' : '<span class="av">' + esc((s.lineName || s.email || '?').trim().charAt(0).toUpperCase()) + '</span>';
+const nameOf = s => s.email || s.lineName || 'LINE 讀者';
+
+// ===== 今天 =====
+async function renderToday() {
+  try { OV = await get('overview'); } catch (e) { return fail(e); }
+  const o = OV; $('#who').textContent = o.who || '';
+  const today = o.today, wd = new Date(today + 'T12:00:00+08:00').getDay();
+  const runsToday = o.runs.filter(r => r.date === today);
+  const live = runsToday.find(r => r.mode === 'live');
+  const issueOk = o.latest && o.latest.date === today;
+  const step = (cls, mark, title, sub) => '<div class="card step ' + cls + '"><span class="dot">' + mark + '</span><div><b>' + title + '</b><span>' + sub + '</span></div></div>';
+  const errs = live && live.errors ? live.errors.split('\n').filter(Boolean) : [];
+  const steps = [
+    issueOk ? step('ok', '✓', '今天這期', esc(o.latest.subject || '') + '・' + (o.latest.items || '') + ' 則')
+      : wd === 6 ? step('wait', '–', '今天這期', '週六休刊') : step('bad', '!', '今天這期還沒產生', o.latest ? '最新一期是 ' + md(o.latest.date) : '讀不到最新一期'),
+    live ? step(errs.length ? 'warn' : 'ok', errs.length ? '!' : '✓', '寄信', '寄出 ' + live.sent + ' 封' + (live.total > live.sent + live.line ? '（應寄 ' + live.total + '）' : '') + '・' + esc(String(live.time).slice(11)))
+      : step('wait', '…', '寄信', issueOk ? '還沒寄（推上新的一期就會寄，備援 09:30）' : '等今天這期'),
+    live ? step('ok', '✓', 'LINE', '推了 ' + live.line + ' 則') : step('wait', '…', 'LINE', '寄信後推送'),
+    errs.length || (live && live.personalFail) ? step('bad', errs.length + (live.personalFail || 0), '有問題', (errs.length ? errs.length + ' 個寄送錯誤' : '') + (live.personalFail ? '・個人版存檔失敗 ' + live.personalFail : ''))
+      : step(live ? 'ok' : 'wait', live ? '✓' : '–', '錯誤', live ? '沒有' : '還沒寄'),
+  ];
+  // 用量
+  const q = o.lineQuota, gmail = runsToday.reduce((n, r) => n + (Number(r.sent) || 0), 0);
+  const meter = (used, limit) => { const p = limit ? Math.min(100, Math.round(used / limit * 100)) : 0; return '<div class="meter ' + (p >= 90 ? 'hot' : p >= 70 ? 'warm' : '') + '"><i style="width:' + p + '%"></i></div>'; };
+  const lineMonthly = o.byChannel.line + o.byChannel.both;
+  const perMonth = lineMonthly * 22;
+  const quota = '<div class="grid g2">'
+    + '<div class="card"><h2>LINE 本月推播</h2>' + (q ? '<b style="font-size:22px">' + q.used + '</b> / ' + (q.limit == null ? '不限' : q.limit) + ' 則' + meter(q.used, q.limit)
+      + '<div class="note">' + lineMonthly + ' 位讀者收 LINE，每月大約要 ' + perMonth + ' 則' + (q.limit && perMonth > q.limit ? '，<b style="color:var(--red)">超過上限，需要升級方案</b>' : '') + '。回覆訊息不算。</div>'
+      : '<div class="note">讀不到 LINE 用量（LINE 權杖沒設好？）</div>') + '</div>'
+    + '<div class="card"><h2>Gmail 今天寄出</h2><b style="font-size:22px">' + gmail + '</b> / 約 500 封' + meter(gmail, 500)
+      + '<div class="note">每日報＋測試信。確認信、歡迎信另外由 Apps Script 寄，也算在同一個帳號。</div></div></div>';
+  const kpi = (n, t) => '<div class="card kpi"><b>' + n + '</b><span>' + t + '</span></div>';
+  const kpis = '<div class="grid g4">'
+    + kpi(o.active, '有效訂閱')
+    + kpi(o.byChannel.email + '・' + o.byChannel.line + '・' + o.byChannel.both, '只用 Email・只用 LINE・兩者')
+    + kpi('+' + o.new7 + ' / −' + o.left7, '最近 7 天加入／退訂')
+    + kpi(o.sentToday + ' / ' + o.active, '今天已寄（Email）') + '</div>'
+    + (o.pendingStuck ? '<div class="card alert">有 <b>' + o.pendingStuck + '</b> 個人按了訂閱、超過一天還沒按確認信。可能信進了垃圾郵件。</div>' : '');
+  // 30 天圖
+  const max = Math.max(1, ...o.days.map(d => Math.max(d.joined, d.left)));
+  const W = 900, H = 140, bw = W / o.days.length;
+  const bars = o.days.map((d, i) => {
+    const hj = d.joined / max * (H - 20), hl = d.left / max * (H - 20);
+    return '<rect x="' + (i * bw + 2) + '" y="' + (H - 14 - hj) + '" width="' + (bw / 2 - 2) + '" height="' + hj + '" rx="2" fill="#3F8F12"><title>' + d.date + ' 加入 ' + d.joined + '</title></rect>'
+      + '<rect x="' + (i * bw + bw / 2) + '" y="' + (H - 14 - hl) + '" width="' + (bw / 2 - 2) + '" height="' + hl + '" rx="2" fill="#B42318" opacity=".75"><title>' + d.date + ' 退訂 ' + d.left + '</title></rect>'
+      + (i % 7 === 0 ? '<text x="' + (i * bw + 2) + '" y="' + (H - 2) + '">' + d.date.slice(5) + '</text>' : '');
+  }).join('');
+  const chart = '<div class="card"><h2>最近 30 天　<span class="note"><span style="color:#3F8F12">■</span> 加入　<span style="color:#B42318">■</span> 退訂</span></h2>'
+    + '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="最近 30 天加入與退訂">' + bars + '</svg></div>';
+  const runs = '<div class="card"><h2>寄送紀錄</h2>' + (o.runs.length ? '<div style="overflow:auto"><table><tr><th>時間</th><th>期數</th><th>模式</th><th class="num">應寄</th><th class="num">寄出</th><th class="num">LINE</th><th>問題</th></tr>'
+    + o.runs.map(r => '<tr><td>' + esc(r.time) + '</td><td>' + esc(r.date) + '</td><td>' + (r.mode === 'live' ? '正式' : '測試') + '</td><td class="num">' + r.total + '</td><td class="num">' + r.sent + '</td><td class="num">' + r.line + '</td><td>'
+      + (r.errors ? '<span class="tag unsubscribed" title="' + esc(r.errors) + '">' + r.errors.split('\n').filter(Boolean).length + ' 個錯誤</span>' : '') + (r.personalFail ? ' <span class="tag pending">個人版失敗 ' + r.personalFail + '</span>' : '') + '</td></tr>').join('')
+    + '</table></div>' : '<p class="empty">還沒有紀錄（下一次寄信後開始記）</p>') + '</div>';
+  const rates = '<div class="card"><h2>最近幾期評分</h2>' + (o.ratings.length ? '<table><tr><th>期數</th><th class="num">👍</th><th class="num">👎</th><th class="num">留言</th></tr>'
+    + o.ratings.map(r => '<tr><td>' + md(r.date) + '</td><td class="num">' + r.up + '</td><td class="num">' + r.down + '</td><td class="num">' + r.comments + '</td></tr>').join('') + '</table>' : '<p class="empty">還沒有人評分</p>') + '</div>';
+  main.innerHTML = '<h1>今天 ' + md(today) + '</h1><p class="sub">每天早上看一眼：這一期有沒有產生、有沒有寄出去、有沒有出錯。</p>'
+    + (errs.length ? '<div class="card alert"><h2>寄送錯誤</h2><ul style="margin:0;padding-left:20px">' + errs.slice(0, 20).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '')
+    + '<div class="grid g4">' + steps.join('') + '</div>' + quota + kpis + chart + '<div class="grid g2">' + runs + rates + '</div>';
+}
+
+// ===== 訂閱者 =====
+async function renderSubs() {
+  main.innerHTML = '<h1>訂閱者</h1><p class="sub">點一列看詳細資料、他收到的版本，或寄登入連結、停用、刪除資料。</p>'
+    + '<div class="tools"><input type="search" id="q" placeholder="搜尋 Email 或 LINE 名稱">'
+    + '<select id="fs"><option value="">全部狀態</option><option value="active">訂閱中</option><option value="unsubscribed">已取消</option><option value="pending">待確認</option></select>'
+    + '<select id="fc"><option value="">全部管道</option><option value="email">只用 Email</option><option value="line">只用 LINE</option><option value="both">Email＋LINE</option></select>'
+    + '<span class="note" id="count"></span></div><div class="card" style="padding:6px 8px;overflow:auto" id="list"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
+  try { if (!SUBS) SUBS = (await get('subscribers')).subscribers; } catch (e) { return fail(e); }
+  ['q', 'fs', 'fc'].forEach(id => $('#' + id).addEventListener('input', draw));
+  draw();
+}
+function draw() {
+  const q = $('#q').value.trim().toLowerCase(), fs = $('#fs').value, fc = $('#fc').value;
+  const list = SUBS.filter(s => (!fs || s.status === fs) && (!fc || s.channel === fc) && (!q || (s.email + ' ' + s.lineName).toLowerCase().includes(q)));
+  $('#count').textContent = list.length + ' 位';
+  $('#list').innerHTML = list.length ? '<table><tr><th>讀者</th><th>管道</th><th>狀態</th><th class="num">勾選</th><th>加入</th><th>上次寄送</th></tr>'
+    + list.map(s => '<tr class="click" data-id="' + s.id + '"><td><div class="person">' + avatar(s) + '<div class="t"><b>' + esc(nameOf(s)) + '</b>'
+      + (s.email && s.lineName ? '<small>LINE：' + esc(s.lineName) + '</small>' : '') + '</div></div></td><td><span class="tag ' + (s.channel !== 'email' ? 'line' : '') + '">' + CH[s.channel] + '</span></td>'
+      + '<td><span class="tag ' + esc(s.status) + '">' + (ST[s.status] || esc(s.status)) + '</span></td><td class="num">' + s.keys.length + '</td><td>' + esc(s.created) + '</td><td>' + esc(s.lastSent || '—') + '</td></tr>').join('') + '</table>'
+    : '<p class="empty">沒有符合的讀者</p>';
+  document.querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openSub(tr.dataset.id));
+}
+async function openSub(id) {
+  const close = () => { scrim.remove(); dr.remove(); };
+  const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.onclick = close;
+  const dr = document.createElement('aside'); dr.className = 'drawer'; dr.innerHTML = '<div class="sk"></div><div class="sk"></div>';
+  document.body.append(scrim, dr);
+  let d; try { d = await get('subscriber?id=' + encodeURIComponent(id)); } catch (e) { dr.innerHTML = '<p>' + esc(e.message) + '</p>'; return; }
+  const s = d.sub, latest = (OV && OV.latest && OV.latest.date) || '';
+  dr.innerHTML = '<button class="btn close" id="x">關閉</button><div class="person" style="margin-bottom:14px">' + avatar(s) + '<div class="t"><b style="font-size:18px">' + esc(nameOf(s)) + '</b>'
+    + '<small>' + CH[s.channel] + (s.email && s.lineName ? '・LINE：' + esc(s.lineName) : '') + '</small></div></div>'
+    + '<div class="card"><dl><dt>狀態</dt><dd><span class="tag ' + esc(s.status) + '">' + (ST[s.status] || esc(s.status)) + '</span></dd><dt>加入</dt><dd>' + esc(s.created) + '</dd><dt>上次寄送</dt><dd>' + esc(s.lastSent || '—') + '</dd>'
+    + '<dt>最後修改</dt><dd>' + esc(s.updated) + '</dd><dt>推薦了</dt><dd>' + d.referrals + ' 人' + (s.referredBy ? '（他是被別人推薦來的）' : '') + '</dd></dl></div>'
+    + '<div class="card"><h2>勾選（' + s.keys.length + '）</h2><div class="chips">' + s.keys.map(k => '<span class="tag">' + esc(MENU[k] || k) + '</span>').join('') + '</div></div>'
+    + '<div class="card"><h2>動作</h2><div class="row">'
+    + (latest ? '<a class="btn" target="_blank" href="/issues/' + esc(latest) + '/?v=' + esc(s.id) + '">看他 ' + md(latest) + ' 收到的 ↗</a>' : '')
+    + (s.email ? '<button class="btn" data-a="link">寄登入連結</button>' : '')
+    + (s.status === 'active' ? '<button class="btn" data-a="stop">停用</button>' : '<button class="btn" data-a="resume">恢復訂閱</button>')
+    + '<button class="btn danger" data-a="delete">刪除所有資料</button></div><p class="note" style="margin:10px 0 0">「看他收到的」是他的個人版（只能看）。刪除會連同評分、想追、個人版一起刪掉，不能復原。</p></div>'
+    + '<div class="card"><h2>評分與意見</h2>' + (d.ratings.length ? d.ratings.map(r => '<p style="margin:0 0 8px"><b>' + md(r.date) + '</b> ' + (r.v === 'up' ? '👍' : r.v === 'down' ? '👎' : '') + ' ' + esc(r.text) + '</p>').join('') : '<p class="empty">沒有</p>') + '</div>'
+    + '<div class="card"><h2>想追</h2>' + (d.wishes.length ? d.wishes.map(w => '<p style="margin:0 0 8px"><b>' + esc(w.date) + '</b> ' + esc(w.text) + '</p>').join('') : '<p class="empty">沒有</p>') + '</div>';
+  dr.querySelector('#x').onclick = close;
+  dr.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
+    const a = b.dataset.a;
+    if (a === 'delete' && prompt('會刪除 ' + nameOf(s) + ' 的訂閱和所有相關紀錄，不能復原。確定的話請輸入「刪除」') !== '刪除') return;
+    if (a === 'stop' && !confirm('停用 ' + nameOf(s) + ' 的訂閱？')) return;
+    b.disabled = true;
+    const r = await act(s.id, a);
+    toast(r.msg || (r.ok ? '好了' : '失敗'), r.ok);
+    b.disabled = false;
+    if (r.ok && a !== 'link') { SUBS = null; close(); renderSubs(); }
+  });
+}
+
+// ===== 分頁 =====
+function show(tab) {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  history.replaceState(null, '', tab === 'subs' ? '#subs' : '#');
+  (tab === 'subs' ? renderSubs : renderToday)();
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.tab));
+if (location.hash === '#subs') { get('overview').then(o => { OV = o; $('#who').textContent = o.who || ''; }).catch(() => {}); show('subs'); } else show('today');
+</script>
+</body>
+</html>

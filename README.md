@@ -124,10 +124,27 @@ sequenceDiagram
 | 方式 | 流程 | 收到什麼 |
 |---|---|---|
 | **Email** | 首頁輸入 Email → 收確認信 → 點連結 → 立刻收到歡迎信（附最近一期） | 每天一封信，依勾選的區塊組成；可以 👍／👎 評分 |
-| **LINE** | 首頁切到「LINE 訂閱」→ 掃 QR code 或按「加入 LINE 好友」→ 加好友就訂閱好 | 每天一張卡片：3 件事＋「看全文」「下載 PDF」 |
+| **LINE** | 首頁切到「LINE 訂閱」→ 1 加好友（掃 QR code 或按按鈕）→ 2 傳畫面上的 6 位數號碼，網站同時認得你 | 每天一張卡片：3 件事＋「看我的全文」（照勾選，和 Email 一樣）＋「下載 PDF」 |
 | **兩個都要** | 用 Email 訂閱後，在「你的訂閱」頁打開「LINE 通知」並綁定 | Email 和 LINE 都收 |
 
 細節見 [docs/email.md](docs/email.md)、[docs/line.md](docs/line.md)、[apps-script/README.md](apps-script/README.md)。
+
+登入：網站右上角「登入」，LINE 讀者傳 6 位數號碼，Email 讀者收登入連結。登入後瀏覽器記得你，每一期都顯示你的版本；「登出」只是讓這台裝置忘記。
+
+---
+
+## 後台（/admin）
+
+https://fiveminute-5hu.pages.dev/admin/ ，只有管理者進得去。
+
+| 頁面 | 看什麼 |
+|---|---|
+| 今天 | 這一期有沒有產生、寄了幾封、LINE 推了幾則、錯誤名單；LINE 本月推播用量、Gmail 今天寄出量；有效訂閱、7 天加入／退訂、卡在待確認的人；30 天趨勢；寄送紀錄；最近幾期評分 |
+| 訂閱者 | 搜尋、篩選；點進去看勾選、評分、想追、推薦人數、他收到的那一份；寄登入連結、停用／恢復、刪除所有資料（隱私權頁承諾的刪除） |
+
+怎麼擋人：Cloudflare Access 擋在 `/admin` 前面（只放管理者 Email），`functions/admin/api/[[path]].js` 再自己驗 Access 的簽章，少了設定一律拒絕。
+需要的 GitHub secrets（site.yml 寫進 Pages）：`ACCESS_TEAM`（例如 `xxx.cloudflareaccess.com`）、`ACCESS_AUD`（Access 應用程式的 AUD）、`ADMIN_EMAILS`（可不設，預設 Shawn）。
+資料：Apps Script 的 admin* API（試算表新分頁「寄送紀錄」由 send_mail.js 每次寄完寫入、「後台紀錄」記每個後台動作，刪除只留代號）。
 
 ---
 

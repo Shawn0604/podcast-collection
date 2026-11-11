@@ -579,7 +579,12 @@ function doPost(e) {
       case 'lineUnbind':
       case 'lineFollow':
       case 'lineManage':
-      case 'lineLogin': {
+      case 'lineLogin':
+      case 'runLog':
+      case 'adminOverview':
+      case 'adminList':
+      case 'adminDetail':
+      case 'adminAction': {
         const key = props().getProperty('SEND_API_KEY');
         if (!key || p.key !== key) return out({ ok: false, error: 'unauthorized' });
         const res = (() => {
@@ -588,6 +593,11 @@ function doPost(e) {
           if (p.api === 'lineManage') return lineManage(p.userId);
           if (p.api === 'lineLogin') return lineLogin(p.code, p.userId);
           if (p.api === 'putIssue') return putIssue(p.token, p.date, p.html);
+          if (p.api === 'runLog') return runLog(p);
+          if (p.api === 'adminOverview') return adminOverview();
+          if (p.api === 'adminList') return adminList();
+          if (p.api === 'adminDetail') return adminDetail(p.id);
+          if (p.api === 'adminAction') return adminAction(p.id, p.act, p.who);
           if (p.api === 'lineFollow') { const r = lineFollow(p.userId); if (r.token) r.manage = manageUrl(r.token); delete r.token; return r; }
           return p.api === 'subscribers' ? apiSubscribers() : apiSent(p);
         })();
@@ -601,6 +611,128 @@ function doPost(e) {
     console.error(err);
     return out({ ok: false, error: String(err && err.message || err), msg: '出了點問題，請稍後再試。' });
   }
+}
+
+// ===== 後台（網站 /admin，經 Cloudflare Pages Function 帶 SEND_API_KEY 呼叫；Cloudflare Access 只放 Shawn 進來）=====
+// 後台用閱讀碼（viewId）當讀者的代號，不傳 token：後台畫面上看到的代號也拿不到設定權限。
+const RUNLOG = '寄送紀錄', AUDIT = '後台紀錄';
+function logSheet(name, header) {
+  const ss = sheet().getParent();
+  let s = ss.getSheetByName(name);
+  if (!s) { s = ss.insertSheet(name); s.appendRow(header); }
+  return s;
+}
+// tool/send_mail.js 寄完寫一筆：幾人、寄出幾封、LINE 幾則、個人版存檔失敗幾個、錯誤
+function runLog(p) {
+  logSheet(RUNLOG, ['time', 'date', 'mode', 'total', 'sent', 'line', 'personal_fail', 'errors']).appendRow([
+    new Date(), "'" + String(p.date || ''), String(p.mode || ''), Number(p.total) || 0, Number(p.sent) || 0, Number(p.line) || 0,
+    Number(p.personalFail) || 0, String((p.errors || []).join('\n')).slice(0, 40000)]);
+  return { ok: true };
+}
+function audit(who, act, target, note) {
+  logSheet(AUDIT, ['time', 'who', 'action', 'target', 'note']).appendRow([new Date(), String(who || ''), act, target, note || '']);
+}
+const channelOf = r => isLineOnly(r) ? 'line' : r.line ? 'both' : 'email';
+const dayOf = v => { if (!v) return ''; const d = v instanceof Date ? v : new Date(v); return isNaN(d) ? '' : Utilities.formatDate(d, TZ, 'yyyy-MM-dd'); };
+function adminRow(r) {
+  return { id: viewId(r.token), email: isLineOnly(r) ? '' : String(r.email), lineName: String(r.line_name || ''), linePic: String(r.line_pic || ''),
+    channel: channelOf(r), status: String(r.status || ''), keys: r.keys, created: dayOf(r.created), updated: dayOf(r.updated),
+    lastSent: r.last_sent ? cellDate(r.last_sent) : '', referredBy: String(r.referred_by || ''), ref: String(r.ref || '') };
+}
+function adminFind(id) {
+  if (!/^[0-9a-f]{16}$/.test(String(id || ''))) return null;
+  return rows().find(r => r.token && viewId(r.token) === id) || null;
+}
+function adminOverview() {
+  const all = rows().filter(r => r.token), today = dayOf(new Date());
+  const ago = n => dayOf(new Date(Date.now() - n * 86400e3));
+  const act = all.filter(r => r.status === 'active');
+  const by = {}; act.forEach(r => { const c = channelOf(r); by[c] = (by[c] || 0) + 1; });
+  // 最近 30 天每天新增（現在還有效或已退訂的都算加入）、退訂
+  const days = []; for (let i = 29; i >= 0; i--) days.push(ago(i));
+  const joined = {}, left = {};
+  all.forEach(r => {
+    if (r.status !== 'pending') { const d = dayOf(r.created); joined[d] = (joined[d] || 0) + 1; }
+    if (r.status === 'unsubscribed') { const d = dayOf(r.updated); left[d] = (left[d] || 0) + 1; }
+  });
+  const runs = (() => {
+    const ss = sheet().getParent().getSheetByName(RUNLOG);
+    if (!ss || ss.getLastRow() < 2) return [];
+    const n = Math.min(15, ss.getLastRow() - 1);
+    return ss.getRange(ss.getLastRow() - n + 1, 1, n, 8).getValues().reverse().map(v => ({
+      time: v[0] instanceof Date ? Utilities.formatDate(v[0], TZ, 'yyyy-MM-dd HH:mm') : String(v[0]), date: cellDate(v[1]), mode: v[2],
+      total: v[3], sent: v[4], line: v[5], personalFail: v[6], errors: String(v[7] || '') }));
+  })();
+  const ratings = (() => {
+    const rs = sheet().getParent().getSheetByName(RATINGS);
+    if (!rs || rs.getLastRow() < 2) return [];
+    const m = {};
+    rs.getRange(2, 1, rs.getLastRow() - 1, 5).getValues().forEach(v => {
+      const d = cellDate(v[1]); if (!d) return;
+      const x = m[d] = m[d] || { date: d, up: 0, down: 0, comments: 0 };
+      if (v[3] === 'up') x.up++; else if (v[3] === 'down') x.down++;
+      if (String(v[4] || '').trim()) x.comments++;
+    });
+    return Object.keys(m).sort().reverse().slice(0, 7).map(k => m[k]);
+  })();
+  return { ok: true, today,
+    active: act.length, byChannel: { email: by.email || 0, line: by.line || 0, both: by.both || 0 },
+    new7: all.filter(r => r.status !== 'pending' && dayOf(r.created) >= ago(6)).length,
+    left7: all.filter(r => r.status === 'unsubscribed' && dayOf(r.updated) >= ago(6)).length,
+    pendingStuck: all.filter(r => r.status === 'pending' && dayOf(r.updated) < ago(0)).length,
+    sentToday: act.filter(r => r.last_sent && cellDate(r.last_sent) === today).length,
+    days: days.map(d => ({ date: d, joined: joined[d] || 0, left: left[d] || 0 })),
+    runs, ratings };
+}
+function adminList() {
+  return { ok: true, subscribers: rows().filter(r => r.token).map(adminRow).sort((a, b) => (b.created || '').localeCompare(a.created || '')) };
+}
+function adminDetail(id) {
+  const r = adminFind(id);
+  if (!r) return { ok: false, msg: '找不到這位讀者。' };
+  const ss = sheet().getParent(), email = String(r.email).toLowerCase();
+  const rs = ss.getSheetByName(RATINGS);
+  const ratings = rs && rs.getLastRow() > 1 ? rs.getRange(2, 1, rs.getLastRow() - 1, 5).getValues()
+    .filter(v => String(v[2]).toLowerCase() === email).map(v => ({ date: cellDate(v[1]), v: v[3], text: String(v[4] || '') })).reverse().slice(0, 30) : [];
+  const ws = ss.getSheetByName('想追');
+  const wishes = ws && ws.getLastRow() > 1 ? ws.getRange(2, 1, ws.getLastRow() - 1, 3).getValues()
+    .filter(v => String(v[1]).toLowerCase() === email).map(v => ({ date: dayOf(v[0]), text: String(v[2] || '') })).reverse() : [];
+  const ref = String(r.ref || '');
+  return { ok: true, sub: adminRow(r), ratings, wishes, referrals: ref ? refCount(ref) : 0 };
+}
+// 後台的動作。who＝Cloudflare Access 驗證過的管理者 Email
+function adminAction(id, act, who) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const r = adminFind(id);
+    if (!r) return { ok: false, msg: '找不到這位讀者。' };
+    if (act === 'link') {
+      if (isLineOnly(r)) return { ok: false, msg: '只用 LINE 的讀者沒有 Email。請他在 LINE 按選單「我的設定」，或在網站用 6 位數號碼登入。' };
+      mail(String(r.email), '早上五分鐘：登入連結', note('點下面的按鈕登入早上五分鐘網站，可以修改要收的區塊或取消訂閱。', '登入', manageUrl(r.token)));
+      audit(who, 'link', id); return { ok: true, msg: '登入連結寄出去了。' };
+    }
+    if (act === 'stop') { update(r, { status: 'unsubscribed' }); audit(who, 'stop', id); return { ok: true, msg: '已停用，不會再寄。' }; }
+    if (act === 'resume') { update(r, { status: 'active' }); audit(who, 'resume', id); return { ok: true, msg: '已恢復，下一期會寄。' }; }
+    if (act === 'delete') {
+      // 隱私權頁承諾的「完全刪除」：訂閱列、個人版、評分與意見、想追。後台紀錄只留代號，不留 Email
+      const ss = sheet().getParent(), email = String(r.email).toLowerCase();
+      const wipe = (name, test) => {
+        const sh = ss.getSheetByName(name);
+        if (!sh || sh.getLastRow() < 2) return 0;
+        const vals = sh.getRange(2, 1, sh.getLastRow() - 1, Math.min(sh.getLastColumn(), 5)).getValues();
+        let n = 0;
+        for (let i = vals.length - 1; i >= 0; i--) if (test(vals[i])) { sh.deleteRow(i + 2); n++; }
+        return n;
+      };
+      const n = wipe(PERSONAL, v => String(v[0]).indexOf(id + '|') === 0) + wipe(RATINGS, v => String(v[2]).toLowerCase() === email)
+        + wipe('想追', v => String(v[1]).toLowerCase() === email);
+      sheet().deleteRow(r.row);
+      audit(who, 'delete', id, '連同其他紀錄 ' + n + ' 筆');
+      return { ok: true, deleted: true, msg: '已刪除這位讀者和所有相關紀錄。' };
+    }
+    return { ok: false, msg: '不認得的動作。' };
+  } finally { lock.releaseLock(); }
 }
 
 function apiSubscribers() {
