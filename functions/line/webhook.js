@@ -51,7 +51,7 @@ const HELP = '早上五分鐘：週一到週五早上 9 點前，在這裡收到
   + '・今天這期：最近一期的重點，可以看全文、下載 PDF\n'
   + '・過去各期：以前的每一期\n'
   + '・分享給朋友：把訂閱連結傳給家人朋友\n'
-  + '・我的設定：調整要看的內容、停止訂閱\n\n'
+  + '・我的設定：加上 Email（收完整版、自己選內容）或停止訂閱\n\n'
   + '也可以直接打字：「最新」「訂閱」「取消」。\n'
   + '想用 Email 收（內容比較完整）：' + SITE;
 
@@ -70,9 +70,10 @@ async function handle(env, ev) {
     await follow(env, ev, uid);
   } else if (/^(設定|我的設定|修改|喜好)$/.test(t)) {
     const r = await app(env, { api: 'lineManage', userId: uid });
-    await reply(env, ev.replyToken, r.ok
-      ? '這是你的設定頁' + (r.email ? '（' + r.email + '）' : '') + '，可以調整要看的內容、開關 LINE 通知或停止訂閱：\n' + r.manage
-      : (r.msg || '找不到你的訂閱。'));
+    // 有綁 Email 的：勾選會影響 Email 的內容。只用 LINE 的：LINE 每天都是同一張卡片，能做的是加上 Email 或停止
+    await reply(env, ev.replyToken, !r.ok ? (r.msg || '找不到你的訂閱。') : r.email
+      ? '這是你的設定頁（' + r.email + '）。可以改 Email 要收哪些、開關 LINE 通知，或停止訂閱：\n' + r.manage
+      : '這是你的設定頁。LINE 每天傳的是大家都一樣的「今天要記住的 3 件事」。\n\n想自己選內容、追 Podcast／YouTube／球隊，可以在這頁加上 Email（LINE 照常收）；也可以在這頁停止訂閱：\n' + r.manage);
   } else if (/^(怎麼用|說明|幫助|help|\?|？)$/i.test(t)) {
     await reply(env, ev.replyToken, HELP);
   } else if (/^(最新|今天|今日|今天這期)$/.test(t)) {

@@ -532,7 +532,7 @@ async function renderHome() {
     + '<div class="glass step"><div class="ic">' + ICON.clock + '</div><span class="n">03</span><b>隔天早上開始收</b><span>週一到週五 9 點前寄到，每則都有原文連結，有興趣再點。週日寄一週整理，週六休息。</span></div>'
     + '</div></section>'
 
-    + '<section id="pick"><div class="sec-h"><h2>想看哪些？</h2><p>只會寄你勾的。之後想改，按「我的訂閱」就好。</p></div>'
+    + '<section id="pick"><div class="sec-h"><h2>想看哪些？</h2><p>用 Email 收的話，只會寄你勾的；之後想改，按「我的訂閱」就好。（LINE 是大家都一樣的 3 件事，不用選。）</p></div>'
     + (ME.get() ? '<div class="narrow"><div class="banner" style="margin-bottom:14px">你已經訂閱了。要改收哪些，<a href="/?t=' + encodeURIComponent(ME.get()) + '">到「你的訂閱」直接改 →</a></div></div>' : '')
     + '<div class="narrow"><div class="glass picker">' + renderGroups(menu, ALL)
     + '<div class="finish"><label class="field" for="wish">清單上沒有你想看的？（可以不填）</label>'
@@ -547,7 +547,7 @@ async function renderHome() {
     + faq('多久寄一次？', '週一到週五早上 9 點前各一封，週日寄一週整理，週六休息。')
     + faq('內容從哪裡來？', '新聞、政府和央行公布的數字，還有你勾的 Podcast 和 YouTube 頻道。每則都附原文連結，可以自己點進去看。')
     + faq('可以只收台股嗎？', '可以，上面把其他的關掉就好。')
-    + faq('訂閱之後想改收哪些？', '按網頁上方或最下面的「我的訂閱」，輸入你的 Email，我們會寄一個修改連結給你，點進去勾好按儲存，下一封就照新的寄。每封信最下面也有同一個連結。')
+    + faq('訂閱之後想改收哪些？', '用 Email 收的：點任何一封信最下面的「修改喜好」，勾好按儲存，下一封就照新的寄；手邊沒有信，就按網頁上的「我的訂閱」，輸入 Email 再寄一次連結。用 LINE 收的：在 LINE 聊天室按選單「我的設定」。')
     + faq('這是投資建議嗎？', '不是。我們只整理資訊，要不要買賣還是你自己決定。')
     + faq('怎麼退訂？', '每封信最下面都有「取消訂閱」，按一下就好。')
     + '</div></div></section>' + FOOT;
@@ -593,6 +593,7 @@ async function renderManage(st) {
   let menu;
   try { menu = await MENU; } catch (e) { return renderError('菜單載入失敗，請重新整理。'); }
   ALL = menu.groups.find(g => g.id === 'core').items.map(i => i.key);
+  if (st.lineOnly) return renderManageLine(st, menu);
   // 從「套用新的選擇」信件來的（&k=）：先把他在首頁勾的套上去，按儲存才會生效
   const valid = new Set(menu.groups.flatMap(g => g.items.map(i => i.key)));
   const proposed = (q.get('k') || '').split(',').filter(k => valid.has(k));
@@ -623,6 +624,40 @@ async function renderManage(st) {
   if (un) un.onclick = () => { if (confirm('確定要取消訂閱嗎？')) run({ api: 'unsubscribe', token: st.token }, un, document.getElementById('msg')); };
 }
 
+// 只用 LINE 訂閱的人的設定頁。LINE 每天推的是大家都一樣的卡片（3 件事＋全文＋PDF），區塊勾選對 LINE 沒有作用，
+// 所以這頁不放「儲存勾選」：能做的只有「加上 Email（照勾選收完整版）」和「停止訂閱」。
+function renderManageLine(st, menu) {
+  ME.set(st.token);
+  document.title = '你的訂閱｜早上五分鐘';
+  document.getElementById('navcta').style.display = 'none';
+  document.getElementById('navme').style.display = 'none';
+  const off = st.status === 'unsubscribed';
+  view.innerHTML = '<div class="narrow"><div class="page-h rise"><h1>你的訂閱</h1>'
+    + '<p>' + (off ? '你之前停止了 LINE 訂閱。想再收到，在 LINE 傳「訂閱」給早上五分鐘就好。' : '你現在用 LINE 收。') + '</p></div>'
+    + (off ? '' : '<div class="glass rise d1" style="padding:22px"><h3 style="margin:0 0 6px;font-size:19px">LINE 每天收到什麼</h3>'
+      + '<p class="muted" style="margin:0">週一到週五早上 9 點前，一張卡片：今天要記住的 3 件事，可以點「看全文」或「下載 PDF」。每個人收到的 LINE 都一樣，所以 LINE 這邊沒有東西要選。</p></div>')
+    + '<div class="glass picker rise d1" style="margin-top:16px"><div style="padding:6px 6px 14px"><h3 style="margin:0 0 6px;font-size:19px">想自己選內容？加上 Email</h3>'
+    + '<p class="muted" style="margin:0">Email 版比較完整：只寄你勾的區塊，你追的 Podcast、YouTube、球隊有新消息也會寫進去。加上之後，LINE 一樣每天收到。</p></div>'
+    + renderGroups(menu, ALL)
+    + '<div class="finish"><label class="field" for="email">你的 Email</label>'
+    + '<div class="capture glass" id="cap" style="max-width:none"><input type="email" id="email" placeholder="you@example.com" autocomplete="email"><button class="btn primary" id="go">加上 Email</button></div>'
+    + '<div class="msg" id="msg"></div></div></div>'
+    + (off ? '' : '<div class="row" style="justify-content:center;margin-top:16px"><button class="btn text" id="unsub">停止 LINE 訂閱</button></div><div class="msg" id="msg2" style="text-align:center"></div>')
+    + refCard(st) + '</div>' + FOOT;
+  bindRefCard(st);
+  bindPicker(() => {});
+  const go = document.getElementById('go'), input = document.getElementById('email');
+  const add = () => {
+    if (!okEmail(input.value)) return shake(document.getElementById('cap'), input);
+    if (!picked().length) return toast('至少要勾一項', false);
+    run({ api: 'lineAddEmail', token: st.token, email: input.value.trim(), keys: picked() }, go, document.getElementById('msg'));
+  };
+  go.onclick = add;
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+  const un = document.getElementById('unsub');
+  if (un) un.onclick = () => { if (confirm('確定要停止嗎？之後在 LINE 傳「訂閱」就能恢復。')) run({ api: 'unsubscribe', token: st.token }, un, document.getElementById('msg2')); };
+}
+
 // LINE 通知：勾選後用 LINE 綁定（傳「綁定 xxxxxxxx」給官方帳號，functions/line/webhook.js 收到後記下）。
 // /line.json（部署時從 LINE 讀的官方帳號 ID）不存在就表示還沒設定 LINE，不顯示這張卡片。
 async function lineCard(st) {
@@ -639,7 +674,7 @@ async function lineCard(st) {
     + '<p class="muted" style="margin:12px 0 0;font-size:14px">在電腦上看的話：用手機 LINE 加好友 <b>' + esc(info.basicId) + '</b>，再傳「' + esc(msgText) + '」。送出後<a href="" onclick="location.reload();return false">重新整理這頁</a>就會看到已綁定。</p></div>';
   const done = '<div class="msg ok" style="display:block;text-align:left;margin-top:14px">已綁定 LINE。每天早上會在 LINE 收到這一期的重點，可以直接看全文或下載 PDF。</div>';
   box.innerHTML = '<div class="glass picker rise d2" style="margin-top:16px">'
-    + '<label class="opt' + (st.line ? ' on' : '') + '"><div><b>LINE 通知</b><span>每天早上也在 LINE 收到這期的 3 件事，可以直接看全文或下載 PDF 轉給家人。</span></div>'
+    + '<label class="opt' + (st.line ? ' on' : '') + '"><div><b>LINE 通知</b><span>每天早上也在 LINE 收到這期的 3 件事，可以直接看全文或下載 PDF 轉給家人。LINE 每個人收到的都一樣，上面的勾選只影響 Email。</span></div>'
     + '<input type="checkbox" class="sw" id="lineon"' + (st.line ? ' checked' : '') + '></label>'
     + '<div id="linebox">' + (st.line ? done : '') + '</div></div>';
   const cb = document.getElementById('lineon'), lb = document.getElementById('linebox');
@@ -692,16 +727,26 @@ function renderRated(st) {
   go.onclick = () => run({ api: 'comment', token: st.token, date: st.date, text: document.getElementById('comment').value }, go, document.getElementById('msg'));
 }
 
-// ===== 我的訂閱（找不到信裡的連結）：輸入 Email，寄修改連結 =====
-function renderFindMe() {
+// ===== 我的訂閱（這台裝置不記得你、手邊也沒有信裡的連結）=====
+// 用哪種方式訂閱，就從哪裡拿設定連結：Email 的寄到信箱；LINE 的在 LINE 裡拿（LINE 那邊認得你，不用打任何東西）。
+async function renderFindMe() {
   document.title = '我的訂閱｜早上五分鐘';
   document.getElementById('navme').style.display = 'none';
+  const info = await LINEINFO;
+  const inLine = /\bLine\//i.test(navigator.userAgent);
+  const emailCard = '<div class="glass rise d1" style="padding:22px;margin-bottom:14px"><h3 style="margin:0 0 6px;font-size:19px">用 Email 收的</h3>'
+    + '<p class="muted" style="margin:0 0 14px">最快的方法：打開任何一封我們的信，點最下面的「修改喜好」。手邊沒有信的話，輸入 Email，我們再寄一次連結。</p>'
+    + '<div class="capture glass" id="cap" style="max-width:none"><input type="email" id="email" placeholder="you@example.com" autocomplete="email" aria-label="訂閱用的 Email"><button class="btn primary" id="go">寄連結給我</button></div>'
+    + '<div class="msg" id="msg"></div></div>';
+  const id = info && info.basicId ? '@' + info.basicId.replace(/^@/, '') : '';
+  const lineCardHTML = !id ? '' : '<div class="glass rise d1" style="padding:22px;margin-bottom:14px"><h3 style="margin:0 0 6px;font-size:19px">用 LINE 收的</h3>'
+    + '<p class="muted" style="margin:0 0 14px">不用輸入任何東西。在 LINE 跟「早上五分鐘」的聊天室，按下面選單的「我的設定」，就會收到你的設定連結。</p>'
+    + '<a class="btn line" href="https://line.me/R/oaMessage/' + encodeURIComponent(id) + '/?' + encodeURIComponent('設定') + '" target="_blank" rel="noopener">打開 LINE 拿設定連結</a>'
+    + '<p class="muted" style="margin:12px 0 0;font-size:14px">按了會打開 LINE，訊息「設定」已經打好，送出就好。用電腦看的話，直接在手機 LINE 按選單「我的設定」。</p></div>';
   view.innerHTML = '<div class="narrow"><div class="page-h rise"><h1>我的訂閱</h1>'
-    + '<p>已經訂閱了，想改收哪些，或是取消？輸入訂閱用的 Email，我們把修改連結寄給你。</p></div>'
-    + '<div class="glass rise d1" style="padding:22px"><label class="field" for="email">訂閱用的 Email</label>'
-    + '<div class="capture glass" id="cap" style="max-width:none"><input type="email" id="email" placeholder="you@example.com" autocomplete="email"><button class="btn primary" id="go">寄連結給我</button></div>'
-    + '<div class="msg" id="msg"></div>'
-    + '<p style="margin:14px 0 0;font-size:14px;color:var(--ink2)">用 LINE 訂閱的話，在 LINE 傳「設定」給早上五分鐘，或按選單的「我的設定」。還沒訂閱？<a href="/#start">從這裡開始</a>。</p></div></div>' + FOOT;
+    + '<p>想改收哪些，或是取消訂閱？看你當初是用哪種方式訂閱的。</p></div>'
+    + (inLine ? lineCardHTML + emailCard : emailCard + lineCardHTML)
+    + '<p class="muted" style="text-align:center;font-size:14px">還沒訂閱？<a href="/#start">從這裡開始</a></p></div>' + FOOT;
   const go = document.getElementById('go'), input = document.getElementById('email');
   const send = () => okEmail(input.value) ? run({ api: 'manageLink', email: input.value.trim() }, go, document.getElementById('msg')) : shake(document.getElementById('cap'), input);
   go.onclick = send;

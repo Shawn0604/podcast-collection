@@ -151,6 +151,35 @@ function lineFollow(userId) {
     return { ok: true, created: true, token, msg: '訂閱好了！週一到週五早上 9 點前，會在這裡收到當天要記住的 3 件事，可以直接看全文或下載 PDF。' };
   } finally { lock.releaseLock(); }
 }
+// 只用 LINE 訂閱的人，在「你的訂閱」頁加上 Email（才能照勾選收、追 Podcast／YouTube／球隊）。
+// token 證明他是這個 LINE 帳號（連結是 LINE 回給他的）；Email 還是要按確認信，確認後才把 LINE 接到這個 Email、停掉 LINE 那筆（pageState）。
+function lineAddEmail(token, email, keys) {
+  const lr = findRow('token', token);
+  if (!lr || !isLineOnly(lr) || !lr.line) return { ok: false, msg: '連結已失效，請在 LINE 傳「設定」重新拿連結。' };
+  email = String(email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, msg: 'Email 格式不對。' };
+  keys = cleanKeys(keys);
+  if (!keys.length) return { ok: false, msg: '請至少勾選一個項目。' };
+  const done = { ok: true, msg: '確認信寄到 ' + email + ' 了，按信裡的「確認」就完成。之後 Email 照你勾的寄，LINE 也照常收。' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    ensureHeader();
+    const r = findRow('email', email);
+    if (r && r.status === 'active') {
+      // 這個 Email 已經在收：不能只憑 LINE 就改別人的 Email 訂閱，寄修改連結給信箱本人，在那頁按「用 LINE 綁定」
+      mail(email, '早上五分鐘：把 LINE 接到這個 Email', note('有人（應該是你）想把 LINE 接到這個 Email。這個信箱已經有訂閱，點下面的連結，在「LINE 通知」按「用 LINE 綁定」就接好了，之後 LINE 只會收到一份。', '打開我的設定', manageUrl(r.token)));
+      return done;
+    }
+    if (r && r.status === 'pending' && r.line === lr.line && new Date() - new Date(r.updated) < 10 * 60e3) return done;
+    const t = newToken();
+    if (r) update(r, { sections: keys.join(','), token: t, status: 'pending', line: lr.line });
+    else { const now = new Date(); sheet().appendRow([email, keys.join(','), t, 'pending', now, now, '', newRef(), '', lr.line]); }
+    mail(email, '請確認訂閱早上五分鐘', note('點下面的按鈕完成訂閱，你的 LINE 也會一起接上。如果不是你本人申請，忽略這封信即可。', '確認訂閱', webUrl() + '?confirm=' + t));
+  } finally { lock.releaseLock(); }
+  return done;
+}
+
 // 「你的訂閱」頁取消勾選 LINE 通知
 function lineOff(token) {
   const r = findRow('token', token);
@@ -202,6 +231,8 @@ function pageState(p) {
   if (!r) { st.mode = 'invalid'; return st; }
   if (p.confirm && r.status === 'pending') {
     update(r, { status: 'active' }); r.status = 'active'; st.mode = 'confirmed';
+    // 從 LINE 加 Email 來的：Email 確認了，停掉同一個 LINE 的 LINE 訂閱那筆，免得每天收到兩次
+    if (r.line && !isLineOnly(r)) rows().filter(x => isLineOnly(x) && x.line === r.line && x.status === 'active').forEach(x => update(x, { status: 'unsubscribed' }));
     try { sendWelcome(r); } catch (err) { console.error('歡迎信失敗：' + err); }
   } else if (p.rate && /^(up|down)$/.test(p.rate) && /^\d{4}-\d{2}-\d{2}$/.test(p.d || '')) {
     rate(r, p.d, p.rate); st.mode = 'rated'; st.rating = p.rate; st.date = p.d;
@@ -398,6 +429,7 @@ function unsubscribe(token) {
   const r = findRow('token', token);
   if (!r) return { ok: false, msg: '連結已失效。' };
   update(r, { status: 'unsubscribed' });
+  if (isLineOnly(r)) return { ok: true, msg: '已停止，LINE 不會再傳了。想再收到，在 LINE 傳「訂閱」給早上五分鐘就好。' };
   return { ok: true, msg: '已取消訂閱，不會再寄信給你。想回來的話，在這頁重新勾選並儲存即可。' };
 }
 
@@ -421,6 +453,7 @@ function doPost(e) {
       case 'savePrefs': return out(savePrefs(p.token, p.keys, p.wish));
       case 'unsubscribe': return out(unsubscribe(p.token));
       case 'lineOff': return out(lineOff(p.token));
+      case 'lineAddEmail': return out(lineAddEmail(p.token, p.email, p.keys));
       case 'comment': return out(saveComment(p.token, p.date, p.text));
       case 'issue': return out(issueData(p.date));
       case 'archive': return out(archiveData());
