@@ -4,7 +4,7 @@
 
 **網址**：https://fiveminute-5hu.pages.dev（Cloudflare Pages 專案 `fiveminute`；`fiveminute` 這個名字已被別人用，所以自動加了 `-5hu`）
 
-`index.html` 是整個網站：所有頁面都在這一個檔裡，依網址決定畫哪一頁。訂閱者資料在 Apps Script（訂閱者試算表），網頁用 `fetch` 呼叫它的 `doPost` JSON API（見 [apps-script/README.md](../apps-script/README.md)）。改了推上 main 就自動部署（[site.yml](../.github/workflows/site.yml)）。
+`index.html` 是讀者看到的整個網站：所有頁面都在這一個檔裡，依網址決定畫哪一頁。後台另外在 `admin/index.html`（見 [docs/admin.md](../docs/admin.md)）。訂閱者資料在 Apps Script（訂閱者試算表），網頁用 `fetch` 呼叫它的 `doPost` JSON API（見 [apps-script/README.md](../apps-script/README.md)）。改了推上 main 就自動部署（[site.yml](../.github/workflows/site.yml)）。
 
 ```mermaid
 flowchart LR
@@ -18,18 +18,39 @@ flowchart LR
 
 | 網址 | 畫面 | 資料從哪來 |
 |---|---|---|
-| `/` | 首頁：訂閱（**Email／LINE 切換**）、今天這期預覽、為什麼選我們、怎麼收、勾選項目、常見問題 | `/latest.json`、`menu.json`、`/line.json`；送出時 API `subscribe` |
+| `/` | **沒登入**：訂閱（Email／LINE 切換，LINE 是兩步：加好友＋6 位數號碼）、今天這期預覽、為什麼選我們、怎麼收、勾選項目、常見問題。**已登入**：「早安，○○」個人首頁（你勾了幾項、寄到哪、今天這期、改勾選、過去各期、登出） | `/latest.json`、`menu.json`、`/line.json`；API `subscribe`、`loginStart`／`loginPoll` |
+| `/?me` | **登入**：「用 Email 收的」寄登入連結、「用 LINE 收的」兩步號碼；在 LINE 裡打開時 LINE 那塊排前面。已登入就直接到設定頁。`&next=` 登入後回到原本那頁 | API `manageLink`、`loginStart`、`loginPoll` |
 | `/?confirm=token` | 確認訂閱 → 「訂閱好了」並顯示設定頁 | API `page`（同時寄歡迎信） |
-| `/?t=token` | 你的訂閱：改勾選、**LINE 通知**、推薦給朋友、取消訂閱 | API `page`、`savePrefs`、`unsubscribe`、`lineOff` |
+| `/?t=token` | 你的訂閱：最上面顯示 **Email 和 LINE 帳號（大頭貼、名稱）**、改勾選、LINE 通知、（只用 LINE 的人）也想用 Email 收、推薦給朋友、取消訂閱、在這台裝置登出。`&k=` 會先套上新勾選、按儲存才生效 | API `page`、`savePrefs`、`unsubscribe`、`lineOff`、`lineAddEmail` |
 | `/?rate=up\|down&d=日期&t=token` | 信末評分後的感謝頁，可以寫一句意見 | API `page`、`comment` |
-| `/issues/日期/` | 某一期的網頁版：上一期／下一期、**下載 PDF**、分享這期、訂閱 | 部署時做好的靜態頁 |
+| `/issues/日期/` | 某一期的網頁版：上一期／下一期、下載 PDF、分享這期。**已登入的讀者自動看到自己的版本**，沒登入的看到共用版和訂閱框 | 部署時做好的靜態頁；個人版 API `myIssue` |
+| `/issues/日期/?v=閱讀碼` | 某人的個人版（LINE「看我的全文」、信裡「在網頁上看」）。只能看；找不到就顯示共用版。分享按鈕分享的是共用版網址 | API `myIssue` |
 | `/?issue=日期` | 舊網址：有靜態頁就轉過去，沒有才問 Apps Script | `/issues/日期/issue.json` |
 | `/?archive` | 過去各期 | `/archive.json`，沒有才問 Apps Script |
 | `/about`、`/privacy` | 關於、隱私權 | 寫在 `index.html` |
+| `/admin/` | 後台（Cloudflare Access 擋住） | 見 [docs/admin.md](../docs/admin.md) |
 
-訂閱成功後會換成「去信箱按確認」頁：依 Email 網域給「打開 Gmail／Outlook…」按鈕、找不到信時的說明、再寄一次。
+訂閱成功後會換成「去信箱按確認」頁：依 Email 網域給「打開 Gmail／Outlook…」按鈕、找不到信時的說明、再寄一次；也說明已訂閱的人會收到修改連結，不會重複訂閱。
 
 `/about`、`/privacy` 能用，是因為 Cloudflare Pages 找不到檔案時會回傳 `index.html`（沒有 `404.html`），再由 `index.html` 依網址路徑顯示。
+
+## 網站怎麼認得讀者
+
+沒有帳號密碼。讀者打開過任何帶 token 的頁面（信裡的連結、LINE 回的設定連結、評分頁），或在「登入」頁完成登入，瀏覽器就記下：
+
+| localStorage | 內容 |
+|---|---|
+| `fm_t` | token |
+| `fm_p` | 顯示用：名稱（LINE 名稱或 Email）、大頭貼、是否只用 LINE、有沒有綁 LINE、狀態、勾選數、閱讀碼 `v` |
+
+記下之後：
+
+- **右上角**：頭像＋名字（點了到設定頁）；不認得時是「登入」＋「免費訂閱」。手機上名字太長會截斷。
+- **首頁**：訂閱中 → 個人首頁；已取消 → 一般首頁加「歡迎回來，到設定頁重新開始」。
+- **每一期**：用 `fm_p.v` 自動顯示個人版；不再出現訂閱框。
+- **背景更新**：每次開頁面再問一次 Apps Script（`page`，唯讀），名稱、狀態、勾選數保持最新；token 失效（例如換了 Email）就自動忘記。
+- **登出**：清掉 `fm_t`、`fm_p`，不會取消訂閱。
+- 在 LINE 裡打開的網頁和手機的 Chrome 是不同的瀏覽器，各自要登入一次（LINE 選單「我的設定」回的連結點開就算登入）。
 
 ## 部署時產生的檔案
 
@@ -44,7 +65,7 @@ flowchart LR
 
 repo 是私人的，網頁不能直接讀 GitHub，所以這些都在部署時做好。routine 推新一期也會觸發部署。
 
-`functions/line/webhook.js` 會一起部署成 `/line/webhook`（Cloudflare Pages Function），見 [docs/line.md](../docs/line.md)。
+`functions/` 會一起部署成 Cloudflare Pages Functions：`/line/webhook`（見 [docs/line.md](../docs/line.md)）、`/admin/api/*`（見 [docs/admin.md](../docs/admin.md)）。`robots.txt` 擋掉 `/admin`。
 
 ## 可以勾選的項目：menu.json
 
@@ -92,9 +113,9 @@ rm -rf _site && cp -r site _site && python tool/og_image.py _site && node tool/b
 
 `.github/workflows/site.yml`：main 上的 `site/`、每期內容、建站程式、`functions/`、`lib/` 一改就自動部署；也可以在 Actions → **deploy site** → Run workflow 手動部署。最後一步會列出最近幾次部署，確認正式版是哪一次。
 
-需要的 repo secrets：`CLOUDFLARE_API_TOKEN`（權限只有 Account → Cloudflare Pages → Edit，2027-11 到期要換）、`CLOUDFLARE_ACCOUNT_ID`；LINE 功能另外需要 `LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN`、`SEND_API_KEY`。
+需要的 repo secrets：`CLOUDFLARE_API_TOKEN`（權限只有 Account → Cloudflare Pages → Edit，2027-11 到期要換）、`CLOUDFLARE_ACCOUNT_ID`；LINE 功能另外需要 `LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN`、`SEND_API_KEY`；後台需要 `ACCESS_TEAM`、`ACCESS_AUD`（可加 `ADMIN_EMAILS`）。這些在部署時寫進 Pages secrets。
 
 ### 手動上傳（自動部署壞掉時的備案）
 
 1. Cloudflare → **Workers & Pages** → `fiveminute` 專案 → **Create deployment**。
-2. 拖入本機建好的 `_site` 資料夾。注意：手動上傳不會包含 `functions/`，LINE webhook 會暫時失效，修好自動部署後再部署一次。
+2. 拖入本機建好的 `_site` 資料夾。注意：手動上傳不會包含 `functions/`，LINE webhook 和後台 API 會暫時失效，修好自動部署後再部署一次。

@@ -16,9 +16,11 @@
 | **改 LINE 圖文選單** | 改 `tool/line_richmenu.py`（畫圖）和 `tool/line_richmenu.js`（按鈕動作），推上去自動上傳 |
 | **寄一封測試信給自己** | GitHub → Actions → **mail** → Run workflow（`mode` 留 test，`issue` 可填 `issues/2026-11-10`）。有綁 LINE 的話也會推一張卡片 |
 | **手動補寄今天的信** | 同上，`mode` 選 **live**。已寄過的人不會重複收到 |
-| **看誰訂閱了** | fiveminute.brief 雲端硬碟的試算表「早上五分鐘 訂閱者」；`email` 是 `line:U…` 的是只用 LINE 訂閱的人 |
-| **手動幫人退訂** | 試算表那一列的 `status` 改成 `unsubscribed` |
-| **看讀者評分與意見** | 同一個試算表的「評分」分頁；「想追」分頁是讀者希望新增的項目 |
+| **看今天有沒有寄成功** | 後台 https://fiveminute-5hu.pages.dev/admin/ 的「今天」頁（四個燈號、錯誤名單、LINE 用量） |
+| **看誰訂閱了、看某人收到什麼** | 後台「訂閱者」頁；原始資料在 fiveminute.brief 雲端硬碟的試算表「早上五分鐘 訂閱者」 |
+| **幫人退訂、恢復、寄登入連結** | 後台「訂閱者」→ 點那個人 |
+| **讀者要求刪除資料（隱私權頁承諾 7 天內）** | 後台「訂閱者」→ 點那個人 →「刪除所有資料」（連同評分、想追、個人版） |
+| **看讀者評分與意見** | 後台「今天」頁有每期統計；全文在試算表「評分」分頁；「想追」分頁是讀者希望新增的項目 |
 | **看今天 routine 跑得怎樣** | claude.ai → Code → Routines → 每日精選 v7 → 最近一次執行 |
 | **重新部署網站** | Actions → **deploy site** → Run workflow |
 
@@ -38,6 +40,7 @@
 | 訂閱者試算表 | fiveminute.brief 的雲端硬碟 | fiveminute.brief |
 | Cloudflare Pages 專案 | `fiveminute` → https://fiveminute-5hu.pages.dev | Shawn 的 Cloudflare |
 | LINE 官方帳號 | 早上五分鐘 `@208hbnot`；provider `fiveminute`（LINE Developers） | — |
+| Cloudflare Zero Trust（後台登入） | 團隊 `fancy-mode-2c00.cloudflareaccess.com`，Free 方案；Access 應用程式保護 `/admin`，只放 shawn901011 | Shawn 的 Cloudflare |
 
 **GitHub repo secrets**（Settings → Secrets and variables → Actions）
 
@@ -48,9 +51,10 @@
 | `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` | 部署網站；token 權限只有 Account → Cloudflare Pages → Edit，**約 2027-11 到期** | site.yml |
 | `CLASPRC_JSON` | fiveminute.brief 的 clasp 登入檔，自動部署 Apps Script | apps-script.yml |
 | `LINE_CHANNEL_SECRET` | 驗證 LINE 送來的訊息是真的 | site.yml → Cloudflare |
-| `LINE_CHANNEL_ACCESS_TOKEN` | 推 LINE 訊息、回覆、設定圖文選單 | mail.yml、site.yml、line-richmenu.yml |
+| `LINE_CHANNEL_ACCESS_TOKEN` | 推 LINE 訊息、回覆、設定圖文選單、後台讀推播用量 | mail.yml、site.yml、line-richmenu.yml |
+| `ACCESS_TEAM`、`ACCESS_AUD` | 後台 API 驗證 Cloudflare Access 簽章用（團隊網域、應用程式 AUD）；可另設 `ADMIN_EMAILS` | site.yml → Cloudflare |
 
-**Cloudflare Pages secrets**（不用手動設）：`LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN`、`SEND_API_KEY`，site.yml 每次部署時從 GitHub secrets 寫入。
+**Cloudflare Pages secrets**（不用手動設）：`LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN`、`SEND_API_KEY`、`ACCESS_TEAM`、`ACCESS_AUD`，site.yml 每次部署時從 GitHub secrets 寫入。
 
 **Apps Script 指令碼屬性**：`SEND_API_KEY`（同上）、`GITHUB_TOKEN`（讀私人 repo，舊網頁版備援用，2027-11-07 到期）；`SHEET_ID`、`WEB_URL` 程式自己寫入。
 
@@ -67,6 +71,8 @@
 | GitHub Actions 整個掛掉 | 什麼都不會跑 | 看 https://www.githubstatus.com ；恢復後手動 Run workflow 補寄 |
 | 網站部署成功但正式網址沒更新 | 曾發生過一次（Cloudflare 的問題） | site.yml 最後一步會列出最近部署；再部署一次通常就好 |
 | 分享圖或 PDF 做不出來 | 跳過，網站照常部署 | 那一期用預設分享圖、沒有「下載 PDF」按鈕 |
+| 某人的個人版存不進去 | 照常寄信；他的 LINE「看我的全文」改連共用版 | 後台寄送紀錄的「個人版失敗」 |
+| 後台寫「沒有權限」 | Cloudflare Access 或 `ACCESS_*` secret 沒設好 | 見 [admin.md](admin.md) 疑難排解 |
 | Apps Script 授權失效（`invalid_grant`） | apps-script.yml 失敗 | 照 `.github/workflows/apps-script.yml` 開頭的步驟重新登入 clasp |
 
 ---
@@ -79,7 +85,8 @@
 | Claude 雲端排程 | 包含在 Claude 訂閱方案 | 每天約 10–15 分鐘 |
 | Gmail SMTP 寄信 | 免費 | 一般 Gmail 帳號每天約 500 位收件人（Google 公布的上限，實際可能更嚴）；訂閱者變多要換 Resend、Amazon SES 等，只要改 `send_mail.js` 的 `send()` |
 | Apps Script、試算表 | 免費 | 遠低於上限 |
-| Cloudflare Pages（含 Function） | 免費 | Function 每天 10 萬次請求 |
+| Cloudflare Pages（含 Function） | 免費 | Function 每天 10 萬次請求（登入號碼頁每 2.5 秒問一次，10 分鐘內約 240 次，遠低於上限） |
+| Cloudflare Zero Trust（後台登入） | 免費（Free 方案，50 人內） | 綁了信用卡，只有超過 50 位登入者或開付費功能才會收費 |
 | LINE 官方帳號 | 免費方案 | **每月推播 200 則**（台灣輕用量方案）。每天推給每位 LINE 讀者算 1 則，一個月約 22 則，**免費方案大約夠 9 位 LINE 讀者**；回覆訊息（加好友、按選單）不算。超過要升級付費方案 |
 
 ---
@@ -94,3 +101,6 @@
 - **Apps Script 讀不到 HTTP 標頭**，沒辦法驗證 LINE 簽章，所以 LINE webhook 放在 Cloudflare。
 - **LINE 官方帳號預設開著「自動回應訊息」**，要到 LINE Official Account Manager → 回應設定 關掉，不然每則訊息都會多一則罐頭回覆。
 - **Windows 上 bash heredoc 會把中文變亂碼**：寫中文的修改用檔案，再用 `python -X utf8` 執行。
+- **Windows 上 Python 寫檔預設是 CRLF**：git 提交時會轉回 LF（`core.autocrlf`），但本機跑 `build_site.js` 會因為找不到 `<script>\nconst APP` 而失敗；寫檔時用 `newline='\n'`。
+- **Cloudflare Pages 的「Restrict previews」只保護預覽網址**：正式的 `*.pages.dev` 要到 Zero Trust 編輯那個 Access 應用程式，把 Subdomain 的 `*` 拿掉、填 Path（見 [admin.md](admin.md)）。
+- **讀者在網站上的動作要從頭想到尾**：每做一個畫面，先列出「讀者狀態（新、待確認、訂閱中、已取消、只用 LINE、Email＋LINE）× 從哪裡進來（信、LINE、網站、換裝置）」，每一種都走一次，包括成功訊息說的話是不是真的。同一件事（例如「接上 LINE」）在每個地方的步驟要一樣。

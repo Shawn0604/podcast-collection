@@ -11,7 +11,7 @@ const cell = (r, c) => ({
   setValues(vs) { vs[0].forEach((v, i) => { data[r - 1][c - 1 + i] = v; }); return this; },
 });
 const sheetObj = {
-  getDataRange: () => ({ getValues: () => data.map(r => { const a = r.slice(); while (a.length < 10) a.push(''); return a; }) }),
+  getDataRange: () => ({ getValues: () => data.map(r => { const a = r.slice(); while (a.length < 12) a.push(''); return a; }) }),
   getRange: (r, c) => cell(r, c),
   appendRow: row => data.push(row.slice()),
   getParent: () => ({ getSheetByName: () => null, insertSheet: () => ({ appendRow() {} }) }),
@@ -41,7 +41,7 @@ assert.strictEqual(r.lineCode, want, 'lineCode'); assert.strictEqual(r.line, fal
 assert.strictEqual(post({ api: 'lineBind', key: 'bad', code: want, userId: U }).error, 'unauthorized');
 assert.strictEqual(post({ api: 'lineBind', key: 'k', code: 'deadbeef', userId: U }).ok, false);
 assert.ok(post({ api: 'lineBind', key: 'k', code: want, userId: U }).ok, 'bind');
-assert.strictEqual(data[0].length, 10, 'header 10'); assert.strictEqual(data[0][9], 'line');
+assert.strictEqual(data[0].length, 12, 'header 12'); assert.strictEqual(data[0][9], 'line'); assert.strictEqual(data[0][11], 'line_pic');
 assert.strictEqual(post({ api: 'page', t: 'admintoken' }).line, true);
 assert.strictEqual(api.apiSubscribers().subscribers[0].line, U);
 assert.strictEqual(post({ api: 'lineUnbind', key: 'k', userId: U }).n, 1);

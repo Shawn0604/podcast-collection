@@ -2,7 +2,7 @@
 
 ← 回到 [總覽](../README.md)
 
-每天的信由 GitHub Actions 寄（[.github/workflows/mail.yml](../.github/workflows/mail.yml) 執行 [tool/send_mail.js](../tool/send_mail.js)），用 fiveminute.brief 的 Gmail 應用程式密碼走 SMTP。確認信、歡迎信、修改喜好連結信由 Apps Script 寄（見 [apps-script/README.md](../apps-script/README.md)）。
+每天的信由 GitHub Actions 寄（[.github/workflows/mail.yml](../.github/workflows/mail.yml) 執行 [tool/send_mail.js](../tool/send_mail.js)），用 fiveminute.brief 的 Gmail 應用程式密碼走 SMTP。確認信、歡迎信、登入連結信（含已訂閱者重新訂閱時的修改連結）由 Apps Script 寄（見 [apps-script/README.md](../apps-script/README.md)）。
 
 ## 什麼時候寄
 
@@ -56,7 +56,7 @@ flowchart TB
 |---|---|
 | 收件匣預覽文字 | 看不見的一段，Gmail 會在主旨下面顯示「3 件事」 |
 | 刊頭 | logo＋「早上五分鐘」，右邊「11 月 10 日・週二」，下面一條細線 |
-| 資訊列 | 「9 則・約 3 分鐘・你追的 N 項有更新　在網頁上看 →」、本期區塊列表 |
+| 資訊列 | 「9 則・約 3 分鐘・你追的 N 項有更新　在網頁上看 →」、本期區塊列表。「在網頁上看」連到**這個人的個人版** `/issues/日期/?v=閱讀碼`（寄信前先存好，和這封信一樣） |
 | 今天要記住的 3 件事 | 鮭魚粉底框，每件句尾「來源 →」 |
 | 你追的更新 | 讀者勾的 Podcast、YouTube、球隊、主題有新內容時才出現（`tool/follow_block.js`） |
 | 各區塊 | 區塊標題＋每則：類型｜來源｜長度、標題（可點）、摘要、「值得點嗎：」、「閱讀原文 →」按鈕 |
