@@ -143,14 +143,25 @@
   .seg[hidden] { display:none; }
   .seg button { border:0; background:transparent; color:inherit; font:inherit; font-size:14px; font-weight:700; padding:8px 18px; border-radius:999px; cursor:pointer; opacity:.75; }
   .seg button.on { background:#fff; color:var(--ink); opacity:1; }
-  .linepane { display:flex; gap:16px; align-items:center; padding:12px 12px 12px 16px; border-radius:24px; max-width:520px; text-align:left; }
+  .linepane { padding:16px 18px; border-radius:24px; max-width:560px; text-align:left; }
   .linepane[hidden] { display:none; }
-  .linepane img { width:92px; height:92px; border-radius:12px; background:#fff; padding:5px; flex:none; }
-  .linepane p { margin:0 0 10px; font-size:14px; line-height:1.6; color:rgba(255,255,255,.85); }
+  /* 用 LINE 訂閱／登入：同一套兩步（加好友 → 傳 6 位數號碼） */
+  .lc { display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:start; text-align:left; }
+  .lc-qr { text-align:center; }
+  .lc-qr img { width:128px; height:128px; border-radius:12px; background:#fff; padding:6px; display:block; }
+  .lc-qr small { display:block; font-size:12px; margin-top:6px; opacity:.75; }
+  .lc ol { margin:0; padding:0; list-style:none; counter-reset:lc; }
+  .lc li { counter-increment:lc; position:relative; padding-left:34px; margin-bottom:16px; }
+  .lc li::before { content:counter(lc); position:absolute; left:0; top:0; width:24px; height:24px; border-radius:50%; background:#06C755; color:#fff; font-size:13px; font-weight:800; display:grid; place-items:center; }
+  .lc li b { display:block; font-size:15px; }
+  .lc li .s { display:block; font-size:14px; opacity:.78; margin:2px 0 10px; line-height:1.55; }
+  .lc .code { color:inherit; font-size:34px; margin:2px 0 10px; }
+  .lc .wait { color:inherit; opacity:.75; margin:0; }
+  .lc .btn { padding:9px 18px; font-size:14px; }
+  @media (max-width:700px) { .lc { grid-template-columns:1fr; } .lc-qr, .lc .pc { display:none; } }
   .btn.line { background:#06C755; color:#fff; }
   .cta .seg { margin-left:auto; margin-right:auto; }
   .cta .linepane { margin:0 auto; }
-  @media (max-width:700px) { .linepane img { display:none; } }
   .hint a { color:#fff; text-decoration:underline; text-underline-offset:3px; font-weight:700; text-decoration:none; }
 
   /* 今天這期 */
@@ -493,7 +504,9 @@ function renderGroups(menu, keys) {
 }
 
 function bindPicker(onChange) {
+  window.__pickDirty = false;
   view.querySelectorAll('input[name=sec]').forEach(cb => cb.addEventListener('change', () => {
+    window.__pickDirty = true;
     cb.closest('label').classList.toggle('on', cb.checked);
     const d = cb.closest('details');
     if (d) { const n = d.querySelectorAll('input:checked').length; d.querySelector('.count').textContent = n ? '已選 ' + n : ''; }
@@ -534,25 +547,91 @@ function shake(cap, input) {
   if (input.value) toast('Email 格式好像不對，再檢查一下', false);
 }
 const okEmail = v => /^\S+@\S+\.\S+$/.test(v.trim());
+// ===== 用 LINE 訂閱／登入：同一套兩步 =====
+// 1. 加「早上五分鐘」好友（電腦掃 QR code，手機按按鈕；已經是好友就跳過）＝ 訂閱
+// 2. 把畫面上的 6 位數號碼傳給它 → 這個網頁就認得你（Apps Script loginStart／lineLogin／loginPoll）
+// 首頁訂閱、每期下面的訂閱框、登入頁都用這一塊，讀者看到的步驟永遠一樣。
+function lineConnectHTML(p, verb) {
+  return '<div class="lc" id="' + p + 'box">'
+    + '<div class="lc-qr"><img id="' + p + 'qr" alt="LINE 好友 QR code"><small>用手機掃</small></div>'
+    + '<div><ol>'
+    + '<li><b>加「早上五分鐘」LINE 好友</b><span class="s"><span class="pc">用手機掃左邊的 QR code，或</span>按下面的按鈕。已經是好友就跳過這步。</span><a class="btn line" id="' + p + 'add" target="_blank" rel="noopener">加入 LINE 好友</a></li>'
+    + '<li><b>把這 6 位數傳給它</b><span class="s">' + verb + '<span class="pc">用電腦的話，在手機 LINE 打這 6 個數字傳出去就好。</span></span>'
+    + '<div class="code" id="' + p + 'code" aria-label="號碼">··· ···</div><a class="btn line" id="' + p + 'send" target="_blank" rel="noopener">打開 LINE 傳送</a></li>'
+    + '</ol><p class="wait" id="' + p + 'wait">等你在 LINE 傳送…傳了之後這頁會自動完成</p><div class="msg" id="' + p + 'msg"></div></div></div>';
+}
+// 開始：拿號碼、等 LINE 那邊確認。onDone(token, st)。回傳 stop()（例如切回 Email 時停止）
+function bindLineConnect(p, info, onDone, mode) {
+  const id = '@' + info.basicId.replace(/^@/, '');
+  const el = k => document.getElementById(p + k);
+  el('qr').src = 'https://qr-official.line.me/sid/L/' + encodeURIComponent(id.slice(1)) + '.png';
+  el('add').href = 'https://line.me/R/ti/p/' + encodeURIComponent(id);
+  let alive = true, renew = 0, timer = 0;
+  const start = async () => {
+    if (!alive || !el('code')) return;
+    el('code').textContent = '··· ···'; el('send').removeAttribute('href'); el('msg').className = 'msg'; el('msg').textContent = '';
+    el('wait').hidden = false;
+    const r = await api({ api: 'loginStart', mode: mode || '' });
+    if (!alive || !el('code')) return;
+    if (!r.ok || !r.code) { el('wait').hidden = true; el('msg').className = 'msg err'; el('msg').innerHTML = esc(r.msg || '拿不到號碼。') + ' <a href="#" id="' + p + 'again">再試一次</a>'; el('again').onclick = e => { e.preventDefault(); start(); }; return; }
+    el('code').textContent = r.code.slice(0, 3) + ' ' + r.code.slice(3);
+    el('send').href = 'https://line.me/R/oaMessage/' + encodeURIComponent(id) + '/?' + encodeURIComponent('登入 ' + r.code);
+    const t0 = Date.now();
+    const tick = async () => {
+      if (!alive || !el('code')) return;
+      const x = await api({ api: 'loginPoll', session: r.session });
+      if (!alive) return;
+      if (x.ok && x.token) {
+        ME.set(x.token);
+        const st = await api({ api: 'page', t: x.token });
+        if (st.ok && st.mode !== 'invalid') ME.save(st);
+        alive = false;
+        onDone(x.token, st);
+        return;
+      }
+      if (x.expired || Date.now() - t0 > 600e3) {
+        // 號碼 10 分鐘過期：自動換兩次，之後讓讀者自己按（免得分頁開著一直問）
+        if (++renew <= 2) return start();
+        el('wait').hidden = true; el('code').textContent = '··· ···'; el('send').removeAttribute('href');
+        el('msg').className = 'msg'; el('msg').innerHTML = '號碼過期了。<a href="#" id="' + p + 'again">再拿一組</a>';
+        el('again').onclick = e => { e.preventDefault(); renew = 0; start(); };
+        return;
+      }
+      timer = setTimeout(tick, 2500);
+    };
+    timer = setTimeout(tick, 2500);
+  };
+  start();
+  return () => { alive = false; clearTimeout(timer); };
+}
+
 // 訂閱方式：Email（輸入框）或 LINE（加好友就訂閱）。LINE 那邊要等 /line.json 讀到官方帳號才顯示
 const LINEINFO = fetch('/line.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
 const choiceHTML = (label) => '<div class="seg dglass" id="seg" hidden><button class="on" data-m="email">Email 訂閱</button><button data-m="line">LINE 訂閱</button></div>'
   + captureHTML('', label)
-  + '<div class="linepane dglass" id="linepane" hidden><img id="lineqr" alt="LINE 好友 QR code"><div><p>加好友就訂閱好了，不用填 Email。每天早上在 LINE 收到，點開就是跟 Email 一樣的完整內容，還能下載 PDF 傳給家人。想選內容，加好友後按選單「我的設定」。</p>'
-  + '<a class="btn line" id="lineadd" target="_blank" rel="noopener">加入 LINE 好友</a></div></div>';
+  + '<div class="linepane dglass" id="linepane" hidden>'
+  + lineConnectHTML('sub', '加好友就訂閱好了；傳這組號碼，網站也會認得你，' + (label === '免費訂閱' ? '下面勾的內容會一起存好。' : '之後每一期都照你勾的排。'))
+  + '</div>';
 async function bindChoice() {
   const info = await LINEINFO;
   const seg = document.getElementById('seg');
   if (!info || !info.basicId || !seg) return;
-  const id = info.basicId.replace(/^@/, '');
-  document.getElementById('lineadd').href = 'https://line.me/R/ti/p/' + encodeURIComponent('@' + id);
-  document.getElementById('lineqr').src = 'https://qr-official.line.me/sid/L/' + encodeURIComponent(id) + '.png';
   seg.hidden = false;
   const cap = document.getElementById('cap'), pane = document.getElementById('linepane');
+  let stop = null;
   seg.querySelectorAll('button').forEach(b => b.onclick = () => {
     seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
     const line = b.dataset.m === 'line';
     cap.style.display = line ? 'none' : ''; pane.hidden = !line;
+    if (stop) { stop(); stop = null; }
+    if (line) stop = bindLineConnect('sub', info, async (token) => {
+      // 首頁上勾過的（有動過才存，免得已訂閱的人被預設值蓋掉）
+      if (window.__pickDirty && document.getElementById('pick')) await api({ api: 'savePrefs', token, keys: picked(), wish: (document.getElementById('wish') || {}).value || '' });
+      toast('訂閱好了，網站也認得你了', true);
+      document.querySelectorAll('.dock').forEach(x => x.remove());
+      if (window.__ISSUE || /^\/issues\//.test(location.pathname)) location.reload();
+      else { await refreshMe(); renderHomeMe(); scrollTo({ top: 0 }); }
+    }, 'subscribe');
   });
 }
 const captureHTML = (id, label) => '<div class="capture dglass" id="cap' + id + '"><input type="email" id="email' + id + '" placeholder="輸入你的 Email" autocomplete="email" aria-label="Email"><button class="btn lime" id="go' + id + '">' + label + '</button></div>';
@@ -625,6 +704,9 @@ async function renderHome() {
   document.getElementById('go2').onclick = () => submit(2);
 
   async function submit(which) {
+    // 上面選了「LINE 訂閱」：下面浮動的「訂閱」按鈕帶他回到 LINE 的兩步，不是去填 Email
+    const lp = document.getElementById('linepane');
+    if (which !== 2 && lp && !lp.hidden) { scrollTo({ top: lp.getBoundingClientRect().top + scrollY - 90, behavior: 'smooth' }); return; }
     const id = which === 2 ? '2' : '';
     const input = document.getElementById('email' + id), cap = document.getElementById('cap' + id);
     if (!okEmail(input.value)) return shake(cap, input);
@@ -824,9 +906,8 @@ async function renderFindMe() {
   const info = await LINEINFO;
   const id = info && info.basicId ? '@' + info.basicId.replace(/^@/, '') : '';
   const inLine = /\bLine\//i.test(navigator.userAgent);
-  const lineCardHTML = !id ? '' : '<div class="glass rise d1" style="padding:22px;margin-bottom:14px"><h3 style="margin:0 0 6px;font-size:19px">用 LINE 收的</h3>'
-    + '<p class="muted" style="margin:0 0 14px">拿一組 6 位數號碼，傳給 LINE 上的「早上五分鐘」，這個網頁就登入了。不用 Email，也不用密碼。</p>'
-    + '<div id="lbox"><button class="btn line" id="lgo">拿登入號碼</button></div><div class="msg" id="lmsg"></div></div>';
+  const lineCardHTML = !id ? '' : '<div class="glass rise d1" style="padding:22px;margin-bottom:14px"><h3 style="margin:0 0 14px;font-size:19px">用 LINE 收的</h3>'
+    + lineConnectHTML('lg', '傳了之後這個網頁就登入，不用 Email，也不用密碼。') + '</div>';
   const emailCard = '<div class="glass rise d1" style="padding:22px;margin-bottom:14px"><h3 style="margin:0 0 6px;font-size:19px">用 Email 收的</h3>'
     + '<p class="muted" style="margin:0 0 14px">輸入訂閱用的 Email，我們寄一個登入連結給你，點了就登入。（每封信最下面的「修改喜好」也可以直接登入。）</p>'
     + '<div class="capture glass" id="cap" style="max-width:none"><input type="email" id="email" placeholder="you@example.com" autocomplete="email" aria-label="訂閱用的 Email"><button class="btn primary" id="go">寄登入連結</button></div>'
@@ -839,46 +920,7 @@ async function renderFindMe() {
   const send = () => okEmail(input.value) ? run({ api: 'manageLink', email: input.value.trim() }, go, document.getElementById('msg')) : shake(document.getElementById('cap'), input);
   go.onclick = send;
   input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
-  const lgo = document.getElementById('lgo');
-  if (lgo) lgo.onclick = startLine;
-
-  async function startLine() {
-    const box = document.getElementById('lbox'), msg = document.getElementById('lmsg');
-    box.innerHTML = '<div class="sk" style="width:50%;height:40px"></div>'; msg.className = 'msg'; msg.textContent = '';
-    const r = await api({ api: 'loginStart' });
-    if (!r.ok || !r.code) {
-      box.innerHTML = '<button class="btn line" id="lgo">再試一次</button>'; document.getElementById('lgo').onclick = startLine;
-      msg.className = 'msg err'; msg.textContent = r.msg || '拿不到號碼，請再試一次。'; return;
-    }
-    const link = 'https://line.me/R/oaMessage/' + encodeURIComponent(id) + '/?' + encodeURIComponent('登入 ' + r.code);
-    box.innerHTML = '<div class="code" aria-label="登入號碼">' + r.code.slice(0, 3) + ' ' + r.code.slice(3) + '</div>'
-      + '<a class="btn line" href="' + esc(link) + '" target="_blank" rel="noopener">打開 LINE 傳送</a>'
-      + '<p class="muted" style="font-size:14px;margin:12px 0 0">用電腦的話：在手機 LINE 打開「早上五分鐘」，傳這 6 個數字就好。10 分鐘內有效。</p>'
-      + '<p class="wait" id="lwait">等你在 LINE 傳送…傳了之後這頁會自動登入</p>';
-    poll(r.session);
-  }
-  function poll(session) {
-    const t0 = Date.now();
-    const tick = async () => {
-      if (!document.getElementById('lwait')) return; // 已經離開這頁
-      const r = await api({ api: 'loginPoll', session });
-      if (r.ok && r.token) {
-        ME.set(r.token);
-        const st = await api({ api: 'page', t: r.token });
-        if (st.ok && st.mode !== 'invalid') ME.save(st);
-        toast('登入好了', true);
-        setTimeout(() => location.replace(nextUrl()), 600);
-        return;
-      }
-      if (r.expired || Date.now() - t0 > 600e3) {
-        document.getElementById('lbox').innerHTML = '<p style="margin:0 0 12px">號碼過期了。</p><button class="btn line" id="lgo">再拿一組</button>';
-        document.getElementById('lgo').onclick = startLine;
-        return;
-      }
-      setTimeout(tick, 2500); // 網路暫時不通也繼續等
-    };
-    setTimeout(tick, 2500);
-  }
+  if (id) bindLineConnect('lg', info, () => { toast('登入好了', true); setTimeout(() => location.replace(nextUrl()), 600); });
 }
 
 function renderInvalid() {

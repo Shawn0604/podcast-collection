@@ -244,7 +244,8 @@ function lineAddEmail(token, email, keys) {
 // 網站要一組號碼（loginStart）→ 讀者在 LINE 傳「登入 123456」→ webhook 呼叫 lineLogin 把這個人接到那個網頁 →
 // 網頁每兩秒問一次（loginPoll），拿到 token 就記在瀏覽器，之後每一頁、每個分頁都認得他。
 // 號碼本身拿不到 token：還要有網頁手上的 session（隨機 32 碼），所以號碼被看到也沒關係。10 分鐘過期。
-function loginStart() {
+// mode 'subscribe'：從訂閱框拿的號碼，傳過來的人如果還沒訂閱（或停過），順便幫他訂閱
+function loginStart(mode) {
   const cache = CacheService.getScriptCache(), session = newToken();
   let code = '';
   for (let i = 0; i < 20 && !code; i++) {
@@ -254,19 +255,32 @@ function loginStart() {
   if (!code) return { ok: false, msg: '現在有點忙，請再按一次。' };
   cache.put('lc_' + code, session, 600);
   cache.put('ls_' + session, 'pending', 600);
+  if (mode === 'subscribe') cache.put('lm_' + session, 'subscribe', 600);
   return { ok: true, code, session };
 }
 function lineLogin(code, userId) {
   if (!/^\d{6}$/.test(String(code || '')) || !/^U[0-9a-f]{32}$/.test(String(userId || ''))) return { ok: false, msg: '號碼不對。' };
   const cache = CacheService.getScriptCache(), session = cache.get('lc_' + code);
   if (!session) return { ok: false, msg: '這組號碼不對或已經過期（10 分鐘），請回網頁重新拿一組。' };
-  const mine = rows().filter(x => x.line === userId && x.token);
-  // 有效的優先、有 Email 的優先
-  const r = mine.find(x => x.status === 'active' && !isLineOnly(x)) || mine.find(x => x.status === 'active') || mine[0];
-  if (!r) return { ok: false, msg: '你還沒有訂閱。傳「訂閱」就能開始收，之後再登入網站。' };
+  const subscribe = cache.get('lm_' + session) === 'subscribe';
+  const pick = () => {
+    const mine = rows().filter(x => x.line === userId && x.token);
+    // 有效的優先、有 Email 的優先
+    return mine.find(x => x.status === 'active' && !isLineOnly(x)) || mine.find(x => x.status === 'active') || mine[0];
+  };
+  let r = pick(), joined = false;
+  // 加了好友就是訂閱者：還沒有資料（或從訂閱框來、之前停過）就建立／恢復 LINE 訂閱
+  if (!r || (subscribe && r.status !== 'active')) {
+    const f = lineFollow(userId);
+    joined = !!(f.ok && !f.already);
+    r = pick();
+  }
+  if (!r) return { ok: false, msg: '找不到你的訂閱，請先傳「訂閱」。' };
   cache.put('ls_' + session, r.token, 600);
   cache.remove('lc_' + code);
-  return { ok: true, msg: '網站登入好了，回到網頁就會看到你的設定。\n\n如果不是你自己在網站上拿的號碼，傳「設定」檢查一下。' };
+  cache.remove('lm_' + session);
+  return { ok: true, joined, msg: (joined ? '訂閱好了！週一到週五早上 9 點前，會在這裡收到當天的重點。\n\n' : '')
+    + '網站也認得你了，回到網頁就會看到你的版本。\n\n如果不是你自己在網站上拿的號碼，傳「設定」檢查一下。' };
 }
 function loginPoll(session) {
   if (!/^[0-9a-f]{32}$/.test(String(session || ''))) return { ok: false, expired: true };
@@ -553,7 +567,7 @@ function doPost(e) {
       case 'lineOff': return out(lineOff(p.token));
       case 'lineAddEmail': return out(lineAddEmail(p.token, p.email, p.keys));
       case 'myIssue': return out(myIssue(p.v, p.d));
-      case 'loginStart': return out(loginStart());
+      case 'loginStart': return out(loginStart(p.mode));
       case 'loginPoll': return out(loginPoll(p.session));
       case 'comment': return out(saveComment(p.token, p.date, p.text));
       case 'issue': return out(issueData(p.date));

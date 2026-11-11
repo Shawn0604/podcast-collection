@@ -44,7 +44,7 @@ async function latestCard(view) {
 async function follow(env, ev, uid, call) {
   const r = await (call || (b => app(env, b)))({ api: 'lineFollow', userId: uid });
   if (!r.ok) { await reply(env, ev.replyToken, r.msg || '訂閱失敗，請稍後再試，或到 ' + SITE + ' 用 Email 訂閱。'); return; }
-  const tail = '\n\n用下面的選單可以看今天這期、過去各期，或調整設定。';
+  const tail = '\n\n用下面的選單可以看今天這期、過去各期，或調整設定。\n\n網站上有顯示 6 位數號碼的話，直接傳過來，網站就會認得你。';
   const card = r.already ? null : await latestCard();
   await reply(env, ev.replyToken, r.msg + tail, card ? '先看看最近一期 👇' : null, card);
 }
