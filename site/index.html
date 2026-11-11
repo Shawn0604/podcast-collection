@@ -479,7 +479,7 @@ const okEmail = v => /^\S+@\S+\.\S+$/.test(v.trim());
 const LINEINFO = fetch('/line.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
 const choiceHTML = (label) => '<div class="seg dglass" id="seg" hidden><button class="on" data-m="email">Email 訂閱</button><button data-m="line">LINE 訂閱</button></div>'
   + captureHTML('', label)
-  + '<div class="linepane dglass" id="linepane" hidden><img id="lineqr" alt="LINE 好友 QR code"><div><p>加好友就訂閱好了，不用填 Email。每天早上在 LINE 收到當天的 3 件事，還能直接下載 PDF 傳給家人。</p>'
+  + '<div class="linepane dglass" id="linepane" hidden><img id="lineqr" alt="LINE 好友 QR code"><div><p>加好友就訂閱好了，不用填 Email。每天早上在 LINE 收到，點開就是跟 Email 一樣的完整內容，還能下載 PDF 傳給家人。想選內容，加好友後按選單「我的設定」。</p>'
   + '<a class="btn line" id="lineadd" target="_blank" rel="noopener">加入 LINE 好友</a></div></div>';
 async function bindChoice() {
   const info = await LINEINFO;
@@ -532,7 +532,7 @@ async function renderHome() {
     + '<div class="glass step"><div class="ic">' + ICON.clock + '</div><span class="n">03</span><b>隔天早上開始收</b><span>週一到週五 9 點前寄到，每則都有原文連結，有興趣再點。週日寄一週整理，週六休息。</span></div>'
     + '</div></section>'
 
-    + '<section id="pick"><div class="sec-h"><h2>想看哪些？</h2><p>用 Email 收的話，只會寄你勾的；之後想改，按「我的訂閱」就好。（LINE 是大家都一樣的 3 件事，不用選。）</p></div>'
+    + '<section id="pick"><div class="sec-h"><h2>想看哪些？</h2><p>只會寄你勾的，Email 和 LINE 一樣。之後想改，按「我的訂閱」就好。</p></div>'
     + (ME.get() ? '<div class="narrow"><div class="banner" style="margin-bottom:14px">你已經訂閱了。要改收哪些，<a href="/?t=' + encodeURIComponent(ME.get()) + '">到「你的訂閱」直接改 →</a></div></div>' : '')
     + '<div class="narrow"><div class="glass picker">' + renderGroups(menu, ALL)
     + '<div class="finish"><label class="field" for="wish">清單上沒有你想看的？（可以不填）</label>'
@@ -593,7 +593,6 @@ async function renderManage(st) {
   let menu;
   try { menu = await MENU; } catch (e) { return renderError('菜單載入失敗，請重新整理。'); }
   ALL = menu.groups.find(g => g.id === 'core').items.map(i => i.key);
-  if (st.lineOnly) return renderManageLine(st, menu);
   // 從「套用新的選擇」信件來的（&k=）：先把他在首頁勾的套上去，按儲存才會生效
   const valid = new Set(menu.groups.flatMap(g => g.items.map(i => i.key)));
   const proposed = (q.get('k') || '').split(',').filter(k => valid.has(k));
@@ -606,16 +605,17 @@ async function renderManage(st) {
     + (st.mode === 'confirmed' ? '<div class="banner">訂閱好了！歡迎信寄出去了，裡面有最近一期。</div>' : '')
     + (proposed.length && st.mode !== 'confirmed' ? '<div class="banner">下面已經換成你剛剛在網站上勾的，還沒存。確認沒問題就按「儲存」。</div>' : '')
     + '<h1>' + (st.mode === 'confirmed' ? '要不要再調一下？' : '你的訂閱') + '</h1>'
-    + '<p>' + (st.lineOnly ? '用 LINE 訂閱' : esc(st.email)) + (st.status === 'unsubscribed' ? '（目前已取消訂閱，重新勾選並儲存就會恢復）' : '') + '</p></div>'
+    + '<p>' + (st.lineOnly ? '用 LINE 訂閱。下面勾的就是你每天在 LINE 點開會看到的內容' : esc(st.email)) + (st.status === 'unsubscribed' ? '（目前已取消訂閱，重新勾選並儲存就會恢復）' : '') + '</p></div>'
     + '<div class="glass picker rise d1">' + renderGroups(menu, keys)
     + '<div class="finish"><label class="field" for="wish">清單上沒有你想看的？（可以不填）</label>'
     + '<textarea id="wish" rows="2" maxlength="500" placeholder="寫下頻道、Podcast、球隊或主題的名字，我們會看看能不能加。"></textarea>'
     + '<div class="row" id="saverow"><button class="btn primary" id="go">儲存</button>'
     + (st.status !== 'unsubscribed' ? '<span style="flex:1"></span><button class="btn text" id="unsub">取消訂閱</button>' : '') + '</div>'
-    + '<div class="msg" id="msg"></div></div></div><div id="linecard"></div>' + refCard(st) + '</div>' + FOOT;
+    + '<div class="msg" id="msg"></div></div></div><div id="linecard"></div>' + emailCard(st) + refCard(st) + '</div>' + FOOT;
   const go = document.getElementById('go');
   const save = async () => { const r = await run({ api: 'savePrefs', token: st.token, keys: picked(), wish: document.getElementById('wish').value }, go, document.getElementById('msg')); if (r && r.ok && q.get('k')) history.replaceState(null, '', '?t=' + encodeURIComponent(st.token)); return r; };
   bindRefCard(st);
+  bindEmailCard(st);
   lineCard(st);
   const upd = dock('儲存', save, [document.getElementById('saverow')]);
   bindPicker(upd); upd();
@@ -624,38 +624,25 @@ async function renderManage(st) {
   if (un) un.onclick = () => { if (confirm('確定要取消訂閱嗎？')) run({ api: 'unsubscribe', token: st.token }, un, document.getElementById('msg')); };
 }
 
-// 只用 LINE 訂閱的人的設定頁。LINE 每天推的是大家都一樣的卡片（3 件事＋全文＋PDF），區塊勾選對 LINE 沒有作用，
-// 所以這頁不放「儲存勾選」：能做的只有「加上 Email（照勾選收完整版）」和「停止訂閱」。
-function renderManageLine(st, menu) {
-  ME.set(st.token);
-  document.title = '你的訂閱｜早上五分鐘';
-  document.getElementById('navcta').style.display = 'none';
-  document.getElementById('navme').style.display = 'none';
-  const off = st.status === 'unsubscribed';
-  view.innerHTML = '<div class="narrow"><div class="page-h rise"><h1>你的訂閱</h1>'
-    + '<p>' + (off ? '你之前停止了 LINE 訂閱。想再收到，在 LINE 傳「訂閱」給早上五分鐘就好。' : '你現在用 LINE 收。') + '</p></div>'
-    + (off ? '' : '<div class="glass rise d1" style="padding:22px"><h3 style="margin:0 0 6px;font-size:19px">LINE 每天收到什麼</h3>'
-      + '<p class="muted" style="margin:0">週一到週五早上 9 點前，一張卡片：今天要記住的 3 件事，可以點「看全文」或「下載 PDF」。每個人收到的 LINE 都一樣，所以 LINE 這邊沒有東西要選。</p></div>')
-    + '<div class="glass picker rise d1" style="margin-top:16px"><div style="padding:6px 6px 14px"><h3 style="margin:0 0 6px;font-size:19px">想自己選內容？加上 Email</h3>'
-    + '<p class="muted" style="margin:0">Email 版比較完整：只寄你勾的區塊，你追的 Podcast、YouTube、球隊有新消息也會寫進去。加上之後，LINE 一樣每天收到。</p></div>'
-    + renderGroups(menu, ALL)
-    + '<div class="finish"><label class="field" for="email">你的 Email</label>'
-    + '<div class="capture glass" id="cap" style="max-width:none"><input type="email" id="email" placeholder="you@example.com" autocomplete="email"><button class="btn primary" id="go">加上 Email</button></div>'
-    + '<div class="msg" id="msg"></div></div></div>'
-    + (off ? '' : '<div class="row" style="justify-content:center;margin-top:16px"><button class="btn text" id="unsub">停止 LINE 訂閱</button></div><div class="msg" id="msg2" style="text-align:center"></div>')
-    + refCard(st) + '</div>' + FOOT;
-  bindRefCard(st);
-  bindPicker(() => {});
-  const go = document.getElementById('go'), input = document.getElementById('email');
+// 只用 LINE 訂閱的人：內容和 Email 一樣都照上面的勾選，這張卡片讓他「也用 Email 收」（不是必要）。
+// 用上面勾好的區塊送出；確認信按下去之後，LINE 接到這個 Email，原本的 LINE 訂閱那筆自動停掉，不會收兩份。
+function emailCard(st) {
+  if (!st.lineOnly || st.status === 'unsubscribed') return '';
+  return '<div class="glass picker rise d2" style="margin-top:16px;padding:22px"><h3 style="margin:0 0 6px;font-size:19px">也想用 Email 收？（可以不用）</h3>'
+    + '<p class="muted" style="margin:0 0 14px">內容和 LINE 一樣，照上面勾的。加上之後兩邊都會收到，設定也會合在一起。</p>'
+    + '<div class="capture glass" id="cap3" style="max-width:none"><input type="email" id="email3" placeholder="you@example.com" autocomplete="email" aria-label="Email"><button class="btn primary" id="go3">加上 Email</button></div>'
+    + '<div class="msg" id="msg3"></div></div>';
+}
+function bindEmailCard(st) {
+  const go = document.getElementById('go3'), input = document.getElementById('email3');
+  if (!go) return;
   const add = () => {
-    if (!okEmail(input.value)) return shake(document.getElementById('cap'), input);
+    if (!okEmail(input.value)) return shake(document.getElementById('cap3'), input);
     if (!picked().length) return toast('至少要勾一項', false);
-    run({ api: 'lineAddEmail', token: st.token, email: input.value.trim(), keys: picked() }, go, document.getElementById('msg'));
+    run({ api: 'lineAddEmail', token: st.token, email: input.value.trim(), keys: picked() }, go, document.getElementById('msg3'));
   };
   go.onclick = add;
   input.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
-  const un = document.getElementById('unsub');
-  if (un) un.onclick = () => { if (confirm('確定要停止嗎？之後在 LINE 傳「訂閱」就能恢復。')) run({ api: 'unsubscribe', token: st.token }, un, document.getElementById('msg2')); };
 }
 
 // LINE 通知：勾選後用 LINE 綁定（傳「綁定 xxxxxxxx」給官方帳號，functions/line/webhook.js 收到後記下）。
@@ -674,7 +661,7 @@ async function lineCard(st) {
     + '<p class="muted" style="margin:12px 0 0;font-size:14px">在電腦上看的話：用手機 LINE 加好友 <b>' + esc(info.basicId) + '</b>，再傳「' + esc(msgText) + '」。送出後<a href="" onclick="location.reload();return false">重新整理這頁</a>就會看到已綁定。</p></div>';
   const done = '<div class="msg ok" style="display:block;text-align:left;margin-top:14px">已綁定 LINE。每天早上會在 LINE 收到這一期的重點，可以直接看全文或下載 PDF。</div>';
   box.innerHTML = '<div class="glass picker rise d2" style="margin-top:16px">'
-    + '<label class="opt' + (st.line ? ' on' : '') + '"><div><b>LINE 通知</b><span>每天早上也在 LINE 收到這期的 3 件事，可以直接看全文或下載 PDF 轉給家人。LINE 每個人收到的都一樣，上面的勾選只影響 Email。</span></div>'
+    + '<label class="opt' + (st.line ? ' on' : '') + '"><div><b>LINE 通知</b><span>每天早上也在 LINE 收到這期的 3 件事，點開的全文跟你的 Email 一樣，也可以下載 PDF 轉給家人。</span></div>'
     + '<input type="checkbox" class="sw" id="lineon"' + (st.line ? ' checked' : '') + '></label>'
     + '<div id="linebox">' + (st.line ? done : '') + '</div></div>';
   const cb = document.getElementById('lineon'), lb = document.getElementById('linebox');
@@ -802,6 +789,20 @@ async function showIssue(d) {
 
 // r.html 和信件內容相同（只有 core 區塊）
 // nav：靜態頁才有 { newer, older, pdf }（tool/build_site.js 放的）：newer/older 各是 { date, title } 或 null，pdf 是手機尺寸 PDF 的網址或空字串
+async function showMine(d, v) {
+  const base = window.__ISSUE;
+  if (base) renderIssue(base.title, base.html, base);
+  else view.innerHTML = '<div class="narrow" style="padding-top:28px"><div class="glass" style="padding:22px"><div class="sk"></div><div class="sk"></div><div class="sk" style="width:60%"></div></div></div>';
+  const r = await api({ api: 'myIssue', v, d });
+  if (!r.ok || !r.html) { if (!base) showIssue(d); return; }
+  if (!base) renderIssue('早上五分鐘 ' + d, r.html, null);
+  else document.querySelector('.paper').innerHTML = r.html;
+  document.querySelector('.paper').insertAdjacentHTML('beforebegin', '<p class="muted" style="margin:0 6px 10px;font-size:14px">這是照你勾的內容排的，跟你的 Email 一樣。</p>');
+  // PDF 是大家共用的「每日精選」版（方便轉給家人），講清楚，免得以為和上面一樣
+  const pdf = document.querySelector('.reader-bar a[download]');
+  if (pdf) pdf.textContent = '下載 PDF（每日精選）';
+}
+
 function renderIssue(title, html, nav) {
   document.title = title + '｜早上五分鐘';
   const link = (x, label, cls) => x
@@ -815,9 +816,10 @@ function renderIssue(title, html, nav) {
     + pager
     + ctaHTML('想每天收到？', '週一到週五早上 9 點前寄到信箱，不用錢。') + '</div>' + FOOT;
   document.getElementById('share').onclick = async () => {
-    const data = { title: title, url: location.href };
+    // 分享共用版（不帶個人閱讀碼）
+    const data = { title: title, url: location.origin + location.pathname };
     if (navigator.share) { try { await navigator.share(data); } catch (e) {} return; }
-    try { await navigator.clipboard.writeText(location.href); toast('連結已複製', true); } catch (e) { toast('複製失敗，請手動複製網址', false); }
+    try { await navigator.clipboard.writeText(data.url); toast('連結已複製', true); } catch (e) { toast('複製失敗，請手動複製網址', false); }
   };
   bindCta();
 }
@@ -903,8 +905,11 @@ function renderPrivacy() {
 
 // ===== 依網址決定畫面 =====
 (async function route() {
-  if (window.__ISSUE) return renderIssue(window.__ISSUE.title, window.__ISSUE.html, window.__ISSUE);
   const pth = location.pathname.replace(/\/+$/, '');
+  // LINE「看我的全文」：/issues/日期/?v=閱讀碼 → 這個人的版本（和他的 Email 一樣）；找不到就顯示共用版
+  const pd = (pth.match(/^\/issues\/(\d{4}-\d{2}-\d{2})$/) || [])[1];
+  if (pd && /^[0-9a-f]{16}$/.test(q.get('v') || '')) return showMine(pd, q.get('v'));
+  if (window.__ISSUE) return renderIssue(window.__ISSUE.title, window.__ISSUE.html, window.__ISSUE);
   if (pth === '/about') return renderAbout();
   if (pth === '/privacy') return renderPrivacy();
   if (q.get('issue')) return showIssue(q.get('issue'));

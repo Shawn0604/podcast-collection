@@ -102,7 +102,7 @@ function assemble(j, keys, token, opts) {
     .concat(F ? [F.text] : [])
     .concat(picked.map(s => '\n【' + (S[s.key].title || s.label) + '】\n' + (T[s.key] || '')))
     .concat(url ? ['', '修改喜好或取消訂閱：' + url] : []).join('\n');
-  return { html, text };
+  return { html, text, count: F ? F.count : 0 };
 }
 
 // ===== Apps Script 訂閱者 API =====
@@ -154,23 +154,35 @@ async function fail(d, msg) {
 }
 
 // ===== LINE 通知 =====
-// 有綁定 LINE 的訂閱者（試算表 line 欄 = LINE userId），寄信成功後再推一張卡片：今天 3 件事＋「看全文」「下載 PDF」。
+// 有綁定 LINE 的訂閱者（試算表 line 欄 = LINE userId），寄信成功後再推一張卡片：今天 3 件事＋「看全文」（個人版）「下載 PDF」。
 // LINE 機器人不能傳 PDF 檔，所以用按鈕連到網站上的 PDF（tool/build_pdf.js 部署時做好）。
 // 需要 GitHub secret LINE_CHANNEL_ACCESS_TOKEN；沒有就不推。免費方案每月訊息數有限，超過時 LINE 會回錯誤，記在失敗通知裡。
 // 卡片版面在 lib/line_card.mjs（webhook 加好友時也用同一張）
+// LINE 的內容要和 Email 一樣：卡片的「看全文」連到這個人自己的版本（照勾選、含你追的更新），
+// 不是大家共用的網頁版。寄之前先把網頁格式的個人版存到 Apps Script（putIssue），拿回閱讀碼 v。
+// 個人版不含評分按鈕和修改連結（只用閱讀碼，不用 token），轉傳給家人也改不了設定。
 let cardMod = null;
-async function lineMessage(j) {
+async function lineMessage(j, opts) {
   cardMod = cardMod || await import(require('url').pathToFileURL(path.join(__dirname, '..', 'lib', 'line_card.mjs')).href);
-  return cardMod.lineCard({ date: j.date, subject: j.subject, takeaways: String((j.text && j.text.takeaways) || '').split('\n') });
+  return cardMod.lineCard({ date: j.date, subject: j.subject, takeaways: String((j.text && j.text.takeaways) || '').split('\n') }, opts);
 }
-async function linePush(to, j) {
+async function personal(j, r) {
+  const keys = (r.keys || []).filter(k => MENU.byKey[k]);
+  const m = assemble(j, keys.length ? keys : KEYS, '', { web: true, ref: r.ref });
+  const res = await api({ api: 'putIssue', token: r.token, date: j.date, html: m.html });
+  return { url: PUBLIC_URL + '/issues/' + j.date + '/?v=' + res.v, count: m.count };
+}
+async function linePush(to, j, r) {
   if (!env.LINE_CHANNEL_ACCESS_TOKEN || !to) return false;
-  const r = await fetch('https://api.line.me/v2/bot/message/push', {
+  let opts = {};
+  // 存不了個人版就退回共用的網頁版，至少還是收得到，記在 log 裡
+  if (r && r.token) { try { opts = await personal(j, r); } catch (e) { console.warn('個人版存檔失敗，LINE 改連共用版：' + e.message); } }
+  const res = await fetch('https://api.line.me/v2/bot/message/push', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.LINE_CHANNEL_ACCESS_TOKEN },
-    body: JSON.stringify({ to, messages: [await lineMessage(j)] }),
+    body: JSON.stringify({ to, messages: [await lineMessage(j, opts)] }),
   });
-  if (!r.ok) throw new Error('LINE ' + r.status + ' ' + (await r.text()).slice(0, 200));
+  if (!res.ok) throw new Error('LINE ' + res.status + ' ' + (await res.text()).slice(0, 200));
   return true;
 }
 
@@ -196,7 +208,7 @@ async function main() {
     await send(ADMIN, '[測試 ' + new Date().toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false }) + '] ' + j.subject, m.text, m.html, me ? manageUrl(me.token) : null);
     console.log('測試信已寄給 ' + ADMIN + '（' + file + '）');
     if (me && me.line) {
-      try { if (await linePush(me.line, j)) console.log('LINE 測試訊息已推送'); else console.log('沒有 LINE_CHANNEL_ACCESS_TOKEN，沒推 LINE'); }
+      try { if (await linePush(me.line, j, me)) console.log('LINE 測試訊息已推送'); else console.log('沒有 LINE_CHANNEL_ACCESS_TOKEN，沒推 LINE'); }
       catch (e) { console.warn('LINE 推送失敗：' + e.message); }
     }
     return;
@@ -221,7 +233,7 @@ async function main() {
       // 只用 LINE 訂閱的人（email 欄是 line:LINE userId）：不寄信，只推 LINE
       if (String(r.email).indexOf('line:') === 0) {
         if (!env.LINE_CHANNEL_ACCESS_TOKEN) { errors.push('有 LINE 訂閱者但沒有 LINE_CHANNEL_ACCESS_TOKEN'); continue; }
-        await linePush(r.line, j);
+        await linePush(r.line, j, r);
         lineSent++;
         pending.push(r.email);
         if (pending.length >= SENT_BATCH) await flush();
@@ -233,7 +245,7 @@ async function main() {
       pending.push(r.email);
       sent++;
       if (r.line) {
-        try { if (await linePush(r.line, j)) lineSent++; }
+        try { if (await linePush(r.line, j, r)) lineSent++; }
         catch (e) { errors.push(r.email + ' 的 LINE 通知：' + e.message); }
       }
       if (pending.length >= SENT_BATCH) await flush();

@@ -98,6 +98,57 @@ function lineCode(token) {
   return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'line:' + token)
     .slice(0, 4).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
 }
+// ===== 個人版網頁（LINE「看全文」用）=====
+// LINE 收到的內容要和 Email 一樣（照勾選、含你追的更新），但 LINE 卡片放不下整封信，所以：
+// tool/send_mail.js 寄的時候把這個人的版本（網頁格式，不含評分和修改連結）存到「個人版」分頁，
+// LINE 卡片的「看全文」連到 /issues/日期/?v=閱讀碼，網站用 myIssue 拿來顯示。
+// 閱讀碼由 token 算出來，但反推不回 token：連結被轉傳，別人也只能看這一期，改不了設定。
+const PERSONAL = '個人版';
+function viewId(token) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'view:' + token)
+    .slice(0, 8).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+}
+function personalSheet() {
+  const ss = sheet().getParent();
+  let s = ss.getSheetByName(PERSONAL);
+  if (!s) { s = ss.insertSheet(PERSONAL); s.appendRow(['key', 'updated', 'html']); }
+  return s;
+}
+// A 欄「閱讀碼|日期」（整串是文字，試算表不會把它變成日期）；C 欄起是 HTML，每格前面加 ~（避免被當成公式），讀的時候拿掉
+const CHUNK = 40000; // 一格最多 5 萬字，切開存
+function personalRow(s, key) {
+  const n = s.getLastRow();
+  const keys = n > 1 ? s.getRange(2, 1, n - 1, 1).getValues().map(r => String(r[0])) : [];
+  return { keys, i: keys.indexOf(key) };
+}
+function putIssue(token, date, html) {
+  if (!findRow('token', token)) return { ok: false, error: 'unknown token' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) || !html) return { ok: false, error: 'bad args' };
+  const v = viewId(token), s = personalSheet(), key = v + '|' + date;
+  const parts = []; for (let i = 0; i < html.length; i += CHUNK) parts.push('~' + html.slice(i, i + CHUNK));
+  const cutoff = new Date(Date.now() - 60 * 86400e3).toISOString().slice(0, 10);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const f = personalRow(s, key);
+    const row = [key, new Date()].concat(parts);
+    if (f.i >= 0) {
+      s.getRange(f.i + 2, 3, 1, Math.max(s.getLastColumn() - 2, 1)).clearContent();
+      s.getRange(f.i + 2, 1, 1, row.length).setValues([row]);
+    } else s.appendRow(row);
+    // 只留 60 天（從下往上刪，前面的列號才不會跑掉）
+    for (let k = f.keys.length - 1; k >= 0; k--) if ((f.keys[k].split('|')[1] || '9') < cutoff) s.deleteRow(k + 2);
+  } finally { lock.releaseLock(); }
+  return { ok: true, v };
+}
+function myIssue(v, date) {
+  if (!/^[0-9a-f]{16}$/.test(String(v || '')) || !/^\d{4}-\d{2}-\d{2}$/.test(String(date || ''))) return { ok: false, msg: '' };
+  const s = personalSheet(), f = personalRow(s, v + '|' + date);
+  if (f.i < 0) return { ok: false, msg: '' };
+  const vals = s.getRange(f.i + 2, 3, 1, Math.max(s.getLastColumn() - 2, 1)).getValues()[0];
+  return { ok: true, html: vals.map(x => String(x).replace(/^~/, '')).join('') };
+}
+
 // Cloudflare 的 LINE webhook 呼叫（帶 SEND_API_KEY）：綁定碼 → 記下 LINE userId
 function lineBind(code, userId) {
   if (!/^[0-9a-f]{8}$/.test(String(code || '')) || !/^U[0-9a-f]{32}$/.test(String(userId || ''))) return { ok: false, msg: '綁定碼不對。' };
@@ -127,7 +178,7 @@ function lineManage(userId) {
   const mine = rows().filter(x => x.line === userId && x.status === 'active');
   const r = mine.find(x => !isLineOnly(x)) || mine[0];
   if (!r) return { ok: false, msg: '你目前沒有訂閱。傳「訂閱」就能開始收。' };
-  return { ok: true, manage: manageUrl(r.token), email: isLineOnly(r) ? '' : String(r.email) };
+  return { ok: true, manage: manageUrl(r.token), email: isLineOnly(r) ? '' : String(r.email), view: viewId(r.token) };
 }
 // 加官方帳號好友（或傳「訂閱」）＝ 用 LINE 訂閱：不用確認信，直接生效，收「每天精選」全部區塊
 function lineFollow(userId) {
@@ -148,7 +199,7 @@ function lineFollow(userId) {
     }
     const token = newToken(), now = new Date();
     sheet().appendRow([LINE_PREFIX + userId, KEYS.join(','), token, 'active', now, now, '', newRef(), '', userId]);
-    return { ok: true, created: true, token, msg: '訂閱好了！週一到週五早上 9 點前，會在這裡收到當天要記住的 3 件事，可以直接看全文或下載 PDF。' };
+    return { ok: true, created: true, token, msg: '訂閱好了！週一到週五早上 9 點前，會在這裡收到當天要記住的 3 件事，點「看我的全文」就是完整內容，也可以下載 PDF。先幫你選了「每天精選」的全部區塊，想改或想追 Podcast、YouTube、球隊，按選單的「我的設定」。' };
   } finally { lock.releaseLock(); }
 }
 // 只用 LINE 訂閱的人，在「你的訂閱」頁加上 Email（才能照勾選收、追 Podcast／YouTube／球隊）。
@@ -454,11 +505,13 @@ function doPost(e) {
       case 'unsubscribe': return out(unsubscribe(p.token));
       case 'lineOff': return out(lineOff(p.token));
       case 'lineAddEmail': return out(lineAddEmail(p.token, p.email, p.keys));
+      case 'myIssue': return out(myIssue(p.v, p.d));
       case 'comment': return out(saveComment(p.token, p.date, p.text));
       case 'issue': return out(issueData(p.date));
       case 'archive': return out(archiveData());
       case 'subscribers':
       case 'sent':
+      case 'putIssue':
       case 'lineBind':
       case 'lineUnbind':
       case 'lineFollow':
@@ -468,6 +521,7 @@ function doPost(e) {
         if (p.api === 'lineBind') return out(lineBind(p.code, p.userId));
         if (p.api === 'lineUnbind') return out(lineUnbind(p.userId));
         if (p.api === 'lineManage') return out(lineManage(p.userId));
+        if (p.api === 'putIssue') return out(putIssue(p.token, p.date, p.html));
         if (p.api === 'lineFollow') { const r = lineFollow(p.userId); if (r.token) r.manage = manageUrl(r.token); delete r.token; return out(r); }
         return out(p.api === 'subscribers' ? apiSubscribers() : apiSent(p));
       }
