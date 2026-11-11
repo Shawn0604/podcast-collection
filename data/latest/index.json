@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-11-11T01:14:17.288Z",
+ "fetched_at": "2026-11-11T16:10:11.483Z",
  "fred": [
   {
    "key": "fred-SP500",
@@ -7,8 +7,8 @@
    "name": "S&P 500 指數",
    "yoy": false,
    "latest": {
-    "date": "2026-11-09",
-    "value": 7549.94
+    "date": "2026-11-10",
+    "value": 7520.93
    },
    "page": "https://fred.stlouisfed.org/series/SP500"
   },
@@ -18,8 +18,8 @@
    "name": "Nasdaq 綜合指數",
    "yoy": false,
    "latest": {
-    "date": "2026-11-09",
-    "value": 25253.14
+    "date": "2026-11-10",
+    "value": 25065.87
    },
    "page": "https://fred.stlouisfed.org/series/NASDAQCOM"
   },
@@ -29,8 +29,8 @@
    "name": "VIX 波動率指數",
    "yoy": false,
    "latest": {
-    "date": "2026-11-09",
-    "value": 19.92
+    "date": "2026-11-10",
+    "value": 19.46
    },
    "page": "https://fred.stlouisfed.org/series/VIXCLS"
   },
@@ -128,7 +128,7 @@
    "name": "Fed 目標利率上限",
    "yoy": false,
    "latest": {
-    "date": "2026-11-10",
+    "date": "2026-11-11",
     "value": 4
    },
    "page": "https://fred.stlouisfed.org/series/DFEDTARU"
