@@ -331,6 +331,7 @@
     <span class="sp"></span>
     <a class="tab hide-s" href="/#how">怎麼收</a>
     <a class="tab" href="/?archive">過去各期</a>
+    <a class="tab hide-s" href="/?me" id="navme">我的訂閱</a>
     <a class="btn primary small" href="/#start" id="navcta">免費訂閱</a>
   </div>
 </header>
@@ -351,12 +352,22 @@ const REF = (() => {
   const v = REF_RE.test(q.get('ref') || '') ? q.get('ref') : '';
   try { if (v) localStorage.setItem('fm_ref', v); const s = localStorage.getItem('fm_ref') || ''; return REF_RE.test(s) ? s : ''; } catch (e) { return v; }
 })();
+// 這台裝置上記得的訂閱（打開過「你的訂閱」頁就記下 token），讓已訂閱的人回到網站時直接進去改設定，不用翻信
+const ME = {
+  get() { try { const t = localStorage.getItem('fm_t') || ''; return /^[\w-]{8,}$/.test(t) ? t : ''; } catch (e) { return ''; } },
+  set(t) { try { if (t) localStorage.setItem('fm_t', t); } catch (e) {} },
+  clear() { try { localStorage.removeItem('fm_t'); } catch (e) {} }
+};
+if (ME.get()) {
+  const a = document.getElementById('navme'); a.href = '/?t=' + encodeURIComponent(ME.get());
+  const c = document.getElementById('navcta'); c.textContent = '我的訂閱'; c.href = a.href; a.style.display = 'none';
+}
 const view = document.getElementById('view');
 const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
 const MARK = '<svg class="mark" viewBox="0 0 81.4 86.9" aria-hidden="true"><g transform="translate(-10.10 -4.50)"><path transform="translate(11.75 86) scale(0.1 -0.1)" d="M269 -14Q183 -14 128.0 9.5Q73 33 47.5 79.0Q22 125 24 190L176 204Q176 163 201.0 140.5Q226 118 272 118Q324 118 348.0 147.0Q372 176 372 228Q372 256 366.0 277.0Q360 298 349.0 312.5Q338 327 322.0 334.0Q306 341 285 341Q270 341 256.0 337.0Q242 333 231.0 325.0Q220 317 212.0 305.0Q204 293 200 277H36L68 661H512V527H204L186 322H190Q201 380 240.0 415.5Q279 451 349 451Q412 451 454.5 422.5Q497 394 518.5 343.0Q540 292 540 224Q540 144 509.0 91.0Q478 38 417.5 12.0Q357 -14 269 -14Z" fill="#FFFFFF"/><path d="M82 14 L72 40" fill="none" stroke="#C6F432" stroke-width="11" stroke-linecap="round"/></g></svg>';
-const FOOT = '<footer class="slab">' + MARK + '<div class="links"><a href="/">訂閱</a><a href="/?archive">過去各期</a><a href="/about">關於</a><a href="/privacy">隱私權</a><a href="mailto:fiveminute.brief@gmail.com">聯絡我們</a></div>'
-  + '<p>免費。資訊整理，不是買賣建議。每封信底部都有修改喜好與取消訂閱的連結。<br>'
+const FOOT = '<footer class="slab">' + MARK + '<div class="links"><a href="/">訂閱</a><a href="/?archive">過去各期</a><a href="/?me">我的訂閱</a><a href="/about">關於</a><a href="/privacy">隱私權</a><a href="mailto:fiveminute.brief@gmail.com">聯絡我們</a></div>'
+  + '<p>免費。資訊整理，不是買賣建議。想修改或取消訂閱，按「我的訂閱」，或點每封信最下面的連結。<br>'
   + '我們只存你的 email、勾選的區塊和你給的評分，不會交給任何人。想刪除資料，寫信到 fiveminute.brief@gmail.com。</p></footer>';
 const ICON = {
   check: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M8 12.5l3 3 5-6"/></svg>',
@@ -502,7 +513,7 @@ async function renderHome() {
     + '<div class="rise d3" id="start">' + choiceHTML('免費訂閱')
     + '<div class="msg" id="msg"></div>'
     + '<div class="trust"><span>不用錢</span><span>大概 3 分鐘看完</span><span>隨時可以退訂</span></div>'
-    + '<p class="hint">不想自己選也沒關係，會先收到「每天精選」的全部內容。<a href="#pick">想自己選，往下拉 ↓</a></p></div>'
+    + '<p class="hint">不想自己選也沒關係，會先收到「每天精選」的全部內容。<a href="#pick">想自己選，往下拉 ↓</a><br>已經訂閱了？<a href="/?me">修改我的訂閱</a></p></div>'
     + '</div>'
     + '<div id="today"><div class="dglass today"><div class="sk" style="width:35%"></div><div class="sk" style="height:22px;width:85%"></div><div class="sk"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></div>'
     + '</div>'
@@ -521,7 +532,8 @@ async function renderHome() {
     + '<div class="glass step"><div class="ic">' + ICON.clock + '</div><span class="n">03</span><b>隔天早上開始收</b><span>週一到週五 9 點前寄到，每則都有原文連結，有興趣再點。週日寄一週整理，週六休息。</span></div>'
     + '</div></section>'
 
-    + '<section id="pick"><div class="sec-h"><h2>想看哪些？</h2><p>只會寄你勾的。之後想改，每封信最下面都有連結。</p></div>'
+    + '<section id="pick"><div class="sec-h"><h2>想看哪些？</h2><p>只會寄你勾的。之後想改，按「我的訂閱」就好。</p></div>'
+    + (ME.get() ? '<div class="narrow"><div class="banner" style="margin-bottom:14px">你已經訂閱了。要改收哪些，<a href="/?t=' + encodeURIComponent(ME.get()) + '">到「你的訂閱」直接改 →</a></div></div>' : '')
     + '<div class="narrow"><div class="glass picker">' + renderGroups(menu, ALL)
     + '<div class="finish"><label class="field" for="wish">清單上沒有你想看的？（可以不填）</label>'
     + '<textarea id="wish" rows="2" maxlength="500" placeholder="寫下頻道、Podcast、球隊或主題的名字，我們會看看能不能加。"></textarea>'
@@ -534,7 +546,8 @@ async function renderHome() {
     + faq('要錢嗎？', '不用，也沒有付費版。')
     + faq('多久寄一次？', '週一到週五早上 9 點前各一封，週日寄一週整理，週六休息。')
     + faq('內容從哪裡來？', '新聞、政府和央行公布的數字，還有你勾的 Podcast 和 YouTube 頻道。每則都附原文連結，可以自己點進去看。')
-    + faq('可以只收台股嗎？', '可以，上面把其他的關掉就好。之後每封信最下面也能改。')
+    + faq('可以只收台股嗎？', '可以，上面把其他的關掉就好。')
+    + faq('訂閱之後想改收哪些？', '按網頁上方或最下面的「我的訂閱」，輸入你的 Email，我們會寄一個修改連結給你，點進去勾好按儲存，下一封就照新的寄。每封信最下面也有同一個連結。')
     + faq('這是投資建議嗎？', '不是。我們只整理資訊，要不要買賣還是你自己決定。')
     + faq('怎麼退訂？', '每封信最下面都有「取消訂閱」，按一下就好。')
     + '</div></div></section>' + FOOT;
@@ -580,11 +593,17 @@ async function renderManage(st) {
   let menu;
   try { menu = await MENU; } catch (e) { return renderError('菜單載入失敗，請重新整理。'); }
   ALL = menu.groups.find(g => g.id === 'core').items.map(i => i.key);
-  const keys = st.keys || ALL;
+  // 從「套用新的選擇」信件來的（&k=）：先把他在首頁勾的套上去，按儲存才會生效
+  const valid = new Set(menu.groups.flatMap(g => g.items.map(i => i.key)));
+  const proposed = (q.get('k') || '').split(',').filter(k => valid.has(k));
+  const keys = proposed.length ? proposed : (st.keys || ALL);
+  ME.set(st.token);
   document.title = '你的訂閱｜早上五分鐘';
   document.getElementById('navcta').style.display = 'none';
+  document.getElementById('navme').style.display = 'none';
   view.innerHTML = '<div class="narrow"><div class="page-h rise">'
     + (st.mode === 'confirmed' ? '<div class="banner">訂閱好了！歡迎信寄出去了，裡面有最近一期。</div>' : '')
+    + (proposed.length && st.mode !== 'confirmed' ? '<div class="banner">下面已經換成你剛剛在網站上勾的，還沒存。確認沒問題就按「儲存」。</div>' : '')
     + '<h1>' + (st.mode === 'confirmed' ? '要不要再調一下？' : '你的訂閱') + '</h1>'
     + '<p>' + (st.lineOnly ? '用 LINE 訂閱' : esc(st.email)) + (st.status === 'unsubscribed' ? '（目前已取消訂閱，重新勾選並儲存就會恢復）' : '') + '</p></div>'
     + '<div class="glass picker rise d1">' + renderGroups(menu, keys)
@@ -594,7 +613,7 @@ async function renderManage(st) {
     + (st.status !== 'unsubscribed' ? '<span style="flex:1"></span><button class="btn text" id="unsub">取消訂閱</button>' : '') + '</div>'
     + '<div class="msg" id="msg"></div></div></div><div id="linecard"></div>' + refCard(st) + '</div>' + FOOT;
   const go = document.getElementById('go');
-  const save = () => run({ api: 'savePrefs', token: st.token, keys: picked(), wish: document.getElementById('wish').value }, go, document.getElementById('msg'));
+  const save = async () => { const r = await run({ api: 'savePrefs', token: st.token, keys: picked(), wish: document.getElementById('wish').value }, go, document.getElementById('msg')); if (r && r.ok && q.get('k')) history.replaceState(null, '', '?t=' + encodeURIComponent(st.token)); return r; };
   bindRefCard(st);
   lineCard(st);
   const upd = dock('儲存', save, [document.getElementById('saverow')]);
@@ -673,7 +692,24 @@ function renderRated(st) {
   go.onclick = () => run({ api: 'comment', token: st.token, date: st.date, text: document.getElementById('comment').value }, go, document.getElementById('msg'));
 }
 
+// ===== 我的訂閱（找不到信裡的連結）：輸入 Email，寄修改連結 =====
+function renderFindMe() {
+  document.title = '我的訂閱｜早上五分鐘';
+  document.getElementById('navme').style.display = 'none';
+  view.innerHTML = '<div class="narrow"><div class="page-h rise"><h1>我的訂閱</h1>'
+    + '<p>已經訂閱了，想改收哪些，或是取消？輸入訂閱用的 Email，我們把修改連結寄給你。</p></div>'
+    + '<div class="glass rise d1" style="padding:22px"><label class="field" for="email">訂閱用的 Email</label>'
+    + '<div class="capture glass" id="cap" style="max-width:none"><input type="email" id="email" placeholder="you@example.com" autocomplete="email"><button class="btn primary" id="go">寄連結給我</button></div>'
+    + '<div class="msg" id="msg"></div>'
+    + '<p style="margin:14px 0 0;font-size:14px;color:var(--ink2)">用 LINE 訂閱的話，在 LINE 傳「設定」給早上五分鐘，或按選單的「我的設定」。還沒訂閱？<a href="/#start">從這裡開始</a>。</p></div></div>' + FOOT;
+  const go = document.getElementById('go'), input = document.getElementById('email');
+  const send = () => okEmail(input.value) ? run({ api: 'manageLink', email: input.value.trim() }, go, document.getElementById('msg')) : shake(document.getElementById('cap'), input);
+  go.onclick = send;
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+}
+
 function renderInvalid() {
+  ME.clear();
   view.innerHTML = '<div class="narrow"><div class="page-h"><h1>這個連結已經失效</h1><p>可能已經重新訂閱過。請回到訂閱頁再申請一次。</p></div>'
     + '<a class="btn primary" href="/">前往訂閱頁</a></div>' + FOOT;
 }
@@ -781,6 +817,7 @@ function renderCheckEmail(email, keys) {
     + '<div class="step"><div class="ic" style="margin:0 auto 16px;width:56px;height:56px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)">' + ICON.mail + '</div></div>'
     + '<h3 style="font-size:30px">去信箱按確認</h3>'
     + '<p>確認信寄到 <b style="color:#fff">' + esc(email) + '</b>，按信裡的「確認訂閱」就完成了，馬上會收到最近一期。</p>'
+    + '<p style="font-size:14px;opacity:.8">如果這個信箱早就訂閱了，不會重複訂閱：你會收到一封「修改喜好的連結」，點進去剛剛勾的已經幫你套好，按儲存就換成新的。</p>'
     + (h ? '<a class="btn lime" href="' + h.url + '" target="_blank" rel="noopener">打開 ' + h.name + ' →</a>' : '')
     + '</div>'
     + '<div class="glass faq rise d1" style="margin-top:16px">'
@@ -827,6 +864,7 @@ function renderPrivacy() {
   if (pth === '/privacy') return renderPrivacy();
   if (q.get('issue')) return showIssue(q.get('issue'));
   if (q.has('archive')) return showArchive();
+  if (q.has('me')) return ME.get() ? location.replace('/?t=' + encodeURIComponent(ME.get())) : renderFindMe();
   if (!q.get('t') && !q.get('confirm')) return renderHome();
   document.getElementById('navcta').style.display = 'none';
   view.innerHTML = '<div class="narrow"><div class="page-h"><div class="sk" style="width:50%;height:30px"></div><div class="sk" style="width:30%"></div></div><div class="glass" style="padding:22px"><div class="sk"></div><div class="sk"></div><div class="sk" style="width:60%"></div></div></div>';

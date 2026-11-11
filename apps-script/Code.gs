@@ -334,8 +334,12 @@ function subscribe(email, keys, wish, ref) {
     const by = REF.test(String(ref || '')) ? findRow('ref', ref) : null;
     const referredBy = by && String(by.email).toLowerCase() !== email ? by.ref : '';
     if (r && r.status === 'active') {
-      // 不透露是否已訂閱，只把管理連結寄到那個信箱
-      mail(email, '早上五分鐘：修改喜好的連結', note('你已經訂閱了早上五分鐘。要修改區塊或取消訂閱，請點下面的連結。', '修改喜好', manageUrl(r.token)));
+      // 已訂閱的人在首頁又填了一次：不透露是否已訂閱，只把管理連結寄到那個信箱。
+      // 連結帶上他剛剛勾的（&k=），打開會先套好，按儲存才生效；勾的跟現在一樣就只給一般連結。
+      const changed = keys.slice().sort().join(',') !== r.keys.slice().sort().join(',');
+      mail(email, '早上五分鐘：修改喜好的連結', changed
+        ? note('你已經訂閱了早上五分鐘，剛剛在網站上勾了不一樣的項目。點下面的按鈕，會打開你剛剛勾的，確認後按「儲存」就換成新的。', '套用新的選擇', manageUrl(r.token) + '&k=' + encodeURIComponent(keys.join(',')))
+        : note('你已經訂閱了早上五分鐘。要修改區塊或取消訂閱，請點下面的連結。', '修改喜好', manageUrl(r.token)));
     } else if (r) {
       // 同一個信箱 10 分鐘內不重寄確認信，避免被拿來洗信
       if (r.status === 'pending' && new Date() - new Date(r.updated) < 10 * 60e3) return { ok: true, msg: '確認信已寄出，請到信箱點連結（也看一下垃圾郵件）。' };
@@ -349,6 +353,25 @@ function subscribe(email, keys, wish, ref) {
     }
   } finally { lock.releaseLock(); }
   return { ok: true, msg: '確認信已寄出，請到信箱點連結（也看一下垃圾郵件）。' };
+}
+
+// 網站「我的訂閱」：找不到信裡的連結時，輸入 Email 再寄一次修改連結。
+// 不論有沒有這個訂閱者都回一樣的話（不透露誰有訂閱）；同一個信箱 10 分鐘內只寄一次。
+function sendManageLink(email) {
+  email = String(email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, msg: 'Email 格式不對。' };
+  const done = { ok: true, msg: '如果這個信箱有訂閱，修改連結已經寄過去了，請到信箱看看（也看一下垃圾郵件）。' };
+  const cache = CacheService.getScriptCache(), ck = 'mlink_' + Utilities.base64EncodeWebSafe(email).slice(0, 200);
+  if (cache.get(ck)) return done;
+  const r = findRow('email', email);
+  if (r && r.token && r.status !== 'pending') {
+    cache.put(ck, '1', 600);
+    const off = r.status === 'unsubscribed';
+    mail(email, '早上五分鐘：修改喜好的連結', note(off
+      ? '你之前取消了早上五分鐘。想重新訂閱或換成別的區塊，點下面的連結，勾好後按「儲存」就會恢復。'
+      : '點下面的連結就能修改要收的區塊，或取消訂閱。', '修改喜好', manageUrl(r.token)));
+  }
+  return done;
 }
 
 function savePrefs(token, keys, wish) {
@@ -394,6 +417,7 @@ function doPost(e) {
         return out({ ok: true, mode: st.mode, token: st.token, email: st.email, keys: st.keys, status: st.status, rating: st.rating, date: st.date, ref: st.ref || '', refCount: st.refCount || 0, line: !!st.line, lineCode: st.lineCode || '', lineOnly: !!st.lineOnly });
       }
       case 'subscribe': return out(subscribe(p.email, p.keys, p.wish, p.ref));
+      case 'manageLink': return out(sendManageLink(p.email));
       case 'savePrefs': return out(savePrefs(p.token, p.keys, p.wish));
       case 'unsubscribe': return out(unsubscribe(p.token));
       case 'lineOff': return out(lineOff(p.token));
