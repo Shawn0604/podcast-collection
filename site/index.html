@@ -304,6 +304,18 @@
   @keyframes sk { to { background-position:-200% 0; } }
   .center { text-align:center; }
   .muted { color:var(--muted); }
+  /* 認得的讀者：右上角頭像＋名字 */
+  .me-chip { display:inline-flex; align-items:center; gap:8px; padding:4px 14px 4px 4px; border-radius:999px; background:var(--green); color:#fff; text-decoration:none; font-size:14px; font-weight:700; max-width:190px; }
+  .me-chip span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  @media (max-width:560px) { .me-chip { max-width:112px; } }
+  .av { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%; object-fit:cover; background:var(--lime); color:var(--green); font-weight:800; font-size:14px; flex:none; }
+  .who { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:8px; color:var(--ink2); }
+  .who b { color:var(--ink); }
+  .code { font-size:40px; font-weight:800; letter-spacing:6px; margin:6px 0 14px; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .wait { margin:14px 0 0; font-size:14px; color:var(--muted); }
+  .wait::before { content:''; display:inline-block; width:8px; height:8px; border-radius:50%; background:#06C755; margin-right:8px; animation:pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity:.25; } }
+  .hero .btn.on-dark { background:rgba(255,255,255,.08); color:#fff; border:1px solid rgba(255,255,255,.22); }
 
   footer { margin:56px 0 0; padding:40px 24px 120px; border-radius:36px 36px 0 0; text-align:center; font-size:13px; }
   footer .mark { width:34px; height:auto; display:block; margin:0 auto 14px; }
@@ -331,7 +343,7 @@
     <span class="sp"></span>
     <a class="tab hide-s" href="/#how">怎麼收</a>
     <a class="tab" href="/?archive">過去各期</a>
-    <a class="tab hide-s" href="/?me" id="navme">我的訂閱</a>
+    <a class="tab hide-s" href="/?me" id="navme">登入</a>
     <a class="btn primary small" href="/#start" id="navcta">免費訂閱</a>
   </div>
 </header>
@@ -352,23 +364,70 @@ const REF = (() => {
   const v = REF_RE.test(q.get('ref') || '') ? q.get('ref') : '';
   try { if (v) localStorage.setItem('fm_ref', v); const s = localStorage.getItem('fm_ref') || ''; return REF_RE.test(s) ? s : ''; } catch (e) { return v; }
 })();
-// 這台裝置上記得的訂閱（打開過「你的訂閱」頁就記下 token），讓已訂閱的人回到網站時直接進去改設定，不用翻信
-const ME = {
-  get() { try { const t = localStorage.getItem('fm_t') || ''; return /^[\w-]{8,}$/.test(t) ? t : ''; } catch (e) { return ''; } },
-  set(t) { try { if (t) localStorage.setItem('fm_t', t); } catch (e) {} },
-  clear() { try { localStorage.removeItem('fm_t'); } catch (e) {} }
-};
-if (ME.get()) {
-  const a = document.getElementById('navme'); a.href = '/?t=' + encodeURIComponent(ME.get());
-  const c = document.getElementById('navcta'); c.textContent = '我的訂閱'; c.href = a.href; a.style.display = 'none';
-}
 const view = document.getElementById('view');
 const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// ===== 這台裝置認得的讀者 =====
+// 從信裡的連結、LINE「我的設定」或「登入」進來過一次，就記下 token（fm_t）和顯示用的資料（fm_p：名稱、大頭貼、閱讀碼…），
+// 之後每一頁、每個分頁都認得他：右上角是他的頭像、首頁是他的版本、每一期自動顯示照他勾的內容。沒有密碼，「登出」只是讓這台裝置忘記。
+const ME = {
+  get() { try { const t = localStorage.getItem('fm_t') || ''; return /^[\w-]{8,}$/.test(t) ? t : ''; } catch (e) { return ''; } },
+  prof() { try { const p = JSON.parse(localStorage.getItem('fm_p') || 'null'); return p && typeof p === 'object' ? p : null; } catch (e) { return null; } },
+  set(t) { try { if (t) localStorage.setItem('fm_t', t); } catch (e) {} },
+  save(st) {
+    if (!st || !st.token) return;
+    ME.set(st.token);
+    const p = { name: st.lineOnly ? (st.lineName || 'LINE 讀者') : (st.email || ''), email: st.lineOnly ? '' : (st.email || ''),
+      lineName: st.lineName || '', linePic: st.linePic || '', lineOnly: !!st.lineOnly, line: !!st.line, status: st.status || '',
+      n: (st.keys || []).length, v: st.view || '' };
+    try { localStorage.setItem('fm_p', JSON.stringify(p)); } catch (e) {}
+    navMe();
+  },
+  clear() { try { localStorage.removeItem('fm_t'); localStorage.removeItem('fm_p'); } catch (e) {} navMe(); },
+  active() { const p = ME.prof(); return !!(ME.get() && p && p.status === 'active'); }
+};
+const shortName = p => { const n = (p && p.name) || '我的訂閱'; return n.indexOf('@') > 0 ? n.split('@')[0] : n; };
+const avatar = (p, size) => p && p.linePic
+  ? '<img class="av" src="' + esc(p.linePic) + '" alt="" style="width:' + size + 'px;height:' + size + 'px" referrerpolicy="no-referrer">'
+  : '<span class="av" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size / 2) + 'px">' + esc(shortName(p).trim().charAt(0).toUpperCase() || '我') + '</span>';
+// 右上角：認得 → 頭像＋名字（點了到設定頁）；不認得 → 「登入」＋「免費訂閱」
+function navMe() {
+  const a = document.getElementById('navme'), c = document.getElementById('navcta');
+  if (!a || !c) return;
+  const t = ME.get(), p = ME.prof();
+  if (t) {
+    a.style.display = 'none';
+    c.className = 'me-chip'; c.href = '/?t=' + encodeURIComponent(t); c.title = '你的訂閱';
+    c.innerHTML = avatar(p, 28) + '<span>' + esc(shortName(p)) + '</span>';
+  } else {
+    a.style.display = ''; a.textContent = '登入';
+    const here = location.pathname + location.search;
+    a.href = '/?me' + (here !== '/' && !q.has('me') ? '&next=' + encodeURIComponent(here) : '');
+    c.className = 'btn primary small'; c.href = '/#start'; c.textContent = '免費訂閱'; c.removeAttribute('title');
+  }
+}
+navMe();
+// 背景再問一次 Apps Script，名稱、狀態、勾選數保持最新；連結失效（例如換了 Email）就忘記
+async function refreshMe() {
+  const t = ME.get();
+  if (!t) return null;
+  const st = await api({ api: 'page', t });
+  if (st.ok && st.mode === 'invalid') { ME.clear(); return null; }
+  if (st.ok) ME.save(st);
+  return ME.prof();
+}
+// 登出：只讓這台裝置忘記，不會取消訂閱
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('[data-logout]');
+  if (!a) return;
+  e.preventDefault();
+  if (confirm('要在這台裝置登出嗎？（不會取消訂閱，之後可以再登入）')) { ME.clear(); location.href = '/'; }
+});
+const nextUrl = () => { const n = q.get('next') || '/'; return /^\/(?!\/)/.test(n) ? n : '/'; };
 const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
 const MARK = '<svg class="mark" viewBox="0 0 81.4 86.9" aria-hidden="true"><g transform="translate(-10.10 -4.50)"><path transform="translate(11.75 86) scale(0.1 -0.1)" d="M269 -14Q183 -14 128.0 9.5Q73 33 47.5 79.0Q22 125 24 190L176 204Q176 163 201.0 140.5Q226 118 272 118Q324 118 348.0 147.0Q372 176 372 228Q372 256 366.0 277.0Q360 298 349.0 312.5Q338 327 322.0 334.0Q306 341 285 341Q270 341 256.0 337.0Q242 333 231.0 325.0Q220 317 212.0 305.0Q204 293 200 277H36L68 661H512V527H204L186 322H190Q201 380 240.0 415.5Q279 451 349 451Q412 451 454.5 422.5Q497 394 518.5 343.0Q540 292 540 224Q540 144 509.0 91.0Q478 38 417.5 12.0Q357 -14 269 -14Z" fill="#FFFFFF"/><path d="M82 14 L72 40" fill="none" stroke="#C6F432" stroke-width="11" stroke-linecap="round"/></g></svg>';
 const FOOT = '<footer class="slab">' + MARK + '<div class="links"><a href="/">訂閱</a><a href="/?archive">過去各期</a><a href="/?me">我的訂閱</a><a href="/about">關於</a><a href="/privacy">隱私權</a><a href="mailto:fiveminute.brief@gmail.com">聯絡我們</a></div>'
-  + '<p>免費。資訊整理，不是買賣建議。想修改或取消訂閱，按「我的訂閱」，或點每封信最下面的連結。<br>'
-  + '我們只存你的 email、勾選的區塊和你給的評分，不會交給任何人。想刪除資料，寫信到 fiveminute.brief@gmail.com。</p></footer>';
+  + '<p>免費。資訊整理，不是買賣建議。想修改或取消訂閱，按右上角「登入」，或點每封信最下面的連結。<br>'
+  + '我們只存你的 Email 或 LINE 帳號（名稱、大頭貼）、勾選的區塊和你給的評分，不會交給任何人。想刪除資料，寫信到 fiveminute.brief@gmail.com。</p></footer>';
 const ICON = {
   check: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M8 12.5l3 3 5-6"/></svg>',
   mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4 7.5l8 6 8-6"/></svg>',
@@ -500,6 +559,9 @@ const captureHTML = (id, label) => '<div class="capture dglass" id="cap' + id + 
 
 // ===== 首頁：訂閱 =====
 async function renderHome() {
+  // 認得的讀者看自己的首頁；舊版只記了 token 的，先問一次拿名稱
+  if (ME.get() && !ME.prof()) await refreshMe(); else refreshMe().then(() => { if (ME.active() && !document.getElementById('mehome')) renderHomeMe(); });
+  if (ME.active()) return renderHomeMe();
   let menu;
   try { menu = await MENU; } catch (e) { return renderError('菜單載入失敗，請重新整理。'); }
   ALL = menu.groups.find(g => g.id === 'core').items.map(i => i.key);
@@ -513,7 +575,7 @@ async function renderHome() {
     + '<div class="rise d3" id="start">' + choiceHTML('免費訂閱')
     + '<div class="msg" id="msg"></div>'
     + '<div class="trust"><span>不用錢</span><span>大概 3 分鐘看完</span><span>隨時可以退訂</span></div>'
-    + '<p class="hint">不想自己選也沒關係，會先收到「每天精選」的全部內容。<a href="#pick">想自己選，往下拉 ↓</a><br>已經訂閱了？<a href="/?me">修改我的訂閱</a></p></div>'
+    + '<p class="hint">不想自己選也沒關係，會先收到「每天精選」的全部內容。<a href="#pick">想自己選，往下拉 ↓</a><br>已經訂閱了？<a href="/?me">登入</a></p></div>'
     + '</div>'
     + '<div id="today"><div class="dglass today"><div class="sk" style="width:35%"></div><div class="sk" style="height:22px;width:85%"></div><div class="sk"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></div>'
     + '</div>'
@@ -532,8 +594,8 @@ async function renderHome() {
     + '<div class="glass step"><div class="ic">' + ICON.clock + '</div><span class="n">03</span><b>隔天早上開始收</b><span>週一到週五 9 點前寄到，每則都有原文連結，有興趣再點。週日寄一週整理，週六休息。</span></div>'
     + '</div></section>'
 
-    + '<section id="pick"><div class="sec-h"><h2>想看哪些？</h2><p>只會寄你勾的，Email 和 LINE 一樣。之後想改，按「我的訂閱」就好。</p></div>'
-    + (ME.get() ? '<div class="narrow"><div class="banner" style="margin-bottom:14px">你已經訂閱了。要改收哪些，<a href="/?t=' + encodeURIComponent(ME.get()) + '">到「你的訂閱」直接改 →</a></div></div>' : '')
+    + '<section id="pick"><div class="sec-h"><h2>想看哪些？</h2><p>只會寄你勾的，Email 和 LINE 一樣。之後想改，按右上角「登入」就好。</p></div>'
+    + (ME.get() ? '<div class="narrow"><div class="banner" style="margin-bottom:14px">歡迎回來' + (ME.prof() ? '，' + esc(shortName(ME.prof())) : '') + '。你之前取消了訂閱，<a style="color:var(--lime)" href="/?t=' + encodeURIComponent(ME.get()) + '">到設定頁重新開始 →</a></div></div>' : '')
     + '<div class="narrow"><div class="glass picker">' + renderGroups(menu, ALL)
     + '<div class="finish"><label class="field" for="wish">清單上沒有你想看的？（可以不填）</label>'
     + '<textarea id="wish" rows="2" maxlength="500" placeholder="寫下頻道、Podcast、球隊或主題的名字，我們會看看能不能加。"></textarea>'
@@ -547,7 +609,7 @@ async function renderHome() {
     + faq('多久寄一次？', '週一到週五早上 9 點前各一封，週日寄一週整理，週六休息。')
     + faq('內容從哪裡來？', '新聞、政府和央行公布的數字，還有你勾的 Podcast 和 YouTube 頻道。每則都附原文連結，可以自己點進去看。')
     + faq('可以只收台股嗎？', '可以，上面把其他的關掉就好。')
-    + faq('訂閱之後想改收哪些？', '用 Email 收的：點任何一封信最下面的「修改喜好」，勾好按儲存，下一封就照新的寄；手邊沒有信，就按網頁上的「我的訂閱」，輸入 Email 再寄一次連結。用 LINE 收的：在 LINE 聊天室按選單「我的設定」。')
+    + faq('訂閱之後想改收哪些？', '按右上角「登入」：用 LINE 收的，把畫面上的 6 位數號碼傳給 LINE 上的「早上五分鐘」；用 Email 收的，輸入 Email，點信裡的連結。登入一次，網站就會記得你。也可以直接點信件最下面的「修改喜好」，或在 LINE 按選單「我的設定」。')
     + faq('這是投資建議嗎？', '不是。我們只整理資訊，要不要買賣還是你自己決定。')
     + faq('怎麼退訂？', '每封信最下面都有「取消訂閱」，按一下就好。')
     + '</div></div></section>' + FOOT;
@@ -573,9 +635,13 @@ async function renderHome() {
     if (r.ok) renderCheckEmail(input.value.trim(), keys);
   }
 
-  // 今天這期預覽
+  fillToday();
+}
+// 首頁右邊「今天這期」：認得的讀者點進去會自動是他的版本（route 看 ME 的閱讀碼）
+async function fillToday() {
   const s = await latestIssue();
   const box = document.getElementById('today');
+  if (!box) return;
   if (!s) { box.innerHTML = '<div class="dglass today"><h3>先看看以前寄過什麼</h3><p class="head">一期大概 10 到 15 則。</p><div class="more"><span></span><a href="/?archive">過去各期 →</a></div></div>'; return; }
   const t = md(s.date), isToday = s.date === taipeiDate(0);
   const title = String(s.subject || '').replace(/^\S*\s*\d+\/\d+｜/, '');
@@ -588,6 +654,29 @@ async function renderHome() {
 }
 function faq(qs, a) { return '<details><summary>' + qs + '</summary><p>' + a + '</p></details>'; }
 
+// 認得的讀者的首頁：不再叫他訂閱，直接是「你的早上五分鐘」
+function renderHomeMe() {
+  const p = ME.prof(), t = ME.get();
+  const h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', hour: 'numeric', hour12: false }).format(new Date())) % 24;
+  const hi = h >= 4 && h < 11 ? '早安' : h >= 11 && h < 18 ? '午安' : '晚安';
+  const via = [p.email ? 'Email' : '', p.line ? 'LINE' : ''].filter(Boolean).join(' 和 ') || 'Email';
+  document.title = '早上五分鐘';
+  view.innerHTML = '<div class="hero slab" id="mehome"><div>'
+    + '<span class="eyebrow rise">' + avatar(p, 22) + hi + '，' + esc(shortName(p)) + '</span>'
+    + '<h1 class="rise d1"><span class="ln">你的<em>早上五分鐘</em></span></h1>'
+    + '<p class="lead rise d2">你勾了 ' + (p.n || '') + ' 項，週一到週五早上 9 點前寄到你的 ' + via + '。在這個網站看每一期，也都是照你勾的內容排的。</p>'
+    + '<div class="row rise d3" style="gap:10px;flex-wrap:wrap;margin:0"><a class="btn lime" href="/?t=' + encodeURIComponent(t) + '">改我的勾選</a><a class="btn on-dark" href="/?archive">過去各期</a></div>'
+    + '<p class="hint" style="margin-top:18px">不是你？<a href="#" data-logout>在這台裝置登出</a></p></div>'
+    + '<div id="today"><div class="dglass today"><div class="sk" style="width:35%"></div><div class="sk" style="height:22px;width:85%"></div><div class="sk"></div><div class="sk"></div></div></div></div>'
+    + '<section><div class="sec-h"><h2>常見問題</h2></div><div class="narrow"><div class="glass faq">'
+    + faq('怎麼改收哪些？', '按上面的「改我的勾選」，或右上角你的名字。Email 和 LINE 收到的內容一樣，都照這裡勾的。')
+    + faq('換一台電腦或手機，怎麼讓網站認得我？', '在那台裝置打開網站，右上角按「登入」：用 LINE 收的，把畫面上的 6 位數號碼傳給 LINE 上的「早上五分鐘」；用 Email 收的，輸入 Email，點信裡的連結。')
+    + faq('別人的電腦用完怎麼辦？', '按「在這台裝置登出」，網站就不記得你了。這不會取消訂閱。')
+    + faq('怎麼退訂？', '到「改我的勾選」那頁，最下面有「取消訂閱」。')
+    + '</div></div></section>' + FOOT;
+  fillToday();
+}
+
 // ===== 確認後／修改喜好 =====
 async function renderManage(st) {
   let menu;
@@ -597,7 +686,7 @@ async function renderManage(st) {
   const valid = new Set(menu.groups.flatMap(g => g.items.map(i => i.key)));
   const proposed = (q.get('k') || '').split(',').filter(k => valid.has(k));
   const keys = proposed.length ? proposed : (st.keys || ALL);
-  ME.set(st.token);
+  ME.save(st);
   document.title = '你的訂閱｜早上五分鐘';
   document.getElementById('navcta').style.display = 'none';
   document.getElementById('navme').style.display = 'none';
@@ -605,13 +694,15 @@ async function renderManage(st) {
     + (st.mode === 'confirmed' ? '<div class="banner">訂閱好了！歡迎信寄出去了，裡面有最近一期。</div>' : '')
     + (proposed.length && st.mode !== 'confirmed' ? '<div class="banner">下面已經換成你剛剛在網站上勾的，還沒存。確認沒問題就按「儲存」。</div>' : '')
     + '<h1>' + (st.mode === 'confirmed' ? '要不要再調一下？' : '你的訂閱') + '</h1>'
-    + '<p>' + (st.lineOnly ? '用 LINE 訂閱。下面勾的就是你每天在 LINE 點開會看到的內容' : esc(st.email)) + (st.status === 'unsubscribed' ? '（目前已取消訂閱，重新勾選並儲存就會恢復）' : '') + '</p></div>'
+    + whoHTML(st)
+    + (st.status === 'unsubscribed' ? '<p>目前已取消訂閱，重新勾選並儲存就會恢復。</p>' : '<p>下面勾的，就是你每天在 ' + (st.lineOnly ? 'LINE' : st.line ? 'Email 和 LINE' : 'Email') + ' 會看到的內容。</p>') + '</div>'
     + '<div class="glass picker rise d1">' + renderGroups(menu, keys)
     + '<div class="finish"><label class="field" for="wish">清單上沒有你想看的？（可以不填）</label>'
     + '<textarea id="wish" rows="2" maxlength="500" placeholder="寫下頻道、Podcast、球隊或主題的名字，我們會看看能不能加。"></textarea>'
     + '<div class="row" id="saverow"><button class="btn primary" id="go">儲存</button>'
     + (st.status !== 'unsubscribed' ? '<span style="flex:1"></span><button class="btn text" id="unsub">取消訂閱</button>' : '') + '</div>'
-    + '<div class="msg" id="msg"></div></div></div><div id="linecard"></div>' + emailCard(st) + refCard(st) + '</div>' + FOOT;
+    + '<div class="msg" id="msg"></div></div></div><div id="linecard"></div>' + emailCard(st) + refCard(st)
+    + '<p class="center muted" style="margin-top:22px;font-size:14px">這台裝置已經記得你，網站每一頁都會顯示你的版本。不是你？<a href="#" data-logout>在這台裝置登出</a></p></div>' + FOOT;
   const go = document.getElementById('go');
   const save = async () => { const r = await run({ api: 'savePrefs', token: st.token, keys: picked(), wish: document.getElementById('wish').value }, go, document.getElementById('msg')); if (r && r.ok && q.get('k')) history.replaceState(null, '', '?t=' + encodeURIComponent(st.token)); return r; };
   bindRefCard(st);
@@ -643,6 +734,15 @@ function bindEmailCard(st) {
   };
   go.onclick = add;
   input.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+}
+
+// 設定頁最上面：這是誰的訂閱（Email、LINE 名稱和大頭貼）
+function whoHTML(st) {
+  const lp = { name: st.lineName || 'LINE', linePic: st.linePic };
+  const parts = [];
+  if (!st.lineOnly) parts.push('<span>Email　<b>' + esc(st.email) + '</b></span>');
+  if (st.line || st.lineOnly) parts.push('<span style="display:inline-flex;align-items:center;gap:8px">' + avatar(lp, 28) + 'LINE　<b>' + esc(st.lineName || '（在 LINE 傳一次「設定」就會顯示名稱）') + '</b></span>');
+  return '<div class="who">' + parts.join('<span class="muted">・</span>') + '</div>';
 }
 
 // LINE 通知：勾選後用 LINE 綁定（傳「綁定 xxxxxxxx」給官方帳號，functions/line/webhook.js 收到後記下）。
@@ -702,6 +802,7 @@ function bindRefCard(st) {
 
 // ===== 評分後的感謝頁 =====
 function renderRated(st) {
+  ME.save(st);
   const up = st.rating === 'up';
   document.getElementById('navcta').style.display = 'none';
   view.innerHTML = '<div class="narrow"><div class="page-h rise"><h1>' + (up ? '謝謝！' : '謝謝，收到了') + '</h1>'
@@ -714,30 +815,70 @@ function renderRated(st) {
   go.onclick = () => run({ api: 'comment', token: st.token, date: st.date, text: document.getElementById('comment').value }, go, document.getElementById('msg'));
 }
 
-// ===== 我的訂閱（這台裝置不記得你、手邊也沒有信裡的連結）=====
-// 用哪種方式訂閱，就從哪裡拿設定連結：Email 的寄到信箱；LINE 的在 LINE 裡拿（LINE 那邊認得你，不用打任何東西）。
+// ===== 登入（這台裝置還不認得你）=====
+// 用 LINE 收的：拿一組 6 位數號碼，傳給 LINE 上的「早上五分鐘」，這個網頁就登入（不用 Email、不用密碼，電腦也可以）。
+// 用 Email 收的：輸入 Email，信裡的連結點了就登入。
 async function renderFindMe() {
-  document.title = '我的訂閱｜早上五分鐘';
+  document.title = '登入｜早上五分鐘';
   document.getElementById('navme').style.display = 'none';
   const info = await LINEINFO;
-  const inLine = /\bLine\//i.test(navigator.userAgent);
-  const emailCard = '<div class="glass rise d1" style="padding:22px;margin-bottom:14px"><h3 style="margin:0 0 6px;font-size:19px">用 Email 收的</h3>'
-    + '<p class="muted" style="margin:0 0 14px">最快的方法：打開任何一封我們的信，點最下面的「修改喜好」。手邊沒有信的話，輸入 Email，我們再寄一次連結。</p>'
-    + '<div class="capture glass" id="cap" style="max-width:none"><input type="email" id="email" placeholder="you@example.com" autocomplete="email" aria-label="訂閱用的 Email"><button class="btn primary" id="go">寄連結給我</button></div>'
-    + '<div class="msg" id="msg"></div></div>';
   const id = info && info.basicId ? '@' + info.basicId.replace(/^@/, '') : '';
+  const inLine = /\bLine\//i.test(navigator.userAgent);
   const lineCardHTML = !id ? '' : '<div class="glass rise d1" style="padding:22px;margin-bottom:14px"><h3 style="margin:0 0 6px;font-size:19px">用 LINE 收的</h3>'
-    + '<p class="muted" style="margin:0 0 14px">不用輸入任何東西。在 LINE 跟「早上五分鐘」的聊天室，按下面選單的「我的設定」，就會收到你的設定連結。</p>'
-    + '<a class="btn line" href="https://line.me/R/oaMessage/' + encodeURIComponent(id) + '/?' + encodeURIComponent('設定') + '" target="_blank" rel="noopener">打開 LINE 拿設定連結</a>'
-    + '<p class="muted" style="margin:12px 0 0;font-size:14px">按了會打開 LINE，訊息「設定」已經打好，送出就好。用電腦看的話，直接在手機 LINE 按選單「我的設定」。</p></div>';
-  view.innerHTML = '<div class="narrow"><div class="page-h rise"><h1>我的訂閱</h1>'
-    + '<p>想改收哪些，或是取消訂閱？看你當初是用哪種方式訂閱的。</p></div>'
+    + '<p class="muted" style="margin:0 0 14px">拿一組 6 位數號碼，傳給 LINE 上的「早上五分鐘」，這個網頁就登入了。不用 Email，也不用密碼。</p>'
+    + '<div id="lbox"><button class="btn line" id="lgo">拿登入號碼</button></div><div class="msg" id="lmsg"></div></div>';
+  const emailCard = '<div class="glass rise d1" style="padding:22px;margin-bottom:14px"><h3 style="margin:0 0 6px;font-size:19px">用 Email 收的</h3>'
+    + '<p class="muted" style="margin:0 0 14px">輸入訂閱用的 Email，我們寄一個登入連結給你，點了就登入。（每封信最下面的「修改喜好」也可以直接登入。）</p>'
+    + '<div class="capture glass" id="cap" style="max-width:none"><input type="email" id="email" placeholder="you@example.com" autocomplete="email" aria-label="訂閱用的 Email"><button class="btn primary" id="go">寄登入連結</button></div>'
+    + '<div class="msg" id="msg"></div></div>';
+  view.innerHTML = '<div class="narrow"><div class="page-h rise"><h1>登入</h1>'
+    + '<p>登入之後，這個瀏覽器就會記得你：每一期都是照你勾的內容排的，也能直接改設定。看你當初是用哪種方式訂閱的。</p></div>'
     + (inLine ? lineCardHTML + emailCard : emailCard + lineCardHTML)
     + '<p class="muted" style="text-align:center;font-size:14px">還沒訂閱？<a href="/#start">從這裡開始</a></p></div>' + FOOT;
   const go = document.getElementById('go'), input = document.getElementById('email');
   const send = () => okEmail(input.value) ? run({ api: 'manageLink', email: input.value.trim() }, go, document.getElementById('msg')) : shake(document.getElementById('cap'), input);
   go.onclick = send;
   input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+  const lgo = document.getElementById('lgo');
+  if (lgo) lgo.onclick = startLine;
+
+  async function startLine() {
+    const box = document.getElementById('lbox'), msg = document.getElementById('lmsg');
+    box.innerHTML = '<div class="sk" style="width:50%;height:40px"></div>'; msg.className = 'msg'; msg.textContent = '';
+    const r = await api({ api: 'loginStart' });
+    if (!r.ok || !r.code) {
+      box.innerHTML = '<button class="btn line" id="lgo">再試一次</button>'; document.getElementById('lgo').onclick = startLine;
+      msg.className = 'msg err'; msg.textContent = r.msg || '拿不到號碼，請再試一次。'; return;
+    }
+    const link = 'https://line.me/R/oaMessage/' + encodeURIComponent(id) + '/?' + encodeURIComponent('登入 ' + r.code);
+    box.innerHTML = '<div class="code" aria-label="登入號碼">' + r.code.slice(0, 3) + ' ' + r.code.slice(3) + '</div>'
+      + '<a class="btn line" href="' + esc(link) + '" target="_blank" rel="noopener">打開 LINE 傳送</a>'
+      + '<p class="muted" style="font-size:14px;margin:12px 0 0">用電腦的話：在手機 LINE 打開「早上五分鐘」，傳這 6 個數字就好。10 分鐘內有效。</p>'
+      + '<p class="wait" id="lwait">等你在 LINE 傳送…傳了之後這頁會自動登入</p>';
+    poll(r.session);
+  }
+  function poll(session) {
+    const t0 = Date.now();
+    const tick = async () => {
+      if (!document.getElementById('lwait')) return; // 已經離開這頁
+      const r = await api({ api: 'loginPoll', session });
+      if (r.ok && r.token) {
+        ME.set(r.token);
+        const st = await api({ api: 'page', t: r.token });
+        if (st.ok && st.mode !== 'invalid') ME.save(st);
+        toast('登入好了', true);
+        setTimeout(() => location.replace(nextUrl()), 600);
+        return;
+      }
+      if (r.expired || Date.now() - t0 > 600e3) {
+        document.getElementById('lbox').innerHTML = '<p style="margin:0 0 12px">號碼過期了。</p><button class="btn line" id="lgo">再拿一組</button>';
+        document.getElementById('lgo').onclick = startLine;
+        return;
+      }
+      setTimeout(tick, 2500); // 網路暫時不通也繼續等
+    };
+    setTimeout(tick, 2500);
+  }
 }
 
 function renderInvalid() {
@@ -753,11 +894,13 @@ function renderError(msg) {
 
 // 墨綠的訂閱區塊（網頁版、過去各期的最下面）
 function ctaHTML(title, sub) {
+  if (ME.active()) return '';
   return '<div class="slab cta rise d1"><h3>' + title + '</h3><p>' + sub + '</p>' + choiceHTML('免費訂閱')
     + '<p class="hint"><a href="/#pick">想自己勾要看哪些？</a></p><div class="msg" id="msg"></div></div>';
 }
 function bindCta() {
   const go = document.getElementById('go'), input = document.getElementById('email');
+  if (!go || !input) return;
   const sub = async () => {
     if (!okEmail(input.value)) return shake(document.getElementById('cap'), input);
     let keys = ALL; try { keys = (await MENU).groups.find(g => g.id === 'core').items.map(i => i.key); } catch (e) {}
@@ -794,7 +937,7 @@ async function showMine(d, v) {
   if (base) renderIssue(base.title, base.html, base);
   else view.innerHTML = '<div class="narrow" style="padding-top:28px"><div class="glass" style="padding:22px"><div class="sk"></div><div class="sk"></div><div class="sk" style="width:60%"></div></div></div>';
   const r = await api({ api: 'myIssue', v, d });
-  if (!r.ok || !r.html) { if (!base) showIssue(d); return; }
+  if (!r.ok || !r.html) { if (!base) showIssue(d); return; }  // 這一期沒有他的版本（例如訂閱前的舊期數）：顯示共用版
   if (!base) renderIssue('早上五分鐘 ' + d, r.html, null);
   else document.querySelector('.paper').innerHTML = r.html;
   document.querySelector('.paper').insertAdjacentHTML('beforebegin', '<p class="muted" style="margin:0 6px 10px;font-size:14px">這是照你勾的內容排的，跟你的 Email 一樣。</p>');
@@ -895,8 +1038,8 @@ function renderAbout() {
 }
 function renderPrivacy() {
   document.title = '隱私權｜早上五分鐘';
-  view.innerHTML = prose('隱私權', '最後更新：2026 年 11 月 11 日', [
-    ['我們存什麼', '你的 Email、勾選的區塊、訂閱狀態和時間、你填的「清單上沒有你想看的」，以及評分和意見。如果你是用朋友的推薦連結訂閱的，也會記下是哪個推薦連結（只用來算推薦人數）。有開 LINE 通知的話，會存 LINE 給我們的使用者 ID（一串代碼，看不到你的名字、電話或聊天內容），只用來每天推送這一期。'],
+  view.innerHTML = prose('隱私權', '最後更新：2026 年 11 月 12 日', [
+    ['我們存什麼', '你的 Email、勾選的區塊、訂閱狀態和時間、你填的「清單上沒有你想看的」，以及評分和意見。如果你是用朋友的推薦連結訂閱的，也會記下是哪個推薦連結（只用來算推薦人數）。有用 LINE 的話，會存 LINE 給我們的使用者 ID（一串代碼），以及你的 LINE 顯示名稱和大頭貼網址（只用來在網站上顯示「這是你的帳號」）；看不到你的電話或聊天內容。登入後，你的瀏覽器會記住一組代碼，讓網站認得你，按「登出」就會清掉。'],
     ['存在哪裡', '資料存在 Google 試算表，信件由 Gmail 寄出，LINE 通知由 LINE 官方帳號送出，網站放在 Cloudflare。這些服務會依它們自己的規定處理資料。'],
     ['不做什麼', '不賣、不出租、不交給任何人。網站沒有廣告，也沒有放追蹤碼。'],
     ['怎麼取消或刪除', '每封信最下面都有「取消訂閱」；LINE 通知可以在「你的訂閱」頁關掉，或在 LINE 傳「取消」、封鎖官方帳號。想把資料完全刪掉，寫信到 <a href="mailto:fiveminute.brief@gmail.com">fiveminute.brief@gmail.com</a>，我們會在 7 天內刪除並回信告訴你。']
@@ -908,8 +1051,11 @@ function renderPrivacy() {
   const pth = location.pathname.replace(/\/+$/, '');
   // LINE「看我的全文」：/issues/日期/?v=閱讀碼 → 這個人的版本（和他的 Email 一樣）；找不到就顯示共用版
   const pd = (pth.match(/^\/issues\/(\d{4}-\d{2}-\d{2})$/) || [])[1];
-  if (pd && /^[0-9a-f]{16}$/.test(q.get('v') || '')) return showMine(pd, q.get('v'));
+  const myV = /^[0-9a-f]{16}$/.test(q.get('v') || '') ? q.get('v') : (ME.prof() && ME.prof().v) || '';
+  if (pd && myV) return showMine(pd, myV);
+  if (q.get('issue') && ME.prof() && ME.prof().v) return showMine(q.get('issue'), ME.prof().v);
   if (window.__ISSUE) return renderIssue(window.__ISSUE.title, window.__ISSUE.html, window.__ISSUE);
+  if (!q.get('t') && !q.get('confirm') && pth !== '' && pth !== '/') refreshMe();
   if (pth === '/about') return renderAbout();
   if (pth === '/privacy') return renderPrivacy();
   if (q.get('issue')) return showIssue(q.get('issue'));

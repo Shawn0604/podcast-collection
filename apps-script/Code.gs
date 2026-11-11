@@ -12,7 +12,7 @@ const TZ = 'Asia/Taipei';
 const ADMIN = 'shawn901011@gmail.com';
 const SHEET = '訂閱者';
 // ref：這個人的推薦碼（8 碼，和 token 分開，分享出去也改不到設定）；referred_by：誰推薦他來的（對方的 ref）
-const COLS = ['email', 'sections', 'token', 'status', 'created', 'updated', 'last_sent', 'ref', 'referred_by', 'line'];
+const COLS = ['email', 'sections', 'token', 'status', 'created', 'updated', 'last_sent', 'ref', 'referred_by', 'line', 'line_name', 'line_pic'];
 // 訂閱者可勾選的區塊；key 與 routine/prompt.txt 第 3 節一致。takeaways 每個人都會收到。
 const SECTIONS = [
   { key: 'markets', label: '市場數字', desc: '美股、美債、VIX、油價、台幣與澳幣，附一年前比較' },
@@ -149,6 +149,15 @@ function myIssue(v, date) {
   return { ok: true, html: vals.map(x => String(x).replace(/^~/, '')).join('') };
 }
 
+// LINE 顯示名稱和大頭貼（webhook 每次收到這個人的訊息時從 LINE 拿到、順手帶過來）：設定頁和網站右上角顯示「你是誰」用
+function saveLineProfile(userId, prof) {
+  if (!/^U[0-9a-f]{32}$/.test(String(userId || '')) || !prof) return;
+  const name = String(prof.name || '').slice(0, 60), pic = /^https:\/\/[\w.-]+\.line-scdn\.net\//.test(String(prof.pic || '')) ? String(prof.pic) : '';
+  if (!name) return;
+  ensureHeader();
+  rows().filter(x => x.line === userId && (x.line_name !== name || x.line_pic !== pic)).forEach(x => update(x, { line_name: name, line_pic: pic }));
+}
+
 // Cloudflare 的 LINE webhook 呼叫（帶 SEND_API_KEY）：綁定碼 → 記下 LINE userId
 function lineBind(code, userId) {
   if (!/^[0-9a-f]{8}$/.test(String(code || '')) || !/^U[0-9a-f]{32}$/.test(String(userId || ''))) return { ok: false, msg: '綁定碼不對。' };
@@ -224,11 +233,48 @@ function lineAddEmail(token, email, keys) {
     }
     if (r && r.status === 'pending' && r.line === lr.line && new Date() - new Date(r.updated) < 10 * 60e3) return done;
     const t = newToken();
-    if (r) update(r, { sections: keys.join(','), token: t, status: 'pending', line: lr.line });
-    else { const now = new Date(); sheet().appendRow([email, keys.join(','), t, 'pending', now, now, '', newRef(), '', lr.line]); }
+    if (r) update(r, { sections: keys.join(','), token: t, status: 'pending', line: lr.line, line_name: lr.line_name || '', line_pic: lr.line_pic || '' });
+    else { const now = new Date(); sheet().appendRow([email, keys.join(','), t, 'pending', now, now, '', newRef(), '', lr.line, lr.line_name || '', lr.line_pic || '']); }
     mail(email, '請確認訂閱早上五分鐘', note('點下面的按鈕完成訂閱，你的 LINE 也會一起接上。如果不是你本人申請，忽略這封信即可。', '確認訂閱', webUrl() + '?confirm=' + t));
   } finally { lock.releaseLock(); }
   return done;
+}
+
+// ===== 用 LINE 登入網站（6 位數號碼）=====
+// 網站要一組號碼（loginStart）→ 讀者在 LINE 傳「登入 123456」→ webhook 呼叫 lineLogin 把這個人接到那個網頁 →
+// 網頁每兩秒問一次（loginPoll），拿到 token 就記在瀏覽器，之後每一頁、每個分頁都認得他。
+// 號碼本身拿不到 token：還要有網頁手上的 session（隨機 32 碼），所以號碼被看到也沒關係。10 分鐘過期。
+function loginStart() {
+  const cache = CacheService.getScriptCache(), session = newToken();
+  let code = '';
+  for (let i = 0; i < 20 && !code; i++) {
+    const c = String(Math.floor(100000 + Math.random() * 900000));
+    if (!cache.get('lc_' + c)) code = c;
+  }
+  if (!code) return { ok: false, msg: '現在有點忙，請再按一次。' };
+  cache.put('lc_' + code, session, 600);
+  cache.put('ls_' + session, 'pending', 600);
+  return { ok: true, code, session };
+}
+function lineLogin(code, userId) {
+  if (!/^\d{6}$/.test(String(code || '')) || !/^U[0-9a-f]{32}$/.test(String(userId || ''))) return { ok: false, msg: '號碼不對。' };
+  const cache = CacheService.getScriptCache(), session = cache.get('lc_' + code);
+  if (!session) return { ok: false, msg: '這組號碼不對或已經過期（10 分鐘），請回網頁重新拿一組。' };
+  const mine = rows().filter(x => x.line === userId && x.token);
+  // 有效的優先、有 Email 的優先
+  const r = mine.find(x => x.status === 'active' && !isLineOnly(x)) || mine.find(x => x.status === 'active') || mine[0];
+  if (!r) return { ok: false, msg: '你還沒有訂閱。傳「訂閱」就能開始收，之後再登入網站。' };
+  cache.put('ls_' + session, r.token, 600);
+  cache.remove('lc_' + code);
+  return { ok: true, msg: '網站登入好了，回到網頁就會看到你的設定。\n\n如果不是你自己在網站上拿的號碼，傳「設定」檢查一下。' };
+}
+function loginPoll(session) {
+  if (!/^[0-9a-f]{32}$/.test(String(session || ''))) return { ok: false, expired: true };
+  const cache = CacheService.getScriptCache(), v = cache.get('ls_' + session);
+  if (!v) return { ok: false, expired: true, msg: '號碼過期了，請重新拿一組。' };
+  if (v === 'pending') return { ok: true, pending: true };
+  cache.remove('ls_' + session);
+  return { ok: true, token: v };
 }
 
 // 「你的訂閱」頁取消勾選 LINE 通知
@@ -291,6 +337,7 @@ function pageState(p) {
   st.token = r.token; st.email = r.email; st.keys = r.keys; st.status = r.status;
   st.ref = refOf(r); st.refCount = refCount(st.ref);
   st.line = !!r.line; st.lineCode = lineCode(r.token); st.lineOnly = isLineOnly(r);
+  st.lineName = r.line ? String(r.line_name || '') : ''; st.linePic = r.line ? String(r.line_pic || '') : ''; st.view = viewId(r.token);
   if (st.lineOnly) st.email = '';
   return st;
 }
@@ -442,16 +489,16 @@ function subscribe(email, keys, wish, ref) {
 function sendManageLink(email) {
   email = String(email || '').trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, msg: 'Email 格式不對。' };
-  const done = { ok: true, msg: '如果這個信箱有訂閱，修改連結已經寄過去了，請到信箱看看（也看一下垃圾郵件）。' };
+  const done = { ok: true, msg: '如果這個信箱有訂閱，登入連結已經寄過去了，請到信箱點連結（也看一下垃圾郵件）。' };
   const cache = CacheService.getScriptCache(), ck = 'mlink_' + Utilities.base64EncodeWebSafe(email).slice(0, 200);
   if (cache.get(ck)) return done;
   const r = findRow('email', email);
   if (r && r.token && r.status !== 'pending') {
     cache.put(ck, '1', 600);
     const off = r.status === 'unsubscribed';
-    mail(email, '早上五分鐘：修改喜好的連結', note(off
-      ? '你之前取消了早上五分鐘。想重新訂閱或換成別的區塊，點下面的連結，勾好後按「儲存」就會恢復。'
-      : '點下面的連結就能修改要收的區塊，或取消訂閱。', '修改喜好', manageUrl(r.token)));
+    mail(email, '早上五分鐘：登入連結', note(off
+      ? '你之前取消了早上五分鐘。點下面的按鈕登入，勾好要收的區塊按「儲存」就會恢復。'
+      : '點下面的按鈕登入早上五分鐘網站。登入後，這個瀏覽器會記得你：每一期都照你勾的內容排，也能直接改設定。', '登入', manageUrl(r.token)));
   }
   return done;
 }
@@ -497,7 +544,7 @@ function doPost(e) {
     switch (p.api) {
       case 'page': {
         const st = pageState(p);
-        return out({ ok: true, mode: st.mode, token: st.token, email: st.email, keys: st.keys, status: st.status, rating: st.rating, date: st.date, ref: st.ref || '', refCount: st.refCount || 0, line: !!st.line, lineCode: st.lineCode || '', lineOnly: !!st.lineOnly });
+        return out({ ok: true, mode: st.mode, token: st.token, email: st.email, keys: st.keys, status: st.status, rating: st.rating, date: st.date, ref: st.ref || '', refCount: st.refCount || 0, line: !!st.line, lineCode: st.lineCode || '', lineOnly: !!st.lineOnly, lineName: st.lineName || '', linePic: st.linePic || '', view: st.view || '' });
       }
       case 'subscribe': return out(subscribe(p.email, p.keys, p.wish, p.ref));
       case 'manageLink': return out(sendManageLink(p.email));
@@ -506,6 +553,8 @@ function doPost(e) {
       case 'lineOff': return out(lineOff(p.token));
       case 'lineAddEmail': return out(lineAddEmail(p.token, p.email, p.keys));
       case 'myIssue': return out(myIssue(p.v, p.d));
+      case 'loginStart': return out(loginStart());
+      case 'loginPoll': return out(loginPoll(p.session));
       case 'comment': return out(saveComment(p.token, p.date, p.text));
       case 'issue': return out(issueData(p.date));
       case 'archive': return out(archiveData());
@@ -515,15 +564,22 @@ function doPost(e) {
       case 'lineBind':
       case 'lineUnbind':
       case 'lineFollow':
-      case 'lineManage': {
+      case 'lineManage':
+      case 'lineLogin': {
         const key = props().getProperty('SEND_API_KEY');
         if (!key || p.key !== key) return out({ ok: false, error: 'unauthorized' });
-        if (p.api === 'lineBind') return out(lineBind(p.code, p.userId));
-        if (p.api === 'lineUnbind') return out(lineUnbind(p.userId));
-        if (p.api === 'lineManage') return out(lineManage(p.userId));
-        if (p.api === 'putIssue') return out(putIssue(p.token, p.date, p.html));
-        if (p.api === 'lineFollow') { const r = lineFollow(p.userId); if (r.token) r.manage = manageUrl(r.token); delete r.token; return out(r); }
-        return out(p.api === 'subscribers' ? apiSubscribers() : apiSent(p));
+        const res = (() => {
+          if (p.api === 'lineBind') return lineBind(p.code, p.userId);
+          if (p.api === 'lineUnbind') return lineUnbind(p.userId);
+          if (p.api === 'lineManage') return lineManage(p.userId);
+          if (p.api === 'lineLogin') return lineLogin(p.code, p.userId);
+          if (p.api === 'putIssue') return putIssue(p.token, p.date, p.html);
+          if (p.api === 'lineFollow') { const r = lineFollow(p.userId); if (r.token) r.manage = manageUrl(r.token); delete r.token; return r; }
+          return p.api === 'subscribers' ? apiSubscribers() : apiSent(p);
+        })();
+        // 放在後面：加好友、綁定時這一列才剛建立或接上
+        if (p.profile) try { saveLineProfile(p.userId, p.profile); } catch (err) { console.error('LINE 名稱存檔失敗：' + err); }
+        return out(res);
       }
     }
     return out({ ok: false, error: 'unknown api' });

@@ -34,6 +34,8 @@ const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }
 const weekday = d => new Date(d + 'T12:00:00Z').getUTCDay(); // 0＝週日 … 6＝週六
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const manageUrl = token => PUBLIC_URL + '?t=' + token;
+// 閱讀碼：和 Apps Script viewId() 同一個算法。個人版網頁 /issues/日期/?v=閱讀碼（只能看，不能改設定）
+const viewId = token => require('crypto').createHash('sha256').update('view:' + token).digest().subarray(0, 8).toString('hex');
 
 // 收件匣預覽文字（Gmail、Apple Mail 在主旨下面顯示的那一行）：用「今天要記住的 3 件事」的前兩件。
 // 放在信件最前面、看不見；後面補空白字元，避免預覽接著顯示刊頭的文字。
@@ -77,7 +79,8 @@ function assemble(j, keys, token, opts) {
   const picked = SECTIONS.filter(s => keys.indexOf(s.key) >= 0 && S[s.key] && S[s.key].html);
   const items = picked.reduce((n, s) => n + (S[s.key].html.match(/值得點嗎/g) || []).length, 0);
   const minutes = Math.max(2, Math.ceil(items / 3));
-  const issueUrl = PUBLIC_URL + '?issue=' + j.date;
+  // 「在網頁上看」：有 token 就連到他自己的版本（寄信時存好，見 personal()），和這封信一樣
+  const issueUrl = token ? PUBLIC_URL + '/issues/' + j.date + '/?v=' + viewId(token) : PUBLIC_URL + '?issue=' + j.date;
   const url = token ? manageUrl(token) : '';
   const blue = 'color:' + RED + ';text-decoration:underline';
   const title = s => '<div style="font-size:13px;font-weight:700;color:#33302E;border-bottom:2px solid #1F2328;padding-bottom:4px;margin-top:24px">' + esc(S[s.key].title || s.label) + '</div>';
@@ -172,11 +175,11 @@ async function personal(j, r) {
   const res = await api({ api: 'putIssue', token: r.token, date: j.date, html: m.html });
   return { url: PUBLIC_URL + '/issues/' + j.date + '/?v=' + res.v, count: m.count };
 }
-async function linePush(to, j, r) {
+async function linePush(to, j, r, pre) {
   if (!env.LINE_CHANNEL_ACCESS_TOKEN || !to) return false;
-  let opts = {};
+  let opts = pre || {};
   // 存不了個人版就退回共用的網頁版，至少還是收得到，記在 log 裡
-  if (r && r.token) { try { opts = await personal(j, r); } catch (e) { console.warn('個人版存檔失敗，LINE 改連共用版：' + e.message); } }
+  if (!pre && r && r.token) { try { opts = await personal(j, r); } catch (e) { console.warn('個人版存檔失敗，LINE 改連共用版：' + e.message); } }
   const res = await fetch('https://api.line.me/v2/bot/message/push', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.LINE_CHANNEL_ACCESS_TOKEN },
@@ -204,11 +207,13 @@ async function main() {
     let me = null;
     try { me = (await api({ api: 'subscribers' })).subscribers.find(r => r.email === ADMIN) || null; }
     catch (e) { console.warn('讀不到訂閱者名單，用全部區塊、不附連結寄測試信：' + e.message); }
+    let pv = null;
+    if (me) { try { pv = await personal(j, me); } catch (e) { console.warn('個人版存檔失敗：' + e.message); } }
     const m = assemble(j, me ? me.keys : ALL_KEYS, me ? me.token : '', { ref: me ? me.ref : '' });
     await send(ADMIN, '[測試 ' + new Date().toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false }) + '] ' + j.subject, m.text, m.html, me ? manageUrl(me.token) : null);
     console.log('測試信已寄給 ' + ADMIN + '（' + file + '）');
     if (me && me.line) {
-      try { if (await linePush(me.line, j, me)) console.log('LINE 測試訊息已推送'); else console.log('沒有 LINE_CHANNEL_ACCESS_TOKEN，沒推 LINE'); }
+      try { if (await linePush(me.line, j, me, pv)) console.log('LINE 測試訊息已推送'); else console.log('沒有 LINE_CHANNEL_ACCESS_TOKEN，沒推 LINE'); }
       catch (e) { console.warn('LINE 推送失敗：' + e.message); }
     }
     return;
@@ -240,12 +245,15 @@ async function main() {
         continue;
       }
       const keys = (r.keys || []).filter(k => MENU.byKey[k]);
+      // 先存個人版：信裡「在網頁上看」、網站登入後看到的、LINE「看我的全文」都是這一份。存不了也照寄
+      let pv = null;
+      try { pv = await personal(j, r); } catch (e) { console.warn(r.email + ' 個人版存檔失敗：' + e.message); }
       const m = assemble(j, keys, r.token, { ref: r.ref });
       await send(r.email, j.subject, m.text, m.html, manageUrl(r.token));
       pending.push(r.email);
       sent++;
       if (r.line) {
-        try { if (await linePush(r.line, j, r)) lineSent++; }
+        try { if (await linePush(r.line, j, r, pv)) lineSent++; }
         catch (e) { errors.push(r.email + ' 的 LINE 通知：' + e.message); }
       }
       if (pending.length >= SENT_BATCH) await flush();
