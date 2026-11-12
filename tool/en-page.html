@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- 英文版網頁的外框（tool/build_site.js 用它做 /en/issues/日期/ 和 /en/issues/）。
+     {{…}} 由 build_site.js 換掉。品牌色和中文網站一樣：墨綠 #0F3D2E、萊姆 #C6F432（只放在墨綠上）。 -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<link rel="canonical" href="{{URL}}">
+<link rel="alternate" hreflang="zh-Hant" href="{{ZH_URL}}">
+<link rel="alternate" hreflang="en" href="{{URL}}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="FiveMinute Daily">
+<meta property="og:title" content="{{OG_TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:url" content="{{URL}}">
+<meta property="og:image" content="{{OG_IMAGE}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0F3D2E">
+{{LD}}
+<style>
+  :root { --ink:#0F3D2E; --lime:#C6F432; --bg:#F2F5EF; --line:#DCE5DF; --muted:#3E5A4F; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:#1F2328; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans TC',sans-serif; line-height:1.6; }
+  a { color:inherit; }
+  header { background:var(--ink); color:#fff; }
+  .bar { max-width:760px; margin:0 auto; padding:14px 16px; display:flex; align-items:center; gap:10px; }
+  .bar img { width:32px; height:32px; border-radius:8px; display:block; }
+  .bar b { font-size:18px; letter-spacing:.3px; }
+  .bar .sp { flex:1; }
+  .bar a.lang { font-size:13px; color:rgba(255,255,255,.75); text-decoration:none; border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:4px 12px; }
+  .bar a.tg { font-size:13px; font-weight:700; color:var(--ink); background:var(--lime); text-decoration:none; border-radius:999px; padding:5px 14px; white-space:nowrap; }
+  main { max-width:760px; margin:0 auto; padding:20px 16px 40px; }
+  .note { font-size:14px; color:var(--muted); margin:0 4px 10px; }
+  .paper { background:#fff; border:1px solid var(--line); border-radius:18px; padding:22px 18px; overflow-x:auto; }
+  .tools { display:flex; gap:10px; flex-wrap:wrap; margin:14px 4px 0; font-size:14px; }
+  .tools a { text-decoration:none; border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 14px; font-weight:600; color:var(--ink); }
+  .pager { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+  .pager a { display:block; text-decoration:none; background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px 14px; color:var(--ink); }
+  .pager a.next { text-align:right; }
+  .pager small { display:block; color:var(--muted); font-size:12px; }
+  .pager span { font-size:14px; font-weight:600; }
+  .join { margin-top:22px; background:var(--ink); color:#fff; border-radius:18px; padding:18px; }
+  .join h2 { margin:0 0 6px; font-size:18px; }
+  .join p { margin:0 0 12px; color:rgba(255,255,255,.8); font-size:15px; }
+  .join a { display:inline-block; background:var(--lime); color:var(--ink); font-weight:800; text-decoration:none; border-radius:999px; padding:9px 18px; }
+  .list a { display:flex; gap:14px; align-items:baseline; text-decoration:none; background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:8px; color:var(--ink); }
+  .list small { color:var(--muted); white-space:nowrap; font-size:13px; }
+  footer { max-width:760px; margin:0 auto; padding:0 16px 32px; font-size:13px; color:var(--muted); }
+  @media (max-width:420px) { .bar a.lang { display:none; } .paper { padding:18px 12px; } }
+</style>
+</head>
+<body>
+<header><div class="bar"><a href="/en/issues/" style="display:flex;align-items:center;gap:10px;text-decoration:none"><img src="/icons/android-chrome-192.png" alt=""><b>FiveMinute Daily</b></a><span class="sp"></span><a class="lang" href="{{ZH_URL}}" hreflang="zh-Hant">中文</a><a class="tg" href="https://t.me/{{TG}}" target="_blank" rel="noopener">Join on Telegram</a></div></header>
+<main>{{MAIN}}</main>
+<footer>A five-minute morning briefing on markets, tech and Taiwan, translated from our Chinese edition <a href="/">早上五分鐘</a>. For information only, not investment advice.</footer>
+{{SCRIPT}}
+</body>
+</html>

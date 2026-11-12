@@ -1,5 +1,5 @@
 // Telegram 頻道：每天一則貼文（今天要記住的 3 件事＋「看全文」「下載 PDF」按鈕），由 tool/send_mail.js 呼叫。
-// - 頻道是公開的，大家看到同一則，所以連到共用的網頁版 /issues/DATE/（不是個人版）。
+// - 頻道是公開的、只貼英文版，大家看到同一則，所以連到共用的英文網頁版 /en/issues/DATE/（不是個人版）。
 // - 讀者自己加入、退出頻道，不用管理名單，也不經過 Apps Script。
 // - 不會重複貼：貼完把那則置頂；下次執行（09:30 備援、重跑）先看置頂的是不是今天這期，是就跳過。
 //   所以 bot 在頻道裡要有「發佈訊息」和「編輯訊息」（置頂需要）兩個管理員權限。
@@ -10,18 +10,25 @@ const SITE = 'https://fiveminute-5hu.pages.dev';
 const WD = '日一二三四五六';
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const taipeiDate = unix => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date(unix * 1000));
-const MARK = '早上五分鐘';
+// 置頂那則的開頭：用來判斷今天貼過了沒（中文版、英文版各一個）
+const MARK = { zh: '早上五分鐘', en: 'FiveMinute Daily' };
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WD_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-// issue：{ date: 'YYYY-MM-DD', subject, takeaways: ['…', '…', '…'] }
+// issue：{ date: 'YYYY-MM-DD', subject, takeaways: ['…', '…', '…'], lang: 'en'|undefined }
+// 頻道現在只貼英文版（send_mail.js 傳 lang: 'en'）；中文版的寫法留著
 function telegramPost(issue) {
-  const d = issue.date;
-  const wd = WD[new Date(d + 'T12:00:00+08:00').getUTCDay()];
-  const base = SITE + '/issues/' + d + '/';
-  const title = String(issue.subject || '').replace(/^📬\s*/, '').replace(/^\d{1,2}\/\d{1,2}\s*[｜|]\s*/, '');
+  const d = issue.date, en = issue.lang === 'en';
+  const dow = new Date(d + 'T12:00:00+08:00').getUTCDay();
+  const base = SITE + (en ? '/en' : '') + '/issues/' + d + '/';
+  const title = String(issue.subject || '').replace(/^📬\s*/, '').replace(/^(\d{1,2}\/\d{1,2}|[A-Z][a-z]{2} \d{1,2})\s*[｜|]\s*/, '');
   const items = (issue.takeaways || []).map(t => String(t).replace(/\s*https?:\/\/\S+/g, '').trim()).filter(Boolean).slice(0, 3);
-  const text = '<b>' + MARK + '｜' + Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)) + '（' + wd + '）</b>\n'
+  const head = en
+    ? MARK.en + ' | ' + WD_EN[dow] + ', ' + MON[Number(d.slice(5, 7)) - 1] + ' ' + Number(d.slice(8, 10))
+    : MARK.zh + '｜' + Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)) + '（' + WD[dow] + '）';
+  const text = '<b>' + esc(head) + '</b>\n'
     + (title ? esc(title) + '\n' : '')
-    + '\n<b>今天要記住的 3 件事</b>\n'
+    + '\n<b>' + (en ? '3 things to know today' : '今天要記住的 3 件事') + '</b>\n'
     + items.map((t, i) => (i + 1) + '. ' + esc(t)).join('\n');
   return {
     text,
@@ -29,8 +36,8 @@ function telegramPost(issue) {
     // 連結預覽用這期的分享圖（og_image.py 部署時做好）
     link_preview_options: { url: base, prefer_large_media: true },
     reply_markup: { inline_keyboard: [[
-      { text: '看全文', url: base },
-      { text: '下載 PDF', url: base + 'fiveminute-' + d + '.pdf' },
+      { text: en ? 'Read in full' : '看全文', url: base },
+      { text: en ? 'Download PDF' : '下載 PDF', url: base + 'fiveminute-' + d + (en ? '-en' : '') + '.pdf' },
     ]] },
   };
 }
@@ -52,7 +59,7 @@ async function postIssue(issue, opts) {
   if (pin) {
     const c = await call(token, 'getChat', { chat_id: chat });
     const p = c.pinned_message;
-    if (p && taipeiDate(p.date) === issue.date && String(p.text || '').indexOf(MARK) === 0) return 'skipped';
+    if (p && taipeiDate(p.date) === issue.date && String(p.text || '').indexOf(MARK[issue.lang === 'en' ? 'en' : 'zh']) === 0) return 'skipped';
   }
   const m = await call(token, 'sendMessage', Object.assign({ chat_id: chat }, telegramPost(issue)));
   if (pin) {

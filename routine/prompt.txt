@@ -12,6 +12,7 @@ DATE＝今天台北時間 YYYY-MM-DD（TZ=Asia/Taipei date +%F），MM/DD＝月�
 
 == 最重要的事 ==
 08:40 前把 issues/DATE/sections.json 推上 GitHub main。推上 main 的那一刻，GitHub Action（.github/workflows/mail.yml）就會讀它，依每位訂閱者勾選的區塊組信寄出（你不寄信）。所以只推一次、推完整的版本；推了之後再修正，已經寄出的人不會收到修正版。時間不夠就少挑幾則，不要遲推。
+中文版推上去之後，再做英文版（第 6.5 節，給國外讀者）。英文版永遠排在中文版後面，不能拖到中文版。
 
 == 0. 開工（5 分鐘）==
 repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxdepth 4 -name podcast-collection -type d）。git checkout main && git pull。
@@ -136,8 +137,35 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
 把今天放進信裡的 Podcast 與文章加進 state/covered.json（格式同既有項目：date、show、title、url；文章的 show 寫「來源（文章）」）。Podcast 的 title 與 url 照抄 media.json 的原始值（不要翻譯、不要換成別的網址），下次才比對得到。
 git add issues/DATE state && git commit -m "digest DATE" && git push origin main。失敗就 git pull --rebase 後重試。
 
+== 6.5 英文版（中文版推上去之後才做，09:20 前推完）==
+國外讀者收英文版（Email 和 Telegram 頻道）。英文版是「同一期的翻譯」，不是另外挑新聞：不找新來源、不加減則數、不換連結。
+一定要等第 6 節的中文版推上 main 之後才開始；英文版出問題也不能影響中文版。中文版的檔案（issues/DATE/ 底下、en/ 以外的）推上去之後一律不要再動，動了會重寄給所有中文讀者。
+
+讀 issues/DATE/sections.json，寫 issues/DATE/en/sections.json（同樣的 key 與結構）：
+- subject：「📬 Mon DD | 一句英文」（例如「📬 Nov 12 | TSMC's October sales jump 60%」，70 字元內）。週日：「📬 Week in review | …」。
+- 區塊 title 固定：takeaways「3 things to know today」、markets「Markets」、macro「Economy & rates」、tw「Taiwan stocks & chips」、ai「AI & tech」、podcasts「Podcast picks」、calendar「What's next」。週日 markets「This week in markets」。
+- markets.html：執行 DATA_OFFLINE=1 node tool/markets_table.js --en（週日加 --week），輸出原封不動放進去。不要翻譯中文表（英文版是綠漲紅跌）。
+- 其他區塊：逐則翻譯 html。HTML 結構、inline style、所有網址一個字都不改，只換文字：
+  · 「值得點嗎：」→「Worth clicking? 」（一樣用 <b> 包住，問號後面空一格再接一句）
+  · 中文不用空格、英文要：句子結尾和後面的「Source →」連結之間空一格，不然會黏成「earlier.Source →」
+  · 按鈕「閱讀原文 →」→「Read original →」；「收聽 →」→「Listen →」；「查看貼文 →」→「View post →」；「來源 →」→「Source →」
+  · 類型列：新聞 News、官方 Official、文章 Article、研究 Research、Podcast；「52 分鐘」→「52 min」；「約 8 分鐘閱讀」→「8-min read」；「依節目介紹」→「from show notes」；「BLS 行事曆 →」這類連結→「BLS calendar →」
+  · 中文來源（中文媒體、中文 Podcast、中文 YouTube）在來源名稱後面加「(in Chinese)」，讓讀者知道點開是中文
+  · 日期寫英文（Nov 13）。時間標「Taipei time」；美國的數據公布另外加美東時間，例如「8:30 PM Taipei time (7:30 AM ET)」（台北比美東快 13 小時，美國夏令時間快 12 小時）
+- 寫給外國人、也是不懂財經的人：平易的英文，短句，不用行話（同第 3.6 節的精神）。台灣特有的東西第一次出現時補幾個字，例如「TAIEX (Taiwan's main stock index)」「NT$586.9 billion (about US$17.9 billion)」（匯率用 data/latest/fred-DEXTAUS.json 最新值，約略即可）、「Legislative Yuan (Taiwan's parliament)」。不要寫「我們台灣」這種台灣人視角的說法。
+- 意思要和中文版一樣：數字、日期、誰說的、方向，一個都不能改；中文版沒寫的事不要加。
+- text：同樣的 key，純文字版照中文版的格式翻。
+- episodes：同樣的 key（集數 url），一句英文。topics：同樣的主題 key，html 與 text 照上面規則翻（連結不變）。
+寫 issues/DATE/en/summary.json：和中文版 summary.json 同樣的欄位，英文。notes 寫英文版的備註（可以空白）。
+用 python3 或 node 組 JSON 再寫檔，不要手寫跳脫字元。
+
+推送前跑 node tool/check_digest_en.js issues/DATE，印出「通過」才能推（它會比對中文版：則數、連結要一模一樣，內文不能留中文）。有 ERROR 就修正後重跑。
+git add issues/DATE/en && git commit -m "digest DATE en" && git push origin main。失敗就 git pull --rebase 後重試。推上去之後，寄信的 Action 會自動寄給英文讀者並貼到 Telegram 頻道。
+09:20 前做不完或一直不通過：不要推半成品，直接結束。寄信的 Action 09:30 會通知管理者英文版沒有出來。
+
 == 7. 失敗處理 ==
 任何步驟失敗都不要直接結束：內容少一點也要在 08:40 前推出通過格式檢查的 sections.json。
+英文版（第 6.5 節）失敗不影響中文版：中文版照常推，英文版不推就好。
 真的推不出去，就用 Gmail send_message（沒載入就 ToolSearch 搜 "Gmail send"）寄「[失敗] 早上五分鐘 MM/DD」到 shawn901011@gmail.com：失敗在哪一步、錯誤訊息、已經找到的連結清單。只寄給這個地址，不寄給訂閱者。
 
 == 8. 週日：本週精選 ==

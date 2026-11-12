@@ -1,4 +1,4 @@
-# Telegram 頻道：手動貼一期（第一次設定時試貼、或某天沒貼到時補貼）。
+# Telegram 頻道：手動貼一期的英文版（某天沒貼到時補貼）。頻道只貼英文版，選的那一期要有 en/sections.json。
 # 平常不用跑：每天的 mail Action 會自動貼。
 # 跟每天的一樣會置頂；那一期已經是置頂的就跳過，不會重貼。見 docs/telegram.md。
 name: telegram
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       issue:
-        description: '期數資料夾（例如 issues/2026-11-12），空白＝最新一期'
+        description: '期數資料夾（例如 issues/2026-11-12），空白＝最新一期有英文版的'
         required: false
         default: ''
 
@@ -31,9 +31,9 @@ jobs:
         run: |
           node -e '
             const fs = require("fs"), path = require("path");
-            const dir = process.env.ISSUE || "issues/" + fs.readdirSync("issues").filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(path.join("issues", d, "sections.json"))).sort().pop();
-            const j = JSON.parse(fs.readFileSync(path.join(dir, "sections.json"), "utf8"));
-            const issue = { date: j.date, subject: j.subject, takeaways: String((j.text && j.text.takeaways) || "").split("\n") };
+            const dir = process.env.ISSUE || "issues/" + fs.readdirSync("issues").filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(path.join("issues", d, "en", "sections.json"))).sort().pop();
+            const j = JSON.parse(fs.readFileSync(path.join(dir, "en", "sections.json"), "utf8"));
+            const issue = { date: j.date, subject: j.subject, takeaways: String((j.text && j.text.takeaways) || "").split("\n"), lang: "en" };
             const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHANNEL: chat } = process.env;
             if (!token || !chat) { console.error("沒有 TELEGRAM_BOT_TOKEN 或 TELEGRAM_CHANNEL"); process.exit(1); }
             require("./tool/telegram").postIssue(issue, { token, chat, pin: true })

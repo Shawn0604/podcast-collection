@@ -18,8 +18,9 @@ function loadMenu() {
   for (const g of menu.groups) for (const it of g.items) byKey[it.key] = Object.assign({ group: g.id }, it);
   // NBA 對手中文隊名：menu 的 label「費城 76人」取後半
   const team = {};
-  for (const it of menu.groups.find(g => g.id === 'nba').items) team[it.espn] = it.label.split(' ').pop();
-  return { menu, byKey, team };
+  const teamEn = {};
+  for (const it of menu.groups.find(g => g.id === 'nba').items) { team[it.espn] = it.label.split(' ').pop(); teamEn[it.espn] = it.en || it.label; }
+  return { menu, byKey, team, teamEn };
 }
 
 function loadFollow() {
@@ -29,8 +30,10 @@ function loadFollow() {
 
 // date：這一期的日期。週日那期多涵蓋週六（週六休刊）。
 // now：組信的時間（預設現在）。寄信時組，所以「比賽開打了沒」用它判斷。
-function make(date, keys, follow, issue, M, now) {
+// lang：'en'＝英文日報（名稱用 menu 的 en；NBA 時間用美東時間，外國球迷習慣）
+function make(date, keys, follow, issue, M, now, lang) {
   now = now || Date.now();
+  if (lang === 'en') return makeEn(date, keys, follow, issue, M, now);
   if (!follow) return null;
   const win = new Date(date + 'T12:00:00Z').getUTCDay() === 0 ? 2 : 1;
   const from = addDays(date, -win); // first_seen 要 > from
@@ -102,6 +105,82 @@ function make(date, keys, follow, issue, M, now) {
     html: '<div style="font-size:13px;font-weight:700;color:#444444;border-bottom:2px solid #1F2328;padding-bottom:4px;margin-top:24px">你追的更新</div>'
       + blocks.map(b => b.html).join(''),
     text: '\n【你追的更新】\n' + blocks.map(b => b.text).join('\n\n'),
+  };
+}
+
+// ===== 英文版（同樣的規則，文字換英文）=====
+const ET = (iso, opt) => new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: 'America/New_York' }, opt)).format(new Date(iso));
+const ord = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
+function makeEn(date, keys, follow, issue, M, now) {
+  if (!follow) return null;
+  const win = new Date(date + 'T12:00:00Z').getUTCDay() === 0 ? 2 : 1;
+  const from = addDays(date, -win);
+  const isNew = x => x.first_seen && x.first_seen !== 'seed' && x.first_seen > from && x.first_seen <= date;
+  const episodes = (issue && issue.episodes) || {};
+  const topics = (issue && issue.topics) || {};
+  const blocks = [];
+  const order = ['nba', 'youtube', 'podcast', 'topic'];
+  const mine = keys.map(k => M.byKey[k]).filter(it => it && it.group !== 'core')
+    .sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
+  const name = it => it.en || it.label;
+  const NL = '\n';
+  for (const it of mine) {
+    if (it.group === 'nba') {
+      const t = follow.nba && follow.nba[it.key];
+      if (!t) continue;
+      const t0 = Date.parse(date + 'T08:00:00+08:00');
+      const recent = t.last && t0 - Date.parse(t.last.date) < 14 * 864e5;
+      const upcoming = t.next && Date.parse(t.next.date) - t0 < 7 * 864e5;
+      if (!recent && !upcoming) continue;
+      const day = iso => ET(iso, { weekday: 'short', month: 'short', day: 'numeric' });
+      const opp = g => (M.teamEn[g.opp] || g.opp_name) + (g.home ? ' (home)' : ' (away)');
+      const st = (t.standing.match(/^(\d+)\w* in (\w+) Division/) || []);
+      const standing = st[2] ? ', ' + ord(Number(st[1])) + ' in the ' + st[2] : '';
+      const lines = [];
+      if (recent) lines.push('Last game ' + day(t.last.date) + ': ' + (t.last.win ? '✅ W' : '❌ L') + ' vs ' + opp(t.last) + ' ' + t.last.us + '–' + t.last.them);
+      lines.push('Record ' + t.record + standing);
+      if (t.next) {
+        const when = day(t.next.date) + ', ' + ET(t.next.date, { hour: 'numeric', minute: '2-digit' }) + ' ET';
+        if (Date.parse(t.next.date) <= now) lines.push(when + ' vs ' + opp(t.next) + ' is under way; the score is in the next issue');
+        else lines.push('Next ' + when + ' vs ' + opp(t.next));
+      }
+      blocks.push({
+        html: '<div style="margin:12px 0"><b>🏀 ' + esc(name(it)) + '</b><div style="font-size:14px">' + lines.map(esc).join('<br>') + '</div></div>',
+        text: '🏀 ' + name(it) + NL + lines.join(NL),
+      });
+    } else if (it.group === 'youtube') {
+      const vids = ((follow.youtube || {})[it.key] || []).filter(isNew);
+      if (!vids.length) continue;
+      blocks.push({
+        html: '<div style="margin:12px 0"><b>▶️ ' + esc(name(it)) + '</b>　<span style="' + SMALL + '">new video (in Chinese)</span>'
+          + vids.map(v => '<div style="font-size:14px;margin-top:2px"><a href="' + esc(v.url) + '" style="' + BLUE + '">' + esc(v.title) + '</a></div>').join('') + '</div>',
+        text: '▶️ ' + name(it) + ': new video' + NL + vids.map(v => v.title + NL + v.url).join(NL),
+      });
+    } else if (it.group === 'podcast') {
+      const eps = ((follow.podcasts || {})[it.key] || []).filter(isNew);
+      if (!eps.length) continue;
+      blocks.push({
+        html: '<div style="margin:12px 0"><b>🎙️ ' + esc(name(it)) + '</b>　<span style="' + SMALL + '">new episode</span>'
+          + eps.map(e => '<div style="font-size:14px;margin-top:2px"><a href="' + esc(e.url) + '" style="' + BLUE + '">' + esc(e.title) + '</a>'
+            + (e.minutes ? '<span style="' + SMALL + '">　' + e.minutes + ' min</span>' : '')
+            + (episodes[e.url] ? '<div style="color:#444444">' + esc(episodes[e.url]) + '</div>' : '') + '</div>').join('') + '</div>',
+        text: '🎙️ ' + name(it) + ': new episode' + NL + eps.map(e => e.title + (e.minutes ? ' (' + e.minutes + ' min)' : '') + (episodes[e.url] ? NL + episodes[e.url] : '') + NL + e.url).join(NL),
+      });
+    } else if (it.group === 'topic') {
+      const tp = topics[it.key];
+      if (!tp || !tp.html) continue;
+      blocks.push({
+        html: '<div style="margin:12px 0"><b>🔎 ' + esc(name(it)) + '</b>' + tp.html + '</div>',
+        text: '🔎 ' + name(it) + NL + (tp.text || ''),
+      });
+    }
+  }
+  if (!blocks.length) return null;
+  return {
+    count: blocks.length,
+    html: '<div style="font-size:13px;font-weight:700;color:#444444;border-bottom:2px solid #1F2328;padding-bottom:4px;margin-top:24px">What you follow</div>'
+      + blocks.map(b => b.html).join(''),
+    text: NL + '[What you follow]' + NL + blocks.map(b => b.text).join(NL + NL),
   };
 }
 

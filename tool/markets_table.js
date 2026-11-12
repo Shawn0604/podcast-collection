@@ -4,18 +4,19 @@
 //   node tool/markets_table.js            平日版：比前一日、比一年前
 //   node tool/markets_table.js --week     週日版：比一週前、比一年前
 //   node tool/markets_table.js --json     同時輸出各列數字（除錯用）
+//   node tool/markets_table.js --en       英文版（英文日報用；可和 --week 一起用）。英文讀者的習慣是綠漲紅跌
 const fs = require('fs');
 const path = require('path');
 const { fred } = require('./data');
 
 const ROWS = [
-  { id: 'SP500', name: 'S&amp;P 500', fmt: v => v.toLocaleString('en-US', { maximumFractionDigits: 0 }) },
-  { id: 'NASDAQCOM', name: 'Nasdaq', fmt: v => v.toLocaleString('en-US', { maximumFractionDigits: 0 }) },
-  { id: 'DGS10', name: '美國 10 年公債利率', fmt: v => v.toFixed(2) + '%', pts: true },
-  { id: 'VIXCLS', name: 'VIX 恐慌指數', fmt: v => v.toFixed(1) },
-  { id: 'DCOILBRENTEU', name: '布蘭特油價（美元）', fmt: v => v.toFixed(1) },
-  { id: 'DEXTAUS', name: '美元兌台幣', fmt: v => v.toFixed(2) },
-  { id: 'DEXUSAL', name: '澳幣兌美元', fmt: v => v.toFixed(4) },
+  { id: 'SP500', name: 'S&amp;P 500', en: 'S&amp;P 500', fmt: v => v.toLocaleString('en-US', { maximumFractionDigits: 0 }) },
+  { id: 'NASDAQCOM', name: 'Nasdaq', en: 'Nasdaq', fmt: v => v.toLocaleString('en-US', { maximumFractionDigits: 0 }) },
+  { id: 'DGS10', name: '美國 10 年公債利率', en: 'US 10-year Treasury yield', fmt: v => v.toFixed(2) + '%', pts: true },
+  { id: 'VIXCLS', name: 'VIX 恐慌指數', en: 'VIX (fear gauge)', fmt: v => v.toFixed(1) },
+  { id: 'DCOILBRENTEU', name: '布蘭特油價（美元）', en: 'Brent oil (US$)', fmt: v => v.toFixed(1) },
+  { id: 'DEXTAUS', name: '美元兌台幣', en: 'US$ in Taiwan dollars (NT$)', fmt: v => v.toFixed(2) },
+  { id: 'DEXUSAL', name: '澳幣兌美元', en: 'Australian dollar in US$', fmt: v => v.toFixed(4) },
 ];
 // 台灣習慣：紅漲綠跌。色碼刻意避開 send_mail.js neutral() 會改色的那幾個。
 const UP = '#C8102E', DOWN = '#0B7A3E', FLAT = '#66605C', SUB = '#666666', LINE = '#E5E5E5';
@@ -33,13 +34,14 @@ const near = (arr, d) => arr.reduce((b, x) => Math.abs(Date.parse(x[0]) - Date.p
 const md = d => d.slice(5, 7) + '/' + d.slice(8, 10);
 
 // 箭頭＋幅度：利率寫百分點差，其他寫百分比
-function change(now, then, pts) {
+function change(now, then, pts, en) {
   if (then == null || !isFinite(then) || then === 0) return '<td style="color:' + FLAT + '">—</td>';
   const diff = pts ? now - then : (now / then - 1) * 100;
   const shown = Math.abs(diff).toFixed(pts ? 2 : 1);
   if (Number(shown) === 0) return '<td style="color:' + FLAT + ';white-space:nowrap">— 持平</td>';
   const up = diff > 0;
-  return '<td style="color:' + (up ? UP : DOWN) + ';white-space:nowrap">' + (up ? '▲' : '▼') + shown + (pts ? '' : '%') + '</td>';
+  const c = en ? (up ? DOWN : UP) : (up ? UP : DOWN); // 英文：綠漲紅跌
+  return '<td style="color:' + c + ';white-space:nowrap">' + (up ? '▲' : '▼') + shown + (pts ? '' : '%') + '</td>';
 }
 
 async function build(o = {}) {
@@ -54,23 +56,35 @@ async function build(o = {}) {
     rows.push({ ...r, date: last[0], value: last[1], base: base && base[1], base_date: base && base[0], year_ago: yaVal });
   }
   const th = 'style="padding:4px 0 4px 8px;font-weight:400"';
+  const L = o.en
+    ? { ind: 'Indicator', last: 'Latest', prev: o.week ? 'vs week ago' : 'vs prior day', ya: 'vs year ago' }
+    : { ind: '指標', last: '最新', prev: o.week ? '比一週前' : '比前一日', ya: '比一年前' };
   let h = '<table style="width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 4px">'
-    + '<tr style="color:' + SUB + ';text-align:right"><td style="text-align:left;padding:4px 0">指標</td>'
-    + '<td ' + th + '>最新</td><td ' + th + '>' + (o.week ? '比一週前' : '比前一日') + '</td><td ' + th + '>比一年前</td></tr>';
+    + '<tr style="color:' + SUB + ';text-align:right"><td style="text-align:left;padding:4px 0">' + L.ind + '</td>'
+    + '<td ' + th + '>' + L.last + '</td><td ' + th + '>' + L.prev + '</td><td ' + th + '>' + L.ya + '</td></tr>';
   for (const r of rows) {
     h += '<tr style="text-align:right;border-top:1px solid ' + LINE + '">'
-      + '<td style="text-align:left;padding:5px 0">' + r.name + '</td>'
+      + '<td style="text-align:left;padding:5px 0">' + (o.en ? r.en : r.name) + '</td>'
       + '<td style="padding-left:8px"><b>' + r.fmt(r.value) + '</b></td>'
-      + change(r.value, r.base, r.pts).replace('<td style="', '<td style="padding-left:8px;')
-      + change(r.value, r.year_ago, r.pts).replace('<td style="', '<td style="padding-left:8px;') + '</tr>';
+      + change(r.value, r.base, r.pts, o.en).replace('<td style="', '<td style="padding-left:8px;')
+      + change(r.value, r.year_ago, r.pts, o.en).replace('<td style="', '<td style="padding-left:8px;') + '</tr>';
   }
   h += '</table>';
   // 註腳：依資料日分組，讓讀者知道哪些數字是哪一天
   const groups = [];
   for (const r of rows) {
     const g = groups.find(x => x.date === r.date);
-    const n = r.name.replace(/（.*?）/, '').replace('&amp;', '&');
+    const n = (o.en ? r.en : r.name).replace(/（.*?）/, '').replace('&amp;', '&');
     g ? g.names.push(n) : groups.push({ date: r.date, names: [n] });
+  }
+  if (o.en) {
+    const mdEn = d => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(d.slice(5, 7)) - 1] + ' ' + Number(d.slice(8, 10));
+    const datesEn = groups.length === 1 ? 'all closing values for ' + mdEn(groups[0].date) : groups.map(g => g.names.join(', ') + ' ' + mdEn(g.date)).join('; ');
+    h += '<div style="font-size:11px;color:' + SUB + ';line-height:1.6">'
+      + '<span style="color:' + DOWN + '">▲ green is up</span>, <span style="color:' + UP + '">▼ red is down</span>. Direction only, not good or bad. '
+      + 'Yield changes are in percentage points (4.86% → 4.88% is ▲0.02). A higher US$ in NT$ means a weaker Taiwan dollar.<br>'
+      + 'Source: <a href="https://fred.stlouisfed.org/" style="color:' + SUB + '">FRED</a> closing values, often 1–2 trading days behind. Data dates: ' + datesEn.replace(/&/g, '&amp;') + '.</div>';
+    return { html: h, rows };
   }
   const dates = groups.length === 1 ? '全部是 ' + md(groups[0].date) + ' 收盤' : groups.map(g => g.names.join('、') + ' ' + md(g.date)).join('；');
   h += '<div style="font-size:11px;color:' + SUB + ';line-height:1.6">'
@@ -84,7 +98,7 @@ module.exports = { build };
 
 if (require.main === module) {
   const args = process.argv.slice(2);
-  build({ week: args.includes('--week') }).then(({ html, rows }) => {
+  build({ week: args.includes('--week'), en: args.includes('--en') }).then(({ html, rows }) => {
     if (args.includes('--json')) console.error(JSON.stringify(rows.map(({ fmt, ...r }) => r), null, 1));
     console.log(html);
   }).catch(e => { console.error('ERROR ' + e.message); process.exit(1); });

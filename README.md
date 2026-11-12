@@ -28,6 +28,7 @@
 | [docs/email.md](docs/email.md) | **信件**：一封信怎麼組成、外觀、寄信流程、測試信 |
 | [docs/line.md](docs/line.md) | **LINE**：兩步訂閱／登入（加好友＋6 位數號碼）、每天的卡片、圖文選單、指令、設定 |
 | [docs/telegram.md](docs/telegram.md) | **Telegram 頻道**：給國外讀者，每期貼一則（共用版、置頂、不重貼）；bot 和頻道的設定步驟 |
+| [docs/english.md](docs/english.md) | **英文版 FiveMinute Daily**：routine 推完中文版接著翻、檢查、英文信／網頁／Telegram |
 | [site/README.md](site/README.md) | **網站**：各頁面、網站怎麼認得讀者、個人版、每期靜態頁、PDF、推薦朋友、品牌配色 |
 | [apps-script/README.md](apps-script/README.md) | **訂閱者資料**：Apps Script API、試算表欄位與分頁、確認信 |
 | [tool/README.md](tool/README.md) | **工具程式**：`tool/` 每支程式在做什麼、誰執行 |

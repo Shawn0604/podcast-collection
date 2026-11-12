@@ -64,11 +64,68 @@ issues.forEach((it, i) => {
   fs.writeFileSync(path.join(OUT, 'issues', d, 'issue.json'), JSON.stringify({ date: d, title: it.title }));
 });
 
+// ===== 英文版：/en/issues/日期/（有 issues/日期/en/sections.json 的那幾期）與 /en/issues/（列表）=====
+// 外框是 tool/en-page.html（全英文，和中文網站同樣的品牌色）。讀者從 Telegram 頻道、英文信的「Read on the web」來。
+// 英文信的連結帶 ?v=閱讀碼：頁面載入後向 Apps Script 拿這個人的版本（和他的 Email 一樣），拿不到就留共用版。
+const EN_TPL = fs.readFileSync(path.join(__dirname, 'en-page.html'), 'utf8');
+const TG = String(process.env.TG_CHANNEL || '').replace(/^@/, '');
+const APP = (fs.readFileSync(path.join(OUT, 'index.html'), 'utf8').match(/const APP = '([^']+)'/) || [])[1] || '';
+const enIssues = issues.filter(x => fs.existsSync(path.join(dir, x.date, 'en', 'sections.json'))).map(x => {
+  const j = JSON.parse(fs.readFileSync(path.join(dir, x.date, 'en', 'sections.json'), 'utf8'));
+  const sf = path.join(dir, x.date, 'en', 'summary.json');
+  const s = fs.existsSync(sf) ? JSON.parse(fs.readFileSync(sf, 'utf8')) : {};
+  const title = String(j.subject || x.date).replace(/^📬\s*/, '');
+  return { date: x.date, j, s, title, desc: s.headline || (s.takeaways || []).join(' ') || title };
+});
+const enPage = (o) => {
+  let p = EN_TPL;
+  const rep = { TITLE: esc(o.title), OG_TITLE: esc(o.ogTitle || o.title), DESC: esc(o.desc), URL: o.url, ZH_URL: o.zhUrl, OG_IMAGE: o.og || SITE + '/icons/social-green-1024.png',
+    LD: o.ld ? '<script type="application/ld+json">' + json(o.ld) + '</script>' : '', TG: esc(TG), MAIN: o.main, SCRIPT: o.script || '' };
+  p = p.replace(/<!--[\s\S]*?-->\n/, '');
+  for (const k of Object.keys(rep)) p = p.split('{{' + k + '}}').join(rep[k]);
+  if (!TG) p = p.replace(/<a class="tg"[^>]*>[^<]*<\/a>/, '');
+  return p;
+};
+const enShort = t => String(t).replace(/^[A-Z][a-z]{2} \d{1,2}\s*\|\s*/, '');
+enIssues.forEach((it, i) => {
+  const d = it.date, url = SITE + '/en/issues/' + d + '/';
+  const html = assemble(it.j, KEYS, '', { web: true, lang: 'en' }).html;
+  const pdf = fs.existsSync(path.join(OUT, 'en', 'issues', d, 'fiveminute-' + d + '-en.pdf')) ? '/en/issues/' + d + '/fiveminute-' + d + '-en.pdf' : '';
+  const og = fs.existsSync(path.join(OUT, 'en', 'issues', d, 'og.png')) ? url + 'og.png' : '';
+  const newer = enIssues[i - 1], older = enIssues[i + 1];
+  const card = (x, label, cls) => x ? '<a class="' + cls + '" href="/en/issues/' + x.date + '/"><small>' + label + '</small><span>' + esc(enShort(x.title)) + '</span></a>' : '<span></span>';
+  const main = '<p class="note" id="mine" hidden>This is your version, with the sections you picked, same as your email.</p>'
+    + '<div class="paper">' + html + '</div>'
+    + '<div class="tools">' + (pdf ? '<a href="' + pdf + '" download>Download PDF</a>' : '') + '<a href="/en/issues/">Past issues</a><a href="/issues/' + d + '/" hreflang="zh-Hant">中文版</a></div>'
+    + '<div class="pager">' + card(older, '← Older', 'prev') + card(newer, 'Newer →', 'next') + '</div>'
+    + (TG ? '<div class="join"><h2>Get it every morning</h2><p>Join the FiveMinute Daily channel on Telegram. Leave any time.</p><a href="https://t.me/' + esc(TG) + '" target="_blank" rel="noopener">Join on Telegram</a></div>' : '');
+  // 英文信「Read on the web」帶 ?v=：換成這個人的版本
+  const script = APP ? '<script>(function(){var v=new URLSearchParams(location.search).get("v");if(!/^[0-9a-f]{16}$/.test(v||""))return;'
+    + 'fetch(' + JSON.stringify(APP) + ',{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({api:"myIssue",v:v,d:' + JSON.stringify(d) + '})})'
+    + '.then(function(r){return r.json()}).then(function(r){if(r&&r.ok&&r.html){document.querySelector(".paper").innerHTML=r.html;document.getElementById("mine").hidden=false;}}).catch(function(){});})();</script>' : '';
+  const ld = { '@context': 'https://schema.org', '@type': 'NewsArticle', inLanguage: 'en', headline: it.title, description: it.desc, url, mainEntityOfPage: url,
+    datePublished: d + 'T09:20:00+08:00', image: [og || SITE + '/icons/social-green-1024.png'],
+    author: { '@type': 'Organization', name: 'FiveMinute Daily', url: SITE + '/en/issues/' },
+    publisher: { '@type': 'Organization', name: 'FiveMinute Daily', logo: { '@type': 'ImageObject', url: SITE + '/icons/android-chrome-512.png' } } };
+  fs.mkdirSync(path.join(OUT, 'en', 'issues', d), { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'en', 'issues', d, 'index.html'),
+    enPage({ title: it.title + ' | FiveMinute Daily', ogTitle: it.title, desc: it.desc, url, zhUrl: SITE + '/issues/' + d + '/', og, ld, main, script }));
+});
+if (enIssues.length) {
+  const list = '<h1 style="font-size:24px;margin:4px 4px 6px;color:#0F3D2E">Past issues</h1><p class="note">Every weekday morning (Taipei time), a five-minute read on markets, tech and Taiwan.</p><div class="list">'
+    + enIssues.map(x => '<a href="/en/issues/' + x.date + '/"><small>' + new Date(x.date + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) + '</small><span>' + esc(enShort(x.title)) + '</span></a>').join('') + '</div>'
+    + (TG ? '<div class="join"><h2>Get it every morning</h2><p>Join the FiveMinute Daily channel on Telegram. Leave any time.</p><a href="https://t.me/' + esc(TG) + '" target="_blank" rel="noopener">Join on Telegram</a></div>' : '');
+  fs.mkdirSync(path.join(OUT, 'en', 'issues'), { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'en', 'issues', 'index.html'),
+    enPage({ title: 'Past issues | FiveMinute Daily', desc: 'A five-minute morning briefing on markets, tech and Taiwan.', url: SITE + '/en/issues/', zhUrl: SITE + '/?archive', main: list }));
+}
+
 const latest = issues.find(x => x.s.date);
 if (latest) fs.writeFileSync(path.join(OUT, 'latest.json'), JSON.stringify(latest.s));
 fs.writeFileSync(path.join(OUT, 'archive.json'), JSON.stringify({ ok: true, items: issues.map(x => ({ date: x.date, title: x.title })) }));
-const urls = ['/', '/about', '/privacy'].concat(issues.map(x => '/issues/' + x.date + '/'));
+const urls = ['/', '/about', '/privacy'].concat(issues.map(x => '/issues/' + x.date + '/'))
+  .concat(enIssues.length ? ['/en/issues/'].concat(enIssues.map(x => '/en/issues/' + x.date + '/')) : []);
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + urls.map(u => '  <url><loc>' + SITE + u + '</loc></url>').join('\n') + '\n</urlset>\n');
 fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ' + SITE + '/sitemap.xml\n');
-console.log('做好 ' + issues.length + ' 期：' + issues.map(x => x.date).join(', '));
+console.log('做好 ' + issues.length + ' 期：' + issues.map(x => x.date).join(', ') + '；英文版 ' + enIssues.length + ' 期');

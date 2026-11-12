@@ -12,6 +12,7 @@ on:
     branches: [main]
     paths:
       - issues/*/sections.json
+      - issues/*/en/sections.json   # 英文版推上來：寄給英文讀者、貼 Telegram（中文讀者已寄過不會重複）
   schedule:
     - cron: '30 1 * * *'   # 台北 09:30，備援
   workflow_dispatch:
@@ -25,6 +26,11 @@ on:
         description: '期數資料夾（例如 issues/2026-11-09、test/2026-11-08-v7），空白＝今天'
         required: false
         default: ''
+      lang:
+        description: 'test 模式寄哪個語言：zh＝中文、en＝英文版（要有 en/sections.json）'
+        type: choice
+        options: [zh, en]
+        default: zh
 
 permissions:
   contents: read
@@ -50,6 +56,7 @@ jobs:
         env:
           MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'live' }}
           ISSUE: ${{ inputs.issue }}
+          TEST_LANG: ${{ inputs.lang }}
           SCHEDULED: ${{ github.event_name == 'schedule' && '1' || '' }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
