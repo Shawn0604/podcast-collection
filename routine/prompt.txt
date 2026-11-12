@@ -33,7 +33,7 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
 
 == 3. 區塊（訂閱者勾選的單位，key 與名稱固定，不要改）==
   takeaways 今天要記住的 3 件事（每個人都會收到）：每件一句（40 字內、帶一個數字），句尾連到對應項目或原始來源。三件盡量來自不同區塊。
-  markets   市場數字：一張 6–7 列的小表（列名照這樣寫：S&P 500、Nasdaq、美國 10 年公債利率、VIX 恐慌指數、布蘭特油價（美元）、美元兌台幣、澳幣兌美元），欄位：最新、前一日、一年前、資料日。數字用 DATA_OFFLINE=1 node tool/data.js fred <ID> 取（stats 有 latest／prior／year_ago），ID 依序是 SP500、NASDAQCOM、DGS10、VIXCLS、DCOILBRENTEU、DEXTAUS、DEXUSAL；不要憑記憶。FRED 常落後 1–2 個交易日，表下註明各列的資料日。
+  markets   市場數字：不要自己寫表。執行 DATA_OFFLINE=1 node tool/markets_table.js，把輸出的 HTML 原封不動放進 markets.html（表格已含 7 列、漲跌箭頭與幅度、紅漲綠跌說明、各列資料日）。需要補充時（例如美國休市）只能在最後加一個 <div style="font-size:11px;color:#666666">…</div>，不要改表內數字或顏色。指令失敗才照 data.js fred 的 stats 手寫，欄位：最新、比前一日、比一年前。
   macro     經濟與利率（2–4 則）：Fed、RBA、其他央行、通膨、就業、GDP、利率與匯率、全球市場大事。
   tw        台股與半導體（2–4 則）：台股、台積電與台灣供應鏈、全球半導體與記憶體。
   ai        AI 與科技產業（2–4 則）：AI 公司與模型、雲端與資料中心、大型科技公司、創投。
@@ -145,7 +145,7 @@ git add issues/DATE state && git commit -m "digest DATE" && git push origin main
 - subject：「📬 本週精選 MM/DD｜一句話（本週最重要的事）」。
 - 區塊 key 照舊（Apps Script 照訂閱者勾選組信），title 改成本週版：
   takeaways「本週要記住的 3 件事」：一週裡最重要的 3 件事。
-  markets「本週市場」：同一張表，欄位改成最新、一週前、一年前、資料日；一週前取 data.js 輸出裡 recent 最接近 7 天前的那筆。
+  markets「本週市場」：執行 DATA_OFFLINE=1 node tool/markets_table.js --week，輸出原封不動放進 markets.html（欄位是最新、比一週前、比一年前）。
   macro／tw／ai：各 1–3 則，挑本週最重要、到今天仍值得看的。可以沿用平日那一則的網址；摘要改寫成一週的角度（發生什麼、後來怎樣），提到後續發展時要 WebSearch＋WebFetch 確認。
   podcasts「本週值得補聽」：3–5 集，從本週各期的 podcasts 挑。
   calendar「下週要看」：3–5 項。

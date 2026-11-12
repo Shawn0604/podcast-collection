@@ -50,6 +50,7 @@
 | [fetch_follow.js](fetch_follow.js) | data.yml | 依 `site/menu.json` 抓讀者追蹤的 Podcast、YouTube 頻道、NBA 球隊的新東西 → `data/latest/follow.json`、`state/follow_seen.json` |
 | [fetch_data.js](fetch_data.js) | data.yml | 照 `data-series.json` 抓 FRED、SEC EDGAR 官方數據 → `data/latest/` |
 | [data.js](data.js) | routine | 讀 FRED／SEC（雲端連不到時自動改讀快照）：`node tool/data.js fred DGS10 --from 2025-01-01` |
+| [markets_table.js](markets_table.js) | routine | 產生「市場數字」表 HTML（漲跌箭頭、紅漲綠跌）：`DATA_OFFLINE=1 node tool/markets_table.js`，週日加 `--week` |
 | [data-series.json](data-series.json) | fetch_data.js | 要抓哪些 FRED 系列和 SEC 公司 |
 
 ## 測試
