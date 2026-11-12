@@ -9,7 +9,7 @@
 | 程式 | 誰執行 | 做什麼 |
 |---|---|---|
 | [send_mail.js](send_mail.js) | [mail.yml](../.github/workflows/mail.yml) | 讀 `issues/DATE/sections.json`，向 Apps Script 要訂閱者名單，依每人勾選的區塊組信（`assemble`），先存這個人的個人版（Apps Script `putIssue`，信裡「在網頁上看」和 LINE「看我的全文」都連到它），用 Gmail SMTP 寄出，回寫 `last_sent`；有 LINE 的人推卡片；寄完寫一筆寄送紀錄（`runLog`，後台「今天」頁看）。也被 `build_site.js`、`build_pdf.js` 拿來組網頁版。見 [docs/email.md](../docs/email.md) |
-| [follow_block.js](follow_block.js) | send_mail.js | 組「你追的更新」：讀者勾的 Podcast／YouTube／NBA／主題有新東西時才出現 |
+| [follow_block.js](follow_block.js) | send_mail.js | 組「你追的更新」：讀者勾的 Podcast／YouTube／NBA／主題有新東西時才出現。NBA：上一期組信（約 05:00）之後開打的比賽算「新結果」；30 小時內有比賽才列下一場，寫「今天／明天」，組信時已開打的寫「已開打，比分下一期告訴你」 |
 | [../lib/line_card.mjs](../lib/line_card.mjs) | send_mail.js、LINE webhook | LINE 卡片版面（3 件事＋你追的更新數＋看我的全文＋下載 PDF） |
 | [line_richmenu.py](line_richmenu.py) | [line-richmenu.yml](../.github/workflows/line-richmenu.yml) | 畫 LINE 圖文選單（2500×1686），同時輸出每格的位置 `richmenu.json` |
 | [line_richmenu.js](line_richmenu.js) | line-richmenu.yml | 上傳圖文選單到 LINE、設成預設、刪掉舊的；每格按下去做什麼寫在 `ACTIONS`。見 [docs/line.md](../docs/line.md) |

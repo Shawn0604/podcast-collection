@@ -28,7 +28,9 @@ function loadFollow() {
 }
 
 // date：這一期的日期。週日那期多涵蓋週六（週六休刊）。
-function make(date, keys, follow, issue, M) {
+// now：組信的時間（預設現在）。寄信時組，所以「比賽開打了沒」用它判斷。
+function make(date, keys, follow, issue, M, now) {
+  now = now || Date.now();
   if (!follow) return null;
   const win = new Date(date + 'T12:00:00Z').getUTCDay() === 0 ? 2 : 1;
   const from = addDays(date, -win); // first_seen 要 > from
@@ -44,7 +46,10 @@ function make(date, keys, follow, issue, M) {
     if (it.group === 'nba') {
       const t = follow.nba && follow.nba[it.key];
       if (!t) continue;
-      const lastNew = t.last && tpeDate(t.last.date) > from;
+      // 上一期組信後才開打的比賽，結果就是「新」的。NBA 在台灣早上打，所以不能用日期比（前一天早上的比賽，資料要到當天下午才有結果）。
+      // 上一期大約 08:00 組信，取 05:00 留點餘裕：那時還沒開打的比賽，上一期一定沒有它的比分。
+      const prevIssue = Date.parse(addDays(date, -win) + 'T05:00:00+08:00');
+      const lastNew = t.last && Date.parse(t.last.date) > prevIssue;
       const nextSoon = t.next && Date.parse(t.next.date) - Date.parse(date + 'T08:00:00+08:00') < 30 * 3600e3;
       if (!lastNew && !nextSoon) continue;
       const opp = g => (M.team[g.opp] || g.opp_name) + (g.home ? '（主場）' : '（客場）');
@@ -53,7 +58,14 @@ function make(date, keys, follow, issue, M) {
       const lines = [];
       if (lastNew) lines.push((t.last.win ? '✅ 贏' : '❌ 輸') + ' ' + opp(t.last) + ' ' + t.last.us + '：' + t.last.them);
       lines.push('戰績 ' + t.record.replace('-', ' 勝 ') + ' 敗' + standing);
-      if (t.next) lines.push('下一場 ' + tpe(t.next.date, { month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) + ' vs ' + opp(t.next));
+      if (t.next) {
+        const nd = tpeDate(t.next.date), hm = tpe(t.next.date, { hour: '2-digit', minute: '2-digit', hour12: false });
+        const wd = tpe(t.next.date, { weekday: 'short' });
+        const day = (nd === date ? '今天' : nd === addDays(date, 1) ? '明天' : tpe(t.next.date, { month: 'numeric', day: 'numeric' })) + '（' + wd + '）';
+        // 信大約 08:30 寄，NBA 常在台灣早上 07:00–11:00 開打：寫「今天」讓讀者知道結果還沒出來；組信時已經開打的另外說
+        if (Date.parse(t.next.date) <= now) lines.push(day + hm + ' 已開打 vs ' + opp(t.next) + '，比分下一期告訴你');
+        else lines.push('下一場 ' + day + hm + ' vs ' + opp(t.next));
+      }
       blocks.push({
         html: '<div style="margin:12px 0"><b>🏀 ' + esc(it.label) + '</b><div style="font-size:14px">' + lines.map(esc).join('<br>') + '</div></div>',
         text: '🏀 ' + it.label + '\n' + lines.join('\n'),
