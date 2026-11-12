@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-11-12T02:16:24.637Z",
+ "fetched_at": "2026-11-12T15:14:42.577Z",
  "fred": [
   {
    "key": "fred-SP500",
@@ -7,8 +7,8 @@
    "name": "S&P 500 指數",
    "yoy": false,
    "latest": {
-    "date": "2026-11-10",
-    "value": 7520.93
+    "date": "2026-11-11",
+    "value": 7619.38
    },
    "page": "https://fred.stlouisfed.org/series/SP500"
   },
@@ -18,8 +18,8 @@
    "name": "Nasdaq 綜合指數",
    "yoy": false,
    "latest": {
-    "date": "2026-11-10",
-    "value": 25065.87
+    "date": "2026-11-11",
+    "value": 25466.19
    },
    "page": "https://fred.stlouisfed.org/series/NASDAQCOM"
   },
@@ -29,8 +29,8 @@
    "name": "VIX 波動率指數",
    "yoy": false,
    "latest": {
-    "date": "2026-11-10",
-    "value": 19.46
+    "date": "2026-11-11",
+    "value": 17.49
    },
    "page": "https://fred.stlouisfed.org/series/VIXCLS"
   },
@@ -128,7 +128,7 @@
    "name": "Fed 目標利率上限",
    "yoy": false,
    "latest": {
-    "date": "2026-11-11",
+    "date": "2026-11-12",
     "value": 4
    },
    "page": "https://fred.stlouisfed.org/series/DFEDTARU"
@@ -150,8 +150,8 @@
    "name": "美國高收益債利差",
    "yoy": false,
    "latest": {
-    "date": "2026-11-09",
-    "value": 3.34
+    "date": "2026-11-11",
+    "value": 3.3
    },
    "page": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"
   },
@@ -161,8 +161,8 @@
    "name": "美國投資等級公司債利差",
    "yoy": false,
    "latest": {
-    "date": "2026-11-09",
-    "value": 0.91
+    "date": "2026-11-11",
+    "value": 0.9
    },
    "page": "https://fred.stlouisfed.org/series/BAMLC0A0CM"
   },
@@ -172,8 +172,8 @@
    "name": "美國 BBB 級公司債利差",
    "yoy": false,
    "latest": {
-    "date": "2026-11-09",
-    "value": 1.13
+    "date": "2026-11-11",
+    "value": 1.12
    },
    "page": "https://fred.stlouisfed.org/series/BAMLC0A4CBBB"
   },
