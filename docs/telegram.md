@@ -44,6 +44,8 @@ mail Action 的 test 模式**不會**貼到正式頻道。想試貼：
 
 ## 改版面
 
+手動貼一期（試貼、補貼）：Actions → **telegram** → Run workflow（空白＝最新一期；已置頂就跳過）。
+
 貼文內容在 `tool/telegram.js` 的 `telegramPost()`（Telegram HTML：只能用 `<b> <i> <a>` 等少數標籤）。本機檢查格式：
 
 ```bash
