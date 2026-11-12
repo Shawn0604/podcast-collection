@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-11-11T16:10:50.503Z",
+ "fetched_at": "2026-11-12T00:41:55.810Z",
  "date": "2026-11-12",
  "seed_run": false,
  "active": {
@@ -66,6 +66,14 @@
   ],
   "pod:bigtech": [
    {
+    "id": "pod|pod:bigtech|Storm Clouds Ahead For Apple?, Debating Amazon’s Bee Frontier, AI as UI",
+    "title": "Storm Clouds Ahead For Apple?, Debating Amazon’s Bee Frontier, AI as UI",
+    "url": "https://www.bigtechnology.com/",
+    "minutes": 61,
+    "published": "2026-11-11T21:30:00.000Z",
+    "first_seen": "2026-11-12"
+   },
+   {
     "id": "pod|pod:bigtech|Jensen and The Honeypot",
     "title": "Jensen and The Honeypot",
     "url": "https://www.bigtechnology.com/",
@@ -120,6 +128,14 @@
   ],
   "pod:tbpn": [
    {
+    "id": "pod|pod:tbpn|🇺🇸 Veterans Day 🇺🇸, The Great Hobby Debate, AI is BACK! | Dan Goldenberg, Darren Farber, Walter Goodwin",
+    "title": "🇺🇸 Veterans Day 🇺🇸, The Great Hobby Debate, AI is BACK! | Dan Goldenberg, Darren Farber, Walter Goodwin",
+    "url": "https://share.transistor.fm/s/3d925ad8",
+    "minutes": 119,
+    "published": "2026-11-11T21:35:01.000Z",
+    "first_seen": "2026-11-12"
+   },
+   {
     "id": "pod|pod:tbpn|Jensen’s Spy Scandal Deepens, Ring’s Flying Security Cam, Anthropic IPO Roadshow | Diet TBPN",
     "title": "Jensen’s Spy Scandal Deepens, Ring’s Flying Security Cam, Anthropic IPO Roadshow | Diet TBPN",
     "url": "https://share.transistor.fm/s/923c1722",
@@ -157,10 +173,10 @@
   "yt:shasha77": [
    {
     "id": "yt|LYd0IbiyeUU",
-    "title": "黃仁勳認了婚外情，牽扯出共諜疑雲！美國情報單位是怎麼盯上黃樂的？｜志祺七七",
+    "title": "黃仁勳外遇對象是中國間諜？一段婚外情，為何會牽連美中AI大戰？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=LYd0IbiyeUU",
-    "views": "9.4萬",
-    "ago": "5 小時前",
+    "views": "28萬",
+    "ago": "13 小時前",
     "first_seen": "2026-11-12"
    },
    {
@@ -175,13 +191,13 @@
     "id": "yt|bYV-yMrzR0o",
     "title": "走私、製毒、販售一條龍！喪屍煙彈產業鏈，如何在台落地生根？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=bYV-yMrzR0o",
-    "views": "21萬",
+    "views": "23萬",
     "ago": "1 天前",
     "first_seen": "2026-11-11"
    },
    {
     "id": "yt|-D1QbkbOGI0",
-    "title": "美股只能賣不能買！中國為何封殺跨境券商？540億美元資產怎麼辦？｜志祺七七",
+    "title": "美股只能賣不能買！中國為何封殺跨境券商？海外投資的門要關上了嗎？",
     "url": "https://www.youtube.com/watch?v=-D1QbkbOGI0",
     "views": "31萬",
     "ago": "2 天前",
@@ -193,7 +209,7 @@
     "id": "yt|AAZ9p0SvsFI",
     "title": "在東京隨機搭訕路人吃美食！竟然遇到超熱情日本人！《公車食刻表》ep6 東京篇【Joeman】",
     "url": "https://www.youtube.com/watch?v=AAZ9p0SvsFI",
-    "views": "69萬",
+    "views": "77萬",
     "ago": "1 天前",
     "first_seen": "2026-11-11"
    }
@@ -203,7 +219,7 @@
     "id": "yt|kCglWy6fY5A",
     "title": "這隻影片會讓你的晚餐更好吃!! 洛杉磯的台灣料理顛覆了我的想像...",
     "url": "https://www.youtube.com/watch?v=kCglWy6fY5A",
-    "views": "57萬",
+    "views": "58萬",
     "ago": "2 天前",
     "first_seen": "2026-11-09"
    }
@@ -213,8 +229,8 @@
     "id": "yt|o_LBOXAFV_Q",
     "title": "潛入日本當地人的生活，真的不想再續攤了=..=（日本人都是超級賽亞人嗎？？？）｜HOOK ft. Surfshark",
     "url": "https://www.youtube.com/watch?v=o_LBOXAFV_Q",
-    "views": "8.6萬",
-    "ago": "4 小時前",
+    "views": "28萬",
+    "ago": "12 小時前",
     "first_seen": "2026-11-12"
    }
   ]
@@ -317,6 +333,8 @@
     "home": true,
     "opp": "cle",
     "opp_name": "Cleveland Cavaliers",
+    "us": "23",
+    "them": "33",
     "win": false
    }
   },
@@ -437,6 +455,8 @@
     "home": false,
     "opp": "ny",
     "opp_name": "New York Knicks",
+    "us": "33",
+    "them": "23",
     "win": false
    }
   },
