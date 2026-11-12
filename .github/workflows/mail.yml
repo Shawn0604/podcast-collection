@@ -4,6 +4,7 @@
 # - 手動：Actions → mail → Run workflow。預設只寄測試信給 ADMIN；mode 選 live 才會寄給所有訂閱者。
 # 需要 repo secrets：GMAIL_USER、GMAIL_APP_PASSWORD、SEND_API_KEY（與 Apps Script 指令碼屬性相同）。
 # 選用：LINE_CHANNEL_ACCESS_TOKEN（有綁定 LINE 的訂閱者，寄信後再推一張卡片）。
+# 選用：TELEGRAM_BOT_TOKEN＋TELEGRAM_CHANNEL（每期貼一則到公開頻道並置頂，不重貼）；TELEGRAM_TEST_CHAT（測試模式貼這裡）。見 docs/telegram.md。
 name: mail
 
 on:
@@ -54,3 +55,6 @@ jobs:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           SEND_API_KEY: ${{ secrets.SEND_API_KEY }}
           LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
+          TELEGRAM_TEST_CHAT: ${{ secrets.TELEGRAM_TEST_CHAT }}

@@ -195,6 +195,23 @@ async function linePush(to, j, r, pre) {
   return true;
 }
 
+// ===== Telegram 頻道（tool/telegram.js）=====
+// 每期貼一則到公開頻道，跟訂閱者名單無關。live 貼正式頻道（置頂、不重貼）；test 只貼 TELEGRAM_TEST_CHAT。
+async function telegramPost(j, live) {
+  const token = env.TELEGRAM_BOT_TOKEN;
+  const chat = live ? env.TELEGRAM_CHANNEL : env.TELEGRAM_TEST_CHAT;
+  if (!token || !chat) { console.log('沒有設定 Telegram' + (live ? '' : ' 測試頻道') + '，不貼'); return null; }
+  const issue = { date: j.date, subject: j.subject, takeaways: String((j.text && j.text.takeaways) || '').split('\n') };
+  try {
+    const r = await require('./telegram').postIssue(issue, { token, chat, pin: live });
+    console.log(r === 'skipped' ? 'Telegram 頻道今天已貼過，跳過' : 'Telegram 已貼到 ' + chat);
+    return null;
+  } catch (e) {
+    console.warn('Telegram：' + e.message);
+    return 'Telegram 頻道：' + e.message;
+  }
+}
+
 async function main() {
   const d = today();
   const dir = env.ISSUE || 'issues/' + d;
@@ -223,16 +240,19 @@ async function main() {
       try { if (await linePush(me.line, j, me, pv)) console.log('LINE 測試訊息已推送'); else console.log('沒有 LINE_CHANNEL_ACCESS_TOKEN，沒推 LINE'); }
       catch (e) { console.warn('LINE 推送失敗：' + e.message); }
     }
+    await telegramPost(j, false);
     return;
   }
 
   // live：只寄今天這一期，避免手動重跑時把舊的一期寄出去
   if (j.date !== d) return fail(d, file + ' 的日期是 ' + j.date + '，不是今天，沒有寄。');
+  // 先貼 Telegram：它不需要訂閱者名單，名單讀不到也照貼
+  const tgErr = await telegramPost(j, true);
   const subs = (await api({ api: 'subscribers' })).subscribers;
   const todo = subs.filter(r => r.last_sent !== j.date);
   console.log('訂閱者 ' + subs.length + ' 人，今天還沒寄的 ' + todo.length + ' 人');
 
-  const errors = [];
+  const errors = tgErr ? [tgErr] : [];
   let pending = [], sent = 0, lineSent = 0;
   const flush = async () => {
     if (!pending.length) return;
