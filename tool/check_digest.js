@@ -70,7 +70,7 @@ for (const k of ITEMS) {
   const h = j.sections?.[k]?.html || '';
   for (const m of h.matchAll(/<a\s[^>]*font-size:16px[^>]*>([\s\S]*?)<\/a>/g)) {
     const t = strip(m[1]);
-    if (cjk(t) < t.length * 0.4) err(`${k} 的標題要寫中文，不要放原文標題：${t}`);
+    if (cjk(t) < (cjk(t) + (t.match(/[A-Za-z]/g) || []).length) * 0.4) err(`${k} 的標題要寫中文，不要放原文標題：${t}`);
     else if (t.length > 26) warn(`${k} 的標題超過 26 字：${t}`);
   }
   for (const m of h.matchAll(/<div style="margin:4px 0">([\s\S]*?)<\/div>/g)) {
@@ -93,6 +93,14 @@ for (const [k, u] of itemUrls) {
 }
 
 // takeaways 至少 3 個連結；calendar 至少 2 項連結
+// 市場數字表：由 tool/markets_table.js 產生，要有漲跌欄、箭頭與紅漲綠跌說明（docs/quality.md 第 5 條）
+{
+  const mk = j.sections?.markets?.html || '';
+  const col = weekly ? '比一週前' : '比前一日';
+  if (mk && (!mk.includes(col) || !mk.includes('比一年前'))) err(`markets 表要有「${col}」與「比一年前」欄：執行 DATA_OFFLINE=1 node tool/markets_table.js${weekly ? ' --week' : ''}，輸出原封不動放進去`);
+  if (mk && !/[▲▼]|持平/.test(mk)) err('markets 表沒有 ▲▼ 漲跌箭頭');
+  if (mk && !mk.includes('紅色是漲')) err('markets 表下缺少「紅色是漲、綠色是跌」說明');
+}
 if ((j.sections?.takeaways?.html.match(/<a\s/g) || []).length < 3) err('takeaways 要有 3 件事，每件都附「來源 →」');
 if ((j.sections?.calendar?.html.match(/<a\s/g) || []).length < 2) err('calendar 至少要有 2 項，每項附行事曆連結');
 for (const k of ['takeaways', 'calendar']) {

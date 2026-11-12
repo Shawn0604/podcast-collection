@@ -33,7 +33,7 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
 
 == 3. 區塊（訂閱者勾選的單位，key 與名稱固定，不要改）==
   takeaways 今天要記住的 3 件事（每個人都會收到）：每件一句（40 字內、帶一個數字），句尾連到對應項目或原始來源。三件盡量來自不同區塊。
-  markets   市場數字：不要自己寫表。執行 DATA_OFFLINE=1 node tool/markets_table.js，把輸出的 HTML 原封不動放進 markets.html（表格已含 7 列、漲跌箭頭與幅度、紅漲綠跌說明、各列資料日）。需要補充時（例如美國休市）只能在最後加一個 <div style="font-size:11px;color:#666666">…</div>，不要改表內數字或顏色。指令失敗才照 data.js fred 的 stats 手寫，欄位：最新、比前一日、比一年前。
+  markets   市場數字：不要自己寫表。執行 DATA_OFFLINE=1 node tool/markets_table.js，把輸出的 HTML 原封不動放進 markets.html（表格已含 7 列、漲跌箭頭與幅度、紅漲綠跌說明、各列資料日）。需要補充時（例如美國休市）只能在最後加一個 <div style="font-size:11px;color:#666666">…</div>，不要改表內數字或顏色。指令失敗才照 data.js fred 的 stats 手寫，但一樣要有：欄位最新、比前一日、比一年前，▲▼ 箭頭與幅度，表下「▲ 紅色是漲、▼ 綠色是跌」說明（check_digest 會檢查）。改這份說明前先讀 docs/quality.md。
   macro     經濟與利率（2–4 則）：Fed、RBA、其他央行、通膨、就業、GDP、利率與匯率、全球市場大事。
   tw        台股與半導體（2–4 則）：台股、台積電與台灣供應鏈、全球半導體與記憶體。
   ai        AI 與科技產業（2–4 則）：AI 公司與模型、雲端與資料中心、大型科技公司、創投。
