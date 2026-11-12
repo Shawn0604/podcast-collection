@@ -6,6 +6,14 @@
 - 頻道裡大家看到同一則，所以「看全文」連到**共用版** `/issues/DATE/`，不是個人版（沒有勾選、沒有你追的更新）。想要個人版的讀者用 Email 或 LINE 訂閱。
 - 免費，沒有則數上限。
 
+## 讀者從哪裡加入
+
+網站首頁和每期下面的訂閱框，訂閱方式會多一個「**Telegram**」（Email 訂閱｜LINE 訂閱｜Telegram）。點了顯示說明和「加入 Telegram 頻道」按鈕（連到 `t.me/頻道帳號`），並寫清楚頻道不照勾選排。
+
+`site.yml` 部署時用 secret `TELEGRAM_CHANNEL` 寫出 `/telegram.json`（`{"channel":"@xxx"}`），網頁讀得到才顯示這個選項；沒設就跟以前一樣只有 Email／LINE。設好 secret 之後要**重新部署一次網站**（Actions → site → Run workflow，或等下一次自動部署）。
+
+退訂：讀者自己退出頻道。常見問題「怎麼退訂？」有寫。
+
 ## 怎麼運作
 
 `tool/send_mail.js`（mail Action）在 live 模式、確認是今天這期之後，**先**呼叫 `tool/telegram.js` 貼文，再寄信。它跟訂閱者名單無關，名單讀不到也照貼。

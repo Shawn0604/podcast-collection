@@ -52,9 +52,14 @@ jobs:
             curl -sf -H "Authorization: Bearer $LINE_TOKEN" https://api.line.me/v2/bot/info | jq '{basicId, displayName}' > _site/line.json || rm -f _site/line.json
             cat _site/line.json || true
           fi
+          # Telegram 頻道帳號（@xxx，公開資訊），首頁訂閱方式多一個「Telegram」。沒設就不做，網頁也不顯示
+          if [ -n "$TG_CHANNEL" ]; then
+            jq -n --arg c "$TG_CHANNEL" '{channel: $c}' > _site/telegram.json && cat _site/telegram.json
+          fi
           ls -la _site
         env:
           LINE_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          TG_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
       # LINE webhook（functions/line/webhook.js）和後台 API（functions/admin/api）要用的金鑰寫進 Cloudflare Pages。沒設 LINE secret 就跳過
       # 後台：ACCESS_TEAM（例如 xxx.cloudflareaccess.com）、ACCESS_AUD（Access 應用程式的 AUD）、ADMIN_EMAILS（可不設）。沒設就不寫，後台 API 一律拒絕
       # MAIL_DISPATCH_TOKEN（可不設）：後台「寄測試信」「補寄」按鈕觸發 mail.yml 用，GitHub fine-grained 權杖、只給這個 repo 的 Actions: Read and write

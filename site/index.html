@@ -160,6 +160,10 @@
   .lc .btn { padding:9px 18px; font-size:14px; }
   @media (max-width:700px) { .lc { grid-template-columns:1fr; } .lc-qr, .lc .pc { display:none; } }
   .btn.line { background:#06C755; color:#fff; }
+  .btn.tg { background:#229ED9; color:#fff; padding:9px 18px; font-size:14px; }
+  /* 三個選項時按鈕縮一點，375px 才放得下 */
+  .seg button[hidden] { display:none; }
+  @media (max-width:420px) { .seg.three button { padding:8px 13px; } }
   .cta .seg { margin-left:auto; margin-right:auto; }
   .cta .linepane { margin:0 auto; }
   .hint a { color:#fff; text-decoration:underline; text-underline-offset:3px; font-weight:700; text-decoration:none; }
@@ -605,24 +609,37 @@ function bindLineConnect(p, info, onDone, mode) {
   return () => { alive = false; clearTimeout(timer); };
 }
 
-// 訂閱方式：Email（輸入框）或 LINE（加好友就訂閱）。LINE 那邊要等 /line.json 讀到官方帳號才顯示
+// 訂閱方式：Email（輸入框）、LINE（加好友就訂閱）、Telegram（加入頻道）。
+// LINE 要等 /line.json 讀到官方帳號、Telegram 要等 /telegram.json 讀到頻道（site.yml 部署時寫）才顯示
 const LINEINFO = fetch('/line.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
-const choiceHTML = (label) => '<div class="seg dglass" id="seg" hidden><button class="on" data-m="email">Email 訂閱</button><button data-m="line">LINE 訂閱</button></div>'
+const TGINFO = fetch('/telegram.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+// Telegram 頻道：大家收到同一份（共用版），不照勾選，也不用留任何資料。進出頻道就是訂閱、退訂
+const tgPaneHTML = () => '<div class="linepane dglass" id="tgpane" hidden>'
+  + '<p style="margin:0 0 12px;font-size:15px;line-height:1.6">加入「早上五分鐘」Telegram 頻道，每天早上收到今天要記住的 3 件事和全文連結。不用留 Email，不想看了退出頻道就好。</p>'
+  + '<a class="btn tg" id="tgjoin" target="_blank" rel="noopener">加入 Telegram 頻道</a>'
+  + '<p style="margin:12px 0 0;font-size:13px;opacity:.75;line-height:1.55">頻道裡大家收到同一份每日精選，不會照你勾的排。想照勾選收，請用 Email 或 LINE 訂閱。</p>'
+  + '</div>';
+const choiceHTML = (label) => '<div class="seg dglass" id="seg" hidden><button class="on" data-m="email">Email 訂閱</button><button data-m="line" hidden>LINE 訂閱</button><button data-m="tg" hidden>Telegram</button></div>'
   + captureHTML('', label)
   + '<div class="linepane dglass" id="linepane" hidden>'
   + lineConnectHTML('sub', '加好友就訂閱好了；傳這組號碼，網站也會認得你，' + (label === '免費訂閱' ? '下面勾的內容會一起存好。' : '之後每一期都照你勾的排。'))
-  + '</div>';
+  + '</div>' + tgPaneHTML();
 async function bindChoice() {
-  const info = await LINEINFO;
+  const [info, tg] = await Promise.all([LINEINFO, TGINFO]);
   const seg = document.getElementById('seg');
-  if (!info || !info.basicId || !seg) return;
+  const hasLine = !!(info && info.basicId), tgId = tg && tg.channel ? String(tg.channel).replace(/^@/, '') : '';
+  if (!seg || (!hasLine && !tgId)) return;
   seg.hidden = false;
-  const cap = document.getElementById('cap'), pane = document.getElementById('linepane');
+  seg.querySelector('[data-m=line]').hidden = !hasLine;
+  seg.querySelector('[data-m=tg]').hidden = !tgId;
+  seg.classList.toggle('three', hasLine && !!tgId);
+  if (tgId) document.getElementById('tgjoin').href = 'https://t.me/' + encodeURIComponent(tgId);
+  const cap = document.getElementById('cap'), pane = document.getElementById('linepane'), tgpane = document.getElementById('tgpane');
   let stop = null;
   seg.querySelectorAll('button').forEach(b => b.onclick = () => {
     seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
     const line = b.dataset.m === 'line';
-    cap.style.display = line ? 'none' : ''; pane.hidden = !line;
+    cap.style.display = b.dataset.m === 'email' ? '' : 'none'; pane.hidden = !line; tgpane.hidden = b.dataset.m !== 'tg';
     if (stop) { stop(); stop = null; }
     if (line) stop = bindLineConnect('sub', info, async (token) => {
       // 首頁上勾過的（有動過才存，免得已訂閱的人被預設值蓋掉）
@@ -690,7 +707,7 @@ async function renderHome() {
     + faq('可以只收台股嗎？', '可以，上面把其他的關掉就好。')
     + faq('訂閱之後想改收哪些？', '按右上角「登入」：用 LINE 收的，把畫面上的 6 位數號碼傳給 LINE 上的「早上五分鐘」；用 Email 收的，輸入 Email，點信裡的連結。登入一次，網站就會記得你。也可以直接點信件最下面的「修改喜好」，或在 LINE 按選單「我的設定」。')
     + faq('這是投資建議嗎？', '不是。我們只整理資訊，要不要買賣還是你自己決定。')
-    + faq('怎麼退訂？', '每封信最下面都有「取消訂閱」，按一下就好。')
+    + faq('怎麼退訂？', '每封信最下面都有「取消訂閱」，按一下就好。用 Telegram 頻道收的，退出頻道就好。')
     + '</div></div></section>' + FOOT;
 
   const upd = dock('訂閱', () => submit(document.getElementById('email2').value ? 2 : 1), [document.getElementById('cap'), document.getElementById('cap2')]);
@@ -705,8 +722,8 @@ async function renderHome() {
 
   async function submit(which) {
     // 上面選了「LINE 訂閱」：下面浮動的「訂閱」按鈕帶他回到 LINE 的兩步，不是去填 Email
-    const lp = document.getElementById('linepane');
-    if (which !== 2 && lp && !lp.hidden) { scrollTo({ top: lp.getBoundingClientRect().top + scrollY - 90, behavior: 'smooth' }); return; }
+    const lp = [document.getElementById('linepane'), document.getElementById('tgpane')].find(x => x && !x.hidden);
+    if (which !== 2 && lp) { scrollTo({ top: lp.getBoundingClientRect().top + scrollY - 90, behavior: 'smooth' }); return; }
     const id = which === 2 ? '2' : '';
     const input = document.getElementById('email' + id), cap = document.getElementById('cap' + id);
     if (!okEmail(input.value)) return shake(cap, input);
