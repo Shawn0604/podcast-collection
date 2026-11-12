@@ -46,22 +46,21 @@ function make(date, keys, follow, issue, M, now) {
     if (it.group === 'nba') {
       const t = follow.nba && follow.nba[it.key];
       if (!t) continue;
-      // 上一期組信後才開打的比賽，結果就是「新」的。NBA 在台灣早上打，所以不能用日期比（前一天早上的比賽，資料要到當天下午才有結果）。
-      // 上一期大約 08:00 組信，取 05:00 留點餘裕：那時還沒開打的比賽，上一期一定沒有它的比分。
-      const prevIssue = Date.parse(addDays(date, -win) + 'T05:00:00+08:00');
-      const lastNew = t.last && Date.parse(t.last.date) > prevIssue;
-      const nextSoon = t.next && Date.parse(t.next.date) - Date.parse(date + 'T08:00:00+08:00') < 30 * 3600e3;
-      if (!lastNew && !nextSoon) continue;
+      // 使用者規則（2026-11-12）：一律先寫目前最新一場的結果（標出哪天打的），再寫下一場；不是只有「新」的才寫。
+      // 只有休賽期（上一場超過 14 天、7 天內也沒有比賽）才整段不出現。
+      const t0 = Date.parse(date + 'T08:00:00+08:00');
+      const recent = t.last && t0 - Date.parse(t.last.date) < 14 * 864e5;
+      const upcoming = t.next && Date.parse(t.next.date) - t0 < 7 * 864e5;
+      if (!recent && !upcoming) continue;
+      const dayOf = iso => { const d = tpeDate(iso); return (d === date ? '今天' : d === addDays(date, -1) ? '昨天' : d === addDays(date, 1) ? '明天' : tpe(iso, { month: 'numeric', day: 'numeric' })) + '（' + tpe(iso, { weekday: 'short' }) + '）'; };
       const opp = g => (M.team[g.opp] || g.opp_name) + (g.home ? '（主場）' : '（客場）');
       const st = (t.standing.match(/^(\d+)\w* in (\w+) Division/) || []);
       const standing = st[2] ? '，' + (DIV[st[2]] || st[2]) + '第 ' + st[1] : '';
       const lines = [];
-      if (lastNew) lines.push((t.last.win ? '✅ 贏' : '❌ 輸') + ' ' + opp(t.last) + ' ' + t.last.us + '：' + t.last.them);
+      if (recent) lines.push('上一場 ' + dayOf(t.last.date) + ' ' + (t.last.win ? '✅ 贏' : '❌ 輸') + ' ' + opp(t.last) + ' ' + t.last.us + '：' + t.last.them);
       lines.push('戰績 ' + t.record.replace('-', ' 勝 ') + ' 敗' + standing);
       if (t.next) {
-        const nd = tpeDate(t.next.date), hm = tpe(t.next.date, { hour: '2-digit', minute: '2-digit', hour12: false });
-        const wd = tpe(t.next.date, { weekday: 'short' });
-        const day = (nd === date ? '今天' : nd === addDays(date, 1) ? '明天' : tpe(t.next.date, { month: 'numeric', day: 'numeric' })) + '（' + wd + '）';
+        const hm = tpe(t.next.date, { hour: '2-digit', minute: '2-digit', hour12: false }), day = dayOf(t.next.date);
         // 信大約 08:30 寄，NBA 常在台灣早上 07:00–11:00 開打：寫「今天」讓讀者知道結果還沒出來；組信時已經開打的另外說
         if (Date.parse(t.next.date) <= now) lines.push(day + hm + ' 已開打 vs ' + opp(t.next) + '，比分下一期告訴你');
         else lines.push('下一場 ' + day + hm + ' vs ' + opp(t.next));
