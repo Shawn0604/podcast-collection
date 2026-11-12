@@ -39,7 +39,11 @@
   .g3 { grid-template-columns:repeat(3, 1fr); }
   .g2 { grid-template-columns:1fr 1fr; }
   @media (max-width:900px) { .g4 { grid-template-columns:1fr 1fr; } .g3, .g2 { grid-template-columns:1fr; } .who { display:none; } }
-  @media (max-width:560px) { .g4 { grid-template-columns:1fr; } .bar a.site { display:none; } }
+  @media (max-width:560px) {
+    .g4 { grid-template-columns:1fr; } .bar a.site { display:none; }
+    /* 手機：分頁換到第二行，四個分頁才放得下 */
+    .bar { flex-wrap:wrap; row-gap:4px; padding-bottom:6px; } .tabs { order:3; width:100%; margin-left:-6px; overflow-x:auto; } .tabs button { padding:7px 12px; }
+  }
   .card { background:var(--card); border:1px solid var(--hair); border-radius:16px; padding:16px 18px; }
   .card + .card, .grid + .card, .card + .grid, .grid + .grid { margin-top:14px; }
   .step { display:flex; gap:12px; align-items:flex-start; }
@@ -87,12 +91,36 @@
   .toast.err { background:var(--red); }
   svg text { fill:var(--muted); font-size:10px; }
   .empty { color:var(--muted); text-align:center; padding:18px; }
+  /* v2：回饋、菜單熱度、寄信 */
+  input[type=date] { font:inherit; padding:8px 10px; border-radius:10px; border:1px solid var(--hair); background:var(--card); color:var(--ink); }
+  .tools label { font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  .fb { padding:10px 0; border-bottom:1px solid var(--hair); }
+  .fb:last-child { border-bottom:0; }
+  .fb .meta { font-size:12px; color:var(--muted); display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .fb .meta a { cursor:pointer; text-decoration:underline; }
+  .fb p { margin:4px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .mi { padding:10px 0; border-bottom:1px solid var(--hair); }
+  .mi:last-child { border-bottom:0; }
+  .mi .top { display:flex; align-items:baseline; gap:10px; }
+  .mi .top b { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mi .top .n { font-weight:800; font-size:18px; font-variant-numeric:tabular-nums; }
+  .mi .key { font-size:12px; color:var(--muted); }
+  .stack { display:flex; height:8px; border-radius:999px; background:var(--soft); overflow:hidden; margin:6px 0 4px; }
+  .stack i { display:block; height:100%; }
+  .c-email { background:var(--ink2); } .c-both { background:var(--leaf); } .c-line { background:var(--line); }
+  .d { font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; } .d.up { color:var(--leaf); } .d.down { color:var(--red); } .d.zero { color:var(--muted); }
+  .mi.zero .top b { color:var(--muted); }
+  .modal { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:min(440px, calc(100% - 32px)); background:var(--card); border-radius:16px; padding:20px; z-index:21; box-shadow:0 20px 60px rgba(0,0,0,.3); }
+  .modal input[type=text] { font:inherit; width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--hair); background:var(--bg); color:var(--ink); margin:6px 0 14px; }
+  .runs { margin:12px 0 0; padding:0; list-style:none; font-size:14px; }
+  .runs li { display:flex; gap:8px; align-items:center; padding:6px 0; border-top:1px solid var(--hair); flex-wrap:wrap; }
+  .runs li span.t { color:var(--muted); font-variant-numeric:tabular-nums; }
 </style>
 </head>
 <body>
 <header><div class="bar">
   <a class="brand" href="/admin/"><img src="/icons/android-chrome-192.png" alt="">早上五分鐘 <small>後台</small></a>
-  <nav class="tabs"><button data-tab="today" class="on">今天</button><button data-tab="subs">訂閱者</button></nav>
+  <nav class="tabs"><button data-tab="today" class="on">今天</button><button data-tab="subs">訂閱者</button><button data-tab="feedback">回饋</button><button data-tab="menu">菜單</button></nav>
   <span class="sp"></span><span class="who" id="who"></span><a class="site" href="/" target="_blank">打開網站 ↗</a>
 </div></header>
 <main id="main"><div class="card"><div class="sk" style="width:30%"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></main>
@@ -180,7 +208,155 @@ async function renderToday() {
     + o.ratings.map(r => '<tr><td>' + md(r.date) + '</td><td class="num">' + r.up + '</td><td class="num">' + r.down + '</td><td class="num">' + r.comments + '</td></tr>').join('') + '</table>' : '<p class="empty">還沒有人評分</p>') + '</div>';
   main.innerHTML = '<h1>今天 ' + md(today) + '</h1><p class="sub">每天早上看一眼：這一期有沒有產生、有沒有寄出去、有沒有出錯。</p>'
     + (errs.length ? '<div class="card alert"><h2>寄送錯誤</h2><ul style="margin:0;padding-left:20px">' + errs.slice(0, 20).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '')
-    + '<div class="grid g4">' + steps.join('') + '</div>' + quota + kpis + chart + '<div class="grid g2">' + runs + rates + '</div>';
+    + '<div class="grid g4">' + steps.join('') + '</div>' + mailCard(o, issueOk) + quota + kpis + chart + '<div class="grid g2">' + runs + rates + '</div>';
+  wireMail(o);
+}
+
+// ===== 寄信按鈕（觸發 GitHub 的 mail.yml）=====
+function mailCard(o, issueOk) {
+  const left = Math.max(0, o.active - o.sentToday);
+  return '<div class="card" id="mailbox"><h2>寄信</h2><div class="tools" style="margin-bottom:6px">'
+    + '<select id="mi" aria-label="哪一期"><option value="">今天 ' + md(o.today) + '</option></select>'
+    + '<button class="btn" id="mt">寄測試信給我</button>'
+    + '<button class="btn danger" id="ml"' + (issueOk ? '' : ' disabled title="今天這期還沒產生"') + '>補寄今天沒收到的人' + (issueOk ? '（約 ' + left + ' 位）' : '') + '</button></div>'
+    + '<p class="note" style="margin:0">測試信只寄給你（主旨有［測試］），可以選舊的一期。補寄是正式寄送：只寄今天這期、只給今天還沒收到的有效訂閱者，已收到的不會重複；要再輸入「補寄」確認，並記在後台紀錄。</p>'
+    + '<ul class="runs" id="runs"><li><span class="t">讀取最近的寄信工作…</span></li></ul></div>';
+}
+const RUN_EV = { push: '推上新的一期', schedule: '09:30 備援', workflow_dispatch: '手動／後台' };
+async function loadRuns() {
+  const el = $('#runs'); if (!el) return;
+  let j; try { j = await get('runs'); } catch (e) { el.innerHTML = '<li><span class="t">' + esc(e.message) + '</span></li>'; return; }
+  if (!j.ready) { el.innerHTML = '<li><span class="t">按鈕還不能用：要先設定 MAIL_DISPATCH_TOKEN（見 docs/admin.md）。</span></li>'; ['#mt', '#ml'].forEach(s => { const b = $(s); if (b) { b.disabled = true; b.title = '還沒設定 MAIL_DISPATCH_TOKEN'; } }); return; }
+  if (j.error) { el.innerHTML = '<li><span class="t">讀不到 GitHub（' + esc(j.error) + '）</span></li>'; return; }
+  const tag = r => r.status !== 'completed' ? '<span class="tag pending">' + (r.status === 'queued' ? '排隊中' : '進行中') + '</span>'
+    : r.conclusion === 'success' ? '<span class="tag active">完成</span>' : '<span class="tag unsubscribed">' + ({ failure: '失敗', cancelled: '取消', timed_out: '逾時' }[r.conclusion] || esc(r.conclusion || '失敗')) + '</span>';
+  const tm = t => new Date(t).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+  el.innerHTML = j.runs.length ? j.runs.slice(0, 5).map(r => '<li><span class="t">' + tm(r.created) + '</span>' + tag(r) + '<span>' + (RUN_EV[r.event] || esc(r.event)) + '</span><a href="' + esc(r.url) + '" target="_blank" rel="noopener">記錄 ↗</a></li>').join('')
+    : '<li><span class="t">最近沒有寄信工作</span></li>';
+  if (j.runs.some(r => r.status !== 'completed')) { clearTimeout(loadRuns.t); loadRuns.t = setTimeout(loadRuns, 15000); }
+}
+async function sendMail(body) {
+  const r = await fetch('/admin/api/mail', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify(body) });
+  return r.json().catch(() => ({ ok: false, msg: '出了點問題' }));
+}
+function wireMail(o) {
+  fetch('/archive.json').then(r => r.json()).then(a => {
+    const sel = $('#mi'); if (!sel) return;
+    (a.items || []).map(x => x.date).filter(d => d && d !== o.today).sort().reverse().slice(0, 14)
+      .forEach(d => sel.insertAdjacentHTML('beforeend', '<option value="issues/' + esc(d) + '">' + md(d) + '</option>'));
+  }).catch(() => {});
+  loadRuns();
+  $('#mt').onclick = async () => {
+    const b = $('#mt'); b.disabled = true;
+    const r = await sendMail({ mode: 'test', issue: $('#mi').value });
+    toast(r.msg || (r.ok ? '好了' : '失敗'), r.ok); b.disabled = false;
+    if (r.ok) setTimeout(loadRuns, 4000);
+  };
+  $('#ml').onclick = () => {
+    const left = Math.max(0, o.active - o.sentToday);
+    const scrim = document.createElement('div'); scrim.className = 'scrim';
+    const m = document.createElement('div'); m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+    m.innerHTML = '<h2>正式補寄 ' + md(o.today) + '</h2><p>會寄今天這期給<b>今天還沒收到的有效訂閱者</b>（約 ' + left + ' 位，Email 和 LINE 都會送），已經收到的人不會重複收到。這是真的信，寄出去就收不回來。</p>'
+      + '<label class="note" for="cf">確定的話請輸入「補寄」</label><input type="text" id="cf" autocomplete="off"><div class="row" style="justify-content:flex-end"><button class="btn" id="cx">取消</button><button class="btn pri" id="go" disabled>寄出</button></div>';
+    document.body.append(scrim, m);
+    const close = () => { scrim.remove(); m.remove(); };
+    scrim.onclick = close; m.querySelector('#cx').onclick = close;
+    const cf = m.querySelector('#cf'), go = m.querySelector('#go');
+    cf.focus(); cf.oninput = () => go.disabled = cf.value.trim() !== '補寄';
+    go.onclick = async () => {
+      go.disabled = true;
+      const r = await sendMail({ mode: 'live', confirm: cf.value.trim() });
+      toast(r.msg || (r.ok ? '好了' : '失敗'), r.ok); close();
+      if (r.ok) setTimeout(loadRuns, 4000);
+    };
+  };
+}
+
+// ===== 回饋 =====
+let FB = null;
+async function renderFeedback() {
+  main.innerHTML = '<h1>回饋</h1><p class="sub">讀者每期按的 👍／👎、留言，和「我還想追」。點名字看那位讀者。</p>'
+    + '<div class="tools"><select id="fi" aria-label="期數"><option value="">全部期數</option></select>'
+    + '<label>從 <input type="date" id="ff"></label><label>到 <input type="date" id="ft"></label>'
+    + '<select id="fv" aria-label="評分"><option value="">全部評分</option><option value="up">只看 👍</option><option value="down">只看 👎</option><option value="text">只看有留言</option></select></div>'
+    + '<div id="fbody"><div class="card"><div class="sk"></div><div class="sk"></div></div></div>';
+  try { if (!FB) FB = await get('feedback'); } catch (e) { return fail(e); }
+  const dates = [...new Set(FB.ratings.map(r => r.date))].sort().reverse();
+  $('#fi').insertAdjacentHTML('beforeend', dates.map(d => '<option value="' + esc(d) + '">' + md(d) + '</option>').join(''));
+  ['fi', 'ff', 'ft', 'fv'].forEach(id => $('#' + id).addEventListener('input', drawFeedback));
+  drawFeedback();
+}
+// 「想追」常常一次寫好幾個，用逗號、頓號、換行分開後合併計數（同一人重複寫只算一次）
+const wishNorm = t => t.toLowerCase().replace(/[\s「」『』"'《》]/g, '');
+function wishTally(ws) {
+  const m = {};
+  ws.forEach(w => String(w.text).split(/[,，、;；\n\/]+/).map(x => x.trim()).filter(x => x.length > 0 && x.length <= 60).forEach(x => {
+    const k = wishNorm(x); if (!k) return;
+    const e = m[k] = m[k] || { label: x, who: new Set() };
+    e.who.add(w.id || w.name || w.time);
+  }));
+  return Object.values(m).map(e => ({ label: e.label, n: e.who.size })).sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
+}
+function drawFeedback() {
+  const fi = $('#fi').value, ff = $('#ff').value, ft = $('#ft').value, fv = $('#fv').value;
+  const inRange = d => (!ff || d >= ff) && (!ft || d <= ft);
+  const rs = FB.ratings.filter(r => (!fi || r.date === fi) && inRange(r.date));
+  const shown = rs.filter(r => !fv || (fv === 'text' ? r.text.trim() : r.v === fv));
+  // 每期統計（不受評分篩選影響，才看得出比例）
+  const per = {}; rs.forEach(r => { const x = per[r.date] = per[r.date] || { up: 0, down: 0, text: 0 }; if (r.v === 'up') x.up++; else if (r.v === 'down') x.down++; if (r.text.trim()) x.text++; });
+  const days = Object.keys(per).sort().reverse();
+  const sumUp = days.reduce((n, d) => n + per[d].up, 0), sumDown = days.reduce((n, d) => n + per[d].down, 0);
+  const pct = (u, d) => u + d ? Math.round(u / (u + d) * 100) + '%' : '—';
+  const table = '<div class="card"><h2>每期評分</h2>' + (days.length ? '<div style="overflow:auto"><table><tr><th>期數</th><th class="num">👍</th><th class="num">👎</th><th class="num">喜歡</th><th class="num">留言</th></tr>'
+    + days.map(d => '<tr class="click" data-d="' + esc(d) + '"><td>' + md(d) + '</td><td class="num">' + per[d].up + '</td><td class="num">' + per[d].down + '</td><td class="num">' + pct(per[d].up, per[d].down) + '</td><td class="num">' + per[d].text + '</td></tr>').join('')
+    + (days.length > 1 ? '<tr><td><b>合計</b></td><td class="num"><b>' + sumUp + '</b></td><td class="num"><b>' + sumDown + '</b></td><td class="num"><b>' + pct(sumUp, sumDown) + '</b></td><td class="num"><b>' + rs.filter(r => r.text.trim()).length + '</b></td></tr>' : '')
+    + '</table></div>' : '<p class="empty">這段期間沒有評分</p>') + '</div>';
+  const who = x => x.id ? '<a data-id="' + esc(x.id) + '">' + esc(x.name || '讀者') + '</a>' : '<span>（已刪除的讀者）</span>';
+  const list = shown.filter(r => fv === 'up' || fv === 'down' ? true : r.text.trim());
+  const comments = '<div class="card"><h2>' + (fv === 'up' || fv === 'down' ? '評分' : '留言') + '（' + list.length + '）</h2>' + (list.length ? list.slice(0, 300).map(r => '<div class="fb"><div class="meta"><b>' + md(r.date) + '</b>'
+      + (r.v === 'up' ? '👍' : r.v === 'down' ? '👎' : '') + who(r) + '</div>' + (r.text.trim() ? '<p>' + esc(r.text) + '</p>' : '') + '</div>').join('') : '<p class="empty">沒有</p>') + '</div>';
+  const ws = FB.wishes.filter(w => inRange(w.date)), tally = wishTally(ws);
+  const wishes = '<div class="card"><h2>想追（' + ws.length + ' 則）</h2>'
+    + (tally.length ? '<p class="note" style="margin:0 0 8px">合併後：幾個人想要。決定加進菜單就改 site/menu.json。</p><div class="chips" style="margin-bottom:12px">' + tally.slice(0, 40).map(t => '<span class="tag">' + esc(t.label) + (t.n > 1 ? ' ×' + t.n : '') + '</span>').join('') + '</div>' : '')
+    + (ws.length ? ws.slice(0, 200).map(w => '<div class="fb"><div class="meta"><b>' + esc(w.date) + '</b>' + who(w) + '</div><p>' + esc(w.text) + '</p></div>').join('') : '<p class="empty">這段期間沒有</p>')
+    + (fi ? '<p class="note">「想追」沒有期數，只看日期範圍。</p>' : '') + '</div>';
+  $('#fbody').innerHTML = table + '<div class="grid g2">' + comments + wishes + '</div>';
+  document.querySelectorAll('#fbody tr.click').forEach(tr => tr.onclick = () => { $('#fi').value = tr.dataset.d; drawFeedback(); });
+  document.querySelectorAll('#fbody a[data-id]').forEach(a => a.onclick = () => openSub(a.dataset.id));
+}
+
+// ===== 菜單熱度 =====
+async function renderMenu() {
+  main.innerHTML = '<h1>菜單熱度</h1><p class="sub">每個項目有幾位<b>有效</b>訂閱者勾選，分只用 Email、兩者、只用 LINE。</p><div id="mbody"><div class="card"><div class="sk"></div><div class="sk"></div></div></div>';
+  let m, menu;
+  try { [m, menu] = await Promise.all([get('menu'), fetch('/menu.json').then(r => r.json())]); } catch (e) { return fail(e); }
+  const hist = m.history || [];
+  const ago = n => new Date(Date.parse(m.today + 'T12:00:00Z') - n * 86400e3).toISOString().slice(0, 10);
+  const snap = n => { const d = ago(n); let s = null; hist.forEach(h => { if (h.date <= d) s = h; }); return s; };
+  const s7 = snap(7), s30 = snap(30);
+  const tot = k => (m.counts[k] || [0, 0, 0]).reduce((a, b) => a + b, 0);
+  const delta = (s, k) => { if (!s) return ''; const d = tot(k) - (s.total[k] || 0); return '<span class="d ' + (d > 0 ? 'up' : d < 0 ? 'down' : 'zero') + '">' + (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d) + '</span>'; };
+  const max = Math.max(1, m.active || 0);
+  const item = (k, label) => {
+    const c = m.counts[k] || [0, 0, 0], n = tot(k), w = i => (c[i] / max * 100).toFixed(1) + '%';
+    return '<div class="mi' + (n ? '' : ' zero') + '"><div class="top"><b>' + esc(label) + '</b>' + (s7 ? '<span class="note">7 天 ' + delta(s7, k) + '</span>' : '') + (s30 ? '<span class="note">30 天 ' + delta(s30, k) + '</span>' : '') + '<span class="n">' + n + '</span></div>'
+      + '<div class="stack" title="只用 Email ' + c[0] + '・兩者 ' + c[2] + '・只用 LINE ' + c[1] + '"><i class="c-email" style="width:' + w(0) + '"></i><i class="c-both" style="width:' + w(2) + '"></i><i class="c-line" style="width:' + w(1) + '"></i></div>'
+      + '<div class="key">' + esc(k) + '　Email ' + c[0] + '・兩者 ' + c[2] + '・LINE ' + c[1] + (m.active ? '　' + Math.round(n / m.active * 100) + '%' : '') + '</div></div>';
+  };
+  const known = {};
+  const groups = menu.groups.map(g => {
+    const items = g.items.map(i => { known[i.key] = 1; return { k: i.key, label: i.label, n: tot(i.key) }; });
+    const sorted = g.id === 'core' ? items : items.slice().sort((a, b) => b.n - a.n);
+    const zero = items.filter(i => !i.n).length;
+    return '<div class="card"><h2>' + esc(g.label) + '　<span class="note">' + items.length + ' 項' + (zero ? '・' + zero + ' 項沒人追' : '') + '</span></h2>' + sorted.map(i => item(i.k, i.label)).join('') + '</div>';
+  }).join('');
+  const extra = Object.keys(m.counts).filter(k => !known[k]);
+  const ext = extra.length ? '<div class="card"><h2>不在菜單裡的 key　<span class="note">還有人勾，但 site/menu.json 已經拿掉或改名</span></h2>' + extra.map(k => item(k, k)).join('') + '</div>' : '';
+  const first = hist.length ? hist[0].date : m.today;
+  $('#mbody').innerHTML = '<div class="card"><div class="row" style="align-items:center;gap:14px"><span class="kpi"><b>' + (m.active || 0) + '</b><span>有效訂閱</span></span>'
+    + '<span class="note"><span class="stack" style="display:inline-flex;width:14px;vertical-align:middle"><i class="c-email" style="width:100%"></i></span> 只用 Email　<span class="stack" style="display:inline-flex;width:14px;vertical-align:middle"><i class="c-both" style="width:100%"></i></span> 兩者　<span class="stack" style="display:inline-flex;width:14px;vertical-align:middle"><i class="c-line" style="width:100%"></i></span> 只用 LINE</span></div>'
+    + '<p class="note" style="margin:8px 0 0">變化：寄送紀錄沒有記每個項目，所以從 ' + md(first) + ' 起每天第一次打開這頁時存一筆快照（試算表「菜單紀錄」）。' + (s7 ? '' : '滿 7 天後開始顯示 7 天、30 天的增減。') + '條的長度＝佔全部有效訂閱者的比例。</p></div>'
+    + groups + ext;
 }
 
 // ===== 訂閱者 =====
@@ -238,13 +414,19 @@ async function openSub(id) {
 }
 
 // ===== 分頁 =====
+const TABS = { today: renderToday, subs: renderSubs, feedback: renderFeedback, menu: renderMenu };
 function show(tab) {
+  if (!TABS[tab]) tab = 'today';
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  history.replaceState(null, '', tab === 'subs' ? '#subs' : '#');
-  (tab === 'subs' ? renderSubs : renderToday)();
+  history.replaceState(null, '', tab === 'today' ? '#' : '#' + tab);
+  clearTimeout(loadRuns.t);
+  TABS[tab]();
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.tab));
-if (location.hash === '#subs') { get('overview').then(o => { OV = o; $('#who').textContent = o.who || ''; }).catch(() => {}); show('subs'); } else show('today');
+const first = location.hash.slice(1);
+// 別的分頁也要知道今天這期（訂閱者的「看他收到的」）和登入的人
+if (first && first !== 'today') get('overview').then(o => { OV = o; $('#who').textContent = o.who || ''; }).catch(() => {});
+show(first || 'today');
 </script>
 </body>
 </html>

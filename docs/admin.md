@@ -6,9 +6,9 @@ https://fiveminute-5hu.pages.dev/admin/ ，只有管理者進得去。每天早�
 
 | 檔案 | 做什麼 |
 |---|---|
-| [site/admin/index.html](../site/admin/index.html) | 畫面（「今天」「訂閱者」兩頁） |
-| [functions/admin/api/[[path]].js](../functions/admin/api/%5B%5Bpath%5D%5D.js) | 後台 API（Cloudflare Pages Function）：驗證身分、轉給 Apps Script、讀 LINE 用量 |
-| [apps-script/Code.gs](../apps-script/Code.gs) | `adminOverview`、`adminList`、`adminDetail`、`adminAction`、`runLog` |
+| [site/admin/index.html](../site/admin/index.html) | 畫面（「今天」「訂閱者」「回饋」「菜單」四頁） |
+| [functions/admin/api/[[path]].js](../functions/admin/api/%5B%5Bpath%5D%5D.js) | 後台 API（Cloudflare Pages Function）：驗證身分、轉給 Apps Script、讀 LINE 用量、觸發 GitHub 寄信 |
+| [apps-script/Code.gs](../apps-script/Code.gs) | `adminOverview`、`adminList`、`adminDetail`、`adminAction`、`adminFeedback`、`adminMenu`、`adminLog`、`runLog` |
 | [tool/send_mail.js](../tool/send_mail.js) | 每次寄完呼叫 `runLog`，寫進試算表「寄送紀錄」 |
 
 ## 架構
@@ -19,8 +19,9 @@ flowchart LR
     CA -->|"寄驗證碼到 Gmail<br/>登入 24 小時"| P["site/admin/index.html"]
     P -->|"/admin/api/*<br/>（帶 Access 簽章）"| F["Pages Function<br/>自己再驗一次簽章"]
     F -->|"SEND_API_KEY"| AS["Apps Script admin*"]
-    AS <--> SH[("試算表：訂閱者、評分、想追、<br/>個人版、寄送紀錄、後台紀錄")]
+    AS <--> SH[("試算表：訂閱者、評分、想追、<br/>個人版、寄送紀錄、後台紀錄、菜單紀錄")]
     F -->|"LINE 權杖"| L["LINE API<br/>本月推播用量"]
+    F -->|"MAIL_DISPATCH_TOKEN<br/>（先寫後台紀錄）"| GH["GitHub Actions<br/>mail.yml"]
     F --> LJ["/latest.json<br/>今天這期"]
     M["send_mail.js"] -->|"runLog"| AS
 ```
@@ -32,6 +33,7 @@ flowchart LR
 | 區塊 | 內容 | 資料 |
 |---|---|---|
 | 錯誤（有才出現） | 今天正式寄送的錯誤清單 | 寄送紀錄 |
+| 寄信 | 「寄測試信給我」「補寄今天沒收到的人」按鈕，和最近 5 次 mail.yml 工作（狀態、怎麼觸發的、記錄連結）。見下面〈寄信按鈕〉 | GitHub Actions |
 | 四個燈號 | **今天這期**有沒有產生（週六顯示休刊）、**寄信**寄出幾封與時間、**LINE** 推了幾則、**錯誤**數與個人版存檔失敗數 | `/latest.json`、寄送紀錄 |
 | LINE 本月推播 | 已用／上限（直接問 LINE），並算出「依目前 LINE 讀者數每月大約要幾則」，超過上限標紅 | LINE API |
 | Gmail 今天寄出 | 今天每日報＋測試信的封數／約 500 | 寄送紀錄 |
@@ -56,6 +58,52 @@ flowchart LR
 
 後台裡代表讀者的都是**閱讀碼**（`viewId`，由 token 算出、反推不回 token），API 從不回傳 token。就算後台畫面被別人看到，也拿不到任何人的設定權限。
 
+### 回饋
+
+- 篩選：期數、日期範圍（從／到）、只看 👍／只看 👎／只看有留言。
+- **每期評分**：每期 👍、👎、喜歡的比例（👍÷(👍+👎)）、留言數，有合計。點一列就只看那一期。
+- **留言**：全文、哪一期、誰寫的；點名字打開那位讀者的資料（已刪除的讀者顯示「已刪除」）。
+- **想追**：上面是合併後的計數（用逗號、頓號、換行拆開，忽略空白和大小寫，同一個人寫兩次只算一次，例如「志祺七七 ×2」），下面是全文。想追沒有期數，只看日期範圍。決定加進菜單就改 `site/menu.json`。
+- 資料：試算表「評分」（time、date、email、rating＝up／down、comment）和「想追」（time、email、wish），各取最近 2000 筆。
+
+### 菜單熱度
+
+- 每個項目（`site/menu.json` 的每天精選 6 區塊＋`pod:`／`yt:`／`nba:`／`topic:`）有幾位**有效**訂閱者勾選，條狀圖分只用 Email、兩者、只用 LINE，長度＝佔全部有效訂閱者的比例。每組裡依人數排序（每天精選照原順序），沒人追的變灰並在組標題寫「N 項沒人追」。
+- 還有人勾、但 `menu.json` 已經拿掉或改名的 key，列在最下面「不在菜單裡的 key」。
+- **趨勢**：寄送紀錄只記總數、不記每個項目，所以從 2026-11-12 起，每天第一次打開這頁時把當天的數字存一列到試算表「菜單紀錄」（date、counts＝JSON：每個 key 的 [只用 Email, 只用 LINE, 兩者]）。滿 7 天後顯示「7 天 +2」，滿 30 天顯示 30 天的增減。哪天沒打開就沒有那天的快照，比較時用那天以前最近的一筆。
+
+## 寄信按鈕
+
+在「今天」頁。Pages Function 用 GitHub 權杖觸發 [.github/workflows/mail.yml](../.github/workflows/mail.yml)（workflow_dispatch），跟在 Actions 頁按 Run workflow 一樣。
+
+| 按鈕 | 送給 mail.yml | 結果 |
+|---|---|---|
+| 寄測試信給我 | `mode=test`，`issue` 空白（今天）或選的那期 `issues/日期` | 只寄給 ADMIN，主旨有［測試］，不回寫 last_sent。可以選最近 14 期 |
+| 補寄今天沒收到的人 | `mode=live`，`issue` 空白 | 正式寄送。`send_mail.js` 只寄今天這期、只給 `last_sent` 不是今天的有效訂閱者，已收到的不會重複。今天這期還沒產生時按鈕不能按 |
+
+補寄的保護：
+
+1. 畫面上要先在對話框輸入「補寄」，「寄出」才按得下去。
+2. API 自己再檢查一次：沒帶 `confirm: "補寄"`、或 `issue` 不是今天，一律拒絕；也要帶 `X-Admin: 1` 和 Access 簽章（跟其他動作一樣）。
+3. **先寫後台紀錄、才觸發**：每次按（測試或補寄）都在「後台紀錄」寫一列（action＝`mail-test`／`mail-live`，note＝哪一期）。寫不進去就不寄。
+4. mail.yml 本來就是同時只跑一個（concurrency: mail），和 push、09:30 備援不會同時寄。
+
+為什麼不能補寄舊的一期：`send_mail.js` 的正式模式只寄今天這期（避免手動重跑把舊的一期寄出去）。舊的一期只能寄測試信給自己看。
+
+### 設定 MAIL_DISPATCH_TOKEN（一次）
+
+沒設的話按鈕是灰的，寄信卡片會寫「要先設定 MAIL_DISPATCH_TOKEN」，其他功能照常。
+
+1. GitHub → 右上頭像 → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token。
+2. Token name：`fiveminute-admin-mail`；Expiration：1 年（到期前 GitHub 會寄信提醒，到時重做這幾步）。
+3. Repository access：**Only select repositories** → `Shawn0604/podcast-collection`。
+4. Permissions → Repository permissions → **Actions：Read and write**（Metadata：Read-only 會自動勾）。其他都不要給。
+5. Generate token，複製（只會顯示一次）。
+6. 存成 repo secret：repo → Settings → Secrets and variables → Actions → New repository secret，Name `MAIL_DISPATCH_TOKEN`，貼上。或在終端機 `gh secret set MAIL_DISPATCH_TOKEN -R Shawn0604/podcast-collection`（貼上後按 Enter）。
+7. Actions → deploy site → Run workflow（site.yml 會把它寫進 Cloudflare Pages 的 secrets）。
+
+這個權杖只能對這個 repo 觸發／查看 Actions，不能讀程式碼、不能改檔案、不能推 commit。外洩的話最壞是有人能觸發 mail.yml，而 mail.yml 只會寄今天這期給還沒收到的人（不會重複寄）；發現就到同一頁 Revoke。
+
 ## 怎麼擋人（兩層）
 
 1. **Cloudflare Access**（Zero Trust Free）擋在 `fiveminute-5hu.pages.dev/admin` 前面：只放 `shawn901011@gmail.com`，登入方式是 One-time PIN（寄驗證碼到 Gmail），登入一次 24 小時。
@@ -71,7 +119,7 @@ flowchart LR
 |---|---|
 | Cloudflare Zero Trust 團隊 | `fancy-mode-2c00.cloudflareaccess.com`（Free 方案，50 人內免費；綁了卡但不會收費） |
 | Access 應用程式 | 「fiveminute - Cloudflare Pages」：Destination `fiveminute-5hu.pages.dev` / `admin`，Policy `shawn_admin`（Allow、Emails = shawn901011@gmail.com），登入方式 One-time PIN |
-| GitHub secrets | `ACCESS_TEAM`、`ACCESS_AUD`（site.yml 部署時寫進 Pages）；`ADMIN_EMAILS` 可不設 |
+| GitHub secrets | `ACCESS_TEAM`、`ACCESS_AUD`（site.yml 部署時寫進 Pages）；`ADMIN_EMAILS` 可不設；`MAIL_DISPATCH_TOKEN`（寄信按鈕用，見上面） |
 
 **重建步驟**（換帳號或刪掉重來時）：
 
@@ -108,9 +156,17 @@ flowchart LR
 | 收不到驗證碼 | Cloudflare 的信進了垃圾郵件 | 搜尋寄件人 cloudflareaccess.com |
 | LINE 用量顯示「讀不到」 | Pages 上的 `LINE_CHANNEL_ACCESS_TOKEN` 失效 | 重設 GitHub secret 後重新部署 |
 | 寄送紀錄一直是空的 | mail.yml 還沒跑過新版，或 `SEND_API_KEY` 不對 | 看 mail.yml 記錄裡有沒有「寄送紀錄寫入失敗」 |
+| 寄信按鈕是灰的、寫要先設定 | Pages 上沒有 `MAIL_DISPATCH_TOKEN` | 照〈設定 MAIL_DISPATCH_TOKEN〉 |
+| 按了寫「GitHub 拒絕了（401／403／404）」 | 權杖過期、被撤銷，或沒選到這個 repo、沒給 Actions: Read and write | 重做權杖，更新 secret，重新部署 |
+| 按了寫「後台紀錄寫不進去，沒有寄」 | Apps Script 出錯或 `SEND_API_KEY` 不對 | 看 Apps Script 的執行紀錄；這時候可以到 GitHub Actions 頁手動 Run workflow |
+| 菜單熱度沒有 7 天變化 | 「菜單紀錄」還不滿 7 天 | 等；每天打開一次這頁就會多一筆 |
 
 ## 之後可以加
 
-- **回饋**頁：每期留言全文、「想追」合併計數（例如 5 人想要志祺七七）。
-- **菜單熱度**：每個項目幾人追、沒人追的、最近都沒新內容的（`data/latest/follow.json` 的 `active` 已經有人數）。
-- **寄測試信給我**、**補寄失敗的人**按鈕：需要一組只能觸發 mail.yml 的 GitHub 權杖（fine-grained，Actions: write）。
+- 菜單熱度加「最近都沒新內容的」項目（`data/latest/follow.json`）。
+- 回饋頁標記「已讀／已處理」。
+
+## 本機測試
+
+- `node tool/test_code_gs.js`：Code.gs 的 LINE 流程和後台 v2（回饋、菜單快照一天一筆、寄信紀錄、沒帶 key 一律拒絕）。
+- 後台 v2 上線前也用真的 RSA 簽章在本機跑過 Pages Function：沒登入、偽造簽章、別人的 Email、別的 AUD、過期、沒設定，六個 GET 和寄信 POST 全部 403；補寄沒輸入「補寄」、期數不是今天、沒帶 X-Admin 都被拒絕；後台紀錄寫不進去時不會觸發 GitHub。

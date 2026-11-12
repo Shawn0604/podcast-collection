@@ -53,8 +53,9 @@
 | `LINE_CHANNEL_SECRET` | 驗證 LINE 送來的訊息是真的 | site.yml → Cloudflare |
 | `LINE_CHANNEL_ACCESS_TOKEN` | 推 LINE 訊息、回覆、設定圖文選單、後台讀推播用量 | mail.yml、site.yml、line-richmenu.yml |
 | `ACCESS_TEAM`、`ACCESS_AUD` | 後台 API 驗證 Cloudflare Access 簽章用（團隊網域、應用程式 AUD）；可另設 `ADMIN_EMAILS` | site.yml → Cloudflare |
+| `MAIL_DISPATCH_TOKEN` | 後台「寄測試信」「補寄」按鈕觸發 mail.yml 用；fine-grained、只有這個 repo 的 Actions: Read and write（見 [admin.md](admin.md)） | site.yml → Cloudflare |
 
-**Cloudflare Pages secrets**（不用手動設）：`LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN`、`SEND_API_KEY`、`ACCESS_TEAM`、`ACCESS_AUD`，site.yml 每次部署時從 GitHub secrets 寫入。
+**Cloudflare Pages secrets**（不用手動設）：`LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN`、`SEND_API_KEY`、`ACCESS_TEAM`、`ACCESS_AUD`、`MAIL_DISPATCH_TOKEN`（有設才寫），site.yml 每次部署時從 GitHub secrets 寫入。
 
 **Apps Script 指令碼屬性**：`SEND_API_KEY`（同上）、`GITHUB_TOKEN`（讀私人 repo，舊網頁版備援用，2027-11-07 到期）；`SHEET_ID`、`WEB_URL` 程式自己寫入。
 

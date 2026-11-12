@@ -584,7 +584,10 @@ function doPost(e) {
       case 'adminOverview':
       case 'adminList':
       case 'adminDetail':
-      case 'adminAction': {
+      case 'adminAction':
+      case 'adminFeedback':
+      case 'adminMenu':
+      case 'adminLog': {
         const key = props().getProperty('SEND_API_KEY');
         if (!key || p.key !== key) return out({ ok: false, error: 'unauthorized' });
         const res = (() => {
@@ -598,6 +601,9 @@ function doPost(e) {
           if (p.api === 'adminList') return adminList();
           if (p.api === 'adminDetail') return adminDetail(p.id);
           if (p.api === 'adminAction') return adminAction(p.id, p.act, p.who);
+          if (p.api === 'adminFeedback') return adminFeedback();
+          if (p.api === 'adminMenu') return adminMenu();
+          if (p.api === 'adminLog') return adminLog(p.who, p.act, p.note);
           if (p.api === 'lineFollow') { const r = lineFollow(p.userId); if (r.token) r.manage = manageUrl(r.token); delete r.token; return r; }
           return p.api === 'subscribers' ? apiSubscribers() : apiSent(p);
         })();
@@ -733,6 +739,62 @@ function adminAction(id, act, who) {
     }
     return { ok: false, msg: '不認得的動作。' };
   } finally { lock.releaseLock(); }
+}
+
+// ===== 後台 v2：回饋、菜單熱度、寄信按鈕的紀錄 =====
+// 讀者在後台用閱讀碼（id）代表；name 是 Email 或 LINE 名稱，給管理者看是誰。找不到訂閱列（已刪除）的就空白
+function readerIndex() {
+  const m = {};
+  rows().forEach(r => { if (r.token) m[String(r.email).trim().toLowerCase()] = { id: viewId(r.token), name: isLineOnly(r) ? String(r.line_name || 'LINE 讀者') : String(r.email), channel: channelOf(r) }; });
+  return m;
+}
+const tableOf = (name, cols, max) => {
+  const sh = sheet().getParent().getSheetByName(name);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const n = Math.min(max, sh.getLastRow() - 1);
+  return sh.getRange(sh.getLastRow() - n + 1, 1, n, cols).getValues();
+};
+const timeOf = v => v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd HH:mm') : String(v || '');
+// 每期評分與留言、想追全文（各取最近 2000 筆，新的在前）。篩選在畫面上做
+function adminFeedback() {
+  const idx = readerIndex(), who = e => idx[String(e).trim().toLowerCase()] || { id: '', name: '', channel: '' };
+  const ratings = tableOf(RATINGS, 5, 2000).map(v => {
+    const w = who(v[2]);
+    return { time: timeOf(v[0]), date: cellDate(v[1]), v: String(v[3] || ''), text: String(v[4] || ''), id: w.id, name: w.name, channel: w.channel };
+  }).filter(x => x.date).reverse();
+  const wishes = tableOf('想追', 3, 2000).map(v => {
+    const w = who(v[1]);
+    return { time: timeOf(v[0]), date: dayOf(v[0]), text: String(v[2] || ''), id: w.id, name: w.name, channel: w.channel };
+  }).filter(x => x.text.trim()).reverse();
+  return { ok: true, ratings, wishes };
+}
+// 菜單熱度：每個 key 有幾位有效訂閱者勾，分 只用 Email／只用 LINE／兩者。
+// 寄送紀錄只有總數、沒有每個項目，所以趨勢靠快照：每天第一次打開時把今天的數字存到「菜單紀錄」（一天一列）
+const MENULOG = '菜單紀錄';
+function adminMenu() {
+  const counts = {}, act = rows().filter(r => r.token && r.status === 'active');
+  act.forEach(r => {
+    const c = channelOf(r), i = c === 'email' ? 0 : c === 'line' ? 1 : 2;
+    r.keys.forEach(k => { const x = counts[k] = counts[k] || [0, 0, 0]; x[i]++; });
+  });
+  const today = dayOf(new Date());
+  const s = logSheet(MENULOG, ['date', 'counts']);
+  let hist = tableOf(MENULOG, 2, 400).map(v => ({ date: cellDate(v[0]).replace(/^'/, ''), counts: (() => { try { return JSON.parse(String(v[1] || '{}')); } catch (e) { return {}; } })() }));
+  if (!hist.length || hist[hist.length - 1].date !== today) {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try { s.appendRow(["'" + today, JSON.stringify(counts)]); } finally { lock.releaseLock(); }
+    hist.push({ date: today, counts });
+  }
+  // 趨勢只要總數，省流量
+  hist = hist.slice(-120).map(h => { const t = {}; Object.keys(h.counts).forEach(k => t[k] = [].concat(h.counts[k]).reduce((a, b) => a + (Number(b) || 0), 0)); return { date: h.date, total: t }; });
+  return { ok: true, today, active: act.length, counts, history: hist };
+}
+// 後台的寄信按鈕（測試信、補寄）由 Pages Function 觸發 GitHub；觸發前先記在這裡，記不進去就不寄
+function adminLog(who, act, note) {
+  if (['mail-test', 'mail-live'].indexOf(String(act)) < 0) return { ok: false, msg: '不認得的紀錄。' };
+  audit(who, String(act), '', String(note || '').slice(0, 300));
+  return { ok: true };
 }
 
 function apiSubscribers() {

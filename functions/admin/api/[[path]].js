@@ -6,6 +6,7 @@
 // 少了 ACCESS_TEAM／ACCESS_AUD 或簽章不對，一律 403。
 // Pages secrets（.github/workflows/site.yml 從 GitHub secrets 寫入）：
 //   SEND_API_KEY、LINE_CHANNEL_ACCESS_TOKEN、ACCESS_TEAM（xxx.cloudflareaccess.com）、ACCESS_AUD、ADMIN_EMAILS（逗號分隔，可不設）
+//   MAIL_DISPATCH_TOKEN（GitHub fine-grained 權杖，只對這個 repo 有 Actions: Read and write；後台的「寄測試信」「補寄」按鈕用。沒設就不能按）
 const APP = 'https://script.google.com/macros/s/AKfycbxTsUMnYHOME-Hmdyazlp69g_C6c6VKM9w4_33kM7fLwqrJSJa41Gm8iqyW8MugeEwP/exec';
 const DEFAULT_ADMINS = 'shawn901011@gmail.com';
 
@@ -51,6 +52,41 @@ async function lineQuota(env) {
     return { limit: q.type === 'limited' ? q.value : null, used: c.totalUsage || 0 };
   } catch (e) { return null; }
 }
+// ===== 寄信按鈕：觸發 .github/workflows/mail.yml（workflow_dispatch）=====
+const REPO = 'Shawn0604/podcast-collection';
+const ISSUE_RE = /^(issues\/\d{4}-\d{2}-\d{2}|test\/[A-Za-z0-9._-]{1,60})$/;
+const taipeiToday = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+const gh = (env, path, init) => fetch('https://api.github.com/repos/' + REPO + path, Object.assign({}, init, {
+  headers: { Authorization: 'Bearer ' + env.MAIL_DISPATCH_TOKEN, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'fiveminute-admin' },
+}));
+async function mailRuns(env) {
+  if (!env.MAIL_DISPATCH_TOKEN) return { ok: true, ready: false, runs: [] };
+  const r = await gh(env, '/actions/workflows/mail.yml/runs?per_page=8');
+  if (!r.ok) return { ok: true, ready: true, error: 'GitHub ' + r.status, runs: [] };
+  const j = await r.json();
+  return { ok: true, ready: true, runs: (j.workflow_runs || []).map(x => ({ id: x.id, event: x.event, status: x.status, conclusion: x.conclusion, created: x.created_at, url: x.html_url, title: x.display_title })) };
+}
+// b = { mode: 'test' | 'live', issue?, confirm? }
+// test：只寄給 ADMIN，可以選任何一期。live：只能寄今天這期（send_mail.js 也會擋），只寄給今天還沒收到的人，要輸入「補寄」
+async function dispatchMail(env, who, b) {
+  if (!env.MAIL_DISPATCH_TOKEN) return json({ ok: false, msg: '還沒設定 MAIL_DISPATCH_TOKEN，見 docs/admin.md。' }, 400);
+  const mode = b.mode === 'live' ? 'live' : b.mode === 'test' ? 'test' : '';
+  if (!mode) return json({ ok: false, msg: '不認得的模式。' }, 400);
+  const issue = String(b.issue || '');
+  if (issue && !ISSUE_RE.test(issue)) return json({ ok: false, msg: '期數格式不對。' }, 400);
+  if (mode === 'live') {
+    if (b.confirm !== '補寄') return json({ ok: false, msg: '正式寄送要輸入「補寄」確認。' }, 400);
+    if (issue && issue !== 'issues/' + taipeiToday()) return json({ ok: false, msg: '正式寄送只能寄今天這期。' }, 400);
+  }
+  const note = (mode === 'live' ? '補寄 ' : '測試信 ') + (issue || 'issues/' + taipeiToday());
+  // 先寫後台紀錄；寫不進去就不觸發（正式寄送一定要留紀錄）
+  const log = await app(env, { api: 'adminLog', who, act: 'mail-' + mode, note }).catch(() => null);
+  if (!log || !log.ok) return json({ ok: false, msg: '後台紀錄寫不進去，沒有寄。' }, 502);
+  const r = await gh(env, '/actions/workflows/mail.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { mode, issue: mode === 'live' ? '' : issue } }) });
+  if (r.status !== 204) return json({ ok: false, msg: 'GitHub 拒絕了（' + r.status + '）。權杖可能過期或權限不對。' }, 502);
+  return json({ ok: true, msg: mode === 'live' ? '已開始補寄，約 1–3 分鐘。' : '測試信已排上，約 1–2 分鐘寄到。' });
+}
+
 const json = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
 export async function onRequest({ request, env, params }) {
@@ -69,13 +105,17 @@ export async function onRequest({ request, env, params }) {
     }
     if (path === 'subscribers') return json(await app(env, { api: 'adminList' }));
     if (path === 'subscriber') return json(await app(env, { api: 'adminDetail', id: url.searchParams.get('id') || '' }));
+    if (path === 'feedback') return json(await app(env, { api: 'adminFeedback' }));
+    if (path === 'menu') return json(await app(env, { api: 'adminMenu' }));
+    if (path === 'runs') return json(await mailRuns(env));
     return json({ ok: false, msg: 'not found' }, 404);
   }
-  if (request.method === 'POST' && path === 'action') {
+  if (request.method === 'POST' && (path === 'action' || path === 'mail')) {
     // 自訂標頭：別的網站沒辦法替你送出（瀏覽器會先問，這裡不允許跨站）
     if (request.headers.get('X-Admin') !== '1') return json({ ok: false, msg: 'bad request' }, 400);
     let b = {};
     try { b = await request.json(); } catch (e) { return json({ ok: false, msg: 'bad json' }, 400); }
+    if (path === 'mail') return dispatchMail(env, who, b);
     if (!['link', 'stop', 'resume', 'delete'].includes(b.act)) return json({ ok: false, msg: '不認得的動作。' }, 400);
     return json(await app(env, { api: 'adminAction', id: String(b.id || ''), act: b.act, who }));
   }

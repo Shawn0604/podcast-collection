@@ -57,6 +57,7 @@ jobs:
           LINE_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
       # LINE webhook（functions/line/webhook.js）和後台 API（functions/admin/api）要用的金鑰寫進 Cloudflare Pages。沒設 LINE secret 就跳過
       # 後台：ACCESS_TEAM（例如 xxx.cloudflareaccess.com）、ACCESS_AUD（Access 應用程式的 AUD）、ADMIN_EMAILS（可不設）。沒設就不寫，後台 API 一律拒絕
+      # MAIL_DISPATCH_TOKEN（可不設）：後台「寄測試信」「補寄」按鈕觸發 mail.yml 用，GitHub fine-grained 權杖、只給這個 repo 的 Actions: Read and write
       - name: Pages secrets for LINE webhook
         if: ${{ env.HAS_LINE == 'yes' }}
         env:
@@ -68,8 +69,9 @@ jobs:
           ACCESS_TEAM: ${{ secrets.ACCESS_TEAM }}
           ACCESS_AUD: ${{ secrets.ACCESS_AUD }}
           ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+          MAIL_DISPATCH_TOKEN: ${{ secrets.MAIL_DISPATCH_TOKEN }}
         run: |
-          node -e 'const e=process.env,o={LINE_CHANNEL_SECRET:e.LINE_CHANNEL_SECRET,LINE_CHANNEL_ACCESS_TOKEN:e.LINE_CHANNEL_ACCESS_TOKEN,SEND_API_KEY:e.SEND_API_KEY};for(const k of ["ACCESS_TEAM","ACCESS_AUD","ADMIN_EMAILS"])if(e[k])o[k]=e[k];require("fs").writeFileSync("/tmp/line-secrets.json",JSON.stringify(o))'
+          node -e 'const e=process.env,o={LINE_CHANNEL_SECRET:e.LINE_CHANNEL_SECRET,LINE_CHANNEL_ACCESS_TOKEN:e.LINE_CHANNEL_ACCESS_TOKEN,SEND_API_KEY:e.SEND_API_KEY};for(const k of ["ACCESS_TEAM","ACCESS_AUD","ADMIN_EMAILS","MAIL_DISPATCH_TOKEN"])if(e[k])o[k]=e[k];require("fs").writeFileSync("/tmp/line-secrets.json",JSON.stringify(o))'
           npx -y wrangler@3 pages secret bulk /tmp/line-secrets.json --project-name=fiveminute
           rm -f /tmp/line-secrets.json
       - name: Deploy to Cloudflare Pages

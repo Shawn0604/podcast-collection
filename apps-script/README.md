@@ -18,7 +18,7 @@ flowchart LR
     W["網站 index.html"] -->|"page、subscribe、manageLink、savePrefs、<br/>unsubscribe、lineOff、lineAddEmail、comment、<br/>myIssue、loginStart、loginPoll"| D["doPost"]
     M["mail.yml<br/>send_mail.js"] -->|"key＋subscribers、sent、<br/>putIssue、runLog"| D
     L["LINE webhook<br/>（Cloudflare）"] -->|"key＋lineFollow、lineBind、lineUnbind、<br/>lineManage、lineLogin（附名稱、大頭貼）"| D
-    A["後台 API<br/>（Cloudflare）"] -->|"key＋adminOverview、adminList、<br/>adminDetail、adminAction"| D
+    A["後台 API<br/>（Cloudflare）"] -->|"key＋adminOverview、adminList、<br/>adminDetail、adminAction、<br/>adminFeedback、adminMenu、adminLog"| D
     D <--> SH[("訂閱者試算表")]
     D -->|"確認信、歡迎信"| GM["Gmail API"]
 ```

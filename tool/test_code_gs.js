@@ -14,7 +14,20 @@ const sheetObj = {
   getDataRange: () => ({ getValues: () => data.map(r => { const a = r.slice(); while (a.length < 12) a.push(''); return a; }) }),
   getRange: (r, c) => cell(r, c),
   appendRow: row => data.push(row.slice()),
-  getParent: () => ({ getSheetByName: () => null, insertSheet: () => ({ appendRow() {} }) }),
+  getParent: () => parent,
+};
+// 其他分頁（評分、想追、後台紀錄、菜單紀錄）：簡單的假試算表；個人版等沒列在這裡的照舊回 null
+const named = {};
+const fakeSheet = vals => ({
+  vals,
+  getLastRow: () => vals.length,
+  getRange: (r, c, nr, nc) => ({ getValues: () => vals.slice(r - 1, r - 1 + (nr || 1)).map(x => { const a = x.slice(c - 1, c - 1 + (nc || 1)); while (a.length < (nc || 1)) a.push(''); return a; }) }),
+  appendRow: row => vals.push(row.slice()),
+});
+const NAMED = ['評分', '想追', '後台紀錄', '菜單紀錄', '寄送紀錄'];
+const parent = {
+  getSheetByName: n => named[n] || null,
+  insertSheet: n => NAMED.includes(n) ? (named[n] = fakeSheet([])) : ({ appendRow() {} }),
 };
 const props = { SHEET_ID: 'x', SEND_API_KEY: 'k' };
 const sent = [];
@@ -69,3 +82,32 @@ subs = api.apiSubscribers().subscribers;
 assert.strictEqual(subs.filter(x => x.line === V).length, 1, 'only email row');
 assert.strictEqual(post({ api: 'lineFollow', key: 'k', userId: V }).already, true, 'bound email user');
 console.log('all line tests passed');
+
+// ===== 後台 v2 =====
+const deny = post({ api: 'adminFeedback', key: 'bad' });
+assert.strictEqual(deny.error, 'unauthorized', 'feedback needs key');
+assert.strictEqual(post({ api: 'adminMenu' }).error, 'unauthorized', 'menu needs key');
+assert.strictEqual(post({ api: 'adminLog', key: 'bad', who: 'a', act: 'mail-live' }).error, 'unauthorized', 'log needs key');
+let fb = post({ api: 'adminFeedback', key: 'k' });
+assert.ok(fb.ok && fb.ratings.length === 0 && fb.wishes.length === 0, 'empty feedback');
+named['評分'] = fakeSheet([['time', 'date', 'email', 'rating', 'comment'],
+  [new Date('2026-11-10T01:00:00Z'), '2026-11-10', 'shawn901011@gmail.com', 'up', '很好懂'],
+  [new Date('2026-11-11T01:00:00Z'), new Date('2026-11-11T04:00:00Z'), 'gone@example.com', 'down', '']]);
+named['想追'] = fakeSheet([['time', 'email', 'wish'], [new Date('2026-11-09T01:00:00Z'), 'shawn901011@gmail.com', '志祺七七、Lex Fridman'], [new Date(), 'x@y.z', '  ']]);
+fb = post({ api: 'adminFeedback', key: 'k' });
+assert.strictEqual(fb.ratings.length, 2); assert.strictEqual(fb.ratings[0].date, '2026-11-11', 'newest first, Date cell -> string');
+assert.strictEqual(fb.ratings[0].id, '', 'deleted reader has no id');
+assert.ok(/^[0-9a-f]{16}$/.test(fb.ratings[1].id) && fb.ratings[1].name === 'shawn901011@gmail.com' && fb.ratings[1].text === '很好懂');
+assert.strictEqual(fb.wishes.length, 1, 'blank wish skipped'); assert.ok(fb.wishes[0].text.includes('志祺七七'));
+assert.ok(!JSON.stringify(fb).includes('admintoken'), 'no tokens in feedback');
+let mn = post({ api: 'adminMenu', key: 'k' });
+assert.ok(mn.ok && mn.counts.markets && mn.history.length === 1, 'menu');
+const act = api.rows().filter(r => r.token && r.status === 'active');
+assert.strictEqual(mn.counts.markets.reduce((a, b) => a + b, 0), act.filter(r => r.keys.includes('markets')).length, 'markets count = active with key');
+assert.strictEqual(named['菜單紀錄'].vals.length, 2, 'snapshot written');
+post({ api: 'adminMenu', key: 'k' });
+assert.strictEqual(named['菜單紀錄'].vals.length, 2, 'one snapshot per day');
+assert.strictEqual(post({ api: 'adminLog', key: 'k', who: 'a@b', act: 'delete' }).ok, false, 'log only mail acts');
+assert.ok(post({ api: 'adminLog', key: 'k', who: 'a@b', act: 'mail-live', note: '補寄 2026-11-12' }).ok);
+assert.strictEqual(named['後台紀錄'].vals.slice(-1)[0][2], 'mail-live', 'audit row');
+console.log('all admin v2 tests passed');

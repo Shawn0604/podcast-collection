@@ -113,7 +113,7 @@ rm -rf _site && cp -r site _site && python tool/og_image.py _site && node tool/b
 
 `.github/workflows/site.yml`：main 上的 `site/`、每期內容、建站程式、`functions/`、`lib/` 一改就自動部署；也可以在 Actions → **deploy site** → Run workflow 手動部署。最後一步會列出最近幾次部署，確認正式版是哪一次。
 
-需要的 repo secrets：`CLOUDFLARE_API_TOKEN`（權限只有 Account → Cloudflare Pages → Edit，2027-11 到期要換）、`CLOUDFLARE_ACCOUNT_ID`；LINE 功能另外需要 `LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN`、`SEND_API_KEY`；後台需要 `ACCESS_TEAM`、`ACCESS_AUD`（可加 `ADMIN_EMAILS`）。這些在部署時寫進 Pages secrets。
+需要的 repo secrets：`CLOUDFLARE_API_TOKEN`（權限只有 Account → Cloudflare Pages → Edit，2027-11 到期要換）、`CLOUDFLARE_ACCOUNT_ID`；LINE 功能另外需要 `LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN`、`SEND_API_KEY`；後台需要 `ACCESS_TEAM`、`ACCESS_AUD`（可加 `ADMIN_EMAILS`；寄信按鈕要 `MAIL_DISPATCH_TOKEN`）。這些在部署時寫進 Pages secrets。
 
 ### 手動上傳（自動部署壞掉時的備案）
 
