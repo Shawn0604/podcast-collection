@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-11-12T23:37:42.682Z",
+ "fetched_at": "2026-11-13T01:49:22.615Z",
  "fred": [
   {
    "key": "fred-SP500",
@@ -238,8 +238,8 @@
    "name": "Brent 原油現貨",
    "yoy": false,
    "latest": {
-    "date": "2026-11-03",
-    "value": 107.03
+    "date": "2026-11-11",
+    "value": 92.14
    },
    "page": "https://fred.stlouisfed.org/series/DCOILBRENTEU"
   },
@@ -249,8 +249,8 @@
    "name": "WTI 原油現貨",
    "yoy": false,
    "latest": {
-    "date": "2026-11-03",
-    "value": 99.64
+    "date": "2026-11-11",
+    "value": 89.62
    },
    "page": "https://fred.stlouisfed.org/series/DCOILWTICO"
   },
