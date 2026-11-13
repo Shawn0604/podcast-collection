@@ -393,7 +393,7 @@ const ME = {
     ME.set(st.token);
     const p = { name: st.lineOnly ? (st.lineName || 'LINE 讀者') : (st.email || ''), email: st.lineOnly ? '' : (st.email || ''),
       lineName: st.lineName || '', linePic: st.linePic || '', lineOnly: !!st.lineOnly, line: !!st.line, status: st.status || '',
-      n: (st.keys || []).length, v: st.view || '' };
+      n: (st.keys || []).length, v: st.view || '', lang: st.lang || '' };
     try { localStorage.setItem('fm_p', JSON.stringify(p)); } catch (e) {}
     navMe();
   },
@@ -440,7 +440,7 @@ document.addEventListener('click', e => {
 const nextUrl = () => { const n = q.get('next') || '/'; return /^\/(?!\/)/.test(n) ? n : '/'; };
 const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
 const MARK = '<svg class="mark" viewBox="0 0 81.4 86.9" aria-hidden="true"><g transform="translate(-10.10 -4.50)"><path transform="translate(11.75 86) scale(0.1 -0.1)" d="M269 -14Q183 -14 128.0 9.5Q73 33 47.5 79.0Q22 125 24 190L176 204Q176 163 201.0 140.5Q226 118 272 118Q324 118 348.0 147.0Q372 176 372 228Q372 256 366.0 277.0Q360 298 349.0 312.5Q338 327 322.0 334.0Q306 341 285 341Q270 341 256.0 337.0Q242 333 231.0 325.0Q220 317 212.0 305.0Q204 293 200 277H36L68 661H512V527H204L186 322H190Q201 380 240.0 415.5Q279 451 349 451Q412 451 454.5 422.5Q497 394 518.5 343.0Q540 292 540 224Q540 144 509.0 91.0Q478 38 417.5 12.0Q357 -14 269 -14Z" fill="#FFFFFF"/><path d="M82 14 L72 40" fill="none" stroke="#C6F432" stroke-width="11" stroke-linecap="round"/></g></svg>';
-const FOOT = '<footer class="slab">' + MARK + '<div class="links"><a href="/">訂閱</a><a href="/?archive">過去各期</a><a href="/?me">我的訂閱</a><a href="/about">關於</a><a href="/privacy">隱私權</a><a href="mailto:fiveminute.brief@gmail.com">聯絡我們</a></div>'
+const FOOT = '<footer class="slab">' + MARK + '<div class="links"><a href="/">訂閱</a><a href="/?archive">過去各期</a><a href="/?me">我的訂閱</a><a href="/about">關於</a><a href="/privacy">隱私權</a><a href="/en/" hreflang="en" lang="en">English</a><a href="mailto:fiveminute.brief@gmail.com">聯絡我們</a></div>'
   + '<p>免費。資訊整理，不是買賣建議。想修改或取消訂閱，按右上角「登入」，或點每封信最下面的連結。<br>'
   + '我們只存你的 Email 或 LINE 帳號（名稱、大頭貼）、勾選的區塊和你給的評分，不會交給任何人。想刪除資料，寫信到 fiveminute.brief@gmail.com。</p></footer>';
 const ICON = {
@@ -627,7 +627,8 @@ const choiceHTML = (label) => '<div class="seg dglass" id="seg" hidden><button c
 async function bindChoice() {
   const [info, tg] = await Promise.all([LINEINFO, TGINFO]);
   const seg = document.getElementById('seg');
-  const hasLine = !!(info && info.basicId), tgId = tg && tg.channel ? String(tg.channel).replace(/^@/, '') : '';
+  // Telegram 頻道是英文版（一個頻道一種語言），只在英文網站 /en/ 提供
+  const hasLine = !!(info && info.basicId), tgId = '';
   if (!seg || (!hasLine && !tgId)) return;
   seg.hidden = false;
   seg.querySelector('[data-m=line]').hidden = !hasLine;
@@ -707,7 +708,8 @@ async function renderHome() {
     + faq('可以只收台股嗎？', '可以，上面把其他的關掉就好。')
     + faq('訂閱之後想改收哪些？', '按右上角「登入」：用 LINE 收的，把畫面上的 6 位數號碼傳給 LINE 上的「早上五分鐘」；用 Email 收的，輸入 Email，點信裡的連結。登入一次，網站就會記得你。也可以直接點信件最下面的「修改喜好」，或在 LINE 按選單「我的設定」。')
     + faq('這是投資建議嗎？', '不是。我們只整理資訊，要不要買賣還是你自己決定。')
-    + faq('怎麼退訂？', '每封信最下面都有「取消訂閱」，按一下就好。用 Telegram 頻道收的，退出頻道就好。')
+    + faq('怎麼退訂？', '每封信最下面都有「取消訂閱」，按一下就好。用 LINE 收的，在 LINE 傳「取消」或封鎖官方帳號。')
+    + faq('有英文版嗎？', '有，叫 <a href="/en/" lang="en">FiveMinute Daily</a>，內容和中文版同一期，翻成英文，給不讀中文的朋友。')
     + '</div></div></section>' + FOOT;
 
   const upd = dock('訂閱', () => submit(document.getElementById('email2').value ? 2 : 1), [document.getElementById('cap'), document.getElementById('cap2')]);
@@ -785,6 +787,7 @@ async function renderManage(st) {
   const valid = new Set(menu.groups.flatMap(g => g.items.map(i => i.key)));
   const proposed = (q.get('k') || '').split(',').filter(k => valid.has(k));
   const keys = proposed.length ? proposed : (st.keys || ALL);
+  const toZh = q.get('l') === 'zh' && st.lang === 'en';
   ME.save(st);
   document.title = '你的訂閱｜早上五分鐘';
   document.getElementById('navcta').style.display = 'none';
@@ -792,6 +795,7 @@ async function renderManage(st) {
   view.innerHTML = '<div class="narrow"><div class="page-h rise">'
     + (st.mode === 'confirmed' ? '<div class="banner">訂閱好了！歡迎信寄出去了，裡面有最近一期。</div>' : '')
     + (proposed.length && st.mode !== 'confirmed' ? '<div class="banner">下面已經換成你剛剛在網站上勾的，還沒存。確認沒問題就按「儲存」。</div>' : '')
+    + (toZh ? '<div class="banner">你現在收的是英文版（FiveMinute Daily），按「儲存」之後改收中文版。</div>' : '')
     + '<h1>' + (st.mode === 'confirmed' ? '要不要再調一下？' : '你的訂閱') + '</h1>'
     + whoHTML(st)
     + (st.status === 'unsubscribed' ? '<p>目前已取消訂閱，重新勾選並儲存就會恢復。</p>' : '<p>下面勾的，就是你每天在 ' + (st.lineOnly ? 'LINE' : st.line ? 'Email 和 LINE' : 'Email') + ' 會看到的內容。</p>') + '</div>'
@@ -801,9 +805,16 @@ async function renderManage(st) {
     + '<div class="row" id="saverow"><button class="btn primary" id="go">儲存</button>'
     + (st.status !== 'unsubscribed' ? '<span style="flex:1"></span><button class="btn text" id="unsub">取消訂閱</button>' : '') + '</div>'
     + '<div class="msg" id="msg"></div></div></div><div id="linecard"></div>' + emailCard(st) + refCard(st)
+    + (st.lineOnly || toZh ? '' : '<p class="center muted" style="margin-top:22px;font-size:14px">想改收英文版？<a href="/en/?t=' + encodeURIComponent(st.token) + '&l=en" lang="en">FiveMinute Daily（English）→</a></p>')
     + '<p class="center muted" style="margin-top:22px;font-size:14px">這台裝置已經記得你，網站每一頁都會顯示你的版本。不是你？<a href="#" data-logout>在這台裝置登出</a></p></div>' + FOOT;
   const go = document.getElementById('go');
-  const save = async () => { const r = await run({ api: 'savePrefs', token: st.token, keys: picked(), wish: document.getElementById('wish').value }, go, document.getElementById('msg')); if (r && r.ok && q.get('k')) history.replaceState(null, '', '?t=' + encodeURIComponent(st.token)); return r; };
+  const save = async () => {
+    const body = { api: 'savePrefs', token: st.token, keys: picked(), wish: document.getElementById('wish').value };
+    if (toZh) body.lang = 'zh';
+    const r = await run(body, go, document.getElementById('msg'));
+    if (r && r.ok && (q.get('k') || q.get('l'))) history.replaceState(null, '', '?t=' + encodeURIComponent(st.token));
+    return r;
+  };
   bindRefCard(st);
   bindEmailCard(st);
   lineCard(st);
@@ -1128,6 +1139,7 @@ function renderPrivacy() {
   const st = await api(body);
   if (!st.ok) return renderError(st.msg);
   if (st.mode === 'invalid') return renderInvalid();
+  if (st.lang === 'en' && q.get('l') !== 'zh') { ME.save(st); return location.replace('/en/' + location.search); }
   if (st.mode === 'rated') return renderRated(st);
   // 確認或評分只做一次：把網址換成修改喜好的網址，重新整理就不會再送一次
   if (q.get('confirm') || q.get('rate')) history.replaceState(null, '', '?t=' + encodeURIComponent(st.token));

@@ -1,0 +1,585 @@
+<!doctype html>
+<!-- FiveMinute Daily（英文版）：訂閱、確認、設定、評分、登入、隱私權（Cloudflare Pages /en/）。
+     和中文網站（site/index.html）共用 Apps Script 的 doPost API，每次呼叫都帶 lang:'en'，回覆和信件就是英文。
+     外觀照英文每期頁（tool/en-page.html）：墨綠刊頭、白卡片，萊姆只放在墨綠上。
+     英文讀者只用 Email（Telegram 頻道是大家同一份）；LINE 一律中文，所以這裡不提供 LINE 訂閱。
+     登入記在同一個 localStorage（fm_t、fm_p），中英文網站互相認得。 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FiveMinute Daily | Markets, chips and AI from Taipei, in five minutes</title>
+<meta name="description" content="A free weekday email from Taipei: US and Taiwan stocks, rates, chips and AI, in plain English, with a line on whether each story is worth clicking.">
+<link rel="canonical" href="https://fiveminute-5hu.pages.dev/en/">
+<link rel="alternate" hreflang="zh-Hant" href="https://fiveminute-5hu.pages.dev/">
+<link rel="alternate" hreflang="en" href="https://fiveminute-5hu.pages.dev/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FiveMinute Daily">
+<meta property="og:title" content="FiveMinute Daily">
+<meta property="og:description" content="A free weekday email from Taipei: US and Taiwan stocks, rates, chips and AI, in plain English.">
+<meta property="og:url" content="https://fiveminute-5hu.pages.dev/en/">
+<meta property="og:image" content="https://fiveminute-5hu.pages.dev/icons/social-green-1024.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">
+<meta name="theme-color" content="#0F3D2E">
+<style>
+  :root { --ink:#0F3D2E; --lime:#C6F432; --bg:#F2F5EF; --line:#DCE5DF; --muted:#3E5A4F; --text:#1F2328; --hi:#367C10; --bad:#B42318; }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans TC', sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  a { color:inherit; }
+  h1, h2, h3 { line-height:1.2; letter-spacing:-.2px; }
+  header { background:var(--ink); color:#fff; }
+  .bar { max-width:880px; margin:0 auto; padding:12px 16px; display:flex; align-items:center; gap:8px; }
+  .bar .logo { display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:800; font-size:17px; white-space:nowrap; }
+  .bar img { width:32px; height:32px; border-radius:8px; display:block; }
+  .bar .sp { flex:1; }
+  .bar a.tab { font-size:14px; font-weight:600; color:rgba(255,255,255,.82); text-decoration:none; padding:6px 10px; border-radius:999px; white-space:nowrap; }
+  .bar a.tab:hover { background:rgba(255,255,255,.1); }
+  .bar a.cta { font-size:14px; font-weight:800; color:var(--ink); background:var(--lime); text-decoration:none; border-radius:999px; padding:6px 14px; white-space:nowrap; }
+  @media (max-width:520px) { .bar a.hide-s { display:none; } .bar .logo span { font-size:15px; } }
+  /* 手機上刊名只留 logo，右邊三個按鈕才放得下 */
+  @media (max-width:440px) { .bar .logo span { display:none; } .bar { gap:4px; } }
+  main { max-width:880px; margin:0 auto; padding:0 16px 40px; }
+
+  .hero { background:var(--ink); color:#fff; border-radius:24px; padding:40px 28px; margin-top:20px; display:grid; grid-template-columns:1.15fr .85fr; gap:28px; align-items:start; }
+  @media (max-width:820px) { .hero { grid-template-columns:1fr; padding:30px 18px; } }
+  .hero h1 { font-size:clamp(30px, 5vw, 44px); margin:10px 0 14px; color:#fff; }
+  .hero h1 em { font-style:normal; color:var(--lime); }
+  .hero .lead { color:rgba(255,255,255,.8); margin:0 0 20px; font-size:17px; }
+  .eyebrow { display:inline-block; font-size:13px; font-weight:700; color:rgba(255,255,255,.85); padding:4px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.2); }
+  .trust { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:14px; color:rgba(255,255,255,.75); font-size:14px; }
+  .trust span::before { content:'✓ '; color:var(--lime); font-weight:800; }
+  .hint { font-size:14px; color:rgba(255,255,255,.65); margin:12px 0 0; }
+  .hint a { color:#fff; font-weight:700; }
+
+  .seg { display:inline-flex; gap:4px; padding:4px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); margin-bottom:12px; }
+  .seg[hidden] { display:none; }
+  .seg button { border:0; background:transparent; color:#fff; font:inherit; font-size:14px; font-weight:700; padding:7px 16px; border-radius:999px; cursor:pointer; opacity:.75; }
+  .seg button.on { background:#fff; color:var(--ink); opacity:1; }
+  .capture { display:flex; gap:8px; padding:5px; border-radius:999px; background:#fff; border:1px solid var(--line); max-width:520px; }
+  .hero .capture { border-color:transparent; }
+  .capture input { flex:1; min-width:0; border:0; background:transparent; font:inherit; font-size:16px; color:var(--text); padding:9px 12px; outline:none; }
+  .capture.shake { animation:shake .4s; }
+  @keyframes shake { 20%,60% { transform:translateX(-6px); } 40%,80% { transform:translateX(6px); } }
+  @media (max-width:420px) { .capture { flex-direction:column; border-radius:18px; } .capture .btn { width:100%; } }
+  .tgpane { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); border-radius:18px; padding:16px; max-width:520px; }
+  .tgpane[hidden] { display:none; }
+  .tgpane p { margin:0 0 12px; font-size:15px; }
+  .tgpane small { display:block; margin-top:10px; font-size:13px; opacity:.75; }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; font:inherit; font-weight:700; font-size:15px; border:0; cursor:pointer; text-decoration:none; border-radius:999px; padding:11px 20px; white-space:nowrap; }
+  .btn:disabled { opacity:.6; cursor:default; }
+  .btn.primary { background:var(--ink); color:#fff; }
+  .btn.lime { background:var(--lime); color:var(--ink); }
+  .btn.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  .btn.small { padding:7px 14px; font-size:14px; }
+  .btn.text { background:none; color:var(--muted); padding:8px 4px; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+  .btn.tg { background:#229ED9; color:#fff; }
+
+  .today { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); border-radius:18px; padding:18px; }
+  .today .meta { display:flex; justify-content:space-between; gap:8px; font-size:13px; color:rgba(255,255,255,.65); font-weight:600; }
+  .pill { font-size:12px; font-weight:800; padding:1px 9px; border-radius:999px; color:var(--lime); border:1px solid rgba(198,244,50,.35); }
+  .today h3 { font-size:19px; margin:12px 0 10px; color:#fff; }
+  .today ol { margin:0 0 12px; padding-left:20px; font-size:15px; color:rgba(255,255,255,.88); }
+  .today li { margin-bottom:8px; }
+  .today li::marker { color:var(--lime); font-weight:800; }
+  .today a { color:#fff; font-weight:700; text-decoration:none; font-size:14px; }
+
+  section { padding:40px 0 0; }
+  .sec-h { text-align:center; max-width:560px; margin:0 auto 20px; }
+  .sec-h h2 { font-size:clamp(24px, 4vw, 32px); margin:0 0 6px; color:var(--ink); }
+  .sec-h p { margin:0; color:var(--muted); }
+  .cards { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; }
+  @media (max-width:720px) { .cards { grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:18px; padding:20px; }
+  .card b { display:block; font-size:17px; color:var(--ink); margin-bottom:4px; }
+  .card span { color:var(--muted); font-size:15px; }
+  .times { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:12px; }
+  .times div { background:var(--bg); border-radius:12px; padding:10px; text-align:center; font-size:13px; color:var(--muted); }
+  .times b { display:block; font-size:18px; color:var(--ink); }
+  @media (max-width:420px) { .times { grid-template-columns:1fr; } }
+
+  .panel { background:#fff; border:1px solid var(--line); border-radius:20px; padding:6px; }
+  .grp { padding:16px 14px; border-top:1px solid var(--line); }
+  .grp:first-child { border-top:0; }
+  .grp-h { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; margin-bottom:10px; }
+  .grp-h b { font-size:17px; color:var(--ink); }
+  .grp-h span { color:var(--muted); font-size:14px; }
+  .count { color:var(--hi) !important; font-weight:800; }
+  details.grp > summary { list-style:none; cursor:pointer; position:relative; padding-right:30px; }
+  details.grp > summary::-webkit-details-marker { display:none; }
+  details.grp > summary .grp-h { margin-bottom:0; }
+  details.grp > summary::after { content:'+'; position:absolute; right:4px; top:-4px; font-size:22px; color:var(--muted); transition:transform .2s; }
+  details.grp[open] > summary::after { transform:rotate(45deg); }
+  details.grp[open] > summary { margin-bottom:10px; }
+  .fixed { display:flex; gap:10px; align-items:center; padding:10px 14px; border-radius:14px; margin-bottom:10px; font-size:14px; background:var(--ink); color:rgba(255,255,255,.85); }
+  .fixed b { color:#fff; }
+  .fixed .badge { font-size:12px; font-weight:800; color:var(--lime); border:1px solid rgba(198,244,50,.4); padding:1px 8px; border-radius:999px; flex:none; }
+  .tiles { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; }
+  @media (max-width:640px) { .tiles { grid-template-columns:1fr; } }
+  .opt { display:flex; gap:12px; align-items:center; padding:12px 14px; border-radius:14px; cursor:pointer; border:1px solid var(--line); background:#fff; }
+  .opt.on { border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
+  .opt div { flex:1; min-width:0; }
+  .opt b { display:block; font-size:15px; color:var(--ink); }
+  .opt div span { display:block; color:var(--muted); font-size:13px; line-height:1.45; }
+  .sw { appearance:none; -webkit-appearance:none; flex:none; width:46px; height:28px; border-radius:999px; background:#C9D3CD; position:relative; cursor:pointer; margin:0; transition:background .2s; }
+  .sw::after { content:''; position:absolute; top:2px; left:2px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.18); transition:transform .2s; }
+  .sw:checked { background:var(--ink); }
+  .sw:checked::after { transform:translateX(18px); }
+  .sw:focus-visible, .chip:has(input:focus-visible), input[type=radio]:focus-visible { outline:2px solid var(--hi); outline-offset:2px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { position:relative; display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:999px; cursor:pointer; font-size:14px; font-weight:600; border:1px solid var(--line); background:#fff; user-select:none; }
+  .chip input { position:absolute; opacity:0; pointer-events:none; }
+  .chip::before { content:'+'; font-weight:800; color:var(--muted); }
+  .chip.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .chip.on::before { content:'✓'; color:var(--lime); }
+  .finish { padding:16px 14px; border-top:1px solid var(--line); }
+  .field { display:block; font-weight:700; margin:0 0 8px; font-size:15px; color:var(--ink); }
+  textarea { width:100%; padding:12px 14px; font:inherit; font-size:16px; border-radius:14px; border:1px solid var(--line); background:#fff; resize:vertical; color:var(--text); }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:14px; }
+
+  .msg { margin-top:12px; padding:10px 14px; border-radius:12px; font-size:15px; display:none; font-weight:600; }
+  .msg.ok { display:block; background:#E7F1E3; color:var(--ink); }
+  .msg.err { display:block; background:#FDECEA; color:var(--bad); }
+  .hero .msg.ok { background:rgba(198,244,50,.14); color:#fff; }
+  .hero .msg.err { background:rgba(255,120,100,.18); color:#ffd2cb; }
+  .toast { position:fixed; left:50%; top:70px; transform:translate(-50%, -16px); opacity:0; z-index:40; padding:10px 18px; border-radius:999px; font-weight:700; font-size:15px; max-width:calc(100vw - 32px); text-align:center; transition:opacity .25s, transform .25s; pointer-events:none; background:rgba(15,61,46,.94); color:#fff; }
+  .toast.show { opacity:1; transform:translate(-50%, 0); }
+  .dock { position:fixed; left:50%; bottom:max(14px, env(safe-area-inset-bottom)); transform:translate(-50%, 160%); z-index:30; display:flex; align-items:center; gap:12px; padding:6px 6px 6px 18px; border-radius:999px; white-space:nowrap; background:rgba(15,61,46,.94); color:#fff; box-shadow:0 12px 30px rgba(15,61,46,.3); transition:transform .35s; }
+  .dock.show { transform:translate(-50%, 0); }
+  .dock .n { font-size:14px; color:rgba(255,255,255,.8); }
+  .dock .n b { color:#fff; }
+
+  .faq { background:#fff; border:1px solid var(--line); border-radius:20px; }
+  .faq details { padding:2px 18px; border-top:1px solid var(--line); }
+  .faq details:first-child { border-top:0; }
+  .faq summary { list-style:none; cursor:pointer; font-weight:700; padding:14px 26px 14px 0; position:relative; color:var(--ink); }
+  .faq summary::-webkit-details-marker { display:none; }
+  .faq summary::after { content:'+'; position:absolute; right:0; top:9px; font-size:22px; font-weight:400; color:var(--muted); }
+  .faq details[open] summary::after { content:'–'; }
+  .faq p { margin:0 0 14px; color:var(--muted); }
+
+  .page-h { padding:32px 0 16px; }
+  .page-h h1 { font-size:clamp(28px, 5vw, 38px); margin:0 0 8px; color:var(--ink); }
+  .page-h p { margin:0; color:var(--muted); }
+  .banner { padding:12px 16px; margin-bottom:14px; border-radius:14px; background:var(--ink); color:#fff; font-weight:700; }
+  .banner::before { content:'✓ '; color:var(--lime); }
+  .banner.info::before { content:''; }
+  .who { color:var(--muted); margin-top:6px; }
+  .who b { color:var(--ink); }
+  .box { background:#fff; border:1px solid var(--line); border-radius:20px; padding:20px; margin-top:14px; }
+  .box h3 { margin:0 0 6px; font-size:18px; color:var(--ink); }
+  .box p { margin:0 0 12px; color:var(--muted); }
+  .langs { display:flex; flex-direction:column; gap:8px; }
+  .langs label { display:flex; gap:10px; align-items:flex-start; padding:12px 14px; border:1px solid var(--line); border-radius:14px; cursor:pointer; }
+  .langs label.on { border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
+  .langs input { margin-top:5px; accent-color:var(--ink); }
+  .langs b { display:block; color:var(--ink); }
+  .langs span { font-size:14px; color:var(--muted); }
+  .refbox { background:var(--ink); color:#fff; border-radius:20px; padding:22px; margin-top:14px; }
+  .refbox h3 { margin:0 0 6px; color:#fff; }
+  .refbox p { margin:0 0 12px; color:rgba(255,255,255,.8); }
+  .center { text-align:center; }
+  .muted { color:var(--muted); }
+  .sk { border-radius:8px; height:14px; margin:10px 0; background:linear-gradient(90deg, #E3EAE5 25%, #F2F5EF 50%, #E3EAE5 75%); background-size:200% 100%; animation:sk 1.4s infinite linear; }
+  .hero .sk { background:linear-gradient(90deg, rgba(255,255,255,.08) 25%, rgba(255,255,255,.18) 50%, rgba(255,255,255,.08) 75%); background-size:200% 100%; }
+  @keyframes sk { to { background-position:-200% 0; } }
+  footer { max-width:880px; margin:0 auto; padding:28px 16px 100px; font-size:13px; color:var(--muted); text-align:center; }
+  footer .links { display:flex; flex-wrap:wrap; gap:6px 18px; justify-content:center; margin-bottom:10px; font-weight:700; font-size:14px; }
+  footer .links a { color:var(--ink); text-decoration:none; }
+  footer p { margin:0 auto; max-width:40em; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="logo" href="/en/"><img src="/icons/android-chrome-192.png" alt=""><span>FiveMinute Daily</span></a>
+  <span class="sp"></span>
+  <a class="tab hide-s" href="/en/issues/">Past issues</a>
+  <a class="tab" href="/en/?me" id="navme">Sign in</a>
+  <a class="tab" href="/" hreflang="zh-Hant" lang="zh-Hant">中文</a>
+  <a class="cta" href="/en/#start" id="navcta">Subscribe</a>
+</div></header>
+<main id="view"><div style="padding:60px 0"><div class="sk" style="width:40%"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<footer>
+  <div class="links"><a href="/en/">Subscribe</a><a href="/en/issues/">Past issues</a><a href="/en/?me">Sign in</a><a href="/en/?privacy">Privacy</a><a href="/" hreflang="zh-Hant" lang="zh-Hant">中文版</a><a href="mailto:fiveminute.brief@gmail.com">Contact</a></div>
+  <p>Free. For information only, not investment advice. FiveMinute Daily is the English edition of 早上五分鐘, a small independent project in Taipei.</p>
+</footer>
+<noscript><main><p>Please turn on JavaScript to subscribe.</p></main></noscript>
+
+<script>
+const APP = 'https://script.google.com/macros/s/AKfycbxTsUMnYHOME-Hmdyazlp69g_C6c6VKM9w4_33kM7fLwqrJSJa41Gm8iqyW8MugeEwP/exec';
+const MENU = fetch('/menu.json', { cache: 'no-cache' }).then(r => r.json());
+const TGINFO = fetch('/telegram.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+const q = new URLSearchParams(location.search);
+const view = document.getElementById('view');
+const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const name = (it) => it.en || it.label;
+const desc = (it) => it.en_desc || it.desc || '';
+let CORE = ['markets', 'macro', 'tw', 'ai', 'podcasts', 'calendar'];
+
+// 推薦碼（/en/?ref=xxxxxxxx），和中文網站共用同一個記錄
+const REF_RE = /^[0-9a-f]{8}$/;
+const REF = (() => {
+  const v = REF_RE.test(q.get('ref') || '') ? q.get('ref') : '';
+  try { if (v) localStorage.setItem('fm_ref', v); const s = localStorage.getItem('fm_ref') || ''; return REF_RE.test(s) ? s : ''; } catch (e) { return v; }
+})();
+
+// 這台裝置認得的讀者（和中文網站同一組 fm_t、fm_p）
+const ME = {
+  get() { try { const t = localStorage.getItem('fm_t') || ''; return /^[\w-]{8,}$/.test(t) ? t : ''; } catch (e) { return ''; } },
+  prof() { try { const p = JSON.parse(localStorage.getItem('fm_p') || 'null'); return p && typeof p === 'object' ? p : null; } catch (e) { return null; } },
+  save(st) {
+    if (!st || !st.token) return;
+    try {
+      localStorage.setItem('fm_t', st.token);
+      localStorage.setItem('fm_p', JSON.stringify({ name: st.lineOnly ? (st.lineName || 'LINE') : (st.email || ''), email: st.lineOnly ? '' : (st.email || ''),
+        lineName: st.lineName || '', linePic: st.linePic || '', lineOnly: !!st.lineOnly, line: !!st.line, status: st.status || '', n: (st.keys || []).length, v: st.view || '', lang: st.lang || '' }));
+    } catch (e) {}
+    nav();
+  },
+  clear() { try { localStorage.removeItem('fm_t'); localStorage.removeItem('fm_p'); } catch (e) {} nav(); },
+};
+function nav() {
+  const a = document.getElementById('navme'), c = document.getElementById('navcta'), t = ME.get();
+  if (t) { a.textContent = 'My subscription'; a.href = '/en/?t=' + encodeURIComponent(t); c.style.display = 'none'; }
+  else { a.textContent = 'Sign in'; a.href = '/en/?me'; c.style.display = ''; }
+}
+nav();
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('[data-logout]');
+  if (!a) return;
+  e.preventDefault();
+  if (confirm('Sign out on this device? (You stay subscribed and can sign in again.)')) { ME.clear(); location.href = '/en/'; }
+});
+
+async function api(body) {
+  try {
+    // 訂閱、寄登入連結要告訴 Apps Script 是英文網站（回覆和信用英文）；儲存設定只有在換語言時才帶 lang
+    const b = /^(subscribe|manageLink)$/.test(body.api) ? Object.assign({ lang: 'en' }, body) : body;
+    const res = await fetch(APP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) });
+    const j = await res.json();
+    if (!j.ok && !j.msg) j.msg = 'Something went wrong. Please try again in a moment.';
+    // Apps Script 出錯時回中文的「出了點問題」：英文網站換成英文
+    if (!j.ok && /[一-鿿]/.test(j.msg || '')) j.msg = 'Something went wrong. Please try again in a moment.';
+    return j;
+  } catch (e) { return { ok: false, msg: 'Could not reach the server. Check your connection and try again.' }; }
+}
+let toastTimer;
+function toast(text, ok) {
+  const t = document.getElementById('toast');
+  t.textContent = (ok ? '✓ ' : '! ') + text; t.className = 'toast show';
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 4000);
+}
+async function run(body, btn, msgEl) {
+  btn.disabled = true; const old = btn.textContent; btn.textContent = 'Working…';
+  if (msgEl) { msgEl.className = 'msg'; msgEl.textContent = ''; }
+  const r = await api(body);
+  if (msgEl) { msgEl.className = 'msg ' + (r.ok ? 'ok' : 'err'); msgEl.textContent = r.msg; }
+  toast(r.msg, r.ok);
+  btn.disabled = false; btn.textContent = old;
+  return r;
+}
+const okEmail = v => /^\S+@\S+\.\S+$/.test(String(v).trim());
+function shake(cap, input) {
+  cap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  cap.classList.remove('shake'); void cap.offsetWidth; cap.classList.add('shake');
+  setTimeout(() => input.focus({ preventScroll: true }), 300);
+  if (input.value) toast('That email address does not look right', false);
+}
+const fmtDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+// ===== 選單（site/menu.json 的 en、en_desc）=====
+function option(it, on, chip) {
+  const input = '<input type="checkbox" name="sec" value="' + esc(it.key) + '"' + (on ? ' checked' : '') + (chip ? '' : ' class="sw"') + '>';
+  return chip ? '<label class="chip' + (on ? ' on' : '') + '">' + input + esc(name(it)) + '</label>'
+    : '<label class="opt' + (on ? ' on' : '') + '"><div><b>' + esc(name(it)) + '</b><span>' + esc(desc(it)) + '</span></div>' + input + '</label>';
+}
+function groups(menu, keys) {
+  return menu.groups.map(g => {
+    const chip = g.id !== 'core' && g.id !== 'topic';
+    const n = g.items.filter(it => keys.indexOf(it.key) >= 0).length;
+    const body = '<div class="' + (chip ? 'chips' : 'tiles') + '">' + g.items.map(it => option(it, keys.indexOf(it.key) >= 0, chip)).join('') + '</div>';
+    if (g.id === 'core') return '<div class="grp"><div class="grp-h"><b>' + esc(name(g)) + '</b><span>' + esc(desc(g)) + '</span></div>'
+      + '<div class="fixed"><span class="badge">Always</span><div><b>3 things to know today</b> · every issue opens with the three most important points</div></div>' + body + '</div>';
+    return '<details class="grp"' + (n ? ' open' : '') + '><summary><div class="grp-h"><b>' + esc(name(g)) + '</b><span class="count">' + (n ? n + ' picked' : '') + '</span><span>' + esc(desc(g)) + '</span></div></summary>' + body + '</details>';
+  }).join('');
+}
+const picked = () => [...view.querySelectorAll('input[name=sec]:checked')].map(x => x.value);
+function bindPicker(onChange) {
+  view.querySelectorAll('input[name=sec]').forEach(cb => cb.addEventListener('change', () => {
+    cb.closest('label').classList.toggle('on', cb.checked);
+    const d = cb.closest('details');
+    if (d) { const n = d.querySelectorAll('input:checked').length; d.querySelector('.count').textContent = n ? n + ' picked' : ''; }
+    onChange();
+  }));
+}
+function dock(label, onClick, watch) {
+  document.querySelectorAll('.dock').forEach(x => x.remove());
+  const el = document.createElement('div');
+  el.className = 'dock';
+  el.innerHTML = '<span class="n"><b id="dockn">0</b> picked</span><button class="btn lime small" id="dockgo">' + label + '</button>';
+  document.body.appendChild(el);
+  el.querySelector('#dockgo').onclick = onClick;
+  const seen = new Set();
+  const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); el.classList.toggle('show', !seen.size && scrollY > 200); });
+  watch.forEach(w => w && io.observe(w));
+  addEventListener('scroll', () => el.classList.toggle('show', !seen.size && scrollY > 200), { passive: true });
+  return () => { document.getElementById('dockn').textContent = picked().length; };
+}
+function faq(qs, a) { return '<details><summary>' + qs + '</summary><p>' + a + '</p></details>'; }
+
+// ===== 首頁：訂閱 =====
+// 送達時間：台北 09:30 前（英文版在中文版之後翻好）。換算成讀者可能在的地方
+const TIMES = '<div class="times"><div><b>9:30 AM</b>Taipei · Singapore</div><div><b>8:30 PM</b>New York (day before)</div><div><b>1:30 AM</b>London</div></div>';
+async function renderHome() {
+  let menu;
+  try { menu = await MENU; } catch (e) { return renderError('Could not load the menu. Please refresh.'); }
+  CORE = menu.groups.find(g => g.id === 'core').items.map(i => i.key);
+  view.innerHTML = '<div class="hero">'
+    + '<div><span class="eyebrow">' + (q.get('ref') && REF ? 'A friend sent you this' : 'Free · Monday to Friday') + '</span>'
+    + '<h1>Markets, chips and AI from Taipei, in <em>five minutes</em>.</h1>'
+    + '<p class="lead">Every weekday we pick a dozen stories on US and Taiwan stocks, interest rates, chips and AI, explain each one in a sentence or two of plain English, and tell you whether the original is worth clicking.</p>'
+    + '<div id="start"><div class="seg" id="seg" hidden><button class="on" data-m="email">Email</button><button data-m="tg">Telegram</button></div>'
+    + '<div class="capture" id="cap"><input type="email" id="email" placeholder="Your email" autocomplete="email" aria-label="Email"><button class="btn primary" id="go">Subscribe free</button></div>'
+    + '<div class="tgpane" id="tgpane" hidden><p>Join the FiveMinute Daily channel on Telegram: every morning, the three things to know and a link to the full issue. No email needed; leave the channel any time.</p><a class="btn tg" id="tgjoin" target="_blank" rel="noopener">Join on Telegram</a><small>Everyone in the channel gets the same daily picks. To choose your own sections, subscribe by email.</small></div>'
+    + '<div class="msg" id="msg"></div>'
+    + '<div class="trust"><span>Free</span><span>About 3 minutes to read</span><span>Unsubscribe any time</span></div>'
+    + '<p class="hint">You get all the daily picks unless you choose. <a href="#pick">Pick your own ↓</a><br>Already subscribed? <a href="/en/?me">Sign in</a></p></div></div>'
+    + '<div id="today"><div class="today"><div class="sk" style="width:35%"></div><div class="sk" style="height:20px"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></div>'
+    + '</div>'
+
+    + '<section><div class="sec-h"><h2>Why read it</h2><p>A view of global markets from where the chips are made.</p></div><div class="cards">'
+    + '<div class="card"><b>Taiwan up close</b><span>TSMC, the chip supply chain and the Taiwan market, from Taiwanese sources most English readers never see. Those are marked "(in Chinese)".</span></div>'
+    + '<div class="card"><b>Worth clicking?</b><span>Each story ends with a short note on what the original adds, so you only open what is worth your time.</span></div>'
+    + '<div class="card"><b>Plain English</b><span>No jargon. Every number has a source and a date, and every story links to the original.</span></div>'
+    + '</div></section>'
+
+    + '<section><div class="sec-h"><h2>When it arrives</h2><p>Monday to Friday, by about 9:30 AM Taipei time. No issue on weekends.</p></div><div class="card">' + TIMES + '</div></section>'
+
+    + '<section id="pick"><div class="sec-h"><h2>Pick what you want</h2><p>We only send what you tick. You can change it any time from the link at the bottom of every email.</p></div>'
+    + '<div class="panel">' + groups(menu, CORE)
+    + '<div class="finish"><label class="field" for="wish">Something missing? (optional)</label>'
+    + '<textarea id="wish" rows="2" maxlength="500" placeholder="A show, channel, team or topic you would like us to follow"></textarea>'
+    + '<label class="field" for="email2" style="margin-top:14px">Your email</label>'
+    + '<div class="capture" id="cap2" style="max-width:none"><input type="email" id="email2" placeholder="you@example.com" autocomplete="email"><button class="btn primary" id="go2">Subscribe</button></div>'
+    + '<div class="msg" id="msg2"></div></div></div></section>'
+
+    + '<section><div class="sec-h"><h2>Questions</h2></div><div class="faq">'
+    + faq('Is it free?', 'Yes. There is no paid version and no ads.')
+    + faq('Is this a translation?', 'Yes. FiveMinute Daily is the English edition of 早上五分鐘, a Chinese-language briefing for readers in Taiwan. Each issue has the same stories and links; Taiwan-specific terms get a short explanation, and Chinese-language sources are marked "(in Chinese)".')
+    + faq('Who writes it?', 'An AI (Anthropic\'s Claude) reads a fixed list of news sources, official data and podcasts every morning and writes the summaries under strict rules: plain language, a source for every number, no filler. AI can make mistakes, so check the original for anything important.')
+    + faq('Why are some podcasts and YouTube channels in Chinese?', 'The menu is shared with the Chinese edition. Chinese-language shows are marked; tick only the ones you want.')
+    + faq('Is this investment advice?', 'No. It is a summary of public information. Decisions are yours.')
+    + faq('How do I unsubscribe?', 'Every email has an unsubscribe link at the bottom. On Telegram, just leave the channel.')
+    + '</div></section>';
+
+  const upd = dock('Subscribe', () => submit(document.getElementById('email2').value ? 2 : 1), [document.getElementById('cap'), document.getElementById('cap2')]);
+  bindPicker(upd); upd();
+  const e1 = document.getElementById('email'), e2 = document.getElementById('email2');
+  e1.addEventListener('input', () => { if (!e2.dataset.touched) e2.value = e1.value; });
+  e2.addEventListener('input', () => { e2.dataset.touched = 1; });
+  e1.addEventListener('keydown', e => { if (e.key === 'Enter') submit(1); });
+  e2.addEventListener('keydown', e => { if (e.key === 'Enter') submit(2); });
+  document.getElementById('go').onclick = () => submit(1);
+  document.getElementById('go2').onclick = () => submit(2);
+  bindTelegram();
+  async function submit(which) {
+    const id = which === 2 ? '2' : '', input = document.getElementById('email' + id), cap = document.getElementById('cap' + id);
+    if (!okEmail(input.value)) return shake(cap, input);
+    const keys = picked();
+    if (!keys.length) { toast('Pick at least one section', false); document.getElementById('pick').scrollIntoView({ behavior: 'smooth' }); return; }
+    const r = await run({ api: 'subscribe', email: input.value.trim(), keys, wish: document.getElementById('wish').value, ref: REF }, document.getElementById('go' + id), document.getElementById('msg' + id));
+    if (r.ok) renderCheckEmail(input.value.trim(), keys);
+  }
+  fillToday();
+}
+async function bindTelegram() {
+  const tg = await TGINFO, seg = document.getElementById('seg');
+  const id = tg && tg.channel ? String(tg.channel).replace(/^@/, '') : '';
+  if (!seg || !id) return;
+  seg.hidden = false;
+  document.getElementById('tgjoin').href = 'https://t.me/' + encodeURIComponent(id);
+  seg.querySelectorAll('button').forEach(b => b.onclick = () => {
+    seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    document.getElementById('cap').style.display = b.dataset.m === 'email' ? '' : 'none';
+    document.getElementById('tgpane').hidden = b.dataset.m !== 'tg';
+  });
+}
+// 最新一期（部署時 tool/build_site.js 寫的 /en/latest.json）
+async function fillToday() {
+  let s = null;
+  try { const r = await fetch('/en/latest.json', { cache: 'no-cache' }); if (r.ok) s = await r.json(); } catch (e) {}
+  const box = document.getElementById('today');
+  if (!box) return;
+  if (!s) { box.innerHTML = '<div class="today"><h3>See what we sent before</h3><a href="/en/issues/">Past issues →</a></div>'; return; }
+  const title = String(s.subject || '').replace(/^\S*\s*[A-Z][a-z]{2} \d{1,2}\s*\|\s*/, '');
+  box.innerHTML = '<div class="today"><div class="meta"><span class="pill">Latest issue</span><span>' + esc(fmtDate(s.date)) + (s.items ? ' · ' + s.items + ' items' : '') + '</span></div>'
+    + '<h3>' + esc(title) + '</h3><ol>' + (s.takeaways || []).slice(0, 3).map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>'
+    + '<a href="/en/issues/' + esc(s.date) + '/">Read the full issue →</a></div>';
+}
+
+// ===== 訂閱後：去信箱按確認 =====
+function mailHome(email) {
+  const dom = String(email).split('@')[1] || '';
+  if (/^(gmail|googlemail)\.com$/.test(dom)) return { name: 'Gmail', url: 'https://mail.google.com/mail/u/0/#search/from%3Afiveminute.brief%40gmail.com+in%3Aanywhere' };
+  if (/^(outlook|hotmail|live|msn)\./.test(dom)) return { name: 'Outlook', url: 'https://outlook.live.com/mail/0/' };
+  if (/^yahoo\./.test(dom)) return { name: 'Yahoo Mail', url: 'https://mail.yahoo.com/' };
+  if (/^(icloud|me|mac)\.com$/.test(dom)) return { name: 'iCloud Mail', url: 'https://www.icloud.com/mail' };
+  return null;
+}
+function renderCheckEmail(email, keys) {
+  const h = mailHome(email), gmail = h && h.name === 'Gmail';
+  document.title = 'Check your inbox | FiveMinute Daily';
+  document.querySelectorAll('.dock').forEach(x => x.remove());
+  view.innerHTML = '<div class="hero" style="grid-template-columns:1fr;text-align:center"><div>'
+    + '<h1 style="font-size:32px">Check your inbox</h1>'
+    + '<p class="lead" style="margin:0 auto 14px;max-width:32em">We sent a confirmation email to <b style="color:#fff">' + esc(email) + '</b>. Click "Confirm subscription" in it and you are done; the latest issue arrives right away.</p>'
+    + '<p class="hint" style="margin:0 auto 16px;max-width:32em">Already subscribed with this address? You will not be signed up twice; instead you get a link to your preferences with your new picks ready to save.</p>'
+    + (h ? '<a class="btn lime" href="' + h.url + '" target="_blank" rel="noopener">Open ' + h.name + ' →</a>' : '') + '</div></div>'
+    + '<section style="padding-top:16px"><div class="faq">'
+    + '<details open><summary>Cannot find it?</summary><p>' + (gmail ? 'Look in the Promotions tab and in spam. ' : 'Look in your spam folder. ') + 'It comes from fiveminute.brief@gmail.com with the subject "Please confirm your FiveMinute Daily subscription".</p></details>'
+    + '<details><summary>How do I keep it out of spam?</summary><p>Add fiveminute.brief@gmail.com to your contacts.' + (gmail ? ' If it lands in Promotions, drag it to Primary and Gmail will remember.' : '') + '</p></details>'
+    + '<details><summary>Still nothing?</summary><p>Send it again (at most one email every 10 minutes), or go back and check the address.</p>'
+    + '<div class="row" style="margin:0 0 14px"><button class="btn primary small" id="resend">Send again</button><a class="btn ghost small" href="/en/">Start over</a></div><div class="msg" id="msg"></div></details>'
+    + '</div></section>';
+  scrollTo({ top: 0 });
+  const b = document.getElementById('resend');
+  b.onclick = () => run({ api: 'subscribe', email, keys: keys || CORE, wish: '', ref: REF }, b, document.getElementById('msg'));
+}
+
+// ===== 確認後／設定 =====
+// 語言：讀者的設定。從中文網站來的（&l=en）或在下面選了中文，按「Save」才改。
+// 改成中文就跳到中文設定頁。LINE 一律中文，這裡只顯示「關掉」。
+async function renderManage(st) {
+  let menu;
+  try { menu = await MENU; } catch (e) { return renderError('Could not load the menu. Please refresh.'); }
+  CORE = menu.groups.find(g => g.id === 'core').items.map(i => i.key);
+  const valid = new Set(menu.groups.flatMap(g => g.items.map(i => i.key)));
+  const proposed = (q.get('k') || '').split(',').filter(k => valid.has(k));
+  const keys = proposed.length ? proposed : (st.keys && st.keys.length ? st.keys : CORE);
+  const wantEn = q.get('l') === 'en';
+  ME.save(st);
+  document.title = 'Your subscription | FiveMinute Daily';
+  const isZh = st.lang !== 'en';
+  view.innerHTML = '<div class="page-h">'
+    + (st.mode === 'confirmed' ? '<div class="banner">You are subscribed! We sent a welcome email with the latest issue.</div>' : '')
+    + (proposed.length && st.mode !== 'confirmed' ? '<div class="banner info">These are the picks you just made on the website. They are not saved yet: press "Save" to use them.</div>' : '')
+    + (isZh && !wantEn ? '<div class="banner info">You currently get the Chinese edition (早上五分鐘). Choose English below and press "Save" to switch.</div>' : '')
+    + '<h1>' + (st.mode === 'confirmed' ? 'Want to fine-tune it?' : 'Your subscription') + '</h1>'
+    + '<div class="who">Email <b>' + esc(st.email) + '</b></div>'
+    + '<p style="margin-top:8px">' + (st.status === 'unsubscribed' ? 'You are unsubscribed. Pick your sections and press "Save" to start again.' : 'What you tick here is what you get by email every weekday morning.') + '</p></div>'
+    + '<div class="panel">' + groups(menu, keys)
+    + '<div class="finish"><label class="field" for="wish">Something missing? (optional)</label>'
+    + '<textarea id="wish" rows="2" maxlength="500" placeholder="A show, channel, team or topic you would like us to follow"></textarea>'
+    + '<div class="row" id="saverow"><button class="btn primary" id="go">Save</button>'
+    + (st.status !== 'unsubscribed' ? '<span style="flex:1"></span><button class="btn text" id="unsub">Unsubscribe</button>' : '') + '</div>'
+    + '<div class="msg" id="msg"></div></div></div>'
+    + '<div class="box"><h3>Language</h3><p>Both editions have the same stories and links.</p><div class="langs">'
+    + '<label class="' + (isZh && !wantEn ? '' : 'on') + '"><input type="radio" name="lang" value="en"' + (isZh && !wantEn ? '' : ' checked') + '><div><b>English · FiveMinute Daily</b><span>Arrives by about 9:30 AM Taipei time.</span></div></label>'
+    + '<label class="' + (isZh && !wantEn ? 'on' : '') + '" lang="zh-Hant"><input type="radio" name="lang" value="zh"' + (isZh && !wantEn ? ' checked' : '') + '><div><b>中文 · 早上五分鐘</b><span>Chinese edition, arrives by 9 AM Taipei time.</span></div></label>'
+    + '</div></div>'
+    + (st.line ? '<div class="box"><h3>LINE notifications</h3><p>LINE messages are in Chinese only, with a link to the shared Chinese issue. Your email follows the language above.</p><button class="btn ghost small" id="lineoff">Turn off LINE notifications</button></div>' : '')
+    + (st.ref && st.status !== 'unsubscribed' ? '<div class="refbox"><h3>Tell a friend</h3><p>' + (st.refCount ? '<b style="color:#fff">' + st.refCount + '</b> friend' + (st.refCount > 1 ? 's have' : ' has') + ' subscribed with your link. Thank you!' : 'If you find it useful, send this link to a friend. Subscriptions through it count as your referrals.') + '</p>'
+      + '<div class="capture" style="max-width:none"><input id="reflink" readonly value="' + esc(location.origin + '/en/?ref=' + st.ref) + '" aria-label="Your referral link"><button class="btn lime" id="refcopy">Copy</button></div></div>' : '')
+    + '<p class="center muted" style="margin-top:20px;font-size:14px">This device now remembers you. Not you? <a href="#" data-logout>Sign out on this device</a></p>';
+  const go = document.getElementById('go');
+  const lang = () => (view.querySelector('input[name=lang]:checked') || {}).value || 'en';
+  view.querySelectorAll('input[name=lang]').forEach(r => r.onchange = () => view.querySelectorAll('.langs label').forEach(l => l.classList.toggle('on', l.contains(view.querySelector('input[name=lang]:checked')))));
+  const save = async () => {
+    const want = lang(), body = { api: 'savePrefs', token: st.token, keys: picked(), wish: document.getElementById('wish').value };
+    // 語言有變才送（英文讀者平常存勾選不會動到語言）
+    if (want !== (st.lang === 'en' ? 'en' : 'zh')) body.lang = want;
+    const r = await run(body, go, document.getElementById('msg'));
+    if (r && r.ok) {
+      if (body.lang === 'zh') { setTimeout(() => location.replace('/?t=' + encodeURIComponent(st.token)), 900); return r; }
+      if (body.lang === 'en') st.lang = 'en';
+      if (q.get('k') || q.get('l')) history.replaceState(null, '', '?t=' + encodeURIComponent(st.token));
+    }
+    return r;
+  };
+  const upd = dock('Save', save, [document.getElementById('saverow')]);
+  bindPicker(upd); upd();
+  go.onclick = save;
+  const un = document.getElementById('unsub');
+  if (un) un.onclick = () => { if (confirm('Unsubscribe from FiveMinute Daily?')) run({ api: 'unsubscribe', token: st.token }, un, document.getElementById('msg')); };
+  const lo = document.getElementById('lineoff');
+  if (lo) lo.onclick = async () => {
+    if (!confirm('Turn off LINE notifications? Your email continues as usual.')) return;
+    const r = await api({ api: 'lineOff', token: st.token });
+    toast(r.ok ? 'LINE notifications are off.' : (r.msg || 'Something went wrong.'), r.ok);
+    if (r.ok) lo.closest('.box').remove();
+  };
+  const c = document.getElementById('refcopy');
+  if (c) c.onclick = async () => { try { await navigator.clipboard.writeText(document.getElementById('reflink').value); toast('Link copied', true); } catch (e) { document.getElementById('reflink').select(); toast('Press and hold to copy', false); } };
+}
+
+// ===== 評分後 =====
+function renderRated(st) {
+  ME.save(st);
+  const up = st.rating === 'up';
+  document.title = 'Thanks | FiveMinute Daily';
+  view.innerHTML = '<div class="page-h"><h1>' + (up ? 'Thank you!' : 'Thanks, noted') + '</h1><p>Your rating for the ' + esc(fmtDate(st.date)) + ' issue is saved.</p></div>'
+    + '<div class="box"><label class="field" for="comment">' + (up ? 'Which story was most useful? (optional)' : 'What could be better? (optional)') + '</label>'
+    + '<textarea id="comment" rows="4" maxlength="1000" placeholder="For example: the podcast picks are great, the markets table is too long, one sentence was unclear…"></textarea>'
+    + '<div class="row"><button class="btn primary" id="go">Send</button></div><div class="msg" id="msg"></div></div>'
+    + '<div class="row" style="justify-content:center;margin-top:18px"><a class="btn ghost small" href="/en/?t=' + encodeURIComponent(st.token) + '">Preferences</a><a class="btn ghost small" href="/en/issues/">Past issues</a></div>';
+  const go = document.getElementById('go');
+  go.onclick = () => run({ api: 'comment', token: st.token, date: st.date, text: document.getElementById('comment').value }, go, document.getElementById('msg'));
+}
+
+// ===== 登入：寄登入連結 =====
+function renderSignIn() {
+  document.title = 'Sign in | FiveMinute Daily';
+  view.innerHTML = '<div class="page-h"><h1>Sign in</h1><p>Enter the email you subscribed with. We will send you a sign-in link; after that this browser remembers you. (The "Change preferences" link at the bottom of every email works too.)</p></div>'
+    + '<div class="box"><div class="capture" id="cap" style="max-width:none"><input type="email" id="email" placeholder="you@example.com" autocomplete="email" aria-label="Your email"><button class="btn primary" id="go">Send link</button></div><div class="msg" id="msg"></div></div>'
+    + '<p class="muted center" style="font-size:14px;margin-top:16px">Not subscribed yet? <a href="/en/#start">Start here</a> · Get it on LINE? <a href="/?me" lang="zh-Hant">中文登入</a></p>';
+  const go = document.getElementById('go'), input = document.getElementById('email');
+  const send = () => okEmail(input.value) ? run({ api: 'manageLink', email: input.value.trim() }, go, document.getElementById('msg')) : shake(document.getElementById('cap'), input);
+  go.onclick = send;
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+}
+
+function renderInvalid() {
+  ME.clear();
+  view.innerHTML = '<div class="page-h"><h1>This link has expired</h1><p>You may have subscribed again since. Sign in or subscribe again.</p></div>'
+    + '<div class="row"><a class="btn primary" href="/en/?me">Sign in</a><a class="btn ghost" href="/en/">Subscribe</a></div>';
+}
+function renderError(msg) {
+  view.innerHTML = '<div class="page-h"><h1>Something went wrong</h1><p>' + esc(msg) + '</p></div><a class="btn primary" href="' + esc(location.href) + '">Refresh</a>';
+}
+function renderPrivacy() {
+  document.title = 'Privacy | FiveMinute Daily';
+  const part = (h, p) => '<div class="box"><h3>' + h + '</h3><p style="margin:0">' + p + '</p></div>';
+  view.innerHTML = '<div class="page-h"><h1>Privacy</h1><p>Last updated November 13, 2026</p></div>'
+    + part('What we keep', 'Your email address, the sections you pick, your language, when you subscribed, any suggestions you send, and your ratings and comments. If you came through a friend\'s referral link, we note which link (only to count referrals). Once you sign in, your browser keeps a code so the site recognizes you; "Sign out" clears it.')
+    + part('Where it is stored', 'In a Google Sheet. Emails are sent with Gmail and the website runs on Cloudflare. These services handle data under their own terms.')
+    + part('What we never do', 'We do not sell, rent or share your data. The site has no ads and no tracking scripts.')
+    + part('Unsubscribe or delete', 'Every email has an unsubscribe link. To have your data deleted completely, write to <a href="mailto:fiveminute.brief@gmail.com">fiveminute.brief@gmail.com</a>; we delete it within 7 days and reply to confirm.');
+}
+
+// ===== 依網址決定畫面 =====
+(async function route() {
+  if (q.has('privacy')) return renderPrivacy();
+  if (q.has('archive')) return location.replace('/en/issues/');
+  if (q.has('me')) return ME.get() ? location.replace('/en/?t=' + encodeURIComponent(ME.get())) : renderSignIn();
+  if (!q.get('t') && !q.get('confirm')) return renderHome();
+  document.getElementById('navcta').style.display = 'none';
+  const body = { api: 'page' };
+  ['t', 'confirm', 'rate', 'd'].forEach(k => { if (q.get(k)) body[k] = q.get(k); });
+  const st = await api(body);
+  if (!st.ok) return renderError(st.msg);
+  if (st.mode === 'invalid') return renderInvalid();
+  // 只用 LINE 訂閱的人：LINE 一律中文，設定在中文網站
+  if (st.lineOnly) { ME.save(st); return location.replace('/?t=' + encodeURIComponent(st.token)); }
+  if (st.mode === 'rated') return renderRated(st);
+  if (q.get('confirm') || q.get('rate')) history.replaceState(null, '', '?t=' + encodeURIComponent(st.token) + (q.get('k') ? '&k=' + encodeURIComponent(q.get('k')) : '') + (q.get('l') ? '&l=' + encodeURIComponent(q.get('l')) : ''));
+  renderManage(st);
+})();
+</script>
+</body>
+</html>

@@ -83,9 +83,11 @@ const enPage = (o) => {
     LD: o.ld ? '<script type="application/ld+json">' + json(o.ld) + '</script>' : '', TG: esc(TG), MAIN: o.main, SCRIPT: o.script || '' };
   p = p.replace(/<!--[\s\S]*?-->\n/, '');
   for (const k of Object.keys(rep)) p = p.split('{{' + k + '}}').join(rep[k]);
-  if (!TG) p = p.replace(/<a class="tg"[^>]*>[^<]*<\/a>/, '');
   return p;
 };
+// 每期最下面：用 Email 訂閱（照自己勾的，/en/），或加入 Telegram 頻道（大家同一份）
+const JOIN = '<div class="join"><h2>Get it every weekday morning</h2><p>Free, in your inbox by about 9:30 AM Taipei time, with only the sections you pick.' + (TG ? ' Or follow along on Telegram.' : '') + '</p>'
+  + '<a href="/en/">Subscribe by email</a>' + (TG ? ' <a class="alt" href="https://t.me/' + esc(TG) + '" target="_blank" rel="noopener">Join on Telegram</a>' : '') + '</div>';
 const enShort = t => String(t).replace(/^[A-Z][a-z]{2} \d{1,2}\s*\|\s*/, '');
 enIssues.forEach((it, i) => {
   const d = it.date, url = SITE + '/en/issues/' + d + '/';
@@ -98,7 +100,7 @@ enIssues.forEach((it, i) => {
     + '<div class="paper">' + html + '</div>'
     + '<div class="tools">' + (pdf ? '<a href="' + pdf + '" download>Download PDF</a>' : '') + '<a href="/en/issues/">Past issues</a><a href="/issues/' + d + '/" hreflang="zh-Hant">中文版</a></div>'
     + '<div class="pager">' + card(older, '← Older', 'prev') + card(newer, 'Newer →', 'next') + '</div>'
-    + (TG ? '<div class="join"><h2>Get it every morning</h2><p>Join the FiveMinute Daily channel on Telegram. Leave any time.</p><a href="https://t.me/' + esc(TG) + '" target="_blank" rel="noopener">Join on Telegram</a></div>' : '');
+    + JOIN;
   // 英文信「Read on the web」帶 ?v=：換成這個人的版本
   const script = APP ? '<script>(function(){var v=new URLSearchParams(location.search).get("v");if(!/^[0-9a-f]{16}$/.test(v||""))return;'
     + 'fetch(' + JSON.stringify(APP) + ',{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({api:"myIssue",v:v,d:' + JSON.stringify(d) + '})})'
@@ -114,8 +116,10 @@ enIssues.forEach((it, i) => {
 if (enIssues.length) {
   const list = '<h1 style="font-size:24px;margin:4px 4px 6px;color:#0F3D2E">Past issues</h1><p class="note">Every weekday morning (Taipei time), a five-minute read on markets, tech and Taiwan.</p><div class="list">'
     + enIssues.map(x => '<a href="/en/issues/' + x.date + '/"><small>' + new Date(x.date + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) + '</small><span>' + esc(enShort(x.title)) + '</span></a>').join('') + '</div>'
-    + (TG ? '<div class="join"><h2>Get it every morning</h2><p>Join the FiveMinute Daily channel on Telegram. Leave any time.</p><a href="https://t.me/' + esc(TG) + '" target="_blank" rel="noopener">Join on Telegram</a></div>' : '');
+    + JOIN;
   fs.mkdirSync(path.join(OUT, 'en', 'issues'), { recursive: true });
+  // 英文首頁（site/en/index.html）的「Latest issue」
+  fs.writeFileSync(path.join(OUT, 'en', 'latest.json'), JSON.stringify(Object.assign({ date: enIssues[0].date, subject: enIssues[0].j.subject }, enIssues[0].s)));
   fs.writeFileSync(path.join(OUT, 'en', 'issues', 'index.html'),
     enPage({ title: 'Past issues | FiveMinute Daily', desc: 'A five-minute morning briefing on markets, tech and Taiwan.', url: SITE + '/en/issues/', zhUrl: SITE + '/?archive', main: list }));
 }
@@ -124,6 +128,7 @@ const latest = issues.find(x => x.s.date);
 if (latest) fs.writeFileSync(path.join(OUT, 'latest.json'), JSON.stringify(latest.s));
 fs.writeFileSync(path.join(OUT, 'archive.json'), JSON.stringify({ ok: true, items: issues.map(x => ({ date: x.date, title: x.title })) }));
 const urls = ['/', '/about', '/privacy'].concat(issues.map(x => '/issues/' + x.date + '/'))
+  .concat(['/en/'])
   .concat(enIssues.length ? ['/en/issues/'].concat(enIssues.map(x => '/en/issues/' + x.date + '/')) : []);
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + urls.map(u => '  <url><loc>' + SITE + u + '</loc></url>').join('\n') + '\n</urlset>\n');

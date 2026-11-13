@@ -11,7 +11,7 @@
 //   TEST_LANG   en＝測試模式寄英文版給 ADMIN（要有 ISSUE/en/sections.json）
 //
 // 英文版（issues/DATE/en/sections.json，routine 推完中文版後才翻好推上來）：
-// - 試算表 lang 欄是 en 的讀者收英文版；英文版還沒推上來就先跳過（不標已寄），英文版一推上來會再觸發這支程式寄給他們。
+// - 試算表 lang 欄是 en 的讀者收英文版（他們在 /en/ 訂閱；見 docs/english.md）；英文版還沒推上來就先跳過（不標已寄），英文版一推上來會再觸發這支程式寄給他們。
 // - Telegram 頻道只貼英文版。LINE 一律中文。
 'use strict';
 const fs = require('fs');
@@ -38,8 +38,9 @@ const MODE = env.MODE === 'live' ? 'live' : 'test';
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
 const weekday = d => new Date(d + 'T12:00:00Z').getUTCDay(); // 0＝週日 … 6＝週六
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const manageUrl = (token, lang) => PUBLIC_URL + (lang === 'en' ? '/en' : '') + '?t=' + token;
-// 英文版：網站路徑前面加 /en（/en/issues/日期/、/en?t=…）
+// 英文版：網站在 /en/（site/en/index.html：訂閱、設定、評分），每期在 /en/issues/日期/
+const siteUrl = lang => PUBLIC_URL + (lang === 'en' ? '/en/' : '/');
+const manageUrl = (token, lang) => siteUrl(lang) + '?t=' + token;
 const EN_NAME = 'FiveMinute Daily';
 const issuePath = (date, lang) => (lang === 'en' ? '/en' : '') + '/issues/' + date + '/';
 const L = {
@@ -116,7 +117,7 @@ function assemble(j, keys, token, opts) {
   const secName = s => S[s.key].title || (lang === 'en' ? s.en : '') || s.label;
   const blue = 'color:' + RED + ';text-decoration:underline';
   const title = s => '<div style="font-size:13px;font-weight:700;color:#33302E;border-bottom:2px solid #1F2328;padding-bottom:4px;margin-top:24px">' + esc(secName(s)) + '</div>';
-  const rateBtn = (v, label) => '<a href="' + esc(PUBLIC_URL + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#33302E;border:1px solid #33302E;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
+  const rateBtn = (v, label) => '<a href="' + esc(siteUrl(lang) + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#33302E;border:1px solid #33302E;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
   const html = neutral('<div style="max-width:600px;margin:0 auto;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#1F2328;font-size:15px;line-height:1.6">'
     + (opts.web ? '' : preheader(S))
     + masthead(PUBLIC_URL, j.date, wd, lang)
@@ -128,10 +129,10 @@ function assemble(j, keys, token, opts) {
     + (F ? F.html : '')
     + picked.map(s => title(s) + S[s.key].html).join('')
     + (token ? '<div style="margin-top:28px;padding:12px 0;border-top:1px solid #E6D9CE"><div style="font-size:14px;font-weight:700;margin-bottom:8px">' + T_.rateQ + '</div>' + rateBtn('up', T_.up) + rateBtn('down', T_.down) + '</div>' : '')
-    + '<div style="font-size:12px;color:#66605C;margin-top:12px">' + T_.share('<a href="' + esc(PUBLIC_URL + (lang === 'en' ? '/en' : '') + (opts.ref ? '/?ref=' + opts.ref : '')) + '" style="' + blue + '">' + (opts.ref ? T_.refLink : esc(PUBLIC_URL.replace(/^https?:\/\//, '') + (lang === 'en' ? '/en' : ''))) + '</a>') + '</div>'
+    + '<div style="font-size:12px;color:#66605C;margin-top:12px">' + T_.share('<a href="' + esc(opts.ref ? siteUrl(lang) + '?ref=' + opts.ref : (lang === 'en' ? siteUrl(lang) : PUBLIC_URL)) + '" style="' + blue + '">' + (opts.ref ? T_.refLink : esc(PUBLIC_URL.replace(/^https?:\/\//, '') + (lang === 'en' ? '/en' : ''))) + '</a>') + '</div>'
     + '<div style="font-size:11px;color:#66605C;margin-top:12px;border-top:1px solid #E6D9CE;padding-top:8px">' + T_.disclaimer
     + (url ? '<br>' + T_.why + '<a href="' + esc(url) + '" style="color:#66605C;text-decoration:underline">' + T_.manage + '</a>' : '')
-    + '　<a href="' + esc(PUBLIC_URL + (lang === 'en' ? '/en?archive' : '?archive')) + '" style="color:#66605C;text-decoration:underline">' + T_.archive + '</a></div>'
+    + '　<a href="' + esc(PUBLIC_URL + (lang === 'en' ? '/en/issues/' : '/?archive')) + '" style="color:#66605C;text-decoration:underline">' + T_.archive + '</a></div>'
     + '</div>');
   const text = [T_.textHead(j.date, items, minutes), T_.textWeb + issueUrl, '', T.takeaways || '']
     .concat(F ? [F.text] : [])
@@ -177,9 +178,9 @@ function smtp() {
 // 每封信最後加一段看不見、每次都不同的字，Gmail 就不會把內文折起來。
 const unique = () => '<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;color:#ffffff">'
   + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '</div>';
-function send(to, subject, text, html, unsubUrl) {
+function send(to, subject, text, html, unsubUrl, lang) {
   return smtp().sendMail({
-    from: { name: '早上五分鐘', address: env.GMAIL_USER },
+    from: { name: lang === 'en' ? EN_NAME : '早上五分鐘', address: env.GMAIL_USER },
     to, subject, text, html: (html || esc(text).replace(/\n/g, '<br>')) + unique(),
     headers: unsubUrl ? { 'List-Unsubscribe': '<' + unsubUrl + '>' } : {},
   });
@@ -268,7 +269,7 @@ async function main() {
   if (MODE === 'test' && env.TEST_LANG === 'en') {
     if (!jEn) return fail(d, '測試英文版：' + (enErr || '沒有 ' + enFile));
     const m = assemble(jEn, ALL_KEYS, '', { lang: 'en' });
-    await send(ADMIN, '[TEST ' + new Date().toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false }) + '] ' + jEn.subject, m.text, m.html, null);
+    await send(ADMIN, '[TEST ' + new Date().toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false }) + '] ' + jEn.subject, m.text, m.html, null, 'en');
     console.log('英文測試信已寄給 ' + ADMIN + '（' + enFile + '）');
     await telegramPost(jEn, false);
     return;
@@ -327,11 +328,13 @@ async function main() {
       let pv = null;
       try { pv = await personal(J, r, lang); } catch (e) { personalFail++; console.warn(r.email + ' 個人版存檔失敗：' + e.message); }
       const m = assemble(J, keys, r.token, { ref: r.ref, lang });
-      await send(r.email, J.subject, m.text, m.html, manageUrl(r.token, lang));
+      await send(r.email, J.subject, m.text, m.html, manageUrl(r.token, lang), lang);
       pending.push(r.email);
       sent++;
       if (r.line) {
-        try { if (await linePush(r.line, j, r, pv)) lineSent++; }
+        // LINE 一律中文（一個通路一種語言）：英文讀者綁了 LINE 的，卡片是中文、連到共用的中文版（個人版那格存的是他的英文版）
+        const lp = lang === 'en' ? { url: PUBLIC_URL + issuePath(j.date) } : pv;
+        try { if (await linePush(r.line, j, r, lp)) lineSent++; }
         catch (e) { errors.push(r.email + ' 的 LINE 通知：' + e.message); }
       }
       if (pending.length >= SENT_BATCH) await flush();

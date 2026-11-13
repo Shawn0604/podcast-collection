@@ -46,7 +46,8 @@
   .join { margin-top:22px; background:var(--ink); color:#fff; border-radius:18px; padding:18px; }
   .join h2 { margin:0 0 6px; font-size:18px; }
   .join p { margin:0 0 12px; color:rgba(255,255,255,.8); font-size:15px; }
-  .join a { display:inline-block; background:var(--lime); color:var(--ink); font-weight:800; text-decoration:none; border-radius:999px; padding:9px 18px; }
+  .join a { display:inline-block; background:var(--lime); color:var(--ink); font-weight:800; text-decoration:none; border-radius:999px; padding:9px 18px; margin:0 6px 6px 0; }
+  .join a.alt { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.4); }
   .list a { display:flex; gap:14px; align-items:baseline; text-decoration:none; background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:8px; color:var(--ink); }
   .list small { color:var(--muted); white-space:nowrap; font-size:13px; }
   footer { max-width:760px; margin:0 auto; padding:0 16px 32px; font-size:13px; color:var(--muted); }
@@ -54,7 +55,7 @@
 </style>
 </head>
 <body>
-<header><div class="bar"><a href="/en/issues/" style="display:flex;align-items:center;gap:10px;text-decoration:none"><img src="/icons/android-chrome-192.png" alt=""><b>FiveMinute Daily</b></a><span class="sp"></span><a class="lang" href="{{ZH_URL}}" hreflang="zh-Hant">中文</a><a class="tg" href="https://t.me/{{TG}}" target="_blank" rel="noopener">Join on Telegram</a></div></header>
+<header><div class="bar"><a href="/en/issues/" style="display:flex;align-items:center;gap:10px;text-decoration:none"><img src="/icons/android-chrome-192.png" alt=""><b>FiveMinute Daily</b></a><span class="sp"></span><a class="lang" href="{{ZH_URL}}" hreflang="zh-Hant">中文</a><a class="tg" href="/en/">Subscribe</a></div></header>
 <main>{{MAIN}}</main>
 <footer>A five-minute morning briefing on markets, tech and Taiwan, translated from our Chinese edition <a href="/">早上五分鐘</a>. For information only, not investment advice.</footer>
 {{SCRIPT}}

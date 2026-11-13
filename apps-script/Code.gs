@@ -12,7 +12,11 @@ const TZ = 'Asia/Taipei';
 const ADMIN = 'shawn901011@gmail.com';
 const SHEET = '訂閱者';
 // ref：這個人的推薦碼（8 碼，和 token 分開，分享出去也改不到設定）；referred_by：誰推薦他來的（對方的 ref）
-const COLS = ['email', 'sections', 'token', 'status', 'created', 'updated', 'last_sent', 'ref', 'referred_by', 'line', 'line_name', 'line_pic'];
+// lang：讀者選的語言（空白＝中文，'en'＝英文版 FiveMinute Daily）。語言是讀者的設定，Email 照它寄；LINE 一律中文
+const COLS = ['email', 'sections', 'token', 'status', 'created', 'updated', 'last_sent', 'ref', 'referred_by', 'line', 'line_name', 'line_pic', 'lang'];
+const langOf = v => String(v || '') === 'en' ? 'en' : 'zh';
+// 依欄名組一列（新增欄位時不用數第幾格）
+const newRow = o => COLS.map(c => o[c] === undefined ? '' : o[c]);
 // 訂閱者可勾選的區塊；key 與 routine/prompt.txt 第 3 節一致。takeaways 每個人都會收到。
 const SECTIONS = [
   { key: 'markets', label: '市場數字', desc: '美股、美債、VIX、油價、台幣與澳幣，附一年前比較' },
@@ -40,6 +44,53 @@ const cleanKeys = keys => {
 };
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+// ===== 讀者看得到的固定文字（中文／英文）=====
+// 英文版叫 FiveMinute Daily。英文讀者只用 Email（LINE 一律中文，Telegram 頻道只有英文）
+const EN_NAME = 'FiveMinute Daily';
+const MSG = {
+  zh: {
+    name: '早上五分鐘',
+    badEmail: 'Email 格式不對。', pickOne: '請至少勾選一個項目。', pickOneSave: '請至少勾選一個項目；不想收了請按「取消訂閱」。',
+    sent: '確認信已寄出，請到信箱點連結（也看一下垃圾郵件）。', expired: '連結已失效。', expiredResub: '連結已失效，請重新訂閱。',
+    confirmSubj: '請確認訂閱早上五分鐘', confirmBody: '點下面的按鈕完成訂閱。如果不是你本人申請，忽略這封信即可。', confirmBtn: '確認訂閱',
+    linkSubj: '早上五分鐘：修改喜好的連結',
+    linkChanged: '你已經訂閱了早上五分鐘，剛剛在網站上勾了不一樣的項目。點下面的按鈕，會打開你剛剛勾的，確認後按「儲存」就換成新的。', linkChangedBtn: '套用新的選擇',
+    linkLang: '你已經訂閱了早上五分鐘，剛剛在中文網站上又訂閱了一次。點下面的按鈕，按「儲存」之後就改收中文版。', linkLangBtn: '改收中文版',
+    linkSame: '你已經訂閱了早上五分鐘。要修改區塊或取消訂閱，請點下面的連結。', linkSameBtn: '修改喜好',
+    loginDone: '如果這個信箱有訂閱，登入連結已經寄過去了，請到信箱點連結（也看一下垃圾郵件）。', loginSubj: '早上五分鐘：登入連結', loginBtn: '登入',
+    loginOff: '你之前取消了早上五分鐘。點下面的按鈕登入，勾好要收的區塊按「儲存」就會恢復。',
+    loginOn: '點下面的按鈕登入早上五分鐘網站。登入後，這個瀏覽器會記得你：每一期都照你勾的內容排，也能直接改設定。',
+    saved: '已儲存，下一封就照新的選擇寄。', savedLang: '已儲存，下一封起改收中文版。', wishGot: '想追的東西也收到了。',
+    unsub: '已取消訂閱，不會再寄信給你。想回來的話，在這頁重新勾選並儲存即可。',
+    noComment: '還沒寫內容。', thanks: '收到了，謝謝！',
+    welcomeSubj: '歡迎訂閱早上五分鐘', welcomeSubjIssue: '歡迎訂閱早上五分鐘｜先看最近一期',
+    welcome: '歡迎訂閱！每週一到五早上 9 點前寄出，週日是「本週精選」，週六休刊。下面是最近一期，照你勾選的區塊排好，先看看長什麼樣子。',
+    welcomeNoIssue: '歡迎訂閱！每週一到五早上 9 點前寄出，週日是「本週精選」，週六休刊。明天早上會收到第一封。', manageBtn: '修改喜好',
+    copyLink: '按鈕打不開就複製這個網址：',
+  },
+  en: {
+    name: EN_NAME,
+    badEmail: 'That email address does not look right.', pickOne: 'Please pick at least one section.', pickOneSave: 'Please pick at least one section. To stop the emails, use "Unsubscribe".',
+    sent: 'Check your inbox and click the confirmation link (look in spam too).', expired: 'This link has expired.', expiredResub: 'This link has expired. Please subscribe again.',
+    confirmSubj: 'Please confirm your ' + EN_NAME + ' subscription', confirmBody: 'Click the button below to finish subscribing. If this was not you, just ignore this email.', confirmBtn: 'Confirm subscription',
+    linkSubj: EN_NAME + ': your preferences link',
+    linkChanged: 'You are already subscribed to ' + EN_NAME + ', and you just picked different sections on the website. The button below opens your new picks; press "Save" to use them.', linkChangedBtn: 'Use my new picks',
+    linkLang: 'You already get the Chinese edition (早上五分鐘). You just subscribed on the English site: open the link below and press "Save" to switch to the English edition.', linkLangBtn: 'Switch to English',
+    linkSame: 'You are already subscribed to ' + EN_NAME + '. To change your sections or unsubscribe, use the link below.', linkSameBtn: 'Change preferences',
+    loginDone: 'If this address is subscribed, we have sent it a sign-in link. Check your inbox (and spam).', loginSubj: EN_NAME + ': your sign-in link', loginBtn: 'Sign in',
+    loginOff: 'You unsubscribed from ' + EN_NAME + ' earlier. Sign in with the button below, pick your sections and press "Save" to start again.',
+    loginOn: 'Sign in to the ' + EN_NAME + ' website with the button below. This browser will then remember you, show every issue with your picks, and let you change your settings.',
+    saved: 'Saved. Your next email will use these picks.', savedLang: 'Saved. You will get the English edition from the next issue.', wishGot: 'We got your suggestion too.',
+    unsub: 'You are unsubscribed and will not get any more emails. To come back, pick your sections on this page and press "Save".',
+    noComment: 'Please write something first.', thanks: 'Got it, thank you!',
+    welcomeSubj: 'Welcome to ' + EN_NAME, welcomeSubjIssue: 'Welcome to ' + EN_NAME + ' | here is the latest issue',
+    welcome: 'Welcome! ' + EN_NAME + ' arrives Monday to Friday by about 9:30 AM Taipei time (8:30 PM New York time the evening before). Below is the latest issue with the sections you picked.',
+    welcomeNoIssue: 'Welcome! ' + EN_NAME + ' arrives Monday to Friday by about 9:30 AM Taipei time (8:30 PM New York time the evening before). Your first issue comes with the next edition.', manageBtn: 'Change preferences',
+    copyLink: 'If the button does not work, copy this link:',
+  },
+};
+const M = lang => MSG[langOf(lang)];
+
 // ===== 第一次設定：在編輯器選 setup 執行一次 =====
 // 建立訂閱者試算表、把自己加成全區塊訂閱者、刪掉所有觸發器（每天的信改由 GitHub 寄，不再排 daily）。
 function setup() {
@@ -53,7 +104,7 @@ function setup() {
   const me = ADMIN;
   if (!findRow('email', me)) {
     const now = new Date();
-    sheet().appendRow([me, KEYS.join(','), newToken(), 'active', now, now, '', newRef(), '']);
+    sheet().appendRow(newRow({ email: me, sections: KEYS.join(','), token: newToken(), status: 'active', created: now, updated: now, ref: newRef() }));
   }
   ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
   Logger.log('試算表：https://docs.google.com/spreadsheets/d/' + id + '\n觸發器：已全部刪除（每天的信由 GitHub Actions 寄）'
@@ -314,7 +365,9 @@ function update(r, fields) {
 // 留空就直接用 Apps Script 的 /exec 網址。
 const PUBLIC_URL = 'https://fiveminute-5hu.pages.dev';
 function webUrl() { return PUBLIC_URL || props().getProperty('WEB_URL') || ScriptApp.getService().getUrl(); }
-function manageUrl(token) { return webUrl() + '?t=' + token; }
+// 英文讀者的頁面在 /en/（site/en/index.html）：確認、修改喜好、評分都走英文網站
+function siteUrl(lang) { return webUrl() + (langOf(lang) === 'en' && PUBLIC_URL ? '/en/' : ''); }
+function manageUrl(token, lang) { return siteUrl(lang) + '?t=' + token; }
 
 function doGet(e) {
   // 第一次從 /exec 打開時記下正式網址，寄信時才連得到
@@ -352,6 +405,7 @@ function pageState(p) {
   st.ref = refOf(r); st.refCount = refCount(st.ref);
   st.line = !!r.line; st.lineCode = lineCode(r.token); st.lineOnly = isLineOnly(r);
   st.lineName = r.line ? String(r.line_name || '') : ''; st.linePic = r.line ? String(r.line_pic || '') : ''; st.view = viewId(r.token);
+  st.lang = isLineOnly(r) ? 'zh' : langOf(r.lang);
   if (st.lineOnly) st.email = '';
   return st;
 }
@@ -366,11 +420,12 @@ function frameable(out) {
 const FIRST_ISSUE = '2026-11-07';
 
 // 讀某一期的 sections.json（快取 6 小時；找不到回 null）
-function issueJson(d) {
-  const cache = CacheService.getScriptCache(), key = 'issue_' + d;
+function issueJson(d, lang) {
+  const en = langOf(lang) === 'en';
+  const cache = CacheService.getScriptCache(), key = 'issue_' + d + (en ? '_en' : '');
   const hit = cache.get(key);
   if (hit) return hit === 'none' ? null : JSON.parse(hit);
-  const res = gh('issues/' + d + '/sections.json');
+  const res = gh('issues/' + d + (en ? '/en' : '') + '/sections.json');
   const body = res.getResponseCode() === 200 ? res.getContentText('UTF-8') : 'none';
   // 今天的還沒推上來時只記 10 分鐘，過去沒出刊的日子（週六）記 6 小時
   if (body.length < 90000) cache.put(key, body, body === 'none' && d >= today() ? 600 : 21600);
@@ -439,92 +494,104 @@ function rate(r, d, v) {
 // 由 Page.html 的 google.script.run 呼叫
 function saveComment(token, d, text) {
   const r = findRow('token', token);
-  if (!r) return { ok: false, msg: '連結已失效。' };
+  if (!r) return { ok: false, msg: MSG.zh.expired };
+  const T = M(r.lang);
   text = String(text || '').trim().slice(0, 1000);
-  if (!text) return { ok: false, msg: '還沒寫內容。' };
+  if (!text) return { ok: false, msg: T.noComment };
   const s = ratingsSheet(), row = findRating(s, r.email, d);
   if (row) s.getRange(row, 5).setValue(text);
   else s.appendRow([new Date(), d, r.email, '', text]);
-  return { ok: true, msg: '收到了，謝謝！' };
+  return { ok: true, msg: T.thanks };
 }
 
-// ===== 歡迎信：確認訂閱後馬上寄，附最近一期 =====
+// ===== 歡迎信：確認訂閱後馬上寄，附最近一期（英文讀者附最近的英文版）=====
 function sendWelcome(r) {
+  const lang = langOf(r.lang), T = M(lang);
   let j = null;
   for (let i = 0; i < 8 && !j; i++) {
     const d = Utilities.formatDate(new Date(Date.now() - i * 24 * 3600e3), TZ, 'yyyy-MM-dd');
     if (d < FIRST_ISSUE) break;
-    j = issueJson(d);
+    j = issueJson(d, lang);
   }
-  const intro = '歡迎訂閱！每週一到五早上 9 點前寄出，週日是「本週精選」，週六休刊。下面是最近一期，照你勾選的區塊排好，先看看長什麼樣子。';
-  if (!j) return mail(r.email, '歡迎訂閱早上五分鐘', note(intro.replace('下面是最近一期，照你勾選的區塊排好，先看看長什麼樣子。', '明天早上會收到第一封。'), '修改喜好', manageUrl(r.token)));
-  const m = assemble(j, r.keys, r.token, { intro: esc(intro) });
-  send(r.email, '歡迎訂閱早上五分鐘｜先看最近一期', m.text, m.html, manageUrl(r.token));
+  if (!j) return mail(r.email, T.welcomeSubj, note(T.welcomeNoIssue, T.manageBtn, manageUrl(r.token, lang), lang), lang);
+  const m = assemble(j, r.keys, r.token, { intro: esc(T.welcome), lang });
+  send(r.email, T.welcomeSubjIssue, m.text, m.html, manageUrl(r.token, lang), lang);
 }
 
-// 以下三個由 Page.html 的 google.script.run 呼叫
-function subscribe(email, keys, wish, ref) {
+// 以下由網站（site/index.html、site/en/index.html）呼叫。lang：讀者在哪個語言的網站上按的
+function subscribe(email, keys, wish, ref, lang) {
+  lang = langOf(lang);
+  const T = M(lang);
   email = String(email || '').trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, msg: 'Email 格式不對。' };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, msg: T.badEmail };
   keys = cleanKeys(keys);
-  if (!keys.length) return { ok: false, msg: '請至少勾選一個項目。' };
+  if (!keys.length) return { ok: false, msg: T.pickOne };
   saveWish(email, wish);
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
+    ensureHeader();
     const r = findRow('email', email);
     // 推薦碼要存在、而且不是自己的
     const by = REF.test(String(ref || '')) ? findRow('ref', ref) : null;
     const referredBy = by && String(by.email).toLowerCase() !== email ? by.ref : '';
+    const confirm = token => mail(email, T.confirmSubj, note(T.confirmBody, T.confirmBtn, siteUrl(lang) + '?confirm=' + token, lang), lang);
     if (r && r.status === 'active') {
-      // 已訂閱的人在首頁又填了一次：不透露是否已訂閱，只把管理連結寄到那個信箱。
-      // 連結帶上他剛剛勾的（&k=），打開會先套好，按儲存才生效；勾的跟現在一樣就只給一般連結。
+      // 已訂閱的人在首頁又填了一次：不透露是否已訂閱，只把管理連結寄到那個信箱（用他這次按的網站的語言）。
+      // 連結帶上他剛剛勾的（&k=），打開會先套好，按儲存才生效；換了語言的帶 &l=，按儲存就改語言。都一樣就只給一般連結。
       const changed = keys.slice().sort().join(',') !== r.keys.slice().sort().join(',');
-      mail(email, '早上五分鐘：修改喜好的連結', changed
-        ? note('你已經訂閱了早上五分鐘，剛剛在網站上勾了不一樣的項目。點下面的按鈕，會打開你剛剛勾的，確認後按「儲存」就換成新的。', '套用新的選擇', manageUrl(r.token) + '&k=' + encodeURIComponent(keys.join(',')))
-        : note('你已經訂閱了早上五分鐘。要修改區塊或取消訂閱，請點下面的連結。', '修改喜好', manageUrl(r.token)));
+      const langChanged = langOf(r.lang) !== lang;
+      const link = manageUrl(r.token, lang) + (changed ? '&k=' + encodeURIComponent(keys.join(',')) : '') + (langChanged ? '&l=' + lang : '');
+      mail(email, T.linkSubj, langChanged ? note(T.linkLang, T.linkLangBtn, link, lang)
+        : changed ? note(T.linkChanged, T.linkChangedBtn, link, lang)
+        : note(T.linkSame, T.linkSameBtn, link, lang), lang);
     } else if (r) {
       // 同一個信箱 10 分鐘內不重寄確認信，避免被拿來洗信
-      if (r.status === 'pending' && new Date() - new Date(r.updated) < 10 * 60e3) return { ok: true, msg: '確認信已寄出，請到信箱點連結（也看一下垃圾郵件）。' };
+      if (r.status === 'pending' && langOf(r.lang) === lang && new Date() - new Date(r.updated) < 10 * 60e3) return { ok: true, msg: T.sent };
       const token = newToken();
-      update(r, Object.assign({ sections: keys.join(','), token: token, status: 'pending' }, referredBy && !r.referred_by ? { referred_by: referredBy } : {}));
-      mail(email, '請確認訂閱早上五分鐘', note('點下面的按鈕完成訂閱。如果不是你本人申請，忽略這封信即可。', '確認訂閱', webUrl() + '?confirm=' + token));
+      update(r, Object.assign({ sections: keys.join(','), token: token, status: 'pending', lang: lang === 'en' ? 'en' : '' }, referredBy && !r.referred_by ? { referred_by: referredBy } : {}));
+      confirm(token);
     } else {
       const token = newToken(), now = new Date();
-      sheet().appendRow([email, keys.join(','), token, 'pending', now, now, '', newRef(), referredBy]);
-      mail(email, '請確認訂閱早上五分鐘', note('點下面的按鈕完成訂閱。如果不是你本人申請，忽略這封信即可。', '確認訂閱', webUrl() + '?confirm=' + token));
+      sheet().appendRow(newRow({ email, sections: keys.join(','), token, status: 'pending', created: now, updated: now, ref: newRef(), referred_by: referredBy, lang: lang === 'en' ? 'en' : '' }));
+      confirm(token);
     }
   } finally { lock.releaseLock(); }
-  return { ok: true, msg: '確認信已寄出，請到信箱點連結（也看一下垃圾郵件）。' };
+  return { ok: true, msg: T.sent };
 }
 
 // 網站「我的訂閱」：找不到信裡的連結時，輸入 Email 再寄一次修改連結。
 // 不論有沒有這個訂閱者都回一樣的話（不透露誰有訂閱）；同一個信箱 10 分鐘內只寄一次。
-function sendManageLink(email) {
+// 回覆用他按的網站的語言；信用他訂的語言（連到他那個語言的設定頁）
+function sendManageLink(email, pageLang) {
+  const P = M(pageLang);
   email = String(email || '').trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, msg: 'Email 格式不對。' };
-  const done = { ok: true, msg: '如果這個信箱有訂閱，登入連結已經寄過去了，請到信箱點連結（也看一下垃圾郵件）。' };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, msg: P.badEmail };
+  const done = { ok: true, msg: P.loginDone };
   const cache = CacheService.getScriptCache(), ck = 'mlink_' + Utilities.base64EncodeWebSafe(email).slice(0, 200);
   if (cache.get(ck)) return done;
   const r = findRow('email', email);
   if (r && r.token && r.status !== 'pending') {
     cache.put(ck, '1', 600);
-    const off = r.status === 'unsubscribed';
-    mail(email, '早上五分鐘：登入連結', note(off
-      ? '你之前取消了早上五分鐘。點下面的按鈕登入，勾好要收的區塊按「儲存」就會恢復。'
-      : '點下面的按鈕登入早上五分鐘網站。登入後，這個瀏覽器會記得你：每一期都照你勾的內容排，也能直接改設定。', '登入', manageUrl(r.token)));
+    const lang = langOf(r.lang), T = M(lang);
+    mail(email, T.loginSubj, note(r.status === 'unsubscribed' ? T.loginOff : T.loginOn, T.loginBtn, manageUrl(r.token, lang), lang), lang);
   }
   return done;
 }
 
-function savePrefs(token, keys, wish) {
+// lang 有傳（'zh' 或 'en'）才改語言；中文網站平常不傳，語言照舊
+function savePrefs(token, keys, wish, lang) {
   const r = findRow('token', token);
-  if (!r) return { ok: false, msg: '連結已失效，請重新訂閱。' };
+  const setLang = (lang === 'en' || lang === 'zh') && !isLineOnly(r || {}) ? lang : '';
+  const T = M(setLang || (r && r.lang));
+  if (!r) return { ok: false, msg: T.expiredResub };
   keys = cleanKeys(keys);
-  if (!keys.length) return { ok: false, msg: '請至少勾選一個項目；不想收了請按「取消訂閱」。' };
-  update(r, { sections: keys.join(','), status: 'active' });
+  if (!keys.length) return { ok: false, msg: T.pickOneSave };
+  const langChanged = setLang && langOf(r.lang) !== setLang;
+  if (setLang) ensureHeader();
+  update(r, Object.assign({ sections: keys.join(','), status: 'active' }, setLang ? { lang: setLang === 'en' ? 'en' : '' } : {}));
   saveWish(r.email, wish);
-  return { ok: true, msg: '已儲存，下一封就照新的選擇寄。' + (String(wish || '').trim() ? '想追的東西也收到了。' : '') };
+  return { ok: true, lang: setLang || langOf(r.lang), msg: (langChanged ? T.savedLang : T.saved) + (String(wish || '').trim() ? T.wishGot : '') };
 }
 
 // 「我還想追」：存在試算表的「想追」分頁，給 Shawn 看要不要加進菜單（site/menu.json）
@@ -539,10 +606,10 @@ function saveWish(email, wish) {
 
 function unsubscribe(token) {
   const r = findRow('token', token);
-  if (!r) return { ok: false, msg: '連結已失效。' };
+  if (!r) return { ok: false, msg: MSG.zh.expired };
   update(r, { status: 'unsubscribed' });
   if (isLineOnly(r)) return { ok: true, msg: '已停止，LINE 不會再傳了。想再收到，在 LINE 傳「訂閱」給早上五分鐘就好。' };
-  return { ok: true, msg: '已取消訂閱，不會再寄信給你。想回來的話，在這頁重新勾選並儲存即可。' };
+  return { ok: true, msg: M(r.lang).unsub };
 }
 
 // ===== JSON API（doPost） =====
@@ -558,11 +625,11 @@ function doPost(e) {
     switch (p.api) {
       case 'page': {
         const st = pageState(p);
-        return out({ ok: true, mode: st.mode, token: st.token, email: st.email, keys: st.keys, status: st.status, rating: st.rating, date: st.date, ref: st.ref || '', refCount: st.refCount || 0, line: !!st.line, lineCode: st.lineCode || '', lineOnly: !!st.lineOnly, lineName: st.lineName || '', linePic: st.linePic || '', view: st.view || '' });
+        return out({ ok: true, mode: st.mode, token: st.token, email: st.email, keys: st.keys, status: st.status, rating: st.rating, date: st.date, ref: st.ref || '', refCount: st.refCount || 0, line: !!st.line, lineCode: st.lineCode || '', lineOnly: !!st.lineOnly, lineName: st.lineName || '', linePic: st.linePic || '', view: st.view || '', lang: st.lang || '' });
       }
-      case 'subscribe': return out(subscribe(p.email, p.keys, p.wish, p.ref));
-      case 'manageLink': return out(sendManageLink(p.email));
-      case 'savePrefs': return out(savePrefs(p.token, p.keys, p.wish));
+      case 'subscribe': return out(subscribe(p.email, p.keys, p.wish, p.ref, p.lang));
+      case 'manageLink': return out(sendManageLink(p.email, p.lang));
+      case 'savePrefs': return out(savePrefs(p.token, p.keys, p.wish, p.lang));
       case 'unsubscribe': return out(unsubscribe(p.token));
       case 'lineOff': return out(lineOff(p.token));
       case 'lineAddEmail': return out(lineAddEmail(p.token, p.email, p.keys));
@@ -643,7 +710,7 @@ const dayOf = v => { if (!v) return ''; const d = v instanceof Date ? v : new Da
 function adminRow(r) {
   return { id: viewId(r.token), email: isLineOnly(r) ? '' : String(r.email), lineName: String(r.line_name || ''), linePic: String(r.line_pic || ''),
     channel: channelOf(r), status: String(r.status || ''), keys: r.keys, created: dayOf(r.created), updated: dayOf(r.updated),
-    lastSent: r.last_sent ? cellDate(r.last_sent) : '', referredBy: String(r.referred_by || ''), ref: String(r.ref || '') };
+    lastSent: r.last_sent ? cellDate(r.last_sent) : '', referredBy: String(r.referred_by || ''), ref: String(r.ref || ''), lang: isLineOnly(r) ? 'zh' : langOf(r.lang) };
 }
 function adminFind(id) {
   if (!/^[0-9a-f]{16}$/.test(String(id || ''))) return null;
@@ -715,7 +782,8 @@ function adminAction(id, act, who) {
     if (!r) return { ok: false, msg: '找不到這位讀者。' };
     if (act === 'link') {
       if (isLineOnly(r)) return { ok: false, msg: '只用 LINE 的讀者沒有 Email。請他在 LINE 按選單「我的設定」，或在網站用 6 位數號碼登入。' };
-      mail(String(r.email), '早上五分鐘：登入連結', note('點下面的按鈕登入早上五分鐘網站，可以修改要收的區塊或取消訂閱。', '登入', manageUrl(r.token)));
+      const T = M(r.lang);
+      mail(String(r.email), T.loginSubj, note(T.loginOn, T.loginBtn, manageUrl(r.token, r.lang), r.lang), r.lang);
       audit(who, 'link', id); return { ok: true, msg: '登入連結寄出去了。' };
     }
     if (act === 'stop') { update(r, { status: 'unsubscribed' }); audit(who, 'stop', id); return { ok: true, msg: '已停用，不會再寄。' }; }
@@ -799,7 +867,7 @@ function adminLog(who, act, note) {
 
 function apiSubscribers() {
   return { ok: true, subscribers: rows().filter(r => r.status === 'active').map(r => ({
-    email: String(r.email).trim().toLowerCase(), keys: r.keys, token: r.token, last_sent: r.last_sent ? cellDate(r.last_sent) : '', ref: refOf(r), line: String(r.line || '') })) };
+    email: String(r.email).trim().toLowerCase(), keys: r.keys, token: r.token, last_sent: r.last_sent ? cellDate(r.last_sent) : '', ref: refOf(r), line: String(r.line || ''), lang: isLineOnly(r) ? '' : String(r.lang || '') })) };
 }
 
 function apiSent(p) {
@@ -909,56 +977,72 @@ const neutral = h => String(h || '')
   .replace(NEUTRAL_RE, (m, p, c) => p + NEUTRAL[c.toUpperCase()])
   .replace(/border:1\.5px solid #990F3D/gi, 'border:1px solid #990F3D');
 // 刊頭：logo＋刊名，右邊日期，下面一條細線
-const masthead = (base, date, wd) => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #E6D9CE;margin-bottom:14px"><tr>'
+const masthead = (base, date, wd, lang) => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #E6D9CE;margin-bottom:14px"><tr>'
   + '<td style="padding:0 0 12px"><img src="' + base + '/icons/android-chrome-192.png" width="32" height="32" alt="" style="vertical-align:middle;border:0;border-radius:8px">'
-  + '<b style="font-size:18px;color:#33302E;vertical-align:middle;margin-left:10px;letter-spacing:.5px">早上五分鐘</b></td>'
-  + (date ? '<td align="right" style="padding:0 0 12px;font-size:13px;color:#66605C;white-space:nowrap">' + Number(date.slice(5, 7)) + ' 月 ' + Number(date.slice(8, 10)) + ' 日・週' + wd + '</td>' : '')
+  + '<b style="font-size:18px;color:#33302E;vertical-align:middle;margin-left:10px;letter-spacing:.5px">' + M(lang).name + '</b></td>'
+  + (date ? '<td align="right" style="padding:0 0 12px;font-size:13px;color:#66605C;white-space:nowrap">' + (langOf(lang) === 'en'
+    ? Utilities.formatDate(new Date(date + 'T12:00:00+08:00'), TZ, 'EEE, MMM d')
+    : Number(date.slice(5, 7)) + ' 月 ' + Number(date.slice(8, 10)) + ' 日・週' + wd) + '</td>' : '')
   + '</tr></table>';
 
+// 英文版（歡迎信用）：外框文字換英文，連到 /en/ 的頁面
+const ASM = {
+  zh: { meta: (n, m) => n + ' 則・約 ' + m + ' 分鐘', web: '在網頁上看 →', sep: '・', rateQ: '今天這期對你有用嗎？', up: '👍 有用', down: '👎 普通',
+    share: a => '覺得不錯？把 ' + a + ' 傳給朋友訂閱。', disclaimer: '資訊整理，不是買賣建議。摘要依各來源內容撰寫，細節以原文為準。',
+    why: '你收到這封信是因為訂閱了早上五分鐘。', manage: '修改喜好或取消訂閱', archive: '過去各期',
+    textHead: (d, n, m) => '早上五分鐘 ' + d + '（' + n + ' 則・約 ' + m + ' 分鐘）', textWeb: '在網頁上看：', textSec: t => '\n【' + t + '】\n', textManage: '修改喜好或取消訂閱：' },
+  en: { meta: (n, m) => n + ' items · about ' + m + ' min', web: 'Read on the web →', sep: ' · ', rateQ: 'Was today\'s issue useful?', up: '👍 Useful', down: '👎 Meh',
+    share: a => 'Enjoying it? Send ' + a + ' to a friend.', disclaimer: 'For information only, not investment advice. Summaries are based on each source; check the original for details.',
+    why: 'You are receiving this because you subscribed to ' + EN_NAME + '. ', manage: 'Change preferences or unsubscribe', archive: 'Past issues',
+    textHead: (d, n, m) => EN_NAME + ' ' + d + ' (' + n + ' items, about ' + m + ' min)', textWeb: 'Read on the web: ', textSec: t => '\n[' + t + ']\n', textManage: 'Change preferences or unsubscribe: ' },
+};
+const SECTION_EN = { markets: 'Markets', macro: 'Economy & rates', tw: 'Taiwan stocks & chips', ai: 'AI & tech', podcasts: 'Podcast picks', calendar: "What's next" };
 function assemble(j, keys, token, opts) {
   opts = opts || {};
+  const lang = langOf(opts.lang), A = ASM[lang], en = lang === 'en';
   const S = j.sections, T = j.text || {};
   const d = new Date(j.date + 'T00:00:00+08:00');
   const wd = '日一二三四五六'[Number(Utilities.formatDate(d, TZ, 'u')) % 7];
   const picked = SECTIONS.filter(s => keys.indexOf(s.key) >= 0 && S[s.key] && S[s.key].html);
-  const items = picked.reduce((n, s) => n + (S[s.key].html.match(/值得點嗎/g) || []).length, 0);
+  const items = picked.reduce((n, s) => n + (S[s.key].html.match(/值得點嗎|Worth clicking\?/g) || []).length, 0);
   const minutes = Math.max(2, Math.ceil(items / 3));
-  const issueUrl = webUrl() + '?issue=' + j.date;
-  const url = token ? manageUrl(token) : '';
+  const issueUrl = en ? webUrl() + '/en/issues/' + j.date + '/' : webUrl() + '?issue=' + j.date;
+  const url = token ? manageUrl(token, lang) : '';
   const blue = 'color:' + RED + ';text-decoration:underline';
-  const title = s => '<div style="font-size:13px;font-weight:700;color:#33302E;border-bottom:2px solid #1F2328;padding-bottom:4px;margin-top:24px">' + esc(S[s.key].title || s.label) + '</div>';
-  const rateBtn = (v, label) => '<a href="' + esc(webUrl() + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#33302E;border:1px solid #33302E;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
+  const secName = s => S[s.key].title || (en ? SECTION_EN[s.key] : '') || s.label;
+  const title = s => '<div style="font-size:13px;font-weight:700;color:#33302E;border-bottom:2px solid #1F2328;padding-bottom:4px;margin-top:24px">' + esc(secName(s)) + '</div>';
+  const rateBtn = (v, label) => '<a href="' + esc(siteUrl(lang) + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#33302E;border:1px solid #33302E;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
   const html = neutral('<div style="max-width:600px;margin:0 auto;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#1F2328;font-size:15px;line-height:1.6">'
     + (opts.web ? '' : preheader(S))
     + (opts.intro ? '<div style="border-left:4px solid #1F2328;padding:8px 12px;margin-bottom:16px;font-size:14px">' + opts.intro + '</div>' : '')
-    + masthead(webUrl(), j.date, wd)
-    + '<div style="font-size:12px;color:#66605C;letter-spacing:.5px">' + items + ' 則・約 ' + minutes + ' 分鐘'
-    + (opts.web ? '' : '　<a href="' + esc(issueUrl) + '" style="' + blue + ';white-space:nowrap">在網頁上看 →</a>') + '</div>'
-    + '<div style="font-size:12px;color:#66605C;margin-top:2px">' + picked.map(s => esc(S[s.key].title || s.label)).join('・') + '</div>'
+    + masthead(webUrl(), j.date, wd, lang)
+    + '<div style="font-size:12px;color:#66605C;letter-spacing:.5px">' + A.meta(items, minutes)
+    + (opts.web ? '' : '　<a href="' + esc(issueUrl) + '" style="' + blue + ';white-space:nowrap">' + A.web + '</a>') + '</div>'
+    + '<div style="font-size:12px;color:#66605C;margin-top:2px">' + picked.map(s => esc(secName(s))).join(A.sep) + '</div>'
     + S.takeaways.html
     + picked.map(s => title(s) + S[s.key].html).join('')
-    + (token && !opts.web ? '<div style="margin-top:28px;padding:12px 0;border-top:1px solid #E6D9CE"><div style="font-size:14px;font-weight:700;margin-bottom:8px">今天這期對你有用嗎？</div>' + rateBtn('up', '👍 有用') + rateBtn('down', '👎 普通') + '</div>' : '')
-    + '<div style="font-size:12px;color:#66605C;margin-top:12px">覺得不錯？把 <a href="' + esc(webUrl()) + '" style="' + blue + '">' + esc(webUrl().replace(/^https?:\/\//, '')) + '</a> 傳給朋友訂閱。</div>'
-    + '<div style="font-size:11px;color:#66605C;margin-top:12px;border-top:1px solid #E6D9CE;padding-top:8px">資訊整理，不是買賣建議。摘要依各來源內容撰寫，細節以原文為準。'
-    + (url ? '<br>你收到這封信是因為訂閱了早上五分鐘。<a href="' + esc(url) + '" style="color:#66605C;text-decoration:underline">修改喜好或取消訂閱</a>' : '')
-    + '　<a href="' + esc(webUrl() + '?archive') + '" style="color:#66605C;text-decoration:underline">過去各期</a></div>'
+    + (token && !opts.web ? '<div style="margin-top:28px;padding:12px 0;border-top:1px solid #E6D9CE"><div style="font-size:14px;font-weight:700;margin-bottom:8px">' + A.rateQ + '</div>' + rateBtn('up', A.up) + rateBtn('down', A.down) + '</div>' : '')
+    + '<div style="font-size:12px;color:#66605C;margin-top:12px">' + A.share('<a href="' + esc(siteUrl(lang)) + '" style="' + blue + '">' + esc(siteUrl(lang).replace(/^https?:\/\//, '')) + '</a>') + '</div>'
+    + '<div style="font-size:11px;color:#66605C;margin-top:12px;border-top:1px solid #E6D9CE;padding-top:8px">' + A.disclaimer
+    + (url ? '<br>' + A.why + '<a href="' + esc(url) + '" style="color:#66605C;text-decoration:underline">' + A.manage + '</a>' : '')
+    + '　<a href="' + esc(en ? webUrl() + '/en/issues/' : webUrl() + '?archive') + '" style="color:#66605C;text-decoration:underline">' + A.archive + '</a></div>'
     + '</div>');
-  const text = ['早上五分鐘 ' + j.date + '（' + items + ' 則・約 ' + minutes + ' 分鐘）', '在網頁上看：' + issueUrl, '', T.takeaways || '']
-    .concat(picked.map(s => '\n【' + (S[s.key].title || s.label) + '】\n' + (T[s.key] || '')))
-    .concat(url ? ['', '修改喜好或取消訂閱：' + url] : []).join('\n');
+  const text = [A.textHead(j.date, items, minutes), A.textWeb + issueUrl, '', T.takeaways || '']
+    .concat(picked.map(s => A.textSec(secName(s)) + (T[s.key] || '')))
+    .concat(url ? ['', A.textManage + url] : []).join('\n');
   return { html: html, text: text };
 }
 
 // 確認信、管理連結信的內文
 // 刊頭和每日信相同：logo＋刊名、細線
-function note(msg, button, link) {
+function note(msg, button, link, lang) {
   return '<div style="font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#1F2328;max-width:480px;font-size:15px;line-height:1.7">'
-    + masthead(webUrl(), '', '')
+    + masthead(webUrl(), '', '', lang)
     + '<p style="margin:0 0 16px">' + esc(msg) + '</p>'
     + '<p style="margin:0 0 16px"><a href="' + esc(link) + '" style="display:inline-block;background:#33302E;color:#ffffff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:700">' + esc(button) + ' →</a></p>'
-    + '<p style="font-size:12px;color:#66605C;margin:0">按鈕打不開就複製這個網址：<br>' + esc(link) + '</p></div>';
+    + '<p style="font-size:12px;color:#66605C;margin:0">' + M(lang).copyLink + '<br>' + esc(link) + '</p></div>';
 }
-function mail(to, subject, html) { send(to, subject, html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), html, null); }
+function mail(to, subject, html, lang) { send(to, subject, html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), html, null, lang); }
 
 // 失敗通知附上查原因的地方：routine 的執行紀錄、GitHub 上當天的資料夾
 const ROUTINE_URL = 'https://claude.ai/code/routines/trig_01SWDjN5zW9Jxp8MiEWVJ7sr';
@@ -979,12 +1063,12 @@ function gh(path, ref) {
 }
 
 // 用 Gmail API 寄 UTF-8 信，主旨與寄件人名稱用 RFC 2047 編碼；有 unsubUrl 就加 List-Unsubscribe
-function send(to, subject, text, html, unsubUrl) {
+function send(to, subject, text, html, unsubUrl, lang) {
   const enc = s => '=?UTF-8?B?' + Utilities.base64Encode(s, Utilities.Charset.UTF_8) + '?=';
   const b64 = s => Utilities.base64Encode(s, Utilities.Charset.UTF_8).replace(/.{76}/g, '$&\r\n');
   const alt = 'alt' + Utilities.getUuid();
   const lines = [
-    'From: ' + enc('早上五分鐘') + ' <' + owner() + '>',
+    'From: ' + enc(M(lang).name) + ' <' + owner() + '>',
     'To: ' + to,
     'Subject: ' + enc(subject),
     'MIME-Version: 1.0',

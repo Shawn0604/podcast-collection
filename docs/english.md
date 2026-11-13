@@ -37,6 +37,27 @@
 - 寄英文測試信給 ADMIN：Actions → mail → Run workflow，mode `test`、lang `en`（那一期要有 `en/sections.json`）。
 - 本機看英文信：`node -e "const {assemble}=require('./tool/send_mail');console.log(assemble(require('./issues/DATE/en/sections.json'),['markets','macro','tw','ai','podcasts','calendar'],'',{lang:'en'}).html)" > en.html`
 
-## 還沒做（第二階段）
+## 英文讀者怎麼訂閱、管理（第二階段，2026-11-13）
 
-讀者在網站上選語言訂閱（試算表 `lang` 欄、Apps Script 英文確認信／歡迎信）、英文首頁與設定頁（`/en`、`/en?t=…`）。在那之前，英文讀者只能從 Telegram 頻道看；英文信的「修改喜好」連結會開到中文設定頁。
+原則：**語言是讀者的設定，通路只是送法**；**一個通路一種語言**。
+
+| 通路 | 中文 | 英文 |
+|---|---|---|
+| Email（照勾選）| ✅ | ✅ |
+| LINE | ✅ | ❌（LINE 一律中文）|
+| Telegram 頻道 | ❌ | ✅（只在英文網站提供）|
+| 網頁／PDF | `/issues/日期/` | `/en/issues/日期/` |
+
+- 英文網站：`site/en/index.html`（`/en/`）。訂閱、去信箱確認、設定（`/en/?t=`）、評分（`/en/?rate=`）、登入（`/en/?me`）、隱私權（`/en/?privacy`）。外觀和英文每期頁（`tool/en-page.html`）一樣。
+- 試算表多一欄 `lang`（第 13 欄）：空白＝中文，`en`＝英文。只用 LINE 的讀者永遠是中文。
+- Apps Script：`subscribe(…, lang)` 記下語言；確認信、歡迎信（附最近的英文版）、登入連結、各種回覆都照語言（`MSG`）。英文信寄件人名稱是 FiveMinute Daily，連結都到 `/en/`。
+- 寄信（`tool/send_mail.js`）：`lang=en` 的讀者收英文版；有綁 LINE 的英文讀者，LINE 卡片照樣是中文、連到共用的中文版（個人版那格存的是他的英文版）。
+
+### 換語言
+- 在英文網站訂閱、但這個 Email 已經在收中文版 → 寄「Switch to English」連結（`/en/?t=…&l=en`），按 Save 才換。反過來從中文網站訂閱 → 寄「改收中文版」連結（`/?t=…&l=zh`）。
+- 英文設定頁有「Language」選項；選中文按 Save 會換成中文並跳回中文設定頁。中文設定頁最下面有「想改收英文版？」連結。
+- 英文讀者打開中文設定頁（例如從中文網站登入）會自動轉到 `/en/?t=`；只用 LINE 的讀者打開英文設定頁會轉回中文。
+- 中文網站平常存設定不帶 `lang`，不會動到語言。
+
+### 本機測試
+`node tool/test_code_gs.js`（含英文訂閱、換語言、LINE 讀者維持中文的測試）。

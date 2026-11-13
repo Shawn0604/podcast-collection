@@ -11,7 +11,7 @@ const cell = (r, c) => ({
   setValues(vs) { vs[0].forEach((v, i) => { data[r - 1][c - 1 + i] = v; }); return this; },
 });
 const sheetObj = {
-  getDataRange: () => ({ getValues: () => data.map(r => { const a = r.slice(); while (a.length < 12) a.push(''); return a; }) }),
+  getDataRange: () => ({ getValues: () => data.map(r => { const a = r.slice(); while (a.length < 13) a.push(''); return a; }) }),
   getRange: (r, c) => cell(r, c),
   appendRow: row => data.push(row.slice()),
   getParent: () => parent,
@@ -32,16 +32,17 @@ const parent = {
 const props = { SHEET_ID: 'x', SEND_API_KEY: 'k' };
 const sent = [];
 const g = {
+  CacheService: { getScriptCache: () => ({ get: () => null, put() {}, remove() {} }) },
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k], setProperty: (k, v) => props[k] = v }) },
   SpreadsheetApp: { openById: () => ({ getSheetByName: () => sheetObj }) },
-  Utilities: { getUuid: () => crypto.randomUUID(), formatDate: d => new Date(d).toISOString().slice(0, 10), DigestAlgorithm: { SHA_256: 'sha256' }, computeDigest: (a, t) => [...crypto.createHash(a).update(t).digest()].map(b => b > 127 ? b - 256 : b) },
+  Utilities: { base64EncodeWebSafe: s => Buffer.from(String(s)).toString('base64url'), getUuid: () => crypto.randomUUID(), formatDate: d => new Date(d).toISOString().slice(0, 10), DigestAlgorithm: { SHA_256: 'sha256' }, computeDigest: (a, t) => [...crypto.createHash(a).update(t).digest()].map(b => b > 127 ? b - 256 : b) },
   LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
   ContentService: { createTextOutput: s => ({ setMimeType: () => JSON.parse(s) }), MimeType: { JSON: 1 } },
   Session: { getEffectiveUser: () => ({ getEmail: () => 'x' }) },
 };
 const harness = code + `
-function mail(to, subject) { __sent.push([to, subject]); }
-function sendWelcome(r) { __sent.push([r.email, 'welcome']); }
+function mail(to, subject, html) { __sent.push([to, subject, html || '']); }
+function sendWelcome(r) { __sent.push([r.email, 'welcome', langOf(r.lang)]); }
 return { doPost, rows, apiSubscribers };`;
 const api = new Function(...Object.keys(g), '__sent', harness)(...Object.values(g), sent);
 const post = b => api.doPost({ postData: { contents: JSON.stringify(b) } });
@@ -54,7 +55,7 @@ assert.strictEqual(r.lineCode, want, 'lineCode'); assert.strictEqual(r.line, fal
 assert.strictEqual(post({ api: 'lineBind', key: 'bad', code: want, userId: U }).error, 'unauthorized');
 assert.strictEqual(post({ api: 'lineBind', key: 'k', code: 'deadbeef', userId: U }).ok, false);
 assert.ok(post({ api: 'lineBind', key: 'k', code: want, userId: U }).ok, 'bind');
-assert.strictEqual(data[0].length, 12, 'header 12'); assert.strictEqual(data[0][9], 'line'); assert.strictEqual(data[0][11], 'line_pic');
+assert.strictEqual(data[0].length, 13, 'header 13'); assert.strictEqual(data[0][9], 'line'); assert.strictEqual(data[0][11], 'line_pic');
 assert.strictEqual(post({ api: 'page', t: 'admintoken' }).line, true);
 assert.strictEqual(api.apiSubscribers().subscribers[0].line, U);
 assert.strictEqual(post({ api: 'lineUnbind', key: 'k', userId: U }).n, 1);
@@ -111,3 +112,38 @@ assert.strictEqual(post({ api: 'adminLog', key: 'k', who: 'a@b', act: 'delete' }
 assert.ok(post({ api: 'adminLog', key: 'k', who: 'a@b', act: 'mail-live', note: '補寄 2026-11-12' }).ok);
 assert.strictEqual(named['後台紀錄'].vals.slice(-1)[0][2], 'mail-live', 'audit row');
 console.log('all admin v2 tests passed');
+
+// ===== 英文版訂閱（lang 欄）=====
+const last = () => sent[sent.length - 1];
+let x = post({ api: 'subscribe', email: 'Ann@Example.com', keys: ['markets', 'ai'], lang: 'en' });
+assert.ok(x.ok && /inbox/.test(x.msg), 'en subscribe reply in English');
+assert.ok(/confirm/i.test(last()[1]) && /\/en\/\?confirm=/.test(last()[2]), 'en confirm mail links to /en/');
+let row = api.rows().find(r => r.email === 'ann@example.com');
+assert.strictEqual(row.lang, 'en', 'lang stored');
+const ctok = last()[2].match(/confirm=([0-9a-f]+)/)[1];
+let pg2 = post({ api: 'page', confirm: ctok });
+assert.ok(pg2.mode === 'confirmed' && pg2.lang === 'en', 'confirmed en');
+assert.deepStrictEqual(last(), ['ann@example.com', 'welcome', 'en'], 'english welcome');
+assert.strictEqual(api.apiSubscribers().subscribers.find(r => r.email === 'ann@example.com').lang, 'en', 'mailer sees lang');
+// 已訂閱英文版的人到中文網站又訂閱一次：寄中文的連結，按儲存才改中文
+post({ api: 'subscribe', email: 'ann@example.com', keys: ['markets', 'ai'] });
+assert.ok(/修改喜好/.test(last()[1]) && /\?t=[0-9a-f]+&(amp;)?l=zh/.test(last()[2]) && !/\/en\//.test(last()[2]), 'zh link with l=zh');
+assert.strictEqual(api.rows().find(r => r.email === 'ann@example.com').lang, 'en', 'not switched before save');
+let sv = post({ api: 'savePrefs', token: pg2.token, keys: ['markets'], lang: 'zh' });
+assert.ok(sv.ok && sv.lang === 'zh' && /中文版/.test(sv.msg), 'switched to zh');
+assert.strictEqual(api.rows().find(r => r.email === 'ann@example.com').lang, '', 'zh stored as blank');
+// 中文網站平常儲存不帶 lang：語言不變
+post({ api: 'savePrefs', token: pg2.token, keys: ['markets'], lang: 'en' });
+post({ api: 'savePrefs', token: pg2.token, keys: ['markets', 'tw'] });
+assert.strictEqual(api.rows().find(r => r.email === 'ann@example.com').lang, 'en', 'save without lang keeps it');
+// 忘記連結：英文網站來的回英文，信照他訂的語言
+const ml = post({ api: 'manageLink', email: 'ann@example.com', lang: 'en' });
+assert.ok(/sign-in link/.test(ml.msg) && /\/en\/\?t=/.test(last()[2]), 'en manage link');
+assert.ok(/You are unsubscribed/.test(post({ api: 'unsubscribe', token: pg2.token }).msg), 'en unsubscribe reply');
+assert.ok(/^Saved/.test(post({ api: 'savePrefs', token: pg2.token, keys: ['markets'] }).msg), 'en save reply');
+assert.strictEqual(api.rows().find(r => r.email === 'ann@example.com').status, 'active', 'save reactivates');
+// LINE-only 讀者永遠是中文
+const lt = api.rows().find(r => String(r.email).indexOf('line:') === 0);
+post({ api: 'savePrefs', token: lt.token, keys: ['markets'], lang: 'en' });
+assert.strictEqual(post({ api: 'page', t: lt.token }).lang, 'zh', 'line-only stays zh');
+console.log('all english edition tests passed');
