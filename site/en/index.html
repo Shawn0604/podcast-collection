@@ -187,6 +187,10 @@
   .sk { border-radius:8px; height:14px; margin:10px 0; background:linear-gradient(90deg, #E3EAE5 25%, #F2F5EF 50%, #E3EAE5 75%); background-size:200% 100%; animation:sk 1.4s infinite linear; }
   .hero .sk { background:linear-gradient(90deg, rgba(255,255,255,.08) 25%, rgba(255,255,255,.18) 50%, rgba(255,255,255,.08) 75%); background-size:200% 100%; }
   @keyframes sk { to { background-position:-200% 0; } }
+  .langhint { max-width:880px; margin:10px auto 0; padding:0 16px; }
+  .langhint div { display:flex; align-items:center; gap:10px; padding:10px 12px 10px 16px; border-radius:14px; background:#fff; border:1px solid var(--line); font-size:14px; }
+  .langhint a { font-weight:800; color:var(--hi); }
+  .langhint button { margin-left:auto; border:0; background:none; font-size:20px; line-height:1; color:var(--muted); cursor:pointer; padding:4px 8px; }
   footer { max-width:880px; margin:0 auto; padding:28px 16px 100px; font-size:13px; color:var(--muted); text-align:center; }
   footer .links { display:flex; flex-wrap:wrap; gap:6px 18px; justify-content:center; margin-bottom:10px; font-weight:700; font-size:14px; }
   footer .links a { color:var(--ink); text-decoration:none; }
@@ -203,6 +207,7 @@
   <a class="tab" href="/" hreflang="zh-Hant" lang="zh-Hant">中文</a>
   <a class="cta" href="/en/#start" id="navcta">Subscribe</a>
 </div></header>
+<div class="langhint" id="langhint" hidden lang="zh-Hant"><div><span>習慣看中文？有中文版 <a href="/" id="langhintgo">早上五分鐘</a>，內容同一期。</span><button type="button" id="langhintx" aria-label="關閉">×</button></div></div>
 <main id="view"><div style="padding:60px 0"><div class="sk" style="width:40%"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <footer>
@@ -250,6 +255,19 @@ function nav() {
   else { a.textContent = 'Sign in'; a.href = '/en/?me'; c.style.display = ''; }
 }
 nav();
+// 瀏覽器語言有中文：提示一次中文版（不自動跳轉），關掉就不再出現
+(function langHint() {
+  const to = q.has('privacy') ? '/privacy' : '/';
+  document.querySelector('.bar a[hreflang="zh-Hant"]').href = to;
+  document.getElementById('langhintgo').href = to;
+  let seen = '';
+  try { seen = localStorage.getItem('fm_langhint') || ''; } catch (e) {}
+  const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+  if (seen || !langs.some(l => /^zh/i.test(l)) || q.get('t') || q.get('confirm') || q.get('rate')) return;
+  const h = document.getElementById('langhint');
+  h.hidden = false;
+  document.getElementById('langhintx').onclick = () => { h.hidden = true; try { localStorage.setItem('fm_langhint', '1'); } catch (e) {} };
+})();
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('[data-logout]');
   if (!a) return;

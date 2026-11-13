@@ -22,6 +22,8 @@
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" hreflang="zh-Hant" href="https://fiveminute-5hu.pages.dev/">
+<link rel="alternate" hreflang="en" href="https://fiveminute-5hu.pages.dev/en/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -104,6 +106,16 @@
   .nav a.tab { text-decoration:none; color:var(--ink2); font-size:14px; font-weight:600; padding:8px 12px; border-radius:999px; white-space:nowrap; }
   .nav a.tab:hover { background:var(--hair); }
   @media (max-width:560px) { .nav a.tab.hide-s { display:none; } }
+  /* 語言切換：地球＋EN，手機也一直在 */
+  .nav a.lang { display:inline-flex; align-items:center; gap:5px; text-decoration:none; color:var(--ink2); font-size:13px; font-weight:800; letter-spacing:.5px; padding:6px 10px; border-radius:999px; border:1px solid var(--hair); white-space:nowrap; }
+  .nav a.lang:hover { background:var(--hair); }
+  .nav a.lang svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; }
+  @media (max-width:400px) { .nav .logo { font-size:0; gap:0; } .nav .glass { gap:4px; } .nav a.tab { padding:8px 9px; } }
+  /* 瀏覽器不是中文的人：提示有英文版（可以關掉，不自動跳轉） */
+  .langhint { max-width:992px; margin:10px auto 0; padding:0 16px; }
+  .langhint div { display:flex; align-items:center; gap:10px; padding:10px 12px 10px 16px; border-radius:16px; background:var(--glass-strong); border:1px solid var(--edge); font-size:14px; }
+  .langhint a { font-weight:800; color:var(--hi); }
+  .langhint button { margin-left:auto; border:0; background:none; font-size:20px; line-height:1; color:var(--muted); cursor:pointer; padding:4px 8px; }
 
   .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; font:inherit; font-weight:700; font-size:15px; border:0; cursor:pointer; text-decoration:none;
     border-radius:999px; padding:12px 22px; transition:transform .15s, box-shadow .2s, opacity .2s, filter .2s; white-space:nowrap; }
@@ -359,10 +371,12 @@
     <a class="tab hide-s" href="/#how">怎麼收</a>
     <a class="tab" href="/?archive">過去各期</a>
     <a class="tab hide-s" href="/?me" id="navme">登入</a>
+    <a class="lang" href="/en/" id="navlang" hreflang="en" lang="en" title="English edition" aria-label="English edition"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>EN</a>
     <a class="btn primary small" href="/#start" id="navcta">免費訂閱</a>
   </div>
 </header>
 
+<div class="langhint" id="langhint" hidden lang="en"><div><span>Prefer English? Read <a href="/en/" id="langhintgo">FiveMinute Daily</a>, the English edition.</span><button type="button" id="langhintx" aria-label="Close">×</button></div></div>
 <main class="wrap" id="view"><div class="narrow" style="padding:60px 0"><div class="glass" style="padding:24px"><div class="sk" style="width:40%"></div><div class="sk"></div><div class="sk" style="width:80%"></div></div></div></main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><div class="wrap"><div class="glass" style="padding:20px">請開啟 JavaScript 才能訂閱。</div></div></noscript>
@@ -421,6 +435,21 @@ function navMe() {
   }
 }
 navMe();
+// 語言切換連到「同一頁」的英文版：每期 → 那一期的英文版（有的話）、隱私權 → 英文隱私權，其他 → 英文首頁
+(function langLink() {
+  const iss = window.__ISSUE, pth = location.pathname.replace(/\/+$/, '');
+  const to = iss && iss.en ? '/en/issues/' + iss.date + '/' : pth === '/privacy' ? '/en/?privacy' : '/en/';
+  document.getElementById('navlang').href = to;
+  document.getElementById('langhintgo').href = to;
+  // 瀏覽器語言沒有中文：提示一次英文版，關掉就不再出現
+  let seen = '';
+  try { seen = localStorage.getItem('fm_langhint') || ''; } catch (e) {}
+  const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+  if (seen || langs.some(l => /^zh/i.test(l))) return;
+  const h = document.getElementById('langhint');
+  h.hidden = false;
+  document.getElementById('langhintx').onclick = () => { h.hidden = true; try { localStorage.setItem('fm_langhint', '1'); } catch (e) {} };
+})();
 // 背景再問一次 Apps Script，名稱、狀態、勾選數保持最新；連結失效（例如換了 Email）就忘記
 async function refreshMe() {
   const t = ME.get();

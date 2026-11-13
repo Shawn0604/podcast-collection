@@ -36,12 +36,16 @@ issues.forEach((it, i) => {
   const html = assemble(it.j, KEYS, '', { web: true }).html;
   const near = x => x ? { date: x.date, title: x.title } : null;
   const pdf = fs.existsSync(path.join(OUT, 'issues', d, 'fiveminute-' + d + '.pdf')) ? '/issues/' + d + '/fiveminute-' + d + '.pdf' : '';
-  const data = { date: d, title: it.title, html, newer: near(issues[i - 1]), older: near(issues[i + 1]), pdf };
+  // en：這一期有英文版（右上角的語言切換直接連到那一期的英文版）
+  const hasEn = fs.existsSync(path.join(dir, d, 'en', 'sections.json'));
+  const data = { date: d, title: it.title, html, newer: near(issues[i - 1]), older: near(issues[i + 1]), pdf, en: hasEn };
   const og = fs.existsSync(path.join(OUT, 'issues', d, 'og.png')) ? url + 'og.png' : SITE + '/icons/social-green-1024.png';
 
   let page = tpl;
   page = meta(page, /<title>[^<]*<\/title>/, '<title>' + esc(it.title) + '｜早上五分鐘</title>\n<link rel="canonical" href="' + url + '">\n<meta property="og:url" content="' + url + '">');
   page = meta(page, /<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(it.desc) + '">');
+  page = meta(page, /<link rel="alternate" hreflang="zh-Hant" href="[^"]*">\n<link rel="alternate" hreflang="en" href="[^"]*">/, hasEn
+    ? '<link rel="alternate" hreflang="zh-Hant" href="' + url + '">\n<link rel="alternate" hreflang="en" href="' + SITE + '/en/issues/' + d + '/">' : '');
   page = meta(page, /<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="' + esc(it.title) + '">');
   page = meta(page, /<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="' + esc(it.desc) + '">');
   page = meta(page, /<meta property="og:type" content="[^"]*">/, '<meta property="og:type" content="article">');
