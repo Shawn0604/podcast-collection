@@ -3,24 +3,24 @@
   "groups": [
     {
       "id": "core",
-      "label": "每天精選",
+      "label": "每日精選",
       "en": "Daily picks",
-      "desc": "從新聞和政府公布的數字裡挑重點",
+      "desc": "從新聞與政府公布的數據中挑選重點",
       "en_desc": "The key points from the news and official data",
       "items": [
-        { "key": "markets", "label": "市場數字", "en": "Markets", "desc": "美股、美國公債利率、恐慌指數、油價、台幣和澳幣匯率，也跟一年前比", "en_desc": "US stocks, US Treasury yields, the VIX fear gauge, oil, Taiwan dollar and Australian dollar, also compared with a year ago" },
-        { "key": "macro", "label": "經濟與利率", "en": "Economy & rates", "desc": "美國和澳洲的升降息、物價、就業，還有全球市場大事", "en_desc": "Rate moves, inflation and jobs in the US and Australia, plus big global market events" },
-        { "key": "tw", "label": "台股與半導體", "en": "Taiwan stocks & chips", "desc": "台股、台積電和它的供應商、全球晶片產業", "en_desc": "Taiwan stocks, TSMC and its suppliers, the global chip industry" },
-        { "key": "ai", "label": "AI 與科技產業", "en": "AI & tech", "desc": "AI 公司和新產品、雲端、科技大廠、新創募資", "en_desc": "AI companies and products, cloud, big tech, startup funding" },
-        { "key": "podcasts", "label": "Podcast 精選", "en": "Podcast picks", "desc": "從下面這些節目的新集數挑幾集，告訴你從哪裡開始聽", "en_desc": "A few new episodes from the shows below, and where to start listening" },
-        { "key": "calendar", "label": "接下來要看", "en": "What's next", "desc": "接下來幾天有哪些重要數字要公布、哪些大事要注意", "en_desc": "Key data releases and events coming up in the next few days" }
+        { "key": "markets", "label": "市場數字", "en": "Markets", "desc": "美股、美國公債利率、恐慌指數、油價、台幣與澳幣匯率，並與一年前比較", "en_desc": "US stocks, US Treasury yields, the VIX fear gauge, oil, Taiwan dollar and Australian dollar, also compared with a year ago" },
+        { "key": "macro", "label": "經濟與利率", "en": "Economy & rates", "desc": "美國與澳洲的利率決策、物價與就業，以及全球市場大事", "en_desc": "Rate moves, inflation and jobs in the US and Australia, plus big global market events" },
+        { "key": "tw", "label": "台股與半導體", "en": "Taiwan stocks & chips", "desc": "台股、台積電及其供應鏈、全球半導體產業", "en_desc": "Taiwan stocks, TSMC and its suppliers, the global chip industry" },
+        { "key": "ai", "label": "AI 與科技產業", "en": "AI & tech", "desc": "AI 公司與新產品、雲端、科技大廠、新創募資", "en_desc": "AI companies and products, cloud, big tech, startup funding" },
+        { "key": "podcasts", "label": "Podcast 精選", "en": "Podcast picks", "desc": "從下列節目的新集數中精選幾集，並建議從哪一段開始聽", "en_desc": "A few new episodes from the shows below, and where to start listening" },
+        { "key": "calendar", "label": "接下來要看", "en": "What's next", "desc": "未來幾天將公布的重要數據與值得關注的事件", "en_desc": "Key data releases and events coming up in the next few days" }
       ]
     },
     {
       "id": "podcast",
       "label": "Podcast",
       "en": "Podcasts",
-      "desc": "有在聽的就勾，出新集會告訴你",
+      "desc": "勾選你收聽的節目，有新集數時通知你",
       "en_desc": "Tick the shows you listen to; we tell you when a new episode is out",
       "items": [
         { "key": "pod:gooaye", "label": "股癌 Gooaye", "en": "Gooaye (Chinese)", "source": "股癌 Gooaye" },
@@ -42,7 +42,7 @@
       "id": "youtube",
       "label": "YouTube",
       "en": "YouTube",
-      "desc": "有在看的就勾，出新片會告訴你",
+      "desc": "勾選你觀看的頻道，有新影片時通知你",
       "en_desc": "Tick the channels you watch; we tell you when a new video is out (Chinese-language channels)",
       "items": [
         { "key": "yt:xiaolin", "label": "小Lin說", "en": "Xiao Lin Shuo", "handle": "@xiao_lin_shuo" },
@@ -61,7 +61,7 @@
       "id": "nba",
       "label": "NBA 球隊",
       "en": "NBA teams",
-      "desc": "昨天比分、現在戰績、下一場台灣時間幾點",
+      "desc": "前一場比分、目前戰績與下一場比賽時間（台灣時間）",
       "en_desc": "Last result, current record, and when the next game is",
       "items": [
         { "key": "nba:phi", "label": "費城 76人", "en": "Philadelphia 76ers", "espn": "phi" },
@@ -100,19 +100,19 @@
       "id": "topic",
       "label": "主題追蹤",
       "en": "Topics",
-      "desc": "有值得看的新聞才會出現，一天最多 1～2 則",
+      "desc": "有值得關注的新聞才會出現，每天最多 1～2 則",
       "en_desc": "Only shows up when there is something worth reading, 1–2 items a day at most (Taiwan-focused)",
       "items": [
-        { "key": "topic:fx", "label": "日圓與旅遊換匯", "en": "Yen & currency exchange", "desc": "日圓、美元、韓元的匯率，什麼時候換比較划算", "en_desc": "Yen, US dollar and won rates, and when it is a good time to exchange", "search": "日圓 匯率 / 台幣 匯率 / 換匯" },
-        { "key": "topic:travel", "label": "旅遊與機票", "en": "Travel & flights", "desc": "機票特價、航空公司消息、出國新規定", "en_desc": "Fare sales, airline news, new entry rules", "search": "機票 促銷 / 航空 / 出國 入境規定 / 旅展" },
-        { "key": "topic:housing", "label": "台灣房市", "en": "Taiwan housing", "desc": "房價、房貸利率、打房政策", "en_desc": "Home prices, mortgage rates, housing policy", "search": "台灣 房價 / 房貸 / 央行 信用管制 / 新青安" },
+        { "key": "topic:fx", "label": "日圓與旅遊換匯", "en": "Yen & currency exchange", "desc": "日圓、美元、韓元匯率走勢與換匯時機", "en_desc": "Yen, US dollar and won rates, and when it is a good time to exchange", "search": "日圓 匯率 / 台幣 匯率 / 換匯" },
+        { "key": "topic:travel", "label": "旅遊與機票", "en": "Travel & flights", "desc": "機票優惠、航空公司消息與出入境新規定", "en_desc": "Fare sales, airline news, new entry rules", "search": "機票 促銷 / 航空 / 出國 入境規定 / 旅展" },
+        { "key": "topic:housing", "label": "台灣房市", "en": "Taiwan housing", "desc": "房價、房貸利率與打房政策", "en_desc": "Home prices, mortgage rates, housing policy", "search": "台灣 房價 / 房貸 / 央行 信用管制 / 新青安" },
         { "key": "topic:gadgets", "label": "3C 新品", "en": "New gadgets", "desc": "iPhone、手機、筆電新品與發表會", "en_desc": "iPhone, phones, laptops and launch events", "search": "Apple / iPhone / Samsung / 新手機 / 發表會" },
-        { "key": "topic:crypto", "label": "加密貨幣", "en": "Crypto", "desc": "比特幣、以太幣價格與監管", "en_desc": "Bitcoin and Ether prices, regulation", "search": "比特幣 / 以太幣 / 加密貨幣 監管 / ETF" },
-        { "key": "topic:salary", "label": "薪資、稅與補助", "en": "Pay, tax & subsidies (Taiwan)", "desc": "基本工資、報稅、勞健保、政府補助", "en_desc": "Minimum wage, tax filing, labor and health insurance, government subsidies", "search": "基本工資 / 報稅 / 勞保 / 健保 / 補助 / 普發" },
-        { "key": "topic:health", "label": "健康與醫療", "en": "Health & medicine", "desc": "新研究、疫苗、流行疾病、健保新制", "en_desc": "New research, vaccines, outbreaks, health insurance changes", "search": "疾管署 / 流感 / 疫苗 / 醫學研究 / 健保" },
-        { "key": "topic:screen", "label": "影劇與串流", "en": "TV, film & streaming", "desc": "Netflix、Disney+ 新片、台劇、電影票房", "en_desc": "Netflix and Disney+ releases, Taiwanese dramas, box office", "search": "Netflix / Disney+ / 台劇 / 電影 票房 / 金馬" },
-        { "key": "topic:baseball", "label": "中職與台灣棒球", "en": "Taiwan baseball (CPBL)", "desc": "中華職棒、中華隊、旅外球員", "en_desc": "CPBL, Team Taiwan, Taiwanese players abroad", "search": "中職 / 中華隊 / 旅外 球員" },
-        { "key": "topic:ohtani", "label": "大谷翔平與 MLB", "en": "Shohei Ohtani & MLB", "desc": "大谷翔平、道奇、MLB 大事", "en_desc": "Ohtani, the Dodgers, big MLB news", "search": "大谷翔平 / 道奇 / MLB" }
+        { "key": "topic:crypto", "label": "加密貨幣", "en": "Crypto", "desc": "比特幣、以太幣價格與監管動態", "en_desc": "Bitcoin and Ether prices, regulation", "search": "比特幣 / 以太幣 / 加密貨幣 監管 / ETF" },
+        { "key": "topic:salary", "label": "薪資、稅與補助", "en": "Pay, tax & subsidies (Taiwan)", "desc": "基本工資、報稅、勞健保與政府補助", "en_desc": "Minimum wage, tax filing, labor and health insurance, government subsidies", "search": "基本工資 / 報稅 / 勞保 / 健保 / 補助 / 普發" },
+        { "key": "topic:health", "label": "健康與醫療", "en": "Health & medicine", "desc": "醫學新研究、疫苗、流行疾病與健保新制", "en_desc": "New research, vaccines, outbreaks, health insurance changes", "search": "疾管署 / 流感 / 疫苗 / 醫學研究 / 健保" },
+        { "key": "topic:screen", "label": "影劇與串流", "en": "TV, film & streaming", "desc": "Netflix、Disney+ 新片、台劇與電影票房", "en_desc": "Netflix and Disney+ releases, Taiwanese dramas, box office", "search": "Netflix / Disney+ / 台劇 / 電影 票房 / 金馬" },
+        { "key": "topic:baseball", "label": "中職與台灣棒球", "en": "Taiwan baseball (CPBL)", "desc": "中華職棒、中華隊與旅外球員", "en_desc": "CPBL, Team Taiwan, Taiwanese players abroad", "search": "中職 / 中華隊 / 旅外 球員" },
+        { "key": "topic:ohtani", "label": "大谷翔平與 MLB", "en": "Shohei Ohtani & MLB", "desc": "大谷翔平、道奇隊與 MLB 重要消息", "en_desc": "Ohtani, the Dodgers, big MLB news", "search": "大谷翔平 / 道奇 / MLB" }
       ]
     }
   ]

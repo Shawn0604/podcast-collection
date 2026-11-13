@@ -80,14 +80,14 @@ enTpl = meta(enTpl, /<meta name="description" content="[^"]*">/, '<meta name="de
 enTpl = meta(enTpl, /<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="FiveMinute Daily">');
 enTpl = meta(enTpl, /<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="A free weekday email from Taipei: US and Taiwan stocks, rates, chips and AI in plain English.">');
 enTpl = swap(enTpl, '<a class="logo" href="/"><img src="/icons/favicon.svg" alt="">早上五分鐘</a>', '<a class="logo" href="/en/"><img src="/icons/favicon.svg" alt="">FiveMinute Daily</a>');
-enTpl = swap(enTpl, '<a class="tab hide-s" href="/#how">怎麼收</a>', '<a class="tab hide-s" href="/en/#how">How it works</a>');
-enTpl = swap(enTpl, '<a class="tab" href="/?archive">過去各期</a>', '<a class="tab" href="/en/issues/">Past issues</a>');
+enTpl = swap(enTpl, '<a class="tab hide-s" href="/#how">訂閱方式</a>', '<a class="tab hide-s" href="/en/#how">How it works</a>');
+enTpl = swap(enTpl, '<a class="tab" href="/?archive">往期內容</a>', '<a class="tab" href="/en/issues/">Past issues</a>');
 enTpl = swap(enTpl, '<a class="tab hide-s" href="/?me" id="navme">登入</a>', '<a class="tab hide-s" href="/en/?me" id="navme">Sign in</a>');
 enTpl = meta(enTpl, /<a class="lang"[^>]*>[\s\S]*?EN<\/a>/, '<a class="lang" href="/" id="navlang" hreflang="zh-Hant" lang="zh-Hant" title="中文版" aria-label="中文版">' + GLOBE + '中文</a>');
 enTpl = swap(enTpl, '<a class="btn primary small" href="/#start" id="navcta">免費訂閱</a>', '<a class="btn primary small" href="/en/#start" id="navcta">Subscribe</a>');
 enTpl = meta(enTpl, /<div class="langhint" id="langhint"[\s\S]*?<\/div><\/div>/, '<div class="langhint" id="langhint" hidden lang="zh-Hant"><div><span>習慣看中文？有中文版 <a href="/" id="langhintgo">早上五分鐘</a>，內容同一期。</span><button type="button" id="langhintx" aria-label="關閉">×</button></div></div>');
-enTpl = swap(enTpl, '請開啟 JavaScript 才能訂閱。', 'Please turn on JavaScript to subscribe.');
-if (/怎麼收|過去各期<\/a>|免費訂閱<\/a>/.test(enTpl.split('<script>')[0])) throw new Error('英文版的刊頭還有中文');
+enTpl = swap(enTpl, '請開啟 JavaScript 以完成訂閱', 'Please turn on JavaScript to subscribe.');
+if (/[一-鿿]/.test(((enTpl.match(/<header class="nav">[\s\S]*?<\/header>/) || [''])[0]).replace(/>中文<|title="中文版"|aria-label="中文版"/g, ''))) throw new Error('英文版的刊頭還有中文');
 
 const enIssues = issues.filter(x => fs.existsSync(path.join(dir, x.date, 'en', 'sections.json'))).map(x => {
   const j = JSON.parse(fs.readFileSync(path.join(dir, x.date, 'en', 'sections.json'), 'utf8'));

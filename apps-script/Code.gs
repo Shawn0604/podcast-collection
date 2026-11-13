@@ -50,19 +50,19 @@ const EN_NAME = 'FiveMinute Daily';
 const MSG = {
   zh: {
     name: '早上五分鐘',
-    badEmail: 'Email 格式不對。', pickOne: '請至少勾選一個項目。', pickOneSave: '請至少勾選一個項目；不想收了請按「取消訂閱」。',
-    sent: '確認信已寄出，請到信箱點連結（也看一下垃圾郵件）。', expired: '連結已失效。', expiredResub: '連結已失效，請重新訂閱。',
+    badEmail: 'Email 格式不正確', pickOne: '請至少選擇一個項目', pickOneSave: '請至少選擇一個項目；如不想再收到，請按「取消訂閱」',
+    sent: '確認信已寄出，請至信箱點擊連結（也請檢查垃圾郵件）', expired: '連結已失效', expiredResub: '連結已失效，請重新訂閱',
     confirmSubj: '請確認訂閱早上五分鐘', confirmBody: '點下面的按鈕完成訂閱。如果不是你本人申請，忽略這封信即可。', confirmBtn: '確認訂閱',
     linkSubj: '早上五分鐘：修改喜好的連結',
     linkChanged: '你已經訂閱了早上五分鐘，剛剛在網站上勾了不一樣的項目。點下面的按鈕，會打開你剛剛勾的，確認後按「儲存」就換成新的。', linkChangedBtn: '套用新的選擇',
     linkLang: '你已經訂閱了早上五分鐘，剛剛在中文網站上又訂閱了一次。點下面的按鈕，按「儲存」之後就改收中文版。', linkLangBtn: '改收中文版',
     linkSame: '你已經訂閱了早上五分鐘。要修改區塊或取消訂閱，請點下面的連結。', linkSameBtn: '修改喜好',
-    loginDone: '如果這個信箱有訂閱，登入連結已經寄過去了，請到信箱點連結（也看一下垃圾郵件）。', loginSubj: '早上五分鐘：登入連結', loginBtn: '登入',
+    loginDone: '若此信箱已訂閱，登入連結已寄出，請至信箱點擊連結（也請檢查垃圾郵件）', loginSubj: '早上五分鐘：登入連結', loginBtn: '登入',
     loginOff: '你之前取消了早上五分鐘。點下面的按鈕登入，勾好要收的區塊按「儲存」就會恢復。',
     loginOn: '點下面的按鈕登入早上五分鐘網站。登入後，這個瀏覽器會記得你：每一期都照你勾的內容排，也能直接改設定。',
-    saved: '已儲存，下一封就照新的選擇寄。', savedLang: '已儲存，下一封起改收中文版。', wishGot: '想追的東西也收到了。',
-    unsub: '已取消訂閱，不會再寄信給你。想回來的話，在這頁重新勾選並儲存即可。',
-    noComment: '還沒寫內容。', thanks: '收到了，謝謝！',
+    saved: '已儲存，下一期將依新的設定寄送', savedLang: '已儲存，下一期起改為中文版', wishGot: '，你的建議也已收到',
+    unsub: '已取消訂閱，之後不會再寄信給你；如想恢復，在此頁重新勾選並儲存即可',
+    noComment: '請先填寫內容', thanks: '已收到，謝謝你的回饋',
     welcomeSubj: '歡迎訂閱早上五分鐘', welcomeSubjIssue: '歡迎訂閱早上五分鐘｜先看最近一期',
     welcome: '歡迎訂閱！每週一到五早上 9 點前寄出，週日是「本週精選」，週六休刊。下面是最近一期，照你勾選的區塊排好，先看看長什麼樣子。',
     welcomeNoIssue: '歡迎訂閱！每週一到五早上 9 點前寄出，週日是「本週精選」，週六休刊。明天早上會收到第一封。', manageBtn: '修改喜好',
@@ -220,13 +220,13 @@ const LMSG = {
     bothAlready: '你已經用 Email 訂閱，也綁定了這個 LINE，每天早上兩邊都會收到。', already: '你已經用 LINE 訂閱了。',
     back: '歡迎回來！明天早上 9 點前會在這裡收到最新一期。',
     created: '訂閱好了！週一到週五早上 9 點前，會在這裡收到當天要記住的 3 件事，點「看我的全文」就是完整內容，也可以下載 PDF。先幫你選了「每天精選」的全部區塊，想改或想追 Podcast、YouTube、球隊，按選單的「我的設定」。',
-    busy: '現在有點忙，請再按一次。', badNum: '號碼不對。', expiredNum: '這組號碼不對或已經過期（10 分鐘），請回網頁重新拿一組。',
+    busy: '系統忙碌中，請再試一次', badNum: '號碼不對。', expiredNum: '這組號碼不對或已經過期（10 分鐘），請回網頁重新拿一組。',
     notFound: '找不到你的訂閱，請先傳「訂閱」。', joined: '訂閱好了！週一到週五早上 9 點前，會在這裡收到當天的重點。\n\n',
     loggedIn: '網站也認得你了，回到網頁就會看到你的版本。\n\n如果不是你自己在網站上拿的號碼，傳「設定」檢查一下。',
-    expiredPoll: '號碼過期了，請重新拿一組。', linkGone: '連結已失效。', lineOffOnly: '已取消訂閱。', lineOff: '已取消 LINE 通知，Email 照常寄。',
+    expiredPoll: '號碼已過期，請重新取得', linkGone: '連結已失效', lineOffOnly: '已取消訂閱', lineOff: '已關閉 LINE 通知，Email 仍照常寄送',
     lang: '好的，之後 LINE 和 Email 都用中文（早上五分鐘）。', relinkSubj: '早上五分鐘：把 LINE 接到這個 Email',
     relink: '有人（應該是你）想把 LINE 接到這個 Email。這個信箱已經有訂閱，點下面的連結，在「LINE 通知」按「用 LINE 綁定」就接好了，之後 LINE 只會收到一份。', relinkBtn: '打開我的設定',
-    addLinkGone: '連結已失效，請在 LINE 傳「設定」重新拿連結。', addDone: e => '確認信寄到 ' + e + ' 了，按信裡的「確認」就完成。之後 Email 照你勾的寄，LINE 也照常收。',
+    addLinkGone: '連結已失效，請在 LINE 傳送「設定」取得新連結', addDone: e => '確認信已寄至 ' + e + '，點擊信中的「確認」即可完成；之後 Email 依你的選擇寄送，LINE 也照常接收',
     addConfirm: '點下面的按鈕完成訂閱，你的 LINE 也會一起接上。如果不是你本人申請，忽略這封信即可。',
   },
   en: {
@@ -674,7 +674,7 @@ function unsubscribe(token) {
   const r = findRow('token', token);
   if (!r) return { ok: false, msg: MSG.zh.expired };
   update(r, { status: 'unsubscribed' });
-  if (isLineOnly(r)) return { ok: true, msg: langOf(r.lang) === 'en' ? 'Stopped. LINE will not send any more. To come back, send "subscribe" to FiveMinute Daily on LINE.' : '已停止，LINE 不會再傳了。想再收到，在 LINE 傳「訂閱」給早上五分鐘就好。' };
+  if (isLineOnly(r)) return { ok: true, msg: langOf(r.lang) === 'en' ? 'Stopped. LINE will not send any more. To come back, send "subscribe" to FiveMinute Daily on LINE.' : '已停止訂閱，LINE 不會再傳送；如想恢復，在 LINE 傳送「訂閱」給早上五分鐘即可' };
   return { ok: true, msg: M(r.lang).unsub };
 }
 
@@ -750,7 +750,7 @@ function doPost(e) {
     return out({ ok: false, error: 'unknown api' });
   } catch (err) {
     console.error(err);
-    return out({ ok: false, error: String(err && err.message || err), msg: '出了點問題，請稍後再試。' });
+    return out({ ok: false, error: String(err && err.message || err), msg: '系統發生錯誤，請稍後再試' });
   }
 }
 
