@@ -129,7 +129,7 @@ assert.deepStrictEqual(last(), ['ann@example.com', 'welcome', 'en'], 'english we
 assert.strictEqual(api.apiSubscribers().subscribers.find(r => r.email === 'ann@example.com').lang, 'en', 'mailer sees lang');
 // 已訂閱英文版的人到中文網站又訂閱一次：寄中文的連結，按儲存才改中文
 post({ api: 'subscribe', email: 'ann@example.com', keys: ['markets', 'ai'] });
-assert.ok(/修改喜好/.test(last()[1]) && /\?t=[0-9a-f]+&(amp;)?l=zh/.test(last()[2]) && !/\/en\//.test(last()[2]), 'zh link with l=zh');
+assert.ok(/訂閱設定/.test(last()[1]) && /\?t=[0-9a-f]+&(amp;)?l=zh/.test(last()[2]) && !/\/en\//.test(last()[2]), 'zh link with l=zh');
 assert.strictEqual(api.rows().find(r => r.email === 'ann@example.com').lang, 'en', 'not switched before save');
 let sv = post({ api: 'savePrefs', token: pg2.token, keys: ['markets'], lang: 'zh' });
 assert.ok(sv.ok && sv.lang === 'zh' && /中文版/.test(sv.msg), 'switched to zh');

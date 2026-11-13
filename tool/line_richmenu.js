@@ -13,11 +13,11 @@ const PNG = { zh: process.argv[2] || 'richmenu.png', en: process.argv[3] || '' }
 // 每一格按下去做什麼：message = 幫讀者傳出這句話（functions/line/webhook.js 回覆）；uri = 打開網址
 const ACTIONS = {
   zh: {
-    today: { type: 'message', label: '今天這期', text: '最新' },
-    archive: { type: 'uri', label: '過去各期', uri: SITE + '/?archive' },
-    share: { type: 'uri', label: '分享給朋友', uri: 'https://line.me/R/share?text=' + encodeURIComponent('我每天早上看「早上五分鐘」，5 分鐘看完昨晚的市場，推薦給你：' + SITE) },
+    today: { type: 'message', label: '今日內容', text: '最新' },
+    archive: { type: 'uri', label: '往期內容', uri: SITE + '/?archive' },
+    share: { type: 'uri', label: '分享給朋友', uri: 'https://line.me/R/share?text=' + encodeURIComponent('我每天早上閱讀「早上五分鐘」，5 分鐘掌握昨晚的市場動態，推薦給你：' + SITE) },
     settings: { type: 'message', label: '我的設定', text: '設定' },
-    help: { type: 'message', label: '怎麼用', text: '怎麼用' },
+    help: { type: 'message', label: '使用說明', text: '說明' },
   },
   en: {
     today: { type: 'message', label: 'Today', text: 'latest' },

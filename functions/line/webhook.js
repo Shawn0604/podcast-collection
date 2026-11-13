@@ -48,19 +48,19 @@ async function latestCard(view, lang) {
 // 回覆的固定文字（中文／英文）
 const W = {
   zh: {
-    tail: '\n\n用下面的選單可以看今天這期、過去各期，或調整設定。\n\n網站上有顯示 6 位數號碼的話，直接傳過來，網站就會認得你。\n\nRead it in English? Send "English".',
-    first: '先看看最近一期 👇', failSub: '訂閱失敗，請稍後再試，或到 ' + SITE + ' 用 Email 訂閱。',
-    loginOk: '網站登入好了。', loginFail: '登入失敗，請回網頁重新拿一組號碼。', bindOk: '綁定好了！', bindFail: '綁定失敗，請稍後再試。',
-    manage: (e, url) => '這是你的設定頁' + (e ? '（' + e + '）' : '') + '：可以選要看哪些、追哪些 Podcast／YouTube／球隊、換語言，或停止訂閱。LINE 點開的全文會照你勾的排。\n' + url,
-    noSub: '找不到你的訂閱。傳「訂閱」就能開始收。', noIssue: '還沒有可以看的一期。', stopped: '已取消。',
-    help: '早上五分鐘：週一到週五早上 9 點前，在這裡收到當天要記住的 3 件事。\n\n'
-      + '用下面的選單最方便：\n・今天這期：最近一期的重點，可以看全文、下載 PDF\n・過去各期：以前的每一期\n・分享給朋友：把訂閱連結傳給家人朋友\n・我的設定：選要看的內容（LINE 和 Email 一樣）、換語言、停止訂閱\n\n'
-      + '也可以直接打字：「最新」「訂閱」「取消」「English」（改收英文版）。\n'
-      + '想在電腦或其他瀏覽器看自己的設定：網站右上角按「登入」，把畫面上的 6 位數號碼傳到這裡。\n'
-      + 'LINE 和 Email 的內容一樣，都照「我的設定」勾的排。網站：' + SITE,
+    tail: '\n\n可使用下方選單查看今日內容、往期內容或調整設定\n\n若網站上顯示 6 位數號碼，直接傳送到這裡即可讓網站記住你\n\nRead it in English? Send "English".',
+    first: '最新一期如下 👇', failSub: '訂閱失敗，請稍後再試，或至 ' + SITE + ' 以 Email 訂閱',
+    loginOk: '網站已完成登入', loginFail: '登入失敗，請回網頁重新取得號碼', bindOk: '綁定完成！', bindFail: '綁定失敗，請稍後再試',
+    manage: (e, url) => '這是你的訂閱設定頁' + (e ? '（' + e + '）' : '') + '：可選擇接收內容、追蹤 Podcast／YouTube／球隊、切換語言或取消訂閱，LINE 的全文也會依你的選擇編排\n' + url,
+    noSub: '找不到你的訂閱，傳送「訂閱」即可開始接收', noIssue: '目前還沒有可閱讀的內容', stopped: '已取消',
+    help: '早上五分鐘：週一至週五上午 9 點前，在這裡收到今天要記住的 3 件事\n\n'
+      + '使用下方選單最方便：\n・今日內容：最新一期重點，可閱讀全文、下載 PDF\n・往期內容：過去每一期\n・分享給朋友：將訂閱連結分享給親友\n・我的設定：選擇接收內容（LINE 與 Email 相同）、切換語言、取消訂閱\n\n'
+      + '也可以直接輸入：「最新」「訂閱」「取消」「English」（改為英文版）\n'
+      + '在電腦或其他瀏覽器查看設定：點網站右上角「登入」，將畫面上的 6 位數號碼傳送到這裡\n'
+      + 'LINE 與 Email 內容相同，皆依「我的設定」編排\n網站：' + SITE,
   },
   en: {
-    tail: '\n\nUse the menu below for today\'s issue, past issues or your settings.\n\nIf the website shows a 6-digit code, send it here and the website will recognize you.\n\n想看中文版？傳「中文」。',
+    tail: '\n\nUse the menu below for today\'s issue, past issues or your settings.\n\nIf the website shows a 6-digit code, send it here and the website will recognize you.\n\n想看中文版？請傳送「中文」',
     first: 'Here is the latest issue 👇', failSub: 'Could not subscribe. Please try again later, or subscribe by email at ' + SITE + '/en/.',
     loginOk: 'You are signed in on the website.', loginFail: 'Sign-in failed. Get a new code on the website.', bindOk: 'LINE is linked!', bindFail: 'Could not link. Please try again later.',
     manage: (e, url) => 'Your settings page' + (e ? ' (' + e + ')' : '') + ': choose what you get, follow podcasts, YouTube channels and teams, change language, or unsubscribe. The full issue on LINE follows your picks.\n' + url,
@@ -133,9 +133,9 @@ async function handle(env, ev) {
   } else if (/^(設定|我的設定|修改|喜好|settings?|my settings)$/i.test(t)) {
     // LINE 和 Email 收到的內容一樣，都照這頁的勾選
     await reply(env, ev.replyToken, me && me.ok ? T.manage(me.email, me.manage) : T.noSub);
-  } else if (/^(怎麼用|說明|幫助|help|how to use|\?|？)$/i.test(t)) {
+  } else if (/^(怎麼用|說明|使用說明|幫助|help|how to use|\?|？)$/i.test(t)) {
     await reply(env, ev.replyToken, T.help);
-  } else if (/^(最新|今天|今日|今天這期|latest|today)$/i.test(t)) {
+  } else if (/^(最新|今天|今日|今天這期|今日內容|latest|today)$/i.test(t)) {
     const card = await latestCard(me && me.ok ? me.view : '', lang);
     await reply(env, ev.replyToken, card || T.noIssue);
   } else if (/^(取消|取消訂閱|取消通知|取消 LINE 通知|停止|stop|unsubscribe)$/i.test(t)) {

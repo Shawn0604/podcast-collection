@@ -65,7 +65,7 @@ function make(date, keys, follow, issue, M, now, lang) {
       if (t.next) {
         const hm = tpe(t.next.date, { hour: '2-digit', minute: '2-digit', hour12: false }), day = dayOf(t.next.date);
         // 信大約 08:30 寄，NBA 常在台灣早上 07:00–11:00 開打：寫「今天」讓讀者知道結果還沒出來；組信時已經開打的另外說
-        if (Date.parse(t.next.date) <= now) lines.push(day + hm + ' 已開打 vs ' + opp(t.next) + '，比分下一期告訴你');
+        if (Date.parse(t.next.date) <= now) lines.push(day + hm + ' 已開賽 vs ' + opp(t.next) + '，比分將於下一期更新');
         else lines.push('下一場 ' + day + hm + ' vs ' + opp(t.next));
       }
       blocks.push({
@@ -76,19 +76,19 @@ function make(date, keys, follow, issue, M, now, lang) {
       const vids = ((follow.youtube || {})[it.key] || []).filter(isNew);
       if (!vids.length) continue;
       blocks.push({
-        html: '<div style="margin:12px 0"><b>▶️ ' + esc(it.label) + '</b>　<span style="' + SMALL + '">出新片</span>'
+        html: '<div style="margin:12px 0"><b>▶️ ' + esc(it.label) + '</b>　<span style="' + SMALL + '">新影片</span>'
           + vids.map(v => '<div style="font-size:14px;margin-top:2px"><a href="' + esc(v.url) + '" style="' + BLUE + '">' + esc(v.title) + '</a></div>').join('') + '</div>',
-        text: '▶️ ' + it.label + ' 出新片\n' + vids.map(v => v.title + '\n' + v.url).join('\n'),
+        text: '▶️ ' + it.label + ' 新影片\n' + vids.map(v => v.title + '\n' + v.url).join('\n'),
       });
     } else if (it.group === 'podcast') {
       const eps = ((follow.podcasts || {})[it.key] || []).filter(isNew);
       if (!eps.length) continue;
       blocks.push({
-        html: '<div style="margin:12px 0"><b>🎙️ ' + esc(it.label) + '</b>　<span style="' + SMALL + '">出新集</span>'
+        html: '<div style="margin:12px 0"><b>🎙️ ' + esc(it.label) + '</b>　<span style="' + SMALL + '">新集數</span>'
           + eps.map(e => '<div style="font-size:14px;margin-top:2px"><a href="' + esc(e.url) + '" style="' + BLUE + '">' + esc(e.title) + '</a>'
             + (e.minutes ? '<span style="' + SMALL + '">　' + e.minutes + ' 分鐘</span>' : '')
             + (episodes[e.url] ? '<div style="color:#444444">' + esc(episodes[e.url]) + '</div>' : '') + '</div>').join('') + '</div>',
-        text: '🎙️ ' + it.label + ' 出新集\n' + eps.map(e => e.title + (e.minutes ? '（' + e.minutes + ' 分鐘）' : '') + (episodes[e.url] ? '\n' + episodes[e.url] : '') + '\n' + e.url).join('\n'),
+        text: '🎙️ ' + it.label + ' 新集數\n' + eps.map(e => e.title + (e.minutes ? '（' + e.minutes + ' 分鐘）' : '') + (episodes[e.url] ? '\n' + episodes[e.url] : '') + '\n' + e.url).join('\n'),
       });
     } else if (it.group === 'topic') {
       const tp = topics[it.key];
@@ -102,9 +102,9 @@ function make(date, keys, follow, issue, M, now, lang) {
   if (!blocks.length) return null;
   return {
     count: blocks.length,
-    html: '<div style="font-size:13px;font-weight:700;color:#444444;border-bottom:2px solid #1F2328;padding-bottom:4px;margin-top:24px">你追的更新</div>'
+    html: '<div style="font-size:13px;font-weight:700;color:#444444;border-bottom:2px solid #1F2328;padding-bottom:4px;margin-top:24px">你追蹤的更新</div>'
       + blocks.map(b => b.html).join(''),
-    text: '\n【你追的更新】\n' + blocks.map(b => b.text).join('\n\n'),
+    text: '\n【你追蹤的更新】\n' + blocks.map(b => b.text).join('\n\n'),
   };
 }
 

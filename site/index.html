@@ -820,7 +820,7 @@ async function renderHome() {
         + faq('多久寄送一次？', '週一至週五上午 9 點前各寄送一期，週日寄送一週回顧，週六休刊')
         + faq('內容來源是什麼？', '新聞報導、政府與央行公布的數據，以及你追蹤的 Podcast 與 YouTube 頻道；每則皆附原文連結')
         + faq('可以只收台股嗎？', '可以，訂閱後在設定頁關閉其他區塊即可，隨時可再開啟')
-        + faq('訂閱後如何修改內容？', '點右上角「登入」：LINE 訂閱者請將畫面上的 6 位數號碼傳給「早上五分鐘」LINE 官方帳號，Email 訂閱者請輸入 Email 並點擊信中連結；登入一次後網站就會記住你，也可以直接點信件最下方的「修改喜好」或 LINE 選單中的「我的設定」')
+        + faq('訂閱後如何修改內容？', '點右上角「登入」：LINE 訂閱者請將畫面上的 6 位數號碼傳給「早上五分鐘」LINE 官方帳號，Email 訂閱者請輸入 Email 並點擊信中連結；登入一次後網站就會記住你，也可以直接點信件最下方的「修改訂閱設定」或 LINE 選單中的「我的設定」')
         + faq('這是投資建議嗎？', '不是，我們僅整理公開資訊，投資決策請自行判斷')
         + faq('如何取消訂閱？', '點信件最下方的「取消訂閱」即可；LINE 訂閱者可傳送「取消」或封鎖官方帳號，Telegram 訂閱者退出頻道即可')
         + faq('Email、LINE、Telegram 有什麼不同？', 'Email 與 LINE 會依你選擇的內容編排（LINE 傳送 3 件事與你的全文連結），Telegram 為公開頻道，所有人收到相同的每日精選')
@@ -1078,7 +1078,7 @@ async function renderFindMe() {
   const lineCardHTML = !id ? '' : '<div class="glass rise d1" style="padding:22px;margin-bottom:14px"><h3 style="margin:0 0 14px;font-size:19px">' + L('LINE 訂閱者', 'With LINE') + '</h3>'
     + lineConnectHTML('lg', L('傳送後此頁即完成登入，不需 Email 或密碼', 'Once sent, this page signs you in. No email or password needed.')) + '</div>';
   const emailCard = '<div class="glass rise d1" style="padding:22px;margin-bottom:14px"><h3 style="margin:0 0 6px;font-size:19px">' + L('Email 訂閱者', 'With your email') + '</h3>'
-    + '<p class="muted" style="margin:0 0 14px">' + L('輸入訂閱時使用的 Email，我們會寄送登入連結給你（也可以直接點信件最下方的「修改喜好」）', 'Enter the email you subscribed with and we will send you a sign-in link. (The "Change preferences" link at the bottom of every email works too.)') + '</p>'
+    + '<p class="muted" style="margin:0 0 14px">' + L('輸入訂閱時使用的 Email，我們會寄送登入連結給你（也可以直接點信件最下方的「修改訂閱設定」）', 'Enter the email you subscribed with and we will send you a sign-in link. (The "Change preferences" link at the bottom of every email works too.)') + '</p>'
     + '<div class="capture glass" id="cap" style="max-width:none"><input type="email" id="email" placeholder="you@example.com" autocomplete="email" aria-label="' + L('訂閱用的 Email', 'Your email') + '"><button class="btn primary" id="go">' + L('寄送登入連結', 'Send link') + '</button></div>'
     + '<div class="msg" id="msg"></div></div>';
   view.innerHTML = '<div class="narrow"><div class="page-h rise"><h1>' + L('登入', 'Sign in') + '</h1>'

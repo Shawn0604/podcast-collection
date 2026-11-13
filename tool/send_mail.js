@@ -46,12 +46,12 @@ const issuePath = (date, lang) => (lang === 'en' ? '/en' : '') + '/issues/' + da
 const L = {
   zh: {
     name: '早上五分鐘', date: (d, wd) => Number(d.slice(5, 7)) + ' 月 ' + Number(d.slice(8, 10)) + ' 日・週' + wd,
-    meta: (n, m) => n + ' 則・約 ' + m + ' 分鐘', follow: c => '・你追的 ' + c + ' 項有更新', web: '在網頁上看 →', sep: '・',
-    rateQ: '今天這期對你有用嗎？', up: '👍 有用', down: '👎 普通',
-    share: (a) => '覺得不錯？把 ' + a + ' 傳給朋友訂閱。', refLink: '你的推薦連結',
-    disclaimer: '資訊整理，不是買賣建議。摘要依各來源內容撰寫，細節以原文為準。',
-    why: '你收到這封信是因為訂閱了早上五分鐘。', manage: '修改喜好或取消訂閱', archive: '過去各期',
-    textHead: (d, n, m) => '早上五分鐘 ' + d + '（' + n + ' 則・約 ' + m + ' 分鐘）', textWeb: '在網頁上看：', textSec: t => '\n【' + t + '】\n', textManage: '修改喜好或取消訂閱：',
+    meta: (n, m) => n + ' 則・約 ' + m + ' 分鐘', follow: c => '・你追蹤的 ' + c + ' 個項目有更新', web: '網頁版 →', sep: '・',
+    rateQ: '本期內容對你有幫助嗎？', up: '👍 有幫助', down: '👎 普通',
+    share: (a) => '覺得實用？歡迎分享給朋友：' + a, refLink: '你的推薦連結',
+    disclaimer: '本內容僅為資訊整理，不構成投資建議；摘要依各來源撰寫，細節請以原文為準',
+    why: '你收到此信是因為訂閱了早上五分鐘　', manage: '修改訂閱設定或取消訂閱', archive: '往期內容',
+    textHead: (d, n, m) => '早上五分鐘 ' + d + '（' + n + ' 則・約 ' + m + ' 分鐘）', textWeb: '網頁版：', textSec: t => '\n【' + t + '】\n', textManage: '修改訂閱設定或取消訂閱：',
   },
   en: {
     name: EN_NAME, date: d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }),

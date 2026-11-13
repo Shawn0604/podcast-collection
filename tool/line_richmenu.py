@@ -8,12 +8,12 @@ from PIL import Image, ImageDraw, ImageFont
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'richmenu.png'
 EN = len(sys.argv) > 2 and sys.argv[2] == 'en'
 S = {
-    'today': 'Today' if EN else '今天這期',
-    'today1': '3 things · full issue · PDF' if EN else '3 件事・看全文・下載 PDF',
-    'today2': 'Weekdays by 9:30 AM Taipei' if EN else '週一到週五早上 9 點前更新',
-    'go': 'Open →' if EN else '點我看 →',
+    'today': 'Today' if EN else '今日內容',
+    'today1': '3 things · full issue · PDF' if EN else '3 件事・全文・PDF 下載',
+    'today2': 'Weekdays by 9:30 AM Taipei' if EN else '週一至週五上午 9 點前更新',
+    'go': 'Open →' if EN else '立即閱讀 →',
     'small': [('Past issues', 'Every issue so far'), ('Share', 'Send to friends'), ('My settings', 'Picks, language, stop'), ('How to use', 'Commands and help')] if EN
-             else [('過去各期', '每一期都在這'), ('分享給朋友', '傳給家人、朋友'), ('我的設定', '調整內容、停止訂閱'), ('怎麼用', '指令和常見問題')],
+             else [('往期內容', '瀏覽過去每一期'), ('分享給朋友', '傳送訂閱連結'), ('我的設定', '調整內容、取消訂閱'), ('使用說明', '指令與常見問題')],
 }
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, H = 2500, 1686
