@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-11-13T01:49:58.877Z",
+ "fetched_at": "2026-11-13T15:39:55.865Z",
  "window_hours": 96,
  "podcasts": [
   {
@@ -28,6 +28,14 @@
    "feed": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/8a94442e-5a74-4fa2-8b8d-ae27003a8d6b/982f5071-765c-403d-969d-ae27003a8d83/podcast.rss",
    "items": [
     {
+     "title": "Why a $2 Billion Law Firm Suddenly Collapsed",
+     "url": "https://omny.fm/shows/odd-lots/why-a-2-billion-law-firm-suddenly-collapsed",
+     "published": "2026-11-13T09:00:00.000Z",
+     "minutes": 58,
+     "chapters": [],
+     "description": "At the end of October, seemingly overnight, a major law firm called Weil Gotshal announced it was winding down after a number of partners departed and talks of a merger with another firm failed. So how did a $2 billion big law firm collapse in the span of a few weeks? In 2015, Yale Law professor John Morley published a paper called \"Why Law Firms Collapse,\" that now looks very prescient, with his idea of a “partner run,\" or the law firm version of a bank run. What is especially interesting about Morley's paper is his forensic examination of partner-led businesses and the idea that the model might be inherently fragile. In this episode, we talk to Morley about his newly relevant paper, the collapse of Weil Gotshal, whether AI will really change how law firms are run, and the future of big law.\n Read more:\nWeil Gotshal Says Remaining Partners Can Resign Now, Keep Profit\nWeil Gotshal Partners Vote to Dissolve Firm, Name Committee\n Only Bloomberg - Business News, Stock Markets, Finance, Breaking & World News subscribers can get the Odd Lots newsletter in their inbox each week, plus unlimited access to the site and app. Subscribe at  bloomberg.com/subscriptions/oddlots\n Subscribe to the Odd Lots Newsletter\nJoin the conversation: discord.gg/oddlots\nSee omnystudio.com/listener for privacy information."
+    },
+    {
      "title": "What Nvidia's Megaspeed Scandal Is Really All About",
      "url": "https://omny.fm/shows/odd-lots/what-nvidias-megaspeed-scandal-is-really-all-about",
      "published": "2026-11-12T09:00:00.000Z",
@@ -42,14 +50,6 @@
      "minutes": 52,
      "chapters": [],
      "description": "Even before the US midterms, the AI trade was weakening. Just look at all the headlines from October in the hedge fund world — it was one of the bloodiest periods the industry has faced in recent memory. Now, after the blue wave, things continue to look uncertain. So what's going to happen with the AI buildout now? And what about the big Anthropic IPO? Today's episode is a two-parter, one that examines both the hedge fund carnage of the last few weeks and the broader macro conditions we find ourselves in after the midterm elections. We speak with two of our Bloomberg News colleagues — Nishant Kumar, chief correspondent for hedge funds, and macro strategist Michael Ball — and they help lay out why October was a historic month for hedge funds and what they are paying attention to now as jitters from the AI trade continue to work their way through the market.\n\nRead more: Crowded Hedge Fund Trades Unwind Fast After Ugly October\n Only Bloomberg.com subscribers can get the Odd Lots newsletter in their inbox, plus unlimited access to the site and app. bloomberg.com/subscriptions/oddlots\nSee omnystudio.com/listener for privacy information."
-    },
-    {
-     "title": "This Is How New York City Takes Out Its Trash",
-     "url": "https://omny.fm/shows/odd-lots/this-is-how-new-york-city-takes-out-its-trash",
-     "published": "2026-11-09T09:00:00.000Z",
-     "minutes": 53,
-     "chapters": [],
-     "description": "According to Joshua Goodman, trash collection in New York is one of the last services the city offers that is not yet touched by neoliberalism. What he means is that it's the last free and unlimited city service — there is no opt-in; it is not means tested. Goodman — who is the DSNY's deputy commissioner for public affairs and customer experience — tells us that the city deals with 24 million pounds of trash every day, and on today's podcast, he explains the logistical dance required to sort through all that garbage. We also get into why NYC produces less trash than you might think, the DSNY's new containerization program (and the new side-loading trucks they built in less than 18 months), and why recycling is not a scam.\n Only Bloomberg.com subscribers can get the Odd Lots newsletter in their inbox, plus unlimited access to the site and app. bloomberg.com/subscriptions/oddlots\nSee omnystudio.com/listener for privacy information."
     }
    ]
   },
@@ -134,25 +134,6 @@
       "1:00:05 California voters reject billionaire wealth tax"
      ],
      "description": "AGENDA:\n 03:47 Sequoia exits London and ends its scout program 14:46 Nvidia board opens inquiry into Jensen Huang 21:51 Nasdaq 100 sheds $2.5T in one day 24:13 Anthropic targets $1T IPO valuation at $70–$78 a share 34:16 Revolut hits $115B, Zipline triples to $21.5B, fal doubles to $16B 40:47 Fireworks AI suffers two breaches in 30 days 45:41 Dialpad buys Ada for $400M in stock 50:35 Cloudflare revenue jumps 39% after a 20% staff cut 1:00:05 California voters reject billionaire wealth tax"
-    },
-    {
-     "title": "20VC: Mistral CEO on Why Energy Is Not the Bottleneck to AI | Why OpenAI and Anthropic Will Come for Your Business | The Future of the Inference Market | Are Chinese Open-Source Models Truly Safe?",
-     "url": "https://thetwentyminutevc.libsyn.com/20vc-mistral-ceo-on-why-energy-is-not-the-bottleneck-to-ai-why-openai-and-anthropic-will-come-for-your-business-the-future-of-the-inference-market-are-chinese-open-source-models-truly-safe",
-     "published": "2026-11-09T07:07:00.000Z",
-     "minutes": 50,
-     "chapters": [
-      "00:00 Is Mistral Europe's Last Hope in AI?",
-      "08:45 Are Chinese Open Models Actually Safe?",
-      "13:00 Will OpenAI & Anthropic Replace Their Own Customers?",
-      "14:40 Why Energy Isn't Europe's Biggest AI Bottleneck",
-      "24:05 Why Mistral Won't Follow OpenAI Into Chips",
-      "30:40 Who Gets Rich From the Inference Boom?",
-      "31:45 102 New AI Labs: Who Actually Survives?",
-      "35:30 Are $100 Billion Training Runs a Fantasy?",
-      "36:20 If Everyone Needs Compute, Why Are AI Stocks Crashing?",
-      "44:05 Will Mistral Choose Europe for Its IPO?"
-     ],
-     "description": "Arthur Mensch is the Co-Founder and CEO @ Mistral, the last remaining hope for frontier intelligence in Europe. Mistral has raised approximately $7.5BN, including debt, and reached a valuation above $24BN. Previously a researcher at Google DeepMind, Arthur co-authored the landmark Chinchilla research, showing how smaller, better-trained AI models could outperform much larger rivals.\n AGENDA:\n 00:00 Is Mistral Europe's Last Hope in AI? 08:45 Are Chinese Open Models Actually Safe? 13:00 Will OpenAI & Anthropic Replace Their Own Customers? 14:40 Why Energy Isn't Europe's Biggest AI Bottleneck 24:05 Why Mistral Won't Follow OpenAI Into Chips 30:40 Who Gets Rich From the Inference Boom? 31:45 102 New AI Labs: Who Actually Survives? 35:30 Are $100 Billion Training Runs a Fantasy? 36:20 If Everyone Needs Compute, Why Are AI Stocks Crashing? 44:05 Will Mistral Choose Europe for Its IPO?"
     }
    ]
   },
@@ -217,6 +198,14 @@
    "feed": "https://feeds.simplecast.com/JGE3yC0V",
    "items": [
     {
+     "title": "Every Day Is Zero Day | Wiz CTO Ami Luttwak",
+     "url": "https://a16z.simplecast.com/episodes/every-day-is-zero-day-wiz-cto-ami-luttwak-s6KylyoZ",
+     "published": "2026-11-13T11:00:00.000Z",
+     "minutes": 46,
+     "chapters": [],
+     "description": "AI isn’t just helping defenders find vulnerabilities. It’s giving attackers the speed and expertise to exploit them faster than many companies can respond. Wiz co-founder and CTO Ami Luttwak joins a16z General Partners Zane Lackey and Sarah Wang to unpack what he calls “Black October,” a wave of vulnerabilities and agentic attacks that he believes marks a turning point for cybersecurity.\nThey break down PHP2Shell, why AI is collapsing the time between vulnerability discovery and exploitation, and what happens when open-source models put increasingly sophisticated offensive capabilities in more hands. Ami explains why startups are becoming attractive targets, particularly when they hold valuable AI credentials, and why yesterday’s secure architecture may no longer be secure as models improve.\nThe conversation then turns to defense. Ami argues that companies need to continuously attack their own systems, automate investigation and patching wherever possible, design infrastructure assuming sophisticated attackers will get in, and rethink security stacks built for a slower era. His warning is simple: if attackers can move in minutes, defenders can no longer operate on human timelines.\n\nResources:\nFollow Ami Luttwak on X: https://x.com/amiluttwak\nFollow Sarah Wang on X: https://x.com/sarahdingwang\nFollow Zane Lackey on X: https://x.com/zanelackey\nLearn more about Wiz: https://www.wiz.io/\nRead ‘The Rise of Agentic Attacks: What They Look Like, and Where They're Headed’: https://www…"
+    },
+    {
      "title": "The Next Era of Games: Mods, Agents, and Infinite Worlds",
      "url": "https://a16z.simplecast.com/episodes/the-next-era-of-games-mods-agents-and-infinite-worlds-cRTFWzHi",
      "published": "2026-11-12T11:00:00.000Z",
@@ -239,14 +228,6 @@
      "minutes": 59,
      "chapters": [],
      "description": "As frontier AI labs expand into applications, where should startups build? a16z Partner Joe Schmidt joins HubSpot co-founder and CTO Dharmesh Shah to explore why the software opportunity is growing, and how founders can stay off the “Yellow Brick Road” the labs are racing down.\nDrawing on HubSpot’s evolution, Dharmesh explains why founders should start with a narrow market, learn quickly, and solve the whole customer problem. They discuss where application companies can build lasting value as models become infrastructure: workflows, customer context, and the systems where work happens.\nThey also explore HubSpot’s AI experiments, the rise of one-person businesses, and why cheaper software creation could unlock markets that previously couldn’t support a software company.\n\nResources:\nFollow Dharmesh Shah on X: https://x.com/dharmesh\nFollow Joe Schmidt on X: https://x.com/joeschmidtiv\nRead Joe’s essay, “Avoiding Death on the Yellow Brick Road”:\nhttps://a16z.com/avoiding-death-on-the-yellow-brick-road/\n\nStay Updated:\nFind a16z on YouTube: YouTube\nFind a16z on X\nFind a16z on LinkedIn\nListen to the a16z Show on Spotify\nListen to the a16z Show on Apple Podcasts\nFollow our host: https://twitter.com/eriktorenberg\n\nPlease note that the content here is for informational purposes only; should NOT be taken as legal, business, tax, or investment advice or be used to evaluate any investment or security; and is not directed at any investors or potential investors in any a16z fund. a16z and it…"
-    },
-    {
-     "title": "Scott Kupor on Building a16z and Rebuilding the Federal Workforce",
-     "url": "https://a16z.simplecast.com/episodes/scott-kupor-on-building-a16z-and-rebuilding-the-federal-workforce-EU8R_X0j",
-     "published": "2026-11-09T11:00:00.000Z",
-     "minutes": 57,
-     "chapters": [],
-     "description": "Scott Kupor helped build a16z from three people into a firm with hundreds of employees. Now, as Director of the U.S. Office of Personnel Management, he’s applying some of the same lessons about talent, incentives, and organizational design to a workforce of roughly two million federal employees.\nScott joins Founders host David Senra to tell the story of a16z’s earliest days, from joining Marc Andreessen and Ben Horowitz during the 2008 financial crisis to borrowing Michael Ovitz’s CAA model to build a venture firm around specialized networks and services for founders. He explains why a16z chose to market itself when venture firms traditionally didn’t, how early wins like Skype accelerated the firm’s growth, and why it eventually reorganized around specialized investing teams.\nThen they turn to Scott’s move into government. He lays out his effort to build a more merit-based federal workforce, attract younger technical talent, and create what he calls “permissioned risk” so government employees can actually try new things. That includes everything from changing how performance and promotions work to replacing a retirement process that still relied on hundreds of millions of pieces of paper stored in an underground Pennsylvania mine.\n\nResources:\nU.S. Office of Personnel Management: https://www.opm.gov/\nFederal early-career opportunities: https://earlycareers.gov/\nFollow Scott Kupor on X: https://x.com/skupor\nFollow David Senra on X: https://x.com/davidsenra\n\nStay Updated:\nFind a…"
     }
    ]
   },
@@ -384,21 +365,6 @@
       "(56:31) 第三個話題：Grok Bot 成本分析"
      ],
      "description": "芥菜種會聖誕禮物募集：https://is.gd/GzlnRg\n\n---\n\n馬斯克帝國週報\n\nApple Podcasts：https://is.gd/ufGuwV\n\nSpotify：https://is.gd/rWRgrM\n\n---\n\nEP353. 黃仁勳被逼到辭職、ANT IPO 最新消息、Grok Bot 成本分析 | M觀點\n\n---\n\n(00:40) EP353 預告\n\n(03:52) 公益活動：芥菜種會聖誕禮物募集 + 馬斯克帝國周報 Podcast 改版\n\n(07:31) 第一個話題：黃仁勳的紅色警報\n\n(41:41) 第二個話題：ANT IPO 最新消息\n\n(56:31) 第三個話題：Grok Bot 成本分析\n\n---\n\nM觀點資訊\n\n---\n\n科技巨頭解碼: https://bit.ly/2XupBZa\n\nM觀點 Telegram - https://t.me/miulaviewpoint\n\nM觀點 IG - https://www.instagram.com/miulaviewpoint/\n\nM觀點Podcast - https://bit.ly/34fV7so\n\nM報: https://bit.ly/345gBbA\n\nM觀點YouTube頻道訂閱 https://bit.ly/2nxHnp9\n\nM觀點粉絲團 https://www.facebook.com/miulaperspective/\n\n任何合作邀約請洽 miula@outlook.com\n\n--\n\nHosting provided by SoundOn"
-    },
-    {
-     "title": "EP352. 期中選舉藍色海嘯、民主黨會禁 AI 嗎、Cybertruck 要停產了 | M觀點",
-     "url": "https://player.soundon.fm/p/b8f5a471-f4f7-4763-9678-65887beda63a/episodes/38fc2bf7-4348-46f4-9190-7f2613bb3156",
-     "published": "2026-11-09T07:44:06.000Z",
-     "minutes": 74,
-     "chapters": [
-      "(00:40) EP352 預告",
-      "(03:06) 業配時間：房322、地922，省稅大快樂！",
-      "(06:00) 閒聊話題：黃仁勳外遇間諜案",
-      "(11:14) 第一個話題：期中選舉藍色海嘯",
-      "(44:32) 第二個話題：民主黨會禁 AI 嗎",
-      "(01:08:37) 第三個話題：Cybertruck 要停產了"
-     ],
-     "description": "👉房322、地922，省稅大快樂！房屋稅3/22、地價稅9/22前記得申請自用優惠！\n\n👉「稅籍」及「地籍」異動即時通一站式申請，隨時掌握財產異動最安心！\n\n👉統一發票兌獎APP大改版，發票存雲端，愛心捐贈更溫暖！\n\n👉歡迎加入「中市稅輕鬆」FB粉專，輕鬆獲得更多最新稅務訊息！ https://www.facebook.com/taichungtax\n\n[臺中市政府地方稅務局廣告]\n\n---\n\nEP352. 期中選舉藍色海嘯、民主黨會禁 AI 嗎、Cybertruck 要停產了 | M觀點\n\n---\n\n(00:40) EP352 預告\n\n(03:06) 業配時間：房322、地922，省稅大快樂！\n\n(06:00) 閒聊話題：黃仁勳外遇間諜案\n\n(11:14) 第一個話題：期中選舉藍色海嘯\n\n(44:32) 第二個話題：民主黨會禁 AI 嗎\n\n(01:08:37) 第三個話題：Cybertruck 要停產了\n\n---\n\nM觀點資訊\n\n---\n\n科技巨頭解碼: https://bit.ly/3koflbU\n\nM觀點 Telegram - https://t.me/miulaviewpoint\n\nM觀點 IG - https://www.instagram.com/miulaviewpoint/\n\nM觀點Podcast - https://bit.ly/34fV7so\n\nM報: https://bit.ly/345gBbA\n\nM觀點YouTube頻道訂閱 https://bit.ly/2nxHnp9\n\nM觀點粉絲團 https://www.facebook.com/miulaperspective/\n\n任何合作邀約請洽 miula@outlook.com\n\n--\n\nHosting provided by SoundOn"
     }
    ]
   },
