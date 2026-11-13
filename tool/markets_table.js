@@ -55,9 +55,9 @@ async function build(o = {}) {
     const yaVal = ya && j.stats.latest && j.stats.latest.date === last[0] ? ya.value : (near(daily, addDays(last[0], -365)) || [])[1];
     rows.push({ ...r, date: last[0], value: last[1], base: base && base[1], base_date: base && base[0], year_ago: yaVal });
   }
-  const th = 'style="padding:4px 0 4px 8px;font-weight:400"';
+  const th = 'style="padding:4px 0 4px 8px;font-weight:400;white-space:nowrap"';
   const L = o.en
-    ? { ind: 'Indicator', last: 'Latest', prev: o.week ? 'vs week ago' : 'vs prior day', ya: 'vs year ago' }
+    ? { ind: 'Indicator', last: 'Latest', prev: o.week ? '1 week' : '1 day', ya: '1 year' }
     : { ind: '指標', last: '最新', prev: o.week ? '比一週前' : '比前一日', ya: '比一年前' };
   let h = '<table style="width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 4px">'
     + '<tr style="color:' + SUB + ';text-align:right"><td style="text-align:left;padding:4px 0">' + L.ind + '</td>'
@@ -65,7 +65,7 @@ async function build(o = {}) {
   for (const r of rows) {
     h += '<tr style="text-align:right;border-top:1px solid ' + LINE + '">'
       + '<td style="text-align:left;padding:5px 0">' + (o.en ? r.en : r.name) + '</td>'
-      + '<td style="padding-left:8px"><b>' + r.fmt(r.value) + '</b></td>'
+      + '<td style="padding-left:8px;white-space:nowrap"><b>' + r.fmt(r.value) + '</b></td>'
       + change(r.value, r.base, r.pts, o.en).replace('<td style="', '<td style="padding-left:8px;')
       + change(r.value, r.year_ago, r.pts, o.en).replace('<td style="', '<td style="padding-left:8px;') + '</tr>';
   }

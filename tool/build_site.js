@@ -68,12 +68,27 @@ issues.forEach((it, i) => {
   fs.writeFileSync(path.join(OUT, 'issues', d, 'issue.json'), JSON.stringify({ date: d, title: it.title }));
 });
 
-// ===== 英文版：/en/issues/日期/（有 issues/日期/en/sections.json 的那幾期）與 /en/issues/（列表）=====
-// 外框是 tool/en-page.html（全英文，和中文網站同樣的品牌色）。讀者從 Telegram 頻道、英文信的「Read on the web」來。
-// 英文信的連結帶 ?v=閱讀碼：頁面載入後向 Apps Script 拿這個人的版本（和他的 Email 一樣），拿不到就留共用版。
-const EN_TPL = fs.readFileSync(path.join(__dirname, 'en-page.html'), 'utf8');
-const TG = String(process.env.TG_CHANNEL || '').replace(/^@/, '');
-const APP = (fs.readFileSync(path.join(OUT, 'index.html'), 'utf8').match(/const APP = '([^']+)'/) || [])[1] || '';
+// ===== 英文版：/en/、/en/issues/（過去各期）、/en/issues/日期/ =====
+// 和中文網站是同一份 site/index.html（外觀、流程一樣）。這裡只把 <html lang>、<head>、刊頭換成英文；
+// 頁面裡的字由 index.html 依網址（/en/）自己換。英文信的「Read on the web」帶 ?v=閱讀碼：顯示這個人的版本。
+const swap = (page, a, b) => { if (!page.includes(a)) throw new Error('index.html 的版型變了，英文版找不到：' + a.slice(0, 60)); return page.split(a).join(b); };
+const GLOBE = (tpl.match(/<a class="lang"[^>]*>(<svg[\s\S]*?<\/svg>)EN<\/a>/) || [])[1] || '';
+let enTpl = tpl;
+enTpl = swap(enTpl, '<html lang="zh-Hant">', '<html lang="en">');
+enTpl = meta(enTpl, /<title>[^<]*<\/title>/, '<title>FiveMinute Daily | Markets, chips and AI from Taipei, in five minutes</title>');
+enTpl = meta(enTpl, /<meta name="description" content="[^"]*">/, '<meta name="description" content="A free weekday email from Taipei: US and Taiwan stocks, rates, chips and AI in plain English, with a note on whether each story is worth clicking.">');
+enTpl = meta(enTpl, /<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="FiveMinute Daily">');
+enTpl = meta(enTpl, /<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="A free weekday email from Taipei: US and Taiwan stocks, rates, chips and AI in plain English.">');
+enTpl = swap(enTpl, '<a class="logo" href="/"><img src="/icons/favicon.svg" alt="">早上五分鐘</a>', '<a class="logo" href="/en/"><img src="/icons/favicon.svg" alt="">FiveMinute Daily</a>');
+enTpl = swap(enTpl, '<a class="tab hide-s" href="/#how">怎麼收</a>', '<a class="tab hide-s" href="/en/#how">How it works</a>');
+enTpl = swap(enTpl, '<a class="tab" href="/?archive">過去各期</a>', '<a class="tab" href="/en/issues/">Past issues</a>');
+enTpl = swap(enTpl, '<a class="tab hide-s" href="/?me" id="navme">登入</a>', '<a class="tab hide-s" href="/en/?me" id="navme">Sign in</a>');
+enTpl = meta(enTpl, /<a class="lang"[^>]*>[\s\S]*?EN<\/a>/, '<a class="lang" href="/" id="navlang" hreflang="zh-Hant" lang="zh-Hant" title="中文版" aria-label="中文版">' + GLOBE + '中文</a>');
+enTpl = swap(enTpl, '<a class="btn primary small" href="/#start" id="navcta">免費訂閱</a>', '<a class="btn primary small" href="/en/#start" id="navcta">Subscribe</a>');
+enTpl = meta(enTpl, /<div class="langhint" id="langhint"[\s\S]*?<\/div><\/div>/, '<div class="langhint" id="langhint" hidden lang="zh-Hant"><div><span>習慣看中文？有中文版 <a href="/" id="langhintgo">早上五分鐘</a>，內容同一期。</span><button type="button" id="langhintx" aria-label="關閉">×</button></div></div>');
+enTpl = swap(enTpl, '請開啟 JavaScript 才能訂閱。', 'Please turn on JavaScript to subscribe.');
+if (/怎麼收|過去各期<\/a>|免費訂閱<\/a>/.test(enTpl.split('<script>')[0])) throw new Error('英文版的刊頭還有中文');
+
 const enIssues = issues.filter(x => fs.existsSync(path.join(dir, x.date, 'en', 'sections.json'))).map(x => {
   const j = JSON.parse(fs.readFileSync(path.join(dir, x.date, 'en', 'sections.json'), 'utf8'));
   const sf = path.join(dir, x.date, 'en', 'summary.json');
@@ -82,51 +97,44 @@ const enIssues = issues.filter(x => fs.existsSync(path.join(dir, x.date, 'en', '
   return { date: x.date, j, s, title, desc: s.headline || (s.takeaways || []).join(' ') || title };
 });
 const enPage = (o) => {
-  let p = EN_TPL;
-  const rep = { TITLE: esc(o.title), OG_TITLE: esc(o.ogTitle || o.title), DESC: esc(o.desc), URL: o.url, ZH_URL: o.zhUrl, OG_IMAGE: o.og || SITE + '/icons/social-green-1024.png',
-    LD: o.ld ? '<script type="application/ld+json">' + json(o.ld) + '</script>' : '', TG: esc(TG), MAIN: o.main, SCRIPT: o.script || '' };
-  p = p.replace(/<!--[\s\S]*?-->\n/, '');
-  for (const k of Object.keys(rep)) p = p.split('{{' + k + '}}').join(rep[k]);
+  let p = enTpl;
+  if (o.title) p = meta(p, /<title>[^<]*<\/title>/, '<title>' + esc(o.title) + '</title>');
+  p = p.replace('</title>', () => '</title>\n<link rel="canonical" href="' + o.url + '">\n<meta property="og:url" content="' + o.url + '">');
+  if (o.desc) p = meta(p, /<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(o.desc) + '">');
+  if (o.ogTitle) p = meta(p, /<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="' + esc(o.ogTitle) + '">');
+  if (o.desc) p = meta(p, /<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="' + esc(o.desc) + '">');
+  if (o.og) p = meta(p, /<meta property="og:image" content="[^"]*">/, '<meta property="og:image" content="' + o.og + '">');
+  p = meta(p, /<link rel="alternate" hreflang="zh-Hant" href="[^"]*">\n<link rel="alternate" hreflang="en" href="[^"]*">/,
+    o.zhUrl ? '<link rel="alternate" hreflang="zh-Hant" href="' + o.zhUrl + '">\n<link rel="alternate" hreflang="en" href="' + o.url + '">' : '');
+  if (o.ld) {
+    p = meta(p, /<meta property="og:type" content="[^"]*">/, '<meta property="og:type" content="article">');
+    p = p.replace('</head>', () => '<script type="application/ld+json">' + json(o.ld) + '</script>\n</head>');
+  }
+  if (o.html) p = meta(p, /<main class="wrap" id="view">[\s\S]*?<\/main>/, '<main class="wrap" id="view"><div class="narrow" style="padding-top:28px"><div class="glass reader"><div class="paper">' + o.html + '</div></div></div></main>');
+  if (o.data) p = p.replace('<script>\nconst APP', () => '<script>window.__ISSUE = ' + json(o.data) + ';</script>\n<script>\nconst APP');
   return p;
 };
-// 每期最下面：用 Email 訂閱（照自己勾的，/en/），或加入 Telegram 頻道（大家同一份）
-const JOIN = '<div class="join"><h2>Get it every weekday morning</h2><p>Free, in your inbox by about 9:30 AM Taipei time, with only the sections you pick.' + (TG ? ' Or follow along on Telegram.' : '') + '</p>'
-  + '<a href="/en/">Subscribe by email</a>' + (TG ? ' <a class="alt" href="https://t.me/' + esc(TG) + '" target="_blank" rel="noopener">Join on Telegram</a>' : '') + '</div>';
-const enShort = t => String(t).replace(/^[A-Z][a-z]{2} \d{1,2}\s*\|\s*/, '');
+fs.mkdirSync(path.join(OUT, 'en', 'issues'), { recursive: true });
+fs.writeFileSync(path.join(OUT, 'en', 'index.html'), enPage({ url: SITE + '/en/', zhUrl: SITE + '/' }));
+fs.writeFileSync(path.join(OUT, 'en', 'issues', 'index.html'), enPage({ title: 'Past issues | FiveMinute Daily', url: SITE + '/en/issues/', zhUrl: SITE + '/?archive' }));
+fs.writeFileSync(path.join(OUT, 'en', 'archive.json'), JSON.stringify({ ok: true, items: enIssues.map(x => ({ date: x.date, title: x.title })) }));
+if (enIssues.length) fs.writeFileSync(path.join(OUT, 'en', 'latest.json'), JSON.stringify(Object.assign({ date: enIssues[0].date, subject: enIssues[0].j.subject }, enIssues[0].s)));
 enIssues.forEach((it, i) => {
   const d = it.date, url = SITE + '/en/issues/' + d + '/';
   const html = assemble(it.j, KEYS, '', { web: true, lang: 'en' }).html;
+  const near = x => x ? { date: x.date, title: x.title } : null;
   const pdf = fs.existsSync(path.join(OUT, 'en', 'issues', d, 'fiveminute-' + d + '-en.pdf')) ? '/en/issues/' + d + '/fiveminute-' + d + '-en.pdf' : '';
-  const og = fs.existsSync(path.join(OUT, 'en', 'issues', d, 'og.png')) ? url + 'og.png' : '';
-  const newer = enIssues[i - 1], older = enIssues[i + 1];
-  const card = (x, label, cls) => x ? '<a class="' + cls + '" href="/en/issues/' + x.date + '/"><small>' + label + '</small><span>' + esc(enShort(x.title)) + '</span></a>' : '<span></span>';
-  const main = '<p class="note" id="mine" hidden>This is your version, with the sections you picked, same as your email.</p>'
-    + '<div class="paper">' + html + '</div>'
-    + '<div class="tools">' + (pdf ? '<a href="' + pdf + '" download>Download PDF</a>' : '') + '<a href="/en/issues/">Past issues</a><a href="/issues/' + d + '/" hreflang="zh-Hant">中文版</a></div>'
-    + '<div class="pager">' + card(older, '← Older', 'prev') + card(newer, 'Newer →', 'next') + '</div>'
-    + JOIN;
-  // 英文信「Read on the web」帶 ?v=：換成這個人的版本
-  const script = APP ? '<script>(function(){var v=new URLSearchParams(location.search).get("v");if(!/^[0-9a-f]{16}$/.test(v||""))return;'
-    + 'fetch(' + JSON.stringify(APP) + ',{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({api:"myIssue",v:v,d:' + JSON.stringify(d) + '})})'
-    + '.then(function(r){return r.json()}).then(function(r){if(r&&r.ok&&r.html){document.querySelector(".paper").innerHTML=r.html;document.getElementById("mine").hidden=false;}}).catch(function(){});})();</script>' : '';
-  const ld = { '@context': 'https://schema.org', '@type': 'NewsArticle', inLanguage: 'en', headline: it.title, description: it.desc, url, mainEntityOfPage: url,
-    datePublished: d + 'T09:20:00+08:00', image: [og || SITE + '/icons/social-green-1024.png'],
-    author: { '@type': 'Organization', name: 'FiveMinute Daily', url: SITE + '/en/issues/' },
+  const og = fs.existsSync(path.join(OUT, 'en', 'issues', d, 'og.png')) ? url + 'og.png' : SITE + '/icons/social-green-1024.png';
+  const ld = { '@context': 'https://schema.org', '@type': 'NewsArticle', inLanguage: 'en', headline: it.title, description: it.desc, image: [og], url, mainEntityOfPage: url,
+    datePublished: d + 'T09:20:00+08:00',
+    author: { '@type': 'Organization', name: 'FiveMinute Daily', url: SITE + '/en/' },
     publisher: { '@type': 'Organization', name: 'FiveMinute Daily', logo: { '@type': 'ImageObject', url: SITE + '/icons/android-chrome-512.png' } } };
+  const data = { date: d, title: it.title, html, newer: near(enIssues[i - 1]), older: near(enIssues[i + 1]), pdf, zh: true };
   fs.mkdirSync(path.join(OUT, 'en', 'issues', d), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'en', 'issues', d, 'index.html'),
-    enPage({ title: it.title + ' | FiveMinute Daily', ogTitle: it.title, desc: it.desc, url, zhUrl: SITE + '/issues/' + d + '/', og, ld, main, script }));
+    enPage({ title: it.title + ' | FiveMinute Daily', ogTitle: it.title, desc: it.desc, url, zhUrl: SITE + '/issues/' + d + '/', og, ld, html, data }));
+  fs.writeFileSync(path.join(OUT, 'en', 'issues', d, 'issue.json'), JSON.stringify({ date: d, title: it.title }));
 });
-if (enIssues.length) {
-  const list = '<h1 style="font-size:24px;margin:4px 4px 6px;color:#0F3D2E">Past issues</h1><p class="note">Every weekday morning (Taipei time), a five-minute read on markets, tech and Taiwan.</p><div class="list">'
-    + enIssues.map(x => '<a href="/en/issues/' + x.date + '/"><small>' + new Date(x.date + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) + '</small><span>' + esc(enShort(x.title)) + '</span></a>').join('') + '</div>'
-    + JOIN;
-  fs.mkdirSync(path.join(OUT, 'en', 'issues'), { recursive: true });
-  // 英文首頁（site/en/index.html）的「Latest issue」
-  fs.writeFileSync(path.join(OUT, 'en', 'latest.json'), JSON.stringify(Object.assign({ date: enIssues[0].date, subject: enIssues[0].j.subject }, enIssues[0].s)));
-  fs.writeFileSync(path.join(OUT, 'en', 'issues', 'index.html'),
-    enPage({ title: 'Past issues | FiveMinute Daily', desc: 'A five-minute morning briefing on markets, tech and Taiwan.', url: SITE + '/en/issues/', zhUrl: SITE + '/?archive', main: list }));
-}
 
 const latest = issues.find(x => x.s.date);
 if (latest) fs.writeFileSync(path.join(OUT, 'latest.json'), JSON.stringify(latest.s));

@@ -383,8 +383,23 @@
 
 <script>
 const APP = 'https://script.google.com/macros/s/AKfycbxTsUMnYHOME-Hmdyazlp69g_C6c6VKM9w4_33kM7fLwqrJSJa41Gm8iqyW8MugeEwP/exec';
-// 菜單在 /menu.json（site/menu.json）：core 是每天精選的區塊，其他是可以追蹤的節目、頻道、球隊、主題
+// ===== 語言 =====
+// 同一份網頁：/ 開頭是中文（早上五分鐘），/en/ 開頭是英文（FiveMinute Daily）。部署時 tool/build_site.js 把這個檔複製成 /en/index.html
+// （刊頭、<head> 換成英文），所以兩邊外觀、流程永遠一樣，只有字不同。L('中文', 'English') 依網址挑一個。
+// 通路一個語言：中文提供 Email＋LINE，英文提供 Email＋Telegram 頻道。
+const EN = /^\/en(\/|$)/.test(location.pathname);
+const L = (zh, en) => EN ? en : zh;
+const HOME = L('/', '/en/');
+const U = {
+  home: HOME, start: HOME + '#start', pick: HOME + '#pick', how: HOME + '#how', me: L('/?me', '/en/?me'), archive: L('/?archive', '/en/issues/'),
+  about: L('/about', '/en/?about'), privacy: L('/privacy', '/en/?privacy'), manage: t => HOME + '?t=' + encodeURIComponent(t),
+  issue: d => L('/issues/', '/en/issues/') + d + '/',
+};
+const NAME = L('早上五分鐘', 'FiveMinute Daily');
+// 菜單在 /menu.json（site/menu.json）：core 是每天精選的區塊，其他是可以追蹤的節目、頻道、球隊、主題。英文用 en、en_desc
 const MENU = fetch('/menu.json', { cache: 'no-cache' }).then(r => r.json());
+const lbl = it => EN ? (it.en || it.label) : it.label;
+const dsc = it => EN ? (it.en_desc || it.desc || '') : (it.desc || '');
 let ALL = ['markets', 'macro', 'tw', 'ai', 'podcasts', 'calendar']; // 新訂閱預設勾 core；載入菜單後以 menu 為準
 const q = new URLSearchParams(location.search);
 // 推薦碼：朋友分享的 /?ref=xxxxxxxx。記在這台裝置上，之後訂閱時一起送出（Apps Script 會檢查是不是有效的推薦碼）
@@ -396,8 +411,8 @@ const REF = (() => {
 const view = document.getElementById('view');
 const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // ===== 這台裝置認得的讀者 =====
-// 從信裡的連結、LINE「我的設定」或「登入」進來過一次，就記下 token（fm_t）和顯示用的資料（fm_p：名稱、大頭貼、閱讀碼…），
-// 之後每一頁、每個分頁都認得他：右上角是他的頭像、首頁是他的版本、每一期自動顯示照他勾的內容。沒有密碼，「登出」只是讓這台裝置忘記。
+// 從信裡的連結、LINE「我的設定」或「登入」進來過一次，就記下 token（fm_t）和顯示用的資料（fm_p：名稱、大頭貼、閱讀碼、語言…），
+// 之後每一頁、每個分頁都認得他（中英文網站共用）。沒有密碼，「登出」只是讓這台裝置忘記。
 const ME = {
   get() { try { const t = localStorage.getItem('fm_t') || ''; return /^[\w-]{8,}$/.test(t) ? t : ''; } catch (e) { return ''; } },
   prof() { try { const p = JSON.parse(localStorage.getItem('fm_p') || 'null'); return p && typeof p === 'object' ? p : null; } catch (e) { return null; } },
@@ -414,10 +429,10 @@ const ME = {
   clear() { try { localStorage.removeItem('fm_t'); localStorage.removeItem('fm_p'); } catch (e) {} navMe(); },
   active() { const p = ME.prof(); return !!(ME.get() && p && p.status === 'active'); }
 };
-const shortName = p => { const n = (p && p.name) || '我的訂閱'; return n.indexOf('@') > 0 ? n.split('@')[0] : n; };
+const shortName = p => { const n = (p && p.name) || L('我的訂閱', 'My subscription'); return n.indexOf('@') > 0 ? n.split('@')[0] : n; };
 const avatar = (p, size) => p && p.linePic
   ? '<img class="av" src="' + esc(p.linePic) + '" alt="" style="width:' + size + 'px;height:' + size + 'px" referrerpolicy="no-referrer">'
-  : '<span class="av" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size / 2) + 'px">' + esc(shortName(p).trim().charAt(0).toUpperCase() || '我') + '</span>';
+  : '<span class="av" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size / 2) + 'px">' + esc(shortName(p).trim().charAt(0).toUpperCase() || L('我', 'M')) + '</span>';
 // 右上角：認得 → 頭像＋名字（點了到設定頁）；不認得 → 「登入」＋「免費訂閱」
 function navMe() {
   const a = document.getElementById('navme'), c = document.getElementById('navcta');
@@ -425,28 +440,31 @@ function navMe() {
   const t = ME.get(), p = ME.prof();
   if (t) {
     a.style.display = 'none';
-    c.className = 'me-chip'; c.href = '/?t=' + encodeURIComponent(t); c.title = '你的訂閱';
+    c.className = 'me-chip'; c.href = U.manage(t); c.title = L('你的訂閱', 'Your subscription');
     c.innerHTML = avatar(p, 28) + '<span>' + esc(shortName(p)) + '</span>';
   } else {
-    a.style.display = ''; a.textContent = '登入';
+    a.style.display = ''; a.textContent = L('登入', 'Sign in');
     const here = location.pathname + location.search;
-    a.href = '/?me' + (here !== '/' && !q.has('me') ? '&next=' + encodeURIComponent(here) : '');
-    c.className = 'btn primary small'; c.href = '/#start'; c.textContent = '免費訂閱'; c.removeAttribute('title');
+    a.href = U.me + (here !== HOME && !q.has('me') ? '&next=' + encodeURIComponent(here) : '');
+    c.className = 'btn primary small'; c.href = U.start; c.textContent = L('免費訂閱', 'Subscribe'); c.removeAttribute('title');
   }
 }
 navMe();
-// 語言切換連到「同一頁」的英文版：每期 → 那一期的英文版（有的話）、隱私權 → 英文隱私權，其他 → 英文首頁
+// 語言切換（右上角）連到「同一頁」的另一種語言：每期 → 那一期（有的話）、關於、隱私權 → 對應的頁，其他 → 首頁。
+// 瀏覽器語言和這一頁不同：上面提示一次另一個語言的版本，關掉就不再出現（不自動跳轉）。
 (function langLink() {
   const iss = window.__ISSUE, pth = location.pathname.replace(/\/+$/, '');
-  const to = iss && iss.en ? '/en/issues/' + iss.date + '/' : pth === '/privacy' ? '/en/?privacy' : '/en/';
-  document.getElementById('navlang').href = to;
-  document.getElementById('langhintgo').href = to;
-  // 瀏覽器語言沒有中文：提示一次英文版，關掉就不再出現
+  const other = EN
+    ? (iss && iss.zh ? '/issues/' + iss.date + '/' : q.has('privacy') ? '/privacy' : q.has('about') ? '/about' : '/')
+    : (iss && iss.en ? '/en/issues/' + iss.date + '/' : pth === '/privacy' ? '/en/?privacy' : pth === '/about' ? '/en/?about' : '/en/');
+  document.getElementById('navlang').href = other;
+  const h = document.getElementById('langhint');
+  document.getElementById('langhintgo').href = other;
   let seen = '';
   try { seen = localStorage.getItem('fm_langhint') || ''; } catch (e) {}
   const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
-  if (seen || langs.some(l => /^zh/i.test(l))) return;
-  const h = document.getElementById('langhint');
+  const zhBrowser = langs.some(l => /^zh/i.test(l));
+  if (seen || zhBrowser === !EN || q.get('t') || q.get('confirm') || q.get('rate')) return;
   h.hidden = false;
   document.getElementById('langhintx').onclick = () => { h.hidden = true; try { localStorage.setItem('fm_langhint', '1'); } catch (e) {} };
 })();
@@ -464,14 +482,20 @@ document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('[data-logout]');
   if (!a) return;
   e.preventDefault();
-  if (confirm('要在這台裝置登出嗎？（不會取消訂閱，之後可以再登入）')) { ME.clear(); location.href = '/'; }
+  if (confirm(L('要在這台裝置登出嗎？（不會取消訂閱，之後可以再登入）', 'Sign out on this device? (You stay subscribed and can sign in again.)'))) { ME.clear(); location.href = HOME; }
 });
-const nextUrl = () => { const n = q.get('next') || '/'; return /^\/(?!\/)/.test(n) ? n : '/'; };
+const nextUrl = () => { const n = q.get('next') || HOME; return /^\/(?!\/)/.test(n) ? n : HOME; };
 const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+const WEEK_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MARK = '<svg class="mark" viewBox="0 0 81.4 86.9" aria-hidden="true"><g transform="translate(-10.10 -4.50)"><path transform="translate(11.75 86) scale(0.1 -0.1)" d="M269 -14Q183 -14 128.0 9.5Q73 33 47.5 79.0Q22 125 24 190L176 204Q176 163 201.0 140.5Q226 118 272 118Q324 118 348.0 147.0Q372 176 372 228Q372 256 366.0 277.0Q360 298 349.0 312.5Q338 327 322.0 334.0Q306 341 285 341Q270 341 256.0 337.0Q242 333 231.0 325.0Q220 317 212.0 305.0Q204 293 200 277H36L68 661H512V527H204L186 322H190Q201 380 240.0 415.5Q279 451 349 451Q412 451 454.5 422.5Q497 394 518.5 343.0Q540 292 540 224Q540 144 509.0 91.0Q478 38 417.5 12.0Q357 -14 269 -14Z" fill="#FFFFFF"/><path d="M82 14 L72 40" fill="none" stroke="#C6F432" stroke-width="11" stroke-linecap="round"/></g></svg>';
-const FOOT = '<footer class="slab">' + MARK + '<div class="links"><a href="/">訂閱</a><a href="/?archive">過去各期</a><a href="/?me">我的訂閱</a><a href="/about">關於</a><a href="/privacy">隱私權</a><a href="/en/" hreflang="en" lang="en">English</a><a href="mailto:fiveminute.brief@gmail.com">聯絡我們</a></div>'
+const FOOT = '<footer class="slab">' + MARK + L(
+  '<div class="links"><a href="/">訂閱</a><a href="/?archive">過去各期</a><a href="/?me">我的訂閱</a><a href="/about">關於</a><a href="/privacy">隱私權</a><a href="/en/" hreflang="en" lang="en">English</a><a href="mailto:fiveminute.brief@gmail.com">聯絡我們</a></div>'
   + '<p>免費。資訊整理，不是買賣建議。想修改或取消訂閱，按右上角「登入」，或點每封信最下面的連結。<br>'
-  + '我們只存你的 Email 或 LINE 帳號（名稱、大頭貼）、勾選的區塊和你給的評分，不會交給任何人。想刪除資料，寫信到 fiveminute.brief@gmail.com。</p></footer>';
+  + '我們只存你的 Email 或 LINE 帳號（名稱、大頭貼）、勾選的區塊和你給的評分，不會交給任何人。想刪除資料，寫信到 fiveminute.brief@gmail.com。</p></footer>',
+  '<div class="links"><a href="/en/">Subscribe</a><a href="/en/issues/">Past issues</a><a href="/en/?me">My subscription</a><a href="/en/?about">About</a><a href="/en/?privacy">Privacy</a><a href="/" hreflang="zh-Hant" lang="zh-Hant">中文</a><a href="mailto:fiveminute.brief@gmail.com">Contact</a></div>'
+  + '<p>Free. For information only, not investment advice. To change or cancel your subscription, press "Sign in" at the top, or use the link at the bottom of any email.<br>'
+  + 'We only keep your email, the sections you pick and your ratings, and never share them. To have your data deleted, write to fiveminute.brief@gmail.com.</p></footer>');
 const ICON = {
   check: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M8 12.5l3 3 5-6"/></svg>',
   mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4 7.5l8 6 8-6"/></svg>',
@@ -482,14 +506,18 @@ const ICON = {
 };
 
 // 呼叫 Apps Script。用 text/plain 避免 CORS 預檢；不帶 cookie，所以和登入幾個 Google 帳號無關。
+// 英文網站：訂閱、寄登入連結帶 lang:'en'（回覆與信件用英文）。儲存設定只在換語言時帶 lang（見 renderManage）
+const OOPS = L('出了點問題，請稍後再試。', 'Something went wrong. Please try again in a moment.');
 async function api(body) {
   try {
-    const res = await fetch(APP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    const b = EN && /^(subscribe|manageLink)$/.test(body.api) ? Object.assign({ lang: 'en' }, body) : body;
+    const res = await fetch(APP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) });
     const j = await res.json();
-    if (!j.ok && !j.msg) j.msg = '出了點問題，請稍後再試。';
+    if (!j.ok && !j.msg) j.msg = OOPS;
+    if (EN && !j.ok && /[一-鿿]/.test(j.msg || '')) j.msg = OOPS;
     return j;
   } catch (e) {
-    return { ok: false, msg: '連不上伺服器，請檢查網路後再試一次。' };
+    return { ok: false, msg: L('連不上伺服器，請檢查網路後再試一次。', 'Could not reach the server. Check your connection and try again.') };
   }
 }
 
@@ -505,11 +533,15 @@ function taipeiDate(n) {
   const d = new Date(Date.now() + 8 * 3600e3 - n * 86400e3);
   return d.toISOString().slice(0, 10);
 }
-function md(date) { const d = new Date(date + 'T00:00:00Z'); return { m: d.getUTCMonth() + 1, d: d.getUTCDate(), w: WEEK[d.getUTCDay()] }; }
+function md(date) { const d = new Date(date + 'T00:00:00Z'); return { m: d.getUTCMonth() + 1, d: d.getUTCDate(), w: WEEK[d.getUTCDay()], mon: MON_EN[d.getUTCMonth()], wk: WEEK_EN[d.getUTCDay()] }; }
+// 日期顯示：中文 11/13（五），英文 Fri, Nov 13
+const dateLabel = date => { const t = md(date); return L(t.m + '/' + t.d + '（' + t.w + '）', t.wk + ', ' + t.mon + ' ' + t.d); };
+// 標題去掉開頭的日期（中文「11/13｜」、英文「Nov 13 | 」）
+const shortTitle = s => String(s || '').replace(/^\S*\s*(本週精選\s*)?\d+\/\d+｜/, '').replace(/^\S*\s*[A-Z][a-z]{2} \d{1,2}\s*\|\s*/, '').replace(/^(本週精選\s*)?\d+\/\d+｜/, '').replace(/^[A-Z][a-z]{2} \d{1,2}\s*\|\s*/, '');
 
-// 首頁用：最近一期的 summary.json。部署時（.github/workflows/site.yml）複製成 /latest.json，比等 Apps Script 快
+// 首頁用：最近一期的 summary.json。部署時（.github/workflows/site.yml）複製成 /latest.json（英文 /en/latest.json），比等 Apps Script 快
 async function latestIssue() {
-  try { const r = await fetch('/latest.json', { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch (e) { return null; }
+  try { const r = await fetch(L('/latest.json', '/en/latest.json'), { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch (e) { return null; }
 }
 
 // ===== 選單 =====
@@ -517,22 +549,22 @@ async function latestIssue() {
 function option(it, on, chip) {
   const input = '<input type="checkbox" name="sec" value="' + esc(it.key) + '"' + (on ? ' checked' : '') + (chip ? '' : ' class="sw"') + '>';
   return chip
-    ? '<label class="chip' + (on ? ' on' : '') + '">' + input + esc(it.label) + '</label>'
-    : '<label class="opt' + (on ? ' on' : '') + '"><div><b>' + esc(it.label) + '</b><span>' + esc(it.desc || '') + '</span></div>' + input + '</label>';
+    ? '<label class="chip' + (on ? ' on' : '') + '">' + input + esc(lbl(it)) + '</label>'
+    : '<label class="opt' + (on ? ' on' : '') + '"><div><b>' + esc(lbl(it)) + '</b><span>' + esc(dsc(it)) + '</span></div>' + input + '</label>';
 }
-
+const pickedN = n => n ? L('已選 ' + n, n + ' picked') : '';
 function renderGroups(menu, keys) {
   return menu.groups.map(g => {
     const chip = g.id !== 'core' && g.id !== 'topic';
     const n = g.items.filter(it => keys.indexOf(it.key) >= 0).length;
     const body = '<div class="' + (chip ? 'chips' : 'tiles') + '">' + g.items.map(it => option(it, keys.indexOf(it.key) >= 0, chip)).join('') + '</div>';
     if (g.id === 'core') {
-      return '<div class="grp"><div class="grp-h"><b>' + esc(g.label) + '</b><span>' + esc(g.desc) + '</span></div>'
-        + '<div class="fixed"><span class="badge">固定</span><div><b>今天要記住的 3 件事</b>　每封開頭先講最重要的三件</div></div>' + body + '</div>';
+      return '<div class="grp"><div class="grp-h"><b>' + esc(lbl(g)) + '</b><span>' + esc(dsc(g)) + '</span></div>'
+        + '<div class="fixed"><span class="badge">' + L('固定', 'Always') + '</span><div>' + L('<b>今天要記住的 3 件事</b>　每封開頭先講最重要的三件', '<b>3 things to know today</b> · every issue opens with the three most important points') + '</div></div>' + body + '</div>';
     }
     // 其他分類預設收合；已經有勾的就展開
-    return '<details class="grp"' + (n ? ' open' : '') + '><summary><div class="grp-h"><b>' + esc(g.label) + '</b><span class="count" data-g="' + g.id + '">' + (n ? '已選 ' + n : '') + '</span>'
-      + '<span>' + esc(g.desc) + '</span></div></summary>' + body + '</details>';
+    return '<details class="grp"' + (n ? ' open' : '') + '><summary><div class="grp-h"><b>' + esc(lbl(g)) + '</b><span class="count" data-g="' + g.id + '">' + pickedN(n) + '</span>'
+      + '<span>' + esc(dsc(g)) + '</span></div></summary>' + body + '</details>';
   }).join('');
 }
 
@@ -542,7 +574,7 @@ function bindPicker(onChange) {
     window.__pickDirty = true;
     cb.closest('label').classList.toggle('on', cb.checked);
     const d = cb.closest('details');
-    if (d) { const n = d.querySelectorAll('input:checked').length; d.querySelector('.count').textContent = n ? '已選 ' + n : ''; }
+    if (d) { const n = d.querySelectorAll('input:checked').length; d.querySelector('.count').textContent = pickedN(n); }
     onChange();
   }));
 }
@@ -551,7 +583,7 @@ const picked = () => [...view.querySelectorAll('input[name=sec]:checked')].map(x
 function dock(label, onClick, watch) {
   const el = document.createElement('div');
   el.className = 'dock';
-  el.innerHTML = '<span class="n">已選 <b id="dockn">0</b> 項</span><button class="btn lime small" id="dockgo">' + label + '</button>';
+  el.innerHTML = '<span class="n">' + L('已選 <b id="dockn">0</b> 項', '<b id="dockn">0</b> picked') + '</span><button class="btn lime small" id="dockgo">' + label + '</button>';
   document.body.appendChild(el);
   el.querySelector('#dockgo').onclick = onClick;
   // 看得到原本的按鈕時就藏起來
@@ -564,7 +596,7 @@ function dock(label, onClick, watch) {
 
 async function run(body, btn, msgEl) {
   btn.disabled = true;
-  const old = btn.textContent; btn.textContent = '處理中…';
+  const old = btn.textContent; btn.textContent = L('處理中…', 'Working…');
   if (msgEl) { msgEl.className = 'msg'; msgEl.textContent = ''; }
   const r = await api(body);
   if (msgEl) { msgEl.className = 'msg ' + (r.ok ? 'ok' : 'err'); msgEl.textContent = r.msg; }
@@ -577,10 +609,11 @@ function shake(cap, input) {
   cap.scrollIntoView({ behavior: 'smooth', block: 'center' });
   cap.classList.remove('shake'); void cap.offsetWidth; cap.classList.add('shake');
   setTimeout(() => input.focus({ preventScroll: true }), 300);
-  if (input.value) toast('Email 格式好像不對，再檢查一下', false);
+  if (input.value) toast(L('Email 格式好像不對，再檢查一下', 'That email address does not look right'), false);
 }
 const okEmail = v => /^\S+@\S+\.\S+$/.test(v.trim());
-// ===== 用 LINE 訂閱／登入：同一套兩步 =====
+const pickOne = () => L('至少要勾一項', 'Pick at least one section');
+// ===== 用 LINE 訂閱／登入：同一套兩步（只有中文網站；LINE 一律中文）=====
 // 1. 加「早上五分鐘」好友（電腦掃 QR code，手機按按鈕；已經是好友就跳過）＝ 訂閱
 // 2. 把畫面上的 6 位數號碼傳給它 → 這個網頁就認得你（Apps Script loginStart／lineLogin／loginPoll）
 // 首頁訂閱、每期下面的訂閱框、登入頁都用這一塊，讀者看到的步驟永遠一樣。
@@ -638,26 +671,27 @@ function bindLineConnect(p, info, onDone, mode) {
   return () => { alive = false; clearTimeout(timer); };
 }
 
-// 訂閱方式：Email（輸入框）、LINE（加好友就訂閱）、Telegram（加入頻道）。
+// 訂閱方式：中文 Email／LINE（加好友就訂閱）；英文 Email／Telegram（加入頻道）。
 // LINE 要等 /line.json 讀到官方帳號、Telegram 要等 /telegram.json 讀到頻道（site.yml 部署時寫）才顯示
-const LINEINFO = fetch('/line.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
-const TGINFO = fetch('/telegram.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+const LINEINFO = EN ? Promise.resolve(null) : fetch('/line.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+const TGINFO = EN ? fetch('/telegram.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
 // Telegram 頻道：大家收到同一份（共用版），不照勾選，也不用留任何資料。進出頻道就是訂閱、退訂
 const tgPaneHTML = () => '<div class="linepane dglass" id="tgpane" hidden>'
-  + '<p style="margin:0 0 12px;font-size:15px;line-height:1.6">加入「早上五分鐘」Telegram 頻道，每天早上收到今天要記住的 3 件事和全文連結。不用留 Email，不想看了退出頻道就好。</p>'
-  + '<a class="btn tg" id="tgjoin" target="_blank" rel="noopener">加入 Telegram 頻道</a>'
-  + '<p style="margin:12px 0 0;font-size:13px;opacity:.75;line-height:1.55">頻道裡大家收到同一份每日精選，不會照你勾的排。想照勾選收，請用 Email 或 LINE 訂閱。</p>'
+  + '<p style="margin:0 0 12px;font-size:15px;line-height:1.6">Join the FiveMinute Daily channel on Telegram: every morning, the three things to know and a link to the full issue. No email needed; leave the channel any time.</p>'
+  + '<a class="btn tg" id="tgjoin" target="_blank" rel="noopener">Join on Telegram</a>'
+  + '<p style="margin:12px 0 0;font-size:13px;opacity:.75;line-height:1.55">Everyone in the channel gets the same daily picks. To choose your own sections, subscribe by email.</p>'
   + '</div>';
-const choiceHTML = (label) => '<div class="seg dglass" id="seg" hidden><button class="on" data-m="email">Email 訂閱</button><button data-m="line" hidden>LINE 訂閱</button><button data-m="tg" hidden>Telegram</button></div>'
+const SUBSCRIBE = L('免費訂閱', 'Subscribe free');
+const choiceHTML = (label) => '<div class="seg dglass" id="seg" hidden><button class="on" data-m="email">' + L('Email 訂閱', 'Email') + '</button><button data-m="line" hidden>LINE 訂閱</button><button data-m="tg" hidden>Telegram</button></div>'
   + captureHTML('', label)
-  + '<div class="linepane dglass" id="linepane" hidden>'
-  + lineConnectHTML('sub', '加好友就訂閱好了；傳這組號碼，網站也會認得你，' + (label === '免費訂閱' ? '下面勾的內容會一起存好。' : '之後每一期都照你勾的排。'))
-  + '</div>' + tgPaneHTML();
+  + (EN ? '' : '<div class="linepane dglass" id="linepane" hidden>'
+    + lineConnectHTML('sub', '加好友就訂閱好了；傳這組號碼，網站也會認得你，' + (label === '免費訂閱' ? '下面勾的內容會一起存好。' : '之後每一期都照你勾的排。'))
+    + '</div>')
+  + (EN ? tgPaneHTML() : '');
 async function bindChoice() {
   const [info, tg] = await Promise.all([LINEINFO, TGINFO]);
   const seg = document.getElementById('seg');
-  // Telegram 頻道是英文版（一個頻道一種語言），只在英文網站 /en/ 提供
-  const hasLine = !!(info && info.basicId), tgId = '';
+  const hasLine = !!(info && info.basicId), tgId = tg && tg.channel ? String(tg.channel).replace(/^@/, '') : '';
   if (!seg || (!hasLine && !tgId)) return;
   seg.hidden = false;
   seg.querySelector('[data-m=line]').hidden = !hasLine;
@@ -669,7 +703,9 @@ async function bindChoice() {
   seg.querySelectorAll('button').forEach(b => b.onclick = () => {
     seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
     const line = b.dataset.m === 'line';
-    cap.style.display = b.dataset.m === 'email' ? '' : 'none'; pane.hidden = !line; tgpane.hidden = b.dataset.m !== 'tg';
+    cap.style.display = b.dataset.m === 'email' ? '' : 'none';
+    if (pane) pane.hidden = !line;
+    if (tgpane) tgpane.hidden = b.dataset.m !== 'tg';
     if (stop) { stop(); stop = null; }
     if (line) stop = bindLineConnect('sub', info, async (token) => {
       // 首頁上勾過的（有動過才存，免得已訂閱的人被預設值蓋掉）
@@ -681,7 +717,7 @@ async function bindChoice() {
     }, 'subscribe');
   });
 }
-const captureHTML = (id, label) => '<div class="capture dglass" id="cap' + id + '"><input type="email" id="email' + id + '" placeholder="輸入你的 Email" autocomplete="email" aria-label="Email"><button class="btn lime" id="go' + id + '">' + label + '</button></div>';
+const captureHTML = (id, label) => '<div class="capture dglass" id="cap' + id + '"><input type="email" id="email' + id + '" placeholder="' + L('輸入你的 Email', 'Your email') + '" autocomplete="email" aria-label="Email"><button class="btn lime" id="go' + id + '">' + label + '</button></div>';
 
 // ===== 首頁：訂閱 =====
 async function renderHome() {
@@ -689,59 +725,83 @@ async function renderHome() {
   if (ME.get() && !ME.prof()) await refreshMe(); else refreshMe().then(() => { if (ME.active() && !document.getElementById('mehome')) renderHomeMe(); });
   if (ME.active()) return renderHomeMe();
   let menu;
-  try { menu = await MENU; } catch (e) { return renderError('菜單載入失敗，請重新整理。'); }
+  try { menu = await MENU; } catch (e) { return renderError(L('菜單載入失敗，請重新整理。', 'Could not load the menu. Please refresh.')); }
   ALL = menu.groups.find(g => g.id === 'core').items.map(i => i.key);
   const nFollow = menu.groups.filter(g => g.id !== 'core').reduce((s, g) => s + g.items.length, 0);
   view.innerHTML =
     '<div class="hero slab">'
     + '<div>'
-    + '<span class="eyebrow rise"><span class="dot"></span>' + (q.get('ref') && REF ? '你的朋友推薦你來看看' : '週一到週五，早上 9 點前寄到') + '</span>'
-    + '<h1 class="rise d1"><span class="ln">一杯<em>咖啡</em>的時間，</span><br><span class="ln">看完昨晚的市場</span></h1>'
-    + '<p class="lead rise d2">美股、台股、利率、AI，昨晚發生的重要事情，我們挑出十幾則，每則用一兩句話講完，再告訴你原文值不值得點開。你常聽的 Podcast、常看的 YouTube、支持的球隊有新消息，也會一起寫進去。</p>'
-    + '<div class="rise d3" id="start">' + choiceHTML('免費訂閱')
+    + '<span class="eyebrow rise"><span class="dot"></span>' + (q.get('ref') && REF ? L('你的朋友推薦你來看看', 'A friend sent you this') : L('週一到週五，早上 9 點前寄到', 'Monday to Friday, by 9:30 AM Taipei time')) + '</span>'
+    + L('<h1 class="rise d1"><span class="ln">一杯<em>咖啡</em>的時間，</span><br><span class="ln">看完昨晚的市場</span></h1>',
+      '<h1 class="rise d1">Last night\'s markets, in one <em>coffee</em></h1>')
+    + '<p class="lead rise d2">' + L('美股、台股、利率、AI，昨晚發生的重要事情，我們挑出十幾則，每則用一兩句話講完，再告訴你原文值不值得點開。你常聽的 Podcast、常看的 YouTube、支持的球隊有新消息，也會一起寫進去。',
+      'US and Taiwan stocks, interest rates, chips and AI: every weekday we pick a dozen stories from overnight, explain each in a sentence or two of plain English, and tell you whether the original is worth clicking. New episodes from podcasts you follow and scores from your NBA teams come along too.') + '</p>'
+    + '<div class="rise d3" id="start">' + choiceHTML(SUBSCRIBE)
     + '<div class="msg" id="msg"></div>'
-    + '<div class="trust"><span>不用錢</span><span>大概 3 分鐘看完</span><span>隨時可以退訂</span></div>'
-    + '<p class="hint">不想自己選也沒關係，會先收到「每天精選」的全部內容。<a href="#pick">想自己選，往下拉 ↓</a><br>已經訂閱了？<a href="/?me">登入</a></p></div>'
+    + '<div class="trust">' + L('<span>不用錢</span><span>大概 3 分鐘看完</span><span>隨時可以退訂</span>', '<span>Free</span><span>About 3 minutes to read</span><span>Unsubscribe any time</span>') + '</div>'
+    + '<p class="hint">' + L('不想自己選也沒關係，會先收到「每天精選」的全部內容。<a href="#pick">想自己選，往下拉 ↓</a><br>已經訂閱了？<a href="/?me">登入</a>',
+      'You get all the daily picks unless you choose. <a href="#pick">Pick your own ↓</a><br>Already subscribed? <a href="/en/?me">Sign in</a>') + '</p></div>'
     + '</div>'
     + '<div id="today"><div class="dglass today"><div class="sk" style="width:35%"></div><div class="sk" style="height:22px;width:85%"></div><div class="sk"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></div>'
     + '</div>'
 
-    + '<section id="why"><div class="sec-h"><h2>跟自己看新聞有什麼不同？</h2><p>新聞很多，真正跟你有關的沒幾則。</p></div>'
-    + '<div class="steps">'
-    + '<div class="glass step"><div class="ic">' + ICON.sliders + '</div><b>只寄你勾的</b><span>不想看 AI 就關掉，有在聽股癌就勾起來。每個人收到的信都不一樣。</span></div>'
-    + '<div class="glass step"><div class="ic">' + ICON.eye + '</div><b>先告訴你值不值得點</b><span>每則一兩句講完，再說原文多了什麼。有興趣才點，沒興趣就跳過。</span></div>'
-    + '<div class="glass step"><div class="ic">' + ICON.chat + '</div><b>白話，不用懂財經</b><span>專有名詞會換成一般說法，每則都附原文連結，想查證可以自己點。</span></div>'
-    + '</div></section>'
+    + L('<section id="why"><div class="sec-h"><h2>跟自己看新聞有什麼不同？</h2><p>新聞很多，真正跟你有關的沒幾則。</p></div>'
+      + '<div class="steps">'
+      + '<div class="glass step"><div class="ic">' + ICON.sliders + '</div><b>只寄你勾的</b><span>不想看 AI 就關掉，有在聽股癌就勾起來。每個人收到的信都不一樣。</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.eye + '</div><b>先告訴你值不值得點</b><span>每則一兩句講完，再說原文多了什麼。有興趣才點，沒興趣就跳過。</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.chat + '</div><b>白話，不用懂財經</b><span>專有名詞會換成一般說法，每則都附原文連結，想查證可以自己點。</span></div>'
+      + '</div></section>',
+      '<section id="why"><div class="sec-h"><h2>Why read it?</h2><p>A view of global markets from where the chips are made.</p></div>'
+      + '<div class="steps">'
+      + '<div class="glass step"><div class="ic">' + ICON.sliders + '</div><b>Only what you pick</b><span>Skip AI if you like, add the podcasts you listen to. Everyone gets a different email.</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.eye + '</div><b>Worth clicking?</b><span>Each story in a sentence or two, then what the original adds. Open only what is worth your time.</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.chat + '</div><b>Taiwan up close, in plain English</b><span>TSMC, the chip supply chain and Taiwan\'s market, from Taiwanese sources most English readers never see. No jargon.</span></div>'
+      + '</div></section>')
 
-    + '<section id="how"><div class="sec-h"><h2>怎麼收</h2><p>不用下載 App，也不用註冊帳號，信箱就收得到。</p></div>'
-    + '<div class="steps">'
-    + '<div class="glass step"><div class="ic">' + ICON.check + '</div><span class="n">01</span><b>勾想看的</b><span>股市、經濟、台股、AI 每天都有；另外還有 ' + nFollow + ' 個節目、頻道、球隊和主題，有在追的就勾起來。</span></div>'
-    + '<div class="glass step"><div class="ic">' + ICON.mail + '</div><span class="n">02</span><b>去信箱按確認</b><span>我們會寄一封確認信，按下裡面的連結就好，馬上會收到最近一期。</span></div>'
-    + '<div class="glass step"><div class="ic">' + ICON.clock + '</div><span class="n">03</span><b>隔天早上開始收</b><span>週一到週五 9 點前寄到，每則都有原文連結，有興趣再點。週日寄一週整理，週六休息。</span></div>'
-    + '</div></section>'
+    + L('<section id="how"><div class="sec-h"><h2>怎麼收</h2><p>不用下載 App，也不用註冊帳號，信箱就收得到。</p></div>'
+      + '<div class="steps">'
+      + '<div class="glass step"><div class="ic">' + ICON.check + '</div><span class="n">01</span><b>勾想看的</b><span>股市、經濟、台股、AI 每天都有；另外還有 ' + nFollow + ' 個節目、頻道、球隊和主題，有在追的就勾起來。</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.mail + '</div><span class="n">02</span><b>去信箱按確認</b><span>我們會寄一封確認信，按下裡面的連結就好，馬上會收到最近一期。</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.clock + '</div><span class="n">03</span><b>隔天早上開始收</b><span>週一到週五 9 點前寄到，每則都有原文連結，有興趣再點。週日寄一週整理，週六休息。</span></div>'
+      + '</div></section>',
+      '<section id="how"><div class="sec-h"><h2>How it works</h2><p>No app, no account. It arrives in your inbox.</p></div>'
+      + '<div class="steps">'
+      + '<div class="glass step"><div class="ic">' + ICON.check + '</div><span class="n">01</span><b>Pick what you want</b><span>Markets, the economy, Taiwan and AI every day, plus ' + nFollow + ' shows, channels, teams and topics you can follow.</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.mail + '</div><span class="n">02</span><b>Confirm in your inbox</b><span>We send one confirmation email. Click the link and the latest issue arrives right away.</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.clock + '</div><span class="n">03</span><b>Read it every weekday</b><span>Monday to Friday by about 9:30 AM Taipei time: 8:30 PM the evening before in New York, 1:30 AM in London.</span></div>'
+      + '</div></section>')
 
-    + '<section id="pick"><div class="sec-h"><h2>想看哪些？</h2><p>只會寄你勾的，Email 和 LINE 一樣。之後想改，按右上角「登入」就好。</p></div>'
-    + (ME.get() ? '<div class="narrow"><div class="banner" style="margin-bottom:14px">歡迎回來' + (ME.prof() ? '，' + esc(shortName(ME.prof())) : '') + '。你之前取消了訂閱，<a style="color:var(--lime)" href="/?t=' + encodeURIComponent(ME.get()) + '">到設定頁重新開始 →</a></div></div>' : '')
+    + '<section id="pick"><div class="sec-h"><h2>' + L('想看哪些？', 'Pick what you want') + '</h2><p>' + L('只會寄你勾的，Email 和 LINE 一樣。之後想改，按右上角「登入」就好。', 'We only send what you tick. To change it later, press "Sign in" at the top.') + '</p></div>'
+    + (ME.get() ? '<div class="narrow"><div class="banner" style="margin-bottom:14px">' + L('歡迎回來' + (ME.prof() ? '，' + esc(shortName(ME.prof())) : '') + '。你之前取消了訂閱，<a style="color:var(--lime)" href="' + U.manage(ME.get()) + '">到設定頁重新開始 →</a>',
+      'Welcome back' + (ME.prof() ? ', ' + esc(shortName(ME.prof())) : '') + '. You unsubscribed earlier. <a style="color:var(--lime)" href="' + U.manage(ME.get()) + '">Start again from your settings →</a>') + '</div></div>' : '')
     + '<div class="narrow"><div class="glass picker">' + renderGroups(menu, ALL)
-    + '<div class="finish"><label class="field" for="wish">清單上沒有你想看的？（可以不填）</label>'
-    + '<textarea id="wish" rows="2" maxlength="500" placeholder="寫下頻道、Podcast、球隊或主題的名字，我們會看看能不能加。"></textarea>'
-    + '<label class="field" for="email2" style="margin-top:16px">你的 Email</label>'
-    + '<div class="capture glass" id="cap2" style="max-width:none"><input type="email" id="email2" placeholder="you@example.com" autocomplete="email"><button class="btn primary" id="go2">訂閱</button></div>'
+    + '<div class="finish"><label class="field" for="wish">' + L('清單上沒有你想看的？（可以不填）', 'Something missing? (optional)') + '</label>'
+    + '<textarea id="wish" rows="2" maxlength="500" placeholder="' + L('寫下頻道、Podcast、球隊或主題的名字，我們會看看能不能加。', 'A show, channel, team or topic you would like us to follow') + '"></textarea>'
+    + '<label class="field" for="email2" style="margin-top:16px">' + L('你的 Email', 'Your email') + '</label>'
+    + '<div class="capture glass" id="cap2" style="max-width:none"><input type="email" id="email2" placeholder="you@example.com" autocomplete="email"><button class="btn primary" id="go2">' + L('訂閱', 'Subscribe') + '</button></div>'
     + '<div class="msg" id="msg2"></div></div>'
     + '</div></div></section>'
 
-    + '<section><div class="sec-h"><h2>常見問題</h2></div><div class="narrow"><div class="glass faq">'
-    + faq('要錢嗎？', '不用，也沒有付費版。')
-    + faq('多久寄一次？', '週一到週五早上 9 點前各一封，週日寄一週整理，週六休息。')
-    + faq('內容從哪裡來？', '新聞、政府和央行公布的數字，還有你勾的 Podcast 和 YouTube 頻道。每則都附原文連結，可以自己點進去看。')
-    + faq('可以只收台股嗎？', '可以，上面把其他的關掉就好。')
-    + faq('訂閱之後想改收哪些？', '按右上角「登入」：用 LINE 收的，把畫面上的 6 位數號碼傳給 LINE 上的「早上五分鐘」；用 Email 收的，輸入 Email，點信裡的連結。登入一次，網站就會記得你。也可以直接點信件最下面的「修改喜好」，或在 LINE 按選單「我的設定」。')
-    + faq('這是投資建議嗎？', '不是。我們只整理資訊，要不要買賣還是你自己決定。')
-    + faq('怎麼退訂？', '每封信最下面都有「取消訂閱」，按一下就好。用 LINE 收的，在 LINE 傳「取消」或封鎖官方帳號。')
-    + faq('有英文版嗎？', '有，叫 <a href="/en/" lang="en">FiveMinute Daily</a>，內容和中文版同一期，翻成英文，給不讀中文的朋友。')
+    + '<section><div class="sec-h"><h2>' + L('常見問題', 'Questions') + '</h2></div><div class="narrow"><div class="glass faq">'
+    + (EN
+      ? faq('Is it free?', 'Yes. There is no paid version and no ads.')
+        + faq('Is this a translation?', 'Yes. FiveMinute Daily is the English edition of 早上五分鐘, a Chinese-language briefing for readers in Taiwan. Each issue has the same stories and links; Taiwan-specific terms get a short explanation, and Chinese-language sources are marked "(in Chinese)".')
+        + faq('When does it arrive?', 'Monday to Friday by about 9:30 AM Taipei time (8:30 PM the evening before in New York, 1:30 AM in London). No issue on weekends.')
+        + faq('Why are some podcasts and YouTube channels in Chinese?', 'The menu is shared with the Chinese edition. Chinese-language shows are marked; tick only the ones you want.')
+        + faq('Who writes it?', 'An AI (Anthropic\'s Claude) reads a fixed list of news sources, official data and podcasts every morning and writes the summaries under strict rules: plain language, a source for every number, no filler. Check the original for anything important.')
+        + faq('Is this investment advice?', 'No. It is a summary of public information. Decisions are yours.')
+        + faq('How do I unsubscribe?', 'Every email has an unsubscribe link at the bottom. On Telegram, just leave the channel.')
+      : faq('要錢嗎？', '不用，也沒有付費版。')
+        + faq('多久寄一次？', '週一到週五早上 9 點前各一封，週日寄一週整理，週六休息。')
+        + faq('內容從哪裡來？', '新聞、政府和央行公布的數字，還有你勾的 Podcast 和 YouTube 頻道。每則都附原文連結，可以自己點進去看。')
+        + faq('可以只收台股嗎？', '可以，上面把其他的關掉就好。')
+        + faq('訂閱之後想改收哪些？', '按右上角「登入」：用 LINE 收的，把畫面上的 6 位數號碼傳給 LINE 上的「早上五分鐘」；用 Email 收的，輸入 Email，點信裡的連結。登入一次，網站就會記得你。也可以直接點信件最下面的「修改喜好」，或在 LINE 按選單「我的設定」。')
+        + faq('這是投資建議嗎？', '不是。我們只整理資訊，要不要買賣還是你自己決定。')
+        + faq('怎麼退訂？', '每封信最下面都有「取消訂閱」，按一下就好。用 LINE 收的，在 LINE 傳「取消」或封鎖官方帳號。')
+        + faq('有英文版嗎？', '有，叫 <a href="/en/" lang="en">FiveMinute Daily</a>，內容和中文版同一期，翻成英文，給不讀中文的朋友。右上角按「EN」就能切換。'))
     + '</div></div></section>' + FOOT;
 
-  const upd = dock('訂閱', () => submit(document.getElementById('email2').value ? 2 : 1), [document.getElementById('cap'), document.getElementById('cap2')]);
+  const upd = dock(L('訂閱', 'Subscribe'), () => submit(document.getElementById('email2').value ? 2 : 1), [document.getElementById('cap'), document.getElementById('cap2')]);
   bindPicker(upd); upd();
   document.getElementById('email').addEventListener('input', () => { const e2 = document.getElementById('email2'); if (!e2.dataset.touched) e2.value = document.getElementById('email').value; });
   document.getElementById('email2').addEventListener('input', e => { e.target.dataset.touched = 1; });
@@ -752,14 +812,14 @@ async function renderHome() {
   document.getElementById('go2').onclick = () => submit(2);
 
   async function submit(which) {
-    // 上面選了「LINE 訂閱」：下面浮動的「訂閱」按鈕帶他回到 LINE 的兩步，不是去填 Email
+    // 上面選了「LINE 訂閱」或 Telegram：下面浮動的「訂閱」按鈕帶他回到那一塊，不是去填 Email
     const lp = [document.getElementById('linepane'), document.getElementById('tgpane')].find(x => x && !x.hidden);
     if (which !== 2 && lp) { scrollTo({ top: lp.getBoundingClientRect().top + scrollY - 90, behavior: 'smooth' }); return; }
     const id = which === 2 ? '2' : '';
     const input = document.getElementById('email' + id), cap = document.getElementById('cap' + id);
     if (!okEmail(input.value)) return shake(cap, input);
     const keys = picked();
-    if (!keys.length) { toast('至少要勾一項', false); document.getElementById('pick').scrollIntoView({ behavior: 'smooth' }); return; }
+    if (!keys.length) { toast(pickOne(), false); document.getElementById('pick').scrollIntoView({ behavior: 'smooth' }); return; }
     const r = await run({ api: 'subscribe', email: input.value.trim(), keys, wish: document.getElementById('wish').value, ref: REF },
       document.getElementById('go' + id), document.getElementById('msg' + id));
     if (r.ok) renderCheckEmail(input.value.trim(), keys);
@@ -772,92 +832,120 @@ async function fillToday() {
   const s = await latestIssue();
   const box = document.getElementById('today');
   if (!box) return;
-  if (!s) { box.innerHTML = '<div class="dglass today"><h3>先看看以前寄過什麼</h3><p class="head">一期大概 10 到 15 則。</p><div class="more"><span></span><a href="/?archive">過去各期 →</a></div></div>'; return; }
+  if (!s) { box.innerHTML = '<div class="dglass today"><h3>' + L('先看看以前寄過什麼', 'See what we sent before') + '</h3><p class="head">' + L('一期大概 10 到 15 則。', 'About 10 to 15 stories an issue.') + '</p><div class="more"><span></span><a href="' + U.archive + '">' + L('過去各期 →', 'Past issues →') + '</a></div></div>'; return; }
   const t = md(s.date), isToday = s.date === taipeiDate(0);
-  const title = String(s.subject || '').replace(/^\S*\s*\d+\/\d+｜/, '');
+  const title = shortTitle(s.subject);
   box.innerHTML = '<div class="dglass today rise">'
-    + '<div class="meta"><span class="pill">' + (isToday ? '今天這期' : '最新一期') + '</span><span class="num">' + t.m + '/' + t.d + '（' + t.w + '）・' + (s.items || '') + ' 則</span></div>'
+    + '<div class="meta"><span class="pill">' + (isToday ? L('今天這期', 'Today') : L('最新一期', 'Latest issue')) + '</span><span class="num">' + L(t.m + '/' + t.d + '（' + t.w + '）・' + (s.items || '') + ' 則', t.wk + ', ' + t.mon + ' ' + t.d + (s.items ? ' · ' + s.items + ' items' : '')) + '</span></div>'
     + '<h3>' + esc(title) + '</h3>'
     + (s.headline ? '<p class="head">' + esc(s.headline) + '</p>' : '')
     + '<ol class="tk">' + (s.takeaways || []).slice(0, 3).map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ol>'
-    + '<div class="more"><span>今天要記住的 3 件事</span><a href="/issues/' + esc(s.date) + '/">看整期 →</a></div></div>';
+    + '<div class="more"><span>' + L('今天要記住的 3 件事', '3 things to know today') + '</span><a href="' + U.issue(esc(s.date)) + '">' + L('看整期 →', 'Full issue →') + '</a></div></div>';
 }
 function faq(qs, a) { return '<details><summary>' + qs + '</summary><p>' + a + '</p></details>'; }
 
 // 認得的讀者的首頁：不再叫他訂閱，直接是「你的早上五分鐘」
 function renderHomeMe() {
   const p = ME.prof(), t = ME.get();
-  const h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', hour: 'numeric', hour12: false }).format(new Date())) % 24;
-  const hi = h >= 4 && h < 11 ? '早安' : h >= 11 && h < 18 ? '午安' : '晚安';
-  const via = [p.email ? 'Email' : '', p.line ? 'LINE' : ''].filter(Boolean).join(' 和 ') || 'Email';
-  document.title = '早上五分鐘';
+  const h = EN ? new Date().getHours() : Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', hour: 'numeric', hour12: false }).format(new Date())) % 24;
+  const hi = h >= 4 && h < 11 ? L('早安', 'Good morning') : h >= 11 && h < 18 ? L('午安', 'Good afternoon') : L('晚安', 'Good evening');
+  const via = [p.email ? 'Email' : '', p.line ? 'LINE' : ''].filter(Boolean).join(L(' 和 ', ' and ')) || 'Email';
+  document.title = NAME;
   view.innerHTML = '<div class="hero slab" id="mehome"><div>'
-    + '<span class="eyebrow rise">' + avatar(p, 22) + hi + '，' + esc(shortName(p)) + '</span>'
-    + '<h1 class="rise d1"><span class="ln">你的<em>早上五分鐘</em></span></h1>'
-    + '<p class="lead rise d2">你勾了 ' + (p.n || '') + ' 項，週一到週五早上 9 點前寄到你的 ' + via + '。在這個網站看每一期，也都是照你勾的內容排的。</p>'
-    + '<div class="row rise d3" style="gap:10px;flex-wrap:wrap;margin:0"><a class="btn lime" href="/?t=' + encodeURIComponent(t) + '">改我的勾選</a><a class="btn on-dark" href="/?archive">過去各期</a></div>'
-    + '<p class="hint" style="margin-top:18px">不是你？<a href="#" data-logout>在這台裝置登出</a></p></div>'
+    + '<span class="eyebrow rise">' + avatar(p, 22) + hi + L('，', ', ') + esc(shortName(p)) + '</span>'
+    + L('<h1 class="rise d1"><span class="ln">你的<em>早上五分鐘</em></span></h1>', '<h1 class="rise d1">Your <em>FiveMinute Daily</em></h1>')
+    + '<p class="lead rise d2">' + L('你勾了 ' + (p.n || '') + ' 項，週一到週五早上 9 點前寄到你的 ' + via + '。在這個網站看每一期，也都是照你勾的內容排的。',
+      'You picked ' + (p.n || '') + ' sections. It arrives in your ' + via + ' Monday to Friday by about 9:30 AM Taipei time, and every issue on this site shows your picks too.') + '</p>'
+    + '<div class="row rise d3" style="gap:10px;flex-wrap:wrap;margin:0"><a class="btn lime" href="' + U.manage(t) + '">' + L('改我的勾選', 'Change my picks') + '</a><a class="btn on-dark" href="' + U.archive + '">' + L('過去各期', 'Past issues') + '</a></div>'
+    + '<p class="hint" style="margin-top:18px">' + L('不是你？', 'Not you? ') + '<a href="#" data-logout>' + L('在這台裝置登出', 'Sign out on this device') + '</a></p></div>'
     + '<div id="today"><div class="dglass today"><div class="sk" style="width:35%"></div><div class="sk" style="height:22px;width:85%"></div><div class="sk"></div><div class="sk"></div></div></div></div>'
-    + '<section><div class="sec-h"><h2>常見問題</h2></div><div class="narrow"><div class="glass faq">'
-    + faq('怎麼改收哪些？', '按上面的「改我的勾選」，或右上角你的名字。Email 和 LINE 收到的內容一樣，都照這裡勾的。')
-    + faq('換一台電腦或手機，怎麼讓網站認得我？', '在那台裝置打開網站，右上角按「登入」：用 LINE 收的，把畫面上的 6 位數號碼傳給 LINE 上的「早上五分鐘」；用 Email 收的，輸入 Email，點信裡的連結。')
-    + faq('別人的電腦用完怎麼辦？', '按「在這台裝置登出」，網站就不記得你了。這不會取消訂閱。')
-    + faq('怎麼退訂？', '到「改我的勾選」那頁，最下面有「取消訂閱」。')
+    + '<section><div class="sec-h"><h2>' + L('常見問題', 'Questions') + '</h2></div><div class="narrow"><div class="glass faq">'
+    + (EN
+      ? faq('How do I change what I get?', 'Press "Change my picks" above, or your name at the top right.')
+        + faq('How do I get recognized on another computer or phone?', 'Open the site there, press "Sign in" at the top and enter your email; click the link we send.')
+        + faq('I used someone else\'s computer. What now?', 'Press "Sign out on this device" and the site forgets you. You stay subscribed.')
+        + faq('How do I unsubscribe?', 'Go to "Change my picks"; "Unsubscribe" is at the bottom.')
+      : faq('怎麼改收哪些？', '按上面的「改我的勾選」，或右上角你的名字。Email 和 LINE 收到的內容一樣，都照這裡勾的。')
+        + faq('換一台電腦或手機，怎麼讓網站認得我？', '在那台裝置打開網站，右上角按「登入」：用 LINE 收的，把畫面上的 6 位數號碼傳給 LINE 上的「早上五分鐘」；用 Email 收的，輸入 Email，點信裡的連結。')
+        + faq('別人的電腦用完怎麼辦？', '按「在這台裝置登出」，網站就不記得你了。這不會取消訂閱。')
+        + faq('怎麼退訂？', '到「改我的勾選」那頁，最下面有「取消訂閱」。'))
     + '</div></div></section>' + FOOT;
   fillToday();
 }
 
 // ===== 確認後／修改喜好 =====
+// 語言：讀者的設定，兩個網站的設定頁都有同一張「語言」卡片。選另一個語言按「儲存」才換，換好跳到那個語言的設定頁。
+// 從另一個語言的網站訂閱、收到「改收中文版／Switch to English」信來的（&l=）：卡片先選好，上面說明按儲存才生效。
 async function renderManage(st) {
   let menu;
-  try { menu = await MENU; } catch (e) { return renderError('菜單載入失敗，請重新整理。'); }
+  try { menu = await MENU; } catch (e) { return renderError(L('菜單載入失敗，請重新整理。', 'Could not load the menu. Please refresh.')); }
   ALL = menu.groups.find(g => g.id === 'core').items.map(i => i.key);
   // 從「套用新的選擇」信件來的（&k=）：先把他在首頁勾的套上去，按儲存才會生效
   const valid = new Set(menu.groups.flatMap(g => g.items.map(i => i.key)));
   const proposed = (q.get('k') || '').split(',').filter(k => valid.has(k));
   const keys = proposed.length ? proposed : (st.keys || ALL);
-  const toZh = q.get('l') === 'zh' && st.lang === 'en';
+  const cur = st.lang === 'en' ? 'en' : 'zh';
+  const want = q.get('l') === 'en' || q.get('l') === 'zh' ? q.get('l') : cur;
   ME.save(st);
-  document.title = '你的訂閱｜早上五分鐘';
+  document.title = L('你的訂閱｜早上五分鐘', 'Your subscription | FiveMinute Daily');
   document.getElementById('navcta').style.display = 'none';
   document.getElementById('navme').style.display = 'none';
+  const ch = st.lineOnly ? 'LINE' : st.line ? L('Email 和 LINE', 'email and LINE') : L('Email', 'email');
   view.innerHTML = '<div class="narrow"><div class="page-h rise">'
-    + (st.mode === 'confirmed' ? '<div class="banner">訂閱好了！歡迎信寄出去了，裡面有最近一期。</div>' : '')
-    + (proposed.length && st.mode !== 'confirmed' ? '<div class="banner">下面已經換成你剛剛在網站上勾的，還沒存。確認沒問題就按「儲存」。</div>' : '')
-    + (toZh ? '<div class="banner">你現在收的是英文版（FiveMinute Daily），按「儲存」之後改收中文版。</div>' : '')
-    + '<h1>' + (st.mode === 'confirmed' ? '要不要再調一下？' : '你的訂閱') + '</h1>'
+    + (st.mode === 'confirmed' ? '<div class="banner">' + L('訂閱好了！歡迎信寄出去了，裡面有最近一期。', 'You are subscribed! We sent a welcome email with the latest issue.') + '</div>' : '')
+    + (proposed.length && st.mode !== 'confirmed' ? '<div class="banner">' + L('下面已經換成你剛剛在網站上勾的，還沒存。確認沒問題就按「儲存」。', 'These are the picks you just made on the website. They are not saved yet: press "Save" to use them.') + '</div>' : '')
+    + (want !== cur ? '<div class="banner">' + (want === 'zh' ? L('你現在收的是英文版（FiveMinute Daily），按「儲存」之後改收中文版。', 'Press "Save" to switch to the Chinese edition (早上五分鐘).') : L('按「儲存」之後改收英文版（FiveMinute Daily）。', 'You currently get the Chinese edition (早上五分鐘). Press "Save" to switch to English.')) + '</div>' : '')
+    + '<h1>' + (st.mode === 'confirmed' ? L('要不要再調一下？', 'Want to fine-tune it?') : L('你的訂閱', 'Your subscription')) + '</h1>'
     + whoHTML(st)
-    + (st.status === 'unsubscribed' ? '<p>目前已取消訂閱，重新勾選並儲存就會恢復。</p>' : '<p>下面勾的，就是你每天在 ' + (st.lineOnly ? 'LINE' : st.line ? 'Email 和 LINE' : 'Email') + ' 會看到的內容。</p>') + '</div>'
+    + (st.status === 'unsubscribed' ? '<p>' + L('目前已取消訂閱，重新勾選並儲存就會恢復。', 'You are unsubscribed. Pick your sections and press "Save" to start again.') + '</p>' : '<p>' + L('下面勾的，就是你每天在 ' + ch + ' 會看到的內容。', 'What you tick here is what you get by ' + ch + ' every weekday morning.') + '</p>') + '</div>'
     + '<div class="glass picker rise d1">' + renderGroups(menu, keys)
-    + '<div class="finish"><label class="field" for="wish">清單上沒有你想看的？（可以不填）</label>'
-    + '<textarea id="wish" rows="2" maxlength="500" placeholder="寫下頻道、Podcast、球隊或主題的名字，我們會看看能不能加。"></textarea>'
-    + '<div class="row" id="saverow"><button class="btn primary" id="go">儲存</button>'
-    + (st.status !== 'unsubscribed' ? '<span style="flex:1"></span><button class="btn text" id="unsub">取消訂閱</button>' : '') + '</div>'
-    + '<div class="msg" id="msg"></div></div></div><div id="linecard"></div>' + emailCard(st) + refCard(st)
-    + (st.lineOnly || toZh ? '' : '<p class="center muted" style="margin-top:22px;font-size:14px">想改收英文版？<a href="/en/?t=' + encodeURIComponent(st.token) + '&l=en" lang="en">FiveMinute Daily（English）→</a></p>')
-    + '<p class="center muted" style="margin-top:22px;font-size:14px">這台裝置已經記得你，網站每一頁都會顯示你的版本。不是你？<a href="#" data-logout>在這台裝置登出</a></p></div>' + FOOT;
+    + '<div class="finish"><label class="field" for="wish">' + L('清單上沒有你想看的？（可以不填）', 'Something missing? (optional)') + '</label>'
+    + '<textarea id="wish" rows="2" maxlength="500" placeholder="' + L('寫下頻道、Podcast、球隊或主題的名字，我們會看看能不能加。', 'A show, channel, team or topic you would like us to follow') + '"></textarea>'
+    + '<div class="row" id="saverow"><button class="btn primary" id="go">' + L('儲存', 'Save') + '</button>'
+    + (st.status !== 'unsubscribed' ? '<span style="flex:1"></span><button class="btn text" id="unsub">' + L('取消訂閱', 'Unsubscribe') + '</button>' : '') + '</div>'
+    + '<div class="msg" id="msg"></div></div></div>'
+    + (st.lineOnly ? '' : langCard(want))
+    + '<div id="linecard"></div>' + emailCard(st) + refCard(st)
+    + '<p class="center muted" style="margin-top:22px;font-size:14px">' + L('這台裝置已經記得你，網站每一頁都會顯示你的版本。不是你？', 'This device now remembers you, and every page shows your version. Not you? ') + '<a href="#" data-logout>' + L('在這台裝置登出', 'Sign out on this device') + '</a></p></div>' + FOOT;
   const go = document.getElementById('go');
+  const chosen = () => (view.querySelector('input[name=lang]:checked') || {}).value || cur;
+  view.querySelectorAll('input[name=lang]').forEach(r => r.onchange = () => view.querySelectorAll('input[name=lang]').forEach(x => x.closest('label').classList.toggle('on', x.checked)));
   const save = async () => {
     const body = { api: 'savePrefs', token: st.token, keys: picked(), wish: document.getElementById('wish').value };
-    if (toZh) body.lang = 'zh';
+    const lang = chosen();
+    if (lang !== cur) body.lang = lang;
     const r = await run(body, go, document.getElementById('msg'));
+    if (r && r.ok && body.lang) {
+      // 換了語言：到那個語言的設定頁（網站、信件從下一期起都換）
+      setTimeout(() => location.replace((body.lang === 'en' ? '/en/' : '/') + '?t=' + encodeURIComponent(st.token)), 900);
+      return r;
+    }
     if (r && r.ok && (q.get('k') || q.get('l'))) history.replaceState(null, '', '?t=' + encodeURIComponent(st.token));
     return r;
   };
   bindRefCard(st);
   bindEmailCard(st);
   lineCard(st);
-  const upd = dock('儲存', save, [document.getElementById('saverow')]);
+  const upd = dock(L('儲存', 'Save'), save, [document.getElementById('saverow')]);
   bindPicker(upd); upd();
   go.onclick = save;
   const un = document.getElementById('unsub');
-  if (un) un.onclick = () => { if (confirm('確定要取消訂閱嗎？')) run({ api: 'unsubscribe', token: st.token }, un, document.getElementById('msg')); };
+  if (un) un.onclick = () => { if (confirm(L('確定要取消訂閱嗎？', 'Unsubscribe from FiveMinute Daily?'))) run({ api: 'unsubscribe', token: st.token }, un, document.getElementById('msg')); };
+}
+// 語言卡片：兩種版本，同一期、同樣的連結。用和區塊一樣的開關
+function langCard(want) {
+  const opt = (v, title, sub, lang) => '<label class="opt' + (want === v ? ' on' : '') + '"' + (lang ? ' lang="' + lang + '"' : '') + '><div><b>' + title + '</b><span>' + sub + '</span></div><input type="radio" class="sw" name="lang" value="' + v + '"' + (want === v ? ' checked' : '') + '></label>';
+  return '<div class="glass picker rise d2" style="margin-top:16px;padding:22px"><h3 style="margin:0 0 6px;font-size:19px">' + L('語言', 'Language') + '</h3>'
+    + '<p class="muted" style="margin:0 0 14px">' + L('兩個版本是同一期、同樣的連結。改了按上面的「儲存」。', 'Both editions have the same stories and links. Press "Save" above after changing.') + '</p><div class="tiles">'
+    + opt('zh', '中文・早上五分鐘', L('週一到週五早上 9 點前', 'Chinese edition, by 9 AM Taipei time'), EN ? 'zh-Hant' : '')
+    + opt('en', 'English・FiveMinute Daily', L('英文版，早上 9:30 左右', 'By about 9:30 AM Taipei time'), EN ? '' : 'en')
+    + '</div></div>';
 }
 
 // 只用 LINE 訂閱的人：內容和 Email 一樣都照上面的勾選，這張卡片讓他「也用 Email 收」（不是必要）。
 // 用上面勾好的區塊送出；確認信按下去之後，LINE 接到這個 Email，原本的 LINE 訂閱那筆自動停掉，不會收兩份。
 function emailCard(st) {
-  if (!st.lineOnly || st.status === 'unsubscribed') return '';
+  if (EN || !st.lineOnly || st.status === 'unsubscribed') return '';
   return '<div class="glass picker rise d2" style="margin-top:16px;padding:22px"><h3 style="margin:0 0 6px;font-size:19px">也想用 Email 收？（可以不用）</h3>'
     + '<p class="muted" style="margin:0 0 14px">內容和 LINE 一樣，照上面勾的。加上之後兩邊都會收到，設定也會合在一起。</p>'
     + '<div class="capture glass" id="cap3" style="max-width:none"><input type="email" id="email3" placeholder="you@example.com" autocomplete="email" aria-label="Email"><button class="btn primary" id="go3">加上 Email</button></div>'
@@ -868,7 +956,7 @@ function bindEmailCard(st) {
   if (!go) return;
   const add = () => {
     if (!okEmail(input.value)) return shake(document.getElementById('cap3'), input);
-    if (!picked().length) return toast('至少要勾一項', false);
+    if (!picked().length) return toast(pickOne(), false);
     run({ api: 'lineAddEmail', token: st.token, email: input.value.trim(), keys: picked() }, go, document.getElementById('msg3'));
   };
   go.onclick = add;
@@ -880,15 +968,30 @@ function whoHTML(st) {
   const lp = { name: st.lineName || 'LINE', linePic: st.linePic };
   const parts = [];
   if (!st.lineOnly) parts.push('<span>Email　<b>' + esc(st.email) + '</b></span>');
-  if (st.line || st.lineOnly) parts.push('<span style="display:inline-flex;align-items:center;gap:8px">' + avatar(lp, 28) + 'LINE　<b>' + esc(st.lineName || '（在 LINE 傳一次「設定」就會顯示名稱）') + '</b></span>');
+  if (st.line || st.lineOnly) parts.push('<span style="display:inline-flex;align-items:center;gap:8px">' + avatar(lp, 28) + 'LINE　<b>' + esc(st.lineName || L('（在 LINE 傳一次「設定」就會顯示名稱）', '')) + '</b></span>');
   return '<div class="who">' + parts.join('<span class="muted">・</span>') + '</div>';
 }
 
 // LINE 通知：勾選後用 LINE 綁定（傳「綁定 xxxxxxxx」給官方帳號，functions/line/webhook.js 收到後記下）。
 // /line.json（部署時從 LINE 讀的官方帳號 ID）不存在就表示還沒設定 LINE，不顯示這張卡片。
+// 英文網站：LINE 一律中文，不提供綁定；已經綁了的只給「關掉」。
 async function lineCard(st) {
   const box = document.getElementById('linecard');
   if (!box || st.status === 'unsubscribed' || !st.lineCode || st.lineOnly) return;
+  const off = async (cb) => {
+    if (!confirm(L('確定不要 LINE 通知了嗎？Email 會照常寄。', 'Turn off LINE notifications? Your email continues as usual.'))) { if (cb) { cb.checked = true; cb.closest('label').classList.add('on'); } return false; }
+    const r = await api({ api: 'lineOff', token: st.token });
+    toast(EN ? (r.ok ? 'LINE notifications are off.' : OOPS) : (r.msg || (r.ok ? '已取消 LINE 通知' : '出了點問題')), r.ok);
+    return r.ok;
+  };
+  if (EN) {
+    if (!st.line) return;
+    box.innerHTML = '<div class="glass picker rise d2" style="margin-top:16px;padding:22px"><h3 style="margin:0 0 6px;font-size:19px">LINE notifications</h3>'
+      + '<p class="muted" style="margin:0 0 14px">LINE messages are in Chinese only, with a link to the shared Chinese issue. Your email follows the language above.</p>'
+      + '<button class="btn ghost small" id="lineoff">Turn off LINE notifications</button></div>';
+    document.getElementById('lineoff').onclick = async () => { if (await off()) box.innerHTML = ''; };
+    return;
+  }
   let info = null;
   try { const r = await fetch('/line.json', { cache: 'no-cache' }); if (r.ok) info = await r.json(); } catch (e) {}
   if (!info || !info.basicId) return;
@@ -908,23 +1011,21 @@ async function lineCard(st) {
     cb.closest('label').classList.toggle('on', cb.checked);
     if (cb.checked) { lb.innerHTML = st.line ? done : steps; return; }
     if (!st.line) { lb.innerHTML = ''; return; }
-    if (!confirm('確定不要 LINE 通知了嗎？Email 會照常寄。')) { cb.checked = true; cb.closest('label').classList.add('on'); return; }
-    const r = await api({ api: 'lineOff', token: st.token });
-    toast(r.msg || (r.ok ? '已取消 LINE 通知' : '出了點問題'), r.ok);
-    if (r.ok) { st.line = false; lb.innerHTML = ''; } else { cb.checked = true; cb.closest('label').classList.add('on'); }
+    if (await off(cb)) { st.line = false; lb.innerHTML = ''; } else { cb.checked = true; cb.closest('label').classList.add('on'); }
   };
 }
 
 // 推薦給朋友：你的推薦連結和已經推薦了幾位（確認過、還在訂閱的）
-const refUrl = ref => location.origin + '/?ref=' + ref;
+const refUrl = ref => location.origin + HOME + '?ref=' + ref;
 function refCard(st) {
   if (!st.ref || st.status === 'unsubscribed') return '';
   const n = st.refCount || 0;
   return '<div class="slab cta rise d2" style="text-align:left;padding:28px 24px">'
-    + '<h3>推薦給朋友</h3>'
-    + '<p>' + (n ? '已經有 <b style="color:#fff">' + n + '</b> 位朋友用你的連結訂閱，謝謝你！' : '覺得有用的話，把這個連結傳給朋友。他們訂閱並確認後，會算在你的推薦裡。') + '</p>'
-    + '<div class="capture dglass" style="max-width:none"><input id="reflink" readonly value="' + esc(refUrl(st.ref)) + '" aria-label="你的推薦連結"><button class="btn lime" id="refcopy">複製</button></div>'
-    + (navigator.share ? '<div class="row"><button class="btn ghost small" id="refshare">分享到 LINE、FB…</button></div>' : '')
+    + '<h3>' + L('推薦給朋友', 'Tell a friend') + '</h3>'
+    + '<p>' + (n ? L('已經有 <b style="color:#fff">' + n + '</b> 位朋友用你的連結訂閱，謝謝你！', '<b style="color:#fff">' + n + '</b> friend' + (n > 1 ? 's have' : ' has') + ' subscribed with your link. Thank you!')
+      : L('覺得有用的話，把這個連結傳給朋友。他們訂閱並確認後，會算在你的推薦裡。', 'If you find it useful, send this link to a friend. Subscriptions through it count as your referrals.')) + '</p>'
+    + '<div class="capture dglass" style="max-width:none"><input id="reflink" readonly value="' + esc(refUrl(st.ref)) + '" aria-label="' + L('你的推薦連結', 'Your referral link') + '"><button class="btn lime" id="refcopy">' + L('複製', 'Copy') + '</button></div>'
+    + (navigator.share ? '<div class="row"><button class="btn ghost small" id="refshare">' + L('分享到 LINE、FB…', 'Share…') + '</button></div>' : '')
     + '</div>';
 }
 function bindRefCard(st) {
@@ -932,11 +1033,11 @@ function bindRefCard(st) {
   if (!c) return;
   const url = refUrl(st.ref);
   c.onclick = async () => {
-    try { await navigator.clipboard.writeText(url); toast('推薦連結已複製', true); }
-    catch (e) { const i = document.getElementById('reflink'); i.select(); toast('請長按連結複製', false); }
+    try { await navigator.clipboard.writeText(url); toast(L('推薦連結已複製', 'Link copied'), true); }
+    catch (e) { const i = document.getElementById('reflink'); i.select(); toast(L('請長按連結複製', 'Press and hold to copy'), false); }
   };
   const sh = document.getElementById('refshare');
-  if (sh) sh.onclick = async () => { try { await navigator.share({ title: '早上五分鐘', text: '每天早上 5 分鐘看完昨晚的市場，我覺得不錯，推薦給你：', url }); } catch (e) {} };
+  if (sh) sh.onclick = async () => { try { await navigator.share({ title: NAME, text: L('每天早上 5 分鐘看完昨晚的市場，我覺得不錯，推薦給你：', 'Five minutes every morning on markets, chips and AI from Taipei. I think you would like it:'), url }); } catch (e) {} };
 }
 
 // ===== 評分後的感謝頁 =====
@@ -944,35 +1045,35 @@ function renderRated(st) {
   ME.save(st);
   const up = st.rating === 'up';
   document.getElementById('navcta').style.display = 'none';
-  view.innerHTML = '<div class="narrow"><div class="page-h rise"><h1>' + (up ? '謝謝！' : '謝謝，收到了') + '</h1>'
-    + '<p>' + esc(st.date) + ' 這期的評分記下來了。</p></div>'
-    + '<div class="glass rise d1" style="padding:22px"><label class="field" for="comment">' + (up ? '哪一則最有用？（可以不填）' : '哪裡不好？（可以不填）') + '</label>'
-    + '<textarea id="comment" rows="4" maxlength="1000" placeholder="例如：Podcast 那區很實用、市場數字可以拿掉、某句看不懂…"></textarea>'
-    + '<div class="row"><button class="btn primary" id="go">送出</button></div><div class="msg" id="msg"></div></div>'
-    + '<div class="row" style="justify-content:center;margin-top:20px"><a class="btn ghost small" href="/?t=' + encodeURIComponent(st.token) + '">修改喜好</a><a class="btn ghost small" href="/?archive">過去各期</a></div></div>' + FOOT;
+  view.innerHTML = '<div class="narrow"><div class="page-h rise"><h1>' + (up ? L('謝謝！', 'Thank you!') : L('謝謝，收到了', 'Thanks, noted')) + '</h1>'
+    + '<p>' + L(esc(st.date) + ' 這期的評分記下來了。', 'Your rating for the ' + esc(dateLabel(st.date)) + ' issue is saved.') + '</p></div>'
+    + '<div class="glass rise d1" style="padding:22px"><label class="field" for="comment">' + (up ? L('哪一則最有用？（可以不填）', 'Which story was most useful? (optional)') : L('哪裡不好？（可以不填）', 'What could be better? (optional)')) + '</label>'
+    + '<textarea id="comment" rows="4" maxlength="1000" placeholder="' + L('例如：Podcast 那區很實用、市場數字可以拿掉、某句看不懂…', 'For example: the podcast picks are great, the markets table is too long, one sentence was unclear…') + '"></textarea>'
+    + '<div class="row"><button class="btn primary" id="go">' + L('送出', 'Send') + '</button></div><div class="msg" id="msg"></div></div>'
+    + '<div class="row" style="justify-content:center;margin-top:20px"><a class="btn ghost small" href="' + U.manage(st.token) + '">' + L('修改喜好', 'Preferences') + '</a><a class="btn ghost small" href="' + U.archive + '">' + L('過去各期', 'Past issues') + '</a></div></div>' + FOOT;
   const go = document.getElementById('go');
   go.onclick = () => run({ api: 'comment', token: st.token, date: st.date, text: document.getElementById('comment').value }, go, document.getElementById('msg'));
 }
 
 // ===== 登入（這台裝置還不認得你）=====
 // 用 LINE 收的：拿一組 6 位數號碼，傳給 LINE 上的「早上五分鐘」，這個網頁就登入（不用 Email、不用密碼，電腦也可以）。
-// 用 Email 收的：輸入 Email，信裡的連結點了就登入。
+// 用 Email 收的：輸入 Email，信裡的連結點了就登入。英文網站只有 Email（LINE 在中文網站登入）。
 async function renderFindMe() {
-  document.title = '登入｜早上五分鐘';
+  document.title = L('登入｜早上五分鐘', 'Sign in | FiveMinute Daily');
   document.getElementById('navme').style.display = 'none';
   const info = await LINEINFO;
   const id = info && info.basicId ? '@' + info.basicId.replace(/^@/, '') : '';
   const inLine = /\bLine\//i.test(navigator.userAgent);
   const lineCardHTML = !id ? '' : '<div class="glass rise d1" style="padding:22px;margin-bottom:14px"><h3 style="margin:0 0 14px;font-size:19px">用 LINE 收的</h3>'
     + lineConnectHTML('lg', '傳了之後這個網頁就登入，不用 Email，也不用密碼。') + '</div>';
-  const emailCard = '<div class="glass rise d1" style="padding:22px;margin-bottom:14px"><h3 style="margin:0 0 6px;font-size:19px">用 Email 收的</h3>'
-    + '<p class="muted" style="margin:0 0 14px">輸入訂閱用的 Email，我們寄一個登入連結給你，點了就登入。（每封信最下面的「修改喜好」也可以直接登入。）</p>'
-    + '<div class="capture glass" id="cap" style="max-width:none"><input type="email" id="email" placeholder="you@example.com" autocomplete="email" aria-label="訂閱用的 Email"><button class="btn primary" id="go">寄登入連結</button></div>'
+  const emailCard = '<div class="glass rise d1" style="padding:22px;margin-bottom:14px"><h3 style="margin:0 0 6px;font-size:19px">' + L('用 Email 收的', 'With your email') + '</h3>'
+    + '<p class="muted" style="margin:0 0 14px">' + L('輸入訂閱用的 Email，我們寄一個登入連結給你，點了就登入。（每封信最下面的「修改喜好」也可以直接登入。）', 'Enter the email you subscribed with and we will send you a sign-in link. (The "Change preferences" link at the bottom of every email works too.)') + '</p>'
+    + '<div class="capture glass" id="cap" style="max-width:none"><input type="email" id="email" placeholder="you@example.com" autocomplete="email" aria-label="' + L('訂閱用的 Email', 'Your email') + '"><button class="btn primary" id="go">' + L('寄登入連結', 'Send link') + '</button></div>'
     + '<div class="msg" id="msg"></div></div>';
-  view.innerHTML = '<div class="narrow"><div class="page-h rise"><h1>登入</h1>'
-    + '<p>登入之後，這個瀏覽器就會記得你：每一期都是照你勾的內容排的，也能直接改設定。看你當初是用哪種方式訂閱的。</p></div>'
+  view.innerHTML = '<div class="narrow"><div class="page-h rise"><h1>' + L('登入', 'Sign in') + '</h1>'
+    + '<p>' + L('登入之後，這個瀏覽器就會記得你：每一期都是照你勾的內容排的，也能直接改設定。看你當初是用哪種方式訂閱的。', 'Once you sign in, this browser remembers you: every issue shows the sections you picked, and you can change your settings.') + '</p></div>'
     + (inLine ? lineCardHTML + emailCard : emailCard + lineCardHTML)
-    + '<p class="muted" style="text-align:center;font-size:14px">還沒訂閱？<a href="/#start">從這裡開始</a></p></div>' + FOOT;
+    + '<p class="muted" style="text-align:center;font-size:14px">' + L('還沒訂閱？<a href="/#start">從這裡開始</a>', 'Not subscribed yet? <a href="/en/#start">Start here</a> · Get it on LINE? <a href="/?me" lang="zh-Hant">中文登入</a>') + '</p></div>' + FOOT;
   const go = document.getElementById('go'), input = document.getElementById('email');
   const send = () => okEmail(input.value) ? run({ api: 'manageLink', email: input.value.trim() }, go, document.getElementById('msg')) : shake(document.getElementById('cap'), input);
   go.onclick = send;
@@ -982,20 +1083,20 @@ async function renderFindMe() {
 
 function renderInvalid() {
   ME.clear();
-  view.innerHTML = '<div class="narrow"><div class="page-h"><h1>這個連結已經失效</h1><p>可能已經重新訂閱過。請回到訂閱頁再申請一次。</p></div>'
-    + '<a class="btn primary" href="/">前往訂閱頁</a></div>' + FOOT;
+  view.innerHTML = '<div class="narrow"><div class="page-h"><h1>' + L('這個連結已經失效', 'This link has expired') + '</h1><p>' + L('可能已經重新訂閱過。請回到訂閱頁再申請一次。', 'You may have subscribed again since. Sign in or subscribe again.') + '</p></div>'
+    + '<a class="btn primary" href="' + HOME + '">' + L('前往訂閱頁', 'Go to subscribe') + '</a></div>' + FOOT;
 }
 
 function renderError(msg) {
-  view.innerHTML = '<div class="narrow"><div class="page-h"><h1>暫時打不開</h1><p>' + esc(msg) + '</p></div>'
-    + '<a class="btn primary" href="' + esc(location.href) + '">重新整理</a></div>' + FOOT;
+  view.innerHTML = '<div class="narrow"><div class="page-h"><h1>' + L('暫時打不開', 'Something went wrong') + '</h1><p>' + esc(msg) + '</p></div>'
+    + '<a class="btn primary" href="' + esc(location.href) + '">' + L('重新整理', 'Refresh') + '</a></div>' + FOOT;
 }
 
 // 墨綠的訂閱區塊（網頁版、過去各期的最下面）
 function ctaHTML(title, sub) {
   if (ME.active()) return '';
-  return '<div class="slab cta rise d1"><h3>' + title + '</h3><p>' + sub + '</p>' + choiceHTML('免費訂閱')
-    + '<p class="hint"><a href="/#pick">想自己勾要看哪些？</a></p><div class="msg" id="msg"></div></div>';
+  return '<div class="slab cta rise d1"><h3>' + title + '</h3><p>' + sub + '</p>' + choiceHTML(SUBSCRIBE)
+    + '<p class="hint"><a href="' + U.pick + '">' + L('想自己勾要看哪些？', 'Want to pick your sections?') + '</a></p><div class="msg" id="msg"></div></div>';
 }
 function bindCta() {
   const go = document.getElementById('go'), input = document.getElementById('email');
@@ -1015,15 +1116,14 @@ function bindCta() {
 // 有靜態頁（/issues/日期/，部署時 tool/build_site.js 做的）就直接畫；舊網址 ?issue=日期 先找靜態頁，沒有才問 Apps Script
 async function showIssue(d) {
   try {
-    const s = await fetch('/issues/' + encodeURIComponent(d) + '/issue.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null);
-    if (s && s.date === d) return location.replace('/issues/' + d + '/');
+    const s = await fetch(U.issue(encodeURIComponent(d)) + 'issue.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null);
+    if (s && s.date === d) return location.replace(U.issue(d));
   } catch (e) {}
-  const t = md(d);
-  view.innerHTML = '<div class="narrow" style="padding-top:28px"><div class="glass reader"><div class="reader-bar"><a class="btn ghost small" href="/?archive">← 過去各期</a><span class="muted num" style="font-size:14px;font-weight:700">' + t.m + '/' + t.d + '（' + t.w + '）</span></div>'
+  view.innerHTML = '<div class="narrow" style="padding-top:28px"><div class="glass reader"><div class="reader-bar"><a class="btn ghost small" href="' + U.archive + '">' + L('← 過去各期', '← Past issues') + '</a><span class="muted num" style="font-size:14px;font-weight:700">' + dateLabel(d) + '</span></div>'
     + '<div class="paper"><div class="sk" style="width:40%"></div><div class="sk"></div><div class="sk"></div><div class="sk" style="width:60%"></div><div class="sk" style="margin-top:28px"></div><div class="sk"></div><div class="sk" style="width:75%"></div></div></div></div>';
-  const r = await api({ api: 'issue', date: d });
+  const r = EN ? { ok: false, msg: 'There is no issue for ' + d + ' (no issues on weekends).' } : await api({ api: 'issue', date: d });
   if (!r.ok) {
-    view.innerHTML = '<div class="narrow"><div class="page-h"><h1>找不到這一期</h1><p>' + esc(r.msg) + '</p></div><a class="btn primary" href="/?archive">看過去各期 →</a></div>' + FOOT;
+    view.innerHTML = '<div class="narrow"><div class="page-h"><h1>' + L('找不到這一期', 'Issue not found') + '</h1><p>' + esc(r.msg) + '</p></div><a class="btn primary" href="' + U.archive + '">' + L('看過去各期 →', 'Past issues →') + '</a></div>' + FOOT;
     return;
   }
   renderIssue(r.title, r.html);
@@ -1036,56 +1136,58 @@ async function showMine(d, v) {
   if (base) renderIssue(base.title, base.html, base);
   else view.innerHTML = '<div class="narrow" style="padding-top:28px"><div class="glass" style="padding:22px"><div class="sk"></div><div class="sk"></div><div class="sk" style="width:60%"></div></div></div>';
   const r = await api({ api: 'myIssue', v, d });
-  if (!r.ok || !r.html) { if (!base) showIssue(d); return; }  // 這一期沒有他的版本（例如訂閱前的舊期數）：顯示共用版
-  if (!base) renderIssue('早上五分鐘 ' + d, r.html, null);
+  // 這一期沒有他的版本（例如訂閱前的舊期數），或存的是另一個語言的版本：顯示共用版
+  const otherLang = r.ok && r.html && (EN ? /今天要記住的 3 件事/.test(r.html) : /3 things to know today/.test(r.html));
+  if (!r.ok || !r.html || otherLang) { if (!base) showIssue(d); return; }
+  if (!base) renderIssue(NAME + ' ' + d, r.html, null);
   else document.querySelector('.paper').innerHTML = r.html;
-  document.querySelector('.paper').insertAdjacentHTML('beforebegin', '<p class="muted" style="margin:0 6px 10px;font-size:14px">這是照你勾的內容排的，跟你的 Email 一樣。</p>');
+  document.querySelector('.paper').insertAdjacentHTML('beforebegin', '<p class="muted" style="margin:0 6px 10px;font-size:14px">' + L('這是照你勾的內容排的，跟你的 Email 一樣。', 'This is your version, with the sections you picked, same as your email.') + '</p>');
   // PDF 是大家共用的「每日精選」版（方便轉給家人），講清楚，免得以為和上面一樣
   const pdf = document.querySelector('.reader-bar a[download]');
-  if (pdf) pdf.textContent = '下載 PDF（每日精選）';
+  if (pdf) pdf.textContent = L('下載 PDF（每日精選）', 'Download PDF (daily picks)');
 }
 
 function renderIssue(title, html, nav) {
-  document.title = title + '｜早上五分鐘';
+  document.title = title + L('｜早上五分鐘', ' | FiveMinute Daily');
   const link = (x, label, cls) => x
-    ? '<a class="glass pager ' + cls + '" href="/issues/' + esc(x.date) + '/"><small>' + label + '</small><span>' + esc(String(x.title).replace(/^(本週精選\s*)?\d+\/\d+｜/, '')) + '</span></a>'
+    ? '<a class="glass pager ' + cls + '" href="' + U.issue(esc(x.date)) + '"><small>' + label + '</small><span>' + esc(shortTitle(x.title)) + '</span></a>'
     : '<span></span>';
-  const pager = nav && (nav.older || nav.newer) ? '<div class="pagers">' + link(nav.older, '← 上一期', 'prev') + link(nav.newer, '下一期 →', 'next') + '</div>' : '';
-  view.innerHTML = '<div class="narrow" style="padding-top:28px"><div class="glass reader rise"><div class="reader-bar"><a class="btn ghost small" href="/?archive">← 過去各期</a>'
-    + '<span class="row" style="gap:8px;margin:0">' + (nav && nav.pdf ? '<a class="btn ghost small" href="' + esc(nav.pdf) + '" download>下載 PDF</a>' : '')
-    + '<button class="btn ghost small" id="share">分享這期</button></span></div>'
+  const pager = nav && (nav.older || nav.newer) ? '<div class="pagers">' + link(nav.older, L('← 上一期', '← Previous'), 'prev') + link(nav.newer, L('下一期 →', 'Next →'), 'next') + '</div>' : '';
+  view.innerHTML = '<div class="narrow" style="padding-top:28px"><div class="glass reader rise"><div class="reader-bar"><a class="btn ghost small" href="' + U.archive + '">' + L('← 過去各期', '← Past issues') + '</a>'
+    + '<span class="row" style="gap:8px;margin:0">' + (nav && nav.pdf ? '<a class="btn ghost small" href="' + esc(nav.pdf) + '" download>' + L('下載 PDF', 'Download PDF') + '</a>' : '')
+    + '<button class="btn ghost small" id="share">' + L('分享這期', 'Share') + '</button></span></div>'
     + '<div class="paper">' + html + '</div></div>'
     + pager
-    + ctaHTML('想每天收到？', '週一到週五早上 9 點前寄到信箱，不用錢。') + '</div>' + FOOT;
+    + ctaHTML(L('想每天收到？', 'Get it every weekday'), L('週一到週五早上 9 點前寄到信箱，不用錢。', 'Free, in your inbox by about 9:30 AM Taipei time.')) + '</div>' + FOOT;
   document.getElementById('share').onclick = async () => {
     // 分享共用版（不帶個人閱讀碼）
     const data = { title: title, url: location.origin + location.pathname };
     if (navigator.share) { try { await navigator.share(data); } catch (e) {} return; }
-    try { await navigator.clipboard.writeText(data.url); toast('連結已複製', true); } catch (e) { toast('複製失敗，請手動複製網址', false); }
+    try { await navigator.clipboard.writeText(data.url); toast(L('連結已複製', 'Link copied'), true); } catch (e) { toast(L('複製失敗，請手動複製網址', 'Could not copy. Please copy the address bar.'), false); }
   };
   bindCta();
 }
 
 // ===== 過去各期 =====
-// 先讀部署時做好的 /archive.json（快）；沒有才問 Apps Script
+// 先讀部署時做好的 /archive.json（英文 /en/archive.json）；中文沒有才問 Apps Script
 async function showArchive() {
-  document.title = '過去各期｜早上五分鐘';
-  view.innerHTML = '<div class="narrow"><div class="page-h"><h1>過去各期</h1><p>點進去就能看。</p></div><div class="glass list">'
+  document.title = L('過去各期｜早上五分鐘', 'Past issues | FiveMinute Daily');
+  const head = '<div class="page-h rise"><h1>' + L('過去各期', 'Past issues') + '</h1><p>' + L('點進去就能看。', 'Tap one to read it.') + '</p></div>';
+  view.innerHTML = '<div class="narrow">' + head + '<div class="glass list">'
     + [1, 2, 3, 4].map(() => '<div class="issue-row"><div class="cal"></div><div class="t"><div class="sk" style="width:70%"></div><div class="sk" style="width:30%;height:10px"></div></div></div>').join('') + '</div></div>';
   let r = null, local = false;
-  try { r = await fetch('/archive.json', { cache: 'no-cache' }).then(x => x.ok ? x.json() : null); local = !!(r && r.items); } catch (e) {}
-  if (!local) r = await api({ api: 'archive' });
+  try { r = await fetch(L('/archive.json', '/en/archive.json'), { cache: 'no-cache' }).then(x => x.ok ? x.json() : null); local = !!(r && r.items); } catch (e) {}
+  if (!local) r = EN ? { ok: true, items: [] } : await api({ api: 'archive' });
   if (!r.ok) return renderError(r.msg);
-  view.innerHTML = '<div class="narrow"><div class="page-h rise"><h1>過去各期</h1><p>點進去就能看。</p></div><div class="glass list rise d1">'
+  view.innerHTML = '<div class="narrow">' + head + '<div class="glass list rise d1">'
     + (r.items.length
       ? r.items.map(i => {
         const t = md(i.date), weekly = /本週精選/.test(i.title);
-        const title = String(i.title).replace(/^(本週精選\s*)?\d+\/\d+｜/, '');
-        return '<a class="issue-row" href="' + (local ? '/issues/' + esc(i.date) + '/' : '/?issue=' + esc(i.date)) + '"><div class="cal"><small>' + t.m + ' 月</small><b>' + t.d + '</b></div>'
-          + '<div class="t">' + esc(title) + '<small>' + (weekly ? '<span class="tag">本週精選</span>' : '') + '星期' + t.w + '</small></div><span class="go">›</span></a>';
+        return '<a class="issue-row" href="' + (local ? U.issue(esc(i.date)) : '/?issue=' + esc(i.date)) + '"><div class="cal"><small>' + L(t.m + ' 月', t.mon.toUpperCase()) + '</small><b>' + t.d + '</b></div>'
+          + '<div class="t">' + esc(shortTitle(i.title)) + '<small>' + (weekly ? '<span class="tag">本週精選</span>' : '') + L('星期' + t.w, t.wk) + '</small></div><span class="go">›</span></a>';
       }).join('')
-      : '<p class="center muted" style="padding:20px">還沒有存檔。</p>')
-    + '</div>' + ctaHTML('想每天收到？', '不用錢，不想看了隨時退訂。') + '</div>' + FOOT;
+      : '<p class="center muted" style="padding:20px">' + L('還沒有存檔。', 'Nothing here yet.') + '</p>')
+    + '</div>' + ctaHTML(L('想每天收到？', 'Get it every weekday'), L('不用錢，不想看了隨時退訂。', 'Free. Unsubscribe any time.')) + '</div>' + FOOT;
   bindCta();
 }
 
@@ -1094,26 +1196,27 @@ function mailHome(email) {
   const dom = String(email).split('@')[1] || '';
   if (/^(gmail|googlemail)\.com$/.test(dom)) return { name: 'Gmail', url: 'https://mail.google.com/mail/u/0/#search/from%3Afiveminute.brief%40gmail.com+in%3Aanywhere' };
   if (/^(outlook|hotmail|live|msn)\./.test(dom)) return { name: 'Outlook', url: 'https://outlook.live.com/mail/0/' };
-  if (/^yahoo\./.test(dom)) return { name: 'Yahoo 信箱', url: 'https://mail.yahoo.com/' };
-  if (/^(icloud|me|mac)\.com$/.test(dom)) return { name: 'iCloud 郵件', url: 'https://www.icloud.com/mail' };
+  if (/^yahoo\./.test(dom)) return { name: L('Yahoo 信箱', 'Yahoo Mail'), url: 'https://mail.yahoo.com/' };
+  if (/^(icloud|me|mac)\.com$/.test(dom)) return { name: L('iCloud 郵件', 'iCloud Mail'), url: 'https://www.icloud.com/mail' };
   return null;
 }
 function renderCheckEmail(email, keys) {
   const h = mailHome(email), gmail = h && h.name === 'Gmail';
-  document.title = '去信箱按確認｜早上五分鐘';
+  document.title = L('去信箱按確認｜早上五分鐘', 'Check your inbox | FiveMinute Daily');
   document.querySelectorAll('.dock').forEach(x => x.remove());
   view.innerHTML = '<div class="narrow"><div class="slab cta rise" style="margin-top:28px;padding:44px 24px">'
     + '<div class="step"><div class="ic" style="margin:0 auto 16px;width:56px;height:56px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)">' + ICON.mail + '</div></div>'
-    + '<h3 style="font-size:30px">去信箱按確認</h3>'
-    + '<p>確認信寄到 <b style="color:#fff">' + esc(email) + '</b>，按信裡的「確認訂閱」就完成了，馬上會收到最近一期。</p>'
-    + '<p style="font-size:14px;opacity:.8">如果這個信箱早就訂閱了，不會重複訂閱：你會收到一封「修改喜好的連結」，點進去剛剛勾的已經幫你套好，按儲存就換成新的。</p>'
-    + (h ? '<a class="btn lime" href="' + h.url + '" target="_blank" rel="noopener">打開 ' + h.name + ' →</a>' : '')
+    + '<h3 style="font-size:30px">' + L('去信箱按確認', 'Check your inbox') + '</h3>'
+    + '<p>' + L('確認信寄到 <b style="color:#fff">' + esc(email) + '</b>，按信裡的「確認訂閱」就完成了，馬上會收到最近一期。', 'We sent a confirmation email to <b style="color:#fff">' + esc(email) + '</b>. Click "Confirm subscription" in it and you are done; the latest issue arrives right away.') + '</p>'
+    + '<p style="font-size:14px;opacity:.8">' + L('如果這個信箱早就訂閱了，不會重複訂閱：你會收到一封「修改喜好的連結」，點進去剛剛勾的已經幫你套好，按儲存就換成新的。', 'Already subscribed with this address? You will not be signed up twice; instead you get a link to your preferences with your new picks ready to save.') + '</p>'
+    + (h ? '<a class="btn lime" href="' + h.url + '" target="_blank" rel="noopener">' + L('打開 ' + h.name + ' →', 'Open ' + h.name + ' →') + '</a>' : '')
     + '</div>'
     + '<div class="glass faq rise d1" style="margin-top:16px">'
-    + '<details open><summary>找不到確認信？</summary><p>' + (gmail ? '看一下「促銷內容」分頁和垃圾郵件。' : '看一下垃圾郵件。') + '寄件人是 fiveminute.brief@gmail.com，主旨是「請確認訂閱早上五分鐘」。</p></details>'
-    + '<details><summary>怎麼讓之後的信不會被擋？</summary><p>把 fiveminute.brief@gmail.com 加進聯絡人。' + (gmail ? '如果信跑到「促銷內容」，把它拖到「主要」分頁，Gmail 會記住。' : '') + '</p></details>'
-    + '<details><summary>還是沒收到？</summary><p>可以再寄一次（10 分鐘內只會寄一封），或回首頁檢查 Email 有沒有打錯。</p>'
-    + '<div class="row" style="margin:0 0 16px"><button class="btn primary small" id="resend">再寄一次</button><a class="btn ghost small" href="/">重新填</a></div><div class="msg" id="msg"></div></details>'
+    + '<details open><summary>' + L('找不到確認信？', 'Cannot find it?') + '</summary><p>' + L((gmail ? '看一下「促銷內容」分頁和垃圾郵件。' : '看一下垃圾郵件。') + '寄件人是 fiveminute.brief@gmail.com，主旨是「請確認訂閱早上五分鐘」。',
+      (gmail ? 'Look in the Promotions tab and in spam. ' : 'Look in your spam folder. ') + 'It comes from fiveminute.brief@gmail.com with the subject "Please confirm your FiveMinute Daily subscription".') + '</p></details>'
+    + '<details><summary>' + L('怎麼讓之後的信不會被擋？', 'How do I keep it out of spam?') + '</summary><p>' + L('把 fiveminute.brief@gmail.com 加進聯絡人。' + (gmail ? '如果信跑到「促銷內容」，把它拖到「主要」分頁，Gmail 會記住。' : ''), 'Add fiveminute.brief@gmail.com to your contacts.' + (gmail ? ' If it lands in Promotions, drag it to Primary and Gmail will remember.' : '')) + '</p></details>'
+    + '<details><summary>' + L('還是沒收到？', 'Still nothing?') + '</summary><p>' + L('可以再寄一次（10 分鐘內只會寄一封），或回首頁檢查 Email 有沒有打錯。', 'Send it again (at most one email every 10 minutes), or go back and check the address.') + '</p>'
+    + '<div class="row" style="margin:0 0 16px"><button class="btn primary small" id="resend">' + L('再寄一次', 'Send again') + '</button><a class="btn ghost small" href="' + HOME + '">' + L('重新填', 'Start over') + '</a></div><div class="msg" id="msg"></div></details>'
     + '</div></div>' + FOOT;
   scrollTo({ top: 0 });
   const b = document.getElementById('resend');
@@ -1126,40 +1229,54 @@ function prose(title, lead, parts) {
     + parts.map(x => '<div style="padding:14px 22px;border-top:1px solid var(--hair)"><h3 style="font-size:19px;margin:6px 0 8px">' + x[0] + '</h3><p style="margin:0 0 8px;color:var(--ink2)">' + x[1] + '</p></div>').join('')
     + '</div></div>';
 }
+const MAILTO = '<a href="mailto:fiveminute.brief@gmail.com">fiveminute.brief@gmail.com</a>';
 function renderAbout() {
-  document.title = '關於｜早上五分鐘';
-  view.innerHTML = prose('關於早上五分鐘', '一封讓你花 5 分鐘，知道今天該知道什麼的信。', [
-    ['這是什麼', '週一到週五早上 9 點前寄出，整理昨晚到今早的美股、台股、利率、AI 新聞，還有你追的 Podcast、YouTube 和球隊。每則一兩句講完，附上原文連結，並說明值不值得點進去看。週日寄一週整理，週六休息。'],
-    ['內容怎麼來', '每天早上由 AI（Anthropic 的 Claude）照一份固定的來源清單，讀新聞、官方數據和節目，挑出值得看的寫成摘要。股價、利率這些數字來自政府公開的資料。寫法有固定規則：用白話寫、不寫空話、每則都附來源。'],
-    ['要注意的地方', 'AI 整理也會出錯。重要的事請點原文確認。這是資訊整理，不是投資建議，要不要買賣請自己判斷。'],
-    ['誰在做', '這是個人經營的小專案，不是媒體公司。有問題、建議，或發現哪裡寫錯，寫信到 <a href="mailto:fiveminute.brief@gmail.com">fiveminute.brief@gmail.com</a>。']
-  ]) + FOOT;
+  document.title = L('關於｜早上五分鐘', 'About | FiveMinute Daily');
+  view.innerHTML = (EN
+    ? prose('About FiveMinute Daily', 'An email that takes five minutes and tells you what you need to know today.', [
+      ['What it is', 'A weekday briefing sent by about 9:30 AM Taipei time, covering US and Taiwan stocks, interest rates, chips and AI from overnight, plus the podcasts, YouTube channels and NBA teams you follow. Each story in a sentence or two, with a link to the original and a note on whether it is worth clicking.'],
+      ['The English edition', 'FiveMinute Daily is the English edition of 早上五分鐘, a Chinese-language briefing for readers in Taiwan. Every issue has the same stories and links. Taiwan-specific terms get a short explanation, and sources in Chinese are marked "(in Chinese)".'],
+      ['How it is made', 'Every morning an AI (Anthropic\'s Claude) reads a fixed list of news sources, official data and shows, picks what matters and writes the summaries under fixed rules: plain language, no filler, a source for every story. Market numbers come from public government data.'],
+      ['Things to keep in mind', 'AI can make mistakes. Check the original for anything important. This is a summary of information, not investment advice.'],
+      ['Who makes it', 'A small independent project in Taipei, not a media company. Questions, ideas or errors: write to ' + MAILTO + '.']])
+    : prose('關於早上五分鐘', '一封讓你花 5 分鐘，知道今天該知道什麼的信。', [
+      ['這是什麼', '週一到週五早上 9 點前寄出，整理昨晚到今早的美股、台股、利率、AI 新聞，還有你追的 Podcast、YouTube 和球隊。每則一兩句講完，附上原文連結，並說明值不值得點進去看。週日寄一週整理，週六休息。'],
+      ['內容怎麼來', '每天早上由 AI（Anthropic 的 Claude）照一份固定的來源清單，讀新聞、官方數據和節目，挑出值得看的寫成摘要。股價、利率這些數字來自政府公開的資料。寫法有固定規則：用白話寫、不寫空話、每則都附來源。'],
+      ['要注意的地方', 'AI 整理也會出錯。重要的事請點原文確認。這是資訊整理，不是投資建議，要不要買賣請自己判斷。'],
+      ['誰在做', '這是個人經營的小專案，不是媒體公司。有問題、建議，或發現哪裡寫錯，寫信到 ' + MAILTO + '。']])) + FOOT;
 }
 function renderPrivacy() {
-  document.title = '隱私權｜早上五分鐘';
-  view.innerHTML = prose('隱私權', '最後更新：2026 年 11 月 12 日', [
-    ['我們存什麼', '你的 Email、勾選的區塊、訂閱狀態和時間、你填的「清單上沒有你想看的」，以及評分和意見。如果你是用朋友的推薦連結訂閱的，也會記下是哪個推薦連結（只用來算推薦人數）。有用 LINE 的話，會存 LINE 給我們的使用者 ID（一串代碼），以及你的 LINE 顯示名稱和大頭貼網址（只用來在網站上顯示「這是你的帳號」）；看不到你的電話或聊天內容。登入後，你的瀏覽器會記住一組代碼，讓網站認得你，按「登出」就會清掉。'],
-    ['存在哪裡', '資料存在 Google 試算表，信件由 Gmail 寄出，LINE 通知由 LINE 官方帳號送出，網站放在 Cloudflare。這些服務會依它們自己的規定處理資料。'],
-    ['不做什麼', '不賣、不出租、不交給任何人。網站沒有廣告，也沒有放追蹤碼。'],
-    ['怎麼取消或刪除', '每封信最下面都有「取消訂閱」；LINE 通知可以在「你的訂閱」頁關掉，或在 LINE 傳「取消」、封鎖官方帳號。想把資料完全刪掉，寫信到 <a href="mailto:fiveminute.brief@gmail.com">fiveminute.brief@gmail.com</a>，我們會在 7 天內刪除並回信告訴你。']
-  ]) + FOOT;
+  document.title = L('隱私權｜早上五分鐘', 'Privacy | FiveMinute Daily');
+  view.innerHTML = (EN
+    ? prose('Privacy', 'Last updated November 13, 2026', [
+      ['What we keep', 'Your email address, the sections you pick, your language, when you subscribed, any suggestions you send, and your ratings and comments. If you came through a friend\'s referral link, we note which link (only to count referrals). Once you sign in, your browser keeps a code so the site recognizes you; "Sign out" clears it.'],
+      ['Where it is stored', 'In a Google Sheet. Emails are sent with Gmail and the website runs on Cloudflare. These services handle data under their own terms.'],
+      ['What we never do', 'We do not sell, rent or share your data. The site has no ads and no tracking scripts.'],
+      ['Unsubscribe or delete', 'Every email has an unsubscribe link. To have your data deleted completely, write to ' + MAILTO + '; we delete it within 7 days and reply to confirm.']])
+    : prose('隱私權', '最後更新：2026 年 11 月 13 日', [
+      ['我們存什麼', '你的 Email、勾選的區塊、訂閱的語言、訂閱狀態和時間、你填的「清單上沒有你想看的」，以及評分和意見。如果你是用朋友的推薦連結訂閱的，也會記下是哪個推薦連結（只用來算推薦人數）。有用 LINE 的話，會存 LINE 給我們的使用者 ID（一串代碼），以及你的 LINE 顯示名稱和大頭貼網址（只用來在網站上顯示「這是你的帳號」）；看不到你的電話或聊天內容。登入後，你的瀏覽器會記住一組代碼，讓網站認得你，按「登出」就會清掉。'],
+      ['存在哪裡', '資料存在 Google 試算表，信件由 Gmail 寄出，LINE 通知由 LINE 官方帳號送出，網站放在 Cloudflare。這些服務會依它們自己的規定處理資料。'],
+      ['不做什麼', '不賣、不出租、不交給任何人。網站沒有廣告，也沒有放追蹤碼。'],
+      ['怎麼取消或刪除', '每封信最下面都有「取消訂閱」；LINE 通知可以在「你的訂閱」頁關掉，或在 LINE 傳「取消」、封鎖官方帳號。想把資料完全刪掉，寫信到 ' + MAILTO + '，我們會在 7 天內刪除並回信告訴你。']])) + FOOT;
 }
 
 // ===== 依網址決定畫面 =====
+// 中文：/、/about、/privacy、/issues/日期/、?archive、?me、?t=、?confirm=、?rate=
+// 英文：/en/、/en/issues/（過去各期）、/en/issues/日期/、/en/?about、?privacy、?me、?t=、?confirm=、?rate=
 (async function route() {
   const pth = location.pathname.replace(/\/+$/, '');
-  // LINE「看我的全文」：/issues/日期/?v=閱讀碼 → 這個人的版本（和他的 Email 一樣）；找不到就顯示共用版
-  const pd = (pth.match(/^\/issues\/(\d{4}-\d{2}-\d{2})$/) || [])[1];
+  // LINE「看我的全文」、信的「在網頁上看」：/issues/日期/?v=閱讀碼 → 這個人的版本（和他的 Email 一樣）；找不到就顯示共用版
+  const pd = (pth.match(/^(?:\/en)?\/issues\/(\d{4}-\d{2}-\d{2})$/) || [])[1];
   const myV = /^[0-9a-f]{16}$/.test(q.get('v') || '') ? q.get('v') : (ME.prof() && ME.prof().v) || '';
   if (pd && myV) return showMine(pd, myV);
   if (q.get('issue') && ME.prof() && ME.prof().v) return showMine(q.get('issue'), ME.prof().v);
   if (window.__ISSUE) return renderIssue(window.__ISSUE.title, window.__ISSUE.html, window.__ISSUE);
-  if (!q.get('t') && !q.get('confirm') && pth !== '' && pth !== '/') refreshMe();
-  if (pth === '/about') return renderAbout();
-  if (pth === '/privacy') return renderPrivacy();
+  if (!q.get('t') && !q.get('confirm') && pth !== '' && pth !== '/' && pth !== '/en') refreshMe();
+  if (pth === '/about' || (EN && q.has('about'))) return renderAbout();
+  if (pth === '/privacy' || (EN && q.has('privacy'))) return renderPrivacy();
   if (q.get('issue')) return showIssue(q.get('issue'));
-  if (q.has('archive')) return showArchive();
-  if (q.has('me')) return ME.get() ? location.replace('/?t=' + encodeURIComponent(ME.get())) : renderFindMe();
+  if (q.has('archive') || pth === '/en/issues') return showArchive();
+  if (q.has('me')) return ME.get() ? location.replace(U.manage(ME.get())) : renderFindMe();
   if (!q.get('t') && !q.get('confirm')) return renderHome();
   document.getElementById('navcta').style.display = 'none';
   view.innerHTML = '<div class="narrow"><div class="page-h"><div class="sk" style="width:50%;height:30px"></div><div class="sk" style="width:30%"></div></div><div class="glass" style="padding:22px"><div class="sk"></div><div class="sk"></div><div class="sk" style="width:60%"></div></div></div>';
@@ -1168,10 +1285,12 @@ function renderPrivacy() {
   const st = await api(body);
   if (!st.ok) return renderError(st.msg);
   if (st.mode === 'invalid') return renderInvalid();
-  if (st.lang === 'en' && q.get('l') !== 'zh') { ME.save(st); return location.replace('/en/' + location.search); }
+  // 設定頁用讀者的語言：英文讀者到 /en/，中文讀者（含只用 LINE 的）到 /。要換語言（&l=）的留在這頁
+  const lang = st.lineOnly ? 'zh' : (st.lang === 'en' ? 'en' : 'zh');
+  if (lang !== (EN ? 'en' : 'zh') && !q.get('l')) { ME.save(st); return location.replace((lang === 'en' ? '/en/' : '/') + location.search); }
   if (st.mode === 'rated') return renderRated(st);
   // 確認或評分只做一次：把網址換成修改喜好的網址，重新整理就不會再送一次
-  if (q.get('confirm') || q.get('rate')) history.replaceState(null, '', '?t=' + encodeURIComponent(st.token));
+  if (q.get('confirm') || q.get('rate')) history.replaceState(null, '', '?t=' + encodeURIComponent(st.token) + (q.get('k') ? '&k=' + encodeURIComponent(q.get('k')) : '') + (q.get('l') ? '&l=' + encodeURIComponent(q.get('l')) : ''));
   renderManage(st);
 })();
 </script>

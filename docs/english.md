@@ -29,7 +29,7 @@
 | 信件外框（刊頭、頁尾、評分、推薦）| `tool/send_mail.js` 的 `L.en`；英文名 `EN_NAME`（FiveMinute Daily）|
 | 你追的更新（NBA 用美東時間）| `tool/follow_block.js` 的 `makeEn` |
 | 節目、球隊、主題、區塊的英文名 | `site/menu.json` 的 `en`、`en_desc` |
-| 英文網頁外框 | `tool/en-page.html`（`tool/build_site.js` 用）|
+| 英文網站（首頁、設定、每期、過去各期）| 和中文同一份 `site/index.html`：`L('中文', 'English')` 依網址（`/en/`）挑字；`tool/build_site.js` 複製成 `/en/index.html`、`/en/issues/…`，換英文 `<head>` 和刊頭 |
 | Telegram 貼文 | `tool/telegram.js`（`lang: 'en'`）|
 
 ## 測試
@@ -48,7 +48,7 @@
 | Telegram 頻道 | ❌ | ✅（只在英文網站提供）|
 | 網頁／PDF | `/issues/日期/` | `/en/issues/日期/` |
 
-- 英文網站：`site/en/index.html`（`/en/`）。訂閱、去信箱確認、設定（`/en/?t=`）、評分（`/en/?rate=`）、登入（`/en/?me`）、隱私權（`/en/?privacy`）。外觀和英文每期頁（`tool/en-page.html`）一樣。
+- 英文網站和中文網站是**同一份** `site/index.html`（外觀、流程永遠一樣，改一邊兩邊都變）：`/en/` 首頁、`/en/issues/` 過去各期、`/en/issues/日期/` 每期、`/en/?t=` 設定、`/en/?rate=` 評分、`/en/?me` 登入、`/en/?about`、`/en/?privacy`。英文只提供 Email＋Telegram，中文 Email＋LINE。加新畫面或新字時兩種語言都要寫（`L('…', '…')`）。
 - 試算表多一欄 `lang`（第 13 欄）：空白＝中文，`en`＝英文。只用 LINE 的讀者永遠是中文。
 - Apps Script：`subscribe(…, lang)` 記下語言；確認信、歡迎信（附最近的英文版）、登入連結、各種回覆都照語言（`MSG`）。英文信寄件人名稱是 FiveMinute Daily，連結都到 `/en/`。
 - 寄信（`tool/send_mail.js`）：`lang=en` 的讀者收英文版；有綁 LINE 的英文讀者，LINE 卡片照樣是中文、連到共用的中文版（個人版那格存的是他的英文版）。
