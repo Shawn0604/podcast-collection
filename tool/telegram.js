@@ -1,5 +1,5 @@
 // Telegram 頻道：每天一則貼文（今天要記住的 3 件事＋「看全文」「下載 PDF」按鈕），由 tool/send_mail.js 呼叫。
-// - 頻道是公開的、只貼英文版，大家看到同一則，所以連到共用的英文網頁版 /en/issues/DATE/（不是個人版）。
+// - 兩個公開頻道：英文頻道（TELEGRAM_CHANNEL）貼英文版、中文頻道（TELEGRAM_CHANNEL_ZH）貼中文版。大家看到同一則，所以連到共用的網頁版（不是個人版）。
 // - 讀者自己加入、退出頻道，不用管理名單，也不經過 Apps Script。
 // - 不會重複貼：貼完把那則置頂；下次執行（09:30 備援、重跑）先看置頂的是不是今天這期，是就跳過。
 //   所以 bot 在頻道裡要有「發佈訊息」和「編輯訊息」（置頂需要）兩個管理員權限。
@@ -16,13 +16,13 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 const WD_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 // issue：{ date: 'YYYY-MM-DD', subject, takeaways: ['…', '…', '…'], lang: 'en'|undefined }
-// 頻道現在只貼英文版（send_mail.js 傳 lang: 'en'）；中文版的寫法留著
+// lang 'en' 貼英文版、其他貼中文版（send_mail.js 依頻道傳）
 function telegramPost(issue) {
   const d = issue.date, en = issue.lang === 'en';
   const dow = new Date(d + 'T12:00:00+08:00').getUTCDay();
   const base = SITE + (en ? '/en' : '') + '/issues/' + d + '/';
   const title = String(issue.subject || '').replace(/^📬\s*/, '').replace(/^(\d{1,2}\/\d{1,2}|[A-Z][a-z]{2} \d{1,2})\s*[｜|]\s*/, '');
-  const items = (issue.takeaways || []).map(t => String(t).replace(/\s*https?:\/\/\S+/g, '').trim()).filter(Boolean).slice(0, 3);
+  const items = (issue.takeaways || []).map(t => String(t).replace(/\s*https?:\/\/\S+/g, '').replace(/^\d+\.\s*/, '').trim()).filter(Boolean).slice(0, 3);
   const head = en
     ? MARK.en + ' | ' + WD_EN[dow] + ', ' + MON[Number(d.slice(5, 7)) - 1] + ' ' + Number(d.slice(8, 10))
     : MARK.zh + '｜' + Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)) + '（' + WD[dow] + '）';

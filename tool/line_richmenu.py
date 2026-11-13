@@ -1,10 +1,20 @@
-# 畫 LINE 官方帳號的圖文選單（聊天室下方那塊按鈕）：python3 tool/line_richmenu.py out.png
+# 畫 LINE 官方帳號的圖文選單（聊天室下方那塊按鈕）：python3 tool/line_richmenu.py out.png [en]
+# 中文選單是所有人的預設；加 en 畫英文選單（英文讀者用，lib/line_menu.mjs 個別接上）。
 # 2500x1686，配色和網站相同：淺綠灰底、墨綠大格、萊姆只放在墨綠上。
 # 格子的位置寫在 TILES，tool/line_richmenu.js 用同一份座標設定可以點的範圍（兩邊要一致）。
 import math, os, sys
 from PIL import Image, ImageDraw, ImageFont
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'richmenu.png'
+EN = len(sys.argv) > 2 and sys.argv[2] == 'en'
+S = {
+    'today': 'Today' if EN else '今天這期',
+    'today1': '3 things · full issue · PDF' if EN else '3 件事・看全文・下載 PDF',
+    'today2': 'Weekdays by 9:30 AM Taipei' if EN else '週一到週五早上 9 點前更新',
+    'go': 'Open →' if EN else '點我看 →',
+    'small': [('Past issues', 'Every issue so far'), ('Share', 'Send to friends'), ('My settings', 'Picks, language, stop'), ('How to use', 'Commands and help')] if EN
+             else [('過去各期', '每一期都在這'), ('分享給朋友', '傳給家人、朋友'), ('我的設定', '調整內容、停止訂閱'), ('怎麼用', '指令和常見問題')],
+}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, H = 2500, 1686
 BG, GREEN, LIME, WHITE = (242, 245, 239), (15, 61, 46), (198, 244, 50), (255, 255, 255)
@@ -53,13 +63,13 @@ d = ImageDraw.Draw(img)
 mark = Image.open(os.path.join(ROOT, 'site', 'icons', 'mark-256.png')).convert('RGBA')
 mark = mark.resize((round(mark.width * 150 / mark.height), 150), Image.LANCZOS)
 img.paste(mark, (x + 96, y + 110), mark)
-d.text((x + 96, y + 390), '今天這期', font=B(170), fill=WHITE)
-d.text((x + 100, y + 620), '3 件事・看全文・下載 PDF', font=B(70), fill=LIME)
-d.text((x + 100, y + 740), '週一到週五早上 9 點前更新', font=R(58), fill=(200, 216, 208))
+d.text((x + 96, y + 390), S['today'], font=B(170), fill=WHITE)
+d.text((x + 100, y + 620), S['today1'], font=B(70), fill=LIME)
+d.text((x + 100, y + 740), S['today2'], font=R(58), fill=(200, 216, 208))
 # 底部「點這裡」膠囊
 bx, by = x + 96, y + h - 240
 d.rounded_rectangle((bx, by, bx + 520, by + 132), radius=66, fill=LIME)
-d.text((bx + 260, by + 66), '點我看 →', font=B(64), fill=GREEN, anchor='mm')
+d.text((bx + 260, by + 66), S['go'], font=B(64), fill=GREEN, anchor='mm')
 
 
 # ---- 右：四個白色小格 ----
@@ -99,10 +109,7 @@ def ic_help(cx, cy):
     d.text((cx, cy + 4), '?', font=B(130), fill=LIME, anchor='mm')
 
 
-SMALL = [('archive', '過去各期', '每一期都在這', ic_archive),
-         ('share', '分享給朋友', '傳給家人、朋友', ic_share),
-         ('settings', '我的設定', '調整內容、停止訂閱', ic_settings),
-         ('help', '怎麼用', '指令和常見問題', ic_help)]
+SMALL = [(k, t, sub, ic) for (k, ic), (t, sub) in zip([('archive', ic_archive), ('share', ic_share), ('settings', ic_settings), ('help', ic_help)], S['small'])]
 for key, title, sub, icon in SMALL:
     x, y, w, h = TILES[key]
     d.rounded_rectangle((x, y, x + w, y + h), radius=60, fill=WHITE, outline=EDGE, width=4)

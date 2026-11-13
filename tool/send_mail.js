@@ -11,8 +11,8 @@
 //   TEST_LANG   en＝測試模式寄英文版給 ADMIN（要有 ISSUE/en/sections.json）
 //
 // 英文版（issues/DATE/en/sections.json，routine 推完中文版後才翻好推上來）：
-// - 試算表 lang 欄是 en 的讀者收英文版（他們在 /en/ 訂閱；見 docs/english.md）；英文版還沒推上來就先跳過（不標已寄），英文版一推上來會再觸發這支程式寄給他們。
-// - Telegram 頻道只貼英文版。LINE 一律中文。
+// - 試算表 lang 欄是 en 的讀者收英文版（Email、LINE 都是；他們在 /en/ 訂閱或在 LINE 傳 English；見 docs/english.md）；英文版還沒推上來就先跳過（不標已寄），英文版一推上來會再觸發這支程式寄給他們。
+// - Telegram：中文頻道（TELEGRAM_CHANNEL_ZH）貼中文版，英文頻道（TELEGRAM_CHANNEL）貼英文版。
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -202,10 +202,17 @@ async function fail(d, msg) {
 // LINE 的內容要和 Email 一樣：卡片的「看全文」連到這個人自己的版本（照勾選、含你追的更新），
 // 不是大家共用的網頁版。寄之前先把網頁格式的個人版存到 Apps Script（putIssue），拿回閱讀碼 v。
 // 個人版不含評分按鈕和修改連結（只用閱讀碼，不用 token），轉傳給家人也改不了設定。
-let cardMod = null;
+let cardMod = null, menuMod = null;
 async function lineMessage(j, opts) {
   cardMod = cardMod || await import(require('url').pathToFileURL(path.join(__dirname, '..', 'lib', 'line_card.mjs')).href);
   return cardMod.lineCard({ date: j.date, subject: j.subject, takeaways: String((j.text && j.text.takeaways) || '').split('\n') }, opts);
+}
+// 英文讀者的 LINE 選單換成英文（lib/line_menu.mjs）；失敗不影響推送
+async function lineMenu(to, lang) {
+  try {
+    menuMod = menuMod || await import(require('url').pathToFileURL(path.join(__dirname, '..', 'lib', 'line_menu.mjs')).href);
+    await menuMod.syncMenu(env.LINE_CHANNEL_ACCESS_TOKEN, to, lang);
+  } catch (e) { console.warn('LINE 選單：' + e.message); }
 }
 let personalFail = 0;
 async function personal(j, r, lang) {
@@ -214,11 +221,14 @@ async function personal(j, r, lang) {
   const res = await api({ api: 'putIssue', token: r.token, date: j.date, html: m.html });
   return { url: PUBLIC_URL + issuePath(j.date, lang) + '?v=' + res.v, count: m.count };
 }
-async function linePush(to, j, r, pre) {
+async function linePush(to, j, r, pre, lang) {
   if (!env.LINE_CHANNEL_ACCESS_TOKEN || !to) return false;
+  lang = lang === 'en' ? 'en' : 'zh';
   let opts = pre || {};
   // 存不了個人版就退回共用的網頁版，至少還是收得到，記在 log 裡
-  if (!pre && r && r.token) { try { opts = await personal(j, r); } catch (e) { personalFail++; console.warn('個人版存檔失敗，LINE 改連共用版：' + e.message); } }
+  if (!pre && r && r.token) { try { opts = await personal(j, r, lang); } catch (e) { personalFail++; console.warn('個人版存檔失敗，LINE 改連共用版：' + e.message); } }
+  opts = Object.assign({}, opts, { lang });
+  if (lang === 'en') await lineMenu(to, 'en');
   const res = await fetch('https://api.line.me/v2/bot/message/push', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.LINE_CHANNEL_ACCESS_TOKEN },
@@ -230,18 +240,19 @@ async function linePush(to, j, r, pre) {
 
 // ===== Telegram 頻道（tool/telegram.js）=====
 // 每期貼一則到公開頻道，跟訂閱者名單無關。live 貼正式頻道（置頂、不重貼）；test 只貼 TELEGRAM_TEST_CHAT。
-async function telegramPost(j, live) {
+async function telegramPost(j, live, lang) {
+  lang = lang === 'zh' ? 'zh' : 'en';
   const token = env.TELEGRAM_BOT_TOKEN;
-  const chat = live ? env.TELEGRAM_CHANNEL : env.TELEGRAM_TEST_CHAT;
-  if (!token || !chat) { console.log('沒有設定 Telegram' + (live ? '' : ' 測試頻道') + '，不貼'); return null; }
-  const issue = { date: j.date, subject: j.subject, takeaways: String((j.text && j.text.takeaways) || '').split('\n'), lang: 'en' };
+  const chat = live ? (lang === 'zh' ? env.TELEGRAM_CHANNEL_ZH : env.TELEGRAM_CHANNEL) : env.TELEGRAM_TEST_CHAT;
+  if (!token || !chat) { console.log('沒有設定 Telegram ' + (live ? (lang === 'zh' ? '中文頻道' : '英文頻道') : '測試頻道') + '，不貼'); return null; }
+  const issue = { date: j.date, subject: j.subject, takeaways: String((j.text && j.text.takeaways) || '').split('\n'), lang };
   try {
     const r = await require('./telegram').postIssue(issue, { token, chat, pin: live });
     console.log(r === 'skipped' ? 'Telegram 頻道今天已貼過，跳過' : 'Telegram 已貼到 ' + chat);
     return null;
   } catch (e) {
     console.warn('Telegram：' + e.message);
-    return 'Telegram 頻道：' + e.message;
+    return 'Telegram ' + (lang === 'zh' ? '中文' : '英文') + '頻道：' + e.message;
   }
 }
 
@@ -271,7 +282,7 @@ async function main() {
     const m = assemble(jEn, ALL_KEYS, '', { lang: 'en' });
     await send(ADMIN, '[TEST ' + new Date().toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false }) + '] ' + jEn.subject, m.text, m.html, null, 'en');
     console.log('英文測試信已寄給 ' + ADMIN + '（' + enFile + '）');
-    await telegramPost(jEn, false);
+    await telegramPost(jEn, false, 'en');
     return;
   }
   if (MODE === 'test') {
@@ -288,19 +299,21 @@ async function main() {
       try { if (await linePush(me.line, j, me, pv)) console.log('LINE 測試訊息已推送'); else console.log('沒有 LINE_CHANNEL_ACCESS_TOKEN，沒推 LINE'); }
       catch (e) { console.warn('LINE 推送失敗：' + e.message); }
     }
-    if (jEn) await telegramPost(jEn, false);
+    await telegramPost(j, false, 'zh');
+    if (jEn) await telegramPost(jEn, false, 'en');
     return;
   }
 
   // live：只寄今天這一期，避免手動重跑時把舊的一期寄出去
   if (j.date !== d) return fail(d, file + ' 的日期是 ' + j.date + '，不是今天，沒有寄。');
-  // 先貼 Telegram（只貼英文版）：它不需要訂閱者名單，名單讀不到也照貼。英文版還沒推上來就等下一次（英文版一推上來會再跑）
-  const tgErr = jEn ? await telegramPost(jEn, true) : (console.log('英文版還沒推上來，Telegram 等英文版'), null);
+  // 先貼 Telegram：不需要訂閱者名單，名單讀不到也照貼。中文頻道貼中文版；英文版還沒推上來就等下一次（英文版一推上來會再跑）
+  const tgErr = await telegramPost(j, true, 'zh');
+  const tgEnErr = jEn ? await telegramPost(jEn, true, 'en') : (console.log('英文版還沒推上來，Telegram 英文頻道等英文版'), null);
   const subs = (await api({ api: 'subscribers' })).subscribers;
   const todo = subs.filter(r => r.last_sent !== j.date);
   console.log('訂閱者 ' + subs.length + ' 人，今天還沒寄的 ' + todo.length + ' 人');
 
-  const errors = [tgErr, enErr].filter(Boolean);
+  const errors = [tgErr, tgEnErr, enErr].filter(Boolean);
   let waitingEn = 0;
   let pending = [], sent = 0, lineSent = 0;
   const flush = async () => {
@@ -311,10 +324,12 @@ async function main() {
   };
   for (const r of todo) {
     try {
-      // 只用 LINE 訂閱的人（email 欄是 line:LINE userId）：不寄信，只推 LINE
+      // 只用 LINE 訂閱的人（email 欄是 line:LINE userId）：不寄信，只推 LINE（中文或英文）
       if (String(r.email).indexOf('line:') === 0) {
         if (!env.LINE_CHANNEL_ACCESS_TOKEN) { errors.push('有 LINE 訂閱者但沒有 LINE_CHANNEL_ACCESS_TOKEN'); continue; }
-        await linePush(r.line, j, r);
+        const ll = r.lang === 'en' ? 'en' : 'zh', LJ = ll === 'en' ? jEn : j;
+        if (!LJ) { waitingEn++; continue; } // 英文版還沒好：不標已寄，英文版推上來時再推
+        await linePush(r.line, LJ, r, null, ll);
         lineSent++;
         pending.push(r.email);
         if (pending.length >= SENT_BATCH) await flush();
@@ -332,9 +347,8 @@ async function main() {
       pending.push(r.email);
       sent++;
       if (r.line) {
-        // LINE 一律中文（一個通路一種語言）：英文讀者綁了 LINE 的，卡片是中文、連到共用的中文版（個人版那格存的是他的英文版）
-        const lp = lang === 'en' ? { url: PUBLIC_URL + issuePath(j.date) } : pv;
-        try { if (await linePush(r.line, j, r, lp)) lineSent++; }
+        // LINE 和 Email 同一個語言、同一份個人版
+        try { if (await linePush(r.line, J, r, pv, lang)) lineSent++; }
         catch (e) { errors.push(r.email + ' 的 LINE 通知：' + e.message); }
       }
       if (pending.length >= SENT_BATCH) await flush();

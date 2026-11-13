@@ -1,13 +1,15 @@
 // LINE 官方帳號的 webhook：https://fiveminute-5hu.pages.dev/line/webhook（Cloudflare Pages Function）
+// - 中英文都有：回覆、卡片、選單照讀者的語言（Apps Script 回的 lang）；傳「English」「中文」換語言（Email 也一起換）
 // - 加好友（或傳「訂閱」）＝ 用 LINE 訂閱：Apps Script lineFollow 建一筆 LINE 訂閱者，回歡迎訊息＋最新一期卡片
 // - 讀者在「你的訂閱」頁按「用 LINE 綁定」，LINE 會帶好訊息「綁定 xxxxxxxx」，送出後這裡收到 → 請 Apps Script 記下 LINE userId
 // - 傳「取消」或封鎖官方帳號 → 解除綁定
-// - 網站「用 LINE 登入」：讀者傳 6 位數號碼 → Apps Script lineLogin 把這個人接到那個網頁
+// - 網站「用 LINE 登入／訂閱」：讀者傳 6 位數號碼 → Apps Script lineLogin 把這個人接到那個網頁（英文網站拿的號碼＝英文）
 // 為什麼不直接用 Apps Script 當 webhook：Apps Script 讀不到 X-Line-Signature 標頭，無法確認訊息真的來自 LINE。
 // 需要的 Pages secrets（.github/workflows/site.yml 部署時從 GitHub secrets 寫入）：
 //   LINE_CHANNEL_SECRET、LINE_CHANNEL_ACCESS_TOKEN、SEND_API_KEY
 const APP = 'https://script.google.com/macros/s/AKfycbxTsUMnYHOME-Hmdyazlp69g_C6c6VKM9w4_33kM7fLwqrJSJa41Gm8iqyW8MugeEwP/exec';
 import { lineCard, SITE } from '../../lib/line_card.mjs';
+import { syncMenu } from '../../lib/line_menu.mjs';
 
 async function verify(secret, body, sig) {
   if (!secret || !sig) return false;
@@ -34,30 +36,53 @@ async function reply(env, token, ...msgs) {
     body: JSON.stringify({ replyToken: token, messages }),
   });
 }
-// 最新一期的卡片（部署時做好的 /latest.json）。view＝這個人的閱讀碼：「看全文」連到他自己的版本（和他的 Email 一樣）
-async function latestCard(view) {
+// 最新一期的卡片（部署時做好的 /latest.json，英文 /en/latest.json）。view＝這個人的閱讀碼：「看全文」連到他自己的版本（和他的 Email 一樣）
+async function latestCard(view, lang) {
+  const en = lang === 'en';
   try {
-    const r = await fetch(SITE + '/latest.json'); if (!r.ok) return null; const s = await r.json();
-    return s.date ? lineCard(s, view ? { url: SITE + '/issues/' + s.date + '/?v=' + view } : {}) : null;
+    const r = await fetch(SITE + (en ? '/en' : '') + '/latest.json'); if (!r.ok) return null; const s = await r.json();
+    return s.date ? lineCard(s, Object.assign({ lang: en ? 'en' : 'zh' }, view ? { url: SITE + (en ? '/en' : '') + '/issues/' + s.date + '/?v=' + view } : {})) : null;
   } catch (e) { return null; }
 }
-async function follow(env, ev, uid, call) {
-  const r = await (call || (b => app(env, b)))({ api: 'lineFollow', userId: uid });
-  if (!r.ok) { await reply(env, ev.replyToken, r.msg || '訂閱失敗，請稍後再試，或到 ' + SITE + ' 用 Email 訂閱。'); return; }
-  const tail = '\n\n用下面的選單可以看今天這期、過去各期，或調整設定。\n\n網站上有顯示 6 位數號碼的話，直接傳過來，網站就會認得你。';
-  const card = r.already ? null : await latestCard();
-  await reply(env, ev.replyToken, r.msg + tail, card ? '先看看最近一期 👇' : null, card);
-}
 
-const HELP = '早上五分鐘：週一到週五早上 9 點前，在這裡收到當天要記住的 3 件事。\n\n'
-  + '用下面的選單最方便：\n'
-  + '・今天這期：最近一期的重點，可以看全文、下載 PDF\n'
-  + '・過去各期：以前的每一期\n'
-  + '・分享給朋友：把訂閱連結傳給家人朋友\n'
-  + '・我的設定：選要看的內容（LINE 和 Email 一樣）、停止訂閱\n\n'
-  + '也可以直接打字：「最新」「訂閱」「取消」。\n'
-  + '想在電腦或其他瀏覽器看自己的設定：網站右上角按「登入」，把畫面上的 6 位數號碼傳到這裡。\n'
-  + 'LINE 和 Email 的內容一樣，都照「我的設定」勾的排。網站：' + SITE;
+// 回覆的固定文字（中文／英文）
+const W = {
+  zh: {
+    tail: '\n\n用下面的選單可以看今天這期、過去各期，或調整設定。\n\n網站上有顯示 6 位數號碼的話，直接傳過來，網站就會認得你。\n\nRead it in English? Send "English".',
+    first: '先看看最近一期 👇', failSub: '訂閱失敗，請稍後再試，或到 ' + SITE + ' 用 Email 訂閱。',
+    loginOk: '網站登入好了。', loginFail: '登入失敗，請回網頁重新拿一組號碼。', bindOk: '綁定好了！', bindFail: '綁定失敗，請稍後再試。',
+    manage: (e, url) => '這是你的設定頁' + (e ? '（' + e + '）' : '') + '：可以選要看哪些、追哪些 Podcast／YouTube／球隊、換語言，或停止訂閱。LINE 點開的全文會照你勾的排。\n' + url,
+    noSub: '找不到你的訂閱。傳「訂閱」就能開始收。', noIssue: '還沒有可以看的一期。', stopped: '已取消。',
+    help: '早上五分鐘：週一到週五早上 9 點前，在這裡收到當天要記住的 3 件事。\n\n'
+      + '用下面的選單最方便：\n・今天這期：最近一期的重點，可以看全文、下載 PDF\n・過去各期：以前的每一期\n・分享給朋友：把訂閱連結傳給家人朋友\n・我的設定：選要看的內容（LINE 和 Email 一樣）、換語言、停止訂閱\n\n'
+      + '也可以直接打字：「最新」「訂閱」「取消」「English」（改收英文版）。\n'
+      + '想在電腦或其他瀏覽器看自己的設定：網站右上角按「登入」，把畫面上的 6 位數號碼傳到這裡。\n'
+      + 'LINE 和 Email 的內容一樣，都照「我的設定」勾的排。網站：' + SITE,
+  },
+  en: {
+    tail: '\n\nUse the menu below for today\'s issue, past issues or your settings.\n\nIf the website shows a 6-digit code, send it here and the website will recognize you.\n\n想看中文版？傳「中文」。',
+    first: 'Here is the latest issue 👇', failSub: 'Could not subscribe. Please try again later, or subscribe by email at ' + SITE + '/en/.',
+    loginOk: 'You are signed in on the website.', loginFail: 'Sign-in failed. Get a new code on the website.', bindOk: 'LINE is linked!', bindFail: 'Could not link. Please try again later.',
+    manage: (e, url) => 'Your settings page' + (e ? ' (' + e + ')' : '') + ': choose what you get, follow podcasts, YouTube channels and teams, change language, or unsubscribe. The full issue on LINE follows your picks.\n' + url,
+    noSub: 'Could not find your subscription. Send "subscribe" to start.', noIssue: 'No issue yet.', stopped: 'Done.',
+    help: 'FiveMinute Daily: Monday to Friday by about 9:30 AM Taipei time, the 3 things to know today arrive here.\n\n'
+      + 'The menu below is the easiest way:\n・Today: the latest issue, with the full text and a PDF\n・Past issues: every earlier issue\n・Share: send the subscribe link to friends\n・My settings: choose what you get (same as email), change language, unsubscribe\n\n'
+      + 'You can also type: "latest", "subscribe", "stop", "中文" (switch to Chinese).\n'
+      + 'To see your settings on a computer or another browser: press "Sign in" at the top of the website and send the 6-digit code here.\n'
+      + 'Website: ' + SITE + '/en/',
+  },
+};
+const Wl = lang => W[lang === 'en' ? 'en' : 'zh'];
+
+// 加好友／傳「訂閱」：lang 只有在知道要哪個語言時才給（傳 English、subscribe 的新朋友）
+async function follow(env, ev, uid, call, lang) {
+  const r = await call(Object.assign({ api: 'lineFollow', userId: uid }, lang ? { lang } : {}));
+  const T = Wl(r.lang);
+  if (!r.ok) { await reply(env, ev.replyToken, r.msg || T.failSub); return; }
+  await syncMenu(env.LINE_CHANNEL_ACCESS_TOKEN, uid, r.lang).catch(() => {});
+  const card = r.already ? null : await latestCard('', r.lang);
+  await reply(env, ev.replyToken, r.msg + T.tail, card ? T.first : null, card);
+}
 
 // LINE 顯示名稱和大頭貼：一起帶給 Apps Script 存起來，網站才能顯示「你是用哪個 LINE 帳號」
 async function profileOf(env, uid) {
@@ -69,6 +94,7 @@ async function profileOf(env, uid) {
   } catch (e) { return null; }
 }
 
+const EN_WORD = /^(english|英文|英文版)$/i, ZH_WORD = /^(中文|chinese|中文版)$/i;
 async function handle(env, ev) {
   const uid = ev.source && ev.source.userId;
   if (!uid) return;
@@ -76,37 +102,47 @@ async function handle(env, ev) {
   // 這次事件裡呼叫 Apps Script 都附上名稱和大頭貼（有變才會寫入）
   const prof = await profileOf(env, uid);
   const call = body => app(env, prof ? { ...body, profile: prof } : body);
+  const menu = lang => syncMenu(env.LINE_CHANNEL_ACCESS_TOKEN, uid, lang).catch(() => {});
   if (ev.type === 'follow') { await follow(env, ev, uid, call); return; }
   if (ev.type !== 'message' || !ev.message || ev.message.type !== 'text') return;
   const t = ev.message.text.trim();
-  const m = t.match(/綁定\s*([0-9a-f]{8})/i);
-  // 網站上「用 LINE 登入」給的 6 位數號碼（「登入 123456」或只打數字都可以）
+  // 這個人目前的訂閱和語言（回覆用他的語言）
+  const me = await call({ api: 'lineManage', userId: uid }).catch(() => ({}));
+  const lang = me && me.lang === 'en' ? 'en' : 'zh', T = Wl(lang);
+  const m = t.match(/(?:綁定|link)\s*([0-9a-f]{8})/i);
+  // 網站上給的 6 位數號碼（「登入 123456」「login 123456」或只打數字都可以）
   const login = t.match(/^(?:登入|登錄|login)?\s*(\d{6})$/i);
   if (login) {
     const r = await call({ api: 'lineLogin', code: login[1], userId: uid });
-    await reply(env, ev.replyToken, r.msg || (r.ok ? '網站登入好了。' : '登入失敗，請回網頁重新拿一組號碼。'));
+    if (r.ok) await menu(r.lang);
+    await reply(env, ev.replyToken, r.msg || (r.ok ? Wl(r.lang).loginOk : T.loginFail));
   } else if (m) {
     const r = await call({ api: 'lineBind', code: m[1].toLowerCase(), userId: uid });
-    await reply(env, ev.replyToken, r.msg || (r.ok ? '綁定好了！' : '綁定失敗，請稍後再試。'));
-  } else if (/^(訂閱|開始|subscribe)$/i.test(t)) {
-    await follow(env, ev, uid, call);
-  } else if (/^(設定|我的設定|修改|喜好)$/.test(t)) {
-    const r = await call({ api: 'lineManage', userId: uid });
+    if (r.ok) await menu(r.lang);
+    await reply(env, ev.replyToken, r.msg || (r.ok ? Wl(r.lang).bindOk : T.bindFail));
+  } else if (EN_WORD.test(t) || ZH_WORD.test(t)) {
+    const want = EN_WORD.test(t) ? 'en' : 'zh';
+    if (!me || !me.ok) { await follow(env, ev, uid, call, want); return; }
+    const r = await call({ api: 'lineSetLang', userId: uid, lang: want });
+    if (r.ok) await menu(r.lang);
+    const card = r.ok ? await latestCard(me.view, r.lang) : null;
+    await reply(env, ev.replyToken, r.msg, card);
+  } else if (/^(訂閱|開始|subscribe|start)$/i.test(t)) {
+    // 還沒訂閱、打英文的人：訂英文版
+    await follow(env, ev, uid, call, me && me.ok ? '' : (/^(subscribe|start)$/i.test(t) ? 'en' : ''));
+  } else if (/^(設定|我的設定|修改|喜好|settings?|my settings)$/i.test(t)) {
     // LINE 和 Email 收到的內容一樣，都照這頁的勾選
-    await reply(env, ev.replyToken, r.ok
-      ? '這是你的設定頁' + (r.email ? '（' + r.email + '）' : '') + '：可以選要看哪些、追哪些 Podcast／YouTube／球隊，或停止訂閱。LINE 點開的全文會照你勾的排。\n' + r.manage
-      : (r.msg || '找不到你的訂閱。'));
-  } else if (/^(怎麼用|說明|幫助|help|\?|？)$/i.test(t)) {
-    await reply(env, ev.replyToken, HELP);
-  } else if (/^(最新|今天|今日|今天這期)$/.test(t)) {
-    const me = await call({ api: 'lineManage', userId: uid }).catch(() => ({}));
-    const card = await latestCard(me && me.ok ? me.view : '');
-    await reply(env, ev.replyToken, card || '還沒有可以看的一期。');
-  } else if (/^(取消|取消訂閱|取消通知|取消 LINE 通知|停止)$/i.test(t)) {
+    await reply(env, ev.replyToken, me && me.ok ? T.manage(me.email, me.manage) : T.noSub);
+  } else if (/^(怎麼用|說明|幫助|help|how to use|\?|？)$/i.test(t)) {
+    await reply(env, ev.replyToken, T.help);
+  } else if (/^(最新|今天|今日|今天這期|latest|today)$/i.test(t)) {
+    const card = await latestCard(me && me.ok ? me.view : '', lang);
+    await reply(env, ev.replyToken, card || T.noIssue);
+  } else if (/^(取消|取消訂閱|取消通知|取消 LINE 通知|停止|stop|unsubscribe)$/i.test(t)) {
     const r = await app(env, { api: 'lineUnbind', userId: uid });
-    await reply(env, ev.replyToken, r.msg || '已取消。');
+    await reply(env, ev.replyToken, r.msg || T.stopped);
   } else {
-    await reply(env, ev.replyToken, HELP);
+    await reply(env, ev.replyToken, T.help);
   }
 }
 

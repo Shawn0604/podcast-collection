@@ -31,8 +31,10 @@ const parent = {
 };
 const props = { SHEET_ID: 'x', SEND_API_KEY: 'k' };
 const sent = [];
+const __cache = new Map();
+globalThis.__cache = __cache;
 const g = {
-  CacheService: { getScriptCache: () => ({ get: () => null, put() {}, remove() {} }) },
+  CacheService: { getScriptCache: () => ({ get: k => __cache.has(k) ? __cache.get(k) : null, put: (k, v) => __cache.set(k, v), remove: k => __cache.delete(k) }) },
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k], setProperty: (k, v) => props[k] = v }) },
   SpreadsheetApp: { openById: () => ({ getSheetByName: () => sheetObj }) },
   Utilities: { base64EncodeWebSafe: s => Buffer.from(String(s)).toString('base64url'), getUuid: () => crypto.randomUUID(), formatDate: d => new Date(d).toISOString().slice(0, 10), DigestAlgorithm: { SHA_256: 'sha256' }, computeDigest: (a, t) => [...crypto.createHash(a).update(t).digest()].map(b => b > 127 ? b - 256 : b) },
@@ -142,8 +144,25 @@ assert.ok(/sign-in link/.test(ml.msg) && /\/en\/\?t=/.test(last()[2]), 'en manag
 assert.ok(/You are unsubscribed/.test(post({ api: 'unsubscribe', token: pg2.token }).msg), 'en unsubscribe reply');
 assert.ok(/^Saved/.test(post({ api: 'savePrefs', token: pg2.token, keys: ['markets'] }).msg), 'en save reply');
 assert.strictEqual(api.rows().find(r => r.email === 'ann@example.com').status, 'active', 'save reactivates');
-// LINE-only 讀者永遠是中文
+// 只用 LINE 的讀者也可以選英文（LINE 卡片、回覆、選單跟著換）
 const lt = api.rows().find(r => String(r.email).indexOf('line:') === 0);
 post({ api: 'savePrefs', token: lt.token, keys: ['markets'], lang: 'en' });
-assert.strictEqual(post({ api: 'page', t: lt.token }).lang, 'zh', 'line-only stays zh');
+assert.strictEqual(post({ api: 'page', t: lt.token }).lang, 'en', 'line-only can be en');
+// 英文網站用 LINE 訂閱：號碼帶 lang=en → 新的 LINE 訂閱是英文，回覆英文
+const W = 'U' + 'e'.repeat(32);
+const ls = post({ api: 'loginStart', mode: 'subscribe', lang: 'en' });
+const lg = post({ api: 'lineLogin', key: 'k', code: ls.code, userId: W });
+assert.ok(lg.ok && lg.joined && lg.lang === 'en' && /subscribed/.test(lg.msg), 'en line subscribe');
+assert.strictEqual(api.apiSubscribers().subscribers.find(x => x.line === W).lang, 'en', 'en line row');
+assert.ok(post({ api: 'loginPoll', session: ls.session }).token, 'poll gets token');
+// 在 LINE 傳「中文」：換回中文
+const sl = post({ api: 'lineSetLang', key: 'k', userId: W, lang: 'zh' });
+assert.ok(sl.ok && /中文/.test(sl.msg), 'set zh');
+assert.strictEqual(post({ api: 'lineManage', key: 'k', userId: W }).lang, 'zh', 'manage reports zh');
+// 加好友（不知道語言）＝ 中文；從英文網站再拿號碼訂閱 → 換英文
+const X = 'U' + 'f'.repeat(32);
+assert.strictEqual(post({ api: 'lineFollow', key: 'k', userId: X }).lang, 'zh', 'follow default zh');
+const ls2 = post({ api: 'loginStart', mode: 'subscribe', lang: 'en' });
+assert.strictEqual(post({ api: 'lineLogin', key: 'k', code: ls2.code, userId: X }).lang, 'en', 'english site switches line-only to en');
+assert.strictEqual(post({ api: 'lineSetLang', key: 'bad', userId: X, lang: 'zh' }).error, 'unauthorized', 'setLang needs key');
 console.log('all english edition tests passed');

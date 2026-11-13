@@ -39,15 +39,17 @@
 
 ## 英文讀者怎麼訂閱、管理（第二階段，2026-11-13）
 
-原則：**語言是讀者的設定，通路只是送法**；**一個通路一種語言**。
+原則：**語言是讀者的設定，通路只是送法**。中英文網站都有三種訂閱方式。
 
 | 通路 | 中文 | 英文 |
 |---|---|---|
 | Email（照勾選）| ✅ | ✅ |
-| LINE | ✅ | ❌（LINE 一律中文）|
-| Telegram 頻道 | ❌ | ✅（只在英文網站提供）|
+| LINE（照勾選）| ✅ | ✅：卡片、回覆、圖文選單都是英文（英文網站拿的號碼、或在 LINE 傳 English）|
+| Telegram 頻道（大家同一份）| ✅ 中文頻道 `TELEGRAM_CHANNEL_ZH` | ✅ 英文頻道 `TELEGRAM_CHANNEL` |
 | 網頁／PDF | `/issues/日期/` | `/en/issues/日期/` |
 
+- LINE：同一個官方帳號。預設是中文圖文選單；英文讀者由 `lib/line_menu.mjs` 個別接上英文選單（webhook 換語言時、每天推送前）。`tool/line_richmenu.py out.png en` 畫英文選單，`tool/line_richmenu.js` 兩個一起上傳。在 LINE 傳「English」「中文」就換語言（Email 也一起換）。
+- Telegram 中文頻道：要先建好頻道、把 bot 加成管理員（發佈、編輯訊息），再設 GitHub secret `TELEGRAM_CHANNEL_ZH`（例如 `@fiveminute_daily_zh`）。沒設之前中文網站不顯示 Telegram 選項。
 - 英文網站和中文網站是**同一份** `site/index.html`（外觀、流程永遠一樣，改一邊兩邊都變）：`/en/` 首頁、`/en/issues/` 過去各期、`/en/issues/日期/` 每期、`/en/?t=` 設定、`/en/?rate=` 評分、`/en/?me` 登入、`/en/?about`、`/en/?privacy`。英文只提供 Email＋Telegram，中文 Email＋LINE。加新畫面或新字時兩種語言都要寫（`L('…', '…')`）。
 - 試算表多一欄 `lang`（第 13 欄）：空白＝中文，`en`＝英文。只用 LINE 的讀者永遠是中文。
 - Apps Script：`subscribe(…, lang)` 記下語言；確認信、歡迎信（附最近的英文版）、登入連結、各種回覆都照語言（`MSG`）。英文信寄件人名稱是 FiveMinute Daily，連結都到 `/en/`。

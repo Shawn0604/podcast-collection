@@ -209,69 +209,128 @@ function saveLineProfile(userId, prof) {
   rows().filter(x => x.line === userId && (x.line_name !== name || x.line_pic !== pic)).forEach(x => update(x, { line_name: name, line_pic: pic }));
 }
 
+// ===== LINE（中英文都有：讀者的 lang 決定 LINE 回覆、卡片、選單的語言）=====
+const LMSG = {
+  zh: {
+    badCode: '綁定碼不對。', noCode: '找不到這個綁定碼，請到「你的訂閱」頁重新按「用 LINE 綁定」。',
+    bound: '綁定好了！之後每天早上除了 Email，也會在 LINE 收到這一期。',
+    none: '你目前沒有用 LINE 訂閱。', stopped: '已取消訂閱，不會再收到了。想回來的話傳「訂閱」給我。',
+    offEmail: '已取消 LINE 通知，Email 照常寄。想再收到，到「你的訂閱」頁重新綁定。',
+    noSub: '你目前沒有訂閱。傳「訂閱」就能開始收。', badUser: '無法辨識 LINE 帳號。',
+    bothAlready: '你已經用 Email 訂閱，也綁定了這個 LINE，每天早上兩邊都會收到。', already: '你已經用 LINE 訂閱了。',
+    back: '歡迎回來！明天早上 9 點前會在這裡收到最新一期。',
+    created: '訂閱好了！週一到週五早上 9 點前，會在這裡收到當天要記住的 3 件事，點「看我的全文」就是完整內容，也可以下載 PDF。先幫你選了「每天精選」的全部區塊，想改或想追 Podcast、YouTube、球隊，按選單的「我的設定」。',
+    busy: '現在有點忙，請再按一次。', badNum: '號碼不對。', expiredNum: '這組號碼不對或已經過期（10 分鐘），請回網頁重新拿一組。',
+    notFound: '找不到你的訂閱，請先傳「訂閱」。', joined: '訂閱好了！週一到週五早上 9 點前，會在這裡收到當天的重點。\n\n',
+    loggedIn: '網站也認得你了，回到網頁就會看到你的版本。\n\n如果不是你自己在網站上拿的號碼，傳「設定」檢查一下。',
+    expiredPoll: '號碼過期了，請重新拿一組。', linkGone: '連結已失效。', lineOffOnly: '已取消訂閱。', lineOff: '已取消 LINE 通知，Email 照常寄。',
+    lang: '好的，之後 LINE 和 Email 都用中文（早上五分鐘）。', relinkSubj: '早上五分鐘：把 LINE 接到這個 Email',
+    relink: '有人（應該是你）想把 LINE 接到這個 Email。這個信箱已經有訂閱，點下面的連結，在「LINE 通知」按「用 LINE 綁定」就接好了，之後 LINE 只會收到一份。', relinkBtn: '打開我的設定',
+    addLinkGone: '連結已失效，請在 LINE 傳「設定」重新拿連結。', addDone: e => '確認信寄到 ' + e + ' 了，按信裡的「確認」就完成。之後 Email 照你勾的寄，LINE 也照常收。',
+    addConfirm: '點下面的按鈕完成訂閱，你的 LINE 也會一起接上。如果不是你本人申請，忽略這封信即可。',
+  },
+  en: {
+    badCode: 'That link code is not valid.', noCode: 'Could not find that link code. Open your subscription page and press "Link LINE" again.',
+    bound: 'LINE is linked! Every morning you will get the issue here as well as by email.',
+    none: 'You are not subscribed on LINE.', stopped: 'You are unsubscribed and will not get any more messages. To come back, send "subscribe".',
+    offEmail: 'LINE notifications are off; your email continues. To turn them back on, link LINE again from your subscription page.',
+    noSub: 'You are not subscribed. Send "subscribe" to start.', badUser: 'Could not identify this LINE account.',
+    bothAlready: 'You already subscribe by email and have this LINE linked, so you get both every morning.', already: 'You are already subscribed on LINE.',
+    back: 'Welcome back! The next issue arrives here by about 9:30 AM Taipei time.',
+    created: 'You are subscribed! Monday to Friday by about 9:30 AM Taipei time, you get the 3 things to know today here; "My full issue" opens the whole thing, and you can download a PDF. You start with all the daily picks; to change them or follow podcasts, YouTube channels and teams, tap "My settings" in the menu.',
+    busy: 'Busy right now, please try again.', badNum: 'That code is not valid.', expiredNum: 'That code is wrong or has expired (10 minutes). Get a new one on the website.',
+    notFound: 'Could not find your subscription. Send "subscribe" first.', joined: 'You are subscribed! Monday to Friday by about 9:30 AM Taipei time, the key points arrive here.\n\n',
+    loggedIn: 'The website now recognizes you too; go back to it to see your version.\n\nIf you did not get this code from the website yourself, send "settings" to check.',
+    expiredPoll: 'The code expired. Please get a new one.', linkGone: 'This link has expired.', lineOffOnly: 'You are unsubscribed.', lineOff: 'LINE notifications are off; your email continues.',
+    lang: 'Done. From now on LINE and email are in English (FiveMinute Daily).', relinkSubj: EN_NAME + ': link LINE to this email',
+    relink: 'Someone (probably you) wants to link LINE to this email. This address is already subscribed: open the link below and press "Link LINE" under LINE notifications, so LINE gets just one copy.', relinkBtn: 'Open my settings',
+    addLinkGone: 'This link has expired. Send "settings" on LINE to get a new one.', addDone: e => 'We sent a confirmation email to ' + e + '. Click "Confirm" in it and you are done. Email follows your picks, and LINE continues as usual.',
+    addConfirm: 'Click the button below to finish subscribing; your LINE will be linked too. If this was not you, just ignore this email.',
+  },
+};
+const LM = lang => LMSG[langOf(lang)];
+
 // Cloudflare 的 LINE webhook 呼叫（帶 SEND_API_KEY）：綁定碼 → 記下 LINE userId
 function lineBind(code, userId) {
-  if (!/^[0-9a-f]{8}$/.test(String(code || '')) || !/^U[0-9a-f]{32}$/.test(String(userId || ''))) return { ok: false, msg: '綁定碼不對。' };
+  if (!/^[0-9a-f]{8}$/.test(String(code || '')) || !/^U[0-9a-f]{32}$/.test(String(userId || ''))) return { ok: false, msg: LMSG.zh.badCode };
   const r = rows().find(x => x.token && x.status !== 'unsubscribed' && lineCode(x.token) === code);
-  if (!r) return { ok: false, msg: '找不到這個綁定碼，請到「你的訂閱」頁重新按「用 LINE 綁定」。' };
+  if (!r) return { ok: false, msg: LMSG.zh.noCode + '\n' + LMSG.en.noCode };
   ensureHeader();
   update(r, { line: userId });
   // 先加好友（自動變成 LINE 訂閱者）再綁 Email 的人：停掉那筆 LINE 訂閱，免得每天收到兩次
   rows().filter(x => isLineOnly(x) && x.line === userId && x.status === 'active').forEach(x => update(x, { status: 'unsubscribed' }));
-  return { ok: true, msg: '綁定好了！之後每天早上除了 Email，也會在 LINE 收到這一期。' };
+  return { ok: true, lang: langOf(r.lang), msg: LM(r.lang).bound };
 }
 // 封鎖官方帳號或傳「取消」：這個 LINE 帳號綁的訂閱全部解除
 function lineUnbind(userId) {
-  let n = 0, lineOnly = false;
+  let n = 0, lineOnly = false, lang = 'zh';
   rows().filter(x => x.line === userId).forEach(x => {
+    if (x.status === 'active') lang = langOf(x.lang);
     if (isLineOnly(x)) { update(x, { status: 'unsubscribed' }); lineOnly = true; }
     else update(x, { line: '' });
     n++;
   });
-  return { ok: true, n, msg: !n ? '你目前沒有用 LINE 訂閱。' : lineOnly ? '已取消訂閱，不會再收到了。想回來的話傳「訂閱」給我。' : '已取消 LINE 通知，Email 照常寄。想再收到，到「你的訂閱」頁重新綁定。' };
+  const T = LM(lang);
+  return { ok: true, n, lang, msg: !n ? T.none : lineOnly ? T.stopped : T.offEmail };
 }
 // 只用 LINE 訂閱的人（沒有 Email）：email 欄存「line:LINE userId」，其他欄位和 Email 訂閱者一樣
 const LINE_PREFIX = 'line:';
 function isLineOnly(r) { return String(r.email || '').toLowerCase().indexOf(LINE_PREFIX) === 0; }
-// 選單「我的設定」：這個 LINE 帳號目前的訂閱（有綁 Email 的優先），回修改喜好的連結
-function lineManage(userId) {
+// 這個 LINE 帳號目前的訂閱（有綁 Email 的優先）
+function lineRow(userId) {
   const mine = rows().filter(x => x.line === userId && x.status === 'active');
-  const r = mine.find(x => !isLineOnly(x)) || mine[0];
-  if (!r) return { ok: false, msg: '你目前沒有訂閱。傳「訂閱」就能開始收。' };
-  return { ok: true, manage: manageUrl(r.token), email: isLineOnly(r) ? '' : String(r.email), view: viewId(r.token) };
+  return mine.find(x => !isLineOnly(x)) || mine[0] || null;
 }
-// 加官方帳號好友（或傳「訂閱」）＝ 用 LINE 訂閱：不用確認信，直接生效，收「每天精選」全部區塊
-function lineFollow(userId) {
-  if (!/^U[0-9a-f]{32}$/.test(String(userId || ''))) return { ok: false, msg: '無法辨識 LINE 帳號。' };
+// 選單「我的設定」：回修改喜好的連結（也給 webhook 知道這個人用哪個語言）
+function lineManage(userId) {
+  const r = lineRow(userId);
+  if (!r) return { ok: false, lang: 'zh', msg: LMSG.zh.noSub + '\n' + LMSG.en.noSub };
+  return { ok: true, lang: langOf(r.lang), manage: manageUrl(r.token, r.lang), email: isLineOnly(r) ? '' : String(r.email), view: viewId(r.token) };
+}
+// 在 LINE 傳「English」「中文」：換語言（這個人的 Email 也一起換，語言是讀者的設定）
+function lineSetLang(userId, lang) {
+  const r = lineRow(userId);
+  if (!r) return { ok: false, lang: langOf(lang), msg: LM(lang).noSub };
+  ensureHeader();
+  update(r, { lang: langOf(lang) === 'en' ? 'en' : '' });
+  return { ok: true, lang: langOf(lang), msg: LM(lang).lang };
+}
+// 加官方帳號好友（或傳「訂閱」）＝ 用 LINE 訂閱：不用確認信，直接生效，收「每天精選」全部區塊。
+// lang：從英文網站訂閱、或傳 subscribe 的人是 'en'；沒給就沿用原本的（新的人是中文）
+function lineFollow(userId, lang) {
+  if (!/^U[0-9a-f]{32}$/.test(String(userId || ''))) return { ok: false, msg: LMSG.zh.badUser };
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
     const all = rows();
     const bound = all.find(x => x.line === userId && x.status === 'active' && !isLineOnly(x));
-    if (bound) return { ok: true, already: true, token: bound.token, msg: '你已經用 Email 訂閱，也綁定了這個 LINE，每天早上兩邊都會收到。' };
+    if (bound) return { ok: true, already: true, lang: langOf(bound.lang), token: bound.token, msg: LM(bound.lang).bothAlready };
     const id = (LINE_PREFIX + userId).toLowerCase();
     const r = all.find(x => String(x.email).trim().toLowerCase() === id);
     ensureHeader();
     if (r) {
       const again = r.status === 'active';
-      if (!again) update(r, { status: 'active', line: userId });
-      return { ok: true, already: again, token: r.token, msg: again ? '你已經用 LINE 訂閱了。' : '歡迎回來！明天早上 9 點前會在這裡收到最新一期。' };
+      const L2 = lang ? langOf(lang) : langOf(r.lang);
+      const fields = Object.assign(again ? {} : { status: 'active', line: userId }, lang && langOf(r.lang) !== L2 ? { lang: L2 === 'en' ? 'en' : '' } : {});
+      if (Object.keys(fields).length) update(r, fields);
+      return { ok: true, already: again, lang: L2, token: r.token, msg: again ? LM(L2).already : LM(L2).back };
     }
-    const token = newToken(), now = new Date();
-    sheet().appendRow([LINE_PREFIX + userId, KEYS.join(','), token, 'active', now, now, '', newRef(), '', userId]);
-    return { ok: true, created: true, token, msg: '訂閱好了！週一到週五早上 9 點前，會在這裡收到當天要記住的 3 件事，點「看我的全文」就是完整內容，也可以下載 PDF。先幫你選了「每天精選」的全部區塊，想改或想追 Podcast、YouTube、球隊，按選單的「我的設定」。' };
+    const token = newToken(), now = new Date(), L2 = langOf(lang);
+    sheet().appendRow(newRow({ email: LINE_PREFIX + userId, sections: KEYS.join(','), token, status: 'active', created: now, updated: now, ref: newRef(), line: userId, lang: L2 === 'en' ? 'en' : '' }));
+    return { ok: true, created: true, lang: L2, token, msg: LM(L2).created };
   } finally { lock.releaseLock(); }
 }
 // 只用 LINE 訂閱的人，在「你的訂閱」頁加上 Email（才能照勾選收、追 Podcast／YouTube／球隊）。
 // token 證明他是這個 LINE 帳號（連結是 LINE 回給他的）；Email 還是要按確認信，確認後才把 LINE 接到這個 Email、停掉 LINE 那筆（pageState）。
 function lineAddEmail(token, email, keys) {
   const lr = findRow('token', token);
-  if (!lr || !isLineOnly(lr) || !lr.line) return { ok: false, msg: '連結已失效，請在 LINE 傳「設定」重新拿連結。' };
+  const lang = lr ? langOf(lr.lang) : 'zh', T = LM(lang), G = M(lang);
+  if (!lr || !isLineOnly(lr) || !lr.line) return { ok: false, msg: T.addLinkGone };
   email = String(email || '').trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, msg: 'Email 格式不對。' };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, msg: G.badEmail };
   keys = cleanKeys(keys);
-  if (!keys.length) return { ok: false, msg: '請至少勾選一個項目。' };
-  const done = { ok: true, msg: '確認信寄到 ' + email + ' 了，按信裡的「確認」就完成。之後 Email 照你勾的寄，LINE 也照常收。' };
+  if (!keys.length) return { ok: false, msg: G.pickOne };
+  const done = { ok: true, msg: T.addDone(email) };
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -279,14 +338,15 @@ function lineAddEmail(token, email, keys) {
     const r = findRow('email', email);
     if (r && r.status === 'active') {
       // 這個 Email 已經在收：不能只憑 LINE 就改別人的 Email 訂閱，寄修改連結給信箱本人，在那頁按「用 LINE 綁定」
-      mail(email, '早上五分鐘：把 LINE 接到這個 Email', note('有人（應該是你）想把 LINE 接到這個 Email。這個信箱已經有訂閱，點下面的連結，在「LINE 通知」按「用 LINE 綁定」就接好了，之後 LINE 只會收到一份。', '打開我的設定', manageUrl(r.token)));
+      mail(email, LM(r.lang).relinkSubj, note(LM(r.lang).relink, LM(r.lang).relinkBtn, manageUrl(r.token, r.lang), r.lang), r.lang);
       return done;
     }
     if (r && r.status === 'pending' && r.line === lr.line && new Date() - new Date(r.updated) < 10 * 60e3) return done;
     const t = newToken();
-    if (r) update(r, { sections: keys.join(','), token: t, status: 'pending', line: lr.line, line_name: lr.line_name || '', line_pic: lr.line_pic || '' });
-    else { const now = new Date(); sheet().appendRow([email, keys.join(','), t, 'pending', now, now, '', newRef(), '', lr.line, lr.line_name || '', lr.line_pic || '']); }
-    mail(email, '請確認訂閱早上五分鐘', note('點下面的按鈕完成訂閱，你的 LINE 也會一起接上。如果不是你本人申請，忽略這封信即可。', '確認訂閱', webUrl() + '?confirm=' + t));
+    const lg = lang === 'en' ? 'en' : '';
+    if (r) update(r, { sections: keys.join(','), token: t, status: 'pending', line: lr.line, line_name: lr.line_name || '', line_pic: lr.line_pic || '', lang: lg });
+    else { const now = new Date(); sheet().appendRow(newRow({ email, sections: keys.join(','), token: t, status: 'pending', created: now, updated: now, ref: newRef(), line: lr.line, line_name: lr.line_name || '', line_pic: lr.line_pic || '', lang: lg })); }
+    mail(email, G.confirmSubj, note(T.addConfirm, G.confirmBtn, siteUrl(lang) + '?confirm=' + t, lang), lang);
   } finally { lock.releaseLock(); }
   return done;
 }
@@ -295,48 +355,53 @@ function lineAddEmail(token, email, keys) {
 // 網站要一組號碼（loginStart）→ 讀者在 LINE 傳「登入 123456」→ webhook 呼叫 lineLogin 把這個人接到那個網頁 →
 // 網頁每兩秒問一次（loginPoll），拿到 token 就記在瀏覽器，之後每一頁、每個分頁都認得他。
 // 號碼本身拿不到 token：還要有網頁手上的 session（隨機 32 碼），所以號碼被看到也沒關係。10 分鐘過期。
-// mode 'subscribe'：從訂閱框拿的號碼，傳過來的人如果還沒訂閱（或停過），順便幫他訂閱
-function loginStart(mode) {
+// mode 'subscribe'：從訂閱框拿的號碼，傳過來的人如果還沒訂閱（或停過），順便幫他訂閱。
+// lang 'en'：從英文網站拿的號碼，訂閱的語言是英文、LINE 回覆也用英文
+function loginStart(mode, lang) {
   const cache = CacheService.getScriptCache(), session = newToken();
   let code = '';
   for (let i = 0; i < 20 && !code; i++) {
     const c = String(Math.floor(100000 + Math.random() * 900000));
     if (!cache.get('lc_' + c)) code = c;
   }
-  if (!code) return { ok: false, msg: '現在有點忙，請再按一次。' };
+  if (!code) return { ok: false, msg: LM(lang).busy };
   cache.put('lc_' + code, session, 600);
   cache.put('ls_' + session, 'pending', 600);
   if (mode === 'subscribe') cache.put('lm_' + session, 'subscribe', 600);
+  if (langOf(lang) === 'en') cache.put('ll_' + session, 'en', 600);
   return { ok: true, code, session };
 }
 function lineLogin(code, userId) {
-  if (!/^\d{6}$/.test(String(code || '')) || !/^U[0-9a-f]{32}$/.test(String(userId || ''))) return { ok: false, msg: '號碼不對。' };
+  if (!/^\d{6}$/.test(String(code || '')) || !/^U[0-9a-f]{32}$/.test(String(userId || ''))) return { ok: false, msg: LMSG.zh.badNum + '\n' + LMSG.en.badNum };
   const cache = CacheService.getScriptCache(), session = cache.get('lc_' + code);
-  if (!session) return { ok: false, msg: '這組號碼不對或已經過期（10 分鐘），請回網頁重新拿一組。' };
+  if (!session) return { ok: false, msg: LMSG.zh.expiredNum + '\n' + LMSG.en.expiredNum };
   const subscribe = cache.get('lm_' + session) === 'subscribe';
+  const pageLang = cache.get('ll_' + session) === 'en' ? 'en' : 'zh';
   const pick = () => {
     const mine = rows().filter(x => x.line === userId && x.token);
     // 有效的優先、有 Email 的優先
     return mine.find(x => x.status === 'active' && !isLineOnly(x)) || mine.find(x => x.status === 'active') || mine[0];
   };
   let r = pick(), joined = false;
-  // 加了好友就是訂閱者：還沒有資料（或從訂閱框來、之前停過）就建立／恢復 LINE 訂閱
-  if (!r || (subscribe && r.status !== 'active')) {
-    const f = lineFollow(userId);
+  // 加了好友就是訂閱者：還沒有資料（或從訂閱框來、之前停過）就建立／恢復 LINE 訂閱。
+  // 從訂閱框來的，訂閱的語言照那個網站（只用 LINE 的人；有 Email 的人語言在設定頁改）
+  if (!r || (subscribe && r.status !== 'active') || (subscribe && isLineOnly(r) && langOf(r.lang) !== pageLang)) {
+    const f = lineFollow(userId, subscribe ? pageLang : '');
     joined = !!(f.ok && !f.already);
     r = pick();
   }
-  if (!r) return { ok: false, msg: '找不到你的訂閱，請先傳「訂閱」。' };
+  if (!r) return { ok: false, msg: LM(pageLang).notFound };
   cache.put('ls_' + session, r.token, 600);
   cache.remove('lc_' + code);
   cache.remove('lm_' + session);
-  return { ok: true, joined, msg: (joined ? '訂閱好了！週一到週五早上 9 點前，會在這裡收到當天的重點。\n\n' : '')
-    + '網站也認得你了，回到網頁就會看到你的版本。\n\n如果不是你自己在網站上拿的號碼，傳「設定」檢查一下。' };
+  cache.remove('ll_' + session);
+  const lang = langOf(r.lang), T = LM(lang);
+  return { ok: true, joined, lang, msg: (joined ? T.joined : '') + T.loggedIn };
 }
 function loginPoll(session) {
   if (!/^[0-9a-f]{32}$/.test(String(session || ''))) return { ok: false, expired: true };
   const cache = CacheService.getScriptCache(), v = cache.get('ls_' + session);
-  if (!v) return { ok: false, expired: true, msg: '號碼過期了，請重新拿一組。' };
+  if (!v) return { ok: false, expired: true, msg: LMSG.zh.expiredPoll };
   if (v === 'pending') return { ok: true, pending: true };
   cache.remove('ls_' + session);
   return { ok: true, token: v };
@@ -345,10 +410,11 @@ function loginPoll(session) {
 // 「你的訂閱」頁取消勾選 LINE 通知
 function lineOff(token) {
   const r = findRow('token', token);
-  if (!r) return { ok: false, msg: '連結已失效。' };
-  if (isLineOnly(r)) { update(r, { status: 'unsubscribed' }); return { ok: true, msg: '已取消訂閱。' }; }
+  if (!r) return { ok: false, msg: LMSG.zh.linkGone };
+  const T = LM(r.lang);
+  if (isLineOnly(r)) { update(r, { status: 'unsubscribed' }); return { ok: true, msg: T.lineOffOnly }; }
   update(r, { line: '' });
-  return { ok: true, msg: '已取消 LINE 通知，Email 照常寄。' };
+  return { ok: true, msg: T.lineOff };
 }
 
 // 有幾個朋友透過這個推薦碼訂閱（確認過、還在訂閱的）
@@ -405,7 +471,7 @@ function pageState(p) {
   st.ref = refOf(r); st.refCount = refCount(st.ref);
   st.line = !!r.line; st.lineCode = lineCode(r.token); st.lineOnly = isLineOnly(r);
   st.lineName = r.line ? String(r.line_name || '') : ''; st.linePic = r.line ? String(r.line_pic || '') : ''; st.view = viewId(r.token);
-  st.lang = isLineOnly(r) ? 'zh' : langOf(r.lang);
+  st.lang = langOf(r.lang);
   if (st.lineOnly) st.email = '';
   return st;
 }
@@ -582,7 +648,7 @@ function sendManageLink(email, pageLang) {
 // lang 有傳（'zh' 或 'en'）才改語言；中文網站平常不傳，語言照舊
 function savePrefs(token, keys, wish, lang) {
   const r = findRow('token', token);
-  const setLang = (lang === 'en' || lang === 'zh') && !isLineOnly(r || {}) ? lang : '';
+  const setLang = lang === 'en' || lang === 'zh' ? lang : '';
   const T = M(setLang || (r && r.lang));
   if (!r) return { ok: false, msg: T.expiredResub };
   keys = cleanKeys(keys);
@@ -608,7 +674,7 @@ function unsubscribe(token) {
   const r = findRow('token', token);
   if (!r) return { ok: false, msg: MSG.zh.expired };
   update(r, { status: 'unsubscribed' });
-  if (isLineOnly(r)) return { ok: true, msg: '已停止，LINE 不會再傳了。想再收到，在 LINE 傳「訂閱」給早上五分鐘就好。' };
+  if (isLineOnly(r)) return { ok: true, msg: langOf(r.lang) === 'en' ? 'Stopped. LINE will not send any more. To come back, send "subscribe" to FiveMinute Daily on LINE.' : '已停止，LINE 不會再傳了。想再收到，在 LINE 傳「訂閱」給早上五分鐘就好。' };
   return { ok: true, msg: M(r.lang).unsub };
 }
 
@@ -634,7 +700,7 @@ function doPost(e) {
       case 'lineOff': return out(lineOff(p.token));
       case 'lineAddEmail': return out(lineAddEmail(p.token, p.email, p.keys));
       case 'myIssue': return out(myIssue(p.v, p.d));
-      case 'loginStart': return out(loginStart(p.mode));
+      case 'loginStart': return out(loginStart(p.mode, p.lang));
       case 'loginPoll': return out(loginPoll(p.session));
       case 'comment': return out(saveComment(p.token, p.date, p.text));
       case 'issue': return out(issueData(p.date));
@@ -646,6 +712,7 @@ function doPost(e) {
       case 'lineUnbind':
       case 'lineFollow':
       case 'lineManage':
+      case 'lineSetLang':
       case 'lineLogin':
       case 'runLog':
       case 'adminOverview':
@@ -671,7 +738,8 @@ function doPost(e) {
           if (p.api === 'adminFeedback') return adminFeedback();
           if (p.api === 'adminMenu') return adminMenu();
           if (p.api === 'adminLog') return adminLog(p.who, p.act, p.note);
-          if (p.api === 'lineFollow') { const r = lineFollow(p.userId); if (r.token) r.manage = manageUrl(r.token); delete r.token; return r; }
+          if (p.api === 'lineSetLang') return lineSetLang(p.userId, p.lang);
+          if (p.api === 'lineFollow') { const r = lineFollow(p.userId, p.lang); if (r.token) r.manage = manageUrl(r.token); delete r.token; return r; }
           return p.api === 'subscribers' ? apiSubscribers() : apiSent(p);
         })();
         // 放在後面：加好友、綁定時這一列才剛建立或接上
@@ -710,7 +778,7 @@ const dayOf = v => { if (!v) return ''; const d = v instanceof Date ? v : new Da
 function adminRow(r) {
   return { id: viewId(r.token), email: isLineOnly(r) ? '' : String(r.email), lineName: String(r.line_name || ''), linePic: String(r.line_pic || ''),
     channel: channelOf(r), status: String(r.status || ''), keys: r.keys, created: dayOf(r.created), updated: dayOf(r.updated),
-    lastSent: r.last_sent ? cellDate(r.last_sent) : '', referredBy: String(r.referred_by || ''), ref: String(r.ref || ''), lang: isLineOnly(r) ? 'zh' : langOf(r.lang) };
+    lastSent: r.last_sent ? cellDate(r.last_sent) : '', referredBy: String(r.referred_by || ''), ref: String(r.ref || ''), lang: langOf(r.lang) };
 }
 function adminFind(id) {
   if (!/^[0-9a-f]{16}$/.test(String(id || ''))) return null;
@@ -867,7 +935,7 @@ function adminLog(who, act, note) {
 
 function apiSubscribers() {
   return { ok: true, subscribers: rows().filter(r => r.status === 'active').map(r => ({
-    email: String(r.email).trim().toLowerCase(), keys: r.keys, token: r.token, last_sent: r.last_sent ? cellDate(r.last_sent) : '', ref: refOf(r), line: String(r.line || ''), lang: isLineOnly(r) ? '' : String(r.lang || '') })) };
+    email: String(r.email).trim().toLowerCase(), keys: r.keys, token: r.token, last_sent: r.last_sent ? cellDate(r.last_sent) : '', ref: refOf(r), line: String(r.line || ''), lang: String(r.lang || '') })) };
 }
 
 function apiSent(p) {
