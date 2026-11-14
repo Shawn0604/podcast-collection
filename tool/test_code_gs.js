@@ -11,7 +11,7 @@ const cell = (r, c) => ({
   setValues(vs) { vs[0].forEach((v, i) => { data[r - 1][c - 1 + i] = v; }); return this; },
 });
 const sheetObj = {
-  getDataRange: () => ({ getValues: () => data.map(r => { const a = r.slice(); while (a.length < 13) a.push(''); return a; }) }),
+  getDataRange: () => ({ getValues: () => data.map(r => { const a = r.slice(); while (a.length < 15) a.push(''); return a; }) }),
   getRange: (r, c) => cell(r, c),
   appendRow: row => data.push(row.slice()),
   getParent: () => parent,
@@ -33,7 +33,9 @@ const props = { SHEET_ID: 'x', SEND_API_KEY: 'k' };
 const sent = [];
 const __cache = new Map();
 globalThis.__cache = __cache;
+const __triggers = [];
 const g = {
+  ScriptApp: { getProjectTriggers: () => __triggers, newTrigger: h => ({ timeBased: () => ({ everyHours: () => ({ create: () => __triggers.push({ getHandlerFunction: () => h }) }) }) }), getService: () => ({ getUrl: () => '' }) },
   CacheService: { getScriptCache: () => ({ get: k => __cache.has(k) ? __cache.get(k) : null, put: (k, v) => __cache.set(k, v), remove: k => __cache.delete(k) }) },
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k], setProperty: (k, v) => props[k] = v }) },
   SpreadsheetApp: { openById: () => ({ getSheetByName: () => sheetObj }) },
@@ -57,7 +59,7 @@ assert.strictEqual(r.lineCode, want, 'lineCode'); assert.strictEqual(r.line, fal
 assert.strictEqual(post({ api: 'lineBind', key: 'bad', code: want, userId: U }).error, 'unauthorized');
 assert.strictEqual(post({ api: 'lineBind', key: 'k', code: 'deadbeef', userId: U }).ok, false);
 assert.ok(post({ api: 'lineBind', key: 'k', code: want, userId: U }).ok, 'bind');
-assert.strictEqual(data[0].length, 13, 'header 13'); assert.strictEqual(data[0][9], 'line'); assert.strictEqual(data[0][11], 'line_pic');
+assert.strictEqual(data[0].length, 15, 'header 15'); assert.strictEqual(data[0][9], 'line'); assert.strictEqual(data[0][11], 'line_pic');
 assert.strictEqual(post({ api: 'page', t: 'admintoken' }).line, true);
 assert.strictEqual(api.apiSubscribers().subscribers[0].line, U);
 assert.strictEqual(post({ api: 'lineUnbind', key: 'k', userId: U }).n, 1);
@@ -166,3 +168,30 @@ const ls2 = post({ api: 'loginStart', mode: 'subscribe', lang: 'en' });
 assert.strictEqual(post({ api: 'lineLogin', key: 'k', code: ls2.code, userId: X }).lang, 'en', 'english site switches line-only to en');
 assert.strictEqual(post({ api: 'lineSetLang', key: 'bad', userId: X, lang: 'zh' }).error, 'unauthorized', 'setLang needs key');
 console.log('all english edition tests passed');
+
+// ===== 分時段寄送（tz、wave）=====
+post({ api: 'subscribe', email: 'ny@example.com', keys: ['markets'], tz: 'America/New_York' });
+let ny = api.rows().find(r => r.email === 'ny@example.com');
+assert.strictEqual(ny.wave, 'americas', 'NY -> americas'); assert.strictEqual(ny.tz, 'America/New_York');
+post({ api: 'subscribe', email: 'ldn@example.com', keys: ['markets'], tz: 'Europe/London' });
+assert.strictEqual(api.rows().find(r => r.email === 'ldn@example.com').wave, 'europe', 'London -> europe');
+post({ api: 'subscribe', email: 'tpe@example.com', keys: ['markets'], tz: 'Asia/Taipei' });
+assert.strictEqual(api.rows().find(r => r.email === 'tpe@example.com').wave, '', 'Taipei -> asia (blank)');
+post({ api: 'subscribe', email: 'bad@example.com', keys: ['markets'], tz: '<script>' });
+assert.strictEqual(api.rows().find(r => r.email === 'bad@example.com').tz, '', 'bad tz rejected');
+const nyTok = api.rows().find(r => r.email === 'ny@example.com').token;
+assert.strictEqual(post({ api: 'page', t: nyTok }).wave, 'americas', 'page reports wave');
+post({ api: 'savePrefs', token: nyTok, keys: ['markets'], wave: 'europe' });
+assert.strictEqual(post({ api: 'page', t: nyTok }).wave, 'europe', 'wave changed in settings');
+post({ api: 'savePrefs', token: nyTok, keys: ['markets'], wave: 'mars' });
+assert.strictEqual(post({ api: 'page', t: nyTok }).wave, 'europe', 'invalid wave ignored');
+const ls3 = post({ api: 'loginStart', mode: 'subscribe', tz: 'America/Los_Angeles' });
+const LA = 'U' + '9'.repeat(32);
+post({ api: 'lineLogin', key: 'k', code: ls3.code, userId: LA });
+assert.strictEqual(api.apiSubscribers().subscribers.find(x => x.line === LA).wave, 'americas', 'LINE subscriber from LA -> americas');
+assert.strictEqual(post({ api: 'ensureTriggers', key: 'bad' }).error, 'unauthorized', 'triggers need key');
+assert.ok(post({ api: 'ensureTriggers', key: 'k' }).created, 'trigger created');
+assert.strictEqual(post({ api: 'ensureTriggers', key: 'k' }).created, false, 'trigger only once');
+const ws = post({ api: 'waveStatus', key: 'k' });
+assert.ok(ws.trigger && ws.readers.americas >= 1, 'wave status');
+console.log('all wave tests passed');

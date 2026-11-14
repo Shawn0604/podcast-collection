@@ -105,3 +105,18 @@
 - **Windows 上 Python 寫檔預設是 CRLF**：git 提交時會轉回 LF（`core.autocrlf`），但本機跑 `build_site.js` 會因為找不到 `<script>\nconst APP` 而失敗；寫檔時用 `newline='\n'`。
 - **Cloudflare Pages 的「Restrict previews」只保護預覽網址**：正式的 `*.pages.dev` 要到 Zero Trust 編輯那個 Access 應用程式，把 Subdomain 的 `*` 拿掉、填 Path（見 [admin.md](admin.md)）。
 - **讀者在網站上的動作要從頭想到尾**：每做一個畫面，先列出「讀者狀態（新、待確認、訂閱中、已取消、只用 LINE、Email＋LINE）× 從哪裡進來（信、LINE、網站、換裝置）」，每一種都走一次，包括成功訊息說的話是不是真的。同一件事（例如「接上 LINE」）在每個地方的步驟要一樣。
+
+
+## 分時段寄送（亞洲／歐洲／美洲，2026-11-14）
+
+讀者在哪裡，就在他當地的早上收到。試算表多兩欄：`tz`（網站偵測到的時區）、`wave`（空白＝亞洲、`europe`、`americas`）。
+
+| 時段 | 什麼時候寄 | 誰觸發 |
+|---|---|---|
+| 亞洲（預設） | routine 推上 `sections.json` 就寄（台北上午 9 點前，英文版 9:30 前後）；台北 09:30 排程備援 | GitHub push |
+| 歐洲 | 倫敦上午 7 點（台北約 15:00，夏令 14:00） | Apps Script `waveTick`（每小時）→ `functions/mail/wave.js` → `mail.yml`（wave=europe） |
+| 美洲 | 紐約上午 7 點（台北約 20:00，夏令 19:00） | 同上（wave=americas） |
+
+- 訂閱時（Email、LINE 號碼）網站把瀏覽器時區送給 Apps Script，自動分到最近的時段；設定頁有「寄送時段」可以改，會顯示換算成讀者自己的時間。舊讀者沒有時區紀錄，打開設定頁時若偵測到在別的時段，會先選好並提示按「儲存」。
+- 不用 GitHub 排程觸發歐洲、美洲：GitHub 排程常晚 3 小時。Apps Script 觸發器由 `apps-script.yml` 部署後呼叫 `ensureTriggers` 自動建立；`waveStatus`（帶 SEND_API_KEY）可以看觸發器在不在、今天觸發了沒、各時段幾位讀者。
+- 當地 7–10 點之間只要還沒觸發就會補觸發；那個時段沒有讀者就不觸發。Telegram 只在亞洲時段貼一次。已寄過的人（last_sent）不會重複收到。

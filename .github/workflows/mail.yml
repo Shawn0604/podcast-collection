@@ -1,6 +1,7 @@
 # 早上五分鐘：寄信給訂閱者（tool/send_mail.js）。
 # - routine 把 issues/DATE/sections.json 推上 main 時立刻寄（push 觸發幾乎不延遲；排程常延遲 3 小時，所以不靠排程準時）。
 # - 台北 09:30 的排程是備援：push 觸發沒跑或中途失敗時補寄；今天的檔案不存在就寄失敗通知。已寄過的人不會重複收到。
+# - 分時段：上面兩種只寄「亞洲」時段的讀者。歐洲、美洲時段由 Apps Script（waveTick）在當地早上 7 點經 functions/mail/wave.js 觸發，wave=europe／americas。
 # - 手動：Actions → mail → Run workflow。預設只寄測試信給 ADMIN；mode 選 live 才會寄給所有訂閱者。
 # 需要 repo secrets：GMAIL_USER、GMAIL_APP_PASSWORD、SEND_API_KEY（與 Apps Script 指令碼屬性相同）。
 # 選用：LINE_CHANNEL_ACCESS_TOKEN（有綁定 LINE 的訂閱者，寄信後再推一張卡片）。
@@ -31,6 +32,11 @@ on:
         type: choice
         options: [zh, en]
         default: zh
+      wave:
+        description: 'live 模式寄哪個時段的讀者：asia（台北上午）、europe、americas'
+        type: choice
+        options: [asia, europe, americas]
+        default: asia
 
 permissions:
   contents: read
@@ -57,6 +63,7 @@ jobs:
           MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'live' }}
           ISSUE: ${{ inputs.issue }}
           TEST_LANG: ${{ inputs.lang }}
+          WAVE: ${{ inputs.wave || 'asia' }}
           SCHEDULED: ${{ github.event_name == 'schedule' && '1' || '' }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}

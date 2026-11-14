@@ -50,6 +50,14 @@ jobs:
           out=$(curl -sL -H 'Content-Type: text/plain' --data '{"api":"archive"}' "https://script.google.com/macros/s/$DEPLOYMENT_ID/exec")
           echo "${out:0:200}"
           echo "$out" | grep -q '"ok":true'
+      # 分時段寄送的每小時觸發器（waveTick）：沒有就建立（ensureTriggers 要帶 SEND_API_KEY）
+      - name: Ensure triggers
+        env:
+          SEND_API_KEY: ${{ secrets.SEND_API_KEY }}
+        run: |
+          out=$(curl -sL -H 'Content-Type: text/plain' --data "{\"api\":\"ensureTriggers\",\"key\":\"$SEND_API_KEY\"}" "https://script.google.com/macros/s/$DEPLOYMENT_ID/exec")
+          echo "${out:0:200}"
+          echo "$out" | grep -q '"ok":true'
       - name: Remove credentials
         if: always()
         run: rm -f ~/.clasprc.json

@@ -10,7 +10,7 @@ EN = len(sys.argv) > 2 and sys.argv[2] == 'en'
 S = {
     'today': 'Today' if EN else '今日內容',
     'today1': '3 things · full issue · PDF' if EN else '3 件事・全文・PDF 下載',
-    'today2': 'Weekdays by 9:30 AM Taipei' if EN else '週一至週五上午 9 點前更新',
+    'today2': 'Every weekday morning' if EN else '週一至週五每天早上更新',
     'go': 'Open →' if EN else '立即閱讀 →',
     'small': [('Past issues', 'Every issue so far'), ('Share', 'Send to friends'), ('My settings', 'Picks, language, stop'), ('How to use', 'Commands and help')] if EN
              else [('往期內容', '瀏覽過去每一期'), ('分享給朋友', '傳送訂閱連結'), ('我的設定', '調整內容、取消訂閱'), ('使用說明', '指令與常見問題')],

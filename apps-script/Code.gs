@@ -13,7 +13,21 @@ const ADMIN = 'shawn901011@gmail.com';
 const SHEET = '訂閱者';
 // ref：這個人的推薦碼（8 碼，和 token 分開，分享出去也改不到設定）；referred_by：誰推薦他來的（對方的 ref）
 // lang：讀者選的語言（空白＝中文，'en'＝英文版 FiveMinute Daily）。語言是讀者的設定，Email 照它寄；LINE 一律中文
-const COLS = ['email', 'sections', 'token', 'status', 'created', 'updated', 'last_sent', 'ref', 'referred_by', 'line', 'line_name', 'line_pic', 'lang'];
+// tz：網站偵測到的時區（IANA，例如 America/New_York）；wave：寄送時段 asia（空白，台北上午）／europe／americas
+const COLS = ['email', 'sections', 'token', 'status', 'created', 'updated', 'last_sent', 'ref', 'referred_by', 'line', 'line_name', 'line_pic', 'lang', 'tz', 'wave'];
+// ===== 寄送時段：讀者在哪裡，就在他當地的早上收到 =====
+// asia：routine 推上來就寄（台北上午 9 點前，英文版 9:30 前後）；europe：倫敦上午 7 點；americas：紐約上午 7 點（夏令時間自動調整）
+const WAVES = ['asia', 'europe', 'americas'];
+const WAVE_AT = { europe: 'Europe/London', americas: 'America/New_York' };
+const cleanTz = tz => /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(String(tz || '')) ? String(tz) : '';
+function waveOf(tz) {
+  tz = String(tz || '');
+  if (/^(America|Pacific\/Honolulu|US\/|Canada\/)/.test(tz)) return 'americas';
+  if (/^(Europe|Africa|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe))/.test(tz)) return 'europe';
+  return 'asia';
+}
+const waveOfRow = r => WAVES.indexOf(String(r.wave || '')) > 0 ? String(r.wave) : 'asia';
+const cleanWave = w => WAVES.indexOf(String(w || '')) >= 0 ? String(w) : '';
 const langOf = v => String(v || '') === 'en' ? 'en' : 'zh';
 // 依欄名組一列（新增欄位時不用數第幾格）
 const newRow = o => COLS.map(c => o[c] === undefined ? '' : o[c]);
@@ -64,8 +78,8 @@ const MSG = {
     unsub: '已取消訂閱，之後不會再寄信給你；如想恢復，在此頁重新勾選並儲存即可',
     noComment: '請先填寫內容', thanks: '已收到，謝謝你的回饋',
     welcomeSubj: '歡迎訂閱早上五分鐘', welcomeSubjIssue: '歡迎訂閱早上五分鐘｜最新一期',
-    welcome: '歡迎訂閱！每週一至週五上午 9 點前寄出，週日寄送一週回顧，週六休刊；以下是依你的選擇編排的最新一期',
-    welcomeNoIssue: '歡迎訂閱！每週一至週五上午 9 點前寄出，週日寄送一週回顧，週六休刊；明天早上就會收到第一期', manageBtn: '訂閱設定',
+    welcome: '歡迎訂閱！每週一至週五於{when}送達，週日寄送一週回顧，週六休刊；以下是依你的選擇編排的最新一期',
+    welcomeNoIssue: '歡迎訂閱！每週一至週五於{when}送達，週日寄送一週回顧，週六休刊；明天早上就會收到第一期', manageBtn: '訂閱設定',
     copyLink: '若按鈕無法開啟，請複製此網址：',
   },
   en: {
@@ -84,12 +98,17 @@ const MSG = {
     unsub: 'You are unsubscribed and will not get any more emails. To come back, pick your sections on this page and press "Save".',
     noComment: 'Please write something first.', thanks: 'Got it, thank you!',
     welcomeSubj: 'Welcome to ' + EN_NAME, welcomeSubjIssue: 'Welcome to ' + EN_NAME + ' | here is the latest issue',
-    welcome: 'Welcome! ' + EN_NAME + ' arrives Monday to Friday by about 9:30 AM Taipei time (8:30 PM New York time the evening before). Below is the latest issue with the sections you picked.',
-    welcomeNoIssue: 'Welcome! ' + EN_NAME + ' arrives Monday to Friday by about 9:30 AM Taipei time (8:30 PM New York time the evening before). Your first issue comes with the next edition.', manageBtn: 'Change preferences',
+    welcome: 'Welcome! ' + EN_NAME + ' arrives Monday to Friday {when}. Below is the latest issue with the sections you picked.',
+    welcomeNoIssue: 'Welcome! ' + EN_NAME + ' arrives Monday to Friday {when}. Your first issue comes with the next edition.', manageBtn: 'Change preferences',
     copyLink: 'If the button does not work, copy this link:',
   },
 };
 const M = lang => MSG[langOf(lang)];
+// 各時段的送達時間（歡迎信、設定頁用）
+const WHEN = {
+  zh: { asia: '台北時間上午 9 點前', europe: '歐洲當地上午 7 點左右（倫敦時間）', americas: '美洲當地上午 7 點左右（紐約時間）' },
+  en: { asia: 'by about 9:30 AM Taipei time', europe: 'around 7 AM London time', americas: 'around 7 AM New York time' },
+};
 
 // ===== 第一次設定：在編輯器選 setup 執行一次 =====
 // 建立訂閱者試算表、把自己加成全區塊訂閱者、刪掉所有觸發器（每天的信改由 GitHub 寄，不再排 daily）。
@@ -107,6 +126,7 @@ function setup() {
     sheet().appendRow(newRow({ email: me, sections: KEYS.join(','), token: newToken(), status: 'active', created: now, updated: now, ref: newRef() }));
   }
   ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
+  ensureTriggers();
   Logger.log('試算表：https://docs.google.com/spreadsheets/d/' + id + '\n觸發器：已全部刪除（每天的信由 GitHub Actions 寄）'
     + (props().getProperty('SEND_API_KEY') ? '' : '\n注意：指令碼屬性還沒有 SEND_API_KEY，GitHub 讀不到訂閱者名單'));
 }
@@ -218,10 +238,10 @@ const LMSG = {
     offEmail: '已關閉 LINE 通知，Email 仍照常寄送；如需重新開啟，請至「訂閱設定」頁重新綁定',
     noSub: '你目前沒有訂閱，傳送「訂閱」即可開始接收', badUser: '無法辨識此 LINE 帳號',
     bothAlready: '你已使用 Email 訂閱並綁定此 LINE，每天早上兩邊都會收到', already: '你已經使用 LINE 訂閱',
-    back: '歡迎回來！明天上午 9 點前會在這裡收到最新一期',
-    created: '訂閱完成！週一至週五上午 9 點前，會在這裡收到今天要記住的 3 件事，點「閱讀我的全文」即可閱讀完整內容，也可下載 PDF\n\n目前預設接收「每日精選」全部區塊，如需調整或追蹤 Podcast、YouTube、球隊，請點選單中的「我的設定」',
+    back: '歡迎回來！下一期會在早上送達這裡',
+    created: '訂閱完成！週一至週五每天早上，會在這裡收到今天要記住的 3 件事，點「閱讀我的全文」即可閱讀完整內容，也可下載 PDF\n\n目前預設接收「每日精選」全部區塊，如需調整或追蹤 Podcast、YouTube、球隊，請點選單中的「我的設定」',
     busy: '系統忙碌中，請再試一次', badNum: '號碼不正確', expiredNum: '號碼錯誤或已過期（有效時間 10 分鐘），請回網頁重新取得',
-    notFound: '找不到你的訂閱，請先傳送「訂閱」', joined: '訂閱完成！週一至週五上午 9 點前，會在這裡收到每日重點\n\n',
+    notFound: '找不到你的訂閱，請先傳送「訂閱」', joined: '訂閱完成！週一至週五每天早上，會在這裡收到每日重點（送達時間依你所在地區，可在設定頁調整）\n\n',
     loggedIn: '網站已完成登入，回到網頁即可看到你的版本\n\n若號碼不是你在網站上取得的，請傳送「設定」確認',
     expiredPoll: '號碼已過期，請重新取得', linkGone: '連結已失效', lineOffOnly: '已取消訂閱', lineOff: '已關閉 LINE 通知，Email 仍照常寄送',
     lang: '已切換為中文，之後 LINE 與 Email 都以中文版（早上五分鐘）寄送', relinkSubj: '早上五分鐘：將 LINE 綁定至此 Email',
@@ -236,10 +256,10 @@ const LMSG = {
     offEmail: 'LINE notifications are off; your email continues. To turn them back on, link LINE again from your subscription page.',
     noSub: 'You are not subscribed. Send "subscribe" to start.', badUser: 'Could not identify this LINE account.',
     bothAlready: 'You already subscribe by email and have this LINE linked, so you get both every morning.', already: 'You are already subscribed on LINE.',
-    back: 'Welcome back! The next issue arrives here by about 9:30 AM Taipei time.',
-    created: 'You are subscribed! Monday to Friday by about 9:30 AM Taipei time, you get the 3 things to know today here; "My full issue" opens the whole thing, and you can download a PDF. You start with all the daily picks; to change them or follow podcasts, YouTube channels and teams, tap "My settings" in the menu.',
+    back: 'Welcome back! The next issue arrives here in the morning.',
+    created: 'You are subscribed! Every weekday morning you get the 3 things to know today here; "My full issue" opens the whole thing, and you can download a PDF. You start with all the daily picks; to change them or follow podcasts, YouTube channels and teams, tap "My settings" in the menu.',
     busy: 'Busy right now, please try again.', badNum: 'That code is not valid.', expiredNum: 'That code is wrong or has expired (10 minutes). Get a new one on the website.',
-    notFound: 'Could not find your subscription. Send "subscribe" first.', joined: 'You are subscribed! Monday to Friday by about 9:30 AM Taipei time, the key points arrive here.\n\n',
+    notFound: 'Could not find your subscription. Send "subscribe" first.', joined: 'You are subscribed! Every weekday morning the key points arrive here (timed to your region; change it in your settings).\n\n',
     loggedIn: 'The website now recognizes you too; go back to it to see your version.\n\nIf you did not get this code from the website yourself, send "settings" to check.',
     expiredPoll: 'The code expired. Please get a new one.', linkGone: 'This link has expired.', lineOffOnly: 'You are unsubscribed.', lineOff: 'LINE notifications are off; your email continues.',
     lang: 'Done. From now on LINE and email are in English (FiveMinute Daily).', relinkSubj: EN_NAME + ': link LINE to this email',
@@ -297,7 +317,9 @@ function lineSetLang(userId, lang) {
 }
 // 加官方帳號好友（或傳「訂閱」）＝ 用 LINE 訂閱：不用確認信，直接生效，收「每天精選」全部區塊。
 // lang：從英文網站訂閱、或傳 subscribe 的人是 'en'；沒給就沿用原本的（新的人是中文）
-function lineFollow(userId, lang) {
+function lineFollow(userId, lang, tz) {
+  tz = cleanTz(tz);
+  const wv = waveOf(tz);
   if (!/^U[0-9a-f]{32}$/.test(String(userId || ''))) return { ok: false, msg: LMSG.zh.badUser };
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -316,7 +338,7 @@ function lineFollow(userId, lang) {
       return { ok: true, already: again, lang: L2, token: r.token, msg: again ? LM(L2).already : LM(L2).back };
     }
     const token = newToken(), now = new Date(), L2 = langOf(lang);
-    sheet().appendRow(newRow({ email: LINE_PREFIX + userId, sections: KEYS.join(','), token, status: 'active', created: now, updated: now, ref: newRef(), line: userId, lang: L2 === 'en' ? 'en' : '' }));
+    sheet().appendRow(newRow({ email: LINE_PREFIX + userId, sections: KEYS.join(','), token, status: 'active', created: now, updated: now, ref: newRef(), line: userId, lang: L2 === 'en' ? 'en' : '', tz, wave: wv === 'asia' ? '' : wv }));
     return { ok: true, created: true, lang: L2, token, msg: LM(L2).created };
   } finally { lock.releaseLock(); }
 }
@@ -357,7 +379,7 @@ function lineAddEmail(token, email, keys) {
 // 號碼本身拿不到 token：還要有網頁手上的 session（隨機 32 碼），所以號碼被看到也沒關係。10 分鐘過期。
 // mode 'subscribe'：從訂閱框拿的號碼，傳過來的人如果還沒訂閱（或停過），順便幫他訂閱。
 // lang 'en'：從英文網站拿的號碼，訂閱的語言是英文、LINE 回覆也用英文
-function loginStart(mode, lang) {
+function loginStart(mode, lang, tz) {
   const cache = CacheService.getScriptCache(), session = newToken();
   let code = '';
   for (let i = 0; i < 20 && !code; i++) {
@@ -369,6 +391,7 @@ function loginStart(mode, lang) {
   cache.put('ls_' + session, 'pending', 600);
   if (mode === 'subscribe') cache.put('lm_' + session, 'subscribe', 600);
   if (langOf(lang) === 'en') cache.put('ll_' + session, 'en', 600);
+  if (cleanTz(tz)) cache.put('lt_' + session, cleanTz(tz), 600);
   return { ok: true, code, session };
 }
 function lineLogin(code, userId) {
@@ -377,6 +400,7 @@ function lineLogin(code, userId) {
   if (!session) return { ok: false, msg: LMSG.zh.expiredNum + '\n' + LMSG.en.expiredNum };
   const subscribe = cache.get('lm_' + session) === 'subscribe';
   const pageLang = cache.get('ll_' + session) === 'en' ? 'en' : 'zh';
+  const pageTz = cache.get('lt_' + session) || '';
   const pick = () => {
     const mine = rows().filter(x => x.line === userId && x.token);
     // 有效的優先、有 Email 的優先
@@ -386,7 +410,7 @@ function lineLogin(code, userId) {
   // 加了好友就是訂閱者：還沒有資料（或從訂閱框來、之前停過）就建立／恢復 LINE 訂閱。
   // 從訂閱框來的，訂閱的語言照那個網站（只用 LINE 的人；有 Email 的人語言在設定頁改）
   if (!r || (subscribe && r.status !== 'active') || (subscribe && isLineOnly(r) && langOf(r.lang) !== pageLang)) {
-    const f = lineFollow(userId, subscribe ? pageLang : '');
+    const f = lineFollow(userId, subscribe ? pageLang : '', subscribe ? pageTz : '');
     joined = !!(f.ok && !f.already);
     r = pick();
   }
@@ -395,6 +419,7 @@ function lineLogin(code, userId) {
   cache.remove('lc_' + code);
   cache.remove('lm_' + session);
   cache.remove('ll_' + session);
+  cache.remove('lt_' + session);
   const lang = langOf(r.lang), T = LM(lang);
   return { ok: true, joined, lang, msg: (joined ? T.joined : '') + T.loggedIn };
 }
@@ -472,6 +497,7 @@ function pageState(p) {
   st.line = !!r.line; st.lineCode = lineCode(r.token); st.lineOnly = isLineOnly(r);
   st.lineName = r.line ? String(r.line_name || '') : ''; st.linePic = r.line ? String(r.line_pic || '') : ''; st.view = viewId(r.token);
   st.lang = langOf(r.lang);
+  st.wave = waveOfRow(r); st.tz = String(r.tz || '');
   if (st.lineOnly) st.email = '';
   return st;
 }
@@ -579,13 +605,15 @@ function sendWelcome(r) {
     if (d < FIRST_ISSUE) break;
     j = issueJson(d, lang);
   }
-  if (!j) return mail(r.email, T.welcomeSubj, note(T.welcomeNoIssue, T.manageBtn, manageUrl(r.token, lang), lang), lang);
-  const m = assemble(j, r.keys, r.token, { intro: esc(T.welcome), lang });
+  if (!j) return mail(r.email, T.welcomeSubj, note(T.welcomeNoIssue.replace('{when}', WHEN[lang][waveOfRow(r)]), T.manageBtn, manageUrl(r.token, lang), lang), lang);
+  const m = assemble(j, r.keys, r.token, { intro: esc(T.welcome.replace('{when}', WHEN[lang][waveOfRow(r)])), lang });
   send(r.email, T.welcomeSubjIssue, m.text, m.html, manageUrl(r.token, lang), lang);
 }
 
 // 以下由網站（site/index.html、site/en/index.html）呼叫。lang：讀者在哪個語言的網站上按的
-function subscribe(email, keys, wish, ref, lang) {
+function subscribe(email, keys, wish, ref, lang, tz) {
+  tz = cleanTz(tz);
+  const wv = waveOf(tz);
   lang = langOf(lang);
   const T = M(lang);
   email = String(email || '').trim().toLowerCase();
@@ -615,11 +643,11 @@ function subscribe(email, keys, wish, ref, lang) {
       // 同一個信箱 10 分鐘內不重寄確認信，避免被拿來洗信
       if (r.status === 'pending' && langOf(r.lang) === lang && new Date() - new Date(r.updated) < 10 * 60e3) return { ok: true, msg: T.sent };
       const token = newToken();
-      update(r, Object.assign({ sections: keys.join(','), token: token, status: 'pending', lang: lang === 'en' ? 'en' : '' }, referredBy && !r.referred_by ? { referred_by: referredBy } : {}));
+      update(r, Object.assign({ sections: keys.join(','), token: token, status: 'pending', lang: lang === 'en' ? 'en' : '', tz, wave: wv === 'asia' ? '' : wv }, referredBy && !r.referred_by ? { referred_by: referredBy } : {}));
       confirm(token);
     } else {
       const token = newToken(), now = new Date();
-      sheet().appendRow(newRow({ email, sections: keys.join(','), token, status: 'pending', created: now, updated: now, ref: newRef(), referred_by: referredBy, lang: lang === 'en' ? 'en' : '' }));
+      sheet().appendRow(newRow({ email, sections: keys.join(','), token, status: 'pending', created: now, updated: now, ref: newRef(), referred_by: referredBy, lang: lang === 'en' ? 'en' : '', tz, wave: wv === 'asia' ? '' : wv }));
       confirm(token);
     }
   } finally { lock.releaseLock(); }
@@ -646,7 +674,7 @@ function sendManageLink(email, pageLang) {
 }
 
 // lang 有傳（'zh' 或 'en'）才改語言；中文網站平常不傳，語言照舊
-function savePrefs(token, keys, wish, lang) {
+function savePrefs(token, keys, wish, lang, wave, tz) {
   const r = findRow('token', token);
   const setLang = lang === 'en' || lang === 'zh' ? lang : '';
   const T = M(setLang || (r && r.lang));
@@ -655,7 +683,10 @@ function savePrefs(token, keys, wish, lang) {
   if (!keys.length) return { ok: false, msg: T.pickOneSave };
   const langChanged = setLang && langOf(r.lang) !== setLang;
   if (setLang) ensureHeader();
-  update(r, Object.assign({ sections: keys.join(','), status: 'active' }, setLang ? { lang: setLang === 'en' ? 'en' : '' } : {}));
+  const setWave = cleanWave(wave), setTz = cleanTz(tz);
+  if (setWave || setTz) ensureHeader();
+  update(r, Object.assign({ sections: keys.join(','), status: 'active' }, setLang ? { lang: setLang === 'en' ? 'en' : '' } : {},
+    setWave ? { wave: setWave === 'asia' ? '' : setWave } : {}, setTz && !r.tz ? { tz: setTz } : {}));
   saveWish(r.email, wish);
   return { ok: true, lang: setLang || langOf(r.lang), msg: (langChanged ? T.savedLang : T.saved) + (String(wish || '').trim() ? T.wishGot : '') };
 }
@@ -691,16 +722,16 @@ function doPost(e) {
     switch (p.api) {
       case 'page': {
         const st = pageState(p);
-        return out({ ok: true, mode: st.mode, token: st.token, email: st.email, keys: st.keys, status: st.status, rating: st.rating, date: st.date, ref: st.ref || '', refCount: st.refCount || 0, line: !!st.line, lineCode: st.lineCode || '', lineOnly: !!st.lineOnly, lineName: st.lineName || '', linePic: st.linePic || '', view: st.view || '', lang: st.lang || '' });
+        return out({ ok: true, mode: st.mode, token: st.token, email: st.email, keys: st.keys, status: st.status, rating: st.rating, date: st.date, ref: st.ref || '', refCount: st.refCount || 0, line: !!st.line, lineCode: st.lineCode || '', lineOnly: !!st.lineOnly, lineName: st.lineName || '', linePic: st.linePic || '', view: st.view || '', lang: st.lang || '', wave: st.wave || 'asia', tz: st.tz || '' });
       }
-      case 'subscribe': return out(subscribe(p.email, p.keys, p.wish, p.ref, p.lang));
+      case 'subscribe': return out(subscribe(p.email, p.keys, p.wish, p.ref, p.lang, p.tz));
       case 'manageLink': return out(sendManageLink(p.email, p.lang));
-      case 'savePrefs': return out(savePrefs(p.token, p.keys, p.wish, p.lang));
+      case 'savePrefs': return out(savePrefs(p.token, p.keys, p.wish, p.lang, p.wave, p.tz));
       case 'unsubscribe': return out(unsubscribe(p.token));
       case 'lineOff': return out(lineOff(p.token));
       case 'lineAddEmail': return out(lineAddEmail(p.token, p.email, p.keys));
       case 'myIssue': return out(myIssue(p.v, p.d));
-      case 'loginStart': return out(loginStart(p.mode, p.lang));
+      case 'loginStart': return out(loginStart(p.mode, p.lang, p.tz));
       case 'loginPoll': return out(loginPoll(p.session));
       case 'comment': return out(saveComment(p.token, p.date, p.text));
       case 'issue': return out(issueData(p.date));
@@ -713,6 +744,8 @@ function doPost(e) {
       case 'lineFollow':
       case 'lineManage':
       case 'lineSetLang':
+      case 'ensureTriggers':
+      case 'waveStatus':
       case 'lineLogin':
       case 'runLog':
       case 'adminOverview':
@@ -739,6 +772,8 @@ function doPost(e) {
           if (p.api === 'adminMenu') return adminMenu();
           if (p.api === 'adminLog') return adminLog(p.who, p.act, p.note);
           if (p.api === 'lineSetLang') return lineSetLang(p.userId, p.lang);
+          if (p.api === 'ensureTriggers') return ensureTriggers();
+          if (p.api === 'waveStatus') return waveStatus();
           if (p.api === 'lineFollow') { const r = lineFollow(p.userId, p.lang); if (r.token) r.manage = manageUrl(r.token); delete r.token; return r; }
           return p.api === 'subscribers' ? apiSubscribers() : apiSent(p);
         })();
@@ -778,7 +813,7 @@ const dayOf = v => { if (!v) return ''; const d = v instanceof Date ? v : new Da
 function adminRow(r) {
   return { id: viewId(r.token), email: isLineOnly(r) ? '' : String(r.email), lineName: String(r.line_name || ''), linePic: String(r.line_pic || ''),
     channel: channelOf(r), status: String(r.status || ''), keys: r.keys, created: dayOf(r.created), updated: dayOf(r.updated),
-    lastSent: r.last_sent ? cellDate(r.last_sent) : '', referredBy: String(r.referred_by || ''), ref: String(r.ref || ''), lang: langOf(r.lang) };
+    lastSent: r.last_sent ? cellDate(r.last_sent) : '', referredBy: String(r.referred_by || ''), ref: String(r.ref || ''), lang: langOf(r.lang), wave: waveOfRow(r) };
 }
 function adminFind(id) {
   if (!/^[0-9a-f]{16}$/.test(String(id || ''))) return null;
@@ -935,7 +970,7 @@ function adminLog(who, act, note) {
 
 function apiSubscribers() {
   return { ok: true, subscribers: rows().filter(r => r.status === 'active').map(r => ({
-    email: String(r.email).trim().toLowerCase(), keys: r.keys, token: r.token, last_sent: r.last_sent ? cellDate(r.last_sent) : '', ref: refOf(r), line: String(r.line || ''), lang: String(r.lang || '') })) };
+    email: String(r.email).trim().toLowerCase(), keys: r.keys, token: r.token, last_sent: r.last_sent ? cellDate(r.last_sent) : '', ref: refOf(r), line: String(r.line || ''), lang: String(r.lang || ''), wave: waveOfRow(r) })) };
 }
 
 function apiSent(p) {
@@ -953,6 +988,43 @@ function apiSent(p) {
     });
     return { ok: true, updated: n };
   } finally { lock.releaseLock(); }
+}
+
+// ===== 分時段寄送：歐洲、美洲 =====
+// 每小時跑一次 waveTick：倫敦、紐約當地 7–10 點之間，今天的那一波還沒觸發，就請網站（functions/mail/wave.js）觸發寄信 Action。
+// 為什麼不用 GitHub 排程：GitHub 的排程常晚 3 小時；Apps Script 的觸發器準時。亞洲那一波照舊：routine 推上來就寄。
+// 觸發器由部署的 Action 呼叫 ensureTriggers 建立（.github/workflows/apps-script.yml），不用手動。
+function ensureTriggers() {
+  const has = ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'waveTick');
+  if (!has) ScriptApp.newTrigger('waveTick').timeBased().everyHours(1).create();
+  return { ok: true, created: !has };
+}
+function waveTick() {
+  const d = today();
+  if (Utilities.formatDate(new Date(), TZ, 'u') === '6') return; // 週六休刊
+  const P = props(), key = P.getProperty('SEND_API_KEY');
+  if (!key) return;
+  // 只留今天的紀錄
+  Object.keys(P.getProperties()).filter(k => k.indexOf('wave_') === 0 && k.slice(-10) !== d).forEach(k => P.deleteProperty(k));
+  let all = null;
+  Object.keys(WAVE_AT).forEach(w => {
+    const h = Number(Utilities.formatDate(new Date(), WAVE_AT[w], 'H'));
+    if (h < 7 || h > 10) return;
+    const k = 'wave_' + w + '_' + d;
+    if (P.getProperty(k)) return;
+    all = all || rows();
+    if (!all.some(r => r.status === 'active' && waveOfRow(r) === w)) { P.setProperty(k, 'none'); return; }
+    const res = UrlFetchApp.fetch(PUBLIC_URL + '/mail/wave', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, wave: w, date: d }), muteHttpExceptions: true });
+    if (res.getResponseCode() === 200) P.setProperty(k, new Date().toISOString());
+    else console.error('觸發 ' + w + ' 寄信失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
+  });
+}
+// 後台／檢查用：觸發器在不在、今天各波觸發了沒、各時段有幾位讀者
+function waveStatus() {
+  const P = props(), d = today(), count = {};
+  rows().filter(r => r.status === 'active').forEach(r => { const w = waveOfRow(r); count[w] = (count[w] || 0) + 1; });
+  return { ok: true, trigger: ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'waveTick'),
+    today: d, europe: P.getProperty('wave_europe_' + d) || '', americas: P.getProperty('wave_americas_' + d) || '', readers: count };
 }
 
 // ===== 每天寄信（手動備案；平常由 GitHub Actions 寄） =====

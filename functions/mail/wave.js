@@ -1,0 +1,26 @@
+// 分時段寄送：https://fiveminute-5hu.pages.dev/mail/wave（Cloudflare Pages Function）
+// Apps Script 的 waveTick（每小時一次）在倫敦、紐約當地早上 7 點呼叫這裡，這裡再觸發 .github/workflows/mail.yml（wave=europe／americas）。
+// 為什麼繞這一圈：GitHub 的排程常晚 3 小時，Apps Script 的觸發器準時；能觸發 Action 的權杖（MAIL_DISPATCH_TOKEN）已經放在 Pages，
+// 不用再把 GitHub 權杖放進 Apps Script。用 SEND_API_KEY 驗證是 Apps Script 呼叫的。
+// 需要的 Pages secrets（site.yml 寫入）：SEND_API_KEY、MAIL_DISPATCH_TOKEN
+const REPO = 'Shawn0604/podcast-collection';
+const json = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json' } });
+
+export async function onRequestPost({ request, env }) {
+  let b = {};
+  try { b = await request.json(); } catch (e) { return json({ ok: false, error: 'bad json' }, 400); }
+  if (!env.SEND_API_KEY || b.key !== env.SEND_API_KEY) return json({ ok: false, error: 'unauthorized' }, 401);
+  if (b.wave !== 'europe' && b.wave !== 'americas') return json({ ok: false, error: 'bad wave' }, 400);
+  if (!env.MAIL_DISPATCH_TOKEN) return json({ ok: false, error: 'no MAIL_DISPATCH_TOKEN' }, 500);
+  const r = await fetch('https://api.github.com/repos/' + REPO + '/actions/workflows/mail.yml/dispatches', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + env.MAIL_DISPATCH_TOKEN, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'fiveminute-wave', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ref: 'main', inputs: { mode: 'live', wave: b.wave } }),
+  });
+  if (!r.ok) return json({ ok: false, error: 'GitHub ' + r.status + ' ' + (await r.text()).slice(0, 200) }, 502);
+  return json({ ok: true, wave: b.wave });
+}
+
+export async function onRequestGet() {
+  return new Response('mail wave', { status: 200 });
+}
