@@ -40,6 +40,7 @@
 | 31 | 網站說的和產品做的一致：首頁不寫固定則數（「十餘則」），閱讀時間一律寫五分鐘內；單期網頁和 PDF 用同一套版面（`tool/pdf_layout.js`）；首頁預覽、分享預覽只放給讀者看的內容，`summary.json` 的 notes、dropped 與沒查證的說法不上網站 | check_digest ERROR（headline）＋build_site |
 | 32 | 一個頁面只有一個網址：不存在的網址回 404（`404.html`）、www 轉到正式網址、每頁有 canonical；新增用路徑的頁面（像 `/about/`）時，`tool/build_site.js` 要做出它自己的檔案，並加進 `site/index.html` 路由的已知路徑 | build_site |
 | 33 | 首頁只講核心日報：追蹤項目（Podcast、YouTube、球隊、主題）收成一個「訂閱後可另外追蹤（選用）」入口；`/method/`（英文 `/en/?method`）公開挑選與查證原則，prompt 的規則改了這頁要一起改；登入讀者的個人版和共用版用同一套版面，只留他勾的區塊 | 人工（截圖） |
+| 34 | 網站只用不放 Cookie 的流量統計（Cloudflare Web Analytics，在 Pages 專案設定開啟，部署時自動加上）；隱私權頁寫明統計什麼、不統計什麼；要加任何其他統計或追蹤工具，先改隱私權頁並問過使用者 | 人工 |
 
 新增規則時：把使用者的話寫進這張表；能自動檢查的就加進 `tool/check_digest.js`，讓 routine 不能推出違規的一期。
 
