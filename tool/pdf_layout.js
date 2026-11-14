@@ -24,7 +24,7 @@ const T = {
     name: 'FiveMinute Daily', theme: "Today's story", themeWeek: 'This week', meta: (n, m) => n + ' items · about ' + m + ' min',
     date: d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }),
     src: 'Source', asof: 'as of', stale: 'older', also: 'Same story, go deeper', listen: 'Listen', read: 'Read original',
-    report: 'Media report · not officially confirmed', unver: 'Contains an unverified claim', unverRe: /(unverified|not (yet )?(been )?(verified|confirmed)|could(n't| not) (verify|confirm))/i, primary: 'Primary source', relay: 'Secondhand', pub: 'published',
+    report: 'Media report · not officially confirmed', unver: 'Contains an unverified claim', unverRe: /(unverified|not (yet )?(been )?(verified|confirmed)|could(n't| not) (verify|confirm))/i, primary: 'Primary source', relay: 'Secondhand', pub: 'published',
     how: 'How to read this brief',
     howBody: 'Plain statements are verified facts. "X reports" marks a media report not yet officially confirmed. "May", "could" and "X expects" mark inference. Market figures are FRED closing values; each row shows its data date.',
     disclaimer: 'For information only, not investment advice. Summaries follow each source; see the original for details.', foot: d => 'FiveMinute Daily　' + d,
