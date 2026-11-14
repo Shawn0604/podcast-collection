@@ -496,12 +496,12 @@ const WEEK_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MARK = '<svg class="mark" viewBox="0 0 81.4 86.9" aria-hidden="true"><g transform="translate(-10.10 -4.50)"><path transform="translate(11.75 86) scale(0.1 -0.1)" d="M269 -14Q183 -14 128.0 9.5Q73 33 47.5 79.0Q22 125 24 190L176 204Q176 163 201.0 140.5Q226 118 272 118Q324 118 348.0 147.0Q372 176 372 228Q372 256 366.0 277.0Q360 298 349.0 312.5Q338 327 322.0 334.0Q306 341 285 341Q270 341 256.0 337.0Q242 333 231.0 325.0Q220 317 212.0 305.0Q204 293 200 277H36L68 661H512V527H204L186 322H190Q201 380 240.0 415.5Q279 451 349 451Q412 451 454.5 422.5Q497 394 518.5 343.0Q540 292 540 224Q540 144 509.0 91.0Q478 38 417.5 12.0Q357 -14 269 -14Z" fill="#FFFFFF"/><path d="M82 14 L72 40" fill="none" stroke="#C6F432" stroke-width="11" stroke-linecap="round"/></g></svg>';
 const FOOT = '<footer class="slab">' + MARK + L(
-  '<div class="links"><a href="/">訂閱</a><a href="/?archive">往期內容</a><a href="/?me">我的訂閱</a><a href="/about/">關於</a><a href="/method/">編輯原則</a><a href="/privacy/">隱私權</a><a href="/en/" hreflang="en" lang="en">English</a><a href="mailto:fiveminute.brief@gmail.com">聯絡我們</a></div>'
+  '<div class="links"><a href="/">訂閱</a><a href="/?archive">往期內容</a><a href="/?me">我的訂閱</a><a href="/about/">關於</a><a href="/method/">編輯原則</a><a href="/privacy/">隱私權</a><a href="/en/" hreflang="en" lang="en">English</a><a href="mailto:brief@fiveminute.today">聯絡我們</a></div>'
   + '<p>完全免費，內容僅為資訊整理，不構成投資建議；如需修改或取消訂閱，請點右上角「登入」或信件最下方的連結<br>'
-  + '我們只保存你的 Email 或 LINE 帳號（名稱、大頭貼）、選擇的區塊與評分，絕不提供給第三方；如需刪除資料，請來信 fiveminute.brief@gmail.com</p></footer>',
-  '<div class="links"><a href="/en/">Subscribe</a><a href="/en/issues/">Past issues</a><a href="/en/?me">My subscription</a><a href="/en/?about">About</a><a href="/en/?method">How we work</a><a href="/en/?privacy">Privacy</a><a href="/" hreflang="zh-Hant" lang="zh-Hant">中文</a><a href="mailto:fiveminute.brief@gmail.com">Contact</a></div>'
+  + '我們只保存你的 Email 或 LINE 帳號（名稱、大頭貼）、選擇的區塊與評分，絕不提供給第三方；如需刪除資料，請來信 brief@fiveminute.today</p></footer>',
+  '<div class="links"><a href="/en/">Subscribe</a><a href="/en/issues/">Past issues</a><a href="/en/?me">My subscription</a><a href="/en/?about">About</a><a href="/en/?method">How we work</a><a href="/en/?privacy">Privacy</a><a href="/" hreflang="zh-Hant" lang="zh-Hant">中文</a><a href="mailto:brief@fiveminute.today">Contact</a></div>'
   + '<p>Free. For information only, not investment advice. To change or cancel your subscription, press "Sign in" at the top, or use the link at the bottom of any email.<br>'
-  + 'We only keep your email or LINE account (name, picture), the sections you pick and your ratings, and never share them. To have your data deleted, write to fiveminute.brief@gmail.com.</p></footer>');
+  + 'We only keep your email or LINE account (name, picture), the sections you pick and your ratings, and never share them. To have your data deleted, write to brief@fiveminute.today.</p></footer>');
 const ICON = {
   check: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M8 12.5l3 3 5-6"/></svg>',
   mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4 7.5l8 6 8-6"/></svg>',
@@ -1296,9 +1296,9 @@ function renderCheckEmail(email, keys) {
     + (h ? '<a class="btn lime" href="' + h.url + '" target="_blank" rel="noopener">' + L('開啟 ' + h.name + ' →', 'Open ' + h.name + ' →') + '</a>' : '')
     + '</div>'
     + '<div class="glass faq rise d1" style="margin-top:16px">'
-    + '<details open><summary>' + L('找不到確認信？', 'Cannot find it?') + '</summary><p>' + L((gmail ? '請檢查「促銷內容」分頁與垃圾郵件，' : '請檢查垃圾郵件，') + '寄件人為 fiveminute.brief@gmail.com，主旨為「請確認訂閱早上五分鐘」',
-      (gmail ? 'Look in the Promotions tab and in spam. ' : 'Look in your spam folder. ') + 'It comes from fiveminute.brief@gmail.com with the subject "Please confirm your FiveMinute Daily subscription".') + '</p></details>'
-    + '<details><summary>' + L('如何避免信件被歸為垃圾郵件？', 'How do I keep it out of spam?') + '</summary><p>' + L('將 fiveminute.brief@gmail.com 加入聯絡人' + (gmail ? '；若信件出現在「促銷內容」，將它拖曳到「主要」分頁，Gmail 會記住' : ''), 'Add fiveminute.brief@gmail.com to your contacts.' + (gmail ? ' If it lands in Promotions, drag it to Primary and Gmail will remember.' : '')) + '</p></details>'
+    + '<details open><summary>' + L('找不到確認信？', 'Cannot find it?') + '</summary><p>' + L((gmail ? '請檢查「促銷內容」分頁與垃圾郵件，' : '請檢查垃圾郵件，') + '寄件人為 brief@fiveminute.today，主旨為「請確認訂閱早上五分鐘」',
+      (gmail ? 'Look in the Promotions tab and in spam. ' : 'Look in your spam folder. ') + 'It comes from brief@fiveminute.today with the subject "Please confirm your FiveMinute Daily subscription".') + '</p></details>'
+    + '<details><summary>' + L('如何避免信件被歸為垃圾郵件？', 'How do I keep it out of spam?') + '</summary><p>' + L('將 brief@fiveminute.today 加入聯絡人' + (gmail ? '；若信件出現在「促銷內容」，將它拖曳到「主要」分頁，Gmail 會記住' : ''), 'Add brief@fiveminute.today to your contacts.' + (gmail ? ' If it lands in Promotions, drag it to Primary and Gmail will remember.' : '')) + '</p></details>'
     + '<details><summary>' + L('仍未收到？', 'Still nothing?') + '</summary><p>' + L('可以重新寄送（10 分鐘內僅寄送一次），或回首頁確認 Email 是否正確', 'Send it again (at most one email every 10 minutes), or go back and check the address.') + '</p>'
     + '<div class="row" style="margin:0 0 16px"><button class="btn primary small" id="resend">' + L('重新寄送', 'Send again') + '</button><a class="btn ghost small" href="' + HOME + '">' + L('重新填寫', 'Start over') + '</a></div><div class="msg" id="msg"></div></details>'
     + '</div></div>' + FOOT;
@@ -1313,7 +1313,7 @@ function prose(title, lead, parts) {
     + parts.map(x => '<div style="padding:14px 22px;border-top:1px solid var(--hair)"><h3 style="font-size:19px;margin:6px 0 8px">' + x[0] + '</h3><p style="margin:0 0 8px;color:var(--ink2)">' + x[1] + '</p></div>').join('')
     + '</div></div>';
 }
-const MAILTO = '<a href="mailto:fiveminute.brief@gmail.com">fiveminute.brief@gmail.com</a>';
+const MAILTO = '<a href="mailto:brief@fiveminute.today">brief@fiveminute.today</a>';
 function renderAbout() {
   document.title = L('關於｜早上五分鐘', 'About | FiveMinute Daily');
   view.innerHTML = (EN
@@ -1355,13 +1355,13 @@ function renderPrivacy() {
     ? prose('Privacy', 'Last updated November 15, 2026', [
       ['What we keep', 'Your email address, the sections you pick, your language, when you subscribed, any suggestions you send, and your ratings and comments. If you came through a friend\'s referral link, we note which link (only to count referrals). Once you sign in, your browser keeps a code so the site recognizes you; "Sign out" clears it.'],
       ['If you use LINE', 'We keep the user ID LINE gives us (a code) and your LINE display name and picture URL (only to show "this is your account" on the website). We cannot see your phone number or chats.'],
-      ['Where it is stored', 'In a Google Sheet. Daily emails are sent by Brevo from brief@fiveminute.today (confirmation emails by Gmail), LINE messages by our LINE official account, and the website runs on Cloudflare. These services handle data under their own terms. Brevo counts clicks on links in the email; we use this only to learn which stories are useful, never for ads, and never share it.'],
+      ['Where it is stored', 'In a Google Sheet. Daily emails are sent by Brevo from brief@fiveminute.today (confirmation emails too; if Brevo fails they go out through Gmail instead), LINE messages by our LINE official account, and the website runs on Cloudflare. These services handle data under their own terms. Brevo counts clicks on links in the email; we use this only to learn which stories are useful, never for ads, and never share it.'],
       ['Website statistics', 'We use Cloudflare Web Analytics to count visits: which pages are opened, where visitors came from, and the type of browser and country. It sets no cookies, does not identify you or follow you across sites, and is not linked to your email or LINE account. We use it only to see which pages work and which do not.'],
       ['What we never do', 'We do not sell, rent or share your data. The site has no ads, no advertising trackers and no cookies that follow you.'],
       ['Unsubscribe or delete', 'Every email has an unsubscribe link. To have your data deleted completely, write to ' + MAILTO + '; we delete it within 7 days and reply to confirm.']])
     : prose('隱私權', '最後更新：2026 年 11 月 15 日', [
       ['我們保存的資料', '你的 Email、選擇的區塊、訂閱語言、訂閱狀態與時間、你填寫的內容建議，以及評分與意見；若透過朋友的推薦連結訂閱，也會記錄推薦來源（僅用於計算推薦人數）<br><br>使用 LINE 時，我們會保存 LINE 提供的使用者 ID，以及你的 LINE 顯示名稱與大頭貼網址（僅用於在網站上顯示你的帳號），無法取得你的電話或聊天內容<br><br>登入後，瀏覽器會保存一組代碼讓網站記住你，按「登出」即會清除'],
-      ['資料存放位置', '資料存放於 Google 試算表，每日信件由 Brevo 以 brief@fiveminute.today 寄出（確認信等由 Gmail 寄出），LINE 通知由 LINE 官方帳號傳送，網站架設於 Cloudflare，上述服務依其各自的規範處理資料；Brevo 會統計信中連結的點擊次數，我們只用來了解哪些內容對讀者有用，不用於廣告，也不提供給他人'],
+      ['資料存放位置', '資料存放於 Google 試算表，每日信件由 Brevo 以 brief@fiveminute.today 寄出（確認信也是；Brevo 無法寄出時改由 Gmail 寄送），LINE 通知由 LINE 官方帳號傳送，網站架設於 Cloudflare，上述服務依其各自的規範處理資料；Brevo 會統計信中連結的點擊次數，我們只用來了解哪些內容對讀者有用，不用於廣告，也不提供給他人'],
       ['網站流量統計', '網站使用 Cloudflare Web Analytics 統計瀏覽次數：哪些頁面被開啟、訪客從哪裡連過來、瀏覽器類型與所在國家；它不使用 Cookie，不會辨識你是誰，也不會跨網站追蹤，統計結果不會與你的 Email 或 LINE 帳號連結，僅用於了解哪些頁面需要改善'],
       ['我們不會做的事', '不販售、不出租、不提供給任何第三方；網站沒有廣告，沒有廣告追蹤程式，也不使用追蹤你的 Cookie'],
       ['取消訂閱與刪除資料', '每封信最下方都有「取消訂閱」；LINE 通知可在「訂閱設定」頁關閉，或在 LINE 傳送「取消」、封鎖官方帳號；如需完全刪除資料，請來信 ' + MAILTO + '，我們會在 7 天內刪除並回覆確認']])) + FOOT;
