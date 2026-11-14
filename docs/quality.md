@@ -39,6 +39,7 @@
 | 30 | PDF 是一份刊物，不是把 Email 印出來：首頁＝今日主題＋3 件事＋市場數字（每列有資料日，較舊的標出來）；每則標來源、發布日、「媒體報導・官方未證實」；同一事件的 Podcast 併在新聞下面；標題不下過頭的結論；全信五分鐘讀得完（約 2,000 字）；維持手機尺寸 | check_digest WARN＋人工（PDF 逐頁看） |
 | 31 | 網站說的和產品做的一致：首頁不寫固定則數（「十餘則」），閱讀時間一律寫五分鐘內；單期網頁和 PDF 用同一套版面（`tool/pdf_layout.js`）；首頁預覽、分享預覽只放給讀者看的內容，`summary.json` 的 notes、dropped 與沒查證的說法不上網站 | check_digest ERROR（headline）＋build_site |
 | 32 | 一個頁面只有一個網址：不存在的網址回 404（`404.html`）、www 轉到正式網址、每頁有 canonical；新增用路徑的頁面（像 `/about/`）時，`tool/build_site.js` 要做出它自己的檔案，並加進 `site/index.html` 路由的已知路徑 | build_site |
+| 33 | 首頁只講核心日報：追蹤項目（Podcast、YouTube、球隊、主題）收成一個「訂閱後可另外追蹤（選用）」入口；`/method/`（英文 `/en/?method`）公開挑選與查證原則，prompt 的規則改了這頁要一起改；登入讀者的個人版和共用版用同一套版面，只留他勾的區塊 | 人工（截圖） |
 
 新增規則時：把使用者的話寫進這張表；能自動檢查的就加進 `tool/check_digest.js`，讓 routine 不能推出違規的一期。
 

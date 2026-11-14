@@ -461,8 +461,8 @@ navMe();
 (function langLink() {
   const iss = window.__ISSUE, pth = location.pathname.replace(/\/+$/, '');
   const other = EN
-    ? (iss && iss.zh ? '/issues/' + iss.date + '/' : q.has('privacy') ? '/privacy' : q.has('about') ? '/about' : '/')
-    : (iss && iss.en ? '/en/issues/' + iss.date + '/' : pth === '/privacy' ? '/en/?privacy' : pth === '/about' ? '/en/?about' : '/en/');
+    ? (iss && iss.zh ? '/issues/' + iss.date + '/' : q.has('privacy') ? '/privacy/' : q.has('about') ? '/about/' : q.has('method') ? '/method/' : '/')
+    : (iss && iss.en ? '/en/issues/' + iss.date + '/' : pth === '/privacy' ? '/en/?privacy' : pth === '/about' ? '/en/?about' : pth === '/method' ? '/en/?method' : '/en/');
   document.getElementById('navlang').href = other;
   const h = document.getElementById('langhint');
   document.getElementById('langhintgo').href = other;
@@ -496,10 +496,10 @@ const WEEK_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MARK = '<svg class="mark" viewBox="0 0 81.4 86.9" aria-hidden="true"><g transform="translate(-10.10 -4.50)"><path transform="translate(11.75 86) scale(0.1 -0.1)" d="M269 -14Q183 -14 128.0 9.5Q73 33 47.5 79.0Q22 125 24 190L176 204Q176 163 201.0 140.5Q226 118 272 118Q324 118 348.0 147.0Q372 176 372 228Q372 256 366.0 277.0Q360 298 349.0 312.5Q338 327 322.0 334.0Q306 341 285 341Q270 341 256.0 337.0Q242 333 231.0 325.0Q220 317 212.0 305.0Q204 293 200 277H36L68 661H512V527H204L186 322H190Q201 380 240.0 415.5Q279 451 349 451Q412 451 454.5 422.5Q497 394 518.5 343.0Q540 292 540 224Q540 144 509.0 91.0Q478 38 417.5 12.0Q357 -14 269 -14Z" fill="#FFFFFF"/><path d="M82 14 L72 40" fill="none" stroke="#C6F432" stroke-width="11" stroke-linecap="round"/></g></svg>';
 const FOOT = '<footer class="slab">' + MARK + L(
-  '<div class="links"><a href="/">訂閱</a><a href="/?archive">往期內容</a><a href="/?me">我的訂閱</a><a href="/about">關於</a><a href="/privacy">隱私權</a><a href="/en/" hreflang="en" lang="en">English</a><a href="mailto:fiveminute.brief@gmail.com">聯絡我們</a></div>'
+  '<div class="links"><a href="/">訂閱</a><a href="/?archive">往期內容</a><a href="/?me">我的訂閱</a><a href="/about/">關於</a><a href="/method/">編輯原則</a><a href="/privacy/">隱私權</a><a href="/en/" hreflang="en" lang="en">English</a><a href="mailto:fiveminute.brief@gmail.com">聯絡我們</a></div>'
   + '<p>完全免費，內容僅為資訊整理，不構成投資建議；如需修改或取消訂閱，請點右上角「登入」或信件最下方的連結<br>'
   + '我們只保存你的 Email 或 LINE 帳號（名稱、大頭貼）、選擇的區塊與評分，絕不提供給第三方；如需刪除資料，請來信 fiveminute.brief@gmail.com</p></footer>',
-  '<div class="links"><a href="/en/">Subscribe</a><a href="/en/issues/">Past issues</a><a href="/en/?me">My subscription</a><a href="/en/?about">About</a><a href="/en/?privacy">Privacy</a><a href="/" hreflang="zh-Hant" lang="zh-Hant">中文</a><a href="mailto:fiveminute.brief@gmail.com">Contact</a></div>'
+  '<div class="links"><a href="/en/">Subscribe</a><a href="/en/issues/">Past issues</a><a href="/en/?me">My subscription</a><a href="/en/?about">About</a><a href="/en/?method">How we work</a><a href="/en/?privacy">Privacy</a><a href="/" hreflang="zh-Hant" lang="zh-Hant">中文</a><a href="mailto:fiveminute.brief@gmail.com">Contact</a></div>'
   + '<p>Free. For information only, not investment advice. To change or cancel your subscription, press "Sign in" at the top, or use the link at the bottom of any email.<br>'
   + 'We only keep your email or LINE account (name, picture), the sections you pick and your ratings, and never share them. To have your data deleted, write to fiveminute.brief@gmail.com.</p></footer>');
 const ICON = {
@@ -580,7 +580,16 @@ function renderGroups(menu, keys) {
 
 // 首頁的菜單：只是給人看有哪些（訂閱後到設定頁勾）。每天精選標「預設」，其他分類收合
 function catalog(menu) {
-  return menu.groups.map(g => {
+  const follow = menu.groups.filter(g => g.id !== 'core');
+  const total = follow.reduce((n, g) => n + g.items.length, 0);
+  const one = g => groupHTML(g);
+  // 追蹤項目（Podcast、YouTube、球隊、主題）是訂閱後的選用功能：首頁收成一個入口，不和每日精選並列
+  return menu.groups.filter(g => g.id === 'core').map(one).join('')
+    + (follow.length ? '<details class="grp"><summary><div class="grp-h"><b>' + L('訂閱後可另外追蹤（選用）', 'Optional: things you can follow') + '</b><span class="count">' + L(total + ' 個項目', total + ' items') + '</span><span>'
+      + esc(follow.map(lbl).join(L('、', ', '))) + '</span></div></summary>' + follow.map(one).join('') + '</details>' : '');
+}
+function groupHTML(g) {
+  {
     if (g.id === 'core') return '<div class="grp"><div class="grp-h"><b>' + esc(lbl(g)) + '</b><span>' + esc(dsc(g)) + '</span></div>'
       + '<div class="fixed"><span class="badge">' + L('必收', 'Always') + '</span><div>' + L('<b>今天要記住的 3 件事</b>　每期開頭先整理最重要的三件事', '<b>3 things to know today</b> · every issue opens with the three most important points') + '</div></div>'
       + '<div class="tiles">' + g.items.map(it => '<div class="opt ro"><div><b>' + esc(lbl(it)) + '</b><span>' + esc(dsc(it)) + '</span></div><span class="inc">' + L('預設訂閱', 'On by default') + '</span></div>').join('') + '</div></div>';
@@ -589,7 +598,7 @@ function catalog(menu) {
       + (chip ? '<div class="chips">' + g.items.map(it => '<span class="chip ro">' + esc(lbl(it)) + '</span>').join('') + '</div>'
         : '<div class="tiles">' + g.items.map(it => '<div class="opt ro"><div><b>' + esc(lbl(it)) + '</b><span>' + esc(dsc(it)) + '</span></div></div>').join('') + '</div>')
       + '</details>';
-  }).join('');
+  }
 }
 function bindPicker(onChange) {
   window.__pickDirty = false;
@@ -780,13 +789,13 @@ async function renderHome() {
       + '<div class="glass step"><div class="ic">' + ICON.sliders + '</div><b>只挑重要的，不湊數</b><span>沒有固定則數；某個主題當天沒有夠重要的消息，會直接告訴你，不以次要新聞填滿</span></div>'
       + '<div class="glass step"><div class="ic">' + ICON.eye + '</div><b>說明原因與影響</b><span>每則除了發生什麼，也寫出為什麼重要，以及對你的投資、匯率、工作或生活可能的影響</span></div>'
       + '<div class="glass step"><div class="ic">' + ICON.chat + '</div><b>來源查證，白話說明</b><span>每則附原文連結；媒體報導與官方證實分開標示，專業術語轉換成一般說法，不需財經背景</span></div>'
-      + '</div></section>',
+      + '</div><p style="text-align:center;margin:18px 0 0"><a class="btn ghost small" href="/method/">我們怎麼挑新聞、怎麼查證 →</a></p></section>',
       '<section id="why"><div class="sec-h"><h2>Why read it?</h2><p>Less information, more understanding.</p></div>'
       + '<div class="steps">'
       + '<div class="glass step"><div class="ic">' + ICON.sliders + '</div><b>Only what matters, no filler</b><span>There is no story quota. When a topic has nothing important enough that day, we say so instead of padding it.</span></div>'
       + '<div class="glass step"><div class="ic">' + ICON.eye + '</div><b>Why it matters, and to whom</b><span>Each story says what happened, why it matters, and what it could mean for your investments, exchange rates, work or daily life.</span></div>'
       + '<div class="glass step"><div class="ic">' + ICON.chat + '</div><b>Checked sources, Taiwan up close</b><span>Every story links to its source, and media reports are marked apart from confirmed facts. TSMC and Taiwan\'s chip supply chain, in plain English.</span></div>'
-      + '</div></section>')
+      + '</div><p style="text-align:center;margin:18px 0 0"><a class="btn ghost small" href="/en/?method">How we pick and check stories →</a></p></section>')
 
     + L('<section id="how"><div class="sec-h"><h2>訂閱方式</h2><p>不需下載 App，也不需註冊帳號</p></div>'
       + '<div class="steps">'
@@ -802,8 +811,8 @@ async function renderHome() {
       + '</div></section>')
 
     + '<section id="pick"><div class="sec-h"><h2>' + L('內容項目', 'What is on the menu') + '</h2><p>'
-    + L('訂閱後再選擇：預設接收「每日精選」全部內容，之後可在設定頁增減區塊，追蹤節目、頻道與球隊；Email 與 LINE 內容相同',
-      'You choose after subscribing: you start with all the daily picks, then add or drop sections and follow shows and teams from your settings page. Email and LINE get the same content.') + '</p></div>'
+    + L('預設接收「每日精選」全部內容，訂閱後可在設定頁增減區塊；Email 與 LINE 內容相同',
+      'You start with all the daily picks and can add or drop sections from your settings page after subscribing. Email and LINE get the same content.') + '</p></div>'
     + '<div class="narrow"><div class="glass picker">' + catalog(menu)
     + '<div class="finish center"><button class="btn primary" data-totop>' + L('免費訂閱 ↑', 'Subscribe free ↑') + '</button>'
     + '<p class="muted" style="margin:10px 0 0;font-size:14px">' + L('完成訂閱後會開啟設定頁，可依上方項目選擇；清單中沒有你想看的，也可以在設定頁告訴我們', 'Your settings page opens once you subscribe. Missing something? Tell us there.') + '</p></div>'
@@ -1179,6 +1188,33 @@ async function showIssue(d) {
 
 // r.html 和信件內容相同（只有 core 區塊）
 // nav：靜態頁才有 { newer, older, pdf }（tool/build_site.js 放的）：newer/older 各是 { date, title } 或 null，pdf 是手機尺寸 PDF 的網址或空字串
+// 個人版：寄信時存的是 Email 的版面。網頁上改用和共用版一樣的新版面，只留他勾選的區塊，再加上「你追蹤的更新」。
+// 做不到（舊期數沒有新版面、格式認不得）就回傳 false，照舊顯示 Email 的版面。
+function personalize(paper, html) {
+  const fmx = paper.querySelector('.fmx');
+  if (!fmx || !fmx.querySelector('.sec[data-t]')) return false;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html;
+  const heads = [...tmp.querySelectorAll('div')].filter(e => /border-bottom:\s*2px solid/.test(e.getAttribute('style') || ''));
+  const titles = heads.map(e => e.textContent.trim());
+  if (!titles.length) return false;
+  const cut = el => { const out = [el]; for (let n = el.nextElementSibling; n && !n.matches('.sec, .how') && !n.querySelector('.sec, .how'); n = n.nextElementSibling) out.push(n); return out; };
+  const mine = [...fmx.querySelectorAll('.sec[data-t]')];
+  if (!mine.some(s => titles.includes(s.dataset.t))) return false;
+  mine.filter(s => !titles.includes(s.dataset.t)).forEach(s => cut(s).forEach(e => e.remove()));
+  // 你追蹤的更新：Email 裡在 3 件事後面，網頁也放在同一個位置
+  const fh = heads.find(e => /^(你追蹤的更新|What you follow)$/.test(e.textContent.trim()));
+  const take = fmx.querySelector('.take');
+  if (fh && take) {
+    const body = [];
+    for (let n = fh.nextElementSibling; n && !heads.includes(n); n = n.nextElementSibling) { if (/border-top:\s*1px solid/.test(n.getAttribute('style') || '')) break; body.push(n.outerHTML); }
+    take.insertAdjacentHTML('afterend', '<div class="sec" style="margin-top:16px"><i>' + L('追蹤', 'FOLLOW') + '</i><b>' + esc(fh.textContent.trim()) + '</b></div><div class="raw">' + body.join('') + '</div>');
+  }
+  let no = 0;
+  fmx.querySelectorAll('.sec[data-t] i').forEach(i => { if (/^\d+$/.test(i.textContent)) i.textContent = String(++no).padStart(2, '0'); });
+  return true;
+}
+
 async function showMine(d, v) {
   const base = window.__ISSUE;
   if (base) renderIssue(base.title, base.html, base);
@@ -1188,8 +1224,8 @@ async function showMine(d, v) {
   const otherLang = r.ok && r.html && (EN ? /今天要記住的 3 件事/.test(r.html) : /3 things to know today/.test(r.html));
   if (!r.ok || !r.html || otherLang) { if (!base) showIssue(d); return; }
   if (!base) renderIssue(NAME + ' ' + d, r.html, null);
-  else document.querySelector('.paper').innerHTML = r.html;
-  document.querySelector('.paper').insertAdjacentHTML('beforebegin', '<p class="muted" style="margin:0 6px 10px;font-size:14px">' + L('此版本依你的設定編排，與你收到的 Email 相同', 'This is your version, with the sections you picked, same as your email.') + '</p>');
+  else if (!personalize(document.querySelector('.paper'), r.html)) document.querySelector('.paper').innerHTML = r.html;
+  document.querySelector('.paper').insertAdjacentHTML('beforebegin', '<p class="muted" style="margin:0 6px 10px;font-size:14px">' + L('此版本依你的設定編排，內容與你收到的 Email 相同', 'This is your version, with the sections you picked. Same content as your email.') + '</p>');
   // PDF 是大家共用的「每日精選」版（方便轉給家人），講清楚，免得以為和上面一樣
   const pdf = document.querySelector('.reader-bar a[download]');
   if (pdf) pdf.textContent = L('下載 PDF（每日精選）', 'Download PDF (daily picks)');
@@ -1293,6 +1329,26 @@ function renderAbout() {
       ['注意事項', 'AI 整理仍可能出錯，重要資訊請以原文為準；本服務僅整理資訊，不構成投資建議'],
       ['關於我們', '這是個人經營的獨立專案，並非媒體公司；如有問題、建議或發現錯誤，歡迎來信 ' + MAILTO]])) + FOOT;
 }
+function renderMethod() {
+  document.title = L('我們怎麼挑新聞、怎麼查證｜早上五分鐘', 'How we pick and check stories | FiveMinute Daily');
+  view.innerHTML = (EN
+    ? prose('How we pick and check stories', 'Less information, more understanding', [
+      ['No quota', 'We do not aim for a number of stories. Most days have five to nine, never more than twelve. When a topic has nothing important enough, that section says so in one line instead of being padded.'],
+      ['Four tests before a story goes in', 'It is new: from the past 24 hours, or an older story with a real development. It matters: it changes rates, currencies, share prices, policy or the direction of an industry, or affects many readers. It adds understanding: we can say why it happened or why it matters, not only what happened. It is credible: it passes the source checks below. A story that fails any one test is left out.'],
+      ['One event, one story', 'The same event appears once, however many outlets cover it. If a podcast explains that event better than the news does, it is listed under that story, not as a separate item.'],
+      ['Sources', 'We prefer primary sources (official data, company filings, the speaker\'s own words), then the outlet that did the original reporting. When we can only find secondhand coverage, we say "X reports" and name the original outlet. Numbers in headlines and in the three takeaways need a primary source or two independent ones.'],
+      ['Fact, report, inference', 'Plain statements are verified facts. "X reports" marks a media report that has not been officially confirmed. "May", "could" and "X expects" mark inference. A claim we cannot verify is left out entirely.'],
+      ['The three takeaways', 'They are not three stories picked from the list. We rank everything by how much it changes, how many readers it affects and whether it will still matter in a week, then write each as a fact plus why it matters.'],
+      ['Corrections', 'AI writes these summaries and can be wrong. When we find a mistake in an earlier issue, the correction goes at the top of the next one, with the source. Found one? Write to ' + MAILTO + '.']])
+    : prose('我們怎麼挑新聞、怎麼查證', '少一點資訊，多一點理解', [
+      ['沒有則數目標', '我們不追求新聞數量；多數日子是 5 到 9 則，最多 12 則。某個主題當天沒有夠重要的消息，該區塊只會寫一行說明，不以次要新聞填滿'],
+      ['每則都要通過四個條件', '新：過去 24 小時內發生，或舊事件出現新進展<br>重要：會改變利率、匯率、股價、政策或產業方向，或影響許多讀者<br>有增量：寫得出為什麼發生、為什麼重要，而不只是發生了什麼<br>可信：通過下方的來源查證<br><br>任何一項不符合就不收錄'],
+      ['同一事件只寫一次', '同一件事不論有多少媒體報導，只收錄一則；若有 Podcast 把這件事講得更清楚，會列在該則新聞下方作為延伸收聽，不另佔一則'],
+      ['來源查證', '優先採用一手來源（官方數據、公司公告、當事人原話），其次是原始報導的媒體；只找得到轉述時，會寫明「據某媒體報導」並指出原始媒體。標題與「今天要記住的 3 件事」中的數字，必須有一手來源或兩個獨立來源'],
+      ['事實、報導與推論分開寫', '直接陳述的是已查證的事實；寫「據某媒體報導」的是尚未獲官方證實的報導；寫「可能」「某機構認為」的是推論。無法查證的說法一律不收錄'],
+      ['今天要記住的 3 件事', '不是從清單中挑三則新聞，而是依影響程度、影響多少讀者、一週後是否仍然重要來排序，每件事都寫出事實與它為什麼重要'],
+      ['更正', '摘要由 AI 撰寫，仍可能出錯；發現前幾期有誤時，會在下一期開頭刊登更正並附上來源。如發現錯誤，歡迎來信 ' + MAILTO]])) + FOOT;
+}
 function renderPrivacy() {
   document.title = L('隱私權｜早上五分鐘', 'Privacy | FiveMinute Daily');
   view.innerHTML = (EN
@@ -1316,7 +1372,7 @@ function renderNotFound() {
 }
 
 // ===== 依網址決定畫面 =====
-// 中文：/、/about、/privacy、/issues/日期/、?archive、?me、?t=、?confirm=、?rate=
+// 中文：/、/about、/privacy、/method、/issues/日期/、?archive、?me、?t=、?confirm=、?rate=
 // 英文：/en/、/en/issues/（過去各期）、/en/issues/日期/、/en/?about、?privacy、?me、?t=、?confirm=、?rate=
 (async function route() {
   const pth = location.pathname.replace(/\/+$/, '');
@@ -1328,10 +1384,11 @@ function renderNotFound() {
   if (window.__ISSUE) return renderIssue(window.__ISSUE.title, window.__ISSUE.html, window.__ISSUE);
   // 不存在的網址：Cloudflare Pages 會送出 404.html（tool/build_site.js 做的，狀態碼 404），這裡顯示「找不到頁面」。
   // 認得的路徑照常顯示，萬一哪一頁被誤送 404.html 也不會壞掉
-  if (window.__NOTFOUND && !['', '/en', '/about', '/privacy', '/en/issues'].includes(pth)) return renderNotFound();
+  if (window.__NOTFOUND && !['', '/en', '/about', '/privacy', '/method', '/en/issues'].includes(pth)) return renderNotFound();
   if (!q.get('t') && !q.get('confirm') && pth !== '' && pth !== '/' && pth !== '/en') refreshMe();
   if (pth === '/about' || (EN && q.has('about'))) return renderAbout();
   if (pth === '/privacy' || (EN && q.has('privacy'))) return renderPrivacy();
+  if (pth === '/method' || (EN && q.has('method'))) return renderMethod();
   if (q.get('issue')) return showIssue(q.get('issue'));
   if (q.has('archive') || pth === '/en/issues') return showArchive();
   if (q.has('me')) return ME.get() ? location.replace(U.manage(ME.get())) : renderFindMe();

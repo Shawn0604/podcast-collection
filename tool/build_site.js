@@ -159,7 +159,7 @@ if (latest) fs.writeFileSync(path.join(OUT, 'latest.json'), JSON.stringify(publi
 // 所以 /about、/privacy 也要有自己的檔案，不能再靠「不認得的網址都送首頁」。
 const canon = (page, u) => page.replace('</title>', () => '</title>\n<link rel="canonical" href="' + SITE + u + '">\n<meta property="og:url" content="' + SITE + u + '">');
 const titled = (page, t) => meta(page, /<title>[^<]*<\/title>/, '<title>' + esc(t) + '</title>');
-for (const [slug, t] of [['about', '關於早上五分鐘'], ['privacy', '隱私權｜早上五分鐘']]) {
+for (const [slug, t] of [['about', '關於早上五分鐘'], ['privacy', '隱私權｜早上五分鐘'], ['method', '我們怎麼挑新聞、怎麼查證｜早上五分鐘']]) {
   fs.mkdirSync(path.join(OUT, slug), { recursive: true });
   fs.writeFileSync(path.join(OUT, slug, 'index.html'), canon(titled(tpl, t), '/' + slug + '/'));
 }
@@ -169,7 +169,7 @@ fs.writeFileSync(path.join(OUT, '404.html'), titled(tpl, '找不到頁面｜早�
 if (!fs.readFileSync(path.join(OUT, '404.html'), 'utf8').includes('__NOTFOUND')) throw new Error('index.html 的版型變了，404.html 沒有放進 __NOTFOUND');
 fs.writeFileSync(path.join(OUT, 'index.html'), canon(tpl, '/'));
 fs.writeFileSync(path.join(OUT, 'archive.json'), JSON.stringify({ ok: true, items: issues.map(x => ({ date: x.date, title: x.title })) }));
-const urls = ['/', '/about/', '/privacy/'].concat(issues.map(x => '/issues/' + x.date + '/'))
+const urls = ['/', '/about/', '/method/', '/privacy/'].concat(issues.map(x => '/issues/' + x.date + '/'))
   .concat(['/en/'])
   .concat(enIssues.length ? ['/en/issues/'].concat(enIssues.map(x => '/en/issues/' + x.date + '/')) : []);
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

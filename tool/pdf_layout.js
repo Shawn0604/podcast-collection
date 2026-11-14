@@ -220,7 +220,7 @@ function render(j, opts) {
     + (attached.has(it.url) ? also(attached.get(it.url)) : '') + '</div>';
 
   let no = 0;
-  const sec = k => '<div class="sec"><i>' + String(++no).padStart(2, '0') + '</i><b>' + esc(S[k].title || k) + '</b></div>';
+  const sec = k => '<div class="sec" data-t="' + esc(S[k].title || k) + '"><i>' + String(++no).padStart(2, '0') + '</i><b>' + esc(S[k].title || k) + '</b></div>';
   const block = k => {
     if (!S[k] || !S[k].html) return '';
     const its = parsed[k].filter(it => it && !(k === 'podcasts' && used.has(it.url)));
@@ -247,7 +247,7 @@ function render(j, opts) {
     + (tk.items.length ? '<div class="take"><div class="h">' + esc((S.takeaways || {}).title || '') + '</div>'
       + tk.items.map(t => '<div class="t"><div class="n">' + t.n + '</div><div class="x">' + t.text + (t.url ? '　<a class="s" href="' + t.url + '">' + L.src + ' ↗ ' + host(t.url) + '</a>' : '') + '</div></div>').join('')
       + tk.notes.map(n => '<div class="note">' + n + '</div>').join('') + '</div>' : '<div class="raw">' + ((S.takeaways || {}).html || '') + '</div>')
-    + (S.markets ? '<div class="sec" style="margin-top:11pt"><i>' + (lang === 'en' ? 'DATA' : '數字') + '</i><b>' + esc(S.markets.title || '') + '</b></div>' + (mk ? marketsBlock(mk, L, j.date) : '<div class="raw">' + S.markets.html + '</div>') : '')
+    + (S.markets ? '<div class="sec" data-t="' + esc(S.markets.title || '') + '" style="margin-top:11pt"><i>' + (lang === 'en' ? 'DATA' : '數字') + '</i><b>' + esc(S.markets.title || '') + '</b></div>' + (mk ? marketsBlock(mk, L, j.date) : '<div class="raw">' + S.markets.html + '</div>') : '')
     + '</div>';
 
   const blocks = KEYS.map(block).join('');
