@@ -77,6 +77,9 @@ LINE webhook 的呼叫會附上 `profile`（顯示名稱、大頭貼），`doPos
 | `referred_by` | 用誰的推薦碼訂閱的 |
 | `line` | 綁定的 LINE userId（`U` 開頭） |
 | `line_name`、`line_pic` | LINE 顯示名稱、大頭貼網址（webhook 每次互動時更新） |
+| `lang` | 讀者的語言：空白＝中文、`en`＝英文（Email、LINE、選單、回覆都照它） |
+| `tz` | 網站偵測到的時區（例如 `America/New_York`） |
+| `wave` | 寄送時段：空白＝亞洲、`europe`、`americas`（設定頁可改） |
 
 新增欄位時，第一列的欄名會由程式自己補上（`ensureHeader`）。
 
@@ -126,7 +129,7 @@ stateDiagram-v2
 
 ## 本機測試
 
-`node tool/test_code_gs.js`：用假的 `SpreadsheetApp`、`Utilities` 等載入 `Code.gs`，呼叫 `doPost` 驗證 LINE 訂閱、綁定、取消、設定頁等流程，不會動到真的試算表、也不寄信。改了 `Code.gs` 先跑一次（2026-11-12 加了 `line_name`、`line_pic` 兩欄，測試已更新成 12 欄）。
+`node tool/test_code_gs.js`：用假的 `SpreadsheetApp`、`Utilities` 等載入 `Code.gs`，呼叫 `doPost` 驗證 LINE 訂閱、綁定、取消、設定頁等流程，不會動到真的試算表、也不寄信。改了 `Code.gs` 先跑一次（目前 15 欄：2026-11-13 加 `lang`，11-14 加 `tz`、`wave`；也測英文訂閱、LINE 換語言、分時段、setSecret）。
 
 ## 疑難排解
 
@@ -136,3 +139,10 @@ stateDiagram-v2
 | 寄信 Action 說 `unauthorized` | GitHub 和 Apps Script 的 `SEND_API_KEY` 不一樣 | 兩邊設成同一個值 |
 | 新帳號寄出的確認信對方沒收到 | Google 暫時扣住新帳號的大量寄信 | 等幾小時；用網頁版 Gmail 手動寄幾封普通信建立正常紀錄 |
 | 用無痕視窗登入 fiveminute.brief 被擋 | Google 的安全檢查 | 用平常已經登入的瀏覽器 |
+
+
+## 2026-11-13～14 新增
+
+- **語言**：`subscribe`、`savePrefs`、`manageLink`、`loginStart` 都可以帶 `lang`；回覆、確認信、歡迎信、LINE 訊息都照讀者的語言（`MSG`、`LMSG`）。`lineSetLang`：LINE 傳 English／中文 換語言。
+- **分時段**：`waveOf(tz)` 決定時段；`waveTick`（每小時觸發器，部署時由 `ensureTriggers` 建立）在倫敦、紐約早上 7–10 點呼叫 `https://fiveminute.today/mail/wave`；`waveStatus` 看觸發器與各時段人數。
+- **寄信**：`send()` 有指令碼屬性 `BREVO_API_KEY` 就用 Brevo API，以 `brief@fiveminute.today` 寄出，出錯改用 Gmail；寄給 ADMIN 的失敗通知照舊用 Gmail。`BREVO_API_KEY` 由部署 Action 經 `setSecret`（帶 SEND_API_KEY、只收白名單名稱）存進來。

@@ -7,10 +7,11 @@
 | Action | 檔案 | 什麼時候跑 | 做什麼 | 需要的 secrets |
 |---|---|---|---|---|
 | **data snapshot** | [data.yml](data.yml) | 每天台北 02:17、05:17；改到 `routine/sources.md`、`site/menu.json`、`tool/fetch_*.js`、`tool/data*.js` 時 | 抓 Podcast RSS、YouTube 頻道、NBA、FRED、SEC → `data/latest/`、`state/follow_seen.json`，推回 main | — |
-| **mail** | [mail.yml](mail.yml) | routine 推 `issues/*/sections.json` 到 main 時**立刻**（live）；台北 09:30 備援（live）；手動（預設 test） | `tool/send_mail.js`：存每人的個人版、寄信給訂閱者、推 LINE 卡片、寫寄送紀錄 | `GMAIL_USER`、`GMAIL_APP_PASSWORD`、`SEND_API_KEY`、`LINE_CHANNEL_ACCESS_TOKEN` |
+| **mail** | [mail.yml](mail.yml) | routine 推 `issues/*/sections.json`（中文）或 `issues/*/en/sections.json`（英文）到 main 時**立刻**；台北 09:30 備援；歐洲、美洲時段由 Apps Script 經 `/mail/wave` 觸發；手動（預設 test） | `tool/send_mail.js`：依時段（wave）挑讀者、存個人版、經 Brevo 寄信（超過額度改用 Gmail）、推 LINE 卡片、貼 Telegram 中英文頻道、寫寄送紀錄 | `BREVO_SMTP_USER`、`BREVO_SMTP_KEY`、`GMAIL_USER`、`GMAIL_APP_PASSWORD`、`SEND_API_KEY`、`LINE_CHANNEL_ACCESS_TOKEN`、`TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHANNEL`、`TELEGRAM_CHANNEL_ZH` |
 | **deploy site** | [site.yml](site.yml) | main 上的 `site/`、`issues/*/summary.json`、`issues/*/sections.json`、建站程式、`functions/`、`lib/` 有改時；手動 | 分享圖 → PDF → 靜態頁 → `/line.json` → 把 LINE 與後台金鑰寫進 Cloudflare → 部署到 Cloudflare Pages（含 `functions/`：LINE webhook、後台 API）→ 列出最近部署 | `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`；LINE：`LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN`、`SEND_API_KEY`；後台：`ACCESS_TEAM`、`ACCESS_AUD`（可加 `ADMIN_EMAILS`；寄信按鈕 `MAIL_DISPATCH_TOKEN`） |
-| **deploy apps script** | [apps-script.yml](apps-script.yml) | main 上的 `apps-script/` 有改時；手動 | clasp 上傳 `Code.gs` 並更新正式部署（`/exec` 網址不變） | `CLASPRC_JSON` |
-| **line rich menu** | [line-richmenu.yml](line-richmenu.yml) | `tool/line_richmenu.*` 有改時；手動 | 畫 LINE 圖文選單、上傳、設成預設（圖也存在那次執行的 Artifacts） | `LINE_CHANNEL_ACCESS_TOKEN` |
+| **deploy apps script** | [apps-script.yml](apps-script.yml) | main 上的 `apps-script/` 有改時；手動 | clasp 上傳 `Code.gs` 並更新正式部署（`/exec` 網址不變）；把 `BREVO_API_KEY` 存進指令碼屬性；建立每小時的 waveTick 觸發器 | `CLASPRC_JSON`、`SEND_API_KEY`、`BREVO_API_KEY` |
+| **telegram** | [telegram.yml](telegram.yml) | 手動 | 補貼某一期到 Telegram（參數 `lang`：en＝英文頻道、zh＝中文頻道） | `TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHANNEL`、`TELEGRAM_CHANNEL_ZH` |
+| **line rich menu** | [line-richmenu.yml](line-richmenu.yml) | `tool/line_richmenu.*` 有改時；手動 | 畫中英文兩個圖文選單、上傳；中文設成預設，英文由 `lib/line_menu.mjs` 個別接給英文讀者 | `LINE_CHANNEL_ACCESS_TOKEN` |
 
 ## mail 的手動參數
 
@@ -19,6 +20,8 @@
 | `mode` | `test`（預設） | 只寄給 ADMIN，主旨加「[測試 HH:MM]」，不回寫 `last_sent` |
 | | `live` | 寄給所有今天還沒寄過的訂閱者 |
 | `issue` | 例如 `issues/2026-11-10` | 指定某一期（live 只接受今天這期）；留空＝今天 |
+| `lang` | `zh`（預設）、`en` | test 模式寄哪個語言 |
+| `wave` | `asia`（預設）、`europe`、`americas` | live 模式寄哪個時段的讀者 |
 
 ## 注意
 

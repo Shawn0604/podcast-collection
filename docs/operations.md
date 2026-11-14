@@ -84,7 +84,8 @@
 |---|---|---|
 | GitHub 私人 repo＋Actions | 免費 | 每月 2,000 分鐘，目前每天用不到 10 分鐘 |
 | Claude 雲端排程 | 包含在 Claude 訂閱方案 | 每天約 10–15 分鐘 |
-| Gmail SMTP 寄信 | 免費 | 一般 Gmail 帳號每天約 500 位收件人（Google 公布的上限，實際可能更嚴）；訂閱者變多要換 Resend、Amazon SES 等，只要改 `send_mail.js` 的 `send()` |
+| Brevo 寄信（brief@fiveminute.today） | 免費 | 每天 300 封；超過自動改用 Gmail（下一列）。Email 讀者接近 250 人時改用 Amazon SES（每 1,000 封約 US$0.10） |
+| Gmail SMTP（備用寄信） | 免費 | 一般 Gmail 帳號每天約 500 位收件人（Google 公布的上限，實際可能更嚴）；訂閱者變多要換 Resend、Amazon SES 等，只要改 `send_mail.js` 的 `send()` |
 | Apps Script、試算表 | 免費 | 遠低於上限 |
 | Cloudflare Pages（含 Function） | 免費 | Function 每天 10 萬次請求（登入號碼頁每 2.5 秒問一次，10 分鐘內約 240 次，遠低於上限） |
 | Cloudflare Zero Trust（後台登入） | 免費（Free 方案，50 人內） | 綁了信用卡，只有超過 50 位登入者或開付費功能才會收費 |
