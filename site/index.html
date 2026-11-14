@@ -1296,15 +1296,15 @@ function renderAbout() {
 function renderPrivacy() {
   document.title = L('隱私權｜早上五分鐘', 'Privacy | FiveMinute Daily');
   view.innerHTML = (EN
-    ? prose('Privacy', 'Last updated November 13, 2026', [
+    ? prose('Privacy', 'Last updated November 14, 2026', [
       ['What we keep', 'Your email address, the sections you pick, your language, when you subscribed, any suggestions you send, and your ratings and comments. If you came through a friend\'s referral link, we note which link (only to count referrals). Once you sign in, your browser keeps a code so the site recognizes you; "Sign out" clears it.'],
       ['If you use LINE', 'We keep the user ID LINE gives us (a code) and your LINE display name and picture URL (only to show "this is your account" on the website). We cannot see your phone number or chats.'],
-      ['Where it is stored', 'In a Google Sheet. Emails are sent with Gmail, LINE messages by our LINE official account, and the website runs on Cloudflare. These services handle data under their own terms.'],
+      ['Where it is stored', 'In a Google Sheet. Daily emails are sent by Brevo from brief@fiveminute.today (confirmation emails by Gmail), LINE messages by our LINE official account, and the website runs on Cloudflare. These services handle data under their own terms. We do not track whether you open emails or which links you click.'],
       ['What we never do', 'We do not sell, rent or share your data. The site has no ads and no tracking scripts.'],
       ['Unsubscribe or delete', 'Every email has an unsubscribe link. To have your data deleted completely, write to ' + MAILTO + '; we delete it within 7 days and reply to confirm.']])
-    : prose('隱私權', '最後更新：2026 年 11 月 13 日', [
+    : prose('隱私權', '最後更新：2026 年 11 月 14 日', [
       ['我們保存的資料', '你的 Email、選擇的區塊、訂閱語言、訂閱狀態與時間、你填寫的內容建議，以及評分與意見；若透過朋友的推薦連結訂閱，也會記錄推薦來源（僅用於計算推薦人數）<br><br>使用 LINE 時，我們會保存 LINE 提供的使用者 ID，以及你的 LINE 顯示名稱與大頭貼網址（僅用於在網站上顯示你的帳號），無法取得你的電話或聊天內容<br><br>登入後，瀏覽器會保存一組代碼讓網站記住你，按「登出」即會清除'],
-      ['資料存放位置', '資料存放於 Google 試算表，信件由 Gmail 寄出，LINE 通知由 LINE 官方帳號傳送，網站架設於 Cloudflare，上述服務依其各自的規範處理資料'],
+      ['資料存放位置', '資料存放於 Google 試算表，每日信件由 Brevo 以 brief@fiveminute.today 寄出（確認信等由 Gmail 寄出），LINE 通知由 LINE 官方帳號傳送，網站架設於 Cloudflare，上述服務依其各自的規範處理資料；我們不追蹤你是否開信或點了哪些連結'],
       ['我們不會做的事', '不販售、不出租、不提供給任何第三方；網站沒有廣告，也沒有追蹤程式'],
       ['取消訂閱與刪除資料', '每封信最下方都有「取消訂閱」；LINE 通知可在「訂閱設定」頁關閉，或在 LINE 傳送「取消」、封鎖官方帳號；如需完全刪除資料，請來信 ' + MAILTO + '，我們會在 7 天內刪除並回覆確認']])) + FOOT;
 }
