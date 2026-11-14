@@ -76,7 +76,7 @@ const GLOBE = (tpl.match(/<a class="lang"[^>]*>(<svg[\s\S]*?<\/svg>)EN<\/a>/) ||
 let enTpl = tpl;
 enTpl = swap(enTpl, '<html lang="zh-Hant">', '<html lang="en">');
 enTpl = meta(enTpl, /<title>[^<]*<\/title>/, '<title>FiveMinute Daily | Markets, chips and AI from Taipei, in five minutes</title>');
-enTpl = meta(enTpl, /<meta name="description" content="[^"]*">/, '<meta name="description" content="A free weekday email from Taipei: US and Taiwan stocks, rates, chips and AI in plain English, with a note on whether each story is worth clicking.">');
+enTpl = meta(enTpl, /<meta name="description" content="[^"]*">/, '<meta name="description" content="A free weekday email from Taipei: US and Taiwan stocks, rates, chips and AI in plain English, with what each story means for you.">');
 enTpl = meta(enTpl, /<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="FiveMinute Daily">');
 enTpl = meta(enTpl, /<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="A free weekday email from Taipei: US and Taiwan stocks, rates, chips and AI in plain English.">');
 enTpl = swap(enTpl, '<a class="logo" href="/"><img src="/icons/favicon.svg" alt="">早上五分鐘</a>', '<a class="logo" href="/en/"><img src="/icons/favicon.svg" alt="">FiveMinute Daily</a>');

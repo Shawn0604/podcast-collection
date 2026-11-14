@@ -1,6 +1,6 @@
 // usage: node tool/check_digest_en.js issues/DATE
 // 英文版（issues/DATE/en/）推送前的檢查：拿來和同一天的中文版比，確定英文版是「同一期的翻譯」。
-// - 區塊一樣、每個區塊的則數一樣（英文版每則的「值得點嗎」寫成 Worth clicking?）
+// - 區塊一樣、每個區塊的則數一樣（以標題連結計）；「對你的影響」寫成 What it means for you:、「建議收聽」寫成 Where to start:
 // - 連結一模一樣：英文版不能多出中文版沒有的網址（不准自己找來源），也不能漏掉
 // - 內文不能留中文（連結文字裡的中文節目、影片原名例外，只提醒）
 // - 市場數字表要用 node tool/markets_table.js --en 產生
@@ -19,7 +19,7 @@ try { zh = read(path.join(dir, 'sections.json')); } catch (e) { console.log('ERR
 try { en = read(path.join(dir, 'en', 'sections.json')); } catch (e) { console.log('ERROR en/sections.json 讀不到或不是合法 JSON：' + e.message); process.exit(1); }
 
 const KEYS = Object.keys(zh.sections || {});
-const ITEM_ZH = /值得點嗎/g, ITEM_EN = /Worth clicking\?/g;
+const ITEM_ZH = /<a\s[^>]*font-size:16px[^>]*>/g, ITEM_EN = /<a\s[^>]*font-size:16px[^>]*>/g;
 const CJK = /[㐀-鿿豈-﫿]/;
 const hrefs = h => [...String(h || '').matchAll(/<a\s[^>]*href="([^"]*)"/g)].map(m => m[1].replace(/&amp;/g, '&'));
 const strip = h => String(h || '').replace(/<a\s[^>]*>[\s\S]*?<\/a>/g, ' ').replace(/<[^>]+>/g, ' ');
@@ -38,14 +38,18 @@ for (const k of KEYS) {
   size += Buffer.byteLength(e.html);
   if (!e.title || CJK.test(e.title)) err(`${k} 的 title 要是英文：${e.title || '（空）'}`);
   const nz = (String(z.html).match(ITEM_ZH) || []).length, ne = (e.html.match(ITEM_EN) || []).length;
-  if (nz !== ne) err(`${k}：中文版 ${nz} 則，英文版 ${ne} 則（每則都要有「Worth clicking?」）`);
-  if ((e.html.match(ITEM_ZH) || []).length) err(`${k} 還留著「值得點嗎」，要寫成 Worth clicking?`);
+  if (nz !== ne) err(`${k}：中文版 ${nz} 則，英文版 ${ne} 則`);
+  for (const [zh, en] of [['對你的影響：', 'What it means for you:'], ['建議收聽：', 'Where to start:']]) {
+    const a = (z.html.split(zh).length - 1), b = (e.html.split(en).length - 1);
+    if (a !== b) err(`${k}：中文版「${zh}」${a} 行，英文版「${en}」${b} 行`);
+  }
+  if (/值得點嗎|Worth clicking/.test(e.html)) err(`${k} 還留著「值得點嗎／Worth clicking?」，已改成 What it means for you: 或 Where to start:`);
   // 連結：英文版的每個網址都要在中文版同一區塊出現過；中文版有的也不能漏
   const hz = hrefs(z.html), he = hrefs(e.html);
   for (const u of he) if (!hz.includes(u)) err(`${k} 有中文版沒有的連結（不要自己加來源）：${u}`);
   for (const u of hz) if (!he.includes(u)) err(`${k} 漏了中文版的連結：${u}`);
-  // 中文不用空格、英文要：句尾或「Worth clicking?」後面直接接字，看起來會黏在一起
-  for (const m of e.html.matchAll(/[.!?%)]<a\s|\?<\/b>(?=[A-Za-z])/g)) err(`${k} 有字黏在一起（英文的句子、Worth clicking? 和後面的字或連結之間要空一格）：…${e.html.slice(Math.max(0, m.index - 30), m.index + 12).replace(/<[^>]+>/g, ' ')}…`);
+  // 中文不用空格、英文要：句尾或標籤（What it means for you: 等）後面直接接字，看起來會黏在一起
+  for (const m of e.html.matchAll(/[.!?%)]<a\s|[?:]<\/b>(?=[A-Za-z])/g)) err(`${k} 有字黏在一起（英文的句子、標籤和後面的字或連結之間要空一格）：…${e.html.slice(Math.max(0, m.index - 30), m.index + 12).replace(/<[^>]+>/g, ' ')}…`);
   const body = strip(e.html);
   if (CJK.test(body)) err(`${k} 的內文還有中文：…${cjkSample(body)}…`);
   for (const t of anchorText(e.html)) if (CJK.test(t) && /→\s*$/.test(t)) err(`${k} 的按鈕／來源連結還有中文：${t}`);

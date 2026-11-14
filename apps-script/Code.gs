@@ -1144,7 +1144,7 @@ function assemble(j, keys, token, opts) {
   const d = new Date(j.date + 'T00:00:00+08:00');
   const wd = '日一二三四五六'[Number(Utilities.formatDate(d, TZ, 'u')) % 7];
   const picked = SECTIONS.filter(s => keys.indexOf(s.key) >= 0 && S[s.key] && S[s.key].html);
-  const items = picked.reduce((n, s) => n + (S[s.key].html.match(/值得點嗎|Worth clicking\?/g) || []).length, 0);
+  const items = picked.reduce((n, s) => n + (S[s.key].html.match(/<a\s[^>]*font-size:16px[^>]*>/g) || []).length, 0);
   const minutes = Math.max(2, Math.ceil(items / 3));
   const issueUrl = en ? webUrl() + '/en/issues/' + j.date + '/' : webUrl() + '?issue=' + j.date;
   const url = token ? manageUrl(token, lang) : '';

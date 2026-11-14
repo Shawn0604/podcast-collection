@@ -12,7 +12,7 @@ const read = f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
 
 const KEYS = ['takeaways', 'markets', 'macro', 'tw', 'ai', 'podcasts', 'calendar'];
 const ITEMS = ['macro', 'tw', 'ai', 'podcasts'];
-// 每區塊的則數範圍（以「值得點嗎」計）
+// 每區塊的則數範圍（以標題連結計：每則一個 16px 粗體標題）
 const RANGE = weekly
   ? { macro: [1, 3], tw: [1, 3], ai: [1, 3], podcasts: [1, 5] }
   : { macro: [1, 4], tw: [1, 4], ai: [1, 4], podcasts: [1, 6] };
@@ -38,7 +38,12 @@ const itemUrls = [];
 let total = 0;
 for (const k of ITEMS) {
   const h = j.sections?.[k]?.html || '';
-  const n = (h.match(/值得點嗎/g) || []).length;
+  const n = (h.match(/<a\s[^>]*font-size:16px[^>]*>/g) || []).length;
+  // 新聞類每則一行「對你的影響」，Podcast 每則一行「建議收聽」；舊的「值得點嗎」不再用
+  const want = k === 'podcasts' ? '建議收聽：' : '對你的影響：';
+  const m2 = (h.match(new RegExp(want, 'g')) || []).length;
+  if (m2 !== n) err(`${k} 有 ${n} 則，但「${want}」有 ${m2} 行（每則都要一行）`);
+  if (/值得點嗎/.test(h)) err(`${k} 還有「值得點嗎」，已改成「${want}」`);
   total += n;
   const [lo, hi] = RANGE[k];
   if (n < lo || n > hi) err(`${k} 有 ${n} 則，應該 ${lo}–${hi} 則`);
@@ -77,13 +82,18 @@ for (const k of ITEMS) {
     const t = strip(m[1]);
     if (t.length > 90) warn(`${k} 的摘要 ${t.length} 字，太長（建議 70 字內）：${t.slice(0, 30)}…`);
   }
-  for (const m of h.matchAll(/值得點嗎：<\/b>([\s\S]*?)<\/div>/g)) {
-    const t = strip(m[1]);
-    if (t.length > 35) warn(`${k} 的「值得點嗎」${t.length} 字，太長（建議 25 字內）：${t.slice(0, 25)}…`);
-    if (/^想/.test(t)) startsWithWant++;
+  for (const m of h.matchAll(/(對你的影響|建議收聽)：<\/b>([\s\S]*?)<\/div>/g)) {
+    const t = strip(m[2]), max = m[1] === '對你的影響' ? 45 : 35;
+    if (t.length > max) warn(`${k} 的「${m[1]}」${t.length} 字，太長（建議 ${max - 10} 字內）：${t.slice(0, 25)}…`);
+    if (m[1] === '對你的影響') {
+      if (/^如果你/.test(t)) startsWithWant++;
+      // 不是投資建議：只寫影響，不叫人買賣
+      const adv = t.match(/建議(買進|賣出|加碼|減碼)|(可以|應該|適合|趁機)(買|賣|進場|出場|加碼|減碼|布局)|進場|出場|布局|抄底|停損/);
+      if (adv) err(`${k} 的「對你的影響」像買賣建議（「${adv[0]}」），只寫可能的影響：${t}`);
+    }
   }
 }
-if (startsWithWant >= 3) warn(`有 ${startsWithWant} 則「值得點嗎」都用「想…」開頭，換幾種說法`);
+if (startsWithWant >= 3) warn(`有 ${startsWithWant} 則「對你的影響」都用「如果你…」開頭，換幾種說法`);
 
 // 同一期不能有兩則用同一個網址
 const seen = new Map();

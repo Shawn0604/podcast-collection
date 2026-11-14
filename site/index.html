@@ -763,8 +763,8 @@ async function renderHome() {
     + '<span class="eyebrow rise"><span class="dot"></span>' + (q.get('ref') && REF ? L('你的朋友推薦你來看看', 'A friend sent you this') : L('週一至週五，每天早上送達', 'Every weekday morning, wherever you are')) + '</span>'
     + L('<h1 class="rise d1"><span class="ln">一杯<em>咖啡</em>的時間，</span><br><span class="ln">看完昨晚的市場</span></h1>',
       '<h1 class="rise d1">Last night\'s markets, in one <em>coffee</em></h1>')
-    + '<p class="lead rise d2">' + L('從隔夜的美股、台股、利率與 AI 動態中精選十餘則，每則以一兩句說明重點，並告訴你原文是否值得細讀；你關注的 Podcast、YouTube 與 NBA 球隊有新動態，也會一併整理',
-      'US and Taiwan stocks, interest rates, chips and AI: every weekday we pick a dozen stories from overnight, explain each in a sentence or two of plain English, and tell you whether the original is worth clicking. New episodes from podcasts you follow and scores from your NBA teams come along too.') + '</p>'
+    + '<p class="lead rise d2">' + L('從隔夜的美股、台股、利率與 AI 動態中精選十餘則，每則以一兩句說明重點，並寫出這件事對你的影響；你關注的 Podcast、YouTube 與 NBA 球隊有新動態，也會一併整理',
+      'US and Taiwan stocks, interest rates, chips and AI: every weekday we pick a dozen stories from overnight, explain each in a sentence or two of plain English, and say what it means for you. New episodes from podcasts you follow and scores from your NBA teams come along too.') + '</p>'
     + '<div class="rise d3" id="start">' + choiceHTML(SUBSCRIBE)
     + '<div class="msg" id="msg"></div>'
     + '<div class="trust">' + L('<span>完全免費</span><span>約 3 分鐘讀完</span><span>可隨時取消訂閱</span>', '<span>Free</span><span>About 3 minutes to read</span><span>Unsubscribe any time</span>') + '</div>'
@@ -778,13 +778,13 @@ async function renderHome() {
     + L('<section id="why"><div class="sec-h"><h2>為什麼選擇早上五分鐘</h2><p>資訊很多，真正與你相關的並不多</p></div>'
       + '<div class="steps">'
       + '<div class="glass step"><div class="ic">' + ICON.sliders + '</div><b>只寄送你選擇的內容</b><span>不關注 AI 可以關閉，常聽股癌可以加入追蹤，每位讀者收到的內容都不同</span></div>'
-      + '<div class="glass step"><div class="ic">' + ICON.eye + '</div><b>先告訴你值不值得細讀</b><span>每則以一兩句說明重點，並註明原文補充了什麼，感興趣再點開</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.eye + '</div><b>告訴你跟你有什麼關係</b><span>每則除了說明發生什麼，也寫出對你的投資、匯率、工作或生活可能的影響</span></div>'
       + '<div class="glass step"><div class="ic">' + ICON.chat + '</div><b>白話說明，不需財經背景</b><span>專業術語會轉換成一般說法，每則都附原文連結，方便查證</span></div>'
       + '</div></section>',
       '<section id="why"><div class="sec-h"><h2>Why read it?</h2><p>A view of global markets from where the chips are made.</p></div>'
       + '<div class="steps">'
       + '<div class="glass step"><div class="ic">' + ICON.sliders + '</div><b>Only what you pick</b><span>Skip AI if you like, add the podcasts you listen to. Everyone gets a different email.</span></div>'
-      + '<div class="glass step"><div class="ic">' + ICON.eye + '</div><b>Worth clicking?</b><span>Each story in a sentence or two, then what the original adds. Open only what is worth your time.</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.eye + '</div><b>What it means for you</b><span>Each story in a sentence or two, plus what it could mean for your investments, exchange rates, work or daily life.</span></div>'
       + '<div class="glass step"><div class="ic">' + ICON.chat + '</div><b>Taiwan up close, in plain English</b><span>TSMC, the chip supply chain and Taiwan\'s market, from Taiwanese sources most English readers never see. No jargon.</span></div>'
       + '</div></section>')
 
@@ -1282,13 +1282,13 @@ function renderAbout() {
   document.title = L('關於｜早上五分鐘', 'About | FiveMinute Daily');
   view.innerHTML = (EN
     ? prose('About FiveMinute Daily', 'An email that takes five minutes and tells you what you need to know today.', [
-      ['What it is', 'A weekday morning briefing, timed to your region, covering US and Taiwan stocks, interest rates, chips and AI from overnight, plus the podcasts, YouTube channels and NBA teams you follow. Each story in a sentence or two, with a link to the original and a note on whether it is worth clicking.'],
+      ['What it is', 'A weekday morning briefing, timed to your region, covering US and Taiwan stocks, interest rates, chips and AI from overnight, plus the podcasts, YouTube channels and NBA teams you follow. Each story in a sentence or two, with a link to the original and a line on what it means for you.'],
       ['The English edition', 'FiveMinute Daily is the English edition of 早上五分鐘, a Chinese-language briefing for readers in Taiwan. Every issue has the same stories and links. Taiwan-specific terms get a short explanation, and sources in Chinese are marked "(in Chinese)".'],
       ['How it is made', 'Every morning an AI (Anthropic\'s Claude) reads a fixed list of news sources, official data and shows, picks what matters and writes the summaries under fixed rules: plain language, no filler, a source for every story. Market numbers come from public government data.'],
       ['Things to keep in mind', 'AI can make mistakes. Check the original for anything important. This is a summary of information, not investment advice.'],
       ['Who makes it', 'A small independent project in Taipei, not a media company. Questions, ideas or errors: write to ' + MAILTO + '.']])
     : prose('關於早上五分鐘', '每天花 5 分鐘，掌握今天該知道的事', [
-      ['服務內容', '週一至週五每天早上依你所在地區寄出，整理前一晚至當天早上的美股、台股、利率與 AI 新聞，以及你追蹤的 Podcast、YouTube 與球隊；每則以一兩句說明並附原文連結，註明是否值得細讀，週日寄送一週回顧，週六休刊'],
+      ['服務內容', '週一至週五每天早上依你所在地區寄出，整理前一晚至當天早上的美股、台股、利率與 AI 新聞，以及你追蹤的 Podcast、YouTube 與球隊；每則以一兩句說明並附原文連結，寫出對你的影響，週日寄送一週回顧，週六休刊'],
       ['內容如何產生', '每天早上由 AI（Anthropic 的 Claude）依固定的來源清單閱讀新聞、官方數據與節目，挑選值得關注的內容撰寫摘要；股價、利率等數據取自政府公開資料，撰寫遵循固定原則：白話、精簡、每則附來源'],
       ['注意事項', 'AI 整理仍可能出錯，重要資訊請以原文為準；本服務僅整理資訊，不構成投資建議'],
       ['關於我們', '這是個人經營的獨立專案，並非媒體公司；如有問題、建議或發現錯誤，歡迎來信 ' + MAILTO]])) + FOOT;

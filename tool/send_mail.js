@@ -66,8 +66,8 @@ const L = {
     textHead: (d, n, m) => EN_NAME + ' ' + d + ' (' + n + ' items, about ' + m + ' min)', textWeb: 'Read on the web: ', textSec: t => '\n[' + t + ']\n', textManage: 'Change preferences or unsubscribe: ',
   },
 };
-// 一則新聞＝一個「值得點嗎」（英文版是 Worth clicking?）
-const ITEM_RE = /值得點嗎|Worth clicking\?/g;
+// 一則＝一個 16px 粗體標題連結（舊期數的「值得點嗎」、新期數的「對你的影響」都一樣有標題）
+const ITEM_RE = /<a\s[^>]*font-size:16px[^>]*>/g;
 // 閱讀碼：和 Apps Script viewId() 同一個算法。個人版網頁 /issues/日期/?v=閱讀碼（只能看，不能改設定）
 const viewId = token => require('crypto').createHash('sha256').update('view:' + token).digest().subarray(0, 8).toString('hex');
 
