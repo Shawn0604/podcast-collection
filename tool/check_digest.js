@@ -81,6 +81,9 @@ for (const k of ITEMS) {
     const t = strip(m[1]);
     if (cjk(t) < (cjk(t) + (t.match(/[A-Za-z]/g) || []).length) * 0.4) err(`${k} 的標題要寫中文，不要放原文標題：${t}`);
     else if (t.length > 26) warn(`${k} 的標題超過 26 字：${t}`);
+    // 標題不要下過頭的結論（docs/quality.md 第 30 條）：還在調查、只是報導的事，標題不寫成定論
+    const over = t.match(/確定|證實|坐實|完蛋|崩盤|暴跌|暴漲|狂飆|慘|末日|醜聞|下台|垮台/);
+    if (over) warn(`${k} 的標題用了「${over[0]}」：官方已經證實才這樣寫，還在調查或只是報導就改成中性的說法（調查、風波、據報）：${t}`);
   }
   for (const m of h.matchAll(/<div style="margin:4px 0">([\s\S]*?)<\/div>/g)) {
     const t = strip(m[1]);
@@ -98,6 +101,12 @@ for (const k of ITEMS) {
   }
 }
 if (startsWithWant >= 3) warn(`有 ${startsWithWant} 則「對你的影響」都用「如果你…」開頭，換幾種說法`);
+
+// 五分鐘讀得完（docs/quality.md 第 30 條）：市場表以外的文字約 2,000 字以內
+{
+  const n = strip(['takeaways', 'macro', 'tw', 'ai', 'podcasts', 'calendar'].map(k => j.sections?.[k]?.html || '').join(' ')).length;
+  if (n > 2100) warn(`全信文字 ${n} 字，五分鐘讀不完（約 2,000 字內）：刪掉最不重要的一則，不要每則都縮一點`);
+}
 
 // 沒查證到的說法不寫進信裡（prompt.txt 第 4 節）：連「還沒查證」也不寫，整則拿掉
 {

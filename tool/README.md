@@ -20,6 +20,7 @@
 |---|---|---|
 | [build_site.js](build_site.js) | [site.yml](../.github/workflows/site.yml) | 每期做成靜態頁 `/issues/DATE/`（標題、摘要、分享圖、結構化資料、上一期／下一期、下載 PDF），另外產生 `latest.json`、`archive.json`、`sitemap.xml`、`robots.txt` |
 | [build_pdf.js](build_pdf.js) | site.yml | 每期一份手機尺寸 PDF（120×213mm，Chrome 列印）：`/issues/DATE/fiveminute-DATE.pdf`，最近 60 期。本機用 `CHROME=Chrome 路徑` 指定瀏覽器 |
+| [pdf_layout.js](pdf_layout.js) | build_pdf.js | PDF 專用版型：首頁＝今日主題＋3 件事＋市場數字（漲跌長條、每列資料日）；內頁每則標來源、發布日、「媒體報導・官方未證實」；同一事件的 Podcast 併在新聞下面（看 `sources.json` 的 `event`）。只排版、不改文字；解析不出來的區塊照原樣放，整份做不出來時 build_pdf.js 退回 Email 版面 |
 | [og_image.py](og_image.py) | site.yml | 每期的分享預覽圖 `/issues/DATE/og.png`（1200×630，Pillow＋思源黑體；本機用微軟正黑體） |
 
 ## 內容檢查（routine 推送前）

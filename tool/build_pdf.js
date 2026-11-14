@@ -1,6 +1,8 @@
 // 部署網站時執行（.github/workflows/site.yml）：node tool/build_pdf.js _site
 // 每一期做一份手機尺寸的 PDF：_site/issues/日期/fiveminute-日期.pdf（方便用 LINE 傳給不用 Email 的家人）。
-// 內容和網頁版相同（tool/send_mail.js 的 assemble，web 模式：沒有評分、修改喜好）。
+// 內容和網頁版相同（同一份 sections.json），版面由 tool/pdf_layout.js 另外排：首頁是今日主題、3 件事、市場數字，
+// 內頁每則標出來源、發布日與「媒體報導・官方未證實」，同一事件的 Podcast 併在新聞下面（2026-11-14 起）。
+// 新版型做不出來的那一期，退回舊做法（把 Email 的版面直接印成 PDF），不會沒有 PDF。
 // 用 Chrome 的「列印成 PDF」：GitHub Actions 的 ubuntu 有 google-chrome；本機可以用環境變數 CHROME 指定路徑。
 // 中文字型要先裝好（site.yml 裝 fonts-noto-cjk）。某一期做不成就跳過，tool/build_site.js 看到檔案才放下載按鈕。
 // 有英文版的那幾期另外做 _site/en/issues/日期/fiveminute-日期-en.pdf。
@@ -10,6 +12,7 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { assemble, KEYS } = require('./send_mail');
+const { pdfPage } = require('./pdf_layout');
 
 const OUT = process.argv[2] || '_site';
 const FIRST_ISSUE = '2026-11-07'; // 和 tool/build_site.js 一致
@@ -42,7 +45,11 @@ for (const { d, en } of jobs) {
   try {
     const j = JSON.parse(fs.readFileSync(path.join(dir, d, en ? 'en' : '', 'sections.json'), 'utf8'));
     const src = path.join(tmp, d + (en ? '-en' : '') + '.html');
-    fs.writeFileSync(src, page(d, assemble(j, KEYS, '', { web: true, lang: en ? 'en' : 'zh' }).html, en));
+    const side = f => { try { return JSON.parse(fs.readFileSync(path.join(dir, d, f), 'utf8')); } catch (e) { return null; } };
+    let html;
+    try { html = pdfPage(j, { lang: en ? 'en' : 'zh', summary: side((en ? 'en/' : '') + 'summary.json'), sources: side('sources.json') }); }
+    catch (e) { console.log('新版型做不出來，改用 Email 版面：' + d + '（' + e.message + '）'); html = page(d, assemble(j, KEYS, '', { web: true, lang: en ? 'en' : 'zh' }).html, en); }
+    fs.writeFileSync(src, html);
     const out = path.join(OUT, en ? 'en' : '', 'issues', d);
     fs.mkdirSync(out, { recursive: true });
     const pdf = path.resolve(out, 'fiveminute-' + d + (en ? '-en' : '') + '.pdf');

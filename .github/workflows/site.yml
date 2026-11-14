@@ -14,6 +14,7 @@ on:
       - issues/*/en/summary.json
       - tool/build_site.js
       - tool/build_pdf.js
+      - tool/pdf_layout.js
       - functions/**
       - lib/**
       - tool/og_image.py
