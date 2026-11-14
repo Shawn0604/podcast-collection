@@ -2,7 +2,7 @@
 
 ← 回到 [總覽](../README.md)
 
-**網址**：https://fiveminute-5hu.pages.dev（Cloudflare Pages 專案 `fiveminute`；`fiveminute` 這個名字已被別人用，所以自動加了 `-5hu`）
+**網址**：https://fiveminute.today（Cloudflare Pages 專案 `fiveminute`；`fiveminute` 這個名字已被別人用，所以自動加了 `-5hu`）
 
 `index.html` 是讀者看到的整個網站：所有頁面都在這一個檔裡，依網址決定畫哪一頁。後台另外在 `admin/index.html`（見 [docs/admin.md](../docs/admin.md)）。訂閱者資料在 Apps Script（訂閱者試算表），網頁用 `fetch` 呼叫它的 `doPost` JSON API（見 [apps-script/README.md](../apps-script/README.md)）。改了推上 main 就自動部署（[site.yml](../.github/workflows/site.yml)）。
 

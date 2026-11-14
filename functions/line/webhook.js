@@ -1,4 +1,4 @@
-// LINE 官方帳號的 webhook：https://fiveminute-5hu.pages.dev/line/webhook（Cloudflare Pages Function）
+// LINE 官方帳號的 webhook：https://fiveminute.today/line/webhook（Cloudflare Pages Function）
 // - 中英文都有：回覆、卡片、選單照讀者的語言（Apps Script 回的 lang）；傳「English」「中文」換語言（Email 也一起換）
 // - 加好友（或傳「訂閱」）＝ 用 LINE 訂閱：Apps Script lineFollow 建一筆 LINE 訂閱者，回歡迎訊息＋最新一期卡片
 // - 讀者在「你的訂閱」頁按「用 LINE 綁定」，LINE 會帶好訊息「綁定 xxxxxxxx」，送出後這裡收到 → 請 Apps Script 記下 LINE userId

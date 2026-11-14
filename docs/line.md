@@ -8,7 +8,7 @@
 |---|---|
 | 官方帳號 | 早上五分鐘 `@208hbnot`（加好友：https://line.me/R/ti/p/@208hbnot ） |
 | 後台 | LINE Developers（provider `fiveminute` → Messaging API channel）、LINE Official Account Manager（manager.line.biz） |
-| Webhook | `https://fiveminute-5hu.pages.dev/line/webhook`（[functions/line/webhook.js](../functions/line/webhook.js)，Cloudflare Pages Function） |
+| Webhook | `https://fiveminute.today/line/webhook`（[functions/line/webhook.js](../functions/line/webhook.js)，Cloudflare Pages Function） |
 | 卡片版面 | [lib/line_card.mjs](../lib/line_card.mjs)（寄信和 webhook 共用） |
 | 圖文選單 | [tool/line_richmenu.py](../tool/line_richmenu.py)（畫圖）＋[tool/line_richmenu.js](../tool/line_richmenu.js)（上傳） |
 
@@ -117,7 +117,7 @@ sequenceDiagram
 | 格子 | 按下去 |
 |---|---|
 | 今天這期（左邊大格） | 幫讀者傳「最新」→ 回最近一期的卡片（他的版本） |
-| 過去各期 | 打開 https://fiveminute-5hu.pages.dev/?archive |
+| 過去各期 | 打開 https://fiveminute.today/?archive |
 | 分享給朋友 | 打開 LINE 的分享畫面，訊息已經寫好附上網站連結 |
 | 我的設定 | 傳「設定」→ 回他的設定頁連結 |
 | 怎麼用 | 傳「怎麼用」→ 回使用說明 |
@@ -149,12 +149,12 @@ sequenceDiagram
 
 ## 第一次設定（已完成，換帳號重建時參考）
 
-1. **建官方帳號並開 Messaging API**：LINE Developers → provider `fiveminute` → Create a Messaging API channel（會先帶你建 LINE 官方帳號）→ 到 LINE Official Account Manager → 設定 → Messaging API → 啟用，選 provider `fiveminute`。隱私權政策填 `https://fiveminute-5hu.pages.dev/privacy`。
+1. **建官方帳號並開 Messaging API**：LINE Developers → provider `fiveminute` → Create a Messaging API channel（會先帶你建 LINE 官方帳號）→ 到 LINE Official Account Manager → 設定 → Messaging API → 啟用，選 provider `fiveminute`。隱私權政策填 `https://fiveminute.today/privacy`。
 2. **把兩把金鑰存成 GitHub secrets**（網頁：repo → Settings → Secrets and variables → Actions → New repository secret）：
    - `LINE_CHANNEL_SECRET`：Developers → Basic settings → Channel secret
    - `LINE_CHANNEL_ACCESS_TOKEN`：Developers → Messaging API → Channel access token（long-lived，按 Issue）
 3. **重新部署網站**（Actions → deploy site → Run workflow）：會把金鑰寫進 Cloudflare，並產生 `/line.json`（官方帳號 ID）。網站看到 `/line.json` 才顯示 LINE 選項。
-4. **設定 Webhook**：Developers → Messaging API → Webhook URL 填 `https://fiveminute-5hu.pages.dev/line/webhook` → Verify → 打開 Use webhook。
+4. **設定 Webhook**：Developers → Messaging API → Webhook URL 填 `https://fiveminute.today/line/webhook` → Verify → 打開 Use webhook。
 5. **關掉內建回覆**：LINE Official Account Manager → 設定 → 回應設定：聊天關閉、加入好友的歡迎訊息關閉、**自動回應訊息關閉**、Webhook 開啟。
 6. **設定圖文選單**：Actions → line rich menu → Run workflow。
 

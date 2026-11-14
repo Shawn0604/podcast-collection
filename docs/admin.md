@@ -2,7 +2,7 @@
 
 ← 回到 [總覽](../README.md)
 
-https://fiveminute-5hu.pages.dev/admin/ ，只有管理者進得去。每天早上打開看一眼，就知道這一期有沒有寄出去、有沒有出錯、讀者有沒有變多。
+https://fiveminute.today/admin/ ，只有管理者進得去。每天早上打開看一眼，就知道這一期有沒有寄出去、有沒有出錯、讀者有沒有變多。
 
 | 檔案 | 做什麼 |
 |---|---|
@@ -106,7 +106,7 @@ flowchart LR
 
 ## 怎麼擋人（兩層）
 
-1. **Cloudflare Access**（Zero Trust Free）擋在 `fiveminute-5hu.pages.dev/admin` 前面：只放 `shawn901011@gmail.com`，登入方式是 One-time PIN（寄驗證碼到 Gmail），登入一次 24 小時。
+1. **Cloudflare Access**（Zero Trust Free）擋在 `fiveminute.today/admin` 前面：只放 `shawn901011@gmail.com`，登入方式是 One-time PIN（寄驗證碼到 Gmail），登入一次 24 小時。
 2. **後台 API 自己再驗一次** Access 給的簽章（`Cf-Access-Jwt-Assertion`）：RS256 簽章要對得上團隊的公鑰、`aud` 要是這個 Access 應用程式、`iss` 是這個團隊、沒過期、Email 在 `ADMIN_EMAILS`（預設只有 Shawn）裡。**少了設定就一律拒絕**，所以 Access 哪天被改壞，資料也不會外洩。
 3. 動作（POST）另外要帶 `X-Admin: 1` 標頭，別的網站沒辦法趁你登入時替你送出。
 4. 每個動作都記在試算表「後台紀錄」（時間、誰、做什麼、讀者代號）；刪除只留代號，不留 Email。
@@ -118,16 +118,16 @@ flowchart LR
 | 東西 | 值 |
 |---|---|
 | Cloudflare Zero Trust 團隊 | `fancy-mode-2c00.cloudflareaccess.com`（Free 方案，50 人內免費；綁了卡但不會收費） |
-| Access 應用程式 | 「fiveminute - Cloudflare Pages」：Destination `fiveminute-5hu.pages.dev` / `admin`，Policy `shawn_admin`（Allow、Emails = shawn901011@gmail.com），登入方式 One-time PIN |
+| Access 應用程式 | 「fiveminute - Cloudflare Pages」：Destination `fiveminute.today` / `admin`，Policy `shawn_admin`（Allow、Emails = shawn901011@gmail.com），登入方式 One-time PIN |
 | GitHub secrets | `ACCESS_TEAM`、`ACCESS_AUD`（site.yml 部署時寫進 Pages）；`ADMIN_EMAILS` 可不設；`MAIL_DISPATCH_TOKEN`（寄信按鈕用，見上面） |
 
 **重建步驟**（換帳號或刪掉重來時）：
 
 1. Cloudflare → Workers & Pages → `fiveminute` → Settings → Preview access → **Restrict previews**（會自動建一個 Access 應用程式，但只保護預覽網址）。
-2. Zero Trust → Access → Applications → 編輯那個應用程式：Destinations 的 Subdomain 清空（拿掉 `*`）、Domain `fiveminute-5hu.pages.dev`、Path `admin`。
+2. Zero Trust → Access → Applications → 編輯那個應用程式：Destinations 的 Subdomain 清空（拿掉 `*`）、Domain `fiveminute.today`、Path `admin`。
 3. Policies：Create new policy → Allow、Include Emails 填管理者 → 加進這個應用程式；刪掉自動產生的「Allow Members」。
 4. Authentication：勾 One-time PIN。存檔。
-5. AUD 和團隊網域：用 `curl -sI https://fiveminute-5hu.pages.dev/admin/` 看轉址網址，`https://<團隊>.cloudflareaccess.com/...?kid=<AUD>`。
+5. AUD 和團隊網域：用 `curl -sI https://fiveminute.today/admin/` 看轉址網址，`https://<團隊>.cloudflareaccess.com/...?kid=<AUD>`。
 6. `gh secret set ACCESS_TEAM`、`gh secret set ACCESS_AUD`，再 Actions → deploy site → Run workflow。
 
 ## 寄送紀錄（試算表「寄送紀錄」）

@@ -1,4 +1,4 @@
-# 把 site/ 部署到 Cloudflare Pages（專案 fiveminute，網址 https://fiveminute-5hu.pages.dev）。
+# 把 site/ 部署到 Cloudflare Pages（專案 fiveminute，網址 https://fiveminute.today）。
 # main 上的 site/ 有改、或 routine 推了新一期，就自動部署（每期會做成 /issues/日期/ 的靜態網頁）；也可以在 Actions 頁手動按「Run workflow」。
 # 需要 repo secrets：CLOUDFLARE_API_TOKEN（權限 Account → Cloudflare Pages → Edit）、CLOUDFLARE_ACCOUNT_ID。
 name: deploy site

@@ -16,7 +16,7 @@
 | **改 LINE 圖文選單** | 改 `tool/line_richmenu.py`（畫圖）和 `tool/line_richmenu.js`（按鈕動作），推上去自動上傳 |
 | **寄一封測試信給自己** | GitHub → Actions → **mail** → Run workflow（`mode` 留 test，`issue` 可填 `issues/2026-11-10`）。有綁 LINE 的話也會推一張卡片 |
 | **手動補寄今天的信** | 同上，`mode` 選 **live**。已寄過的人不會重複收到 |
-| **看今天有沒有寄成功** | 後台 https://fiveminute-5hu.pages.dev/admin/ 的「今天」頁（四個燈號、錯誤名單、LINE 用量） |
+| **看今天有沒有寄成功** | 後台 https://fiveminute.today/admin/ 的「今天」頁（四個燈號、錯誤名單、LINE 用量） |
 | **看誰訂閱了、看某人收到什麼** | 後台「訂閱者」頁；原始資料在 fiveminute.brief 雲端硬碟的試算表「早上五分鐘 訂閱者」 |
 | **幫人退訂、恢復、寄登入連結** | 後台「訂閱者」→ 點那個人 |
 | **讀者要求刪除資料（隱私權頁承諾 7 天內）** | 後台「訂閱者」→ 點那個人 →「刪除所有資料」（連同評分、想追、個人版） |
@@ -38,7 +38,7 @@
 | 週複習 routine | `trig_01XcUUwtbjTuTw71mihKzngt`（暫停） | Shawn 的 Claude |
 | Apps Script 專案「早上五分鐘」 | scriptId `1MJg79rGwnCoiehbW7ZVIFzboGwligxAJNd8FypndvMhbWtARwLl-cCoI` | fiveminute.brief |
 | 訂閱者試算表 | fiveminute.brief 的雲端硬碟 | fiveminute.brief |
-| Cloudflare Pages 專案 | `fiveminute` → https://fiveminute-5hu.pages.dev | Shawn 的 Cloudflare |
+| Cloudflare Pages 專案 | `fiveminute` → https://fiveminute.today | Shawn 的 Cloudflare |
 | LINE 官方帳號 | 早上五分鐘 `@208hbnot`；provider `fiveminute`（LINE Developers） | — |
 | Cloudflare Zero Trust（後台登入） | 團隊 `fancy-mode-2c00.cloudflareaccess.com`，Free 方案；Access 應用程式保護 `/admin`，只放 shawn901011 | Shawn 的 Cloudflare |
 

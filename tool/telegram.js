@@ -6,7 +6,7 @@
 // 需要 GitHub secrets：TELEGRAM_BOT_TOKEN（@BotFather 給的）、TELEGRAM_CHANNEL（例如 @fiveminute_daily）。
 // 選用：TELEGRAM_TEST_CHAT（測試模式貼到這裡，不置頂；沒設就不貼）。
 'use strict';
-const SITE = 'https://fiveminute-5hu.pages.dev';
+const SITE = 'https://fiveminute.today';
 const WD = '日一二三四五六';
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const taipeiDate = unix => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date(unix * 1000));

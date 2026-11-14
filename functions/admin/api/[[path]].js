@@ -1,4 +1,4 @@
-// 後台 API：https://fiveminute-5hu.pages.dev/admin/api/…（Cloudflare Pages Function）
+// 後台 API：https://fiveminute.today/admin/api/…（Cloudflare Pages Function）
 // 畫面在 site/admin/index.html。資料來自 Apps Script（帶 SEND_API_KEY）、LINE（推播用量）、網站的 /latest.json。
 //
 // 誰進得來：Cloudflare Access 擋在 /admin 前面，只放 ADMIN_EMAILS 裡的 Google 帳號。

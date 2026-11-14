@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| 網站 | https://fiveminute-5hu.pages.dev（訂閱、登入、每一期的網頁版和 PDF、過去各期） |
-| 後台 | https://fiveminute-5hu.pages.dev/admin/ （只有管理者進得去，見 [docs/admin.md](docs/admin.md)） |
+| 網站 | https://fiveminute.today（訂閱、登入、每一期的網頁版和 PDF、過去各期） |
+| 後台 | https://fiveminute.today/admin/ （只有管理者進得去，見 [docs/admin.md](docs/admin.md)） |
 | 寄件信箱 | fiveminute.brief@gmail.com（寄件人「早上五分鐘」） |
 | LINE 官方帳號 | 早上五分鐘 `@208hbnot` |
 | 管理者 | shawn901011@gmail.com（測試信、失敗通知、後台） |
@@ -60,7 +60,7 @@ flowchart LR
         GM["Gmail"]
     end
     subgraph CF["Cloudflare Pages"]
-        WWW["網站<br/>fiveminute-5hu.pages.dev"]
+        WWW["網站<br/>fiveminute.today"]
         WH["LINE webhook<br/>/line/webhook"]
         ADM["後台 /admin<br/>（Cloudflare Access）"]
     end
@@ -153,7 +153,7 @@ sequenceDiagram
 
 ## 後台（/admin）
 
-https://fiveminute-5hu.pages.dev/admin/ ，Cloudflare Access 擋在前面，只有 shawn901011@gmail.com 用 Gmail 驗證碼登入得了。
+https://fiveminute.today/admin/ ，Cloudflare Access 擋在前面，只有 shawn901011@gmail.com 用 Gmail 驗證碼登入得了。
 
 | 頁面 | 看什麼、做什麼 |
 |---|---|

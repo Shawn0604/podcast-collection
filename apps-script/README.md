@@ -107,7 +107,7 @@ stateDiagram-v2
 | 位置 | 名稱 | 值 |
 |---|---|---|
 | `Code.gs` 常數 | `ADMIN` | `shawn901011@gmail.com`：失敗通知與測試信的收件人，`setup` 也會把它加成訂閱者 |
-| | `PUBLIC_URL` | `https://fiveminute-5hu.pages.dev`：信裡連結用的網址 |
+| | `PUBLIC_URL` | `https://fiveminute.today`：信裡連結用的網址 |
 | | `SECTIONS` | 「每天精選」的區塊；要和 `site/menu.json` 的 core、`routine/prompt.txt` 第 3 節一致 |
 | | `COLS` | 試算表欄位順序 |
 | 指令碼屬性 | `SEND_API_KEY` | 和 GitHub repo secret `SEND_API_KEY` 相同 |

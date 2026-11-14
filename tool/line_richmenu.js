@@ -7,7 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const SITE = 'https://fiveminute-5hu.pages.dev';
+const SITE = 'https://fiveminute.today';
 const TOKEN = process.env.LINE_CHANNEL_ACCESS_TOKEN;
 const PNG = { zh: process.argv[2] || 'richmenu.png', en: process.argv[3] || '' };
 // 每一格按下去做什麼：message = 幫讀者傳出這句話（functions/line/webhook.js 回覆）；uri = 打開網址

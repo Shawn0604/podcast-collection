@@ -11,7 +11,7 @@ const path = require('path');
 const { assemble, KEYS } = require('./send_mail');
 
 const OUT = process.argv[2] || '_site';
-const SITE = 'https://fiveminute-5hu.pages.dev';
+const SITE = 'https://fiveminute.today';
 const FIRST_ISSUE = '2026-11-07'; // 和 apps-script/Code.gs 的 FIRST_ISSUE 一致
 const ROOT = path.join(__dirname, '..');
 const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

@@ -23,7 +23,7 @@ const follow = require('./follow_block');
 
 const REPO = 'Shawn0604/podcast-collection';
 const ADMIN = 'shawn901011@gmail.com';
-const PUBLIC_URL = 'https://fiveminute-5hu.pages.dev';
+const PUBLIC_URL = 'https://fiveminute.today';
 const APP_URL = process.env.APPS_SCRIPT_URL || 'https://script.google.com/macros/s/AKfycbxTsUMnYHOME-Hmdyazlp69g_C6c6VKM9w4_33kM7fLwqrJSJa41Gm8iqyW8MugeEwP/exec';
 const ROUTINE_URL = 'https://claude.ai/code/routines/trig_01SWDjN5zW9Jxp8MiEWVJ7sr';
 // 菜單在 site/menu.json：core 是每天精選的區塊（順序就是信裡的順序），其他是「你追的更新」

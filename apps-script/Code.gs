@@ -454,7 +454,7 @@ function update(r, fields) {
 // ===== 網頁 =====
 // 信裡的連結（確認訂閱、修改喜好）用 PUBLIC_URL：Cloudflare Pages 的短網址，用 iframe 包著這個網頁應用程式。
 // 留空就直接用 Apps Script 的 /exec 網址。
-const PUBLIC_URL = 'https://fiveminute-5hu.pages.dev';
+const PUBLIC_URL = 'https://fiveminute.today';
 function webUrl() { return PUBLIC_URL || props().getProperty('WEB_URL') || ScriptApp.getService().getUrl(); }
 // 英文讀者的頁面在 /en/（site/en/index.html）：確認、修改喜好、評分都走英文網站
 function siteUrl(lang) { return webUrl() + (langOf(lang) === 'en' && PUBLIC_URL ? '/en/' : ''); }

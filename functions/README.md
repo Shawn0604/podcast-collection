@@ -6,7 +6,7 @@
 
 | 檔案 | 網址 | 做什麼 |
 |---|---|---|
-| [line/webhook.js](line/webhook.js) | `https://fiveminute-5hu.pages.dev/line/webhook` | 接收 LINE 官方帳號的事件：驗證 `X-Line-Signature`，再呼叫 Apps Script 處理加好友、綁定、取消、設定，並回覆訊息 |
+| [line/webhook.js](line/webhook.js) | `https://fiveminute.today/line/webhook` | 接收 LINE 官方帳號的事件：驗證 `X-Line-Signature`，再呼叫 Apps Script 處理加好友、綁定、取消、設定，並回覆訊息 |
 
 需要的 Cloudflare Pages secrets：`LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN`、`SEND_API_KEY`。不用手動設，site.yml 每次部署時從 GitHub secrets 寫入。
 
