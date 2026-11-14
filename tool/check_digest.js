@@ -14,9 +14,11 @@ const KEYS = ['takeaways', 'markets', 'macro', 'tw', 'ai', 'podcasts', 'calendar
 const ITEMS = ['macro', 'tw', 'ai', 'podcasts'];
 // 每區塊的則數範圍（以標題連結計：每則一個 16px 粗體標題）
 const RANGE = weekly
-  ? { macro: [1, 3], tw: [1, 3], ai: [1, 3], podcasts: [1, 5] }
-  : { macro: [1, 4], tw: [1, 4], ai: [1, 4], podcasts: [1, 6] };
-const TOTAL = weekly ? [5, 14] : [8, 18];
+  ? { macro: [0, 3], tw: [0, 3], ai: [0, 3], podcasts: [0, 5] }
+  : { macro: [0, 3], tw: [0, 3], ai: [0, 3], podcasts: [0, 3] };
+// 沒有則數下限的目標：寧願少發一則（docs/quality.md 第 25 條）。下限 1 只是防止整封信是空的
+const TOTAL = weekly ? [1, 14] : [1, 12];
+const EMPTY_LINE = /沒有夠重要的新消息/;
 const BLUE = '#3F8F12'; // 連結色（葉綠）
 
 let j;
@@ -46,7 +48,9 @@ for (const k of ITEMS) {
   if (/值得點嗎/.test(h)) err(`${k} 還有「值得點嗎」，已改成「${want}」`);
   total += n;
   const [lo, hi] = RANGE[k];
-  if (n < lo || n > hi) err(`${k} 有 ${n} 則，應該 ${lo}–${hi} 則`);
+  if (n < lo || n > hi) err(`${k} 有 ${n} 則，應該 ${lo}–${hi} 則（只留最重要的）`);
+  if (n === 0 && h && !EMPTY_LINE.test(h)) err(`${k} 沒有任何一則：真的沒有夠重要的內容，就只寫「今天這個主題沒有夠重要的新消息」那一行`);
+  if (n > 0 && EMPTY_LINE.test(h)) err(`${k} 有 ${n} 則，卻又寫了「沒有夠重要的新消息」`);
   const buttons = [...h.matchAll(/<a\s[^>]*href="([^"]+)"[^>]*border:1\.5px solid #3F8F12[^>]*>/g)].map(m => m[1]);
   if (buttons.length !== n) err(`${k} 有 ${n} 則，但葉綠框按鈕有 ${buttons.length} 個（每則最後都要有「閱讀原文 →」或「收聽 →」）`);
   const titles = [...h.matchAll(/<a\s[^>]*href="([^"]+)"[^>]*font-size:16px[^>]*>/g)];
@@ -95,6 +99,12 @@ for (const k of ITEMS) {
 }
 if (startsWithWant >= 3) warn(`有 ${startsWithWant} 則「對你的影響」都用「如果你…」開頭，換幾種說法`);
 
+// 沒查證到的說法不寫進信裡（prompt.txt 第 4 節）：連「還沒查證」也不寫，整則拿掉
+{
+  const m = text.match(/(尚未|還沒|未經|未能|無法)(查證|證實|確認)|未證實|謠傳|網傳|小道消息/);
+  if (m) err(`信裡有沒查證到的說法（「${m[0]}」）：查不到一手來源或原始報導就整則不放：${text.slice(Math.max(0, m.index - 25), m.index + 15)}`);
+}
+
 // 同一期不能有兩則用同一個網址
 const seen = new Map();
 for (const [k, u] of itemUrls) {
@@ -112,6 +122,34 @@ for (const [k, u] of itemUrls) {
   if (mk && !mk.includes('紅色是漲')) err('markets 表下缺少「紅色是漲、綠色是跌」說明');
 }
 if ((j.sections?.takeaways?.html.match(/<a\s/g) || []).length < 3) err('takeaways 要有 3 件事，每件都附「來源 →」');
+// 3 件事（prompt.txt 第 3.4 節）：不是挑三則新聞。每件是「事實＋所以呢」，三件不同的事，前幾天講過的不重講
+const bigrams = t => { const c = t.replace(/[^一-鿿A-Za-z0-9]/g, ''); const s = new Set(); for (let i = 0; i < c.length - 1; i++) s.add(c.slice(i, i + 2)); return s; };
+const overlap = (a, b) => { const A = bigrams(a), B = bigrams(b); let n = 0; for (const x of A) if (B.has(x)) n++; return n / Math.max(1, Math.min(A.size, B.size)); };
+{
+  const tk = [...(j.sections?.takeaways?.html || '').matchAll(/<div style="margin:4px 0"><b>\d<\/b>([\s\S]*?)<\/div>/g)].map(m => strip(m[1].replace(/<a\s[\s\S]*?<\/a>/g, '')));
+  if (tk.length !== 3) err(`takeaways 要剛好 3 件（目前 ${tk.length} 件）`);
+  for (const t of tk) {
+    if (t.length > 58) warn(`3 件事這一件 ${t.length} 字，太長（50 字內）：${t.slice(0, 25)}…`);
+    // 「所以呢」：太短或只有一個子句的，多半只講了事實
+    if (t.length < 24 || !/[，；：]/.test(t)) warn(`3 件事這一件只有事實，沒有「所以呢」（為什麼重要、可能的影響）：${t}`);
+  }
+  let ev = null;
+  try { ev = read('summary.json').takeaway_events; } catch (e) {}
+  if (!Array.isArray(ev) || ev.length !== 3 || ev.some(e => !e)) err('summary.json 要有 takeaway_events：依序寫 3 件事各自的事件名');
+  else {
+    const u = new Set(ev).size;
+    if (u === 1) err(`3 件事都是同一個事件（${ev[0]}）：要是三件不同的事，同一個事件最多佔兩件`);
+    else if (u === 2) warn(`3 件事有兩件是同一個事件（${ev.join('、')}）：確定第二件講的是不同層次（例如接下來哪天有答案），不是另一個數字`);
+  }
+  if (!weekly) {
+    const issuesDir = path.dirname(path.resolve(dir));
+    for (const d of fs.readdirSync(issuesDir).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d < date).sort().slice(-3)) {
+      let old = [];
+      try { old = JSON.parse(fs.readFileSync(path.join(issuesDir, d, 'summary.json'), 'utf8')).takeaways || []; } catch (e) {}
+      for (const t of tk) for (const o of old) if (overlap(t, o) > 0.6) warn(`3 件事和 ${d} 的幾乎一樣，沒有新進展就不要重講：${t.slice(0, 25)}…`);
+    }
+  }
+}
 if ((j.sections?.calendar?.html.match(/<a\s/g) || []).length < 2) err('calendar 至少要有 2 項，每項附行事曆連結');
 for (const k of ['takeaways', 'calendar']) {
   for (const [tag] of (j.sections?.[k]?.html || '').matchAll(/<a\s[^>]*>/g)) if (!tag.includes(BLUE)) err(`${k} 的連結不是葉綠色：${tag}`);
@@ -147,6 +185,40 @@ try {
   const src = read('sources.json');
   const urls = new Set((src.items || []).map(i => i.url));
   for (const [k, u] of itemUrls) if (!urls.has(u)) err(`${k} 的網址沒有記在 sources.json：${u}`);
+  // 篩選與查證紀錄（prompt.txt 第 2、4 節）。週日沿用平日的則，不重查
+  if (!weekly) {
+    const byUrl = new Map((src.items || []).map(i => [i.url, i]));
+    const events = new Map();
+    const day = s => Date.parse(s + 'T00:00:00Z');
+    for (const [k, u] of itemUrls) {
+      const it = byUrl.get(u); if (!it) continue;
+      const pod = k === 'podcasts';
+      const name = `${k}「${String(it.title || '').slice(0, 14)}」`;
+      if (!it.event) err(`${name} 在 sources.json 沒有 event（事件短名）`);
+      if (!it.why || String(it.why).length < 6) err(`${name} 在 sources.json 沒有 why（為什麼值得佔讀者的時間）；寫不出來就不該放這則`);
+      if (it.event) {
+        const key = (pod ? 'p|' : 'n|') + it.event;
+        if (events.has(key)) err(`同一個事件「${it.event}」放了兩${pod ? '集 Podcast' : '則新聞'}（${events.get(key)}、${name}）：只留最好的一${pod ? '集' : '則'}`);
+        events.set(key, name);
+      }
+      if (pod) continue;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(it.published || '')) err(`${name} 在 sources.json 沒有 published（原文發布日 YYYY-MM-DD）`);
+      else {
+        const age = Math.round((day(date) - day(it.published)) / 86400000);
+        const max = new Date(day(date)).getUTCDay() === 1 ? 4 : 2; // 台北早上看的是前一天（美國時間再早一天）；週一可以回溯到上週五
+        if (age < 0) err(`${name} 的 published（${it.published}）比今天還晚`);
+        else if (/新聞|官方/.test(it.type || '') && age > max) err(`${name} 是 ${age} 天前（${it.published}）的${it.type}，太舊了：只放過去 24 小時的事，或改找這件事的新進展`);
+        else if (age > 7) warn(`${name} 是 ${age} 天前發布的，確定到今天還成立嗎`);
+      }
+      if (!['一手', '原始報導', '轉述'].includes(it.tier)) err(`${name} 在 sources.json 的 tier 要是「一手」「原始報導」或「轉述」`);
+      else if (it.tier === '轉述') {
+        // 轉述來源：那一則的內文要寫「據 X 報導」，而且沒有第二個來源就不能當 3 件事的來源
+        const h = j.sections[k].html, at = h.indexOf(u), end = h.indexOf('<div style="margin:12px 0 20px">', at);
+        if (!/據[^，。]{1,14}(報導|指出|的說法)|據報/.test(strip(h.slice(at, end < 0 ? undefined : end)))) err(`${name} 的來源是轉述，摘要要寫「據 X 報導」（X 是原始媒體）`);
+        if ((j.sections?.takeaways?.html || '').includes(u) && !it.confirm) err(`${name} 只有轉述來源，不能放進 3 件事：找到原始報導或官方文件（記在 confirm），或換一件事`);
+      }
+    }
+  }
 } catch (e) { err('sources.json 讀不到或不是合法 JSON'); }
 
 for (const w of warns) console.log('WARN  ' + w);
