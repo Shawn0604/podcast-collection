@@ -167,12 +167,26 @@ async function runLog(o) {
 
 // ===== Gmail SMTP =====
 let transport;
-function smtp() {
-  if (!transport) {
+// 寄信服務：有設定 Brevo（BREVO_SMTP_USER＋BREVO_SMTP_KEY）就用 Brevo，寄件人是 brief@fiveminute.today（自己的網域，有寄件驗證，比較不會進垃圾信）。
+// Brevo 免費方案每天 300 封：超過時（或 Brevo 出錯）自動改用 Gmail 寄完剩下的人，不會漏寄。沒設定 Brevo 就跟以前一樣用 Gmail。
+const FROM_ADDR = env.MAIL_FROM || 'brief@fiveminute.today';
+let gmailTransport = null, useGmail = !(env.BREVO_SMTP_USER && env.BREVO_SMTP_KEY);
+function gmail() {
+  if (!gmailTransport) {
     if (!env.GMAIL_USER || !env.GMAIL_APP_PASSWORD) throw new Error('沒有設定 GMAIL_USER / GMAIL_APP_PASSWORD');
-    transport = nodemailer.createTransport({
+    gmailTransport = nodemailer.createTransport({
       host: 'smtp.gmail.com', port: 465, secure: true, pool: true, maxConnections: 1,
       auth: { user: env.GMAIL_USER, pass: env.GMAIL_APP_PASSWORD.replace(/\s+/g, '') },
+    });
+  }
+  return gmailTransport;
+}
+function smtp() {
+  if (useGmail) return gmail();
+  if (!transport) {
+    transport = nodemailer.createTransport({
+      host: 'smtp-relay.brevo.com', port: 587, secure: false, pool: true, maxConnections: 2,
+      auth: { user: env.BREVO_SMTP_USER, pass: env.BREVO_SMTP_KEY },
     });
   }
   return transport;
@@ -181,12 +195,24 @@ function smtp() {
 // 每封信最後加一段看不見、每次都不同的字，Gmail 就不會把內文折起來。
 const unique = () => '<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;color:#ffffff">'
   + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '</div>';
-function send(to, subject, text, html, unsubUrl, lang) {
-  return smtp().sendMail({
-    from: { name: lang === 'en' ? EN_NAME : '早上五分鐘', address: env.GMAIL_USER },
+// unsubUrl：這個人的設定頁。另外給一鍵退訂網址（Gmail、Apple Mail 的「取消訂閱」按鈕直接用，Gmail 的大量寄件規則要求）
+async function send(to, subject, text, html, unsubUrl, lang, token) {
+  const msg = {
+    from: { name: lang === 'en' ? EN_NAME : '早上五分鐘', address: useGmail ? env.GMAIL_USER : FROM_ADDR },
+    replyTo: useGmail ? undefined : FROM_ADDR,
     to, subject, text, html: (html || esc(text).replace(/\n/g, '<br>')) + unique(),
-    headers: unsubUrl ? { 'List-Unsubscribe': '<' + unsubUrl + '>' } : {},
-  });
+    headers: token
+      ? { 'List-Unsubscribe': '<' + PUBLIC_URL + '/u?t=' + token + '>, <' + unsubUrl + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }
+      : unsubUrl ? { 'List-Unsubscribe': '<' + unsubUrl + '>' } : {},
+  };
+  try { return await smtp().sendMail(msg); }
+  catch (e) {
+    if (useGmail) throw e;
+    // Brevo 今天額度用完或出錯：剩下的人改用 Gmail 寄
+    console.warn('Brevo 寄不出去，改用 Gmail：' + e.message);
+    useGmail = true;
+    return smtp().sendMail(Object.assign({}, msg, { from: { name: msg.from.name, address: env.GMAIL_USER }, replyTo: undefined }));
+  }
 }
 async function fail(d, msg) {
   msg += '\n\n查原因：\n- 寄信 Action：https://github.com/' + REPO + '/actions/workflows/mail.yml'
@@ -347,7 +373,7 @@ async function main() {
       let pv = null;
       try { pv = await personal(J, r, lang); } catch (e) { personalFail++; console.warn(r.email + ' 個人版存檔失敗：' + e.message); }
       const m = assemble(J, keys, r.token, { ref: r.ref, lang });
-      await send(r.email, J.subject, m.text, m.html, manageUrl(r.token, lang), lang);
+      await send(r.email, J.subject, m.text, m.html, manageUrl(r.token, lang), lang, r.token);
       pending.push(r.email);
       sent++;
       if (r.line) {
@@ -378,5 +404,5 @@ module.exports = { assemble, KEYS, lineMessage, issuePath, EN_NAME };
 if (require.main === module) {
   main()
     .catch(e => fail(today(), '執行錯誤：' + (e && e.stack || e)))
-    .finally(() => transport && transport.close());
+    .finally(() => { if (transport) transport.close(); if (gmailTransport) gmailTransport.close(); });
 }
