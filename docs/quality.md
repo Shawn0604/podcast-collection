@@ -41,6 +41,7 @@
 | 32 | 一個頁面只有一個網址：不存在的網址回 404（`404.html`）、www 轉到正式網址、每頁有 canonical；新增用路徑的頁面（像 `/about/`）時，`tool/build_site.js` 要做出它自己的檔案，並加進 `site/index.html` 路由的已知路徑 | build_site |
 | 33 | 首頁只講核心日報：追蹤項目（Podcast、YouTube、球隊、主題）收成一個「訂閱後可另外追蹤（選用）」入口；`/method/`（英文 `/en/?method`）公開挑選與查證原則，prompt 的規則改了這頁要一起改；登入讀者的個人版和共用版用同一套版面，只留他勾的區塊 | 人工（截圖） |
 | 34 | 網站只用不放 Cookie 的流量統計（Cloudflare Web Analytics，在 Pages 專案設定開啟，部署時自動加上）；隱私權頁寫明統計什麼、不統計什麼；要加任何其他統計或追蹤工具，先改隱私權頁並問過使用者 | 人工 |
+| 35 | 文件要驗證得了：改了 API、端點、試算表欄位、Functions、工具或 Action，同一次改動要更新 [docs/api.md](api.md)、[docs/data.md](data.md) 或對應的 README，並通過 `node tool/check_docs.js`；對外行為有變時再跑 `node tool/check_api.js`。文件裡沒驗證過的地方要寫明沒驗證 | check_docs／check_api |
 
 新增規則時：把使用者的話寫進這張表；能自動檢查的就加進 `tool/check_digest.js`，讓 routine 不能推出違規的一期。
 

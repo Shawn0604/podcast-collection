@@ -95,7 +95,7 @@ sequenceDiagram
 
 ### 3.1 七個角色
 
-由同一個 Claude 依序換成 7 個角色的視角來做（時間夠時，②③⑦ 可以開子代理並行）。一個檔案只有一個角色可以改。詳見 [routine/team.md](routine/team.md)。
+由同一個 Claude 依序換成 7 個角色的視角來做（時間夠時，②③⑦ 可以開子代理並行）。一個檔案只有一個角色可以改。詳見 [routine/team.md](../routine/team.md)。
 
 | 角色 | 做什麼 | 交出 |
 |---|---|---|
@@ -142,7 +142,7 @@ flowchart TD
 
 ## 4. 每期 PDF 架構（v6）
 
-A4 直式（794×1123 px），白底、襯線標題、留白；每頁有頁首與頁碼。範本是 [tool/issue-template-v6.html](tool/issue-template-v6.html)（11/02 實際一期），排版結果在 `samples/template-v6.pdf`。
+A4 直式（794×1123 px），白底、襯線標題、留白；每頁有頁首與頁碼。範本是 [tool/issue-template-v6.html](../tool/issue-template-v6.html)（11/02 實際一期），排版結果在 `samples/template-v6.pdf`。
 
 | 頁 | 內容 | 讀者帶走什麼 |
 |---|---|---|
@@ -159,7 +159,7 @@ A4 直式（794×1123 px），白底、襯線標題、留白；每頁有頁首�
 
 ## 5. 研究品質規則
 
-詳見 [routine/writing-guide.md](routine/writing-guide.md) 第 0 節。
+詳見 [routine/writing-guide.md](../routine/writing-guide.md) 第 0 節。
 
 ### 5.1 證據標籤
 要聞與深度研究的每一條條列，開頭都有一個標籤：
@@ -230,7 +230,7 @@ A4 直式（794×1123 px），白底、襯線標題、留白；每頁有頁首�
 
 `.claude/agents/market-report-researcher.md` 是一個 Claude Code 子代理，專門研究市面上的每日財經報告怎麼做、讀者體驗如何，再提出本報可以落地的改進建議。
 
-- **研究對象**：機構研究（JPMorgan、BlackRock、Morningstar、Goldman…）、官方刊物（Fed、IMF、BIS、RBA）、媒體晨報（Reuters、Bloomberg、FT、WSJ、Axios…）、台灣投顧晨報、獨立電子報。清單與研究紀錄在 [research/benchmarks/catalog.md](research/benchmarks/catalog.md)。
+- **研究對象**：機構研究（JPMorgan、BlackRock、Morningstar、Goldman…）、官方刊物（Fed、IMF、BIS、RBA）、媒體晨報（Reuters、Bloomberg、FT、WSJ、Axios…）、台灣投顧晨報、獨立電子報。清單與研究紀錄在 [research/benchmarks/catalog.md](../research/benchmarks/catalog.md)。
 - **每個對象看七個面向**：基本資料、結構、版面與視覺、研究品質、讀者體驗、留存設計、讀者評價。
 - **規則**：每個描述附網址與查看日期；付費牆或沒看到全文就明寫；不登入、不訂閱、不填表單；引用原文每處少於 15 字。
 - **產出**：`research/benchmarks/YYYY-MM-DD-<主題>.md`，內容是一句話結論、比較表、各對象筆記、本報差距，以及最多 5 條依「價值 ÷ 成本」排序的建議。
@@ -239,7 +239,7 @@ A4 直式（794×1123 px），白底、襯線標題、留白；每頁有頁首�
 
 | 日期 | 研究 | 採用 |
 |---|---|---|
-| 2026-11-02 | [首輪標竿](research/benchmarks/2026-11-02-首輪標竿.md)：JPMorgan Guide to the Markets、BlackRock 週評、Reuters Morning Bid、統一證券晨訊、Apricitas Economics | 建議 1–3（來源列加「定義」、歷史對照表、封面「接下來要看」）已上線；4（圖表區分實際值與預估值）、5（判斷追蹤表）尚未做 |
+| 2026-11-02 | [首輪標竿](../research/benchmarks/2026-11-02-首輪標竿.md)：JPMorgan Guide to the Markets、BlackRock 週評、Reuters Morning Bid、統一證券晨訊、Apricitas Economics | 建議 1–3（來源列加「定義」、歷史對照表、封面「接下來要看」）已上線；4（圖表區分實際值與預估值）、5（判斷追蹤表）尚未做 |
 
 ---
 

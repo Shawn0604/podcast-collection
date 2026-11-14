@@ -1,0 +1,36 @@
+# 文件檢查：確認說明文件和程式一致（docs/api.md、docs/data.md、各資料夾的 README）。
+# - 推上 main、而且改到文件或文件描述的程式時：跑 tool/check_docs.js（不連網路）。
+# - 每週一台北 10:00、或手動執行：另外跑 tool/check_api.js，對正式站做唯讀檢查（不寄信、不改資料）。
+# 沒過的話 GitHub 會寄信通知；照輸出的 ERROR／FAIL 改文件或程式。
+name: docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.md'
+      - apps-script/Code.gs
+      - functions/**
+      - site/index.html
+      - tool/**
+      - .github/workflows/**
+  schedule:
+    - cron: '0 2 * * 1'   # 週一台北 10:00
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 文件對程式碼
+        run: node tool/check_docs.js
+      - name: 文件對線上（唯讀）
+        if: github.event_name != 'push'
+        run: node tool/check_api.js

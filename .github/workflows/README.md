@@ -12,6 +12,7 @@
 | **deploy apps script** | [apps-script.yml](apps-script.yml) | main 上的 `apps-script/` 有改時；手動 | clasp 上傳 `Code.gs` 並更新正式部署（`/exec` 網址不變）；把 `BREVO_API_KEY` 存進指令碼屬性；建立每小時的 waveTick 觸發器 | `CLASPRC_JSON`、`SEND_API_KEY`、`BREVO_API_KEY` |
 | **telegram** | [telegram.yml](telegram.yml) | 手動 | 補貼某一期到 Telegram（參數 `lang`：en＝英文頻道、zh＝中文頻道） | `TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHANNEL`、`TELEGRAM_CHANNEL_ZH` |
 | **line rich menu** | [line-richmenu.yml](line-richmenu.yml) | `tool/line_richmenu.*` 有改時；手動 | 畫中英文兩個圖文選單、上傳；中文設成預設，英文由 `lib/line_menu.mjs` 個別接給英文讀者 | `LINE_CHANNEL_ACCESS_TOKEN` |
+| **docs** | [docs.yml](docs.yml) | main 上的文件、`apps-script/Code.gs`、`functions/`、`site/index.html`、`tool/` 有改時；每週一台北 10:00；手動 | 推上來時跑 `node tool/check_docs.js`（文件對程式碼）；每週一和手動時另外跑 `node tool/check_api.js`（對正式站做 55 項唯讀檢查） | 不需要 |
 
 ## mail 的手動參數
 

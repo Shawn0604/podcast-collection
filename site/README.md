@@ -27,12 +27,19 @@ flowchart LR
 | `/issues/日期/?v=閱讀碼` | 某人的個人版（LINE「看我的全文」、信裡「在網頁上看」）。只能看；找不到就顯示共用版。分享按鈕分享的是共用版網址 | API `myIssue` |
 | `/?issue=日期` | 舊網址：有靜態頁就轉過去，沒有才問 Apps Script | `/issues/日期/issue.json` |
 | `/?archive` | 過去各期 | `/archive.json`，沒有才問 Apps Script |
-| `/about`、`/privacy` | 關於、隱私權 | 寫在 `index.html` |
+| `/about/`、`/privacy/`、`/method/` | 關於、隱私權、編輯原則（我們怎麼挑新聞、怎麼查證）。英文是 `/en/?about`、`/en/?privacy`、`/en/?method` | 寫在 `index.html`；部署時各做一個檔案 |
+| 其他不存在的網址 | 「找不到這個頁面」，狀態碼 404 | `404.html`（部署時做的） |
 | `/admin/` | 後台（Cloudflare Access 擋住） | 見 [docs/admin.md](../docs/admin.md) |
 
 訂閱成功後會換成「去信箱按確認」頁：依 Email 網域給「打開 Gmail／Outlook…」按鈕、找不到信時的說明、再寄一次；也說明已訂閱的人會收到修改連結，不會重複訂閱。
 
-`/about`、`/privacy` 能用，是因為 Cloudflare Pages 找不到檔案時會回傳 `index.html`（沒有 `404.html`），再由 `index.html` 依網址路徑顯示。
+**用路徑的頁面要有自己的檔案**（2026-11-15 起）：`tool/build_site.js` 會做出 `404.html`，Cloudflare Pages 對不存在的網址就回 404，不再一律回首頁。所以 `/about/`、`/privacy/`、`/method/` 各有一個檔案（內容都是同一份 `index.html`，只有標題和 canonical 不同）。新增這種頁面時要做三件事：`build_site.js` 的清單加一行、`index.html` 的 `route()` 加判斷並加進「認得的路徑」、sitemap 會自動帶上。每一頁都有 canonical；`www.fiveminute.today` 由 `functions/_middleware.js` 轉到正式網址。
+
+**單期頁的版面**（2026-11-15 起）和 PDF 是同一套（[tool/pdf_layout.js](../tool/pdf_layout.js) 的 `webIssue()`）：今日主題（H1）、3 件事、帶資料日的市場數字、每則的來源與「媒體報導・官方未證實」標示。樣式都限定在 `.fmx` 底下。已登入的讀者看到的個人版由 `index.html` 的 `personalize()` 處理：保留同一套版面，拿掉他沒勾的區塊（用區塊標題比對 `.sec[data-t]`），把「你追蹤的更新」放在 3 件事後面；認不得格式時退回寄信時存的 Email 版面。
+
+**首頁的內容項目**：每日精選在最上面；Podcast、YouTube、球隊、主題收在一個「訂閱後可另外追蹤（選用）」裡。
+
+**流量統計**：Cloudflare Web Analytics，在 Pages 專案設定裡開啟，部署時自動加到每一頁（`404.html` 除外）。不放 Cookie；隱私權頁有寫明。數字在 Cloudflare 後台 → Analytics & Logs → Web Analytics。
 
 ## 網站怎麼認得讀者
 

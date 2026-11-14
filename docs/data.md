@@ -1,0 +1,178 @@
+# 資料：存在哪裡、長什麼樣子
+
+← 回到 [總覽](../README.md)　｜　怎麼讀寫這些資料：[docs/api.md](api.md)
+
+系統沒有傳統的資料庫。資料分在四個地方：
+
+| 地方 | 放什麼 | 誰能讀寫 |
+|---|---|---|
+| [Google 試算表](#一google-試算表讀者資料) | 讀者資料：訂閱者、評分、想追、個人版、寄送紀錄、後台紀錄、菜單紀錄 | 只有 Apps Script（[apps-script/Code.gs](../apps-script/Code.gs)） |
+| [Apps Script 的暫存與屬性](#二apps-script-的暫存與屬性) | 登入號碼、金鑰、當天的觸發紀錄 | 只有 Apps Script |
+| [這個 repo 的檔案](#三repo-裡的資料檔) | 每一期的內容、抓回來的原始資料、推薦過的清單、訂閱菜單 | 排程、GitHub Actions、人 |
+| [讀者的瀏覽器](#四讀者的瀏覽器localstorage) | 讓網站「認得你」的 token 和顯示用的資料 | 網站的程式 |
+
+`node tool/check_docs.js` 會確認這份文件列出了 `Code.gs` 裡每一個試算表分頁和「訂閱者」的每一欄。
+
+---
+
+## 一、Google 試算表（讀者資料）
+
+試算表「早上五分鐘 訂閱者」在 `fiveminute.brief@gmail.com` 的雲端硬碟。ID 存在指令碼屬性 `SHEET_ID`。**所有讀寫都經過 Apps Script 的 API**，其他程式不直接碰試算表。新增欄位時，第一列的欄名由程式自己補上（`ensureHeader`）。
+
+### 分頁「訂閱者」
+
+一列一位讀者。欄位順序就是 `Code.gs` 的 `COLS`。
+
+| 欄位 | 型別 | 內容 |
+|---|---|---|
+| `email` | 文字 | 小寫 Email。只用 LINE 訂閱的人是 `line:<LINE userId>` |
+| `sections` | 文字 | 勾選的項目 key，逗號分隔（key 的清單見 [site/menu.json](../site/menu.json)） |
+| `token` | 32 位十六進位 | 讀者的密碼等級代號：設定頁連結 `/?t=`、網站登入後存在瀏覽器 |
+| `status` | 文字 | `pending`（還沒點確認信）、`active`、`unsubscribed` |
+| `created` | 時間 | 建立時間 |
+| `updated` | 時間 | 讀者最後一次改設定或狀態的時間（寄信不會動它） |
+| `last_sent` | 日期 | 最後寄出的那一期（`YYYY-MM-DD`），用來避免重複寄 |
+| `ref` | 8 碼 | 這位讀者的推薦碼（第一次需要時才產生） |
+| `referred_by` | 8 碼 | 用誰的推薦碼訂閱的 |
+| `line` | 文字 | 綁定的 LINE userId（`U` 開頭） |
+| `line_name` | 文字 | LINE 顯示名稱（webhook 每次互動時更新，最多 60 字） |
+| `line_pic` | 網址 | LINE 大頭貼（只接受 `*.line-scdn.net`） |
+| `lang` | 文字 | 空白＝中文、`en`＝英文 |
+| `tz` | 文字 | 網站偵測到的時區，例如 `America/New_York` |
+| `wave` | 文字 | 寄送時段：空白＝亞洲、`europe`、`americas` |
+
+狀態怎麼變：
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending: 網站送出 Email（subscribe）
+    [*] --> active: 加 LINE 好友、或訂閱框傳 6 位數號碼
+    pending --> active: 點確認信連結（page + confirm）
+    active --> active: 改設定、綁定或關掉 LINE、加上 Email
+    active --> unsubscribed: 取消訂閱、封鎖 LINE、後台停用
+    unsubscribed --> active: 重新儲存設定、重新加好友、後台恢復
+    active --> [*]: 後台「刪除所有資料」
+    unsubscribed --> [*]: 後台「刪除所有資料」
+```
+
+### 其他分頁
+
+| 分頁 | 欄位 | 誰寫 | 保留多久 |
+|---|---|---|---|
+| 評分 | `time`、`date`、`email`、`rating`（`up`／`down`）、`comment` | 讀者在信末評分（`page` + `rate`）、留言（`comment`） | 一直留著 |
+| 想追 | `time`、`email`、`wish` | 讀者在訂閱或設定頁填的建議 | 一直留著 |
+| 個人版 | `key`（`閱讀碼\|日期`）、`updated`、`html`（每格 4 萬字切開，前面加 `~` 避免被當成公式） | 寄信時 `putIssue` | 60 天 |
+| 寄送紀錄 | `time`、`date`、`mode`、`total`、`sent`、`line`、`personal_fail`、`errors` | 寄信程式每次寄完 `runLog` | 一直留著 |
+| 後台紀錄 | `time`、`who`、`action`、`target`、`note` | 後台每個動作；刪除讀者時只留閱讀碼 | 一直留著 |
+| 菜單紀錄 | `date`、各項目的人數（JSON） | 後台「菜單」頁每天第一次開啟時 | 一直留著 |
+
+「刪除所有資料」會把這位讀者在訂閱者、評分、想追、個人版的列都刪掉。
+
+---
+
+## 二、Apps Script 的暫存與屬性
+
+| 位置 | 名稱 | 內容 | 多久 |
+|---|---|---|---|
+| CacheService | 登入號碼 → session | `loginStart` 產生的 6 位數號碼 | 10 分鐘 |
+| CacheService | session → `pending` 或 token | `loginPoll` 讀；token 讀一次就清掉 | 10 分鐘 |
+| CacheService | 同一信箱的寄信限制 | `subscribe`、`manageLink` 用 | 10 分鐘 |
+| 指令碼屬性 | `SEND_API_KEY` | 內部 API 的金鑰，和 GitHub、Cloudflare 的同名 secret 一樣 | |
+| 指令碼屬性 | `BREVO_API_KEY` | 寄確認信、歡迎信、登入連結用；部署時由 `setSecret` 寫入 | |
+| 指令碼屬性 | `GITHUB_TOKEN` | 只能讀這個 repo（`issue`／`archive` 備援用） | 2027-11-07 到期 |
+| 指令碼屬性 | `SHEET_ID`、`WEB_URL` | 程式自己寫入 | |
+| 指令碼屬性 | `wave_europe_<日期>`、`wave_americas_<日期>` | 今天這個時段已經觸發寄信的時間，避免同一天觸發兩次 | |
+
+---
+
+## 三、repo 裡的資料檔
+
+### 每一期：`issues/<日期>/`
+
+排程每天寫入。**`sections.json` 一推上 `main` 就會寄信**，推上去之後不要再改。
+
+| 檔案 | 內容 | 誰讀 |
+|---|---|---|
+| `sections.json` | `{ date, subject, sections: { <區塊 key>: { title, html } }, text: { <區塊 key>: 純文字 }, episodes: { <集數網址>: 一句話 }, topics: { <主題 key>: { html, text } } }` | 寄信、網站、PDF |
+| `summary.json` | `{ date, subject, headline, takeaways: [3 句], takeaway_events: [3 個事件名], items, dropped: [ { title, why } ], notes }` | 網站首頁（只公開前五個欄位，見 [/latest.json](api.md#latestjson)）、LINE 卡片、檢查程式 |
+| `sources.json` | `{ date, items: [ { section, type, source, title, url, length, verified, event, published, tier, confirm, why } ] }` | 檢查程式、PDF 與網頁的來源標示 |
+| `digest.html` | 所有區塊串成一封完整的信（存檔用） | 人 |
+| `en/sections.json`、`en/summary.json` | 同一期的英文翻譯，結構相同 | 英文讀者的信、英文網站、英文 PDF |
+
+區塊 key 固定七個：`takeaways`、`markets`、`macro`、`tw`、`ai`、`podcasts`、`calendar`。`sources.json` 的欄位：
+
+| 欄位 | 說明 |
+|---|---|
+| `event` | 事件短名。同一個 `event` 的新聞只能有一則；Podcast 的 `event` 和某則新聞一樣時，PDF 與網頁會把它排在那則新聞下面 |
+| `published` | 原文發布日（`YYYY-MM-DD`）。新聞超過 2 天（週一 4 天）會被擋 |
+| `tier` | `一手`、`原始報導`、`轉述` |
+| `confirm` | 第二個來源的網址，沒有就空字串 |
+| `why` | 一句話：為什麼這則值得佔讀者的時間 |
+| `verified` | `webfetch`（這次打開過）或 `media.json`（Podcast） |
+
+每個欄位的規則和檢查見 [routine/README.md](../routine/README.md) 與 `node tool/check_digest.js issues/<日期>`。
+
+### 抓回來的原始資料：`data/latest/`
+
+[data.yml](../.github/workflows/data.yml) 每天台北 02:17、05:17 更新，排程直接讀，不自己上網抓。
+
+| 檔案 | 內容 |
+|---|---|
+| `media.json` | `{ fetched_at, window_hours, podcasts: [ 節目與新集數 ], failed }`。來源清單在 [routine/sources.md](../routine/sources.md) |
+| `follow.json` | `{ fetched_at, date, active: { <菜單 key>: 人數 }, podcasts, youtube, nba, failed }`。讀者追蹤的項目有沒有新東西 |
+| `fred-<代號>.json` | 一個經濟數列：`{ series_id, name, url, freq, series, stats, recent, fetched_at, … }`。市場數字表從這裡算 |
+| `sec-<公司>-<項目>.json` | 公司財報數字（美國證管會） |
+| `index.json` | `{ fetched_at, fred, sec, failed }`：上面有哪些檔、哪些抓失敗 |
+
+### 狀態：`state/`
+
+| 檔案 | 內容 |
+|---|---|
+| `covered.json` | 陣列，每筆 `{ date, show, title, url }`：推薦過的 Podcast 與文章，不再重複推薦 |
+| `follow_seen.json` | 追蹤項目「第一次看到」的時間，用來判斷什麼算新的 |
+
+### 訂閱菜單：`site/menu.json`
+
+所有可以勾選的項目，是唯一的清單（網站、寄信、Apps Script、檢查程式都讀它）。
+
+```json
+{ "groups": [
+  { "id": "core", "label": "每日精選", "items": [ { "key": "markets", "label": "市場數字", "en": "Markets", "desc": "…", "en_desc": "…" } ] },
+  { "id": "podcast", "items": [ { "key": "pod:gooaye", "label": "股癌 Gooaye", "en": "Gooaye (Chinese)", "source": "股癌 Gooaye" } ] }
+] }
+```
+
+`key` 的前綴：沒有前綴＝每日精選的區塊；`pod:` Podcast、`yt:` YouTube、`nba:` 球隊、`topic:` 主題。
+
+---
+
+## 四、讀者的瀏覽器（localStorage）
+
+網站用這四個值「認得你」。清掉瀏覽器資料就等於登出，資料本身還在試算表裡。
+
+| key | 內容 | 什麼時候寫 |
+|---|---|---|
+| `fm_t` | 讀者的 token | 開過設定頁、或用 LINE 號碼登入之後 |
+| `fm_p` | 顯示用的資料：名稱、LINE 大頭貼、狀態、勾選數、閱讀碼 | 同上；每次回到網站會重新確認 |
+| `fm_ref` | 朋友的推薦碼 | 從 `/?ref=` 進站時，訂閱時一起送出 |
+| `fm_langhint` | 已經關掉「這頁有另一種語言」的提示 | 按下關閉時 |
+
+網站不使用 Cookie。流量統計用 Cloudflare Web Analytics（不放 Cookie、不辨識個人），見隱私權頁。
+
+---
+
+## 五、金鑰放在哪裡
+
+不寫值，只寫名稱和位置。改金鑰的步驟見 [docs/operations.md](operations.md)。
+
+| 名稱 | GitHub secret | Cloudflare Pages secret | Apps Script 屬性 | 用途 |
+|---|---|---|---|---|
+| `SEND_API_KEY` | ✓ | ✓ | ✓ | 內部 API 的金鑰，三邊要一樣 |
+| `BREVO_API_KEY`、`BREVO_SMTP_USER`、`BREVO_SMTP_KEY` | ✓ | | 只有 `BREVO_API_KEY` | 用 `brief@fiveminute.today` 寄信 |
+| `GMAIL_USER`、`GMAIL_APP_PASSWORD` | ✓ | | | Brevo 寄不出去時的備援 |
+| `LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN` | ✓ | ✓ | | LINE 官方帳號 |
+| `TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHANNEL`、`TELEGRAM_CHANNEL_ZH` | ✓ | | | Telegram 頻道 |
+| `MAIL_DISPATCH_TOKEN` | ✓ | ✓ | | 後台寄信按鈕、分時段寄送觸發 `mail.yml` |
+| `ACCESS_TEAM`、`ACCESS_AUD` | ✓ | ✓ | | 後台驗證 Cloudflare Access |
+| `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` | ✓ | | | 部署網站 |
+| `CLASPRC_JSON` | ✓ | | | 部署 Apps Script |

@@ -10,6 +10,7 @@
 |---|---|---|
 | [send_mail.js](send_mail.js) | [mail.yml](../.github/workflows/mail.yml) | 依時段（WAVE）與語言挑讀者，經 Brevo（備用 Gmail）以 brief@fiveminute.today 寄出，附一鍵退訂；讀 `issues/DATE/sections.json`，向 Apps Script 要訂閱者名單，依每人勾選的區塊組信（`assemble`），先存這個人的個人版（Apps Script `putIssue`，信裡「在網頁上看」和 LINE「看我的全文」都連到它），用 Gmail SMTP 寄出，回寫 `last_sent`；有 LINE 的人推卡片；寄完寫一筆寄送紀錄（`runLog`，後台「今天」頁看）。也被 `build_site.js`、`build_pdf.js` 拿來組網頁版。見 [docs/email.md](../docs/email.md) |
 | [follow_block.js](follow_block.js) | send_mail.js | 組「你追的更新」：讀者勾的 Podcast／YouTube／NBA／主題有新東西時才出現。NBA：每天都寫（休賽期除外）：上一場（今天／昨天／日期＋比分）→ 戰績 → 下一場（今天／明天／日期），組信時已開打的寫「已開打，比分下一期告訴你」 |
+| [telegram.js](telegram.js) | send_mail.js、[telegram.yml](../.github/workflows/telegram.yml) | 把一期貼到 Telegram 頻道並置頂（中文、英文各一個頻道）；同一天已經貼過就跳過。見 [docs/telegram.md](../docs/telegram.md) |
 | [../lib/line_card.mjs](../lib/line_card.mjs) | send_mail.js、LINE webhook | LINE 卡片版面（3 件事＋你追的更新數＋看我的全文＋下載 PDF） |
 | [line_richmenu.py](line_richmenu.py) | [line-richmenu.yml](../.github/workflows/line-richmenu.yml) | 畫 LINE 圖文選單（2500×1686），同時輸出每格的位置 `richmenu.json` |
 | [line_richmenu.js](line_richmenu.js) | line-richmenu.yml | 上傳圖文選單到 LINE、設成預設、刪掉舊的；每格按下去做什麼寫在 `ACTIONS`。見 [docs/line.md](../docs/line.md) |
@@ -23,11 +24,14 @@
 | [pdf_layout.js](pdf_layout.js) | build_pdf.js | PDF 專用版型：首頁＝今日主題＋3 件事＋市場數字（漲跌長條、每列資料日）；內頁每則標來源、發布日、「媒體報導・官方未證實」；同一事件的 Podcast 併在新聞下面（看 `sources.json` 的 `event`）。只排版、不改文字；解析不出來的區塊照原樣放，整份做不出來時 build_pdf.js 退回 Email 版面 |
 | [og_image.py](og_image.py) | site.yml | 每期的分享預覽圖 `/issues/DATE/og.png`（1200×630，Pillow＋思源黑體；本機用微軟正黑體） |
 
+`build_site.js` 另外做：`404.html`（不存在的網址回 404）、`/about/`、`/privacy/`、`/method/` 各自的檔案與 canonical、只含公開欄位的 `latest.json`。單期網頁的內容由 `pdf_layout.js` 的 `webIssue()` 產生，和 PDF 同一套版面；做不出來就退回 Email 的版面。
+
 ## 內容檢查（routine 推送前）
 
 | 程式 | 誰執行 | 做什麼 |
 |---|---|---|
 | [check_digest.js](check_digest.js) | routine（推送前一定要過） | `node tool/check_digest.js issues/DATE [--weekly]`。有 ERROR 就不准推 |
+| [check_digest_en.js](check_digest_en.js) | routine（推英文版前一定要過） | `node tool/check_digest_en.js issues/DATE`：拿英文版和同一天的中文版比，區塊、則數、連結要一模一樣，內文不能留中文，市場表要用 `--en` 產生 |
 | [digest-template.html](digest-template.html) | routine 照著寫 | 每個區塊的 HTML 版型（每則的結構、連結和按鈕的樣式） |
 
 `check_digest.js` 擋下（ERROR）：
@@ -57,6 +61,13 @@
 | [data.js](data.js) | routine | 讀 FRED／SEC（雲端連不到時自動改讀快照）：`node tool/data.js fred DGS10 --from 2025-01-01` |
 | [markets_table.js](markets_table.js) | routine | 產生「市場數字」表 HTML（漲跌箭頭、紅漲綠跌）：`DATA_OFFLINE=1 node tool/markets_table.js`，週日加 `--week` |
 | [data-series.json](data-series.json) | fetch_data.js | 要抓哪些 FRED 系列和 SEC 公司 |
+
+## 文件與 API 檢查
+
+| 程式 | 誰執行 | 做什麼 |
+|---|---|---|
+| [check_docs.js](check_docs.js) | [docs.yml](../.github/workflows/docs.yml)（推上 main 後）、改文件或 API 時手動 | 文件對程式碼：`Code.gs` 的每個 `api` 與參數、試算表欄位與分頁、`functions/` 每個檔案、後台路徑、`tool/` 每支程式、每個 Action 都有寫進文件；品質準則編號連續；所有 `.md` 的相對連結點得到。不連網路 |
+| [check_api.js](check_api.js) | docs.yml（每週一）、手動 | 文件對線上：對正式站做 55 項不改資料、不寄信的呼叫，確認 [docs/api.md](../docs/api.md) 寫的回應欄位、錯誤訊息、權限與狀態碼是真的。`--verbose` 印出每個回應 |
 
 ## 測試
 

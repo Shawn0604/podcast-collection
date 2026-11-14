@@ -1,6 +1,6 @@
 # 早上五分鐘 FiveMinute Daily：每日市場與科技精選
 
-週一至週五每天早上送出一份「早上五分鐘」：從新聞、官方數據和 Podcast 中精選十餘則，每則以一兩句說明重點，並寫出**對讀者的影響**。讀者可以用 **Email、LINE 或 Telegram** 訂閱，**中文、英文兩種版本**（英文版叫 FiveMinute Daily），並依所在地區在**當地早上**收到。Email 和 LINE 會照讀者勾選的區塊、追蹤的 Podcast／YouTube／球隊編排，兩邊內容一樣。
+週一至週五每天早上送出一份「早上五分鐘」：從新聞、官方數據和 Podcast 中只挑真正重要的幾則（沒有固定則數，最多 12 則），每則寫出發生什麼、為什麼重要，以及**對讀者的影響**。核心理念是「少一點資訊，多一點理解」。讀者可以用 **Email、LINE 或 Telegram** 訂閱，**中文、英文兩種版本**（英文版叫 FiveMinute Daily），並依所在地區在**當地早上**收到。Email 和 LINE 會照讀者勾選的區塊、追蹤的 Podcast／YouTube／球隊編排，兩邊內容一樣。
 
 | | |
 |---|---|
@@ -13,7 +13,7 @@
 
 這個 repo 是整個系統的中樞：每天撰稿的規則、來源清單、抓資料的程式、信件與網站的程式碼、LINE 機器人、後台，以及每一期的成品都在這裡。改了程式推上 `main`，GitHub Actions 會自動部署到各個地方。
 
-> 最後更新：2026-11-14
+> 最後更新：2026-11-15
 
 ---
 
@@ -22,7 +22,9 @@
 | 文件 | 內容 |
 |---|---|
 | [docs/operations.md](docs/operations.md) | **日常操作**：我想改 X 要動哪裡、帳號與金鑰、出錯時會怎樣、費用與上限、踩過的坑、**分時段寄送** |
-| [docs/quality.md](docs/quality.md) | **品質準則**：不退步清單（目前 24 條）與每次改動的流程。改任何東西前先讀 |
+| [docs/api.md](docs/api.md) | **API 參考**：每個介面怎麼呼叫、參數怎麼給、會回什麼（Apps Script 33 個 API、Cloudflare 端點、後台 API、靜態 JSON），附呼叫範例與驗證方式 |
+| [docs/data.md](docs/data.md) | **資料**：試算表每個分頁與欄位、Apps Script 的暫存與屬性、repo 裡的資料檔格式、瀏覽器儲存、金鑰放在哪裡 |
+| [docs/quality.md](docs/quality.md) | **品質準則**：不退步清單（目前 35 條）與每次改動的流程。改任何東西前先讀 |
 | [docs/admin.md](docs/admin.md) | **後台**：今天、訂閱者、回饋、菜單、寄信按鈕；Cloudflare Access |
 | [routine/README.md](routine/README.md) | **內容產生**：Claude 雲端排程、每期產出的檔案、撰稿規則、推送前檢查 |
 | [docs/email.md](docs/email.md) | **信件**：一封信怎麼組成、外觀、寄信流程、測試信 |
@@ -36,6 +38,18 @@
 | [.github/workflows/README.md](.github/workflows/README.md) | **自動化**：每個 GitHub Action 的觸發條件、參數、需要的金鑰 |
 | [research/benchmarks/](research/benchmarks/) | 和成熟日報的比較研究（首輪、每日簡報型、多語多通路） |
 | [docs/v6-README.md](docs/v6-README.md) | 舊版（v6 PDF 研究報告）的說明，保留參考 |
+
+### 文件怎麼驗證
+
+文件寫的東西有程式在檢查，不是憑記憶寫的。改了程式或文件之後跑這三個：
+
+| 指令 | 檢查什麼 | 會不會動到正式資料 |
+|---|---|---|
+| `node tool/check_docs.js` | 文件對程式碼：每個 API 和參數、試算表欄位、Functions、後台路徑、工具、Action 都有寫；文件之間的連結點得到 | 不連網路 |
+| `node tool/check_api.js` | 文件對線上：實際呼叫正式站 55 項，確認回應欄位、錯誤訊息、權限、狀態碼和文件一致 | 只讀，不寄信、不改資料 |
+| `node tool/test_code_gs.js` | 用假的試算表跑 Apps Script 的訂閱、LINE、分時段等流程 | 不連網路 |
+
+[docs.yml](.github/workflows/docs.yml) 在推上 `main` 後自動跑第一個，每週一自動跑第二個；沒過會寄信通知。
 
 ---
 
@@ -183,14 +197,14 @@ Podcast 改寫「建議收聽：18:00 起在談資料中心」。「對你的影
 ```
 podcast-collection/
 ├── README.md                     ← 總覽（這份）
-├── docs/                         ← 操作、品質準則、後台、信件、LINE、Telegram、英文版
+├── docs/                         ← API 參考、資料、操作、品質準則、後台、信件、LINE、Telegram、英文版
 ├── routine/                      ← Claude 雲端排程的撰稿規則（改內容規則就改這裡）
 ├── site/
 │   ├── index.html                ← 讀者看到的所有頁面（中英文同一份，部署時複製成 /en/）
 │   ├── admin/index.html          ← 後台畫面
 │   └── menu.json                 ← 可以勾選的項目（區塊、Podcast、YouTube、球隊、主題）
 ├── functions/                    ← Cloudflare Pages Functions
-│   ├── _middleware.js            ← 舊網址 fiveminute-5hu.pages.dev → fiveminute.today
+│   ├── _middleware.js            ← 舊網址 fiveminute-5hu.pages.dev、www → fiveminute.today
 │   ├── line/webhook.js           ← LINE webhook（中英文回覆、6 位數登入、換語言）
 │   ├── mail/wave.js              ← Apps Script 呼叫，觸發歐洲／美洲時段寄信
 │   ├── u.js                      ← 一鍵退訂
@@ -232,6 +246,11 @@ podcast-collection/
 |---|---|
 | 每日內容（routine） | ✅ 台北 08:00 產生；中文 08:40 前、英文 09:20 前推上 main；週六休刊、週日一週回顧 |
 | 「對你的影響」 | ✅ 規則已上線（2026-11-14），第一期是 11/16 |
+| 內容品質 v8 | ✅ 規則已上線（2026-11-14）：先挑事件再挑來源、四個收錄條件、沒有則數下限、來源分級、3 件事依影響排序。**還沒有實際跑過一期**，第一期要看 `summary.json` 的 `dropped` 合不合理、有沒有趕上 08:40 |
+| PDF 與單期網頁 | ✅ 同一套刊物版面（2026-11-14～15）：今日主題、3 件事、帶資料日的市場數字、來源標示。登入讀者的個人版只用模擬資料測過 |
+| 編輯原則頁 | ✅ `/method/`（英文 `/en/?method`），公開挑選與查證的規則 |
+| 流量統計 | ✅ Cloudflare Web Analytics（2026-11-15，不放 Cookie）；數字在 Cloudflare 後台看 |
+| 文件檢查 | ✅ `check_docs.js`、`check_api.js`（2026-11-15） |
 | 寄信 | ✅ Brevo（`brief@fiveminute.today`，寄件驗證全通過），超過額度改用 Gmail；一鍵退訂 |
 | 分時段寄送 | ✅ 亞洲／歐洲／美洲（2026-11-14）；歐美時段等第一位讀者選了才會實際寄 |
 | 網站與網域 | ✅ fiveminute.today（2026-11-14 起），舊網址自動轉址 |
@@ -249,6 +268,7 @@ podcast-collection/
 
 | 版本 | 日期 | 重點 |
 |---|---|---|
+| v8.1 | 2026-11-14～15 | **少一點資訊，多一點理解**：內容流程重寫（事件優先、四個收錄條件、不湊數、來源分級、事實／報導／推論分開、3 件事依影響排序）；PDF 與單期網頁改成刊物版面；網站文案與產品一致、編輯原則頁、真正的 404、www 轉址、canonical、流量統計；API 與資料文件、文件檢查程式 |
 | v8 | 2026-11-13～14 | **海外讀者版**：英文版 FiveMinute Daily（網站和中文同一份程式、語言切換、換語言）；Email／LINE／Telegram 三種訂閱中英文都有（LINE 英文卡片與選單、Telegram 中文頻道）；**依時區分三個寄送時段**；**自己的網域 fiveminute.today**；**Brevo 寄信**（寄件人 brief@fiveminute.today、DKIM／SPF／DMARC、一鍵退訂、Cloudflare 收信轉寄）；首頁只有一個訂閱處、訂閱後才挑內容；**「值得點嗎」改成「對你的影響」**；全站、信件、LINE 文案改成專業寫法、不加句號；英文市場表手機不斷行 |
 | v7.5 | 2026-11-12 | 網站登入、個人首頁、個人版；LINE 和 Email 內容一樣；LINE 兩步訂閱／登入；後台 /admin |
 | v7.4 | 2026-11-11 | LINE 訂閱與卡片、圖文選單；每期 PDF；信件改成 FT 風格配色 |

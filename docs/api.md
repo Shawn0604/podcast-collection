@@ -1,0 +1,532 @@
+# API 參考：怎麼呼叫、參數怎麼給、會回什麼
+
+← 回到 [總覽](../README.md)　｜　資料存在哪裡、欄位是什麼：[docs/data.md](data.md)
+
+這份文件列出系統裡**每一個可以呼叫的介面**。內容不是憑記憶寫的，有兩支程式在看著它：
+
+| 檢查 | 指令 | 檢查什麼 |
+|---|---|---|
+| 文件對程式碼 | `node tool/check_docs.js` | `apps-script/Code.gs` 的每個 `api`、每個參數、試算表每一欄、`functions/` 的每個檔案、後台的每個路徑，這裡都有寫；這裡寫的，程式裡也都有。文件之間的連結都點得到 |
+| 文件對線上 | `node tool/check_api.js` | 實際呼叫正式站 55 項：公開 API 的回應欄位、錯誤訊息、要 key 的 API 會被擋、各端點的狀態碼、靜態 JSON 的欄位。只做不改資料、不寄信的呼叫 |
+
+每個 API 標題後面的標記：
+**［線上驗證］** `check_api.js` 每次都會實際呼叫。**［本機測試］** `node tool/test_code_gs.js` 用假的試算表跑過。**［未自動驗證］** 會寄信、改資料或需要金鑰，只能照下面的說明手動試。
+
+目錄：[三層介面](#三層介面) · [Apps Script：呼叫方式](#一apps-script-api) · [公開的 API](#公開的-api讀者的瀏覽器呼叫) · [要帶 key 的 API](#要帶-key-的-api只有自己的程式呼叫) · [Cloudflare 端點](#二cloudflare-pages-functions) · [後台 API](#後台-apiadminapi) · [靜態 JSON](#三靜態-json網站部署時產生) · [代號格式](#代號格式) · [驗證紀錄](#驗證紀錄)
+
+---
+
+## 三層介面
+
+```mermaid
+flowchart LR
+    B["讀者的瀏覽器<br/>site/index.html"]
+    A["後台 /admin"]
+    L["LINE 平台"]
+    G["GitHub Action<br/>send_mail.js"]
+    subgraph CF["Cloudflare Pages（fiveminute.today）"]
+        ST["靜態 JSON<br/>latest／archive／menu／issue"]
+        FN["Functions<br/>/line/webhook、/mail/wave、/u、/admin/api/*"]
+    end
+    AS["Apps Script doPost<br/>（唯一能讀寫試算表的地方）"]
+    SH[("Google 試算表")]
+    B -->|GET| ST
+    B -->|"POST 公開 API"| AS
+    A -->|"GET／POST（Cloudflare Access）"| FN
+    L -->|"POST（X-Line-Signature）"| FN
+    FN -->|"POST 帶 key"| AS
+    G -->|"POST 帶 key"| AS
+    AS <--> SH
+```
+
+| 層 | 位置 | 誰可以呼叫 | 驗證方式 |
+|---|---|---|---|
+| 一、Apps Script API | `https://script.google.com/macros/s/…/exec` | 公開的：任何人。其他：自己的程式 | 公開的用 token／閱讀碼／session 辨識讀者；其他要帶 `key` |
+| 二、Pages Functions | `https://fiveminute.today/…` | LINE 平台、Apps Script、後台、信箱的退訂按鈕 | 各自不同，見下面 |
+| 三、靜態 JSON | `https://fiveminute.today/*.json` | 任何人 | 不用，都是公開內容 |
+
+**前端沒有自己的後端伺服器**：`site/index.html` 是一個單頁程式，資料全部來自上面三層。
+
+---
+
+## 一、Apps Script API
+
+程式：[apps-script/Code.gs](../apps-script/Code.gs) 的 `doPost`。
+
+### 呼叫方式
+
+- **網址**：寫在 [site/index.html](../site/index.html) 的 `const APP`（結尾是 `/exec`）。部署新版時網址不變。
+- **方法**：一律 `POST`。
+- **內文**：一個 JSON 物件，`api` 欄位決定做什麼，其他欄位是參數。
+- **標頭**：`Content-Type: text/plain`。不要用 `application/json`：瀏覽器會先送跨網域預檢，Apps Script 不回應預檢。
+- **轉址**：Apps Script 會回 `302` 到 `script.googleusercontent.com`，要跟著轉過去才拿得到 JSON。瀏覽器的 `fetch` 會自動跟；`curl` 要加 `-L`，而且**不要**加 `-X POST`（加了會在轉址後再 POST 一次，得到 `411`）。
+- **回應**：一律 HTTP 200，內容是 JSON；成功與否看 `ok`。
+
+```bash
+APP=$(grep -o 'https://script.google.com/macros/s/[A-Za-z0-9_-]*/exec' site/index.html | head -1)
+curl -sL -H 'Content-Type: text/plain' -d '{"api":"archive"}' "$APP"
+```
+
+```js
+const r = await fetch(APP, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ api: 'archive' }) });
+const data = await r.json();   // { ok: true, items: [ { date, title }, … ] }
+```
+
+### 錯誤的樣子
+
+| 情況 | 回應 |
+|---|---|
+| 內文不是 JSON | `{ "ok": false, "error": "bad json" }` |
+| `api` 不認得 | `{ "ok": false, "error": "unknown api" }` |
+| 要帶 key 的 API 沒帶或帶錯 | `{ "ok": false, "error": "unauthorized" }` |
+| 參數不對、找不到讀者（給讀者看的） | `{ "ok": false, "msg": "給讀者看的一句話" }` |
+| 程式出錯 | `{ "ok": false, "error": "錯誤訊息", "msg": "系統發生錯誤，請稍後再試" }` |
+
+`msg` 是照讀者語言寫好的句子，網站直接顯示；`error` 是給程式看的代碼。
+
+### 公開的 API（讀者的瀏覽器呼叫）
+
+#### `page`
+**［線上驗證］** 取得設定頁要顯示的狀態。確認訂閱、評分也走這裡。
+
+| 參數 | 必填 | 格式 | 說明 |
+|---|---|---|---|
+| `t` | 三選一 | token | 讀者的 token。只帶這個是**唯讀**的 |
+| `confirm` | 三選一 | token | 確認信裡的連結。會把 `pending` 改成 `active` 並寄歡迎信 |
+| `rate` | 否 | `up`／`down` | 評分，要同時帶 `d` 和 `t` |
+| `d` | 評分時必填 | 日期 | 評的是哪一期 |
+
+都不帶：回 `mode: "signup"` 和預設的區塊。
+
+回應欄位（每次都有這 19 個）：
+
+| 欄位 | 說明 |
+|---|---|
+| `ok` | 一定是 `true`（找不到 token 也是，看 `mode`） |
+| `mode` | `signup`（沒帶 token）、`invalid`（token 不存在）、`confirmed`（剛確認成功）、`rated`（剛評分）、`manage`（設定頁） |
+| `token`、`email`、`keys`、`status` | 讀者的 token、Email（只用 LINE 的人是空字串）、勾選的項目、訂閱狀態 |
+| `rating`、`date` | 剛評的分數與期數（`mode: rated` 時） |
+| `ref`、`refCount` | 推薦碼、已推薦幾個人 |
+| `line`、`lineCode`、`lineOnly`、`lineName`、`linePic` | 有沒有綁 LINE、綁定碼、是不是只用 LINE、LINE 顯示名稱與大頭貼 |
+| `view` | 閱讀碼（看個人版用） |
+| `lang`、`wave`、`tz` | 語言（`zh`／`en`）、寄送時段（`asia`／`europe`／`americas`）、時區 |
+
+```bash
+curl -sL -H 'Content-Type: text/plain' -d '{"api":"page","t":"00000000000000000000000000000000"}' "$APP"
+# {"ok":true,"mode":"invalid","token":"","email":"","keys":["markets","macro","tw","ai","podcasts","calendar"],…,"wave":"asia","tz":""}
+```
+
+#### `subscribe`
+**［線上驗證：只驗 Email 格式錯誤］［本機測試］** 用 Email 訂閱。**會寄信**。
+
+| 參數 | 必填 | 格式 | 說明 |
+|---|---|---|---|
+| `email` | 是 | Email | 會轉成小寫 |
+| `keys` | 是 | 字串陣列 | 勾選的項目，見 [/menu.json](#menujson)；空的會被拒絕 |
+| `wish` | 否 | 字串 | 希望新增的項目，記到「想追」分頁 |
+| `ref` | 否 | 推薦碼 | 朋友的推薦碼 |
+| `lang` | 否 | `en` 或不帶 | 不帶是中文 |
+| `tz` | 否 | 時區 | 例如 `America/New_York`，用來決定寄送時段 |
+
+回應：`{ ok, msg }`。新信箱建立 `pending` 並寄確認信；**已訂閱的信箱回應完全一樣**（不透露有沒有訂閱），只是寄的是設定連結。同一信箱 10 分鐘內不重寄。
+
+#### `manageLink`
+**［線上驗證：只驗 Email 格式錯誤］［本機測試］** 網站「登入」頁用 Email 登入。**會寄信**。
+
+| 參數 | 必填 | 格式 | 說明 |
+|---|---|---|---|
+| `email` | 是 | Email | |
+| `lang` | 否 | `en` 或不帶 | 回應用哪種語言 |
+
+回應：`{ ok, msg }`。有沒有這位訂閱者都回同一句話；同一信箱 10 分鐘一次。
+
+#### `savePrefs`
+**［線上驗證：只驗 token 不存在］［本機測試］** 儲存設定。**會改資料**。
+
+| 參數 | 必填 | 格式 | 說明 |
+|---|---|---|---|
+| `token` | 是 | token | |
+| `keys` | 是 | 字串陣列 | 新的勾選；空的會被拒絕 |
+| `wish` | 否 | 字串 | |
+| `lang` | 否 | `zh`／`en` | 換語言 |
+| `wave` | 否 | `asia`／`europe`／`americas` | 換寄送時段 |
+| `tz` | 否 | 時區 | |
+
+回應：`{ ok, lang, msg }`。原本已退訂的人會恢復成 `active`。
+
+#### `unsubscribe`
+**［線上驗證：只驗 token 不存在］［本機測試］** 取消訂閱。**會改資料**。
+
+| 參數 | 必填 | 格式 |
+|---|---|---|
+| `token` | 是 | token |
+
+回應：`{ ok, msg }`。信件標頭的一鍵退訂走 [`/u`](#u一鍵退訂)，最後也是呼叫這個。
+
+#### `lineOff`
+**［線上驗證：只驗 token 不存在］［本機測試］** 關掉 LINE 通知（只用 LINE 的人等於取消訂閱）。**會改資料**。
+
+| 參數 | 必填 | 格式 |
+|---|---|---|
+| `token` | 是 | token |
+
+回應：`{ ok, msg }`。
+
+#### `lineAddEmail`
+**［本機測試］** 只用 LINE 的讀者加上 Email。**會寄信**。
+
+| 參數 | 必填 | 格式 | 說明 |
+|---|---|---|---|
+| `token` | 是 | token | LINE 讀者自己的 token |
+| `email` | 是 | Email | |
+| `keys` | 是 | 字串陣列 | |
+
+回應：`{ ok, msg }`。建立帶著同一個 LINE 帳號的 `pending` 列並寄確認信；確認後，原本「只用 LINE」那筆會停掉，免得每天收到兩次。
+
+#### `myIssue`
+**［線上驗證：閱讀碼不存在、格式不對］** 這位讀者這一期的個人版。
+
+| 參數 | 必填 | 格式 |
+|---|---|---|
+| `v` | 是 | 閱讀碼 |
+| `d` | 是 | 日期 |
+
+回應：有的話 `{ ok: true, html }`；沒有或格式不對 `{ ok: false, msg: "" }`，網站改顯示共用版。`html` 是寄信時存的 Email 版面，網站用 `personalize()` 換成網頁版面（見 [site/README.md](../site/README.md)）。
+
+#### `loginStart`
+**［本機測試］** LINE 登入或 LINE 訂閱的第一步：取得 6 位數號碼。
+
+| 參數 | 必填 | 格式 | 說明 |
+|---|---|---|---|
+| `mode` | 否 | `subscribe` 或不帶 | `subscribe`：沒訂閱的人傳號碼後會直接訂閱；不帶：只登入，不會幫人訂閱 |
+| `lang` | 否 | `en` 或不帶 | 新訂閱者的語言 |
+| `tz` | 否 | 時區 | |
+
+回應：`{ ok, code, session }`。`code` 是讀者要在 LINE 傳給官方帳號的 6 位數；`session` 拿去問 `loginPoll`。兩者存在 CacheService，10 分鐘後失效。
+
+#### `loginPoll`
+**［線上驗證：session 不存在、格式不對］［本機測試］** 問「讀者在 LINE 傳號碼了沒」。網站每幾秒問一次。
+
+| 參數 | 必填 | 格式 |
+|---|---|---|
+| `session` | 是 | session |
+
+| 回應 | 意思 |
+|---|---|
+| `{ ok: true, pending: true }` | 還在等 |
+| `{ ok: true, token }` | 讀者傳了，這是他的 token（**只給一次**） |
+| `{ ok: false, expired: true, msg? }` | 過期或不存在，請重新取號 |
+
+#### `comment`
+**［線上驗證：只驗 token 不存在］** 評分後留一句話。**會改資料**。
+
+| 參數 | 必填 | 格式 |
+|---|---|---|
+| `token` | 是 | token |
+| `date` | 是 | 日期 |
+| `text` | 是 | 字串，空的會被拒絕 |
+
+回應：`{ ok, msg }`。
+
+#### `issue`
+**［線上驗證］** 備援：直接從 GitHub 讀某一期（平常網站讀的是靜態頁）。
+
+| 參數 | 必填 | 格式 |
+|---|---|---|
+| `date` | 是 | 日期 |
+
+回應：`{ ok: true, date, title, html }`，或 `{ ok: false, msg }`（沒有這一期）。
+
+#### `archive`
+**［線上驗證］** 備援：列出各期（平常網站讀 [/archive.json](#archivejson)）。不用參數。
+
+回應：`{ ok: true, items: [ { date, title } ] }`，新的在前。
+
+### 要帶 key 的 API（只有自己的程式呼叫）
+
+內文多帶一個 `key`，值是 `SEND_API_KEY`（GitHub secret、Cloudflare Pages secret、Apps Script 指令碼屬性三邊同一個值）。`key` 放在內文，不放網址。這些 API **全部［線上驗證］會擋下沒帶 key 的呼叫**；帶 key 的行為由 `tool/test_code_gs.js` 在本機測。
+
+```bash
+curl -sL -H 'Content-Type: text/plain' -d "{\"key\":\"$SEND_API_KEY\",\"api\":\"waveStatus\"}" "$APP"
+```
+
+**寄信程式（[tool/send_mail.js](../tool/send_mail.js)）用的：**
+
+#### `subscribers`
+有效的訂閱者。不用參數。回應：`{ ok, subscribers: [ { email, keys, token, last_sent, ref, line, lang, wave } ] }`。
+
+#### `sent`
+把一批讀者的 `last_sent` 設成某一期，避免重複寄。
+
+| 參數 | 必填 | 格式 |
+|---|---|---|
+| `date` | 是 | 日期 |
+| `emails` | 是 | 字串陣列 |
+
+回應：`{ ok, updated }`（改了幾列）；格式不對回 `{ ok: false, error: "bad args" }`。
+
+#### `putIssue`
+存這位讀者這一期的個人版。
+
+| 參數 | 必填 | 格式 |
+|---|---|---|
+| `token` | 是 | token |
+| `date` | 是 | 日期 |
+| `html` | 是 | 字串 |
+
+回應：`{ ok, v }`（閱讀碼）；`{ ok: false, error: "unknown token" | "bad args" }`。只留 60 天。
+
+#### `runLog`
+寫一筆寄送紀錄（後台「今天」頁看得到）。
+
+| 參數 | 格式 | 說明 |
+|---|---|---|
+| `date` | 日期 | 寄的是哪一期 |
+| `mode` | 字串 | `live`、`test` 等 |
+| `total`、`sent`、`line`、`personalFail` | 數字 | 應寄、已寄、LINE 推播、個人版存檔失敗 |
+| `errors` | 字串陣列 | 錯誤訊息 |
+
+回應：`{ ok: true }`。
+
+**LINE webhook（[functions/line/webhook.js](../functions/line/webhook.js)）用的。** 這幾個可以多帶 `profile`（`{ name, pic }`），處理完會把 LINE 顯示名稱與大頭貼存起來：
+
+#### `lineFollow`
+加好友或傳「訂閱」：用 LINE 訂閱。
+
+| 參數 | 必填 | 格式 |
+|---|---|---|
+| `userId` | 是 | LINE userId |
+| `lang` | 否 | `en` 或不帶 |
+
+回應：`{ ok, created? , already?, lang, manage, msg }`。`manage` 是設定頁網址（回應裡不含 token）。
+
+#### `lineBind`
+Email 訂閱者傳「綁定 xxxxxxxx」：把 LINE 接到他的訂閱上。
+
+| 參數 | 必填 | 格式 |
+|---|---|---|
+| `code` | 是 | 綁定碼 |
+| `userId` | 是 | LINE userId |
+
+回應：`{ ok, lang, msg }`。
+
+#### `lineUnbind`
+封鎖官方帳號或傳「取消」。
+
+| 參數 | 必填 | 格式 |
+|---|---|---|
+| `userId` | 是 | LINE userId |
+
+回應：`{ ok, n, lang, msg }`（`n`：影響幾筆）。
+
+#### `lineManage`
+「我的設定」「今天這期」要用的資料。
+
+| 參數 | 必填 | 格式 |
+|---|---|---|
+| `userId` | 是 | LINE userId |
+
+回應：`{ ok, lang, manage, email, view }`；沒訂閱 `{ ok: false, lang, msg }`。
+
+#### `lineLogin`
+讀者在 LINE 傳了 6 位數號碼：把他的 token 交給等待中的 session。
+
+| 參數 | 必填 | 格式 |
+|---|---|---|
+| `code` | 是 | 登入號碼 |
+| `userId` | 是 | LINE userId |
+
+回應：`{ ok, joined, lang, msg }`（`joined`：這次順便訂閱了）。
+
+#### `lineSetLang`
+讀者在 LINE 傳「English」或「中文」。
+
+| 參數 | 必填 | 格式 |
+|---|---|---|
+| `userId` | 是 | LINE userId |
+| `lang` | 是 | `zh`／`en` |
+
+回應：`{ ok, lang, msg }`。
+
+**部署與分時段寄送用的：**
+
+#### `ensureTriggers`
+確認每小時的 `waveTick` 觸發器存在，沒有就建立。[apps-script.yml](../.github/workflows/apps-script.yml) 每次部署後呼叫。不用參數。回應：`{ ok, created }`。
+
+#### `waveStatus`
+看分時段寄送的狀態。不用參數。回應：`{ ok, trigger, today, europe, americas, readers }`（`trigger`：觸發器在不在；`europe`／`americas`：今天這個時段觸發的時間；`readers`：各時段人數）。
+
+#### `setSecret`
+部署時把金鑰存進指令碼屬性。
+
+| 參數 | 必填 | 格式 |
+|---|---|---|
+| `name` | 是 | 只接受 `BREVO_API_KEY` |
+| `value` | 是 | 20–200 個英數、底線或連字號 |
+
+回應：`{ ok: true }`，或 `{ ok: false, error: "bad secret" }`。
+
+**後台用的**（由 [後台 API](#後台-apiadminapi) 轉呼叫，讀者一律用閱讀碼代表，不回傳 token）：
+
+#### `adminOverview`
+不用參數。回應：`{ ok, today, active, byChannel: { email, line, both }, new7, left7, pendingStuck, sentToday, days: [ { date, joined, left } ], runs, ratings }`。
+
+#### `adminList`
+不用參數。回應：`{ ok, subscribers: [ … ] }`，新訂閱的在前。
+
+#### `adminDetail`
+
+| 參數 | 必填 | 格式 |
+|---|---|---|
+| `id` | 是 | 閱讀碼 |
+
+回應：`{ ok, sub, ratings, wishes, referrals }`。
+
+#### `adminAction`
+
+| 參數 | 必填 | 格式 | 說明 |
+|---|---|---|---|
+| `id` | 是 | 閱讀碼 | |
+| `act` | 是 | `link`／`stop`／`resume`／`delete` | 寄登入連結、停用、恢復、刪除所有資料 |
+| `who` | 是 | Email | 誰按的（寫進後台紀錄） |
+
+回應：`{ ok, msg, deleted? }`。
+
+#### `adminFeedback`
+不用參數。回應：`{ ok, ratings: [ { time, date, v, text, id, name, channel } ], wishes: [ { time, date, text, id, name, channel } ] }`。
+
+#### `adminMenu`
+不用參數。回應：`{ ok, today, active, counts, history }`（各菜單項目有幾位有效訂閱者；第一次開啟當天會寫一筆「菜單紀錄」）。
+
+#### `adminLog`
+寄信按鈕按下時先寫一筆紀錄。
+
+| 參數 | 必填 | 格式 |
+|---|---|---|
+| `who` | 是 | Email |
+| `act` | 是 | `mail-test`／`mail-live` |
+| `note` | 否 | 字串 |
+
+回應：`{ ok: true }`。
+
+---
+
+## 二、Cloudflare Pages Functions
+
+程式在 [functions/](../functions/)，跟著網站一起部署。檔案路徑就是網址。
+
+### `/line/webhook`
+[functions/line/webhook.js](../functions/line/webhook.js)　**［線上驗證：沒簽章回 401］**
+
+LINE 平台把官方帳號收到的事件 `POST` 到這裡。
+
+- **驗證**：標頭 `X-Line-Signature` 要等於用 `LINE_CHANNEL_SECRET` 對內文算的 HMAC-SHA256（base64）。不對回 `401`。
+- **內文**：LINE 的 webhook 格式 `{ "events": [ … ] }`。
+- **處理**：加好友、封鎖、文字訊息（訂閱、設定、最新、取消、English／中文、6 位數號碼、`綁定 xxxxxxxx`、怎麼用）。對應到上面的 `lineFollow`、`lineUnbind`、`lineManage`、`lineLogin`、`lineBind`、`lineSetLang`。指令表見 [docs/line.md](line.md)。
+
+### `/mail/wave`
+[functions/mail/wave.js](../functions/mail/wave.js)　**［線上驗證：沒 key 回 401、GET 回 200］**
+
+Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再觸發 `mail.yml`。
+
+| 方法 | 內文 | 回應 |
+|---|---|---|
+| `POST` | `{ "key": SEND_API_KEY, "wave": "europe" \| "americas" }`，`Content-Type: application/json` | `200 { ok: true, wave }`；`401 unauthorized`；`400 bad wave`／`bad json`；`502`（GitHub 拒絕） |
+| `GET` | 無 | `200`，一行字（確認端點存在） |
+
+### `/u`（一鍵退訂）
+[functions/u.js](../functions/u.js)　**［線上驗證：GET 轉址、POST 格式不對回 400］**
+
+| 方法 | 網址 | 做什麼 |
+|---|---|---|
+| `POST` | `/u?t=<token>` | 信箱的「取消訂閱」按鈕（`List-Unsubscribe-Post: One-Click`）。呼叫 `unsubscribe`。回 `200 unsubscribed`；token 格式不對 `400` |
+| `GET` | `/u?t=<token>` | 有人直接點開：`302` 轉到設定頁 `/?t=<token>`，讓他自己按（避免信箱的連結掃描器誤觸退訂） |
+
+### `_middleware.js`（所有網址）
+[functions/_middleware.js](../functions/_middleware.js)　**［線上驗證：www 轉址］**
+
+`fiveminute-5hu.pages.dev`（舊網址）和 `www.fiveminute.today` 一律 `301` 轉到 `https://fiveminute.today`，路徑與參數照帶；只有 `/line/` 不轉。
+
+### 後台 API（`/admin/api/*`）
+[functions/admin/api/[[path]].js](../functions/admin/api/[[path]].js)　**［線上驗證：沒登入被擋］**
+
+- **驗證**：兩層。Cloudflare Access 先擋（沒登入 `302` 到登入頁）；程式再自己驗一次標頭 `Cf-Access-Jwt-Assertion` 的簽章與收件對象，不過回 `403`。
+- **寫入類**（`POST`）還要帶標頭 `X-Admin: 1`，內文是 JSON。
+
+| 方法與路徑 | 參數 | 轉呼叫 | 回應 |
+|---|---|---|---|
+| `GET /admin/api/overview` | 無 | `adminOverview`，加上 LINE 用量與最新一期 | 同 `adminOverview`，多 `who`、`lineQuota`、`latest` |
+| `GET /admin/api/subscribers` | 無 | `adminList` | `{ ok, subscribers }` |
+| `GET /admin/api/subscriber?id=<閱讀碼>` | `id` | `adminDetail` | `{ ok, sub, ratings, wishes, referrals }` |
+| `GET /admin/api/feedback` | 無 | `adminFeedback` | `{ ok, ratings, wishes }` |
+| `GET /admin/api/menu` | 無 | `adminMenu` | `{ ok, today, active, counts, history }` |
+| `GET /admin/api/runs` | 無 | GitHub：最近 8 次 `mail.yml` | `{ ok, ready, runs: [ { id, event, status, conclusion, created, url, title } ] }` |
+| `POST /admin/api/action` | `{ id, act }`，`act` 是 `link`／`stop`／`resume`／`delete` | `adminAction` | `{ ok, msg }` |
+| `POST /admin/api/mail` | `{ mode: "test" \| "live", issue?, confirm? }` | 先 `adminLog`，再觸發 `mail.yml` | `{ ok, msg }` |
+
+`/admin/api/mail`：`test` 只寄給管理者，`issue` 可以是任何一期（`issues/YYYY-MM-DD`）；`live` 是補寄，只能寄今天這期、只寄給今天還沒收到的人，而且 `confirm` 要等於「補寄」。後台紀錄寫不進去就不會寄。
+
+完整說明：[docs/admin.md](admin.md)。
+
+---
+
+## 三、靜態 JSON（網站部署時產生）
+
+由 [tool/build_site.js](../tool/build_site.js) 和 [site.yml](../.github/workflows/site.yml) 在部署時寫好，任何人都能 `GET`。**［全部線上驗證］**
+
+#### `/latest.json`
+首頁「最新一期」卡片。英文版在 `/en/latest.json`。
+
+```json
+{ "date": "2026-11-13", "subject": "📬 11/13｜…", "headline": "", "takeaways": ["…", "…", "…"], "items": 8 }
+```
+
+只放給讀者看的欄位：`summary.json` 的 `notes`、`dropped` 不會出現；`headline` 有沒查證的說法或超過 90 字會變成空字串；`items` 是從各區塊數出來的（新聞加 Podcast）。
+
+#### `/archive.json`
+往期列表。英文版在 `/en/archive.json`。`{ "ok": true, "items": [ { "date": "2026-11-13", "title": "11/13｜…" } ] }`，新的在前。
+
+#### `/issues/<日期>/issue.json`
+`{ "date", "title" }`。舊網址 `/?issue=日期` 用它判斷有沒有靜態頁。英文版在 `/en/issues/<日期>/issue.json`。
+
+#### `/menu.json`
+訂閱菜單（來源檔 [site/menu.json](../site/menu.json)）。`{ "groups": [ { "id", "label", "en", "desc", "items": [ { "key", "label", "desc", … } ] } ] }`。第一組 `core` 是每日精選的區塊；其他是 `pod:`、`yt:`、`nba:`、`topic:` 開頭的追蹤項目。`subscribe`、`savePrefs` 的 `keys` 就是這裡的 `key`。
+
+#### `/line.json`、`/telegram.json`
+部署時從金鑰產生：`{ "basicId": "@208hbnot", "displayName": "早上五分鐘" }`、Telegram 頻道名稱。檔案不存在時，網站不顯示那個訂閱方式。
+
+其他：`/sitemap.xml`、`/robots.txt`、每期的 `/issues/<日期>/`（網頁）、`/issues/<日期>/fiveminute-<日期>.pdf`、`/issues/<日期>/og.png`（分享圖）。不存在的網址回 `404`（`404.html`）。
+
+---
+
+## 代號格式
+
+| 名稱 | 格式 | 從哪來 | 能做什麼 |
+|---|---|---|---|
+| token | 32 個十六進位字元 | 訂閱時隨機產生，存在試算表 | **等於讀者的密碼**：能看、能改、能退訂。出現在設定頁網址 `/?t=`，網站記在瀏覽器的 `fm_t` |
+| 閱讀碼（`v`、`view`、`id`） | 16 個十六進位字元 | `sha256("view:" + token)` 的前 8 個位元組 | 只能看這位讀者的個人版。後台用它代表讀者，拿到也改不了設定 |
+| 綁定碼（`lineCode`） | 8 個十六進位字元 | `sha256("line:" + token)` 的前 8 碼 | Email 訂閱者在 LINE 傳「綁定 xxxxxxxx」 |
+| 推薦碼（`ref`） | 8 碼 | 第一次需要時產生 | 推薦連結 `/?ref=` |
+| 登入號碼（`code`） | 6 位數字 | `loginStart` | 10 分鐘內在 LINE 傳給官方帳號 |
+| session | 32 個十六進位字元 | `loginStart` | `loginPoll` 用，10 分鐘 |
+| LINE userId | `U` 加 32 個十六進位字元 | LINE 平台 | 只在 webhook 和試算表之間用，不出現在網站 |
+| 日期 | `YYYY-MM-DD` | | 台北時間的日期 |
+
+---
+
+## 驗證紀錄
+
+| 日期 | 做了什麼 | 結果 |
+|---|---|---|
+| 2026-11-15 | `node tool/check_api.js`（正式站） | 55 項通過 |
+| 2026-11-15 | `node tool/check_docs.js` | 通過 |
+| 2026-11-15 | `node tool/test_code_gs.js` | 通過 |
+
+**沒有自動驗證、要知道的限制：**
+
+- 會寄信的（`subscribe`、`manageLink`、`lineAddEmail` 的成功路徑）和會改資料的成功路徑，沒有對正式站測；只在本機用假的試算表測。要實測請用自己的信箱訂閱一次。
+- 帶 key 的 API 在正式站只驗了「沒帶 key 會被擋」。回應欄位是照程式碼寫的，並由 `check_docs.js` 確認每個 API 和參數都有寫到。
+- 後台 API 登入後的回應沒有自動測（需要 Cloudflare Access 的登入）。
+- `/line/webhook` 的指令處理沒有對正式站測（需要 LINE 平台的簽章）。
+
+改了任何 API、端點或欄位：先改這份文件，跑上面三個指令，全部通過再推上去。[docs.yml](../.github/workflows/docs.yml) 會在推上 `main` 後自動再跑一次 `check_docs.js`。
