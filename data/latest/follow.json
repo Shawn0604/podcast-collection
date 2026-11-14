@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-11-13T23:31:33.128Z",
+ "fetched_at": "2026-11-14T01:27:12.847Z",
  "date": "2026-11-14",
  "seed_run": false,
  "active": {
@@ -93,6 +93,14 @@
    }
   ],
   "pod:bigtech": [
+   {
+    "id": "pod|pod:bigtech|Special Report: The Fall Of Jensen Huang & What Comes Next",
+    "title": "Special Report: The Fall Of Jensen Huang & What Comes Next",
+    "url": "https://www.bigtechnology.com/",
+    "minutes": 63,
+    "published": "2026-11-14T00:04:00.000Z",
+    "first_seen": "2026-11-14"
+   },
    {
     "id": "pod|pod:bigtech|Storm Clouds Ahead For Apple?, Debating Amazon’s Bee Frontier, AI as UI",
     "title": "Storm Clouds Ahead For Apple?, Debating Amazon’s Bee Frontier, AI as UI",
@@ -245,13 +253,13 @@
     "id": "yt|14GKLonwtaY",
     "title": "家暴、幫派、觸法少年⋯社工每天在面對什麼？看盡社會黑暗面，還相信人性嗎？ft. 社工督導 楊仁敘《強者我朋友》EP 276｜志祺七七",
     "url": "https://www.youtube.com/watch?v=14GKLonwtaY",
-    "views": "5.7萬",
-    "ago": "12 小時前",
+    "views": "6.2萬",
+    "ago": "14 小時前",
     "first_seen": "2026-11-13"
    },
    {
     "id": "yt|EQCD1KUaQ0I",
-    "title": "15歲起上街頭，40歲才能出獄⋯黃之鋒為何又獲判10年？香港人怎麼看這次判決？｜志祺七七",
+    "title": "黃之鋒再被判10年！港版國安法，如何箝制香港社會？反送中後7年，香港現在怎樣了？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=EQCD1KUaQ0I",
     "views": "19萬",
     "ago": "1 天前",
@@ -259,9 +267,9 @@
    },
    {
     "id": "yt|LYd0IbiyeUU",
-    "title": "黃仁勳認了婚外情，牽扯出共諜疑雲！美國情報單位是怎麼盯上黃樂的？｜志祺七七",
+    "title": "黃仁勳外遇對象是中國間諜？一段婚外情，為何會牽連美中AI大戰？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=LYd0IbiyeUU",
-    "views": "88萬",
+    "views": "89萬",
     "ago": "2 天前",
     "first_seen": "2026-11-12"
    },
@@ -283,7 +291,7 @@
    },
    {
     "id": "yt|-D1QbkbOGI0",
-    "title": "美股只能賣不能買！中國為何封殺跨境券商？海外投資的門要關上了嗎？",
+    "title": "散戶出逃、銀行大排長龍！中國為何封殺跨境券商？海外投資的門要關上了嗎？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=-D1QbkbOGI0",
     "views": "34萬",
     "ago": "4 天前",
@@ -296,7 +304,7 @@
     "title": "黃仁勳辭職！NVIDIA大暴跌！聊聊我的看法跟持倉成本💰【Joeman會員專屬】",
     "url": "https://www.youtube.com/watch?v=zS4QSIImtt4",
     "views": "",
-    "ago": "14 小時前",
+    "ago": "16 小時前",
     "first_seen": "2026-11-13"
    },
    {
@@ -435,6 +443,8 @@
     "home": false,
     "opp": "ind",
     "opp_name": "Indiana Pacers",
+    "us": "49",
+    "them": "58",
     "win": false
    }
   },
@@ -695,6 +705,8 @@
     "home": true,
     "opp": "ny",
     "opp_name": "New York Knicks",
+    "us": "58",
+    "them": "49",
     "win": false
    }
   },
