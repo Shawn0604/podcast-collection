@@ -51,6 +51,16 @@ jobs:
           echo "${out:0:200}"
           echo "$out" | grep -q '"ok":true'
       # 分時段寄送的每小時觸發器（waveTick）：沒有就建立（ensureTriggers 要帶 SEND_API_KEY）
+      # 確認信、歡迎信改用 Brevo 寄（寄件人 brief@fiveminute.today）：GitHub secret BREVO_API_KEY 存進 Apps Script 指令碼屬性。沒設就跳過（照舊用 Gmail）
+      - name: Push secrets
+        env:
+          SEND_API_KEY: ${{ secrets.SEND_API_KEY }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+        run: |
+          if [ -z "$BREVO_API_KEY" ]; then echo "沒有 BREVO_API_KEY，跳過"; exit 0; fi
+          body=$(node -e 'process.stdout.write(JSON.stringify({api:"setSecret",key:process.env.SEND_API_KEY,name:"BREVO_API_KEY",value:process.env.BREVO_API_KEY}))')
+          out=$(curl -sL -H 'Content-Type: text/plain' --data "$body" "https://script.google.com/macros/s/$DEPLOYMENT_ID/exec")
+          echo "$out" | grep -q '"ok":true' && echo "BREVO_API_KEY 已存進 Apps Script" || { echo "失敗：${out:0:200}"; exit 1; }
       - name: Ensure triggers
         env:
           SEND_API_KEY: ${{ secrets.SEND_API_KEY }}

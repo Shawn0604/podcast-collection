@@ -746,6 +746,7 @@ function doPost(e) {
       case 'lineSetLang':
       case 'ensureTriggers':
       case 'waveStatus':
+      case 'setSecret':
       case 'lineLogin':
       case 'runLog':
       case 'adminOverview':
@@ -774,6 +775,11 @@ function doPost(e) {
           if (p.api === 'lineSetLang') return lineSetLang(p.userId, p.lang);
           if (p.api === 'ensureTriggers') return ensureTriggers();
           if (p.api === 'waveStatus') return waveStatus();
+          if (p.api === 'setSecret') {
+            if (['BREVO_API_KEY'].indexOf(p.name) < 0 || !/^[\w-]{20,200}$/.test(String(p.value || ''))) return { ok: false, error: 'bad secret' };
+            props().setProperty(p.name, String(p.value));
+            return { ok: true };
+          }
           if (p.api === 'lineFollow') { const r = lineFollow(p.userId, p.lang); if (r.token) r.manage = manageUrl(r.token); delete r.token; return r; }
           return p.api === 'subscribers' ? apiSubscribers() : apiSent(p);
         })();
@@ -1203,7 +1209,26 @@ function gh(path, ref) {
 }
 
 // 用 Gmail API 寄 UTF-8 信，主旨與寄件人名稱用 RFC 2047 編碼；有 unsubUrl 就加 List-Unsubscribe
+// 確認信、歡迎信、登入連結：有 Brevo API 金鑰（指令碼屬性 BREVO_API_KEY，部署時從 GitHub secret 帶進來）就用 Brevo，
+// 寄件人和每天的日報一樣是 brief@fiveminute.today；Brevo 出錯就改用 Gmail（這個 Apps Script 帳號），信一定寄得出去。
+// 失敗通知（寄給 ADMIN）不經過 Brevo，直接用 Gmail。
+const MAIL_FROM = 'brief@fiveminute.today';
 function send(to, subject, text, html, unsubUrl, lang) {
+  const key = props().getProperty('BREVO_API_KEY');
+  if (key && to !== ADMIN) {
+    try {
+      const body = { sender: { name: M(lang).name, email: MAIL_FROM }, replyTo: { email: MAIL_FROM }, to: [{ email: to }], subject,
+        htmlContent: html || esc(text).replace(/\n/g, '<br>'), textContent: text };
+      if (unsubUrl) body.headers = { 'List-Unsubscribe': '<' + unsubUrl + '>' };
+      const res = UrlFetchApp.fetch('https://api.brevo.com/v3/smtp/email', { method: 'post', contentType: 'application/json',
+        headers: { 'api-key': key, accept: 'application/json' }, payload: JSON.stringify(body), muteHttpExceptions: true });
+      if (res.getResponseCode() < 300) return;
+      console.error('Brevo 寄信失敗，改用 Gmail：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
+    } catch (e) { console.error('Brevo 寄信失敗，改用 Gmail：' + e); }
+  }
+  sendGmail(to, subject, text, html, unsubUrl, lang);
+}
+function sendGmail(to, subject, text, html, unsubUrl, lang) {
   const enc = s => '=?UTF-8?B?' + Utilities.base64Encode(s, Utilities.Charset.UTF_8) + '?=';
   const b64 = s => Utilities.base64Encode(s, Utilities.Charset.UTF_8).replace(/.{76}/g, '$&\r\n');
   const alt = 'alt' + Utilities.getUuid();

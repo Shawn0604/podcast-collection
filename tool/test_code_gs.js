@@ -195,3 +195,10 @@ assert.strictEqual(post({ api: 'ensureTriggers', key: 'k' }).created, false, 'tr
 const ws = post({ api: 'waveStatus', key: 'k' });
 assert.ok(ws.trigger && ws.readers.americas >= 1, 'wave status');
 console.log('all wave tests passed');
+
+// ===== Brevo 金鑰：只能經 setSecret（帶 SEND_API_KEY）寫入白名單的名字 =====
+assert.strictEqual(post({ api: 'setSecret', key: 'bad', name: 'BREVO_API_KEY', value: 'x'.repeat(30) }).error, 'unauthorized', 'setSecret needs key');
+assert.strictEqual(post({ api: 'setSecret', key: 'k', name: 'SEND_API_KEY', value: 'x'.repeat(30) }).ok, false, 'only whitelisted names');
+assert.ok(post({ api: 'setSecret', key: 'k', name: 'BREVO_API_KEY', value: 'xkeysib-' + 'a'.repeat(40) }).ok, 'brevo key stored');
+assert.strictEqual(props.BREVO_API_KEY, 'xkeysib-' + 'a'.repeat(40));
+console.log('all secret tests passed');
