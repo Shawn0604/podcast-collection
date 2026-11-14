@@ -142,6 +142,12 @@ const overlap = (a, b) => { const A = bigrams(a), B = bigrams(b); let n = 0; for
     // 「所以呢」：太短或只有一個子句的，多半只講了事實
     if (t.length < 24 || !/[，；：]/.test(t)) warn(`3 件事這一件只有事實，沒有「所以呢」（為什麼重要、可能的影響）：${t}`);
   }
+  // summary.json 的 headline 會放上網站首頁、分享預覽和 PDF 首頁：不能有內部備註或沒查證的說法
+  try {
+    const hl = String(read('summary.json').headline || '');
+    if (/(尚未|還沒|未經|未能|無法)(查證|證實|確認)|未證實|謠傳|網傳/.test(hl)) err('summary.json 的 headline 有沒查證到的說法：這一句會放上網站首頁，備註寫在 notes');
+    else if (hl.length > 60) warn(`summary.json 的 headline ${hl.length} 字，太長（40 字內）：這一句會放上網站首頁`);
+  } catch (e) {}
   let ev = null;
   try { ev = read('summary.json').takeaway_events; } catch (e) {}
   if (!Array.isArray(ev) || ev.length !== 3 || ev.some(e => !e)) err('summary.json 要有 takeaway_events：依序寫 3 件事各自的事件名');

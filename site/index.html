@@ -763,11 +763,11 @@ async function renderHome() {
     + '<span class="eyebrow rise"><span class="dot"></span>' + (q.get('ref') && REF ? L('你的朋友推薦你來看看', 'A friend sent you this') : L('週一至週五，每天早上送達', 'Every weekday morning, wherever you are')) + '</span>'
     + L('<h1 class="rise d1"><span class="ln">一杯<em>咖啡</em>的時間，</span><br><span class="ln">看完昨晚的市場</span></h1>',
       '<h1 class="rise d1">Last night\'s markets, in one <em>coffee</em></h1>')
-    + '<p class="lead rise d2">' + L('從隔夜的美股、台股、利率與 AI 動態中精選十餘則，每則以一兩句說明重點，並寫出這件事對你的影響；你關注的 Podcast、YouTube 與 NBA 球隊有新動態，也會一併整理',
-      'US and Taiwan stocks, interest rates, chips and AI: every weekday we pick a dozen stories from overnight, explain each in a sentence or two of plain English, and say what it means for you. New episodes from podcasts you follow and scores from your NBA teams come along too.') + '</p>'
+    + '<p class="lead rise d2">' + L('從隔夜的美股、台股、利率與 AI 動態中，只挑真正重要的幾則；每則寫出發生什麼、為什麼重要，以及對你的影響，不夠重要的寧可不放',
+      'US and Taiwan stocks, interest rates, chips and AI: every weekday we pick only the few overnight stories that matter, and say what happened, why it matters and what it means for you. If a story is not important enough, we leave it out.') + '</p>'
     + '<div class="rise d3" id="start">' + choiceHTML(SUBSCRIBE)
     + '<div class="msg" id="msg"></div>'
-    + '<div class="trust">' + L('<span>完全免費</span><span>約 3 分鐘讀完</span><span>可隨時取消訂閱</span>', '<span>Free</span><span>About 3 minutes to read</span><span>Unsubscribe any time</span>') + '</div>'
+    + '<div class="trust">' + L('<span>完全免費</span><span>五分鐘內讀完</span><span>可隨時取消訂閱</span>', '<span>Free</span><span>Read in under five minutes</span><span>Unsubscribe any time</span>') + '</div>'
     + '<p class="hint">' + L('預設接收「每日精選」全部內容，訂閱後可自行調整　<a href="#pick">查看內容項目 ↓</a><br>', 'You start with all the daily picks and can choose after subscribing. <a href="#pick">See what is on the menu ↓</a><br>')
     + (ME.get() ? L('曾取消訂閱？<a href="' + U.manage(ME.get()) + '">前往設定頁重新訂閱</a>', 'Unsubscribed earlier? <a href="' + U.manage(ME.get()) + '">Start again from your settings</a>')
       : L('已經訂閱？<a href="/?me">登入</a>', 'Already subscribed? <a href="/en/?me">Sign in</a>')) + '</p></div>'
@@ -775,17 +775,17 @@ async function renderHome() {
     + '<div id="today"><div class="dglass today"><div class="sk" style="width:35%"></div><div class="sk" style="height:22px;width:85%"></div><div class="sk"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></div>'
     + '</div>'
 
-    + L('<section id="why"><div class="sec-h"><h2>為什麼選擇早上五分鐘</h2><p>資訊很多，真正與你相關的並不多</p></div>'
+    + L('<section id="why"><div class="sec-h"><h2>為什麼選擇早上五分鐘</h2><p>少一點資訊，多一點理解</p></div>'
       + '<div class="steps">'
-      + '<div class="glass step"><div class="ic">' + ICON.sliders + '</div><b>只寄送你選擇的內容</b><span>不關注 AI 可以關閉，常聽股癌可以加入追蹤，每位讀者收到的內容都不同</span></div>'
-      + '<div class="glass step"><div class="ic">' + ICON.eye + '</div><b>告訴你跟你有什麼關係</b><span>每則除了說明發生什麼，也寫出對你的投資、匯率、工作或生活可能的影響</span></div>'
-      + '<div class="glass step"><div class="ic">' + ICON.chat + '</div><b>白話說明，不需財經背景</b><span>專業術語會轉換成一般說法，每則都附原文連結，方便查證</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.sliders + '</div><b>只挑重要的，不湊數</b><span>沒有固定則數；某個主題當天沒有夠重要的消息，會直接告訴你，不以次要新聞填滿</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.eye + '</div><b>說明原因與影響</b><span>每則除了發生什麼，也寫出為什麼重要，以及對你的投資、匯率、工作或生活可能的影響</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.chat + '</div><b>來源查證，白話說明</b><span>每則附原文連結；媒體報導與官方證實分開標示，專業術語轉換成一般說法，不需財經背景</span></div>'
       + '</div></section>',
-      '<section id="why"><div class="sec-h"><h2>Why read it?</h2><p>A view of global markets from where the chips are made.</p></div>'
+      '<section id="why"><div class="sec-h"><h2>Why read it?</h2><p>Less information, more understanding.</p></div>'
       + '<div class="steps">'
-      + '<div class="glass step"><div class="ic">' + ICON.sliders + '</div><b>Only what you pick</b><span>Skip AI if you like, add the podcasts you listen to. Everyone gets a different email.</span></div>'
-      + '<div class="glass step"><div class="ic">' + ICON.eye + '</div><b>What it means for you</b><span>Each story in a sentence or two, plus what it could mean for your investments, exchange rates, work or daily life.</span></div>'
-      + '<div class="glass step"><div class="ic">' + ICON.chat + '</div><b>Taiwan up close, in plain English</b><span>TSMC, the chip supply chain and Taiwan\'s market, from Taiwanese sources most English readers never see. No jargon.</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.sliders + '</div><b>Only what matters, no filler</b><span>There is no story quota. When a topic has nothing important enough that day, we say so instead of padding it.</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.eye + '</div><b>Why it matters, and to whom</b><span>Each story says what happened, why it matters, and what it could mean for your investments, exchange rates, work or daily life.</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.chat + '</div><b>Checked sources, Taiwan up close</b><span>Every story links to its source, and media reports are marked apart from confirmed facts. TSMC and Taiwan\'s chip supply chain, in plain English.</span></div>'
       + '</div></section>')
 
     + L('<section id="how"><div class="sec-h"><h2>訂閱方式</h2><p>不需下載 App，也不需註冊帳號</p></div>'
@@ -857,7 +857,7 @@ async function fillToday() {
   const s = await latestIssue();
   const box = document.getElementById('today');
   if (!box) return;
-  if (!s) { box.innerHTML = '<div class="dglass today"><h3>' + L('瀏覽往期內容', 'See what we sent before') + '</h3><p class="head">' + L('每期約 10 至 15 則', 'About 10 to 15 stories an issue.') + '</p><div class="more"><span></span><a href="' + U.archive + '">' + L('往期內容 →', 'Past issues →') + '</a></div></div>'; return; }
+  if (!s) { box.innerHTML = '<div class="dglass today"><h3>' + L('瀏覽往期內容', 'See what we sent before') + '</h3><p class="head">' + L('每期只挑真正重要的幾則', 'Only the few stories that matter.') + '</p><div class="more"><span></span><a href="' + U.archive + '">' + L('往期內容 →', 'Past issues →') + '</a></div></div>'; return; }
   const t = md(s.date), isToday = s.date === taipeiDate(0);
   const title = shortTitle(s.subject);
   box.innerHTML = '<div class="dglass today rise">'

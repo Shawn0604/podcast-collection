@@ -5,6 +5,7 @@
 //         同一事件的 Podcast 併在那則新聞下面當「延伸收聽」，不再另外佔一則（需要 sources.json 的 event）
 //   最後：接下來要看（時間軸）、怎麼讀這份日報（事實／報導／推論的寫法）
 // 不改內容：文字全部來自 sections.json，這裡只決定怎麼排。解析不出來的區塊照原本的 HTML 放，不會漏。
+// 單期網頁（tool/build_site.js）用同一套版面：webIssue() 回傳 <style>＋內容，樣式都限定在 .fmx 裡，不會影響網站其他地方。
 // 手機尺寸（120mm × 213mm）不變：這份 PDF 主要是用 LINE 傳給家人，在手機上打開不用放大。
 'use strict';
 
@@ -136,6 +137,19 @@ h1 { font-size: 19pt; line-height: 1.3; font-weight: 800; margin: 3pt 0 4pt; let
 .raw { font-size: 9.4pt; }
 `;
 
+// 樣式分兩段：紙張設定（只有 PDF 用）和內容樣式（PDF、網頁共用，全部加上 .fmx 前綴）
+const CSS_LINES = CSS.trim().split('\n');
+const PAGE_CSS = CSS_LINES.filter(l => /^(@page|html |body )/.test(l)).join('\n');
+const BASE_CSS = ".fmx { color: " + C.ink + "; font: 9.6pt/1.62 'Noto Sans CJK TC','Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif; text-align: left; }";
+const BODY_CSS = BASE_CSS + '\n' + CSS_LINES.filter(l => !/^(@page|html |body )/.test(l)).map(l => {
+  const i = l.indexOf('{');
+  return i < 0 ? l : l.slice(0, i).split(',').map(s => '.fmx ' + s.trim()).join(', ') + ' ' + l.slice(i);
+}).join('\n');
+// 網頁用 px：PDF 的 pt 是照紙張算的，直接放到螢幕上字會太小
+const toPx = css => css
+  .replace(/font-size:\s*([\d.]+)pt/g, (m, n) => 'font-size: ' + Math.max(11.5, Number(n) * 1.5).toFixed(1) + 'px')
+  .replace(/([\d.]+)pt/g, (m, n) => (Number(n) * 1.5).toFixed(1).replace(/\.0$/, '') + 'px');
+
 function marketsBlock(mk, L, issueDate) {
   // 漲跌長條只畫百分比的列（利率是百分點，尺度不同，不混在一起比）
   const val = c => { const m = c.text.match(/([▲▼])\s*([\d.]+)(%?)/); return m ? { v: Number(m[2]) * (m[1] === '▲' ? 1 : -1), pct: m[3] === '%' } : null; };
@@ -164,7 +178,7 @@ function marketsBlock(mk, L, issueDate) {
 }
 
 // j：sections.json；opts：{ lang, summary（summary.json）, sources（sources.json）, base（網站網址，放 logo 用） }
-function pdfPage(j, opts) {
+function render(j, opts) {
   opts = opts || {};
   const lang = opts.lang === 'en' ? 'en' : 'zh', L = T[lang];
   const S = j.sections || {}, src = new Map(((opts.sources || {}).items || []).map(i => [i.url, i]));
@@ -228,7 +242,7 @@ function pdfPage(j, opts) {
   const cover = '<div class="cover">'
     + '<div class="mast"><div><img src="' + base + '/icons/android-chrome-192.png" alt=""><b>' + L.name + '</b></div><span>' + L.date(j.date, wd) + '</span></div>'
     + '<div class="kick">' + (weekly ? L.themeWeek : L.theme) + '</div><h1>' + headline + '</h1>'
-    + (sum.headline && sum.headline !== headline ? '<div class="deck">' + esc(sum.headline) + '</div>' : '')
+    + (sum.headline && sum.headline !== headline && !L.unverRe.test(sum.headline) ? '<div class="deck">' + esc(sum.headline) + '</div>' : '')
     + '<div class="metaL">' + L.meta(count, minutes) + '</div>'
     + (tk.items.length ? '<div class="take"><div class="h">' + esc((S.takeaways || {}).title || '') + '</div>'
       + tk.items.map(t => '<div class="t"><div class="n">' + t.n + '</div><div class="x">' + t.text + (t.url ? '　<a class="s" href="' + t.url + '">' + L.src + ' ↗ ' + host(t.url) + '</a>' : '') + '</div></div>').join('')
@@ -244,8 +258,17 @@ function pdfPage(j, opts) {
   // 行事曆和最後的說明框綁在一起換頁，最後一頁才不會只剩一個說明框
   const body = cover + blocks + calBlock
     + '<div class="how"><b>' + L.how + '</b>' + L.howBody + '<br>' + L.disclaimer + '</div>' + (S.calendar ? '</div>' : '');
-  return '<!doctype html><html lang="' + (lang === 'en' ? 'en' : 'zh-Hant') + '"><head><meta charset="utf-8"><title>' + L.name + ' ' + j.date + '</title><style>'
-    + CSS.replace('FOOT', L.foot(j.date)) + '</style></head><body>' + body + '</body></html>';
+  return { body: '<div class="fmx">' + body + '</div>', L, lang };
 }
 
-module.exports = { pdfPage, parseItems, parseTakeaways, parseCalendar, parseMarkets };
+function pdfPage(j, opts) {
+  const r = render(j, opts);
+  return '<!doctype html><html lang="' + (r.lang === 'en' ? 'en' : 'zh-Hant') + '"><head><meta charset="utf-8"><title>' + r.L.name + ' ' + j.date + '</title><style>'
+    + PAGE_CSS.replace('FOOT', r.L.foot(j.date)) + '\n' + BODY_CSS + '</style></head><body>' + r.body + '</body></html>';
+}
+// 單期網頁：放進網站的白色紙卡（.paper）裡
+function webIssue(j, opts) {
+  return '<style>' + toPx(BODY_CSS) + '\n.fmx h1 { font-size: 26px; }\n.fmx .bar { width: 44px; }\n@media (max-width:520px) { .fmx .mk { font-size: 12.5px; } .fmx .mk td:nth-child(3) { display: none; } .fmx .mk td { padding-left: 4px; } }</style>' + render(j, opts).body;
+}
+
+module.exports = { pdfPage, webIssue, parseItems, parseTakeaways, parseCalendar, parseMarkets };

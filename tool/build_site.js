@@ -9,6 +9,19 @@
 const fs = require('fs');
 const path = require('path');
 const { assemble, KEYS } = require('./send_mail');
+const { webIssue } = require('./pdf_layout');
+// 單期網頁的內容：和 PDF 同一套版面（今日主題、3 件事、市場數字、每則的來源標示）。做不出來就退回 Email 的版面
+const issueHtml = (d, j, s, lang) => {
+  try {
+    const sf = path.join(ROOT, 'issues', d, 'sources.json');
+    return webIssue(j, { lang, summary: s, sources: fs.existsSync(sf) ? JSON.parse(fs.readFileSync(sf, 'utf8')) : null });
+  } catch (e) { console.log('新版面做不出來，改用 Email 版面：' + d + '（' + e.message + '）'); return assemble(j, KEYS, '', { web: true, lang }).html; }
+};
+// summary.json 的 headline 會出現在首頁預覽、分享預覽和搜尋結果：內部備註或沒查證的說法不能放上去
+const UNVERIFIED = /(還沒|尚未|未經|未能|無法)(查證|證實|確認)|未證實|unverified|not (yet )?(been )?(verified|confirmed)|could(n't| not) (verify|confirm)/i;
+const publicHeadline = h => (h && !UNVERIFIED.test(h) && String(h).length <= 90 ? h : '');
+// 首頁「最新一期」只需要這幾個欄位；summary.json 的 notes、dropped 是內部紀錄，不放到網站上
+const publicSummary = s => ({ date: s.date, subject: s.subject, headline: publicHeadline(s.headline), takeaways: s.takeaways || [], items: s.items });
 
 const OUT = process.argv[2] || '_site';
 const SITE = 'https://fiveminute.today';
@@ -27,13 +40,13 @@ const issues = fs.readdirSync(dir)
     const sf = path.join(dir, d, 'summary.json');
     const s = fs.existsSync(sf) ? JSON.parse(fs.readFileSync(sf, 'utf8')) : {};
     const title = String(j.subject || d).replace(/^📬\s*/, '');
-    return { date: d, j, s, title, desc: s.headline || (s.takeaways || []).join(' ') || title };
+    return { date: d, j, s, title, desc: publicHeadline(s.headline) || (s.takeaways || []).join(' ') || title };
   });
 
 const meta = (page, re, tag) => page.replace(re, () => tag);
 issues.forEach((it, i) => {
   const d = it.date, url = SITE + '/issues/' + d + '/';
-  const html = assemble(it.j, KEYS, '', { web: true }).html;
+  const html = issueHtml(d, it.j, it.s, 'zh');
   const near = x => x ? { date: x.date, title: x.title } : null;
   const pdf = fs.existsSync(path.join(OUT, 'issues', d, 'fiveminute-' + d + '.pdf')) ? '/issues/' + d + '/fiveminute-' + d + '.pdf' : '';
   // en：這一期有英文版（右上角的語言切換直接連到那一期的英文版）
@@ -118,10 +131,10 @@ fs.mkdirSync(path.join(OUT, 'en', 'issues'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'en', 'index.html'), enPage({ url: SITE + '/en/', zhUrl: SITE + '/' }));
 fs.writeFileSync(path.join(OUT, 'en', 'issues', 'index.html'), enPage({ title: 'Past issues | FiveMinute Daily', url: SITE + '/en/issues/', zhUrl: SITE + '/?archive' }));
 fs.writeFileSync(path.join(OUT, 'en', 'archive.json'), JSON.stringify({ ok: true, items: enIssues.map(x => ({ date: x.date, title: x.title })) }));
-if (enIssues.length) fs.writeFileSync(path.join(OUT, 'en', 'latest.json'), JSON.stringify(Object.assign({ date: enIssues[0].date, subject: enIssues[0].j.subject }, enIssues[0].s)));
+if (enIssues.length) fs.writeFileSync(path.join(OUT, 'en', 'latest.json'), JSON.stringify(publicSummary(Object.assign({ date: enIssues[0].date, subject: enIssues[0].j.subject }, enIssues[0].s))));
 enIssues.forEach((it, i) => {
   const d = it.date, url = SITE + '/en/issues/' + d + '/';
-  const html = assemble(it.j, KEYS, '', { web: true, lang: 'en' }).html;
+  const html = issueHtml(d, it.j, it.s, 'en');
   const near = x => x ? { date: x.date, title: x.title } : null;
   const pdf = fs.existsSync(path.join(OUT, 'en', 'issues', d, 'fiveminute-' + d + '-en.pdf')) ? '/en/issues/' + d + '/fiveminute-' + d + '-en.pdf' : '';
   const og = fs.existsSync(path.join(OUT, 'en', 'issues', d, 'og.png')) ? url + 'og.png' : SITE + '/icons/social-green-1024.png';
@@ -137,7 +150,7 @@ enIssues.forEach((it, i) => {
 });
 
 const latest = issues.find(x => x.s.date);
-if (latest) fs.writeFileSync(path.join(OUT, 'latest.json'), JSON.stringify(latest.s));
+if (latest) fs.writeFileSync(path.join(OUT, 'latest.json'), JSON.stringify(publicSummary(latest.s)));
 fs.writeFileSync(path.join(OUT, 'archive.json'), JSON.stringify({ ok: true, items: issues.map(x => ({ date: x.date, title: x.title })) }));
 const urls = ['/', '/about', '/privacy'].concat(issues.map(x => '/issues/' + x.date + '/'))
   .concat(['/en/'])

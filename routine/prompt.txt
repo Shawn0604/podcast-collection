@@ -175,7 +175,7 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
   html 只放區塊的內容（不含區塊標題，Apps Script 會加），照 tool/digest-template.html 的 inline style；不要 <script>、外部 CSS 或圖片。每個區塊的 html 要能單獨閱讀，不要寫「見上方」。
   寫法：用 python3 或 node 組 JSON 再 json.dump／JSON.stringify，不要手寫跳脫字元。
 - digest.html：所有區塊依上面的順序串成一份完整信件（存檔用），外層與區塊標題照 tool/digest-template.html。
-- summary.json：{"date":"DATE","subject":"同 sections.json","headline":"今天最重要那件事的完整描述句","takeaways":["第 1 件","第 2 件","第 3 件"],"takeaway_events":["第 1 件的 event","第 2 件的 event","第 3 件的 event"],"items":N,"dropped":[{"title":"差一點放進來的候選","why":"為什麼不放（例如：三天前的事沒有新進展／只有轉述來源／只是漲跌）"}],"notes":"資料落後、來源失敗等備註"}
+- summary.json：{"date":"DATE","subject":"同 sections.json","headline":"今天最重要那件事，一句話（40 字內）。這一句會出現在網站首頁、分享預覽和 PDF 首頁，是寫給讀者看的：不放內部備註、不放沒查證的說法；備註一律寫在 notes","takeaways":["第 1 件","第 2 件","第 3 件"],"takeaway_events":["第 1 件的 event","第 2 件的 event","第 3 件的 event"],"items":N,"dropped":[{"title":"差一點放進來的候選","why":"為什麼不放（例如：三天前的事沒有新進展／只有轉述來源／只是漲跌）"}],"notes":"資料落後、來源失敗等備註"}
 - sources.json：{"date":"DATE","items":[{"section":"macro|tw|ai|podcasts|calendar","type":"...","source":"頻道或機構","title":"...","url":"...","length":"52 分鐘|約 8 分鐘閱讀|","verified":"webfetch|media.json","event":"事件短名","published":"YYYY-MM-DD（原文發布日）","tier":"一手|原始報導|轉述","confirm":"第二個來源的網址，沒有就空字串","why":"一句話：為什麼這則值得佔讀者的時間"}]}
   macro、tw、ai 的每一則都要有 event、published、tier、why；podcasts 要有 event 和 why（published 用 media.json 的日期）；calendar 不用。why 寫不出來的那一則，就是不該放的那一則。
 
