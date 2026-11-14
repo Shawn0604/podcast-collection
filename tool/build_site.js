@@ -21,7 +21,9 @@ const issueHtml = (d, j, s, lang) => {
 const UNVERIFIED = /(還沒|尚未|未經|未能|無法)(查證|證實|確認)|未證實|unverified|not (yet )?(been )?(verified|confirmed)|could(n't| not) (verify|confirm)/i;
 const publicHeadline = h => (h && !UNVERIFIED.test(h) && String(h).length <= 90 ? h : '');
 // 首頁「最新一期」只需要這幾個欄位；summary.json 的 notes、dropped 是內部紀錄，不放到網站上
-const publicSummary = s => ({ date: s.date, subject: s.subject, headline: publicHeadline(s.headline), takeaways: s.takeaways || [], items: s.items });
+// 則數自己數（和單期頁、信件一樣只算新聞與 Podcast），不用 summary.json 的 items：routine 有時把 3 件事和行事曆也算進去
+const countItems = j => ['macro', 'tw', 'ai', 'podcasts'].reduce((n, k) => n + ((((j.sections || {})[k] || {}).html || '').match(/<a\s[^>]*font-size:16px[^>]*>/g) || []).length, 0);
+const publicSummary = (s, j) => ({ date: s.date, subject: s.subject, headline: publicHeadline(s.headline), takeaways: s.takeaways || [], items: countItems(j) });
 
 const OUT = process.argv[2] || '_site';
 const SITE = 'https://fiveminute.today';
@@ -131,7 +133,7 @@ fs.mkdirSync(path.join(OUT, 'en', 'issues'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'en', 'index.html'), enPage({ url: SITE + '/en/', zhUrl: SITE + '/' }));
 fs.writeFileSync(path.join(OUT, 'en', 'issues', 'index.html'), enPage({ title: 'Past issues | FiveMinute Daily', url: SITE + '/en/issues/', zhUrl: SITE + '/?archive' }));
 fs.writeFileSync(path.join(OUT, 'en', 'archive.json'), JSON.stringify({ ok: true, items: enIssues.map(x => ({ date: x.date, title: x.title })) }));
-if (enIssues.length) fs.writeFileSync(path.join(OUT, 'en', 'latest.json'), JSON.stringify(publicSummary(Object.assign({ date: enIssues[0].date, subject: enIssues[0].j.subject }, enIssues[0].s))));
+if (enIssues.length) fs.writeFileSync(path.join(OUT, 'en', 'latest.json'), JSON.stringify(publicSummary(Object.assign({ date: enIssues[0].date, subject: enIssues[0].j.subject }, enIssues[0].s), enIssues[0].j)));
 enIssues.forEach((it, i) => {
   const d = it.date, url = SITE + '/en/issues/' + d + '/';
   const html = issueHtml(d, it.j, it.s, 'en');
@@ -150,9 +152,24 @@ enIssues.forEach((it, i) => {
 });
 
 const latest = issues.find(x => x.s.date);
-if (latest) fs.writeFileSync(path.join(OUT, 'latest.json'), JSON.stringify(publicSummary(latest.s)));
+if (latest) fs.writeFileSync(path.join(OUT, 'latest.json'), JSON.stringify(publicSummary(latest.s, latest.j)));
+
+// 首頁、關於、隱私權：各自一個檔案，寫明正式網址（canonical）。
+// 有了 404.html，Cloudflare Pages 對不存在的網址才會回 404（以前一律回首頁、狀態碼 200，搜尋引擎會收錄到空頁）；
+// 所以 /about、/privacy 也要有自己的檔案，不能再靠「不認得的網址都送首頁」。
+const canon = (page, u) => page.replace('</title>', () => '</title>\n<link rel="canonical" href="' + SITE + u + '">\n<meta property="og:url" content="' + SITE + u + '">');
+const titled = (page, t) => meta(page, /<title>[^<]*<\/title>/, '<title>' + esc(t) + '</title>');
+for (const [slug, t] of [['about', '關於早上五分鐘'], ['privacy', '隱私權｜早上五分鐘']]) {
+  fs.mkdirSync(path.join(OUT, slug), { recursive: true });
+  fs.writeFileSync(path.join(OUT, slug, 'index.html'), canon(titled(tpl, t), '/' + slug + '/'));
+}
+fs.writeFileSync(path.join(OUT, '404.html'), titled(tpl, '找不到頁面｜早上五分鐘')
+  .replace('</title>', () => '</title>\n<meta name="robots" content="noindex">')
+  .replace('<script>\nconst APP', () => '<script>window.__NOTFOUND = true;</script>\n<script>\nconst APP'));
+if (!fs.readFileSync(path.join(OUT, '404.html'), 'utf8').includes('__NOTFOUND')) throw new Error('index.html 的版型變了，404.html 沒有放進 __NOTFOUND');
+fs.writeFileSync(path.join(OUT, 'index.html'), canon(tpl, '/'));
 fs.writeFileSync(path.join(OUT, 'archive.json'), JSON.stringify({ ok: true, items: issues.map(x => ({ date: x.date, title: x.title })) }));
-const urls = ['/', '/about', '/privacy'].concat(issues.map(x => '/issues/' + x.date + '/'))
+const urls = ['/', '/about/', '/privacy/'].concat(issues.map(x => '/issues/' + x.date + '/'))
   .concat(['/en/'])
   .concat(enIssues.length ? ['/en/issues/'].concat(enIssues.map(x => '/en/issues/' + x.date + '/')) : []);
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
