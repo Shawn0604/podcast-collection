@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-11-14T01:26:35.747Z",
+ "fetched_at": "2026-11-14T22:22:16.151Z",
  "fred": [
   {
    "key": "fred-SP500",
@@ -18,8 +18,8 @@
    "name": "Nasdaq 綜合指數",
    "yoy": false,
    "latest": {
-    "date": "2026-11-12",
-    "value": 25366.09
+    "date": "2026-11-13",
+    "value": 25136.27
    },
    "page": "https://fred.stlouisfed.org/series/NASDAQCOM"
   },
@@ -128,7 +128,7 @@
    "name": "Fed 目標利率上限",
    "yoy": false,
    "latest": {
-    "date": "2026-11-13",
+    "date": "2026-11-14",
     "value": 4
    },
    "page": "https://fred.stlouisfed.org/series/DFEDTARU"
