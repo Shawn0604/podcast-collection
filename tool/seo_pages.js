@@ -101,8 +101,8 @@ module.exports = function buildSeoPages(o) {
         + '<div class="glass faq rise d1" style="padding:8px 4px">'
         + c.parts.map(x => '<div style="padding:14px 22px;border-top:1px solid var(--hair)"><h2 style="font-size:19px;margin:6px 0 8px">' + esc(x[0]) + '</h2><p style="margin:0 0 8px;color:var(--ink2)">' + esc(x[1]) + '</p></div>').join('')
         + '</div>'
-        + (mentions.length ? '<h2 class="sec-h">' + T.mention(c.term) + '</h2><div class="glass list">' + mentions.map(x => issueRow(x, en)).join('') + '</div>' : '')
-        + '<h2 class="sec-h">' + T.related + '</h2><div class="row" style="margin-top:0">'
+        + (mentions.length ? '<h2 class="sub-h">' + T.mention(c.term) + '</h2><div class="glass list">' + mentions.map(x => issueRow(x, en)).join('') + '</div>' : '')
+        + '<h2 class="sub-h">' + T.related + '</h2><div class="row" style="margin-top:0">'
         + (g.related || []).filter(s => bySlug[s]).map(s => '<a class="btn ghost small" href="' + base + '/learn/' + s + '/">' + esc(bySlug[s][lang].term) + '</a>').join('') + '</div>'
         + '<p class="muted" style="font-size:13px;margin:22px 6px 0">' + T.note + '</p>';
       write(lang, { path: p, both: true, title: c.h1 + T.suffix, desc: c.short, html, cta: T.cta, ld: [
@@ -156,7 +156,7 @@ module.exports = function buildSeoPages(o) {
           + (e.tip ? '<p class="tip">' + (e.label ? '<b>' + esc(e.label) + (en ? ': ' : '：') + '</b>' : '') + esc(e.tip) + '</p>' : '')
           + '<div class="row"><a class="btn ghost small" href="' + e.url + '" target="_blank" rel="noopener">' + T.listen + '</a><a class="btn ghost small" href="' + base + '/issues/' + e.date + '/">' + T.issue + '</a></div></div>').join('')
         + '</div><p class="muted" style="font-size:13px;margin:14px 6px 0">' + T.basis + '</p>'
-        + (live.length > 1 ? '<h2 class="sec-h">' + T.other + '</h2><div class="row" style="margin-top:0">'
+        + (live.length > 1 ? '<h2 class="sub-h">' + T.other + '</h2><div class="row" style="margin-top:0">'
           + live.filter(x => x.s !== s).map(x => '<a class="btn ghost small" href="' + base + '/podcasts/' + x.s.slug + '/">' + esc(en ? (x.s.en_name || x.s.name) : x.s.name) + '</a>').join('') + '</div>' : '');
       write(lang, { path: p, both: hasOther(s), title: T.showTitle(s), desc: s[lang], html, cta: T.cta, ld: [
         { '@context': 'https://schema.org', '@type': 'CollectionPage', inLanguage: en ? 'en' : 'zh-Hant', name: T.showH1(s), description: s[lang], url: SITE + base + p,
