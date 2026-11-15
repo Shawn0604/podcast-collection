@@ -1,4 +1,5 @@
 // Threads：每期自動發一則貼文（今日重點，週日是本週重點＋當期連結），由 tool/send_mail.js 在亞洲時段的正式寄送時呼叫。
+// - 有社群圖卡（tool/social_card.js 部署時做的 /issues/日期/social.png）就發圖片貼文，文字當說明；沒有就發純文字貼文＋連結預覽。
 // - 只發中文版（一個帳號一種語言）。貼文標記為 AI 生成內容（is_made_with_ai），和「關於」頁的說明一致。
 // - 不會重複貼：發之前先讀帳號最近的貼文，今天這期貼過就跳過。
 // - 權杖：Threads 的長期權杖 60 天到期，但到期前可以更新。.github/workflows/threads.yml 每週更新一次，
@@ -87,6 +88,18 @@ async function refresh(env, file) {
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// 這一期的社群圖卡網址；網站還沒部署好就等一下（每 gap 毫秒看一次，最多 tries 次）。等不到回傳空字串，改發純文字
+async function socialImage(date, tries, gap) {
+  const url = SITE + '/issues/' + date + '/social.png';
+  for (let i = 0; i < (tries || 1); i++) {
+    try {
+      const r = await fetch(url, { method: 'HEAD' });
+      if (r.ok && /image\/png/.test(r.headers.get('content-type') || '')) return url;
+    } catch (e) { /* 再試 */ }
+    if (i < (tries || 1) - 1) await sleep(gap || 15000);
+  }
+  return '';
+}
 // 回傳 'posted' | 'skipped'（今天這期已貼過）
 async function postIssue(issue, opts) {
   const token = opts.token, V = API + '/v1.0';
@@ -95,15 +108,26 @@ async function postIssue(issue, opts) {
   const head = headOf(issue.date);
   if ((recent.data || []).some(p => String(p.text || '').indexOf(head) === 0)) return 'skipped';
   const p = threadsPost(issue);
-  const box = await call('POST', V + '/' + me.id + '/threads', { media_type: 'TEXT', text: p.text, link_attachment: p.link, is_made_with_ai: 'true', access_token: token });
-  // 官方建議建立後等一下再發佈；還沒處理好就再等
-  let last = null;
-  for (let i = 0; i < 4; i++) {
-    await sleep(opts.wait == null ? 5000 : opts.wait);
-    try { await call('POST', V + '/' + me.id + '/threads_publish', { creation_id: box.id, access_token: token }); return 'posted'; }
-    catch (e) { last = e; }
+  // 有圖卡：圖片貼文（文字裡的網址照樣可以點）；沒有：純文字貼文，連結做成預覽圖卡
+  const publish = async image => {
+    const box = await call('POST', V + '/' + me.id + '/threads', image
+      ? { media_type: 'IMAGE', image_url: image, text: p.text, is_made_with_ai: 'true', access_token: token }
+      : { media_type: 'TEXT', text: p.text, link_attachment: p.link, is_made_with_ai: 'true', access_token: token });
+    // 官方建議建立後等一下再發佈；還沒處理好就再等
+    let last = null;
+    for (let i = 0; i < 4; i++) {
+      await sleep(opts.wait == null ? (image ? 20000 : 5000) : opts.wait); // 圖片要等 Threads 抓完
+      try { await call('POST', V + '/' + me.id + '/threads_publish', { creation_id: box.id, access_token: token }); return; }
+      catch (e) { last = e; }
+    }
+    throw last;
+  };
+  if (opts.image) {
+    try { await publish(opts.image); return 'posted'; }
+    catch (e) { console.warn('Threads 圖片貼文發不出去，改發純文字：' + e.message); }
   }
-  throw last;
+  await publish('');
+  return opts.image ? 'posted-text' : 'posted';
 }
 
 // sections.json → issue
@@ -111,7 +135,7 @@ function issueOf(j) {
   return { date: j.date, subject: j.subject, takeaways: String((j.text && j.text.takeaways) || '').split('\n') };
 }
 
-module.exports = { threadsPost, postIssue, refresh, loadToken, issueOf, headOf, encrypt, decrypt };
+module.exports = { threadsPost, postIssue, refresh, loadToken, issueOf, headOf, encrypt, decrypt, socialImage };
 
 if (require.main === module) {
   (async () => {
@@ -129,8 +153,9 @@ if (require.main === module) {
     if (cmd === 'post') {
       const token = loadToken(process.env);
       if (!token) throw new Error('沒有 THREADS_TOKEN');
-      const r = await postIssue(issue, { token });
-      console.log(r === 'skipped' ? 'Threads 這一期已貼過，跳過' : 'Threads 已貼出 ' + issue.date);
+      const image = await socialImage(issue.date);
+      const r = await postIssue(issue, { token, image });
+      console.log(r === 'skipped' ? 'Threads 這一期已貼過，跳過' : 'Threads 已貼出 ' + issue.date + (image ? '（圖片）' : '（純文字，沒有圖卡）'));
       return;
     }
     console.error('用法：node tool/threads.js preview|post [issues/日期] ｜ refresh'); process.exit(2);

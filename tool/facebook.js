@@ -1,4 +1,5 @@
 // Facebook 粉絲專頁：每期自動發一則貼文（和 Threads 同一段文字＋當期連結的預覽圖卡），由 tool/send_mail.js 在亞洲時段的正式寄送時呼叫。
+// - 有社群圖卡（/issues/日期/social.png）就發相片貼文，文字當說明；沒有就發文字貼文＋連結預覽。
 // - 只發中文版。不會重複貼：發之前先讀粉專最近的貼文，今天這期貼過就跳過。
 // - 權杖：粉專的長期權杖沒有到期日（官方文件「取得長期粉絲專頁存取權杖」），所以不用定期更新。
 //   第一次設定跑 `setup`：把短期用戶權杖換成長期用戶權杖，再取得粉專權杖，用 THREADS_KEY 加密後存在 state/facebook_token.enc。
@@ -60,15 +61,19 @@ async function setup(env, file) {
 }
 
 // 回傳 'posted' | 'skipped'（今天這期已貼過）
-async function postIssue(issue, page) {
+async function postIssue(issue, page, image) {
   const base = GRAPH + '/' + page.id + '/feed';
   // 讀最近的貼文用 published_posts：/feed 還包含訪客貼文，光有 pages_read_engagement 讀不了（2026-11-15 實測回 #10）
   const recent = await call('GET', GRAPH + '/' + page.id + '/published_posts', { fields: 'message,created_time', limit: '10', access_token: page.token });
   const head = th.headOf(issue.date);
   if ((recent.data || []).some(p => String(p.message || '').indexOf(head) === 0)) return 'skipped';
   const p = th.threadsPost(issue);
+  if (image) {
+    try { await call('POST', GRAPH + '/' + page.id + '/photos', { url: image, caption: p.text, access_token: page.token }); return 'posted'; }
+    catch (e) { console.warn('Facebook 相片貼文發不出去，改發純文字：' + e.message); }
+  }
   await call('POST', base, { message: p.text, link: p.link, access_token: page.token });
-  return 'posted';
+  return image ? 'posted-text' : 'posted';
 }
 
 module.exports = { loadPage, setup, postIssue };
@@ -106,8 +111,9 @@ if (require.main === module) {
     if (cmd === 'post') {
       const page = loadPage(process.env);
       if (!page) throw new Error('還沒有粉專權杖：先跑 setup，或設定 FB_PAGE_TOKEN');
-      const r = await postIssue(issue, page);
-      console.log(r === 'skipped' ? 'Facebook 這一期已貼過，跳過' : 'Facebook 已貼出 ' + issue.date);
+      const image = await th.socialImage(issue.date);
+      const r = await postIssue(issue, page, image);
+      console.log(r === 'skipped' ? 'Facebook 這一期已貼過，跳過' : 'Facebook 已貼出 ' + issue.date + (image ? '（圖片）' : '（純文字，沒有圖卡）'));
       return;
     }
     console.error('用法：node tool/facebook.js preview|post [issues/日期] ｜ setup'); process.exit(2);

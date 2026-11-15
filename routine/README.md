@@ -31,7 +31,7 @@
 
 | 檔案 | 內容 | 誰用 |
 |---|---|---|
-| `sections.json` | `date`、`subject`、`sections.<key>.{title,html}`、`text.<key>`（純文字版）；另有 `episodes`（追蹤節目新集的一句話）、`topics`（追蹤主題的新聞），給「你追的更新」 | 寄信（send_mail.js）、網站每期頁和 PDF、LINE 卡片。**推上 main 就觸發寄信** |
+| `sections.json` | `date`、`subject`、`observation`（整體觀察：一句話，只用在社群圖卡）、`sections.<key>.{title,html}`、`text.<key>`（純文字版）；另有 `episodes`（追蹤節目新集的一句話）、`topics`（追蹤主題的新聞），給「你追的更新」 | 寄信（send_mail.js）、網站每期頁和 PDF、LINE 卡片。**推上 main 就觸發寄信** |
 | `summary.json` | 主旨、標題、一句話 headline、3 件事、則數、備註 | 網站首頁「最新一期」（`/latest.json`）、LINE 加好友時的卡片、分享圖 |
 | `digest.html` | 全部區塊串成的完整一封信 | 存檔 |
 | `sources.json` | 每則的區塊、類型、來源、網址、長度、怎麼確認的（webfetch／media.json） | check_digest.js、日後查證 |

@@ -287,14 +287,14 @@ async function telegramPost(j, live, lang) {
 
 // ===== Threads（tool/threads.js）=====
 // 每期在 Threads 帳號發一則（只有中文版、只在正式寄送時）。沒設 THREADS_TOKEN 就不發；今天這期貼過就跳過。
-async function threadsPost(j) {
+async function threadsPost(j, image) {
   try {
     const th = require('./threads');
     const token = th.loadToken(env);
     if (!token) { console.log('沒有設定 Threads，不貼'); return null; }
-    const r = await th.postIssue(th.issueOf(j), { token });
+    const r = await th.postIssue(th.issueOf(j), { token, image });
     console.log(r === 'skipped' ? 'Threads 今天已貼過，跳過' : 'Threads 已貼出');
-    return null;
+    return r === 'posted-text' ? 'Threads：圖片貼文發不出去，已改發純文字（看 Action 紀錄的原因）' : null;
   } catch (e) {
     console.warn('Threads：' + e.message);
     return 'Threads：' + e.message;
@@ -303,14 +303,14 @@ async function threadsPost(j) {
 
 // ===== Facebook 粉絲專頁（tool/facebook.js）=====
 // 和 Threads 一樣：每期發一則，只有中文版、只在正式寄送時。沒有粉專權杖就不發；今天這期貼過就跳過。
-async function facebookPost(j) {
+async function facebookPost(j, image) {
   try {
     const fb = require('./facebook');
     const page = fb.loadPage(env);
     if (!page) { console.log('沒有設定 Facebook 粉專，不貼'); return null; }
-    const r = await fb.postIssue(require('./threads').issueOf(j), page);
+    const r = await fb.postIssue(require('./threads').issueOf(j), page, image);
     console.log(r === 'skipped' ? 'Facebook 今天已貼過，跳過' : 'Facebook 已貼出');
-    return null;
+    return r === 'posted-text' ? 'Facebook 粉專：相片貼文發不出去，已改發純文字（看 Action 紀錄的原因）' : null;
   } catch (e) {
     console.warn('Facebook：' + e.message);
     return 'Facebook 粉專：' + e.message;
@@ -375,10 +375,7 @@ async function main() {
   const todo = subs.filter(r => r.last_sent !== j.date && waveOf(r) === WAVE);
   console.log('時段 ' + WAVE + '：訂閱者 ' + subs.length + ' 人，這個時段今天還沒寄的 ' + todo.length + ' 人');
 
-  // Threads 也是公開的、大家同一份：和 Telegram 一樣只在亞洲時段那次貼
-  const thErr = WAVE === 'asia' ? await threadsPost(j) : null;
-  const fbErr = WAVE === 'asia' ? await facebookPost(j) : null;
-  const errors = [tgErr, tgEnErr, thErr, fbErr, enErr].filter(Boolean);
+  const errors = [tgErr, tgEnErr, enErr].filter(Boolean);
   let waitingEn = 0;
   let pending = [], sent = 0, lineSent = 0;
   const flush = async () => {
@@ -428,6 +425,14 @@ async function main() {
     console.log('英文讀者 ' + waitingEn + ' 位等英文版');
     // 備援排程（台北 09:30 以後）英文版還沒來：通知 ADMIN
     if (env.SCHEDULED === '1' || WAVE !== 'asia') errors.push('英文版 ' + enFile + ' 還沒推上來，' + waitingEn + ' 位英文讀者還沒收到（routine 推完中文版後要翻英文）');
+  }
+  // Threads、Facebook 粉專：公開的、大家同一份，只在亞洲時段那次貼。放在寄信之後：
+  // 圖卡（/issues/日期/social.png）要等網站部署好才有，最多等 6 分鐘；等不到就發純文字貼文
+  if (WAVE === 'asia') {
+    let image = '';
+    try { if (require('./threads').loadToken(env) || require('./facebook').loadPage(env)) image = await require('./threads').socialImage(j.date, 24, 15000); } catch (e) { /* 沒有圖就發純文字 */ }
+    console.log(image ? '社群圖卡：' + image : '沒有社群圖卡，發純文字貼文');
+    for (const e of [await threadsPost(j, image), await facebookPost(j, image)]) if (e) errors.push(e);
   }
   console.log('寄出 ' + sent + ' 封，LINE ' + lineSent + ' 則');
   await runLog({ date: j.date, mode: 'live' + (WAVE === 'asia' ? '' : '-' + WAVE), total: todo.length, sent, line: lineSent, personalFail, errors });

@@ -131,6 +131,16 @@ for (const [k, u] of itemUrls) {
   if (mk && !mk.includes('紅色是漲')) err('markets 表下缺少「紅色是漲、綠色是跌」說明');
 }
 if ((j.sections?.takeaways?.html.match(/<a\s/g) || []).length < 3) err('takeaways 要有 3 件事，每件都附「來源 →」');
+// 整體觀察（prompt.txt 第 3.4 節）：社群圖卡上的一句話。沒寫圖卡照樣做得出來（少一塊），所以只提醒
+{
+  const ob = String(j.observation || '').trim();
+  if (!ob) warn('sections.json 沒有 observation（整體觀察）：社群圖卡會少這一塊');
+  else {
+    if ([...ob].length > 66) warn(`整體觀察 ${[...ob].length} 字，太長（60 字內）`);
+    if (/。$/.test(ob)) warn('整體觀察結尾不加句號');
+    if (/買進|賣出|加碼|減碼|逢低|進場|出場/.test(ob)) err('整體觀察不能給買賣建議：' + ob);
+  }
+}
 // 3 件事（prompt.txt 第 3.4 節）：不是挑三則新聞。每件是「事實＋所以呢」，三件不同的事，前幾天講過的不重講
 const bigrams = t => { const c = t.replace(/[^一-鿿A-Za-z0-9]/g, ''); const s = new Set(); for (let i = 0; i < c.length - 1; i++) s.add(c.slice(i, i + 2)); return s; };
 const overlap = (a, b) => { const A = bigrams(a), B = bigrams(b); let n = 0; for (const x of A) if (B.has(x)) n++; return n / Math.max(1, Math.min(A.size, B.size)); };

@@ -67,6 +67,7 @@ flowchart LR
 
 | 步驟 | 產生 | 說明 |
 |---|---|---|
+| [tool/social_card.js](../tool/social_card.js) | `/issues/日期/social.png`、`social-story.png` | 社群圖卡（Facebook、Threads 貼文用；直式給 TikTok、限時動態），最近 3 期。做不成那一期就發純文字貼文 |
 | [tool/og_image.py](../tool/og_image.py) | `/issues/日期/og.png` | 每期的分享預覽圖（1200×630，LINE、FB 分享時顯示）。需要 Pillow＋思源黑體，做不成就用預設圖 |
 | [tool/build_pdf.js](../tool/build_pdf.js) | `/issues/日期/fiveminute-日期.pdf` | 每期一份手機尺寸的 PDF（Chrome 列印），最近 60 期。做不成的那期不放下載按鈕 |
 | [tool/build_site.js](../tool/build_site.js) | `/issues/日期/index.html`、`issue.json`、`/latest.json`、`/archive.json`、`sitemap.xml`、`robots.txt` | 每期一個靜態頁：自己的標題、摘要、canonical、分享圖、NewsArticle 結構化資料，內容先畫好（沒跑 JS 也看得到、Google 收錄得到） |

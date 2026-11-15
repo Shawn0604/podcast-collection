@@ -2,6 +2,7 @@
 
 每期日報寄出時，在 Threads 帳號自動發一則貼文：當期標題、「今日重點」（週日是「本週重點」）的 3 件事和當期網頁連結。目的是讓還沒訂閱的人看到並點進網站訂閱；不需要回覆留言或經營互動。
 
+- 有社群圖卡就發**圖片貼文**（[tool/social_card.js](../tool/social_card.js) 部署時做的 `/issues/<日期>/social.png`，三個版型三天一循環），文字當說明；圖卡沒做成或等不到，就發純文字貼文加連結預覽。
 - 只發**中文版**（一個帳號一種語言，和 Telegram、LINE 的原則一樣，見 [quality.md](quality.md) 第 16 條）。
 - 貼文標記為 **AI 生成內容**（API 的 `is_made_with_ai`），和網站「關於」頁寫的一致。
 - 文字上限 500 字。超過時先把每件事縮成分號前的那一句，還是太長就從最後一件開始拿掉。
@@ -9,12 +10,12 @@
 
 ## 怎麼運作
 
-[tool/send_mail.js](../tool/send_mail.js)（mail Action）在正式寄送、亞洲時段那一次，貼完 Telegram 之後呼叫 [tool/threads.js](../tool/threads.js)：
+[tool/send_mail.js](../tool/send_mail.js)（mail Action）在正式寄送、亞洲時段那一次，**寄完信之後**呼叫 [tool/threads.js](../tool/threads.js)。先等圖卡：每 15 秒看一次 `https://fiveminute.today/issues/<日期>/social.png`，最多 6 分鐘（網站部署通常 2 分鐘內完成）。然後：
 
 1. `GET /v1.0/me` 取得帳號編號。
 2. `GET /v1.0/<編號>/threads` 讀最近 10 則：有一則的開頭是今天這期的刊頭（例如「早上五分鐘｜11/15（日）」）就跳過，**不會重複貼**（09:30 備援、手動重跑都安全）。
-3. `POST /v1.0/<編號>/threads` 建立文字貼文（`media_type=TEXT`、`link_attachment`＝當期網址、`is_made_with_ai=true`）。
-4. 等 5 秒後 `POST /v1.0/<編號>/threads_publish` 發佈；還沒處理好就再等，最多試 4 次。
+3. `POST /v1.0/<編號>/threads` 建立貼文：有圖卡是 `media_type=IMAGE`、`image_url`、`text`；沒有是 `media_type=TEXT`、`text`、`link_attachment`＝當期網址。兩種都帶 `is_made_with_ai=true`。
+4. 等一下（圖片 20 秒、文字 5 秒）後 `POST /v1.0/<編號>/threads_publish` 發佈；還沒處理好就再等，最多試 4 次。
 
 貼不出去（權杖失效、Threads 當機）會寫進失敗通知信，不會擋住寄信。測試模式不發。沒設 `THREADS_TOKEN` 時 log 寫「沒有設定 Threads，不貼」，其他照常。
 

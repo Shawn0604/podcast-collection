@@ -14,6 +14,7 @@ on:
       - issues/*/en/summary.json
       - tool/build_site.js
       - tool/seo_pages.js
+      - tool/social_card.js
       - content/**
       - tool/build_pdf.js
       - tool/pdf_layout.js
@@ -51,6 +52,8 @@ jobs:
           (sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk >/dev/null && pip install -q pillow && python3 tool/og_image.py _site) || echo "分享圖沒做成，用預設圖"
           # 每期一份手機尺寸的 PDF（Chrome 列印，用上面裝的思源黑體）。做不成的那幾期就不放下載按鈕
           node tool/build_pdf.js _site || echo "PDF 沒做成"
+          # 社群圖卡（Facebook、Threads 貼文用的 /issues/日期/social.png 與直式 social-story.png），最近 3 期。做不成那一期就發純文字貼文
+          node tool/social_card.js _site || echo "社群圖卡沒做成"
           TG_CHANNEL="$TG_CHANNEL" node tool/build_site.js _site
           # LINE 官方帳號的 ID（@xxx），訂閱頁的「用 LINE 綁定」按鈕要用。沒設 LINE secret 就不做，網頁也不顯示 LINE 選項
           if [ -n "$LINE_TOKEN" ]; then

@@ -84,6 +84,11 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
 - 依重要性排序，最重要的放第 1 件。句尾連到對應項目的網址或原始來源，寫「來源 →」。
 - summary.json 的 takeaway_events 依序記這三件各自的 event（和 sources.json 的 event 同一個名字；來自 calendar 的寫事件名）。三件都是同一個 event，check_digest 會擋。
 - subject（信件主旨）寫第 1 件事，不是寫最聳動的那件。
+- 整體觀察（sections.json 的 observation）：3 件事寫完後，再寫一句話把它們串起來，放在社群圖卡（Facebook、Threads）上，信件裡不出現。
+  · 60 字以內、一句，結尾不加句號。說的是這三件事放在一起看出什麼：共同的方向、彼此的關係、或接下來的關鍵。
+  · 這是推論，用「可能」；不新增 3 件事以外的事實或數字；不給買賣建議；白話（同第 3.6 節）。
+  · 三件事彼此無關、硬串會失真時，寫其中最重要那件接下來要看什麼。
+  ✓ AI 龍頭換人與利率走高同時發生：晶片需求仍強，但借錢成本上升，下週輝達財報可能是市場重新評價的第一個依據
 
 == 3.5 寫作：像一個懂行的朋友在講話，不像 AI ==
 讀者是忙碌的上班族，在手機上掃過這封信。每一句都要過這關：唸出來，像你跟朋友講話嗎？不像就重寫。
@@ -168,6 +173,7 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
      "ai":{"title":"AI 與科技產業","html":"…"},
      "podcasts":{"title":"Podcast 精選","html":"…"},
      "calendar":{"title":"接下來要看","html":"…"}},
+   "observation":"整體觀察：一句話，60 字以內（第 3.4 節）",
    "text":{"<同樣的 key>":"純文字版：每則標題、一句說明、網址各一行"},
    "episodes":{"<集數 url>":"一句話：這集在聊什麼"},
    "topics":{"topic:xxx":{"html":"…","text":"…"}}}
