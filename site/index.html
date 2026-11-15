@@ -295,6 +295,22 @@
   .page-h { padding:44px 0 20px; }
   .page-h h1 { font-size:clamp(30px, 5vw, 44px); line-height:1.2; margin:8px 0 6px; }
   .page-h p { color:var(--ink2); margin:0; }
+  /* 名詞解釋、節目頁（內容由 tool/seo_pages.js 在部署時寫好） */
+  .crumb { font-size:14px; font-weight:700; }
+  .crumb a { color:var(--hi); text-decoration:none; }
+  .sec-h { font-size:19px; margin:30px 6px 12px; }
+  .fact { padding:18px 22px; margin-bottom:14px; }
+  .fact small { display:block; font-size:13px; font-weight:800; color:var(--hi); }
+  .fact b { display:block; font:800 32px var(--display); line-height:1.2; margin:2px 0 4px; }
+  .fact span { font-size:13px; color:var(--muted); }
+  .fact a { color:inherit; }
+  .ep { padding:16px 18px 18px; }
+  .ep + .ep { border-top:1px solid var(--hair); }
+  .ep small { font-size:13px; font-weight:600; color:var(--muted); }
+  .ep h2 { font-size:18px; line-height:1.4; margin:4px 0 6px; }
+  .ep p { margin:0 0 6px; color:var(--ink2); }
+  .ep .tip { font-size:14px; }
+  .ep .row { margin-top:10px; }
   .banner { display:flex; gap:10px; align-items:center; padding:14px 18px; margin-bottom:18px; font-weight:700; border-radius:20px; background:var(--green); color:#fff; }
   .banner::before { content:'✓'; color:var(--lime); background:rgba(255,255,255,.1); width:24px; height:24px; border-radius:50%; display:grid; place-items:center; font-weight:800; flex:none; }
 
@@ -460,7 +476,7 @@ navMe();
 // 瀏覽器語言和這一頁不同：上面提示一次另一個語言的版本，關掉就不再出現（不自動跳轉）。
 (function langLink() {
   const iss = window.__ISSUE, pth = location.pathname.replace(/\/+$/, '');
-  const other = EN
+  const other = window.__PAGE ? window.__PAGE.other : EN
     ? (iss && iss.zh ? '/issues/' + iss.date + '/' : q.has('privacy') ? '/privacy/' : q.has('about') ? '/about/' : q.has('method') ? '/method/' : '/')
     : (iss && iss.en ? '/en/issues/' + iss.date + '/' : pth === '/privacy' ? '/en/?privacy' : pth === '/about' ? '/en/?about' : pth === '/method' ? '/en/?method' : '/en/');
   document.getElementById('navlang').href = other;
@@ -496,10 +512,10 @@ const WEEK_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MARK = '<svg class="mark" viewBox="0 0 81.4 86.9" aria-hidden="true"><g transform="translate(-10.10 -4.50)"><path transform="translate(11.75 86) scale(0.1 -0.1)" d="M269 -14Q183 -14 128.0 9.5Q73 33 47.5 79.0Q22 125 24 190L176 204Q176 163 201.0 140.5Q226 118 272 118Q324 118 348.0 147.0Q372 176 372 228Q372 256 366.0 277.0Q360 298 349.0 312.5Q338 327 322.0 334.0Q306 341 285 341Q270 341 256.0 337.0Q242 333 231.0 325.0Q220 317 212.0 305.0Q204 293 200 277H36L68 661H512V527H204L186 322H190Q201 380 240.0 415.5Q279 451 349 451Q412 451 454.5 422.5Q497 394 518.5 343.0Q540 292 540 224Q540 144 509.0 91.0Q478 38 417.5 12.0Q357 -14 269 -14Z" fill="#FFFFFF"/><path d="M82 14 L72 40" fill="none" stroke="#C6F432" stroke-width="11" stroke-linecap="round"/></g></svg>';
 const FOOT = '<footer class="slab">' + MARK + L(
-  '<div class="links"><a href="/">訂閱</a><a href="/?archive">往期內容</a><a href="/?me">我的訂閱</a><a href="/about/">關於</a><a href="/method/">編輯原則</a><a href="/privacy/">隱私權</a><a href="/en/" hreflang="en" lang="en">English</a><a href="mailto:brief@fiveminute.today">聯絡我們</a></div>'
+  '<div class="links"><a href="/">訂閱</a><a href="/?archive">往期內容</a><a href="/?me">我的訂閱</a><a href="/learn/">名詞解釋</a><a href="/podcasts/">Podcast 摘要</a><a href="/about/">關於</a><a href="/method/">編輯原則</a><a href="/privacy/">隱私權</a><a href="/en/" hreflang="en" lang="en">English</a><a href="mailto:brief@fiveminute.today">聯絡我們</a></div>'
   + '<p>完全免費，內容僅為資訊整理，不構成投資建議；如需修改或取消訂閱，請點右上角「登入」或信件最下方的連結<br>'
   + '我們只保存你的 Email 或 LINE 帳號（名稱、大頭貼）、選擇的區塊與評分，絕不提供給第三方；如需刪除資料，請來信 brief@fiveminute.today</p></footer>',
-  '<div class="links"><a href="/en/">Subscribe</a><a href="/en/issues/">Past issues</a><a href="/en/?me">My subscription</a><a href="/en/?about">About</a><a href="/en/?method">How we work</a><a href="/en/?privacy">Privacy</a><a href="/" hreflang="zh-Hant" lang="zh-Hant">中文</a><a href="mailto:brief@fiveminute.today">Contact</a></div>'
+  '<div class="links"><a href="/en/">Subscribe</a><a href="/en/issues/">Past issues</a><a href="/en/?me">My subscription</a><a href="/en/learn/">Glossary</a><a href="/en/podcasts/">Podcasts</a><a href="/en/?about">About</a><a href="/en/?method">How we work</a><a href="/en/?privacy">Privacy</a><a href="/" hreflang="zh-Hant" lang="zh-Hant">中文</a><a href="mailto:brief@fiveminute.today">Contact</a></div>'
   + '<p>Free. For information only, not investment advice. To change or cancel your subscription, press "Sign in" at the top, or use the link at the bottom of any email.<br>'
   + 'We only keep your email or LINE account (name, picture), the sections you pick and your ratings, and never share them. To have your data deleted, write to brief@fiveminute.today.</p></footer>');
 const ICON = {
@@ -1367,6 +1383,14 @@ function renderPrivacy() {
       ['取消訂閱與刪除資料', '每封信最下方都有「取消訂閱」；LINE 通知可在「訂閱設定」頁關閉，或在 LINE 傳送「取消」、封鎖官方帳號；如需完全刪除資料，請來信 ' + MAILTO + '，我們會在 7 天內刪除並回覆確認']])) + FOOT;
 }
 
+// 名詞解釋（/learn/）、節目頁（/podcasts/）：內容已經在頁面裡（tool/seo_pages.js 部署時寫好），這裡只補上訂閱框與頁尾
+function renderPage(p) {
+  const pg = document.getElementById('pg');
+  if (!pg) return renderNotFound();
+  if (p.cta) pg.insertAdjacentHTML('beforeend', ctaHTML(p.cta[0], p.cta[1]));
+  view.insertAdjacentHTML('beforeend', FOOT);
+  bindCta();
+}
 function renderNotFound() {
   document.title = L('找不到頁面｜早上五分鐘', 'Page not found | FiveMinute Daily');
   view.innerHTML = '<div class="narrow"><div class="page-h"><h1>' + L('找不到這個頁面', 'Page not found') + '</h1><p>' + L('網址可能有誤，或這一頁已經移除', 'The address may be wrong, or the page has been removed') + '</p></div>'
@@ -1374,8 +1398,8 @@ function renderNotFound() {
 }
 
 // ===== 依網址決定畫面 =====
-// 中文：/、/about、/privacy、/method、/issues/日期/、?archive、?me、?t=、?confirm=、?rate=
-// 英文：/en/、/en/issues/（過去各期）、/en/issues/日期/、/en/?about、?privacy、?me、?t=、?confirm=、?rate=
+// 中文：/、/about、/privacy、/method、/learn/…、/podcasts/…、/issues/日期/、?archive、?me、?t=、?confirm=、?rate=
+// 英文：/en/、/en/learn/…、/en/podcasts/…、/en/issues/（過去各期）、/en/issues/日期/、/en/?about、?privacy、?me、?t=、?confirm=、?rate=
 (async function route() {
   const pth = location.pathname.replace(/\/+$/, '');
   // LINE「看我的全文」、信的「在網頁上看」：/issues/日期/?v=閱讀碼 → 這個人的版本（和他的 Email 一樣）；找不到就顯示共用版
@@ -1384,6 +1408,7 @@ function renderNotFound() {
   if (pd && myV) return showMine(pd, myV);
   if (q.get('issue') && ME.prof() && ME.prof().v) return showMine(q.get('issue'), ME.prof().v);
   if (window.__ISSUE) return renderIssue(window.__ISSUE.title, window.__ISSUE.html, window.__ISSUE);
+  if (window.__PAGE) { refreshMe(); return renderPage(window.__PAGE); }
   // 不存在的網址：Cloudflare Pages 會送出 404.html（tool/build_site.js 做的，狀態碼 404），這裡顯示「找不到頁面」。
   // 認得的路徑照常顯示，萬一哪一頁被誤送 404.html 也不會壞掉
   if (window.__NOTFOUND && !['', '/en', '/about', '/privacy', '/method', '/en/issues'].includes(pth)) return renderNotFound();

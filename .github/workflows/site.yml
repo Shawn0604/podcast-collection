@@ -13,6 +13,8 @@ on:
       - issues/*/en/sections.json
       - issues/*/en/summary.json
       - tool/build_site.js
+      - tool/seo_pages.js
+      - content/**
       - tool/build_pdf.js
       - tool/pdf_layout.js
       - functions/**

@@ -4,12 +4,14 @@
 //   _site/issues/日期/og.png（tool/og_image.py 先做好）存在時，當作分享預覽圖。
 //   _site/issues/日期/fiveminute-日期.pdf（tool/build_pdf.js 先做好）存在時，頁面上放「下載 PDF」。
 // - _site/issues/日期/issue.json：首頁的 ?issue=日期 舊網址用來判斷有沒有靜態頁，有就轉過去。
+// - 名詞解釋 /learn/ 與節目頁 /podcasts/（中英文）：tool/seo_pages.js 做內容，這裡套上外框、寫進 sitemap.xml。
 // - _site/latest.json（首頁「今天這期」）、_site/archive.json（過去各期）、_site/sitemap.xml、_site/robots.txt。
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const { assemble, KEYS } = require('./send_mail');
 const { webIssue } = require('./pdf_layout');
+const buildSeoPages = require('./seo_pages');
 // 單期網頁的內容：和 PDF 同一套版面（今日主題、3 件事、市場數字、每則的來源標示）。做不出來就退回 Email 的版面
 const issueHtml = (d, j, s, lang) => {
   try {
@@ -104,6 +106,13 @@ enTpl = meta(enTpl, /<div class="langhint" id="langhint"[\s\S]*?<\/div><\/div>/,
 enTpl = swap(enTpl, '請開啟 JavaScript 以完成訂閱', 'Please turn on JavaScript to subscribe.');
 if (/[一-鿿]/.test(((enTpl.match(/<header class="nav">[\s\S]*?<\/header>/) || [''])[0]).replace(/>中文<|title="中文版"|aria-label="中文版"/g, ''))) throw new Error('英文版的刊頭還有中文');
 
+// 名詞解釋、節目頁這類一般頁面：內容直接寫進 <main>（index.html 的 renderPage 只補上訂閱框與頁尾），window.__PAGE 帶另一種語言的網址
+const pageBody = (p, o) => {
+  p = meta(p, /<main class="wrap" id="view">[\s\S]*?<\/main>/, '<main class="wrap" id="view"><div class="narrow" id="pg">' + o.html + '</div></main>');
+  p = p.replace('<script>\nconst APP', () => '<script>window.__PAGE = ' + json(o.page) + ';</script>\n<script>\nconst APP');
+  if (!p.includes('window.__PAGE') || !p.includes('id="pg"')) throw new Error('index.html 的版型變了，build_site.js 放不進一般頁面');
+  return p;
+};
 const enIssues = issues.filter(x => fs.existsSync(path.join(dir, x.date, 'en', 'sections.json'))).map(x => {
   const j = JSON.parse(fs.readFileSync(path.join(dir, x.date, 'en', 'sections.json'), 'utf8'));
   const sf = path.join(dir, x.date, 'en', 'summary.json');
@@ -125,7 +134,8 @@ const enPage = (o) => {
     p = meta(p, /<meta property="og:type" content="[^"]*">/, '<meta property="og:type" content="article">');
     p = p.replace('</head>', () => '<script type="application/ld+json">' + json(o.ld) + '</script>\n</head>');
   }
-  if (o.html) p = meta(p, /<main class="wrap" id="view">[\s\S]*?<\/main>/, '<main class="wrap" id="view"><div class="narrow" style="padding-top:28px"><div class="glass reader"><div class="paper">' + o.html + '</div></div></div></main>');
+  if (o.page) p = pageBody(p, o);
+  else if (o.html) p = meta(p, /<main class="wrap" id="view">[\s\S]*?<\/main>/, '<main class="wrap" id="view"><div class="narrow" style="padding-top:28px"><div class="glass reader"><div class="paper">' + o.html + '</div></div></div></main>');
   if (o.data) p = p.replace('<script>\nconst APP', () => '<script>window.__ISSUE = ' + json(o.data) + ';</script>\n<script>\nconst APP');
   return p;
 };
@@ -169,10 +179,25 @@ fs.writeFileSync(path.join(OUT, '404.html'), titled(tpl, '找不到頁面｜早�
 if (!fs.readFileSync(path.join(OUT, '404.html'), 'utf8').includes('__NOTFOUND')) throw new Error('index.html 的版型變了，404.html 沒有放進 __NOTFOUND');
 fs.writeFileSync(path.join(OUT, 'index.html'), canon(tpl, '/'));
 fs.writeFileSync(path.join(OUT, 'archive.json'), JSON.stringify({ ok: true, items: issues.map(x => ({ date: x.date, title: x.title })) }));
-const urls = ['/', '/about/', '/method/', '/privacy/'].concat(issues.map(x => '/issues/' + x.date + '/'))
+// 名詞解釋、節目頁（中文）：和英文版 enPage 同樣的做法
+const zhPage = o => {
+  let p = canon(titled(tpl, o.title), o.url.slice(SITE.length));
+  p = meta(p, /<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(o.desc) + '">');
+  p = meta(p, /<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="' + esc(o.title.replace(/｜早上五分鐘$/, '')) + '">');
+  p = meta(p, /<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="' + esc(o.desc) + '">');
+  p = meta(p, /<meta property="og:type" content="[^"]*">/, '<meta property="og:type" content="article">');
+  p = meta(p, /<link rel="alternate" hreflang="zh-Hant" href="[^"]*">\n<link rel="alternate" hreflang="en" href="[^"]*">/,
+    o.enUrl ? '<link rel="alternate" hreflang="zh-Hant" href="' + o.url + '">\n<link rel="alternate" hreflang="en" href="' + o.enUrl + '">' : '');
+  p = p.replace('</head>', () => '<script type="application/ld+json">' + json(o.ld) + '</script>\n</head>');
+  return pageBody(p, o);
+};
+const seo = buildSeoPages({ OUT, ROOT, SITE, issues, enIssues, unverified: UNVERIFIED, zhPage,
+  enPage: o => enPage(Object.assign({}, o, { ogTitle: o.title.replace(/ \| FiveMinute Daily$/, '') })) });
+const urls = ['/', '/about/', '/method/', '/privacy/'].concat(issues.map(x => '/issues/' + x.date + '/')).concat(seo.zh)
   .concat(['/en/'])
-  .concat(enIssues.length ? ['/en/issues/'].concat(enIssues.map(x => '/en/issues/' + x.date + '/')) : []);
+  .concat(enIssues.length ? ['/en/issues/'].concat(enIssues.map(x => '/en/issues/' + x.date + '/')) : []).concat(seo.en);
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + urls.map(u => '  <url><loc>' + SITE + u + '</loc></url>').join('\n') + '\n</urlset>\n');
 fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ' + SITE + '/sitemap.xml\n');
+console.log('名詞解釋與節目頁：中文 ' + seo.zh.length + ' 頁、英文 ' + seo.en.length + ' 頁');
 console.log('做好 ' + issues.length + ' 期：' + issues.map(x => x.date).join(', ') + '；英文版 ' + enIssues.length + ' 期');

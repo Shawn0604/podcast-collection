@@ -199,6 +199,7 @@ podcast-collection/
 ├── README.md                     ← 總覽（這份）
 ├── docs/                         ← API 參考、資料、操作、品質準則、後台、信件、LINE、Telegram、英文版
 ├── routine/                      ← Claude 雲端排程的撰稿規則（改內容規則就改這裡）
+├── content/                      ← 網站的名詞解釋（glossary.json）與節目簡介（podcasts.json），部署時做成 /learn/、/podcasts/
 ├── site/
 │   ├── index.html                ← 讀者看到的所有頁面（中英文同一份，部署時複製成 /en/）
 │   ├── admin/index.html          ← 後台畫面

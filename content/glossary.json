@@ -1,0 +1,394 @@
+{
+  "_說明": "名詞解釋頁（/learn/、/en/learn/）的內容，tool/seo_pages.js 在部署時做成靜態網頁。每個詞中英文都要寫（品質準則第 19 條）。slug 是網址，上線後不要改。series：最新數字取自 data/latest/<file>.json 的最後一筆（fmt：pct 百分比、num 數值、pp 百分點、range 利率區間、jobs 每月新增工作數）。match：在各期日報裡找這些字，列出「近期提到的日報」。中文每段結尾不加句號（品質準則第 22 條）；數字與事實要查得到，不寫會過期的數字。",
+  "terms": [
+    {
+      "slug": "cpi",
+      "series": { "file": "fred-CPIAUCSL-yoy", "fmt": "pct", "zh": "美國 CPI 年增率", "en": "US CPI, change from a year earlier" },
+      "related": ["fed", "hawkish-dovish", "bond-yield"],
+      "zh": {
+        "term": "CPI（消費者物價指數）",
+        "h1": "CPI 是什麼？",
+        "short": "CPI 是消費者物價指數，衡量一般家庭日常花費比以前貴了多少，是觀察物價漲跌最常用的數字",
+        "match": ["CPI", "物價"],
+        "parts": [
+          ["簡單來說", "把一般家庭常買的東西（食物、房租、油錢、看病、上網）放進同一個籃子，每個月算一次這籃東西的總價；總價比一年前貴 3%，就說物價年增 3%"],
+          ["對你的影響", "物價漲得快，央行通常會升息來降溫，房貸、車貸與信用卡的利率會跟著變貴；物價回落，降息的機會才會變大，所以每次公布 CPI，股市與匯率常有明顯反應"],
+          ["怎麼看這個數字", "美國的 CPI 由勞工統計局（BLS）每月公布一次，通常在月中；新聞常同時報兩個數字：整體 CPI，以及扣掉食物和能源的「核心 CPI」，後者波動較小，更能看出長期趨勢；美國央行希望物價每年大約漲 2%"],
+          ["常見誤會", "CPI 年增率下降，不代表東西變便宜，只代表漲得比較慢；年增率變成負的，價格才是真的在跌"]
+        ]
+      },
+      "en": {
+        "term": "CPI (Consumer Price Index)",
+        "h1": "What is CPI?",
+        "short": "CPI, the Consumer Price Index, measures how much more a typical household pays for everyday things than before. It is the most widely watched inflation number.",
+        "match": ["CPI", "consumer prices", "inflation"],
+        "parts": [
+          ["In plain words", "Put the things a typical household buys (food, rent, fuel, medical care, internet) into one basket and add up the price every month. If the basket costs 3% more than a year ago, inflation is 3%."],
+          ["What it means for you", "When prices rise fast, central banks usually raise interest rates to cool things down, so mortgages, car loans and credit cards cost more. Rate cuts become likely only when inflation eases. That is why stocks and currencies often move on CPI day."],
+          ["How to read it", "In the US, the Bureau of Labor Statistics publishes CPI once a month, usually mid-month. Reports quote two numbers: headline CPI, and core CPI, which leaves out food and energy and swings less. The Federal Reserve wants prices to rise about 2% a year."],
+          ["A common mistake", "A lower inflation rate does not mean things got cheaper. It means prices are rising more slowly. Prices are actually falling only when the rate turns negative."]
+        ]
+      }
+    },
+    {
+      "slug": "bond-yield",
+      "series": { "file": "fred-DGS10", "fmt": "pct", "zh": "美國 10 年公債殖利率", "en": "US 10-year Treasury yield" },
+      "related": ["yield-curve", "basis-point", "fed"],
+      "zh": {
+        "term": "殖利率（公債利率）",
+        "h1": "殖利率是什麼？",
+        "short": "殖利率是買進債券並持有到期，平均每年能拿到的報酬率；新聞說的「美債殖利率」，多半指美國 10 年公債的利率",
+        "match": ["公債利率", "殖利率"],
+        "parts": [
+          ["簡單來說", "政府借錢會發行公債，買公債的人每年收利息；用現在的市價買進、一路抱到到期，換算下來每年賺幾 %，就是殖利率，可以把它想成「現在借錢給政府的利率」"],
+          ["對你的影響", "美國 10 年公債殖利率是全球借錢成本的基準：它上升，房貸與企業貸款的利率通常跟著升，股票（尤其科技股）的價格容易受壓；它下降，借錢變便宜，股市通常比較輕鬆"],
+          ["價格與殖利率相反", "債券價格漲，殖利率就跌；價格跌，殖利率就漲。大家搶著買公債避險時，殖利率會下降；擔心通膨或政府借太多錢而拋售公債時，殖利率會上升"],
+          ["怎麼看這個數字", "常見的有 2 年期（反映市場預期央行近期怎麼調利率）和 10 年期（反映長期的經濟與物價預期）；變動通常以「基點」計算，1 個基點是 0.01 個百分點"]
+        ]
+      },
+      "en": {
+        "term": "Bond yield",
+        "h1": "What is a bond yield?",
+        "short": "A bond yield is the yearly return you get from buying a bond and holding it until it is repaid. In the news, \"Treasury yields\" usually means the yield on the 10-year US government bond.",
+        "match": ["Treasury yield", "Treasury rate", "bond yield"],
+        "parts": [
+          ["In plain words", "Governments borrow by selling bonds, and bondholders collect interest. Buy a bond at today's price, hold it until it matures, and the return per year is the yield. Think of it as the interest rate for lending to the government today."],
+          ["What it means for you", "The US 10-year Treasury yield is the benchmark for borrowing costs worldwide. When it rises, mortgage and business loan rates tend to follow, and stock prices, tech stocks above all, come under pressure. When it falls, borrowing gets cheaper."],
+          ["Price and yield move in opposite directions", "When bond prices rise, yields fall, and the other way round. Yields drop when investors rush into bonds for safety. They rise when investors sell because they worry about inflation or heavy government borrowing."],
+          ["How to read it", "The 2-year yield reflects where markets think the central bank will set rates soon. The 10-year reflects longer-term views on growth and inflation. Moves are quoted in basis points: one basis point is 0.01 percentage point."]
+        ]
+      }
+    },
+    {
+      "slug": "yield-curve",
+      "series": { "file": "fred-T10Y2Y", "fmt": "pp", "zh": "美國 10 年與 2 年公債的利差", "en": "US 10-year minus 2-year Treasury yield" },
+      "related": ["bond-yield", "soft-landing", "fed"],
+      "zh": {
+        "term": "殖利率倒掛",
+        "h1": "殖利率倒掛是什麼？",
+        "short": "殖利率倒掛是指短期公債的利率比長期公債還高，常被當成經濟可能衰退的警訊",
+        "match": ["倒掛"],
+        "parts": [
+          ["簡單來說", "正常情況下，錢借得越久，利率越高，所以 10 年公債的利率應該高於 2 年公債；兩者反過來，就叫「倒掛」"],
+          ["為什麼會倒掛", "央行為了壓低物價而快速升息，短期利率被拉高；同時市場認為經濟之後會變差、將來得降息，長期利率反而上不去，兩者就交叉了"],
+          ["對你的影響", "過去幾十年，美國多數的經濟衰退之前都出現過倒掛，所以市場很在意；不過倒掛之後不一定馬上衰退，中間可能相隔一兩年，也有倒掛後經濟撐住的例子，它是警訊，不是預告"],
+          ["怎麼看這個數字", "最常看 10 年減 2 年的利差：數字是正的代表正常，負的代表倒掛"]
+        ]
+      },
+      "en": {
+        "term": "Inverted yield curve",
+        "h1": "What is an inverted yield curve?",
+        "short": "An inverted yield curve means short-term government bonds pay more than long-term ones. It is often read as a warning that a recession may be coming.",
+        "match": ["inverted", "inversion", "yield curve"],
+        "parts": [
+          ["In plain words", "Normally, the longer you lend, the higher the rate, so the 10-year Treasury should pay more than the 2-year. When it is the other way round, the curve is inverted."],
+          ["Why it happens", "The central bank raises rates quickly to fight inflation, which lifts short-term yields. At the same time investors expect a weaker economy and rate cuts later, which holds long-term yields down. The two cross."],
+          ["What it means for you", "Over the past few decades, most US recessions were preceded by an inversion, so markets take it seriously. But a recession does not always follow quickly. The gap can be a year or two, and sometimes the economy holds up. It is a warning, not a forecast."],
+          ["How to read it", "The usual measure is the 10-year yield minus the 2-year yield. Positive is normal. Negative is inverted."]
+        ]
+      }
+    },
+    {
+      "slug": "fed",
+      "series": { "file": "fred-DFEDTARU", "fmt": "range", "zh": "美國央行的政策利率區間", "en": "Federal Reserve policy rate range" },
+      "related": ["fomc", "hawkish-dovish", "cpi"],
+      "zh": {
+        "term": "Fed（美國聯準會）",
+        "h1": "Fed 是什麼？",
+        "short": "Fed 是美國的中央銀行，中文常稱聯準會，負責決定美國的利率，一舉一動都影響全球的股市、匯率與貸款利率",
+        "match": ["Fed", "美國央行", "聯準會"],
+        "parts": [
+          ["簡單來說", "Fed 是 Federal Reserve（聯邦準備系統）的簡稱，1913 年成立；它最重要的工作是調整利率：景氣過熱、物價漲太快就升息，景氣太冷、失業增加就降息"],
+          ["兩個目標", "美國國會交給 Fed 兩個任務：物價穩定，以及讓想工作的人盡量都有工作；兩者常常互相拉扯，升息能壓物價，但可能讓失業增加"],
+          ["對你的影響", "美元是全球最主要的貨幣，Fed 升息時，資金容易流向美國，其他國家的匯率與股市常受壓，各國央行也可能跟著調整利率，房貸與存款利率都會受影響"],
+          ["怎麼看這個數字", "Fed 公布的政策利率是一個區間（例如 4.75% 到 5.00%），每次調整多半是 0.25 個百分點，在台灣習慣稱為「一碼」；利率由 FOMC 會議決定，一年開八次"]
+        ]
+      },
+      "en": {
+        "term": "The Fed (Federal Reserve)",
+        "h1": "What is the Fed?",
+        "short": "The Fed is the central bank of the United States. It sets US interest rates, and its decisions move stocks, currencies and loan rates around the world.",
+        "match": ["Fed", "Federal Reserve"],
+        "parts": [
+          ["In plain words", "The Fed is short for the Federal Reserve, founded in 1913. Its main job is to move interest rates: up when the economy runs hot and prices rise too fast, down when the economy cools and people lose jobs."],
+          ["Two goals", "Congress gave the Fed two goals: stable prices, and work for as many people as possible. The two often pull against each other. Higher rates bring inflation down but can cost jobs."],
+          ["What it means for you", "The dollar is the world's main currency. When the Fed raises rates, money tends to flow to the US, which puts pressure on other currencies and stock markets. Other central banks may follow, so mortgage and savings rates change too."],
+          ["How to read it", "The Fed's policy rate is a range (for example 4.75% to 5.00%). Most moves are 0.25 percentage point. Rates are decided at FOMC meetings, held eight times a year."]
+        ]
+      }
+    },
+    {
+      "slug": "fomc",
+      "series": { "file": "fred-DFEDTARU", "fmt": "range", "zh": "美國央行的政策利率區間", "en": "Federal Reserve policy rate range" },
+      "related": ["fed", "hawkish-dovish", "basis-point"],
+      "zh": {
+        "term": "FOMC（聯邦公開市場委員會）",
+        "h1": "FOMC 是什麼？",
+        "short": "FOMC 是美國央行（Fed）內部決定利率的委員會，一年固定開會八次，會後公布要升息、降息還是維持不變",
+        "match": ["FOMC", "Fed 開會", "升息", "降息"],
+        "parts": [
+          ["簡單來說", "FOMC 的全名是 Federal Open Market Committee；新聞說「Fed 開會」「利率決策會議」，指的就是它"],
+          ["誰在投票", "共有 12 位有投票權的委員：7 位 Fed 理事、紐約聯邦準備銀行總裁，以及由其他 11 家地區聯邦準備銀行總裁輪流擔任的 4 席"],
+          ["對你的影響", "會議結果直接決定美國的利率，進而影響全球股市、美元匯率，以及各國的房貸與存款利率；會後的聲明與主席記者會如果透露未來的方向，市場反應有時比決定本身還大"],
+          ["怎麼看會議", "每次會議為期兩天，第二天美東時間下午 2 點公布聲明，約半小時後主席召開記者會；每年 3、6、9、12 月的會議還會公布委員對未來利率的預測，俗稱「點陣圖」；會議紀錄在三週後公開"]
+        ]
+      },
+      "en": {
+        "term": "FOMC (Federal Open Market Committee)",
+        "h1": "What is the FOMC?",
+        "short": "The FOMC is the committee inside the US Federal Reserve that sets interest rates. It meets eight times a year and announces whether rates go up, down or stay put.",
+        "match": ["FOMC", "Fed meeting", "rate hike", "rate cut", "raise rates", "cut rates"],
+        "parts": [
+          ["In plain words", "FOMC stands for Federal Open Market Committee. When the news says \"the Fed meets\" or \"the Fed decides on rates\", this is the meeting it means."],
+          ["Who votes", "Twelve voting members: the seven Fed governors, the president of the New York Fed, and four seats that rotate among the presidents of the other eleven regional Fed banks."],
+          ["What it means for you", "The outcome sets US interest rates, and through them global stock markets, the dollar, and mortgage and savings rates in many countries. Hints about what comes next, in the statement or the chair's press conference, can move markets more than the decision itself."],
+          ["How to follow a meeting", "Each meeting lasts two days. The statement comes out at 2 p.m. Eastern time on the second day, and the chair speaks to the press about half an hour later. In March, June, September and December the members also publish their rate forecasts, known as the dot plot. Minutes follow three weeks later."]
+        ]
+      }
+    },
+    {
+      "slug": "nonfarm-payrolls",
+      "series": { "file": "fred-PAYEMS", "fmt": "jobs", "zh": "美國單月新增工作數", "en": "US jobs added in the month" },
+      "related": ["fed", "soft-landing", "cpi"],
+      "zh": {
+        "term": "非農就業",
+        "h1": "非農就業是什麼？",
+        "short": "非農就業是美國每個月公布的新增工作數（不含農業），是判斷美國景氣好壞最受關注的數字之一",
+        "match": ["非農", "新增工作", "就業報告"],
+        "parts": [
+          ["簡單來說", "美國勞工統計局（BLS）每個月統計企業和政府總共多雇用了多少人；因為農業的雇用人數受季節影響太大，統計時排除在外，所以叫「非農」"],
+          ["對你的影響", "新增工作多，代表景氣熱，央行比較不急著降息；新增工作少甚至減少，代表景氣轉冷，降息的機會變大，所以數字公布當下，美股、美元與公債利率常常大幅波動"],
+          ["怎麼看這個數字", "通常在每月第一個週五、美東時間上午 8 點 30 分公布，同一份報告還有失業率和平均時薪；重點是實際數字和市場預期的差距，而不是數字本身的大小；前兩個月的數字也常被修正，要一起看"]
+        ]
+      },
+      "en": {
+        "term": "Non-farm payrolls",
+        "h1": "What are non-farm payrolls?",
+        "short": "Non-farm payrolls is the number of jobs the US economy added in a month, leaving out farm work. It is one of the most watched signs of how the US economy is doing.",
+        "match": ["payroll", "jobs report", "new jobs", "jobs added"],
+        "parts": [
+          ["In plain words", "Every month the US Bureau of Labor Statistics counts how many more people businesses and government employed. Farm jobs swing too much with the seasons, so they are left out. Hence \"non-farm\"."],
+          ["What it means for you", "Strong hiring means a hot economy, so the central bank is in no hurry to cut rates. Weak or falling hiring means the economy is cooling and cuts become more likely. US stocks, the dollar and Treasury yields often swing when the number lands."],
+          ["How to read it", "It usually comes out on the first Friday of the month at 8:30 a.m. Eastern time, with the unemployment rate and average hourly pay in the same report. What matters is the gap between the number and what markets expected. The two previous months are often revised, so check those too."]
+        ]
+      }
+    },
+    {
+      "slug": "vix",
+      "series": { "file": "fred-VIXCLS", "fmt": "num", "zh": "VIX 恐慌指數", "en": "VIX" },
+      "related": ["bond-yield", "soft-landing", "fed"],
+      "zh": {
+        "term": "VIX（恐慌指數）",
+        "h1": "VIX 恐慌指數是什麼？",
+        "short": "VIX 反映投資人預期美股未來 30 天會波動多大；數字越高代表市場越不安，所以俗稱恐慌指數",
+        "match": ["VIX", "恐慌指數"],
+        "parts": [
+          ["簡單來說", "VIX 由芝加哥選擇權交易所（Cboe）編製，從 S&P 500 指數選擇權的價格推算出來；投資人越擔心股市大跌，越願意花錢買保險（選擇權），VIX 就越高"],
+          ["怎麼看這個數字", "長期平均大約在 20 上下：低於 15 通常代表市場平靜，超過 30 代表明顯緊張；2008 年金融海嘯與 2020 年疫情初期，都曾經衝破 80"],
+          ["對你的影響", "VIX 飆高時，股市多半正在急跌，新聞也最嚇人；它反映的是當下的情緒，不能預測接下來的漲跌，恐慌最高的時候，也常常是跌勢接近尾聲的時候"]
+        ]
+      },
+      "en": {
+        "term": "VIX (the fear gauge)",
+        "h1": "What is the VIX?",
+        "short": "The VIX shows how much investors expect US stocks to swing over the next 30 days. The higher it is, the more nervous the market, which is why it is called the fear gauge.",
+        "match": ["VIX", "fear gauge"],
+        "parts": [
+          ["In plain words", "The VIX is published by Cboe, the Chicago options exchange, and is worked out from the prices of S&P 500 options. The more investors fear a sharp fall, the more they pay for protection (options), and the higher the VIX."],
+          ["How to read it", "Its long-run average is around 20. Below 15 usually means a calm market. Above 30 means real stress. It went above 80 in the 2008 financial crisis and again early in the 2020 pandemic."],
+          ["What it means for you", "When the VIX spikes, stocks are usually falling fast and headlines are at their scariest. It measures the mood right now and does not predict what comes next. Peak fear often comes close to the end of a sell-off."]
+        ]
+      }
+    },
+    {
+      "slug": "sox",
+      "related": ["capex", "eps", "vix"],
+      "zh": {
+        "term": "費城半導體指數（費半）",
+        "h1": "費城半導體指數是什麼？",
+        "short": "費城半導體指數簡稱費半，追蹤在美國掛牌的 30 家大型晶片公司，是觀察全球半導體景氣最常用的股價指數",
+        "match": ["費城半導體", "費半"],
+        "parts": [
+          ["簡單來說", "英文代號是 SOX，1993 年推出；成分股涵蓋晶片設計、製造與設備公司，例如輝達、博通、超微、台積電（在美國掛牌的存託憑證）、艾司摩爾"],
+          ["對你的影響", "台股裡半導體的比重很高，費半前一晚大漲或大跌，隔天台股（尤其台積電與相關供應鏈）常常跟著動；想知道今天台股開盤的氣氛，很多人會先看費半"],
+          ["怎麼看這個數字", "它的波動通常比 S&P 500 這類大盤指數大，一天漲跌 3% 以上並不少見；單日漲跌參考就好，連續幾週的方向更能看出產業景氣"]
+        ]
+      },
+      "en": {
+        "term": "Philadelphia Semiconductor Index (SOX)",
+        "h1": "What is the Philadelphia Semiconductor Index?",
+        "short": "The Philadelphia Semiconductor Index, or SOX, tracks 30 large chip companies listed in the US. It is the most used stock index for the health of the global chip industry.",
+        "match": ["Philadelphia Semiconductor", "SOX"],
+        "parts": [
+          ["In plain words", "The index started in 1993. Its members design chips, make them, or build the machines that make them: Nvidia, Broadcom, AMD, TSMC (through its US-listed shares) and ASML, among others."],
+          ["What it means for you", "Chip companies make up a large part of Taiwan's stock market. A big move in the SOX overnight often carries into Taiwan stocks the next morning, TSMC and its suppliers above all."],
+          ["How to read it", "It swings more than broad indexes such as the S&P 500, and daily moves of 3% or more are not rare. One day tells you little. The direction over several weeks says more about the industry."]
+        ]
+      }
+    },
+    {
+      "slug": "eps",
+      "related": ["capex", "sox", "basis-point"],
+      "zh": {
+        "term": "EPS（每股盈餘）",
+        "h1": "EPS 是什麼？",
+        "short": "EPS 是每股盈餘，把公司賺的錢除以股數，代表每一股幫股東賺了多少錢",
+        "match": ["EPS", "每股賺", "每股盈餘"],
+        "parts": [
+          ["簡單來說", "公司一年淨賺 100 億元、總共有 10 億股，EPS 就是 10 元；它讓大小不同的公司可以放在一起比較賺錢能力"],
+          ["對你的影響", "財報公布時，市場最先看的就是 EPS 有沒有比預期好：比預期好，股價常上漲；比預期差，即使公司還在賺錢，股價也可能下跌"],
+          ["怎麼看這個數字", "和去年同期比，看有沒有成長；和股價一起看，股價除以 EPS 就是本益比，代表投資人願意用幾倍的價格買公司一年的獲利；也要留意一次性的收入或損失，它會讓單季 EPS 特別高或特別低"]
+        ]
+      },
+      "en": {
+        "term": "EPS (earnings per share)",
+        "h1": "What is EPS?",
+        "short": "EPS, earnings per share, is a company's profit divided by its number of shares: how much each share earned for its owner.",
+        "match": ["EPS", "earnings per share"],
+        "parts": [
+          ["In plain words", "A company that earns $10 billion in a year and has 1 billion shares has an EPS of $10. It lets you compare how well companies of different sizes make money."],
+          ["What it means for you", "When results come out, the first thing markets check is whether EPS beat expectations. A beat often lifts the share price. A miss can sink it even if the company is still profitable."],
+          ["How to read it", "Compare it with the same period a year ago to see growth. Divide the share price by EPS and you get the price-to-earnings ratio: how many years of profit investors are paying for. Watch for one-off gains or losses, which can make a single quarter look unusually good or bad."]
+        ]
+      }
+    },
+    {
+      "slug": "basis-point",
+      "related": ["fed", "bond-yield", "fomc"],
+      "zh": {
+        "term": "基點（bp）與一碼",
+        "h1": "基點（bp）是什麼？升息一碼是多少？",
+        "short": "1 個基點是 0.01 個百分點，用來描述利率的細微變化；台灣常說的升息一碼是 0.25 個百分點，等於 25 個基點",
+        "match": ["基點", "一碼", "半碼"],
+        "parts": [
+          ["簡單來說", "基點的英文是 basis point，簡寫 bp；100 個基點等於 1 個百分點。利率從 4.00% 升到 4.25%，就是升了 25 個基點"],
+          ["一碼、半碼", "台灣的新聞習慣用「碼」：一碼是 0.25 個百分點（25 個基點），半碼是 0.125 個百分點，兩碼是 0.5 個百分點；美國央行每次調整利率，多半是一碼"],
+          ["為什麼不直接說百分比", "說「利率上升 1%」可能有兩種意思：從 4% 變成 5%，或是從 4% 變成 4.04%；用基點或百分點就不會誤會"],
+          ["對你的影響", "以 1,000 萬元的房貸來說，利率每升一碼，一年的利息大約多 2.5 萬元"]
+        ]
+      },
+      "en": {
+        "term": "Basis point (bp)",
+        "h1": "What is a basis point?",
+        "short": "One basis point is 0.01 percentage point. It is used for small changes in interest rates: a rise from 4.00% to 4.25% is 25 basis points.",
+        "match": ["basis point"],
+        "parts": [
+          ["In plain words", "Basis point is often shortened to bp. One hundred basis points make one percentage point. Most Federal Reserve rate moves are 25 basis points, or a quarter of a percentage point."],
+          ["Why not just say percent", "\"Rates rose 1%\" could mean from 4% to 5%, or from 4% to 4.04%. Basis points and percentage points leave no doubt."],
+          ["In Taiwan", "Taiwanese news counts rate moves in \"ma\": one ma is 0.25 percentage point, or 25 basis points, and half a ma is 0.125 percentage point."],
+          ["What it means for you", "On a loan of 1,000,000, every 25 basis points adds about 2,500 a year in interest."]
+        ]
+      }
+    },
+    {
+      "slug": "hawkish-dovish",
+      "related": ["fed", "fomc", "cpi"],
+      "zh": {
+        "term": "鷹派與鴿派",
+        "h1": "鷹派、鴿派是什麼意思？",
+        "short": "鷹派是傾向升息、優先壓低物價的央行官員；鴿派是傾向降息、優先顧就業與景氣的官員",
+        "match": ["鷹派", "鴿派", "傾向升息", "傾向降息"],
+        "parts": [
+          ["簡單來說", "老鷹強硬、鴿子溫和：鷹派擔心物價失控，主張利率高一點、久一點；鴿派擔心景氣變差與失業，主張早一點降息"],
+          ["對你的影響", "官員談話偏鷹，市場會預期利率維持在高檔，股市容易跌、美元容易升；談話偏鴿，市場預期降息，股市通常上漲"],
+          ["怎麼解讀新聞", "同一位官員的立場會隨數據改變，不是固定的標籤；新聞說「鷹派降息」，意思是雖然這次降了，但暗示之後不會降太多；「鴿派升息」則是這次升了，但暗示升息接近尾聲"]
+        ]
+      },
+      "en": {
+        "term": "Hawkish and dovish",
+        "h1": "What do hawkish and dovish mean?",
+        "short": "A hawk is a central banker who leans toward higher interest rates to keep inflation down. A dove leans toward lower rates to protect jobs and growth.",
+        "match": ["hawkish", "dovish", "hawk", "dove"],
+        "parts": [
+          ["In plain words", "Hawks are tough, doves are gentle. Hawks worry about prices getting out of hand and want rates higher for longer. Doves worry about a weak economy and lost jobs and want cuts sooner."],
+          ["What it means for you", "Hawkish remarks make markets expect rates to stay high: stocks tend to fall and the dollar to rise. Dovish remarks make markets expect cuts, and stocks usually rise."],
+          ["How to read the news", "An official's stance shifts with the data. It is not a fixed label. A \"hawkish cut\" means rates were lowered this time with a hint that few more cuts will follow. A \"dovish hike\" means rates went up with a hint that the hikes are nearly over."]
+        ]
+      }
+    },
+    {
+      "slug": "soft-landing",
+      "related": ["fed", "yield-curve", "nonfarm-payrolls"],
+      "zh": {
+        "term": "軟著陸",
+        "h1": "軟著陸是什麼？",
+        "short": "軟著陸是指央行靠升息把物價壓下來，經濟只是放慢、沒有陷入衰退；反過來，壓物價壓到經濟衰退，叫硬著陸",
+        "match": ["軟著陸", "硬著陸"],
+        "parts": [
+          ["簡單來說", "把經濟想成一架飛得太快的飛機，央行要讓它降速落地：平穩降落是軟著陸，重摔在跑道上是硬著陸"],
+          ["為什麼很難", "升息的效果要過好幾個月甚至一兩年才會完全顯現，央行很難剛好踩在「物價降下來、失業沒有大增」的那一點；歷史上成功的例子不多，1990 年代中期的美國常被當成代表"],
+          ["對你的影響", "軟著陸代表多數人保得住工作、企業獲利不至於大減，股市通常表現不錯；硬著陸則伴隨裁員與股市下跌，但央行也會更快降息"],
+          ["怎麼判斷", "同時看物價（CPI）有沒有持續回落、每月新增工作數與失業率有沒有明顯惡化；兩邊都穩，軟著陸的機會就高"]
+        ]
+      },
+      "en": {
+        "term": "Soft landing",
+        "h1": "What is a soft landing?",
+        "short": "A soft landing is when a central bank raises rates enough to bring inflation down while the economy only slows and avoids a recession. If the economy shrinks, it is a hard landing.",
+        "match": ["soft landing", "hard landing"],
+        "parts": [
+          ["In plain words", "Picture the economy as a plane flying too fast. The central bank has to slow it down and bring it to the ground. A smooth touchdown is a soft landing. A crash on the runway is a hard one."],
+          ["Why it is hard", "Rate rises take months, sometimes a year or two, to work through the economy, so the central bank can rarely stop at exactly the point where inflation is down and jobs are intact. Successes are rare. The US in the mid-1990s is the usual example."],
+          ["What it means for you", "In a soft landing most people keep their jobs and company profits hold up, so stocks tend to do well. A hard landing brings layoffs and falling stocks, though rate cuts come sooner."],
+          ["How to tell", "Watch whether inflation (CPI) keeps easing while monthly hiring and the unemployment rate stay steady. If both hold, a soft landing is likely."]
+        ]
+      }
+    },
+    {
+      "slug": "capex",
+      "related": ["eps", "sox", "bond-yield"],
+      "zh": {
+        "term": "資本支出",
+        "h1": "資本支出是什麼？",
+        "short": "資本支出是公司花在蓋廠房、買設備這類長期資產上的錢，英文是 capital expenditure，常簡寫成 capex",
+        "match": ["資本支出", "蓋廠", "買設備"],
+        "parts": [
+          ["簡單來說", "薪水、水電、原料是日常開銷，花了就沒了；廠房、機台、資料中心可以用很多年，買這些東西的錢就是資本支出"],
+          ["為什麼受關注", "公司願意砸大錢擴產，代表它看好未來幾年的需求；台積電蓋新廠、雲端公司蓋 AI 資料中心，都是資本支出，數字的增減常被當成產業景氣的風向球"],
+          ["對你的影響", "一家公司的資本支出，是另一群公司的營收：雲端公司加碼買 AI 伺服器，晶片、伺服器組裝、散熱與電力設備的供應商都會受惠，其中不少是台灣公司；反過來，大公司一宣布縮減，供應鏈的股價往往先跌"],
+          ["要留意的地方", "資本支出是先花錢、之後才慢慢回收；需求不如預期時，蓋好的產能會閒置，折舊費用會壓低獲利，所以市場也會擔心「花太多」"]
+        ]
+      },
+      "en": {
+        "term": "Capital spending (capex)",
+        "h1": "What is capex?",
+        "short": "Capex, short for capital expenditure, is the money a company spends on long-lived assets such as factories and equipment.",
+        "match": ["capital spending", "capex", "capital expenditure"],
+        "parts": [
+          ["In plain words", "Wages, power and materials are everyday costs: spent and gone. Factories, machines and data centers last for years. The money spent on them is capital spending."],
+          ["Why people watch it", "A company that spends heavily to expand is betting on strong demand for years ahead. TSMC building new plants and cloud companies building AI data centers are both capex. The figures are read as a signal for the whole industry."],
+          ["What it means for you", "One company's capex is other companies' revenue. When cloud companies buy more AI servers, makers of chips, servers, cooling and power equipment all benefit, many of them in Taiwan. When a big spender cuts back, its suppliers' shares usually fall first."],
+          ["What to keep in mind", "The money goes out first and comes back slowly. If demand disappoints, new capacity sits idle and depreciation eats into profit. That is why markets also worry about spending too much."]
+        ]
+      }
+    },
+    {
+      "slug": "national-stabilization-fund",
+      "related": ["vix", "sox", "fed"],
+      "zh": {
+        "term": "國安基金",
+        "h1": "國安基金是什麼？",
+        "short": "國安基金是台灣政府設立的基金，全名國家金融安定基金，在股市因重大事件失序時進場買股票，穩定市場信心",
+        "match": ["國安基金"],
+        "parts": [
+          ["簡單來說", "國安基金在 2000 年依《國家金融安定基金設置及管理條例》成立，可動用的資金上限為新台幣 5,000 億元；什麼時候進場、什麼時候退場，由國安基金管理委員會開會決定"],
+          ["什麼情況會進場", "國內外發生重大事件（例如金融危機、戰爭、疫情、重大政策衝擊），造成資金大量外流、股市出現非理性下跌時；它的目的是穩定信心，不是保證股市不跌"],
+          ["對你的影響", "宣布進場通常能讓恐慌暫時降溫，但台股接下來的走勢，還是取決於事件本身有沒有好轉；它買的多半是大型權值股，對個別小型股的幫助有限"],
+          ["常見誤會", "「國安基金進場」不等於買進訊號：過去有進場後很快止跌的例子，也有繼續下跌一段時間才回穩的例子"]
+        ]
+      },
+      "en": {
+        "term": "Taiwan's National Stabilization Fund",
+        "h1": "What is Taiwan's National Stabilization Fund?",
+        "short": "The National Stabilization Fund is a Taiwan government fund that buys shares when a major shock throws the stock market into disorder, to steady confidence.",
+        "match": ["Stabilization Fund"],
+        "parts": [
+          ["In plain words", "The fund was set up in 2000 under a dedicated law and can use up to NT$500 billion. A government committee decides when it steps in and when it withdraws."],
+          ["When it steps in", "When a major event at home or abroad, such as a financial crisis, war, pandemic or policy shock, drives money out and sends stocks into an irrational fall. Its purpose is to steady confidence. It does not promise that stocks will stop falling."],
+          ["What it means for you", "An announcement usually cools the panic for a while, but where Taiwan stocks go next still depends on the event itself. The fund mostly buys large companies, so it does little for individual small stocks."],
+          ["A common mistake", "The fund stepping in is not a buy signal. Sometimes stocks steadied quickly afterwards. Other times they kept falling for a while before recovering."]
+        ]
+      }
+    }
+  ]
+}

@@ -35,6 +35,8 @@ flowchart LR
 
 **用路徑的頁面要有自己的檔案**（2026-11-15 起）：`tool/build_site.js` 會做出 `404.html`，Cloudflare Pages 對不存在的網址就回 404，不再一律回首頁。所以 `/about/`、`/privacy/`、`/method/` 各有一個檔案（內容都是同一份 `index.html`，只有標題和 canonical 不同）。新增這種頁面時要做三件事：`build_site.js` 的清單加一行、`index.html` 的 `route()` 加判斷並加進「認得的路徑」、sitemap 會自動帶上。每一頁都有 canonical；`www.fiveminute.today` 由 `functions/_middleware.js` 轉到正式網址。
 
+**名詞解釋與節目頁**（2026-11-15 起）：`/learn/`、`/learn/<slug>/`、`/podcasts/`、`/podcasts/<slug>/`（英文在 `/en/` 底下），目的是讓人從 Google 搜尋找到網站再訂閱。內容由 [tool/seo_pages.js](../tool/seo_pages.js) 在部署時直接寫進 `<main>`（`<div id="pg">`），並放一個 `window.__PAGE = { other, cta }`；`index.html` 的 `renderPage()` 只在後面補上訂閱框與頁尾，語言切換連到 `other`（同一頁的另一種語言；另一種語言沒有這一頁時連到首頁）。要新增名詞改 [content/glossary.json](../content/glossary.json)，要新增節目簡介改 [content/podcasts.json](../content/podcasts.json)，中英文都要寫；頁尾有這兩區的入口。
+
 **單期頁的版面**（2026-11-15 起）和 PDF 是同一套（[tool/pdf_layout.js](../tool/pdf_layout.js) 的 `webIssue()`）：今日主題（H1）、3 件事、帶資料日的市場數字、每則的來源與「媒體報導・官方未證實」標示。樣式都限定在 `.fmx` 底下。已登入的讀者看到的個人版由 `index.html` 的 `personalize()` 處理：保留同一套版面，拿掉他沒勾的區塊（用區塊標題比對 `.sec[data-t]`），把「你追蹤的更新」放在 3 件事後面；認不得格式時退回寄信時存的 Email 版面。
 
 **首頁的內容項目**：每日精選在最上面；Podcast、YouTube、球隊、主題收在一個「訂閱後可另外追蹤（選用）」裡。
@@ -68,6 +70,7 @@ flowchart LR
 | [tool/og_image.py](../tool/og_image.py) | `/issues/日期/og.png` | 每期的分享預覽圖（1200×630，LINE、FB 分享時顯示）。需要 Pillow＋思源黑體，做不成就用預設圖 |
 | [tool/build_pdf.js](../tool/build_pdf.js) | `/issues/日期/fiveminute-日期.pdf` | 每期一份手機尺寸的 PDF（Chrome 列印），最近 60 期。做不成的那期不放下載按鈕 |
 | [tool/build_site.js](../tool/build_site.js) | `/issues/日期/index.html`、`issue.json`、`/latest.json`、`/archive.json`、`sitemap.xml`、`robots.txt` | 每期一個靜態頁：自己的標題、摘要、canonical、分享圖、NewsArticle 結構化資料，內容先畫好（沒跑 JS 也看得到、Google 收錄得到） |
+| [tool/seo_pages.js](../tool/seo_pages.js)（由 build_site.js 呼叫） | `/learn/…`、`/podcasts/…`、`/en/learn/…`、`/en/podcasts/…` | 名詞解釋與節目頁，見上面「名詞解釋與節目頁」 |
 | LINE | `/line.json` | 從 LINE 讀官方帳號 ID（`basicId`）。有這個檔，首頁才顯示「LINE 訂閱」、設定頁才顯示「LINE 通知」 |
 
 repo 是私人的，網頁不能直接讀 GitHub，所以這些都在部署時做好。routine 推新一期也會觸發部署。

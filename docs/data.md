@@ -131,6 +131,15 @@ stateDiagram-v2
 | `covered.json` | 陣列，每筆 `{ date, show, title, url }`：推薦過的 Podcast 與文章，不再重複推薦 |
 | `follow_seen.json` | 追蹤項目「第一次看到」的時間，用來判斷什麼算新的 |
 
+### 名詞解釋與節目簡介：`content/`
+
+網站上名詞解釋（`/learn/`）與節目頁（`/podcasts/`）的內容，[tool/seo_pages.js](../tool/seo_pages.js) 在部署時做成靜態網頁。改了推上 main 就會重新部署。
+
+| 檔案 | 內容 |
+|---|---|
+| [content/glossary.json](../content/glossary.json) | `terms` 陣列，每筆 `{ slug, series?, related, zh, en }`。`slug` 是網址（上線後不要改）；`zh`／`en` 各有 `term`（名稱）、`h1`（頁面標題）、`short`（一句話說明，也是搜尋結果的摘要）、`match`（在各期日報裡找這些字，列出近期提到的日報）、`parts`（`[小標, 內文]` 的陣列）；`series` 是 `{ file, fmt, zh, en }`：`file` 是 `data/latest/` 的檔名（不含 `.json`），`fmt` 是 `pct`（百分比）、`num`（數值）、`pp`（百分點）、`range`（利率區間，下限＝上限減 0.25）、`jobs`（和前一個月的差，單位千人）；`related` 是其他詞的 `slug` |
+| [content/podcasts.json](../content/podcasts.json) | `shows` 陣列，每筆 `{ source, slug, name, en_name?, lang, zh, en }`。`source` 要和 [site/menu.json](../site/menu.json) 的 podcast `source` 完全一樣；`zh`／`en` 是節目簡介；`lang` 是節目本身的語言。集數不寫在這裡，從各期 `sections.json` 的 podcasts 區塊收集；沒有介紹過任何一集的節目不會有節目頁 |
+
 ### 訂閱菜單：`site/menu.json`
 
 所有可以勾選的項目，是唯一的清單（網站、寄信、Apps Script、檢查程式都讀它）。
