@@ -150,6 +150,10 @@
   .trust { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:18px; color:rgba(255,255,255,.72); font-size:14px; }
   .trust span::before { content:'✓ '; color:var(--lime); font-weight:800; }
   .hint { font-size:14px; color:rgba(255,255,255,.6); margin:12px 0 0; }
+  .sched { display:grid; grid-template-columns:auto 1fr; gap:8px 14px; margin:0 0 24px; padding:14px 16px; max-width:34em; border-radius:14px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); font-size:15px; line-height:1.55; }
+  .sched dt { color:var(--lime); font-weight:700; white-space:nowrap; }
+  .sched dd { margin:0; color:rgba(255,255,255,.88); }
+  @media (max-width:520px) { .sched { grid-template-columns:1fr; gap:2px; } .sched dd { margin-bottom:8px; } .sched dd:last-child { margin-bottom:0; } }
   /* 訂閱方式：Email／LINE（有設定 LINE 官方帳號才出現） */
   .seg { display:inline-flex; gap:4px; padding:4px; border-radius:999px; margin-bottom:12px; }
   .seg[hidden] { display:none; }
@@ -774,6 +778,16 @@ async function bindChoice() {
 const captureHTML = (id, label) => '<div class="capture dglass" id="cap' + id + '"><input type="email" id="email' + id + '" placeholder="' + L('請輸入 Email', 'Your email') + '" autocomplete="email" aria-label="Email"><button class="btn lime" id="go' + id + '">' + label + '</button></div>';
 
 // ===== 首頁：訂閱 =====
+// 出刊頻率與送達時間：首頁第一屏（未登入、已登入）都要看得到；改出刊規則時這裡、常見問題、routine/prompt.txt 一起改
+function schedHTML(cls) {
+  return '<dl class="sched ' + (cls || '') + '">'
+    + L('<dt>出刊頻率</dt><dd>每天一期：週一至週六為日報，週日為一週回顧</dd>'
+      + '<dt>送達時間</dt><dd>當地早上：亞洲為台北時間上午 9 點前，歐洲、美洲為上午 7 點左右</dd>',
+      '<dt>How often</dt><dd>Every day: a daily issue Monday to Saturday, a week in review on Sunday</dd>'
+      + '<dt>When</dt><dd>Your morning: by 9:30 AM Taipei time in Asia, around 7 AM in Europe and the Americas</dd>')
+    + '</dl>';
+}
+
 async function renderHome() {
   // 認得的讀者看自己的首頁；舊版只記了 token 的，先問一次拿名稱
   if (ME.get() && !ME.prof()) await refreshMe(); else refreshMe().then(() => { if (ME.active() && !document.getElementById('mehome')) renderHomeMe(); });
@@ -790,6 +804,7 @@ async function renderHome() {
       '<h1 class="rise d1">Last night\'s markets, in one <em>coffee</em></h1>')
     + '<p class="lead rise d2">' + L('從隔夜的美股、台股、利率與 AI 動態中，只挑真正重要的幾則；每則寫出發生什麼、為什麼重要，以及對你的影響，不夠重要的寧可不放',
       'US and Taiwan stocks, interest rates, chips and AI: every day we pick only the few overnight stories that matter, and say what happened, why it matters and what it means for you. If a story is not important enough, we leave it out.') + '</p>'
+    + schedHTML('rise d2')
     + '<div class="rise d3" id="start">' + choiceHTML(SUBSCRIBE)
     + '<div class="msg" id="msg"></div>'
     + '<div class="trust">' + L('<span>完全免費</span><span>五分鐘內讀完</span><span>可隨時取消訂閱</span>', '<span>Free</span><span>Read in under five minutes</span><span>Unsubscribe any time</span>') + '</div>'
@@ -906,6 +921,7 @@ function renderHomeMe() {
     + L('<h1 class="rise d1"><span class="ln">你的<em>早上五分鐘</em></span></h1>', '<h1 class="rise d1">Your <em>FiveMinute Daily</em></h1>')
     + '<p class="lead rise d2">' + L('你已選擇 ' + (p.n || '') + ' 個項目，每天早上寄送至你的 ' + via + '；在網站上閱讀每一期，也會依你的選擇編排',
       'You picked ' + (p.n || '') + ' sections. It arrives by ' + via + ' every morning, and every issue on this site shows your picks too.') + '</p>'
+    + schedHTML('rise d2')
     + '<div class="row rise d3" style="gap:10px;flex-wrap:wrap;margin:0"><a class="btn lime" href="' + U.manage(t) + '">' + L('修改訂閱內容', 'Change my picks') + '</a><a class="btn on-dark" href="' + U.archive + '">' + L('往期內容', 'Past issues') + '</a></div>'
     + '<p class="hint" style="margin-top:18px">' + L('不是你嗎？', 'Not you? ') + '<a href="#" data-logout>' + L('在這台裝置登出', 'Sign out on this device') + '</a></p></div>'
     + '<div id="today"><div class="dglass today"><div class="sk" style="width:35%"></div><div class="sk" style="height:22px;width:85%"></div><div class="sk"></div><div class="sk"></div></div></div></div>'
