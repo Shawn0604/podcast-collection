@@ -62,7 +62,8 @@ async function setup(env, file) {
 // 回傳 'posted' | 'skipped'（今天這期已貼過）
 async function postIssue(issue, page) {
   const base = GRAPH + '/' + page.id + '/feed';
-  const recent = await call('GET', base, { fields: 'message,created_time', limit: '10', access_token: page.token });
+  // 讀最近的貼文用 published_posts：/feed 還包含訪客貼文，光有 pages_read_engagement 讀不了（2026-11-15 實測回 #10）
+  const recent = await call('GET', GRAPH + '/' + page.id + '/published_posts', { fields: 'message,created_time', limit: '10', access_token: page.token });
   const head = th.headOf(issue.date);
   if ((recent.data || []).some(p => String(p.message || '').indexOf(head) === 0)) return 'skipped';
   const p = th.threadsPost(issue);

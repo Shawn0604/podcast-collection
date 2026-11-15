@@ -10,7 +10,7 @@
 
 [tool/send_mail.js](../tool/send_mail.js)（mail Action）在正式寄送、亞洲時段那一次，貼完 Threads 之後呼叫 [tool/facebook.js](../tool/facebook.js)：
 
-1. `GET /v27.0/<粉專編號>/feed` 讀最近 10 則：有一則的開頭是今天這期的刊頭（例如「早上五分鐘｜11/15（日）」）就跳過，**不會重複貼**。
+1. `GET /v27.0/<粉專編號>/published_posts` 讀最近 10 則（不用 `/feed`：它還包含訪客貼文，光有 `pages_read_engagement` 會回錯誤 #10）：有一則的開頭是今天這期的刊頭（例如「早上五分鐘｜11/15（日）」）就跳過，**不會重複貼**。
 2. `POST /v27.0/<粉專編號>/feed`，參數 `message`（貼文文字）、`link`（當期網址，Facebook 會做成預覽圖卡）。
 
 貼不出去會寫進失敗通知信，不會擋住寄信。測試模式不發。沒有粉專權杖時 log 寫「沒有設定 Facebook 粉專，不貼」，其他照常。
