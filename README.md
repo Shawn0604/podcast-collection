@@ -9,6 +9,9 @@
 | 寄件人 | 早上五分鐘 `brief@fiveminute.today`（Brevo 代寄；讀者回信轉到 fiveminute.brief@gmail.com） |
 | LINE 官方帳號 | 早上五分鐘 `@208hbnot`（中英文都有，讀者傳 English／中文 切換） |
 | Telegram 頻道 | 中文 [@fiveminute_daily_zh](https://t.me/fiveminute_daily_zh)、英文 [@fiveminute_daily](https://t.me/fiveminute_daily) |
+| Threads | [@fiveminute.brief](https://www.threads.com/@fiveminute.brief)（每期自動發一則圖卡貼文） |
+| Facebook 粉專 | [早上五分鐘](https://www.facebook.com/profile.php?id=61596278114949)（每期自動發一則圖卡貼文） |
+| 搜尋 | Google Search Console、Bing Webmaster Tools 已驗證網域並提交 `sitemap.xml`；名詞解釋 `/learn/`、Podcast 摘要 `/podcasts/` |
 | 管理者 | shawn901011@gmail.com（測試信、失敗通知、後台、Cloudflare、GitHub） |
 
 這個 repo 是整個系統的中樞：每天撰稿的規則、來源清單、抓資料的程式、信件與網站的程式碼、LINE 機器人、後台，以及每一期的成品都在這裡。改了程式推上 `main`，GitHub Actions 會自動部署到各個地方。
@@ -84,6 +87,7 @@ flowchart LR
     end
     LINE["LINE 官方帳號"]
     TG["Telegram 頻道（中／英）"]
+    SOC["Threads、Facebook 粉專"]
     U(["讀者"])
 
     RSS & FRED --> DA --> DL --> R
@@ -94,6 +98,8 @@ flowchart LR
     MAIL -->|"Email（超過額度改用 Gmail）"| BR --> U
     MAIL -->|"卡片（看我的全文＝個人版）"| LINE --> U
     MAIL --> TG --> U
+    SITE -->|"社群圖卡 social.png"| WWW
+    MAIL -->|"寄完信後貼圖卡"| SOC --> U
     AS -->|"歐洲、美洲早上 7 點"| FN -->|"觸發 wave=europe／americas"| MAIL
     SITE --> WWW
     U -->|"訂閱、登入、改設定"| WWW -->|"fetch API"| AS
@@ -110,6 +116,7 @@ flowchart LR
 | **Brevo** | 用 `brief@fiveminute.today` 寄所有讀者信（SMTP 寄日報、API 寄確認信） | 自己的網域、寄件驗證（DKIM／SPF／DMARC 通過）；免費每天 300 封，超過自動改用 Gmail |
 | **LINE Messaging API** | LINE 讀者每天的卡片、中英文圖文選單、6 位數登入 | 很多讀者不太看 Email |
 | **Telegram Bot API** | 中英文頻道每天貼一則並置頂 | 海外讀者常用，不需要留任何資料 |
+| **Threads API、Facebook Graph API** | 每期在 Threads 與 Facebook 粉專各發一則圖卡貼文（只有中文） | 讓還沒訂閱的人看到；自己的程式發自己的帳號，不用送審；全自動、不需要經營互動 |
 
 ---
 
@@ -133,6 +140,7 @@ sequenceDiagram
         GA->>AS: 存他的個人版
         GA->>U: Email／LINE（照勾選、照語言）
     end
+    GA->>U: Threads、Facebook 粉專貼圖卡（寄完信後；等網站部署好，最多 6 分鐘）
     R->>G: 09:20 前推英文版 issues/DATE/en/（通過 check_digest_en.js）
     G->>GA: mail.yml：寄英文讀者、Telegram 英文頻道貼文
     Note over AS: 每小時 waveTick
@@ -141,7 +149,7 @@ sequenceDiagram
     Note over GA: 每次都回寫 last_sent，不會重複寄；09:30 排程備援亞洲時段
 ```
 
-週六休刊，週日寄一週回顧。網站在每次推送後自動更新（每期靜態頁、PDF、分享圖）。
+週六休刊，週日寄一週回顧。網站在每次推送後自動更新（每期靜態頁、PDF、分享圖、社群圖卡，以及名詞解釋頁的最新數字與節目頁的新集數）。
 
 ---
 
@@ -152,7 +160,7 @@ sequenceDiagram
 | 方式 | 流程 | 收到什麼 |
 |---|---|---|
 | **Email** | 輸入 Email → 收確認信 → 點連結 → 打開設定頁，並收到歡迎信（附最新一期） | 每天一封信，照勾選與語言編排；可以 👍／👎 評分；一鍵退訂 |
-| **LINE** | 1 加好友（電腦掃 QR code，手機按按鈕）→ 2 傳畫面上的 6 位數號碼 → 打開設定頁。英文網站拿的號碼＝英文版 | 每天一張卡片：3 件事＋「閱讀我的全文」（和 Email 一樣）＋PDF |
+| **LINE** | 1 加好友（電腦掃 QR code，手機按按鈕）→ 2 傳畫面上的 6 位數號碼 → 打開設定頁。英文網站拿的號碼＝英文版 | 每天一張卡片：今日重點（3 件事）＋「閱讀我的全文」（和 Email 一樣）＋PDF |
 | **Telegram** | 加入頻道（中文或英文） | 大家同一份每日精選，不能自選 |
 
 - **寄送時段**：訂閱時網站偵測時區，自動分到亞洲（台北上午 9 點前）、歐洲（倫敦上午 7 點）、美洲（紐約上午 7 點）。設定頁可以改，會顯示換算成讀者自己的時間。
@@ -169,6 +177,82 @@ sequenceDiagram
 
 ---
 
+## 讓更多人找到（搜尋與社群）
+
+目標是「免費、不需要經營互動、設定一次之後自己持續運作」。2026-11-15 起有下面這些管道。
+
+### 搜尋：長青頁
+
+每日新聞頁很難帶來搜尋流量（新聞關鍵字被大媒體佔滿、隔天就過期），所以另外做了兩類不會過期、每天自己更新的頁面。由 [tool/seo_pages.js](tool/seo_pages.js) 在部署時產生，中英文各一份（英文在 `/en/` 底下），都寫進 `sitemap.xml`，頁尾有入口。
+
+| 頁面 | 網址 | 內容 | 資料來源 |
+|---|---|---|---|
+| 名詞解釋 | `/learn/`、`/learn/<slug>/` | 14 個財經名詞的白話解釋（CPI、殖利率、殖利率倒掛、Fed、FOMC、非農就業、VIX、費半、EPS、基點與一碼、鷹派鴿派、軟著陸、資本支出、國安基金）；有對應數據的詞放「最新數字」（附資料日與來源）；列出近期提到這個詞的日報 | [content/glossary.json](content/glossary.json)、`data/latest/`、各期 `sections.json` |
+| Podcast 摘要 | `/podcasts/`、`/podcasts/<slug>/` | 一個節目一頁，列出日報介紹過的集數、中文摘要、建議收聽段落；每天隨新一期增加 | [content/podcasts.json](content/podcasts.json)、各期 `sections.json` |
+
+- 節目頁是「一個節目一頁」而不是「一集一頁」：日報的 Podcast 摘要只有兩句、依節目介紹寫，拆成單集頁內容太薄。
+- 摘要裡有沒查證說法的集數不放；沒有介紹過任何一集的節目不會有頁面。
+- 名詞內容依一般財經知識撰寫，沒有逐條查證來源。
+- 要新增名詞或節目簡介，改 `content/` 底下的檔案（中英文都要寫），推上 main 就會重新部署。欄位格式見 [docs/data.md](docs/data.md)。
+
+**搜尋引擎**：Google Search Console（網域資源，用 Cloudflare 的 DNS TXT 記錄驗證）與 Bing Webmaster Tools（從 Search Console 匯入）都已提交 `https://fiveminute.today/sitemap.xml`。收錄與成效在這兩個後台看；SEO 通常要兩三個月才看得出效果。
+
+### 社群：每期自動發文
+
+[tool/send_mail.js](tool/send_mail.js)（mail Action）在亞洲時段的正式寄送裡，**寄完信之後**自動發到下面兩個地方。同一期不會重複發（發之前先讀最近的貼文）；失敗會寫進通知信，不會擋住寄信。
+
+| 管道 | 帳號 | 發什麼 | 權杖 | 說明 |
+|---|---|---|---|---|
+| Threads | @fiveminute.brief | 圖卡＋文字（當期標題、今日重點、全文連結），標記 AI 生成內容 | 60 天到期；[threads.yml](.github/workflows/threads.yml) 每週二自動更新，加密存在 `state/threads_token.enc` | [docs/threads.md](docs/threads.md) |
+| Facebook 粉專 | 早上五分鐘 | 圖卡＋文字（同上） | 粉專權杖沒有到期日，加密存在 `state/facebook_token.enc` | [docs/facebook.md](docs/facebook.md) |
+
+- 兩邊共用一個 Meta 應用程式「FiveMinute Daily」，已切到上線模式（不需要送審；開發模式發的 Facebook 貼文只有自己看得到）。
+- 圖卡沒做成、等不到，或圖片貼文發不出去時，會自動改發純文字貼文加連結預覽。
+- 只發中文版（一個通路一種語言）。
+
+### 社群圖卡
+
+Facebook、Threads、TikTok 共用同一套版面，由 [tool/social_card.js](tool/social_card.js) 在部署時產生（Chrome 截圖），最近 3 期：
+
+| 檔案 | 尺寸 | 用途 |
+|---|---|---|
+| `/issues/<日期>/social.png` | 1080×1350 | Facebook、Threads 貼文（自動） |
+| `/issues/<日期>/social-story.png` | 1080×1920 | TikTok、限時動態（手動下載上傳；上下右留給平台介面） |
+
+固定六層，由上到下：
+
+1. 刊頭：標誌、早上五分鐘、日期
+2. 小標：今日重點（週日是本週重點）
+3. 當期標題（全圖最大的字）
+4. 三件事：編號＋事實（粗體）＋說明（淡色）。取自 `sections.json` 的 `text.takeaways`，分號前是事實、分號後是說明
+5. 整體觀察：一句話把三件事串起來。取自 `sections.json` 的 `observation`（撰稿規則第 3.4 節），沒有就不放
+6. 頁尾：「每天早上五分鐘，掌握真正重要的資訊」＋ fiveminute.today
+
+設計規則（[docs/quality.md](docs/quality.md) 第 36 條）：只用墨綠、白、萊姆三色，萊姆只放在墨綠底上；不用漸層、陰影、插圖，只靠字級、粗細、細線分層；字體是思源黑體加 Bricolage Grotesque；內容長就整體縮小（最多到八成），換行落在標點後。
+
+三個版型依日期**三天一循環**（同一天永遠是同一個版型）：
+
+| 版型 | 樣子 |
+|---|---|
+| A 深綠滿版 | 整張墨綠底、白字、萊姆編號 |
+| B 淺底報紙 | 米白底、墨綠刊頭與觀察框 |
+| C 上綠下白 | 上半墨綠放標題，下半白底放三件事 |
+
+本機預覽：`CHROME="Chrome 路徑" node tool/social_card.js <輸出資料夾> issues/2026-11-15 a`。
+
+### 其他管道
+
+| 管道 | 狀態 |
+|---|---|
+| Telegram 頻道目錄（TGStat） | 中英文頻道都已提交（2026-11-15） |
+| 電子報目錄（InboxReads） | 英文版已提交，等審核（2026-11-15） |
+| 方格子 | 帳號「早上五分鐘」已建立；沒有發文 API，不做每週貼文 |
+| TikTok | **不做自動發文**：官方規定未經審核的程式只能發成僅自己可見，而審核明文不接受只給自己帳號用的上傳工具。直式圖每期都有，要發就手動上傳 |
+
+所有對外帳號都用 `fiveminute.brief@gmail.com` 註冊。
+
+---
+
 ## 每一則長什麼樣子
 
 ```
@@ -179,7 +263,7 @@ sequenceDiagram
 〔閱讀原文 →〕
 ```
 
-Podcast 改寫「建議收聽：18:00 起在談資料中心」。「對你的影響」不能給買賣建議（`check_digest.js` 會擋）。撰稿規則見 [routine/prompt.txt](routine/prompt.txt) 與 [docs/quality.md](docs/quality.md)。
+每期開頭的區塊叫「**今日重點**」（週日是「本週重點」；2026-11-15 前叫「今天要記住的 3 件事」），固定 3 件，每件是「事實；所以呢」。Podcast 改寫「建議收聽：18:00 起在談資料中心」。「對你的影響」不能給買賣建議（`check_digest.js` 會擋）。撰稿規則見 [routine/prompt.txt](routine/prompt.txt) 與 [docs/quality.md](docs/quality.md)。
 
 ---
 
@@ -199,7 +283,7 @@ Podcast 改寫「建議收聽：18:00 起在談資料中心」。「對你的影
 ```
 podcast-collection/
 ├── README.md                     ← 總覽（這份）
-├── docs/                         ← API 參考、資料、操作、品質準則、後台、信件、LINE、Telegram、英文版
+├── docs/                         ← API 參考、資料、操作、品質準則、後台、信件、LINE、Telegram、Threads、Facebook、英文版
 ├── routine/                      ← Claude 雲端排程的撰稿規則（改內容規則就改這裡）
 ├── content/                      ← 網站的名詞解釋（glossary.json）與節目簡介（podcasts.json），部署時做成 /learn/、/podcasts/
 ├── site/
@@ -216,10 +300,10 @@ podcast-collection/
 │   ├── line_card.mjs             ← LINE 卡片（中英文）
 │   └── line_menu.mjs             ← 英文讀者接上英文圖文選單
 ├── apps-script/                  ← 試算表 API（自動部署）
-├── tool/                         ← 寄信、建站、PDF、分享圖、檢查、抓資料、市場表、Telegram、LINE 選單、測試
+├── tool/                         ← 寄信、建站、名詞與節目頁、PDF、分享圖、社群圖卡、檢查、抓資料、市場表、Telegram、Threads、Facebook、LINE 選單、測試
 ├── .github/workflows/            ← 自動化
 ├── issues/DATE/（含 en/）         ← 每一期的成品（routine 產生）
-├── data/latest/、state/          ← Action 抓的資料快照、已推薦紀錄（不要手改）
+├── data/latest/、state/          ← Action 抓的資料快照、已推薦紀錄、加密的 Threads 與 Facebook 權杖（不要手改）
 └── research/benchmarks/          ← 比較研究
 ```
 
@@ -236,7 +320,7 @@ podcast-collection/
 | `LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN` | LINE webhook、推播、圖文選單 |
 | `TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHANNEL`、`TELEGRAM_CHANNEL_ZH` | Telegram bot、英文頻道、中文頻道 |
 | `THREADS_TOKEN`、`THREADS_KEY` | Threads 長期權杖、加密權杖檔的金鑰 |
-| `FB_APP_ID`、`FB_APP_SECRET`、`FB_USER_TOKEN` | Facebook 粉專第一次設定用（設定完後兩個可刪） |
+| `FB_APP_ID`、`FB_APP_SECRET`、`FB_USER_TOKEN` | Facebook 粉專第一次設定用（設定完後兩個可刪；`FB_APP_SECRET` 留著的話，facebook Action 的 `check` 可以檢查權杖） |
 | `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` | 部署網站 |
 | `ACCESS_TEAM`、`ACCESS_AUD`、`MAIL_DISPATCH_TOKEN` | 後台登入驗證；後台按鈕與分時段寄送觸發寄信 |
 | `CLASPRC_JSON` | 部署 Apps Script |
@@ -263,6 +347,13 @@ podcast-collection/
 | LINE | ✅ 中英文卡片、回覆、圖文選單 |
 | Telegram | ✅ 中文、英文頻道（2026-11-14 中文頻道上線） |
 | 後台 | ✅ 今天、訂閱者、回饋、菜單、寄信按鈕 |
+| 區塊名稱「今日重點」 | ✅ 所有通路已改（2026-11-15）；往期網頁與 PDF 也顯示新名稱。**第一期由排程用新名稱寫的是 11/16** |
+| 名詞解釋與節目頁 | ✅ 中文 23 頁、英文 22 頁上線（2026-11-15），已進 sitemap。節目頁目前每個節目只有 1–3 集，要累積幾週 |
+| 搜尋引擎 | ✅ Google Search Console 已驗證、sitemap 已讀取 62 頁；Bing 已匯入（2026-11-15）。首頁已被 Google 收錄，其餘等抓取 |
+| Threads 自動發文 | ✅ 上線（2026-11-15）：手動觸發的第一則已公開；寄信流程能讀到權杖並判斷不重複。**每日全自動第一次是 11/16；權杖更新第一次是 11/17** |
+| Facebook 粉專自動發文 | ✅ 上線（2026-11-15）：永久粉專權杖、應用程式已切上線模式、未登入看得到貼文。**每日全自動第一次是 11/16** |
+| 社群圖卡 | ✅ 三個版型三天一循環，線上已產生 11/15、11/13 兩期的圖（2026-11-15）。**圖片貼文還沒對真正的 Threads 與 Facebook 發過**（11/16 第一次，發不出去會自動改發純文字）；**排程寫的第一句「整體觀察」也是 11/16** |
+| TikTok | 不做自動發文（平台規定，見上面「其他管道」） |
 | ⚠ LINE 推播額度 | 免費方案每月約 200 則，大約 9 位 LINE 讀者就會用完；後台看用量 |
 | ⚠ Brevo 額度 | 免費每天 300 封；Email 讀者接近 250 人時改用 Amazon SES（每 1,000 封約 US$0.10） |
 | 寄件人頭像 | `brief@fiveminute.today` 已開 Google 帳號並設頭像，Gmail 顯示需要幾天 |
@@ -273,6 +364,7 @@ podcast-collection/
 
 | 版本 | 日期 | 重點 |
 |---|---|---|
+| v8.2 | 2026-11-15 | **讓更多人找到**：名詞解釋與 Podcast 摘要頁（中英文 45 頁）；Google Search Console 與 Bing；Threads 與 Facebook 粉專每期自動發文；社群圖卡（六層版面、三個版型三天一循環）；撰稿規則加「整體觀察」；區塊改名「今日重點／本週重點」；Telegram 與電子報目錄登錄 |
 | v8.1 | 2026-11-14～15 | **少一點資訊，多一點理解**：內容流程重寫（事件優先、四個收錄條件、不湊數、來源分級、事實／報導／推論分開、3 件事依影響排序）；PDF 與單期網頁改成刊物版面；網站文案與產品一致、編輯原則頁、真正的 404、www 轉址、canonical、流量統計；API 與資料文件、文件檢查程式 |
 | v8 | 2026-11-13～14 | **海外讀者版**：英文版 FiveMinute Daily（網站和中文同一份程式、語言切換、換語言）；Email／LINE／Telegram 三種訂閱中英文都有（LINE 英文卡片與選單、Telegram 中文頻道）；**依時區分三個寄送時段**；**自己的網域 fiveminute.today**；**Brevo 寄信**（寄件人 brief@fiveminute.today、DKIM／SPF／DMARC、一鍵退訂、Cloudflare 收信轉寄）；首頁只有一個訂閱處、訂閱後才挑內容；**「值得點嗎」改成「對你的影響」**；全站、信件、LINE 文案改成專業寫法、不加句號；英文市場表手機不斷行 |
 | v7.5 | 2026-11-12 | 網站登入、個人首頁、個人版；LINE 和 Email 內容一樣；LINE 兩步訂閱／登入；後台 /admin |

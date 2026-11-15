@@ -23,6 +23,12 @@
 | **看讀者評分與意見** | 後台「今天」頁有每期統計；全文在試算表「評分」分頁；「想追」分頁是讀者希望新增的項目 |
 | **看今天 routine 跑得怎樣** | claude.ai → Code → Routines → 每日精選 v7 → 最近一次執行 |
 | **重新部署網站** | Actions → **deploy site** → Run workflow |
+| 新增或修改名詞解釋 | 改 [content/glossary.json](../content/glossary.json)（中英文都要寫，`slug` 上線後不要改），推上 main 就會重新部署。欄位見 [data.md](data.md) |
+| 讓某個 Podcast 有節目頁 | 在 [content/podcasts.json](../content/podcasts.json) 補一筆節目簡介（`source` 要和 `site/menu.json` 一樣）；集數會自動從各期日報收集 |
+| 改社群圖卡的樣子、版型輪替 | 改 [tool/social_card.js](../tool/social_card.js)（版面、配色在 `CSS`；輪替在 `variantOf`）。本機先看：`CHROME="Chrome 路徑" node tool/social_card.js 輸出資料夾 issues/日期 a`。規則見 [quality.md](quality.md) 第 36 條 |
+| 改 Threads、Facebook 貼文的文字 | 改 [tool/threads.js](../tool/threads.js) 的 `threadsPost()`（兩邊共用同一段文字）。先看結果：Actions → threads → Run workflow，`action` 選 `preview` |
+| 補發某一期到 Threads 或 Facebook | Actions → threads（或 facebook）→ Run workflow，`action` 選 `post`，`issue` 填 `issues/日期`。那一期發過就會跳過 |
+| 改「整體觀察」怎麼寫 | 改 [routine/prompt.txt](../routine/prompt.txt) 第 3.4 節；檢查在 `tool/check_digest.js` |
 
 **改了 `issues/*/sections.json` 會觸發正式寄信。** 不要隨手改舊期的 `sections.json` 並推上 main；要改信件外觀，改組信的程式（`send_mail.js`），不要改內容檔。
 
@@ -72,6 +78,11 @@
 | GitHub Actions 整個掛掉 | 什麼都不會跑 | 看 https://www.githubstatus.com ；恢復後手動 Run workflow 補寄 |
 | 網站部署成功但正式網址沒更新 | 曾發生過一次（Cloudflare 的問題） | site.yml 最後一步會列出最近部署；再部署一次通常就好 |
 | 分享圖或 PDF 做不出來 | 跳過，網站照常部署 | 那一期用預設分享圖、沒有「下載 PDF」按鈕 |
+| 社群圖卡做不出來，或網站 6 分鐘內沒部署好 | Threads、Facebook 改發純文字貼文加連結預覽 | 貼文沒有圖；mail Action 紀錄寫「沒有社群圖卡，發純文字貼文」 |
+| Threads 或 Facebook 的圖片貼文被拒絕 | 同一次執行改發純文字貼文 | 失敗通知寫「圖片貼文發不出去，已改發純文字」，原因在 mail Action 紀錄 |
+| Threads 權杖過期（每週更新連續失敗約 7 週） | 發不出去，信照常寄 | 失敗通知寫 Threads 的錯誤；照 [threads.md](threads.md)「第一次設定」第 4 步重新取得權杖，更新 secret `THREADS_TOKEN` 並刪掉 `state/threads_token.enc` |
+| Facebook 粉專權杖失效（改密碼、移除應用程式、失去粉專角色） | 發不出去，信照常寄 | 失敗通知寫 Facebook 的錯誤；照 [facebook.md](facebook.md)「第一次設定」重新產生 `FB_USER_TOKEN` 再跑 `setup` |
+| routine 沒寫「整體觀察」 | 圖卡照做，少那一塊 | `check_digest.js` 的 WARN；圖卡下方比較空 |
 | 某人的個人版存不進去 | 照常寄信；他的 LINE「看我的全文」改連共用版 | 後台寄送紀錄的「個人版失敗」 |
 | 後台寫「沒有權限」 | Cloudflare Access 或 `ACCESS_*` secret 沒設好 | 見 [admin.md](admin.md) 疑難排解 |
 | Apps Script 授權失效（`invalid_grant`） | apps-script.yml 失敗 | 照 `.github/workflows/apps-script.yml` 開頭的步驟重新登入 clasp |
@@ -95,6 +106,10 @@
 
 ## 踩過的坑
 
+- **Facebook 讀粉專最近的貼文要用 `/published_posts`**：`/feed` 還包含訪客貼文，權杖只有 `pages_read_engagement` 時會回錯誤 #10，訊息卻說缺的就是這個權限（2026-11-15）。
+- **Meta 應用程式在開發模式發的 Facebook 貼文只有自己看得到**：要切到上線模式（填隱私政策網址、資料刪除說明網址、類別、圖示後發佈；發自己的粉專不用送審）。Threads 沒有這個限制。
+- **Google Search Console 的網域資源，提交 sitemap 要填完整網址**（`https://fiveminute.today/sitemap.xml`），只填 `sitemap.xml` 會說位址無效。
+- **TikTok 不能用自己的程式自動公開發文**：未審核的程式只能發成僅自己可見，審核又不接受只給自己帳號用的上傳工具（2026-11-15 查官方文件）。
 - **GitHub 排程常延遲 3 小時以上**，所以準時的事一律用 push 觸發，排程只當備援。
 - **雲端排程的 WebFetch 只能打開搜尋結果裡出現過的網址**，其他網址會卡住逾時，所以 Podcast、YouTube 由 data Action 先抓好。
 - **Google 會擋 fiveminute.brief 從無痕視窗登入**（「無法驗證帳戶屬於您本人」），要用平常已登入的瀏覽器。
