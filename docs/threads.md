@@ -24,7 +24,7 @@ API 的網址與參數依 Meta 官方文件（2026-11-15 讀的版本）：[貼�
 
 Threads 的長期權杖 60 天到期，但到期前（且已存在 24 小時以上）可以更新，更新後再有 60 天。
 
-- [threads.yml](../.github/workflows/threads.yml) **每週一**執行 `node tool/threads.js refresh`：呼叫 `GET /refresh_access_token`，把新權杖用 `THREADS_KEY` 加密（AES-256-GCM）後寫進 `state/threads_token.enc`，推上 main。
+- [threads.yml](../.github/workflows/threads.yml) **每週二**執行 `node tool/threads.js refresh`：呼叫 `GET /refresh_access_token`，把新權杖用 `THREADS_KEY` 加密（AES-256-GCM）後寫進 `state/threads_token.enc`，推上 main。
 - GitHub Action 不能改寫自己的 secret，所以新權杖存在檔案裡。檔案內沒有明文權杖；沒有 `THREADS_KEY` 解不開。
 - 讀權杖的順序：`state/threads_token.enc` 優先；檔案不存在或解不開，才用 secret `THREADS_TOKEN`。
 - 每週更新失敗時，GitHub 會寄 Action 失敗通知；連續失敗超過約 7 週權杖才會過期，過期後要照下面「第一次設定」重新取得權杖。
@@ -38,10 +38,10 @@ Threads 的長期權杖 60 天到期，但到期前（且已存在 24 小時以�
 
 ## 第一次設定
 
-1. 用 fiveminute.brief 的 Google 帳號建立 Threads 帳號（需要先有 Instagram 帳號），個人檔案設為**公開**，簡介放 `https://fiveminute.today/`。
+1. 用 fiveminute.brief 的信箱建立 Threads 帳號（需要先有 Instagram 帳號），個人檔案設為**公開**，簡介放 `https://fiveminute.today/`。現在的帳號是 [@fiveminute.brief](https://www.threads.com/@fiveminute.brief)，Meta 應用程式名稱 FiveMinute Daily（2026-11-15 建立）。
 2. 到 [Meta for Developers](https://developers.facebook.com/apps/) 建立應用程式，使用案例選「**存取 Threads API**」，勾選權限 `threads_basic`、`threads_content_publish`。
 3. 應用程式主控板 → 應用程式角色 → 角色 → 新增用戶 → 「Threads 測試人員」，填 Threads 帳號；再到 Threads 的「設定 → 帳號 → 網站權限 → 邀請」接受。
-4. 取得這個帳號的長期權杖，存成 secret `THREADS_TOKEN`；另外產生一個隨機字串存成 `THREADS_KEY`。
+4. 取得這個帳號的權杖（應用程式主控板 → 使用案例 → 存取 Threads API → 自訂 → 設定 → 用戶權杖產生器），存成 secret `THREADS_TOKEN`；另外產生一個隨機字串存成 `THREADS_KEY`。
 5. Actions → threads → Run workflow：先跑 `preview` 看貼文內容，再跑 `post` 實際發一則確認。
 
 應用程式不需要送審：尚未取得進階存取權限的應用程式，可以代表自己的 Threads 測試人員發文（官方文件「權限」一節）。
@@ -60,4 +60,5 @@ THREADS_TOKEN=… THREADS_KEY=… node tool/threads.js refresh
 ## 驗證狀態
 
 - **已驗證**（本機，假的 fetch）：加解密、權杖讀取順序、500 字上限、發文流程的參數與重試、已貼過就跳過、更新後的檔案不含明文。
-- **尚未驗證**：對真正的 Threads API 發文與更新權杖（要等帳號與權杖設定好）；測試人員經未送審的應用程式發的貼文，未登入的人是否看得到。
+- **已驗證**（線上，2026-11-15）：threads Action 的 `post` 對真正的 Threads API 發出 11/15 那一期；未登入的瀏覽器看得到貼文、連結與「AI 內容」標示（應用程式未送審、帳號是 Threads 測試人員）。
+- **尚未驗證**：mail Action 每天自動發（第一次是 2026-11-16）；更新權杖（權杖要滿 24 小時才能更新，第一次排程是 2026-11-17）；用戶權杖產生器給的是不是 60 天的長期權杖（11/16 還發得出去就代表不是 1 小時的短期權杖）。

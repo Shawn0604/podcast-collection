@@ -7,7 +7,7 @@ name: threads
 
 on:
   schedule:
-    - cron: '17 3 * * 1'   # 每週一台北 11:17
+    - cron: '17 3 * * 2'   # 每週二台北 11:17
   workflow_dispatch:
     inputs:
       action:
