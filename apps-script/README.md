@@ -15,7 +15,7 @@
 
 ```mermaid
 flowchart LR
-    W["網站 index.html"] -->|"page、subscribe、manageLink、savePrefs、<br/>unsubscribe、lineOff、lineAddEmail、comment、<br/>myIssue、loginStart、loginPoll"| D["doPost"]
+    W["網站 index.html"] -->|"page、subscribe、googleAuth、manageLink、savePrefs、<br/>unsubscribe、lineOff、lineAddEmail、comment、<br/>myIssue、loginStart、loginPoll"| D["doPost"]
     M["mail.yml<br/>send_mail.js"] -->|"key＋subscribers、sent、<br/>putIssue、runLog"| D
     L["LINE webhook<br/>（Cloudflare）"] -->|"key＋lineFollow、lineBind、lineUnbind、<br/>lineManage、lineLogin（附名稱、大頭貼）"| D
     A["後台 API<br/>（Cloudflare）"] -->|"key＋adminOverview、adminList、<br/>adminDetail、adminAction、<br/>adminFeedback、adminMenu、adminLog"| D
@@ -28,7 +28,7 @@ flowchart LR
 每個 `api` 的參數、回應、錯誤和呼叫範例都寫在 **[docs/api.md](../docs/api.md)**（唯一的一份，`node tool/check_docs.js` 會確認它和 `doPost` 一致）。這裡只留概念：
 
 - 請求是 `POST`，內文是 JSON，`Content-Type: text/plain`；回傳 JSON，成功與否看 `ok`。
-- **公開的**（網站呼叫）：`page`、`subscribe`、`manageLink`、`savePrefs`、`unsubscribe`、`lineOff`、`lineAddEmail`、`myIssue`、`loginStart`、`loginPoll`、`comment`、`issue`、`archive`。用 token、閱讀碼或 session 辨識讀者。
+- **公開的**（網站呼叫）：`page`、`subscribe`、`googleAuth`、`manageLink`、`savePrefs`、`unsubscribe`、`lineOff`、`lineAddEmail`、`myIssue`、`loginStart`、`loginPoll`、`comment`、`issue`、`archive`。用 token、閱讀碼或 session 辨識讀者。
 - **要帶 `key` 的**（`key` 等於指令碼屬性 `SEND_API_KEY`）：寄信程式用的 `subscribers`、`sent`、`putIssue`、`runLog`；LINE webhook 用的 `lineFollow`、`lineBind`、`lineUnbind`、`lineManage`、`lineLogin`、`lineSetLang`；部署用的 `ensureTriggers`、`waveStatus`、`setSecret`；後台用的 `adminOverview`、`adminList`、`adminDetail`、`adminAction`、`adminFeedback`、`adminMenu`、`adminLog`。
 - LINE webhook 的呼叫會附上 `profile`（顯示名稱、大頭貼），`doPost` 處理完那個 API 後用 `saveLineProfile` 寫進同一個 LINE userId 的所有列。
 

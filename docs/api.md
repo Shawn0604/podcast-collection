@@ -140,6 +140,21 @@ curl -sL -H 'Content-Type: text/plain' -d '{"api":"page","t":"000000000000000000
 
 回應：`{ ok, msg }`。有沒有這位訂閱者都回同一句話；同一信箱 10 分鐘一次。
 
+#### `googleAuth`
+**［本機測試］** 使用 Google 帳號訂閱或登入（網站的 Google 按鈕）。**會改資料、會寄歡迎信**。沒有對正式站測：需要 Google 簽發的憑證。設定見 [google.md](google.md)。
+
+| 參數 | 必填 | 格式 | 說明 |
+|---|---|---|---|
+| `credential` | 是 | Google ID token | 按鈕回傳的那一串；向 Google 的 tokeninfo 查驗：`aud` 等於指令碼屬性 `GOOGLE_CLIENT_ID`、信箱已驗證、未過期 |
+| `mode` | 否 | `subscribe` 或其他 | `subscribe`：沒訂閱就訂閱；其他值一律當登入，不會替人訂閱 |
+| `keys` | 否 | 字串陣列 | 訂閱時勾選的項目；空的就用全部「每日精選」 |
+| `wish` | 否 | 字串 | 希望新增的項目 |
+| `ref` | 否 | 推薦碼 | 朋友的推薦碼 |
+| `lang` | 否 | `en` 或不帶 | 不帶是中文 |
+| `tz` | 否 | 時區 | 用來決定寄送時段 |
+
+回應：成功 `{ ok, token }`，另有 `joined: true`（這次才訂閱或重新訂閱）或 `already: true`（本來就訂閱，等於登入）；網站把 `token` 記下來就是登入。查驗不過 `{ ok: false, msg }`；登入模式找不到訂閱 `{ ok: false, none: true, msg }`。Google 已驗證信箱，所以**不寄確認信**：新信箱與等待確認中的信箱直接變 `active`（換新 token，舊確認連結失效），取消過的信箱恢復並沿用原本勾的。只取 Email，不存姓名與大頭貼。
+
 #### `savePrefs`
 **［線上驗證：只驗 token 不存在］［本機測試］** 儲存設定。**會改資料**。
 
@@ -361,8 +376,8 @@ Email 訂閱者傳「綁定 xxxxxxxx」：把 LINE 接到他的訂閱上。
 
 | 參數 | 必填 | 格式 |
 |---|---|---|
-| `name` | 是 | 只接受 `BREVO_API_KEY` |
-| `value` | 是 | 20–200 個英數、底線或連字號 |
+| `name` | 是 | 只接受 `BREVO_API_KEY`、`GOOGLE_CLIENT_ID` |
+| `value` | 是 | `BREVO_API_KEY`：20–200 個英數、底線或連字號；`GOOGLE_CLIENT_ID`：`….apps.googleusercontent.com` |
 
 回應：`{ ok: true }`，或 `{ ok: false, error: "bad secret" }`。
 
@@ -492,8 +507,8 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 #### `/menu.json`
 訂閱菜單（來源檔 [site/menu.json](../site/menu.json)）。`{ "groups": [ { "id", "label", "en", "desc", "items": [ { "key", "label", "desc", … } ] } ] }`。第一組 `core` 是每日精選的區塊；其他是 `pod:`、`yt:`、`nba:`、`topic:` 開頭的追蹤項目。`subscribe`、`savePrefs` 的 `keys` 就是這裡的 `key`。
 
-#### `/line.json`、`/telegram.json`
-部署時從金鑰產生：`{ "basicId": "@208hbnot", "displayName": "早上五分鐘" }`、Telegram 頻道名稱。檔案不存在時，網站不顯示那個訂閱方式。
+#### `/line.json`、`/telegram.json`、`/google.json`
+部署時從金鑰產生：`{ "basicId": "@208hbnot", "displayName": "早上五分鐘" }`、Telegram 頻道名稱、Google 用戶端 ID（`{ "client_id": "….apps.googleusercontent.com" }`）。檔案不存在時，網站不顯示那個訂閱方式（沒有 `/google.json` 就沒有 Google 按鈕）。
 
 其他：`/sitemap.xml`、`/robots.txt`、名詞解釋 `/learn/`、`/learn/<slug>/` 與節目頁 `/podcasts/`、`/podcasts/<slug>/`（網頁，英文在 `/en/` 底下；slug 見 [content/glossary.json](../content/glossary.json)、[content/podcasts.json](../content/podcasts.json)）**［線上驗證］**、每期的 `/issues/<日期>/`（網頁）、`/issues/<日期>/fiveminute-<日期>.pdf`、`/issues/<日期>/og.png`（分享圖）、`/issues/<日期>/social.png` 與 `social-story.png`（社群圖卡，最近 3 期才有）。不存在的網址回 `404`（`404.html`）。
 

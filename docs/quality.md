@@ -44,6 +44,7 @@
 | 35 | 文件要驗證得了：改了 API、端點、試算表欄位、Functions、工具或 Action，同一次改動要更新 [docs/api.md](api.md)、[docs/data.md](data.md) 或對應的 README，並通過 `node tool/check_docs.js`；對外行為有變時再跑 `node tool/check_api.js`。文件裡沒驗證過的地方要寫明沒驗證 | check_docs／check_api |
 | 36 | 社群圖卡（Facebook、Threads、TikTok 共用一套）：固定六層（刊頭與日期 → 今日重點 → 當期標題 → 三件事各一句事實加一句說明 → 整體觀察 → 標語與網址）；只用墨綠、白、萊姆，萊姆只放在墨綠底上，不用漸層、陰影、插圖；三個版型（深綠滿版、淺底報紙、上綠下白）三天一循環；手機上字要清楚，內容長就整體縮小、不截斷 | 人工（看圖）＋check_digest WARN（observation）|
 | 37 | 每天都出刊（使用者 2026-11-16）：週一到週六是日報，週日是一週回顧，沒有休刊日。週六照平日標準挑，沒有夠重要的事寧可少放；網站、信件、LINE 的文案都寫「每天早上」，不寫「週一至週五」 | 人工；備援排程每天檢查當天有沒有出刊 |
+| 38 | 使用 Google 帳號訂閱／登入只是多一個選項，Email 輸入框永遠保留；App 內建瀏覽器（LINE、Facebook、Threads 等）不顯示 Google 按鈕；只取 Email，不存姓名與大頭貼；隱私權頁要寫明 | test_code_gs（查驗與各種訂閱狀態）；人工 |
 
 新增規則時：把使用者的話寫進這張表；能自動檢查的就加進 `tool/check_digest.js`，讓 routine 不能推出違規的一期。
 

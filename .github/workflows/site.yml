@@ -64,11 +64,16 @@ jobs:
           if [ -n "$TG_CHANNEL$TG_CHANNEL_ZH" ]; then
             jq -n --arg c "$TG_CHANNEL" --arg z "$TG_CHANNEL_ZH" '{channel: $c, channel_zh: $z}' > _site/telegram.json && cat _site/telegram.json
           fi
+          # Google 用戶端 ID（公開資訊）：有設才寫 /google.json，網站才顯示「使用 Google 帳號訂閱／登入」。見 docs/google.md
+          if [ -n "$GOOGLE_CLIENT_ID" ]; then
+            jq -n --arg c "$GOOGLE_CLIENT_ID" '{client_id: $c}' > _site/google.json && cat _site/google.json
+          fi
           ls -la _site
         env:
           LINE_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
           TG_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
           TG_CHANNEL_ZH: ${{ secrets.TELEGRAM_CHANNEL_ZH }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
       # LINE webhook（functions/line/webhook.js）和後台 API（functions/admin/api）要用的金鑰寫進 Cloudflare Pages。沒設 LINE secret 就跳過
       # 後台：ACCESS_TEAM（例如 xxx.cloudflareaccess.com）、ACCESS_AUD（Access 應用程式的 AUD）、ADMIN_EMAILS（可不設）。沒設就不寫，後台 API 一律拒絕
       # MAIL_DISPATCH_TOKEN（可不設）：後台「寄測試信」「補寄」按鈕觸發 mail.yml 用，GitHub fine-grained 權杖、只給這個 repo 的 Actions: Read and write

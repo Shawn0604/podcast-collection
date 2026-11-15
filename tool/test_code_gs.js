@@ -34,6 +34,7 @@ const sent = [];
 const __cache = new Map();
 globalThis.__cache = __cache;
 const __triggers = [];
+const __google = {};
 const g = {
   ScriptApp: { getProjectTriggers: () => __triggers, newTrigger: h => ({ timeBased: () => ({ everyHours: () => ({ create: () => __triggers.push({ getHandlerFunction: () => h }) }) }) }), getService: () => ({ getUrl: () => '' }) },
   CacheService: { getScriptCache: () => ({ get: k => __cache.has(k) ? __cache.get(k) : null, put: (k, v) => __cache.set(k, v), remove: k => __cache.delete(k) }) },
@@ -43,6 +44,8 @@ const g = {
   LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
   ContentService: { createTextOutput: s => ({ setMimeType: () => JSON.parse(s) }), MimeType: { JSON: 1 } },
   Session: { getEffectiveUser: () => ({ getEmail: () => 'x' }) },
+  // Google 的 tokeninfo：測試用的假 ID token 對應到 __google 裡的內容，其他一律 400
+  UrlFetchApp: { fetch: u => { const t = __google[decodeURIComponent(String(u).split('id_token=')[1] || '')]; return { getResponseCode: () => t ? 200 : 400, getContentText: () => JSON.stringify(t || {}) }; } },
 };
 const harness = code + `
 function mail(to, subject, html) { __sent.push([to, subject, html || '']); }
@@ -202,3 +205,53 @@ assert.strictEqual(post({ api: 'setSecret', key: 'k', name: 'SEND_API_KEY', valu
 assert.ok(post({ api: 'setSecret', key: 'k', name: 'BREVO_API_KEY', value: 'xkeysib-' + 'a'.repeat(40) }).ok, 'brevo key stored');
 assert.strictEqual(props.BREVO_API_KEY, 'xkeysib-' + 'a'.repeat(40));
 console.log('all secret tests passed');
+
+// ===== 用 Google 帳號訂閱／登入 =====
+const CID = '1234567890-abcdefghij.apps.googleusercontent.com';
+const gtok = (name, o) => { const c = 'aaa.' + name + '.ccc'; __google[c] = Object.assign({ aud: CID, iss: 'https://accounts.google.com', email_verified: 'true', exp: String(Math.floor(Date.now() / 1000) + 600) }, o); return c; };
+// 沒設用戶端 ID：一律拒絕
+assert.strictEqual(post({ api: 'googleAuth', credential: gtok('early', { email: 'early@example.com' }), mode: 'subscribe' }).ok, false, 'no client id -> refused');
+assert.strictEqual(post({ api: 'setSecret', key: 'k', name: 'GOOGLE_CLIENT_ID', value: 'not-a-client-id' }).ok, false, 'client id format checked');
+assert.ok(post({ api: 'setSecret', key: 'k', name: 'GOOGLE_CLIENT_ID', value: CID }).ok, 'client id stored');
+// 壞的憑證
+for (const [why, c] of [['garbage', 'xxx'], ['unknown token', 'a.b.c'],
+  ['other app', gtok('aud', { email: 'a@example.com', aud: 'someone-else.apps.googleusercontent.com' })],
+  ['unverified email', gtok('unv', { email: 'a@example.com', email_verified: 'false' })],
+  ['expired', gtok('exp', { email: 'a@example.com', exp: '1000' })],
+  ['wrong issuer', gtok('iss', { email: 'a@example.com', iss: 'https://evil.example' })]]) {
+  const bad = post({ api: 'googleAuth', credential: c, mode: 'subscribe' });
+  assert.ok(bad.ok === false && bad.msg && !bad.token, 'googleAuth refuses ' + why);
+}
+assert.ok(!api.rows().some(r => r.email === 'a@example.com'), 'refused sign-ins create no row');
+// 新讀者：直接生效、不寄確認信、寄歡迎信
+const before = sent.length;
+const g1 = post({ api: 'googleAuth', credential: gtok('new', { email: 'Gina@Example.com' }), mode: 'subscribe', keys: ['markets', 'tw'], lang: 'en', tz: 'America/New_York' });
+assert.ok(g1.ok && g1.joined && /^[0-9a-f]{32}$/.test(g1.token), 'google subscribe returns token');
+const gr = api.rows().find(r => r.email === 'gina@example.com');
+assert.ok(gr.status === 'active' && gr.token === g1.token && gr.lang === 'en' && gr.wave === 'americas', 'google row active, lang and wave stored');
+assert.deepStrictEqual(gr.keys, ['markets', 'tw'], 'google picks stored');
+assert.strictEqual(sent.length, before + 1, 'exactly one mail');
+assert.deepStrictEqual(last(), ['gina@example.com', 'welcome', 'en'], 'welcome, no confirmation mail');
+assert.strictEqual(post({ api: 'page', t: g1.token }).mode, 'manage', 'token opens the settings page');
+// 已訂閱的人再按一次＝登入，不重寄、不改勾選
+const g2 = post({ api: 'googleAuth', credential: gtok('again', { email: 'gina@example.com' }), mode: 'subscribe', keys: ['ai'] });
+assert.ok(g2.ok && g2.already && g2.token === g1.token && sent.length === before + 1, 'already subscribed -> signed in');
+assert.deepStrictEqual(api.rows().find(r => r.email === 'gina@example.com').keys, ['markets', 'tw'], 'picks untouched');
+// 登入模式：有訂閱給 token，沒訂閱不會建立
+assert.strictEqual(post({ api: 'googleAuth', credential: gtok('login', { email: 'gina@example.com' }), mode: 'login' }).token, g1.token, 'google login');
+const g3 = post({ api: 'googleAuth', credential: gtok('nobody', { email: 'nobody@example.com' }), mode: 'login' });
+assert.ok(g3.ok === false && g3.none && !api.rows().some(r => r.email === 'nobody@example.com'), 'login never subscribes');
+// 還在等確認信的人改用 Google：直接生效，舊的確認連結失效
+post({ api: 'subscribe', email: 'pat@example.com', keys: ['markets'] });
+const oldTok = api.rows().find(r => r.email === 'pat@example.com').token;
+const g4 = post({ api: 'googleAuth', credential: gtok('pend', { email: 'pat@example.com' }), mode: 'subscribe', keys: ['ai'] });
+assert.ok(g4.ok && g4.joined && g4.token !== oldTok, 'pending -> active with a new token');
+assert.strictEqual(post({ api: 'page', confirm: oldTok }).mode, 'invalid', 'old confirmation link is dead');
+assert.strictEqual(api.rows().find(r => r.email === 'pat@example.com').status, 'active', 'pending row activated');
+// 取消過的人回來：沿用原本勾的
+post({ api: 'unsubscribe', token: g1.token });
+const g5 = post({ api: 'googleAuth', credential: gtok('back', { email: 'gina@example.com' }), mode: 'subscribe', keys: ['ai'] });
+const back = api.rows().find(r => r.email === 'gina@example.com');
+assert.ok(g5.ok && g5.joined && back.status === 'active', 'unsubscribed reader comes back');
+assert.deepStrictEqual(back.keys, ['markets', 'tw'], 'old picks kept');
+console.log('all google sign-in tests passed');

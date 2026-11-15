@@ -64,7 +64,8 @@ const EN_NAME = 'FiveMinute Daily';
 const MSG = {
   zh: {
     name: '早上五分鐘',
-    badEmail: 'Email 格式不正確', pickOne: '請至少選擇一個項目', pickOneSave: '請至少選擇一個項目；如不想再收到，請按「取消訂閱」',
+    badEmail: 'Email 格式不正確', googleBad: 'Google 帳號驗證失敗，請再試一次，或改用 Email 訂閱', googleNone: '這個 Google 帳號的信箱尚未訂閱，請先回首頁訂閱',
+    pickOne: '請至少選擇一個項目', pickOneSave: '請至少選擇一個項目；如不想再收到，請按「取消訂閱」',
     sent: '確認信已寄出，請至信箱點擊連結（也請檢查垃圾郵件）', expired: '連結已失效', expiredResub: '連結已失效，請重新訂閱',
     confirmSubj: '請確認訂閱早上五分鐘', confirmBody: '點擊下方按鈕即可完成訂閱；若非本人申請，請忽略此信', confirmBtn: '確認訂閱',
     linkSubj: '早上五分鐘：訂閱設定連結',
@@ -84,7 +85,8 @@ const MSG = {
   },
   en: {
     name: EN_NAME,
-    badEmail: 'That email address does not look right.', pickOne: 'Please pick at least one section.', pickOneSave: 'Please pick at least one section. To stop the emails, use "Unsubscribe".',
+    badEmail: 'That email address does not look right.', googleBad: 'Google sign-in could not be verified. Please try again, or use your email instead.', googleNone: 'This Google account is not subscribed yet. Subscribe from the home page first.',
+    pickOne: 'Please pick at least one section.', pickOneSave: 'Please pick at least one section. To stop the emails, use "Unsubscribe".',
     sent: 'Check your inbox and click the confirmation link (look in spam too).', expired: 'This link has expired.', expiredResub: 'This link has expired. Please subscribe again.',
     confirmSubj: 'Please confirm your ' + EN_NAME + ' subscription', confirmBody: 'Click the button below to finish subscribing. If this was not you, just ignore this email.', confirmBtn: 'Confirm subscription',
     linkSubj: EN_NAME + ': your preferences link',
@@ -654,6 +656,66 @@ function subscribe(email, keys, wish, ref, lang, tz) {
   return { ok: true, msg: T.sent };
 }
 
+// ===== 用 Google 帳號訂閱／登入 =====
+// 網站的 Google 按鈕（Google Identity Services）拿到一張 ID token，傳到這裡向 Google 查驗：
+// 是發給我們這個用戶端的（aud＝指令碼屬性 GOOGLE_CLIENT_ID）、信箱已驗證、還沒過期。沒設 GOOGLE_CLIENT_ID 就一律拒絕。
+// 只取 Email，不存姓名與大頭貼。
+function googleIdentity(credential) {
+  const cid = props().getProperty('GOOGLE_CLIENT_ID');
+  if (!cid || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(String(credential || ''))) return null;
+  const res = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential), { muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) return null;
+  let t;
+  try { t = JSON.parse(res.getContentText()); } catch (err) { return null; }
+  if (!t || t.aud !== cid) return null;
+  if (!/^(https:\/\/)?accounts\.google\.com$/.test(String(t.iss || ''))) return null;
+  if (String(t.email_verified) !== 'true') return null;
+  if (!(Number(t.exp) * 1000 > Date.now())) return null;
+  const email = String(t.email || '').trim().toLowerCase();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? { email: email } : null;
+}
+// mode 'subscribe'：Google 已驗證信箱，不寄確認信，直接生效並寄歡迎信；已訂閱的人等於登入。
+// 其他（登入）：只認已經訂閱過的信箱，不會替人訂閱。成功都回 token，網站記下來就是登入。
+function googleAuth(credential, mode, keys, wish, ref, lang, tz) {
+  lang = langOf(lang);
+  const T = M(lang);
+  const id = googleIdentity(credential);
+  if (!id) return { ok: false, msg: T.googleBad };
+  const email = id.email;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    ensureHeader();
+    const r = findRow('email', email);
+    if (mode !== 'subscribe') {
+      if (r && r.token && r.status !== 'pending') return { ok: true, token: r.token };
+      return { ok: false, none: true, msg: T.googleNone };
+    }
+    if (r && r.status === 'active' && r.token) return { ok: true, token: r.token, already: true };
+    tz = cleanTz(tz);
+    const wv = waveOf(tz);
+    keys = cleanKeys(keys);
+    if (!keys.length) keys = KEYS.slice();
+    const by = REF.test(String(ref || '')) ? findRow('ref', ref) : null;
+    const referredBy = by && String(by.email).toLowerCase() !== email ? by.ref : '';
+    const token = newToken();
+    if (r) {
+      // 取消過的人回來：沿用原本勾的；還沒確認的：用這次勾的。舊的確認連結、設定連結一併失效
+      const keep = r.status === 'unsubscribed' && r.keys && r.keys.length ? r.keys : keys;
+      update(r, Object.assign({ sections: keep.join(','), token: token, status: 'active', lang: lang === 'en' ? 'en' : '', tz: tz, wave: wv === 'asia' ? '' : wv }, referredBy && !r.referred_by ? { referred_by: referredBy } : {}));
+      // 從 LINE 加 Email 來的：停掉同一個 LINE 的 LINE 訂閱那筆，免得每天收到兩次
+      if (r.line && !isLineOnly(r)) rows().filter(x => isLineOnly(x) && x.line === r.line && x.status === 'active').forEach(x => update(x, { status: 'unsubscribed' }));
+    } else {
+      const now = new Date();
+      sheet().appendRow(newRow({ email: email, sections: keys.join(','), token: token, status: 'active', created: now, updated: now, ref: newRef(), referred_by: referredBy, lang: lang === 'en' ? 'en' : '', tz: tz, wave: wv === 'asia' ? '' : wv }));
+    }
+    saveWish(email, wish);
+    const row = findRow('token', token);
+    try { if (row) sendWelcome(row); } catch (err) { console.error('歡迎信失敗：' + err); }
+    return { ok: true, token: token, joined: true };
+  } finally { lock.releaseLock(); }
+}
+
 // 網站「我的訂閱」：找不到信裡的連結時，輸入 Email 再寄一次修改連結。
 // 不論有沒有這個訂閱者都回一樣的話（不透露誰有訂閱）；同一個信箱 10 分鐘內只寄一次。
 // 回覆用他按的網站的語言；信用他訂的語言（連到他那個語言的設定頁）
@@ -726,6 +788,7 @@ function doPost(e) {
       }
       case 'subscribe': return out(subscribe(p.email, p.keys, p.wish, p.ref, p.lang, p.tz));
       case 'manageLink': return out(sendManageLink(p.email, p.lang));
+      case 'googleAuth': return out(googleAuth(p.credential, p.mode, p.keys, p.wish, p.ref, p.lang, p.tz));
       case 'savePrefs': return out(savePrefs(p.token, p.keys, p.wish, p.lang, p.wave, p.tz));
       case 'unsubscribe': return out(unsubscribe(p.token));
       case 'lineOff': return out(lineOff(p.token));
@@ -776,7 +839,9 @@ function doPost(e) {
           if (p.api === 'ensureTriggers') return ensureTriggers();
           if (p.api === 'waveStatus') return waveStatus();
           if (p.api === 'setSecret') {
-            if (['BREVO_API_KEY'].indexOf(p.name) < 0 || !/^[\w-]{20,200}$/.test(String(p.value || ''))) return { ok: false, error: 'bad secret' };
+            // GOOGLE_CLIENT_ID 不是機密（網頁上也看得到），放這裡只是讓兩邊用同一個值
+            const fmt = p.name === 'BREVO_API_KEY' ? /^[\w-]{20,200}$/ : p.name === 'GOOGLE_CLIENT_ID' ? /^[\w-]{10,120}\.apps\.googleusercontent\.com$/ : null;
+            if (!fmt || !fmt.test(String(p.value || ''))) return { ok: false, error: 'bad secret' };
             props().setProperty(p.name, String(p.value));
             return { ok: true };
           }

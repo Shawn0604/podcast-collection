@@ -56,11 +56,15 @@ jobs:
         env:
           SEND_API_KEY: ${{ secrets.SEND_API_KEY }}
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
         run: |
-          if [ -z "$BREVO_API_KEY" ]; then echo "沒有 BREVO_API_KEY，跳過"; exit 0; fi
-          body=$(node -e 'process.stdout.write(JSON.stringify({api:"setSecret",key:process.env.SEND_API_KEY,name:"BREVO_API_KEY",value:process.env.BREVO_API_KEY}))')
-          out=$(curl -sL -H 'Content-Type: text/plain' --data "$body" "https://script.google.com/macros/s/$DEPLOYMENT_ID/exec")
-          echo "$out" | grep -q '"ok":true' && echo "BREVO_API_KEY 已存進 Apps Script" || { echo "失敗：${out:0:200}"; exit 1; }
+          # GOOGLE_CLIENT_ID（可不設）：「使用 Google 帳號訂閱／登入」查驗用，和網站 /google.json 是同一個值。見 docs/google.md
+          for NAME in BREVO_API_KEY GOOGLE_CLIENT_ID; do
+            if [ -z "${!NAME}" ]; then echo "沒有 $NAME，跳過"; continue; fi
+            body=$(NAME="$NAME" VALUE="${!NAME}" node -e 'process.stdout.write(JSON.stringify({api:"setSecret",key:process.env.SEND_API_KEY,name:process.env.NAME,value:process.env.VALUE}))')
+            out=$(curl -sL -H 'Content-Type: text/plain' --data "$body" "https://script.google.com/macros/s/$DEPLOYMENT_ID/exec")
+            echo "$out" | grep -q '"ok":true' && echo "$NAME 已存進 Apps Script" || { echo "$NAME 失敗：${out:0:200}"; exit 1; }
+          done
       - name: Ensure triggers
         env:
           SEND_API_KEY: ${{ secrets.SEND_API_KEY }}
