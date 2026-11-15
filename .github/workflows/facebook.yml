@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'setup＝第一次設定權杖；post＝補貼一期；preview＝只看貼文內容'
+        description: 'setup＝第一次設定權杖；post＝補貼一期；preview＝只看貼文內容；check＝檢查權杖的權限（不發文）'
         type: choice
-        options: [preview, post, setup]
+        options: [preview, post, setup, check]
         default: preview
       issue:
         description: '期數資料夾（例如 issues/2026-11-15），空白＝最新一期'
@@ -57,4 +57,7 @@ jobs:
           exit 1
       - name: Run
         if: ${{ inputs.action != 'setup' }}
+        env:
+          FB_APP_ID: ${{ secrets.FB_APP_ID }}
+          FB_APP_SECRET: ${{ secrets.FB_APP_SECRET }}
         run: node tool/facebook.js "$ACTION" $ISSUE

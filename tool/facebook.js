@@ -76,6 +76,27 @@ if (require.main === module) {
   (async () => {
     const [cmd, dirArg] = process.argv.slice(2);
     const root = path.join(__dirname, '..');
+    if (cmd === 'check') {
+      const page = loadPage(process.env);
+      if (!page) throw new Error('還沒有粉專權杖');
+      const env = process.env;
+      if (env.FB_APP_ID && env.FB_APP_SECRET) {
+        const d = (await call('GET', GRAPH + '/debug_token', { input_token: page.token, access_token: env.FB_APP_ID + '|' + env.FB_APP_SECRET })).data || {};
+        console.log('權杖類型：' + d.type + '；到期：' + (d.expires_at ? new Date(d.expires_at * 1000).toISOString() : '無') + '；有效：' + d.is_valid);
+        console.log('權限：' + (d.scopes || []).join('、'));
+        console.log('各權限適用的對象：' + JSON.stringify(d.granular_scopes || []));
+      }
+      for (const [name, url, params] of [
+        ['粉專基本資料', GRAPH + '/' + page.id, { fields: 'id,name,is_published' }],
+        ['feed', GRAPH + '/' + page.id + '/feed', { fields: 'message,created_time', limit: '3' }],
+        ['published_posts', GRAPH + '/' + page.id + '/published_posts', { fields: 'message,created_time', limit: '3' }],
+        ['posts', GRAPH + '/' + page.id + '/posts', { fields: 'message,created_time', limit: '3' }],
+      ]) {
+        try { const r = await call('GET', url, Object.assign({ access_token: page.token }, params)); console.log('✓ ' + name + '：' + JSON.stringify(r.data ? { 則數: r.data.length } : r)); }
+        catch (e) { console.log('✗ ' + name + '：' + e.message.slice(0, 160)); }
+      }
+      return;
+    }
     if (cmd === 'setup') { const r = await setup(process.env); console.log('Facebook 粉專權杖已存好：' + r.name + '（' + r.id + '）'); return; }
     const all = fs.readdirSync(path.join(root, 'issues')).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(path.join(root, 'issues', d, 'sections.json'))).sort();
     const dir = dirArg || 'issues/' + all[all.length - 1];
