@@ -41,6 +41,12 @@ async function setup(env, file) {
   file = file || STORE;
   for (const k of ['FB_APP_ID', 'FB_APP_SECRET', 'FB_USER_TOKEN', 'THREADS_KEY']) if (!env[k]) throw new Error('沒有設定 ' + k);
   const long = await call('GET', GRAPH + '/oauth/access_token', { grant_type: 'fb_exchange_token', client_id: env.FB_APP_ID, client_secret: env.FB_APP_SECRET, fb_exchange_token: env.FB_USER_TOKEN });
+  // 權杖實際拿到的權限（少一個之後發文會失敗，在這裡就講清楚）
+  const perms = ((await call('GET', GRAPH + '/me/permissions', { access_token: long.access_token })).data || []);
+  const granted = perms.filter(p => p.status === 'granted').map(p => p.permission);
+  const missing = ['pages_show_list', 'pages_manage_posts', 'pages_read_engagement'].filter(p => !granted.includes(p));
+  console.log('權杖的權限：' + (perms.map(p => p.permission + '=' + p.status).join('、') || '（沒有）'));
+  if (missing.length) throw new Error('權杖少了權限：' + missing.join('、') + '。到圖形 API 測試工具加上後重新產生權杖');
   const pages = (await call('GET', GRAPH + '/me/accounts', { fields: 'id,name,access_token,tasks', access_token: long.access_token })).data || [];
   if (!pages.length) throw new Error('這個帳號沒有可管理的粉絲專頁（授權時要勾選粉專，並給 pages_show_list、pages_manage_posts、pages_read_engagement）');
   const page = env.FB_PAGE_ID ? pages.find(p => p.id === env.FB_PAGE_ID) : pages.length === 1 ? pages[0] : null;
