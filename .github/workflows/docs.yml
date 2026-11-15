@@ -1,5 +1,5 @@
 # 文件檢查：確認說明文件和程式一致（docs/api.md、docs/data.md、各資料夾的 README）。
-# - 推上 main、而且改到文件或文件描述的程式時：跑 tool/check_docs.js（不連網路）。
+# - 推上 main、而且改到文件或文件描述的程式時：跑 tool/check_docs.js（不連網路）、程式語法檢查、tool/test_code_gs.js（假的試算表，不連網路）。
 # - 每週一台北 10:00、或手動執行：另外跑 tool/check_api.js，對正式站做唯讀檢查（不寄信、不改資料）。
 # 沒過的話 GitHub 會寄信通知；照輸出的 ERROR／FAIL 改文件或程式。
 name: docs
@@ -31,6 +31,13 @@ jobs:
           node-version: 22
       - name: 文件對程式碼
         run: node tool/check_docs.js
+      # 語法錯的程式推上去會讓寄信或部署當天才壞，這裡先擋
+      - name: 程式語法
+        run: |
+          for f in tool/*.js lib/*.mjs functions/*.js functions/*/*.js functions/*/*/*.js; do if [ -f "$f" ]; then node --check "$f"; fi; done
+          cp apps-script/Code.gs /tmp/code.js && node --check /tmp/code.js
+      - name: Apps Script 流程測試（假的試算表）
+        run: node tool/test_code_gs.js
       - name: 文件對線上（唯讀）
         if: github.event_name != 'push'
         run: node tool/check_api.js

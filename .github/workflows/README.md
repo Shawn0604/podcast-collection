@@ -14,7 +14,7 @@
 | **threads** | [threads.yml](threads.yml) | 每週二（更新權杖）；手動（`action`：refresh、post、preview） | 更新 Threads 長期權杖並把加密後的檔案推上 main；手動可補貼一期或只看貼文內容 | `THREADS_TOKEN`、`THREADS_KEY` |
 | **telegram** | [telegram.yml](telegram.yml) | 手動 | 補貼某一期到 Telegram（參數 `lang`：en＝英文頻道、zh＝中文頻道） | `TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHANNEL`、`TELEGRAM_CHANNEL_ZH` |
 | **line rich menu** | [line-richmenu.yml](line-richmenu.yml) | `tool/line_richmenu.*` 有改時；手動 | 畫中英文兩個圖文選單、上傳；中文設成預設，英文由 `lib/line_menu.mjs` 個別接給英文讀者 | `LINE_CHANNEL_ACCESS_TOKEN` |
-| **docs** | [docs.yml](docs.yml) | main 上的文件、`apps-script/Code.gs`、`functions/`、`site/index.html`、`tool/` 有改時；每週一台北 10:00；手動 | 推上來時跑 `node tool/check_docs.js`（文件對程式碼）；每週一和手動時另外跑 `node tool/check_api.js`（對正式站做 55 項唯讀檢查） | 不需要 |
+| **docs** | [docs.yml](docs.yml) | main 上的文件、`apps-script/Code.gs`、`functions/`、`site/index.html`、`tool/` 有改時；每週一台北 10:00；手動 | 推上來時跑 `node tool/check_docs.js`（文件對程式碼）、程式語法檢查、`node tool/test_code_gs.js`（Apps Script 流程測試）；每週一和手動時另外跑 `node tool/check_api.js`（對正式站做 55 項唯讀檢查） | 不需要 |
 
 ## mail 的手動參數
 
