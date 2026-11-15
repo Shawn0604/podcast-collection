@@ -285,6 +285,22 @@ async function telegramPost(j, live, lang) {
   }
 }
 
+// ===== Threads（tool/threads.js）=====
+// 每期在 Threads 帳號發一則（只有中文版、只在正式寄送時）。沒設 THREADS_TOKEN 就不發；今天這期貼過就跳過。
+async function threadsPost(j) {
+  try {
+    const th = require('./threads');
+    const token = th.loadToken(env);
+    if (!token) { console.log('沒有設定 Threads，不貼'); return null; }
+    const r = await th.postIssue(th.issueOf(j), { token });
+    console.log(r === 'skipped' ? 'Threads 今天已貼過，跳過' : 'Threads 已貼出');
+    return null;
+  } catch (e) {
+    console.warn('Threads：' + e.message);
+    return 'Threads：' + e.message;
+  }
+}
+
 async function main() {
   const d = today();
   const dir = env.ISSUE || 'issues/' + d;
@@ -343,7 +359,9 @@ async function main() {
   const todo = subs.filter(r => r.last_sent !== j.date && waveOf(r) === WAVE);
   console.log('時段 ' + WAVE + '：訂閱者 ' + subs.length + ' 人，這個時段今天還沒寄的 ' + todo.length + ' 人');
 
-  const errors = [tgErr, tgEnErr, enErr].filter(Boolean);
+  // Threads 也是公開的、大家同一份：和 Telegram 一樣只在亞洲時段那次貼
+  const thErr = WAVE === 'asia' ? await threadsPost(j) : null;
+  const errors = [tgErr, tgEnErr, thErr, enErr].filter(Boolean);
   let waitingEn = 0;
   let pending = [], sent = 0, lineSent = 0;
   const flush = async () => {

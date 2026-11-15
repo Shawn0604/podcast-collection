@@ -128,6 +128,7 @@ stateDiagram-v2
 
 | 檔案 | 內容 |
 |---|---|
+| `threads_token.enc` | Threads 長期權杖（AES-256-GCM 加密，金鑰是 secret `THREADS_KEY`）：`{ v, iv, tag, data, updated, expires }`。[threads.yml](../.github/workflows/threads.yml) 每週更新；還沒更新過時這個檔不存在 |
 | `covered.json` | 陣列，每筆 `{ date, show, title, url }`：推薦過的 Podcast 與文章，不再重複推薦 |
 | `follow_seen.json` | 追蹤項目「第一次看到」的時間，用來判斷什麼算新的 |
 
@@ -181,6 +182,7 @@ stateDiagram-v2
 | `GMAIL_USER`、`GMAIL_APP_PASSWORD` | ✓ | | | Brevo 寄不出去時的備援 |
 | `LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN` | ✓ | ✓ | | LINE 官方帳號 |
 | `TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHANNEL`、`TELEGRAM_CHANNEL_ZH` | ✓ | | | Telegram 頻道 |
+| `THREADS_TOKEN`、`THREADS_KEY` | ✓ | | | Threads 自動發文：長期權杖、加密 `state/threads_token.enc` 的金鑰（見 [threads.md](threads.md)） |
 | `MAIL_DISPATCH_TOKEN` | ✓ | ✓ | | 後台寄信按鈕、分時段寄送觸發 `mail.yml` |
 | `ACCESS_TEAM`、`ACCESS_AUD` | ✓ | ✓ | | 後台驗證 Cloudflare Access |
 | `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` | ✓ | | | 部署網站 |

@@ -1,0 +1,57 @@
+# Threads：每週更新一次發文用的權杖（長期權杖 60 天到期，到期前更新就能一直用），也可以手動補貼一期。
+# 平常不用跑：每天的 mail Action 會自動貼當天那一期。見 docs/threads.md。
+# - 排程／action=refresh：更新權杖，加密後存回 state/threads_token.enc 並推上 main。
+# - action=post：補貼一期（那一期貼過就跳過）。action=preview：只印出貼文內容，不發。
+# 需要 repo secrets：THREADS_TOKEN（第一次設定時的長期權杖）、THREADS_KEY（加密用的隨機字串）。
+name: threads
+
+on:
+  schedule:
+    - cron: '17 3 * * 1'   # 每週一台北 11:17
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'refresh＝更新權杖；post＝補貼一期；preview＝只看貼文內容'
+        type: choice
+        options: [refresh, post, preview]
+        default: preview
+      issue:
+        description: '期數資料夾（例如 issues/2026-11-15），空白＝最新一期'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: threads
+  cancel-in-progress: false
+
+jobs:
+  threads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+      THREADS_KEY: ${{ secrets.THREADS_KEY }}
+      ACTION: ${{ github.event_name == 'schedule' && 'refresh' || inputs.action }}
+      ISSUE: ${{ inputs.issue }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run
+        run: |
+          if [ -z "$THREADS_TOKEN" ]; then echo "還沒設定 THREADS_TOKEN，跳過"; exit 0; fi
+          if [ "$ACTION" = "refresh" ]; then node tool/threads.js refresh; else node tool/threads.js "$ACTION" $ISSUE; fi
+      - name: Save refreshed token
+        if: ${{ env.ACTION == 'refresh' }}
+        run: |
+          if [ -z "$(git status --porcelain state/threads_token.enc)" ]; then echo "沒有新的權杖要存"; exit 0; fi
+          git config user.name "threads-token[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/threads_token.enc
+          git commit -m "threads token refresh $(TZ=Asia/Taipei date +%F)"
+          for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin HEAD:"${GITHUB_REF_NAME}" && exit 0; sleep 5; done
+          exit 1

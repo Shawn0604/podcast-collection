@@ -29,6 +29,7 @@
 | [routine/README.md](routine/README.md) | **內容產生**：Claude 雲端排程、每期產出的檔案、撰稿規則、推送前檢查 |
 | [docs/email.md](docs/email.md) | **信件**：一封信怎麼組成、外觀、寄信流程、測試信 |
 | [docs/line.md](docs/line.md) | **LINE**：兩步訂閱／登入（加好友＋6 位數號碼）、每天的卡片、圖文選單、指令 |
+| [docs/threads.md](docs/threads.md) | **Threads**：每期自動發一則、權杖每週自動更新、第一次設定 |
 | [docs/telegram.md](docs/telegram.md) | **Telegram**：中英文兩個頻道、每期貼一則並置頂、bot 設定 |
 | [docs/english.md](docs/english.md) | **英文版**：翻譯流程與檢查、英文網站（和中文同一份程式）、換語言 |
 | [site/README.md](site/README.md) | **網站**：各頁面、網站怎麼認得讀者、個人版、每期靜態頁、PDF、推薦朋友、品牌配色 |
@@ -233,6 +234,7 @@ podcast-collection/
 | `GMAIL_USER`、`GMAIL_APP_PASSWORD` | 備用寄信（Brevo 出錯或超過每天 300 封）、失敗通知 |
 | `LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN` | LINE webhook、推播、圖文選單 |
 | `TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHANNEL`、`TELEGRAM_CHANNEL_ZH` | Telegram bot、英文頻道、中文頻道 |
+| `THREADS_TOKEN`、`THREADS_KEY` | Threads 長期權杖、加密權杖檔的金鑰 |
 | `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` | 部署網站 |
 | `ACCESS_TEAM`、`ACCESS_AUD`、`MAIL_DISPATCH_TOKEN` | 後台登入驗證；後台按鈕與分時段寄送觸發寄信 |
 | `CLASPRC_JSON` | 部署 Apps Script |
