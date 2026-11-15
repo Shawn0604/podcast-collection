@@ -7,7 +7,7 @@
 //   SEND_API_KEY                     與 Apps Script 指令碼屬性 SEND_API_KEY 相同
 //   MODE        live（寄給所有訂閱者）｜test（只寄給 ADMIN，主旨加 [測試]，不回寫）。預設 test
 //   ISSUE       期數資料夾，例如 issues/2026-11-09 或 test/2026-11-08-v7。預設 issues/今天
-//   SCHEDULED   1＝備援排程觸發：今天的檔案不存在時寄失敗通知（週六休刊除外）
+//   SCHEDULED   1＝備援排程觸發：今天的檔案不存在時寄失敗通知（每天都出刊）
 //   TEST_LANG   en＝測試模式寄英文版給 ADMIN（要有 ISSUE/en/sections.json）
 //   WAVE        寄哪個時段的讀者：asia（預設，routine 推上來就寄）、europe、americas（Apps Script 在當地早上 7 點觸發）
 //
@@ -322,7 +322,7 @@ async function main() {
   const dir = env.ISSUE || 'issues/' + d;
   const file = path.join(dir, 'sections.json');
   if (!fs.existsSync(file)) {
-    if (env.SCHEDULED === '1' && MODE === 'live' && weekday(d) !== 6) {
+    if (env.SCHEDULED === '1' && MODE === 'live') {
       return fail(d, '找不到今天的 ' + file + '。雲端排程可能沒有推上 GitHub。今天沒有寄給任何訂閱者。');
     }
     console.log('沒有 ' + file + '，不寄。');

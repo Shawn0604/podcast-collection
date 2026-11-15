@@ -109,7 +109,7 @@ def make(date, subject, en=False):
         draw.text((72, top + i * 100), ln, font=f, fill=WHITE)
 
     draw.rounded_rectangle((72, 538, 72 + 56, 544), radius=3, fill=LIME)
-    draw.text((72, 556), 'Markets, tech and Taiwan in five minutes · Free' if en else '週一到週五早上 9 點前寄到・免費訂閱', font=F(28), fill=(190, 214, 200))
+    draw.text((72, 556), 'Markets, tech and Taiwan in five minutes · Free' if en else '每天早上 9 點前寄到・免費訂閱', font=F(28), fill=(190, 214, 200))
     out = os.path.join(OUT, 'en', 'issues', date) if en else os.path.join(OUT, 'issues', date)
     os.makedirs(out, exist_ok=True)
     img.save(os.path.join(out, 'og.png'), optimize=True)

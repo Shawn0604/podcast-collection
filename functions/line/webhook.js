@@ -53,7 +53,7 @@ const W = {
     loginOk: '網站已完成登入', loginFail: '登入失敗，請回網頁重新取得號碼', bindOk: '綁定完成！', bindFail: '綁定失敗，請稍後再試',
     manage: (e, url) => '這是你的訂閱設定頁' + (e ? '（' + e + '）' : '') + '：可選擇接收內容、追蹤 Podcast／YouTube／球隊、切換語言或取消訂閱，LINE 的全文也會依你的選擇編排\n' + url,
     noSub: '找不到你的訂閱，傳送「訂閱」即可開始接收', noIssue: '目前還沒有可閱讀的內容', stopped: '已取消',
-    help: '早上五分鐘：週一至週五每天早上，在這裡收到今日重點（送達時間依你所在地區，可在「我的設定」調整）\n\n'
+    help: '早上五分鐘：每天早上，在這裡收到今日重點（送達時間依你所在地區，可在「我的設定」調整）\n\n'
       + '使用下方選單最方便：\n・今日內容：最新一期重點，可閱讀全文、下載 PDF\n・往期內容：過去每一期\n・分享給朋友：將訂閱連結分享給親友\n・我的設定：選擇接收內容（LINE 與 Email 相同）、切換語言、取消訂閱\n\n'
       + '也可以直接輸入：「最新」「訂閱」「取消」「English」（改為英文版）\n'
       + '在電腦或其他瀏覽器查看設定：點網站右上角「登入」，將畫面上的 6 位數號碼傳送到這裡\n'
@@ -65,7 +65,7 @@ const W = {
     loginOk: 'You are signed in on the website.', loginFail: 'Sign-in failed. Get a new code on the website.', bindOk: 'LINE is linked!', bindFail: 'Could not link. Please try again later.',
     manage: (e, url) => 'Your settings page' + (e ? ' (' + e + ')' : '') + ': choose what you get, follow podcasts, YouTube channels and teams, change language, or unsubscribe. The full issue on LINE follows your picks.\n' + url,
     noSub: 'Could not find your subscription. Send "subscribe" to start.', noIssue: 'No issue yet.', stopped: 'Done.',
-    help: 'FiveMinute Daily: every weekday morning, timed to your region, the 3 things to know today arrive here (change the time in My settings).\n\n'
+    help: 'FiveMinute Daily: every morning, timed to your region, the 3 things to know today arrive here (change the time in My settings).\n\n'
       + 'The menu below is the easiest way:\n・Today: the latest issue, with the full text and a PDF\n・Past issues: every earlier issue\n・Share: send the subscribe link to friends\n・My settings: choose what you get (same as email), change language, unsubscribe\n\n'
       + 'You can also type: "latest", "subscribe", "stop", "中文" (switch to Chinese).\n'
       + 'To see your settings on a computer or another browser: press "Sign in" at the top of the website and send the 6-digit code here.\n'

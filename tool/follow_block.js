@@ -28,14 +28,14 @@ function loadFollow() {
   return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null;
 }
 
-// date：這一期的日期。週日那期多涵蓋週六（週六休刊）。
+// date：這一期的日期。每天都出刊，所以每期只看前一期之後的新內容。
 // now：組信的時間（預設現在）。寄信時組，所以「比賽開打了沒」用它判斷。
 // lang：'en'＝英文日報（名稱用 menu 的 en；NBA 時間用美東時間，外國球迷習慣）
 function make(date, keys, follow, issue, M, now, lang) {
   now = now || Date.now();
   if (lang === 'en') return makeEn(date, keys, follow, issue, M, now);
   if (!follow) return null;
-  const win = new Date(date + 'T12:00:00Z').getUTCDay() === 0 ? 2 : 1;
+  const win = 1; // 每天都出刊：只看前一期之後的新內容
   const from = addDays(date, -win); // first_seen 要 > from
   const isNew = x => x.first_seen && x.first_seen !== 'seed' && x.first_seen > from && x.first_seen <= date;
   const episodes = (issue && issue.episodes) || {};
@@ -113,7 +113,7 @@ const ET = (iso, opt) => new Intl.DateTimeFormat('en-US', Object.assign({ timeZo
 const ord = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
 function makeEn(date, keys, follow, issue, M, now) {
   if (!follow) return null;
-  const win = new Date(date + 'T12:00:00Z').getUTCDay() === 0 ? 2 : 1;
+  const win = 1; // 每天都出刊：只看前一期之後的新內容
   const from = addDays(date, -win);
   const isNew = x => x.first_seen && x.first_seen !== 'seed' && x.first_seen > from && x.first_seen <= date;
   const episodes = (issue && issue.episodes) || {};

@@ -78,8 +78,8 @@ const MSG = {
     unsub: '已取消訂閱，之後不會再寄信給你；如想恢復，在此頁重新勾選並儲存即可',
     noComment: '請先填寫內容', thanks: '已收到，謝謝你的回饋',
     welcomeSubj: '歡迎訂閱早上五分鐘', welcomeSubjIssue: '歡迎訂閱早上五分鐘｜最新一期',
-    welcome: '歡迎訂閱！每週一至週五於{when}送達，週日寄送一週回顧，週六休刊；以下是依你的選擇編排的最新一期',
-    welcomeNoIssue: '歡迎訂閱！每週一至週五於{when}送達，週日寄送一週回顧，週六休刊；明天早上就會收到第一期', manageBtn: '訂閱設定',
+    welcome: '歡迎訂閱！每天於{when}送達，週日為一週回顧；以下是依你的選擇編排的最新一期',
+    welcomeNoIssue: '歡迎訂閱！每天於{when}送達，週日為一週回顧；明天早上就會收到第一期', manageBtn: '訂閱設定',
     copyLink: '若按鈕無法開啟，請複製此網址：',
   },
   en: {
@@ -98,8 +98,8 @@ const MSG = {
     unsub: 'You are unsubscribed and will not get any more emails. To come back, pick your sections on this page and press "Save".',
     noComment: 'Please write something first.', thanks: 'Got it, thank you!',
     welcomeSubj: 'Welcome to ' + EN_NAME, welcomeSubjIssue: 'Welcome to ' + EN_NAME + ' | here is the latest issue',
-    welcome: 'Welcome! ' + EN_NAME + ' arrives Monday to Friday {when}. Below is the latest issue with the sections you picked.',
-    welcomeNoIssue: 'Welcome! ' + EN_NAME + ' arrives Monday to Friday {when}. Your first issue comes with the next edition.', manageBtn: 'Change preferences',
+    welcome: 'Welcome! ' + EN_NAME + ' arrives every day {when}; Sunday is a week in review. Below is the latest issue with the sections you picked.',
+    welcomeNoIssue: 'Welcome! ' + EN_NAME + ' arrives every day {when}; Sunday is a week in review. Your first issue comes with the next edition.', manageBtn: 'Change preferences',
     copyLink: 'If the button does not work, copy this link:',
   },
 };
@@ -239,9 +239,9 @@ const LMSG = {
     noSub: '你目前沒有訂閱，傳送「訂閱」即可開始接收', badUser: '無法辨識此 LINE 帳號',
     bothAlready: '你已使用 Email 訂閱並綁定此 LINE，每天早上兩邊都會收到', already: '你已經使用 LINE 訂閱',
     back: '歡迎回來！下一期會在早上送達這裡',
-    created: '訂閱完成！週一至週五每天早上，會在這裡收到今日重點，點「閱讀我的全文」即可閱讀完整內容，也可下載 PDF\n\n目前預設接收「每日精選」全部區塊，如需調整或追蹤 Podcast、YouTube、球隊，請點選單中的「我的設定」',
+    created: '訂閱完成！每天早上，會在這裡收到今日重點，點「閱讀我的全文」即可閱讀完整內容，也可下載 PDF\n\n目前預設接收「每日精選」全部區塊，如需調整或追蹤 Podcast、YouTube、球隊，請點選單中的「我的設定」',
     busy: '系統忙碌中，請再試一次', badNum: '號碼不正確', expiredNum: '號碼錯誤或已過期（有效時間 10 分鐘），請回網頁重新取得',
-    notFound: '找不到你的訂閱，請先傳送「訂閱」', joined: '訂閱完成！週一至週五每天早上，會在這裡收到每日重點（送達時間依你所在地區，可在設定頁調整）\n\n',
+    notFound: '找不到你的訂閱，請先傳送「訂閱」', joined: '訂閱完成！每天早上，會在這裡收到每日重點（送達時間依你所在地區，可在設定頁調整）\n\n',
     loggedIn: '網站已完成登入，回到網頁即可看到你的版本\n\n若號碼不是你在網站上取得的，請傳送「設定」確認',
     expiredPoll: '號碼已過期，請重新取得', linkGone: '連結已失效', lineOffOnly: '已取消訂閱', lineOff: '已關閉 LINE 通知，Email 仍照常寄送',
     lang: '已切換為中文，之後 LINE 與 Email 都以中文版（早上五分鐘）寄送', relinkSubj: '早上五分鐘：將 LINE 綁定至此 Email',
@@ -257,9 +257,9 @@ const LMSG = {
     noSub: 'You are not subscribed. Send "subscribe" to start.', badUser: 'Could not identify this LINE account.',
     bothAlready: 'You already subscribe by email and have this LINE linked, so you get both every morning.', already: 'You are already subscribed on LINE.',
     back: 'Welcome back! The next issue arrives here in the morning.',
-    created: 'You are subscribed! Every weekday morning you get the 3 things to know today here; "My full issue" opens the whole thing, and you can download a PDF. You start with all the daily picks; to change them or follow podcasts, YouTube channels and teams, tap "My settings" in the menu.',
+    created: 'You are subscribed! Every morning you get the 3 things to know today here; "My full issue" opens the whole thing, and you can download a PDF. You start with all the daily picks; to change them or follow podcasts, YouTube channels and teams, tap "My settings" in the menu.',
     busy: 'Busy right now, please try again.', badNum: 'That code is not valid.', expiredNum: 'That code is wrong or has expired (10 minutes). Get a new one on the website.',
-    notFound: 'Could not find your subscription. Send "subscribe" first.', joined: 'You are subscribed! Every weekday morning the key points arrive here (timed to your region; change it in your settings).\n\n',
+    notFound: 'Could not find your subscription. Send "subscribe" first.', joined: 'You are subscribed! Every morning the key points arrive here (timed to your region; change it in your settings).\n\n',
     loggedIn: 'The website now recognizes you too; go back to it to see your version.\n\nIf you did not get this code from the website yourself, send "settings" to check.',
     expiredPoll: 'The code expired. Please get a new one.', linkGone: 'This link has expired.', lineOffOnly: 'You are unsubscribed.', lineOff: 'LINE notifications are off; your email continues.',
     lang: 'Done. From now on LINE and email are in English (FiveMinute Daily).', relinkSubj: EN_NAME + ': link LINE to this email',
@@ -519,7 +519,7 @@ function issueJson(d, lang) {
   if (hit) return hit === 'none' ? null : JSON.parse(hit);
   const res = gh('issues/' + d + (en ? '/en' : '') + '/sections.json');
   const body = res.getResponseCode() === 200 ? res.getContentText('UTF-8') : 'none';
-  // 今天的還沒推上來時只記 10 分鐘，過去沒出刊的日子（週六）記 6 小時
+  // 今天的還沒推上來時只記 10 分鐘，過去沒出刊的日子記 6 小時
   if (body.length < 90000) cache.put(key, body, body === 'none' && d >= today() ? 600 : 21600);
   return body === 'none' ? null : JSON.parse(body);
 }
@@ -532,7 +532,7 @@ function shell(title, body) {
 
 function issueData(d) {
   const j = /^\d{4}-\d{2}-\d{2}$/.test(d || '') && d >= FIRST_ISSUE ? issueJson(d) : null;
-  if (!j) return { ok: false, msg: '找不到 ' + d + ' 這一期（週六休刊）。' };
+  if (!j) return { ok: false, msg: '找不到 ' + d + ' 這一期。' };
   return { ok: true, date: d, title: j.subject.replace(/^📬\s*/, ''), html: assemble(j, KEYS, '', { web: true }).html };
 }
 
@@ -1007,7 +1007,6 @@ function ensureTriggers() {
 }
 function waveTick() {
   const d = today();
-  if (Utilities.formatDate(new Date(), TZ, 'u') === '6') return; // 週六休刊
   const P = props(), key = P.getProperty('SEND_API_KEY');
   if (!key) return;
   // 只留今天的紀錄
@@ -1034,9 +1033,8 @@ function waveStatus() {
 }
 
 // ===== 每天寄信（手動備案；平常由 GitHub Actions 寄） =====
-// 週六休刊（週一到週五日報、週日本週精選），和 routine/prompt.txt 的星期規則一致
+// 每天都出刊（週一到週六日報、週日本週精選），和 routine/prompt.txt 的星期規則一致
 function daily() {
-  if (Utilities.formatDate(new Date(), TZ, 'u') === '6') return;
   run(today(), true);
 }
 

@@ -1,8 +1,8 @@
 這是早上五分鐘的「測試執行」。所有規則照 routine/prompt.txt，但以下幾點覆寫它：
 
 - 工作分支是 v7-test：git fetch origin && git checkout v7-test && git pull origin v7-test。絕不 checkout、merge 或 push main。
-- 不管今天星期幾，都依序做兩期（不套用週六休刊）：
-  1. 平日版：照週一到週五的規則，產出放 test/DATE-v7/，檢查用 node tool/check_digest.js test/DATE-v7。
+- 不管今天星期幾，都依序做兩期：
+  1. 平日版：照週一到週六的規則，產出放 test/DATE-v7/，檢查用 node tool/check_digest.js test/DATE-v7。
   2. 週日版（本週精選）：照第 8 節，產出放 test/DATE-v7-weekly/，檢查用 node tool/check_digest.js test/DATE-v7-weekly --weekly。「本週」指 DATE 往前 7 天內的 issues/。
   （取代 prompt.txt 裡所有的 issues/DATE/。）
 - 沒有 08:40 的時限。不寄任何信（成功或失敗都不寄）。state/covered.json 照常更新，但只 commit 到 v7-test。

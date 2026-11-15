@@ -93,9 +93,9 @@ const GLOBE = (tpl.match(/<a class="lang"[^>]*>(<svg[\s\S]*?<\/svg>)EN<\/a>/) ||
 let enTpl = tpl;
 enTpl = swap(enTpl, '<html lang="zh-Hant">', '<html lang="en">');
 enTpl = meta(enTpl, /<title>[^<]*<\/title>/, '<title>FiveMinute Daily | Markets, chips and AI from Taipei, in five minutes</title>');
-enTpl = meta(enTpl, /<meta name="description" content="[^"]*">/, '<meta name="description" content="A free weekday email from Taipei: US and Taiwan stocks, rates, chips and AI in plain English, with what each story means for you.">');
+enTpl = meta(enTpl, /<meta name="description" content="[^"]*">/, '<meta name="description" content="A free daily email from Taipei: US and Taiwan stocks, rates, chips and AI in plain English, with what each story means for you.">');
 enTpl = meta(enTpl, /<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="FiveMinute Daily">');
-enTpl = meta(enTpl, /<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="A free weekday email from Taipei: US and Taiwan stocks, rates, chips and AI in plain English.">');
+enTpl = meta(enTpl, /<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="A free daily email from Taipei: US and Taiwan stocks, rates, chips and AI in plain English.">');
 enTpl = swap(enTpl, '<a class="logo" href="/"><img src="/icons/favicon.svg" alt="">早上五分鐘</a>', '<a class="logo" href="/en/"><img src="/icons/favicon.svg" alt="">FiveMinute Daily</a>');
 enTpl = swap(enTpl, '<a class="tab hide-s" href="/#how">訂閱方式</a>', '<a class="tab hide-s" href="/en/#how">How it works</a>');
 enTpl = swap(enTpl, '<a class="tab" href="/?archive">往期內容</a>', '<a class="tab" href="/en/issues/">Past issues</a>');

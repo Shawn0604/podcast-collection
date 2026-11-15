@@ -83,10 +83,10 @@ module.exports = function buildSeoPages(o) {
   const L = {
     zh: { learn: '名詞解釋', learnH1: '財經名詞白話解釋', learnLead: '新聞裡常見的財經名詞，以不熟悉財經的讀者也能理解的方式說明',
       learnTitle: '財經名詞白話解釋：CPI、殖利率、FOMC 是什麼｜早上五分鐘', learnDesc: 'CPI、殖利率、FOMC、非農就業、VIX 是什麼？新聞裡常見的財經名詞，以不熟悉財經的讀者也能理解的方式說明，並附最新數字', now: '最新數字', src: '資料來源', mention: t => '近期提到的日報', related: '相關名詞',
-      note: '內容為一般性說明，不構成投資建議', cta: ['每天五分鐘，看懂財經新聞', '週一至週五每天早上送達，完全免費'], suffix: '｜早上五分鐘', home: '早上五分鐘' },
+      note: '內容為一般性說明，不構成投資建議', cta: ['每天五分鐘，看懂財經新聞', '每天早上送達，完全免費'], suffix: '｜早上五分鐘', home: '早上五分鐘' },
     en: { learn: 'Glossary', learnH1: 'Finance terms in plain English', learnLead: 'The terms that keep coming up in market news, explained for people who do not follow finance.',
       learnTitle: 'Finance terms in plain English | FiveMinute Daily', learnDesc: 'What are CPI, bond yields, the FOMC, non-farm payrolls and the VIX? The terms that keep coming up in market news, explained for people who do not follow finance, with the latest figures.', now: 'Latest', src: 'Source', mention: t => 'Recent issues that mention it', related: 'Related terms',
-      note: 'General information only, not investment advice.', cta: ['Understand the market news in five minutes a day', 'Free, in your inbox every weekday morning.'], suffix: ' | FiveMinute Daily', home: 'FiveMinute Daily' },
+      note: 'General information only, not investment advice.', cta: ['Understand the market news in five minutes a day', 'Free, in your inbox every morning.'], suffix: ' | FiveMinute Daily', home: 'FiveMinute Daily' },
   };
   for (const lang of ['zh', 'en']) {
     const en = lang === 'en', base = en ? '/en' : '', T = L[lang], SEP = en ? ' | ' : '｜';
@@ -136,12 +136,12 @@ module.exports = function buildSeoPages(o) {
       title: '財經與科技 Podcast 中文摘要：All-In、Odd Lots、股癌｜早上五分鐘', count: n => n + ' 集', latest: '最新：',
       showH1: s => s.name + (s.lang === 'zh' ? ' 各集摘要' : ' 中文摘要'), showTitle: s => s.name + (s.lang === 'zh' ? ' 各集摘要與建議收聽段落' : ' 中文摘要：最新集數重點與建議收聽段落') + '｜早上五分鐘',
       basis: '摘要依各集的節目介紹整理，完整內容請收聽原節目', listen: '收聽 →', issue: '當期日報 →', other: '其他節目',
-      cta: ['每天早上收到值得聽的集數', '日報每天挑選幾集新節目並附中文摘要，週一至週五送達，完全免費'], home: '早上五分鐘' },
+      cta: ['每天早上收到值得聽的集數', '日報每天挑選幾集新節目並附中文摘要，每天早上送達，完全免費'], home: '早上五分鐘' },
     en: { pod: 'Podcasts', h1: 'Podcast episode summaries', lead: 'Finance and tech podcast episodes we have covered, each with a short summary and where to start listening.',
       title: 'Finance and tech podcast summaries | FiveMinute Daily', count: n => n + (n === 1 ? ' episode' : ' episodes'), latest: 'Latest: ',
       showH1: s => (s.en_name || s.name) + ': episode summaries', showTitle: s => (s.en_name || s.name) + ': episode summaries | FiveMinute Daily',
       basis: 'Summaries are based on each episode\'s show notes. Listen to the show for the full discussion.', listen: 'Listen →', issue: 'Read the issue →', other: 'Other shows',
-      cta: ['Get the episodes worth hearing every morning', 'The daily email picks a few new episodes with a short summary. Free, every weekday.'], home: 'FiveMinute Daily' },
+      cta: ['Get the episodes worth hearing every morning', 'The daily email picks a few new episodes with a short summary. Free, every morning.'], home: 'FiveMinute Daily' },
   };
   for (const lang of ['zh', 'en']) {
     const en = lang === 'en', base = en ? '/en' : '', T = P[lang], SEP = en ? ' | ' : '｜';

@@ -164,7 +164,7 @@ async function renderToday() {
   const errs = live && live.errors ? live.errors.split('\n').filter(Boolean) : [];
   const steps = [
     issueOk ? step('ok', '✓', '今天這期', esc(o.latest.subject || '') + '・' + (o.latest.items || '') + ' 則')
-      : wd === 6 ? step('wait', '–', '今天這期', '週六休刊') : step('bad', '!', '今天這期還沒產生', o.latest ? '最新一期是 ' + md(o.latest.date) : '讀不到最新一期'),
+      : step('bad', '!', '今天這期還沒產生', o.latest ? '最新一期是 ' + md(o.latest.date) : '讀不到最新一期'),
     live ? step(errs.length ? 'warn' : 'ok', errs.length ? '!' : '✓', '寄信', '寄出 ' + live.sent + ' 封' + (live.total > live.sent + live.line ? '（應寄 ' + live.total + '）' : '') + '・' + esc(String(live.time).slice(11)))
       : step('wait', '…', '寄信', issueOk ? '還沒寄（推上新的一期就會寄，備援 09:30）' : '等今天這期'),
     live ? step('ok', '✓', 'LINE', '推了 ' + live.line + ' 則') : step('wait', '…', 'LINE', '寄信後推送'),

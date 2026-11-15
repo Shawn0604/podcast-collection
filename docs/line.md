@@ -74,7 +74,7 @@ sequenceDiagram
 
 - 加好友＝訂閱好了，不用確認信。Apps Script 建一筆：`email` 欄是 `line:<LINE userId>`、`status` 是 `active`、先收「每天精選」全部區塊。
 - 想選內容、追 Podcast／YouTube／球隊：按選單「我的設定」，或在網站登入後改勾選。**勾選對 LINE 一樣有效**（「看我的全文」照勾選排）。
-- 之後週一到週五早上收到卡片，**不會收到信**。
+- 之後每天早上收到卡片，**不會收到信**。
 
 ### Email 訂閱者加開 LINE
 

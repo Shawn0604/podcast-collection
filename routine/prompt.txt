@@ -10,8 +10,7 @@
 DATE＝今天台北時間 YYYY-MM-DD（TZ=Asia/Taipei date +%F），MM/DD＝月／日。
 
 == 先看今天星期幾（TZ=Asia/Taipei date +%u：1＝週一 … 7＝週日）==
-- 週一到週五：照下面全部規則做日報。
-- 週六：休刊。不產出檔案、不推送、不寄信，直接結束（寄信的 GitHub Action 週六也不寄）。
+- 週一到週六：照下面全部規則做日報。週六照常出刊：前一天是週五，美股與台股都有收盤，照平日的標準挑；沒有夠重要的事就照空區塊的寫法，不要為了湊數放低價值內容。
 - 週日：做「本週精選」，照第 8 節；第 1、2 節的找內容與挑選改用第 8 節的做法，其餘規則照舊。
 
 == 最重要的事 ==
@@ -192,7 +191,7 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
 
 == 5.5 讀者追蹤的項目（episodes、topics，10 分鐘內做完）==
 訂閱者除了上面的區塊，還可以追蹤個別的 Podcast 節目、YouTube 頻道、NBA 球隊和主題（清單在 site/menu.json）。NBA 比分與 YouTube 新片由寄信程式直接從 data/latest/follow.json 組成，你不用寫。你只要做兩件事：
-- episodes：data/latest/follow.json 的 podcasts 裡，first_seen 是今天（週日：週六或今天）的每一集，依 media.json 同一集（比對 url）的說明欄與時間軸，寫一句話（30 字內）說這集在聊什麼，key 是那集的 url。說明欄只有廣告或連結（例如股癌）就不要寫這一集，信裡會只顯示「出新集」和連結。不要假裝聽過。
+- episodes：data/latest/follow.json 的 podcasts 裡，first_seen 是今天的每一集，依 media.json 同一集（比對 url）的說明欄與時間軸，寫一句話（30 字內）說這集在聊什麼，key 是那集的 url。說明欄只有廣告或連結（例如股癌）就不要寫這一集，信裡會只顯示「出新集」和連結。不要假裝聽過。
 - topics：follow.json 的 active 裡、key 以 topic: 開頭的每個主題（人數大於 0 才做），照 menu.json 該主題的 desc 與 search，WebSearch 過去 24 小時的新聞。有真正值得看的才挑 1–2 則，格式和 macro 等區塊每則一樣（類型｜來源｜長度、中文標題連結、摘要、對你的影響、閱讀原文按鈕），挑選與查證標準也一樣（第 2、4 節），寫進 topics[key].html 與 topics[key].text。沒有值得看的就不要放這個 key，不要為了填滿硬湊；同一則新聞已經放在上面的區塊就不要重複。active 是空的（讀不到名單）就跳過 topics。
 寫作規則（第 3.5 節）一樣適用。
 
@@ -233,7 +232,7 @@ git add issues/DATE/en && git commit -m "digest DATE en" && git push origin main
 真的推不出去，就用 Gmail send_message（沒載入就 ToolSearch 搜 "Gmail send"）寄「[失敗] 早上五分鐘 MM/DD」到 shawn901011@gmail.com：失敗在哪一步、錯誤訊息、已經找到的連結清單。只寄給這個地址，不寄給訂閱者。
 
 == 8. 週日：本週精選 ==
-讀者平日沒空看的，週日一次補齊。不另外找新聞，從本週一到週五的 issues/*/sections.json 與 sources.json 重新挑。
+讀者平日沒空看的，週日一次補齊。不另外找新聞，從本週一到週六的 issues/*/sections.json 與 sources.json 重新挑。
 - subject：「📬 本週精選 MM/DD｜一句話（本週最重要的事）」。
 - 區塊 key 照舊（Apps Script 照訂閱者勾選組信），title 改成本週版：
   takeaways「本週重點」：一週裡最重要的 3 件事，選法與寫法照第 3.4 節（三件不同的事；每件是事實＋所以呢；寫這一週下來的結果，不是重貼某一天的句子）。
