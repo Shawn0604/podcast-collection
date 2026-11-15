@@ -301,6 +301,22 @@ async function threadsPost(j) {
   }
 }
 
+// ===== Facebook 粉絲專頁（tool/facebook.js）=====
+// 和 Threads 一樣：每期發一則，只有中文版、只在正式寄送時。沒有粉專權杖就不發；今天這期貼過就跳過。
+async function facebookPost(j) {
+  try {
+    const fb = require('./facebook');
+    const page = fb.loadPage(env);
+    if (!page) { console.log('沒有設定 Facebook 粉專，不貼'); return null; }
+    const r = await fb.postIssue(require('./threads').issueOf(j), page);
+    console.log(r === 'skipped' ? 'Facebook 今天已貼過，跳過' : 'Facebook 已貼出');
+    return null;
+  } catch (e) {
+    console.warn('Facebook：' + e.message);
+    return 'Facebook 粉專：' + e.message;
+  }
+}
+
 async function main() {
   const d = today();
   const dir = env.ISSUE || 'issues/' + d;
@@ -361,7 +377,8 @@ async function main() {
 
   // Threads 也是公開的、大家同一份：和 Telegram 一樣只在亞洲時段那次貼
   const thErr = WAVE === 'asia' ? await threadsPost(j) : null;
-  const errors = [tgErr, tgEnErr, thErr, enErr].filter(Boolean);
+  const fbErr = WAVE === 'asia' ? await facebookPost(j) : null;
+  const errors = [tgErr, tgEnErr, thErr, fbErr, enErr].filter(Boolean);
   let waitingEn = 0;
   let pending = [], sent = 0, lineSent = 0;
   const flush = async () => {

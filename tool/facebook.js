@@ -1,0 +1,87 @@
+// Facebook 粉絲專頁：每期自動發一則貼文（和 Threads 同一段文字＋當期連結的預覽圖卡），由 tool/send_mail.js 在亞洲時段的正式寄送時呼叫。
+// - 只發中文版。不會重複貼：發之前先讀粉專最近的貼文，今天這期貼過就跳過。
+// - 權杖：粉專的長期權杖沒有到期日（官方文件「取得長期粉絲專頁存取權杖」），所以不用定期更新。
+//   第一次設定跑 `setup`：把短期用戶權杖換成長期用戶權杖，再取得粉專權杖，用 THREADS_KEY 加密後存在 state/facebook_token.enc。
+//   讀權杖時先用這個檔案，沒有才用 secret FB_PAGE_TOKEN（想自己貼粉專權杖時用）。
+// - 應用程式要切到「上線模式」，貼文才會公開（開發模式發的貼文只有應用程式的角色用戶看得到）。
+// 沒有權杖就不發。見 docs/facebook.md。
+// 手動：node tool/facebook.js preview [issues/日期]｜post [issues/日期]｜setup
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const th = require('./threads');
+
+const GRAPH = 'https://graph.facebook.com/v27.0';
+const STORE = path.join(__dirname, '..', 'state', 'facebook_token.enc');
+
+// 回傳 { token, id }（id 是粉專編號；只有 secret 時用 me）。沒有就回傳 null
+function loadPage(env, file) {
+  file = file || STORE;
+  if (env.THREADS_KEY && fs.existsSync(file)) {
+    try {
+      const p = JSON.parse(th.decrypt(JSON.parse(fs.readFileSync(file, 'utf8')), env.THREADS_KEY));
+      if (p && p.token) return { token: p.token, id: p.id || 'me' };
+    } catch (e) { console.warn('Facebook：state/facebook_token.enc 解不開（THREADS_KEY 換過？），改用 FB_PAGE_TOKEN'); }
+  }
+  return env.FB_PAGE_TOKEN ? { token: env.FB_PAGE_TOKEN, id: 'me' } : null;
+}
+
+async function call(method, url, params) {
+  const body = new URLSearchParams(params);
+  const res = method === 'GET' ? await fetch(url + '?' + body) : await fetch(url, { method: 'POST', body });
+  let j = null;
+  try { j = await res.json(); } catch (e) { /* 不是 JSON */ }
+  if (!res.ok || !j || j.error) throw new Error('Facebook ' + new URL(url).pathname + ' ' + res.status + ' ' + ((j && j.error && j.error.message) || ''));
+  return j;
+}
+
+// 第一次設定：FB_USER_TOKEN（短期用戶權杖）→ 長期用戶權杖 → 粉專權杖（沒有到期日）→ 加密存檔
+// 粉專：FB_PAGE_ID 指定；沒指定而帳號只管一個粉專就用那一個
+async function setup(env, file) {
+  file = file || STORE;
+  for (const k of ['FB_APP_ID', 'FB_APP_SECRET', 'FB_USER_TOKEN', 'THREADS_KEY']) if (!env[k]) throw new Error('沒有設定 ' + k);
+  const long = await call('GET', GRAPH + '/oauth/access_token', { grant_type: 'fb_exchange_token', client_id: env.FB_APP_ID, client_secret: env.FB_APP_SECRET, fb_exchange_token: env.FB_USER_TOKEN });
+  const pages = (await call('GET', GRAPH + '/me/accounts', { fields: 'id,name,access_token,tasks', access_token: long.access_token })).data || [];
+  if (!pages.length) throw new Error('這個帳號沒有可管理的粉絲專頁（授權時要勾選粉專，並給 pages_show_list、pages_manage_posts、pages_read_engagement）');
+  const page = env.FB_PAGE_ID ? pages.find(p => p.id === env.FB_PAGE_ID) : pages.length === 1 ? pages[0] : null;
+  if (!page) throw new Error('找不到要用的粉專，請設定 FB_PAGE_ID。可用的：' + pages.map(p => p.name + '（' + p.id + '）').join('、'));
+  if (page.tasks && !page.tasks.includes('CREATE_CONTENT')) throw new Error('這個帳號在粉專「' + page.name + '」沒有發文權限');
+  const box = th.encrypt(JSON.stringify({ token: page.access_token, id: page.id, name: page.name }), env.THREADS_KEY);
+  box.updated = new Date().toISOString();
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(box, null, 2) + '\n');
+  return { id: page.id, name: page.name };
+}
+
+// 回傳 'posted' | 'skipped'（今天這期已貼過）
+async function postIssue(issue, page) {
+  const base = GRAPH + '/' + page.id + '/feed';
+  const recent = await call('GET', base, { fields: 'message,created_time', limit: '10', access_token: page.token });
+  const head = th.headOf(issue.date);
+  if ((recent.data || []).some(p => String(p.message || '').indexOf(head) === 0)) return 'skipped';
+  const p = th.threadsPost(issue);
+  await call('POST', base, { message: p.text, link: p.link, access_token: page.token });
+  return 'posted';
+}
+
+module.exports = { loadPage, setup, postIssue };
+
+if (require.main === module) {
+  (async () => {
+    const [cmd, dirArg] = process.argv.slice(2);
+    const root = path.join(__dirname, '..');
+    if (cmd === 'setup') { const r = await setup(process.env); console.log('Facebook 粉專權杖已存好：' + r.name + '（' + r.id + '）'); return; }
+    const all = fs.readdirSync(path.join(root, 'issues')).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(path.join(root, 'issues', d, 'sections.json'))).sort();
+    const dir = dirArg || 'issues/' + all[all.length - 1];
+    const issue = th.issueOf(JSON.parse(fs.readFileSync(path.join(root, dir, 'sections.json'), 'utf8')));
+    if (cmd === 'preview') { const p = th.threadsPost(issue); console.log(p.text + '\n\n（連結預覽：' + p.link + '）'); return; }
+    if (cmd === 'post') {
+      const page = loadPage(process.env);
+      if (!page) throw new Error('還沒有粉專權杖：先跑 setup，或設定 FB_PAGE_TOKEN');
+      const r = await postIssue(issue, page);
+      console.log(r === 'skipped' ? 'Facebook 這一期已貼過，跳過' : 'Facebook 已貼出 ' + issue.date);
+      return;
+    }
+    console.error('用法：node tool/facebook.js preview|post [issues/日期] ｜ setup'); process.exit(2);
+  })().catch(e => { console.error(e.message); process.exit(1); });
+}
