@@ -64,7 +64,7 @@
 
   <div class="card">
     <? if (mode === 'confirmed') { ?><div class="banner">訂閱完成！歡迎信已經寄出，裡面有最近一期。</div><? } ?>
-    <div class="fixed"><b>今天要記住的 3 件事</b>　每封都有，一眼看完當天最重要的事</div>
+    <div class="fixed"><b>今日重點</b>　每封都有，一眼看完當天最重要的事</div>
     <? for (const s of sections) { ?>
       <label class="opt<?= keys.indexOf(s.key) >= 0 ? ' on' : '' ?>">
         <input type="checkbox" name="sec" value="<?= s.key ?>" <?= keys.indexOf(s.key) >= 0 ? 'checked' : '' ?>>

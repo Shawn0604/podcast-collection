@@ -46,7 +46,7 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
 沒放進信裡、但差一點的候選，記在 summary.json 的 dropped（標題＋一句為什麼不放），方便日後檢討挑選標準。
 
 == 3. 區塊（訂閱者勾選的單位，key 與名稱固定，不要改）==
-  takeaways 今天要記住的 3 件事（每個人都會收到，很多讀者只看這一塊）：寫法見第 3.4 節。
+  takeaways 今日重點（讀者看到的區塊名稱是「今日重點」，裡面固定 3 件事；下文說的「3 件事」就是這一塊。每個人都會收到，很多讀者只看這一塊）：寫法見第 3.4 節。
   markets   市場數字：不要自己寫表。執行 DATA_OFFLINE=1 node tool/markets_table.js，把輸出的 HTML 原封不動放進 markets.html（表格已含 7 列、漲跌箭頭與幅度、紅漲綠跌說明、各列資料日）。需要補充時（例如美國休市）只能在最後加一個 <div style="font-size:11px;color:#666666">…</div>，不要改表內數字或顏色。指令失敗才照 data.js fred 的 stats 手寫，但一樣要有：欄位最新、比前一日、比一年前，▲▼ 箭頭與幅度，表下「▲ 紅色是漲、▼ 綠色是跌」說明（check_digest 會檢查）。改這份說明前先讀 docs/quality.md。
   macro     經濟與利率（0–3 則）：Fed、RBA、其他央行、通膨、就業、GDP、利率與匯率、全球市場大事。
   tw        台股與半導體（0–3 則）：台股、台積電與台灣供應鏈、全球半導體與記憶體。
@@ -66,7 +66,7 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
   所有可以點的連結都用葉綠色（#3F8F12）加底線或葉綠框按鈕，照 tool/digest-template.html 的 inline style；不要做成和內文一樣的黑字。takeaways 每件句尾的連結寫「來源 →」，calendar 每項的連結寫「〇〇行事曆 →」。
 摘要只能根據你實際讀到的內容。Podcast 只有 media.json 的標題、說明欄與章節，不要假裝聽過整集（類型列的「依節目介紹」就是在告訴讀者這點，摘要本身用正常的句子寫）。說明欄幾乎只有廣告或連結（例如股癌）時，摘要只寫「這集的主題沒寫在節目介紹裡。」並照常列出長度與連結。
 
-== 3.4 今天要記住的 3 件事：不是挑三則新聞 ==
+== 3.4 今日重點（3 件事）：不是挑三則新聞 ==
 這一塊最後才寫，等全部內容都挑好、查證好之後。它回答的問題是：「讀者今天只看這三行，要帶走什麼？」
 怎麼選：
 - 把今天所有通過的事件（包含 calendar 裡接下來的事）放在一起，用三個標準排序：① 影響多大（利率、匯率、股市、政策、產業方向有沒有因此改變）；② 影響多少讀者；③ 一週後還重不重要。取前三。不是每個區塊各挑一則，也不是挑數字最驚人的三則。
@@ -161,7 +161,7 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
 - sections.json（GitHub Action 讀這個檔組信，格式不能錯）：
   {"date":"DATE","subject":"📬 MM/DD｜一句話（20 字內，描述今天最重要的事）",
    "sections":{
-     "takeaways":{"title":"今天要記住的 3 件事","html":"…"},
+     "takeaways":{"title":"今日重點","html":"…"},
      "markets":{"title":"市場數字","html":"…"},
      "macro":{"title":"經濟與利率","html":"…"},
      "tw":{"title":"台股與半導體","html":"…"},
@@ -230,7 +230,7 @@ git add issues/DATE/en && git commit -m "digest DATE en" && git push origin main
 讀者平日沒空看的，週日一次補齊。不另外找新聞，從本週一到週五的 issues/*/sections.json 與 sources.json 重新挑。
 - subject：「📬 本週精選 MM/DD｜一句話（本週最重要的事）」。
 - 區塊 key 照舊（Apps Script 照訂閱者勾選組信），title 改成本週版：
-  takeaways「本週要記住的 3 件事」：一週裡最重要的 3 件事，選法與寫法照第 3.4 節（三件不同的事；每件是事實＋所以呢；寫這一週下來的結果，不是重貼某一天的句子）。
+  takeaways「本週重點」：一週裡最重要的 3 件事，選法與寫法照第 3.4 節（三件不同的事；每件是事實＋所以呢；寫這一週下來的結果，不是重貼某一天的句子）。
   markets「本週市場」：執行 DATA_OFFLINE=1 node tool/markets_table.js --week，輸出原封不動放進 markets.html（欄位是最新、比一週前、比一年前）。
   macro／tw／ai：各 0–3 則，挑本週最重要、到今天仍值得看的（沒有就照第 3 節寫「這週這個主題沒有夠重要的新消息」那一行，把「今天」換成「這週」）。平日的 sources.json 欄位（event、published、tier、why）照抄那一則原本的值。可以沿用平日那一則的網址；摘要改寫成一週的角度（發生什麼、後來怎樣），提到後續發展時要 WebSearch＋WebFetch 確認。
   podcasts「本週值得補聽」：3–5 集，從本週各期的 podcasts 挑。

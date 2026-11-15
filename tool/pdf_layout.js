@@ -1,5 +1,5 @@
 // PDF 專用版型（tool/build_pdf.js 用）。以前 PDF 只是把 Email 印成手機尺寸；現在從 sections.json 重新排：
-//   第 1 頁（首頁）：今日主題、今天要記住的 3 件事、市場數字（漲跌長條＋每列資料日）。中文版剛好一頁；
+//   第 1 頁（首頁）：今日主題、今日重點（三件事）、市場數字（漲跌長條＋每列資料日）。中文版剛好一頁；
 //     英文較長時市場表會接到下一頁，所以首頁後面不強制換頁（強制換頁會多出一張幾乎空白的頁）
 //   內頁：各區塊。每則＝標題、摘要、「對你的影響」、來源列（類型・來源・發布日・來源等級）；
 //         同一事件的 Podcast 併在那則新聞下面當「延伸收聽」，不再另外佔一則（需要 sources.json 的 event）
@@ -244,7 +244,7 @@ function render(j, opts) {
     + '<div class="kick">' + (weekly ? L.themeWeek : L.theme) + '</div><h1>' + headline + '</h1>'
     + (sum.headline && sum.headline !== headline && !L.unverRe.test(sum.headline) ? '<div class="deck">' + esc(sum.headline) + '</div>' : '')
     + '<div class="metaL">' + L.meta(count, minutes) + '</div>'
-    + (tk.items.length ? '<div class="take"><div class="h">' + esc((S.takeaways || {}).title || '') + '</div>'
+    + (tk.items.length ? '<div class="take"><div class="h">' + esc(String((S.takeaways || {}).title || '').replace('今天要記住的 3 件事', '今日重點').replace('本週要記住的 3 件事', '本週重點')) + '</div>'
       + tk.items.map(t => '<div class="t"><div class="n">' + t.n + '</div><div class="x">' + t.text + (t.url ? '　<a class="s" href="' + t.url + '">' + L.src + ' ↗ ' + host(t.url) + '</a>' : '') + '</div></div>').join('')
       + tk.notes.map(n => '<div class="note">' + n + '</div>').join('') + '</div>' : '<div class="raw">' + ((S.takeaways || {}).html || '') + '</div>')
     + (S.markets ? '<div class="sec" data-t="' + esc(S.markets.title || '') + '" style="margin-top:11pt"><i>' + (lang === 'en' ? 'DATA' : '數字') + '</i><b>' + esc(S.markets.title || '') + '</b></div>' + (mk ? marketsBlock(mk, L, j.date) : '<div class="raw">' + S.markets.html + '</div>') : '')

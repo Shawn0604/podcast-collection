@@ -75,7 +75,7 @@ const viewId = token => require('crypto').createHash('sha256').update('view:' + 
 // 放在信件最前面、看不見；後面補空白字元，避免預覽接著顯示刊頭的文字。
 function preheader(S) {
   const t = String((S.takeaways && S.takeaways.html) || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
-    .replace(/來源 →|Source →/g, '').replace(/今天要記住的 3 件事|3 things to know today/, '').replace(/(^|\s)[1-3](\s|　)+/g, ' ').replace(/\s+/g, ' ').trim();
+    .replace(/來源 →|Source →/g, '').replace(/(今天|本週)要記住的 3 件事|今日重點|本週重點|3 things to know today/, '').replace(/(^|\s)[1-3](\s|　)+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!t) return '';
   return '<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#ffffff;opacity:0">'
     + esc(t.slice(0, 120)) + '&#847;&zwnj;&nbsp;'.repeat(60) + '</div>';

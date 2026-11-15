@@ -1,4 +1,4 @@
-// Threads：每期自動發一則貼文（今天要記住的 3 件事＋當期連結），由 tool/send_mail.js 在亞洲時段的正式寄送時呼叫。
+// Threads：每期自動發一則貼文（今日重點，週日是本週重點＋當期連結），由 tool/send_mail.js 在亞洲時段的正式寄送時呼叫。
 // - 只發中文版（一個帳號一種語言）。貼文標記為 AI 生成內容（is_made_with_ai），和「關於」頁的說明一致。
 // - 不會重複貼：發之前先讀帳號最近的貼文，今天這期貼過就跳過。
 // - 權杖：Threads 的長期權杖 60 天到期，但到期前可以更新。.github/workflows/threads.yml 每週更新一次，
@@ -25,13 +25,13 @@ function headOf(date) {
   return MARK + '｜' + Number(date.slice(5, 7)) + '/' + Number(date.slice(8, 10)) + '（' + WD[dow] + '）';
 }
 
-// issue：{ date, subject, takeaways: ['1. …', 'https://…', …], label }
+// issue：{ date, subject, takeaways: ['1. …', 'https://…', …] }
 // 回傳 { text, link }。超過 500 字時，先把每件事縮成「；」前面那一句，還是太長就從最後一件開始拿掉
 function threadsPost(issue) {
   const d = issue.date, link = SITE + '/issues/' + d + '/';
   const title = String(issue.subject || '').replace(/^📬\s*/, '').replace(/^(本週精選\s*)?\d{1,2}\/\d{1,2}\s*[｜|]\s*/, '');
   let items = (issue.takeaways || []).map(t => String(t).replace(/\s*https?:\/\/\S+/g, '').replace(/^\d+\.\s*/, '').trim()).filter(Boolean).slice(0, 3);
-  const build = list => headOf(d) + '\n' + (title ? title + '\n' : '') + '\n' + (issue.label || '今天要記住的 3 件事') + '\n'
+  const build = list => headOf(d) + '\n' + (title ? title + '\n' : '') + '\n' + (/本週精選/.test(String(issue.subject || '')) ? '本週重點' : '今日重點') + '\n'
     + list.map((t, i) => (i + 1) + '. ' + t).join('\n') + '\n\n閱讀全文：' + link;
   if (len(build(items)) > LIMIT) items = items.map(t => t.split('；')[0].replace(/[。，]$/, ''));
   while (items.length > 1 && len(build(items)) > LIMIT) items.pop();
@@ -108,8 +108,7 @@ async function postIssue(issue, opts) {
 
 // sections.json → issue
 function issueOf(j) {
-  return { date: j.date, subject: j.subject, takeaways: String((j.text && j.text.takeaways) || '').split('\n'),
-    label: ((j.sections || {}).takeaways || {}).title || '' };
+  return { date: j.date, subject: j.subject, takeaways: String((j.text && j.text.takeaways) || '').split('\n') };
 }
 
 module.exports = { threadsPost, postIssue, refresh, loadToken, issueOf, headOf, encrypt, decrypt };

@@ -239,7 +239,7 @@ const LMSG = {
     noSub: '你目前沒有訂閱，傳送「訂閱」即可開始接收', badUser: '無法辨識此 LINE 帳號',
     bothAlready: '你已使用 Email 訂閱並綁定此 LINE，每天早上兩邊都會收到', already: '你已經使用 LINE 訂閱',
     back: '歡迎回來！下一期會在早上送達這裡',
-    created: '訂閱完成！週一至週五每天早上，會在這裡收到今天要記住的 3 件事，點「閱讀我的全文」即可閱讀完整內容，也可下載 PDF\n\n目前預設接收「每日精選」全部區塊，如需調整或追蹤 Podcast、YouTube、球隊，請點選單中的「我的設定」',
+    created: '訂閱完成！週一至週五每天早上，會在這裡收到今日重點，點「閱讀我的全文」即可閱讀完整內容，也可下載 PDF\n\n目前預設接收「每日精選」全部區塊，如需調整或追蹤 Podcast、YouTube、球隊，請點選單中的「我的設定」',
     busy: '系統忙碌中，請再試一次', badNum: '號碼不正確', expiredNum: '號碼錯誤或已過期（有效時間 10 分鐘），請回網頁重新取得',
     notFound: '找不到你的訂閱，請先傳送「訂閱」', joined: '訂閱完成！週一至週五每天早上，會在這裡收到每日重點（送達時間依你所在地區，可在設定頁調整）\n\n',
     loggedIn: '網站已完成登入，回到網頁即可看到你的版本\n\n若號碼不是你在網站上取得的，請傳送「設定」確認',
@@ -1099,7 +1099,7 @@ function run(d, canRetry) {
 // 放在信件最前面、看不見；後面補空白字元，避免預覽接著顯示刊頭的文字。
 function preheader(S) {
   const t = String((S.takeaways && S.takeaways.html) || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
-    .replace(/來源 →/g, '').replace(/今天要記住的 3 件事/, '').replace(/(^|\s)[1-3](\s|　)+/g, ' ').replace(/\s+/g, ' ').trim();
+    .replace(/來源 →/g, '').replace(/(今天|本週)要記住的 3 件事|今日重點|本週重點/, '').replace(/(^|\s)[1-3](\s|　)+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!t) return '';
   return '<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#ffffff;opacity:0">'
     + esc(t.slice(0, 120)) + '&#847;&zwnj;&nbsp;'.repeat(60) + '</div>';

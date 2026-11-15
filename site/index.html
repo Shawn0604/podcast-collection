@@ -586,7 +586,7 @@ function renderGroups(menu, keys) {
     const body = '<div class="' + (chip ? 'chips' : 'tiles') + '">' + g.items.map(it => option(it, keys.indexOf(it.key) >= 0, chip)).join('') + '</div>';
     if (g.id === 'core') {
       return '<div class="grp"><div class="grp-h"><b>' + esc(lbl(g)) + '</b><span>' + esc(dsc(g)) + '</span></div>'
-        + '<div class="fixed"><span class="badge">' + L('必收', 'Always') + '</span><div>' + L('<b>今天要記住的 3 件事</b>　每期開頭先整理最重要的三件事', '<b>3 things to know today</b> · every issue opens with the three most important points') + '</div></div>' + body + '</div>';
+        + '<div class="fixed"><span class="badge">' + L('必收', 'Always') + '</span><div>' + L('<b>今日重點</b>　每期開頭先整理最重要的三件事', '<b>3 things to know today</b> · every issue opens with the three most important points') + '</div></div>' + body + '</div>';
     }
     // 其他分類預設收合；已經有勾的就展開
     return '<details class="grp"' + (n ? ' open' : '') + '><summary><div class="grp-h"><b>' + esc(lbl(g)) + '</b><span class="count" data-g="' + g.id + '">' + pickedN(n) + '</span>'
@@ -607,7 +607,7 @@ function catalog(menu) {
 function groupHTML(g) {
   {
     if (g.id === 'core') return '<div class="grp"><div class="grp-h"><b>' + esc(lbl(g)) + '</b><span>' + esc(dsc(g)) + '</span></div>'
-      + '<div class="fixed"><span class="badge">' + L('必收', 'Always') + '</span><div>' + L('<b>今天要記住的 3 件事</b>　每期開頭先整理最重要的三件事', '<b>3 things to know today</b> · every issue opens with the three most important points') + '</div></div>'
+      + '<div class="fixed"><span class="badge">' + L('必收', 'Always') + '</span><div>' + L('<b>今日重點</b>　每期開頭先整理最重要的三件事', '<b>3 things to know today</b> · every issue opens with the three most important points') + '</div></div>'
       + '<div class="tiles">' + g.items.map(it => '<div class="opt ro"><div><b>' + esc(lbl(it)) + '</b><span>' + esc(dsc(it)) + '</span></div><span class="inc">' + L('預設訂閱', 'On by default') + '</span></div>').join('') + '</div></div>';
     const chip = g.id !== 'topic';
     return '<details class="grp"><summary><div class="grp-h"><b>' + esc(lbl(g)) + '</b><span class="count">' + L(g.items.length + ' 個可追蹤', g.items.length + ' to follow') + '</span><span>' + esc(dsc(g)) + '</span></div></summary>'
@@ -725,14 +725,14 @@ const LINEINFO = fetch('/line.json', { cache: 'no-cache' }).then(r => r.ok ? r.j
 const TGINFO = fetch('/telegram.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
 // Telegram 頻道：大家收到同一份（共用版），不照勾選，也不用留任何資料。進出頻道就是訂閱、退訂
 const tgPaneHTML = () => '<div class="linepane dglass" id="tgpane" hidden>'
-  + '<p style="margin:0 0 12px;font-size:15px;line-height:1.6">' + L('加入「早上五分鐘」Telegram 頻道，每天早上收到今天要記住的 3 件事與全文連結；不需留下 Email，退出頻道即可停止接收', 'Join the FiveMinute Daily channel on Telegram: every morning, the three things to know and a link to the full issue. No email needed; leave the channel any time.') + '</p>'
+  + '<p style="margin:0 0 12px;font-size:15px;line-height:1.6">' + L('加入「早上五分鐘」Telegram 頻道，每天早上收到今日重點與全文連結；不需留下 Email，退出頻道即可停止接收', 'Join the FiveMinute Daily channel on Telegram: every morning, the three things to know and a link to the full issue. No email needed; leave the channel any time.') + '</p>'
   + '<a class="btn tg" id="tgjoin" target="_blank" rel="noopener">' + L('加入 Telegram 頻道', 'Join on Telegram') + '</a>'
   + '</div>';
 const SUBSCRIBE = L('免費訂閱', 'Subscribe free');
 // 每種訂閱方式收到什麼：讀者在選之前就知道差別，也知道訂閱後才挑內容
 const MODE_NOTE = {
   email: L('完整內容寄至信箱，訂閱後可自選區塊、追蹤 Podcast 與球隊', 'The full issue in your inbox. After subscribing you can pick your sections and follow podcasts and teams.'),
-  line: L('每天早上透過 LINE 收到 3 件事與全文連結，內容與 Email 相同，訂閱後同樣可自選', 'Every morning on LINE: the 3 things to know and a link to your full issue, same as email. You can pick your sections after subscribing.'),
+  line: L('每天早上透過 LINE 收到今日重點與全文連結，內容與 Email 相同，訂閱後同樣可自選', 'Every morning on LINE: the 3 things to know and a link to your full issue, same as email. You can pick your sections after subscribing.'),
   tg: L('頻道內容所有人相同，無法自選；如需自選內容，請使用 Email 或 LINE', 'Everyone in the channel gets the same daily picks; to choose your own, use email or LINE.'),
 };
 const choiceHTML = (label) => '<div class="seg dglass" id="seg" hidden><button class="on" data-m="email">' + L('Email 訂閱', 'Email') + '</button><button data-m="line" hidden>' + L('LINE 訂閱', 'LINE') + '</button><button data-m="tg" hidden>Telegram</button></div>'
@@ -852,7 +852,7 @@ async function renderHome() {
         + faq('訂閱後如何修改內容？', '點右上角「登入」：LINE 訂閱者請將畫面上的 6 位數號碼傳給「早上五分鐘」LINE 官方帳號，Email 訂閱者請輸入 Email 並點擊信中連結；登入一次後網站就會記住你，也可以直接點信件最下方的「修改訂閱設定」或 LINE 選單中的「我的設定」')
         + faq('這是投資建議嗎？', '不是，我們僅整理公開資訊，投資決策請自行判斷')
         + faq('如何取消訂閱？', '點信件最下方的「取消訂閱」即可；LINE 訂閱者可傳送「取消」或封鎖官方帳號，Telegram 訂閱者退出頻道即可')
-        + faq('Email、LINE、Telegram 有什麼不同？', 'Email 與 LINE 會依你選擇的內容編排（LINE 傳送 3 件事與你的全文連結），Telegram 為公開頻道，所有人收到相同的每日精選')
+        + faq('Email、LINE、Telegram 有什麼不同？', 'Email 與 LINE 會依你選擇的內容編排（LINE 傳送今日重點與你的全文連結），Telegram 為公開頻道，所有人收到相同的每日精選')
         + faq('有英文版嗎？', '有，英文版名為 <a href="/en/" lang="en">FiveMinute Daily</a>，內容與中文版同步翻譯，適合不閱讀中文的讀者；點右上角「EN」即可切換'))
     + '</div></div></section>' + FOOT;
 
@@ -890,7 +890,7 @@ async function fillToday() {
     + '<h3>' + esc(title) + '</h3>'
     + (s.headline ? '<p class="head">' + esc(s.headline) + '</p>' : '')
     + '<ol class="tk">' + (s.takeaways || []).slice(0, 3).map(x => '<li><span>' + esc(String(x).replace(/。\s*$/, '')) + '</span></li>').join('') + '</ol>'
-    + '<div class="more"><span>' + L('今天要記住的 3 件事', '3 things to know today') + '</span><a href="' + U.issue(esc(s.date)) + '">' + L('閱讀全文 →', 'Full issue →') + '</a></div></div>';
+    + '<div class="more"><span>' + L('今日重點', '3 things to know today') + '</span><a href="' + U.issue(esc(s.date)) + '">' + L('閱讀全文 →', 'Full issue →') + '</a></div></div>';
 }
 function faq(qs, a) { return '<details><summary>' + qs + '</summary><p>' + a + '</p></details>'; }
 
@@ -1073,7 +1073,7 @@ async function lineCard(st) {
       'On a computer: add <b>' + esc(info.basicId) + '</b> as a friend in LINE on your phone and send "' + esc(msgText) + '". Then <a href="" onclick="location.reload();return false">refresh this page</a>.') + '</p></div>';
   const done = '<div class="msg ok" style="display:block;text-align:left;margin-top:14px">' + L('已綁定 LINE，每天早上會在 LINE 收到本期重點，可直接閱讀全文或下載 PDF', 'LINE is linked. Every morning you get the key points on LINE, with the full issue and a PDF.') + '</div>';
   box.innerHTML = '<div class="glass picker rise d2" style="margin-top:16px">'
-    + '<label class="opt' + (st.line ? ' on' : '') + '"><div><b>' + L('LINE 通知', 'LINE notifications') + '</b><span>' + L('每天早上同步在 LINE 收到 3 件事，全文內容與 Email 相同，也可下載 PDF 分享給家人', 'Also get the 3 things to know on LINE every morning; the full issue is the same as your email, and you can download a PDF.') + '</span></div>'
+    + '<label class="opt' + (st.line ? ' on' : '') + '"><div><b>' + L('LINE 通知', 'LINE notifications') + '</b><span>' + L('每天早上同步在 LINE 收到今日重點，全文內容與 Email 相同，也可下載 PDF 分享給家人', 'Also get the 3 things to know on LINE every morning; the full issue is the same as your email, and you can download a PDF.') + '</span></div>'
     + '<input type="checkbox" class="sw" id="lineon"' + (st.line ? ' checked' : '') + '></label>'
     + '<div id="linebox">' + (st.line ? done : '') + '</div></div>';
   const cb = document.getElementById('lineon'), lb = document.getElementById('linebox');
@@ -1237,7 +1237,7 @@ async function showMine(d, v) {
   else view.innerHTML = '<div class="narrow" style="padding-top:28px"><div class="glass" style="padding:22px"><div class="sk"></div><div class="sk"></div><div class="sk" style="width:60%"></div></div></div>';
   const r = await api({ api: 'myIssue', v, d });
   // 這一期沒有他的版本（例如訂閱前的舊期數），或存的是另一個語言的版本：顯示共用版
-  const otherLang = r.ok && r.html && (EN ? /今天要記住的 3 件事/.test(r.html) : /3 things to know today/.test(r.html));
+  const otherLang = r.ok && r.html && (EN ? /(今天|本週)要記住的 3 件事|今日重點|本週重點/.test(r.html) : /3 things to know today/.test(r.html));
   if (!r.ok || !r.html || otherLang) { if (!base) showIssue(d); return; }
   if (!base) renderIssue(NAME + ' ' + d, r.html, null);
   else if (!personalize(document.querySelector('.paper'), r.html)) document.querySelector('.paper').innerHTML = r.html;
@@ -1360,9 +1360,9 @@ function renderMethod() {
       ['沒有則數目標', '我們不追求新聞數量；多數日子是 5 到 9 則，最多 12 則。某個主題當天沒有夠重要的消息，該區塊只會寫一行說明，不以次要新聞填滿'],
       ['每則都要通過四個條件', '新：過去 24 小時內發生，或舊事件出現新進展<br>重要：會改變利率、匯率、股價、政策或產業方向，或影響許多讀者<br>有增量：寫得出為什麼發生、為什麼重要，而不只是發生了什麼<br>可信：通過下方的來源查證<br><br>任何一項不符合就不收錄'],
       ['同一事件只寫一次', '同一件事不論有多少媒體報導，只收錄一則；若有 Podcast 把這件事講得更清楚，會列在該則新聞下方作為延伸收聽，不另佔一則'],
-      ['來源查證', '優先採用一手來源（官方數據、公司公告、當事人原話），其次是原始報導的媒體；只找得到轉述時，會寫明「據某媒體報導」並指出原始媒體。標題與「今天要記住的 3 件事」中的數字，必須有一手來源或兩個獨立來源'],
+      ['來源查證', '優先採用一手來源（官方數據、公司公告、當事人原話），其次是原始報導的媒體；只找得到轉述時，會寫明「據某媒體報導」並指出原始媒體。標題與「今日重點」中的數字，必須有一手來源或兩個獨立來源'],
       ['事實、報導與推論分開寫', '直接陳述的是已查證的事實；寫「據某媒體報導」的是尚未獲官方證實的報導；寫「可能」「某機構認為」的是推論。無法查證的說法一律不收錄'],
-      ['今天要記住的 3 件事', '不是從清單中挑三則新聞，而是依影響程度、影響多少讀者、一週後是否仍然重要來排序，每件事都寫出事實與它為什麼重要'],
+      ['今日重點', '每期開頭的三件事，不是從清單中挑三則新聞，而是依影響程度、影響多少讀者、一週後是否仍然重要來排序，每件事都寫出事實與它為什麼重要'],
       ['更正', '摘要由 AI 撰寫，仍可能出錯；發現前幾期有誤時，會在下一期開頭刊登更正並附上來源。如發現錯誤，歡迎來信 ' + MAILTO]])) + FOOT;
 }
 function renderPrivacy() {

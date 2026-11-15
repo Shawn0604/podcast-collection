@@ -9,7 +9,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else 'richmenu.png'
 EN = len(sys.argv) > 2 and sys.argv[2] == 'en'
 S = {
     'today': 'Today' if EN else '今日內容',
-    'today1': '3 things · full issue · PDF' if EN else '3 件事・全文・PDF 下載',
+    'today1': '3 things · full issue · PDF' if EN else '重點・全文・PDF 下載',
     'today2': 'Every weekday morning' if EN else '週一至週五每天早上更新',
     'go': 'Open →' if EN else '立即閱讀 →',
     'small': [('Past issues', 'Every issue so far'), ('Share', 'Send to friends'), ('My settings', 'Picks, language, stop'), ('How to use', 'Commands and help')] if EN

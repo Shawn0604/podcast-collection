@@ -1,4 +1,4 @@
-// Telegram 頻道：每天一則貼文（今天要記住的 3 件事＋「看全文」「下載 PDF」按鈕），由 tool/send_mail.js 呼叫。
+// Telegram 頻道：每天一則貼文（今日重點，週日是本週重點＋「看全文」「下載 PDF」按鈕），由 tool/send_mail.js 呼叫。
 // - 兩個公開頻道：英文頻道（TELEGRAM_CHANNEL）貼英文版、中文頻道（TELEGRAM_CHANNEL_ZH）貼中文版。大家看到同一則，所以連到共用的網頁版（不是個人版）。
 // - 讀者自己加入、退出頻道，不用管理名單，也不經過 Apps Script。
 // - 不會重複貼：貼完把那則置頂；下次執行（09:30 備援、重跑）先看置頂的是不是今天這期，是就跳過。
@@ -28,7 +28,7 @@ function telegramPost(issue) {
     : MARK.zh + '｜' + Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)) + '（' + WD[dow] + '）';
   const text = '<b>' + esc(head) + '</b>\n'
     + (title ? esc(title) + '\n' : '')
-    + '\n<b>' + (en ? '3 things to know today' : '今天要記住的 3 件事') + '</b>\n'
+    + '\n<b>' + (en ? '3 things to know today' : /本週精選/.test(String(issue.subject || '')) ? '本週重點' : '今日重點') + '</b>\n'
     + items.map((t, i) => (i + 1) + '. ' + esc(t)).join('\n');
   return {
     text,
