@@ -164,10 +164,16 @@
   .gsi { max-width:520px; margin:14px 0 0; }
   .glass .gsi { max-width:none; }
   .gsi[hidden] { display:none; }
-  .gsi .or { display:flex; align-items:center; gap:12px; margin:0 0 12px; font-size:13px; opacity:.7; }
-  .gsi .or::before, .gsi .or::after { content:''; flex:1; height:1px; background:currentColor; opacity:.35; }
-  .gsi .gbtn { display:flex; justify-content:center; min-height:44px; color-scheme:light; }
-  .gsi small { display:block; margin-top:8px; font-size:13px; line-height:1.5; opacity:.7; text-align:center; }
+  .gsi .or { display:flex; align-items:center; gap:12px; margin:0 0 14px; font-size:13px; opacity:.6; }
+  .gsi .or::before, .gsi .or::after { content:''; flex:1; height:1px; background:currentColor; opacity:.3; }
+  .gsi .gbtn { position:relative; height:52px; border-radius:999px; overflow:hidden; background:#fff; color:#1F1F1F; border:1px solid rgba(15,61,46,.16); box-shadow:0 6px 20px rgba(0,0,0,.14); transition:background .15s; color-scheme:light; }
+  .gsi .gbtn:hover { background:#EAF2EC; }
+  .gsi .gbtn:focus-within { outline:2px solid var(--lime); outline-offset:2px; }
+  .gsi .gface { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:10px; font-weight:700; font-size:15px; pointer-events:none; }
+  .gsi .gface svg { width:20px; height:20px; flex:none; }
+  .gsi .gslot { position:absolute; left:50%; top:50%; opacity:.001; transform-origin:center; }
+  .glass .gsi .gbtn { box-shadow:none; border-color:var(--edge); }
+  .gsi small { display:block; margin-top:10px; font-size:13px; line-height:1.5; opacity:.7; text-align:center; }
   .cta .gsi { margin-left:auto; margin-right:auto; }
   .cta .segnote { margin-left:auto; margin-right:auto; }
   /* 首頁的菜單是「看看有哪些」：不能勾（訂閱後到設定頁勾） */
@@ -755,8 +761,10 @@ const gsiLoad = () => GSI_LOAD || (GSI_LOAD = new Promise((ok, bad) => {
   sc.onerror = () => bad(new Error('gsi'));
   document.head.appendChild(sc);
 }));
+// 看得到的按鈕是自己畫的（和 Email 輸入框同寬、同圓角），Google 官方按鈕透明疊在上面接收點擊，所以登入流程仍是 Google 的
+const G_LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 // id：同一頁可能有兩個（''＝訂閱框、'lg'＝登入頁）。note：按鈕下方的一行說明
-const gsiHTML = (id, note) => '<div class="gsi" id="gsi' + id + '" hidden><div class="or">' + L('或', 'or') + '</div><div class="gbtn" id="gbtn' + id + '"></div>' + (note ? '<small>' + note + '</small>' : '') + '</div>';
+const gsiHTML = (id, note) => '<div class="gsi" id="gsi' + id + '" hidden><div class="or">' + L('或', 'or') + '</div><div class="gbtn"><div class="gface">' + G_LOGO + '<span>' + (id === 'lg' ? L('使用 Google 帳號登入', 'Sign in with Google') : L('使用 Google 帳號訂閱', 'Continue with Google')) + '</span></div><div class="gslot" id="gbtn' + id + '"></div></div>' + (note ? '<small>' + note + '</small>' : '') + '</div>';
 // mode：'subscribe'（沒訂閱就訂閱，已訂閱就登入）或 'login'（只登入）。onDone(token, 回應)。msgEl：錯誤訊息放哪裡
 async function bindGsi(id, mode, onDone, msgEl) {
   const box = document.getElementById('gsi' + id), slot = document.getElementById('gbtn' + id);
@@ -785,12 +793,35 @@ async function bindGsi(id, mode, onDone, msgEl) {
       onDone(r.token, r);
     },
   });
+  // 先不佔位置地放進版面（display:none 量不到大小），等 Google 的按鈕真的畫出來才顯示
   box.hidden = false;
+  box.style.cssText = 'height:0;margin:0;overflow:hidden';
+  // 整組和同一區塊的 Email 輸入框一樣寬；Google 的按鈕最寬 400px、高 40px，放大到蓋滿自己畫的那一顆
+  const cap = box.parentElement.querySelector('.capture');
+  const fit = () => {
+    const capW = Math.round((cap || box).getBoundingClientRect().width) || 320;
+    if (cap) box.style.maxWidth = capW + 'px';
+    const face = slot.parentElement.getBoundingClientRect();
+    slot.style.transform = 'translate(-50%, -50%) scale(' + (face.width / w + .02).toFixed(3) + ', ' + (face.height / 40 + .05).toFixed(3) + ')';
+  };
+  const w = Math.max(220, Math.min(400, Math.round((cap || box).getBoundingClientRect().width) || 320));
+  slot.style.width = w + 'px';
   google.accounts.id.renderButton(slot, {
     type: 'standard', theme: 'outline', size: 'large', shape: 'pill', logo_alignment: 'center',
     text: mode === 'login' ? 'signin_with' : 'continue_with', locale: L('zh-TW', 'en'),
-    width: Math.max(220, Math.min(360, Math.round(box.getBoundingClientRect().width) || 320)),
+    width: w,
   });
+  // Google 的按鈕畫不出來（被外掛擋掉等）時容器沒有大小：整組維持隱藏，讀者照舊輸入 Email
+  let tries = 0;
+  const ready = setInterval(() => {
+    const f = slot.firstElementChild; // Google 畫的容器（裡面是 iframe，或 iframe 載入前的替代按鈕）
+    if (f && f.offsetWidth > 100 && f.offsetHeight > 20) {
+      clearInterval(ready);
+      box.style.cssText = '';
+      fit();
+      window.addEventListener('resize', fit);
+    } else if (++tries > 40 || !document.body.contains(slot)) { clearInterval(ready); box.hidden = true; }
+  }, 200);
 }
 // 訂閱框用：訂閱完成（或本來就訂閱了）之後去哪裡
 function gsiSubscribed(token, r) {

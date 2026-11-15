@@ -28,7 +28,7 @@
 
 ## 怎麼運作
 
-1. 網站載入 Google Identity Services（`accounts.google.com/gsi/client`），用 `/google.json` 的用戶端 ID 畫出按鈕。
+1. 網站載入 Google Identity Services（`accounts.google.com/gsi/client`），用 `/google.json` 的用戶端 ID 畫出按鈕。畫面上看到的白色按鈕是網站自己畫的（和 Email 輸入框同寬、同圓角，樣式在 `site/index.html` 的 `.gsi`）；Google 官方按鈕透明疊在上面接收點擊（`bindGsi` 的 `fit()` 負責蓋滿），所以登入流程仍由 Google 的按鈕觸發。Google 的按鈕沒畫出來時整組不顯示。
 2. 讀者選帳號後，Google 給網頁一張 ID token。
 3. 網頁呼叫 Apps Script 的 [`googleAuth`](api.md)，Apps Script 向 Google 查驗這張 token：是發給我們的（`aud` 等於指令碼屬性 `GOOGLE_CLIENT_ID`）、信箱已驗證、未過期。
 4. 通過就回傳 token，網站記下來（和 Email 連結、LINE 登入相同的機制）。
