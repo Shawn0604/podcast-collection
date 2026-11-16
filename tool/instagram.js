@@ -1,0 +1,93 @@
+// Instagram：每期自動發一則圖片貼文（社群圖卡＋今日重點），由 tool/send_mail.js 在亞洲時段的正式寄送時呼叫。
+// - 沿用 Facebook 粉專的權杖（tool/facebook.js 的 setup）：Instagram 專業帳號連結到粉專後，粉專權杖就能發到那個 Instagram 帳號，
+//   而且沒有到期日，不用定期更新。setup 時權杖要多兩個權限：instagram_basic、instagram_content_publish。
+//   setup 會把 Instagram 帳號的編號存進 state/facebook_token.enc；沒有這個編號就表示還沒設定，不發也不報錯。
+// - Instagram 一定要有圖，而且只收 JPEG：用 /issues/日期/social.jpg（tool/social_card.js 部署時從 social.png 轉）。沒有圖這一期就不發。
+// - 說明文字裡的網址不能點，所以不放單期連結，請讀者到個人檔案的連結（設成 https://fiveminute.today/?src=instagram）。
+// - 只發中文版。不會重複貼：發之前先讀最近的貼文，今天這期貼過就跳過。
+// 見 docs/instagram.md。手動：node tool/instagram.js preview [issues/日期]｜post [issues/日期]｜check
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const th = require('./threads');
+const fb = require('./facebook');
+
+const GRAPH = 'https://graph.facebook.com/v27.0';
+const TAGS = '#早上五分鐘 #財經新聞 #美股 #台股 #AI #投資理財';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function call(method, url, params) {
+  const body = new URLSearchParams(params);
+  const res = method === 'GET' ? await fetch(url + '?' + body) : await fetch(url, { method: 'POST', body });
+  let j = null;
+  try { j = await res.json(); } catch (e) { /* 不是 JSON */ }
+  if (!res.ok || !j || j.error) throw new Error('Instagram ' + new URL(url).pathname + ' ' + res.status + ' ' + ((j && j.error && j.error.message) || ''));
+  return j;
+}
+
+// 回傳 { token, id, username }；還沒設定（沒有粉專權杖，或 setup 時沒有連結 Instagram）就回傳 null
+function loadAccount(env, file) {
+  const page = fb.loadPage(env, file);
+  return page && page.ig && page.ig.id ? { token: page.token, id: page.ig.id, username: page.ig.username || '' } : null;
+}
+
+// 說明文字：和 Threads、Facebook 同一段重點，結尾改成請讀者到個人檔案（說明文字的網址不能點）＋主題標籤
+function caption(issue) {
+  const text = th.threadsPost(issue, 'instagram').text.replace(/\n\n閱讀全文：[\s\S]*$/, '');
+  return text + '\n\n完整內容與免費訂閱：個人檔案的連結（fiveminute.today）\n\n' + TAGS;
+}
+
+// 這一期的 JPEG 圖卡網址；沒有就回傳 ''
+function imageOf(date, tries, gap) { return th.socialImage(date, tries, gap, 'social.jpg'); }
+
+// 回傳 'posted' | 'skipped'（今天這期已貼過）| 'no-image'（沒有圖卡，Instagram 不能發純文字）
+async function postIssue(issue, acct, image) {
+  const head = th.headOf(issue.date);
+  const recent = await call('GET', GRAPH + '/' + acct.id + '/media', { fields: 'caption,timestamp', limit: '10', access_token: acct.token });
+  if ((recent.data || []).some(p => String(p.caption || '').indexOf(head) === 0)) return 'skipped';
+  if (!image) return 'no-image';
+  // 兩步：先建立容器（Instagram 去抓圖），容器好了再發布
+  const box = await call('POST', GRAPH + '/' + acct.id + '/media', { image_url: image, caption: caption(issue), access_token: acct.token });
+  for (let i = 0; i < 10; i++) {
+    const s = await call('GET', GRAPH + '/' + box.id, { fields: 'status_code', access_token: acct.token });
+    if (s.status_code === 'FINISHED') break;
+    if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new Error('Instagram 處理圖片失敗（' + s.status_code + '）');
+    await sleep(module.exports.WAIT);
+  }
+  await call('POST', GRAPH + '/' + acct.id + '/media_publish', { creation_id: box.id, access_token: acct.token });
+  return 'posted';
+}
+
+module.exports = { loadAccount, caption, imageOf, postIssue, WAIT: 3000 };
+
+if (require.main === module) {
+  (async () => {
+    const [cmd, dirArg] = process.argv.slice(2);
+    const root = path.join(__dirname, '..');
+    if (cmd === 'check') {
+      const acct = loadAccount(process.env);
+      if (!acct) throw new Error('還沒有設定 Instagram：Instagram 帳號要先連結粉專，權杖要有 instagram_basic、instagram_content_publish，再跑 facebook 的 setup');
+      const me = await call('GET', GRAPH + '/' + acct.id, { fields: 'id,username,media_count', access_token: acct.token });
+      console.log('✓ Instagram 帳號：@' + me.username + '（' + me.id + '），目前 ' + me.media_count + ' 則貼文');
+      try {
+        const q = await call('GET', GRAPH + '/' + acct.id + '/content_publishing_limit', { fields: 'quota_usage,config', access_token: acct.token });
+        const d = (q.data || [])[0] || {};
+        console.log('✓ 發文額度：過去 24 小時用了 ' + d.quota_usage + ' / ' + ((d.config || {}).quota_total || '?') + ' 則');
+      } catch (e) { console.log('✗ 發文額度：' + e.message.slice(0, 160)); }
+      return;
+    }
+    const all = fs.readdirSync(path.join(root, 'issues')).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(path.join(root, 'issues', d, 'sections.json'))).sort();
+    const dir = dirArg || 'issues/' + all[all.length - 1];
+    const issue = th.issueOf(JSON.parse(fs.readFileSync(path.join(root, dir, 'sections.json'), 'utf8')));
+    if (cmd === 'preview') { console.log(caption(issue) + '\n\n（圖片：' + ((await imageOf(issue.date)) || '這一期還沒有 social.jpg') + '）'); return; }
+    if (cmd === 'post') {
+      const acct = loadAccount(process.env);
+      if (!acct) throw new Error('還沒有設定 Instagram，見 docs/instagram.md');
+      const r = await postIssue(issue, acct, await imageOf(issue.date));
+      if (r === 'no-image') throw new Error('這一期沒有 social.jpg，Instagram 不能發純文字');
+      console.log(r === 'skipped' ? 'Instagram 這一期已貼過，跳過' : 'Instagram 已貼出 ' + issue.date);
+      return;
+    }
+    console.error('用法：node tool/instagram.js preview|post [issues/日期] ｜ check'); process.exit(2);
+  })().catch(e => { console.error(e.message); process.exit(1); });
+}

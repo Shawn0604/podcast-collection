@@ -301,6 +301,23 @@ async function threadsPost(j, image) {
   }
 }
 
+// ===== Instagram（tool/instagram.js）=====
+// 沿用 Facebook 粉專的權杖；setup 時沒有連結 Instagram 就不發。一定要有圖（social.jpg），沒有圖這一期就不發並寫進通知。
+async function instagramPost(j) {
+  try {
+    const ig = require('./instagram');
+    const acct = ig.loadAccount(env);
+    if (!acct) { console.log('沒有設定 Instagram，不貼'); return null; }
+    const issue = require('./threads').issueOf(j);
+    const r = await ig.postIssue(issue, acct, await ig.imageOf(issue.date, 4, 15000));
+    console.log(r === 'skipped' ? 'Instagram 今天已貼過，跳過' : r === 'no-image' ? 'Instagram：沒有圖卡，不貼' : 'Instagram 已貼出');
+    return r === 'no-image' ? 'Instagram：這一期沒有圖卡（social.jpg），沒有發' : null;
+  } catch (e) {
+    console.warn('Instagram：' + e.message);
+    return 'Instagram：' + e.message;
+  }
+}
+
 // ===== Facebook 粉絲專頁（tool/facebook.js）=====
 // 和 Threads 一樣：每期發一則，只有中文版、只在正式寄送時。沒有粉專權杖就不發；今天這期貼過就跳過。
 async function facebookPost(j, image) {
@@ -432,7 +449,7 @@ async function main() {
     let image = '';
     try { if (require('./threads').loadToken(env) || require('./facebook').loadPage(env)) image = await require('./threads').socialImage(j.date, 24, 15000); } catch (e) { /* 沒有圖就發純文字 */ }
     console.log(image ? '社群圖卡：' + image : '沒有社群圖卡，發純文字貼文');
-    for (const e of [await threadsPost(j, image), await facebookPost(j, image)]) if (e) errors.push(e);
+    for (const e of [await threadsPost(j, image), await facebookPost(j, image), await instagramPost(j)]) if (e) errors.push(e);
   }
   console.log('寄出 ' + sent + ' 封，LINE ' + lineSent + ' 則');
   await runLog({ date: j.date, mode: 'live' + (WAVE === 'asia' ? '' : '-' + WAVE), total: todo.length, sent, line: lineSent, personalFail, errors });

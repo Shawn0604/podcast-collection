@@ -21,7 +21,7 @@ function loadPage(env, file) {
   if (env.THREADS_KEY && fs.existsSync(file)) {
     try {
       const p = JSON.parse(th.decrypt(JSON.parse(fs.readFileSync(file, 'utf8')), env.THREADS_KEY));
-      if (p && p.token) return { token: p.token, id: p.id || 'me' };
+      if (p && p.token) return { token: p.token, id: p.id || 'me', ig: p.ig || null }; // ig：連結的 Instagram 帳號（tool/instagram.js 用）
     } catch (e) { console.warn('Facebook：state/facebook_token.enc 解不開（THREADS_KEY 換過？），改用 FB_PAGE_TOKEN'); }
   }
   return env.FB_PAGE_TOKEN ? { token: env.FB_PAGE_TOKEN, id: 'me' } : null;
@@ -53,11 +53,20 @@ async function setup(env, file) {
   const page = env.FB_PAGE_ID ? pages.find(p => p.id === env.FB_PAGE_ID) : pages.length === 1 ? pages[0] : null;
   if (!page) throw new Error('找不到要用的粉專，請設定 FB_PAGE_ID。可用的：' + pages.map(p => p.name + '（' + p.id + '）').join('、'));
   if (page.tasks && !page.tasks.includes('CREATE_CONTENT')) throw new Error('這個帳號在粉專「' + page.name + '」沒有發文權限');
-  const box = th.encrypt(JSON.stringify({ token: page.access_token, id: page.id, name: page.name }), env.THREADS_KEY);
+  // Instagram（選用，tool/instagram.js）：權杖有 instagram_basic、instagram_content_publish，而且粉專連結了 Instagram 專業帳號，就把那個帳號記下來
+  let ig = null;
+  const igMissing = ['instagram_basic', 'instagram_content_publish'].filter(p => !granted.includes(p));
+  if (igMissing.length) console.log('Instagram：權杖沒有 ' + igMissing.join('、') + '，這次不設定 Instagram（只發 Facebook）');
+  else {
+    const r = await call('GET', GRAPH + '/' + page.id, { fields: 'instagram_business_account{id,username}', access_token: page.access_token });
+    ig = r.instagram_business_account ? { id: r.instagram_business_account.id, username: r.instagram_business_account.username || '' } : null;
+    console.log(ig ? 'Instagram：已連結 @' + ig.username + '（' + ig.id + '）' : 'Instagram：粉專還沒有連結 Instagram 專業帳號，這次不設定 Instagram');
+  }
+  const box = th.encrypt(JSON.stringify({ token: page.access_token, id: page.id, name: page.name, ig }), env.THREADS_KEY);
   box.updated = new Date().toISOString();
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(box, null, 2) + '\n');
-  return { id: page.id, name: page.name };
+  return { id: page.id, name: page.name, ig };
 }
 
 // 回傳 'posted' | 'skipped'（今天這期已貼過）
@@ -103,7 +112,7 @@ if (require.main === module) {
       }
       return;
     }
-    if (cmd === 'setup') { const r = await setup(process.env); console.log('Facebook 粉專權杖已存好：' + r.name + '（' + r.id + '）'); return; }
+    if (cmd === 'setup') { const r = await setup(process.env); console.log('Facebook 粉專權杖已存好：' + r.name + '（' + r.id + '）' + (r.ig ? '；Instagram @' + r.ig.username + ' 也設定好了' : '')); return; }
     const all = fs.readdirSync(path.join(root, 'issues')).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(path.join(root, 'issues', d, 'sections.json'))).sort();
     const dir = dirArg || 'issues/' + all[all.length - 1];
     const issue = th.issueOf(JSON.parse(fs.readFileSync(path.join(root, dir, 'sections.json'), 'utf8')));

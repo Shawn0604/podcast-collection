@@ -1,6 +1,7 @@
 // 社群圖卡：每期一張 1080×1350 的圖（Facebook、Threads 貼文用）和一張 1080×1920 的直式圖（TikTok、限時動態用），
 // 由 .github/workflows/site.yml 在部署時執行：node tool/social_card.js _site
 // - 輸出 _site/issues/日期/social.png、social-story.png（最近 3 期；做不成也照常部署，那一期就發純文字貼文）。
+//   另外把 social.png 轉一份 social.jpg：Instagram 的發文接口只收 JPEG（tool/instagram.js）。轉不成就沒有 jpg，那一期 Instagram 不發。
 // - 內容固定六層：刊頭（標誌、名稱、日期）→ 今日重點／本週重點 → 當期標題 → 三件事（事實＋說明）→ 整體觀察 → 標語與網址。
 //   三件事取自 sections.json 的 text.takeaways（分號前是事實、分號後是說明）；整體觀察取自 sections.json 的 observation，沒有就不放。
 // - 三個版型每天輪一個（依日期，三天一循環）：a 深綠滿版、b 淺底報紙、c 上綠下白。
@@ -109,6 +110,17 @@ function cardHtml(data, variant, story) {
     + '<style>' + CSS + '</style></head><body class="' + variant + (story ? ' story' : '') + '"><div class="card">' + inner + '</div>' + fit + '</body></html>';
 }
 
+// PNG 轉 JPEG：依序試 ImageMagick（GitHub 的執行環境有）、Python 的 Pillow（site.yml 做分享圖時裝的）。都沒有就回傳 false
+function toJpg(png, jpg) {
+  const tries = [['convert', [png, '-background', 'white', '-flatten', '-quality', '92', jpg]], ['magick', [png, '-background', 'white', '-flatten', '-quality', '92', jpg]],
+    ['python3', ['-c', 'import sys;from PIL import Image;Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2],"JPEG",quality=92)', png, jpg]],
+    ['python', ['-c', 'import sys;from PIL import Image;Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2],"JPEG",quality=92)', png, jpg]]];
+  for (const [cmd, args] of tries) {
+    try { execFileSync(cmd, args, { stdio: 'ignore', timeout: 30000 }); if (fs.existsSync(jpg) && fs.statSync(jpg).size > 20000) return true; } catch (e) { /* 換下一個 */ }
+  }
+  return false;
+}
+
 function render(html, out, w, h) {
   const tmp = path.join(os.tmpdir(), 'social_' + process.pid + '_' + path.basename(out) + '.html');
   fs.writeFileSync(tmp, html);
@@ -135,8 +147,9 @@ if (require.main === module) {
       fs.mkdirSync(dir, { recursive: true });
       render(cardHtml(data, v, false), path.join(dir, 'social.png'), 1080, 1350);
       render(cardHtml(data, v, true), path.join(dir, 'social-story.png'), 1080, 1920);
+      const jpg = toJpg(path.join(dir, 'social.png'), path.join(dir, 'social.jpg'));
       done++;
-      console.log(d + '：版型 ' + v.toUpperCase() + (data.obs ? '' : '（沒有整體觀察）'));
+      console.log(d + '：版型 ' + v.toUpperCase() + (data.obs ? '' : '（沒有整體觀察）') + (jpg ? '' : '（沒有轉出 social.jpg）'));
     } catch (e) { console.log(d + ' 的社群圖卡沒做成：' + e.message); }
   }
   console.log('做好 ' + done + ' 期的社群圖卡');

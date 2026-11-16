@@ -38,6 +38,8 @@ jobs:
           cp apps-script/Code.gs /tmp/code.js && node --check /tmp/code.js
       - name: Apps Script 流程測試（假的試算表）
         run: node tool/test_code_gs.js
+      - name: Instagram 發文流程測試（假的接口）
+        run: node tool/test_instagram.js
       - name: 文件對線上（唯讀）
         if: github.event_name != 'push'
         run: node tool/check_api.js

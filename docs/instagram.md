@@ -1,0 +1,49 @@
+# Instagram 自動發文
+
+← 回到 [總覽](../README.md)
+
+每期在 Instagram 發一則圖片貼文：社群圖卡加上今日重點。由寄信流程在亞洲時段寄完信之後自動發，和 Threads、Facebook 同一批。只發中文版。
+
+**狀態（2026-11-16）：程式已上線，還沒設定。** 在完成下面「第一次設定」之前不會發，也不會報錯。
+
+## 怎麼運作
+
+- **沿用 Facebook 粉專的權杖**。Instagram 專業帳號連結到粉專之後，粉專權杖就能發到那個 Instagram 帳號。粉專權杖沒有到期日，所以不用定期更新。
+- `tool/facebook.js` 的 `setup` 發現權杖有 `instagram_basic`、`instagram_content_publish`，而且粉專連結了 Instagram，就把那個帳號的編號一起存進 `state/facebook_token.enc`。沒有這個編號＝還沒設定，`tool/instagram.js` 就不發。
+- **一定要有圖，而且只收 JPEG**。`tool/social_card.js` 部署時把 `social.png` 轉一份 `social.jpg`（1080×1350）。沒有圖的那一期不發，並寫進失敗通知（Instagram 不能發純文字）。
+- **說明文字**和 Threads、Facebook 同一段重點，結尾不同：Instagram 說明文字裡的網址不能點，所以不放單期連結，改成「完整內容與免費訂閱：個人檔案的連結」，再加幾個主題標籤。
+- 發文是兩步：先建立容器（Instagram 去抓圖）、等它處理好，再發布。
+- 不會重複發：發之前先讀最近 10 則，今天這期貼過就跳過。
+- 和 Threads、Facebook 共用 Meta 應用程式 FiveMinute Daily。應用程式被限制時三邊會同時失敗，見 [facebook.md](facebook.md) 的「出問題時」。
+
+## 第一次設定
+
+Instagram 帳號是 Threads 用的那一個（@fiveminute.brief）。
+
+1. **Instagram 改成專業帳號**：Instagram App → 設定 → 帳號類型和工具 → 切換為專業帳號（創作者或商家都可以）。
+2. **連結到粉專**：用管理粉專的 Facebook 帳號開粉專「早上五分鐘」→ 設定 → 已連結的帳號 → Instagram → 連結帳號，登入 @fiveminute.brief。
+3. **應用程式加權限**：[Meta for Developers](https://developers.facebook.com/apps/) → FiveMinute Daily → 使用案例 → 新增 Instagram 的使用案例（選「透過 Facebook 登入設定 API」那一種），加入 `instagram_basic`、`instagram_content_publish`。
+4. **產生新的用戶權杖**：工具 → 圖形 API 測試工具，應用程式選 FiveMinute Daily，權限勾 `pages_show_list`、`pages_manage_posts`、`pages_read_engagement`、`instagram_basic`、`instagram_content_publish`，按「產生存取權杖」，授權畫面要勾選粉專和 Instagram 帳號。
+5. **更新 secret**：GitHub repo → Settings → Secrets → `FB_USER_TOKEN` 換成剛才的權杖（`FB_APP_ID`、`FB_APP_SECRET` 要還在）。
+6. **重跑設定**：Actions → facebook → Run workflow，`action` 選 `setup`。紀錄出現「Instagram：已連結 @fiveminute.brief」就完成了。Facebook 的權杖會一起換成新的，不影響發文。
+7. **個人檔案的連結**：Instagram 個人檔案的網站填 `https://fiveminute.today/?src=instagram`，後台的「訂閱來源」才分得出是從 Instagram 來的（見 [growth.md](growth.md)）。
+
+還沒確認的一點：應用程式在上線模式、沒有送審的情況下，`instagram_content_publish` 能不能對自己的帳號發文。Facebook 粉專是可以的；Instagram 要等第 6 步之後實際發一則才知道。
+
+## 手動操作
+
+Actions → **facebook** → Run workflow：
+
+| `action` | 做什麼 |
+|---|---|
+| `ig-check` | 唯讀：顯示連結的 Instagram 帳號、貼文數、過去 24 小時的發文額度 |
+| `ig-preview` | 只印出說明文字和圖片網址，不發 |
+| `ig-post` | 補發一期（`issue` 填 `issues/日期`；貼過會跳過） |
+
+本機：`node tool/instagram.js preview|post [issues/日期]`、`node tool/instagram.js check`。
+
+## 驗證狀態
+
+- **已驗證**（本機，假的接口，`node tool/test_instagram.js`）：說明文字的形狀；讀最近貼文、建容器、等處理、發布的順序；貼過就跳過；沒有圖不發；容器失敗不發布；`setup` 在有權限且有連結時存下帳號、沒有權限或沒有連結時維持只發 Facebook。
+- **已驗證**（本機）：PNG 轉 JPEG 的指令。
+- **尚未驗證**：線上任何一步（還沒設定）；部署環境實際轉出 `social.jpg`。

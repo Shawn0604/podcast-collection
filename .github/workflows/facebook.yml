@@ -1,4 +1,4 @@
-# Facebook 粉絲專頁：第一次設定權杖，或手動補貼一期。
+# Facebook 粉絲專頁與 Instagram：第一次設定權杖，或手動補貼一期。Instagram 沿用粉專的權杖（docs/instagram.md）。
 # 平常不用跑：每天的 mail Action 會自動貼當天那一期。見 docs/facebook.md。
 # - action=setup：把 FB_USER_TOKEN（短期用戶權杖）換成不會到期的粉專權杖，加密後存到 state/facebook_token.enc 並推上 main。
 # - action=post：補貼一期（那一期貼過就跳過）。action=preview：只印出貼文內容，不發。
@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'setup＝第一次設定權杖；post＝補貼一期；preview＝只看貼文內容；check＝檢查權杖的權限（不發文）'
+        description: 'setup＝第一次設定權杖（含 Instagram）；post＝補貼一期；preview＝只看貼文內容；check＝檢查權杖的權限（不發文）；ig-＊ 是 Instagram 的同一個動作'
         type: choice
-        options: [preview, post, setup, check]
+        options: [preview, post, setup, check, ig-preview, ig-post, ig-check]
         default: preview
       issue:
         description: '期數資料夾（例如 issues/2026-11-15），空白＝最新一期'
@@ -60,4 +60,8 @@ jobs:
         env:
           FB_APP_ID: ${{ secrets.FB_APP_ID }}
           FB_APP_SECRET: ${{ secrets.FB_APP_SECRET }}
-        run: node tool/facebook.js "$ACTION" $ISSUE
+        run: |
+          case "$ACTION" in
+            ig-*) node tool/instagram.js "${ACTION#ig-}" $ISSUE ;;
+            *) node tool/facebook.js "$ACTION" $ISSUE ;;
+          esac

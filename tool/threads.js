@@ -91,12 +91,13 @@ async function refresh(env, file) {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // 這一期的社群圖卡網址；網站還沒部署好就等一下（每 gap 毫秒看一次，最多 tries 次）。等不到回傳空字串，改發純文字
-async function socialImage(date, tries, gap) {
-  const url = SITE + '/issues/' + date + '/social.png';
+// name：預設 social.png；Instagram 只收 JPEG，用 social.jpg
+async function socialImage(date, tries, gap, name) {
+  const url = SITE + '/issues/' + date + '/' + (name || 'social.png');
   for (let i = 0; i < (tries || 1); i++) {
     try {
       const r = await fetch(url, { method: 'HEAD' });
-      if (r.ok && /image\/png/.test(r.headers.get('content-type') || '')) return url;
+      if (r.ok && /image\/(png|jpeg)/.test(r.headers.get('content-type') || '')) return url;
     } catch (e) { /* 再試 */ }
     if (i < (tries || 1) - 1) await sleep(gap || 15000);
   }

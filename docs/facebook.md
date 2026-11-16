@@ -51,6 +51,8 @@ API 的網址與參數依 Meta 官方文件（2026-11-15 讀的版本）：[粉�
 5. 把應用程式切到**上線模式**（應用程式主控板上方的開關；需要先填隱私政策網址 `https://fiveminute.today/privacy/`）。開發模式發的貼文只有應用程式的角色用戶看得到。
 6. Actions → facebook → Run workflow，`action` 選 `post`，再用沒登入的瀏覽器打開粉專確認看得到。
 
+同一次 `setup` 也會設定 Instagram（權杖有 Instagram 權限、粉專有連結 Instagram 專業帳號時），見 [instagram.md](instagram.md)。
+
 ## 手動操作
 
 ```bash
