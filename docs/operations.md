@@ -78,6 +78,7 @@
 | GitHub Actions 整個掛掉 | 什麼都不會跑 | 看 https://www.githubstatus.com ；恢復後手動 Run workflow 補寄 |
 | 網站部署成功但正式網址沒更新 | 曾發生過一次（Cloudflare 的問題） | site.yml 最後一步會列出最近部署；再部署一次通常就好 |
 | 分享圖或 PDF 做不出來 | 跳過，網站照常部署 | 那一期用預設分享圖、沒有「下載 PDF」按鈕 |
+| Threads 和 Facebook 同時發不出去，錯誤是 `API access blocked` | 信照常寄，錯誤寫進失敗通知 | Meta 應用程式被限制（2026-11-16 發生過：管理員帳號沒驗證）。照 [facebook.md](facebook.md) 的「出問題時」處理，恢復後手動補發 |
 | 社群圖卡做不出來，或網站 6 分鐘內沒部署好 | Threads、Facebook 改發純文字貼文加連結預覽 | 貼文沒有圖；mail Action 紀錄寫「沒有社群圖卡，發純文字貼文」 |
 | Threads 或 Facebook 的圖片貼文被拒絕 | 同一次執行改發純文字貼文 | 失敗通知寫「圖片貼文發不出去，已改發純文字」，原因在 mail Action 紀錄 |
 | Threads 權杖過期（每週更新連續失敗約 7 週） | 發不出去，信照常寄 | 失敗通知寫 Threads 的錯誤；照 [threads.md](threads.md)「第一次設定」第 4 步重新取得權杖，更新 secret `THREADS_TOKEN` 並刪掉 `state/threads_token.enc` |

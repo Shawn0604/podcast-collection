@@ -58,6 +58,12 @@ THREADS_TOKEN=… THREADS_KEY=… node tool/threads.js refresh
 
 或在 GitHub：Actions → threads → Run workflow，`action` 選 `preview`、`post` 或 `refresh`。
 
+## 出問題時
+
+失敗通知寫 `Threads /v1.0/me 400 API access blocked` 時，被擋的通常是 Meta 應用程式本身，不是 Threads 的權杖；Facebook 會同時失敗。2026-11-16 發生過一次，原因是應用程式的管理員帳號沒有完成驗證。判斷方法與排除步驟寫在 [facebook.md](facebook.md) 的「出問題時」。
+
+2026-11-16 解除後手動補發當天那一期，是第一則圖片貼文，成功。
+
 ## 驗證狀態
 
 - **已驗證**（本機，假的 fetch）：加解密、權杖讀取順序、500 字上限、發文流程的參數與重試、已貼過就跳過、更新後的檔案不含明文。

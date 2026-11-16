@@ -60,9 +60,34 @@ node tool/facebook.js post issues/2026-11-15      # 發某一期（貼過就跳�
 
 或在 GitHub：Actions → facebook → Run workflow。
 
+## 出問題時：「API access blocked」
+
+Threads 和 Facebook 共用一個 Meta 應用程式（FiveMinute Daily，編號 1152968634350389），所以應用程式被限制時**兩邊會同時失敗**。寄信、Telegram、網站不受影響；發文失敗只會出現在失敗通知裡。
+
+### 2026-11-16 發生過一次
+
+| | |
+|---|---|
+| 現象 | 第一次全自動發文，失敗通知寫 `Threads /v1.0/me 400 API access blocked` 和 `Facebook …/published_posts 400 … permission(s) must be granted before impersonating a user's page` |
+| 怎麼判斷不是權杖的問題 | Actions → facebook → `action` 選 `check`：連用應用程式自己的編號與密鑰查 `/debug_token` 都回 `API access blocked`。這一步不經過粉專或 Threads 的權杖，所以被擋的是應用程式本身 |
+| 原因 | Meta 開發者後台的應用程式主控板上方有紅色橫幅：「API 存取權限遭到限制：請先確保此應用程式的所有管理員都已確認自己的開發人員入口網站帳號」。應用程式唯一的管理員是 Facebook 帳號 Tsai Shawn（`fiveminute.brief` 只是 Threads 測試人員，不算管理員），那個帳號還沒完成驗證。11/15 手動發文成功，是因為限制是之後才生效 |
+| 怎麼解決 | 用管理員帳號完成帳號驗證（手機號碼、雙重驗證），橫幅消失後 API 就恢復，不用重新設定權杖 |
+| 恢復後 | `check` 顯示權杖類型 PAGE、有效、沒有到期日；手動補發 11/16 那一期，兩邊都是圖片貼文 |
+
+### 再遇到時照這個順序查
+
+1. Actions → **facebook** → Run workflow，`action` 選 `check`（唯讀，不發文）。
+   - `/debug_token` 就回 `API access blocked`：應用程式被限制，往下看第 2 步。
+   - `/debug_token` 正常但顯示權杖無效：是權杖的問題，Facebook 重跑 `setup`，Threads 見 [threads.md](threads.md) 的權杖一節。
+2. 開 https://developers.facebook.com/apps/ → FiveMinute Daily，看主控板最上方的橫幅和左側「必要動作」。清單裡找不到這個應用程式，表示登入的不是管理員那個 Facebook 帳號。
+3. 「應用程式設定」→「應用程式角色」：確認管理員有哪些帳號，**每一個**都要通過驗證。
+4. 管理員帳號的狀態：https://www.facebook.com/accountquality ；手機號碼與雙重驗證在 https://accountscenter.facebook.com/ 。
+5. 恢復後補發當天那一期：Actions → **threads** 和 **facebook** 各跑一次，`action` 選 `post`，`issue` 填 `issues/日期`（貼過會自動跳過）。
+
 ## 驗證狀態
 
 - **已驗證**（本機，假的 fetch）：`setup` 的三步與加密存檔（檔案不含明文）、多個粉專要指定、沒有發文權限會停、權杖讀取順序、發文的參數、已貼過就跳過。
 - **已驗證**（線上，2026-11-15）：`setup` 換到的是粉專權杖、沒有到期日（`check` 顯示類型 PAGE、到期：無）；`post` 發出 11/15 那一期，再跑一次顯示「已貼過，跳過」；應用程式在開發模式時，未登入的瀏覽器看不到這則貼文（粉專顯示「沒有可顯示的貼文」），和官方文件說的一致。
 - **已驗證**（線上，2026-11-15）：應用程式不用送審就能切到上線模式（填好隱私政策網址、資料刪除說明網址、類別、圖示後按發佈）；切換後未登入的瀏覽器看得到貼文與連結預覽圖卡，粉專權杖照常有效，Threads 發文也不受影響。
-- **尚未驗證**：mail Action 每天自動發（第一次是 2026-11-16）。
+- **已驗證**（線上，2026-11-16）：圖片貼文（手動補發 11/16 那一期）。
+- **尚未驗證**：mail Action 每天自動發。2026-11-16 第一次因為應用程式被 Meta 限制而失敗（見上面「出問題時」），已解除；下一次是 2026-11-17。
