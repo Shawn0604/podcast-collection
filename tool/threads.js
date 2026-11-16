@@ -28,8 +28,9 @@ function headOf(date) {
 
 // issue：{ date, subject, takeaways: ['1. …', 'https://…', …] }
 // 回傳 { text, link }。超過 500 字時，先把每件事縮成「；」前面那一句，還是太長就從最後一件開始拿掉
-function threadsPost(issue) {
-  const d = issue.date, link = SITE + '/issues/' + d + '/';
+// src：連結上的來源標記（docs/growth.md）。Facebook 共用這段文字，傳 'facebook'
+function threadsPost(issue, src) {
+  const d = issue.date, link = SITE + '/issues/' + d + '/?src=' + (src || 'threads');
   const title = String(issue.subject || '').replace(/^📬\s*/, '').replace(/^(本週精選\s*)?\d{1,2}\/\d{1,2}\s*[｜|]\s*/, '');
   let items = (issue.takeaways || []).map(t => String(t).replace(/\s*https?:\/\/\S+/g, '').replace(/^\d+\.\s*/, '').trim()).filter(Boolean).slice(0, 3);
   const build = list => headOf(d) + '\n' + (title ? title + '\n' : '') + '\n' + (/本週精選/.test(String(issue.subject || '')) ? '本週重點' : '今日重點') + '\n'

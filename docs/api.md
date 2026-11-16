@@ -127,6 +127,7 @@ curl -sL -H 'Content-Type: text/plain' -d '{"api":"page","t":"000000000000000000
 | `ref` | 否 | 推薦碼 | 朋友的推薦碼 |
 | `lang` | 否 | `en` 或不帶 | 不帶是中文 |
 | `tz` | 否 | 時區 | 例如 `America/New_York`，用來決定寄送時段 |
+| `src` | 否 | `來源:落地頁` | 訂閱來源，網站算好帶上（見 [growth.md](growth.md)）；只在第一次訂閱時寫進 `source` 欄，格式不對就忽略 |
 
 回應：`{ ok, msg }`。新信箱建立 `pending` 並寄確認信；**已訂閱的信箱回應完全一樣**（不透露有沒有訂閱），只是寄的是設定連結。同一信箱 10 分鐘內不重寄。
 
@@ -152,6 +153,7 @@ curl -sL -H 'Content-Type: text/plain' -d '{"api":"page","t":"000000000000000000
 | `ref` | 否 | 推薦碼 | 朋友的推薦碼 |
 | `lang` | 否 | `en` 或不帶 | 不帶是中文 |
 | `tz` | 否 | 時區 | 用來決定寄送時段 |
+| `src` | 否 | `來源:落地頁` | 訂閱來源，網站算好帶上（見 [growth.md](growth.md)）；只在第一次訂閱時寫進 `source` 欄，格式不對就忽略 |
 
 回應：成功 `{ ok, token }`，另有 `joined: true`（這次才訂閱或重新訂閱）或 `already: true`（本來就訂閱，等於登入）；網站把 `token` 記下來就是登入。查驗不過 `{ ok: false, msg }`；登入模式找不到訂閱 `{ ok: false, none: true, msg }`。Google 已驗證信箱，所以**不寄確認信**：新信箱與等待確認中的信箱直接變 `active`（換新 token，舊確認連結失效），取消過的信箱恢復並沿用原本勾的。只取 Email，不存姓名與大頭貼。
 
@@ -216,6 +218,7 @@ curl -sL -H 'Content-Type: text/plain' -d '{"api":"page","t":"000000000000000000
 | `mode` | 否 | `subscribe` 或不帶 | `subscribe`：沒訂閱的人傳號碼後會直接訂閱；不帶：只登入，不會幫人訂閱 |
 | `lang` | 否 | `en` 或不帶 | 新訂閱者的語言 |
 | `tz` | 否 | 時區 | |
+| `src` | 否 | `來源:落地頁` | 訂閱來源，網站算好帶上（見 [growth.md](growth.md)）；只在第一次訂閱時寫進 `source` 欄，格式不對就忽略 |
 
 回應：`{ ok, code, session }`。`code` 是讀者要在 LINE 傳給官方帳號的 6 位數；`session` 拿去問 `loginPoll`。兩者存在 CacheService，10 分鐘後失效。
 
@@ -384,7 +387,7 @@ Email 訂閱者傳「綁定 xxxxxxxx」：把 LINE 接到他的訂閱上。
 **後台用的**（由 [後台 API](#後台-apiadminapi) 轉呼叫，讀者一律用閱讀碼代表，不回傳 token）：
 
 #### `adminOverview`
-不用參數。回應：`{ ok, today, active, byChannel: { email, line, both }, new7, left7, pendingStuck, sentToday, days: [ { date, joined, left } ], runs, ratings }`。
+不用參數。回應：`{ ok, today, sources: [ { source, total, active, new30 } ], active, byChannel: { email, line, both }, new7, left7, pendingStuck, sentToday, days: [ { date, joined, left } ], runs, ratings }`。`sources` 是訂閱來源統計（不含等待確認中的；`source` 空字串＝沒有紀錄）。
 
 #### `adminList`
 不用參數。回應：`{ ok, subscribers: [ … ] }`，新訂閱的在前。

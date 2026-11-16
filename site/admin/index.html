@@ -189,6 +189,11 @@ async function renderToday() {
     + kpi('+' + o.new7 + ' / −' + o.left7, '最近 7 天加入／退訂')
     + kpi(o.sentToday + ' / ' + o.active, '今天已寄（Email）') + '</div>'
     + (o.pendingStuck ? '<div class="card alert">有 <b>' + o.pendingStuck + '</b> 個人按了訂閱、超過一天還沒按確認信。可能信進了垃圾郵件。</div>' : '');
+  // 訂閱來源（docs/growth.md）：「來源:落地頁」，空白是 2026-11-16 以前訂閱的
+  const srcs = '<div class="card"><h2>訂閱來源　<span class="note">來源:第一次看到的頁面；還在等確認信的不算</span></h2>' + ((o.sources || []).length
+    ? '<table><tr><th>來源</th><th class="num">全部</th><th class="num">有效</th><th class="num">最近 30 天</th></tr>'
+      + o.sources.map(x => '<tr><td>' + (x.source ? esc(x.source) : '<span class="note">（未記錄）</span>') + '</td><td class="num">' + x.total + '</td><td class="num">' + x.active + '</td><td class="num">' + x.new30 + '</td></tr>').join('') + '</table>'
+    : '<p class="empty">還沒有資料</p>') + '</div>';
   // 30 天圖
   const max = Math.max(1, ...o.days.map(d => Math.max(d.joined, d.left)));
   const W = 900, H = 140, bw = W / o.days.length;
@@ -391,7 +396,7 @@ async function openSub(id) {
   dr.innerHTML = '<button class="btn close" id="x">關閉</button><div class="person" style="margin-bottom:14px">' + avatar(s) + '<div class="t"><b style="font-size:18px">' + esc(nameOf(s)) + '</b>'
     + '<small>' + CH[s.channel] + (s.email && s.lineName ? '・LINE：' + esc(s.lineName) : '') + '</small></div></div>'
     + '<div class="card"><dl><dt>狀態</dt><dd><span class="tag ' + esc(s.status) + '">' + (ST[s.status] || esc(s.status)) + '</span></dd><dt>加入</dt><dd>' + esc(s.created) + '</dd><dt>上次寄送</dt><dd>' + esc(s.lastSent || '—') + '</dd>'
-    + '<dt>最後修改</dt><dd>' + esc(s.updated) + '</dd><dt>推薦了</dt><dd>' + d.referrals + ' 人' + (s.referredBy ? '（他是被別人推薦來的）' : '') + '</dd></dl></div>'
+    + '<dt>最後修改</dt><dd>' + esc(s.updated) + '</dd><dt>來源</dt><dd>' + (s.source ? esc(s.source) : '—') + '</dd><dt>推薦了</dt><dd>' + d.referrals + ' 人' + (s.referredBy ? '（他是被別人推薦來的）' : '') + '</dd></dl></div>'
     + '<div class="card"><h2>勾選（' + s.keys.length + '）</h2><div class="chips">' + s.keys.map(k => '<span class="tag">' + esc(MENU[k] || k) + '</span>').join('') + '</div></div>'
     + '<div class="card"><h2>動作</h2><div class="row">'
     + (latest ? '<a class="btn" target="_blank" href="/issues/' + esc(latest) + '/?v=' + esc(s.id) + '">看他 ' + md(latest) + ' 收到的 ↗</a>' : '')

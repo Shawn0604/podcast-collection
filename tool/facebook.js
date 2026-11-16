@@ -67,7 +67,7 @@ async function postIssue(issue, page, image) {
   const recent = await call('GET', GRAPH + '/' + page.id + '/published_posts', { fields: 'message,created_time', limit: '10', access_token: page.token });
   const head = th.headOf(issue.date);
   if ((recent.data || []).some(p => String(p.message || '').indexOf(head) === 0)) return 'skipped';
-  const p = th.threadsPost(issue);
+  const p = th.threadsPost(issue, 'facebook');
   if (image) {
     try { await call('POST', GRAPH + '/' + page.id + '/photos', { url: image, caption: p.text, access_token: page.token }); return 'posted'; }
     catch (e) { console.warn('Facebook 相片貼文發不出去，改發純文字：' + e.message); }
@@ -107,7 +107,7 @@ if (require.main === module) {
     const all = fs.readdirSync(path.join(root, 'issues')).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(path.join(root, 'issues', d, 'sections.json'))).sort();
     const dir = dirArg || 'issues/' + all[all.length - 1];
     const issue = th.issueOf(JSON.parse(fs.readFileSync(path.join(root, dir, 'sections.json'), 'utf8')));
-    if (cmd === 'preview') { const p = th.threadsPost(issue); console.log(p.text + '\n\n（連結預覽：' + p.link + '）'); return; }
+    if (cmd === 'preview') { const p = th.threadsPost(issue, 'facebook'); console.log(p.text + '\n\n（連結預覽：' + p.link + '）'); return; }
     if (cmd === 'post') {
       const page = loadPage(process.env);
       if (!page) throw new Error('還沒有粉專權杖：先跑 setup，或設定 FB_PAGE_TOKEN');

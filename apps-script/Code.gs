@@ -14,7 +14,7 @@ const SHEET = '訂閱者';
 // ref：這個人的推薦碼（8 碼，和 token 分開，分享出去也改不到設定）；referred_by：誰推薦他來的（對方的 ref）
 // lang：讀者選的語言（空白＝中文，'en'＝英文版 FiveMinute Daily）。語言是讀者的設定，Email 照它寄；LINE 一律中文
 // tz：網站偵測到的時區（IANA，例如 America/New_York）；wave：寄送時段 asia（空白，台北上午）／europe／americas
-const COLS = ['email', 'sections', 'token', 'status', 'created', 'updated', 'last_sent', 'ref', 'referred_by', 'line', 'line_name', 'line_pic', 'lang', 'tz', 'wave'];
+const COLS = ['email', 'sections', 'token', 'status', 'created', 'updated', 'last_sent', 'ref', 'referred_by', 'line', 'line_name', 'line_pic', 'lang', 'tz', 'wave', 'source'];
 // ===== 寄送時段：讀者在哪裡，就在他當地的早上收到 =====
 // asia：routine 推上來就寄（台北上午 9 點前，英文版 9:30 前後）；europe：倫敦上午 7 點；americas：紐約上午 7 點（夏令時間自動調整）
 const WAVES = ['asia', 'europe', 'americas'];
@@ -29,6 +29,8 @@ function waveOf(tz) {
 const waveOfRow = r => WAVES.indexOf(String(r.wave || '')) > 0 ? String(r.wave) : 'asia';
 const cleanWave = w => WAVES.indexOf(String(w || '')) >= 0 ? String(w) : '';
 const langOf = v => String(v || '') === 'en' ? 'en' : 'zh';
+// 訂閱來源「來源:落地頁」（例如 threads:issue、google:learn），網站算好傳來（docs/growth.md）。只在第一次訂閱時寫入
+const cleanSrc = v => /^[a-z0-9_.-]{1,30}(:[a-z]{1,12})?$/.test(String(v || '')) ? String(v) : '';
 // 依欄名組一列（新增欄位時不用數第幾格）
 const newRow = o => COLS.map(c => o[c] === undefined ? '' : o[c]);
 // 訂閱者可勾選的區塊；key 與 routine/prompt.txt 第 3 節一致。takeaways 每個人都會收到。
@@ -319,7 +321,9 @@ function lineSetLang(userId, lang) {
 }
 // 加官方帳號好友（或傳「訂閱」）＝ 用 LINE 訂閱：不用確認信，直接生效，收「每天精選」全部區塊。
 // lang：從英文網站訂閱、或傳 subscribe 的人是 'en'；沒給就沿用原本的（新的人是中文）
-function lineFollow(userId, lang, tz) {
+// src：從網站的訂閱框來的帶網站算的來源；直接在 LINE 加好友的沒有，記成 line
+function lineFollow(userId, lang, tz, src) {
+  src = cleanSrc(src) || 'line';
   tz = cleanTz(tz);
   const wv = waveOf(tz);
   if (!/^U[0-9a-f]{32}$/.test(String(userId || ''))) return { ok: false, msg: LMSG.zh.badUser };
@@ -340,7 +344,7 @@ function lineFollow(userId, lang, tz) {
       return { ok: true, already: again, lang: L2, token: r.token, msg: again ? LM(L2).already : LM(L2).back };
     }
     const token = newToken(), now = new Date(), L2 = langOf(lang);
-    sheet().appendRow(newRow({ email: LINE_PREFIX + userId, sections: KEYS.join(','), token, status: 'active', created: now, updated: now, ref: newRef(), line: userId, lang: L2 === 'en' ? 'en' : '', tz, wave: wv === 'asia' ? '' : wv }));
+    sheet().appendRow(newRow({ email: LINE_PREFIX + userId, sections: KEYS.join(','), token, status: 'active', created: now, updated: now, ref: newRef(), line: userId, lang: L2 === 'en' ? 'en' : '', tz, wave: wv === 'asia' ? '' : wv, source: src }));
     return { ok: true, created: true, lang: L2, token, msg: LM(L2).created };
   } finally { lock.releaseLock(); }
 }
@@ -381,7 +385,7 @@ function lineAddEmail(token, email, keys) {
 // 號碼本身拿不到 token：還要有網頁手上的 session（隨機 32 碼），所以號碼被看到也沒關係。10 分鐘過期。
 // mode 'subscribe'：從訂閱框拿的號碼，傳過來的人如果還沒訂閱（或停過），順便幫他訂閱。
 // lang 'en'：從英文網站拿的號碼，訂閱的語言是英文、LINE 回覆也用英文
-function loginStart(mode, lang, tz) {
+function loginStart(mode, lang, tz, src) {
   const cache = CacheService.getScriptCache(), session = newToken();
   let code = '';
   for (let i = 0; i < 20 && !code; i++) {
@@ -394,6 +398,7 @@ function loginStart(mode, lang, tz) {
   if (mode === 'subscribe') cache.put('lm_' + session, 'subscribe', 600);
   if (langOf(lang) === 'en') cache.put('ll_' + session, 'en', 600);
   if (cleanTz(tz)) cache.put('lt_' + session, cleanTz(tz), 600);
+  if (cleanSrc(src)) cache.put('lr_' + session, cleanSrc(src), 600);
   return { ok: true, code, session };
 }
 function lineLogin(code, userId) {
@@ -403,6 +408,7 @@ function lineLogin(code, userId) {
   const subscribe = cache.get('lm_' + session) === 'subscribe';
   const pageLang = cache.get('ll_' + session) === 'en' ? 'en' : 'zh';
   const pageTz = cache.get('lt_' + session) || '';
+  const pageSrc = cache.get('lr_' + session) || '';
   const pick = () => {
     const mine = rows().filter(x => x.line === userId && x.token);
     // 有效的優先、有 Email 的優先
@@ -412,7 +418,7 @@ function lineLogin(code, userId) {
   // 加了好友就是訂閱者：還沒有資料（或從訂閱框來、之前停過）就建立／恢復 LINE 訂閱。
   // 從訂閱框來的，訂閱的語言照那個網站（只用 LINE 的人；有 Email 的人語言在設定頁改）
   if (!r || (subscribe && r.status !== 'active') || (subscribe && isLineOnly(r) && langOf(r.lang) !== pageLang)) {
-    const f = lineFollow(userId, subscribe ? pageLang : '', subscribe ? pageTz : '');
+    const f = lineFollow(userId, subscribe ? pageLang : '', subscribe ? pageTz : '', subscribe ? pageSrc : '');
     joined = !!(f.ok && !f.already);
     r = pick();
   }
@@ -422,6 +428,7 @@ function lineLogin(code, userId) {
   cache.remove('lm_' + session);
   cache.remove('ll_' + session);
   cache.remove('lt_' + session);
+  cache.remove('lr_' + session);
   const lang = langOf(r.lang), T = LM(lang);
   return { ok: true, joined, lang, msg: (joined ? T.joined : '') + T.loggedIn };
 }
@@ -613,7 +620,8 @@ function sendWelcome(r) {
 }
 
 // 以下由網站（site/index.html、site/en/index.html）呼叫。lang：讀者在哪個語言的網站上按的
-function subscribe(email, keys, wish, ref, lang, tz) {
+function subscribe(email, keys, wish, ref, lang, tz, src) {
+  src = cleanSrc(src);
   tz = cleanTz(tz);
   const wv = waveOf(tz);
   lang = langOf(lang);
@@ -645,11 +653,11 @@ function subscribe(email, keys, wish, ref, lang, tz) {
       // 同一個信箱 10 分鐘內不重寄確認信，避免被拿來洗信
       if (r.status === 'pending' && langOf(r.lang) === lang && new Date() - new Date(r.updated) < 10 * 60e3) return { ok: true, msg: T.sent };
       const token = newToken();
-      update(r, Object.assign({ sections: keys.join(','), token: token, status: 'pending', lang: lang === 'en' ? 'en' : '', tz, wave: wv === 'asia' ? '' : wv }, referredBy && !r.referred_by ? { referred_by: referredBy } : {}));
+      update(r, Object.assign({ sections: keys.join(','), token: token, status: 'pending', lang: lang === 'en' ? 'en' : '', tz, wave: wv === 'asia' ? '' : wv }, referredBy && !r.referred_by ? { referred_by: referredBy } : {}, src && !r.source ? { source: src } : {}));
       confirm(token);
     } else {
       const token = newToken(), now = new Date();
-      sheet().appendRow(newRow({ email, sections: keys.join(','), token, status: 'pending', created: now, updated: now, ref: newRef(), referred_by: referredBy, lang: lang === 'en' ? 'en' : '', tz, wave: wv === 'asia' ? '' : wv }));
+      sheet().appendRow(newRow({ email, sections: keys.join(','), token, status: 'pending', created: now, updated: now, ref: newRef(), referred_by: referredBy, lang: lang === 'en' ? 'en' : '', tz, wave: wv === 'asia' ? '' : wv, source: src }));
       confirm(token);
     }
   } finally { lock.releaseLock(); }
@@ -676,7 +684,8 @@ function googleIdentity(credential) {
 }
 // mode 'subscribe'：Google 已驗證信箱，不寄確認信，直接生效並寄歡迎信；已訂閱的人等於登入。
 // 其他（登入）：只認已經訂閱過的信箱，不會替人訂閱。成功都回 token，網站記下來就是登入。
-function googleAuth(credential, mode, keys, wish, ref, lang, tz) {
+function googleAuth(credential, mode, keys, wish, ref, lang, tz, src) {
+  src = cleanSrc(src);
   lang = langOf(lang);
   const T = M(lang);
   const id = googleIdentity(credential);
@@ -702,12 +711,12 @@ function googleAuth(credential, mode, keys, wish, ref, lang, tz) {
     if (r) {
       // 取消過的人回來：沿用原本勾的；還沒確認的：用這次勾的。舊的確認連結、設定連結一併失效
       const keep = r.status === 'unsubscribed' && r.keys && r.keys.length ? r.keys : keys;
-      update(r, Object.assign({ sections: keep.join(','), token: token, status: 'active', lang: lang === 'en' ? 'en' : '', tz: tz, wave: wv === 'asia' ? '' : wv }, referredBy && !r.referred_by ? { referred_by: referredBy } : {}));
+      update(r, Object.assign({ sections: keep.join(','), token: token, status: 'active', lang: lang === 'en' ? 'en' : '', tz: tz, wave: wv === 'asia' ? '' : wv }, referredBy && !r.referred_by ? { referred_by: referredBy } : {}, src && !r.source ? { source: src } : {}));
       // 從 LINE 加 Email 來的：停掉同一個 LINE 的 LINE 訂閱那筆，免得每天收到兩次
       if (r.line && !isLineOnly(r)) rows().filter(x => isLineOnly(x) && x.line === r.line && x.status === 'active').forEach(x => update(x, { status: 'unsubscribed' }));
     } else {
       const now = new Date();
-      sheet().appendRow(newRow({ email: email, sections: keys.join(','), token: token, status: 'active', created: now, updated: now, ref: newRef(), referred_by: referredBy, lang: lang === 'en' ? 'en' : '', tz: tz, wave: wv === 'asia' ? '' : wv }));
+      sheet().appendRow(newRow({ email: email, sections: keys.join(','), token: token, status: 'active', created: now, updated: now, ref: newRef(), referred_by: referredBy, lang: lang === 'en' ? 'en' : '', tz: tz, wave: wv === 'asia' ? '' : wv, source: src }));
     }
     saveWish(email, wish);
     const row = findRow('token', token);
@@ -786,15 +795,15 @@ function doPost(e) {
         const st = pageState(p);
         return out({ ok: true, mode: st.mode, token: st.token, email: st.email, keys: st.keys, status: st.status, rating: st.rating, date: st.date, ref: st.ref || '', refCount: st.refCount || 0, line: !!st.line, lineCode: st.lineCode || '', lineOnly: !!st.lineOnly, lineName: st.lineName || '', linePic: st.linePic || '', view: st.view || '', lang: st.lang || '', wave: st.wave || 'asia', tz: st.tz || '' });
       }
-      case 'subscribe': return out(subscribe(p.email, p.keys, p.wish, p.ref, p.lang, p.tz));
+      case 'subscribe': return out(subscribe(p.email, p.keys, p.wish, p.ref, p.lang, p.tz, p.src));
       case 'manageLink': return out(sendManageLink(p.email, p.lang));
-      case 'googleAuth': return out(googleAuth(p.credential, p.mode, p.keys, p.wish, p.ref, p.lang, p.tz));
+      case 'googleAuth': return out(googleAuth(p.credential, p.mode, p.keys, p.wish, p.ref, p.lang, p.tz, p.src));
       case 'savePrefs': return out(savePrefs(p.token, p.keys, p.wish, p.lang, p.wave, p.tz));
       case 'unsubscribe': return out(unsubscribe(p.token));
       case 'lineOff': return out(lineOff(p.token));
       case 'lineAddEmail': return out(lineAddEmail(p.token, p.email, p.keys));
       case 'myIssue': return out(myIssue(p.v, p.d));
-      case 'loginStart': return out(loginStart(p.mode, p.lang, p.tz));
+      case 'loginStart': return out(loginStart(p.mode, p.lang, p.tz, p.src));
       case 'loginPoll': return out(loginPoll(p.session));
       case 'comment': return out(saveComment(p.token, p.date, p.text));
       case 'issue': return out(issueData(p.date));
@@ -884,7 +893,7 @@ const dayOf = v => { if (!v) return ''; const d = v instanceof Date ? v : new Da
 function adminRow(r) {
   return { id: viewId(r.token), email: isLineOnly(r) ? '' : String(r.email), lineName: String(r.line_name || ''), linePic: String(r.line_pic || ''),
     channel: channelOf(r), status: String(r.status || ''), keys: r.keys, created: dayOf(r.created), updated: dayOf(r.updated),
-    lastSent: r.last_sent ? cellDate(r.last_sent) : '', referredBy: String(r.referred_by || ''), ref: String(r.ref || ''), lang: langOf(r.lang), wave: waveOfRow(r) };
+    lastSent: r.last_sent ? cellDate(r.last_sent) : '', referredBy: String(r.referred_by || ''), ref: String(r.ref || ''), lang: langOf(r.lang), wave: waveOfRow(r), source: String(r.source || '') };
 }
 function adminFind(id) {
   if (!/^[0-9a-f]{16}$/.test(String(id || ''))) return null;
@@ -922,7 +931,14 @@ function adminOverview() {
     });
     return Object.keys(m).sort().reverse().slice(0, 7).map(k => m[k]);
   })();
-  return { ok: true, today,
+  // 訂閱來源（docs/growth.md）：還在等確認信的不算；空白＝2026-11-16 以前訂閱的
+  const src = {};
+  all.filter(r => r.status !== 'pending').forEach(r => {
+    const k = String(r.source || ''), x = src[k] = src[k] || { source: k, total: 0, active: 0, new30: 0 };
+    x.total++; if (r.status === 'active') x.active++; if (dayOf(r.created) >= ago(29)) x.new30++;
+  });
+  const sources = Object.keys(src).map(k => src[k]).sort((a, b) => b.total - a.total || a.source.localeCompare(b.source));
+  return { ok: true, today, sources,
     active: act.length, byChannel: { email: by.email || 0, line: by.line || 0, both: by.both || 0 },
     new7: all.filter(r => r.status !== 'pending' && dayOf(r.created) >= ago(6)).length,
     left7: all.filter(r => r.status === 'unsubscribed' && dayOf(r.updated) >= ago(6)).length,

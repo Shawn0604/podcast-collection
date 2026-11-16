@@ -449,6 +449,31 @@ const REF = (() => {
   const v = REF_RE.test(q.get('ref') || '') ? q.get('ref') : '';
   try { if (v) localStorage.setItem('fm_ref', v); const s = localStorage.getItem('fm_ref') || ''; return REF_RE.test(s) ? s : ''; } catch (e) { return v; }
 })();
+// 訂閱來源「來源:落地頁」（docs/growth.md）：第一次到網站時算好記在這台裝置，訂閱時一起送出，後台才看得出哪個管道有帶來訂閱。
+// 來源：連結上的 ?src=（我們發的貼文都有帶）或 utm_source → 推薦碼 → 從哪個網站點進來 → direct。只記類別，不記完整網址。
+const SRC = (() => {
+  const ok = v => /^[a-z0-9_.-]{1,30}(:[a-z]{1,12})?$/.test(v) ? v : '';
+  let from = String(q.get('src') || q.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 30);
+  if (!from && REF_RE.test(q.get('ref') || '')) from = 'friend';
+  if (!from) {
+    let h = '';
+    try { h = document.referrer ? new URL(document.referrer).hostname.toLowerCase().replace(/^(www|m|l|lm|mobile)\./, '') : ''; } catch (e) {}
+    if (h && h !== location.hostname && !/(^|\.)fiveminute\.today$|pages\.dev$|^localhost$/.test(h)) {
+      from = /(^|\.)google\./.test(h) ? 'google' : /(^|\.)bing\.com$/.test(h) ? 'bing' : /(^|\.)yahoo\./.test(h) ? 'yahoo' : /duckduckgo/.test(h) ? 'duckduckgo'
+        : /threads\.(net|com)$/.test(h) ? 'threads' : /facebook\.com$|^fb\./.test(h) ? 'facebook' : /instagram\.com$/.test(h) ? 'instagram'
+        : /^t\.me$|telegram/.test(h) ? 'telegram' : /line\.me$|line-apps|linecorp/.test(h) ? 'line' : h.replace(/[^a-z0-9_.-]/g, '').slice(0, 30);
+    }
+  }
+  const path = location.pathname.replace(/^\/en(?=\/|$)/, '');
+  const land = /^\/issues\/\d/.test(path) ? 'issue' : /^\/learn/.test(path) ? 'learn' : /^\/podcasts/.test(path) ? 'podcast' : /^\/method/.test(path) || q.has('method') ? 'method' : /^\/?$/.test(path) && !location.search.replace(/[?&](src|utm_[a-z]+|ref)=[^&]*/g, '') ? 'home' : 'other';
+  const now = ok((from || 'direct') + ':' + land);
+  let saved = '';
+  try { saved = ok(localStorage.getItem('fm_src') || ''); } catch (e) {}
+  // 第一次的來源為準；只有原本是 direct、這次有明確來源才換
+  const use = saved && !(saved.indexOf('direct:') === 0 && from) ? saved : now;
+  try { if (use && use !== saved) localStorage.setItem('fm_src', use); } catch (e) {}
+  return use;
+})();
 const view = document.getElementById('view');
 const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // ===== 這台裝置認得的讀者 =====
@@ -556,6 +581,7 @@ async function api(body) {
   try {
     let b = EN && /^(subscribe|manageLink|loginStart|googleAuth)$/.test(body.api) ? Object.assign({ lang: 'en' }, body) : body;
     if (/^(subscribe|loginStart|googleAuth)$/.test(body.api) && MY_TZ) b = Object.assign({ tz: MY_TZ }, b);
+    if (/^(subscribe|loginStart|googleAuth)$/.test(body.api) && SRC) b = Object.assign({ src: SRC }, b);
     const res = await fetch(APP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) });
     const j = await res.json();
     if (!j.ok && !j.msg) j.msg = OOPS;
@@ -1494,6 +1520,7 @@ function renderPrivacy() {
       ['If you use LINE', 'We keep the user ID LINE gives us (a code) and your LINE display name and picture URL (only to show "this is your account" on the website). We cannot see your phone number or chats.'],
       ['Where it is stored', 'In a Google Sheet. Daily emails are sent by Brevo from brief@fiveminute.today (confirmation emails too; if Brevo fails they go out through Gmail instead), LINE messages by our LINE official account, and the website runs on Cloudflare. These services handle data under their own terms. Brevo counts clicks on links in the email; we use this only to learn which stories are useful, never for ads, and never share it.'],
       ['Signing in with Google', 'If you choose "Continue with Google", Google confirms your email address to us and we use it exactly like one you typed in. We do not receive your password, contacts or anything else in your Google account, and we do not store your name or profile picture. The button is loaded from Google only on pages that offer it.'],
+      ['How you found us', 'When you subscribe we note the kind of place you came from (for example a search engine, Threads, or a friend\'s link) and the type of page you landed on. We keep only that category, not the full address, and use it to see which channels are worth our effort.'],
       ['Website statistics', 'We use Cloudflare Web Analytics to count visits: which pages are opened, where visitors came from, and the type of browser and country. It sets no cookies, does not identify you or follow you across sites, and is not linked to your email or LINE account. We use it only to see which pages work and which do not.'],
       ['What we never do', 'We do not sell, rent or share your data. The site has no ads, no advertising trackers and no cookies that follow you.'],
       ['Unsubscribe or delete', 'Every email has an unsubscribe link. To have your data deleted completely, write to ' + MAILTO + '; we delete it within 7 days and reply to confirm.']])
@@ -1501,6 +1528,7 @@ function renderPrivacy() {
       ['我們保存的資料', '你的 Email、選擇的區塊、訂閱語言、訂閱狀態與時間、你填寫的內容建議，以及評分與意見；若透過朋友的推薦連結訂閱，也會記錄推薦來源（僅用於計算推薦人數）<br><br>使用 LINE 時，我們會保存 LINE 提供的使用者 ID，以及你的 LINE 顯示名稱與大頭貼網址（僅用於在網站上顯示你的帳號），無法取得你的電話或聊天內容<br><br>登入後，瀏覽器會保存一組代碼讓網站記住你，按「登出」即會清除'],
       ['資料存放位置', '資料存放於 Google 試算表，每日信件由 Brevo 以 brief@fiveminute.today 寄出（確認信也是；Brevo 無法寄出時改由 Gmail 寄送），LINE 通知由 LINE 官方帳號傳送，網站架設於 Cloudflare，上述服務依其各自的規範處理資料；Brevo 會統計信中連結的點擊次數，我們只用來了解哪些內容對讀者有用，不用於廣告，也不提供給他人'],
       ['使用 Google 帳號', '選擇「使用 Google 帳號繼續」時，Google 會向我們確認你的 Email，用途與自行輸入的 Email 完全相同；我們不會取得你的密碼、聯絡人或 Google 帳號中的其他資料，也不儲存姓名與大頭貼。該按鈕只在提供此功能的頁面由 Google 載入'],
+      ['訂閱來源', '訂閱時我們會記下你是從哪一類管道來的（例如搜尋引擎、Threads 或朋友的連結），以及第一次看到的是哪一種頁面；只記類別，不記完整網址，用途是了解哪些管道值得投入'],
       ['網站流量統計', '網站使用 Cloudflare Web Analytics 統計瀏覽次數：哪些頁面被開啟、訪客從哪裡連過來、瀏覽器類型與所在國家；它不使用 Cookie，不會辨識你是誰，也不會跨網站追蹤，統計結果不會與你的 Email 或 LINE 帳號連結，僅用於了解哪些頁面需要改善'],
       ['我們不會做的事', '不販售、不出租、不提供給任何第三方；網站沒有廣告，沒有廣告追蹤程式，也不使用追蹤你的 Cookie'],
       ['取消訂閱與刪除資料', '每封信最下方都有「取消訂閱」；LINE 通知可在「訂閱設定」頁關閉，或在 LINE 傳送「取消」、封鎖官方帳號；如需完全刪除資料，請來信 ' + MAILTO + '，我們會在 7 天內刪除並回覆確認']])) + FOOT;

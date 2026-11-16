@@ -36,7 +36,7 @@ function telegramPost(issue) {
     // 連結預覽用這期的分享圖（og_image.py 部署時做好）
     link_preview_options: { url: base, prefer_large_media: true },
     reply_markup: { inline_keyboard: [[
-      { text: en ? 'Read in full' : '閱讀全文', url: base },
+      { text: en ? 'Read in full' : '閱讀全文', url: base + '?src=telegram' }, // 來源標記見 docs/growth.md
       { text: en ? 'Download PDF' : '下載 PDF', url: base + 'fiveminute-' + d + (en ? '-en' : '') + '.pdf' },
     ]] },
   };

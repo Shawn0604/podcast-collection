@@ -11,7 +11,7 @@ const cell = (r, c) => ({
   setValues(vs) { vs[0].forEach((v, i) => { data[r - 1][c - 1 + i] = v; }); return this; },
 });
 const sheetObj = {
-  getDataRange: () => ({ getValues: () => data.map(r => { const a = r.slice(); while (a.length < 15) a.push(''); return a; }) }),
+  getDataRange: () => ({ getValues: () => data.map(r => { const a = r.slice(); while (a.length < 16) a.push(''); return a; }) }),
   getRange: (r, c) => cell(r, c),
   appendRow: row => data.push(row.slice()),
   getParent: () => parent,
@@ -62,7 +62,7 @@ assert.strictEqual(r.lineCode, want, 'lineCode'); assert.strictEqual(r.line, fal
 assert.strictEqual(post({ api: 'lineBind', key: 'bad', code: want, userId: U }).error, 'unauthorized');
 assert.strictEqual(post({ api: 'lineBind', key: 'k', code: 'deadbeef', userId: U }).ok, false);
 assert.ok(post({ api: 'lineBind', key: 'k', code: want, userId: U }).ok, 'bind');
-assert.strictEqual(data[0].length, 15, 'header 15'); assert.strictEqual(data[0][9], 'line'); assert.strictEqual(data[0][11], 'line_pic');
+assert.strictEqual(data[0].length, 16, 'header 16'); assert.strictEqual(data[0][15], 'source'); assert.strictEqual(data[0][9], 'line'); assert.strictEqual(data[0][11], 'line_pic');
 assert.strictEqual(post({ api: 'page', t: 'admintoken' }).line, true);
 assert.strictEqual(api.apiSubscribers().subscribers[0].line, U);
 assert.strictEqual(post({ api: 'lineUnbind', key: 'k', userId: U }).n, 1);
@@ -255,3 +255,38 @@ const back = api.rows().find(r => r.email === 'gina@example.com');
 assert.ok(g5.ok && g5.joined && back.status === 'active', 'unsubscribed reader comes back');
 assert.deepStrictEqual(back.keys, ['markets', 'tw'], 'old picks kept');
 console.log('all google sign-in tests passed');
+
+// ===== 訂閱來源 =====
+const srcOf = e => api.rows().find(r => r.email === e).source;
+post({ api: 'subscribe', email: 'src1@example.com', keys: ['markets'], src: 'threads:issue' });
+assert.strictEqual(srcOf('src1@example.com'), 'threads:issue', 'email subscribe stores source');
+post({ api: 'subscribe', email: 'src2@example.com', keys: ['markets'], src: 'Bad Source!<script>' });
+assert.strictEqual(srcOf('src2@example.com'), '', 'malformed source dropped');
+post({ api: 'subscribe', email: 'src3@example.com', keys: ['markets'] });
+assert.strictEqual(srcOf('src3@example.com'), '', 'no source is fine');
+// 第一次的來源不會被後來的蓋掉；原本空白的可以補上
+__cache.clear();
+post({ api: 'subscribe', email: 'src1@example.com', keys: ['ai'], src: 'google:learn', lang: 'en' }); // 換語言才會重寄確認信（同語言 10 分鐘內不重寄）
+assert.strictEqual(srcOf('src1@example.com'), 'threads:issue', 'first source is kept');
+post({ api: 'subscribe', email: 'src3@example.com', keys: ['ai'], src: 'facebook:home', lang: 'en' });
+assert.strictEqual(srcOf('src3@example.com'), 'facebook:home', 'empty source filled on resubscribe');
+// Google 帳號
+post({ api: 'googleAuth', credential: gtok('src', { email: 'src4@example.com' }), mode: 'subscribe', src: 'google:learn' });
+assert.strictEqual(srcOf('src4@example.com'), 'google:learn', 'google subscribe stores source');
+// LINE：網站訂閱框來的帶來源；直接加好友的記 line
+const S1 = 'U' + '1'.repeat(32), S2 = 'U' + '2'.repeat(32);
+const ss1 = post({ api: 'loginStart', mode: 'subscribe', src: 'telegram:home' });
+post({ api: 'lineLogin', key: 'k', code: ss1.code, userId: S1 });
+assert.strictEqual(srcOf('line:' + S1), 'telegram:home', 'line subscribe from the site stores source');
+post({ api: 'lineFollow', key: 'k', userId: S2 });
+assert.strictEqual(srcOf('line:' + S2), 'line', 'direct LINE follow -> line');
+// 後台統計
+const ov = post({ api: 'adminOverview', key: 'k' });
+const pick = k => ov.sources.find(x => x.source === k);
+assert.ok(Array.isArray(ov.sources) && pick('line').total >= 1 && pick('google:learn').active === 1, 'overview lists sources');
+assert.ok(!pick('threads:issue'), 'pending rows are not counted');
+assert.ok(pick('').total >= 1, 'older rows show as blank source');
+const s4 = post({ api: 'adminList', key: 'k' }).subscribers.find(x => x.email === 'src4@example.com');
+assert.strictEqual(s4.source, 'google:learn', 'list shows source');
+assert.strictEqual(post({ api: 'adminDetail', key: 'k', id: s4.id }).sub.source, 'google:learn', 'detail shows source');
+console.log('all source tests passed');

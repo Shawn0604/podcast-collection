@@ -34,6 +34,7 @@
 | [docs/line.md](docs/line.md) | **LINE**：兩步訂閱／登入（加好友＋6 位數號碼）、每天的卡片、圖文選單、指令 |
 | [docs/facebook.md](docs/facebook.md) | **Facebook 粉專**：每期自動發一則、不會到期的粉專權杖、第一次設定 |
 | [docs/threads.md](docs/threads.md) | **Threads**：每期自動發一則、權杖每週自動更新、第一次設定 |
+| [docs/growth.md](docs/growth.md) | **增加曝光與訂閱**：各管道的計畫與順序、訂閱來源怎麼記、連結要帶什麼標記 |
 | [docs/google.md](docs/google.md) | **Google 帳號訂閱／登入**：按一下完成訂閱、不寄確認信；第一次設定、哪些瀏覽器不顯示 |
 | [docs/telegram.md](docs/telegram.md) | **Telegram**：中英文兩個頻道、每期貼一則並置頂、bot 設定 |
 | [docs/english.md](docs/english.md) | **英文版**：翻譯流程與檢查、英文網站（和中文同一份程式）、換語言 |
@@ -338,6 +339,7 @@ podcast-collection/
 | 每日內容（routine） | ✅ 台北 08:00 產生；中文 08:40 前、英文 09:20 前推上 main；週一到週六日報、週日一週回顧 |
 | 每天出刊 | ✅ 週六不再休刊（2026-11-16）；網站、信件、LINE 文案都寫「每天早上」。**第一個週六刊是 11/21** |
 | 首頁出刊資訊 | ✅ 第一屏寫明出刊頻率與送達時間（2026-11-16，中英文、登入前後都有） |
+| 訂閱來源紀錄 | ✅ 上線（2026-11-16）：試算表 `source` 欄、後台「訂閱來源」表；Threads、Facebook、Telegram 的連結帶 `?src=`。見 [docs/growth.md](docs/growth.md) |
 | Google 帳號訂閱／登入 | ✅ 上線並實測成功（2026-11-16）：按一下完成訂閱、不寄確認信；App 內建瀏覽器不顯示。見 [docs/google.md](docs/google.md) |
 | 「對你的影響」 | ✅ 規則已上線（2026-11-14），第一期是 11/16 |
 | 內容品質 v8 | ✅ 規則已上線（2026-11-14）：先挑事件再挑來源、四個收錄條件、沒有則數下限、來源分級、3 件事依影響排序。**還沒有實際跑過一期**，第一期要看 `summary.json` 的 `dropped` 合不合理、有沒有趕上 08:40 |
@@ -380,8 +382,9 @@ podcast-collection/
 | 9 | 登入讀者的個人版新版面（真實的追蹤區塊） | 隨時 | 登入後開任一期 |
 | 10 | Google 登入對「別人的帳號」可用（同意畫面要是正式版） | 隨時 | Google Cloud →「目標對象」的發布狀態 |
 | 11 | 名詞解釋 14 個條目的內容對過來源 | 隨時 | `content/glossary.json` |
+| 12 | 訂閱來源：真實訂閱後 `source` 欄有值、後台「訂閱來源」表顯示 | 下一位新訂閱者 | 後台「今天」頁 |
 
-已知但先不處理：`site/index.html`、`Code.gs` 檔案過大；區塊定義要三處同步（`site/menu.json`、`Code.gs` 的 `SECTIONS`、`routine/prompt.txt`）；沒有訂閱來源的統計。
+已知但先不處理：`site/index.html`、`Code.gs` 檔案過大；區塊定義要三處同步（`site/menu.json`、`Code.gs` 的 `SECTIONS`、`routine/prompt.txt`）。增加曝光的後續項目見 [docs/growth.md](docs/growth.md)。
 
 ---
 

@@ -40,6 +40,7 @@
 | `lang` | 文字 | 空白＝中文、`en`＝英文 |
 | `tz` | 文字 | 網站偵測到的時區，例如 `America/New_York` |
 | `wave` | 文字 | 寄送時段：空白＝亞洲、`europe`、`americas` |
+| `source` | 文字 | 訂閱來源「來源:落地頁」，例如 `threads:issue`、`google:learn`、`direct:home`；直接在 LINE 加好友是 `line`；空白＝2026-11-16 以前訂閱。只在第一次訂閱時寫入。見 [growth.md](growth.md) |
 
 狀態怎麼變：
 
@@ -167,6 +168,7 @@ stateDiagram-v2
 | `fm_t` | 讀者的 token | 開過設定頁、或用 LINE 號碼登入之後 |
 | `fm_p` | 顯示用的資料：名稱、LINE 大頭貼、狀態、勾選數、閱讀碼 | 同上；每次回到網站會重新確認 |
 | `fm_ref` | 朋友的推薦碼 | 從 `/?ref=` 進站時，訂閱時一起送出 |
+| `fm_src` | 訂閱來源「來源:落地頁」（第一次到網站時算的；原本是 `direct`、之後有明確來源才會換） | 訂閱時隨 `src` 送出，見 [growth.md](growth.md) |
 | `fm_langhint` | 已經關掉「這頁有另一種語言」的提示 | 按下關閉時 |
 
 網站不使用 Cookie。流量統計用 Cloudflare Web Analytics（不放 Cookie、不辨識個人），見隱私權頁。
