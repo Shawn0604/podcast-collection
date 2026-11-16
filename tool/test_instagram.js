@@ -18,14 +18,14 @@ const acct = { token: 'T', id: '999' };
 (async () => {
   // 說明文字：沒有單期連結、結尾沒有句號、有主題標籤
   const cap = ig.caption(issue);
-  assert.ok(cap.startsWith(th.headOf('2026-11-16')) && !/閱讀全文|issues\/2026/.test(cap) && /#早上五分鐘/.test(cap) && !/。\n/.test(cap), 'caption shape');
+  assert.ok(cap.startsWith(th.headOf('2026-11-16')) && !/閱讀全文|issues\/2026|個人檔案/.test(cap) && cap.includes('完整內容與免費訂閱：https://fiveminute.today' + String.fromCharCode(10)) && /#早上五分鐘/.test(cap) && !/。\n/.test(cap), 'caption shape');
   assert.ok(cap.length < 2200, 'caption under limit');
 
   // 正常發文：讀最近貼文 → 建容器 → 等好 → 發布
   let polls = 0;
   routes = {
     'GET /999/media': { data: [{ caption: '早上五分鐘｜11/15（日）\n…' }] },
-    'POST /999/media': b => { assert.strictEqual(b.image_url, 'https://x/social.jpg'); assert.strictEqual(b.caption, cap); return { id: 'C1' }; },
+    'POST /999/media': b => { assert.strictEqual(b.image_url, 'https://x/social.jpg'); assert.strictEqual(b.caption, cap); assert.strictEqual(b.is_ai_generated, 'true', 'labelled as AI generated'); return { id: 'C1' }; },
     'GET /C1': () => ({ status_code: ++polls < 3 ? 'IN_PROGRESS' : 'FINISHED' }),
     'POST /999/media_publish': b => { assert.strictEqual(b.creation_id, 'C1'); return { id: 'M1' }; },
   };

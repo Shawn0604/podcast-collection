@@ -3,7 +3,10 @@
 //   而且沒有到期日，不用定期更新。setup 時權杖要多兩個權限：instagram_basic、instagram_content_publish。
 //   setup 會把 Instagram 帳號的編號存進 state/facebook_token.enc；沒有這個編號就表示還沒設定，不發也不報錯。
 // - Instagram 一定要有圖，而且只收 JPEG：用 /issues/日期/social.jpg（tool/social_card.js 部署時從 social.png 轉）。沒有圖這一期就不發。
-// - 說明文字裡的網址不能點，所以不放單期連結，請讀者到個人檔案的連結（設成 https://fiveminute.today/?src=instagram）。
+// - 說明文字裡的網址不能點，但讀者看得到、記得住：結尾直接寫網站網址（使用者 2026-11-16：比「個人檔案的連結」直接）。
+//   個人檔案的網站另外設成 https://fiveminute.today/?src=instagram，從那裡點進來的才記得到來源。
+// - 標記為 AI 生成內容（is_ai_generated），和 Threads 一樣。
+// - 隱藏按讚數：Instagram 的發文接口沒有這個參數，只能在 App 裡逐則設定（2026-11-16 查過）。
 // - 只發中文版。不會重複貼：發之前先讀最近的貼文，今天這期貼過就跳過。
 // 見 docs/instagram.md。手動：node tool/instagram.js preview [issues/日期]｜post [issues/日期]｜check
 'use strict';
@@ -31,10 +34,10 @@ function loadAccount(env, file) {
   return page && page.ig && page.ig.id ? { token: page.token, id: page.ig.id, username: page.ig.username || '' } : null;
 }
 
-// 說明文字：和 Threads、Facebook 同一段重點，結尾改成請讀者到個人檔案（說明文字的網址不能點）＋主題標籤
+// 說明文字：和 Threads、Facebook 同一段重點，結尾直接給網站網址（不能點，但看得到）＋主題標籤
 function caption(issue) {
   const text = th.threadsPost(issue, 'instagram').text.replace(/\n\n閱讀全文：[\s\S]*$/, '');
-  return text + '\n\n完整內容與免費訂閱：個人檔案的連結（fiveminute.today）\n\n' + TAGS;
+  return text + '\n\n完整內容與免費訂閱：https://fiveminute.today\n\n' + TAGS;
 }
 
 // 這一期的 JPEG 圖卡網址；沒有就回傳 ''
@@ -47,7 +50,7 @@ async function postIssue(issue, acct, image) {
   if ((recent.data || []).some(p => String(p.caption || '').indexOf(head) === 0)) return 'skipped';
   if (!image) return 'no-image';
   // 兩步：先建立容器（Instagram 去抓圖），容器好了再發布
-  const box = await call('POST', GRAPH + '/' + acct.id + '/media', { image_url: image, caption: caption(issue), access_token: acct.token });
+  const box = await call('POST', GRAPH + '/' + acct.id + '/media', { image_url: image, caption: caption(issue), is_ai_generated: 'true', access_token: acct.token });
   for (let i = 0; i < 10; i++) {
     const s = await call('GET', GRAPH + '/' + box.id, { fields: 'status_code', access_token: acct.token });
     if (s.status_code === 'FINISHED') break;
@@ -74,6 +77,17 @@ if (require.main === module) {
         const d = (q.data || [])[0] || {};
         console.log('✓ 發文額度：過去 24 小時用了 ' + d.quota_usage + ' / ' + ((d.config || {}).quota_total || '?') + ' 則');
       } catch (e) { console.log('✗ 發文額度：' + e.message.slice(0, 160)); }
+      // 試建一個容器但不發布（沒發布的容器 24 小時後自己消失）：確認圖片抓得到、參數都被接受
+      try {
+        const all = fs.readdirSync(path.join(root, 'issues')).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+        const img = await imageOf(all[all.length - 1]);
+        if (!img) console.log('✗ 試建容器：最新一期沒有 social.jpg');
+        else {
+          const box = await call('POST', GRAPH + '/' + acct.id + '/media', { image_url: img, caption: '（檢查用，不會發布）', is_ai_generated: 'true', access_token: acct.token });
+          const st = await call('GET', GRAPH + '/' + box.id, { fields: 'status_code', access_token: acct.token });
+          console.log('✓ 試建容器（不發布）：' + st.status_code);
+        }
+      } catch (e) { console.log('✗ 試建容器：' + e.message.slice(0, 200)); }
       return;
     }
     const all = fs.readdirSync(path.join(root, 'issues')).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(path.join(root, 'issues', d, 'sections.json'))).sort();

@@ -11,7 +11,9 @@
 - **沿用 Facebook 粉專的權杖**。Instagram 專業帳號連結到粉專之後，粉專權杖就能發到那個 Instagram 帳號。粉專權杖沒有到期日，所以不用定期更新。
 - `tool/facebook.js` 的 `setup` 發現權杖有 `instagram_basic`、`instagram_content_publish`，而且粉專連結了 Instagram，就把那個帳號的編號一起存進 `state/facebook_token.enc`。沒有這個編號＝還沒設定，`tool/instagram.js` 就不發。
 - **一定要有圖，而且只收 JPEG**。`tool/social_card.js` 部署時把 `social.png` 轉一份 `social.jpg`（1080×1350）。沒有圖的那一期不發，並寫進失敗通知（Instagram 不能發純文字）。
-- **說明文字**和 Threads、Facebook 同一段重點，結尾不同：Instagram 說明文字裡的網址不能點，所以不放單期連結，改成「完整內容與免費訂閱：個人檔案的連結」，再加幾個主題標籤。
+- **說明文字**和 Threads、Facebook 同一段重點，結尾不同：Instagram 說明文字裡的網址不能點，所以不放帶參數的單期連結，直接寫「完整內容與免費訂閱：https://fiveminute.today」（看得到、記得住），再加幾個主題標籤。
+- **標記為 AI 生成內容**（`is_ai_generated`），和 Threads 一樣。
+- **隱藏按讚數做不到自動**：發文接口沒有這個參數（2026-11-16 查過官方文件與更新紀錄）。要隱藏只能在 Instagram App 裡每則貼文的「⋯」→「對其他人隱藏按讚數」手動設定。
 - 發文是兩步：先建立容器（Instagram 去抓圖）、等它處理好，再發布。
 - 不會重複發：發之前先讀最近 10 則，今天這期貼過就跳過。
 - 和 Threads、Facebook 共用 Meta 應用程式 FiveMinute Daily。應用程式被限制時三邊會同時失敗，見 [facebook.md](facebook.md) 的「出問題時」。
@@ -40,7 +42,7 @@ Actions → **facebook** → Run workflow：
 
 | `action` | 做什麼 |
 |---|---|
-| `ig-check` | 唯讀：顯示連結的 Instagram 帳號、貼文數、過去 24 小時的發文額度 |
+| `ig-check` | 不發文：顯示連結的 Instagram 帳號、貼文數、過去 24 小時的發文額度，並試建一個不發布的容器（確認圖片抓得到、參數被接受） |
 | `ig-preview` | 只印出說明文字和圖片網址，不發 |
 | `ig-post` | 補發一期（`issue` 填 `issues/日期`；貼過會跳過） |
 
