@@ -142,12 +142,14 @@
   /* ===== 首頁 Hero（墨綠） ===== */
   .hero { display:grid; grid-template-columns:1.1fr .9fr; gap:36px; align-items:center; padding:64px 56px; margin-top:20px; }
   @media (max-width:900px) { .hero { grid-template-columns:1fr; padding:40px 22px 24px; gap:28px; border-radius:28px; } }
+  .hero > * { min-width:0; }  /* 欄寬不被內容撐開（英文的輸入框＋按鈕較寬，會把整欄推出畫面右邊） */
   .eyebrow { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:rgba(255,255,255,.85); padding:6px 14px 6px 10px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); }
   .eyebrow .dot { width:8px; height:8px; border-radius:50%; background:var(--lime); animation:pulse 2s infinite; }
   @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(198,244,50,.6); } 70% { box-shadow:0 0 0 8px rgba(198,244,50,0); } 100% { box-shadow:0 0 0 0 rgba(198,244,50,0); } }
   .hero h1 { font-size:clamp(34px, 5vw, 54px); line-height:1.1; letter-spacing:-.5px; margin:20px 0 18px; font-weight:800; color:#fff; }
   .hero h1 em { font-style:normal; color:var(--lime); }
   .hero h1 .ln { white-space:nowrap; }
+  @media (max-width:360px) { .hero h1 { font-size:30px; } }  /* 小手機：不換行的那一行（8 個字）要放得進區塊 */
   .hero .lead { color:rgba(255,255,255,.78); font-size:17px; margin:0 0 26px; max-width:32em; }
   .capture { display:flex; gap:8px; padding:6px; border-radius:999px; max-width:520px; }
   .capture input { flex:1; min-width:0; border:0; background:transparent; font:inherit; font-size:16px; color:inherit; padding:10px 14px; outline:none; }

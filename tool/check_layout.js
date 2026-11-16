@@ -188,9 +188,22 @@ function inPage() {
     if (!visible(e)) return;
     const r = e.getBoundingClientRect();
     if (r.right > W + 1.5 || r.left < -1.5) {
-      for (let p = e.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if ((o === 'auto' || o === 'scroll' || o === 'hidden') && p !== document.body && p !== document.documentElement) return; }
       if (e.closest('.gslot')) return;
+      for (let p = e.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if ((o === 'auto' || o === 'scroll' || o === 'hidden') && p !== document.body && p !== document.documentElement) return; }
       out.push({ k: 'offscreen', s: sel(e), m: Math.round(r.left) + '..' + Math.round(r.right) + ' / ' + W + ' ' + txt(e) });
+    }
+  });
+
+  // 1b. 被外層裁掉：內容比有 overflow:hidden 的外框（例如墨綠圓角區塊）還寬，右邊的字被切掉
+  all.forEach(e => {
+    if (!visible(e) || e.closest('.gslot, .gbtn, .me-chip, .deck')) return;
+    const r = e.getBoundingClientRect();
+    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (s.overflowX !== 'hidden') continue;
+      const b = p.getBoundingClientRect();
+      if (r.right > b.right + 2 || r.left < b.left - 2) out.push({ k: 'offscreen', s: sel(e), m: '被 ' + sel(p).split('>').pop() + ' 裁掉 ' + Math.round(r.left) + '..' + Math.round(r.right) + ' / ' + Math.round(b.left) + '..' + Math.round(b.right) + ' ' + txt(e) });
+      break;
     }
   });
 
@@ -345,7 +358,7 @@ async function runEngine(engineName) {
   const count = {}; all.forEach(r => count[r.k] = (count[r.k] || 0) + 1);
   // 嚴重：會讓讀者看不到字或版面壞掉的。LINE、Telegram 按鈕是對方的品牌色；.fine a 是舊期數內文自己的顏色；.ln 是首頁大標（行距 1.1，上下兩行的框會碰到）
   const KNOWN = /btn\.line|btn\.tg|div\.fine>a|span\.ln/;
-  const bad = all.filter(r => ['overlap', 'contrast', 'hscroll', 'offscreen', 'jserror'].includes(r.k) && !KNOWN.test(r.s || '') && !KNOWN.test(String(r.m)));
+  const bad = all.filter(r => ['overlap', 'contrast', 'hscroll', 'offscreen', 'jserror'].includes(r.k) && !KNOWN.test(r.s || '') && !KNOWN.test(String(r.m)) || (r.k !== 'overlap' && /span\.ln/.test(r.s || '')));
   console.log('檢查了 ' + S.length + ' 個頁面狀態：' + JSON.stringify(count));
   console.log('嚴重問題 ' + bad.length + ' 個' + (bad.length ? '，看 ' + path.join(OUT, 'summary.txt') : '') + '；截圖在 ' + OUT);
   if (srv) srv.close();
