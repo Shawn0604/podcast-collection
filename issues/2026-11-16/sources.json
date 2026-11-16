@@ -1,0 +1,54 @@
+{
+ "date": "2026-11-16",
+ "items": [
+  {
+   "section": "macro",
+   "type": "官方",
+   "source": "美國勞工統計局",
+   "title": "美國批發物價一年漲 6.5%，近四年最快",
+   "url": "https://www.bls.gov/news.release/ppi.nr0.htm?ftag=YHF4eb9d17",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美國 10 月批發物價",
+   "published": "2026-11-13",
+   "tier": "一手",
+   "confirm": "https://tradingeconomics.com/united-states/government-bond-yield/news/591332",
+   "why": "上游成本創近四年最快漲幅，直接影響 12 月會不會升息"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "財經M平方 After Meeting",
+   "title": "台經院孫明德：AI 撐起台灣，2027 還撐得住嗎",
+   "url": "https://player.soundon.fm/p/d2aab16c-3a70-4023-b52b-e50f07852ecd/episodes/aa888bb3-e896-463f-a578-449f7dfe99b4",
+   "length": "61 分鐘",
+   "verified": "media.json",
+   "event": "台灣 2027 景氣",
+   "published": "2026-11-14",
+   "tier": "",
+   "confirm": "",
+   "why": "台經院主任直接盤點明年台灣經濟的風險"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "輝達公告 →",
+   "title": "輝達公布財報：黃仁勳離開後第一次，看暫代團隊怎麼講訂單和接班人選。",
+   "url": "https://nvidianews.nvidia.com/news/nvidia-sets-conference-call-for-third-quarter-financial-results-6928873"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "IPO 行事曆 →",
+   "title": "Anthropic 定價並在 Nasdaq 掛牌：每股 70–78 美元，最後定在高還是低，看出市場還願不願意為 AI 付高價。",
+   "url": "https://www.renaissancecapital.com/IPO-Center/News/122657/anthropic-sets-terms-for-61-billion-ipo-targeting-a-1.2-trillion-market-cap"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "ABS 行事曆 →",
+   "title": "澳洲 10 月就業：9 月失業率 4.7%，再升代表澳洲央行升息開始壓到工作。",
+   "url": "https://www.abs.gov.au/release-calendar/future-releases/202611/rcc_labour"
+  }
+ ]
+}
