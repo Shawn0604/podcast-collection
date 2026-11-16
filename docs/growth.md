@@ -79,9 +79,9 @@
 
 連結移到留言。粉專的自然觸及本來就低，不期待太多。
 
-### 3. Instagram（程式已上線，等設定）
+### 3. Instagram（✅ 2026-11-16）
 
-2026-11-16：確認可以沿用 Facebook 粉專的權杖（沒有到期日），程式已寫好。等 Instagram 帳號改成專業帳號、連結粉專、權杖加上 Instagram 權限後就會每期自動發。步驟見 [instagram.md](instagram.md)。個人檔案的連結用 `https://fiveminute.today/?src=instagram`。
+2026-11-16 上線：沿用 Facebook 粉專的權杖（沒有到期日），每期自動發一則圖卡貼文，第一則已發出。見 [instagram.md](instagram.md)。個人檔案的連結用 `https://fiveminute.today/?src=instagram`。
 
 ---
 

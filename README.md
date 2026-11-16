@@ -11,6 +11,7 @@
 | Telegram 頻道 | 中文 [@fiveminute_daily_zh](https://t.me/fiveminute_daily_zh)、英文 [@fiveminute_daily](https://t.me/fiveminute_daily) |
 | Threads | [@fiveminute.brief](https://www.threads.com/@fiveminute.brief)（每期自動發一則圖卡貼文） |
 | Facebook 粉專 | [早上五分鐘](https://www.facebook.com/profile.php?id=61596278114949)（每期自動發一則圖卡貼文） |
+| Instagram | [@fiveminute.brief](https://www.instagram.com/fiveminute.brief/)（每期自動發一則圖卡貼文） |
 | 搜尋 | Google Search Console、Bing Webmaster Tools 已驗證網域並提交 `sitemap.xml`；名詞解釋 `/learn/`、Podcast 摘要 `/podcasts/` |
 | 管理者 | shawn901011@gmail.com（測試信、失敗通知、後台、Cloudflare、GitHub） |
 
@@ -202,13 +203,13 @@ sequenceDiagram
 
 ### 社群：每期自動發文
 
-[tool/send_mail.js](tool/send_mail.js)（mail Action）在亞洲時段的正式寄送裡，**寄完信之後**自動發到下面兩個地方。同一期不會重複發（發之前先讀最近的貼文）；失敗會寫進通知信，不會擋住寄信。
+[tool/send_mail.js](tool/send_mail.js)（mail Action）在亞洲時段的正式寄送裡，**寄完信之後**自動發到下面三個地方。同一期不會重複發（發之前先讀最近的貼文）；失敗會寫進通知信，不會擋住寄信。
 
 | 管道 | 帳號 | 發什麼 | 權杖 | 說明 |
 |---|---|---|---|---|
 | Threads | @fiveminute.brief | 圖卡＋文字（當期標題、今日重點、全文連結），標記 AI 生成內容 | 60 天到期；[threads.yml](.github/workflows/threads.yml) 每週二自動更新，加密存在 `state/threads_token.enc` | [docs/threads.md](docs/threads.md) |
 | Facebook 粉專 | 早上五分鐘 | 圖卡＋文字（同上） | 粉專權杖沒有到期日，加密存在 `state/facebook_token.enc` | [docs/facebook.md](docs/facebook.md) |
-| Instagram | @fiveminute.brief | 圖卡（JPEG）＋今日重點與主題標籤；不放單期連結（說明文字的網址不能點） | 沿用粉專權杖；**還沒設定，設定前不發** | [docs/instagram.md](docs/instagram.md) |
+| Instagram | @fiveminute.brief | 圖卡（JPEG）＋今日重點與主題標籤；不放單期連結（說明文字的網址不能點） | 沿用粉專權杖，沒有到期日 | [docs/instagram.md](docs/instagram.md) |
 
 - 兩邊共用一個 Meta 應用程式「FiveMinute Daily」，已切到上線模式（不需要送審；開發模式發的 Facebook 貼文只有自己看得到）。
 - 圖卡沒做成、等不到，或圖片貼文發不出去時，會自動改發純文字貼文加連結預覽。
@@ -361,7 +362,7 @@ podcast-collection/
 | 搜尋引擎 | ✅ Google Search Console 已驗證、sitemap 已讀取 62 頁；Bing 已匯入（2026-11-15）。首頁已被 Google 收錄，其餘等抓取 |
 | Threads 自動發文 | ✅ 上線（2026-11-15）：手動觸發的第一則已公開；寄信流程能讀到權杖並判斷不重複。**11/16 第一次全自動發文失敗（Meta 應用程式被限制，同日解除並手動補發成功）；下一次自動發文與第一次權杖更新都是 11/17** |
 | Facebook 粉專自動發文 | ✅ 上線（2026-11-15）：永久粉專權杖、應用程式已切上線模式、未登入看得到貼文。**11/16 第一次全自動發文失敗（同上），同日手動補發成功；下一次是 11/17** |
-| Instagram 自動發文 | ⏳ 程式已上線（2026-11-16），等 Instagram 帳號改成專業帳號、連結粉專並重跑 setup。見 [docs/instagram.md](docs/instagram.md) |
+| Instagram 自動發文 | ✅ 上線（2026-11-16）：@fiveminute.brief，沿用粉專權杖；手動補發的第一則成功，不重複發已驗證。**每日全自動第一次是 11/17**。見 [docs/instagram.md](docs/instagram.md) |
 | 社群圖卡 | ✅ 三個版型三天一循環，線上已產生 11/15、11/13 兩期的圖（2026-11-15）。圖片貼文已發到 Threads 與 Facebook（2026-11-16，11/16 那一期） |
 | TikTok | 不做自動發文（平台規定，見上面「其他管道」） |
 | ⚠ LINE 推播額度 | 免費方案每月約 200 則，大約 9 位 LINE 讀者就會用完；後台看用量 |
@@ -386,7 +387,7 @@ podcast-collection/
 | 10 | Google 登入對「別人的帳號」可用（同意畫面要是正式版） | 隨時 | Google Cloud →「目標對象」的發布狀態 |
 | 11 | 名詞解釋 14 個條目的內容對過來源 | 隨時 | `content/glossary.json` |
 | 12 | 訂閱來源：真實訂閱後 `source` 欄有值、後台「訂閱來源」表顯示 | 下一位新訂閱者 | 後台「今天」頁 |
-| 13 | Instagram：設定完成後第一則貼文發得出去（上線模式、未送審的應用程式對自己的帳號）；部署時有轉出 `social.jpg` | 設定完成後 | Actions 的 facebook（`ig-check`、`ig-post`）、`/issues/日期/social.jpg` |
+| 13 | Instagram 全自動發文（手動發文、轉出 `social.jpg`、未送審可發文都已驗證） | 11/17 寄信後 | mail 的執行紀錄、Instagram 帳號 |
 
 已知但先不處理：`site/index.html`、`Code.gs` 檔案過大；區塊定義要三處同步（`site/menu.json`、`Code.gs` 的 `SECTIONS`、`routine/prompt.txt`）。增加曝光的後續項目見 [docs/growth.md](docs/growth.md)。
 

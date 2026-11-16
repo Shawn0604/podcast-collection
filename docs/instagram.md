@@ -4,7 +4,7 @@
 
 每期在 Instagram 發一則圖片貼文：社群圖卡加上今日重點。由寄信流程在亞洲時段寄完信之後自動發，和 Threads、Facebook 同一批。只發中文版。
 
-**狀態（2026-11-16）：程式已上線，還沒設定。** 在完成下面「第一次設定」之前不會發，也不會報錯。
+**狀態（2026-11-16）：已設定並實測成功。** 帳號 [@fiveminute.brief](https://www.instagram.com/fiveminute.brief/)，第一則是手動補發的 11/16 那一期；每日全自動發文第一次是 11/17。
 
 ## 怎麼運作
 
@@ -28,7 +28,11 @@ Instagram 帳號是 Threads 用的那一個（@fiveminute.brief）。
 6. **重跑設定**：Actions → facebook → Run workflow，`action` 選 `setup`。紀錄出現「Instagram：已連結 @fiveminute.brief」就完成了。Facebook 的權杖會一起換成新的，不影響發文。
 7. **個人檔案的連結**：Instagram 個人檔案的網站填 `https://fiveminute.today/?src=instagram`，後台的「訂閱來源」才分得出是從 Instagram 來的（見 [growth.md](growth.md)）。
 
-還沒確認的一點：應用程式在上線模式、沒有送審的情況下，`instagram_content_publish` 能不能對自己的帳號發文。Facebook 粉專是可以的；Instagram 要等第 6 步之後實際發一則才知道。
+2026-11-16 實測：
+
+- 應用程式在上線模式、**沒有送審**，可以對自己的 Instagram 帳號發文。
+- 第 6 步遇到「這個帳號沒有可管理的粉絲專頁」：新的用戶權杖列不出粉專（`/me/accounts` 是空的；授權時沒勾到粉專，或粉專被收進商家資產管理組合）。`setup` 現在會沿用已經存好的粉專權杖繼續設定 Instagram，因為粉專權杖的權限會跟著這次授權更新，不必重新取得。
+- 連結的帳號編號是 17841450517553141。
 
 ## 手動操作
 
@@ -44,6 +48,6 @@ Actions → **facebook** → Run workflow：
 
 ## 驗證狀態
 
-- **已驗證**（本機，假的接口，`node tool/test_instagram.js`）：說明文字的形狀；讀最近貼文、建容器、等處理、發布的順序；貼過就跳過；沒有圖不發；容器失敗不發布；`setup` 在有權限且有連結時存下帳號、沒有權限或沒有連結時維持只發 Facebook。
-- **已驗證**（本機）：PNG 轉 JPEG 的指令。
-- **尚未驗證**：線上任何一步（還沒設定）；部署環境實際轉出 `social.jpg`。
+- **已驗證**（本機，假的接口，`node tool/test_instagram.js`）：說明文字的形狀；讀最近貼文、建容器、等處理、發布的順序；貼過就跳過；沒有圖不發；容器失敗不發布；`setup` 在有權限且有連結時存下帳號、沒有權限或沒有連結時維持只發 Facebook、列不出粉專時沿用已存的權杖。
+- **已驗證**（線上，2026-11-16）：部署時轉出 `social.jpg`；`setup` 連結到 @fiveminute.brief；`ig-check` 顯示帳號與額度；`ig-post` 發出 11/16 那一期（貼文數 0 → 1）；再跑一次顯示「已貼過，跳過」。
+- **尚未驗證**：mail Action 每天自動發（第一次是 2026-11-17）。
