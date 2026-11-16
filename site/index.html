@@ -41,11 +41,12 @@
     --on:var(--green); --on-fg:#fff; --on-mark:var(--lime);
     --b1:#cfe4d6; --b2:#b9dccb; --b3:#d3e6de; --b4:#c9ddd9;
     --slab:#0F3D2E;
+    --nav:rgba(255,255,255,.84);              /* 導覽列底色：會蓋在白紙、墨綠區塊上，要夠實，字才看得清楚 */
     --display:'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --ink:#EAF2EC; --ink2:#B9CAC0; --muted:#86998F; --bad:#FFA39A;
+      --ink:#EAF2EC; --ink2:#B9CAC0; --muted:#97AAA0; --bad:#FFA39A;
       --bg:#07130E;
       --glass:rgba(255,255,255,.055); --glass-strong:rgba(255,255,255,.09); --edge:rgba(255,255,255,.12);
       --hair:rgba(255,255,255,.08); --shadow:0 1px 1px rgba(0,0,0,.25), 0 16px 48px rgba(0,0,0,.45);
@@ -55,6 +56,7 @@
       --on:#2F7A4E; --on-fg:#fff; --on-mark:var(--lime);
       --b1:#0F3D2E; --b2:#123a2c; --b3:#10392f; --b4:#0b2e3a;
       --slab:#0F3D2E;
+      --nav:rgba(13,34,26,.86);
     }
   }
   * { box-sizing:border-box; }
@@ -65,6 +67,8 @@
   a { color:inherit; }
   ::selection { background:rgba(63,143,18,.25); }
   h1, h2, h3, .num { font-family:var(--display); }
+  h1, h2, h3 { text-wrap:balance; }
+  .hero h1 { text-wrap:wrap; }  /* 首頁大標自己分行（.ln） */
 
   /* ===== 背景色塊（淺色底不放萊姆） ===== */
   .sky { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
@@ -99,8 +103,8 @@
   .wrap { max-width:992px; margin:0 auto; padding:0 16px; }
   .narrow { width:100%; }
   .nav { position:sticky; top:12px; z-index:20; margin:12px auto 0; max-width:992px; padding:0 16px; }
-  .nav .glass { display:flex; align-items:center; gap:6px; padding:7px 7px 7px 10px; border-radius:999px; }
-  .logo { display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.5px; text-decoration:none; white-space:nowrap; font-size:16px; }
+  .nav .glass { display:flex; align-items:center; gap:6px; padding:7px 7px 7px 10px; border-radius:999px; background:var(--nav); }
+  .logo { flex:none; display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.5px; text-decoration:none; white-space:nowrap; font-size:16px; }
   .logo img { width:32px; height:32px; flex:none; border-radius:9px; display:block; }
   .nav .sp { flex:1; }
   .nav a.tab { text-decoration:none; color:var(--ink2); font-size:14px; font-weight:600; padding:8px 12px; border-radius:999px; white-space:nowrap; }
@@ -111,6 +115,10 @@
   .nav a.lang:hover { background:var(--hair); }
   .nav a.lang svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; }
   @media (max-width:400px) { .nav .logo { font-size:0; gap:0; } .nav .glass { gap:4px; } .nav a.tab { padding:8px 9px; } }
+  /* 放不下時由 navFit() 依序收：.fit1 藏次要連結 → .fit2 只留標誌 → .fit3 縮小間距。不靠固定寬度判斷，換語言、換字型、登入後都不會超出畫面 */
+  .nav.fit1 a.tab.hide-s { display:none; }
+  .nav.fit2 .logo { font-size:0; gap:0; }
+  .nav.fit3 .glass { gap:2px; padding-left:8px; } .nav.fit3 a.tab { padding:8px 6px; font-size:13px; } .nav.fit3 a.lang { padding:6px 8px; } .nav.fit3 a.lang svg { display:none; } .nav.fit3 .btn.small { padding:8px 12px; font-size:13px; }
   /* 瀏覽器不是中文的人：提示有英文版（可以關掉，不自動跳轉） */
   .langhint { max-width:992px; margin:10px auto 0; padding:0 16px; }
   .langhint div { display:flex; align-items:center; gap:10px; padding:10px 12px 10px 16px; border-radius:16px; background:var(--glass-strong); border:1px solid var(--edge); font-size:14px; }
@@ -126,6 +134,8 @@
   .btn.lime:hover { background:#EAF2EC; }
   .btn:disabled { opacity:.6; cursor:default; }
   .btn.small { padding:8px 16px; font-size:14px; }
+  .row > .btn { max-width:100%; white-space:normal; text-align:center; }
+  .muted a, .faq p a[lang], a[data-logout] { white-space:nowrap; }
   .btn.ghost { background:var(--glass-strong); color:var(--ink); border:1px solid var(--edge); }
   .btn.text { background:none; color:var(--muted); padding:10px 4px; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
 
@@ -157,14 +167,15 @@
   /* 訂閱方式：Email／LINE（有設定 LINE 官方帳號才出現） */
   .seg { display:inline-flex; gap:4px; padding:4px; border-radius:999px; margin-bottom:12px; }
   .seg[hidden] { display:none; }
-  .seg button { border:0; background:transparent; color:inherit; font:inherit; font-size:14px; font-weight:700; padding:8px 18px; border-radius:999px; cursor:pointer; opacity:.75; }
-  .seg button.on { background:#fff; color:var(--ink); opacity:1; }
+  .seg { max-width:100%; }
+  .seg button { border:0; background:transparent; color:inherit; font:inherit; font-size:14px; font-weight:700; padding:8px 18px; border-radius:999px; cursor:pointer; opacity:.75; white-space:nowrap; }
+  .seg button.on { background:#fff; color:var(--green); opacity:1; }
   .segnote { font-size:13px; line-height:1.55; margin:-4px 0 12px; opacity:.75; max-width:520px; }
   /* 使用 Google 帳號訂閱／登入：按鈕由 Google 畫（品牌規定），這裡只排版 */
   .gsi { max-width:520px; margin:14px 0 0; }
   .glass .gsi { max-width:none; }
   .gsi[hidden] { display:none; }
-  .gsi .or { display:flex; align-items:center; gap:12px; margin:0 0 14px; font-size:13px; opacity:.6; }
+  .gsi .or { display:flex; align-items:center; gap:12px; margin:0 0 14px; font-size:13px; opacity:.78; }
   .gsi .or::before, .gsi .or::after { content:''; flex:1; height:1px; background:currentColor; opacity:.3; }
   .gsi .gbtn { position:relative; height:52px; border-radius:999px; overflow:hidden; background:#fff; color:#1F1F1F; border:1px solid rgba(15,61,46,.16); box-shadow:0 6px 20px rgba(0,0,0,.14); transition:background .15s; color-scheme:light; }
   .gsi .gbtn:hover { background:#EAF2EC; }
@@ -201,9 +212,11 @@
   /* 三個選項時按鈕縮一點，375px 才放得下 */
   .seg button[hidden] { display:none; }
   @media (max-width:420px) { .seg.three button { padding:8px 13px; } }
+  @media (max-width:380px) { .seg.three button { padding:8px 9px; } }
+  @media (max-width:350px) { .seg.three button { padding:8px 7px; font-size:13px; } }
   .cta .seg { margin-left:auto; margin-right:auto; }
   .cta .linepane { margin:0 auto; }
-  .hint a { color:#fff; text-decoration:underline; text-underline-offset:3px; font-weight:700; text-decoration:none; }
+  .hint a { color:#fff; text-decoration:underline; text-underline-offset:3px; font-weight:700; text-decoration:none; white-space:nowrap; }
 
   /* 今天這期 */
   .today { padding:22px 22px 18px; color:#fff; }
@@ -214,8 +227,8 @@
   .tk { list-style:none; padding:0; margin:0 0 14px; counter-reset:t; }
   .tk li { counter-increment:t; display:flex; gap:12px; padding:11px 0; border-top:1px solid rgba(255,255,255,.1); font-size:15px; }
   .tk li::before { content:counter(t); flex:none; width:24px; height:24px; border-radius:8px; display:grid; place-items:center; font:800 13px var(--display); color:var(--lime); background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); margin-top:1px; }
-  .today .more { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:14px; color:rgba(255,255,255,.55); }
-  .today .more a { font-weight:700; color:#fff; text-decoration:none; }
+  .today .more { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:14px; color:rgba(255,255,255,.7); }
+  .today .more a { font-weight:700; color:#fff; text-decoration:none; white-space:nowrap; flex:none; }
   .slab .sk { background:linear-gradient(90deg, rgba(255,255,255,.08) 25%, rgba(255,255,255,.18) 50%, rgba(255,255,255,.08) 75%); background-size:200% 100%; }
 
   /* 區段 */
@@ -338,10 +351,11 @@
   .issue-row { display:flex; gap:16px; align-items:center; padding:14px; border-radius:20px; text-decoration:none; transition:background .2s; }
   .issue-row:hover { background:var(--glass-strong); }
   .issue-row + .issue-row { border-top:1px solid var(--hair); }
-  .cal { flex:none; width:56px; height:60px; border-radius:16px; background:var(--green); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; }
-  .cal small { font-size:11px; font-weight:800; color:var(--lime); }
-  .cal b { font:800 22px var(--display); }
-  .issue-row .t { flex:1; min-width:0; font-weight:700; font-size:16px; }
+  /* 日期方塊。不要叫 .cal：單期版面（tool/pdf_layout.js）的「接下來要看」用 .cal，撞名會把那幾列壓成小方塊 */
+  .dbox { flex:none; width:56px; height:60px; border-radius:16px; background:var(--green); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; }
+  .dbox small { font-size:11px; font-weight:800; color:var(--lime); }
+  .dbox b { font:800 22px var(--display); }
+  .issue-row .t { flex:1; min-width:0; font-weight:700; font-size:16px; text-wrap:balance; }
   .issue-row .t small { display:flex; gap:8px; align-items:center; color:var(--muted); font-weight:600; font-size:13px; margin-top:4px; }
   .tag { font-size:12px; font-weight:800; padding:1px 9px; border-radius:999px; background:var(--green); color:var(--lime); }
   .issue-row .go { color:var(--muted); font-size:22px; }
@@ -360,10 +374,11 @@
   .pager:hover { transform:translateY(-2px); }
   .pager.next { text-align:right; grid-column:2; }
   .pager small { display:block; font-size:13px; font-weight:700; color:var(--hi); margin-bottom:2px; }
-  .pager span { font-weight:700; line-height:1.45; }
+  .pager span { display:block; font-weight:700; line-height:1.45; text-wrap:balance; }
   @media (max-width:560px) { .pagers { grid-template-columns:1fr; } .pager.next { grid-column:1; } }
   .cta h3 { font-size:26px; margin:0 0 6px; color:#fff; }
   .cta p { color:rgba(255,255,255,.72); margin:0 0 18px; }
+  .cta p, .page-h p, .who, .banner, .msg, .toast, .lead { overflow-wrap:anywhere; }
   .cta .capture { margin:0 auto; }
   .cta .hint { margin-top:14px; }
 
@@ -373,12 +388,13 @@
   .center { text-align:center; }
   .muted { color:var(--muted); }
   /* 認得的讀者：右上角頭像＋名字 */
-  .me-chip { display:inline-flex; align-items:center; gap:8px; padding:4px 14px 4px 4px; border-radius:999px; background:var(--green); color:#fff; text-decoration:none; font-size:14px; font-weight:700; max-width:190px; }
+  .me-chip { display:inline-flex; align-items:center; gap:8px; padding:4px 14px 4px 4px; border-radius:999px; background:var(--green); color:#fff; border:1px solid rgba(255,255,255,.16); text-decoration:none; font-size:14px; font-weight:700; max-width:190px; flex:none; }
   .me-chip span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   @media (max-width:560px) { .me-chip { max-width:112px; } }
   .av { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%; object-fit:cover; background:var(--lime); color:var(--green); font-weight:800; font-size:14px; flex:none; }
   .who { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:8px; color:var(--ink2); }
   .who b { color:var(--ink); }
+  @media (max-width:560px) { .who > .muted { display:none; } }  /* 手機上 Email、LINE 各一行，中間的「・」不要落單在行首 */
   .code { font-size:40px; font-weight:800; letter-spacing:6px; margin:6px 0 14px; font-variant-numeric:tabular-nums; color:var(--ink); }
   .wait { margin:14px 0 0; font-size:14px; color:var(--muted); }
   .wait::before { content:''; display:inline-block; width:8px; height:8px; border-radius:50%; background:#06C755; margin-right:8px; animation:pulse 1.2s ease-in-out infinite; }
@@ -514,8 +530,18 @@ function navMe() {
     a.href = U.me + (here !== HOME && !q.has('me') ? '&next=' + encodeURIComponent(here) : '');
     c.className = 'btn primary small'; c.href = U.start; c.textContent = L('免費訂閱', 'Subscribe'); c.removeAttribute('title');
   }
+  navFit();
+}
+// 導覽列放不下就依序收起來（見樣式 .fit1～.fit3）。內容或寬度變了就重算
+function navFit() {
+  const nav = document.querySelector('.nav'), g = nav && nav.querySelector('.glass');
+  if (!g) return;
+  nav.classList.remove('fit1', 'fit2', 'fit3');
+  for (const c of ['fit1', 'fit2', 'fit3']) { if (g.scrollWidth <= g.clientWidth + 1) break; nav.classList.add(c); }
 }
 navMe();
+addEventListener('resize', navFit);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(navFit);
 // 語言切換（右上角）連到「同一頁」的另一種語言：每期 → 那一期（有的話）、關於、隱私權 → 對應的頁，其他 → 首頁。
 // 瀏覽器語言和這一頁不同：上面提示一次另一個語言的版本，關掉就不再出現（不自動跳轉）。
 (function langLink() {
@@ -1421,7 +1447,7 @@ async function showArchive() {
   document.title = L('往期內容｜早上五分鐘', 'Past issues | FiveMinute Daily');
   const head = '<div class="page-h rise"><h1>' + L('往期內容', 'Past issues') + '</h1><p>' + L('點選任一期即可閱讀', 'Tap one to read it.') + '</p></div>';
   view.innerHTML = '<div class="narrow">' + head + '<div class="glass list">'
-    + [1, 2, 3, 4].map(() => '<div class="issue-row"><div class="cal"></div><div class="t"><div class="sk" style="width:70%"></div><div class="sk" style="width:30%;height:10px"></div></div></div>').join('') + '</div></div>';
+    + [1, 2, 3, 4].map(() => '<div class="issue-row"><div class="dbox"></div><div class="t"><div class="sk" style="width:70%"></div><div class="sk" style="width:30%;height:10px"></div></div></div>').join('') + '</div></div>';
   let r = null, local = false;
   try { r = await fetch(L('/archive.json', '/en/archive.json'), { cache: 'no-cache' }).then(x => x.ok ? x.json() : null); local = !!(r && r.items); } catch (e) {}
   if (!local) r = EN ? { ok: true, items: [] } : await api({ api: 'archive' });
@@ -1430,7 +1456,7 @@ async function showArchive() {
     + (r.items.length
       ? r.items.map(i => {
         const t = md(i.date), weekly = /本週精選/.test(i.title);
-        return '<a class="issue-row" href="' + (local ? U.issue(esc(i.date)) : '/?issue=' + esc(i.date)) + '"><div class="cal"><small>' + L(t.m + ' 月', t.mon.toUpperCase()) + '</small><b>' + t.d + '</b></div>'
+        return '<a class="issue-row" href="' + (local ? U.issue(esc(i.date)) : '/?issue=' + esc(i.date)) + '"><div class="dbox"><small>' + L(t.m + ' 月', t.mon.toUpperCase()) + '</small><b>' + t.d + '</b></div>'
           + '<div class="t">' + esc(shortTitle(i.title)) + '<small>' + (weekly ? '<span class="tag">本週精選</span>' : '') + L('星期' + t.w, t.wk) + '</small></div><span class="go">›</span></a>';
       }).join('')
       : '<p class="center muted" style="padding:20px">' + L('目前尚無內容', 'Nothing here yet.') + '</p>')
@@ -1545,7 +1571,7 @@ function renderPage(p) {
 function renderNotFound() {
   document.title = L('找不到頁面｜早上五分鐘', 'Page not found | FiveMinute Daily');
   view.innerHTML = '<div class="narrow"><div class="page-h"><h1>' + L('找不到這個頁面', 'Page not found') + '</h1><p>' + L('網址可能有誤，或這一頁已經移除', 'The address may be wrong, or the page has been removed') + '</p></div>'
-    + '<div class="row" style="gap:10px"><a class="btn" href="' + HOME + '">' + L('回首頁', 'Home') + '</a><a class="btn ghost" href="' + U.archive + '">' + L('往期內容', 'Past issues') + '</a></div></div>' + FOOT;
+    + '<div class="row" style="gap:10px"><a class="btn primary" href="' + HOME + '">' + L('回首頁', 'Home') + '</a><a class="btn ghost" href="' + U.archive + '">' + L('往期內容', 'Past issues') + '</a></div></div>' + FOOT;
 }
 
 // ===== 依網址決定畫面 =====

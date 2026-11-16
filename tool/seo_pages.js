@@ -71,7 +71,7 @@ module.exports = function buildSeoPages(o) {
     + '<h1>' + esc(h1) + '</h1><p>' + esc(lead) + '</p></div>';
   const issueRow = (x, en) => {
     const t = ymd(x.date);
-    return '<a class="issue-row" href="' + (en ? '/en' : '') + '/issues/' + x.date + '/"><div class="cal"><small>' + (en ? MON_EN[t.m - 1].toUpperCase() : t.m + ' 月') + '</small><b>' + t.day + '</b></div>'
+    return '<a class="issue-row" href="' + (en ? '/en' : '') + '/issues/' + x.date + '/"><div class="dbox"><small>' + (en ? MON_EN[t.m - 1].toUpperCase() : t.m + ' 月') + '</small><b>' + t.day + '</b></div>'
       + '<div class="t">' + esc(shortTitle(x.title)) + '<small>' + (en ? WEEK_EN[t.w] : '星期' + WEEK[t.w]) + '</small></div><span class="go">›</span></a>';
   };
   // 一期的內文（找名詞用）：新聞、3 件事、Podcast、行事曆

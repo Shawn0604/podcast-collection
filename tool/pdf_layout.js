@@ -268,7 +268,10 @@ function pdfPage(j, opts) {
 }
 // 單期網頁：放進網站的白色紙卡（.paper）裡
 function webIssue(j, opts) {
-  return '<style>' + toPx(BODY_CSS) + '\n.fmx h1 { font-size: 26px; }\n.fmx .bar { width: 44px; }\n@media (max-width:520px) { .fmx .mk { font-size: 12.5px; } .fmx .mk td:nth-child(3) { display: none; } .fmx .mk td { padding-left: 4px; } }</style>' + render(j, opts).body;
+  return '<style>' + toPx(BODY_CSS) + '\n.fmx h1 { font-size: 26px; }\n.fmx h1, .fmx .ti { text-wrap: balance; }\n.fmx .bar { width: 44px; }\n.fmx .cal .w { flex: 0 0 auto; max-width: 104px; }\n@media (max-width:360px) { .fmx .cal .lnk { white-space: normal; } }\n@media (max-width:520px) { .fmx .mk { font-size: 12.5px; } .fmx .mk td:nth-child(3) { display: none; } .fmx .mk td { padding-left: 4px; } }</style>' + render(j, opts).body;
 }
 
-module.exports = { pdfPage, webIssue, parseItems, parseTakeaways, parseCalendar, parseMarkets };
+// 單期版面用到的 class 名稱：tool/build_site.js 用來檢查網站外框（site/index.html）有沒有同名的樣式
+const WEB_CLASSES = [...new Set((BODY_CSS.match(/\.[a-zA-Z][\w-]*/g) || []).map(c => c.slice(1)))].filter(c => c !== 'fmx');
+
+module.exports = { WEB_CLASSES, pdfPage, webIssue, parseItems, parseTakeaways, parseCalendar, parseMarkets };

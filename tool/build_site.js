@@ -10,7 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const { assemble, KEYS } = require('./send_mail');
-const { webIssue } = require('./pdf_layout');
+const { webIssue, WEB_CLASSES } = require('./pdf_layout');
 const buildSeoPages = require('./seo_pages');
 // 單期網頁的內容：和 PDF 同一套版面（今日主題、3 件事、市場數字、每則的來源標示）。做不出來就退回 Email 的版面
 const issueHtml = (d, j, s, lang) => {
@@ -35,6 +35,13 @@ const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g,
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c'); // 放進 <script> 裡也安全
 
 const tpl = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8');
+// 樣式撞名檢查：單期版面（tool/pdf_layout.js，放在 .paper 裡）和網站外框用到同一個 class 名稱時，外框的樣式會套到內文上。
+// 2026-11-16 就是 .cal（往期內容的日期方塊）套到「接下來要看」的每一列，整段文字疊在一起。撞名就停止部署
+{
+  const selectors = ((tpl.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{[^{}]*\}/g, '{}').split(/[{},]/).map(x => x.trim());
+  const clash = WEB_CLASSES.filter(c => selectors.some(x => x.indexOf('.' + c) === 0 && !/[\w-]/.test(x.charAt(c.length + 1))));
+  if (clash.length) throw new Error('site/index.html 的樣式和單期版面（tool/pdf_layout.js）撞名：' + clash.map(c => '.' + c).join('、') + '，請把網站這邊的 class 改名');
+}
 const dir = path.join(ROOT, 'issues');
 const issues = fs.readdirSync(dir)
   .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= FIRST_ISSUE && fs.existsSync(path.join(dir, d, 'sections.json')))

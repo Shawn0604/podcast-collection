@@ -74,6 +74,7 @@
 |---|---|---|
 | [check_docs.js](check_docs.js) | [docs.yml](../.github/workflows/docs.yml)（推上 main 後）、改文件或 API 時手動 | 文件對程式碼：`Code.gs` 的每個 `api` 與參數、試算表欄位與分頁、`functions/` 每個檔案、後台路徑、`tool/` 每支程式、每個 Action 都有寫進文件；品質準則編號連續；所有 `.md` 的相對連結點得到。不連網路 |
 | [check_api.js](check_api.js) | docs.yml（每週一）、手動 | 文件對線上：對正式站做 55 項不改資料、不寄信的呼叫，確認 [docs/api.md](../docs/api.md) 寫的回應欄位、錯誤訊息、權限與狀態碼是真的。`--verbose` 印出每個回應 |
+| [check_layout.js](check_layout.js) | 手動（改網站畫面後、上線前；需要 `playwright-core` 與 WebKit，裝法寫在檔案開頭） | 全站版面檢查：86 個頁面狀態（首頁、設定頁各種訂閱狀態、登入、每一期、名詞解釋、404，中英文）× 手機到桌機寬度 × 深色／淺色 × WebKit 與 Chrome；抓文字重疊、對比不足、超出畫面、短連結拆行、程式錯誤。Apps Script 用假資料，不碰線上；截圖與 `summary.txt` 放在 `layout-report/`（不進版控）。有嚴重問題時結束碼 1 |
 
 ## 測試
 
