@@ -27,6 +27,14 @@ function loadPage(env, file) {
   return env.FB_PAGE_TOKEN ? { token: env.FB_PAGE_TOKEN, id: 'me' } : null;
 }
 
+// 已經存好的粉專資料 { token, id, name, ig }；沒有或解不開就回傳 null
+function loadStored(env, file) {
+  try {
+    const p = JSON.parse(th.decrypt(JSON.parse(fs.readFileSync(file || STORE, 'utf8')), env.THREADS_KEY));
+    return p && p.token && p.id ? p : null;
+  } catch (e) { return null; }
+}
+
 async function call(method, url, params) {
   const body = new URLSearchParams(params);
   const res = method === 'GET' ? await fetch(url + '?' + body) : await fetch(url, { method: 'POST', body });
@@ -49,8 +57,12 @@ async function setup(env, file) {
   console.log('權杖的權限：' + (perms.map(p => p.permission + '=' + p.status).join('、') || '（沒有）'));
   if (missing.length) throw new Error('權杖少了權限：' + missing.join('、') + '。到圖形 API 測試工具加上後重新產生權杖');
   const pages = (await call('GET', GRAPH + '/me/accounts', { fields: 'id,name,access_token,tasks', access_token: long.access_token })).data || [];
-  if (!pages.length) throw new Error('這個帳號沒有可管理的粉絲專頁（授權時要勾選粉專，並給 pages_show_list、pages_manage_posts、pages_read_engagement）');
-  const page = env.FB_PAGE_ID ? pages.find(p => p.id === env.FB_PAGE_ID) : pages.length === 1 ? pages[0] : null;
+  // /me/accounts 是空的：授權時沒勾粉專，或粉專被收進商家資產管理組合（那種情況要多給 business_management 才列得出來）。
+  // 之前已經設定過粉專權杖的話就沿用（它沒有到期日，權限跟著這次的授權更新），讓後面的 Instagram 設定能繼續
+  const old = pages.length ? null : loadStored(env, file);
+  if (!pages.length && !old) throw new Error('這個帳號沒有可管理的粉絲專頁（授權時要勾選粉專，並給 pages_show_list、pages_manage_posts、pages_read_engagement；粉專在商家資產管理組合裡的話再加 business_management）');
+  if (old) console.log('這次的權杖列不出粉專，沿用已經存好的粉專權杖：' + (old.name || old.id));
+  const page = old ? { id: old.id, name: old.name || '', access_token: old.token } : env.FB_PAGE_ID ? pages.find(p => p.id === env.FB_PAGE_ID) : pages.length === 1 ? pages[0] : null;
   if (!page) throw new Error('找不到要用的粉專，請設定 FB_PAGE_ID。可用的：' + pages.map(p => p.name + '（' + p.id + '）').join('、'));
   if (page.tasks && !page.tasks.includes('CREATE_CONTENT')) throw new Error('這個帳號在粉專「' + page.name + '」沒有發文權限');
   // Instagram（選用，tool/instagram.js）：權杖有 instagram_basic、instagram_content_publish，而且粉專連結了 Instagram 專業帳號，就把那個帳號記下來

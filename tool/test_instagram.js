@@ -79,7 +79,15 @@ const acct = { token: 'T', id: '999' };
   r = await fb.setup(env, file);
   assert.strictEqual(r.ig, null);
   assert.strictEqual(ig.loadAccount(env, file), null, 'instagram inert when not linked');
+  // 這次的權杖列不出粉專（/me/accounts 是空的）：沿用已存的粉專權杖，照樣查 Instagram
+  routes['GET /me/accounts'] = { data: [] };
+  routes['GET /55'] = b => { assert.strictEqual(b.access_token, 'PAGE', 'uses the stored page token'); return { id: '55', instagram_business_account: { id: '999', username: 'fiveminute.brief' } }; };
+  r = await fb.setup(env, file);
+  assert.deepStrictEqual(r, { id: '55', name: '早上五分鐘', ig: { id: '999', username: 'fiveminute.brief' } });
+  assert.deepStrictEqual(ig.loadAccount(env, file), { token: 'PAGE', id: '999', username: 'fiveminute.brief' });
   fs.unlinkSync(file);
+  // 沒有已存的權杖又列不出粉專：照舊報錯
+  await assert.rejects(fb.setup(env, file), /沒有可管理的粉絲專頁/);
 
   // 現有的加密檔（沒有 ig 欄位）：Instagram 不啟用
   assert.strictEqual(ig.loadAccount({}, path.join(repo, 'state/facebook_token.enc')), null, 'no key -> null');
