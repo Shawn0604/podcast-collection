@@ -1,0 +1,65 @@
+{
+ "date": "2026-11-17",
+ "items": [
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "美聯社（AP，經 myMotherLode 轉載）",
+   "title": "How major US stock indexes fared Monday 11/16/2026",
+   "url": "https://mymotherlode.com/news/national/11315541/how-major-us-stock-indexes-fared-monday-11-16-2026.html",
+   "length": "約 1 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美股 11/16 下跌",
+   "published": "2026-11-16",
+   "tier": "原始報導",
+   "confirm": "https://www.fool.com/coverage/stock-market-today/2026/11/16/stock-market-today-nov-16-nvidia-sinks-as-u-s-tightens-ai-chip-restrictions-and-analysts-slash-price-targets/",
+   "why": "美股連跌三天，跟讀者的美股與 ETF 部位直接相關"
+  },
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "中央社 Focus Taiwan",
+   "title": "Taiwan shares close down 6.03%",
+   "url": "https://focustaiwan.tw/business/202611160008",
+   "length": "約 1 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "台股 11/16 暴跌",
+   "published": "2026-11-16",
+   "tier": "原始報導",
+   "confirm": "https://finance.biggo.com/news/d3c1c53c-ffc3-4a73-a5be-731856bcd971",
+   "why": "台股史上第二大跌點，直接影響讀者的台股部位"
+  },
+  {
+   "section": "ai",
+   "type": "新聞",
+   "source": "NPR（KPBS 轉載）",
+   "title": "U.S. tightens controls on remote access to AI technology amid Nvidia fallout",
+   "url": "https://www.kpbs.org/news/science-technology/2026/11/16/u-s-tightens-controls-on-remote-access-to-ai-technology-amid-nvidia-fallout",
+   "length": "約 5 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美國收緊 AI 晶片遠端使用",
+   "published": "2026-11-16",
+   "tier": "原始報導",
+   "confirm": "https://www.yahoo.com/news/politics/articles/us-issues-rule-protect-advanced-134607323.html",
+   "why": "新規改變 AI 晶片能賣給誰、能怎麼用"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "NVIDIA",
+   "title": "NVIDIA Sets Conference Call for Third-Quarter Financial Results",
+   "url": "https://nvidianews.nvidia.com/news/nvidia-sets-conference-call-for-third-quarter-financial-results-6928873",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "ABS",
+   "title": "Labour Force, Australia release",
+   "url": "https://www.abs.gov.au/release-calendar/future-releases/202611/rcc_labour",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}

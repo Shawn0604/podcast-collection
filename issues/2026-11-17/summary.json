@@ -1,0 +1,35 @@
+{
+ "date": "2026-11-17",
+ "subject": "📬 11/17｜台股一天跌 6%，史上第二大跌點",
+ "headline": "台股週一跌 6%、少了 2,635 點，史上第二大跌點",
+ "takeaways": [
+  "台股週一跌 6%，史上第二大跌點；AI 晶片股的恐慌已經從美國燒到台灣。",
+  "美國堵住從海外機房遠端用 AI 晶片的路；輝達能賣的市場可能再縮小。",
+  "美股連跌三天，Nasdaq 跌 2.5%；週三清晨輝達財報，可能決定賣壓停不停。"
+ ],
+ "takeaway_events": [
+  "台股 11/16 暴跌",
+  "美國收緊 AI 晶片遠端使用",
+  "美股 11/16 下跌"
+ ],
+ "items": 5,
+ "dropped": [
+  {
+   "title": "Anthropic IPO 本週定價",
+   "why": "昨天已寫，今天沒有查證到新進展"
+  },
+  {
+   "title": "All-In：黃仁勳下台與間諜指控",
+   "why": "節目標題的指控找不到一手來源或原始報導"
+  },
+  {
+   "title": "Odd Lots／20VC 輝達相關集數",
+   "why": "11/15 本週精選已推薦過"
+  },
+  {
+   "title": "BIS 遠端存取新規的適用國家",
+   "why": "國家清單只出現在新聞稿評論，沒找到官方原文"
+  }
+ ],
+ "notes": "data/latest/media.json 與 follow.json 的 fetched_at 是 2026-11-16（不是今天）；follow.json 沒有今天新集數，episodes 留空。多個新聞網站 WebFetch 失敗（CNN、NST、babypips、investinglive），本機 main 與 origin 分岔，已改用 origin/main（本機舊提交備份在 backup-local 分支，未推送）。"
+}
