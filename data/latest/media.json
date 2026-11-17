@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-11-16T01:00:49.431Z",
+ "fetched_at": "2026-11-17T01:51:54.600Z",
  "window_hours": 96,
  "podcasts": [
   {
@@ -28,6 +28,14 @@
    "feed": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/8a94442e-5a74-4fa2-8b8d-ae27003a8d6b/982f5071-765c-403d-969d-ae27003a8d83/podcast.rss",
    "items": [
     {
+     "title": "The Impossible Trilemma That Hangs Over the Nvidia Crisis",
+     "url": "https://omny.fm/shows/odd-lots/the-impossible-trilemma-that-hangs-over-the-nvidia-crisis",
+     "published": "2026-11-16T09:00:00.000Z",
+     "minutes": 46,
+     "chapters": [],
+     "description": "Tian Yang, CIO and manager of the VPX fund at Variant Perception, recently published a report called The Sovereign Impossible Trinity that is especially salient right now. Yang's thesis is that the US-China rivalry is exposing three main policy trade-offs: The necessity of sovereignty (which both of the great powers insist on) means that neither state can assure they can maintain the trio of guns (or the AI 'arms race'), butter (social spending), and sound money because of physical constraints, political conditions, and inflation. Given that the US-China AI arms race forms the backdrop of the upheaval at Nvidia, you can't understand Jensen Huang's resignation without considering geopolitical and global economic conditions; his leaving the chipmaker is already a world-historical story. On this episode, Yang talks to us about why Jensen might be our era's Robert Oppenheimer and what it means that the biggest powers in the world can't maintain sound monetary policy while also upholding defense and entitlements.\n Only Bloomberg.com subscribers can get the Odd Lots newsletter in their inbox, plus unlimited access to the site and app. bloomberg.com/subscriptions/oddlots\nSee omnystudio.com/listener for privacy information."
+    },
+    {
      "title": "How Wall Street Is Bracing For the Post-Jensen Huang Nvidia Era",
      "url": "https://omny.fm/shows/odd-lots/how-wall-street-is-bracing-for-the-post-jensen-huang-nvidia-era",
      "published": "2026-11-14T09:00:00.000Z",
@@ -42,14 +50,6 @@
      "minutes": 58,
      "chapters": [],
      "description": "At the end of October, seemingly overnight, a major law firm called Weil Gotshal announced it was winding down after a number of partners departed and talks of a merger with another firm failed. So how did a $2 billion big law firm collapse in the span of a few weeks? In 2015, Yale Law professor John Morley published a paper called \"Why Law Firms Collapse,\" that now looks very prescient, with his idea of a “partner run,\" or the law firm version of a bank run. What is especially interesting about Morley's paper is his forensic examination of partner-led businesses and the idea that the model might be inherently fragile. In this episode, we talk to Morley about his newly relevant paper, the collapse of Weil Gotshal, whether AI will really change how law firms are run, and the future of big law.\n Read more:\nWeil Gotshal Says Remaining Partners Can Resign Now, Keep Profit\nWeil Gotshal Partners Vote to Dissolve Firm, Name Committee\n Only Bloomberg - Business News, Stock Markets, Finance, Breaking & World News subscribers can get the Odd Lots newsletter in their inbox each week, plus unlimited access to the site and app. Subscribe at  bloomberg.com/subscriptions/oddlots\n Subscribe to the Odd Lots Newsletter\nJoin the conversation: discord.gg/oddlots\nSee omnystudio.com/listener for privacy information."
-    },
-    {
-     "title": "What Nvidia's Megaspeed Scandal Is Really All About",
-     "url": "https://omny.fm/shows/odd-lots/what-nvidias-megaspeed-scandal-is-really-all-about",
-     "published": "2026-11-12T09:00:00.000Z",
-     "minutes": 54,
-     "chapters": [],
-     "description": "Nvidia CEO Jensen Huang’s extramarital relationship with a woman named Alice Huang, whom US intelligence reportedly identified as a Chinese intelligence asset, is one of the biggest stories in the world right now. Bloomberg News tech reporter Mackenzie Hawkins has been paying close attention to Megaspeed, the Singapore-based neocloud that Alice Huang was a former executive at — and one of Nvidia’s largest buyers of chips in Southeast Asia. Hawkins is an expert when it comes to the geopolitics of chips, and she tells us that the story that blew up in the last week has been brewing for a while. The US government was investigating suspected chip diversion involving Megaspeed as early as last year. (Megaspeed denies wrongdoing and Nvidia says it found no evidence of chip smuggling.) On this episode, we talk to Hawkins about how she and our Bloomberg News colleagues began investigating Megaspeed and its relationship to Nvidia, the raging debate in Washington over chip export controls, and the incredibly sophisticated and opaque mechanics of chip smuggling itself.\n\nOnly Bloomberg.com subscribers can get the Odd Lots newsletter in their inbox, plus unlimited access to the site and app. bloomberg.com/subscriptions/oddlots\nSee omnystudio.com/listener for privacy information."
     }
    ]
   },
@@ -68,6 +68,24 @@
    "feed": "https://apple.dwarkesh-podcast.workers.dev/feed.rss",
    "items": [
     {
+     "title": "Paul Christiano – We could be 12 months away from AIs that can overthrow the government",
+     "url": "https://www.dwarkesh.com/p/paul-christiano-2",
+     "published": "2026-11-16T17:46:28.000Z",
+     "minutes": 99,
+     "chapters": [
+      "(00:00:00) – We could be 12 months away from AIs that can overthrow the government",
+      "(00:11:44) – Why an AI might want to takeover",
+      "(00:20:49) – How an AI takeover could happen",
+      "(00:35:35) – If labs keep racing without security, China will just steal the weights of superintelligence",
+      "(00:53:15) – The case for pausing now instead of later",
+      "(00:59:31) – Superintelligence will be good at learning from real-world experience",
+      "(01:11:32) – Crossing the sim-to-real gap",
+      "(01:22:23) – METR says AI progress doubled, so why is revenue growth slowing?",
+      "(01:27:57) – The best plan we have is to build the plane as we fly it"
+     ],
+     "description": "Paul Christiano is head of the Alignment Research Center. Previously, he was head of AI safety at the US AI Safety Institute. Before that, he led alignment at OpenAI, where he invented RLHF. He’s recently joined OpenAI’s board (though here he is speaking as a private citizen).\nPaul thinks that on the current trajectory (absent any slowing down), there is a 1 in 3 chance that we could have superintelligence powerful enough to overthrow the government within a year. (He articulates a concrete scenario).\nHe argues that the labs should pause further algorithmic progress until they can secure their weights and research secrets. Otherwise China could simply steal the superintelligence in the middle of the intelligence explosion, and the labs would no longer be able to slow down even if they saw their models going off the rails.\nHe also explains how AIs will be trained during the intelligence explosion, and why even a system trained entirely inside a data center could still have the capabilities profile such that humans would have very little chance of competing with it or controlling it.\nAnd he discusses the plan for alignment - basically, making a superintelligence that actually does what we ask the way we mean it. Fixing reward hacks and building better graders will help up till the next few model generations, but he thinks that no single current approach has better than even odds of letting us control superintelligence. The hope is that the AIs figure out the solution to this pr…"
+    },
+    {
      "title": "The avalanche that hit math is coming for AI development",
      "url": "https://www.dwarkesh.com/p/rsi",
      "published": "2026-11-13T18:37:51.000Z",
@@ -82,6 +100,14 @@
    "feed": "https://feeds.megaphone.fm/LI3617121267",
    "items": [
     {
+     "title": "How Humans Will Work Alongside AI Agents — With Mike Cannon-Brookes",
+     "url": "https://www.bigtechnology.com/",
+     "published": "2026-11-17T00:00:00.000Z",
+     "minutes": 23,
+     "chapters": [],
+     "description": "Mike Cannon-Brookes is the CEO and co-founder of Atlassian, the company behind Jira, Confluence, and Loom. Mike joins Big Technology to discuss how AI is changing work and the software businesses use to get it done, recorded live at Web Summit. Tune in to hear how AI agents will work alongside people, why better models haven’t always translated into productivity gains, and whether AI will eliminate jobs or change them. We also cover model commoditization, competition from OpenAI and Anthropic, and why Mike believes going “headless” is a mistake for software companies. Hit play for a grounded look at the future of work and the battle over the software behind it.\n\nLearn more about your ad choices. Visit megaphone.fm/adchoices"
+    },
+    {
      "title": "Special Report: The Fall Of Jensen Huang & What Comes Next",
      "url": "https://www.bigtechnology.com/",
      "published": "2026-11-14T00:04:00.000Z",
@@ -95,6 +121,26 @@
    "source": "20VC",
    "feed": "https://rss.libsyn.com/shows/61840/destinations/240976.xml",
    "items": [
+    {
+     "title": "20VC: Jev Creator on Why Data Is More Important Than Compute | Will US Open-Source Models Catch Chinese | The Cost of Intelligence and Tokens: What No One Sees But Needs to Know with Diogo Almeida",
+     "url": "https://thetwentyminutevc.libsyn.com/20vc-jev-creator-on-why-data-is-more-important-than-compute-will-us-open-source-models-catch-chinese-the-cost-of-intelligence-and-tokens-what-no-one-sees-but-needs-to-know-with-diogo-almeida",
+     "published": "2026-11-16T07:07:00.000Z",
+     "minutes": 74,
+     "chapters": [
+      "00:00 Why reliability is the biggest bottleneck to AI",
+      "10:26 When does doubling compute stop making models smarter?",
+      "12:06 If data matters more than compute, which data actually makes models better?",
+      "22:00 What stops OpenAI from copying your product the moment it works?",
+      "37:53 Are Harvey and Legora just wrappers around frontier models?",
+      "40:05 How much smarter is AI actually getting per token?",
+      "43:26 Which AI lab makes the most misleading benchmark claims?",
+      "48:19 Will American open-source models catch up with China's?",
+      "50:01 If demand for GPUs keeps growing, what bursts the AI bubble?",
+      "57:39: How we raised $750M in a week with no deck?",
+      "1:07:03 Why Typesafe does not hire from OpenAI?"
+     ],
+     "description": "Diogo Almeida is the Co-Founder and CEO of TypeSafe AI, the company behind Jev. Jev is an AI model that lets software make decisions automatically and tells developers how confident it is in each call.  According to Sequoia's Pat Grady, it went from zero to $100M in revenue in seven days. TypeSafe's latest round valued the company at $7.5BN, with Martin Casado at Andreessen Horowitz leading and Sequoia also investing. Before TypeSafe, Diogo was a researcher at OpenAI, where he helped invent ChatGPT.\n AGENDA:\n 00:00 Why reliability is the biggest bottleneck to AI\n 10:26 When does doubling compute stop making models smarter?\n 12:06 If data matters more than compute, which data actually makes models better?\n 22:00 What stops OpenAI from copying your product the moment it works?\n 37:53 Are Harvey and Legora just wrappers around frontier models?\n 40:05 How much smarter is AI actually getting per token?\n 43:26 Which AI lab makes the most misleading benchmark claims?\n 48:19 Will American open-source models catch up with China's?\n 50:01 If demand for GPUs keeps growing, what bursts the AI bubble?\n 57:39: How we raised $750M in a week with no deck?\n 1:07:03 Why Typesafe does not hire from OpenAI?"
+    },
     {
      "title": "20VC: Taking on NVIDIA: Fractile CEO on the Future of Chips | What Everyone Gets Wrong About Capex Spending | The Winners and Losers in Neo Clouds with Walter Goodwin",
      "url": "https://thetwentyminutevc.libsyn.com/20vc-taking-on-nvidia-fractile-ceo-on-the-future-of-chips-what-everyone-gets-wrong-about-capex-spending-the-winners-and-losers-in-neo-clouds-with-walter-goodwin",
@@ -113,24 +159,6 @@
       "1:09:40 Will Nvidia be worth $10 trillion in five years?"
      ],
      "description": "Walter Goodwin is the founder and CEO of Fractile, the British chipmaker taking on Nvidia in the race to make AI models answer faster. Fractile has raised $940M, including a $720M Series C that valued the company at $7.5BN. Thrive, Founders Fund, Lightspeed and Redpoint led the latest round.\n AGENDA:\n 0:00 Can the world build enough chips for the AI we'll want in ten years? 5:04 Can you still win by just building chips? 13:26 Where can a specialist chip beat Nvidia at its own game? 16:14 Why are the world's fastest AI chips still waiting on memory? 27:37 How much of the AI chip industry is bullshit? Who's actually shipping? 35:48 What happens when you have the chips but nowhere to plug them in? 50:13 What will a single AI token cost in ten years? 58:46 Was Jensen's Groq deal an insurance policy against losing OpenAI? 1:04:00 Fractile raised $720 million. Is that actually enough? 1:09:40 Will Nvidia be worth $10 trillion in five years?\n 20VC:"
-    },
-    {
-     "title": "20VC: Jensen Huang Investigation: What Happens Now | Sequoia Leave London, Close Scout Program and End Evergreen Fund | NASDAQ Loses $2.5TRN in 24 hours | Anthropic targets $1.4TRN IPO valuation",
-     "url": "https://thetwentyminutevc.libsyn.com/20vc-jensen-huang-investigation-what-happens-now-sequoia-leave-london-close-scout-program-and-end-evergreen-fund-nasdaq-loses-25trn-in-24-hours-anthropic-targets-14trn-ipo-valuation",
-     "published": "2026-11-12T07:07:00.000Z",
-     "minutes": 67,
-     "chapters": [
-      "03:47 Sequoia exits London and ends its scout program",
-      "14:46 Nvidia board opens inquiry into Jensen Huang",
-      "21:51 Nasdaq 100 sheds $2.5T in one day",
-      "24:13 Anthropic targets $1T IPO valuation at $70–$78 a share",
-      "34:16 Revolut hits $115B, Zipline triples to $21.5B, fal doubles to $16B",
-      "40:47 Fireworks AI suffers two breaches in 30 days",
-      "45:41 Dialpad buys Ada for $400M in stock",
-      "50:35 Cloudflare revenue jumps 39% after a 20% staff cut",
-      "1:00:05 California voters reject billionaire wealth tax"
-     ],
-     "description": "AGENDA:\n 03:47 Sequoia exits London and ends its scout program 14:46 Nvidia board opens inquiry into Jensen Huang 21:51 Nasdaq 100 sheds $2.5T in one day 24:13 Anthropic targets $1T IPO valuation at $70–$78 a share 34:16 Revolut hits $115B, Zipline triples to $21.5B, fal doubles to $16B 40:47 Fireworks AI suffers two breaches in 30 days 45:41 Dialpad buys Ada for $400M in stock 50:35 Cloudflare revenue jumps 39% after a 20% staff cut 1:00:05 California voters reject billionaire wealth tax"
     }
    ]
   },
@@ -161,6 +189,14 @@
    "feed": "https://feeds.simplecast.com/JGE3yC0V",
    "items": [
     {
+     "title": "Alex Imas & Tyler Cowen | AI Is Moving Fast. Why Isn’t the Economy?",
+     "url": "https://a16z.simplecast.com/episodes/alex-imas-tyler-cowen-ai-is-moving-fast-why-isnt-the-economy-33WdZifY",
+     "published": "2026-11-16T11:30:48.000Z",
+     "minutes": 64,
+     "chapters": [],
+     "description": "AI capabilities are improving fast. But will the economy move just as quickly? a16z General Partner Erik Torenberg sits down with Google DeepMind economist Alex Imas and economist Tyler Cowen to examine how advances in AI translate into growth, jobs, wages, and productivity.\nThey debate what it would take to reach double-digit economic growth, why bottlenecks and falling AI costs could slow the impact, and whether frontier lab valuations require much larger productivity gains.\nThey also explore the “economics of intelligence,” including why the bigger shift may come not from smarter individual agents, but from AI agents learning to coordinate at scale.\n\nResources:\nFollow Alex Imas on X: https://x.com/alexolegimas\nFollow Tyler Cowen on X: https://x.com/tylercowen\nFollow Erik Torenberg on X: https://x.com/eriktorenberg\n\nStay Updated:\nFind a16z on YouTube: YouTube\nFind a16z on X\nFind a16z on LinkedIn\nListen to the a16z Show on Spotify\nListen to the a16z Show on Apple Podcasts\nFollow our host: https://twitter.com/eriktorenberg\n\nPlease note that the content here is for informational purposes only; should NOT be taken as legal, business, tax, or investment advice or be used to evaluate any investment or security; and is not directed at any investors or potential investors in any a16z fund. a16z and its affiliates may maintain investments in the companies discussed. For more details please see a16z.com/disclosures.\n\n Hosted by Simplecast, an AdsWizz company. See pcm.adswizz.com for …"
+    },
+    {
      "title": "What Breaks When You Scale 10x? | Zipline’s Keller Cliffton",
      "url": "https://a16z.simplecast.com/episodes/what-breaks-when-you-scale-10x-ziplines-keller-cliffton-xr3f9vCW",
      "published": "2026-11-15T11:00:00.000Z",
@@ -183,14 +219,6 @@
      "minutes": 46,
      "chapters": [],
      "description": "AI isn’t just helping defenders find vulnerabilities. It’s giving attackers the speed and expertise to exploit them faster than many companies can respond. Wiz co-founder and CTO Ami Luttwak joins a16z General Partners Zane Lackey and Sarah Wang to unpack what he calls “Black October,” a wave of vulnerabilities and agentic attacks that he believes marks a turning point for cybersecurity.\nThey break down PHP2Shell, why AI is collapsing the time between vulnerability discovery and exploitation, and what happens when open-source models put increasingly sophisticated offensive capabilities in more hands. Ami explains why startups are becoming attractive targets, particularly when they hold valuable AI credentials, and why yesterday’s secure architecture may no longer be secure as models improve.\nThe conversation then turns to defense. Ami argues that companies need to continuously attack their own systems, automate investigation and patching wherever possible, design infrastructure assuming sophisticated attackers will get in, and rethink security stacks built for a slower era. His warning is simple: if attackers can move in minutes, defenders can no longer operate on human timelines.\n\nResources:\nFollow Ami Luttwak on X: https://x.com/amiluttwak\nFollow Sarah Wang on X: https://x.com/sarahdingwang\nFollow Zane Lackey on X: https://x.com/zanelackey\nLearn more about Wiz: https://www.wiz.io/\nRead ‘The Rise of Agentic Attacks: What They Look Like, and Where They're Headed’: https://www…"
-    },
-    {
-     "title": "The Next Era of Games: Mods, Agents, and Infinite Worlds",
-     "url": "https://a16z.simplecast.com/episodes/the-next-era-of-games-mods-agents-and-infinite-worlds-cRTFWzHi",
-     "published": "2026-11-12T11:00:00.000Z",
-     "minutes": 46,
-     "chapters": [],
-     "description": "AI is collapsing the distance between an idea and a playable game. What happens when almost anyone can build one?\nIn this episode, a16z General Partners Anish Acharya and Jonathan Lai discuss how AI is changing game development, from generating art and code to operating tools like Blender and game engines directly.\nThey explain why cheaper development could let studios take more creative risks while opening game creation to people without traditional coding or design skills.\nThey also explore modding, remixing existing games, and the emergence of AI-native experiences that generate characters, abilities, and storylines on the fly, potentially creating games that never really end.\n\nResources:\nFollow Anish Acharya on X: https://x.com/illscience\nFollow Jonathan Lai on X: https://x.com/Tocelot\n\nStay Updated:\nFind a16z on YouTube: YouTube\nFind a16z on X\nFind a16z on LinkedIn\nListen to the a16z Show on Spotify\nListen to the a16z Show on Apple Podcasts\nFollow our host: https://twitter.com/eriktorenberg\n\nPlease note that the content here is for informational purposes only; should NOT be taken as legal, business, tax, or investment advice or be used to evaluate any investment or security; and is not directed at any investors or potential investors in any a16z fund. a16z and its affiliates may maintain investments in the companies discussed. For more details please see a16z.com/disclosures.\n\n Hosted by Simplecast, an AdsWizz company. See pcm.adswizz.com for information about our collec…"
     }
    ]
   },
@@ -198,6 +226,28 @@
    "source": "TBPN",
    "feed": "https://feeds.transistor.fm/technology-brother",
    "items": [
+    {
+     "title": "Will Jensen Return? FAA Meltdown, Amazon Casts Pattinson as Bond | Diet TBPN",
+     "url": "https://share.transistor.fm/s/26d01554",
+     "published": "2026-11-17T00:51:36.000Z",
+     "minutes": 35,
+     "chapters": [],
+     "description": "Diet TBPN delivers the best of today’s TBPN episode in 30 minutes. TBPN is a live tech talk show hosted by John Coogan and Jordi Hays, streaming weekdays 11–2 PT on X and YouTube, with each episode posted to podcast platforms right after.\nDescribed by The New York Times as “Silicon Valley’s newest obsession,” the show has recently featured Mark Zuckerberg, Sam Altman, Mark Cuban, and Satya Nadella.\nTBPN is made possible by:\nRamp - https://ramp.com\nPublic - https://public.com\nCisco - https://www.cisco.com\nConsole - https://www.console.com\nCrowdStrike - https://www.crowdstrike.com\nFigma - https://www.figma.com\nMongoDB - https://www.mongodb.com\nNYSE - https://www.nyse.com\nRailway - https://railway.com\nShopify - https://www.shopify.com/\nFollow TBPN: \nhttps://TBPN.com\nhttps://x.com/tbpn\nhttps://open.spotify.com/show/2L6WMqY3GUPCGBD0dX6p00?si=674252d53acf4231\nhttps://podcasts.apple.com/us/podcast/technology-brothers/id1772360235\nhttps://www.youtube.com/@TBPNLive"
+    },
+    {
+     "title": "Ground Stop, NVIDIA's Uncertain Future, Robert Pattinson is James Bond",
+     "url": "https://share.transistor.fm/s/f927ce1a",
+     "published": "2026-11-16T18:49:01.000Z",
+     "minutes": 76,
+     "chapters": [
+      "(02:34) - Ground Stop",
+      "(17:02) - NVIDIA's Uncertain Future",
+      "(46:40) - SpaceX Catches Starship",
+      "(50:07) - Robert Pattinson is James Bond",
+      "(56:52) - 𝕏 Timeline Reactions"
+     ],
+     "description": "(02:34) - Ground Stop\n\n(17:02) - NVIDIA's Uncertain Future\n\n(46:40) - SpaceX Catches Starship\n\n(50:07) - Robert Pattinson is James Bond\n\n(56:52) - 𝕏 Timeline Reactions\n\nTBPN is made possible by:\nRamp - https://ramp.com\nPublic - https://public.com\nCisco - https://www.cisco.com\nConsole - https://www.console.com\nCrowdStrike - https://www.crowdstrike.com\nFigma - https://www.figma.com\nMongoDB - https://www.mongodb.com\nNYSE - https://www.nyse.com\nRailway - https://railway.com\nShopify - https://www.shopify.com\nCodex - http://openAI.com/codex\n\nFollow TBPN: \nhttps://TBPN.com\nhttps://x.com/tbpn\nhttps://open.spotify.com/show/2L6WMqY3GUPCGBD0dX6p00?si=674252d53acf4231\nhttps://podcasts.apple.com/us/podcast/tbpn/id1772360235\nhttps://www.youtube.com/@TBPNLive"
+    },
     {
      "title": "Tech World Debates Jensen’s Exit | Diet TBPN",
      "url": "https://share.transistor.fm/s/0a701c27",
@@ -233,49 +283,6 @@
      "minutes": 27,
      "chapters": [],
      "description": "This is our full interview with Tae Kim, author of The NVIDIA Way.\nWe discuss how Jensen Huang's resignation could reshape NVIDIA's future, who could replace him as CEO, how Congress could close loopholes allowing Chinese companies to access American AI chips, why the gap between American and Chinese AI models could widen, Anthropic's upcoming IPO, and why demand for AI compute remains strong despite the turmoil.\nTBPN is made possible by:\nRamp - https://ramp.com\nPublic - https://public.com\nCisco - https://www.cisco.com\nConsole - https://www.console.com\nCrowdStrike - https://www.crowdstrike.com\nFigma - https://www.figma.com\nMongoDB - https://www.mongodb.com\nNYSE - https://www.nyse.com\nRailway - https://railway.com\nShopify - https://www.shopify.com/\nCodex - http://openAI.com/codex\nSign up for TBPN’s daily newsletter at TBPN.com\nFollow TBPN:\nhttps://TBPN.com\nhttps://x.com/tbpn\nhttps://open.spotify.com/show/2L6WMqY3GUPCGBD0dX6p00?si=674252d53acf4231\nhttps://podcasts.apple.com/us/podcast/technology-brothers/id1772360235\nhttps://www.youtube.com/@TBPNLive"
-    },
-    {
-     "title": "Jensen Huang Resigns as NVIDIA CEO | Diet TBPN",
-     "url": "https://share.transistor.fm/s/7253c528",
-     "published": "2026-11-13T00:12:55.000Z",
-     "minutes": 33,
-     "chapters": [],
-     "description": "Diet TBPN delivers the best of today’s TBPN episode in 30 minutes. TBPN is a live tech talk show hosted by John Coogan and Jordi Hays, streaming weekdays 11–2 PT on X and YouTube, with each episode posted to podcast platforms right after.\nDescribed by The New York Times as “Silicon Valley’s newest obsession,” the show has recently featured Mark Zuckerberg, Sam Altman, Mark Cuban, and Satya Nadella.\nTBPN is made possible by:\nRamp - https://ramp.com\nPublic - https://public.com\nCisco - https://www.cisco.com\nConsole - https://www.console.com\nCrowdStrike - https://www.crowdstrike.com\nFigma - https://www.figma.com\nMongoDB - https://www.mongodb.com\nNYSE - https://www.nyse.com\nRailway - https://railway.com\nShopify - https://www.shopify.com/\nFollow TBPN: \nhttps://TBPN.com\nhttps://x.com/tbpn\nhttps://open.spotify.com/show/2L6WMqY3GUPCGBD0dX6p00?si=674252d53acf4231\nhttps://podcasts.apple.com/us/podcast/technology-brothers/id1772360235\nhttps://www.youtube.com/@TBPNLive"
-    },
-    {
-     "title": "Jensen Out, TBPN Merch Drop, GPT-6 Cyber | Dylan Patel, Eric Newcomer, Tantum \"Teddy\" Collins, Joe Fioti",
-     "url": "https://share.transistor.fm/s/fb5aa0bc",
-     "published": "2026-11-12T21:31:53.000Z",
-     "minutes": 124,
-     "chapters": [
-      "(00:20) - TBPN Merch Drop",
-      "(05:48) - Jensen Out",
-      "(09:45) - Colette Kress Takes NVIDIA's Helm",
-      "(29:11) - Short Seller Flagged NVIDIA's Risk",
-      "(37:47) - Post-Jensen Era Begins",
-      "(54:18) - GPT-6 Cyber",
-      "(57:40) - Dylan Patel discusses the potential fallout from a leadership crisis at Nvidia, including succession challenges, slower decision-making, tighter China restrictions, and risks to the open-source AI ecosystem. A semiconductor and AI analyst, he also evaluates possible CEO candidates, shifting advantages among AI labs, and how specialized data is driving uneven gains in model capabilities.",
-      "(01:28:58) - Eric Newcomer, founder of the tech publication Newcomer and co-founder of the Cerebral Valley AI Summit, discusses the event’s origins and growth into a major gathering for AI leaders. He also explores leadership uncertainty at Nvidia, opportunities for competing chipmakers, and Silicon Valley’s political realignment following the midterm elections.",
-      "(01:39:17) - Tantum Teddy discusses his book *The Bitter Struggle*, drawing on his experience in the Biden White House to examine U.S.–China AI competition, chip export controls, and the challenge of balancing innovation, national security, and democratic values. He also describes his startup, Inherent, which develops human–AI collaboration tools for scientific research and other complex, open-ended problems.",
-      "(01:55:54) - Joe Fioti, co-founder and CEO of Luminal, discusses the company’s software-defined AI accelerator platform and its recent $25 million funding round. He explains how Luminal’s compiler stack unlocks heterogeneous computing, supports chipmakers and AI companies, and reduces inference costs through partnerships with platforms such as AWS Trainium and Positron."
-     ],
-     "description": "(00:20) - TBPN Merch Drop\n\n(05:48) - Jensen Out\n\n(09:45) - Colette Kress Takes NVIDIA's Helm\n\n(29:11) - Short Seller Flagged NVIDIA's Risk\n\n(37:47) - Post-Jensen Era Begins\n\n(54:18) - GPT-6 Cyber\n\n(57:40) - Dylan Patel discusses the potential fallout from a leadership crisis at Nvidia, including succession challenges, slower decision-making, tighter China restrictions, and risks to the open-source AI ecosystem. A semiconductor and AI analyst, he also evaluates possible CEO candidates, shifting advantages among AI labs, and how specialized data is driving uneven gains in model capabilities.\n\n(01:28:58) - Eric Newcomer, founder of the tech publication Newcomer and co-founder of the Cerebral Valley AI Summit, discusses the event’s origins and growth into a major gathering for AI leaders. He also explores leadership uncertainty at Nvidia, opportunities for competing chipmakers, and Silicon Valley’s political realignment following the midterm elections.\n\n(01:39:17) - Tantum Teddy discusses his book *The Bitter Struggle*, drawing on his experience in the Biden White House to examine U.S.–China AI competition, chip export controls, and the challenge of balancing innovation, national security, and democratic values. He also describes his startup, Inherent, which develops human–AI collaboration tools for scientific research and other complex, open-ended problems.\n\n(01:55:54) - Joe Fioti, co-founder and CEO of Luminal, discusses the company’s software-defined AI accelerator platform an…"
-    },
-    {
-     "title": "\"Jensen Huang's Exit Could Change the AI Industry Forever\" - Dylan Patel",
-     "url": "https://share.transistor.fm/s/47eb0612",
-     "published": "2026-11-12T21:18:28.000Z",
-     "minutes": 31,
-     "chapters": [],
-     "description": "This is our full interview with Dylan Patel.\nWe discuss how Jensen Huang's resignation could reshape NVIDIA's role as the central bank of AI, who could replace Jensen as CEO, how Chinese AI labs are reacting, the future of US chip export restrictions, and what Jensen's departure means for venture capital and AI startups.\nTBPN is made possible by:\nRamp - https://ramp.com\nPublic - https://public.com\nCisco - https://www.cisco.com\nConsole - https://www.console.com\nCrowdStrike - https://www.crowdstrike.com\nFigma - https://www.figma.com\nMongoDB - https://www.mongodb.com\nNYSE - https://www.nyse.com\nRailway - https://railway.com\nShopify - https://www.shopify.com/\nCodex - http://openAI.com/codex\nSign up for TBPN’s daily newsletter at TBPN.com\nFollow TBPN:\nhttps://TBPN.com\nhttps://x.com/tbpn\nhttps://open.spotify.com/show/2L6WMqY3GUPCGBD0dX6p00?si=674252d53acf4231\nhttps://podcasts.apple.com/us/podcast/technology-brothers/id1772360235\nhttps://www.youtube.com/@TBPNLive"
-    },
-    {
-     "title": "Jensen’s Scandal Tests Nvidia’s Board, AI Trade Roars Back, The Great Hobby Debate | Diet TBPN",
-     "url": "https://share.transistor.fm/s/ad6d1b85",
-     "published": "2026-11-12T02:39:55.000Z",
-     "minutes": 32,
-     "chapters": [],
-     "description": "Diet TBPN delivers the best of today’s TBPN episode in 30 minutes. TBPN is a live tech talk show hosted by John Coogan and Jordi Hays, streaming weekdays 11–2 PT on X and YouTube, with each episode posted to podcast platforms right after.\nDescribed by The New York Times as “Silicon Valley’s newest obsession,” the show has recently featured Mark Zuckerberg, Sam Altman, Mark Cuban, and Satya Nadella.\nTBPN is made possible by:\nRamp - https://ramp.com\nPublic - https://public.com\nCisco - https://www.cisco.com\nConsole - https://www.console.com\nCrowdStrike - https://www.crowdstrike.com\nFigma - https://www.figma.com\nMongoDB - https://www.mongodb.com\nNYSE - https://www.nyse.com\nRailway - https://railway.com\nShopify - https://www.shopify.com/\nFollow TBPN: \nhttps://TBPN.com\nhttps://x.com/tbpn\nhttps://open.spotify.com/show/2L6WMqY3GUPCGBD0dX6p00?si=674252d53acf4231\nhttps://podcasts.apple.com/us/podcast/technology-brothers/id1772360235\nhttps://www.youtube.com/@TBPNLive"
     }
    ]
   },
@@ -284,18 +291,18 @@
    "feed": "https://feeds.soundon.fm/podcasts/b8f5a471-f4f7-4763-9678-65887beda63a.xml",
    "items": [
     {
-     "title": "EP353. 黃仁勳被逼到辭職、ANT IPO 最新消息、Grok Bot 成本分析 | M觀點",
-     "url": "https://player.soundon.fm/p/b8f5a471-f4f7-4763-9678-65887beda63a/episodes/79b3c4ee-2a2b-455b-92f4-5e49f79f69cd",
-     "published": "2026-11-12T16:29:49.000Z",
-     "minutes": 75,
+     "title": "EP354. 是誰想打倒黃仁勳、輝達 AI 央行的未來、SPCX 併 TSLA 快來了！ | M觀點",
+     "url": "https://player.soundon.fm/p/b8f5a471-f4f7-4763-9678-65887beda63a/episodes/2dbfc3b6-cce7-40f4-a605-ee2a7486f32d",
+     "published": "2026-11-16T05:49:25.000Z",
+     "minutes": 73,
      "chapters": [
-      "(00:40) EP353 預告",
-      "(03:52) 公益活動：芥菜種會聖誕禮物募集 + 馬斯克帝國周報 Podcast 改版",
-      "(07:31) 第一個話題：黃仁勳的紅色警報",
-      "(41:41) 第二個話題：ANT IPO 最新消息",
-      "(56:31) 第三個話題：Grok Bot 成本分析"
+      "(00:40) EP354 預告",
+      "(03:03) 業配時間：Sharp 夏普「乾淨方」除濕機",
+      "(05:40) 第一個話題：是誰想打倒黃仁勳",
+      "(43:07) 第二個話題：輝達 AI 央行的未來",
+      "(01:07:34) 第三個話題：SPCX 併 TSLA 快來了！"
      ],
-     "description": "芥菜種會聖誕禮物募集：https://is.gd/GzlnRg\n\n---\n\n馬斯克帝國週報\n\nApple Podcasts：https://is.gd/ufGuwV\n\nSpotify：https://is.gd/rWRgrM\n\n---\n\nEP353. 黃仁勳被逼到辭職、ANT IPO 最新消息、Grok Bot 成本分析 | M觀點\n\n---\n\n(00:40) EP353 預告\n\n(03:52) 公益活動：芥菜種會聖誕禮物募集 + 馬斯克帝國周報 Podcast 改版\n\n(07:31) 第一個話題：黃仁勳的紅色警報\n\n(41:41) 第二個話題：ANT IPO 最新消息\n\n(56:31) 第三個話題：Grok Bot 成本分析\n\n---\n\nM觀點資訊\n\n---\n\n科技巨頭解碼: https://bit.ly/2XupBZa\n\nM觀點 Telegram - https://t.me/miulaviewpoint\n\nM觀點 IG - https://www.instagram.com/miulaviewpoint/\n\nM觀點Podcast - https://bit.ly/34fV7so\n\nM報: https://bit.ly/345gBbA\n\nM觀點YouTube頻道訂閱 https://bit.ly/2nxHnp9\n\nM觀點粉絲團 https://www.facebook.com/miulaperspective/\n\n任何合作邀約請洽 miula@outlook.com\n\n--\n\nHosting provided by SoundOn"
+     "description": "【M觀點 x Sharp 夏普】🛒https://s.add.one/9n5za3\n\n先前推薦過夏普「乾淨方」除濕機後收到超多好評！\n\n要進入冬天陰雨連綿的季節了，家裡濕氣與空氣品質問題又開始拉警報，這時更需要優化每天生活的「環境系統」。這台我實測幾個月下來，真的是用了就回不去的頂級工具！\n\n趁這次返場團購最划算，徹底消除秋冬環境雜訊！另外，本次還有 Sharp 夏普不同規格的高品質除濕機可以同步選購喔，快進來挑選最適合你家空間的除濕神器！\n\n🛒 【M觀點】粉絲專屬優惠\n\n🔹 夏普精選品牌除濕機家電 67 折起+3期 0利率：https://s.add.one/9n5za3\n\n（品牌限定優惠，請使用 Fb、Line、手機號碼 登入，即可看到粉絲專屬特惠價！）\n\n---\n\nEP354. 是誰想打倒黃仁勳、輝達 AI 央行的未來、SPCX 併 TSLA 快來了！ | M觀點\n\n---\n\n(00:40) EP354 預告\n\n(03:03) 業配時間：Sharp 夏普「乾淨方」除濕機\n\n(05:40) 第一個話題：是誰想打倒黃仁勳\n\n(43:07) 第二個話題：輝達 AI 央行的未來\n\n(01:07:34) 第三個話題：SPCX 併 TSLA 快來了！\n\n---\n\nM觀點資訊\n\n---\n\n科技巨頭解碼: https://bit.ly/3koflbU\n\nM觀點 Telegram - https://t.me/miulaviewpoint\n\nM觀點 IG - https://www.instagram.com/miulaviewpoint/\n\nM觀點Podcast - https://bit.ly/34fV7so\n\nM報: https://bit.ly/345gBbA\n\nM觀點YouTube頻道訂閱 https://bit.ly/2nxHnp9\n\nM觀點粉絲團 https://www.facebook.com/miulaperspective/\n\n任何合作邀約請洽 miula@outlook.com\n\n--\n\nHosting provided by SoundOn"
     }
    ]
   },
