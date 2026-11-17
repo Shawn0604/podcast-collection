@@ -97,9 +97,13 @@ if (require.main === module) {
     if (cmd === 'post') {
       const acct = loadAccount(process.env);
       if (!acct) throw new Error('還沒有設定 Instagram，見 docs/instagram.md');
-      const r = await postIssue(issue, acct, await imageOf(issue.date));
-      if (r === 'no-image') throw new Error('這一期沒有 social.jpg，Instagram 不能發純文字');
+      const { logSocial } = require('./social_log');
+      let r;
+      try { r = await postIssue(issue, acct, await imageOf(issue.date)); }
+      catch (e) { await logSocial(issue.date, 'instagram', 'failed', e.message, 'facebook'); throw e; }
+      if (r === 'no-image') { await logSocial(issue.date, 'instagram', 'failed', '這一期沒有圖卡（social.jpg）', 'facebook'); throw new Error('這一期沒有 social.jpg，Instagram 不能發純文字'); }
       console.log(r === 'skipped' ? 'Instagram 這一期已貼過，跳過' : 'Instagram 已貼出 ' + issue.date);
+      await logSocial(issue.date, 'instagram', r, '手動補貼', 'facebook');
       return;
     }
     console.error('用法：node tool/instagram.js preview|post [issues/日期] ｜ check'); process.exit(2);

@@ -133,8 +133,12 @@ if (require.main === module) {
       const page = loadPage(process.env);
       if (!page) throw new Error('還沒有粉專權杖：先跑 setup，或設定 FB_PAGE_TOKEN');
       const image = await th.socialImage(issue.date);
-      const r = await postIssue(issue, page, image);
+      const { logSocial } = require('./social_log');
+      let r;
+      try { r = await postIssue(issue, page, image); }
+      catch (e) { await logSocial(issue.date, 'facebook', 'failed', e.message, 'facebook'); throw e; }
       console.log(r === 'skipped' ? 'Facebook 這一期已貼過，跳過' : 'Facebook 已貼出 ' + issue.date + (image ? '（圖片）' : '（純文字，沒有圖卡）'));
+      await logSocial(issue.date, 'facebook', r === 'posted-text' ? 'text' : r, '手動補貼', 'facebook');
       return;
     }
     console.error('用法：node tool/facebook.js preview|post [issues/日期] ｜ setup'); process.exit(2);

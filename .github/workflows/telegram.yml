@@ -34,6 +34,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
           TELEGRAM_CHANNEL_ZH: ${{ secrets.TELEGRAM_CHANNEL_ZH }}
+          SEND_API_KEY: ${{ secrets.SEND_API_KEY }}  # 寫後台的社群紀錄（tool/social_log.js）
         run: |
           node -e '
             const fs = require("fs"), path = require("path");
@@ -41,9 +42,10 @@ jobs:
             const dir = process.env.ISSUE || "issues/" + fs.readdirSync("issues").filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(path.join("issues", d, sub, "sections.json"))).sort().pop();
             const j = JSON.parse(fs.readFileSync(path.join(dir, sub, "sections.json"), "utf8"));
             const issue = { date: j.date, subject: j.subject, takeaways: String((j.text && j.text.takeaways) || "").split("\n"), lang: zh ? "zh" : "en" };
+            const log = (st, note) => require("./tool/social_log").logSocial(j.date, "telegram-" + issue.lang, st, note, "telegram");
             const token = process.env.TELEGRAM_BOT_TOKEN, chat = zh ? process.env.TELEGRAM_CHANNEL_ZH : process.env.TELEGRAM_CHANNEL;
             if (!token || !chat) { console.error("沒有 TELEGRAM_BOT_TOKEN 或 " + (zh ? "TELEGRAM_CHANNEL_ZH" : "TELEGRAM_CHANNEL")); process.exit(1); }
             require("./tool/telegram").postIssue(issue, { token, chat, pin: true })
-              .then(r => console.log(dir + "：" + (r === "skipped" ? "已經是置頂，跳過" : "已貼出並置頂")))
-              .catch(e => { console.error(e.message); process.exit(1); });
+              .then(async r => { console.log(dir + "：" + (r === "skipped" ? "已經是置頂，跳過" : "已貼出並置頂")); await log(r, "手動補貼"); })
+              .catch(async e => { console.error(e.message); await log("failed", e.message); process.exit(1); });
           '

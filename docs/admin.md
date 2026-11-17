@@ -8,8 +8,9 @@ https://fiveminute.today/admin/ ，只有管理者進得去。每天早上打開
 |---|---|
 | [site/admin/index.html](../site/admin/index.html) | 畫面（「今天」「訂閱者」「回饋」「菜單」四頁） |
 | [functions/admin/api/[[path]].js](../functions/admin/api/%5B%5Bpath%5D%5D.js) | 後台 API（Cloudflare Pages Function）：驗證身分、轉給 Apps Script、讀 LINE 用量、觸發 GitHub 寄信 |
-| [apps-script/Code.gs](../apps-script/Code.gs) | `adminOverview`、`adminList`、`adminDetail`、`adminAction`、`adminFeedback`、`adminMenu`、`adminLog`、`runLog` |
+| [apps-script/Code.gs](../apps-script/Code.gs) | `adminOverview`、`adminList`、`adminDetail`、`adminAction`、`adminFeedback`、`adminMenu`、`adminLog`、`runLog`、`socialLog` |
 | [tool/send_mail.js](../tool/send_mail.js) | 每次寄完呼叫 `runLog`，寫進試算表「寄送紀錄」 |
+| [tool/social_log.js](../tool/social_log.js) | 每個社群平台貼完呼叫 `socialLog`，寫進試算表「社群紀錄」 |
 
 ## 架構
 
@@ -19,7 +20,7 @@ flowchart LR
     CA -->|"寄驗證碼到 Gmail<br/>登入 24 小時"| P["site/admin/index.html"]
     P -->|"/admin/api/*<br/>（帶 Access 簽章）"| F["Pages Function<br/>自己再驗一次簽章"]
     F -->|"SEND_API_KEY"| AS["Apps Script admin*"]
-    AS <--> SH[("試算表：訂閱者、評分、想追、<br/>個人版、寄送紀錄、後台紀錄、菜單紀錄")]
+    AS <--> SH[("試算表：訂閱者、評分、想追、<br/>個人版、寄送紀錄、社群紀錄、後台紀錄、菜單紀錄")]
     F -->|"LINE 權杖"| L["LINE API<br/>本月推播用量"]
     F -->|"MAIL_DISPATCH_TOKEN<br/>（先寫後台紀錄）"| GH["GitHub Actions<br/>mail.yml"]
     F --> LJ["/latest.json<br/>今天這期"]
@@ -35,6 +36,7 @@ flowchart LR
 | 錯誤（有才出現） | 今天正式寄送的錯誤清單 | 寄送紀錄 |
 | 寄信 | 「寄測試信給我」「補寄今天沒收到的人」按鈕，和最近 5 次 mail.yml 工作（狀態、怎麼觸發的、記錄連結）。見下面〈寄信按鈕〉 | GitHub Actions |
 | 四個燈號 | **今天這期**有沒有產生、**寄信**寄出幾封與時間、**LINE** 推了幾則、**錯誤**數與個人版存檔失敗數 | `/latest.json`、寄送紀錄 |
+| 社群發文 | 最近 7 期 × Telegram 中文、Telegram 英文、Threads、Facebook、Instagram：✓ 已貼、✓ 純文字（圖片失敗改發文字）、✗ 沒貼出（下面寫原因）、「–」沒有紀錄。最下面是 Threads 權杖上次每週更新的結果。見下面〈社群紀錄〉 | 社群紀錄 |
 | LINE 本月推播 | 已用／上限（直接問 LINE），並算出「依目前 LINE 讀者數每月大約要幾則」，超過上限標紅 | LINE API |
 | Gmail 今天寄出 | 今天每日報＋測試信的封數／約 500 | 寄送紀錄 |
 | 數字 | 有效訂閱、只用 Email・只用 LINE・兩者、最近 7 天加入／退訂、今天已寄（Email） | 訂閱者 |
@@ -146,6 +148,25 @@ flowchart LR
 | `errors` | 錯誤，一行一個 |
 
 只有「寄完」才會寫。今天這期不存在、或檔案缺欄位時不會寫，燈號會停在「還沒寄」，你也會收到失敗通知信。
+
+## 社群紀錄（試算表「社群紀錄」）
+
+[tool/social_log.js](../tool/social_log.js) 寫，從 2026-11-18 開始記：
+
+- mail Action 正式寄送時，Telegram 兩個頻道、Threads、Facebook、Instagram 各寫一筆（測試模式不寫）
+- 手動補貼（Actions 的 threads、telegram、facebook）也寫，`note` 是「手動補貼」
+- threads Action 每週二更新權杖寫一筆，`platform` 是 `threads-token`
+
+| 欄位 | 內容 |
+|---|---|
+| `time` | 寫入時間 |
+| `date` | 期數 |
+| `platform` | `telegram-zh`、`telegram-en`、`threads`、`facebook`、`instagram`、`threads-token` |
+| `status` | `posted`、`skipped`（之前已貼過，也算成功）、`text`（改發純文字）、`failed` |
+| `note` | 失敗原因或備註 |
+| `source` | 哪個 Action 寫的 |
+
+卡片怎麼合併同一期、同一平台的多筆：貼成功過就顯示成功，之後重跑失敗（例如 09:30 備援時權杖剛好失效）只在下面註明「之後重跑失敗」；從來沒成功才顯示最後一次的失敗。寫不進去不影響發文。
 
 ## 疑難排解
 

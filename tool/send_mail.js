@@ -278,12 +278,18 @@ async function telegramPost(j, live, lang) {
   try {
     const r = await require('./telegram').postIssue(issue, { token, chat, pin: live });
     console.log(r === 'skipped' ? 'Telegram 頻道今天已貼過，跳過' : 'Telegram 已貼到 ' + chat);
+    if (live) await logSocial(j.date, 'telegram-' + lang, socialStatus(r), '', 'mail');
     return null;
   } catch (e) {
     console.warn('Telegram：' + e.message);
+    if (live) await logSocial(j.date, 'telegram-' + lang, 'failed', e.message, 'mail');
     return 'Telegram ' + (lang === 'zh' ? '中文' : '英文') + '頻道：' + e.message;
   }
 }
+
+// 社群發文結果寫進「社群紀錄」（tool/social_log.js），後台「今天」的社群發文卡片讀它。只記正式寄送，測試模式不記
+const { logSocial } = require('./social_log');
+const socialStatus = r => r === 'posted-text' ? 'text' : r === 'no-image' ? 'failed' : r;
 
 // ===== Threads（tool/threads.js）=====
 // 每期在 Threads 帳號發一則（只有中文版、只在正式寄送時）。沒設 THREADS_TOKEN 就不發；今天這期貼過就跳過。
@@ -294,9 +300,11 @@ async function threadsPost(j, image) {
     if (!token) { console.log('沒有設定 Threads，不貼'); return null; }
     const r = await th.postIssue(th.issueOf(j), { token, image });
     console.log(r === 'skipped' ? 'Threads 今天已貼過，跳過' : 'Threads 已貼出');
+    await logSocial(j.date, 'threads', socialStatus(r), r === 'posted-text' ? '圖片貼文發不出去，改發純文字' : '', 'mail');
     return r === 'posted-text' ? 'Threads：圖片貼文發不出去，已改發純文字（看 Action 紀錄的原因）' : null;
   } catch (e) {
     console.warn('Threads：' + e.message);
+    await logSocial(j.date, 'threads', 'failed', e.message, 'mail');
     return 'Threads：' + e.message;
   }
 }
@@ -311,9 +319,11 @@ async function instagramPost(j) {
     const issue = require('./threads').issueOf(j);
     const r = await ig.postIssue(issue, acct, await ig.imageOf(issue.date, 4, 15000));
     console.log(r === 'skipped' ? 'Instagram 今天已貼過，跳過' : r === 'no-image' ? 'Instagram：沒有圖卡，不貼' : 'Instagram 已貼出');
+    await logSocial(j.date, 'instagram', socialStatus(r), r === 'no-image' ? '這一期沒有圖卡（social.jpg）' : '', 'mail');
     return r === 'no-image' ? 'Instagram：這一期沒有圖卡（social.jpg），沒有發' : null;
   } catch (e) {
     console.warn('Instagram：' + e.message);
+    await logSocial(j.date, 'instagram', 'failed', e.message, 'mail');
     return 'Instagram：' + e.message;
   }
 }
@@ -327,9 +337,11 @@ async function facebookPost(j, image) {
     if (!page) { console.log('沒有設定 Facebook 粉專，不貼'); return null; }
     const r = await fb.postIssue(require('./threads').issueOf(j), page, image);
     console.log(r === 'skipped' ? 'Facebook 今天已貼過，跳過' : 'Facebook 已貼出');
+    await logSocial(j.date, 'facebook', socialStatus(r), r === 'posted-text' ? '相片貼文發不出去，改發純文字' : '', 'mail');
     return r === 'posted-text' ? 'Facebook 粉專：相片貼文發不出去，已改發純文字（看 Action 紀錄的原因）' : null;
   } catch (e) {
     console.warn('Facebook：' + e.message);
+    await logSocial(j.date, 'facebook', 'failed', e.message, 'mail');
     return 'Facebook 粉專：' + e.message;
   }
 }

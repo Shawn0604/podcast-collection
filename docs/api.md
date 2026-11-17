@@ -306,6 +306,19 @@ curl -sL -H 'Content-Type: text/plain' -d "{\"key\":\"$SEND_API_KEY\",\"api\":\"
 
 回應：`{ ok: true }`。
 
+#### `socialLog`
+寫一筆社群發文結果（後台「今天」的「社群發文」卡片看得到）。[tool/social_log.js](../tool/social_log.js) 呼叫：寄信時每個平台貼完一筆、手動補貼一筆、Threads 每週更新權杖一筆。
+
+| 參數 | 格式 | 說明 |
+|---|---|---|
+| `date` | 日期 | 哪一期；權杖更新是那天的日期 |
+| `platform` | 字串 | `telegram-zh`、`telegram-en`、`threads`、`facebook`、`instagram`、`threads-token` |
+| `status` | 字串 | `posted`（這次貼出）、`skipped`（之前已貼過）、`text`（圖片失敗改發純文字）、`failed`（沒貼出） |
+| `note` | 字串 | 失敗原因或備註，最多 500 字 |
+| `source` | 字串 | 哪個 Action 寫的（`mail`、`threads`、`telegram`、`facebook`） |
+
+回應：`{ ok: true }`；參數不對 `{ ok: false, error: "bad socialLog" }`。
+
 **LINE webhook（[functions/line/webhook.js](../functions/line/webhook.js)）用的。** 這幾個可以多帶 `profile`（`{ name, pic }`），處理完會把 LINE 顯示名稱與大頭貼存起來：
 
 #### `lineFollow`

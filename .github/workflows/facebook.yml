@@ -33,6 +33,7 @@ jobs:
     env:
       THREADS_KEY: ${{ secrets.THREADS_KEY }}
       FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      SEND_API_KEY: ${{ secrets.SEND_API_KEY }}  # 寫後台的社群紀錄（tool/social_log.js）
       ACTION: ${{ inputs.action }}
       ISSUE: ${{ inputs.issue }}
     steps:

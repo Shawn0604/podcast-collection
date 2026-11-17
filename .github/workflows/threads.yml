@@ -34,6 +34,7 @@ jobs:
     env:
       THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
       THREADS_KEY: ${{ secrets.THREADS_KEY }}
+      SEND_API_KEY: ${{ secrets.SEND_API_KEY }}  # 寫後台的社群紀錄（tool/social_log.js）
       ACTION: ${{ github.event_name == 'schedule' && 'refresh' || inputs.action }}
       ISSUE: ${{ inputs.issue }}
     steps:

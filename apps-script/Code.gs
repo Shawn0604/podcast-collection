@@ -821,6 +821,7 @@ function doPost(e) {
       case 'setSecret':
       case 'lineLogin':
       case 'runLog':
+      case 'socialLog':
       case 'adminOverview':
       case 'adminList':
       case 'adminDetail':
@@ -837,6 +838,7 @@ function doPost(e) {
           if (p.api === 'lineLogin') return lineLogin(p.code, p.userId);
           if (p.api === 'putIssue') return putIssue(p.token, p.date, p.html);
           if (p.api === 'runLog') return runLog(p);
+          if (p.api === 'socialLog') return socialLog(p);
           if (p.api === 'adminOverview') return adminOverview();
           if (p.api === 'adminList') return adminList();
           if (p.api === 'adminDetail') return adminDetail(p.id);
@@ -872,6 +874,7 @@ function doPost(e) {
 // ===== 後台（網站 /admin，經 Cloudflare Pages Function 帶 SEND_API_KEY 呼叫；Cloudflare Access 只放 Shawn 進來）=====
 // 後台用閱讀碼（viewId）當讀者的代號，不傳 token：後台畫面上看到的代號也拿不到設定權限。
 const RUNLOG = '寄送紀錄', AUDIT = '後台紀錄';
+const SOCIAL = '社群紀錄';
 function logSheet(name, header) {
   const ss = sheet().getParent();
   let s = ss.getSheetByName(name);
@@ -884,6 +887,31 @@ function runLog(p) {
     new Date(), "'" + String(p.date || ''), String(p.mode || ''), Number(p.total) || 0, Number(p.sent) || 0, Number(p.line) || 0,
     Number(p.personalFail) || 0, String((p.errors || []).join('\n')).slice(0, 40000)]);
   return { ok: true };
+}
+// tool/social_log.js：每個社群平台貼完（或貼不出去）寫一筆；Threads 每週更新權杖也寫（platform threads-token）
+const SOCIAL_PLATFORMS = ['telegram-zh', 'telegram-en', 'threads', 'facebook', 'instagram', 'threads-token'];
+const SOCIAL_STATUS = ['posted', 'skipped', 'text', 'failed'];
+function socialLog(p) {
+  const date = String(p.date || ''), platform = String(p.platform || ''), status = String(p.status || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || SOCIAL_PLATFORMS.indexOf(platform) < 0 || SOCIAL_STATUS.indexOf(status) < 0) return { ok: false, error: 'bad socialLog' };
+  logSheet(SOCIAL, ['time', 'date', 'platform', 'status', 'note', 'source']).appendRow([
+    new Date(), "'" + date, platform, status, String(p.note || '').slice(0, 500), String(p.source || '').slice(0, 40)]);
+  return { ok: true };
+}
+// 後台「社群發文」卡片：最近 7 期，每期每個平台一格。同一期貼出過（posted／skipped／text）就算成功，
+// 之後的重跑失敗（例如 09:30 備援時權杖剛好失效）只放進 note，不蓋掉成功；從沒成功過才顯示最後一次的失敗。
+function socialSummary(rows) {
+  const by = {}, token = [];
+  rows.forEach(v => {
+    const time = v[0] instanceof Date ? Utilities.formatDate(v[0], TZ, 'MM/dd HH:mm') : String(v[0]);
+    const date = cellDate(v[1]), platform = String(v[2]), status = String(v[3]), note = String(v[4] || '');
+    if (platform === 'threads-token') { token.push({ time, date, status, note }); return; }
+    const d = by[date] = by[date] || {};
+    const cur = d[platform], ok = status !== 'failed';
+    if (!cur || ok || !cur.ok) d[platform] = { status, ok, time, note };
+    else cur.note = '之後重跑失敗：' + note;
+  });
+  return { days: Object.keys(by).sort().reverse().slice(0, 7).map(date => ({ date, p: by[date] })), token: token.slice(-1)[0] || null };
 }
 function audit(who, act, target, note) {
   logSheet(AUDIT, ['time', 'who', 'action', 'target', 'note']).appendRow([new Date(), String(who || ''), act, target, note || '']);
@@ -931,6 +959,12 @@ function adminOverview() {
     });
     return Object.keys(m).sort().reverse().slice(0, 7).map(k => m[k]);
   })();
+  const social = (() => {
+    const ss = sheet().getParent().getSheetByName(SOCIAL);
+    if (!ss || ss.getLastRow() < 2) return { days: [], token: null };
+    const n = Math.min(300, ss.getLastRow() - 1);
+    return socialSummary(ss.getRange(ss.getLastRow() - n + 1, 1, n, 6).getValues());
+  })();
   // 訂閱來源（docs/growth.md）：還在等確認信的不算；空白＝2026-11-16 以前訂閱的
   const src = {};
   all.filter(r => r.status !== 'pending').forEach(r => {
@@ -945,7 +979,7 @@ function adminOverview() {
     pendingStuck: all.filter(r => r.status === 'pending' && dayOf(r.updated) < ago(0)).length,
     sentToday: act.filter(r => r.last_sent && cellDate(r.last_sent) === today).length,
     days: days.map(d => ({ date: d, joined: joined[d] || 0, left: left[d] || 0 })),
-    runs, ratings };
+    runs, ratings, social };
 }
 function adminList() {
   return { ok: true, subscribers: rows().filter(r => r.token).map(adminRow).sort((a, b) => (b.created || '').localeCompare(a.created || '')) };

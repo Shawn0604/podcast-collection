@@ -67,6 +67,7 @@
   .tag.active { background:color-mix(in srgb, var(--leaf) 16%, var(--card)); color:var(--leaf); }
   .tag.unsubscribed { background:color-mix(in srgb, var(--red) 12%, var(--card)); color:var(--red); }
   .tag.pending { background:color-mix(in srgb, var(--amber) 14%, var(--card)); color:var(--amber); }
+  .soc td { vertical-align:top; } .soc td:first-child { white-space:nowrap; } .soc-note { min-width:120px; max-width:180px; font-size:11px; line-height:1.35; margin-top:3px; white-space:normal; }
   .tag.line { background:color-mix(in srgb, var(--line) 16%, var(--card)); color:#078a3c; }
   .person { display:flex; align-items:center; gap:10px; min-width:0; }
   .person .t { min-width:0; } .person .t b, .person .t small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -153,6 +154,35 @@ const avatar = s => s.linePic ? '<img class="av" src="' + esc(s.linePic) + '" al
 const nameOf = s => s.email || s.lineName || 'LINE 讀者';
 
 // ===== 今天 =====
+// 社群發文（資料：Apps Script「社群紀錄」，tool/social_log.js 寫入；見 docs/admin.md）
+const SOCIAL = [
+  ['telegram-zh', 'TG 中文', 'https://t.me/fiveminute_daily_zh'],
+  ['telegram-en', 'TG 英文', 'https://t.me/fiveminute_daily'],
+  ['threads', 'Threads', 'https://www.threads.com/@fiveminute.brief'],
+  ['facebook', 'Facebook', 'https://www.facebook.com/profile.php?id=61596278114949'],
+  ['instagram', 'Instagram', 'https://www.instagram.com/fiveminute.brief/'],
+];
+function socialCard(sc, today) {
+  sc = sc || { days: [], token: null };
+  const cell = x => {
+    if (!x) return '<td><span class="note">–</span></td>';
+    const tag = x.status === 'failed' ? '<span class="tag unsubscribed">✗ 沒貼出</span>'
+      : x.status === 'text' ? '<span class="tag pending">✓ 純文字</span>'
+      : '<span class="tag active">✓ 已貼</span>';
+    return '<td>' + tag + (x.note ? '<div class="note soc-note">' + esc(x.note.slice(0, 140)) + '</div>' : '') + '</td>';
+  };
+  const days = sc.days.length && sc.days[0].date === today ? sc.days : [{ date: today, p: {} }].concat(sc.days).slice(0, 7);
+  const t = sc.token;
+  const token = t ? (t.status === 'failed'
+      ? '<span class="tag unsubscribed">✗ ' + esc(t.time) + ' 更新失敗</span> <span class="note">' + esc(t.note.slice(0, 140)) + '</span>'
+      : '<span class="tag active">✓ ' + esc(t.time) + ' 已更新</span> <span class="note">' + esc(t.note) + '</span>')
+    : '<span class="note">還沒有更新紀錄（每週二自動更新）</span>';
+  return '<div class="card"><h2>社群發文　<span class="note">每天寄信後自動貼；「–」是還沒貼或沒有紀錄，點平台名稱看帳號</span></h2>'
+    + '<div style="overflow:auto"><table class="soc"><tr><th>期數</th>' + SOCIAL.map(x => '<th><a href="' + x[2] + '" target="_blank" rel="noopener">' + x[1] + '</a></th>').join('') + '</tr>'
+    + days.map(d => '<tr><td>' + md(d.date) + '</td>' + SOCIAL.map(x => cell(d.p[x[0]])).join('') + '</tr>').join('')
+    + '</table></div><div class="note" style="margin-top:8px">Threads 權杖：' + token + '</div></div>';
+}
+
 async function renderToday() {
   try { OV = await get('overview'); } catch (e) { return fail(e); }
   const o = OV; $('#who').textContent = o.who || '';
@@ -209,11 +239,12 @@ async function renderToday() {
     + o.runs.map(r => '<tr><td>' + esc(r.time) + '</td><td>' + esc(r.date) + '</td><td>' + (r.mode === 'live' ? '正式' : '測試') + '</td><td class="num">' + r.total + '</td><td class="num">' + r.sent + '</td><td class="num">' + r.line + '</td><td>'
       + (r.errors ? '<span class="tag unsubscribed" title="' + esc(r.errors) + '">' + r.errors.split('\n').filter(Boolean).length + ' 個錯誤</span>' : '') + (r.personalFail ? ' <span class="tag pending">個人版失敗 ' + r.personalFail + '</span>' : '') + '</td></tr>').join('')
     + '</table></div>' : '<p class="empty">還沒有紀錄（下一次寄信後開始記）</p>') + '</div>';
+  const social = socialCard(o.social, today);
   const rates = '<div class="card"><h2>最近幾期評分</h2>' + (o.ratings.length ? '<table><tr><th>期數</th><th class="num">👍</th><th class="num">👎</th><th class="num">留言</th></tr>'
     + o.ratings.map(r => '<tr><td>' + md(r.date) + '</td><td class="num">' + r.up + '</td><td class="num">' + r.down + '</td><td class="num">' + r.comments + '</td></tr>').join('') + '</table>' : '<p class="empty">還沒有人評分</p>') + '</div>';
   main.innerHTML = '<h1>今天 ' + md(today) + '</h1><p class="sub">每天早上看一眼：這一期有沒有產生、有沒有寄出去、有沒有出錯。</p>'
     + (errs.length ? '<div class="card alert"><h2>寄送錯誤</h2><ul style="margin:0;padding-left:20px">' + errs.slice(0, 20).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '')
-    + '<div class="grid g4">' + steps.join('') + '</div>' + mailCard(o, issueOk) + quota + kpis + chart + '<div class="grid g2">' + runs + rates + '</div>';
+    + '<div class="grid g4">' + steps.join('') + '</div>' + social + mailCard(o, issueOk) + quota + kpis + chart + '<div class="grid g2">' + runs + rates + '</div>';
   wireMail(o);
 }
 

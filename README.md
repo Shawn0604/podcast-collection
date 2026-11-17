@@ -377,8 +377,8 @@ podcast-collection/
 |---|---|---|---|
 | 1 | v8 平日版第一期：準時推上、則數與 `dropped` 合理、空區塊的寫法 | 11/16 08:40 後 | `issues/2026-11-16/summary.json`、Actions 的 mail |
 | 2 | 「對你的影響」「整體觀察」第一次由排程寫出 | 11/16 | 當期信件與 `sections.json` 的 `observation` |
-| 3 | Threads、Facebook 全自動發文。11/16 第一次失敗（Meta 應用程式被限制，已解除，見 [docs/facebook.md](docs/facebook.md)）；圖片貼文已用手動補發驗證 | 11/17 寄信後 | mail 的執行紀錄、兩個帳號的貼文 |
-| 4 | Threads 權杖第一次自動更新 | 11/17（週二） | Actions 的 threads |
+| 3 | Threads、Facebook 全自動發文。11/16 第一次失敗（Meta 應用程式被限制，已解除，見 [docs/facebook.md](docs/facebook.md)）；圖片貼文已用手動補發驗證 | 11/17 寄信後 | 後台「今天」的社群發文卡片（11/18 起記錄）、mail 的執行紀錄 |
+| 4 | Threads 權杖第一次自動更新 | 11/17（週二） | 後台社群發文卡片最下面的「Threads 權杖」、Actions 的 threads |
 | 5 | 第一個週六刊：準時推上、市場表是週五收盤、有寄出 | 11/21 | 同第 1 項 |
 | 6 | 11/15 寄出 1 封但 LINE 推 0 則、沒有錯誤紀錄（11/13 同樣情況是 1 則） | 隨時 | 後台「訂閱者」看那位讀者還有沒有綁 LINE；`send_mail.js` 的 `linePush` 回傳 false 的條件 |
 | 7 | 英文訂閱的確認信、歡迎信（真人走一次） | 隨時 | 用另一個信箱在 `/en/` 訂閱 |

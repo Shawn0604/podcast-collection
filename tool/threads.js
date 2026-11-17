@@ -144,9 +144,13 @@ if (require.main === module) {
   (async () => {
     const [cmd, dirArg] = process.argv.slice(2);
     const root = path.join(__dirname, '..');
+    const { logSocial, taipeiToday } = require('./social_log');
     if (cmd === 'refresh') {
-      const r = await refresh(process.env);
+      let r;
+      try { r = await refresh(process.env); }
+      catch (e) { await logSocial(taipeiToday(), 'threads-token', 'failed', e.message, 'threads'); throw e; }
       console.log('Threads 權杖已更新，' + r.days + ' 天後到期');
+      await logSocial(taipeiToday(), 'threads-token', 'posted', r.days + ' 天後到期', 'threads');
       return;
     }
     const all = fs.readdirSync(path.join(root, 'issues')).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(path.join(root, 'issues', d, 'sections.json'))).sort();
@@ -157,8 +161,11 @@ if (require.main === module) {
       const token = loadToken(process.env);
       if (!token) throw new Error('沒有 THREADS_TOKEN');
       const image = await socialImage(issue.date);
-      const r = await postIssue(issue, { token, image });
+      let r;
+      try { r = await postIssue(issue, { token, image }); }
+      catch (e) { await logSocial(issue.date, 'threads', 'failed', e.message, 'threads'); throw e; }
       console.log(r === 'skipped' ? 'Threads 這一期已貼過，跳過' : 'Threads 已貼出 ' + issue.date + (image ? '（圖片）' : '（純文字，沒有圖卡）'));
+      await logSocial(issue.date, 'threads', r === 'posted-text' ? 'text' : r, '手動補貼', 'threads');
       return;
     }
     console.error('用法：node tool/threads.js preview|post [issues/日期] ｜ refresh'); process.exit(2);
