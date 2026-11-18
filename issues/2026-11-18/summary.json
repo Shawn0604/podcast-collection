@@ -1,0 +1,39 @@
+{
+ "date": "2026-11-18",
+ "subject": "📬 11/18｜輝達營收翻倍，台股兩天跌 8%",
+ "headline": "輝達一季營收 1,158 億美元、比去年多一倍；台股週二再跌 2.3%",
+ "takeaways": [
+  "輝達一季營收 1,158 億美元，比去年多一倍；暫代執行長說新晶片賣得很好。",
+  "美國進口物價一個月漲 1.1%，比預期快；12 月升息機率還是很高。",
+  "台股週二再跌 2.3%，收 40,092 點；兩天合計跌了 8% 多。"
+ ],
+ "takeaway_events": [
+  "輝達財報",
+  "美國 10 月零售與進口物價",
+  "台股 11/17 下跌"
+ ],
+ "items": 6,
+ "dropped": [
+  {
+   "title": "Anthropic 上市定價",
+   "why": "找到的報導都是 11/10–11/13，沒有過去兩天的新進展；改放接下來要看"
+  },
+  {
+   "title": "Fed Williams 談再升息",
+   "why": "11/12 的發言，太舊；12 月升息機率併進零售那則"
+  },
+  {
+   "title": "台積電前三季拿到 1,676 億台幣補助",
+   "why": "11/14 的新聞，超過兩天"
+  },
+  {
+   "title": "澳洲央行 11 月會議紀錄",
+   "why": "只找到預告，沒有打開到報導紀錄內容的頁面"
+  },
+  {
+   "title": "中央社台股 11/17 收盤報導",
+   "why": "網站打不開，改用 Trading Economics 的收盤數據"
+  }
+ ],
+ "notes": "data/latest/media.json 與 follow.json 的 fetched_at 是 2026-11-17（不是今天）；follow.json 沒有今天首次出現的集數，episodes 留空；active 沒有 topic:，topics 留空。台股 11/17 只有 Trading Economics 的收盤數據，沒有原因說明。本機 main 與 origin 分岔，已改用 origin/main（舊提交備份在 old-main-backup 分支，未推送）。data.js 被環境擋下，市場表改用 data/latest 的 FRED 快取與 tool/markets_table.js 產生。"
+}

@@ -1,0 +1,105 @@
+{
+ "date": "2026-11-18",
+ "items": [
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "路透（經 KFGO 轉載）",
+   "title": "US retail sales increase moderately; import prices rise above expectations",
+   "url": "https://kfgo.com/2026/11/17/us-retail-sales-increase-moderately-in-october/",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美國 10 月零售與進口物價",
+   "published": "2026-11-17",
+   "tier": "原始報導",
+   "confirm": "https://www.pbs.org/newshour/economy/retail-spending-slowed-in-october-as-high-prices-gave-shoppers-pause",
+   "why": "零售和進口物價一起看，決定 12 月升息與房貸利率"
+  },
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "Trading Economics",
+   "title": "Taiwan Stock Market Index (TWSE) 11/17 close",
+   "url": "https://tradingeconomics.com/taiwan/stock-market",
+   "length": "約 1 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "台股 11/17 下跌",
+   "published": "2026-11-17",
+   "tier": "原始報導",
+   "why": "台股連兩天大跌，直接影響讀者的台股部位"
+  },
+  {
+   "section": "ai",
+   "type": "官方",
+   "source": "輝達（SEC 8-K）",
+   "title": "NVIDIA Announces Financial Results for Third Quarter Fiscal 2027",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000088/q3fy27pr.htm",
+   "length": "約 5 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "輝達財報",
+   "published": "2026-11-17",
+   "tier": "一手",
+   "why": "黃仁勳離開後第一份財報，決定 AI 與台灣供應鏈股的方向"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "The Impossible Trilemma That Hangs Over the Nvidia Crisis",
+   "url": "https://omny.fm/shows/odd-lots/the-impossible-trilemma-that-hangs-over-the-nvidia-crisis",
+   "length": "46 分鐘",
+   "verified": "media.json",
+   "event": "中美三難與輝達",
+   "why": "把輝達風波放進中美政策取捨來看"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "a16z",
+   "title": "Alex Imas & Tyler Cowen | AI Is Moving Fast. Why Isn’t the Economy?",
+   "url": "https://a16z.simplecast.com/episodes/alex-imas-tyler-cowen-ai-is-moving-fast-why-isnt-the-economy-33WdZifY",
+   "length": "64 分鐘",
+   "verified": "media.json",
+   "event": "AI 與經濟成長",
+   "why": "AI 對工作和薪水的影響，兩位經濟學家正反辯論"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Dwarkesh Podcast",
+   "title": "Paul Christiano – We could be 12 months away from AIs that can overthrow the government",
+   "url": "https://www.dwarkesh.com/p/paul-christiano-2",
+   "length": "99 分鐘",
+   "verified": "media.json",
+   "event": "AI 安全與暫停",
+   "why": "RLHF 發明人談 AI 失控風險，觀點具體"
+  },
+  {
+   "section": "calendar",
+   "type": "行事曆",
+   "source": "Newsquawk",
+   "title": "Week in focus 16-20 Nov 2026",
+   "url": "https://www.newsquawk.com/headlines/week-in-focus--16-20th-november-2026-highlights-include-us-retail-sales-fomc-minutes-chinese-activity-data-pboc-lpr-rba-minutes-uk-inflation-and-uk-jobs",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "行事曆",
+   "source": "IPOX",
+   "title": "Anthropic IPO calendar",
+   "url": "https://www.ipox.com/ipo-calendar/anthropic",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BLS",
+   "title": "CPI release schedule",
+   "url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
