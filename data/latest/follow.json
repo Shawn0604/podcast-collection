@@ -1,6 +1,6 @@
 {
- "fetched_at": "2026-11-17T03:51:55.787Z",
- "date": "2026-11-17",
+ "fetched_at": "2026-11-18T00:56:45.017Z",
+ "date": "2026-11-18",
  "seed_run": false,
  "active": {
   "markets": 3,
@@ -48,6 +48,14 @@
   ],
   "pod:allin": [
    {
+    "id": "pod|pod:allin|Databricks CEO: AGI Is Already Here, Why Companies Are Behind, and the Superintelligence Debate",
+    "title": "Databricks CEO: AGI Is Already Here, Why Companies Are Behind, and the Superintelligence Debate",
+    "url": "https://allinchamathjason.libsyn.com/databricks-ceo-agi-is-already-here-why-companies-are-behind-and-the-superintelligence-debate",
+    "minutes": 62,
+    "published": "2026-11-17T21:43:00.000Z",
+    "first_seen": "2026-11-18"
+   },
+   {
     "id": "pod|pod:allin|Jensen Ousted as Nvidia CEO: \"Spy\" Scandal, Export Restrictions, Market Impact",
     "title": "Jensen Ousted as Nvidia CEO: \"Spy\" Scandal, Export Restrictions, Market Impact",
     "url": "https://allinchamathjason.libsyn.com/jensen-ousted-as-nvidia-ceo-spy-scandal-export-restrictions-market-impact",
@@ -72,14 +80,16 @@
     "minutes": 36,
     "published": "2026-11-14T09:00:00.000Z",
     "first_seen": "2026-11-15"
-   },
+   }
+  ],
+  "pod:iltb": [
    {
-    "id": "pod|pod:oddlots|Why a $2 Billion Law Firm Suddenly Collapsed",
-    "title": "Why a $2 Billion Law Firm Suddenly Collapsed",
-    "url": "https://omny.fm/shows/odd-lots/why-a-2-billion-law-firm-suddenly-collapsed",
-    "minutes": 58,
-    "published": "2026-11-13T09:00:00.000Z",
-    "first_seen": "2026-11-13"
+    "id": "pod|pod:iltb|Brad Gerstner & Geoffrey Canada - Raising the Floor for Every American Child - [Invest Like the Best, EP.501]",
+    "title": "Brad Gerstner & Geoffrey Canada - Raising the Floor for Every American Child - [Invest Like the Best, EP.501]",
+    "url": "https://colossus.com/episode/restoring-the-american-dream/",
+    "minutes": 84,
+    "published": "2026-11-17T13:00:00.000Z",
+    "first_seen": "2026-11-18"
    }
   ],
   "pod:dwarkesh": [
@@ -90,17 +100,17 @@
     "minutes": 99,
     "published": "2026-11-16T17:46:28.000Z",
     "first_seen": "2026-11-17"
-   },
-   {
-    "id": "pod|pod:dwarkesh|The avalanche that hit math is coming for AI development",
-    "title": "The avalanche that hit math is coming for AI development",
-    "url": "https://www.dwarkesh.com/p/rsi",
-    "minutes": 44,
-    "published": "2026-11-13T18:37:51.000Z",
-    "first_seen": "2026-11-14"
    }
   ],
   "pod:bigtech": [
+   {
+    "id": "pod|pod:bigtech|Why The Anthropic IPO Will Fail — With Gary Marcus",
+    "title": "Why The Anthropic IPO Will Fail — With Gary Marcus",
+    "url": "https://www.bigtechnology.com/",
+    "minutes": 59,
+    "published": "2026-11-17T14:07:00.000Z",
+    "first_seen": "2026-11-18"
+   },
    {
     "id": "pod|pod:bigtech|How Humans Will Work Alongside AI Agents — With Mike Cannon-Brookes",
     "title": "How Humans Will Work Alongside AI Agents — With Mike Cannon-Brookes",
@@ -108,14 +118,6 @@
     "minutes": 23,
     "published": "2026-11-17T00:00:00.000Z",
     "first_seen": "2026-11-17"
-   },
-   {
-    "id": "pod|pod:bigtech|Special Report: The Fall Of Jensen Huang & What Comes Next",
-    "title": "Special Report: The Fall Of Jensen Huang & What Comes Next",
-    "url": "https://www.bigtechnology.com/",
-    "minutes": 63,
-    "published": "2026-11-14T00:04:00.000Z",
-    "first_seen": "2026-11-14"
    }
   ],
   "pod:20vc": [
@@ -138,6 +140,14 @@
   ],
   "pod:monetary": [
    {
+    "id": "pod|pod:monetary|The Anthropic IPO’s Massive Impact: Forced Passive Buying and a Liquidity Wave for Venture Capital | David Shapiro",
+    "title": "The Anthropic IPO’s Massive Impact: Forced Passive Buying and a Liquidity Wave for Venture Capital | David Shapiro",
+    "url": "",
+    "minutes": 59,
+    "published": "2026-11-17T13:00:00.000Z",
+    "first_seen": "2026-11-18"
+   },
+   {
     "id": "pod|pod:monetary|The Bond Squeeze | Jan van Eck on >5% Treasury Yields, Semis, Anthropic, and Gold",
     "title": "The Bond Squeeze | Jan van Eck on >5% Treasury Yields, Semis, Anthropic, and Gold",
     "url": "",
@@ -155,6 +165,14 @@
    }
   ],
   "pod:a16z": [
+   {
+    "id": "pod|pod:a16z|Can AI Learn to Improve Itself? | Recursive Self-Improvement",
+    "title": "Can AI Learn to Improve Itself? | Recursive Self-Improvement",
+    "url": "https://a16z.simplecast.com/episodes/can-ai-learn-to-improve-itself-recursive-self-improvement-MhAlOhBQ",
+    "minutes": 18,
+    "published": "2026-11-17T17:44:53.000Z",
+    "first_seen": "2026-11-18"
+   },
    {
     "id": "pod|pod:a16z|Alex Imas & Tyler Cowen | AI Is Moving Fast. Why Isn’t the Economy?",
     "title": "Alex Imas & Tyler Cowen | AI Is Moving Fast. Why Isn’t the Economy?",
@@ -178,17 +196,25 @@
     "minutes": 63,
     "published": "2026-11-14T11:00:00.000Z",
     "first_seen": "2026-11-15"
-   },
-   {
-    "id": "pod|pod:a16z|Every Day Is Zero Day | Wiz CTO Ami Luttwak",
-    "title": "Every Day Is Zero Day | Wiz CTO Ami Luttwak",
-    "url": "https://a16z.simplecast.com/episodes/every-day-is-zero-day-wiz-cto-ami-luttwak-s6KylyoZ",
-    "minutes": 46,
-    "published": "2026-11-13T11:00:00.000Z",
-    "first_seen": "2026-11-13"
    }
   ],
   "pod:tbpn": [
+   {
+    "id": "pod|pod:tbpn|🔴 LIVE From TomorrowX | David Solomon, Brian Armstrong, Ron Biscardi, Gavin Baker, Alex Davis, Guy Oseary, Andrew Feldman, Keller Cliffton, Chantel Jeffries, Cornelius Schmitt, Chase Lochmiller",
+    "title": "🔴 LIVE From TomorrowX | David Solomon, Brian Armstrong, Ron Biscardi, Gavin Baker, Alex Davis, Guy Oseary, Andrew Feldman, Keller Cliffton, Chantel Jeffries, Cornelius Schmitt, Chase Lochmiller",
+    "url": "https://share.transistor.fm/s/352043a1",
+    "minutes": 171,
+    "published": "2026-11-17T19:12:43.000Z",
+    "first_seen": "2026-11-18"
+   },
+   {
+    "id": "pod|pod:tbpn|Goldman Sachs CEO Reacts to Jensen Huang's Potential Return to NVIDIA",
+    "title": "Goldman Sachs CEO Reacts to Jensen Huang's Potential Return to NVIDIA",
+    "url": "https://share.transistor.fm/s/9ad0e6dc",
+    "minutes": 30,
+    "published": "2026-11-17T17:42:18.000Z",
+    "first_seen": "2026-11-18"
+   },
    {
     "id": "pod|pod:tbpn|Will Jensen Return? FAA Meltdown, Amazon Casts Pattinson as Bond | Diet TBPN",
     "title": "Will Jensen Return? FAA Meltdown, Amazon Casts Pattinson as Bond | Diet TBPN",
@@ -204,30 +230,6 @@
     "minutes": 76,
     "published": "2026-11-16T18:49:01.000Z",
     "first_seen": "2026-11-17"
-   },
-   {
-    "id": "pod|pod:tbpn|Tech World Debates Jensen’s Exit | Diet TBPN",
-    "title": "Tech World Debates Jensen’s Exit | Diet TBPN",
-    "url": "https://share.transistor.fm/s/0a701c27",
-    "minutes": 29,
-    "published": "2026-11-13T22:41:49.000Z",
-    "first_seen": "2026-11-14"
-   },
-   {
-    "id": "pod|pod:tbpn|TSMC Hacked, Vibes Down Outlook Down, NVIDIA v2 | Tae Kim, Ben Smith, Gunjan Banerji, Abhishek Malani",
-    "title": "TSMC Hacked, Vibes Down Outlook Down, NVIDIA v2 | Tae Kim, Ben Smith, Gunjan Banerji, Abhishek Malani",
-    "url": "https://share.transistor.fm/s/16016545",
-    "minutes": 101,
-    "published": "2026-11-13T21:03:05.000Z",
-    "first_seen": "2026-11-14"
-   },
-   {
-    "id": "pod|pod:tbpn|NVIDIA Won’t Be the Same Without Jensen Huang — Tae Kim",
-    "title": "NVIDIA Won’t Be the Same Without Jensen Huang — Tae Kim",
-    "url": "https://share.transistor.fm/s/6f9b7193",
-    "minutes": 27,
-    "published": "2026-11-13T20:38:43.000Z",
-    "first_seen": "2026-11-14"
    }
   ]
  },
@@ -238,49 +240,57 @@
     "title": "【會員專屬 – 專題影片】關於這次大跌",
     "url": "https://www.youtube.com/watch?v=fkDQA_tg04M",
     "views": "",
-    "ago": "1 天前",
+    "ago": "2 天前",
     "first_seen": "2026-11-16"
    }
   ],
   "yt:shasha77": [
    {
+    "id": "yt|SIbmLGyiD_M",
+    "title": "全球賣破 1000 萬本的《致富心態》！到底講了什麼，為何被譽為投資小白經典？｜志祺七七",
+    "url": "https://www.youtube.com/watch?v=SIbmLGyiD_M",
+    "views": "7.2萬",
+    "ago": "13 小時前",
+    "first_seen": "2026-11-18"
+   },
+   {
     "id": "yt|n7etJLeQl-s",
     "title": "🔞組團買春、獵童地圖做成電子書賣？中日韓男湧入寮國犯罪，為何政府警察都管不動？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=n7etJLeQl-s",
-    "views": "12萬",
-    "ago": "16 小時前",
+    "views": "21萬",
+    "ago": "1 天前",
     "first_seen": "2026-11-17"
    },
    {
     "id": "yt|ODzPBYqfZBE",
-    "title": "議員參選人9%涉刑案！有前科當選率更高？更生人參選，該被限制嗎？ft. 台灣前進 林邑軒《強者我朋友》EP 277｜志祺七七",
+    "title": "議員參選人9%涉刑案！有前科當選率更高？選民該怎麼看？ft. 台灣前進 林邑軒《強者我朋友》EP 277｜志祺七七",
     "url": "https://www.youtube.com/watch?v=ODzPBYqfZBE",
-    "views": "15萬",
-    "ago": "1 天前",
+    "views": "18萬",
+    "ago": "2 天前",
     "first_seen": "2026-11-16"
    },
    {
     "id": "yt|14GKLonwtaY",
     "title": "家暴通報暴增到19萬件、社工人力卻跟不上⋯為何制度越「完善」，社工出走更嚴重？ft. 社工督導 楊仁敘《強者我朋友》EP 276｜志祺七七",
     "url": "https://www.youtube.com/watch?v=14GKLonwtaY",
-    "views": "27萬",
-    "ago": "3 天前",
+    "views": "30萬",
+    "ago": "4 天前",
     "first_seen": "2026-11-13"
    },
    {
     "id": "yt|EQCD1KUaQ0I",
     "title": "15歲起上街頭，40歲才能出獄⋯黃之鋒為何又獲判10年？香港人怎麼看這次判決？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=EQCD1KUaQ0I",
-    "views": "28萬",
-    "ago": "4 天前",
+    "views": "29萬",
+    "ago": "5 天前",
     "first_seen": "2026-11-12"
    },
    {
     "id": "yt|LYd0IbiyeUU",
-    "title": "黃仁勳認了婚外情，牽扯出共諜疑雲！美國情報單位是怎麼盯上黃樂的？｜志祺七七",
+    "title": "黃仁勳外遇對象是中國間諜？一段婚外情，為何會牽連美中AI大戰？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=LYd0IbiyeUU",
-    "views": "103萬",
-    "ago": "5 天前",
+    "views": "104萬",
+    "ago": "6 天前",
     "first_seen": "2026-11-12"
    },
    {
@@ -288,15 +298,15 @@
     "title": "【真心話 🤐 11 月號】喪屍煙彈抓不完！加重刑罰真的有用嗎？志祺＆企劃怎麼看毒癮問題？",
     "url": "https://www.youtube.com/watch?v=wCSJV1doilU",
     "views": "",
-    "ago": "6 天前",
+    "ago": "7 天前",
     "first_seen": "2026-11-11"
    },
    {
     "id": "yt|bYV-yMrzR0o",
     "title": "走私、製毒、販售一條龍！喪屍煙彈產業鏈，如何在台落地生根？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=bYV-yMrzR0o",
-    "views": "40萬",
-    "ago": "6 天前",
+    "views": "44萬",
+    "ago": "7 天前",
     "first_seen": "2026-11-11"
    }
   ],
@@ -306,7 +316,7 @@
     "title": "在東京帶小孩！一打二也太難了吧？公車食刻表幕後花絮！【Joeman會員專屬】",
     "url": "https://www.youtube.com/watch?v=U_tfPJy9DOc",
     "views": "",
-    "ago": "2 天前",
+    "ago": "3 天前",
     "first_seen": "2026-11-15"
    },
    {
@@ -314,23 +324,23 @@
     "title": "黃仁勳辭職！NVIDIA大暴跌！聊聊我的看法跟持倉成本💰【Joeman會員專屬】",
     "url": "https://www.youtube.com/watch?v=zS4QSIImtt4",
     "views": "",
-    "ago": "3 天前",
+    "ago": "4 天前",
     "first_seen": "2026-11-13"
    },
    {
     "id": "yt|_vPQ2uv4BS8",
     "title": "超主觀分析！蘋果新品排行榜：iPhone Duo、Macbook PROLED XDR、iPad mini 8、Homepod mini 2、AppleTV 4K【Joeman】",
     "url": "https://www.youtube.com/watch?v=_vPQ2uv4BS8",
-    "views": "61萬",
-    "ago": "4 天前",
+    "views": "64萬",
+    "ago": "5 天前",
     "first_seen": "2026-11-12"
    },
    {
     "id": "yt|AAZ9p0SvsFI",
     "title": "在東京隨機搭訕路人吃美食！竟然遇到超熱情日本人！《公車食刻表》ep6 東京篇【Joeman】",
     "url": "https://www.youtube.com/watch?v=AAZ9p0SvsFI",
-    "views": "117萬",
-    "ago": "6 天前",
+    "views": "121萬",
+    "ago": "7 天前",
     "first_seen": "2026-11-11"
    }
   ],
@@ -339,18 +349,18 @@
     "id": "yt|fBD7YQROcmI",
     "title": "嘎奇麥唬爛#79：戰勝AI影片？我們打造出水上腳踏車啦！",
     "url": "https://www.youtube.com/watch?v=fBD7YQROcmI",
-    "views": "",
-    "ago": "",
+    "views": "6.2萬",
+    "ago": "14 小時前",
     "first_seen": "2026-11-17"
    }
   ],
   "yt:raydu": [
    {
     "id": "yt|kfC5nUkB1uU",
-    "title": "如何成為時間管理大師？J人阿滴的規劃與實踐方式｜滴scussion EP40",
+    "title": "如何成為時間管理大師!? J人阿滴的時間規劃與實踐方式｜滴scussion EP40",
     "url": "https://www.youtube.com/watch?v=kfC5nUkB1uU",
     "views": "",
-    "ago": "16 小時前",
+    "ago": "1 天前",
     "first_seen": "2026-11-17"
    }
   ],
@@ -359,16 +369,16 @@
     "id": "yt|5Rym9wTI0DU",
     "title": "200年前的出國仔三餐吃什麼？請拍片仔不要再整天只會拍出國影片了（我是在說我自己）【料理史王#18】｜HOOK ft. ATEX無線美腿按摩器",
     "url": "https://www.youtube.com/watch?v=5Rym9wTI0DU",
-    "views": "74萬",
-    "ago": "1 天前",
+    "views": "94萬",
+    "ago": "2 天前",
     "first_seen": "2026-11-16"
    },
    {
     "id": "yt|o_LBOXAFV_Q",
     "title": "潛入日本當地人的生活，真的不想再續攤了=..=（日本人都是超級賽亞人嗎？？？）｜HOOK ft. Surfshark",
     "url": "https://www.youtube.com/watch?v=o_LBOXAFV_Q",
-    "views": "114萬",
-    "ago": "5 天前",
+    "views": "120萬",
+    "ago": "6 天前",
     "first_seen": "2026-11-12"
    }
   ]
@@ -495,22 +505,22 @@
    }
   },
   "nba:den": {
-   "record": "7-4",
+   "record": "7-5",
    "standing": "4th in Northwest Division",
    "last": {
-    "date": "2026-11-15T00:00Z",
-    "home": false,
-    "opp": "no",
-    "opp_name": "New Orleans Pelicans",
-    "us": "116",
-    "them": "108",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-17T02:00Z",
     "home": true,
     "opp": "phx",
     "opp_name": "Phoenix Suns",
+    "us": "105",
+    "them": "117",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-19T02:30Z",
+    "home": true,
+    "opp": "bos",
+    "opp_name": "Boston Celtics",
     "win": false
    }
   },
@@ -655,22 +665,22 @@
    }
   },
   "nba:phx": {
-   "record": "5-7",
+   "record": "6-7",
    "standing": "3rd in Pacific Division",
    "last": {
-    "date": "2026-11-15T21:00Z",
-    "home": true,
-    "opp": "lal",
-    "opp_name": "Los Angeles Lakers",
-    "us": "123",
-    "them": "131",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-17T02:00Z",
     "home": false,
     "opp": "den",
     "opp_name": "Denver Nuggets",
+    "us": "117",
+    "them": "105",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-19T03:00Z",
+    "home": false,
+    "opp": "sac",
+    "opp_name": "Sacramento Kings",
     "win": false
    }
   },
