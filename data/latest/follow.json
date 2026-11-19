@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-11-19T00:22:08.485Z",
+ "fetched_at": "2026-11-19T02:33:34.398Z",
  "date": "2026-11-19",
  "seed_run": false,
  "active": {
@@ -231,15 +231,15 @@
     "id": "yt|Z4RaRe2hj0E",
     "title": "每 23 個寶寶就有 1 個！台灣雙胞胎為何越來越多？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=Z4RaRe2hj0E",
-    "views": "18萬",
-    "ago": "13 小時前",
+    "views": "21萬",
+    "ago": "15 小時前",
     "first_seen": "2026-11-19"
    },
    {
     "id": "yt|SIbmLGyiD_M",
-    "title": "全球賣破 1000 萬本的《致富心態》！到底講了什麼，為何被譽為投資小白經典？｜志祺七七",
+    "title": "清潔工存下2億、哈佛高材生卻破產！《致富心態》揭秘變有錢的關鍵？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=SIbmLGyiD_M",
-    "views": "15萬",
+    "views": "16萬",
     "ago": "1 天前",
     "first_seen": "2026-11-18"
    },
@@ -279,7 +279,7 @@
     "id": "yt|LYd0IbiyeUU",
     "title": "黃仁勳認了婚外情，牽扯出共諜疑雲！美國情報單位是怎麼盯上黃樂的？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=LYd0IbiyeUU",
-    "views": "104萬",
+    "views": "105萬",
     "ago": "7 天前",
     "first_seen": "2026-11-12"
    }
@@ -290,7 +290,7 @@
     "title": "PHP大騷動 | 老高與小茉 Mr & Mrs Gao",
     "url": "https://www.youtube.com/watch?v=HtIQ_V1dMqU",
     "views": "",
-    "ago": "15 小時前",
+    "ago": "17 小時前",
     "first_seen": "2026-11-19"
    }
   ],
@@ -299,8 +299,8 @@
     "id": "yt|wARgxwAe8MY",
     "title": "讓員工體驗20萬的商務艙！建文的第一次商務艙！長榮皇璽桂冠美國洲際線開箱【Joeman】",
     "url": "https://www.youtube.com/watch?v=wARgxwAe8MY",
-    "views": "54萬",
-    "ago": "13 小時前",
+    "views": "56萬",
+    "ago": "15 小時前",
     "first_seen": "2026-11-19"
    },
    {
@@ -333,7 +333,7 @@
     "id": "yt|fBD7YQROcmI",
     "title": "嘎奇麥唬爛#79：戰勝AI影片？我們打造出水上腳踏車啦！",
     "url": "https://www.youtube.com/watch?v=fBD7YQROcmI",
-    "views": "9.7萬",
+    "views": "10萬",
     "ago": "1 天前",
     "first_seen": "2026-11-17"
    }
@@ -569,42 +569,42 @@
    }
   },
   "nba:cle": {
-   "record": "8-7",
+   "record": "8-8",
    "standing": "2nd in Central Division",
    "last": {
-    "date": "2026-11-17T00:00Z",
-    "home": true,
-    "opp": "chi",
-    "opp_name": "Chicago Bulls",
-    "us": "126",
-    "them": "115",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-19T00:00Z",
     "home": true,
     "opp": "mem",
     "opp_name": "Memphis Grizzlies",
+    "us": "121",
+    "them": "124",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-21T00:30Z",
+    "home": true,
+    "opp": "ind",
+    "opp_name": "Indiana Pacers",
     "win": false
    }
   },
   "nba:hou": {
-   "record": "11-4",
+   "record": "12-4",
    "standing": "2nd in Southwest Division",
    "last": {
-    "date": "2026-11-17T00:30Z",
-    "home": false,
-    "opp": "mia",
-    "opp_name": "Miami Heat",
-    "us": "110",
-    "them": "128",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-19T00:00Z",
     "home": false,
     "opp": "ind",
     "opp_name": "Indiana Pacers",
+    "us": "119",
+    "them": "104",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-21T03:00Z",
+    "home": false,
+    "opp": "den",
+    "opp_name": "Denver Nuggets",
     "win": false
    }
   },
@@ -709,22 +709,22 @@
    }
   },
   "nba:ind": {
-   "record": "5-9",
+   "record": "5-10",
    "standing": "3rd in Central Division",
    "last": {
-    "date": "2026-11-15T18:00Z",
-    "home": false,
-    "opp": "phi",
-    "opp_name": "Philadelphia 76ers",
-    "us": "124",
-    "them": "131",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-19T00:00Z",
     "home": true,
     "opp": "hou",
     "opp_name": "Houston Rockets",
+    "us": "104",
+    "them": "119",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-21T00:30Z",
+    "home": false,
+    "opp": "cle",
+    "opp_name": "Cleveland Cavaliers",
     "win": false
    }
   },
@@ -749,22 +749,22 @@
    }
   },
   "nba:mem": {
-   "record": "10-4",
+   "record": "11-4",
    "standing": "3rd in Southwest Division",
    "last": {
-    "date": "2026-11-17T00:00Z",
-    "home": false,
-    "opp": "wsh",
-    "opp_name": "Washington Wizards",
-    "us": "136",
-    "them": "120",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-19T00:00Z",
     "home": false,
     "opp": "cle",
     "opp_name": "Cleveland Cavaliers",
+    "us": "124",
+    "them": "121",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-20T01:00Z",
+    "home": true,
+    "opp": "gs",
+    "opp_name": "Golden State Warriors",
     "win": false
    }
   },
