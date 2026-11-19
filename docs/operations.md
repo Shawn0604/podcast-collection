@@ -80,6 +80,7 @@
 | 分享圖或 PDF 做不出來 | 跳過，網站照常部署 | 那一期用預設分享圖、沒有「下載 PDF」按鈕 |
 | Threads 和 Facebook 同時發不出去，錯誤是 `API access blocked` | 信照常寄，錯誤寫進失敗通知 | Meta 應用程式被限制（2026-11-16 發生過：管理員帳號沒驗證）。照 [facebook.md](facebook.md) 的「出問題時」處理，恢復後手動補發 |
 | 社群圖卡做不出來，或網站 6 分鐘內沒部署好 | Threads、Facebook 改發純文字貼文加連結預覽 | 貼文沒有圖；mail Action 紀錄寫「沒有社群圖卡，發純文字貼文」 |
+| 當期社群圖卡沒有上線（網站部署失敗或太慢） | Threads、Facebook 發純文字貼文；Instagram 用備用圖 `/social-fallback.jpg` 發，文字是當期內容 | 失敗通知寫「Instagram：…已用備用圖發出」。不用補發；想換成當期圖卡就刪掉那則再用 facebook.yml `ig-post` |
 | 三件事的純文字（`text.takeaways`）解析不像樣（不是 3 件、第 1 件是「今日重點」、留著「來源 →」） | 信照常寄；LINE 卡片改用 summary.json 的三件事；Threads、Facebook、Instagram、Telegram 先不發 | 失敗通知寫「…先不發」。改好 `issues/日期/sections.json` 的 `text.takeaways` 會觸發 mail.yml（已寄的人不會重寄），或直接用 threads.yml、facebook.yml（post、ig-post）、telegram.yml 補發。2026-11-19 發生過：解析錯的貼文已經發出去，才加了這道把關 |
 | Threads 或 Facebook 的圖片貼文被拒絕 | 同一次執行改發純文字貼文 | 失敗通知寫「圖片貼文發不出去，已改發純文字」，原因在 mail Action 紀錄 |
 | Threads 權杖過期（每週更新連續失敗約 7 週） | 發不出去，信照常寄 | 失敗通知寫 Threads 的錯誤；照 [threads.md](threads.md)「第一次設定」第 4 步重新取得權杖，更新 secret `THREADS_TOKEN` 並刪掉 `state/threads_token.enc` |

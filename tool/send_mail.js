@@ -298,7 +298,7 @@ async function telegramPost(j, live, lang) {
 
 // 社群發文結果寫進「社群紀錄」（tool/social_log.js），後台「今天」的社群發文卡片讀它。只記正式寄送，測試模式不記
 const { logSocial } = require('./social_log');
-const socialStatus = r => r === 'posted-text' ? 'text' : r === 'no-image' ? 'failed' : r;
+const socialStatus = r => r === 'posted-text' ? 'text' : r === 'posted-fallback' ? 'posted' : r === 'no-image' ? 'failed' : r;
 
 // ===== Threads（tool/threads.js）=====
 // 每期在 Threads 帳號發一則（只有中文版、只在正式寄送時）。沒設 THREADS_TOKEN 就不發；今天這期貼過就跳過。
@@ -319,17 +319,19 @@ async function threadsPost(j, image) {
 }
 
 // ===== Instagram（tool/instagram.js）=====
-// 沿用 Facebook 粉專的權杖；setup 時沒有連結 Instagram 就不發。一定要有圖（social.jpg），沒有圖這一期就不發並寫進通知。
+// 沿用 Facebook 粉專的權杖；setup 時沒有連結 Instagram 就不發。一定要有圖：當期圖卡（social.jpg）等不到就用備用圖（/social-fallback.jpg）照發並寫進通知；兩個都沒有才不發。
 async function instagramPost(j) {
   try {
     const ig = require('./instagram');
     const acct = ig.loadAccount(env);
     if (!acct) { console.log('沒有設定 Instagram，不貼'); return null; }
     const issue = require('./threads').issueOf(j);
-    const r = await ig.postIssue(issue, acct, await ig.imageOf(issue.date, 4, 15000));
-    console.log(r === 'skipped' ? 'Instagram 今天已貼過，跳過' : r === 'no-image' ? 'Instagram：沒有圖卡，不貼' : 'Instagram 已貼出');
-    await logSocial(j.date, 'instagram', socialStatus(r), r === 'no-image' ? '這一期沒有圖卡（social.jpg）' : '', 'mail');
-    return r === 'no-image' ? 'Instagram：這一期沒有圖卡（social.jpg），沒有發' : null;
+    const card = await ig.imageOf(issue.date, 4, 15000);
+    const r = await ig.postIssue(issue, acct, card, card ? '' : await ig.fallbackImage());
+    console.log(r === 'skipped' ? 'Instagram 今天已貼過，跳過' : r === 'no-image' ? 'Instagram：沒有圖卡也沒有備用圖，不貼' : r === 'posted-fallback' ? 'Instagram 已貼出（備用圖）' : 'Instagram 已貼出');
+    await logSocial(j.date, 'instagram', socialStatus(r), r === 'no-image' ? '這一期沒有圖卡（social.jpg），也讀不到備用圖' : r === 'posted-fallback' ? '當期圖卡還沒上線，用備用圖發出' : '', 'mail');
+    if (r === 'posted-fallback') return 'Instagram：當期圖卡還沒上線（網站部署可能失敗或太慢），已用備用圖發出，文字是當期內容';
+    return r === 'no-image' ? 'Instagram：這一期沒有圖卡，也讀不到備用圖，沒有發' : null;
   } catch (e) {
     console.warn('Instagram：' + e.message);
     await logSocial(j.date, 'instagram', 'failed', e.message, 'mail');

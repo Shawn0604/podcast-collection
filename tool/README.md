@@ -30,7 +30,7 @@
 | [seo_pages.js](seo_pages.js) | build_site.js | 長青頁（讓 Google 搜尋得到）：名詞解釋 `/learn/`、`/learn/<slug>/` 與節目頁 `/podcasts/`、`/podcasts/<slug>/`，中英文各一份（英文在 `/en/` 底下）。名詞內容在 [content/glossary.json](../content/glossary.json)，有 `series` 的詞會放 `data/latest/` 的最新數字（附資料日，超過 100 天不放）並列出近期提到的日報；節目簡介在 [content/podcasts.json](../content/podcasts.json)，集數從各期 `sections.json` 的 podcasts 區塊收集（同一集只留最早那次，有沒查證說法的不放）。每頁有 canonical、hreflang、結構化資料，並寫進 `sitemap.xml` |
 | [build_pdf.js](build_pdf.js) | site.yml | 每期一份手機尺寸 PDF（120×213mm，Chrome 列印）：`/issues/DATE/fiveminute-DATE.pdf`，最近 60 期。本機用 `CHROME=Chrome 路徑` 指定瀏覽器 |
 | [pdf_layout.js](pdf_layout.js) | build_pdf.js | PDF 專用版型：首頁＝今日主題＋3 件事＋市場數字（漲跌長條、每列資料日）；內頁每則標來源、發布日、「媒體報導・官方未證實」；同一事件的 Podcast 併在新聞下面（看 `sources.json` 的 `event`）。只排版、不改文字；解析不出來的區塊照原樣放，整份做不出來時 build_pdf.js 退回 Email 版面 |
-| [social_card.js](social_card.js) | site.yml | 社群圖卡：每期 `/issues/DATE/social.png`（1080×1350，Facebook、Threads 貼文）與 `social-story.png`（1080×1920，TikTok、限時動態），最近 3 期。固定六層版面，三個版型依日期三天一循環；整體觀察取自 `sections.json` 的 `observation`。Chrome 截圖，本機用 `CHROME=Chrome 路徑` |
+| [social_card.js](social_card.js) | site.yml | 社群圖卡：每期 `/issues/DATE/social.png`（1080×1350，Facebook、Threads 貼文）與 `social-story.png`（1080×1920，TikTok、限時動態），最近 3 期。固定六層版面，三個版型依日期三天一循環；整體觀察取自 `sections.json` 的 `observation`。Chrome 截圖，本機用 `CHROME=Chrome 路徑`。`--brand <輸出.jpg>` 做 Instagram 的備用圖 `site/social-fallback.jpg`（不含日期） |
 | [og_image.py](og_image.py) | site.yml | 每期的分享預覽圖 `/issues/DATE/og.png`（1200×630，Pillow＋思源黑體；本機用微軟正黑體） |
 
 `build_site.js` 另外做：`404.html`（不存在的網址回 404）、`/about/`、`/privacy/`、`/method/` 各自的檔案與 canonical、只含公開欄位的 `latest.json`。單期網頁的內容由 `pdf_layout.js` 的 `webIssue()` 產生，和 PDF 同一套版面；做不出來就退回 Email 的版面。

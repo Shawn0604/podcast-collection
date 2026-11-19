@@ -2,7 +2,9 @@
 // - 沿用 Facebook 粉專的權杖（tool/facebook.js 的 setup）：Instagram 專業帳號連結到粉專後，粉專權杖就能發到那個 Instagram 帳號，
 //   而且沒有到期日，不用定期更新。setup 時權杖要多兩個權限：instagram_basic、instagram_content_publish。
 //   setup 會把 Instagram 帳號的編號存進 state/facebook_token.enc；沒有這個編號就表示還沒設定，不發也不報錯。
-// - Instagram 一定要有圖，而且只收 JPEG：用 /issues/日期/social.jpg（tool/social_card.js 部署時從 social.png 轉）。沒有圖這一期就不發。
+// - Instagram 一定要有圖，而且只收 JPEG：用 /issues/日期/social.jpg（tool/social_card.js 部署時從 social.png 轉）。
+//   寄信流程自動發文時，當期圖卡還沒上線就改用備用圖 /social-fallback.jpg（不含日期的品牌圖，文字照樣是當期三件事），回傳 'posted-fallback'。
+//   手動補貼（post）不用備用圖：網站修好後補的就該是當期圖卡。
 // - 說明文字裡的網址不能點，但讀者看得到、記得住：結尾直接寫網站網址（使用者 2026-11-16：比「個人檔案的連結」直接）。
 //   個人檔案的網站另外設成 https://fiveminute.today/?src=instagram，從那裡點進來的才記得到來源。
 // - 標記為 AI 生成內容（is_ai_generated），和 Threads 一樣。
@@ -42,13 +44,21 @@ function caption(issue) {
 
 // 這一期的 JPEG 圖卡網址；沒有就回傳 ''
 function imageOf(date, tries, gap) { return th.socialImage(date, tries, gap, 'social.jpg'); }
+// 備用圖（site/social-fallback.jpg，tool/social_card.js --brand 做的）：網站上有就回傳網址，沒有回傳 ''
+const FALLBACK = 'https://fiveminute.today/social-fallback.jpg';
+async function fallbackImage() {
+  try { const r = await fetch(FALLBACK, { method: 'HEAD' }); if (r.ok && /image\/jpeg/.test(r.headers.get('content-type') || '')) return FALLBACK; } catch (e) { /* 沒有就算了 */ }
+  return '';
+}
 
-// 回傳 'posted' | 'skipped'（今天這期已貼過）| 'no-image'（沒有圖卡，Instagram 不能發純文字）
-async function postIssue(issue, acct, image) {
+// 回傳 'posted' | 'posted-fallback'（用備用圖發出）| 'skipped'（今天這期已貼過）| 'no-image'（沒有圖卡也沒有備用圖，Instagram 不能發純文字）
+async function postIssue(issue, acct, image, fallback) {
   const head = th.headOf(issue.date);
   const recent = await call('GET', GRAPH + '/' + acct.id + '/media', { fields: 'caption,timestamp', limit: '10', access_token: acct.token });
   if ((recent.data || []).some(p => String(p.caption || '').indexOf(head) === 0)) return 'skipped';
-  if (!image) return 'no-image';
+  const useFallback = !image && !!fallback;
+  if (!image && !fallback) return 'no-image';
+  image = image || fallback;
   // 兩步：先建立容器（Instagram 去抓圖），容器好了再發布
   const box = await call('POST', GRAPH + '/' + acct.id + '/media', { image_url: image, caption: caption(issue), is_ai_generated: 'true', access_token: acct.token });
   for (let i = 0; i < 10; i++) {
@@ -58,10 +68,10 @@ async function postIssue(issue, acct, image) {
     await sleep(module.exports.WAIT);
   }
   await call('POST', GRAPH + '/' + acct.id + '/media_publish', { creation_id: box.id, access_token: acct.token });
-  return 'posted';
+  return useFallback ? 'posted-fallback' : 'posted';
 }
 
-module.exports = { loadAccount, caption, imageOf, postIssue, WAIT: 3000 };
+module.exports = { loadAccount, caption, imageOf, fallbackImage, postIssue, FALLBACK, WAIT: 3000 };
 
 if (require.main === module) {
   (async () => {

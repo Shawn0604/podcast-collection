@@ -44,6 +44,15 @@ const acct = { token: 'T', id: '999' };
   assert.strictEqual(await ig.postIssue(issue, acct, ''), 'no-image');
   assert.ok(!calls.some(c => c[0].startsWith('POST')), 'no post without image');
 
+  // 沒有當期圖卡、有備用圖：用備用圖發，文字照樣是當期內容
+  const card = routes['POST /999/media'];
+  routes['POST /999/media'] = b => { assert.strictEqual(b.image_url, 'https://x/social-fallback.jpg'); assert.strictEqual(b.caption, cap); return { id: 'C1' }; };
+  routes['GET /C1'] = { status_code: 'FINISHED' };
+  assert.strictEqual(await ig.postIssue(issue, acct, '', 'https://x/social-fallback.jpg'), 'posted-fallback');
+  // 有當期圖卡時不用備用圖
+  routes['POST /999/media'] = card;
+  assert.strictEqual(await ig.postIssue(issue, acct, 'https://x/social.jpg', 'https://x/social-fallback.jpg'), 'posted');
+
   // 容器處理失敗：丟錯，不發布
   routes['GET /C1'] = { status_code: 'ERROR' };
   calls = [];

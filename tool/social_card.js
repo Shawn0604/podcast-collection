@@ -131,9 +131,30 @@ function render(html, out, w, h) {
   if (!fs.existsSync(out) || fs.statSync(out).size < 20000) throw new Error('沒有截到圖：' + out);
 }
 
-module.exports = { variantOf, cardData, cardHtml };
+// 備用圖：當期圖卡還沒上線（網站部署失敗或太慢）時 Instagram 用它（tool/instagram.js），文字照樣是當期三件事。
+// 不含日期與當期內容，所以哪一天用都對。成品放在 site/social-fallback.jpg（隨網站部署，舊的部署也有）。
+// 改這段後重做：CHROME=Chrome 路徑 node tool/social_card.js --brand site/social-fallback.jpg
+function brandHtml() {
+  const mark = 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, 'site', 'icons', 'mark-256.png')).toString('base64');
+  const mast = '<div class="mast"><img src="' + mark + '" alt=""><b>早上五分鐘</b><span class="date"><i>每天早上</i></span></div>';
+  const head = '<div class="kick">今日重點</div><h1>' + seg('昨晚的美股、台股、利率與 AI 重點，') + '<br>' + seg('一封信看完') + '</h1>';
+  const list = '<div class="list">' + ['完全免費', '五分鐘內讀完', '可隨時取消訂閱'].map((t, i) => '<div class="it"><div class="num">' + (i + 1) + '</div><div><div class="f">' + esc(t) + '</div></div></div>').join('') + '</div>';
+  const obs = '<div class="obs"><small>我們的原則</small><p>少一點資訊，多一點理解</p></div>';
+  const foot = '<div class="foot"><span>每天早上五分鐘，掌握真正重要的資訊</span><span class="url">fiveminute.today</span></div>';
+  return '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">'
+    + '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">'
+    + '<style>' + CSS + '</style></head><body class="a"><div class="card">' + mast + head + list + obs + foot + '</div></body></html>';
+}
 
-if (require.main === module) {
+module.exports = { variantOf, cardData, cardHtml, brandHtml };
+
+if (require.main === module && process.argv[2] === '--brand') {
+  const out = process.argv[3] || path.join(ROOT, 'site', 'social-fallback.jpg');
+  const png = path.join(os.tmpdir(), 'social_brand_' + process.pid + '.png');
+  render(brandHtml(), png, 1080, 1350);
+  if (!toJpg(png, out)) { console.error('轉不出 JPEG（需要 ImageMagick 或 Pillow）'); process.exit(1); }
+  console.log('備用圖：' + out);
+} else if (require.main === module) {
   const [outArg, dirArg, vArg] = process.argv.slice(2);
   if (!outArg) { console.error('用法：node tool/social_card.js <輸出資料夾> [issues/日期] [a|b|c]'); process.exit(2); }
   const all = fs.readdirSync(path.join(ROOT, 'issues')).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(path.join(ROOT, 'issues', d, 'sections.json'))).sort().reverse();
