@@ -15,6 +15,7 @@ on:
       - tool/build_site.js
       - tool/seo_pages.js
       - tool/social_card.js
+      - tool/takeaways.js
       - content/**
       - tool/build_pdf.js
       - tool/pdf_layout.js

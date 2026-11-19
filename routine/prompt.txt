@@ -173,10 +173,11 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
      "podcasts":{"title":"Podcast 精選","html":"…"},
      "calendar":{"title":"接下來要看","html":"…"}},
    "observation":"整體觀察：一句話，60 字以內（第 3.4 節）",
-   "text":{"<同樣的 key>":"純文字版：每則標題、一句說明、網址各一行"},
+   "text":{"<同樣的 key>":"純文字版：每則標題、一句說明、網址各一行（takeaways 例外，見下）"},
    "episodes":{"<集數 url>":"一句話：這集在聊什麼"},
    "topics":{"topic:xxx":{"html":"…","text":"…"}}}
   episodes、topics 見第 5.5 節；沒有內容就給空物件 {}。
+  text.takeaways 固定剛好 3 行，每行「1. 事實；說明。 網址」（編號是半形數字＋半形句點＋空白；不放「今日重點」標題、不寫「來源 →」）。社群貼文、Telegram、LINE 卡片和社群圖卡都從這一塊取字，格式不對 check_digest 會擋（英文版同樣格式）。
   html 只放區塊的內容（不含區塊標題，Apps Script 會加），照 tool/digest-template.html 的 inline style；不要 <script>、外部 CSS 或圖片。每個區塊的 html 要能單獨閱讀，不要寫「見上方」。
   寫法：用 python3 或 node 組 JSON 再 json.dump／JSON.stringify，不要手寫跳脫字元。
 - digest.html：所有區塊依上面的順序串成一份完整信件（存檔用），外層與區塊標題照 tool/digest-template.html。

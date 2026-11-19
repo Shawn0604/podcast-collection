@@ -147,6 +147,11 @@ const overlap = (a, b) => { const A = bigrams(a), B = bigrams(b); let n = 0; for
 {
   const tk = [...(j.sections?.takeaways?.html || '').matchAll(/<div style="margin:4px 0"><b>\d<\/b>([\s\S]*?)<\/div>/g)].map(m => strip(m[1].replace(/<a\s[\s\S]*?<\/a>/g, '')));
   if (tk.length !== 3) err(`takeaways 要剛好 3 件（目前 ${tk.length} 件）`);
+  // 純文字版是 Threads、Facebook、Instagram、Telegram、LINE 卡片、社群圖卡的來源（tool/takeaways.js）
+  // 2026-11-19 寫成「今日重點\n1　…來源 →」，圖卡沒做成、貼文第 1 件變成標題
+  const tt = String(j.text?.takeaways || '').split('\n').map(s => s.trim()).filter(Boolean);
+  if (tt.filter(l => /^\d\. \S/.test(l)).length !== 3 || tt.some(l => /^(今日重點|本週重點)$/.test(l) || /來源\s*→/.test(l)))
+    err('text.takeaways 要剛好 3 行「1. 事實；說明。 網址」：不放區塊標題、不寫「來源 →」、編號用「1. 」（半形句點＋空白）');
   for (const t of tk) {
     if (t.length > 58) warn(`3 件事這一件 ${t.length} 字，太長（50 字內）：${t.slice(0, 25)}…`);
     // 「所以呢」：太短或只有一個子句的，多半只講了事實

@@ -14,6 +14,7 @@
 | [instagram.js](instagram.js) | send_mail.js、[facebook.yml](../.github/workflows/facebook.yml)（`ig-` 開頭的動作） | 每期在 Instagram 發一則圖片貼文（社群圖卡的 JPEG＋今日重點，只有中文版）；貼過就跳過，沒有圖不發。沿用 Facebook 粉專的權杖，`facebook.js setup` 時有連結 Instagram 才會啟用。見 [docs/instagram.md](../docs/instagram.md) |
 | [test_instagram.js](test_instagram.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 用假的接口測 `instagram.js` 的發文流程與 `facebook.js setup` 的 Instagram 部分；不連網路、不發文 |
 | [threads.js](threads.js) | send_mail.js、[threads.yml](../.github/workflows/threads.yml) | 每期在 Threads 發一則（3 件事＋當期連結，只有中文版，標記 AI 生成）；貼過就跳過。`refresh` 更新 60 天的長期權杖並加密存到 `state/threads_token.enc`。`preview` 只印出貼文。見 [docs/threads.md](../docs/threads.md) |
+| [takeaways.js](takeaways.js) | send_mail.js、threads.js、social_card.js | 從 `sections.json` 的 `text.takeaways` 取出 3 件事的純文字（Threads、Facebook、Instagram、Telegram、LINE 卡片、社群圖卡共用）。寬鬆解析：只收有編號的行，去掉編號、網址、「來源 →」；標準格式由 check_digest 把關 |
 | [social_log.js](social_log.js) | send_mail.js、threads.js、facebook.js、instagram.js、[telegram.yml](../.github/workflows/telegram.yml) | 每個社群平台貼完（或貼不出去）寫一筆到 Apps Script「社群紀錄」（`socialLog`），後台「今天」的社群發文卡片讀它；Threads 每週更新權杖也寫。沒有 `SEND_API_KEY` 就不寫，寫不進去不影響發文。見 [docs/admin.md](../docs/admin.md) |
 | [telegram.js](telegram.js) | send_mail.js、[telegram.yml](../.github/workflows/telegram.yml) | 把一期貼到 Telegram 頻道並置頂（中文、英文各一個頻道）；同一天已經貼過就跳過。見 [docs/telegram.md](../docs/telegram.md) |
 | [../lib/line_card.mjs](../lib/line_card.mjs) | send_mail.js、LINE webhook | LINE 卡片版面（3 件事＋你追的更新數＋看我的全文＋下載 PDF） |

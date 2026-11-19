@@ -34,8 +34,8 @@ function cardData(j) {
     dow: '週' + '日一二三四五六'[new Date(d + 'T12:00:00+08:00').getUTCDay()],
     kicker: weekly ? '本週重點' : '今日重點',
     title: String(j.subject || '').replace(/^📬\s*/, '').replace(/^(本週精選\s*)?\d{1,2}\/\d{1,2}\s*[｜|]\s*/, ''),
-    items: String((j.text && j.text.takeaways) || '').split('\n').filter(t => /^\d+\./.test(t)).slice(0, 3).map(t => {
-      t = t.replace(/^\d+\.\s*/, '').replace(/。$/, '');
+    items: require('./takeaways').takeawaysOf(j).map(t => {
+      t = t.replace(/。$/, '');
       let i = t.indexOf('；'); if (i < 0) i = t.indexOf('，', 8);
       return i < 0 ? { fact: t, why: '' } : { fact: t.slice(0, i), why: t.slice(i + 1) };
     }),

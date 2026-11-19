@@ -234,7 +234,7 @@ async function fail(d, msg) {
 let cardMod = null, menuMod = null;
 async function lineMessage(j, opts) {
   cardMod = cardMod || await import(require('url').pathToFileURL(path.join(__dirname, '..', 'lib', 'line_card.mjs')).href);
-  return cardMod.lineCard({ date: j.date, subject: j.subject, takeaways: String((j.text && j.text.takeaways) || '').split('\n') }, opts);
+  return cardMod.lineCard({ date: j.date, subject: j.subject, takeaways: require('./takeaways').takeawaysOf(j) }, opts);
 }
 // 英文讀者的 LINE 選單換成英文（lib/line_menu.mjs）；失敗不影響推送
 async function lineMenu(to, lang) {
@@ -274,7 +274,7 @@ async function telegramPost(j, live, lang) {
   const token = env.TELEGRAM_BOT_TOKEN;
   const chat = live ? (lang === 'zh' ? env.TELEGRAM_CHANNEL_ZH : env.TELEGRAM_CHANNEL) : env.TELEGRAM_TEST_CHAT;
   if (!token || !chat) { console.log('沒有設定 Telegram ' + (live ? (lang === 'zh' ? '中文頻道' : '英文頻道') : '測試頻道') + '，不貼'); return null; }
-  const issue = { date: j.date, subject: j.subject, takeaways: String((j.text && j.text.takeaways) || '').split('\n'), lang };
+  const issue = { date: j.date, subject: j.subject, takeaways: require('./takeaways').takeawaysOf(j), lang };
   try {
     const r = await require('./telegram').postIssue(issue, { token, chat, pin: live });
     console.log(r === 'skipped' ? 'Telegram 頻道今天已貼過，跳過' : 'Telegram 已貼到 ' + chat);

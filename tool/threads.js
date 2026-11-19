@@ -135,7 +135,7 @@ async function postIssue(issue, opts) {
 
 // sections.json → issue
 function issueOf(j) {
-  return { date: j.date, subject: j.subject, takeaways: String((j.text && j.text.takeaways) || '').split('\n') };
+  return { date: j.date, subject: j.subject, takeaways: require('./takeaways').takeawaysOf(j) };
 }
 
 module.exports = { threadsPost, postIssue, refresh, loadToken, issueOf, headOf, encrypt, decrypt, socialImage };

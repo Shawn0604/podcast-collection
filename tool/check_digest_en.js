@@ -72,6 +72,12 @@ for (const [k, t] of Object.entries(en.topics || {})) {
   if (CJK.test(strip(t.html))) err(`topics.${k} 的內文還有中文`);
   for (const u of hrefs(t.html)) if (!hrefs(((zh.topics || {})[k] || {}).html).includes(u)) err(`topics.${k} 有中文版沒有的連結：${u}`);
 }
+// text.takeaways feeds Telegram, the LINE card and social posts (tool/takeaways.js); same format as the Chinese edition
+{
+  const tt = String((en.text || {}).takeaways || '').split('\n').map(s => s.trim()).filter(Boolean);
+  if (tt.filter(l => /^\d\. \S/.test(l)).length !== 3 || tt.some(l => /^3 things/i.test(l) || /Sources?\s*→/i.test(l)))
+    err('en text.takeaways 要剛好 3 行「1. Fact. Why it matters. 網址」：不放區塊標題、不寫「Source →」、編號用「1. 」');
+}
 if (size > 80 * 1024) err(`各區塊 HTML 加起來 ${Math.round(size / 1024)}KB，超過 80KB（Gmail 會截斷）`);
 
 // summary.json
