@@ -234,10 +234,8 @@ async function fail(d, msg) {
 let cardMod = null, menuMod = null;
 async function lineMessage(j, opts) {
   cardMod = cardMod || await import(require('url').pathToFileURL(path.join(__dirname, '..', 'lib', 'line_card.mjs')).href);
-  // 純文字的三件事解析不像樣時，LINE 卡片改用 summary.json 的 takeaways（main 讀進 j.__tk）；LINE 是訂閱者自己的通知，照推
-  const tk = require('./takeaways'), items = tk.takeawaysOf(j);
-  const use = tk.takeawayProblem(items) && !tk.takeawayProblem(j.__tk) ? j.__tk : items;
-  return cardMod.lineCard({ date: j.date, subject: j.subject, takeaways: use }, opts);
+  // 三件事：純文字解析不像樣時自動改用 summary.json（main 用 withSummary 讀進 j），見 tool/takeaways.js
+  return cardMod.lineCard({ date: j.date, subject: j.subject, takeaways: require('./takeaways').takeawaysOf(j) }, opts);
 }
 // 英文讀者的 LINE 選單換成英文（lib/line_menu.mjs）；失敗不影響推送
 async function lineMenu(to, lang) {
@@ -278,14 +276,8 @@ async function telegramPost(j, live, lang) {
   const chat = live ? (lang === 'zh' ? env.TELEGRAM_CHANNEL_ZH : env.TELEGRAM_CHANNEL) : env.TELEGRAM_TEST_CHAT;
   if (!token || !chat) { console.log('沒有設定 Telegram ' + (live ? (lang === 'zh' ? '中文頻道' : '英文頻道') : '測試頻道') + '，不貼'); return null; }
   const issue = { date: j.date, subject: j.subject, takeaways: require('./takeaways').takeawaysOf(j), lang };
-  const bad = require('./takeaways').takeawayProblem(issue.takeaways);
-  if (bad) {
-    console.warn('Telegram ' + lang + '：' + bad + '，先不貼');
-    if (live) await logSocial(j.date, 'telegram-' + lang, 'failed', bad, 'mail');
-    return 'Telegram ' + (lang === 'zh' ? '中文' : '英文') + '頻道：' + bad + '，先不貼（修好 text.takeaways 後用 telegram.yml 補貼）';
-  }
   try {
-    const r = await require('./telegram').postIssue(issue, { token, chat, pin: live });
+    const r = await twice('Telegram', () => require('./telegram').postIssue(issue, { token, chat, pin: live }));
     console.log(r === 'skipped' ? 'Telegram 頻道今天已貼過，跳過' : 'Telegram 已貼到 ' + chat);
     if (live) await logSocial(j.date, 'telegram-' + lang, socialStatus(r), '', 'mail');
     return null;
@@ -299,6 +291,12 @@ async function telegramPost(j, live, lang) {
 // 社群發文結果寫進「社群紀錄」（tool/social_log.js），後台「今天」的社群發文卡片讀它。只記正式寄送，測試模式不記
 const { logSocial } = require('./social_log');
 const socialStatus = r => r === 'posted-text' ? 'text' : r === 'posted-fallback' ? 'posted' : r === 'no-image' ? 'failed' : r;
+// 發文失敗（網路或平台一時出錯）：30 秒後再試一次。各平台發之前都會先查今天貼過沒有，所以重試不會重複貼
+const pause = ms => new Promise(r => setTimeout(r, ms));
+async function twice(name, fn) {
+  try { return await fn(); }
+  catch (e) { console.warn(name + ' 第一次沒發成，30 秒後再試：' + e.message); await pause(30000); return fn(); }
+}
 
 // ===== Threads（tool/threads.js）=====
 // 每期在 Threads 帳號發一則（只有中文版、只在正式寄送時）。沒設 THREADS_TOKEN 就不發；今天這期貼過就跳過。
@@ -307,7 +305,7 @@ async function threadsPost(j, image) {
     const th = require('./threads');
     const token = th.loadToken(env);
     if (!token) { console.log('沒有設定 Threads，不貼'); return null; }
-    const r = await th.postIssue(th.issueOf(j), { token, image });
+    const r = await twice('Threads', () => th.postIssue(th.issueOf(j), { token, image }));
     console.log(r === 'skipped' ? 'Threads 今天已貼過，跳過' : 'Threads 已貼出');
     await logSocial(j.date, 'threads', socialStatus(r), r === 'posted-text' ? '圖片貼文發不出去，改發純文字' : '', 'mail');
     return r === 'posted-text' ? 'Threads：圖片貼文發不出去，已改發純文字（看 Action 紀錄的原因）' : null;
@@ -327,7 +325,9 @@ async function instagramPost(j) {
     if (!acct) { console.log('沒有設定 Instagram，不貼'); return null; }
     const issue = require('./threads').issueOf(j);
     const card = await ig.imageOf(issue.date, 4, 15000);
-    const r = await ig.postIssue(issue, acct, card, card ? '' : await ig.fallbackImage());
+    // 備用圖先檢查讀不讀得到；讀不到也照樣交給 Instagram 去抓（檢查本身可能一時失敗），真的抓不到會丟錯、重試、寫進通知
+    const fallback = card ? '' : ((await ig.fallbackImage()) || ig.FALLBACK);
+    const r = await twice('Instagram', () => ig.postIssue(issue, acct, card, fallback));
     console.log(r === 'skipped' ? 'Instagram 今天已貼過，跳過' : r === 'no-image' ? 'Instagram：沒有圖卡也沒有備用圖，不貼' : r === 'posted-fallback' ? 'Instagram 已貼出（備用圖）' : 'Instagram 已貼出');
     await logSocial(j.date, 'instagram', socialStatus(r), r === 'no-image' ? '這一期沒有圖卡（social.jpg），也讀不到備用圖' : r === 'posted-fallback' ? '當期圖卡還沒上線，用備用圖發出' : '', 'mail');
     if (r === 'posted-fallback') return 'Instagram：當期圖卡還沒上線（網站部署可能失敗或太慢），已用備用圖發出，文字是當期內容';
@@ -346,7 +346,7 @@ async function facebookPost(j, image) {
     const fb = require('./facebook');
     const page = fb.loadPage(env);
     if (!page) { console.log('沒有設定 Facebook 粉專，不貼'); return null; }
-    const r = await fb.postIssue(require('./threads').issueOf(j), page, image);
+    const r = await twice('Facebook', () => fb.postIssue(require('./threads').issueOf(j), page, image));
     console.log(r === 'skipped' ? 'Facebook 今天已貼過，跳過' : 'Facebook 已貼出');
     await logSocial(j.date, 'facebook', socialStatus(r), r === 'posted-text' ? '相片貼文發不出去，改發純文字' : '', 'mail');
     return r === 'posted-text' ? 'Facebook 粉專：相片貼文發不出去，已改發純文字（看 Action 紀錄的原因）' : null;
@@ -377,10 +377,10 @@ async function main() {
     try { jEn = JSON.parse(fs.readFileSync(enFile, 'utf8')); } catch (e) { enErr = enFile + ' 不是合法 JSON：' + e.message; }
     if (jEn && (!jEn.subject || !jEn.sections || !jEn.sections.takeaways || jEn.date !== j.date)) { enErr = enFile + ' 缺欄位或日期和中文版不同'; jEn = null; }
   }
-  // summary.json 的 takeaways：LINE 卡片的備援（lineMessage）
-  const sumTk = f => { try { const s = JSON.parse(fs.readFileSync(f, 'utf8')).takeaways; return Array.isArray(s) ? s.map(t => String(t).trim()) : null; } catch (e) { return null; } };
-  j.__tk = sumTk(path.join(dir, 'summary.json'));
-  if (jEn) jEn.__tk = sumTk(path.join(dir, 'en', 'summary.json'));
+  // summary.json 讀進來：三件事的備援（tool/takeaways.js），LINE 卡片、Telegram、Threads、Facebook、Instagram 都用
+  const tkm = require('./takeaways');
+  tkm.withSummary(j, dir);
+  if (jEn) tkm.withSummary(jEn, path.join(dir, 'en'));
 
   if (MODE === 'test' && env.TEST_LANG === 'en') {
     if (!jEn) return fail(d, '測試英文版：' + (enErr || '沒有 ' + enFile));
@@ -420,6 +420,12 @@ async function main() {
   console.log('時段 ' + WAVE + '：訂閱者 ' + subs.length + ' 人，這個時段今天還沒寄的 ' + todo.length + ' 人');
 
   const errors = [tgErr, tgEnErr, enErr].filter(Boolean);
+  // 三件事沒有照標準格式解析出來：貼文照發（用備援），只寫進通知（使用者 2026-11-19：無論如何都要有發文）
+  if (WAVE === 'asia') {
+    const nz = tkm.takeawaysNote(j), ne = jEn ? tkm.takeawaysNote(jEn) : '';
+    if (nz) errors.push('中文版三件事：' + nz + '（貼文照發）');
+    if (ne) errors.push('英文版三件事：' + ne + '（貼文照發）');
+  }
   let waitingEn = 0;
   let pending = [], sent = 0, lineSent = 0;
   const flush = async () => {
@@ -472,13 +478,7 @@ async function main() {
   }
   // Threads、Facebook 粉專：公開的、大家同一份，只在亞洲時段那次貼。放在寄信之後：
   // 圖卡（/issues/日期/social.png）要等網站部署好才有，最多等 6 分鐘；等不到就發純文字貼文
-  // 發文前把關：三件事解析不像樣（例如 2026-11-19 第 1 件變成「今日重點」）就整批不發，寫進通知，修好後手動補發
-  const socialBad = WAVE === 'asia' ? require('./takeaways').takeawayProblem(require('./takeaways').takeawaysOf(j)) : '';
-  if (socialBad) {
-    console.warn('社群貼文：' + socialBad + '，Threads、Facebook、Instagram 先不發');
-    for (const p of ['threads', 'facebook', 'instagram']) await logSocial(j.date, p, 'failed', socialBad, 'mail');
-    errors.push('Threads、Facebook、Instagram：' + socialBad + '，先不發（修好 text.takeaways 後用 threads.yml、facebook.yml 補發）');
-  } else if (WAVE === 'asia') {
+  if (WAVE === 'asia') {
     let image = '';
     try { if (require('./threads').loadToken(env) || require('./facebook').loadPage(env)) image = await require('./threads').socialImage(j.date, 24, 15000); } catch (e) { /* 沒有圖就發純文字 */ }
     console.log(image ? '社群圖卡：' + image : '沒有社群圖卡，發純文字貼文');

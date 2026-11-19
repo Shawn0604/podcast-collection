@@ -29,6 +29,26 @@ assert.match(takeawayProblem([A, B, '1　' + C + ' 來源 →']), /來源/);
 assert.match(takeawayProblem([A, B, '短']), /太短/);
 assert.ok(takeawayProblem(null));
 
+// 無論如何都要有東西可發（使用者 2026-11-19）
+{
+  const { takeawaysNote } = require('./takeaways');
+  const base = { subject: '📬 11/19｜美國央行官員多數認為還要升息', sections: { takeaways: { title: '今日重點' } } };
+  const J = (text, tk, headline) => Object.assign({}, base, { text: { takeaways: text }, __tk: tk, __headline: headline });
+  // 1. 標準：不用備援，沒有說明
+  assert.deepStrictEqual(takeawaysOf(J(std, [A, B, C])), [A, B, C]);
+  assert.strictEqual(takeawaysNote(J(std, [A, B, C])), '');
+  // 2. 純文字壞掉 → summary.json
+  assert.deepStrictEqual(takeawaysOf(J(`1. ${A}\n2. ${B}`, [A, B, C + '。'])), [A, B, C + '。']);
+  assert.match(takeawaysNote(J(`1. ${A}\n2. ${B}`, [A, B, C])), /改用 summary\.json/);
+  // 3. 兩邊都不完整 → 湊得到幾件放幾件
+  assert.deepStrictEqual(takeawaysOf(J(`今日重點\n1. ${A}`, [B])), [A, B]);
+  assert.match(takeawaysNote(J(`今日重點\n1. ${A}`, [B])), /只放了 2 件/);
+  // 4. 什麼都沒有 → 當期標題（headline 優先，其次 subject 去掉日期）
+  assert.deepStrictEqual(takeawaysOf(J('', null, '幾乎所有官員預期還要再升息')), ['幾乎所有官員預期還要再升息']);
+  assert.deepStrictEqual(takeawaysOf(J('今日重點', [])), ['美國央行官員多數認為還要升息']);
+  assert.match(takeawaysNote(J('', null)), /只放當期標題/);
+}
+
 // LINE 卡片：純文字解析不像樣時改用 summary.json 的 takeaways
 (async () => {
   const { lineMessage } = require('./send_mail');

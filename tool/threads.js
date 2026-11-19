@@ -155,7 +155,7 @@ if (require.main === module) {
     }
     const all = fs.readdirSync(path.join(root, 'issues')).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(path.join(root, 'issues', d, 'sections.json'))).sort();
     const dir = dirArg || 'issues/' + all[all.length - 1];
-    const issue = issueOf(JSON.parse(fs.readFileSync(path.join(root, dir, 'sections.json'), 'utf8')));
+    const issue = issueOf(require('./takeaways').withSummary(JSON.parse(fs.readFileSync(path.join(root, dir, 'sections.json'), 'utf8')), path.join(root, dir)));
     if (cmd === 'preview') { const p = threadsPost(issue); console.log(p.text + '\n\n（' + len(p.text) + ' 字，連結預覽：' + p.link + '）'); return; }
     if (cmd === 'post') {
       const token = loadToken(process.env);

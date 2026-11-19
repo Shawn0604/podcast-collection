@@ -102,7 +102,7 @@ if (require.main === module) {
     }
     const all = fs.readdirSync(path.join(root, 'issues')).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(path.join(root, 'issues', d, 'sections.json'))).sort();
     const dir = dirArg || 'issues/' + all[all.length - 1];
-    const issue = th.issueOf(JSON.parse(fs.readFileSync(path.join(root, dir, 'sections.json'), 'utf8')));
+    const issue = th.issueOf(require('./takeaways').withSummary(JSON.parse(fs.readFileSync(path.join(root, dir, 'sections.json'), 'utf8')), path.join(root, dir)));
     if (cmd === 'preview') { console.log(caption(issue) + '\n\n（圖片：' + ((await imageOf(issue.date)) || '這一期還沒有 social.jpg') + '）'); return; }
     if (cmd === 'post') {
       const acct = loadAccount(process.env);

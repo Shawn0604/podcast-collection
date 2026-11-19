@@ -10,7 +10,7 @@
 
 - **沿用 Facebook 粉專的權杖**。Instagram 專業帳號連結到粉專之後，粉專權杖就能發到那個 Instagram 帳號。粉專權杖沒有到期日，所以不用定期更新。
 - `tool/facebook.js` 的 `setup` 發現權杖有 `instagram_basic`、`instagram_content_publish`，而且粉專連結了 Instagram，就把那個帳號的編號一起存進 `state/facebook_token.enc`。沒有這個編號＝還沒設定，`tool/instagram.js` 就不發。
-- **一定要有圖，而且只收 JPEG**。`tool/social_card.js` 部署時把 `social.png` 轉一份 `social.jpg`（1080×1350）。寄信流程等不到當期圖卡（網站部署失敗或太慢）時，改用備用圖 [`/social-fallback.jpg`](https://fiveminute.today/social-fallback.jpg)（不含日期的品牌圖，`site/social-fallback.jpg`，用 `node tool/social_card.js --brand` 重做），文字照樣是當期三件事，並寫進失敗通知「已用備用圖發出」。當期圖卡和備用圖都讀不到才不發（Instagram 不能發純文字）。手動補貼（`ig-post`）不用備用圖。
+- **一定要有圖，而且只收 JPEG**。`tool/social_card.js` 部署時把 `social.png` 轉一份 `social.jpg`（1080×1350）。寄信流程等不到當期圖卡（網站部署失敗或太慢）時，改用備用圖 [`/social-fallback.jpg`](https://fiveminute.today/social-fallback.jpg)（不含日期的品牌圖，`site/social-fallback.jpg`，用 `node tool/social_card.js --brand` 重做），文字照樣是當期三件事，並寫進失敗通知「已用備用圖發出」。備用圖的檢查讀不到也照樣交給 Instagram 去抓（檢查可能一時失敗）；Instagram 真的抓不到會自動再試一次，還是不行才寫進失敗通知（Instagram 不能發純文字）。手動補貼（`ig-post`）不用備用圖。
 - **說明文字**和 Threads、Facebook 同一段重點，結尾不同：Instagram 說明文字裡的網址不能點，所以不放帶參數的單期連結，直接寫「完整內容與免費訂閱：https://fiveminute.today」（看得到、記得住），再加幾個主題標籤。
 - **標記為 AI 生成內容**（`is_ai_generated`），和 Threads 一樣。
 - **隱藏按讚數做不到自動**：發文接口沒有這個參數（2026-11-16 查過官方文件與更新紀錄）。要隱藏只能在 Instagram App 裡每則貼文的「⋯」→「對其他人隱藏按讚數」手動設定。

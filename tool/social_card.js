@@ -162,8 +162,9 @@ if (require.main === module && process.argv[2] === '--brand') {
   let done = 0;
   for (const d of dates) {
     try {
-      const data = cardData(JSON.parse(fs.readFileSync(path.join(ROOT, 'issues', d, 'sections.json'), 'utf8')));
-      if (data.items.length < 3) throw new Error('三件事不到 3 件');
+      // 三件事：text.takeaways 不像樣就用 summary.json（tool/takeaways.js）；不到 3 件也照做，有圖卡貼文才好看
+      const data = cardData(require('./takeaways').withSummary(JSON.parse(fs.readFileSync(path.join(ROOT, 'issues', d, 'sections.json'), 'utf8')), path.join(ROOT, 'issues', d)));
+      if (!data.items.length) throw new Error('沒有三件事可放');
       const v = VARIANTS.includes(vArg) ? vArg : variantOf(d), dir = path.join(outArg, 'issues', d);
       fs.mkdirSync(dir, { recursive: true });
       render(cardHtml(data, v, false), path.join(dir, 'social.png'), 1080, 1350);

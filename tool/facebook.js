@@ -127,7 +127,7 @@ if (require.main === module) {
     if (cmd === 'setup') { const r = await setup(process.env); console.log('Facebook 粉專權杖已存好：' + r.name + '（' + r.id + '）' + (r.ig ? '；Instagram @' + r.ig.username + ' 也設定好了' : '')); return; }
     const all = fs.readdirSync(path.join(root, 'issues')).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(path.join(root, 'issues', d, 'sections.json'))).sort();
     const dir = dirArg || 'issues/' + all[all.length - 1];
-    const issue = th.issueOf(JSON.parse(fs.readFileSync(path.join(root, dir, 'sections.json'), 'utf8')));
+    const issue = th.issueOf(require('./takeaways').withSummary(JSON.parse(fs.readFileSync(path.join(root, dir, 'sections.json'), 'utf8')), path.join(root, dir)));
     if (cmd === 'preview') { const p = th.threadsPost(issue, 'facebook'); console.log(p.text + '\n\n（連結預覽：' + p.link + '）'); return; }
     if (cmd === 'post') {
       const page = loadPage(process.env);
