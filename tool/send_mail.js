@@ -234,7 +234,10 @@ async function fail(d, msg) {
 let cardMod = null, menuMod = null;
 async function lineMessage(j, opts) {
   cardMod = cardMod || await import(require('url').pathToFileURL(path.join(__dirname, '..', 'lib', 'line_card.mjs')).href);
-  return cardMod.lineCard({ date: j.date, subject: j.subject, takeaways: require('./takeaways').takeawaysOf(j) }, opts);
+  // 純文字的三件事解析不像樣時，LINE 卡片改用 summary.json 的 takeaways（main 讀進 j.__tk）；LINE 是訂閱者自己的通知，照推
+  const tk = require('./takeaways'), items = tk.takeawaysOf(j);
+  const use = tk.takeawayProblem(items) && !tk.takeawayProblem(j.__tk) ? j.__tk : items;
+  return cardMod.lineCard({ date: j.date, subject: j.subject, takeaways: use }, opts);
 }
 // 英文讀者的 LINE 選單換成英文（lib/line_menu.mjs）；失敗不影響推送
 async function lineMenu(to, lang) {
@@ -275,6 +278,12 @@ async function telegramPost(j, live, lang) {
   const chat = live ? (lang === 'zh' ? env.TELEGRAM_CHANNEL_ZH : env.TELEGRAM_CHANNEL) : env.TELEGRAM_TEST_CHAT;
   if (!token || !chat) { console.log('沒有設定 Telegram ' + (live ? (lang === 'zh' ? '中文頻道' : '英文頻道') : '測試頻道') + '，不貼'); return null; }
   const issue = { date: j.date, subject: j.subject, takeaways: require('./takeaways').takeawaysOf(j), lang };
+  const bad = require('./takeaways').takeawayProblem(issue.takeaways);
+  if (bad) {
+    console.warn('Telegram ' + lang + '：' + bad + '，先不貼');
+    if (live) await logSocial(j.date, 'telegram-' + lang, 'failed', bad, 'mail');
+    return 'Telegram ' + (lang === 'zh' ? '中文' : '英文') + '頻道：' + bad + '，先不貼（修好 text.takeaways 後用 telegram.yml 補貼）';
+  }
   try {
     const r = await require('./telegram').postIssue(issue, { token, chat, pin: live });
     console.log(r === 'skipped' ? 'Telegram 頻道今天已貼過，跳過' : 'Telegram 已貼到 ' + chat);
@@ -366,6 +375,10 @@ async function main() {
     try { jEn = JSON.parse(fs.readFileSync(enFile, 'utf8')); } catch (e) { enErr = enFile + ' 不是合法 JSON：' + e.message; }
     if (jEn && (!jEn.subject || !jEn.sections || !jEn.sections.takeaways || jEn.date !== j.date)) { enErr = enFile + ' 缺欄位或日期和中文版不同'; jEn = null; }
   }
+  // summary.json 的 takeaways：LINE 卡片的備援（lineMessage）
+  const sumTk = f => { try { const s = JSON.parse(fs.readFileSync(f, 'utf8')).takeaways; return Array.isArray(s) ? s.map(t => String(t).trim()) : null; } catch (e) { return null; } };
+  j.__tk = sumTk(path.join(dir, 'summary.json'));
+  if (jEn) jEn.__tk = sumTk(path.join(dir, 'en', 'summary.json'));
 
   if (MODE === 'test' && env.TEST_LANG === 'en') {
     if (!jEn) return fail(d, '測試英文版：' + (enErr || '沒有 ' + enFile));
@@ -457,7 +470,13 @@ async function main() {
   }
   // Threads、Facebook 粉專：公開的、大家同一份，只在亞洲時段那次貼。放在寄信之後：
   // 圖卡（/issues/日期/social.png）要等網站部署好才有，最多等 6 分鐘；等不到就發純文字貼文
-  if (WAVE === 'asia') {
+  // 發文前把關：三件事解析不像樣（例如 2026-11-19 第 1 件變成「今日重點」）就整批不發，寫進通知，修好後手動補發
+  const socialBad = WAVE === 'asia' ? require('./takeaways').takeawayProblem(require('./takeaways').takeawaysOf(j)) : '';
+  if (socialBad) {
+    console.warn('社群貼文：' + socialBad + '，Threads、Facebook、Instagram 先不發');
+    for (const p of ['threads', 'facebook', 'instagram']) await logSocial(j.date, p, 'failed', socialBad, 'mail');
+    errors.push('Threads、Facebook、Instagram：' + socialBad + '，先不發（修好 text.takeaways 後用 threads.yml、facebook.yml 補發）');
+  } else if (WAVE === 'asia') {
     let image = '';
     try { if (require('./threads').loadToken(env) || require('./facebook').loadPage(env)) image = await require('./threads').socialImage(j.date, 24, 15000); } catch (e) { /* 沒有圖就發純文字 */ }
     console.log(image ? '社群圖卡：' + image : '沒有社群圖卡，發純文字貼文');

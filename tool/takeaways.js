@@ -29,4 +29,18 @@ function takeawaysOf(j) {
   return takeawayLines(j && j.text && j.text.takeaways, j && j.sections && j.sections.takeaways && j.sections.takeaways.title);
 }
 
-module.exports = { takeawayLines, takeawaysOf, clean };
+// 發文前的把關（send_mail.js）：解析出來的三件事像不像樣。回傳問題描述，沒問題回傳 ''。
+// 不像樣就不發公開貼文（Threads、Facebook、Instagram、Telegram），寫進失敗通知，修好後用手動 Action 補發。
+const HEADINGS = /^(今日重點|本週重點|\d+ things to know.*|this week'?s \d+ things.*)$/i;
+function takeawayProblem(items) {
+  items = items || [];
+  if (items.length !== 3) return '三件事只解析出 ' + items.length + ' 件';
+  for (const t of items) {
+    if (HEADINGS.test(t)) return '三件事裡有一件是區塊標題「' + t + '」';
+    if (t.length < 8) return '三件事裡有一件太短，可能解析錯了：「' + t + '」';
+    if (/https?:\/\/|來源\s*→|Sources?\s*→/i.test(t)) return '三件事裡還留著網址或「來源 →」：「' + t.slice(0, 30) + '…」';
+  }
+  return '';
+}
+
+module.exports = { takeawayLines, takeawaysOf, takeawayProblem, clean };
