@@ -144,7 +144,7 @@ sequenceDiagram
         GA->>AS: 存他的個人版
         GA->>U: Email／LINE（照勾選、照語言）
     end
-    GA->>U: Threads、Facebook 粉專貼圖卡（寄完信後；等網站部署好，最多 6 分鐘）
+    GA->>U: Threads、Facebook 粉專、Instagram 貼圖卡（寄完信後；等網站部署好，最多 6 分鐘）
     R->>G: 09:20 前推英文版 issues/DATE/en/（通過 check_digest_en.js）
     G->>GA: mail.yml：寄英文讀者、Telegram 英文頻道貼文
     Note over AS: 每小時 waveTick
@@ -212,8 +212,21 @@ sequenceDiagram
 | Instagram | @fiveminute.brief | 圖卡（JPEG）＋今日重點與主題標籤；不放單期連結（說明文字的網址不能點） | 沿用粉專權杖，沒有到期日 | [docs/instagram.md](docs/instagram.md) |
 
 - 兩邊共用一個 Meta 應用程式「FiveMinute Daily」，已切到上線模式（不需要送審；開發模式發的 Facebook 貼文只有自己看得到）。
-- 圖卡沒做成、等不到，或圖片貼文發不出去時，會自動改發純文字貼文加連結預覽。
-- 只發中文版（一個通路一種語言）。
+- 只發中文版（一個通路一種語言）。Telegram 頻道（中文、英文各一）也在同一次寄送裡貼，見 [docs/telegram.md](docs/telegram.md)。
+
+#### 無論如何都要發文（2026-11-19）
+
+出問題時**用替代內容照發，再寫進失敗通知**，不會整個不發（使用者 2026-11-19）。起因：當天 routine 把三件事的純文字寫成新格式（多一行「今日重點」、編號用全形空白、句尾「來源 →」），圖卡沒做成、Instagram 沒發，Threads、Facebook、Telegram、LINE 卡片的第 1 件變成「今日重點」、第 3 件不見。
+
+| 出問題的地方 | 現在的做法 |
+|---|---|
+| 三件事格式不對 | 所有通路共用 [tool/takeaways.js](tool/takeaways.js) 寬鬆解析；不像樣就依序改用 `summary.json` 的三件事 → 湊得到幾件放幾件 → 只放當期標題。routine 的 `check_digest` 平常就擋下格式不對的版本 |
+| 社群圖卡 | 同樣的替代內容；只有 1～2 件也照做圖卡 |
+| 當期圖卡沒上線（網站部署失敗或太慢） | Threads、Facebook 發純文字加連結預覽；Instagram 用備用圖 [`/social-fallback.jpg`](https://fiveminute.today/social-fallback.jpg)，文字照樣是當期內容 |
+| 平台一時出錯 | Telegram、Threads、Facebook、Instagram 各自 30 秒後重試一次（發之前都先查今天貼過沒有，不會重複） |
+| 手動補發 | threads.yml、facebook.yml、telegram.yml 用同一套替代內容 |
+
+還是發不出去的只有平台本身擋下來（權杖失效、帳號被限制、超過額度）和當天沒有內容；會寫進失敗通知，照 [docs/operations.md](docs/operations.md) 的故障表處理。測試：`node tool/test_takeaways.js`、`node tool/test_instagram.js`。
 
 ### 社群圖卡
 
@@ -223,13 +236,15 @@ Facebook、Threads、TikTok 共用同一套版面，由 [tool/social_card.js](to
 |---|---|---|
 | `/issues/<日期>/social.png` | 1080×1350 | Facebook、Threads 貼文（自動） |
 | `/issues/<日期>/social-story.png` | 1080×1920 | TikTok、限時動態（手動下載上傳；上下右留給平台介面） |
+| `/issues/<日期>/social.jpg` | 1080×1350 | Instagram（只收 JPEG，從 social.png 轉） |
+| `/social-fallback.jpg` | 1080×1350 | Instagram 備用圖：不含日期的品牌圖，當期圖卡沒上線時用（`node tool/social_card.js --brand site/social-fallback.jpg` 重做） |
 
 固定六層，由上到下：
 
 1. 刊頭：標誌、早上五分鐘、日期
 2. 小標：今日重點（週日是本週重點）
 3. 當期標題（全圖最大的字）
-4. 三件事：編號＋事實（粗體）＋說明（淡色）。取自 `sections.json` 的 `text.takeaways`，分號前是事實、分號後是說明
+4. 三件事：編號＋事實（粗體）＋說明（淡色）。取自 `sections.json` 的 `text.takeaways`（解析不出 3 件就用 `summary.json`，見上一節），分號前是事實、分號後是說明
 5. 整體觀察：一句話把三件事串起來。取自 `sections.json` 的 `observation`（撰稿規則第 3.4 節），沒有就不放
 6. 頁尾：「每天早上五分鐘，掌握真正重要的資訊」＋ fiveminute.today
 
@@ -364,6 +379,7 @@ podcast-collection/
 | Facebook 粉專自動發文 | ✅ 上線（2026-11-15）：永久粉專權杖、應用程式已切上線模式、未登入看得到貼文。11/16 第一次全自動發文失敗（同上），同日手動補發成功；11/17 全自動發文成功 |
 | Instagram 自動發文 | ✅ 上線（2026-11-16）：@fiveminute.brief，沿用粉專權杖；手動補發的第一則成功，不重複發已驗證。11/17 第一次全自動發文成功。見 [docs/instagram.md](docs/instagram.md) |
 | 社群圖卡 | ✅ 三個版型三天一循環，線上已產生 11/15、11/13 兩期的圖（2026-11-15）。圖片貼文已發到 Threads 與 Facebook（2026-11-16，11/16 那一期） |
+| 社群發文保底 | ✅ 上線（2026-11-19）：三件事替代內容、Instagram 備用圖、各平台重試一次（見「無論如何都要發文」）。11/19 那期的圖卡已補做、Instagram 已補發；當天已發出的 Threads、Facebook、Telegram、LINE 內容有誤，沒有刪除重發。本機以假接口跑完整寄信流程 9 種情境都有發文 |
 | TikTok | 不做自動發文（平台規定，見上面「其他管道」） |
 | ⚠ LINE 推播額度 | 免費方案每月約 200 則，大約 9 位 LINE 讀者就會用完；後台看用量 |
 | ⚠ Brevo 額度 | 免費每天 300 封；Email 讀者接近 250 人時改用 Amazon SES（每 1,000 封約 US$0.10） |
@@ -383,6 +399,8 @@ podcast-collection/
 | 6 | 登入讀者的個人版新版面（真實的追蹤區塊） | 隨時 | 登入後開任一期 |
 | 7 | Google 登入對「別人的帳號」可用（同意畫面要是正式版） | 隨時 | Google Cloud →「目標對象」的發布狀態 |
 | 8 | 訂閱來源：真實訂閱後 `source` 欄有值、後台「訂閱來源」表顯示 | 下一位新訂閱者 | 後台「今天」頁 |
+| 9 | 社群發文保底第一次正式執行：check_digest 的三件事格式檢查、所有平台照常發出 | 11/20 寄信後 | 後台社群發文卡片、mail 的執行紀錄、失敗通知 |
+| 10 | Instagram 真的用備用圖發出一次（只有網站部署出問題那天才會用到） | 遇到時 | 失敗通知寫「已用備用圖發出」、Instagram 帳號 |
 
 已知但先不處理：`site/index.html`、`Code.gs` 檔案過大；區塊定義要三處同步（`site/menu.json`、`Code.gs` 的 `SECTIONS`、`routine/prompt.txt`）。增加曝光的後續項目見 [docs/growth.md](docs/growth.md)。
 
@@ -392,6 +410,7 @@ podcast-collection/
 
 | 版本 | 日期 | 重點 |
 |---|---|---|
+| v8.2.1 | 2026-11-19 | **無論如何都要發文**：三件事共用寬鬆解析與替代內容（`summary.json` → 部分 → 標題）、check_digest 檢查純文字格式、Instagram 備用圖、各平台重試一次、手動補發同一套規則 |
 | v8.2 | 2026-11-15 | **讓更多人找到**：名詞解釋與 Podcast 摘要頁（中英文 45 頁）；Google Search Console 與 Bing；Threads 與 Facebook 粉專每期自動發文；社群圖卡（六層版面、三個版型三天一循環）；撰稿規則加「整體觀察」；區塊改名「今日重點／本週重點」；Telegram 與電子報目錄登錄 |
 | v8.1 | 2026-11-14～15 | **少一點資訊，多一點理解**：內容流程重寫（事件優先、四個收錄條件、不湊數、來源分級、事實／報導／推論分開、3 件事依影響排序）；PDF 與單期網頁改成刊物版面；網站文案與產品一致、編輯原則頁、真正的 404、www 轉址、canonical、流量統計；API 與資料文件、文件檢查程式 |
 | v8 | 2026-11-13～14 | **海外讀者版**：英文版 FiveMinute Daily（網站和中文同一份程式、語言切換、換語言）；Email／LINE／Telegram 三種訂閱中英文都有（LINE 英文卡片與選單、Telegram 中文頻道）；**依時區分三個寄送時段**；**自己的網域 fiveminute.today**；**Brevo 寄信**（寄件人 brief@fiveminute.today、DKIM／SPF／DMARC、一鍵退訂、Cloudflare 收信轉寄）；首頁只有一個訂閱處、訂閱後才挑內容；**「值得點嗎」改成「對你的影響」**；全站、信件、LINE 文案改成專業寫法、不加句號；英文市場表手機不斷行 |
