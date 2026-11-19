@@ -28,7 +28,7 @@
 | [docs/operations.md](docs/operations.md) | **日常操作**：我想改 X 要動哪裡、帳號與金鑰、出錯時會怎樣、費用與上限、踩過的坑、**分時段寄送** |
 | [docs/api.md](docs/api.md) | **API 參考**：每個介面怎麼呼叫、參數怎麼給、會回什麼（Apps Script 33 個 API、Cloudflare 端點、後台 API、靜態 JSON），附呼叫範例與驗證方式 |
 | [docs/data.md](docs/data.md) | **資料**：試算表每個分頁與欄位、Apps Script 的暫存與屬性、repo 裡的資料檔格式、瀏覽器儲存、金鑰放在哪裡 |
-| [docs/quality.md](docs/quality.md) | **品質準則**：不退步清單（目前 39 條）與每次改動的流程。改任何東西前先讀 |
+| [docs/quality.md](docs/quality.md) | **品質準則**：不退步清單（目前 40 條）與每次改動的流程。改任何東西前先讀 |
 | [docs/admin.md](docs/admin.md) | **後台**：今天、訂閱者、回饋、菜單、寄信按鈕；Cloudflare Access |
 | [routine/README.md](routine/README.md) | **內容產生**：Claude 雲端排程、每期產出的檔案、撰稿規則、推送前檢查 |
 | [docs/email.md](docs/email.md) | **信件**：一封信怎麼組成、外觀、寄信流程、測試信 |
@@ -38,6 +38,7 @@
 | [docs/growth.md](docs/growth.md) | **增加曝光與訂閱**：各管道的計畫與順序、訂閱來源怎麼記、連結要帶什麼標記 |
 | [docs/google.md](docs/google.md) | **Google 帳號訂閱／登入**：按一下完成訂閱、不寄確認信；第一次設定、哪些瀏覽器不顯示 |
 | [docs/instagram.md](docs/instagram.md) | **Instagram**：每期自動發一則圖片貼文、沿用粉專權杖、第一次設定 |
+| [docs/shorts.md](docs/shorts.md) | **每日短影音**：稿子格式與寫稿原則、Gemini 語音與額度、自動發到 Threads／Facebook／Instagram Reels／Telegram |
 | [docs/telegram.md](docs/telegram.md) | **Telegram**：中英文兩個頻道、每期貼一則並置頂、bot 設定 |
 | [docs/english.md](docs/english.md) | **英文版**：翻譯流程與檢查、英文網站（和中文同一份程式）、換語言 |
 | [site/README.md](site/README.md) | **網站**：各頁面、網站怎麼認得讀者、個人版、每期靜態頁、PDF、推薦朋友、品牌配色 |
@@ -401,6 +402,7 @@ podcast-collection/
 | 8 | 訂閱來源：真實訂閱後 `source` 欄有值、後台「訂閱來源」表顯示 | 下一位新訂閱者 | 後台「今天」頁 |
 | 9 | 社群發文保底第一次正式執行：check_digest 的三件事格式檢查、所有平台照常發出 | 11/20 寄信後 | 後台社群發文卡片、mail 的執行紀錄、失敗通知 |
 | 10 | Instagram 真的用備用圖發出一次（只有網站部署出問題那天才會用到） | 遇到時 | 失敗通知寫「已用備用圖發出」、Instagram 帳號 |
+| 11 | 每日短影音第一次全自動：routine 寫出通過檢查的 short.json、short.yml 做出影片、四個平台都發出（使用者 2026-11-19 決定先做這項新功能，不等清單清空） | 設好 `GEMINI_API_KEY` 之後的第一個平日 | Actions 的 short、後台社群發文卡片、各平台帳號 |
 
 已知但先不處理：`site/index.html`、`Code.gs` 檔案過大；區塊定義要三處同步（`site/menu.json`、`Code.gs` 的 `SECTIONS`、`routine/prompt.txt`）。增加曝光的後續項目見 [docs/growth.md](docs/growth.md)。
 

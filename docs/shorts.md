@@ -1,0 +1,98 @@
+# 每日短影音（新聞解說）
+
+每天一支約 45 秒、9:16 的新聞解說影片，自動貼到 Threads、Facebook 粉專、Instagram Reels、Telegram 中文頻道。使用者 2026-11-19 決定：「能發的就自動發」
+
+- 和每天的圖片貼文（[mail.yml](../.github/workflows/mail.yml)）**分開**，是當天的第二則貼文。影片沒做成，圖片貼文照常
+- YouTube Shorts、TikTok 沒有自動發：用 API 上傳的影片要先通過平台審核才能公開（YouTube 未審核的專案上傳一律鎖成私人）
+- 狀態：2026-11-19 工具與 short.yml 上線；routine 第 6.6 節（每天寫 short.json）等 GitHub 上用範例試做（`issue=example`）通過後才加進 `routine/prompt.txt`
+- 樣板與決策過程：`handoff/短影音樣板_2026-11-19/樣板說明.md`（不在這個 repo）
+
+## 流程
+
+```
+routine 第 6.6 節 → issues/DATE/short.json（稿子＋每一場畫面的資料）→ node tool/check_short.js 通過才推
+  └→ short.yml（short.json 第一次推上來、而且是台北今天那一期）
+       ├ check_short.js 再檢查一次
+       ├ short_video.py：Gemini 語音（每場整段念）→ Chrome 截圖每一句的畫面 → FFmpeg 交叉淡入合成 MP4＋SRT
+       ├ 放上 Cloudflare Pages 專案 fiveminute-shorts：https://fiveminute-shorts.pages.dev/DATE.mp4（只放最新一支）
+       └ short_post.js：Threads、Facebook、Instagram Reels、Telegram 中文頻道
+```
+
+| 檔案 | 做什麼 |
+|---|---|
+| [tool/short_video.py](../tool/short_video.py) | 讀 short.json 產生 `DATE.mp4`、`DATE.srt`。本機預覽：`TTS_ENGINE=edge python tool/short_video.py issues/DATE 輸出資料夾`（要 `pip install edge-tts imageio-ffmpeg`；這個聲音只能自己聽，不可發布） |
+| [tool/check_short.js](../tool/check_short.js) | 格式、長度、AI 套路句、數字查證 |
+| [tool/short_post.js](../tool/short_post.js) | 各平台發文；`preview` 只印出貼文文字 |
+| [.github/workflows/short.yml](../.github/workflows/short.yml) | 自動與手動（build＝只產生影片、post＝產生並發文） |
+| [routine/short-example.json](../routine/short-example.json) | 已核可的範例（2026-11-18，輝達與台股） |
+
+## 旁白：Gemini 語音
+
+- Google AI Studio 的免費金鑰（不用綁信用卡），repo secret `GEMINI_API_KEY`。沒設定 short.yml 就跳過
+- 聲音 Leda（年輕女聲），語氣指示：台灣口音、溫暖、像跟朋友聊新聞、不要像主播（`short_video.py` 的 `GEMINI_STYLE`）。short.json 可用 `voice` 換聲音
+- 免費額度（2026-11-19 實測）：**每分鐘 3 次、每個模型每天 10 次**，台灣時間下午 4 點重置。一支 7 場＝7 次請求，程式每次間隔 21 秒
+- 第一個模型（`gemini-3.1-flash-tts-preview`）當天額度用完，整支改用第二個（`gemini-2.5-flash-preview-tts`）重做，一支影片不混用兩種聲音。兩個都用完就失敗，不發影片
+- 旁白存在 Actions 快取：同一期重跑不會再花額度
+- Gemini 不給逐字時間，字幕換句的時間用「音節數 × 實際講話時間」估計，附近有停頓就對齊。拿有逐字時間的語音驗證：誤差 0.13 秒內（有停頓可對時）、0.3 秒內（完全沒停頓）
+- 備案：BreezyVoice（聯發科＋台大，台灣國語，Apache 2.0，自己的機器跑）
+
+## short.json 格式
+
+```json
+{
+  "date": "DATE",
+  "title": "貼文標題，40 字內，最好是問句",
+  "derived": [{ "value": "8%", "how": "怎麼算出來的" }],
+  "scenes": [ { "type": "hook", "theme": "dark", "lines": ["旁白第一句", "第二句"], "source": "畫面下方的出處", "...": "版型欄位" } ]
+}
+```
+
+- `lines`：旁白，每句同時是一則字幕（字幕會自動拿掉句尾標點、句中句號改逗號）。每場 1–3 句、每句 26 字內；整支 150–210 字（建議 170–200）
+- `theme`：`dark`（深綠）或 `light`（紙白），深淺交替
+- `at`：這個元素在第幾句出現（0 起算），讓畫面跟著旁白一步步長出來
+- 文字欄位可用 `\n` 換行、`*文字*` 變強調色
+
+| 版型 | 欄位 | 用途 |
+|---|---|---|
+| `hook` | `kicker`、`title`、`chips: [{label, text, at}]` | 開場：大標題問句 |
+| `chart` | `kicker`、`unit`、`points: [{label, value, at}]`、`badge: {label, text, at}`、`total: {label, value, at}` | 折線：漲跌自動算（紅漲綠跌），變動最大那段標點數與 % |
+| `bignumber` | `kicker`、`title`、`teaser`、`value`、`unit`、`note`、`bars: [{label, value, text, hl}]`、`at` | 大數字＋比較長條；`teaser` 是數字出現前的問句 |
+| `cards` | `kicker`、`title`、`cards: [{tag, title, sub, at}]` | 時間卡片：原因、事件 |
+| `chain` | `kicker`、`nodes: [{title, sub, link, at, hot}]` | 因果鏈 A → B → C；`link` 是箭頭旁的說明 |
+| `takeaway` | `kicker`、`points: [{mark, title, sub}]`、`card: {title, bullets, at}` | 結論；`card` 出現時上面變淡 |
+| `cta` | 只有 `lines` | 結尾：品牌、訂閱按鈕、網址（固定） |
+
+## 寫稿原則（使用者 2026-11-19 兩輪回饋）
+
+v1 太生硬（像一串新聞標題），v2 太像 AI（「不是 X 而是 Y」、「問題出在……：」、整支太工整）。現在的規則：
+
+1. 開頭先講一個具體的人和感受，再講數字（「手上有台積電或 0050 的人，這兩天應該嚇了一跳」）
+2. 一條故事線：人 → 數字 → 意外（「奇怪的是」）→ 為什麼 → 跟台灣的關係 → 一句判斷 → 道別
+3. 像跟朋友講話：長短句交錯、可以有不完整的句子；自問自答最多兩次
+4. 禁用：「不是 X，而是 Y」「問題出在……：」「簡單來說」「總之」「有兩件事」、破折號、三段式排比（check_short.js 會擋前幾種）
+5. 數字口語化、帶比較；精確數字留在畫面上
+6. 判斷要標出來：那一場的 `source` 寫「為本節目判斷，不是投資建議」
+7. 結尾像人在道別（「陪你看懂一件事」「明天見」），不喊口號
+
+## 數字查證（check_short.js）
+
+畫面與旁白的每個數字，都要在最近 7 天日報的 `sections.json`、`summary.json`、`sources.json` 找得到；找不到的（自己算的、四捨五入的、更早的數據）要寫進 `derived`，`how` 說明怎麼來的。不檢查：日期、年份、12 以下的整數、`source`／`tag`／`kicker`／`label` 欄位
+
+## 發文
+
+| 平台 | 方式 | 不重複貼 |
+|---|---|---|
+| Threads | 影片貼文（`media_type=VIDEO`），標記 AI 生成 | 讀最近貼文，開頭是「早上五分鐘｜短影音｜M/D」就跳過 |
+| Facebook 粉專 | 影片（`/videos`，`file_url`） | 讀最近的影片說明 |
+| Instagram | Reels（`media_type=REELS`，同時出現在動態），標記 AI 生成 | 讀最近貼文說明 |
+| Telegram 中文頻道 | `sendVideo`，按鈕連到當期網頁；不置頂（置頂留給每天的日報） | 查不到舊訊息：只在 short.json 第一次推上來時自動發 |
+
+- 貼文開頭「早上五分鐘｜短影音｜M/D（週）」，和每天圖片貼文的開頭不同，兩邊的不重複檢查互不干擾
+- 連結的來源標記：`?src=threads_short`、`facebook_short`、`telegram_short`（[growth.md](growth.md)）
+- 每個平台失敗會重試一次；結果寫進後台社群紀錄（platform：`threads-video`、`facebook-video`、`instagram-reels`、`telegram-zh-video`）。有平台失敗就讓 Action 失敗，GitHub 會寄通知
+- 影片規格照 Instagram Reels：H.264、AAC 48kHz 128kbps、faststart、1080×1920、30fps
+
+## 手動
+
+- 只產生影片看看（不發文、不花額度以外的東西）：Actions → short → Run workflow，action 選 build。影片在執行紀錄的 Artifacts（short-video），也會放上 fiveminute-shorts.pages.dev
+- 補發：action 選 post（已貼過的 Threads、Facebook、Instagram 會跳過；Telegram 會再貼一次）

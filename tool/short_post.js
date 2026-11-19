@@ -1,0 +1,148 @@
+// 每日短影音發文：把 short.yml 做好、放上 https://fiveminute-shorts.pages.dev/日期.mp4 的影片，
+// 貼到 Threads、Facebook 粉專、Instagram Reels、Telegram 中文頻道。和每天的圖片貼文分開，是當天的第二則貼文。
+// - 影片要公開網址才發得了（Threads、Instagram 只收網址）：先等網址讀得到，最多等 6 分鐘。
+// - 不重複貼：Threads、Facebook、Instagram 發之前先讀最近的貼文，開頭是「早上五分鐘｜短影音｜M/D」就跳過。
+//   Telegram 沒辦法查舊訊息，所以 short.yml 只在 short.json「第一次推上來」時自動發；手動重跑才會再貼一次。
+// - 一個平台失敗不影響其他平台；最後有任何失敗就 exit 1（GitHub 會寄通知），並寫進後台社群紀錄。
+// - 帳號、權杖沿用每天圖片貼文的設定（tool/threads.js、tool/facebook.js、tool/instagram.js、TELEGRAM_*），不用另外設定。
+// 見 docs/shorts.md。用法：node tool/short_post.js issues/日期 [preview]
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const th = require('./threads');
+const fb = require('./facebook');
+const ig = require('./instagram');
+const { logSocial } = require('./social_log');
+
+const SITE = 'https://fiveminute.today';
+const BASE = process.env.SHORTS_BASE || 'https://fiveminute-shorts.pages.dev';
+const GRAPH = 'https://graph.facebook.com/v27.0';
+const THREADS = 'https://graph.threads.com/v1.0';
+const WD = '日一二三四五六';
+const TAGS = '#早上五分鐘 #財經新聞 #台股 #美股 #新聞解說';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function headOf(date) {
+  const dow = new Date(date + 'T12:00:00+08:00').getUTCDay();
+  return '早上五分鐘｜短影音｜' + Number(date.slice(5, 7)) + '/' + Number(date.slice(8, 10)) + '（' + WD[dow] + '）';
+}
+const linkOf = (date, src) => SITE + '/issues/' + date + '/?src=' + src;
+function captionOf(short, platform) {
+  const head = headOf(short.date) + '\n' + short.title + '\n\n';
+  if (platform === 'instagram') return head + '完整內容與免費訂閱：' + SITE + '\n\n' + TAGS;
+  return head + '當天完整內容：' + linkOf(short.date, platform + '_short');
+}
+
+async function call(method, url, params, name) {
+  const body = new URLSearchParams(params);
+  const res = method === 'GET' ? await fetch(url + '?' + body) : await fetch(url, { method: 'POST', body });
+  let j = null;
+  try { j = await res.json(); } catch (e) { /* 不是 JSON */ }
+  if (!res.ok || !j || j.error) throw new Error(name + ' ' + new URL(url).pathname + ' ' + res.status + ' ' + ((j && j.error && j.error.message) || ''));
+  return j;
+}
+
+// 影片網址讀得到才回傳；等不到丟錯
+async function waitVideo(url, tries, gap) {
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await fetch(url, { method: 'HEAD' });
+      if (r.ok && /video\/mp4/.test(r.headers.get('content-type') || '')) return url;
+    } catch (e) { /* 再等 */ }
+    if (i < tries - 1) await sleep(gap);
+  }
+  throw new Error('影片網址一直讀不到：' + url);
+}
+
+// ---------- 各平台 ----------
+async function threadsVideo(short, url, token) {
+  const me = await call('GET', THREADS + '/me', { fields: 'id', access_token: token }, 'Threads');
+  const recent = await call('GET', THREADS + '/' + me.id + '/threads', { fields: 'text', limit: '15', access_token: token }, 'Threads');
+  if ((recent.data || []).some(p => String(p.text || '').startsWith(headOf(short.date)))) return 'skipped';
+  const box = await call('POST', THREADS + '/' + me.id + '/threads', { media_type: 'VIDEO', video_url: url, text: captionOf(short, 'threads'), is_made_with_ai: 'true', access_token: token }, 'Threads');
+  for (let i = 0; i < 30; i++) { // 影片處理比圖片久，最多等 5 分鐘
+    await sleep(10000);
+    const s = await call('GET', THREADS + '/' + box.id, { fields: 'status,error_message', access_token: token }, 'Threads');
+    if (s.status === 'FINISHED') break;
+    if (s.status === 'ERROR' || s.status === 'EXPIRED') throw new Error('Threads 處理影片失敗：' + (s.error_message || s.status));
+  }
+  await call('POST', THREADS + '/' + me.id + '/threads_publish', { creation_id: box.id, access_token: token }, 'Threads');
+  return 'posted';
+}
+
+async function facebookVideo(short, url, page) {
+  const recent = await call('GET', GRAPH + '/' + page.id + '/videos', { fields: 'description', limit: '15', access_token: page.token }, 'Facebook');
+  if ((recent.data || []).some(v => String(v.description || '').startsWith(headOf(short.date)))) return 'skipped';
+  await call('POST', GRAPH + '/' + page.id + '/videos', { file_url: url, title: short.title, description: captionOf(short, 'facebook'), access_token: page.token }, 'Facebook');
+  return 'posted';
+}
+
+async function instagramReel(short, url, acct) {
+  const recent = await call('GET', GRAPH + '/' + acct.id + '/media', { fields: 'caption', limit: '15', access_token: acct.token }, 'Instagram');
+  if ((recent.data || []).some(p => String(p.caption || '').startsWith(headOf(short.date)))) return 'skipped';
+  const box = await call('POST', GRAPH + '/' + acct.id + '/media', { media_type: 'REELS', video_url: url, caption: captionOf(short, 'instagram'), share_to_feed: 'true', is_ai_generated: 'true', access_token: acct.token }, 'Instagram');
+  for (let i = 0; i < 30; i++) {
+    await sleep(10000);
+    const s = await call('GET', GRAPH + '/' + box.id, { fields: 'status_code', access_token: acct.token }, 'Instagram');
+    if (s.status_code === 'FINISHED') break;
+    if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new Error('Instagram 處理影片失敗（' + s.status_code + '）');
+  }
+  await call('POST', GRAPH + '/' + acct.id + '/media_publish', { creation_id: box.id, access_token: acct.token }, 'Instagram');
+  return 'posted';
+}
+
+async function telegramVideo(short, url, token, chat) {
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const res = await fetch('https://api.telegram.org/bot' + token + '/sendVideo', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      chat_id: chat, video: url, supports_streaming: true, width: 1080, height: 1920, parse_mode: 'HTML',
+      caption: '<b>' + esc(headOf(short.date)) + '</b>\n' + esc(short.title),
+      reply_markup: { inline_keyboard: [[{ text: '當天完整內容', url: linkOf(short.date, 'telegram_short') }]] },
+    }),
+  });
+  const j = await res.json().catch(() => null);
+  if (!j || !j.ok) throw new Error('Telegram sendVideo ' + res.status + ' ' + ((j && j.description) || ''));
+  return 'posted';
+}
+
+async function main() {
+  const [dir, cmd] = process.argv.slice(2);
+  if (!dir) throw new Error('用法：node tool/short_post.js issues/日期 [preview]');
+  const short = JSON.parse(fs.readFileSync(path.join(dir, 'short.json'), 'utf8'));
+  if (cmd === 'preview') {
+    for (const p of ['threads', 'facebook', 'instagram']) console.log('--- ' + p + ' ---\n' + captionOf(short, p) + '\n');
+    console.log('影片網址：' + BASE + '/' + short.date + '.mp4');
+    return;
+  }
+  const env = process.env;
+  const url = await waitVideo(BASE + '/' + short.date + '.mp4', 24, 15000);
+  console.log('影片已上線：' + url);
+  const jobs = [];
+  const thToken = th.loadToken(env);
+  if (thToken) jobs.push(['threads-video', () => threadsVideo(short, url, thToken)]); else console.log('沒有設定 Threads，不貼');
+  const page = fb.loadPage(env);
+  if (page) jobs.push(['facebook-video', () => facebookVideo(short, url, page)]); else console.log('沒有設定 Facebook 粉專，不貼');
+  const acct = ig.loadAccount(env);
+  if (acct) jobs.push(['instagram-reels', () => instagramReel(short, url, acct)]); else console.log('沒有設定 Instagram，不貼');
+  if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHANNEL_ZH) jobs.push(['telegram-zh-video', () => telegramVideo(short, url, env.TELEGRAM_BOT_TOKEN, env.TELEGRAM_CHANNEL_ZH)]);
+  else console.log('沒有設定 Telegram 中文頻道，不貼');
+  const failed = [];
+  for (const [name, fn] of jobs) {
+    let r;
+    try {
+      try { r = await fn(); } catch (e) { console.warn(name + ' 第一次沒發成，30 秒後再試：' + e.message); await sleep(30000); r = await fn(); }
+      console.log(name + '：' + (r === 'skipped' ? '今天已貼過，跳過' : '已貼出'));
+      await logSocial(short.date, name, r, '', 'short');
+    } catch (e) {
+      console.warn(name + '：' + e.message);
+      failed.push(name + '：' + e.message);
+      await logSocial(short.date, name, 'failed', e.message, 'short');
+    }
+  }
+  if (failed.length) throw new Error('短影音有 ' + failed.length + ' 個平台沒發出去：\n' + failed.join('\n'));
+}
+
+module.exports = { headOf, captionOf };
+
+if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });

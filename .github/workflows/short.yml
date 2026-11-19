@@ -1,0 +1,117 @@
+# 每日短影音：routine 把 issues/日期/short.json 推上 main 後，產生約 45 秒的新聞解說影片，自動貼到 Threads、Facebook、Instagram Reels、Telegram 中文頻道。
+# 和每天的圖片貼文（mail.yml）分開：影片沒做成，當天的圖片貼文照常，不受影響。見 docs/shorts.md。
+# 流程：檢查稿子（tool/check_short.js）→ 產生影片（tool/short_video.py，Gemini 語音）→ 放上 Cloudflare Pages 專案 fiveminute-shorts
+#      （https://fiveminute-shorts.pages.dev/日期.mp4，只放最新一支，平台抓走後就各自保存）→ 各平台發文（tool/short_post.js）。
+# - 自動：只在 short.json 第一次推上來、而且是台北今天那一期時才發（之後修改 short.json 不會重發，Telegram 沒辦法查重複）。
+# - 手動：Actions → short → Run workflow。build＝只產生影片並放上網址（不發文）；post＝產生並發文（已貼過的平台會跳過，Telegram 會再貼一次）；issue 填 example＝用 routine/short-example.json 試做（不發文）。
+# 需要 repo secrets：GEMINI_API_KEY（Google AI Studio 免費金鑰）；其餘沿用 CLOUDFLARE_*、THREADS_*、FB、TELEGRAM_*、SEND_API_KEY。
+name: short
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - issues/*/short.json
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'build＝只產生影片（不發文）；post＝產生並發文'
+        type: choice
+        options: [build, post]
+        default: build
+      issue:
+        description: '期數資料夾（例如 issues/2026-11-20），空白＝最新一期有 short.json 的；example＝用範例試做（不發文）'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: short
+  cancel-in-progress: false
+
+jobs:
+  short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Decide
+        id: d
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then echo "還沒設定 GEMINI_API_KEY，跳過"; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          today=$(TZ=Asia/Taipei date +%F)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            dir="${{ inputs.issue }}"
+            post=$([ "${{ inputs.action }}" = "post" ] && echo yes || echo no)
+            # example：用 routine/short-example.json（已核可的範例）試做一支，只產生影片、不發文
+            if [ "$dir" = "example" ]; then
+              d=$(node -p "require('./routine/short-example.json').date"); dir="issues/$d"
+              cp routine/short-example.json "$dir/short.json"; post=no
+            fi
+            [ -z "$dir" ] && dir=$(ls -d issues/*/ | sed 's#/$##' | while read d; do [ -f "$d/short.json" ] && echo "$d"; done | sort | tail -1)
+          else
+            # 這次 push 新增（不是修改）的 short.json，而且是今天那一期，才自動發
+            dir=$(git diff --name-status HEAD~1 HEAD -- 'issues/*/short.json' | awk '$1=="A"{print $2}' | sed 's#/short.json##' | sort | tail -1)
+            if [ -z "$dir" ]; then echo "short.json 是修改不是新增，不自動發（要重發請手動跑 post）"; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+            post=$([ "$(basename "$dir")" = "$today" ] && echo yes || echo no)
+          fi
+          [ -f "$dir/short.json" ] || { echo "找不到 $dir/short.json"; exit 1; }
+          echo "期數：$dir；發文：$post"
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"; echo "post=$post" >> "$GITHUB_OUTPUT"; echo "go=yes" >> "$GITHUB_OUTPUT"
+      - name: Check script
+        if: steps.d.outputs.go == 'yes'
+        run: node tool/check_short.js "${{ steps.d.outputs.dir }}"
+      # 旁白快取：同一期重跑不會再花 Gemini 額度（每個模型每天只有 10 次）
+      - uses: actions/cache@v4
+        if: steps.d.outputs.go == 'yes'
+        with:
+          path: _shorts/work
+          key: short-${{ hashFiles(format('{0}/short.json', steps.d.outputs.dir)) }}
+          restore-keys: short-
+      - name: Build video
+        if: steps.d.outputs.go == 'yes'
+        run: |
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          sudo apt-get install -y -qq fonts-noto-cjk >/dev/null || true
+          python3 tool/short_video.py "${{ steps.d.outputs.dir }}" _shorts
+          mkdir -p _site_shorts
+          d=$(basename "${{ steps.d.outputs.dir }}")
+          cp "_shorts/$d.mp4" "_shorts/$d.srt" _site_shorts/
+          printf '/*.mp4\n  Content-Type: video/mp4\n  Cache-Control: public, max-age=86400\n' > _site_shorts/_headers
+          echo '<!doctype html><meta charset="utf-8"><title>早上五分鐘短影音</title><p>早上五分鐘每日短影音暫存，完整內容在 <a href="https://fiveminute.today">fiveminute.today</a></p>' > _site_shorts/index.html
+          ls -la _site_shorts
+      - name: Upload video artifact
+        if: steps.d.outputs.go == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-video
+          path: _site_shorts
+          retention-days: 14
+      # 影片放到獨立的 Pages 專案（不放進 repo，避免 repo 每天變大）。第一次跑會自動建立專案
+      - name: Publish video URL
+        if: steps.d.outputs.go == 'yes'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx -y wrangler@3 pages project create fiveminute-shorts --production-branch=main 2>/dev/null || echo "專案已存在"
+          npx -y wrangler@3 pages deploy _site_shorts --project-name=fiveminute-shorts --branch=main --commit-dirty=true
+      - name: Post
+        if: steps.d.outputs.go == 'yes' && steps.d.outputs.post == 'yes'
+        run: node tool/short_post.js "${{ steps.d.outputs.dir }}"
+        env:
+          SEND_API_KEY: ${{ secrets.SEND_API_KEY }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          THREADS_KEY: ${{ secrets.THREADS_KEY }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ZH: ${{ secrets.TELEGRAM_CHANNEL_ZH }}

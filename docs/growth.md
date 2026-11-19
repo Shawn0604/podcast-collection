@@ -55,6 +55,7 @@
 | Threads 貼文 | `/issues/日期/?src=threads` |
 | Facebook 貼文 | `/issues/日期/?src=facebook` |
 | Telegram 貼文 | `/issues/日期/?src=telegram`（英文頻道在 `/en/` 底下） |
+| 短影音貼文（Threads、Facebook、Telegram） | `/issues/日期/?src=threads_short`、`facebook_short`、`telegram_short`（Instagram 說明文字的網址不能點，靠個人檔案連結） |
 
 之後新增任何管道（Podcast 節目說明、目錄、方格子文章…）時，連結一律加 `?src=名稱`（小寫英數，30 字以內）。
 
