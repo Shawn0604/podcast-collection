@@ -1,11 +1,25 @@
 {
- "fetched_at": "2026-11-20T02:18:48.712Z",
+ "fetched_at": "2026-11-20T23:59:25.775Z",
  "window_hours": 96,
  "podcasts": [
   {
    "source": "All-In",
    "feed": "https://rss.libsyn.com/shows/254861/destinations/1928300.xml",
    "items": [
+    {
+     "title": "Anthropic Goes Public, Nvidia in Crisis, Markets Tank, Open Source Crackdown?",
+     "url": "https://allinchamathjason.libsyn.com/anthropic-goes-public-nvidia-in-crisis-markets-tank-open-source-crackdown",
+     "published": "2026-11-20T22:14:00.000Z",
+     "minutes": 77,
+     "chapters": [
+      "(0:00) Chamath's theory on 10 AI Megacorps that go \"Dirt to Application\"",
+      "(3:27) Anthropic goes public, how companies are handling AI disruption",
+      "(16:41) Bull/bear case for Anthropic and the market",
+      "(36:41) White House weighs new open source disclosure rule for Chinese models",
+      "(59:17) State of Nvidia: Tanking stock, talent crisis, legal issues, Jensen's future"
+     ],
+     "description": "(0:00) Chamath's theory on 10 AI Megacorps that go \"Dirt to Application\"\n (3:27) Anthropic goes public, how companies are handling AI disruption\n (16:41) Bull/bear case for Anthropic and the market\n (36:41) White House weighs new open source disclosure rule for Chinese models\n (59:17) State of Nvidia: Tanking stock, talent crisis, legal issues, Jensen's future\n Follow the besties:\n https://x.com/chamath\n https://x.com/Jason\n https://x.com/DavidSacks\n https://x.com/friedberg\n Follow on X:\n https://x.com/theallinpod\n Follow on Instagram:\n https://www.instagram.com/theallinpod\n Follow on TikTok:\n https://www.tiktok.com/@allin\n Follow on LinkedIn:\n https://www.linkedin.com/company/allinpod\n Intro Music Credit:\n https://rb.gy/tppkzl\n https://x.com/yung_spielburg\n Intro Video Credit:\n https://x.com/TheZachEffect\n Referenced in the show:\n  https://investors.paloaltonetworks.com/news-releases/news-release-details/palo-alto-networks-acquire-applied-compute-bringing-secure-open\n https://x.com/patrick_oshag/status/2036835706434179347\n https://x.com/chamath/status/2123530812901732593\n https://x.com/KobeissiLetter/status/2123444634257109287\n  https://www.reuters.com/world/china/trump-administration-weighs-forcing-us-firms-disclose-chinese-ai-use-2026-11-18\n https://misanthropicstatement.com\n  https://www.nytimes.com/2026/11/19/business/anthropic-ipo-dustin-moskovitz.html"
+    },
     {
      "title": "Databricks CEO: AGI Is Already Here, Why Companies Are Behind, and the Superintelligence Debate",
      "url": "https://allinchamathjason.libsyn.com/databricks-ceo-agi-is-already-here-why-companies-are-behind-and-the-superintelligence-debate",
@@ -27,6 +41,14 @@
    "feed": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/8a94442e-5a74-4fa2-8b8d-ae27003a8d6b/982f5071-765c-403d-969d-ae27003a8d83/podcast.rss",
    "items": [
     {
+     "title": "How an American AI Company Uses Chinese Open-Weight Models",
+     "url": "https://omny.fm/shows/odd-lots/how-an-american-ai-company-uses-chinese-open-weight-models",
+     "published": "2026-11-20T09:00:00.000Z",
+     "minutes": 48,
+     "chapters": [],
+     "description": "This week, we got news that the Trump administration is reportedly considering a requirement for US companies to publicly disclose their use of Chinese AI models. Any effort to discourage US businesses from using Chinese open-source could be a big deal for both the AI industry and the market, where investors are still debating whether customers will ultimately be willing to pay for pricier homegrown frontier models versus cheaper alternatives. Everyone remembers last year's 'DeepSeek moment' for AI, when a Chinese company released a cheaper model that seemed nearly as good as cutting-edge US ones. So why do businesses actually use open-source? And what are the considerations that take into account in doing so? In this episode, we talk to Daniel Saedi, co-founder of Minerva, to better understand how an AI native company chooses its models. He breaks down how exactly his company mixes and matches models for specific use cases, the risk of abliterated models, and the issue of data sovereignty.\n Read more:India Startup Sells DeepSeek Access While Pursuing Sovereign AIAnthropic Raises $107.3 Billion to Top SpaceX’s Record Debut\n Only http://Bloomberg.com subscribers can get the Odd Lots newsletter in their inbox each week, plus unlimited access to the site and app. Subscribe at  bloomberg.com/subscriptions/oddlots\n Subscribe to the Odd Lots NewsletterJoin the conversation: discord.gg/oddlots\nSee omnystudio.com/listener for privacy information."
+    },
+    {
      "title": "This Is The Problem With AI's Most Bullish Chart",
      "url": "https://omny.fm/shows/odd-lots/this-is-the-problem-with-ais-most-bullish-chart",
      "published": "2026-11-19T09:00:00.000Z",
@@ -41,14 +63,6 @@
      "minutes": 51,
      "chapters": [],
      "description": "It took over a decade to make Grand Theft Auto VI. And when it's released on November 19, it will have likely already set at least one record: the most expensive video game ever made. In the years since the last GTA release, the video game industry has changed massively. Investors, once excited by the prospect of blockbuster video games, have pulled back, sales have stagnated, and the industry as a whole seems more precarious. Bloomberg News video game reporter Jason Schreier has been following Rockstar Games and its quest to release GTA VI for a long time. Ahead of the launch, we speak with him about why it took 13 years — and a budget that reportedly exceeded $1 billion — to get GTA VI across the finish line, and his impressions of the game having played it before almost anyone else on the planet.\n\nOnly Bloomberg.com subscribers can get the Odd Lots newsletter in their inbox, plus unlimited access to the site and app. bloomberg.com/subscriptions/oddlots\n\nJoin the discord: discord.gg/oddlots\n\nRead more: The Making of Grand Theft Auto VI\nSee omnystudio.com/listener for privacy information."
-    },
-    {
-     "title": "The Impossible Trilemma That Hangs Over the Nvidia Crisis",
-     "url": "https://omny.fm/shows/odd-lots/the-impossible-trilemma-that-hangs-over-the-nvidia-crisis",
-     "published": "2026-11-16T09:00:00.000Z",
-     "minutes": 46,
-     "chapters": [],
-     "description": "Tian Yang, CIO and manager of the VPX fund at Variant Perception, recently published a report called The Sovereign Impossible Trinity that is especially salient right now. Yang's thesis is that the US-China rivalry is exposing three main policy trade-offs: The necessity of sovereignty (which both of the great powers insist on) means that neither state can assure they can maintain the trio of guns (or the AI 'arms race'), butter (social spending), and sound money because of physical constraints, political conditions, and inflation. Given that the US-China AI arms race forms the backdrop of the upheaval at Nvidia, you can't understand Jensen Huang's resignation without considering geopolitical and global economic conditions; his leaving the chipmaker is already a world-historical story. On this episode, Yang talks to us about why Jensen might be our era's Robert Oppenheimer and what it means that the biggest powers in the world can't maintain sound monetary policy while also upholding defense and entitlements.\n Only Bloomberg.com subscribers can get the Odd Lots newsletter in their inbox, plus unlimited access to the site and app. bloomberg.com/subscriptions/oddlots\nSee omnystudio.com/listener for privacy information."
     }
    ]
   },
@@ -88,31 +102,20 @@
   {
    "source": "Dwarkesh Podcast",
    "feed": "https://apple.dwarkesh-podcast.workers.dev/feed.rss",
-   "items": [
-    {
-     "title": "Paul Christiano – We could be 12 months away from AIs that can overthrow the government",
-     "url": "https://www.dwarkesh.com/p/paul-christiano-2",
-     "published": "2026-11-16T17:46:28.000Z",
-     "minutes": 99,
-     "chapters": [
-      "(00:00:00) – We could be 12 months away from AIs that can overthrow the government",
-      "(00:11:44) – Why an AI might want to takeover",
-      "(00:20:49) – How an AI takeover could happen",
-      "(00:35:35) – If labs keep racing without security, China will just steal the weights of superintelligence",
-      "(00:53:15) – The case for pausing now instead of later",
-      "(00:59:31) – Superintelligence will be good at learning from real-world experience",
-      "(01:11:32) – Crossing the sim-to-real gap",
-      "(01:22:23) – METR says AI progress doubled, so why is revenue growth slowing?",
-      "(01:27:57) – The best plan we have is to build the plane as we fly it"
-     ],
-     "description": "Paul Christiano is head of the Alignment Research Center. Previously, he was head of AI safety at the US AI Safety Institute. Before that, he led alignment at OpenAI, where he invented RLHF. He’s recently joined OpenAI’s board (though here he is speaking as a private citizen).\nPaul thinks that on the current trajectory (absent any slowing down), there is a 1 in 3 chance that we could have superintelligence powerful enough to overthrow the government within a year. (He articulates a concrete scenario).\nHe argues that the labs should pause further algorithmic progress until they can secure their weights and research secrets. Otherwise China could simply steal the superintelligence in the middle of the intelligence explosion, and the labs would no longer be able to slow down even if they saw their models going off the rails.\nHe also explains how AIs will be trained during the intelligence explosion, and why even a system trained entirely inside a data center could still have the capabilities profile such that humans would have very little chance of competing with it or controlling it.\nAnd he discusses the plan for alignment - basically, making a superintelligence that actually does what we ask the way we mean it. Fixing reward hacks and building better graders will help up till the next few model generations, but he thinks that no single current approach has better than even odds of letting us control superintelligence. The hope is that the AIs figure out the solution to this pr…"
-    }
-   ]
+   "items": []
   },
   {
    "source": "Big Technology Podcast",
    "feed": "https://feeds.megaphone.fm/LI3617121267",
    "items": [
+    {
+     "title": "Anthropic’s Moment of Truth, Jensen in Limbo, Apple’s AI Agent",
+     "url": "https://www.bigtechnology.com/",
+     "published": "2026-11-20T23:02:00.000Z",
+     "minutes": 64,
+     "chapters": [],
+     "description": "Ranjan Roy from Margins is back for our weekly discussion of the latest tech news. We cover: 1) Did Anthropic's IPO fail or succeed? 2) Anthropic raised $93 billion! 3) Do we finally have an answer about the AI business? 4) Did Anthropic just take the liquidity for the entire market? 5) Why is everything else falling too? 6) Do we get a return to sanity when Nvidia figures its leadership issues out? 7) Jensen told an employee he'd rip the top of their head off and pee on their brain 8) The rough and tumble nature of working in hardware 9) Does Anthropic's IPO mean OpenAI's IPO will be challenging? 10) Apple wants to build an AI agent too.\n\n---\n\nEnjoying Big Technology Podcast? Please rate us five stars ⭐⭐⭐⭐⭐ in your podcast app of choice.\n\nWant a discount for Big Technology on Substack + Discord? Here’s 25% off for the first year: https://www.bigtechnology.com/subscribe?coupon=0843016b\n\nLearn more about your ad choices. Visit megaphone.fm/adchoices"
+    },
     {
      "title": "Why The Anthropic IPO Will Succeed — With Aaron Levie",
      "url": "https://www.bigtechnology.com/",
@@ -162,26 +165,6 @@
       "01:06:00 SpaceX Catches Starship: The Stock Is Now a Bet on Compute"
      ],
      "description": "AGENDA:\n 00:00 Nvidia's $600B Wipeout: Pressure Mounts for Jensen's Return 14:00 Anthropic's $1.4T IPO: A New Record for Venture Capital 19:00 The $20B Club: Unicorns Are No Longer Enough 23:00 Kalshi, Mercor & Fractile: Mega-Rounds Divide Investors 29:00 Nvidia's Deal Spree Under Threat: AI Startups Lose Their Safety Net 32:00 HubSpot's Founders Return as Customer Growth Slumps 41:00 Small Businesses Shun SaaS: AI Agents Win the Budget 45:00 Microsoft Outage & FAA Shutdown Expose Fragile Infrastructure 54:00 OpenAI Buys Odessia: The End of Vertical Personal Assistants? 56:00 Meta's Muse Takes Aim at the $100K Software Stack 01:06:00 SpaceX Catches Starship: The Stock Is Now a Bet on Compute"
-    },
-    {
-     "title": "20VC: Jev Creator on Why Data Is More Important Than Compute | Will US Open-Source Models Catch Chinese | The Cost of Intelligence and Tokens: What No One Sees But Needs to Know with Diogo Almeida",
-     "url": "https://thetwentyminutevc.libsyn.com/20vc-jev-creator-on-why-data-is-more-important-than-compute-will-us-open-source-models-catch-chinese-the-cost-of-intelligence-and-tokens-what-no-one-sees-but-needs-to-know-with-diogo-almeida",
-     "published": "2026-11-16T07:07:00.000Z",
-     "minutes": 74,
-     "chapters": [
-      "00:00 Why reliability is the biggest bottleneck to AI",
-      "10:26 When does doubling compute stop making models smarter?",
-      "12:06 If data matters more than compute, which data actually makes models better?",
-      "22:00 What stops OpenAI from copying your product the moment it works?",
-      "37:53 Are Harvey and Legora just wrappers around frontier models?",
-      "40:05 How much smarter is AI actually getting per token?",
-      "43:26 Which AI lab makes the most misleading benchmark claims?",
-      "48:19 Will American open-source models catch up with China's?",
-      "50:01 If demand for GPUs keeps growing, what bursts the AI bubble?",
-      "57:39: How we raised $750M in a week with no deck?",
-      "1:07:03 Why Typesafe does not hire from OpenAI?"
-     ],
-     "description": "Diogo Almeida is the Co-Founder and CEO of TypeSafe AI, the company behind Jev. Jev is an AI model that lets software make decisions automatically and tells developers how confident it is in each call.  According to Sequoia's Pat Grady, it went from zero to $100M in revenue in seven days. TypeSafe's latest round valued the company at $7.5BN, with Martin Casado at Andreessen Horowitz leading and Sequoia also investing. Before TypeSafe, Diogo was a researcher at OpenAI, where he helped invent ChatGPT.\n AGENDA:\n 00:00 Why reliability is the biggest bottleneck to AI\n 10:26 When does doubling compute stop making models smarter?\n 12:06 If data matters more than compute, which data actually makes models better?\n 22:00 What stops OpenAI from copying your product the moment it works?\n 37:53 Are Harvey and Legora just wrappers around frontier models?\n 40:05 How much smarter is AI actually getting per token?\n 43:26 Which AI lab makes the most misleading benchmark claims?\n 48:19 Will American open-source models catch up with China's?\n 50:01 If demand for GPUs keeps growing, what bursts the AI bubble?\n 57:39: How we raised $750M in a week with no deck?\n 1:07:03 Why Typesafe does not hire from OpenAI?"
     }
    ]
   },
@@ -248,6 +231,14 @@
    "feed": "https://feeds.simplecast.com/JGE3yC0V",
    "items": [
     {
+     "title": "Why the Agent Era Needs a New Operating System | DHH",
+     "url": "https://a16z.simplecast.com/episodes/why-the-agent-era-needs-a-new-operating-system-dhh-aj7iuAnL",
+     "published": "2026-11-20T15:48:13.000Z",
+     "minutes": 53,
+     "chapters": [],
+     "description": "David Heinemeier Hansson thinks the agent era is reopening a window in computing that has been closed for decades: the chance to build a new operating system people actually want to use.\nDHH joins a16z General Partners Martin Casado and Anish Acharya to explain why he’s building Omarchy, an agent-first Linux distribution designed around a computer that users can modify simply by asking. They discuss why the command lines, config files, and detailed error messages that once made Linux intimidating now make it unusually well suited to agents, and why DHH believes software development has become cheap enough to challenge decades-old platform lock-in.\nBut if code is becoming abundant, what still matters? DHH argues that taste, craft, and the willingness to obsess over the final 2% become more important, not less. The conversation moves from tiny teams wielding the productive capacity of thousands of people to open models, competition at the frontier, and the return of hacker, demo, and pseudonymous internet culture.\n\nResources:\nFollow David Heinemeier Hansson on X: @dhh\nDavid Heinemeier Hansson: dhh.dk\nOmarchy: omarchy.org\n37signals: 37signals.com\nFollow Martin Casado on X: @martin_casado\nFollow Anish Acharya on X: @illscience\n\nStay Updated:\nFind a16z on YouTube: YouTube\nFind a16z on X\nFind a16z on LinkedIn\nListen to the a16z Show on Spotify\nListen to the a16z Show on Apple Podcasts\nFollow our host: https://twitter.com/eriktorenberg\n\nPlease note that the content here is for infor…"
+    },
+    {
      "title": "How Fast Should We Build Superintelligence? | Nick Bostrom",
      "url": "https://a16z.simplecast.com/episodes/how-fast-should-we-build-superintelligence-nick-bostrom-21xI3Oxg",
      "published": "2026-11-19T15:29:34.000Z",
@@ -270,14 +261,6 @@
      "minutes": 18,
      "chapters": [],
      "description": "For decades, the idea of AI improving itself was just a thought experiment. Today, AI is already helping researchers at frontier labs run experiments, write code and test ideas faster. Mark Chen says OpenAI has built “AI research interns.” So how far are we from AI that can do the research on its own?\nIn our first episode of Working Theory, a16z general partner Sarah Wang explores recursive self-improvement with two leading AI researchers: Mark Chen, Chief Research Officer at OpenAI, and John Schulman, co-founder and Chief Scientist of Thinking Machines Lab, and co-founder of OpenAI.\nThey cover what RSI actually means, why research taste is so hard to teach, and why AI may be one of our best tools for solving alignment.\n\nResources:\nFollow Mark Chen: https://x.com/markchen90\nFollow John Schulman: https://x.com/johnschulman2\nFollow Sarah Wang on X: https://x.com/sarahdingwang\n\nChart Sources\nhttps://situational-awareness.ai/from-agi-to-superintelligence/\nhttps://openai.com/index/research-acceleration-view-inside-openai/\nhttps://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/\nhttps://x.com/sebkrier/status/2119213426589278648\nhttps://assets.claude.com/7b1c44894e980876479947dcdd40716278aeeffd.pdf\n\nStay Updated:\nFind a16z on YouTube: YouTube\nFind a16z on X\nFind a16z on LinkedIn\nListen to the a16z Show on Spotify\nListen to the a16z Show on Apple Podcasts\nFollow our host: https://twitter.com/eriktorenberg\n\nPlease note that the content here is for informational purpos…"
-    },
-    {
-     "title": "Alex Imas & Tyler Cowen | AI Is Moving Fast. Why Isn’t the Economy?",
-     "url": "https://a16z.simplecast.com/episodes/alex-imas-tyler-cowen-ai-is-moving-fast-why-isnt-the-economy-33WdZifY",
-     "published": "2026-11-16T11:30:48.000Z",
-     "minutes": 64,
-     "chapters": [],
-     "description": "AI capabilities are improving fast. But will the economy move just as quickly? a16z General Partner Erik Torenberg sits down with Google DeepMind economist Alex Imas and economist Tyler Cowen to examine how advances in AI translate into growth, jobs, wages, and productivity.\nThey debate what it would take to reach double-digit economic growth, why bottlenecks and falling AI costs could slow the impact, and whether frontier lab valuations require much larger productivity gains.\nThey also explore the “economics of intelligence,” including why the bigger shift may come not from smarter individual agents, but from AI agents learning to coordinate at scale.\n\nResources:\nFollow Alex Imas on X: https://x.com/alexolegimas\nFollow Tyler Cowen on X: https://x.com/tylercowen\nFollow Erik Torenberg on X: https://x.com/eriktorenberg\n\nStay Updated:\nFind a16z on YouTube: YouTube\nFind a16z on X\nFind a16z on LinkedIn\nListen to the a16z Show on Spotify\nListen to the a16z Show on Apple Podcasts\nFollow our host: https://twitter.com/eriktorenberg\n\nPlease note that the content here is for informational purposes only; should NOT be taken as legal, business, tax, or investment advice or be used to evaluate any investment or security; and is not directed at any investors or potential investors in any a16z fund. a16z and its affiliates may maintain investments in the companies discussed. For more details please see a16z.com/disclosures.\n\n Hosted by Simplecast, an AdsWizz company. See pcm.adswizz.com for …"
     }
    ]
   },
@@ -285,6 +268,25 @@
    "source": "TBPN",
    "feed": "https://feeds.transistor.fm/technology-brother",
    "items": [
+    {
+     "title": "Market Nukes, Math Solved Again, Mansion Section | Alex Epstein, David Chang, Zhou Xian, Eric Wind",
+     "url": "https://share.transistor.fm/s/216b6b63",
+     "published": "2026-11-20T21:38:22.000Z",
+     "minutes": 118,
+     "chapters": [
+      "(01:01) - Anthropic Slips After Historic IPO",
+      "(01:36) - Math Solved Again",
+      "(07:22) - Market Nukes",
+      "(10:11) - Lenders Push Back on SpaceX Chips",
+      "(17:33) - 𝕏 Timeline Reactions",
+      "(24:48) - THE MANSION SECTION",
+      "(29:36) - Alex Epstein discusses the urgent need for bipartisan permitting reform to expand America’s freedom to build energy infrastructure, housing, and AI data centers. He argues that the proposed legislation could lower costs and create jobs by removing regulatory barriers, while emphasizing that Congress has only a narrow window to pass it. He also champions widespread AI and energy development while criticizing tariffs and restrictions on overseas data-center construction.",
+      "(59:11) - David Chang is a renowned chef, restaurateur, and media personality known for founding Momofuku. David Chang discusses his Las Vegas F1 pop-up, his CNN series The Detour, the challenges of the food business, and the need for greater originality and innovation in restaurants.",
+      "(01:22:23) - Zhou Xian discusses Genesis AI’s mission to build general-purpose robots with human-level capabilities by jointly developing robotic intelligence and hardware. He explains the company’s focus on learning from human hand movements and deploying robots in high-value manufacturing, logistics, and laboratory applications, while noting its $500 million funding round.",
+      "(01:29:35) - Eric Wind discusses his journey from international politics and watch journalism to founding Wind Vintage and publishing *Vintage Watches: The Modern Guide*. He explores the appeal and trade-offs of vintage watches, the quartz crisis, independent watchmakers, market speculation, and the growing problem of counterfeit luxury watches."
+     ],
+     "description": "(01:01) - Anthropic Slips After Historic IPO\n\n(01:36) - Math Solved Again\n\n(07:22) - Market Nukes\n\n(10:11) - Lenders Push Back on SpaceX Chips\n\n(17:33) - 𝕏 Timeline Reactions\n\n(24:48) - THE MANSION SECTION\n\n(29:36) - Alex Epstein discusses the urgent need for bipartisan permitting reform to expand America’s freedom to build energy infrastructure, housing, and AI data centers. He argues that the proposed legislation could lower costs and create jobs by removing regulatory barriers, while emphasizing that Congress has only a narrow window to pass it. He also champions widespread AI and energy development while criticizing tariffs and restrictions on overseas data-center construction.\n\n(59:11) - David Chang is a renowned chef, restaurateur, and media personality known for founding Momofuku. David Chang discusses his Las Vegas F1 pop-up, his CNN series The Detour, the challenges of the food business, and the need for greater originality and innovation in restaurants.\n\n(01:22:23) - Zhou Xian discusses Genesis AI’s mission to build general-purpose robots with human-level capabilities by jointly developing robotic intelligence and hardware. He explains the company’s focus on learning from human hand movements and deploying robots in high-value manufacturing, logistics, and laboratory applications, while noting its $500 million funding round.\n\n(01:29:35) - Eric Wind discusses his journey from international politics and watch journalism to founding Wind Vintage and publishing *Vintag…"
+    },
     {
      "title": "Anthropic IPO, GTA 6 Launch, Strauss Zelnick Joins | Hemant Taneja",
      "url": "https://share.transistor.fm/s/94091b47",
@@ -363,20 +365,6 @@
      "minutes": 35,
      "chapters": [],
      "description": "Diet TBPN delivers the best of today’s TBPN episode in 30 minutes. TBPN is a live tech talk show hosted by John Coogan and Jordi Hays, streaming weekdays 11–2 PT on X and YouTube, with each episode posted to podcast platforms right after.\nDescribed by The New York Times as “Silicon Valley’s newest obsession,” the show has recently featured Mark Zuckerberg, Sam Altman, Mark Cuban, and Satya Nadella.\nTBPN is made possible by:\nRamp - https://ramp.com\nPublic - https://public.com\nCisco - https://www.cisco.com\nConsole - https://www.console.com\nCrowdStrike - https://www.crowdstrike.com\nFigma - https://www.figma.com\nLambda - https://lambda.ai\nMongoDB - https://www.mongodb.com\nNYSE - https://www.nyse.com\nRailway - https://railway.com\nShopify - https://www.shopify.com/\nFollow TBPN: \nhttps://TBPN.com\nhttps://x.com/tbpn\nhttps://open.spotify.com/show/2L6WMqY3GUPCGBD0dX6p00?si=674252d53acf4231\nhttps://podcasts.apple.com/us/podcast/technology-brothers/id1772360235\nhttps://www.youtube.com/@TBPNLive"
-    },
-    {
-     "title": "Ground Stop, NVIDIA's Uncertain Future, Robert Pattinson is James Bond",
-     "url": "https://share.transistor.fm/s/f927ce1a",
-     "published": "2026-11-16T18:49:01.000Z",
-     "minutes": 76,
-     "chapters": [
-      "(02:34) - Ground Stop",
-      "(17:02) - NVIDIA's Uncertain Future",
-      "(46:40) - SpaceX Catches Starship",
-      "(50:07) - Robert Pattinson is James Bond",
-      "(56:52) - 𝕏 Timeline Reactions"
-     ],
-     "description": "(02:34) - Ground Stop\n\n(17:02) - NVIDIA's Uncertain Future\n\n(46:40) - SpaceX Catches Starship\n\n(50:07) - Robert Pattinson is James Bond\n\n(56:52) - 𝕏 Timeline Reactions\n\nTBPN is made possible by:\nRamp - https://ramp.com\nPublic - https://public.com\nCisco - https://www.cisco.com\nConsole - https://www.console.com\nCrowdStrike - https://www.crowdstrike.com\nFigma - https://www.figma.com\nMongoDB - https://www.mongodb.com\nNYSE - https://www.nyse.com\nRailway - https://railway.com\nShopify - https://www.shopify.com\nCodex - http://openAI.com/codex\n\nFollow TBPN: \nhttps://TBPN.com\nhttps://x.com/tbpn\nhttps://open.spotify.com/show/2L6WMqY3GUPCGBD0dX6p00?si=674252d53acf4231\nhttps://podcasts.apple.com/us/podcast/tbpn/id1772360235\nhttps://www.youtube.com/@TBPNLive"
     }
    ]
   },
@@ -391,20 +379,6 @@
      "minutes": 79,
      "chapters": [],
      "description": "每天睜開眼追新聞，好刺激，想不到出門用路更刺激。\n\n危急時刻，找誰罩？！不怕，即刻召喚我的律師 📞\n\n【PAMO車禍線上律師】\n\n專精於交通案件，提供汽/機車駕駛人訂閱制法律服務。\n\n會籍期間出車禍，立即問 X 問到飽，\n\n策略擬定到溝通談判，助你省時省力，絕不吃虧！\n\nPAMO會員年費 $1,200\n\n每月一個便當錢｜給自己安心保障\n\n👉PAMO官網：https://pse.is/84j5lb\n\n憑 M觀點折扣碼「miula2026」享首年95折優惠 ($1140)\n\n折扣碼效期至 2027/3/31 止\n\n*本服務認定會員本人，不綁定車輛，汽/機車/單車/行人等皆適用。\n\n【略策法律事務所 廣告】\n\n略策法律事務所 施尚宏律師\n\n02-5568-6412\n\n台北市中正區信義路二段23號5樓之四\n\n---\n\nEP355. 沒有黃仁勳的輝達、谷歌 OpenAI 新模型、FSD 進台灣法律問題 | M觀點\n\n---\n\nM觀點資訊\n\n---\n\n科技巨頭解碼: https://bit.ly/2XupBZa\n\nM觀點 Telegram - https://t.me/miulaviewpoint\n\nM觀點 IG - https://www.instagram.com/miulaviewpoint/\n\nM觀點Podcast - https://bit.ly/34fV7so\n\nM報: https://bit.ly/345gBbA\n\nM觀點YouTube頻道訂閱 https://bit.ly/2nxHnp9\n\nM觀點粉絲團 https://www.facebook.com/miulaperspective/\n\n任何合作邀約請洽 miula@outlook.com\n\n--\n\nHosting provided by SoundOn"
-    },
-    {
-     "title": "EP354. 是誰想打倒黃仁勳、輝達 AI 央行的未來、SPCX 併 TSLA 快來了！ | M觀點",
-     "url": "https://player.soundon.fm/p/b8f5a471-f4f7-4763-9678-65887beda63a/episodes/2dbfc3b6-cce7-40f4-a605-ee2a7486f32d",
-     "published": "2026-11-16T05:49:25.000Z",
-     "minutes": 73,
-     "chapters": [
-      "(00:40) EP354 預告",
-      "(03:03) 業配時間：Sharp 夏普「乾淨方」除濕機",
-      "(05:40) 第一個話題：是誰想打倒黃仁勳",
-      "(43:07) 第二個話題：輝達 AI 央行的未來",
-      "(01:07:34) 第三個話題：SPCX 併 TSLA 快來了！"
-     ],
-     "description": "【M觀點 x Sharp 夏普】🛒https://s.add.one/9n5za3\n\n先前推薦過夏普「乾淨方」除濕機後收到超多好評！\n\n要進入冬天陰雨連綿的季節了，家裡濕氣與空氣品質問題又開始拉警報，這時更需要優化每天生活的「環境系統」。這台我實測幾個月下來，真的是用了就回不去的頂級工具！\n\n趁這次返場團購最划算，徹底消除秋冬環境雜訊！另外，本次還有 Sharp 夏普不同規格的高品質除濕機可以同步選購喔，快進來挑選最適合你家空間的除濕神器！\n\n🛒 【M觀點】粉絲專屬優惠\n\n🔹 夏普精選品牌除濕機家電 67 折起+3期 0利率：https://s.add.one/9n5za3\n\n（品牌限定優惠，請使用 Fb、Line、手機號碼 登入，即可看到粉絲專屬特惠價！）\n\n---\n\nEP354. 是誰想打倒黃仁勳、輝達 AI 央行的未來、SPCX 併 TSLA 快來了！ | M觀點\n\n---\n\n(00:40) EP354 預告\n\n(03:03) 業配時間：Sharp 夏普「乾淨方」除濕機\n\n(05:40) 第一個話題：是誰想打倒黃仁勳\n\n(43:07) 第二個話題：輝達 AI 央行的未來\n\n(01:07:34) 第三個話題：SPCX 併 TSLA 快來了！\n\n---\n\nM觀點資訊\n\n---\n\n科技巨頭解碼: https://bit.ly/3koflbU\n\nM觀點 Telegram - https://t.me/miulaviewpoint\n\nM觀點 IG - https://www.instagram.com/miulaviewpoint/\n\nM觀點Podcast - https://bit.ly/34fV7so\n\nM報: https://bit.ly/345gBbA\n\nM觀點YouTube頻道訂閱 https://bit.ly/2nxHnp9\n\nM觀點粉絲團 https://www.facebook.com/miulaperspective/\n\n任何合作邀約請洽 miula@outlook.com\n\n--\n\nHosting provided by SoundOn"
     }
    ]
   },
