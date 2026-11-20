@@ -1,0 +1,67 @@
+{
+ "date": "2026-11-20",
+ "items": [
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "Motley Fool / Yahoo Finance",
+   "title": "美股連跌六天，道瓊一天跌 1,100 點",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/stock-market-today-nov-19-221002368.html",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美股 11/19 大跌",
+   "published": "2026-11-19",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/markets/live/stock-market-today-thursday-november-19-dow-sp-500-nasdaq-anthropic-ipo-live-141306032.html",
+   "why": "美股連跌六天、Fed 升息擔憂延續，影響全球股市與利率"
+  },
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "經濟日報",
+   "title": "台股一天跌 1,768 點，史上第 7 大跌點",
+   "url": "https://udn.com/news/story/7251/9888887",
+   "length": "約 2 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "台股 11/19 大跌",
+   "published": "2026-11-19",
+   "tier": "原始報導",
+   "confirm": "https://finance.ettoday.net/news/3274917",
+   "why": "台股史上第 7 大跌點，直接影響多數讀者的台股與 ETF"
+  },
+  {
+   "section": "ai",
+   "type": "新聞",
+   "source": "StockTitan",
+   "title": "Anthropic 在美國上市，首日收高 17%",
+   "url": "https://www.stocktitan.net/articles/anthropic-ipo-live-ant-first-trading-day-2026",
+   "length": "約 5 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "Anthropic 上市",
+   "published": "2026-11-19",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/markets/live/stock-market-today-thursday-november-19-dow-sp-500-nasdaq-anthropic-ipo-live-141306032.html",
+   "why": "史上募資最多的科技新股之一，是 AI 股情緒的指標"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed",
+   "title": "Fed 12 月會議",
+   "url": "https://federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "Fed 12 月會議"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "台積電",
+   "title": "台積電除息",
+   "url": "https://pr.tsmc.com/chinese/news/3332",
+   "length": "",
+   "verified": "webfetch",
+   "event": "台積電除息"
+  }
+ ]
+}
