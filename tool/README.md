@@ -28,7 +28,7 @@
 
 | 程式 | 誰執行 | 做什麼 |
 |---|---|---|
-| [build_site.js](build_site.js) | [site.yml](../.github/workflows/site.yml) | 每期做成靜態頁 `/issues/DATE/`（標題、摘要、分享圖、結構化資料、上一期／下一期、下載 PDF），另外產生 `latest.json`、`archive.json`、`sitemap.xml`、`robots.txt` |
+| [build_site.js](build_site.js) | [site.yml](../.github/workflows/site.yml) | 每期做成靜態頁 `/issues/DATE/`（標題、摘要、分享圖、結構化資料、上一期／下一期、下載 PDF），另外產生 `latest.json`、`archive.json`、`sitemap.xml、news-sitemap.xml（Google 新聞，最近 2 天的期數）`、`robots.txt` |
 | [seo_pages.js](seo_pages.js) | build_site.js | 長青頁（讓 Google 搜尋得到）：名詞解釋 `/learn/`、`/learn/<slug>/`、節目頁 `/podcasts/`、`/podcasts/<slug>/` 與台積電 ADR 溢價 `/tsmc-adr/`（資料 `data/latest/adr-tsm.json`，不到 5 筆不做，超過 7 天沒更新會寫明），中英文各一份（英文在 `/en/` 底下）。名詞內容在 [content/glossary.json](../content/glossary.json)，有 `series` 的詞會放 `data/latest/` 的最新數字（附資料日，超過 100 天不放）並列出近期提到的日報；節目簡介在 [content/podcasts.json](../content/podcasts.json)，集數從各期 `sections.json` 的 podcasts 區塊收集（同一集只留最早那次，有沒查證說法的不放）。每頁有 canonical、hreflang、結構化資料，並寫進 `sitemap.xml` |
 | [build_pdf.js](build_pdf.js) | site.yml | 每期一份手機尺寸 PDF（120×213mm，Chrome 列印）：`/issues/DATE/fiveminute-DATE.pdf`，最近 60 期。本機用 `CHROME=Chrome 路徑` 指定瀏覽器 |
 | [pdf_layout.js](pdf_layout.js) | build_pdf.js | PDF 專用版型：首頁＝今日主題＋3 件事＋市場數字（漲跌長條、每列資料日）；內頁每則標來源、發布日、「媒體報導・官方未證實」；同一事件的 Podcast 併在新聞下面（看 `sources.json` 的 `event`）。只排版、不改文字；解析不出來的區塊照原樣放，整份做不出來時 build_pdf.js 退回 Email 版面 |

@@ -5,7 +5,7 @@
 //   _site/issues/日期/fiveminute-日期.pdf（tool/build_pdf.js 先做好）存在時，頁面上放「下載 PDF」。
 // - _site/issues/日期/issue.json：首頁的 ?issue=日期 舊網址用來判斷有沒有靜態頁，有就轉過去。
 // - 名詞解釋 /learn/ 與節目頁 /podcasts/（中英文）：tool/seo_pages.js 做內容，這裡套上外框、寫進 sitemap.xml。
-// - _site/latest.json（首頁「今天這期」）、_site/archive.json（過去各期）、_site/sitemap.xml、_site/robots.txt。
+// - _site/latest.json（首頁「今天這期」）、_site/archive.json（過去各期）、_site/sitemap.xml、_site/news-sitemap.xml（Google 新聞，最近 2 天）、_site/robots.txt。
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -215,6 +215,17 @@ const urls = ['/', '/about/', '/method/', '/privacy/'].concat(issues.map(x => '/
   .concat(enIssues.length ? ['/en/issues/'].concat(enIssues.map(x => '/en/issues/' + x.date + '/')) : []).concat(seo.en);
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + urls.map(u => '  <url><loc>' + SITE + u + '</loc></url>').join('\n') + '\n</urlset>\n');
-fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ' + SITE + '/sitemap.xml\n');
+// Google 新聞用的 news-sitemap.xml：只放最近 2 天出刊的期數（Google 的規定，較舊的會被忽略），中英文各一筆。
+// Google 新聞不用申請，符合條件的網站會自動被考慮收錄；這份清單讓它更快發現新的一期
+const twToday = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+const recent = d => (Date.parse(twToday) - Date.parse(d)) / 864e5 < 2;
+const xml = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const newsItem = (u, name, lang, date, time, title) => '  <url><loc>' + SITE + u + '</loc><news:news><news:publication><news:name>' + name + '</news:name><news:language>' + lang
+  + '</news:language></news:publication><news:publication_date>' + date + 'T' + time + '+08:00</news:publication_date><news:title>' + xml(title) + '</news:title></news:news></url>';
+const news = issues.filter(x => recent(x.date)).map(x => newsItem('/issues/' + x.date + '/', '早上五分鐘', 'zh-tw', x.date, '08:40:00', x.title))
+  .concat(enIssues.filter(x => recent(x.date)).map(x => newsItem('/en/issues/' + x.date + '/', 'FiveMinute Daily', 'en', x.date, '09:20:00', x.title)));
+fs.writeFileSync(path.join(OUT, 'news-sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n'
+  + news.join('\n') + (news.length ? '\n' : '') + '</urlset>\n');
+fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ' + SITE + '/sitemap.xml\nSitemap: ' + SITE + '/news-sitemap.xml\n');
 console.log('名詞解釋與節目頁：中文 ' + seo.zh.length + ' 頁、英文 ' + seo.en.length + ' 頁');
 console.log('做好 ' + issues.length + ' 期：' + issues.map(x => x.date).join(', ') + '；英文版 ' + enIssues.length + ' 期');
