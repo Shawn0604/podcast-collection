@@ -1,0 +1,79 @@
+{
+ "date": "2026-11-21",
+ "items": [
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "經濟日報",
+   "title": "台股一天跌 2,393 點，史上第 3 大跌點",
+   "url": "https://udn.com/news/story/7251/9891475",
+   "length": "約 2 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "台股 11/20 大跌",
+   "published": "2026-11-20",
+   "tier": "原始報導",
+   "confirm": "https://finance.ettoday.net/news/3275531",
+   "why": "台股史上第 3 大跌點，影響大量讀者的資產"
+  },
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "Capp Notes",
+   "title": "美股重挫，S&P 500 從高點跌超過一成",
+   "url": "https://cappnotes.substack.com/p/closing-look-friday-november-20-2026",
+   "length": "約 4 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美股 11/20 大跌",
+   "published": "2026-11-20",
+   "tier": "原始報導",
+   "confirm": "https://www.fool.com/coverage/stock-market-today/2026/11/20/stock-market-today-nov-20-nvidia-s-usd2-5-trillion-rout-deepens-as-sec-accounting-probe-adds-to-wall-street-s-ai-sell-off/",
+   "why": "S&P 500 進入修正、Nasdaq 今年轉跌，影響美國讀者的退休帳戶"
+  },
+  {
+   "section": "ai",
+   "type": "新聞",
+   "source": "Motley Fool",
+   "title": "輝達一天跌 14%，2025 年 1 月以來最大跌幅",
+   "url": "https://www.fool.com/coverage/stock-market-today/2026/11/20/stock-market-today-nov-20-nvidia-s-usd2-5-trillion-rout-deepens-as-sec-accounting-probe-adds-to-wall-street-s-ai-sell-off/",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "輝達股價重挫",
+   "published": "2026-11-20",
+   "tier": "原始報導",
+   "confirm": "https://cappnotes.substack.com/p/closing-look-friday-november-20-2026",
+   "why": "AI 晶片龍頭單日跌 14%，牽動台積電與台灣供應鏈"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "All-In",
+   "title": "Anthropic Goes Public, Nvidia in Crisis, Markets Tank, Open Source Crackdown?",
+   "url": "https://allinchamathjason.libsyn.com/anthropic-goes-public-nvidia-in-crisis-markets-tank-open-source-crackdown",
+   "length": "77 分鐘",
+   "verified": "media.json",
+   "event": "輝達股價重挫",
+   "published": "2026-11-20",
+   "tier": "",
+   "confirm": "",
+   "why": "投資人觀點談輝達危機與 Anthropic，比新聞多一層"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "NYSE",
+   "title": "感恩節休市",
+   "url": "https://nyse.com/trade/hours-calendars",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed",
+   "title": "12 月 Fed 會議",
+   "url": "https://federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
