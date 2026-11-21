@@ -13,6 +13,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>早上五分鐘｜每天早上的市場與科技整理</title>
 <meta name="description" content="每天早上，一封信掌握昨晚的美股、台股、利率與 AI 重點，免費訂閱">
+<meta name="robots" content="max-image-preview:large">
 <meta property="og:title" content="早上五分鐘">
 <meta property="og:description" content="每天早上，一封信掌握昨晚的美股、台股、利率與 AI 重點，免費訂閱">
 <meta property="og:type" content="website">
@@ -483,7 +484,7 @@ const SRC = (() => {
     }
   }
   const path = location.pathname.replace(/^\/en(?=\/|$)/, '');
-  const land = /^\/issues\/\d/.test(path) ? 'issue' : /^\/learn/.test(path) ? 'learn' : /^\/podcasts/.test(path) ? 'podcast' : /^\/tsmc-adr/.test(path) ? 'adr' : /^\/method/.test(path) || q.has('method') ? 'method' : /^\/?$/.test(path) && !location.search.replace(/[?&](src|utm_[a-z]+|ref)=[^&]*/g, '') ? 'home' : 'other';
+  const land = /^\/issues\/\d/.test(path) ? 'issue' : /^\/learn/.test(path) ? 'learn' : /^\/podcasts/.test(path) ? 'podcast' : /^\/tsmc-adr/.test(path) ? 'adr' : /^\/usd-twd/.test(path) ? 'fx' : /^\/twse-holidays/.test(path) ? 'holidays' : /^\/method/.test(path) || q.has('method') ? 'method' : /^\/?$/.test(path) && !location.search.replace(/[?&](src|utm_[a-z]+|ref)=[^&]*/g, '') ? 'home' : 'other';
   const now = ok((from || 'direct') + ':' + land);
   let saved = '';
   try { saved = ok(localStorage.getItem('fm_src') || ''); } catch (e) {}
@@ -584,10 +585,10 @@ const WEEK_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MARK = '<svg class="mark" viewBox="0 0 81.4 86.9" aria-hidden="true"><g transform="translate(-10.10 -4.50)"><path transform="translate(11.75 86) scale(0.1 -0.1)" d="M269 -14Q183 -14 128.0 9.5Q73 33 47.5 79.0Q22 125 24 190L176 204Q176 163 201.0 140.5Q226 118 272 118Q324 118 348.0 147.0Q372 176 372 228Q372 256 366.0 277.0Q360 298 349.0 312.5Q338 327 322.0 334.0Q306 341 285 341Q270 341 256.0 337.0Q242 333 231.0 325.0Q220 317 212.0 305.0Q204 293 200 277H36L68 661H512V527H204L186 322H190Q201 380 240.0 415.5Q279 451 349 451Q412 451 454.5 422.5Q497 394 518.5 343.0Q540 292 540 224Q540 144 509.0 91.0Q478 38 417.5 12.0Q357 -14 269 -14Z" fill="#FFFFFF"/><path d="M82 14 L72 40" fill="none" stroke="#C6F432" stroke-width="11" stroke-linecap="round"/></g></svg>';
 const FOOT = '<footer class="slab">' + MARK + L(
-  '<div class="links"><a href="/">訂閱</a><a href="/?archive">往期內容</a><a href="/?me">我的訂閱</a><a href="/learn/">名詞解釋</a><a href="/podcasts/">Podcast 摘要</a><a href="/tsmc-adr/">台積電 ADR 溢價</a><a href="/about/">關於</a><a href="/method/">編輯原則</a><a href="/privacy/">隱私權</a><a href="/en/" hreflang="en" lang="en">English</a><a href="mailto:brief@fiveminute.today">聯絡我們</a></div>'
+  '<div class="links"><a href="/">訂閱</a><a href="/?archive">往期內容</a><a href="/?me">我的訂閱</a><a href="/learn/">名詞解釋</a><a href="/podcasts/">Podcast 摘要</a><a href="/tsmc-adr/">台積電 ADR 溢價</a><a href="/usd-twd/">新台幣匯率</a><a href="/twse-holidays/">台股休市日</a><a href="/about/">關於</a><a href="/method/">編輯原則</a><a href="/privacy/">隱私權</a><a href="/en/" hreflang="en" lang="en">English</a><a href="mailto:brief@fiveminute.today">聯絡我們</a></div>'
   + '<p>完全免費，內容僅為資訊整理，不構成投資建議；如需修改或取消訂閱，請點右上角「登入」或信件最下方的連結<br>'
   + '我們只保存你的 Email 或 LINE 帳號（名稱、大頭貼）、選擇的區塊與評分，絕不提供給第三方；如需刪除資料，請來信 brief@fiveminute.today</p></footer>',
-  '<div class="links"><a href="/en/">Subscribe</a><a href="/en/issues/">Past issues</a><a href="/en/?me">My subscription</a><a href="/en/learn/">Glossary</a><a href="/en/podcasts/">Podcasts</a><a href="/en/tsmc-adr/">TSMC ADR premium</a><a href="/en/?about">About</a><a href="/en/?method">How we work</a><a href="/en/?privacy">Privacy</a><a href="/" hreflang="zh-Hant" lang="zh-Hant">中文</a><a href="mailto:brief@fiveminute.today">Contact</a></div>'
+  '<div class="links"><a href="/en/">Subscribe</a><a href="/en/issues/">Past issues</a><a href="/en/?me">My subscription</a><a href="/en/learn/">Glossary</a><a href="/en/podcasts/">Podcasts</a><a href="/en/tsmc-adr/">TSMC ADR premium</a><a href="/en/usd-twd/">USD/TWD rate</a><a href="/en/twse-holidays/">Taiwan market holidays</a><a href="/en/?about">About</a><a href="/en/?method">How we work</a><a href="/en/?privacy">Privacy</a><a href="/" hreflang="zh-Hant" lang="zh-Hant">中文</a><a href="mailto:brief@fiveminute.today">Contact</a></div>'
   + '<p>Free. For information only, not investment advice. To change or cancel your subscription, press "Sign in" at the top, or use the link at the bottom of any email.<br>'
   + 'We only keep your email or LINE account (name, picture), the sections you pick and your ratings, and never share them. To have your data deleted, write to brief@fiveminute.today.</p></footer>');
 const ICON = {

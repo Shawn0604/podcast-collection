@@ -29,7 +29,7 @@
 | 程式 | 誰執行 | 做什麼 |
 |---|---|---|
 | [build_site.js](build_site.js) | [site.yml](../.github/workflows/site.yml) | 每期做成靜態頁 `/issues/DATE/`（標題、摘要、分享圖、結構化資料、上一期／下一期、下載 PDF），另外產生 `latest.json`、`archive.json`、`sitemap.xml、news-sitemap.xml（Google 新聞，最近 2 天的期數）`、`robots.txt` |
-| [seo_pages.js](seo_pages.js) | build_site.js | 長青頁（讓 Google 搜尋得到）：名詞解釋 `/learn/`、`/learn/<slug>/`、節目頁 `/podcasts/`、`/podcasts/<slug>/` 與台積電 ADR 溢價 `/tsmc-adr/`（資料 `data/latest/adr-tsm.json`，不到 5 筆不做，超過 7 天沒更新會寫明），中英文各一份（英文在 `/en/` 底下）。名詞內容在 [content/glossary.json](../content/glossary.json)，有 `series` 的詞會放 `data/latest/` 的最新數字（附資料日，超過 100 天不放）並列出近期提到的日報；節目簡介在 [content/podcasts.json](../content/podcasts.json)，集數從各期 `sections.json` 的 podcasts 區塊收集（同一集只留最早那次，有沒查證說法的不放）。每頁有 canonical、hreflang、結構化資料，並寫進 `sitemap.xml` |
+| [seo_pages.js](seo_pages.js) | build_site.js | 長青頁（讓 Google 搜尋得到）：名詞解釋 `/learn/`、`/learn/<slug>/`、節目頁 `/podcasts/`、`/podcasts/<slug>/` 、台積電 ADR 溢價 `/tsmc-adr/`（資料 `data/latest/adr-tsm.json`，不到 5 筆不做，超過 7 天沒更新會寫明）、新台幣匯率 `/usd-twd/`（`fx-twd.json`）與台股休市日 `/twse-holidays/`（`twse-holidays.json`，10 月起以明年為主），中英文各一份（英文在 `/en/` 底下）。名詞內容在 [content/glossary.json](../content/glossary.json)，有 `series` 的詞會放 `data/latest/` 的最新數字（附資料日，超過 100 天不放）並列出近期提到的日報；節目簡介在 [content/podcasts.json](../content/podcasts.json)，集數從各期 `sections.json` 的 podcasts 區塊收集（同一集只留最早那次，有沒查證說法的不放）。每頁有 canonical、hreflang、結構化資料，並寫進 `sitemap.xml` |
 | [build_pdf.js](build_pdf.js) | site.yml | 每期一份手機尺寸 PDF（120×213mm，Chrome 列印）：`/issues/DATE/fiveminute-DATE.pdf`，最近 60 期。本機用 `CHROME=Chrome 路徑` 指定瀏覽器 |
 | [pdf_layout.js](pdf_layout.js) | build_pdf.js | PDF 專用版型：首頁＝今日主題＋3 件事＋市場數字（漲跌長條、每列資料日）；內頁每則標來源、發布日、「媒體報導・官方未證實」；同一事件的 Podcast 併在新聞下面（看 `sources.json` 的 `event`）。只排版、不改文字；解析不出來的區塊照原樣放，整份做不出來時 build_pdf.js 退回 Email 版面 |
 | [social_card.js](social_card.js) | site.yml | 社群圖卡：每期 `/issues/DATE/social.png`（1080×1350，Facebook、Threads 貼文）與 `social-story.png`（1080×1920，TikTok、限時動態），最近 3 期。固定六層版面，三個版型依日期三天一循環；整體觀察取自 `sections.json` 的 `observation`。Chrome 截圖，本機用 `CHROME=Chrome 路徑`。`--brand <輸出.jpg>` 做 Instagram 的備用圖 `site/social-fallback.jpg`（不含日期） |
@@ -69,6 +69,8 @@
 |---|---|---|
 | [fetch_media.js](fetch_media.js) | [data.yml](../.github/workflows/data.yml) | 讀 `routine/sources.md` 的 Podcast RSS，抓最近的新集數 → `data/latest/media.json` |
 | [fetch_adr.js](fetch_adr.js) | data.yml | 台積電 ADR 溢價：證交所 2330 收盤（官方）、Yahoo Finance 的 TSM 收盤（抓不到改用 Nasdaq）與美元兌新台幣，三個都有的交易日算一筆 → `data/latest/adr-tsm.json`（最多 500 筆，最近幾天每次覆寫）。數字超出合理範圍就略過那一天；失敗不影響其他資料 |
+| [fetch_tw.js](fetch_tw.js) | data.yml | 新台幣匯率（Yahoo Finance：美元近 2 年日線，歐元、日圓、澳幣、加幣、英鎊、港幣、新加坡幣的最新、前一日與一年前）→ `data/latest/fx-twd.json`；臺灣證券交易所今年與明年的開休市日期（中英文）→ `data/latest/twse-holidays.json`。兩份各自獨立，抓不到的保留上一次的檔案 |
+| [indexnow.js](indexnow.js) | site.yml | 部署後通知 Bing、Yahoo 等搜尋引擎有網頁更新（IndexNow；Google 不參加）：最新 2 期、首頁與每天會變的長青頁。金鑰檔是 `site/<金鑰>.txt`（公開的，不是密碼）；失敗不影響部署 |
 | [fetch_follow.js](fetch_follow.js) | data.yml | 依 `site/menu.json` 抓讀者追蹤的 Podcast、YouTube 頻道、NBA 球隊的新東西 → `data/latest/follow.json`、`state/follow_seen.json` |
 | [fetch_data.js](fetch_data.js) | data.yml | 照 `data-series.json` 抓 FRED、SEC EDGAR 官方數據 → `data/latest/` |
 | [data.js](data.js) | routine | 讀 FRED／SEC（雲端連不到時自動改讀快照）：`node tool/data.js fred DGS10 --from 2025-01-01` |

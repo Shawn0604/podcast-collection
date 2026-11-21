@@ -2,6 +2,7 @@
 // - 名詞解釋 /learn/、/learn/<slug>/（英文 /en/learn/…）：內容在 content/glossary.json；
 //   有 series 的詞會放「最新數字」（data/latest/ 的最後一筆，附資料日與來源），並列出近期提到這個詞的日報。
 // - 台積電 ADR 溢價 /tsmc-adr/（英文 /en/tsmc-adr/）：資料在 data/latest/adr-tsm.json（tool/fetch_adr.js 每天抓），走勢圖、近 20 個交易日、常見問題。
+// - 新台幣匯率 /usd-twd/、台股休市日 /twse-holidays/（中英文）：資料在 data/latest/fx-twd.json、twse-holidays.json（tool/fetch_tw.js 每天抓）。
 // - 節目頁 /podcasts/、/podcasts/<slug>/（英文 /en/podcasts/…）：節目簡介在 content/podcasts.json，
 //   集數從各期 sections.json 的 podcasts 區塊收集（同一集只留最早那次；摘要裡有沒查證說法的不放）。
 // 版面用 site/index.html 的樣式；畫面先寫進 <main>（沒跑 JS 也看得到），index.html 的 renderPage 再補上訂閱框與頁尾。
@@ -264,6 +265,169 @@ module.exports = function buildSeoPages(o) {
         { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: en ? 'en' : 'zh-Hant',
           mainEntity: T.parts.map(x => ({ '@type': 'Question', name: x[0], acceptedAnswer: { '@type': 'Answer', text: x[1] } })) },
         crumbs([[T.home, base + '/'], [T.h1, base + p]])] });
+    }
+  }
+  // ===== 共用：讀 data/latest 的檔案、折線圖 =====
+  const readLatest = f => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'latest', f), 'utf8')); } catch (e) { return null; } };
+  const md2 = d => { const t = ymd(d); return t.m + '/' + t.day; };
+  const fmtN = (v, n) => Number(v).toLocaleString('en-US', { minimumFractionDigits: n, maximumFractionDigits: n });
+  // 折線圖（內嵌 SVG，顏色用網站變數，深淺色都清楚）。label：數字怎麼寫在圖上
+  const lineChart = (rows, label, aria) => {
+    const W = 640, H = 240, padL = 8, padR = 8, padT = 30, padB = 40;
+    const vals = rows.map(r => r[1]), lo = Math.min(...vals), hi = Math.max(...vals), span = (hi - lo) || 1;
+    const x = i => padL + (W - padL - padR) * (rows.length === 1 ? 0 : i / (rows.length - 1));
+    const y = v => padT + (H - padT - padB) * (1 - (v - lo) / span);
+    const pts = rows.map((r, i) => x(i).toFixed(1) + ',' + y(r[1]).toFixed(1)).join(' ');
+    const lab = (tx, ty, t, a) => '<text x="' + tx + '" y="' + ty + '" text-anchor="' + a + '" style="fill:var(--muted);font-size:22px">' + esc(t) + '</text>';
+    const last = rows[rows.length - 1];
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + esc(aria) + '" style="display:block;max-width:100%">'
+      + '<polyline fill="none" style="stroke:var(--hi)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="' + pts + '"/>'
+      + '<circle cx="' + x(rows.length - 1).toFixed(1) + '" cy="' + y(last[1]).toFixed(1) + '" r="4" style="fill:var(--hi)"/>'
+      + lab(padL, 22, label(hi), 'start') + lab(padL, H - padB + 22, label(lo), 'start')
+      + lab(W / 2, H - 4, dateText(rows[0][0], false) + ' – ' + dateText(last[0], false), 'middle') + '</svg>';
+  };
+  const TD2 = 'padding:9px 4px;border-top:1px solid var(--hair);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap';
+  const TH2 = (c, i) => '<th style="padding:9px 4px;font-size:12px;line-height:1.3;vertical-align:bottom;color:var(--muted);font-weight:700;text-align:' + (i ? 'right' : 'left') + '">' + c + '</th>';
+  const faqBox = parts => '<div class="glass faq rise d1" style="padding:8px 4px">'
+    + parts.map(x => '<div style="padding:14px 22px;border-top:1px solid var(--hair)"><h3 style="font-size:18px;margin:6px 0 8px">' + esc(x[0]) + '</h3><p style="margin:0 0 8px;color:var(--ink2)">' + esc(x[1]) + '</p></div>').join('') + '</div>';
+  const faqLd = (lang, parts) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang === 'en' ? 'en' : 'zh-Hant',
+    mainEntity: parts.map(x => ({ '@type': 'Question', name: x[0], acceptedAnswer: { '@type': 'Answer', text: x[1] } })) });
+
+  // ===== 新台幣匯率 /usd-twd/（英文 /en/usd-twd/）=====
+  // 資料：data/latest/fx-twd.json（tool/fetch_tw.js）。美元兌新台幣近一年走勢＋其他主要貨幣；超過 7 天沒更新會寫明
+  const fx = readLatest('fx-twd.json');
+  if (fx && fx.usd && (fx.usd.series || []).length >= 30) {
+    const U = fx.usd, S = U.series, yr = S.filter(r => (Date.parse(U.date) - Date.parse(r[0])) / 864e5 <= 366);
+    const stale = (Date.parse(today) - Date.parse(U.date)) / 864e5 > 7;
+    const pct = (a, b) => (a / b - 1) * 100;
+    const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + '%';
+    const NAMES = { EUR: ['歐元', 'Euro'], JPY: ['日圓', 'Japanese yen'], AUD: ['澳幣', 'Australian dollar'], CAD: ['加幣', 'Canadian dollar'], GBP: ['英鎊', 'British pound'], HKD: ['港幣', 'Hong Kong dollar'], SGD: ['新加坡幣', 'Singapore dollar'] };
+    const F = {
+      zh: { h1: '美元兌新台幣匯率', lead: '每天更新的美元兌新台幣參考匯率，附近一年走勢與其他主要貨幣',
+        title: '美元兌新台幣匯率走勢：今日匯率與近一年變化｜早上五分鐘',
+        desc: '美元兌新台幣今天多少？每天更新最新匯率、比前一日與一年前的變化和近一年走勢，另附歐元、日圓、澳幣、加幣、英鎊、港幣、新加坡幣兌新台幣',
+        now: '1 美元兌新台幣', line: d => dateText(d, false) + '｜' + fx.source.name + ' 日線收盤',
+        move: (a, b) => { const v = pct(a, b); return v === 0 ? '沒有變動' : '新台幣' + (v > 0 ? '貶值 ' : '升值 ') + Math.abs(v).toFixed(2) + '%'; },
+        vsPrev: '比前一日', vsYear: (d, r) => '比一年前（' + dateText(d, false) + ' 的 ' + fmtN(r, 3) + '）',
+        chartH: '近一年走勢', otherH: '其他貨幣兌新台幣', cols: ['貨幣', '1 單位兌新台幣', '比前一日', '比一年前'],
+        otherNote: '正數代表外幣變貴（新台幣相對貶值），負數代表外幣變便宜', name: c => NAMES[c][0] + '（' + c + '）',
+        parts: [
+          ['匯率數字變大是升值還是貶值', '美元兌新台幣從 32 變成 33，代表 1 美元可以換到更多新台幣：美元變貴，新台幣貶值；反過來數字變小就是新台幣升值'],
+          ['對住在海外的人有什麼影響', '新台幣貶值時，同樣的外幣可以換到更多新台幣，匯錢回台灣比較划算，但手上的台股和台幣存款換回外幣會變少；新台幣升值時剛好相反'],
+          ['這裡的匯率和銀行一樣嗎', '這裡是國際市場的參考匯率，銀行實際買賣會再加上價差與手續費，現金匯率差距更大；實際換匯請以銀行公告為準'],
+          ['匯率和台股有什麼關係', '外資買台股要先換成新台幣，大量買進時常伴隨新台幣升值，大量賣出時新台幣常會貶值，所以台股大漲大跌的日子，匯率也常跟著變動']],
+        src: '資料來源：', staleNote: d => '資料來源暫時沒有更新，最新一筆是 ' + d, mention: '近期提到匯率的日報',
+        note: '參考匯率，僅供參考，不構成投資或換匯建議', cta: ['人在海外，每天五分鐘看懂台灣財經', '每天早上送達，完全免費'], home: '早上五分鐘', words: ['新台幣', '匯率'] },
+      en: { h1: 'US dollar to Taiwan dollar (USD/TWD)', lead: 'A daily reference rate for the US dollar against the Taiwan dollar, with a one-year chart and other major currencies.',
+        title: 'USD to TWD exchange rate today and one-year chart | FiveMinute Daily',
+        desc: 'How many Taiwan dollars is one US dollar worth today? The latest USD/TWD rate, its change from the previous day and a year ago, a one-year chart, plus EUR, JPY, AUD, CAD, GBP, HKD and SGD against the Taiwan dollar.',
+        now: '1 US dollar in Taiwan dollars', line: d => dateText(d, true) + ' | ' + fx.source.name + ' daily close',
+        move: (a, b) => { const v = pct(a, b); return v === 0 ? 'unchanged' : 'Taiwan dollar ' + (v > 0 ? 'down ' : 'up ') + Math.abs(v).toFixed(2) + '%'; },
+        vsPrev: 'From the previous day', vsYear: (d, r) => 'From a year ago (' + fmtN(r, 3) + ' on ' + dateText(d, true) + ')',
+        chartH: 'Last 12 months', otherH: 'Other currencies in Taiwan dollars', cols: ['Currency', 'TWD per unit', '1 day', '1 year'],
+        otherNote: 'A positive change means the foreign currency got more expensive (the Taiwan dollar weakened).', name: c => NAMES[c][1] + ' (' + c + ')',
+        parts: [
+          ['Does a higher number mean the Taiwan dollar is stronger?', 'No. If USD/TWD goes from 32 to 33, one US dollar buys more Taiwan dollars: the US dollar got stronger and the Taiwan dollar weaker. A lower number means a stronger Taiwan dollar.'],
+          ['What does it mean if I live outside Taiwan?', 'When the Taiwan dollar weakens, the same foreign money buys more Taiwan dollars, so sending money to Taiwan goes further, but Taiwan stocks and savings are worth less once converted back. When it strengthens, the opposite happens.'],
+          ['Is this the rate my bank will give me?', 'No. This is a market reference rate. Banks add a spread and fees, and cash rates differ even more. Check your bank\'s posted rate before exchanging money.'],
+          ['How is the exchange rate linked to Taiwan stocks?', 'Foreign investors need Taiwan dollars to buy Taiwan stocks, so heavy foreign buying often comes with a stronger Taiwan dollar and heavy selling with a weaker one. Big days in Taiwan stocks often move the currency too.']],
+        src: 'Source: ', staleNote: d => 'The data source has not updated recently. Latest figures are from ' + d + '.', mention: 'Recent issues that mention the Taiwan dollar',
+        note: 'Reference rates for information only, not investment or currency exchange advice.', cta: ['Taiwan\'s markets in five minutes a day, wherever you live', 'Free, in your inbox every morning.'], home: 'FiveMinute Daily', words: ['Taiwan dollar', 'TWD'] },
+    };
+    for (const lang of ['zh', 'en']) {
+      const en = lang === 'en', base = en ? '/en' : '', T = F[lang], p = '/usd-twd/', SEP = en ? '. ' : '；';
+      const mentions = corpus[lang].filter(i => hit(i.text, T.words, en)).slice(0, 5).map(i => i.x);
+      const others = (fx.others || []).filter(o => NAMES[o.code]);
+      const dp = c => c === 'JPY' ? 4 : 3;
+      const html = head(null, T.h1, T.lead)
+        + '<div class="glass fact rise d1"><small>' + T.now + '</small><b>' + fmtN(U.rate, 3) + '</b><span>' + esc(T.line(U.date)) + '</span>'
+        + '<span style="display:block;margin-top:4px">' + esc(T.vsPrev + (en ? ': ' : '：') + T.move(U.rate, U.prev)) + (U.year_ago ? esc(SEP + T.vsYear(U.year_ago_date, U.year_ago) + (en ? ': ' : '：') + T.move(U.rate, U.year_ago)) : '') + '</span>'
+        + (stale ? '<span style="display:block;margin-top:4px;font-weight:700">' + esc(T.staleNote(dateText(U.date, en))) + '</span>' : '') + '</div>'
+        + '<h2 class="sub-h">' + T.chartH + '</h2><div class="glass rise d1" style="padding:16px 14px 10px">' + lineChart(yr, v => fmtN(v, 2), T.h1 + ': ' + fmtN(yr[0][1], 3) + ' → ' + fmtN(U.rate, 3)) + '</div>'
+        + (others.length ? '<h2 class="sub-h">' + T.otherH + '</h2><div class="glass rise d1" style="padding:6px 10px;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13.5px">'
+          + '<thead><tr>' + T.cols.map(TH2).join('') + '</tr></thead><tbody>'
+          + others.map(o => '<tr><td style="' + TD2 + ';text-align:left;white-space:normal">' + esc(T.name(o.code)) + '</td><td style="' + TD2 + ';font-weight:700">' + fmtN(o.rate, dp(o.code)) + '</td><td style="' + TD2 + '">' + sgn(pct(o.rate, o.prev))
+            + '</td><td style="' + TD2 + '">' + (o.year_ago ? sgn(pct(o.rate, o.year_ago)) : '—') + '</td></tr>').join('')
+          + '</tbody></table></div><p class="muted" style="font-size:13px;margin:10px 6px 0">' + esc(T.otherNote) + (en ? ' Rates as of ' : '｜') + dateText(others[0].date, en) + (en ? '.' : '') + '</p>' : '')
+        + '<p class="muted" style="font-size:13px;margin:10px 6px 0">' + T.src + '<a href="' + esc(fx.source.url) + '" target="_blank" rel="noopener">' + esc(fx.source.name) + '</a></p>'
+        + '<h2 class="sub-h">' + (en ? 'Questions' : '常見問題') + '</h2>' + faqBox(T.parts)
+        + (mentions.length ? '<h2 class="sub-h">' + T.mention + '</h2><div class="glass list">' + mentions.map(x => issueRow(x, en)).join('') + '</div>' : '')
+        + '<p class="muted" style="font-size:13px;margin:22px 6px 0">' + T.note + '</p>';
+      write(lang, { path: p, both: true, title: T.title, desc: T.desc, html, cta: T.cta, ld: [
+        { '@context': 'https://schema.org', '@type': 'Dataset', name: T.h1, description: T.desc, url: SITE + base + p, inLanguage: en ? 'en' : 'zh-Hant',
+          isAccessibleForFree: true, temporalCoverage: S[0][0] + '/' + U.date, dateModified: U.date, creator: ORG[lang] },
+        faqLd(lang, T.parts), crumbs([[T.home, base + '/'], [T.h1, base + p]])] });
+    }
+  }
+
+  // ===== 台股休市日 /twse-holidays/（英文 /en/twse-holidays/）=====
+  // 資料：data/latest/twse-holidays.json（臺灣證券交易所公告，今年與明年）。週末本來就休市，不列；
+  // 「開始交易日」「最後交易日」（開紅盤、封關）照常交易，另外標示
+  const hol = readLatest('twse-holidays.json');
+  const yearsH = hol && hol.years ? Object.keys(hol.years).sort() : [];
+  if (yearsH.length) {
+    const tradeDay = d => /開始交易日|最後交易日/.test(d.name);
+    const weekday = d => { const w = ymd(d.date).w; return w > 0 && w < 6; };
+    const clean = t => String(t).replace(/[。\s]+$/, '').replace(/\s*\/\s*/g, '／');
+    const EN_TRADE = { '國曆新年開始交易日': 'First trading day of the year', '農曆春節前最後交易日': 'Last trading day before Lunar New Year', '農曆春節後開始交易日': 'First trading day after Lunar New Year' };
+    const enName = d => tradeDay(d) ? (EN_TRADE[clean(d.name)] || '') : /No Trading/i.test(d.en) ? 'No trading (settlement only)' : /^Adjusted Holiday$/i.test(d.en) ? 'Adjusted holiday' : (d.en || 'Market closed').replace(/[’]/g, '\'');
+    const thisYear = today.slice(0, 4), nextYear = String(Number(thisYear) + 1);
+    const main = hol.years[nextYear] && today.slice(5) >= '10-01' ? nextYear : (hol.years[thisYear] ? thisYear : yearsH[yearsH.length - 1]);
+    const closedOf = y => (hol.years[y] || []).filter(d => !tradeDay(d) && weekday(d));
+    const nextClose = yearsH.flatMap(closedOf).find(d => d.date >= today);
+    const H2 = {
+      zh: { h1: main + ' 台股休市日', title: main + ' 台股休市日：全年休市日與封關、開紅盤日期｜早上五分鐘',
+        desc: main + ' 年台股哪幾天休市？臺灣證券交易所公告的全年休市日、農曆春節封關與開紅盤日期，以及颱風假等臨時休市的說明',
+        lead: '臺灣證券交易所公告的休市日（只列平日，週末本來就休市），以及春節前後照常交易的封關、開紅盤日',
+        next: '下一個休市日', week: d => '（' + WEEK[ymd(d).w] + '）', count: (y, n) => y + ' 年平日休市共 ' + n + ' 天',
+        yearH: y => y + ' 年', rest: y => y + ' 年還沒到的休市日', trade: '照常交易', none: '今年已經沒有休市日',
+        parts: [
+          ['台股的交易時間', '一般交易時段是台北時間週一到週五上午 9 點到下午 1 點半，週末與國定假日休市'],
+          ['什麼是封關和開紅盤', '封關是農曆春節前最後一個交易日，開紅盤是春節後第一個交易日；春節前通常還有一兩天「市場無交易，僅辦理結算交割」，這幾天不能買賣股票'],
+          ['什麼是補假', '國定假日遇到週末時，會在前一個週五或下一個週一補放一天，這一天台股也休市'],
+          ['颱風假台股會休市嗎', '台北市宣布停止上班時，台股通常會跟著休市，以證交所當天公告為準，這種臨時休市不會出現在上面的表'],
+          ['台股休市時，美股會開嗎', '台股和美股的假日不同：台股休市、美股照常交易的日子，台積電 ADR 等在美國掛牌的台灣公司股票仍會變動，台股開盤後才會反映']],
+        src: '資料來源：', mention: '相關頁面', adr: '台積電 ADR 溢價', fx: '新台幣匯率',
+        note: '日期以臺灣證券交易所公告為準', cta: ['人在海外，每天五分鐘看懂台灣財經', '每天早上送達，完全免費'], home: '早上五分鐘' },
+      en: { h1: 'Taiwan stock market holidays ' + main, title: 'Taiwan stock market holidays ' + main + ': TWSE closures and trading days | FiveMinute Daily',
+        desc: 'When is the Taiwan stock market closed in ' + main + '? Every weekday closure announced by the Taiwan Stock Exchange, the last and first trading days around Lunar New Year, and what happens on typhoon days.',
+        lead: 'Weekday closures announced by the Taiwan Stock Exchange (weekends are always closed), plus the trading days just before and after Lunar New Year.',
+        next: 'Next market holiday', week: d => ' (' + WEEK_EN[ymd(d).w] + ')', count: (y, n) => n + ' weekday closures in ' + y,
+        yearH: y => String(y), rest: y => 'Remaining closures in ' + y, trade: 'Trading day', none: 'No closures left this year',
+        parts: [
+          ['What are Taiwan\'s trading hours?', 'The regular session runs 9:00 am to 1:30 pm Taipei time, Monday to Friday. The market is closed on weekends and public holidays.'],
+          ['What happens around Lunar New Year?', 'There is a last trading day before the holiday and a first trading day after it. In between, the exchange usually has one or two "no trading, settlement only" days when you cannot buy or sell shares.'],
+          ['What is an adjusted holiday?', 'When a public holiday falls on a weekend, the Friday before or the Monday after is given as a day off, and the stock market is closed that day too.'],
+          ['Does the market close for typhoons?', 'When Taipei City suspends work for a typhoon, the stock market usually closes as well. The exchange announces it on the day, so these closures are not in the table.'],
+          ['Is the US market open when Taiwan is closed?', 'Often, yes, since the holidays differ. On those days, US-listed Taiwanese stocks such as the TSMC ADR keep trading, and the Taiwan market catches up when it reopens.']],
+        src: 'Source: ', mention: 'Related pages', adr: 'TSMC ADR premium', fx: 'USD/TWD rate',
+        note: 'Dates as announced by the Taiwan Stock Exchange.', cta: ['Taiwan\'s markets in five minutes a day, wherever you live', 'Free, in your inbox every morning.'], home: 'FiveMinute Daily' },
+    };
+    const row = (d, en, T) => {
+      const name = en ? enName(d) : clean(d.name);
+      if (!name) return '';
+      const trade = tradeDay(d), past = d.date < today;
+      return '<tr style="' + (past ? 'opacity:.55' : '') + '"><td style="' + TD2 + ';text-align:left;width:5.5em">' + md2(d.date) + '<span class="muted" style="font-size:12px">' + T.week(d.date) + '</span></td>'
+        + '<td style="' + TD2 + ';text-align:left;white-space:normal">' + esc(name) + (trade ? ' <span style="font-size:12px;font-weight:700;color:var(--hi)">' + T.trade + '</span>' : '') + '</td></tr>';
+    };
+    for (const lang of ['zh', 'en']) {
+      const en = lang === 'en', base = en ? '/en' : '', T = H2[lang], p = '/twse-holidays/';
+      const src = hol.source, srcHtml = T.src + '<a href="' + esc(en ? src.url_en : src.url) + '" target="_blank" rel="noopener">' + esc(en ? src.name_en : src.name) + '</a>';
+      const table = (y, onlyFuture) => {
+        const list = (hol.years[y] || []).filter(d => weekday(d) && (!onlyFuture || d.date >= today));
+        return list.length ? '<div class="glass rise d1" style="padding:6px 10px"><table style="width:100%;border-collapse:collapse;font-size:14px"><tbody>' + list.map(d => row(d, en, T)).join('') + '</tbody></table></div>'
+          : '<p class="muted" style="margin:0 6px">' + T.none + '</p>';
+      };
+      const order = [main].concat(yearsH.filter(y => y !== main));
+      const html = head(null, T.h1, T.lead)
+        + (nextClose ? '<div class="glass fact rise d1"><small>' + T.next + '</small><b>' + md2(nextClose.date) + esc(T.week(nextClose.date)) + '</b><span>' + esc(en ? enName(nextClose) : clean(nextClose.name)) + (en ? ' | ' : '｜') + dateText(nextClose.date, en) + '</span>'
+          + '<span style="display:block;margin-top:4px">' + esc(T.count(main, closedOf(main).length)) + '</span></div>' : '')
+        + order.map(y => '<h2 class="sub-h">' + esc(y === thisYear && y !== main ? T.rest(y) : T.yearH(y)) + '</h2>' + table(y, y === thisYear && y !== main)).join('')
+        + '<p class="muted" style="font-size:13px;margin:10px 6px 0">' + srcHtml + '</p>'
+        + '<h2 class="sub-h">' + (en ? 'Questions' : '常見問題') + '</h2>' + faqBox(T.parts)
+        + '<h2 class="sub-h">' + T.mention + '</h2><div class="row" style="margin-top:0"><a class="btn ghost small" href="' + base + '/tsmc-adr/">' + T.adr + '</a><a class="btn ghost small" href="' + base + '/usd-twd/">' + T.fx + '</a></div>'
+        + '<p class="muted" style="font-size:13px;margin:22px 6px 0">' + T.note + '</p>';
+      write(lang, { path: p, both: true, title: T.title, desc: T.desc, html, cta: T.cta, ld: [faqLd(lang, T.parts), crumbs([[T.home, base + '/'], [T.h1, base + p]])] });
     }
   }
   return urls;

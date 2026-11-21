@@ -119,6 +119,8 @@ for (const [lg, pre] of [['zh', '/'], ['en', '/en/']]) {
   add(lg + '-podcasts', pre + 'podcasts/');
   add(lg + '-podcast-show', pre + 'podcasts/a16z/');
   add(lg + '-tsmc-adr', pre + 'tsmc-adr/');
+  add(lg + '-usd-twd', pre + 'usd-twd/');
+  add(lg + '-twse-holidays', pre + 'twse-holidays/');
   add(lg + '-404', pre + 'no-such-page/', { notfound: true });
   add(lg + '-invalid', pre + '?t=tok_gone_12345678');
   add(lg + '-rated-up', pre + '?t=' + (lg === 'zh' ? 'tok_email_12345678' : 'tok_en_1234567890') + '&rate=up&d=' + LAST);

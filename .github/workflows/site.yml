@@ -18,6 +18,9 @@ on:
       - tool/takeaways.js
       - content/**
       - data/latest/adr-tsm.json
+      - data/latest/fx-twd.json
+      - data/latest/twse-holidays.json
+      - tool/indexnow.js
       - tool/build_pdf.js
       - tool/pdf_layout.js
       - functions/**
@@ -101,6 +104,10 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy _site --project-name=fiveminute --branch=main --commit-dirty=true
+      # 通知 Bing／Yahoo 等搜尋引擎有網頁更新（IndexNow）；失敗不影響部署
+      - name: Notify search engines (IndexNow)
+        continue-on-error: true
+        run: node tool/indexnow.js _site
       # 記錄最近幾次部署（哪一版是正式版），出問題時看這裡
       - name: List recent deployments
         uses: cloudflare/wrangler-action@v3

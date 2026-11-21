@@ -38,6 +38,8 @@
 | `learn` | 名詞解釋 |
 | `podcast` | 節目頁 |
 | `adr` | 台積電 ADR 溢價（`/tsmc-adr/`） |
+| `fx` | 新台幣匯率（`/usd-twd/`） |
+| `holidays` | 台股休市日（`/twse-holidays/`） |
 | `method` | 編輯原則 |
 | `other` | 其他 |
 

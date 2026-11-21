@@ -19,6 +19,7 @@ on:
       - routine/sources.md
       - tool/fetch_follow.js
       - tool/fetch_adr.js
+      - tool/fetch_tw.js
       - site/menu.json
       - .github/workflows/data.yml
 
@@ -54,6 +55,10 @@ jobs:
       - name: Fetch TSMC ADR premium
         continue-on-error: true
         run: node tool/fetch_adr.js
+      # 新台幣匯率與台股休市日（網站 /usd-twd/、/twse-holidays/ 用）；失敗不影響其他資料
+      - name: Fetch TWD rates and TWSE holidays
+        continue-on-error: true
+        run: node tool/fetch_tw.js
       - name: Commit snapshot
         run: |
           git config user.name "data-snapshot[bot]"
