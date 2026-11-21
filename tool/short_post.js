@@ -35,7 +35,7 @@ function captionOf(short, platform) {
 
 async function call(method, url, params, name) {
   const body = new URLSearchParams(params);
-  const res = method === 'GET' ? await fetch(url + '?' + body) : await fetch(url, { method: 'POST', body });
+  const res = method === 'GET' || method === 'DELETE' ? await fetch(url + '?' + body, { method }) : await fetch(url, { method: 'POST', body });
   let j = null;
   try { j = await res.json(); } catch (e) { /* 不是 JSON */ }
   if (!res.ok || !j || j.error) throw new Error(name + ' ' + new URL(url).pathname + ' ' + res.status + ' ' + ((j && j.error && j.error.message) || ''));
@@ -65,6 +65,7 @@ async function threadsVideo(short, url, token) {
     const s = await call('GET', THREADS + '/' + box.id, { fields: 'status,error_message', access_token: token }, 'Threads');
     if (s.status === 'FINISHED') break;
     if (s.status === 'ERROR' || s.status === 'EXPIRED') throw new Error('Threads 處理影片失敗：' + (s.error_message || s.status));
+    if (i === 29) throw new Error('Threads 5 分鐘還沒處理完影片');
   }
   await call('POST', THREADS + '/' + me.id + '/threads_publish', { creation_id: box.id, access_token: token }, 'Threads');
   return 'posted';
@@ -86,6 +87,7 @@ async function instagramReel(short, url, acct) {
     const s = await call('GET', GRAPH + '/' + box.id, { fields: 'status_code', access_token: acct.token }, 'Instagram');
     if (s.status_code === 'FINISHED') break;
     if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new Error('Instagram 處理影片失敗（' + s.status_code + '）');
+    if (i === 29) throw new Error('Instagram 5 分鐘還沒處理完影片');
   }
   await call('POST', GRAPH + '/' + acct.id + '/media_publish', { creation_id: box.id, access_token: acct.token }, 'Instagram');
   return 'posted';
@@ -106,9 +108,67 @@ async function telegramVideo(short, url, token, chat) {
   return 'posted';
 }
 
+// 檢查（不發文）：用已上線的影片在 Threads、Instagram 建容器但不發布（24 小時後自己消失）、
+// Facebook 上傳成「不公開」再刪掉、Telegram 確認機器人能在頻道發文。確認參數、權限、影片格式都被平台接受。
+async function check(short, env) {
+  const url = BASE + '/' + short.date + '.mp4';
+  const bad = [];
+  const ok = m => console.log('✓ ' + m), no = m => { console.log('✗ ' + m); bad.push(m); };
+  async function poll(get, done, fail) {
+    const s = Date.now();
+    for (let i = 0; i < 30; i++) {
+      await sleep(10000);
+      const st = await get();
+      if (done(st)) return Math.round((Date.now() - s) / 1000);
+      if (fail(st)) throw new Error(JSON.stringify(st));
+    }
+    throw new Error('5 分鐘還沒處理完');
+  }
+  try { await waitVideo(url, 1, 0); ok('影片網址：' + url); } catch (e) { no(e.message); return bad; }
+  const thToken = th.loadToken(env);
+  if (!thToken) no('Threads 沒有權杖');
+  else try {
+    const me = await call('GET', THREADS + '/me', { fields: 'id', access_token: thToken }, 'Threads');
+    await call('GET', THREADS + '/' + me.id + '/threads', { fields: 'text', limit: '15', access_token: thToken }, 'Threads');
+    const box = await call('POST', THREADS + '/' + me.id + '/threads', { media_type: 'VIDEO', video_url: url, text: captionOf(short, 'threads'), is_made_with_ai: 'true', access_token: thToken }, 'Threads');
+    const sec = await poll(() => call('GET', THREADS + '/' + box.id, { fields: 'status,error_message', access_token: thToken }, 'Threads'), s => s.status === 'FINISHED', s => s.status === 'ERROR' || s.status === 'EXPIRED');
+    ok('Threads 影片容器處理完成（' + sec + ' 秒，沒有發布）');
+  } catch (e) { no('Threads：' + e.message.slice(0, 200)); }
+  const acct = ig.loadAccount(env);
+  if (!acct) no('Instagram 沒有設定');
+  else try {
+    await call('GET', GRAPH + '/' + acct.id + '/media', { fields: 'caption', limit: '15', access_token: acct.token }, 'Instagram');
+    const q = await call('GET', GRAPH + '/' + acct.id + '/content_publishing_limit', { fields: 'quota_usage,config', access_token: acct.token }, 'Instagram');
+    const d = (q.data || [])[0] || {};
+    ok('Instagram 發文額度：24 小時用了 ' + d.quota_usage + ' / ' + ((d.config || {}).quota_total || '?'));
+    const box = await call('POST', GRAPH + '/' + acct.id + '/media', { media_type: 'REELS', video_url: url, caption: captionOf(short, 'instagram'), share_to_feed: 'true', is_ai_generated: 'true', access_token: acct.token }, 'Instagram');
+    const sec = await poll(() => call('GET', GRAPH + '/' + box.id, { fields: 'status_code,status', access_token: acct.token }, 'Instagram'), s => s.status_code === 'FINISHED', s => s.status_code === 'ERROR' || s.status_code === 'EXPIRED');
+    ok('Instagram Reels 容器處理完成（' + sec + ' 秒，沒有發布）');
+  } catch (e) { no('Instagram：' + e.message.slice(0, 200)); }
+  const page = fb.loadPage(env);
+  if (!page) no('Facebook 沒有粉專權杖');
+  else try {
+    await call('GET', GRAPH + '/' + page.id + '/videos', { fields: 'description', limit: '15', access_token: page.token }, 'Facebook');
+    const v = await call('POST', GRAPH + '/' + page.id + '/videos', { file_url: url, title: '檢查用', description: '（檢查用，不公開，會刪掉）', published: 'false', access_token: page.token }, 'Facebook');
+    ok('Facebook 影片上傳被接受（不公開）');
+    await sleep(20000);
+    try { await call('DELETE', GRAPH + '/' + v.id, { access_token: page.token }, 'Facebook'); ok('Facebook 檢查用影片已刪除'); }
+    catch (e) { console.log('注意：Facebook 檢查用影片沒刪掉（不公開，不影響）：' + e.message.slice(0, 120)); }
+  } catch (e) { no('Facebook：' + e.message.slice(0, 200)); }
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHANNEL_ZH) no('Telegram 中文頻道沒有設定');
+  else try {
+    const tg = async (m, q) => { const r = await fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/' + m + '?' + new URLSearchParams(q)); const j = await r.json(); if (!j.ok) throw new Error(m + ' ' + j.description); return j.result; };
+    const bot = await tg('getMe', {});
+    const mem = await tg('getChatMember', { chat_id: env.TELEGRAM_CHANNEL_ZH, user_id: bot.id });
+    if (mem.status === 'creator' || (mem.status === 'administrator' && mem.can_post_messages !== false)) ok('Telegram 機器人可以在中文頻道發文');
+    else no('Telegram 機器人在頻道的身分是 ' + mem.status + '，不能發文');
+  } catch (e) { no('Telegram：' + e.message.slice(0, 200)); }
+  return bad;
+}
+
 async function main() {
   const [dir, cmd] = process.argv.slice(2);
-  if (!dir) throw new Error('用法：node tool/short_post.js issues/日期 [preview]');
+  if (!dir) throw new Error('用法：node tool/short_post.js issues/日期 [preview|check]');
   const short = JSON.parse(fs.readFileSync(path.join(dir, 'short.json'), 'utf8'));
   if (cmd === 'preview') {
     for (const p of ['threads', 'facebook', 'instagram']) console.log('--- ' + p + ' ---\n' + captionOf(short, p) + '\n');
@@ -116,6 +176,12 @@ async function main() {
     return;
   }
   const env = process.env;
+  if (cmd === 'check') {
+    const bad = await check(short, env);
+    if (bad.length) throw new Error('檢查有 ' + bad.length + ' 項沒過');
+    console.log('全部通過（沒有發布任何東西）');
+    return;
+  }
   const url = await waitVideo(BASE + '/' + short.date + '.mp4', 24, 15000);
   console.log('影片已上線：' + url);
   const jobs = [];

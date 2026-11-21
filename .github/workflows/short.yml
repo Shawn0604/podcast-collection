@@ -3,7 +3,8 @@
 # 流程：檢查稿子（tool/check_short.js）→ 產生影片（tool/short_video.py，Gemini 語音）→ 放上 Cloudflare Pages 專案 fiveminute-shorts
 #      （https://fiveminute-shorts.pages.dev/日期.mp4，只放最新一支，平台抓走後就各自保存）→ 各平台發文（tool/short_post.js）。
 # - 自動：只在 short.json 第一次推上來、而且是台北今天那一期時才發（之後修改 short.json 不會重發，Telegram 沒辦法查重複）。
-# - 手動：Actions → short → Run workflow。build＝只產生影片並放上網址（不發文）；post＝產生並發文（已貼過的平台會跳過，Telegram 會再貼一次）；issue 填 example＝用 routine/short-example.json 試做（不發文）。
+# - 手動：Actions → short → Run workflow。build＝只產生影片並放上網址（不發文）；post＝產生並發文（已貼過的平台會跳過，Telegram 會再貼一次）；issue 填 example＝用 routine/short-example.json 試做（不發文）；
+#   check＝不產生影片、不發文，用網址上現有的影片確認各平台收得下（Threads／Instagram 建容器不發布、Facebook 不公開上傳再刪、Telegram 查權限）。
 # 需要 repo secrets：GEMINI_API_KEY（Google AI Studio 免費金鑰）；其餘沿用 CLOUDFLARE_*、THREADS_*、FB、TELEGRAM_*、SEND_API_KEY。
 name: short
 
@@ -15,9 +16,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'build＝只產生影片（不發文）；post＝產生並發文'
+        description: 'build＝只產生影片（不發文）；post＝產生並發文；check＝用現有影片檢查各平台（不發文）'
         type: choice
-        options: [build, post]
+        options: [build, post, check]
         default: build
       issue:
         description: '期數資料夾（例如 issues/2026-11-20），空白＝最新一期有 short.json 的；example＝用範例試做（不發文）'
@@ -34,13 +35,13 @@ concurrency:
 jobs:
   short:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 1
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -59,12 +60,15 @@ jobs:
             fi
             [ -z "$dir" ] && dir=$(ls -d issues/*/ | sed 's#/$##' | while read d; do [ -f "$d/short.json" ] && echo "$d"; done | sort | tail -1)
           else
-            # 這次 push 新增（不是修改）的 short.json，而且是今天那一期，才自動發
-            dir=$(git diff --name-status HEAD~1 HEAD -- 'issues/*/short.json' | awk '$1=="A"{print $2}' | sed 's#/short.json##' | sort | tail -1)
+            # 這次 push（可能有好幾個 commit）新增（不是修改）的 short.json，而且是今天那一期，才自動發
+            before="${{ github.event.before }}"
+            if echo "$before" | grep -q '^0*$'; then base=$(git hash-object -t tree /dev/null); else git fetch -q --depth=1 origin "$before"; base="$before"; fi
+            dir=$(git diff --name-status "$base" HEAD -- 'issues/*/short.json' | awk '$1=="A"{print $2}' | sed 's#/short.json##' | sort | tail -1)
             if [ -z "$dir" ]; then echo "short.json 是修改不是新增，不自動發（要重發請手動跑 post）"; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
             post=$([ "$(basename "$dir")" = "$today" ] && echo yes || echo no)
           fi
           [ -f "$dir/short.json" ] || { echo "找不到 $dir/short.json"; exit 1; }
+          if [ "${{ inputs.action }}" = "check" ]; then echo "dir=$dir" >> "$GITHUB_OUTPUT"; echo "go=check" >> "$GITHUB_OUTPUT"; echo "只檢查各平台：$dir"; exit 0; fi
           echo "期數：$dir；發文：$post"
           echo "dir=$dir" >> "$GITHUB_OUTPUT"; echo "post=$post" >> "$GITHUB_OUTPUT"; echo "go=yes" >> "$GITHUB_OUTPUT"
       - name: Check script
@@ -82,6 +86,8 @@ jobs:
         run: |
           which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
           sudo apt-get install -y -qq fonts-noto-cjk >/dev/null || true
+          # 旁白快取只留最近 5 天，免得快取一天天變大
+          if [ -d _shorts/work ]; then find _shorts/work -type f -mtime +5 -delete; fi
           python3 tool/short_video.py "${{ steps.d.outputs.dir }}" _shorts
           mkdir -p _site_shorts
           d=$(basename "${{ steps.d.outputs.dir }}")
@@ -110,6 +116,15 @@ jobs:
         run: node tool/short_post.js "${{ steps.d.outputs.dir }}"
         env:
           SEND_API_KEY: ${{ secrets.SEND_API_KEY }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          THREADS_KEY: ${{ secrets.THREADS_KEY }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ZH: ${{ secrets.TELEGRAM_CHANNEL_ZH }}
+      - name: Check platforms (no posting)
+        if: steps.d.outputs.go == 'check'
+        run: node tool/short_post.js "${{ steps.d.outputs.dir }}" check
+        env:
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
           THREADS_KEY: ${{ secrets.THREADS_KEY }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}

@@ -80,7 +80,8 @@ body{font-family:'Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-ser
 .prog{position:absolute;top:280px;left:76px;right:150px;display:flex;gap:8px}
 .prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}
 .prog i.on{background:var(--acc)}
-.stage{position:absolute;top:350px;left:76px;right:110px;height:860px}
+.stage{position:absolute;top:350px;left:76px;right:110px;height:860px;overflow:hidden}
+.fit{position:relative}
 .src{position:absolute;top:1226px;left:76px;right:150px;font-size:23px;line-height:1.4;color:var(--soft)}
 .cap{position:absolute;top:1290px;left:60px;right:140px;display:flex}
 .cap p{background:#071F17;color:#fff;border-left:10px solid var(--lime);border-radius:14px;padding:22px 30px;
@@ -90,7 +91,7 @@ body{font-family:'Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-ser
 .hide{visibility:hidden}
 .dim{opacity:.35}
 .kick{font-size:30px;font-weight:700;letter-spacing:6px;color:var(--acc)}
-h1{font-size:104px;line-height:1.18;font-weight:900;letter-spacing:1px;margin-top:20px}
+h1{font-size:104px;line-height:1.18;font-weight:900;letter-spacing:1px;margin-top:20px;white-space:nowrap}
 h1 em,h2 em{font-style:normal;color:var(--acc)}
 h2{font-size:64px;line-height:1.2;font-weight:900}
 .teaser{font-size:48px;line-height:1.5;font-weight:700;margin-top:60px;color:var(--soft)}
@@ -129,6 +130,11 @@ h2{font-size:64px;line-height:1.2;font-weight:900}
 .btn{margin-top:60px;background:var(--lime);color:var(--green);font-size:48px;font-weight:900;padding:30px 64px;border-radius:999px}
 .url{margin-top:28px;font-size:46px;font-weight:700}
 """
+# 字型載入後：大標題太寬就縮字；畫面內容比舞台高或寬，就整個等比例縮小，不會壓到出處和字幕
+FIT = ("<script>document.fonts.ready.then(()=>{const s=document.querySelector('.stage'),f=s.firstElementChild;"
+       "document.querySelectorAll('h1').forEach(h=>{let z=104;while(h.scrollWidth>h.clientWidth&&z>56){z-=4;h.style.fontSize=z+'px'}});"
+       "const r=Math.min(1,s.clientHeight/f.scrollHeight,s.clientWidth/f.scrollWidth);"
+       "if(r<1){f.style.transformOrigin='top left';f.style.transform='scale('+r+')'}})</script>")
 FONTS = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800'
          '&family=Noto+Sans+TC:wght@400;500;700;900&display=block">')
 
@@ -185,12 +191,16 @@ def st_chart(sc, k):
     for i, d in segs:
         if i >= show:
             continue
-        pct = d / vals[i - 1] * 100
-        arrow, col = ('▲', up) if d > 0 else ('▼', down)
+        pct = d / vals[i - 1] * 100 if vals[i - 1] else None  # 前一個是 0，算不出百分比
+        arrow, col = ('▲', up) if d > 0 else ('▼', down) if d < 0 else ('－', '#4A6257')
         unit = sc.get('unit', '')
-        label = f'{arrow} {fmt(abs(d))} {unit}（{pct:+.1f}%）'.replace('+', '+').replace('-', '−') if i == biggest and unit else f'{arrow} {abs(pct):.1f}%'
+        if i == biggest and unit:
+            label = f'{arrow} {fmt(abs(d))} {unit}' + (f'（{pct:+.1f}%）'.replace('-', '−') if pct is not None else '')
+        else:
+            label = f'{arrow} {abs(pct):.1f}%' if pct is not None else f'{arrow} {fmt(abs(d))}'
         mx, my = (X(i - 1) + X(i)) / 2, (Y(vals[i - 1]) + Y(vals[i])) / 2
-        ann += f'<text x="{mx + 30:.0f}" y="{my - 14:.0f}" font-size="40" font-weight="900" fill="{col}">{esc(label)}</text>'
+        w = sum(40 if ord(c) > 255 else 25 for c in label)  # 約略字寬，不超出圖的右邊
+        ann += f'<text x="{min(mx + 30, 895 - w):.0f}" y="{my - 14:.0f}" font-size="40" font-weight="900" fill="{col}">{esc(label)}</text>'
     grid = ''.join(f'<line x1="40" x2="880" y1="{yt + (yb - yt) * f:.0f}" y2="{yt + (yb - yt) * f:.0f}" stroke="rgba(15,61,46,.10)" stroke-width="2"/>' for f in (0, .5, 1))
     svg = f'<svg width="900" height="790" viewBox="0 0 900 790">{grid}<path d="{path}" fill="none" stroke="#0F3D2E" stroke-width="8" stroke-linejoin="round"/>{dots}{ann}</svg>'
     b = sc.get('badge')
@@ -204,9 +214,9 @@ def st_chart(sc, k):
 
 def st_bignumber(sc, k):
     at = int(sc.get('at', 1 if sc.get('teaser') else 0))
-    mx = max([float(b['value']) for b in sc.get('bars', [])] or [1])
+    mx = max([float(b['value']) for b in sc.get('bars', [])] + [1e-9])
     bars = ''.join(f'<div class="brow{vis(k, b.get("at", at))}"><div class="l">{txt(b.get("label"))}<b class="num">{txt(b.get("text", b["value"]))}</b></div>'
-                   f'<div class="b{" hl" if b.get("hl") else ""}" style="width:{float(b["value"]) / mx * 100:.1f}%"></div></div>' for b in sc.get('bars', []))
+                   f'<div class="b{" hl" if b.get("hl") else ""}" style="width:{max(float(b["value"]), 0) / mx * 100:.1f}%"></div></div>' for b in sc.get('bars', []))
     teaser = f'<div class="teaser">{txt(sc.get("teaser"))}</div>' if sc.get('teaser') and k < at else ''
     return (f'<div class="kick">{txt(sc.get("kicker"))}</div><h2 style="margin-top:16px">{txt(sc.get("title"))}</h2>{teaser}'
             f'<div class="{"" if k >= at else "hide"}"><div class="big num">{txt(sc.get("value"))}<small>{txt(sc.get("unit"))}</small></div>'
@@ -261,8 +271,8 @@ def page(short, si, k):
     return (f'<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">{FONTS}<style>{CSS}</style></head>'
             f'<body class="{"dark" if dark else "light"}">'
             f'<div class="bar"><img src="{MARK if dark else BADGE}"><b>早上五分鐘</b><span>新聞解說・<span class="num" style="margin:0;color:inherit">{date}</span></span></div>'
-            f'<div class="prog">{prog}</div><div class="stage">{STAGES[sc["type"]](sc, k)}</div>'
-            f'<div class="src">{esc(source)}</div><div class="cap"><p>{caption_html(sc["lines"][k])}</p></div></body></html>')
+            f'<div class="prog">{prog}</div><div class="stage"><div class="fit">{STAGES[sc["type"]](sc, k)}</div></div>'
+            f'<div class="src">{esc(source)}</div><div class="cap"><p>{caption_html(sc["lines"][k])}</p></div>{FIT}</body></html>')
 
 
 # ---------- 旁白 ----------

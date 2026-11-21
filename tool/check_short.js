@@ -16,6 +16,16 @@ const BANNED = [
   [/——|—/, '破折號'],
 ];
 const LIMITS = { scenes: [5, 8], chars: [150, 195], line: 26 };
+// 畫面放得下的上限（2026-11-21 壓力測試：超過會壓到字幕或擠成一團）。範例 routine/short-example.json 都在範圍內
+const len = s => String(s || '').replace(/[*\s]/g, '').length;
+const FIT = {
+  hook: s => [(String(s.title || '').split('\n').length > 3) && 'title 最多 3 行（用 \\n 換行）', String(s.title || '').split('\n').some(l => len(l) > 9) && 'title 每行 9 字內', (s.chips || []).length > 2 && 'chips 最多 2 個'],
+  chart: s => [(s.points || []).length > 4 && 'points 最多 4 個', (s.points || []).some(p => len(p.label) > 8) && 'points 的 label 8 字內', s.total && len(s.kicker) + len(s.total.label) + len(s.total.value) > 20 && 'kicker 加 total 太長（合計 20 字內），會疊在一起', s.badge && len(s.badge.text) > 10 && 'badge 的 text 10 字內'],
+  bignumber: s => [len(s.value) + len(s.unit) > 11 && 'value 加 unit 11 字內', (s.bars || []).length > 3 && 'bars 最多 3 條', (s.bars || []).some(b => !(Number(b.value) >= 0)) && 'bars 的 value 要是 0 以上的數字'],
+  cards: s => [(s.cards || []).length > 2 && 'cards 最多 2 張', (s.cards || []).some(c => len(c.title) > 13) && '卡片 title 13 字內', (s.cards || []).some(c => len(c.sub) > 26) && '卡片 sub 26 字內'],
+  chain: s => [(s.nodes || []).length > 3 && 'nodes 最多 3 個', (s.nodes || []).some(n => len(n.title) > 8) && 'node 的 title 8 字內', (s.nodes || []).some(n => len(n.link) > 14 || len(n.sub) > 14) && 'node 的 link、sub 14 字內'],
+  takeaway: s => [(s.points || []).length > 2 && 'points 最多 2 個', (s.points || []).some(p => len(p.title) > 10 || len(p.sub) > 18) && 'point 的 title 10 字內、sub 18 字內', ((s.card || {}).bullets || []).length > 2 && 'card 的 bullets 最多 2 條', ((s.card || {}).bullets || []).some(b => len(b) > 18) && 'bullet 18 字內'],
+};
 
 function numbersIn(s) {
   // 數字（含千分位、小數、%）；不算日期（11/16、2026-11-18）、年份、12 以下的整數（「第 2 季」「3 件事」這類）
@@ -62,6 +72,7 @@ function check(dir, opts) {
     const ats = [s.at, ...(s.chips || []), ...(s.points || []), ...(s.cards || []), ...(s.nodes || []), ...(s.bars || []), s.badge, s.total, s.card]
       .map(x => x && typeof x === 'object' ? x.at : x).filter(x => x != null);
     if (ats.some(a => !Number.isInteger(Number(a)) || Number(a) < 0 || Number(a) >= lines.length)) errors.push(at + '：at（第幾句出現）要是 0 到 ' + (lines.length - 1));
+    if (FIT[s.type]) FIT[s.type](s).filter(Boolean).forEach(m => errors.push(at + '：畫面放不下：' + m));
     if (s.type === 'chart' && (!Array.isArray(s.points) || s.points.length < 2 || s.points.some(p => !Number.isFinite(Number(p.value))))) errors.push(at + '：chart 要有 2 個以上 points，value 是數字');
     if (s.type === 'bignumber' && !s.value) errors.push(at + '：bignumber 要有 value');
     if (s.type === 'cards' && !(s.cards || []).length) errors.push(at + '：cards 要有卡片');

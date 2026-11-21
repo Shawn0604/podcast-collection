@@ -2,6 +2,7 @@
 
 每天一支約 45 秒、9:16 的新聞解說影片，自動貼到 Threads、Facebook 粉專、Instagram Reels、Telegram 中文頻道。使用者 2026-11-19 決定：「能發的就自動發」
 
+- 自動判斷看的是整次 push（可能有好幾個 commit），不是只看最後一個 commit
 - 和每天的圖片貼文（[mail.yml](../.github/workflows/mail.yml)）**分開**，是當天的第二則貼文。影片沒做成，圖片貼文照常
 - YouTube Shorts、TikTok 沒有自動發：用 API 上傳的影片要先通過平台審核才能公開（YouTube 未審核的專案上傳一律鎖成私人）
 - 狀態：2026-11-19 工具與 short.yml 上線；2026-11-21 GitHub 上用範例試做通過（Leda、50.8 秒、中文字型正常），同一天 routine 加上第 6.6 節，每天自動發（週日也做，從本週重點挑；使用者 2026-11-21）
@@ -62,6 +63,19 @@ routine 第 6.6 節 → issues/DATE/short.json（稿子＋每一場畫面的資�
 | `takeaway` | `kicker`、`points: [{mark, title, sub}]`、`card: {title, bullets, at}` | 結論；`card` 出現時上面變淡 |
 | `cta` | 只有 `lines` | 結尾：品牌、訂閱按鈕、網址（固定） |
 
+畫面放得下的上限（2026-11-21 壓力測試，超過會壓到字幕；check_short.js 會擋）：
+
+| 版型 | 上限 |
+|---|---|
+| `hook` | `title` 最多 3 行、每行 9 字；`chips` 最多 2 個 |
+| `chart` | `points` 最多 4 個、`label` 8 字；`kicker`＋`total` 合計 20 字；`badge.text` 10 字 |
+| `bignumber` | `value`＋`unit` 11 字；`bars` 最多 3 條，`value` 是 0 以上的數字 |
+| `cards` | 最多 2 張；`title` 13 字、`sub` 26 字 |
+| `chain` | 最多 3 個 `nodes`；`title` 8 字、`link` 與 `sub` 14 字 |
+| `takeaway` | `points` 最多 2 個（`title` 10 字、`sub` 18 字）；`card.bullets` 最多 2 條、每條 18 字 |
+
+萬一還是放不下（例如字特別寬），short_video.py 會把那一場的畫面等比例縮小、大標題縮字，不會壓到出處和字幕
+
 ## 寫稿原則（使用者 2026-11-19 兩輪回饋）
 
 v1 太生硬（像一串新聞標題），v2 太像 AI（「不是 X 而是 Y」、「問題出在……：」、整支太工整）。現在的規則：
@@ -96,3 +110,5 @@ v1 太生硬（像一串新聞標題），v2 太像 AI（「不是 X 而是 Y」
 
 - 只產生影片看看（不發文、不花額度以外的東西）：Actions → short → Run workflow，action 選 build。影片在執行紀錄的 Artifacts（short-video），也會放上 fiveminute-shorts.pages.dev
 - 補發：action 選 post（已貼過的 Threads、Facebook、Instagram 會跳過；Telegram 會再貼一次）
+- 檢查各平台收不收得下（不產生影片、不發文、不花 Gemini 額度）：action 選 check、issue 填 example。用網址上現有的影片：Threads、Instagram 建容器但不發布（24 小時後自己消失），Facebook 上傳成不公開再刪掉，Telegram 確認機器人在頻道能發文
+- 不要在台灣時間下午 4 點之後手動 build 新稿子：Gemini 額度到隔天下午 4 點才重置，隔天早上的自動影片會跟著少額度（會自動改用第二個模型，但聲音略有差異）
