@@ -14,6 +14,7 @@ const sheetObj = {
   getDataRange: () => ({ getValues: () => data.map(r => { const a = r.slice(); while (a.length < 16) a.push(''); return a; }) }),
   getRange: (r, c) => cell(r, c),
   appendRow: row => data.push(row.slice()),
+  deleteRow: i => data.splice(i - 1, 1),
   getParent: () => parent,
 };
 // 其他分頁（評分、想追、後台紀錄、菜單紀錄）：簡單的假試算表；個人版等沒列在這裡的照舊回 null
@@ -23,8 +24,10 @@ const fakeSheet = vals => ({
   getLastRow: () => vals.length,
   getRange: (r, c, nr, nc) => ({ getValues: () => vals.slice(r - 1, r - 1 + (nr || 1)).map(x => { const a = x.slice(c - 1, c - 1 + (nc || 1)); while (a.length < (nc || 1)) a.push(''); return a; }) }),
   appendRow: row => vals.push(row.slice()),
+  getLastColumn: () => Math.max(1, ...vals.map(r => r.length)),
+  deleteRow: i => vals.splice(i - 1, 1),
 });
-const NAMED = ['評分', '想追', '後台紀錄', '菜單紀錄', '寄送紀錄'];
+const NAMED = ['評分', '想追', '後台紀錄', '菜單紀錄', '寄送紀錄', '寄送明細'];
 const parent = {
   getSheetByName: n => named[n] || null,
   insertSheet: n => NAMED.includes(n) ? (named[n] = fakeSheet([])) : ({ appendRow() {} }),
@@ -290,3 +293,18 @@ const s4 = post({ api: 'adminList', key: 'k' }).subscribers.find(x => x.email ==
 assert.strictEqual(s4.source, 'google:learn', 'list shows source');
 assert.strictEqual(post({ api: 'adminDetail', key: 'k', id: s4.id }).sub.source, 'google:learn', 'detail shows source');
 console.log('all source tests passed');
+
+// 寄送明細：寄信回報每個人的結果 → 後台「每天收到的內容」；刪除讀者時一起刪
+const sr = post({ api: 'sent', key: 'k', date: '2026-11-21', emails: ['src4@example.com'], items: [
+  { email: 'src4@example.com', via: 'brevo', line: true }, { email: 'nobody@example.com', via: 'brevo' }, { email: 'src3@example.com', status: 'failed', note: 'boom' }] });
+assert.strictEqual(sr.ok, true); assert.strictEqual(sr.updated, 1, 'only the sent email gets last_sent'); assert.strictEqual(sr.logged, 2, 'unknown emails are not logged');
+post({ api: 'sent', key: 'k', date: '2026-11-21', emails: [], items: [{ email: 'src4@example.com', status: 'failed', note: 'retry failed' }] });
+const dv = post({ api: 'adminDetail', key: 'k', id: s4.id }).deliveries;
+assert.deepStrictEqual(dv.map(x => [x.date, x.status, x.via, x.channel]), [['2026-11-21', 'sent', 'brevo', 'email+line']], 'a later failure does not hide a success');
+const s3 = post({ api: 'adminList', key: 'k' }).subscribers.find(x => x.email === 'src3@example.com');
+assert.strictEqual(post({ api: 'adminDetail', key: 'k', id: s3.id }).deliveries[0].status, 'failed', 'failures are shown');
+assert.ok(!JSON.stringify(named['寄送明細'].vals).includes('@example.com'), 'delivery log stores the reader code, not the email');
+assert.strictEqual(post({ api: 'adminAction', key: 'k', id: s3.id, act: 'delete', who: 'admin' }).deleted, true, 'delete succeeds');
+assert.ok(!named['寄送明細'].vals.some(v => v[2] === s3.id), 'delete wipes the delivery log');
+assert.ok(named['寄送明細'].vals.some(v => v[2] === s4.id), 'other readers stay');
+console.log('all delivery log tests passed');

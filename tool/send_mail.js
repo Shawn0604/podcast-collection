@@ -205,13 +205,14 @@ async function send(to, subject, text, html, unsubUrl, lang, token) {
       ? { 'List-Unsubscribe': '<' + PUBLIC_URL + '/u?t=' + token + '>, <' + unsubUrl + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }
       : unsubUrl ? { 'List-Unsubscribe': '<' + unsubUrl + '>' } : {},
   };
-  try { return await smtp().sendMail(msg); }
+  // 回傳時多帶 via（brevo／gmail）：寄送明細記下這封是哪個服務寄的
+  try { const via = useGmail ? 'gmail' : 'brevo'; return Object.assign({ via }, await smtp().sendMail(msg)); }
   catch (e) {
     if (useGmail) throw e;
     // Brevo 今天額度用完或出錯：剩下的人改用 Gmail 寄
     console.warn('Brevo 寄不出去，改用 Gmail：' + e.message);
     useGmail = true;
-    return smtp().sendMail(Object.assign({}, msg, { from: { name: msg.from.name, address: env.GMAIL_USER }, replyTo: undefined }));
+    return Object.assign({ via: 'gmail' }, await smtp().sendMail(Object.assign({}, msg, { from: { name: msg.from.name, address: env.GMAIL_USER }, replyTo: undefined })));
   }
 }
 async function fail(d, msg) {
@@ -427,12 +428,13 @@ async function main() {
     if (ne) errors.push('英文版三件事：' + ne + '（貼文照發）');
   }
   let waitingEn = 0;
-  let pending = [], sent = 0, lineSent = 0;
+  // pending：寄成功的 Email（回寫 last_sent）；items：每個人這次的結果（寄送明細，後台「每天收到的內容」看的），失敗的也記
+  let pending = [], items = [], sent = 0, lineSent = 0;
   const flush = async () => {
-    if (!pending.length) return;
-    try { await api({ api: 'sent', date: j.date, emails: pending }); }
+    if (!pending.length && !items.length) return;
+    try { await api({ api: 'sent', date: j.date, emails: pending, items }); }
     catch (e) { errors.push('回寫 last_sent 失敗（下次重跑這些人會再收到一次）：' + e.message); }
-    pending = [];
+    pending = []; items = [];
   };
   for (const r of todo) {
     try {
@@ -444,6 +446,7 @@ async function main() {
         await linePush(r.line, LJ, r, null, ll);
         lineSent++;
         pending.push(r.email);
+        items.push({ email: r.email, via: 'line' });
         if (pending.length >= SENT_BATCH) await flush();
         continue;
       }
@@ -455,17 +458,20 @@ async function main() {
       let pv = null;
       try { pv = await personal(J, r, lang); } catch (e) { personalFail++; console.warn(r.email + ' 個人版存檔失敗：' + e.message); }
       const m = assemble(J, keys, r.token, { ref: r.ref, lang });
-      await send(r.email, J.subject, m.text, m.html, manageUrl(r.token, lang), lang, r.token);
+      const info = await send(r.email, J.subject, m.text, m.html, manageUrl(r.token, lang), lang, r.token);
       pending.push(r.email);
+      const item = { email: r.email, via: (info && info.via) || '' };
+      items.push(item);
       sent++;
       if (r.line) {
         // LINE 和 Email 同一個語言、同一份個人版
-        try { if (await linePush(r.line, J, r, pv, lang)) lineSent++; }
+        try { if (await linePush(r.line, J, r, pv, lang)) { lineSent++; item.line = true; } }
         catch (e) { errors.push(r.email + ' 的 LINE 通知：' + e.message); }
       }
       if (pending.length >= SENT_BATCH) await flush();
     } catch (e) {
       errors.push(r.email + '：' + e.message);
+      items.push({ email: r.email, status: 'failed', note: String(e.message).slice(0, 200) });
       // Gmail 當天寄信上限：停下來，剩下的人沒標 last_sent，下次重跑會補寄
       if (/limit|quota|5\.4\.5|daily/i.test(e.message)) { errors.push('已達 Gmail 寄信上限，停止寄送。'); break; }
     }

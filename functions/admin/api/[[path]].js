@@ -6,6 +6,7 @@
 // 少了 ACCESS_TEAM／ACCESS_AUD 或簽章不對，一律 403。
 // Pages secrets（.github/workflows/site.yml 從 GitHub secrets 寫入）：
 //   SEND_API_KEY、LINE_CHANNEL_ACCESS_TOKEN、ACCESS_TEAM（xxx.cloudflareaccess.com）、ACCESS_AUD、ADMIN_EMAILS（逗號分隔，可不設）
+//   BREVO_API_KEY（可不設）：讀者詳細資料的「每天收到的內容」顯示信有沒有送達（Brevo 的寄送紀錄；只看送達與退信，不看開信）
 //   MAIL_DISPATCH_TOKEN（GitHub fine-grained 權杖，只對這個 repo 有 Actions: Read and write；後台的「寄測試信」「補寄」按鈕用。沒設就不能按）
 const APP = 'https://script.google.com/macros/s/AKfycbxTsUMnYHOME-Hmdyazlp69g_C6c6VKM9w4_33kM7fLwqrJSJa41Gm8iqyW8MugeEwP/exec';
 const DEFAULT_ADMINS = 'shawn901011@gmail.com';
@@ -51,6 +52,34 @@ async function lineQuota(env) {
     ]);
     return { limit: q.type === 'limited' ? q.value : null, used: c.totalUsage || 0 };
   } catch (e) { return null; }
+}
+// Brevo 的寄送紀錄：這個 Email 最近 60 天每天的日報有沒有送達、有沒有退信。
+// 只看每天的日報（主旨以 📬 開頭；確認信、登入信不算）；同一封信的事件用 messageId 串起來，日期＝寄出時的台北日期。
+// 不回傳開信、點擊（隱私權頁沒有寫要看個人的開信紀錄）
+const BAD = ['hardBounces', 'softBounces', 'blocked', 'invalid', 'spam', 'error', 'bounces'];
+async function brevoDelivery(env, email) {
+  if (!env.BREVO_API_KEY || !email) return null;
+  try {
+    const r = await fetch('https://api.brevo.com/v3/smtp/statistics/events?limit=500&days=60&sort=desc&email=' + encodeURIComponent(email),
+      { headers: { 'api-key': env.BREVO_API_KEY, accept: 'application/json' } });
+    if (!r.ok) return { error: 'Brevo ' + r.status };
+    const j = await r.json(), msgs = {};
+    for (const e of j.events || []) {
+      if (!/^📬/.test(String(e.subject || ''))) continue;
+      const m = msgs[e.messageId || e.date] = msgs[e.messageId || e.date] || { ev: new Set(), first: e.date };
+      m.ev.add(e.event);
+      if (Date.parse(e.date) < Date.parse(m.first)) m.first = e.date;
+    }
+    const byDate = {};
+    for (const m of Object.values(msgs)) {
+      const d = new Date(Date.parse(m.first) + 8 * 3600e3).toISOString().slice(0, 10), x = byDate[d] = byDate[d] || {};
+      if (m.ev.has('delivered')) x.delivered = true;
+      const bad = BAD.filter(k => m.ev.has(k));
+      if (bad.length) x.problem = bad.join(', ');
+      if (m.ev.has('deferred') && !x.delivered) x.deferred = true;
+    }
+    return { byDate };
+  } catch (e) { return { error: 'Brevo 連不上' }; }
 }
 // ===== 寄信按鈕：觸發 .github/workflows/mail.yml（workflow_dispatch）=====
 const REPO = 'Shawn0604/podcast-collection';
@@ -104,7 +133,11 @@ export async function onRequest({ request, env, params }) {
       return json({ ...o, who, lineQuota: quota, latest: latest ? { date: latest.date, subject: latest.subject, items: latest.items } : null });
     }
     if (path === 'subscribers') return json(await app(env, { api: 'adminList' }));
-    if (path === 'subscriber') return json(await app(env, { api: 'adminDetail', id: url.searchParams.get('id') || '' }));
+    if (path === 'subscriber') {
+      const d = await app(env, { api: 'adminDetail', id: url.searchParams.get('id') || '' });
+      if (d && d.ok && d.sub && d.sub.email) d.brevo = await brevoDelivery(env, d.sub.email);
+      return json(d);
+    }
     if (path === 'feedback') return json(await app(env, { api: 'adminFeedback' }));
     if (path === 'menu') return json(await app(env, { api: 'adminMenu' }));
     if (path === 'runs') return json(await mailRuns(env));

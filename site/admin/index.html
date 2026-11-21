@@ -48,6 +48,7 @@
   .card + .card, .grid + .card, .card + .grid, .grid + .grid { margin-top:14px; }
   .step { display:flex; gap:12px; align-items:flex-start; }
   .dot { width:28px; height:28px; border-radius:50%; flex:none; display:grid; place-items:center; font-weight:800; font-size:14px; color:#fff; }
+  .dv span.ok { color:var(--leaf); font-weight:800; } .dv span.bad { color:var(--red); font-weight:700; } .dv span.muted { color:#9AA9A1; }
   .ok .dot { background:var(--leaf); } .bad .dot { background:var(--red); } .wait .dot { background:#9AA9A1; } .warn .dot { background:var(--amber); }
   .step b { display:block; }
   .step div span { display:block; font-size:13px; color:var(--muted); }
@@ -417,6 +418,29 @@ function draw() {
     : '<p class="empty">沒有符合的讀者</p>';
   document.querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openSub(tr.dataset.id));
 }
+// 每天收到的內容：從今天往回到加入那天（最多 30 天）。寄出＝我們的寄送明細（2026-11-21 起）或有個人版；
+// 送達＝Brevo 的紀錄（用 Gmail 寄的、只用 LINE 的看不到送達）；「看內容」＝他那天的個人版（只留 60 天）
+function deliveryCard(s, d) {
+  const by = {}; (d.deliveries || []).forEach(x => by[x.date] = x);
+  const bv = (d.brevo && d.brevo.byDate) || {}, today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  const start = s.created && s.created > '2026-01-01' ? s.created : today, days = [];
+  for (let t = Date.parse(today); days.length < 30; t -= 864e5) { const x = new Date(t).toISOString().slice(0, 10); if (x < start) break; days.push(x); }
+  const VIA = { brevo: 'Brevo', gmail: 'Gmail', line: 'LINE' };
+  const BAD = { hardBounces: '退信（地址無效）', softBounces: '暫時退信', bounces: '退信', blocked: '被擋下', spam: '被標成垃圾信', invalid: '地址無效', error: '寄送錯誤' };
+  const why = p => String(p).split(', ').map(k => BAD[k] || k).join('、');
+  const rows = days.map(day => {
+    const x = by[day] || {}, b = bv[day] || {};
+    const sent = x.status === 'sent' ? '<span class="ok">✓</span> ' + esc(VIA[x.via] || '') + (x.channel === 'email+line' ? '＋LINE' : '')
+      : x.status === 'failed' ? '<span class="bad">✗ 失敗</span>' : x.personal ? '<span class="ok">✓</span>' : '<span class="muted">—</span>';
+    const deliv = b.problem ? '<span class="bad">✗ ' + esc(why(b.problem)) + '</span>' : b.delivered ? '<span class="ok">✓</span>' : b.deferred ? '延遲中' : '<span class="muted">—</span>';
+    const view = x.personal ? '<a target="_blank" href="/issues/' + esc(day) + '/?v=' + esc(s.id) + '">看內容 ↗</a>' : '';
+    return '<tr' + (x.status === 'failed' ? ' title="' + esc(x.note || '') + '"' : '') + '><td>' + md(day) + '</td><td>' + sent + '</td><td>' + deliv + '</td><td class="num">' + view + '</td></tr>';
+  }).join('');
+  const note = '寄出：✓ 表示那天有寄給他（2026-11-21 以前只看得到「有他的個人版」）。送達：Brevo 回報收件伺服器已收下'
+    + (d.brevo && d.brevo.error ? '（' + esc(d.brevo.error) + '）' : !d.brevo ? '（只用 LINE 的讀者，或後台還沒設定 Brevo 金鑰，看不到送達）' : '') + '，用 Gmail 備援寄的看不到。個人版只留 60 天';
+  return '<div class="card dv"><h2>每天收到的內容</h2>' + (rows ? '<table><tr><th>日期</th><th>寄出</th><th>送達</th><th class="num">內容</th></tr>' + rows + '</table>' : '<p class="empty">還沒有</p>')
+    + '<p class="note" style="margin:10px 0 0">' + note + '</p></div>';
+}
 async function openSub(id) {
   const close = () => { scrim.remove(); dr.remove(); };
   const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.onclick = close;
@@ -434,6 +458,7 @@ async function openSub(id) {
     + (s.email ? '<button class="btn" data-a="link">寄登入連結</button>' : '')
     + (s.status === 'active' ? '<button class="btn" data-a="stop">停用</button>' : '<button class="btn" data-a="resume">恢復訂閱</button>')
     + '<button class="btn danger" data-a="delete">刪除所有資料</button></div><p class="note" style="margin:10px 0 0">「看他收到的」是他的個人版（只能看）。刪除會連同評分、想追、個人版一起刪掉，不能復原。</p></div>'
+    + deliveryCard(s, d)
     + '<div class="card"><h2>評分與意見</h2>' + (d.ratings.length ? d.ratings.map(r => '<p style="margin:0 0 8px"><b>' + md(r.date) + '</b> ' + (r.v === 'up' ? '👍' : r.v === 'down' ? '👎' : '') + ' ' + esc(r.text) + '</p>').join('') : '<p class="empty">沒有</p>') + '</div>'
     + '<div class="card"><h2>想追</h2>' + (d.wishes.length ? d.wishes.map(w => '<p style="margin:0 0 8px"><b>' + esc(w.date) + '</b> ' + esc(w.text) + '</p>').join('') : '<p class="empty">沒有</p>') + '</div>';
   dr.querySelector('#x').onclick = close;

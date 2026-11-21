@@ -62,7 +62,7 @@ const docCols = [...subTable.matchAll(/^\| `([a-z_]+)` \|/gm)].map(m => m[1]);
 for (const c of docCols) check(cols.includes(c), `docs/data.md 寫了訂閱者欄位 \`${c}\`，但 Code.gs 的 COLS 沒有`);
 check(docCols.join() === cols.join(), 'docs/data.md 的訂閱者欄位順序要和 Code.gs 的 COLS 一樣：' + cols.join('、'));
 const tabs = [...new Set([...code.matchAll(/const ([A-Z]+) = '([^']+)'(?:, ([A-Z]+) = '([^']+)')?;/g)]
-  .flatMap(m => [[m[1], m[2]], [m[3], m[4]]]).filter(x => ['SHEET', 'PERSONAL', 'RATINGS', 'RUNLOG', 'AUDIT', 'MENULOG', 'SOCIAL'].includes(x[0])).map(x => x[1])
+  .flatMap(m => [[m[1], m[2]], [m[3], m[4]]]).filter(x => ['SHEET', 'PERSONAL', 'RATINGS', 'RUNLOG', 'AUDIT', 'MENULOG', 'SOCIAL', 'DELIV'].includes(x[0])).map(x => x[1])
   .concat([...code.matchAll(/getSheetByName\('([^']+)'\)/g)].map(m => m[1])))];
 check(tabs.length >= 7, '在 Code.gs 只找到 ' + tabs.length + ' 個試算表分頁，檢查程式可能要跟著改');
 for (const t of tabs) check(data.includes(t), `docs/data.md 沒有寫試算表分頁「${t}」`);

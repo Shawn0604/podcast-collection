@@ -279,9 +279,10 @@ curl -sL -H 'Content-Type: text/plain' -d "{\"key\":\"$SEND_API_KEY\",\"api\":\"
 | 參數 | 必填 | 格式 |
 |---|---|---|
 | `date` | 是 | 日期 |
-| `emails` | 是 | 字串陣列 |
+| `emails` | 是 | 字串陣列（寄成功的人，可以是空陣列） |
+| `items` | 否 | 陣列，每筆 `{ email, via?, line?, status?, note? }`：這批每個人的結果，寫進試算表「寄送明細」。`via` 是 `brevo`、`gmail`、`line`；`line: true` 表示同時推了 LINE；`status: "failed"` 是寄失敗（`note` 是原因），其他算寄出。不認得的 Email 不記，一次最多 500 筆 |
 
-回應：`{ ok, updated }`（改了幾列）；格式不對回 `{ ok: false, error: "bad args" }`。
+回應：`{ ok, updated, logged }`（改了幾列 `last_sent`、寫了幾筆寄送明細）；格式不對回 `{ ok: false, error: "bad args" }`。
 
 #### `putIssue`
 存這位讀者這一期的個人版。
@@ -411,7 +412,7 @@ Email 訂閱者傳「綁定 xxxxxxxx」：把 LINE 接到他的訂閱上。
 |---|---|---|
 | `id` | 是 | 閱讀碼 |
 
-回應：`{ ok, sub, ratings, wishes, referrals }`。
+回應：`{ ok, sub, ratings, wishes, referrals, deliveries }`。`deliveries` 是最近 60 天，新的在前，每筆 `{ date, status?, channel?, via?, note?, personal? }`：`status` 等欄位來自寄送明細（2026-11-21 起才有），`personal: true` 表示有那天的個人版。
 
 #### `adminAction`
 
@@ -488,7 +489,7 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 |---|---|---|---|
 | `GET /admin/api/overview` | 無 | `adminOverview`，加上 LINE 用量與最新一期 | 同 `adminOverview`，多 `who`、`lineQuota`、`latest` |
 | `GET /admin/api/subscribers` | 無 | `adminList` | `{ ok, subscribers }` |
-| `GET /admin/api/subscriber?id=<閱讀碼>` | `id` | `adminDetail` | `{ ok, sub, ratings, wishes, referrals }` |
+| `GET /admin/api/subscriber?id=<閱讀碼>` | `id` | `adminDetail` | `{ ok, sub, ratings, wishes, referrals, deliveries, brevo }`；`brevo` 是 `{ byDate: { 日期: { delivered?, problem?, deferred? } } }`、`{ error }`，或沒有 Email／沒設 `BREVO_API_KEY` 時是 `null`（只看主旨以 📬 開頭的日報，不回傳開信與點擊） |
 | `GET /admin/api/feedback` | 無 | `adminFeedback` | `{ ok, ratings, wishes }` |
 | `GET /admin/api/menu` | 無 | `adminMenu` | `{ ok, today, active, counts, history }` |
 | `GET /admin/api/runs` | 無 | GitHub：最近 8 次 `mail.yml` | `{ ok, ready, runs: [ { id, event, status, conclusion, created, url, title } ] }` |

@@ -874,6 +874,7 @@ function doPost(e) {
 // ===== 後台（網站 /admin，經 Cloudflare Pages Function 帶 SEND_API_KEY 呼叫；Cloudflare Access 只放 Shawn 進來）=====
 // 後台用閱讀碼（viewId）當讀者的代號，不傳 token：後台畫面上看到的代號也拿不到設定權限。
 const RUNLOG = '寄送紀錄', AUDIT = '後台紀錄';
+const DELIV = '寄送明細';
 const SOCIAL = '社群紀錄';
 function logSheet(name, header) {
   const ss = sheet().getParent();
@@ -887,6 +888,40 @@ function runLog(p) {
     new Date(), "'" + String(p.date || ''), String(p.mode || ''), Number(p.total) || 0, Number(p.sent) || 0, Number(p.line) || 0,
     Number(p.personalFail) || 0, String((p.errors || []).join('\n')).slice(0, 40000)]);
   return { ok: true };
+}
+// 寄送明細：tool/send_mail.js 每批寄完（apiSent 的 items）寫進來，一人一天一筆（補寄、重跑會多一筆）。
+// id＝閱讀碼（和後台、個人版同一個代號，不存 Email）；channel：email、email+line、line；via：brevo、gmail、line；status：sent、failed
+function logDeliveries(date, items, byEmail) {
+  const out = [];
+  items.slice(0, 500).forEach(it => {
+    const r = byEmail[String((it && it.email) || '').trim().toLowerCase()];
+    if (!r || !r.token) return;
+    const lineOnly = String(r.email).indexOf('line:') === 0;
+    out.push([new Date(), "'" + date, viewId(r.token), lineOnly ? 'line' : it.line ? 'email+line' : 'email',
+      ['brevo', 'gmail', 'line'].indexOf(it.via) >= 0 ? it.via : '', it.status === 'failed' ? 'failed' : 'sent', String(it.note || '').slice(0, 300)]);
+  });
+  if (out.length) { const s = logSheet(DELIV, ['time', 'date', 'id', 'channel', 'via', 'status', 'note']); out.forEach(row => s.appendRow(row)); }
+  return out.length;
+}
+// 後台：這位讀者最近 60 天每天的寄送結果＋有沒有個人版（個人版只留 60 天；2026-11-21 以前沒有寄送明細，只看得到個人版）
+function adminDeliveries(id) {
+  const ss = sheet().getParent(), days = {}, cutoff = dayOf(new Date(Date.now() - 60 * 86400e3));
+  const dayCell = v => v instanceof Date ? dayOf(v) : String(v).replace(/^'/, '').slice(0, 10);
+  const ds = ss.getSheetByName(DELIV);
+  if (ds && ds.getLastRow() > 1) ds.getRange(2, 1, ds.getLastRow() - 1, 7).getValues().forEach(v => {
+    const d = dayCell(v[1]);
+    if (String(v[2]) !== id || d < cutoff) return;
+    const x = days[d] = days[d] || { date: d };
+    // 同一天好幾筆（補寄、重跑）：有寄成功就算成功
+    if (!x.status || String(v[5]) === 'sent') Object.assign(x, { status: String(v[5]), channel: String(v[3]), via: String(v[4]), note: String(v[6] || '') });
+  });
+  const ps = ss.getSheetByName(PERSONAL);
+  if (ps && ps.getLastRow() > 1) ps.getRange(2, 1, ps.getLastRow() - 1, 1).getValues().forEach(v => {
+    const k = String(v[0]), d = k.split('|')[1] || '';
+    if (k.indexOf(id + '|') !== 0 || d < cutoff) return;
+    (days[d] = days[d] || { date: d }).personal = true;
+  });
+  return Object.keys(days).sort().reverse().map(d => days[d]);
 }
 // tool/social_log.js：每個社群平台貼完（或貼不出去）寫一筆；Threads 每週更新權杖也寫（platform threads-token）
 const SOCIAL_PLATFORMS = ['telegram-zh', 'telegram-en', 'threads', 'facebook', 'instagram', 'threads-token'];
@@ -995,7 +1030,7 @@ function adminDetail(id) {
   const wishes = ws && ws.getLastRow() > 1 ? ws.getRange(2, 1, ws.getLastRow() - 1, 3).getValues()
     .filter(v => String(v[1]).toLowerCase() === email).map(v => ({ date: dayOf(v[0]), text: String(v[2] || '') })).reverse() : [];
   const ref = String(r.ref || '');
-  return { ok: true, sub: adminRow(r), ratings, wishes, referrals: ref ? refCount(ref) : 0 };
+  return { ok: true, sub: adminRow(r), ratings, wishes, referrals: ref ? refCount(ref) : 0, deliveries: adminDeliveries(viewId(r.token)) };
 }
 // 後台的動作。who＝Cloudflare Access 驗證過的管理者 Email
 function adminAction(id, act, who) {
@@ -1013,7 +1048,7 @@ function adminAction(id, act, who) {
     if (act === 'stop') { update(r, { status: 'unsubscribed' }); audit(who, 'stop', id); return { ok: true, msg: '已停用，不會再寄。' }; }
     if (act === 'resume') { update(r, { status: 'active' }); audit(who, 'resume', id); return { ok: true, msg: '已恢復，下一期會寄。' }; }
     if (act === 'delete') {
-      // 隱私權頁承諾的「完全刪除」：訂閱列、個人版、評分與意見、想追。後台紀錄只留代號，不留 Email
+      // 隱私權頁承諾的「完全刪除」：訂閱列、個人版、評分與意見、想追、寄送明細。後台紀錄只留代號，不留 Email
       const ss = sheet().getParent(), email = String(r.email).toLowerCase();
       const wipe = (name, test) => {
         const sh = ss.getSheetByName(name);
@@ -1024,7 +1059,7 @@ function adminAction(id, act, who) {
         return n;
       };
       const n = wipe(PERSONAL, v => String(v[0]).indexOf(id + '|') === 0) + wipe(RATINGS, v => String(v[2]).toLowerCase() === email)
-        + wipe('想追', v => String(v[1]).toLowerCase() === email);
+        + wipe('想追', v => String(v[1]).toLowerCase() === email) + wipe(DELIV, v => String(v[2]) === id);
       sheet().deleteRow(r.row);
       audit(who, 'delete', id, '連同其他紀錄 ' + n + ' 筆');
       return { ok: true, deleted: true, msg: '已刪除這位讀者和所有相關紀錄。' };
@@ -1099,15 +1134,18 @@ function apiSent(p) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const want = {};
+    const want = {}, byEmail = {};
     p.emails.forEach(m => want[String(m).trim().toLowerCase()] = true);
     // 一次讀全表，只寫 last_sent 一欄（不動 updated，那是使用者改喜好的時間）
     const s = sheet(), col = COLS.indexOf('last_sent') + 1;
     let n = 0;
     rows().forEach(r => {
-      if (want[String(r.email).trim().toLowerCase()]) { s.getRange(r.row, col).setNumberFormat('@').setValue(p.date); n++; }
+      const em = String(r.email).trim().toLowerCase();
+      byEmail[em] = r;
+      if (want[em]) { s.getRange(r.row, col).setNumberFormat('@').setValue(p.date); n++; }
     });
-    return { ok: true, updated: n };
+    const logged = Array.isArray(p.items) ? logDeliveries(p.date, p.items, byEmail) : 0;
+    return { ok: true, updated: n, logged };
   } finally { lock.releaseLock(); }
 }
 
