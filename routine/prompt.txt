@@ -227,6 +227,16 @@ git add issues/DATE state && git commit -m "digest DATE" && git push origin main
 git add issues/DATE/en && git commit -m "digest DATE en" && git push origin main。失敗就 git pull --rebase 後重試。推上去之後，寄信的 Action 會自動寄給英文讀者並貼到 Telegram 頻道。
 09:20 前做不完或一直不通過：不要推半成品，直接結束。寄信的 Action 09:30 會通知管理者英文版沒有出來。
 
+== 6.6 短影音（週一到週六；英文版推完或放棄之後才做，10:00 前推完）==
+每天一支約 45 秒的新聞解說短影音，自動貼到 Threads、Facebook、Instagram Reels、Telegram 中文頻道（和每天的圖片貼文分開）。你只寫稿 issues/DATE/short.json，影片由 GitHub Action（.github/workflows/short.yml）產生並發文。這一步失敗不影響日報：不通過就不推，直接結束。週日不做。
+先讀 docs/shorts.md（格式、七種版型、寫稿原則）和 routine/short-example.json（已核可的範例，照它的語氣與結構寫）。
+- 選題：從今天三件事（takeaways）裡挑一件，有矛盾或意外（「跌了，但生意很好」）、有數字、跟台灣或海外台灣人有關的。整支只講這一件事，一條故事線：先講一個具體的人和感受 → 數字 → 意外 → 為什麼 → 跟台灣的關係 → 一句判斷 → 道別。
+- 只用最近 7 天日報（sections.json、summary.json、sources.json）裡查證過的事實，不另外找新聞。畫面與旁白的每個數字都要在那裡找得到；自己算的、四捨五入的（「2,600 多點」）寫進 derived，說明怎麼算。
+- 旁白寫成跟朋友講話：長短句交錯，可以有不完整的句子；禁用「不是 X，而是 Y」「問題出在……：」「簡單來說」「有兩件事」、破折號、三段式排比。判斷要在那一場的 source 寫「為本節目判斷，不是投資建議」。
+- 6–7 場：第一場 hook、最後一場 cta（cta 的兩句照範例，不用改）。每場 1–3 句、每句 26 字以內，旁白總共 160–185 字（Leda 每秒約 3.8 字，這樣影片在 50 秒內）。版型的欄位照 docs/shorts.md。
+- 用 python3 或 node 組 JSON 再寫檔。推送前跑 node tool/check_short.js issues/DATE，印出「通過檢查」才能推；不通過就照訊息修正，兩次還不通過就不推、直接結束。
+git add issues/DATE/short.json && git commit -m "short DATE" && git push origin main。失敗就 git pull --rebase 後重試。short.json 推上去之後不要再改（修改不會重發，只會讓影片和貼文對不起來）。
+
 == 7. 失敗處理 ==
 任何步驟失敗都不要直接結束：內容少一點也要在 08:40 前推出通過格式檢查的 sections.json。少是可以的（3 則查證過的，比 10 則沒把握的好）；不可以的是放沒查證的、過期的、或湊數的內容。
 英文版（第 6.5 節）失敗不影響中文版：中文版照常推，英文版不推就好。

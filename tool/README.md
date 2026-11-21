@@ -43,7 +43,7 @@
 |---|---|---|
 | [check_digest.js](check_digest.js) | routine（推送前一定要過） | `node tool/check_digest.js issues/DATE [--weekly]`。有 ERROR 就不准推 |
 | [check_digest_en.js](check_digest_en.js) | routine（推英文版前一定要過） | `node tool/check_digest_en.js issues/DATE`：拿英文版和同一天的中文版比，區塊、則數、連結要一模一樣，內文不能留中文，市場表要用 `--en` 產生 |
-| [check_short.js](check_short.js) | routine（推 short.json 前一定要過）、short.yml | `node tool/check_short.js issues/DATE`：短影音稿的格式、長度（旁白 150–210 字）、AI 套路句、每個數字要在最近 7 天日報找得到或寫在 `derived` |
+| [check_short.js](check_short.js) | routine（推 short.json 前一定要過）、short.yml | `node tool/check_short.js issues/DATE`：短影音稿的格式、長度（旁白 150–195 字）、AI 套路句、每個數字要在最近 7 天日報找得到或寫在 `derived` |
 | [digest-template.html](digest-template.html) | routine 照著寫 | 每個區塊的 HTML 版型（每則的結構、連結和按鈕的樣式） |
 
 `check_digest.js` 擋下（ERROR）：

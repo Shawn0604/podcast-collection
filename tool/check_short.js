@@ -15,7 +15,7 @@ const BANNED = [
   [/簡單(來)?說|總(而言)?之|值得注意的是|有[兩三]件事/, '套路轉折詞'],
   [/——|—/, '破折號'],
 ];
-const LIMITS = { scenes: [5, 8], chars: [150, 210], line: 26 };
+const LIMITS = { scenes: [5, 8], chars: [150, 195], line: 26 };
 
 function numbersIn(s) {
   // 數字（含千分位、小數、%）；不算日期（11/16、2026-11-18）、年份、12 以下的整數（「第 2 季」「3 件事」這類）
@@ -67,7 +67,7 @@ function check(dir, opts) {
     if (s.type === 'cards' && !(s.cards || []).length) errors.push(at + '：cards 要有卡片');
     if (s.type === 'chain' && (s.nodes || []).length < 2) errors.push(at + '：chain 要 2 個以上 nodes');
   });
-  if (chars < LIMITS.chars[0] || chars > LIMITS.chars[1]) errors.push('旁白總共 ' + chars + ' 字，要 ' + LIMITS.chars.join('–') + ' 字（約 40–50 秒）');
+  if (chars < LIMITS.chars[0] || chars > LIMITS.chars[1]) errors.push('旁白總共 ' + chars + ' 字，要 ' + LIMITS.chars.join('–') + ' 字（Leda 約 40–51 秒）');
 
   // 數字查證：畫面與旁白的每個數字，都要在最近 7 天的日報（sections、summary、sources）出現過，或寫在 derived 說明怎麼算的
   const issues = path.dirname(path.resolve(dir));
