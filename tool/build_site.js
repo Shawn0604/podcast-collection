@@ -55,6 +55,16 @@ const issues = fs.readdirSync(dir)
   });
 
 const meta = (page, re, tag) => page.replace(re, () => tag);
+// 搜尋結果上的標題（<title>）：搜尋的人會打「台股」「日期」，所以放完整日期和主題詞；分享預覽（og:title）維持信件主旨
+// 中文：2026/11/21 台股財經早報：台股跌 2,393 點…｜早上五分鐘（週日：一週財經回顧）
+// 英文：Taiwan Market Brief, Nov 21, 2026: Taiwan stocks drop…｜FiveMinute Daily（週日：Taiwan Markets Week in Review）
+const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const bareTitle = t => String(t).replace(/^(本週精選\s*)?\d+\/\d+｜/, '').replace(/^(Week in review|[A-Z][a-z]{2} \d{1,2})\s*\|\s*/, '');
+const seoTitle = (it, en) => {
+  const [y, m, d] = it.date.split('-').map(Number), week = new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 0;
+  return en ? (week ? 'Taiwan Markets Week in Review, ' : 'Taiwan Market Brief, ') + MON3[m - 1] + ' ' + d + ', ' + y + ': ' + bareTitle(it.title) + ' | FiveMinute Daily'
+    : y + '/' + m + '/' + d + ' ' + (week ? '一週財經回顧' : '台股財經早報') + '：' + bareTitle(it.title) + '｜早上五分鐘';
+};
 issues.forEach((it, i) => {
   const d = it.date, url = SITE + '/issues/' + d + '/';
   const html = issueHtml(d, it.j, it.s, 'zh');
@@ -62,11 +72,11 @@ issues.forEach((it, i) => {
   const pdf = fs.existsSync(path.join(OUT, 'issues', d, 'fiveminute-' + d + '.pdf')) ? '/issues/' + d + '/fiveminute-' + d + '.pdf' : '';
   // en：這一期有英文版（右上角的語言切換直接連到那一期的英文版）
   const hasEn = fs.existsSync(path.join(dir, d, 'en', 'sections.json'));
-  const data = { date: d, title: it.title, html, newer: near(issues[i - 1]), older: near(issues[i + 1]), pdf, en: hasEn };
+  const data = { date: d, title: it.title, seoTitle: seoTitle(it), html, newer: near(issues[i - 1]), older: near(issues[i + 1]), pdf, en: hasEn };
   const og = fs.existsSync(path.join(OUT, 'issues', d, 'og.png')) ? url + 'og.png' : SITE + '/icons/social-green-1024.png';
 
   let page = tpl;
-  page = meta(page, /<title>[^<]*<\/title>/, '<title>' + esc(it.title) + '｜早上五分鐘</title>\n<link rel="canonical" href="' + url + '">\n<meta property="og:url" content="' + url + '">');
+  page = meta(page, /<title>[^<]*<\/title>/, '<title>' + esc(seoTitle(it)) + '</title>\n<link rel="canonical" href="' + url + '">\n<meta property="og:url" content="' + url + '">');
   page = meta(page, /<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(it.desc) + '">');
   page = meta(page, /<link rel="alternate" hreflang="zh-Hant" href="[^"]*">\n<link rel="alternate" hreflang="en" href="[^"]*">/, hasEn
     ? '<link rel="alternate" hreflang="zh-Hant" href="' + url + '">\n<link rel="alternate" hreflang="en" href="' + SITE + '/en/issues/' + d + '/">' : '');
@@ -161,10 +171,10 @@ enIssues.forEach((it, i) => {
     datePublished: d + 'T09:20:00+08:00',
     author: { '@type': 'Organization', name: 'FiveMinute Daily', url: SITE + '/en/' },
     publisher: { '@type': 'Organization', name: 'FiveMinute Daily', logo: { '@type': 'ImageObject', url: SITE + '/icons/android-chrome-512.png' } } };
-  const data = { date: d, title: it.title, html, newer: near(enIssues[i - 1]), older: near(enIssues[i + 1]), pdf, zh: true };
+  const data = { date: d, title: it.title, seoTitle: seoTitle(it, true), html, newer: near(enIssues[i - 1]), older: near(enIssues[i + 1]), pdf, zh: true };
   fs.mkdirSync(path.join(OUT, 'en', 'issues', d), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'en', 'issues', d, 'index.html'),
-    enPage({ title: it.title + ' | FiveMinute Daily', ogTitle: it.title, desc: it.desc, url, zhUrl: SITE + '/issues/' + d + '/', og, ld, html, data }));
+    enPage({ title: seoTitle(it, true), ogTitle: it.title, desc: it.desc, url, zhUrl: SITE + '/issues/' + d + '/', og, ld, html, data }));
   fs.writeFileSync(path.join(OUT, 'en', 'issues', d, 'issue.json'), JSON.stringify({ date: d, title: it.title }));
 });
 

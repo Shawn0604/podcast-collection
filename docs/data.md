@@ -122,6 +122,7 @@ stateDiagram-v2
 | 檔案 | 內容 |
 |---|---|
 | `media.json` | `{ fetched_at, window_hours, podcasts: [ 節目與新集數 ], failed }`。來源清單在 [routine/sources.md](../routine/sources.md) |
+| `adr-tsm.json` | `{ fetched_at, name, ratio, columns, sources: { tw, adr, fx }, errors, series }`；`series` 每筆 `[日期, 溢價（%）, ADR 收盤（美元）, 台股收盤（新台幣）, 美元兌新台幣]`。[tool/fetch_adr.js](../tool/fetch_adr.js) 寫入，網站 `/tsmc-adr/` 用 |
 | `follow.json` | `{ fetched_at, date, active: { <菜單 key>: 人數 }, podcasts, youtube, nba, failed }`。讀者追蹤的項目有沒有新東西 |
 | `fred-<代號>.json` | 一個經濟數列：`{ series_id, name, url, freq, series, stats, recent, fetched_at, … }`。市場數字表從這裡算 |
 | `sec-<公司>-<項目>.json` | 公司財報數字（美國證管會） |

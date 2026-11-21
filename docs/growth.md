@@ -37,6 +37,7 @@
 | `issue` | 某一期 |
 | `learn` | 名詞解釋 |
 | `podcast` | 節目頁 |
+| `adr` | 台積電 ADR 溢價（`/tsmc-adr/`） |
 | `method` | 編輯原則 |
 | `other` | 其他 |
 
