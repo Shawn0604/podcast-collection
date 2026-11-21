@@ -1,0 +1,35 @@
+{
+ "date": "2026-11-21",
+ "subject": "📬 Nov 21 | Taiwan stocks drop 2,393 points, 3rd-worst ever",
+ "headline": "Taiwan stocks drop 2,393 points as US stocks and Nvidia also tumble",
+ "takeaways": [
+  "Taiwan's TAIEX (main stock index) fell 2,393 points Friday, its 3rd-biggest point drop ever; the AI selloff is spreading, so big swings may continue.",
+  "The S&P 500 fell 3.7% Friday and is now more than 10% below its high; US stock and retirement accounts may look noticeably smaller.",
+  "Nvidia fell 14% in one day Friday, its biggest drop since January 2025; with its CEO turmoil unresolved, chip stocks may stay shaky."
+ ],
+ "takeaway_events": [
+  "台股 11/20 大跌",
+  "美股 11/20 大跌",
+  "輝達股價重挫"
+ ],
+ "items": 4,
+ "dropped": [
+  {
+   "title": "White House weighing disclosure rule for Chinese open-source models",
+   "why": "Only seen as \"reportedly\" in podcast notes; original report not verified in time"
+  },
+  {
+   "title": "Anthropic down 8.5% on first full trading day",
+   "why": "IPO covered in past two issues; just a price move"
+  },
+  {
+   "title": "California AG subpoena to Nvidia",
+   "why": "Only secondhand sources"
+  },
+  {
+   "title": "Report TSMC halting China 16nm orders",
+   "why": "Only a reposting site, no original report"
+  }
+ ],
+ "notes": "markets_table.js --en printed the Chinese word 持平 for the unchanged Brent year-ago cell; replaced with \"flat\" so the table has no Chinese."
+}
