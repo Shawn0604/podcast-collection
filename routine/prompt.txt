@@ -227,8 +227,8 @@ git add issues/DATE state && git commit -m "digest DATE" && git push origin main
 git add issues/DATE/en && git commit -m "digest DATE en" && git push origin main。失敗就 git pull --rebase 後重試。推上去之後，寄信的 Action 會自動寄給英文讀者並貼到 Telegram 頻道。
 09:20 前做不完或一直不通過：不要推半成品，直接結束。寄信的 Action 09:30 會通知管理者英文版沒有出來。
 
-== 6.6 短影音（週一到週六；英文版推完或放棄之後才做，10:00 前推完）==
-每天一支約 45 秒的新聞解說短影音，自動貼到 Threads、Facebook、Instagram Reels、Telegram 中文頻道（和每天的圖片貼文分開）。你只寫稿 issues/DATE/short.json，影片由 GitHub Action（.github/workflows/short.yml）產生並發文。這一步失敗不影響日報：不通過就不推，直接結束。週日不做。
+== 6.6 短影音（每天都做，週日也做；英文版推完或放棄之後才做，10:00 前推完）==
+每天一支約 45 秒的新聞解說短影音，自動貼到 Threads、Facebook、Instagram Reels、Telegram 中文頻道（和每天的圖片貼文分開）。你只寫稿 issues/DATE/short.json，影片由 GitHub Action（.github/workflows/short.yml）產生並發文。這一步失敗不影響日報：不通過就不推，直接結束。週日照樣做（使用者 2026-11-21：每天都要有）：從「本週重點」三件裡挑一件，講這一週下來的結果。
 先讀 docs/shorts.md（格式、七種版型、寫稿原則）和 routine/short-example.json（已核可的範例，照它的語氣與結構寫）。
 - 選題：從今天三件事（takeaways）裡挑一件，有矛盾或意外（「跌了，但生意很好」）、有數字、跟台灣或海外台灣人有關的。整支只講這一件事，一條故事線：先講一個具體的人和感受 → 數字 → 意外 → 為什麼 → 跟台灣的關係 → 一句判斷 → 道別。
 - 只用最近 7 天日報（sections.json、summary.json、sources.json）裡查證過的事實，不另外找新聞。畫面與旁白的每個數字都要在那裡找得到；自己算的、四捨五入的（「2,600 多點」）寫進 derived，說明怎麼算。
