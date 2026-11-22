@@ -1,14 +1,14 @@
 {
- "fetched_at": "2026-11-22T01:17:33.743Z",
- "date": "2026-11-22",
+ "fetched_at": "2026-11-22T23:36:39.487Z",
+ "date": "2026-11-23",
  "seed_run": false,
  "active": {
-  "markets": 4,
-  "macro": 4,
-  "tw": 4,
-  "ai": 4,
-  "podcasts": 4,
-  "calendar": 4,
+  "markets": 5,
+  "macro": 5,
+  "tw": 5,
+  "ai": 5,
+  "podcasts": 5,
+  "calendar": 5,
   "pod:gooaye": 1,
   "yt:xiaolin": 1,
   "yt:yutinghao": 1,
@@ -24,14 +24,6 @@
     "minutes": 53,
     "published": "2026-11-21T06:39:15.000Z",
     "first_seen": "2026-11-21"
-   },
-   {
-    "id": "pod|pod:gooaye|EP715 | 🥐",
-    "title": "EP715 | 🥐",
-    "url": "https://player.soundon.fm/p/954689a5-3096-43a4-a80b-7810b219cef3/episodes/6e0d7037-eff5-4cc1-917e-dc43ef5dedbc",
-    "minutes": 52,
-    "published": "2026-11-18T07:04:56.000Z",
-    "first_seen": "2026-11-19"
    }
   ],
   "pod:mview": [
@@ -88,14 +80,6 @@
     "minutes": 70,
     "published": "2026-11-19T09:00:00.000Z",
     "first_seen": "2026-11-20"
-   },
-   {
-    "id": "pod|pod:oddlots|How GTA VI Became the Most Expensive Video Game Ever Made",
-    "title": "How GTA VI Became the Most Expensive Video Game Ever Made",
-    "url": "https://omny.fm/shows/odd-lots/how-gta-vi-became-the-most-expensive-video-game-ever-made",
-    "minutes": 51,
-    "published": "2026-11-18T11:00:00.000Z",
-    "first_seen": "2026-11-19"
    }
   ],
   "pod:bigtech": [
@@ -136,6 +120,14 @@
   ],
   "pod:monetary": [
    {
+    "id": "pod|pod:monetary|Why Nvidia’s China Problems May Go Beyond Jensen Huang | Carson Block",
+    "title": "Why Nvidia’s China Problems May Go Beyond Jensen Huang | Carson Block",
+    "url": "",
+    "minutes": 49,
+    "published": "2026-11-22T22:39:00.000Z",
+    "first_seen": "2026-11-23"
+   },
+   {
     "id": "pod|pod:monetary|How Deficits Will Drive the Next Wave of the Commodity Supercycle | Rick Rule",
     "title": "How Deficits Will Drive the Next Wave of the Commodity Supercycle | Rick Rule",
     "url": "",
@@ -145,6 +137,14 @@
    }
   ],
   "pod:a16z": [
+   {
+    "id": "pod|pod:a16z|Replay: How the Internet Happened | Chris Dixon & Brian McCullough (2018)",
+    "title": "Replay: How the Internet Happened | Chris Dixon & Brian McCullough (2018)",
+    "url": "https://a16z.simplecast.com/episodes/replay-how-the-internet-happened-chris-dixon-brian-mccullough-2018-k0AHBjvt",
+    "minutes": 48,
+    "published": "2026-11-22T11:00:00.000Z",
+    "first_seen": "2026-11-23"
+   },
    {
     "id": "pod|pod:a16z|The Professional Network Built for You and Your AI Agent",
     "title": "The Professional Network Built for You and Your AI Agent",
@@ -168,14 +168,6 @@
     "minutes": 40,
     "published": "2026-11-19T15:29:34.000Z",
     "first_seen": "2026-11-20"
-   },
-   {
-    "id": "pod|pod:a16z|The Missing Layer for Personal AI | First Person Labs’ Ken Liu",
-    "title": "The Missing Layer for Personal AI | First Person Labs’ Ken Liu",
-    "url": "https://a16z.simplecast.com/episodes/the-missing-layer-for-personal-ai-first-person-labs-ken-liu-wu4i8Q00",
-    "minutes": 34,
-    "published": "2026-11-18T11:00:00.000Z",
-    "first_seen": "2026-11-19"
    }
   ],
   "pod:tbpn": [
@@ -210,22 +202,6 @@
     "minutes": 53,
     "published": "2026-11-19T20:34:18.000Z",
     "first_seen": "2026-11-20"
-   },
-   {
-    "id": "pod|pod:tbpn|🤠 LIVE from TomorrowX Day 2 | Jon Gray, Scott DeBoer, Jed Finn, Scott Wu, Travis Kalanick",
-    "title": "🤠 LIVE from TomorrowX Day 2 | Jon Gray, Scott DeBoer, Jed Finn, Scott Wu, Travis Kalanick",
-    "url": "https://share.transistor.fm/s/0764a1c0",
-    "minutes": 86,
-    "published": "2026-11-18T18:00:50.000Z",
-    "first_seen": "2026-11-19"
-   },
-   {
-    "id": "pod|pod:tbpn|“If I Were Jensen, Here’s What I’d Do” — Travis Kalanick",
-    "title": "“If I Were Jensen, Here’s What I’d Do” — Travis Kalanick",
-    "url": "https://share.transistor.fm/s/1d6c66b4",
-    "minutes": 22,
-    "published": "2026-11-18T17:48:33.000Z",
-    "first_seen": "2026-11-19"
    }
   ]
  },
@@ -235,8 +211,8 @@
     "id": "yt|BHQEtI_JZhg",
     "title": "GTA背后的千亿豪赌",
     "url": "https://www.youtube.com/watch?v=BHQEtI_JZhg",
-    "views": "122萬",
-    "ago": "2 天前",
+    "views": "138萬",
+    "ago": "3 天前",
     "first_seen": "2026-11-20"
    }
   ],
@@ -246,33 +222,33 @@
     "title": "【會員專屬 – 專題影片】關於這次大跌",
     "url": "https://www.youtube.com/watch?v=fkDQA_tg04M",
     "views": "",
-    "ago": "6 天前",
+    "ago": "7 天前",
     "first_seen": "2026-11-16"
    }
   ],
   "yt:shasha77": [
    {
     "id": "yt|R4LXT4Vr5mk",
-    "title": "黃仁勳辭職，董事會鐵了心換人！誰能接下這個「最難填補」的執行長位子？｜志祺七七",
+    "title": "黃仁勳辭職風暴！不只是外遇問題，輝達董事會為何堅持讓創辦人離開？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=R4LXT4Vr5mk",
-    "views": "33萬",
-    "ago": "1 天前",
+    "views": "40萬",
+    "ago": "2 天前",
     "first_seen": "2026-11-21"
    },
    {
     "id": "yt|6DgYTBncsZE",
-    "title": "愛文芒果來自美國？牛奶芭樂不是牛奶種的？農民會偷打甜味劑嗎？台灣水果迷思大破解！ft. 前北農貿易課長 焦鈞《強者我朋友》EP 278｜志祺七七",
+    "title": "台灣鳳梨大又甜，為何在日本賣不好？水果外銷僅 3%，台灣真的是「水果王國」嗎？ft. 前北農貿易課長 焦鈞《強者我朋友》EP 278｜志祺七七",
     "url": "https://www.youtube.com/watch?v=6DgYTBncsZE",
-    "views": "29萬",
-    "ago": "2 天前",
+    "views": "32萬",
+    "ago": "3 天前",
     "first_seen": "2026-11-20"
    },
    {
     "id": "yt|Z4RaRe2hj0E",
     "title": "每 23 個寶寶就有 1 個！台灣雙胞胎為何越來越多？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=Z4RaRe2hj0E",
-    "views": "65萬",
-    "ago": "3 天前",
+    "views": "72萬",
+    "ago": "4 天前",
     "first_seen": "2026-11-19"
    },
    {
@@ -280,23 +256,23 @@
     "title": "清潔工存下2億、哈佛高材生卻破產！《致富心態》揭秘變有錢的關鍵？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=SIbmLGyiD_M",
     "views": "19萬",
-    "ago": "4 天前",
+    "ago": "5 天前",
     "first_seen": "2026-11-18"
    },
    {
     "id": "yt|n7etJLeQl-s",
     "title": "🔞組團買春、獵童地圖做成電子書賣？中日韓男湧入寮國犯罪，為何政府警察都管不動？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=n7etJLeQl-s",
-    "views": "29萬",
-    "ago": "5 天前",
+    "views": "30萬",
+    "ago": "6 天前",
     "first_seen": "2026-11-17"
    },
    {
     "id": "yt|ODzPBYqfZBE",
     "title": "議員參選人9%涉刑案！有前科當選率更高？選民該怎麼看？ft. 台灣前進 林邑軒《強者我朋友》EP 277｜志祺七七",
     "url": "https://www.youtube.com/watch?v=ODzPBYqfZBE",
-    "views": "22萬",
-    "ago": "6 天前",
+    "views": "23萬",
+    "ago": "7 天前",
     "first_seen": "2026-11-16"
    }
   ],
@@ -306,26 +282,26 @@
     "title": "PHP大騷動 | 老高與小茉 Mr & Mrs Gao",
     "url": "https://www.youtube.com/watch?v=HtIQ_V1dMqU",
     "views": "",
-    "ago": "3 天前",
+    "ago": "4 天前",
     "first_seen": "2026-11-19"
    }
   ],
   "yt:joeman": [
    {
+    "id": "yt|3WJXBW5rLQE",
+    "title": "超感動！你完全值得為了GTA6買PS5！細節多到讓我懷疑人生😱【Joeman】",
+    "url": "https://www.youtube.com/watch?v=3WJXBW5rLQE",
+    "views": "66萬",
+    "ago": "16 小時前",
+    "first_seen": "2026-11-23"
+   },
+   {
     "id": "yt|wARgxwAe8MY",
     "title": "讓員工體驗20萬的商務艙！建文的第一次商務艙！長榮皇璽桂冠美國洲際線開箱【Joeman】",
     "url": "https://www.youtube.com/watch?v=wARgxwAe8MY",
-    "views": "126萬",
-    "ago": "3 天前",
+    "views": "135萬",
+    "ago": "4 天前",
     "first_seen": "2026-11-19"
-   },
-   {
-    "id": "yt|U_tfPJy9DOc",
-    "title": "在東京帶小孩！一打二也太難了吧？公車食刻表幕後花絮！【Joeman會員專屬】",
-    "url": "https://www.youtube.com/watch?v=U_tfPJy9DOc",
-    "views": "",
-    "ago": "7 天前",
-    "first_seen": "2026-11-15"
    }
   ],
   "yt:tsaiaga": [
@@ -333,8 +309,8 @@
     "id": "yt|fBD7YQROcmI",
     "title": "嘎奇麥唬爛#79：戰勝AI影片？我們打造出水上腳踏車啦！",
     "url": "https://www.youtube.com/watch?v=fBD7YQROcmI",
-    "views": "30萬",
-    "ago": "4 天前",
+    "views": "31萬",
+    "ago": "5 天前",
     "first_seen": "2026-11-17"
    }
   ],
@@ -344,7 +320,7 @@
     "title": "如何成為時間管理大師!? J人阿滴的時間規劃與實踐方式｜滴scussion EP40",
     "url": "https://www.youtube.com/watch?v=kfC5nUkB1uU",
     "views": "",
-    "ago": "5 天前",
+    "ago": "6 天前",
     "first_seen": "2026-11-17"
    }
   ],
@@ -353,8 +329,8 @@
     "id": "yt|5Rym9wTI0DU",
     "title": "200年前的出國仔三餐吃什麼？請拍片仔不要再整天只會拍出國影片了（我是在說我自己）【料理史王#18】｜HOOK ft. ATEX無線美腿按摩器",
     "url": "https://www.youtube.com/watch?v=5Rym9wTI0DU",
-    "views": "153萬",
-    "ago": "6 天前",
+    "views": "160萬",
+    "ago": "7 天前",
     "first_seen": "2026-11-16"
    }
   ]
@@ -421,48 +397,48 @@
    }
   },
   "nba:bos": {
-   "record": "11-4",
+   "record": "11-5",
    "standing": "2nd in Atlantic Division",
    "last": {
-    "date": "2026-11-19T02:30Z",
-    "home": false,
-    "opp": "den",
-    "opp_name": "Denver Nuggets",
-    "us": "101",
-    "them": "105",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-22T03:00Z",
     "home": false,
     "opp": "sac",
     "opp_name": "Sacramento Kings",
+    "us": "96",
+    "them": "97",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-23T01:30Z",
+    "home": false,
+    "opp": "gs",
+    "opp_name": "Golden State Warriors",
     "win": false
    }
   },
   "nba:ny": {
-   "record": "9-6",
+   "record": "10-6",
    "standing": "3rd in Atlantic Division",
    "last": {
-    "date": "2026-11-20T01:00Z",
-    "home": false,
-    "opp": "min",
-    "opp_name": "Minnesota Timberwolves",
-    "us": "102",
-    "them": "99",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-22T00:30Z",
     "home": true,
     "opp": "por",
     "opp_name": "Portland Trail Blazers",
+    "us": "97",
+    "them": "96",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-23T01:00Z",
+    "home": true,
+    "opp": "ind",
+    "opp_name": "Indiana Pacers",
     "win": false
    }
   },
   "nba:okc": {
    "record": "10-6",
-   "standing": "3rd in Northwest Division",
+   "standing": "2nd in Northwest Division",
    "last": {
     "date": "2026-11-21T01:00Z",
     "home": true,
@@ -477,12 +453,14 @@
     "home": false,
     "opp": "mia",
     "opp_name": "Miami Heat",
+    "us": "24",
+    "them": "36",
     "win": false
    }
   },
   "nba:den": {
    "record": "9-5",
-   "standing": "3rd in Northwest Division",
+   "standing": "2nd in Northwest Division",
    "last": {
     "date": "2026-11-21T03:00Z",
     "home": true,
@@ -521,22 +499,22 @@
    }
   },
   "nba:dal": {
-   "record": "8-7",
+   "record": "9-7",
    "standing": "4th in Southwest Division",
    "last": {
-    "date": "2026-11-19T01:00Z",
-    "home": true,
-    "opp": "gs",
-    "opp_name": "Golden State Warriors",
-    "us": "116",
-    "them": "94",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-22T01:00Z",
     "home": true,
     "opp": "lac",
     "opp_name": "LA Clippers",
+    "us": "110",
+    "them": "100",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-23T00:00Z",
+    "home": false,
+    "opp": "utah",
+    "opp_name": "Utah Jazz",
     "win": false
    }
   },
@@ -557,6 +535,8 @@
     "home": true,
     "opp": "okc",
     "opp_name": "Oklahoma City Thunder",
+    "us": "36",
+    "them": "24",
     "win": false
    }
   },
@@ -582,7 +562,7 @@
   },
   "nba:hou": {
    "record": "12-5",
-   "standing": "3rd in Southwest Division",
+   "standing": "2nd in Southwest Division",
    "last": {
     "date": "2026-11-21T03:00Z",
     "home": false,
@@ -601,42 +581,42 @@
    }
   },
   "nba:min": {
-   "record": "11-5",
+   "record": "12-5",
    "standing": "1st in Northwest Division",
    "last": {
-    "date": "2026-11-20T01:00Z",
-    "home": true,
-    "opp": "ny",
-    "opp_name": "New York Knicks",
-    "us": "99",
-    "them": "102",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-22T01:00Z",
     "home": true,
     "opp": "mem",
     "opp_name": "Memphis Grizzlies",
+    "us": "104",
+    "them": "95",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-24T00:30Z",
+    "home": true,
+    "opp": "bkn",
+    "opp_name": "Brooklyn Nets",
     "win": false
    }
   },
   "nba:sa": {
-   "record": "13-3",
+   "record": "14-3",
    "standing": "1st in Southwest Division",
    "last": {
-    "date": "2026-11-20T01:00Z",
-    "home": true,
-    "opp": "lac",
-    "opp_name": "LA Clippers",
-    "us": "124",
-    "them": "112",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-22T01:00Z",
     "home": true,
     "opp": "no",
     "opp_name": "New Orleans Pelicans",
+    "us": "114",
+    "them": "91",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-24T03:00Z",
+    "home": false,
+    "opp": "sac",
+    "opp_name": "Sacramento Kings",
     "win": false
    }
   },
@@ -661,22 +641,22 @@
    }
   },
   "nba:lac": {
-   "record": "4-10",
+   "record": "4-11",
    "standing": "4th in Pacific Division",
    "last": {
-    "date": "2026-11-20T01:00Z",
-    "home": false,
-    "opp": "sa",
-    "opp_name": "San Antonio Spurs",
-    "us": "112",
-    "them": "124",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-22T01:00Z",
     "home": false,
     "opp": "dal",
     "opp_name": "Dallas Mavericks",
+    "us": "100",
+    "them": "110",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-24T01:30Z",
+    "home": false,
+    "opp": "hou",
+    "opp_name": "Houston Rockets",
     "win": false
    }
   },
@@ -741,102 +721,102 @@
    }
   },
   "nba:mem": {
-   "record": "12-4",
+   "record": "12-5",
    "standing": "2nd in Southwest Division",
    "last": {
-    "date": "2026-11-20T01:00Z",
-    "home": true,
-    "opp": "gs",
-    "opp_name": "Golden State Warriors",
-    "us": "126",
-    "them": "98",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-22T01:00Z",
     "home": false,
     "opp": "min",
     "opp_name": "Minnesota Timberwolves",
+    "us": "95",
+    "them": "104",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-24T00:00Z",
+    "home": false,
+    "opp": "cha",
+    "opp_name": "Charlotte Hornets",
     "win": false
    }
   },
   "nba:sac": {
-   "record": "1-14",
+   "record": "2-14",
    "standing": "5th in Pacific Division",
    "last": {
-    "date": "2026-11-21T03:00Z",
-    "home": false,
-    "opp": "lal",
-    "opp_name": "Los Angeles Lakers",
-    "us": "104",
-    "them": "106",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-22T03:00Z",
     "home": true,
     "opp": "bos",
     "opp_name": "Boston Celtics",
-    "win": false
-   }
-  },
-  "nba:no": {
-   "record": "5-12",
-   "standing": "5th in Southwest Division",
-   "last": {
-    "date": "2026-11-21T01:00Z",
-    "home": false,
-    "opp": "okc",
-    "opp_name": "Oklahoma City Thunder",
-    "us": "120",
-    "them": "126",
-    "win": false
+    "us": "97",
+    "them": "96",
+    "win": true
    },
    "next": {
-    "date": "2026-11-22T01:00Z",
-    "home": false,
+    "date": "2026-11-24T03:00Z",
+    "home": true,
     "opp": "sa",
     "opp_name": "San Antonio Spurs",
     "win": false
    }
   },
-  "nba:atl": {
-   "record": "10-6",
-   "standing": "1st in Southeast Division",
+  "nba:no": {
+   "record": "5-13",
+   "standing": "5th in Southwest Division",
    "last": {
-    "date": "2026-11-21T00:00Z",
-    "home": true,
-    "opp": "cha",
-    "opp_name": "Charlotte Hornets",
-    "us": "111",
-    "them": "97",
-    "win": true
+    "date": "2026-11-22T01:00Z",
+    "home": false,
+    "opp": "sa",
+    "opp_name": "San Antonio Spurs",
+    "us": "91",
+    "them": "114",
+    "win": false
    },
    "next": {
+    "date": "2026-11-24T01:00Z",
+    "home": true,
+    "opp": "phx",
+    "opp_name": "Phoenix Suns",
+    "win": false
+   }
+  },
+  "nba:atl": {
+   "record": "11-6",
+   "standing": "1st in Southeast Division",
+   "last": {
     "date": "2026-11-22T20:30Z",
     "home": true,
     "opp": "det",
     "opp_name": "Detroit Pistons",
+    "us": "107",
+    "them": "97",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-28T01:00Z",
+    "home": false,
+    "opp": "bos",
+    "opp_name": "Boston Celtics",
     "win": false
    }
   },
   "nba:det": {
-   "record": "10-5",
+   "record": "10-6",
    "standing": "1st in Central Division",
    "last": {
-    "date": "2026-11-21T00:30Z",
-    "home": true,
-    "opp": "tor",
-    "opp_name": "Toronto Raptors",
-    "us": "102",
-    "them": "105",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-22T20:30Z",
     "home": false,
     "opp": "atl",
     "opp_name": "Atlanta Hawks",
+    "us": "97",
+    "them": "107",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-25T00:00Z",
+    "home": false,
+    "opp": "orl",
+    "opp_name": "Orlando Magic",
     "win": false
    }
   },
@@ -901,22 +881,22 @@
    }
   },
   "nba:por": {
-   "record": "10-5",
+   "record": "10-6",
    "standing": "2nd in Northwest Division",
    "last": {
-    "date": "2026-11-20T01:00Z",
-    "home": false,
-    "opp": "mil",
-    "opp_name": "Milwaukee Bucks",
-    "us": "124",
-    "them": "114",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-22T00:30Z",
     "home": false,
     "opp": "ny",
     "opp_name": "New York Knicks",
+    "us": "96",
+    "them": "97",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-24T00:00Z",
+    "home": false,
+    "opp": "phi",
+    "opp_name": "Philadelphia 76ers",
     "win": false
    }
   },
