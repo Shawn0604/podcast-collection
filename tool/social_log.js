@@ -20,7 +20,25 @@ async function logSocial(date, platform, status, note, source) {
   } catch (e) { console.warn('社群紀錄寫入失敗：' + e.message); }
 }
 
+// 某一期、某平台之前有沒有貼成功（讀後台總覽的社群紀錄）。給沒辦法查舊訊息的 Telegram 判斷重複用。
+// 讀不到（沒有 SEND_API_KEY、Apps Script 出錯）就當作沒貼過：寧可多貼一次，也不要漏貼。
+async function socialPosted(date, platform) {
+  const key = process.env.SEND_API_KEY;
+  if (!key) return false;
+  try {
+    const res = await fetch(APP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ key, api: 'adminOverview' }),
+      redirect: 'follow',
+    });
+    const j = JSON.parse(await res.text());
+    const day = ((j.social && j.social.days) || []).find(d => String(d.date).replace(/^'/, '') === date);
+    return !!(day && day.p && day.p[platform] && day.p[platform].ok);
+  } catch (e) { console.warn('讀不到社群紀錄（當作沒貼過）：' + e.message); return false; }
+}
+
 // 台北今天的日期（權杖更新那種沒有期數的紀錄用）
 const taipeiToday = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
 
-module.exports = { logSocial, taipeiToday };
+module.exports = { logSocial, socialPosted, taipeiToday };

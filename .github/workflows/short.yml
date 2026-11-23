@@ -3,7 +3,7 @@
 # 流程：檢查稿子（tool/check_short.js）→ 產生影片（tool/short_video.py，Gemini 語音）→ 放上 Cloudflare Pages 專案 fiveminute-shorts
 #      （https://fiveminute-shorts.pages.dev/日期.mp4，只放當天的中英文各一支，平台抓走後就各自保存）→ 各平台發文（tool/short_post.js）。
 # - 自動：只在 short.json 第一次推上來、而且是台北今天那一期時才發（之後修改 short.json 不會重發，Telegram 沒辦法查重複）。
-# - 手動：Actions → short → Run workflow。build＝只產生影片並放上網址（不發文）；post＝產生並發文（已貼過的平台會跳過，Telegram 會再貼一次）；issue 填 example＝用 routine/short-example.json 試做（不發文）；
+# - 手動：Actions → short → Run workflow。build＝只產生影片並放上網址（不發文）；post＝產生並發文（已貼過的平台會跳過，Telegram 看後台社群紀錄）；issue 填 example＝用 routine/short-example.json 試做（不發文）；
 #   check＝不產生影片、不發文，用網址上現有的影片確認各平台收得下（Threads／Instagram 建容器不發布、Facebook 不公開上傳再刪、Telegram 查權限）。
 # 英文版（issues/日期/en/short.json，2026-11-23 起）：旁白用 Kokoro（開源，不花 Gemini 額度），影片是 日期-en.mp4。
 #   推上來時只產生影片、放上網址（早上就知道做不做得出來）；發文由 Apps Script waveTick 在紐約早上 8 點觸發

@@ -5,7 +5,7 @@
 //   發文時間由 Apps Script waveTick 控制（紐約早上 8 點，見 docs/shorts.md），不是稿子推上來就發。
 // - 影片要公開網址才發得了（Threads、Instagram 只收網址）：先等網址讀得到，最多等 6 分鐘。
 // - 不重複貼：Threads、Facebook、Instagram 發之前先讀最近的貼文，開頭是「早上五分鐘｜短影音｜M/D」就跳過。
-//   Telegram 沒辦法查舊訊息，所以 short.yml 只在 short.json「第一次推上來」時自動發；手動重跑才會再貼一次。
+//   Telegram 沒辦法查舊訊息：改查後台社群紀錄，今天這個頻道已經貼成功就跳過（讀不到紀錄就照貼）。
 // - 一個平台失敗不影響其他平台；最後有任何失敗就 exit 1（GitHub 會寄通知），並寫進後台社群紀錄。
 // - 帳號、權杖沿用每天圖片貼文的設定（tool/threads.js、tool/facebook.js、tool/instagram.js、TELEGRAM_*），不用另外設定。
 // 見 docs/shorts.md。用法：node tool/short_post.js issues/日期[/en] [preview|check]
@@ -15,7 +15,7 @@ const path = require('path');
 const th = require('./threads');
 const fb = require('./facebook');
 const ig = require('./instagram');
-const { logSocial } = require('./social_log');
+const { logSocial, socialPosted } = require('./social_log');
 
 const SITE = 'https://fiveminute.today';
 const BASE = process.env.SHORTS_BASE || 'https://fiveminute-shorts.pages.dev';
@@ -213,7 +213,7 @@ async function main() {
   if (page) jobs.push([P.facebook, () => facebookVideo(short, url, page)]); else console.log('沒有設定 Facebook 粉專，不貼');
   const acct = ig.loadAccount(env);
   if (acct) jobs.push([P.instagram, () => instagramReel(short, url, acct)]); else console.log('沒有設定 Instagram，不貼');
-  if (env.TELEGRAM_BOT_TOKEN && tgChat) jobs.push([P.telegram, () => telegramVideo(short, url, env.TELEGRAM_BOT_TOKEN, tgChat)]);
+  if (env.TELEGRAM_BOT_TOKEN && tgChat) jobs.push([P.telegram, async () => (await socialPosted(short.date, P.telegram)) ? 'skipped' : telegramVideo(short, url, env.TELEGRAM_BOT_TOKEN, tgChat)]);
   else console.log('沒有設定 Telegram ' + (isEn(short) ? '英文' : '中文') + '頻道，不貼');
   const failed = [];
   for (const [name, fn] of jobs) {

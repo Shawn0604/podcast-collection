@@ -100,7 +100,7 @@ v1 太生硬（像一串新聞標題），v2 太像 AI（「不是 X 而是 Y」
 | Threads | 影片貼文（`media_type=VIDEO`），標記 AI 生成 | 讀最近貼文，開頭是「早上五分鐘｜短影音｜M/D」就跳過 |
 | Facebook 粉專 | 影片（`/videos`，`file_url`） | 讀最近的影片說明 |
 | Instagram | Reels（`media_type=REELS`，同時出現在動態），標記 AI 生成 | 讀最近貼文說明 |
-| Telegram 中文頻道 | `sendVideo`，按鈕連到當期網頁；不置頂（置頂留給每天的日報） | 查不到舊訊息：只在 short.json 第一次推上來時自動發 |
+| Telegram 中文頻道（英文版：英文頻道） | `sendVideo`，按鈕連到當期網頁；不置頂（置頂留給每天的日報） | 查不到舊訊息：改查後台社群紀錄，今天已貼成功就跳過（讀不到紀錄就照貼）。2026-11-23 起 |
 
 - 貼文開頭「早上五分鐘｜短影音｜M/D（週）」，和每天圖片貼文的開頭不同，兩邊的不重複檢查互不干擾
 - 連結的來源標記：`?src=threads_short`、`facebook_short`、`telegram_short`（[growth.md](growth.md)）
@@ -152,6 +152,6 @@ Apps Script waveTick（每小時）→ 紐約當地 8–11 點、今天還沒觸
 ## 手動
 
 - 只產生影片看看（不發文、不花額度以外的東西）：Actions → short → Run workflow，action 選 build。影片在執行紀錄的 Artifacts（short-video），也會放上 fiveminute-shorts.pages.dev
-- 補發：action 選 post（已貼過的 Threads、Facebook、Instagram 會跳過；Telegram 會再貼一次）。英文版 issue 填 `issues/DATE/en`
+- 補發：action 選 post（已貼過的平台都會跳過，Telegram 看後台社群紀錄）。英文版 issue 填 `issues/DATE/en`
 - 檢查各平台收不收得下（不產生影片、不發文、不花 Gemini 額度）：action 選 check、issue 填 example。用網址上現有的影片：Threads、Instagram 建容器但不發布（24 小時後自己消失），Facebook 上傳成不公開再刪掉，Telegram 確認機器人在頻道能發文
 - 不要在台灣時間下午 4 點之後手動 build 新稿子：Gemini 額度到隔天下午 4 點才重置，隔天早上的自動影片會跟著少額度（會自動改用第二個模型，但聲音略有差異）
