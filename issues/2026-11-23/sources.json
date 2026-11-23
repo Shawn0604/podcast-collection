@@ -1,0 +1,43 @@
+{
+ "date": "2026-11-23",
+ "items": [
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "How AI Is Forcing China to Reshape Industrial Policy",
+   "url": "https://omny.fm/shows/odd-lots/how-ai-is-forcing-china-to-reshape-industrial-policy",
+   "length": "46 分鐘",
+   "verified": "media.json",
+   "event": "中國 AI 產業政策",
+   "published": "2026-11-21",
+   "tier": "",
+   "confirm": "",
+   "why": "中美 AI 競爭的政策面，研究者把北京的思路講清楚"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BEA",
+   "title": "Personal Income and Outlays, October 2026",
+   "url": "https://bea.gov/news/2026/personal-income-and-outlays-september-2026",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "NYSE",
+   "title": "Holidays & Trading Hours",
+   "url": "https://nyse.com/trade/hours-calendars",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed",
+   "title": "FOMC calendar",
+   "url": "https://federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "verified": "webfetch"
+  }
+ ]
+}
