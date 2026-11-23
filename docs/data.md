@@ -126,6 +126,7 @@ stateDiagram-v2
 | `adr-tsm.json` | `{ fetched_at, name, ratio, columns, sources: { tw, adr, fx }, errors, series }`；`series` 每筆 `[日期, 溢價（%）, ADR 收盤（美元）, 台股收盤（新台幣）, 美元兌新台幣]`。[tool/fetch_adr.js](../tool/fetch_adr.js) 寫入，網站 `/tsmc-adr/` 用 |
 | `fx-twd.json` | `{ fetched_at, name, unit, source, usd: { code, date, rate, prev, prev_date, year_ago, year_ago_date, series }, others: [ 同 usd 但沒有 series ], errors }`；匯率都是「1 單位外幣＝多少新台幣」，`series` 每筆 `[日期, 匯率]`（近 2 年）。[tool/fetch_tw.js](../tool/fetch_tw.js) 寫入，網站 `/usd-twd/` 用 |
 | `twse-holidays.json` | `{ fetched_at, name, source, years: { <西元年>: [ { date, name, note, en } ] } }`：證交所公告的開休市日期（今年與明年）。`name` 有「開始交易日」「最後交易日」的是照常交易的日子；`en` 是英文版的說明（英文版沒有的交易日是空字串）。tool/fetch_tw.js 寫入，網站 `/twse-holidays/` 用 |
+| `companies.json` | `{ fetched, source, companies: { <slug>: { v, acc, form, filed, url, doc, fy, fp, cur, period: { start, end, days }, is, is_prev, bs, cf, dims, quarters } } }`（[tool/fetch_companies.js](../tool/fetch_companies.js)）。`is`／`is_prev` 是這一期與去年同期的 `{ revenue, cost, rnd, op, pretax, tax, net }`（美元，缺的項目不寫）；`bs` 是期末 `{ date, assets, liabilities, equity, cash }`；`cf` 是這一期結束時今年以來（亞馬遜是最近 12 個月）的 `{ start, end, ocf, capex }`；`dims` 的鍵是「維度=成員」（兩個維度用 `\|` 連接），值是 `{ rev, op }`；`quarters` 每筆 `[季末, 營收, 淨利]`。網站 `/companies/` 用 |
 | `follow.json` | `{ fetched_at, date, active: { <菜單 key>: 人數 }, podcasts, youtube, nba, failed }`。讀者追蹤的項目有沒有新東西 |
 | `fred-<代號>.json` | 一個經濟數列：`{ series_id, name, url, freq, series, stats, recent, fetched_at, … }`。市場數字表從這裡算 |
 | `sec-<公司>-<項目>.json` | 公司財報數字（美國證管會） |
@@ -148,6 +149,7 @@ stateDiagram-v2
 |---|---|
 | [content/glossary.json](../content/glossary.json) | `terms` 陣列，每筆 `{ slug, series?, related, zh, en }`。`slug` 是網址（上線後不要改）；`zh`／`en` 各有 `term`（名稱）、`h1`（頁面標題）、`short`（一句話說明，也是搜尋結果的摘要）、`match`（在各期日報裡找這些字，列出近期提到的日報）、`parts`（`[小標, 內文]` 的陣列）；`series` 是 `{ file, fmt, zh, en }`：`file` 是 `data/latest/` 的檔名（不含 `.json`），`fmt` 是 `pct`（百分比）、`num`（數值）、`pp`（百分點）、`range`（利率區間，下限＝上限減 0.25）、`jobs`（和前一個月的差，單位千人）；`related` 是其他詞的 `slug` |
 | [content/podcasts.json](../content/podcasts.json) | `shows` 陣列，每筆 `{ source, slug, name, en_name?, lang, zh, en }`。`source` 要和 [site/menu.json](../site/menu.json) 的 podcast `source` 完全一樣；`zh`／`en` 是節目簡介；`lang` 是節目本身的語言。集數不寫在這裡，從各期 `sections.json` 的 podcasts 區塊收集；沒有介紹過任何一集的節目不會有節目頁 |
+| [content/companies.json](../content/companies.json) | 公司財報解析 `/companies/` 的名單：`{ asof, rank_source, companies }`，每家 `{ slug, ticker, cik?, source: sec\|manual, rank, cap, name, country, fy_note?, one, views?, points, learn, words?, index_view?, related_page?, manual? }`。`slug` 是網址（上線後不要改）；`rank`、`cap` 是 `asof` 當天的市值排名（美元）；`views` 是要顯示的拆分，`members` 每筆 `[dims 的鍵, 中文, 英文]`；`one`、`points` 只寫不隨季度變的說明。`manual`（台積電、沙烏地阿美）照官方季報手動填：`{ cur, fx?, label, period, filed, is, is_prev, bs, cf, views, sources, terms?, fx_note }`，金額單位是元，`views.members` 每筆 `[代號, 中文, 英文, 營收或百分比, 營業利益?]`，每季財報公布後更新 |
 
 ### 訂閱菜單：`site/menu.json`
 

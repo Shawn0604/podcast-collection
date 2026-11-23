@@ -1,0 +1,1034 @@
+{
+ "fetched": "2026-11-23",
+ "_說明": "由 tool/fetch_companies.js 產生，請勿手改；名單與說明在 content/companies.json",
+ "source": {
+  "name": "SEC EDGAR",
+  "url": "https://www.sec.gov/edgar/search/"
+ },
+ "companies": {
+  "apple": {
+   "v": 2,
+   "acc": "0000320193-26-000026",
+   "form": "10-K",
+   "filed": "2026-11-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/0000320193-26-000026-index.htm",
+   "doc": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
+   "fy": "2026",
+   "fp": "FY",
+   "cur": "USD",
+   "period": {
+    "start": "2025-09-28",
+    "end": "2026-09-26",
+    "days": 363
+   },
+   "is": {
+    "revenue": 478834000000,
+    "cost": 245232000000,
+    "rnd": 45765000000,
+    "op": 158063000000,
+    "pretax": 159237000000,
+    "tax": 27062000000,
+    "net": 132175000000
+   },
+   "is_prev": {
+    "revenue": 416161000000,
+    "cost": 220960000000,
+    "rnd": 34550000000,
+    "op": 133050000000,
+    "pretax": 132729000000,
+    "tax": 20719000000,
+    "net": 112010000000
+   },
+   "bs": {
+    "date": "2026-09-26",
+    "assets": 404548000000,
+    "liabilities": 292455000000,
+    "equity": 112093000000,
+    "cash": 36305000000
+   },
+   "cf": {
+    "start": "2025-09-28",
+    "end": "2026-09-26",
+    "ocf": 145097000000,
+    "capex": 9041000000
+   },
+   "dims": {
+    "srt:ProductOrServiceAxis=us-gaap:ProductMember": {
+     "rev": 355533000000
+    },
+    "srt:ProductOrServiceAxis=us-gaap:ServiceMember": {
+     "rev": 123301000000
+    },
+    "srt:ProductOrServiceAxis=aapl:IPhoneMember": {
+     "rev": 254098000000
+    },
+    "srt:ProductOrServiceAxis=aapl:MacMember": {
+     "rev": 37929000000
+    },
+    "srt:ProductOrServiceAxis=aapl:IPadMember": {
+     "rev": 27929000000
+    },
+    "srt:ProductOrServiceAxis=aapl:WearablesHomeandAccessoriesMember": {
+     "rev": 35577000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=aapl:AmericasSegmentMember": {
+     "rev": 198083000000,
+     "op": 86008000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=aapl:EuropeSegmentMember": {
+     "rev": 127604000000,
+     "op": 58098000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=aapl:GreaterChinaSegmentMember": {
+     "rev": 82378000000,
+     "op": 35326000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=aapl:JapanSegmentMember": {
+     "rev": 30908000000,
+     "op": 14650000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=aapl:RestOfAsiaPacificSegmentMember": {
+     "rev": 39861000000,
+     "op": 18386000000
+    },
+    "srt:ConsolidationItemsAxis=us-gaap:CorporateNonSegmentMember": {
+     "rev": 0,
+     "op": -54405000000
+    },
+    "srt:StatementGeographicalAxis=country:US": {
+     "rev": 167746000000
+    },
+    "srt:StatementGeographicalAxis=country:CN": {
+     "rev": 82378000000
+    },
+    "srt:StatementGeographicalAxis=aapl:OtherCountriesMember": {
+     "rev": 228710000000
+    }
+   },
+   "quarters": [
+    [
+     "2024-12-28",
+     124300000000,
+     36330000000
+    ],
+    [
+     "2025-03-29",
+     95359000000,
+     24780000000
+    ],
+    [
+     "2025-06-28",
+     94036000000,
+     23434000000
+    ],
+    [
+     "2025-09-27",
+     102466000000,
+     27466000000
+    ],
+    [
+     "2025-12-27",
+     143756000000,
+     42097000000
+    ],
+    [
+     "2026-03-28",
+     111184000000,
+     29578000000
+    ],
+    [
+     "2026-06-27",
+     109417000000,
+     29789000000
+    ],
+    [
+     "2026-09-26",
+     114477000000,
+     30711000000
+    ]
+   ]
+  },
+  "microsoft": {
+   "v": 2,
+   "acc": "0001193125-26-436133",
+   "form": "10-Q",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/0001193125-26-436133-index.htm",
+   "doc": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+   "fy": "2027",
+   "fp": "Q1",
+   "cur": "USD",
+   "period": {
+    "start": "2026-07-01",
+    "end": "2026-09-30",
+    "days": 91
+   },
+   "is": {
+    "revenue": 92279000000,
+    "cost": 29720000000,
+    "rnd": 9047000000,
+    "op": 45915000000,
+    "pretax": 45953000000,
+    "tax": 9324000000,
+    "net": 36629000000
+   },
+   "is_prev": {
+    "revenue": 77673000000,
+    "cost": 24043000000,
+    "rnd": 8146000000,
+    "op": 37961000000,
+    "pretax": 34301000000,
+    "tax": 6554000000,
+    "net": 27747000000
+   },
+   "bs": {
+    "date": "2026-09-30",
+    "assets": 779403000000,
+    "liabilities": 308894000000,
+    "equity": 470509000000,
+    "cash": 20281000000
+   },
+   "cf": {
+    "start": "2026-07-01",
+    "end": "2026-09-30",
+    "ocf": 58000000000,
+    "capex": 39367000000
+   },
+   "dims": {
+    "srt:ProductOrServiceAxis=us-gaap:ProductMember": {
+     "rev": 14631000000
+    },
+    "srt:ProductOrServiceAxis=us-gaap:ServiceOtherMember": {
+     "rev": 77648000000
+    },
+    "srt:ScheduleOfEquityMethodInvestmentEquityMethodInvesteeNameAxis=msft:OpenAIGlobalLlcMember": {
+     "rev": 10000000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=msft:AgentsAndInfraMember": {
+     "rev": 76795000000,
+     "op": 40558000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=msft:DevicesAndConsumerMember": {
+     "rev": 15484000000,
+     "op": 5357000000
+    },
+    "srt:StatementGeographicalAxis=country:US": {
+     "rev": 49459000000
+    },
+    "srt:StatementGeographicalAxis=us-gaap:NonUsMember": {
+     "rev": 42820000000
+    },
+    "srt:ProductOrServiceAxis=msft:AzureMember": {
+     "rev": 33165000000
+    },
+    "srt:ProductOrServiceAxis=msft:MicrosoftThreeSixFiveCloudMember": {
+     "rev": 27778000000
+    },
+    "srt:ProductOrServiceAxis=msft:ProductivityAndServerLicensingMember": {
+     "rev": 8407000000
+    },
+    "srt:ProductOrServiceAxis=msft:SearchAndAdvertisingMember": {
+     "rev": 6554000000
+    },
+    "srt:ProductOrServiceAxis=msft:XBOXMember": {
+     "rev": 5379000000
+    },
+    "srt:ProductOrServiceAxis=msft:IndustrySolutionsMember": {
+     "rev": 5337000000
+    },
+    "srt:ProductOrServiceAxis=msft:WindowsOEMAndDevicesMember": {
+     "rev": 3551000000
+    },
+    "srt:ProductOrServiceAxis=msft:FrontierAndSupportServicesMember": {
+     "rev": 2108000000
+    },
+    "msft:ProductsOrServicesSecondaryCategorizationAxis=msft:MicrosoftCloudMember": {
+     "rev": 63900000000
+    }
+   },
+   "quarters": [
+    [
+     "2024-12-31",
+     69632000000,
+     24108000000
+    ],
+    [
+     "2025-03-31",
+     70066000000,
+     25824000000
+    ],
+    [
+     "2025-06-30",
+     76441000000,
+     27233000000
+    ],
+    [
+     "2025-09-30",
+     77673000000,
+     27747000000
+    ],
+    [
+     "2025-12-31",
+     81273000000,
+     38458000000
+    ],
+    [
+     "2026-03-31",
+     82886000000,
+     31778000000
+    ],
+    [
+     "2026-06-30",
+     90007000000,
+     35766000000
+    ],
+    [
+     "2026-09-30",
+     92279000000,
+     36629000000
+    ]
+   ]
+  },
+  "alphabet": {
+   "v": 2,
+   "acc": "0001652044-26-000084",
+   "form": "10-Q",
+   "filed": "2026-10-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.htm",
+   "doc": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm",
+   "fy": "2026",
+   "fp": "Q3",
+   "cur": "USD",
+   "period": {
+    "start": "2026-07-01",
+    "end": "2026-09-30",
+    "days": 91
+   },
+   "is": {
+    "revenue": 127577000000,
+    "cost": 51419000000,
+    "rnd": 20640000000,
+    "op": 40576000000,
+    "pretax": 32355000000,
+    "tax": 5887000000,
+    "net": 26468000000
+   },
+   "is_prev": {
+    "revenue": 102346000000,
+    "cost": 41369000000,
+    "rnd": 15151000000,
+    "op": 31228000000,
+    "pretax": 43987000000,
+    "tax": 9008000000,
+    "net": 34979000000
+   },
+   "bs": {
+    "date": "2026-09-30",
+    "assets": 1003312000000,
+    "liabilities": 325763000000,
+    "equity": 677549000000,
+    "cash": 56334000000
+   },
+   "cf": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "ocf": 127149000000,
+    "capex": 131953000000
+   },
+   "dims": {
+    "srt:ProductOrServiceAxis=goog:GoogleSearchOtherMember|us-gaap:StatementBusinessSegmentsAxis=goog:GoogleServicesMember": {
+     "rev": 63350000000
+    },
+    "srt:ProductOrServiceAxis=goog:YouTubeAdvertisingRevenueMember|us-gaap:StatementBusinessSegmentsAxis=goog:GoogleServicesMember": {
+     "rev": 11207000000
+    },
+    "srt:ProductOrServiceAxis=goog:GoogleNetworkMember|us-gaap:StatementBusinessSegmentsAxis=goog:GoogleServicesMember": {
+     "rev": 7455000000
+    },
+    "srt:ProductOrServiceAxis=goog:GoogleAdvertisingRevenueMember|us-gaap:StatementBusinessSegmentsAxis=goog:GoogleServicesMember": {
+     "rev": 82012000000
+    },
+    "srt:ProductOrServiceAxis=goog:SubscriptionsPlatformsAndDevicesRevenueMember|us-gaap:StatementBusinessSegmentsAxis=goog:GoogleServicesMember": {
+     "rev": 14290000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=goog:GoogleServicesMember": {
+     "op": 39157000000,
+     "rev": 96302000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=goog:GoogleCloudMember": {
+     "op": 11121000000,
+     "rev": 30709000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=us-gaap:AllOtherSegmentsMember": {
+     "op": -2047000000,
+     "rev": 372000000
+    },
+    "srt:StatementGeographicalAxis=country:US": {
+     "rev": 67681000000
+    },
+    "srt:StatementGeographicalAxis=us-gaap:EMEAMember": {
+     "rev": 32695000000
+    },
+    "srt:StatementGeographicalAxis=srt:AsiaPacificMember": {
+     "rev": 19906000000
+    },
+    "srt:StatementGeographicalAxis=goog:AmericasExcludingUnitedStatesMember": {
+     "rev": 7101000000
+    },
+    "srt:ConsolidationItemsAxis=us-gaap:CorporateNonSegmentMember": {
+     "op": -7655000000
+    }
+   },
+   "quarters": [
+    [
+     "2024-12-31",
+     96469000000,
+     26536000000
+    ],
+    [
+     "2025-03-31",
+     90234000000,
+     34540000000
+    ],
+    [
+     "2025-06-30",
+     96428000000,
+     28196000000
+    ],
+    [
+     "2025-09-30",
+     102346000000,
+     34979000000
+    ],
+    [
+     "2025-12-31",
+     113828000000,
+     34455000000
+    ],
+    [
+     "2026-03-31",
+     109896000000,
+     62578000000
+    ],
+    [
+     "2026-06-30",
+     119796000000,
+     112193000000
+    ],
+    [
+     "2026-09-30",
+     127577000000,
+     26468000000
+    ]
+   ]
+  },
+  "nvidia": {
+   "v": 2,
+   "acc": "0001045810-26-000075",
+   "form": "10-Q",
+   "filed": "2026-08-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.htm",
+   "doc": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/nvda-20260726.htm",
+   "fy": "2027",
+   "fp": "Q2",
+   "cur": "USD",
+   "period": {
+    "start": "2026-04-27",
+    "end": "2026-07-26",
+    "days": 90
+   },
+   "is": {
+    "revenue": 96221000000,
+    "cost": 24079000000,
+    "rnd": 7054000000,
+    "op": 63734000000,
+    "pretax": 71507000000,
+    "tax": 11819000000,
+    "net": 59688000000
+   },
+   "is_prev": {
+    "revenue": 46743000000,
+    "cost": 12890000000,
+    "rnd": 4291000000,
+    "op": 28440000000,
+    "pretax": 31206000000,
+    "tax": 4784000000,
+    "net": 26422000000
+   },
+   "bs": {
+    "date": "2026-07-26",
+    "assets": 320272000000,
+    "liabilities": 91288000000,
+    "equity": 228984000000,
+    "cash": 22443000000
+   },
+   "cf": {
+    "start": "2026-01-26",
+    "end": "2026-07-26",
+    "ocf": 74421000000,
+    "capex": 4434000000
+   },
+   "dims": {
+    "us-gaap:StatementBusinessSegmentsAxis=nvda:ComputeAndNetworkingSegmentMember": {
+     "rev": 88299000000,
+     "op": 62696000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=nvda:GraphicsSegmentMember": {
+     "rev": 7922000000,
+     "op": 3899000000
+    },
+    "srt:ConsolidationItemsAxis=us-gaap:OperatingSegmentsMember": {
+     "rev": 96221000000,
+     "op": 66595000000
+    },
+    "srt:ConsolidationItemsAxis=us-gaap:CorporateNonSegmentMember": {
+     "op": 66595000000
+    },
+    "srt:StatementGeographicalAxis=country:US": {
+     "rev": 60074000000
+    },
+    "srt:StatementGeographicalAxis=country:TW": {
+     "rev": 26985000000
+    },
+    "srt:StatementGeographicalAxis=nvda:ChinaIncludingHongKongMember": {
+     "rev": 7880000000
+    },
+    "srt:StatementGeographicalAxis=nvda:OtherCountriesMember": {
+     "rev": 1282000000
+    },
+    "srt:ProductOrServiceAxis=nvda:DataCenterMember": {
+     "rev": 89023000000
+    },
+    "srt:ProductOrServiceAxis=nvda:HyperscaleMember": {
+     "rev": 48710000000
+    },
+    "srt:ProductOrServiceAxis=nvda:AICloudsIndustrialEnterpriseMember": {
+     "rev": 40313000000
+    },
+    "srt:ProductOrServiceAxis=nvda:EdgeComputingMember": {
+     "rev": 7198000000
+    }
+   },
+   "quarters": [
+    [
+     "2024-10-27",
+     35082000000,
+     19309000000
+    ],
+    [
+     "2025-01-26",
+     39331000000,
+     22091000000
+    ],
+    [
+     "2025-04-27",
+     44062000000,
+     18775000000
+    ],
+    [
+     "2025-07-27",
+     46743000000,
+     26422000000
+    ],
+    [
+     "2025-10-26",
+     57006000000,
+     31910000000
+    ],
+    [
+     "2026-01-25",
+     68127000000,
+     42960000000
+    ],
+    [
+     "2026-04-26",
+     81615000000,
+     58321000000
+    ],
+    [
+     "2026-07-26",
+     96221000000,
+     59688000000
+    ]
+   ]
+  },
+  "amazon": {
+   "v": 2,
+   "acc": "0001018724-26-000040",
+   "form": "10-Q",
+   "filed": "2026-10-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
+   "doc": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm",
+   "fy": "2026",
+   "fp": "Q3",
+   "cur": "USD",
+   "period": {
+    "start": "2026-07-01",
+    "end": "2026-09-30",
+    "days": 91
+   },
+   "is": {
+    "revenue": 201944000000,
+    "cost": 94573000000,
+    "op": 28076000000,
+    "pretax": 26869000000,
+    "tax": 6180000000,
+    "net": 20685000000
+   },
+   "is_prev": {
+    "revenue": 180169000000,
+    "cost": 88670000000,
+    "op": 17422000000,
+    "pretax": 28170000000,
+    "tax": 6910000000,
+    "net": 21187000000
+   },
+   "bs": {
+    "date": "2026-09-30",
+    "assets": 1243390000000,
+    "equity": 613601000000,
+    "cash": 55783000000,
+    "liabilities": 629789000000
+   },
+   "cf": {
+    "start": "2025-10-01",
+    "end": "2026-09-30",
+    "ocf": 168300000000,
+    "capex": 215192000000
+   },
+   "dims": {
+    "srt:ProductOrServiceAxis=us-gaap:ProductMember": {
+     "rev": 75296000000
+    },
+    "srt:ProductOrServiceAxis=us-gaap:ServiceMember": {
+     "rev": 126648000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=amzn:NorthAmericaSegmentMember": {
+     "rev": 112852000000,
+     "op": 8723000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=amzn:InternationalSegmentMember": {
+     "rev": 43108000000,
+     "op": 1580000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=amzn:AmazonWebServicesSegmentMember": {
+     "rev": 45984000000,
+     "op": 17773000000
+    },
+    "srt:ProductOrServiceAxis=amzn:OnlineStoresMember": {
+     "rev": 68470000000
+    },
+    "srt:ProductOrServiceAxis=amzn:PhysicalStoresMember": {
+     "rev": 5710000000
+    },
+    "srt:ProductOrServiceAxis=amzn:ThirdPartySellerServicesMember": {
+     "rev": 46492000000
+    },
+    "srt:ProductOrServiceAxis=amzn:AdvertisingServicesMember": {
+     "rev": 19637000000
+    },
+    "srt:ProductOrServiceAxis=amzn:SubscriptionServicesMember": {
+     "rev": 14006000000
+    },
+    "srt:ProductOrServiceAxis=amzn:AmazonWebServicesMember": {
+     "rev": 45984000000
+    },
+    "srt:ProductOrServiceAxis=amzn:OtherServicesMember": {
+     "rev": 1645000000
+    }
+   },
+   "quarters": [
+    [
+     "2024-12-31",
+     187792000000,
+     20004000000
+    ],
+    [
+     "2025-03-31",
+     155667000000,
+     17127000000
+    ],
+    [
+     "2025-06-30",
+     167702000000,
+     18164000000
+    ],
+    [
+     "2025-09-30",
+     180169000000,
+     21187000000
+    ],
+    [
+     "2025-12-31",
+     213386000000,
+     21192000000
+    ],
+    [
+     "2026-03-31",
+     181519000000,
+     30255000000
+    ],
+    [
+     "2026-06-30",
+     200606000000,
+     62647000000
+    ],
+    [
+     "2026-09-30",
+     201944000000,
+     20685000000
+    ]
+   ]
+  },
+  "spacex": {
+   "v": 2,
+   "acc": "0001628280-26-066880",
+   "form": "10-Q",
+   "filed": "2026-10-22",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/0001628280-26-066880-index.htm",
+   "doc": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/spcx-20260930.htm",
+   "fy": "2026",
+   "fp": "Q3",
+   "cur": "USD",
+   "period": {
+    "start": "2026-07-01",
+    "end": "2026-09-30",
+    "days": 91
+   },
+   "is": {
+    "revenue": 14575000000,
+    "cost": 5478000000,
+    "rnd": 4596000000,
+    "op": 2791000000,
+    "pretax": 4014000000,
+    "tax": -390000000,
+    "net": 4404000000
+   },
+   "is_prev": {
+    "revenue": 5576000000,
+    "cost": 2705000000,
+    "rnd": 2291000000,
+    "op": -273000000,
+    "pretax": -492000000,
+    "tax": 562000000,
+    "net": -1054000000
+   },
+   "bs": {
+    "date": "2026-09-30",
+    "assets": 254045000000,
+    "liabilities": 77277000000,
+    "equity": 176768000000,
+    "cash": 51294000000
+   },
+   "cf": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "ocf": 13097000000,
+    "capex": 48069000000
+   },
+   "dims": {
+    "srt:ProductOrServiceAxis=us-gaap:ProductMember": {
+     "rev": 771000000
+    },
+    "srt:ProductOrServiceAxis=us-gaap:ServiceMember": {
+     "rev": 13804000000
+    },
+    "srt:ProductOrServiceAxis=spcx:LaunchServicesMember|us-gaap:StatementBusinessSegmentsAxis=spcx:SpaceMember": {
+     "rev": 1130000000
+    },
+    "srt:ProductOrServiceAxis=spcx:LaunchAndDevelopmentMember|us-gaap:StatementBusinessSegmentsAxis=spcx:SpaceMember": {
+     "rev": 637000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=spcx:SpaceMember": {
+     "rev": 1767000000,
+     "op": -7000000
+    },
+    "srt:ProductOrServiceAxis=spcx:ConsumerMember|us-gaap:StatementBusinessSegmentsAxis=spcx:ConnectivityMember": {
+     "rev": 3121000000
+    },
+    "srt:ProductOrServiceAxis=spcx:EnterpriseAndGovernmentMember|us-gaap:StatementBusinessSegmentsAxis=spcx:ConnectivityMember": {
+     "rev": 2127000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=spcx:ConnectivityMember": {
+     "rev": 5248000000,
+     "op": 2367000000
+    },
+    "srt:ProductOrServiceAxis=us-gaap:AdvertisingMember|us-gaap:StatementBusinessSegmentsAxis=spcx:SIMember": {
+     "rev": 538000000
+    },
+    "srt:ProductOrServiceAxis=spcx:SISolutionsAndInfrastructureMember|us-gaap:StatementBusinessSegmentsAxis=spcx:SIMember": {
+     "rev": 7022000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=spcx:SIMember": {
+     "rev": 7560000000,
+     "op": 431000000
+    },
+    "srt:ConsolidationItemsAxis=us-gaap:OperatingSegmentsMember": {
+     "rev": 14575000000,
+     "op": 2791000000
+    }
+   },
+   "quarters": [
+    [
+     "2026-06-30",
+     7814000000,
+     -541000000
+    ],
+    [
+     "2026-09-30",
+     14575000000,
+     4404000000
+    ]
+   ]
+  },
+  "broadcom": {
+   "v": 2,
+   "acc": "0001730168-26-000080",
+   "form": "10-Q",
+   "filed": "2026-09-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/0001730168-26-000080-index.htm",
+   "doc": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/avgo-20260802.htm",
+   "fy": "2026",
+   "fp": "Q3",
+   "cur": "USD",
+   "period": {
+    "start": "2026-05-04",
+    "end": "2026-08-02",
+    "days": 90
+   },
+   "is": {
+    "revenue": 29591000000,
+    "cost": 9135000000,
+    "rnd": 2895000000,
+    "op": 15955000000,
+    "pretax": 15275000000,
+    "tax": 2187000000,
+    "net": 13088000000
+   },
+   "is_prev": {
+    "revenue": 15952000000,
+    "cost": 5249000000,
+    "rnd": 3050000000,
+    "op": 5887000000,
+    "pretax": 5285000000,
+    "tax": 1145000000,
+    "net": 4140000000
+   },
+   "bs": {
+    "date": "2026-08-02",
+    "assets": 188148000000,
+    "liabilities": 88458000000,
+    "equity": 99690000000,
+    "cash": 23975000000
+   },
+   "cf": {
+    "start": "2025-11-03",
+    "end": "2026-08-02",
+    "ocf": 32950000000,
+    "capex": 1013000000
+   },
+   "dims": {
+    "srt:ProductOrServiceAxis=us-gaap:ProductMember": {
+     "rev": 24279000000
+    },
+    "srt:ProductOrServiceAxis=avgo:SubscriptionsandServicesMember": {
+     "rev": 5312000000
+    },
+    "srt:ProductOrServiceAxis=us-gaap:ProductMember|srt:StatementGeographicalAxis=srt:AmericasMember": {
+     "rev": 2642000000
+    },
+    "srt:ProductOrServiceAxis=us-gaap:ProductMember|srt:StatementGeographicalAxis=srt:AsiaPacificMember": {
+     "rev": 20199000000
+    },
+    "srt:ProductOrServiceAxis=us-gaap:ProductMember|srt:StatementGeographicalAxis=us-gaap:EMEAMember": {
+     "rev": 1438000000
+    },
+    "srt:ProductOrServiceAxis=avgo:SubscriptionsandServicesMember|srt:StatementGeographicalAxis=srt:AmericasMember": {
+     "rev": 2871000000
+    },
+    "srt:ProductOrServiceAxis=avgo:SubscriptionsandServicesMember|srt:StatementGeographicalAxis=srt:AsiaPacificMember": {
+     "rev": 745000000
+    },
+    "srt:ProductOrServiceAxis=avgo:SubscriptionsandServicesMember|srt:StatementGeographicalAxis=us-gaap:EMEAMember": {
+     "rev": 1696000000
+    },
+    "srt:StatementGeographicalAxis=srt:AmericasMember": {
+     "rev": 5513000000
+    },
+    "srt:StatementGeographicalAxis=srt:AsiaPacificMember": {
+     "rev": 20944000000
+    },
+    "srt:StatementGeographicalAxis=us-gaap:EMEAMember": {
+     "rev": 3134000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=avgo:SemiconductorSolutionsMember": {
+     "rev": 20839000000,
+     "op": 12770000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=avgo:InfrastructureSoftwareMember": {
+     "rev": 8752000000,
+     "op": 7325000000
+    }
+   },
+   "quarters": [
+    [
+     "2024-11-03",
+     14054000000,
+     4324000000
+    ],
+    [
+     "2025-02-02",
+     14916000000,
+     5503000000
+    ],
+    [
+     "2025-05-04",
+     15004000000,
+     4965000000
+    ],
+    [
+     "2025-08-03",
+     15952000000,
+     4140000000
+    ],
+    [
+     "2025-11-02",
+     18015000000,
+     8518000000
+    ],
+    [
+     "2026-02-01",
+     19311000000,
+     7349000000
+    ],
+    [
+     "2026-05-03",
+     22187000000,
+     9310000000
+    ],
+    [
+     "2026-08-02",
+     29591000000,
+     13088000000
+    ]
+   ]
+  },
+  "meta": {
+   "v": 2,
+   "acc": "0001628280-26-066773",
+   "form": "10-Q",
+   "filed": "2026-10-22",
+   "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/0001628280-26-066773-index.htm",
+   "doc": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/meta-20260930.htm",
+   "fy": "2026",
+   "fp": "Q3",
+   "cur": "USD",
+   "period": {
+    "start": "2026-07-01",
+    "end": "2026-09-30",
+    "days": 91
+   },
+   "is": {
+    "revenue": 64601000000,
+    "cost": 13369000000,
+    "rnd": 20054000000,
+    "op": 12988000000,
+    "pretax": 13001000000,
+    "tax": 3141000000,
+    "net": 9860000000
+   },
+   "is_prev": {
+    "revenue": 51242000000,
+    "cost": 9206000000,
+    "rnd": 15144000000,
+    "op": 20535000000,
+    "pretax": 21663000000,
+    "tax": 18954000000,
+    "net": 2709000000
+   },
+   "bs": {
+    "date": "2026-09-30",
+    "assets": 478836000000,
+    "liabilities": 206450000000,
+    "equity": 272386000000,
+    "cash": 11222000000
+   },
+   "cf": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "ocf": 96873000000,
+    "capex": 83055000000
+   },
+   "dims": {
+    "srt:ProductOrServiceAxis=us-gaap:AdvertisingMember|us-gaap:StatementBusinessSegmentsAxis=meta:FamilyOfAppsMember": {
+     "rev": 63061000000
+    },
+    "srt:ProductOrServiceAxis=us-gaap:ServiceOtherMember|us-gaap:StatementBusinessSegmentsAxis=meta:FamilyOfAppsMember": {
+     "rev": 1097000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=meta:FamilyOfAppsMember": {
+     "rev": 64158000000,
+     "op": 17117000000
+    },
+    "us-gaap:StatementBusinessSegmentsAxis=meta:RealityLabsMember": {
+     "rev": 443000000,
+     "op": -4129000000
+    },
+    "srt:StatementGeographicalAxis=meta:USCanadaMember": {
+     "rev": 26217000000
+    },
+    "srt:StatementGeographicalAxis=srt:EuropeMember": {
+     "rev": 14023000000
+    },
+    "srt:StatementGeographicalAxis=srt:AsiaPacificMember": {
+     "rev": 16993000000
+    },
+    "srt:StatementGeographicalAxis=meta:RestOfWorldMember": {
+     "rev": 7368000000
+    }
+   },
+   "quarters": [
+    [
+     "2024-12-31",
+     48386000000,
+     20838000000
+    ],
+    [
+     "2025-03-31",
+     42314000000,
+     16644000000
+    ],
+    [
+     "2025-06-30",
+     47516000000,
+     18337000000
+    ],
+    [
+     "2025-09-30",
+     51242000000,
+     2709000000
+    ],
+    [
+     "2025-12-31",
+     59894000000,
+     22768000000
+    ],
+    [
+     "2026-03-31",
+     56311000000,
+     26773000000
+    ],
+    [
+     "2026-06-30",
+     60801000000,
+     15848000000
+    ],
+    [
+     "2026-09-30",
+     64601000000,
+     9860000000
+    ]
+   ]
+  }
+ }
+}

@@ -1,0 +1,327 @@
+{
+ "_說明": "網站 /companies/ 的名單與文字。source 為 sec 的公司，數字由 tool/fetch_companies.js 從 SEC 申報抓到 data/latest/companies.json；views 的 members 是那份資料 dims 的鍵（[鍵, 中文, 英文]），只顯示這裡列的項目；總表的「最大來源」用第一張圖，index_view 可指定別張，加總和總營收差超過 3% 那張圖就不顯示。source 為 manual 的公司（台積電、沙烏地阿美）不在 SEC 申報季報，manual 裡的數字照官方季報手動更新，金額單位是元（台積電新台幣、阿美美元），每季財報出來後更新一次。one、points 只寫不會隨季度變的結構說明，會變的數字由網頁從資料自動產生。排名與市值是 asof 那天的數字，見 rank_source",
+ "asof": "2026-11-23",
+ "rank_source": { "name": "CompaniesMarketCap", "url": "https://companiesmarketcap.com/" },
+ "companies": [
+  {
+   "slug": "apple", "ticker": "AAPL", "cik": 320193, "source": "sec", "rank": 1, "cap": 4.978e12,
+   "name": { "zh": "蘋果", "en": "Apple" }, "country": { "zh": "美國", "en": "US" },
+   "fy_note": { "zh": "蘋果的財年在每年 9 月底結束", "en": "Apple's fiscal year ends in late September." },
+   "one": { "zh": "賣 iPhone 等硬體，再透過 App Store、iCloud 等服務，向已經在用蘋果裝置的人持續收費", "en": "Sells iPhones and other devices, then earns recurring fees from the App Store, iCloud and other services on the devices people already own." },
+   "views": [
+    { "title": { "zh": "依產品", "en": "By product" }, "members": [
+     ["srt:ProductOrServiceAxis=aapl:IPhoneMember", "iPhone", "iPhone"],
+     ["srt:ProductOrServiceAxis=us-gaap:ServiceMember", "服務（App Store、iCloud、Apple Music 等）", "Services (App Store, iCloud, Apple Music and more)"],
+     ["srt:ProductOrServiceAxis=aapl:MacMember", "Mac", "Mac"],
+     ["srt:ProductOrServiceAxis=aapl:WearablesHomeandAccessoriesMember", "穿戴、居家與配件", "Wearables, home and accessories"],
+     ["srt:ProductOrServiceAxis=aapl:IPadMember", "iPad", "iPad"] ] },
+    { "title": { "zh": "依地區", "en": "By region" }, "members": [
+     ["us-gaap:StatementBusinessSegmentsAxis=aapl:AmericasSegmentMember", "美洲", "Americas"],
+     ["us-gaap:StatementBusinessSegmentsAxis=aapl:EuropeSegmentMember", "歐洲（含中東、非洲、印度）", "Europe (incl. Middle East, Africa, India)"],
+     ["us-gaap:StatementBusinessSegmentsAxis=aapl:GreaterChinaSegmentMember", "大中華區", "Greater China"],
+     ["us-gaap:StatementBusinessSegmentsAxis=aapl:RestOfAsiaPacificSegmentMember", "亞太其他地區", "Rest of Asia Pacific"],
+     ["us-gaap:StatementBusinessSegmentsAxis=aapl:JapanSegmentMember", "日本", "Japan"] ] }
+   ],
+   "points": {
+    "zh": [
+     ["硬體帶來營收，服務帶來利潤", "iPhone 是營收最大的一塊；服務的營收比硬體少，但毛利率遠高於硬體，所以對利潤的貢獻比營收比重大，這也是投資人特別關注服務成長的原因"],
+     ["裝置越多，服務越好賣", "每多一台在使用中的 iPhone、Mac，就多一個可能訂閱 iCloud、Apple Music 或在 App Store 消費的人，蘋果靠這個把一次性的硬體銷售變成長期收入"],
+     ["生產集中在亞洲", "蘋果自己不開工廠，iPhone 主要由鴻海等代工廠在中國與印度組裝，晶片由台積電生產；大中華區同時是重要市場和生產基地，所以中美關係與關稅會直接影響蘋果"] ],
+    "en": [
+     ["Hardware brings the revenue, services bring the profit", "The iPhone is the largest source of revenue. Services bring in less, but at a far higher gross margin than hardware, so they contribute more to profit than their share of revenue suggests. That is why investors watch services growth closely."],
+     ["More devices, more services", "Every iPhone or Mac in use is another person who might pay for iCloud or Apple Music or spend in the App Store. That is how Apple turns one-off hardware sales into recurring income."],
+     ["Production is concentrated in Asia", "Apple does not run its own factories. iPhones are mostly assembled by contract manufacturers such as Foxconn in China and India, and the chips are made by TSMC. Greater China is both a major market and a production base, so US–China relations and tariffs hit Apple directly."] ] },
+   "learn": ["capex", "eps"]
+  },
+  {
+   "slug": "microsoft", "ticker": "MSFT", "cik": 789019, "source": "sec", "rank": 2, "cap": 3.598e12,
+   "name": { "zh": "微軟", "en": "Microsoft" }, "country": { "zh": "美國", "en": "US" },
+   "fy_note": { "zh": "微軟的財年在每年 6 月底結束", "en": "Microsoft's fiscal year ends in June." },
+   "one": { "zh": "把企業每天都在用的 Office、Windows 改成按月訂閱，並出租 Azure 雲端運算給企業與 AI 公司", "en": "Sells the Office and Windows software businesses use every day as monthly subscriptions, and rents out Azure cloud computing to companies and AI developers." },
+   "views": [
+    { "title": { "zh": "依部門", "en": "By segment" }, "members": [
+     ["us-gaap:StatementBusinessSegmentsAxis=msft:AgentsAndInfraMember", "企業應用與雲端基礎設施", "Agents and Infra (business apps and cloud)"],
+     ["us-gaap:StatementBusinessSegmentsAxis=msft:DevicesAndConsumerMember", "裝置與消費者產品", "Devices and Consumer"] ] },
+    { "title": { "zh": "依產品", "en": "By product" }, "members": [
+     ["srt:ProductOrServiceAxis=msft:AzureMember", "Azure 雲端", "Azure"],
+     ["srt:ProductOrServiceAxis=msft:MicrosoftThreeSixFiveCloudMember", "Microsoft 365 雲端訂閱", "Microsoft 365 cloud"],
+     ["srt:ProductOrServiceAxis=msft:ProductivityAndServerLicensingMember", "軟體與伺服器授權", "Productivity and server licensing"],
+     ["srt:ProductOrServiceAxis=msft:SearchAndAdvertisingMember", "搜尋與廣告（Bing）", "Search and advertising (Bing)"],
+     ["srt:ProductOrServiceAxis=msft:XBOXMember", "Xbox 遊戲", "Xbox"],
+     ["srt:ProductOrServiceAxis=msft:IndustrySolutionsMember", "產業解決方案", "Industry solutions"],
+     ["srt:ProductOrServiceAxis=msft:WindowsOEMAndDevicesMember", "Windows 授權與裝置", "Windows OEM and devices"],
+     ["srt:ProductOrServiceAxis=msft:FrontierAndSupportServicesMember", "企業支援服務", "Frontier and support services"] ] }
+   ],
+   "points": {
+    "zh": [
+     ["客戶大多是企業", "Microsoft 365 訂閱、Azure 雲端與伺服器軟體的客戶主要是公司和政府，合約期間長、續約率高，所以微軟的收入比消費性產品公司穩定"],
+     ["Azure 是成長引擎", "企業與 AI 公司租用微軟的資料中心來訓練與執行 AI 模型；為了蓋資料中心，微軟每季的資本支出非常大，看微軟要把營業現金流和資本支出放在一起看"],
+     ["和 OpenAI 綁在一起", "微軟是 OpenAI 的主要投資人與雲端供應商，OpenAI 的發展會同時影響微軟的雲端收入與投資損益"] ],
+    "en": [
+     ["Most customers are businesses", "Microsoft 365, Azure and server software are sold mainly to companies and governments on long contracts with high renewal rates, which makes Microsoft's revenue steadier than a consumer products company's."],
+     ["Azure is the growth engine", "Companies and AI developers rent Microsoft's data centers to train and run AI models. Building those data centers means very large capital spending every quarter, so read Microsoft's operating cash flow and capital spending together."],
+     ["Tied to OpenAI", "Microsoft is OpenAI's main investor and cloud provider, so how OpenAI fares affects both Microsoft's cloud revenue and its investment gains or losses."] ] },
+   "learn": ["capex"]
+  },
+  {
+   "slug": "alphabet", "ticker": "GOOGL", "words": { "zh": ["Google", "Alphabet", "谷歌"], "en": ["Google", "Alphabet"] }, "cik": 1652044, "source": "sec", "rank": 3, "cap": 3.245e12,
+   "name": { "zh": "Alphabet（Google）", "en": "Alphabet (Google)" }, "country": { "zh": "美國", "en": "US" },
+   "one": { "zh": "搜尋、YouTube 免費給大家用，向想接觸這些使用者的廣告主收費；Google Cloud 是第二個成長引擎", "en": "Search and YouTube are free to use; advertisers pay to reach the people using them. Google Cloud is the second growth engine." },
+   "views": [
+    { "title": { "zh": "依部門", "en": "By segment" }, "members": [
+     ["us-gaap:StatementBusinessSegmentsAxis=goog:GoogleServicesMember", "Google 服務（搜尋、YouTube、Android 等）", "Google Services (Search, YouTube, Android and more)"],
+     ["us-gaap:StatementBusinessSegmentsAxis=goog:GoogleCloudMember", "Google Cloud", "Google Cloud"],
+     ["us-gaap:StatementBusinessSegmentsAxis=us-gaap:AllOtherSegmentsMember", "其他新事業（Waymo 等）", "Other Bets (Waymo and others)"] ] },
+    { "title": { "zh": "依產品", "en": "By product" }, "members": [
+     ["srt:ProductOrServiceAxis=goog:GoogleSearchOtherMember|us-gaap:StatementBusinessSegmentsAxis=goog:GoogleServicesMember", "搜尋廣告", "Search ads"],
+     ["us-gaap:StatementBusinessSegmentsAxis=goog:GoogleCloudMember", "Google Cloud", "Google Cloud"],
+     ["srt:ProductOrServiceAxis=goog:SubscriptionsPlatformsAndDevicesRevenueMember|us-gaap:StatementBusinessSegmentsAxis=goog:GoogleServicesMember", "訂閱、平台與裝置（YouTube Premium、Google Play、Pixel 等）", "Subscriptions, platforms and devices (YouTube Premium, Google Play, Pixel)"],
+     ["srt:ProductOrServiceAxis=goog:YouTubeAdvertisingRevenueMember|us-gaap:StatementBusinessSegmentsAxis=goog:GoogleServicesMember", "YouTube 廣告", "YouTube ads"],
+     ["srt:ProductOrServiceAxis=goog:GoogleNetworkMember|us-gaap:StatementBusinessSegmentsAxis=goog:GoogleServicesMember", "聯播網廣告（放在其他網站的廣告）", "Network ads (on other websites)"],
+     ["us-gaap:StatementBusinessSegmentsAxis=us-gaap:AllOtherSegmentsMember", "其他新事業", "Other Bets"] ] },
+    { "title": { "zh": "依地區", "en": "By region" }, "members": [
+     ["srt:StatementGeographicalAxis=country:US", "美國", "United States"],
+     ["srt:StatementGeographicalAxis=us-gaap:EMEAMember", "歐洲、中東、非洲", "Europe, Middle East and Africa"],
+     ["srt:StatementGeographicalAxis=srt:AsiaPacificMember", "亞太", "Asia Pacific"],
+     ["srt:StatementGeographicalAxis=goog:AmericasExcludingUnitedStatesMember", "美洲其他地區", "Other Americas"] ] }
+   ],
+   "points": {
+    "zh": [
+     ["廣告仍是主體", "搜尋、YouTube 與聯播網的廣告合計佔大部分營收；景氣不好時企業會先刪廣告預算，所以 Google 的營收和景氣連動"],
+     ["雲端已經在賺錢", "Google Cloud 出租運算能力與 Gemini 等 AI 模型給企業，現在是獲利的部門，也是 AI 競爭中最直接的收入來源"],
+     ["淨利會被投資損益放大", "Alphabet 持有不少其他公司的股權，這些股權的價值變動會讓某幾季的淨利大幅跳動；要看本業賺多少，看營業利益比較準"] ],
+    "en": [
+     ["Ads are still the core", "Search, YouTube and network ads together make up most of revenue. When the economy weakens, ad budgets are among the first to be cut, so Google's revenue moves with the economy."],
+     ["The cloud now makes money", "Google Cloud rents out computing and AI models such as Gemini to businesses. It is now a profitable segment and the most direct way Google earns from AI."],
+     ["Investment gains can swing net income", "Alphabet holds stakes in other companies, and changes in their value can make net income jump in some quarters. Operating income is the better guide to how the core business is doing."] ] },
+   "learn": ["capex"]
+  },
+  {
+   "slug": "nvidia", "ticker": "NVDA", "cik": 1045810, "source": "sec", "rank": 4, "cap": 3.031e12,
+   "name": { "zh": "輝達", "en": "NVIDIA" }, "country": { "zh": "美國", "en": "US" },
+   "fy_note": { "zh": "輝達的財年在每年 1 月底結束，所以財年編號比日曆年多一年", "en": "NVIDIA's fiscal year ends in late January, so its fiscal year number runs a year ahead of the calendar." },
+   "one": { "zh": "設計 AI 運算用的 GPU 晶片與整套伺服器系統，賣給雲端業者與 AI 公司；自己不生產，晶片交給台積電代工", "en": "Designs the GPUs and complete server systems used for AI and sells them to cloud providers and AI companies. It does not make the chips itself; TSMC manufactures them." },
+   "views": [
+    { "title": { "zh": "依部門", "en": "By segment" }, "members": [
+     ["us-gaap:StatementBusinessSegmentsAxis=nvda:ComputeAndNetworkingSegmentMember", "運算與網路（資料中心）", "Compute and networking (data center)"],
+     ["us-gaap:StatementBusinessSegmentsAxis=nvda:GraphicsSegmentMember", "繪圖（遊戲顯示卡等）", "Graphics (gaming GPUs and more)"] ] },
+    { "title": { "zh": "依市場", "en": "By market" }, "members": [
+     ["srt:ProductOrServiceAxis=nvda:HyperscaleMember", "資料中心：大型雲端業者", "Data center: hyperscale cloud providers"],
+     ["srt:ProductOrServiceAxis=nvda:AICloudsIndustrialEnterpriseMember", "資料中心：AI 雲端、工業與企業", "Data center: AI clouds, industrial and enterprise"],
+     ["srt:ProductOrServiceAxis=nvda:EdgeComputingMember", "邊緣運算（工作站、個人電腦等）", "Edge computing (workstations, PCs and more)"] ] },
+    { "title": { "zh": "依直接客戶總部所在地", "en": "By direct customer's headquarters" }, "members": [
+     ["srt:StatementGeographicalAxis=country:US", "美國", "United States"],
+     ["srt:StatementGeographicalAxis=country:TW", "台灣", "Taiwan"],
+     ["srt:StatementGeographicalAxis=nvda:ChinaIncludingHongKongMember", "中國（含香港）", "China (incl. Hong Kong)"],
+     ["srt:StatementGeographicalAxis=nvda:OtherCountriesMember", "其他", "Other"] ],
+     "note": { "zh": "依直接客戶的總部地點計算；台灣比重高，是因為直接客戶包含總部在台灣的伺服器代工廠，不代表晶片最後在台灣使用", "en": "Based on where direct customers are headquartered. Taiwan's share is high because direct customers include Taiwan-based server manufacturers; it does not mean the chips end up being used in Taiwan." } }
+   ],
+   "points": {
+    "zh": [
+     ["資料中心就是輝達", "幾乎所有營收都來自資料中心的運算與網路產品，過去起家的遊戲顯示卡現在只佔小部分"],
+     ["客戶很集中", "最大的買家是少數幾家雲端巨頭，它們每年要花多少錢蓋 AI 資料中心，幾乎直接決定輝達的營收；這些公司開始自己設計晶片，也是輝達要面對的競爭"],
+     ["和台灣供應鏈綁在一起", "晶片由台積電生產，伺服器由廣達、鴻海等台灣廠商組裝，所以輝達的財報也是觀察台灣 AI 供應鏈的指標"] ],
+    "en": [
+     ["The data center is NVIDIA", "Almost all revenue comes from data center computing and networking. Gaming graphics cards, where the company started, are now a small part."],
+     ["A few customers buy most of it", "The largest buyers are a handful of cloud giants, and how much they spend on AI data centers each year largely sets NVIDIA's revenue. Those same companies designing their own chips is a competitive threat."],
+     ["Bound to Taiwan's supply chain", "TSMC makes the chips and Taiwanese manufacturers such as Quanta and Foxconn assemble the servers, so NVIDIA's results are also a read on Taiwan's AI supply chain."] ] },
+   "learn": ["capex", "eps"]
+  },
+  {
+   "slug": "amazon", "ticker": "AMZN", "cik": 1018724, "source": "sec", "rank": 5, "cap": 2.668e12,
+   "name": { "zh": "亞馬遜", "en": "Amazon" }, "country": { "zh": "美國", "en": "US" },
+   "one": { "zh": "營收大多來自網路購物與賣家服務，利潤卻主要靠 AWS 雲端與廣告", "en": "Most revenue comes from online shopping and seller services, but most of the profit comes from AWS cloud computing and advertising." },
+   "views": [
+    { "title": { "zh": "依部門", "en": "By segment" }, "members": [
+     ["us-gaap:StatementBusinessSegmentsAxis=amzn:NorthAmericaSegmentMember", "北美電商", "North America retail"],
+     ["us-gaap:StatementBusinessSegmentsAxis=amzn:AmazonWebServicesSegmentMember", "AWS 雲端", "AWS"],
+     ["us-gaap:StatementBusinessSegmentsAxis=amzn:InternationalSegmentMember", "國際電商", "International retail"] ] },
+    { "title": { "zh": "依服務", "en": "By service" }, "members": [
+     ["srt:ProductOrServiceAxis=amzn:OnlineStoresMember", "自營網路商店", "Online stores"],
+     ["srt:ProductOrServiceAxis=amzn:ThirdPartySellerServicesMember", "第三方賣家服務（佣金、物流）", "Third-party seller services (fees, fulfillment)"],
+     ["srt:ProductOrServiceAxis=amzn:AmazonWebServicesMember", "AWS 雲端", "AWS"],
+     ["srt:ProductOrServiceAxis=amzn:AdvertisingServicesMember", "廣告", "Advertising"],
+     ["srt:ProductOrServiceAxis=amzn:SubscriptionServicesMember", "訂閱（Prime 等）", "Subscriptions (Prime and more)"],
+     ["srt:ProductOrServiceAxis=amzn:PhysicalStoresMember", "實體商店（Whole Foods 等）", "Physical stores (Whole Foods and more)"],
+     ["srt:ProductOrServiceAxis=amzn:OtherServicesMember", "其他", "Other"] ] }
+   ],
+   "points": {
+    "zh": [
+     ["營收和利潤來自不同地方", "電商的營收最大，但利潤率很薄；AWS 的營收比重小得多，營業利益卻佔大部分，所以 AWS 的成長速度是看亞馬遜最重要的數字"],
+     ["平台比自己賣更賺錢", "亞馬遜向平台上的賣家收佣金、物流費與廣告費，這些服務的利潤率比自己進貨賣東西高，廣告更是近年成長最快的收入之一"],
+     ["投資非常重", "物流倉庫和 AI 資料中心都要大量資本支出；亞馬遜在季報中揭露的是最近 12 個月的現金流，看它要把營業現金流和資本支出一起比較"] ],
+    "en": [
+     ["Revenue and profit come from different places", "Retail brings in the most revenue at thin margins. AWS is a much smaller share of revenue but most of the operating income, which makes AWS growth the most important number to watch."],
+     ["Running the platform pays better than selling", "Amazon charges sellers on its platform commissions, fulfillment fees and advertising. These services carry higher margins than buying and reselling goods, and advertising has been one of the fastest-growing lines."],
+     ["Very heavy investment", "Warehouses and AI data centers need huge capital spending. Amazon's quarterly report shows cash flow for the past 12 months; compare operating cash flow with capital spending to see how much is left."] ] },
+   "learn": ["capex"]
+  },
+  {
+   "slug": "spacex", "ticker": "SPCX", "cik": 1181412, "source": "sec", "rank": 6, "cap": 1.735e12,
+   "name": { "zh": "SpaceX", "en": "SpaceX" }, "country": { "zh": "美國", "en": "US" },
+   "one": { "zh": "用可回收火箭降低發射成本，再用自己發射的 Starlink 衛星賣上網服務；2026 年併入 xAI 後多了 AI 事業", "en": "Uses reusable rockets to cut launch costs and sells internet service through the Starlink satellites it launches itself. Since merging with xAI in 2026 it also runs an AI business." },
+   "views": [
+    { "title": { "zh": "依部門", "en": "By segment" }, "members": [
+     ["us-gaap:StatementBusinessSegmentsAxis=spcx:SIMember", "AI 事業（SI 部門：Grok、Cursor、X、AI 基礎設施）", "AI business (SI segment: Grok, Cursor, X, AI infrastructure)"],
+     ["us-gaap:StatementBusinessSegmentsAxis=spcx:ConnectivityMember", "連線（Starlink 衛星網路）", "Connectivity (Starlink)"],
+     ["us-gaap:StatementBusinessSegmentsAxis=spcx:SpaceMember", "太空（發射服務與星艦開發）", "Space (launch services and Starship)"] ] },
+    { "title": { "zh": "依服務", "en": "By service" }, "members": [
+     ["srt:ProductOrServiceAxis=spcx:SISolutionsAndInfrastructureMember|us-gaap:StatementBusinessSegmentsAxis=spcx:SIMember", "AI 解決方案與基礎設施", "AI solutions and infrastructure"],
+     ["srt:ProductOrServiceAxis=spcx:ConsumerMember|us-gaap:StatementBusinessSegmentsAxis=spcx:ConnectivityMember", "Starlink 一般用戶", "Starlink consumer"],
+     ["srt:ProductOrServiceAxis=spcx:EnterpriseAndGovernmentMember|us-gaap:StatementBusinessSegmentsAxis=spcx:ConnectivityMember", "Starlink 企業與政府", "Starlink enterprise and government"],
+     ["srt:ProductOrServiceAxis=spcx:LaunchServicesMember|us-gaap:StatementBusinessSegmentsAxis=spcx:SpaceMember", "發射服務", "Launch services"],
+     ["srt:ProductOrServiceAxis=spcx:LaunchAndDevelopmentMember|us-gaap:StatementBusinessSegmentsAxis=spcx:SpaceMember", "發射與開發合約", "Launch and development contracts"],
+     ["srt:ProductOrServiceAxis=us-gaap:AdvertisingMember|us-gaap:StatementBusinessSegmentsAxis=spcx:SIMember", "X 的廣告", "Advertising on X"] ] }
+   ],
+   "points": {
+    "zh": [
+     ["三個部門", "太空部門負責火箭發射與星艦開發；連線部門是 Starlink 衛星網路，賣給一般家庭、企業與政府；SI 部門（原本叫 AI 部門）包含 Grok 模型、程式開發工具 Cursor、社群平台 X 與 AI 資料中心"],
+     ["Starlink 是穩定的獲利來源", "太空部門因為持續投入星艦開發，大致只是損益兩平；連線部門的利潤最穩定，SI 部門的營收成長最快"],
+     ["剛上市，投資遠大於現金流", "SpaceX 在 2026 年 6 月上市，能比較的季度還很少；蓋 AI 資料中心的資本支出遠大於營業現金流，靠上市與借款籌來的資金支應"] ],
+    "en": [
+     ["Three segments", "Space handles rocket launches and Starship development. Connectivity is the Starlink satellite network, sold to households, businesses and governments. SI (formerly the AI segment) includes the Grok model, the coding tool Cursor, the social platform X and AI data centers."],
+     ["Starlink is the steady earner", "Space roughly breaks even because of continued Starship spending. Connectivity is the most reliable profit source, while SI revenue is growing fastest."],
+     ["Newly listed, investing far beyond its cash flow", "SpaceX went public in June 2026, so there are few quarters to compare. Capital spending on AI data centers is far larger than operating cash flow and is funded by money raised in the IPO and by borrowing."] ] },
+   "learn": ["capex"]
+  },
+  {
+   "slug": "saudi-aramco", "ticker": "2222.SR", "index_view": 1, "words": { "zh": ["沙烏地阿美", "阿美", "Aramco"], "en": ["Aramco"] }, "source": "manual", "rank": 7, "cap": 1.693e12,
+   "name": { "zh": "沙烏地阿美", "en": "Saudi Aramco" }, "country": { "zh": "沙烏地阿拉伯", "en": "Saudi Arabia" },
+   "one": { "zh": "沙烏地阿拉伯的國營石油公司，開採原油與天然氣（上游），也煉油、生產化學品（下游）；獲利主要看油價", "en": "Saudi Arabia's state oil company. It produces crude oil and gas (upstream) and refines oil and makes chemicals (downstream). Its profits mostly follow the oil price." },
+   "manual": {
+    "cur": "USD", "label": { "zh": "2026 年第 3 季（7–9 月）", "en": "Q3 2026 (Jul–Sep)" },
+    "period": { "start": "2026-07-01", "end": "2026-09-30", "days": 92 }, "filed": "2026-11-03",
+    "is": { "revenue": 140492e6, "cost": 88128e6, "op": 59271e6, "pretax": 60435e6, "tax": 24183e6, "net": 36252e6 },
+    "is_prev": { "revenue": 111509e6, "cost": 59904e6, "op": 51605e6, "pretax": 51785e6, "tax": 24848e6, "net": 26937e6 },
+    "terms": { "revenue": { "zh": "營收與銷售相關收入", "en": "revenue and other income related to sales" }, "cost": { "zh": "營運成本（含付給政府的權利金）", "en": "operating costs (incl. royalties to the government)" }, "tax": { "zh": "所得稅與天課", "en": "income taxes and zakat" } },
+    "bs": { "date": "2026-09-30", "assets": 738467e6, "liabilities": 243017e6, "equity": 495450e6, "cash": 38271e6 },
+    "cf": { "start": "2026-07-01", "end": "2026-09-30", "ocf": 38727e6, "capex": 10524e6 },
+    "views": [
+     { "title": { "zh": "依部門", "en": "By segment" }, "members": [
+      ["upstream", "上游（開採原油與天然氣）", "Upstream (oil and gas production)", 71144e6, 46814e6],
+      ["downstream", "下游（煉油、化學品、銷售）", "Downstream (refining, chemicals, sales)", 83344e6, 10304e6],
+      ["corporate", "其他", "Corporate", 261e6, null] ],
+      "note": { "zh": "各部門營收包含賣給公司內其他部門的部分（例如上游把原油賣給自家煉油廠），所以加總大於公司整體營收；利潤是公司公布的調整後息稅前利益，扣除出售資產利益等一次性項目", "en": "Segment revenue includes sales to other Aramco segments (for example, crude sold by upstream to Aramco's own refineries), so the total is larger than company revenue. Profit is the company's adjusted EBIT, which excludes one-off items such as gains on asset sales." } },
+     { "title": { "zh": "依產品", "en": "By product" }, "members": [
+      ["refined", "成品油與化學品", "Refined and chemical products", 68061e6],
+      ["crude", "原油", "Crude oil", 48722e6],
+      ["gas", "天然氣與液化天然氣", "Natural gas and NGLs", 4425e6] ],
+      "note": { "zh": "客戶合約收入，不含其他收入", "en": "Revenue from contracts with customers, excluding other revenue." } }
+    ],
+    "sources": [
+     { "name": { "zh": "沙烏地阿美 2026 年第三季與前九個月財報", "en": "Saudi Aramco Q3 and nine months 2026 interim report" }, "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2026/q3/saudi-aramco-q3-2026-interim-report-english.pdf" } ],
+    "fx_note": { "zh": "公司以沙烏地里亞爾編製財報，美元金額以公司採用的固定匯率 1 美元＝3.75 里亞爾換算", "en": "Aramco reports in Saudi riyals; US dollar figures use the company's fixed rate of SAR 3.75 per dollar." }
+   },
+   "points": {
+    "zh": [
+     ["上游賺大部分的錢", "沙烏地的油田開採成本是全球最低之一，所以油價越高，上游的利潤越厚；下游的煉油與化學品營收比較大，但利潤率低很多"],
+     ["大部分利潤交給國家", "阿美除了繳所得稅，還要付權利金給政府；政府也是最大股東，股利大部分回到國庫，所以阿美的財報和沙烏地的國家財政密切相關"],
+     ["產量不完全由公司決定", "沙烏地會依 OPEC+ 的協議調整產量，阿美能賣多少油，取決於國家的石油政策與國際局勢，不只是市場需求"] ],
+    "en": [
+     ["Upstream earns most of the money", "Saudi oil fields are among the cheapest in the world to produce from, so higher oil prices flow straight into upstream profit. Downstream refining and chemicals bring in more revenue but at much lower margins."],
+     ["Most of the profit goes to the state", "Besides income tax, Aramco pays royalties to the government, which is also its largest shareholder and receives most of the dividends. Aramco's results are closely tied to Saudi public finances."],
+     ["Output is not entirely the company's call", "Saudi Arabia adjusts production under OPEC+ agreements, so how much oil Aramco sells depends on national oil policy and world events, not only on demand."] ] },
+   "learn": ["capex"]
+  },
+  {
+   "slug": "tsmc", "ticker": "TSM / 2330", "words": { "zh": ["台積電"], "en": ["TSMC"] }, "source": "manual", "rank": 8, "cap": 1.652e12,
+   "name": { "zh": "台積電", "en": "TSMC" }, "country": { "zh": "台灣", "en": "Taiwan" },
+   "one": { "zh": "替輝達、蘋果等客戶代工生產晶片，自己不設計也不賣自有品牌，靠全球最先進的製程拿下大部分高階訂單", "en": "Manufactures chips for customers such as NVIDIA and Apple. It does not design or sell chips under its own brand, and its leading-edge processes win most high-end orders." },
+   "manual": {
+    "cur": "TWD", "fx": 31.98, "label": { "zh": "2026 年第 3 季（7–9 月）", "en": "Q3 2026 (Jul–Sep)" },
+    "period": { "start": "2026-07-01", "end": "2026-09-30", "days": 92 }, "filed": "2026-10-15",
+    "is": { "revenue": 1494.24e9, "cost": 501.86e9, "rnd": 88.98e9, "op": 876.45e9, "pretax": 911.04e9, "tax": 147.70e9, "net": 763.06e9 },
+    "is_prev": { "revenue": 989.92e9, "cost": 401.38e9, "rnd": 63.74e9, "op": 500.69e9, "pretax": 525.37e9, "tax": 73.61e9, "net": 452.30e9 },
+    "bs": { "date": "2026-09-30", "assets": 10052.89e9, "liabilities": 3009.66e9, "equity": 7043.23e9, "cash": 3621.89e9 },
+    "cf": { "start": "2026-07-01", "end": "2026-09-30", "ocf": 919.77e9, "capex": 443.21e9 },
+    "views": [
+     { "title": { "zh": "依應用平台", "en": "By platform" }, "pct": true, "members": [
+      ["hpc", "高效能運算（AI、資料中心、電腦）", "High-performance computing (AI, data center, PCs)", 68],
+      ["phone", "智慧型手機", "Smartphones", 21],
+      ["iot", "物聯網", "Internet of things", 4],
+      ["auto", "車用", "Automotive", 4],
+      ["dce", "消費性電子", "Digital consumer electronics", 1],
+      ["other", "其他", "Others", 2] ] },
+     { "title": { "zh": "依製程（晶圓營收）", "en": "By process (wafer revenue)" }, "pct": true, "members": [
+      ["n3", "3 奈米", "3nm", 33],
+      ["n5", "5 奈米", "5nm", 28],
+      ["n7", "7 奈米", "7nm", 10],
+      ["n2", "2 奈米", "2nm", 8],
+      ["mature", "16 奈米以上的成熟製程", "16nm and older", 21] ] },
+     { "title": { "zh": "依客戶總部所在地", "en": "By customer headquarters" }, "pct": true, "members": [
+      ["na", "北美", "North America", 79],
+      ["apac", "亞太", "Asia Pacific", 10],
+      ["cn", "中國", "China", 5],
+      ["jp", "日本", "Japan", 3],
+      ["emea", "歐洲、中東、非洲", "Europe, Middle East and Africa", 3] ] }
+    ],
+    "sources": [
+     { "name": { "zh": "台積電 2026 年第三季營運報告", "en": "TSMC 3Q26 Management Report" }, "url": "https://investor.tsmc.com/english/encrypt/files/encrypt_file/reports/2026-10/f83780000ddc0c3b48e57a87eab6814c4ab35058/3Q26%20ManagementReport.pdf" },
+     { "name": { "zh": "臺灣證券交易所公開資訊（資產負債表）", "en": "Taiwan Stock Exchange open data (balance sheet)" }, "url": "https://openapi.twse.com.tw/" } ],
+    "terms": { "net": { "zh": "歸屬母公司淨利", "en": "net income attributable to shareholders" } },
+    "fx_note": { "zh": "台積電以新台幣編製財報；美元金額以公司公布的當季平均匯率 31.98 換算", "en": "TSMC reports in New Taiwan dollars; US dollar figures use the company's average rate for the quarter, NT$31.98 per dollar." }
+   },
+   "points": {
+    "zh": [
+     ["AI 晶片是最大客群", "依應用分，高效能運算（AI 加速器、資料中心與電腦處理器）已經佔大部分營收，手機晶片的比重逐年下降"],
+     ["越先進的製程越賺錢", "7 奈米以下的先進製程佔晶圓營收的大部分；最新的製程只有台積電能大量穩定生產，價格最高，也是毛利率高的主要原因"],
+     ["客戶在美國，工廠在台灣", "大部分營收來自總部在北美的客戶，晶片卻大多在台灣生產，所以地緣政治與美國的關稅政策是主要風險；台積電也在美國、日本、德國蓋廠分散風險"] ],
+    "en": [
+     ["AI chips are the biggest customer group", "By application, high-performance computing (AI accelerators, data center and PC processors) is now most of revenue, while the smartphone share keeps shrinking."],
+     ["The newer the process, the more it earns", "Advanced processes (7nm and below) make up most wafer revenue. Only TSMC can mass-produce the newest nodes reliably, so they command the highest prices and drive its high gross margin."],
+     ["Customers in America, factories in Taiwan", "Most revenue comes from customers headquartered in North America, while most chips are made in Taiwan, which makes geopolitics and US tariffs the main risks. TSMC is also building fabs in the US, Japan and Germany to spread that risk."] ] },
+   "related_page": { "path": "/tsmc-adr/", "zh": "台積電 ADR 溢價", "en": "TSMC ADR premium" },
+   "learn": ["capex", "eps"]
+  },
+  {
+   "slug": "broadcom", "ticker": "AVGO", "cik": 1730168, "source": "sec", "rank": 9, "cap": 1.453e12,
+   "name": { "zh": "博通", "en": "Broadcom" }, "country": { "zh": "美國", "en": "US" },
+   "fy_note": { "zh": "博通的財年在每年 11 月初結束", "en": "Broadcom's fiscal year ends in early November." },
+   "one": { "zh": "設計網路晶片與替雲端業者客製的 AI 晶片，同時賣企業用的基礎設施軟體（併購 VMware 而來）", "en": "Designs networking chips and custom AI chips for cloud companies, and sells infrastructure software to businesses (largely from its VMware acquisition)." },
+   "views": [
+    { "title": { "zh": "依部門", "en": "By segment" }, "members": [
+     ["us-gaap:StatementBusinessSegmentsAxis=avgo:SemiconductorSolutionsMember", "半導體", "Semiconductor solutions"],
+     ["us-gaap:StatementBusinessSegmentsAxis=avgo:InfrastructureSoftwareMember", "基礎設施軟體（VMware 等）", "Infrastructure software (VMware and more)"] ] },
+    { "title": { "zh": "依地區", "en": "By region" }, "members": [
+     ["srt:StatementGeographicalAxis=srt:AsiaPacificMember", "亞太", "Asia Pacific"],
+     ["srt:StatementGeographicalAxis=srt:AmericasMember", "美洲", "Americas"],
+     ["srt:StatementGeographicalAxis=us-gaap:EMEAMember", "歐洲、中東、非洲", "Europe, Middle East and Africa"] ] }
+   ],
+   "points": {
+    "zh": [
+     ["兩條腿走路", "半導體部門營收較大；軟體部門營收較小，但利潤率非常高，兩者加起來讓博通的獲利能力在晶片公司中名列前茅"],
+     ["客製化 AI 晶片", "博通幫 Google 等大型雲端業者設計專用的 AI 加速晶片，這是輝達 GPU 之外的另一條路，也是近年成長最快的業務"],
+     ["靠併購長大", "博通透過一連串大型併購（包括 VMware）成長，帳上有大量無形資產攤銷與負債利息，所以淨利常低於本業實際賺的錢，營業現金流比較能反映賺錢能力"] ],
+    "en": [
+     ["Two legs", "Semiconductors bring in more revenue; software is smaller but extremely profitable. Together they give Broadcom some of the highest margins among chip companies."],
+     ["Custom AI chips", "Broadcom designs custom AI accelerators for cloud giants such as Google, an alternative to NVIDIA's GPUs and its fastest-growing business in recent years."],
+     ["Built through acquisitions", "Broadcom grew through a string of large acquisitions, including VMware, which leaves heavy amortization and interest costs. Net income often understates what the business earns; operating cash flow is a better guide."] ] },
+   "learn": ["capex"]
+  },
+  {
+   "slug": "meta", "ticker": "META", "cik": 1326801, "source": "sec", "rank": 10, "cap": 1.433e12,
+   "name": { "zh": "Meta", "en": "Meta" }, "country": { "zh": "美國", "en": "US" },
+   "one": { "zh": "Facebook、Instagram、WhatsApp 免費給全球數十億人使用，幾乎所有收入都來自廣告", "en": "Facebook, Instagram and WhatsApp are free for billions of people; almost all of the money comes from advertising." },
+   "views": [
+    { "title": { "zh": "依部門", "en": "By segment" }, "members": [
+     ["us-gaap:StatementBusinessSegmentsAxis=meta:FamilyOfAppsMember", "應用程式（Facebook、Instagram、WhatsApp 等）", "Family of Apps (Facebook, Instagram, WhatsApp)"],
+     ["us-gaap:StatementBusinessSegmentsAxis=meta:RealityLabsMember", "Reality Labs（VR、智慧眼鏡）", "Reality Labs (VR, smart glasses)"] ] },
+    { "title": { "zh": "依地區（依使用者所在地）", "en": "By region (where users are)" }, "members": [
+     ["srt:StatementGeographicalAxis=meta:USCanadaMember", "美國與加拿大", "US and Canada"],
+     ["srt:StatementGeographicalAxis=srt:AsiaPacificMember", "亞太", "Asia Pacific"],
+     ["srt:StatementGeographicalAxis=srt:EuropeMember", "歐洲", "Europe"],
+     ["srt:StatementGeographicalAxis=meta:RestOfWorldMember", "其他地區", "Rest of world"] ] }
+   ],
+   "points": {
+    "zh": [
+     ["廣告幾乎是全部", "應用程式部門的營收幾乎都是廣告；使用人數多、停留時間長、廣告投放準，是 Meta 賺錢的三個條件"],
+     ["Reality Labs 持續虧損", "VR 頭盔、智慧眼鏡等硬體與元宇宙事業營收很小，每季仍虧損數十億美元，靠廣告的利潤支撐"],
+     ["大舉投資 AI", "為了訓練 AI 模型與改善廣告投放，Meta 的資本支出與研發費用都大幅增加；看 Meta 要同時看廣告收入的成長，和這些投資增加的速度"] ],
+    "en": [
+     ["Advertising is nearly everything", "Almost all Family of Apps revenue is advertising. Many users, lots of time spent and precise ad targeting are the three things Meta's business runs on."],
+     ["Reality Labs keeps losing money", "VR headsets, smart glasses and other hardware and metaverse projects bring in little revenue and still lose billions of dollars a quarter, funded by advertising profits."],
+     ["Heavy AI investment", "To train AI models and improve ad targeting, Meta has sharply increased both capital spending and R&D. Watch ad revenue growth alongside how fast that spending rises."] ] },
+   "learn": ["capex"]
+  }
+ ]
+}
