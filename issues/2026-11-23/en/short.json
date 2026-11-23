@@ -1,0 +1,165 @@
+{
+ "date": "2026-11-23",
+ "lang": "en",
+ "title": "Why one US price number this Wednesday matters for your mortgage",
+ "derived": [
+  {
+   "value": "3.1%",
+   "how": "BEA Sept personal income and outlays (Oct 29): PCE prices excluding food and energy +3.1% y/y"
+  },
+  {
+   "value": "3.6",
+   "how": "Bar length for the 3.6% above (Sept PCE +3.6% y/y)"
+  },
+  {
+   "value": "3.1",
+   "how": "Bar length for the 3.1% above"
+  },
+  {
+   "value": "8:30",
+   "how": "Release time 8:30 AM ET (calendar: 9:30 PM Taipei)"
+  }
+ ],
+ "scenes": [
+  {
+   "type": "hook",
+   "theme": "dark",
+   "kicker": "WED NOV 25 · US PRICES",
+   "title": "One number\nthis Wednesday\ncould mean *a hike*",
+   "chips": [
+    {
+     "label": "SEPT PCE",
+     "text": "+3.6% vs a year ago",
+     "at": 1
+    }
+   ],
+   "lines": [
+    "Got a mortgage, or send money back to Taiwan? Keep an eye on Wednesday.",
+    "That's when the US releases October inflation."
+   ],
+   "source": "Source: BEA (US Bureau of Economic Analysis) release schedule"
+  },
+  {
+   "type": "bignumber",
+   "theme": "light",
+   "kicker": "SEPT · US PCE PRICES",
+   "title": "The Fed's favorite gauge",
+   "teaser": "How fast were\nprices rising?",
+   "value": "3.6",
+   "unit": "%",
+   "note": "vs a year earlier",
+   "bars": [
+    {
+     "label": "PCE prices",
+     "value": 3.6,
+     "text": "3.6%",
+     "hl": true
+    },
+    {
+     "label": "Excluding food & energy",
+     "value": 3.1,
+     "text": "3.1%"
+    }
+   ],
+   "at": 1,
+   "lines": [
+    "It's the inflation number the Fed watches most.",
+    "Last time, prices were up 3.6% from a year earlier."
+   ],
+   "source": "Source: BEA, September personal income and outlays (released Oct 29)"
+  },
+  {
+   "type": "cards",
+   "theme": "dark",
+   "kicker": "WHAT THE FED IS THINKING",
+   "title": "Where officials stand",
+   "cards": [
+    {
+     "tag": "NOV 18 · MEETING MINUTES",
+     "title": "Nearly all want another hike",
+     "sub": "Some floated a half-point move in December",
+     "at": 1
+    },
+    {
+     "tag": "SAME WEEK · WHOLESALE PRICES",
+     "title": "Up 6.5% in a year",
+     "sub": "Fastest in nearly four years",
+     "at": 1
+    }
+   ],
+   "lines": [
+    "Here's the odd part. Everyone's waiting for rate cuts, but the Fed is debating how much to hike.",
+    "In the minutes, almost every official wanted to go higher."
+   ],
+   "source": "Source: Fed October meeting minutes (released Nov 18), US producer prices"
+  },
+  {
+   "type": "chain",
+   "theme": "light",
+   "kicker": "IF THE NUMBER RUNS HOT",
+   "nodes": [
+    {
+     "title": "Hot inflation",
+     "sub": "Wednesday's PCE"
+    },
+    {
+     "title": "Bigger Fed hike",
+     "sub": "Meets Dec 8–9",
+     "link": "More reason to hike",
+     "at": 1
+    },
+    {
+     "title": "Loans stay pricey",
+     "sub": "The dollar may stay strong",
+     "link": "Borrowing costs follow",
+     "at": 2,
+     "hot": true
+    }
+   ],
+   "lines": [
+    "If it comes in hot, December's hike could be bigger.",
+    "Mortgage and car loan rates would be slower to fall,",
+    "and the dollar could stay strong."
+   ],
+   "source": "Source: Federal Reserve calendar (meeting Dec 8–9)"
+  },
+  {
+   "type": "takeaway",
+   "theme": "dark",
+   "kicker": "KEY POINTS",
+   "points": [
+    {
+     "mark": "↑",
+     "title": "Hot inflation",
+     "sub": "Bigger hike, loans stay pricey"
+    },
+    {
+     "mark": "↓",
+     "title": "Cooling prices",
+     "sub": "A little breathing room"
+    }
+   ],
+   "card": {
+    "title": "Out Wednesday\n8:30 AM Eastern",
+    "bullets": [
+     "Strong dollar: more NT$ when you send money home",
+     "Mortgage rates unlikely to drop soon"
+    ],
+    "at": 1
+   },
+   "lines": [
+    "If you ask me, this is the number to watch this week.",
+    "A stronger dollar also means more Taiwan dollars when you send money home."
+   ],
+   "source": "\"The number to watch\" is our view, not investment advice"
+  },
+  {
+   "type": "cta",
+   "theme": "dark",
+   "lines": [
+    "FiveMinute Daily. One story, made simple, every morning.",
+    "The link's in the bio. See you tomorrow."
+   ]
+  }
+ ]
+}
