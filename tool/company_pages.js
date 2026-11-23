@@ -131,7 +131,7 @@ module.exports = function buildCompanyPages(o) {
     const T = k => ({ net: en ? 'Net income' : '淨利', cost: term(d, 'cost', en, en ? 'Cost of revenue' : '營業成本'),
       opex: en ? 'Operating expenses' : '營業費用', taxo: en ? 'Tax and other' : '稅與其他', op: en ? 'Operating profit' : '營業利益', costs: en ? 'Costs and expenses' : '成本與費用' }[k]);
     const short = t => t.replace(/（.*）$/, '').replace(/\s*\(.*\)\s*$/, '').replace(/^./, x => x.toUpperCase());
-    const node = (k, x, color, strong) => ({ k, v: x, c: color, label: short(T(k)), label2: amt(x) + (strong ? (en ? ' · ' : '・') + share(x) : '') });
+    const node = (k, x, color, strong) => ({ k, v: x, c: color, label: short(T(k)), label2: amt(x).replace(/^新台幣 /, '') + (strong ? (en ? ' · ' : '・') + share(x) : '') });
     let right = null;
     const opex = I.cost != null ? R - I.cost - I.op : null, taxo = I.op - I.net;
     if (I.cost != null && opex > 0 && taxo > 0) right = [node('net', I.net, 'var(--profit)', true), node('taxo', taxo, 'var(--c0)'), node('opex', opex, 'var(--c2)'), node('cost', I.cost, 'var(--cost)')];
@@ -142,7 +142,7 @@ module.exports = function buildCompanyPages(o) {
     const rows = viewRows(v, en), vs = rows.reduce((a, r) => a + r.v, 0);
     const left = rows.map(r => ({ v: r.v / vs * R, c: r.c, label: r.short, label2: pct(r.v / vs * 100, 0) }));
     const svg = CH.sankey(left, { label: (en ? 'Revenue ' : '營收 ') + amt(R), label2: periodLabel(c, d, en).replace(/[（(].*$/, '').trim() }, right,
-      { h: Math.max(340, 74 * Math.max(left.length, right.length)), aria: (en ? 'Revenue sources and where the money goes: ' : '營收來源與去向：') + right.map(x => x.label + ' ' + x.label2).join(en ? ', ' : '、') });
+      { h: Math.max(280, 50 * Math.max(left.length, right.length)), aria: (en ? 'Revenue sources and where the money goes: ' : '營收來源與去向：') + right.map(x => x.label + ' ' + x.label2).join(en ? ', ' : '、') });
     const per = x => n(x / R * 100, 1);
     const hasNet = right[0].k === 'net';
     const sum = hasNet
@@ -152,7 +152,7 @@ module.exports = function buildCompanyPages(o) {
         : '每 100 元營收的營業利益是 ' + per(I.op) + '；加計稅與業外收支後，淨利 ' + amt(I.net));
     return '<h2 class="sub-h">' + (en ? 'Where the money comes from and goes' : '錢從哪裡來、到哪裡去') + '</h2>'
       + '<p style="margin:0 6px 10px;color:var(--ink2)">' + esc(sum) + '</p>'
-      + '<div class="glass rise d1 cc" style="padding:14px 12px 4px">' + svg + '</div>'
+      + '<div class="glass rise d1 cc" style="padding:4px 16px">' + svg + '</div>'
       + note(esc(en ? 'Left: revenue ' + v.title.en.replace(/^By /, 'by ').toLowerCase() + ', as a share of revenue. Right: where that money went. Figures for ' + periodLabel(c, d, true) + '.'
         : '左邊是營收來源（' + v.title.zh + '的比重），右邊是這些錢的去向；期間：' + periodLabel(c, d, false)));
   };
@@ -183,23 +183,18 @@ module.exports = function buildCompanyPages(o) {
       : cur + '的營收，最後剩下 ' + n(per(I.net), 1) + (d.cur === 'TWD' ? ' 元' : ' 美元') + '的淨利') + '</p>' + box(rows);
   };
 
-  // 季度營收長條圖（至少 4 季連續才畫）
+  // 季度營收直條圖（至少 4 季連續才畫）；文字固定大小（tool/company_charts.js 的 bars）
   const trendHTML = (d, en) => {
     const q = d.quarters || [];
     if (q.length < 4) return '';
-    const W = 640, H = 230, padT = 34, padB = 40, gap = 14, bw = (W - gap * (q.length - 1)) / q.length;
-    const max = Math.max(...q.map(r => r[1]));
-    const lab = (x, y, t, a, bold) => '<text x="' + x.toFixed(1) + '" y="' + y + '" text-anchor="' + a + '" style="fill:var(--' + (bold ? 'ink' : 'muted') + ');font-size:20px' + (bold ? ';font-weight:700' : '') + '">' + esc(t) + '</text>';
-    const bars = q.map((r, i) => {
-      const h = (H - padT - padB) * r[1] / max, x = i * (bw + gap), y = H - padB - h;
-      const t = ym(r[0]), last = i === q.length - 1;
-      const v = en ? money(r[1], d.cur, true).replace(/^NT\$|^\$/, '') : n(r[1] / 1e8, 0);
-      return '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="6" style="fill:var(--hi);opacity:' + (last ? 1 : 0.55) + '"/>'
-        + lab(x + bw / 2, y - 8, v, 'middle', last) + lab(x + bw / 2, H - 12, String(t.y).slice(2) + '/' + t.m, 'middle', false);
-    }).join('');
-    const unit = en ? (d.cur === 'TWD' ? 'NT$' : 'US$') : (d.cur === 'TWD' ? '新台幣億元' : '億美元');
-    return '<h2 class="sub-h">' + (en ? 'Revenue by quarter' : '每季營收') + '</h2><div class="glass rise d1" style="padding:16px 14px 8px">'
-      + '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + esc((en ? 'Quarterly revenue, ' : '每季營收，') + unit) + '" style="display:block;max-width:100%">' + bars + '</svg></div>'
+    const unit = en ? (d.cur === 'TWD' ? 'NT$ billions' : 'US$ billions') : (d.cur === 'TWD' ? '新台幣億元' : '億美元');
+    const rows = q.map((r, i) => {
+      const t = ym(r[0]);
+      return { v: r[1], strong: i === q.length - 1, label: String(t.y).slice(2) + '/' + t.m,
+        value: en ? n(r[1] / 1e9, r[1] >= 1e12 ? 0 : 1) : n(r[1] / 1e8, 0) };
+    });
+    return '<h2 class="sub-h">' + (en ? 'Revenue by quarter' : '每季營收') + '</h2><div class="glass rise d1" style="padding:22px 16px 14px">'
+      + CH.bars(rows, (en ? 'Quarterly revenue, ' : '每季營收，') + unit + '：' + rows.map(r => r.label + ' ' + r.value).join(en ? ', ' : '、')) + '</div>'
       + note(en ? 'Each bar is one quarter, labeled by the year and month it ended (' + unit + ').' : '每一根是一季，下方是那一季結束的年／月（單位：' + unit + '）');
   };
 

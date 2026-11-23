@@ -125,6 +125,8 @@ for (const [lg, pre] of [['zh', '/'], ['en', '/en/']]) {
   add(lg + '-company-tsmc', pre + 'companies/tsmc/');
   add(lg + '-company-amazon', pre + 'companies/amazon/');
   add(lg + '-company-aramco', pre + 'companies/saudi-aramco/');
+  add(lg + '-company-apple', pre + 'companies/apple/');
+  add(lg + '-company-nvidia', pre + 'companies/nvidia/');
   add(lg + '-404', pre + 'no-such-page/', { notfound: true });
   add(lg + '-invalid', pre + '?t=tok_gone_12345678');
   add(lg + '-rated-up', pre + '?t=' + (lg === 'zh' ? 'tok_email_12345678' : 'tok_en_1234567890') + '&rate=up&d=' + LAST);

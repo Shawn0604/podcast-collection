@@ -46,6 +46,12 @@ function legend(rows, total, fmtRight) {
     + (fmtRight ? '<span class="muted" style="display:block;font-size:12.5px">' + esc(fmtRight(r)) + '</span>' : '') + '</span></div>').join('') + '</div>';
 }
 
+// 柱子下的簡稱放得下才寫：以 320px 手機估算每欄寬度，英文最長的一個字（約 6.8px／字母）要放得進一欄；中文可以任意換行。放不下就只看下面同色的清單
+function namesFit(rows) {
+  if (rows.length >= 6) return false;
+  const colW = (290 - 6 * (rows.length - 1)) / rows.length;
+  return rows.every(r => Math.max(0, ...String(r.short || r.name).split(/[\s⺀-￯]+/).map(w => w.length)) * 6.8 <= colW);
+}
 // 柱狀圖：由大到小，柱子上寫比重，下面寫簡稱（6 欄以上不寫簡稱，名稱看下面同色的清單）
 function columns(rows, fmtRight) {
   const total = rows.reduce((a, r) => a + r.v, 0), max = Math.max(...rows.map(r => r.v));
@@ -58,21 +64,29 @@ function columns(rows, fmtRight) {
       + '<span style="font-size:12px;line-height:1.3;text-align:center;color:var(--ink2);font-weight:600;word-break:break-word">' + esc(r.short || r.name) + '</span></div>';
   }).join('');
   return '<div style="padding:18px 14px 6px"><div style="display:flex;gap:6px;align-items:flex-end;border-bottom:1px solid var(--hair);padding-bottom:0">' + cols.replace(/<span style="font-size:12px[^>]*>[^<]*<\/span>/g, '') + '</div>'
-    + (rows.length >= 6 ? '' : '<div style="display:flex;gap:6px;margin-top:8px">' + rows.map(r => '<span style="flex:1;min-width:0;font-size:12px;line-height:1.3;text-align:center;color:var(--ink2);font-weight:600;overflow-wrap:normal">' + esc(r.short || r.name) + '</span>').join('') + '</div>') + '</div>'
+    + (!namesFit(rows) ? '' : '<div style="display:flex;gap:6px;margin-top:8px">' + rows.map(r => '<span style="flex:1;min-width:0;font-size:12px;line-height:1.3;text-align:center;color:var(--ink2);font-weight:600;overflow-wrap:normal">' + esc(r.short || r.name) + '</span>').join('') + '</div>') + '</div>'
     + '<div style="padding:0 18px 12px">' + legend(rows, total, fmtRight) + '</div>';
 }
 
 // 金流圖：左邊是營收來源，中間是總營收，右邊是錢的去向（成本、費用、稅與其他、淨利）
-// left / right：[{ name, v, c, label }]，兩邊加總要相等
+// left / right：[{ v, c, label, label2 }]，兩邊加總要相等。
+// 文字是 HTML（固定 13px，跟內文一樣大，不會隨螢幕寬度放大縮小）；流帶是 SVG，只在水平方向拉伸（preserveAspectRatio="none"），
+// 垂直方向用實際像素排版，所以每個節點至少留一個標籤的高度，標籤永遠對齊自己的節點
 function sankey(left, mid, right, opt) {
-  const W = 640, H = opt.h || 360, nodeW = 14, gap = 8, fs = opt.fs || 22, lh = fs * 2 + 8;
+  const gap = 8, nodeW = 10, LABW = 108;
   const total = left.reduce((a, r) => a + r.v, 0);
-  // 每個節點至少留一個標籤的高度，標籤永遠對齊自己的節點；比例 k 兩邊共用（流量寬度才一致）
+  // 每個標籤要多高：名稱在手機上最寬約 LABW 像素（中文字約 13px、英數約 7px），超過就換行；下面再一行金額或比重
+  const textW = t => [...String(t)].reduce((a, ch) => a + (/[\u2E80-\uFFEF]/.test(ch) ? 13.2 : 7.4), 0);
+  const need = r => 18 + 17 * Math.max(1, Math.ceil(textW(r.label) / LABW)) + 6;
+  left.forEach(r => { r.min = need(r); }); right.forEach(r => { r.min = need(r); });
+  const sumMin = arr => arr.reduce((a, r) => a + r.min, 0) + gap * (arr.length - 1);
+  const H = Math.max(opt.h || 300, sumMin(left), sumMin(right));
+  // 比例 k 兩邊共用（流帶寬度才一致）
   const kFor = arr => {
     let k = (H - gap * (arr.length - 1)) / total;
-    for (let i = 0; i < 6; i++) {
-      const small = arr.filter(r => r.v * k < lh), big = arr.filter(r => r.v * k >= lh);
-      const room = H - gap * (arr.length - 1) - small.length * lh;
+    for (let i = 0; i < 8; i++) {
+      const small = arr.filter(r => r.v * k < r.min), big = arr.filter(r => r.v * k >= r.min);
+      const room = H - gap * (arr.length - 1) - small.reduce((a, r) => a + r.min, 0);
       if (!big.length || room <= 0) break;
       k = room / big.reduce((a, r) => a + r.v, 0);
     }
@@ -80,30 +94,47 @@ function sankey(left, mid, right, opt) {
   };
   const k = Math.min(kFor(left), kFor(right));
   const place = arr => {
-    const slots = arr.map(r => Math.max(r.v * k, lh));
+    const slots = arr.map(r => Math.max(r.v * k, r.min));
     let y = (H - (slots.reduce((a, b) => a + b, 0) + gap * (arr.length - 1))) / 2;
     return arr.map((r, i) => { const o = Object.assign({ h: r.v * k, slot: y, sh: slots[i] }, r); o.y = y + (slots[i] - o.h) / 2; y += slots[i] + gap; return o; });
   };
   const L = place(left), Rr = place(right);
-  const xL = 0, xM = W / 2 - nodeW / 2, xR = W - nodeW;
   const midH = total * k, midY = (H - midH) / 2;
+  // 流帶：x 用 0–1000（跟著寬度拉伸），y 用像素
   const band = (x0, y0, h0, x1, y1, h1, color, op) => {
-    const cx = (x0 + x1) / 2;
-    return '<path d="M' + x0 + ' ' + y0.toFixed(1) + ' C' + cx + ' ' + y0.toFixed(1) + ' ' + cx + ' ' + y1.toFixed(1) + ' ' + x1 + ' ' + y1.toFixed(1)
-      + ' L' + x1 + ' ' + (y1 + h1).toFixed(1) + ' C' + cx + ' ' + (y1 + h1).toFixed(1) + ' ' + cx + ' ' + (y0 + h0).toFixed(1) + ' ' + x0 + ' ' + (y0 + h0).toFixed(1) + ' Z" style="fill:' + color + ';opacity:' + op + '"/>';
+    const cx = (x0 + x1) / 2, f = v => v.toFixed(1);
+    return '<path d="M' + x0 + ' ' + f(y0) + ' C' + cx + ' ' + f(y0) + ' ' + cx + ' ' + f(y1) + ' ' + x1 + ' ' + f(y1)
+      + ' L' + x1 + ' ' + f(y1 + h1) + ' C' + cx + ' ' + f(y1 + h1) + ' ' + cx + ' ' + f(y0 + h0) + ' ' + x0 + ' ' + f(y0 + h0) + ' Z" style="fill:' + color + ';opacity:' + op + '"/>';
   };
-  let out = '', yIn = midY;
-  for (const n of L) { out += band(xL + nodeW, n.y, n.h, xM, yIn, n.h, n.c, 0.4); yIn += n.h; }
+  let paths = '', yIn = midY;
+  for (const n of L) { paths += band(0, n.y, n.h, 500, yIn, n.h, n.c, 0.38); yIn += n.h; }
   let yOut = midY;
-  for (const n of Rr) { out += band(xM + nodeW, yOut, n.h, xR, n.y, n.h, n.c, 0.45); yOut += n.h; }
-  const rect = (x, n) => '<rect x="' + x + '" y="' + n.y.toFixed(1) + '" width="' + nodeW + '" height="' + Math.max(2, n.h).toFixed(1) + '" rx="3" style="fill:' + n.c + '"><title>' + esc(n.label + ' ' + (n.label2 || '')) + '</title></rect>';
-  const nodes = L.map(n => rect(xL, n)).join('') + '<rect x="' + xM + '" y="' + midY.toFixed(1) + '" width="' + nodeW + '" height="' + midH.toFixed(1) + '" rx="3" style="fill:var(--ink)"/>' + Rr.map(n => rect(xR, n)).join('');
-  const lab = (x, n, a) => { const cy = n.slot + n.sh / 2; return '<text x="' + x + '" y="' + (cy - 2).toFixed(1) + '" text-anchor="' + a + '" style="fill:var(--ink);font-size:' + fs + 'px;font-weight:700">' + esc(n.label)
-    + (n.label2 ? '<tspan x="' + x + '" dy="' + (fs + 2) + '" style="fill:var(--muted);font-weight:600">' + esc(n.label2) + '</tspan>' : '') + '</text>'; };
-  const labels = L.map(n => lab(xL + nodeW + 8, n, 'start')).join('') + Rr.map(n => lab(xR - 8, n, 'end')).join('')
-    + '<text x="' + W / 2 + '" y="' + (midY - 12).toFixed(1) + '" text-anchor="middle" style="fill:var(--ink);font-size:' + fs + 'px;font-weight:800">' + esc(mid.label) + '</text>'
-    + '<text x="' + W / 2 + '" y="' + (midY + midH + fs + 8).toFixed(1) + '" text-anchor="middle" style="fill:var(--muted);font-size:' + (fs - 2) + 'px;font-weight:700">' + esc(mid.label2) + '</text>';
-  return '<svg viewBox="0 -' + (fs + 18) + ' ' + W + ' ' + (H + 2 * fs + 40) + '" width="100%" role="img" aria-label="' + esc(opt.aria) + '" style="display:block;max-width:100%">' + out + nodes + labels + '</svg>';
+  for (const n of Rr) { paths += band(500, yOut, n.h, 1000, n.y, n.h, n.c, 0.42); yOut += n.h; }
+  const box = (css, color, title) => '<span title="' + esc(title) + '" style="position:absolute;' + css + ';width:' + nodeW + 'px;border-radius:3px;background:' + color + '"></span>';
+  const nodes = L.map(n => box('left:0;top:' + n.y.toFixed(1) + 'px;height:' + Math.max(2, n.h).toFixed(1) + 'px', n.c, n.label + ' ' + (n.label2 || ''))).join('')
+    + box('left:calc(50% - ' + nodeW / 2 + 'px);top:' + midY.toFixed(1) + 'px;height:' + midH.toFixed(1) + 'px', 'var(--ink)', mid.label)
+    + Rr.map(n => box('right:0;top:' + n.y.toFixed(1) + 'px;height:' + Math.max(2, n.h).toFixed(1) + 'px', n.c, n.label + ' ' + (n.label2 || ''))).join('');
+  const lab = (n, side) => '<span style="position:absolute;' + side + ':' + (nodeW + 8) + 'px;top:' + (n.slot + n.sh / 2).toFixed(1) + 'px;transform:translateY(-50%);text-align:' + side
+    + ';line-height:1.3;max-width:calc(50% - ' + (nodeW + 26) + 'px)"><b style="display:block;font-size:13px;color:var(--ink)">' + esc(n.label) + '</b>'
+    + (n.label2 ? '<span style="display:block;font-size:12.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums">' + esc(n.label2) + '</span>' : '') + '</span>';
+  const labels = L.map(n => lab(n, 'left')).join('') + Rr.map(n => lab(n, 'right')).join('')
+    + '<span style="position:absolute;left:50%;top:' + (H + 12) + 'px;transform:translateX(-50%);text-align:center;line-height:1.35;white-space:nowrap">'
+    + '<b style="display:block;font-size:13.5px;color:var(--ink);font-variant-numeric:tabular-nums">' + esc(mid.label) + '</b>'
+    + '<span style="display:block;font-size:12px;font-weight:600;color:var(--muted)">' + esc(mid.label2) + '</span></span>';
+  return '<div role="img" aria-label="' + esc(opt.aria) + '" style="position:relative;height:' + (H + 52) + 'px;margin:18px auto 14px;max-width:760px">'
+    + '<svg viewBox="0 0 1000 ' + H + '" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:' + H + 'px;display:block">' + paths + '</svg>'
+    + nodes + labels + '</div>';
 }
 
-module.exports = { COLORS, fold, donut, columns, legend, sankey, esc };
+// 一般的直條圖（例如每季營收）：rows [{ label, value, v, strong }]；文字固定大小，柱子高度依數值
+function bars(rows, aria) {
+  const max = Math.max(...rows.map(r => r.v));
+  return '<div role="img" aria-label="' + esc(aria) + '" style="display:flex;gap:5px;align-items:flex-end;max-width:760px;margin:0 auto">' + rows.map(r =>
+    '<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center">'
+    + '<div style="height:150px;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center">'
+    + '<span style="font-size:11px;font-variant-numeric:tabular-nums;margin-bottom:4px;white-space:nowrap;color:var(--' + (r.strong ? 'ink);font-weight:800' : 'muted);font-weight:600') + '">' + esc(r.value) + '</span>'
+    + '<div style="width:100%;max-width:44px;height:' + Math.max(2, r.v / max * 100).toFixed(1) + '%;background:var(--hi);opacity:' + (r.strong ? 1 : 0.5) + ';border-radius:4px 4px 0 0"></div></div>'
+    + '<span style="font-size:11px;color:var(--muted);margin-top:6px;white-space:nowrap">' + esc(r.label) + '</span></div>').join('') + '</div>';
+}
+
+module.exports = { COLORS, fold, donut, columns, legend, sankey, bars, esc };
