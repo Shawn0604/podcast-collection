@@ -246,10 +246,27 @@ module.exports = function buildCompanyPages(o) {
     + '.st-top{padding:20px 24px 16px;margin-bottom:14px}.st-top small{display:block;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.02em}'
     + '.st-top ul{margin:10px 0 0;padding:0;list-style:none}.st-top li{position:relative;padding:8px 0 8px 26px;border-top:1px solid var(--hair);color:var(--ink)}.st-top li:first-child{border-top:0}'
     + '.st-top li::before{content:"";position:absolute;left:4px;top:17px;width:9px;height:9px;border-radius:50%;background:var(--hi)}'
-    + '.st-tl{position:relative;margin:0 0 6px}.st-ch{position:relative;padding:4px 4px 18px 30px}.st-ch::before{content:"";position:absolute;left:9px;top:8px;bottom:-4px;width:2px;background:var(--hair)}'
-    + '.st-ch:last-child::before{bottom:auto;height:12px}.st-ch::after{content:"";position:absolute;left:3px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--bg,#fff);border:3px solid var(--hi)}'
-    + '.st-yr{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--hi);margin-bottom:2px;font-variant-numeric:tabular-nums}'
-    + '.st-ch h3{font-size:19px;margin:0 0 8px;line-height:1.4}.st-ch p{margin:0 0 10px;color:var(--ink2);line-height:1.8}'
+    + '.st-yr{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--hi);font-variant-numeric:tabular-nums}'
+    + '.st-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding:2px 2px 4px}.st-tabs::-webkit-scrollbar{display:none}'
+    + '.st-tab{flex:none;font:inherit;font-size:14px;font-weight:700;color:var(--ink2);background:var(--glass);border:1px solid var(--edge);border-radius:14px;padding:0 14px;cursor:pointer;line-height:1.2;min-height:44px;white-space:nowrap}'
+    + '.st-tab small{display:inline;margin-right:6px;font-size:inherit;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}'
+    + '.st-tab[aria-current]{background:var(--on);color:var(--on-fg);border-color:var(--on)}.st-tab[aria-current] small{color:var(--on-fg)}'
+    + '.st-tab:focus{outline:none}.st-tab:focus-visible{outline:2px solid var(--hi);outline-offset:2px}'
+    + '.st-pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0;overscroll-behavior-x:contain}.st-pages::-webkit-scrollbar{display:none}'
+    + '.st-pages:focus{outline:none}.st-pages:focus-visible{outline:2px solid var(--hi);outline-offset:2px}'
+    + '.st-page{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;box-sizing:border-box;padding:26px 30px 24px}'
+    + '@media (max-width:560px){.st-page{padding:22px 20px 20px}}'
+    + '.st-ph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.st-cnt{font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}'
+    + '.st-page h3{font-size:22px;line-height:1.35;margin:0 0 10px}@media (max-width:560px){.st-page h3{font-size:20px}}'
+    + '.st-key{margin:0 0 16px;font-size:17px;font-weight:600;line-height:1.65;color:var(--ink)}'
+    + '.st-stat{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 16px;border-radius:16px;background:var(--glass-strong);border:1px solid var(--hair);margin:0 0 16px}'
+    + '.st-stat b{font-family:var(--display);font-size:26px;line-height:1.1;color:var(--hi);font-variant-numeric:tabular-nums}.st-stat span{font-size:14px;color:var(--ink2);font-weight:600}'
+    + '.st-pts{margin:0;padding:0;list-style:none}.st-pts li{position:relative;padding:0 0 0 18px;margin:0 0 10px;color:var(--ink2);font-size:15px;line-height:1.7}'
+    + '.st-pts li:last-child{margin-bottom:0}.st-pts li::before{content:"";position:absolute;left:2px;top:.72em;width:6px;height:6px;border-radius:50%;background:var(--hi)}'
+    + '.st-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0}.st-nav .btn{min-height:44px}.st-nav .btn[disabled]{visibility:hidden}'
+    + '.st-dots{display:flex;gap:6px}.st-dots i{width:7px;height:7px;border-radius:50%;background:var(--hair);transition:width .2s}.st-dots i.on{width:20px;border-radius:4px;background:var(--hi)}'
+    + '@media (max-width:360px){.st-dots{display:none}}'
+    + '.st-hint{font-size:13px;margin:8px 6px 0;text-align:center}'
     + '.st-cap{margin:0 6px 12px;padding:10px 14px;border-left:3px solid var(--hi);border-radius:0 12px 12px 0;background:var(--glass);color:var(--ink2);font-size:15px}'
     + '.st-grid{display:grid;grid-template-columns:1fr;gap:12px}@media (min-width:720px){.st-grid{grid-template-columns:1fr 1fr}}'
     + '.st-card{padding:16px 20px}.st-card h3{font-size:17px;margin:0 0 6px}.st-card p{margin:0;color:var(--ink2);font-size:15px;line-height:1.75}'
@@ -290,8 +307,25 @@ module.exports = function buildCompanyPages(o) {
   };
   const storyTop = (S, en) => '<div class="glass st-top rise d1"><small>' + (en ? 'In 30 seconds · ' : '30 秒看懂｜') + esc(S.read) + '</small><ul>'
     + S.tldr.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
-  const storyChapters = (S, nm, en) => '<h2 class="sub-h">' + (en ? 'The story' : nm + '的故事') + '</h2><div class="glass rise d1" style="padding:22px 22px 8px"><div class="st-tl">'
-    + S.chapters.map(ch => '<div class="st-ch"><span class="st-yr">' + esc(ch.yr) + '</span><h3>' + esc(ch.h) + '</h3>' + ch.p.map(x => '<p>' + esc(x) + '</p>').join('') + '</div>').join('') + '</div></div>';
+  // 故事分成一章一頁：上方年份可以跳章，中間左右滑動（scroll-snap），下方上一章／下一章；切換的程式在 site/index.html 的 .st-book
+  const storyChapters = (S, nm, en) => {
+    const N = S.chapters.length, title = en ? 'The story' : nm + '的故事';
+    const tabs = S.chapters.map((ch, i) => '<button type="button" class="st-tab" data-go="' + i + '"' + (i ? '' : ' aria-current="true"') + '><small>' + esc(ch.yr.replace(/[–-].*$/, '')) + '</small>' + esc(ch.tab) + '</button>').join('');
+    const pages = S.chapters.map((ch, i) => '<section class="st-page" aria-roledescription="' + (en ? 'chapter' : '章') + '" aria-label="' + (en ? 'Chapter ' + (i + 1) + ' of ' + N : '第 ' + (i + 1) + ' 章，共 ' + N + ' 章') + '">'
+      + '<div class="st-ph"><span class="st-yr">' + esc(ch.yr) + '</span><span class="st-cnt">' + (i + 1) + ' / ' + N + '</span></div>'
+      + '<h3>' + esc(ch.h) + '</h3><p class="st-key">' + esc(ch.key) + '</p>'
+      + (ch.stat ? '<div class="st-stat"><b>' + esc(ch.stat[0]) + '</b><span>' + esc(ch.stat[1]) + '</span></div>' : '')
+      + '<ul class="st-pts">' + ch.pts.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></section>').join('');
+    const dots = S.chapters.map((ch, i) => '<i' + (i ? '' : ' class="on"') + '></i>').join('');
+    return '<h2 class="sub-h">' + esc(title) + '</h2>'
+      + '<div class="st-book" data-n="' + N + '" data-lastlabel="' + (en ? 'See today\'s numbers ↓' : '看今天的數字 ↓') + '" data-nextlabel="' + (en ? 'Next →' : '下一章 →') + '">'
+      + '<div class="st-tabs" role="group" aria-label="' + esc(title) + '">' + tabs + '</div>'
+      + '<div class="glass st-pages rise d1" tabindex="0" aria-roledescription="carousel" aria-label="' + esc(title) + '">' + pages + '</div>'
+      + '<div class="st-nav"><button type="button" class="btn ghost small" data-prev disabled>' + (en ? '← Previous' : '← 上一章') + '</button>'
+      + '<span class="st-dots" aria-hidden="true">' + dots + '</span>'
+      + '<button type="button" class="btn primary small" data-next>' + (en ? 'Next →' : '下一章 →') + '</button></div>'
+      + '<p class="muted st-hint">' + esc(S.book_hint || '') + '</p></div>';
+  };
   const storyCards = (h, items) => '<h2 class="sub-h">' + esc(h) + '</h2><div class="st-grid">'
     + items.map(x => '<div class="glass st-card rise d1"><h3>' + esc(x[0]) + '</h3><p>' + esc(x[1]) + '</p></div>').join('') + '</div>';
   const storyPeople = S => '<h2 class="sub-h">' + esc(S.people_h) + '</h2><div class="glass rise d1" style="padding:4px 0">'
@@ -344,7 +378,7 @@ module.exports = function buildCompanyPages(o) {
         + '<h2 class="sub-h">' + (rel ? L.related : L.others) + '</h2><div class="row" style="margin-top:0;flex-wrap:wrap">' + rel + others + '</div>';
       const html = S
         ? head([L.idx, base + '/companies/'], h1, S.lead) + STORY_CSS + storyTop(S, en) + storyChapters(S, short(c, en), en)
-          + '<h2 class="sub-h" style="margin-top:40px">' + esc(S.numbers_h) + '</h2>' + numbers
+          + '<h2 class="sub-h" id="st-num" style="margin-top:40px;scroll-margin-top:90px">' + esc(S.numbers_h) + '</h2>' + numbers
           + storyCards(S.moat_h, S.moat) + storyCards(S.risk_h, S.risks) + storyPeople(S) + storyWatch(S) + storyRes(st, S, en)
           + tail + storySources(st, en)
           + '<p class="muted" style="font-size:13px;margin:22px 6px 0">' + L.note + (en ? ' Story last reviewed ' + dateText(st.updated, true) + '.' : '；故事內容最後檢查於 ' + dateText(st.updated, false)) + '</p>'

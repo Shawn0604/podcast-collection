@@ -15,56 +15,92 @@
         "chapters": [
           {
             "yr": "1985–1987",
+            "tab": "創立",
             "h": "54 歲回到台灣的人",
-            "p": [
-              "張忠謀在美國德州儀器工作 25 年，一路做到負責全球半導體業務的資深副總裁，後來在公司內失勢，1983 年離開",
-              "1985 年，54 歲的他受政府邀請回台擔任工研院院長，任務是把台灣的半導體產業做起來；他看到兩個問題：想創業的晶片設計師蓋不起動輒上億美元的工廠，大廠雖然願意代工，卻只在自己產能有空時才接單，還可能和客戶競爭",
-              "他的答案是一家只替別人製造、自己完全不設計晶片的公司；1987 年台積電成立，政府的開發基金出資約 48%、荷蘭飛利浦約 27.5%，其餘來自民間，起步時的技術落後國際大廠好幾年，張忠謀後來回憶，當時只想讓公司活下去"
+            "key": "張忠謀想出一種新的公司：只替別人製造晶片，自己完全不設計",
+            "stat": [
+              "1987",
+              "台積電成立"
+            ],
+            "pts": [
+              "在德州儀器做到資深副總裁，後來失勢離開；1985 年受邀回台擔任工研院院長",
+              "他看到想創業的晶片設計師蓋不起工廠，大廠代工又可能和客戶競爭",
+              "政府出資約 48%、飛利浦約 27.5%；起步時技術落後好幾年，只求公司活下去"
             ]
           },
           {
             "yr": "1987–2000",
+            "tab": "信任",
             "h": "不和客戶競爭，客戶才敢把設計交出來",
-            "p": [
-              "早年的訂單多半是大廠外包的成熟產品；據張忠謀回憶，英特爾來稽核產線時挑出兩百多個問題，台積電逐一改善後通過認證，成為說服其他客戶的重要背書",
-              "真正改變局面的是只設計、不蓋廠的「無晶圓廠」公司興起；1997 年前後，輝達還是只有幾十名員工的小公司，黃仁勳寫信給張忠謀，張忠謀親自回電，幾年內輝達就成為台積電前五大客戶",
-              "因為台積電沒有自己的晶片產品，客戶不必擔心設計被拿去和自己競爭，這份信任是代工模式最核心的資產；台積電 1994 年在台灣上市，1997 年在紐約證券交易所掛牌"
+            "key": "台積電沒有自己的晶片產品，這份信任是代工模式最核心的資產",
+            "stat": [
+              "1997",
+              "黃仁勳寫信給張忠謀"
+            ],
+            "pts": [
+              "據張忠謀回憶，英特爾稽核時挑出兩百多個問題，台積電改善後通過認證，成為重要背書",
+              "只設計、不蓋廠的公司開始興起，輝達就是其中之一，幾年內成為台積電前五大客戶",
+              "1994 年在台灣上市，1997 年在紐約證券交易所掛牌"
             ]
           },
           {
             "yr": "2000–2014",
+            "tab": "賭注",
             "h": "幾次押上公司的賭注",
-            "p": [
-              "2000 年前後，聯電加入 IBM 的陣營共同開發 0.13 微米製程，台積電選擇自己研發；台積電的 0.13 微米銅製程在 2002 年量產，之後在先進製程上和聯電拉開差距",
-              "2005 年張忠謀卸下執行長；金融海嘯期間公司裁員，引發員工抗議，2009 年 6 月，78 歲的張忠謀回任執行長，公開承認裁員處理有誤，請回被裁的員工",
-              "回任後他把 2010 年的資本支出加倍到 59 億美元，在景氣低迷時擴大投資，讓台積電在 28 奈米世代拿下大部分訂單；2014 年，iPhone 6 的 A8 處理器開始由台積電生產"
+            "key": "在別人退縮的時候加碼投資，台積電從追趕者變成領先者",
+            "stat": [
+              "59 億美元",
+              "2010 年的資本支出，比前一年加倍"
+            ],
+            "pts": [
+              "聯電加入 IBM 陣營，台積電堅持自己研發，0.13 微米銅製程 2002 年量產",
+              "金融海嘯時裁員引發抗議，2009 年 78 歲的張忠謀回任執行長，請回被裁的員工",
+              "逆勢投資拿下 28 奈米大部分訂單，2014 年開始生產 iPhone 處理器"
             ]
           },
           {
             "yr": "2015–2020",
+            "tab": "超車",
             "h": "對手一個個跟不上",
-            "p": [
-              "曾是台積電研發要角的梁孟松轉投三星，台積電提告並勝訴；2015 年三星以 14 奈米分走部分 iPhone 處理器訂單，台積電用自己開發的 InFO 先進封裝回應，2016 年起再度獨拿 iPhone 處理器",
-              "2018 年格羅方德宣布放棄 7 奈米，英特爾的新製程一再延後，AMD 等公司把高階晶片轉給台積電生產；2019 年台積電率先用極紫外光（EUV）技術量產",
-              "2018 年張忠謀退休，由劉德音任董事長、魏哲家任總裁；到了 2020 年，能穩定大量生產最先進晶片的公司幾乎只剩台積電"
+            "key": "到了 2020 年，能穩定量產最先進晶片的公司幾乎只剩台積電",
+            "stat": [
+              "2019",
+              "全球率先用極紫外光（EUV）量產"
+            ],
+            "pts": [
+              "三星一度分走 iPhone 處理器訂單，台積電用 InFO 先進封裝回應，2016 年起再度獨拿",
+              "格羅方德放棄 7 奈米、英特爾新製程一再延後，AMD 等公司轉向台積電",
+              "2018 年張忠謀退休，劉德音任董事長、魏哲家任總裁"
             ]
           },
           {
             "yr": "2022 至今",
+            "tab": "AI",
             "h": "AI 把台積電推到世界中心",
-            "p": [
-              "2022 年底 ChatGPT 推出後，各大科技公司搶購輝達的 AI 晶片；這些晶片由台積電製造，還要用它的 CoWoS 先進封裝把運算晶片和記憶體封在一起，封裝產能一度成為全球 AI 供應的瓶頸",
-              "根據台積電 2025 年年報，輝達首度超越蘋果成為最大客戶；2024 年魏哲家接任董事長兼總裁，2025 年第 4 季 2 奈米量產",
-              "下面的營收拆分可以看到，涵蓋 AI 加速器與資料中心的高效能運算，已經取代手機成為最大的收入來源"
+            "key": "輝達的 AI 晶片由台積電製造與封裝，高效能運算已經是最大的收入來源",
+            "stat": [
+              "第 1 大客戶",
+              "輝達（2025 年年報）"
+            ],
+            "pts": [
+              "ChatGPT 推出後全球搶購 AI 晶片，CoWoS 先進封裝的產能一度成為瓶頸",
+              "2025 年輝達首度超越蘋果，成為台積電最大的客戶",
+              "2024 年魏哲家接任董事長兼總裁，2025 年第 4 季 2 奈米量產"
             ]
           },
           {
-            "yr": "地緣政治",
+            "yr": "2020 至今",
+            "tab": "地緣政治",
             "h": "客戶在美國，工廠在台灣",
-            "p": [
-              "全世界太依賴台積電，有人認為這讓台海衝突的代價高到難以承受，稱為「矽盾」；也有人認為這讓台灣更容易成為強權角力的焦點",
-              "2020 年台積電配合美國出口管制停止供貨給華為，同年宣布在美國亞利桑那州設廠；第一座廠 2024 年第 4 季量產，2025 年 3 月在美投資加碼到 1,650 億美元，日本熊本廠 2024 年底量產，德國德勒斯登廠 2024 年動工",
-              "海外工廠的成本比台灣高，亞利桑那廠初期也遇到延誤與勞資文化差異；公司在 2026 年第 3 季法說會估計，海外廠會讓毛利率減少約 2 個百分點"
+            "key": "全世界太依賴台積電：有人說這是保護台灣的「矽盾」，也有人認為這讓台灣成為強權角力的焦點",
+            "stat": [
+              "1,650 億美元",
+              "在美國的投資計畫"
+            ],
+            "pts": [
+              "2020 年配合美國出口管制停止供貨華為，同年宣布到亞利桑那設廠",
+              "美國第一座廠 2024 年第 4 季量產，日本熊本廠同年底量產，德國德勒斯登廠動工",
+              "海外工廠成本較高，公司估計會讓毛利率減少約 2 個百分點"
             ]
           }
         ],
@@ -79,36 +115,92 @@
         },
         "moat_h": "為什麼難被取代",
         "moat": [
-          ["製程領先與良率", "每一代新製程都要累積大量的生產經驗，良率越高、成本越低；後來者即使買得到同樣的機器，也很難追上這條學習曲線"],
-          ["資本規模", "一年投資數百億美元蓋廠、買設備（2026 年的資本支出預算是 600 到 640 億美元），只有營收夠大的公司負擔得起"],
-          ["信任與生態系", "不做自己的產品，客戶不怕被競爭；設計工具與矽智財業者都以台積電的製程為標準，客戶換廠要重新設計，成本很高"],
-          ["先進封裝", "AI 晶片需要把運算晶片和記憶體封在一起，台積電同時做製造和 CoWoS 封裝，客戶在一個地方就能完成"]
+          [
+            "製程領先與良率",
+            "每一代新製程都要累積大量的生產經驗，良率越高、成本越低；後來者即使買得到同樣的機器，也很難追上這條學習曲線"
+          ],
+          [
+            "資本規模",
+            "一年投資數百億美元蓋廠、買設備（2026 年的資本支出預算是 600 到 640 億美元），只有營收夠大的公司負擔得起"
+          ],
+          [
+            "信任與生態系",
+            "不做自己的產品，客戶不怕被競爭；設計工具與矽智財業者都以台積電的製程為標準，客戶換廠要重新設計，成本很高"
+          ],
+          [
+            "先進封裝",
+            "AI 晶片需要把運算晶片和記憶體封在一起，台積電同時做製造和 CoWoS 封裝，客戶在一個地方就能完成"
+          ]
         ],
         "risk_h": "風險與爭議",
         "risks": [
-          ["地緣政治", "大部分先進產能在台灣，台海緊張、美中科技戰與美國關稅政策都直接影響台積電"],
-          ["客戶集中", "根據 2025 年年報，輝達佔營收 19%、蘋果佔 17%，兩家合計超過三分之一，大客戶的訂單變化影響很大"],
-          ["AI 需求能撐多久", "資本支出大量押在 AI 上，如果需求放緩，新產能與折舊會壓縮獲利"],
-          ["海外擴廠", "美國、日本、德國的工廠成本較高，也要克服人才與職場文化的差異"],
-          ["對手追趕", "英特爾、三星與日本的 Rapidus 都在發展先進製程代工，政府補貼也讓競爭更激烈"]
+          [
+            "地緣政治",
+            "大部分先進產能在台灣，台海緊張、美中科技戰與美國關稅政策都直接影響台積電"
+          ],
+          [
+            "客戶集中",
+            "根據 2025 年年報，輝達佔營收 19%、蘋果佔 17%，兩家合計超過三分之一，大客戶的訂單變化影響很大"
+          ],
+          [
+            "AI 需求能撐多久",
+            "資本支出大量押在 AI 上，如果需求放緩，新產能與折舊會壓縮獲利"
+          ],
+          [
+            "海外擴廠",
+            "美國、日本、德國的工廠成本較高，也要克服人才與職場文化的差異"
+          ],
+          [
+            "對手追趕",
+            "英特爾、三星與日本的 Rapidus 都在發展先進製程代工，政府補貼也讓競爭更激烈"
+          ]
         ],
         "people_h": "關鍵人物",
         "people": [
-          ["張忠謀", "創辦人", "提出專業代工模式；2005 年卸任執行長，2009 年回任，2018 年退休，2024 年出版自傳下冊"],
-          ["魏哲家", "董事長兼總裁", "2018 年起任總裁，2024 年接任董事長，帶領 AI 時代的擴產與海外設廠"],
-          ["劉德音", "前董事長", "2018 到 2024 年任董事長，任內 7 奈米、5 奈米量產並啟動美國設廠"],
-          ["黃仁勳", "輝達創辦人", "1997 年前後寫信給張忠謀開始合作，今天輝達是台積電最大的客戶；張忠謀在自傳中寫到曾邀他接任台積電執行長，他婉拒了"]
+          [
+            "張忠謀",
+            "創辦人",
+            "提出專業代工模式；2005 年卸任執行長，2009 年回任，2018 年退休，2024 年出版自傳下冊"
+          ],
+          [
+            "魏哲家",
+            "董事長兼總裁",
+            "2018 年起任總裁，2024 年接任董事長，帶領 AI 時代的擴產與海外設廠"
+          ],
+          [
+            "劉德音",
+            "前董事長",
+            "2018 到 2024 年任董事長，任內 7 奈米、5 奈米量產並啟動美國設廠"
+          ],
+          [
+            "黃仁勳",
+            "輝達創辦人",
+            "1997 年前後寫信給張忠謀開始合作，今天輝達是台積電最大的客戶；張忠謀在自傳中寫到曾邀他接任台積電執行長，他婉拒了"
+          ]
         ],
         "watch_h": "每季看這四個數字",
         "watch_lead": "台積電每年 1、4、7、10 月中旬公布季報並舉行法說會，看懂下面四個數字，就能自己判斷這一季好不好",
         "watch": [
-          ["毛利率", "反映價格與成本；新製程量產初期和海外工廠會拉低毛利率，可以比較實際數字和公司上一季給的預估"],
-          ["高效能運算的比重", "AI 需求最直接的指標，比重持續上升代表 AI 訂單還在增加"],
-          ["資本支出", "公司對未來需求有多少信心；調高預算通常代表客戶下了更多長期訂單"],
-          ["先進製程的比重", "7 奈米以下製程佔晶圓營收的比例，以及最新的 2 奈米多快放量，代表技術領先能不能持續變現"]
+          [
+            "毛利率",
+            "反映價格與成本；新製程量產初期和海外工廠會拉低毛利率，可以比較實際數字和公司上一季給的預估"
+          ],
+          [
+            "高效能運算的比重",
+            "AI 需求最直接的指標，比重持續上升代表 AI 訂單還在增加"
+          ],
+          [
+            "資本支出",
+            "公司對未來需求有多少信心；調高預算通常代表客戶下了更多長期訂單"
+          ],
+          [
+            "先進製程的比重",
+            "7 奈米以下製程佔晶圓營收的比例，以及最新的 2 奈米多快放量，代表技術領先能不能持續變現"
+          ]
         ],
         "res_h": "想更了解台積電",
-        "res_lead": "我們挑過的影片、書與第一手資料，每一項都寫明看完能懂什麼"
+        "res_lead": "我們挑過的影片、書與第一手資料，每一項都寫明看完能懂什麼",
+        "book_hint": "6 章，左右滑動或點上方的年份切換"
       },
       "en": {
         "h1": "Understanding TSMC",
@@ -122,56 +214,92 @@
         "chapters": [
           {
             "yr": "1985–1987",
+            "tab": "Founding",
             "h": "A newcomer to Taiwan at 54",
-            "p": [
-              "Morris Chang spent 25 years at Texas Instruments in the US, rising to senior vice president in charge of its worldwide semiconductor business. He later fell out of favor and left in 1983.",
-              "In 1985, at 54, he accepted the Taiwanese government's invitation to run the Industrial Technology Research Institute, with a mandate to build a chip industry. He saw two problems: chip designers who wanted to start companies could not afford factories costing hundreds of millions of dollars, and the big chipmakers took outside orders only when they had spare capacity and might compete with their customers.",
-              "His answer was a company that would only manufacture chips for others and design none of its own. TSMC was founded in 1987, with about 48% of its capital from a government development fund, about 27.5% from Philips of the Netherlands and the rest from private investors. Its technology started years behind the industry leaders, and Chang later recalled that his only goal then was survival."
+            "key": "Morris Chang imagined a new kind of company: one that only makes chips for others and designs none of its own.",
+            "stat": [
+              "1987",
+              "TSMC is founded"
+            ],
+            "pts": [
+              "He rose to senior vice president at Texas Instruments, then fell out of favor and left. In 1985 he moved to Taiwan to run its top industrial research institute.",
+              "He saw that chip designers could not afford their own factories, and that big chipmakers taking outside orders might compete with their customers.",
+              "The government put in about 48% of the capital and Philips about 27.5%. TSMC started years behind, aiming simply to survive."
             ]
           },
           {
             "yr": "1987–2000",
+            "tab": "Trust",
             "h": "Never competing with customers",
-            "p": [
-              "Early orders were mostly mature products outsourced by big chipmakers. Chang has recalled that when Intel audited TSMC's production line it found more than 200 problems; TSMC fixed them and won Intel's certification, a credential that helped convince other customers.",
-              "What really changed the game was the rise of fabless companies, which design chips but own no factories. Around 1997 NVIDIA was a small company with a few dozen employees when Jensen Huang wrote to Chang. Chang called him back himself, and within a few years NVIDIA was one of TSMC's five largest customers.",
-              "Because TSMC sells no chips of its own, customers need not worry that their designs will be used against them. That trust is the core asset of the foundry model. TSMC listed in Taiwan in 1994 and on the New York Stock Exchange in 1997."
+            "key": "TSMC sells no chips of its own. That trust is the core asset of the foundry model.",
+            "stat": [
+              "1997",
+              "Jensen Huang writes to Morris Chang"
+            ],
+            "pts": [
+              "Chang recalls that an Intel audit found more than 200 problems. TSMC fixed them and won certification, a valuable credential.",
+              "Fabless companies, which design chips but own no factories, took off. NVIDIA was one, and within a few years it was a top-five TSMC customer.",
+              "TSMC listed in Taiwan in 1994 and on the New York Stock Exchange in 1997."
             ]
           },
           {
             "yr": "2000–2014",
+            "tab": "Bets",
             "h": "Betting the company",
-            "p": [
-              "Around 2000, rival UMC joined IBM's camp to develop 0.13-micron technology, while TSMC chose to develop its own. TSMC's 0.13-micron copper process went into volume production in 2002, and it pulled ahead of UMC in advanced manufacturing from then on.",
-              "Chang stepped down as chief executive in 2005. When TSMC laid off staff during the financial crisis, employees protested, and in June 2009 Chang, then 78, returned as CEO. He publicly admitted the layoffs had been handled badly and rehired the employees.",
-              "He then doubled capital spending for 2010 to $5.9 billion, investing heavily during a downturn, and TSMC went on to win most orders at the 28nm generation. In 2014 TSMC began making the A8 processor for Apple's iPhone 6."
+            "key": "Investing when others pulled back turned TSMC from a follower into the leader.",
+            "stat": [
+              "$5.9B",
+              "Capital spending for 2010, double the year before"
+            ],
+            "pts": [
+              "UMC joined IBM's camp while TSMC developed its own 0.13-micron copper process, in volume production by 2002.",
+              "Layoffs in the financial crisis sparked protests. In 2009 Chang, then 78, returned as CEO and rehired the employees.",
+              "Spending through the downturn won most 28nm orders, and in 2014 TSMC began making iPhone processors."
             ]
           },
           {
             "yr": "2015–2020",
+            "tab": "Pulling ahead",
             "h": "Rivals fall behind",
-            "p": [
-              "Liang Mong-song, once a key TSMC research leader, defected to Samsung, and TSMC sued and won. In 2015 Samsung's 14nm process took part of the iPhone processor orders. TSMC answered with its own InFO advanced packaging and from 2016 again made every iPhone processor.",
-              "In 2018 GlobalFoundries abandoned 7nm, and Intel's new processes kept slipping, so AMD and others moved their high-end chips to TSMC. In 2019 TSMC became the first to mass-produce chips with extreme ultraviolet (EUV) lithography.",
-              "Chang retired in 2018, with Mark Liu as chairman and C.C. Wei as chief executive. By 2020 TSMC was almost the only company able to produce leading-edge chips reliably in large volumes."
+            "key": "By 2020 TSMC was almost the only company able to mass-produce leading-edge chips reliably.",
+            "stat": [
+              "2019",
+              "First to mass-produce with EUV lithography"
+            ],
+            "pts": [
+              "Samsung briefly took part of the iPhone processor orders. TSMC answered with InFO packaging and from 2016 made every iPhone processor again.",
+              "GlobalFoundries abandoned 7nm and Intel's new processes kept slipping, so AMD and others moved to TSMC.",
+              "Chang retired in 2018, with Mark Liu as chairman and C.C. Wei as CEO."
             ]
           },
           {
             "yr": "2022 on",
-            "h": "AI puts TSMC at the center of the world",
-            "p": [
-              "After ChatGPT launched in late 2022, big tech companies raced to buy NVIDIA's AI chips. TSMC makes those chips and packages the processor together with memory using its CoWoS technology, and packaging capacity became a bottleneck for the world's AI supply.",
-              "According to TSMC's 2025 annual report, NVIDIA overtook Apple as its largest customer. C.C. Wei became chairman as well as CEO in 2024, and 2nm chips entered volume production in the fourth quarter of 2025.",
-              "The revenue breakdown below shows that high-performance computing, which covers AI accelerators and data centers, has replaced smartphones as the largest source of revenue."
+            "tab": "AI",
+            "h": "AI puts TSMC at the center",
+            "key": "TSMC makes and packages NVIDIA's AI chips, and high-performance computing is now its largest source of revenue.",
+            "stat": [
+              "No. 1 customer",
+              "NVIDIA (2025 annual report)"
+            ],
+            "pts": [
+              "After ChatGPT, the world raced to buy AI chips, and capacity for TSMC's CoWoS packaging became a bottleneck.",
+              "In 2025 NVIDIA overtook Apple as TSMC's largest customer.",
+              "C.C. Wei became chairman as well as CEO in 2024, and 2nm entered volume production in late 2025."
             ]
           },
           {
-            "yr": "Geopolitics",
+            "yr": "2020 on",
+            "tab": "Geopolitics",
             "h": "Customers in America, factories in Taiwan",
-            "p": [
-              "The world depends so heavily on TSMC that some argue it makes a conflict over Taiwan too costly to contemplate, an idea known as the silicon shield. Others argue it makes Taiwan a bigger prize in great-power rivalry.",
-              "In 2020 TSMC stopped supplying Huawei to comply with US export controls, and the same year it announced a factory in Arizona. The first Arizona fab began volume production in the fourth quarter of 2024, and in March 2025 TSMC raised its planned US investment to $165 billion. Its fab in Kumamoto, Japan began volume production in late 2024, and construction started in Dresden, Germany in 2024.",
-              "Overseas fabs cost more to run than those in Taiwan, and the Arizona project faced early delays and workplace culture clashes. On its third-quarter 2026 earnings call, TSMC estimated that overseas fabs would reduce gross margin by about 2 percentage points."
+            "key": "The world depends so much on TSMC that some call it Taiwan's silicon shield, while others say it makes Taiwan a bigger prize in great-power rivalry.",
+            "stat": [
+              "$165B",
+              "Planned US investment"
+            ],
+            "pts": [
+              "In 2020 TSMC stopped supplying Huawei under US export controls and announced its Arizona factory.",
+              "The first Arizona fab began volume production in late 2024, Kumamoto in Japan did too, and work started in Dresden, Germany.",
+              "Overseas fabs cost more to run; TSMC expects them to cut gross margin by about 2 percentage points."
             ]
           }
         ],
@@ -186,103 +314,289 @@
         },
         "moat_h": "Why it is hard to replace",
         "moat": [
-          ["Process lead and yield", "Every new process needs a huge amount of production experience, and the higher the yield, the lower the cost. Even a rival that buys the same machines struggles to catch up on that learning curve."],
-          ["Scale of investment", "It spends tens of billions of dollars a year on fabs and equipment (its 2026 capital budget is $60 billion to $64 billion), which only a company with very large revenue can afford."],
-          ["Trust and ecosystem", "It sells no products of its own, so customers do not fear competition. Design software and chip IP vendors build around TSMC's processes, so switching foundries means costly redesigns."],
-          ["Advanced packaging", "AI chips need the processor and memory packaged together. TSMC does both the manufacturing and the CoWoS packaging, so customers can get everything done in one place."]
+          [
+            "Process lead and yield",
+            "Every new process needs a huge amount of production experience, and the higher the yield, the lower the cost. Even a rival that buys the same machines struggles to catch up on that learning curve."
+          ],
+          [
+            "Scale of investment",
+            "It spends tens of billions of dollars a year on fabs and equipment (its 2026 capital budget is $60 billion to $64 billion), which only a company with very large revenue can afford."
+          ],
+          [
+            "Trust and ecosystem",
+            "It sells no products of its own, so customers do not fear competition. Design software and chip IP vendors build around TSMC's processes, so switching foundries means costly redesigns."
+          ],
+          [
+            "Advanced packaging",
+            "AI chips need the processor and memory packaged together. TSMC does both the manufacturing and the CoWoS packaging, so customers can get everything done in one place."
+          ]
         ],
         "risk_h": "Risks and debates",
         "risks": [
-          ["Geopolitics", "Most of its advanced capacity is in Taiwan, so cross-strait tension, the US-China tech rivalry and US tariff policy all hit TSMC directly."],
-          ["Customer concentration", "According to its 2025 annual report, NVIDIA accounted for 19% of revenue and Apple for 17%, together more than a third, so changes in their orders matter a great deal."],
-          ["How long AI demand lasts", "Much of its capital spending is a bet on AI. If demand slows, new capacity and depreciation would squeeze profit."],
-          ["Expanding abroad", "Fabs in the US, Japan and Germany cost more to run and must overcome differences in talent and workplace culture."],
-          ["Rivals catching up", "Intel, Samsung and Japan's Rapidus are all building advanced foundry businesses, and government subsidies make the competition fiercer."]
+          [
+            "Geopolitics",
+            "Most of its advanced capacity is in Taiwan, so cross-strait tension, the US-China tech rivalry and US tariff policy all hit TSMC directly."
+          ],
+          [
+            "Customer concentration",
+            "According to its 2025 annual report, NVIDIA accounted for 19% of revenue and Apple for 17%, together more than a third, so changes in their orders matter a great deal."
+          ],
+          [
+            "How long AI demand lasts",
+            "Much of its capital spending is a bet on AI. If demand slows, new capacity and depreciation would squeeze profit."
+          ],
+          [
+            "Expanding abroad",
+            "Fabs in the US, Japan and Germany cost more to run and must overcome differences in talent and workplace culture."
+          ],
+          [
+            "Rivals catching up",
+            "Intel, Samsung and Japan's Rapidus are all building advanced foundry businesses, and government subsidies make the competition fiercer."
+          ]
         ],
         "people_h": "Key people",
         "people": [
-          ["Morris Chang", "Founder", "Created the dedicated foundry model. Stepped down as CEO in 2005, returned in 2009 and retired in 2018; published the second volume of his memoir in 2024."],
-          ["C.C. Wei", "Chairman and CEO", "Chief executive since 2018 and chairman since 2024, leading the AI-era expansion and the overseas fabs."],
-          ["Mark Liu", "Former chairman", "Chairman from 2018 to 2024, when 7nm and 5nm went into volume production and the Arizona project began."],
-          ["Jensen Huang", "NVIDIA founder", "Began working with TSMC after writing to Chang around 1997; NVIDIA is now TSMC's largest customer. Chang writes in his memoir that he once offered Huang the job of TSMC chief executive, and Huang declined."]
+          [
+            "Morris Chang",
+            "Founder",
+            "Created the dedicated foundry model. Stepped down as CEO in 2005, returned in 2009 and retired in 2018; published the second volume of his memoir in 2024."
+          ],
+          [
+            "C.C. Wei",
+            "Chairman and CEO",
+            "Chief executive since 2018 and chairman since 2024, leading the AI-era expansion and the overseas fabs."
+          ],
+          [
+            "Mark Liu",
+            "Former chairman",
+            "Chairman from 2018 to 2024, when 7nm and 5nm went into volume production and the Arizona project began."
+          ],
+          [
+            "Jensen Huang",
+            "NVIDIA founder",
+            "Began working with TSMC after writing to Chang around 1997; NVIDIA is now TSMC's largest customer. Chang writes in his memoir that he once offered Huang the job of TSMC chief executive, and Huang declined."
+          ]
         ],
         "watch_h": "Four numbers to watch each quarter",
         "watch_lead": "TSMC reports results and holds an earnings call in mid-January, April, July and October. With these four numbers you can judge a quarter for yourself.",
         "watch": [
-          ["Gross margin", "Reflects pricing and costs. New processes in their early ramp and overseas fabs pull it down; compare the actual figure with the company's guidance from the previous quarter."],
-          ["High-performance computing share", "The most direct gauge of AI demand. A rising share means AI orders are still growing."],
-          ["Capital spending", "Shows how confident the company is about future demand. A higher budget usually means customers have placed more long-term orders."],
-          ["Advanced process share", "The share of wafer revenue from 7nm and below, and how fast the newest 2nm ramps, show whether the technology lead keeps turning into revenue."]
+          [
+            "Gross margin",
+            "Reflects pricing and costs. New processes in their early ramp and overseas fabs pull it down; compare the actual figure with the company's guidance from the previous quarter."
+          ],
+          [
+            "High-performance computing share",
+            "The most direct gauge of AI demand. A rising share means AI orders are still growing."
+          ],
+          [
+            "Capital spending",
+            "Shows how confident the company is about future demand. A higher budget usually means customers have placed more long-term orders."
+          ],
+          [
+            "Advanced process share",
+            "The share of wafer revenue from 7nm and below, and how fast the newest 2nm ramps, show whether the technology lead keeps turning into revenue."
+          ]
         ],
         "res_h": "Go deeper on TSMC",
-        "res_lead": "Videos, books and primary sources we picked, each with a note on what it will help you understand."
+        "res_lead": "Videos, books and primary sources we picked, each with a note on what it will help you understand.",
+        "book_hint": "Six chapters. Swipe, or tap a chapter above."
       },
       "videos": [
         {
-          "yt": "tuB3_fJyC5Q", "by": "Acquired", "year": 2025, "len": "2:27:00", "lang": "en",
-          "t": { "zh": "TSMC：完整歷史與策略", "en": "TSMC: the complete history and strategy" },
-          "why": { "zh": "從張忠謀在德州儀器的起落講到 AI 時代，代工模式為什麼能贏、每一代製程押了什麼；英文，可開自動翻譯字幕", "en": "From Morris Chang's rise and fall at Texas Instruments to the AI era: why the foundry model won and what TSMC bet on at each generation." }
+          "yt": "tuB3_fJyC5Q",
+          "by": "Acquired",
+          "year": 2025,
+          "len": "2:27:00",
+          "lang": "en",
+          "t": {
+            "zh": "TSMC：完整歷史與策略",
+            "en": "TSMC: the complete history and strategy"
+          },
+          "why": {
+            "zh": "從張忠謀在德州儀器的起落講到 AI 時代，代工模式為什麼能贏、每一代製程押了什麼；英文，可開自動翻譯字幕",
+            "en": "From Morris Chang's rise and fall at Texas Instruments to the AI era: why the foundry model won and what TSMC bet on at each generation."
+          }
         },
         {
-          "yt": "FZItbr4ZJnc", "by": "Acquired", "year": 2025, "len": "2:54:00", "lang": "en",
-          "t": { "zh": "張忠謀親自談台積電", "en": "TSMC founder Morris Chang" },
-          "why": { "zh": "創辦人親口講關鍵決定：怎麼想出代工模式、2009 年為什麼回任、和黃仁勳的交情；他 17 年來第一次接受長篇英文訪談", "en": "The founder explains his key decisions in his own words: how he came up with the foundry model, why he returned in 2009 and how he met Jensen Huang. His first long-form English video interview in 17 years." }
+          "yt": "FZItbr4ZJnc",
+          "by": "Acquired",
+          "year": 2025,
+          "len": "2:54:00",
+          "lang": "en",
+          "t": {
+            "zh": "張忠謀親自談台積電",
+            "en": "TSMC founder Morris Chang"
+          },
+          "why": {
+            "zh": "創辦人親口講關鍵決定：怎麼想出代工模式、2009 年為什麼回任、和黃仁勳的交情；他 17 年來第一次接受長篇英文訪談",
+            "en": "The founder explains his key decisions in his own words: how he came up with the foundry model, why he returned in 2009 and how he met Jensen Huang. His first long-form English video interview in 17 years."
+          }
         },
         {
-          "yt": "UIDy_9d4xvU", "by": "CONNECTED on TaiwanPlus", "year": 2026, "len": "27:00", "lang": "en-zh",
-          "t": { "zh": "台積電為什麼贏：前研發處長解析", "en": "Why TSMC wins, explained by a former R&D director" },
-          "why": { "zh": "技術領先從哪裡來、台灣的供應鏈為什麼難以複製，以及 AI 晶片的下一步；有中文字幕", "en": "Where the technology lead comes from, why Taiwan's supply chain is hard to copy, and what comes next for AI chips. Chinese subtitles available." }
+          "yt": "UIDy_9d4xvU",
+          "by": "CONNECTED on TaiwanPlus",
+          "year": 2026,
+          "len": "27:00",
+          "lang": "en-zh",
+          "t": {
+            "zh": "台積電為什麼贏：前研發處長解析",
+            "en": "Why TSMC wins, explained by a former R&D director"
+          },
+          "why": {
+            "zh": "技術領先從哪裡來、台灣的供應鏈為什麼難以複製，以及 AI 晶片的下一步；有中文字幕",
+            "en": "Where the technology lead comes from, why Taiwan's supply chain is hard to copy, and what comes next for AI chips. Chinese subtitles available."
+          }
         },
         {
-          "yt": "-suY-V5GEo0", "by": "新聞幕後 TVBS", "year": 2026, "len": "54:00", "lang": "zh",
-          "t": { "zh": "矽沙漠崛起：台積電在亞利桑那", "en": "Rise of the silicon desert: TSMC in Arizona" },
-          "why": { "zh": "記者在亞利桑那採訪 12 天：沙漠裡蓋晶圓廠怎麼解決用水、供應鏈與人才，以及台美職場文化的差異", "en": "Reporters spent 12 days in Arizona: how a fab in the desert handles water, suppliers and talent, and how Taiwanese and American workplace cultures differ. In Mandarin." }
+          "yt": "-suY-V5GEo0",
+          "by": "新聞幕後 TVBS",
+          "year": 2026,
+          "len": "54:00",
+          "lang": "zh",
+          "t": {
+            "zh": "矽沙漠崛起：台積電在亞利桑那",
+            "en": "Rise of the silicon desert: TSMC in Arizona"
+          },
+          "why": {
+            "zh": "記者在亞利桑那採訪 12 天：沙漠裡蓋晶圓廠怎麼解決用水、供應鏈與人才，以及台美職場文化的差異",
+            "en": "Reporters spent 12 days in Arizona: how a fab in the desert handles water, suppliers and talent, and how Taiwanese and American workplace cultures differ. In Mandarin."
+          }
         }
       ],
       "reading": [
         {
-          "kind": { "zh": "紀錄片", "en": "Documentary" },
-          "t": { "zh": "《造山者－世紀的賭注》", "en": "A Chip Odyssey" },
-          "meta": { "zh": "2025，1 小時 46 分，可在 TaiwanPlus 線上觀看", "en": "2025, 1 hr 46 min, streaming on TaiwanPlus" },
-          "why": { "zh": "台灣第一部半導體產業紀錄片，訪問 80 多位工程師、技術員與政策制定者，看台積電誕生前後整個產業怎麼起步", "en": "Taiwan's first documentary on its chip industry, with more than 80 engineers, technicians and policymakers, showing how the whole industry got started around TSMC's founding." },
+          "kind": {
+            "zh": "紀錄片",
+            "en": "Documentary"
+          },
+          "t": {
+            "zh": "《造山者－世紀的賭注》",
+            "en": "A Chip Odyssey"
+          },
+          "meta": {
+            "zh": "2025，1 小時 46 分，可在 TaiwanPlus 線上觀看",
+            "en": "2025, 1 hr 46 min, streaming on TaiwanPlus"
+          },
+          "why": {
+            "zh": "台灣第一部半導體產業紀錄片，訪問 80 多位工程師、技術員與政策制定者，看台積電誕生前後整個產業怎麼起步",
+            "en": "Taiwan's first documentary on its chip industry, with more than 80 engineers, technicians and policymakers, showing how the whole industry got started around TSMC's founding."
+          },
           "url": "https://www.taiwanplus.com/shows/documentary/business-and-tech/668/a-chip-odyssey/260814011/how-taiwan-built-its-semiconductor-industry-a-chip-odyssey"
         },
         {
-          "kind": { "zh": "書", "en": "Book" },
-          "t": { "zh": "《張忠謀自傳》下冊", "en": "Morris Chang's autobiography, volume 2" },
-          "meta": { "zh": "張忠謀，天下文化，2024", "en": "Morris Chang, 2024 (Chinese)" },
-          "why": { "zh": "從 1985 年回台到 2018 年退休，他自己寫下台積電怎麼成立、每個關鍵決定怎麼做", "en": "His own account from returning to Taiwan in 1985 to retiring in 2018: how TSMC was founded and how each key decision was made." }
+          "kind": {
+            "zh": "書",
+            "en": "Book"
+          },
+          "t": {
+            "zh": "《張忠謀自傳》下冊",
+            "en": "Morris Chang's autobiography, volume 2"
+          },
+          "meta": {
+            "zh": "張忠謀，天下文化，2024",
+            "en": "Morris Chang, 2024 (Chinese)"
+          },
+          "why": {
+            "zh": "從 1985 年回台到 2018 年退休，他自己寫下台積電怎麼成立、每個關鍵決定怎麼做",
+            "en": "His own account from returning to Taiwan in 1985 to retiring in 2018: how TSMC was founded and how each key decision was made."
+          }
         },
         {
-          "kind": { "zh": "書", "en": "Book" },
-          "t": { "zh": "《晶片島上的光芒》", "en": "Chip Champion: The Triumph of TSMC and Taiwan" },
-          "meta": { "zh": "林宏文，早安財經，2023；英文版 Chip Champion", "en": "Lin Hung-wen (Owen Lin); Chinese original 2023" },
-          "why": { "zh": "資深科技記者 30 年的採訪筆記，寫台積電的人、企業文化與競爭", "en": "Thirty years of notes from a veteran tech journalist on TSMC's people, culture and rivals." }
+          "kind": {
+            "zh": "書",
+            "en": "Book"
+          },
+          "t": {
+            "zh": "《晶片島上的光芒》",
+            "en": "Chip Champion: The Triumph of TSMC and Taiwan"
+          },
+          "meta": {
+            "zh": "林宏文，早安財經，2023；英文版 Chip Champion",
+            "en": "Lin Hung-wen (Owen Lin); Chinese original 2023"
+          },
+          "why": {
+            "zh": "資深科技記者 30 年的採訪筆記，寫台積電的人、企業文化與競爭",
+            "en": "Thirty years of notes from a veteran tech journalist on TSMC's people, culture and rivals."
+          }
         },
         {
-          "kind": { "zh": "書", "en": "Book" },
-          "t": { "zh": "《晶片戰爭》", "en": "Chip War" },
-          "meta": { "zh": "Chris Miller，天下雜誌，2023；英文原著 2022", "en": "Chris Miller, 2022" },
-          "why": { "zh": "把台積電放進美中科技競爭的大局，看懂一家公司為什麼會變成各國的國安議題", "en": "Places TSMC in the US-China tech rivalry and explains why one company became a national security issue for so many countries." }
+          "kind": {
+            "zh": "書",
+            "en": "Book"
+          },
+          "t": {
+            "zh": "《晶片戰爭》",
+            "en": "Chip War"
+          },
+          "meta": {
+            "zh": "Chris Miller，天下雜誌，2023；英文原著 2022",
+            "en": "Chris Miller, 2022"
+          },
+          "why": {
+            "zh": "把台積電放進美中科技競爭的大局，看懂一家公司為什麼會變成各國的國安議題",
+            "en": "Places TSMC in the US-China tech rivalry and explains why one company became a national security issue for so many countries."
+          }
         },
         {
-          "kind": { "zh": "第一手資料", "en": "Primary source" },
-          "t": { "zh": "台積電每季法說會", "en": "TSMC quarterly earnings calls" },
-          "meta": { "zh": "每年 1、4、7、10 月中旬，有簡報與逐字稿", "en": "Mid-January, April, July and October, with slides and transcripts" },
-          "why": { "zh": "管理層親口說明毛利率、資本支出與 AI 需求，是最直接的資料；上面「每季看這四個數字」都在這裡", "en": "Management explains gross margin, capital spending and AI demand directly. All four numbers to watch above are here." },
-          "url": { "zh": "https://investor.tsmc.com/chinese", "en": "https://investor.tsmc.com/english" }
+          "kind": {
+            "zh": "第一手資料",
+            "en": "Primary source"
+          },
+          "t": {
+            "zh": "台積電每季法說會",
+            "en": "TSMC quarterly earnings calls"
+          },
+          "meta": {
+            "zh": "每年 1、4、7、10 月中旬，有簡報與逐字稿",
+            "en": "Mid-January, April, July and October, with slides and transcripts"
+          },
+          "why": {
+            "zh": "管理層親口說明毛利率、資本支出與 AI 需求，是最直接的資料；上面「每季看這四個數字」都在這裡",
+            "en": "Management explains gross margin, capital spending and AI demand directly. All four numbers to watch above are here."
+          },
+          "url": {
+            "zh": "https://investor.tsmc.com/chinese",
+            "en": "https://investor.tsmc.com/english"
+          }
         }
       ],
       "sources": [
-        { "name": "Acquired: TSMC founder Morris Chang (2025)", "url": "https://www.acquired.fm/episodes/tsmc-founder-morris-chang" },
-        { "name": "TechInsights: A trip down TSMC memory lane", "url": "https://www.techinsights.com/blog/trip-down-tsmc-memory-lane-part-1" },
-        { "name": "天下雜誌：張忠謀回任", "url": "https://www.cw.com.tw/article/5079050" },
-        { "name": "商業周刊：回鍋內幕", "url": "https://www.businesstoday.com.tw/article/category/80394/post/201307170234/" },
-        { "name": "Microprocessor Report: UMC joins IBM-Infineon (2000)", "url": "https://www.cecs.uci.edu/~papers/mpr/MPR/2000/20000214/140702.pdf" },
-        { "name": "台積電新聞稿：0.13 微米銅製程", "url": "https://pr.tsmc.com/chinese/news/1271" },
-        { "name": "TSMC: US investment $165 billion (2025)", "url": "https://pr.tsmc.com/static/campaign/2025March/tsmc_na/index.html" },
-        { "name": "Tom's Hardware: NVIDIA overtakes Apple as TSMC's top customer", "url": "https://www.tomshardware.com/tech-industry/semiconductors/tsmc-ups-revenue-guidance-and-capex-buoyed-by-multiyear-ai-megatrend-warns-middle-east-conflict-may-impact-profitability-as-costs-increase" },
-        { "name": "TSMC 3Q26 earnings coverage (Futurum)", "url": "https://futurumgroup.com/insights/tsmc-q3-fy-2026-earnings-beat-and-raise-on-ai-and-hpc-demand/" }
+        {
+          "name": "Acquired: TSMC founder Morris Chang (2025)",
+          "url": "https://www.acquired.fm/episodes/tsmc-founder-morris-chang"
+        },
+        {
+          "name": "TechInsights: A trip down TSMC memory lane",
+          "url": "https://www.techinsights.com/blog/trip-down-tsmc-memory-lane-part-1"
+        },
+        {
+          "name": "天下雜誌：張忠謀回任",
+          "url": "https://www.cw.com.tw/article/5079050"
+        },
+        {
+          "name": "商業周刊：回鍋內幕",
+          "url": "https://www.businesstoday.com.tw/article/category/80394/post/201307170234/"
+        },
+        {
+          "name": "Microprocessor Report: UMC joins IBM-Infineon (2000)",
+          "url": "https://www.cecs.uci.edu/~papers/mpr/MPR/2000/20000214/140702.pdf"
+        },
+        {
+          "name": "台積電新聞稿：0.13 微米銅製程",
+          "url": "https://pr.tsmc.com/chinese/news/1271"
+        },
+        {
+          "name": "TSMC: US investment $165 billion (2025)",
+          "url": "https://pr.tsmc.com/static/campaign/2025March/tsmc_na/index.html"
+        },
+        {
+          "name": "Tom's Hardware: NVIDIA overtakes Apple as TSMC's top customer",
+          "url": "https://www.tomshardware.com/tech-industry/semiconductors/tsmc-ups-revenue-guidance-and-capex-buoyed-by-multiyear-ai-megatrend-warns-middle-east-conflict-may-impact-profitability-as-costs-increase"
+        },
+        {
+          "name": "TSMC 3Q26 earnings coverage (Futurum)",
+          "url": "https://futurumgroup.com/insights/tsmc-q3-fy-2026-earnings-beat-and-raise-on-ai-and-hpc-demand/"
+        }
       ]
     }
   }
