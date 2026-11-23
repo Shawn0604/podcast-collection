@@ -6,6 +6,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const CH = require('./company_charts');
 
 const MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -89,7 +90,9 @@ module.exports = function buildCompanyPages(o) {
   const box = inner => '<div class="glass rise d1" style="padding:4px 0;overflow:hidden">' + inner + '</div>';
   const note = t => '<p class="muted" style="font-size:13px;margin:10px 6px 0">' + t + '</p>';
 
-  // 營收拆分：每項的比重、金額；有部門利潤就加一行營業利益與利潤率
+  // 營收拆分（柱狀圖＋清單）：每項的比重、金額；有部門利潤就在清單寫營業利益與利潤率。超過 6 項時後面併成「其他」
+  const shortName = (t, en) => en ? t.replace(/\s*\(.*\)\s*$/, '') : t.replace(/（.*）$/, '');
+  const viewRows = (v, en) => CH.fold(v.rows.map(r => ({ name: en ? r.en : r.zh, short: shortName(en ? r.en : r.zh, en), v: r.rev, op: r.op })), en);
   const viewHTML = (v, d, en) => {
     const total = sumRev(v), rows = v.rows.slice().sort((a, b) => b.rev - a.rev);
     const hasOp = rows.some(r => r.op != null);
@@ -99,24 +102,59 @@ module.exports = function buildCompanyPages(o) {
       const best = pos.slice().sort((a, b) => b.op - a.op)[0];
       if (best && opSum > 0) {
         const rs = best.rev / total * 100, ps = best.op / opSum * 100;
-        if (ps - rs >= 10) lead = en ? esc(best.en) + ' brings in ' + pct(rs, 0) + ' of revenue but ' + pct(ps, 0) + ' of segment operating profit.'
-          : esc(best.zh) + '的營收佔 ' + pct(rs, 0) + '，卻貢獻 ' + pct(ps, 0) + ' 的部門營業利益';
+        if (ps - rs >= 10) lead = en ? esc(shortName(best.en, true)) + ' brings in ' + pct(rs, 0) + ' of revenue but ' + pct(ps, 0) + ' of segment operating profit.'
+          : esc(shortName(best.zh, false)) + '的營收佔 ' + pct(rs, 0) + '，卻貢獻 ' + pct(ps, 0) + ' 的部門營業利益';
       }
     }
-    const r1 = rows.map((r, i) => {
-      const share = r.rev / total * 100;
-      const right = v.pct ? pct(r.rev, 0) : share < 0.5 ? '<1%' : pct(share, 0);
-      let sub = v.pct ? '' : money(r.rev, d.cur, en);
-      if (r.op != null) {
-        const m = r.op / r.rev * 100;
-        sub += (sub ? (en ? ' · ' : '｜') : '') + (r.op < 0 ? (en ? 'Operating loss ' + money(-r.op, d.cur, en) : '營業虧損 ' + money(-r.op, d.cur, en))
-          : (en ? 'Operating profit ' + money(r.op, d.cur, en) + ', margin ' + pct(m, 0) : '營業利益 ' + money(r.op, d.cur, en) + '，利潤率 ' + pct(m, 0)));
-      }
-      return row(esc(en ? r.en : r.zh), right, share, sub, i === 0);
-    }).join('');
+    const cr = viewRows(v, en).map(r => {
+      let sub = '';
+      if (r.items) sub = r.items.map(x => x.short).join(en ? ', ' : '、');
+      else if (r.op != null) sub = r.op < 0 ? (en ? 'Operating loss ' + money(-r.op, d.cur, en) : '營業虧損 ' + money(-r.op, d.cur, en))
+        : (en ? 'Operating profit ' + money(r.op, d.cur, en) + ', margin ' + pct(r.op / r.v * 100, 0) : '營業利益 ' + money(r.op, d.cur, en) + '，利潤率 ' + pct(r.op / r.v * 100, 0));
+      return Object.assign(r, { sub });
+    });
     return '<h3 style="font-size:16px;margin:18px 6px 8px">' + esc(v.title[en ? 'en' : 'zh']) + '</h3>'
-      + (lead ? '<p style="margin:0 6px 10px;color:var(--ink2)">' + lead + '</p>' : '') + box(r1)
+      + (lead ? '<p style="margin:0 6px 10px;color:var(--ink2)">' + lead + '</p>' : '')
+      + '<div class="glass rise d1 cc" style="padding:4px 0;overflow:hidden">' + CH.columns(cr, v.pct ? null : r => money(r.v, d.cur, en)) + '</div>'
       + (v.note ? note(esc(v.note[en ? 'en' : 'zh'])) : '');
+  };
+
+  // 金流圖：左邊營收來源（第一張拆分或 index_view，依比例畫到總營收），右邊錢的去向。
+  // 右邊依序是淨利、稅與其他（營業利益減淨利）、營業費用、營業成本；有負數（業外收益大於稅、其他營業收益）就改用較簡單的分法；
+  // 虧損或分不出來就不畫，改用原本的文字清單
+  const flowChart = (c, d, en) => {
+    const I = d.is, R = I.revenue;
+    if (!(I.net > 0) || !(I.op > 0)) return '';
+    const v = d.views[c.index_view || 0] || d.views[0];
+    if (!v) return '';
+    const cur = d.cur, amt = x => money(x, cur, en), share = x => pct(x / R * 100, 0);
+    const T = k => ({ net: en ? 'Net income' : '淨利', cost: term(d, 'cost', en, en ? 'Cost of revenue' : '營業成本'),
+      opex: en ? 'Operating expenses' : '營業費用', taxo: en ? 'Tax and other' : '稅與其他', op: en ? 'Operating profit' : '營業利益', costs: en ? 'Costs and expenses' : '成本與費用' }[k]);
+    const short = t => t.replace(/（.*）$/, '').replace(/\s*\(.*\)\s*$/, '').replace(/^./, x => x.toUpperCase());
+    const node = (k, x, color, strong) => ({ k, v: x, c: color, label: short(T(k)), label2: amt(x) + (strong ? (en ? ' · ' : '・') + share(x) : '') });
+    let right = null;
+    const opex = I.cost != null ? R - I.cost - I.op : null, taxo = I.op - I.net;
+    if (I.cost != null && opex > 0 && taxo > 0) right = [node('net', I.net, 'var(--profit)', true), node('taxo', taxo, 'var(--c0)'), node('opex', opex, 'var(--c2)'), node('cost', I.cost, 'var(--cost)')];
+    else if (I.cost != null && opex > 0) right = [node('op', I.op, 'var(--profit)', true), node('opex', opex, 'var(--c2)'), node('cost', I.cost, 'var(--cost)')];
+    else if (I.cost != null && R - I.cost - I.net > 0) right = [node('net', I.net, 'var(--profit)', true), node('taxo', R - I.cost - I.net, 'var(--c0)'), node('cost', I.cost, 'var(--cost)')];
+    else if (R - I.op > 0) right = [node('op', I.op, 'var(--profit)', true), node('costs', R - I.op, 'var(--cost)')];
+    if (!right) return '';
+    const rows = viewRows(v, en), vs = rows.reduce((a, r) => a + r.v, 0);
+    const left = rows.map(r => ({ v: r.v / vs * R, c: r.c, label: r.short, label2: pct(r.v / vs * 100, 0) }));
+    const svg = CH.sankey(left, { label: (en ? 'Revenue ' : '營收 ') + amt(R), label2: periodLabel(c, d, en).replace(/[（(].*$/, '').trim() }, right,
+      { h: Math.max(340, 74 * Math.max(left.length, right.length)), aria: (en ? 'Revenue sources and where the money goes: ' : '營收來源與去向：') + right.map(x => x.label + ' ' + x.label2).join(en ? ', ' : '、') });
+    const per = x => n(x / R * 100, 1);
+    const hasNet = right[0].k === 'net';
+    const sum = hasNet
+      ? (en ? 'Of every ' + (cur === 'TWD' ? 'NT$100' : '$100') + ' of revenue, ' + per(I.net) + ' is left as net income' + (I.rnd ? '; R&D takes ' + per(I.rnd) : '') + '.'
+        : (cur === 'TWD' ? '每新台幣 100 元' : '每 100 美元') + '的營收，最後剩下 ' + per(I.net) + (cur === 'TWD' ? ' 元' : ' 美元') + '的淨利' + (I.rnd ? '；其中研發花掉 ' + per(I.rnd) + (cur === 'TWD' ? ' 元' : ' 美元') : ''))
+      : (en ? 'Operating profit is ' + per(I.op) + ' of every 100 of revenue; net income, after tax and non-operating items, is ' + amt(I.net) + '.'
+        : '每 100 元營收的營業利益是 ' + per(I.op) + '；加計稅與業外收支後，淨利 ' + amt(I.net));
+    return '<h2 class="sub-h">' + (en ? 'Where the money comes from and goes' : '錢從哪裡來、到哪裡去') + '</h2>'
+      + '<p style="margin:0 6px 10px;color:var(--ink2)">' + esc(sum) + '</p>'
+      + '<div class="glass rise d1 cc" style="padding:14px 12px 4px">' + svg + '</div>'
+      + note(esc(en ? 'Left: revenue ' + v.title.en.replace(/^By /, 'by ').toLowerCase() + ', as a share of revenue. Right: where that money went. Figures for ' + periodLabel(c, d, true) + '.'
+        : '左邊是營收來源（' + v.title.zh + '的比重），右邊是這些錢的去向；期間：' + periodLabel(c, d, false)));
   };
 
   // 每 100 元營收的去向
@@ -227,10 +265,11 @@ module.exports = function buildCompanyPages(o) {
       const fyNote = c.fy_note ? note(esc(c.fy_note[lang])) : '';
       const html = head([L.idx, base + '/companies/'], h1, c.one[lang])
         + factHTML(c, d, en) + fyNote + (d.fx_note ? note(esc(d.fx_note[lang])) : '')
+        + CH.COLORS + flowChart(c, d, en)
         + (d.views.length ? '<h2 class="sub-h">' + L.structure + '</h2>' + d.views.map(v => viewHTML(v, d, en)).join('')
           + (d.views.some(v => v.rows.some(r => r.op != null)) ? note(en ? 'Segment operating profit is before head-office costs that are not assigned to any segment, so it does not add up exactly to the company total.' : '部門營業利益未扣除沒有分配到部門的總部費用，加總不一定等於公司整體的營業利益') : '') : '')
-        + '<h2 class="sub-h">' + (en ? 'Where each ' + (d.cur === 'TWD' ? 'NT$100' : '$100') + ' of revenue goes' : (d.cur === 'TWD' ? '每新台幣 100 元' : '每 100 美元') + '營收的去向') + '</h2>' + flowHTML(d, en)
-        + note(en ? 'Figures for ' + periodLabel(c, d, true) + '.' : '期間：' + periodLabel(c, d, false))
+        + (flowChart(c, d, en) ? '' : '<h2 class="sub-h">' + (en ? 'Where each ' + (d.cur === 'TWD' ? 'NT$100' : '$100') + ' of revenue goes' : (d.cur === 'TWD' ? '每新台幣 100 元' : '每 100 美元') + '營收的去向') + '</h2>' + flowHTML(d, en)
+          + note(en ? 'Figures for ' + periodLabel(c, d, true) + '.' : '期間：' + periodLabel(c, d, false)))
         + trendHTML(d, en) + bsHTML(c, d, en)
         + '<h2 class="sub-h">' + L.points + '</h2><div class="glass faq rise d1" style="padding:8px 4px">'
         + c.points[lang].map(x => '<div style="padding:14px 22px;border-top:1px solid var(--hair)"><h3 style="font-size:18px;margin:6px 0 8px">' + esc(x[0]) + '</h3><p style="margin:0 0 8px;color:var(--ink2)">' + esc(x[1]) + '</p></div>').join('') + '</div>'
