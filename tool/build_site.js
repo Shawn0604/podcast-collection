@@ -115,7 +115,8 @@ enTpl = meta(enTpl, /<meta property="og:title" content="[^"]*">/, '<meta propert
 enTpl = meta(enTpl, /<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="A free daily email from Taipei: US and Taiwan stocks, rates, chips and AI in plain English.">');
 enTpl = swap(enTpl, '<a class="logo" href="/"><img src="/icons/favicon.svg" alt="">早上五分鐘</a>', '<a class="logo" href="/en/"><img src="/icons/favicon.svg" alt="">FiveMinute Daily</a>');
 enTpl = swap(enTpl, '<a class="tab hide-s" href="/#how">訂閱方式</a>', '<a class="tab hide-s" href="/en/#how">How it works</a>');
-enTpl = swap(enTpl, '<a class="tab" href="/?archive">往期內容</a>', '<a class="tab" href="/en/issues/">Past issues</a>');
+enTpl = swap(enTpl, '<a class="tab" href="/?archive" id="navarch">往期內容</a>', '<a class="tab" href="/en/issues/" id="navarch">Past issues</a>');
+enTpl = swap(enTpl, '<a class="tab" href="/companies/" id="navco">財報分析</a>', '<a class="tab" href="/en/companies/" id="navco">Financials</a>');
 enTpl = swap(enTpl, '<a class="tab hide-s" href="/?me" id="navme">登入</a>', '<a class="tab hide-s" href="/en/?me" id="navme">Sign in</a>');
 enTpl = meta(enTpl, /<a class="lang"[^>]*>[\s\S]*?EN<\/a>/, '<a class="lang" href="/" id="navlang" hreflang="zh-Hant" lang="zh-Hant" title="中文版" aria-label="中文版">' + GLOBE + '中文</a>');
 enTpl = swap(enTpl, '<a class="btn primary small" href="/#start" id="navcta">免費訂閱</a>', '<a class="btn primary small" href="/en/#start" id="navcta">Subscribe</a>');

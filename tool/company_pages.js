@@ -1,4 +1,4 @@
-// 公司財報解析 /companies/、/companies/<slug>/（英文 /en/companies/…），由 tool/seo_pages.js 呼叫。
+// 財報分析 /companies/、/companies/<slug>/（英文 /en/companies/…），由 tool/seo_pages.js 呼叫。
 // 名單、拆分方式與白話說明：content/companies.json；SEC 申報的數字：data/latest/companies.json（tool/fetch_companies.js）；
 // 台積電、沙烏地阿美的數字在 content/companies.json 的 manual。
 // 原則：會隨季度變的數字全部從資料算出來並標明期間與來源（品質準則第 4 條）；文字說明只寫結構，不寫會過期的數字；
@@ -205,9 +205,9 @@ module.exports = function buildCompanyPages(o) {
 
   // ---------- 單一公司頁 ----------
   const T = {
-    zh: { idx: '公司財報解析', home: '早上五分鐘', structure: '營收從哪裡來', points: '看懂這家公司的三個重點', others: '其他公司', mention: n => '近期提到' + n + '的日報', related: '相關頁面',
+    zh: { idx: '財報分析', home: '早上五分鐘', structure: '營收從哪裡來', points: '看懂這家公司的三個重點', others: '其他公司', mention: n => '近期提到' + n + '的日報', related: '相關頁面',
       note: '數字取自公司最新一期財報，每季財報公布後更新；內容為一般性說明，不構成投資建議', cta: ['每天五分鐘，看懂財經新聞', '每天早上送達，完全免費'] },
-    en: { idx: 'Company financials', home: 'FiveMinute Daily', structure: 'Where the revenue comes from', points: 'Three things to know', others: 'Other companies', mention: n => 'Recent issues that mention ' + n, related: 'Related pages',
+    en: { idx: 'Financials', home: 'FiveMinute Daily', structure: 'Where the revenue comes from', points: 'Three things to know', others: 'Other companies', mention: n => 'Recent issues that mention ' + n, related: 'Related pages',
       note: 'Figures come from each company\'s latest financial report and are updated after every quarterly report. General information only, not investment advice.', cta: ['Understand the market news in five minutes a day', 'Free, in your inbox every morning.'] },
   };
   const words = (c, en) => (c.words && c.words[en ? 'en' : 'zh']) || (en ? [short(c, true)] : [short(c, false), short(c, true)]);
@@ -215,9 +215,9 @@ module.exports = function buildCompanyPages(o) {
     const en = lang === 'en', base = en ? '/en' : '', L = T[lang];
     for (const { c, d } of list) {
       const p = '/companies/' + c.slug + '/', nm = nameOf(c, en), tk = c.ticker;
-      const h1 = en ? nm + ' (' + tk + ') explained' : nm + '（' + tk + '）財報解析';
+      const h1 = en ? nm + ' (' + tk + ') explained' : nm + '（' + tk + '）財報分析';
       const title = en ? nm + ' (' + tk + ') financials explained: where the money comes from | FiveMinute Daily'
-        : nm + '（' + tk + '）財報解析：營收從哪裡來、每 100 元剩多少｜早上五分鐘';
+        : nm + '（' + tk + '）財報分析：營收從哪裡來、每 100 元剩多少｜早上五分鐘';
       const firstView = d.views[0];
       const desc = en ? 'How ' + short(c, true) + ' makes money, in plain English: revenue by ' + (firstView ? firstView.title.en.replace(/^By /, '') : 'segment') + ', profit by segment, where each dollar goes, balance sheet and cash flow, from the latest quarterly report.'
         : short(c, false) + '靠什麼賺錢？以白話解析最新一期財報：營收來源、各部門利潤、每 100 元營收的去向、資產負債與現金流，每季更新';
@@ -269,7 +269,7 @@ module.exports = function buildCompanyPages(o) {
         .map(x => '<div style="padding:14px 22px;border-top:1px solid var(--hair)"><h3 style="font-size:18px;margin:6px 0 8px">' + esc(x[0]) + '</h3><p style="margin:0 0 8px;color:var(--ink2)">' + esc(x[1]) + '</p></div>').join('') + '</div>'
       + '<p class="muted" style="font-size:13px;margin:22px 6px 0">' + T[lang].note + '</p>';
     write(lang, { path: '/companies/', both: true,
-      title: en ? 'The world\'s 10 largest companies explained: how Apple, NVIDIA and TSMC make money | FiveMinute Daily' : '全球市值前 10 大公司財報解析：蘋果、輝達、台積電靠什麼賺錢｜早上五分鐘',
+      title: en ? 'The world\'s 10 largest companies explained: how Apple, NVIDIA and TSMC make money | FiveMinute Daily' : '全球市值前 10 大公司財報分析：蘋果、輝達、台積電靠什麼賺錢｜早上五分鐘',
       desc: en ? 'How the world\'s 10 most valuable companies make money, from their latest financial reports: revenue sources, profit by business, costs, balance sheet and cash flow, in plain English.'
         : '全球市值前 10 大公司靠什麼賺錢？以白話解析最新一期財報：營收來源、各事業利潤、成本結構、資產負債與現金流，每季更新',
       html, cta: T[lang].cta, ld: [
