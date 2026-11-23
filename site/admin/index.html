@@ -287,7 +287,10 @@ async function renderToday() {
     row('bad', vWhen, '短影音', vChips + runLink);
     attn.push({ lvl: 'bad', text: '短影音' + (vFail.length ? '在 ' + vFail.map(x => x[1]).join('、') + ' 沒發出去：' + esc(P[vFail[0][0]].note.slice(0, 120)) : '工作失敗，影片可能沒做成') + runLink });
   } else if (vDone.length === SHORT.length) row('ok', vWhen, '短影音', vChips + runLink);
-  else if (run || vDone.length) row('warn', vWhen, '短影音', vChips + runLink);
+  else if (run || vDone.length) {
+    row('warn', vWhen, '短影音', vChips + runLink);
+    attn.push({ lvl: 'warn', text: '短影音' + (vDone.length ? '只有 ' + vDone.map(x => x[1]).join('、') + ' 有貼文紀錄' : '工作完成了，但沒有任何平台的貼文紀錄') + '，打開記錄確認' + runLink });
+  }
   else if (issueOk && now >= 10.5) {
     row('warn', '出刊後', '短影音', '今天沒有製作紀錄' + (jobs.ready ? '' : '（讀不到 GitHub）'));
     attn.push({ lvl: 'warn', text: '今天沒有短影音：routine 可能沒推上稿子（short.json），或影片工作沒有啟動' });
@@ -483,7 +486,7 @@ async function renderLog() {
       return '<tr><td>' + md(d) + (t.errors.length ? ' <span class="tag unsubscribed" title="' + esc(t.errors.join('\n')) + '">' + t.errors.length + ' 錯誤</span>' : '') + '</td><td class="num">' + t.sent + '</td><td class="num">' + t.line + '</td>'
         + SOCIAL.map(x => dot(p[x[0]], x[1])).join('') + SHORT.map(x => dot(p[x[0]], '短影音 ' + x[1])).join('')
         + '<td class="num">' + (r ? r.up + '／' + r.down : '—') + '</td></tr>';
-    }).join('') + '</table></div><p class="note" style="margin:8px 0 0">Email、LINE 是當天所有正式寄送的合計（含各時段、補寄、單獨重寄）・社群紀錄從 11/18 開始，短影音從 11/22 開始</p></div>';
+    }).join('') + '</table></div><p class="note" style="margin:8px 0 0">Email、LINE 是當天所有正式寄送的合計（含各時段、補寄、單獨重寄）・社群紀錄從 11/18 開始，短影音從 11/23 開始（之前影片有發，但紀錄寫不進去）</p></div>';
   const q = o.lineQuota, gmail = o.runs.filter(r => r.date === o.today).reduce((n, r) => n + (Number(r.sent) || 0), 0);
   const meter = (used, limit) => { const p = limit ? Math.min(100, Math.round(used / limit * 100)) : 0; return '<div class="meter ' + (p >= 90 ? 'hot' : p >= 70 ? 'warm' : '') + '"><i style="width:' + p + '%"></i></div>'; };
   const lineReaders = o.byChannel.line + o.byChannel.both, perMonth = lineReaders * 30;

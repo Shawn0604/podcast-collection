@@ -27,7 +27,7 @@ const fakeSheet = vals => ({
   getLastColumn: () => Math.max(1, ...vals.map(r => r.length)),
   deleteRow: i => vals.splice(i - 1, 1),
 });
-const NAMED = ['評分', '想追', '後台紀錄', '菜單紀錄', '寄送紀錄', '寄送明細'];
+const NAMED = ['評分', '想追', '後台紀錄', '菜單紀錄', '寄送紀錄', '寄送明細', '社群紀錄'];
 const parent = {
   getSheetByName: n => named[n] || null,
   insertSheet: n => NAMED.includes(n) ? (named[n] = fakeSheet([])) : ({ appendRow() {} }),
@@ -311,3 +311,12 @@ assert.strictEqual(post({ api: 'adminAction', key: 'k', id: s3.id, act: 'delete'
 assert.ok(!named['寄送明細'].vals.some(v => v[2] === s3.id), 'delete wipes the delivery log');
 assert.ok(named['寄送明細'].vals.some(v => v[2] === s4.id), 'other readers stay');
 console.log('all delivery log tests passed');
+
+// 社群紀錄：每天的圖文和短影音（2026-11-23 以前短影音的 platform 被擋下，紀錄寫不進去）
+for (const pf of ['threads', 'threads-video', 'facebook-video', 'instagram-reels', 'telegram-zh-video'])
+  assert.strictEqual(post({ api: 'socialLog', key: 'k', date: '2026-11-23', platform: pf, status: 'posted', source: 'short' }).ok, true, 'socialLog accepts ' + pf);
+assert.strictEqual(post({ api: 'socialLog', key: 'k', date: '2026-11-23', platform: 'tiktok', status: 'posted' }).ok, false, 'unknown platform is rejected');
+assert.strictEqual(post({ api: 'socialLog', key: 'bad', date: '2026-11-23', platform: 'threads', status: 'posted' }).ok, false, 'socialLog needs key');
+const sd = post({ api: 'adminOverview', key: 'k' }).social.days.find(d => d.date.replace(/^'/, '') === '2026-11-23'); // 真的試算表讀回來會去掉日期前面的 '，假的不會
+assert.ok(sd && sd.p['threads-video'] && sd.p['telegram-zh-video'].ok, 'overview shows short video posts');
+console.log('all social log tests passed');

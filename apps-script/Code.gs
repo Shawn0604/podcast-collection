@@ -923,8 +923,9 @@ function adminDeliveries(id) {
   });
   return Object.keys(days).sort().reverse().map(d => days[d]);
 }
-// tool/social_log.js：每個社群平台貼完（或貼不出去）寫一筆；Threads 每週更新權杖也寫（platform threads-token）
-const SOCIAL_PLATFORMS = ['telegram-zh', 'telegram-en', 'threads', 'facebook', 'instagram', 'threads-token'];
+// tool/social_log.js：每個社群平台貼完（或貼不出去）寫一筆；Threads 每週更新權杖也寫（platform threads-token）；
+// 短影音（tool/short_post.js）用 threads-video、facebook-video、instagram-reels、telegram-zh-video
+const SOCIAL_PLATFORMS = ['telegram-zh', 'telegram-en', 'threads', 'facebook', 'instagram', 'threads-token', 'threads-video', 'facebook-video', 'instagram-reels', 'telegram-zh-video'];
 const SOCIAL_STATUS = ['posted', 'skipped', 'text', 'failed'];
 function socialLog(p) {
   const date = String(p.date || ''), platform = String(p.platform || ''), status = String(p.status || '');
