@@ -6,8 +6,8 @@ https://fiveminute.today/admin/ ，只有管理者進得去。每天早上打開
 
 | 檔案 | 做什麼 |
 |---|---|
-| [site/admin/index.html](../site/admin/index.html) | 畫面（「今天」「訂閱者」「回饋」「菜單」四頁） |
-| [functions/admin/api/[[path]].js](../functions/admin/api/%5B%5Bpath%5D%5D.js) | 後台 API（Cloudflare Pages Function）：驗證身分、轉給 Apps Script、讀 LINE 用量、觸發 GitHub 寄信 |
+| [site/admin/index.html](../site/admin/index.html) | 畫面（「今天」「訂閱者」「成長」「回饋」「菜單」「紀錄」六頁） |
+| [functions/admin/api/[[path]].js](../functions/admin/api/%5B%5Bpath%5D%5D.js) | 後台 API（Cloudflare Pages Function）：驗證身分、轉給 Apps Script、讀 LINE 用量、觸發 GitHub 寄信、讀各自動工作最近的執行結果 |
 | [apps-script/Code.gs](../apps-script/Code.gs) | `adminOverview`、`adminList`、`adminDetail`、`adminAction`、`adminFeedback`、`adminMenu`、`adminLog`、`runLog`、`socialLog` |
 | [tool/send_mail.js](../tool/send_mail.js) | 每次寄完呼叫 `runLog`，寫進試算表「寄送紀錄」 |
 | [tool/social_log.js](../tool/social_log.js) | 每個社群平台貼完呼叫 `socialLog`，寫進試算表「社群紀錄」 |
@@ -31,19 +31,37 @@ flowchart LR
 
 ### 今天
 
+一打開先回答「今天正常嗎」。成長數字在〈成長〉，過去各期在〈紀錄〉（2026-11-23 改版：原本的四個燈號只看最新一次寄送，同一天重跑一次空的就會顯示「寄出 0 封」；補寄人數也把歐美時段、還沒到時間的讀者算進去）。
+
 | 區塊 | 內容 | 資料 |
 |---|---|---|
-| 錯誤（有才出現） | 今天正式寄送的錯誤清單 | 寄送紀錄 |
-| 寄信 | 「寄測試信給我」「補寄今天沒收到的人」按鈕，和最近 5 次 mail.yml 工作（狀態、怎麼觸發的、記錄連結）。見下面〈寄信按鈕〉 | GitHub Actions |
-| 四個燈號 | **今天這期**有沒有產生、**寄信**寄出幾封與時間、**LINE** 推了幾則、**錯誤**數與個人版存檔失敗數 | `/latest.json`、寄送紀錄 |
-| 社群發文 | 最近 7 期 × Telegram 中文、Telegram 英文、Threads、Facebook、Instagram：✓ 已貼、✓ 純文字（圖片失敗改發文字）、✗ 沒貼出（下面寫原因）、「–」沒有紀錄。最下面是 Threads 權杖上次每週更新的結果。見下面〈社群紀錄〉 | 社群紀錄 |
-| LINE 本月推播 | 已用／上限（直接問 LINE），並算出「依目前 LINE 讀者數每月大約要幾則」，超過上限標紅 | LINE API |
+| 結論 | 一行：**N 件事要處理**（紅）、**今天正常，有 N 件事留意**（橘）或**今天一切正常**（綠），下面列出每一件。會列的事見下表 | 下面各區塊 |
+| 今天的流程 | 台北時間，一步一列：中文版出刊（08:00）→ 寄信・亞洲 → 社群圖文（5 個平台各一個標籤）→ 短影音（影片工作＋4 個平台）→ 英文版出刊（09:20）→ 寄信・歐洲（當地 7 點，台北約 15:00，英國夏令時間 14:00）→ 寄信・美洲（台北約 20:00，美國夏令時間 19:00）。每列 ✓ 完成、! 留意、✗ 有問題、… 還沒到、– 不用做（例如那個時段沒有讀者） | `/latest.json`、`/en/latest.json`、寄送紀錄、社群紀錄、`waves`、GitHub `short.yml` |
+| 數字 | 有效訂閱（7 天加入／退訂）、收信管道（Email・LINE・兩個都收）、最近一期評分 | 訂閱者、評分 |
+| 自動排程 | 每個自動工作：什麼時候跑、做什麼、最近一次結果與記錄連結。寫日報（routine）、寄信・亞洲與社群圖文（mail.yml）、短影音（short.yml）、寄信・歐洲與美洲（Apps Script waveTick）、市場資料更新（data.yml）、Threads 權杖更新（threads.yml，附權杖狀態）、文件檢查（docs.yml）、網站部署（site.yml） | GitHub Actions、社群紀錄 |
+| 寄信工具 | 「寄測試信給我」（可選最近 14 期），和最近 5 次 mail.yml 工作。**補寄按鈕只在需要時出現**：今天這期已出刊、台北 09:45 以後、亞洲時段還有人今天沒收到。見下面〈寄信按鈕〉 | GitHub Actions、`waves.asia` |
+
+寄信數字：同一天的正式寄送（`live`、`live-europe`、`live-americas`、`resend`）加起來算，空跑（0 封）不影響結果。「亞洲」只算 `live`。
+
+結論列出的事：
+
+| 等級 | 什麼時候 |
+|---|---|
+| 要處理 | 09:00 還沒有今天這期；寄信有錯誤；09:45 以後亞洲時段還有人沒收到；歐洲／美洲當地 10 點還有人沒收到；社群或短影音有平台沒貼出；短影音工作失敗；09:30 還沒有英文版；Threads 權杖更新失敗；data／threads／docs／site 最近一次執行失敗 |
+| 留意 | 今天這期只有 1 則新聞（週日除外）；10:00 以後還有社群平台沒紀錄；10:30 以後沒有短影音工作；個人版存檔失敗；有人超過一天沒按確認信；LINE 推播快到或會超過上限 |
+
+### 成長
+
+有效訂閱、最近 7 天加入／退訂、收信管道、超過一天沒按確認信；最近 30 天每天加入（綠）與退訂（紅）；**訂閱來源**（來源、全部、有效、最近 30 天，不含等待確認中的；2026-11-23 以前算好了卻沒顯示）；最近幾期評分。
+
+### 紀錄
+
+| 區塊 | 內容 | 資料 |
+|---|---|---|
+| 每一期 | 最近 14 期一期一列：Email、LINE（當天所有正式寄送的合計）、社群圖文 5 個平台、短影音 4 個平台（✓ 已貼、✗ 沒貼出、– 沒有紀錄，滑鼠移上去看原因）、👍／👎。手機上左右捲動時「期數」留在左邊 | 寄送紀錄（最近 80 筆）、社群紀錄（最近 14 期）、評分 |
+| 寄送紀錄 | 時間、期數、模式（正式、正式・歐洲、正式・美洲、單獨重寄、測試）、應寄、寄出、LINE、錯誤。預設不顯示空跑（應寄、寄出、LINE 都是 0），勾選才顯示 | 寄送紀錄 |
+| LINE 本月推播 | 已用／上限（直接問 LINE），並算出「依目前 LINE 讀者數每月大約要幾則」（每天出刊，× 30），超過上限標紅 | LINE API |
 | Gmail 今天寄出 | 今天每日報＋測試信的封數／約 500 | 寄送紀錄 |
-| 數字 | 有效訂閱、只用 Email・只用 LINE・兩者、最近 7 天加入／退訂、今天已寄（Email） | 訂閱者 |
-| 待確認提醒 | 按了訂閱、超過一天還沒按確認信的人數（信可能進了垃圾郵件） | 訂閱者 |
-| 最近 30 天 | 每天加入（綠）與退訂（紅） | 訂閱者的 created／updated |
-| 寄送紀錄 | 最近 15 次：時間、期數、正式／測試、應寄、寄出、LINE、錯誤 | 寄送紀錄 |
-| 最近幾期評分 | 每期 👍、👎、留言數 | 評分 |
 
 ### 訂閱者
 
@@ -161,12 +179,13 @@ flowchart LR
 - mail Action 正式寄送時，Telegram 兩個頻道、Threads、Facebook、Instagram 各寫一筆（測試模式不寫）
 - 手動補貼（Actions 的 threads、telegram、facebook）也寫，`note` 是「手動補貼」
 - threads Action 每週二更新權杖寫一筆，`platform` 是 `threads-token`
+- short Action（短影音）每個平台寫一筆，`platform` 是 `threads-video`、`facebook-video`、`instagram-reels`、`telegram-zh-video`，`source` 是 `short`
 
 | 欄位 | 內容 |
 |---|---|
 | `time` | 寫入時間 |
 | `date` | 期數 |
-| `platform` | `telegram-zh`、`telegram-en`、`threads`、`facebook`、`instagram`、`threads-token` |
+| `platform` | `telegram-zh`、`telegram-en`、`threads`、`facebook`、`instagram`、`threads-token`；短影音 `threads-video`、`facebook-video`、`instagram-reels`、`telegram-zh-video` |
 | `status` | `posted`、`skipped`（之前已貼過，也算成功）、`text`（改發純文字）、`failed` |
 | `note` | 失敗原因或備註 |
 | `source` | 哪個 Action 寫的 |

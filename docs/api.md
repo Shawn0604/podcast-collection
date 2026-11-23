@@ -401,7 +401,7 @@ Email 訂閱者傳「綁定 xxxxxxxx」：把 LINE 接到他的訂閱上。
 **後台用的**（由 [後台 API](#後台-apiadminapi) 轉呼叫，讀者一律用閱讀碼代表，不回傳 token）：
 
 #### `adminOverview`
-不用參數。回應：`{ ok, today, sources: [ { source, total, active, new30 } ], active, byChannel: { email, line, both }, new7, left7, pendingStuck, sentToday, days: [ { date, joined, left } ], runs, ratings }`。`sources` 是訂閱來源統計（不含等待確認中的；`source` 空字串＝沒有紀錄）。
+不用參數。回應：`{ ok, today, sources: [ { source, total, active, new30 } ], active, byChannel: { email, line, both }, new7, left7, pendingStuck, sentToday, days: [ { date, joined, left } ], runs, ratings, social, waves }`。`sources` 是訂閱來源統計（不含等待確認中的；`source` 空字串＝沒有紀錄）。`runs` 是寄送紀錄最近 80 筆（`{ time, date, mode, total, sent, line, personalFail, errors }`）。`social` 是社群紀錄最近 14 期（`{ days: [ { date, p: { 平台: { status, ok, time, note } } } ], token }`）。`waves` 是每個寄送時段的有效讀者數與今天已寄幾位：`{ asia: { active, sent }, europe: { active, sent, dispatched }, americas: { active, sent, dispatched } }`，`dispatched` 是 waveTick 今天觸發的時間（ISO）、`none`（那個時段沒有讀者）或空字串（還沒觸發）。
 
 #### `adminList`
 不用參數。回應：`{ ok, subscribers: [ … ] }`，新訂閱的在前。
@@ -488,12 +488,13 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 
 | 方法與路徑 | 參數 | 轉呼叫 | 回應 |
 |---|---|---|---|
-| `GET /admin/api/overview` | 無 | `adminOverview`，加上 LINE 用量與最新一期 | 同 `adminOverview`，多 `who`、`lineQuota`、`latest` |
+| `GET /admin/api/overview` | 無 | `adminOverview`，加上 LINE 用量、最新一期、最新英文版 | 同 `adminOverview`，多 `who`、`lineQuota`、`latest: { date, subject, items }`、`en: { date, subject }`（讀不到是 `null`） |
 | `GET /admin/api/subscribers` | 無 | `adminList` | `{ ok, subscribers }` |
 | `GET /admin/api/subscriber?id=<閱讀碼>` | `id` | `adminDetail` | `{ ok, sub, ratings, wishes, referrals, deliveries, brevo }`；`brevo` 是 `{ byDate: { 日期: { delivered?, problem?, deferred? } } }`、`{ error }`，或沒有 Email／沒設 `BREVO_API_KEY` 時是 `null`（只看主旨以 📬 開頭的日報，不回傳開信與點擊） |
 | `GET /admin/api/feedback` | 無 | `adminFeedback` | `{ ok, ratings, wishes }` |
 | `GET /admin/api/menu` | 無 | `adminMenu` | `{ ok, today, active, counts, history }` |
 | `GET /admin/api/runs` | 無 | GitHub：最近 8 次 `mail.yml` | `{ ok, ready, runs: [ { id, event, status, conclusion, created, url, title } ] }` |
+| `GET /admin/api/jobs` | 無 | GitHub：`mail.yml`、`short.yml`、`data.yml`、`threads.yml`、`docs.yml`、`site.yml` 各最近 5 次（同一個 `MAIL_DISPATCH_TOKEN`，只讀） | `{ ok, ready, jobs: { 檔名: [ { id, event, status, conclusion, created, url, title } ] 或 { error } } }`；沒設權杖時 `ready: false`、`jobs: {}` |
 | `POST /admin/api/action` | `{ id, act }`，`act` 是 `link`／`stop`／`resume`／`delete` | `adminAction` | `{ ok, msg }` |
 | `POST /admin/api/mail` | `{ mode: "test" \| "live" \| "resend", issue?, id?, confirm? }` | 先 `adminLog`，再觸發 `mail.yml` | `{ ok, msg }` |
 

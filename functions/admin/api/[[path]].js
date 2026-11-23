@@ -95,6 +95,20 @@ async function mailRuns(env) {
   const j = await r.json();
   return { ok: true, ready: true, runs: (j.workflow_runs || []).map(x => ({ id: x.id, event: x.event, status: x.status, conclusion: x.conclusion, created: x.created_at, url: x.html_url, title: x.display_title })) };
 }
+// 後台「今天」的排程卡：每個自動工作最近幾次的結果（同一個權杖，只讀 Actions）
+const JOBS = ['mail.yml', 'short.yml', 'data.yml', 'threads.yml', 'docs.yml', 'site.yml'];
+async function jobRuns(env) {
+  if (!env.MAIL_DISPATCH_TOKEN) return { ok: true, ready: false, jobs: {} };
+  const jobs = {};
+  await Promise.all(JOBS.map(async f => {
+    try {
+      const r = await gh(env, '/actions/workflows/' + f + '/runs?per_page=5');
+      jobs[f] = r.ok ? ((await r.json()).workflow_runs || []).map(x => ({ id: x.id, event: x.event, status: x.status, conclusion: x.conclusion, created: x.created_at, url: x.html_url, title: x.display_title }))
+        : { error: 'GitHub ' + r.status };
+    } catch (e) { jobs[f] = { error: 'GitHub 連不上' }; }
+  }));
+  return { ok: true, ready: true, jobs };
+}
 // b = { mode: 'test' | 'live', issue?, confirm? }
 // test：只寄給 ADMIN，可以選任何一期。live：只能寄今天這期（send_mail.js 也會擋），只寄給今天還沒收到的人，要輸入「補寄」
 async function dispatchMail(env, who, b) {
@@ -139,12 +153,10 @@ export async function onRequest({ request, env, params }) {
   const url = new URL(request.url);
   if (request.method === 'GET') {
     if (path === 'overview') {
-      const [o, quota, latest] = await Promise.all([
-        app(env, { api: 'adminOverview' }),
-        lineQuota(env),
-        fetch(url.origin + '/latest.json', { cf: { cacheTtl: 0 } }).then(r => r.ok ? r.json() : null).catch(() => null),
-      ]);
-      return json({ ...o, who, lineQuota: quota, latest: latest ? { date: latest.date, subject: latest.subject, items: latest.items } : null });
+      const pub = f => fetch(url.origin + f, { cf: { cacheTtl: 0 } }).then(r => r.ok ? r.json() : null).catch(() => null);
+      const [o, quota, latest, en] = await Promise.all([app(env, { api: 'adminOverview' }), lineQuota(env), pub('/latest.json'), pub('/en/latest.json')]);
+      return json({ ...o, who, lineQuota: quota, latest: latest ? { date: latest.date, subject: latest.subject, items: latest.items } : null,
+        en: en ? { date: en.date, subject: en.subject } : null });
     }
     if (path === 'subscribers') return json(await app(env, { api: 'adminList' }));
     if (path === 'subscriber') {
@@ -155,6 +167,7 @@ export async function onRequest({ request, env, params }) {
     if (path === 'feedback') return json(await app(env, { api: 'adminFeedback' }));
     if (path === 'menu') return json(await app(env, { api: 'adminMenu' }));
     if (path === 'runs') return json(await mailRuns(env));
+    if (path === 'jobs') return json(await jobRuns(env));
     return json({ ok: false, msg: 'not found' }, 404);
   }
   if (request.method === 'POST' && (path === 'action' || path === 'mail')) {

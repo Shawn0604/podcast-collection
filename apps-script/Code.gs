@@ -935,7 +935,7 @@ function socialLog(p) {
 }
 // 後台「社群發文」卡片：最近 7 期，每期每個平台一格。同一期貼出過（posted／skipped／text）就算成功，
 // 之後的重跑失敗（例如 09:30 備援時權杖剛好失效）只放進 note，不蓋掉成功；從沒成功過才顯示最後一次的失敗。
-function socialSummary(rows) {
+function socialSummary(rows, n) {
   const by = {}, token = [];
   rows.forEach(v => {
     const time = v[0] instanceof Date ? Utilities.formatDate(v[0], TZ, 'MM/dd HH:mm') : String(v[0]);
@@ -946,7 +946,7 @@ function socialSummary(rows) {
     if (!cur || ok || !cur.ok) d[platform] = { status, ok, time, note };
     else cur.note = '之後重跑失敗：' + note;
   });
-  return { days: Object.keys(by).sort().reverse().slice(0, 7).map(date => ({ date, p: by[date] })), token: token.slice(-1)[0] || null };
+  return { days: Object.keys(by).sort().reverse().slice(0, n || 7).map(date => ({ date, p: by[date] })), token: token.slice(-1)[0] || null };
 }
 function audit(who, act, target, note) {
   logSheet(AUDIT, ['time', 'who', 'action', 'target', 'note']).appendRow([new Date(), String(who || ''), act, target, note || '']);
@@ -977,7 +977,7 @@ function adminOverview() {
   const runs = (() => {
     const ss = sheet().getParent().getSheetByName(RUNLOG);
     if (!ss || ss.getLastRow() < 2) return [];
-    const n = Math.min(15, ss.getLastRow() - 1);
+    const n = Math.min(80, ss.getLastRow() - 1);
     return ss.getRange(ss.getLastRow() - n + 1, 1, n, 8).getValues().reverse().map(v => ({
       time: v[0] instanceof Date ? Utilities.formatDate(v[0], TZ, 'yyyy-MM-dd HH:mm') : String(v[0]), date: cellDate(v[1]), mode: v[2],
       total: v[3], sent: v[4], line: v[5], personalFail: v[6], errors: String(v[7] || '') }));
@@ -997,8 +997,8 @@ function adminOverview() {
   const social = (() => {
     const ss = sheet().getParent().getSheetByName(SOCIAL);
     if (!ss || ss.getLastRow() < 2) return { days: [], token: null };
-    const n = Math.min(300, ss.getLastRow() - 1);
-    return socialSummary(ss.getRange(ss.getLastRow() - n + 1, 1, n, 6).getValues());
+    const n = Math.min(600, ss.getLastRow() - 1);
+    return socialSummary(ss.getRange(ss.getLastRow() - n + 1, 1, n, 6).getValues(), 14);
   })();
   // 訂閱來源（docs/growth.md）：還在等確認信的不算；空白＝2026-11-16 以前訂閱的
   const src = {};
@@ -1007,7 +1007,11 @@ function adminOverview() {
     x.total++; if (r.status === 'active') x.active++; if (dayOf(r.created) >= ago(29)) x.new30++;
   });
   const sources = Object.keys(src).map(k => src[k]).sort((a, b) => b.total - a.total || a.source.localeCompare(b.source));
-  return { ok: true, today, sources,
+  // 每個寄送時段的有效讀者數、今天已寄幾位；歐洲、美洲另外附 waveTick 今天觸發的時間（空白＝還沒觸發）
+  const waves = {}; WAVES.forEach(w => waves[w] = { active: 0, sent: 0 });
+  act.forEach(r => { const x = waves[waveOfRow(r)]; x.active++; if (r.last_sent && cellDate(r.last_sent) === today) x.sent++; });
+  ['europe', 'americas'].forEach(w => waves[w].dispatched = props().getProperty('wave_' + w + '_' + today) || '');
+  return { ok: true, today, sources, waves,
     active: act.length, byChannel: { email: by.email || 0, line: by.line || 0, both: by.both || 0 },
     new7: all.filter(r => r.status !== 'pending' && dayOf(r.created) >= ago(6)).length,
     left7: all.filter(r => r.status === 'unsubscribed' && dayOf(r.updated) >= ago(6)).length,
