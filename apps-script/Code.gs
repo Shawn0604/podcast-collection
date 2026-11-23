@@ -1012,8 +1012,13 @@ function adminOverview() {
   });
   const sources = Object.keys(src).map(k => src[k]).sort((a, b) => b.total - a.total || a.source.localeCompare(b.source));
   // 每個寄送時段的有效讀者數、今天已寄幾位；歐洲、美洲另外附 waveTick 今天觸發的時間（空白＝還沒觸發）
-  const waves = {}; WAVES.forEach(w => waves[w] = { active: 0, sent: 0 });
-  act.forEach(r => { const x = waves[waveOfRow(r)]; x.active++; if (r.last_sent && cellDate(r.last_sent) === today) x.sent++; });
+  // unsent：今天還沒收到的讀者（後台「今天」點開寄信那一項時列出來，最多 30 位）
+  const waves = {}; WAVES.forEach(w => waves[w] = { active: 0, sent: 0, unsent: [] });
+  act.forEach(r => {
+    const x = waves[waveOfRow(r)]; x.active++;
+    if (r.last_sent && cellDate(r.last_sent) === today) x.sent++;
+    else if (x.unsent.length < 30) x.unsent.push({ id: viewId(r.token), name: isLineOnly(r) ? (String(r.line_name || '') || 'LINE 讀者') : String(r.email) });
+  });
   ['europe', 'americas'].forEach(w => waves[w].dispatched = props().getProperty('wave_' + w + '_' + today) || '');
   return { ok: true, today, sources, waves,
     active: act.length, byChannel: { email: by.email || 0, line: by.line || 0, both: by.both || 0 },

@@ -309,6 +309,8 @@ assert.ok(pick('').total >= 1, 'older rows show as blank source');
 assert.ok(ov.waves && ['asia', 'europe', 'americas'].every(w => ov.waves[w].active >= 0 && ov.waves[w].sent <= ov.waves[w].active), 'overview has per-wave counts');
 assert.strictEqual(ov.waves.asia.active + ov.waves.europe.active + ov.waves.americas.active, ov.active, 'waves add up to active');
 assert.ok('dispatched' in ov.waves.europe && !('dispatched' in ov.waves.asia), 'only europe/americas carry dispatch time');
+assert.ok(['asia', 'europe', 'americas'].every(w => Array.isArray(ov.waves[w].unsent) && ov.waves[w].unsent.length === Math.min(30, ov.waves[w].active - ov.waves[w].sent)), 'unsent lists the readers still waiting');
+assert.ok(ov.waves.asia.unsent.every(u => /^[0-9a-f]{16}$/.test(u.id) && u.name), 'unsent readers carry id and name');
 const s4 = post({ api: 'adminList', key: 'k' }).subscribers.find(x => x.email === 'src4@example.com');
 assert.strictEqual(s4.source, 'google:learn', 'list shows source');
 assert.strictEqual(post({ api: 'adminDetail', key: 'k', id: s4.id }).sub.source, 'google:learn', 'detail shows source');
