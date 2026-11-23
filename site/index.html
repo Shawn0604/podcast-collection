@@ -423,10 +423,11 @@
   @keyframes pulse { 50% { opacity:.25; } }
   .hero .btn.on-dark { background:rgba(255,255,255,.08); color:#fff; border:1px solid rgba(255,255,255,.22); }
 
-  /* 頁尾：三欄分組（日報、財經工具、關於），底下一列是外觀切換與免責說明；手機上兩欄。內容寬度、左右留白和頁面上的卡片一致 */
-  footer { margin:56px 0 0; padding:40px 23px 44px; border-radius:36px 36px 0 0; font-size:13px; }
+  /* 頁尾：三欄分組（日報、財經工具、關於），底下一列是外觀切換與免責說明；手機上兩欄。左右留白和首頁最上面的深綠區塊（.hero）一致：桌機 56px、900px 以下 28px、360px 以下 22px */
+  footer { margin:56px 0 0; padding:48px 56px 44px; border-radius:36px 36px 0 0; font-size:13px; }
   footer .fin { width:100%; }
-  @media (max-width:560px) { footer { padding:36px 22px 40px; } }
+  @media (max-width:900px) { footer { padding:40px 28px 40px; } }
+  @media (max-width:360px) { footer { padding:36px 22px 40px; } }
   /* 有浮動按鈕列（.dock，首頁與設定頁）時，頁尾底部多留空間，按鈕列才不會蓋住文字 */
   body:has(.dock) footer { padding-bottom:112px; }
   footer .mark { width:30px; height:auto; display:block; margin:0 0 22px; }
@@ -436,6 +437,7 @@
   footer .fcols a:hover { color:rgba(255,255,255,.7); }
   @media (max-width:560px) { footer .fcols { grid-template-columns:1fr 1fr; gap:22px 16px; } footer .fcols .ftools { grid-column:1 / -1; order:3; columns:2; column-gap:16px; } footer .fcols .ftools h4 { column-span:all; } footer .fcols a { padding:4px 0; } }
   @media (max-width:350px) { footer .fcols .ftools { columns:1; } }
+  @media (max-width:400px) { html[lang="en"] footer .fcols .ftools { columns:1; } }
   footer .fbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px 24px; margin-top:26px; padding-top:20px; border-top:1px solid rgba(255,255,255,.12); }
   footer .fbar p { margin:0; color:rgba(255,255,255,.55); line-height:1.6; }
   footer .theme { display:inline-flex; align-items:center; gap:2px; padding:3px; border-radius:999px; background:rgba(255,255,255,.08); }
