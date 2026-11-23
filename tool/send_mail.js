@@ -10,6 +10,8 @@
 //   SCHEDULED   1＝備援排程觸發：今天的檔案不存在時寄失敗通知（每天都出刊）
 //   TEST_LANG   en＝測試模式寄英文版給 ADMIN（要有 ISSUE/en/sections.json）
 //   WAVE        寄哪個時段的讀者：asia（預設，routine 推上來就寄）、europe、americas（Apps Script 在當地早上 7 點觸發）
+//   ONLY        live 模式只寄給這一位讀者（閱讀碼 viewId，16 碼小寫十六進位；後台「重寄今天這期給他」）：
+//               不看時段、今天已收到也再寄一次；不貼 Telegram／Threads／Facebook／Instagram。找不到這位就什麼都不寄
 //
 // 英文版（issues/DATE/en/sections.json，routine 推完中文版後才翻好推上來）：
 // - 試算表 lang 欄是 en 的讀者收英文版（Email、LINE 都是；他們在 /en/ 訂閱或在 LINE 傳 English；見 docs/english.md）；英文版還沒推上來就先跳過（不標已寄），英文版一推上來會再觸發這支程式寄給他們。
@@ -37,6 +39,8 @@ const SENT_BATCH = 20;
 const env = process.env;
 const MODE = env.MODE === 'live' ? 'live' : 'test';
 const WAVE = ['europe', 'americas'].indexOf(env.WAVE) >= 0 ? env.WAVE : 'asia';
+const ONLY = /^[0-9a-f]{16}$/.test(env.ONLY || '') ? env.ONLY : '';
+if (env.ONLY && !ONLY) throw new Error('ONLY 格式不對（要 16 碼閱讀碼）：' + env.ONLY);
 const waveOf = r => ['europe', 'americas'].indexOf(r.wave) >= 0 ? r.wave : 'asia';
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
 const weekday = d => new Date(d + 'T12:00:00Z').getUTCDay(); // 0＝週日 … 6＝週六
@@ -414,15 +418,21 @@ async function main() {
   if (j.date !== d) return fail(d, file + ' 的日期是 ' + j.date + '，不是今天，沒有寄。');
   // 先貼 Telegram：不需要訂閱者名單，名單讀不到也照貼。中文頻道貼中文版；英文版還沒推上來就等下一次（英文版一推上來會再跑）
   // Telegram 頻道是公開的、大家同一份：只在亞洲時段那次貼
-  const tgErr = WAVE === 'asia' ? await telegramPost(j, true, 'zh') : null;
-  const tgEnErr = WAVE !== 'asia' ? null : jEn ? await telegramPost(jEn, true, 'en') : (console.log('英文版還沒推上來，Telegram 英文頻道等英文版'), null);
+  // 單獨重寄（ONLY）：社群一律不貼
+  const social = WAVE === 'asia' && !ONLY;
+  const tgErr = social ? await telegramPost(j, true, 'zh') : null;
+  const tgEnErr = !social ? null : jEn ? await telegramPost(jEn, true, 'en') : (console.log('英文版還沒推上來，Telegram 英文頻道等英文版'), null);
   const subs = (await api({ api: 'subscribers' })).subscribers;
-  const todo = subs.filter(r => r.last_sent !== j.date && waveOf(r) === WAVE);
-  console.log('時段 ' + WAVE + '：訂閱者 ' + subs.length + ' 人，這個時段今天還沒寄的 ' + todo.length + ' 人');
+  const todo = ONLY ? subs.filter(r => r.token && viewId(r.token) === ONLY)
+    : subs.filter(r => r.last_sent !== j.date && waveOf(r) === WAVE);
+  if (ONLY) {
+    console.log('單獨重寄給閱讀碼 ' + ONLY + '：' + (todo.length ? '找到這位有效訂閱者' : '找不到（不是有效訂閱者），不寄'));
+    if (!todo.length) return fail(d, '單獨重寄：閱讀碼 ' + ONLY + ' 不是有效訂閱者，沒有寄。');
+  } else console.log('時段 ' + WAVE + '：訂閱者 ' + subs.length + ' 人，這個時段今天還沒寄的 ' + todo.length + ' 人');
 
   const errors = [tgErr, tgEnErr, enErr].filter(Boolean);
   // 三件事沒有照標準格式解析出來：貼文照發（用備援），只寫進通知（使用者 2026-11-19：無論如何都要有發文）
-  if (WAVE === 'asia') {
+  if (social) {
     const nz = tkm.takeawaysNote(j), ne = jEn ? tkm.takeawaysNote(jEn) : '';
     if (nz) errors.push('中文版三件事：' + nz + '（貼文照發）');
     if (ne) errors.push('英文版三件事：' + ne + '（貼文照發）');
@@ -480,18 +490,18 @@ async function main() {
   if (waitingEn) {
     console.log('英文讀者 ' + waitingEn + ' 位等英文版');
     // 備援排程（台北 09:30 以後）英文版還沒來：通知 ADMIN
-    if (env.SCHEDULED === '1' || WAVE !== 'asia') errors.push('英文版 ' + enFile + ' 還沒推上來，' + waitingEn + ' 位英文讀者還沒收到（routine 推完中文版後要翻英文）');
+    if (env.SCHEDULED === '1' || WAVE !== 'asia' || ONLY) errors.push('英文版 ' + enFile + ' 還沒推上來，' + waitingEn + ' 位英文讀者還沒收到（routine 推完中文版後要翻英文）');
   }
   // Threads、Facebook 粉專：公開的、大家同一份，只在亞洲時段那次貼。放在寄信之後：
   // 圖卡（/issues/日期/social.png）要等網站部署好才有，最多等 6 分鐘；等不到就發純文字貼文
-  if (WAVE === 'asia') {
+  if (social) {
     let image = '';
     try { if (require('./threads').loadToken(env) || require('./facebook').loadPage(env)) image = await require('./threads').socialImage(j.date, 24, 15000); } catch (e) { /* 沒有圖就發純文字 */ }
     console.log(image ? '社群圖卡：' + image : '沒有社群圖卡，發純文字貼文');
     for (const e of [await threadsPost(j, image), await facebookPost(j, image), await instagramPost(j)]) if (e) errors.push(e);
   }
   console.log('寄出 ' + sent + ' 封，LINE ' + lineSent + ' 則');
-  await runLog({ date: j.date, mode: 'live' + (WAVE === 'asia' ? '' : '-' + WAVE), total: todo.length, sent, line: lineSent, personalFail, errors });
+  await runLog({ date: j.date, mode: ONLY ? 'resend' : 'live' + (WAVE === 'asia' ? '' : '-' + WAVE), total: todo.length, sent, line: lineSent, personalFail, errors });
   if (errors.length) await fail(d, '寄出 ' + sent + ' 封，有 ' + errors.length + ' 個問題：\n' + errors.join('\n'));
 }
 

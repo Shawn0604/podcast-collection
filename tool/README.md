@@ -8,7 +8,7 @@
 
 | 程式 | 誰執行 | 做什麼 |
 |---|---|---|
-| [send_mail.js](send_mail.js) | [mail.yml](../.github/workflows/mail.yml) | 依時段（WAVE）與語言挑讀者，經 Brevo（備用 Gmail）以 brief@fiveminute.today 寄出，附一鍵退訂；讀 `issues/DATE/sections.json`，向 Apps Script 要訂閱者名單，依每人勾選的區塊組信（`assemble`），先存這個人的個人版（Apps Script `putIssue`，信裡「在網頁上看」和 LINE「看我的全文」都連到它），用 Gmail SMTP 寄出，回寫 `last_sent`；有 LINE 的人推卡片；寄完寫一筆寄送紀錄（`runLog`，後台「今天」頁看）。也被 `build_site.js`、`build_pdf.js` 拿來組網頁版。見 [docs/email.md](../docs/email.md) |
+| [send_mail.js](send_mail.js) | [mail.yml](../.github/workflows/mail.yml) | 依時段（WAVE）與語言挑讀者（ONLY＝閱讀碼時只寄那一位，後台單獨重寄用），經 Brevo（備用 Gmail）以 brief@fiveminute.today 寄出，附一鍵退訂；讀 `issues/DATE/sections.json`，向 Apps Script 要訂閱者名單，依每人勾選的區塊組信（`assemble`），先存這個人的個人版（Apps Script `putIssue`，信裡「在網頁上看」和 LINE「看我的全文」都連到它），用 Gmail SMTP 寄出，回寫 `last_sent`；有 LINE 的人推卡片；寄完寫一筆寄送紀錄（`runLog`，後台「今天」頁看）。也被 `build_site.js`、`build_pdf.js` 拿來組網頁版。見 [docs/email.md](../docs/email.md) |
 | [follow_block.js](follow_block.js) | send_mail.js | 組「你追的更新」：讀者勾的 Podcast／YouTube／NBA／主題有新東西時才出現。NBA：每天都寫（休賽期除外）：上一場（今天／昨天／日期＋比分）→ 戰績 → 下一場（今天／明天／日期），組信時已開打的寫「已開打，比分下一期告訴你」 |
 | [facebook.js](facebook.js) | send_mail.js、[facebook.yml](../.github/workflows/facebook.yml) | 每期在 Facebook 粉絲專頁發一則（和 Threads 同一段文字＋連結預覽，只有中文版）；貼過就跳過。`setup` 把短期用戶權杖換成不會到期的粉專權杖並加密存到 `state/facebook_token.enc`。見 [docs/facebook.md](../docs/facebook.md) |
 | [instagram.js](instagram.js) | send_mail.js、[facebook.yml](../.github/workflows/facebook.yml)（`ig-` 開頭的動作） | 每期在 Instagram 發一則圖片貼文（社群圖卡的 JPEG＋今日重點，只有中文版）；貼過就跳過，沒有圖不發。沿用 Facebook 粉專的權杖，`facebook.js setup` 時有連結 Instagram 才會啟用。見 [docs/instagram.md](../docs/instagram.md) |

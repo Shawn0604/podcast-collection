@@ -99,6 +99,7 @@ async function mailRuns(env) {
 // test：只寄給 ADMIN，可以選任何一期。live：只能寄今天這期（send_mail.js 也會擋），只寄給今天還沒收到的人，要輸入「補寄」
 async function dispatchMail(env, who, b) {
   if (!env.MAIL_DISPATCH_TOKEN) return json({ ok: false, msg: '還沒設定 MAIL_DISPATCH_TOKEN，見 docs/admin.md。' }, 400);
+  if (b.mode === 'resend') return resendOne(env, who, b);
   const mode = b.mode === 'live' ? 'live' : b.mode === 'test' ? 'test' : '';
   if (!mode) return json({ ok: false, msg: '不認得的模式。' }, 400);
   const issue = String(b.issue || '');
@@ -114,6 +115,19 @@ async function dispatchMail(env, who, b) {
   const r = await gh(env, '/actions/workflows/mail.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { mode, issue: mode === 'live' ? '' : issue } }) });
   if (r.status !== 204) return json({ ok: false, msg: 'GitHub 拒絕了（' + r.status + '）。權杖可能過期或權限不對。' }, 502);
   return json({ ok: true, msg: mode === 'live' ? '已開始補寄，約 1–3 分鐘。' : '測試信已排上，約 1–2 分鐘寄到。' });
+}
+
+// b = { mode: 'resend', id: 閱讀碼, confirm: '重寄' }：今天這期只寄給這一位（Email 和他綁的 LINE），今天收過也再寄一次。
+// 真的信：要輸入「重寄」；Apps Script 先確認他是有效訂閱者並寫後台紀錄（mail-resend，target＝閱讀碼），寫不進去就不寄
+async function resendOne(env, who, b) {
+  const id = String(b.id || '');
+  if (!/^[0-9a-f]{16}$/.test(id)) return json({ ok: false, msg: '讀者代號不對。' }, 400);
+  if (b.confirm !== '重寄') return json({ ok: false, msg: '要輸入「重寄」確認。' }, 400);
+  const log = await app(env, { api: 'adminLog', who, act: 'mail-resend', id, note: '重寄 issues/' + taipeiToday() + ' 給 ' + id }).catch(() => null);
+  if (!log || !log.ok) return json({ ok: false, msg: (log && log.msg) || '後台紀錄寫不進去，沒有寄。' }, 502);
+  const r = await gh(env, '/actions/workflows/mail.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { mode: 'live', issue: '', only: id } }) });
+  if (r.status !== 204) return json({ ok: false, msg: 'GitHub 拒絕了（' + r.status + '）。權杖可能過期或權限不對。' }, 502);
+  return json({ ok: true, msg: '已開始重寄，約 1–3 分鐘。' });
 }
 
 const json = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });

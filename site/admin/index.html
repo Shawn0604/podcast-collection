@@ -237,7 +237,7 @@ async function renderToday() {
   const chart = '<div class="card"><h2>最近 30 天　<span class="note"><span style="color:#3F8F12">■</span> 加入　<span style="color:#B42318">■</span> 退訂</span></h2>'
     + '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="最近 30 天加入與退訂">' + bars + '</svg></div>';
   const runs = '<div class="card"><h2>寄送紀錄</h2>' + (o.runs.length ? '<div style="overflow:auto"><table><tr><th>時間</th><th>期數</th><th>模式</th><th class="num">應寄</th><th class="num">寄出</th><th class="num">LINE</th><th>問題</th></tr>'
-    + o.runs.map(r => '<tr><td>' + esc(r.time) + '</td><td>' + esc(r.date) + '</td><td>' + (r.mode === 'live' ? '正式' : '測試') + '</td><td class="num">' + r.total + '</td><td class="num">' + r.sent + '</td><td class="num">' + r.line + '</td><td>'
+    + o.runs.map(r => '<tr><td>' + esc(r.time) + '</td><td>' + esc(r.date) + '</td><td>' + esc(runMode(r.mode)) + '</td><td class="num">' + r.total + '</td><td class="num">' + r.sent + '</td><td class="num">' + r.line + '</td><td>'
       + (r.errors ? '<span class="tag unsubscribed" title="' + esc(r.errors) + '">' + r.errors.split('\n').filter(Boolean).length + ' 個錯誤</span>' : '') + (r.personalFail ? ' <span class="tag pending">個人版失敗 ' + r.personalFail + '</span>' : '') + '</td></tr>').join('')
     + '</table></div>' : '<p class="empty">還沒有紀錄（下一次寄信後開始記）</p>') + '</div>';
   const social = socialCard(o.social, today);
@@ -276,6 +276,8 @@ async function sendMail(body) {
   const r = await fetch('/admin/api/mail', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify(body) });
   return r.json().catch(() => ({ ok: false, msg: '出了點問題' }));
 }
+// 寄送紀錄的 mode：live／live-europe／live-americas（各時段正式寄送）、resend（後台單獨重寄）、test
+const runMode = m => m === 'live' ? '正式' : m === 'live-europe' ? '正式・歐洲' : m === 'live-americas' ? '正式・美洲' : m === 'resend' ? '單獨重寄' : '測試';
 function wireMail(o) {
   fetch('/archive.json').then(r => r.json()).then(a => {
     const sel = $('#mi'); if (!sel) return;
@@ -420,6 +422,17 @@ function draw() {
 }
 // 每天收到的內容：從今天往回到加入那天（最多 30 天）。寄出＝我們的寄送明細（2026-11-21 起）或有個人版；
 // 送達＝Brevo 的紀錄（用 Gmail 寄的、只用 LINE 的看不到送達）；「看內容」＝他那天的個人版（只留 60 天）
+// 寄送時段：亞洲＝routine 推上來就寄（台北 08:10 左右）；歐洲、美洲＝當地早上 7 點（Apps Script waveTick 每小時檢查）
+const WAVE_NAME = { asia: '亞洲', europe: '歐洲', americas: '美洲' }, WAVE_TZ = { europe: 'Europe/London', americas: 'America/New_York' };
+function waveTaipei(w) {
+  // 當地今天 07:00 換成台北幾點
+  const tz = WAVE_TZ[w]; if (!tz) return '';
+  const now = new Date(), off = z => { const p = new Intl.DateTimeFormat('en-US', { timeZone: z, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(now).reduce((o, x) => (o[x.type] = x.value, o), {}); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - now.getTime(); };
+  const h = Math.round(7 + (off('Asia/Taipei') - off(tz)) / 36e5);
+  return String(((h % 24) + 24) % 24).padStart(2, '0') + ':00';
+}
+const waveLabel = w => w === 'europe' || w === 'americas' ? WAVE_NAME[w] + '（當地早上 7 點，台北約 ' + waveTaipei(w) + '）' : '亞洲（台北早上，出刊就寄）';
+const waveWhen = w => w === 'europe' || w === 'americas' ? '還沒寄・' + WAVE_NAME[w] + '時段，台北約 ' + waveTaipei(w) + ' 寄' : '還沒寄';
 function deliveryCard(s, d) {
   const by = {}; (d.deliveries || []).forEach(x => by[x.date] = x);
   const bv = (d.brevo && d.brevo.byDate) || {}, today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
@@ -430,7 +443,8 @@ function deliveryCard(s, d) {
   const why = p => String(p).split(', ').map(k => BAD[k] || k).join('、');
   const rows = days.map(day => {
     const x = by[day] || {}, b = bv[day] || {};
-    const sent = x.status === 'sent' ? '<span class="ok">✓</span> ' + esc(VIA[x.via] || '') + (x.channel === 'email+line' ? '＋LINE' : '')
+    const pend = day === today && !x.status && !x.personal && s.status === 'active' ? '<span class="muted">' + esc(waveWhen(s.wave)) + '</span>' : '';
+    const sent = pend ? pend : x.status === 'sent' ? '<span class="ok">✓</span> ' + esc(VIA[x.via] || '') + (x.channel === 'email+line' ? '＋LINE' : '')
       : x.status === 'failed' ? '<span class="bad">✗ 失敗</span>' : x.personal ? '<span class="ok">✓</span>' : '<span class="muted">—</span>';
     const deliv = b.problem ? '<span class="bad">✗ ' + esc(why(b.problem)) + '</span>' : b.delivered ? '<span class="ok">✓</span>' : b.deferred ? '延遲中' : '<span class="muted">—</span>';
     const view = x.personal ? '<a target="_blank" href="/issues/' + esc(day) + '/?v=' + esc(s.id) + '">看內容 ↗</a>' : '';
@@ -441,6 +455,25 @@ function deliveryCard(s, d) {
   return '<div class="card dv"><h2>每天收到的內容</h2>' + (rows ? '<table><tr><th>日期</th><th>寄出</th><th>送達</th><th class="num">內容</th></tr>' + rows + '</table>' : '<p class="empty">還沒有</p>')
     + '<p class="note" style="margin:10px 0 0">' + note + '</p></div>';
 }
+// 單獨重寄：真的信，要輸入「重寄」（API 和 Apps Script 會再檢查一次）
+function resendModal(s, latest) {
+  const got = (s.lastSent || '') === latest;
+  const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.style.zIndex = 60;
+  const m = document.createElement('div'); m.className = 'modal'; m.style.zIndex = 61; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+  m.innerHTML = '<h2>重寄 ' + md(latest) + ' 給 ' + esc(nameOf(s)) + '</h2><p>只寄給<b>這一位</b>' + (s.channel === 'line' ? '（LINE）' : s.channel === 'both' ? '（Email，並推 LINE）' : '（Email）') + '，其他人不受影響。'
+    + (got ? '他今天<b>已經寄過</b>，會再收到一封一樣的。' : '他今天還沒收到；寄出後，晚一點的時段不會再寄一次。') + '這是真的信，寄出去就收不回來。</p>'
+    + '<label class="note" for="rf">確定的話請輸入「重寄」</label><input type="text" id="rf" autocomplete="off"><div class="row" style="justify-content:flex-end"><button class="btn" id="rx">取消</button><button class="btn pri" id="rgo" disabled>寄出</button></div>';
+  document.body.append(scrim, m);
+  const close = () => { scrim.remove(); m.remove(); };
+  scrim.onclick = close; m.querySelector('#rx').onclick = close;
+  const rf = m.querySelector('#rf'), go = m.querySelector('#rgo');
+  rf.focus(); rf.oninput = () => go.disabled = rf.value.trim() !== '重寄';
+  go.onclick = async () => {
+    go.disabled = true;
+    const r = await sendMail({ mode: 'resend', id: s.id, confirm: rf.value.trim() });
+    toast(r.msg || (r.ok ? '好了' : '失敗'), r.ok); close();
+  };
+}
 async function openSub(id) {
   const close = () => { scrim.remove(); dr.remove(); };
   const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.onclick = close;
@@ -450,18 +483,21 @@ async function openSub(id) {
   const s = d.sub, latest = (OV && OV.latest && OV.latest.date) || '';
   dr.innerHTML = '<button class="btn close" id="x">關閉</button><div class="person" style="margin-bottom:14px">' + avatar(s) + '<div class="t"><b style="font-size:18px">' + esc(nameOf(s)) + '</b>'
     + '<small>' + CH[s.channel] + (s.email && s.lineName ? '・LINE：' + esc(s.lineName) : '') + '</small></div></div>'
-    + '<div class="card"><dl><dt>狀態</dt><dd><span class="tag ' + esc(s.status) + '">' + (ST[s.status] || esc(s.status)) + '</span></dd><dt>加入</dt><dd>' + esc(s.created) + '</dd><dt>上次寄送</dt><dd>' + esc(s.lastSent || '—') + '</dd>'
+    + '<div class="card"><dl><dt>狀態</dt><dd><span class="tag ' + esc(s.status) + '">' + (ST[s.status] || esc(s.status)) + '</span></dd><dt>加入</dt><dd>' + esc(s.created) + '</dd><dt>上次寄送</dt><dd>' + esc(s.lastSent || '—') + '</dd><dt>寄送時段</dt><dd>' + esc(waveLabel(s.wave)) + '</dd>'
     + '<dt>最後修改</dt><dd>' + esc(s.updated) + '</dd><dt>來源</dt><dd>' + (s.source ? esc(s.source) : '—') + '</dd><dt>推薦了</dt><dd>' + d.referrals + ' 人' + (s.referredBy ? '（他是被別人推薦來的）' : '') + '</dd></dl></div>'
     + '<div class="card"><h2>勾選（' + s.keys.length + '）</h2><div class="chips">' + s.keys.map(k => '<span class="tag">' + esc(MENU[k] || k) + '</span>').join('') + '</div></div>'
     + '<div class="card"><h2>動作</h2><div class="row">'
     + (latest ? '<a class="btn" target="_blank" href="/issues/' + esc(latest) + '/?v=' + esc(s.id) + '">看他 ' + md(latest) + ' 收到的 ↗</a>' : '')
     + (s.email ? '<button class="btn" data-a="link">寄登入連結</button>' : '')
+    + (s.status === 'active' && latest ? '<button class="btn" id="rs">重寄 ' + md(latest) + ' 這期給他</button>' : '')
     + (s.status === 'active' ? '<button class="btn" data-a="stop">停用</button>' : '<button class="btn" data-a="resume">恢復訂閱</button>')
-    + '<button class="btn danger" data-a="delete">刪除所有資料</button></div><p class="note" style="margin:10px 0 0">「看他收到的」是他的個人版（只能看）。刪除會連同評分、想追、個人版一起刪掉，不能復原。</p></div>'
+    + '<button class="btn danger" data-a="delete">刪除所有資料</button></div><p class="note" style="margin:10px 0 0">「看他收到的」是他的個人版（只能看）。「重寄」只寄給這一位（Email，有綁 LINE 也推），今天收過也會再收到一次，要輸入「重寄」確認。刪除會連同評分、想追、個人版一起刪掉，不能復原。</p></div>'
     + deliveryCard(s, d)
     + '<div class="card"><h2>評分與意見</h2>' + (d.ratings.length ? d.ratings.map(r => '<p style="margin:0 0 8px"><b>' + md(r.date) + '</b> ' + (r.v === 'up' ? '👍' : r.v === 'down' ? '👎' : '') + ' ' + esc(r.text) + '</p>').join('') : '<p class="empty">沒有</p>') + '</div>'
     + '<div class="card"><h2>想追</h2>' + (d.wishes.length ? d.wishes.map(w => '<p style="margin:0 0 8px"><b>' + esc(w.date) + '</b> ' + esc(w.text) + '</p>').join('') : '<p class="empty">沒有</p>') + '</div>';
   dr.querySelector('#x').onclick = close;
+  const rs = dr.querySelector('#rs');
+  if (rs) rs.onclick = () => resendModal(s, latest);
   dr.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
     const a = b.dataset.a;
     if (a === 'delete' && prompt('會刪除 ' + nameOf(s) + ' 的訂閱和所有相關紀錄，不能復原。確定的話請輸入「刪除」') !== '刪除') return;

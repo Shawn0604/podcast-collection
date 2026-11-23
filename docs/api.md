@@ -436,8 +436,9 @@ Email 訂閱者傳「綁定 xxxxxxxx」：把 LINE 接到他的訂閱上。
 | 參數 | 必填 | 格式 |
 |---|---|---|
 | `who` | 是 | Email |
-| `act` | 是 | `mail-test`／`mail-live` |
+| `act` | 是 | `mail-test`／`mail-live`／`mail-resend` |
 | `note` | 否 | 字串 |
+| `id` | `mail-resend` 時必填 | 閱讀碼（16 碼）；要是有效訂閱者，否則不寫紀錄、回 `ok: false`。紀錄的 target 欄存閱讀碼，不存 Email |
 
 回應：`{ ok: true }`。
 
@@ -494,9 +495,9 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 | `GET /admin/api/menu` | 無 | `adminMenu` | `{ ok, today, active, counts, history }` |
 | `GET /admin/api/runs` | 無 | GitHub：最近 8 次 `mail.yml` | `{ ok, ready, runs: [ { id, event, status, conclusion, created, url, title } ] }` |
 | `POST /admin/api/action` | `{ id, act }`，`act` 是 `link`／`stop`／`resume`／`delete` | `adminAction` | `{ ok, msg }` |
-| `POST /admin/api/mail` | `{ mode: "test" \| "live", issue?, confirm? }` | 先 `adminLog`，再觸發 `mail.yml` | `{ ok, msg }` |
+| `POST /admin/api/mail` | `{ mode: "test" \| "live" \| "resend", issue?, id?, confirm? }` | 先 `adminLog`，再觸發 `mail.yml` | `{ ok, msg }` |
 
-`/admin/api/mail`：`test` 只寄給管理者，`issue` 可以是任何一期（`issues/YYYY-MM-DD`）；`live` 是補寄，只能寄今天這期、只寄給今天還沒收到的人，而且 `confirm` 要等於「補寄」。後台紀錄寫不進去就不會寄。
+`/admin/api/mail`：`test` 只寄給管理者，`issue` 可以是任何一期（`issues/YYYY-MM-DD`）；`live` 是補寄，只能寄今天這期、只寄給今天還沒收到的人，而且 `confirm` 要等於「補寄」。`resend` 是單獨重寄：今天這期只寄給閱讀碼 `id` 那一位（mail.yml `only`），今天收過也再寄，`confirm` 要等於「重寄」。後台紀錄寫不進去就不會寄。
 
 完整說明：[docs/admin.md](admin.md)。
 

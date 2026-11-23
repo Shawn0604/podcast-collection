@@ -845,7 +845,7 @@ function doPost(e) {
           if (p.api === 'adminAction') return adminAction(p.id, p.act, p.who);
           if (p.api === 'adminFeedback') return adminFeedback();
           if (p.api === 'adminMenu') return adminMenu();
-          if (p.api === 'adminLog') return adminLog(p.who, p.act, p.note);
+          if (p.api === 'adminLog') return adminLog(p.who, p.act, p.note, p.id);
           if (p.api === 'lineSetLang') return lineSetLang(p.userId, p.lang);
           if (p.api === 'ensureTriggers') return ensureTriggers();
           if (p.api === 'waveStatus') return waveStatus();
@@ -1118,9 +1118,11 @@ function adminMenu() {
   return { ok: true, today, active: act.length, counts, history: hist };
 }
 // 後台的寄信按鈕（測試信、補寄）由 Pages Function 觸發 GitHub；觸發前先記在這裡，記不進去就不寄
-function adminLog(who, act, note) {
-  if (['mail-test', 'mail-live'].indexOf(String(act)) < 0) return { ok: false, msg: '不認得的紀錄。' };
-  audit(who, String(act), '', String(note || '').slice(0, 300));
+function adminLog(who, act, note, id) {
+  if (['mail-test', 'mail-live', 'mail-resend'].indexOf(String(act)) < 0) return { ok: false, msg: '不認得的紀錄。' };
+  // 單獨重寄：target 是閱讀碼（不存 Email），而且要是有效訂閱者
+  if (act === 'mail-resend') { const r = adminFind(id); if (!r || r.status !== 'active') return { ok: false, msg: '這位不是有效訂閱者。' }; }
+  audit(who, String(act), act === 'mail-resend' ? String(id) : '', String(note || '').slice(0, 300));
   return { ok: true };
 }
 
