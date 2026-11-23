@@ -176,6 +176,7 @@ stateDiagram-v2
 | `fm_p` | 顯示用的資料：名稱、LINE 大頭貼、狀態、勾選數、閱讀碼 | 同上；每次回到網站會重新確認 |
 | `fm_ref` | 朋友的推薦碼 | 從 `/?ref=` 進站時，訂閱時一起送出 |
 | `fm_src` | 訂閱來源「來源:落地頁」（第一次到網站時算的；原本是 `direct`、之後有明確來源才會換） | 訂閱時隨 `src` 送出，見 [growth.md](growth.md) |
+| `fm_theme` | 網站外觀：`light` 或 `dark`（讀者在頁尾選的；選「自動」就刪掉，跟著系統）。`<head>` 一開始讀，設成 `<html data-theme>` | 不送出，只在這個瀏覽器 |
 | `fm_langhint` | 已經關掉「這頁有另一種語言」的提示 | 按下關閉時 |
 
 網站不使用 Cookie。流量統計用 Cloudflare Web Analytics（不放 Cookie、不辨識個人），見隱私權頁。
