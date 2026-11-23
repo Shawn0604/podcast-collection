@@ -41,7 +41,7 @@ const __google = {};
 const g = {
   ScriptApp: { getProjectTriggers: () => __triggers, newTrigger: h => ({ timeBased: () => ({ everyHours: () => ({ create: () => __triggers.push({ getHandlerFunction: () => h }) }) }) }), getService: () => ({ getUrl: () => '' }) },
   CacheService: { getScriptCache: () => ({ get: k => __cache.has(k) ? __cache.get(k) : null, put: (k, v) => __cache.set(k, v), remove: k => __cache.delete(k) }) },
-  PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k], setProperty: (k, v) => props[k] = v }) },
+  PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k], setProperty: (k, v) => props[k] = v, getProperties: () => Object.assign({}, props), deleteProperty: k => { delete props[k]; } }) },
   SpreadsheetApp: { openById: () => ({ getSheetByName: () => sheetObj }) },
   Utilities: { base64EncodeWebSafe: s => Buffer.from(String(s)).toString('base64url'), getUuid: () => crypto.randomUUID(), formatDate: d => new Date(d).toISOString().slice(0, 10), DigestAlgorithm: { SHA_256: 'sha256' }, computeDigest: (a, t) => [...crypto.createHash(a).update(t).digest()].map(b => b > 127 ? b - 256 : b) },
   LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
@@ -53,7 +53,7 @@ const g = {
 const harness = code + `
 function mail(to, subject, html) { __sent.push([to, subject, html || '']); }
 function sendWelcome(r) { __sent.push([r.email, 'welcome', langOf(r.lang)]); }
-return { doPost, rows, apiSubscribers };`;
+return { doPost, rows, apiSubscribers, waveTick };`;
 const api = new Function(...Object.keys(g), '__sent', harness)(...Object.values(g), sent);
 const post = b => api.doPost({ postData: { contents: JSON.stringify(b) } });
 
@@ -202,6 +202,23 @@ const ws = post({ api: 'waveStatus', key: 'k' });
 assert.ok(ws.trigger && ws.readers.americas >= 1, 'wave status');
 console.log('all wave tests passed');
 
+// 英文短影音的定時觸發（waveTick）：紐約當地 8–11 點觸發一次，之前不觸發，觸發過就不再觸發
+{
+  const fmt = g.Utilities.formatDate, fetch0 = g.UrlFetchApp.fetch, calls = [];
+  let nyHour = 6;
+  g.Utilities.formatDate = (d, tz, f) => f === 'H' ? String(tz === 'America/New_York' ? nyHour : 3) : fmt(d, tz, f);
+  g.UrlFetchApp.fetch = (u, o) => { calls.push([u, JSON.parse(o.payload)]); return { getResponseCode: () => 200, getContentText: () => '{}' }; };
+  const shortCalls = () => calls.filter(c => c[1].wave === 'short-en');
+  api.waveTick();
+  assert.strictEqual(shortCalls().length, 0, 'no English short before 8 AM New York');
+  nyHour = 8; api.waveTick(); api.waveTick();
+  assert.strictEqual(shortCalls().length, 1, 'English short triggered once at 8 AM New York');
+  assert.ok(/\/mail\/wave$/.test(shortCalls()[0][0]) && /^\d{4}-\d{2}-\d{2}$/.test(shortCalls()[0][1].date), 'calls /mail/wave with today');
+  assert.ok(post({ api: 'waveStatus', key: 'k' }).shortEn, 'waveStatus shows when the English short was triggered');
+  g.Utilities.formatDate = fmt; g.UrlFetchApp.fetch = fetch0;
+  console.log('all English short trigger tests passed');
+}
+
 // ===== Brevo 金鑰：只能經 setSecret（帶 SEND_API_KEY）寫入白名單的名字 =====
 assert.strictEqual(post({ api: 'setSecret', key: 'bad', name: 'BREVO_API_KEY', value: 'x'.repeat(30) }).error, 'unauthorized', 'setSecret needs key');
 assert.strictEqual(post({ api: 'setSecret', key: 'k', name: 'SEND_API_KEY', value: 'x'.repeat(30) }).ok, false, 'only whitelisted names');
@@ -313,10 +330,13 @@ assert.ok(named['寄送明細'].vals.some(v => v[2] === s4.id), 'other readers s
 console.log('all delivery log tests passed');
 
 // 社群紀錄：每天的圖文和短影音（2026-11-23 以前短影音的 platform 被擋下，紀錄寫不進去）
-for (const pf of ['threads', 'threads-video', 'facebook-video', 'instagram-reels', 'telegram-zh-video'])
+// 短影音的 platform 名稱直接讀 tool/short_post.js（中英文），Apps Script 少收一個就會失敗（11/23 以前就是這樣漏掉的）
+const { PLATFORMS: SHORT_PF } = require('./short_post');
+for (const pf of ['threads'].concat(Object.values(SHORT_PF.zh), Object.values(SHORT_PF.en)))
   assert.strictEqual(post({ api: 'socialLog', key: 'k', date: '2026-11-23', platform: pf, status: 'posted', source: 'short' }).ok, true, 'socialLog accepts ' + pf);
 assert.strictEqual(post({ api: 'socialLog', key: 'k', date: '2026-11-23', platform: 'tiktok', status: 'posted' }).ok, false, 'unknown platform is rejected');
 assert.strictEqual(post({ api: 'socialLog', key: 'bad', date: '2026-11-23', platform: 'threads', status: 'posted' }).ok, false, 'socialLog needs key');
 const sd = post({ api: 'adminOverview', key: 'k' }).social.days.find(d => d.date.replace(/^'/, '') === '2026-11-23'); // 真的試算表讀回來會去掉日期前面的 '，假的不會
 assert.ok(sd && sd.p['threads-video'] && sd.p['telegram-zh-video'].ok, 'overview shows short video posts');
+assert.ok(sd.p['instagram-reels-en'] && sd.p['telegram-en-video'].ok, 'overview shows English short video posts');
 console.log('all social log tests passed');

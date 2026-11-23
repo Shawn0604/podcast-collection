@@ -179,13 +179,13 @@ flowchart LR
 - mail Action 正式寄送時，Telegram 兩個頻道、Threads、Facebook、Instagram 各寫一筆（測試模式不寫）
 - 手動補貼（Actions 的 threads、telegram、facebook）也寫，`note` 是「手動補貼」
 - threads Action 每週二更新權杖寫一筆，`platform` 是 `threads-token`
-- short Action（短影音）每個平台寫一筆，`platform` 是 `threads-video`、`facebook-video`、`instagram-reels`、`telegram-zh-video`，`source` 是 `short`
+- short Action（短影音）每個平台寫一筆，`platform` 是 `threads-video`、`facebook-video`、`instagram-reels`、`telegram-zh-video`（英文版加 `-en`、Telegram 是 `telegram-en-video`），`source` 是 `short`
 
 | 欄位 | 內容 |
 |---|---|
 | `time` | 寫入時間 |
 | `date` | 期數 |
-| `platform` | `telegram-zh`、`telegram-en`、`threads`、`facebook`、`instagram`、`threads-token`；短影音 `threads-video`、`facebook-video`、`instagram-reels`、`telegram-zh-video` |
+| `platform` | `telegram-zh`、`telegram-en`、`threads`、`facebook`、`instagram`、`threads-token`；短影音 `threads-video`、`facebook-video`、`instagram-reels`、`telegram-zh-video`；英文短影音 `threads-video-en`、`facebook-video-en`、`instagram-reels-en`、`telegram-en-video` |
 | `status` | `posted`、`skipped`（之前已貼過，也算成功）、`text`（改發純文字）、`failed` |
 | `note` | 失敗原因或備註 |
 | `source` | 哪個 Action 寫的 |

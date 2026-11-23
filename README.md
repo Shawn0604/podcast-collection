@@ -28,7 +28,7 @@
 | [docs/operations.md](docs/operations.md) | **日常操作**：我想改 X 要動哪裡、帳號與金鑰、出錯時會怎樣、費用與上限、踩過的坑、**分時段寄送** |
 | [docs/api.md](docs/api.md) | **API 參考**：每個介面怎麼呼叫、參數怎麼給、會回什麼（Apps Script 33 個 API、Cloudflare 端點、後台 API、靜態 JSON），附呼叫範例與驗證方式 |
 | [docs/data.md](docs/data.md) | **資料**：試算表每個分頁與欄位、Apps Script 的暫存與屬性、repo 裡的資料檔格式、瀏覽器儲存、金鑰放在哪裡 |
-| [docs/quality.md](docs/quality.md) | **品質準則**：不退步清單（目前 40 條）與每次改動的流程。改任何東西前先讀 |
+| [docs/quality.md](docs/quality.md) | **品質準則**：不退步清單（目前 41 條）與每次改動的流程。改任何東西前先讀 |
 | [docs/admin.md](docs/admin.md) | **後台**：今天、訂閱者、回饋、菜單、寄信按鈕；Cloudflare Access |
 | [routine/README.md](routine/README.md) | **內容產生**：Claude 雲端排程、每期產出的檔案、撰稿規則、推送前檢查 |
 | [docs/email.md](docs/email.md) | **信件**：一封信怎麼組成、外觀、寄信流程、測試信 |
@@ -404,6 +404,7 @@ podcast-collection/
 | 9 | 社群發文保底第一次正式執行：check_digest 的三件事格式檢查、所有平台照常發出 | 11/20 寄信後 | 後台社群發文卡片、mail 的執行紀錄、失敗通知 |
 | 10 | Instagram 真的用備用圖發出一次（只有網站部署出問題那天才會用到） | 遇到時 | 失敗通知寫「已用備用圖發出」、Instagram 帳號 |
 | 11 | 每日短影音第一次全自動：routine 寫出通過檢查的 short.json、short.yml 做出影片、四個平台都發出（使用者 2026-11-19 決定先做這項新功能，不等清單清空） | 設好 `GEMINI_API_KEY` 之後的第一個平日 | Actions 的 short、後台社群發文卡片、各平台帳號 |
+| 12 | 英文短影音第一次全自動：routine 寫出通過檢查的 `en/short.json`、早上 short.yml 用 Kokoro 做出影片、紐約早上 8 點 Apps Script 觸發、四個平台都發出（使用者 2026-11-23） | 推上 main 之後的第一天，台北 21:00 後 | 後台「今天」的「英文短影音」、Actions 的 short、各平台帳號 |
 
 已知但先不處理：`site/index.html`、`Code.gs` 檔案過大；區塊定義要三處同步（`site/menu.json`、`Code.gs` 的 `SECTIONS`、`routine/prompt.txt`）。增加曝光的後續項目見 [docs/growth.md](docs/growth.md)。
 

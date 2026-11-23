@@ -47,6 +47,7 @@
 | 38 | 使用 Google 帳號訂閱／登入只是多一個選項，Email 輸入框永遠保留；App 內建瀏覽器（LINE、Facebook、Threads 等）不顯示 Google 按鈕；只取 Email，不存姓名與大頭貼；隱私權頁要寫明 | test_code_gs（查驗與各種訂閱狀態）；人工 |
 | 39 | 改網站畫面要整站一起驗（使用者 2026-11-16：「主動修復、全面檢查，不是我說有問題才修」）：每一頁 × 登入前後與各種訂閱狀態 × 320–1280px × **深色與淺色** × WebKit（iPhone）都不能有文字重疊、看不見的字（白底白字、導覽列蓋在白紙上）、超出畫面；網站外框的 class 不能和單期版面（`tool/pdf_layout.js`）同名 | `tool/check_layout.js`（上線前在電腦跑）；build_site（撞名就停止部署）|
 | 40 | 每日短影音（使用者 2026-11-19）：一支只講一件事；畫面與旁白的數字都查得到來源，自己算的寫在 `derived`；像跟朋友講話，不用「不是 X 而是 Y」「問題出在……：」這類 AI 套路句；判斷要在畫面上標出來；和每天的圖片貼文分開發，影片失敗不影響圖片貼文。見 [shorts.md](shorts.md) | check_short ERROR＋prompt |
+| 41 | 英文短影音（使用者 2026-11-23）：和中文版同一組社群帳號、同一個故事，重寫成英文口語不逐句翻譯；事實與數字和中文版一樣；不能有中文字；旁白用開源語音，不另外開 Gemini 帳號拿額度；發文時間由 Apps Script 控制（紐約早上 8 點），不用 GitHub 排程。見 [shorts.md](shorts.md)「英文版」 | check_short ERROR（`"lang": "en"`）＋test_code_gs（定時觸發、platform 名稱）＋prompt |
 
 新增規則時：把使用者的話寫進這張表；能自動檢查的就加進 `tool/check_digest.js`，讓 routine 不能推出違規的一期。
 

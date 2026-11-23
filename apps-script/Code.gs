@@ -19,6 +19,8 @@ const COLS = ['email', 'sections', 'token', 'status', 'created', 'updated', 'las
 // asia：routine 推上來就寄（台北上午 9 點前，英文版 9:30 前後）；europe：倫敦上午 7 點；americas：紐約上午 7 點（夏令時間自動調整）
 const WAVES = ['asia', 'europe', 'americas'];
 const WAVE_AT = { europe: 'Europe/London', americas: 'America/New_York' };
+// 英文短影音的發文時段（紐約當地 8–11 點；觸發器每小時一次，通常 8 點多就發）。台北約 21:00，美國夏令時間 20:00
+const SHORT_EN_AT = { tz: 'America/New_York', from: 8, to: 11 };
 const cleanTz = tz => /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(String(tz || '')) ? String(tz) : '';
 function waveOf(tz) {
   tz = String(tz || '');
@@ -924,8 +926,9 @@ function adminDeliveries(id) {
   return Object.keys(days).sort().reverse().map(d => days[d]);
 }
 // tool/social_log.js：每個社群平台貼完（或貼不出去）寫一筆；Threads 每週更新權杖也寫（platform threads-token）；
-// 短影音（tool/short_post.js）用 threads-video、facebook-video、instagram-reels、telegram-zh-video
-const SOCIAL_PLATFORMS = ['telegram-zh', 'telegram-en', 'threads', 'facebook', 'instagram', 'threads-token', 'threads-video', 'facebook-video', 'instagram-reels', 'telegram-zh-video'];
+// 短影音（tool/short_post.js 的 PLATFORMS）用 threads-video、facebook-video、instagram-reels、telegram-zh-video；英文版加 -en、telegram-en-video
+const SOCIAL_PLATFORMS = ['telegram-zh', 'telegram-en', 'threads', 'facebook', 'instagram', 'threads-token', 'threads-video', 'facebook-video', 'instagram-reels', 'telegram-zh-video',
+  'threads-video-en', 'facebook-video-en', 'instagram-reels-en', 'telegram-en-video'];
 const SOCIAL_STATUS = ['posted', 'skipped', 'text', 'failed'];
 function socialLog(p) {
   const date = String(p.date || ''), platform = String(p.platform || ''), status = String(p.status || '');
@@ -1158,6 +1161,7 @@ function apiSent(p) {
 
 // ===== 分時段寄送：歐洲、美洲 =====
 // 每小時跑一次 waveTick：倫敦、紐約當地 7–10 點之間，今天的那一波還沒觸發，就請網站（functions/mail/wave.js）觸發寄信 Action。
+// 同一個觸發器也管英文短影音：紐約當地 SHORT_EN_AT 的時段，今天還沒觸發就請網站觸發 short.yml 發英文影片（使用者 2026-11-23：同帳號，中文早上、英文晚一點）。
 // 為什麼不用 GitHub 排程：GitHub 的排程常晚 3 小時；Apps Script 的觸發器準時。亞洲那一波照舊：routine 推上來就寄。
 // 觸發器由部署的 Action 呼叫 ensureTriggers 建立（.github/workflows/apps-script.yml），不用手動。
 function ensureTriggers() {
@@ -1183,13 +1187,21 @@ function waveTick() {
     if (res.getResponseCode() === 200) P.setProperty(k, new Date().toISOString());
     else console.error('觸發 ' + w + ' 寄信失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
   });
+  // 英文短影音：稿子有沒有推上來由 short.yml 自己判斷（沒有就跳過，不算失敗）
+  const hs = Number(Utilities.formatDate(new Date(), SHORT_EN_AT.tz, 'H'));
+  const ks = 'wave_short-en_' + d;
+  if (hs >= SHORT_EN_AT.from && hs <= SHORT_EN_AT.to && !P.getProperty(ks)) {
+    const res = UrlFetchApp.fetch(PUBLIC_URL + '/mail/wave', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, wave: 'short-en', date: d }), muteHttpExceptions: true });
+    if (res.getResponseCode() === 200) P.setProperty(ks, new Date().toISOString());
+    else console.error('觸發英文短影音失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
+  }
 }
 // 後台／檢查用：觸發器在不在、今天各波觸發了沒、各時段有幾位讀者
 function waveStatus() {
   const P = props(), d = today(), count = {};
   rows().filter(r => r.status === 'active').forEach(r => { const w = waveOfRow(r); count[w] = (count[w] || 0) + 1; });
   return { ok: true, trigger: ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'waveTick'),
-    today: d, europe: P.getProperty('wave_europe_' + d) || '', americas: P.getProperty('wave_americas_' + d) || '', readers: count };
+    today: d, europe: P.getProperty('wave_europe_' + d) || '', americas: P.getProperty('wave_americas_' + d) || '', shortEn: P.getProperty('wave_short-en_' + d) || '', readers: count };
 }
 
 // ===== 每天寄信（手動備案；平常由 GitHub Actions 寄） =====

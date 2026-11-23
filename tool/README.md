@@ -17,8 +17,8 @@
 | [threads.js](threads.js) | send_mail.js、[threads.yml](../.github/workflows/threads.yml) | 每期在 Threads 發一則（3 件事＋當期連結，只有中文版，標記 AI 生成）；貼過就跳過。`refresh` 更新 60 天的長期權杖並加密存到 `state/threads_token.enc`。`preview` 只印出貼文。見 [docs/threads.md](../docs/threads.md) |
 | [takeaways.js](takeaways.js) | send_mail.js、threads.js、facebook.js、instagram.js、social_card.js、[telegram.yml](../.github/workflows/telegram.yml) | 三件事的純文字（Threads、Facebook、Instagram、Telegram、LINE 卡片、社群圖卡共用）。寬鬆解析 `text.takeaways`（只收有編號的行，去掉編號、網址、「來源 →」）；解析不像樣就依序改用 summary.json 的 takeaways（`withSummary` 讀進來）、湊得到幾件放幾件、當期標題，**一定給得出東西可發**（使用者 2026-11-19：無論如何都要有發文）。`takeawaysNote` 說明用了哪一層，寄信流程寫進失敗通知。標準格式由 check_digest 把關 |
 | [social_log.js](social_log.js) | send_mail.js、threads.js、facebook.js、instagram.js、[telegram.yml](../.github/workflows/telegram.yml) | 每個社群平台貼完（或貼不出去）寫一筆到 Apps Script「社群紀錄」（`socialLog`），後台「今天」的社群發文卡片讀它；Threads 每週更新權杖也寫。沒有 `SEND_API_KEY` 就不寫，寫不進去不影響發文。見 [docs/admin.md](../docs/admin.md) |
-| [short_video.py](short_video.py) | [short.yml](../.github/workflows/short.yml) | 每日短影音：讀 `issues/DATE/short.json`，Gemini 語音（每場整段念）＋Chrome 截圖每一句的畫面＋FFmpeg 合成 9:16 MP4 與 SRT。七種版型（hook、chart、bignumber、cards、chain、takeaway、cta），內容全來自 short.json。旁白快取在輸出資料夾的 work/。本機預覽 `TTS_ENGINE=edge`（只能自己聽）。見 [docs/shorts.md](../docs/shorts.md) |
-| [short_post.js](short_post.js) | [short.yml](../.github/workflows/short.yml) | 短影音發文：等 `fiveminute-shorts.pages.dev/DATE.mp4` 上線後貼到 Threads（影片）、Facebook（影片）、Instagram（Reels）、Telegram 中文頻道；開頭「早上五分鐘｜短影音｜M/D」用來判斷貼過沒。沿用每天圖片貼文的權杖。`preview` 只印出貼文 |
+| [short_video.py](short_video.py) | [short.yml](../.github/workflows/short.yml) | 每日短影音：讀 `issues/DATE/short.json`（英文版 `issues/DATE/en/short.json`，Kokoro 語音、輸出 `DATE-en.mp4`），Gemini 語音（每場整段念）＋Chrome 截圖每一句的畫面＋FFmpeg 合成 9:16 MP4 與 SRT。七種版型（hook、chart、bignumber、cards、chain、takeaway、cta），內容全來自 short.json。旁白快取在輸出資料夾的 work/。本機預覽 `TTS_ENGINE=edge`（只能自己聽）。見 [docs/shorts.md](../docs/shorts.md) |
+| [short_post.js](short_post.js) | [short.yml](../.github/workflows/short.yml) | 短影音發文：等 `fiveminute-shorts.pages.dev/DATE.mp4` 上線後貼到 Threads（影片）、Facebook（影片）、Instagram（Reels）、Telegram 中文頻道；開頭「早上五分鐘｜短影音｜M/D」用來判斷貼過沒。英文版（`issues/DATE/en`）貼 `DATE-en.mp4` 到同一組帳號和 Telegram 英文頻道，開頭「FiveMinute Daily | Short | Nov 23 (Mon)」。沿用每天圖片貼文的權杖。`preview` 只印出貼文 |
 | [telegram.js](telegram.js) | send_mail.js、[telegram.yml](../.github/workflows/telegram.yml) | 把一期貼到 Telegram 頻道並置頂（中文、英文各一個頻道）；同一天已經貼過就跳過。見 [docs/telegram.md](../docs/telegram.md) |
 | [../lib/line_card.mjs](../lib/line_card.mjs) | send_mail.js、LINE webhook | LINE 卡片版面（3 件事＋你追的更新數＋看我的全文＋下載 PDF） |
 | [line_richmenu.py](line_richmenu.py) | [line-richmenu.yml](../.github/workflows/line-richmenu.yml) | 畫 LINE 圖文選單（2500×1686），同時輸出每格的位置 `richmenu.json` |
@@ -44,7 +44,7 @@
 |---|---|---|
 | [check_digest.js](check_digest.js) | routine（推送前一定要過） | `node tool/check_digest.js issues/DATE [--weekly]`。有 ERROR 就不准推 |
 | [check_digest_en.js](check_digest_en.js) | routine（推英文版前一定要過） | `node tool/check_digest_en.js issues/DATE`：拿英文版和同一天的中文版比，區塊、則數、連結要一模一樣，內文不能留中文，市場表要用 `--en` 產生 |
-| [check_short.js](check_short.js) | routine（推 short.json 前一定要過）、short.yml | `node tool/check_short.js issues/DATE`：短影音稿的格式、長度（旁白 150–195 字）、AI 套路句、每個數字要在最近 7 天日報找得到或寫在 `derived` |
+| [check_short.js](check_short.js) | routine（推 short.json 前一定要過）、short.yml | `node tool/check_short.js issues/DATE`（英文版 `issues/DATE/en`：100–140 個英文字、不能有中文字、固定的結尾兩句）：短影音稿的格式、長度（旁白 150–195 字）、AI 套路句、每個數字要在最近 7 天日報找得到或寫在 `derived` |
 | [digest-template.html](digest-template.html) | routine 照著寫 | 每個區塊的 HTML 版型（每則的結構、連結和按鈕的樣式） |
 
 `check_digest.js` 擋下（ERROR）：

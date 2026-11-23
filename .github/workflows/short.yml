@@ -1,18 +1,24 @@
 # 每日短影音：routine 把 issues/日期/short.json 推上 main 後，產生約 45 秒的新聞解說影片，自動貼到 Threads、Facebook、Instagram Reels、Telegram 中文頻道。
 # 和每天的圖片貼文（mail.yml）分開：影片沒做成，當天的圖片貼文照常，不受影響。見 docs/shorts.md。
 # 流程：檢查稿子（tool/check_short.js）→ 產生影片（tool/short_video.py，Gemini 語音）→ 放上 Cloudflare Pages 專案 fiveminute-shorts
-#      （https://fiveminute-shorts.pages.dev/日期.mp4，只放最新一支，平台抓走後就各自保存）→ 各平台發文（tool/short_post.js）。
+#      （https://fiveminute-shorts.pages.dev/日期.mp4，只放當天的中英文各一支，平台抓走後就各自保存）→ 各平台發文（tool/short_post.js）。
 # - 自動：只在 short.json 第一次推上來、而且是台北今天那一期時才發（之後修改 short.json 不會重發，Telegram 沒辦法查重複）。
 # - 手動：Actions → short → Run workflow。build＝只產生影片並放上網址（不發文）；post＝產生並發文（已貼過的平台會跳過，Telegram 會再貼一次）；issue 填 example＝用 routine/short-example.json 試做（不發文）；
 #   check＝不產生影片、不發文，用網址上現有的影片確認各平台收得下（Threads／Instagram 建容器不發布、Facebook 不公開上傳再刪、Telegram 查權限）。
+# 英文版（issues/日期/en/short.json，2026-11-23 起）：旁白用 Kokoro（開源，不花 Gemini 額度），影片是 日期-en.mp4。
+#   推上來時只產生影片、放上網址（早上就知道做不做得出來）；發文由 Apps Script waveTick 在紐約早上 8 點觸發
+#   （functions/mail/wave.js → 這裡，action=post、scheduled=yes），重新產生一次再發到同一組 Threads、Facebook、Instagram 和 Telegram 英文頻道。
 # 需要 repo secrets：GEMINI_API_KEY（Google AI Studio 免費金鑰）；其餘沿用 CLOUDFLARE_*、THREADS_*、FB、TELEGRAM_*、SEND_API_KEY。
 name: short
+# 後台用標題分中英文（英文版的標題有 /en 或結尾是 en）
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('short {0} {1}', inputs.action, inputs.issue) || github.event.head_commit.message }}
 
 on:
   push:
     branches: [main]
     paths:
       - issues/*/short.json
+      - issues/*/en/short.json
   workflow_dispatch:
     inputs:
       action:
@@ -21,7 +27,11 @@ on:
         options: [build, post, check]
         default: build
       issue:
-        description: '期數資料夾（例如 issues/2026-11-20），空白＝最新一期有 short.json 的；example＝用範例試做（不發文）'
+        description: '期數資料夾（例如 issues/2026-11-20，英文版 issues/2026-11-20/en），空白＝最新一期有 short.json 的；example＝用範例試做、example-en＝英文範例（都不發文）'
+        required: false
+        default: ''
+      scheduled:
+        description: 'Apps Script 定時發英文版用：yes＝找不到稿子就跳過（不算失敗）'
         required: false
         default: ''
 
@@ -48,7 +58,6 @@ jobs:
       - name: Decide
         id: d
         run: |
-          if [ -z "$GEMINI_API_KEY" ]; then echo "還沒設定 GEMINI_API_KEY，跳過"; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
           today=$(TZ=Asia/Taipei date +%F)
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             dir="${{ inputs.issue }}"
@@ -58,22 +67,54 @@ jobs:
               d=$(node -p "require('./routine/short-example.json').date"); dir="issues/$d"
               cp routine/short-example.json "$dir/short.json"; post=no
             fi
+            # example-en：英文範例 routine/short-example-en.json（Kokoro 語音），同樣只產生影片、不發文
+            if [ "$dir" = "example-en" ]; then
+              d=$(node -p "require('./routine/short-example-en.json').date"); dir="issues/$d/en"
+              mkdir -p "$dir"; cp routine/short-example-en.json "$dir/short.json"; post=no
+            fi
             [ -z "$dir" ] && dir=$(ls -d issues/*/ | sed 's#/$##' | while read d; do [ -f "$d/short.json" ] && echo "$d"; done | sort | tail -1)
           else
             # 這次 push（可能有好幾個 commit）新增（不是修改）的 short.json，而且是今天那一期，才自動發
             before="${{ github.event.before }}"
             if echo "$before" | grep -q '^0*$'; then base=$(git hash-object -t tree /dev/null); else git fetch -q --depth=1 origin "$before"; base="$before"; fi
-            dir=$(git diff --name-status "$base" HEAD -- 'issues/*/short.json' | awk '$1=="A"{print $2}' | sed 's#/short.json##' | sort | tail -1)
-            if [ -z "$dir" ]; then echo "short.json 是修改不是新增，不自動發（要重發請手動跑 post）"; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
-            post=$([ "$(basename "$dir")" = "$today" ] && echo yes || echo no)
+            added=$(git diff --name-status "$base" HEAD -- 'issues/*/short.json' | awk '$1=="A"{print $2}' | sed 's#/short.json##' | sort)
+            zh=$(echo "$added" | grep -v '/en$' | grep . | tail -1 || true)
+            en=$(echo "$added" | grep '/en$' | tail -1 || true)
+            if [ -n "$zh" ]; then
+              dir="$zh"; post=$([ "$(basename "$dir")" = "$today" ] && echo yes || echo no)
+              [ -n "$en" ] && echo "同一次 push 也有英文稿：這次只做中文；英文版到紐約早上 8 點定時發文時會重新產生"
+            elif [ -n "$en" ]; then
+              # 英文版推上來只產生影片（先確認做得出來），發文交給 Apps Script 定時觸發
+              dir="$en"; post=no
+            else echo "short.json 是修改不是新增，不自動發（要重發請手動跑 post）"; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
           fi
-          [ -f "$dir/short.json" ] || { echo "找不到 $dir/short.json"; exit 1; }
+          if [ ! -f "$dir/short.json" ]; then
+            if [ "${{ inputs.scheduled }}" = "yes" ]; then echo "今天沒有 $dir/short.json，定時發文跳過"; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+            echo "找不到 $dir/short.json"; exit 1
+          fi
+          lang=$(node -p "require('./$dir/short.json').lang || 'zh'"); date=$(node -p "require('./$dir/short.json').date")
+          suf=$([ "$lang" = "en" ] && printf '%s' '-en' || true)  # echo 會把 -en 當成選項
+          echo "lang=$lang" >> "$GITHUB_OUTPUT"; echo "date=$date" >> "$GITHUB_OUTPUT"; echo "suf=$suf" >> "$GITHUB_OUTPUT"
+          if [ "$lang" = "zh" ] && [ -z "$GEMINI_API_KEY" ] && [ "${{ inputs.action }}" != "check" ]; then echo "還沒設定 GEMINI_API_KEY，跳過"; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ "${{ inputs.action }}" = "check" ]; then echo "dir=$dir" >> "$GITHUB_OUTPUT"; echo "go=check" >> "$GITHUB_OUTPUT"; echo "只檢查各平台：$dir"; exit 0; fi
           echo "期數：$dir；發文：$post"
           echo "dir=$dir" >> "$GITHUB_OUTPUT"; echo "post=$post" >> "$GITHUB_OUTPUT"; echo "go=yes" >> "$GITHUB_OUTPUT"
       - name: Check script
         if: steps.d.outputs.go == 'yes'
         run: node tool/check_short.js "${{ steps.d.outputs.dir }}"
+      # 英文版旁白：Kokoro（kokoro-onnx，Apache 2.0）。模型檔約 340MB，快取起來不用每次下載
+      - uses: actions/setup-python@v5
+        if: steps.d.outputs.go == 'yes' && steps.d.outputs.lang == 'en'
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        if: steps.d.outputs.go == 'yes' && steps.d.outputs.lang == 'en'
+        with:
+          path: ~/.cache/kokoro
+          key: kokoro-v1.0
+      - name: Install Kokoro
+        if: steps.d.outputs.go == 'yes' && steps.d.outputs.lang == 'en'
+        run: python3 -m pip install -q kokoro-onnx==0.6.1
       # 旁白快取：同一期重跑不會再花 Gemini 額度（每個模型每天只有 10 次）
       - uses: actions/cache@v4
         if: steps.d.outputs.go == 'yes'
@@ -90,8 +131,12 @@ jobs:
           if [ -d _shorts/work ]; then find _shorts/work -type f -mtime +5 -delete; fi
           python3 tool/short_video.py "${{ steps.d.outputs.dir }}" _shorts
           mkdir -p _site_shorts
-          d=$(basename "${{ steps.d.outputs.dir }}")
+          d="${{ steps.d.outputs.date }}${{ steps.d.outputs.suf }}"
           cp "_shorts/$d.mp4" "_shorts/$d.srt" _site_shorts/
+          # 每次上傳會蓋掉整個網址專案：同一天另一種語言的影片還在網址上就一起帶著（英文版要留到晚上發文）
+          for f in "${{ steps.d.outputs.date }}.mp4" "${{ steps.d.outputs.date }}.srt" "${{ steps.d.outputs.date }}-en.mp4" "${{ steps.d.outputs.date }}-en.srt"; do
+            [ -f "_site_shorts/$f" ] || curl -sfL "https://fiveminute-shorts.pages.dev/$f" -o "_site_shorts/$f" || rm -f "_site_shorts/$f"
+          done
           printf '/*.mp4\n  Content-Type: video/mp4\n  Cache-Control: public, max-age=86400\n' > _site_shorts/_headers
           echo '<!doctype html><meta charset="utf-8"><title>早上五分鐘短影音</title><p>早上五分鐘每日短影音暫存，完整內容在 <a href="https://fiveminute.today">fiveminute.today</a></p>' > _site_shorts/index.html
           ls -la _site_shorts
@@ -121,6 +166,7 @@ jobs:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ZH: ${{ secrets.TELEGRAM_CHANNEL_ZH }}
+          TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
       - name: Check platforms (no posting)
         if: steps.d.outputs.go == 'check'
         run: node tool/short_post.js "${{ steps.d.outputs.dir }}" check
@@ -130,3 +176,4 @@ jobs:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ZH: ${{ secrets.TELEGRAM_CHANNEL_ZH }}
+          TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}

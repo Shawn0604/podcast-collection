@@ -7,6 +7,7 @@
 - YouTube Shorts、TikTok 沒有自動發：用 API 上傳的影片要先通過平台審核才能公開（YouTube 未審核的專案上傳一律鎖成私人）
 - 狀態：2026-11-19 工具與 short.yml 上線；2026-11-21 GitHub 上用範例試做通過（Leda、50.8 秒、中文字型正常），同一天 routine 加上第 6.6 節，每天自動發（週日也做，從本週重點挑；使用者 2026-11-21）
 - 樣板與決策過程：`handoff/短影音樣板_2026-11-19/樣板說明.md`（不在這個 repo）
+- 英文版（2026-11-23）：同一個故事的英文影片，貼到**同一組** Threads、Facebook、Instagram 帳號和 Telegram 英文頻道，紐約早上 8 點發。見下面「英文版」
 
 ## 流程
 
@@ -15,7 +16,7 @@ routine 第 6.6 節 → issues/DATE/short.json（稿子＋每一場畫面的資�
   └→ short.yml（short.json 第一次推上來、而且是台北今天那一期）
        ├ check_short.js 再檢查一次
        ├ short_video.py：Gemini 語音（每場整段念）→ Chrome 截圖每一句的畫面 → FFmpeg 交叉淡入合成 MP4＋SRT
-       ├ 放上 Cloudflare Pages 專案 fiveminute-shorts：https://fiveminute-shorts.pages.dev/DATE.mp4（只放最新一支）
+       ├ 放上 Cloudflare Pages 專案 fiveminute-shorts：https://fiveminute-shorts.pages.dev/DATE.mp4（只放當天的影片，中英文各一支）
        └ short_post.js：Threads、Facebook、Instagram Reels、Telegram 中文頻道
 ```
 
@@ -106,9 +107,51 @@ v1 太生硬（像一串新聞標題），v2 太像 AI（「不是 X 而是 Y」
 - 每個平台失敗會重試一次；結果寫進後台社群紀錄（platform：`threads-video`、`facebook-video`、`instagram-reels`、`telegram-zh-video`）。有平台失敗就讓 Action 失敗，GitHub 會寄通知
 - 影片規格照 Instagram Reels：H.264、AAC 48kHz 128kbps、faststart、1080×1920、30fps
 
+## 英文版（2026-11-23）
+
+使用者 2026-11-23 決定：英文版放在同一組社群帳號，中文早上發、英文晚一點發。不另外申請 Gemini 帳號（規避免費額度違反 Google 條款，也可能連中文版的金鑰一起被停），英文旁白改用開源的 Kokoro。
+
+```
+routine 第 6.7 節 → issues/DATE/en/short.json（"lang": "en"）→ node tool/check_short.js issues/DATE/en 通過才推（10:30 前）
+  └→ short.yml（push）：只產生影片、放上 fiveminute-shorts.pages.dev/DATE-en.mp4，不發文（早上就知道做不做得出來）
+Apps Script waveTick（每小時）→ 紐約當地 8–11 點、今天還沒觸發 → functions/mail/wave.js（wave=short-en）
+  └→ short.yml（action=post、issue=issues/DATE/en、scheduled=yes）：重新產生影片 → 貼到 Threads、Facebook、Instagram Reels、Telegram 英文頻道
+```
+
+- **旁白**：Kokoro（[kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) 0.6.1，模型 Apache 2.0，可商用），聲音 `af_heart`（美式女聲，使用者 2026-11-23 選的）。在 Actions 上跑，不花 Gemini 額度；模型檔約 340MB，第一次下載後放在 Actions 快取（`~/.cache/kokoro`）。short.json 可用 `voice` 換聲音（`af_bella`、`am_michael`、`bf_emma`…）
+- **時間**：紐約早上 8 點（台北約 21:00，美國夏令時間 20:00），改 `apps-script/Code.gs` 的 `SHORT_EN_AT`。今天沒有英文稿，定時那次就跳過（不算失敗）
+- **貼文**：開頭「FiveMinute Daily | Short | Nov 23 (Mon)」，和中文版分開判斷有沒有貼過。連結到 `/en/issues/DATE/`，來源標記 `?src=threads_short_en`、`facebook_short_en`、`telegram_short_en`
+- **後台紀錄**：platform `threads-video-en`、`facebook-video-en`、`instagram-reels-en`、`telegram-en-video`（名稱在 `tool/short_post.js` 的 `PLATFORMS`，`tool/test_code_gs.js` 會確認 Apps Script 收得下）。後台「今天」有一列「英文短影音」，「每一期」表多四欄
+- **畫面**：同樣七種版型，字型換成 Bricolage Grotesque，品牌名 FiveMinute Daily，片尾網址 fiveminute.today/en。字幕照英文斷行，數字一樣用強調色
+- **範例**：[routine/short-example-en.json](../routine/short-example-en.json)（11/23 那期，47 秒，使用者 2026-11-23 核可）。手動試做：Actions → short，issue 填 `example-en`（只產生影片、不發文）
+
+### 英文稿規則（check_short.js 看到 `"lang": "en"` 就換這套）
+
+| 項目 | 規則 |
+|---|---|
+| 位置 | `issues/DATE/en/short.json`，要有 `"lang": "en"`；`date` 是上一層資料夾的日期 |
+| 長度 | 每句 20 個英文字內；整支 100–140 字（建議 110–135；af_heart 每秒約 2.9 字） |
+| 結尾 | cta 兩句固定：「FiveMinute Daily. One story, made simple, every morning.」「The link's in the bio. See you tomorrow.」 |
+| 不能有 | 中文字、全形標點；「It's not X, it's Y」、In short、Simply put、Here's the thing、two things 這類套路句；破折號 |
+| 數字 | 和中文版一樣要在最近 7 天的日報找得到（中文版和 `en/` 都算），否則寫進 `derived`。英文日期（Nov 25、Dec 8–9）不算數字 |
+| 標題 | `title` 90 字元內 |
+
+畫面上限（字元數，大標題太寬會自動縮字）：
+
+| 版型 | 上限 |
+|---|---|
+| `hook` | `title` 最多 3 行、每行 20 字元；`chips` 最多 2 個 |
+| `chart` | `points` 最多 4 個、`label` 12 字元；`kicker`＋`total` 合計 36 字元；`badge.text` 18 字元 |
+| `bignumber` | `value`＋`unit` 11 字元；`bars` 最多 3 條 |
+| `cards` | 最多 2 張；`title` 30 字元、`sub` 50 字元 |
+| `chain` | 最多 3 個 `nodes`；`title` 18 字元、`link` 與 `sub` 28 字元 |
+| `takeaway` | `points` 最多 2 個（`title` 18、`sub` 34 字元）；`card.bullets` 最多 2 條、每條 50 字元 |
+
+寫法：同一個故事重寫成英文口語，不是逐句翻譯；寫給海外台灣人和關心台灣的外國人，時間用美東時間，台灣特有的東西補幾個字；事實與數字和中文版一樣。判斷那一場的 `source` 寫「… is our view, not investment advice」。
+
 ## 手動
 
 - 只產生影片看看（不發文、不花額度以外的東西）：Actions → short → Run workflow，action 選 build。影片在執行紀錄的 Artifacts（short-video），也會放上 fiveminute-shorts.pages.dev
-- 補發：action 選 post（已貼過的 Threads、Facebook、Instagram 會跳過；Telegram 會再貼一次）
+- 補發：action 選 post（已貼過的 Threads、Facebook、Instagram 會跳過；Telegram 會再貼一次）。英文版 issue 填 `issues/DATE/en`
 - 檢查各平台收不收得下（不產生影片、不發文、不花 Gemini 額度）：action 選 check、issue 填 example。用網址上現有的影片：Threads、Instagram 建容器但不發布（24 小時後自己消失），Facebook 上傳成不公開再刪掉，Telegram 確認機器人在頻道能發文
 - 不要在台灣時間下午 4 點之後手動 build 新稿子：Gemini 額度到隔天下午 4 點才重置，隔天早上的自動影片會跟著少額度（會自動改用第二個模型，但聲音略有差異）

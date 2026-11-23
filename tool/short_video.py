@@ -19,6 +19,25 @@ GEMINI_MODELS = ['gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts']
 GEMINI_VOICE = 'Leda'
 GEMINI_STYLE = '用台灣口音的國語，語氣溫暖、自然、節奏輕快，像在跟朋友聊今天看到的新聞，不要像新聞主播，說：'
 GEMINI_GAP = 21.0  # 免費額度每分鐘 3 次
+# 英文版（short.json 的 "lang": "en"，放在 issues/日期/en/short.json）：旁白用 Kokoro（開源、Apache 2.0、可商用），
+#   在本機或 Actions 上跑，不花 Gemini 額度。模型檔第一次會下載到 KOKORO_DIR（預設 ~/.cache/kokoro，約 340MB）
+KOKORO_VOICE = 'af_heart'
+KOKORO_SPEED = 1.0
+KOKORO_FILES = {'kokoro-v1.0.onnx': 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx',
+                'voices-v1.0.bin': 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin'}
+
+UI = {
+    'zh': dict(brand='早上五分鐘', tag='新聞解說', tagline='每天早上五分鐘，掌握真正重要的資訊', btn='免費訂閱電子報', bio='連結在個人檔案',
+               disclaimer='資訊整理，不是買賣建議', keypoints='重點', bullet='・', html='zh-Hant', suffix=''),
+    'en': dict(brand='FiveMinute Daily', tag='News explained', tagline='What you need to know today, in five minutes', btn='Subscribe free',
+               bio='Link in bio', disclaimer='For information only, not investment advice', keypoints='KEY POINTS', bullet='• ', html='en', suffix='-en'),
+}
+LANG = ['zh']  # main() 依 short.json 設定
+
+
+def U(k):
+    return UI[LANG[0]][k]
+
 
 esc = html.escape
 
@@ -129,6 +148,17 @@ h2{font-size:64px;line-height:1.2;font-weight:900}
 .cta p{font-size:36px;color:var(--soft);margin-top:18px}
 .btn{margin-top:60px;background:var(--lime);color:var(--green);font-size:48px;font-weight:900;padding:30px 64px;border-radius:999px}
 .url{margin-top:28px;font-size:46px;font-weight:700}
+.lang-en{font-family:'Bricolage Grotesque',sans-serif}
+.lang-en .bar b{letter-spacing:0}
+.lang-en .bar span{letter-spacing:1px}
+.lang-en .kick{letter-spacing:3px}
+.lang-en h1{letter-spacing:-1px;line-height:1.08}
+.lang-en h2{line-height:1.12}
+.lang-en .chip small{letter-spacing:2px;min-width:0}
+.lang-en .cardx .d{letter-spacing:1px}
+.lang-en .cap p{font-size:50px;line-height:1.3;letter-spacing:0}
+.lang-en .big small{font-family:'Bricolage Grotesque'}
+.lang-en .cta h2{font-size:78px;letter-spacing:0}
 """
 # 字型載入後：大標題太寬就縮字；畫面內容比舞台高或寬，就整個等比例縮小，不會壓到出處和字幕
 FIT = ("<script>document.fonts.ready.then(()=>{const s=document.querySelector('.stage'),f=s.firstElementChild;"
@@ -152,6 +182,9 @@ def vis(k, at):
 
 def caption_html(s):
     """字幕：句尾不放標點、句中句號改逗號、數字用強調色、只在標點後換行"""
+    if LANG[0] == 'en':  # 英文：句尾逗號句號拿掉（問號保留），數字強調，照字詞自然換行
+        s = re.sub(r'[,.;:]$', '', s.strip())
+        return re.sub(r'(\$?\d[\d,\.:]*\d%?|\$?\d%?)', r'<b>\1</b>', esc(s, quote=False))  # quote=False：撇號不能變成 &#x27;（數字會被強調）
     s = re.sub(r'[，。；：、]$', '', s).replace('。', '，')
     s = re.sub(r'([\d][\d,\.]*\s*(?:%|億美元|萬億|億|萬|多點|點|元|美元)?)', r'<b>\1</b>', esc(s))
     return ''.join(f'<span class="sg">{x}</span>' for x in re.split(r'(?<=[，：；、？])', s) if x)
@@ -245,17 +278,17 @@ def st_takeaway(sc, k):
     card = sc.get('card') or {}
     at = int(card.get('at', 1)) if card else 99
     pts = ''.join(f'<div class="pt"><h2>{txt(p.get("mark", ""))} {txt(p.get("title"))}</h2><div class="s">{txt(p.get("sub"))}</div></div>' for p in sc.get('points', []))
-    bullets = '<br>'.join('・' + txt(b) for b in card.get('bullets', []))
+    bullets = '<br>'.join(U('bullet') + txt(b) for b in card.get('bullets', []))
     box = (f'<div class="{"" if k >= at else "hide"}" style="margin-top:60px"><div class="cardx solid"><div class="t" style="font-size:56px">{txt(card.get("title"))}</div>'
            f'<div class="s" style="margin-top:22px">{bullets}</div></div></div>') if card else ''
-    return f'<div class="kick">{txt(sc.get("kicker", "重點"))}</div><div class="{"dim" if card and k >= at else ""}">{pts}</div>{box}'
+    return f'<div class="kick">{txt(sc.get("kicker", U("keypoints")))}</div><div class="{"dim" if card and k >= at else ""}">{pts}</div>{box}'
 
 
 def st_cta(sc, k):
     last = len(sc['lines']) - 1
-    return (f'<div class="cta"><img src="{MARK}"><h2>早上五分鐘</h2><p>每天早上五分鐘，掌握真正重要的資訊</p>'
-            f'<div class="btn">免費訂閱電子報</div><div class="url en">fiveminute.today</div>'
-            f'<p style="font-size:30px;margin-top:30px">{"連結在個人檔案" if k >= last else "&nbsp;"}</p></div>')
+    return (f'<div class="cta"><img src="{MARK}"><h2>{U("brand")}</h2><p>{U("tagline")}</p>'
+            f'<div class="btn">{U("btn")}</div><div class="url en">fiveminute.today{"/en" if LANG[0] == "en" else ""}</div>'
+            f'<p style="font-size:30px;margin-top:30px">{U("bio") if k >= last else "&nbsp;"}</p></div>')
 
 
 STAGES = dict(hook=st_hook, chart=st_chart, bignumber=st_bignumber, cards=st_cards, chain=st_chain, takeaway=st_takeaway, cta=st_cta)
@@ -265,12 +298,14 @@ def page(short, si, k):
     sc = short['scenes'][si]
     n = len(short['scenes'])
     dark = sc.get('theme', 'light') == 'dark'
-    date = short['date'][5:].replace('-', '.')
+    m, d = int(short['date'][5:7]), int(short['date'][8:10])
+    date = (f"{'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()[m - 1]} {d}" if LANG[0] == 'en'
+            else short['date'][5:].replace('-', '.'))
     prog = ''.join(f'<i class="{"on" if i <= si else ""}"></i>' for i in range(n))
-    source = sc.get('source') or ('資訊整理，不是買賣建議' if sc['type'] == 'cta' else '')
-    return (f'<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">{FONTS}<style>{CSS}</style></head>'
-            f'<body class="{"dark" if dark else "light"}">'
-            f'<div class="bar"><img src="{MARK if dark else BADGE}"><b>早上五分鐘</b><span>新聞解說・<span class="num" style="margin:0;color:inherit">{date}</span></span></div>'
+    source = sc.get('source') or (U('disclaimer') if sc['type'] == 'cta' else '')
+    return (f'<!doctype html><html lang="{U("html")}"><head><meta charset="utf-8">{FONTS}<style>{CSS}</style></head>'
+            f'<body class="{"dark" if dark else "light"} lang-{LANG[0]}">'
+            f'<div class="bar"><img src="{MARK if dark else BADGE}"><b>{U("brand")}</b><span>{U("tag")}・<span class="num" style="margin:0;color:inherit">{date}</span></span></div>'
             f'<div class="prog">{prog}</div><div class="stage"><div class="fit">{STAGES[sc["type"]](sc, k)}</div></div>'
             f'<div class="src">{esc(source)}</div><div class="cap"><p>{caption_html(sc["lines"][k])}</p></div>{FIT}</body></html>')
 
@@ -342,6 +377,33 @@ def tts_edge(text, out_wav):
     run([FFMPEG, '-y', '-i', str(mp3), '-ar', '48000', '-ac', '1', str(out_wav)])
 
 
+_kokoro = []
+
+
+def tts_kokoro(text, voice, out_wav):
+    import urllib.request
+    import numpy as np
+    from kokoro_onnx import Kokoro
+    if not _kokoro:
+        d = Path(os.environ.get('KOKORO_DIR') or Path.home() / '.cache/kokoro')
+        d.mkdir(parents=True, exist_ok=True)
+        for name, url in KOKORO_FILES.items():
+            if not (d / name).exists():
+                print('下載 Kokoro 模型檔', name)
+                urllib.request.urlretrieve(url, d / (name + '.part'))
+                (d / (name + '.part')).rename(d / name)
+        _kokoro.append(Kokoro(str(d / 'kokoro-v1.0.onnx'), str(d / 'voices-v1.0.bin')))
+    samples, sr = _kokoro[0].create(text, voice=voice, speed=KOKORO_SPEED, lang='en-gb' if voice.startswith('b') else 'en-us')
+    raw = Path(out_wav).with_suffix('.raw.wav')
+    with wave.open(str(raw), 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+        w.writeframes((np.clip(samples, -1, 1) * 32767).astype('<i2').tobytes())
+    trim = ('silenceremove=start_periods=1:start_threshold=-45dB,areverse,'
+            'silenceremove=start_periods=1:start_threshold=-45dB,areverse')
+    run([FFMPEG, '-y', '-i', str(raw), '-af', trim, '-ar', '48000', '-ac', '1', str(out_wav)])
+    raw.unlink()
+
+
 def wav_len(p):
     with wave.open(str(p)) as w:
         return w.getnframes() / w.getframerate()
@@ -366,7 +428,19 @@ def line_times(lines, wav):
         d = re.sub(r'\D', '', m)
         return len(d) + 1 if '.' in m else max(1, 2 * sum(c != '0' for c in d) - 1)
 
+    def spoken_en(l):  # 英文：約略音節數（母音群），數字照念法估計（3.6% = three point six percent）
+        n = 0
+        for w in re.findall(r"[A-Za-z']+", l):
+            w = w.lower().rstrip("'s")
+            n += max(1, len(re.findall(r'[aeiouy]+', w)) - (1 if w.endswith('e') and len(w) > 3 and not w.endswith('le') else 0))
+        for m in re.findall(r'\d[\d,\.:]*', l):
+            d = re.sub(r'\D', '', m)
+            n += int(len(d) * 1.4) + (1 if '.' in m else 0) + 1
+        return n + l.count('%') * 2 + l.count('$') * 2
+
     def spoken(l):
+        if LANG[0] == 'en':
+            return spoken_en(l)
         w = len(re.sub(r'[\d,\.%]', '', STRIP.sub('', l)))
         return w + sum(num_syll(m) for m in re.findall(r'\d[\d,\.]*', l)) + l.count('%') * 3
     n = [spoken(l) for l in lines]
@@ -398,6 +472,19 @@ def line_times(lines, wav):
 
 def narrate(short, work):
     """每一場整段念完一次（語調才連貫）。回傳 [(wav, 場景文字)]；用哪個模型記在 work/model.txt"""
+    if LANG[0] == 'en':
+        voice = short.get('voice', KOKORO_VOICE)
+        out = []
+        for sc in short['scenes']:
+            text = ' '.join(sc['lines'])
+            key = hashlib.sha1(f'kokoro|{voice}|{KOKORO_SPEED}|{text}'.encode()).hexdigest()[:12]
+            wv = work / f'tts_{key}.wav'
+            if not wv.exists():
+                tts_kokoro(text, voice, wv)
+            out.append(wv)
+        model = f'kokoro {voice}'
+        (work / 'model.txt').write_text(model, encoding='utf-8')
+        return out, model
     engine = os.environ.get('TTS_ENGINE') or ('gemini' if os.environ.get('GEMINI_API_KEY') else '')
     if not engine:
         raise SystemExit('沒有 GEMINI_API_KEY（本機預覽可設 TTS_ENGINE=edge）')
@@ -431,6 +518,11 @@ def srt_time(t):
 def main(issue_dir, out_dir):
     issue_dir = Path(issue_dir)
     short = json.loads((issue_dir / 'short.json').read_text(encoding='utf-8'))
+    LANG[0] = short.get('lang', 'zh')
+    if LANG[0] not in UI:
+        raise SystemExit('short.json 的 lang 只能是 zh 或 en')
+    if os.environ.get('SHORT_VOICE'):  # 試聽不同聲音用
+        short['voice'] = os.environ['SHORT_VOICE']
     out = Path(out_dir).resolve()
     work = out / 'work'
     work.mkdir(parents=True, exist_ok=True)
@@ -474,7 +566,7 @@ def main(issue_dir, out_dir):
         t += segs[i - 1]['slot']
         fc.append(f'{prev}[v{i}]xfade=transition=fade:duration={XF}:offset={t:.3f}[x{i}]')
         prev = f'[x{i}]'
-    mp4 = out / f"{short['date']}.mp4"
+    mp4 = out / f"{short['date']}{U('suffix')}.mp4"
     # Instagram Reels 規格：H.264、AAC 48kHz、音訊 128kbps 以內、moov 在前面（faststart）
     cmd += ['-filter_complex', ';'.join(fc), '-map', prev, '-map', f'{len(segs)}:a',
             '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', str(FPS),
@@ -483,10 +575,10 @@ def main(issue_dir, out_dir):
 
     lines = []
     for i, s in enumerate(segs, 1):
-        cap = re.sub(r'[，。；：、]$', '', s['text']).replace('。', '，')
+        cap = re.sub(r'[,.;:]$', '', s['text'].strip()) if LANG[0] == 'en' else re.sub(r'[，。；：、]$', '', s['text']).replace('。', '，')
         end = min(s['end'] + 0.1, segs[i]['t'] - 0.02) if i < len(segs) else s['end'] + 0.1
         lines += [str(i), f"{srt_time(s['t'])} --> {srt_time(end)}", cap, '']
-    (out / f"{short['date']}.srt").write_text('\n'.join(lines), encoding='utf-8')
+    (out / f"{short['date']}{U('suffix')}.srt").write_text('\n'.join(lines), encoding='utf-8')
     total = sum(s['slot'] for s in segs)
     print(f'完成：{mp4.name}  {total:.1f} 秒  旁白 {model}  {len(segs)} 句')
     if model == 'edge':

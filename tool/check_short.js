@@ -1,5 +1,5 @@
 // 檢查每日短影音稿 issues/日期/short.json（routine 推之前跑；short.yml 產生影片前也會再跑一次）。
-// 用法：node tool/check_short.js issues/2026-11-18
+// 用法：node tool/check_short.js issues/2026-11-18（中文）、node tool/check_short.js issues/2026-11-18/en（英文版，"lang": "en"）
 // 擋下來（exit 1）：格式錯、太長太短、出現 AI 套路句、畫面或旁白裡的數字在最近 7 天的日報找不到（也沒寫在 derived 說明怎麼算的）。
 // 格式與寫稿規則見 docs/shorts.md，範例 routine/short-example.json。
 'use strict';
@@ -16,6 +16,25 @@ const BANNED = [
   [/——|—/, '破折號'],
 ];
 const LIMITS = { scenes: [5, 8], chars: [150, 195], line: 26 };
+// 英文版：算字數（words）。Kokoro af_heart 每秒約 2.9 字，140 字約 48 秒（加上場間停頓約 52 秒）
+const LIMITS_EN = { words: [100, 140], line: 20 };
+const BANNED_EN = [
+  [/\bit'?s not (just )?[^,.;?]{1,30}[,;]\s*(it'?s|but)\b/i, '"It\'s not X, it\'s Y" contrast'],
+  [/\b(in short|in a nutshell|simply put|to sum up|let'?s dive|here'?s the thing|two things|three things|it'?s worth noting)\b/i, 'stock AI phrase'],
+  [/—| - /, 'dash'],
+];
+const CTA_EN = ['FiveMinute Daily. One story, made simple, every morning.', "The link's in the bio. See you tomorrow."];
+// 英文版畫面上限（字元數；大標題太寬會自動縮字）。2026-11-23 英文樣板都在範圍內
+const clen = s => String(s || '').replace(/\*/g, '').length;
+const FIT_EN = {
+  hook: s => [(String(s.title || '').split('\n').length > 3) && 'title max 3 lines (\\n)', String(s.title || '').split('\n').some(l => clen(l) > 20) && 'title lines max 20 characters', (s.chips || []).length > 2 && 'chips max 2'],
+  chart: s => [(s.points || []).length > 4 && 'points max 4', (s.points || []).some(p => clen(p.label) > 12) && 'point label max 12 characters', s.total && clen(s.kicker) + clen(s.total.label) + clen(s.total.value) > 36 && 'kicker + total max 36 characters', s.badge && clen(s.badge.text) > 18 && 'badge text max 18 characters'],
+  bignumber: s => [clen(s.value) + clen(s.unit) > 11 && 'value + unit max 11 characters', (s.bars || []).length > 3 && 'bars max 3', (s.bars || []).some(b => !(Number(b.value) >= 0)) && 'bar value must be a number 0 or more'],
+  cards: s => [(s.cards || []).length > 2 && 'cards max 2', (s.cards || []).some(c => clen(c.title) > 30) && 'card title max 30 characters', (s.cards || []).some(c => clen(c.sub) > 50) && 'card sub max 50 characters'],
+  chain: s => [(s.nodes || []).length > 3 && 'nodes max 3', (s.nodes || []).some(n => clen(n.title) > 18) && 'node title max 18 characters', (s.nodes || []).some(n => clen(n.link) > 28 || clen(n.sub) > 28) && 'node link/sub max 28 characters'],
+  takeaway: s => [(s.points || []).length > 2 && 'points max 2', (s.points || []).some(p => clen(p.title) > 18 || clen(p.sub) > 34) && 'point title max 18, sub max 34 characters', ((s.card || {}).bullets || []).length > 2 && 'bullets max 2', ((s.card || {}).bullets || []).some(b => clen(b) > 50) && 'bullet max 50 characters'],
+};
+const words = s => (String(s).match(/[A-Za-z0-9$%][A-Za-z0-9$%'’.,:–-]*/g) || []).length;
 // 畫面放得下的上限（2026-11-21 壓力測試：超過會壓到字幕或擠成一團）。範例 routine/short-example.json 都在範圍內
 const len = s => String(s || '').replace(/[*\s]/g, '').length;
 const FIT = {
@@ -29,7 +48,9 @@ const FIT = {
 
 function numbersIn(s) {
   // 數字（含千分位、小數、%）；不算日期（11/16、2026-11-18）、年份、12 以下的整數（「第 2 季」「3 件事」這類）
-  s = String(s).replace(/\d{4}-\d{2}(-\d{2})?/g, ' ').replace(/\d{1,2}\/\d{1,2}/g, ' ').replace(/\d{1,2}:\d{2}/g, ' ');
+  // 英文日期（Nov 25、Dec 8–9）也不算
+  s = String(s).replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.? \d{1,2}(\s*[–-]\s*\d{1,2})?\b/g, ' ')
+    .replace(/\d{4}-\d{2}(-\d{2})?/g, ' ').replace(/\d{1,2}\/\d{1,2}/g, ' ').replace(/\d{1,2}:\d{2}/g, ' ');
   const out = [];
   for (const m of s.matchAll(/\d[\d,]*(\.\d+)?\s*%?/g)) {
     const raw = m[0].replace(/\s/g, '');
@@ -48,20 +69,36 @@ function check(dir, opts) {
   let j;
   try { j = JSON.parse(fs.readFileSync(file, 'utf8')); }
   catch (e) { return { errors: ['讀不到或不是合法 JSON：' + file + '（' + e.message + '）'], warns }; }
-  const folder = path.basename(path.resolve(dir));
+  const en = j.lang === 'en';
+  const inEn = path.basename(path.resolve(dir)) === 'en';
+  if (en !== inEn) errors.push(en ? '"lang": "en" 的稿子要放在 issues/日期/en/short.json' : 'issues/日期/en/short.json 要寫 "lang": "en"');
+  const folder = path.basename(inEn ? path.dirname(path.resolve(dir)) : path.resolve(dir));
   if (j.date !== folder) errors.push('date 是 ' + j.date + '，但資料夾是 ' + folder);
-  if (!j.title || String(j.title).length > 40) errors.push('title 要有，40 字以內（貼文標題用）');
+  if (en ? (!j.title || String(j.title).length > 90) : (!j.title || String(j.title).length > 40)) errors.push(en ? 'title is required, max 90 characters (post title)' : 'title 要有，40 字以內（貼文標題用）');
+  if (en) (function cjk(x, key) {
+    if (x == null) return;
+    if (typeof x === 'object') return Object.keys(x).forEach(k => cjk(x[k], k));
+    if (/[　-〿㐀-鿿＀-￯]/.test(String(x))) errors.push('英文版不能有中文字或全形標點（' + key + '）：' + String(x).slice(0, 40));
+  })(j, 'short.json');
   const sc = Array.isArray(j.scenes) ? j.scenes : [];
   if (sc.length < LIMITS.scenes[0] || sc.length > LIMITS.scenes[1]) errors.push('scenes 要 ' + LIMITS.scenes.join('–') + ' 場，現在 ' + sc.length);
   if (sc.length && sc[0].type !== 'hook') errors.push('第一場要是 hook');
   if (sc.length && sc[sc.length - 1].type !== 'cta') errors.push('最後一場要是 cta');
   let chars = 0;
+  if (en && sc.length && JSON.stringify(sc[sc.length - 1].lines) !== JSON.stringify(CTA_EN)) errors.push('cta lines must be exactly: ' + CTA_EN.join(' / '));
   sc.forEach((s, i) => {
     const at = '第 ' + (i + 1) + ' 場（' + s.type + '）';
     if (!TYPES.includes(s.type)) errors.push(at + '：type 只能是 ' + TYPES.join('、'));
     const lines = Array.isArray(s.lines) ? s.lines : [];
     if (lines.length < 1 || lines.length > 3) errors.push(at + '：lines 要 1–3 句');
     lines.forEach(l => {
+      if (en) {
+        const w = words(l);
+        chars += w;
+        if (w > LIMITS_EN.line) errors.push(at + ': line too long (' + w + ' words, max ' + LIMITS_EN.line + '): ' + l);
+        for (const [re, why] of BANNED_EN) if (re.test(l)) errors.push(at + ': ' + why + ': ' + l);
+        return;
+      }
       const n = String(l).replace(STRIP, '').length;
       chars += n;
       if (n > LIMITS.line) errors.push(at + '：這句太長（' + n + ' 字，上限 ' + LIMITS.line + '）：' + l);
@@ -72,19 +109,21 @@ function check(dir, opts) {
     const ats = [s.at, ...(s.chips || []), ...(s.points || []), ...(s.cards || []), ...(s.nodes || []), ...(s.bars || []), s.badge, s.total, s.card]
       .map(x => x && typeof x === 'object' ? x.at : x).filter(x => x != null);
     if (ats.some(a => !Number.isInteger(Number(a)) || Number(a) < 0 || Number(a) >= lines.length)) errors.push(at + '：at（第幾句出現）要是 0 到 ' + (lines.length - 1));
-    if (FIT[s.type]) FIT[s.type](s).filter(Boolean).forEach(m => errors.push(at + '：畫面放不下：' + m));
+    const fit = en ? FIT_EN : FIT;
+    if (fit[s.type]) fit[s.type](s).filter(Boolean).forEach(m => errors.push(at + '：畫面放不下：' + m));
     if (s.type === 'chart' && (!Array.isArray(s.points) || s.points.length < 2 || s.points.some(p => !Number.isFinite(Number(p.value))))) errors.push(at + '：chart 要有 2 個以上 points，value 是數字');
     if (s.type === 'bignumber' && !s.value) errors.push(at + '：bignumber 要有 value');
     if (s.type === 'cards' && !(s.cards || []).length) errors.push(at + '：cards 要有卡片');
     if (s.type === 'chain' && (s.nodes || []).length < 2) errors.push(at + '：chain 要 2 個以上 nodes');
   });
-  if (chars < LIMITS.chars[0] || chars > LIMITS.chars[1]) errors.push('旁白總共 ' + chars + ' 字，要 ' + LIMITS.chars.join('–') + ' 字（Leda 約 40–51 秒）');
+  if (en) { if (chars < LIMITS_EN.words[0] || chars > LIMITS_EN.words[1]) errors.push('narration is ' + chars + ' words, needs ' + LIMITS_EN.words.join('–') + ' (af_heart about 40–52 seconds)'); }
+  else if (chars < LIMITS.chars[0] || chars > LIMITS.chars[1]) errors.push('旁白總共 ' + chars + ' 字，要 ' + LIMITS.chars.join('–') + ' 字（Leda 約 40–51 秒）');
 
-  // 數字查證：畫面與旁白的每個數字，都要在最近 7 天的日報（sections、summary、sources）出現過，或寫在 derived 說明怎麼算的
-  const issues = path.dirname(path.resolve(dir));
+  // 數字查證：畫面與旁白的每個數字，都要在最近 7 天的日報（sections、summary、sources；英文版也查 en/ 底下的）出現過，或寫在 derived 說明怎麼算的
+  const issues = path.dirname(inEn ? path.dirname(path.resolve(dir)) : path.resolve(dir));
   const days = fs.readdirSync(issues).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= folder).sort().slice(-7);
   let corpus = '';
-  for (const d of days) for (const f of ['sections.json', 'summary.json', 'sources.json']) {
+  for (const d of days) for (const f of ['sections.json', 'summary.json', 'sources.json', 'en/sections.json', 'en/summary.json']) {
     const p = path.join(issues, d, f);
     if (fs.existsSync(p)) corpus += fs.readFileSync(p, 'utf8') + '\n';
   }
@@ -107,7 +146,7 @@ function check(dir, opts) {
     }
   })(j.scenes, 'scenes');
   if (j.title) for (const v of numbersIn(j.title)) if (!known.has(v) && !known.has(v.replace('%', ''))) errors.push('標題的數字 ' + v + ' 查不到來源，也沒有寫在 derived');
-  return { errors, warns, chars };
+  return { errors, warns, chars, en };
 }
 
 module.exports = { check, numbersIn };
@@ -118,5 +157,5 @@ if (require.main === module) {
   const r = check(dir);
   r.warns.forEach(w => console.log('注意：' + w));
   if (r.errors.length) { console.error('short.json 沒通過（' + r.errors.length + ' 項）：\n- ' + r.errors.join('\n- ')); process.exit(1); }
-  console.log('short.json 通過檢查（旁白 ' + r.chars + ' 字）');
+  console.log('short.json 通過檢查（旁白 ' + r.chars + (r.en ? ' words' : ' 字') + '）');
 }

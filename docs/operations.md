@@ -136,6 +136,7 @@
 | 亞洲（預設） | routine 推上 `sections.json` 就寄（台北上午 9 點前，英文版 9:30 前後）；台北 09:30 排程備援 | GitHub push |
 | 歐洲 | 倫敦上午 7 點（台北約 15:00，夏令 14:00） | Apps Script `waveTick`（每小時）→ `functions/mail/wave.js` → `mail.yml`（wave=europe） |
 | 美洲 | 紐約上午 7 點（台北約 20:00，夏令 19:00） | 同上（wave=americas） |
+| 英文短影音（不是寄信） | 紐約上午 8 點（台北約 21:00，夏令 20:00） | 同一個 `waveTick` → `functions/mail/wave.js`（wave=short-en）→ `short.yml`（發 `issues/DATE/en`）。見 [shorts.md](shorts.md) |
 
 - 訂閱時（Email、LINE 號碼）網站把瀏覽器時區送給 Apps Script，自動分到最近的時段；設定頁有「寄送時段」可以改，會顯示換算成讀者自己的時間。舊讀者沒有時區紀錄，打開設定頁時若偵測到在別的時段，會先選好並提示按「儲存」。
 - 不用 GitHub 排程觸發歐洲、美洲：GitHub 排程常晚 3 小時。Apps Script 觸發器由 `apps-script.yml` 部署後呼叫 `ensureTriggers` 自動建立；`waveStatus`（帶 SEND_API_KEY）可以看觸發器在不在、今天觸發了沒、各時段幾位讀者。

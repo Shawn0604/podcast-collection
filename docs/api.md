@@ -313,7 +313,7 @@ curl -sL -H 'Content-Type: text/plain' -d "{\"key\":\"$SEND_API_KEY\",\"api\":\"
 | 參數 | 格式 | 說明 |
 |---|---|---|
 | `date` | 日期 | 哪一期；權杖更新是那天的日期 |
-| `platform` | 字串 | `telegram-zh`、`telegram-en`、`threads`、`facebook`、`instagram`、`threads-token`；短影音 `threads-video`、`facebook-video`、`instagram-reels`、`telegram-zh-video`（2026-11-23 才加進允許清單，之前短影音的紀錄都被擋下） |
+| `platform` | 字串 | `telegram-zh`、`telegram-en`、`threads`、`facebook`、`instagram`、`threads-token`；短影音 `threads-video`、`facebook-video`、`instagram-reels`、`telegram-zh-video`；英文短影音 `threads-video-en`、`facebook-video-en`、`instagram-reels-en`、`telegram-en-video`（2026-11-23 才加進允許清單，之前短影音的紀錄都被擋下） |
 | `status` | 字串 | `posted`（這次貼出）、`skipped`（之前已貼過）、`text`（圖片失敗改發純文字）、`failed`（沒貼出） |
 | `note` | 字串 | 失敗原因或備註，最多 500 字 |
 | `source` | 字串 | 哪個 Action 寫的（`mail`、`threads`、`telegram`、`facebook`） |
@@ -386,7 +386,7 @@ Email 訂閱者傳「綁定 xxxxxxxx」：把 LINE 接到他的訂閱上。
 確認每小時的 `waveTick` 觸發器存在，沒有就建立。[apps-script.yml](../.github/workflows/apps-script.yml) 每次部署後呼叫。不用參數。回應：`{ ok, created }`。
 
 #### `waveStatus`
-看分時段寄送的狀態。不用參數。回應：`{ ok, trigger, today, europe, americas, readers }`（`trigger`：觸發器在不在；`europe`／`americas`：今天這個時段觸發的時間；`readers`：各時段人數）。
+看分時段寄送的狀態。不用參數。回應：`{ ok, trigger, today, europe, americas, shortEn, readers }`（`trigger`：觸發器在不在；`europe`／`americas`：今天這個時段觸發的時間；`shortEn`：今天觸發英文短影音發文的時間；`readers`：各時段人數）。
 
 #### `setSecret`
 部署時把金鑰存進指令碼屬性。
@@ -460,11 +460,11 @@ LINE 平台把官方帳號收到的事件 `POST` 到這裡。
 ### `/mail/wave`
 [functions/mail/wave.js](../functions/mail/wave.js)　**［線上驗證：沒 key 回 401、GET 回 200］**
 
-Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再觸發 `mail.yml`。
+Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再觸發 `mail.yml`；紐約早上 8 點的 `short-en` 觸發 `short.yml` 發今天的英文短影音（`action=post`、`issue=issues/日期/en`、`scheduled=yes`）。
 
 | 方法 | 內文 | 回應 |
 |---|---|---|
-| `POST` | `{ "key": SEND_API_KEY, "wave": "europe" \| "americas" }`，`Content-Type: application/json` | `200 { ok: true, wave }`；`401 unauthorized`；`400 bad wave`／`bad json`；`502`（GitHub 拒絕） |
+| `POST` | `{ "key": SEND_API_KEY, "wave": "europe" \| "americas" \| "short-en", "date": "YYYY-MM-DD" }`（`date` 只有 `short-en` 要），`Content-Type: application/json` | `200 { ok: true, wave }`；`401 unauthorized`；`400 bad wave`／`bad date`／`bad json`；`502`（GitHub 拒絕） |
 | `GET` | 無 | `200`，一行字（確認端點存在） |
 
 ### `/u`（一鍵退訂）
