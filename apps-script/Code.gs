@@ -1013,13 +1013,22 @@ function adminOverview() {
   const sources = Object.keys(src).map(k => src[k]).sort((a, b) => b.total - a.total || a.source.localeCompare(b.source));
   // 每個寄送時段的有效讀者數、今天已寄幾位；歐洲、美洲另外附 waveTick 今天觸發的時間（空白＝還沒觸發）
   // unsent：今天還沒收到的讀者（後台「今天」點開寄信那一項時列出來，最多 30 位）
-  const waves = {}; WAVES.forEach(w => waves[w] = { active: 0, sent: 0, unsent: [] });
-  act.forEach(r => {
-    const x = waves[waveOfRow(r)]; x.active++;
-    if (r.last_sent && cellDate(r.last_sent) === today) x.sent++;
-    else if (x.unsent.length < 30) x.unsent.push({ id: viewId(r.token), name: isLineOnly(r) ? (String(r.line_name || '') || 'LINE 讀者') : String(r.email) });
-  });
+  // late：今天這個時段寄出以後才訂閱的人。確認時的歡迎信已經附了最新一期，明天起才照常收到，所以不算在今天的 active 裡
+  // （使用者 2026-11-23：今天才訂閱的人被算成「歐洲沒收到」）。寄出的時間：亞洲＝今天第一次正式寄送（寄送紀錄），
+  // 歐洲、美洲＝waveTick 觸發的時間；觸發時那個時段沒有讀者（'none'），之後才出現的今天新訂閱都算 late
+  const waves = {}; WAVES.forEach(w => waves[w] = { active: 0, sent: 0, late: 0, unsent: [] });
   ['europe', 'americas'].forEach(w => waves[w].dispatched = props().getProperty('wave_' + w + '_' + today) || '');
+  const asiaRun = runs.filter(x => x.date === today && x.mode === 'live').map(x => Date.parse(String(x.time).replace(' ', 'T') + ':00+08:00')).filter(t => t > 0).sort()[0];
+  const sentAt = w => w === 'asia' ? asiaRun || Infinity : waves[w].dispatched === 'none' ? 0 : Date.parse(waves[w].dispatched) || Infinity;
+  const ms = v => v instanceof Date ? v.getTime() : Date.parse(v) || 0;
+  act.forEach(r => {
+    const w = waveOfRow(r), x = waves[w];
+    if (r.last_sent && cellDate(r.last_sent) === today) { x.active++; x.sent++; return; }
+    // 今天才訂閱的：確認時間大約是 updated（訂閱後還沒改過設定）
+    if (dayOf(r.created) === today && Math.max(ms(r.created), ms(r.updated)) > sentAt(w)) { x.late++; return; }
+    x.active++;
+    if (x.unsent.length < 30) x.unsent.push({ id: viewId(r.token), name: isLineOnly(r) ? (String(r.line_name || '') || 'LINE 讀者') : String(r.email) });
+  });
   return { ok: true, today, sources, waves,
     active: act.length, byChannel: { email: by.email || 0, line: by.line || 0, both: by.both || 0 },
     new7: all.filter(r => r.status !== 'pending' && dayOf(r.created) >= ago(6)).length,

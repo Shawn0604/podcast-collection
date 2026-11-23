@@ -16,11 +16,11 @@
 | **改 LINE 圖文選單** | 改 `tool/line_richmenu.py`（畫圖）和 `tool/line_richmenu.js`（按鈕動作），推上去自動上傳 |
 | **寄一封測試信給自己** | GitHub → Actions → **mail** → Run workflow（`mode` 留 test，`issue` 可填 `issues/2026-11-10`）。有綁 LINE 的話也會推一張卡片 |
 | **手動補寄今天的信** | 同上，`mode` 選 **live**。已寄過的人不會重複收到 |
-| **看今天有沒有寄成功** | 後台 https://fiveminute.today/admin/ 的「今天」頁（四個燈號、錯誤名單、LINE 用量） |
+| **看今天有沒有寄成功** | 後台 https://fiveminute.today/admin/ 的「今天」頁（流程圖：今天這期 → 寄給讀者、貼到社群，點方塊看每位讀者、每個平台） |
 | **看誰訂閱了、看某人收到什麼** | 後台「訂閱者」頁；原始資料在 fiveminute.brief 雲端硬碟的試算表「早上五分鐘 訂閱者」 |
 | **幫人退訂、恢復、寄登入連結** | 後台「訂閱者」→ 點那個人 |
 | **讀者要求刪除資料（隱私權頁承諾 7 天內）** | 後台「訂閱者」→ 點那個人 →「刪除所有資料」（連同評分、想追、個人版） |
-| **看讀者評分與意見** | 後台「今天」頁有每期統計；全文在試算表「評分」分頁；「想追」分頁是讀者希望新增的項目 |
+| **看讀者評分與意見** | 後台「讀者意見」頁有每期統計；全文在試算表「評分」分頁；「想追」分頁是讀者希望新增的項目 |
 | **看今天 routine 跑得怎樣** | claude.ai → Code → Routines → 每日精選 v7 → 最近一次執行 |
 | **重新部署網站** | Actions → **deploy site** → Run workflow |
 | 新增或修改名詞解釋 | 改 [content/glossary.json](../content/glossary.json)（中英文都要寫，`slug` 上線後不要改），推上 main 就會重新部署。欄位見 [data.md](data.md) |

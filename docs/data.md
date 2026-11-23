@@ -67,7 +67,7 @@ stateDiagram-v2
 | 寄送明細 | `time`、`date`、`id`（閱讀碼，不存 Email）、`channel`（email、email+line、line）、`via`（brevo、gmail、line）、`status`（sent、failed）、`note` | 寄信程式每批寄完 `sent` 的 `items`（2026-11-21 起） | 一直留著；刪除讀者時一起刪 |
 | 社群紀錄 | `time`、`date`、`platform`、`status`、`note`、`source` | 每個社群平台貼完 `socialLog`（[tool/social_log.js](../tool/social_log.js)） | 一直留著 |
 | 後台紀錄 | `time`、`who`、`action`、`target`、`note` | 後台每個動作；刪除讀者時只留閱讀碼 | 一直留著 |
-| 菜單紀錄 | `date`、各項目的人數（JSON） | 後台「菜單」頁每天第一次開啟時 | 一直留著 |
+| 菜單紀錄 | `date`、各項目的人數（JSON） | 後台「主題熱度」頁每天第一次開啟時 | 一直留著 |
 
 「刪除所有資料」會把這位讀者在訂閱者、評分、想追、個人版的列都刪掉。
 

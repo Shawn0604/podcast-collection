@@ -307,7 +307,20 @@ assert.ok(Array.isArray(ov.sources) && pick('line').total >= 1 && pick('google:l
 assert.ok(!pick('threads:issue'), 'pending rows are not counted');
 assert.ok(pick('').total >= 1, 'older rows show as blank source');
 assert.ok(ov.waves && ['asia', 'europe', 'americas'].every(w => ov.waves[w].active >= 0 && ov.waves[w].sent <= ov.waves[w].active), 'overview has per-wave counts');
-assert.strictEqual(ov.waves.asia.active + ov.waves.europe.active + ov.waves.americas.active, ov.active, 'waves add up to active');
+assert.strictEqual(['asia', 'europe', 'americas'].reduce((n, w) => n + ov.waves[w].active + ov.waves[w].late, 0), ov.active, 'waves (+ late joiners) add up to active');
+// 今天這個時段寄出以後才訂閱的人不算「沒收到」（歡迎信已附最新一期）
+{
+  const T = ov.today, am = () => post({ api: 'adminOverview', key: 'k' }).waves.americas, base = am();
+  assert.ok(base.active >= 1 && base.late === 0, 'americas not sent yet: everyone counts');
+  props['wave_americas_' + T] = 'none';
+  const n1 = am();
+  assert.ok(n1.active === 0 && n1.late === base.active && n1.unsent.length === 0, 'wave found no readers -> today joiners are late, not unsent');
+  props['wave_americas_' + T] = new Date(Date.now() - 3600e3).toISOString();
+  assert.strictEqual(am().late, base.active, 'joined after the wave was sent -> late');
+  props['wave_americas_' + T] = new Date(Date.now() + 3600e3).toISOString();
+  assert.strictEqual(am().active, base.active, 'joined before the wave was sent -> still expected today');
+  delete props['wave_americas_' + T];
+}
 assert.ok('dispatched' in ov.waves.europe && !('dispatched' in ov.waves.asia), 'only europe/americas carry dispatch time');
 assert.ok(['asia', 'europe', 'americas'].every(w => Array.isArray(ov.waves[w].unsent) && ov.waves[w].unsent.length === Math.min(30, ov.waves[w].active - ov.waves[w].sent)), 'unsent lists the readers still waiting');
 assert.ok(ov.waves.asia.unsent.every(u => /^[0-9a-f]{16}$/.test(u.id) && u.name), 'unsent readers carry id and name');
