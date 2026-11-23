@@ -1,4 +1,4 @@
-// 財報分析頁的圖（內嵌 SVG，沒有外部套件）：金流圖、圓環圖、柱狀圖。tool/company_pages.js 用。
+// 看懂公司頁的圖（內嵌 SVG，沒有外部套件）：金流圖、圓環圖、柱狀圖。tool/company_pages.js 用。
 // 顏色用 CSS 變數 --c1～--c5、--c0（其他）、--cost、--profit，深淺色在頁面的 <style> 定義（見 COLORS），
 // 配色經 dataviz 的 validate_palette.js 檢查過（淺色、深色各一組）；每張圖旁邊都有文字清單（名稱、比重、金額），不只靠顏色辨識。
 'use strict';

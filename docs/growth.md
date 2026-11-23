@@ -40,7 +40,7 @@
 | `adr` | 台積電 ADR 溢價（`/tsmc-adr/`） |
 | `fx` | 新台幣匯率（`/usd-twd/`） |
 | `holidays` | 台股休市日（`/twse-holidays/`） |
-| `company` | 財報分析（`/companies/`） |
+| `company` | 看懂公司（`/companies/`） |
 | `method` | 編輯原則 |
 | `other` | 其他 |
 
