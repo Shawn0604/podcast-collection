@@ -201,7 +201,7 @@ const SHORT = [['threads-video', 'Threads'], ['facebook-video', 'Facebook'], ['i
 const SHORT_EN = [['threads-video-en', 'Threads'], ['facebook-video-en', 'Facebook'], ['instagram-reels-en', 'IG Reels'], ['telegram-en-video', 'TG 英文']];
 const SHORT_EN_TZ = 'America/New_York', SHORT_EN_HOUR = 8;
 // short.yml 的執行標題：英文版有 /en（手動、定時）或結尾是 en（routine 的 commit「short 日期 en」）
-const isEnRun = x => /(\/en\b|\ben$)/.test(String(x.title || ''));
+const isEnRun = x => /(\/en\b|\ben$)/m.test(String(x.title || ''));  // m：commit 訊息有好幾行時，看每一行的結尾
 const tpNow = () => new Date(Date.now() + 8 * 3600e3);
 const tpHour = () => { const d = tpNow(); return d.getUTCHours() + d.getUTCMinutes() / 60; };
 const tpDate = iso => new Date(Date.parse(iso) + 8 * 3600e3).toISOString().slice(0, 10);
