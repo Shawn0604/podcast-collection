@@ -1,0 +1,31 @@
+{
+ "date": "2026-11-24",
+ "subject": "📬 Nov 24 | Jensen Huang returns; Nvidia jumps 31%",
+ "headline": "Nvidia's board reinstated Jensen Huang as CEO; stock jumps 31%",
+ "takeaways": [
+  "Nvidia's board reinstated Jensen Huang as CEO and the stock rose 31% in a day. The biggest question over the AI chip leader is settled for now, though an investigation continues.",
+  "US stocks rebounded sharply on Nov 23, with the Nasdaq up 6.5%. Last week's AI-stock panic may ease, but the volatility may not be over.",
+  "Taiwan stocks rose 779 points on Monday, the first clear rebound after last week's plunge. With US stocks surging overnight, the rally may continue, but swings remain large."
+ ],
+ "takeaway_events": [
+  "黃仁勳回任輝達執行長",
+  "美股 11/23 大反彈",
+  "台股 11/23 反彈"
+ ],
+ "items": 4,
+ "dropped": [
+  {
+   "title": "Micron up 19%",
+   "why": "Part of the Nov 23 US rally, covered in that item"
+  },
+  {
+   "title": "US October PCE due Wednesday",
+   "why": "Already a top item yesterday with no new development"
+  },
+  {
+   "title": "MacroMicro After Meeting: the post-Huang era",
+   "why": "Premise outdated after Huang's return"
+  }
+ ],
+ "notes": "markets_table.js --en outputs Chinese 持平 for unchanged rows; replaced with flat by hand."
+}
