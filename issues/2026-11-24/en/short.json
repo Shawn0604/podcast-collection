@@ -1,0 +1,192 @@
+{
+ "date": "2026-11-24",
+ "lang": "en",
+ "title": "Nvidia's CEO is back. Why did the stock jump 31% in one day?",
+ "derived": [
+  {
+   "value": "4.7",
+   "how": "Bar length: S&P 500 up 4.7% on Nov 23"
+  },
+  {
+   "value": "6.5",
+   "how": "Bar length: Nasdaq up 6.5% on Nov 23"
+  }
+ ],
+ "scenes": [
+  {
+   "type": "hook",
+   "theme": "dark",
+   "kicker": "MON NOV 23 · US STOCKS",
+   "title": "Jensen Huang is back\nNvidia jumps\n*31%* in a day",
+   "chips": [
+    {
+     "label": "NASDAQ",
+     "text": "+6.5%",
+     "at": 1
+    }
+   ],
+   "lines": [
+    "If last week's AI stock slide scared you, Monday felt a lot better.",
+    "Nvidia's stock jumped 31% in a single day."
+   ],
+   "source": "Source: Motley Fool (Nov 23 close)"
+  },
+  {
+   "type": "cards",
+   "theme": "light",
+   "kicker": "WHAT HAPPENED",
+   "title": "The board changed course",
+   "cards": [
+    {
+     "tag": "NOV 12 · NVIDIA FILING",
+     "title": "Huang steps down as CEO",
+     "sub": "Announced during a board investigation"
+    },
+    {
+     "tag": "NOV 23 · NVIDIA STATEMENT",
+     "title": "Board brings him back",
+     "sub": "Unanimous vote, effective immediately",
+     "at": 1
+    }
+   ],
+   "lines": [
+    "Huang stepped down as CEO earlier this month.",
+    "On Monday, the board voted unanimously to bring him back."
+   ],
+   "source": "Source: Nvidia statements (Nov 12, Nov 23)"
+  },
+  {
+   "type": "bignumber",
+   "theme": "dark",
+   "kicker": "NOV 23 · US CLOSE",
+   "title": "Nvidia's one-day gain",
+   "teaser": "He's back.\nHow did markets react?",
+   "value": "31",
+   "unit": "%",
+   "note": "vs the broad market",
+   "bars": [
+    {
+     "label": "S&P 500",
+     "value": 4.7,
+     "text": "+4.7%"
+    },
+    {
+     "label": "Nasdaq",
+     "value": 6.5,
+     "text": "+6.5%"
+    },
+    {
+     "label": "Nvidia",
+     "value": 31,
+     "text": "+31%",
+     "hl": true
+    }
+   ],
+   "at": 1,
+   "lines": [
+    "The odd part? Nvidia's business was strong the whole time.",
+    "The stock only bounced once its leader returned."
+   ],
+   "source": "Source: Motley Fool (Nov 23)"
+  },
+  {
+   "type": "chain",
+   "theme": "light",
+   "kicker": "WHAT THE BOARD SAID",
+   "nodes": [
+    {
+     "title": "US officials",
+     "sub": "Gave input to the board"
+    },
+    {
+     "title": "No security risk",
+     "sub": "The board's conclusion",
+     "link": "Board weighed that input",
+     "at": 1
+    },
+    {
+     "title": "Probe continues",
+     "sub": "Run by independent directors",
+     "link": "Not over yet",
+     "at": 2,
+     "hot": true
+    }
+   ],
+   "lines": [
+    "The board says senior US officials weighed in.",
+    "It concluded his return poses no national security risk.",
+    "But the investigation goes on."
+   ],
+   "source": "Source: Nvidia statement (Nov 23)"
+  },
+  {
+   "type": "chart",
+   "theme": "dark",
+   "kicker": "TAIEX · CLOSE",
+   "unit": "pts",
+   "points": [
+    {
+     "label": "Nov 20 (Fri)",
+     "value": 36033
+    },
+    {
+     "label": "Nov 23 (Mon)",
+     "value": 36812,
+     "at": 1
+    }
+   ],
+   "badge": {
+    "label": "TSMC",
+    "text": "NT$2,030 close"
+   },
+   "total": {
+    "label": "Monday",
+    "value": "+779 pts",
+    "at": 1
+   },
+   "lines": [
+    "Taiwan's main stock index already bounced 779 points on Monday.",
+    "With Wall Street surging overnight, the rally may keep going."
+   ],
+   "source": "Source: ETtoday (Nov 23). The rally outlook is our view, not investment advice"
+  },
+  {
+   "type": "takeaway",
+   "theme": "light",
+   "kicker": "BOTTOM LINE",
+   "points": [
+    {
+     "mark": "✓",
+     "title": "Leader is back",
+     "sub": "Unanimous board vote"
+    },
+    {
+     "mark": "?",
+     "title": "Probe not done",
+     "sub": "Independent panel still at work"
+    }
+   ],
+   "card": {
+    "title": "Biggest worry eased\nbut not settled",
+    "bullets": [
+     "What the investigation finds",
+     "Whether Wednesday's US inflation runs hot"
+    ],
+    "at": 1
+   },
+   "lines": [
+    "The biggest worry is off the table for now.",
+    "The probe isn't finished, so expect more bumps."
+   ],
+   "source": "Expecting more bumps is our view, not investment advice"
+  },
+  {
+   "type": "cta",
+   "theme": "dark",
+   "lines": [
+    "FiveMinute Daily. One story, made simple, every morning.",
+    "The link's in the bio. See you tomorrow."
+   ]
+  }
+ ]
+}
