@@ -14,7 +14,10 @@ DATE＝今天台北時間 YYYY-MM-DD（TZ=Asia/Taipei date +%F），MM/DD＝月�
 - 12:00–16:59（台北 15:00 那次）：只做英文歐洲版（第 6.5 節，en-europe）。先做第 0 節的 git pull，再直接跳到第 6.5 節；不要動中文版、不要做短影音。
 - 17 點以後（台北 18:00 那次）：只做英文美洲版（第 6.5 節，en-americas）。同上，只做第 0 節的 git pull 和第 6.5 節。
 - 下午那兩次如果發現今天的中文版（issues/DATE/sections.json）沒有推上去：不要補寫中文版（已經過了寄送時間），照常只做英文那一版。
-- 這一版今天已經推過（issues/DATE/en-<地區>/sections.json 已存在）：什麼都不做，直接結束（例如手動重跑）。
+- 已經推過的絕對不要重做（推上 main 就會寄出，重做會讓讀者收到兩封）：
+  · 早上那次：issues/DATE/sections.json 已存在＝中文版今天已推過，不要再寫中文版，跳到英文亞洲版；issues/DATE/en-asia/sections.json 也存在，就跳到短影音；issues/DATE/short.json、issues/DATE/en/short.json 都存在，直接結束。
+  · 下午那兩次：issues/DATE/en-<地區>/sections.json 已存在，什麼都不做，直接結束。
+  （同一天有好幾個排程、或手動重跑時，靠這條避免重複。）
 
 == 先看今天星期幾（TZ=Asia/Taipei date +%u：1＝週一 … 7＝週日）==
 - 週一到週六：照下面全部規則做日報。週六照常出刊：前一天是週五，美股與台股都有收盤，照平日的標準挑；沒有夠重要的事就照空區塊的寫法，不要為了湊數放低價值內容。
