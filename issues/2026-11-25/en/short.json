@@ -1,0 +1,222 @@
+{
+ "date": "2026-11-25",
+ "lang": "en",
+ "title": "Taiwan stocks just had their biggest day ever. Why were traders selling a night later?",
+ "derived": [
+  {
+   "value": "36,812",
+   "how": "Nov 23 TAIEX close 36,811.89 (NOWnews Nov 24), rounded"
+  },
+  {
+   "value": "36812",
+   "how": "Same, chart value"
+  },
+  {
+   "value": "36033",
+   "how": "Nov 20 TAIEX close 36,033 (Nov 22 weekly issue)"
+  },
+  {
+   "value": "40122",
+   "how": "Nov 24 TAIEX close 40,122, chart value"
+  },
+  {
+   "value": "8.99%",
+   "how": "NOWnews Nov 24: up 8.99%"
+  },
+  {
+   "value": "4.2",
+   "how": "4.21% rounded; daily issue says TSMC US shares fell 4.2%"
+  },
+  {
+   "value": "4.21%",
+   "how": "journalarta Nov 24: Taiwan Semiconductor fell 4.21%"
+  },
+  {
+   "value": "4.21",
+   "how": "Bar value"
+  },
+  {
+   "value": "1.48",
+   "how": "Nasdaq fell 1.48% on Nov 24, bar value"
+  },
+  {
+   "value": "8:30",
+   "how": "BEA release 8:30 AM ET"
+  }
+ ],
+ "scenes": [
+  {
+   "type": "hook",
+   "theme": "dark",
+   "kicker": "NOV 24 · TAIWAN STOCKS",
+   "title": "Up 3,310 points\nin one day\n*a record*",
+   "chips": [
+    {
+     "label": "TAIEX",
+     "text": "36,812 to 40,122",
+     "at": 1
+    }
+   ],
+   "lines": [
+    "If Taiwan stocks scared you last week, Tuesday felt very different.",
+    "The TAIEX, Taiwan's main index, jumped 3,310 points."
+   ],
+   "source": "Source: NOWnews (Nov 24 close)"
+  },
+  {
+   "type": "chart",
+   "theme": "light",
+   "kicker": "TAIEX CLOSE",
+   "unit": "pts",
+   "points": [
+    {
+     "label": "Nov 20 Fri",
+     "value": 36033
+    },
+    {
+     "label": "Nov 23 Mon",
+     "value": 36812
+    },
+    {
+     "label": "Nov 24 Tue",
+     "value": 40122,
+     "at": 1
+    }
+   ],
+   "badge": {
+    "label": "RECORD",
+    "text": "Biggest point gain"
+   },
+   "total": {
+    "label": "One day",
+    "value": "+8.99%",
+    "at": 1
+   },
+   "lines": [
+    "That's the biggest one-day point gain on record.",
+    "Back above 40,000 in a single session."
+   ],
+   "source": "Source: NOWnews (Nov 24)"
+  },
+  {
+   "type": "chain",
+   "theme": "dark",
+   "kicker": "WHY IT JUMPED",
+   "nodes": [
+    {
+     "title": "Huang returns",
+     "sub": "Nvidia board decision"
+    },
+    {
+     "title": "Nvidia +31%",
+     "sub": "US session the night before",
+     "link": "AI chip leader relieved",
+     "at": 1
+    },
+    {
+     "title": "TSMC limit-up",
+     "sub": "Closed at NT$2,230",
+     "link": "It makes Nvidia's chips",
+     "at": 1,
+     "hot": true
+    }
+   ],
+   "lines": [
+    "Why? Jensen Huang is back as Nvidia's CEO.",
+    "Nvidia soared 31%, and TSMC, which makes its chips, hit its daily limit."
+   ],
+   "source": "Source: NOWnews (Nov 24), Nvidia (Nov 23)"
+  },
+  {
+   "type": "bignumber",
+   "theme": "light",
+   "kicker": "NOV 24 · US CLOSE",
+   "title": "TSMC US shares",
+   "teaser": "After the rally,\nwhat happened next?",
+   "value": "-4.2",
+   "unit": "%",
+   "note": "Traders took profits in chip and AI stocks",
+   "bars": [
+    {
+     "label": "Nasdaq",
+     "value": 1.48,
+     "text": "-1.48%"
+    },
+    {
+     "label": "TSMC US shares",
+     "value": 4.21,
+     "text": "-4.21%",
+     "hl": true
+    }
+   ],
+   "at": 1,
+   "lines": [
+    "The strange part? One night later, traders cashed out.",
+    "TSMC's US shares fell 4.2%."
+   ],
+   "source": "Source: Motley Fool via Yahoo Finance, Journal Arta (Nov 24)"
+  },
+  {
+   "type": "cards",
+   "theme": "dark",
+   "kicker": "WHAT'S NEXT",
+   "title": "US inflation, today",
+   "cards": [
+    {
+     "tag": "NOV 25 · 8:30 AM EASTERN",
+     "title": "October PCE prices",
+     "sub": "September core prices: up 3.1% in a year"
+    },
+    {
+     "tag": "DEC 8-9 · THE FED",
+     "title": "Fed meeting",
+     "sub": "Will it keep raising rates?",
+     "at": 1
+    }
+   ],
+   "lines": [
+    "Next up, US inflation numbers at 8:30 AM Eastern today.",
+    "A hot number could push the Fed toward another hike."
+   ],
+   "source": "Source: BEA, Federal Reserve calendar"
+  },
+  {
+   "type": "takeaway",
+   "theme": "light",
+   "kicker": "BOTTOM LINE",
+   "points": [
+    {
+     "mark": "✓",
+     "title": "Confidence is back",
+     "sub": "Record one-day gain"
+    },
+    {
+     "mark": "?",
+     "title": "Not steady yet",
+     "sub": "US chips slipped the next night"
+    }
+   ],
+   "card": {
+    "title": "Will the rebound hold?\nWatch today's prices",
+    "bullets": [
+     "Does Taiwan give some back today",
+     "Is US inflation hot or cool"
+    ],
+    "at": 1
+   },
+   "lines": [
+    "Confidence is back, but it isn't steady.",
+    "Today's inflation number may decide how long this rebound lasts."
+   ],
+   "source": "\"May decide how long this rebound lasts\" is our view, not investment advice"
+  },
+  {
+   "type": "cta",
+   "theme": "dark",
+   "lines": [
+    "FiveMinute Daily. One story, made simple, every morning.",
+    "The link's in the bio. See you tomorrow."
+   ]
+  }
+ ]
+}
