@@ -1,6 +1,6 @@
 # 早上五分鐘 FiveMinute Daily：每日市場與科技精選
 
-每天早上送出一份「早上五分鐘」（週一到週六是日報，週日是一週回顧）：從新聞、官方數據和 Podcast 中只挑真正重要的幾則（沒有固定則數，最多 12 則），每則寫出發生什麼、為什麼重要，以及**對讀者的影響**。核心理念是「少一點資訊，多一點理解」。讀者可以用 **Email、LINE 或 Telegram** 訂閱，**中文、英文兩種版本**（英文版叫 FiveMinute Daily），並依所在地區在**當地早上**收到。Email 和 LINE 會照讀者勾選的區塊、追蹤的 Podcast／YouTube／球隊編排，兩邊內容一樣。
+每天早上送出一份「早上五分鐘」（週一到週六是日報，週日是一週回顧）：從新聞、官方數據和 Podcast 中只挑真正重要的幾則（沒有固定則數，最多 12 則），每則寫出發生什麼、為什麼重要，以及**對讀者的影響**。核心理念是「少一點資訊，多一點理解」。讀者可以用 **Email、LINE 或 Telegram** 訂閱，**中文、英文兩種版本**（英文版叫 FiveMinute Daily，2026-11-26 起分**亞洲、歐洲、美洲三個地區版**，各自以當地為主），並依所在地區在**當地早上**收到。Email 和 LINE 會照讀者勾選的區塊、追蹤的 Podcast／YouTube／球隊編排，兩邊內容一樣。
 
 | | |
 |---|---|
@@ -17,7 +17,7 @@
 
 這個 repo 是整個系統的中樞：每天撰稿的規則、來源清單、抓資料的程式、信件與網站的程式碼、LINE 機器人、後台，以及每一期的成品都在這裡。改了程式推上 `main`，GitHub Actions 會自動部署到各個地方。
 
-> 最後更新：2026-11-15
+> 最後更新：2026-11-25（英文地區版、市場數字改用 Yahoo 當天數字，見「[英文地區版](#英文地區版2026-11-25)」）
 
 ---
 
@@ -40,7 +40,7 @@
 | [docs/instagram.md](docs/instagram.md) | **Instagram**：每期自動發一則圖片貼文、沿用粉專權杖、第一次設定 |
 | [docs/shorts.md](docs/shorts.md) | **每日短影音**：稿子格式與寫稿原則、Gemini 語音與額度、自動發到 Threads／Facebook／Instagram Reels／Telegram |
 | [docs/telegram.md](docs/telegram.md) | **Telegram**：中英文兩個頻道、每期貼一則並置頂、bot 設定 |
-| [docs/english.md](docs/english.md) | **英文版**：翻譯流程與檢查、英文網站（和中文同一份程式）、換語言 |
+| [docs/english.md](docs/english.md) | **英文版**：三個地區版（亞洲、歐洲、美洲）怎麼寫、怎麼寄、網站怎麼顯示；舊的翻譯版；英文網站（和中文同一份程式）、換語言 |
 | [site/README.md](site/README.md) | **網站**：各頁面、網站怎麼認得讀者、個人版、每期靜態頁、PDF、推薦朋友、品牌配色 |
 | [apps-script/README.md](apps-script/README.md) | **訂閱者資料**：Apps Script API、試算表欄位與分頁、確認信 |
 | [functions/README.md](functions/README.md) | **Cloudflare Pages Functions**：LINE webhook、後台 API、分時段寄送、一鍵退訂、舊網址轉址 |
@@ -75,11 +75,13 @@ flowchart LR
     subgraph GH["GitHub：Shawn0604/podcast-collection"]
         DA["data Action"]
         DL["data/latest/"]
-        ISS["issues/DATE/<br/>sections.json＋en/"]
+        ISS["issues/DATE/<br/>sections.json＋en-asia／en-europe／en-americas"]
+        MK["markets Action<br/>市場表換成 Yahoo 當天數字"]
         MAIL["mail Action<br/>send_mail.js"]
         SITE["site Action<br/>build_site／build_pdf"]
     end
-    R["Claude 雲端排程<br/>每天台北 08:00"]
+    R["Claude 雲端排程<br/>每天台北 08:00、15:00、18:00"]
+    YH["Yahoo Finance"]
     subgraph GO["Google（fiveminute.brief）"]
         AS["Apps Script API<br/>＋每小時 waveTick"]
         SH[("試算表：訂閱者、評分、想追、<br/>個人版、寄送紀錄、後台紀錄")]
@@ -97,8 +99,10 @@ flowchart LR
 
     RSS & FRED --> DA --> DL --> R
     WEB --> R
-    R -->|"中文 08:40 前、英文 09:20 前推送"| ISS
-    ISS --> MAIL & SITE
+    R -->|"中文 08:40、英文亞洲 09:20、歐洲 15:50、美洲 19:50 前推送"| ISS
+    ISS --> MAIL & SITE & MK
+    YH --> MK -->|"推回 sections.json"| ISS
+    YH -->|"寄信前再換一次"| MAIL
     MAIL <-->|"名單、個人版、已寄、紀錄"| AS <--> SH
     MAIL -->|"Email（超過額度改用 Gmail）"| BR --> U
     MAIL -->|"卡片（看我的全文＝個人版）"| LINE --> U
@@ -115,7 +119,7 @@ flowchart LR
 | 角色 | 負責 | 為什麼是它 |
 |---|---|---|
 | **GitHub Actions** | 凌晨抓資料；寄信、推 LINE、貼 Telegram、存個人版；部署網站、Apps Script、LINE 選單 | 免費；push 觸發幾乎不延遲 |
-| **Claude 雲端排程（routine）** | 搜尋新聞、挑選、寫摘要與「對你的影響」，推中文版再翻英文版 | 只有它能上網研究、判斷、寫作 |
+| **Claude 雲端排程（routine）** | 搜尋新聞、挑選、寫摘要與「對你的影響」：一天三次，08:00 寫中文版和英文亞洲版、15:00 寫英文歐洲版、18:00 寫英文美洲版 | 只有它能上網研究、判斷、寫作 |
 | **Google Apps Script** | 試算表 API（訂閱者、個人版、登入號碼、後台資料）、確認信／歡迎信、每小時觸發歐美時段 | 免費、能存試算表；觸發器準時（GitHub 排程常晚 3 小時） |
 | **Cloudflare** | 網站與網域 fiveminute.today、Functions、後台登入保護（Access）、收信轉寄（Email Routing） | 免費、快；網域也在這裡 |
 | **Brevo** | 用 `brief@fiveminute.today` 寄所有讀者信（SMTP 寄日報、API 寄確認信） | 自己的網域、寄件驗證（DKIM／SPF／DMARC 通過）；免費每天 300 封，超過自動改用 Gmail |
@@ -146,15 +150,158 @@ sequenceDiagram
         GA->>U: Email／LINE（照勾選、照語言）
     end
     GA->>U: Threads、Facebook 粉專、Instagram 貼圖卡（寄完信後；等網站部署好，最多 6 分鐘）
-    R->>G: 09:20 前推英文版 issues/DATE/en/（通過 check_digest_en.js）
-    G->>GA: mail.yml：寄英文讀者、Telegram 英文頻道貼文
+    R->>G: 09:20 前推英文亞洲版 issues/DATE/en-asia/（通過 check_digest_en.js --region asia）
+    G->>GA: mail.yml：寄亞洲時段的英文讀者；markets.yml：市場表換成 Yahoo 當天數字
+    Note over R: 台北 15:00、18:00
+    R->>G: 英文歐洲版 en-europe/（15:50 前）、英文美洲版 en-americas/（19:50 前）＋英文短影音
     Note over AS: 每小時 waveTick
     AS->>GA: 倫敦早上 8 點 → wave=europe（經 /mail/wave）
-    AS->>GA: 紐約早上 7 點 → wave=americas
+    AS->>GA: 紐約早上 7 點 → wave=americas（Telegram 英文頻道貼美洲版）
     Note over GA: 每次都回寫 last_sent，不會重複寄；09:30 排程備援亞洲時段
 ```
 
 每天都出刊：週一到週六是日報，週日寄一週回顧。網站在每次推送後自動更新（每期靜態頁、PDF、分享圖、社群圖卡，以及名詞解釋頁的最新數字與節目頁的新集數）。
+
+---
+
+## 英文地區版（2026-11-25）
+
+英文版 FiveMinute Daily 從「中文版的翻譯」改成**亞洲、歐洲、美洲三個地區版**，各自以當地為主、在當地早上寫好寄出。中文版不變（一份、以台灣為主）。2026-11-26 起由 routine 每天寫三版。
+
+### 為什麼改
+
+- 自己找上門的陌生讀者都在英語系國家，而且全部訂英文版、用預設區塊（使用者 2026-11-25）。
+- 原本的英文版是中文版的翻譯：以台灣為主、時間寫台北時間、有中文來源和中文 Podcast；歐美讀者醒來時，「台股今天可能回吐」這種預測其實已經發生。
+- 市場數字表來自 FRED，常晚好幾天（11/25 那期用的是 11/17–11/20 的資料，中文版也一樣）。
+
+### 使用者的決定（2026-11-25）
+
+| 問題 | 決定 |
+|---|---|
+| 英文版要分什麼 | 依地區分三版，各自以當地為主；全球大事各版共用 |
+| 和大媒體比有沒有優勢 | 不用管，先做 |
+| 亞洲版寫什麼 | 亞洲經濟、台日韓中股市、半導體 |
+| 寫法 | 字不要太多、讀起來不吃力、要有溫度（樣稿從 535 字改到 338 字） |
+| 歐洲時段 | 從倫敦 07:00 延到 08:00 |
+| 網站顯示哪一版 | 依瀏覽者的時區，抓不到就美洲版 |
+| Telegram 英文頻道 | 貼美洲版 |
+| 英文短影音 | 從美洲版挑故事 |
+| 中文版市場表 | 一樣換成當天的數字 |
+
+### 三個地區版
+
+| | 亞洲版 | 歐洲版 | 美洲版 |
+|---|---|---|---|
+| 資料夾 | `issues/DATE/en-asia/` | `issues/DATE/en-europe/` | `issues/DATE/en-americas/` |
+| 內容 | 亞洲經濟（日、中、韓、台、澳央行與數據）、台日韓中股市、台積電與半導體 | 歐洲央行、英國央行、歐洲與英國的經濟數據、歐洲股市與大公司 | Fed、美國經濟數據、美股、美國大公司與財報 |
+| 區塊標題（macro／tw） | Asia economy／Asia markets & chips | Europe economy／Europe markets & companies | US economy／US markets & companies |
+| routine 寫稿（台北） | 08:00 那次，中文版之後 | 15:00 那次 | 18:00 那次 |
+| 推送期限（台北） | 09:20 | 15:50（英國夏令 14:50） | 19:50（美國夏令 18:50） |
+| 寄出 | 推上就寄（亞洲時段） | 倫敦 08:00（Apps Script waveTick） | 紐約 07:00（waveTick），同時貼 Telegram 英文頻道 |
+| 時間寫法 | Taipei time | London time | ET |
+| 網頁 | `/en/issues/DATE/asia/` | `/en/issues/DATE/europe/` | `/en/issues/DATE/americas/`（也是 `/en/issues/DATE/` 的預設版） |
+| 市場表（8 列） | 台灣、日本、韓國、中國、香港＋美股兩列＋美元兌日圓 | 英、德、法＋S&P 500＋日本、台灣＋歐元、油價 | 美股三列＋德、英＋日本＋美國 10 年利率、油價 |
+
+- 區塊 key 和中文版一樣，讀者原本的勾選照舊；英文設定頁的區塊名稱改成通用的（Markets & companies）。
+- 全球大事：先寫好的那一版放了，後面的版本沿用同一則（同樣的連結），有新發展才重寫。
+- 只用英文來源；亞洲的事找 Focus Taiwan、Nikkei Asia、Korea Herald、SCMP 等；Podcast 只挑英文節目。
+
+### 寫法（品質準則第 43 條，`check_digest_en.js --region` 自動檢查）
+
+- 開頭一句問候（Good morning. 加一句今天大概怎麼了，30 字內）
+- 三件事每件 25 字內；每則標題 10 字內、摘要 2 句 35 字內、What it means for you 1 句 20 字內
+- 句子平均 15 字左右，一句最多一個數字；口語（you、縮寫）；不用 surge／plummet、In short、It's not X, it's Y、amid、破折號
+- 全信 350 字以內（不含市場表）；超過 420 字、少了問候、少了 What it means for you、有中文、連結沒記在 sources.json 都不准推
+- 寫稿前已經收盤的市場寫成結果，不寫「可能」
+
+### 每天怎麼跑
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant R as Claude routine（一天三次）
+    participant G as GitHub main
+    participant MK as markets.yml
+    participant M as mail.yml
+    participant AS as Apps Script waveTick
+    participant U as 讀者
+    Note over R: 台北 08:00
+    R->>G: 中文版 issues/DATE/（08:40 前）
+    G->>M: 寄亞洲時段中文讀者
+    G->>MK: 市場表換成 Yahoo 當天數字，推回去、重新部署網站
+    R->>G: 英文亞洲版 en-asia/（09:20 前）
+    G->>M: 寄亞洲時段英文讀者
+    R->>G: 中文短影音 short.json
+    Note over R: 台北 15:00
+    R->>G: 英文歐洲版 en-europe/（15:50 前）
+    G->>MK: 換市場表
+    AS->>M: 倫敦 08:00 → wave=europe（中英文歐洲讀者）
+    Note over R: 台北 18:00
+    R->>G: 英文美洲版 en-americas/（19:50 前）＋英文短影音 en/short.json
+    G->>MK: 換市場表
+    AS->>M: 紐約 07:00 → wave=americas（美洲讀者＋Telegram 英文頻道貼美洲版）
+    AS->>U: 紐約 08:00 英文短影音發到 Threads、Facebook、Instagram、Telegram
+    Note over M: 每次寄信前再把市場表換成寄出當下的數字
+```
+
+- **一個 routine 跑三次**：「早上五分鐘（GitHub）」的排程是 `0 0,7,10 * * *`（UTC），`routine/prompt.txt` 開頭依台北時間決定這次寫哪一版。已經推過的版本絕對不重做（推上 main 就會寄出）。
+- **英國夏令時間**（3 月底到 10 月底）倫敦 08:00＝台北 15:00，排程要改成 `0 0,6,10 * * *`，10 月底改回來（已排提醒：2027-03-20）。
+- **某一版沒推成**：寄信程式依序改寄其他英文版（自己地區 → 舊的 en/ → 其他地區，`send_mail.js` 的 `enCandidates`），照寄並通知管理者，讀者不會收不到。
+
+### 市場數字：改用 Yahoo Finance 當天的數字
+
+雲端排程的對外連線連不到 Yahoo Finance（2026-11-25 實測），所以分兩段：
+
+1. routine 先放 FRED 的表（中文版 `markets_table.js`、地區版先放 `markets_table.js --en`），推上 main。
+2. GitHub Actions 連得到 Yahoo：`markets.yml` 一看到 sections.json 推上來，就用 `tool/refresh_markets.js` 換成當天的數字（中文版用 `markets_table.js --yahoo`，同樣 7 列；地區版用 `markets_world.js`，8 列），推回 main 並重新部署網站；`send_mail.js` 寄信前再換一次，讀者收到的是寄出當下的數字。還在交易中的市場標「盤中」／so far today。
+
+### 網站、後台、其他通路
+
+| 地方 | 做了什麼 |
+|---|---|
+| 網站 | 每個地區版有自己的網頁；`/en/issues/DATE/` 依瀏覽者時區轉到他那一區（抓不到就美洲版），頁面上有 Asia · Europe · Americas 切換（帶 `?r=1` 不再自動轉）。英文 PDF、分享圖用美洲版。英文首頁、常見問題、關於、編輯原則頁、設定頁的語言說明都改成「三個地區版」，不再說是翻譯。搜尋用標題改成 Asia／Europe／US Market Brief |
+| 信件與 LINE | 英文讀者收自己時段的那一版；「Read on the web」連到那一版的網頁 |
+| 歡迎信 | 新的英文讀者附他那一區最近一期 |
+| 後台「今天」 | 英文版方塊分成亞洲版、歐洲版、美洲版三個對象（看 `/en/latest.json`、`/en/archive.json` 的 `regions`）；歐洲寄信時段改成倫敦 8–10 點；排程卡寫三次 |
+| Telegram 英文頻道 | 貼美洲版（美洲那一波沒有讀者也照樣觸發，為了貼文） |
+| 英文短影音 | 18:00 那次從美洲版挑一件事寫，紐約 08:00 發（品質準則第 41 條） |
+
+### 改了哪些檔案
+
+| 檔案 | 改動 |
+|---|---|
+| `routine/prompt.txt` | 開頭依時間決定這次做什麼、不重做已推過的版本；第 6.5 節改寫成地區版；第 6.7 節英文短影音改從美洲版挑 |
+| `tool/markets_world.js`（新） | 地區版市場表（Yahoo Finance，8 列，依市場分組並標出收盤或盤中） |
+| `tool/refresh_markets.js`（新）、`.github/workflows/markets.yml`（新） | 推上來後換成 Yahoo 的數字、推回去、重新部署網站 |
+| `tool/markets_table.js` | 加 `--yahoo`：同樣 7 列改用 Yahoo；盤中標示 |
+| `tool/en_edition.js`（新） | 英文版用哪個資料夾、預設版、地區版網址 |
+| `tool/send_mail.js` | 每個時段寄對應的地區版（含補位）、寄前換市場表、Telegram 英文頻道貼美洲版、網頁連結到地區版 |
+| `tool/check_digest_en.js` | 加 `--region`：檢查寫法（問候、字數、句長、數字、禁用字、sources.json） |
+| `tool/build_site.js`、`tool/build_pdf.js`、`tool/og_image.py`、`site/index.html` | 地區版網頁、依時區轉頁、切換列、英文文案 |
+| `apps-script/Code.gs` | 歐洲時段倫敦 08:00；美洲那一波一定觸發；歡迎信用讀者那一區；英文區塊名稱 |
+| `site/admin/index.html`、`functions/admin/api/[[path]].js` | 後台英文版三個對象、歐洲時段、排程卡 |
+| `site/menu.json` | 英文區塊名稱與說明改成依地區 |
+| `tool/check_short.js` | 數字查證也讀 `en-*/` |
+| `tool/check_layout.js` | 也檢查地區版網頁 |
+| `docs/quality.md` 等 | 品質準則第 5、13、23、41 條修改，第 43 條新增；english.md、shorts.md、data.md、admin.md、operations.md、routine/README.md、tool 與 workflows 的 README |
+
+### 怎麼驗證過的
+
+- `node tool/test_code_gs.js` 全部通過，新增「倫敦 7 點不寄、8 點寄一次」的測試
+- `node tool/check_docs.js` 通過；11/25 那期的 `check_digest.js`、`check_digest_en.js` 照常通過
+- 用樣稿做的地區版跑 `check_digest_en.js --region americas` 通過；`refresh_markets.js` 實際把中文、英文、地區版的表都換成 Yahoo 的數字
+- 寄信選版：模擬「只有舊 en/」「只有美洲版」「亞洲＋美洲版」三種情況，各時段都拿到正確的一版
+- 網站：用樣稿建整站與 30 份 PDF，瀏覽器實測台北時區會轉到亞洲版、`?r=1` 不轉、切換列手機寬度正常；`check_layout.js --quick`（123 個頁面狀態、WebKit 375px、深淺色）嚴重問題 0 個
+- `markets.yml` 手動跑過一次成功
+
+### 已知限制
+
+- Claude 建立的排程拿不到 GitHub 權限（沒有 repo、沒有 add_repo），也不能改從網頁建立的排程；排程時間只能由使用者在 claude.ai 改。
+- 雲端排程連不到 Yahoo Finance，所以 routine 推上來的市場表一定是 FRED 的，要靠 `markets.yml` 換掉；`markets.yml` 失敗時網站上會留著 FRED 的表（寄信前那次照樣會換）。
+- 單期網頁用刊物版面，不顯示信件開頭的問候句。
+- 舊的英文期數（11/25 以前）仍是翻譯版，保留在 `/en/issues/DATE/`。
+
+完整說明見 [docs/english.md](docs/english.md)；寫稿樣稿與規則草稿在 handoff 資料夾 `英文國際版樣稿_2026-11-25/`。
 
 ---
 
@@ -355,7 +502,9 @@ podcast-collection/
 
 | 項目 | 狀態 |
 |---|---|
-| 每日內容（routine） | ✅ 台北 08:00 產生；中文 08:40 前、英文 09:20 前推上 main；週一到週六日報、週日一週回顧 |
+| 每日內容（routine） | ✅ 一天三次（2026-11-26 起）：台北 08:00 中文版（08:40 前）＋英文亞洲版（09:20 前）、15:00 英文歐洲版、18:00 英文美洲版；週一到週六日報、週日一週回顧 |
+| 英文地區版 | 🆕 程式、規則、網站、後台都已上線（2026-11-25）；第一天是 11/26，見「英文地區版」與下面待驗證 13–18 |
+| 市場數字 | 🆕 推上 main 後與寄信前換成 Yahoo Finance 當天的數字（2026-11-25，中英文都是）；routine 連不到 Yahoo，所以先放 FRED 的表 |
 | 每天出刊 | ✅ 週六不再休刊（2026-11-16）；網站、信件、LINE 文案都寫「每天早上」。**第一個週六刊是 11/21** |
 | 首頁出刊資訊 | ✅ 第一屏寫明出刊頻率與送達時間（2026-11-16，中英文、登入前後都有） |
 | 訂閱來源紀錄 | ✅ 上線（2026-11-16）：試算表 `source` 欄、後台「訂閱來源」表；Threads、Facebook、Telegram 的連結帶 `?src=`。見 [docs/growth.md](docs/growth.md) |
@@ -369,10 +518,10 @@ podcast-collection/
 | 寄信 | ✅ Brevo（`brief@fiveminute.today`，寄件驗證全通過），超過額度改用 Gmail；一鍵退訂 |
 | 分時段寄送 | ✅ 亞洲／歐洲／美洲（2026-11-14）；歐美時段等第一位讀者選了才會實際寄 |
 | 網站與網域 | ✅ fiveminute.today（2026-11-14 起），舊網址自動轉址 |
-| 中英文 | ✅ 網站、Email、LINE、Telegram 都有中英文 |
+| 中英文 | ✅ 網站、Email、LINE、Telegram 都有中英文；英文依地區分三版，網站依瀏覽者時區顯示 |
 | 看懂公司 | ✅ `/companies/`（2026-11-23，中英文 22 頁，導覽列「看懂公司」／「Companies」）：全球市值前 10 大公司的營收拆分、部門利潤、每 100 元營收的去向、資產負債與現金流。8 家美國申報公司的數字由 `fetch_companies.js` 每天檢查 SEC、有新財報就自動更新；**台積電、沙烏地阿美要每季手動更新** `content/companies.json` 的 `manual`（下一次：台積電 2027 年 1 月中、阿美 2027 年 3 月）；排名與市值是 11/23 的數字，要更新時改 `rank`、`cap`、`asof`。完整故事版目前只有台積電（`content/company_stories.json`），重質不重量，一次做一家、使用者看過再做下一家。不在日報裡 |
 | LINE | ✅ 中英文卡片、回覆、圖文選單。11/15「寄出 1 封、LINE 0 則」不是錯誤：當天唯一的訂閱者那一列沒有綁 LINE，只有綁了 LINE 的人才會推（2026-11-18 查過） |
-| Telegram | ✅ 中文、英文頻道（2026-11-14 中文頻道上線） |
+| Telegram | ✅ 中文、英文頻道（2026-11-14 中文頻道上線）；英文頻道 2026-11-26 起貼美洲版 |
 | 後台 | ✅ 今天、訂閱者、回饋、菜單、寄信按鈕；社群發文卡片（2026-11-18，每期每個平台有沒有貼出、Threads 權杖更新結果） |
 | 區塊名稱「今日重點」 | ✅ 所有通路已改（2026-11-15）；往期網頁與 PDF 也顯示新名稱。**第一期由排程用新名稱寫的是 11/16** |
 | 名詞解釋與節目頁 | ✅ 中文 23 頁、英文 22 頁上線（2026-11-15），已進 sitemap。名詞解釋 14 個條目的事實已對過（2026-11-18；CPI 補註 Fed 的 2% 目標用的是 PCE）。節目頁目前每個節目只有 1–3 集，要累積幾週 |
@@ -404,13 +553,13 @@ podcast-collection/
 | 9 | 社群發文保底第一次正式執行：check_digest 的三件事格式檢查、所有平台照常發出 | 11/20 寄信後 | 後台社群發文卡片、mail 的執行紀錄、失敗通知 |
 | 10 | Instagram 真的用備用圖發出一次（只有網站部署出問題那天才會用到） | 遇到時 | 失敗通知寫「已用備用圖發出」、Instagram 帳號 |
 | 11 | 每日短影音第一次全自動：routine 寫出通過檢查的 short.json、short.yml 做出影片、四個平台都發出（使用者 2026-11-19 決定先做這項新功能，不等清單清空） | 設好 `GEMINI_API_KEY` 之後的第一個平日 | Actions 的 short、後台社群發文卡片、各平台帳號 |
-| 12 | 英文三個地區版第一天（使用者 2026-11-25 決定，新功能）：routine 一天三次寫出 en-asia、en-europe、en-americas，都通過 `check_digest_en --region` | 11/26 | `issues/2026-11-26/en-*`、後台「今天」的英文版方塊 |
-| 13 | 市場表換成 Yahoo 當天數字：markets.yml 推回去、寄信前再換一次（中文版、英文版都要） | 11/26 | Actions 的 markets、當期 sections.json 的表下「Yahoo Finance」 |
-| 14 | 歐洲時段改倫敦 08:00、美洲時段沒有讀者也觸發（Telegram 英文頻道貼美洲版） | 11/26 | 後台「今天」、Telegram 英文頻道 |
-| 15 | 英文短影音從美洲版挑故事（18:00 那次寫，紐約 8 點發） | 11/26 | Actions 的 short、`issues/2026-11-26/en/short.json` |
-| 16 | 網站英文頁依時區轉到地區版、Asia · Europe · Americas 切換 | 11/26 | `/en/issues/2026-11-26/` |
-| 17 | 第一個週日的英文地區版一週回顧 | 11/29 | `issues/2026-11-29/en-*` |
-| 12 | 英文短影音第一次全自動：routine 寫出通過檢查的 `en/short.json`、早上 short.yml 用 Kokoro 做出影片、紐約早上 8 點 Apps Script 觸發、四個平台都發出（使用者 2026-11-23） | 推上 main 之後的第一天，台北 21:00 後 | 後台「今天」的「英文短影音」、Actions 的 short、各平台帳號 |
+| 12 | 英文短影音第一次全自動：routine 寫出通過檢查的 `en/short.json`、short.yml 用 Kokoro 做出影片（2026-11-26 起在台北 18:00 那次寫，故事從美洲版挑）、紐約早上 8 點 Apps Script 觸發、四個平台都發出（使用者 2026-11-23） | 推上 main 之後的第一天，台北 21:00 後 | 後台「今天」的「英文短影音」、Actions 的 short、各平台帳號 |
+| 13 | 英文三個地區版第一天（使用者 2026-11-25 決定，新功能）：routine 一天三次寫出 en-asia、en-europe、en-americas，都通過 `check_digest_en --region` | 11/26 | `issues/2026-11-26/en-*`、後台「今天」的英文版方塊 |
+| 14 | 市場表換成 Yahoo 當天數字：markets.yml 推回去、寄信前再換一次（中文版、英文版都要） | 11/26 | Actions 的 markets、當期 sections.json 的表下「Yahoo Finance」 |
+| 15 | 歐洲時段改倫敦 08:00、美洲時段沒有讀者也觸發（Telegram 英文頻道貼美洲版） | 11/26 | 後台「今天」、Telegram 英文頻道 |
+| 16 | 英文短影音從美洲版挑故事（18:00 那次寫，紐約 8 點發） | 11/26 | Actions 的 short、`issues/2026-11-26/en/short.json` |
+| 17 | 網站英文頁依時區轉到地區版、Asia · Europe · Americas 切換 | 11/26 | `/en/issues/2026-11-26/` |
+| 18 | 第一個週日的英文地區版一週回顧 | 11/29 | `issues/2026-11-29/en-*` |
 
 已知但先不處理：`site/index.html`、`Code.gs` 檔案過大；區塊定義要三處同步（`site/menu.json`、`Code.gs` 的 `SECTIONS`、`routine/prompt.txt`）。增加曝光的後續項目見 [docs/growth.md](docs/growth.md)。
 
@@ -420,6 +569,7 @@ podcast-collection/
 
 | 版本 | 日期 | 重點 |
 |---|---|---|
+| v8.5 | 2026-11-25 | **英文地區版**：英文改成亞洲、歐洲、美洲三版，各自以當地為主、在當地早上寫好（routine 一天三次）；短句、有溫度、350 字以內（寫法自動檢查）；網站依時區顯示、三版切換；Telegram 英文頻道貼美洲版；英文短影音從美洲版挑；歐洲時段改倫敦 08:00；**市場數字改用 Yahoo Finance 當天數字**（中英文都是，GitHub Action 換表、寄信前再換）；後台英文版分三個對象 |
 | v8.4 | 2026-11-23 | **看懂公司**：「財報分析」改名「看懂公司」（英文 Companies），台積電改成完整故事版：1985 年至今的六個章節、圖表與故事對照、護城河、風險、關鍵人物、每季看的四個數字，以及精選影片（點了才載入 YouTube）、紀錄片、書與法說會；故事在 `content/company_stories.json`，一次做一家 |
 | v8.3 | 2026-11-23 | **財報分析**：`/companies/` 全球市值前 10 大公司（中英文），營收拆分、部門利潤、每 100 元營收的去向、資產負債與現金流；SEC 申報公司每季自動更新 |
 | v8.2.1 | 2026-11-19 | **無論如何都要發文**：三件事共用寬鬆解析與替代內容（`summary.json` → 部分 → 標題）、check_digest 檢查純文字格式、Instagram 備用圖、各平台重試一次、手動補發同一套規則 |
