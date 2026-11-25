@@ -404,7 +404,7 @@ Email 訂閱者傳「綁定 xxxxxxxx」：把 LINE 接到他的訂閱上。
 不用參數。回應：`{ ok, today, sources: [ { source, total, active, new30 } ], active, byChannel: { email, line, both }, new7, left7, pendingStuck, sentToday, days: [ { date, joined, left } ], runs, ratings, social, waves }`。`sources` 是訂閱來源統計（不含等待確認中的；`source` 空字串＝沒有紀錄）。`runs` 是寄送紀錄最近 80 筆（`{ time, date, mode, total, sent, line, personalFail, errors }`）。`social` 是社群紀錄最近 14 期（`{ days: [ { date, p: { 平台: { status, ok, time, note } } } ], token }`）。`waves` 的每個時段另外有 `unsent`：今天還沒收到的讀者 `[ { id, name } ]`（最多 30 位，後台點開寄信那一項時列出），和 `late`：今天這個時段寄出以後才訂閱的人數（不算在 `active`，確認時的歡迎信已附最新一期；寄出時間＝亞洲今天第一次 `live` 寄送、歐洲美洲 `dispatched`，`none` 時今天新訂閱的都算）。`waves` 是每個寄送時段的有效讀者數與今天已寄幾位：`{ asia: { active, sent }, europe: { active, sent, dispatched }, americas: { active, sent, dispatched } }`，`dispatched` 是 waveTick 今天觸發的時間（ISO）、`none`（那個時段沒有讀者）或空字串（還沒觸發）。
 
 #### `adminList`
-不用參數。回應：`{ ok, subscribers: [ … ] }`，新訂閱的在前。每筆 `{ id, email, lineName, linePic, channel, status, keys, created, updated, lastSent, referredBy, ref, lang, wave, tz, source }`：`lang` 是 `zh`／`en`，`wave` 是 `asia`／`europe`／`americas`，`tz` 是訂閱時網站偵測到的時區（空字串＝沒有偵測到）。
+不用參數。回應：`{ ok, subscribers: [ … ], activity: [ { time, kind, id, how, active } ] }`，新訂閱的在前；`activity` 是最近 30 筆訂閱動態（新的在前，見 data.md「訂閱動態」）。subscribers 每筆 `{ id, email, lineName, linePic, channel, status, keys, created, updated, lastSent, referredBy, ref, lang, wave, tz, source }`：`lang` 是 `zh`／`en`，`wave` 是 `asia`／`europe`／`americas`，`tz` 是訂閱時網站偵測到的時區（空字串＝沒有偵測到）。
 
 #### `adminDetail`
 
@@ -441,6 +441,38 @@ Email 訂閱者傳「綁定 xxxxxxxx」：把 LINE 接到他的訂閱上。
 | `id` | `mail-resend` 時必填 | 閱讀碼（16 碼）；要是有效訂閱者，否則不寫紀錄、回 `ok: false`。紀錄的 target 欄存閱讀碼，不存 Email |
 
 回應：`{ ok: true }`。
+
+#### `adminRole`
+後台 API 查一位登入者的角色（每位每 60 秒最多問一次）。
+
+| 參數 | 必填 | 格式 |
+|---|---|---|
+| `email` | 是 | Cloudflare Access 驗證過的 Email |
+
+回應：`{ ok: true, role, name, notify }`。`role` 是 `owner`（`ADMIN`）、`admin`、`support`、`viewer`，不在「管理者」表上是空字串。
+
+#### `adminTeam`
+後台「管理者」頁的資料。
+
+| 參數 | 必填 | 格式 |
+|---|---|---|
+| `who` | 是 | 登入者 Email |
+
+回應：`{ ok: true, team: [ { email, role, name, added, addedBy, notify } ], audit: [ { time, who, act, target, note } ] }`。擁有者拿到全部人員（第一筆是擁有者自己）和最近 100 筆後台紀錄；其他人只拿到自己那一筆，`audit` 是空的。
+
+#### `adminTeamSave`
+新增、修改、移除後台人員，或改自己的通知信開關。每次都寫一筆後台紀錄（`team-add`／`team-update`／`team-remove`／`team-notify`）。
+
+| 參數 | 必填 | 格式 |
+|---|---|---|
+| `who` | 是 | 登入者 Email；`add`／`update`／`remove` 只有擁有者能做（這裡和後台 API 各擋一次） |
+| `op` | 是 | `add`／`update`／`remove`／`notify` |
+| `email` | `add`／`update`／`remove` 必填 | 對象的 Email；不能是擁有者 |
+| `role` | `add`／`update` 必填 | `admin`／`support`／`viewer` |
+| `name` | 否 | 顯示名稱，最多 40 字 |
+| `notify` | 否 | `true`／`false`；`notify` 時改的是 `who` 自己的開關。檢視者不能打開 |
+
+回應：`{ ok, msg }`。
 
 ---
 
@@ -485,9 +517,13 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 
 - **驗證**：兩層。Cloudflare Access 先擋（沒登入 `302` 到登入頁）；程式再自己驗一次標頭 `Cf-Access-Jwt-Assertion` 的簽章與收件對象，不過回 `403`。
 - **寫入類**（`POST`）還要帶標頭 `X-Admin: 1`，內文是 JSON。
+- **角色**：擁有者是 Pages secret `ADMIN_EMAILS`（沒設＝程式裡的預設），其他人看 `adminRole`；不在名單上回 `403`。每個路徑、每個動作依角色擋（沒權限回 `403`，`msg` 寫是哪個角色），檢視者拿到的讀者 Email 只留前兩個字和網域（`ju***@gmail.com`）、LINE 名稱只留第一個字、沒有大頭貼和 Brevo 送達。權限表見 [admin.md〈後台人員與權限〉](admin.md#後台人員與權限)。
 
 | 方法與路徑 | 參數 | 轉呼叫 | 回應 |
 |---|---|---|---|
+| `GET /admin/api/me` | 無 | `adminRole` | `{ ok, who, role, name, perms }`；`perms` 是這個角色能做的事（`full`、`act:link`、`act:stop`、`act:resume`、`act:delete`、`mail:test`、`mail:live`、`mail:resend`、`team`） |
+| `GET /admin/api/team` | 無 | `adminTeam` | 同 `adminTeam` |
+| `POST /admin/api/team` | `{ op, email?, role?, name?, notify? }` | `adminTeamSave` | `{ ok, msg }`；`notify` 以外只有擁有者能做 |
 | `GET /admin/api/overview` | 無 | `adminOverview`，加上 LINE 用量、最新一期、最新英文版 | 同 `adminOverview`，多 `who`、`lineQuota`、`latest: { date, subject, items }`、`en: { date, subject }`（讀不到是 `null`） |
 | `GET /admin/api/subscribers` | 無 | `adminList` | `{ ok, subscribers }` |
 | `GET /admin/api/subscriber?id=<閱讀碼>` | `id` | `adminDetail` | `{ ok, sub, ratings, wishes, referrals, deliveries, brevo }`；`brevo` 是 `{ byDate: { 日期: { delivered?, problem?, deferred? } } }`、`{ error }`，或沒有 Email／沒設 `BREVO_API_KEY` 時是 `null`（只看主旨以 📬 開頭的日報，不回傳開信與點擊） |

@@ -2,13 +2,13 @@
 
 ← 回到 [總覽](../README.md)
 
-https://fiveminute.today/admin/ ，只有管理者進得去。每天早上打開看一眼，就知道這一期有沒有寄出去、有沒有出錯、讀者有沒有變多。
+https://fiveminute.today/admin/ ，只有後台人員進得去（見〈後台人員與權限〉）。每天早上打開看一眼，就知道這一期有沒有寄出去、有沒有出錯、讀者有沒有變多。
 
 | 檔案 | 做什麼 |
 |---|---|
-| [site/admin/index.html](../site/admin/index.html) | 畫面（「今天」「訂閱者」「成長」「回饋」「菜單」「紀錄」六頁） |
-| [functions/admin/api/[[path]].js](../functions/admin/api/%5B%5Bpath%5D%5D.js) | 後台 API（Cloudflare Pages Function）：驗證身分、轉給 Apps Script、讀 LINE 用量、觸發 GitHub 寄信、讀各自動工作最近的執行結果 |
-| [apps-script/Code.gs](../apps-script/Code.gs) | `adminOverview`、`adminList`、`adminDetail`、`adminAction`、`adminFeedback`、`adminMenu`、`adminLog`、`runLog`、`socialLog` |
+| [site/admin/index.html](../site/admin/index.html) | 畫面（「今天」「每日紀錄」「訂閱者」「訂閱人數」「讀者意見」「主題熱度」「管理者」七頁） |
+| [functions/admin/api/[[path]].js](../functions/admin/api/%5B%5Bpath%5D%5D.js) | 後台 API（Cloudflare Pages Function）：驗證身分、依角色擋權限與遮住讀者資料、轉給 Apps Script、讀 LINE 用量、觸發 GitHub 寄信、讀各自動工作最近的執行結果 |
+| [apps-script/Code.gs](../apps-script/Code.gs) | `adminOverview`、`adminList`、`adminDetail`、`adminAction`、`adminFeedback`、`adminMenu`、`adminLog`、`adminRole`、`adminTeam`、`adminTeamSave`、`notifyAdmin`、`runLog`、`socialLog` |
 | [tool/send_mail.js](../tool/send_mail.js) | 每次寄完呼叫 `runLog`，寫進試算表「寄送紀錄」 |
 | [tool/social_log.js](../tool/social_log.js) | 每個社群平台貼完呼叫 `socialLog`，寫進試算表「社群紀錄」 |
 
@@ -95,11 +95,12 @@ flowchart LR
 - 語言和時段都是讀者自己的設定：語言看他從中文站或英文站（/en/）訂閱，之後可在設定頁、LINE 選單的「English／中文」切換；時段由時區自動判斷，可在設定頁的「寄送時段」改。
 - 點一列打開右側資料：狀態、加入日、上次寄送、語言、所在地（城市＋時區代碼）、寄送時段、預計收到、最後修改、推薦了幾人、勾選的項目、每天收到的內容、評分與意見、想追。
 - **切換分頁不用等**：打開後台時在背景先讀好「今天」和「訂閱者」；之後切回來先畫上次的資料，超過 30 秒（訂閱者 60 秒）才在背景更新、讀好再換上。「今天」上方的「更新於」是資料讀到的時間，按「重新整理」一定重讀。
-- **訂閱通知信**（Apps Script `notifyAdmin`，用 Gmail 寄到管理者信箱）：
+- **最近訂閱動態**（表格上方）：有人新訂閱、回來訂閱、LINE 讀者加了 Email、取消訂閱，或在後台被停用、恢復，都記一筆（試算表「訂閱動態」，2026-11-25 起）。每筆寫時間、發生什麼、讀者（點名字打開他的資料；刪除的寫「已刪除的讀者」）、在哪裡做的、之後有效幾位。先列 8 筆，可展開到 30 筆。和通知信同一個來源，所以通知信關掉也看得到
+- **訂閱通知信**（Apps Script `notifyAdmin`；收信的人在「管理者」頁各自打開或關掉，擁有者用 Gmail 寄，其他人走 Brevo）：
   - 開始收：Email 按了確認信、用 Google 訂閱、LINE 加好友、取消過又從設定頁或 LINE 回來、LINE 讀者加了 Email。寫讀者、方式、管道、語言、時區、寄送時段、勾選幾項、來源和目前有效訂閱人數
   - 取消訂閱（2026-11-25 加）：按信裡或設定頁的取消、只用 LINE 的人封鎖官方帳號或傳「取消」、在設定頁關掉 LINE。寫讀者、方式、管道、語言、時區、加入日、最後收到哪天和目前有效訂閱人數
   - 不通知：管理者自己的 Email、後台按「停用」（你自己做的）、LINE 讀者改用 Email 時停掉的那筆 LINE 訂閱（人還在收）、有 Email 的人只關掉 LINE（還會收到 Email）
-  - 不想收就在指令碼屬性設 `NOTIFY_NEW`＝`off`（開始收和取消一起關）
+  - 收不收：每位後台人員在「管理者」頁的「訂閱通知信」自己勾（擁有者存在指令碼屬性 `NOTIFY_OWNER`，其他人在「管理者」表的 `notify` 欄）；檢視者不能打開，因為信裡有讀者的 Email。指令碼屬性 `NOTIFY_NEW`＝`off` 時誰都不寄
 - **每天收到的內容**：從今天往回到加入那天（最多 30 天），每天一列：
   - **寄出**：✓＋寄送服務（Brevo、Gmail、LINE；同時推了 LINE 會寫「＋LINE」）、✗ 失敗（滑鼠移上去看原因），或 —（那天沒寄）。今天還沒寄的有效訂閱者寫「還沒寄」，歐洲、美洲時段的人會加上台北約幾點寄（例如美洲時段台北約 20:00）。來源是試算表「寄送明細」，2026-11-21 起才有；更早的日子只要有他的個人版就打勾
   - **送達**：Brevo 回報收件人的郵件伺服器收下了（✓），或退信、被擋下、被標成垃圾信（✗）。用 Gmail 備援寄的、只用 LINE 的讀者看不到。需要 Pages secret `BREVO_API_KEY`（site.yml 從 GitHub secret 寫入）。只看送達，不看開信與點擊（隱私權頁沒有寫要看個人的開信紀錄；要加先改隱私權頁並問過使用者，品質準則第 34 條）
@@ -162,10 +163,33 @@ flowchart LR
 
 這個權杖只能對這個 repo 觸發／查看 Actions，不能讀程式碼、不能改檔案、不能推 commit。外洩的話最壞是有人能觸發 mail.yml，而 mail.yml 只會寄今天這期給還沒收到的人（不會重複寄）；發現就到同一頁 Revoke。
 
+## 後台人員與權限
+
+2026-11-25 使用者：之後可能有其他管理者，要分權限，自己一定是最高權限。參考 Ghost（Owner／Administrator／Editor／Author／Contributor）、Mailchimp（Owner／Admin／Manager／Author／Viewer）、Shopify（店主＋員工權限）：都是**擁有者只有一位**，往下依「能不能動讀者資料、能不能大量寄信、能不能管人」分層。這個後台沒有編輯內容的功能（內容由 routine 寫），所以分成擁有者＋三種角色：
+
+| 能做的事 | 擁有者 | 管理員 | 客服 | 檢視者 |
+|---|---|---|---|---|
+| 看今天、每日紀錄、訂閱人數、主題熱度 | ✓ | ✓ | ✓ | ✓ |
+| 看讀者完整的 Email、LINE 名稱、個人版 | ✓ | ✓ | ✓ | 遮住 |
+| 寄登入連結、停用、恢復訂閱 | ✓ | ✓ | ✓ | — |
+| 重寄今天這期給單一讀者 | ✓ | ✓ | ✓ | — |
+| 刪除讀者的所有資料 | ✓ | ✓ | — | — |
+| 寄測試信、補寄給還沒收到的人 | ✓ | ✓ | — | — |
+| 收訂閱通知信 | ✓ | ✓ | ✓ | — |
+| 新增、移除後台人員，看操作紀錄 | ✓ | — | — | — |
+
+- **擁有者**＝Pages secret `ADMIN_EMAILS`（沒設＝程式預設的 Shawn），和 Apps Script 的 `ADMIN` 同一位。不在「管理者」表上，不能被刪、被降級，所以不會把自己鎖在外面。
+- **其他人**寫在試算表「管理者」。後台 API 每位每 60 秒問一次 `adminRole`（同一個 isolate 記住），角色改了最多 1 分鐘後生效；擁有者改人員時會立刻清掉。
+- **權限在伺服器擋**（functions/admin/api 的 `PERMS`），畫面只是不顯示按鈕；沒權限回 `403`。檢視者拿到的讀者 Email 只留前兩個字和網域（`ju***@gmail.com`）、LINE 名稱只留第一個字、沒有大頭貼、沒有 Brevo 送達、沒有「看他收到的」。
+- 寄測試信只會寄到擁有者信箱（`mail.yml` 測試模式寄給 ADMIN），管理員按的按鈕寫「寄測試信（寄到擁有者信箱）」。
+- **「管理者」頁**：每個人都看得到自己的帳號、角色和「訂閱通知信」開關，和角色與權限表。擁有者另外看得到全部人員（改角色、移除、新增）和最近 100 筆**操作紀錄**（試算表「後台紀錄」：時間、誰、做了什麼、對象；對象是讀者時點名字打開他的資料）。
+- **新增一位**要兩步：(1) 後台「管理者」頁填 Email、名稱、角色按加入；(2) Cloudflare Zero Trust → Access → Applications →「fiveminute - Cloudflare Pages」的 policy `shawn_admin` 加上這個 Email，他才通得過第一層登入。移除時兩邊都拿掉（只拿掉後台這邊，他登入後也只會看到「不在後台人員名單上」）。
+- 本機測試：scratchpad 的 test_fn_roles.mjs 用真的 RS256 簽章、假的 Apps Script 回應，測過擁有者、管理員、客服、檢視者、不在名單上的人每個路徑和動作（26 項），不在 repo 裡。
+
 ## 怎麼擋人（兩層）
 
-1. **Cloudflare Access**（Zero Trust Free）擋在 `fiveminute.today/admin` 前面：只放 `shawn901011@gmail.com`，登入方式是 One-time PIN（寄驗證碼到 Gmail），登入一次 24 小時。
-2. **後台 API 自己再驗一次** Access 給的簽章（`Cf-Access-Jwt-Assertion`）：RS256 簽章要對得上團隊的公鑰、`aud` 要是這個 Access 應用程式、`iss` 是這個團隊、沒過期、Email 在 `ADMIN_EMAILS`（預設只有 Shawn）裡。**少了設定就一律拒絕**，所以 Access 哪天被改壞，資料也不會外洩。
+1. **Cloudflare Access**（Zero Trust Free）擋在 `fiveminute.today/admin` 前面：policy 列出放行的 Email（目前只有 `shawn901011@gmail.com`），登入方式是 One-time PIN（寄驗證碼到 Gmail），登入一次 24 小時。
+2. **後台 API 自己再驗一次** Access 給的簽章（`Cf-Access-Jwt-Assertion`）：RS256 簽章要對得上團隊的公鑰、`aud` 要是這個 Access 應用程式、`iss` 是這個團隊、沒過期；再看這個 Email 是擁有者（`ADMIN_EMAILS`）或在「管理者」表上，**都不是就拒絕**。少了設定也一律拒絕，所以 Access 哪天被改壞，資料也不會外洩。
 3. 動作（POST）另外要帶 `X-Admin: 1` 標頭，別的網站沒辦法趁你登入時替你送出。
 4. 每個動作都記在試算表「後台紀錄」（時間、誰、做什麼、讀者代號）；刪除只留代號，不留 Email。
 

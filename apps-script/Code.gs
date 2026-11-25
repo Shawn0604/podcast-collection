@@ -837,7 +837,10 @@ function doPost(e) {
       case 'adminAction':
       case 'adminFeedback':
       case 'adminMenu':
-      case 'adminLog': {
+      case 'adminLog':
+      case 'adminRole':
+      case 'adminTeam':
+      case 'adminTeamSave': {
         const key = props().getProperty('SEND_API_KEY');
         if (!key || p.key !== key) return out({ ok: false, error: 'unauthorized' });
         const res = (() => {
@@ -855,6 +858,9 @@ function doPost(e) {
           if (p.api === 'adminFeedback') return adminFeedback();
           if (p.api === 'adminMenu') return adminMenu();
           if (p.api === 'adminLog') return adminLog(p.who, p.act, p.note, p.id);
+          if (p.api === 'adminRole') return adminRole(p.email);
+          if (p.api === 'adminTeam') return adminTeam(p.who);
+          if (p.api === 'adminTeamSave') return adminTeamSave(p.who, p);
           if (p.api === 'lineSetLang') return lineSetLang(p.userId, p.lang);
           if (p.api === 'ensureTriggers') return ensureTriggers();
           if (p.api === 'waveStatus') return waveStatus();
@@ -885,6 +891,91 @@ function doPost(e) {
 const RUNLOG = '寄送紀錄', AUDIT = '後台紀錄';
 const DELIV = '寄送明細';
 const SOCIAL = '社群紀錄';
+// ===== 後台人員與權限（使用者 2026-11-25：之後可能有其他管理者，要分權限；參考 Ghost、Mailchimp、Shopify 的做法）=====
+// 擁有者＝ADMIN（只有一位，不在表上、不能被刪或降級）。其他人寫在試算表「管理者」：email、role、name、added、added_by、notify
+// role：admin 管理員（讀者所有動作、寄信）／support 客服（看完整資料、登入連結、重寄單一讀者、停用恢復）／viewer 檢視者（只能看，讀者 Email 遮住）
+// 權限由 Pages Function（functions/admin/api）依 role 擋；這裡再擋一次「只有擁有者能管理人員」。見 docs/admin.md〈後台人員與權限〉
+const TEAM = '管理者';
+const ACTIVITY = '訂閱動態';
+const TEAM_ROLES = ['admin', 'support', 'viewer'];
+const TEAM_HEAD = ['email', 'role', 'name', 'added', 'added_by', 'notify'];
+function teamList() {
+  const s = sheet().getParent().getSheetByName(TEAM);
+  if (!s || s.getLastRow() < 2) return [];
+  return s.getRange(2, 1, s.getLastRow() - 1, 6).getValues().map((v, i) => ({ row: i + 2, email: String(v[0]).trim().toLowerCase(), role: String(v[1]),
+    name: String(v[2] || ''), added: dayOf(v[3]), addedBy: String(v[4] || ''), notify: String(v[5]) === 'on' })).filter(x => x.email && TEAM_ROLES.indexOf(x.role) >= 0);
+}
+const ownerNotify = () => props().getProperty('NOTIFY_OWNER') !== 'off';
+// Pages Function 每位管理者每 60 秒問一次：這個 Email 是什麼角色（空字串＝不是後台人員）
+function adminRole(email) {
+  email = String(email || '').trim().toLowerCase();
+  if (email === ADMIN) return { ok: true, role: 'owner', name: '', notify: ownerNotify() };
+  const m = teamList().find(x => x.email === email);
+  return { ok: true, role: m ? m.role : '', name: m ? m.name : '', notify: m ? m.notify : false };
+}
+// 擁有者：全部人員＋最近 100 筆後台操作紀錄；其他人只回自己
+function adminTeam(who) {
+  who = String(who || '').toLowerCase();
+  const owner = { email: ADMIN, role: 'owner', name: '', added: '', addedBy: '', notify: ownerNotify() };
+  const team = [owner].concat(teamList().map(x => ({ email: x.email, role: x.role, name: x.name, added: x.added, addedBy: x.addedBy, notify: x.notify })));
+  if (who !== ADMIN) return { ok: true, team: team.filter(x => x.email === who), audit: [] };
+  const s = sheet().getParent().getSheetByName(AUDIT);
+  const n = s ? Math.min(100, s.getLastRow() - 1) : 0;
+  const audit = n > 0 ? s.getRange(s.getLastRow() - n + 1, 1, n, 5).getValues().reverse().map(v => ({ time: timeOf(v[0]), who: String(v[1] || ''), act: String(v[2] || ''), target: String(v[3] || ''), note: String(v[4] || '') })) : [];
+  return { ok: true, team, audit };
+}
+// op：add／update／remove（只有擁有者）；notify（每個人改自己的通知信開關）
+function adminTeamSave(who, p) {
+  who = String(who || '').toLowerCase();
+  const op = String(p.op || ''), email = String(p.email || '').trim().toLowerCase(), notify = !!p.notify;
+  if (op === 'notify') {
+    if (who === ADMIN) { props().setProperty('NOTIFY_OWNER', notify ? 'on' : 'off'); audit(who, 'team-notify', 'owner', notify ? 'on' : 'off'); return { ok: true, msg: notify ? '會寄訂閱通知信給你' : '不再寄訂閱通知信給你' }; }
+    const m = teamList().find(x => x.email === who);
+    if (!m) return { ok: false, msg: '你不在後台人員名單上' };
+    if (m.role === 'viewer' && notify) return { ok: false, msg: '檢視者看不到讀者的 Email，所以不寄通知信' };
+    sheet().getParent().getSheetByName(TEAM).getRange(m.row, 6).setValue(notify ? 'on' : 'off');
+    audit(who, 'team-notify', who, notify ? 'on' : 'off');
+    return { ok: true, msg: notify ? '會寄訂閱通知信給你' : '不再寄訂閱通知信給你' };
+  }
+  if (who !== ADMIN) return { ok: false, msg: '只有擁有者能管理後台人員' };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, msg: 'Email 格式不對' };
+  if (email === ADMIN) return { ok: false, msg: '擁有者不能被修改' };
+  const role = String(p.role || ''), name = String(p.name || '').trim().slice(0, 40);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const s = logSheet(TEAM, TEAM_HEAD), m = teamList().find(x => x.email === email);
+    if (op === 'remove') {
+      if (!m) return { ok: false, msg: '名單上沒有這個人' };
+      s.deleteRow(m.row); audit(who, 'team-remove', email, m.role); return { ok: true, msg: '已移除 ' + email };
+    }
+    if (TEAM_ROLES.indexOf(role) < 0) return { ok: false, msg: '不認得的角色' };
+    const nf = role !== 'viewer' && notify ? 'on' : 'off';
+    if (op === 'add') {
+      if (m) return { ok: false, msg: '這個人已經在名單上' };
+      s.appendRow([email, role, name, new Date(), who, nf]); audit(who, 'team-add', email, role); return { ok: true, msg: '已加入 ' + email };
+    }
+    if (op === 'update') {
+      if (!m) return { ok: false, msg: '名單上沒有這個人' };
+      s.getRange(m.row, 1, 1, 3).setValues([[email, role, name]]); s.getRange(m.row, 6).setValue(role === 'viewer' ? 'off' : (p.notify === undefined ? (m.notify ? 'on' : 'off') : nf));
+      audit(who, 'team-update', email, m.role + '→' + role); return { ok: true, msg: '已更新 ' + email };
+    }
+    return { ok: false, msg: '不認得的動作' };
+  } finally { lock.releaseLock(); }
+}
+// 訂閱動態：有人開始收或取消時記一筆（不存 Email，只存閱讀碼），後台「訂閱者」最上面列出來
+// 回傳寫入時的有效訂閱人數
+function logActivity(r, kind, how) {
+  const active = rows().filter(x => x.token && x.status === 'active').length;
+  try { logSheet(ACTIVITY, ['time', 'kind', 'id', 'how', 'active']).appendRow([new Date(), kind, viewId(r.token), how, active]); } catch (e) { console.error('訂閱動態寫不進去：' + e); }
+  return active;
+}
+function activityList(n) {
+  const s = sheet().getParent().getSheetByName(ACTIVITY);
+  if (!s || s.getLastRow() < 2) return [];
+  const k = Math.min(n, s.getLastRow() - 1);
+  return s.getRange(s.getLastRow() - k + 1, 1, k, 5).getValues().reverse().map(v => ({ time: timeOf(v[0]), kind: String(v[1]), id: String(v[2]), how: String(v[3] || ''), active: Number(v[4]) || 0 }));
+}
 function logSheet(name, header) {
   const ss = sheet().getParent();
   let s = ss.getSheetByName(name);
@@ -969,16 +1060,21 @@ function adminRow(r) {
     channel: channelOf(r), status: String(r.status || ''), keys: r.keys, created: dayOf(r.created), updated: dayOf(r.updated),
     lastSent: r.last_sent ? cellDate(r.last_sent) : '', referredBy: String(r.referred_by || ''), ref: String(r.ref || ''), lang: langOf(r.lang), wave: waveOfRow(r), tz: String(r.tz || ''), source: String(r.source || '') };
 }
-// 有人開始收或不再收，就寄一封通知給 ADMIN（使用者 2026-11-25：「有訂閱就通知」，再加上取消也通知）。
-// 用 Gmail 寄（send() 寄給 ADMIN 不走 Brevo）；出錯只記 log，不能影響讀者的操作。指令碼屬性 NOTIFY_NEW＝off 可關掉
+// 有人開始收或不再收：記一筆「訂閱動態」（後台看得到），再寄通知信給打開通知的後台人員（使用者 2026-11-25：「有訂閱就通知」，再加上取消也通知）。
+// 收信的人：擁有者（指令碼屬性 NOTIFY_OWNER 不是 off）＋「管理者」表上 notify＝on 的管理員、客服（檢視者看不到 Email，不寄）。
+// 寄給擁有者用 Gmail，寄給其他人走 Brevo；出錯只記 log，不能影響讀者的操作。指令碼屬性 NOTIFY_NEW＝off 全部不寄（動態照記）
 // kind：new（第一次）／back（取消過又回來）／email（LINE 讀者加了 Email）／left（取消訂閱）；how：在哪裡做的（Email 確認信、Google、LINE、設定頁）
-// 不通知：管理者在後台按停用（自己做的）、LINE 讀者改用 Email 時停掉的那筆 LINE 訂閱（人還在收）、有 Email 的人只關掉 LINE
+// 不通知：管理者在後台按停用（自己做的，後台紀錄有）、LINE 讀者改用 Email 時停掉的那筆 LINE 訂閱（人還在收）、有 Email 的人只關掉 LINE
 function notifyAdmin(r, kind, how) {
   try {
-    if (!r || String(r.email).toLowerCase() === ADMIN || props().getProperty('NOTIFY_NEW') === 'off') return;
+    if (!r || String(r.email).toLowerCase() === ADMIN) return;
+    const active = logActivity(r, kind, how);
+    if (props().getProperty('NOTIFY_NEW') === 'off') return;
+    const to = (ownerNotify() ? [ADMIN] : []).concat(teamList().filter(x => x.notify && x.role !== 'viewer').map(x => x.email));
+    if (!to.length) return;
     const name = isLineOnly(r) ? (String(r.line_name || '') || 'LINE 讀者') : String(r.email);
     const head = { new: '新訂閱', back: '回來訂閱', email: 'LINE 讀者加了 Email', left: '取消訂閱' }[kind] || '新訂閱';
-    const w = waveOfRow(r), active = rows().filter(x => x.token && x.status === 'active').length;
+    const w = waveOfRow(r);
     const at = { asia: '亞洲（台北早上，出刊就寄）', europe: '歐洲（倫敦早上 7 點）', americas: '美洲（紐約早上 7 點）' }[w];
     const base = [['讀者', name], ['方式', how], ['管道', { email: 'Email', line: 'LINE', both: 'Email＋LINE' }[channelOf(r)]],
       ['語言', langOf(r.lang) === 'en' ? 'English' : '中文'], ['所在地（時區）', String(r.tz || '') || '沒有偵測到']];
@@ -989,9 +1085,10 @@ function notifyAdmin(r, kind, how) {
       + '<p style="margin:0 0 12px;font-size:17px"><b>' + esc(head) + '：' + esc(name) + '</b></p><table style="border-collapse:collapse">'
       + lines.map(l => '<tr><td style="padding:4px 14px 4px 0;color:#66605C;white-space:nowrap">' + esc(l[0]) + '</td><td style="padding:4px 0">' + esc(l[1]) + '</td></tr>').join('')
       + '</table><p style="margin:16px 0 0"><a href="' + PUBLIC_URL + '/admin/#subs" style="color:#990F3D">打開後台的訂閱者 →</a></p>'
-      + '<p style="margin:12px 0 0;font-size:12px;color:#66605C">有讀者開始收或取消訂閱時寄出。不想收的話，在 Apps Script 指令碼屬性加 NOTIFY_NEW＝off</p></div>';
-    send(ADMIN, '【早上五分鐘】' + head + '：' + name + '（共 ' + active + ' 位）', lines.map(l => l[0] + '：' + l[1]).join('\n') + '\n\n' + PUBLIC_URL + '/admin/#subs', html, null, 'zh');
-  } catch (e) { console.error('新訂閱通知失敗：' + e); }
+      + '<p style="margin:12px 0 0;font-size:12px;color:#66605C">有讀者開始收或取消訂閱時寄出。不想收的話，到後台「管理者」關掉「訂閱通知信」</p></div>';
+    const subj = '【早上五分鐘】' + head + '：' + name + '（共 ' + active + ' 位）', text = lines.map(l => l[0] + '：' + l[1]).join('\n') + '\n\n' + PUBLIC_URL + '/admin/#subs';
+    to.forEach(addr => { try { send(addr, subj, text, html, null, 'zh'); } catch (e) { console.error('訂閱通知寄不出去：' + e); } });
+  } catch (e) { console.error('訂閱通知失敗：' + e); }
 }
 function adminFind(id) {
   if (!/^[0-9a-f]{16}$/.test(String(id || ''))) return null;
@@ -1070,7 +1167,7 @@ function adminOverview() {
     runs, ratings, social };
 }
 function adminList() {
-  return { ok: true, subscribers: rows().filter(r => r.token).map(adminRow).sort((a, b) => (b.created || '').localeCompare(a.created || '')) };
+  return { ok: true, subscribers: rows().filter(r => r.token).map(adminRow).sort((a, b) => (b.created || '').localeCompare(a.created || '')), activity: activityList(30) };
 }
 function adminDetail(id) {
   const r = adminFind(id);
@@ -1098,8 +1195,8 @@ function adminAction(id, act, who) {
       mail(String(r.email), T.loginSubj, note(T.loginOn, T.loginBtn, manageUrl(r.token, r.lang), r.lang), r.lang);
       audit(who, 'link', id); return { ok: true, msg: '登入連結寄出去了。' };
     }
-    if (act === 'stop') { update(r, { status: 'unsubscribed' }); audit(who, 'stop', id); return { ok: true, msg: '已停用，不會再寄。' }; }
-    if (act === 'resume') { update(r, { status: 'active' }); audit(who, 'resume', id); return { ok: true, msg: '已恢復，下一期會寄。' }; }
+    if (act === 'stop') { update(r, { status: 'unsubscribed' }); audit(who, 'stop', id); if (r.status === 'active') logActivity(r, 'stopped', '後台停用（' + who + '）'); return { ok: true, msg: '已停用，不會再寄。' }; }
+    if (act === 'resume') { update(r, { status: 'active' }); audit(who, 'resume', id); if (r.status !== 'active') logActivity(r, 'resumed', '後台恢復（' + who + '）'); return { ok: true, msg: '已恢復，下一期會寄。' }; }
     if (act === 'delete') {
       // 隱私權頁承諾的「完全刪除」：訂閱列、個人版、評分與意見、想追、寄送明細。後台紀錄只留代號，不留 Email
       const ss = sheet().getParent(), email = String(r.email).toLowerCase();

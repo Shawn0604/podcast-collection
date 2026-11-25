@@ -1,9 +1,11 @@
 // 後台 API：https://fiveminute.today/admin/api/…（Cloudflare Pages Function）
 // 畫面在 site/admin/index.html。資料來自 Apps Script（帶 SEND_API_KEY）、LINE（推播用量）、網站的 /latest.json。
 //
-// 誰進得來：Cloudflare Access 擋在 /admin 前面，只放 ADMIN_EMAILS 裡的 Google 帳號。
+// 誰進得來：Cloudflare Access 擋在 /admin 前面（Zero Trust 的 policy 列出放行的 Email）。
 // 這裡再自己驗一次 Access 的簽章（Cf-Access-Jwt-Assertion），所以就算 Access 沒設好，這個 API 也不會開放：
 // 少了 ACCESS_TEAM／ACCESS_AUD 或簽章不對，一律 403。
+// 能做什麼：擁有者＝ADMIN_EMAILS（沒設＝DEFAULT_ADMINS）；其他人看 Apps Script 試算表「管理者」的 role（admin／support／viewer），
+// 不在名單上一律 403。每個 API、每個動作都在這裡依 PERMS 擋；檢視者拿到的讀者 Email、LINE 名稱一律遮住（見 docs/admin.md〈後台人員與權限〉）
 // Pages secrets（.github/workflows/site.yml 從 GitHub secrets 寫入）：
 //   SEND_API_KEY、LINE_CHANNEL_ACCESS_TOKEN、ACCESS_TEAM（xxx.cloudflareaccess.com）、ACCESS_AUD、ADMIN_EMAILS（逗號分隔，可不設）
 //   BREVO_API_KEY（可不設）：讀者詳細資料的「每天收到的內容」顯示信有沒有送達（Brevo 的寄送紀錄；只看送達與退信，不看開信）
@@ -33,9 +35,43 @@ async function accessEmail(request, env) {
   if (!ok) return null;
   const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
   if (!aud.includes(env.ACCESS_AUD) || !payload.exp || payload.exp * 1000 < Date.now() || payload.iss !== 'https://' + team) return null;
-  const email = String(payload.email || '').toLowerCase();
-  const allow = String(env.ADMIN_EMAILS || DEFAULT_ADMINS).toLowerCase().split(',').map(x => x.trim()).filter(Boolean);
-  return allow.includes(email) ? email : null;
+  return String(payload.email || '').toLowerCase() || null;
+}
+
+// ===== 角色與權限 =====
+// 參考 Ghost（Owner／Administrator／Editor…）、Mailchimp（Owner／Admin／Manager／Viewer）、Shopify（店主＋員工權限）：
+// 擁有者只有一位、能管理人員；管理員什麼都能做但不能管人員；客服處理單一讀者；檢視者只能看、看不到個人資料
+const ROLE_NAME = { owner: '擁有者', admin: '管理員', support: '客服', viewer: '檢視者' };
+const PERMS = {
+  owner: ['full', 'act:link', 'act:stop', 'act:resume', 'act:delete', 'mail:test', 'mail:live', 'mail:resend', 'team'],
+  admin: ['full', 'act:link', 'act:stop', 'act:resume', 'act:delete', 'mail:test', 'mail:live', 'mail:resend'],
+  support: ['full', 'act:link', 'act:stop', 'act:resume', 'mail:resend'],
+  viewer: [],
+};
+const owners = env => String(env.ADMIN_EMAILS || DEFAULT_ADMINS).toLowerCase().split(',').map(x => x.trim()).filter(Boolean);
+// 同一個 isolate 裡記 60 秒，不用每個請求都問 Apps Script（改了人員會清掉）
+const roleCache = new Map();
+async function roleOf(env, email) {
+  if (owners(env).includes(email)) return { role: 'owner' };
+  const c = roleCache.get(email);
+  if (c && Date.now() - c.at < 60e3) return c.v;
+  const r = await app(env, { api: 'adminRole', email }).catch(() => null);
+  if (!r || !r.ok) return { role: '', error: true };
+  const v = { role: PERMS[r.role] ? r.role : '', name: r.name || '' };
+  roleCache.set(email, { at: Date.now(), v });
+  return v;
+}
+// 檢視者看到的讀者：Email 只留前兩個字和網域，LINE 名稱只留第一個字，不給大頭貼
+const maskEmail = e => { const m = String(e || '').match(/^(.{0,2})[^@]*(@.*)$/); return m ? m[1] + '***' + m[2] : (e ? '***' : ''); };
+const maskName = n => n ? Array.from(String(n))[0] + '**' : '';
+const maskSub = s => s ? Object.assign({}, s, { email: maskEmail(s.email), lineName: maskName(s.lineName), linePic: '' }) : s;
+function maskOut(path, d) {
+  if (!d || !d.ok) return d;
+  if (path === 'subscribers') d.subscribers = (d.subscribers || []).map(maskSub);
+  if (path === 'subscriber') { d.sub = maskSub(d.sub); delete d.brevo; }
+  if (path === 'feedback') ['ratings', 'wishes'].forEach(k => d[k] = (d[k] || []).map(x => Object.assign({}, x, { name: x.name && x.name.includes('@') ? maskEmail(x.name) : maskName(x.name) })));
+  if (path === 'overview' && d.waves) Object.keys(d.waves).forEach(w => d.waves[w].unsent = (d.waves[w].unsent || []).map(x => Object.assign({}, x, { name: String(x.name).includes('@') ? maskEmail(x.name) : maskName(x.name) })));
+  return d;
 }
 
 async function app(env, body) {
@@ -151,32 +187,47 @@ export async function onRequest({ request, env, params }) {
   if (!who) return json({ ok: false, msg: '沒有權限。' }, 403);
   const path = [].concat(params.path || []).join('/');
   const url = new URL(request.url);
+  const me = await roleOf(env, who);
+  if (!me.role) return json({ ok: false, msg: me.error ? '暫時查不到你的權限（Apps Script 沒回應），請稍後再試。' : who + ' 不在後台人員名單上。請擁有者在後台「管理者」把你加進來。' }, 403);
+  const perms = PERMS[me.role], can = k => perms.includes(k), full = can('full');
   if (request.method === 'GET') {
+    if (path === 'me') return json({ ok: true, who, role: me.role, name: me.name || '', perms });
+    if (path === 'team') return json(await app(env, { api: 'adminTeam', who }));
     if (path === 'overview') {
       const pub = f => fetch(url.origin + f, { cf: { cacheTtl: 0 } }).then(r => r.ok ? r.json() : null).catch(() => null);
       const [o, quota, latest, en] = await Promise.all([app(env, { api: 'adminOverview' }), lineQuota(env), pub('/latest.json'), pub('/en/latest.json')]);
-      return json({ ...o, who, lineQuota: quota, latest: latest ? { date: latest.date, subject: latest.subject, items: latest.items } : null,
+      return json({ ...maskOut(full ? '' : path, o), who, role: me.role, perms, lineQuota: quota, latest: latest ? { date: latest.date, subject: latest.subject, items: latest.items } : null,
         en: en ? { date: en.date, subject: en.subject } : null });
     }
-    if (path === 'subscribers') return json(await app(env, { api: 'adminList' }));
+    if (path === 'subscribers') { const d = await app(env, { api: 'adminList' }); return json(full ? d : maskOut(path, d)); }
     if (path === 'subscriber') {
       const d = await app(env, { api: 'adminDetail', id: url.searchParams.get('id') || '' });
+      if (!full) return json(maskOut(path, d));
       if (d && d.ok && d.sub && d.sub.email) d.brevo = await brevoDelivery(env, d.sub.email);
       return json(d);
     }
-    if (path === 'feedback') return json(await app(env, { api: 'adminFeedback' }));
+    if (path === 'feedback') { const d = await app(env, { api: 'adminFeedback' }); return json(full ? d : maskOut(path, d)); }
     if (path === 'menu') return json(await app(env, { api: 'adminMenu' }));
     if (path === 'runs') return json(await mailRuns(env));
     if (path === 'jobs') return json(await jobRuns(env));
     return json({ ok: false, msg: 'not found' }, 404);
   }
-  if (request.method === 'POST' && (path === 'action' || path === 'mail')) {
+  if (request.method === 'POST' && (path === 'action' || path === 'mail' || path === 'team')) {
     // 自訂標頭：別的網站沒辦法替你送出（瀏覽器會先問，這裡不允許跨站）
     if (request.headers.get('X-Admin') !== '1') return json({ ok: false, msg: 'bad request' }, 400);
     let b = {};
     try { b = await request.json(); } catch (e) { return json({ ok: false, msg: 'bad json' }, 400); }
-    if (path === 'mail') return dispatchMail(env, who, b);
+    const deny = () => json({ ok: false, msg: '你的角色（' + ROLE_NAME[me.role] + '）不能做這件事。' }, 403);
+    if (path === 'team') {
+      if (b.op !== 'notify' && !can('team')) return deny();
+      if (b.op === 'notify' && b.notify && !full) return deny();
+      const r = await app(env, { api: 'adminTeamSave', who, op: String(b.op || ''), email: String(b.email || ''), role: String(b.role || ''), name: String(b.name || ''), notify: !!b.notify });
+      roleCache.clear();
+      return json(r);
+    }
+    if (path === 'mail') return can('mail:' + (b.mode === 'live' ? 'live' : b.mode === 'resend' ? 'resend' : 'test')) ? dispatchMail(env, who, b) : deny();
     if (!['link', 'stop', 'resume', 'delete'].includes(b.act)) return json({ ok: false, msg: '不認得的動作。' }, 400);
+    if (!can('act:' + b.act)) return deny();
     return json(await app(env, { api: 'adminAction', id: String(b.id || ''), act: b.act, who }));
   }
   return json({ ok: false, msg: 'method not allowed' }, 405);

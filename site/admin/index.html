@@ -74,6 +74,13 @@
   .person { display:flex; align-items:center; gap:10px; min-width:0; }
   .person .t { min-width:0; } .person .t b, .person .t small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .person small { color:var(--muted); font-size:12px; }
+  .act-list { list-style:none; margin:0; padding:0; } .act-list li { display:flex; gap:10px; align-items:center; padding:7px 0; border-bottom:1px solid var(--hair); font-size:14px; flex-wrap:wrap; }
+  .act-list li:last-child { border-bottom:0; } .act-list .t { color:var(--muted); font-size:12px; min-width:92px; font-variant-numeric:tabular-nums; } .act-list a { cursor:pointer; font-weight:700; }
+  .tag.left { background:color-mix(in srgb, var(--red) 12%, var(--card)); color:var(--red); }
+  .perm td { text-align:center; } .perm td:first-child { text-align:left; } .perm .y { color:var(--leaf); font-weight:800; } .perm .n { color:#9AA9A1; }
+  .team-add { display:grid; grid-template-columns:2fr 1.2fr 1fr auto; gap:8px; align-items:center; margin-top:12px; }
+  .team-add input[type=email], .team-add input[type=text] { font:inherit; padding:9px 12px; border-radius:10px; border:1px solid var(--hair); background:var(--card); color:var(--ink); min-width:0; }
+  @media (max-width:700px) { .team-add { grid-template-columns:1fr; } }
   td.two { white-space:nowrap; } td.two b { display:block; font-weight:600; } td.two small { display:block; color:var(--muted); font-size:12px; }
   .av { width:32px; height:32px; border-radius:50%; flex:none; object-fit:cover; background:var(--lime); color:var(--green); display:grid; place-items:center; font-weight:800; }
   .tools { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
@@ -206,7 +213,7 @@
 <body>
 <header><div class="bar">
   <a class="brand" href="/admin/"><img src="/icons/android-chrome-192.png" alt="">早上五分鐘 <small>後台</small></a>
-  <nav class="tabs"><button data-tab="today" class="on">今天</button><button data-tab="log">每日紀錄</button><button data-tab="subs">訂閱者</button><button data-tab="growth">訂閱人數</button><button data-tab="feedback">讀者意見</button><button data-tab="menu">主題熱度</button></nav>
+  <nav class="tabs"><button data-tab="today" class="on">今天</button><button data-tab="log">每日紀錄</button><button data-tab="subs">訂閱者</button><button data-tab="growth">訂閱人數</button><button data-tab="feedback">讀者意見</button><button data-tab="menu">主題熱度</button><button data-tab="team">管理者</button></nav>
   <span class="sp"></span><span class="who" id="who"></span><a class="site" href="/" target="_blank">打開網站 ↗</a>
 </div></header>
 <main id="main"><div class="card"><div class="sk" style="width:30%"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></main>
@@ -219,7 +226,12 @@ const WD = '日一二三四五六';
 const md = d => { const x = new Date(d + 'T12:00:00+08:00'); return (x.getMonth() + 1) + '/' + x.getDate() + '（' + WD[x.getDay()] + '）'; };
 const CH = { email: 'Email', line: 'LINE', both: 'Email＋LINE' };
 const ST = { active: '訂閱中', unsubscribed: '已取消', pending: '待確認' };
-let MENU = {}, OV = null, SUBS = null, SUBS_AT = 0;
+let MENU = {}, OV = null, SUBS = null, SUBS_AT = 0, ACT = [];
+// 後台人員的角色與權限（GET /admin/api/me；伺服器每個動作都會再擋一次，這裡只決定按鈕要不要出現）
+let ME = { role: '', perms: [] };
+const can = k => ME.perms.includes(k);
+const ROLE = { owner: '擁有者', admin: '管理員', support: '客服', viewer: '檢視者' };
+const meReady = get('me').then(m => { ME = m; document.body.dataset.role = m.role; }).catch(() => {});
 fetch('/menu.json').then(r => r.json()).then(m => m.groups.forEach(g => g.items.forEach(i => MENU[i.key] = i.label))).catch(() => {});
 
 function toast(t, ok) { const el = $('#toast'); el.textContent = t; el.className = 'toast' + (ok ? '' : ' err'); el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 3500); }
@@ -599,10 +611,11 @@ function mailCard(o, issueOk, left, now) {
   const need = issueOk && left > 0 && now >= 9.75;
   const status = !issueOk ? '今天這期還沒出刊' : left === 0 ? '亞洲時段 ' + (o.waves ? o.waves.asia.active : o.active) + ' 位今天都收到了，不用補寄' : !need ? '還有 ' + left + ' 位在排隊，09:45 以後還沒收到才需要補寄' : '';
   return '<div class="card" id="mailbox"><h2>寄信工具</h2><div class="tools" style="margin-bottom:6px">'
-    + '<select id="mi" aria-label="哪一期"><option value="">今天 ' + md(o.today) + '</option></select>'
-    + '<button class="btn" id="mt">寄測試信給我</button>'
-    + (need ? '<button class="btn danger" id="ml">補寄給還沒收到的 ' + left + ' 位</button>' : '') + '</div>'
-    + '<p class="note" style="margin:0">測試信只寄給你，主旨有［測試］，可以選舊的一期' + (status ? '・' + status : '・補寄是正式寄送，只寄今天這期給亞洲時段還沒收到的人，要再輸入「補寄」確認') + '</p>'
+    + (can('mail:test') ? '<select id="mi" aria-label="哪一期"><option value="">今天 ' + md(o.today) + '</option></select>' : '')
+    + (can('mail:test') ? '<button class="btn" id="mt">' + (ME.role === 'owner' ? '寄測試信給我' : '寄測試信（寄到擁有者信箱）') + '</button>' : '')
+    + (need && can('mail:live') ? '<button class="btn danger" id="ml">補寄給還沒收到的 ' + left + ' 位</button>' : '') + '</div>'
+    + '<p class="note" style="margin:0">' + (!can('mail:test') ? '你是' + ROLE[ME.role] + '，不能從這裡寄信，只看最近的寄信工作' + (status ? '・' + status : '')
+      : '測試信只寄給' + (ME.role === 'owner' ? '你' : '擁有者') + '，主旨有［測試］，可以選舊的一期' + (status ? '・' + status : '・補寄是正式寄送，只寄今天這期給亞洲時段還沒收到的人，要再輸入「補寄」確認')) + '</p>'
     + '<ul class="runs" id="runs"><li><span class="t">讀取最近的寄信工作…</span></li></ul></div>';
 }
 const RUN_EV = { push: '推上新的一期', schedule: '09:30 備援', workflow_dispatch: '手動／後台' };
@@ -629,7 +642,7 @@ function wireMail(o, left) {
       .forEach(d => sel.insertAdjacentHTML('beforeend', '<option value="issues/' + esc(d) + '">' + md(d) + '</option>'));
   }).catch(() => {});
   loadRuns();
-  $('#mt').onclick = async () => {
+  if ($('#mt')) $('#mt').onclick = async () => {
     const b = $('#mt'); b.disabled = true;
     const r = await sendMail({ mode: 'test', issue: $('#mi').value });
     toast(r.msg || (r.ok ? '好了' : '失敗'), r.ok); b.disabled = false;
@@ -834,10 +847,12 @@ async function renderSubs() {
     + '<select id="fc"><option value="">全部管道</option><option value="email">只用 Email</option><option value="line">只用 LINE</option><option value="both">Email＋LINE</option></select>'
     + '<select id="fw"><option value="">全部時段</option><option value="asia">亞洲時段</option><option value="europe">歐洲時段</option><option value="americas">美洲時段</option></select>'
     + '<select id="fl"><option value="">全部語言</option><option value="zh">中文</option><option value="en">English</option></select>'
-    + '<span class="note" id="count"></span></div><p class="note" id="mix" style="margin:-4px 0 10px"></p><div class="card" style="padding:6px 8px;overflow:auto" id="list"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
+    + '<span class="note" id="count"></span></div><p class="note" id="mix" style="margin:-4px 0 10px"></p>'
+    + (can('full') ? '' : '<p class="note" style="margin:-4px 0 10px">你是' + ROLE[ME.role] + '：讀者的 Email、LINE 名稱會遮住一部分</p>')
+    + '<div class="card" id="acts" style="margin-bottom:14px"><div class="sk"></div></div><div class="card" style="padding:6px 8px;overflow:auto" id="list"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
   // 背景預先讀過就直接畫；超過 60 秒的在背景更新後再畫一次
-  if (SUBS && Date.now() - SUBS_AT > 60e3) get('subscribers').then(j => { SUBS = j.subscribers; SUBS_AT = Date.now(); if (CUR === 'subs' && $('#list')) draw(); }).catch(() => {});
-  try { if (!SUBS) { SUBS = (await get('subscribers')).subscribers; SUBS_AT = Date.now(); } } catch (e) { return fail(e); }
+  if (SUBS && Date.now() - SUBS_AT > 60e3) get('subscribers').then(j => { SUBS = j.subscribers; ACT = j.activity || []; SUBS_AT = Date.now(); if (CUR === 'subs' && $('#list')) draw(); }).catch(() => {});
+  try { if (!SUBS) { const j = await get('subscribers'); SUBS = j.subscribers; ACT = j.activity || []; SUBS_AT = Date.now(); } } catch (e) { return fail(e); }
   if (CUR !== 'subs') return;
   ['q', 'fs', 'fc', 'fw', 'fl'].forEach(id => $('#' + id).addEventListener('input', draw));
   draw();
@@ -847,6 +862,7 @@ function draw() {
   const list = SUBS.filter(s => (!fs || s.status === fs) && (!fc || s.channel === fc) && (!fw || (s.wave || 'asia') === fw) && (!fl || (s.lang || 'zh') === fl)
     && (!q || (s.email + ' ' + s.lineName).toLowerCase().includes(q)));
   $('#count').textContent = list.length + ' 位';
+  drawActs();
   // 有效訂閱者的分布：各寄送時段、各語言幾位
   const act = SUBS.filter(s => s.status === 'active'), cnt = (f, v) => act.filter(s => f(s) === v).length;
   $('#mix').textContent = '有效訂閱 ' + act.length + ' 位：' + ['asia', 'europe', 'americas'].map(w => WAVE_NAME[w] + ' ' + cnt(s => s.wave || 'asia', w)).join('・')
@@ -861,6 +877,23 @@ function draw() {
       + '<td class="num">' + s.keys.length + '</td><td>' + esc(s.created) + '</td><td>' + esc(s.lastSent || '—') + '</td></tr>'; }).join('') + '</table>'
     : '<p class="empty">沒有符合的讀者</p>';
   document.querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openSub(tr.dataset.id));
+}
+// 最近訂閱動態（試算表「訂閱動態」）：有人開始收、取消、被後台停用或恢復時記一筆，和寄給後台人員的通知信同一個來源
+const KIND = { new: ['新訂閱', 'active'], back: ['回來訂閱', 'active'], email: ['LINE 讀者加了 Email', 'line'], left: ['取消訂閱', 'left'], stopped: ['後台停用', 'left'], resumed: ['後台恢復', 'active'] };
+let actAll = false;
+function drawActs() {
+  const box = $('#acts'); if (!box) return;
+  const by = {}; SUBS.forEach(s => by[s.id] = s);
+  const list = actAll ? ACT : ACT.slice(0, 8);
+  box.innerHTML = '<h2>最近訂閱動態　<span class="note">有人開始收或取消就記一筆，和通知信同一個來源</span></h2>'
+    + (list.length ? '<ul class="act-list">' + list.map(a => { const k = KIND[a.kind] || [a.kind, ''], s = by[a.id];
+      return '<li><span class="t">' + esc(a.time.slice(5)) + '</span><span class="tag ' + k[1] + '">' + k[0] + '</span>'
+        + (s ? '<a data-sub="' + esc(a.id) + '">' + esc(nameOf(s)) + '</a>' : '<span class="note">已刪除的讀者</span>')
+        + '<span class="note">' + esc(a.how) + (a.active ? '・之後有效 ' + a.active + ' 位' : '') + '</span></li>'; }).join('') + '</ul>'
+      + (ACT.length > 8 ? '<p class="note" style="margin:8px 0 0"><a id="actmore" style="cursor:pointer">' + (actAll ? '只看最近 8 筆' : '看最近 ' + ACT.length + ' 筆') + '</a></p>' : '')
+    : '<p class="empty">還沒有紀錄（2026-11-25 起才開始記）</p>');
+  box.querySelectorAll('[data-sub]').forEach(a => a.onclick = () => openSub(a.dataset.sub));
+  const mo = $('#actmore'); if (mo) mo.onclick = () => { actAll = !actAll; drawActs(); };
 }
 // ===== 所在地與預計收到時間 =====
 // 所在地＝訂閱時網站偵測到的時區（tz）；沒有的是直接在 LINE 加好友、或 2026-11-14 以前訂閱的人，照亞洲時段寄
@@ -956,11 +989,12 @@ async function openSub(id) {
     + '<dt>最後修改</dt><dd>' + esc(s.updated) + '</dd><dt>來源</dt><dd>' + (s.source ? esc(s.source) : '—') + '</dd><dt>推薦了</dt><dd>' + d.referrals + ' 人' + (s.referredBy ? '（他是被別人推薦來的）' : '') + '</dd></dl></div>'
     + '<div class="card"><h2>勾選（' + s.keys.length + '）</h2><div class="chips">' + s.keys.map(k => '<span class="tag">' + esc(MENU[k] || k) + '</span>').join('') + '</div></div>'
     + '<div class="card"><h2>動作</h2><div class="row">'
-    + (latest ? '<a class="btn" target="_blank" href="/issues/' + esc(latest) + '/?v=' + esc(s.id) + '">看他 ' + md(latest) + ' 收到的 ↗</a>' : '')
-    + (s.email ? '<button class="btn" data-a="link">寄登入連結</button>' : '')
-    + (s.status === 'active' && latest ? '<button class="btn" id="rs">重寄 ' + md(latest) + ' 這期給他</button>' : '')
-    + (s.status === 'active' ? '<button class="btn" data-a="stop">停用</button>' : '<button class="btn" data-a="resume">恢復訂閱</button>')
-    + '<button class="btn danger" data-a="delete">刪除所有資料</button></div><p class="note" style="margin:10px 0 0">「看他收到的」是他的個人版（只能看）。「重寄」只寄給這一位（Email，有綁 LINE 也推），今天收過也會再收到一次，要輸入「重寄」確認。刪除會連同評分、想追、個人版一起刪掉，不能復原。</p></div>'
+    + (latest && can('full') ? '<a class="btn" target="_blank" href="/issues/' + esc(latest) + '/?v=' + esc(s.id) + '">看他 ' + md(latest) + ' 收到的 ↗</a>' : '')
+    + (s.email && can('act:link') ? '<button class="btn" data-a="link">寄登入連結</button>' : '')
+    + (s.status === 'active' && latest && can('mail:resend') ? '<button class="btn" id="rs">重寄 ' + md(latest) + ' 這期給他</button>' : '')
+    + (s.status === 'active' ? (can('act:stop') ? '<button class="btn" data-a="stop">停用</button>' : '') : (can('act:resume') ? '<button class="btn" data-a="resume">恢復訂閱</button>' : ''))
+    + (can('act:delete') ? '<button class="btn danger" data-a="delete">刪除所有資料</button>' : '')
+    + (can('full') ? '' : '<span class="note">你是' + ROLE[ME.role] + '，只能看</span>') + '</div><p class="note" style="margin:10px 0 0">「看他收到的」是他的個人版（只能看）。「重寄」只寄給這一位（Email，有綁 LINE 也推），今天收過也會再收到一次，要輸入「重寄」確認。刪除會連同評分、想追、個人版一起刪掉，不能復原。</p></div>'
     + deliveryCard(s, d)
     + '<div class="card"><h2>評分與意見</h2>' + (d.ratings.length ? d.ratings.map(r => '<p style="margin:0 0 8px"><b>' + md(r.date) + '</b> ' + (r.v === 'up' ? '👍' : r.v === 'down' ? '👎' : '') + ' ' + esc(r.text) + '</p>').join('') : '<p class="empty">沒有</p>') + '</div>'
     + '<div class="card"><h2>想追</h2>' + (d.wishes.length ? d.wishes.map(w => '<p style="margin:0 0 8px"><b>' + esc(w.date) + '</b> ' + esc(w.text) + '</p>').join('') : '<p class="empty">沒有</p>') + '</div>';
@@ -979,8 +1013,64 @@ async function openSub(id) {
   });
 }
 
+// ===== 管理者 =====
+// 後台人員與權限（試算表「管理者」；權限表和 functions/admin/api 的 PERMS 一致，見 docs/admin.md〈後台人員與權限〉）
+const PERM_ROWS = [
+  ['看今天、每日紀錄、訂閱人數、主題熱度', 1, 1, 1, 1],
+  ['看讀者完整的 Email、LINE 名稱、個人版', 1, 1, 1, 0],
+  ['寄登入連結、停用、恢復訂閱', 1, 1, 1, 0],
+  ['重寄今天這期給單一讀者', 1, 1, 1, 0],
+  ['刪除讀者的所有資料', 1, 1, 0, 0],
+  ['寄測試信、補寄給還沒收到的人', 1, 1, 0, 0],
+  ['收訂閱通知信', 1, 1, 1, 0],
+  ['新增、移除後台人員，看操作紀錄', 1, 0, 0, 0],
+];
+const AUDIT_ACT = { link: '寄登入連結', stop: '停用讀者', resume: '恢復讀者', delete: '刪除讀者資料', 'mail-test': '寄測試信', 'mail-live': '補寄', 'mail-resend': '重寄給單一讀者',
+  'team-add': '新增後台人員', 'team-update': '修改角色', 'team-remove': '移除後台人員', 'team-notify': '通知信開關' };
+async function renderTeam() {
+  main.innerHTML = '<h1>管理者</h1><p class="sub">誰能進後台、各自能做什麼。擁有者只有一位，能新增或移除其他人</p><div id="tbody"><div class="card"><div class="sk"></div><div class="sk"></div></div></div>';
+  await meReady;
+  // 操作紀錄的對象是讀者閱讀碼，要有訂閱者名單才換得成名字
+  let d; try { [d] = await Promise.all([get('team'), SUBS ? null : get('subscribers').then(j => { SUBS = j.subscribers; ACT = j.activity || []; SUBS_AT = Date.now(); }).catch(() => {})]); } catch (e) { return fail(e); }
+  if (CUR !== 'team') return;
+  const self = d.team.find(x => x.email === ME.who) || { email: ME.who, role: ME.role, notify: false };
+  const byId = {}; (SUBS || []).forEach(s => byId[s.id] = s);
+  const mine = '<div class="card"><h2>你的帳號</h2><dl><dt>Email</dt><dd>' + esc(ME.who) + '</dd><dt>角色</dt><dd><span class="tag">' + ROLE[ME.role] + '</span></dd>'
+    + '<dt>訂閱通知信</dt><dd><label><input type="checkbox" id="mynf"' + (self.notify ? ' checked' : '') + (can('full') ? '' : ' disabled') + '> 有人訂閱或取消時寄信給我</label>'
+    + (can('full') ? '' : '<span class="note">（檢視者看不到讀者的 Email，所以不寄）</span>') + '</dd></dl></div>';
+  const roleSel = (id, v) => '<select data-role="' + esc(id) + '">' + ['admin', 'support', 'viewer'].map(r => '<option value="' + r + '"' + (r === v ? ' selected' : '') + '>' + ROLE[r] + '</option>').join('') + '</select>';
+  const team = can('team') ? '<div class="card"><h2>後台人員（' + d.team.length + '）</h2><div style="overflow:auto"><table><tr><th>人員</th><th>角色</th><th>通知信</th><th>加入</th><th>加入者</th><th></th></tr>'
+    + d.team.map(x => '<tr><td><b>' + esc(x.name || x.email) + '</b>' + (x.name ? '<br><small class="note">' + esc(x.email) + '</small>' : '') + '</td>'
+      + '<td>' + (x.role === 'owner' ? '<span class="tag active">擁有者</span>' : roleSel(x.email, x.role)) + '</td><td>' + (x.notify ? '寄' : '<span class="note">不寄</span>') + '</td>'
+      + '<td>' + esc(x.added || '—') + '</td><td>' + esc(x.addedBy || '—') + '</td><td class="num">' + (x.role === 'owner' ? '' : '<button class="btn sm danger" data-rm="' + esc(x.email) + '">移除</button>') + '</td></tr>').join('')
+    + '</table></div><div class="team-add"><input type="email" id="ne" placeholder="新人員的 Email（Google 帳號）" autocomplete="off"><input type="text" id="nn" placeholder="名稱（可不填）" autocomplete="off">'
+    + roleSel('', 'viewer').replace('data-role=""', 'id="nr"') + '<button class="btn pri" id="nadd">加入</button></div>'
+    + '<p class="note" style="margin:10px 0 0">加入後還要做一步：到 Cloudflare Zero Trust → Access → Applications →「fiveminute - Cloudflare Pages」的 policy，把這個 Email 加進去，他才登入得了。移除時兩邊都拿掉。角色改了最多 1 分鐘後生效</p></div>' : '';
+  const perm = '<div class="card"><h2>角色與權限</h2><div style="overflow:auto"><table class="perm"><tr><th>能做的事</th><th>擁有者</th><th>管理員</th><th>客服</th><th>檢視者</th></tr>'
+    + PERM_ROWS.map(r => '<tr><td>' + r[0] + '</td>' + r.slice(1).map(v => v ? '<td class="y">✓</td>' : '<td class="n">—</td>').join('') + '</tr>').join('') + '</table></div>'
+    + '<p class="note" style="margin:10px 0 0">參考 Ghost、Mailchimp、Shopify 的後台角色：擁有者只有一位；管理員能做所有讀者和寄信的事，但不能管理人員；客服處理單一讀者，不能刪資料、不能大量寄信；檢視者只能看數字，讀者的 Email 會遮住。每個動作伺服器都會再檢查一次</p></div>';
+  const log = can('team') ? '<div class="card"><h2>操作紀錄　<span class="note">最近 100 筆，誰在後台做了什麼</span></h2>' + (d.audit.length ? '<div style="overflow:auto"><table><tr><th>時間</th><th>誰</th><th>做了什麼</th><th>對象</th><th>備註</th></tr>'
+    + d.audit.map(a => { const t = byId[a.target]; return '<tr><td>' + esc(a.time) + '</td><td>' + esc(a.who) + '</td><td>' + esc(AUDIT_ACT[a.act] || a.act) + '</td><td>'
+      + (t ? '<a data-sub="' + esc(a.target) + '" style="cursor:pointer">' + esc(nameOf(t)) + '</a>' : esc(a.target === 'owner' ? '擁有者' : a.target || '—')) + '</td><td class="note">' + esc(/^team-/.test(a.act) ? a.note.replace(/\b(admin|support|viewer|owner)\b/g, r => ROLE[r]).replace(/^on$/, '打開').replace(/^off$/, '關掉') : a.note) + '</td></tr>'; }).join('') + '</table></div>'
+    : '<p class="empty">還沒有紀錄</p>') + '</div>' : '';
+  $('#tbody').innerHTML = mine + team + perm + log;
+  const save = async body => {
+    const r = await fetch('/admin/api/team', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify(body) }).then(x => x.json()).catch(() => ({ ok: false, msg: '出了點問題' }));
+    toast(r.msg || (r.ok ? '好了' : '失敗'), r.ok); return r;
+  };
+  const nf = $('#mynf'); if (nf) nf.onchange = async () => { nf.disabled = true; const r = await save({ op: 'notify', notify: nf.checked }); if (!r.ok) nf.checked = !nf.checked; nf.disabled = false; };
+  document.querySelectorAll('[data-role]').forEach(sel => sel.onchange = async () => { const r = await save({ op: 'update', email: sel.dataset.role, role: sel.value }); if (r.ok) renderTeam(); });
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { if (!confirm('把 ' + b.dataset.rm + ' 移出後台？之後他打不開後台的任何資料')) return; const r = await save({ op: 'remove', email: b.dataset.rm }); if (r.ok) renderTeam(); });
+  const add = $('#nadd'); if (add) add.onclick = async () => {
+    const email = $('#ne').value.trim(); if (!email) return $('#ne').focus();
+    add.disabled = true; const r = await save({ op: 'add', email, name: $('#nn').value.trim(), role: $('#nr').value, notify: false }); add.disabled = false;
+    if (r.ok) renderTeam();
+  };
+  document.querySelectorAll('#tbody [data-sub]').forEach(a => a.onclick = () => openSub(a.dataset.sub));
+}
+
 // ===== 分頁 =====
-const TABS = { today: renderToday, subs: renderSubs, growth: renderGrowth, feedback: renderFeedback, menu: renderMenu, log: renderLog };
+const TABS = { today: renderToday, subs: renderSubs, growth: renderGrowth, feedback: renderFeedback, menu: renderMenu, log: renderLog, team: renderTeam };
 let CUR = '';
 function show(tab) {
   if (!TABS[tab]) tab = 'today';
@@ -993,10 +1083,10 @@ function show(tab) {
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.tab));
 const first = location.hash.slice(1);
-show(first || 'today');
+meReady.then(() => show(first || 'today'));
 // 先在背景把「今天」和「訂閱者」讀好，切過去就不用等；別的分頁也要知道今天這期（訂閱者的「看他收到的」）和登入的人
 (first && first !== 'today' ? loadToday() : Promise.resolve()).catch(() => {})
-  .then(() => SUBS ? null : get('subscribers').then(j => { SUBS = j.subscribers; SUBS_AT = Date.now(); }).catch(() => {}));
+  .then(() => SUBS ? null : get('subscribers').then(j => { SUBS = j.subscribers; ACT = j.activity || []; SUBS_AT = Date.now(); }).catch(() => {}));
 </script>
 </body>
 </html>

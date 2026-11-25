@@ -73,7 +73,7 @@ const get = (u, init) => fetch(SITE + u, Object.assign({ redirect: 'manual' }, i
   r = await api('this is not json');
   ok('內文不是 JSON → { ok:false, error:"bad json" }', r.ok === false && r.error === 'bad json', r);
   for (const a of ['subscribers', 'sent', 'putIssue', 'runLog', 'lineFollow', 'lineBind', 'lineUnbind', 'lineManage', 'lineLogin', 'lineSetLang',
-    'ensureTriggers', 'waveStatus', 'setSecret', 'adminOverview', 'adminList', 'adminDetail', 'adminAction', 'adminFeedback', 'adminMenu', 'adminLog']) {
+    'ensureTriggers', 'waveStatus', 'setSecret', 'adminOverview', 'adminList', 'adminDetail', 'adminAction', 'adminFeedback', 'adminMenu', 'adminLog', 'adminRole', 'adminTeam', 'adminTeamSave']) {
     r = await api({ api: a });
     ok(a + '（不帶 key）→ unauthorized', r.ok === false && r.error === 'unauthorized', r);
   }

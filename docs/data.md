@@ -68,6 +68,8 @@ stateDiagram-v2
 | 社群紀錄 | `time`、`date`、`platform`、`status`、`note`、`source` | 每個社群平台貼完 `socialLog`（[tool/social_log.js](../tool/social_log.js)） | 一直留著 |
 | 後台紀錄 | `time`、`who`、`action`、`target`、`note` | 後台每個動作；刪除讀者時只留閱讀碼 | 一直留著 |
 | 菜單紀錄 | `date`、各項目的人數（JSON） | 後台「主題熱度」頁每天第一次開啟時 | 一直留著 |
+| 訂閱動態 | `time`、`kind`（new、back、email、left、stopped、resumed）、`id`（閱讀碼，不存 Email）、`how`（在哪裡做的）、`active`（寫入時的有效訂閱人數） | 有人開始收或取消時 `notifyAdmin`，後台停用、恢復時 `adminAction`（2026-11-25 起） | 一直留著 |
+| 管理者 | `email`、`role`（admin、support、viewer）、`name`、`added`、`added_by`、`notify`（on、off） | 後台「管理者」頁（`adminTeamSave`，只有擁有者能改）；擁有者不在表上 | 移除時刪掉那一列 |
 
 「刪除所有資料」會把這位讀者在訂閱者、評分、想追、個人版的列都刪掉。
 
@@ -84,7 +86,8 @@ stateDiagram-v2
 | 指令碼屬性 | `BREVO_API_KEY` | 寄確認信、歡迎信、登入連結用；部署時由 `setSecret` 寫入 | |
 | 指令碼屬性 | `GOOGLE_CLIENT_ID` | `googleAuth` 查驗 Google 憑證是不是發給我們的；部署時由 `setSecret` 寫入，沒有就一律拒絕 | |
 | 指令碼屬性 | `GITHUB_TOKEN` | 只能讀這個 repo（`issue`／`archive` 備援用） | 2027-11-07 到期 |
-| 指令碼屬性 | `NOTIFY_NEW` | 設成 `off` 就不寄訂閱、取消訂閱的通知信給管理者（`notifyAdmin`）；沒設＝要寄 | |
+| 指令碼屬性 | `NOTIFY_NEW` | 設成 `off` 就不寄訂閱、取消訂閱的通知信給任何人（`notifyAdmin`；訂閱動態照記）；沒設＝要寄 | |
+| 指令碼屬性 | `NOTIFY_OWNER` | 擁有者自己的「訂閱通知信」開關（後台「管理者」頁改，`off`＝不寄給擁有者）；其他人員的開關在「管理者」表的 `notify` 欄 | |
 | 指令碼屬性 | `SHEET_ID`、`WEB_URL` | 程式自己寫入 | |
 | 指令碼屬性 | `wave_europe_<日期>`、`wave_americas_<日期>` | 今天這個時段已經觸發寄信的時間，避免同一天觸發兩次 | |
 
