@@ -1,14 +1,14 @@
 {
- "fetched_at": "2026-11-24T05:19:53.536Z",
- "date": "2026-11-24",
+ "fetched_at": "2026-11-25T02:25:30.916Z",
+ "date": "2026-11-25",
  "seed_run": false,
  "active": {
-  "markets": 10,
-  "macro": 10,
-  "tw": 10,
-  "ai": 10,
-  "podcasts": 10,
-  "calendar": 10,
+  "markets": 13,
+  "macro": 13,
+  "tw": 13,
+  "ai": 13,
+  "podcasts": 13,
+  "calendar": 13,
   "pod:gooaye": 1,
   "yt:xiaolin": 1,
   "yt:yutinghao": 1,
@@ -48,15 +48,23 @@
   ],
   "pod:allin": [
    {
-    "id": "pod|pod:allin|Anthropic Goes Public, Nvidia in Crisis, Markets Tank, Open Source Crackdown?",
-    "title": "Anthropic Goes Public, Nvidia in Crisis, Markets Tank, Open Source Crackdown?",
-    "url": "https://allinchamathjason.libsyn.com/anthropic-goes-public-nvidia-in-crisis-markets-tank-open-source-crackdown",
-    "minutes": 77,
-    "published": "2026-11-20T22:14:00.000Z",
-    "first_seen": "2026-11-21"
+    "id": "pod|pod:allin|CrowdStrike CEO: AI Cyberattack Wave, Hyperspeed Hacks, & The Patching Problem",
+    "title": "CrowdStrike CEO: AI Cyberattack Wave, Hyperspeed Hacks, & The Patching Problem",
+    "url": "https://allinchamathjason.libsyn.com/crowdstrike-ceo-ai-cyberattack-wave-hyperspeed-hacks-the-patching-problem",
+    "minutes": 53,
+    "published": "2026-11-24T02:30:00.000Z",
+    "first_seen": "2026-11-25"
    }
   ],
   "pod:oddlots": [
+   {
+    "id": "pod|pod:oddlots|What Jensen Huang's Stunning Return Means for the AI Trade",
+    "title": "What Jensen Huang's Stunning Return Means for the AI Trade",
+    "url": "https://omny.fm/shows/odd-lots/what-jensen-huangs-stunning-return-means-for-the-ai-trade",
+    "minutes": 36,
+    "published": "2026-11-24T09:00:00.000Z",
+    "first_seen": "2026-11-25"
+   },
    {
     "id": "pod|pod:oddlots|What a Town Full of Vibecoders Says About the Chinese Economy",
     "title": "What a Town Full of Vibecoders Says About the Chinese Economy",
@@ -72,14 +80,26 @@
     "minutes": 46,
     "published": "2026-11-21T09:00:00.000Z",
     "first_seen": "2026-11-21"
-   },
+   }
+  ],
+  "pod:iltb": [
    {
-    "id": "pod|pod:oddlots|How an American AI Company Uses Chinese Open-Weight Models",
-    "title": "How an American AI Company Uses Chinese Open-Weight Models",
-    "url": "https://omny.fm/shows/odd-lots/how-an-american-ai-company-uses-chinese-open-weight-models",
-    "minutes": 48,
-    "published": "2026-11-20T09:00:00.000Z",
-    "first_seen": "2026-11-21"
+    "id": "pod|pod:iltb|Scott Wu on Cybersecurity, Compute, and the Future of Engineering - [Invest Like the Best, EP.502]",
+    "title": "Scott Wu on Cybersecurity, Compute, and the Future of Engineering - [Invest Like the Best, EP.502]",
+    "url": "https://colossus.com/",
+    "minutes": 65,
+    "published": "2026-11-24T15:00:00.000Z",
+    "first_seen": "2026-11-25"
+   }
+  ],
+  "pod:dwarkesh": [
+   {
+    "id": "pod|pod:dwarkesh|Responding to objections to recursive self-improvement",
+    "title": "Responding to objections to recursive self-improvement",
+    "url": "https://www.dwarkesh.com/p/rsiobjections",
+    "minutes": 65,
+    "published": "2026-11-24T21:45:30.000Z",
+    "first_seen": "2026-11-25"
    }
   ],
   "pod:bigtech": [
@@ -87,17 +107,9 @@
     "id": "pod|pod:bigtech|The Shocking Return of Jensen Huang",
     "title": "The Shocking Return of Jensen Huang",
     "url": "https://www.bigtechnology.com/",
-    "minutes": 25,
+    "minutes": 24,
     "published": "2026-11-23T17:57:00.000Z",
     "first_seen": "2026-11-24"
-   },
-   {
-    "id": "pod|pod:bigtech|Anthropic’s Moment of Truth, Jensen in Limbo, Apple’s AI Agent",
-    "title": "Anthropic’s Moment of Truth, Jensen in Limbo, Apple’s AI Agent",
-    "url": "https://www.bigtechnology.com/",
-    "minutes": 64,
-    "published": "2026-11-20T23:02:00.000Z",
-    "first_seen": "2026-11-21"
    }
   ],
   "pod:20vc": [
@@ -138,6 +150,14 @@
   ],
   "pod:a16z": [
    {
+    "id": "pod|pod:a16z|REPLAY: The Story of Apple Pay | Jennifer Bailey (2024)",
+    "title": "REPLAY: The Story of Apple Pay | Jennifer Bailey (2024)",
+    "url": "https://a16z.simplecast.com/episodes/replay-the-story-of-apple-pay-jennifer-bailey-2024-0WemB8oE",
+    "minutes": 31,
+    "published": "2026-11-24T11:00:00.000Z",
+    "first_seen": "2026-11-25"
+   },
+   {
     "id": "pod|pod:a16z|The One-Person Biotech | OpenAI Life Sciences",
     "title": "The One-Person Biotech | OpenAI Life Sciences",
     "url": "https://a16z.simplecast.com/episodes/the-one-person-biotech-openai-life-sciences-TrZddFUB",
@@ -160,17 +180,25 @@
     "minutes": 18,
     "published": "2026-11-21T11:00:00.000Z",
     "first_seen": "2026-11-21"
-   },
-   {
-    "id": "pod|pod:a16z|Why the Agent Era Needs a New Operating System | DHH",
-    "title": "Why the Agent Era Needs a New Operating System | DHH",
-    "url": "https://a16z.simplecast.com/episodes/why-the-agent-era-needs-a-new-operating-system-dhh-aj7iuAnL",
-    "minutes": 53,
-    "published": "2026-11-20T15:48:13.000Z",
-    "first_seen": "2026-11-21"
    }
   ],
   "pod:tbpn": [
+   {
+    "id": "pod|pod:tbpn|Stripe Eyes $200B Valuation, The Boomer Bubble, Microsoft Declares Code Red | Diet TBPN",
+    "title": "Stripe Eyes $200B Valuation, The Boomer Bubble, Microsoft Declares Code Red | Diet TBPN",
+    "url": "https://share.transistor.fm/s/5bbe6ac9",
+    "minutes": 33,
+    "published": "2026-11-25T00:32:07.000Z",
+    "first_seen": "2026-11-25"
+   },
+   {
+    "id": "pod|pod:tbpn|The Boomer Put, Stripe @ $200B, Microsoft Code Red | John Tesh, Jason Buechel, Brian Halligan, Owen Rapaport & John Harris",
+    "title": "The Boomer Put, Stripe @ $200B, Microsoft Code Red | John Tesh, Jason Buechel, Brian Halligan, Owen Rapaport & John Harris",
+    "url": "https://share.transistor.fm/s/a149a9dd",
+    "minutes": 123,
+    "published": "2026-11-24T21:49:22.000Z",
+    "first_seen": "2026-11-25"
+   },
    {
     "id": "pod|pod:tbpn|Huang Returns, Ferrari 296 CS Stuns, GTA 6 Breaks Sales Records | Julia Black, Bill Gross, Jay Jandrain, Lincoln Murr, Thijs Simonian, Elliott Potter",
     "title": "Huang Returns, Ferrari 296 CS Stuns, GTA 6 Breaks Sales Records | Julia Black, Bill Gross, Jay Jandrain, Lincoln Murr, Thijs Simonian, Elliott Potter",
@@ -186,22 +214,6 @@
     "minutes": 32,
     "published": "2026-11-23T21:11:56.000Z",
     "first_seen": "2026-11-24"
-   },
-   {
-    "id": "pod|pod:tbpn|AI Solves Riemann Hypothesis, Stock Market Plunges, The Mansion Section | Diet TBPN",
-    "title": "AI Solves Riemann Hypothesis, Stock Market Plunges, The Mansion Section | Diet TBPN",
-    "url": "https://share.transistor.fm/s/f83b0c2b",
-    "minutes": 28,
-    "published": "2026-11-21T00:40:27.000Z",
-    "first_seen": "2026-11-21"
-   },
-   {
-    "id": "pod|pod:tbpn|Market Nukes, Math Solved Again, Mansion Section | Alex Epstein, David Chang, Zhou Xian, Eric Wind",
-    "title": "Market Nukes, Math Solved Again, Mansion Section | Alex Epstein, David Chang, Zhou Xian, Eric Wind",
-    "url": "https://share.transistor.fm/s/216b6b63",
-    "minutes": 118,
-    "published": "2026-11-20T21:38:22.000Z",
-    "first_seen": "2026-11-21"
    }
   ]
  },
@@ -211,8 +223,8 @@
     "id": "yt|BHQEtI_JZhg",
     "title": "GTA背后的千亿豪赌",
     "url": "https://www.youtube.com/watch?v=BHQEtI_JZhg",
-    "views": "155萬",
-    "ago": "4 天前",
+    "views": "165萬",
+    "ago": "5 天前",
     "first_seen": "2026-11-20"
    }
   ],
@@ -222,58 +234,58 @@
     "title": "【會員專屬 – 專題影片】後川普時代",
     "url": "https://www.youtube.com/watch?v=eUWwcJyTsm0",
     "views": "",
-    "ago": "1 天前",
+    "ago": "2 天前",
     "first_seen": "2026-11-23"
    }
   ],
   "yt:shasha77": [
    {
+    "id": "yt|wGWwG0kHaQk",
+    "title": "挪用公款、性侵、涉毒⋯泰國高僧有多黑？為何犯錯也沒人敢管？｜志祺七七",
+    "url": "https://www.youtube.com/watch?v=wGWwG0kHaQk",
+    "views": "10萬",
+    "ago": "15 小時前",
+    "first_seen": "2026-11-25"
+   },
+   {
     "id": "yt|SE2BT82iH2Q",
-    "title": "8年投4次！核能議題為何又要公投？經濟、安全又有哪些新論點？｜志祺七七",
+    "title": "核電能振興經濟嗎？到底安不安全？公投正反方觀點一次看！｜志祺七七",
     "url": "https://www.youtube.com/watch?v=SE2BT82iH2Q",
-    "views": "18萬",
-    "ago": "17 小時前",
+    "views": "38萬",
+    "ago": "1 天前",
     "first_seen": "2026-11-24"
    },
    {
     "id": "yt|R4LXT4Vr5mk",
-    "title": "員工、股東、馬斯克都連署挺黃仁勳！他也說願意回鍋，輝達董事會為何不讓他回來？｜志祺七七",
+    "title": "黃仁勳辭職風暴！不只是外遇問題，輝達董事會為何堅持讓創辦人離開？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=R4LXT4Vr5mk",
-    "views": "45萬",
-    "ago": "3 天前",
+    "views": "46萬",
+    "ago": "4 天前",
     "first_seen": "2026-11-21"
    },
    {
     "id": "yt|6DgYTBncsZE",
-    "title": "水果不是越甜越好賣！農民會偷打甜味劑嗎？台灣水果迷思大破解！ft. 前北農貿易課長 焦鈞《強者我朋友》EP 278｜志祺七七",
+    "title": "台灣鳳梨大又甜，為何在日本賣不好？水果外銷僅 3%，台灣真的是「水果王國」嗎？ft. 前北農貿易課長 焦鈞《強者我朋友》EP 278｜志祺七七",
     "url": "https://www.youtube.com/watch?v=6DgYTBncsZE",
-    "views": "34萬",
-    "ago": "4 天前",
+    "views": "36萬",
+    "ago": "5 天前",
     "first_seen": "2026-11-20"
    },
    {
     "id": "yt|Z4RaRe2hj0E",
-    "title": "每 23 個寶寶就有 1 個！台灣雙胞胎為何越來越多？｜志祺七七",
+    "title": "比例增 3 成！全球雙胞胎越來越多，政府、醫界為何憂心忡忡？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=Z4RaRe2hj0E",
-    "views": "79萬",
-    "ago": "5 天前",
+    "views": "83萬",
+    "ago": "6 天前",
     "first_seen": "2026-11-19"
    },
    {
     "id": "yt|SIbmLGyiD_M",
-    "title": "清潔工存下2億、哈佛高材生卻破產！《致富心態》揭秘變有錢的關鍵？｜志祺七七",
+    "title": "全球賣破 1000 萬本的《致富心態》！到底講了什麼，為何被譽為投資小白經典？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=SIbmLGyiD_M",
-    "views": "20萬",
-    "ago": "6 天前",
-    "first_seen": "2026-11-18"
-   },
-   {
-    "id": "yt|n7etJLeQl-s",
-    "title": "🔞組團買春、獵童地圖做成電子書賣？中日韓男湧入寮國犯罪，為何政府警察都管不動？｜志祺七七",
-    "url": "https://www.youtube.com/watch?v=n7etJLeQl-s",
-    "views": "31萬",
+    "views": "21萬",
     "ago": "7 天前",
-    "first_seen": "2026-11-17"
+    "first_seen": "2026-11-18"
    }
   ],
   "yt:laogao": [
@@ -282,8 +294,18 @@
     "title": "PHP大騷動 | 老高與小茉 Mr & Mrs Gao",
     "url": "https://www.youtube.com/watch?v=HtIQ_V1dMqU",
     "views": "",
-    "ago": "5 天前",
+    "ago": "6 天前",
     "first_seen": "2026-11-19"
+   }
+  ],
+  "yt:chuchushoe": [
+   {
+    "id": "yt|Lld7Lm7708g",
+    "title": "麥可傑克森《Bad》：唯一的對手，就是自己！",
+    "url": "https://www.youtube.com/watch?v=Lld7Lm7708g",
+    "views": "3.4萬",
+    "ago": "15 小時前",
+    "first_seen": "2026-11-25"
    }
   ],
   "yt:joeman": [
@@ -291,27 +313,17 @@
     "id": "yt|3WJXBW5rLQE",
     "title": "超感動！你完全值得為了GTA6買PS5！細節多到讓我懷疑人生😱【Joeman】",
     "url": "https://www.youtube.com/watch?v=3WJXBW5rLQE",
-    "views": "100萬",
-    "ago": "1 天前",
+    "views": "118萬",
+    "ago": "2 天前",
     "first_seen": "2026-11-23"
    },
    {
     "id": "yt|wARgxwAe8MY",
     "title": "讓員工體驗20萬的商務艙！建文的第一次商務艙！長榮皇璽桂冠美國洲際線開箱【Joeman】",
     "url": "https://www.youtube.com/watch?v=wARgxwAe8MY",
-    "views": "142萬",
-    "ago": "5 天前",
-    "first_seen": "2026-11-19"
-   }
-  ],
-  "yt:tsaiaga": [
-   {
-    "id": "yt|fBD7YQROcmI",
-    "title": "嘎奇麥唬爛#79：戰勝AI影片？我們打造出水上腳踏車啦！",
-    "url": "https://www.youtube.com/watch?v=fBD7YQROcmI",
-    "views": "31萬",
+    "views": "148萬",
     "ago": "6 天前",
-    "first_seen": "2026-11-17"
+    "first_seen": "2026-11-19"
    }
   ],
   "yt:raydu": [
@@ -319,17 +331,9 @@
     "id": "yt|samC_I2VVyI",
     "title": "連吃5家網路激推餐廳! 誰才是台北商業午餐之王? 👑",
     "url": "https://www.youtube.com/watch?v=samC_I2VVyI",
-    "views": "22萬",
-    "ago": "18 小時前",
+    "views": "39萬",
+    "ago": "1 天前",
     "first_seen": "2026-11-24"
-   },
-   {
-    "id": "yt|kfC5nUkB1uU",
-    "title": "如何成為時間管理大師!? J人阿滴的時間規劃與實踐方式｜滴scussion EP40",
-    "url": "https://www.youtube.com/watch?v=kfC5nUkB1uU",
-    "views": "",
-    "ago": "7 天前",
-    "first_seen": "2026-11-17"
    }
   ]
  },
@@ -375,22 +379,22 @@
    }
   },
   "nba:lal": {
-   "record": "14-3",
+   "record": "15-3",
    "standing": "1st in Pacific Division",
    "last": {
-    "date": "2026-11-21T03:00Z",
-    "home": true,
-    "opp": "sac",
-    "opp_name": "Sacramento Kings",
-    "us": "106",
-    "them": "104",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-24T03:00Z",
     "home": true,
     "opp": "utah",
     "opp_name": "Utah Jazz",
+    "us": "109",
+    "them": "94",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-28T02:30Z",
+    "home": false,
+    "opp": "sa",
+    "opp_name": "San Antonio Spurs",
     "win": false
    }
   },
@@ -411,6 +415,8 @@
     "home": false,
     "opp": "wsh",
     "opp_name": "Washington Wizards",
+    "us": "80",
+    "them": "49",
     "win": false
    }
   },
@@ -595,22 +601,22 @@
    }
   },
   "nba:sa": {
-   "record": "14-3",
+   "record": "15-3",
    "standing": "1st in Southwest Division",
    "last": {
-    "date": "2026-11-22T01:00Z",
-    "home": true,
-    "opp": "no",
-    "opp_name": "New Orleans Pelicans",
-    "us": "114",
-    "them": "91",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-24T03:00Z",
     "home": false,
     "opp": "sac",
     "opp_name": "Sacramento Kings",
+    "us": "123",
+    "them": "107",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-26T03:00Z",
+    "home": false,
+    "opp": "por",
+    "opp_name": "Portland Trail Blazers",
     "win": false
    }
   },
@@ -695,22 +701,22 @@
    }
   },
   "nba:orl": {
-   "record": "7-9",
+   "record": "7-10",
    "standing": "3rd in Southeast Division",
    "last": {
-    "date": "2026-11-23T00:00Z",
-    "home": false,
-    "opp": "wsh",
-    "opp_name": "Washington Wizards",
-    "us": "96",
-    "them": "116",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-25T00:00Z",
     "home": true,
     "opp": "det",
     "opp_name": "Detroit Pistons",
+    "us": "86",
+    "them": "104",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-28T22:00Z",
+    "home": false,
+    "opp": "wsh",
+    "opp_name": "Washington Wizards",
     "win": false
    }
   },
@@ -735,22 +741,22 @@
    }
   },
   "nba:sac": {
-   "record": "2-14",
+   "record": "2-15",
    "standing": "5th in Pacific Division",
    "last": {
-    "date": "2026-11-22T03:00Z",
-    "home": true,
-    "opp": "bos",
-    "opp_name": "Boston Celtics",
-    "us": "97",
-    "them": "96",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-24T03:00Z",
     "home": true,
     "opp": "sa",
     "opp_name": "San Antonio Spurs",
+    "us": "107",
+    "them": "123",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-26T03:00Z",
+    "home": false,
+    "opp": "gs",
+    "opp_name": "Golden State Warriors",
     "win": false
    }
   },
@@ -795,22 +801,22 @@
    }
   },
   "nba:det": {
-   "record": "10-6",
+   "record": "11-6",
    "standing": "1st in Central Division",
    "last": {
-    "date": "2026-11-22T20:30Z",
-    "home": false,
-    "opp": "atl",
-    "opp_name": "Atlanta Hawks",
-    "us": "97",
-    "them": "107",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-25T00:00Z",
     "home": false,
     "opp": "orl",
     "opp_name": "Orlando Magic",
+    "us": "104",
+    "them": "86",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-28T00:30Z",
+    "home": true,
+    "opp": "mil",
+    "opp_name": "Milwaukee Bucks",
     "win": false
    }
   },
@@ -895,22 +901,22 @@
    }
   },
   "nba:utah": {
-   "record": "3-15",
+   "record": "3-16",
    "standing": "5th in Northwest Division",
    "last": {
-    "date": "2026-11-23T00:00Z",
-    "home": true,
-    "opp": "dal",
-    "opp_name": "Dallas Mavericks",
-    "us": "114",
-    "them": "116",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-24T03:00Z",
     "home": false,
     "opp": "lal",
     "opp_name": "Los Angeles Lakers",
+    "us": "94",
+    "them": "109",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-28T02:30Z",
+    "home": true,
+    "opp": "den",
+    "opp_name": "Denver Nuggets",
     "win": false
    }
   },
@@ -931,6 +937,8 @@
     "home": true,
     "opp": "bos",
     "opp_name": "Boston Celtics",
+    "us": "49",
+    "them": "80",
     "win": false
    }
   }
