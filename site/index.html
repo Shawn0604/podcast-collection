@@ -1111,7 +1111,7 @@ async function renderHome() {
     + '<section><div class="sec-h"><h2>' + L('常見問題', 'Questions') + '</h2></div><div class="narrow"><div class="glass faq">'
     + (EN
       ? faq('Is it free?', 'Yes. There is no paid version and no ads.')
-        + faq('Is this a translation?', 'Yes. FiveMinute Daily is the English edition of 早上五分鐘, a Chinese-language briefing for readers in Taiwan. Each issue has the same stories and links; Taiwan-specific terms get a short explanation, and Chinese-language sources are marked "(in Chinese)".')
+        + faq('Is this a translation?', 'No. FiveMinute Daily comes in three regional editions, each written for its own morning: Asia (Asian economies, the Taiwan, Japan, Korea and China markets, chips), Europe (the ECB, the Bank of England, European markets and companies) and the Americas (the Fed, US data, US markets and companies). Big global stories appear in all three. You get the edition for your region and can change it in your settings.')
         + faq('When does it arrive?', 'Every morning, timed to your region: around 8 AM London time for Europe, around 7 AM New York time for the Americas, and by 9:30 AM Taipei time for Asia and Oceania. Sunday is a week in review. You can change it in your settings.')
         + faq('Can I choose what I get?', 'Yes. After subscribing, your settings page lets you turn sections on or off and follow shows, channels and teams. The link at the bottom of every email takes you back there.')
         + faq('Why are some podcasts and YouTube channels in Chinese?', 'The menu is shared with the Chinese edition. Chinese-language shows are marked; tick only the ones you want.')
@@ -1127,7 +1127,7 @@ async function renderHome() {
         + faq('這是投資建議嗎？', '不是，我們僅整理公開資訊，投資決策請自行判斷')
         + faq('如何取消訂閱？', '點信件最下方的「取消訂閱」即可；LINE 訂閱者可傳送「取消」或封鎖官方帳號，Telegram 訂閱者退出頻道即可')
         + faq('Email、LINE、Telegram 有什麼不同？', 'Email 與 LINE 會依你選擇的內容編排（LINE 傳送今日重點與你的全文連結），Telegram 為公開頻道，所有人收到相同的每日精選')
-        + faq('有英文版嗎？', '有，英文版名為 <a href="/en/" lang="en">FiveMinute Daily</a>，內容與中文版同步翻譯，適合不閱讀中文的讀者；點右上角「EN」即可切換'))
+        + faq('有英文版嗎？', '有，英文版名為 <a href="/en/" lang="en">FiveMinute Daily</a>，依地區分為亞洲、歐洲、美洲三版，各自以當地新聞為主，適合不閱讀中文的讀者；點右上角「EN」即可切換'))
     + '</div></div></section>' + FOOT;
 
   const goStart = () => {
@@ -1292,13 +1292,13 @@ function waveCard(st) {
       : L('選擇離你最近的地區，每天早上送達；變更後請按上方「儲存」', 'Pick the region closest to you so it arrives in your morning; press "Save" above after changing')) + '</p><div class="tiles">'
     + ['asia', 'europe', 'americas'].map(opt).join('') + '</div></div>';
 }
-// 語言卡片：兩種版本，同一期、同樣的連結。用和區塊一樣的開關
+// 語言卡片：中文版以台灣為主；英文版依寄送時段分亞洲、歐洲、美洲三版（2026-11-25 起）。用和區塊一樣的開關
 function langCard(want) {
   const opt = (v, title, sub, lang) => '<label class="opt' + (want === v ? ' on' : '') + '"' + (lang ? ' lang="' + lang + '"' : '') + '><div><b>' + title + '</b><span>' + sub + '</span></div><input type="radio" class="sw" name="lang" value="' + v + '"' + (want === v ? ' checked' : '') + '></label>';
   return '<div class="glass picker rise d2" style="margin-top:16px;padding:22px"><h3 style="margin:0 0 6px;font-size:19px">' + L('語言', 'Language') + '</h3>'
-    + '<p class="muted" style="margin:0 0 14px">' + L('兩種版本內容與連結相同，變更後請按上方「儲存」', 'Both editions have the same stories and links. Press "Save" above after changing.') + '</p><div class="tiles">'
+    + '<p class="muted" style="margin:0 0 14px">' + L('中文版以台灣為主；英文版依寄送時段分為亞洲、歐洲、美洲三版，各自以當地為主，變更後請按上方「儲存」', 'The Chinese edition focuses on Taiwan. The English edition comes in three regional versions, matched to your delivery time. Press "Save" above after changing.') + '</p><div class="tiles">'
     + opt('zh', '中文・早上五分鐘', L('中文版', 'Chinese edition'), EN ? 'zh-Hant' : '')
-    + opt('en', 'English・FiveMinute Daily', L('英文版，與中文版同一期', 'Same issue, in English'), EN ? '' : 'en')
+    + opt('en', 'English・FiveMinute Daily', L('英文版，依地區分為三版', 'In English, written for your region'), EN ? '' : 'en')
     + '</div></div>';
 }
 
@@ -1622,9 +1622,9 @@ function renderAbout() {
   document.title = L('關於｜早上五分鐘', 'About | FiveMinute Daily');
   view.innerHTML = (EN
     ? prose('About FiveMinute Daily', 'An email that takes five minutes and tells you what you need to know today.', [
-      ['What it is', 'A daily morning briefing, timed to your region, covering US and Taiwan stocks, interest rates, chips and AI from overnight, plus the podcasts, YouTube channels and NBA teams you follow. Each story in a sentence or two, with a link to the original and a line on what it means for you.'],
-      ['The English edition', 'FiveMinute Daily is the English edition of 早上五分鐘, a Chinese-language briefing for readers in Taiwan. Every issue has the same stories and links. Taiwan-specific terms get a short explanation, and sources in Chinese are marked "(in Chinese)".'],
-      ['How it is made', 'Every morning an AI (Anthropic\'s Claude) reads a fixed list of news sources, official data and shows, picks what matters and writes the summaries under fixed rules: plain language, no filler, a source for every story. Market numbers come from public government data.'],
+      ['What it is', 'A daily morning briefing, timed to your region, covering markets, interest rates, chips and AI from overnight, plus the podcasts, YouTube channels and NBA teams you follow. Each story in a sentence or two, with a link to the original and a line on what it means for you.'],
+      ['Three regional editions', 'FiveMinute Daily comes in three editions: Asia, Europe and the Americas. Each one is written for its region\'s morning, from English-language sources, and big global stories appear in all three. Our sister edition in Chinese, 早上五分鐘, focuses on Taiwan.'],
+      ['How it is made', 'Before each region\'s morning an AI (Anthropic\'s Claude) reads a fixed list of news sources, official data and shows, picks what matters and writes the summaries under fixed rules: plain language, short sentences, a source for every story. Market numbers come from public market data.'],
       ['Things to keep in mind', 'AI can make mistakes. Check the original for anything important. This is a summary of information, not investment advice.'],
       ['Who makes it', 'A small independent project in Taipei, not a media company. Questions, ideas or errors: write to ' + MAILTO + '.']])
     : prose('關於早上五分鐘', '每天花 5 分鐘，掌握今天該知道的事', [
@@ -1637,7 +1637,8 @@ function renderMethod() {
   document.title = L('我們怎麼挑新聞、怎麼查證｜早上五分鐘', 'How we pick and check stories | FiveMinute Daily');
   view.innerHTML = (EN
     ? prose('How we pick and check stories', 'Less information, more understanding', [
-      ['No quota', 'We do not aim for a number of stories. Most days have five to nine, never more than twelve. When a topic has nothing important enough, that section says so in one line instead of being padded.'],
+      ['No quota', 'We do not aim for a number of stories, and each edition stays short enough to read in five minutes. When a topic has nothing important enough, that section says so in one line instead of being padded.'],
+      ['Written for your region', 'There are three English editions: Asia, Europe and the Americas. Each picks its own stories for its region\'s morning, from English-language sources, and markets that have already closed are reported as results, not guesses. Big global stories appear in all three.'],
       ['Four tests before a story goes in', 'It is new: from the past 24 hours, or an older story with a real development. It matters: it changes rates, currencies, share prices, policy or the direction of an industry, or affects many readers. It adds understanding: we can say why it happened or why it matters, not only what happened. It is credible: it passes the source checks below. A story that fails any one test is left out.'],
       ['One event, one story', 'The same event appears once, however many outlets cover it. If a podcast explains that event better than the news does, it is listed under that story, not as a separate item.'],
       ['Sources', 'We prefer primary sources (official data, company filings, the speaker\'s own words), then the outlet that did the original reporting. When we can only find secondhand coverage, we say "X reports" and name the original outlet. Numbers in headlines and in the three takeaways need a primary source or two independent ones.'],

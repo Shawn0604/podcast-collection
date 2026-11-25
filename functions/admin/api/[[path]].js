@@ -197,7 +197,7 @@ export async function onRequest({ request, env, params }) {
       const pub = f => fetch(url.origin + f, { cf: { cacheTtl: 0 } }).then(r => r.ok ? r.json() : null).catch(() => null);
       const [o, quota, latest, en] = await Promise.all([app(env, { api: 'adminOverview' }), lineQuota(env), pub('/latest.json'), pub('/en/latest.json')]);
       return json({ ...maskOut(full ? '' : path, o), who, role: me.role, perms, lineQuota: quota, latest: latest ? { date: latest.date, subject: latest.subject, items: latest.items } : null,
-        en: en ? { date: en.date, subject: en.subject } : null });
+        en: en ? { date: en.date, subject: en.subject, regions: en.regions || [] } : null });
     }
     if (path === 'subscribers') { const d = await app(env, { api: 'adminList' }); return json(full ? d : maskOut(path, d)); }
     if (path === 'subscriber') {

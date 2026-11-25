@@ -9,7 +9,7 @@
 | 狀態 | 啟用 | 平常停用 | 2026-11-06 起暫停 |
 | 指令 | [prompt.txt](prompt.txt)＋[sources.md](sources.md) | [test-prompt.txt](test-prompt.txt)（覆寫 prompt.txt 的部分規則） | [weekly-prompt.txt](weekly-prompt.txt) |
 | ID | `trig_01SWDjN5zW9Jxp8MiEWVJ7sr` | `trig_01KXuvUKsoAtjTr32Z9Cx1Sj` | `trig_01XcUUwtbjTuTw71mihKzngt` |
-| 時間 | 每天台北 08:00（cron `0 0 * * *` UTC） | 手動執行 | 每週日台北 07:00（cron `0 23 * * 6` UTC） |
+| 時間 | 每天三次：台北 08:00（中文版＋英文亞洲版＋短影音）、15:00（英文歐洲版）、18:00（英文美洲版）；cron `0 0,7,10 * * *` UTC（2026-11-25 起）。英國夏令時間（3 月底到 10 月底）倫敦 08:00＝台北 15:00，要改成 `0 0,6,10 * * *` 歐洲版才趕得上 | 手動執行 | 每週日台北 07:00（cron `0 23 * * 6` UTC） |
 | 分支 | `main` | `v7-test` | `main` |
 | 產出 | `issues/DATE/` | `test/DATE-v7/`＋`RUN-NOTES.md` | `weekly/DATE/` |
 | 寄信 | 不寄（只有失敗時寄通知給 Shawn）；推上 main 時 GitHub Action（mail.yml）依訂閱者組信寄出 | 不寄 | Apps Script（已停） |

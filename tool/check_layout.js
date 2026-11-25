@@ -51,7 +51,9 @@ try {
   const j = JSON.parse(fs.readFileSync(path.join(REPO, 'issues', LAST, 'sections.json'), 'utf8'));
   const a = sm.assemble(j, CORE.slice(0, 4).concat(EXTRA), '', { web: true });
   mineZh = a.html || a;
-  const je = JSON.parse(fs.readFileSync(path.join(REPO, 'issues', LAST_EN, 'en', 'sections.json'), 'utf8'));
+  // 英文：預設版（美洲地區版，沒有就舊的 en/，見 tool/en_edition.js）
+  const enSub = require(path.join(REPO, 'tool', 'en_edition.js')).defaultSub(path.join(REPO, 'issues', LAST_EN)) || 'en';
+  const je = JSON.parse(fs.readFileSync(path.join(REPO, 'issues', LAST_EN, enSub, 'sections.json'), 'utf8'));
   const b = sm.assemble(je, CORE.slice(0, 4), '', { web: true, lang: 'en' });
   mineEn = b.html || b;
 } catch (e) { console.log('assemble 失敗（個人版改測退回共用版）：' + e.message); }

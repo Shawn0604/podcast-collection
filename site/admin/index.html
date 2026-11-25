@@ -314,9 +314,12 @@ const GROUPS = {
   social: { t: '貼到社群', d: 'Threads・Facebook・Instagram・Telegram' },
 };
 const TPE = 'Asia/Taipei', LDN = 'Europe/London', NYC = 'America/New_York';
-let ARCH = null; // 有出刊的日期：{ zh: Set, en: Set }（/archive.json、/en/archive.json）
+let ARCH = null; // 有出刊的日期：{ zh: Set, en: Set, enR: Map 日期 → 英文地區版 }（/archive.json、/en/archive.json）
 const loadArch = () => ARCH ? Promise.resolve(ARCH) : Promise.all(['/archive.json', '/en/archive.json'].map(u => fetch(u).then(r => r.json()).catch(() => ({ items: [] }))))
-  .then(([zh, en]) => (ARCH = { zh: new Set((zh.items || []).map(x => x.date)), en: new Set((en.items || []).map(x => x.date)) }));
+  .then(([zh, en]) => (ARCH = { zh: new Set((zh.items || []).map(x => x.date)), en: new Set((en.items || []).map(x => x.date)), enR: new Map((en.items || []).map(x => [x.date, x.regions || []])) }));
+// 英文地區版（2026-11-26 起，使用者 2026-11-25）：亞洲版 08:40–09:30、歐洲版 15:00–16:00、美洲版 18:00–20:00 寫好（台北）
+const EN_REGIONAL_FROM = '2026-11-26';
+const EN_REG = [['asia', '亞洲版'], ['europe', '歐洲版'], ['americas', '美洲版']];
 // 某個時區在 date 這一天的 hh:mm，換成時間戳（毫秒）
 function tzAt(date, hh, mm, tz) {
   const g = Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10), hh, mm || 0);
@@ -342,6 +345,8 @@ function dayItems(date, now) {
   const o = OV, isToday = date === o.today;
   const zhOut = isToday ? !!(o.latest && o.latest.date === date) : ARCH.zh.has(date);
   const enOut = isToday ? !!(o.en && o.en.date === date) : ARCH.en.has(date);
+  const enRegs = !enOut ? [] : isToday ? (o.en.regions || []) : (ARCH.enR.get(date) || []);
+  const regional = date >= EN_REGIONAL_FROM;
   const sd = ((o.social && o.social.days) || []).find(d => d.date === date), P = sd ? sd.p : {};
   const runs = isToday && JOBS && JOBS.jobs && Array.isArray(JOBS.jobs['short.yml']) ? JOBS.jobs['short.yml'].filter(x => tpDate(x.created) === date) : [];
   const T = (h, m) => tzAt(date, h, m, TPE);
@@ -373,11 +378,15 @@ function dayItems(date, now) {
     { key: 'zh', node: '中文版', label: '中文版', group: 'content', date, start: T(8, 0), deadline: T(9, 0),
       targets: [{ label: '中文版', s: zhOut ? 'ok' : 'miss', note: zhOut && isToday ? (o.latest.subject || '') + '・' + o.latest.items + ' 則' : '' }],
       link: zhOut ? ['/issues/' + date + '/', '看這期'] : null },
-    { key: 'en', node: '英文版', label: '英文版', group: 'content', date, start: T(8, 40), deadline: T(9, 30), waiting: !zhOut,
-      targets: [{ label: '英文版', s: enOut ? 'ok' : 'miss', note: enOut && isToday ? o.en.subject || '' : '' }],
-      link: enOut ? ['/en/issues/' + date + '/', '看這期'] : null },
+    regional
+      ? { key: 'en', node: '英文版', label: '英文三個地區版', group: 'content', date, start: T(8, 40), deadline: T(20, 0), waiting: !zhOut,
+        targets: EN_REG.map(([r, label]) => ({ label, s: enRegs.includes(r) ? 'ok' : 'miss', url: enRegs.includes(r) ? '/en/issues/' + date + '/' + r + '/' : '' })),
+        local: '亞洲版 09:30、歐洲版 16:00、美洲版 20:00 前', link: enOut ? ['/en/issues/' + date + '/', '看這期'] : null }
+      : { key: 'en', node: '英文版', label: '英文版', group: 'content', date, start: T(8, 40), deadline: T(9, 30), waiting: !zhOut,
+        targets: [{ label: '英文版', s: enOut ? 'ok' : 'miss', note: enOut && isToday ? o.en.subject || '' : '' }],
+        link: enOut ? ['/en/issues/' + date + '/', '看這期'] : null },
     mail('asia', '亞洲', 'asia', 'live', TPE, '台北早上，出刊就寄', 8, 9, 45),
-    mail('europe', '歐洲', 'europe', 'live-europe', LDN, '倫敦早上 7–10 點', 7, 10),
+    mail('europe', '歐洲', 'europe', 'live-europe', LDN, '倫敦早上 8–10 點', 8, 10),
     mail('americas', '美洲', 'americas', 'live-americas', NYC, '紐約早上 7–10 點', 7, 10),
     { key: 'social', node: '圖文', label: '社群圖文', group: 'social', kind: 'plat', date, start: T(8, 0), deadline: T(10, 0), since: '2026-11-18', waiting: !zhOut, targets: plat(SOCIAL) },
     { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: T(10, 30), since: '2026-11-24', waiting: !zhOut, targets: plat(SHORT),
@@ -576,7 +585,7 @@ function paintToday() {
 
 // ===== 自動排程：每個自動工作什麼時候跑、最近一次結果 =====
 const SCHED = [
-  { when: '每天 08:00', name: '寫日報', how: 'Claude 雲端排程（routine）寫中文版，09:20 前再推英文版' },
+  { when: '每天 08:00、15:00、18:00', name: '寫日報', how: 'Claude 雲端排程（routine）：08:00 寫中文版和英文亞洲版，15:00 寫英文歐洲版，18:00 寫英文美洲版' },
   { when: '推上就寄、09:30 備援', name: '寄給亞洲讀者、社群圖文', wf: 'mail.yml' },
   { when: '日報推上後', name: '中文短影音', wf: 'short.yml', how: '做約 45 秒的影片，發到 Threads、Facebook、IG Reels、TG 中文' },
   { when: '倫敦 8 點、紐約 7 點', name: '寄給歐洲、美洲讀者', how: 'Apps Script 每小時檢查一次（waveTick）' },

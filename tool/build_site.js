@@ -123,7 +123,7 @@ enTpl = swap(enTpl, '<a class="tab" href="/companies/" id="navco">看懂公司</
 enTpl = swap(enTpl, '<a class="tab hide-s" href="/?me" id="navme">登入</a>', '<a class="tab hide-s" href="/en/?me" id="navme">Sign in</a>');
 enTpl = meta(enTpl, /<a class="lang"[^>]*>[\s\S]*?EN<\/a>/, '<a class="lang" href="/" id="navlang" hreflang="zh-Hant" lang="zh-Hant" title="中文版" aria-label="中文版">' + GLOBE + '中文</a>');
 enTpl = swap(enTpl, '<a class="btn primary small" href="/#start" id="navcta">免費訂閱</a>', '<a class="btn primary small" href="/en/#start" id="navcta">Subscribe</a>');
-enTpl = meta(enTpl, /<div class="langhint" id="langhint"[\s\S]*?<\/div><\/div>/, '<div class="langhint" id="langhint" hidden lang="zh-Hant"><div><span>習慣看中文？有中文版 <a href="/" id="langhintgo">早上五分鐘</a>，內容同一期。</span><button type="button" id="langhintx" aria-label="關閉">×</button></div></div>');
+enTpl = meta(enTpl, /<div class="langhint" id="langhint"[\s\S]*?<\/div><\/div>/, '<div class="langhint" id="langhint" hidden lang="zh-Hant"><div><span>習慣看中文？有中文版 <a href="/" id="langhintgo">早上五分鐘</a>，以台灣為主</span><button type="button" id="langhintx" aria-label="關閉">×</button></div></div>');
 enTpl = swap(enTpl, '請開啟 JavaScript 以完成訂閱', 'Please turn on JavaScript to subscribe.');
 if (/[一-鿿]/.test(((enTpl.match(/<header class="nav">[\s\S]*?<\/header>/) || [''])[0]).replace(/>中文<|title="中文版"|aria-label="中文版"/g, ''))) throw new Error('英文版的刊頭還有中文');
 
@@ -170,8 +170,9 @@ const enPage = (o) => {
 fs.mkdirSync(path.join(OUT, 'en', 'issues'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'en', 'index.html'), enPage({ url: SITE + '/en/', zhUrl: SITE + '/' }));
 fs.writeFileSync(path.join(OUT, 'en', 'issues', 'index.html'), enPage({ title: 'Past issues | FiveMinute Daily', url: SITE + '/en/issues/', zhUrl: SITE + '/?archive' }));
-fs.writeFileSync(path.join(OUT, 'en', 'archive.json'), JSON.stringify({ ok: true, items: enIssues.map(x => ({ date: x.date, title: x.title })) }));
-if (enIssues.length) fs.writeFileSync(path.join(OUT, 'en', 'latest.json'), JSON.stringify(publicSummary(Object.assign({ date: enIssues[0].date, subject: enIssues[0].j.subject }, enIssues[0].s), enIssues[0].j)));
+// regions：那一天有哪幾個英文地區版（後台「今天」的英文版方塊看這個）
+fs.writeFileSync(path.join(OUT, 'en', 'archive.json'), JSON.stringify({ ok: true, items: enIssues.map(x => ({ date: x.date, title: x.title, regions: x.regions })) }));
+if (enIssues.length) fs.writeFileSync(path.join(OUT, 'en', 'latest.json'), JSON.stringify(Object.assign(publicSummary(Object.assign({ date: enIssues[0].date, subject: enIssues[0].j.subject }, enIssues[0].s), enIssues[0].j), { regions: enIssues[0].regions })));
 enIssues.forEach((it, i) => {
   const d = it.date, url = SITE + '/en/issues/' + d + '/';
   const html = issueHtml(d, it.j, it.s, 'en');

@@ -9,13 +9,20 @@
 - 沒查證過的不寫；事實、別人的報導、你的推論要讓讀者分得出來（第 4 節）。
 DATE＝今天台北時間 YYYY-MM-DD（TZ=Asia/Taipei date +%F），MM/DD＝月／日。
 
+== 先看現在台北幾點（TZ=Asia/Taipei date +%H）：這個 routine 每天跑三次（使用者 2026-11-25）==
+- 12 點以前（早上那次，台北 08:00 起）：照下面全部做：中文版（第 0–6 節）→ 英文亞洲版（第 6.5 節，en-asia）→ 中文短影音（6.6）→ 英文短影音（6.7）。
+- 12:00–16:59（台北 15:00 那次）：只做英文歐洲版（第 6.5 節，en-europe）。先做第 0 節的 git pull，再直接跳到第 6.5 節；不要動中文版、不要做短影音。
+- 17 點以後（台北 18:00 那次）：只做英文美洲版（第 6.5 節，en-americas）。同上，只做第 0 節的 git pull 和第 6.5 節。
+- 下午那兩次如果發現今天的中文版（issues/DATE/sections.json）沒有推上去：不要補寫中文版（已經過了寄送時間），照常只做英文那一版。
+- 這一版今天已經推過（issues/DATE/en-<地區>/sections.json 已存在）：什麼都不做，直接結束（例如手動重跑）。
+
 == 先看今天星期幾（TZ=Asia/Taipei date +%u：1＝週一 … 7＝週日）==
 - 週一到週六：照下面全部規則做日報。週六照常出刊：前一天是週五，美股與台股都有收盤，照平日的標準挑；沒有夠重要的事就照空區塊的寫法，不要為了湊數放低價值內容。
 - 週日：做「本週精選」，照第 8 節；第 1、2 節的找內容與挑選改用第 8 節的做法，其餘規則照舊。
 
 == 最重要的事 ==
 08:40 前把 issues/DATE/sections.json 推上 GitHub main。推上 main 的那一刻，GitHub Action（.github/workflows/mail.yml）就會讀它，依每位訂閱者勾選的區塊組信寄出（你不寄信）。所以只推一次、推完整的版本；推了之後再修正，已經寄出的人不會收到修正版。時間不夠就少挑幾則，不要遲推，也不要為了趕時間跳過查證（第 4 節）：來不及查證的那一則直接不放。
-中文版推上去之後，再做英文版（第 6.5 節，給國外讀者）。英文版永遠排在中文版後面，不能拖到中文版。
+中文版推上去之後，再做英文亞洲版（第 6.5 節）。英文版永遠排在中文版後面，不能拖到中文版。歐洲版、美洲版在下午另外兩次做。
 
 == 0. 開工（5 分鐘）==
 repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxdepth 4 -name podcast-collection -type d）。git checkout main && git pull。
@@ -200,34 +207,65 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
 把今天放進信裡的 Podcast 與文章加進 state/covered.json（格式同既有項目：date、show、title、url；文章的 show 寫「來源（文章）」）。Podcast 的 title 與 url 照抄 media.json 的原始值（不要翻譯、不要換成別的網址），下次才比對得到。
 git add issues/DATE state && git commit -m "digest DATE" && git push origin main。失敗就 git pull --rebase 後重試。
 
-== 6.5 英文版（中文版推上去之後才做，09:20 前推完）==
-國外讀者收英文版（Email 和 Telegram 頻道）。英文版是「同一期的翻譯」，不是另外挑新聞：不找新來源、不加減則數、不換連結。
-一定要等第 6 節的中文版推上 main 之後才開始；英文版出問題也不能影響中文版。中文版的檔案（issues/DATE/ 底下、en/ 以外的）推上去之後一律不要再動，動了會重寄給所有中文讀者。
+== 6.5 英文地區版（使用者 2026-11-25：英文分亞洲、歐洲、美洲三版，各自以當地為主）==
+國外讀者收英文版（Email、LINE、Telegram 英文頻道）。英文版不是中文版的翻譯：每一版自己選題、自己找英文來源，寫給那一區的讀者。全球大事（例如美國加關稅、大型 AI 公司）三版都要有。不用管跟大媒體比有沒有優勢。
+中文版的檔案（issues/DATE/ 底下、en-*/ 與 en/ 以外的）推上去之後一律不要再動，動了會重寄給所有中文讀者。
 
-讀 issues/DATE/sections.json，寫 issues/DATE/en/sections.json（同樣的 key 與結構）：
-- subject：「📬 Mon DD | 一句英文」（例如「📬 Nov 12 | TSMC's October sales jump 60%」，70 字元內）。週日：「📬 Week in review | …」。
-- 區塊 title 固定：takeaways「3 things to know today」、markets「Markets」、macro「Economy & rates」、tw「Taiwan stocks & chips」、ai「AI & tech」、podcasts「Podcast picks」、calendar「What's next」。週日 markets「This week in markets」。
-- markets.html：執行 DATA_OFFLINE=1 node tool/markets_table.js --en（週日加 --week），輸出原封不動放進去。不要翻譯中文表（英文版是綠漲紅跌）。
-- 其他區塊：逐則翻譯 html。HTML 結構、inline style、所有網址一個字都不改，只換文字：
-  · 「對你的影響：」→「What it means for you: 」、「建議收聽：」→「Where to start: 」（一樣用 <b> 包住，冒號後面空一格再接一句）
-  · 中文不用空格、英文要：句子結尾和後面的「Source →」連結之間空一格，不然會黏成「earlier.Source →」
-  · 沒有內容的區塊那一行「今天這個主題沒有夠重要的新消息」→「Nothing important enough on this topic today」（同樣的 div 與 style）
-  · 按鈕「閱讀原文 →」→「Read original →」；「收聽 →」→「Listen →」；「查看貼文 →」→「View post →」；「來源 →」→「Source →」
-  · 類型列：新聞 News、官方 Official、文章 Article、研究 Research、Podcast；「52 分鐘」→「52 min」；「約 8 分鐘閱讀」→「8-min read」；「依節目介紹」→「from show notes」；「BLS 行事曆 →」這類連結→「BLS calendar →」
-  · 中文來源（中文媒體、中文 Podcast、中文 YouTube）在來源名稱後面加「(in Chinese)」，讓讀者知道點開是中文
-  · 日期寫英文（Nov 13）。時間標「Taipei time」；美國的數據公布另外加美東時間，例如「8:30 PM Taipei time (7:30 AM ET)」（台北比美東快 13 小時，美國夏令時間快 12 小時）
-- 寫給外國人、也是不懂財經的人：平易的英文，短句，不用行話（同第 3.6 節的精神）。台灣特有的東西第一次出現時補幾個字，例如「TAIEX (Taiwan's main stock index)」「NT$586.9 billion (about US$17.9 billion)」（匯率用 data/latest/fred-DEXTAUS.json 最新值，約略即可）、「Legislative Yuan (Taiwan's parliament)」。不要寫「我們台灣」這種台灣人視角的說法。
-- 意思要和中文版一樣：數字、日期、誰說的、方向，一個都不能改；中文版沒寫的事不要加。
-- text：同樣的 key，純文字版照中文版的格式翻。
-- episodes：同樣的 key（集數 url），一句英文。topics：同樣的主題 key，html 與 text 照上面規則翻（連結不變）。
-寫 issues/DATE/en/summary.json：和中文版 summary.json 同樣的欄位，英文。notes 寫英文版的備註（可以空白）。
-用 python3 或 node 組 JSON 再寫檔，不要手寫跳脫字元。
+這次做哪一版，看第「先看現在台北幾點」那一節：
+  · 亞洲版 en-asia：早上那次，中文版推完之後做，09:20 前推完。讀者在亞洲的早上收（推上就寄）。
+  · 歐洲版 en-europe：15:00 那次，15:50 前推完。讀者在倫敦早上 8 點收。
+  · 美洲版 en-americas：18:00 那次，19:50 前推完。讀者在紐約早上 7 點收；Telegram 英文頻道貼這一版。
+  時限到了還沒通過檢查：不要推半成品，直接結束。寄信程式會改寄其他英文版給那一區的讀者，並通知管理者。
 
-推送前跑 node tool/check_digest_en.js issues/DATE，印出「通過」才能推（它會比對中文版：則數、連結要一模一樣，內文不能留中文）。有 ERROR 就修正後重跑。
-git add issues/DATE/en && git commit -m "digest DATE en" && git push origin main。失敗就 git pull --rebase 後重試。推上去之後，寄信的 Action 會自動寄給英文讀者並貼到 Telegram 頻道。
-09:20 前做不完或一直不通過：不要推半成品，直接結束。寄信的 Action 09:30 會通知管理者英文版沒有出來。
+-- 各版寫什麼 --
+| 版 | macro 標題 | tw 標題 | 這一版的重點 |
+| 亞洲 | Asia economy | Asia markets & chips | 亞洲經濟（日本、中國、韓國、台灣、澳洲央行與數據）、台日韓中股市、台積電與半導體 |
+| 歐洲 | Europe economy | Europe markets & companies | 歐洲央行、英國央行、歐洲與英國的經濟數據、歐洲股市、歐洲大公司（ASML、SAP、Novo Nordisk 等） |
+| 美洲 | US economy | US markets & companies | Fed、美國經濟數據（就業、物價、GDP）、美股、美國大公司與財報 |
+其他區塊標題三版一樣：takeaways「3 things to know today」、markets「Markets」、ai「AI & tech」、podcasts「Podcast picks」、calendar「What's next」。週日 markets「This week in markets」、takeaways「3 things from this week」。
+區塊 key 和中文版一樣（讀者的勾選照舊），某區塊沒有夠重要的事就寫 <div style="margin:6px 0;color:#666666">Nothing important enough on this topic today</div>。
 
-== 6.6 短影音（每天都做，週日也做；英文版推完或放棄之後才做，10:00 前推完）==
+-- 找內容與查證 --
+- 挑選與查證規則和中文版一樣（第 1、2、4 節：新、重要、有增量、可信；一手來源優先；沒查證的不寫；不給買賣建議）。
+- 重要性從那一區的讀者看：會影響當地股市、利率、匯率、物價、工作的事。每一版平常 4–6 則，最多 8 則。
+- 只用英文來源。亞洲的事找 Focus Taiwan、Taipei Times、Nikkei Asia、Korea Herald、SCMP、Reuters、AP 這類英文報導；真的只有中文來源，才用並在來源名稱後加「(in Chinese)」。Podcast 只挑英文節目（data/latest/media.json）。
+- 先讀今天已經推上去的其他英文版（issues/DATE/en-*/sections.json 與 sources.json）。全球大事如果那邊已經寫過、今天沒有新發展，直接沿用那一則（同樣的連結，可以依這一區的讀者改寫「What it means for you」）；有新發展就重寫成最新的情況。
+- 「今天」＝讀者的今天：寫稿前已經收盤的市場，寫成已經發生的結果，不寫「可能」。例如美洲版寫的時候亞洲已經收盤，就寫亞洲收盤的結果。
+- 時間寫讀者當地的時間：亞洲版寫 Taipei time（日本、韓國的事可以寫 Tokyo time），歐洲版寫 London time，美洲版寫 ET。
+
+-- 寫法（使用者 2026-11-25：字不要太多、讀起來不吃力、要有溫度）--
+- takeaways 最上面先寫一句問候：<div style="margin:0 0 10px;color:#33302E">Good morning. 再一句今天大概怎麼了。</div>，最多 30 個字。例：「Good morning. Asia had a rough Wednesday, and Washington may be about to add new tariffs. Here's what matters before your coffee.」
+- 三件事：每件 25 個字以內，事實＋所以呢（同第 3.4 節的選法）。
+- 每則：標題 10 個字以內；摘要 2 句、共 35 個字以內；「What it means for you:」1 句、20 個字以內（Podcast 是「Where to start:」）。
+- 句子平均 15 個字左右；一句最多一個數字，一則最多兩個。
+- 像朋友在咖啡店跟你講：用 you 和縮寫（it's、didn't），用日常字（rise、fall、jump、slip）。不用 surge、plummet、soar；不用 In short、Simply put、Here's the thing、It's not X, it's Y、notably、amid、破折號。
+- 寫國家不寫指數全名（Taiwan、Germany），公司寫大家認得的名字（TSMC、Samsung）。
+- 全信 350 個字以內（不含市場表）。寫完從頭唸一遍，把最像新聞稿的三句改掉。
+- 範例（11/25 樣稿）：
+  標題：Asia's chip stocks give back the Huang rally
+  摘要：Samsung and SK Hynix each fell about 10%, and TSMC slipped 3.6%. US chip stocks dropped first, and the tariff talk didn't help.
+  What it means for you: If you own Asian tech funds, it's been a bumpy week: Taiwan was up 9% one day and down almost 5% the next.
+
+-- 格式（每則的 HTML 和中文版一樣，照 tool/digest-template.html，只換英文字）--
+- 類型列：News、Official、Article、Research、Podcast；長度「8-min read」「52 min」；Podcast 加「｜from show notes」。
+- 按鈕「Read original →」「Listen →」「View post →」；三件事句尾「Source →」；calendar「BLS calendar →」這類。英文的句子和後面的連結之間要空一格。
+- markets.html：執行 node tool/markets_world.js --region asia|europe|americas（週日加 --week），輸出原封不動放進去。指令失敗才改用 DATA_OFFLINE=1 node tool/markets_table.js --en。
+- subject：「📬 Mon DD | 一句英文」（70 字元內）。週日：「📬 Week in review | …」。
+
+-- 週日 --
+做這一區的一週回顧（第 8 節的做法）：從本週的 issues/*/en-<地區>/（還沒有地區版的日子用 en/ 或中文版）重新挑，寫這一週下來的結果；markets 加 --week。問候句講這一週，例如「Good morning. It was a week of whiplash for chip stocks.」
+
+-- 產出（issues/DATE/en-<地區>/）--
+- sections.json：和中文版同樣的欄位（date、subject、sections、observation、text、episodes、topics）。text.takeaways 剛好 3 行「1. Fact. Why it matters. 網址」，不放問候。
+  episodes：把中文版 sections.json 的 episodes 翻成英文（同樣的 key，一句話），讓追蹤 Podcast 的英文讀者看得到說明；中文版沒有就給 {}。topics 給 {}（主題追蹤目前只有中文版）。
+- summary.json：和中文版同樣的欄位，英文。
+- sources.json：和中文版同樣的欄位（section、type、source、title、url、verified、event、published、tier、confirm、why）。
+- 用 python3 或 node 組 JSON 再寫檔。
+推送前跑 node tool/check_digest_en.js issues/DATE --region <地區>，印出「通過」才能推；有 ERROR 就修正後重跑；WARN 盡量改（尤其句子太長、一句兩個數字）。
+git add issues/DATE/en-<地區> && git commit -m "digest DATE en-<地區>" && git push origin main。失敗就 git pull --rebase 後重試。
+推上去之後不要再改這一版（已經寄出的人不會收到修正）。
+
+== 6.6 短影音（每天都做，週日也做；只在早上那次做，英文亞洲版推完或放棄之後才做，10:00 前推完）==
 每天一支約 45 秒的新聞解說短影音，自動貼到 Threads、Facebook、Instagram Reels、Telegram 中文頻道（和每天的圖片貼文分開）。你只寫稿 issues/DATE/short.json，影片由 GitHub Action（.github/workflows/short.yml）產生並發文。這一步失敗不影響日報：不通過就不推，直接結束。週日照樣做（使用者 2026-11-21：每天都要有）：從「本週重點」三件裡挑一件，講這一週下來的結果。
 先讀 docs/shorts.md（格式、七種版型、寫稿原則）和 routine/short-example.json（已核可的範例，照它的語氣與結構寫）。
 - 選題：從今天三件事（takeaways）裡挑一件，有矛盾或意外（「跌了，但生意很好」）、有數字、跟台灣或海外台灣人有關的。整支只講這一件事，一條故事線：先講一個具體的人和感受 → 數字 → 意外 → 為什麼 → 跟台灣的關係 → 一句判斷 → 道別。
@@ -242,7 +280,7 @@ git add issues/DATE/short.json && git commit -m "short DATE" && git push origin 
 先讀 docs/shorts.md 的「英文版」一節和 routine/short-example-en.json（已核可的英文範例，照它的語氣與結構寫）。
 - 選題：和今天的中文短影音同一件事（中文沒做成就照 6.6 的選題規則挑）。同樣的版型與場次，但不是逐句翻譯：重寫成自然的英文口語，像跟朋友講話。
 - 寫給海外台灣人和關心台灣的外國人：時間用美東時間（「8:30 AM Eastern」），台灣特有的東西補幾個字（TAIEX (Taiwan's main stock index)），金額用 NT$ 或 US$ 寫清楚。
-- 事實、數字、日期和中文版一樣，不加中文版沒有的事；每個數字都要在最近 7 天的日報（中文或 en/）找得到，否則寫進 derived 說明怎麼算。
+- 事實、數字、日期和中文版一樣，不加中文版沒有的事；每個數字都要在最近 7 天的日報（中文、en/ 或 en-*/）找得到，否則寫進 derived 說明怎麼算。
 - 禁用：「It's not X, it's Y」、In short、Simply put、Here's the thing、two things、破折號。判斷要在那一場的 source 寫「… is our view, not investment advice」。
 - 檔案要有 "lang": "en"、"date"、"title"（貼文標題，90 字元內，最好是問句或具體的利害關係）。kicker、tag 用大寫英文。整份不能有中文字或全形標點。
 - 6–7 場：第一場 hook、最後一場 cta，cta 的兩句固定是「FiveMinute Daily. One story, made simple, every morning.」「The link's in the bio. See you tomorrow.」。每場 1–3 句、每句 20 個英文字以內，旁白總共 110–135 個英文字（af_heart 每秒約 2.9 字，影片約 45–50 秒）。
@@ -251,7 +289,7 @@ git add issues/DATE/en/short.json && git commit -m "short DATE en" && git push o
 
 == 7. 失敗處理 ==
 任何步驟失敗都不要直接結束：內容少一點也要在 08:40 前推出通過格式檢查的 sections.json。少是可以的（3 則查證過的，比 10 則沒把握的好）；不可以的是放沒查證的、過期的、或湊數的內容。
-英文版（第 6.5 節）失敗不影響中文版：中文版照常推，英文版不推就好。
+英文版（第 6.5 節）失敗不影響中文版：中文版照常推，英文版不推就好（寄信程式會改寄其他英文版給那一區的讀者，並通知管理者）。
 真的推不出去，就用 Gmail send_message（沒載入就 ToolSearch 搜 "Gmail send"）寄「[失敗] 早上五分鐘 MM/DD」到 shawn901011@gmail.com：失敗在哪一步、錯誤訊息、已經找到的連結清單。只寄給這個地址，不寄給訂閱者。
 
 == 8. 週日：本週精選 ==
