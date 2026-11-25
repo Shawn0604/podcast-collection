@@ -208,12 +208,40 @@
   .per tr.dd td { background:var(--soft); white-space:normal; } .per tr.dd td:first-child { position:static; }
   .ddi { padding:6px 0; } .ddi + .ddi { border-top:1px solid var(--hair); } .ddi .it-d { padding:6px 0 0 0; }
   @media (max-width:560px) { .fl { grid-template-columns:48px 24px 1fr; gap:8px; } .fl .dot { width:24px; height:24px; font-size:12px; } .h1row h1 { font-size:22px; } }
+  /* ===== 運作方式（hw-）：整個系統怎麼跑 ===== */
+  .hw-pipe { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:0 34px; position:relative; }
+  .hw-col { display:flex; flex-direction:column; gap:8px; position:relative; }
+  .hw-col + .hw-col::before { content:''; position:absolute; left:-27px; top:50%; width:20px; height:2px; background:var(--leaf); }
+  .hw-col + .hw-col::after { content:''; position:absolute; left:-10px; top:calc(50% - 5px); border:6px solid transparent; border-left:7px solid var(--leaf); border-right:0; }
+  .hw-h { font-size:12px; font-weight:800; color:var(--muted); letter-spacing:.5px; margin:0 0 2px; }
+  .hw-b { background:var(--soft); border:1px solid var(--hair); border-left:4px solid var(--leaf); border-radius:10px; padding:8px 10px; font-size:13px; line-height:1.45; }
+  .hw-b b { display:block; font-size:14px; color:var(--ink); }
+  .hw-b span { color:var(--ink2); }
+  .hw-b.ai { border-left-color:#7A5AF8; } .hw-b.gh { border-left-color:var(--green); } .hw-b.out { border-left-color:var(--amber); }
+  .hw-svc { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; margin-top:16px; }
+  .hw-tl { position:relative; margin:4px 0 0; padding:0; list-style:none; }
+  .hw-tl li { display:grid; grid-template-columns:86px 18px 1fr; gap:10px; align-items:start; padding:0 0 14px; position:relative; }
+  .hw-tl li::before { content:''; position:absolute; left:104px; top:14px; bottom:-2px; width:2px; background:var(--hair); }
+  .hw-tl li:last-child::before { display:none; }
+  .hw-t { font-weight:800; font-size:14px; text-align:right; white-space:nowrap; } .hw-t small { display:block; font-weight:400; font-size:11px; color:var(--muted); }
+  .hw-d { width:14px; height:14px; border-radius:50%; background:var(--leaf); margin-top:3px; position:relative; z-index:1; box-shadow:0 0 0 3px var(--card); }
+  .hw-d.ai { background:#7A5AF8; } .hw-d.gh { background:var(--green); } .hw-d.out { background:var(--amber); } .hw-d.data { background:#9AA9A1; }
+  .hw-x b { display:block; } .hw-x span { color:var(--ink2); font-size:13px; }
+  .hw-key { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; color:var(--muted); margin:10px 0 0; }
+  .hw-key i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  @media (max-width:860px) {
+    .hw-pipe { grid-template-columns:1fr; gap:26px 0; }
+    .hw-col + .hw-col::before { left:22px; top:-20px; width:2px; height:14px; }
+    .hw-col + .hw-col::after { left:17px; top:-8px; border:6px solid transparent; border-top:7px solid var(--leaf); border-bottom:0; }
+    .hw-svc { grid-template-columns:1fr; }
+    .hw-tl li { grid-template-columns:64px 18px 1fr; } .hw-tl li::before { left:82px; }
+  }
 </style>
 </head>
 <body>
 <header><div class="bar">
   <a class="brand" href="/admin/"><img src="/icons/android-chrome-192.png" alt="">早上五分鐘 <small>後台</small></a>
-  <nav class="tabs"><button data-tab="today" class="on">今天</button><button data-tab="log">每日紀錄</button><button data-tab="subs">訂閱者</button><button data-tab="growth">訂閱人數</button><button data-tab="feedback">讀者意見</button><button data-tab="menu">主題熱度</button><button data-tab="team">管理者</button></nav>
+  <nav class="tabs"><button data-tab="today" class="on">今天</button><button data-tab="log">每日紀錄</button><button data-tab="subs">訂閱者</button><button data-tab="growth">訂閱人數</button><button data-tab="feedback">讀者意見</button><button data-tab="menu">主題熱度</button><button data-tab="team">管理者</button><button data-tab="how">運作方式</button></nav>
   <span class="sp"></span><span class="who" id="who"></span><a class="site" href="/" target="_blank">打開網站 ↗</a>
 </div></header>
 <main id="main"><div class="card"><div class="sk" style="width:30%"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></main>
@@ -1086,8 +1114,63 @@ async function renderTeam() {
   document.querySelectorAll('#tbody [data-sub]').forEach(a => a.onclick = () => openSub(a.dataset.sub));
 }
 
+// ===== 運作方式：整個專案怎麼跑（使用者 2026-11-25：在後台寫一下整個專案大概怎麼跑，要有流程圖）=====
+// 靜態說明，不讀任何資料；系統改了這裡要一起改（docs/admin.md〈運作方式〉、README「系統總覽」）
+function renderHow() {
+  const box = (cls, t, d) => '<div class="hw-b ' + cls + '"><b>' + t + '</b><span>' + d + '</span></div>';
+  const col = (h, items) => '<div class="hw-col"><p class="hw-h">' + h + '</p>' + items.join('') + '</div>';
+  const pipe = '<div class="hw-pipe">'
+    + col('① 材料', [
+      box('', '新聞與官方資料', '路透、AP、央行、統計局、公司公告；寫稿時上網搜尋、打開原文查證'),
+      box('', 'Podcast、YouTube、NBA', '每天凌晨自動抓新集數、新影片、比分'),
+      box('', '市場數字', 'Yahoo Finance 當天收盤（台股、日股、韓股、美股、歐股、利率、匯率、油價）')])
+    + col('② 寫稿', [
+      box('ai', 'Claude 雲端排程', '每天跑三次：08:00 中文版＋英文亞洲版、15:00 英文歐洲版、18:00 英文美洲版'),
+      box('ai', '照規則挑、照規則寫', '只放重要的；每則寫發生什麼、為什麼、對你的影響；查不到來源的不放'),
+      box('ai', '推上去前先檢查', '格式、字數、來源、連結，有錯不准推')])
+    + col('③ 自動處理', [
+      box('gh', 'GitHub：存每一期', '中文版、英文三個地區版、短影音稿，全部留檔'),
+      box('gh', '一推上來就自動', '換成當天的市場數字、做網頁與 PDF、做分享圖與短影音、照時段寄信'),
+      box('gh', '依讀者所在地寄', '亞洲推上就寄；歐洲倫敦早上 8 點、美洲紐約早上 7 點')])
+    + col('④ 讀者收到', [
+      box('out', 'Email、LINE', '照每個人勾的區塊、語言、所在地，在當地早上收到'),
+      box('out', '網站 fiveminute.today', '每一期的網頁、PDF、往期內容；英文依瀏覽者所在地顯示那一區'),
+      box('out', 'Telegram、Threads、Facebook、Instagram', '每天一則圖文、一支短影音，讓還沒訂閱的人看到')])
+    + '</div>'
+    + '<div class="hw-svc">'
+    + box('', 'Google 試算表＋Apps Script', '訂閱者名單、確認信與歡迎信、每小時檢查歐美該不該寄、這個後台的資料')
+    + box('', 'Cloudflare', '網站與網域、LINE 機器人、這個後台的登入保護、讀者回信轉到 Gmail')
+    + box('', 'Brevo', '用 brief@fiveminute.today 寄信；超過免費額度自動改用 Gmail')
+    + '</div>';
+  const tl = [
+    ['02:17', '05:17', 'data', '抓資料', 'Podcast 新集數、YouTube、NBA、官方數據（跑兩次，以防延遲）'],
+    ['08:00', '', 'ai', 'Claude 寫中文版', '08:40 前推上；推上就寄給亞洲時段的中文讀者'],
+    ['08:40', '', 'out', '寄給亞洲讀者、貼社群圖文', 'Email、LINE；Telegram 中文、Threads、Facebook、Instagram 各貼一則'],
+    ['09:20', '', 'ai', 'Claude 寫英文亞洲版', '推上就寄給亞洲時段的英文讀者'],
+    ['10:00', '', 'out', '中文短影音', '發到 Threads、Facebook、IG Reels、Telegram 中文'],
+    ['15:00', '', 'ai', 'Claude 寫英文歐洲版', '15:50 前推上'],
+    ['16:00', '倫敦 08:00', 'out', '寄給歐洲讀者', '中文、英文歐洲版'],
+    ['18:00', '', 'ai', 'Claude 寫英文美洲版＋英文短影音', '19:50 前推上'],
+    ['20:00', '紐約 07:00', 'out', '寄給美洲讀者', '中文、英文美洲版；Telegram 英文頻道貼美洲版'],
+    ['21:00', '紐約 08:00', 'out', '英文短影音', '發到 Threads、Facebook、IG Reels、Telegram 英文'],
+  ].map(([t, sub, c, h, d]) => '<li><span class="hw-t">' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="hw-d ' + c + '"></span><span class="hw-x"><b>' + h + '</b><span>' + d + '</span></span></li>').join('');
+  const key = '<p class="hw-key"><span><i style="background:#7A5AF8"></i>Claude 寫稿</span><span><i style="background:var(--amber)"></i>送到讀者手上</span><span><i style="background:#9AA9A1"></i>抓資料</span></p>';
+  const where = [
+    ['今天沒出刊、某一版沒推上', '〈今天〉流程圖「今天這期」那一格 → 到 Claude 的排程看執行紀錄'],
+    ['有讀者沒收到', '〈今天〉「寄給讀者」那一格點開，看是誰、為什麼；當天可以用寄信工具補寄'],
+    ['社群沒貼出', '〈今天〉「貼到社群」那一格點開，看哪個平台、錯誤原因'],
+    ['市場數字不是當天的', '〈每日紀錄〉最下面「所有自動工作」的「市場表換成當天數字」'],
+    ['想知道每個人收到什麼', '〈訂閱者〉點一個人，看他每天收到的內容'],
+  ].map(([a, b]) => '<tr><td><b>' + a + '</b></td><td>' + b + '</td></tr>').join('');
+  main.innerHTML = '<h1>運作方式</h1><p class="sub">整個專案每天怎麼從找新聞、寫稿，一路送到讀者手上</p>'
+    + '<div class="card"><h2>整體流程　<span class="note">由左到右（手機由上到下）</span></h2>' + pipe + '</div>'
+    + '<div class="card"><h2>一天的時間表　<span class="note">台北時間・英國、美國夏令時間時，歐美那幾項早一小時</span></h2><ul class="hw-tl">' + tl + '</ul>' + key + '</div>'
+    + '<div class="card"><h2>出問題時看哪裡</h2><table>' + where + '</table></div>'
+    + '<p class="note more">更完整的說明：repo 的 README「系統總覽」「英文地區版」、docs/operations.md</p>';
+}
+
 // ===== 分頁 =====
-const TABS = { today: renderToday, subs: renderSubs, growth: renderGrowth, feedback: renderFeedback, menu: renderMenu, log: renderLog, team: renderTeam };
+const TABS = { today: renderToday, subs: renderSubs, growth: renderGrowth, feedback: renderFeedback, menu: renderMenu, log: renderLog, team: renderTeam, how: renderHow };
 let CUR = '';
 function show(tab) {
   if (!TABS[tab]) tab = 'today';
