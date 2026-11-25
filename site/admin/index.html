@@ -579,7 +579,7 @@ const SCHED = [
   { when: '每天 08:00', name: '寫日報', how: 'Claude 雲端排程（routine）寫中文版，09:20 前再推英文版' },
   { when: '推上就寄、09:30 備援', name: '寄給亞洲讀者、社群圖文', wf: 'mail.yml' },
   { when: '日報推上後', name: '中文短影音', wf: 'short.yml', how: '做約 45 秒的影片，發到 Threads、Facebook、IG Reels、TG 中文' },
-  { when: '當地早上 7 點', name: '寄給歐洲、美洲讀者', how: 'Apps Script 每小時檢查一次（waveTick）' },
+  { when: '倫敦 8 點、紐約 7 點', name: '寄給歐洲、美洲讀者', how: 'Apps Script 每小時檢查一次（waveTick）' },
   { when: '每天 02:17、05:17', name: '市場資料更新', wf: 'data.yml' },
   { when: '每週二 11:17', name: 'Threads 權杖更新', wf: 'threads.yml' },
   { when: '每週一 10:00', name: '文件檢查', wf: 'docs.yml' },
@@ -904,8 +904,8 @@ const TZ_CITY = { 'Asia/Taipei': '台北', 'Asia/Hong_Kong': '香港', 'Asia/Mac
   'Europe/Madrid': '馬德里', 'Europe/Rome': '羅馬', 'Europe/Zurich': '蘇黎世', 'Europe/Dublin': '都柏林', 'America/New_York': '紐約', 'America/Toronto': '多倫多',
   'America/Chicago': '芝加哥', 'America/Denver': '丹佛', 'America/Phoenix': '鳳凰城', 'America/Los_Angeles': '洛杉磯', 'America/Vancouver': '溫哥華', 'Pacific/Honolulu': '檀香山' };
 const cityOf = tz => !tz ? '' : TZ_CITY[tz] || String(tz).split('/').pop().replace(/_/g, ' ');
-// 每個時段的寄出時間（docs/admin.md〈訂閱者〉）：亞洲＝出刊推上就寄，中文 08:40 前、英文 09:20 前（台北）；歐洲＝倫敦 07:00；美洲＝紐約 07:00
-const SEND_AT = { asia: { zh: [TPE, 8, 40, true], en: [TPE, 9, 20, true] }, europe: [LDN, 7, 0], americas: [NYC, 7, 0] };
+// 每個時段的寄出時間（docs/admin.md〈訂閱者〉）：亞洲＝出刊推上就寄，中文 08:40 前、英文 09:20 前（台北）；歐洲＝倫敦 08:00（2026-11-25 起，原本 07:00）；美洲＝紐約 07:00
+const SEND_AT = { asia: { zh: [TPE, 8, 40, true], en: [TPE, 9, 20, true] }, europe: [LDN, 8, 0], americas: [NYC, 7, 0] };
 const clockIn = (ms, tz) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
 function recvOf(s) {
   const w = s.wave || 'asia', a = w === 'asia' ? SEND_AT.asia[s.lang === 'en' ? 'en' : 'zh'] : SEND_AT[w];
@@ -919,11 +919,11 @@ function recvOf(s) {
 }
 // 每天收到的內容：從今天往回到加入那天（最多 30 天）。寄出＝我們的寄送明細（2026-11-21 起）或有個人版；
 // 送達＝Brevo 的紀錄（用 Gmail 寄的、只用 LINE 的看不到送達）；「看內容」＝他那天的個人版（只留 60 天）
-// 寄送時段：亞洲＝routine 推上來就寄（台北 08:10 左右）；歐洲、美洲＝當地早上 7 點（Apps Script waveTick 每小時檢查）
-const WAVE_NAME = { asia: '亞洲', europe: '歐洲', americas: '美洲' }, WAVE_TZ = { europe: 'Europe/London', americas: 'America/New_York' };
+// 寄送時段：亞洲＝routine 推上來就寄（台北 08:10 左右）；歐洲＝倫敦早上 8 點、美洲＝紐約早上 7 點（Apps Script waveTick 每小時檢查）
+const WAVE_NAME = { asia: '亞洲', europe: '歐洲', americas: '美洲' }, WAVE_TZ = { europe: 'Europe/London', americas: 'America/New_York' }, WAVE_HOUR = { europe: 8, americas: 7 };
 function waveTaipei(w) {
-  // 當地今天 07:00 換成台北幾點
-  return WAVE_TZ[w] ? hourTaipei(WAVE_TZ[w], 7) : '';
+  // 當地今天的寄出時間換成台北幾點
+  return WAVE_TZ[w] ? hourTaipei(WAVE_TZ[w], WAVE_HOUR[w]) : '';
 }
 function hourTaipei(tz, hour) {
   // 某時區今天的整點換成台北幾點
@@ -931,7 +931,7 @@ function hourTaipei(tz, hour) {
   const h = Math.round(hour + (off('Asia/Taipei') - off(tz)) / 36e5);
   return String(((h % 24) + 24) % 24).padStart(2, '0') + ':00';
 }
-const waveLabel = w => w === 'europe' || w === 'americas' ? WAVE_NAME[w] + '（當地早上 7 點，台北約 ' + waveTaipei(w) + '）' : '亞洲（台北早上，出刊就寄）';
+const waveLabel = w => w === 'europe' || w === 'americas' ? WAVE_NAME[w] + '（當地早上 ' + WAVE_HOUR[w] + ' 點，台北約 ' + waveTaipei(w) + '）' : '亞洲（台北早上，出刊就寄）';
 const waveWhen = w => w === 'europe' || w === 'americas' ? '還沒寄・' + WAVE_NAME[w] + '時段，台北約 ' + waveTaipei(w) + ' 寄' : '還沒寄';
 function deliveryCard(s, d) {
   const by = {}; (d.deliveries || []).forEach(x => by[x.date] = x);

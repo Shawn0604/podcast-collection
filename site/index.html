@@ -1041,9 +1041,9 @@ const captureHTML = (id, label) => '<div class="capture dglass" id="cap' + id + 
 function schedHTML(cls) {
   return '<dl class="sched ' + (cls || '') + '">'
     + L('<dt>出刊頻率</dt><dd>每天一期：週一至週六為日報，週日為一週回顧</dd>'
-      + '<dt>送達時間</dt><dd>當地早上：亞洲為台北時間上午 9 點前，歐洲、美洲為上午 7 點左右</dd>',
+      + '<dt>送達時間</dt><dd>當地早上：亞洲為台北時間上午 9 點前，歐洲為倫敦時間上午 8 點左右，美洲為紐約時間上午 7 點左右</dd>',
       '<dt>How often</dt><dd>Every day: a daily issue Monday to Saturday, a week in review on Sunday</dd>'
-      + '<dt>When</dt><dd>Your morning: by 9:30 AM Taipei time in Asia, around 7 AM in Europe and the Americas</dd>')
+      + '<dt>When</dt><dd>Your morning: by 9:30 AM Taipei time in Asia, around 8 AM London time in Europe, around 7 AM New York time in the Americas</dd>')
     + '</dl>';
 }
 
@@ -1091,13 +1091,13 @@ async function renderHome() {
       + '<div class="steps">'
       + '<div class="glass step"><div class="ic">' + ICON.mail + '</div><span class="n">01</span><b>訂閱</b><span>輸入 Email 並至信箱確認，或加入「早上五分鐘」LINE 好友，無需設定密碼</span></div>'
       + '<div class="glass step"><div class="ic">' + ICON.check + '</div><span class="n">02</span><b>選擇內容（可略過）</b><span>完成訂閱後會開啟設定頁：「每日精選」預設全選，可增減區塊，或追蹤 ' + nFollow + ' 個節目、頻道、球隊與主題，之後隨時可以修改</span></div>'
-      + '<div class="glass step"><div class="ic">' + ICON.clock + '</div><span class="n">03</span><b>隔天早上開始接收</b><span>依你所在地區在當地早上送達：亞洲為台北時間上午 9 點前，歐洲、美洲為當地上午 7 點左右；週日為一週回顧</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.clock + '</div><span class="n">03</span><b>隔天早上開始接收</b><span>依你所在地區在當地早上送達：亞洲為台北時間上午 9 點前，歐洲為當地上午 8 點左右，美洲為當地上午 7 點左右；週日為一週回顧</span></div>'
       + '</div></section>',
       '<section id="how"><div class="sec-h"><h2>How it works</h2><p>No app, no password.</p></div>'
       + '<div class="steps">'
       + '<div class="glass step"><div class="ic">' + ICON.mail + '</div><span class="n">01</span><b>Subscribe</b><span>Enter your email and click the link in the confirmation email.</span></div>'
       + '<div class="glass step"><div class="ic">' + ICON.check + '</div><span class="n">02</span><b>Pick what you want (optional)</b><span>Your settings page opens right after: all daily picks are on, and you can drop sections or follow ' + nFollow + ' shows, channels, teams and topics. Change it any time.</span></div>'
-      + '<div class="glass step"><div class="ic">' + ICON.clock + '</div><span class="n">03</span><b>Read it every morning</b><span>Timed to your region: around 7 AM in Europe and the Americas, by 9:30 AM in Asia. You can change it in your settings.</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.clock + '</div><span class="n">03</span><b>Read it every morning</b><span>Timed to your region: around 8 AM in Europe, around 7 AM in the Americas, by 9:30 AM in Asia. You can change it in your settings.</span></div>'
       + '</div></section>')
 
     + '<section id="pick"><div class="sec-h"><h2>' + L('內容項目', 'What is on the menu') + '</h2><p>'
@@ -1112,7 +1112,7 @@ async function renderHome() {
     + (EN
       ? faq('Is it free?', 'Yes. There is no paid version and no ads.')
         + faq('Is this a translation?', 'Yes. FiveMinute Daily is the English edition of 早上五分鐘, a Chinese-language briefing for readers in Taiwan. Each issue has the same stories and links; Taiwan-specific terms get a short explanation, and Chinese-language sources are marked "(in Chinese)".')
-        + faq('When does it arrive?', 'Every morning, timed to your region: around 7 AM London time for Europe, around 7 AM New York time for the Americas, and by 9:30 AM Taipei time for Asia and Oceania. Sunday is a week in review. You can change it in your settings.')
+        + faq('When does it arrive?', 'Every morning, timed to your region: around 8 AM London time for Europe, around 7 AM New York time for the Americas, and by 9:30 AM Taipei time for Asia and Oceania. Sunday is a week in review. You can change it in your settings.')
         + faq('Can I choose what I get?', 'Yes. After subscribing, your settings page lets you turn sections on or off and follow shows, channels and teams. The link at the bottom of every email takes you back there.')
         + faq('Why are some podcasts and YouTube channels in Chinese?', 'The menu is shared with the Chinese edition. Chinese-language shows are marked; tick only the ones you want.')
         + faq('Who writes it?', 'An AI (Anthropic\'s Claude) reads a fixed list of news sources, official data and podcasts every morning and writes the summaries under strict rules: plain language, a source for every number, no filler. Check the original for anything important.')
@@ -1120,7 +1120,7 @@ async function renderHome() {
         + faq('How do I unsubscribe?', 'Every email has an unsubscribe link at the bottom. On LINE, send "stop" or block the account. On Telegram, just leave the channel.')
         + faq('Email, LINE or Telegram?', 'Email and LINE follow your own picks (LINE sends the 3 things to know and a link to your full issue). Telegram is one channel where everyone gets the same daily picks.')
       : faq('需要付費嗎？', '完全免費，沒有付費方案')
-        + faq('多久寄送一次？', '每天早上寄送一期，依你所在地區送達：亞洲為台北時間上午 9 點前，歐洲、美洲為當地上午 7 點左右，可在設定頁調整；週日為一週回顧')
+        + faq('多久寄送一次？', '每天早上寄送一期，依你所在地區送達：亞洲為台北時間上午 9 點前，歐洲為當地上午 8 點左右，美洲為當地上午 7 點左右，可在設定頁調整；週日為一週回顧')
         + faq('內容來源是什麼？', '新聞報導、政府與央行公布的數據，以及你追蹤的 Podcast 與 YouTube 頻道；每則皆附原文連結')
         + faq('可以只收台股嗎？', '可以，訂閱後在設定頁關閉其他區塊即可，隨時可再開啟')
         + faq('訂閱後如何修改內容？', '點右上角「登入」：LINE 訂閱者請將畫面上的 6 位數號碼傳給「早上五分鐘」LINE 官方帳號，Email 訂閱者請輸入 Email 並點擊信中連結；登入一次後網站就會記住你，也可以直接點信件最下方的「修改訂閱設定」或 LINE 選單中的「我的設定」')
@@ -1264,9 +1264,9 @@ async function renderManage(st) {
   const un = document.getElementById('unsub');
   if (un) un.onclick = () => { if (confirm(L('確定要取消訂閱嗎？', 'Unsubscribe from FiveMinute Daily?'))) run({ api: 'unsubscribe', token: st.token }, un, document.getElementById('msg')); };
 }
-// 寄送時段：亞洲（台北上午）、歐洲（倫敦上午 7 點）、美洲（紐約上午 7 點），各自換算成讀者自己的時間。
+// 寄送時段：亞洲（台北上午）、歐洲（倫敦上午 8 點）、美洲（紐約上午 7 點），各自換算成讀者自己的時間。
 // 還沒設定過、但偵測到的時區在別的時段（例如住美國的舊讀者）：先幫他選好，上方說明按「儲存」才生效
-const WAVE_AT = { asia: ['Asia/Taipei', 9, 0], europe: ['Europe/London', 7, 0], americas: ['America/New_York', 7, 0] };
+const WAVE_AT = { asia: ['Asia/Taipei', 9, 0], europe: ['Europe/London', 8, 0], americas: ['America/New_York', 7, 0] };
 function localTime(w) {
   const [zone, h, m] = WAVE_AT[w];
   if (EN && w === 'asia') return localTimeAt(zone, 9, 30);
@@ -1285,7 +1285,7 @@ function waveCard(st) {
   const cur = st.wave || 'asia', guess = waveOf(MY_TZ);
   const want = !st.tz && cur === 'asia' && MY_TZ && guess !== 'asia' ? guess : cur;
   const name = { asia: L('亞洲・大洋洲', 'Asia & Oceania'), europe: L('歐洲・非洲', 'Europe & Africa'), americas: L('美洲', 'The Americas') };
-  const at = { asia: L('台北時間上午 9 點前', 'By 9:30 AM Taipei time'), europe: L('倫敦時間上午 7 點左右', 'Around 7 AM London time'), americas: L('紐約時間上午 7 點左右', 'Around 7 AM New York time') };
+  const at = { asia: L('台北時間上午 9 點前', 'By 9:30 AM Taipei time'), europe: L('倫敦時間上午 8 點左右', 'Around 8 AM London time'), americas: L('紐約時間上午 7 點左右', 'Around 7 AM New York time') };
   const opt = w => { const lt = localTime(w); return '<label class="opt' + (want === w ? ' on' : '') + '"><div><b>' + name[w] + '</b><span>' + at[w] + (lt && MY_TZ ? L('（你的時間約', ' (about ') + lt + L('）', ' your time)') : '') + '</span></div><input type="radio" class="sw" name="wave" value="' + w + '"' + (want === w ? ' checked' : '') + '></label>'; };
   return '<div class="glass picker rise d2" style="margin-top:16px;padding:22px"><h3 style="margin:0 0 6px;font-size:19px">' + L('寄送時段', 'Delivery time') + '</h3>'
     + '<p class="muted" style="margin:0 0 14px">' + (want !== cur ? L('依你目前的時區，建議改為下方選取的時段，按上方「儲存」後生效', 'Based on your time zone we suggest the option selected below; press "Save" above to apply it')
@@ -1525,6 +1525,14 @@ async function showMine(d, v) {
   if (pdf) pdf.textContent = L('下載 PDF（每日精選）', 'Download PDF (daily picks)');
 }
 
+// 英文地區版的切換：Asia · Europe · Americas，目前這一版粗體（只有一版時不顯示）
+function regionBar(nav) {
+  if (!EN || !nav || !nav.regions) return '';
+  const names = { asia: 'Asia', europe: 'Europe', americas: 'Americas' }, rs = ['asia', 'europe', 'americas'].filter(r => nav.regions[r]);
+  if (rs.length < 2) return '';
+  return '<p class="muted region-bar" style="margin:0 6px 10px;font-size:14px">Edition: '
+    + rs.map(r => r === nav.region ? '<b>' + names[r] + '</b>' : '<a href="' + esc(nav.regions[r]) + '?r=1">' + names[r] + '</a>').join(' · ') + '</p>';
+}
 function renderIssue(title, html, nav) {
   // 部署時算好的搜尋用標題（tool/build_site.js seoTitle）；沒有就用信件主旨
   document.title = (nav && nav.seoTitle) || title + L('｜早上五分鐘', ' | FiveMinute Daily');
@@ -1535,6 +1543,7 @@ function renderIssue(title, html, nav) {
   view.innerHTML = '<div class="narrow" style="padding-top:28px"><div class="glass reader rise"><div class="reader-bar"><a class="btn ghost small" href="' + U.archive + '">' + L('← 往期內容', '← Past issues') + '</a>'
     + '<span class="row" style="gap:8px;margin:0">' + (nav && nav.pdf ? '<a class="btn ghost small" href="' + esc(nav.pdf) + '" download>' + L('下載 PDF', 'Download PDF') + '</a>' : '')
     + '<button class="btn ghost small" id="share">' + L('分享本期', 'Share') + '</button></span></div>'
+    + regionBar(nav)
     + '<div class="paper">' + html + '</div></div>'
     + pager
     + ctaHTML(L('每天早上收到最新一期', 'Get it every morning'), L('每天早上送達，完全免費', 'Free, in your inbox every morning.')) + '</div>' + FOOT;
@@ -1686,10 +1695,17 @@ function renderNotFound() {
 (async function route() {
   const pth = location.pathname.replace(/\/+$/, '');
   // LINE「看我的全文」、信的「在網頁上看」：/issues/日期/?v=閱讀碼 → 這個人的版本（和他的 Email 一樣）；找不到就顯示共用版
-  const pd = (pth.match(/^(?:\/en)?\/issues\/(\d{4}-\d{2}-\d{2})$/) || [])[1];
+  const pd = (pth.match(/^(?:\/en)?\/issues\/(\d{4}-\d{2}-\d{2})(?:\/(?:asia|europe|americas))?$/) || [])[1];
   const myV = /^[0-9a-f]{16}$/.test(q.get('v') || '') ? q.get('v') : (ME.prof() && ME.prof().v) || '';
   if (pd && myV) return showMine(pd, myV);
   if (q.get('issue') && ME.prof() && ME.prof().v) return showMine(q.get('issue'), ME.prof().v);
+  // 英文地區版（使用者 2026-11-25）：/en/issues/日期/ 依瀏覽者的時區轉到他那一區的版本；抓不到時區或那一區還沒有，就留在預設版（美洲版）。
+  // 從頁面上的切換點過來的（?r=1）不轉，尊重讀者自己選的
+  const ri = window.__ISSUE;
+  if (EN && ri && ri.home && ri.regions && MY_TZ && !q.has('r')) {
+    const want = waveOf(MY_TZ);
+    if (want !== ri.region && ri.regions[want]) { location.replace(ri.regions[want] + location.hash); return; }
+  }
   if (window.__ISSUE) return renderIssue(window.__ISSUE.title, window.__ISSUE.html, window.__ISSUE);
   if (window.__PAGE) { refreshMe(); return renderPage(window.__PAGE); }
   // 不存在的網址：Cloudflare Pages 會送出 404.html（tool/build_site.js 做的，狀態碼 404），這裡顯示「找不到頁面」。

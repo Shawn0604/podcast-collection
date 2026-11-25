@@ -16,9 +16,11 @@ const SHEET = '訂閱者';
 // tz：網站偵測到的時區（IANA，例如 America/New_York）；wave：寄送時段 asia（空白，台北上午）／europe／americas
 const COLS = ['email', 'sections', 'token', 'status', 'created', 'updated', 'last_sent', 'ref', 'referred_by', 'line', 'line_name', 'line_pic', 'lang', 'tz', 'wave', 'source'];
 // ===== 寄送時段：讀者在哪裡，就在他當地的早上收到 =====
-// asia：routine 推上來就寄（台北上午 9 點前，英文版 9:30 前後）；europe：倫敦上午 7 點；americas：紐約上午 7 點（夏令時間自動調整）
+// asia：routine 推上來就寄（台北上午 9 點前，英文版 9:30 前後）；europe：倫敦上午 8 點；americas：紐約上午 7 點（夏令時間自動調整）
+// 歐洲 2026-11-25 從 7 點改 8 點：英文歐洲版要等亞洲收盤才寫（台北 13:45 起），倫敦 7 點＝台北 15:00 太趕
 const WAVES = ['asia', 'europe', 'americas'];
 const WAVE_AT = { europe: 'Europe/London', americas: 'America/New_York' };
+const WAVE_FROM = { europe: 8, americas: 7 }; // 當地幾點開始寄（waveTick 每小時檢查，到 10 點都還沒寄就補）
 // 英文短影音的發文時段（紐約當地 8–11 點；觸發器每小時一次，通常 8 點多就發）。台北約 21:00，美國夏令時間 20:00
 const SHORT_EN_AT = { tz: 'America/New_York', from: 8, to: 11 };
 const cleanTz = tz => /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(String(tz || '')) ? String(tz) : '';
@@ -112,8 +114,8 @@ const MSG = {
 const M = lang => MSG[langOf(lang)];
 // 各時段的送達時間（歡迎信、設定頁用）
 const WHEN = {
-  zh: { asia: '台北時間上午 9 點前', europe: '歐洲當地上午 7 點左右（倫敦時間）', americas: '美洲當地上午 7 點左右（紐約時間）' },
-  en: { asia: 'by about 9:30 AM Taipei time', europe: 'around 7 AM London time', americas: 'around 7 AM New York time' },
+  zh: { asia: '台北時間上午 9 點前', europe: '歐洲當地上午 8 點左右（倫敦時間）', americas: '美洲當地上午 7 點左右（紐約時間）' },
+  en: { asia: 'by about 9:30 AM Taipei time', europe: 'around 8 AM London time', americas: 'around 7 AM New York time' },
 };
 
 // ===== 第一次設定：在編輯器選 setup 執行一次 =====
@@ -526,12 +528,21 @@ function frameable(out) {
 const FIRST_ISSUE = '2026-11-07';
 
 // 讀某一期的 sections.json（快取 6 小時；找不到回 null）
-function issueJson(d, lang) {
-  const en = langOf(lang) === 'en';
-  const cache = CacheService.getScriptCache(), key = 'issue_' + d + (en ? '_en' : '');
+// 英文：先找讀者那一區的地區版（en-asia／en-europe／en-americas，使用者 2026-11-25），再找舊的 en/，最後美洲版
+function issueJson(d, lang, wave) {
+  if (langOf(lang) !== 'en') return issueFile(d, '');
+  const subs = ['en-' + (WAVES.indexOf(wave) >= 0 ? wave : 'asia'), 'en', 'en-americas'].filter((x, i, a) => a.indexOf(x) === i);
+  for (const sub of subs) {
+    const j = issueFile(d, sub);
+    if (j) { j.region = sub.indexOf('en-') === 0 ? sub.slice(3) : ''; return j; }
+  }
+  return null;
+}
+function issueFile(d, sub) {
+  const cache = CacheService.getScriptCache(), key = 'issue_' + d + (sub ? '_' + sub : '');
   const hit = cache.get(key);
   if (hit) return hit === 'none' ? null : JSON.parse(hit);
-  const res = gh('issues/' + d + (en ? '/en' : '') + '/sections.json');
+  const res = gh('issues/' + d + (sub ? '/' + sub : '') + '/sections.json');
   const body = res.getResponseCode() === 200 ? res.getContentText('UTF-8') : 'none';
   // 今天的還沒推上來時只記 10 分鐘，過去沒出刊的日子記 6 小時
   if (body.length < 90000) cache.put(key, body, body === 'none' && d >= today() ? 600 : 21600);
@@ -617,7 +628,7 @@ function sendWelcome(r) {
   for (let i = 0; i < 8 && !j; i++) {
     const d = Utilities.formatDate(new Date(Date.now() - i * 24 * 3600e3), TZ, 'yyyy-MM-dd');
     if (d < FIRST_ISSUE) break;
-    j = issueJson(d, lang);
+    j = issueJson(d, lang, waveOfRow(r));
   }
   if (!j) return mail(r.email, T.welcomeSubj, note(T.welcomeNoIssue.replace('{when}', WHEN[lang][waveOfRow(r)]), T.manageBtn, manageUrl(r.token, lang), lang), lang);
   const m = assemble(j, r.keys, r.token, { intro: esc(T.welcome.replace('{when}', WHEN[lang][waveOfRow(r)])), lang });
@@ -1075,7 +1086,7 @@ function notifyAdmin(r, kind, how) {
     const name = isLineOnly(r) ? (String(r.line_name || '') || 'LINE 讀者') : String(r.email);
     const head = { new: '新訂閱', back: '回來訂閱', email: 'LINE 讀者加了 Email', left: '取消訂閱' }[kind] || '新訂閱';
     const w = waveOfRow(r);
-    const at = { asia: '亞洲（台北早上，出刊就寄）', europe: '歐洲（倫敦早上 7 點）', americas: '美洲（紐約早上 7 點）' }[w];
+    const at = { asia: '亞洲（台北早上，出刊就寄）', europe: '歐洲（倫敦早上 8 點）', americas: '美洲（紐約早上 7 點）' }[w];
     const base = [['讀者', name], ['方式', how], ['管道', { email: 'Email', line: 'LINE', both: 'Email＋LINE' }[channelOf(r)]],
       ['語言', langOf(r.lang) === 'en' ? 'English' : '中文'], ['所在地（時區）', String(r.tz || '') || '沒有偵測到']];
     const lines = base.concat(kind === 'left'
@@ -1302,7 +1313,8 @@ function apiSent(p) {
 }
 
 // ===== 分時段寄送：歐洲、美洲 =====
-// 每小時跑一次 waveTick：倫敦、紐約當地 7–10 點之間，今天的那一波還沒觸發，就請網站（functions/mail/wave.js）觸發寄信 Action。
+// 每小時跑一次 waveTick：倫敦 8–10 點、紐約 7–10 點之間，今天的那一波還沒觸發，就請網站（functions/mail/wave.js）觸發寄信 Action。
+// 美洲那一波沒有讀者也照樣觸發：Telegram 英文頻道在那一次貼英文美洲版（使用者 2026-11-25）。
 // 同一個觸發器也管英文短影音：紐約當地 SHORT_EN_AT 的時段，今天還沒觸發就請網站觸發 short.yml 發英文影片（使用者 2026-11-23：同帳號，中文早上、英文晚一點）。
 // 為什麼不用 GitHub 排程：GitHub 的排程常晚 3 小時；Apps Script 的觸發器準時。亞洲那一波照舊：routine 推上來就寄。
 // 觸發器由部署的 Action 呼叫 ensureTriggers 建立（.github/workflows/apps-script.yml），不用手動。
@@ -1320,11 +1332,11 @@ function waveTick() {
   let all = null;
   Object.keys(WAVE_AT).forEach(w => {
     const h = Number(Utilities.formatDate(new Date(), WAVE_AT[w], 'H'));
-    if (h < 7 || h > 10) return;
+    if (h < WAVE_FROM[w] || h > 10) return;
     const k = 'wave_' + w + '_' + d;
     if (P.getProperty(k)) return;
     all = all || rows();
-    if (!all.some(r => r.status === 'active' && waveOfRow(r) === w)) { P.setProperty(k, 'none'); return; }
+    if (w !== 'americas' && !all.some(r => r.status === 'active' && waveOfRow(r) === w)) { P.setProperty(k, 'none'); return; }
     const res = UrlFetchApp.fetch(PUBLIC_URL + '/mail/wave', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, wave: w, date: d }), muteHttpExceptions: true });
     if (res.getResponseCode() === 200) P.setProperty(k, new Date().toISOString());
     else console.error('觸發 ' + w + ' 寄信失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
@@ -1464,7 +1476,7 @@ function assemble(j, keys, token, opts) {
   const picked = SECTIONS.filter(s => keys.indexOf(s.key) >= 0 && S[s.key] && S[s.key].html);
   const items = picked.reduce((n, s) => n + (S[s.key].html.match(/<a\s[^>]*font-size:16px[^>]*>/g) || []).length, 0);
   const minutes = Math.max(2, Math.ceil(items / 3));
-  const issueUrl = en ? webUrl() + '/en/issues/' + j.date + '/' : webUrl() + '?issue=' + j.date;
+  const issueUrl = en ? webUrl() + '/en/issues/' + j.date + '/' + (WAVES.indexOf(j.region) >= 0 ? j.region + '/' : '') : webUrl() + '?issue=' + j.date;
   const url = token ? manageUrl(token, lang) : '';
   const blue = 'color:' + RED + ';text-decoration:underline';
   const secName = s => S[s.key].title || (en ? SECTION_EN[s.key] : '') || s.label;

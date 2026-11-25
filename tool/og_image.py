@@ -123,8 +123,9 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'issues', '*', 'sections.json'))):
     with open(f, encoding='utf8') as fh:
         make(date, json.load(fh).get('subject', date))
     n += 1
-    ef = os.path.join(os.path.dirname(f), 'en', 'sections.json')
-    if os.path.exists(ef):
+    # 英文分享圖用預設版（美洲版 → 舊的 en → 歐洲 → 亞洲，和 tool/en_edition.js 一樣）
+    ef = next((p for p in (os.path.join(os.path.dirname(f), s, 'sections.json') for s in ('en-americas', 'en', 'en-europe', 'en-asia')) if os.path.exists(p)), '')
+    if ef:
         with open(ef, encoding='utf8') as fh:
             make(date, json.load(fh).get('subject', date), en=True)
         n += 1

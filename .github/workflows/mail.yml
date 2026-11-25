@@ -17,7 +17,8 @@ on:
     branches: [main]
     paths:
       - issues/*/sections.json
-      - issues/*/en/sections.json   # 英文版推上來：寄給英文讀者、貼 Telegram（中文讀者已寄過不會重複）
+      - issues/*/en/sections.json   # 舊的單一英文版推上來：寄給亞洲時段的英文讀者、貼 Telegram（中文讀者已寄過不會重複）
+      - issues/*/en-asia/sections.json   # 英文亞洲版推上來：寄給亞洲時段的英文讀者（歐洲、美洲版由當地早上的 waveTick 寄）
   schedule:
     - cron: '30 1 * * *'   # 台北 09:30，備援
   workflow_dispatch:
@@ -32,10 +33,15 @@ on:
         required: false
         default: ''
       lang:
-        description: 'test 模式寄哪個語言：zh＝中文、en＝英文版（要有 en/sections.json）'
+        description: 'test 模式寄哪個語言：zh＝中文、en＝英文版（地區版 en-<地區>/ 或舊的 en/）'
         type: choice
         options: [zh, en]
         default: zh
+      region:
+        description: 'test 模式寄英文版時，寄哪個地區版（沒有地區版就寄 en/）'
+        type: choice
+        options: [americas, europe, asia]
+        default: americas
       wave:
         description: 'live 模式寄哪個時段的讀者：asia（台北上午）、europe、americas'
         type: choice
@@ -71,6 +77,7 @@ jobs:
           MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'live' }}
           ISSUE: ${{ inputs.issue }}
           TEST_LANG: ${{ inputs.lang }}
+          TEST_REGION: ${{ inputs.region }}
           WAVE: ${{ inputs.wave || 'asia' }}
           ONLY: ${{ inputs.only }}
           SCHEDULED: ${{ github.event_name == 'schedule' && '1' || '' }}

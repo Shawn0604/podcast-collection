@@ -12,6 +12,8 @@ on:
       - issues/*/sections.json
       - issues/*/en/sections.json
       - issues/*/en/summary.json
+      - issues/*/en-*/sections.json
+      - issues/*/en-*/summary.json
       - tool/build_site.js
       - tool/seo_pages.js
       - tool/social_card.js

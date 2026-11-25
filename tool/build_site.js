@@ -12,6 +12,7 @@ const path = require('path');
 const { assemble, KEYS } = require('./send_mail');
 const { webIssue, WEB_CLASSES } = require('./pdf_layout');
 const buildSeoPages = require('./seo_pages');
+const EN_ED = require('./en_edition');
 // 單期網頁的內容：和 PDF 同一套版面（今日主題、3 件事、市場數字、每則的來源標示）。做不出來就退回 Email 的版面
 const issueHtml = (d, j, s, lang) => {
   try {
@@ -62,7 +63,9 @@ const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oc
 const bareTitle = t => String(t).replace(/^(本週精選\s*)?\d+\/\d+｜/, '').replace(/^(Week in review|[A-Z][a-z]{2} \d{1,2})\s*\|\s*/, '');
 const seoTitle = (it, en) => {
   const [y, m, d] = it.date.split('-').map(Number), week = new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 0;
-  return en ? (week ? 'Taiwan Markets Week in Review, ' : 'Taiwan Market Brief, ') + MON3[m - 1] + ' ' + d + ', ' + y + ': ' + bareTitle(it.title) + ' | FiveMinute Daily'
+  // 英文地區版依地區（使用者 2026-11-25）；舊的單一英文版照舊是 Taiwan
+  const place = { asia: 'Asia', europe: 'Europe', americas: 'US' }[it.region] || 'Taiwan';
+  return en ? (week ? place + ' Markets Week in Review, ' : place + ' Market Brief, ') + MON3[m - 1] + ' ' + d + ', ' + y + ': ' + bareTitle(it.title) + ' | FiveMinute Daily'
     : y + '/' + m + '/' + d + ' ' + (week ? '一週財經回顧' : '台股財經早報') + '：' + bareTitle(it.title) + '｜早上五分鐘';
 };
 issues.forEach((it, i) => {
@@ -71,7 +74,7 @@ issues.forEach((it, i) => {
   const near = x => x ? { date: x.date, title: x.title } : null;
   const pdf = fs.existsSync(path.join(OUT, 'issues', d, 'fiveminute-' + d + '.pdf')) ? '/issues/' + d + '/fiveminute-' + d + '.pdf' : '';
   // en：這一期有英文版（右上角的語言切換直接連到那一期的英文版）
-  const hasEn = fs.existsSync(path.join(dir, d, 'en', 'sections.json'));
+  const hasEn = !!EN_ED.defaultSub(path.join(dir, d));
   const data = { date: d, title: it.title, seoTitle: seoTitle(it), html, newer: near(issues[i - 1]), older: near(issues[i + 1]), pdf, en: hasEn };
   const og = fs.existsSync(path.join(OUT, 'issues', d, 'og.png')) ? url + 'og.png' : SITE + '/icons/social-green-1024.png';
 
@@ -131,12 +134,19 @@ const pageBody = (p, o) => {
   if (!p.includes('window.__PAGE') || !p.includes('id="pg"')) throw new Error('index.html 的版型變了，build_site.js 放不進一般頁面');
   return p;
 };
-const enIssues = issues.filter(x => fs.existsSync(path.join(dir, x.date, 'en', 'sections.json'))).map(x => {
-  const j = JSON.parse(fs.readFileSync(path.join(dir, x.date, 'en', 'sections.json'), 'utf8'));
-  const sf = path.join(dir, x.date, 'en', 'summary.json');
+// 英文版：預設版（美洲版，沒有就舊的 en/、歐洲、亞洲版，見 tool/en_edition.js）放 /en/issues/日期/；
+// 每個地區版另外放 /en/issues/日期/<地區>/，頁面帶 regions（各地區版的網址），index.html 依瀏覽者的時區轉到他那一區
+const enRead = (d, sub) => {
+  const j = JSON.parse(fs.readFileSync(path.join(dir, d, sub, 'sections.json'), 'utf8'));
+  const sf = path.join(dir, d, sub, 'summary.json');
   const s = fs.existsSync(sf) ? JSON.parse(fs.readFileSync(sf, 'utf8')) : {};
-  const title = String(j.subject || x.date).replace(/^📬\s*/, '');
-  return { date: x.date, j, s, title, desc: s.headline || (s.takeaways || []).join(' ') || title };
+  const title = String(j.subject || d).replace(/^📬\s*/, '');
+  return { j, s, title, desc: s.headline || (s.takeaways || []).join(' ') || title };
+};
+const enIssues = issues.filter(x => EN_ED.defaultSub(path.join(dir, x.date))).map(x => {
+  const sub = EN_ED.defaultSub(path.join(dir, x.date));
+  const regions = EN_ED.regionsOf(path.join(dir, x.date));
+  return Object.assign({ date: x.date, sub, region: sub.indexOf('en-') === 0 ? sub.slice(3) : '', regions }, enRead(x.date, sub));
 });
 const enPage = (o) => {
   let p = enTpl;
@@ -172,11 +182,23 @@ enIssues.forEach((it, i) => {
     datePublished: d + 'T09:20:00+08:00',
     author: { '@type': 'Organization', name: 'FiveMinute Daily', url: SITE + '/en/' },
     publisher: { '@type': 'Organization', name: 'FiveMinute Daily', logo: { '@type': 'ImageObject', url: SITE + '/icons/android-chrome-512.png' } } };
-  const data = { date: d, title: it.title, seoTitle: seoTitle(it, true), html, newer: near(enIssues[i - 1]), older: near(enIssues[i + 1]), pdf, zh: true };
+  const regions = {};
+  for (const r of it.regions) regions[r] = EN_ED.regionPath(d, r);
+  const data = { date: d, title: it.title, seoTitle: seoTitle(it, true), html, newer: near(enIssues[i - 1]), older: near(enIssues[i + 1]), pdf, zh: true,
+    regions: it.regions.length ? regions : null, region: it.region, home: true };
   fs.mkdirSync(path.join(OUT, 'en', 'issues', d), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'en', 'issues', d, 'index.html'),
     enPage({ title: seoTitle(it, true), ogTitle: it.title, desc: it.desc, url, zhUrl: SITE + '/issues/' + d + '/', og, ld, html, data }));
   fs.writeFileSync(path.join(OUT, 'en', 'issues', d, 'issue.json'), JSON.stringify({ date: d, title: it.title }));
+  // 地區版：每一版自己的網頁 /en/issues/日期/<地區>/（信裡「Read on the web」連這裡）
+  for (const r of it.regions) {
+    const e = Object.assign({ date: d, region: r }, enRead(d, 'en-' + r)), ru = SITE + EN_ED.regionPath(d, r);
+    const rld = Object.assign({}, ld, { headline: e.title, description: e.desc, url: ru, mainEntityOfPage: ru });
+    const rdata = Object.assign({}, data, { title: e.title, seoTitle: seoTitle(e, true), html: issueHtml(d, e.j, e.s, 'en'), region: r, home: false });
+    fs.mkdirSync(path.join(OUT, 'en', 'issues', d, r), { recursive: true });
+    fs.writeFileSync(path.join(OUT, 'en', 'issues', d, r, 'index.html'),
+      enPage({ title: seoTitle(e, true), ogTitle: e.title, desc: e.desc, url: ru, zhUrl: SITE + '/issues/' + d + '/', og, ld: rld, html: rdata.html, data: rdata }));
+  }
 });
 
 const latest = issues.find(x => x.s.date);

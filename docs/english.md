@@ -1,6 +1,30 @@
 # 英文版（FiveMinute Daily）
 
-給國外讀者的英文版。**是同一期的翻譯，不是另外挑新聞**：則數、連結和中文版一模一樣，不另外花錢（同一個 routine 接著翻）。
+給國外讀者的英文版。
+
+## 地區版（使用者 2026-11-25 決定；程式已支援，routine 還沒切換）
+
+英文版分三個地區版，各自以當地為主，全球大事各版共用；不再是中文版的翻譯。中文版不變。
+
+| | 亞洲版 | 歐洲版 | 美洲版 |
+|---|---|---|---|
+| 資料夾 | `issues/DATE/en-asia/` | `issues/DATE/en-europe/` | `issues/DATE/en-americas/` |
+| 內容 | 亞洲經濟、台日韓中股市、半導體 | 歐洲央行、英國央行、歐洲股市與公司 | Fed、美國經濟數據、美股與公司 |
+| 寫好（台北） | 09:20 前 | 冬令 15:50、夏令 14:50 前 | 冬令 19:50、夏令 18:50 前 |
+| 寄出 | 推上就寄（亞洲時段） | 倫敦 08:00（waveTick） | 紐約 07:00（waveTick） |
+| 網頁 | `/en/issues/DATE/asia/` | `/en/issues/DATE/europe/` | `/en/issues/DATE/americas/` |
+
+- 每個資料夾有 sections.json、summary.json、sources.json，格式和中文版一樣；區塊 key 也一樣（讀者的勾選照舊），標題各版自己寫。
+- 推送前跑 `node tool/check_digest_en.js issues/DATE --region <地區>`（寫法規則見 [quality.md](quality.md) 第 43 條）。市場表用 `node tool/markets_world.js --region <地區>`。
+- 寄信（`tool/send_mail.js`）：每個時段的英文讀者收自己地區那一版；那一版還沒推上來就依序改用其他英文版（`enCandidates`：自己地區 → 舊的 en/ → 其他地區），照寄並寫進通知。
+- 網站（`tool/build_site.js`、`tool/en_edition.js`）：`/en/issues/DATE/` 放預設版（美洲 → en → 歐洲 → 亞洲），並依瀏覽者的時區轉到他那一區（抓不到時區就留在美洲版）；頁面上有 Asia · Europe · Americas 切換（帶 `?r=1` 不再自動轉）。英文 PDF、分享圖用預設版。
+- Telegram 英文頻道貼美洲版，在美洲時段那次寄信時貼（Apps Script 的 waveTick 美洲那一波沒有讀者也照樣觸發）。
+- 歡迎信（Apps Script `issueJson`）：英文讀者附他那一區最近一期，沒有就舊的 en/，再沒有就美洲版。
+- 寫稿規則草稿在 handoff 資料夾（英文國際版樣稿_2026-11-25/寫稿規則草稿.md），樣稿確認後才改 `routine/prompt.txt` 第 6.5 節。
+
+## 舊的單一英文版（還沒有地區版的日子）
+
+**是同一期的翻譯，不是另外挑新聞**：則數、連結和中文版一模一樣，不另外花錢（同一個 routine 接著翻）。
 
 ## 每天怎麼產生
 
@@ -35,7 +59,7 @@
 
 ## 測試
 
-- 寄英文測試信給 ADMIN：Actions → mail → Run workflow，mode `test`、lang `en`（那一期要有 `en/sections.json`）。
+- 寄英文測試信給 ADMIN：Actions → mail → Run workflow，mode `test`、lang `en`，region 選地區版（那一期要有 `en-<地區>/sections.json`；沒有地區版就寄 `en/`）。
 - 本機看英文信：`node -e "const {assemble}=require('./tool/send_mail');console.log(assemble(require('./issues/DATE/en/sections.json'),['markets','macro','tw','ai','podcasts','calendar'],'',{lang:'en'}).html)" > en.html`
 
 ## 英文讀者怎麼訂閱、管理（第二階段，2026-11-13）

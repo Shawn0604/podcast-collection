@@ -28,7 +28,7 @@
 | [docs/operations.md](docs/operations.md) | **日常操作**：我想改 X 要動哪裡、帳號與金鑰、出錯時會怎樣、費用與上限、踩過的坑、**分時段寄送** |
 | [docs/api.md](docs/api.md) | **API 參考**：每個介面怎麼呼叫、參數怎麼給、會回什麼（Apps Script 33 個 API、Cloudflare 端點、後台 API、靜態 JSON），附呼叫範例與驗證方式 |
 | [docs/data.md](docs/data.md) | **資料**：試算表每個分頁與欄位、Apps Script 的暫存與屬性、repo 裡的資料檔格式、瀏覽器儲存、金鑰放在哪裡 |
-| [docs/quality.md](docs/quality.md) | **品質準則**：不退步清單（目前 42 條）與每次改動的流程。改任何東西前先讀 |
+| [docs/quality.md](docs/quality.md) | **品質準則**：不退步清單（目前 43 條）與每次改動的流程。改任何東西前先讀 |
 | [docs/admin.md](docs/admin.md) | **後台**：今天、訂閱者、回饋、菜單、寄信按鈕；Cloudflare Access |
 | [routine/README.md](routine/README.md) | **內容產生**：Claude 雲端排程、每期產出的檔案、撰稿規則、推送前檢查 |
 | [docs/email.md](docs/email.md) | **信件**：一封信怎麼組成、外觀、寄信流程、測試信 |
@@ -105,7 +105,7 @@ flowchart LR
     MAIL --> TG --> U
     SITE -->|"社群圖卡 social.png"| WWW
     MAIL -->|"寄完信後貼圖卡"| SOC --> U
-    AS -->|"歐洲、美洲早上 7 點"| FN -->|"觸發 wave=europe／americas"| MAIL
+    AS -->|"倫敦早上 8 點、紐約早上 7 點"| FN -->|"觸發 wave=europe／americas"| MAIL
     SITE --> WWW
     U -->|"訂閱、登入、改設定"| WWW -->|"fetch API"| AS
     U -->|"加好友、傳號碼、按選單"| LINE --> FN --> AS
@@ -149,7 +149,7 @@ sequenceDiagram
     R->>G: 09:20 前推英文版 issues/DATE/en/（通過 check_digest_en.js）
     G->>GA: mail.yml：寄英文讀者、Telegram 英文頻道貼文
     Note over AS: 每小時 waveTick
-    AS->>GA: 倫敦早上 7 點 → wave=europe（經 /mail/wave）
+    AS->>GA: 倫敦早上 8 點 → wave=europe（經 /mail/wave）
     AS->>GA: 紐約早上 7 點 → wave=americas
     Note over GA: 每次都回寫 last_sent，不會重複寄；09:30 排程備援亞洲時段
 ```
@@ -168,7 +168,7 @@ sequenceDiagram
 | **LINE** | 1 加好友（電腦掃 QR code，手機按按鈕）→ 2 傳畫面上的 6 位數號碼 → 打開設定頁。英文網站拿的號碼＝英文版 | 每天一張卡片：今日重點（3 件事）＋「閱讀我的全文」（和 Email 一樣）＋PDF |
 | **Telegram** | 加入頻道（中文或英文） | 大家同一份每日精選，不能自選 |
 
-- **寄送時段**：訂閱時網站偵測時區，自動分到亞洲（台北上午 9 點前）、歐洲（倫敦上午 7 點）、美洲（紐約上午 7 點）。設定頁可以改，會顯示換算成讀者自己的時間。
+- **寄送時段**：訂閱時網站偵測時區，自動分到亞洲（台北上午 9 點前）、歐洲（倫敦上午 8 點）、美洲（紐約上午 7 點）。設定頁可以改，會顯示換算成讀者自己的時間。
 - **語言**：設定頁的「語言」卡片可以換；LINE 傳 English／中文 也能換。Email、LINE、選單、回覆都跟著換。
 - **Email 和 LINE 都要**：Email 讀者在設定頁綁 LINE；LINE 讀者在設定頁加上 Email，確認後合併成一份。
 

@@ -8,14 +8,18 @@
 //   MODE        live（寄給所有訂閱者）｜test（只寄給 ADMIN，主旨加 [測試]，不回寫）。預設 test
 //   ISSUE       期數資料夾，例如 issues/2026-11-09 或 test/2026-11-08-v7。預設 issues/今天
 //   SCHEDULED   1＝備援排程觸發：今天的檔案不存在時寄失敗通知（每天都出刊）
-//   TEST_LANG   en＝測試模式寄英文版給 ADMIN（要有 ISSUE/en/sections.json）
-//   WAVE        寄哪個時段的讀者：asia（預設，routine 推上來就寄）、europe、americas（Apps Script 在當地早上 7 點觸發）
+//   TEST_LANG   en＝測試模式寄英文版給 ADMIN（要有 ISSUE/en/sections.json，或地區版 ISSUE/en-<地區>/sections.json）
+//   TEST_REGION 測試英文版時寄哪個地區版：asia、europe、americas（預設 americas）
+//   WAVE        寄哪個時段的讀者：asia（預設，routine 推上來就寄）、europe、americas（Apps Script 在倫敦早上 8 點、紐約早上 7 點觸發）
 //   ONLY        live 模式只寄給這一位讀者（閱讀碼 viewId，16 碼小寫十六進位；後台「重寄今天這期給他」）：
 //               不看時段、今天已收到也再寄一次；不貼 Telegram／Threads／Facebook／Instagram。找不到這位就什麼都不寄
 //
-// 英文版（issues/DATE/en/sections.json，routine 推完中文版後才翻好推上來）：
-// - 試算表 lang 欄是 en 的讀者收英文版（Email、LINE 都是；他們在 /en/ 訂閱或在 LINE 傳 English；見 docs/english.md）；英文版還沒推上來就先跳過（不標已寄），英文版一推上來會再觸發這支程式寄給他們。
-// - Telegram：中文頻道（TELEGRAM_CHANNEL_ZH）貼中文版，英文頻道（TELEGRAM_CHANNEL）貼英文版。
+// 英文版：
+// - 地區版（使用者 2026-11-25）：issues/DATE/en-asia、en-europe、en-americas，各自以當地為主、在當地早上前寫好。
+//   每個時段的英文讀者收自己地區那一版；那一版還沒有就依序改用其他英文版（enCandidates），寄出並寫進通知，不讓讀者收不到。
+// - 舊的單一英文版 issues/DATE/en/（中文版的翻譯）：沒有地區版時照舊用，三個時段都寄它。
+// - 試算表 lang 欄是 en 的讀者收英文版（Email、LINE 都是；見 docs/english.md）；英文版還沒推上來就先跳過（不標已寄），推上來會再觸發這支程式。
+// - Telegram：中文頻道（TELEGRAM_CHANNEL_ZH）貼中文版；英文頻道（TELEGRAM_CHANNEL）有地區版時貼美洲版（在美洲時段那次貼），沒有時照舊在亞洲時段貼 en/。
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -49,7 +53,33 @@ const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const siteUrl = lang => PUBLIC_URL + (lang === 'en' ? '/en/' : '/');
 const manageUrl = (token, lang) => siteUrl(lang) + '?t=' + token;
 const EN_NAME = 'FiveMinute Daily';
-const issuePath = (date, lang) => (lang === 'en' ? '/en' : '') + '/issues/' + date + '/';
+// 英文地區版各有自己的網頁 /en/issues/日期/<地區>/（tool/build_site.js）；舊的 en/ 在 /en/issues/日期/
+const issuePath = (date, lang, region) => (lang === 'en' ? '/en' : '') + '/issues/' + date + '/' + (lang === 'en' && ['asia', 'europe', 'americas'].indexOf(region) >= 0 ? region + '/' : '');
+const EN_REGIONS = ['asia', 'europe', 'americas'];
+// 某個時段的英文讀者依序找哪幾份英文版：自己地區 → 舊的 en/ → 其他地區（越晚寫的越新，排前面）
+function enCandidates(wave) {
+  const order = { asia: ['en-asia', 'en', 'en-americas', 'en-europe'], europe: ['en-europe', 'en', 'en-asia', 'en-americas'], americas: ['en-americas', 'en', 'en-europe', 'en-asia'] };
+  return order[wave] || order.asia;
+}
+// 讀一份英文版：有、格式對、日期和中文版一樣才用。回傳 { j, sub, err }；j.region＝地區（舊 en/ 沒有）
+function loadEn(dir, sub, date) {
+  const f = path.join(dir, sub, 'sections.json');
+  if (!fs.existsSync(f)) return { j: null, sub, err: '' };
+  let j = null;
+  try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return { j: null, sub, err: f + ' 不是合法 JSON：' + e.message }; }
+  if (!j.subject || !j.sections || !j.sections.takeaways || j.date !== date) return { j: null, sub, err: f + ' 缺欄位或日期和中文版不同' };
+  j.region = sub.indexOf('en-') === 0 ? sub.slice(3) : '';
+  return { j, sub, err: '' };
+}
+function pickEn(dir, wave, date) {
+  const errs = [];
+  for (const sub of enCandidates(wave)) {
+    const x = loadEn(dir, sub, date);
+    if (x.err) errs.push(x.err);
+    if (x.j) return { j: x.j, sub, errs, fallback: sub !== enCandidates(wave)[0] && EN_REGIONS.some(r => fs.existsSync(path.join(dir, 'en-' + r))) };
+  }
+  return { j: null, sub: enCandidates(wave)[0], errs, fallback: false };
+}
 const L = {
   zh: {
     name: '早上五分鐘', date: (d, wd) => Number(d.slice(5, 7)) + ' 月 ' + Number(d.slice(8, 10)) + ' 日・週' + wd,
@@ -119,7 +149,7 @@ function assemble(j, keys, token, opts) {
   const items = picked.reduce((n, s) => n + (S[s.key].html.match(ITEM_RE) || []).length, 0);
   const minutes = Math.max(2, Math.ceil(items / 3));
   // 「在網頁上看」：有 token 就連到他自己的版本（寄信時存好，見 personal()），和這封信一樣
-  const issueUrl = token ? PUBLIC_URL + issuePath(j.date, lang) + '?v=' + viewId(token) : (lang === 'en' ? PUBLIC_URL + issuePath(j.date, lang) : PUBLIC_URL + '?issue=' + j.date);
+  const issueUrl = token ? PUBLIC_URL + issuePath(j.date, lang, j.region) + '?v=' + viewId(token) : (lang === 'en' ? PUBLIC_URL + issuePath(j.date, lang, j.region) : PUBLIC_URL + '?issue=' + j.date);
   const url = token ? manageUrl(token, lang) : '';
   const secName = s => S[s.key].title || (lang === 'en' ? s.en : '') || s.label;
   const blue = 'color:' + RED + ';text-decoration:underline';
@@ -254,7 +284,7 @@ async function personal(j, r, lang) {
   const keys = (r.keys || []).filter(k => MENU.byKey[k]);
   const m = assemble(j, keys.length ? keys : KEYS, '', { web: true, ref: r.ref, lang });
   const res = await api({ api: 'putIssue', token: r.token, date: j.date, html: m.html });
-  return { url: PUBLIC_URL + issuePath(j.date, lang) + '?v=' + res.v, count: m.count };
+  return { url: PUBLIC_URL + issuePath(j.date, lang, j.region) + '?v=' + res.v, count: m.count };
 }
 async function linePush(to, j, r, pre, lang) {
   if (!env.LINE_CHANNEL_ACCESS_TOKEN || !to) return false;
@@ -375,17 +405,17 @@ async function main() {
   }
   const j = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (!j.date || !j.subject || !j.sections || !j.sections.takeaways) return fail(d, file + ' 缺欄位（date / subject / sections.takeaways）。沒有寄給任何訂閱者。');
-  // 英文版：有、格式對、日期和中文版一樣才用
-  let jEn = null, enErr = '';
-  const enFile = path.join(dir, 'en', 'sections.json');
-  if (fs.existsSync(enFile)) {
-    try { jEn = JSON.parse(fs.readFileSync(enFile, 'utf8')); } catch (e) { enErr = enFile + ' 不是合法 JSON：' + e.message; }
-    if (jEn && (!jEn.subject || !jEn.sections || !jEn.sections.takeaways || jEn.date !== j.date)) { enErr = enFile + ' 缺欄位或日期和中文版不同'; jEn = null; }
-  }
+  // 英文版：這個時段該寄哪一份（地區版優先，見 enCandidates）。測試模式用 TEST_REGION 指定地區
+  const regional = EN_REGIONS.some(r => fs.existsSync(path.join(dir, 'en-' + r, 'sections.json')));
+  const enWave = MODE === 'test' ? (EN_REGIONS.indexOf(env.TEST_REGION) >= 0 ? env.TEST_REGION : 'americas') : WAVE;
+  const en = pickEn(dir, enWave, j.date);
+  let jEn = en.j, enErr = en.errs.join('；');
+  const enFile = path.join(dir, en.sub, 'sections.json');
+  if (jEn && en.fallback) enErr = [enErr, '英文' + enWave + '版（' + enCandidates(enWave)[0] + '）還沒推上來，這個時段的英文讀者改收 ' + en.sub].filter(Boolean).join('；');
   // summary.json 讀進來：三件事的備援（tool/takeaways.js），LINE 卡片、Telegram、Threads、Facebook、Instagram 都用
   const tkm = require('./takeaways');
   tkm.withSummary(j, dir);
-  if (jEn) tkm.withSummary(jEn, path.join(dir, 'en'));
+  if (jEn) tkm.withSummary(jEn, path.join(dir, en.sub));
 
   if (MODE === 'test' && env.TEST_LANG === 'en') {
     if (!jEn) return fail(d, '測試英文版：' + (enErr || '沒有 ' + enFile));
@@ -421,7 +451,9 @@ async function main() {
   // 單獨重寄（ONLY）：社群一律不貼
   const social = WAVE === 'asia' && !ONLY;
   const tgErr = social ? await telegramPost(j, true, 'zh') : null;
-  const tgEnErr = !social ? null : jEn ? await telegramPost(jEn, true, 'en') : (console.log('英文版還沒推上來，Telegram 英文頻道等英文版'), null);
+  // Telegram 英文頻道：有地區版時貼美洲版，在美洲時段那次貼（使用者 2026-11-25）；沒有地區版時照舊在亞洲時段貼 en/
+  const tgEnNow = !ONLY && (regional ? WAVE === 'americas' : social);
+  const tgEnErr = !tgEnNow ? null : jEn ? await telegramPost(jEn, true, 'en') : (console.log('英文版還沒推上來，Telegram 英文頻道等英文版'), null);
   const subs = (await api({ api: 'subscribers' })).subscribers;
   const todo = ONLY ? subs.filter(r => r.token && viewId(r.token) === ONLY)
     : subs.filter(r => r.last_sent !== j.date && waveOf(r) === WAVE);
@@ -505,7 +537,7 @@ async function main() {
   if (errors.length) await fail(d, '寄出 ' + sent + ' 封，有 ' + errors.length + ' 個問題：\n' + errors.join('\n'));
 }
 
-module.exports = { assemble, KEYS, lineMessage, issuePath, EN_NAME };
+module.exports = { assemble, KEYS, lineMessage, issuePath, EN_NAME, pickEn, enCandidates };
 
 if (require.main === module) {
   main()

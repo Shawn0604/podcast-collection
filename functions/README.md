@@ -7,7 +7,7 @@
 | 檔案 | 網址 | 做什麼 |
 |---|---|---|
 | [line/webhook.js](line/webhook.js) | `https://fiveminute.today/line/webhook` | 接收 LINE 官方帳號的事件：驗證 `X-Line-Signature`，再呼叫 Apps Script 處理加好友、綁定、取消、設定、登入、換語言（English／中文），用讀者的語言回覆，並接上對應語言的圖文選單 |
-| [mail/wave.js](mail/wave.js) | `https://fiveminute.today/mail/wave` | 分時段寄送：Apps Script 每小時的 waveTick 在倫敦、紐約早上 7 點呼叫（帶 `SEND_API_KEY`），這裡觸發 `mail.yml`（wave=europe／americas）；紐約早上 8 點的 `wave=short-en` 觸發 `short.yml` 發英文短影音 |
+| [mail/wave.js](mail/wave.js) | `https://fiveminute.today/mail/wave` | 分時段寄送：Apps Script 每小時的 waveTick 在倫敦早上 8 點、紐約早上 7 點呼叫（帶 `SEND_API_KEY`），這裡觸發 `mail.yml`（wave=europe／americas）；紐約早上 8 點的 `wave=short-en` 觸發 `short.yml` 發英文短影音 |
 | [u.js](u.js) | `https://fiveminute.today/u?t=…` | 一鍵退訂：信件標頭的 One-Click 退訂（POST）直接取消訂閱；直接點開（GET）轉到設定頁 |
 | [_middleware.js](_middleware.js) | 所有網址 | 舊網址 `fiveminute-5hu.pages.dev` 和 `www.fiveminute.today` 301 轉到 `fiveminute.today`（路徑與參數照帶），只有 `/line/` 不轉 |
 | [admin/api/[[path]].js](admin/api/[[path]].js) | `https://fiveminute.today/admin/api/…` | 後台 API：自己驗 Cloudflare Access 簽章，再帶 `SEND_API_KEY` 呼叫 Apps Script；寄信按鈕用 `MAIL_DISPATCH_TOKEN` 觸發 `mail.yml` |
