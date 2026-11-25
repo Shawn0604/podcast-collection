@@ -74,6 +74,7 @@
   .person { display:flex; align-items:center; gap:10px; min-width:0; }
   .person .t { min-width:0; } .person .t b, .person .t small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .person small { color:var(--muted); font-size:12px; }
+  td.two { white-space:nowrap; } td.two b { display:block; font-weight:600; } td.two small { display:block; color:var(--muted); font-size:12px; }
   .av { width:32px; height:32px; border-radius:50%; flex:none; object-fit:cover; background:var(--lime); color:var(--green); display:grid; place-items:center; font-weight:800; }
   .tools { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
   input[type=search], select { font:inherit; padding:9px 12px; border-radius:10px; border:1px solid var(--hair); background:var(--card); color:var(--ink); }
@@ -218,7 +219,7 @@ const WD = '日一二三四五六';
 const md = d => { const x = new Date(d + 'T12:00:00+08:00'); return (x.getMonth() + 1) + '/' + x.getDate() + '（' + WD[x.getDay()] + '）'; };
 const CH = { email: 'Email', line: 'LINE', both: 'Email＋LINE' };
 const ST = { active: '訂閱中', unsubscribed: '已取消', pending: '待確認' };
-let MENU = {}, OV = null, SUBS = null;
+let MENU = {}, OV = null, SUBS = null, SUBS_AT = 0;
 fetch('/menu.json').then(r => r.json()).then(m => m.groups.forEach(g => g.items.forEach(i => MENU[i.key] = i.label))).catch(() => {});
 
 function toast(t, ok) { const el = $('#toast'); el.textContent = t; el.className = 'toast' + (ok ? '' : ' err'); el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 3500); }
@@ -478,11 +479,26 @@ function placeDetail() {
 }
 window.addEventListener('resize', () => { clearTimeout(drawEdges.t); drawEdges.t = setTimeout(() => { placeDetail(); drawEdges(); }, 100); });
 
-async function renderToday() {
-  let jobs;
-  try { [OV, jobs] = await Promise.all([get('overview'), getJobs(), loadArch()]); } catch (e) { return fail(e); }
-  JOBS = jobs;
-  const o = OV; $('#who').textContent = o.who || '';
+// 切回「今天」不用等：有讀過就先畫上次的資料，超過 30 秒再在背景更新、畫好再換上（使用者 2026-11-25：從訂閱者點到今天都會延遲一陣子）。
+// 原因是每次都要等 Apps Script 讀整張試算表＋GitHub 6 個查詢，約 3–6 秒
+let OV_AT = 0, TODAY_SEL, TODAY_BUSY = null;
+const loadToday = () => TODAY_BUSY || (TODAY_BUSY = Promise.all([get('overview'), getJobs(), loadArch()])
+  .then(([o, j]) => { OV = o; JOBS = j; OV_AT = Date.now(); $('#who').textContent = o.who || ''; })
+  .finally(() => { TODAY_BUSY = null; }));
+async function renderToday(force) {
+  if (OV && JOBS && ARCH && !force) {
+    paintToday();
+    if (Date.now() - OV_AT > 30e3) {
+      const n = main.querySelector('.h1row .note'); if (n) n.textContent = '更新中…';
+      loadToday().then(() => { if (CUR === 'today') paintToday(); }).catch(() => { if (CUR === 'today') paintToday(); });
+    }
+    return;
+  }
+  try { await loadToday(); } catch (e) { return fail(e); }
+  if (CUR === 'today') paintToday();
+}
+function paintToday() {
+  const o = OV, jobs = JOBS;
   const today = o.today, now = Date.now(), wd = new Date(today + 'T12:00:00+08:00').getDay();
   const issueOk = o.latest && o.latest.date === today;
   const items = dayItems(today, now), { st, verdict } = dayVerdict(items, now);
@@ -493,7 +509,8 @@ async function renderToday() {
     : '今天的工作都做完了';
   const head = '<div class="banner ' + verdict[0] + '"><b>' + verdict[1] + '</b><span>' + esc(nextTxt) + '</span></div>';
   // 預設打開最需要看的那一項：失敗 → 部分成功 → 進行中；都沒有就不打開
-  let sel = ['fail', 'partial', 'running'].map(k => st.indexOf(k)).find(i => i >= 0);
+  // 背景更新重畫時，保留使用者自己點開的那一項
+  let sel = TODAY_SEL !== undefined ? TODAY_SEL : ['fail', 'partial', 'running'].map(k => st.indexOf(k)).find(i => i >= 0);
   const flow = '<div class="card"><h2>今天的流程　<span class="note">時間是台北時間・點一個方塊看每位讀者、每個平台</span></h2>' + flowMap(items, st, now)
     + '<div class="fm-d" id="fmd"></div><p class="note legend">' + ['ok', 'partial', 'fail', 'running', 'pending', 'na'].map(k => '<span class="lg ' + STATES[k].c + '"></span>' + STATES[k].t).join('　') + '</p></div>';
 
@@ -521,11 +538,11 @@ async function renderToday() {
     + '<p class="note more"><a data-go="growth">看訂閱人數 →</a>　<a data-go="log">看每日紀錄 →</a></p>';
 
   const W = o.waves || { asia: { active: o.active, sent: o.sentToday } }, left = Math.max(0, W.asia.active - W.asia.sent);
-  main.innerHTML = '<div class="h1row"><h1>今天 ' + md(today) + '</h1><span class="note">更新於 ' + tpTime(new Date().toISOString()) + '</span><button class="btn sm" id="rf">重新整理</button></div>'
+  main.innerHTML = '<div class="h1row"><h1>今天 ' + md(today) + '</h1><span class="note">更新於 ' + tpTime(new Date(OV_AT || Date.now()).toISOString()) + '</span><button class="btn sm" id="rf">重新整理</button></div>'
     + head + flow + tipCard + kpis
     + mailCard(o, issueOk, left, tpHour());
-  const pick = i => {
-    sel = i;
+  const pick = (i, user) => {
+    sel = i; if (user) TODAY_SEL = i;
     main.querySelectorAll('.fm .nd').forEach(b => { b.classList.toggle('on', +b.dataset.i === i); b.setAttribute('aria-pressed', +b.dataset.i === i); });
     const d = $('#fmd');
     if (i == null || i < 0) { d.innerHTML = ''; d.hidden = true; return; }
@@ -535,12 +552,12 @@ async function renderToday() {
     d.innerHTML = '<div class="fm-dh">' + pill(st[i]) + '<b>' + x.label + '</b><button type="button" class="btn sm" id="fmx">收起</button></div>' + itemDetail(x, st[i], now);
     d.querySelectorAll('[data-sub]').forEach(a => a.onclick = () => openSub(a.dataset.sub));
     d.querySelectorAll('[data-go-mail]').forEach(a => a.onclick = () => $('#mailbox').scrollIntoView({ behavior: 'smooth' }));
-    $('#fmx').onclick = () => pick(-1);
+    $('#fmx').onclick = () => pick(-1, true);
   };
-  main.querySelectorAll('.fm .nd').forEach(b => b.onclick = () => pick(+b.dataset.i === sel ? -1 : +b.dataset.i));
+  main.querySelectorAll('.fm .nd').forEach(b => b.onclick = () => pick(+b.dataset.i === sel ? -1 : +b.dataset.i, true));
   pick(sel);
   drawEdges();
-  $('#rf').onclick = () => { main.querySelector('.h1row .note').textContent = '更新中…'; renderToday(); };
+  $('#rf').onclick = () => { main.querySelector('.h1row .note').textContent = '更新中…'; renderToday(true); };
   main.querySelectorAll('[data-go]').forEach(a => a.onclick = () => show(a.dataset.go));
   wireMail(o, left);
 }
@@ -811,25 +828,61 @@ async function renderMenu() {
 
 // ===== 訂閱者 =====
 async function renderSubs() {
-  main.innerHTML = '<h1>訂閱者</h1><p class="sub">點一列看詳細資料、他收到的版本，或寄登入連結、停用、刪除資料。</p>'
+  main.innerHTML = '<h1>訂閱者</h1><p class="sub">語言、所在地、預計收到時間直接列在表上。點一列看詳細資料、他收到的版本，或寄登入連結、停用、刪除資料。</p>'
     + '<div class="tools"><input type="search" id="q" placeholder="搜尋 Email 或 LINE 名稱">'
     + '<select id="fs"><option value="">全部狀態</option><option value="active">訂閱中</option><option value="unsubscribed">已取消</option><option value="pending">待確認</option></select>'
     + '<select id="fc"><option value="">全部管道</option><option value="email">只用 Email</option><option value="line">只用 LINE</option><option value="both">Email＋LINE</option></select>'
-    + '<span class="note" id="count"></span></div><div class="card" style="padding:6px 8px;overflow:auto" id="list"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
-  try { if (!SUBS) SUBS = (await get('subscribers')).subscribers; } catch (e) { return fail(e); }
-  ['q', 'fs', 'fc'].forEach(id => $('#' + id).addEventListener('input', draw));
+    + '<select id="fw"><option value="">全部時段</option><option value="asia">亞洲時段</option><option value="europe">歐洲時段</option><option value="americas">美洲時段</option></select>'
+    + '<select id="fl"><option value="">全部語言</option><option value="zh">中文</option><option value="en">English</option></select>'
+    + '<span class="note" id="count"></span></div><p class="note" id="mix" style="margin:-4px 0 10px"></p><div class="card" style="padding:6px 8px;overflow:auto" id="list"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
+  // 背景預先讀過就直接畫；超過 60 秒的在背景更新後再畫一次
+  if (SUBS && Date.now() - SUBS_AT > 60e3) get('subscribers').then(j => { SUBS = j.subscribers; SUBS_AT = Date.now(); if (CUR === 'subs' && $('#list')) draw(); }).catch(() => {});
+  try { if (!SUBS) { SUBS = (await get('subscribers')).subscribers; SUBS_AT = Date.now(); } } catch (e) { return fail(e); }
+  if (CUR !== 'subs') return;
+  ['q', 'fs', 'fc', 'fw', 'fl'].forEach(id => $('#' + id).addEventListener('input', draw));
   draw();
 }
 function draw() {
-  const q = $('#q').value.trim().toLowerCase(), fs = $('#fs').value, fc = $('#fc').value;
-  const list = SUBS.filter(s => (!fs || s.status === fs) && (!fc || s.channel === fc) && (!q || (s.email + ' ' + s.lineName).toLowerCase().includes(q)));
+  const q = $('#q').value.trim().toLowerCase(), fs = $('#fs').value, fc = $('#fc').value, fw = $('#fw').value, fl = $('#fl').value;
+  const list = SUBS.filter(s => (!fs || s.status === fs) && (!fc || s.channel === fc) && (!fw || (s.wave || 'asia') === fw) && (!fl || (s.lang || 'zh') === fl)
+    && (!q || (s.email + ' ' + s.lineName).toLowerCase().includes(q)));
   $('#count').textContent = list.length + ' 位';
-  $('#list').innerHTML = list.length ? '<table><tr><th>讀者</th><th>管道</th><th>狀態</th><th class="num">勾選</th><th>加入</th><th>上次寄送</th></tr>'
-    + list.map(s => '<tr class="click" data-id="' + s.id + '"><td><div class="person">' + avatar(s) + '<div class="t"><b>' + esc(nameOf(s)) + '</b>'
+  // 有效訂閱者的分布：各寄送時段、各語言幾位
+  const act = SUBS.filter(s => s.status === 'active'), cnt = (f, v) => act.filter(s => f(s) === v).length;
+  $('#mix').textContent = '有效訂閱 ' + act.length + ' 位：' + ['asia', 'europe', 'americas'].map(w => WAVE_NAME[w] + ' ' + cnt(s => s.wave || 'asia', w)).join('・')
+    + '｜中文 ' + cnt(s => s.lang || 'zh', 'zh') + '・English ' + cnt(s => s.lang || 'zh', 'en');
+  $('#list').innerHTML = list.length ? '<table><tr><th>讀者</th><th>管道</th><th>狀態</th><th>語言</th><th>所在地</th><th>預計收到</th><th class="num">勾選</th><th>加入</th><th>上次寄送</th></tr>'
+    + list.map(s => { const r = recvOf(s); return '<tr class="click" data-id="' + s.id + '"><td><div class="person">' + avatar(s) + '<div class="t"><b>' + esc(nameOf(s)) + '</b>'
       + (s.email && s.lineName ? '<small>LINE：' + esc(s.lineName) + '</small>' : '') + '</div></div></td><td><span class="tag ' + (s.channel !== 'email' ? 'line' : '') + '">' + CH[s.channel] + '</span></td>'
-      + '<td><span class="tag ' + esc(s.status) + '">' + (ST[s.status] || esc(s.status)) + '</span></td><td class="num">' + s.keys.length + '</td><td>' + esc(s.created) + '</td><td>' + esc(s.lastSent || '—') + '</td></tr>').join('') + '</table>'
+      + '<td><span class="tag ' + esc(s.status) + '">' + (ST[s.status] || esc(s.status)) + '</span></td>'
+      + '<td>' + (s.lang === 'en' ? 'English' : '中文') + '</td>'
+      + '<td class="two"><b>' + esc(cityOf(s.tz) || '—') + '</b><small>' + WAVE_NAME[s.wave || 'asia'] + '時段</small></td>'
+      + '<td class="two"' + (s.status === 'active' ? '' : ' style="opacity:.55"') + '><b>' + esc(r.main) + '</b>' + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</td>'
+      + '<td class="num">' + s.keys.length + '</td><td>' + esc(s.created) + '</td><td>' + esc(s.lastSent || '—') + '</td></tr>'; }).join('') + '</table>'
     : '<p class="empty">沒有符合的讀者</p>';
   document.querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openSub(tr.dataset.id));
+}
+// ===== 所在地與預計收到時間 =====
+// 所在地＝訂閱時網站偵測到的時區（tz）；沒有的是直接在 LINE 加好友、或 2026-11-14 以前訂閱的人，照亞洲時段寄
+const TZ_CITY = { 'Asia/Taipei': '台北', 'Asia/Hong_Kong': '香港', 'Asia/Macau': '澳門', 'Asia/Shanghai': '上海', 'Asia/Singapore': '新加坡', 'Asia/Kuala_Lumpur': '吉隆坡',
+  'Asia/Kuching': '古晉', 'Asia/Tokyo': '東京', 'Asia/Seoul': '首爾', 'Asia/Bangkok': '曼谷', 'Asia/Ho_Chi_Minh': '胡志明市', 'Asia/Manila': '馬尼拉', 'Asia/Jakarta': '雅加達',
+  'Asia/Kolkata': '印度', 'Asia/Dubai': '杜拜', 'Australia/Sydney': '雪梨', 'Australia/Melbourne': '墨爾本', 'Australia/Brisbane': '布里斯本', 'Australia/Perth': '伯斯',
+  'Australia/Adelaide': '阿德萊德', 'Pacific/Auckland': '奧克蘭', 'Europe/London': '倫敦', 'Europe/Paris': '巴黎', 'Europe/Berlin': '柏林', 'Europe/Amsterdam': '阿姆斯特丹',
+  'Europe/Madrid': '馬德里', 'Europe/Rome': '羅馬', 'Europe/Zurich': '蘇黎世', 'Europe/Dublin': '都柏林', 'America/New_York': '紐約', 'America/Toronto': '多倫多',
+  'America/Chicago': '芝加哥', 'America/Denver': '丹佛', 'America/Phoenix': '鳳凰城', 'America/Los_Angeles': '洛杉磯', 'America/Vancouver': '溫哥華', 'Pacific/Honolulu': '檀香山' };
+const cityOf = tz => !tz ? '' : TZ_CITY[tz] || String(tz).split('/').pop().replace(/_/g, ' ');
+// 每個時段的寄出時間（docs/admin.md〈訂閱者〉）：亞洲＝出刊推上就寄，中文 08:40 前、英文 09:20 前（台北）；歐洲＝倫敦 07:00；美洲＝紐約 07:00
+const SEND_AT = { asia: { zh: [TPE, 8, 40, true], en: [TPE, 9, 20, true] }, europe: [LDN, 7, 0], americas: [NYC, 7, 0] };
+const clockIn = (ms, tz) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
+function recvOf(s) {
+  const w = s.wave || 'asia', a = w === 'asia' ? SEND_AT.asia[s.lang === 'en' ? 'en' : 'zh'] : SEND_AT[w];
+  const [tz, h, m, before] = a, day = ymdIn(tz), ms = tzAt(day, h, m, tz), suf = before ? ' 前' : '';
+  const tpe = '台北 ' + clockIn(ms, TPE) + suf;
+  if (!s.tz || s.tz === TPE) return { main: tpe, sub: '' };
+  try {
+    const lday = new Intl.DateTimeFormat('en-CA', { timeZone: s.tz }).format(new Date(ms));
+    return { main: '當地 ' + (lday < day ? '前一天 ' : '') + clockIn(ms, s.tz) + suf, sub: tpe };
+  } catch (e) { return { main: tpe, sub: '' }; } // 瀏覽器不認得的時區
 }
 // 每天收到的內容：從今天往回到加入那天（最多 30 天）。寄出＝我們的寄送明細（2026-11-21 起）或有個人版；
 // 送達＝Brevo 的紀錄（用 Gmail 寄的、只用 LINE 的看不到送達）；「看內容」＝他那天的個人版（只留 60 天）
@@ -897,7 +950,9 @@ async function openSub(id) {
   const s = d.sub, latest = (OV && OV.latest && OV.latest.date) || '';
   dr.innerHTML = '<button class="btn close" id="x">關閉</button><div class="person" style="margin-bottom:14px">' + avatar(s) + '<div class="t"><b style="font-size:18px">' + esc(nameOf(s)) + '</b>'
     + '<small>' + CH[s.channel] + (s.email && s.lineName ? '・LINE：' + esc(s.lineName) : '') + '</small></div></div>'
-    + '<div class="card"><dl><dt>狀態</dt><dd><span class="tag ' + esc(s.status) + '">' + (ST[s.status] || esc(s.status)) + '</span></dd><dt>加入</dt><dd>' + esc(s.created) + '</dd><dt>上次寄送</dt><dd>' + esc(s.lastSent || '—') + '</dd><dt>寄送時段</dt><dd>' + esc(waveLabel(s.wave)) + '</dd>'
+    + '<div class="card"><dl><dt>狀態</dt><dd><span class="tag ' + esc(s.status) + '">' + (ST[s.status] || esc(s.status)) + '</span></dd><dt>加入</dt><dd>' + esc(s.created) + '</dd><dt>上次寄送</dt><dd>' + esc(s.lastSent || '—') + '</dd><dt>語言</dt><dd>' + (s.lang === 'en' ? 'English（英文版 FiveMinute Daily）' : '中文') + '</dd>'
+    + '<dt>所在地</dt><dd>' + (s.tz ? esc(cityOf(s.tz)) + ' <span class="note">' + esc(s.tz) + '</span>' : '— <span class="note">沒有偵測到時區（LINE 直接加好友或較早訂閱）</span>') + '</dd>'
+    + '<dt>寄送時段</dt><dd>' + esc(waveLabel(s.wave)) + '</dd><dt>預計收到</dt><dd>' + (r => esc(r.main) + (r.sub ? '（' + esc(r.sub) + '）' : ''))(recvOf(s)) + '</dd>'
     + '<dt>最後修改</dt><dd>' + esc(s.updated) + '</dd><dt>來源</dt><dd>' + (s.source ? esc(s.source) : '—') + '</dd><dt>推薦了</dt><dd>' + d.referrals + ' 人' + (s.referredBy ? '（他是被別人推薦來的）' : '') + '</dd></dl></div>'
     + '<div class="card"><h2>勾選（' + s.keys.length + '）</h2><div class="chips">' + s.keys.map(k => '<span class="tag">' + esc(MENU[k] || k) + '</span>').join('') + '</div></div>'
     + '<div class="card"><h2>動作</h2><div class="row">'
@@ -926,8 +981,11 @@ async function openSub(id) {
 
 // ===== 分頁 =====
 const TABS = { today: renderToday, subs: renderSubs, growth: renderGrowth, feedback: renderFeedback, menu: renderMenu, log: renderLog };
+let CUR = '';
 function show(tab) {
   if (!TABS[tab]) tab = 'today';
+  if (tab !== CUR) TODAY_SEL = undefined;
+  CUR = tab;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   history.replaceState(null, '', tab === 'today' ? '#' : '#' + tab);
   clearTimeout(loadRuns.t);
@@ -935,9 +993,10 @@ function show(tab) {
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.tab));
 const first = location.hash.slice(1);
-// 別的分頁也要知道今天這期（訂閱者的「看他收到的」）和登入的人
-if (first && first !== 'today') get('overview').then(o => { OV = o; $('#who').textContent = o.who || ''; }).catch(() => {});
 show(first || 'today');
+// 先在背景把「今天」和「訂閱者」讀好，切過去就不用等；別的分頁也要知道今天這期（訂閱者的「看他收到的」）和登入的人
+(first && first !== 'today' ? loadToday() : Promise.resolve()).catch(() => {})
+  .then(() => SUBS ? null : get('subscribers').then(j => { SUBS = j.subscribers; SUBS_AT = Date.now(); }).catch(() => {}));
 </script>
 </body>
 </html>

@@ -343,10 +343,12 @@ function lineFollow(userId, lang, tz, src) {
       const L2 = lang ? langOf(lang) : langOf(r.lang);
       const fields = Object.assign(again ? {} : { status: 'active', line: userId }, lang && langOf(r.lang) !== L2 ? { lang: L2 === 'en' ? 'en' : '' } : {});
       if (Object.keys(fields).length) update(r, fields);
+      if (!again) notifyNew(findRow('token', r.token), 'back', 'LINE（加好友）');
       return { ok: true, already: again, lang: L2, token: r.token, msg: again ? LM(L2).already : LM(L2).back };
     }
     const token = newToken(), now = new Date(), L2 = langOf(lang);
     sheet().appendRow(newRow({ email: LINE_PREFIX + userId, sections: KEYS.join(','), token, status: 'active', created: now, updated: now, ref: newRef(), line: userId, lang: L2 === 'en' ? 'en' : '', tz, wave: wv === 'asia' ? '' : wv, source: src }));
+    notifyNew(findRow('token', token), 'new', 'LINE（加好友）');
     return { ok: true, created: true, lang: L2, token, msg: LM(L2).created };
   } finally { lock.releaseLock(); }
 }
@@ -500,6 +502,7 @@ function pageState(p) {
     // 從 LINE 加 Email 來的：Email 確認了，停掉同一個 LINE 的 LINE 訂閱那筆，免得每天收到兩次
     if (r.line && !isLineOnly(r)) rows().filter(x => isLineOnly(x) && x.line === r.line && x.status === 'active').forEach(x => update(x, { status: 'unsubscribed' }));
     try { sendWelcome(r); } catch (err) { console.error('歡迎信失敗：' + err); }
+    notifyNew(r, r.line && !isLineOnly(r) ? 'email' : r.last_sent ? 'back' : 'new', 'Email（按了確認信）');
   } else if (p.rate && /^(up|down)$/.test(p.rate) && /^\d{4}-\d{2}-\d{2}$/.test(p.d || '')) {
     rate(r, p.d, p.rate); st.mode = 'rated'; st.rating = p.rate; st.date = p.d;
   } else st.mode = 'manage';
@@ -723,6 +726,7 @@ function googleAuth(credential, mode, keys, wish, ref, lang, tz, src) {
     saveWish(email, wish);
     const row = findRow('token', token);
     try { if (row) sendWelcome(row); } catch (err) { console.error('歡迎信失敗：' + err); }
+    notifyNew(row, r && r.line && !isLineOnly(r) ? 'email' : r && (r.last_sent || r.status === 'unsubscribed') ? 'back' : 'new', 'Google 帳號');
     return { ok: true, token: token, joined: true };
   } finally { lock.releaseLock(); }
 }
@@ -758,8 +762,10 @@ function savePrefs(token, keys, wish, lang, wave, tz) {
   if (setLang) ensureHeader();
   const setWave = cleanWave(wave), setTz = cleanTz(tz);
   if (setWave || setTz) ensureHeader();
+  const wasOff = r.status === 'unsubscribed';
   update(r, Object.assign({ sections: keys.join(','), status: 'active' }, setLang ? { lang: setLang === 'en' ? 'en' : '' } : {},
     setWave ? { wave: setWave === 'asia' ? '' : setWave } : {}, setTz && !r.tz ? { tz: setTz } : {}));
+  if (wasOff) notifyNew(findRow('token', token), 'back', '設定頁（重新開始收）');
   saveWish(r.email, wish);
   return { ok: true, lang: setLang || langOf(r.lang), msg: (langChanged ? T.savedLang : T.saved) + (String(wish || '').trim() ? T.wishGot : '') };
 }
@@ -960,7 +966,28 @@ const dayOf = v => { if (!v) return ''; const d = v instanceof Date ? v : new Da
 function adminRow(r) {
   return { id: viewId(r.token), email: isLineOnly(r) ? '' : String(r.email), lineName: String(r.line_name || ''), linePic: String(r.line_pic || ''),
     channel: channelOf(r), status: String(r.status || ''), keys: r.keys, created: dayOf(r.created), updated: dayOf(r.updated),
-    lastSent: r.last_sent ? cellDate(r.last_sent) : '', referredBy: String(r.referred_by || ''), ref: String(r.ref || ''), lang: langOf(r.lang), wave: waveOfRow(r), source: String(r.source || '') };
+    lastSent: r.last_sent ? cellDate(r.last_sent) : '', referredBy: String(r.referred_by || ''), ref: String(r.ref || ''), lang: langOf(r.lang), wave: waveOfRow(r), tz: String(r.tz || ''), source: String(r.source || '') };
+}
+// 有人開始收（新訂閱、回來訂閱、LINE 讀者改用 Email）就寄一封通知給 ADMIN（使用者 2026-11-25：「有訂閱就通知」）。
+// 用 Gmail 寄（send() 寄給 ADMIN 不走 Brevo）；出錯只記 log，不能影響讀者的訂閱。指令碼屬性 NOTIFY_NEW＝off 可關掉
+// kind：new（第一次）／back（取消過又回來）／email（LINE 讀者加了 Email）；how：從哪裡訂閱的（Email 確認信、Google、LINE、設定頁）
+function notifyNew(r, kind, how) {
+  try {
+    if (!r || String(r.email).toLowerCase() === ADMIN || props().getProperty('NOTIFY_NEW') === 'off') return;
+    const name = isLineOnly(r) ? (String(r.line_name || '') || 'LINE 讀者') : String(r.email);
+    const head = { new: '新訂閱', back: '回來訂閱', email: 'LINE 讀者加了 Email' }[kind] || '新訂閱';
+    const w = waveOfRow(r), active = rows().filter(x => x.token && x.status === 'active').length;
+    const at = { asia: '亞洲（台北早上，出刊就寄）', europe: '歐洲（倫敦早上 7 點）', americas: '美洲（紐約早上 7 點）' }[w];
+    const lines = [['讀者', name], ['方式', how], ['管道', { email: 'Email', line: 'LINE', both: 'Email＋LINE' }[channelOf(r)]],
+      ['語言', langOf(r.lang) === 'en' ? 'English' : '中文'], ['所在地（時區）', String(r.tz || '') || '沒有偵測到'], ['寄送時段', at],
+      ['勾選', (r.keys || []).length + ' 項'], ['來源', String(r.source || '') || '—'], ['目前有效訂閱', active + ' 位']];
+    const html = '<div style="font-family:-apple-system,Segoe UI,sans-serif;font-size:15px;color:#33302E;max-width:520px">'
+      + '<p style="margin:0 0 12px;font-size:17px"><b>' + esc(head) + '：' + esc(name) + '</b></p><table style="border-collapse:collapse">'
+      + lines.map(l => '<tr><td style="padding:4px 14px 4px 0;color:#66605C;white-space:nowrap">' + esc(l[0]) + '</td><td style="padding:4px 0">' + esc(l[1]) + '</td></tr>').join('')
+      + '</table><p style="margin:16px 0 0"><a href="' + PUBLIC_URL + '/admin/#subs" style="color:#990F3D">打開後台的訂閱者 →</a></p>'
+      + '<p style="margin:12px 0 0;font-size:12px;color:#66605C">每有一位讀者開始收就寄一封。不想收的話，在 Apps Script 指令碼屬性加 NOTIFY_NEW＝off</p></div>';
+    send(ADMIN, '【早上五分鐘】' + head + '：' + name + '（共 ' + active + ' 位）', lines.map(l => l[0] + '：' + l[1]).join('\n') + '\n\n' + PUBLIC_URL + '/admin/#subs', html, null, 'zh');
+  } catch (e) { console.error('新訂閱通知失敗：' + e); }
 }
 function adminFind(id) {
   if (!/^[0-9a-f]{16}$/.test(String(id || ''))) return null;

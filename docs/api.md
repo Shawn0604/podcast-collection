@@ -404,7 +404,7 @@ Email 訂閱者傳「綁定 xxxxxxxx」：把 LINE 接到他的訂閱上。
 不用參數。回應：`{ ok, today, sources: [ { source, total, active, new30 } ], active, byChannel: { email, line, both }, new7, left7, pendingStuck, sentToday, days: [ { date, joined, left } ], runs, ratings, social, waves }`。`sources` 是訂閱來源統計（不含等待確認中的；`source` 空字串＝沒有紀錄）。`runs` 是寄送紀錄最近 80 筆（`{ time, date, mode, total, sent, line, personalFail, errors }`）。`social` 是社群紀錄最近 14 期（`{ days: [ { date, p: { 平台: { status, ok, time, note } } } ], token }`）。`waves` 的每個時段另外有 `unsent`：今天還沒收到的讀者 `[ { id, name } ]`（最多 30 位，後台點開寄信那一項時列出），和 `late`：今天這個時段寄出以後才訂閱的人數（不算在 `active`，確認時的歡迎信已附最新一期；寄出時間＝亞洲今天第一次 `live` 寄送、歐洲美洲 `dispatched`，`none` 時今天新訂閱的都算）。`waves` 是每個寄送時段的有效讀者數與今天已寄幾位：`{ asia: { active, sent }, europe: { active, sent, dispatched }, americas: { active, sent, dispatched } }`，`dispatched` 是 waveTick 今天觸發的時間（ISO）、`none`（那個時段沒有讀者）或空字串（還沒觸發）。
 
 #### `adminList`
-不用參數。回應：`{ ok, subscribers: [ … ] }`，新訂閱的在前。
+不用參數。回應：`{ ok, subscribers: [ … ] }`，新訂閱的在前。每筆 `{ id, email, lineName, linePic, channel, status, keys, created, updated, lastSent, referredBy, ref, lang, wave, tz, source }`：`lang` 是 `zh`／`en`，`wave` 是 `asia`／`europe`／`americas`，`tz` 是訂閱時網站偵測到的時區（空字串＝沒有偵測到）。
 
 #### `adminDetail`
 
