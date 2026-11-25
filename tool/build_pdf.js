@@ -12,6 +12,7 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { assemble, KEYS } = require('./send_mail');
+const EN_ED = require('./en_edition');
 const { pdfPage } = require('./pdf_layout');
 
 const OUT = process.argv[2] || '_site';
@@ -39,15 +40,17 @@ let ok = 0;
 const jobs = [];
 for (const d of dates) {
   jobs.push({ d, en: false });
-  if (fs.existsSync(path.join(dir, d, 'en', 'sections.json'))) jobs.push({ d, en: true });
+  // 英文 PDF 用預設版（美洲版，沒有就舊的 en/，見 tool/en_edition.js）
+  const enSub = EN_ED.defaultSub(path.join(dir, d));
+  if (enSub) jobs.push({ d, en: true, enSub });
 }
-for (const { d, en } of jobs) {
+for (const { d, en, enSub } of jobs) {
   try {
-    const j = JSON.parse(fs.readFileSync(path.join(dir, d, en ? 'en' : '', 'sections.json'), 'utf8'));
+    const j = JSON.parse(fs.readFileSync(path.join(dir, d, en ? enSub : '', 'sections.json'), 'utf8'));
     const src = path.join(tmp, d + (en ? '-en' : '') + '.html');
     const side = f => { try { return JSON.parse(fs.readFileSync(path.join(dir, d, f), 'utf8')); } catch (e) { return null; } };
     let html;
-    try { html = pdfPage(j, { lang: en ? 'en' : 'zh', summary: side((en ? 'en/' : '') + 'summary.json'), sources: side('sources.json') }); }
+    try { html = pdfPage(j, { lang: en ? 'en' : 'zh', summary: side((en ? enSub + '/' : '') + 'summary.json'), sources: side(en && enSub !== 'en' ? enSub + '/sources.json' : 'sources.json') }); }
     catch (e) { console.log('新版型做不出來，改用 Email 版面：' + d + '（' + e.message + '）'); html = page(d, assemble(j, KEYS, '', { web: true, lang: en ? 'en' : 'zh' }).html, en); }
     fs.writeFileSync(src, html);
     const out = path.join(OUT, en ? 'en' : '', 'issues', d);

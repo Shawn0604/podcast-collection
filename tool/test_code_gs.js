@@ -219,6 +219,23 @@ console.log('all wave tests passed');
   console.log('all English short trigger tests passed');
 }
 
+// 歐洲那一波 2026-11-25 起倫敦 8 點寄（英文歐洲版要等亞洲收盤才寫）：7 點不觸發、8 點觸發一次
+{
+  const fmt = g.Utilities.formatDate, fetch0 = g.UrlFetchApp.fetch, calls = [];
+  const P = g.PropertiesService.getScriptProperties();
+  Object.keys(P.getProperties()).filter(k => k.indexOf('wave_europe_') === 0).forEach(k => P.deleteProperty(k));
+  let ldnHour = 7;
+  g.Utilities.formatDate = (d, tz, f) => f === 'H' ? String(tz === 'Europe/London' ? ldnHour : 3) : fmt(d, tz, f);
+  g.UrlFetchApp.fetch = (u, o) => { calls.push([u, JSON.parse(o.payload)]); return { getResponseCode: () => 200, getContentText: () => '{}' }; };
+  const eu = () => calls.filter(c => c[1].wave === 'europe');
+  api.waveTick();
+  assert.strictEqual(eu().length, 0, 'no Europe wave at 7 AM London');
+  ldnHour = 8; api.waveTick(); api.waveTick();
+  assert.strictEqual(eu().length, 1, 'Europe wave triggered once at 8 AM London');
+  g.Utilities.formatDate = fmt; g.UrlFetchApp.fetch = fetch0;
+  console.log('all Europe 8 AM wave tests passed');
+}
+
 // ===== Brevo 金鑰：只能經 setSecret（帶 SEND_API_KEY）寫入白名單的名字 =====
 assert.strictEqual(post({ api: 'setSecret', key: 'bad', name: 'BREVO_API_KEY', value: 'x'.repeat(30) }).error, 'unauthorized', 'setSecret needs key');
 assert.strictEqual(post({ api: 'setSecret', key: 'k', name: 'SEND_API_KEY', value: 'x'.repeat(30) }).ok, false, 'only whitelisted names');

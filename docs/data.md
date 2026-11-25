@@ -105,7 +105,8 @@ stateDiagram-v2
 | `summary.json` | `{ date, subject, headline, takeaways: [3 句], takeaway_events: [3 個事件名], items, dropped: [ { title, why } ], notes }` | 網站首頁（只公開前五個欄位，見 [/latest.json](api.md#latestjson)）、LINE 卡片、檢查程式 |
 | `sources.json` | `{ date, items: [ { section, type, source, title, url, length, verified, event, published, tier, confirm, why } ] }` | 檢查程式、PDF 與網頁的來源標示 |
 | `digest.html` | 所有區塊串成一封完整的信（存檔用） | 人 |
-| `en/sections.json`、`en/summary.json` | 同一期的英文翻譯，結構相同 | 英文讀者的信、英文網站、英文 PDF |
+| `en/sections.json`、`en/summary.json` | 同一期的英文翻譯，結構相同（舊的單一英文版；有地區版後不再寫） | 英文讀者的信、英文網站、英文 PDF |
+| `en-asia/`、`en-europe/`、`en-americas/`（各有 `sections.json`、`summary.json`、`sources.json`） | 英文地區版（2026-11-25 起），各自選題，結構和中文版相同 | 那個時段的英文讀者的信、`/en/issues/日期/<地區>/`；美洲版也是英文網站預設版、PDF、Telegram 英文頻道 |
 
 區塊 key 固定七個：`takeaways`、`markets`、`macro`、`tw`、`ai`、`podcasts`、`calendar`。`sources.json` 的欄位：
 

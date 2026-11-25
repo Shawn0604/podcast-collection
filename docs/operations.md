@@ -134,7 +134,7 @@
 | 時段 | 什麼時候寄 | 誰觸發 |
 |---|---|---|
 | 亞洲（預設） | routine 推上 `sections.json` 就寄（台北上午 9 點前，英文版 9:30 前後）；台北 09:30 排程備援 | GitHub push |
-| 歐洲 | 倫敦上午 7 點（台北約 15:00，夏令 14:00） | Apps Script `waveTick`（每小時）→ `functions/mail/wave.js` → `mail.yml`（wave=europe） |
+| 歐洲 | 倫敦上午 8 點（台北約 16:00，夏令 15:00；2026-11-25 前是 7 點） | Apps Script `waveTick`（每小時）→ `functions/mail/wave.js` → `mail.yml`（wave=europe） |
 | 美洲 | 紐約上午 7 點（台北約 20:00，夏令 19:00） | 同上（wave=americas） |
 | 英文短影音（不是寄信） | 紐約上午 8 點（台北約 21:00，夏令 20:00） | 同一個 `waveTick` → `functions/mail/wave.js`（wave=short-en）→ `short.yml`（發 `issues/DATE/en`）。見 [shorts.md](shorts.md) |
 

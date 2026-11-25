@@ -44,7 +44,8 @@
 | 程式 | 誰執行 | 做什麼 |
 |---|---|---|
 | [check_digest.js](check_digest.js) | routine（推送前一定要過） | `node tool/check_digest.js issues/DATE [--weekly]`。有 ERROR 就不准推 |
-| [check_digest_en.js](check_digest_en.js) | routine（推英文版前一定要過） | `node tool/check_digest_en.js issues/DATE`：拿英文版和同一天的中文版比，區塊、則數、連結要一模一樣，內文不能留中文，市場表要用 `--en` 產生 |
+| [check_digest_en.js](check_digest_en.js) | routine（推英文版前一定要過） | `node tool/check_digest_en.js issues/DATE`：舊的單一英文版 `en/`，拿來和同一天的中文版比，區塊、則數、連結要一模一樣，內文不能留中文，市場表要用 `--en` 產生。`--region asia\|europe\|americas`：英文地區版 `en-<地區>/`，不比中文版，改查寫法（開頭問候、全信 350 字、三件事每件 25 字、句長、一句一個數字、禁用字、What it means for you、sources.json） |
+| [en_edition.js](en_edition.js) | send_mail、build_site、build_pdf | 英文版在哪個資料夾：地區版 `en-asia`／`en-europe`／`en-americas`、舊的 `en`；網站與 PDF 的預設版（美洲 → en → 歐洲 → 亞洲）、地區版網址 `/en/issues/日期/<地區>/` |
 | [check_short.js](check_short.js) | routine（推 short.json 前一定要過）、short.yml | `node tool/check_short.js issues/DATE`（英文版 `issues/DATE/en`：100–140 個英文字、不能有中文字、固定的結尾兩句）：短影音稿的格式、長度（旁白 150–195 字）、AI 套路句、每個數字要在最近 7 天日報找得到或寫在 `derived` |
 | [digest-template.html](digest-template.html) | routine 照著寫 | 每個區塊的 HTML 版型（每則的結構、連結和按鈕的樣式） |
 
@@ -78,6 +79,7 @@
 | [fetch_data.js](fetch_data.js) | data.yml | 照 `data-series.json` 抓 FRED、SEC EDGAR 官方數據 → `data/latest/` |
 | [data.js](data.js) | routine | 讀 FRED／SEC（雲端連不到時自動改讀快照）：`node tool/data.js fred DGS10 --from 2025-01-01` |
 | [markets_table.js](markets_table.js) | routine | 產生「市場數字」表 HTML（漲跌箭頭、紅漲綠跌）：`DATA_OFFLINE=1 node tool/markets_table.js`，週日加 `--week` |
+| [markets_world.js](markets_world.js) | routine（英文地區版） | 英文地區版的市場表：`node tool/markets_world.js --region asia\|europe\|americas`（週日加 `--week`）。Yahoo Finance 當天收盤或盤中，每版 8 列、依市場分組、綠漲紅跌；一半以上抓不到就失敗（改用 `markets_table.js --en`） |
 | [data-series.json](data-series.json) | fetch_data.js | 要抓哪些 FRED 系列和 SEC 公司 |
 
 ## 文件與 API 檢查

@@ -1,5 +1,5 @@
 // 分時段寄送：https://fiveminute.today/mail/wave（Cloudflare Pages Function）
-// Apps Script 的 waveTick（每小時一次）在倫敦、紐約當地早上 7 點呼叫這裡，這裡再觸發 .github/workflows/mail.yml（wave=europe／americas）。
+// Apps Script 的 waveTick（每小時一次）在倫敦早上 8 點、紐約早上 7 點呼叫這裡，這裡再觸發 .github/workflows/mail.yml（wave=europe／americas）。
 // 為什麼繞這一圈：GitHub 的排程常晚 3 小時，Apps Script 的觸發器準時；能觸發 Action 的權杖（MAIL_DISPATCH_TOKEN）已經放在 Pages，
 // 不用再把 GitHub 權杖放進 Apps Script。用 SEND_API_KEY 驗證是 Apps Script 呼叫的。
 // wave=short-en：同一個 waveTick 在紐約早上 8 點呼叫，觸發 .github/workflows/short.yml 發今天的英文短影音（issues/日期/en，scheduled=yes）。
