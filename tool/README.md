@@ -79,6 +79,7 @@
 | [fetch_data.js](fetch_data.js) | data.yml | 照 `data-series.json` 抓 FRED、SEC EDGAR 官方數據 → `data/latest/` |
 | [data.js](data.js) | routine | 讀 FRED／SEC（雲端連不到時自動改讀快照）：`node tool/data.js fred DGS10 --from 2025-01-01` |
 | [markets_table.js](markets_table.js) | routine | 產生「市場數字」表 HTML（漲跌箭頭、紅漲綠跌）：`DATA_OFFLINE=1 node tool/markets_table.js`，週日加 `--week` |
+| [refresh_markets.js](refresh_markets.js) | markets.yml、send_mail | 英文地區版的市場表換成 Yahoo Finance 的最新數字：`node tool/refresh_markets.js issues/DATE`（只換還不是 Yahoo 的，`--all` 全部重抓）。雲端排程連不到 Yahoo（2026-11-25 實測），所以由 GitHub Actions 換 |
 | [markets_world.js](markets_world.js) | routine（英文地區版） | 英文地區版的市場表：`node tool/markets_world.js --region asia\|europe\|americas`（週日加 `--week`）。Yahoo Finance 當天收盤或盤中，每版 8 列、依市場分組、綠漲紅跌；一半以上抓不到就失敗（改用 `markets_table.js --en`） |
 | [data-series.json](data-series.json) | fetch_data.js | 要抓哪些 FRED 系列和 SEC 公司 |
 

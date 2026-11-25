@@ -15,7 +15,7 @@
 | 網頁 | `/en/issues/DATE/asia/` | `/en/issues/DATE/europe/` | `/en/issues/DATE/americas/` |
 
 - 每個資料夾有 sections.json、summary.json、sources.json，格式和中文版一樣；區塊 key 也一樣（讀者的勾選照舊），標題各版自己寫。
-- 推送前跑 `node tool/check_digest_en.js issues/DATE --region <地區>`（寫法規則見 [quality.md](quality.md) 第 43 條）。市場表用 `node tool/markets_world.js --region <地區>`。
+- 推送前跑 `node tool/check_digest_en.js issues/DATE --region <地區>`（寫法規則見 [quality.md](quality.md) 第 43 條）。市場表用 `node tool/markets_world.js --region <地區>`；雲端排程連不到 Yahoo Finance（2026-11-25 實測），所以 routine 先放 `markets_table.js --en` 的表，推上去後 `markets.yml` 換成 Yahoo 當天的數字並重新部署網站，寄信前 `send_mail.js` 再換一次（`tool/refresh_markets.js`）。
 - 寄信（`tool/send_mail.js`）：每個時段的英文讀者收自己地區那一版；那一版還沒推上來就依序改用其他英文版（`enCandidates`：自己地區 → 舊的 en/ → 其他地區），照寄並寫進通知。
 - 網站（`tool/build_site.js`、`tool/en_edition.js`）：`/en/issues/DATE/` 放預設版（美洲 → en → 歐洲 → 亞洲），並依瀏覽者的時區轉到他那一區（抓不到時區就留在美洲版）；頁面上有 Asia · Europe · Americas 切換（帶 `?r=1` 不再自動轉）。英文 PDF、分享圖用預設版。
 - Telegram 英文頻道貼美洲版，在美洲時段那次寄信時貼（Apps Script 的 waveTick 美洲那一波沒有讀者也照樣觸發）。

@@ -249,7 +249,7 @@ git add issues/DATE state && git commit -m "digest DATE" && git push origin main
 -- 格式（每則的 HTML 和中文版一樣，照 tool/digest-template.html，只換英文字）--
 - 類型列：News、Official、Article、Research、Podcast；長度「8-min read」「52 min」；Podcast 加「｜from show notes」。
 - 按鈕「Read original →」「Listen →」「View post →」；三件事句尾「Source →」；calendar「BLS calendar →」這類。英文的句子和後面的連結之間要空一格。
-- markets.html：執行 node tool/markets_world.js --region asia|europe|americas（週日加 --week），輸出原封不動放進去。指令失敗才改用 DATA_OFFLINE=1 node tool/markets_table.js --en。
+- markets.html：先執行 node tool/markets_world.js --region asia|europe|americas（週日加 --week）。雲端排程通常連不到 Yahoo Finance，失敗就改用 DATA_OFFLINE=1 node tool/markets_table.js --en（週日加 --week），輸出原封不動放進去。推上去之後 GitHub Action 會自動換成 Yahoo 的當天數字（tool/refresh_markets.js），寄信前也會再換一次，你不用管。
 - subject：「📬 Mon DD | 一句英文」（70 字元內）。週日：「📬 Week in review | …」。
 
 -- 週日 --

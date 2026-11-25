@@ -1,0 +1,43 @@
+# 英文地區版的市場表換成 Yahoo Finance 的最新數字（tool/refresh_markets.js）。
+# 雲端排程（routine）連不到 Yahoo，地區版推上來時市場表是 FRED 的（常晚好幾天）；這裡換成當天的數字推回去，
+# 再手動觸發網站部署（用 GITHUB_TOKEN 推的 commit 不會觸發其他 workflow，所以要另外叫 site.yml）。
+# 寄信前 tool/send_mail.js 也會再換一次，讀者收到的是寄出當下的數字。
+name: markets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - issues/*/en-*/sections.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: markets
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Refresh markets tables
+        run: node tool/refresh_markets.js "issues/$(TZ=Asia/Taipei date +%F)"
+      - name: Commit and redeploy site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "data-snapshot[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add issues
+          if git diff --cached --quiet; then echo "市場表不用換"; exit 0; fi
+          git commit -m "markets $(TZ=Asia/Taipei date +%F) en"
+          for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin HEAD:"${GITHUB_REF_NAME}" && break; sleep 5; done
+          gh workflow run site.yml --ref "${GITHUB_REF_NAME}"
