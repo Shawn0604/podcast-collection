@@ -84,7 +84,7 @@ stateDiagram-v2
 | 指令碼屬性 | `BREVO_API_KEY` | 寄確認信、歡迎信、登入連結用；部署時由 `setSecret` 寫入 | |
 | 指令碼屬性 | `GOOGLE_CLIENT_ID` | `googleAuth` 查驗 Google 憑證是不是發給我們的；部署時由 `setSecret` 寫入，沒有就一律拒絕 | |
 | 指令碼屬性 | `GITHUB_TOKEN` | 只能讀這個 repo（`issue`／`archive` 備援用） | 2027-11-07 到期 |
-| 指令碼屬性 | `NOTIFY_NEW` | 設成 `off` 就不寄「新訂閱」通知信給管理者（`notifyNew`）；沒設＝要寄 | |
+| 指令碼屬性 | `NOTIFY_NEW` | 設成 `off` 就不寄訂閱、取消訂閱的通知信給管理者（`notifyAdmin`）；沒設＝要寄 | |
 | 指令碼屬性 | `SHEET_ID`、`WEB_URL` | 程式自己寫入 | |
 | 指令碼屬性 | `wave_europe_<日期>`、`wave_americas_<日期>` | 今天這個時段已經觸發寄信的時間，避免同一天觸發兩次 | |
 
