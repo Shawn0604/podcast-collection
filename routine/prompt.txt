@@ -10,13 +10,14 @@
 DATE＝今天台北時間 YYYY-MM-DD（TZ=Asia/Taipei date +%F），MM/DD＝月／日。
 
 == 先看現在台北幾點（TZ=Asia/Taipei date +%H）：這個 routine 每天跑三次（使用者 2026-11-25）==
-- 12 點以前（早上那次，台北 08:00 起）：照下面全部做：中文版（第 0–6 節）→ 英文亞洲版（第 6.5 節，en-asia）→ 中文短影音（6.6）→ 英文短影音（6.7）。
+- 12 點以前（早上那次，台北 08:00 起）：照下面全部做：中文版（第 0–6 節）→ 英文亞洲版（第 6.5 節，en-asia）→ 中文短影音（6.6）。
 - 12:00–16:59（台北 15:00 那次）：只做英文歐洲版（第 6.5 節，en-europe）。先做第 0 節的 git pull，再直接跳到第 6.5 節；不要動中文版、不要做短影音。
-- 17 點以後（台北 18:00 那次）：只做英文美洲版（第 6.5 節，en-americas）。同上，只做第 0 節的 git pull 和第 6.5 節。
+- 17 點以後（台北 18:00 那次）：只做英文美洲版（第 6.5 節，en-americas），推完再做英文短影音（6.7，從美洲版挑故事）。同上，先做第 0 節的 git pull。
 - 下午那兩次如果發現今天的中文版（issues/DATE/sections.json）沒有推上去：不要補寫中文版（已經過了寄送時間），照常只做英文那一版。
 - 已經推過的絕對不要重做（推上 main 就會寄出，重做會讓讀者收到兩封）：
-  · 早上那次：issues/DATE/sections.json 已存在＝中文版今天已推過，不要再寫中文版，跳到英文亞洲版；issues/DATE/en-asia/sections.json 也存在，就跳到短影音；issues/DATE/short.json、issues/DATE/en/short.json 都存在，直接結束。
-  · 下午那兩次：issues/DATE/en-<地區>/sections.json 已存在，什麼都不做，直接結束。
+  · 早上那次：issues/DATE/sections.json 已存在＝中文版今天已推過，不要再寫中文版，跳到英文亞洲版；issues/DATE/en-asia/sections.json 也存在，就跳到中文短影音；issues/DATE/short.json 也存在，直接結束。
+  · 15:00 那次：issues/DATE/en-europe/sections.json 已存在，直接結束。
+  · 18:00 那次：issues/DATE/en-americas/sections.json 已存在，就跳到英文短影音；issues/DATE/en/short.json 也存在，直接結束。
   （同一天有好幾個排程、或手動重跑時，靠這條避免重複。）
 
 == 先看今天星期幾（TZ=Asia/Taipei date +%u：1＝週一 … 7＝週日）==
@@ -278,12 +279,12 @@ git add issues/DATE/en-<地區> && git commit -m "digest DATE en-<地區>" && gi
 - 用 python3 或 node 組 JSON 再寫檔。推送前跑 node tool/check_short.js issues/DATE，印出「通過檢查」才能推；不通過就照訊息修正，兩次還不通過就不推、直接結束。
 git add issues/DATE/short.json && git commit -m "short DATE" && git push origin main。失敗就 git pull --rebase 後重試。short.json 推上去之後不要再改（修改不會重發，只會讓影片和貼文對不起來）。
 
-== 6.7 英文短影音（中文短影音推完或放棄之後才做，10:30 前推完）==
-同一個故事的英文版，寫 issues/DATE/en/short.json。影片由 short.yml 用開源語音 Kokoro 產生（不花 Gemini 額度），紐約早上 8 點（台北約 21:00）自動貼到同一組 Threads、Facebook、Instagram 和 Telegram 英文頻道。這一步失敗不影響任何東西：不通過就不推，直接結束。
+== 6.7 英文短影音（18:00 那次做：英文美洲版推完或放棄之後，20:30 前推完）==
+使用者 2026-11-25：英文短影音改從英文美洲版挑故事，和英文讀者當天看到的內容一致。寫 issues/DATE/en/short.json。影片由 short.yml 用開源語音 Kokoro 產生（不花 Gemini 額度），紐約早上 8 點（台北約 21:00）自動貼到同一組 Threads、Facebook、Instagram 和 Telegram 英文頻道。這一步失敗不影響任何東西：不通過就不推，直接結束。
 先讀 docs/shorts.md 的「英文版」一節和 routine/short-example-en.json（已核可的英文範例，照它的語氣與結構寫）。
-- 選題：和今天的中文短影音同一件事（中文沒做成就照 6.6 的選題規則挑）。同樣的版型與場次，但不是逐句翻譯：重寫成自然的英文口語，像跟朋友講話。
-- 寫給海外台灣人和關心台灣的外國人：時間用美東時間（「8:30 AM Eastern」），台灣特有的東西補幾個字（TAIEX (Taiwan's main stock index)），金額用 NT$ 或 US$ 寫清楚。
-- 事實、數字、日期和中文版一樣，不加中文版沒有的事；每個數字都要在最近 7 天的日報（中文、en/ 或 en-*/）找得到，否則寫進 derived 說明怎麼算。
+- 選題：從今天的英文美洲版（issues/DATE/en-americas/）三件事裡挑一件，選法同 6.6（有矛盾或意外、有數字）；美洲版今天沒推成，就從亞洲版或歐洲版挑。不用和中文短影音同一件事。版型與場次照 docs/shorts.md，寫成自然的英文口語，像跟朋友講話。
+- 寫給美洲的英文讀者：時間用美東時間（「8:30 AM Eastern」），亞洲、台灣特有的東西補幾個字（TAIEX (Taiwan's main stock index)），金額用 US$ 寫清楚。
+- 事實、數字、日期以那一版和它的 sources.json 為準，不加日報沒有的事；每個數字都要在最近 7 天的日報（中文、en/ 或 en-*/）找得到，否則寫進 derived 說明怎麼算。
 - 禁用：「It's not X, it's Y」、In short、Simply put、Here's the thing、two things、破折號。判斷要在那一場的 source 寫「… is our view, not investment advice」。
 - 檔案要有 "lang": "en"、"date"、"title"（貼文標題，90 字元內，最好是問句或具體的利害關係）。kicker、tag 用大寫英文。整份不能有中文字或全形標點。
 - 6–7 場：第一場 hook、最後一場 cta，cta 的兩句固定是「FiveMinute Daily. One story, made simple, every morning.」「The link's in the bio. See you tomorrow.」。每場 1–3 句、每句 20 個英文字以內，旁白總共 110–135 個英文字（af_heart 每秒約 2.9 字，影片約 45–50 秒）。

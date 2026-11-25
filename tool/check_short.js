@@ -123,7 +123,9 @@ function check(dir, opts) {
   const issues = path.dirname(inEn ? path.dirname(path.resolve(dir)) : path.resolve(dir));
   const days = fs.readdirSync(issues).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= folder).sort().slice(-7);
   let corpus = '';
-  for (const d of days) for (const f of ['sections.json', 'summary.json', 'sources.json', 'en/sections.json', 'en/summary.json']) {
+  // 英文地區版（en-asia／en-europe／en-americas，2026-11-25 起；英文短影音從美洲版挑故事）也算
+  for (const d of days) for (const f of ['sections.json', 'summary.json', 'sources.json', 'en/sections.json', 'en/summary.json']
+    .concat(...['asia', 'europe', 'americas'].map(r => ['en-' + r + '/sections.json', 'en-' + r + '/summary.json', 'en-' + r + '/sources.json']))) {
     const p = path.join(issues, d, f);
     if (fs.existsSync(p)) corpus += fs.readFileSync(p, 'utf8') + '\n';
   }

@@ -404,6 +404,12 @@ podcast-collection/
 | 9 | 社群發文保底第一次正式執行：check_digest 的三件事格式檢查、所有平台照常發出 | 11/20 寄信後 | 後台社群發文卡片、mail 的執行紀錄、失敗通知 |
 | 10 | Instagram 真的用備用圖發出一次（只有網站部署出問題那天才會用到） | 遇到時 | 失敗通知寫「已用備用圖發出」、Instagram 帳號 |
 | 11 | 每日短影音第一次全自動：routine 寫出通過檢查的 short.json、short.yml 做出影片、四個平台都發出（使用者 2026-11-19 決定先做這項新功能，不等清單清空） | 設好 `GEMINI_API_KEY` 之後的第一個平日 | Actions 的 short、後台社群發文卡片、各平台帳號 |
+| 12 | 英文三個地區版第一天（使用者 2026-11-25 決定，新功能）：routine 一天三次寫出 en-asia、en-europe、en-americas，都通過 `check_digest_en --region` | 11/26 | `issues/2026-11-26/en-*`、後台「今天」的英文版方塊 |
+| 13 | 市場表換成 Yahoo 當天數字：markets.yml 推回去、寄信前再換一次（中文版、英文版都要） | 11/26 | Actions 的 markets、當期 sections.json 的表下「Yahoo Finance」 |
+| 14 | 歐洲時段改倫敦 08:00、美洲時段沒有讀者也觸發（Telegram 英文頻道貼美洲版） | 11/26 | 後台「今天」、Telegram 英文頻道 |
+| 15 | 英文短影音從美洲版挑故事（18:00 那次寫，紐約 8 點發） | 11/26 | Actions 的 short、`issues/2026-11-26/en/short.json` |
+| 16 | 網站英文頁依時區轉到地區版、Asia · Europe · Americas 切換 | 11/26 | `/en/issues/2026-11-26/` |
+| 17 | 第一個週日的英文地區版一週回顧 | 11/29 | `issues/2026-11-29/en-*` |
 | 12 | 英文短影音第一次全自動：routine 寫出通過檢查的 `en/short.json`、早上 short.yml 用 Kokoro 做出影片、紐約早上 8 點 Apps Script 觸發、四個平台都發出（使用者 2026-11-23） | 推上 main 之後的第一天，台北 21:00 後 | 後台「今天」的「英文短影音」、Actions 的 short、各平台帳號 |
 
 已知但先不處理：`site/index.html`、`Code.gs` 檔案過大；區塊定義要三處同步（`site/menu.json`、`Code.gs` 的 `SECTIONS`、`routine/prompt.txt`）。增加曝光的後續項目見 [docs/growth.md](docs/growth.md)。

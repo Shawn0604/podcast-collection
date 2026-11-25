@@ -11,7 +11,7 @@
 | 2 | 標題寫中文，不放原文標題 | check_digest ERROR |
 | 3 | 同一事件只放 1 則；不重複推薦過的網址 | check_digest ERROR |
 | 4 | 數字要有來源與資料日，不憑記憶 | prompt |
-| 5 | 市場數字表由 `tool/markets_table.js` 產生：有 ▲▼ 箭頭、漲跌幅、紅漲綠跌說明 | check_digest ERROR |
+| 5 | 市場數字表由 `tool/markets_table.js` 產生：有 ▲▼ 箭頭、漲跌幅、紅漲綠跌說明。routine 連不到 Yahoo，先放 FRED 的表；推上 main 後 `markets.yml` 和寄信前會換成 Yahoo 當天的數字（使用者 2026-11-25：FRED 常晚好幾天） | check_digest ERROR |
 | 6 | Email 用 FT 風格配色（暖黑字、claret 連結、鮭魚色重點框），除了 logo 不出現綠色 | send_mail neutral() |
 | 7 | 網站與 LINE 用品牌綠（墨綠＋萊姆），LINE 跟網站一致 | 人工 |
 | 8 | LINE 的內容要等於 Email（各人勾選的版本） | 人工 |
@@ -47,7 +47,7 @@
 | 38 | 使用 Google 帳號訂閱／登入只是多一個選項，Email 輸入框永遠保留；App 內建瀏覽器（LINE、Facebook、Threads 等）不顯示 Google 按鈕；只取 Email，不存姓名與大頭貼；隱私權頁要寫明 | test_code_gs（查驗與各種訂閱狀態）；人工 |
 | 39 | 改網站畫面要整站一起驗（使用者 2026-11-16：「主動修復、全面檢查，不是我說有問題才修」）：每一頁 × 登入前後與各種訂閱狀態 × 320–1280px × **深色與淺色** × WebKit（iPhone）都不能有文字重疊、看不見的字（白底白字、導覽列蓋在白紙上）、超出畫面；網站外框的 class 不能和單期版面（`tool/pdf_layout.js`）同名 | `tool/check_layout.js`（上線前在電腦跑）；build_site（撞名就停止部署）|
 | 40 | 每日短影音（使用者 2026-11-19）：一支只講一件事；畫面與旁白的數字都查得到來源，自己算的寫在 `derived`；像跟朋友講話，不用「不是 X 而是 Y」「問題出在……：」這類 AI 套路句；判斷要在畫面上標出來；和每天的圖片貼文分開發，影片失敗不影響圖片貼文。見 [shorts.md](shorts.md) | check_short ERROR＋prompt |
-| 41 | 英文短影音（使用者 2026-11-23）：和中文版同一組社群帳號、同一個故事，重寫成英文口語不逐句翻譯；事實與數字和中文版一樣；不能有中文字；旁白用開源語音，不另外開 Gemini 帳號拿額度；發文時間由 Apps Script 控制（紐約早上 8 點），不用 GitHub 排程。見 [shorts.md](shorts.md)「英文版」 | check_short ERROR（`"lang": "en"`）＋test_code_gs（定時觸發、platform 名稱）＋prompt |
+| 41 | 英文短影音（使用者 2026-11-23；2026-11-25 改）：和中文版同一組社群帳號；故事從英文美洲版挑（台北 18:00 那次寫，和英文讀者當天看到的一致），寫成英文口語；事實與數字以那一版為準；不能有中文字；旁白用開源語音，不另外開 Gemini 帳號拿額度；發文時間由 Apps Script 控制（紐約早上 8 點），不用 GitHub 排程。見 [shorts.md](shorts.md)「英文版」 | check_short ERROR（`"lang": "en"`）＋test_code_gs（定時觸發、platform 名稱）＋prompt |
 | 42 | 後台的狀態要有固定的邏輯（使用者 2026-11-23：每天看起來都要一樣）：〈今天〉每天固定同樣的項目、同樣的順序；每一項只用同一套狀態（成功、部分成功、失敗、進行中、未到時間、不適用、沒有紀錄），只由「對象的結果＋時間」算出來，不寫特例；一天的狀態取最差的；〈今天〉和〈每日紀錄〉用同一份判斷；內容提醒不影響狀態，另外列。〈今天〉畫成流程圖（今天這期 → 寄給讀者、貼到社群，依時間由左到右），名稱從使用者的角度寫（「寄給美洲讀者」，不用「成長」「菜單」這類內部用語）。「應收」只算寄出時已經訂閱的人。加新的自動工作＝在 `dayItems` 加一項（指定 `group`）並寫進 [admin.md](admin.md) 的表 | 人工（admin.md 的 8 項表與程式一致） |
 
 | 43 | 英文地區版要好讀、有溫度（使用者 2026-11-25：字不要太多、讀起來不吃力）：開頭一句問候；全信 350 字以內（不含市場表）；三件事每件 25 字以內；每則摘要兩句、What it means for you 一句；句子平均 15 字左右、一句最多一個數字；口語（you、縮寫），不用 surge／plummet 這類誇張字和 AI 套路句；市場表用 `tool/markets_world.js`（當天數字，不用晚好幾天的 FRED） | check_digest_en ERROR／WARN（`--region`）|

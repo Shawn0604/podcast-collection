@@ -153,6 +153,10 @@ add('en-manage-to-zh', '/en/?t=tok_en_1234567890&l=zh');
 // ---- 每一期 ----
 zhIssues.forEach(d => add('zh-issue-' + d, '/issues/' + d + '/'));
 enIssues.forEach(d => add('en-issue-' + d, '/en/issues/' + d + '/'));
+// 英文地區版（2026-11-25 起）：每一版自己的網頁，?r=1 不依時區轉頁
+enIssues.forEach(d => ['asia', 'europe', 'americas'].forEach(r => {
+  if (fs.existsSync(path.join(SITE, 'en', 'issues', d, r, 'index.html'))) add('en-issue-' + d + '-' + r, '/en/issues/' + d + '/' + r + '/?r=1');
+}));
 add('zh-issue-line', '/issues/' + LAST + '/', { act: async p => { await p.click('#seg [data-m=line]'); await p.waitForTimeout(700); } });
 add('zh-issue-mine', '/issues/' + LAST + '/', { ls: prof(STATES.tok_email_12345678) });
 add('zh-issue-mine-old', '/issues/' + zhIssues[0] + '/', { ls: prof(STATES.tok_email_12345678) });

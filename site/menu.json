@@ -8,11 +8,11 @@
       "desc": "從新聞與政府公布的數據中挑選重點",
       "en_desc": "The key points from the news and official data",
       "items": [
-        { "key": "markets", "label": "市場數字", "en": "Markets", "desc": "美股、美國公債利率、恐慌指數、油價、台幣與澳幣匯率，並與一年前比較", "en_desc": "US stocks, US Treasury yields, the VIX fear gauge, oil, Taiwan dollar and Australian dollar, also compared with a year ago" },
-        { "key": "macro", "label": "經濟與利率", "en": "Economy & rates", "desc": "美國與澳洲的利率決策、物價與就業，以及全球市場大事", "en_desc": "Rate moves, inflation and jobs in the US and Australia, plus big global market events" },
-        { "key": "tw", "label": "台股與半導體", "en": "Taiwan stocks & chips", "desc": "台股、台積電及其供應鏈、全球半導體產業", "en_desc": "Taiwan stocks, TSMC and its suppliers, the global chip industry" },
+        { "key": "markets", "label": "市場數字", "en": "Markets", "desc": "美股、美國公債利率、恐慌指數、油價、台幣與澳幣匯率，並與一年前比較", "en_desc": "Stocks, interest rates, currencies and oil for your region, with today's numbers" },
+        { "key": "macro", "label": "經濟與利率", "en": "Economy & rates", "desc": "美國與澳洲的利率決策、物價與就業，以及全球市場大事", "en_desc": "Central banks, inflation and jobs in your region, plus big global events" },
+        { "key": "tw", "label": "台股與半導體", "en": "Markets & companies", "desc": "台股、台積電及其供應鏈、全球半導體產業", "en_desc": "Your region's stock markets and big companies; the Asia edition covers TSMC and chips" },
         { "key": "ai", "label": "AI 與科技產業", "en": "AI & tech", "desc": "AI 公司與新產品、雲端、科技大廠、新創募資", "en_desc": "AI companies and products, cloud, big tech, startup funding" },
-        { "key": "podcasts", "label": "Podcast 精選", "en": "Podcast picks", "desc": "從下列節目的新集數中精選幾集，並建議從哪一段開始聽", "en_desc": "A few new episodes from the shows below, and where to start listening" },
+        { "key": "podcasts", "label": "Podcast 精選", "en": "Podcast picks", "desc": "從下列節目的新集數中精選幾集，並建議從哪一段開始聽", "en_desc": "A few new English-language episodes, and where to start listening" },
         { "key": "calendar", "label": "接下來要看", "en": "What's next", "desc": "未來幾天將公布的重要數據與值得關注的事件", "en_desc": "Key data releases and events coming up in the next few days" }
       ]
     },

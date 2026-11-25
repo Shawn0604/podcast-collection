@@ -7,7 +7,7 @@
 - YouTube Shorts、TikTok 沒有自動發：用 API 上傳的影片要先通過平台審核才能公開（YouTube 未審核的專案上傳一律鎖成私人）
 - 狀態：2026-11-19 工具與 short.yml 上線；2026-11-21 GitHub 上用範例試做通過（Leda、50.8 秒、中文字型正常），同一天 routine 加上第 6.6 節，每天自動發（週日也做，從本週重點挑；使用者 2026-11-21）
 - 樣板與決策過程：`handoff/短影音樣板_2026-11-19/樣板說明.md`（不在這個 repo）
-- 英文版（2026-11-23）：同一個故事的英文影片，貼到**同一組** Threads、Facebook、Instagram 帳號和 Telegram 英文頻道，紐約早上 8 點發。見下面「英文版」
+- 英文版（2026-11-23；2026-11-25 起故事從英文美洲版挑）：英文影片，貼到**同一組** Threads、Facebook、Instagram 帳號和 Telegram 英文頻道，紐約早上 8 點發。見下面「英文版」
 
 ## 流程
 
@@ -112,8 +112,8 @@ v1 太生硬（像一串新聞標題），v2 太像 AI（「不是 X 而是 Y」
 使用者 2026-11-23 決定：英文版放在同一組社群帳號，中文早上發、英文晚一點發。不另外申請 Gemini 帳號（規避免費額度違反 Google 條款，也可能連中文版的金鑰一起被停），英文旁白改用開源的 Kokoro。
 
 ```
-routine 第 6.7 節 → issues/DATE/en/short.json（"lang": "en"）→ node tool/check_short.js issues/DATE/en 通過才推（10:30 前）
-  └→ short.yml（push）：只產生影片、放上 fiveminute-shorts.pages.dev/DATE-en.mp4，不發文（早上就知道做不做得出來）
+routine 第 6.7 節 → issues/DATE/en/short.json（"lang": "en"）→ node tool/check_short.js issues/DATE/en 通過才推（台北 18:00 那次，英文美洲版推完後，20:30 前）
+  └→ short.yml（push）：只產生影片、放上 fiveminute-shorts.pages.dev/DATE-en.mp4，不發文（發文前就知道做不做得出來）
 Apps Script waveTick（每小時）→ 紐約當地 8–11 點、今天還沒觸發 → functions/mail/wave.js（wave=short-en）
   └→ short.yml（action=post、issue=issues/DATE/en、scheduled=yes）：重新產生影片 → 貼到 Threads、Facebook、Instagram Reels、Telegram 英文頻道
 ```
@@ -147,7 +147,7 @@ Apps Script waveTick（每小時）→ 紐約當地 8–11 點、今天還沒觸
 | `chain` | 最多 3 個 `nodes`；`title` 18 字元、`link` 與 `sub` 28 字元 |
 | `takeaway` | `points` 最多 2 個（`title` 18、`sub` 34 字元）；`card.bullets` 最多 2 條、每條 50 字元 |
 
-寫法：同一個故事重寫成英文口語，不是逐句翻譯；寫給海外台灣人和關心台灣的外國人，時間用美東時間，台灣特有的東西補幾個字；事實與數字和中文版一樣。判斷那一場的 `source` 寫「… is our view, not investment advice」。
+寫法（使用者 2026-11-25 改）：從當天的英文美洲版三件事挑一件（美洲版沒推成就從亞洲版或歐洲版挑），寫成英文口語；寫給美洲的英文讀者，時間用美東時間，亞洲、台灣特有的東西補幾個字；事實與數字以那一版為準。判斷那一場的 `source` 寫「… is our view, not investment advice」。
 
 ## 手動
 

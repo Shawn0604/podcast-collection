@@ -58,7 +58,7 @@ const issues = fs.readdirSync(dir)
 const meta = (page, re, tag) => page.replace(re, () => tag);
 // 搜尋結果上的標題（<title>）：搜尋的人會打「台股」「日期」，所以放完整日期和主題詞；分享預覽（og:title）維持信件主旨
 // 中文：2026/11/21 台股財經早報：台股跌 2,393 點…｜早上五分鐘（週日：一週財經回顧）
-// 英文：Taiwan Market Brief, Nov 21, 2026: Taiwan stocks drop…｜FiveMinute Daily（週日：Taiwan Markets Week in Review）
+// 英文：Taiwan Market Brief, Nov 21, 2026: Taiwan stocks drop…｜FiveMinute Daily（週日：Taiwan Markets Week in Review）；地區版是 Asia／Europe／US Market Brief
 const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const bareTitle = t => String(t).replace(/^(本週精選\s*)?\d+\/\d+｜/, '').replace(/^(Week in review|[A-Z][a-z]{2} \d{1,2})\s*\|\s*/, '');
 const seoTitle = (it, en) => {
@@ -113,9 +113,9 @@ const GLOBE = (tpl.match(/<a class="lang"[^>]*>(<svg[\s\S]*?<\/svg>)EN<\/a>/) ||
 let enTpl = tpl;
 enTpl = swap(enTpl, '<html lang="zh-Hant">', '<html lang="en">');
 enTpl = meta(enTpl, /<title>[^<]*<\/title>/, '<title>FiveMinute Daily | Markets, chips and AI from Taipei, in five minutes</title>');
-enTpl = meta(enTpl, /<meta name="description" content="[^"]*">/, '<meta name="description" content="A free daily email from Taipei: US and Taiwan stocks, rates, chips and AI in plain English, with what each story means for you.">');
+enTpl = meta(enTpl, /<meta name="description" content="[^"]*">/, '<meta name="description" content="A free daily email in three regional editions (Asia, Europe, the Americas): markets, rates, chips and AI in plain English, with what each story means for you.">');
 enTpl = meta(enTpl, /<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="FiveMinute Daily">');
-enTpl = meta(enTpl, /<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="A free daily email from Taipei: US and Taiwan stocks, rates, chips and AI in plain English.">');
+enTpl = meta(enTpl, /<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="A free daily email in three regional editions: markets, rates, chips and AI in plain English.">');
 enTpl = swap(enTpl, '<a class="logo" href="/"><img src="/icons/favicon.svg" alt="">早上五分鐘</a>', '<a class="logo" href="/en/"><img src="/icons/favicon.svg" alt="">FiveMinute Daily</a>');
 enTpl = swap(enTpl, '<a class="tab hide-s" href="/#how">訂閱方式</a>', '<a class="tab hide-s" href="/en/#how">How it works</a>');
 enTpl = swap(enTpl, '<a class="tab" href="/?archive" id="navarch">往期內容</a>', '<a class="tab" href="/en/issues/" id="navarch">Past issues</a>');

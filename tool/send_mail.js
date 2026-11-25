@@ -416,10 +416,11 @@ async function main() {
   const tkm = require('./takeaways');
   tkm.withSummary(j, dir);
   if (jEn) tkm.withSummary(jEn, path.join(dir, en.sub));
-  // 地區版的市場表：寄出前換成 Yahoo Finance 當下的數字（routine 連不到 Yahoo，只能先放 FRED 的表；tool/refresh_markets.js）。換不成就照原本的寄
-  if (jEn && jEn.region) {
-    try { if (await require('./refresh_markets').refresh(jEn, jEn.region, { all: true })) console.log('英文' + jEn.region + '版的市場表已換成寄出當下的數字'); }
-    catch (e) { console.warn('英文' + jEn.region + '版的市場表沒換成，照原本的寄：' + e.message); }
+  // 市場表：寄出前換成 Yahoo Finance 當下的數字（routine 連不到 Yahoo，只能先放 FRED 的表；tool/refresh_markets.js）。換不成就照原本的寄
+  for (const [J, kind, name] of [[j, 'zh', '中文版'], [jEn, jEn && (jEn.region || 'en'), '英文版']]) {
+    if (!J) continue;
+    try { if (await require('./refresh_markets').refresh(J, kind, { all: true })) console.log(name + '（' + kind + '）的市場表已換成寄出當下的數字'); }
+    catch (e) { console.warn(name + '（' + kind + '）的市場表沒換成，照原本的寄：' + e.message); }
   }
 
   if (MODE === 'test' && env.TEST_LANG === 'en') {

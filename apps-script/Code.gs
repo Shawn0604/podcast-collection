@@ -1466,7 +1466,7 @@ const ASM = {
     why: 'You are receiving this because you subscribed to ' + EN_NAME + '. ', manage: 'Change preferences or unsubscribe', archive: 'Past issues',
     textHead: (d, n, m) => EN_NAME + ' ' + d + ' (' + n + ' items, about ' + m + ' min)', textWeb: 'Read on the web: ', textSec: t => '\n[' + t + ']\n', textManage: 'Change preferences or unsubscribe: ' },
 };
-const SECTION_EN = { markets: 'Markets', macro: 'Economy & rates', tw: 'Taiwan stocks & chips', ai: 'AI & tech', podcasts: 'Podcast picks', calendar: "What's next" };
+const SECTION_EN = { markets: 'Markets', macro: 'Economy & rates', tw: 'Markets & companies', ai: 'AI & tech', podcasts: 'Podcast picks', calendar: "What's next" };
 function assemble(j, keys, token, opts) {
   opts = opts || {};
   const lang = langOf(opts.lang), A = ASM[lang], en = lang === 'en';
