@@ -1,0 +1,65 @@
+{
+ "date": "2026-11-25",
+ "items": [
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "The Motley Fool（Yahoo Finance）",
+   "title": "美股晶片股回吐，那斯達克跌 1.5%",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/stock-market-today-nov-24-221148355.html",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美股 11/24 晶片股回吐",
+   "published": "2026-11-24",
+   "tier": "原始報導",
+   "confirm": "https://journalarta.com/en/2026/11/25/stock-market-today-dow-tops-50000-while-chip-selloff-drags-nasdaq-down-1-48/",
+   "why": "台股暴漲隔晚美股晶片股就回吐，直接影響今天台股開盤"
+  },
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "NOWnews",
+   "title": "台股一天漲 3,310 點，史上最大漲點",
+   "url": "https://www.nownews.com/news/6895081",
+   "length": "約 2 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "台股 11/24 大漲",
+   "published": "2026-11-24",
+   "tier": "原始報導",
+   "confirm": "https://www.aiposthub.com/taiex-40122-rebound-3310-tsmc-2230-20261125/",
+   "why": "台股史上最大單日漲點，很多讀者的資產一天大幅變動"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "M觀點",
+   "title": "EP356. 黃仁勳意外閃電回歸、AI 基建股再遭重擊、FSD V15 正式推出、這波修正跌夠了嗎？ | M觀點",
+   "url": "https://player.soundon.fm/p/b8f5a471-f4f7-4763-9678-65887beda63a/episodes/2d0ce706-da57-4f3c-a757-3266c116ffb9",
+   "length": "70 分鐘",
+   "verified": "media.json",
+   "event": "台股 11/24 大漲",
+   "published": "2026-11-23",
+   "tier": "",
+   "confirm": "",
+   "why": "中文節目把黃仁勳回任和這波修正放在一起談，補充台股大漲的背景"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BEA",
+   "title": "美國 10 月 PCE",
+   "url": "https://bea.gov/news/2026/personal-income-and-outlays-september-2026",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed",
+   "title": "Fed 12 月會議",
+   "url": "https://federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
