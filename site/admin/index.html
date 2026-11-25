@@ -6,15 +6,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>後台｜早上五分鐘</title>
+<script>try{var t=localStorage.getItem('fm_admin_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
 <style>
   :root {
     --green:#0F3D2E; --lime:#C6F432; --leaf:#3F8F12; --line:#06C755; --red:#B42318; --amber:#B54708;
     --bg:#F3F6F2; --card:#FFFFFF; --ink:#0F2A20; --ink2:#3E5A4F; --muted:#5E7268; --hair:#E2E9E4; --soft:#EEF3EF;
   }
+  /* 深色：跟系統設定（沒選「淺色」時），或在右上角選了「深色」（html[data-theme]，存在 localStorage fm_admin_theme，和網站的設定分開） */
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#0C1512; --card:#13201B; --ink:#E8F0EB; --ink2:#B8C9C0; --muted:#8FA59A; --hair:#22332B; --soft:#1A2A23; }
+    :root:not([data-theme="light"]) { --bg:#0C1512; --card:#13201B; --ink:#E8F0EB; --ink2:#B8C9C0; --muted:#8FA59A; --hair:#22332B; --soft:#1A2A23; --edge:#3B5046; color-scheme:dark; }
   }
+  :root[data-theme="dark"] { --bg:#0C1512; --card:#13201B; --ink:#E8F0EB; --ink2:#B8C9C0; --muted:#8FA59A; --hair:#22332B; --soft:#1A2A23; --edge:#3B5046; color-scheme:dark; }
+  :root[data-theme="light"] { color-scheme:light; }
+  .thm { flex:none; border:1px solid rgba(255,255,255,.28); background:transparent; color:#fff; font:inherit; font-size:13px; font-weight:700; padding:5px 11px; border-radius:999px; cursor:pointer; white-space:nowrap; }
+  .thm:hover { background:rgba(255,255,255,.12); }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; font-size:15px; line-height:1.55; }
   a { color:var(--leaf); }
@@ -169,7 +175,7 @@
   a.pc { cursor:pointer; text-decoration:underline; }
   .tips { margin:0; padding-left:20px; } .tips li { margin:4px 0; overflow-wrap:anywhere; } .tips li.warn::marker { color:var(--amber); } .tips li.bad::marker { color:var(--red); }
   /* 今天：流程圖（像 n8n：方塊＝一項，顏色＝狀態；左邊今天這期，分兩路往右） */
-  :root { --edge:#B7C6BD; } @media (prefers-color-scheme: dark) { :root { --edge:#3B5046; } }
+  :root { --edge:#B7C6BD; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --edge:#3B5046; } } :root[data-theme="dark"] { --edge:#3B5046; }
   .fm { position:relative; display:grid; grid-template-columns:minmax(150px,200px) minmax(0,1fr); column-gap:64px; align-items:center; }
   .fm svg.edges { position:absolute; left:0; top:0; pointer-events:none; overflow:visible; }
   .fm svg.edges path { fill:none; stroke:var(--edge); stroke-width:2; } .fm svg.edges path.hd { fill:var(--edge); stroke:none; }
@@ -242,7 +248,7 @@
 <header><div class="bar">
   <a class="brand" href="/admin/"><img src="/icons/android-chrome-192.png" alt="">早上五分鐘 <small>後台</small></a>
   <nav class="tabs"><button data-tab="today" class="on">今天</button><button data-tab="log">每日紀錄</button><button data-tab="subs">訂閱者</button><button data-tab="growth">訂閱人數</button><button data-tab="feedback">讀者意見</button><button data-tab="menu">主題熱度</button><button data-tab="team">管理者</button><button data-tab="how">運作方式</button></nav>
-  <span class="sp"></span><span class="who" id="who"></span><a class="site" href="/" target="_blank">打開網站 ↗</a>
+  <span class="sp"></span><button type="button" class="thm" id="thm" title="切換深淺色"></button><span class="who" id="who"></span><a class="site" href="/" target="_blank">打開網站 ↗</a>
 </div></header>
 <main id="main"><div class="card"><div class="sk" style="width:30%"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></main>
 <div class="toast" id="toast" role="status"></div>
@@ -1168,6 +1174,21 @@ function renderHow() {
     + '<div class="card"><h2>出問題時看哪裡</h2><table>' + where + '</table></div>'
     + '<p class="note more">更完整的說明：repo 的 README「系統總覽」「英文地區版」、docs/operations.md</p>';
 }
+
+// ===== 深淺色（使用者 2026-11-26：後台一直沒有切換深淺色的地方）=====
+// 自動＝跟手機或電腦的設定；選了淺色、深色就記在這台裝置（localStorage fm_admin_theme）
+(function themeSwitch() {
+  const b = $('#thm'), ORDER = ['auto', 'light', 'dark'], NAME = { auto: '◐ 自動', light: '☀ 淺色', dark: '☾ 深色' };
+  const cur = () => document.documentElement.getAttribute('data-theme') || 'auto';
+  const paint = () => { b.textContent = NAME[cur()]; b.setAttribute('aria-label', '深淺色：' + NAME[cur()].slice(2) + '（按一下切換）'); };
+  b.onclick = () => {
+    const next = ORDER[(ORDER.indexOf(cur()) + 1) % ORDER.length];
+    if (next === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', next);
+    try { next === 'auto' ? localStorage.removeItem('fm_admin_theme') : localStorage.setItem('fm_admin_theme', next); } catch (e) {}
+    paint(); if (typeof drawEdges === 'function') drawEdges();
+  };
+  paint();
+})();
 
 // ===== 分頁 =====
 const TABS = { today: renderToday, subs: renderSubs, growth: renderGrowth, feedback: renderFeedback, menu: renderMenu, log: renderLog, team: renderTeam, how: renderHow };
