@@ -411,7 +411,9 @@ async function main() {
   const en = pickEn(dir, enWave, j.date);
   let jEn = en.j, enErr = en.errs.join('；');
   const enFile = path.join(dir, en.sub, 'sections.json');
-  if (jEn && en.fallback) enErr = [enErr, '英文' + enWave + '版（' + enCandidates(enWave)[0] + '）還沒推上來，這個時段的英文讀者改收 ' + en.sub].filter(Boolean).join('；');
+  // 通知和後台用一般說法（使用者：後台名稱從使用者的角度寫）
+  const ED = { 'en-asia': '英文亞洲版', 'en-europe': '英文歐洲版', 'en-americas': '英文美洲版', en: '舊的單一英文版' }, WV = { asia: '亞洲', europe: '歐洲', americas: '美洲' };
+  if (jEn && en.fallback) enErr = [enErr, ED[enCandidates(enWave)[0]] + '還沒推上來，' + WV[enWave] + '時段的英文讀者改收' + ED[en.sub]].filter(Boolean).join('；');
   // summary.json 讀進來：三件事的備援（tool/takeaways.js），LINE 卡片、Telegram、Threads、Facebook、Instagram 都用
   const tkm = require('./takeaways');
   tkm.withSummary(j, dir);

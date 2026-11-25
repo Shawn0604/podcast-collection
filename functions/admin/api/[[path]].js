@@ -132,7 +132,7 @@ async function mailRuns(env) {
   return { ok: true, ready: true, runs: (j.workflow_runs || []).map(x => ({ id: x.id, event: x.event, status: x.status, conclusion: x.conclusion, created: x.created_at, url: x.html_url, title: x.display_title })) };
 }
 // 後台「今天」的排程卡：每個自動工作最近幾次的結果（同一個權杖，只讀 Actions）
-const JOBS = ['mail.yml', 'short.yml', 'data.yml', 'threads.yml', 'docs.yml', 'site.yml'];
+const JOBS = ['mail.yml', 'short.yml', 'markets.yml', 'data.yml', 'threads.yml', 'docs.yml', 'site.yml'];
 async function jobRuns(env) {
   if (!env.MAIL_DISPATCH_TOKEN) return { ok: true, ready: false, jobs: {} };
   const jobs = {};

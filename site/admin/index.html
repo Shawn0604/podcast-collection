@@ -177,7 +177,7 @@
   .fm-split { display:none; }
   .fm-lanes { display:grid; gap:18px; min-width:0; }
   .ln-h { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin:0 0 6px; } .ln-h b { font-size:13px; } .ln-h span { font-size:12px; color:var(--muted); }
-  .ln-n { display:grid; grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr) 26px minmax(0,1fr); align-items:stretch; }
+  .ln-n { display:grid; grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr) 26px minmax(0,1fr) 26px minmax(0,1fr); align-items:stretch; } /* 最多 4 個方塊（貼到社群 4 項），寄給讀者 3 項時第 4 格空著，兩路對齊 */
   .src-n { display:flex; flex-direction:column; }
   .ar { position:relative; align-self:center; height:2px; background:var(--edge); margin:0 7px 0 3px; }
   .ar::after { content:''; position:absolute; right:-7px; top:-5px; border:6px solid transparent; border-left:7px solid var(--edge); border-right:0; }
@@ -309,7 +309,7 @@ const STATES = {
   none: { t: '沒有紀錄', c: 'skip', i: '–' },
 };
 const GROUPS = {
-  content: { t: '今天這期', d: 'Claude 每天 08:00 寫好推上' },
+  content: { t: '今天這期', d: 'Claude 08:00 寫中文版與英文亞洲版、15:00 歐洲版、18:00 美洲版' },
   mail: { t: '寄給讀者', d: 'Email・LINE，依讀者所在時區寄三次' },
   social: { t: '貼到社群', d: 'Threads・Facebook・Instagram・Telegram' },
 };
@@ -320,6 +320,7 @@ const loadArch = () => ARCH ? Promise.resolve(ARCH) : Promise.all(['/archive.jso
 // 英文地區版（2026-11-26 起，使用者 2026-11-25）：亞洲版 08:40–09:30、歐洲版 15:00–16:00、美洲版 18:00–20:00 寫好（台北）
 const EN_REGIONAL_FROM = '2026-11-26';
 const EN_REG = [['asia', '亞洲版'], ['europe', '歐洲版'], ['americas', '美洲版']];
+const EN_ED_NAME = { asia: '亞洲版', europe: '歐洲版', americas: '美洲版' }; // 英文讀者收哪一版＝他的寄送時段
 // 某個時區在 date 這一天的 hh:mm，換成時間戳（毫秒）
 function tzAt(date, hh, mm, tz) {
   const g = Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10), hh, mm || 0);
@@ -340,7 +341,7 @@ function waveRuns(runs, date, mode) {
   return { n: rs.length, sent: sum('sent'), line: sum('line'), readerErrs: errs.filter(readerErr), otherErrs: errs.filter(e => !readerErr(e)) };
 }
 
-// 一天的 8 個項目（順序固定：今天這期 2 項、寄給讀者 3 項、貼到社群 3 項）。now 之前的期限都已經過了，所以「紀錄」看過去的日子也是同一套判斷
+// 一天的 10 個項目（順序固定：今天這期 4 項、寄給讀者 3 項、貼到社群 4 項；2026-11-26 起英文分三個地區版、Telegram 英文頻道改在美洲那一波貼）。now 之前的期限都已經過了，所以「紀錄」看過去的日子也是同一套判斷
 function dayItems(date, now) {
   const o = OV, isToday = date === o.today;
   const zhOut = isToday ? !!(o.latest && o.latest.date === date) : ARCH.zh.has(date);
@@ -355,6 +356,9 @@ function dayItems(date, now) {
     return { label, url, s: !x ? 'miss' : x.status === 'failed' ? 'fail' : 'ok',
       note: !x ? '' : x.status === 'failed' ? x.note : (x.status === 'text' ? '改發純文字・' : '') + '已貼 ' + x.time + (x.note && x.status !== 'text' ? '・' + x.note : '') };
   });
+  // 英文地區版的一項：推上了沒有（今天看 /en/latest.json、過去看 /en/archive.json 的 regions）
+  const enReg = (r, node, start, deadline, local) => ({ key: 'en-' + r, node, label: node, group: 'content', date, start, deadline, since: EN_REGIONAL_FROM, local,
+    targets: [{ label: node, s: enRegs.includes(r) ? 'ok' : 'miss' }], link: enRegs.includes(r) ? ['/en/issues/' + date + '/' + r + '/?r=1', '看這一版'] : null });
   // 寄信：今天看每位讀者（waves），過去的日子看寄送紀錄。今天寄出後才訂閱的人（late）不算在內：確認時的歡迎信已附最新一期
   const mail = (key, node, wave, mode, tz, local, h0, h1, m1) => {
     const r = waveRuns(o.runs, date, mode);
@@ -378,19 +382,22 @@ function dayItems(date, now) {
     { key: 'zh', node: '中文版', label: '中文版', group: 'content', date, start: T(8, 0), deadline: T(9, 0),
       targets: [{ label: '中文版', s: zhOut ? 'ok' : 'miss', note: zhOut && isToday ? (o.latest.subject || '') + '・' + o.latest.items + ' 則' : '' }],
       link: zhOut ? ['/issues/' + date + '/', '看這期'] : null },
-    regional
-      ? { key: 'en', node: '英文版', label: '英文三個地區版', group: 'content', date, start: T(8, 40), deadline: T(20, 0), waiting: !zhOut,
-        targets: EN_REG.map(([r, label]) => ({ label, s: enRegs.includes(r) ? 'ok' : 'miss', url: enRegs.includes(r) ? '/en/issues/' + date + '/' + r + '/' : '' })),
-        local: '亞洲版 09:30、歐洲版 16:00、美洲版 20:00 前', link: enOut ? ['/en/issues/' + date + '/', '看這期'] : null }
-      : { key: 'en', node: '英文版', label: '英文版', group: 'content', date, start: T(8, 40), deadline: T(9, 30), waiting: !zhOut,
+    // 英文：亞洲版跟著中文版寫；歐洲版在倫敦早上 8 點寄之前、美洲版在紐約早上 7 點寄之前寫好（各給一小時，夏令時間自動換算）。
+    // 2026-11-26 以前是單一英文版（翻譯），記在「英文亞洲版」那一格
+    regional ? enReg('asia', '英文亞洲版', T(8, 40), T(9, 30), '跟著中文版寫，寫好就寄給亞洲讀者')
+      : { key: 'en', node: '英文亞洲版', label: '英文版（11/26 前是單一翻譯版）', group: 'content', date, start: T(8, 40), deadline: T(9, 30), waiting: !zhOut,
         targets: [{ label: '英文版', s: enOut ? 'ok' : 'miss', note: enOut && isToday ? o.en.subject || '' : '' }],
         link: enOut ? ['/en/issues/' + date + '/', '看這期'] : null },
+    enReg('europe', '英文歐洲版', tzAt(date, 7, 0, LDN), tzAt(date, 8, 0, LDN), '倫敦早上 8 點寄出前寫好'),
+    enReg('americas', '英文美洲版', tzAt(date, 5, 0, NYC), tzAt(date, 7, 0, NYC), '紐約早上 7 點寄出前寫好'),
     mail('asia', '亞洲', 'asia', 'live', TPE, '台北早上，出刊就寄', 8, 9, 45),
     mail('europe', '歐洲', 'europe', 'live-europe', LDN, '倫敦早上 8–10 點', 8, 10),
     mail('americas', '美洲', 'americas', 'live-americas', NYC, '紐約早上 7–10 點', 7, 10),
-    { key: 'social', node: '圖文', label: '社群圖文', group: 'social', kind: 'plat', date, start: T(8, 0), deadline: T(10, 0), since: '2026-11-18', waiting: !zhOut, targets: plat(SOCIAL) },
+    { key: 'social', node: '圖文', label: '社群圖文', group: 'social', kind: 'plat', date, start: T(8, 0), deadline: T(10, 0), since: '2026-11-18', waiting: !zhOut, targets: plat(regional ? SOCIAL.filter(p => p[0] !== 'telegram-en') : SOCIAL) },
     { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: T(10, 30), since: '2026-11-24', waiting: !zhOut, targets: plat(SHORT),
       jobFail: failed(zr), run: zr, why: failed(zr) ? '影片工作失敗' : '' },
+    { key: 'tgEn', node: 'TG 英文', label: 'Telegram 英文頻道（美洲版）', group: 'social', kind: 'plat', date, start: tzAt(date, 7, 0, NYC), deadline: tzAt(date, 10, 0, NYC), since: EN_REGIONAL_FROM,
+      local: '紐約早上 7 點，寄給美洲讀者時一起貼', targets: plat(SOCIAL.filter(p => p[0] === 'telegram-en')) },
     { key: 'shortEn', node: '英文短影音', label: '英文短影音', group: 'social', kind: 'plat', date, start: tzAt(date, 8, 0, NYC), deadline: tzAt(date, 12, 0, NYC), since: '2026-11-23', targets: plat(SHORT_EN),
       local: '紐約早上 8 點發', jobFail: failed(ep) || failed(eb), run: ep || eb,
       why: failed(ep) ? '發文工作失敗' : failed(eb) ? '早上試做影片失敗，紐約早上 8 點發文前要修' : eb && eb.status === 'completed' && !ep ? '早上試做影片成功，等紐約早上 8 點發' : '' },
@@ -589,6 +596,7 @@ const SCHED = [
   { when: '推上就寄、09:30 備援', name: '寄給亞洲讀者、社群圖文', wf: 'mail.yml' },
   { when: '日報推上後', name: '中文短影音', wf: 'short.yml', how: '做約 45 秒的影片，發到 Threads、Facebook、IG Reels、TG 中文' },
   { when: '倫敦 8 點、紐約 7 點', name: '寄給歐洲、美洲讀者', how: 'Apps Script 每小時檢查一次（waveTick）' },
+  { when: '每期推上後', name: '市場表換成當天數字', wf: 'markets.yml', how: 'Yahoo Finance；換好推回去並重新部署網站（寄信前也會再換一次）' },
   { when: '每天 02:17、05:17', name: '市場資料更新', wf: 'data.yml' },
   { when: '每週二 11:17', name: 'Threads 權杖更新', wf: 'threads.yml' },
   { when: '每週一 10:00', name: '文件檢查', wf: 'docs.yml' },
@@ -708,7 +716,7 @@ async function renderGrowth() {
 
 // ===== 每日紀錄：過去每天一列（和「今天」同樣 8 項），加上所有自動工作、原始寄送紀錄與用量 =====
 async function renderLog() {
-  main.innerHTML = '<h1>每日紀錄</h1><p class="sub">過去每天的 8 項做得怎麼樣：寄給讀者、貼到社群</p><div class="card"><div class="sk"></div><div class="sk"></div></div>';
+  main.innerHTML = '<h1>每日紀錄</h1><p class="sub">過去每天的 10 項做得怎麼樣：今天這期、寄給讀者、貼到社群</p><div class="card"><div class="sk"></div><div class="sk"></div></div>';
   try { if (!OV) OV = await get('overview'); } catch (e) { return fail(e); }
   const o = OV, sdays = (o.social && o.social.days) || [];
   try { await loadArch(); if (!JOBS) JOBS = await getJobs(); } catch (e) { return fail(e); }
@@ -725,7 +733,7 @@ async function renderLog() {
     const tip = x.label + '：' + STATES[s].t + (x.why ? '・' + x.why : '') + T.filter(t => t.s !== 'ok' && t.label).map(t => '\n✗ ' + t.label + (t.note ? '：' + t.note : '')).join('');
     return '<td class="pd"><span class="cs ' + STATES[s].c + '" title="' + esc(tip) + '">' + STATES[s].i + (cnt ? ' <small>' + cnt + '</small>' : '') + '</span></td>';
   };
-  const issues = '<div class="card"><h2>每一天　<span class="note">和「今天」同樣 8 項、同一套規則・點一下展開那天的細節</span></h2><div style="overflow:auto"><table class="per">'
+  const issues = '<div class="card"><h2>每一天　<span class="note">和「今天」同樣 10 項、同一套規則・點一下展開那天的細節</span></h2><div style="overflow:auto"><table class="per">'
     + '<tr><th rowspan="2">期數</th><th rowspan="2">結果</th>' + ['content', 'mail', 'social'].map(g => '<th class="grp" colspan="' + days[0].items.filter(x => x.group === g).length + '">' + GROUPS[g].t + '</th>').join('')
     + '<th class="num" rowspan="2">Email</th><th class="num" rowspan="2">LINE</th><th class="num" rowspan="2">👍／👎</th></tr>'
     + '<tr>' + days[0].items.map(x => '<th class="pd">' + x.node.replace('短影音', '<br>短影音') + '</th>').join('') + '</tr>'
@@ -737,7 +745,7 @@ async function renderLog() {
         + x.items.map((it, k) => '<div class="ddi">' + pill(x.st[k]) + ' <b>' + it.label + '</b>　' + (x.st[k] === 'ok' || x.st[k] === 'na' || x.st[k] === 'none' ? itemSum(it, x.st[k], now) : '<div class="it-d">' + itemDetail(it, x.st[k], now) + '</div>') + '</div>').join('')
         + '</td></tr>';
     }).join('') + '</table></div><p class="note" style="margin:8px 0 0">' + Object.keys(STATES).map(k => STATES[k].i + ' ' + STATES[k].t).join('・')
-    + '・數字是完成／應完成（平台或讀者）・Email、LINE 是當天所有正式寄送的合計（含各時段、補寄、單獨重寄）・社群圖文從 11/18、英文短影音從 11/23、中文短影音從 11/24 開始有紀錄</p></div>';
+    + '・數字是完成／應完成（平台或讀者）・Email、LINE 是當天所有正式寄送的合計（含各時段、補寄、單獨重寄）・社群圖文從 11/18、英文短影音從 11/23、中文短影音從 11/24、英文歐洲版／美洲版與 TG 英文（美洲版）從 11/26 開始有紀錄</p></div>';
   const q = o.lineQuota, gmail = o.runs.filter(r => r.date === o.today).reduce((n, r) => n + (Number(r.sent) || 0), 0);
   const meter = (used, limit) => { const p = limit ? Math.min(100, Math.round(used / limit * 100)) : 0; return '<div class="meter ' + (p >= 90 ? 'hot' : p >= 70 ? 'warm' : '') + '"><i style="width:' + p + '%"></i></div>'; };
   const lineReaders = o.byChannel.line + o.byChannel.both, perMonth = lineReaders * 30;
@@ -747,7 +755,7 @@ async function renderLog() {
       : '<div class="note">讀不到 LINE 用量（LINE 權杖沒設好？）</div>') + '</div>'
     + '<div class="card"><h2>Gmail 今天寄出</h2><b style="font-size:22px">' + gmail + '</b> / 約 500 封' + meter(gmail, 500)
       + '<div class="note">每日報＋測試信・確認信、歡迎信另外由 Apps Script 寄，也算在同一個帳號</div></div></div>';
-  main.innerHTML = '<h1>每日紀錄</h1><p class="sub">過去每天的 8 項做得怎麼樣：寄給讀者、貼到社群</p>' + issues + schedCard(JOBS, o, ARCH.zh.has(o.today) || (o.latest && o.latest.date === o.today))
+  main.innerHTML = '<h1>每日紀錄</h1><p class="sub">過去每天的 10 項做得怎麼樣：今天這期、寄給讀者、貼到社群</p>' + issues + schedCard(JOBS, o, ARCH.zh.has(o.today) || (o.latest && o.latest.date === o.today))
     + '<div class="card"><h2>寄送紀錄　<label class="note" style="font-weight:400"><input type="checkbox" id="all0"> 也顯示沒寄出任何信的（空跑）</label></h2><div style="overflow:auto" id="rl"></div></div>' + quota;
   const drawRuns = () => {
     const all0 = $('#all0').checked, rs = o.runs.filter(r => all0 || Number(r.total) || Number(r.sent) || Number(r.line) || r.errors);
@@ -880,7 +888,7 @@ function draw() {
     + list.map(s => { const r = recvOf(s); return '<tr class="click" data-id="' + s.id + '"><td><div class="person">' + avatar(s) + '<div class="t"><b>' + esc(nameOf(s)) + '</b>'
       + (s.email && s.lineName ? '<small>LINE：' + esc(s.lineName) + '</small>' : '') + '</div></div></td><td><span class="tag ' + (s.channel !== 'email' ? 'line' : '') + '">' + CH[s.channel] + '</span></td>'
       + '<td><span class="tag ' + esc(s.status) + '">' + (ST[s.status] || esc(s.status)) + '</span></td>'
-      + '<td>' + (s.lang === 'en' ? 'English' : '中文') + '</td>'
+      + '<td>' + (s.lang === 'en' ? 'English<br><small class="note">' + EN_ED_NAME[s.wave || 'asia'] + '</small>' : '中文') + '</td>'
       + '<td class="two"><b>' + esc(cityOf(s.tz) || '—') + '</b><small>' + WAVE_NAME[s.wave || 'asia'] + '時段</small></td>'
       + '<td class="two"' + (s.status === 'active' ? '' : ' style="opacity:.55"') + '><b>' + esc(r.main) + '</b>' + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</td>'
       + '<td class="num">' + s.keys.length + '</td><td>' + esc(s.created) + '</td><td>' + esc(s.lastSent || '—') + '</td></tr>'; }).join('') + '</table>'
@@ -992,7 +1000,7 @@ async function openSub(id) {
   const s = d.sub, latest = (OV && OV.latest && OV.latest.date) || '';
   dr.innerHTML = '<button class="btn close" id="x">關閉</button><div class="person" style="margin-bottom:14px">' + avatar(s) + '<div class="t"><b style="font-size:18px">' + esc(nameOf(s)) + '</b>'
     + '<small>' + CH[s.channel] + (s.email && s.lineName ? '・LINE：' + esc(s.lineName) : '') + '</small></div></div>'
-    + '<div class="card"><dl><dt>狀態</dt><dd><span class="tag ' + esc(s.status) + '">' + (ST[s.status] || esc(s.status)) + '</span></dd><dt>加入</dt><dd>' + esc(s.created) + '</dd><dt>上次寄送</dt><dd>' + esc(s.lastSent || '—') + '</dd><dt>語言</dt><dd>' + (s.lang === 'en' ? 'English（英文版 FiveMinute Daily）' : '中文') + '</dd>'
+    + '<div class="card"><dl><dt>狀態</dt><dd><span class="tag ' + esc(s.status) + '">' + (ST[s.status] || esc(s.status)) + '</span></dd><dt>加入</dt><dd>' + esc(s.created) + '</dd><dt>上次寄送</dt><dd>' + esc(s.lastSent || '—') + '</dd><dt>語言</dt><dd>' + (s.lang === 'en' ? 'English（FiveMinute Daily ' + EN_ED_NAME[s.wave || 'asia'] + '，依寄送時段）' : '中文') + '</dd>'
     + '<dt>所在地</dt><dd>' + (s.tz ? esc(cityOf(s.tz)) + ' <span class="note">' + esc(s.tz) + '</span>' : '— <span class="note">沒有偵測到時區（LINE 直接加好友或較早訂閱）</span>') + '</dd>'
     + '<dt>寄送時段</dt><dd>' + esc(waveLabel(s.wave)) + '</dd><dt>預計收到</dt><dd>' + (r => esc(r.main) + (r.sub ? '（' + esc(r.sub) + '）' : ''))(recvOf(s)) + '</dd>'
     + '<dt>最後修改</dt><dd>' + esc(s.updated) + '</dd><dt>來源</dt><dd>' + (s.source ? esc(s.source) : '—') + '</dd><dt>推薦了</dt><dd>' + d.referrals + ' 人' + (s.referredBy ? '（他是被別人推薦來的）' : '') + '</dd></dl></div>'
