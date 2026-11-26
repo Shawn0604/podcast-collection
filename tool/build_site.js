@@ -125,6 +125,7 @@ enTpl = meta(enTpl, /<a class="lang"[^>]*>[\s\S]*?EN<\/a>/, '<a class="lang" hre
 enTpl = swap(enTpl, '<a class="btn primary small" href="/#start" id="navcta">免費訂閱</a>', '<a class="btn primary small" href="/en/#start" id="navcta">Subscribe</a>');
 enTpl = meta(enTpl, /<div class="langhint" id="langhint"[\s\S]*?<\/div><\/div>/, '<div class="langhint" id="langhint" hidden lang="zh-Hant"><div><span>習慣看中文？有中文版 <a href="/" id="langhintgo">早上五分鐘</a>，以台灣為主</span><button type="button" id="langhintx" aria-label="關閉">×</button></div></div>');
 enTpl = swap(enTpl, '請開啟 JavaScript 以完成訂閱', 'Please turn on JavaScript to subscribe.');
+enTpl = swap(enTpl, '<link rel="alternate" type="application/rss+xml" title="早上五分鐘" href="https://fiveminute.today/rss.xml">', '<link rel="alternate" type="application/rss+xml" title="FiveMinute Daily" href="https://fiveminute.today/en/rss.xml">');
 if (/[一-鿿]/.test(((enTpl.match(/<header class="nav">[\s\S]*?<\/header>/) || [''])[0]).replace(/>中文<|title="中文版"|aria-label="中文版"/g, ''))) throw new Error('英文版的刊頭還有中文');
 
 // 名詞解釋、節目頁這類一般頁面：內容直接寫進 <main>（index.html 的 renderPage 只補上訂閱框與頁尾），window.__PAGE 帶另一種語言的網址
@@ -250,6 +251,33 @@ const news = issues.filter(x => recent(x.date)).map(x => newsItem('/issues/' + x
   .concat(enIssues.filter(x => recent(x.date)).map(x => newsItem('/en/issues/' + x.date + '/', 'FiveMinute Daily', 'en', x.date, '09:20:00', x.title)));
 fs.writeFileSync(path.join(OUT, 'news-sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n'
   + news.join('\n') + (news.length ? '\n' : '') + '</urlset>\n');
+// RSS 訂閱源：/rss.xml（中文）、/en/rss.xml（英文，每天一則，連到 /en/issues/日期/，讀者打開時依時區看到他那一區）。
+// 讓 Feedly、Inoreader 這類閱讀器找得到、訂得到；每則放今日主題和今日重點，全文連回網站（帶 ?src=rss，後台看得出訂閱來源）。
+// 每個網頁的 <head> 都有 <link rel="alternate" type="application/rss+xml">，閱讀器輸入網址就能自動找到
+const RSS_N = 30;
+const rssTime = (d, hm) => new Date(d + 'T' + hm + ':00+08:00').toUTCString();
+const rssItem = (x, u, hm, readMore, lang) => {
+  const head = publicHeadline(x.s.headline);
+  const body = (head ? '<p><b>' + esc(head) + '</b></p>' : '')
+    + ((x.s.takeaways || []).length ? '<ol>' + x.s.takeaways.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' : '')
+    + '<p><a href="' + SITE + u + '?src=rss">' + readMore + '</a></p>';
+  return '  <item>\n    <title>' + xml(x.title) + '</title>\n    <link>' + SITE + u + '?src=rss</link>\n    <guid isPermaLink="true">' + SITE + u + '</guid>\n'
+    + '    <pubDate>' + rssTime(x.date, hm) + '</pubDate>\n    <description>' + xml(body) + '</description>\n  </item>';
+};
+const rssFeed = (o, items) => '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n'
+  + '  <title>' + xml(o.title) + '</title>\n  <link>' + SITE + o.home + '</link>\n  <description>' + xml(o.desc) + '</description>\n  <language>' + o.lang + '</language>\n'
+  + '  <atom:link href="' + SITE + o.self + '" rel="self" type="application/rss+xml"/>\n'
+  + '  <image><url>' + SITE + '/icons/android-chrome-192.png</url><title>' + xml(o.title) + '</title><link>' + SITE + o.home + '</link></image>\n'
+  + (items.length ? '  <lastBuildDate>' + new Date().toUTCString() + '</lastBuildDate>\n' : '')
+  + items.join('\n') + (items.length ? '\n' : '') + '</channel>\n</rss>\n';
+// 英文預設版是哪一區，就用那一區大約寫完的時間（台北）：亞洲 09:20、歐洲 15:30、美洲 18:30
+const EN_HM = { asia: '09:20', europe: '15:30', americas: '18:30' };
+fs.writeFileSync(path.join(OUT, 'rss.xml'), rssFeed({ title: '早上五分鐘', home: '/', self: '/rss.xml', lang: 'zh-TW',
+  desc: '每天早上五分鐘，看懂昨晚的市場、利率、半導體與 AI，以及對你的影響' },
+  issues.filter(x => x.s.date).slice(0, RSS_N).map(x => rssItem(x, '/issues/' + x.date + '/', '08:40', '閱讀全文 →', 'zh'))));
+fs.writeFileSync(path.join(OUT, 'en', 'rss.xml'), rssFeed({ title: 'FiveMinute Daily', home: '/en/', self: '/en/rss.xml', lang: 'en',
+  desc: 'A free daily brief in three regional editions: markets, rates, chips and AI in plain English, with what each story means for you.' },
+  enIssues.slice(0, RSS_N).map(x => rssItem(x, '/en/issues/' + x.date + '/', EN_HM[x.region] || '09:20', 'Read the full issue →', 'en'))));
 fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ' + SITE + '/sitemap.xml\nSitemap: ' + SITE + '/news-sitemap.xml\n');
 console.log('名詞解釋與節目頁：中文 ' + seo.zh.length + ' 頁、英文 ' + seo.en.length + ' 頁');
 console.log('做好 ' + issues.length + ' 期：' + issues.map(x => x.date).join(', ') + '；英文版 ' + enIssues.length + ' 期');

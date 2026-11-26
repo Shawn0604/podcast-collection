@@ -631,7 +631,7 @@ function sendWelcome(r) {
     j = issueJson(d, lang, waveOfRow(r));
   }
   if (!j) return mail(r.email, T.welcomeSubj, note(T.welcomeNoIssue.replace('{when}', WHEN[lang][waveOfRow(r)]), T.manageBtn, manageUrl(r.token, lang), lang), lang);
-  const m = assemble(j, r.keys, r.token, { intro: esc(T.welcome.replace('{when}', WHEN[lang][waveOfRow(r)])), lang });
+  const m = assemble(j, r.keys, r.token, { intro: esc(T.welcome.replace('{when}', WHEN[lang][waveOfRow(r)])), lang, ref: refOf(r) });
   send(r.email, T.welcomeSubjIssue, m.text, m.html, manageUrl(r.token, lang), lang);
 }
 
@@ -1458,14 +1458,22 @@ const masthead = (base, date, wd, lang) => '<table role="presentation" width="10
 // 英文版（歡迎信用）：外框文字換英文，連到 /en/ 的頁面
 const ASM = {
   zh: { meta: (n, m) => n + ' 則・約 ' + m + ' 分鐘', web: '網頁版 →', sep: '・', rateQ: '本期內容對你有幫助嗎？', up: '👍 有幫助', down: '👎 普通',
-    share: a => '覺得實用？歡迎分享給朋友：' + a, disclaimer: '本內容僅為資訊整理，不構成投資建議；摘要依各來源撰寫，細節請以原文為準',
+    share: a => '覺得實用？分享給朋友：' + a, refLink: '你的推薦連結', nets: ['line', 'whatsapp', 'facebook'], disclaimer: '本內容僅為資訊整理，不構成投資建議；摘要依各來源撰寫，細節請以原文為準',
     why: '你收到此信是因為訂閱了早上五分鐘　', manage: '修改訂閱設定或取消訂閱', archive: '往期內容',
     textHead: (d, n, m) => '早上五分鐘 ' + d + '（' + n + ' 則・約 ' + m + ' 分鐘）', textWeb: '網頁版：', textSec: t => '\n【' + t + '】\n', textManage: '修改訂閱設定或取消訂閱：' },
   en: { meta: (n, m) => n + ' items · about ' + m + ' min', web: 'Read on the web →', sep: ' · ', rateQ: 'Was today\'s issue useful?', up: '👍 Useful', down: '👎 Meh',
-    share: a => 'Enjoying it? Send ' + a + ' to a friend.', disclaimer: 'For information only, not investment advice. Summaries are based on each source; check the original for details.',
+    share: a => 'Enjoying it? Share it: ' + a, refLink: 'your referral link', nets: ['whatsapp', 'linkedin', 'facebook'], disclaimer: 'For information only, not investment advice. Summaries are based on each source; check the original for details.',
     why: 'You are receiving this because you subscribed to ' + EN_NAME + '. ', manage: 'Change preferences or unsubscribe', archive: 'Past issues',
     textHead: (d, n, m) => EN_NAME + ' ' + d + ' (' + n + ' items, about ' + m + ' min)', textWeb: 'Read on the web: ', textSec: t => '\n[' + t + ']\n', textManage: 'Change preferences or unsubscribe: ' },
 };
+// 分享連結：和 tool/send_mail.js 的 SHARE_NETS 同一套（一般網址，不載入社群平台的程式；帶推薦碼 ref 與來源 src）
+const SHARE_NETS = {
+  line: { name: 'LINE', url: (u, t) => 'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(u) },
+  whatsapp: { name: 'WhatsApp', url: (u, t) => 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + u) },
+  facebook: { name: 'Facebook', url: (u, t) => 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(u) },
+  linkedin: { name: 'LinkedIn', url: (u, t) => 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(u) },
+};
+const shareParams = (u, ref, src) => u + '?' + (ref ? 'ref=' + ref + '&' : '') + 'src=' + src;
 const SECTION_EN = { markets: 'Markets', macro: 'Economy & rates', tw: 'Markets & companies', ai: 'AI & tech', podcasts: 'Podcast picks', calendar: "What's next" };
 function assemble(j, keys, token, opts) {
   opts = opts || {};
@@ -1482,6 +1490,12 @@ function assemble(j, keys, token, opts) {
   const secName = s => S[s.key].title || (en ? SECTION_EN[s.key] : '') || s.label;
   const title = s => '<div style="font-size:13px;font-weight:700;color:#33302E;border-bottom:2px solid #1F2328;padding-bottom:4px;margin-top:24px">' + esc(secName(s)) + '</div>';
   const rateBtn = (v, label) => '<a href="' + esc(siteUrl(lang) + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#33302E;border:1px solid #33302E;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
+  // 分享：連到這一期的共用網頁（英文版是 /en/issues/日期/，朋友依時區看到他那一區），帶這位讀者的推薦碼
+  const ref = /^[0-9a-f]{8}$/.test(opts.ref || '') ? opts.ref : '';
+  const shareBase = PUBLIC_URL + (en ? '/en' : '') + '/issues/' + j.date + '/';
+  const shareTitle = (en ? EN_NAME + ': ' : '早上五分鐘：') + String(j.subject || '').replace(/^📬\s*/, '');
+  const shareLinks = A.nets.map(n => '<a href="' + esc(SHARE_NETS[n].url(shareParams(shareBase, ref, 'share_' + n), shareTitle)) + '" style="' + blue + ';white-space:nowrap">' + SHARE_NETS[n].name + '</a>').join(A.sep)
+    + (ref ? A.sep + '<a href="' + esc(shareParams(PUBLIC_URL + (en ? '/en/' : '/'), ref, 'share_mail')) + '" style="' + blue + ';white-space:nowrap">' + A.refLink + '</a>' : '');
   const html = neutral('<div style="max-width:600px;margin:0 auto;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#1F2328;font-size:15px;line-height:1.6">'
     + (opts.web ? '' : preheader(S))
     + (opts.intro ? '<div style="border-left:4px solid #1F2328;padding:8px 12px;margin-bottom:16px;font-size:14px">' + opts.intro + '</div>' : '')
@@ -1492,7 +1506,7 @@ function assemble(j, keys, token, opts) {
     + S.takeaways.html
     + picked.map(s => title(s) + S[s.key].html).join('')
     + (token && !opts.web ? '<div style="margin-top:28px;padding:12px 0;border-top:1px solid #E6D9CE"><div style="font-size:14px;font-weight:700;margin-bottom:8px">' + A.rateQ + '</div>' + rateBtn('up', A.up) + rateBtn('down', A.down) + '</div>' : '')
-    + '<div style="font-size:12px;color:#66605C;margin-top:12px">' + A.share('<a href="' + esc(siteUrl(lang)) + '" style="' + blue + '">' + esc(siteUrl(lang).replace(/^https?:\/\//, '')) + '</a>') + '</div>'
+    + '<div style="font-size:13px;color:#66605C;margin-top:12px;line-height:1.9">' + A.share(shareLinks) + '</div>'
     + '<div style="font-size:11px;color:#66605C;margin-top:12px;border-top:1px solid #E6D9CE;padding-top:8px">' + A.disclaimer
     + (url ? '<br>' + A.why + '<a href="' + esc(url) + '" style="color:#66605C;text-decoration:underline">' + A.manage + '</a>' : '')
     + '　<a href="' + esc(en ? webUrl() + '/en/issues/' : webUrl() + '?archive') + '" style="color:#66605C;text-decoration:underline">' + A.archive + '</a></div>'

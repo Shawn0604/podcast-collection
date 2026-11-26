@@ -85,7 +85,9 @@ const L = {
     name: '早上五分鐘', date: (d, wd) => Number(d.slice(5, 7)) + ' 月 ' + Number(d.slice(8, 10)) + ' 日・週' + wd,
     meta: (n, m) => n + ' 則・約 ' + m + ' 分鐘', follow: c => '・你追蹤的 ' + c + ' 個項目有更新', web: '網頁版 →', sep: '・',
     rateQ: '本期內容對你有幫助嗎？', up: '👍 有幫助', down: '👎 普通',
-    share: (a) => '覺得實用？歡迎分享給朋友：' + a, refLink: '你的推薦連結',
+    share: (a) => '覺得實用？分享給朋友：' + a, refLink: '你的推薦連結',
+    fwd: a => '朋友轉寄給你的？' + a + '，每天早上送達', fwdLink: '免費訂閱', textFwd: '朋友轉寄給你的？免費訂閱：',
+    nets: ['line', 'whatsapp', 'facebook'],
     disclaimer: '本內容僅為資訊整理，不構成投資建議；摘要依各來源撰寫，細節請以原文為準',
     why: '你收到此信是因為訂閱了早上五分鐘　', manage: '修改訂閱設定或取消訂閱', archive: '往期內容',
     textHead: (d, n, m) => '早上五分鐘 ' + d + '（' + n + ' 則・約 ' + m + ' 分鐘）', textWeb: '網頁版：', textSec: t => '\n【' + t + '】\n', textManage: '修改訂閱設定或取消訂閱：',
@@ -94,12 +96,25 @@ const L = {
     name: EN_NAME, date: d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }),
     meta: (n, m) => n + ' items · about ' + m + ' min', follow: c => ' · ' + c + ' of your follows updated', web: 'Read on the web →', sep: ' · ',
     rateQ: 'Was today\'s issue useful?', up: '👍 Useful', down: '👎 Meh',
-    share: (a) => 'Enjoying it? Send ' + a + ' to a friend.', refLink: 'your referral link',
+    share: (a) => 'Enjoying it? Share it: ' + a, refLink: 'your referral link',
+    fwd: a => 'Forwarded by a friend? ' + a + ' and get it every morning.', fwdLink: 'Subscribe free', textFwd: 'Forwarded by a friend? Subscribe free: ',
+    nets: ['whatsapp', 'linkedin', 'facebook'],
     disclaimer: 'For information only, not investment advice. Summaries are based on each source; check the original for details.',
     why: 'You are receiving this because you subscribed to ' + EN_NAME + '.', manage: 'Change preferences or unsubscribe', archive: 'Past issues',
     textHead: (d, n, m) => EN_NAME + ' ' + d + ' (' + n + ' items, about ' + m + ' min)', textWeb: 'Read on the web: ', textSec: t => '\n[' + t + ']\n', textManage: 'Change preferences or unsubscribe: ',
   },
 };
+// 分享連結（docs/growth.md「分享與轉寄」）：只是一般網址，不載入任何社群平台的程式。
+// 分享出去的是這一期的共用網頁（英文版連到 /en/issues/日期/，朋友打開時依他的時區看到他那一區），
+// 帶分享者的推薦碼 ref（朋友訂閱後算他的推薦）和 src（後台「訂閱來源」看得出是哪個按鈕帶來的）。
+// site/index.html 的 shareLinks() 是同一套網址，改一邊要改另一邊
+const SHARE_NETS = {
+  line: { name: 'LINE', url: (u, t) => 'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(u) },
+  whatsapp: { name: 'WhatsApp', url: (u, t) => 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + u) },
+  facebook: { name: 'Facebook', url: (u, t) => 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(u) },
+  linkedin: { name: 'LinkedIn', url: (u, t) => 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(u) },
+};
+const withParams = (u, ref, src) => u + '?' + (ref ? 'ref=' + ref + '&' : '') + 'src=' + src;
 // 一則＝一個 16px 粗體標題連結（舊期數的「值得點嗎」、新期數的「對你的影響」都一樣有標題）
 const ITEM_RE = /<a\s[^>]*font-size:16px[^>]*>/g;
 // 閱讀碼：和 Apps Script viewId() 同一個算法。個人版網頁 /issues/日期/?v=閱讀碼（只能看，不能改設定）
@@ -154,10 +169,19 @@ function assemble(j, keys, token, opts) {
   const secName = s => S[s.key].title || (lang === 'en' ? s.en : '') || s.label;
   const blue = 'color:' + RED + ';text-decoration:underline';
   const title = s => '<div style="font-size:13px;font-weight:700;color:#33302E;border-bottom:2px solid #1F2328;padding-bottom:4px;margin-top:24px">' + esc(secName(s)) + '</div>';
+  // 轉寄與分享：ref＝這位讀者的推薦碼（沒有就不帶）
+  const ref = /^[0-9a-f]{8}$/.test(opts.ref || '') ? opts.ref : '';
+  const fwdUrl = withParams(siteUrl(lang), ref, 'forward');
+  const shareBase = PUBLIC_URL + issuePath(j.date, lang);
+  const shareTitle = T_.name + (lang === 'en' ? ': ' : '：') + String(j.subject || '').replace(/^📬\s*/, '');
+  const shareHtml = T_.nets.map(n => '<a href="' + esc(SHARE_NETS[n].url(withParams(shareBase, ref, 'share_' + n), shareTitle)) + '" style="' + blue + ';white-space:nowrap">' + SHARE_NETS[n].name + '</a>').join(T_.sep)
+    + (ref ? T_.sep + '<a href="' + esc(withParams(siteUrl(lang), ref, 'share_mail')) + '" style="' + blue + ';white-space:nowrap">' + T_.refLink + '</a>' : '');
   const rateBtn = (v, label) => '<a href="' + esc(siteUrl(lang) + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#33302E;border:1px solid #33302E;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
   const html = neutral('<div style="max-width:600px;margin:0 auto;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#1F2328;font-size:15px;line-height:1.6">'
     + (opts.web ? '' : preheader(S))
     + masthead(PUBLIC_URL, j.date, wd, lang)
+    // 被轉寄的人看不到信尾，所以訂閱連結放在最上面（訂閱者自己也會看到這一行，成熟日報都這樣放）
+    + (opts.web ? '' : '<div style="font-size:12px;color:#66605C;margin:-4px 0 10px">' + T_.fwd('<a href="' + esc(fwdUrl) + '" style="' + blue + '">' + T_.fwdLink + '</a>') + '</div>')
     + '<div style="font-size:12px;color:#66605C;letter-spacing:.5px">' + T_.meta(items, minutes)
     + (F ? T_.follow(F.count) : '')
     + (opts.web ? '' : '　<a href="' + esc(issueUrl) + '" style="' + blue + ';white-space:nowrap">' + T_.web + '</a>') + '</div>'
@@ -166,12 +190,12 @@ function assemble(j, keys, token, opts) {
     + (F ? F.html : '')
     + picked.map(s => title(s) + S[s.key].html).join('')
     + (token ? '<div style="margin-top:28px;padding:12px 0;border-top:1px solid #E6D9CE"><div style="font-size:14px;font-weight:700;margin-bottom:8px">' + T_.rateQ + '</div>' + rateBtn('up', T_.up) + rateBtn('down', T_.down) + '</div>' : '')
-    + '<div style="font-size:12px;color:#66605C;margin-top:12px">' + T_.share('<a href="' + esc(opts.ref ? siteUrl(lang) + '?ref=' + opts.ref : (lang === 'en' ? siteUrl(lang) : PUBLIC_URL)) + '" style="' + blue + '">' + (opts.ref ? T_.refLink : esc(PUBLIC_URL.replace(/^https?:\/\//, '') + (lang === 'en' ? '/en' : ''))) + '</a>') + '</div>'
+    + '<div style="font-size:13px;color:#66605C;margin-top:12px;line-height:1.9">' + T_.share(shareHtml) + '</div>'
     + '<div style="font-size:11px;color:#66605C;margin-top:12px;border-top:1px solid #E6D9CE;padding-top:8px">' + T_.disclaimer
     + (url ? '<br>' + T_.why + '<a href="' + esc(url) + '" style="color:#66605C;text-decoration:underline">' + T_.manage + '</a>' : '')
     + '　<a href="' + esc(PUBLIC_URL + (lang === 'en' ? '/en/issues/' : '/?archive')) + '" style="color:#66605C;text-decoration:underline">' + T_.archive + '</a></div>'
     + '</div>');
-  const text = [T_.textHead(j.date, items, minutes), T_.textWeb + issueUrl, '', T.takeaways || '']
+  const text = [T_.textHead(j.date, items, minutes), T_.textWeb + issueUrl].concat(opts.web ? [] : [T_.textFwd + fwdUrl]).concat(['', T.takeaways || ''])
     .concat(F ? [F.text] : [])
     .concat(picked.map(s => T_.textSec(secName(s)) + (T[s.key] || '')))
     .concat(url ? ['', T_.textManage + url] : []).join('\n');
