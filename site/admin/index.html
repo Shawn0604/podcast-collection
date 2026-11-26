@@ -36,9 +36,9 @@
   /* 頂端的「更新於 HH:MM」：每一頁的資料都是即時讀的，按它重新讀；讀取中轉圈 */
   .fresh { flex:none; display:inline-flex; align-items:center; gap:6px; border:1px solid rgba(255,255,255,.28); background:transparent; color:#fff; font:inherit; font-size:13px; font-weight:700; padding:5px 11px; border-radius:999px; cursor:pointer; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .fresh:hover { background:rgba(255,255,255,.1); } .fresh[hidden] { display:none; }
-  .fresh i { display:inline-block; font-style:normal; } .fresh.busy i { animation:spin 1s linear infinite; }
+  .fresh .fr-i { flex:none; opacity:.9; } .fresh.busy .fr-i { animation:spin .9s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .fresh.busy i { animation:none; } }
+  @media (prefers-reduced-motion: reduce) { .fresh.busy .fr-i { animation:none; } }
   /* 手機：只留時間（「更新於」和「幾分鐘前」收起來），和深淺色按鈕排在同一行 */
   @media (max-width:560px) { .fresh { padding:5px 9px; } .fresh .fr-a, .fresh .fr-w { display:none; } }
   .bar.wrap { flex-wrap:wrap; row-gap:4px; padding-bottom:6px; } .bar.wrap .tabs { order:3; width:100%; margin-left:-6px; }
@@ -260,7 +260,7 @@
 <header><div class="bar">
   <a class="brand" href="/admin/"><img src="/icons/android-chrome-192.png" alt="">早上五分鐘 <small>後台</small></a>
   <nav class="tabs"><button data-tab="today" class="on">今天</button><button data-tab="log">每日紀錄</button><button data-tab="subs">訂閱者</button><button data-tab="growth">訂閱人數</button><button data-tab="reach">曝光</button><button data-tab="feedback">讀者意見</button><button data-tab="menu">主題熱度</button><button data-tab="team">管理者</button><button data-tab="how">運作方式</button></nav>
-  <span class="sp"></span><button type="button" class="fresh" id="fresh" title="重新讀取這一頁的資料（畫面開著時每 5 分鐘自動更新）" aria-live="polite"><i aria-hidden="true">⟳</i><span class="fr-t">讀取中…</span></button><button type="button" class="thm" id="thm" title="切換深淺色"></button><span class="who" id="who"></span><a class="site" href="/" target="_blank">打開網站 ↗</a>
+  <span class="sp"></span><button type="button" class="fresh" id="fresh" title="重新讀取這一頁的資料（畫面開著時每 5 分鐘自動更新）" aria-live="polite"><svg class="fr-i" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-8-8c2.2 0 4.3.9 5.8 2.4L20 8.5"/><path d="M20 4v4.5h-4.5"/></svg><span class="fr-t">讀取中…</span></button><button type="button" class="thm" id="thm" title="切換深淺色"></button><span class="who" id="who"></span><a class="site" href="/" target="_blank">打開網站 ↗</a>
 </div></header>
 <main id="main"><div class="card"><div class="sk" style="width:30%"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></main>
 <div class="toast" id="toast" role="status"></div>
