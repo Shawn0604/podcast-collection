@@ -1,0 +1,39 @@
+# 曝光數字：每天抓一次各平台的觀看數和追蹤人數，寫進 Apps Script 試算表「曝光紀錄」，後台「曝光」分頁讀它。見 docs/reach.md。
+# 不急：GitHub 排程晚幾小時也沒關係（觀看數每次都重抓最近 14 天）。也可以手動跑：Actions → reach → Run workflow。
+# 需要 repo secrets：SEND_API_KEY（寫試算表）；LINE_CHANNEL_ACCESS_TOKEN（LINE 好友數，沒有就跳過 LINE）；
+# TELEGRAM_CHANNEL、TELEGRAM_CHANNEL_ZH（頻道帳號，沒有就用預設的 @fiveminute_daily、@fiveminute_daily_zh）。
+name: reach
+
+on:
+  schedule:
+    - cron: '30 15 * * *'   # 每天台北 23:30（英文美洲版、英文短影音都發完以後）
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: '只印出抓到的數字，不寫進試算表'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reach
+  cancel-in-progress: false
+
+jobs:
+  reach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SEND_API_KEY: ${{ secrets.SEND_API_KEY }}
+      LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+      TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
+      TELEGRAM_CHANNEL_ZH: ${{ secrets.TELEGRAM_CHANNEL_ZH }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run
+        run: node tool/reach.js ${{ inputs.dry && '--dry' || '' }}

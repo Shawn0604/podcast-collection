@@ -6,7 +6,7 @@
 
 | 地方 | 放什麼 | 誰能讀寫 |
 |---|---|---|
-| [Google 試算表](#一google-試算表讀者資料) | 讀者資料：訂閱者、評分、想追、個人版、寄送紀錄、寄送明細、社群紀錄、後台紀錄、菜單紀錄 | 只有 Apps Script（[apps-script/Code.gs](../apps-script/Code.gs)） |
+| [Google 試算表](#一google-試算表讀者資料) | 讀者資料：訂閱者、評分、想追、個人版、寄送紀錄、寄送明細、社群紀錄、曝光紀錄、後台紀錄、菜單紀錄 | 只有 Apps Script（[apps-script/Code.gs](../apps-script/Code.gs)） |
 | [Apps Script 的暫存與屬性](#二apps-script-的暫存與屬性) | 登入號碼、金鑰、當天的觸發紀錄 | 只有 Apps Script |
 | [這個 repo 的檔案](#三repo-裡的資料檔) | 每一期的內容、抓回來的原始資料、推薦過的清單、訂閱菜單 | 排程、GitHub Actions、人 |
 | [讀者的瀏覽器](#四讀者的瀏覽器localstorage) | 讓網站「認得你」的 token 和顯示用的資料 | 網站的程式 |
@@ -66,6 +66,7 @@ stateDiagram-v2
 | 寄送紀錄 | `time`、`date`、`mode`、`total`、`sent`、`line`、`personal_fail`、`errors` | 寄信程式每次寄完 `runLog` | 一直留著 |
 | 寄送明細 | `time`、`date`、`id`（閱讀碼，不存 Email）、`channel`（email、email+line、line）、`via`（brevo、gmail、line）、`status`（sent、failed）、`note` | 寄信程式每批寄完 `sent` 的 `items`（2026-11-21 起） | 一直留著；刪除讀者時一起刪 |
 | 社群紀錄 | `time`、`date`、`platform`、`status`、`note`、`source` | 每個社群平台貼完 `socialLog`（[tool/social_log.js](../tool/social_log.js)） | 一直留著 |
+| 曝光紀錄 | `key`、`date`、`platform`、`kind`、`item`、`title`、`url`、`type`、`value`、`extra`、`updated`（一列一個 key，再寫一次是更新；欄位說明見 [reach.md](reach.md)） | reach Action 每天 `reachLog`（[tool/reach.js](../tool/reach.js)，2026-11-26 起） | 一直留著 |
 | 後台紀錄 | `time`、`who`、`action`、`target`、`note` | 後台每個動作；刪除讀者時只留閱讀碼 | 一直留著 |
 | 菜單紀錄 | `date`、各項目的人數（JSON） | 後台「主題熱度」頁每天第一次開啟時 | 一直留著 |
 | 訂閱動態 | `time`、`kind`（new、back、email、left、stopped、resumed）、`id`（閱讀碼，不存 Email）、`how`（在哪裡做的）、`active`（寫入時的有效訂閱人數） | 有人開始收或取消時 `notifyAdmin`，後台停用、恢復時 `adminAction`（2026-11-25 起） | 一直留著 |

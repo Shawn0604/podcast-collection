@@ -26,7 +26,7 @@
 | 文件 | 內容 |
 |---|---|
 | [docs/operations.md](docs/operations.md) | **日常操作**：我想改 X 要動哪裡、帳號與金鑰、出錯時會怎樣、費用與上限、踩過的坑、**分時段寄送** |
-| [docs/api.md](docs/api.md) | **API 參考**：每個介面怎麼呼叫、參數怎麼給、會回什麼（Apps Script 33 個 API、Cloudflare 端點、後台 API、靜態 JSON），附呼叫範例與驗證方式 |
+| [docs/api.md](docs/api.md) | **API 參考**：每個介面怎麼呼叫、參數怎麼給、會回什麼（Apps Script 40 個 API、Cloudflare 端點、後台 API、靜態 JSON），附呼叫範例與驗證方式 |
 | [docs/data.md](docs/data.md) | **資料**：試算表每個分頁與欄位、Apps Script 的暫存與屬性、repo 裡的資料檔格式、瀏覽器儲存、金鑰放在哪裡 |
 | [docs/quality.md](docs/quality.md) | **品質準則**：不退步清單（目前 43 條）與每次改動的流程。改任何東西前先讀 |
 | [docs/admin.md](docs/admin.md) | **後台**：今天、訂閱者、回饋、菜單、寄信按鈕；Cloudflare Access |
@@ -36,6 +36,7 @@
 | [docs/facebook.md](docs/facebook.md) | **Facebook 粉專**：每期自動發一則、不會到期的粉專權杖、第一次設定 |
 | [docs/threads.md](docs/threads.md) | **Threads**：每期自動發一則、權杖每週自動更新、第一次設定 |
 | [docs/growth.md](docs/growth.md) | **增加曝光與訂閱**：各管道的計畫與順序、訂閱來源怎麼記、連結要帶什麼標記 |
+| [docs/reach.md](docs/reach.md) | **曝光數字**：每天抓各平台的觀看數與追蹤人數，後台「曝光」分頁；還沒接上的平台要開什麼權限 |
 | [docs/google.md](docs/google.md) | **Google 帳號訂閱／登入**：按一下完成訂閱、不寄確認信；第一次設定、哪些瀏覽器不顯示 |
 | [docs/instagram.md](docs/instagram.md) | **Instagram**：每期自動發一則圖片貼文、沿用粉專權杖、第一次設定 |
 | [docs/shorts.md](docs/shorts.md) | **每日短影音**：稿子格式與寫稿原則、Gemini 語音與額度、自動發到 Threads／Facebook／Instagram Reels／Telegram |
@@ -441,6 +442,7 @@ Facebook、Threads、TikTok 共用同一套版面，由 [tool/social_card.js](to
 |---|---|
 | **今天** | 今天這期有沒有產生、寄了幾封、LINE 推了幾則、錯誤；用量、趨勢、寄送紀錄、評分；寄測試信、補寄 |
 | **訂閱者** | 搜尋、篩選；看某人的勾選、語言、時段、評分、他收到的那一份；寄登入連結、停用／恢復、刪除所有資料 |
+| **曝光** | 各平台的觀看次數、追蹤人數，和新訂閱放在一起看（見 [docs/reach.md](docs/reach.md)） |
 | **回饋** | 每期評分與留言、讀者想追的項目 |
 | **菜單** | 每個項目有幾位讀者勾選、趨勢 |
 
@@ -505,6 +507,7 @@ podcast-collection/
 | 每日內容（routine） | ✅ 一天三次（2026-11-26 起）：台北 08:00 中文版（08:40 前）＋英文亞洲版（09:20 前）、15:00 英文歐洲版、18:00 英文美洲版；週一到週六日報、週日一週回顧 |
 | 英文地區版 | ✅ 第一天 2026-11-26 驗證：routine 三次都寫出 en-asia、en-europe、en-americas，都通過 `check_digest_en --region`（亞洲、美洲各 1 個字數 WARN）；歐洲時段倫敦 08:14 寄出。還要看的見下面待驗證 15–18 |
 | 市場數字 | ✅ 推上 main 後與寄信前換成 Yahoo Finance 當天的數字（2026-11-25，中英文都是；2026-11-26 第一天驗證：markets 三次成功、表下寫 Yahoo Finance）；routine 連不到 Yahoo，所以先放 FRED 的表 |
+| 曝光數字 | 🆕 2026-11-26：後台「曝光」分頁，每天台北 23:30 抓 Telegram 兩個頻道每則貼文的觀看數與頻道人數、LINE 好友數。Threads、Facebook、Instagram 要先開 Meta 的讀取權限，網站要一個讀數字的 Cloudflare 權杖（[docs/reach.md](docs/reach.md)）。待驗證 20 |
 | 分享與轉寄、RSS | 🆕 2026-11-26：信件最上面「朋友轉寄給你的？免費訂閱」、信尾與每期網頁的分享按鈕（中文 LINE、WhatsApp、Facebook；英文 WhatsApp、LinkedIn、Facebook）都帶分享者的推薦碼與 `?src=`；歡迎信也有分享按鈕；RSS 訂閱源 `/rss.xml`、`/en/rss.xml`。見 [docs/growth.md](docs/growth.md)「分享與轉寄」、待驗證 19 |
 | 每天出刊 | ✅ 週六不再休刊（2026-11-16）；網站、信件、LINE 文案都寫「每天早上」。**第一個週六刊是 11/21** |
 | 首頁出刊資訊 | ✅ 第一屏寫明出刊頻率與送達時間（2026-11-16，中英文、登入前後都有） |
@@ -559,6 +562,7 @@ podcast-collection/
 | 16 | 英文短影音從美洲版挑故事（18:00 那次寫，紐約 8 點發） | 11/26 | Actions 的 short、`issues/2026-11-26/en/short.json` |
 | 17 | 網站英文頁依時區轉到地區版、Asia · Europe · Americas 切換 | 11/26 | `/en/issues/2026-11-26/` |
 | 18 | 第一個週日的英文地區版一週回顧 | 11/29 | `issues/2026-11-29/en-*` |
+| 20 | 曝光數字第一次自動執行（使用者 2026-11-26 要求，新功能）：reach Action 跑完、試算表「曝光紀錄」有 Telegram 貼文與 LINE 好友數、後台「曝光」分頁顯示 | 上線當晚 23:30 後 | Actions 的 reach、後台「曝光」 |
 | 19 | 分享與轉寄、RSS（使用者 2026-11-26 要求，新功能）：第一封帶「朋友轉寄給你的？」的信正常寄出；第一位從分享或轉寄連結訂閱的人，試算表 `source` 是 `forward:…` 或 `share_…:issue`、`referred_by` 有值；`/rss.xml`、`/en/rss.xml` 在 Feedly 訂得到 | 下一次寄信；有人用分享連結訂閱時；部署後 | 自己的信箱、後台「訂閱來源」、Feedly 搜尋 fiveminute.today |
 
 已知但先不處理：`site/index.html`、`Code.gs` 檔案過大；區塊定義要三處同步（`site/menu.json`、`Code.gs` 的 `SECTIONS`、`routine/prompt.txt`）。增加曝光的後續項目見 [docs/growth.md](docs/growth.md)。
@@ -569,6 +573,7 @@ podcast-collection/
 
 | 版本 | 日期 | 重點 |
 |---|---|---|
+| v8.7 | 2026-11-26 | **曝光數字**：後台新增「曝光」分頁（最近 7 天觀看、追蹤人數、從曝光到訂閱、30 天長條圖、各平台、每則貼文）；`tool/reach.js` ＋ reach.yml 每天抓 Telegram 公開網頁的觀看數與頻道人數、LINE 好友數，寫進試算表「曝光紀錄」（`reachLog`、`adminReach`、`GET /admin/api/reach`）。後台頂端放不下一排時先收起右上角的登入帳號，再放不下才把分頁換到第二排（以前分頁多時最後一個會被切掉） |
 | v8.6.1 | 2026-11-26 | **網站說的和做的一致**：單期網頁與 PDF 的市場表註腳照表格自己的來源寫（Yahoo Finance 或 FRED，以前寫死 FRED），「怎麼讀這份日報」不再說市場數字來自 FRED；LINE、Telegram 按鈕改用同色系較深的顏色（白字對比 4.5 以上）；舊期數表格註腳的連結看得清楚；英文網址的 404 頁改用英文外框（`en/404.html`）。`check_layout --quick` 只剩刻意測的 404 |
 | v8.6 | 2026-11-26 | **讓讀者幫忙帶人**：信件最上面加「朋友轉寄給你的？免費訂閱」；信尾、歡迎信與每期網頁加分享按鈕（中文 LINE、WhatsApp、Facebook，英文 WhatsApp、LinkedIn、Facebook，另有複製連結），分享連結帶分享者的推薦碼與來源；**RSS 訂閱源** `/rss.xml`、`/en/rss.xml`，每頁 `<head>` 可自動找到，頁尾有入口 |
 | v8.5 | 2026-11-25 | **英文地區版**：英文改成亞洲、歐洲、美洲三版，各自以當地為主、在當地早上寫好（routine 一天三次）；短句、有溫度、350 字以內（寫法自動檢查）；網站依時區顯示、三版切換；Telegram 英文頻道貼美洲版；英文短影音從美洲版挑；歐洲時段改倫敦 08:00；**市場數字改用 Yahoo Finance 當天數字**（中英文都是，GitHub Action 換表、寄信前再換）；後台英文版分三個對象 |

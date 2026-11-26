@@ -6,11 +6,12 @@ https://fiveminute.today/admin/ ，只有後台人員進得去（見〈後台人
 
 | 檔案 | 做什麼 |
 |---|---|
-| [site/admin/index.html](../site/admin/index.html) | 畫面（「今天」「每日紀錄」「訂閱者」「訂閱人數」「讀者意見」「主題熱度」「管理者」七頁） |
+| [site/admin/index.html](../site/admin/index.html) | 畫面（「今天」「每日紀錄」「訂閱者」「訂閱人數」「曝光」「讀者意見」「主題熱度」「管理者」八頁） |
 | [functions/admin/api/[[path]].js](../functions/admin/api/%5B%5Bpath%5D%5D.js) | 後台 API（Cloudflare Pages Function）：驗證身分、依角色擋權限與遮住讀者資料、轉給 Apps Script、讀 LINE 用量、觸發 GitHub 寄信、讀各自動工作最近的執行結果 |
-| [apps-script/Code.gs](../apps-script/Code.gs) | `adminOverview`、`adminList`、`adminDetail`、`adminAction`、`adminFeedback`、`adminMenu`、`adminLog`、`adminRole`、`adminTeam`、`adminTeamSave`、`notifyAdmin`、`runLog`、`socialLog` |
+| [apps-script/Code.gs](../apps-script/Code.gs) | `adminOverview`、`adminList`、`adminDetail`、`adminAction`、`adminFeedback`、`adminMenu`、`adminLog`、`adminRole`、`adminTeam`、`adminTeamSave`、`notifyAdmin`、`runLog`、`socialLog`、`reachLog`、`adminReach` |
 | [tool/send_mail.js](../tool/send_mail.js) | 每次寄完呼叫 `runLog`，寫進試算表「寄送紀錄」 |
 | [tool/social_log.js](../tool/social_log.js) | 每個社群平台貼完呼叫 `socialLog`，寫進試算表「社群紀錄」 |
+| [tool/reach.js](../tool/reach.js) | 每天抓各平台的曝光數字，呼叫 `reachLog`，寫進試算表「曝光紀錄」（見 [reach.md](reach.md)） |
 
 ## 架構
 
@@ -20,7 +21,7 @@ flowchart LR
     CA -->|"寄驗證碼到 Gmail<br/>登入 24 小時"| P["site/admin/index.html"]
     P -->|"/admin/api/*<br/>（帶 Access 簽章）"| F["Pages Function<br/>自己再驗一次簽章"]
     F -->|"SEND_API_KEY"| AS["Apps Script admin*"]
-    AS <--> SH[("試算表：訂閱者、評分、想追、<br/>個人版、寄送紀錄、寄送明細、社群紀錄、後台紀錄、菜單紀錄")]
+    AS <--> SH[("試算表：訂閱者、評分、想追、<br/>個人版、寄送紀錄、寄送明細、社群紀錄、<br/>曝光紀錄、後台紀錄、菜單紀錄")]
     F -->|"LINE 權杖"| L["LINE API<br/>本月推播用量"]
     F -->|"MAIL_DISPATCH_TOKEN<br/>（先寫後台紀錄）"| GH["GitHub Actions<br/>mail.yml"]
     F --> LJ["/latest.json<br/>今天這期"]
@@ -84,12 +85,25 @@ flowchart LR
 
 有效訂閱、最近 7 天加入／退訂、收信管道、超過一天沒按確認信；最近 30 天每天加入（綠）與退訂（紅）；**訂閱來源**（來源、全部、有效、最近 30 天，不含等待確認中的；2026-11-23 以前算好了卻沒顯示）；最近幾期評分。
 
+### 曝光
+
+2026-11-26 加。各平台的觀看次數、追蹤人數，和新訂閱放在一起看；資料每天台北 23:30 左右更新一次（reach.yml）。怎麼抓、怎麼算、哪些平台還沒接上，見 [reach.md](reach.md)。
+
+| 區塊 | 內容 |
+|---|---|
+| 上次有平台沒抓到 | 只在最後一次有平台失敗時出現：哪個平台、原因、時間 |
+| 數字 | 最近 7 天貼文觀看次數（和前 7 天比）、每則平均觀看、追蹤人數（各平台合計，下面列各平台）、最近 7 天新訂閱 |
+| 從曝光到訂閱 | 最近 7 天：社群貼文觀看 → 網站訪客（還沒接上顯示「—」）→ 新訂閱 |
+| 最近 30 天每日觀看次數 | 依發文日、各平台疊起來的長條圖，滑鼠移上去看各平台的數字。顏色跟著平台走（還沒接上的平台也先留顏色），深色模式另一組 |
+| 各平台 | 每個平台一列：追蹤人數、比 7 天前、7 天觀看、每則平均；名稱下面寫狀態（已更新時間、沒抓到的原因，或還沒接上要做什麼） |
+| 每則貼文 | 最近 14 天每則貼文：標題（連到貼文）、日期・平台・圖文或短影音、觀看；最高的那個數字加粗 |
+
 ### 每日紀錄
 
 | 區塊 | 內容 | 資料 |
 |---|---|---|
 | 每一天 | 最近 14 天一天一列，和〈今天〉同一套規則：那天的結果（最差的狀態）、固定 10 項各一格（表頭分三組：今天這期、寄給讀者、貼到社群，和流程圖一樣）（✓ 成功、! 部分成功、✗ 失敗、… 進行中、· 未到時間、– 不適用或沒有紀錄；多個對象的寫完成數，例如 3/4；滑鼠移上去看沒完成的對象）、Email、LINE（當天所有正式寄送的合計）、👍／👎。點一列展開那天每一項的細節。只列寄送紀錄（最近 80 筆）涵蓋到的日子，比最舊那筆還早的不列（不然會被誤判成沒寄）。手機上左右捲動時「期數」留在左邊 | 寄送紀錄（最近 80 筆）、社群紀錄（最近 14 期）、`/archive.json`、`/en/archive.json`、評分 |
-| 所有自動工作 | 每個自動工作：什麼時候跑、做什麼、最近一次結果與記錄連結。寫日報（routine）、寄給亞洲讀者與社群圖文（mail.yml）、中文短影音（short.yml）、寄給歐洲與美洲讀者（Apps Script waveTick）、市場資料更新（data.yml）、Threads 權杖更新（threads.yml，附權杖狀態）、文件檢查（docs.yml）、網站部署（site.yml）。2026-11-23 從〈今天〉搬過來（〈今天〉只留流程圖） | GitHub Actions、社群紀錄 |
+| 所有自動工作 | 每個自動工作：什麼時候跑、做什麼、最近一次結果與記錄連結。寫日報（routine）、寄給亞洲讀者與社群圖文（mail.yml）、中文短影音（short.yml）、寄給歐洲與美洲讀者（Apps Script waveTick）、市場資料更新（data.yml）、Threads 權杖更新（threads.yml，附權杖狀態）、曝光數字（reach.yml，2026-11-26 起）、文件檢查（docs.yml）、網站部署（site.yml）。2026-11-23 從〈今天〉搬過來（〈今天〉只留流程圖） | GitHub Actions、社群紀錄 |
 | 寄送紀錄 | 時間、期數、模式（正式、正式・歐洲、正式・美洲、單獨重寄、測試）、應寄、寄出、LINE、錯誤。預設不顯示空跑（應寄、寄出、LINE 都是 0），勾選才顯示 | 寄送紀錄 |
 | LINE 本月推播 | 已用／上限（直接問 LINE），並算出「依目前 LINE 讀者數每月大約要幾則」（每天出刊，× 30），超過上限標紅 | LINE API |
 | Gmail 今天寄出 | 今天每日報＋測試信的封數／約 500 | 寄送紀錄 |

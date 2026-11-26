@@ -851,7 +851,9 @@ function doPost(e) {
       case 'adminLog':
       case 'adminRole':
       case 'adminTeam':
-      case 'adminTeamSave': {
+      case 'adminTeamSave':
+      case 'reachLog':
+      case 'adminReach': {
         const key = props().getProperty('SEND_API_KEY');
         if (!key || p.key !== key) return out({ ok: false, error: 'unauthorized' });
         const res = (() => {
@@ -862,6 +864,8 @@ function doPost(e) {
           if (p.api === 'putIssue') return putIssue(p.token, p.date, p.html);
           if (p.api === 'runLog') return runLog(p);
           if (p.api === 'socialLog') return socialLog(p);
+          if (p.api === 'reachLog') return reachLog(p);
+          if (p.api === 'adminReach') return adminReach();
           if (p.api === 'adminOverview') return adminOverview();
           if (p.api === 'adminList') return adminList();
           if (p.api === 'adminDetail') return adminDetail(p.id);
@@ -902,6 +906,7 @@ function doPost(e) {
 const RUNLOG = '寄送紀錄', AUDIT = '後台紀錄';
 const DELIV = '寄送明細';
 const SOCIAL = '社群紀錄';
+const REACH = '曝光紀錄';
 // ===== 後台人員與權限（使用者 2026-11-25：之後可能有其他管理者，要分權限；參考 Ghost、Mailchimp、Shopify 的做法）=====
 // 擁有者＝ADMIN（只有一位，不在表上、不能被刪或降級）。其他人寫在試算表「管理者」：email、role、name、added、added_by、notify
 // role：admin 管理員（讀者所有動作、寄信）／support 客服（看完整資料、登入連結、重寄單一讀者、停用恢復）／viewer 檢視者（只能看，讀者 Email 遮住）
@@ -1060,6 +1065,52 @@ function socialSummary(rows, n) {
     else cur.note = '之後重跑失敗：' + note;
   });
   return { days: Object.keys(by).sort().reverse().slice(0, n || 7).map(date => ({ date, p: by[date] })), token: token.slice(-1)[0] || null };
+}
+// ===== 曝光紀錄：tool/reach.js（reach Action）每天寫各平台的觀看數、追蹤人數；後台「曝光」分頁讀（docs/reach.md）=====
+// 一列一個 key（平台|種類|項目）：同一則貼文、同一天的人數再寫一次就蓋掉舊的（觀看數發文後幾天還會增加）
+// kind：post（一則貼文，item＝貼文編號，date＝發文日）／audience（那天的追蹤人數）／delivered（那天送出的訊息則數）／status（那天最後一次抓的結果，value 1＝成功、0＝失敗，title＝原因）
+const REACH_HEAD = ['key', 'date', 'platform', 'kind', 'item', 'title', 'url', 'type', 'value', 'extra', 'updated'];
+const REACH_KINDS = ['post', 'audience', 'delivered', 'status'];
+const REACH_PLATFORMS = ['telegram-zh', 'telegram-en', 'line', 'threads', 'facebook', 'instagram', 'site'];
+function reachLog(p) {
+  if (!Array.isArray(p.rows) || p.rows.length > 800) return { ok: false, error: 'bad reachLog' };
+  const now = new Date(), incoming = {};
+  p.rows.forEach(x => {
+    const kind = String(x.kind || ''), platform = String(x.platform || ''), date = String(x.date || ''), item = String(x.item || '').slice(0, 40);
+    if (REACH_KINDS.indexOf(kind) < 0 || REACH_PLATFORMS.indexOf(platform) < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^[\w.:-]+$/.test(item)) return;
+    const key = platform + '|' + kind + '|' + item, url = String(x.url || '');
+    incoming[key] = [key, "'" + date, platform, kind, "'" + item, String(x.title || '').slice(0, 200), /^https:\/\//.test(url) ? url.slice(0, 300) : '',
+      String(x.type || '').slice(0, 10), Number(x.value) || 0, x.extra ? JSON.stringify(x.extra).slice(0, 300) : '', now];
+  });
+  const s = logSheet(REACH, REACH_HEAD), n = s.getLastRow() - 1, W = REACH_HEAD.length;
+  const vals = n > 0 ? s.getRange(2, 1, n, W).getValues() : [];
+  let updated = 0;
+  vals.forEach((v, i) => { const r = incoming[String(v[0])]; if (r) { vals[i] = r; delete incoming[String(v[0])]; updated++; } });
+  const adds = Object.keys(incoming).map(k => incoming[k]);
+  // 整段寫回時，沒更新的列讀出來的日期、編號已經不帶 ' 了，再補上，不然試算表會把它們轉成日期或數字
+  if (updated) s.getRange(2, 1, n, W).setValues(vals.map(v => { v[1] = "'" + cellDate(v[1]).replace(/^'/, ''); v[4] = "'" + String(v[4]).replace(/^'/, ''); return v; }));
+  if (adds.length) s.getRange(n + 2, 1, adds.length, W).setValues(adds);
+  return { ok: true, added: adds.length, updated };
+}
+// 後台「曝光」：最近 30 天的貼文、最近 60 天每天的人數與送出則數、每個平台最後一次抓的結果
+function adminReach() {
+  const s = sheet().getParent().getSheetByName(REACH);
+  const out = { ok: true, today: today(), updated: '', posts: [], audience: [], delivered: [], status: {} };
+  if (!s || s.getLastRow() < 2) return out;
+  const d30 = dayOf(new Date(Date.now() - 30 * 86400e3)), d60 = dayOf(new Date(Date.now() - 60 * 86400e3));
+  let last = 0;
+  s.getRange(2, 1, s.getLastRow() - 1, REACH_HEAD.length).getValues().forEach(v => {
+    const date = cellDate(v[1]).replace(/^'/, ''), platform = String(v[2]), kind = String(v[3]), up = v[10] instanceof Date ? v[10].getTime() : 0;
+    let extra = null; try { extra = v[9] ? JSON.parse(v[9]) : null; } catch (e) { }
+    if (up > last) last = up;
+    const at = up ? Utilities.formatDate(new Date(up), TZ, 'MM/dd HH:mm') : '';
+    if (kind === 'post' && date >= d30) out.posts.push({ date, platform, item: String(v[4]).replace(/^'/, ''), title: String(v[5]), url: String(v[6]), type: String(v[7]), views: Number(v[8]) || 0, at });
+    else if ((kind === 'audience' || kind === 'delivered') && date >= d60) out[kind].push({ date, platform, value: Number(v[8]) || 0, extra });
+    else if (kind === 'status' && (!out.status[platform] || date >= out.status[platform].date)) out.status[platform] = { date, ok: Number(v[8]) === 1, note: String(v[5]), at };
+  });
+  if (last) out.updated = Utilities.formatDate(new Date(last), TZ, 'MM/dd HH:mm');
+  ['posts', 'audience', 'delivered'].forEach(k => out[k].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  return out;
 }
 function audit(who, act, target, note) {
   logSheet(AUDIT, ['time', 'who', 'action', 'target', 'note']).appendRow([new Date(), String(who || ''), act, target, note || '']);

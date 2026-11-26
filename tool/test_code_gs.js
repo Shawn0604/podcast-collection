@@ -22,12 +22,13 @@ const named = {};
 const fakeSheet = vals => ({
   vals,
   getLastRow: () => vals.length,
-  getRange: (r, c, nr, nc) => ({ getValues: () => vals.slice(r - 1, r - 1 + (nr || 1)).map(x => { const a = x.slice(c - 1, c - 1 + (nc || 1)); while (a.length < (nc || 1)) a.push(''); return a; }) }),
+  getRange: (r, c, nr, nc) => ({ getValues: () => vals.slice(r - 1, r - 1 + (nr || 1)).map(x => { const a = x.slice(c - 1, c - 1 + (nc || 1)); while (a.length < (nc || 1)) a.push(''); return a; }) ,
+    setValues: vs => vs.forEach((row, i) => { vals[r - 1 + i] = vals[r - 1 + i] || []; row.forEach((v, j) => { vals[r - 1 + i][c - 1 + j] = v; }); }) }),
   appendRow: row => vals.push(row.slice()),
   getLastColumn: () => Math.max(1, ...vals.map(r => r.length)),
   deleteRow: i => vals.splice(i - 1, 1),
 });
-const NAMED = ['評分', '想追', '後台紀錄', '菜單紀錄', '寄送紀錄', '寄送明細', '社群紀錄'];
+const NAMED = ['評分', '想追', '後台紀錄', '菜單紀錄', '寄送紀錄', '寄送明細', '社群紀錄', '曝光紀錄'];
 const parent = {
   getSheetByName: n => named[n] || null,
   insertSheet: n => NAMED.includes(n) ? (named[n] = fakeSheet([])) : ({ appendRow() {} }),
@@ -372,3 +373,20 @@ const sd = post({ api: 'adminOverview', key: 'k' }).social.days.find(d => d.date
 assert.ok(sd && sd.p['threads-video'] && sd.p['telegram-zh-video'].ok, 'overview shows short video posts');
 assert.ok(sd.p['instagram-reels-en'] && sd.p['telegram-en-video'].ok, 'overview shows English short video posts');
 console.log('all social log tests passed');
+
+// 曝光紀錄：同一個 key 再寫一次是更新，不會多一列；不認得的平台、種類不寫
+const tg = d => ({ kind: 'post', platform: 'telegram-zh', item: '24', date: '2026-11-23', title: 'x', url: 'https://t.me/a/24', type: 'video', value: d });
+let rl = post({ api: 'reachLog', key: 'k', rows: [tg(1), { kind: 'audience', platform: 'line', item: '2026-11-23', date: '2026-11-23', value: 5, extra: { blocks: 1 } },
+  { kind: 'status', platform: 'line', item: '2026-11-23', date: '2026-11-23', value: 1 }, { kind: 'post', platform: 'tiktok', item: '1', date: '2026-11-23', value: 9 }] });
+assert.deepStrictEqual([rl.ok, rl.added, rl.updated], [true, 3, 0], 'reachLog adds 3 rows, skips unknown platform');
+rl = post({ api: 'reachLog', key: 'k', rows: [tg(7), { kind: 'post', platform: 'telegram-en', item: '9', date: '2026-11-24', value: 2 }] });
+assert.deepStrictEqual([rl.added, rl.updated], [1, 1], 'same key updates in place');
+assert.strictEqual(named['曝光紀錄'].vals.length, 5, 'header + 4 rows');
+assert.strictEqual(post({ api: 'reachLog', key: 'bad', rows: [] }).ok, false, 'reachLog needs key');
+assert.strictEqual(post({ api: 'reachLog', key: 'k', rows: 'x' }).ok, false, 'rows must be an array');
+const ar = post({ api: 'adminReach', key: 'k' });
+assert.ok(ar.ok && ar.posts.length === 2 && ar.posts[0].date === '2026-11-24', 'adminReach lists posts newest first');
+assert.strictEqual(ar.posts.find(x => x.platform === 'telegram-zh').views, 7, 'adminReach shows the updated view count');
+assert.ok(ar.audience[0].value === 5 && ar.audience[0].extra.blocks === 1 && ar.status.line.ok, 'adminReach audience + status');
+assert.strictEqual(post({ api: 'adminReach' }).error, 'unauthorized', 'adminReach needs key');
+console.log('all reach log tests passed');
