@@ -1,7 +1,8 @@
 # 曝光數字：每天抓一次各平台的觀看數和追蹤人數，寫進 Apps Script 試算表「曝光紀錄」，後台「曝光」分頁讀它。見 docs/reach.md。
 # 不急：GitHub 排程晚幾小時也沒關係（觀看數每次都重抓最近 14 天）。也可以手動跑：Actions → reach → Run workflow。
 # 需要 repo secrets：SEND_API_KEY（寫試算表）；LINE_CHANNEL_ACCESS_TOKEN（LINE 好友數，沒有就跳過 LINE）；
-# TELEGRAM_CHANNEL、TELEGRAM_CHANNEL_ZH（頻道帳號，沒有就用預設的 @fiveminute_daily、@fiveminute_daily_zh）。
+# TELEGRAM_CHANNEL、TELEGRAM_CHANNEL_ZH（頻道帳號，沒有就用預設的 @fiveminute_daily、@fiveminute_daily_zh）；
+# Threads、Facebook、Instagram 沿用發文的權杖：THREADS_TOKEN、THREADS_KEY（＋ state/ 裡加密的權杖）。
 name: reach
 
 on:
@@ -30,6 +31,9 @@ jobs:
       LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
       TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
       TELEGRAM_CHANNEL_ZH: ${{ secrets.TELEGRAM_CHANNEL_ZH }}
+      THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}   # Threads（tool/threads.js loadToken；state/threads_token.enc 優先）
+      THREADS_KEY: ${{ secrets.THREADS_KEY }}       # 解開 state/threads_token.enc、state/facebook_token.enc
+      FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}   # 沒有 state/facebook_token.enc 時的備援
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

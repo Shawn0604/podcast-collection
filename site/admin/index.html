@@ -758,9 +758,9 @@ async function renderGrowth() {
 const REACH_PF = [
   { id: 'telegram-zh', name: 'Telegram 中文頻道', short: 'TG 中文', c: 'var(--s1)', url: 'https://t.me/fiveminute_daily_zh', views: true },
   { id: 'telegram-en', name: 'Telegram 英文頻道', short: 'TG 英文', c: 'var(--s2)', url: 'https://t.me/fiveminute_daily', views: true },
-  { id: 'threads', name: 'Threads', short: 'Threads', c: 'var(--s3)', views: true, todo: '還沒接上：要先在 Meta 開讀取洞察報告的權限' },
-  { id: 'facebook', name: 'Facebook 粉專', short: 'Facebook', c: 'var(--s4)', views: true, todo: '還沒接上：要先在 Meta 開讀取洞察報告的權限' },
-  { id: 'instagram', name: 'Instagram', short: 'Instagram', c: 'var(--s5)', views: true, todo: '還沒接上：要先在 Meta 開讀取洞察報告的權限' },
+  { id: 'threads', name: 'Threads', short: 'Threads', c: 'var(--s3)', url: 'https://www.threads.com/@fiveminute.brief', views: true },
+  { id: 'facebook', name: 'Facebook 粉專', short: 'Facebook', c: 'var(--s4)', url: 'https://www.facebook.com/profile.php?id=61596278114949', views: true },
+  { id: 'instagram', name: 'Instagram', short: 'Instagram', c: 'var(--s5)', url: 'https://www.instagram.com/fiveminute.brief/', views: true },
   { id: 'line', name: 'LINE 官方帳號', short: 'LINE', note: 'LINE 只提供好友數；開啟次數未滿 20 人不顯示' },
   { id: 'site', name: '網站', short: '網站', todo: '還沒接上：網站一直有在統計，要一個讀數字的 Cloudflare 權杖' },
 ];
@@ -785,32 +785,37 @@ async function renderReach() {
     + '<p class="note">其他平台照常更新；明天會再抓一次。到〈每日紀錄〉的「曝光數字」看執行紀錄</p></div>' : '';
   const kpi = (n, t, small) => '<div class="card kpi"><b>' + n + '</b><span>' + t + '</span>' + (small ? '<small>' + small + '</small>' : '') + '</div>';
   const kpis = '<div class="grid g4">'
-    + kpi(sum(posts7), '最近 7 天貼文觀看次數', '前 7 天 ' + sum(postsPrev) + ' 次')
+    + kpi(sum(posts7).toLocaleString(), '最近 7 天貼文觀看次數', '前 7 天 ' + sum(postsPrev).toLocaleString() + ' 次')
     + kpi(posts7.length ? (sum(posts7) / posts7.length).toFixed(1).replace(/\.0$/, '') : '—', '每則平均觀看', posts7.length + ' 則貼文')
     + kpi(fans, '追蹤人數', live.map(p => { const a = aud(p.id); return a ? p.short + ' ' + a.now : ''; }).filter(Boolean).join('・'))
     + kpi('+' + o.new7, '最近 7 天新訂閱', '有效訂閱 ' + o.active + ' 位') + '</div>';
   // 從曝光到訂閱：三步，網站還沒接上就寫還沒接上
-  const step = (n, t) => '<div style="flex:1;min-width:120px"><b style="font-size:22px;font-variant-numeric:tabular-nums">' + n + '</b><div class="note">' + t + '</div></div>';
+  const step = (n, t) => '<div style="flex:1;min-width:0"><b style="font-size:22px;font-variant-numeric:tabular-nums">' + n + '</b><div class="note">' + t + '</div></div>';
   const arrow = '<div aria-hidden="true" style="align-self:center;color:var(--muted);font-size:20px">→</div>';
-  const funnel = '<div class="card"><h2>從曝光到訂閱　<span class="note">最近 7 天</span></h2><div class="row" style="gap:12px;align-items:stretch;flex-wrap:wrap">'
-    + step(sum(posts7) + ' 次', '社群貼文觀看') + arrow + step('—', '網站訪客（還沒接上）') + arrow + step(o.new7 + ' 位', '新訂閱') + '</div></div>';
+  const funnel = '<div class="card"><h2>從曝光到訂閱　<span class="note">最近 7 天</span></h2><div class="row" style="gap:12px;align-items:stretch;flex-wrap:nowrap">'
+    + step(sum(posts7).toLocaleString() + ' 次', '社群貼文觀看') + arrow + step('—', '網站訪客（還沒接上）') + arrow + step(o.new7 + ' 位', '新訂閱') + '</div></div>';
   // 最近 30 天每日觀看次數（依發文日，各平台疊起來）
   const days = [...Array(30)].map((_, i) => dayShift(T, i - 29));
   const vp = REACH_PF.filter(p => p.views);
   const byDay = days.map(d => vp.map(p => sum(r.posts.filter(x => x.date === d && x.platform === p.id))));
-  const max = Math.max(1, ...byDay.map(a => a.reduce((s, v) => s + v, 0)));
-  const W = 900, H = 160, bw = W / days.length, ph = H - 30;
+  // 有一天特別高（例如一支短影音爆了，比第二高的一天多 3 倍以上）就截斷那一條，上面寫實際數字，其他天才看得出高低
+  const tots = byDay.map(a => a.reduce((s, v) => s + v, 0)), sorted = tots.slice().sort((a, b) => b - a);
+  const capped = sorted[1] > 0 && sorted[0] > sorted[1] * 3;
+  const max = Math.max(1, capped ? Math.round(sorted[1] * 1.4) : sorted[0]);
+  const W = 900, H = 170, bw = W / days.length, ph = H - 40;
   const bars = days.map((d, i) => {
+    const tot = tots[i], barH = Math.min(tot, max) / max * ph, over = tot > max;
     let y = H - 16, out = '';
-    byDay[i].forEach((v, j) => { if (!v) return; const h = Math.max(2, v / max * ph); y -= h;
+    byDay[i].forEach((v, j) => { if (!v) return; const h = Math.max(2, v / tot * barH); y -= h;
       out += '<rect x="' + (i * bw + 3) + '" y="' + y + '" width="' + (bw - 6) + '" height="' + (h - 2) + '" rx="3" fill="' + vp[j].c + '"></rect>'; });
-    const tot = byDay[i].reduce((s, v) => s + v, 0);
-    const tip = md(d) + '：' + (tot ? vp.map((p, j) => byDay[i][j] ? p.short + ' ' + byDay[i][j] + ' 次' : '').filter(Boolean).join('、') : '沒有貼文或還沒有資料');
+    if (over) out += '<rect x="' + (i * bw + 1) + '" y="' + (y + 8) + '" width="' + (bw - 2) + '" height="3" fill="var(--card)"></rect>'
+      + '<text x="' + (i * bw + bw / 2) + '" y="' + (y - 4) + '" text-anchor="' + (i > days.length - 4 ? 'end' : 'middle') + '" style="font-weight:700;fill:var(--ink)">' + tot.toLocaleString() + '</text>';
+    const tip = md(d) + '：' + (tot ? vp.map((p, j) => byDay[i][j] ? p.short + ' ' + byDay[i][j].toLocaleString() + ' 次' : '').filter(Boolean).join('、') : '沒有貼文或還沒有資料');
     return out + '<rect x="' + (i * bw) + '" y="0" width="' + bw + '" height="' + H + '" fill="transparent"><title>' + esc(tip) + '</title></rect>'
       + (i % 7 === 2 ? '<text x="' + (i * bw + 3) + '" y="' + (H - 2) + '">' + d.slice(5) + '</text>' : '');
   }).join('');
   const legend = vp.map(p => '<span style="white-space:nowrap"><span style="color:' + p.c + '">■</span> ' + esc(p.short) + (p.todo ? '（還沒接上）' : '') + '</span>').join('　');
-  const chart = '<div class="card"><h2>最近 30 天每日觀看次數</h2><p class="note" style="margin:-4px 0 8px">算在發文那天，各平台疊起來；最近幾天的貼文數字還會增加。' + legend + '</p>'
+  const chart = '<div class="card"><h2>最近 30 天每日觀看次數</h2><p class="note" style="margin:-4px 0 8px">算在發文那天，各平台疊起來；最近幾天的貼文數字還會增加' + (capped ? '；特別高的那天截斷顯示，上面寫實際數字' : '') + '。' + legend + '</p>'
     + '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="最近 30 天每天各平台的觀看次數，數字在下面的表格">' + bars + '</svg></div>';
   // 各平台一列
   const sign = n => n === null ? '<span class="note">—</span>' : (n > 0 ? '+' : '') + n;
@@ -821,20 +826,29 @@ async function renderReach() {
     const state = p.todo ? esc(p.todo) : !st ? '還沒抓過' : st.ok ? '已更新 ' + esc(st.at) + (p.note ? '・' + esc(p.note) : '')
       : '<span class="tag unsubscribed">沒抓到</span> ' + esc(st.note);
     return '<tr><td style="min-width:150px"><span style="white-space:nowrap">' + (p.c ? '<span style="color:' + p.c + '">■</span> ' : '') + name + '</span><small class="note" style="display:block">' + state + '</small></td><td class="num">' + (a ? a.now : '<span class="note">—</span>') + '</td><td class="num">' + (a ? sign(a.diff) : '<span class="note">—</span>')
-      + '</td><td class="num">' + (p.views && !p.todo ? sum(ps) : '<span class="note">—</span>') + '</td><td class="num">' + (ps.length ? (sum(ps) / ps.length).toFixed(1).replace(/\.0$/, '') : '<span class="note">—</span>') + '</td></tr>';
+      + '</td><td class="num">' + (p.views && !p.todo ? sum(ps).toLocaleString() : '<span class="note">—</span>') + '</td><td class="num">' + (ps.length ? (sum(ps) / ps.length).toFixed(1).replace(/\.0$/, '') : '<span class="note">—</span>') + '</td></tr>';
   }).join('');
   const table = '<div class="card"><h2>各平台</h2><div style="overflow:auto"><table><tr><th>平台</th><th class="num">追蹤人數</th><th class="num">比 7 天前</th><th class="num">7 天觀看</th><th class="num">每則平均</th></tr>' + rows + '</table></div>'
-    + '<p class="note">追蹤人數：Telegram 是頻道人數，LINE 是好友數減掉封鎖。「比 7 天前」要累積滿 7 天的紀錄才會出現</p></div>';
-  // 每則貼文（最近 14 天，新的在上面）
+    + '<p class="note">追蹤人數：Telegram 是頻道人數，Facebook 是粉專追蹤者，LINE 是好友數減掉封鎖。「比 7 天前」要累積滿 7 天的紀錄才會出現</p></div>';
+  // 短影音和圖文比一比（最近 14 天，所有平台）：每則平均觀看，看出哪一種帶來曝光
   const pname = id => (REACH_PF.find(p => p.id === id) || { short: id }).short;
   const list = r.posts.filter(x => inDays(x.date, -13, 0));
-  const top = Math.max(0, ...list.map(x => x.views));
-  const plist = '<div class="card"><h2>每則貼文　<span class="note">最近 14 天</span></h2>' + (list.length
-    ? '<div style="overflow:auto"><table><tr><th>貼文</th><th class="num">觀看</th></tr>'
-      + list.map(x => '<tr><td>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title || '（沒有文字）') + '</a>' : esc(x.title))
-        + '<small class="note" style="display:block">' + md(x.date) + '・' + esc(pname(x.platform)) + '・' + (x.type === 'video' ? '短影音' : '圖文') + '</small></td><td class="num">' + (x.views === top && top > 0 ? '<b>' + x.views + '</b>' : x.views) + '</td></tr>').join('') + '</table></div>'
+  const avg = a => a.length ? Math.round(sum(a) / a.length) : 0;
+  const byType = [['video', '短影音'], ['post', '圖文']].map(([t, label]) => ({ label, a: list.filter(x => x.type === t) }));
+  const cmpRows = REACH_PF.filter(p => p.views && !p.todo).map(p => '<tr><td style="white-space:nowrap">' + esc(p.short) + '</td>' + byType.map(b => { const a = b.a.filter(x => x.platform === p.id);
+    return '<td class="num">' + (a.length ? avg(a).toLocaleString() : '<span class="note">—</span>') + '</td>'; }).join('') + '</tr>').join('');
+  const compare = '<div class="card"><h2>短影音和圖文比一比　<span class="note">最近 14 天，每則平均觀看</span></h2><div class="row" style="gap:12px;flex-wrap:wrap;margin-bottom:8px">'
+    + byType.map(b => '<div style="flex:1;min-width:120px"><b style="font-size:22px;font-variant-numeric:tabular-nums">' + avg(b.a).toLocaleString() + ' 次</b><div class="note">' + b.label + '（' + b.a.length + ' 則，共 ' + sum(b.a).toLocaleString() + ' 次）</div></div>').join('')
+    + '</div><div style="overflow:auto"><table><tr><th>平台</th>' + byType.map(b => '<th class="num">' + b.label + '</th>').join('') + '</tr>' + cmpRows + '</table></div></div>';
+  // 每則貼文：最近 14 天觀看最多的 10 則，其餘依日期收在「全部」裡
+  const prow = x => '<tr><td>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title || '（沒有文字）') + '</a>' : esc(x.title || '（沒有文字）'))
+    + '<small class="note" style="display:block">' + md(x.date) + '・' + esc(pname(x.platform)) + '・' + (x.type === 'video' ? '短影音' : '圖文') + '</small></td><td class="num">' + x.views.toLocaleString() + '</td></tr>';
+  const ptable = a => '<div style="overflow:auto"><table><tr><th>貼文</th><th class="num">觀看</th></tr>' + a.map(prow).join('') + '</table></div>';
+  const best = list.slice().sort((a, b) => b.views - a.views).slice(0, 10);
+  const plist = '<div class="card"><h2>最多人看的貼文　<span class="note">最近 14 天</span></h2>' + (list.length
+    ? ptable(best) + (list.length > best.length ? '<details style="margin-top:10px"><summary class="note" style="cursor:pointer">全部 ' + list.length + ' 則（依日期）</summary>' + ptable(list) + '</details>' : '')
     : '<p class="empty">還沒有資料：每天台北 23:30 左右第一次更新</p>') + '</div>';
-  main.innerHTML = head.replace('</p>', (r.updated ? '・上次更新 ' + esc(r.updated) : '・還沒更新過') + '</p>') + alert + kpis + funnel + chart + table + plist;
+  main.innerHTML = head.replace('</p>', (r.updated ? '・上次更新 ' + esc(r.updated) : '・還沒更新過') + '</p>') + alert + kpis + funnel + chart + compare + table + plist;
 }
 
 // ===== 每日紀錄：過去每天一列（和「今天」同樣 8 項），加上所有自動工作、原始寄送紀錄與用量 =====
