@@ -1,0 +1,31 @@
+{
+ "date": "2026-11-26",
+ "subject": "📬 Nov 26 | Hot inflation all but locks in a Fed hike",
+ "headline": "Hot US inflation makes a December Fed rate hike look nearly certain",
+ "takeaways": [
+  "Core inflation hit 3.3% in October. Traders now see a December Fed hike as nearly certain, so loan rates may stay high.",
+  "The US proposed new tariffs on 14 economies, from the EU to Vietnam. Mexico was left out for now.",
+  "S&P warned it may cut Nvidia's credit rating over board oversight. The AI leader's governance questions aren't over."
+ ],
+ "takeaway_events": [
+  "US October PCE",
+  "US Section 301 overcapacity tariffs",
+  "S&P Nvidia CreditWatch"
+ ],
+ "items": 5,
+ "dropped": [
+  {
+   "title": "Q3 GDP revised to 4.3%",
+   "why": "Only one source, and the figure matches the 2025 report; couldn't confirm a 2026 BEA release"
+  },
+  {
+   "title": "Asia stocks rebound Thursday",
+   "why": "Covered in Asia/Europe editions; less relevant to US readers on a US holiday"
+  },
+  {
+   "title": "Black Friday online sales forecast",
+   "why": "Adobe forecast is from September, nothing new"
+  }
+ ],
+ "notes": "Yahoo Finance unreachable from cloud run; markets table from markets_table.js --en (offline). media.json fetched 2026-11-26 03:33 UTC. Monetary Matters episode had no URL in media.json; used the Apple Podcasts episode page. H&K tariff page timed out on WebFetch, used Thompson Coburn summary of the USTR notice instead."
+}

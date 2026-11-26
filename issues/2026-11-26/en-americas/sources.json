@@ -1,0 +1,102 @@
+{
+ "date": "2026-11-26",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Yahoo Finance",
+   "title": "Inflation runs hot again",
+   "url": "https://finance.yahoo.com/markets/live/stock-market-today-wednesday-november-25-dow-sp-500-nasdaq-pce-inflation-data-091428237.html",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "US October PCE",
+   "published": "2026-11-25",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/economy/policy/article/feds-favored-inflation-gauge-heats-up-solidifying-a-rate-hike-in-december-with-more-likely-next-year-135510084.html",
+   "why": "Hot core inflation makes a December Fed hike nearly certain, which keeps US borrowing costs high"
+  },
+  {
+   "section": "macro",
+   "type": "Article",
+   "source": "Thompson Coburn",
+   "title": "New tariffs proposed on 14 economies",
+   "url": "https://www.thompsoncoburn.com/insights/90-november-25-2026-ustr-finds-structural-excess-capacity-practices-in-14-economies-proposes-new-section-301-tariffs-from-15-25/",
+   "length": "5-min read",
+   "verified": "webfetch",
+   "event": "US Section 301 overcapacity tariffs",
+   "published": "2026-11-25",
+   "tier": "原始報導",
+   "confirm": "https://www.riotimesonline.com/us-spares-mexico-new-tariff-proposal-excess-capacity-14-economies",
+   "why": "Proposed tariffs on major US trading partners could raise import prices next year"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "AP",
+   "title": "Wall Street claws back a scary drop",
+   "url": "https://www.wsbtv.com/news/business/asian-shares-rebound/Y4HJNANVHA3M5CZWBGRJRUQHHA/",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "Wall Street Nov 25 session",
+   "published": "2026-11-26",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/markets/live/stock-market-today-wednesday-november-25-dow-sp-500-nasdaq-pce-inflation-data-091428237.html",
+   "why": "Shows how fragile the AI trade is heading into a thin holiday week"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "Reuters",
+   "title": "Nvidia gets a credit warning",
+   "url": "https://www.investing.com/news/stock-market-news/sp-global-places-nvidia-rating-on-creditwatch-negative-on-rising-management-and-governance-risks-5051352",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "S&P Nvidia CreditWatch",
+   "published": "2026-11-25",
+   "tier": "原始報導",
+   "confirm": "https://www.trefis.com/stock/nvda/articles/629186/does-s-p-s-credit-warning-matter-for-nvidia-stock/2026-11-26",
+   "why": "A rating agency says Nvidia's governance problems aren't solved by Huang's return"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Monetary Matters",
+   "title": "“Air Pocket for AI Demand in 2027” | Funda.AI’s Kenneth Tay on Near-Term Headwinds for Enterprise AI Demand (Recorded at TomorrowX Summit)",
+   "url": "https://podcasts.apple.com/us/podcast/air-pocket-for-ai-demand-in-2027-funda-ais-kenneth/id1769093906?i=1000804059936",
+   "length": "14 min",
+   "verified": "media.json",
+   "event": "AI demand outlook 2027",
+   "published": "2026-11-25",
+   "tier": "",
+   "confirm": "",
+   "why": "A research firm that surveys company AI budgets explains why it turned cautious"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "NYSE",
+   "title": "Thanksgiving early close",
+   "url": "https://nyse.com/trade/hours-calendars",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "Employment Situation",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Federal Reserve",
+   "title": "FOMC meeting",
+   "url": "https://federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
