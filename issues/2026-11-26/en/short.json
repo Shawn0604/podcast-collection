@@ -1,0 +1,169 @@
+{
+ "date": "2026-11-26",
+ "lang": "en",
+ "title": "Hot inflation just made a December rate hike almost certain. What it means for your loans",
+ "derived": [
+  {
+   "value": "3.8%",
+   "how": "Yahoo Finance Nov 25 live blog: October PCE prices +3.8% y/y, highest since 2023 (en-americas sources.json PCE url)"
+  },
+  {
+   "value": "3.2%",
+   "how": "Same Yahoo Finance page: economists expected core PCE of 3.2% y/y"
+  },
+  {
+   "value": "3.2",
+   "how": "Bar length for the 3.2% above"
+  },
+  {
+   "value": "3.3",
+   "how": "Bar length for the 3.3% core PCE"
+  },
+  {
+   "value": "8:30",
+   "how": "BLS schedule: Employment Situation Dec 4 at 8:30 AM ET"
+  }
+ ],
+ "scenes": [
+  {
+   "type": "hook",
+   "theme": "dark",
+   "kicker": "THU NOV 26 · US PRICES",
+   "title": "Prices ran hot.\nNow a hike\nlooks *locked in*",
+   "chips": [
+    {
+     "label": "OCT CORE PCE",
+     "text": "+3.3% vs a year ago",
+     "at": 1
+    }
+   ],
+   "lines": [
+    "Happy Thanksgiving. Got a mortgage, or send money back to Taiwan?",
+    "Wednesday's inflation number is about you."
+   ],
+   "source": "Source: Yahoo Finance, Oct PCE inflation (Nov 25)"
+  },
+  {
+   "type": "bignumber",
+   "theme": "light",
+   "kicker": "OCT · US CORE PCE",
+   "title": "The Fed's favorite gauge",
+   "teaser": "Hotter than\nexpected?",
+   "value": "3.3",
+   "unit": "%",
+   "note": "vs a year earlier, excluding food & energy",
+   "bars": [
+    {
+     "label": "Actual",
+     "value": 3.3,
+     "text": "3.3%",
+     "hl": true
+    },
+    {
+     "label": "Forecast",
+     "value": 3.2,
+     "text": "3.2%"
+    }
+   ],
+   "at": 1,
+   "lines": [
+    "Prices without food and energy rose 3.3% from a year earlier.",
+    "Economists expected a bit less."
+   ],
+   "source": "Source: Yahoo Finance, Oct PCE inflation (Nov 25)"
+  },
+  {
+   "type": "cards",
+   "theme": "dark",
+   "kicker": "WHAT TRADERS THINK",
+   "title": "A hike, not a cut",
+   "cards": [
+    {
+     "tag": "CME GROUP · NOV 25",
+     "title": "About 98% odds",
+     "sub": "of a quarter-point hike in December",
+     "at": 1
+    },
+    {
+     "tag": "ALL PRICES",
+     "title": "Up 3.8% in a year",
+     "sub": "Highest since 2023",
+     "at": 1
+    }
+   ],
+   "lines": [
+    "Here's the odd part. Lots of people still hope for rate cuts.",
+    "Traders now put a December hike at about 98%."
+   ],
+   "source": "Source: Yahoo Finance, CME Group odds (Nov 25)"
+  },
+  {
+   "type": "chain",
+   "theme": "light",
+   "kicker": "WHAT HAPPENS NEXT",
+   "nodes": [
+    {
+     "title": "Hot inflation",
+     "sub": "October PCE"
+    },
+    {
+     "title": "Fed hikes",
+     "sub": "Meets Dec 8–9",
+     "link": "More reason to act",
+     "at": 1
+    },
+    {
+     "title": "Loans stay pricey",
+     "sub": "The dollar may stay strong",
+     "link": "Borrowing costs follow",
+     "at": 2,
+     "hot": true
+    }
+   ],
+   "lines": [
+    "The Fed meets December eighth and ninth.",
+    "A hike means mortgage and car loan rates may not fall soon,",
+    "and the dollar could stay strong."
+   ],
+   "source": "Source: Federal Reserve calendar (meeting Dec 8–9)"
+  },
+  {
+   "type": "takeaway",
+   "theme": "dark",
+   "kicker": "KEY POINTS",
+   "points": [
+    {
+     "mark": "↑",
+     "title": "A hike is likely",
+     "sub": "Loan rates slow to fall"
+    },
+    {
+     "mark": "$",
+     "title": "Strong dollar",
+     "sub": "More NT$ when you send money"
+    }
+   ],
+   "card": {
+    "title": "Next clue: Dec 4\n8:30 AM Eastern",
+    "bullets": [
+     "November jobs report",
+     "A strong number backs more hikes next year"
+    ],
+    "at": 1
+   },
+   "lines": [
+    "If you ask me, watch the jobs report on December fourth.",
+    "A strong one could mean more hikes next year."
+   ],
+   "source": "\"Watch the jobs report\" is our view, not investment advice"
+  },
+  {
+   "type": "cta",
+   "theme": "dark",
+   "lines": [
+    "FiveMinute Daily. One story, made simple, every morning.",
+    "The link's in the bio. See you tomorrow."
+   ]
+  }
+ ]
+}
