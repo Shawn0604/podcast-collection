@@ -565,7 +565,7 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 #### `/line.json`、`/telegram.json`、`/google.json`
 部署時從金鑰產生：`{ "basicId": "@208hbnot", "displayName": "早上五分鐘" }`、Telegram 頻道名稱、Google 用戶端 ID（`{ "client_id": "….apps.googleusercontent.com" }`）。檔案不存在時，網站不顯示那個訂閱方式（沒有 `/google.json` 就沒有 Google 按鈕）。
 
-其他：`/sitemap.xml`、`/robots.txt`、名詞解釋 `/learn/`、`/learn/<slug>/` 與節目頁 `/podcasts/`、`/podcasts/<slug>/`（網頁，英文在 `/en/` 底下；slug 見 [content/glossary.json](../content/glossary.json)、[content/podcasts.json](../content/podcasts.json)）**［線上驗證］**、每期的 `/issues/<日期>/`（網頁）、`/issues/<日期>/fiveminute-<日期>.pdf`、`/issues/<日期>/og.png`（分享圖）、`/issues/<日期>/social.png` 與 `social-story.png`（社群圖卡，最近 3 期才有）。不存在的網址回 `404`（`404.html`）。
+其他：`/sitemap.xml`、`/robots.txt`、RSS 訂閱源 `/rss.xml` 與 `/en/rss.xml`（RSS 2.0，最近 30 期；部署後才有，未做線上驗證）、名詞解釋 `/learn/`、`/learn/<slug>/` 與節目頁 `/podcasts/`、`/podcasts/<slug>/`（網頁，英文在 `/en/` 底下；slug 見 [content/glossary.json](../content/glossary.json)、[content/podcasts.json](../content/podcasts.json)）**［線上驗證］**、每期的 `/issues/<日期>/`（網頁）、`/issues/<日期>/fiveminute-<日期>.pdf`、`/issues/<日期>/og.png`（分享圖）、`/issues/<日期>/social.png` 與 `social-story.png`（社群圖卡，最近 3 期才有）。不存在的網址回 `404`（`404.html`）。
 
 ---
 

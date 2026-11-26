@@ -24,6 +24,7 @@
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="早上五分鐘" href="https://fiveminute.today/rss.xml">
 <link rel="alternate" hreflang="zh-Hant" href="https://fiveminute.today/">
 <link rel="alternate" hreflang="en" href="https://fiveminute.today/en/">
 <meta name="twitter:card" content="summary_large_image">
@@ -390,6 +391,9 @@
   .paper table { max-width:100%; }
   .paper .sk { background:linear-gradient(90deg, #eef2ee 25%, #f7f9f7 50%, #eef2ee 75%); background-size:200% 100%; }
   .reader-bar { display:flex; gap:8px; align-items:center; justify-content:space-between; padding:6px 6px 14px; flex-wrap:wrap; }
+  .sharebar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:14px 6px 4px; }
+  .sharebar > span { font-size:14px; font-weight:700; color:var(--ink2); margin-right:2px; }
+  @media (max-width:560px) { .sharebar > span { flex-basis:100%; } }
   .cta { padding:34px 24px; margin-top:20px; text-align:center; }
   .pagers { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
   .pager { display:block; padding:16px 18px; border-radius:22px; text-decoration:none; transition:transform .15s; }
@@ -543,7 +547,7 @@ const ME = {
     ME.set(st.token);
     const p = { name: st.lineOnly ? (st.lineName || L('LINE 讀者', 'LINE reader')) : (st.email || ''), email: st.lineOnly ? '' : (st.email || ''),
       lineName: st.lineName || '', linePic: st.linePic || '', lineOnly: !!st.lineOnly, line: !!st.line, status: st.status || '',
-      n: (st.keys || []).length, v: st.view || '', lang: st.lang || '' };
+      n: (st.keys || []).length, v: st.view || '', lang: st.lang || '', ref: REF_RE.test(st.ref || '') ? st.ref : '' };
     try { localStorage.setItem('fm_p', JSON.stringify(p)); } catch (e) {}
     navMe();
   },
@@ -621,12 +625,12 @@ const WEEK_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MARK = '<svg class="mark" viewBox="0 0 81.4 86.9" aria-hidden="true"><g transform="translate(-10.10 -4.50)"><path transform="translate(11.75 86) scale(0.1 -0.1)" d="M269 -14Q183 -14 128.0 9.5Q73 33 47.5 79.0Q22 125 24 190L176 204Q176 163 201.0 140.5Q226 118 272 118Q324 118 348.0 147.0Q372 176 372 228Q372 256 366.0 277.0Q360 298 349.0 312.5Q338 327 322.0 334.0Q306 341 285 341Q270 341 256.0 337.0Q242 333 231.0 325.0Q220 317 212.0 305.0Q204 293 200 277H36L68 661H512V527H204L186 322H190Q201 380 240.0 415.5Q279 451 349 451Q412 451 454.5 422.5Q497 394 518.5 343.0Q540 292 540 224Q540 144 509.0 91.0Q478 38 417.5 12.0Q357 -14 269 -14Z" fill="#FFFFFF"/><path d="M82 14 L72 40" fill="none" stroke="#C6F432" stroke-width="11" stroke-linecap="round"/></g></svg>';
 const FOOT = '<footer class="slab"><div class="fin">' + MARK + L(
-  '<nav class="fcols" aria-label="網站導覽"><div><h4>每日日報</h4><a href="/">免費訂閱</a><a href="/?archive">往期內容</a><a href="/?me">我的訂閱</a></div>'
+  '<nav class="fcols" aria-label="網站導覽"><div><h4>每日日報</h4><a href="/">免費訂閱</a><a href="/?archive">往期內容</a><a href="/?me">我的訂閱</a><a href="/rss.xml">RSS 訂閱</a></div>'
   + '<div class="ftools"><h4>財經工具</h4><a href="/companies/">看懂公司</a><a href="/tsmc-adr/">台積電 ADR 溢價</a><a href="/usd-twd/">新台幣匯率</a><a href="/twse-holidays/">台股休市日</a><a href="/learn/">名詞解釋</a><a href="/podcasts/">Podcast 摘要</a></div>'
   + '<div><h4>關於我們</h4><a href="/about/">關於</a><a href="/method/">編輯原則</a><a href="/privacy/">隱私權</a><a href="mailto:brief@fiveminute.today">聯絡我們</a><a href="/en/" hreflang="en" lang="en">English</a></div></nav>'
   + '<div class="fbar"><div class="theme" role="group" aria-label="外觀"><span>外觀</span><button type="button" data-theme-set="auto">自動</button><button type="button" data-theme-set="light">淺色</button><button type="button" data-theme-set="dark">深色</button></div>'
   + '<p>完全免費，內容僅供參考，不構成投資建議<br>只保存訂閱需要的資料，絕不提供給第三方</p></div>',
-  '<nav class="fcols" aria-label="Site"><div><h4>THE DAILY</h4><a href="/en/">Subscribe free</a><a href="/en/issues/">Past issues</a><a href="/en/?me">My subscription</a></div>'
+  '<nav class="fcols" aria-label="Site"><div><h4>THE DAILY</h4><a href="/en/">Subscribe free</a><a href="/en/issues/">Past issues</a><a href="/en/?me">My subscription</a><a href="/en/rss.xml">RSS feed</a></div>'
   + '<div class="ftools"><h4>TOOLS</h4><a href="/en/companies/">Companies</a><a href="/en/tsmc-adr/">TSMC ADR premium</a><a href="/en/usd-twd/">USD/TWD rate</a><a href="/en/twse-holidays/">Taiwan market holidays</a><a href="/en/learn/">Glossary</a><a href="/en/podcasts/">Podcasts</a></div>'
   + '<div><h4>ABOUT</h4><a href="/en/?about">About</a><a href="/en/?method">How we work</a><a href="/en/?privacy">Privacy</a><a href="mailto:brief@fiveminute.today">Contact</a><a href="/" hreflang="zh-Hant" lang="zh-Hant">中文</a></div></nav>'
   + '<div class="fbar"><div class="theme" role="group" aria-label="Appearance"><span>Theme</span><button type="button" data-theme-set="auto">Auto</button><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></div>'
@@ -1533,6 +1537,31 @@ function regionBar(nav) {
   return '<p class="muted region-bar" style="margin:0 6px 10px;font-size:14px">Edition: '
     + rs.map(r => r === nav.region ? '<b>' + names[r] + '</b>' : '<a href="' + esc(nav.regions[r]) + '?r=1">' + names[r] + '</a>').join(' · ') + '</p>';
 }
+// 分享本期（docs/growth.md「分享與轉寄」）：一般網址，不載入社群平台的程式（隱私權頁的承諾）。
+// 分享共用版（不帶個人閱讀碼）；英文地區版分享 /en/issues/日期/，朋友打開時依他的時區看到他那一區。
+// 登入的讀者帶自己的推薦碼 ref（朋友訂閱後算他的推薦），src 讓後台「訂閱來源」看得出是哪個按鈕。
+// tool/send_mail.js 的 SHARE_NETS 是同一套網址，改一邊要改另一邊
+const SHARE_NETS = {
+  line: ['LINE', (u, t) => 'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(u)],
+  whatsapp: ['WhatsApp', (u, t) => 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + u)],
+  facebook: ['Facebook', (u, t) => 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(u)],
+  linkedin: ['LinkedIn', (u, t) => 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(u)],
+};
+function shareUrl(src) {
+  const p = ME.prof(), ref = p && REF_RE.test(p.ref || '') ? p.ref : '';
+  const base = location.origin + location.pathname.replace(/\/(asia|europe|americas)\/?$/, '/');
+  return base + '?' + (ref ? 'ref=' + ref + '&' : '') + 'src=' + src;
+}
+function shareBar(title) {
+  if (!/^(\/en)?\/issues\/\d/.test(location.pathname)) return '';
+  const t = NAME + L('：', ': ') + title;
+  return '<div class="sharebar"><span>' + L('分享本期', 'Share this issue') + '</span>'
+    + L(['line', 'whatsapp', 'facebook'], ['whatsapp', 'linkedin', 'facebook']).map(n => '<a class="btn ghost small" href="' + esc(SHARE_NETS[n][1](shareUrl('share_' + n), t)) + '" target="_blank" rel="noopener">' + SHARE_NETS[n][0] + '</a>').join('')
+    + '<button type="button" class="btn ghost small" id="sharecopy">' + L('複製連結', 'Copy link') + '</button></div>';
+}
+async function copyLink(url) {
+  try { await navigator.clipboard.writeText(url); toast(L('連結已複製', 'Link copied'), true); } catch (e) { toast(L('無法複製，請手動複製網址', 'Could not copy. Please copy the address bar.'), false); }
+}
 function renderIssue(title, html, nav) {
   // 部署時算好的搜尋用標題（tool/build_site.js seoTitle）；沒有就用信件主旨
   document.title = (nav && nav.seoTitle) || title + L('｜早上五分鐘', ' | FiveMinute Daily');
@@ -1544,15 +1573,17 @@ function renderIssue(title, html, nav) {
     + '<span class="row" style="gap:8px;margin:0">' + (nav && nav.pdf ? '<a class="btn ghost small" href="' + esc(nav.pdf) + '" download>' + L('下載 PDF', 'Download PDF') + '</a>' : '')
     + '<button class="btn ghost small" id="share">' + L('分享本期', 'Share') + '</button></span></div>'
     + regionBar(nav)
-    + '<div class="paper">' + html + '</div></div>'
+    + '<div class="paper">' + html + '</div>' + shareBar(title) + '</div>'
     + pager
     + ctaHTML(L('每天早上收到最新一期', 'Get it every morning'), L('每天早上送達，完全免費', 'Free, in your inbox every morning.')) + '</div>' + FOOT;
+  // 上方的「分享本期」：手機用系統的分享選單，電腦複製連結
   document.getElementById('share').onclick = async () => {
-    // 分享共用版（不帶個人閱讀碼）
-    const data = { title: title, url: location.origin + location.pathname };
-    if (navigator.share) { try { await navigator.share(data); } catch (e) {} return; }
-    try { await navigator.clipboard.writeText(data.url); toast(L('連結已複製', 'Link copied'), true); } catch (e) { toast(L('無法複製，請手動複製網址', 'Could not copy. Please copy the address bar.'), false); }
+    const url = shareUrl('share');
+    if (navigator.share) { try { await navigator.share({ title: title, url }); } catch (e) {} return; }
+    copyLink(url);
   };
+  const sc = document.getElementById('sharecopy');
+  if (sc) sc.onclick = () => copyLink(shareUrl('share_link'));
   bindCta();
 }
 

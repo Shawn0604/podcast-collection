@@ -503,8 +503,9 @@ podcast-collection/
 | 項目 | 狀態 |
 |---|---|
 | 每日內容（routine） | ✅ 一天三次（2026-11-26 起）：台北 08:00 中文版（08:40 前）＋英文亞洲版（09:20 前）、15:00 英文歐洲版、18:00 英文美洲版；週一到週六日報、週日一週回顧 |
-| 英文地區版 | 🆕 程式、規則、網站、後台都已上線（2026-11-25）；第一天是 11/26，見「英文地區版」與下面待驗證 13–18 |
-| 市場數字 | 🆕 推上 main 後與寄信前換成 Yahoo Finance 當天的數字（2026-11-25，中英文都是）；routine 連不到 Yahoo，所以先放 FRED 的表 |
+| 英文地區版 | ✅ 第一天 2026-11-26 驗證：routine 三次都寫出 en-asia、en-europe、en-americas，都通過 `check_digest_en --region`（亞洲、美洲各 1 個字數 WARN）；歐洲時段倫敦 08:14 寄出。還要看的見下面待驗證 15–18 |
+| 市場數字 | ✅ 推上 main 後與寄信前換成 Yahoo Finance 當天的數字（2026-11-25，中英文都是；2026-11-26 第一天驗證：markets 三次成功、表下寫 Yahoo Finance）；routine 連不到 Yahoo，所以先放 FRED 的表 |
+| 分享與轉寄、RSS | 🆕 2026-11-26：信件最上面「朋友轉寄給你的？免費訂閱」、信尾與每期網頁的分享按鈕（中文 LINE、WhatsApp、Facebook；英文 WhatsApp、LinkedIn、Facebook）都帶分享者的推薦碼與 `?src=`；歡迎信也有分享按鈕；RSS 訂閱源 `/rss.xml`、`/en/rss.xml`。見 [docs/growth.md](docs/growth.md)「分享與轉寄」、待驗證 19 |
 | 每天出刊 | ✅ 週六不再休刊（2026-11-16）；網站、信件、LINE 文案都寫「每天早上」。**第一個週六刊是 11/21** |
 | 首頁出刊資訊 | ✅ 第一屏寫明出刊頻率與送達時間（2026-11-16，中英文、登入前後都有） |
 | 訂閱來源紀錄 | ✅ 上線（2026-11-16）：試算表 `source` 欄、後台「訂閱來源」表；Threads、Facebook、Telegram 的連結帶 `?src=`。見 [docs/growth.md](docs/growth.md) |
@@ -554,12 +555,11 @@ podcast-collection/
 | 10 | Instagram 真的用備用圖發出一次（只有網站部署出問題那天才會用到） | 遇到時 | 失敗通知寫「已用備用圖發出」、Instagram 帳號 |
 | 11 | 每日短影音第一次全自動：routine 寫出通過檢查的 short.json、short.yml 做出影片、四個平台都發出（使用者 2026-11-19 決定先做這項新功能，不等清單清空） | 設好 `GEMINI_API_KEY` 之後的第一個平日 | Actions 的 short、後台社群發文卡片、各平台帳號 |
 | 12 | 英文短影音第一次全自動：routine 寫出通過檢查的 `en/short.json`、short.yml 用 Kokoro 做出影片（2026-11-26 起在台北 18:00 那次寫，故事從美洲版挑）、紐約早上 8 點 Apps Script 觸發、四個平台都發出（使用者 2026-11-23） | 推上 main 之後的第一天，台北 21:00 後 | 後台「今天」的「英文短影音」、Actions 的 short、各平台帳號 |
-| 13 | 英文三個地區版第一天（使用者 2026-11-25 決定，新功能）：routine 一天三次寫出 en-asia、en-europe、en-americas，都通過 `check_digest_en --region` | 11/26 | `issues/2026-11-26/en-*`、後台「今天」的英文版方塊 |
-| 14 | 市場表換成 Yahoo 當天數字：markets.yml 推回去、寄信前再換一次（中文版、英文版都要） | 11/26 | Actions 的 markets、當期 sections.json 的表下「Yahoo Finance」 |
 | 15 | 歐洲時段改倫敦 08:00、美洲時段沒有讀者也觸發（Telegram 英文頻道貼美洲版） | 11/26 | 後台「今天」、Telegram 英文頻道 |
 | 16 | 英文短影音從美洲版挑故事（18:00 那次寫，紐約 8 點發） | 11/26 | Actions 的 short、`issues/2026-11-26/en/short.json` |
 | 17 | 網站英文頁依時區轉到地區版、Asia · Europe · Americas 切換 | 11/26 | `/en/issues/2026-11-26/` |
 | 18 | 第一個週日的英文地區版一週回顧 | 11/29 | `issues/2026-11-29/en-*` |
+| 19 | 分享與轉寄、RSS（使用者 2026-11-26 要求，新功能）：第一封帶「朋友轉寄給你的？」的信正常寄出；第一位從分享或轉寄連結訂閱的人，試算表 `source` 是 `forward:…` 或 `share_…:issue`、`referred_by` 有值；`/rss.xml`、`/en/rss.xml` 在 Feedly 訂得到 | 下一次寄信；有人用分享連結訂閱時；部署後 | 自己的信箱、後台「訂閱來源」、Feedly 搜尋 fiveminute.today |
 
 已知但先不處理：`site/index.html`、`Code.gs` 檔案過大；區塊定義要三處同步（`site/menu.json`、`Code.gs` 的 `SECTIONS`、`routine/prompt.txt`）。增加曝光的後續項目見 [docs/growth.md](docs/growth.md)。
 
@@ -569,6 +569,7 @@ podcast-collection/
 
 | 版本 | 日期 | 重點 |
 |---|---|---|
+| v8.6 | 2026-11-26 | **讓讀者幫忙帶人**：信件最上面加「朋友轉寄給你的？免費訂閱」；信尾、歡迎信與每期網頁加分享按鈕（中文 LINE、WhatsApp、Facebook，英文 WhatsApp、LinkedIn、Facebook，另有複製連結），分享連結帶分享者的推薦碼與來源；**RSS 訂閱源** `/rss.xml`、`/en/rss.xml`，每頁 `<head>` 可自動找到，頁尾有入口 |
 | v8.5 | 2026-11-25 | **英文地區版**：英文改成亞洲、歐洲、美洲三版，各自以當地為主、在當地早上寫好（routine 一天三次）；短句、有溫度、350 字以內（寫法自動檢查）；網站依時區顯示、三版切換；Telegram 英文頻道貼美洲版；英文短影音從美洲版挑；歐洲時段改倫敦 08:00；**市場數字改用 Yahoo Finance 當天數字**（中英文都是，GitHub Action 換表、寄信前再換）；後台英文版分三個對象 |
 | v8.4 | 2026-11-23 | **看懂公司**：「財報分析」改名「看懂公司」（英文 Companies），台積電改成完整故事版：1985 年至今的六個章節、圖表與故事對照、護城河、風險、關鍵人物、每季看的四個數字，以及精選影片（點了才載入 YouTube）、紀錄片、書與法說會；故事在 `content/company_stories.json`，一次做一家 |
 | v8.3 | 2026-11-23 | **財報分析**：`/companies/` 全球市值前 10 大公司（中英文），營收拆分、部門利潤、每 100 元營收的去向、資產負債與現金流；SEC 申報公司每季自動更新 |

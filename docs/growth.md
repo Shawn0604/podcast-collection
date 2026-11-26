@@ -61,6 +61,9 @@
 | Telegram 貼文 | `/issues/日期/?src=telegram`（英文頻道在 `/en/` 底下） |
 | 短影音貼文（Threads、Facebook、Telegram） | `/issues/日期/?src=threads_short`、`facebook_short`、`telegram_short`（Instagram 說明文字的網址不能點，靠個人檔案連結） |
 | 英文短影音貼文 | `/en/issues/日期/?src=threads_short_en`、`facebook_short_en`、`telegram_short_en` |
+| 信件最上面「朋友轉寄給你的？免費訂閱」 | `/?ref=推薦碼&src=forward`（英文 `/en/?…`） |
+| 分享按鈕（信尾、歡迎信、每期網頁） | `/issues/日期/?ref=推薦碼&src=share_line`、`share_whatsapp`、`share_facebook`、`share_linkedin`；網頁的「複製連結」是 `share_link`，上方「分享本期」（手機的系統分享選單）是 `share`；信尾「你的推薦連結」是 `/?ref=推薦碼&src=share_mail` |
+| RSS 訂閱源 | `/issues/日期/?src=rss`（英文 `/en/issues/日期/?src=rss`） |
 
 之後新增任何管道（Podcast 節目說明、目錄、方格子文章…）時，連結一律加 `?src=名稱`（小寫英數，30 字以內）。
 
@@ -110,19 +113,31 @@
 | 事件頁（懶人包） | 大新聞發生時搜尋量最高 | `sources.json` 的 `event`，同一事件跨多期彙整成時間軸 |
 | 名詞解釋擴充到 50–100 個 | 現在只有 14 個 | 等 Search Console 累積幾週，照實際搜尋字詞補 |
 
-### 6. RSS 訂閱源（未做）
+### 6. RSS 訂閱源（✅ 2026-11-26）
 
-網站目前沒有。有了之後可以進 Feedly、Flipboard 等閱讀器的探索頁，也是其他平台自動發文的基礎。
+`/rss.xml`（中文）、`/en/rss.xml`（英文，每天一則，連到 `/en/issues/日期/`，讀者打開時依時區看到他那一區）。部署時由 `tool/build_site.js` 產生，放最近 30 期：標題、今日主題、今日重點，全文連回網站（`?src=rss`）。每個網頁的 `<head>` 都有 `<link rel="alternate" type="application/rss+xml">`，在 Feedly、Inoreader 輸入網址就找得到；頁尾有「RSS 訂閱」入口。也是其他平台自動發文的基礎。
 
 ---
 
 ## 四、讓現有讀者帶人
 
-### 7. 分享機制（未做）
+### 7. 分享與轉寄（✅ 2026-11-26）
 
-- 信件最上方加一行「朋友轉寄給你的？按這裡免費訂閱」（被轉寄的人看不到信尾）。
-- 每期網頁與信件加「分享到 LINE」按鈕。
-- 讀者少的時候效果有限，但它是倍數，越早放越好。
+讀者少的時候效果有限，但它是倍數，越早放越好。
+
+| 位置 | 內容 | 程式 |
+|---|---|---|
+| 每天的信最上面（刊頭下一行） | 「朋友轉寄給你的？免費訂閱，每天早上送達」（英文 “Forwarded by a friend? Subscribe free…”）。被轉寄的人看不到信尾，所以放最上面；訂閱者自己也會看到這一行，成熟日報都這樣放。純文字版也有 | `tool/send_mail.js` `assemble` |
+| 每天的信尾、歡迎信 | 「覺得實用？分享給朋友：LINE・WhatsApp・Facebook・你的推薦連結」（英文 WhatsApp · LinkedIn · Facebook） | `send_mail.js` `SHARE_NETS`；歡迎信是 `apps-script/Code.gs` 的 `SHARE_NETS` |
+| 每期網頁（內容下面） | 「分享本期」：同上三個按鈕＋「複製連結」；上方原本的「分享本期」改用同一個網址 | `site/index.html` `shareBar`、`shareUrl` |
+
+規則：
+
+- 分享出去的是這一期的**共用網頁**（不帶個人閱讀碼）。英文地區版分享 `/en/issues/日期/`，朋友打開時依他的時區看到他那一區。
+- 連結帶分享者的推薦碼 `ref`（網頁上要登入過，`fm_p` 記了推薦碼才有），朋友訂閱後算他的推薦；`src` 讓後台「訂閱來源」看得出是哪個按鈕。
+- 只是一般網址，**不載入任何社群平台的程式**，按了才離開網站，符合隱私權頁的承諾（不放其他追蹤工具）。
+- 三處的網址組法一樣（`send_mail.js`、`Code.gs`、`site/index.html`），改一處要改另外兩處。
+- 還沒做：推薦獎勵（推薦幾位解鎖什麼）、「你已推薦 N 位」的進度提醒。等讀者多一點、看得出分享有沒有帶來訂閱再決定。
 
 ---
 
@@ -156,7 +171,7 @@
 | 1 | 來源紀錄 | ✅ 2026-11-16 |
 | 2 | Threads 發文格式 | 等 11/16 自動發文驗證後 |
 | 3 | 語音版 Podcast | 待驗證清單清空後 |
-| 4 | 財經行事曆頁、RSS | 同上 |
-| 5 | 分享按鈕 | 同上 |
+| 4 | 財經行事曆頁、RSS | RSS ✅ 2026-11-26；行事曆頁未做 |
+| 5 | 分享按鈕、轉寄訂閱 | ✅ 2026-11-26（推薦獎勵未做） |
 
 期待值：搜尋要兩三個月才看得到量；Threads 可能較快但不穩定；Podcast 要累積幾十集。短期內訂閱數不會跳升。每兩週看一次後台的「訂閱來源」，把工夫放在有帶來訂閱的管道。
