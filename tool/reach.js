@@ -4,7 +4,7 @@
 //   Telegram 中文、英文頻道：公開網頁 https://t.me/s/<頻道> 上每則貼文的觀看數、頻道人數（不用權杖）
 //   LINE 官方帳號：好友數、封鎖數（GET /v2/bot/insight/followers）、那天送出的訊息則數（GET /v2/bot/insight/message/delivery）
 //   Threads、Facebook、Instagram（第二階段，2026-11-26）：每則貼文的觀看數、追蹤人數，權杖沿用發文的
-// 還沒接上：網站訪客（要一個讀數字的 Cloudflare 權杖，見 docs/reach.md 第三階段）
+//   網站（第三階段，2026-11-26）：Cloudflare Web Analytics 每天的造訪與瀏覽次數、最近 14 天最多人看的頁面、從哪個網站連過來
 //
 // 觀看數在發文後幾天內還會增加，所以每次都重抓最近 DAYS 天的貼文，用同一個 key 蓋掉舊的數字。
 // 每個平台每天寫一筆 kind=status（成功 1、失敗 0 和原因）。一個平台抓不到只印警告，其他平台照寫；全部都抓不到才 exit 1。
@@ -158,6 +158,45 @@ async function instagram(acct, today) {
   return rows;
 }
 
+// ---------- 網站（第三階段，2026-11-26）：Cloudflare Web Analytics（2026-11-15 起就在統計，不放 Cookie）----------
+// GraphQL rumPageloadEventsAdaptiveGroups：count＝瀏覽次數、sum.visits＝造訪次數（同一個人連續看幾頁算一次）。
+// 權杖 CF_ANALYTICS_TOKEN 只有「帳戶分析：讀取」；帳戶編號沿用部署用的 CLOUDFLARE_ACCOUNT_ID。
+// 每天的數字用小時分組再換成台北日期；頁面和來源是最近 DAYS 天的合計（每次重算、蓋掉舊的）
+const SITE_HOST = 'fiveminute.today';
+async function cfQuery(token, query, variables) {
+  const r = await fetch('https://api.cloudflare.com/client/v4/graphql', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ query, variables }) });
+  let j = null; try { j = await r.json(); } catch (e) { /* 不是 JSON */ }
+  if (!r.ok || !j || (j.errors && j.errors.length)) throw new Error('Cloudflare ' + r.status + ' ' + ((j && j.errors && j.errors.map(e => e.message).join('; ')) || '').slice(0, 200));
+  return j.data;
+}
+// 頁面路徑 → 給人看的名稱；item 只能有英數字和 . : - _，所以路徑另外放 title
+const pathItem = p => (String(p).replace(/[^\w.:-]+/g, '_').replace(/^_+|_+$/g, '') || 'home').slice(0, 40);
+async function site(token, account, today) {
+  const since = new Date(Date.parse(today + 'T00:00:00+08:00') - DAYS * 86400e3).toISOString();
+  const until = new Date(Date.parse(today + 'T00:00:00+08:00') + 86400e3).toISOString();
+  const f = '{ datetime_geq: $since, datetime_lt: $until, requestHost: "' + SITE_HOST + '" }';
+  const d = await cfQuery(token, `query($acct: String!, $since: Time!, $until: Time!) { viewer { accounts(filter: { accountTag: $acct }) {
+    hours: rumPageloadEventsAdaptiveGroups(limit: 2000, filter: ${f}) { count sum { visits } dimensions { datetimeHour } }
+    pages: rumPageloadEventsAdaptiveGroups(limit: 30, filter: ${f}, orderBy: [count_DESC]) { count sum { visits } dimensions { requestPath } }
+    refs: rumPageloadEventsAdaptiveGroups(limit: 20, filter: ${f}, orderBy: [sum_visits_DESC]) { count sum { visits } dimensions { refererHost } }
+  } } }`, { acct: account, since, until });
+  const a = ((d && d.viewer && d.viewer.accounts) || [])[0];
+  if (!a) throw new Error('Cloudflare 沒有回傳這個帳戶的資料（CLOUDFLARE_ACCOUNT_ID 對嗎？）');
+  const days = {};
+  for (const h of a.hours || []) {
+    const day = taipeiDate(Date.parse(h.dimensions.datetimeHour));
+    const x = days[day] = days[day] || { visits: 0, views: 0 };
+    x.visits += (h.sum && h.sum.visits) || 0; x.views += h.count || 0;
+  }
+  const rows = Object.entries(days).map(([day, x]) => ({ kind: 'visits', platform: 'site', item: day, date: day, value: x.visits, extra: { views: x.views } }));
+  for (const p of a.pages || []) rows.push({ kind: 'page', platform: 'site', item: pathItem(p.dimensions.requestPath), date: today, title: String(p.dimensions.requestPath || '/').slice(0, 200),
+    url: 'https://' + SITE_HOST + (p.dimensions.requestPath || '/'), value: p.count || 0, extra: { visits: (p.sum && p.sum.visits) || 0 } });
+  for (const x of a.refs || []) { const host = String(x.dimensions.refererHost || '');
+    rows.push({ kind: 'ref', platform: 'site', item: pathItem(host || 'direct'), date: today, title: host || '', value: (x.sum && x.sum.visits) || 0, extra: { views: x.count || 0 } }); }
+  return rows;
+}
+
 async function main() {
   const dry = process.argv.includes('--dry');
   const today = taipeiDate(Date.now());
@@ -175,6 +214,8 @@ async function main() {
   const page = require('./facebook').loadPage(process.env), ig = require('./instagram').loadAccount(process.env);
   if (page) await tryOne('facebook', () => facebook(page, today)); else console.log('facebook：沒有粉專權杖，跳過');
   if (ig) await tryOne('instagram', () => instagram(ig, today)); else console.log('instagram：還沒設定，跳過');
+  if (process.env.CF_ANALYTICS_TOKEN && process.env.CLOUDFLARE_ACCOUNT_ID) await tryOne('site', () => site(process.env.CF_ANALYTICS_TOKEN, process.env.CLOUDFLARE_ACCOUNT_ID, today));
+  else console.log('site：沒有 CF_ANALYTICS_TOKEN，跳過');
 
   if (dry) { console.log(JSON.stringify(rows, null, 1)); return; }
   if (!process.env.SEND_API_KEY) throw new Error('沒有 SEND_API_KEY，寫不進試算表（只看資料用 --dry）');
