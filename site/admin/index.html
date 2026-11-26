@@ -762,7 +762,7 @@ const REACH_PF = [
   { id: 'facebook', name: 'Facebook 粉專', short: 'Facebook', c: 'var(--s4)', url: 'https://www.facebook.com/profile.php?id=61596278114949', views: true },
   { id: 'instagram', name: 'Instagram', short: 'Instagram', c: 'var(--s5)', url: 'https://www.instagram.com/fiveminute.brief/', views: true },
   { id: 'line', name: 'LINE 官方帳號', short: 'LINE', note: 'LINE 只提供好友數；開啟次數未滿 20 人不顯示' },
-  { id: 'site', name: '網站', short: '網站', todo: '還沒接上：網站一直有在統計，要一個讀數字的 Cloudflare 權杖' },
+  { id: 'site', name: '網站', short: '網站', url: 'https://fiveminute.today/', note: 'Cloudflare 抽樣估算，約略到十位' },
 ];
 let REACH = null;
 const dayShift = (d, n) => new Date(Date.parse(d + 'T12:00:00+08:00') + n * 86400e3 + 8 * 3600e3).toISOString().slice(0, 10);
@@ -779,6 +779,8 @@ async function renderReach() {
   // 每個平台：最新的人數，和 7 天前（或更早最接近的一天）的人數
   const aud = id => { const a = r.audience.filter(x => x.platform === id); if (!a.length) return null;
     const ago = a.find(x => x.date <= dayShift(a[0].date, -7)); return { now: a[0].value, date: a[0].date, diff: ago ? a[0].value - ago.value : null }; };
+  const sv = (r.visits || []).filter(x => x.platform === 'site' && inDays(x.date, -6, 0));
+  const visits7 = sv.reduce((s, x) => s + x.value, 0), views7 = sv.reduce((s, x) => s + ((x.extra && x.extra.views) || 0), 0), hasSite = !!(r.visits || []).length;
   const fans = live.map(p => aud(p.id)).filter(Boolean).reduce((s, x) => s + x.now, 0);
   const fail7 = live.filter(p => r.status[p.id] && !r.status[p.id].ok);
   const alert = fail7.length ? '<div class="card alert"><h2>上次有平台沒抓到</h2>' + fail7.map(p => '<p>' + esc(p.name) + '：' + esc(r.status[p.id].note || '原因不明') + '（' + esc(r.status[p.id].at) + '）</p>').join('')
@@ -793,7 +795,7 @@ async function renderReach() {
   const step = (n, t) => '<div style="flex:1;min-width:0"><b style="font-size:22px;font-variant-numeric:tabular-nums">' + n + '</b><div class="note">' + t + '</div></div>';
   const arrow = '<div aria-hidden="true" style="align-self:center;color:var(--muted);font-size:20px">→</div>';
   const funnel = '<div class="card"><h2>從曝光到訂閱　<span class="note">最近 7 天</span></h2><div class="row" style="gap:12px;align-items:stretch;flex-wrap:nowrap">'
-    + step(sum(posts7).toLocaleString() + ' 次', '社群貼文觀看') + arrow + step('—', '網站訪客（還沒接上）') + arrow + step(o.new7 + ' 位', '新訂閱') + '</div></div>';
+    + step(sum(posts7).toLocaleString() + ' 次', '社群貼文觀看') + arrow + step(hasSite ? visits7.toLocaleString() + ' 次' : '—', hasSite ? '網站造訪（瀏覽 ' + views7.toLocaleString() + ' 頁）' : '網站造訪（還沒有資料）') + arrow + step(o.new7 + ' 位', '新訂閱') + '</div></div>';
   // 最近 30 天每日觀看次數（依發文日，各平台疊起來）
   const days = [...Array(30)].map((_, i) => dayShift(T, i - 29));
   const vp = REACH_PF.filter(p => p.views);
@@ -825,11 +827,30 @@ async function renderReach() {
     // 狀態寫在平台名稱下面（不另開一欄，手機上表格才不會被撐寬）
     const state = p.todo ? esc(p.todo) : !st ? '還沒抓過' : st.ok ? '已更新 ' + esc(st.at) + (p.note ? '・' + esc(p.note) : '')
       : '<span class="tag unsubscribed">沒抓到</span> ' + esc(st.note);
+    // 網站沒有「追蹤人數」和「每則」，7 天觀看＝瀏覽頁數
+    const seen = p.id === 'site' ? (hasSite ? views7.toLocaleString() : '<span class="note">—</span>') : p.views && !p.todo ? sum(ps).toLocaleString() : '<span class="note">—</span>';
     return '<tr><td style="min-width:150px"><span style="white-space:nowrap">' + (p.c ? '<span style="color:' + p.c + '">■</span> ' : '') + name + '</span><small class="note" style="display:block">' + state + '</small></td><td class="num">' + (a ? a.now : '<span class="note">—</span>') + '</td><td class="num">' + (a ? sign(a.diff) : '<span class="note">—</span>')
-      + '</td><td class="num">' + (p.views && !p.todo ? sum(ps).toLocaleString() : '<span class="note">—</span>') + '</td><td class="num">' + (ps.length ? (sum(ps) / ps.length).toFixed(1).replace(/\.0$/, '') : '<span class="note">—</span>') + '</td></tr>';
+      + '</td><td class="num">' + seen + '</td><td class="num">' + (ps.length ? (sum(ps) / ps.length).toFixed(1).replace(/\.0$/, '') : '<span class="note">—</span>') + '</td></tr>';
   }).join('');
   const table = '<div class="card"><h2>各平台</h2><div style="overflow:auto"><table><tr><th>平台</th><th class="num">追蹤人數</th><th class="num">比 7 天前</th><th class="num">7 天觀看</th><th class="num">每則平均</th></tr>' + rows + '</table></div>'
-    + '<p class="note">追蹤人數：Telegram 是頻道人數，Facebook 是粉專追蹤者，LINE 是好友數減掉封鎖。「比 7 天前」要累積滿 7 天的紀錄才會出現</p></div>';
+    + '<p class="note">追蹤人數：Telegram 是頻道人數，Facebook 是粉專追蹤者，LINE 是好友數減掉封鎖。網站的「7 天觀看」是瀏覽頁數（不含後台）。「比 7 天前」要累積滿 7 天的紀錄才會出現</p></div>';
+  // 網站：訪客從哪裡來、看了哪些頁（最近 14 天，Cloudflare 抽樣估算）。同一個平台的不同網址併在一起（www.／m.／l.facebook.com → Facebook）
+  const SRC = [[/(^|\.)facebook\.com$|^fb\.me$/, 'Facebook'], [/(^|\.)instagram\.com$/, 'Instagram'], [/(^|\.)threads\.(com|net)$/, 'Threads'], [/^t\.me$|telegram/, 'Telegram'],
+    [/(^|\.)line\.me$|(^|\.)line-apps\.com$/, 'LINE'], [/(^|\.)google\./, 'Google 搜尋'], [/(^|\.)bing\.com$|duckduckgo|yahoo/, '其他搜尋引擎'], [/mail\.|outlook|em\.fiveminute/, 'Email']];
+  const srcName = h => !h ? '直接開啟（書籤、App 內、Email 等）' : (SRC.find(([re]) => re.test(h)) || [0, h])[1];
+  const refs = {}; (r.refs || []).forEach(x => { const n = srcName(x.title); refs[n] = (refs[n] || 0) + x.value; });
+  const refList = Object.entries(refs).sort((a, b) => b[1] - a[1]);
+  // 頁面名稱：首頁、每期、長青頁（docs/growth.md）用中文名稱；英文頁前面加「英文」；其他照路徑
+  const PAGE = { '': '首頁', 'tsmc-adr/': '台積電 ADR 溢價', 'usd-twd/': '美元兌台幣', 'twse-holidays/': '台股休市日', 'companies/': '看懂公司', 'companies/tsmc/': '看懂公司：台積電', 'archive/': '過去各期', 'about/': '關於' };
+  const pageName = t => { const m = String(t).match(/^\/(en\/)?(.*)$/); if (!m) return t; const en = m[1] ? '英文' : '', rest = m[2], d = rest.match(/^issues\/(\d{4}-\d{2}-\d{2})\/$/);
+    return d ? (en || '中文') + ' ' + md(d[1]) + ' 這期' : PAGE[rest] !== undefined ? (en ? en + (rest ? '・' : '') : '') + (rest || !en ? PAGE[rest] : '首頁') : t; };
+  const pages = (r.pages || []).slice(0, 10);
+  const siteCards = hasSite ? '<div class="grid g2"><div class="card"><h2>網站訪客從哪裡來　<span class="note">最近 14 天造訪次數</span></h2>'
+    + (refList.length ? '<table>' + refList.map(([n, v]) => '<tr><td>' + esc(n) + '</td><td class="num">' + v.toLocaleString() + '</td></tr>').join('') + '</table>' : '<p class="empty">還沒有資料</p>')
+    + '<p class="note">從社群點連結進來的會算在那個平台；App 裡開的連結常常沒有來源，會算成直接開啟</p></div>'
+    + '<div class="card"><h2>網站最多人看的頁面　<span class="note">最近 14 天瀏覽次數</span></h2>'
+    + (pages.length ? '<table>' + pages.map(x => '<tr><td><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(pageName(x.title)) + '</a>' + (pageName(x.title) !== x.title ? '<small class="note" style="display:block">' + esc(x.title) + '</small>' : '') + '</td><td class="num">' + x.value.toLocaleString() + '</td></tr>').join('') + '</table>' : '<p class="empty">還沒有資料</p>')
+    + '</div></div>' : '';
   // 短影音和圖文比一比（最近 14 天，所有平台）：每則平均觀看，看出哪一種帶來曝光
   const pname = id => (REACH_PF.find(p => p.id === id) || { short: id }).short;
   const list = r.posts.filter(x => inDays(x.date, -13, 0));
@@ -848,7 +869,7 @@ async function renderReach() {
   const plist = '<div class="card"><h2>最多人看的貼文　<span class="note">最近 14 天</span></h2>' + (list.length
     ? ptable(best) + (list.length > best.length ? '<details style="margin-top:10px"><summary class="note" style="cursor:pointer">全部 ' + list.length + ' 則（依日期）</summary>' + ptable(list) + '</details>' : '')
     : '<p class="empty">還沒有資料：每天台北 23:30 左右第一次更新</p>') + '</div>';
-  main.innerHTML = head.replace('</p>', (r.updated ? '・上次更新 ' + esc(r.updated) : '・還沒更新過') + '</p>') + alert + kpis + funnel + chart + compare + table + plist;
+  main.innerHTML = head.replace('</p>', (r.updated ? '・上次更新 ' + esc(r.updated) : '・還沒更新過') + '</p>') + alert + kpis + funnel + chart + compare + table + siteCards + plist;
 }
 
 // ===== 每日紀錄：過去每天一列（和「今天」同樣 8 項），加上所有自動工作、原始寄送紀錄與用量 =====

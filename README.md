@@ -493,6 +493,7 @@ podcast-collection/
 | `THREADS_TOKEN`、`THREADS_KEY` | Threads 長期權杖、加密權杖檔的金鑰 |
 | `FB_APP_ID`、`FB_APP_SECRET`、`FB_USER_TOKEN` | Facebook 粉專第一次設定用（設定完後兩個可刪；`FB_APP_SECRET` 留著的話，facebook Action 的 `check` 可以檢查權杖） |
 | `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` | 部署網站 |
+| `CF_ANALYTICS_TOKEN` | 讀網站流量（只有帳戶分析的讀取權限），後台「曝光」用 |
 | `ACCESS_TEAM`、`ACCESS_AUD`、`MAIL_DISPATCH_TOKEN` | 後台登入驗證；後台按鈕與分時段寄送觸發寄信 |
 | `CLASPRC_JSON` | 部署 Apps Script |
 
@@ -507,7 +508,7 @@ podcast-collection/
 | 每日內容（routine） | ✅ 一天三次（2026-11-26 起）：台北 08:00 中文版（08:40 前）＋英文亞洲版（09:20 前）、15:00 英文歐洲版、18:00 英文美洲版；週一到週六日報、週日一週回顧 |
 | 英文地區版 | ✅ 第一天 2026-11-26 驗證：routine 三次都寫出 en-asia、en-europe、en-americas，都通過 `check_digest_en --region`（亞洲、美洲各 1 個字數 WARN）；歐洲時段倫敦 08:14 寄出。還要看的見下面待驗證 15–18 |
 | 市場數字 | ✅ 推上 main 後與寄信前換成 Yahoo Finance 當天的數字（2026-11-25，中英文都是；2026-11-26 第一天驗證：markets 三次成功、表下寫 Yahoo Finance）；routine 連不到 Yahoo，所以先放 FRED 的表 |
-| 曝光數字 | 🆕 2026-11-26：後台「曝光」分頁，每天台北 23:30 抓 Telegram、Threads、Facebook、Instagram 每則貼文的觀看數與追蹤人數、LINE 好友數；網站訪客要一個讀數字的 Cloudflare 權杖（[docs/reach.md](docs/reach.md)）。第一次的數字：短影音每則平均 372 次、圖文 10 次（Facebook 短影音最多）。2026-11-26 上線並手動執行驗證；每日排程見待驗證 20 |
+| 曝光數字 | 🆕 2026-11-26：後台「曝光」分頁，每天台北 23:30 抓 Telegram、Threads、Facebook、Instagram 每則貼文的觀看數與追蹤人數、LINE 好友數、網站造訪與熱門頁面、訪客從哪裡來（[docs/reach.md](docs/reach.md)）。第一次的數字：短影音每則平均 372 次、圖文 10 次（Facebook 短影音最多）。2026-11-26 上線並手動執行驗證；每日排程見待驗證 20 |
 | 分享與轉寄、RSS | 🆕 2026-11-26：信件最上面「朋友轉寄給你的？免費訂閱」、信尾與每期網頁的分享按鈕（中文 LINE、WhatsApp、Facebook；英文 WhatsApp、LinkedIn、Facebook）都帶分享者的推薦碼與 `?src=`；歡迎信也有分享按鈕；RSS 訂閱源 `/rss.xml`、`/en/rss.xml`。見 [docs/growth.md](docs/growth.md)「分享與轉寄」、待驗證 19 |
 | 每天出刊 | ✅ 週六不再休刊（2026-11-16）；網站、信件、LINE 文案都寫「每天早上」。**第一個週六刊是 11/21** |
 | 首頁出刊資訊 | ✅ 第一屏寫明出刊頻率與送達時間（2026-11-16，中英文、登入前後都有） |
@@ -573,6 +574,7 @@ podcast-collection/
 
 | 版本 | 日期 | 重點 |
 |---|---|---|
+| v8.7.2 | 2026-11-26 | **曝光數字接上網站**（使用者建了只能讀數字的 Cloudflare 權杖 `CF_ANALYTICS_TOKEN`）：Cloudflare Web Analytics 每天的造訪與瀏覽、熱門頁面、訪客來源（不算後台）；後台「從曝光到訂閱」中間那格有數字了，加「網站訪客從哪裡來」「網站最多人看的頁面」 |
 | v8.7.1 | 2026-11-26 | **曝光數字接上 Threads、Facebook、Instagram**（使用者開了 Meta 的讀取權限）：每則貼文的觀看數與追蹤人數，權杖沿用發文的；後台「曝光」加「短影音和圖文比一比」、「最多人看的貼文」前 10 則，長條圖遇到特別高的一天截斷顯示 |
 | v8.7 | 2026-11-26 | **曝光數字**：後台新增「曝光」分頁（最近 7 天觀看、追蹤人數、從曝光到訂閱、30 天長條圖、各平台、每則貼文）；`tool/reach.js` ＋ reach.yml 每天抓 Telegram 公開網頁的觀看數與頻道人數、LINE 好友數，寫進試算表「曝光紀錄」（`reachLog`、`adminReach`、`GET /admin/api/reach`）。後台頂端放不下一排時先收起右上角的登入帳號，再放不下才把分頁換到第二排（以前分頁多時最後一個會被切掉） |
 | v8.6.1 | 2026-11-26 | **網站說的和做的一致**：單期網頁與 PDF 的市場表註腳照表格自己的來源寫（Yahoo Finance 或 FRED，以前寫死 FRED），「怎麼讀這份日報」不再說市場數字來自 FRED；LINE、Telegram 按鈕改用同色系較深的顏色（白字對比 4.5 以上）；舊期數表格註腳的連結看得清楚；英文網址的 404 頁改用英文外框（`en/404.html`）。`check_layout --quick` 只剩刻意測的 404 |

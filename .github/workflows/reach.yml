@@ -34,6 +34,8 @@ jobs:
       THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}   # Threads（tool/threads.js loadToken；state/threads_token.enc 優先）
       THREADS_KEY: ${{ secrets.THREADS_KEY }}       # 解開 state/threads_token.enc、state/facebook_token.enc
       FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}   # 沒有 state/facebook_token.enc 時的備援
+      CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}       # 網站流量：Cloudflare 權杖，只有「帳戶分析：讀取」
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
