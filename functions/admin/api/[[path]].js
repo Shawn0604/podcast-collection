@@ -1,5 +1,5 @@
 // 後台 API：https://fiveminute.today/admin/api/…（Cloudflare Pages Function）
-// 畫面在 site/admin/index.html。資料來自 Apps Script（帶 SEND_API_KEY）、LINE（推播用量）、網站的 /latest.json。
+// 畫面在 site/admin/index.html。資料來自 Apps Script（帶 SEND_API_KEY；曝光數字也在那裡）、LINE（推播用量）、網站的 /latest.json。
 //
 // 誰進得來：Cloudflare Access 擋在 /admin 前面（Zero Trust 的 policy 列出放行的 Email）。
 // 這裡再自己驗一次 Access 的簽章（Cf-Access-Jwt-Assertion），所以就算 Access 沒設好，這個 API 也不會開放：
@@ -132,7 +132,7 @@ async function mailRuns(env) {
   return { ok: true, ready: true, runs: (j.workflow_runs || []).map(x => ({ id: x.id, event: x.event, status: x.status, conclusion: x.conclusion, created: x.created_at, url: x.html_url, title: x.display_title })) };
 }
 // 後台「今天」的排程卡：每個自動工作最近幾次的結果（同一個權杖，只讀 Actions）
-const JOBS = ['mail.yml', 'short.yml', 'markets.yml', 'data.yml', 'threads.yml', 'docs.yml', 'site.yml'];
+const JOBS = ['mail.yml', 'short.yml', 'markets.yml', 'data.yml', 'threads.yml', 'reach.yml', 'docs.yml', 'site.yml'];
 async function jobRuns(env) {
   if (!env.MAIL_DISPATCH_TOKEN) return { ok: true, ready: false, jobs: {} };
   const jobs = {};
@@ -208,6 +208,7 @@ export async function onRequest({ request, env, params }) {
     }
     if (path === 'feedback') { const d = await app(env, { api: 'adminFeedback' }); return json(full ? d : maskOut(path, d)); }
     if (path === 'menu') return json(await app(env, { api: 'adminMenu' }));
+    if (path === 'reach') return json(await app(env, { api: 'adminReach' }));  // 曝光：只有數字，沒有讀者資料，檢視者也能看
     if (path === 'runs') return json(await mailRuns(env));
     if (path === 'jobs') return json(await jobRuns(env));
     return json({ ok: false, msg: 'not found' }, 404);
