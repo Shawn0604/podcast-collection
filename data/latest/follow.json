@@ -1,14 +1,14 @@
 {
- "fetched_at": "2026-11-25T15:04:40.689Z",
- "date": "2026-11-25",
+ "fetched_at": "2026-11-26T01:47:04.244Z",
+ "date": "2026-11-26",
  "seed_run": false,
  "active": {
-  "markets": 13,
-  "macro": 13,
-  "tw": 13,
-  "ai": 13,
-  "podcasts": 13,
-  "calendar": 13,
+  "markets": 14,
+  "macro": 14,
+  "tw": 14,
+  "ai": 14,
+  "podcasts": 14,
+  "calendar": 14,
   "pod:gooaye": 1,
   "yt:xiaolin": 1,
   "yt:yutinghao": 1,
@@ -34,16 +34,6 @@
     "minutes": 70,
     "published": "2026-11-23T17:16:48.000Z",
     "first_seen": "2026-11-24"
-   }
-  ],
-  "pod:macromicro": [
-   {
-    "id": "pod|pod:macromicro|After Meeting EP. 222｜鬼故事特輯：後黃仁勳時代來臨",
-    "title": "After Meeting EP. 222｜鬼故事特輯：後黃仁勳時代來臨",
-    "url": "https://player.soundon.fm/p/d2aab16c-3a70-4023-b52b-e50f07852ecd/episodes/0ff19fb7-8635-4938-998a-34fde61efe82",
-    "minutes": 45,
-    "published": "2026-11-21T23:00:00.000Z",
-    "first_seen": "2026-11-22"
    }
   ],
   "pod:allin": [
@@ -96,6 +86,14 @@
   ],
   "pod:bigtech": [
    {
+    "id": "pod|pod:bigtech|Is AI Racing Toward Disaster? — With Tristan Harris",
+    "title": "Is AI Racing Toward Disaster? — With Tristan Harris",
+    "url": "https://www.bigtechnology.com/",
+    "minutes": 66,
+    "published": "2026-11-25T22:53:00.000Z",
+    "first_seen": "2026-11-26"
+   },
+   {
     "id": "pod|pod:bigtech|The Shocking Return of Jensen Huang",
     "title": "The Shocking Return of Jensen Huang",
     "url": "https://www.bigtechnology.com/",
@@ -115,6 +113,14 @@
    }
   ],
   "pod:monetary": [
+   {
+    "id": "pod|pod:monetary|“Air Pocket for AI Demand in 2027” | Funda.AI’s Kenneth Tay on Near-Term Headwinds for Enterprise AI Demand (Recorded at TomorrowX Summit)",
+    "title": "“Air Pocket for AI Demand in 2027” | Funda.AI’s Kenneth Tay on Near-Term Headwinds for Enterprise AI Demand (Recorded at TomorrowX Summit)",
+    "url": "",
+    "minutes": 14,
+    "published": "2026-11-25T20:02:00.000Z",
+    "first_seen": "2026-11-26"
+   },
    {
     "id": "pod|pod:monetary|Gavin Baker: The AI Capex Cycle Will Be Longer Than the Market Thinks | Jensen, Nvidia, and Gavin's Best AI Bear Case",
     "title": "Gavin Baker: The AI Capex Cycle Will Be Longer Than the Market Thinks | Jensen, Nvidia, and Gavin's Best AI Bear Case",
@@ -207,7 +213,7 @@
     "id": "yt|BHQEtI_JZhg",
     "title": "GTA背后的千亿豪赌",
     "url": "https://www.youtube.com/watch?v=BHQEtI_JZhg",
-    "views": "170萬",
+    "views": "173萬",
     "ago": "6 天前",
     "first_seen": "2026-11-20"
    }
@@ -218,7 +224,7 @@
     "title": "【會員專屬 – 專題影片】後川普時代",
     "url": "https://www.youtube.com/watch?v=eUWwcJyTsm0",
     "views": "",
-    "ago": "2 天前",
+    "ago": "3 天前",
     "first_seen": "2026-11-23"
    }
   ],
@@ -227,29 +233,29 @@
     "id": "yt|B3FXji3Kg7Q",
     "title": "日本皇室要收養子？！天皇快沒人接班，愛子公主為何還是不能當？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=B3FXji3Kg7Q",
-    "views": "4萬",
-    "ago": "4 小時前",
+    "views": "12萬",
+    "ago": "14 小時前",
     "first_seen": "2026-11-25"
    },
    {
     "id": "yt|wGWwG0kHaQk",
     "title": "挪用公款、性侵、涉毒⋯泰國高僧有多黑？為何犯錯也沒人敢管？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=wGWwG0kHaQk",
-    "views": "14萬",
+    "views": "16萬",
     "ago": "1 天前",
     "first_seen": "2026-11-25"
    },
    {
     "id": "yt|SE2BT82iH2Q",
-    "title": "8年投4次！核能議題為何又要公投？經濟、安全又有哪些新論點？｜志祺七七",
+    "title": "8年投4次！核能議題為何又要公投？這次跟前幾次差在哪？正反方意見整理！｜志祺七七",
     "url": "https://www.youtube.com/watch?v=SE2BT82iH2Q",
-    "views": "48萬",
+    "views": "52萬",
     "ago": "2 天前",
     "first_seen": "2026-11-24"
    },
    {
     "id": "yt|R4LXT4Vr5mk",
-    "title": "員工、股東、馬斯克都連署挺黃仁勳！他也說願意回鍋，輝達董事會為何不讓他回來？｜志祺七七",
+    "title": "黃仁勳辭職，董事會鐵了心換人！誰能接下這個「最難填補」的執行長位子？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=R4LXT4Vr5mk",
     "views": "46萬",
     "ago": "5 天前",
@@ -257,9 +263,9 @@
    },
    {
     "id": "yt|6DgYTBncsZE",
-    "title": "愛文芒果來自美國？牛奶芭樂不是牛奶種的？農民會偷打甜味劑嗎？台灣水果迷思大破解！ft. 前北農貿易課長 焦鈞《強者我朋友》EP 278｜志祺七七",
+    "title": "水果不是越甜越好賣！農民會偷打甜味劑嗎？台灣水果迷思大破解！ft. 前北農貿易課長 焦鈞《強者我朋友》EP 278｜志祺七七",
     "url": "https://www.youtube.com/watch?v=6DgYTBncsZE",
-    "views": "36萬",
+    "views": "37萬",
     "ago": "6 天前",
     "first_seen": "2026-11-20"
    },
@@ -267,17 +273,9 @@
     "id": "yt|Z4RaRe2hj0E",
     "title": "比例增 3 成！全球雙胞胎越來越多，政府、醫界為何憂心忡忡？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=Z4RaRe2hj0E",
-    "views": "84萬",
+    "views": "85萬",
     "ago": "7 天前",
     "first_seen": "2026-11-19"
-   },
-   {
-    "id": "yt|SIbmLGyiD_M",
-    "title": "全球賣破 1000 萬本的《致富心態》！到底講了什麼，為何被譽為投資小白經典？｜志祺七七",
-    "url": "https://www.youtube.com/watch?v=SIbmLGyiD_M",
-    "views": "22萬",
-    "ago": "8 天前",
-    "first_seen": "2026-11-18"
    }
   ],
   "yt:laogao": [
@@ -295,7 +293,7 @@
     "id": "yt|Lld7Lm7708g",
     "title": "麥可傑克森《Bad》：唯一的對手，就是自己！",
     "url": "https://www.youtube.com/watch?v=Lld7Lm7708g",
-    "views": "5.8萬",
+    "views": "7.2萬",
     "ago": "1 天前",
     "first_seen": "2026-11-25"
    }
@@ -306,22 +304,22 @@
     "title": "真正有錢人是如何搭飛機的？【Joeman會員專屬】",
     "url": "https://www.youtube.com/watch?v=YukCGDMZYDA",
     "views": "",
-    "ago": "4 小時前",
+    "ago": "15 小時前",
     "first_seen": "2026-11-25"
    },
    {
     "id": "yt|L_u4A4MmXoY",
     "title": "派員工去蘋果發表會！72小時來回美國有多操？ft.建文【Joeman】",
     "url": "https://www.youtube.com/watch?v=L_u4A4MmXoY",
-    "views": "26萬",
-    "ago": "5 小時前",
+    "views": "50萬",
+    "ago": "15 小時前",
     "first_seen": "2026-11-25"
    },
    {
     "id": "yt|3WJXBW5rLQE",
     "title": "超感動！你完全值得為了GTA6買PS5！細節多到讓我懷疑人生😱【Joeman】",
     "url": "https://www.youtube.com/watch?v=3WJXBW5rLQE",
-    "views": "124萬",
+    "views": "128萬",
     "ago": "3 天前",
     "first_seen": "2026-11-23"
    },
@@ -329,7 +327,7 @@
     "id": "yt|wARgxwAe8MY",
     "title": "讓員工體驗20萬的商務艙！建文的第一次商務艙！長榮皇璽桂冠美國洲際線開箱【Joeman】",
     "url": "https://www.youtube.com/watch?v=wARgxwAe8MY",
-    "views": "150萬",
+    "views": "151萬",
     "ago": "7 天前",
     "first_seen": "2026-11-19"
    }
@@ -339,7 +337,7 @@
     "id": "yt|samC_I2VVyI",
     "title": "連吃5家網路激推餐廳! 誰才是台北商業午餐之王? 👑",
     "url": "https://www.youtube.com/watch?v=samC_I2VVyI",
-    "views": "45萬",
+    "views": "47萬",
     "ago": "2 天前",
     "first_seen": "2026-11-24"
    }
@@ -347,22 +345,22 @@
  },
  "nba": {
   "nba:phi": {
-   "record": "14-4",
+   "record": "15-4",
    "standing": "1st in Atlantic Division",
    "last": {
-    "date": "2026-11-24T00:00Z",
-    "home": true,
-    "opp": "por",
-    "opp_name": "Portland Trail Blazers",
-    "us": "111",
-    "them": "128",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-25T22:00Z",
     "home": true,
     "opp": "mia",
     "opp_name": "Miami Heat",
+    "us": "111",
+    "them": "104",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-28T00:30Z",
+    "home": false,
+    "opp": "ind",
+    "opp_name": "Indiana Pacers",
     "win": false
    }
   },
@@ -443,6 +441,8 @@
     "home": true,
     "opp": "cle",
     "opp_name": "Cleveland Cavaliers",
+    "us": "56",
+    "them": "61",
     "win": false
    }
   },
@@ -463,6 +463,8 @@
     "home": true,
     "opp": "min",
     "opp_name": "Minnesota Timberwolves",
+    "us": "53",
+    "them": "47",
     "win": false
    }
   },
@@ -527,22 +529,22 @@
    }
   },
   "nba:mia": {
-   "record": "10-6",
+   "record": "10-7",
    "standing": "2nd in Southeast Division",
    "last": {
-    "date": "2026-11-22T23:00Z",
-    "home": true,
-    "opp": "okc",
-    "opp_name": "Oklahoma City Thunder",
-    "us": "123",
-    "them": "113",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-25T22:00Z",
     "home": false,
     "opp": "phi",
     "opp_name": "Philadelphia 76ers",
+    "us": "104",
+    "them": "111",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-28T00:00Z",
+    "home": false,
+    "opp": "ny",
+    "opp_name": "New York Knicks",
     "win": false
    }
   },
@@ -563,6 +565,8 @@
     "home": false,
     "opp": "ny",
     "opp_name": "New York Knicks",
+    "us": "61",
+    "them": "56",
     "win": false
    }
   },
@@ -603,6 +607,8 @@
     "home": false,
     "opp": "okc",
     "opp_name": "Oklahoma City Thunder",
+    "us": "47",
+    "them": "53",
     "win": false
    }
   },
@@ -683,6 +689,8 @@
     "home": false,
     "opp": "cha",
     "opp_name": "Charlotte Hornets",
+    "us": "73",
+    "them": "71",
     "win": false
    }
   },
@@ -883,6 +891,8 @@
     "home": true,
     "opp": "chi",
     "opp_name": "Chicago Bulls",
+    "us": "71",
+    "them": "73",
     "win": false
    }
   },

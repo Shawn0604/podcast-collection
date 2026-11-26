@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-11-25T15:04:09.030Z",
+ "fetched_at": "2026-11-26T01:46:35.006Z",
  "fred": [
   {
    "key": "fred-SP500",
@@ -7,8 +7,8 @@
    "name": "S&P 500 指數",
    "yoy": false,
    "latest": {
-    "date": "2026-11-23",
-    "value": 7237.17
+    "date": "2026-11-24",
+    "value": 7201.09
    },
    "page": "https://fred.stlouisfed.org/series/SP500"
   },
@@ -40,8 +40,8 @@
    "name": "美國 10 年期公債殖利率",
    "yoy": false,
    "latest": {
-    "date": "2026-11-23",
-    "value": 4.92
+    "date": "2026-11-24",
+    "value": 4.91
    },
    "page": "https://fred.stlouisfed.org/series/DGS10"
   },
@@ -51,7 +51,7 @@
    "name": "美國 2 年期公債殖利率",
    "yoy": false,
    "latest": {
-    "date": "2026-11-23",
+    "date": "2026-11-24",
     "value": 4.63
    },
    "page": "https://fred.stlouisfed.org/series/DGS2"
@@ -62,8 +62,8 @@
    "name": "美債 10 年減 2 年利差",
    "yoy": false,
    "latest": {
-    "date": "2026-11-24",
-    "value": 0.28
+    "date": "2026-11-25",
+    "value": 0.24
    },
    "page": "https://fred.stlouisfed.org/series/T10Y2Y"
   },
@@ -73,8 +73,8 @@
    "name": "美國 30 年期公債殖利率",
    "yoy": false,
    "latest": {
-    "date": "2026-11-23",
-    "value": 5.29
+    "date": "2026-11-24",
+    "value": 5.3
    },
    "page": "https://fred.stlouisfed.org/series/DGS30"
   },
@@ -84,8 +84,8 @@
    "name": "美債 10 年減 3 個月利差",
    "yoy": false,
    "latest": {
-    "date": "2026-11-24",
-    "value": 0.55
+    "date": "2026-11-25",
+    "value": 0.51
    },
    "page": "https://fred.stlouisfed.org/series/T10Y3M"
   },
@@ -95,7 +95,7 @@
    "name": "美國 10 年期實質殖利率（TIPS）",
    "yoy": false,
    "latest": {
-    "date": "2026-11-23",
+    "date": "2026-11-24",
     "value": 2.79
    },
    "page": "https://fred.stlouisfed.org/series/DFII10"
@@ -106,7 +106,7 @@
    "name": "美國 10 年期損益兩平通膨",
    "yoy": false,
    "latest": {
-    "date": "2026-11-24",
+    "date": "2026-11-25",
     "value": 2.12
    },
    "page": "https://fred.stlouisfed.org/series/T10YIE"
@@ -150,8 +150,8 @@
    "name": "美國高收益債利差",
    "yoy": false,
    "latest": {
-    "date": "2026-11-23",
-    "value": 3.63
+    "date": "2026-11-24",
+    "value": 3.72
    },
    "page": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"
   },
@@ -161,8 +161,8 @@
    "name": "美國投資等級公司債利差",
    "yoy": false,
    "latest": {
-    "date": "2026-11-23",
-    "value": 0.97
+    "date": "2026-11-24",
+    "value": 0.98
    },
    "page": "https://fred.stlouisfed.org/series/BAMLC0A0CM"
   },
@@ -172,8 +172,8 @@
    "name": "美國 BBB 級公司債利差",
    "yoy": false,
    "latest": {
-    "date": "2026-11-23",
-    "value": 1.2
+    "date": "2026-11-24",
+    "value": 1.22
    },
    "page": "https://fred.stlouisfed.org/series/BAMLC0A4CBBB"
   },
@@ -238,8 +238,8 @@
    "name": "Brent 原油現貨",
    "yoy": false,
    "latest": {
-    "date": "2026-11-17",
-    "value": 92.94
+    "date": "2026-11-24",
+    "value": 91.8
    },
    "page": "https://fred.stlouisfed.org/series/DCOILBRENTEU"
   },
@@ -249,8 +249,8 @@
    "name": "WTI 原油現貨",
    "yoy": false,
    "latest": {
-    "date": "2026-11-17",
-    "value": 89.53
+    "date": "2026-11-24",
+    "value": 82.24
    },
    "page": "https://fred.stlouisfed.org/series/DCOILWTICO"
   },
@@ -260,8 +260,8 @@
    "name": "Henry Hub 天然氣現貨",
    "yoy": false,
    "latest": {
-    "date": "2026-11-17",
-    "value": 3.1
+    "date": "2026-11-24",
+    "value": 3.3
    },
    "page": "https://fred.stlouisfed.org/series/DHHNGSP"
   },
@@ -359,8 +359,8 @@
    "name": "美國 30 年期房貸利率",
    "yoy": false,
    "latest": {
-    "date": "2026-11-19",
-    "value": 7.28
+    "date": "2026-11-25",
+    "value": 7.21
    },
    "page": "https://fred.stlouisfed.org/series/MORTGAGE30US"
   },
