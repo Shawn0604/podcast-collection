@@ -90,6 +90,73 @@ async function line(token, today) {
   return rows;
 }
 
+// ---------- Meta：Threads、Facebook、Instagram（第二階段，2026-11-26 使用者開了讀取洞察報告的權限）----------
+// 權杖沿用發文的：Threads＝threads.js loadToken（state/threads_token.enc 或 secret THREADS_TOKEN，要有 threads_manage_insights）；
+// Facebook、Instagram＝facebook.js loadPage（state/facebook_token.enc 的粉專權杖，要有 read_insights、instagram_manage_insights）
+// 標題：第一行是刊頭（日期、類型另外有欄位）就用第二行，和 Telegram 一樣
+const titleOf = text => { const lines = String(text || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const t = (/[｜|]/.test(lines[0] || '') && lines[1]) || lines[0] || ''; return t.length > 120 ? t.slice(0, 119) + '…' : t; };
+const isShort = text => /^(早上五分鐘｜短影音|FiveMinute Daily \| Short)/.test(String(text || '').trim());
+async function getJson(url, label) {
+  const r = await fetch(url);
+  let j = null; try { j = await r.json(); } catch (e) { /* 不是 JSON */ }
+  if (!r.ok || !j || j.error) throw new Error(label + ' ' + r.status + ' ' + ((j && j.error && j.error.message) || '').slice(0, 160));
+  return j;
+}
+// insights 的回應：data[{ name, values:[{ value }] } 或 { name, total_value:{ value } }] → { name: 數字 }
+const metricsOf = j => Object.fromEntries((j.data || []).map(m => [m.name, Number(m.total_value ? m.total_value.value : ((m.values || [])[0] || {}).value) || 0]));
+const sinceOf = today => Math.floor((Date.parse(today + 'T00:00:00+08:00') - DAYS * 86400e3) / 1000);
+
+async function threads(token, today) {
+  const API = 'https://graph.threads.com/v1.0', q = 'access_token=' + encodeURIComponent(token);
+  const list = await getJson(API + '/me/threads?fields=id,text,timestamp,media_type,permalink&limit=50&since=' + sinceOf(today) + '&' + q, 'Threads 貼文列表');
+  const rows = [];
+  for (const p of list.data || []) {
+    const m = metricsOf(await getJson(API + '/' + p.id + '/insights?metric=views,likes,replies,reposts,quotes,shares&' + q, 'Threads 洞察報告'));
+    rows.push({ kind: 'post', platform: 'threads', item: p.id, date: taipeiDate(Date.parse(p.timestamp)), title: titleOf(p.text), url: p.permalink || '',
+      type: p.media_type === 'VIDEO' || isShort(p.text) ? 'video' : 'post', value: m.views || 0, extra: { likes: m.likes || 0, replies: m.replies || 0, reposts: m.reposts || 0, quotes: m.quotes || 0, shares: m.shares || 0 } });
+  }
+  const f = metricsOf(await getJson(API + '/me/threads_insights?metric=followers_count&' + q, 'Threads 追蹤人數'));
+  if (f.followers_count !== undefined) rows.push({ kind: 'audience', platform: 'threads', item: today, date: today, value: f.followers_count });
+  return rows;
+}
+
+// Facebook 貼文的觀看數：Meta 2025-11 起用 views 系列（post_media_view）取代 impressions；舊的指標名稱留著當備援
+const FB_VIEW_METRICS = ['post_media_view', 'post_impressions'];
+async function facebook(page, today) {
+  const G = 'https://graph.facebook.com/v27.0', q = 'access_token=' + encodeURIComponent(page.token);
+  const list = await getJson(G + '/' + page.id + '/published_posts?fields=id,message,created_time,permalink_url,status_type&limit=50&since=' + sinceOf(today) + '&' + q, 'Facebook 貼文列表');
+  const rows = [];
+  for (const p of list.data || []) {
+    let views = null, used = '', last = '';
+    for (const metric of FB_VIEW_METRICS) {
+      try { const m = metricsOf(await getJson(G + '/' + p.id + '/insights?metric=' + metric + '&' + q, 'Facebook 洞察報告')); if (m[metric] !== undefined) { views = m[metric]; used = metric; break; } }
+      catch (e) { last = e.message; }
+    }
+    if (views === null) throw new Error(last || 'Facebook 洞察報告沒有觀看數');
+    rows.push({ kind: 'post', platform: 'facebook', item: p.id, date: taipeiDate(Date.parse(p.created_time)), title: titleOf(p.message), url: p.permalink_url || '',
+      type: /video/.test(p.status_type || '') || isShort(p.message) ? 'video' : 'post', value: views, extra: { metric: used } });
+  }
+  const info = await getJson(G + '/' + page.id + '?fields=followers_count,fan_count&' + q, 'Facebook 粉專資料');
+  const fans = info.followers_count !== undefined ? info.followers_count : info.fan_count;
+  if (fans !== undefined) rows.push({ kind: 'audience', platform: 'facebook', item: today, date: today, value: fans });
+  return rows;
+}
+
+async function instagram(acct, today) {
+  const G = 'https://graph.facebook.com/v27.0', q = 'access_token=' + encodeURIComponent(acct.token), since = sinceOf(today) * 1000;
+  const list = await getJson(G + '/' + acct.id + '/media?fields=id,caption,timestamp,media_type,media_product_type,permalink&limit=50&' + q, 'Instagram 貼文列表');
+  const rows = [];
+  for (const p of (list.data || []).filter(x => Date.parse(x.timestamp) >= since)) {
+    const m = metricsOf(await getJson(G + '/' + p.id + '/insights?metric=views,reach&' + q, 'Instagram 洞察報告'));
+    rows.push({ kind: 'post', platform: 'instagram', item: p.id, date: taipeiDate(Date.parse(p.timestamp)), title: titleOf(p.caption), url: p.permalink || '',
+      type: p.media_product_type === 'REELS' || p.media_type === 'VIDEO' ? 'video' : 'post', value: m.views || 0, extra: { reach: m.reach || 0 } });
+  }
+  const info = await getJson(G + '/' + acct.id + '?fields=followers_count&' + q, 'Instagram 帳號資料');
+  if (info.followers_count !== undefined) rows.push({ kind: 'audience', platform: 'instagram', item: today, date: today, value: info.followers_count });
+  return rows;
+}
+
 async function main() {
   const dry = process.argv.includes('--dry');
   const today = taipeiDate(Date.now());
@@ -102,6 +169,11 @@ async function main() {
   for (const [platform, ch] of Object.entries(CHANNELS)) await tryOne(platform, () => telegram(platform, ch, today));
   if (process.env.LINE_CHANNEL_ACCESS_TOKEN) await tryOne('line', () => line(process.env.LINE_CHANNEL_ACCESS_TOKEN, today));
   else console.log('line：沒有 LINE_CHANNEL_ACCESS_TOKEN，跳過');
+  const thToken = require('./threads').loadToken(process.env);
+  if (thToken) await tryOne('threads', () => threads(thToken, today)); else console.log('threads：沒有權杖，跳過');
+  const page = require('./facebook').loadPage(process.env), ig = require('./instagram').loadAccount(process.env);
+  if (page) await tryOne('facebook', () => facebook(page, today)); else console.log('facebook：沒有粉專權杖，跳過');
+  if (ig) await tryOne('instagram', () => instagram(ig, today)); else console.log('instagram：還沒設定，跳過');
 
   if (dry) { console.log(JSON.stringify(rows, null, 1)); return; }
   if (!process.env.SEND_API_KEY) throw new Error('沒有 SEND_API_KEY，寫不進試算表（只看資料用 --dry）');
@@ -112,9 +184,9 @@ async function main() {
   const j = JSON.parse(await res.text());
   if (!j.ok) throw new Error('寫入曝光紀錄失敗：' + j.error);
   console.log('已寫入曝光紀錄：新增 ' + j.added + ' 筆、更新 ' + j.updated + ' 筆');
-  const tried = Object.keys(CHANNELS).length + (process.env.LINE_CHANNEL_ACCESS_TOKEN ? 1 : 0);
+  const tried = new Set(rows.filter(r => r.kind === 'status').map(r => r.platform)).size;
   if (problems.length === tried) throw new Error('每個平台都抓不到：' + problems.join('、'));
 }
 
 if (require.main === module) main().catch(e => { console.error('✗ ' + e.message); process.exit(1); });
-module.exports = { parseTelegram, count, uname };
+module.exports = { parseTelegram, count, uname, titleOf, metricsOf };
