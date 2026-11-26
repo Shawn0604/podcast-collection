@@ -1096,7 +1096,7 @@ function reachLog(p) {
 // 後台「曝光」：最近 30 天的貼文、最近 60 天每天的人數、送出則數與網站造訪、每個平台最後一次抓的結果、網站最近一次算的熱門頁面與來源
 function adminReach() {
   const s = sheet().getParent().getSheetByName(REACH);
-  const out = { ok: true, today: today(), updated: '', posts: [], audience: [], delivered: [], visits: [], pages: [], refs: [], status: {} };
+  const out = { ok: true, today: today(), updated: '', updatedAt: 0, posts: [], audience: [], delivered: [], visits: [], pages: [], refs: [], status: {} };
   if (!s || s.getLastRow() < 2) return out;
   const d30 = dayOf(new Date(Date.now() - 30 * 86400e3)), d60 = dayOf(new Date(Date.now() - 60 * 86400e3));
   let last = 0;
@@ -1110,7 +1110,7 @@ function adminReach() {
     else if (kind === 'page' || kind === 'ref') out[kind + 's'].push({ date, title: String(v[5]), url: String(v[6]), value: Number(v[8]) || 0, extra });
     else if (kind === 'status' && (!out.status[platform] || date >= out.status[platform].date)) out.status[platform] = { date, ok: Number(v[8]) === 1, note: String(v[5]), at };
   });
-  if (last) out.updated = Utilities.formatDate(new Date(last), TZ, 'MM/dd HH:mm');
+  if (last) { out.updated = Utilities.formatDate(new Date(last), TZ, 'MM/dd HH:mm'); out.updatedAt = last; }
   ['posts', 'audience', 'delivered', 'visits'].forEach(k => out[k].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   // 熱門頁面、來源只留最近一次算的那批（掉出前幾名的舊列不算），由多到少
   ['pages', 'refs'].forEach(k => { const last = out[k].reduce((m, x) => x.date > m ? x.date : m, ''); out[k] = out[k].filter(x => x.date === last).sort((a, b) => b.value - a.value); });

@@ -330,7 +330,7 @@ curl -sL -H 'Content-Type: text/plain' -d "{\"key\":\"$SEND_API_KEY\",\"api\":\"
 同一組平台、種類、項目再寫一次是更新那一列（觀看數會增加）。回應：`{ ok: true, added, updated }`；`rows` 不是陣列或超過 800 筆 `{ ok: false, error: "bad reachLog" }`。
 
 #### `adminReach`
-後台「曝光」分頁的資料。不用參數。回應：`{ ok, today, updated, posts, audience, delivered, visits, pages, refs, status }`：`posts` 是最近 30 天的貼文 `[ { date, platform, item, title, url, type, views, at } ]`，`audience`、`delivered`、`visits` 是最近 60 天每天的人數、送出則數、網站造訪 `[ { date, platform, value, extra } ]`（新的在前），`pages`、`refs` 是網站最近一次算的熱門頁面與來源 `[ { date, title, url, value, extra } ]`（由多到少），`status` 是每個平台最後一次抓的結果 `{ 平台: { date, ok, note, at } }`，`updated` 是最後寫入時間（`MM/dd HH:mm`，沒有資料是空字串）。
+後台「曝光」分頁的資料。不用參數。回應：`{ ok, today, updated, updatedAt, posts, audience, delivered, visits, pages, refs, status }`：`posts` 是最近 30 天的貼文 `[ { date, platform, item, title, url, type, views, at } ]`，`audience`、`delivered`、`visits` 是最近 60 天每天的人數、送出則數、網站造訪 `[ { date, platform, value, extra } ]`（新的在前），`pages`、`refs` 是網站最近一次算的熱門頁面與來源 `[ { date, title, url, value, extra } ]`（由多到少），`status` 是每個平台最後一次抓的結果 `{ 平台: { date, ok, note, at } }`，`updated` 是最後寫入時間（`MM/dd HH:mm`，沒有資料是空字串），`updatedAt` 是同一個時間的毫秒數（沒有資料是 0）。
 
 **LINE webhook（[functions/line/webhook.js](../functions/line/webhook.js)）用的。** 這幾個可以多帶 `profile`（`{ name, pic }`），處理完會把 LINE 顯示名稱與大頭貼存起來：
 
@@ -542,6 +542,7 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 | `GET /admin/api/feedback` | 無 | `adminFeedback` | `{ ok, ratings, wishes }` |
 | `GET /admin/api/menu` | 無 | `adminMenu` | `{ ok, today, active, counts, history }` |
 | `GET /admin/api/reach` | 無 | `adminReach` | 同 `adminReach`（只有數字，所有角色都能看） |
+| `POST /admin/api/reach` | `{}` | GitHub：觸發 `reach.yml`（要 `full` 權限；最近一次還沒跑完就不再觸發） | `{ ok, msg, running? }` |
 | `GET /admin/api/runs` | 無 | GitHub：最近 8 次 `mail.yml` | `{ ok, ready, runs: [ { id, event, status, conclusion, created, url, title } ] }` |
 | `GET /admin/api/jobs` | 無 | GitHub：`mail.yml`、`short.yml`、`markets.yml`、`data.yml`、`threads.yml`、`reach.yml`、`docs.yml`、`site.yml` 各最近 5 次（同一個 `MAIL_DISPATCH_TOKEN`，只讀） | `{ ok, ready, jobs: { 檔名: [ { id, event, status, conclusion, created, url, title } ] 或 { error } } }`；沒設權杖時 `ready: false`、`jobs: {}` |
 | `POST /admin/api/action` | `{ id, act }`，`act` 是 `link`／`stop`／`resume`／`delete` | `adminAction` | `{ ok, msg }` |

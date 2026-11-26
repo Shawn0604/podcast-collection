@@ -180,6 +180,18 @@ async function resendOne(env, who, b) {
   return json({ ok: true, msg: '已開始重寄，約 1–3 分鐘。' });
 }
 
+// 「曝光」的「現在重新抓」：觸發 .github/workflows/reach.yml（同一個 MAIL_DISPATCH_TOKEN；只讀各平台的數字、寫曝光紀錄，不寄信不發文）。
+// 已經在跑就不再觸發；回傳觸發時間，畫面拿它判斷新的數字寫進去了沒
+async function dispatchReach(env) {
+  if (!env.MAIL_DISPATCH_TOKEN) return json({ ok: false, msg: '還沒設定 MAIL_DISPATCH_TOKEN，見 docs/admin.md。' }, 400);
+  const last = await gh(env, '/actions/workflows/reach.yml/runs?per_page=1').then(r => r.ok ? r.json() : null).catch(() => null);
+  const run = last && (last.workflow_runs || [])[0];
+  if (run && run.status !== 'completed') return json({ ok: true, running: true, msg: '已經在抓了，約 1–2 分鐘。' });
+  const r = await gh(env, '/actions/workflows/reach.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main' }) });
+  if (r.status !== 204) return json({ ok: false, msg: 'GitHub 拒絕了（' + r.status + '）。權杖可能過期或權限不對。' }, 502);
+  return json({ ok: true, msg: '開始抓各平台的數字，約 1–2 分鐘，好了會自動換上。' });
+}
+
 const json = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
 export async function onRequest({ request, env, params }) {
@@ -213,7 +225,7 @@ export async function onRequest({ request, env, params }) {
     if (path === 'jobs') return json(await jobRuns(env));
     return json({ ok: false, msg: 'not found' }, 404);
   }
-  if (request.method === 'POST' && (path === 'action' || path === 'mail' || path === 'team')) {
+  if (request.method === 'POST' && (path === 'action' || path === 'mail' || path === 'team' || path === 'reach')) {
     // 自訂標頭：別的網站沒辦法替你送出（瀏覽器會先問，這裡不允許跨站）
     if (request.headers.get('X-Admin') !== '1') return json({ ok: false, msg: 'bad request' }, 400);
     let b = {};
@@ -226,6 +238,7 @@ export async function onRequest({ request, env, params }) {
       roleCache.clear();
       return json(r);
     }
+    if (path === 'reach') return full ? dispatchReach(env) : deny();
     if (path === 'mail') return can('mail:' + (b.mode === 'live' ? 'live' : b.mode === 'resend' ? 'resend' : 'test')) ? dispatchMail(env, who, b) : deny();
     if (!['link', 'stop', 'resume', 'delete'].includes(b.act)) return json({ ok: false, msg: '不認得的動作。' }, 400);
     if (!can('act:' + b.act)) return deny();

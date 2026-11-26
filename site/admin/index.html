@@ -33,6 +33,14 @@
   .tabs { display:flex; gap:4px; margin-left:8px; min-width:0; overflow-x:auto; scrollbar-width:none; }
   /* 分頁多了（2026-11-26 加「曝光」）：一排放不下時（看實際寬度，fitTabs），分頁換到第二排，整排看得到，不會被切掉或撐出橫向捲軸 */
   .bar.nowho .who { display:none; }
+  /* 頂端的「更新於 HH:MM」：每一頁的資料都是即時讀的，按它重新讀；讀取中轉圈 */
+  .fresh { flex:none; display:inline-flex; align-items:center; gap:6px; border:1px solid rgba(255,255,255,.28); background:transparent; color:#fff; font:inherit; font-size:13px; font-weight:700; padding:5px 11px; border-radius:999px; cursor:pointer; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .fresh:hover { background:rgba(255,255,255,.1); } .fresh[hidden] { display:none; }
+  .fresh i { display:inline-block; font-style:normal; } .fresh.busy i { animation:spin 1s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .fresh.busy i { animation:none; } }
+  /* 手機：只留時間（「更新於」和「幾分鐘前」收起來），和深淺色按鈕排在同一行 */
+  @media (max-width:560px) { .fresh { padding:5px 9px; } .fresh .ft .fa, .fresh .ft .fl { display:none; } }
   .bar.wrap { flex-wrap:wrap; row-gap:4px; padding-bottom:6px; } .bar.wrap .tabs { order:3; width:100%; margin-left:-6px; }
   .tabs button { flex:none; white-space:nowrap; border:0; background:transparent; color:rgba(255,255,255,.75); font:inherit; font-weight:700; padding:8px 14px; border-radius:999px; cursor:pointer; }
   .tabs button.on { background:rgba(255,255,255,.14); color:#fff; }
@@ -252,7 +260,7 @@
 <header><div class="bar">
   <a class="brand" href="/admin/"><img src="/icons/android-chrome-192.png" alt="">早上五分鐘 <small>後台</small></a>
   <nav class="tabs"><button data-tab="today" class="on">今天</button><button data-tab="log">每日紀錄</button><button data-tab="subs">訂閱者</button><button data-tab="growth">訂閱人數</button><button data-tab="reach">曝光</button><button data-tab="feedback">讀者意見</button><button data-tab="menu">主題熱度</button><button data-tab="team">管理者</button><button data-tab="how">運作方式</button></nav>
-  <span class="sp"></span><button type="button" class="thm" id="thm" title="切換深淺色"></button><span class="who" id="who"></span><a class="site" href="/" target="_blank">打開網站 ↗</a>
+  <span class="sp"></span><button type="button" class="fresh" id="fresh" title="重新讀取這一頁的資料（畫面開著時每 5 分鐘自動更新）" aria-live="polite"><i aria-hidden="true">⟳</i><span class="ft">讀取中…</span></button><button type="button" class="thm" id="thm" title="切換深淺色"></button><span class="who" id="who"></span><a class="site" href="/" target="_blank">打開網站 ↗</a>
 </div></header>
 <main id="main"><div class="card"><div class="sk" style="width:30%"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></main>
 <div class="toast" id="toast" role="status"></div>
@@ -265,6 +273,9 @@ const md = d => { const x = new Date(d + 'T12:00:00+08:00'); return (x.getMonth(
 const CH = { email: 'Email', line: 'LINE', both: 'Email＋LINE' };
 const ST = { active: '訂閱中', unsubscribed: '已取消', pending: '待確認' };
 let MENU = {}, OV = null, SUBS = null, SUBS_AT = 0, ACT = [];
+// 每個後台 API 最後一次讀成功的時間、正在讀幾個（頂端「更新於」用，freshLabel）；要在第一次 get('me') 之前宣告
+const GOT = {};
+let PENDING = 0;
 // 後台人員的角色與權限（GET /admin/api/me；伺服器每個動作都會再擋一次，這裡只決定按鈕要不要出現）
 let ME = { role: '', perms: [] };
 const can = k => ME.perms.includes(k);
@@ -274,6 +285,11 @@ fetch('/menu.json').then(r => r.json()).then(m => m.groups.forEach(g => g.items.
 
 function toast(t, ok) { const el = $('#toast'); el.textContent = t; el.className = 'toast' + (ok ? '' : ' err'); el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 3500); }
 async function get(path) {
+  PENDING++; freshLabel();
+  try { const j = await getRaw(path); GOT[path.split('?')[0]] = Date.now(); return j; }
+  finally { PENDING--; freshLabel(); }
+}
+async function getRaw(path) {
   const r = await fetch('/admin/api/' + path, { credentials: 'same-origin' });
   if (r.status === 403) throw new Error('沒有權限。請用管理者的 Google 帳號登入（Cloudflare Access）。');
   const j = await r.json().catch(() => ({ ok: false, msg: '伺服器回傳的不是 JSON' }));
@@ -555,7 +571,6 @@ async function renderToday(force) {
   if (OV && JOBS && ARCH && !force) {
     paintToday();
     if (Date.now() - OV_AT > 30e3) {
-      const n = main.querySelector('.h1row .note'); if (n) n.textContent = '更新中…';
       loadToday().then(() => { if (CUR === 'today') paintToday(); }).catch(() => { if (CUR === 'today') paintToday(); });
     }
     return;
@@ -604,7 +619,7 @@ function paintToday() {
     + '<p class="note more"><a data-go="growth">看訂閱人數 →</a>　<a data-go="log">看每日紀錄 →</a></p>';
 
   const W = o.waves || { asia: { active: o.active, sent: o.sentToday } }, left = Math.max(0, W.asia.active - W.asia.sent);
-  main.innerHTML = '<div class="h1row"><h1>今天 ' + md(today) + '</h1><span class="note">更新於 ' + tpTime(new Date(OV_AT || Date.now()).toISOString()) + '</span><button class="btn sm" id="rf">重新整理</button></div>'
+  main.innerHTML = '<div class="h1row"><h1>今天 ' + md(today) + '</h1></div>'
     + head + flow + tipCard + kpis
     + mailCard(o, issueOk, left, tpHour());
   const pick = (i, user) => {
@@ -623,7 +638,6 @@ function paintToday() {
   main.querySelectorAll('.fm .nd').forEach(b => b.onclick = () => pick(+b.dataset.i === sel ? -1 : +b.dataset.i, true));
   pick(sel);
   drawEdges();
-  $('#rf').onclick = () => { main.querySelector('.h1row .note').textContent = '更新中…'; renderToday(true); };
   main.querySelectorAll('[data-go]').forEach(a => a.onclick = () => show(a.dataset.go));
   wireMail(o, left);
 }
@@ -766,10 +780,10 @@ const REACH_PF = [
 ];
 let REACH = null;
 const dayShift = (d, n) => new Date(Date.parse(d + 'T12:00:00+08:00') + n * 86400e3 + 8 * 3600e3).toISOString().slice(0, 10);
-async function renderReach() {
+async function renderReach(useCached) {
   const head = '<h1>曝光</h1><p class="sub">各平台的觀看次數、追蹤人數，和新訂閱放在一起看</p>';
   main.innerHTML = head + '<div class="card"><div class="sk"></div><div class="sk"></div></div>';
-  try { [REACH] = await Promise.all([get('reach'), OV ? null : get('overview').then(o => { OV = o; })]); } catch (e) { return fail(e); }
+  try { if (!(useCached === true && REACH)) [REACH] = await Promise.all([get('reach'), OV ? null : get('overview').then(o => { OV = o; })]); } catch (e) { return fail(e); }
   if (CUR !== 'reach') return;
   const r = REACH, o = OV, T = r.today;
   const live = REACH_PF.filter(p => !p.todo);
@@ -869,7 +883,30 @@ async function renderReach() {
   const plist = '<div class="card"><h2>最多人看的貼文　<span class="note">最近 14 天</span></h2>' + (list.length
     ? ptable(best) + (list.length > best.length ? '<details style="margin-top:10px"><summary class="note" style="cursor:pointer">全部 ' + list.length + ' 則（依日期）</summary>' + ptable(list) + '</details>' : '')
     : '<p class="empty">還沒有資料：每天台北 23:30 左右第一次更新</p>') + '</div>';
-  main.innerHTML = head.replace('</p>', (r.updated ? '・上次更新 ' + esc(r.updated) : '・還沒更新過') + '</p>') + alert + kpis + funnel + chart + compare + table + siteCards + plist;
+  // 各平台的數字是 reach.yml 每天 23:30 去抓的；這一列說清楚上次什麼時候抓、下次什麼時候，並可以「現在重新抓」（觸發 reach.yml，約 1–2 分鐘）
+  const ago = r.updatedAt ? Math.floor((Date.now() - r.updatedAt) / 3600e3) : null;
+  const strip = '<div class="card row" style="align-items:center;gap:12px;margin-bottom:14px"><div style="flex:1;min-width:200px"><b>各平台的數字每天台北 23:30 自動抓</b><div class="note" id="rcwhen">'
+    + (r.updated ? '上次抓的是 ' + esc(r.updated) + (ago ? '（' + ago + ' 小時前）' : '') : '還沒抓過') + '・Telegram、LINE、Threads、Facebook、Instagram、網站</div></div>'
+    + (can('full') ? '<button class="btn sm" id="refetch">現在重新抓</button>' : '') + '</div>';
+  main.innerHTML = head + strip + alert + kpis + funnel + chart + compare + table + siteCards + plist;
+  const rb = $('#refetch');
+  if (rb) rb.onclick = async () => {
+    rb.disabled = true; rb.textContent = '抓取中…';
+    const res = await fetch('/admin/api/reach', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: '{}' }).then(x => x.json()).catch(() => ({ ok: false, msg: '出了點問題' }));
+    toast(res.msg || (res.ok ? '開始抓了' : '失敗'), res.ok);
+    if (!res.ok) { rb.disabled = false; rb.textContent = '現在重新抓'; return; }
+    $('#rcwhen').textContent = '正在抓各平台的數字，約 1–2 分鐘，好了會自動換上';
+    // 每 20 秒看一次，寫入時間變了就重畫；最多等 5 分鐘
+    const before = r.updated, until = Date.now() + 5 * 60e3;
+    const poll = async () => {
+      if (CUR !== 'reach') return;
+      const n = await get('reach').catch(() => null);
+      if (n && n.updated && n.updated !== before) { REACH = n; toast('各平台的數字已更新', true); return renderReach(true); }
+      if (Date.now() < until) setTimeout(poll, 20e3);
+      else { rb.disabled = false; rb.textContent = '現在重新抓'; $('#rcwhen').textContent = '超過 5 分鐘還沒抓完，到〈每日紀錄〉的「曝光數字」看執行紀錄'; }
+    };
+    setTimeout(poll, 30e3);
+  };
 }
 
 // ===== 每日紀錄：過去每天一列（和「今天」同樣 8 項），加上所有自動工作、原始寄送紀錄與用量 =====
@@ -1324,9 +1361,48 @@ function show(tab) {
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   history.replaceState(null, '', tab === 'today' ? '#' : '#' + tab);
   clearTimeout(loadRuns.t);
-  TABS[tab]();
+  freshLabel();
+  Promise.resolve(TABS[tab]()).finally(freshLabel);
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.tab));
+// ===== 頂端「更新於 HH:MM」（使用者 2026-11-26：要看得出每一頁的數字都是自動抓的）=====
+// 每一頁的資料都是打開時向後台 API 即時讀的；這裡顯示這一頁用到的資料最舊是什麼時候讀的，按一下全部重讀。
+// 正在讀（任何一個 get）時轉圈、寫「更新中…」。畫面開著時每 5 分鐘自動重讀一次（有對話框、側欄打開或正在打字時不動，訂閱者、管理者頁有自己的背景更新也不動）
+const TAB_SRC = { today: ['overview', 'jobs'], log: ['overview', 'jobs'], subs: ['subscribers'], growth: ['overview'], reach: ['reach', 'overview'], feedback: ['feedback'], menu: ['menu'], team: ['team'], how: [] };
+const AUTO_TABS = ['today', 'log', 'growth', 'reach', 'feedback', 'menu'];
+let REFRESHING = false;
+var FRESH_READY = true;  // var：在宣告之前讀到的是 undefined，不會出錯
+function freshLabel() {
+  const b = document.getElementById('fresh'); if (!b || !FRESH_READY) return;  // 第一次 get('me') 時下面這些還沒宣告
+  const src = TAB_SRC[CUR] || [], got = src.filter(p => GOT[p]);  // 讀失敗的來源（例如沒設 GitHub 權杖）不算
+  b.hidden = !src.length;
+  const t = got.length ? Math.min(...got.map(p => GOT[p])) : 0;
+  const busy = PENDING > 0 || REFRESHING;
+  b.classList.toggle('busy', busy);
+  const mins = t ? Math.floor((Date.now() - t) / 60e3) : 0;
+  b.querySelector('.ft').innerHTML = busy ? '更新中…' : !t ? '讀取中…' : '<span class="fl">更新於 </span>' + tpTime(new Date(t).toISOString()) + (mins >= 1 ? '<span class="fa">（' + mins + ' 分鐘前）</span>' : '');  // 只有時間與數字，沒有外來文字
+  b.setAttribute('aria-label', busy ? '資料更新中' : t ? '資料更新於 ' + tpTime(new Date(t).toISOString()) + '，按一下重新讀取' : '讀取中');
+}
+async function refreshAll(auto) {
+  if (REFRESHING || !(TAB_SRC[CUR] || []).length) return;
+  REFRESHING = true; freshLabel();
+  const y = scrollY;
+  OV = null; OV_AT = 0; JOBS = null; SUBS = null; SUBS_AT = 0; REACH = null; FB = null; ARCH = null;
+  try { await (CUR === 'today' ? renderToday(true) : TABS[CUR]()); } catch (e) { /* 各頁自己顯示錯誤 */ }
+  REFRESHING = false; freshLabel();
+  scrollTo(0, y);
+  if (!auto) toast('已重新讀取', true);
+}
+document.getElementById('fresh').onclick = () => refreshAll(false);
+setInterval(() => {
+  freshLabel();
+  const t = Math.min(Date.now(), ...(TAB_SRC[CUR] || []).map(p => GOT[p] || Date.now()));
+  const quiet = document.visibilityState === 'visible' && !document.querySelector('.drawer, .modal') && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+  if (AUTO_TABS.includes(CUR) && quiet && Date.now() - t > 5 * 60e3) refreshAll(true);
+}, 30e3);
+// 切回這個分頁（瀏覽器分頁）時，超過 5 分鐘就馬上重讀
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && AUTO_TABS.includes(CUR) && !document.querySelector('.drawer, .modal')
+  && Date.now() - Math.min(Date.now(), ...(TAB_SRC[CUR] || []).map(p => GOT[p] || Date.now())) > 5 * 60e3) refreshAll(true); });
 // 頂端一排放得下所有分頁就一排；放不下先收起登入帳號，再放不下才把分頁換到第二排（每次重量，視窗大小改變時重算）
 function fitTabs() {
   const bar = $('.bar'), tabs = $('.tabs');
