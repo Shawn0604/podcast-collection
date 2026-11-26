@@ -175,7 +175,8 @@ const pathItem = p => (String(p).replace(/[^\w.:-]+/g, '_').replace(/^_+|_+$/g, 
 async function site(token, account, today) {
   const since = new Date(Date.parse(today + 'T00:00:00+08:00') - DAYS * 86400e3).toISOString();
   const until = new Date(Date.parse(today + 'T00:00:00+08:00') + 86400e3).toISOString();
-  const f = '{ datetime_geq: $since, datetime_lt: $until, requestHost: "' + SITE_HOST + '" }';
+  // 不算後台（/admin/，自己開的）；Cloudflare 的數字是抽樣估算，所以多半是 10 的倍數
+  const f = '{ datetime_geq: $since, datetime_lt: $until, requestHost: "' + SITE_HOST + '", requestPath_notlike: "/admin%" }';
   const d = await cfQuery(token, `query($acct: String!, $since: Time!, $until: Time!) { viewer { accounts(filter: { accountTag: $acct }) {
     hours: rumPageloadEventsAdaptiveGroups(limit: 2000, filter: ${f}) { count sum { visits } dimensions { datetimeHour } }
     pages: rumPageloadEventsAdaptiveGroups(limit: 30, filter: ${f}, orderBy: [count_DESC]) { count sum { visits } dimensions { requestPath } }
@@ -193,6 +194,7 @@ async function site(token, account, today) {
   for (const p of a.pages || []) rows.push({ kind: 'page', platform: 'site', item: pathItem(p.dimensions.requestPath), date: today, title: String(p.dimensions.requestPath || '/').slice(0, 200),
     url: 'https://' + SITE_HOST + (p.dimensions.requestPath || '/'), value: p.count || 0, extra: { visits: (p.sum && p.sum.visits) || 0 } });
   for (const x of a.refs || []) { const host = String(x.dimensions.refererHost || '');
+    if (host === SITE_HOST || /cloudflareaccess\.com$/.test(host)) continue;  // 站內換頁、後台登入不算來源
     rows.push({ kind: 'ref', platform: 'site', item: pathItem(host || 'direct'), date: today, title: host || '', value: (x.sum && x.sum.visits) || 0, extra: { views: x.count || 0 } }); }
   return rows;
 }
