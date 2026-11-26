@@ -1,9 +1,10 @@
 // 曝光數字：每天抓一次各平台的觀看數和追蹤人數，寫進 Apps Script 試算表「曝光紀錄」，後台「曝光」分頁讀它。見 docs/reach.md。
 //
-// 目前接上的（第一階段，不用另外開權限）：
+// 目前接上的：
 //   Telegram 中文、英文頻道：公開網頁 https://t.me/s/<頻道> 上每則貼文的觀看數、頻道人數（不用權杖）
 //   LINE 官方帳號：好友數、封鎖數（GET /v2/bot/insight/followers）、那天送出的訊息則數（GET /v2/bot/insight/message/delivery）
-// 還沒接上：Threads、Facebook、Instagram（要先開讀取洞察報告的權限）、網站（要先開 Cloudflare 網站分析）
+//   Threads、Facebook、Instagram（第二階段，2026-11-26）：每則貼文的觀看數、追蹤人數，權杖沿用發文的
+// 還沒接上：網站訪客（要一個讀數字的 Cloudflare 權杖，見 docs/reach.md 第三階段）
 //
 // 觀看數在發文後幾天內還會增加，所以每次都重抓最近 DAYS 天的貼文，用同一個 key 蓋掉舊的數字。
 // 每個平台每天寫一筆 kind=status（成功 1、失敗 0 和原因）。一個平台抓不到只印警告，其他平台照寫；全部都抓不到才 exit 1。

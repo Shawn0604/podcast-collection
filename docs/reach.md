@@ -14,21 +14,27 @@
 
 ## 哪些平台、抓什麼
 
-分三個階段接上。第一階段不用開任何權限；後面兩階段要使用者先在平台上開權限。
+分三個階段接上。第一階段不用開任何權限；第二階段使用者 2026-11-26 晚上開好了 Meta 的讀取權限，當天接上；第三階段等使用者建 Cloudflare 權杖。
 
 | 平台 | 抓什麼 | 從哪裡抓 | 狀態 |
 |---|---|---|---|
 | Telegram 中文頻道、英文頻道 | 每則貼文的觀看數、頻道人數 | 頻道的公開網頁 `https://t.me/s/<頻道>`（不用權杖；一頁 20 則，往前翻到 14 天前，最多 5 頁） | ✅ 第一階段（2026-11-26） |
 | LINE 官方帳號 | 好友數（加過好友的累計次數 `followers` 減掉封鎖中的 `blocks`）、那天送出的訊息則數 | `GET /v2/bot/insight/followers`、`GET /v2/bot/insight/message/delivery`（現有的 `LINE_CHANNEL_ACCESS_TOKEN`；LINE 約一天後才算好，抓最近 7 天） | ✅ 第一階段 |
-| Threads | 每則貼文的觀看、按讚、回覆、轉發 | Threads Insights API（`/{media-id}/insights`，要 `threads_manage_insights`） | 第二階段：要先開權限 |
-| Facebook 粉專 | 每則貼文和短影音的觀看數 | Page Insights（要 `read_insights`；Meta 2025-11 起用 `views` 取代 `impressions`） | 第二階段：要先開權限 |
-| Instagram | 每則貼文和 Reels 的觀看數、觸及人數 | Media Insights（要 `instagram_manage_insights`） | 第二階段：要先開權限 |
+| Threads | 每則貼文的觀看（另記按讚、回覆、轉發、引用、分享）、追蹤人數 | `GET /v1.0/me/threads`（最近 14 天）→ 每則 `/{id}/insights?metric=views,likes,replies,reposts,quotes,shares`；`/me/threads_insights?metric=followers_count`。權杖同發文（`threads.js loadToken`），要有 `threads_manage_insights` | ✅ 第二階段（2026-11-26） |
+| Facebook 粉專 | 每則貼文和短影音（Reels）的觀看數、粉專追蹤者 | `/{粉專}/published_posts`（最近 14 天）→ 每則 `/{id}/insights?metric=post_media_view`（Meta 2025-11 起用 views 取代 impressions；拿不到才試舊的 `post_impressions`）；`/{粉專}?fields=followers_count`。粉專權杖同發文（`facebook.js loadPage`），要有 `read_insights` | ✅ 第二階段 |
+| Instagram | 每則貼文和 Reels 的觀看數（另記觸及人數）、追蹤人數 | `/{IG 帳號}/media` → 每則 `/{id}/insights?metric=views,reach`；`/{IG 帳號}?fields=followers_count`。同粉專權杖，要有 `instagram_manage_insights` | ✅ 第二階段 |
 | 網站 | 每天的訪客數、每期網頁的瀏覽數 | Cloudflare Web Analytics（2026-11-15 起已經在統計，隱私權頁也寫了；見品質準則第 34 條）的 GraphQL API | 第三階段：要一個只能讀數字的權杖 |
 
 **不做的**：
 
 - **LINE 每則訊息的開啟次數**：API 有，但未滿 20 人時一律不給數字（保護隱私），現在的好友數用不到。
+- **Threads、Instagram 的按讚、觸及**：先存在 `extra`，後台還沒顯示（現在幾乎都是 0）。
 - **Email 開信率**：Apple 信箱會自動「開信」，數字不準；而且隱私權頁沒有寫要看開信（品質準則第 34 條）。寄出、送達已經在〈每日紀錄〉。
+
+## 第一次的數字（2026-11-26，最近 14 天）
+
+- **短影音每則平均 372 次，圖文每則平均 10 次**。Facebook 短影音每則平均約 1,400 次（11/22 那支 8,490 次），Instagram 短影音約 78 次；Threads 反而是圖文比較多人看（每則約 37 次，短影音約 8 次）；Telegram 每則 1–2 次。
+- 追蹤人數：Facebook 35、Instagram 3、Threads 2、Telegram 各 2、LINE 3。
 
 ## 怎麼算
 
@@ -36,6 +42,7 @@
 - **追蹤人數**：Telegram 是頻道人數，每天記一筆（Telegram 不給過去的數字，從 2026-11-26 開始累積）；LINE 是好友數減掉封鎖，每天一筆。
 - **比 7 天前**：拿最新一筆和 7 天前（或更早最接近的一天）比；累積不滿 7 天顯示「—」。
 - **從曝光到訂閱**：最近 7 天社群貼文觀看 → 網站訪客（第三階段才有）→ 最近 7 天新訂閱（同〈訂閱人數〉的「最近 7 天加入」）。
+- 長條圖有一天比第二高的一天多 3 倍以上時，那一條截斷顯示，上面寫實際數字（不然其他天都看不見）。
 - 置頂通知那種系統訊息沒有觀看數，不算。標題用貼文的第二行（第一行是刊頭，日期和類型另外有欄位），超過 120 字截斷。
 
 ## 出錯時
@@ -63,9 +70,9 @@
 | `extra` | JSON，例如 LINE 的 `{ followers, blocks }` |
 | `updated` | 最後寫入時間 |
 
-## 第二階段：開 Meta 的讀取權限（使用者做，約 10 分鐘）
+## 第二階段：開 Meta 的讀取權限（2026-11-26 完成）
 
-做完後我會把 Threads、Facebook、Instagram 接上 `tool/reach.js`，不用再動設定。
+使用者照下面做完後，Actions → facebook → `setup`（權杖的權限：`read_insights`、`instagram_manage_insights` 都 granted），並刪掉 `state/threads_token.enc` 改用新的 secret `THREADS_TOKEN`。以後權杖失效要重做時照這裡：
 
 1. **Threads**：[Meta for Developers](https://developers.facebook.com/apps/) → FiveMinute Daily → 使用案例「存取 Threads API」→ 自訂 → 權限加上 `threads_manage_insights`。再到同一頁的用戶權杖產生器產生新權杖，更新 GitHub secret `THREADS_TOKEN`，並刪掉 `state/threads_token.enc`（它會蓋過 secret，見 [threads.md](threads.md)）。
 2. **Facebook、Instagram**：同一個應用程式 → 圖形 API 測試工具，權限勾原本那 5 個（見 [instagram.md](instagram.md)）再加 `read_insights`、`instagram_manage_insights`，產生權杖，更新 secret `FB_USER_TOKEN`，然後 Actions → facebook → `setup`。
