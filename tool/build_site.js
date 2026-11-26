@@ -219,6 +219,10 @@ fs.writeFileSync(path.join(OUT, '404.html'), titled(tpl, '找不到頁面｜早�
   .replace('</title>', () => '</title>\n<meta name="robots" content="noindex">')
   .replace('<script>\nconst APP', () => '<script>window.__NOTFOUND = true;</script>\n<script>\nconst APP'));
 if (!fs.readFileSync(path.join(OUT, '404.html'), 'utf8').includes('__NOTFOUND')) throw new Error('index.html 的版型變了，404.html 沒有放進 __NOTFOUND');
+// 英文的 404：Cloudflare Pages 對 /en/ 底下不存在的網址會先找 /en/404.html，沒有才用 /404.html（中文外框）
+fs.writeFileSync(path.join(OUT, 'en', '404.html'), meta(enTpl, /<title>[^<]*<\/title>/, '<title>Page not found | FiveMinute Daily</title>')
+  .replace('</title>', () => '</title>\n<meta name="robots" content="noindex">')
+  .replace('<script>\nconst APP', () => '<script>window.__NOTFOUND = true;</script>\n<script>\nconst APP'));
 fs.writeFileSync(path.join(OUT, 'index.html'), canon(tpl, '/'));
 fs.writeFileSync(path.join(OUT, 'archive.json'), JSON.stringify({ ok: true, items: issues.map(x => ({ date: x.date, title: x.title })) }));
 // 名詞解釋、節目頁（中文）：和英文版 enPage 同樣的做法

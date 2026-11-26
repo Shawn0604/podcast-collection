@@ -25,7 +25,8 @@ function serve() {
       if (!f.startsWith(SITE)) { r.writeHead(403); return r.end(); }
       if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
       const hit = fs.existsSync(f);
-      if (!hit) f = path.join(SITE, '404.html');
+      // 和 Cloudflare Pages 一樣：/en/ 底下先找 en/404.html
+      if (!hit) f = /^\/en\//.test(q.url) && fs.existsSync(path.join(SITE, 'en', '404.html')) ? path.join(SITE, 'en', '404.html') : path.join(SITE, '404.html');
       if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }
       r.writeHead(hit ? 200 : 404, { 'Content-Type': MIME[f.split('.').pop()] || 'application/octet-stream' });
       fs.createReadStream(f).pipe(r);

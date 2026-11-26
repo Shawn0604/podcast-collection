@@ -223,15 +223,16 @@
   .lc-qr small { display:block; font-size:12px; margin-top:6px; opacity:.75; }
   .lc ol { margin:0; padding:0; list-style:none; counter-reset:lc; }
   .lc li { counter-increment:lc; position:relative; padding-left:34px; margin-bottom:16px; }
-  .lc li::before { content:counter(lc); position:absolute; left:0; top:0; width:24px; height:24px; border-radius:50%; background:#06C755; color:#fff; font-size:13px; font-weight:800; display:grid; place-items:center; }
+  .lc li::before { content:counter(lc); position:absolute; left:0; top:0; width:24px; height:24px; border-radius:50%; background:#00843C; color:#fff; font-size:13px; font-weight:800; display:grid; place-items:center; }
   .lc li b { display:block; font-size:15px; }
   .lc li .s { display:block; font-size:14px; opacity:.78; margin:2px 0 10px; line-height:1.55; }
   .lc .code { color:inherit; font-size:34px; margin:2px 0 10px; }
   .lc .wait { color:inherit; opacity:.75; margin:0; }
   .lc .btn { padding:9px 18px; font-size:14px; }
   @media (max-width:700px) { .lc { grid-template-columns:1fr; } .lc-qr, .lc .pc { display:none; } }
-  .btn.line { background:#06C755; color:#fff; }
-  .btn.tg { background:#229ED9; color:#fff; padding:9px 18px; font-size:14px; }
+  /* LINE、Telegram 按鈕：品牌原色配白字對比不夠（LINE 2.3、Telegram 3.0），改用同色系較深的顏色，白字對比 4.5 以上（品質準則 39） */
+  .btn.line { background:#00843C; color:#fff; }
+  .btn.tg { background:#1677AC; color:#fff; padding:9px 18px; font-size:14px; }
   /* 三個選項時按鈕縮一點，375px 才放得下 */
   .seg button[hidden] { display:none; }
   @media (max-width:420px) { .seg.three button { padding:8px 13px; } }
@@ -488,6 +489,8 @@ const APP = 'https://script.google.com/macros/s/AKfycbxTsUMnYHOME-Hmdyazlp69g_C6
 // （刊頭、<head> 換成英文），所以兩邊外觀、流程永遠一樣，只有字不同。L('中文', 'English') 依網址挑一個。
 // 兩種語言都有 Email、LINE、Telegram 三種訂閱方式：Email 和 LINE 照讀者的語言送；Telegram 中英文各一個頻道。
 const EN = /^\/en(\/|$)/.test(location.pathname);
+// 英文網址卻拿到中文外框時（例如 Cloudflare 對 /en/ 底下不存在的網址送 404.html），頁面語言跟著網址，字型與排版規則才會對
+if (EN && document.documentElement.lang !== 'en') document.documentElement.lang = 'en';
 const L = (zh, en) => EN ? en : zh;
 const HOME = L('/', '/en/');
 const U = {

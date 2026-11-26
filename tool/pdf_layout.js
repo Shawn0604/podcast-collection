@@ -17,7 +17,7 @@ const T = {
     src: '來源', asof: '資料日', stale: '較舊', also: '同一件事，延伸收聽', listen: '收聽', read: '閱讀原文',
     report: '媒體報導・官方未證實', unver: '內含未經查證的說法', unverRe: /(還沒|尚未|未經|未能|無法)(查證|證實)|未證實/, primary: '一手來源', relay: '轉述', pub: '發布',
     how: '怎麼讀這份日報',
-    howBody: '直接寫的句子是已經發生、查證過的事實。寫「據 X 報導」的是媒體報導，官方還沒有證實。寫「可能」「X 認為」的是推論。市場數字來自 FRED 收盤值，每列標了資料日。',
+    howBody: '直接寫的句子是已經發生、查證過的事實。寫「據 X 報導」的是媒體報導，官方還沒有證實。寫「可能」「X 認為」的是推論。市場數字的來源寫在表格下方，每列標了資料日。',
     disclaimer: '資訊整理，不是買賣建議；摘要依各來源內容撰寫，細節以原文為準。', foot: d => '早上五分鐘　' + d,
     impact: /^(對你的影響|值得點嗎|建議收聽)[：:]?\s*$/, reportRe: /據[^，。；]{1,14}(報導|指出|的說法)|據報|傳出/,
   },
@@ -27,7 +27,7 @@ const T = {
     src: 'Source', asof: 'as of', stale: 'older', also: 'Same story, go deeper', listen: 'Listen', read: 'Read original',
     report: 'Media report · not officially confirmed', unver: 'Contains an unverified claim', unverRe: /(unverified|not (yet )?(been )?(verified|confirmed)|could(n't| not) (verify|confirm))/i, primary: 'Primary source', relay: 'Secondhand', pub: 'published',
     how: 'How to read this brief',
-    howBody: 'Plain statements are verified facts. "X reports" marks a media report not yet officially confirmed. "May", "could" and "X expects" mark inference. Market figures are FRED closing values; each row shows its data date.',
+    howBody: 'Plain statements are verified facts. "X reports" marks a media report not yet officially confirmed. "May", "could" and "X expects" mark inference. The market table shows its source underneath; each row shows its data date.',
     disclaimer: 'For information only, not investment advice. Summaries follow each source; see the original for details.', foot: d => 'FiveMinute Daily　' + d,
     impact: /^(What it means for you|Worth clicking|Where to start)[:?]?\s*$/, reportRe: /\b(reports?|reported(ly)?|according to)\b/i,
   },
@@ -78,7 +78,10 @@ function parseMarkets(html) {
     if (m) for (const name of m[1].split(/、|,\s+(?=[A-Z])/)) dates[name.trim()] = m[2];
   }
   const legend = (notes[0] || '').split(/<br\s*\/?>/)[0];
-  return { head: rows[0].map(c => c.text), rows: rows.slice(1), dates, legend, extra: notes.slice(1) };
+  // 資料來源照表格自己的註腳寫（2026-11-25 起推上 main 後換成 Yahoo Finance，之前是 FRED），不寫死
+  const src = strip(notes[0] || '');
+  const source = /Yahoo/i.test(src) ? 'Yahoo Finance' : /FRED/.test(src) ? 'FRED' : '';
+  return { head: rows[0].map(c => c.text), rows: rows.slice(1), dates, legend, source, extra: notes.slice(1) };
 }
 
 // ---------- 排版 ----------
@@ -115,6 +118,7 @@ h1 { font-size: 19pt; line-height: 1.3; font-weight: 800; margin: 3pt 0 4pt; let
 .bar:before { content: ''; position: absolute; left: 50%; top: -1.5pt; bottom: -1.5pt; border-left: .5pt solid ${C.sub}; }
 .bar u { position: absolute; top: 0; bottom: 0; border-radius: 1pt; }
 .fine { font-size: 6.8pt; color: ${C.sub}; line-height: 1.5; margin-top: 3pt; }
+.fine a { color: inherit !important; text-decoration: underline; }
 .item { padding: 9pt 0 10pt; border-bottom: .5pt solid ${C.line}; break-inside: avoid; }
 .item:last-child { border-bottom: 0; }
 .m { font-size: 7.4pt; color: ${C.sub}; }
@@ -174,7 +178,7 @@ function marketsBlock(mk, L, issueDate) {
       + '</td><td style="color:' + r[2].color + '">' + r[2].text + '</td><td style="color:' + (r[3] ? r[3].color : '') + '">' + (r[3] ? r[3].text : '') + '</td>'
       + '<td class="d' + (old ? ' old' : '') + '">' + d + (old ? '<br>' + L.stale : '') + '</td></tr>';
   }).join('');
-  return '<table class="mk">' + head + body + '</table><div class="fine">' + mk.legend + '　FRED</div>' + mk.extra.map(x => '<div class="fine">' + x + '</div>').join('');
+  return '<table class="mk">' + head + body + '</table><div class="fine">' + mk.legend + (mk.source ? '　' + mk.source : '') + '</div>' + mk.extra.map(x => '<div class="fine">' + x + '</div>').join('');
 }
 
 // j：sections.json；opts：{ lang, summary（summary.json）, sources（sources.json）, base（網站網址，放 logo 用） }
