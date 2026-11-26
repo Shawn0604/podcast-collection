@@ -40,7 +40,7 @@
   @keyframes spin { to { transform:rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .fresh.busy i { animation:none; } }
   /* 手機：只留時間（「更新於」和「幾分鐘前」收起來），和深淺色按鈕排在同一行 */
-  @media (max-width:560px) { .fresh { padding:5px 9px; } .fresh .ft .fa, .fresh .ft .fl { display:none; } }
+  @media (max-width:560px) { .fresh { padding:5px 9px; } .fresh .fr-a, .fresh .fr-w { display:none; } }
   .bar.wrap { flex-wrap:wrap; row-gap:4px; padding-bottom:6px; } .bar.wrap .tabs { order:3; width:100%; margin-left:-6px; }
   .tabs button { flex:none; white-space:nowrap; border:0; background:transparent; color:rgba(255,255,255,.75); font:inherit; font-weight:700; padding:8px 14px; border-radius:999px; cursor:pointer; }
   .tabs button.on { background:rgba(255,255,255,.14); color:#fff; }
@@ -260,7 +260,7 @@
 <header><div class="bar">
   <a class="brand" href="/admin/"><img src="/icons/android-chrome-192.png" alt="">早上五分鐘 <small>後台</small></a>
   <nav class="tabs"><button data-tab="today" class="on">今天</button><button data-tab="log">每日紀錄</button><button data-tab="subs">訂閱者</button><button data-tab="growth">訂閱人數</button><button data-tab="reach">曝光</button><button data-tab="feedback">讀者意見</button><button data-tab="menu">主題熱度</button><button data-tab="team">管理者</button><button data-tab="how">運作方式</button></nav>
-  <span class="sp"></span><button type="button" class="fresh" id="fresh" title="重新讀取這一頁的資料（畫面開著時每 5 分鐘自動更新）" aria-live="polite"><i aria-hidden="true">⟳</i><span class="ft">讀取中…</span></button><button type="button" class="thm" id="thm" title="切換深淺色"></button><span class="who" id="who"></span><a class="site" href="/" target="_blank">打開網站 ↗</a>
+  <span class="sp"></span><button type="button" class="fresh" id="fresh" title="重新讀取這一頁的資料（畫面開著時每 5 分鐘自動更新）" aria-live="polite"><i aria-hidden="true">⟳</i><span class="fr-t">讀取中…</span></button><button type="button" class="thm" id="thm" title="切換深淺色"></button><span class="who" id="who"></span><a class="site" href="/" target="_blank">打開網站 ↗</a>
 </div></header>
 <main id="main"><div class="card"><div class="sk" style="width:30%"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></main>
 <div class="toast" id="toast" role="status"></div>
@@ -1380,7 +1380,7 @@ function freshLabel() {
   const busy = PENDING > 0 || REFRESHING;
   b.classList.toggle('busy', busy);
   const mins = t ? Math.floor((Date.now() - t) / 60e3) : 0;
-  b.querySelector('.ft').innerHTML = busy ? '更新中…' : !t ? '讀取中…' : '<span class="fl">更新於 </span>' + tpTime(new Date(t).toISOString()) + (mins >= 1 ? '<span class="fa">（' + mins + ' 分鐘前）</span>' : '');  // 只有時間與數字，沒有外來文字
+  b.querySelector('.fr-t').innerHTML = busy ? '更新中…' : !t ? '讀取中…' : '<span class="fr-w">更新於 </span>' + tpTime(new Date(t).toISOString()) + (mins >= 1 ? '<span class="fr-a">（' + mins + ' 分鐘前）</span>' : '');  // 只有時間與數字，沒有外來文字
   b.setAttribute('aria-label', busy ? '資料更新中' : t ? '資料更新於 ' + tpTime(new Date(t).toISOString()) + '，按一下重新讀取' : '讀取中');
 }
 async function refreshAll(auto) {
