@@ -1,0 +1,93 @@
+{
+ "date": "2026-11-26",
+ "items": [
+  {
+   "section": "macro",
+   "type": "Article",
+   "source": "Holland & Knight",
+   "title": "US proposes a 15% tariff on EU goods",
+   "url": "https://www.hklaw.com/en/insights/publications/2026/11/ustr-proposes-tariffs-following-14-section-301",
+   "length": "5-min read",
+   "verified": "webfetch",
+   "event": "US Section 301 overcapacity tariffs",
+   "published": "2026-11-25",
+   "tier": "一手",
+   "confirm": "https://www.yahoo.com/news/politics/articles/eu-strongly-rejects-rationale-behind-002434668.html",
+   "why": "Sets a proposed 15% US tariff on all EU goods, Europe's biggest trade risk"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "The Independent (PA)",
+   "title": "Cheaper energy could cap UK inflation",
+   "url": "https://uk.finance.yahoo.com/news/inflation-peak-lower-energy-prices-152222881.html",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "BoE Bailey Treasury Committee",
+   "published": "2026-11-25",
+   "tier": "原始報導",
+   "confirm": "https://qncnews.com/2026/11/25/bailey-says-britain-inflation-peak-will-be-lower-if-energy-prices-hold-at-recent-levels/",
+   "why": "The Governor signals cheaper energy could cut the UK inflation peak and ease hike pressure"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Panthère Group",
+   "title": "Tariff news knocks Europe's stocks",
+   "url": "https://www.pantheregroup.com/2026/11/25/europe-shares-finish-under-water-on-wednesday/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Europe stocks Nov 25 selloff",
+   "published": "2026-11-25",
+   "tier": "原始報導",
+   "confirm": "https://urgent.news/2026/11/25/european-stocks-end-lower-as-rate-hike-fears-ai-doubts-hammer-banks",
+   "why": "Shows how the tariff news and AI doubts hit European stocks"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "AP",
+   "title": "Asia's chip stocks bounce back",
+   "url": "https://www.clickondetroit.com/business/2026/11/26/asian-shares-rebound-led-by-ai-stocks-after-wall-street-pares-sharp-losses/",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "Asia stocks Nov 26 rebound",
+   "published": "2026-11-26",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "Asia's chip rebound sets the tone for Europe's open with US markets closed"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "What Jensen Huang's Stunning Return Means for the AI Trade",
+   "url": "https://omny.fm/shows/odd-lots/what-jensen-huangs-stunning-return-means-for-the-ai-trade",
+   "length": "36 min",
+   "verified": "media.json",
+   "event": "AI trade after Huang return",
+   "published": "2026-11-24",
+   "tier": "",
+   "confirm": "",
+   "why": "A strategist explains why AI stocks stay shaky even with Huang back"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "ECB monetary policy meeting",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Bank of England",
+   "title": "Bank Rate decision",
+   "url": "https://www.bankofengland.co.uk/monetary-policy/the-interest-rate-bank-rate",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}

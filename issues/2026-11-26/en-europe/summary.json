@@ -1,0 +1,31 @@
+{
+ "date": "2026-11-26",
+ "subject": "📬 Nov 26 | US proposes a 15% tariff on EU goods",
+ "headline": "The US proposed a 15% tariff on EU goods, and European stocks slipped",
+ "takeaways": [
+  "The US proposed a 15% tariff on EU goods. Nothing is final until hearings in January.",
+  "Bailey says UK inflation may peak lower if energy stays cheap. That could make a December hike less certain.",
+  "European stocks fell Wednesday as tariffs and AI doubts hit. Asia bounced back Thursday, which may steady things."
+ ],
+ "takeaway_events": [
+  "US Section 301 overcapacity tariffs",
+  "BoE Bailey Treasury Committee",
+  "Europe stocks Nov 25 selloff"
+ ],
+ "items": 5,
+ "dropped": [
+  {
+   "title": "German Q3 GDP revised to 0.1%",
+   "why": "Only seen in a rewritten market wrap; could not open the Destatis release in time"
+  },
+  {
+   "title": "Rockwool falls 15.6% on outlook cut",
+   "why": "Single-company move with little effect on most readers"
+  },
+  {
+   "title": "Hot US October PCE locks in Fed hike",
+   "why": "Covered in the Asia edition; kept the Europe edition focused on local news"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo Finance; used markets_table.js --en. Podcast reused from en-asia (same link). media.json fetched Nov 26 03:33 UTC."
+}
