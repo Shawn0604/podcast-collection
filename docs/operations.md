@@ -55,6 +55,7 @@
 | `GMAIL_USER`、`GMAIL_APP_PASSWORD` | fiveminute.brief 的 Gmail 應用程式密碼，寄信用 | mail.yml |
 | `SEND_API_KEY` | 讀寫訂閱者名單的鑰匙；**和 Apps Script 指令碼屬性 `SEND_API_KEY` 相同** | mail.yml、site.yml（寫進 Cloudflare 給 LINE webhook） |
 | `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` | 部署網站；token 權限只有 Account → Cloudflare Pages → Edit，**約 2027-11 到期** | site.yml |
+| `CF_ANALYTICS_TOKEN` | 讀網站流量（Cloudflare 帳戶權杖 fiveminute-analytics-read，權限只有 Account Analytics → Read，不會到期；2026-11-26 建立） | reach.yml（[reach.md](reach.md)） |
 | `CLASPRC_JSON` | fiveminute.brief 的 clasp 登入檔，自動部署 Apps Script | apps-script.yml |
 | `LINE_CHANNEL_SECRET` | 驗證 LINE 送來的訊息是真的 | site.yml → Cloudflare |
 | `LINE_CHANNEL_ACCESS_TOKEN` | 推 LINE 訊息、回覆、設定圖文選單、後台讀推播用量 | mail.yml、site.yml、line-richmenu.yml |

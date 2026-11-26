@@ -389,4 +389,11 @@ assert.ok(ar.ok && ar.posts.length === 2 && ar.posts[0].date === '2026-11-24', '
 assert.strictEqual(ar.posts.find(x => x.platform === 'telegram-zh').views, 7, 'adminReach shows the updated view count');
 assert.ok(ar.audience[0].value === 5 && ar.audience[0].extra.blocks === 1 && ar.status.line.ok, 'adminReach audience + status');
 assert.strictEqual(post({ api: 'adminReach' }).error, 'unauthorized', 'adminReach needs key');
+// 網站：熱門頁面只留最近一次算的那批
+post({ api: 'reachLog', key: 'k', rows: [{ kind: 'visits', platform: 'site', item: '2026-11-23', date: '2026-11-23', value: 40, extra: { views: 60 } },
+  { kind: 'page', platform: 'site', item: 'old', date: '2026-11-22', title: '/old/', value: 99 }, { kind: 'page', platform: 'site', item: 'home', date: '2026-11-23', title: '/', value: 30 },
+  { kind: 'page', platform: 'site', item: 'en', date: '2026-11-23', title: '/en/', value: 50 }, { kind: 'ref', platform: 'site', item: 'direct', date: '2026-11-23', title: '', value: 7 }] });
+const ar2 = post({ api: 'adminReach', key: 'k' });
+assert.deepStrictEqual(ar2.pages.map(x => x.title), ['/en/', '/'], 'pages: latest batch only, most viewed first');
+assert.ok(ar2.visits[0].value === 40 && ar2.visits[0].extra.views === 60 && ar2.refs.length === 1, 'site visits + refs');
 console.log('all reach log tests passed');

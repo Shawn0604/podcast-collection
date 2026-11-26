@@ -1069,8 +1069,9 @@ function socialSummary(rows, n) {
 // ===== 曝光紀錄：tool/reach.js（reach Action）每天寫各平台的觀看數、追蹤人數；後台「曝光」分頁讀（docs/reach.md）=====
 // 一列一個 key（平台|種類|項目）：同一則貼文、同一天的人數再寫一次就蓋掉舊的（觀看數發文後幾天還會增加）
 // kind：post（一則貼文，item＝貼文編號，date＝發文日）／audience（那天的追蹤人數）／delivered（那天送出的訊息則數）／status（那天最後一次抓的結果，value 1＝成功、0＝失敗，title＝原因）
+// 網站（platform site）：visits（那天的造訪次數，extra.views＝瀏覽次數）／page（最近 14 天某一頁的瀏覽次數，title＝路徑）／ref（最近 14 天從某個網站連過來的造訪次數，title＝網站，空白＝直接開啟）；page、ref 每天整批重算，date＝抓的那天
 const REACH_HEAD = ['key', 'date', 'platform', 'kind', 'item', 'title', 'url', 'type', 'value', 'extra', 'updated'];
-const REACH_KINDS = ['post', 'audience', 'delivered', 'status'];
+const REACH_KINDS = ['post', 'audience', 'delivered', 'status', 'visits', 'page', 'ref'];
 const REACH_PLATFORMS = ['telegram-zh', 'telegram-en', 'line', 'threads', 'facebook', 'instagram', 'site'];
 function reachLog(p) {
   if (!Array.isArray(p.rows) || p.rows.length > 800) return { ok: false, error: 'bad reachLog' };
@@ -1092,10 +1093,10 @@ function reachLog(p) {
   if (adds.length) s.getRange(n + 2, 1, adds.length, W).setValues(adds);
   return { ok: true, added: adds.length, updated };
 }
-// 後台「曝光」：最近 30 天的貼文、最近 60 天每天的人數與送出則數、每個平台最後一次抓的結果
+// 後台「曝光」：最近 30 天的貼文、最近 60 天每天的人數、送出則數與網站造訪、每個平台最後一次抓的結果、網站最近一次算的熱門頁面與來源
 function adminReach() {
   const s = sheet().getParent().getSheetByName(REACH);
-  const out = { ok: true, today: today(), updated: '', posts: [], audience: [], delivered: [], status: {} };
+  const out = { ok: true, today: today(), updated: '', posts: [], audience: [], delivered: [], visits: [], pages: [], refs: [], status: {} };
   if (!s || s.getLastRow() < 2) return out;
   const d30 = dayOf(new Date(Date.now() - 30 * 86400e3)), d60 = dayOf(new Date(Date.now() - 60 * 86400e3));
   let last = 0;
@@ -1105,11 +1106,14 @@ function adminReach() {
     if (up > last) last = up;
     const at = up ? Utilities.formatDate(new Date(up), TZ, 'MM/dd HH:mm') : '';
     if (kind === 'post' && date >= d30) out.posts.push({ date, platform, item: String(v[4]).replace(/^'/, ''), title: String(v[5]), url: String(v[6]), type: String(v[7]), views: Number(v[8]) || 0, at });
-    else if ((kind === 'audience' || kind === 'delivered') && date >= d60) out[kind].push({ date, platform, value: Number(v[8]) || 0, extra });
+    else if ((kind === 'audience' || kind === 'delivered' || kind === 'visits') && date >= d60) out[kind].push({ date, platform, value: Number(v[8]) || 0, extra });
+    else if (kind === 'page' || kind === 'ref') out[kind + 's'].push({ date, title: String(v[5]), url: String(v[6]), value: Number(v[8]) || 0, extra });
     else if (kind === 'status' && (!out.status[platform] || date >= out.status[platform].date)) out.status[platform] = { date, ok: Number(v[8]) === 1, note: String(v[5]), at };
   });
   if (last) out.updated = Utilities.formatDate(new Date(last), TZ, 'MM/dd HH:mm');
-  ['posts', 'audience', 'delivered'].forEach(k => out[k].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  ['posts', 'audience', 'delivered', 'visits'].forEach(k => out[k].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  // 熱門頁面、來源只留最近一次算的那批（掉出前幾名的舊列不算），由多到少
+  ['pages', 'refs'].forEach(k => { const last = out[k].reduce((m, x) => x.date > m ? x.date : m, ''); out[k] = out[k].filter(x => x.date === last).sort((a, b) => b.value - a.value); });
   return out;
 }
 function audit(who, act, target, note) {
