@@ -1,0 +1,93 @@
+{
+ "date": "2026-11-26",
+ "items": [
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "Yahoo Finance",
+   "title": "美國物價比預期熱，Fed 12 月升息機率更高",
+   "url": "https://finance.yahoo.com/economy/policy/article/feds-favored-inflation-gauge-heats-up-solidifying-a-rate-hike-in-december-with-more-likely-next-year-135510084.html",
+   "length": "約 4 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美國 10 月 PCE",
+   "published": "2026-11-25",
+   "tier": "原始報導",
+   "confirm": "https://stockanalysis.com/news/us-pce-inflation-october-2026/",
+   "why": "核心物價比預期熱，幾乎確定 Fed 12 月升息，影響美元與房貸利率"
+  },
+  {
+   "section": "macro",
+   "type": "官方",
+   "source": "行政院",
+   "title": "美國擬對 14 國加關稅，台灣列最低的 15%",
+   "url": "https://www.ey.gov.tw/Page/9277F759E41CCD91/97a9d396-29cb-4da9-920f-832331d1e8f6",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美國 301 產能過剩關稅",
+   "published": "2026-11-26",
+   "tier": "一手",
+   "confirm": "https://www.hklaw.com/en/insights/publications/2026/11/ustr-proposes-tariffs-following-14-section-301",
+   "why": "美國重建國別關稅，台灣稅率與定案時程直接影響出口"
+  },
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "中央社",
+   "title": "台股週三重挫 1,927 點，史上第 6 大跌點",
+   "url": "https://www.cna.com.tw/news/afe/202611250138.aspx",
+   "length": "約 2 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "台股 11/25 重挫",
+   "published": "2026-11-25",
+   "tier": "原始報導",
+   "confirm": "https://money.udn.com/money/story/5613/9901869",
+   "why": "前一天史上最大漲點後又是史上第 6 大跌點，持有台股的讀者帳面大幅波動"
+  },
+  {
+   "section": "ai",
+   "type": "新聞",
+   "source": "路透",
+   "title": "那斯達克盤中跌 4% 後收斂，AI 股賣壓未停",
+   "url": "https://investing.com/news/economy-news/nasdaq-futures-slide-over-2-on-fresh-us-tariff-concerns-inflation-data-in-focus-5050138",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美股 11/25 AI 股賣壓",
+   "published": "2026-11-25",
+   "tier": "原始報導",
+   "confirm": "https://thebostonreport.com/2026/11/25/nasdaq-plunges-ai-sell-off-tariffs-thanksgiving-november-25-2026",
+   "why": "AI 股賣壓的原因從單一公司擴大到關稅、利率與監管"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "What Jensen Huang's Stunning Return Means for the AI Trade",
+   "url": "https://omny.fm/shows/odd-lots/what-jensen-huangs-stunning-return-means-for-the-ai-trade",
+   "length": "36 分鐘",
+   "verified": "media.json",
+   "event": "美股 11/25 AI 股賣壓",
+   "published": "2026-11-24",
+   "tier": "",
+   "confirm": "",
+   "why": "策略主管解釋 AI 股為何換了執行長仍不穩：營收與融資的結構問題"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "NYSE",
+   "title": "美股感恩節休市",
+   "url": "https://nyse.com/trade/hours-calendars",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed",
+   "title": "Fed 12 月會議",
+   "url": "https://federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
