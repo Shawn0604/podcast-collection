@@ -1,0 +1,93 @@
+{
+ "date": "2026-11-26",
+ "items": [
+  {
+   "section": "macro",
+   "type": "Article",
+   "source": "Holland & Knight",
+   "title": "US proposes new tariffs on Asia's exporters",
+   "url": "https://www.hklaw.com/en/insights/publications/2026/11/ustr-proposes-tariffs-following-14-section-301",
+   "length": "5-min read",
+   "verified": "webfetch",
+   "event": "US Section 301 overcapacity tariffs",
+   "published": "2026-11-25",
+   "tier": "一手",
+   "confirm": "https://www.ey.gov.tw/Page/9277F759E41CCD91/97a9d396-29cb-4da9-920f-832331d1e8f6",
+   "why": "Sets proposed tariff rates for Japan, Korea, Taiwan and Southeast Asia"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Yahoo Finance",
+   "title": "Hot US inflation locks in a Fed hike",
+   "url": "https://finance.yahoo.com/economy/policy/article/feds-favored-inflation-gauge-heats-up-solidifying-a-rate-hike-in-december-with-more-likely-next-year-135510084.html",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "US October PCE",
+   "published": "2026-11-25",
+   "tier": "原始報導",
+   "confirm": "https://stockanalysis.com/news/us-pce-inflation-october-2026/",
+   "why": "Hot core inflation makes a December Fed hike very likely, moving the dollar"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "AP",
+   "title": "Asia's chip stocks have their worst day in weeks",
+   "url": "https://www.click2houston.com/business/2026/11/25/asian-stocks-mostly-decline-as-ai-shares-tumble-after-a-retreat-on-wall-street/",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "Asia stocks Nov 25 selloff",
+   "published": "2026-11-25",
+   "tier": "原始報導",
+   "confirm": "https://www.koreatimes.co.kr/economy/20261125/kospi-sinks-6-as-chip-outlook-us-tariff-concerns-weigh",
+   "why": "Korea and Taiwan chip stocks fell hard, hitting many Asian investors"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "Reuters",
+   "title": "Nasdaq claws back an early 4% drop",
+   "url": "https://investing.com/news/economy-news/nasdaq-futures-slide-over-2-on-fresh-us-tariff-concerns-inflation-data-in-focus-5050138",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "US stocks Nov 25 AI selloff",
+   "published": "2026-11-25",
+   "tier": "原始報導",
+   "confirm": "https://thebostonreport.com/2026/11/25/nasdaq-plunges-ai-sell-off-tariffs-thanksgiving-november-25-2026",
+   "why": "Explains why AI stocks keep falling and sets up Asia with no US lead Thursday"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "What Jensen Huang's Stunning Return Means for the AI Trade",
+   "url": "https://omny.fm/shows/odd-lots/what-jensen-huangs-stunning-return-means-for-the-ai-trade",
+   "length": "36 min",
+   "verified": "media.json",
+   "event": "US stocks Nov 25 AI selloff",
+   "published": "2026-11-24",
+   "tier": "",
+   "confirm": "",
+   "why": "A strategist explains why AI stocks stay shaky even with Huang back"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "NYSE",
+   "title": "Thanksgiving market hours",
+   "url": "https://nyse.com/trade/hours-calendars",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Fed",
+   "title": "FOMC calendar",
+   "url": "https://federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}

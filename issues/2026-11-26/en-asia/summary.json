@@ -1,0 +1,27 @@
+{
+ "date": "2026-11-26",
+ "subject": "📬 Nov 26 | Asia chip stocks slide as US floats new tariffs",
+ "headline": "Korea and Taiwan chip stocks tumbled as the US floated new tariffs",
+ "takeaways": [
+  "Korea fell 6.2% on Wednesday, and Taiwan wasn't far behind. AI doubts and tariff fears hit chipmakers hard.",
+  "The US proposed new tariffs on Japan, Korea, Taiwan and others. Nothing is final until January hearings.",
+  "US core inflation rose to 3.3% in October. A December Fed rate hike now looks very likely."
+ ],
+ "takeaway_events": [
+  "Asia stocks Nov 25 selloff",
+  "US Section 301 overcapacity tariffs",
+  "US October PCE"
+ ],
+ "items": 5,
+ "dropped": [
+  {
+   "title": "Australia October CPI 4.9%",
+   "why": "Only seen in an AP market wrap; could not open the ABS release to confirm"
+  },
+  {
+   "title": "CrowdStrike to buy Zscaler for $43.9B",
+   "why": "Announced Nov 23, no new development"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo Finance; used markets_table.js --en. media.json fetched Nov 25."
+}
