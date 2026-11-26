@@ -507,7 +507,7 @@ podcast-collection/
 | 每日內容（routine） | ✅ 一天三次（2026-11-26 起）：台北 08:00 中文版（08:40 前）＋英文亞洲版（09:20 前）、15:00 英文歐洲版、18:00 英文美洲版；週一到週六日報、週日一週回顧 |
 | 英文地區版 | ✅ 第一天 2026-11-26 驗證：routine 三次都寫出 en-asia、en-europe、en-americas，都通過 `check_digest_en --region`（亞洲、美洲各 1 個字數 WARN）；歐洲時段倫敦 08:14 寄出。還要看的見下面待驗證 15–18 |
 | 市場數字 | ✅ 推上 main 後與寄信前換成 Yahoo Finance 當天的數字（2026-11-25，中英文都是；2026-11-26 第一天驗證：markets 三次成功、表下寫 Yahoo Finance）；routine 連不到 Yahoo，所以先放 FRED 的表 |
-| 曝光數字 | 🆕 2026-11-26：後台「曝光」分頁，每天台北 23:30 抓 Telegram 兩個頻道每則貼文的觀看數與頻道人數、LINE 好友數。Threads、Facebook、Instagram 要先開 Meta 的讀取權限，網站要一個讀數字的 Cloudflare 權杖（[docs/reach.md](docs/reach.md)）。待驗證 20 |
+| 曝光數字 | 🆕 2026-11-26：後台「曝光」分頁，每天台北 23:30 抓 Telegram 兩個頻道每則貼文的觀看數與頻道人數、LINE 好友數。Threads、Facebook、Instagram 要先開 Meta 的讀取權限，網站要一個讀數字的 Cloudflare 權杖（[docs/reach.md](docs/reach.md)）。2026-11-26 上線並手動執行驗證；每日排程見待驗證 20 |
 | 分享與轉寄、RSS | 🆕 2026-11-26：信件最上面「朋友轉寄給你的？免費訂閱」、信尾與每期網頁的分享按鈕（中文 LINE、WhatsApp、Facebook；英文 WhatsApp、LinkedIn、Facebook）都帶分享者的推薦碼與 `?src=`；歡迎信也有分享按鈕；RSS 訂閱源 `/rss.xml`、`/en/rss.xml`。見 [docs/growth.md](docs/growth.md)「分享與轉寄」、待驗證 19 |
 | 每天出刊 | ✅ 週六不再休刊（2026-11-16）；網站、信件、LINE 文案都寫「每天早上」。**第一個週六刊是 11/21** |
 | 首頁出刊資訊 | ✅ 第一屏寫明出刊頻率與送達時間（2026-11-16，中英文、登入前後都有） |
@@ -562,7 +562,7 @@ podcast-collection/
 | 16 | 英文短影音從美洲版挑故事（18:00 那次寫，紐約 8 點發） | 11/26 | Actions 的 short、`issues/2026-11-26/en/short.json` |
 | 17 | 網站英文頁依時區轉到地區版、Asia · Europe · Americas 切換 | 11/26 | `/en/issues/2026-11-26/` |
 | 18 | 第一個週日的英文地區版一週回顧 | 11/29 | `issues/2026-11-29/en-*` |
-| 20 | 曝光數字第一次自動執行（使用者 2026-11-26 要求，新功能）：reach Action 跑完、試算表「曝光紀錄」有 Telegram 貼文與 LINE 好友數、後台「曝光」分頁顯示 | 上線當晚 23:30 後 | Actions 的 reach、後台「曝光」 |
+| 20 | 曝光數字的每日排程第一次自動執行（手動執行 2026-11-26 已驗證：Telegram 36 則貼文、LINE 7 天的好友數與送出則數寫進試算表，再跑一次是更新不是新增，後台「曝光」分頁顯示正確） | 11/26 23:30 後（GitHub 排程可能晚幾小時） | Actions 的 reach（事件是 schedule）、後台「曝光」的上次更新時間 |
 | 19 | 分享與轉寄、RSS（使用者 2026-11-26 要求，新功能）：第一封帶「朋友轉寄給你的？」的信正常寄出；第一位從分享或轉寄連結訂閱的人，試算表 `source` 是 `forward:…` 或 `share_…:issue`、`referred_by` 有值；`/rss.xml`、`/en/rss.xml` 在 Feedly 訂得到 | 下一次寄信；有人用分享連結訂閱時；部署後 | 自己的信箱、後台「訂閱來源」、Feedly 搜尋 fiveminute.today |
 
 已知但先不處理：`site/index.html`、`Code.gs` 檔案過大；區塊定義要三處同步（`site/menu.json`、`Code.gs` 的 `SECTIONS`、`routine/prompt.txt`）。增加曝光的後續項目見 [docs/growth.md](docs/growth.md)。
