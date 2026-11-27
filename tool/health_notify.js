@@ -3,6 +3,7 @@
 //   ACTION=forward FILES="notes/assistant/a.txt ..."  把 Claude 值班助理寫的回報私訊給使用者
 //   ACTION=chat-id   列出最近私訊過 bot 的人（第一次設定：使用者先在 Telegram 對 bot 按「開始」，再跑這個找 chat id）
 //   ACTION=test      送一則測試私訊給 TELEGRAM_OWNER_CHAT
+//   ACTION=dry       請 https://fiveminute.today/health/tick 用現在的資料判斷一次（dry：不修、不私訊、不叫 Claude），印出結果。要 SEND_API_KEY
 // 環境變數：TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT（chat-id 不需要）
 'use strict';
 const fs = require('fs');
@@ -20,8 +21,20 @@ async function send(text) {
 }
 
 async function main() {
-  if (!token) throw new Error('沒有 TELEGRAM_BOT_TOKEN');
   const action = env.ACTION || 'forward';
+  if (action === 'dry') {
+    const r = await fetch('https://fiveminute.today/health/tick', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: env.SEND_API_KEY, dry: true }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error('health/tick ' + r.status + ' ' + (j.error || ''));
+    console.log('有問題的項目：' + (j.problems.length ? '' : '沒有'));
+    j.problems.forEach(p => console.log('  ' + p.state + '　' + p.line.replace(/<[^>]+>/g, '')));
+    j.fixed.forEach(f => console.log('會自己修：' + f.key + '　' + f.fix));
+    j.escalated.forEach(k => console.log('會交給 Claude：' + k));
+    j.messages.forEach(m => console.log('會私訊' + (m.silent ? '（靜音）' : '') + '：
+' + m.text.replace(/<[^>]+>/g, '')));
+    return;
+  }
+  if (!token) throw new Error('沒有 TELEGRAM_BOT_TOKEN');
   if (action === 'chat-id') {
     const r = await api('getUpdates', { allowed_updates: ['message'] });
     if (!r.ok) throw new Error('getUpdates：' + r.description);

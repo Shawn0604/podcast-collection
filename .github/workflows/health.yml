@@ -1,6 +1,7 @@
 # 值班助理的 Telegram 私訊（使用者 2026-11-27）。見 docs/admin.md〈值班助理〉。
 # - Claude 的值班助理 routine 查完異常，把回報推到 notes/assistant/*.txt → 這裡把內容私訊給使用者（TELEGRAM_OWNER_CHAT）
-# - 手動執行：chat-id＝列出最近私訊過 bot 的人（第一次設定時找使用者的 chat id）；test＝送一則測試私訊
+# - 手動執行：chat-id＝列出最近私訊過 bot 的人（第一次設定時找使用者的 chat id）；test＝送一則測試私訊；
+#   dry＝請 /health/tick 用現在的資料判斷一次，印出「會做什麼」（不修、不私訊、不叫 Claude）
 # 需要 repo secrets：TELEGRAM_BOT_TOKEN（和頻道同一個 bot）、TELEGRAM_OWNER_CHAT（chat-id 找到的數字）
 # 每小時的檢查本身不在這裡：在 functions/health/tick.js（Apps Script 的 healthTick 準時呼叫；GitHub 的排程常晚 3 小時）
 name: health
@@ -13,9 +14,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'chat-id＝列出最近私訊過 bot 的人；test＝送一則測試私訊給 TELEGRAM_OWNER_CHAT'
+        description: 'chat-id＝列出最近私訊過 bot 的人；test＝送一則測試私訊給 TELEGRAM_OWNER_CHAT；dry＝線上判斷一次、只印結果'
         type: choice
-        options: [chat-id, test]
+        options: [chat-id, test, dry]
         default: chat-id
 
 permissions:
@@ -36,6 +37,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
+          SEND_API_KEY: ${{ secrets.SEND_API_KEY }}  # 只有 dry 用
           ACTION: ${{ github.event_name == 'workflow_dispatch' && inputs.action || 'forward' }}
           BEFORE: ${{ github.event.before }}
         run: |
