@@ -90,6 +90,7 @@ jobs:
       # 後台：ACCESS_TEAM（例如 xxx.cloudflareaccess.com）、ACCESS_AUD（Access 應用程式的 AUD）、ADMIN_EMAILS（可不設）。沒設就不寫，後台 API 一律拒絕
       # BREVO_API_KEY（可不設）：後台讀者詳細資料顯示信有沒有送達
       # MAIL_DISPATCH_TOKEN（可不設）：後台「寄測試信」「補寄」按鈕觸發 mail.yml 用，GitHub fine-grained 權杖、只給這個 repo 的 Actions: Read and write
+      # 值班助理（functions/health/tick.js，可不設）：TELEGRAM_BOT_TOKEN＋TELEGRAM_OWNER_CHAT 私訊使用者、CLAUDE_ASSISTANT_TOKEN 叫醒 Claude 的值班助理 routine
       - name: Pages secrets for LINE webhook
         if: ${{ env.HAS_LINE == 'yes' }}
         env:
@@ -103,8 +104,11 @@ jobs:
           ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
           MAIL_DISPATCH_TOKEN: ${{ secrets.MAIL_DISPATCH_TOKEN }}
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
+          CLAUDE_ASSISTANT_TOKEN: ${{ secrets.CLAUDE_ASSISTANT_TOKEN }}
         run: |
-          node -e 'const e=process.env,o={LINE_CHANNEL_SECRET:e.LINE_CHANNEL_SECRET,LINE_CHANNEL_ACCESS_TOKEN:e.LINE_CHANNEL_ACCESS_TOKEN,SEND_API_KEY:e.SEND_API_KEY};for(const k of ["ACCESS_TEAM","ACCESS_AUD","ADMIN_EMAILS","MAIL_DISPATCH_TOKEN","BREVO_API_KEY"])if(e[k])o[k]=e[k];require("fs").writeFileSync("/tmp/line-secrets.json",JSON.stringify(o))'
+          node -e 'const e=process.env,o={LINE_CHANNEL_SECRET:e.LINE_CHANNEL_SECRET,LINE_CHANNEL_ACCESS_TOKEN:e.LINE_CHANNEL_ACCESS_TOKEN,SEND_API_KEY:e.SEND_API_KEY};for(const k of ["ACCESS_TEAM","ACCESS_AUD","ADMIN_EMAILS","MAIL_DISPATCH_TOKEN","BREVO_API_KEY","TELEGRAM_BOT_TOKEN","TELEGRAM_OWNER_CHAT","CLAUDE_ASSISTANT_TOKEN"])if(e[k])o[k]=e[k];require("fs").writeFileSync("/tmp/line-secrets.json",JSON.stringify(o))'
           npx -y wrangler@3 pages secret bulk /tmp/line-secrets.json --project-name=fiveminute
           rm -f /tmp/line-secrets.json
       - name: Deploy to Cloudflare Pages

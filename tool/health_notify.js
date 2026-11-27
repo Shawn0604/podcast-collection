@@ -1,0 +1,47 @@
+#!/usr/bin/env node
+// 值班助理的 Telegram 私訊（.github/workflows/health.yml 呼叫）。見 docs/admin.md〈值班助理〉。
+//   ACTION=forward FILES="notes/assistant/a.txt ..."  把 Claude 值班助理寫的回報私訊給使用者
+//   ACTION=chat-id   列出最近私訊過 bot 的人（第一次設定：使用者先在 Telegram 對 bot 按「開始」，再跑這個找 chat id）
+//   ACTION=test      送一則測試私訊給 TELEGRAM_OWNER_CHAT
+// 環境變數：TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT（chat-id 不需要）
+'use strict';
+const fs = require('fs');
+const env = process.env, token = env.TELEGRAM_BOT_TOKEN, chat = env.TELEGRAM_OWNER_CHAT;
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const api = (m, body) => fetch('https://api.telegram.org/bot' + token + '/' + m, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(r => r.json());
+// Telegram 一則最多 4096 字；回報本來就要求 15 行內，超過就截斷並說明
+const clip = (s, n) => s.length > n ? s.slice(0, n) + '\n…（太長，完整內容在 repo 的 notes/assistant）' : s;
+// 台北晚上 11 點到早上 7 點靜音（美洲那一波的問題常在半夜）
+const quiet = () => { const h = new Date(Date.now() + 8 * 3600e3).getUTCHours(); return h >= 23 || h < 7; };
+
+async function send(text) {
+  const r = await api('sendMessage', { chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true, disable_notification: quiet() });
+  if (!r.ok) throw new Error('Telegram：' + (r.description || JSON.stringify(r)));
+}
+
+async function main() {
+  if (!token) throw new Error('沒有 TELEGRAM_BOT_TOKEN');
+  const action = env.ACTION || 'forward';
+  if (action === 'chat-id') {
+    const r = await api('getUpdates', { allowed_updates: ['message'] });
+    if (!r.ok) throw new Error('getUpdates：' + r.description);
+    const seen = new Map();
+    for (const u of r.result || []) {
+      const m = u.message;
+      if (m && m.chat && m.chat.type === 'private') seen.set(m.chat.id, (m.chat.first_name || '') + (m.chat.username ? ' @' + m.chat.username : '') + '：' + String(m.text || '').slice(0, 30));
+    }
+    if (!seen.size) console.log('最近沒有人私訊 bot。請先在 Telegram 搜尋 bot、按「開始」（或傳任何訊息），再跑一次。');
+    for (const [id, who] of seen) console.log('chat id ' + id + '　' + who);
+    return;
+  }
+  if (!chat) throw new Error('沒有 TELEGRAM_OWNER_CHAT（先跑 action=chat-id 找到 id，設成 repo secret）');
+  if (action === 'test') { await send('👋 值班助理的 Telegram 私訊接好了'); console.log('已送出測試私訊'); return; }
+  const files = String(env.FILES || '').split(/\s+/).filter(f => /^notes\/assistant\/[^/]+\.txt$/.test(f) && fs.existsSync(f));
+  if (!files.length) { console.log('沒有新的回報'); return; }
+  for (const f of files) {
+    await send('🤖 <b>值班助理回報</b>\n' + clip(esc(fs.readFileSync(f, 'utf8').trim()), 3800));
+    console.log('已私訊 ' + f);
+  }
+}
+
+main().catch(e => { console.error(e.message); process.exit(1); });

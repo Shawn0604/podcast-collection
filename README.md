@@ -464,6 +464,8 @@ Facebook、Threads、TikTok 共用同一套版面，由 [tool/social_card.js](to
 | **管理者** | 後台人員與角色（擁有者、管理員、客服、檢視者）、訂閱通知信、操作紀錄 |
 | **運作方式** | 整個系統怎麼運作的說明 |
 
+**值班助理**（2026-11-27）：每小時用同一套規則檢查今天的每一項，能自己修的就修（補寄、重發社群、重跑短影音、重新部署），其他的叫醒 Claude 查原因，Telegram 私訊你，附上可以直接討論的對話連結。見 [docs/admin.md](docs/admin.md)〈值班助理〉。
+
 右上角的「⟳ 更新於 HH:MM」是這一頁資料讀到的時間：按一下重新讀取，畫面開著時每 5 分鐘自動更新（2026-11-26）。詳細見 [docs/admin.md](docs/admin.md)。
 
 ---
@@ -515,6 +517,7 @@ podcast-collection/
 | `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` | 部署網站 |
 | `CF_ANALYTICS_TOKEN` | 讀網站流量（只有帳戶分析的讀取權限），後台「曝光」用 |
 | `ACCESS_TEAM`、`ACCESS_AUD`、`MAIL_DISPATCH_TOKEN` | 後台登入驗證；後台按鈕與分時段寄送觸發寄信 |
+| `TELEGRAM_OWNER_CHAT`、`CLAUDE_ASSISTANT_TOKEN` | 值班助理：私訊你的 Telegram chat id、叫醒 Claude 值班助理 routine 的權杖（見 [docs/admin.md](docs/admin.md)〈值班助理〉） |
 | `CLASPRC_JSON` | 部署 Apps Script |
 
 **要記得的到期日**：網域 `fiveminute.today` 和 Brevo 金鑰都是 **2027-11-14**（網域刻意沒開自動續約）。
@@ -578,6 +581,7 @@ podcast-collection/
 | 12 | 英文短影音每天都發出。11/23、11/26 成功；**11/24、11/25 沒發**：Apps Script 用台北日期記「今天發過了」，紐約上午 11 點（台北隔天 00:14）那次觸發就用掉了台北隔天的名額，隔天紐約 8 點真正該發時被跳過。2026-11-27 修好（只在紐約和台北同一天時觸發、換新的紀錄名稱，見 [docs/shorts.md](docs/shorts.md)「英文版」） | 11/27 台北 21:00 後 | 後台「今天」的「英文短影音」、Actions 的 short、各平台帳號 |
 | 18 | 第一個週日的英文地區版一週回顧 | 11/29 | `issues/2026-11-29/en-*` |
 | 19 | 分享與轉寄、RSS（使用者 2026-11-26 要求，新功能）：第一封帶「朋友轉寄給你的？」的信正常寄出（11/26 美洲時段已寄出 1 封）；第一位從分享或轉寄連結訂閱的人，試算表 `source` 是 `forward:…` 或 `share_…:issue`、`referred_by` 有值；`/rss.xml`、`/en/rss.xml` 在 Feedly 訂得到 | 下一次寄信；有人用分享連結訂閱時；部署後 | 自己的信箱、後台「訂閱來源」、Feedly 搜尋 fiveminute.today |
+| 20 | 值班助理（使用者 2026-11-27 要求，新功能）：第一次真的自己修（後台紀錄有 auto-fix、私訊「🔧」）、第一次叫醒 Claude 並收到它的回報私訊、每天早上的「☀️ 昨天」總結 | 遇到異常時；總結每天早上 | Telegram 私訊、後台「管理者」的操作紀錄、claude.ai/code/routines 的值班助理 |
 
 已知但先不處理：`site/index.html`、`Code.gs` 檔案過大；區塊定義要三處同步（`site/menu.json`、`Code.gs` 的 `SECTIONS`、`routine/prompt.txt`）。增加曝光的後續項目見 [docs/growth.md](docs/growth.md)。
 

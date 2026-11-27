@@ -87,6 +87,10 @@ const get = (u, init) => fetch(SITE + u, Object.assign({ redirect: 'manual' }, i
   ok('POST /mail/wave（不帶 key）→ 401 unauthorized', h.status === 401, h.status);
   h = await get('/mail/wave');
   ok('GET /mail/wave → 200（只回一行字）', h.status === 200, h.status);
+  h = await get('/health/tick', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"dry":true}' });
+  ok('POST /health/tick（不帶 key）→ 401 unauthorized', h.status === 401, h.status);
+  h = await get('/health/tick');
+  ok('GET /health/tick → 200（只回一行字）', h.status === 200, h.status);
   h = await get('/u?t=' + '0'.repeat(32));
   ok('GET /u?t=… → 302 轉到設定頁 /?t=…', h.status === 302 && /\/\?t=0{32}$/.test(h.headers.get('location') || ''), [h.status, h.headers.get('location')]);
   h = await get('/u?t=bad', { method: 'POST' });

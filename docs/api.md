@@ -26,7 +26,7 @@ flowchart LR
     G["GitHub Action<br/>send_mail.js"]
     subgraph CF["Cloudflare Pages（fiveminute.today）"]
         ST["靜態 JSON<br/>latest／archive／menu／issue"]
-        FN["Functions<br/>/line/webhook、/mail/wave、/u、/admin/api/*"]
+        FN["Functions<br/>/line/webhook、/mail/wave、/health/tick、/u、/admin/api/*"]
     end
     AS["Apps Script doPost<br/>（唯一能讀寫試算表的地方）"]
     SH[("Google 試算表")]
@@ -448,7 +448,7 @@ Email 訂閱者傳「綁定 xxxxxxxx」：把 LINE 接到他的訂閱上。
 | 參數 | 必填 | 格式 |
 |---|---|---|
 | `who` | 是 | Email |
-| `act` | 是 | `mail-test`／`mail-live`／`mail-resend` |
+| `act` | 是 | `mail-test`／`mail-live`／`mail-resend`／`auto-fix`（值班助理自己修之前記的，`who`＝「值班助理」，見 [docs/admin.md](admin.md)〈值班助理〉） |
 | `note` | 否 | 字串 |
 | `id` | `mail-resend` 時必填 | 閱讀碼（16 碼）；要是有效訂閱者，否則不寫紀錄、回 `ok: false`。紀錄的 target 欄存閱讀碼，不存 Email |
 
@@ -509,6 +509,18 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 | 方法 | 內文 | 回應 |
 |---|---|---|
 | `POST` | `{ "key": SEND_API_KEY, "wave": "europe" \| "americas" \| "short-en", "date": "YYYY-MM-DD" }`（`date` 只有 `short-en` 要），`Content-Type: application/json` | `200 { ok: true, wave }`；`401 unauthorized`；`400 bad wave`／`bad date`／`bad json`；`502`（GitHub 拒絕） |
+| `GET` | 無 | `200`，一行字（確認端點存在） |
+
+### `/health/tick`
+[functions/health/tick.js](../functions/health/tick.js)　**［線上驗證：沒 key 回 401、GET 回 200］**
+
+值班助理（2026-11-27）。Apps Script 每小時的 `healthTick` 呼叫，帶上次的 `state`；這裡用後台同一套規則（`site/admin/rules.js`）檢查今天的每一項，能自己修的就修、其他的叫醒 Claude 的值班助理 routine，Telegram 私訊使用者，回傳新的 `state` 讓 Apps Script 存回去。詳見 [docs/admin.md](admin.md)〈值班助理〉。
+
+| 方法 | 內文 | 回應 |
+|---|---|---|
+| `POST` | `{ "key": SEND_API_KEY, "state": {…} }` | `200 { ok, state, fixed, escalated, recovered, problems, messages, sent }`；`401 unauthorized`；`500`（沒設 `TELEGRAM_OWNER_CHAT`：沒辦法通知就不動手） |
+| `POST` | `{ "key", "dry": true }` | 只判斷、回傳「會做什麼」，不修、不私訊、不叫 Claude |
+| `POST` | `{ "key", "test": "dm" }` | 送一則測試私訊 |
 | `GET` | 無 | `200`，一行字（確認端點存在） |
 
 ### `/u`（一鍵退訂）

@@ -10,7 +10,8 @@
 //   SEND_API_KEY、LINE_CHANNEL_ACCESS_TOKEN、ACCESS_TEAM（xxx.cloudflareaccess.com）、ACCESS_AUD、ADMIN_EMAILS（逗號分隔，可不設）
 //   BREVO_API_KEY（可不設）：讀者詳細資料的「每天收到的內容」顯示信有沒有送達（Brevo 的寄送紀錄；只看送達與退信，不看開信）
 //   MAIL_DISPATCH_TOKEN（GitHub fine-grained 權杖，只對這個 repo 有 Actions: Read and write；後台的「寄測試信」「補寄」按鈕用。沒設就不能按）
-const APP = 'https://script.google.com/macros/s/AKfycbxTsUMnYHOME-Hmdyazlp69g_C6c6VKM9w4_33kM7fLwqrJSJa41Gm8iqyW8MugeEwP/exec';
+// Apps Script、GitHub 的讀取放在 lib/admin_data.mjs，和值班助理（functions/health/tick.js）共用
+import { app, gh, mailRuns, jobRuns, overviewData } from '../../../lib/admin_data.mjs';
 const DEFAULT_ADMINS = 'shawn901011@gmail.com';
 
 const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
@@ -74,10 +75,6 @@ function maskOut(path, d) {
   return d;
 }
 
-async function app(env, body) {
-  const r = await fetch(APP, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ key: env.SEND_API_KEY, ...body }), redirect: 'follow' });
-  return r.json();
-}
 async function lineQuota(env) {
   if (!env.LINE_CHANNEL_ACCESS_TOKEN) return null;
   const h = { Authorization: 'Bearer ' + env.LINE_CHANNEL_ACCESS_TOKEN };
@@ -118,33 +115,9 @@ async function brevoDelivery(env, email) {
   } catch (e) { return { error: 'Brevo 連不上' }; }
 }
 // ===== 寄信按鈕：觸發 .github/workflows/mail.yml（workflow_dispatch）=====
-const REPO = 'Shawn0604/podcast-collection';
+// （mailRuns、jobRuns 在 lib/admin_data.mjs：寄信 Action 最近幾次、每個自動工作最近幾次的結果）
 const ISSUE_RE = /^(issues\/\d{4}-\d{2}-\d{2}|test\/[A-Za-z0-9._-]{1,60})$/;
 const taipeiToday = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
-const gh = (env, path, init) => fetch('https://api.github.com/repos/' + REPO + path, Object.assign({}, init, {
-  headers: { Authorization: 'Bearer ' + env.MAIL_DISPATCH_TOKEN, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'fiveminute-admin' },
-}));
-async function mailRuns(env) {
-  if (!env.MAIL_DISPATCH_TOKEN) return { ok: true, ready: false, runs: [] };
-  const r = await gh(env, '/actions/workflows/mail.yml/runs?per_page=8');
-  if (!r.ok) return { ok: true, ready: true, error: 'GitHub ' + r.status, runs: [] };
-  const j = await r.json();
-  return { ok: true, ready: true, runs: (j.workflow_runs || []).map(x => ({ id: x.id, event: x.event, status: x.status, conclusion: x.conclusion, created: x.created_at, url: x.html_url, title: x.display_title })) };
-}
-// 後台「今天」的排程卡：每個自動工作最近幾次的結果（同一個權杖，只讀 Actions）
-const JOBS = ['mail.yml', 'short.yml', 'markets.yml', 'data.yml', 'threads.yml', 'reach.yml', 'docs.yml', 'site.yml'];
-async function jobRuns(env) {
-  if (!env.MAIL_DISPATCH_TOKEN) return { ok: true, ready: false, jobs: {} };
-  const jobs = {};
-  await Promise.all(JOBS.map(async f => {
-    try {
-      const r = await gh(env, '/actions/workflows/' + f + '/runs?per_page=5');
-      jobs[f] = r.ok ? ((await r.json()).workflow_runs || []).map(x => ({ id: x.id, event: x.event, status: x.status, conclusion: x.conclusion, created: x.created_at, url: x.html_url, title: x.display_title }))
-        : { error: 'GitHub ' + r.status };
-    } catch (e) { jobs[f] = { error: 'GitHub 連不上' }; }
-  }));
-  return { ok: true, ready: true, jobs };
-}
 // b = { mode: 'test' | 'live', issue?, confirm? }
 // test：只寄給 ADMIN，可以選任何一期。live：只能寄今天這期（send_mail.js 也會擋），只寄給今天還沒收到的人，要輸入「補寄」
 async function dispatchMail(env, who, b) {
@@ -206,10 +179,8 @@ export async function onRequest({ request, env, params }) {
     if (path === 'me') return json({ ok: true, who, role: me.role, name: me.name || '', perms });
     if (path === 'team') return json(await app(env, { api: 'adminTeam', who }));
     if (path === 'overview') {
-      const pub = f => fetch(url.origin + f, { cf: { cacheTtl: 0 } }).then(r => r.ok ? r.json() : null).catch(() => null);
-      const [o, quota, latest, en] = await Promise.all([app(env, { api: 'adminOverview' }), lineQuota(env), pub('/latest.json'), pub('/en/latest.json')]);
-      return json({ ...maskOut(full ? '' : path, o), who, role: me.role, perms, lineQuota: quota, latest: latest ? { date: latest.date, subject: latest.subject, items: latest.items } : null,
-        en: en ? { date: en.date, subject: en.subject, regions: en.regions || [] } : null });
+      const [{ o, latest, en }, quota] = await Promise.all([overviewData(env, url.origin), lineQuota(env)]);
+      return json({ ...maskOut(full ? '' : path, o), who, role: me.role, perms, lineQuota: quota, latest, en });
     }
     if (path === 'subscribers') { const d = await app(env, { api: 'adminList' }); return json(full ? d : maskOut(path, d)); }
     if (path === 'subscriber') {

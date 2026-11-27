@@ -35,7 +35,7 @@ flowchart LR
 一打開先回答「今天正常嗎、接下來要做什麼」。分頁依序是：今天、每日紀錄、訂閱者、訂閱人數、讀者意見、主題熱度、管理者、運作方式（2026-11-23 使用者：「成長」「菜單」這種名詞很奇怪，要從使用者的角度命名；分頁的 id 還是 `growth`、`menu`，舊的書籤打得開）。
 
 **2026-11-23 改版兩次**：
-1. 使用者：每天看起來都不一樣、沒有嚴謹的邏輯，喜歡紀錄那種固定的表 → 參考 Airflow 的 Grid、GitHub Actions、Statuspage，改成「每天固定 8 項、同一套狀態」。〈今天〉和〈每日紀錄〉用同一份判斷（`site/admin/index.html` 的 `dayItems`、`judge`）。
+1. 使用者：每天看起來都不一樣、沒有嚴謹的邏輯，喜歡紀錄那種固定的表 → 參考 Airflow 的 Grid、GitHub Actions、Statuspage，改成「每天固定 8 項、同一套狀態」。〈今天〉和〈每日紀錄〉用同一份判斷（`dayItems`、`judge`；2026-11-27 起放在 `site/admin/rules.js`，值班助理也用同一份）。
 **2026-11-25 英文地區版**：英文分亞洲、歐洲、美洲三版，各自在當地早上前寫好；Telegram 英文頻道改在美洲那一波貼。所以「今天這期」從 2 項變 4 項（英文亞洲版、歐洲版、美洲版各一項，各有自己的時間），「貼到社群」多一項「TG 英文」，一共 10 項；「貼到社群」那一路最多 4 個方塊，「寄給讀者」3 個方塊時第 4 格空著，兩路對齊。2026-11-26 以前的日子：英文歐洲版、美洲版、TG 英文顯示「沒有紀錄」，單一英文版記在「英文亞洲版」那一格；TG 英文那時候算在「圖文」裡。
 英文讀者在訂閱者列表的語言欄多一行他收哪一版（＝他的寄送時段）。自動排程卡多「市場表換成當天數字」（markets.yml），失敗時「需要留意」會提醒。寄信時改寄其他英文版的通知用一般說法（「英文歐洲版還沒推上來，歐洲時段的英文讀者改收英文亞洲版」）。
 
@@ -300,6 +300,55 @@ flowchart LR
 
 卡片怎麼合併同一期、同一平台的多筆：貼成功過就顯示成功，之後重跑失敗（例如 09:30 備援時權杖剛好失效）只在下面註明「之後重跑失敗」；從來沒成功才顯示最後一次的失敗。寫不進去不影響發文。
 
+## 值班助理（2026-11-27）
+
+使用者：電腦不一定在身邊，要有助理定期檢查後台；發現異常能自己修的就修，不能修的跟我討論。通知用 Telegram 私訊。
+
+**怎麼運作**
+
+```
+Apps Script healthTick（每小時，準時）
+  → functions/health/tick.js：讀後台同一份資料、用同一套規則（site/admin/rules.js）判斷今天的每一項
+      全部正常 → 不出聲
+      失敗／部分成功：
+        能自己修 → 先寫後台紀錄（auto-fix）→ 觸發 GitHub Action → 私訊「🔧 自己處理了」
+                   40 分鐘後還沒好 → 交給 Claude
+        不能自己修 → 叫醒 Claude 的「值班助理」routine → 私訊「⚠️ 需要看一下」＋對話連結
+      恢復了 → 私訊「✅ 已恢復」
+  → Claude 值班助理（routine/assistant-prompt.txt）查原因、處理或提出修法
+      → 回報寫成 notes/assistant/日期-時間.txt 推上 main → health.yml 私訊使用者
+```
+
+**自己修的範圍**（已知、安全、重來也不會重複；每一項每天最多一次）
+
+| 狀況 | 怎麼修 | 為什麼安全 |
+|---|---|---|
+| 某個時段過了期限，還有讀者沒收到 | 觸發 `mail.yml` 補寄那個時段 | `send_mail.js` 只寄今天還沒收到的人；寄信 Action 還在跑就先不動 |
+| 社群圖文 Threads／Facebook／Instagram／TG 中文 失敗或過了期限沒有紀錄 | 觸發那個平台的手動發文（`threads.yml`、`facebook.yml`、`telegram.yml`） | 各工具會跳過今天已經貼過的 |
+| 中文短影音的工作失敗、一個平台都沒發出去 | 重跑失敗的工作 | 一個平台都還沒發，不會重複 |
+| 網站部署失敗（多半是 Cloudflare 暫時故障） | 從 main 重新部署（每天最多一次） | 部署本身可以重來 |
+
+其他的（中文版或英文地區版沒推上、英文短影音、TG 英文、文件檢查、市場資料、Threads 權杖、自己修了還是不行）都交給 Claude。
+
+**Claude 值班助理**（routine「值班助理（早上五分鐘）」`trig_01GEgQ6qALM1MsurYRZZUJKs`，沒有排程，只由上面叫醒）：照 [routine/assistant-prompt.txt](../routine/assistant-prompt.txt) 做。拿到的資料有每一項哪裡不對、試過什麼、失敗那次 Action 的最後幾十行紀錄。分三種處理：
+- 直接處理：今天的中文版或英文地區版沒推上 → 照 routine/prompt.txt 補寫推上；文件檢查只是文件和程式對不上 → 改文件
+- 先問：程式、設定、讀者看得到的改變 → 改好放在分支 `assistant/…`，不合併；使用者回到那個對話說「合併」才合併
+- 只有使用者能做：權杖、帳號、平台審核 → 寫清楚步驟
+
+使用者從私訊的「打開對話」連結（或 Claude App → Code）進到那次的對話，就能直接和它討論。
+
+**私訊**：台北晚上 11 點到早上 7 點一律靜音（照送、不響）；每天早上 7 點後第一次檢查送一則靜音的「☀️ 昨天：全部成功」，也證明助理還在跑。連續 3 次讀不到後台資料會私訊。
+
+**記憶**：哪些問題通知過、修過，存在 Apps Script 的指令碼屬性 `health_state`（tick.js 回傳、healthTick 存回；只留昨天以後）。指令碼屬性 `HEALTH=off` 可以暫停。
+
+**設定（一次）**
+1. 在 Telegram 打開 bot（和頻道同一個）按「開始」→ GitHub Actions → health → Run workflow `chat-id`，紀錄裡印出使用者的 chat id → 設成 repo secret `TELEGRAM_OWNER_CHAT`
+2. claude.ai/code/routines → 值班助理 → 加一個 API 觸發 → Generate token → 設成 repo secret `CLAUDE_ASSISTANT_TOKEN`（沒設的話只私訊、不叫 Claude）
+3. 重新部署網站（site.yml 把兩個 secret 寫進 Cloudflare Pages）、部署 Apps Script（建立 healthTick 觸發器）
+4. 確認：`{ key, test: "dm" }` 送到 `/health/tick` 收到測試私訊；`{ key, dry: true }` 看判斷結果
+
+**改規則**：判斷在 `site/admin/rules.js`（後台和助理共用，改一次兩邊一起變）；自己修的範圍在 `functions/health/tick.js` 的 `planFix`；Claude 的做法在 `routine/assistant-prompt.txt`。改完跑 `node tool/test_health.mjs`。
+
 ## 疑難排解
 
 | 狀況 | 原因 | 解法 |
@@ -322,4 +371,5 @@ flowchart LR
 ## 本機測試
 
 - `node tool/test_code_gs.js`：Code.gs 的 LINE 流程和後台 v2（回饋、菜單快照一天一筆、寄信紀錄、沒帶 key 一律拒絕）。
+- `node tool/test_health.mjs`：值班助理的 11 個情境（假的 Apps Script、GitHub、Telegram、Claude）。
 - 後台 v2 上線前也用真的 RSA 簽章在本機跑過 Pages Function：沒登入、偽造簽章、別人的 Email、別的 AUD、過期、沒設定，六個 GET 和寄信 POST 全部 403；補寄沒輸入「補寄」、期數不是今天、沒帶 X-Admin 都被拒絕；後台紀錄寫不進去時不會觸發 GitHub。

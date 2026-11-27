@@ -1,0 +1,259 @@
+// 值班助理：https://fiveminute.today/health/tick（Cloudflare Pages Function）
+// 使用者 2026-11-27：電腦不一定在身邊，要有助理定期檢查後台；發現異常能自己修的就修，不能修的跟我討論（Telegram 私訊）。
+//
+// 誰呼叫：Apps Script 的 healthTick（每小時一次，帶 SEND_API_KEY 和上次的 state；這裡回傳新的 state，Apps Script 存回指令碼屬性）。
+// 判斷標準：和後台「今天」「每日紀錄」同一套（site/admin/rules.js 的 dayItems／judge），讀同一份資料（lib/admin_data.mjs）。
+// 發現「失敗」或「部分成功」時：
+//   1. 自己修（已知、安全、重來也不會重複的）：每一項每天最多一次，先寫後台紀錄（auto-fix），寫不進去就不修
+//      - 寄信：過了期限還有讀者沒收到 → 觸發 mail.yml 補寄那個時段（send_mail.js 只寄今天還沒收到的人）
+//      - 社群圖文：Threads／Facebook／Instagram／TG 中文 失敗或過了期限沒有紀錄 → 重發那個平台（各工具會跳過今天已貼過的）
+//      - 中文短影音：影片工作失敗、一個平台都沒發出去 → 重跑失敗的工作
+//      - 網站部署失敗（多半是 Cloudflare 暫時故障）→ 從 main 重新部署（每天最多一次）
+//   2. 其他的、或自己修了 40 分鐘後還是不行 → 叫醒 Claude 的「值班助理」routine（routine/assistant-prompt.txt）查原因，
+//      Telegram 私訊使用者，附上對話連結（在 Claude App 打開就能和它討論）
+//   3. 恢復了 → 私訊「已恢復」。每天台北 07:00 後第一次檢查，靜音私訊昨天的總結（順便證明助理還活著）
+// 全部正常就不出聲。見 docs/admin.md〈值班助理〉。
+//
+// 需要的 Pages secrets（site.yml 從 GitHub secrets 寫入）：SEND_API_KEY、MAIL_DISPATCH_TOKEN、TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT、
+//   CLAUDE_ASSISTANT_TOKEN（routine 的 API 權杖；沒設就只私訊、不叫 Claude）
+// 本機／手動：{ key, dry: true } 只回傳判斷結果和「會做什麼」，不修、不私訊、不叫 Claude；{ key, test: 'dm' } 送一則測試私訊
+import rules from '../../site/admin/rules.js';
+import { app, gh, jobRuns, overviewData } from '../../lib/admin_data.mjs';
+
+const { dayItems, judge, hm, SOCIAL } = rules;
+const ROUTINE = 'trig_01GEgQ6qALM1MsurYRZZUJKs';  // Claude 的「值班助理」routine（claude.ai/code/routines）
+const ADMIN_URL = 'https://fiveminute.today/admin/';
+const H = 3600e3, RETRY_AFTER = 40 * 60e3;
+const json = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json' } });
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const prevDay = d => new Date(Date.parse(d + 'T12:00:00Z') - 24 * H).toISOString().slice(0, 10);
+const md = d => +d.slice(5, 7) + '/' + +d.slice(8, 10);
+const tpHour = now => new Date(now + 8 * H).getUTCHours();
+
+// 社群圖文各平台怎麼重發（.github/workflows 的手動執行；工具本身會跳過今天已貼過的）
+const REPOST = {
+  threads: ['threads.yml', { action: 'post' }],
+  facebook: ['facebook.yml', { action: 'post' }],
+  instagram: ['facebook.yml', { action: 'ig-post' }],
+  'telegram-zh': ['telegram.yml', { lang: 'zh' }],
+};
+const platKey = label => (SOCIAL.find(p => p[1] === label) || [])[0];
+const late = (x, now) => now >= x.deadline;
+
+// ===== 讀資料 =====
+async function load(env, origin) {
+  const pub = f => fetch(origin + f, { cf: { cacheTtl: 0 } }).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] }));
+  const [{ o, latest, en }, jobs, zh, ena] = await Promise.all([overviewData(env, origin), jobRuns(env), pub('/archive.json'), pub('/en/archive.json')]);
+  if (!o || !o.ok) throw new Error('Apps Script 沒回應（' + ((o && (o.error || o.msg)) || '讀不到總覽') + '）');
+  const ARCH = { zh: new Set((zh.items || []).map(x => x.date)), en: new Set((ena.items || []).map(x => x.date)), enR: new Map((ena.items || []).map(x => [x.date, x.regions || []])) };
+  return { OV: { ...o, latest, en }, JOBS: jobs, ARCH };
+}
+
+// 一項現在哪裡不對（給人看的一句話）
+function what(x, s, now) {
+  const T = x.targets || [], ok = T.filter(t => t.s === 'ok').length;
+  const bad = T.filter(t => t.s === 'fail' || (t.s === 'miss' && late(x, now)));
+  if (x.kind === 'mail') {
+    if (x.readers) return (x.readers[1] - x.readers[0]) + ' 位過了 ' + hm(x.deadline) + ' 還沒收到' + (x.errT && x.errT.length ? '（' + x.errT.length + ' 位寄送出錯）' : '');
+    return '過了 ' + hm(x.deadline) + ' 還沒有寄送紀錄';
+  }
+  if (x.kind === 'plat') return (x.why ? x.why + '・' : '') + (bad.length ? bad.map(t => t.label + (t.s === 'fail' ? ' 失敗' + (t.note ? '（' + String(t.note).slice(0, 80) + '）' : '') : ' 沒有紀錄')).join('、') : '') || '工作失敗';
+  return s === 'fail' ? '過了 ' + hm(x.deadline) + ' 還沒推上' : ok + '／' + T.length;
+}
+
+// ===== 能自己修的：回傳要做的事（或 null）=====
+function planFix(x, c, now, today) {
+  const jobs = (c.JOBS && c.JOBS.jobs) || {};
+  const running = wf => Array.isArray(jobs[wf]) && jobs[wf].some(r => r.status !== 'completed');
+  if (x.kind === 'mail' && x.date === today && late(x, now) && !x.waiting) {
+    const w = c.OV.waves && c.OV.waves[x.key];
+    const left = w ? w.active - w.sent : 0;
+    if (!left || running('mail.yml')) return null;
+    return { label: '補寄給這 ' + left + ' 位（今天收過的人不會重複收到）', acts: [{ wf: 'mail.yml', inputs: x.key === 'asia' ? { mode: 'live' } : { mode: 'live', wave: x.key } }] };
+  }
+  if (x.key === 'social' && x.date === today) {
+    const ps = (x.targets || []).filter(t => t.s === 'fail' || (t.s === 'miss' && late(x, now))).map(t => platKey(t.label)).filter(k => REPOST[k]);
+    if (!ps.length) return null;
+    return { label: ps.map(k => SOCIAL.find(p => p[0] === k)[1]).join('、') + ' 重發一次（已貼過的會自動跳過）',
+      acts: ps.map(k => ({ wf: REPOST[k][0], inputs: { ...REPOST[k][1], issue: 'issues/' + x.date } })) };
+  }
+  if (x.key === 'short' && x.jobFail && x.run && x.run.id && !(x.targets || []).some(t => t.s === 'ok')) {
+    return { label: '中文短影音的工作重跑一次', acts: [{ rerun: x.run.id }] };
+  }
+  return null;
+}
+
+async function doActs(env, acts) {
+  for (const a of acts) {
+    const r = a.rerun ? await gh(env, '/actions/runs/' + a.rerun + '/rerun-failed-jobs', { method: 'POST' })
+      : await gh(env, '/actions/workflows/' + a.wf + '/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: a.inputs || {} }) });
+    if (r.status !== 201 && r.status !== 204) throw new Error('GitHub 拒絕了（' + r.status + '）');
+  }
+}
+
+// 失敗的 Action：最後幾十行紀錄（給 Claude 查原因，它在 routine 裡讀不到 Actions 的紀錄）
+async function logTail(env, runId) {
+  try {
+    const j = await gh(env, '/actions/runs/' + runId + '/jobs').then(r => r.json());
+    const job = (j.jobs || []).find(x => x.conclusion === 'failure') || (j.jobs || [])[0];
+    if (!job) return '';
+    const t = await gh(env, '/actions/jobs/' + job.id + '/logs').then(r => r.ok ? r.text() : '');
+    return t.split('\n').map(l => l.replace(/^\S+Z /, '')).filter(Boolean).slice(-40).join('\n').slice(-3500);
+  } catch (e) { return ''; }
+}
+
+// 台北晚上 11 點到早上 7 點一律靜音（美洲那一波的問題常在半夜，訊息照送、不響）
+async function tg(env, text, silent) {
+  const h = tpHour(Date.now()), quiet = h >= 23 || h < 7;
+  const r = await fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/sendMessage', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: env.TELEGRAM_OWNER_CHAT, text, parse_mode: 'HTML', disable_web_page_preview: true, disable_notification: !!silent || quiet }),
+  });
+  if (!r.ok) throw new Error('Telegram ' + r.status + ' ' + (await r.text()).slice(0, 200));
+}
+
+// 叫醒 Claude 的值班助理：回傳對話網址（或錯誤）
+async function wakeClaude(env, payload) {
+  if (!env.CLAUDE_ASSISTANT_TOKEN || /PLACEHOLDER/.test(ROUTINE)) return { error: '還沒設定 Claude 值班助理的權杖' };
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/claude_code/routines/' + ROUTINE + '/fire', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + env.CLAUDE_ASSISTANT_TOKEN, 'anthropic-version': '2023-06-01', 'anthropic-beta': 'experimental-cc-routine-2026-04-01', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: JSON.stringify(payload, null, 1).slice(0, 60000) }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return { error: 'Claude ' + r.status + (j.error && j.error.message ? ' ' + j.error.message : '') };
+    return { url: j.claude_code_session_url };
+  } catch (e) { return { error: 'Claude 連不上' }; }
+}
+
+// ===== 主流程 =====
+export async function run(env, origin, state, opt) {
+  const now = opt.now || Date.now(), dry = !!opt.dry;
+  const st = { items: {}, days: {}, err: 0, ...(state && typeof state === 'object' ? state : {}) };
+  const out = { fixed: [], escalated: [], recovered: [], messages: [], problems: [] };
+  const say = (text, silent) => out.messages.push({ text, silent: !!silent });
+
+  let c;
+  try { c = await load(env, origin); } catch (e) {
+    st.err = (st.err || 0) + 1;
+    if (st.err === 3) say('⚠️ 值班助理連續 3 次讀不到後台資料：' + esc(e.message) + '\n後台 👉 ' + ADMIN_URL);
+    return { st, out, error: e.message };
+  }
+  st.err = 0;
+  const today = c.OV.today, yest = prevDay(today);
+  // 今天的每一項，加上昨天期限在 12 小時內的（英文短影音的期限是台北隔天 01:00）
+  const items = dayItems(yest, now, c).filter(x => x.deadline > now - 12 * H).concat(dayItems(today, now, c));
+  const escal = [];
+
+  for (const x of items) {
+    const s = judge(x, now), k = x.date + ':' + x.key, prev = st.items[k];
+    const bad = s === 'fail' || s === 'partial';
+    if (!bad) {
+      if (prev && !prev.ok && (s === 'ok' || s === 'na')) { prev.ok = now; out.recovered.push(k); say('✅ 已恢復：' + esc(x.label) + (x.date !== today ? '（' + md(x.date) + '）' : '')); }
+      continue;
+    }
+    const line = esc(x.label) + (x.date !== today ? '（' + md(x.date) + '）' : '') + '：' + esc(what(x, s, now));
+    out.problems.push({ key: k, state: s, line });
+    if (prev && !prev.ok) {
+      // 修過了還沒好 → 交給 Claude
+      if (prev.fix && !prev.esc && now - prev.fix >= RETRY_AFTER) { prev.esc = now; escal.push({ x, s, line, tried: prev.fixLabel }); }
+      continue;
+    }
+    const fix = prev && prev.fix ? null : planFix(x, c, now, today);  // 同一項一天只自己修一次
+    const rec = st.items[k] = prev && prev.fix ? { at: now, fix: prev.fix, fixLabel: prev.fixLabel } : { at: now };
+    if (fix) {
+      if (!dry) {
+        const log = await app(env, { api: 'adminLog', who: '值班助理', act: 'auto-fix', note: x.date + ' ' + x.label + '：' + fix.label }).catch(() => null);
+        if (!log || !log.ok) { rec.esc = now; escal.push({ x, s, line, tried: '（後台紀錄寫不進去，沒有自己修）' }); continue; }
+        try { await doActs(env, fix.acts); } catch (e) { rec.esc = now; escal.push({ x, s, line, tried: fix.label + ' → ' + e.message }); continue; }
+      }
+      rec.fix = now; rec.fixLabel = fix.label;
+      out.fixed.push({ key: k, fix: fix.label, acts: fix.acts });
+      say('🔧 自己處理了\n• ' + line + '\n→ ' + esc(fix.label) + '\n約 40 分鐘後確認，沒好會再告訴你');
+    } else { rec.esc = now; escal.push({ x, s, line }); }
+  }
+
+  // 其他自動工作（不在上面 10 項裡的）：最近一次失敗
+  const jobs = (c.JOBS && c.JOBS.jobs) || {};
+  for (const wf of ['site.yml', 'docs.yml', 'markets.yml', 'data.yml', 'threads.yml', 'reach.yml']) {
+    const l = Array.isArray(jobs[wf]) ? jobs[wf] : [];
+    const r = l[0];
+    if (!r || r.status !== 'completed' || ['success', 'skipped', 'cancelled'].includes(r.conclusion) || Date.parse(r.created) < now - 24 * H) continue;
+    const k = 'job:' + wf + ':' + r.id;
+    if (st.items[k]) continue;
+    const rec = st.items[k] = { at: now, day: today };
+    const line = esc(wf) + ' 失敗（' + esc(r.title || '') + '）';
+    out.problems.push({ key: k, state: 'fail', line });
+    const siteDay = 'site:' + today;
+    if (wf === 'site.yml' && !st.days[siteDay]) {
+      if (!dry) {
+        const log = await app(env, { api: 'adminLog', who: '值班助理', act: 'auto-fix', note: '網站部署失敗，從 main 重新部署' }).catch(() => null);
+        try { if (!log || !log.ok) throw new Error('後台紀錄寫不進去'); await doActs(env, [{ wf: 'site.yml' }]); }
+        catch (e) { rec.esc = now; escal.push({ job: wf, run: r, line, tried: '重新部署 → ' + e.message }); continue; }
+      }
+      st.days[siteDay] = now; rec.fix = now;
+      out.fixed.push({ key: k, fix: '重新部署網站' });
+      say('🔧 自己處理了\n• 網站部署失敗（多半是 Cloudflare 暫時故障）\n→ 從 main 重新部署一次');
+      continue;
+    }
+    rec.esc = now; escal.push({ job: wf, run: r, line });
+  }
+
+  // 交給 Claude：一次叫一個，所有問題一起給
+  if (escal.length) {
+    const lines = escal.map(e => '• ' + e.line + (e.tried ? '\n  （試過：' + esc(e.tried) + '）' : ''));
+    let woke = { error: 'dry run' };
+    if (!dry) {
+      const problems = await Promise.all(escal.map(async e => {
+        const x = e.x || {}, runInfo = x.run || e.run;
+        return { item: e.job || x.key, label: e.job || x.label, date: x.date || today, state: e.s || 'fail', summary: e.line.replace(/<[^>]+>/g, ''),
+          window: x.start ? hm(x.start) + '–' + hm(x.deadline) + '（台北）' : '', targets: (x.targets || []).filter(t => t.s !== 'ok'), why: x.why || '',
+          tried: e.tried || '', run: runInfo ? { url: runInfo.url, title: runInfo.title, conclusion: runInfo.conclusion } : null,
+          log: runInfo && runInfo.id && runInfo.conclusion && runInfo.conclusion !== 'success' ? await logTail(env, runInfo.id) : '' };
+      }));
+      woke = await wakeClaude(env, { now: new Date(now).toISOString(), today, admin: ADMIN_URL, problems,
+        runErrors: (c.OV.runs || []).filter(r => r.date === today && r.errors).map(r => ({ mode: r.mode, errors: String(r.errors).slice(0, 1500) })) });
+    }
+    out.escalated = escal.map(e => (e.x ? e.x.date + ':' + e.x.key : 'job:' + e.job));
+    say('⚠️ 需要看一下\n' + lines.join('\n') + '\n\n' + (woke.url
+      ? '助理正在查原因，查完會在這裡回報\n想直接跟它討論 👉 <a href="' + esc(woke.url) + '">打開對話</a>'
+      : '（沒叫醒 Claude 助理：' + esc(woke.error) + '）') + '\n後台 👉 ' + ADMIN_URL);
+  }
+
+  // 每天早上一則昨天的總結（靜音）：也讓你知道助理還在
+  if (tpHour(now) >= 7 && st.sum !== yest) {
+    st.sum = yest;
+    const ys = dayItems(yest, now, c).map(x => ({ x, s: judge(x, now) }));
+    const badY = ys.filter(y => y.s === 'fail' || y.s === 'partial');
+    const fixedY = Object.keys(st.items).filter(k => k.indexOf(yest + ':') === 0 && st.items[k].fix).length;
+    say('☀️ 昨天 ' + md(yest) + '：' + (badY.length ? badY.length + ' 項沒有完全成功（' + badY.map(y => esc(y.x.node)).join('、') + '）' : '全部成功')
+      + (fixedY ? '・助理自己處理了 ' + fixedY + ' 件' : ''), true);
+  }
+
+  // 只留昨天以後的紀錄（Apps Script 指令碼屬性一個值最多 9KB）
+  Object.keys(st.items).forEach(k => { const d = k.slice(0, 10), it = st.items[k]; if ((/^\d{4}/.test(d) ? d : it.day || '') < yest) delete st.items[k]; });
+  Object.keys(st.days).forEach(k => { if (k.slice(-10) < yest) delete st.days[k]; });
+  return { st, out };
+}
+
+export async function onRequestPost({ request, env }) {
+  let b = {};
+  try { b = await request.json(); } catch (e) { return json({ ok: false, error: 'bad json' }, 400); }
+  if (!env.SEND_API_KEY || b.key !== env.SEND_API_KEY) return json({ ok: false, error: 'unauthorized' }, 401);
+  const tgReady = !!(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_OWNER_CHAT);
+  if (b.test === 'dm') {
+    if (!tgReady) return json({ ok: false, error: 'no TELEGRAM_OWNER_CHAT' }, 500);
+    await tg(env, '👋 值班助理已接上。之後有異常會在這裡通知你，全部正常就不打擾。\n後台 👉 ' + ADMIN_URL);
+    return json({ ok: true });
+  }
+  if (!b.dry && !tgReady) return json({ ok: false, error: 'no TELEGRAM_OWNER_CHAT（沒辦法通知，就不自己動手）' }, 500);
+  const { st, out, error } = await run(env, new URL(request.url).origin, b.state, { dry: !!b.dry });
+  const sent = [];
+  if (!b.dry) for (const m of out.messages) { try { await tg(env, m.text, m.silent); sent.push(true); } catch (e) { sent.push(e.message); } }
+  return json({ ok: !error, error, state: st, ...out, sent });
+}
+
+export async function onRequestGet() {
+  return new Response('health tick', { status: 200 });
+}

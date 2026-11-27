@@ -1,0 +1,46 @@
+# 值班助理的 Telegram 私訊（使用者 2026-11-27）。見 docs/admin.md〈值班助理〉。
+# - Claude 的值班助理 routine 查完異常，把回報推到 notes/assistant/*.txt → 這裡把內容私訊給使用者（TELEGRAM_OWNER_CHAT）
+# - 手動執行：chat-id＝列出最近私訊過 bot 的人（第一次設定時找使用者的 chat id）；test＝送一則測試私訊
+# 需要 repo secrets：TELEGRAM_BOT_TOKEN（和頻道同一個 bot）、TELEGRAM_OWNER_CHAT（chat-id 找到的數字）
+# 每小時的檢查本身不在這裡：在 functions/health/tick.js（Apps Script 的 healthTick 準時呼叫；GitHub 的排程常晚 3 小時）
+name: health
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - notes/assistant/**
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'chat-id＝列出最近私訊過 bot 的人；test＝送一則測試私訊給 TELEGRAM_OWNER_CHAT'
+        type: choice
+        options: [chat-id, test]
+        default: chat-id
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
+          ACTION: ${{ github.event_name == 'workflow_dispatch' && inputs.action || 'forward' }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          files=""
+          if [ "$ACTION" = "forward" ]; then
+            if git cat-file -e "$BEFORE" 2>/dev/null; then files=$(git diff --name-only --diff-filter=AM "$BEFORE" HEAD -- notes/assistant); else files=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- notes/assistant); fi
+          fi
+          FILES="$files" node tool/health_notify.js

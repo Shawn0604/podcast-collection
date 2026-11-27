@@ -21,6 +21,7 @@
 | [short_video.py](short_video.py) | [short.yml](../.github/workflows/short.yml) | 每日短影音：讀 `issues/DATE/short.json`（英文版 `issues/DATE/en/short.json`，Kokoro 語音、輸出 `DATE-en.mp4`），Gemini 語音（每場整段念）＋Chrome 截圖每一句的畫面＋FFmpeg 合成 9:16 MP4 與 SRT。七種版型（hook、chart、bignumber、cards、chain、takeaway、cta），內容全來自 short.json。旁白快取在輸出資料夾的 work/。本機預覽 `TTS_ENGINE=edge`（只能自己聽）。見 [docs/shorts.md](../docs/shorts.md) |
 | [short_post.js](short_post.js) | [short.yml](../.github/workflows/short.yml) | 短影音發文：等 `fiveminute-shorts.pages.dev/DATE.mp4` 上線後貼到 Threads（影片）、Facebook（影片）、Instagram（Reels）、Telegram 中文頻道；開頭「早上五分鐘｜短影音｜M/D」用來判斷貼過沒。英文版（`issues/DATE/en`）貼 `DATE-en.mp4` 到同一組帳號和 Telegram 英文頻道，開頭「FiveMinute Daily | Short | Nov 23 (Mon)」。沿用每天圖片貼文的權杖。Facebook、Threads 的說明文字連到短影音落地頁 `/v/DATE/`（還沒上線就連當期），Facebook 影片下面再自動留言同一個連結（要 `pages_manage_engagement`，失敗只記備註）。`preview` 只印出貼文與留言 |
 | [telegram.js](telegram.js) | send_mail.js、[telegram.yml](../.github/workflows/telegram.yml) | 把一期貼到 Telegram 頻道並置頂（中文、英文各一個頻道）；同一天已經貼過就跳過。見 [docs/telegram.md](../docs/telegram.md) |
+| [health_notify.js](health_notify.js) | [health.yml](../.github/workflows/health.yml) | 值班助理的 Telegram 私訊：把 Claude 值班助理推上來的回報（`notes/assistant/*.txt`）私訊給使用者；`ACTION=chat-id` 找使用者的 chat id、`ACTION=test` 送測試私訊。見 [docs/admin.md](../docs/admin.md)〈值班助理〉 |
 | [../lib/line_card.mjs](../lib/line_card.mjs) | send_mail.js、LINE webhook | LINE 卡片版面（3 件事＋你追的更新數＋看我的全文＋下載 PDF） |
 | [line_richmenu.py](line_richmenu.py) | [line-richmenu.yml](../.github/workflows/line-richmenu.yml) | 畫 LINE 圖文選單（2500×1686），同時輸出每格的位置 `richmenu.json` |
 | [line_richmenu.js](line_richmenu.js) | line-richmenu.yml | 上傳圖文選單到 LINE、設成預設、刪掉舊的；每格按下去做什麼寫在 `ACTIONS`。見 [docs/line.md](../docs/line.md) |
@@ -98,6 +99,7 @@
 | 程式 | 做什麼 |
 |---|---|
 | [test_code_gs.js](test_code_gs.js) | `node tool/test_code_gs.js`：用假的試算表載入 `apps-script/Code.gs`，驗證 LINE 訂閱、綁定、取消、設定頁等流程，不碰真的資料（試算表現在 12 欄，含 `line_name`、`line_pic`） |
+| [test_health.mjs](test_health.mjs) | `node tool/test_health.mjs`：值班助理（`functions/health/tick.js`）的情境測試，假的 Apps Script、GitHub、Telegram、Claude，不連網路：全部正常不出聲、補寄→沒好交給 Claude→恢復、社群各平台重發、英文版沒推上、網站部署重來一次、短影音重跑、寄信還在跑不補寄、dry、每天的總結、讀不到資料、記憶不會一直長大 |
 
 ## 舊版（v1–v6 的 PDF 報告，保留給舊期）
 

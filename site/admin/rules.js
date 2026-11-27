@@ -1,0 +1,128 @@
+// 後台「今天」「每日紀錄」和值班助理共用的判斷規則（使用者 2026-11-27：值班助理要用跟後台一模一樣的標準）。
+// 後台頁面用 <script src="/admin/rules.js"> 載入（這裡的 const、function 成為頁面的全域名稱）；
+// functions/health/tick.js 用 import 載入（最後一段 module.exports）。改這裡＝兩邊一起改，見 docs/admin.md〈值班助理〉。
+// 只放「算狀態」需要的東西：資料進來、狀態出去，不碰畫面。
+// 社群發文（資料：Apps Script「社群紀錄」，tool/social_log.js 寫入；見 docs/admin.md）
+const SOCIAL = [
+  ['telegram-zh', 'TG 中文', 'https://t.me/fiveminute_daily_zh'],
+  ['telegram-en', 'TG 英文', 'https://t.me/fiveminute_daily'],
+  ['threads', 'Threads', 'https://www.threads.com/@fiveminute.brief'],
+  ['facebook', 'Facebook', 'https://www.facebook.com/profile.php?id=61596278114949'],
+  ['instagram', 'Instagram', 'https://www.instagram.com/fiveminute.brief/'],
+];
+// 短影音（tool/short_post.js 寫入同一張「社群紀錄」）
+const SHORT = [['threads-video', 'Threads'], ['facebook-video', 'Facebook'], ['instagram-reels', 'IG Reels'], ['telegram-zh-video', 'TG 中文']];
+// 英文短影音（同一組帳號，Telegram 是英文頻道；紐約早上 8 點由 Apps Script 觸發發文）
+const SHORT_EN = [['threads-video-en', 'Threads'], ['facebook-video-en', 'Facebook'], ['instagram-reels-en', 'IG Reels'], ['telegram-en-video', 'TG 英文']];
+const SHORT_EN_TZ = 'America/New_York', SHORT_EN_HOUR = 8;
+// short.yml 的執行標題：英文版有 /en（手動、定時）或結尾是 en（routine 的 commit「short 日期 en」）
+const isEnRun = x => /(\/en\b|\ben$)/m.test(String(x.title || ''));  // m：commit 訊息有好幾行時，看每一行的結尾
+const tpDate = iso => new Date(Date.parse(iso) + 8 * 3600e3).toISOString().slice(0, 10);
+const tpTime = iso => new Date(iso).toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false });
+const TPE = 'Asia/Taipei', LDN = 'Europe/London', NYC = 'America/New_York';
+// 英文地區版（2026-11-26 起，使用者 2026-11-25）：亞洲版 08:40–09:30、歐洲版 15:00–16:00、美洲版 18:00–20:00 寫好（台北）
+const EN_REGIONAL_FROM = '2026-11-26';
+// 某個時區在 date 這一天的 hh:mm，換成時間戳（毫秒）
+function tzAt(date, hh, mm, tz) {
+  const g = Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10), hh, mm || 0);
+  const p = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+    .formatToParts(new Date(g)).reduce((o, x) => (o[x.type] = x.value, o), {});
+  return g - (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - g);
+}
+const hm = ms => tpTime(new Date(ms).toISOString());
+// 寄送紀錄裡和「某位讀者」有關的錯誤（send_mail.js 寫成「信箱：原因」或「line:…：原因」）；其他的（貼文、三件事格式）歸到提醒
+const readerErr = e => /^(\S+@\S+|line:\S+)( 的 LINE 通知)?：/.test(e);
+function waveRuns(runs, date, mode) {
+  const rs = runs.filter(r => r.date === date && r.mode === mode);
+  const errs = rs.flatMap(r => String(r.errors || '').split('\n').filter(Boolean));
+  const sum = k => rs.reduce((n, r) => n + (Number(r[k]) || 0), 0);
+  return { n: rs.length, sent: sum('sent'), line: sum('line'), readerErrs: errs.filter(readerErr), otherErrs: errs.filter(e => !readerErr(e)) };
+}
+
+// 一天的 10 個項目（順序固定：今天這期 4 項、寄給讀者 3 項、貼到社群 4 項；2026-11-26 起英文分三個地區版、Telegram 英文頻道改在美洲那一波貼）。now 之前的期限都已經過了，所以「紀錄」看過去的日子也是同一套判斷
+function dayItems(date, now, c) {
+  c = c || { OV, JOBS, ARCH };  // 後台頁面用頁面上的資料；值班助理（functions/health/tick.js）自己帶
+  const o = c.OV, J = c.JOBS, A = c.ARCH, isToday = date === o.today;
+  const zhOut = isToday ? !!(o.latest && o.latest.date === date) : A.zh.has(date);
+  const enOut = isToday ? !!(o.en && o.en.date === date) : A.en.has(date);
+  const enRegs = !enOut ? [] : isToday ? (o.en.regions || []) : (A.enR.get(date) || []);
+  const regional = date >= EN_REGIONAL_FROM;
+  const sd = ((o.social && o.social.days) || []).find(d => d.date === date), P = sd ? sd.p : {};
+  const runs = isToday && J && J.jobs && Array.isArray(J.jobs['short.yml']) ? J.jobs['short.yml'].filter(x => tpDate(x.created) === date) : [];
+  const T = (h, m) => tzAt(date, h, m, TPE);
+  const plat = list => list.map(([k, label, url]) => {
+    const x = P[k];
+    return { label, url, s: !x ? 'miss' : x.status === 'failed' ? 'fail' : 'ok',
+      note: !x ? '' : x.status === 'failed' ? x.note : (x.status === 'text' ? '改發純文字・' : '') + '已貼 ' + x.time + (x.note && x.status !== 'text' ? '・' + x.note : '') };
+  });
+  // 英文地區版的一項：推上了沒有（今天看 /en/latest.json、過去看 /en/archive.json 的 regions）
+  const enReg = (r, node, start, deadline, local) => ({ key: 'en-' + r, node, label: node, group: 'content', date, start, deadline, since: EN_REGIONAL_FROM, local,
+    targets: [{ label: node, s: enRegs.includes(r) ? 'ok' : 'miss' }], link: enRegs.includes(r) ? ['/en/issues/' + date + '/' + r + '/?r=1', '看這一版'] : null });
+  // 寄信：今天看每位讀者（waves），過去的日子看寄送紀錄。今天寄出後才訂閱的人（late）不算在內：確認時的歡迎信已附最新一期
+  const mail = (key, node, wave, mode, tz, local, h0, h1, m1) => {
+    const r = waveRuns(o.runs, date, mode);
+    const x = { key, node, label: '寄給' + node + '讀者', group: 'mail', kind: 'mail', date, start: tzAt(date, h0, 0, tz), deadline: tzAt(date, h1, m1 || 0, tz), waiting: !zhOut, run: r, local };
+    const errT = r.readerErrs.map(e => ({ label: e.split('：')[0], s: 'fail', note: e }));
+    if (isToday && o.waves && o.waves[wave]) {
+      const w = o.waves[wave], late = w.late || 0;
+      const lateNote = late ? late + ' 位在寄出後才訂閱：確認時的歡迎信已附最新一期，明天起照常收到' : '';
+      if (!w.active) return { ...x, na: true, short: late ? '今天沒有要寄的讀者' : '這個時段沒有讀者', why: late ? '寄出時這個時段沒有讀者・' + lateNote : '這個時段沒有讀者', lateNote };
+      const un = (w.unsent || []).map(u => ({ label: u.name, id: u.id, s: 'miss' }));
+      while (un.length < w.active - w.sent) un.push({ label: '（其他讀者）', s: 'miss' });
+      return { ...x, targets: Array.from({ length: w.sent }, () => ({ s: 'ok' })).concat(un), readers: [w.sent, w.active], errT, lateNote };
+    }
+    if (!r.n) return wave === 'asia' ? { ...x, targets: [{ label: '寄信', s: 'miss' }] } : { ...x, none: true, short: '沒有寄送紀錄', why: '沒有寄送紀錄（那天這個時段可能沒有讀者）' };
+    return { ...x, targets: [{ label: 'Email ' + r.sent + ' 封・LINE ' + r.line + ' 則', s: r.sent + r.line ? 'ok' : 'miss' }].concat(errT) };
+  };
+  const zhRun = runs.filter(x => !isEnRun(x)), zr = zhRun.find(x => x.event === 'push') || zhRun[0];
+  const enRun = runs.filter(isEnRun), eb = enRun.find(x => x.event === 'push'), ep = enRun.find(x => x.event === 'workflow_dispatch');
+  const failed = r => r && r.status === 'completed' && r.conclusion !== 'success';
+  return [
+    { key: 'zh', node: '中文版', label: '中文版', group: 'content', date, start: T(8, 0), deadline: T(9, 0),
+      targets: [{ label: '中文版', s: zhOut ? 'ok' : 'miss', note: zhOut && isToday ? (o.latest.subject || '') + '・' + o.latest.items + ' 則' : '' }],
+      link: zhOut ? ['/issues/' + date + '/', '看這期'] : null },
+    // 英文：亞洲版跟著中文版寫；歐洲版在倫敦早上 8 點寄之前、美洲版在紐約早上 7 點寄之前寫好（各給一小時，夏令時間自動換算）。
+    // 2026-11-26 以前是單一英文版（翻譯），記在「英文亞洲版」那一格
+    regional ? enReg('asia', '英文亞洲版', T(8, 40), T(9, 30), '跟著中文版寫，寫好就寄給亞洲讀者')
+      : { key: 'en', node: '英文亞洲版', label: '英文版（11/26 前是單一翻譯版）', group: 'content', date, start: T(8, 40), deadline: T(9, 30), waiting: !zhOut,
+        targets: [{ label: '英文版', s: enOut ? 'ok' : 'miss', note: enOut && isToday ? o.en.subject || '' : '' }],
+        link: enOut ? ['/en/issues/' + date + '/', '看這期'] : null },
+    enReg('europe', '英文歐洲版', tzAt(date, 7, 0, LDN), tzAt(date, 8, 0, LDN), '倫敦早上 8 點寄出前寫好'),
+    enReg('americas', '英文美洲版', tzAt(date, 5, 0, NYC), tzAt(date, 7, 0, NYC), '紐約早上 7 點寄出前寫好'),
+    mail('asia', '亞洲', 'asia', 'live', TPE, '台北早上，出刊就寄', 8, 9, 45),
+    mail('europe', '歐洲', 'europe', 'live-europe', LDN, '倫敦早上 8–10 點', 8, 10),
+    mail('americas', '美洲', 'americas', 'live-americas', NYC, '紐約早上 7–10 點', 7, 10),
+    { key: 'social', node: '圖文', label: '社群圖文', group: 'social', kind: 'plat', date, start: T(8, 0), deadline: T(10, 0), since: '2026-11-18', waiting: !zhOut, targets: plat(regional ? SOCIAL.filter(p => p[0] !== 'telegram-en') : SOCIAL) },
+    { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: T(10, 30), since: '2026-11-24', waiting: !zhOut, targets: plat(SHORT),
+      jobFail: failed(zr), run: zr, why: failed(zr) ? '影片工作失敗' : '' },
+    { key: 'tgEn', node: 'TG 英文', label: 'Telegram 英文頻道（美洲版）', group: 'social', kind: 'plat', date, start: tzAt(date, 7, 0, NYC), deadline: tzAt(date, 10, 0, NYC), since: EN_REGIONAL_FROM,
+      local: '紐約早上 7 點，寄給美洲讀者時一起貼', targets: plat(SOCIAL.filter(p => p[0] === 'telegram-en')) },
+    { key: 'shortEn', node: '英文短影音', label: '英文短影音', group: 'social', kind: 'plat', date, start: tzAt(date, 8, 0, NYC), deadline: tzAt(date, 12, 0, NYC), since: '2026-11-23', targets: plat(SHORT_EN),
+      local: '紐約早上 8 點發', jobFail: failed(ep) || failed(eb), run: ep || eb,
+      why: failed(ep) ? '發文工作失敗' : failed(eb) ? '早上試做影片失敗，紐約早上 8 點發文前要修' : eb && eb.status === 'completed' && !ep ? '早上試做影片成功，等紐約早上 8 點發' : '' },
+  ];
+}
+function judge(x, now) {
+  if (x.na) return 'na';
+  if (x.none || (x.since && x.date < x.since)) return 'none';
+  const T = x.targets || [], ok = T.filter(t => t.s === 'ok').length, bad = T.filter(t => t.s === 'fail').length;
+  if (T.length && ok === T.length && !x.jobFail) return 'ok';
+  if (x.jobFail && !ok) return 'fail';
+  if (now < x.start || (x.waiting && now < x.deadline)) return 'pending';
+  if (now < x.deadline) return bad || x.jobFail ? (!ok && ok + bad === T.length ? 'fail' : 'partial') : 'running';
+  return ok ? 'partial' : 'fail';
+}
+
+// 一天的總結：最差的狀態決定結論
+function dayVerdict(items, now) {
+  const st = items.map(x => judge(x, now)), n = k => st.filter(s => s === k).length;
+  const verdict = n('fail') ? ['bad', n('fail') + ' 項失敗' + (n('partial') ? '、' + n('partial') + ' 項部分成功' : '')]
+    : n('partial') ? ['warn', n('partial') + ' 項部分成功']
+    : n('running') + n('pending') ? ['wait', '目前都正常，還有 ' + (n('running') + n('pending')) + ' 項沒做完']
+    : ['ok', '全部成功'];
+  return { st, n, verdict };
+}
+
+if (typeof module === 'object' && module.exports) {
+  module.exports = { SOCIAL, SHORT, SHORT_EN, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, readerErr, waveRuns, dayItems, judge, dayVerdict };
+}

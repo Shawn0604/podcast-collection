@@ -1,5 +1,5 @@
 # 文件檢查：確認說明文件和程式一致（docs/api.md、docs/data.md、各資料夾的 README）。
-# - 推上 main、而且改到文件或文件描述的程式時：跑 tool/check_docs.js（不連網路）、程式語法檢查、tool/test_code_gs.js（假的試算表，不連網路）。
+# - 推上 main、而且改到文件或文件描述的程式時：跑 tool/check_docs.js（不連網路）、程式語法檢查、tool/test_code_gs.js（假的試算表，不連網路）、tool/test_health.mjs（值班助理，不連網路）。
 # - 每週一台北 10:00、或手動執行：另外跑 tool/check_api.js，對正式站做唯讀檢查（不寄信、不改資料）。
 # 沒過的話 GitHub 會寄信通知；照輸出的 ERROR／FAIL 改文件或程式。
 name: docs
@@ -12,6 +12,7 @@ on:
       - apps-script/Code.gs
       - functions/**
       - site/index.html
+      - site/admin/rules.js
       - tool/**
       - .github/workflows/**
   schedule:
@@ -38,6 +39,8 @@ jobs:
           cp apps-script/Code.gs /tmp/code.js && node --check /tmp/code.js
       - name: Apps Script 流程測試（假的試算表）
         run: node tool/test_code_gs.js
+      - name: 值班助理情境測試（假的 GitHub、Telegram、Claude）
+        run: node tool/test_health.mjs
       - name: Instagram 發文流程測試（假的接口）
         run: node tool/test_instagram.js
       - name: 文件對線上（唯讀）

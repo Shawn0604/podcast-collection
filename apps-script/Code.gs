@@ -1335,8 +1335,9 @@ function adminMenu() {
   return { ok: true, today, active: act.length, counts, history: hist };
 }
 // 後台的寄信按鈕（測試信、補寄）由 Pages Function 觸發 GitHub；觸發前先記在這裡，記不進去就不寄
+// auto-fix：值班助理（functions/health/tick.js）自己修之前先記一筆，who＝「值班助理」
 function adminLog(who, act, note, id) {
-  if (['mail-test', 'mail-live', 'mail-resend'].indexOf(String(act)) < 0) return { ok: false, msg: '不認得的紀錄。' };
+  if (['mail-test', 'mail-live', 'mail-resend', 'auto-fix'].indexOf(String(act)) < 0) return { ok: false, msg: '不認得的紀錄。' };
   // 單獨重寄：target 是閱讀碼（不存 Email），而且要是有效訂閱者
   if (act === 'mail-resend') { const r = adminFind(id); if (!r || r.status !== 'active') return { ok: false, msg: '這位不是有效訂閱者。' }; }
   audit(who, String(act), act === 'mail-resend' ? String(id) : '', String(note || '').slice(0, 300));
@@ -1375,9 +1376,28 @@ function apiSent(p) {
 // 為什麼不用 GitHub 排程：GitHub 的排程常晚 3 小時；Apps Script 的觸發器準時。亞洲那一波照舊：routine 推上來就寄。
 // 觸發器由部署的 Action 呼叫 ensureTriggers 建立（.github/workflows/apps-script.yml），不用手動。
 function ensureTriggers() {
-  const has = ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'waveTick');
+  const all = ScriptApp.getProjectTriggers(), has = all.some(t => t.getHandlerFunction() === 'waveTick');
   if (!has) ScriptApp.newTrigger('waveTick').timeBased().everyHours(1).create();
-  return { ok: true, created: !has };
+  // 值班助理每小時檢查一次（healthTick，2026-11-27）
+  const hasH = all.some(t => t.getHandlerFunction() === 'healthTick');
+  if (!hasH) ScriptApp.newTrigger('healthTick').timeBased().everyHours(1).create();
+  return { ok: true, created: !has, health: !hasH };
+}
+// 值班助理：每小時請網站（functions/health/tick.js）檢查今天的每一項，有異常就自己修或私訊使用者（Telegram）。
+// 這裡只負責準時呼叫和保存它的記憶（health_state：哪些問題通知過、修過，避免重複），判斷和處理都在網站那邊。
+// 使用者 2026-11-27。指令碼屬性 HEALTH=off 可以暫停
+function healthTick() {
+  const P = props(), key = P.getProperty('SEND_API_KEY');
+  if (!key || P.getProperty('HEALTH') === 'off') return;
+  let state = {};
+  try { state = JSON.parse(P.getProperty('health_state') || '{}'); } catch (e) { state = {}; }
+  const res = UrlFetchApp.fetch(PUBLIC_URL + '/health/tick', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, state }), muteHttpExceptions: true });
+  let j = null;
+  try { j = JSON.parse(res.getContentText()); } catch (e) { j = null; }
+  // 一個值最多 9KB；超過就不存（截斷的 JSON 讀不回來），tick.js 本來就只留昨天以後的紀錄
+  const sj = j && j.state ? JSON.stringify(j.state) : '';
+  if (sj && sj.length < 9000) P.setProperty('health_state', sj);
+  if (res.getResponseCode() !== 200) console.error('值班助理：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 300));
 }
 function waveTick() {
   const d = today();

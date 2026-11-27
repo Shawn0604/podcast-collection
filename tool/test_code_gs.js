@@ -122,6 +122,7 @@ assert.strictEqual(named['菜單紀錄'].vals.length, 2, 'one snapshot per day')
 assert.strictEqual(post({ api: 'adminLog', key: 'k', who: 'a@b', act: 'delete' }).ok, false, 'log only mail acts');
 assert.ok(post({ api: 'adminLog', key: 'k', who: 'a@b', act: 'mail-live', note: '補寄 2026-11-12' }).ok);
 assert.strictEqual(named['後台紀錄'].vals.slice(-1)[0][2], 'mail-live', 'audit row');
+assert.ok(post({ api: 'adminLog', key: 'k', who: '值班助理', act: 'auto-fix', note: '2026-11-27 寄給亞洲讀者：補寄' }).ok, 'health assistant can log auto-fix');
 console.log('all admin v2 tests passed');
 
 // ===== 英文版訂閱（lang 欄）=====

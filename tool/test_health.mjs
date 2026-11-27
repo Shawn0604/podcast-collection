@@ -1,0 +1,168 @@
+// 值班助理（functions/health/tick.js）的情境測試：假的 Apps Script／GitHub／Telegram／Claude，不連網路。node tool/test_health.mjs
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import assert from 'assert';
+import { pathToFileURL, fileURLToPath } from 'url';
+const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const tmp = path.join(os.tmpdir(), 'fiveminute_tick_test.mjs');
+let src = fs.readFileSync(path.join(REPO, 'functions/health/tick.js'), 'utf8')
+  .replace("'../../site/admin/rules.js'", JSON.stringify(pathToFileURL(path.join(REPO, 'site/admin/rules.js')).href))
+  .replace("'../../lib/admin_data.mjs'", JSON.stringify(pathToFileURL(path.join(REPO, 'lib/admin_data.mjs')).href))
+  .replace(/const ROUTINE = 'trig_[A-Za-z0-9]+'/, "const ROUTINE = 'trig_TEST'");
+fs.writeFileSync(tmp, src);
+const T = await import(pathToFileURL(tmp).href + '?' + Date.now());
+
+const today = '2026-11-27', yest = '2026-11-26';
+const at = (hhmm, d) => Date.parse((d || today) + 'T' + hhmm + ':00+08:00');
+let W, calls, social, latestEn, runsSite, shortRuns, mailRunning;
+const P = st => ({ status: st, time: '08:30', note: st === 'failed' ? 'token expired' : '' });
+function reset() {
+  W = { asia: { active: 3, sent: 3, late: 0, unsent: [] }, europe: { active: 0, sent: 0, late: 0, unsent: [] }, americas: { active: 1, sent: 0, late: 0, unsent: [{ name: 'r@x', id: 'a' }] } };
+  social = { 'telegram-zh': P('posted'), threads: P('posted'), facebook: P('posted'), instagram: P('posted'), 'threads-video': P('posted'), 'facebook-video': P('posted'), 'instagram-reels': P('posted'), 'telegram-zh-video': P('posted') };
+  latestEn = ['asia', 'europe'];
+  runsSite = [{ id: 1, status: 'completed', conclusion: 'success', created_at: new Date(at('08:50')).toISOString(), html_url: 'u', display_title: 'deploy' }];
+  shortRuns = []; mailRunning = false;
+}
+const yesterdaySocial = Object.fromEntries(['telegram-zh', 'threads', 'facebook', 'instagram', 'threads-video', 'facebook-video', 'instagram-reels', 'telegram-zh-video', 'telegram-en', 'threads-video-en', 'facebook-video-en', 'instagram-reels-en', 'telegram-en-video'].map(k => [k, P('posted')]));
+globalThis.fetch = async (url, init = {}) => {
+  url = String(url); const body = init.body ? JSON.parse(init.body) : null;
+  const res = (o, status = 200) => ({ ok: status < 300, status, json: async () => o, text: async () => typeof o === 'string' ? o : JSON.stringify(o) });
+  calls.push({ url, body, method: init.method || 'GET' });
+  if (url.includes('script.google.com')) {
+    if (body.api === 'adminOverview') return res({ ok: true, today, waves: W,
+      runs: [{ date: today, mode: 'live', sent: 3, line: 0, errors: '' }, { date: yest, mode: 'live', sent: 3, line: 0 }, { date: yest, mode: 'live-americas', sent: 1, line: 0 }],
+      social: { days: [{ date: today, p: social }, { date: yest, p: yesterdaySocial }] } });
+    if (body.api === 'adminLog') return res({ ok: true });
+  }
+  if (url.endsWith('/latest.json') && !url.includes('/en/')) return res({ date: today, subject: 's', items: 4 });
+  if (url.endsWith('/en/latest.json')) return res({ date: today, subject: 's', regions: latestEn });
+  if (url.endsWith('/en/archive.json')) return res({ items: [{ date: yest, regions: ['asia', 'europe', 'americas'] }] });
+  if (url.endsWith('/archive.json')) return res({ items: [{ date: yest }] });
+  if (url.includes('api.github.com')) {
+    if (/\/dispatches$/.test(url) || /rerun-failed-jobs$/.test(url)) return res('', 204);
+    const wf = (url.match(/workflows\/([\w.]+)\/runs/) || [])[1];
+    if (wf === 'site.yml') return res({ workflow_runs: runsSite });
+    if (wf === 'short.yml') return res({ workflow_runs: shortRuns });
+    if (wf === 'mail.yml') return res({ workflow_runs: mailRunning ? [{ id: 9, status: 'in_progress', created_at: new Date().toISOString() }] : [] });
+    if (/\/jobs$/.test(url)) return res({ jobs: [{ id: 5, conclusion: 'failure' }] });
+    if (/\/logs$/.test(url)) return res('2026-11-27T01:00:00Z line1\n2026-11-27T01:00:01Z Error: boom');
+    if (wf) return res({ workflow_runs: [] });
+  }
+  if (url.includes('api.anthropic.com')) return res({ type: 'routine_fire', claude_code_session_url: 'https://claude.ai/code/session_x' });
+  if (url.includes('api.telegram.org')) return res({ ok: true });
+  throw new Error('unexpected fetch ' + url);
+};
+const env = { SEND_API_KEY: 'k', MAIL_DISPATCH_TOKEN: 'g', TELEGRAM_BOT_TOKEN: 't', TELEGRAM_OWNER_CHAT: '1', CLAUDE_ASSISTANT_TOKEN: 'c' };
+const O = 'https://fiveminute.today';
+const go = async (state, now, dry) => { calls = []; return T.run(env, O, state, { now, dry }); };
+const posts = re => calls.filter(c => c.method === 'POST' && re.test(c.url));
+const base = { sum: yest };
+
+// 1. 10:30 全部正常：不出聲、不動手
+reset();
+let r = await go({ ...base }, at('10:30'));
+assert.deepStrictEqual(r.out.messages, [], 'all fine = silent: ' + JSON.stringify(r.out.messages));
+assert.strictEqual(posts(/github|anthropic/).length, 0);
+console.log('1 ok: all fine is silent');
+
+// 2. 亞洲 2 位過了 09:45 還沒收到 → 先記後台紀錄，再補寄（mode live，沒有 wave）
+reset(); W.asia = { active: 3, sent: 1, late: 0, unsent: [{ name: 'a', id: '1' }, { name: 'b', id: '2' }] };
+r = await go({ ...base }, at('10:00'));
+const d = posts(/mail\.yml\/dispatches/);
+assert.strictEqual(d.length, 1); assert.deepStrictEqual(d[0].body.inputs, { mode: 'live' });
+assert.ok(calls.findIndex(c => c.body && c.body.api === 'adminLog') < calls.findIndex(c => /dispatches/.test(c.url)), 'log before dispatch');
+assert.ok(/🔧/.test(r.out.messages[0].text) && /這 2 位/.test(r.out.messages[0].text), r.out.messages[0].text);
+let st = r.st;
+// 20 分鐘後還沒好：不重複動作、不重複通知
+r = await go(st, at('10:20'));
+assert.strictEqual(r.out.messages.length, 0); assert.strictEqual(posts(/dispatches|anthropic/).length, 0);
+// 45 分鐘後還沒好：叫 Claude，私訊附對話連結
+r = await go(r.st, at('10:45'));
+assert.strictEqual(posts(/anthropic/).length, 1);
+const fired = JSON.parse(posts(/anthropic/)[0].body.text);
+assert.strictEqual(fired.problems[0].item, 'asia'); assert.ok(/補寄/.test(fired.problems[0].tried));
+assert.ok(/⚠️/.test(r.out.messages[0].text) && /session_x/.test(r.out.messages[0].text) && /試過/.test(r.out.messages[0].text));
+assert.strictEqual(posts(/dispatches/).length, 0, 'no second auto-fix');
+// 收到了 → 已恢復
+W.asia = { active: 3, sent: 3, late: 0, unsent: [] };
+r = await go(r.st, at('11:30'));
+assert.ok(/✅/.test(r.out.messages[0].text), JSON.stringify(r.out.messages));
+r = await go(r.st, at('12:30'));
+assert.strictEqual(r.out.messages.length, 0, 'recovered only once');
+console.log('2 ok: mail auto-fix → escalate → recovered');
+
+// 3. Threads、Instagram 失敗 → 各自重發；TG 英文不在中文時段
+reset(); social.threads = P('failed'); delete social.instagram;
+r = await go({ ...base }, at('10:15'));
+const rp = posts(/dispatches/).map(c => [c.url.match(/workflows\/([\w.]+)/)[1], c.body.inputs]);
+assert.deepStrictEqual(rp, [['threads.yml', { action: 'post', issue: 'issues/' + today }], ['facebook.yml', { action: 'ig-post', issue: 'issues/' + today }]], JSON.stringify(rp));
+console.log('3 ok: social repost per platform');
+
+// 4. 英文美洲版過了期限沒推上 → 直接交給 Claude（不能自己修）
+reset();
+r = await go({ ...base }, at('20:30'));
+assert.ok(r.out.escalated.includes(today + ':en-americas'), JSON.stringify(r.out));
+assert.strictEqual(posts(/dispatches/).length, 0);
+assert.strictEqual(r.out.messages.length, 1);
+// 同一個問題下一小時不再通知
+r = await go(r.st, at('21:30'));
+assert.ok(!r.out.escalated.includes(today + ':en-americas'));
+console.log('4 ok: missing edition escalates once');
+
+// 5. 網站部署失敗 → 重新部署一次；又失敗（新的一次）→ 交給 Claude
+reset(); runsSite = [{ id: 2, status: 'completed', conclusion: 'failure', created_at: new Date(at('09:50')).toISOString(), html_url: 'u2', display_title: 'deploy' }];
+r = await go({ ...base }, at('10:30'));
+assert.strictEqual(posts(/site\.yml\/dispatches/).length, 1);
+runsSite = [{ id: 3, status: 'completed', conclusion: 'failure', created_at: new Date(at('10:40')).toISOString(), html_url: 'u3', display_title: 'deploy' }];
+r = await go(r.st, at('11:30'));
+assert.strictEqual(posts(/site\.yml\/dispatches/).length, 0, 'site redeploy once a day');
+assert.ok(r.out.escalated.includes('job:site.yml'));
+assert.ok(/Error: boom/.test(JSON.parse(posts(/anthropic/)[0].body.text).problems[0].log), 'log tail passed to Claude');
+console.log('5 ok: site redeploy once, then escalate with log');
+
+// 6. 中文短影音的工作失敗、一個平台都沒發 → 重跑失敗的工作
+reset(); ['threads-video', 'facebook-video', 'instagram-reels', 'telegram-zh-video'].forEach(k => delete social[k]);
+shortRuns = [{ id: 77, event: 'push', status: 'completed', conclusion: 'failure', created_at: new Date(at('08:35')).toISOString(), html_url: 'u', display_title: 'short 2026-11-27' }];
+r = await go({ ...base }, at('09:10'));
+assert.strictEqual(posts(/runs\/77\/rerun-failed-jobs/).length, 1, JSON.stringify(r.out));
+console.log('6 ok: short video rerun');
+
+// 7. 寄信 Action 還在跑：不補寄，等下一次
+reset(); W.asia = { active: 3, sent: 2, late: 0, unsent: [{ name: 'a', id: '1' }] }; mailRunning = true;
+r = await go({ ...base }, at('10:00'));
+assert.strictEqual(posts(/mail\.yml\/dispatches/).length, 0);
+console.log('7 ok: no resend while mail is running');
+
+// 8. dry：只回報，不動手、不叫 Claude
+reset(); W.asia = { active: 3, sent: 1, late: 0, unsent: [{ name: 'a', id: '1' }] }; latestEn = ['asia'];
+r = await go({ ...base }, at('20:30'), true);
+assert.strictEqual(posts(/dispatches|anthropic|adminLog/).length, 0);
+assert.strictEqual(calls.filter(c => c.body && c.body.api === 'adminLog').length, 0);
+assert.ok(r.out.fixed.length && r.out.escalated.length, JSON.stringify(r.out));
+console.log('8 ok: dry run does nothing');
+
+// 9. 早上 7 點後第一次：靜音的昨天總結，一天一次
+reset();
+r = await go({}, at('07:20'));
+assert.strictEqual(r.out.messages.length, 1); assert.ok(r.out.messages[0].silent && /昨天 11\/26：全部成功/.test(r.out.messages[0].text), JSON.stringify(r.out.messages));
+r = await go(r.st, at('08:20'));
+assert.strictEqual(r.out.messages.filter(m => /昨天/.test(m.text)).length, 0);
+console.log('9 ok: daily summary once, silent');
+
+// 10. 讀不到資料：連續第 3 次才通知
+reset();
+const realFetch = globalThis.fetch; globalThis.fetch = async u => { if (String(u).includes('script.google')) return { ok: true, json: async () => ({ ok: false, error: 'boom' }) }; return realFetch(u); };
+let s = { ...base };
+for (let i = 1; i <= 4; i++) { r = await go(s, at('10:00')); s = r.st; assert.strictEqual(r.out.messages.length, i === 3 ? 1 : 0, 'err round ' + i); }
+globalThis.fetch = realFetch;
+console.log('10 ok: data outage notifies on 3rd failure');
+
+// 11. state 不會一直長大
+reset();
+r = await go({ ...base, items: { '2026-11-20:asia': { at: 1 }, 'job:docs.yml:1': { at: 1, day: '2026-11-20' } }, days: { 'site:2026-11-20': 1 } }, at('10:30'));
+assert.deepStrictEqual(Object.keys(r.st.items), []); assert.deepStrictEqual(Object.keys(r.st.days), []);
+assert.ok(JSON.stringify(r.st).length < 9000);
+console.log('11 ok: old state pruned');
+fs.unlinkSync(tmp);
+console.log('all tick tests passed');
