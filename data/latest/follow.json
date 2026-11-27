@@ -1,14 +1,14 @@
 {
- "fetched_at": "2026-11-26T03:33:29.520Z",
- "date": "2026-11-26",
+ "fetched_at": "2026-11-27T01:44:22.337Z",
+ "date": "2026-11-27",
  "seed_run": false,
  "active": {
-  "markets": 14,
-  "macro": 14,
-  "tw": 14,
-  "ai": 14,
-  "podcasts": 14,
-  "calendar": 14,
+  "markets": 15,
+  "macro": 15,
+  "tw": 15,
+  "ai": 15,
+  "podcasts": 15,
+  "calendar": 15,
   "pod:gooaye": 1,
   "yt:xiaolin": 1,
   "yt:yutinghao": 1,
@@ -27,6 +27,14 @@
    }
   ],
   "pod:mview": [
+   {
+    "id": "pod|pod:mview|EP357. 老黃回鍋後的輝達、ANT 跌破發行價、逆風下的投資變陣 | M觀點",
+    "title": "EP357. 老黃回鍋後的輝達、ANT 跌破發行價、逆風下的投資變陣 | M觀點",
+    "url": "https://player.soundon.fm/p/b8f5a471-f4f7-4763-9678-65887beda63a/episodes/e3c25dfd-7e4d-4782-9141-7addf733c5de",
+    "minutes": 65,
+    "published": "2026-11-26T16:52:09.000Z",
+    "first_seen": "2026-11-27"
+   },
    {
     "id": "pod|pod:mview|EP356. 黃仁勳意外閃電回歸、AI 基建股再遭重擊、FSD V15 正式推出、這波修正跌夠了嗎？ | M觀點",
     "title": "EP356. 黃仁勳意外閃電回歸、AI 基建股再遭重擊、FSD V15 正式推出、這波修正跌夠了嗎？ | M觀點",
@@ -47,6 +55,14 @@
    }
   ],
   "pod:oddlots": [
+   {
+    "id": "pod|pod:oddlots|Marc Levinson on How UPS Created Modern Logistics",
+    "title": "Marc Levinson on How UPS Created Modern Logistics",
+    "url": "https://omny.fm/shows/odd-lots/marc-levinson-on-how-ups-created-modern-logistics",
+    "minutes": 50,
+    "published": "2026-11-26T09:00:00.000Z",
+    "first_seen": "2026-11-27"
+   },
    {
     "id": "pod|pod:oddlots|What Jensen Huang's Stunning Return Means for the AI Trade",
     "title": "What Jensen Huang's Stunning Return Means for the AI Trade",
@@ -104,6 +120,14 @@
   ],
   "pod:20vc": [
    {
+    "id": "pod|pod:20vc|20VC: Jensen Huang's $1TRN Return: What Happens Now | Anthropic Goes Public: Largest IPO Of All Time & How It Changes Venture | Applied Compute, Bill.com and Mailchimp Acquisitions Broken Down",
+    "title": "20VC: Jensen Huang's $1TRN Return: What Happens Now | Anthropic Goes Public: Largest IPO Of All Time & How It Changes Venture | Applied Compute, Bill.com and Mailchimp Acquisitions Broken Down",
+    "url": "https://thetwentyminutevc.libsyn.com/20vc-jensen-huangs-1trn-return-what-happens-now-anthropic-goes-public-largest-ipo-of-all-time-how-it-changes-venture-applied-compute-billcom-and-mailchimp-acquisitions-broken-down",
+    "minutes": 70,
+    "published": "2026-11-26T07:07:00.000Z",
+    "first_seen": "2026-11-27"
+   },
+   {
     "id": "pod|pod:20vc|20VC: Nvidia Without Jensen: Is Anthropic the Real Winner? | \"Fire the Bankers\": Why Most VCs Won't Survive AI | Why the Inference Layer is Uninvestable and Tranched Rounds Should Be Banned with Anjney Midha",
     "title": "20VC: Nvidia Without Jensen: Is Anthropic the Real Winner? | \"Fire the Bankers\": Why Most VCs Won't Survive AI | Why the Inference Layer is Uninvestable and Tranched Rounds Should Be Banned with Anjney Midha",
     "url": "https://thetwentyminutevc.libsyn.com/20vc-nvidia-without-jensen-is-anthropic-the-real-winner-fire-the-bankers-why-most-vcs-wont-survive-ai-why-the-inference-layer-is-uninvestable-and-tranched-rounds-should-be-banned-with-anjney-midha",
@@ -128,17 +152,17 @@
     "minutes": 15,
     "published": "2026-11-23T17:55:00.000Z",
     "first_seen": "2026-11-24"
-   },
-   {
-    "id": "pod|pod:monetary|Why Nvidia’s China Problems May Go Beyond Jensen Huang | Carson Block",
-    "title": "Why Nvidia’s China Problems May Go Beyond Jensen Huang | Carson Block",
-    "url": "",
-    "minutes": 49,
-    "published": "2026-11-22T22:39:00.000Z",
-    "first_seen": "2026-11-23"
    }
   ],
   "pod:a16z": [
+   {
+    "id": "pod|pod:a16z|Replay: On Food as Medicine (2020)",
+    "title": "Replay: On Food as Medicine (2020)",
+    "url": "https://a16z.simplecast.com/episodes/replay-on-food-as-medicine-2020-6pgEsA1X",
+    "minutes": 20,
+    "published": "2026-11-26T11:00:00.000Z",
+    "first_seen": "2026-11-27"
+   },
    {
     "id": "pod|pod:a16z|Replay: Principles and Algorithms for Work and Life | Ray Dalio (2019)",
     "title": "Replay: Principles and Algorithms for Work and Life | Ray Dalio (2019)",
@@ -162,14 +186,6 @@
     "minutes": 66,
     "published": "2026-11-23T11:00:00.000Z",
     "first_seen": "2026-11-24"
-   },
-   {
-    "id": "pod|pod:a16z|Replay: How the Internet Happened | Chris Dixon & Brian McCullough (2018)",
-    "title": "Replay: How the Internet Happened | Chris Dixon & Brian McCullough (2018)",
-    "url": "https://a16z.simplecast.com/episodes/replay-how-the-internet-happened-chris-dixon-brian-mccullough-2018-k0AHBjvt",
-    "minutes": 48,
-    "published": "2026-11-22T11:00:00.000Z",
-    "first_seen": "2026-11-23"
    }
   ],
   "pod:tbpn": [
@@ -213,8 +229,8 @@
     "id": "yt|BHQEtI_JZhg",
     "title": "GTA背后的千亿豪赌",
     "url": "https://www.youtube.com/watch?v=BHQEtI_JZhg",
-    "views": "173萬",
-    "ago": "6 天前",
+    "views": "179萬",
+    "ago": "7 天前",
     "first_seen": "2026-11-20"
    }
   ],
@@ -224,33 +240,41 @@
     "title": "【會員專屬 – 專題影片】後川普時代",
     "url": "https://www.youtube.com/watch?v=eUWwcJyTsm0",
     "views": "",
-    "ago": "3 天前",
+    "ago": "4 天前",
     "first_seen": "2026-11-23"
    }
   ],
   "yt:shasha77": [
    {
+    "id": "yt|C1J4qVndNTE",
+    "title": "每天刷牙 3 次比 2 次更容易蛀牙？刷完狂漱口、飲料喝整天 ⋯ 哪些習慣是在傷害牙齒？｜志祺七七",
+    "url": "https://www.youtube.com/watch?v=C1J4qVndNTE",
+    "views": "7.4萬",
+    "ago": "14 小時前",
+    "first_seen": "2026-11-27"
+   },
+   {
     "id": "yt|B3FXji3Kg7Q",
-    "title": "8 成人支持女天皇，為何高市早苗不開放？傳男不傳女，皇室恐怕要後繼無人？｜志祺七七",
+    "title": "日本皇室要收養子？！天皇快沒人接班，愛子公主為何還是不能當？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=B3FXji3Kg7Q",
-    "views": "13萬",
-    "ago": "16 小時前",
+    "views": "23萬",
+    "ago": "1 天前",
     "first_seen": "2026-11-25"
    },
    {
     "id": "yt|wGWwG0kHaQk",
     "title": "挪用公款、性侵、涉毒⋯泰國高僧有多黑？為何犯錯也沒人敢管？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=wGWwG0kHaQk",
-    "views": "16萬",
-    "ago": "1 天前",
+    "views": "18萬",
+    "ago": "2 天前",
     "first_seen": "2026-11-25"
    },
    {
     "id": "yt|SE2BT82iH2Q",
-    "title": "8年投4次！核能議題為何又要公投？經濟、安全又有哪些新論點？｜志祺七七",
+    "title": "8年投4次！核能議題為何又要公投？這次跟前幾次差在哪？正反方意見整理！｜志祺七七",
     "url": "https://www.youtube.com/watch?v=SE2BT82iH2Q",
-    "views": "53萬",
-    "ago": "2 天前",
+    "views": "64萬",
+    "ago": "3 天前",
     "first_seen": "2026-11-24"
    },
    {
@@ -258,34 +282,16 @@
     "title": "員工、股東、馬斯克都連署挺黃仁勳！他也說願意回鍋，輝達董事會為何不讓他回來？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=R4LXT4Vr5mk",
     "views": "46萬",
-    "ago": "5 天前",
+    "ago": "6 天前",
     "first_seen": "2026-11-21"
    },
    {
     "id": "yt|6DgYTBncsZE",
     "title": "台灣鳳梨大又甜，為何在日本賣不好？水果外銷僅 3%，台灣真的是「水果王國」嗎？ft. 前北農貿易課長 焦鈞《強者我朋友》EP 278｜志祺七七",
     "url": "https://www.youtube.com/watch?v=6DgYTBncsZE",
-    "views": "37萬",
-    "ago": "6 天前",
+    "views": "38萬",
+    "ago": "7 天前",
     "first_seen": "2026-11-20"
-   },
-   {
-    "id": "yt|Z4RaRe2hj0E",
-    "title": "比例增 3 成！全球雙胞胎越來越多，政府、醫界為何憂心忡忡？｜志祺七七",
-    "url": "https://www.youtube.com/watch?v=Z4RaRe2hj0E",
-    "views": "85萬",
-    "ago": "7 天前",
-    "first_seen": "2026-11-19"
-   }
-  ],
-  "yt:laogao": [
-   {
-    "id": "yt|HtIQ_V1dMqU",
-    "title": "PHP大騷動 | 老高與小茉 Mr & Mrs Gao",
-    "url": "https://www.youtube.com/watch?v=HtIQ_V1dMqU",
-    "views": "",
-    "ago": "7 天前",
-    "first_seen": "2026-11-19"
    }
   ],
   "yt:chuchushoe": [
@@ -293,8 +299,8 @@
     "id": "yt|Lld7Lm7708g",
     "title": "麥可傑克森《Bad》：唯一的對手，就是自己！",
     "url": "https://www.youtube.com/watch?v=Lld7Lm7708g",
-    "views": "7.3萬",
-    "ago": "1 天前",
+    "views": "9.4萬",
+    "ago": "2 天前",
     "first_seen": "2026-11-25"
    }
   ],
@@ -304,32 +310,24 @@
     "title": "真正有錢人是如何搭飛機的？【Joeman會員專屬】",
     "url": "https://www.youtube.com/watch?v=YukCGDMZYDA",
     "views": "",
-    "ago": "17 小時前",
+    "ago": "1 天前",
     "first_seen": "2026-11-25"
    },
    {
     "id": "yt|L_u4A4MmXoY",
     "title": "派員工去蘋果發表會！72小時來回美國有多操？ft.建文【Joeman】",
     "url": "https://www.youtube.com/watch?v=L_u4A4MmXoY",
-    "views": "51萬",
-    "ago": "17 小時前",
+    "views": "74萬",
+    "ago": "1 天前",
     "first_seen": "2026-11-25"
    },
    {
     "id": "yt|3WJXBW5rLQE",
     "title": "超感動！你完全值得為了GTA6買PS5！細節多到讓我懷疑人生😱【Joeman】",
     "url": "https://www.youtube.com/watch?v=3WJXBW5rLQE",
-    "views": "129萬",
-    "ago": "3 天前",
+    "views": "134萬",
+    "ago": "4 天前",
     "first_seen": "2026-11-23"
-   },
-   {
-    "id": "yt|wARgxwAe8MY",
-    "title": "讓員工體驗20萬的商務艙！建文的第一次商務艙！長榮皇璽桂冠美國洲際線開箱【Joeman】",
-    "url": "https://www.youtube.com/watch?v=wARgxwAe8MY",
-    "views": "152萬",
-    "ago": "7 天前",
-    "first_seen": "2026-11-19"
    }
   ],
   "yt:raydu": [
@@ -337,8 +335,8 @@
     "id": "yt|samC_I2VVyI",
     "title": "連吃5家網路激推餐廳! 誰才是台北商業午餐之王? 👑",
     "url": "https://www.youtube.com/watch?v=samC_I2VVyI",
-    "views": "47萬",
-    "ago": "2 天前",
+    "views": "51萬",
+    "ago": "3 天前",
     "first_seen": "2026-11-24"
    }
   ]
@@ -365,22 +363,22 @@
    }
   },
   "nba:gs": {
-   "record": "9-8",
-   "standing": "3rd in Pacific Division",
+   "record": "10-8",
+   "standing": "2nd in Pacific Division",
    "last": {
-    "date": "2026-11-23T01:30Z",
-    "home": true,
-    "opp": "bos",
-    "opp_name": "Boston Celtics",
-    "us": "88",
-    "them": "87",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-26T03:00Z",
     "home": true,
     "opp": "sac",
     "opp_name": "Sacramento Kings",
+    "us": "129",
+    "them": "110",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-28T02:30Z",
+    "home": false,
+    "opp": "por",
+    "opp_name": "Portland Trail Blazers",
     "win": false
    }
   },
@@ -565,22 +563,22 @@
    }
   },
   "nba:hou": {
-   "record": "13-5",
-   "standing": "3rd in Southwest Division",
+   "record": "14-5",
+   "standing": "2nd in Southwest Division",
    "last": {
-    "date": "2026-11-24T01:30Z",
+    "date": "2026-11-26T01:30Z",
     "home": true,
-    "opp": "lac",
-    "opp_name": "LA Clippers",
+    "opp": "phx",
+    "opp_name": "Phoenix Suns",
     "us": "116",
     "them": "104",
     "win": true
    },
    "next": {
-    "date": "2026-11-26T01:30Z",
+    "date": "2026-11-29T01:30Z",
     "home": true,
-    "opp": "phx",
-    "opp_name": "Phoenix Suns",
+    "opp": "phi",
+    "opp_name": "Philadelphia 76ers",
     "win": false
    }
   },
@@ -605,42 +603,42 @@
    }
   },
   "nba:sa": {
-   "record": "15-3",
+   "record": "15-4",
    "standing": "1st in Southwest Division",
    "last": {
-    "date": "2026-11-24T03:00Z",
-    "home": false,
-    "opp": "sac",
-    "opp_name": "Sacramento Kings",
-    "us": "123",
-    "them": "107",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-26T03:00Z",
     "home": false,
     "opp": "por",
     "opp_name": "Portland Trail Blazers",
+    "us": "111",
+    "them": "116",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-28T02:30Z",
+    "home": true,
+    "opp": "lal",
+    "opp_name": "Los Angeles Lakers",
     "win": false
    }
   },
   "nba:phx": {
-   "record": "9-7",
-   "standing": "2nd in Pacific Division",
+   "record": "9-8",
+   "standing": "3rd in Pacific Division",
    "last": {
-    "date": "2026-11-24T01:00Z",
-    "home": false,
-    "opp": "no",
-    "opp_name": "New Orleans Pelicans",
-    "us": "123",
-    "them": "119",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-26T01:30Z",
     "home": false,
     "opp": "hou",
     "opp_name": "Houston Rockets",
+    "us": "104",
+    "them": "116",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-28T02:00Z",
+    "home": true,
+    "opp": "dal",
+    "opp_name": "Dallas Mavericks",
     "win": false
    }
   },
@@ -745,22 +743,22 @@
    }
   },
   "nba:sac": {
-   "record": "2-15",
+   "record": "2-16",
    "standing": "5th in Pacific Division",
    "last": {
-    "date": "2026-11-24T03:00Z",
-    "home": true,
-    "opp": "sa",
-    "opp_name": "San Antonio Spurs",
-    "us": "107",
-    "them": "123",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-26T03:00Z",
     "home": false,
     "opp": "gs",
     "opp_name": "Golden State Warriors",
+    "us": "110",
+    "them": "129",
+    "win": false
+   },
+   "next": {
+    "date": "2026-11-30T02:00Z",
+    "home": true,
+    "opp": "min",
+    "opp_name": "Minnesota Timberwolves",
     "win": false
    }
   },
@@ -885,22 +883,22 @@
    }
   },
   "nba:por": {
-   "record": "11-6",
+   "record": "12-6",
    "standing": "2nd in Northwest Division",
    "last": {
-    "date": "2026-11-24T00:00Z",
-    "home": false,
-    "opp": "phi",
-    "opp_name": "Philadelphia 76ers",
-    "us": "128",
-    "them": "111",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-26T03:00Z",
     "home": true,
     "opp": "sa",
     "opp_name": "San Antonio Spurs",
+    "us": "116",
+    "them": "111",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-28T02:30Z",
+    "home": true,
+    "opp": "gs",
+    "opp_name": "Golden State Warriors",
     "win": false
    }
   },
