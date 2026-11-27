@@ -4,6 +4,7 @@
 //   ACTION=chat-id   列出最近私訊過 bot 的人（第一次設定：使用者先在 Telegram 對 bot 按「開始」，再跑這個找 chat id）
 //   ACTION=test      送一則測試私訊給 TELEGRAM_OWNER_CHAT
 //   ACTION=dry       請 https://fiveminute.today/health/tick 用現在的資料判斷一次（dry：不修、不私訊、不叫 Claude），印出結果。要 SEND_API_KEY
+//   ACTION=report    請 /health/tick 現在私訊一份昨天的日報。要 SEND_API_KEY
 // 環境變數：TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT（chat-id 不需要）
 'use strict';
 const fs = require('fs');
@@ -22,6 +23,13 @@ async function send(text) {
 
 async function main() {
   const action = env.ACTION || 'forward';
+  if (action === 'report') {
+    const r = await fetch('https://fiveminute.today/health/tick', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: env.SEND_API_KEY, test: 'report' }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error('health/tick ' + r.status + ' ' + (j.error || ''));
+    console.log('已私訊日報：\n' + j.text.replace(/<[^>]+>/g, ''));
+    return;
+  }
   if (action === 'dry') {
     const r = await fetch('https://fiveminute.today/health/tick', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: env.SEND_API_KEY, dry: true }) });
     const j = await r.json().catch(() => ({}));

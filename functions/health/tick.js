@@ -11,12 +11,14 @@
 //      - 網站部署失敗（多半是 Cloudflare 暫時故障）→ 從 main 重新部署（每天最多一次）
 //   2. 其他的、或自己修了 40 分鐘後還是不行 → 叫醒 Claude 的「值班助理」routine（routine/assistant-prompt.txt）查原因，
 //      Telegram 私訊使用者，附上對話連結（在 Claude App 打開就能和它討論）
-//   3. 恢復了 → 私訊「已恢復」。每天台北 07:00 後第一次檢查，靜音私訊昨天的總結（順便證明助理還活著）
+//   3. 恢復了 → 私訊「已恢復」
+//   4. 每天台北 07:00 後第一次檢查：私訊昨天的日報（10 項、寄送、社群、助理做了什麼、訂閱、評分、曝光；順便證明助理還活著）
 // 全部正常就不出聲。見 docs/admin.md〈值班助理〉。
 //
 // 需要的 Pages secrets（site.yml 從 GitHub secrets 寫入）：SEND_API_KEY、MAIL_DISPATCH_TOKEN、TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT、
 //   CLAUDE_ASSISTANT_TOKEN（routine 的 API 權杖；沒設就只私訊、不叫 Claude）
-// 本機／手動：{ key, dry: true } 只回傳判斷結果和「會做什麼」，不修、不私訊、不叫 Claude；{ key, test: 'dm' } 送一則測試私訊
+// 本機／手動：{ key, dry: true } 只回傳判斷結果和「會做什麼」，不修、不私訊、不叫 Claude；{ key, test: 'dm' } 送一則測試私訊；
+//   { key, test: 'report', date? } 現在就私訊一份日報（預設昨天；date＝今天就是到目前為止）
 import rules from '../../site/admin/rules.js';
 import { app, gh, jobRuns, overviewData } from '../../lib/admin_data.mjs';
 
@@ -127,6 +129,48 @@ async function wakeClaude(env, payload) {
   } catch (e) { return { error: 'Claude 連不上' }; }
 }
 
+// ===== 每天的日報（昨天）=====
+// 一則訊息看完昨天：10 項的結果、寄了多少、社群發了沒、助理做了什麼、訂閱人數、讀者評分、曝光。手機上一屏左右
+const WD = ['日', '一', '二', '三', '四', '五', '六'];
+const ICON = { ok: '✓', partial: '!', fail: '✗', running: '…', pending: '·', na: '–', none: '–' };
+const num = n => Number(n || 0).toLocaleString('en-US');
+export function dailyReport(c, date, now, st, reach) {
+  const o = c.OV, items = dayItems(date, now, c).map(x => ({ x, s: judge(x, now) }));
+  const n = k => items.filter(y => y.s === k).length, bad = items.filter(y => y.s === 'fail' || y.s === 'partial');
+  const counted = items.filter(y => y.s !== 'na' && y.s !== 'none').length;
+  const by = g => items.filter(y => y.x.group === g);
+  const plat = y => { const T = y.x.targets || []; return T.filter(t => t.s === 'ok').length + '/' + T.length; };
+  const L = [];
+  L.push('📋 <b>日報・' + md(date) + '（' + WD[new Date(date + 'T12:00:00Z').getUTCDay()] + '）</b>');
+  L.push(bad.length ? '⚠️ ' + counted + ' 項裡 ' + (n('fail') ? n('fail') + ' 項失敗' : '') + (n('fail') && n('partial') ? '、' : '') + (n('partial') ? n('partial') + ' 項部分成功' : '') : '✅ ' + counted + ' 項全部成功');
+  bad.forEach(y => L.push('　' + ICON[y.s] + ' ' + esc(y.x.label) + '：' + esc(what(y.x, y.s, now))));
+  L.push('');
+  L.push('<b>今天這期</b>　' + by('content').map(y => esc(y.x.node.replace(/版$/, '')) + ' ' + ICON[y.s]).join('・'));
+  L.push('<b>寄給讀者</b>　' + by('mail').map(y => {
+    const r = y.x.run || {};
+    return esc(y.x.node) + ' ' + (y.s === 'na' || y.s === 'none' ? '–' : 'Email ' + (r.sent || 0) + (r.line ? '＋LINE ' + r.line : '') + (y.s === 'ok' ? '' : ' ' + ICON[y.s]));
+  }).join('・'));
+  L.push('<b>貼到社群</b>　' + by('social').map(y => esc(y.x.node) + ' ' + (y.s === 'na' || y.s === 'none' ? '–' : plat(y) + (y.s === 'ok' ? '' : ' ' + ICON[y.s]))).join('・'));
+  // 助理昨天做了什麼（記憶裡昨天的紀錄）
+  const mine = Object.keys(st.items || {}).filter(k => k.indexOf(date + ':') === 0 || (k.indexOf('job:') === 0 && st.items[k].day === date)).map(k => st.items[k]);
+  const fixed = mine.filter(r => r.fix).length, esc2 = mine.filter(r => r.esc).length;
+  L.push('<b>值班助理</b>　' + (fixed || esc2 ? (fixed ? '自己處理 ' + fixed + ' 件' : '') + (fixed && esc2 ? '・' : '') + (esc2 ? '交給 Claude ' + esc2 + ' 件' : '') : '沒有需要處理的'));
+  // 訂閱
+  const d = (o.days || []).find(x => x.date === date) || {};
+  L.push('<b>訂閱</b>　有效 ' + num(o.active) + ' 位・昨天 +' + (d.joined || 0) + '／−' + (d.left || 0) + '・近 7 天 +' + (o.new7 || 0) + '／−' + (o.left7 || 0));
+  const rt = (o.ratings || []).find(x => x.date === date);
+  if (rt && (rt.up || rt.down)) L.push('<b>讀者評分</b>　👍 ' + rt.up + '・👎 ' + rt.down + (rt.comments ? '・留言 ' + rt.comments + ' 則' : ''));
+  // 曝光：昨天發的貼文到目前的觀看次數、網站造訪（每天 23:30 抓，之後還會再增加）
+  if (reach && reach.ok) {
+    const views = (reach.posts || []).filter(p => p.date === date).reduce((a, p) => a + (p.views || 0), 0);
+    const visits = (reach.visits || []).filter(v => v.date === date).reduce((a, v) => a + (v.value || 0), 0);
+    if (views || visits) L.push('<b>曝光</b>　' + (views ? '貼文觀看 ' + num(views) + ' 次' : '') + (views && visits ? '・' : '') + (visits ? '網站造訪 ' + num(visits) : ''));
+  }
+  L.push('');
+  L.push('後台 👉 ' + ADMIN_URL);
+  return L.join('\n');
+}
+
 // ===== 主流程 =====
 export async function run(env, origin, state, opt) {
   const now = opt.now || Date.now(), dry = !!opt.dry;
@@ -221,14 +265,11 @@ export async function run(env, origin, state, opt) {
       : '（沒叫醒 Claude 助理：' + esc(woke.error) + '）') + '\n後台 👉 ' + ADMIN_URL);
   }
 
-  // 每天早上一則昨天的總結（靜音）：也讓你知道助理還在
+  // 每天早上 7 點後第一次檢查：昨天的日報（使用者 2026-11-27：助理要每天傳報告）。也讓你知道助理還在
   if (tpHour(now) >= 7 && st.sum !== yest) {
     st.sum = yest;
-    const ys = dayItems(yest, now, c).map(x => ({ x, s: judge(x, now) }));
-    const badY = ys.filter(y => y.s === 'fail' || y.s === 'partial');
-    const fixedY = Object.keys(st.items).filter(k => k.indexOf(yest + ':') === 0 && st.items[k].fix).length;
-    say('☀️ 昨天 ' + md(yest) + '：' + (badY.length ? badY.length + ' 項沒有完全成功（' + badY.map(y => esc(y.x.node)).join('、') + '）' : '全部成功')
-      + (fixedY ? '・助理自己處理了 ' + fixedY + ' 件' : ''), true);
+    const reach = opt.reach !== undefined ? opt.reach : await app(env, { api: 'adminReach' }).catch(() => null);
+    say(dailyReport(c, yest, now, st, reach));
   }
 
   // 只留昨天以後的紀錄（Apps Script 指令碼屬性一個值最多 9KB）
@@ -246,6 +287,15 @@ export async function onRequestPost({ request, env }) {
     if (!tgReady) return json({ ok: false, error: 'no TELEGRAM_OWNER_CHAT' }, 500);
     await tg(env, '👋 值班助理已接上。之後有異常會在這裡通知你，全部正常就不打擾。\n後台 👉 ' + ADMIN_URL);
     return json({ ok: true });
+  }
+  if (b.test === 'report') {
+    if (!tgReady) return json({ ok: false, error: 'no TELEGRAM_OWNER_CHAT' }, 500);
+    const c = await load(env, new URL(request.url).origin);
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(b.date || '')) ? b.date : prevDay(c.OV.today);
+    const reach = await app(env, { api: 'adminReach' }).catch(() => null);
+    const text = dailyReport(c, date, Date.now(), b.state || {}, reach);
+    await tg(env, text);
+    return json({ ok: true, text });
   }
   if (!b.dry && !tgReady) return json({ ok: false, error: 'no TELEGRAM_OWNER_CHAT（沒辦法通知，就不自己動手）' }, 500);
   const { st, out, error } = await run(env, new URL(request.url).origin, b.state, { dry: !!b.dry });

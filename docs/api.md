@@ -521,6 +521,7 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 | `POST` | `{ "key": SEND_API_KEY, "state": {…} }` | `200 { ok, state, fixed, escalated, recovered, problems, messages, sent }`；`401 unauthorized`；`500`（沒設 `TELEGRAM_OWNER_CHAT`：沒辦法通知就不動手） |
 | `POST` | `{ "key", "dry": true }` | 只判斷、回傳「會做什麼」，不修、不私訊、不叫 Claude |
 | `POST` | `{ "key", "test": "dm" }` | 送一則測試私訊 |
+| `POST` | `{ "key", "test": "report", "date"? }` | 現在私訊一份日報（預設昨天），回傳 `{ ok, text }` |
 | `GET` | 無 | `200`，一行字（確認端點存在） |
 
 ### `/u`（一鍵退訂）

@@ -337,7 +337,9 @@ Apps Script healthTick（每小時，準時）
 
 使用者從私訊的「打開對話」連結（或 Claude App → Code）進到那次的對話，就能直接和它討論。
 
-**私訊**：台北晚上 11 點到早上 7 點一律靜音（照送、不響）；每天早上 7 點後第一次檢查送一則靜音的「☀️ 昨天：全部成功」，也證明助理還在跑。連續 3 次讀不到後台資料會私訊。
+**私訊**：台北晚上 11 點到早上 7 點一律靜音（照送、不響）。連續 3 次讀不到後台資料會私訊。
+
+**每天的日報**（使用者 2026-11-27：助理要每天傳報告）：每天早上 7 點後第一次檢查，私訊昨天的日報，也證明助理還在跑。內容：10 項的結論（有問題的列出哪一項、哪裡不對）、今天這期四版、三個時段寄了多少（Email＋LINE）、社群各項發了幾個平台、值班助理自己處理和交給 Claude 的件數、有效訂閱與昨天／近 7 天的加入退訂、讀者評分、昨天貼文的觀看次數與網站造訪（每天 23:30 抓的，之後還會增加）。想現在看一份：health.yml 手動執行 `report`。
 
 **記憶**：哪些問題通知過、修過，存在 Apps Script 的指令碼屬性 `health_state`（tick.js 回傳、healthTick 存回；只留昨天以後）。指令碼屬性 `HEALTH=off` 可以暫停。
 
@@ -345,7 +347,7 @@ Apps Script healthTick（每小時，準時）
 1. 在 Telegram 打開 bot（和頻道同一個）按「開始」→ GitHub Actions → health → Run workflow `chat-id`，紀錄裡印出使用者的 chat id → 設成 repo secret `TELEGRAM_OWNER_CHAT`
 2. claude.ai/code/routines → 值班助理 → 加一個 API 觸發 → Generate token → 設成 repo secret `CLAUDE_ASSISTANT_TOKEN`（沒設的話只私訊、不叫 Claude）
 3. 重新部署網站（site.yml 把兩個 secret 寫進 Cloudflare Pages）、部署 Apps Script（建立 healthTick 觸發器）
-4. 確認：`{ key, test: "dm" }` 送到 `/health/tick` 收到測試私訊；`{ key, dry: true }` 看判斷結果
+4. 確認：health.yml 手動執行 `test`（測試私訊）、`dry`（線上判斷一次、只印結果）、`report`（現在私訊一份日報）
 
 **改規則**：判斷在 `site/admin/rules.js`（後台和助理共用，改一次兩邊一起變）；自己修的範圍在 `functions/health/tick.js` 的 `planFix`；Claude 的做法在 `routine/assistant-prompt.txt`。改完跑 `node tool/test_health.mjs`。
 

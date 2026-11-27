@@ -30,10 +30,11 @@ globalThis.fetch = async (url, init = {}) => {
   const res = (o, status = 200) => ({ ok: status < 300, status, json: async () => o, text: async () => typeof o === 'string' ? o : JSON.stringify(o) });
   calls.push({ url, body, method: init.method || 'GET' });
   if (url.includes('script.google.com')) {
-    if (body.api === 'adminOverview') return res({ ok: true, today, waves: W,
+    if (body.api === 'adminOverview') return res({ ok: true, today, waves: W, active: 15, new7: 11, left7: 0, days: [{ date: yest, joined: 2, left: 1 }], ratings: [{ date: yest, up: 3, down: 0, comments: 1 }],
       runs: [{ date: today, mode: 'live', sent: 3, line: 0, errors: '' }, { date: yest, mode: 'live', sent: 3, line: 0 }, { date: yest, mode: 'live-americas', sent: 1, line: 0 }],
       social: { days: [{ date: today, p: social }, { date: yest, p: yesterdaySocial }] } });
     if (body.api === 'adminLog') return res({ ok: true });
+    if (body.api === 'adminReach') return res({ ok: true, posts: [{ date: yest, views: 1200 }, { date: yest, views: 34 }, { date: today, views: 9 }], visits: [{ date: yest, platform: 'site', value: 87 }] });
   }
   if (url.endsWith('/latest.json') && !url.includes('/en/')) return res({ date: today, subject: 's', items: 4 });
   if (url.endsWith('/en/latest.json')) return res({ date: today, subject: 's', regions: latestEn });
@@ -142,13 +143,21 @@ assert.strictEqual(calls.filter(c => c.body && c.body.api === 'adminLog').length
 assert.ok(r.out.fixed.length && r.out.escalated.length, JSON.stringify(r.out));
 console.log('8 ok: dry run does nothing');
 
-// 9. 早上 7 點後第一次：靜音的昨天總結，一天一次
+// 9. 早上 7 點後第一次：昨天的日報（有通知），一天一次
 reset();
-r = await go({}, at('07:20'));
-assert.strictEqual(r.out.messages.length, 1); assert.ok(r.out.messages[0].silent && /昨天 11\/26：全部成功/.test(r.out.messages[0].text), JSON.stringify(r.out.messages));
+r = await go({ items: { [yest + ':social']: { at: 1, fix: 1, ok: 1 }, [yest + ':shortEn']: { at: 1, esc: 1, ok: 1 } } }, at('07:20'));
+assert.strictEqual(r.out.messages.length, 1);
+const rep = r.out.messages[0].text.replace(/<[^>]+>/g, '');
+assert.ok(!r.out.messages[0].silent, 'report rings');
+for (const re of [/日報・11\/26（四）/, /✅ 10 項全部成功/, /今天這期　中文 ✓・英文亞洲 ✓・英文歐洲 ✓・英文美洲 ✓/, /寄給讀者　亞洲 Email 3/, /美洲 Email 1/, /歐洲 –/,
+  /貼到社群　圖文 4\/4/, /自己處理 1 件・交給 Claude 1 件/, /有效 15 位・昨天 \+2／−1・近 7 天 \+11／−0/, /👍 3・👎 0・留言 1 則/, /貼文觀看 1,234 次・網站造訪 87/]) assert.ok(re.test(rep), re + '\n' + rep);
 r = await go(r.st, at('08:20'));
-assert.strictEqual(r.out.messages.filter(m => /昨天/.test(m.text)).length, 0);
-console.log('9 ok: daily summary once, silent');
+assert.strictEqual(r.out.messages.filter(m => /日報/.test(m.text)).length, 0);
+// 有問題的一天：列出哪幾項
+reset();
+const bad = T.dailyReport({ OV: { today, waves: W, runs: [], social: { days: [] }, days: [], active: 15 }, JOBS: { jobs: {} }, ARCH: { zh: new Set([yest]), en: new Set([yest]), enR: new Map([[yest, ['asia', 'europe']]]) } }, yest, at('07:20'), {}, null);
+assert.ok(/⚠️ \d+ 項裡 \d+ 項失敗/.test(bad) && /✗ 英文美洲版：/.test(bad) && !/曝光/.test(bad), bad);
+console.log('9 ok: daily report once, lists problems');
 
 // 10. 讀不到資料：連續第 3 次才通知
 reset();
