@@ -47,10 +47,38 @@ const linkOf = (short, src) => SITE + (isEn(short) ? '/en' : '') + '/issues/' + 
 // 發文前 main() 先確認落地頁已經上線（short.landing），還沒上線就退回當期網頁，貼文照發（使用者 2026-11-19：無論如何都要發文）
 const landingOf = (short, src) => SITE + (isEn(short) ? '/en' : '') + '/v/' + short.date + '/?src=' + src + (isEn(short) ? '_en' : '');
 const videoOf = short => BASE + '/' + short.date + (isEn(short) ? '-en' : '') + '.mp4';
-// Facebook、Threads 的第一個連結是訂閱（使用者 2026-11-27：FB 流量多，但看完影片到訂閱的路太長）；Instagram 說明文字的網址不能點，照舊寫網站網址
+// 貼文說明文字（使用者 2026-11-27，學「晶思 Chip Think」）：標題 → 一篇小短文（short.json 的 caption，最後問觀眾一句）→ 標籤 → 免責聲明＋刊頭。
+// - Facebook 不放連結：訂閱連結只放在粉專自己的留言（facebookComment）
+// - Threads 沒有自動留言，最後一段放落地頁連結；Threads 上限 500 字，放不下先拿掉標籤，再只留短文最後一段（問句）
+// - Instagram 說明文字的網址不能點，照舊寫網站網址（使用者 2026-11-16）
+// - 刊頭「早上五分鐘｜短影音｜M/D（週）」放最後一行，判斷貼過沒用「包含」刊頭（舊貼文刊頭在第一行，一樣認得）
+// 稿子沒有 caption（舊稿子）就用下面 legacyCaption 的舊格式
+const DISCLAIMER = { zh: '資訊整理，不構成投資建議', en: 'For information only, not investment advice.' };
+const THREADS_MAX = 500;
 function captionOf(short, platform) {
+  if (!short.caption) return legacyCaption(short, platform);
+  const en = isEn(short);
+  const go = short.landing === false ? linkOf(short, platform + '_short') : landingOf(short, platform + '_short');
+  const tags = [en ? 'FiveMinuteDaily' : '早上五分鐘'].concat(short.tags || []).map(t => '#' + String(t).replace(/^#/, '')).join(' ');
+  const tail = DISCLAIMER[en ? 'en' : 'zh'] + '\n' + headOf(short);
+  let body = String(short.caption).trim();
+  const extra = platform === 'threads' ? (en ? 'Get one story like this free every morning: ' : '免費訂閱，每天早上陪你看懂一件事：') + go
+    : platform === 'instagram' ? (en ? 'Free daily brief: ' + SITE + '/en' : '完整內容與免費訂閱：' + SITE) : '';
+  const build = withTags => [short.title, body, extra, withTags ? tags : '', tail].filter(Boolean).join('\n\n');
+  if (platform !== 'threads' || build(true).length <= THREADS_MAX) return build(true);
+  if (build(false).length <= THREADS_MAX) return build(false);
+  // 還是太長：只留最後一段（問觀眾的那句），影片本身就是前面的內容
+  body = body.split(/\n\s*\n/).pop().trim();
+  if (build(false).length <= THREADS_MAX) return build(false);
+  body = body.slice(0, Math.max(0, body.length - (build(false).length - THREADS_MAX) - 1)) + '…';
+  return build(false);
+}
+const posted = (text, short) => String(text || '').includes(headOf(short));
+// 舊格式（稿子沒有 caption）：刊頭＋標題＋連結
+function legacyCaption(short, platform) {
   const head = headOf(short) + '\n' + short.title + '\n\n';
   const go = short.landing === false ? linkOf(short, platform + '_short') : landingOf(short, platform + '_short');
+  if (platform === 'facebook') return head.trim(); // Facebook 不放連結，連結在留言
   if (isEn(short)) {
     if (platform === 'instagram') return head + 'Full issue and free subscription: ' + SITE + '/en\n\n' + TAGS_EN;
     return head + (short.landing === false ? 'Full issue: ' : 'Get one story like this free every morning: ') + go;
@@ -97,7 +125,7 @@ async function waitVideo(url, tries, gap) {
 async function threadsVideo(short, url, token) {
   const me = await call('GET', THREADS + '/me', { fields: 'id', access_token: token }, 'Threads');
   const recent = await call('GET', THREADS + '/' + me.id + '/threads', { fields: 'text', limit: '15', access_token: token }, 'Threads');
-  if ((recent.data || []).some(p => String(p.text || '').startsWith(headOf(short)))) return 'skipped';
+  if ((recent.data || []).some(p => posted(p.text, short))) return 'skipped';
   const box = await call('POST', THREADS + '/' + me.id + '/threads', { media_type: 'VIDEO', video_url: url, text: captionOf(short, 'threads'), is_made_with_ai: 'true', access_token: token }, 'Threads');
   for (let i = 0; i < 30; i++) { // 影片處理比圖片久，最多等 5 分鐘
     await sleep(10000);
@@ -112,7 +140,7 @@ async function threadsVideo(short, url, token) {
 
 async function facebookVideo(short, url, page) {
   const recent = await call('GET', GRAPH + '/' + page.id + '/videos', { fields: 'id,description', limit: '15', access_token: page.token }, 'Facebook');
-  const old = (recent.data || []).find(v => String(v.description || '').startsWith(headOf(short)));
+  const old = (recent.data || []).find(v => posted(v.description, short));
   if (old) { short.fbVideo = old.id; return 'skipped'; }
   const v = await call('POST', GRAPH + '/' + page.id + '/videos', { file_url: url, title: short.title, description: captionOf(short, 'facebook'), access_token: page.token }, 'Facebook');
   short.fbVideo = v.id;
@@ -141,7 +169,7 @@ async function facebookComment(short, page) {
 
 async function instagramReel(short, url, acct) {
   const recent = await call('GET', GRAPH + '/' + acct.id + '/media', { fields: 'caption', limit: '15', access_token: acct.token }, 'Instagram');
-  if ((recent.data || []).some(p => String(p.caption || '').startsWith(headOf(short)))) return 'skipped';
+  if ((recent.data || []).some(p => posted(p.caption, short))) return 'skipped';
   const box = await call('POST', GRAPH + '/' + acct.id + '/media', { media_type: 'REELS', video_url: url, caption: captionOf(short, 'instagram'), share_to_feed: 'true', is_ai_generated: 'true', access_token: acct.token }, 'Instagram');
   for (let i = 0; i < 30; i++) {
     await sleep(10000);
@@ -284,6 +312,6 @@ async function main() {
   if (failed.length) throw new Error('短影音有 ' + failed.length + ' 個平台沒發出去：\n' + failed.join('\n'));
 }
 
-module.exports = { headOf, captionOf, videoOf, PLATFORMS };
+module.exports = { headOf, captionOf, commentOf, videoOf, PLATFORMS };
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });

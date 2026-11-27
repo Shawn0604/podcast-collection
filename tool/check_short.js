@@ -151,9 +151,41 @@ function check(dir, opts) {
     }
   })(j.scenes, 'scenes');
   if (j.title) for (const v of numbersIn(j.title)) if (!known.has(v) && !known.has(v.replace('%', ''))) errors.push('標題的數字 ' + v + ' 查不到來源，也沒有寫在 derived');
+  postText(j, en, known).forEach(([lvl, m]) => (lvl === 'warn' ? warns : errors).push(m));
   // 撞題只在寫稿時擋（routine）；short.yml 產生影片前的複查帶 --no-repeat，已經推上來的稿子照樣做成影片、照樣發（無論如何都要發文）
   if (!opts.noRepeat) repeats(j, issues, folder, en).forEach(m => errors.push(m));
   return { errors, warns, chars, en };
+}
+
+// 貼文說明文字（使用者 2026-11-27，學「晶思 Chip Think」：說明文字是一篇小短文，有日期、來源，最後問觀眾一句；不放連結）
+// caption：中文 150–320 字、英文 50–110 words；最後一句是問句；不能有網址；每行結尾不加句號（品質準則第 22 條）；套路句和數字查證同旁白
+// tags：2–4 個主題標籤（不含 #，品牌標籤 #早上五分鐘／#FiveMinuteDaily 由 short_post.js 自動加）
+// 沒寫 caption 只提醒（舊稿子、補發照樣過，發文改用舊格式）；寫了但不合規就擋
+// 標題：用兩個具體事實的反差寫成陳述句，「……為什麼……？」只提醒
+function postText(j, en, known) {
+  const out = [], c = j.caption;
+  const t = String(j.title || '');
+  if (en ? /^why\b/i.test(t) || /\bwhy\b.*\?$/i.test(t) : /為什麼.*？$/.test(t)) out.push(['warn', en ? 'title: prefer two concrete facts with a twist as a statement over a "Why …?" question (docs/shorts.md)' : '標題：建議寫成兩個具體事實的反差（陳述句），少用「……為什麼……？」（docs/shorts.md）']);
+  if (c == null || c === '') { out.push(['warn', en ? 'no caption: the post uses the old format (title only; docs/shorts.md)' : '沒有 caption：貼文會改用舊格式（刊頭＋標題），見 docs/shorts.md「選題、標題、貼文說明文字」']); return out; }
+  const s = String(c).trim(), err = m => out.push(['err', m]);
+  if (en) {
+    const w = words(s);
+    if (w < 50 || w > 110) err('caption is ' + w + ' words, needs 50–110');
+    if (!/\?\s*$/.test(s)) err('caption must end with a question to the viewer');
+    for (const [re, why] of BANNED_EN) if (re.test(s)) err('caption: ' + why);
+  } else {
+    const n = s.replace(STRIP, '').length;
+    if (n < 150 || n > 320) err('caption 是 ' + n + ' 字，要 150–320 字');
+    if (!/[？?]\s*$/.test(s)) err('caption 最後一句要問觀眾（以「？」結尾）');
+    if (/。\s*(\n|$)/.test(s)) err('caption 每行結尾不加句號（品質準則第 22 條）');
+    for (const [re, why] of BANNED) if (re.test(s)) err('caption：' + why);
+  }
+  if (/https?:\/\/|www\.|\.today\b|\.com\b/i.test(s)) err(en ? 'caption must not contain links (the signup link goes in the Facebook comment)' : 'caption 不能放連結（訂閱連結放在 Facebook 留言）');
+  if (/#/.test(s)) err(en ? 'caption: put hashtags in "tags", not in the text' : 'caption 裡不要寫 #標籤，放在 tags');
+  for (const v of numbersIn(s)) if (!known.has(v) && !known.has(v.replace('%', ''))) err((en ? 'caption number ' : 'caption 的數字 ') + v + (en ? ' not found in the last 7 days of issues or derived' : ' 在最近 7 天的日報找不到，也沒有寫在 derived'));
+  const tags = j.tags;
+  if (!Array.isArray(tags) || tags.length < 2 || tags.length > 4 || tags.some(x => !/^[^\s#]{1,20}$/.test(String(x)))) err(en ? 'tags: 2–4 hashtags without "#" or spaces' : 'tags 要 2–4 個標籤（不含 #、不能有空白）');
+  return out;
 }
 
 // 撞題（使用者 2026-11-27）：同一個粉專最近已經有一支講同一件事的影片，Facebook 幾乎不推送（11/23 中文版和同一天的英文版同一個故事：3 次觀看；

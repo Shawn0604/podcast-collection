@@ -60,9 +60,9 @@
 | Threads 貼文 | `/issues/日期/?src=threads` |
 | Facebook 貼文 | `/issues/日期/?src=facebook` |
 | Telegram 貼文 | `/issues/日期/?src=telegram`（英文頻道在 `/en/` 底下） |
-| 短影音貼文（Threads、Facebook） | 2026-11-27 起連到落地頁 `/v/日期/?src=threads_short`、`facebook_short`（落地頁還沒上線就連 `/issues/日期/`，標記相同）；Facebook 影片下面的留言 `/v/日期/?src=facebook_comment` |
+| 短影音貼文（Threads、Facebook） | Threads 說明文字連到落地頁 `/v/日期/?src=threads_short`；Facebook 說明文字不放連結，影片下面粉專的留言 `/v/日期/?src=facebook_comment`（落地頁還沒上線就連 `/issues/日期/`，標記相同）。`facebook_short` 只用在 2026-11-27 當天（說明文字還有連結） |
 | 短影音貼文（Telegram） | `/issues/日期/?src=telegram_short`（頻道的人多半已經訂閱，照舊連當期）；Instagram 說明文字的網址不能點，靠個人檔案連結 |
-| 英文短影音貼文 | `/en/v/日期/?src=threads_short_en`、`facebook_short_en`、留言 `facebook_comment_en`；Telegram `/en/issues/日期/?src=telegram_short_en` |
+| 英文短影音貼文 | `/en/v/日期/?src=threads_short_en`、Facebook 留言 `facebook_comment_en`；Telegram `/en/issues/日期/?src=telegram_short_en` |
 | 信件最上面「朋友轉寄給你的？免費訂閱」 | `/?ref=推薦碼&src=forward`（英文 `/en/?…`） |
 | 分享按鈕（信尾、歡迎信、每期網頁） | `/issues/日期/?ref=推薦碼&src=share_line`、`share_whatsapp`、`share_facebook`、`share_linkedin`；網頁的「複製連結」是 `share_link`，上方「分享本期」（手機的系統分享選單）是 `share`；信尾「你的推薦連結」是 `/?ref=推薦碼&src=share_mail` |
 | RSS 訂閱源 | `/issues/日期/?src=rss`（英文 `/en/issues/日期/?src=rss`） |
