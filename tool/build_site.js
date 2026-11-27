@@ -12,6 +12,7 @@ const path = require('path');
 const { assemble, KEYS } = require('./send_mail');
 const { webIssue, WEB_CLASSES } = require('./pdf_layout');
 const buildSeoPages = require('./seo_pages');
+const buildShortPages = require('./short_pages');
 const EN_ED = require('./en_edition');
 // 單期網頁的內容：和 PDF 同一套版面（今日主題、3 件事、市場數字、每則的來源標示）。做不出來就退回 Email 的版面
 const issueHtml = (d, j, s, lang) => {
@@ -239,6 +240,9 @@ const zhPage = o => {
 };
 const seo = buildSeoPages({ OUT, ROOT, SITE, issues, enIssues, unverified: UNVERIFIED, zhPage,
   enPage: o => enPage(Object.assign({}, o, { ogTitle: o.title.replace(/ \| FiveMinute Daily$/, '') })) });
+// 短影音落地頁 /v/日期/、/en/v/日期/（tool/short_pages.js）：noindex，不進 sitemap
+const shortPages = buildShortPages({ OUT, ROOT, SITE, zhPage,
+  enPage: o => enPage(Object.assign({}, o, { ogTitle: o.title.replace(/ \| FiveMinute Daily$/, '') })) });
 const urls = ['/', '/about/', '/method/', '/privacy/'].concat(issues.map(x => '/issues/' + x.date + '/')).concat(seo.zh)
   .concat(['/en/'])
   .concat(enIssues.length ? ['/en/issues/'].concat(enIssues.map(x => '/en/issues/' + x.date + '/')) : []).concat(seo.en);
@@ -284,4 +288,5 @@ fs.writeFileSync(path.join(OUT, 'en', 'rss.xml'), rssFeed({ title: 'FiveMinute D
   enIssues.slice(0, RSS_N).map(x => rssItem(x, '/en/issues/' + x.date + '/', EN_HM[x.region] || '09:20', 'Read the full issue →', 'en'))));
 fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ' + SITE + '/sitemap.xml\nSitemap: ' + SITE + '/news-sitemap.xml\n');
 console.log('名詞解釋與節目頁：中文 ' + seo.zh.length + ' 頁、英文 ' + seo.en.length + ' 頁');
+console.log('短影音落地頁：中文 ' + shortPages.zh.length + ' 頁、英文 ' + shortPages.en.length + ' 頁');
 console.log('做好 ' + issues.length + ' 期：' + issues.map(x => x.date).join(', ') + '；英文版 ' + enIssues.length + ' 期');

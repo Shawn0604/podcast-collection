@@ -287,7 +287,7 @@ git add issues/DATE/short.json && git commit -m "short DATE" && git push origin 
 - 事實、數字、日期以那一版和它的 sources.json 為準，不加日報沒有的事；每個數字都要在最近 7 天的日報（中文、en/ 或 en-*/）找得到，否則寫進 derived 說明怎麼算。
 - 禁用：「It's not X, it's Y」、In short、Simply put、Here's the thing、two things、破折號。判斷要在那一場的 source 寫「… is our view, not investment advice」。
 - 檔案要有 "lang": "en"、"date"、"title"（貼文標題，90 字元內，最好是問句或具體的利害關係）。kicker、tag 用大寫英文。整份不能有中文字或全形標點。
-- 6–7 場：第一場 hook、最後一場 cta，cta 的兩句固定是「FiveMinute Daily. One story, made simple, every morning.」「The link's in the bio. See you tomorrow.」。每場 1–3 句、每句 20 個英文字以內，旁白總共 110–135 個英文字（af_heart 每秒約 2.9 字，影片約 45–50 秒）。
+- 6–7 場：第一場 hook、最後一場 cta，cta 的兩句固定是「FiveMinute Daily. One story, made simple, every morning.」「The free signup link is below. See you tomorrow.」。每場 1–3 句、每句 20 個英文字以內，旁白總共 110–135 個英文字（af_heart 每秒約 2.9 字，影片約 45–50 秒）。
 - 用 python3 或 node 組 JSON 再寫檔。推送前跑 node tool/check_short.js issues/DATE/en，印出「通過檢查」才能推；不通過就照訊息修正，兩次還不通過就不推、直接結束。
 git add issues/DATE/en/short.json && git commit -m "short DATE en" && git push origin main。失敗就 git pull --rebase 後重試。推上去之後不要再改（晚上發文時用的就是這一版）。
 

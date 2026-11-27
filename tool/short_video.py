@@ -27,10 +27,10 @@ KOKORO_FILES = {'kokoro-v1.0.onnx': 'https://github.com/thewh1teagle/kokoro-onnx
                 'voices-v1.0.bin': 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin'}
 
 UI = {
-    'zh': dict(brand='早上五分鐘', tag='新聞解說', tagline='每天早上五分鐘，掌握真正重要的資訊', btn='免費訂閱電子報', bio='連結在個人檔案',
+    'zh': dict(brand='早上五分鐘', tag='新聞解說', tagline='每天早上五分鐘，掌握真正重要的資訊', btn='免費訂閱電子報', bio='訂閱連結在貼文下方',
                disclaimer='資訊整理，不是買賣建議', keypoints='重點', bullet='・', html='zh-Hant', suffix=''),
     'en': dict(brand='FiveMinute Daily', tag='News explained', tagline='What you need to know today, in five minutes', btn='Subscribe free',
-               bio='Link in bio', disclaimer='For information only, not investment advice', keypoints='KEY POINTS', bullet='• ', html='en', suffix='-en'),
+               bio='Signup link below', disclaimer='For information only, not investment advice', keypoints='KEY POINTS', bullet='• ', html='en', suffix='-en'),
 }
 LANG = ['zh']  # main() 依 short.json 設定
 

@@ -23,7 +23,9 @@ const BANNED_EN = [
   [/\b(in short|in a nutshell|simply put|to sum up|let'?s dive|here'?s the thing|two things|three things|it'?s worth noting)\b/i, 'stock AI phrase'],
   [/—| - /, 'dash'],
 ];
-const CTA_EN = ['FiveMinute Daily. One story, made simple, every morning.', "The link's in the bio. See you tomorrow."];
+// 第二句 2026-11-27 起改成「連結在貼文下方」（Facebook、Threads 的說明文字和 Facebook 留言都有訂閱連結）；之前寫好的稿子用舊句子也照樣通過
+const CTA_EN = ['FiveMinute Daily. One story, made simple, every morning.', "The free signup link is below. See you tomorrow."];
+const CTA_EN_OLD = ['FiveMinute Daily. One story, made simple, every morning.', "The link's in the bio. See you tomorrow."];
 // 英文版畫面上限（字元數；大標題太寬會自動縮字）。2026-11-23 英文樣板都在範圍內
 const clen = s => String(s || '').replace(/\*/g, '').length;
 const FIT_EN = {
@@ -85,7 +87,7 @@ function check(dir, opts) {
   if (sc.length && sc[0].type !== 'hook') errors.push('第一場要是 hook');
   if (sc.length && sc[sc.length - 1].type !== 'cta') errors.push('最後一場要是 cta');
   let chars = 0;
-  if (en && sc.length && JSON.stringify(sc[sc.length - 1].lines) !== JSON.stringify(CTA_EN)) errors.push('cta lines must be exactly: ' + CTA_EN.join(' / '));
+  if (en && sc.length && ![CTA_EN, CTA_EN_OLD].some(c => JSON.stringify(sc[sc.length - 1].lines) === JSON.stringify(c))) errors.push('cta lines must be exactly: ' + CTA_EN.join(' / '));
   sc.forEach((s, i) => {
     const at = '第 ' + (i + 1) + ' 場（' + s.type + '）';
     if (!TYPES.includes(s.type)) errors.push(at + '：type 只能是 ' + TYPES.join('、'));

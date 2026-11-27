@@ -527,7 +527,7 @@ const SRC = (() => {
     }
   }
   const path = location.pathname.replace(/^\/en(?=\/|$)/, '');
-  const land = /^\/issues\/\d/.test(path) ? 'issue' : /^\/learn/.test(path) ? 'learn' : /^\/podcasts/.test(path) ? 'podcast' : /^\/tsmc-adr/.test(path) ? 'adr' : /^\/usd-twd/.test(path) ? 'fx' : /^\/twse-holidays/.test(path) ? 'holidays' : /^\/companies/.test(path) ? 'company' : /^\/method/.test(path) || q.has('method') ? 'method' : /^\/?$/.test(path) && !location.search.replace(/[?&](src|utm_[a-z]+|ref)=[^&]*/g, '') ? 'home' : 'other';
+  const land = /^\/issues\/\d/.test(path) ? 'issue' : /^\/learn/.test(path) ? 'learn' : /^\/podcasts/.test(path) ? 'podcast' : /^\/tsmc-adr/.test(path) ? 'adr' : /^\/usd-twd/.test(path) ? 'fx' : /^\/twse-holidays/.test(path) ? 'holidays' : /^\/companies/.test(path) ? 'company' : /^\/v\/\d/.test(path) ? 'short' :/^\/method/.test(path) || q.has('method') ? 'method' : /^\/?$/.test(path) && !location.search.replace(/[?&](src|utm_[a-z]+|ref)=[^&]*/g, '') ? 'home' : 'other';
   const now = ok((from || 'direct') + ':' + land);
   let saved = '';
   try { saved = ok(localStorage.getItem('fm_src') || ''); } catch (e) {}
@@ -1714,7 +1714,9 @@ function renderPrivacy() {
 function renderPage(p) {
   const pg = document.getElementById('pg');
   if (!pg) return renderNotFound();
-  if (p.cta) pg.insertAdjacentHTML('beforeend', ctaHTML(p.cta[0], p.cta[1]));
+  // ctaAfter：訂閱框放在這個元素後面（短影音落地頁放在標題下面，第一屏就看得到）；沒有就放頁面最後
+  const at = p.ctaAfter && pg.querySelector(p.ctaAfter);
+  if (p.cta) at ? at.insertAdjacentHTML('afterend', ctaHTML(p.cta[0], p.cta[1])) : pg.insertAdjacentHTML('beforeend', ctaHTML(p.cta[0], p.cta[1]));
   view.insertAdjacentHTML('beforeend', FOOT);
   bindCta();
 }

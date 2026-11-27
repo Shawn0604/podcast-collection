@@ -130,6 +130,13 @@ for (const [lg, pre] of [['zh', '/'], ['en', '/en/']]) {
   add(lg + '-company-aramco', pre + 'companies/saudi-aramco/');
   add(lg + '-company-apple', pre + 'companies/apple/');
   add(lg + '-company-nvidia', pre + 'companies/nvidia/');
+  // 短影音落地頁（tool/short_pages.js）：最新一支；訂閱框、切到 LINE、已訂閱（不顯示訂閱框）
+  const vDir = path.join(SITE, pre.slice(1), 'v'), vLast = fs.existsSync(vDir) ? fs.readdirSync(vDir).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().pop() : '';
+  if (vLast) {
+    add(lg + '-short', pre + 'v/' + vLast + '/');
+    add(lg + '-short-line', pre + 'v/' + vLast + '/', { act: click('#seg [data-m=line]') });
+    add(lg + '-short-me', pre + 'v/' + vLast + '/', { ls: prof(me) });
+  }
   add(lg + '-404', pre + 'no-such-page/', { notfound: true });
   add(lg + '-invalid', pre + '?t=tok_gone_12345678');
   add(lg + '-rated-up', pre + '?t=' + (lg === 'zh' ? 'tok_email_12345678' : 'tok_en_1234567890') + '&rate=up&d=' + LAST);

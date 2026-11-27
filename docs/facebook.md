@@ -36,7 +36,7 @@ API 的網址與參數依 Meta 官方文件（2026-11-15 讀的版本）：[粉�
 |---|---|---|
 | `THREADS_KEY` | 加密權杖檔的金鑰（和 Threads 共用） | 一直 |
 | `FB_APP_ID`、`FB_APP_SECRET` | Meta 應用程式的編號與密鑰 | 只有 `setup` |
-| `FB_USER_TOKEN` | 短期用戶權杖（要有 `pages_show_list`、`pages_manage_posts`、`pages_read_engagement`） | 只有 `setup` |
+| `FB_USER_TOKEN` | 短期用戶權杖（要有 `pages_show_list`、`pages_manage_posts`、`pages_read_engagement`；短影音的訂閱留言另外要 `pages_manage_engagement`，沒有也能發文） | 只有 `setup` |
 | `FB_PAGE_ID` | 粉專編號 | 選用，帳號管理多個粉專時 |
 | `FB_PAGE_TOKEN` | 粉專權杖 | 選用，不跑 `setup` 而自己貼權杖時 |
 
@@ -52,6 +52,17 @@ API 的網址與參數依 Meta 官方文件（2026-11-15 讀的版本）：[粉�
 6. Actions → facebook → Run workflow，`action` 選 `post`，再用沒登入的瀏覽器打開粉專確認看得到。
 
 同一次 `setup` 也會設定 Instagram（權杖有 Instagram 權限、粉專有連結 Instagram 專業帳號時），見 [instagram.md](instagram.md)。
+
+## 短影音的訂閱留言（2026-11-27）
+
+短影音貼到粉專後，[tool/short_post.js](../tool/short_post.js) 會用粉專身分在影片下面留言放訂閱連結（見 [shorts.md](shorts.md)）。這要權杖多一個 `pages_manage_engagement`；沒有的話影片照常貼出，只是不留言，原因寫進後台社群紀錄的備註。加權限的步驟：
+
+1. [Meta for Developers](https://developers.facebook.com/apps/) → FiveMinute Daily → 使用案例「管理粉絲專頁上的所有內容」→ 權限加上 `pages_manage_engagement`。
+2. 圖形 API 測試工具：原本勾的權限（見 [reach.md](reach.md) 第二階段）再加 `pages_manage_engagement`，產生權杖，更新 secret `FB_USER_TOKEN`（一小時內接著做下一步）。
+3. Actions → facebook → `setup`，記錄裡「權杖的權限」要看到 `pages_manage_engagement=granted`。
+4. Actions → short → `check`（issue 填 example）：看到「Facebook 可以在影片下面留言」就好了。
+
+沒驗證過：在上線模式、沒經過 App Review 的應用程式能不能用這個權限留言（自己的粉專、自己是管理員，發文權限是可以的）。
 
 ## 手動操作
 

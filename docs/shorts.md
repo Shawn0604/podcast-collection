@@ -62,7 +62,7 @@ routine 第 6.6 節 → issues/DATE/short.json（稿子＋每一場畫面的資�
 | `cards` | `kicker`、`title`、`cards: [{tag, title, sub, at}]` | 時間卡片：原因、事件 |
 | `chain` | `kicker`、`nodes: [{title, sub, link, at, hot}]` | 因果鏈 A → B → C；`link` 是箭頭旁的說明 |
 | `takeaway` | `kicker`、`points: [{mark, title, sub}]`、`card: {title, bullets, at}` | 結論；`card` 出現時上面變淡 |
-| `cta` | 只有 `lines` | 結尾：品牌、訂閱按鈕、網址（固定） |
+| `cta` | 只有 `lines` | 結尾：品牌、訂閱按鈕、網址、「訂閱連結在貼文下方」（固定） |
 
 畫面放得下的上限（2026-11-21 壓力測試，超過會壓到字幕；check_short.js 會擋）：
 
@@ -98,12 +98,14 @@ v1 太生硬（像一串新聞標題），v2 太像 AI（「不是 X 而是 Y」
 | 平台 | 方式 | 不重複貼 |
 |---|---|---|
 | Threads | 影片貼文（`media_type=VIDEO`），標記 AI 生成 | 讀最近貼文，開頭是「早上五分鐘｜短影音｜M/D」就跳過 |
-| Facebook 粉專 | 影片（`/videos`，`file_url`） | 讀最近的影片說明 |
+| Facebook 粉專 | 影片（`/videos`，`file_url`）；貼完由粉專在影片下面留言放訂閱連結（`/{video-id}/comments`，要 `pages_manage_engagement`；留過就不再留，失敗只寫進社群紀錄備註，不算發文失敗） | 讀最近的影片說明 |
 | Instagram | Reels（`media_type=REELS`，同時出現在動態），標記 AI 生成 | 讀最近貼文說明 |
 | Telegram 中文頻道（英文版：英文頻道） | `sendVideo`，按鈕連到當期網頁；不置頂（置頂留給每天的日報） | 查不到舊訊息：改查後台社群紀錄，今天已貼成功就跳過（讀不到紀錄就照貼）。2026-11-23 起 |
 
 - 貼文開頭「早上五分鐘｜短影音｜M/D（週）」，和每天圖片貼文的開頭不同，兩邊的不重複檢查互不干擾
-- 連結的來源標記：`?src=threads_short`、`facebook_short`、`telegram_short`（[growth.md](growth.md)）
+- **落地頁**（使用者 2026-11-27：FB 觀看多，但看完影片到訂閱要點好幾步）：Facebook、Threads 的說明文字連到 `/v/DATE/`（英文 `/en/v/DATE/`），[tool/short_pages.js](../tool/short_pages.js) 部署網站時用 short.json 做：標題同影片、旁白整理成文字、出處，和首頁同一個訂閱框放在標題下面；noindex。short.json 推上來就會部署（site.yml），發文前最多等 5 分鐘，還沒上線就改連當期網頁
+- 片尾：畫面「訂閱連結在貼文下方」，旁白「想每天收到，連結在貼文下方，明天見。」（英文「The free signup link is below. See you tomorrow.」）
+- 連結的來源標記：`?src=threads_short`、`facebook_short`、`facebook_comment`、`telegram_short`（[growth.md](growth.md)）
 - 每個平台失敗會重試一次；結果寫進後台社群紀錄（platform：`threads-video`、`facebook-video`、`instagram-reels`、`telegram-zh-video`）。有平台失敗就讓 Action 失敗，GitHub 會寄通知
 - 影片規格照 Instagram Reels：H.264、AAC 48kHz 128kbps、faststart、1080×1920、30fps
 
@@ -131,7 +133,7 @@ Apps Script waveTick（每小時）→ 紐約當地 8–11 點、紐約和台北
 |---|---|
 | 位置 | `issues/DATE/en/short.json`，要有 `"lang": "en"`；`date` 是上一層資料夾的日期 |
 | 長度 | 每句 20 個英文字內；整支 100–140 字（建議 110–135；af_heart 每秒約 2.9 字） |
-| 結尾 | cta 兩句固定：「FiveMinute Daily. One story, made simple, every morning.」「The link's in the bio. See you tomorrow.」 |
+| 結尾 | cta 兩句固定：「FiveMinute Daily. One story, made simple, every morning.」「The free signup link is below. See you tomorrow.」（2026-11-27 前是「The link's in the bio. See you tomorrow.」，舊稿照樣通過） |
 | 不能有 | 中文字、全形標點；「It's not X, it's Y」、In short、Simply put、Here's the thing、two things 這類套路句；破折號 |
 | 數字 | 和中文版一樣要在最近 7 天的日報找得到（中文版和 `en/` 都算），否則寫進 `derived`。英文日期（Nov 25、Dec 8–9）不算數字 |
 | 標題 | `title` 90 字元內 |
