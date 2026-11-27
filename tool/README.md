@@ -23,6 +23,7 @@
 | [telegram.js](telegram.js) | send_mail.js、[telegram.yml](../.github/workflows/telegram.yml) | 把一期貼到 Telegram 頻道並置頂（中文、英文各一個頻道）；同一天已經貼過就跳過。見 [docs/telegram.md](../docs/telegram.md) |
 | [health_notify.js](health_notify.js) | [health.yml](../.github/workflows/health.yml) | 值班助理的 Telegram 私訊：把 Claude 值班助理推上來的回報（`notes/assistant/*.txt`）私訊給使用者；`ACTION=chat-id` 找使用者的 chat id、`ACTION=test` 送測試私訊。見 [docs/admin.md](../docs/admin.md)〈值班助理〉 |
 | [fetch_shorts.js](fetch_shorts.js) | [research.yml](../.github/workflows/research.yml) | 短影音研究員的資料：抓 `research/shorts-watchlist.json` 每個 YouTube 頻道最新的 Shorts 和觀看次數，算出比該頻道中位數好 2.5 倍以上的，附上我們自己最近 14 天的短影音數字，寫進 `data/research/shorts.json`；`--check` 只印不寫。見 [docs/shorts.md](../docs/shorts.md)〈短影音研究員〉 |
+| [weekly_data.js](weekly_data.js) | [research.yml](../.github/workflows/research.yml) | 週一週報的資料：後台的訂閱、來源、曝光、網站造訪、評分、想追，加上 Threads／Facebook／Instagram 貼文底下的留言（只有文字，沒有讀者名字或帳號），寫進 `data/research/weekly.json`；`--print` 只印摘要。見 [docs/weekly.md](../docs/weekly.md) |
 | [../lib/line_card.mjs](../lib/line_card.mjs) | send_mail.js、LINE webhook | LINE 卡片版面（3 件事＋你追的更新數＋看我的全文＋下載 PDF） |
 | [line_richmenu.py](line_richmenu.py) | [line-richmenu.yml](../.github/workflows/line-richmenu.yml) | 畫 LINE 圖文選單（2500×1686），同時輸出每格的位置 `richmenu.json` |
 | [line_richmenu.js](line_richmenu.js) | line-richmenu.yml | 上傳圖文選單到 LINE、設成預設、刪掉舊的；每格按下去做什麼寫在 `ACTIONS`。見 [docs/line.md](../docs/line.md) |

@@ -1,9 +1,10 @@
-# 短影音研究員的資料（使用者 2026-11-27：要一個研究員告訴我有哪些同類型的短影片做得很好，可以借鑑）。
+# 週一週報的資料（使用者 2026-11-27：短影音研究員、成長分析師、讀者之聲）。
 # 每週一台北 00:00（GitHub 排程常晚 3 小時，研究員 routine 在台北 10:00 才讀，來得及）、或手動執行：
 # tool/fetch_shorts.js 抓 research/shorts-watchlist.json 每個 YouTube 頻道最新的 Shorts 和觀看次數，挑出比該頻道平常好很多的，
-# 附上我們自己最近 14 天的短影音數字，寫進 data/research/shorts.json 推回 main。不寄信、不發文、不部署。
-# Claude 的「短影音研究員」routine 讀它寫週報（routine/researcher-prompt.txt），回報推到 notes/research/ → health.yml 私訊使用者。
-# 需要 repo secrets：SEND_API_KEY（讀後台的曝光數字；沒有就只抓別人的）
+# 附上我們自己最近 14 天的短影音數字，寫進 data/research/shorts.json；
+# tool/weekly_data.js 把後台的訂閱、曝光、評分、想追和社群留言（只有文字，沒有帳號）整理成 data/research/weekly.json。推回 main。不寄信、不發文、不部署。
+# Claude 的「週一週報」routine 讀它們寫週報（routine/monday-report-prompt.txt），推到 notes/weekly/ → health.yml 私訊使用者。
+# 需要 repo secrets：SEND_API_KEY；讀留言另外用 THREADS_TOKEN／THREADS_KEY／FB_PAGE_TOKEN（和 reach.yml 一樣，沒有或權限不夠就記在 comment_errors）
 name: research
 
 on:
@@ -31,11 +32,18 @@ jobs:
         env:
           SEND_API_KEY: ${{ secrets.SEND_API_KEY }}
         run: node tool/fetch_shorts.js
+      - name: 整理訂閱、曝光、讀者意見
+        env:
+          SEND_API_KEY: ${{ secrets.SEND_API_KEY }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          THREADS_KEY: ${{ secrets.THREADS_KEY }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: node tool/weekly_data.js
       - name: 推回 main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add data/research/shorts.json
+          git add data/research/shorts.json data/research/weekly.json
           if git diff --cached --quiet; then echo "沒有變化"; exit 0; fi
           git commit -m "research shorts $(TZ=Asia/Taipei date +%F)"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
