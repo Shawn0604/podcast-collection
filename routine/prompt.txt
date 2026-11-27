@@ -30,6 +30,7 @@ DATE＝今天台北時間 YYYY-MM-DD（TZ=Asia/Taipei date +%F），MM/DD＝月�
 
 == 0. 開工（5 分鐘）==
 repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxdepth 4 -name podcast-collection -type d）。git checkout main && git pull。
+如果 git pull 失敗（訊息有 divergent branches / Need to specify how to reconcile，或 git status 說 main 跟 origin/main 分岔）：雲端偶爾拿到幾天前的舊 clone，本機 main 是舊的。使用者授權這一步（2026-11-27）：git fetch origin && git branch -f stale-main main && git checkout -B main origin/main，確認 git status 說 up to date 後，重新讀一次 routine/prompt.txt（剛才讀到的可能是舊版），照新版做。不要用 git reset --hard，不要在舊的 main 上寫稿或推送。
 讀：routine/sources.md（固定追蹤的來源）、state/covered.json（已推薦過的，不要重複）、最近 3 天的 issues/*/summary.json、tool/digest-template.html（區塊與每則的 HTML 版型）、site/menu.json（訂閱頁的菜單）、data/latest/follow.json（讀者追蹤項目的新東西，第 5.5 節用）。
 
 == 1. 找內容（15 分鐘）==
