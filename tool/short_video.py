@@ -196,7 +196,7 @@ def st_hook(sc, k):
     return f'<div class="kick">{txt(sc.get("kicker"))}</div><h1>{txt(sc.get("title"))}</h1><div class="chips">{chips}</div>'
 
 
-def st_chart(sc, k):
+def st_chart(sc, k, ann_on=True):
     pts = sc['points']
     show = sum(1 for p in pts if k >= int(p.get('at', 0)))
     vals = [float(p['value']) for p in pts]
@@ -222,7 +222,7 @@ def st_chart(sc, k):
     biggest = max(segs, key=lambda s: abs(s[1]))[0] if segs else -1
     ann = ''
     for i, d in segs:
-        if i >= show:
+        if i >= show or not ann_on:
             continue
         pct = d / vals[i - 1] * 100 if vals[i - 1] else None  # 前一個是 0，算不出百分比
         arrow, col = ('▲', up) if d > 0 else ('▼', down) if d < 0 else ('－', '#4A6257')
@@ -293,8 +293,219 @@ def st_cta(sc, k):
 
 STAGES = dict(hook=st_hook, chart=st_chart, bignumber=st_bignumber, cards=st_cards, chain=st_chain, takeaway=st_takeaway, cta=st_cta)
 
+# ---------- v4 版型（使用者 2026-11-27，學 FB 粉專「晶思 Chip Think」）----------
+# short.json 寫 "style": "v4" 才用（或環境變數 SHORT_STYLE=v4）。和舊版的差別：
+# - 一張固定的深綠畫布（細格線），上方固定主題列（short.json 的 topic），整支不換底色；同一場裡換句是直接切換，只有換場才短暫淡入淡出（沒有字疊在一起的重影）
+# - 「畫關係」的版型：grid（圖示數量格，例如連賣 9 天）、flow（誰賣、誰買、流向哪裡）、quote（文件或公告的關鍵一句標亮）
+# - 字幕一行短句、白字、不加底框；結尾是故事的問題（question），品牌只留在左上角
+STYLE = ['v3']
+CSS4 = """
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden}
+body{font-family:'Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;-webkit-font-smoothing:antialiased;position:relative;
+ background:#0B3326;color:#fff;--ink:#fff;--soft:rgba(255,255,255,.66);--line:rgba(255,255,255,.16);--acc:#C6F432;--card:rgba(255,255,255,.06);
+ --up:#FF7A6B;--down:#86E39B;--green:#0F3D2E;--lime:#C6F432}
+body::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.035) 2px,transparent 2px);background-size:72px 72px}
+.num,.en{font-family:'Bricolage Grotesque','Noto Sans TC',sans-serif}
+.brand{position:absolute;top:176px;left:76px;right:150px;display:flex;align-items:center;gap:14px;font-size:28px;font-weight:700;letter-spacing:2px}
+.brand img{width:46px;height:46px}
+.brand span{margin-left:auto;color:var(--soft);font-weight:600;font-size:26px}
+.topic{position:absolute;top:262px;left:76px;right:150px}
+.topic small{display:flex;align-items:center;gap:14px;font-size:26px;font-weight:700;letter-spacing:4px;color:var(--acc)}
+.topic small::before{content:'';width:44px;height:3px;background:var(--acc)}
+.topic b{display:block;margin-top:12px;font-size:50px;line-height:1.25;font-weight:900;letter-spacing:1px}
+.topic b em{font-style:normal;color:var(--acc)}
+.prog{position:absolute;top:420px;left:76px;right:150px;display:flex;gap:8px}
+.prog i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.prog i.on{background:var(--acc)}
+.stage{position:absolute;top:480px;left:76px;right:110px;height:720px;overflow:hidden}
+.fit{position:relative}
+.src{position:absolute;top:1222px;left:76px;right:150px;font-size:23px;line-height:1.4;color:var(--soft);border-left:4px solid var(--line);padding-left:14px}
+.cap{position:absolute;top:1300px;left:60px;right:120px;text-align:center}
+.cap p{display:inline;font-size:58px;line-height:1.4;font-weight:900;letter-spacing:1px;text-wrap:balance}
+.cap p b{color:var(--acc);white-space:nowrap}
+.cap .sg{display:inline-block}
+.hide{visibility:hidden}
+.dim{opacity:.3}
+.kick{font-size:28px;font-weight:700;letter-spacing:4px;color:var(--soft)}
+h1{font-size:112px;line-height:1.15;font-weight:900;margin-top:10px;white-space:nowrap}
+h1 em,h2 em{font-style:normal;color:var(--acc)}
+h2{font-size:64px;line-height:1.2;font-weight:900}
+.tiles{margin-top:56px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.tile{border:2px solid var(--line);border-radius:22px;padding:28px 30px;background:var(--card)}
+.tile small{display:block;font-size:28px;color:var(--soft);font-weight:700;letter-spacing:2px}
+.tile b{display:block;margin-top:10px;font-size:64px;font-weight:800;line-height:1.05}
+.tile i{display:block;margin-top:8px;font-style:normal;font-size:28px;color:var(--soft)}
+.up{color:var(--up)} .down{color:var(--down)}
+.grid{margin-top:40px;display:grid;gap:18px}
+.cell{aspect-ratio:1;border-radius:18px;border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card)}
+.cell b{font-size:58px;font-weight:900;line-height:1}
+.cell small{margin-top:8px;font-size:24px;color:var(--soft);font-weight:700}
+.cell.on{border-color:var(--down);background:rgba(134,227,155,.12)}
+.cell.on b{color:var(--down)}
+.cell.up.on{border-color:var(--up);background:rgba(255,122,107,.12)}
+.cell.up.on b{color:var(--up)}
+.gridnote{margin-top:30px;font-size:40px;font-weight:900}
+.gridnote em{font-style:normal;color:var(--acc)}
+.flow{position:relative;height:640px;margin-top:20px}
+.fnode{position:absolute;width:350px;border-radius:22px;border:2px solid var(--line);background:#0E3A2C;padding:26px 28px}
+.fnode .t{font-size:44px;white-space:nowrap;font-weight:900;line-height:1.15}
+.fnode .s{margin-top:8px;font-size:28px;color:var(--soft)}
+.fnode.c{left:50%;transform:translateX(-50%);width:380px;text-align:center;border-color:var(--acc);border-width:3px}
+.flab{position:absolute;font-size:30px;font-weight:900;white-space:nowrap}
+.quote{margin-top:40px;background:#F3F1E8;color:#1D2A24;border-radius:20px;padding:40px 40px 44px}
+.quote .from{font-size:26px;color:#6A7570;letter-spacing:1px;border-bottom:2px solid #DAD7CB;padding-bottom:18px}
+.quote .ln{height:18px;border-radius:9px;background:#E2DFD3;margin-top:22px}
+.quote .hl{margin-top:30px;background:#FFF6C9;border-left:10px solid #E0A800;padding:24px 26px;font-size:44px;font-weight:900;line-height:1.35}
+.quote .hl small{display:block;margin-top:10px;font-size:30px;font-weight:700;color:#A33B2E}
+.say{margin-top:40px;border:3px solid var(--acc);border-radius:26px;padding:40px 40px;background:rgba(198,244,50,.06)}
+.say .t{font-size:60px;font-weight:900;line-height:1.25}
+.say .s{margin-top:22px;font-size:34px;line-height:1.55;color:var(--soft)}
+.ask{margin-top:70px;text-align:center}
+.ask small{font-size:30px;color:var(--soft);font-weight:700;letter-spacing:4px}
+.ask b{display:block;margin-top:26px;font-size:76px;line-height:1.3;font-weight:900}
+.ask b em{font-style:normal;color:var(--acc)}
+.ask p{margin-top:70px;font-size:32px;color:var(--soft)}
+.chartbox{margin-top:30px}
+/* 沿用舊版的版型（bignumber、cards、chain、takeaway）在深色畫布上的樣式 */
+.teaser{font-size:48px;line-height:1.5;font-weight:700;margin-top:60px;color:var(--soft)}
+.cards{margin-top:44px;display:flex;flex-direction:column;gap:26px}
+.cardx{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:34px 36px}
+.cardx .d{font-size:28px;font-weight:700;color:var(--acc);letter-spacing:2px}
+.cardx .t{margin-top:8px;font-size:50px;font-weight:900;line-height:1.25}
+.cardx .s{margin-top:12px;font-size:32px;line-height:1.5;color:var(--soft)}
+.cardx.solid{border:3px solid var(--acc);background:rgba(198,244,50,.06)}
+.node{border-radius:22px;padding:30px 36px;background:var(--card);border:3px solid var(--line)}
+.node .t{font-size:56px;font-weight:900}
+.node .s{font-size:30px;color:var(--soft);margin-top:4px}
+.node.hot{border-color:var(--acc);background:rgba(198,244,50,.06)}
+.node.hot .s{color:var(--acc)}
+.arrow{display:flex;align-items:center;gap:20px;padding:14px 0 14px 46px;font-size:32px;font-weight:700;color:var(--acc)}
+.arrow i{font-style:normal;font-size:56px;line-height:1}
+.big{font-size:150px;font-weight:800;line-height:1;color:var(--acc);margin-top:30px;letter-spacing:-2px}
+.big small{font-size:56px;font-weight:800;margin-left:10px;letter-spacing:0;font-family:'Noto Sans TC'}
+.note{font-size:32px;color:var(--soft);margin-top:14px}
+.bars{margin-top:56px;display:flex;flex-direction:column;gap:30px}
+.brow .l{font-size:30px;color:var(--soft);margin-bottom:10px;display:flex}
+.brow .l b{margin-left:auto;color:var(--ink);font-size:34px}
+.brow .b{height:56px;border-radius:12px;background:var(--line)}
+.brow .b.hl{background:var(--acc)}
+.pt h2{margin-top:16px}
+.pt + .pt h2{margin-top:44px}
+.pt .s{font-size:34px;color:var(--soft);margin-top:12px}
+.lang-en{font-family:'Bricolage Grotesque',sans-serif}
+.lang-en .topic small,.lang-en .kick{letter-spacing:2px}
+.lang-en h1{letter-spacing:-1px;line-height:1.05}
+.lang-en .topic b{font-size:42px;letter-spacing:0;line-height:1.2}
+.lang-en{--up:#86E39B;--down:#FF7A6B}  /* 英文版綠漲紅跌（西方習慣，品質準則第 14 條） */
+.lang-en .big small{font-family:'Bricolage Grotesque'}
+.lang-en .cap p{font-size:52px;line-height:1.3;letter-spacing:0}
+"""
+
+
+def v4_hook(sc, k):
+    tiles = ''.join(f'<div class="tile{vis(k, c.get("at", 1))}"><small>{txt(c.get("label"))}</small>'
+                    f'<b class="num {esc(c.get("tone", ""))}">{txt(c.get("text"))}</b><i>{txt(c.get("sub", ""))}</i></div>' for c in sc.get('chips', []))
+    return f'<div class="kick">{txt(sc.get("kicker"))}</div><h1>{txt(sc.get("title"))}</h1><div class="tiles">{tiles}</div>'
+
+
+def v4_grid(sc, k):
+    """圖示數量格：cells 個方塊（最多 12），第 i 格在 at 句之後亮起；tone up＝紅（漲、買）、down＝綠（跌、賣）"""
+    n = int(sc.get('count', 9))
+    cols = int(sc.get('cols', 3 if n <= 9 else 4))
+    labels = sc.get('labels') or [''] * n
+    on_at = int(sc.get('at', 0))
+    tone = ' up' if sc.get('tone') == 'up' else ''
+    cells = ''.join(f'<div class="cell{tone}{" on" if k >= on_at else ""}"><b>{txt(sc.get("mark", "●"))}</b><small>{txt(labels[i] if i < len(labels) else "")}</small></div>' for i in range(n))
+    note = f'<div class="gridnote{vis(k, sc.get("note_at", on_at))}">{txt(sc.get("note", ""))}</div>' if sc.get('note') else ''
+    return (f'<div class="kick">{txt(sc.get("kicker"))}</div><h2 style="margin-top:12px">{txt(sc.get("title"))}</h2>'
+            f'<div class="grid" style="grid-template-columns:repeat({cols},1fr);width:{min(cols * 190, 900)}px">{cells}</div>{note}')
+
+
+def v4_flow(sc, k):
+    """誰流向誰：from（左上）→ center（中間）→ to（右下），兩段箭頭各有說明；tone up＝紅（買、漲）、down＝綠（賣、跌）"""
+    c, f, t = sc.get('center', {}), sc.get('from', {}), sc.get('to', {})
+    col = lambda x: 'var(--up)' if x.get('tone') == 'up' else 'var(--down)'
+    fa, ta = int(f.get('at', 0)), int(t.get('at', 1))
+    node = lambda x, st, cls='': f'<div class="fnode{cls}" style="{st}"><div class="t">{txt(x.get("title"))}</div><div class="s">{txt(x.get("sub"))}</div></div>'
+    out = node(c, 'top:250px', ' c')
+    out += node(f, f'left:0;top:0;border-color:{col(f)}', vis(k, fa))
+    out += node(t, f'left:560px;top:490px;border-color:{col(t)}', vis(k, ta))
+    mk = lambda i, cl: f'<marker id="ah{i}" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="{cl}"/></marker>'
+    svg = '<defs>' + mk(0, col(f)) + mk(1, col(t)) + '</defs>'
+    if k >= fa:
+        svg += f'<path d="M165,158 C165,260 190,322 250,326" fill="none" stroke="{col(f)}" stroke-width="7" stroke-linecap="round" marker-end="url(#ah0)"/>'
+        out += f'<div class="flab" style="left:186px;top:196px;color:{col(f)}">{txt(f.get("label"))}</div>'
+    if k >= ta:
+        svg += f'<path d="M668,326 C735,326 735,400 735,474" fill="none" stroke="{col(t)}" stroke-width="7" stroke-linecap="round" marker-end="url(#ah1)"/>'
+        out += f'<div class="flab" style="left:470px;top:420px;color:{col(t)}">{txt(t.get("label"))}</div>'
+    return (f'<div class="kick">{txt(sc.get("kicker"))}</div><div class="flow"><svg width="920" height="660" style="position:absolute;left:0;top:0">{svg}</svg>{out}</div>')
+
+
+def v4_quote(sc, k):
+    """文件或公告的關鍵一句：from 出處、hl 標亮的那句、note 紅字補充（at 句之後出現）"""
+    lines = ''.join(f'<div class="ln" style="width:{w}%"></div>' for w in (92, 78, 86))
+    at = int(sc.get('at', 1))
+    return (f'<div class="kick">{txt(sc.get("kicker"))}</div><h2 style="margin-top:12px">{txt(sc.get("title"))}</h2>'
+            f'<div class="quote"><div class="from">{txt(sc.get("from"))}</div>{lines}'
+            f'<div class="hl{vis(k, at)}">{txt(sc.get("hl"))}<small>{txt(sc.get("note", ""))}</small></div></div>')
+
+
+def v4_say(sc, k):
+    """判斷：一張萊姆框的結論卡（title、sub），at 句之後出現；之前先顯示 lead（例如兩個重點）"""
+    at = int(sc.get('at', 1))
+    pts = ''.join(f'<div class="tile" style="margin-top:18px"><small>{txt(p.get("label"))}</small><b style="font-size:48px">{txt(p.get("text"))}</b></div>' for p in sc.get('points', []))
+    return (f'<div class="kick">{txt(sc.get("kicker"))}</div><div class="{"dim" if k >= at and pts else ""}">{pts}</div>'
+            f'<div class="say{vis(k, at)}"><div class="t">{txt(sc.get("title"))}</div><div class="s">{txt(sc.get("sub", ""))}</div></div>')
+
+
+def v4_question(sc, k):
+    """結尾：故事的問題（question），最後一句是道別；不放品牌大片尾"""
+    return (f'<div class="ask"><small>{txt(sc.get("kicker", "你怎麼看"))}</small><b>{txt(sc.get("question"))}</b>'
+            f'<p>{U("bio")}・<span class="en">fiveminute.today{"/en" if LANG[0] == "en" else ""}</span></p></div>')
+
+
+def v4_chart(sc, k):
+    """深色版折線：沿用 st_chart，換成白線、萊姆點；線上不標漲跌（會壓到線），改在圖上方用兩個數字方塊寫出來到目前這句為止的每一段變動"""
+    pts = sc['points']
+    show = sum(1 for p in pts if k >= int(p.get('at', 0)))
+    vals = [float(p['value']) for p in pts]
+    unit = sc.get('unit', '')
+    tiles = ''
+    for i in range(1, show):
+        d = vals[i] - vals[i - 1]
+        pct = d / vals[i - 1] * 100 if vals[i - 1] else 0
+        tiles += (f'<div class="tile"><small>{esc(str(pts[i].get("label", "")))}</small><b class="num {"up" if d > 0 else "down"}" style="font-size:48px;white-space:nowrap">'
+                  f'{"▲" if d > 0 else "▼"} {abs(d):,.0f}</b><i>{esc(unit)}・{pct:+.1f}%</i></div>')
+    tiles = f'<div class="tiles" style="grid-template-columns:repeat(3,1fr);margin-top:20px">{tiles}</div>' if tiles else ''
+    h = st_chart(sc, k, ann_on=False).replace('<div style="margin-top:40px">', tiles + '<div style="margin-top:0">', 1).replace('width="900" height="790"', 'width="900" height="560" preserveAspectRatio="none"', 1)
+    return (h.replace('#0F3D2E', '#FFFFFF').replace('fill="#4A6257"', 'fill="rgba(255,255,255,.6)"')
+            .replace('rgba(15,61,46,.10)', 'rgba(255,255,255,.10)').replace('#C0392B', '#FF7A6B').replace('#2F6F12', '#86E39B')
+            .replace('fill="#FFFFFF"/>', 'fill="#C6F432"/>'))
+
+
+STAGES4 = dict(hook=v4_hook, grid=v4_grid, flow=v4_flow, quote=v4_quote, say=v4_say, question=v4_question, chart=v4_chart,
+               bignumber=st_bignumber, cards=st_cards, chain=st_chain, takeaway=st_takeaway, cta=v4_question)
+
+
+def page_v4(short, si, k):
+    sc = short['scenes'][si]
+    n = len(short['scenes'])
+    m, d = int(short['date'][5:7]), int(short['date'][8:10])
+    date = (f"{'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()[m - 1]} {d}" if LANG[0] == 'en' else f'{m}.{d:02}')
+    prog = ''.join(f'<i class="{"on" if i <= si else ""}"></i>' for i in range(n))
+    source = sc.get('source') or (U('disclaimer') if sc['type'] in ('question', 'cta') else '')
+    return (f'<!doctype html><html lang="{U("html")}"><head><meta charset="utf-8">{FONTS}<style>{CSS4}</style></head>'
+            f'<body class="lang-{LANG[0]}">'
+            f'<div class="brand"><img src="{MARK}">{U("brand")}<span class="num">{date}</span></div>'
+            f'<div class="topic"><small>{U("tag")}</small><b>{txt(short.get("topic", short.get("title", "")))}</b></div>'
+            f'<div class="prog">{prog}</div><div class="stage"><div class="fit">{STAGES4[sc["type"]](sc, k)}</div></div>'
+            f'<div class="src">{esc(source)}</div><div class="cap"><p>{caption_html(sc["lines"][k])}</p></div>{FIT}</body></html>')
+
 
 def page(short, si, k):
+    if STYLE[0] == 'v4':
+        return page_v4(short, si, k)
     sc = short['scenes'][si]
     n = len(short['scenes'])
     dark = sc.get('theme', 'light') == 'dark'
@@ -521,6 +732,7 @@ def main(issue_dir, out_dir):
     LANG[0] = short.get('lang', 'zh')
     if LANG[0] not in UI:
         raise SystemExit('short.json 的 lang 只能是 zh 或 en')
+    STYLE[0] = os.environ.get('SHORT_STYLE') or short.get('style', 'v3')
     if os.environ.get('SHORT_VOICE'):  # 試聽不同聲音用
         short['voice'] = os.environ['SHORT_VOICE']
     out = Path(out_dir).resolve()
@@ -555,16 +767,21 @@ def main(issue_dir, out_dir):
     voice = work / 'voice.wav'
     run([FFMPEG, '-y', '-f', 'concat', '-safe', '0', '-i', str(work / 'audio.txt'), '-c', 'copy', str(voice)])
 
+    # v4：同一場裡換句直接切換（字幕和新出現的元素不會和上一句疊在一起），只有換場才淡入淡出
+    v4 = STYLE[0] == 'v4'
+    fade_into = [i > 0 and (not v4 or segs[i]['si'] != segs[i - 1]['si']) for i in range(len(segs))]
     cmd = [FFMPEG, '-y']
     for i, s in enumerate(segs):
-        d = s['slot'] + (XF if i < len(segs) - 1 else 0)
+        d = s['slot'] + (XF if i < len(segs) - 1 and fade_into[i + 1] else 0)
         cmd += ['-loop', '1', '-framerate', str(FPS), '-t', f'{d:.3f}', '-i', str(work / f"{s['name']}.png")]
     cmd += ['-i', str(voice)]
-    fc = [f'[{i}:v]format=yuv420p,setsar=1[v{i}]' for i in range(len(segs))]
+    tb = f',fps={FPS},settb=1/{FPS}' if v4 else ''  # concat 之後的時間基準要和 xfade 的另一邊一致
+    fc = [f'[{i}:v]format=yuv420p,setsar=1{tb}[v{i}]' for i in range(len(segs))]
     prev, t = '[v0]', 0.0
     for i in range(1, len(segs)):
         t += segs[i - 1]['slot']
-        fc.append(f'{prev}[v{i}]xfade=transition=fade:duration={XF}:offset={t:.3f}[x{i}]')
+        fc.append(f'{prev}[v{i}]xfade=transition=fade:duration={XF}:offset={t:.3f}[x{i}]' if fade_into[i]
+                  else f'{prev}[v{i}]concat=n=2:v=1:a=0{tb}[x{i}]')
         prev = f'[x{i}]'
     mp4 = out / f"{short['date']}{U('suffix')}.mp4"
     # Instagram Reels 規格：H.264、AAC 48kHz、音訊 128kbps 以內、moov 在前面（faststart）

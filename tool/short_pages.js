@@ -44,8 +44,10 @@ function readShort(file) {
 
 function pageHtml(s, d, lang, base) {
   const L = T[lang];
-  const scenes = s.scenes.filter(x => x.type !== 'cta' && Array.isArray(x.lines) && x.lines.length);
-  const paras = scenes.map(x => '<p style="margin:0 0 12px;color:var(--ink2)">' + esc(x.lines.map(plain).join(L.join)) + '</p>').join('');
+  // 片尾不放進文字版：舊版的 cta 整場；新版（v4）的 question 只留問句，拿掉最後的道別句
+  const said = x => x.type === 'question' ? x.lines.slice(0, -1) : x.lines;
+  const scenes = s.scenes.filter(x => x.type !== 'cta' && Array.isArray(x.lines) && said(x).length);
+  const paras = scenes.map(x => '<p style="margin:0 0 12px;color:var(--ink2)">' + esc(said(x).map(plain).join(L.join)) + '</p>').join('');
   // 畫面下方的出處本來就以「資料：」「Source:」開頭，這裡統一放在「資料出處」後面，所以拿掉
   const sources = [...new Set(scenes.map(x => plain(x.source).replace(/^(資料來源|資料|來源)[：:]\s*|^(Sources?|Data)\s*:\s*/i, '')).filter(Boolean))];
   return '<div class="page-h rise"><p class="crumb">' + esc(L.kicker(dayText(d, lang === 'en'))) + '</p>'

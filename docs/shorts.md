@@ -26,7 +26,7 @@ routine 第 6.6 節 → issues/DATE/short.json（稿子＋每一場畫面的資�
 | [tool/check_short.js](../tool/check_short.js) | 格式、長度、AI 套路句、數字查證 |
 | [tool/short_post.js](../tool/short_post.js) | 各平台發文；`preview` 只印出貼文文字 |
 | [.github/workflows/short.yml](../.github/workflows/short.yml) | 自動與手動（build＝只產生影片、post＝產生並發文） |
-| [routine/short-example.json](../routine/short-example.json) | 已核可的範例（2026-11-18，輝達與台股） |
+| [routine/short-example.json](../routine/short-example.json) | 已核可的範例：v4 版型（2026-11-27，外資連賣 9 天；2026-11-18 的舊版範例在 git 紀錄裡） |
 
 ## 旁白：Gemini 語音
 
@@ -78,6 +78,28 @@ routine 第 6.6 節 → issues/DATE/short.json（稿子＋每一場畫面的資�
 | `takeaway` | `points` 最多 2 個（`title` 10 字、`sub` 18 字）；`card.bullets` 最多 2 條、每條 18 字 |
 
 萬一還是放不下（例如字特別寬），short_video.py 會把那一場的畫面等比例縮小、大標題縮字，不會壓到出處和字幕
+
+## v4 版型（使用者 2026-11-27，2026-11-28 起每天用）
+
+學 FB 粉專「晶思 Chip Think」的影片（[handoff/短影音新版樣片_2026-11-27] 有新舊並排的樣片）。short.json 寫 `"style": "v4"` 才用；沒寫照舊（舊稿子、補發不受影響）。
+
+- **畫布**：整支同一張深綠底（細格線），不再深淺交替（`theme` 不用寫）；上方固定主題列 `topic`（中文 18 字、英文 34 字元內，`*…*` 標出重點）
+- **轉場**：同一場裡換句直接切換，只有換場短暫淡入淡出，字不會疊在一起
+- **字幕**：置中白字、不加底框，數字用萊姆色
+- **結尾**：`question`（故事的問題），品牌只留在左上角；最後一句固定「想每天收到，連結在貼文下方，明天見。」（英文「The free signup link is below. See you tomorrow.」）
+- **顏色**：漲紅跌綠（英文版綠漲紅跌，品質準則第 14 條），用 `tone`: `up`／`down`
+
+| 版型 | 欄位 | 用途 | 上限（中文；英文約 2.2 倍字元） |
+|---|---|---|---|
+| `hook` | `kicker`、`title`、`chips: [{label, text, sub, tone, at}]` | 開場：大字標題＋兩個數字方塊 | title 2 行、每行 9 字；chips 2 個（label、text 6 字，sub 10 字） |
+| `grid` | `kicker`、`title`、`count`、`cols`、`mark`、`labels`、`tone`、`at`、`note`、`note_at` | 圖示數量格：連賣 9 天、14 家銀行 | count 2–12；title 12 字；note 14 字；mark 2 字；labels 各 4 字 |
+| `flow` | `kicker`、`center`、`from`、`to`（各有 `title`、`sub`；from、to 另有 `label`、`tone`、`at`） | 誰流向誰：外資 →（賣出）台股 →（接手買進）投信 | title 7 字、sub 10 字、label 6 字 |
+| `quote` | `kicker`、`title`、`from`、`hl`、`note`、`at` | 公告、財報、條款的關鍵一句（標亮） | title 12 字、from 30 字、hl 30 字、note 18 字 |
+| `say` | `kicker`、`points: [{label, text}]`、`title`、`sub`、`at` | 本節目的判斷（萊姆框結論卡；前面的重點會變淡） | title 2 行、每行 12 字；sub 30 字；points 2 個 |
+| `question` | `kicker`、`question` | 結尾：故事的問題 | 2 行、每行 11 字 |
+| `chart`、`bignumber`、`cards`、`chain` | 同舊版 | 沿用；chart 改在上方用數字方塊寫每一段漲跌，線上不標 | 同舊版 |
+
+check_short.js 看到 `"style": "v4"` 就改用這套：可用的版型、上限、最後一場是 question、最後一句固定、要有 topic。範例：[routine/short-example.json](../routine/short-example.json)（11/27 外資連賣，中文）、[routine/short-example-en.json](../routine/short-example-en.json)（英文）
 
 ## 寫稿原則（使用者 2026-11-19 兩輪回饋）
 

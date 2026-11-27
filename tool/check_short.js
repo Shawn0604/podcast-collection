@@ -8,6 +8,9 @@ const fs = require('fs');
 const path = require('path');
 
 const TYPES = ['hook', 'chart', 'bignumber', 'cards', 'chain', 'takeaway', 'cta'];
+// v4 版型（"style": "v4"，使用者 2026-11-27）：多了 grid、flow、quote、say，結尾是 question（故事的問題＋固定的道別句），不用 cta
+const TYPES4 = ['hook', 'chart', 'bignumber', 'cards', 'chain', 'grid', 'flow', 'quote', 'say', 'question'];
+const BYE = { zh: '想每天收到，連結在貼文下方，明天見。', en: 'The free signup link is below. See you tomorrow.' };
 const STRIP = /[\s，。；：、？！,.%「」]/g;
 // AI 套路句（docs/shorts.md「寫稿原則」）：只檢查旁白
 const BANNED = [
@@ -37,6 +40,20 @@ const FIT_EN = {
   chain: s => [(s.nodes || []).length > 3 && 'nodes max 3', (s.nodes || []).some(n => clen(n.title) > 18) && 'node title max 18 characters', (s.nodes || []).some(n => clen(n.link) > 28 || clen(n.sub) > 28) && 'node link/sub max 28 characters'],
   takeaway: s => [(s.points || []).length > 2 && 'points max 2', (s.points || []).some(p => clen(p.title) > 18 || clen(p.sub) > 34) && 'point title max 18, sub max 34 characters', ((s.card || {}).bullets || []).length > 2 && 'bullets max 2', ((s.card || {}).bullets || []).some(b => clen(b) > 50) && 'bullet max 50 characters'],
 };
+// v4 畫面上限（2026-11-27 樣片 1080×1920 實測；中文字數／英文字元數）
+const lines2 = (s, n, max, L) => String(s || '').split('\n').length > n || String(s || '').split('\n').some(l => L(l) > max);
+const fit4 = (L, m) => ({
+  hook: s => [lines2(s.title, 2, 9 * m, L) && 'title 最多 2 行、每行 ' + 9 * m + ' 字', (s.chips || []).length > 2 && 'chips 最多 2 個',
+    (s.chips || []).some(c => L(c.label) > 6 * m || L(c.text) > 6 * m || L(c.sub) > 10 * m) && 'chip 的 label、text ' + 6 * m + ' 字內，sub ' + 10 * m + ' 字內'],
+  grid: s => [!(Number(s.count) >= 2 && Number(s.count) <= 12) && 'count 要 2–12', L(s.title) > 12 * m && 'title ' + 12 * m + ' 字內', L(s.note) > 14 * m && 'note ' + 14 * m + ' 字內',
+    L(s.mark) > 2 * m && 'mark ' + 2 * m + ' 字內', (s.labels || []).some(x => L(x) > 4 * m) && 'labels 每個 ' + 4 * m + ' 字內'],
+  flow: s => [!(s.center && s.from && s.to) && '要有 center、from、to', [s.center, s.from, s.to].some(x => x && (L(x.title) > 7 * m || L(x.sub) > 10 * m)) && 'title ' + 7 * m + ' 字內、sub ' + 10 * m + ' 字內',
+    [s.from, s.to].some(x => x && L(x.label) > 6 * m) && 'label ' + 6 * m + ' 字內'],
+  quote: s => [!s.hl && '要有 hl（標亮的那句）', L(s.title) > 12 * m && 'title ' + 12 * m + ' 字內', L(s.from) > 30 * m && 'from ' + 30 * m + ' 字內', L(s.hl) > 30 * m && 'hl ' + 30 * m + ' 字內', L(s.note) > 18 * m && 'note ' + 18 * m + ' 字內'],
+  say: s => [!s.title && '要有 title', lines2(s.title, 2, 12 * m, L) && 'title 最多 2 行、每行 ' + 12 * m + ' 字', L(s.sub) > 30 * m && 'sub ' + 30 * m + ' 字內',
+    (s.points || []).length > 2 && 'points 最多 2 個', (s.points || []).some(p => L(p.label) > 4 * m || L(p.text) > 8 * m) && 'point 的 label ' + 4 * m + '、text ' + 8 * m + ' 字內'],
+  question: s => [!s.question && '要有 question', lines2(s.question, 2, 11 * m, L) && 'question 最多 2 行、每行 ' + 11 * m + ' 字'],
+});
 const words = s => (String(s).match(/[A-Za-z0-9$%][A-Za-z0-9$%'’.,:–-]*/g) || []).length;
 // 畫面放得下的上限（2026-11-21 壓力測試：超過會壓到字幕或擠成一團）。範例 routine/short-example.json 都在範圍內
 const len = s => String(s || '').replace(/[*\s]/g, '').length;
@@ -85,13 +102,18 @@ function check(dir, opts) {
   })(j, 'short.json');
   const sc = Array.isArray(j.scenes) ? j.scenes : [];
   if (sc.length < LIMITS.scenes[0] || sc.length > LIMITS.scenes[1]) errors.push('scenes 要 ' + LIMITS.scenes.join('–') + ' 場，現在 ' + sc.length);
+  const v4 = j.style === 'v4';
+  if (j.style && !v4) errors.push('style 只能是 "v4"（不寫＝舊版）');
+  if (v4 && (!j.topic || len(j.topic) > (en ? 34 : 18))) errors.push(en ? 'topic is required for v4, max 34 characters (the fixed bar at the top)' : 'v4 要寫 topic（畫面上方固定的主題列），18 字內');
   if (sc.length && sc[0].type !== 'hook') errors.push('第一場要是 hook');
-  if (sc.length && sc[sc.length - 1].type !== 'cta') errors.push('最後一場要是 cta');
+  const last = sc[sc.length - 1] || {};
+  if (sc.length && last.type !== (v4 ? 'question' : 'cta')) errors.push(v4 ? 'v4 的最後一場要是 question' : '最後一場要是 cta');
   let chars = 0;
-  if (en && sc.length && ![CTA_EN, CTA_EN_OLD].some(c => JSON.stringify(sc[sc.length - 1].lines) === JSON.stringify(c))) errors.push('cta lines must be exactly: ' + CTA_EN.join(' / '));
+  if (v4 && sc.length && (last.lines || []).slice(-1)[0] !== BYE[en ? 'en' : 'zh']) errors.push((en ? 'last line of the question scene must be exactly: ' : 'question 的最後一句固定是：') + BYE[en ? 'en' : 'zh']);
+  if (!v4 && en && sc.length && ![CTA_EN, CTA_EN_OLD].some(c => JSON.stringify(sc[sc.length - 1].lines) === JSON.stringify(c))) errors.push('cta lines must be exactly: ' + CTA_EN.join(' / '));
   sc.forEach((s, i) => {
     const at = '第 ' + (i + 1) + ' 場（' + s.type + '）';
-    if (!TYPES.includes(s.type)) errors.push(at + '：type 只能是 ' + TYPES.join('、'));
+    if (!(v4 ? TYPES4 : TYPES).includes(s.type)) errors.push(at + '：type 只能是 ' + (v4 ? TYPES4 : TYPES).join('、'));
     const lines = Array.isArray(s.lines) ? s.lines : [];
     if (lines.length < 1 || lines.length > 3) errors.push(at + '：lines 要 1–3 句');
     lines.forEach(l => {
@@ -107,12 +129,12 @@ function check(dir, opts) {
       if (n > LIMITS.line) errors.push(at + '：這句太長（' + n + ' 字，上限 ' + LIMITS.line + '）：' + l);
       for (const [re, why] of BANNED) if (re.test(l)) errors.push(at + '：' + why + '：' + l);
     });
-    if (s.type !== 'cta' && !String(s.source || '').trim()) errors.push(at + '：要寫 source（畫面下方的資料出處）');
+    if (s.type !== 'cta' && s.type !== 'question' && !String(s.source || '').trim()) errors.push(at + '：要寫 source（畫面下方的資料出處）');
     // 出現時機 at 不能超過句數
-    const ats = [s.at, ...(s.chips || []), ...(s.points || []), ...(s.cards || []), ...(s.nodes || []), ...(s.bars || []), s.badge, s.total, s.card]
+    const ats = [s.at, ...(s.chips || []), ...(s.points || []), ...(s.cards || []), ...(s.nodes || []), ...(s.bars || []), s.badge, s.total, s.card, s.from, s.to, s.note_at]
       .map(x => x && typeof x === 'object' ? x.at : x).filter(x => x != null);
     if (ats.some(a => !Number.isInteger(Number(a)) || Number(a) < 0 || Number(a) >= lines.length)) errors.push(at + '：at（第幾句出現）要是 0 到 ' + (lines.length - 1));
-    const fit = en ? FIT_EN : FIT;
+    const fit = Object.assign({}, en ? FIT_EN : FIT, v4 ? fit4(en ? clen : len, en ? 2.2 : 1) : {});
     if (fit[s.type]) fit[s.type](s).filter(Boolean).forEach(m => errors.push(at + '：畫面放不下：' + m));
     if (s.type === 'chart' && (!Array.isArray(s.points) || s.points.length < 2 || s.points.some(p => !Number.isFinite(Number(p.value))))) errors.push(at + '：chart 要有 2 個以上 points，value 是數字');
     if (s.type === 'bignumber' && !s.value) errors.push(at + '：bignumber 要有 value');
