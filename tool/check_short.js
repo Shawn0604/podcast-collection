@@ -1,6 +1,7 @@
 // 檢查每日短影音稿 issues/日期/short.json（routine 推之前跑；short.yml 產生影片前也會再跑一次）。
-// 用法：node tool/check_short.js issues/2026-11-18（中文）、node tool/check_short.js issues/2026-11-18/en（英文版，"lang": "en"）
-// 擋下來（exit 1）：格式錯、太長太短、出現 AI 套路句、畫面或旁白裡的數字在最近 7 天的日報找不到（也沒寫在 derived 說明怎麼算的）。
+// 用法：node tool/check_short.js issues/2026-11-18（中文）、node tool/check_short.js issues/2026-11-18/en（英文版，"lang": "en"）；--no-repeat＝不檢查撞題（short.yml 複查用）
+// 擋下來（exit 1）：格式錯、太長太短、出現 AI 套路句、畫面或旁白裡的數字在最近 7 天的日報找不到（也沒寫在 derived 說明怎麼算的）、
+// 和當天的中文版或前兩天的短影音撞題（見 repeats）。
 // 格式與寫稿規則見 docs/shorts.md，範例 routine/short-example.json。
 'use strict';
 const fs = require('fs');
@@ -150,7 +151,45 @@ function check(dir, opts) {
     }
   })(j.scenes, 'scenes');
   if (j.title) for (const v of numbersIn(j.title)) if (!known.has(v) && !known.has(v.replace('%', ''))) errors.push('標題的數字 ' + v + ' 查不到來源，也沒有寫在 derived');
+  // 撞題只在寫稿時擋（routine）；short.yml 產生影片前的複查帶 --no-repeat，已經推上來的稿子照樣做成影片、照樣發（無論如何都要發文）
+  if (!opts.noRepeat) repeats(j, issues, folder, en).forEach(m => errors.push(m));
   return { errors, warns, chars, en };
+}
+
+// 撞題（使用者 2026-11-27）：同一個粉專最近已經有一支講同一件事的影片，Facebook 幾乎不推送（11/23 中文版和同一天的英文版同一個故事：3 次觀看；
+// 11/25 重講 11/24 的大漲：2 次）。用數字判斷是不是同一件事（100 以上的數字或百分比，日期、年份不算）：
+// - 英文版對當天的中文版：開場的主要數字出現在中文版，或兩支共用 3 個以上數字 → 同一個故事，要從美洲版另挑一件
+//   （11/20–11/27 實測：同一個故事共用 3–11 個，不同故事 0 個）
+// - 中英文對前兩天任何一支（中英文都算）：標題或開場大標題的主要數字一樣 → 前幾天講過，沒有新進展就換一件。
+//   隔天接著講後續（11/26 跌 1,927 點回顧前一天的大漲）會共用不少數字但表現正常，所以只比開場；其他交給寫稿規則（routine 6.6、6.7）
+const big = v => v.endsWith('%') || Number(v) >= 100;
+const headNums = s => [...new Set(numbersIn([s.title, ((s.scenes || [])[0] || {}).title].join(' ')).filter(big))];
+const bodyNums = s => new Set(numbersIn(JSON.stringify((s.scenes || []).filter(x => x.type !== 'cta').map(x => Object.assign({}, x, { source: '', kicker: '' }))) + ' ' + s.title).filter(big));
+function repeats(j, issues, folder, en) {
+  const out = [], mine = headNums(j), mineAll = [...bodyNums(j)];
+  const read = p => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return null; } };
+  for (let k = 0; k <= 2; k++) {
+    const d = new Date(Date.parse(folder + 'T00:00:00Z') - k * 864e5).toISOString().slice(0, 10);
+    for (const lang of ['zh', 'en']) {
+      if (k === 0 && !(en && lang === 'zh')) continue; // 同一天只比英文版對中文版（中文版早上先寫，那時還沒有英文版）
+      const o = read(path.join(issues, d, lang === 'en' ? 'en' : '', 'short.json'));
+      if (!o || !Array.isArray(o.scenes)) continue;
+      let same;
+      if (k === 0) {
+        const theirs = bodyNums(o), shared = mineAll.filter(v => theirs.has(v));
+        same = mine.some(v => theirs.has(v)) || shared.length >= 3 ? shared : [];
+      } else {
+        const theirs = new Set(headNums(o));
+        same = mine.filter(v => theirs.has(v));
+      }
+      if (!same.length) continue;
+      out.push(k === 0
+        ? 'same story as today\'s Chinese short (both use ' + same.join(', ') + '). Facebook barely shows a second video on the same story; pick another of the Americas edition\'s three things'
+        : (en ? 'same headline number as the ' + d + ' ' + (lang === 'en' ? 'English' : 'Chinese') + ' short (' + same.join(', ') + '). Facebook barely shows repeats; pick another story, or lead with what is new'
+          : '和 ' + d + ' 的' + (lang === 'en' ? '英文' : '中文') + '短影音開場是同一個數字（' + same.join('、') + '），Facebook 幾乎不推送重複的題目：沒有新進展就換一件；有新進展就用新的數字開場'));
+    }
+  }
+  return out;
 }
 
 module.exports = { check, numbersIn };
@@ -158,7 +197,7 @@ module.exports = { check, numbersIn };
 if (require.main === module) {
   const dir = process.argv[2];
   if (!dir) { console.error('用法：node tool/check_short.js issues/日期'); process.exit(2); }
-  const r = check(dir);
+  const r = check(dir, { noRepeat: process.argv.includes('--no-repeat') });
   r.warns.forEach(w => console.log('注意：' + w));
   if (r.errors.length) { console.error('short.json 沒通過（' + r.errors.length + ' 項）：\n- ' + r.errors.join('\n- ')); process.exit(1); }
   console.log('short.json 通過檢查（旁白 ' + r.chars + (r.en ? ' words' : ' 字') + '）');

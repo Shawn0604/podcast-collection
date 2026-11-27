@@ -564,7 +564,8 @@ window.addEventListener('resize', () => { clearTimeout(drawEdges.t); drawEdges.t
 // 切回「今天」不用等：有讀過就先畫上次的資料，超過 30 秒再在背景更新、畫好再換上（使用者 2026-11-25：從訂閱者點到今天都會延遲一陣子）。
 // 原因是每次都要等 Apps Script 讀整張試算表＋GitHub 6 個查詢，約 3–6 秒
 let OV_AT = 0, TODAY_SEL, TODAY_BUSY = null;
-const loadToday = () => TODAY_BUSY || (TODAY_BUSY = Promise.all([get('overview'), getJobs(), loadArch()])
+// 曝光數字也一起讀（「需要留意」的 FB 短影音推送異常要用）；讀不到不影響〈今天〉
+const loadToday = () => TODAY_BUSY || (TODAY_BUSY = Promise.all([get('overview'), getJobs(), loadArch(), get('reach').then(r => { REACH = r; }).catch(() => {})])
   .then(([o, j]) => { OV = o; JOBS = j; OV_AT = Date.now(); $('#who').textContent = o.who || ''; fitTabs(); })
   .finally(() => { TODAY_BUSY = null; }));
 async function renderToday(force) {
@@ -606,6 +607,7 @@ function paintToday() {
   const q = o.lineQuota, perMonth = (o.byChannel.line + o.byChannel.both) * 30;
   if (q && q.limit && perMonth > q.limit) tips.push({ lvl: 'warn', text: 'LINE 讀者每月大約要 ' + perMonth + ' 則推播，超過免費上限 ' + q.limit + ' 則' });
   else if (q && q.limit && q.used >= q.limit * 0.9) tips.push({ lvl: 'warn', text: 'LINE 本月推播已用 ' + q.used + '／' + q.limit + ' 則' });
+  weakShorts(REACH, -3).forEach(x => tips.push({ lvl: 'warn', text: 'Facebook 短影音幾乎沒被推送：' + md(x.date) + '「' + esc(x.title || '') + '」只有 ' + x.views + ' 次觀看　' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">看影片 ↗</a>' : '') + '<br><span class="note">常見原因是和粉專最近的影片講同一件事；到〈曝光〉看全部</span>' }));
   const tk = o.social && o.social.token;
   if (tk && tk.status === 'failed') tips.push({ lvl: 'bad', text: 'Threads 權杖更新失敗（' + esc(tk.time) + '）：' + esc(tk.note.slice(0, 100)) });
   SCHED.forEach(s => { const r = lastDone(jobs, s.wf); if (s.wf && s.wf !== 'mail.yml' && s.wf !== 'short.yml' && r && r.conclusion !== 'success' && r.conclusion !== 'skipped') tips.push({ lvl: 'bad', text: s.name + '最近一次失敗（' + tpWhen(r.created) + '）　<a href="' + esc(r.url) + '" target="_blank" rel="noopener">記錄 ↗</a>' }); });
@@ -779,7 +781,16 @@ const REACH_PF = [
   { id: 'site', name: '網站', short: '網站', url: 'https://fiveminute.today/', note: 'Cloudflare 抽樣估算，約略到十位' },
 ];
 let REACH = null;
-const dayShift = (d, n) => new Date(Date.parse(d + 'T12:00:00+08:00') + n * 86400e3 + 8 * 3600e3).toISOString().slice(0, 10);
+// FB 短影音幾乎沒被推送（使用者 2026-11-27）：發文隔天以後觀看還不到 20 次。11/23、11/25 各只有 2–3 次，同時期正常的是一百到八千多次。
+// 數字每天台北 23:30 抓：只看「上次抓的那天」以前發的（英文版晚上 9 點發，當晚 23:30 才 2 小時，要等隔天那次才算；中文版早上發，隔天那次是 39 小時）。
+// from：最多往前看幾天（-3＝〈今天〉、-13＝〈曝光〉）
+const WEAK_VIEWS = 20;
+const weakShorts = (r, from) => {
+  if (!r || !r.posts || !r.updatedAt) return [];
+  const got = new Date(r.updatedAt + 8 * 3600e3).toISOString().slice(0, 10);
+  return r.posts.filter(x => x.platform === 'facebook' && x.type === 'video' && x.views < WEAK_VIEWS && x.date < got && x.date >= dayShift(r.today, from));
+};
+const dayShift =(d, n) => new Date(Date.parse(d + 'T12:00:00+08:00') + n * 86400e3 + 8 * 3600e3).toISOString().slice(0, 10);
 async function renderReach(useCached) {
   const head = '<h1>曝光</h1><p class="sub">各平台的觀看次數、追蹤人數，和新訂閱放在一起看</p>';
   main.innerHTML = head + '<div class="card"><div class="sk"></div><div class="sk"></div></div>';
@@ -799,6 +810,11 @@ async function renderReach(useCached) {
   const fail7 = live.filter(p => r.status[p.id] && !r.status[p.id].ok);
   const alert = fail7.length ? '<div class="card alert"><h2>上次有平台沒抓到</h2>' + fail7.map(p => '<p>' + esc(p.name) + '：' + esc(r.status[p.id].note || '原因不明') + '（' + esc(r.status[p.id].at) + '）</p>').join('')
     + '<p class="note">其他平台照常更新；明天會再抓一次。到〈每日紀錄〉的「曝光數字」看執行紀錄</p></div>' : '';
+  // FB 短影音推送異常：最近 14 天，發文隔天以後觀看還不到 20 次的
+  const weak = weakShorts(r, -13);
+  const weakCard = weak.length ? '<div class="card alert"><h2>Facebook 短影音幾乎沒被推送　<span class="note">最近 14 天，發文隔天觀看還不到 ' + WEAK_VIEWS + ' 次</span></h2>'
+    + weak.map(x => '<p>' + md(x.date) + '　' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title || '（沒有文字）') + '</a>' : esc(x.title || '')) + '　<b>' + x.views + ' 次</b></p>').join('')
+    + '<p class="note">影片有貼出、帳號也沒有違規，是 Facebook 沒把它推給人看。11/23、11/25 兩次都是粉專上已經有一支講同一件事的影片（同一天的英文版、前一天的中文版），所以寫稿時會擋撞題（docs/shorts.md）</p></div>' : '';
   const kpi = (n, t, small) => '<div class="card kpi"><b>' + n + '</b><span>' + t + '</span>' + (small ? '<small>' + small + '</small>' : '') + '</div>';
   const kpis = '<div class="grid g4">'
     + kpi(sum(posts7).toLocaleString(), '最近 7 天貼文觀看次數', '前 7 天 ' + sum(postsPrev).toLocaleString() + ' 次')
@@ -888,7 +904,7 @@ async function renderReach(useCached) {
   const strip = '<div class="card row" style="align-items:center;gap:12px;margin-bottom:14px"><div style="flex:1;min-width:200px"><b>各平台的數字每天台北 23:30 自動抓</b><div class="note" id="rcwhen">'
     + (r.updated ? '上次抓的是 ' + esc(r.updated) + (ago ? '（' + ago + ' 小時前）' : '') : '還沒抓過') + '・Telegram、LINE、Threads、Facebook、Instagram、網站</div></div>'
     + (can('full') ? '<button class="btn sm" id="refetch">現在重新抓</button>' : '') + '</div>';
-  main.innerHTML = head + strip + alert + kpis + funnel + chart + compare + table + siteCards + plist;
+  main.innerHTML = head + strip + alert + weakCard + kpis + funnel + chart + compare + table + siteCards + plist;
   const rb = $('#refetch');
   if (rb) rb.onclick = async () => {
     rb.disabled = true; rb.textContent = '抓取中…';

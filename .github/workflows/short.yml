@@ -101,7 +101,8 @@ jobs:
           echo "dir=$dir" >> "$GITHUB_OUTPUT"; echo "post=$post" >> "$GITHUB_OUTPUT"; echo "go=yes" >> "$GITHUB_OUTPUT"
       - name: Check script
         if: steps.d.outputs.go == 'yes'
-        run: node tool/check_short.js "${{ steps.d.outputs.dir }}"
+        # --no-repeat：撞題在 routine 寫稿時已經擋過；已經推上來的稿子照樣做（補發舊的一期、英文範例也不會被擋）
+        run: node tool/check_short.js "${{ steps.d.outputs.dir }}" --no-repeat
       # 英文版旁白：Kokoro（kokoro-onnx，Apache 2.0）。模型檔約 340MB，快取起來不用每次下載
       - uses: actions/setup-python@v5
         if: steps.d.outputs.go == 'yes' && steps.d.outputs.lang == 'en'

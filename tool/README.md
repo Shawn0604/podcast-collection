@@ -48,7 +48,7 @@
 | [check_digest.js](check_digest.js) | routine（推送前一定要過） | `node tool/check_digest.js issues/DATE [--weekly]`。有 ERROR 就不准推 |
 | [check_digest_en.js](check_digest_en.js) | routine（推英文版前一定要過） | `node tool/check_digest_en.js issues/DATE`：舊的單一英文版 `en/`，拿來和同一天的中文版比，區塊、則數、連結要一模一樣，內文不能留中文，市場表要用 `--en` 產生。`--region asia\|europe\|americas`：英文地區版 `en-<地區>/`，不比中文版，改查寫法（開頭問候、全信 350 字、三件事每件 25 字、句長、一句一個數字、禁用字、What it means for you、sources.json） |
 | [en_edition.js](en_edition.js) | send_mail、build_site、build_pdf | 英文版在哪個資料夾：地區版 `en-asia`／`en-europe`／`en-americas`、舊的 `en`；網站與 PDF 的預設版（美洲 → en → 歐洲 → 亞洲）、地區版網址 `/en/issues/日期/<地區>/` |
-| [check_short.js](check_short.js) | routine（推 short.json 前一定要過）、short.yml | `node tool/check_short.js issues/DATE`（英文版 `issues/DATE/en`：100–140 個英文字、不能有中文字、固定的結尾兩句）：短影音稿的格式、長度（旁白 150–195 字）、AI 套路句、每個數字要在最近 7 天日報找得到或寫在 `derived` |
+| [check_short.js](check_short.js) | routine（推 short.json 前一定要過）、short.yml | `node tool/check_short.js issues/DATE`（英文版 `issues/DATE/en`：100–140 個英文字、不能有中文字、固定的結尾兩句）：短影音稿的格式、長度（旁白 150–195 字）、AI 套路句、每個數字要在最近 7 天日報找得到或寫在 `derived`；撞題（英文版和當天中文版同一件事、開場數字和前兩天一樣，2026-11-27；short.yml 複查帶 `--no-repeat` 不檢查） |
 | [digest-template.html](digest-template.html) | routine 照著寫 | 每個區塊的 HTML 版型（每則的結構、連結和按鈕的樣式） |
 
 `check_digest.js` 擋下（ERROR）：
