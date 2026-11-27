@@ -127,8 +127,11 @@ async function facebookComment(short, page) {
   let last = null;
   for (let i = 0; i < 3; i++) {
     try {
-      const got = await call('GET', GRAPH + '/' + short.fbVideo + '/comments', { fields: 'message', filter: 'stream', limit: '50', access_token: page.token }, 'Facebook');
-      if ((got.data || []).some(c => String(c.message || '').includes(mark))) return 'skipped';
+      // 讀留言要 pages_read_user_content；讀不到就當作還沒留過（重跑時最多多一則留言，總比不留好）
+      let got = null;
+      try { got = await call('GET', GRAPH + '/' + short.fbVideo + '/comments', { fields: 'message', filter: 'stream', limit: '50', access_token: page.token }, 'Facebook'); }
+      catch (e) { console.warn('讀不到影片留言（當作還沒留過）：' + e.message.slice(0, 160)); }
+      if (got && (got.data || []).some(c => String(c.message || '').includes(mark))) return 'skipped';
       await call('POST', GRAPH + '/' + short.fbVideo + '/comments', { message: commentOf(short), access_token: page.token }, 'Facebook');
       return 'posted';
     } catch (e) { last = e; if (i < 2) await sleep(20000); }

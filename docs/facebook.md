@@ -55,10 +55,10 @@ API 的網址與參數依 Meta 官方文件（2026-11-15 讀的版本）：[粉�
 
 ## 短影音的訂閱留言（2026-11-27）
 
-短影音貼到粉專後，[tool/short_post.js](../tool/short_post.js) 會用粉專身分在影片下面留言放訂閱連結（見 [shorts.md](shorts.md)）。這要權杖多一個 `pages_manage_engagement`；沒有的話影片照常貼出，只是不留言，原因寫進後台社群紀錄的備註。加權限的步驟：
+短影音貼到粉專後，[tool/short_post.js](../tool/short_post.js) 會用粉專身分在影片下面留言放訂閱連結（見 [shorts.md](shorts.md)）。這要權杖多兩個權限：`pages_manage_engagement`（留言）和 `pages_read_user_content`（讀留言，判斷留過沒；沒有也會留，只是重跑時可能多一則）；沒有的話影片照常貼出，只是不留言，原因寫進後台社群紀錄的備註。加權限的步驟：
 
-1. [Meta for Developers](https://developers.facebook.com/apps/) → FiveMinute Daily → 使用案例「管理粉絲專頁上的所有內容」→ 權限加上 `pages_manage_engagement`。
-2. 圖形 API 測試工具：原本勾的權限（見 [reach.md](reach.md) 第二階段）再加 `pages_manage_engagement`，產生權杖，更新 secret `FB_USER_TOKEN`（一小時內接著做下一步）。
+1. [Meta for Developers](https://developers.facebook.com/apps/) → FiveMinute Daily → 使用案例「管理粉絲專頁上的所有內容」→ 權限加上 `pages_manage_engagement` 和 `pages_read_user_content`（只在測試工具勾、使用案例沒加，授權時會出現「Invalid Scopes」）。
+2. 圖形 API 測試工具：原本勾的權限（見 [reach.md](reach.md) 第二階段）再加這兩個，產生權杖，更新 secret `FB_USER_TOKEN`（一小時內接著做下一步）。
 3. Actions → facebook → `setup`，記錄裡「權杖的權限」要看到 `pages_manage_engagement=granted`。
 4. Actions → short → `check`（issue 填 example）：看到「Facebook 可以在影片下面留言」就好了。
 
