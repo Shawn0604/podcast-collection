@@ -1,7 +1,15 @@
 {
  "date": "2026-11-23",
  "lang": "en",
+ "style": "v4",
+ "topic": "One price number, *one Fed call*",
  "title": "US prices are up 3.6%, and almost every Fed official wants to hike",
+ "caption": "Wednesday brings the October inflation number the Fed watches most. Last time, prices were up 3.6% from a year earlier (BEA, Oct 29).\n\nHere's the odd part. Markets hoped for rate cuts, but in the October minutes almost every official wanted to go higher (Fed minutes, Nov 18).\n\nA hot number means mortgage and car loan rates fall more slowly. A stronger dollar also buys more Taiwan dollars when you send money home.\n\nWould you lock in a loan rate now, or wait for Wednesday?",
+ "tags": [
+  "Inflation",
+  "Fed",
+  "Mortgage"
+ ],
  "derived": [
   {
    "value": "3.1%",
@@ -23,13 +31,14 @@
  "scenes": [
   {
    "type": "hook",
-   "theme": "dark",
    "kicker": "WED NOV 25 · US PRICES",
-   "title": "One number\nthis Wednesday\ncould mean *a hike*",
+   "title": "One US number\ncould mean *a hike*",
    "chips": [
     {
      "label": "SEPT PCE",
-     "text": "+3.6% vs a year ago",
+     "text": "+3.6%",
+     "sub": "vs a year ago",
+     "tone": "up",
      "at": 1
     }
    ],
@@ -41,7 +50,6 @@
   },
   {
    "type": "bignumber",
-   "theme": "light",
    "kicker": "SEPT · US PCE PRICES",
    "title": "The Fed's favorite gauge",
    "teaser": "How fast were\nprices rising?",
@@ -70,7 +78,6 @@
   },
   {
    "type": "cards",
-   "theme": "dark",
    "kicker": "WHAT THE FED IS THINKING",
    "title": "Where officials stand",
    "cards": [
@@ -95,7 +102,6 @@
   },
   {
    "type": "chain",
-   "theme": "light",
    "kicker": "IF THE NUMBER RUNS HOT",
    "nodes": [
     {
@@ -124,29 +130,21 @@
    "source": "Source: Federal Reserve calendar (meeting Dec 8–9)"
   },
   {
-   "type": "takeaway",
-   "theme": "dark",
-   "kicker": "KEY POINTS",
+   "type": "say",
+   "kicker": "OUR VIEW",
+   "at": 1,
    "points": [
     {
-     "mark": "↑",
-     "title": "Hot inflation",
-     "sub": "Bigger hike, loans stay pricey"
+     "label": "IF HOT",
+     "text": "Bigger hike"
     },
     {
-     "mark": "↓",
-     "title": "Cooling prices",
-     "sub": "A little breathing room"
+     "label": "IF COOL",
+     "text": "Some relief"
     }
    ],
-   "card": {
-    "title": "Out Wednesday\n8:30 AM Eastern",
-    "bullets": [
-     "Strong dollar: more NT$ when you send money home",
-     "Mortgage rates unlikely to drop soon"
-    ],
-    "at": 1
-   },
+   "title": "Out Wednesday\n8:30 AM Eastern",
+   "sub": "A strong dollar means more NT$ when you send money home",
    "lines": [
     "If you ask me, this is the number to watch this week.",
     "A stronger dollar also means more Taiwan dollars when you send money home."
@@ -154,18 +152,13 @@
    "source": "\"The number to watch\" is our view, not investment advice"
   },
   {
-   "type": "cta",
-   "theme": "dark",
+   "type": "question",
+   "kicker": "YOUR CALL",
+   "question": "Lock in a rate now,\nor wait for *Wednesday*?",
    "lines": [
-    "FiveMinute Daily. One story, made simple, every morning.",
+    "Would you lock in a rate now, or wait for Wednesday?",
     "The free signup link is below. See you tomorrow."
    ]
   }
- ],
- "caption": "Wednesday brings the October inflation number the Fed watches most. Last time, prices were up 3.6% from a year earlier (BEA, Oct 29).\n\nHere's the odd part. Markets hoped for rate cuts, but in the October minutes almost every official wanted to go higher (Fed minutes, Nov 18).\n\nA hot number means mortgage and car loan rates fall more slowly. A stronger dollar also buys more Taiwan dollars when you send money home.\n\nWould you lock in a loan rate now, or wait for Wednesday?",
- "tags": [
-  "Inflation",
-  "Fed",
-  "Mortgage"
  ]
 }
