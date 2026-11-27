@@ -1,0 +1,65 @@
+{
+ "date": "2026-11-27",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Reuters",
+   "title": "Tokyo prices heat up",
+   "url": "https://www.investing.com/news/economic-indicators/core-inflation-in-japans-capital-accelerates-in-november-5052767",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "Tokyo November prices",
+   "published": "2026-11-26",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "Raises the odds of a BOJ hike, which moves the yen"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "AP",
+   "title": "Asia bounces back",
+   "url": "https://www.wsls.com/business/2026/11/26/asian-shares-rebound-led-by-ai-stocks-after-wall-street-pares-sharp-losses/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Asia rebound Nov 26",
+   "published": "2026-11-26",
+   "tier": "原始報導",
+   "confirm": "https://focustaiwan.tw/business/202611260007",
+   "why": "Shows the rebound and that foreign money is still leaving Taiwan"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "TechCrunch",
+   "title": "Nvidia pauses Southeast Asia servers",
+   "url": "https://techcrunch.com/2026/11/26/nvidia-hits-pause-on-chip-shipments-to-southeast-asia",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Nvidia Southeast Asia pause",
+   "published": "2026-11-26",
+   "tier": "轉述",
+   "confirm": "https://www.forbes.com/sites/siladityaray/2026/11/26/nvidia-reportedly-halts-ai-chip-shipments-to-southeast-asia-as-us-tightens-china-curbs/",
+   "why": "US chip curbs now physically stopping shipments into Southeast Asia"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Fed",
+   "title": "Fed December meeting",
+   "url": "https://www.federalreserve.gov/newsevents/2026-december.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Bank of Japan",
+   "title": "BOJ December meeting",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "date": "2026-11-27",
+ "subject": "📬 Nov 27 | Tokyo prices heat up, BOJ hike in view",
+ "headline": "Tokyo inflation speeds up, raising odds of a December BOJ hike",
+ "takeaways": [
+  "Tokyo prices rose faster in November. That makes a Bank of Japan rate hike in December more likely.",
+  "Asian stocks bounced Thursday, led by AI names. Still, foreign investors kept selling Taiwan stocks for a ninth day.",
+  "The Fed decides on rates Dec 9. Its hints about next year will steer the dollar and Asian currencies."
+ ],
+ "takeaway_events": [
+  "Tokyo November prices",
+  "Asia rebound Nov 26",
+  "Fed December meeting"
+ ],
+ "items": 3,
+ "dropped": [
+  {
+   "title": "Oil near $91 on Strait of Hormuz reports",
+   "why": "No clear new development today"
+  },
+  {
+   "title": "Taiwan local elections on Nov 28",
+   "why": "Not a markets story and no official calendar page fetched"
+  },
+  {
+   "title": "All-In: CrowdStrike CEO on AI hacking",
+   "why": "Not tied to today's news"
+  }
+ ],
+ "notes": "Yahoo Finance unreachable from the cloud run; markets table from DATA_OFFLINE markets_table.js --en. Nvidia item rests on reports relayed by TechCrunch (WSJ) and Forbes (FT), so it is not in the 3 things. Foreign selling streak confirmed by udn.com (in Chinese)."
+}
