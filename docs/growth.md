@@ -66,6 +66,7 @@
 | 信件最上面「朋友轉寄給你的？免費訂閱」 | `/?ref=推薦碼&src=forward`（英文 `/en/?…`） |
 | 分享按鈕（信尾、歡迎信、每期網頁） | `/issues/日期/?ref=推薦碼&src=share_line`、`share_whatsapp`、`share_facebook`、`share_linkedin`；網頁的「複製連結」是 `share_link`，上方「分享本期」（手機的系統分享選單）是 `share`；信尾「你的推薦連結」是 `/?ref=推薦碼&src=share_mail` |
 | RSS 訂閱源 | `/issues/日期/?src=rss`（英文 `/en/issues/日期/?src=rss`） |
+| 個人檔案連結（2026-11-27 週一週報的第一個實驗，使用者在各平台後台手動改一次） | Facebook 粉專「網站」欄 `/?src=facebook_page`、Instagram 個人檔案 `/?src=instagram_bio`、Threads 個人檔案 `/?src=threads_bio`；落地頁都是 `home` |
 
 之後新增任何管道（Podcast 節目說明、目錄、方格子文章…）時，連結一律加 `?src=名稱`（小寫英數，30 字以內）。
 
