@@ -1,0 +1,150 @@
+{
+ "date": "2026-11-27",
+ "lang": "en",
+ "style": "v4",
+ "topic": "Oil's best week, *bad timing*",
+ "title": "Oil is up 7% this week, and the Fed was already leaning toward a hike",
+ "caption": "Oil is heading for a gain of about 7% this week, its first weekly rise in a month (The National, Nov 27).\n\nThe reason is supply. Saudi refineries were attacked, and tankers near the Strait of Hormuz keep getting hit (The National, Nov 27).\n\nThe timing is awkward. Core inflation was already 3.3% in October, and the Fed decides on rates Dec 9 (BEA, Federal Reserve).\n\nWould you fill up your tank now, or wait to see where gas prices go?",
+ "tags": [
+  "Oil",
+  "GasPrices",
+  "Fed"
+ ],
+ "derived": [],
+ "scenes": [
+  {
+   "type": "hook",
+   "kicker": "FRI NOV 27 · OIL",
+   "title": "Oil is up *7%*\nthis week",
+   "chips": [
+    {
+     "label": "BRENT",
+     "text": "+7%",
+     "sub": "this week",
+     "tone": "up",
+     "at": 1
+    },
+    {
+     "label": "CORE PRICES",
+     "text": "3.3%",
+     "sub": "Oct, vs a year ago",
+     "tone": "up",
+     "at": 1
+    }
+   ],
+   "lines": [
+    "Filling up your tank this weekend? Oil just had its best week in a while.",
+    "Brent is on track to rise about 7% this week."
+   ],
+   "source": "Source: The National (Nov 27), BEA"
+  },
+  {
+   "type": "grid",
+   "kicker": "BEFORE THIS WEEK",
+   "title": "*Three* weeks of falling oil",
+   "count": 3,
+   "cols": 3,
+   "mark": "DN",
+   "tone": "down",
+   "at": 1,
+   "labels": [
+    "WEEK 1",
+    "WEEK 2",
+    "WEEK 3"
+   ],
+   "note": "This week, *the streak ends*",
+   "note_at": 1,
+   "lines": [
+    "Before this, oil fell three weeks in a row.",
+    "That streak is about to end."
+   ],
+   "source": "Source: The National, Yahoo Finance (Nov 27)"
+  },
+  {
+   "type": "flow",
+   "kicker": "WHERE IT STARTS",
+   "center": {
+    "title": "Oil",
+    "sub": "Brent +7% this week"
+   },
+   "from": {
+    "title": "Attacks",
+    "sub": "Saudi refineries",
+    "label": "SUPPLY HIT",
+    "tone": "down",
+    "at": 1
+   },
+   "to": {
+    "title": "Gas pump",
+    "sub": "Pricier fill-ups",
+    "label": "COSTS RISE",
+    "tone": "up",
+    "at": 1
+   },
+   "lines": [
+    "What changed? Attacks on Saudi refineries, and on tankers near Hormuz.",
+    "Less supply means pricier oil, and that can reach the pump."
+   ],
+   "source": "Source: The National (Nov 27)"
+  },
+  {
+   "type": "chain",
+   "kicker": "WHY THE FED CARES",
+   "nodes": [
+    {
+     "title": "Pricier oil",
+     "sub": "Up about 7% this week"
+    },
+    {
+     "title": "Hotter inflation",
+     "sub": "Core was 3.3% in October",
+     "link": "Gas and shipping cost more",
+     "at": 1
+    },
+    {
+     "title": "Fed decides",
+     "sub": "Dec 9, 2 PM Eastern",
+     "link": "More reason to hike",
+     "at": 1,
+     "hot": true
+    }
+   ],
+   "lines": [
+    "And the timing is awkward. Core inflation was already 3.3% in October.",
+    "The Fed decides on rates Dec 9."
+   ],
+   "source": "Source: BEA October PCE, Federal Reserve calendar"
+  },
+  {
+   "type": "say",
+   "kicker": "OUR VIEW",
+   "at": 1,
+   "points": [
+    {
+     "label": "OIL",
+     "text": "Climbing"
+    },
+    {
+     "label": "FED",
+     "text": "Hawkish"
+    }
+   ],
+   "title": "One more reason\nto hike",
+   "sub": "The Dec 4 jobs report is the next clue",
+   "lines": [
+    "If you ask me, oil hands the Fed one more reason to hike.",
+    "The jobs report on Dec 4 is the next clue."
+   ],
+   "source": "\"One more reason to hike\" is our view, not investment advice"
+  },
+  {
+   "type": "question",
+   "kicker": "YOUR CALL",
+   "question": "Fill up now,\nor *wait and see*?",
+   "lines": [
+    "Would you fill up now, or wait and see?",
+    "The free signup link is below. See you tomorrow."
+   ]
+  }
+ ]
+}
