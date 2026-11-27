@@ -466,6 +466,8 @@ Facebook、Threads、TikTok 共用同一套版面，由 [tool/social_card.js](to
 
 **值班助理**（2026-11-27）：每小時用同一套規則檢查今天的每一項，能自己修的就修（補寄、重發社群、重跑短影音、重新部署），其他的叫醒 Claude 查原因，Telegram 私訊你，附上可以直接討論的對話連結。見 [docs/admin.md](docs/admin.md)〈值班助理〉。
 
+**短影音研究員**（2026-11-27）：每週一早上看中英文 21 個 YouTube 頻道最近的 Shorts，挑出比該頻道平常好很多的 5 支，說我們可以借什麼、對照我們自己的數字，Telegram 私訊週報。見 [docs/shorts.md](docs/shorts.md)〈短影音研究員〉。
+
 右上角的「⟳ 更新於 HH:MM」是這一頁資料讀到的時間：按一下重新讀取，畫面開著時每 5 分鐘自動更新（2026-11-26）。詳細見 [docs/admin.md](docs/admin.md)。
 
 ---

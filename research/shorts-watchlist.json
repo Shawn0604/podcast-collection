@@ -1,0 +1,26 @@
+{
+  "_說明": "短影音研究員要看的 YouTube 頻道（tool/fetch_shorts.js 每週抓各頻道最新的 Shorts 和觀看次數）。新增：加一行 handle（@帳號，或 channel/UC… 頻道代號）、語言、類型；抓不到的會列在 data/research/shorts.json 的 failed。2026-11-27 全部實測抓得到。見 docs/shorts.md〈短影音研究員〉",
+  "channels": [
+    { "handle": "@chipthink", "name": "晶思 Chip Think", "lang": "zh", "kind": "財經短影音（使用者 2026-11-27 在學的對象）" },
+    { "handle": "@yutinghaofinance", "name": "游庭皓的財經皓角", "lang": "zh", "kind": "財經評論" },
+    { "handle": "@xiao_lin_shuo", "name": "小Lin說", "lang": "zh", "kind": "財經科普" },
+    { "handle": "@shasha77", "name": "志祺七七", "lang": "zh", "kind": "時事科普" },
+    { "handle": "channel/UC2mLkUQkYRAlE2GLUumnueA", "name": "數字台灣", "lang": "zh", "kind": "財經節目" },
+    { "handle": "@bwnet", "name": "商業周刊", "lang": "zh", "kind": "財經媒體" },
+    { "handle": "@cwgroup", "name": "天下雜誌", "lang": "zh", "kind": "財經媒體" },
+    { "handle": "@TVBSNEWS01", "name": "TVBS NEWS", "lang": "zh", "kind": "新聞台" },
+    { "handle": "@ftv_news", "name": "民視新聞網", "lang": "zh", "kind": "新聞台" },
+    { "handle": "@markets", "name": "Bloomberg Television", "lang": "en", "kind": "financial news" },
+    { "handle": "@business", "name": "Bloomberg Originals", "lang": "en", "kind": "business explainer" },
+    { "handle": "@CNBC", "name": "CNBC", "lang": "en", "kind": "financial news" },
+    { "handle": "@wsj", "name": "The Wall Street Journal", "lang": "en", "kind": "news" },
+    { "handle": "@TheEconomist", "name": "The Economist", "lang": "en", "kind": "news explainer" },
+    { "handle": "@FinancialTimes", "name": "Financial Times", "lang": "en", "kind": "financial news" },
+    { "handle": "@Reuters", "name": "Reuters", "lang": "en", "kind": "news" },
+    { "handle": "@nytimes", "name": "The New York Times", "lang": "en", "kind": "news" },
+    { "handle": "@YahooFinance", "name": "Yahoo Finance", "lang": "en", "kind": "financial news" },
+    { "handle": "@CNBCMakeIt", "name": "CNBC Make It", "lang": "en", "kind": "personal finance" },
+    { "handle": "@BusinessInsider", "name": "Business Insider", "lang": "en", "kind": "business news" },
+    { "handle": "@humphrey", "name": "Humphrey Yang", "lang": "en", "kind": "personal finance creator" }
+  ]
+}

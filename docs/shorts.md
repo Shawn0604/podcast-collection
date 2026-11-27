@@ -196,6 +196,25 @@ Apps Script waveTick（每小時）→ 紐約當地 8–11 點、紐約和台北
 
 寫法（使用者 2026-11-25 改）：從當天的英文美洲版三件事挑一件（美洲版沒推成就從亞洲版或歐洲版挑），寫成英文口語；寫給美洲的英文讀者，時間用美東時間，亞洲、台灣特有的東西補幾個字；事實與數字以那一版為準。判斷那一場的 `source` 寫「… is our view, not investment advice」。
 
+## 短影音研究員（2026-11-27）
+
+使用者：要一個研究員告訴我有哪些同類型的短影片做得很好，可以借鑑。
+
+```
+research.yml（每週一台北 00:00）
+  → tool/fetch_shorts.js：觀察名單（research/shorts-watchlist.json）每個 YouTube 頻道最新的 Shorts、觀看次數
+      每支算「是這個頻道中位數的幾倍」，≥ 2.5 倍＝這個頻道裡特別成功的（用倍數，大小頻道才比得起來）
+      ＋我們自己最近 14 天的短影音數字（後台「曝光」）→ data/research/shorts.json
+  → Claude「短影音研究員」routine（每週一台北 10:00，routine/researcher-prompt.txt）
+      挑 5 支值得借鑑的（只看財經、商業、科技、和錢有關的；中英文各至少 2 支），說可以借什麼；對照我們自己的；下週建議最多 3 條
+      → research/shorts/日期.md（完整）＋ notes/research/日期.txt（摘要）→ health.yml 私訊到使用者的 Telegram
+```
+
+- 研究員只提建議，不改稿子規則。使用者回到那次的對話說「照第 N 條改」，它才改本文件與 routine/prompt.txt 的短影音章節
+- 看得到：YouTube Shorts 的標題與觀看次數。看不到：影片內容、上傳日期、Instagram／TikTok／Facebook（要登入）。所以「為什麼做得好」是從標題與題材推測
+- 觀察名單 2026-11-27 有中文 9 個（含晶思 Chip Think）、英文 12 個，都實測抓得到。要加減頻道改 `research/shorts-watchlist.json`；研究員會在週報最後建議
+- routine：`trig_01XiH2x42WJB5ZpZzi9HmiYd`（claude.ai/code/routines「短影音研究員（早上五分鐘）」）
+
 ## 手動
 
 - 只產生影片看看（不發文、不花額度以外的東西）：Actions → short → Run workflow，action 選 build。影片在執行紀錄的 Artifacts（short-video），也會放上 fiveminute-shorts.pages.dev

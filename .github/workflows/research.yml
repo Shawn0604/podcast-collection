@@ -1,0 +1,41 @@
+# 短影音研究員的資料（使用者 2026-11-27：要一個研究員告訴我有哪些同類型的短影片做得很好，可以借鑑）。
+# 每週一台北 00:00（GitHub 排程常晚 3 小時，研究員 routine 在台北 10:00 才讀，來得及）、或手動執行：
+# tool/fetch_shorts.js 抓 research/shorts-watchlist.json 每個 YouTube 頻道最新的 Shorts 和觀看次數，挑出比該頻道平常好很多的，
+# 附上我們自己最近 14 天的短影音數字，寫進 data/research/shorts.json 推回 main。不寄信、不發文、不部署。
+# Claude 的「短影音研究員」routine 讀它寫週報（routine/researcher-prompt.txt），回報推到 notes/research/ → health.yml 私訊使用者。
+# 需要 repo secrets：SEND_API_KEY（讀後台的曝光數字；沒有就只抓別人的）
+name: research
+
+on:
+  schedule:
+    - cron: '0 16 * * 0'   # 週一台北 00:00
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: research
+  cancel-in-progress: false
+
+jobs:
+  shorts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 抓各頻道的 Shorts
+        env:
+          SEND_API_KEY: ${{ secrets.SEND_API_KEY }}
+        run: node tool/fetch_shorts.js
+      - name: 推回 main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add data/research/shorts.json
+          if git diff --cached --quiet; then echo "沒有變化"; exit 0; fi
+          git commit -m "research shorts $(TZ=Asia/Taipei date +%F)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

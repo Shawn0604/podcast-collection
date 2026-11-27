@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 值班助理的 Telegram 私訊（.github/workflows/health.yml 呼叫）。見 docs/admin.md〈值班助理〉。
-//   ACTION=forward FILES="notes/assistant/a.txt ..."  把 Claude 值班助理寫的回報私訊給使用者
+//   ACTION=forward FILES="notes/assistant/a.txt ..."  把 Claude 值班助理寫的回報私訊給使用者（notes/research/ 是短影音研究員的週報）
 //   ACTION=chat-id   列出最近私訊過 bot 的人（第一次設定：使用者先在 Telegram 對 bot 按「開始」，再跑這個找 chat id）
 //   ACTION=test      送一則測試私訊給 TELEGRAM_OWNER_CHAT
 //   ACTION=dry       請 https://fiveminute.today/health/tick 用現在的資料判斷一次（dry：不修、不私訊、不叫 Claude），印出結果。要 SEND_API_KEY
@@ -69,10 +69,11 @@ async function main() {
   }
   if (!chat) throw new Error('沒有 TELEGRAM_OWNER_CHAT（先跑 action=chat-id 找到 id，設成 repo secret）');
   if (action === 'test') { await send('👋 值班助理的 Telegram 私訊接好了'); console.log('已送出測試私訊'); return; }
-  const files = String(env.FILES || '').split(/\s+/).filter(f => /^notes\/assistant\/[^/]+\.txt$/.test(f) && fs.existsSync(f));
+  const files = String(env.FILES || '').split(/\s+/).filter(f => /^notes\/(assistant|research)\/[^/]+\.txt$/.test(f) && fs.existsSync(f));
   if (!files.length) { console.log('沒有新的回報'); return; }
   for (const f of files) {
-    await send('🤖 <b>值班助理回報</b>\n' + clip(esc(fs.readFileSync(f, 'utf8').trim()), 3800));
+    // notes/research/ 是短影音研究員的週報，其他是值班助理的回報
+    await send((/^notes\/research\//.test(f) ? '🔎 <b>短影音研究員週報</b>\n' : '🤖 <b>值班助理回報</b>\n') + clip(esc(fs.readFileSync(f, 'utf8').trim()), 3800));
     console.log('已私訊 ' + f);
   }
 }
