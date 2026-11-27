@@ -331,7 +331,7 @@ Apps Script healthTick（每小時，準時）
 其他的（中文版或英文地區版沒推上、英文短影音、TG 英文、文件檢查、市場資料、Threads 權杖、自己修了還是不行）都交給 Claude。
 
 **Claude 值班助理**（routine「值班助理（早上五分鐘）」`trig_01GEgQ6qALM1MsurYRZZUJKs`，沒有排程，只由上面叫醒）：照 [routine/assistant-prompt.txt](../routine/assistant-prompt.txt) 做。拿到的資料有每一項哪裡不對、試過什麼、失敗那次 Action 的最後幾十行紀錄。分三種處理：
-- 直接處理：今天的中文版或英文地區版沒推上 → 照 routine/prompt.txt 補寫推上；文件檢查只是文件和程式對不上 → 改文件
+- 直接處理：今天的中文版或英文地區版沒推上、還沒到推送時限 → 照 routine/prompt.txt 補寫推上（過了時限、讀者已改收別版就不補寫，只回報原因）；文件檢查只是文件和程式對不上 → 改文件
 - 先問：程式、設定、讀者看得到的改變 → 改好放在分支 `assistant/…`，不合併；使用者回到那個對話說「合併」才合併
 - 只有使用者能做：權杖、帳號、平台審核 → 寫清楚步驟
 
