@@ -1,5 +1,5 @@
 {
-  "_說明": "短影音研究員要看的 YouTube 頻道（tool/fetch_shorts.js 每週抓各頻道最新的 Shorts 和觀看次數）。新增：加一行 handle（@帳號，或 channel/UC… 頻道代號）、語言、類型；抓不到的會列在 data/research/shorts.json 的 failed。2026-11-27 全部實測抓得到。見 docs/shorts.md〈短影音研究員〉",
+  "_說明": "短影音研究員要看的 YouTube 頻道（tool/fetch_shorts.js 每週抓各頻道最新的 Shorts 和觀看次數）。新增：加一行 handle（@帳號，或 channel/UC… 頻道代號）、語言、類型；抓不到的會列在 data/research/shorts.json 的 failed。2026-11-27 全部實測抓得到（@cwgroup 不是天下雜誌，是土耳其的頻道，研究員第一份週報發現後拿掉）。見 docs/shorts.md〈短影音研究員〉",
   "channels": [
     { "handle": "@chipthink", "name": "晶思 Chip Think", "lang": "zh", "kind": "財經短影音（使用者 2026-11-27 在學的對象）" },
     { "handle": "@yutinghaofinance", "name": "游庭皓的財經皓角", "lang": "zh", "kind": "財經評論" },
@@ -7,7 +7,6 @@
     { "handle": "@shasha77", "name": "志祺七七", "lang": "zh", "kind": "時事科普" },
     { "handle": "channel/UC2mLkUQkYRAlE2GLUumnueA", "name": "數字台灣", "lang": "zh", "kind": "財經節目" },
     { "handle": "@bwnet", "name": "商業周刊", "lang": "zh", "kind": "財經媒體" },
-    { "handle": "@cwgroup", "name": "天下雜誌", "lang": "zh", "kind": "財經媒體" },
     { "handle": "@TVBSNEWS01", "name": "TVBS NEWS", "lang": "zh", "kind": "新聞台" },
     { "handle": "@ftv_news", "name": "民視新聞網", "lang": "zh", "kind": "新聞台" },
     { "handle": "@markets", "name": "Bloomberg Television", "lang": "en", "kind": "financial news" },

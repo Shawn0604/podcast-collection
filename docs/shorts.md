@@ -212,7 +212,7 @@ research.yml（每週一台北 00:00）
 
 - 研究員只提建議，不改稿子規則。使用者回到那次的對話說「照第 N 條改」，它才改本文件與 routine/prompt.txt 的短影音章節
 - 看得到：YouTube Shorts 的標題與觀看次數。看不到：影片內容、上傳日期、Instagram／TikTok／Facebook（要登入）。所以「為什麼做得好」是從標題與題材推測
-- 觀察名單 2026-11-27 有中文 9 個（含晶思 Chip Think）、英文 12 個，都實測抓得到。要加減頻道改 `research/shorts-watchlist.json`；研究員會在週報最後建議
+- 觀察名單 2026-11-27 有中文 8 個（含晶思 Chip Think）、英文 12 個，都實測抓得到。要加減頻道改 `research/shorts-watchlist.json`；研究員會在週報最後建議
 - routine：`trig_01XiH2x42WJB5ZpZzi9HmiYd`（claude.ai/code/routines「短影音研究員（早上五分鐘）」）
 
 ## 手動
