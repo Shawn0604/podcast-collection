@@ -6,6 +6,8 @@
 // - 影片要公開網址才發得了（Threads、Instagram 只收網址）：先等網址讀得到，最多等 6 分鐘。
 // - 不重複貼：Threads、Facebook、Instagram 發之前先讀最近的貼文，開頭是「早上五分鐘｜短影音｜M/D」就跳過。
 //   Telegram 沒辦法查舊訊息：改查後台社群紀錄，今天這個頻道已經貼成功就跳過（讀不到紀錄就照貼）。
+// - Facebook、Threads 的說明文字連到短影音落地頁 /v/日期/（影片重點＋訂閱框），Facebook 影片下面再由粉專留言放同一個連結
+//   （使用者 2026-11-27：FB 觀看多，但到訂閱的路太長）。落地頁還沒上線就改連當期網頁；留言失敗不算發文失敗。
 // - 一個平台失敗不影響其他平台；最後有任何失敗就 exit 1（GitHub 會寄通知），並寫進後台社群紀錄。
 // - 帳號、權杖沿用每天圖片貼文的設定（tool/threads.js、tool/facebook.js、tool/instagram.js、TELEGRAM_*），不用另外設定。
 // 見 docs/shorts.md。用法：node tool/short_post.js issues/日期[/en] [preview|check]
@@ -41,15 +43,33 @@ function headOf(short) {
   return '早上五分鐘｜短影音｜' + Number(date.slice(5, 7)) + '/' + Number(date.slice(8, 10)) + '（' + WD[dow] + '）';
 }
 const linkOf = (short, src) => SITE + (isEn(short) ? '/en' : '') + '/issues/' + short.date + '/?src=' + src + (isEn(short) ? '_en' : '');
+// 短影音落地頁 /v/日期/（英文 /en/v/日期/，tool/short_pages.js 在部署網站時做）：影片的重點＋訂閱框，看完影片的人一點就能訂閱。
+// 發文前 main() 先確認落地頁已經上線（short.landing），還沒上線就退回當期網頁，貼文照發（使用者 2026-11-19：無論如何都要發文）
+const landingOf = (short, src) => SITE + (isEn(short) ? '/en' : '') + '/v/' + short.date + '/?src=' + src + (isEn(short) ? '_en' : '');
 const videoOf = short => BASE + '/' + short.date + (isEn(short) ? '-en' : '') + '.mp4';
+// Facebook、Threads 的第一個連結是訂閱（使用者 2026-11-27：FB 流量多，但看完影片到訂閱的路太長）；Instagram 說明文字的網址不能點，照舊寫網站網址
 function captionOf(short, platform) {
   const head = headOf(short) + '\n' + short.title + '\n\n';
+  const go = short.landing === false ? linkOf(short, platform + '_short') : landingOf(short, platform + '_short');
   if (isEn(short)) {
     if (platform === 'instagram') return head + 'Full issue and free subscription: ' + SITE + '/en\n\n' + TAGS_EN;
-    return head + 'Full issue: ' + linkOf(short, platform + '_short');
+    return head + (short.landing === false ? 'Full issue: ' : 'Get one story like this free every morning: ') + go;
   }
   if (platform === 'instagram') return head + '完整內容與免費訂閱：' + SITE + '\n\n' + TAGS;
-  return head + '當天完整內容：' + linkOf(short, platform + '_short');
+  return head + (short.landing === false ? '當天完整內容：' : '免費訂閱，每天早上陪你看懂一件事：') + go;
+}
+// Facebook 影片下面由粉專自己留言放訂閱連結（Reels 全螢幕播放時說明文字會收起來，留言區比較容易看到）
+function commentOf(short) {
+  const go = short.landing === false ? linkOf(short, 'facebook_comment') : landingOf(short, 'facebook_comment');
+  return isEn(short) ? 'Want one story like this every morning? It\'s free: ' + go : '想每天早上收到這樣的整理，免費訂閱：' + go;
+}
+// 落地頁上線了沒：short.json 推上來就會部署網站（site.yml），通常比影片先好；最多等 tries 次、每次隔 30 秒，還是沒有就回 false，貼文改連當期網頁
+async function landingReady(short, tries) {
+  for (let i = 0; i < (tries || 1); i++) {
+    try { const r = await fetch(SITE + (isEn(short) ? '/en' : '') + '/v/' + short.date + '/', { method: 'HEAD' }); if (r.ok) return true; } catch (e) { /* 再等 */ }
+    if (i < (tries || 1) - 1) await sleep(30000);
+  }
+  return false;
 }
 
 async function call(method, url, params, name) {
@@ -91,10 +111,29 @@ async function threadsVideo(short, url, token) {
 }
 
 async function facebookVideo(short, url, page) {
-  const recent = await call('GET', GRAPH + '/' + page.id + '/videos', { fields: 'description', limit: '15', access_token: page.token }, 'Facebook');
-  if ((recent.data || []).some(v => String(v.description || '').startsWith(headOf(short)))) return 'skipped';
-  await call('POST', GRAPH + '/' + page.id + '/videos', { file_url: url, title: short.title, description: captionOf(short, 'facebook'), access_token: page.token }, 'Facebook');
+  const recent = await call('GET', GRAPH + '/' + page.id + '/videos', { fields: 'id,description', limit: '15', access_token: page.token }, 'Facebook');
+  const old = (recent.data || []).find(v => String(v.description || '').startsWith(headOf(short)));
+  if (old) { short.fbVideo = old.id; return 'skipped'; }
+  const v = await call('POST', GRAPH + '/' + page.id + '/videos', { file_url: url, title: short.title, description: captionOf(short, 'facebook'), access_token: page.token }, 'Facebook');
+  short.fbVideo = v.id;
   return 'posted';
+}
+
+// 影片下面的訂閱留言：已經留過（留言裡有 /v/日期/ 或當期網址）就不再留。影片剛上傳可能還在處理，留不上去就隔 20 秒再試，最多 3 次。
+// 留言失敗不算發文失敗（影片已經貼出、說明文字也有連結），原因寫進後台社群紀錄的備註。需要權杖有 pages_manage_engagement（docs/facebook.md）
+async function facebookComment(short, page) {
+  if (!short.fbVideo) return 'no video';
+  const mark = '/' + short.date + '/?src=facebook_comment';
+  let last = null;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const got = await call('GET', GRAPH + '/' + short.fbVideo + '/comments', { fields: 'message', filter: 'stream', limit: '50', access_token: page.token }, 'Facebook');
+      if ((got.data || []).some(c => String(c.message || '').includes(mark))) return 'skipped';
+      await call('POST', GRAPH + '/' + short.fbVideo + '/comments', { message: commentOf(short), access_token: page.token }, 'Facebook');
+      return 'posted';
+    } catch (e) { last = e; if (i < 2) await sleep(20000); }
+  }
+  throw last;
 }
 
 async function instagramReel(short, url, acct) {
@@ -172,6 +211,9 @@ async function check(short, env) {
     const v = await call('POST', GRAPH + '/' + page.id + '/videos', { file_url: url, title: '檢查用', description: '（檢查用，不公開，會刪掉）', published: 'false', access_token: page.token }, 'Facebook');
     ok('Facebook 影片上傳被接受（不公開）');
     await sleep(20000);
+    // 訂閱留言要 pages_manage_engagement；留不上去只提醒，不算檢查失敗（正式發文時留言失敗也只記在備註）
+    try { await call('POST', GRAPH + '/' + v.id + '/comments', { message: '（檢查用留言，會跟影片一起刪掉）', access_token: page.token }, 'Facebook'); ok('Facebook 可以在影片下面留言'); }
+    catch (e) { console.log('注意：Facebook 不能留言，訂閱留言不會出現（權杖要加 pages_manage_engagement，見 docs/facebook.md）：' + e.message.slice(0, 160)); }
     try { await call('DELETE', GRAPH + '/' + v.id, { access_token: page.token }, 'Facebook'); ok('Facebook 檢查用影片已刪除'); }
     catch (e) { console.log('注意：Facebook 檢查用影片沒刪掉（不公開，不影響）：' + e.message.slice(0, 120)); }
   } catch (e) { no('Facebook：' + e.message.slice(0, 200)); }
@@ -192,6 +234,7 @@ async function main() {
   const short = JSON.parse(fs.readFileSync(path.join(dir, 'short.json'), 'utf8'));
   if (cmd === 'preview') {
     for (const p of ['threads', 'facebook', 'instagram']) console.log('--- ' + p + ' ---\n' + captionOf(short, p) + '\n');
+    console.log('--- facebook 留言 ---\n' + commentOf(short) + '\n');
     console.log('影片網址：' + videoOf(short));
     return;
   }
@@ -206,6 +249,8 @@ async function main() {
   const P = PLATFORMS[isEn(short) ? 'en' : 'zh'];
   const tgChat = isEn(short) ? env.TELEGRAM_CHANNEL : env.TELEGRAM_CHANNEL_ZH;
   console.log('影片已上線：' + url);
+  short.landing = await landingReady(short, 10);
+  console.log(short.landing ? '落地頁已上線：' + landingOf(short, 'check').replace(/\?.*/, '') : '注意：落地頁還沒上線，貼文改連當期網頁');
   const jobs = [];
   const thToken = th.loadToken(env);
   if (thToken) jobs.push([P.threads, () => threadsVideo(short, url, thToken)]); else console.log('沒有設定 Threads，不貼');
@@ -221,7 +266,12 @@ async function main() {
     try {
       try { r = await fn(); } catch (e) { console.warn(name + ' 第一次沒發成，30 秒後再試：' + e.message); await sleep(30000); r = await fn(); }
       console.log(name + '：' + (r === 'skipped' ? '今天已貼過，跳過' : '已貼出'));
-      await logSocial(short.date, name, r, '', 'short');
+      let note = short.landing ? '' : '落地頁還沒上線，連到當期網頁';
+      if (name === P.facebook) {
+        try { console.log('Facebook 訂閱留言：' + ({ posted: '已留言', skipped: '之前已留過' }[await facebookComment(short, page)] || '找不到影片，沒留言')); }
+        catch (e) { console.warn('Facebook 訂閱留言沒放上（影片照常貼出）：' + e.message); note = (note ? note + '；' : '') + '訂閱留言沒放上：' + e.message; }
+      }
+      await logSocial(short.date, name, r, note, 'short');
     } catch (e) {
       console.warn(name + '：' + e.message);
       failed.push(name + '：' + e.message);

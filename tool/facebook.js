@@ -56,6 +56,8 @@ async function setup(env, file) {
   const missing = ['pages_show_list', 'pages_manage_posts', 'pages_read_engagement'].filter(p => !granted.includes(p));
   console.log('權杖的權限：' + (perms.map(p => p.permission + '=' + p.status).join('、') || '（沒有）'));
   if (missing.length) throw new Error('權杖少了權限：' + missing.join('、') + '。到圖形 API 測試工具加上後重新產生權杖');
+  // 短影音下面的訂閱留言（tool/short_post.js）要這個權限；沒有也能發文，只是不留言
+  if (!granted.includes('pages_manage_engagement')) console.log('注意：權杖沒有 pages_manage_engagement，短影音下面不會自動留言放訂閱連結');
   const pages = (await call('GET', GRAPH + '/me/accounts', { fields: 'id,name,access_token,tasks', access_token: long.access_token })).data || [];
   // /me/accounts 是空的：授權時沒勾粉專，或粉專被收進商家資產管理組合（那種情況要多給 business_management 才列得出來）。
   // 之前已經設定過粉專權杖的話就沿用（它沒有到期日，權限跟著這次的授權更新），讓後面的 Instagram 設定能繼續
