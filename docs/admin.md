@@ -349,6 +349,8 @@ Apps Script healthTick（每小時，準時）
 3. 重新部署網站（site.yml 把兩個 secret 寫進 Cloudflare Pages）、部署 Apps Script（建立 healthTick 觸發器）
 4. 確認：health.yml 手動執行 `test`（測試私訊）、`dry`（線上判斷一次、只印結果）、`report`（現在私訊一份日報）
 
+**頭像**（2026-11-27）：bot 私訊裡的頭像是 `assets/assistant-avatar/` 的其中一張（品牌的 5′＋萊姆色徽章，`make.py` 畫的）。換頭像：health.yml 手動執行 `avatar` 選一張（`setMyProfilePhoto`；這個 bot 也負責貼頻道，但頻道有自己的頭像，不受影響）。
+
 **改規則**：判斷在 `site/admin/rules.js`（後台和助理共用，改一次兩邊一起變）；自己修的範圍在 `functions/health/tick.js` 的 `planFix`；Claude 的做法在 `routine/assistant-prompt.txt`。改完跑 `node tool/test_health.mjs`。
 
 ## 疑難排解

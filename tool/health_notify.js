@@ -5,6 +5,7 @@
 //   ACTION=test      送一則測試私訊給 TELEGRAM_OWNER_CHAT
 //   ACTION=dry       請 https://fiveminute.today/health/tick 用現在的資料判斷一次（dry：不修、不私訊、不叫 Claude），印出結果。要 SEND_API_KEY
 //   ACTION=report    請 /health/tick 現在私訊一份昨天的日報。要 SEND_API_KEY
+//   ACTION=avatar AVATAR=a-check  把 assets/assistant-avatar/<AVATAR>.jpg 設成 bot 的頭像（setMyProfilePhoto；頻道自己的頭像不受影響）
 // 環境變數：TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT（chat-id 不需要）
 'use strict';
 const fs = require('fs');
@@ -52,6 +53,18 @@ async function main() {
     }
     if (!seen.size) console.log('最近沒有人私訊 bot。請先在 Telegram 搜尋 bot、按「開始」（或傳任何訊息），再跑一次。');
     for (const [id, who] of seen) console.log('chat id ' + id + '　' + who);
+    return;
+  }
+  if (action === 'avatar') {
+    const name = String(env.AVATAR || '');
+    const file = 'assets/assistant-avatar/' + name + '.jpg';
+    if (!/^[a-z-]+$/.test(name) || !fs.existsSync(file)) throw new Error('沒有這個頭像：' + file);
+    const form = new FormData();
+    form.append('photo', JSON.stringify({ type: 'static', photo: 'attach://avatar' }));
+    form.append('avatar', new Blob([fs.readFileSync(file)], { type: 'image/jpeg' }), name + '.jpg');
+    const r = await fetch('https://api.telegram.org/bot' + token + '/setMyProfilePhoto', { method: 'POST', body: form }).then(x => x.json());
+    if (!r.ok) throw new Error('setMyProfilePhoto：' + (r.description || JSON.stringify(r)));
+    console.log('bot 頭像已換成 ' + file);
     return;
   }
   if (!chat) throw new Error('沒有 TELEGRAM_OWNER_CHAT（先跑 action=chat-id 找到 id，設成 repo secret）');

@@ -149,14 +149,15 @@ r = await go({ items: { [yest + ':social']: { at: 1, fix: 1, ok: 1 }, [yest + ':
 assert.strictEqual(r.out.messages.length, 1);
 const rep = r.out.messages[0].text.replace(/<[^>]+>/g, '');
 assert.ok(!r.out.messages[0].silent, 'report rings');
-for (const re of [/日報・11\/26（四）/, /✅ 10 項全部成功/, /今天這期　中文 ✓・英文亞洲 ✓・英文歐洲 ✓・英文美洲 ✓/, /寄給讀者　亞洲 Email 3/, /美洲 Email 1/, /歐洲 –/,
-  /貼到社群　圖文 4\/4/, /自己處理 1 件・交給 Claude 1 件/, /有效 15 位・昨天 \+2／−1・近 7 天 \+11／−0/, /👍 3・👎 0・留言 1 則/, /貼文觀看 1,234 次・網站造訪 87/]) assert.ok(re.test(rep), re + '\n' + rep);
+for (const re of [/早上五分鐘・日報\n11\/26（四）/, /🟢 全部順利・10 項都成功/, /🟢 中文　🟢 英文亞洲　🟢 英文歐洲　🟢 英文美洲/, /🟢 亞洲　Email 3\n/, /🟢 美洲　Email 1/, /⚪ 歐洲　沒有寄送紀錄/,
+  /🟢 圖文 4\/4　🟢 中文短影音 4\/4/, /自己處理 1 件・交給 Claude 1 件/, /訂閱　15 位\n昨天 \+2 \/ −1・近 7 天 \+11 \/ −0/, /👍 3・👎 0・留言 1/, /貼文觀看 1,234・網站造訪 87/]) assert.ok(re.test(rep), re + '\n' + rep);
+assert.deepStrictEqual(r.out.messages[0].buttons.inline_keyboard[0].map(b => b.url), ['https://fiveminute.today/admin/', 'https://fiveminute.today/issues/' + yest + '/']);
 r = await go(r.st, at('08:20'));
 assert.strictEqual(r.out.messages.filter(m => /日報/.test(m.text)).length, 0);
 // 有問題的一天：列出哪幾項
 reset();
 const bad = T.dailyReport({ OV: { today, waves: W, runs: [], social: { days: [] }, days: [], active: 15 }, JOBS: { jobs: {} }, ARCH: { zh: new Set([yest]), en: new Set([yest]), enR: new Map([[yest, ['asia', 'europe']]]) } }, yest, at('07:20'), {}, null);
-assert.ok(/⚠️ \d+ 項裡 \d+ 項失敗/.test(bad) && /✗ 英文美洲版：/.test(bad) && !/曝光/.test(bad), bad);
+assert.ok(/🔴 <b>\d+ 項失敗/.test(bad) && /<blockquote>[^]*🔴 英文美洲版：[^]*<\/blockquote>/.test(bad) && !/曝光/.test(bad), bad);
 console.log('9 ok: daily report once, lists problems');
 
 // 10. 讀不到資料：連續第 3 次才通知
