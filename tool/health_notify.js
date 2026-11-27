@@ -30,8 +30,7 @@ async function main() {
     j.problems.forEach(p => console.log('  ' + p.state + '　' + p.line.replace(/<[^>]+>/g, '')));
     j.fixed.forEach(f => console.log('會自己修：' + f.key + '　' + f.fix));
     j.escalated.forEach(k => console.log('會交給 Claude：' + k));
-    j.messages.forEach(m => console.log('會私訊' + (m.silent ? '（靜音）' : '') + '：
-' + m.text.replace(/<[^>]+>/g, '')));
+    j.messages.forEach(m => console.log('會私訊' + (m.silent ? '（靜音）' : '') + '：\n' + m.text.replace(/<[^>]+>/g, '')));
     return;
   }
   if (!token) throw new Error('沒有 TELEGRAM_BOT_TOKEN');
