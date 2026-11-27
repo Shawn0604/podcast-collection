@@ -1,0 +1,35 @@
+{
+ "date": "2026-11-27",
+ "subject": "📬 Nov 27 | Chips lead a Black Friday bounce",
+ "headline": "Chip stocks lead a Black Friday rebound as oil heads for a weekly gain",
+ "takeaways": [
+  "Wall Street opened higher on Black Friday, led by chip stocks. AI worries are easing after a wild week, but trading ends early.",
+  "Oil is heading for its first weekly gain in a month after attacks on Saudi sites. That could lift gas prices and inflation.",
+  "The November jobs report lands Dec 4. A strong number would make a Fed hike on Dec 9 even more likely."
+ ],
+ "takeaway_events": [
+  "US stocks Black Friday rebound",
+  "Oil weekly gain on Saudi attacks",
+  "US November jobs report"
+ ],
+ "items": 4,
+ "dropped": [
+  {
+   "title": "Q3 GDP revised up to 4.3%",
+   "why": "Released Nov 25, more than a day old; BEA release page not fetched"
+  },
+  {
+   "title": "Nvidia pauses Southeast Asia server shipments",
+   "why": "Only relayed reports (WSJ/FT via TechCrunch), and the TechCrunch page could not be re-fetched this run"
+  },
+  {
+   "title": "Trump calls GDP figures fake",
+   "why": "Single mention in a live blog; no second source found"
+  },
+  {
+   "title": "NRF expects holiday sales above $1 trillion",
+   "why": "Forecast, not new this week"
+  }
+ ],
+ "notes": "Late make-up run (Taipei 22:37, ~9:40 AM ET) per the one-off 11/27 exception; Americas readers already got the backup Europe edition. Yahoo Finance unreachable; markets table from DATA_OFFLINE markets_table.js --en. US market still open at writing (half day, closes 1 p.m. ET), so the stocks item describes the early rally only. Oil price figures differ by source and time ($96.6-$97.5 Brent); used only the ~7% weekly gain from The National, confirmed directionally by piqmarkets. China item is Reuters copy republished by WHBL. media.json fetched 2026-11-27 03:38 UTC."
+}
