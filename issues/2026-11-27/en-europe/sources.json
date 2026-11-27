@@ -1,0 +1,65 @@
+{
+ "date": "2026-11-27",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Brussels Signal",
+   "title": "Spain's de Cos to lead the ECB",
+   "url": "https://brusselssignal.eu/2026/11/eurozone-leaders-pick-spains-hernandez-de-cos-to-succeed-lagarde-at-ecb/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "ECB president pick",
+   "published": "2026-11-26",
+   "tier": "原始報導",
+   "confirm": "https://longbridge.com/en/news/306942418",
+   "why": "Names who will set eurozone interest rates for the next eight years"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Reuters",
+   "title": "Europe bounces on tariff relief",
+   "url": "https://longbridge.com/en/news/306942418",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Europe rally Nov 26",
+   "published": "2026-11-26",
+   "tier": "原始報導",
+   "confirm": "https://qncnews.com/2026/11/26/european-shares-end-1-8-per-cent-higher-as-tariff-fears-ease-and-banks-and-technology-stocks-rebound/",
+   "why": "Shows US tariff caps easing pressure on European stocks"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "TechCrunch",
+   "title": "Nvidia pauses Southeast Asia servers",
+   "url": "https://techcrunch.com/2026/11/26/nvidia-hits-pause-on-chip-shipments-to-southeast-asia",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Nvidia Southeast Asia pause",
+   "published": "2026-11-26",
+   "tier": "轉述",
+   "confirm": "https://www.forbes.com/sites/siladityaray/2026/11/26/nvidia-reportedly-halts-ai-chip-shipments-to-southeast-asia-as-us-tightens-china-curbs/",
+   "why": "US chip curbs now physically stopping shipments"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "Eurozone November flash inflation",
+   "url": "https://www.ecb.europa.eu/press/calendars/statscal/ges/html/sthicp.en.html",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "ECB December meeting",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}

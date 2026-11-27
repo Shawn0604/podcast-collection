@@ -1,0 +1,31 @@
+{
+ "date": "2026-11-27",
+ "subject": "📬 Nov 27 | Spain's de Cos picked to lead the ECB",
+ "headline": "Eurozone leaders pick Spain's de Cos to succeed Lagarde at the ECB",
+ "takeaways": [
+  "Eurozone leaders picked Spain's Pablo Hernández de Cos to run the ECB. Markets read it as steady policy ahead.",
+  "European stocks rose 1.8% Thursday. The US said new tariffs would stay at trade-deal levels, easing worries.",
+  "Eurozone inflation for November comes out Dec 1. A hot reading makes an ECB rate hike more likely."
+ ],
+ "takeaway_events": [
+  "ECB president pick",
+  "Europe rally Nov 26",
+  "Eurozone November inflation"
+ ],
+ "items": 3,
+ "dropped": [
+  {
+   "title": "Imperial Brands jumps 13% on Altria bid interest",
+   "why": "Single-company deal talk, no offer made yet"
+  },
+  {
+   "title": "UniCredit plans Commerzbank management shake-up",
+   "why": "Covered only in passing; no primary source fetched in time"
+  },
+  {
+   "title": "20VC on Nvidia and Anthropic IPO",
+   "why": "Not Europe-focused and not tied to today's top stories"
+  }
+ ],
+ "notes": "Yahoo Finance unreachable from the cloud run; markets table from DATA_OFFLINE markets_table.js --en. Market story is Reuters copy republished by Longbridge (Business Times), confirmed by QNC News. Nvidia item reused from en-asia; it rests on WSJ/FT reports relayed by TechCrunch, so it is not in the 3 things. French and eurozone November inflation not out yet at writing time."
+}
