@@ -23,6 +23,7 @@ const WAVE_AT = { europe: 'Europe/London', americas: 'America/New_York' };
 const WAVE_FROM = { europe: 8, americas: 7 }; // 當地幾點開始寄（waveTick 每小時檢查，到 10 點都還沒寄就補）
 // 英文短影音的發文時段（紐約當地 8–11 點；觸發器每小時一次，通常 8 點多就發）。台北約 21:00，美國夏令時間 20:00
 const SHORT_EN_AT = { tz: 'America/New_York', from: 8, to: 11 };
+const SHORT_EN_KEY = 'wave_shorten_'; // 指令碼屬性：今天（台北日期）觸發英文短影音的時間；waveTick 只留今天的
 const cleanTz = tz => /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(String(tz || '')) ? String(tz) : '';
 function waveOf(tz) {
   tz = String(tz || '');
@@ -1397,9 +1398,13 @@ function waveTick() {
     else console.error('觸發 ' + w + ' 寄信失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
   });
   // 英文短影音：稿子有沒有推上來由 short.yml 自己判斷（沒有就跳過，不算失敗）
+  // 只在紐約和台北是同一天時觸發（2026-11-27 修）：冬令時間紐約 11 點＝台北隔天 00 點，以前那次會去發台北「隔天」還沒寫的稿子（跳過），
+  // 又把隔天的紀錄用掉，隔天紐約 8 點真正該發時就被當成發過了（11/24、11/25 沒發）。夏令時間紐約 8–11 點＝台北 20–23 點，不受影響。
+  // 紀錄名稱從 wave_short-en_ 改成 wave_shorten_，舊名稱被錯誤用掉的那一天（11/27）也能照常發
   const hs = Number(Utilities.formatDate(new Date(), SHORT_EN_AT.tz, 'H'));
-  const ks = 'wave_short-en_' + d;
-  if (hs >= SHORT_EN_AT.from && hs <= SHORT_EN_AT.to && !P.getProperty(ks)) {
+  const sameDay = Utilities.formatDate(new Date(), SHORT_EN_AT.tz, 'yyyy-MM-dd') === d;
+  const ks = SHORT_EN_KEY + d;
+  if (sameDay && hs >= SHORT_EN_AT.from && hs <= SHORT_EN_AT.to && !P.getProperty(ks)) {
     const res = UrlFetchApp.fetch(PUBLIC_URL + '/mail/wave', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, wave: 'short-en', date: d }), muteHttpExceptions: true });
     if (res.getResponseCode() === 200) P.setProperty(ks, new Date().toISOString());
     else console.error('觸發英文短影音失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
@@ -1410,7 +1415,7 @@ function waveStatus() {
   const P = props(), d = today(), count = {};
   rows().filter(r => r.status === 'active').forEach(r => { const w = waveOfRow(r); count[w] = (count[w] || 0) + 1; });
   return { ok: true, trigger: ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'waveTick'),
-    today: d, europe: P.getProperty('wave_europe_' + d) || '', americas: P.getProperty('wave_americas_' + d) || '', shortEn: P.getProperty('wave_short-en_' + d) || '', readers: count };
+    today: d, europe: P.getProperty('wave_europe_' + d) || '', americas: P.getProperty('wave_americas_' + d) || '', shortEn: P.getProperty(SHORT_EN_KEY + d) || '', readers: count };
 }
 
 // ===== 每天寄信（手動備案；平常由 GitHub Actions 寄） =====

@@ -114,12 +114,12 @@ v1 太生硬（像一串新聞標題），v2 太像 AI（「不是 X 而是 Y」
 ```
 routine 第 6.7 節 → issues/DATE/en/short.json（"lang": "en"）→ node tool/check_short.js issues/DATE/en 通過才推（台北 18:00 那次，英文美洲版推完後，20:30 前）
   └→ short.yml（push）：只產生影片、放上 fiveminute-shorts.pages.dev/DATE-en.mp4，不發文（發文前就知道做不做得出來）
-Apps Script waveTick（每小時）→ 紐約當地 8–11 點、今天還沒觸發 → functions/mail/wave.js（wave=short-en）
+Apps Script waveTick（每小時）→ 紐約當地 8–11 點、紐約和台北是同一天、今天還沒觸發 → functions/mail/wave.js（wave=short-en）
   └→ short.yml（action=post、issue=issues/DATE/en、scheduled=yes）：重新產生影片 → 貼到 Threads、Facebook、Instagram Reels、Telegram 英文頻道
 ```
 
 - **旁白**：Kokoro（[kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) 0.6.1，模型 Apache 2.0，可商用），聲音 `af_heart`（美式女聲，使用者 2026-11-23 選的）。在 Actions 上跑，不花 Gemini 額度；模型檔約 340MB，第一次下載後放在 Actions 快取（`~/.cache/kokoro`）。short.json 可用 `voice` 換聲音（`af_bella`、`am_michael`、`bf_emma`…）
-- **時間**：紐約早上 8 點（台北約 21:00，美國夏令時間 20:00），改 `apps-script/Code.gs` 的 `SHORT_EN_AT`。今天沒有英文稿，定時那次就跳過（不算失敗）
+- **時間**：紐約早上 8 點（台北約 21:00，美國夏令時間 20:00），改 `apps-script/Code.gs` 的 `SHORT_EN_AT`。今天沒有英文稿，定時那次就跳過（不算失敗）。**只在紐約和台北是同一天時觸發**（2026-11-27 修）：冬令時間紐約上午 11 點已經是台北隔天 00 點，以前那次會去發台北隔天還沒寫的稿子（跳過），又把隔天的「已觸發」紀錄用掉，隔天紐約 8 點就不發了，11/24、11/25 因此漏發。紀錄是指令碼屬性 `wave_shorten_日期`（台北日期，2026-11-27 前叫 `wave_short-en_日期`）
 - **貼文**：開頭「FiveMinute Daily | Short | Nov 23 (Mon)」，和中文版分開判斷有沒有貼過。連結到 `/en/issues/DATE/`，來源標記 `?src=threads_short_en`、`facebook_short_en`、`telegram_short_en`
 - **後台紀錄**：platform `threads-video-en`、`facebook-video-en`、`instagram-reels-en`、`telegram-en-video`（名稱在 `tool/short_post.js` 的 `PLATFORMS`，`tool/test_code_gs.js` 會確認 Apps Script 收得下）。後台「今天」有一列「英文短影音」，「每一期」表多四欄
 - **畫面**：同樣七種版型，字型換成 Bricolage Grotesque，品牌名 FiveMinute Daily，片尾網址 fiveminute.today/en。字幕照英文斷行，數字一樣用強調色

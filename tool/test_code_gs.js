@@ -206,12 +206,17 @@ console.log('all wave tests passed');
 // 英文短影音的定時觸發（waveTick）：紐約當地 8–11 點觸發一次，之前不觸發，觸發過就不再觸發
 {
   const fmt = g.Utilities.formatDate, fetch0 = g.UrlFetchApp.fetch, calls = [];
-  let nyHour = 6;
-  g.Utilities.formatDate = (d, tz, f) => f === 'H' ? String(tz === 'America/New_York' ? nyHour : 3) : fmt(d, tz, f);
+  let nyHour = 6, nyDay = null;  // nyDay：紐約的日期（null＝和台北同一天）
+  g.Utilities.formatDate = (d, tz, f) => f === 'H' ? String(tz === 'America/New_York' ? nyHour : 3)
+    : (f === 'yyyy-MM-dd' && tz === 'America/New_York') ? (nyDay || fmt(d, 'Asia/Taipei', f)) : fmt(d, tz, f);
   g.UrlFetchApp.fetch = (u, o) => { calls.push([u, JSON.parse(o.payload)]); return { getResponseCode: () => 200, getContentText: () => '{}' }; };
   const shortCalls = () => calls.filter(c => c[1].wave === 'short-en');
   api.waveTick();
   assert.strictEqual(shortCalls().length, 0, 'no English short before 8 AM New York');
+  // 冬令時間紐約上午 11 點＝台北隔天 00 點：紐約還是「昨天」，不觸發，也不能用掉台北今天的名額（2026-11-24、25 就是這樣漏發）
+  nyHour = 11; nyDay = '2000-01-01'; api.waveTick();
+  assert.strictEqual(shortCalls().length, 0, 'no English short when New York is still on the previous day');
+  nyDay = null;
   nyHour = 8; api.waveTick(); api.waveTick();
   assert.strictEqual(shortCalls().length, 1, 'English short triggered once at 8 AM New York');
   assert.ok(/\/mail\/wave$/.test(shortCalls()[0][0]) && /^\d{4}-\d{2}-\d{2}$/.test(shortCalls()[0][1].date), 'calls /mail/wave with today');
