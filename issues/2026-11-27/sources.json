@@ -1,0 +1,65 @@
+{
+ "date": "2026-11-27",
+ "items": [
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "路透",
+   "title": "東京物價升溫，日本央行 12 月可能升息",
+   "url": "https://www.investing.com/news/economic-indicators/core-inflation-in-japans-capital-accelerates-in-november-5052767",
+   "length": "約 2 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "東京 11 月物價",
+   "published": "2026-11-26",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "日本物價升溫讓 12 月升息機率提高，影響日圓與亞洲資金流向"
+  },
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "聯合報",
+   "title": "台股反彈 956 點，外資已連賣 9 天",
+   "url": "https://udn.com/news/story/7251/9903771",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "台股 11/26 反彈",
+   "published": "2026-11-26",
+   "tier": "原始報導",
+   "confirm": "https://www.cna.com.tw/news/afe/202611260133.aspx",
+   "why": "大盤反彈但外資持續撤出，讀者要知道反彈的成色"
+  },
+  {
+   "section": "ai",
+   "type": "新聞",
+   "source": "TechCrunch",
+   "title": "輝達據報暫停出貨伺服器到東南亞四國",
+   "url": "https://techcrunch.com/2026/11/26/nvidia-hits-pause-on-chip-shipments-to-southeast-asia",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "輝達暫停東南亞出貨",
+   "published": "2026-11-26",
+   "tier": "轉述",
+   "confirm": "https://www.forbes.com/sites/siladityaray/2026/11/26/nvidia-reportedly-halts-ai-chip-shipments-to-southeast-asia-as-us-tightens-china-curbs/",
+   "why": "美國晶片管制開始實際卡住出貨，AI 伺服器供應鏈可能受影響"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed",
+   "title": "Fed 12 月開會",
+   "url": "https://www.federalreserve.gov/newsevents/2026-december.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "日本央行",
+   "title": "日本央行 12 月開會",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
