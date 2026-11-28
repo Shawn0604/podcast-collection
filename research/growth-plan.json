@@ -1,5 +1,5 @@
 {
- "_說明": "成長計畫（使用者 2026-11-28）：週一週報的成長研究提出（routine/growth-prompt.txt），後台〈研究〉按「開始執行」（tool/plan_action.js）。每一項：id（G-日期-序號）、title、why（一句話、30 字內）、why_more（完整依據）、action（要做什麼）、type（content＝寫稿規則／build＝網站程式／manual＝使用者要做的）、metric（看哪個數字，12 字內）、baseline、target（數字，8 字內）、metric_note（數字怎麼算、完整的現在與目標）、impact、effort（高／中／低）、rule 或 rule_text 與 experiment（content）、task（build：給 Claude 的具體任務）、steps（manual：步驟）、status（proposed 提案／running 執行中／measuring 看效果／done 結束／dropped 不做）、created、started、check_on、result、outcome（worked 有效／no_effect 沒差／worse 變差）。見 docs/growth-system.md",
+ "_說明": "成長計畫（使用者 2026-11-28）：週一週報的成長研究提出（routine/growth-prompt.txt），後台〈研究〉按「開始執行」（tool/plan_action.js）。每一項：id（G-日期-序號）、title、why（一句話、30 字內）、why_more（完整依據）、action（要做什麼）、stage（處理漏斗哪一步：exposure 曝光／visit 進站／subscribe 訂閱／keep 留下來／follow 追蹤／value 有幫助）、type（content＝寫稿規則／build＝網站程式／manual＝使用者要做的）、metric（看哪個數字，12 字內）、baseline、target（數字，8 字內）、metric_note（數字怎麼算、完整的現在與目標）、impact、effort（高／中／低）、rule 或 rule_text 與 experiment（content）、task（build：給 Claude 的具體任務）、steps（manual：步驟）、rule_prev（寫稿類開始前規則的狀態，停止時改回去；new＝新規則）、started_by（user／auto）、status（proposed 提案／running 執行中／measuring 看效果／done 結束／dropped 不做）、created、started、check_on、result、outcome（worked 有效／no_effect 沒差／worse 變差）。見 docs/growth-system.md",
  "items": [
   {
    "id": "G-2026-11-28-1",
@@ -16,7 +16,8 @@
    "status": "proposed",
    "created": "2026-11-28",
    "why_more": "首頁是最大的入口（30 天 620 次造訪，占全站一半以上），但這週每 100 次造訪只有 1.6 位訂閱（700 次→11 位）；1440（427 萬訂閱）、Morning Brew（400 萬）的首頁都是第一屏只有一個 Email 欄和一句承諾",
-   "metric_note": "每 100 次網站造訪的新訂閱數（weekly.json 的 visits 與 days.joined，同 7 天）；現在 1.6（11/22–28：700 次造訪、11 位）；目標 3.0 以上，連續兩週"
+   "metric_note": "每 100 次網站造訪的新訂閱數（weekly.json 的 visits 與 days.joined，同 7 天）；現在 1.6（11/22–28：700 次造訪、11 位）；目標 3.0 以上，連續兩週",
+   "stage": "subscribe"
   },
   {
    "id": "G-2026-11-28-2",
@@ -39,7 +40,8 @@
    "status": "proposed",
    "created": "2026-11-28",
    "why_more": "30 天 15 位新訂閱裡 6 位是 direct:home，Facebook 帶來 210 次造訪卻沒有一位被記成 facebook；docs/growth.md 已經定好 facebook_page、instagram_bio、threads_bio，但這週還沒有任何一位帶這些標記，可能還沒改",
-   "metric_note": "新訂閱中帶 facebook_page／instagram_bio／threads_bio／facebook_comment 的人數；direct:home 占新訂閱的比例；現在 0 位；direct:home 6/15（40%）；目標 至少 2 位帶社群標記，direct:home 降到 30% 以下"
+   "metric_note": "新訂閱中帶 facebook_page／instagram_bio／threads_bio／facebook_comment 的人數；direct:home 占新訂閱的比例；現在 0 位；direct:home 6/15（40%）；目標 至少 2 位帶社群標記，direct:home 降到 30% 以下",
+   "stage": "subscribe"
   },
   {
    "id": "G-2026-11-28-3",
@@ -57,7 +59,8 @@
    "status": "proposed",
    "created": "2026-11-28",
    "why_more": "到目前最好的一支是週六 11/22「台股一週跌了快兩成，輝達生意明明很好？」FB 8,518 次，之後四天網站造訪每天 110–160、新訂閱 9 位；股癌、游庭皓、志祺七七都靠固定時間、固定欄目養成習慣（n=1，樣本小，所以用兩個週六試）",
-   "metric_note": "週六中文短影音 FB 24 小時觀看，和同兩週平日中文短影音中位數的倍數；發出後 48 小時新訂閱；現在 平日中文短影音 FB 中位數 150 次（11/23–28，n=6）；11/22 週六 8,518 次；目標 兩個週六都在平日中位數的 2 倍以上，且 48 小時內新訂閱不少於平日"
+   "metric_note": "週六中文短影音 FB 24 小時觀看，和同兩週平日中文短影音中位數的倍數；發出後 48 小時新訂閱；現在 平日中文短影音 FB 中位數 150 次（11/23–28，n=6）；11/22 週六 8,518 次；目標 兩個週六都在平日中位數的 2 倍以上，且 48 小時內新訂閱不少於平日",
+   "stage": "exposure"
   }
  ]
 }

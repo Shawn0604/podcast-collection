@@ -60,16 +60,16 @@ const bot = {
 };
 const rs = V.research(bot);
 assert.ok(!/人名標題/.test(rs), '週報的舊研究段不再顯示（成長研究取代）');
-assert.ok(/Bloomberg Originals｜1,960,000（150.8 倍）/.test(strip(rs)), rs);
 assert.ok(/還沒有研究資料/.test(V.research({})));
-// 成長研究：數據總結、改善計畫（等你決定／執行中）、成熟產品
-bot.growth = { date: '2026-11-30', headline: '新訂閱 11 位', summary: ['FB 短影音佔 89%', '每 100 次造訪 1.6 位訂閱 <x>'], benchmark: ['Morning Brew：推薦計畫'] };
+// 成長研究：成績單、瓶頸、正在試（寫稿排隊自動開始）、等你按（網站、你做）、學到的
+bot.growth = { date: '2026-11-30', headline: '新訂閱 11 位', summary: ['FB 短影音佔 89%', '每 100 次造訪 1.6 位訂閱 <x>'], bottleneck: { step: 'subscribe', text: '進站多、訂閱少' }, benchmark: ['Morning Brew：推薦計畫'] };
 bot.plan = [{ id: 'G-2026-11-30-1', title: '落地頁加訂閱', type: 'build', impact: '高', status: 'proposed' }, { id: 'G-2026-11-30-2', title: 'IG 加連結', type: 'manual', status: 'proposed' },
-  { id: 'G-2026-11-23-1', title: 'FB 留言放連結', type: 'build', status: 'measuring', check_on: '2026-12-07' }, { id: 'G-2026-11-16-1', title: '舊的', status: 'done' }];
+  { id: 'G-2026-11-30-3', title: '週六一週回顧', type: 'content', status: 'proposed' },
+  { id: 'G-2026-11-23-1', title: 'FB 留言放連結', type: 'build', status: 'measuring', check_on: '2026-12-07' }, { id: 'G-2026-11-16-1', title: '分享帶推薦碼', status: 'done', outcome: 'worked', result: '2 週多 2 位' }];
 const gr = strip(V.research(bot));
-for (const re of [/成長研究/, /11\/30 週一更新/, /新訂閱 11 位/, /• 每 100 次造訪 1\.6 位訂閱 &lt;x&gt;/, /改善計畫　等你決定 2・執行中 1/, /• 落地頁加訂閱（網站・效果高）/, /• IG 加連結（你做）/,
-  /⏳ FB 留言放連結（12\/7 看結果）/, /按「開始執行」/, /Morning Brew：推薦計畫/, /Bloomberg Originals/]) assert.ok(re.test(gr), re + '\n' + gr);
-assert.ok(!/舊的/.test(gr));
+for (const re of [/成長研究/, /11\/30 週一更新/, /新訂閱 11 位/, /• 每 100 次造訪 1\.6 位訂閱 &lt;x&gt;/, /🚧 卡在訂閱　進站多、訂閱少/, /正在試　1 項・寫稿排隊 1（自動開始）/, /• FB 留言放連結（12\/7 看結果）/,
+  /等你按　2 項/, /• 落地頁加訂閱（網站）/, /• IG 加連結（你做）/, /按「開始執行」/, /• 分享帶推薦碼：有效，2 週多 2 位/]) assert.ok(re.test(gr), re + '\n' + gr);
+assert.ok(!/週六一週回顧（/.test(gr), '寫稿排隊的不用列在等你按');
 assert.strictEqual(V.route('🔎 成長研究'), 'research');
 delete bot.growth; delete bot.plan;
 const fb = { ratings: [{ date: '2026-11-27', v: 'up', text: '很清楚' }, { date: '2026-11-26', v: 'down', text: '' }, { date: '2026-11-10', v: 'up', text: '太舊' }], wishes: [{ date: '2026-11-25', text: '想看日圓' }] };
