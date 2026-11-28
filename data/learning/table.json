@@ -1,5 +1,5 @@
 {
- "built_at": "2026-11-28T03:49:43.280Z",
+ "built_at": "2026-11-28T07:05:22.801Z",
  "note": "24 小時／3 天觀看是在前後兩次快照之間內插；null＝還沒有足夠的快照",
  "coverage": {
   "posts": 109,
@@ -7,7 +7,8 @@
   "with_72h": 0,
   "videos": 40,
   "videos_with_short": 40,
-  "videos_labeled": 0
+  "videos_labeled": 40,
+  "shorts_with_24h": 0
  },
  "image_posts_median_24h": {},
  "compare": [],
@@ -50,7 +51,13 @@
     "style": "v4",
     "hook": "手上有美國科技股的人，這禮拜應該很累。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "AI與半導體",
+    "named": false,
+    "taiwan": false,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "threads",
@@ -76,7 +83,13 @@
     "style": "v4",
     "hook": "手上有美國科技股的人，這禮拜應該很累。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "AI與半導體",
+    "named": false,
+    "taiwan": false,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "threads",
@@ -116,7 +129,13 @@
     "style": "v4",
     "hook": "手上有美國科技股的人，這禮拜應該很累。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "AI與半導體",
+    "named": false,
+    "taiwan": false,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "facebook",
@@ -156,7 +175,13 @@
     "style": "v4",
     "hook": "手上有美國科技股的人，這禮拜應該很累。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "AI與半導體",
+    "named": false,
+    "taiwan": false,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "instagram",
@@ -210,7 +235,13 @@
     "style": "",
     "hook": "手上有台股的人，這禮拜應該像坐了一趟雲霄飛車。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "台股與市場",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "telegram-en",
@@ -250,7 +281,13 @@
     "style": "v4",
     "hook": "Filling up your tank this weekend? Oil just had its best week in a while."
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": false,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "threads",
@@ -276,7 +313,13 @@
     "style": "v4",
     "hook": "Filling up your tank this weekend? Oil just had its best week in a while."
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": false,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "threads",
@@ -302,7 +345,13 @@
     "style": "",
     "hook": "手上有台股的人，這禮拜應該像坐了一趟雲霄飛車。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "台股與市場",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "threads",
@@ -342,7 +391,13 @@
     "style": "v4",
     "hook": "Filling up your tank this weekend? Oil just had its best week in a while."
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": false,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "facebook",
@@ -368,7 +423,13 @@
     "style": "",
     "hook": "手上有台股的人，這禮拜應該像坐了一趟雲霄飛車。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "台股與市場",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "facebook",
@@ -408,7 +469,13 @@
     "style": "v4",
     "hook": "Filling up your tank this weekend? Oil just had its best week in a while."
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": false,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "instagram",
@@ -434,7 +501,13 @@
     "style": "",
     "hook": "手上有台股的人，這禮拜應該像坐了一趟雲霄飛車。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "台股與市場",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "instagram",
@@ -488,7 +561,13 @@
     "style": "",
     "hook": "週二還在開心，週三就傻眼了。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "台股與市場",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "telegram-en",
@@ -528,7 +607,13 @@
     "style": "",
     "hook": "Happy Thanksgiving. Got a mortgage, or send money back to Taiwan?"
    },
-   "labels": null
+   "labels": {
+    "title_type": "其他",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "threads",
@@ -554,7 +639,13 @@
     "style": "",
     "hook": "Happy Thanksgiving. Got a mortgage, or send money back to Taiwan?"
    },
-   "labels": null
+   "labels": {
+    "title_type": "其他",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "threads",
@@ -580,7 +671,13 @@
     "style": "",
     "hook": "週二還在開心，週三就傻眼了。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "台股與市場",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "threads",
@@ -620,7 +717,13 @@
     "style": "",
     "hook": "Happy Thanksgiving. Got a mortgage, or send money back to Taiwan?"
    },
-   "labels": null
+   "labels": {
+    "title_type": "其他",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "facebook",
@@ -646,7 +749,13 @@
     "style": "",
     "hook": "週二還在開心，週三就傻眼了。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "台股與市場",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "facebook",
@@ -686,7 +795,13 @@
     "style": "",
     "hook": "Happy Thanksgiving. Got a mortgage, or send money back to Taiwan?"
    },
-   "labels": null
+   "labels": {
+    "title_type": "其他",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "instagram",
@@ -712,7 +827,13 @@
     "style": "",
     "hook": "週二還在開心，週三就傻眼了。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "台股與市場",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "instagram",
@@ -766,7 +887,13 @@
     "style": "",
     "hook": "上週被台股嚇壞的人，昨天應該笑出來了。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "台股與市場",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "telegram-en",
@@ -806,7 +933,13 @@
     "style": "",
     "hook": "上週被台股嚇壞的人，昨天應該笑出來了。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "台股與市場",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "threads",
@@ -846,7 +979,13 @@
     "style": "",
     "hook": "上週被台股嚇壞的人，昨天應該笑出來了。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "台股與市場",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "facebook",
@@ -886,7 +1025,13 @@
     "style": "",
     "hook": "上週被台股嚇壞的人，昨天應該笑出來了。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "台股與市場",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "instagram",
@@ -940,7 +1085,13 @@
     "style": "",
     "hook": "被 AI 股嚇到的人，昨晚鬆了口氣。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "AI與半導體",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "telegram-en",
@@ -980,7 +1131,13 @@
     "style": "",
     "hook": "被 AI 股嚇到的人，昨晚鬆了口氣。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "AI與半導體",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "threads",
@@ -1020,7 +1177,13 @@
     "style": "",
     "hook": "被 AI 股嚇到的人，昨晚鬆了口氣。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "AI與半導體",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "facebook",
@@ -1060,7 +1223,13 @@
     "style": "",
     "hook": "被 AI 股嚇到的人，昨晚鬆了口氣。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "AI與半導體",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "instagram",
@@ -1114,7 +1283,13 @@
     "style": "",
     "hook": "有房貸或常匯錢回台灣的人，這週三留意一下。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "telegram-en",
@@ -1154,7 +1329,13 @@
     "style": "",
     "hook": "Got a mortgage, or send money back to Taiwan? Keep an eye on Wednesday."
    },
-   "labels": null
+   "labels": {
+    "title_type": "其他",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "threads",
@@ -1180,7 +1361,13 @@
     "style": "",
     "hook": "Got a mortgage, or send money back to Taiwan? Keep an eye on Wednesday."
    },
-   "labels": null
+   "labels": {
+    "title_type": "其他",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "threads",
@@ -1206,7 +1393,13 @@
     "style": "",
     "hook": "有房貸或常匯錢回台灣的人，這週三留意一下。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "threads",
@@ -1246,7 +1439,13 @@
     "style": "",
     "hook": "Got a mortgage, or send money back to Taiwan? Keep an eye on Wednesday."
    },
-   "labels": null
+   "labels": {
+    "title_type": "其他",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "facebook",
@@ -1272,7 +1471,13 @@
     "style": "",
     "hook": "有房貸或常匯錢回台灣的人，這週三留意一下。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "facebook",
@@ -1312,7 +1517,13 @@
     "style": "",
     "hook": "Got a mortgage, or send money back to Taiwan? Keep an eye on Wednesday."
    },
-   "labels": null
+   "labels": {
+    "title_type": "其他",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "instagram",
@@ -1338,7 +1549,13 @@
     "style": "",
     "hook": "有房貸或常匯錢回台灣的人，這週三留意一下。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "instagram",
@@ -1378,7 +1595,13 @@
     "style": "",
     "hook": "手上有台積電或 0050 的人，這週很難受。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "台股與市場",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "telegram-zh",
@@ -1432,7 +1655,13 @@
     "style": "",
     "hook": "手上有台積電或 0050 的人，這週很難受。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "台股與市場",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "threads",
@@ -1472,7 +1701,13 @@
     "style": "",
     "hook": "手上有台積電或 0050 的人，這週很難受。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "台股與市場",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "facebook",
@@ -1512,7 +1747,13 @@
     "style": "",
     "hook": "手上有台積電或 0050 的人，這週很難受。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "問句",
+    "topic": "台股與市場",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "instagram",

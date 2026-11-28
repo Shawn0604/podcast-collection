@@ -28,11 +28,12 @@ assert.ok(/\| 2026-11-30 \| R2：改成測試中（成長計畫 G-2026-11-30-1�
 assert.deepStrictEqual([plan()[0].status, plan()[0].check_on], ['measuring', '2026-12-14']);
 // 再按一次：不改
 assert.ok(/已經做完、在看效果了/.test(P.act('G-2026-11-30-1', 'start', now).msg));
-// 寫稿規則（新的）：加一列 R6，兩個實驗都在
+// 寫稿規則（新的）：加一列（下一個編號，playbook 有新規則時會變），兩個實驗都在
+const NEXT = 'R' + (Math.max(...[...pb().matchAll(/^\|\s*R(\d+)\s*\|/gm)].map(x => +x[1])) + 1);
 r = P.act('G-2026-11-30-2', 'start', now);
-assert.ok(r.ok && /R6 改成測試中/.test(r.msg), r.msg);
-assert.ok(/^\| R6 \| 英文版每週二、四做生活裡的價格題 \| 測試中 \| 2026-11-30 成長計畫 G-2026-11-30-2/m.test(pb()), pb());
-assert.ok(/- R2：/.test(pb()) && /- R6：週二、四做價格題/.test(pb()));
+assert.ok(r.ok && new RegExp(NEXT + ' 改成測試中').test(r.msg), r.msg);
+assert.ok(new RegExp('^\\| ' + NEXT + ' \\| 英文版每週二、四做生活裡的價格題 \\| 測試中 \\| 2026-11-30 成長計畫 G-2026-11-30-2', 'm').test(pb()), pb());
+assert.ok(/- R2：/.test(pb()) && new RegExp('- ' + NEXT + '：週二、四做價格題').test(pb()));
 // 程式：叫 Claude（fire），狀態執行中；做完 → 看效果
 r = P.act('G-2026-11-30-3', 'start', now);
 assert.ok(r.ok && r.fire && /雲端的 Claude 接手做/.test(r.msg));

@@ -1,5 +1,138 @@
 {
  "_說明": "成熟的同類型產品（使用者 2026-11-28：流量高、追蹤數高、更重要的是產品方向差不多）。成長研究（routine/growth-prompt.txt）每月第一個週一整份重新查、其他週一補數字；每一個都要有網址和查到的日期，數字查不到就寫 null，不要估。YouTube 頻道的訂閱數另外每週自動抓（data/research/shorts.json 的 channels[].subscribers）。欄位：name、platform（newsletter／youtube／facebook／instagram／threads／podcast／site）、url、followers（訂閱或追蹤數）、followers_note（數字從哪裡來）、checked（查的日期）、direction（和我們像在哪裡）、why_it_works（為什麼成功）、learn（我們可以學的一件事）。見 docs/growth-system.md",
- "updated": "",
- "peers": []
+ "updated": "2026-11-28",
+ "peers": [
+  {
+   "name": "Morning Brew",
+   "platform": "newsletter",
+   "url": "https://www.morningbrew.com/",
+   "followers": 4000000,
+   "followers_note": "Axios 2024-10-22「more than 4 million free subscribers」（主刊）",
+   "checked": "2026-11-28",
+   "direction": "每天早上一封、用輕鬆白話講商業與財經新聞給一般上班族，和我們的定位最像",
+   "why_it_works": "早期靠推薦計畫（轉寄給朋友累積推薦數換獎品）成長到百萬，固定版面、語氣好讀，之後再用付費廣告放大",
+   "learn": "推薦計畫要讓讀者「看得到進度」：我們已有推薦碼，可以在信尾顯示「你已推薦 N 位」"
+  },
+  {
+   "name": "1440 Daily Digest",
+   "platform": "newsletter",
+   "url": "https://www.join1440.com/",
+   "followers": 4270000,
+   "followers_note": "emailbreakdown（beehiiv）2025-02-07 引用 4.27M",
+   "checked": "2026-11-28",
+   "direction": "每天一封、5 分鐘讀完的中立新聞摘要，名字就是「一天 1440 分鐘」，和「早上五分鐘」幾乎同一個承諾",
+   "why_it_works": "從 78 位親友口碑起步；訂閱頁極簡、只要 Email，歡迎信設定期待，開信率約 65%；之後用廣告收入買訂閱、維持 3:1 的回本比",
+   "learn": "首頁第一屏只留一個 Email 欄＋一句承諾＋樣刊，降低訂閱阻力"
+  },
+  {
+   "name": "Finimize",
+   "platform": "newsletter",
+   "url": "https://finimize.com/",
+   "followers": 1000000,
+   "followers_note": "Simon Owens 2021-02-22「over 1 million email subscribers」",
+   "checked": "2026-11-28",
+   "direction": "每天用三分鐘白話解釋一則財經新聞給不懂金融的年輕人",
+   "why_it_works": "幾乎不花廣告費：被熱門部落格推薦、Product Hunt、推薦計畫，再和 Quartz、Wired 等電子報互相推薦",
+   "learn": "電子報互推是一次性設定、不用經營社群，可以找同規模的中文電子報交換一行推薦"
+  },
+  {
+   "name": "The Daily Upside",
+   "platform": "newsletter",
+   "url": "https://www.thedailyupside.com/",
+   "followers": null,
+   "followers_note": "Adweek 2026-07-22 只寫營收預估成長 60%，沒寫訂閱數；查不到可靠的最新數字",
+   "checked": "2026-11-28",
+   "direction": "每天一封、專業但好讀的財經商業電子報",
+   "why_it_works": "每期深入一個主題、標題像故事；之後拆出多份垂直電子報",
+   "learn": "每期挑一則講透，標題寫成「一個問題的答案」"
+  },
+  {
+   "name": "股癌 Gooaye",
+   "platform": "podcast",
+   "url": "https://podcasts.apple.com/us/podcast/id1500839292",
+   "followers": null,
+   "followers_note": "Rephonic 2026-11-28：Apple Podcasts 52.9k 則評分、4.8 分，收聽人數未公開",
+   "checked": "2026-11-28",
+   "direction": "中文、用很口語的方式聊科技股與市場給一般投資人",
+   "why_it_works": "固定每週更新、主持人個人風格強、談半導體與台股，口碑擴散",
+   "learn": "固定時間、固定欄目讓人養成習慣；半導體與台股是中文讀者最有感的題材"
+  },
+  {
+   "name": "志祺七七",
+   "platform": "youtube",
+   "url": "https://www.youtube.com/@shasha77",
+   "followers": 1720000,
+   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-28 自動抓）",
+   "checked": "2026-11-28",
+   "direction": "中文，用懶人包方式講時事、財經與社會議題給一般人；Shorts 每天發",
+   "why_it_works": "每天固定系列（Shorts #daily）、選題是生活裡的怪事與名人小故事，標題直接講結果",
+   "learn": "生活裡的錢（門票、價格、消費）比指數更容易被非財經背景的人點開"
+  },
+  {
+   "name": "數字台灣",
+   "platform": "youtube",
+   "url": "https://www.youtube.com/channel/UC2mLkUQkYRAlE2GLUumnueA",
+   "followers": 302000,
+   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-28 自動抓）",
+   "checked": "2026-11-28",
+   "direction": "中文財經談話節目，Shorts 是名人（謝金河等）講台灣經濟的一句話",
+   "why_it_works": "固定主持人＋具名來賓的一句判斷，標題用問句或「揭密」",
+   "learn": "「人名＋一句判斷」的標題在中文財經短片一樣有效（輝達失去靈魂 3.3 倍）"
+  },
+  {
+   "name": "游庭皓的財經皓角",
+   "platform": "youtube",
+   "url": "https://www.youtube.com/@yutinghaofinance",
+   "followers": 730000,
+   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-28 自動抓）",
+   "checked": "2026-11-28",
+   "direction": "中文，每天早上講國際財經與台股",
+   "why_it_works": "每天固定時間的晨間節目，養成收看習慣",
+   "learn": "固定在早上同一時間發，讓「早上五分鐘」變成習慣"
+  },
+  {
+   "name": "小Lin說",
+   "platform": "youtube",
+   "url": "https://www.youtube.com/@xiao_lin_shuo",
+   "followers": 2850000,
+   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-28 自動抓）",
+   "checked": "2026-11-28",
+   "direction": "中文，用簡單易懂的方式講經濟、金融概念",
+   "why_it_works": "長片把一個概念講透，口碑與分享帶動訂閱；Shorts 不是主力",
+   "learn": "偶爾一支「概念講清楚」的長尾內容（例如外資賣超是什麼）可以長期帶流量"
+  },
+  {
+   "name": "CNBC Make It",
+   "platform": "youtube",
+   "url": "https://www.youtube.com/@CNBCMakeIt",
+   "followers": 2020000,
+   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-28 自動抓）",
+   "checked": "2026-11-28",
+   "direction": "英文，講個人理財、生活裡的錢與商業模式",
+   "why_it_works": "「How Costco keeps gas so cheap」這類生活價格題材不受時效限制，可以一直被推",
+   "learn": "英文版淡日做生活價格題（已在 playbook R3 觀察中）"
+  },
+  {
+   "name": "Humphrey Yang",
+   "platform": "youtube",
+   "url": "https://www.youtube.com/@humphrey",
+   "followers": 2100000,
+   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-28 自動抓）",
+   "checked": "2026-11-28",
+   "direction": "英文個人理財短片，一個人對鏡頭講錢",
+   "why_it_works": "第一人稱、具體的物件與金額（賣掉 Diet Coke 銀條 23.7 倍）",
+   "learn": "開頭用一個具體的東西或金額，而不是指數"
+  },
+  {
+   "name": "Yahoo Finance",
+   "platform": "youtube",
+   "url": "https://www.youtube.com/@YahooFinance",
+   "followers": 1540000,
+   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-28 自動抓）",
+   "checked": "2026-11-28",
+   "direction": "英文財經新聞短片，每天大量發",
+   "why_it_works": "熱門人物一出現就連發多支短片（黃仁勳這週多支 10–90 倍），標題直接寫事實",
+   "learn": "當週最熱的人物可以連續幾天都當主角，不怕重複"
+  }
+ ]
 }
