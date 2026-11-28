@@ -569,6 +569,8 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 | `GET /admin/api/menu` | 無 | `adminMenu` | `{ ok, today, active, counts, history }` |
 | `GET /admin/api/reach` | 無 | `adminReach` | 同 `adminReach`（只有數字，所有角色都能看） |
 | `POST /admin/api/reach` | `{}` | GitHub：觸發 `reach.yml`（要 `full` 權限；最近一次還沒跑完就不再觸發） | `{ ok, msg, running? }` |
+| `GET /admin/api/health` | 無 | `healthState` | 值班助理的記憶 `{ ok, state, paused }`（〈助理〉分頁；沒有讀者資料，所有角色都能看） |
+| `POST /admin/api/rules` | `{ id: 建議編號, decision: 'approve' \| 'reject' }` | GitHub：觸發 `approve.yml`（要 `rules` 權限＝擁有者、管理員；和 Telegram 的同意按鈕同一條路） | `{ ok, msg }` |
 | `GET /admin/api/runs` | 無 | GitHub：最近 8 次 `mail.yml` | `{ ok, ready, runs: [ { id, event, status, conclusion, created, url, title } ] }` |
 | `GET /admin/api/jobs` | 無 | GitHub：`mail.yml`、`short.yml`、`markets.yml`、`data.yml`、`threads.yml`、`reach.yml`、`docs.yml`、`site.yml` 各最近 5 次（同一個 `MAIL_DISPATCH_TOKEN`，只讀） | `{ ok, ready, jobs: { 檔名: [ { id, event, status, conclusion, created, url, title } ] 或 { error } } }`；沒設權杖時 `ready: false`、`jobs: {}` |
 | `POST /admin/api/action` | `{ id, act }`，`act` 是 `link`／`stop`／`resume`／`delete` | `adminAction` | `{ ok, msg }` |

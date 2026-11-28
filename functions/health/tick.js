@@ -282,7 +282,7 @@ export async function run(env, origin, state, opt) {
 
   // 其他自動工作（不在上面 10 項裡的）：最近一次失敗
   const jobs = (c.JOBS && c.JOBS.jobs) || {};
-  for (const wf of ['site.yml', 'docs.yml', 'markets.yml', 'data.yml', 'threads.yml', 'reach.yml']) {
+  for (const wf of ['site.yml', 'docs.yml', 'markets.yml', 'data.yml', 'threads.yml', 'reach.yml', 'research.yml']) {
     const l = Array.isArray(jobs[wf]) ? jobs[wf] : [];
     const r = l[0];
     if (!r || r.status !== 'completed' || ['success', 'skipped', 'cancelled'].includes(r.conclusion) || Date.parse(r.created) < now - 24 * H) continue;

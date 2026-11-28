@@ -44,8 +44,8 @@ async function accessEmail(request, env) {
 // 擁有者只有一位、能管理人員；管理員什麼都能做但不能管人員；客服處理單一讀者；檢視者只能看、看不到個人資料
 const ROLE_NAME = { owner: '擁有者', admin: '管理員', support: '客服', viewer: '檢視者' };
 const PERMS = {
-  owner: ['full', 'act:link', 'act:stop', 'act:resume', 'act:delete', 'mail:test', 'mail:live', 'mail:resend', 'team'],
-  admin: ['full', 'act:link', 'act:stop', 'act:resume', 'act:delete', 'mail:test', 'mail:live', 'mail:resend'],
+  owner: ['full', 'act:link', 'act:stop', 'act:resume', 'act:delete', 'mail:test', 'mail:live', 'mail:resend', 'team', 'rules'],
+  admin: ['full', 'act:link', 'act:stop', 'act:resume', 'act:delete', 'mail:test', 'mail:live', 'mail:resend', 'rules'],
   support: ['full', 'act:link', 'act:stop', 'act:resume', 'mail:resend'],
   viewer: [],
 };
@@ -165,6 +165,16 @@ async function dispatchReach(env) {
   return json({ ok: true, msg: '開始抓各平台的數字，約 1–2 分鐘，好了會自動換上。' });
 }
 
+// 〈助理〉分頁的「✅ 同意」「❌ 不要」：和 Telegram 同一條路，觸發 .github/workflows/approve.yml（tool/approve_rule.js 只改那一條規則，改好私訊結果）
+async function dispatchRule(env, b) {
+  const id = String(b.id || ''), decision = b.decision === 'approve' ? 'approve' : b.decision === 'reject' ? 'reject' : '';
+  if (!/^\d{4}-\d{2}-\d{2}-\d{1,2}$/.test(id) || !decision) return json({ ok: false, msg: '格式不對。' }, 400);
+  if (!env.MAIL_DISPATCH_TOKEN) return json({ ok: false, msg: '還沒設定 MAIL_DISPATCH_TOKEN。' }, 400);
+  const r = await gh(env, '/actions/workflows/approve.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { id, decision } }) });
+  if (r.status !== 204) return json({ ok: false, msg: 'GitHub 拒絕了（' + r.status + '）。' }, 502);
+  return json({ ok: true, msg: decision === 'approve' ? '已送出，約 1 分鐘改好，Telegram 會通知結果' : '已記下，維持現狀' });
+}
+
 const json = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
 export async function onRequest({ request, env, params }) {
@@ -194,9 +204,10 @@ export async function onRequest({ request, env, params }) {
     if (path === 'reach') return json(await app(env, { api: 'adminReach' }));  // 曝光：只有數字，沒有讀者資料，檢視者也能看
     if (path === 'runs') return json(await mailRuns(env));
     if (path === 'jobs') return json(await jobRuns(env));
+    if (path === 'health') return json(await app(env, { api: 'healthState' }));  // 值班助理的記憶（〈助理〉分頁）；沒有讀者資料
     return json({ ok: false, msg: 'not found' }, 404);
   }
-  if (request.method === 'POST' && (path === 'action' || path === 'mail' || path === 'team' || path === 'reach')) {
+  if (request.method === 'POST' && (path === 'action' || path === 'mail' || path === 'team' || path === 'reach' || path === 'rules')) {
     // 自訂標頭：別的網站沒辦法替你送出（瀏覽器會先問，這裡不允許跨站）
     if (request.headers.get('X-Admin') !== '1') return json({ ok: false, msg: 'bad request' }, 400);
     let b = {};
@@ -210,6 +221,7 @@ export async function onRequest({ request, env, params }) {
       return json(r);
     }
     if (path === 'reach') return full ? dispatchReach(env) : deny();
+    if (path === 'rules') return can('rules') ? dispatchRule(env, b) : deny();
     if (path === 'mail') return can('mail:' + (b.mode === 'live' ? 'live' : b.mode === 'resend' ? 'resend' : 'test')) ? dispatchMail(env, who, b) : deny();
     if (!['link', 'stop', 'resume', 'delete'].includes(b.act)) return json({ ok: false, msg: '不認得的動作。' }, 400);
     if (!can('act:' + b.act)) return deny();
