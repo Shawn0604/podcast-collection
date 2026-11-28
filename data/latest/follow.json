@@ -1,6 +1,6 @@
 {
- "fetched_at": "2026-11-27T03:38:54.915Z",
- "date": "2026-11-27",
+ "fetched_at": "2026-11-28T01:28:03.561Z",
+ "date": "2026-11-28",
  "seed_run": false,
  "active": {
   "markets": 15,
@@ -34,14 +34,6 @@
     "minutes": 65,
     "published": "2026-11-26T16:52:09.000Z",
     "first_seen": "2026-11-27"
-   },
-   {
-    "id": "pod|pod:mview|EP356. 黃仁勳意外閃電回歸、AI 基建股再遭重擊、FSD V15 正式推出、這波修正跌夠了嗎？ | M觀點",
-    "title": "EP356. 黃仁勳意外閃電回歸、AI 基建股再遭重擊、FSD V15 正式推出、這波修正跌夠了嗎？ | M觀點",
-    "url": "https://player.soundon.fm/p/b8f5a471-f4f7-4763-9678-65887beda63a/episodes/2d0ce706-da57-4f3c-a757-3266c116ffb9",
-    "minutes": 70,
-    "published": "2026-11-23T17:16:48.000Z",
-    "first_seen": "2026-11-24"
    }
   ],
   "pod:allin": [
@@ -55,6 +47,14 @@
    }
   ],
   "pod:oddlots": [
+   {
+    "id": "pod|pod:oddlots|Isabella Weber's Vision for an Affordability Agenda",
+    "title": "Isabella Weber's Vision for an Affordability Agenda",
+    "url": "https://omny.fm/shows/odd-lots/isabella-webers-vision-for-an-affordability-agenda",
+    "minutes": 47,
+    "published": "2026-11-27T09:00:00.000Z",
+    "first_seen": "2026-11-28"
+   },
    {
     "id": "pod|pod:oddlots|Marc Levinson on How UPS Created Modern Logistics",
     "title": "Marc Levinson on How UPS Created Modern Logistics",
@@ -70,14 +70,6 @@
     "minutes": 36,
     "published": "2026-11-24T09:00:00.000Z",
     "first_seen": "2026-11-25"
-   },
-   {
-    "id": "pod|pod:oddlots|What a Town Full of Vibecoders Says About the Chinese Economy",
-    "title": "What a Town Full of Vibecoders Says About the Chinese Economy",
-    "url": "https://omny.fm/shows/odd-lots/what-a-town-full-of-vibecoders-says-about-the-chinese-economy",
-    "minutes": 59,
-    "published": "2026-11-23T09:00:00.000Z",
-    "first_seen": "2026-11-24"
    }
   ],
   "pod:iltb": [
@@ -92,6 +84,14 @@
   ],
   "pod:dwarkesh": [
    {
+    "id": "pod|pod:dwarkesh|AI researchers debate what we should do next – Daniel Kokotajlo and Ege Erdil",
+    "title": "AI researchers debate what we should do next – Daniel Kokotajlo and Ege Erdil",
+    "url": "https://www.dwarkesh.com/p/daniel-kokotajlo-ege-erdil",
+    "minutes": 96,
+    "published": "2026-11-27T18:01:14.000Z",
+    "first_seen": "2026-11-28"
+   },
+   {
     "id": "pod|pod:dwarkesh|Responding to objections to recursive self-improvement",
     "title": "Responding to objections to recursive self-improvement",
     "url": "https://www.dwarkesh.com/p/rsiobjections",
@@ -102,20 +102,20 @@
   ],
   "pod:bigtech": [
    {
+    "id": "pod|pod:bigtech|Nvidia’s Undoing?, China’s AI Decline, Alexandr Wang’s Superintelligence Warning",
+    "title": "Nvidia’s Undoing?, China’s AI Decline, Alexandr Wang’s Superintelligence Warning",
+    "url": "https://www.bigtechnology.com/",
+    "minutes": 58,
+    "published": "2026-11-28T00:13:00.000Z",
+    "first_seen": "2026-11-28"
+   },
+   {
     "id": "pod|pod:bigtech|Is AI Racing Toward Disaster? — With Tristan Harris",
     "title": "Is AI Racing Toward Disaster? — With Tristan Harris",
     "url": "https://www.bigtechnology.com/",
     "minutes": 66,
     "published": "2026-11-25T22:53:00.000Z",
     "first_seen": "2026-11-26"
-   },
-   {
-    "id": "pod|pod:bigtech|The Shocking Return of Jensen Huang",
-    "title": "The Shocking Return of Jensen Huang",
-    "url": "https://www.bigtechnology.com/",
-    "minutes": 24,
-    "published": "2026-11-23T17:57:00.000Z",
-    "first_seen": "2026-11-24"
    }
   ],
   "pod:20vc": [
@@ -126,14 +126,6 @@
     "minutes": 70,
     "published": "2026-11-26T07:07:00.000Z",
     "first_seen": "2026-11-27"
-   },
-   {
-    "id": "pod|pod:20vc|20VC: Nvidia Without Jensen: Is Anthropic the Real Winner? | \"Fire the Bankers\": Why Most VCs Won't Survive AI | Why the Inference Layer is Uninvestable and Tranched Rounds Should Be Banned with Anjney Midha",
-    "title": "20VC: Nvidia Without Jensen: Is Anthropic the Real Winner? | \"Fire the Bankers\": Why Most VCs Won't Survive AI | Why the Inference Layer is Uninvestable and Tranched Rounds Should Be Banned with Anjney Midha",
-    "url": "https://thetwentyminutevc.libsyn.com/20vc-nvidia-without-jensen-is-anthropic-the-real-winner-fire-the-bankers-why-most-vcs-wont-survive-ai-why-the-inference-layer-is-uninvestable-and-tranched-rounds-should-be-banned-with-anjney-midha",
-    "minutes": 57,
-    "published": "2026-11-23T07:07:00.000Z",
-    "first_seen": "2026-11-24"
    }
   ],
   "pod:monetary": [
@@ -144,17 +136,17 @@
     "minutes": 14,
     "published": "2026-11-25T20:02:00.000Z",
     "first_seen": "2026-11-26"
-   },
-   {
-    "id": "pod|pod:monetary|Gavin Baker: The AI Capex Cycle Will Be Longer Than the Market Thinks | Jensen, Nvidia, and Gavin's Best AI Bear Case",
-    "title": "Gavin Baker: The AI Capex Cycle Will Be Longer Than the Market Thinks | Jensen, Nvidia, and Gavin's Best AI Bear Case",
-    "url": "",
-    "minutes": 15,
-    "published": "2026-11-23T17:55:00.000Z",
-    "first_seen": "2026-11-24"
    }
   ],
   "pod:a16z": [
+   {
+    "id": "pod|pod:a16z|Replay: From Swipe to Scale: How Tinder Became #1 (2024)",
+    "title": "Replay: From Swipe to Scale: How Tinder Became #1 (2024)",
+    "url": "https://a16z.simplecast.com/episodes/replay-from-swipe-to-scale-how-tinder-became-1-2024-6396tu7J",
+    "minutes": 27,
+    "published": "2026-11-27T11:00:00.000Z",
+    "first_seen": "2026-11-28"
+   },
    {
     "id": "pod|pod:a16z|Replay: On Food as Medicine (2020)",
     "title": "Replay: On Food as Medicine (2020)",
@@ -178,17 +170,17 @@
     "minutes": 31,
     "published": "2026-11-24T11:00:00.000Z",
     "first_seen": "2026-11-25"
-   },
-   {
-    "id": "pod|pod:a16z|The One-Person Biotech | OpenAI Life Sciences",
-    "title": "The One-Person Biotech | OpenAI Life Sciences",
-    "url": "https://a16z.simplecast.com/episodes/the-one-person-biotech-openai-life-sciences-TrZddFUB",
-    "minutes": 66,
-    "published": "2026-11-23T11:00:00.000Z",
-    "first_seen": "2026-11-24"
    }
   ],
   "pod:tbpn": [
+   {
+    "id": "pod|pod:tbpn|🛍️ Shopify Black Friday Gigastream with Harley Finkelstein | Stéphane de La Faverie, Sara Foster, Chet Kittleson, Max Siegelman, Brian Keller, Sean Frank",
+    "title": "🛍️ Shopify Black Friday Gigastream with Harley Finkelstein | Stéphane de La Faverie, Sara Foster, Chet Kittleson, Max Siegelman, Brian Keller, Sean Frank",
+    "url": "https://share.transistor.fm/s/ff0fd7b7",
+    "minutes": 113,
+    "published": "2026-11-27T21:22:21.000Z",
+    "first_seen": "2026-11-28"
+   },
    {
     "id": "pod|pod:tbpn|Stripe Eyes $200B Valuation, The Boomer Bubble, Microsoft Declares Code Red | Diet TBPN",
     "title": "Stripe Eyes $200B Valuation, The Boomer Bubble, Microsoft Declares Code Red | Diet TBPN",
@@ -204,77 +196,59 @@
     "minutes": 123,
     "published": "2026-11-24T21:49:22.000Z",
     "first_seen": "2026-11-25"
-   },
-   {
-    "id": "pod|pod:tbpn|Huang Returns, Ferrari 296 CS Stuns, GTA 6 Breaks Sales Records | Julia Black, Bill Gross, Jay Jandrain, Lincoln Murr, Thijs Simonian, Elliott Potter",
-    "title": "Huang Returns, Ferrari 296 CS Stuns, GTA 6 Breaks Sales Records | Julia Black, Bill Gross, Jay Jandrain, Lincoln Murr, Thijs Simonian, Elliott Potter",
-    "url": "https://share.transistor.fm/s/ca7b9f75",
-    "minutes": 127,
-    "published": "2026-11-23T21:58:08.000Z",
-    "first_seen": "2026-11-24"
-   },
-   {
-    "id": "pod|pod:tbpn|Jensen Huang Returns As NVIDIA CEO | Diet TBPN",
-    "title": "Jensen Huang Returns As NVIDIA CEO | Diet TBPN",
-    "url": "https://share.transistor.fm/s/90952213",
-    "minutes": 32,
-    "published": "2026-11-23T21:11:56.000Z",
-    "first_seen": "2026-11-24"
    }
   ]
  },
  "youtube": {
-  "yt:xiaolin": [
-   {
-    "id": "yt|BHQEtI_JZhg",
-    "title": "GTA背后的千亿豪赌",
-    "url": "https://www.youtube.com/watch?v=BHQEtI_JZhg",
-    "views": "179萬",
-    "ago": "7 天前",
-    "first_seen": "2026-11-20"
-   }
-  ],
   "yt:yutinghao": [
    {
     "id": "yt|eUWwcJyTsm0",
     "title": "【會員專屬 – 專題影片】後川普時代",
     "url": "https://www.youtube.com/watch?v=eUWwcJyTsm0",
     "views": "",
-    "ago": "4 天前",
+    "ago": "5 天前",
     "first_seen": "2026-11-23"
    }
   ],
   "yt:shasha77": [
    {
+    "id": "yt|gQZg99XJM7g",
+    "title": "壽命不及歐美一半！台灣的房子為何老的特別快？到底該怎麼維護保養？｜志祺七七",
+    "url": "https://www.youtube.com/watch?v=gQZg99XJM7g",
+    "views": "5.4萬",
+    "ago": "14 小時前",
+    "first_seen": "2026-11-28"
+   },
+   {
     "id": "yt|C1J4qVndNTE",
     "title": "每天刷牙 3 次比 2 次更容易蛀牙？刷完狂漱口、飲料喝整天 ⋯ 哪些習慣是在傷害牙齒？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=C1J4qVndNTE",
-    "views": "7.9萬",
-    "ago": "16 小時前",
+    "views": "10萬",
+    "ago": "1 天前",
     "first_seen": "2026-11-27"
    },
    {
     "id": "yt|B3FXji3Kg7Q",
-    "title": "8 成人支持女天皇，為何高市早苗不開放？傳男不傳女，皇室恐怕要後繼無人？｜志祺七七",
+    "title": "日本皇室要收養子？！天皇快沒人接班，愛子公主為何還是不能當？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=B3FXji3Kg7Q",
-    "views": "24萬",
-    "ago": "1 天前",
+    "views": "28萬",
+    "ago": "2 天前",
     "first_seen": "2026-11-25"
    },
    {
     "id": "yt|wGWwG0kHaQk",
     "title": "80%的人要求嚴懲高僧！泰國寺廟究竟有多黑？為何連篤信佛教的民眾都受不了？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=wGWwG0kHaQk",
-    "views": "18萬",
-    "ago": "2 天前",
+    "views": "19萬",
+    "ago": "3 天前",
     "first_seen": "2026-11-25"
    },
    {
     "id": "yt|SE2BT82iH2Q",
     "title": "核電能振興經濟嗎？到底安不安全？公投正反方觀點一次看！｜志祺七七",
     "url": "https://www.youtube.com/watch?v=SE2BT82iH2Q",
-    "views": "64萬",
-    "ago": "3 天前",
+    "views": "80萬",
+    "ago": "4 天前",
     "first_seen": "2026-11-24"
    },
    {
@@ -282,16 +256,8 @@
     "title": "黃仁勳辭職風暴！不只是外遇問題，輝達董事會為何堅持讓創辦人離開？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=R4LXT4Vr5mk",
     "views": "46萬",
-    "ago": "6 天前",
-    "first_seen": "2026-11-21"
-   },
-   {
-    "id": "yt|6DgYTBncsZE",
-    "title": "台灣鳳梨大又甜，為何在日本賣不好？水果外銷僅 3%，台灣真的是「水果王國」嗎？ft. 前北農貿易課長 焦鈞《強者我朋友》EP 278｜志祺七七",
-    "url": "https://www.youtube.com/watch?v=6DgYTBncsZE",
-    "views": "38萬",
     "ago": "7 天前",
-    "first_seen": "2026-11-20"
+    "first_seen": "2026-11-21"
    }
   ],
   "yt:chuchushoe": [
@@ -299,34 +265,42 @@
     "id": "yt|Lld7Lm7708g",
     "title": "麥可傑克森《Bad》：唯一的對手，就是自己！",
     "url": "https://www.youtube.com/watch?v=Lld7Lm7708g",
-    "views": "9.4萬",
-    "ago": "2 天前",
+    "views": "10萬",
+    "ago": "3 天前",
     "first_seen": "2026-11-25"
    }
   ],
   "yt:joeman": [
    {
+    "id": "yt|7UdewPtr87M",
+    "title": "如何靠短影音年收破億？現在才拍短影音會不會太晚？ ft.陳修平 網紅觀察室【Joeman】",
+    "url": "https://www.youtube.com/watch?v=7UdewPtr87M",
+    "views": "14萬",
+    "ago": "15 小時前",
+    "first_seen": "2026-11-28"
+   },
+   {
     "id": "yt|YukCGDMZYDA",
     "title": "真正有錢人是如何搭飛機的？【Joeman會員專屬】",
     "url": "https://www.youtube.com/watch?v=YukCGDMZYDA",
     "views": "",
-    "ago": "1 天前",
+    "ago": "2 天前",
     "first_seen": "2026-11-25"
    },
    {
     "id": "yt|L_u4A4MmXoY",
     "title": "派員工去蘋果發表會！72小時來回美國有多操？ft.建文【Joeman】",
     "url": "https://www.youtube.com/watch?v=L_u4A4MmXoY",
-    "views": "74萬",
-    "ago": "1 天前",
+    "views": "84萬",
+    "ago": "2 天前",
     "first_seen": "2026-11-25"
    },
    {
     "id": "yt|3WJXBW5rLQE",
     "title": "超感動！你完全值得為了GTA6買PS5！細節多到讓我懷疑人生😱【Joeman】",
     "url": "https://www.youtube.com/watch?v=3WJXBW5rLQE",
-    "views": "134萬",
-    "ago": "4 天前",
+    "views": "138萬",
+    "ago": "5 天前",
     "first_seen": "2026-11-23"
    }
   ],
@@ -335,8 +309,8 @@
     "id": "yt|samC_I2VVyI",
     "title": "連吃5家網路激推餐廳! 誰才是台北商業午餐之王? 👑",
     "url": "https://www.youtube.com/watch?v=samC_I2VVyI",
-    "views": "51萬",
-    "ago": "3 天前",
+    "views": "53萬",
+    "ago": "4 天前",
     "first_seen": "2026-11-24"
    }
   ]
