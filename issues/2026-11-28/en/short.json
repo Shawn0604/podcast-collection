@@ -1,0 +1,155 @@
+{
+ "date": "2026-11-28",
+ "lang": "en",
+ "style": "v4",
+ "topic": "Better growth, *called fake*",
+ "title": "US growth was revised up to 4.3%, and Trump called the first number fake",
+ "caption": "The US economy grew faster last summer than first reported. The government now puts July to September growth at a 4.3% yearly pace, up from 3.4% (Axios, Nov 26).\n\nOn Thanksgiving, President Trump called the first number fake and asked for an investigation. He offered no evidence, and the numbers came out on schedule (TIME, Nov 27).\n\nHis own Commerce Secretary cheered the new figure. Stronger growth also gives the Fed more reason to hike on Dec 9 (Federal Reserve calendar).\n\nDo you still trust official economic data, or not anymore?",
+ "tags": [
+  "Economy",
+  "GDP",
+  "Fed"
+ ],
+ "derived": [
+  {
+   "value": "3.4%",
+   "how": "First (advance) Q3 estimate released Oct 29, per Axios and TIME, the sources of the en-americas GDP item on Nov 28"
+  },
+  {
+   "value": "3.4",
+   "how": "Bar length for the 3.4% first estimate"
+  },
+  {
+   "value": "4.3",
+   "how": "Bar length for the 4.3% revised estimate"
+  },
+  {
+   "value": "0.9",
+   "how": "4.3% minus 3.4% = 0.9 percentage point revision (Axios also reports 0.9)"
+  }
+ ],
+ "scenes": [
+  {
+   "type": "hook",
+   "kicker": "WED NOV 25 · US GROWTH",
+   "title": "Better news,\ncalled *fake*",
+   "chips": [
+    {
+     "label": "FIRST",
+     "text": "3.4%",
+     "sub": "Oct 29 estimate",
+     "tone": "up",
+     "at": 0
+    },
+    {
+     "label": "REVISED",
+     "text": "4.3%",
+     "sub": "Nov 25 estimate",
+     "tone": "up",
+     "at": 1
+    }
+   ],
+   "lines": [
+    "The US economy just got a better grade, and the president called the old one fake.",
+    "Summer growth was revised up to a 4.3% yearly pace."
+   ],
+   "source": "Source: Axios, Nov 26; BEA second estimate of Q3 GDP"
+  },
+  {
+   "type": "bignumber",
+   "kicker": "Q3 GDP · YEARLY PACE",
+   "title": "A big upgrade",
+   "teaser": "How big was\nthe change?",
+   "value": "0.9",
+   "unit": " pts",
+   "note": "first estimate to second",
+   "bars": [
+    {
+     "label": "Revised",
+     "value": 4.3,
+     "text": "4.3%",
+     "hl": true
+    },
+    {
+     "label": "First estimate",
+     "value": 3.4,
+     "text": "3.4%"
+    }
+   ],
+   "at": 1,
+   "lines": [
+    "The first estimate came out a week before the midterms.",
+    "It said 3.4%. The new one is almost a full point higher."
+   ],
+   "source": "Source: Axios and TIME, citing the BEA (US Bureau of Economic Analysis)"
+  },
+  {
+   "type": "quote",
+   "kicker": "TRUMP · THANKSGIVING POST",
+   "title": "Trump on Truth Social",
+   "hl": "A RECORD SETTING ERROR",
+   "note": "No evidence offered",
+   "at": 0,
+   "lines": [
+    "On Thanksgiving, Trump called it a record setting error and demanded an investigation.",
+    "He offered no evidence. It came out on schedule."
+   ],
+   "source": "Source: TIME, Nov 27; Axios, Nov 26"
+  },
+  {
+   "type": "cards",
+   "kicker": "THE TWIST",
+   "title": "Who said what",
+   "cards": [
+    {
+     "tag": "COMMERCE SECRETARY LUTNICK",
+     "title": "Doing better than expected",
+     "sub": "He cheered the revised number",
+     "at": 0
+    },
+    {
+     "tag": "THE BEA",
+     "title": "Better data came in",
+     "sub": "Software and retail sales were stronger",
+     "at": 1
+    }
+   ],
+   "lines": [
+    "Here's the twist. His own Commerce Secretary cheered the new number.",
+    "The agency credits stronger software and retail sales data."
+   ],
+   "source": "Source: TIME, Nov 27; Axios, Nov 26"
+  },
+  {
+   "type": "say",
+   "kicker": "OUR VIEW",
+   "at": 1,
+   "points": [
+    {
+     "label": "GROWTH",
+     "text": "Beat first guess"
+    },
+    {
+     "label": "FED",
+     "text": "Hike more likely"
+    }
+   ],
+   "title": "Trust in the data\nmatters too",
+   "sub": "The next estimate lands Dec 23",
+   "lines": [
+    "If you ask me, the bigger risk is trust in the numbers.",
+    "Strong growth also gives the Fed more reason to hike, so loans stay pricey."
+   ],
+   "source": "\"The bigger risk is trust\" is our view, not investment advice"
+  },
+  {
+   "type": "question",
+   "kicker": "YOUR CALL",
+   "question": "Still trust the data,\nor *not anymore*?",
+   "lines": [
+    "Do you still trust official economic data, or not anymore?",
+    "The free signup link is below. See you tomorrow."
+   ]
+  }
+ ]
+}
