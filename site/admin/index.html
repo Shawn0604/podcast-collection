@@ -277,7 +277,8 @@
   .vc-g span { position:absolute; right:calc(100% + 6px); top:-8px; font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
   .vc-cols { position:absolute; inset:0; display:flex; align-items:flex-end; }
   .vc-col { flex:1; height:100%; display:flex; align-items:flex-end; justify-content:center; position:relative; outline:none; border-radius:4px 4px 0 0; cursor:default; }
-  .vc-col:hover, .vc-col:focus-visible { background:color-mix(in srgb, var(--ink) 6%, transparent); }
+  .vc-col:focus-visible { background:color-mix(in srgb, var(--ink) 6%, transparent); }
+  @media (hover:hover) { .vc-col:hover { background:color-mix(in srgb, var(--ink) 6%, transparent); } }
   .vc-stack { width:min(24px, 68%); display:flex; flex-direction:column-reverse; gap:2px; border-radius:4px 4px 0 0; overflow:hidden; position:relative; }
   .vc-stack i { min-height:2px; display:block; }
   .vc-stack.over::before { content:''; position:absolute; left:0; right:0; top:12px; height:3px; background:var(--card); z-index:1; }
@@ -286,7 +287,8 @@
   .vc-x span { flex:1; text-align:center; font-size:11px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
   .hb { display:flex; flex-direction:column; gap:6px; }
   .hb-r { display:grid; grid-template-columns:minmax(0, 40%) minmax(0, 1fr); gap:10px; align-items:center; outline:none; border-radius:6px; padding:3px 4px; }
-  .hb-r:hover, .hb-r:focus-visible { background:color-mix(in srgb, var(--ink) 5%, transparent); }
+  .hb-r:focus-visible { background:color-mix(in srgb, var(--ink) 5%, transparent); }
+  @media (hover:hover) { .hb-r:hover { background:color-mix(in srgb, var(--ink) 5%, transparent); } }
   .hb-l { font-size:13px; color:var(--ink); min-width:0; } .hb-l, .hb-l a { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:block; }
   .hb-l small { display:block; font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .hb-t { display:flex; align-items:center; gap:6px; min-width:0; }
@@ -304,13 +306,19 @@
   .card.hl { border-color:color-mix(in srgb, var(--amber) 45%, var(--hair)); box-shadow:0 0 0 3px color-mix(in srgb, var(--amber) 12%, transparent); }
   .btn.pri { background:var(--green); color:#fff; border-color:var(--green); }
   /* 手機：篩選列不黏在上面（會擋掉半個畫面），平台一排左右滑；數字卡兩欄 */
-  @media (max-width:860px) { .fbar { position:static; margin:0 0 12px; padding:0; } .chips { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; max-width:100%; padding-bottom:2px; } .chips::-webkit-scrollbar { display:none; } .chip { flex:none; } }
+  @media (max-width:860px) { .fbar { position:static; margin:0 0 12px; padding:0; } .chips { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; max-width:100%; padding-bottom:2px; -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%); mask-image:linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%); padding-left:4px; padding-right:18px; } .chips::-webkit-scrollbar { display:none; } .chip { flex:none; } }
   @media (max-width:560px) { .grid.kp2 { grid-template-columns:1fr 1fr; gap:10px; } .kp2 .kpi { padding:12px 14px; } .kp2 .kpi b { font-size:24px; } .kp2 .kpi small { font-size:11px; } }
   .pb { display:flex; flex-direction:column; gap:10px; }
   .pb-r { display:grid; grid-template-columns:minmax(64px, 22%) minmax(0, 1fr); gap:10px; align-items:center; }
   .pb-l { font-size:13px; color:var(--ink); } .pb-bars { display:flex; flex-direction:column; gap:3px; min-width:0; }
-  .pb-t { display:flex; align-items:center; gap:6px; min-width:0; outline:none; border-radius:4px; } .pb-t:hover, .pb-t:focus-visible { background:color-mix(in srgb, var(--ink) 5%, transparent); }
+  .pb-t { display:flex; align-items:center; gap:6px; min-width:0; outline:none; border-radius:4px; } .pb-t:focus-visible { background:color-mix(in srgb, var(--ink) 5%, transparent); }
+  @media (hover:hover) { .pb-t:hover { background:color-mix(in srgb, var(--ink) 5%, transparent); } }
   .pb-t i { height:12px; border-radius:0 4px 4px 0; display:block; flex:none; } .pb-t b { font-size:12px; font-variant-numeric:tabular-nums; } .pb-t small { font-size:11px; color:var(--muted); white-space:nowrap; }
+  /* 左右滑切換分頁的進場動畫：從滑的方向進來一點點；不想要動畫的人（系統設定）就不動 */
+  @keyframes swl { from { opacity:.3; transform:translateX(28px); } to { opacity:1; transform:none; } }
+  @keyframes swr { from { opacity:.3; transform:translateX(-28px); } to { opacity:1; transform:none; } }
+  main.sw-l { animation:swl .22s ease-out; } main.sw-r { animation:swr .22s ease-out; }
+  @media (prefers-reduced-motion: reduce) { main.sw-l, main.sw-r { animation:none; } }
   .wk { background:var(--soft); border-radius:12px; padding:12px 14px; } .wk h3 { font-size:14px; margin:0 0 6px; } .pre { white-space:pre-wrap; font-size:13px; color:var(--ink2); line-height:1.6; }
 </style>
 </head>
@@ -771,7 +779,7 @@ const hideTip = () => { const el = $('#vtip'); if (el) el.style.display = 'none'
 function wireTips(root) {
   root.querySelectorAll('[data-tip]').forEach(t => {
     t.addEventListener('pointermove', e => showTip(t, e.clientX, e.clientY));
-    t.addEventListener('pointerleave', hideTip);
+    t.addEventListener('pointerleave', e => { if (e.pointerType === 'touch') { clearTimeout(hideTip.t); hideTip.t = setTimeout(hideTip, 2500); } else hideTip(); });
     t.addEventListener('focus', () => { const b = t.getBoundingClientRect(); showTip(t, b.left + b.width / 2, b.top); });
     t.addEventListener('blur', hideTip);
   });
@@ -855,7 +863,8 @@ async function renderReach(useCached) {
   // ---- 數字卡：和前一段同樣長的期間比 ----
   const delta = (a, b) => { if (!hasPrev || !b) return '<small>' + (hasPrev ? '前 ' + N + ' 天沒有資料' : '沒有更早的資料可以比') + '</small>';
     const pct = Math.round((a - b) / b * 100), big = a >= b * 3;
-    if (b < 50) return '<small>前 ' + N + ' 天 ' + nfmt(b) + '（太少，不算百分比）</small>';
+    // 前一段太少（不到 50、或這段是它的 10 倍以上，例如短影音才剛開始）：比例沒有意義，只寫前一段是多少
+    if (b < 50 || a >= b * 10) return '<small>前 ' + N + ' 天 ' + nfmt(b) + '</small>';
     return '<small class="' + (pct > 0 ? 'up' : pct < 0 ? 'down' : '') + '">' + (pct > 0 ? '▲ ' : pct < 0 ? '▼ ' : '') + (big ? '約 ' + (Math.round(a / b * 10) / 10) + ' 倍' : Math.abs(pct) + '%') + '　前 ' + N + ' 天 ' + nfmt(b) + '</small>'; };
   const visitsIn = (from, to) => (r.visits || []).filter(x => x.platform === 'site' && inDays(x.date, from, to)).reduce((s, x) => s + x.value, 0);
   const joinedIn = (from, to) => (o.days || []).filter(x => inDays(x.date, from, to)).reduce((s, x) => s + (x.joined || 0), 0);
@@ -863,7 +872,7 @@ async function renderReach(useCached) {
   const kpi = (n, t, small) => '<div class="card kpi"><span>' + t + '</span><b>' + n + '</b>' + small + '</div>';
   const scope = (RF.pf.length ? RF.pf.map(id => (REACH_PF.find(p => p.id === id) || {}).short).join('、') : '全部平台') + (RF.type === 'video' ? '・短影音' : RF.type === 'post' ? '・圖文' : '') + (RF.lang === 'zh' ? '・中文' : RF.lang === 'en' ? '・英文' : '');
   const kpis = '<div class="grid g4 kp2">'
-    + kpi(nfmt(sum(cur)), '觀看次數（' + esc(scope) + '）', delta(sum(cur), sum(prev)))
+    + kpi(nfmt(sum(cur)), '觀看次數', delta(sum(cur), sum(prev)) + '<small>' + esc(scope) + '</small>')
     + kpi(cur.length ? nfmt(medianOf(cur.map(x => x.views))) : '—', '一則的中位數', '<small>' + cur.length + ' 則貼文；平均 ' + (cur.length ? nfmt(Math.round(sum(cur) / cur.length)) : '—') + '</small>')
     + kpi(nfmt(vNow), '網站造訪', (r.visits || []).length ? delta(vNow, vPrev) : '<small>還沒有資料</small>')
     + kpi('+' + jNow, '新訂閱', delta(jNow, jPrev).replace(/前 \d+ 天 (\d+)/, '前 ' + N + ' 天 +$1')) + '</div>'
@@ -928,7 +937,11 @@ async function renderReach(useCached) {
       + allRows.map(x => '<tr><td>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title || '（沒有文字）') + '</a>' : esc(x.title || '（沒有文字）'))
         + '<small class="note" style="display:block"><i class="sw" style="background:' + pfOf(x.platform).c + '"></i>' + esc(pfOf(x.platform).short) + '・' + (x.type === 'video' ? '短影音' : '圖文') + '・' + (langOf(x) === 'zh' ? '中文' : '英文') + '</small></td><td class="num">' + md(x.date) + '</td><td class="num">' + nfmt(x.views) + '</td></tr>').join('') + '</table></div>'
     : '<p class="empty">這個條件下沒有貼文</p>') + '</div>';
+  const keepY = window.scrollY;
   main.innerHTML = head + strip + alert + weakCard + fbar + kpis + daily + '<div class="grid g2">' + pfCard + cmpCard + '</div>' + topCard + funnel + audCard + siteCards + ptable;
+  if (useCached === true) window.scrollTo(0, keepY);  // 按篩選時畫面不要跳回最上面
+  const onChip = main.querySelector('.chips .chip.on:not([data-pf=""])'), chipRow = main.querySelector('.chips');
+  if (onChip && chipRow) chipRow.scrollLeft = Math.max(0, onChip.offsetLeft - chipRow.offsetLeft - 24);
   wireTips(main);
   // 篩選：點了就重畫（不重抓資料）
   main.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const v = b.dataset.v; RF[b.dataset.f] = b.dataset.f === 'days' ? Number(v) : v; saveRF(); renderReach(true); });
@@ -1490,6 +1503,30 @@ function show(tab) {
   Promise.resolve(TABS[tab]()).finally(freshLabel);
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.tab));
+// 手機：在內容上左右滑，切到前一個／下一個分頁（使用者 2026-11-28）。
+// 不算滑動的：從螢幕左右邊緣開始（iPhone 的返回手勢）、在本身可以左右捲的地方（表格、平台那一排、分頁列）、有側欄或對話框時、斜著滑或太慢
+(() => {
+  let sx = 0, sy = 0, st = 0, ok = false;
+  const scrollsX = el => { for (; el && el !== document.body; el = el.parentElement) {
+    if (el.matches && el.matches('input, textarea, select, .drawer, .modal, .tabs')) return true;
+    if (el.scrollWidth > el.clientWidth + 4 && /(auto|scroll)/.test(getComputedStyle(el).overflowX)) return true; } return false; };
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) { ok = false; return; }
+    const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now();
+    ok = main.contains(e.target) && sx > 24 && sx < window.innerWidth - 24 && !document.querySelector('.drawer, .modal') && !scrollsX(e.target);
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!ok) return; ok = false;
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.5 || Date.now() - st > 700) return;
+    const btns = [...document.querySelectorAll('.tabs button')], i = btns.findIndex(b => b.dataset.tab === CUR), j = i + (dx < 0 ? 1 : -1);
+    if (i < 0 || j < 0 || j >= btns.length) return;
+    window.scrollTo(0, 0);
+    show(btns[j].dataset.tab);
+    btns[j].scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });  // 分頁列跟著捲，看得到現在在哪一頁
+    main.classList.remove('sw-l', 'sw-r'); void main.offsetWidth; main.classList.add(dx < 0 ? 'sw-l' : 'sw-r');
+  }, { passive: true });
+})();
 // ===== 頂端「更新於 HH:MM」（使用者 2026-11-26：要看得出每一頁的數字都是自動抓的）=====
 // 每一頁的資料都是打開時向後台 API 即時讀的；這裡顯示這一頁用到的資料最舊是什麼時候讀的，按一下全部重讀。
 // 正在讀（任何一個 get）時轉圈、寫「更新中…」。畫面開著時每 5 分鐘自動重讀一次（有對話框、側欄打開或正在打字時不動，訂閱者、管理者頁有自己的背景更新也不動）
