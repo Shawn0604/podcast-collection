@@ -854,6 +854,7 @@ function doPost(e) {
       case 'adminTeam':
       case 'adminTeamSave':
       case 'reachLog':
+      case 'healthState':
       case 'adminReach': {
         const key = props().getProperty('SEND_API_KEY');
         if (!key || p.key !== key) return out({ ok: false, error: 'unauthorized' });
@@ -866,6 +867,7 @@ function doPost(e) {
           if (p.api === 'runLog') return runLog(p);
           if (p.api === 'socialLog') return socialLog(p);
           if (p.api === 'reachLog') return reachLog(p);
+          if (p.api === 'healthState') return healthState();
           if (p.api === 'adminReach') return adminReach();
           if (p.api === 'adminOverview') return adminOverview();
           if (p.api === 'adminList') return adminList();
@@ -1382,6 +1384,12 @@ function ensureTriggers() {
   const hasH = all.some(t => t.getHandlerFunction() === 'healthTick');
   if (!hasH) ScriptApp.newTrigger('healthTick').timeBased().everyHours(1).create();
   return { ok: true, created: !has, health: !hasH };
+}
+// 值班助理的記憶（healthTick 存的 health_state）：Telegram「助理狀況」按鈕（functions/telegram/webhook.js）顯示最後一次檢查、今天處理過的
+function healthState() {
+  let state = {};
+  try { state = JSON.parse(props().getProperty('health_state') || '{}'); } catch (e) { state = {}; }
+  return { ok: true, state, paused: props().getProperty('HEALTH') === 'off' };
 }
 // 值班助理：每小時請網站（functions/health/tick.js）檢查今天的每一項，有異常就自己修或私訊使用者（Telegram）。
 // 這裡只負責準時呼叫和保存它的記憶（health_state：哪些問題通知過、修過，避免重複），判斷和處理都在網站那邊。

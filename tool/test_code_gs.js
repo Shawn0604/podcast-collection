@@ -123,6 +123,8 @@ assert.strictEqual(post({ api: 'adminLog', key: 'k', who: 'a@b', act: 'delete' }
 assert.ok(post({ api: 'adminLog', key: 'k', who: 'a@b', act: 'mail-live', note: '補寄 2026-11-12' }).ok);
 assert.strictEqual(named['後台紀錄'].vals.slice(-1)[0][2], 'mail-live', 'audit row');
 assert.ok(post({ api: 'adminLog', key: 'k', who: '值班助理', act: 'auto-fix', note: '2026-11-27 寄給亞洲讀者：補寄' }).ok, 'health assistant can log auto-fix');
+assert.strictEqual(post({ api: 'healthState', key: 'bad' }).error, 'unauthorized', 'healthState needs key');
+assert.deepStrictEqual(post({ api: 'healthState', key: 'k' }).state, {}, 'healthState empty at first');
 console.log('all admin v2 tests passed');
 
 // ===== 英文版訂閱（lang 欄）=====

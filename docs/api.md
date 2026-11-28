@@ -26,7 +26,7 @@ flowchart LR
     G["GitHub Action<br/>send_mail.js"]
     subgraph CF["Cloudflare Pages（fiveminute.today）"]
         ST["靜態 JSON<br/>latest／archive／menu／issue"]
-        FN["Functions<br/>/line/webhook、/mail/wave、/health/tick、/u、/admin/api/*"]
+        FN["Functions<br/>/line/webhook、/mail/wave、/health/tick、/telegram/webhook、/u、/admin/api/*"]
     end
     AS["Apps Script doPost<br/>（唯一能讀寫試算表的地方）"]
     SH[("Google 試算表")]
@@ -320,6 +320,9 @@ curl -sL -H 'Content-Type: text/plain' -d "{\"key\":\"$SEND_API_KEY\",\"api\":\"
 
 回應：`{ ok: true }`；參數不對 `{ ok: false, error: "bad socialLog" }`。
 
+#### `healthState`
+值班助理的記憶（2026-11-28）。不用參數。回應：`{ ok, state, paused }`：`state` 是 healthTick 存的 `health_state`（`last` 最後一次檢查的時間戳、`items` 今天和昨天處理過的問題、`sum` 最後一次日報的日期），`paused`＝指令碼屬性 `HEALTH` 是 `off`。Telegram「📊 助理狀況」按鈕（[functions/telegram/webhook.js](../functions/telegram/webhook.js)）用。
+
 #### `reachLog`
 寫各平台的曝光數字（後台「曝光」分頁）。[tool/reach.js](../tool/reach.js)（reach Action）每天呼叫一次。見 [reach.md](reach.md)。
 
@@ -522,6 +525,16 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 | `POST` | `{ "key", "dry": true }` | 只判斷、回傳「會做什麼」，不修、不私訊、不叫 Claude |
 | `POST` | `{ "key", "test": "dm" }` | 送一則測試私訊 |
 | `POST` | `{ "key", "test": "report", "date"? }` | 現在私訊一份日報（預設昨天），回傳 `{ ok, text }` |
+| `GET` | 無 | `200`，一行字（確認端點存在） |
+
+### `/telegram/webhook`
+[functions/telegram/webhook.js](../functions/telegram/webhook.js)　**［線上驗證：沒帶驗證碼回 403、GET 回 200］**
+
+值班助理 bot 的按鈕（2026-11-28）。Telegram 收到使用者私訊 bot 的訊息或按鈕時呼叫這裡。
+
+| 方法 | 內文 | 回應 |
+|---|---|---|
+| `POST` | Telegram 的 Update（`message`、`callback_query`），標頭 `X-Telegram-Bot-Api-Secret-Token`＝`lib/tg_secret.mjs` 由 `SEND_API_KEY` 算出的值 | `200 ok`（先回、背景處理）；驗證碼不對 `403`；沒設定 `500`。只回覆 `TELEGRAM_OWNER_CHAT`：「📊 助理狀況」／`/status`／「🔄 重新整理」→ 現在的狀況；「📋 昨天日報」／`/report` → 昨天的日報；其他 → 說明 |
 | `GET` | 無 | `200`，一行字（確認端點存在） |
 
 ### `/u`（一鍵退訂）

@@ -5,6 +5,8 @@
 //   ACTION=test      送一則測試私訊給 TELEGRAM_OWNER_CHAT
 //   ACTION=dry       請 https://fiveminute.today/health/tick 用現在的資料判斷一次（dry：不修、不私訊、不叫 Claude），印出結果。要 SEND_API_KEY
 //   ACTION=report    請 /health/tick 現在私訊一份昨天的日報。要 SEND_API_KEY
+//   ACTION=webhook   設定「📊 助理狀況」按鈕：setWebhook 到 functions/telegram/webhook.js（驗證碼由 SEND_API_KEY 算）、setMyCommands、送出固定按鈕
+//   ACTION=unhook    拿掉 webhook（chat-id 要用 getUpdates 時；之後再跑一次 webhook）
 //   ACTION=avatar AVATAR=a-check  把 assets/assistant-avatar/<AVATAR>.jpg 設成 bot 的頭像（setMyProfilePhoto；頻道自己的頭像不受影響）
 // 環境變數：TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT（chat-id 不需要）
 'use strict';
@@ -45,8 +47,22 @@ async function main() {
     return;
   }
   if (!token) throw new Error('沒有 TELEGRAM_BOT_TOKEN');
+  if (action === 'webhook') {
+    const { tgSecret } = await import('../lib/tg_secret.mjs');
+    if (!env.SEND_API_KEY) throw new Error('沒有 SEND_API_KEY');
+    const w = await api('setWebhook', { url: 'https://fiveminute.today/telegram/webhook', secret_token: await tgSecret(env.SEND_API_KEY), allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
+    if (!w.ok) throw new Error('setWebhook：' + w.description);
+    const c = await api('setMyCommands', { commands: [{ command: 'status', description: '助理現在的狀況' }, { command: 'report', description: '昨天的日報' }], scope: { type: 'chat', chat_id: chat } });
+    if (!c.ok) throw new Error('setMyCommands：' + c.description);
+    const m = await api('sendMessage', { chat_id: chat, text: '📊 下面多了兩個按鈕：「助理狀況」隨時看現在的情況，「昨天日報」看昨天的總結', reply_markup: { keyboard: [[{ text: '📊 助理狀況' }, { text: '📋 昨天日報' }]], resize_keyboard: true, is_persistent: true } });
+    if (!m.ok) throw new Error('sendMessage：' + m.description);
+    console.log('webhook、指令、按鈕都設好了');
+    return;
+  }
+  if (action === 'unhook') { const r = await api('deleteWebhook', {}); console.log(r.ok ? '已拿掉 webhook（記得之後再跑 webhook）' : r.description); return; }
   if (action === 'chat-id') {
     const r = await api('getUpdates', { allowed_updates: ['message'] });
+    if (!r.ok && /webhook/i.test(r.description || '')) throw new Error('bot 已經設了 webhook（助理狀況按鈕），getUpdates 不能用：先跑 unhook，找完 chat id 再跑 webhook');
     if (!r.ok) throw new Error('getUpdates：' + r.description);
     const seen = new Map();
     for (const u of r.result || []) {

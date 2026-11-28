@@ -3,7 +3,8 @@
 # - 週一週報 routine（短影音研究員＋成長分析師＋讀者之聲）推到 notes/weekly/*.txt → 一樣私訊，太長自動分幾則
 # - 手動執行：chat-id＝列出最近私訊過 bot 的人（第一次設定時找使用者的 chat id）；test＝送一則測試私訊；
 #   dry＝請 /health/tick 用現在的資料判斷一次，印出「會做什麼」（不修、不私訊、不叫 Claude）；report＝現在私訊一份昨天的日報；
-#   avatar＝把 assets/assistant-avatar/ 裡選的那張設成 bot 的頭像（頻道的頭像不受影響）
+#   avatar＝把 assets/assistant-avatar/ 裡選的那張設成 bot 的頭像（頻道的頭像不受影響）；
+#   webhook＝設定「📊 助理狀況」按鈕（functions/telegram/webhook.js）；unhook＝拿掉（chat-id 要用時）
 # 需要 repo secrets：TELEGRAM_BOT_TOKEN（和頻道同一個 bot）、TELEGRAM_OWNER_CHAT（chat-id 找到的數字）
 # 每小時的檢查本身不在這裡：在 functions/health/tick.js（Apps Script 的 healthTick 準時呼叫；GitHub 的排程常晚 3 小時）
 name: health
@@ -18,9 +19,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'chat-id＝列出最近私訊過 bot 的人；test＝送一則測試私訊給 TELEGRAM_OWNER_CHAT；dry＝線上判斷一次、只印結果；report＝現在私訊一份昨天的日報；avatar＝換 bot 頭像'
+        description: 'chat-id＝列出最近私訊過 bot 的人；test＝送一則測試私訊給 TELEGRAM_OWNER_CHAT；dry＝線上判斷一次、只印結果；report＝現在私訊一份昨天的日報；avatar＝換 bot 頭像；webhook＝設定助理狀況按鈕；unhook＝拿掉按鈕的 webhook'
         type: choice
-        options: [chat-id, test, dry, report, avatar]
+        options: [chat-id, test, dry, report, avatar, webhook, unhook]
         default: chat-id
       avatar:
         description: 'action=avatar 時用哪一張（assets/assistant-avatar/）'
@@ -46,7 +47,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
-          SEND_API_KEY: ${{ secrets.SEND_API_KEY }}  # 只有 dry、report 用
+          SEND_API_KEY: ${{ secrets.SEND_API_KEY }}  # dry、report、webhook 用
           ACTION: ${{ github.event_name == 'workflow_dispatch' && inputs.action || 'forward' }}
           BEFORE: ${{ github.event.before }}
           AVATAR: ${{ inputs.avatar }}

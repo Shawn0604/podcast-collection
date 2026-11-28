@@ -43,7 +43,7 @@ const platKey = label => (SOCIAL.find(p => p[1] === label) || [])[0];
 const late = (x, now) => now >= x.deadline;
 
 // ===== 讀資料 =====
-async function load(env, origin) {
+export async function load(env, origin) {
   const pub = f => fetch(origin + f, { cf: { cacheTtl: 0 } }).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] }));
   const [{ o, latest, en }, jobs, zh, ena] = await Promise.all([overviewData(env, origin), jobRuns(env), pub('/archive.json'), pub('/en/archive.json')]);
   if (!o || !o.ok) throw new Error('Apps Script 沒回應（' + ((o && (o.error || o.msg)) || '讀不到總覽') + '）');
@@ -105,7 +105,7 @@ async function logTail(env, runId) {
 }
 
 // 台北晚上 11 點到早上 7 點一律靜音（美洲那一波的問題常在半夜，訊息照送、不響）
-async function tg(env, text, silent, buttons) {
+export async function tg(env, text, silent, buttons) {
   const h = tpHour(Date.now()), quiet = h >= 23 || h < 7;
   const r = await fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/sendMessage', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -183,6 +183,45 @@ export function dailyReport(c, date, now, st, reach) {
   L.push('🤖 <b>值班助理</b>　' + (fixed || handed ? [fixed ? '自己處理 ' + fixed + ' 件' : '', handed ? '交給 Claude ' + handed + ' 件' : ''].filter(Boolean).join('・') : '沒有需要處理的'));
   return L.join('\n');
 }
+// ===== Telegram「📊 助理狀況」按鈕的回覆（functions/telegram/webhook.js 呼叫；使用者 2026-11-28）=====
+// 現在這一刻：今天每一項的狀態（和後台同一套規則）、有問題的是哪幾項、下一步、助理最後一次檢查是什麼時候、今天做了什麼、下一份週報
+const HOURLY_LATE = 2.5 * H;  // 超過 2.5 小時沒檢查＝每小時的檢查可能停了
+export function statusText(c, now, st) {
+  st = st && typeof st === 'object' ? st : {};
+  const o = c.OV, today = o.today, items = dayItems(today, now, c).map(x => ({ x, s: judge(x, now) }));
+  const n = k => items.filter(y => y.s === k).length, bad = items.filter(y => y.s === 'fail' || y.s === 'partial');
+  const left = n('running') + n('pending');
+  const L = [];
+  const tp = new Date(now + 8 * H);
+  L.push('📊 <b>助理狀況</b>・' + md(today) + '（' + WD[new Date(today + 'T12:00:00Z').getUTCDay()] + '）' + String(tp.getUTCHours()).padStart(2, '0') + ':' + String(tp.getUTCMinutes()).padStart(2, '0'));
+  L.push('');
+  if (bad.length) {
+    L.push((n('fail') ? '🔴' : '🟡') + ' <b>' + [n('fail') ? n('fail') + ' 項失敗' : '', n('partial') ? n('partial') + ' 項部分成功' : ''].filter(Boolean).join('、') + '</b>' + (left ? '・還有 ' + left + ' 項沒做完' : ''));
+    L.push('<blockquote>' + bad.map(y => DOT[y.s] + ' ' + esc(y.x.label) + '：' + esc(what(y.x, y.s, now))).join('\n') + '</blockquote>');
+  } else L.push('🟢 <b>' + (left ? '目前都正常，還有 ' + left + ' 項沒做完' : '今天的工作都做完了') + '</b>');
+  const next = items.filter(y => y.s === 'running' || y.s === 'pending').sort((a, b) => a.x.start - b.x.start)[0];
+  if (next) L.push((next.s === 'running' ? '正在進行：' : '下一步：' + hm(next.x.start) + ' ') + esc(next.x.label) + (next.s === 'running' ? '（' + hm(next.x.deadline) + ' 前）' : ''));
+  L.push('');
+  L.push('📰 ' + items.filter(y => y.x.group === 'content').map(y => DOT[y.s] + ' ' + esc(y.x.node.replace(/版$/, ''))).join('　'));
+  L.push('✉️ ' + items.filter(y => y.x.group === 'mail').map(y => DOT[y.s] + ' ' + esc(y.x.node)).join('　'));
+  L.push('📣 ' + items.filter(y => y.x.group === 'social').map(y => DOT[y.s] + ' ' + esc(y.x.node)).join('　'));
+  L.push('');
+  // 值班助理自己：最後一次檢查、今天做了什麼
+  const last = Number(st.last) || 0;
+  L.push('🤖 <b>值班助理</b>');
+  L.push(last ? (now - last > HOURLY_LATE ? '⚠️ 最後一次檢查是 ' + hm(last) + '，超過 2 小時沒檢查（每小時的檢查可能停了）' : '最後一次檢查：' + hm(last) + '（每小時一次）') : '還沒有檢查紀錄');
+  const mine = Object.keys(st.items || {}).filter(k => k.indexOf(today + ':') === 0 || (k.indexOf('job:') === 0 && st.items[k].day === today)).map(k => st.items[k]);
+  const fixed = mine.filter(r => r.fix).length, handed = mine.filter(r => r.esc).length;
+  L.push('今天：' + (fixed || handed ? [fixed ? '自己處理 ' + fixed + ' 件' : '', handed ? '交給 Claude ' + handed + ' 件' : ''].filter(Boolean).join('・') : '還沒有需要處理的'));
+  // 下一份週一週報（週一台北 10:00）
+  const wd = new Date(today + 'T12:00:00Z').getUTCDay(), before10 = tp.getUTCHours() < 10;
+  const add = wd === 1 && before10 ? 0 : (8 - wd) % 7 || 7;
+  const mon = new Date(Date.parse(today + 'T12:00:00Z') + add * 864e5).toISOString().slice(0, 10);
+  L.push('📅 下一份週一週報：' + md(mon) + '（一）10:00');
+  return L.join('\n');
+}
+export const statusButtons = date => ({ inline_keyboard: [[{ text: '🔄 重新整理', callback_data: 'status' }, { text: '📋 昨天日報', callback_data: 'report' }], [{ text: '📊 打開後台', url: ADMIN_URL }]] });
+
 // 日報下面的按鈕：打開後台、看那一期
 export const reportButtons = date => ({ inline_keyboard: [[{ text: '📊 打開後台', url: ADMIN_URL }, { text: '📰 看這一期', url: 'https://fiveminute.today/issues/' + date + '/' }]] });
 
@@ -200,6 +239,7 @@ export async function run(env, origin, state, opt) {
     return { st, out, error: e.message };
   }
   st.err = 0;
+  st.last = now;  // 最後一次檢查的時間（Telegram「助理狀況」按鈕顯示，太久沒檢查就提醒）
   const today = c.OV.today, yest = prevDay(today);
   // 今天的每一項，加上昨天期限在 12 小時內的（英文短影音的期限是台北隔天 01:00）
   const items = dayItems(yest, now, c).filter(x => x.deadline > now - 12 * H).concat(dayItems(today, now, c));

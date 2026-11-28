@@ -174,5 +174,22 @@ r = await go({ ...base, items: { '2026-11-20:asia': { at: 1 }, 'job:docs.yml:1':
 assert.deepStrictEqual(Object.keys(r.st.items), []); assert.deepStrictEqual(Object.keys(r.st.days), []);
 assert.ok(JSON.stringify(r.st).length < 9000);
 console.log('11 ok: old state pruned');
+
+// 12. Telegram「助理狀況」：今天的狀態、下一步、最後一次檢查、今天做了什麼、下一份週報
+reset();
+assert.strictEqual(r.st.last, at('10:30'), 'tick 記下最後一次檢查的時間');
+calls = [];
+let c12 = await T.load(env, O);
+let s12 = T.statusText(c12, at('10:30'), { last: at('10:05'), items: { [today + ':social']: { at: 1, fix: 1 } } }).replace(/<[^>]+>/g, '');
+for (const re of [/助理狀況・11\/27（五）10:30/, /🟢 目前都正常，還有 \d+ 項沒做完/, /下一步：/, /最後一次檢查：10:05（每小時一次）/, /今天：自己處理 1 件/, /下一份週一週報：11\/30（一）10:00/])
+  assert.ok(re.test(s12), re + '\n' + s12);
+s12 = T.statusText(c12, at('14:00'), { last: at('10:05') }).replace(/<[^>]+>/g, '');
+assert.ok(/⚠️ 最後一次檢查是 10:05，超過 2 小時沒檢查/.test(s12), s12);
+latestEn = ['asia'];
+c12 = await T.load(env, O);
+s12 = T.statusText(c12, at('20:30'), {});
+assert.ok(/🔴 <b>2 項失敗/.test(s12) && /🔴 英文歐洲版：/.test(s12) && /<blockquote>🔴 英文歐洲版：[^<]*🔴 英文美洲版：/.test(s12) && /還沒有檢查紀錄/.test(s12), s12);
+assert.deepStrictEqual(T.statusButtons(today).inline_keyboard[0].map(b => b.callback_data), ['status', 'report']);
+console.log('12 ok: telegram status text');
 fs.unlinkSync(tmp);
 console.log('all tick tests passed');
