@@ -57,6 +57,13 @@ async function main() {
     const m = await api('sendMessage', { chat_id: chat, text: '📊 下面多了兩個按鈕：「助理狀況」隨時看現在的情況，「昨天日報」看昨天的總結', reply_markup: { keyboard: [[{ text: '📊 助理狀況' }, { text: '📋 昨天日報' }]], resize_keyboard: true, is_persistent: true } });
     if (!m.ok) throw new Error('sendMessage：' + m.description);
     console.log('webhook、指令、按鈕都設好了');
+    // 自我測試：假裝使用者按了「📊 助理狀況」，網站應該回 200，使用者會收到一則狀況；再看 Telegram 有沒有記到錯誤
+    const t = await fetch('https://fiveminute.today/telegram/webhook', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': await tgSecret(env.SEND_API_KEY) },
+      body: JSON.stringify({ update_id: 0, message: { message_id: 0, chat: { id: Number(chat), type: 'private' }, text: '📊 助理狀況' } }) });
+    console.log('自我測試：網站回 ' + t.status + (t.status === 200 ? '（使用者會收到一則助理狀況）' : ''));
+    const info = await api('getWebhookInfo', {});
+    console.log('webhook：' + (info.result && info.result.url) + (info.result && info.result.last_error_message ? '；Telegram 記到的錯誤：' + info.result.last_error_message : '；沒有錯誤'));
+    if (t.status !== 200) throw new Error('自我測試失敗：' + t.status);
     return;
   }
   if (action === 'unhook') { const r = await api('deleteWebhook', {}); console.log(r.ok ? '已拿掉 webhook（記得之後再跑 webhook）' : r.description); return; }
