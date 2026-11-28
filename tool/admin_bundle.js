@@ -64,6 +64,7 @@ function main() {
     plan: ((readJson('research/growth-plan.json') || {}).items || []).slice(-40),
     peers: readJson('research/peers.json') || { peers: [] },
     growth: readJson('research/growth/summary.json'),
+    auto: readJson('research/growth/auto.json'),  // 週一自動開始寫稿實驗的結果（tool/auto_experiment.js）
     channels: shorts ? (shorts.channels || []).map(c => ({ name: c.name, handle: c.handle, lang: c.lang, kind: c.kind, subscribers: c.subscribers == null ? null : c.subscribers, median: c.median, count: c.count,
       best: (c.shorts || []).slice().sort((a, b) => (b.ratio || 0) - (a.ratio || 0))[0] || null })).map(c => (c.best = c.best && { title: c.best.title, views: c.best.views, ratio: c.best.ratio, url: c.best.url }, c)) : [],
     ours: shorts ? (shorts.ours || []) : [],

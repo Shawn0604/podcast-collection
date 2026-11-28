@@ -44,6 +44,12 @@
   .bar.wrap { flex-wrap:wrap; row-gap:4px; padding-bottom:6px; } .bar.wrap .tabs { order:3; width:100%; margin-left:-6px; }
   .tabs button { flex:none; white-space:nowrap; border:0; background:transparent; color:rgba(255,255,255,.75); font:inherit; font-weight:700; padding:8px 14px; border-radius:999px; cursor:pointer; }
   .tabs button.on { background:rgba(255,255,255,.14); color:#fff; }
+  /* 類別裡的頁面（成長：研究、曝光、訂閱人數…）：頁首下面一排 */
+  .subtabs { max-width:1180px; margin:0 auto; padding:14px 16px 0; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
+  .subtabs::-webkit-scrollbar { display:none; }
+  .subtabs button { flex:none; white-space:nowrap; border:1px solid var(--hair); background:var(--card); color:var(--ink2); border-radius:999px; padding:6px 14px; font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+  .subtabs button.on { background:var(--ink); color:var(--card); border-color:var(--ink); }
+  .subtabs:not([hidden]) + main { padding-top:14px; }
   .sp { flex:1; }
   .who { font-size:13px; color:rgba(255,255,255,.7); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:220px; }
   .bar a.site { color:#fff; font-size:13px; white-space:nowrap; }
@@ -354,6 +360,13 @@
   .rs-st.bn { border-color:var(--rs-red); background:color-mix(in srgb, var(--rs-red) 8%, var(--card)); } .rs-st.bn span { color:var(--rs-red); font-weight:600; }
   .tag.bn { background:color-mix(in srgb, var(--rs-red) 12%, var(--card)); color:var(--rs-red); }
   .rs-bn { margin:10px 0 0; font-size:14px; line-height:1.6; } .rs-guard { margin-top:10px !important; }
+  .rs-ah { display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; } .rs-ah h2 { margin:0; } .rs-nx { font-size:14px; color:var(--ink2); }
+  .rs-cyc { list-style:none; margin:12px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:6px; counter-reset:c; }
+  .rs-cyc li { font-size:13px; background:var(--soft); border-radius:999px; padding:4px 10px; color:var(--ink2); } .rs-cyc li b { margin-right:4px; color:var(--ink); }
+  .rs-cyc li + li::before { content:'→'; margin-right:6px; color:var(--muted); }
+  .rs-last { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:10px; font-size:13px; color:var(--muted); } .rs-warn { color:var(--amber); font-weight:600; }
+  .rs-gate { display:grid; grid-template-columns:1fr 80px auto; gap:10px; align-items:center; margin-top:10px; font-size:13px; color:var(--muted); } .rs-gate b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  @media (max-width:560px) { .rs-gate { grid-template-columns:1fr auto; } .rs-gate span { grid-column:1 / -1; } }
   .rs-learned { list-style:none; margin:0; padding:0; font-size:14px; line-height:1.6; } .rs-learned li { display:flex; gap:8px; padding:6px 0; border-top:1px solid var(--hair); } .rs-learned li:first-child { border-top:0; } .rs-li { flex:none; }
   .rs-more { margin-top:8px; } .rs-more summary { cursor:pointer; font-size:13px; color:var(--muted); padding:4px 0; }
   .rs-stepsl { margin:6px 0 0; padding-left:20px; line-height:1.7; } .rs-state { color:var(--ink2); font-weight:600; }
@@ -362,9 +375,10 @@
 <body>
 <header><div class="bar">
   <a class="brand" href="/admin/"><img src="/icons/android-chrome-192.png" alt="">早上五分鐘 <small>後台</small></a>
-  <nav class="tabs"><button data-tab="today" class="on">今天</button><button data-tab="reach">曝光</button><button data-tab="research">研究</button><button data-tab="log">每日紀錄</button><button data-tab="subs">訂閱者</button><button data-tab="growth">訂閱人數</button><button data-tab="feedback">讀者意見</button><button data-tab="menu">主題熱度</button><button data-tab="assist">助理</button><button data-tab="team">管理者</button><button data-tab="how">運作方式</button></nav>
+  <nav class="tabs"><button data-group="today" class="on">今天</button><button data-group="grow">成長</button><button data-group="readers">讀者</button><button data-group="ai">助理</button><button data-group="set">設定</button></nav>
   <span class="sp"></span><button type="button" class="fresh" id="fresh" title="重新讀取這一頁的資料（畫面開著時每 5 分鐘自動更新）" aria-live="polite"><svg class="fr-i" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-8-8c2.2 0 4.3.9 5.8 2.4L20 8.5"/><path d="M20 4v4.5h-4.5"/></svg><span class="fr-t">讀取中…</span></button><button type="button" class="thm" id="thm" title="切換深淺色"></button><span class="who" id="who"></span><a class="site" href="/" target="_blank">打開網站 ↗</a>
 </div></header>
+<nav class="subtabs" id="subtabs" hidden aria-label="這一類的頁面"></nav>
 <main id="main"><div class="card"><div class="sk" style="width:30%"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></main>
 <div class="toast" id="toast" role="status"></div>
 <script src="/admin/rules.js"></script>
@@ -643,9 +657,10 @@ const SCHED = [
   { when: '每週一 10:00', name: '文件檢查', wf: 'docs.yml' },
   { when: '每小時', name: '值班助理檢查', how: 'Apps Script healthTick → 網站 /health/tick：和〈今天〉同一套規則檢查，能修的自己修，其他叫醒 Claude、私訊 Telegram（〈助理〉分頁）' },
   { when: '每週一 00:00', name: '週一週報的資料', wf: 'research.yml', how: '抓同類型 YouTube 短片的觀看、整理訂閱與讀者意見' },
-  { when: '每週一 10:00', name: '週一週報', how: 'Claude 雲端排程：短影音研究、成長分析、讀者之聲、學習紀錄，私訊 Telegram' },
-  { when: '按了同意／不要', name: '改學到的規則', wf: 'approve.yml', how: 'Telegram 或〈助理〉分頁按的；只改那一條規則' },
-  { when: '按了開始執行', name: '成長計畫', wf: 'plan.yml', how: '〈研究〉分頁按的：寫稿規則變成實驗、網站程式交給 Claude、你要做的私訊步驟' },
+  { when: '每週一 10:00', name: '週一週報＋成長研究', how: 'Claude 雲端排程：寫法的證據、讀者之聲、成長研究（成績單、瓶頸、實驗結果、新計畫），自動開始下一個寫稿實驗，私訊 Telegram（〈研究〉分頁）' },
+  { when: '按了開始執行、停止', name: '成長計畫', wf: 'plan.yml', how: '〈研究〉分頁按的：網站程式交給 Claude、你要做的私訊步驟、寫稿實驗停止並改回去' },
+  { when: '推到 growth/ 分支', name: '網站改動預覽', wf: 'preview.yml', how: 'Claude 做好網站類計畫時，部署一份預覽站並私訊網址' },
+  { when: '按了同意／不要', name: '改學到的規則（舊）', wf: 'approve.yml', how: '以前的一鍵同意；2026-11-28 起規則改動都經過成長計畫' },
   { when: '有回報時', name: '助理私訊', wf: 'health.yml', how: '值班助理、週一週報的回報轉到 Telegram' },
   { when: '有更新就部署', name: '網站部署', wf: 'site.yml' },
 ];
@@ -1124,7 +1139,18 @@ async function renderResearch(useCached) {
     + li(bm.slice(0, 3))
     + more('同類型產品（' + ps.length + ' 個' + (bot.peers && bot.peers.updated ? '・' + esc(md(bot.peers.updated).replace(/（.）/, '')) + ' 查' : '') + '）', ps.length ? '<div class="rs-peers">' + ps.map(peerRow).join('') + '</div>' : '')
     + more('YouTube 頻道訂閱數（' + ch.length + ' 個）', ch.length ? legendHTML([['中文頻道', LANGC.zh], ['英文頻道', LANGC.en]]) + hbars(ch.map(ytRow), ' 位') : '') + '</div>' : '';
-  main.innerHTML = head + board + funnel + decideCard + tryCard + learnCard + refCard + (g ? '<p class="note">成長研究 ' + md(g.date) + '・每週一 10:00 更新</p>' : '');
+  // 每週一自動做的事：下一次、上一次做了什麼、寫稿實驗自動開始的條件（量到幾支）
+  const tpe = Date.now() + 8 * 3600e3, dTp = new Date(tpe), dow = dTp.getUTCDay(), mins = dTp.getUTCHours() * 60 + dTp.getUTCMinutes();
+  const addD = (8 - dow) % 7 || (mins < 600 ? 0 : 7), nextMon = new Date(tpe + addD * 864e5).toISOString().slice(0, 10);
+  const cov = (bot.learning && bot.learning.coverage && bot.learning.coverage.shorts_with_24h) || 0, auto = bot.auto || null;
+  const stale = g && g.date < dayShift(T, -8);
+  const cyc = [['00:00', '抓數字'], ['10:00', 'AI 成長研究'], ['', '自動開始寫稿實驗'], ['14 天', '看結果']];
+  const autoCard = '<div class="card rs-auto"><div class="rs-ah"><h2>每週一自動執行</h2><span class="rs-nx">下一次 <b>' + md(nextMon) + ' 10:00</b></span></div>'
+    + '<ol class="rs-cyc">' + cyc.map(([t, d]) => '<li>' + (t ? '<b>' + t + '</b>' : '') + d + '</li>').join('') + '</ol>'
+    + '<div class="rs-last">' + (g ? '<span>上一次 ' + md(g.date) + '</span>' + (stale ? '<span class="rs-warn">超過一週沒有更新，上週一可能沒跑完</span>' : '') : '<span>還沒跑過</span>')
+    + (auto && auto.msg && (auto.started || !/還在量/.test(auto.msg)) ? '<span>' + esc(auto.msg) + '</span>' : '') + '</div>'  // 還在量的進度看下面那條就好
+    + (cov >= 5 ? '' : '<div class="rs-gate"><span>寫稿實驗要等 5 支短影音量到 24 小時才自動開始</span><div class="meter warm"><i style="width:' + Math.min(100, cov / 5 * 100) + '%"></i></div><b>' + cov + '／5</b></div>') + '</div>';  // 量夠了就不用顯示
+  main.innerHTML = head + autoCard + board + funnel + decideCard + tryCard + learnCard + refCard;
   wireTips(main);
   main.querySelectorAll('[data-plan]').forEach(b => b.onclick = async () => {
     const a = b.dataset.a, it = plan.find(x => x.id === b.dataset.plan) || {};
@@ -1605,7 +1631,7 @@ function renderHow() {
     + '</div>'
     + '<p class="hw-h" style="margin-top:18px">⑤ 助理：自己檢查、自己學（2026-11-27、11-28）</p><div class="hw-svc">'
     + box('ai', '值班助理（每小時）', '用〈今天〉同一套規則檢查；補寄、重發、重新部署這類安全的自己修；其他叫醒 Claude 查原因，Telegram 私訊你附對話連結')
-    + box('ai', '週一週報（每週一 10:00）', '短影音研究員、成長分析師、讀者之聲、學習紀錄合成一則，私訊 Telegram')
+    + box('ai', '週一週報（每週一 10:00）', '成長研究（成績單、卡在哪一步、實驗結果、新計畫）、讀者之聲、寫法的證據合成一則；自動開始下一個寫稿實驗，私訊 Telegram')
     + box('ai', '學習循環', '每天記每則貼文的觀看變化 → 每週比較哪種寫法好 → 建議改規則 → 你在 Telegram 或〈助理〉按同意 → 隔天寫稿照新規則')
     + '</div>'
     + '<div class="hw-svc">'
@@ -1626,7 +1652,7 @@ function renderHow() {
     ['21:00', '紐約 08:00', 'out', '英文短影音', '發到 Threads、Facebook、IG Reels、Telegram 英文'],
     ['23:30', '', 'data', '曝光數字＋學習快照', '抓各平台觀看與追蹤人數；記下每則貼文發出後第幾小時是多少'],
     ['每小時', '', 'ai', '值班助理檢查', '有異常就自己修或叫 Claude，私訊 Telegram；每天早上 7 點後送昨天的日報'],
-    ['週一 10:00', '', 'ai', '週一週報', '研究、成長、讀者、學習；有建議就附同意按鈕'],
+    ['週一 10:00', '', 'ai', '週一週報', '成長研究、讀者、寫法的證據；自動開始下一個寫稿實驗'],
   ].map(([t, sub, c, h, d]) => '<li><span class="hw-t">' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="hw-d ' + c + '"></span><span class="hw-x"><b>' + h + '</b><span>' + d + '</span></span></li>').join('');
   const key = '<p class="hw-key"><span><i style="background:#7A5AF8"></i>Claude 寫稿</span><span><i style="background:var(--amber)"></i>送到讀者手上</span><span><i style="background:#9AA9A1"></i>抓資料</span></p>';
   const where = [
@@ -1659,6 +1685,12 @@ function renderHow() {
 })();
 
 // ===== 分頁 =====
+// 上面 5 個大類，每一類裡的頁面（頁面的 id 不變，舊的書籤 #reach、#subs 照樣打得開）
+const NAV = [['today', '今天', [['today', '今天'], ['log', '每日紀錄']]], ['grow', '成長', [['research', '研究'], ['reach', '曝光'], ['growth', '訂閱人數']]],
+  ['readers', '讀者', [['subs', '訂閱者'], ['feedback', '讀者意見'], ['menu', '主題熱度']]], ['ai', '助理', [['assist', '助理']]], ['set', '設定', [['team', '管理者'], ['how', '運作方式']]]];
+const PAGES = NAV.flatMap(g => g[2].map(p => p[0]));  // 左右滑的順序
+const groupOf = tab => NAV.find(g => g[2].some(p => p[0] === tab)) || NAV[0];
+const LASTSUB = {};  // 每一類上次看的頁面：點大類回到那一頁
 const TABS = { today: renderToday, subs: renderSubs, growth: renderGrowth, reach: renderReach, research: renderResearch, feedback: renderFeedback, menu: renderMenu, log: renderLog, assist: renderAssist, team: renderTeam, how: renderHow };
 let CUR = '';
 // 頁首高度（手機上分頁會換行），給黏在上面的篩選列用
@@ -1670,21 +1702,25 @@ function show(tab) {
   if (!TABS[tab]) tab = 'today';
   if (tab !== CUR) TODAY_SEL = undefined;
   CUR = tab;
-  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  const onBtn = document.querySelector('.tabs button.on'), bar = document.querySelector('.tabs');
-  if (onBtn && bar && (onBtn.offsetLeft < bar.scrollLeft || onBtn.offsetLeft + onBtn.offsetWidth > bar.scrollLeft + bar.clientWidth)) bar.scrollTo({ left: onBtn.offsetLeft - (bar.clientWidth - onBtn.offsetWidth) / 2, behavior: 'smooth' });
+  const g = groupOf(tab); LASTSUB[g[0]] = tab;
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.group === g[0]));
+  const sub = $('#subtabs');
+  sub.hidden = g[2].length < 2;
+  sub.innerHTML = g[2].length < 2 ? '' : g[2].map(([id, t]) => '<button data-tab="' + id + '"' + (id === tab ? ' class="on" aria-current="page"' : '') + '>' + t + '</button>').join('');
+  const onSub = sub.querySelector('.on'); if (onSub) onSub.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   history.replaceState(null, '', tab === 'today' ? '#' : '#' + tab);
   clearTimeout(loadRuns.t);
   freshLabel();
   Promise.resolve(TABS[tab]()).finally(freshLabel);
 }
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.tab));
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { const g = NAV.find(x => x[0] === b.dataset.group); show(LASTSUB[g[0]] || g[2][0][0]); });
+$('#subtabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) show(b.dataset.tab); });
 // 手機：在內容上左右滑，切到前一個／下一個分頁（使用者 2026-11-28）。
 // 不算滑動的：從螢幕左右邊緣開始（iPhone 的返回手勢）、在本身可以左右捲的地方（表格、平台那一排、分頁列）、有側欄或對話框時、斜著滑或太慢
 (() => {
   let sx = 0, sy = 0, st = 0, ok = false;
   const scrollsX = el => { for (; el && el !== document.body; el = el.parentElement) {
-    if (el.matches && el.matches('input, textarea, select, .drawer, .modal, .tabs')) return true;
+    if (el.matches && el.matches('input, textarea, select, .drawer, .modal, .tabs, .subtabs')) return true;
     if (el.scrollWidth > el.clientWidth + 4 && /(auto|scroll)/.test(getComputedStyle(el).overflowX)) return true; } return false; };
   document.addEventListener('touchstart', e => {
     if (e.touches.length !== 1) { ok = false; return; }
@@ -1695,10 +1731,10 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.
     if (!ok) return; ok = false;
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.5 || Date.now() - st > 700) return;
-    const btns = [...document.querySelectorAll('.tabs button')], i = btns.findIndex(b => b.dataset.tab === CUR), j = i + (dx < 0 ? 1 : -1);
-    if (i < 0 || j < 0 || j >= btns.length) return;
+    const i = PAGES.indexOf(CUR), j = i + (dx < 0 ? 1 : -1);  // 一類裡的頁面滑完接下一類
+    if (i < 0 || j < 0 || j >= PAGES.length) return;
     window.scrollTo(0, 0);
-    show(btns[j].dataset.tab);
+    show(PAGES[j]);
     main.classList.remove('sw-l', 'sw-r'); void main.offsetWidth; main.classList.add(dx < 0 ? 'sw-l' : 'sw-r');
   }, { passive: true });
 })();

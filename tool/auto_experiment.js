@@ -37,6 +37,8 @@ function run(now) {
 }
 
 if (require.main === module) {
-  try { console.log(run().msg); } catch (e) { console.error('寫稿實驗沒有自動開始：' + e.message); process.exit(1); }
+  // 結果也存一份給後台〈研究〉的「每週一自動執行」看（research/growth/auto.json，週報一起 commit）
+  const save = r => fs.writeFileSync(process.env.AUTO_LOG || path.join(root, 'research', 'growth', 'auto.json'), JSON.stringify({ at: new Date().toISOString(), ...r }, null, 1) + '\n');
+  try { const r = run(); console.log(r.msg); save(r); } catch (e) { console.error('寫稿實驗沒有自動開始：' + e.message); save({ started: false, msg: '寫稿實驗沒有自動開始：' + e.message }); process.exit(1); }
 }
 module.exports = { run, pick, queue, MIN_SHORTS };

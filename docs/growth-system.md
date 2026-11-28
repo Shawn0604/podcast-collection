@@ -85,7 +85,7 @@ measuring 看效果（14 天，check_on；守門數字變差就提早）→ 成�
 | [research/peers.json](../research/peers.json) | 成熟的同類型產品 |
 | `research/growth/summary.json`、`research/growth/日期.md` | 最新一次的總結、完整報告 |
 | [tool/admin_bundle.js](../tool/admin_bundle.js) | 部署時把上面三份和 YouTube 頻道訂閱數整理進 `/admin/data/bot.json`（`plan`、`peers`、`growth`、`channels`） |
-| [tool/auto_experiment.js](../tool/auto_experiment.js) | 寫稿實驗自動開始（一次一個、量得夠準才開始） |
+| [tool/auto_experiment.js](../tool/auto_experiment.js) | 寫稿實驗自動開始（一次一個、量得夠準才開始）；結果寫進 `research/growth/auto.json`，後台〈研究〉最上面的「每週一自動執行」顯示 |
 | [tool/test_plan.js](../tool/test_plan.js) | 開始執行、停止、結束、自動開始的測試 |
 
 ## 規則
