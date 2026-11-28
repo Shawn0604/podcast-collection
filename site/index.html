@@ -407,6 +407,7 @@
   .cta p { color:rgba(255,255,255,.72); margin:0 0 18px; }
   .cta p, .page-h p, .who, .banner, .msg, .toast, .lead { overflow-wrap:anywhere; }
   .cta .capture { margin:0 auto; }
+  .lf .btn.big { font-size:18px; padding:14px 34px; } .lf + .cta { margin-top:14px; }
   .cta .hint { margin-top:14px; }
 
   /* 載入中 */
@@ -1717,6 +1718,14 @@ function renderPage(p) {
   // ctaAfter：訂閱框放在這個元素後面（短影音落地頁放在標題下面，第一屏就看得到）；沒有就放頁面最後
   const at = p.ctaAfter && pg.querySelector(p.ctaAfter);
   if (p.cta) at ? at.insertAdjacentHTML('afterend', ctaHTML(p.cta[0], p.cta[1])) : pg.insertAdjacentHTML('beforeend', ctaHTML(p.cta[0], p.cta[1]));
+  // lineFirst（中文短影音落地頁，使用者 2026-11-28）：FB 短影音的觀眾 45 歲以上占八成，LINE 比 Email 順手，所以第一個放「加 LINE 好友」。
+  // 只是一個加好友的連結（加好友就完成訂閱，functions/line/webhook.js），不拿號碼、不輪詢，不會每位訪客都呼叫 Apps Script；Email、Telegram 在下面的訂閱框
+  if (p.lineFirst && !EN && !ME.active()) LINEINFO.then(info => {
+    if (!info || !info.basicId || document.getElementById('lf')) return;
+    const box = '<div class="slab cta lf rise d1" id="lf"><h3>每天早上，用 LINE 看懂財經新聞</h3><p>加入好友就完成訂閱，不用填 Email；完全免費，隨時可以取消</p>'
+      + '<a class="btn line big" href="https://line.me/R/ti/p/' + encodeURIComponent('@' + info.basicId.replace(/^@/, '')) + '" target="_blank" rel="noopener">加入 LINE 好友</a></div>';
+    at ? at.insertAdjacentHTML('afterend', box) : pg.insertAdjacentHTML('afterbegin', box);
+  });
   view.insertAdjacentHTML('beforeend', FOOT);
   bindCta();
 }

@@ -17,7 +17,8 @@ TAIL = 0.7         # 片尾多留
 LEAD = 0.12        # 畫面比聲音早一點換
 GEMINI_MODELS = ['gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts']
 GEMINI_VOICE = 'Leda'
-GEMINI_STYLE = '用台灣口音的國語，語氣溫暖、自然、節奏輕快，像在跟朋友聊今天看到的新聞，不要像新聞主播，說：'
+# 2026-11-28：FB 短影音觀眾 45 歲以上占八成 → 語速放慢、咬字清楚、句子之間停一下
+GEMINI_STYLE = '用台灣口音的國語，語氣溫暖、自然，語速比一般聊天稍慢、咬字清楚，每句之間稍微停頓，像在跟朋友聊今天看到的新聞，不要像新聞主播，說：'
 GEMINI_GAP = 21.0  # 免費額度每分鐘 3 次
 # 英文版（short.json 的 "lang": "en"，放在 issues/日期/en/short.json）：旁白用 Kokoro（開源、Apache 2.0、可商用），
 #   在本機或 Actions 上跑，不花 Gemini 額度。模型檔第一次會下載到 KOKORO_DIR（預設 ~/.cache/kokoro，約 340MB）
@@ -320,9 +321,9 @@ body::before{content:'';position:absolute;inset:0;background-image:linear-gradie
 .prog i.on{background:var(--acc)}
 .stage{position:absolute;top:480px;left:76px;right:110px;height:720px;overflow:hidden}
 .fit{position:relative}
-.src{position:absolute;top:1222px;left:76px;right:150px;font-size:23px;line-height:1.4;color:var(--soft);border-left:4px solid var(--line);padding-left:14px}
-.cap{position:absolute;top:1300px;left:60px;right:120px;text-align:center}
-.cap p{display:inline;font-size:58px;line-height:1.4;font-weight:900;letter-spacing:1px;text-wrap:balance}
+.src{position:absolute;top:1222px;left:76px;right:150px;font-size:27px;line-height:1.4;color:var(--soft);border-left:4px solid var(--line);padding-left:14px}
+.cap{position:absolute;top:1290px;left:56px;right:110px;text-align:center}
+.cap p{display:inline;font-size:66px;line-height:1.38;font-weight:900;letter-spacing:1px;text-wrap:balance}
 .cap p b{color:var(--acc);white-space:nowrap}
 .cap .sg{display:inline-block}
 .hide{visibility:hidden}
@@ -583,7 +584,7 @@ def tts_edge(text, out_wav):
     mp3 = Path(out_wav).with_suffix('.mp3')
 
     async def go():
-        await edge_tts.Communicate(text, 'zh-TW-HsiaoChenNeural', rate='+10%').save(str(mp3))
+        await edge_tts.Communicate(text, 'zh-TW-HsiaoChenNeural', rate='+0%').save(str(mp3))
     asyncio.run(go())
     run([FFMPEG, '-y', '-i', str(mp3), '-ar', '48000', '-ac', '1', str(out_wav)])
 

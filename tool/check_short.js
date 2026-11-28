@@ -11,6 +11,8 @@ const TYPES = ['hook', 'chart', 'bignumber', 'cards', 'chain', 'takeaway', 'cta'
 // v4 版型（"style": "v4"，使用者 2026-11-27）：多了 grid、flow、quote、say，結尾是 question（故事的問題＋固定的道別句），不用 cta
 const TYPES4 = ['hook', 'chart', 'bignumber', 'cards', 'chain', 'grid', 'flow', 'quote', 'say', 'question'];
 const BYE = { zh: '想每天收到，連結在貼文下方，明天見。', en: 'The free signup link is below. See you tomorrow.' };
+// 成長計畫的寫稿實驗（G-2026-11-28-6，playbook 測試中時）可以用的另一句；實驗結束後採用就換掉 BYE、不採用就拿掉
+const BYE_ALT = { zh: ['連結在下方，加 LINE 每天早上收到，明天見。'], en: [] };
 const STRIP = /[\s，。；：、？！,.%「」]/g;
 // AI 套路句（docs/shorts.md「寫稿原則」）：只檢查旁白
 const BANNED = [
@@ -19,7 +21,7 @@ const BANNED = [
   [/簡單(來)?說|總(而言)?之|值得注意的是|有[兩三]件事/, '套路轉折詞'],
   [/——|—/, '破折號'],
 ];
-const LIMITS = { scenes: [5, 8], chars: [150, 195], line: 26 };
+const LIMITS = { scenes: [5, 8], chars: [140, 185], line: 24 };  // 2026-11-28：字幕放大、旁白放慢，一句短一點、總字數少一點，影片才不會超過 55 秒
 // 英文版：算字數（words）。Kokoro af_heart 每秒約 2.9 字，140 字約 48 秒（加上場間停頓約 52 秒）
 const LIMITS_EN = { words: [100, 140], line: 20 };
 const BANNED_EN = [
@@ -109,7 +111,7 @@ function check(dir, opts) {
   const last = sc[sc.length - 1] || {};
   if (sc.length && last.type !== (v4 ? 'question' : 'cta')) errors.push(v4 ? 'v4 的最後一場要是 question' : '最後一場要是 cta');
   let chars = 0;
-  if (v4 && sc.length && (last.lines || []).slice(-1)[0] !== BYE[en ? 'en' : 'zh']) errors.push((en ? 'last line of the question scene must be exactly: ' : 'question 的最後一句固定是：') + BYE[en ? 'en' : 'zh']);
+  if (v4 && sc.length && ![BYE[en ? 'en' : 'zh'], ...BYE_ALT[en ? 'en' : 'zh']].includes((last.lines || []).slice(-1)[0])) errors.push((en ? 'last line of the question scene must be exactly: ' : 'question 的最後一句固定是：') + BYE[en ? 'en' : 'zh']);
   if (!v4 && en && sc.length && ![CTA_EN, CTA_EN_OLD].some(c => JSON.stringify(sc[sc.length - 1].lines) === JSON.stringify(c))) errors.push('cta lines must be exactly: ' + CTA_EN.join(' / '));
   sc.forEach((s, i) => {
     const at = '第 ' + (i + 1) + ' 場（' + s.type + '）';
@@ -142,7 +144,7 @@ function check(dir, opts) {
     if (s.type === 'chain' && (s.nodes || []).length < 2) errors.push(at + '：chain 要 2 個以上 nodes');
   });
   if (en) { if (chars < LIMITS_EN.words[0] || chars > LIMITS_EN.words[1]) errors.push('narration is ' + chars + ' words, needs ' + LIMITS_EN.words.join('–') + ' (af_heart about 40–52 seconds)'); }
-  else if (chars < LIMITS.chars[0] || chars > LIMITS.chars[1]) errors.push('旁白總共 ' + chars + ' 字，要 ' + LIMITS.chars.join('–') + ' 字（Leda 約 40–51 秒）');
+  else if (chars < LIMITS.chars[0] || chars > LIMITS.chars[1]) errors.push('旁白總共 ' + chars + ' 字，要 ' + LIMITS.chars.join('–') + ' 字（放慢後的 Leda 約 42–55 秒）');
 
   // 數字查證：畫面與旁白的每個數字，都要在最近 7 天的日報（sections、summary、sources；英文版也查 en/ 底下的）出現過，或寫在 derived 說明怎麼算的
   const issues = path.dirname(inEn ? path.dirname(path.resolve(dir)) : path.resolve(dir));

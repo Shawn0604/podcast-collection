@@ -11,6 +11,7 @@
 - data/research/weekly.json：growth（有效訂閱、每天加入與退訂、訂閱來源、各平台每則貼文的觀看、網站造訪與來源、熱門頁面、各平台追蹤人數）、readers（評分 👍／👎、想追、社群留言）
 - data/research/shorts.json：觀察名單 YouTube 頻道的 Shorts（觀看是該頻道中位數的幾倍）、各頻道訂閱人數 subscribers、我們自己的短影音（ours）
 - 這次週報前面寫好的：research/learning/<今天>.md（寫法的證據）、research/readers/<今天>.md（讀者說了什麼）
+- research/audience.json：平台上看得到、API 抓不到的觀眾資料（年齡、性別、怎麼看到的；使用者截圖提供）。2026-11-28：最多人看的 FB 短影音 45 歲以上占 82%、81% 從 Reels 推薦看到 → 計畫要對這群人有用（LINE、字幕大、選題）；使用者再給新的截圖時加一筆
 - research/peers.json、research/growth-plan.json（你維護）；research/growth/ 以前的報告；routine/playbook-shorts.md
 
 一、成績單（四個數字，都和上一週比）

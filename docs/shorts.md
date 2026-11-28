@@ -31,7 +31,7 @@ routine 第 6.6 節 → issues/DATE/short.json（稿子＋每一場畫面的資�
 ## 旁白：Gemini 語音
 
 - Google AI Studio 的免費金鑰（不用綁信用卡），repo secret `GEMINI_API_KEY`。沒設定 short.yml 就跳過
-- 聲音 Leda（年輕女聲），語氣指示：台灣口音、溫暖、像跟朋友聊新聞、不要像主播（`short_video.py` 的 `GEMINI_STYLE`）。short.json 可用 `voice` 換聲音
+- 聲音 Leda（年輕女聲），語氣指示：台灣口音、溫暖、語速比一般聊天稍慢、咬字清楚、句子之間稍微停頓、像跟朋友聊新聞、不要像主播（`short_video.py` 的 `GEMINI_STYLE`；2026-11-28 從「節奏輕快」改成放慢：使用者提供的 FB 數據顯示觀眾 45 歲以上占 82%）。v4 字幕 66px（原本 58px）、出處 27px（原本 23px），長句會自動折成兩行，不會碰到 Reels 下方的按鈕區。short.json 可用 `voice` 換聲音
 - 免費額度（2026-11-19 實測）：**每分鐘 3 次、每個模型每天 10 次**，台灣時間下午 4 點重置。一支 7 場＝7 次請求，程式每次間隔 21 秒
 - 第一個模型（`gemini-3.1-flash-tts-preview`）當天額度用完，整支改用第二個（`gemini-2.5-flash-preview-tts`）重做，一支影片不混用兩種聲音。兩個都用完就失敗，不發影片
 - 旁白存在 Actions 快取：同一期重跑不會再花額度
@@ -51,7 +51,7 @@ routine 第 6.6 節 → issues/DATE/short.json（稿子＋每一場畫面的資�
 }
 ```
 
-- `lines`：旁白，每句同時是一則字幕（字幕會自動拿掉句尾標點、句中句號改逗號）。每場 1–3 句、每句 26 字內；整支 150–195 字（建議 160–185；Leda 每秒約 3.8 字，190 字約 51 秒）
+- `lines`：旁白，每句同時是一則字幕（字幕會自動拿掉句尾標點、句中句號改逗號）。每場 1–3 句、每句 24 字內（建議 22 字內）；整支 140–185 字（建議 145–170；2026-11-28 起語速放慢，Leda 每秒約 3.3 字，170 字約 52 秒）
 - `theme`：`dark`（深綠）或 `light`（紙白），深淺交替
 - `at`：這個元素在第幾句出現（0 起算），讓畫面跟著旁白一步步長出來
 - 文字欄位可用 `\n` 換行、`*文字*` 變強調色
@@ -148,8 +148,9 @@ v1 太生硬（像一串新聞標題），v2 太像 AI（「不是 X 而是 Y」
   - Threads 沒有自動留言，倒數第二段放落地頁連結；超過 500 字就拿掉標籤，再只留短文最後一段（問句）
   - Instagram 說明文字的網址不能點，照舊寫「完整內容與免費訂閱：fiveminute.today」
   - 沒有 caption 的舊稿子：刊頭＋標題（Threads、Instagram 再加連結或網址；Facebook 一樣不放連結）
+- **LINE 優先**（2026-11-28）：中文落地頁第一屏是「每天早上，用 LINE 看懂財經新聞」＋「加入 LINE 好友」（只是加好友的連結，加好友就完成訂閱；不拿號碼、不輪詢，不會每位訪客都呼叫 Apps Script），Email、Telegram 的訂閱框在下面；Facebook 留言改成「加 LINE 好友或留 Email 就能免費訂閱」、Threads 說明文字「用 LINE 或 Email 免費訂閱」。英文不變（海外讀者 LINE 不普遍）。效果看成長計畫 G-2026-11-28-4（LINE 好友每週增加）
 - **落地頁**（使用者 2026-11-27：FB 觀看多，但看完影片到訂閱要點好幾步）：Threads 的說明文字和 Facebook 的留言連到 `/v/DATE/`（英文 `/en/v/DATE/`），[tool/short_pages.js](../tool/short_pages.js) 部署網站時用 short.json 做：標題同影片、旁白整理成文字、出處，和首頁同一個訂閱框放在標題下面；noindex。short.json 推上來就會部署（site.yml），發文前最多等 5 分鐘，還沒上線就改連當期網頁
-- 片尾：畫面「訂閱連結在貼文下方」，旁白「想每天收到，連結在貼文下方，明天見。」（英文「The free signup link is below. See you tomorrow.」）
+- 片尾：畫面「訂閱連結在貼文下方」，旁白「想每天收到，連結在貼文下方，明天見。」（成長計畫的寫稿實驗 G-2026-11-28-6 進行中時，單數日改用「連結在下方，加 LINE 每天早上收到，明天見。」，check_short 兩句都接受）（英文「The free signup link is below. See you tomorrow.」）
 - 連結的來源標記：`?src=threads_short`、`facebook_comment`、`telegram_short`（`facebook_short` 是 11/27 上午到晚上說明文字還放連結時的標記；[growth.md](growth.md)）
 - 每個平台失敗會重試一次；結果寫進後台社群紀錄（platform：`threads-video`、`facebook-video`、`instagram-reels`、`telegram-zh-video`）。有平台失敗就讓 Action 失敗，GitHub 會寄通知
 - 影片規格照 Instagram Reels：H.264、AAC 48kHz 128kbps、faststart、1080×1920、30fps

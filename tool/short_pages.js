@@ -21,7 +21,7 @@ const plain = t => String(t || '').replace(/\*/g, '').replace(/\s*\n\s*/g, ' ').
 const T = {
   zh: {
     kicker: d => d + '短影音', lead: '影片的重點整理在下面，不方便開聲音也能看',
-    cta: ['每天五分鐘，看懂財經新聞', '每天早上送達，五分鐘讀完；完全免費，可隨時取消'],
+    cta: ['也可以用 Email 或 Telegram 收', '每天早上送達，五分鐘讀完；完全免費，可隨時取消'],  // 上面先放「加入 LINE 好友」（site/index.html 的 lineFirst）
     said: '影片內容', src: '資料出處', full: '閱讀當天完整日報 →', more: '往期內容',
     title: t => '短影音：' + t + '｜早上五分鐘', join: '',
   },
@@ -74,7 +74,7 @@ module.exports = function buildShortPages({ OUT, ROOT, SITE, zhPage, enPage }) {
       const url = SITE + base + p, title = T[lang].title(plain(s.title));
       const opt = {
         url, title, desc: plain(s.title), html: pageHtml(s, d, lang, base),
-        page: { other: both ? (en ? '' : '/en') + p : (en ? '/' : '/en/'), cta: T[lang].cta, ctaAfter: '.page-h' },
+        page: { other: both ? (en ? '' : '/en') + p : (en ? '/' : '/en/'), cta: T[lang].cta, ctaAfter: '.page-h', lineFirst: !en },
         zhUrl: both ? SITE + p : '', enUrl: both ? SITE + '/en' + p : '',
         ld: { '@context': 'https://schema.org', '@type': 'WebPage', inLanguage: en ? 'en' : 'zh-Hant', name: plain(s.title), url },
       };

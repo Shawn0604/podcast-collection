@@ -359,6 +359,7 @@
   .rs-st span { font-size:12px; color:var(--muted); } .rs-st b { font-size:18px; font-variant-numeric:tabular-nums; } .rs-st small { font-size:11px; color:var(--muted); }
   .rs-st.bn { border-color:var(--rs-red); background:color-mix(in srgb, var(--rs-red) 8%, var(--card)); } .rs-st.bn span { color:var(--rs-red); font-weight:600; }
   .tag.bn { background:color-mix(in srgb, var(--rs-red) 12%, var(--card)); color:var(--rs-red); }
+  .rs-aud { margin:10px 0 0; font-size:14px; line-height:1.6; } .rs-aud .note { margin-left:4px; }
   .rs-bn { margin:10px 0 0; font-size:14px; line-height:1.6; } .rs-guard { margin-top:10px !important; }
   .rs-ah { display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; } .rs-ah h2 { margin:0; } .rs-nx { font-size:14px; color:var(--ink2); }
   .rs-cyc { list-style:none; margin:12px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:6px; counter-reset:c; }
@@ -1088,9 +1089,11 @@ async function renderResearch(useCached) {
   const steps = [['exposure', '看到', now.views, null], ['visit', '進站', now.visits, pct(now.visits, now.views)], ['subscribe', '訂閱', now.joined || 0, pct(now.joined || 0, now.visits)],
     ['keep', '留下來', null, (o.active || 0) + left30 ? pct(o.active || 0, (o.active || 0) + left30) : null]];
   const bn = g && g.bottleneck && g.bottleneck.step;
+  const au = bot.audience;
+  const audienceLine = au ? '<p class="rs-aud"><b>誰在看</b>　' + esc(au.summary || '') + '<span class="note">（' + esc(md(au.date).replace(/（.）/, '')) + '・' + esc(au.source || '') + '）</span></p>' : '';
   const funnel = '<div class="card"><h2>卡在哪一步</h2><div class="rs-fun">' + steps.map(([k, t, n, p], i) => (i ? '<span class="rs-arr" aria-hidden="true">→</span>' : '')
       + '<div class="rs-st' + (bn === k ? ' bn' : '') + '"><span>' + t + '</span><b>' + (n == null ? (p == null ? '—' : p + '%') : compact(n)) + '</b><small>' + (k === 'keep' ? '30 天沒退訂' : p == null ? '7 天' : '上一步 ' + p + '%') + '</small>' + (bn === k ? '<em>瓶頸</em>' : '') + '</div>').join('') + '</div>'
-    + (g && g.bottleneck && g.bottleneck.text ? '<p class="rs-bn">' + esc(g.bottleneck.text) + '</p>' : '<p class="note">成長研究每週一會判斷哪一步最弱，計畫都先處理那一步</p>') + '</div>';
+    + (g && g.bottleneck && g.bottleneck.text ? '<p class="rs-bn">' + esc(g.bottleneck.text) + '</p>' : '<p class="note">成長研究每週一會判斷哪一步最弱，計畫都先處理那一步</p>') + audienceLine + '</div>';
   // ---- 正在試、等你決定 ----
   const plan = bot.plan || [];
   const badge = (t, cls) => '<span class="tag' + (cls ? ' ' + cls : '') + '">' + esc(t) + '</span>';

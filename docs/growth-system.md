@@ -83,6 +83,7 @@ measuring 看效果（14 天，check_on；守門數字變差就提早）→ 成�
 |---|---|
 | [research/growth-plan.json](../research/growth-plan.json) | 計畫（每一項的欄位寫在檔案的 `_說明`；顯示用的欄位要短，完整依據放 `why_more`、`metric_note`） |
 | [research/peers.json](../research/peers.json) | 成熟的同類型產品 |
+| [research/audience.json](../research/audience.json) | 誰在看：平台上看得到、API 抓不到的觀眾資料（使用者截圖提供）。2026-11-28 第一筆：最多人看的 FB 短影音 45 歲以上占 82%、男性較多、81% 從 Reels 推薦看到 → 落地頁 LINE 優先、字幕放大旁白放慢（playbook R7）、選題與片尾兩個寫稿實驗排隊 |
 | `research/growth/summary.json`、`research/growth/日期.md` | 最新一次的總結、完整報告 |
 | [tool/admin_bundle.js](../tool/admin_bundle.js) | 部署時把上面三份和 YouTube 頻道訂閱數整理進 `/admin/data/bot.json`（`plan`、`peers`、`growth`、`channels`） |
 | [tool/auto_experiment.js](../tool/auto_experiment.js) | 寫稿實驗自動開始（一次一個、量得夠準才開始）；結果寫進 `research/growth/auto.json`，後台〈研究〉最上面的「每週一自動執行」顯示 |

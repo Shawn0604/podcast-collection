@@ -84,12 +84,12 @@ function legacyCaption(short, platform) {
     return head + (short.landing === false ? 'Full issue: ' : 'Get one story like this free every morning: ') + go;
   }
   if (platform === 'instagram') return head + '完整內容與免費訂閱：' + SITE + '\n\n' + TAGS;
-  return head + (short.landing === false ? '當天完整內容：' : '免費訂閱，每天早上陪你看懂一件事：') + go;
+  return head + (short.landing === false ? '當天完整內容：' : '用 LINE 或 Email 免費訂閱，每天早上陪你看懂一件事：') + go;
 }
 // Facebook 影片下面由粉專自己留言放訂閱連結（Reels 全螢幕播放時說明文字會收起來，留言區比較容易看到）
 function commentOf(short) {
   const go = short.landing === false ? linkOf(short, 'facebook_comment') : landingOf(short, 'facebook_comment');
-  return isEn(short) ? 'Want one story like this every morning? It\'s free: ' + go : '想每天早上收到這樣的整理，免費訂閱：' + go;
+  return isEn(short) ? 'Want one story like this every morning? It\'s free: ' + go : '想每天早上收到這樣的整理？加 LINE 好友或留 Email 就能免費訂閱：' + go;  // 使用者 2026-11-28：觀眾多是 45 歲以上，LINE 先講
 }
 // 落地頁上線了沒：short.json 推上來就會部署網站（site.yml），通常比影片先好；最多等 tries 次、每次隔 30 秒，還是沒有就回 false，貼文改連當期網頁
 async function landingReady(short, tries) {

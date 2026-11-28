@@ -147,6 +147,15 @@ stateDiagram-v2
 | `covered.json` | 陣列，每筆 `{ date, show, title, url }`：推薦過的 Podcast 與文章，不再重複推薦 |
 | `follow_seen.json` | 追蹤項目「第一次看到」的時間，用來判斷什麼算新的 |
 
+### 成長研究：`research/`
+
+| 檔案 | 內容 |
+|---|---|
+| `research/growth-plan.json` | 成長計畫與結果（欄位寫在檔案的 `_說明`；見 [growth-system.md](growth-system.md)） |
+| `research/peers.json` | 成熟的同類型產品（每月重查） |
+| `research/audience.json` | 平台上看得到、API 抓不到的觀眾資料（年齡、性別、怎麼看到的），使用者截圖提供後手動記錄；只有比例，沒有個人資料。後台〈研究〉顯示最新一筆 |
+| `research/growth/summary.json`、`research/growth/auto.json` | 最新一次成長研究的總結、上次自動開始寫稿實驗的結果 |
+
 ### 名詞解釋與節目簡介：`content/`
 
 網站上名詞解釋（`/learn/`）與節目頁（`/podcasts/`）的內容，[tool/seo_pages.js](../tool/seo_pages.js) 在部署時做成靜態網頁。改了推上 main 就會重新部署。
