@@ -186,8 +186,10 @@ export function dailyReport(c, date, now, st, reach) {
 // ===== Telegram「📊 助理狀況」按鈕的回覆（functions/telegram/webhook.js 呼叫；使用者 2026-11-28）=====
 // 現在這一刻：今天每一項的狀態（和後台同一套規則）、有問題的是哪幾項、下一步、助理最後一次檢查是什麼時候、今天做了什麼、下一份週報
 const HOURLY_LATE = 2.5 * H;  // 超過 2.5 小時沒檢查＝每小時的檢查可能停了
-export function statusText(c, now, st) {
+// extra（webhook 帶）：{ proposals: 等你決定的建議數, reachIssues: [抓不到曝光數字的平台與原因] }
+export function statusText(c, now, st, extra) {
   st = st && typeof st === 'object' ? st : {};
+  extra = extra || {};
   const o = c.OV, today = o.today, items = dayItems(today, now, c).map(x => ({ x, s: judge(x, now) }));
   const n = k => items.filter(y => y.s === k).length, bad = items.filter(y => y.s === 'fail' || y.s === 'partial');
   const left = n('running') + n('pending');
@@ -195,6 +197,11 @@ export function statusText(c, now, st) {
   const tp = new Date(now + 8 * H);
   L.push('📊 <b>助理狀況</b>・' + md(today) + '（' + WD[new Date(today + 'T12:00:00Z').getUTCDay()] + '）' + String(tp.getUTCHours()).padStart(2, '0') + ':' + String(tp.getUTCMinutes()).padStart(2, '0'));
   L.push('');
+  // 需要你做的事：放最上面，沒有就不顯示
+  const todo = [];
+  if (extra.proposals) todo.push('有 ' + extra.proposals + ' 條建議等你決定（按「🧪 學習」）');
+  (extra.reachIssues || []).forEach(x => todo.push(esc(x)));
+  if (todo.length) { L.push('🙋 <b>需要你做的事</b>'); todo.forEach(t => L.push('• ' + t)); L.push(''); }
   if (bad.length) {
     L.push((n('fail') ? '🔴' : '🟡') + ' <b>' + [n('fail') ? n('fail') + ' 項失敗' : '', n('partial') ? n('partial') + ' 項部分成功' : ''].filter(Boolean).join('、') + '</b>' + (left ? '・還有 ' + left + ' 項沒做完' : ''));
     L.push('<blockquote>' + bad.map(y => DOT[y.s] + ' ' + esc(y.x.label) + '：' + esc(what(y.x, y.s, now))).join('\n') + '</blockquote>');

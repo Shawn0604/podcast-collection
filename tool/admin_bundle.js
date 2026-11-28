@@ -36,6 +36,16 @@ function playbook() {
     .filter(Boolean).map(m => ({ id: m[1], rule: m[2], status: m[3] }));
 }
 
+// 〈進行中的實驗〉的每一行（- R2：…）
+function experiments() {
+  let md = '';
+  try { md = fs.readFileSync(path.join(root, 'routine', 'playbook-shorts.md'), 'utf8').replace(/\r\n/g, '\n'); } catch (e) { return []; }
+  const i = md.indexOf('## 進行中的實驗');
+  if (i < 0) return [];
+  const j = md.indexOf('\n## ', i + 5);
+  return md.slice(i, j < 0 ? md.length : j).split('\n').filter(l => /^- R\d+：/.test(l)).map(l => l.slice(2));
+}
+
 function main() {
   const out = process.argv[2];
   if (!out) { console.error('用法：node tool/admin_bundle.js <輸出資料夾>'); process.exit(2); }
@@ -48,6 +58,8 @@ function main() {
     research: shorts ? { fetched_at: shorts.fetched_at, top: (shorts.top || []).filter(t => !news.has(t.handle)).slice(0, 10).map(t => ({ channel: t.channel, title: t.title, views: t.views, ratio: t.ratio, url: t.url, lang: t.lang })) } : null,
     learning: table ? { built_at: table.built_at, coverage: table.coverage, image_posts_median_24h: table.image_posts_median_24h } : null,
     playbook: playbook(),
+    experiments: experiments(),
+    proposals: ((readJson('data/learning/proposals.json') || {}).proposals || []).filter(p => p.status === 'pending'),  // 等使用者按同意／不要的
   };
   const dir = path.join(out, 'admin', 'data');
   fs.mkdirSync(dir, { recursive: true });
@@ -56,4 +68,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { latestWeekly, playbook };
+module.exports = { latestWeekly, playbook, experiments };

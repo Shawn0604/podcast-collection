@@ -50,7 +50,7 @@ assert.strictEqual(fb.views_72h, 5000 + Math.round((6000 - 5000) * 9 / 24));
 assert.strictEqual(fb.short, '2026-11-20'); assert.strictEqual(fb.labels.title_type, '人名原話'); assert.strictEqual(fb.features.hook, '開場');
 const th = t.rows.find(r => r.platform === 'threads');
 assert.strictEqual(th.lang, 'en'); assert.strictEqual(th.short, 'en/2026-11-20');
-assert.deepStrictEqual(cov, { posts: 3, with_24h: 3, with_72h: 3, videos: 2, videos_with_short: 2, videos_labeled: 1 });
+assert.deepStrictEqual(cov, { posts: 3, with_24h: 3, with_72h: 3, videos: 2, videos_with_short: 2, videos_labeled: 1, shorts_with_24h: 2 });
 const g = t.compare.find(c => c.platform === 'facebook' && c.lang === 'zh' && c.feature === 'title_type');
 assert.deepStrictEqual(g.values['人名原話'], { n: 1, median_24h: fb.views_24h });
 assert.ok(t.image_posts_median_24h.facebook > 0);

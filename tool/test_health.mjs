@@ -189,6 +189,10 @@ latestEn = ['asia'];
 c12 = await T.load(env, O);
 s12 = T.statusText(c12, at('20:30'), {});
 assert.ok(/🔴 <b>2 項失敗/.test(s12) && /🔴 英文歐洲版：/.test(s12) && /<blockquote>🔴 英文歐洲版：[^<]*🔴 英文美洲版：/.test(s12) && /還沒有檢查紀錄/.test(s12), s12);
+// 需要你做的事：放最上面；沒有就不顯示
+assert.ok(!/需要你做的事/.test(s12));
+s12 = T.statusText(c12, at('20:30'), {}, { proposals: 2, reachIssues: ['Threads 的曝光數字抓不到（權杖可能過期，要重新授權）'] });
+assert.ok(/📊 <b>助理狀況<\/b>[^\n]*\n\n🙋 <b>需要你做的事<\/b>\n• 有 2 條建議等你決定（按「🧪 學習」）\n• Threads 的曝光數字抓不到（權杖可能過期，要重新授權）\n\n🔴/.test(s12), s12);
 assert.deepStrictEqual(T.statusButtons(today).inline_keyboard[0].map(b => b.callback_data), ['status', 'report']);
 console.log('12 ok: telegram status text');
 fs.unlinkSync(tmp);

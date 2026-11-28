@@ -27,16 +27,29 @@ const reach = { ok: true,
   visits: [{ date: '2026-11-27', platform: 'site', value: 150 }, { date: '2026-11-23', platform: 'site', value: 100 }, { date: '2026-11-19', platform: 'site', value: 10 }],
   refs: [{ title: 'facebook.com', value: 190 }, { title: '', value: 40 }],
   audience: [{ date: '2026-11-27', platform: 'facebook', value: 35 }, { date: '2026-11-20', platform: 'facebook', value: 30 }, { date: '2026-11-27', platform: 'line', value: 3 }] };
+reach.refs.push({ title: 'm.facebook.com', value: 20 }, { title: 'l.instagram.com', value: 5 });
+reach.posts.push({ date: '2026-11-26', platform: 'telegram-zh', type: 'video', title: '晶片股', views: 1 }, { date: '2026-11-26', platform: 'telegram-en', type: 'video', title: 'Chips', views: 2 });
+reach.audience.push({ date: '2026-11-27', platform: 'telegram-zh', value: 2 }, { date: '2026-11-27', platform: 'telegram-en', value: 2 });
 const s = strip(V.stats(o, reach, today));
-for (const re of [/數據統計・11\/28/, /訂閱　15 位（Email 12・LINE 2・兩者 1）/, /近 7 天 \+9 \/ −1（前 7 天 \+2 \/ −0）・近 30 天 \+12 \/ −1/, /社群觀看　8,815 ↑（前 7 天 279）/,
-  /FB 8,511・Threads 300・IG 4/, /短影音 8,803・圖文 12/, /網站造訪　250 ↑（前 7 天 10）/, /facebook.com 190・direct 40/, /direct:home 6・threads:issue 2/, /追蹤人數　FB 35・LINE 3/])
+// 先回答「這週成長多少」，再看從看到訂閱每一步，來源用白話、Facebook 的網址合在一起、Telegram 中英文合在一起
+for (const re of [/數據・11\/28/, /訂閱 15 位　這週 \+9／−1（上週 \+2／−0）/, /社群觀看 8,818 → 網站造訪 250 → 新訂閱 9/, /（上週 279 → 10 → 2）/, /每 100 次造訪約有 3\.6 位訂閱/,
+  /社群觀看　FB 8,511・Threads 300・IG 4・Telegram 3/, /短影音 8,806・圖文 12/, /網站從哪裡來　Facebook 210・直接打開或 App 內 40・Instagram 5/,
+  /新訂閱從哪裡來（近 30 天 12 位）/, /直接打開→首頁 6・Threads→某一期 2/, /「直接打開」多半是從 FB App 裡點進來/, /追蹤　FB 35・Telegram 4・LINE 3/])
   assert.ok(re.test(s), re + '\n' + s);
 assert.ok(!/old 0/.test(s));
+assert.strictEqual(V.sourceName(''), '沒記到來源（早期訂閱）');
+assert.strictEqual(V.sourceName('facebook_page:home'), 'FB 粉專連結→首頁');
+assert.strictEqual(V.sourceName('newsite.com:issue'), 'newsite.com→某一期');
 
-// 🎬 短影音成效
-const sh = strip(V.shorts(reach, { learning: { coverage: { with_24h: 3 } } }, today));
-for (const re of [/合計觀看 8,803 ↑（前 7 天 279）/, /FB 中位數 8,499（1 支）/, /1\. FB 8,499｜黃仁勳/, /最少：IG 4/, /24 小時的數字：3 則/]) assert.ok(re.test(sh), re + '\n' + sh);
+// 🎬 短影音：最新一支、這週合計（上週沒有就不比）、最多人看、標題寫法、學習進度
+reach.posts.push({ date: '2026-11-28', platform: 'facebook', type: 'video', title: '美國晶片股一天漲近 5%，分析師卻說問題還沒解開', views: 183, url: 'https://fb/9' },
+  { date: '2026-11-28', platform: 'threads', type: 'video', title: '美國晶片股一天漲近 5%，分析師卻說問題還沒解開', views: 44 },
+  { date: '2026-11-27', platform: 'facebook', type: 'video', title: '輝達為什麼一天漲 31%？', views: 662 });
+const sh = strip(V.shorts(reach, { learning: { coverage: { shorts_with_24h: 2 } } }, today));
+for (const re of [/最新一支（11\/28）美國晶片股一天漲近 5%/, /FB 183・Threads 44（今天發的，還在累積）/, /這週合計 9,695 ↑（上週 279）/, /FB 9,344（3 支，一支中位數 662）/, /^Telegram 3$/m,
+  /1\. FB 8,499｜黃仁勳/, /標題寫法（FB 中文）　問句 1 支，中位數 662・陳述句 2 支，中位數 4,341（樣本小）/, /已經量到「發出後一整天」的短影音 2／5 支/]) assert.ok(re.test(sh), re + '\n' + sh);
 assert.ok(/還沒有短影音的數字/.test(V.shorts({ posts: [] }, {}, today)));
+assert.ok(/上週還沒有短影音的數字/.test(strip(V.shorts({ posts: [{ date: '2026-11-27', platform: 'facebook', type: 'video', title: '黃仁勳', views: 5 }] }, {}, today))));
 
 // 🔎 研究分析、💬 讀者留言、🧪 學習進度、📅 最新週報
 const bot = {
@@ -53,8 +66,13 @@ const fb = { ratings: [{ date: '2026-11-27', v: 'up', text: '很清楚' }, { dat
 const rd = strip(V.readers(fb, bot, today));
 for (const re of [/👍 1・👎 1/, /「很清楚」11\/27/, /想看日圓（11\/25）/, /4 則留言/]) assert.ok(re.test(rd), re + '\n' + rd);
 assert.ok(!/太舊/.test(rd));
-const ln = strip(V.learning(bot));
-for (const re of [/第一階段：只量、不改/, /量到 109 則貼文；有發出後 24 小時數字的 0 則/, /✅ R1 標題要有具名的公司或人（採用）/, /👀 R2/, /預設週期/]) assert.ok(re.test(ln), re + '\n' + ln);
+bot.learning.coverage.shorts_with_24h = 2;
+let ln = strip(V.learning(bot));
+for (const re of [/第一階段：只量、不改/, /進度 ▓▓░░░ 2／5 支短影音量到「發出後一整天」/, /等你決定　目前沒有/, /✅ R1 標題要有具名的公司或人（採用）/, /👀 R2/, /進行中的實驗　沒有/, /連 2 週變差自動改回去/])
+  assert.ok(re.test(ln), re + '\n' + ln);
+bot.playbook[1].status = '測試中'; bot.experiments = ['R2：單數日用新標題（12/7 開始）']; bot.proposals = [{ id: '2026-12-21-1' }];
+ln = strip(V.learning(bot));
+for (const re of [/第二階段：一次試一件事/, /等你決定　1 條（下面各一則，有按鈕）/, /🧪 R2/, /• R2：單數日用新標題/]) assert.ok(re.test(ln), re + '\n' + ln);
 assert.ok(/週一週報・11\/27\n第一行/.test(strip(V.weekly(bot))));
 assert.ok(/還沒有週一週報/.test(V.weekly({})));
 assert.ok(V.help().split('\n').filter(l => /^\S+ \S+：/.test(l)).length >= 8);

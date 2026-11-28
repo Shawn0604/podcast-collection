@@ -44,7 +44,12 @@ async function reply(env, origin, what, edit) {
         const reach = await app(env, { api: 'adminReach' }).catch(() => null);
         return tg(env, dailyReport(c, date, Date.now(), await memory(env), reach), false, reportButtons(date));
       }
-      const text = statusText(c, Date.now(), await memory(env));
+      // 需要你做的事：等你決定的建議（bot.json）、曝光數字抓不到的平台（多半是權杖過期，要使用者重新授權）
+      const [mem, bot, reach] = await Promise.all([memory(env), botData(env, origin), app(env, { api: 'adminReach' }).catch(() => null)]);
+      const NAME = { facebook: 'Facebook', instagram: 'Instagram', threads: 'Threads', site: '網站流量', line: 'LINE', 'telegram-zh': 'TG 中文', 'telegram-en': 'TG 英文' };
+      const reachIssues = Object.entries((reach && reach.status) || {}).filter(([, s]) => s && s.ok === false)
+        .map(([p, s]) => (NAME[p] || p) + ' 的曝光數字抓不到' + (/token|權杖|OAuth|expired|session/i.test(s.note || '') ? '（權杖可能過期，要重新授權）' : '') );
+      const text = statusText(c, Date.now(), mem, { proposals: ((bot && bot.proposals) || []).length, reachIssues });
       // 按「🔄 重新整理」：改寫原來那則，不另外再發一則
       if (edit) {
         const r = await api(env, 'editMessageText', { chat_id: env.TELEGRAM_OWNER_CHAT, message_id: edit, text, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: statusButtons(c.OV.today) });
@@ -68,7 +73,13 @@ async function reply(env, origin, what, edit) {
     }
     const bot = await botData(env, origin);
     if (what === 'research') return tg(env, V.research(bot));
-    if (what === 'learning') return tg(env, V.learning(bot));
+    if (what === 'learning') {
+      await tg(env, V.learning(bot));
+      // 等你決定的建議：各一則，帶「✅ 同意」「❌ 不要」
+      const ps = ((bot && bot.proposals) || []).filter(p => V.PROPOSAL_ID.test(p.id));
+      for (let i = 0; i < ps.length; i++) await tg(env, V.proposalText(ps[i], ps.length > 1 ? i + 1 : 0), false, V.proposalButtons(ps[i]));
+      return;
+    }
     if (what === 'weekly') { for (const part of chunks(V.weekly(bot), 3600)) await tg(env, part); return; }
     return api(env, 'sendMessage', { chat_id: env.TELEGRAM_OWNER_CHAT, text: V.help(), parse_mode: 'HTML', reply_markup: V.KEYBOARD });
   } catch (e) {

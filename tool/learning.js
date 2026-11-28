@@ -113,7 +113,8 @@ function table(now) {
   const posts = rows.filter(r => r.type === 'post' && r.views_24h != null);
   const out = { built_at: new Date(now || Date.now()).toISOString(), note: '24 小時／3 天觀看是在前後兩次快照之間內插；null＝還沒有足夠的快照',
     coverage: { posts: rows.length, with_24h: rows.filter(r => r.views_24h != null).length, with_72h: rows.filter(r => r.views_72h != null).length,
-      videos: rows.filter(r => r.type === 'video').length, videos_with_short: rows.filter(r => r.short).length, videos_labeled: rows.filter(r => r.labels).length },
+      videos: rows.filter(r => r.type === 'video').length, videos_with_short: rows.filter(r => r.short).length, videos_labeled: rows.filter(r => r.labels).length,
+      shorts_with_24h: new Set(rows.filter(r => r.short && r.views_24h != null).map(r => r.short)).size },  // 幾支短影音（不分平台）量到發出後 24 小時：滿 5 支才開始比
     image_posts_median_24h: Object.fromEntries([...new Set(posts.map(p => p.platform))].map(pl => [pl, median(posts.filter(p => p.platform === pl).map(p => p.views_24h))])),
     compare, rows };
   fs.mkdirSync(DIR, { recursive: true });
