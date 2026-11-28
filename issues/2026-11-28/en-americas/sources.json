@@ -1,0 +1,103 @@
+{
+ "date": "2026-11-28",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Axios",
+   "title": "Trump calls the growth revision fake",
+   "url": "https://www.axios.com/2026/11/26/trump-gdp-investigation-economy-statistics",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "US Q3 GDP revision",
+   "published": "2026-11-26",
+   "tier": "原始報導",
+   "confirm": "https://time.com/article/2026/11/27/trump-thanksgiving-truth-social-economic-data-growth-estimate-revision-election/",
+   "why": "A big upward revision plus a political attack on official data affects Fed odds and trust in statistics"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Reuters via The Star",
+   "title": "Black Friday shoppers keep spending online",
+   "url": "https://www.thestar.com.my/tech/tech-news/2026/11/28/us-black-friday-online-sales-to-cross-13-billion-adobe-says",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "US Black Friday spending",
+   "published": "2026-11-27",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "First hard read on holiday spending, a key test of the US consumer"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Yahoo Finance",
+   "title": "Wall Street ends a wild week higher",
+   "url": "https://finance.yahoo.com/markets/live/stock-market-today-firday-november-27-dow-sp-500-nasdaq-black-friday-holiday-091152065.html",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "US stocks week ending Nov 27",
+   "published": "2026-11-27",
+   "tier": "原始報導",
+   "confirm": "https://stocktitan.net/articles/stock-market-today-live-november-27-2026",
+   "why": "Closing result of a volatile week driven by Nvidia and AI worries"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "Forbes",
+   "title": "Anthropic climbs back above its IPO price",
+   "url": "https://www.forbes.com/sites/saradorn/2026/11/27/anthropic-surges-11-in-best-day-since-ipo-boom/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Anthropic back above IPO price",
+   "published": "2026-11-27",
+   "tier": "原始報導",
+   "confirm": "https://stocktitan.net/articles/stock-market-today-live-november-27-2026",
+   "why": "The biggest IPO ever is a gauge of how investors feel about AI"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "TBPN",
+   "title": "Shopify's president on Black Friday",
+   "url": "https://share.transistor.fm/s/ff0fd7b7",
+   "length": "113 min",
+   "verified": "media.json",
+   "event": "US Black Friday spending",
+   "published": "2026-11-27",
+   "tier": "",
+   "confirm": "",
+   "why": "Retail and brand leaders talk Black Friday demand and AI shopping from the inside"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "November jobs report",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "November jobs report",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": ""
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Federal Reserve",
+   "title": "December Fed meeting",
+   "url": "https://www.federalreserve.gov/newsevents/2026-december.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "December Fed meeting",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": ""
+  }
+ ]
+}

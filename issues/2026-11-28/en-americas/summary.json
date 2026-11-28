@@ -1,0 +1,35 @@
+{
+ "date": "2026-11-28",
+ "subject": "📬 Nov 28 | Wall Street ends a wild week higher",
+ "headline": "Wall Street ended a wild week higher as Black Friday spending stayed strong",
+ "takeaways": [
+  "US stocks jumped Friday, and the Dow gained 3.4% for the week. AI worries eased, but jobs data next week matters more.",
+  "Summer growth was revised up to 4.3%, and Trump called the first number fake. That could hurt trust in official data.",
+  "Black Friday online spending ran well ahead of last year, per Adobe. Shoppers are still spending despite high gas prices."
+ ],
+ "takeaway_events": [
+  "US stocks week ending Nov 27",
+  "US Q3 GDP revision",
+  "US Black Friday spending"
+ ],
+ "items": 5,
+ "dropped": [
+  {
+   "title": "Nvidia Blackwell chips reportedly at a Shanghai data center",
+   "why": "Only seen as a CNBC-via-Bloomberg mention in a market recap; earlier Bloomberg chip-tracking story is from Nov 13"
+  },
+  {
+   "title": "Huang closed-door House interviews Dec 1",
+   "why": "Private interviews, announced Nov 17; no official calendar page to link"
+  },
+  {
+   "title": "OPEC+ meets Sunday Nov 29",
+   "why": "Oil weekly gain already covered Nov 27; no decision yet"
+  },
+  {
+   "title": "Odd Lots: Isabella Weber on affordability",
+   "why": "Not tied to a news event today"
+  }
+ ],
+ "notes": "Yahoo Finance unreachable from the cloud run; markets table from DATA_OFFLINE markets_table.js --en (FRED, dates Nov 20-26). Local clone had diverged from origin; local main kept on branch local-main-backup-1128 and main reset to origin/main. GDP revision released Nov 25 (Axios/TIME); Friday market close from Yahoo Finance live blog, confirmed by StockTitan. Black Friday figures are Adobe partial-day data via Reuters."
+}
