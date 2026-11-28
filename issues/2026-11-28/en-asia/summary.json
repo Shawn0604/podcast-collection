@@ -1,0 +1,31 @@
+{
+ "date": "2026-11-28",
+ "subject": "📬 Nov 28 | Taiwan up 9% this week, foreign funds still sell",
+ "headline": "Taiwan stocks rose 9% this week, but foreign funds sold for a 10th day",
+ "takeaways": [
+  "Taiwan stocks rose 9% this week. But foreign funds sold for a 10th day, so swings may stay big.",
+  "US chip stocks jumped about 5% Friday. Analysts say the fears behind the selloff aren't settled yet.",
+  "US jobs data lands Dec 4 at 9:30 PM Taipei. Strong hiring would make a Fed hike more likely."
+ ],
+ "takeaway_events": [
+  "Taiwan weekly move",
+  "US AI stock rebound",
+  "US November jobs report"
+ ],
+ "items": 3,
+ "dropped": [
+  {
+   "title": "US Q3 GDP revised up",
+   "why": "Could not find the BEA release to confirm"
+  },
+  {
+   "title": "Fed hike almost fully priced",
+   "why": "Covered in recent days, no new development"
+  },
+  {
+   "title": "Taiwan local elections Nov 28",
+   "why": "Not a markets story"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used markets_table.js --en. Korea/Shanghai moves are from the AP story written during Asian trading."
+}
