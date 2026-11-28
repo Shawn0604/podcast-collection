@@ -66,7 +66,7 @@ async function telegram(platform, channel, today) {
   }
   if (!all.size && members === null) throw new Error('網頁上找不到貼文也找不到人數（頻道改成私人，或 Telegram 改了網頁格式）');
   const rows = [...all.values()].filter(x => x.date >= cutoff).map(x => ({
-    kind: 'post', platform, item: String(x.id), date: x.date, title: x.title, url: 'https://t.me/' + channel + '/' + x.id, type: x.type, value: x.views,
+    kind: 'post', platform, item: String(x.id), date: x.date, published: x.time || '', title: x.title, url: 'https://t.me/' + channel + '/' + x.id, type: x.type, value: x.views,
   }));
   if (members !== null) rows.push({ kind: 'audience', platform, item: today, date: today, value: members });
   return rows;
@@ -114,7 +114,7 @@ async function threads(token, today) {
   const rows = [];
   for (const p of list.data || []) {
     const m = metricsOf(await getJson(API + '/' + p.id + '/insights?metric=views,likes,replies,reposts,quotes,shares&' + q, 'Threads 洞察報告'));
-    rows.push({ kind: 'post', platform: 'threads', item: p.id, date: taipeiDate(Date.parse(p.timestamp)), title: titleOf(p.text), url: p.permalink || '',
+    rows.push({ kind: 'post', platform: 'threads', item: p.id, date: taipeiDate(Date.parse(p.timestamp)), published: p.timestamp || '', title: titleOf(p.text), url: p.permalink || '',
       type: p.media_type === 'VIDEO' || isShort(p.text) ? 'video' : 'post', value: m.views || 0, extra: { likes: m.likes || 0, replies: m.replies || 0, reposts: m.reposts || 0, quotes: m.quotes || 0, shares: m.shares || 0 } });
   }
   const f = metricsOf(await getJson(API + '/me/threads_insights?metric=followers_count&' + q, 'Threads 追蹤人數'));
@@ -135,7 +135,7 @@ async function facebook(page, today) {
       catch (e) { last = e.message; }
     }
     if (views === null) throw new Error(last || 'Facebook 洞察報告沒有觀看數');
-    rows.push({ kind: 'post', platform: 'facebook', item: p.id, date: taipeiDate(Date.parse(p.created_time)), title: titleOf(p.message), url: p.permalink_url || '',
+    rows.push({ kind: 'post', platform: 'facebook', item: p.id, date: taipeiDate(Date.parse(p.created_time)), published: p.created_time || '', title: titleOf(p.message), url: p.permalink_url || '',
       type: /video/.test(p.status_type || '') || isShort(p.message) ? 'video' : 'post', value: views, extra: { metric: used } });
   }
   const info = await getJson(G + '/' + page.id + '?fields=followers_count,fan_count&' + q, 'Facebook 粉專資料');
@@ -150,7 +150,7 @@ async function instagram(acct, today) {
   const rows = [];
   for (const p of (list.data || []).filter(x => Date.parse(x.timestamp) >= since)) {
     const m = metricsOf(await getJson(G + '/' + p.id + '/insights?metric=views,reach&' + q, 'Instagram 洞察報告'));
-    rows.push({ kind: 'post', platform: 'instagram', item: p.id, date: taipeiDate(Date.parse(p.timestamp)), title: titleOf(p.caption), url: p.permalink || '',
+    rows.push({ kind: 'post', platform: 'instagram', item: p.id, date: taipeiDate(Date.parse(p.timestamp)), published: p.timestamp || '', title: titleOf(p.caption), url: p.permalink || '',
       type: p.media_product_type === 'REELS' || p.media_type === 'VIDEO' ? 'video' : 'post', value: m.views || 0, extra: { reach: m.reach || 0 } });
   }
   const info = await getJson(G + '/' + acct.id + '?fields=followers_count&' + q, 'Instagram 帳號資料');
@@ -219,6 +219,8 @@ async function main() {
   if (process.env.CF_ANALYTICS_TOKEN && process.env.CLOUDFLARE_ACCOUNT_ID) await tryOne('site', () => site(process.env.CF_ANALYTICS_TOKEN, process.env.CLOUDFLARE_ACCOUNT_ID, today));
   else console.log('site：沒有 CF_ANALYTICS_TOKEN，跳過');
 
+  // 學習紀錄（tool/learning.js snapshot）要每則貼文這次的觀看數和發出時間：reach.yml 設 REACH_OUT，另外存一份
+  if (process.env.REACH_OUT) require('fs').writeFileSync(process.env.REACH_OUT, JSON.stringify({ fetched_at: new Date().toISOString(), rows: rows.filter(r => r.kind === 'post') }));
   if (dry) { console.log(JSON.stringify(rows, null, 1)); return; }
   if (!process.env.SEND_API_KEY) throw new Error('沒有 SEND_API_KEY，寫不進試算表（只看資料用 --dry）');
   const res = await fetch(APP_URL, {

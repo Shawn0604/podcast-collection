@@ -1,0 +1,132 @@
+#!/usr/bin/env node
+// 學習紀錄（使用者 2026-11-28：助理要變成自己不斷迭代的 AI，先從短影音和貼文開始）。第一階段：只量、不改。見 docs/learning.md。
+//
+//   node tool/learning.js snapshot <rows.json>   把 reach.js 這次抓到的每則貼文觀看數記成一筆快照（data/learning/views.json）
+//                                                 觀看數會一直累積，所以要記「發出後第幾小時是多少」，才能公平地比「發出後 24 小時、3 天」
+//   node tool/learning.js table                  整理成 data/learning/table.json：每則貼文的 24 小時／3 天觀看＋這支短影音的特徵，
+//                                                 和各特徵、各平台的中位數比較（週一週報的「學到什麼」讀它）
+// 特徵分兩種：程式自己算得出來的（標題長度、問句、數字、引號、星期幾、幾點發、場數…），
+// 和要看內容判斷的（標題類型、題材、有沒有具名人物、台灣角度），後者由週一週報的 Claude 標在 data/learning/labels.json，標過就不改
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const root = path.join(__dirname, '..');
+const DIR = process.env.LEARNING_DIR || path.join(root, 'data', 'learning');   // 測試時換成暫存資料夾
+const ISSUES = process.env.ISSUES_DIR || path.join(root, 'issues');
+const H = 3600e3, KEEP_DAYS = 60;
+const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
+const tpDate = ms => new Date(ms + 8 * H).toISOString().slice(0, 10);
+const CJK = /[㐀-鿿]/;
+
+// 發出時間：平台給的 published；沒有就當那天台北 08:30（短影音、圖文大多在這附近發）
+const publishedMs = p => { const t = Date.parse(p.published || ''); return isNaN(t) ? Date.parse(p.date + 'T08:30:00+08:00') : t; };
+
+function snapshot(file, now) {
+  const src = readJson(file, null);
+  if (!src || !Array.isArray(src.rows)) throw new Error('讀不到 ' + file);
+  const at = Date.parse(src.fetched_at || '') || now || Date.now();
+  const db = readJson(path.join(DIR, 'views.json'), { posts: {} });
+  let added = 0;
+  for (const r of src.rows) {
+    if (r.kind !== 'post' || !r.item || !r.platform) continue;
+    const k = r.platform + '|' + r.item;
+    const p = db.posts[k] = db.posts[k] || { platform: r.platform, item: String(r.item), snaps: [] };
+    Object.assign(p, { date: r.date, published: r.published || p.published || '', type: r.type || p.type || '', title: r.title || p.title || '', url: r.url || p.url || '' });
+    const h = Math.round((at - publishedMs(p)) / H * 10) / 10;
+    const last = p.snaps[p.snaps.length - 1];
+    if (h < 0 || (last && h - last.h < 6)) continue;  // 6 小時內重抓的不重複記
+    p.snaps.push({ h, v: Number(r.value) || 0 });
+    added++;
+  }
+  const cut = tpDate((now || Date.now()) - KEEP_DAYS * 864e5);
+  for (const k of Object.keys(db.posts)) if (db.posts[k].date < cut) delete db.posts[k];
+  db.updated = new Date(at).toISOString();
+  fs.mkdirSync(DIR, { recursive: true });
+  fs.writeFileSync(path.join(DIR, 'views.json'), JSON.stringify(db));
+  return added;
+}
+
+// 發出後第 hours 小時的觀看數：在前後兩筆快照之間線性內插；沒有前後兩筆（太新、或中間沒抓到）就是 null，不外推
+function at(snaps, hours) {
+  const s = snaps.slice().sort((a, b) => a.h - b.h);
+  for (let i = 0; i < s.length; i++) {
+    if (s[i].h === hours) return s[i].v;
+    if (s[i].h > hours) {
+      if (!i) return null;
+      const a = s[i - 1], b = s[i];
+      if (b.h - a.h > 48) return null;  // 中間空太久就不算
+      return Math.round(a.v + (b.v - a.v) * (hours - a.h) / (b.h - a.h));
+    }
+  }
+  return null;
+}
+
+// 一支短影音的特徵（程式算得出來的）
+function features(short, lang) {
+  const t = String(short.title || ''), scenes = short.scenes || [];
+  const words = scenes.flatMap(s => s.lines || []).join('');
+  return {
+    title_len: lang === 'zh' ? [...t].length : t.split(/\s+/).filter(Boolean).length,
+    question: /[?？]\s*$/.test(t) || /^(為什麼|why)\b/i.test(t),
+    digits: /\d/.test(t),
+    quote: /[「『"“:：]/.test(t),
+    scenes: scenes.length,
+    narration: lang === 'zh' ? [...words].length : words.split(/\s+/).filter(Boolean).length,
+    style: short.style || '',
+    hook: (scenes[0] && (scenes[0].lines || [])[0]) || '',
+  };
+}
+
+const median = a => { const s = a.filter(x => x != null).sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : Math.round((s[s.length / 2 - 1] + s[s.length / 2]) / 2)) : null; };
+
+function table(now) {
+  const db = readJson(path.join(DIR, 'views.json'), { posts: {} });
+  const labels = readJson(path.join(DIR, 'labels.json'), {});
+  const shortOf = (date, lang) => readJson(path.join(ISSUES, date, lang === 'en' ? 'en' : '', 'short.json'), null);
+  const rows = Object.values(db.posts).map(p => {
+    const lang = CJK.test(p.title || '') ? 'zh' : 'en';
+    const pub = publishedMs(p);
+    const r = { platform: p.platform, date: p.date, lang, type: p.type || 'post', title: p.title, url: p.url,
+      weekday: new Date(pub + 8 * H).getUTCDay(), hour: new Date(pub + 8 * H).getUTCHours(),
+      age_h: p.snaps.length ? p.snaps[p.snaps.length - 1].h : null, views_now: p.snaps.length ? p.snaps[p.snaps.length - 1].v : null,
+      views_24h: at(p.snaps, 24), views_72h: at(p.snaps, 72) };
+    if (r.type === 'video') {
+      const s = shortOf(p.date, lang);
+      if (s) { r.short = (lang === 'en' ? 'en/' : '') + p.date; r.features = features(s, lang); r.labels = labels[p.date + '|' + lang] || null; }
+    }
+    return r;
+  }).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+
+  // 比較：同一個平台、同一種語言的短影音裡，某個特徵是／不是時，24 小時觀看的中位數（n 很小時只當參考）
+  const groups = {};
+  const add = (key, val, v) => { const g = groups[key] = groups[key] || {}; (g[val] = g[val] || []).push(v); };
+  for (const r of rows.filter(r => r.type === 'video' && r.views_24h != null)) {
+    const base = r.platform + '|' + r.lang;
+    add(base + '|all', 'all', r.views_24h);
+    if (r.features) for (const f of ['question', 'digits', 'quote']) add(base + '|' + f, String(r.features[f]), r.views_24h);
+    if (r.labels) for (const [f, v] of Object.entries(r.labels)) add(base + '|' + f, String(v), r.views_24h);
+  }
+  const compare = Object.entries(groups).map(([k, g]) => {
+    const [platform, lang, feature] = k.split('|');
+    return { platform, lang, feature, values: Object.fromEntries(Object.entries(g).map(([v, a]) => [v, { n: a.length, median_24h: median(a) }])) };
+  });
+  const posts = rows.filter(r => r.type === 'post' && r.views_24h != null);
+  const out = { built_at: new Date(now || Date.now()).toISOString(), note: '24 小時／3 天觀看是在前後兩次快照之間內插；null＝還沒有足夠的快照',
+    coverage: { posts: rows.length, with_24h: rows.filter(r => r.views_24h != null).length, with_72h: rows.filter(r => r.views_72h != null).length,
+      videos: rows.filter(r => r.type === 'video').length, videos_with_short: rows.filter(r => r.short).length, videos_labeled: rows.filter(r => r.labels).length },
+    image_posts_median_24h: Object.fromEntries([...new Set(posts.map(p => p.platform))].map(pl => [pl, median(posts.filter(p => p.platform === pl).map(p => p.views_24h))])),
+    compare, rows };
+  fs.mkdirSync(DIR, { recursive: true });
+  fs.writeFileSync(path.join(DIR, 'table.json'), JSON.stringify(out, null, 1));
+  return out.coverage;
+}
+
+if (require.main === module) {
+  const [cmd, arg] = process.argv.slice(2);
+  try {
+    if (cmd === 'snapshot') console.log('學習紀錄：新增 ' + snapshot(arg) + ' 筆快照');
+    else if (cmd === 'table') console.log('學習紀錄表：' + JSON.stringify(table()));
+    else { console.error('用法：node tool/learning.js snapshot <rows.json> ｜ table'); process.exit(2); }
+  } catch (e) { console.error(e.message); process.exit(1); }
+}
+module.exports = { snapshot, table, at, features, median, DIR };

@@ -468,6 +468,8 @@ Facebook、Threads、TikTok 共用同一套版面，由 [tool/social_card.js](to
 
 **週一週報**（2026-11-27）：每週一早上一則 Telegram，三段——🔎 短影音研究員（中英文 20 個 YouTube 頻道裡特別成功的短片，我們可以借什麼）、📈 成長分析師（觀看 → 造訪 → 訂閱的漏斗、下週一個實驗）、💬 讀者之聲（評分、想追、社群留言，需要回的附建議回覆）。見 [docs/weekly.md](docs/weekly.md)。
 
+**學習紀錄**（2026-11-28 第一階段）：每天記下每則貼文發出後的觀看變化，算出發出後 24 小時、3 天的觀看，對上每支短影音的寫法；週一週報第四段「🧪 學到什麼」補證據到 `routine/playbook-shorts.md`（每天寫短影音前會讀）。見 [docs/learning.md](docs/learning.md)。
+
 右上角的「⟳ 更新於 HH:MM」是這一頁資料讀到的時間：按一下重新讀取，畫面開著時每 5 分鐘自動更新（2026-11-26）。詳細見 [docs/admin.md](docs/admin.md)。
 
 ---

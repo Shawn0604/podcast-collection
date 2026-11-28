@@ -3,6 +3,8 @@
 # 需要 repo secrets：SEND_API_KEY（寫試算表）；LINE_CHANNEL_ACCESS_TOKEN（LINE 好友數，沒有就跳過 LINE）；
 # TELEGRAM_CHANNEL、TELEGRAM_CHANNEL_ZH（頻道帳號，沒有就用預設的 @fiveminute_daily、@fiveminute_daily_zh）；
 # Threads、Facebook、Instagram 沿用發文的權杖：THREADS_TOKEN、THREADS_KEY（＋ state/ 裡加密的權杖）。
+# 另外（2026-11-28，學習紀錄第一階段）：把每則貼文這次的觀看數記成快照（tool/learning.js snapshot → data/learning/views.json），
+# 整理成 data/learning/table.json（發出後 24 小時、3 天的觀看＋短影音特徵），推回 main。見 docs/learning.md。
 name: reach
 
 on:
@@ -16,7 +18,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write   # 學習紀錄推回 main
 
 concurrency:
   group: reach
@@ -42,4 +44,19 @@ jobs:
         with:
           node-version: '22'
       - name: Run
+        env:
+          REACH_OUT: /tmp/reach-rows.json
         run: node tool/reach.js ${{ inputs.dry && '--dry' || '' }}
+      # 學習紀錄：曝光數字寫進試算表以後才做；這一步失敗不影響曝光數字
+      - name: 學習紀錄
+        if: ${{ !inputs.dry }}
+        continue-on-error: true
+        run: |
+          node tool/learning.js snapshot /tmp/reach-rows.json
+          node tool/learning.js table
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add data/learning/views.json data/learning/table.json
+          if git diff --cached --quiet; then echo "沒有變化"; exit 0; fi
+          git commit -q -m "learning snapshot $(TZ=Asia/Taipei date +%F)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

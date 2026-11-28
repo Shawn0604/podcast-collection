@@ -41,6 +41,8 @@ jobs:
         run: node tool/test_code_gs.js
       - name: 值班助理情境測試（假的 GitHub、Telegram、Claude）
         run: node tool/test_health.mjs
+      - name: 學習紀錄測試
+        run: node tool/test_learning.js
       - name: Instagram 發文流程測試（假的接口）
         run: node tool/test_instagram.js
       - name: 文件對線上（唯讀）

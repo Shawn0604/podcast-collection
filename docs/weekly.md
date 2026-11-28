@@ -16,6 +16,7 @@ Claude「週一週報（早上五分鐘）」routine trig_01XiH2x42WJB5ZpZzi9Hmi
   1. 短影音研究員  routine/researcher-prompt.txt → research/shorts/日期.md
   2. 成長分析師    routine/growth-prompt.txt     → research/growth/日期.md
   3. 讀者之聲      routine/readers-prompt.txt    → research/readers/日期.md
+  4. 學習紀錄      routine/learning-prompt.txt   → research/learning/日期.md（2026-11-28 起，見 learning.md）
   → notes/weekly/日期.txt（三段摘要）→ health.yml 私訊使用者（太長自動分幾則）
 ```
 
@@ -26,6 +27,7 @@ Claude「週一週報（早上五分鐘）」routine trig_01XiH2x42WJB5ZpZzi9Hmi
 | 🔎 短影片可以學什麼 | 同類型的短影片最近哪些特別成功、我們可以借什麼 | 觀察名單的 YouTube 頻道，觀看是該頻道中位數的幾倍；見 [shorts.md](shorts.md)〈短影音研究員〉 |
 | 📈 成長 | 這週什麼帶來訂閱、什麼沒用、上週的實驗結果、下週試一個什麼 | 後台的訂閱來源、每天加入退訂、各平台觀看、網站造訪與來源、追蹤人數 |
 | 💬 讀者說了什麼 | 讀者在問什麼、想看什麼、哪裡錯了、哪些要回（附建議回覆） | 評分與留言、想追的項目、Threads／Facebook／Instagram 留言 |
+| 🧪 學到什麼 | 我們自己的短影音、貼文，什麼樣的做法發出後 24 小時觀看比較多；playbook 每條規則的證據 | `data/learning/table.json`（每天的觀看快照）；見 [learning.md](learning.md) |
 
 ## 規則
 

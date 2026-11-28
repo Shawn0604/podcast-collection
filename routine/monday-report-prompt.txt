@@ -10,10 +10,11 @@
 1. 短影音研究員：routine/researcher-prompt.txt → research/shorts/<日期>.md ＋ 摘要
 2. 成長分析師：routine/growth-prompt.txt → research/growth/<日期>.md ＋ 摘要
 3. 讀者之聲：routine/readers-prompt.txt → research/readers/<日期>.md ＋ 摘要
+4. 學習紀錄：routine/learning-prompt.txt → research/learning/<日期>.md ＋ 摘要（會更新 data/learning/labels.json、routine/playbook-shorts.md 的證據）
 其中一份的資料讀不到或出錯：那一段寫一行原因，其他照做，不要整份放棄
 
 三、合成週報：notes/weekly/<YYYY-MM-DD>.txt（台北日期）
-推上 main 後 .github/workflows/health.yml 會私訊到使用者的 Telegram（太長會自動分成幾則）。給手機看，全部 45 行以內：
+推上 main 後 .github/workflows/health.yml 會私訊到使用者的 Telegram（太長會自動分成幾則）。給手機看，全部 55 行以內：
 
   第一行：這週最重要的一件事（三份裡挑一件）
 
@@ -26,10 +27,13 @@
   💬 讀者說了什麼
   （讀者之聲的摘要）
 
-  最後一行：「完整報告在 research/shorts、growth、readers；想照哪一條做，回到這個對話說」
+  🧪 學到什麼
+  （學習紀錄的摘要）
+
+  最後一行：「完整報告在 research/shorts、growth、readers、learning；想照哪一條做，回到這個對話說」
 
 段落標題照上面寫（含圖示），段落之間空一行；專業、自然的繁體中文，不用口語標籤，句尾不加句號。
-四個檔（三份完整報告＋週報）一起 commit，先 git pull --rebase 再推 main。不寄信、不發文、不回覆留言、不動任何 secret。
+這些檔（四份完整報告、labels.json、playbook-shorts.md、週報）一起 commit，先 git pull --rebase 再推 main。不寄信、不發文、不回覆留言、不動任何 secret。
 
 四、使用者回到這個對話時
 照各份檔案寫的做（「照第 N 條改」「照做」「合併」），改完再寫一則 notes/weekly/<日期>-<HHMM>.txt 說改了什麼，推上 main。
