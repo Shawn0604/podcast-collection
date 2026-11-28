@@ -1,0 +1,74 @@
+{
+ "date": "2026-11-28",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Reuters via The Irish Times",
+   "title": "Spain votes, and the right leads",
+   "url": "https://www.irishtimes.com/world/europe/2026/11/27/spains-sanchez-insists-he-will-defy-polls-as-election-campaign-wraps-up/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Spain election",
+   "published": "2026-11-27",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "A change of government in the eurozone's fourth-biggest economy could move Spanish bonds and stocks"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Ad-hoc News",
+   "title": "Europe ends the week higher",
+   "url": "https://www.ad-hoc-news.de/boerse/news/marktberichte/euro-stoxx-50-closes-1-24-prozent-higher-as-tech-miners-rally/70563111",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "Europe rally Nov 27",
+   "published": "2026-11-27",
+   "tier": "轉述",
+   "confirm": "https://cappnotes.substack.com/p/closing-look-friday-november-27-2026",
+   "why": "Second straight up day after a rough week driven by AI and rate fears"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "Reuters",
+   "title": "US chip stocks bounce back",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/wall-st-futures-surge-investors-073405748.html",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "US AI stock rebound",
+   "published": "2026-11-27",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "Global chip sentiment drives ASML and other European tech names"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "Eurozone November flash inflation",
+   "url": "https://www.ecb.europa.eu/press/calendars/statscal/ges/html/sthicp.en.html",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US November jobs report",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "ECB December meeting",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}

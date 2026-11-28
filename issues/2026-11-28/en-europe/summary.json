@@ -1,0 +1,31 @@
+{
+ "date": "2026-11-28",
+ "subject": "📬 Nov 28 | Spain votes Sunday as Europe ends week higher",
+ "headline": "Spain votes Sunday with the right ahead in polls, after European stocks ended the week higher",
+ "takeaways": [
+  "Spain votes Sunday, and polls before the ban put the right ahead. A PP and Vox win could end Sánchez's eight years.",
+  "European stocks rose 1.1% Friday, led by tech and miners. AI worries cooled, at least for now.",
+  "Eurozone inflation for November lands Dec 1. A hot number makes a December ECB hike more likely."
+ ],
+ "takeaway_events": [
+  "Spain election",
+  "Europe rally Nov 27",
+  "Eurozone November inflation"
+ ],
+ "items": 3,
+ "dropped": [
+  {
+   "title": "Amazon workers strike at German sites on Black Friday",
+   "why": "Only seen in a market recap; little effect on most readers"
+  },
+  {
+   "title": "Tesla to buy EMAG machine assets, per German antitrust filing",
+   "why": "Small single-company deal"
+  },
+  {
+   "title": "Odd Lots: Isabella Weber on an affordability agenda",
+   "why": "Not tied to today's European news"
+  }
+ ],
+ "notes": "Yahoo Finance unreachable from the cloud run; markets table from DATA_OFFLINE markets_table.js --en. Local clone had diverged from origin; reset to origin/main (old state kept on branch backup-local-main-1128). Europe market story from Ad-hoc News (relays Reuters/MarketScreener); Stoxx 600 +1.08% confirmed by Capp Notes closing look and MarketScreener quote (643.85). AI item reused from en-asia (Reuters via Yahoo Finance). No European economic data of note on Friday."
+}
