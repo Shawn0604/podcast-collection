@@ -33,7 +33,7 @@
   最後一行：「完整報告在 research/shorts、growth、readers、learning；想照哪一條做，回到這個對話說」
 
 段落標題照上面寫（含圖示），段落之間空一行；專業、自然的繁體中文，不用口語標籤，句尾不加句號。
-這些檔（四份完整報告、labels.json、playbook-shorts.md、週報）一起 commit，先 git pull --rebase 再推 main。不寄信、不發文、不回覆留言、不動任何 secret。
+這些檔（四份完整報告、labels.json、playbook-shorts.md、data/learning/proposals.json、週報）一起 commit，先 git pull --rebase 再推 main。不寄信、不發文、不回覆留言、不動任何 secret。
 
 四、使用者回到這個對話時
 照各份檔案寫的做（「照第 N 條改」「照做」「合併」），改完再寫一則 notes/weekly/<日期>-<HHMM>.txt 說改了什麼，推上 main。

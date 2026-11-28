@@ -4,11 +4,12 @@
 //   📈 數據統計　🎬 短影音成效　🔎 研究分析　💬 讀者留言　🧪 學習進度　📅 最新週報（lib/bot_views.mjs）
 // 資料：Apps Script（和後台同一份）＋網站部署時整理的 /admin/data/bot.json（tool/admin_bundle.js：週報、研究、學習紀錄、規則；
 // /admin 在 Cloudflare Access 後面，這裡用 env.ASSETS 從網站裡面讀）。
+// 週報建議下面的「✅ 同意」「❌ 不要」（ap:／rj:＋建議編號）→ 觸發 .github/workflows/approve.yml（見 docs/learning.md〈一鍵同意〉）。
 // 只回 TELEGRAM_OWNER_CHAT（使用者本人）；別人私訊 bot 一律不理。驗證：setWebhook 時帶的 secret_token（lib/tg_secret.mjs）。
 // 設定（一次；改了選單也要再跑）：GitHub Actions → health → Run workflow `webhook`。設了 webhook 之後 getUpdates 不能用（chat-id 要先 unhook）。
 // Pages secrets：SEND_API_KEY、MAIL_DISPATCH_TOKEN、TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT
 import { load, statusText, statusButtons, dailyReport, reportButtons, tg } from '../health/tick.js';
-import { app, overviewData } from '../../lib/admin_data.mjs';
+import { app, gh, overviewData } from '../../lib/admin_data.mjs';
 import { tgSecret } from '../../lib/tg_secret.mjs';
 import * as V from '../../lib/bot_views.mjs';
 
@@ -86,6 +87,16 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const origin = new URL(request.url).origin;
   const what = V.route(msg ? msg.text : (cb && cb.data));
   const work = (async () => {
+    // 週報建議下面的「✅ 同意」「❌ 不要」：拿掉按鈕、觸發 approve.yml（tool/approve_rule.js 只改那一條，改好私訊結果）
+    if (what === 'decision' && cb) {
+      const d = V.decision(cb.data);
+      await api(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: d.decision === 'approve' ? '收到，約 1 分鐘改好' : '收到，維持現狀' });
+      await api(env, 'editMessageReplyMarkup', { chat_id: env.TELEGRAM_OWNER_CHAT, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [[{ text: d.decision === 'approve' ? '✅ 已按同意，處理中…' : '❌ 已按不要', callback_data: 'noop' }]] } });
+      const r = env.MAIL_DISPATCH_TOKEN ? await gh(env, '/actions/workflows/approve.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { id: d.id, decision: d.decision } }) }) : null;
+      if (!r || r.status !== 204) return tg(env, '⚠️ 沒送出去（GitHub ' + (r ? r.status : '沒有權杖') + '），規則沒有變；過幾分鐘再按一次');
+      return;
+    }
+    if (cb && cb.data === 'noop') return api(env, 'answerCallbackQuery', { callback_query_id: cb.id });
     if (cb) await api(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: '讀取中…' });
     else await api(env, 'sendChatAction', { chat_id: env.TELEGRAM_OWNER_CHAT, action: 'typing' });
     return reply(env, origin, what, what === 'status' && cb && cb.message && cb.message.message_id);

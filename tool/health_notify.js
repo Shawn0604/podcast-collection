@@ -106,6 +106,17 @@ async function main() {
     const parts = chunks(esc(fs.readFileSync(f, 'utf8').trim()), 3600);
     for (let i = 0; i < parts.length; i++) await send(head + (parts.length > 1 ? '（' + (i + 1) + '/' + parts.length + '）' : '') + '\n' + parts[i]);
     console.log('已私訊 ' + f);
+    // 週一週報：附上這週的建議（data/learning/proposals.json 裡同一天、還沒處理的），每條一則、帶「✅ 同意」「❌ 不要」
+    const m = f.match(/^notes\/weekly\/(\d{4}-\d{2}-\d{2})\.txt$/);
+    if (m && fs.existsSync('data/learning/proposals.json')) {
+      const V = await import('../lib/bot_views.mjs');
+      const ps = (JSON.parse(fs.readFileSync('data/learning/proposals.json', 'utf8')).proposals || []).filter(p => p.status === 'pending' && String(p.id).startsWith(m[1] + '-') && V.PROPOSAL_ID.test(p.id));
+      for (let i = 0; i < ps.length; i++) {
+        const r = await api('sendMessage', { chat_id: chat, text: V.proposalText(ps[i], ps.length > 1 ? i + 1 : 0), parse_mode: 'HTML', reply_markup: V.proposalButtons(ps[i]), disable_notification: quiet() });
+        if (!r.ok) throw new Error('Telegram：' + r.description);
+      }
+      if (ps.length) console.log('附上 ' + ps.length + ' 條建議');
+    }
   }
 }
 

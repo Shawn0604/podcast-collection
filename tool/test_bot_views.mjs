@@ -58,4 +58,15 @@ for (const re of [/第一階段：只量、不改/, /量到 109 則貼文；有�
 assert.ok(/週一週報・11\/27\n第一行/.test(strip(V.weekly(bot))));
 assert.ok(/還沒有週一週報/.test(V.weekly({})));
 assert.ok(V.help().split('\n').filter(l => /^\S+ \S+：/.test(l)).length >= 8);
+
+// 🗳 一鍵同意：按鈕資料只認得「ap:／rj:＋建議編號」，其他一律不是
+assert.deepStrictEqual(V.decision('ap:2026-12-07-1'), { id: '2026-12-07-1', decision: 'approve' });
+assert.deepStrictEqual(V.decision('rj:2026-12-07-2'), { id: '2026-12-07-2', decision: 'reject' });
+for (const bad of ['ap:../../x', 'ap:2026-12-07', 'xx:2026-12-07-1', 'ap:2026-12-07-1 rm', '', null]) assert.strictEqual(V.decision(bad), null, String(bad));
+assert.strictEqual(V.route('ap:2026-12-07-1'), 'decision');
+const prop = { id: '2026-12-07-1', rule: 'R2', title: '人名＋職稱：原話', from: '觀察中', to: '測試中', reason: '研究員兩週都看到 <b>', experiment: '單數日用新標題' };
+const pt = V.proposalText(prop, 1);
+assert.ok(/建議 1：R2 人名＋職稱：原話/.test(strip(pt)) && /觀察中 → 測試中/.test(strip(pt)) && /怎麼試：單數日用新標題/.test(pt) && /&lt;b&gt;/.test(pt), pt);
+assert.deepStrictEqual(V.proposalButtons(prop).inline_keyboard[0].map(b => b.callback_data), ['ap:2026-12-07-1', 'rj:2026-12-07-1']);
+assert.ok(V.proposalButtons(prop).inline_keyboard[0].every(b => Buffer.byteLength(b.callback_data) <= 64), 'Telegram callback_data 最多 64 bytes');
 console.log('all bot view tests passed');
