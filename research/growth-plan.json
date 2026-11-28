@@ -1,0 +1,4 @@
+{
+ "_說明": "成長計畫（使用者 2026-11-28）：週一週報的成長研究提出（routine/growth-prompt.txt），後台〈研究〉按「開始執行」（tool/plan_action.js）。每一項：id（G-日期-序號）、title、why（依據與數字）、action（要做什麼）、type（content＝寫稿規則／build＝網站程式／manual＝使用者要做的）、metric（看哪個數字）、baseline（現在多少）、target（目標）、impact、effort（高／中／低）、rule 或 rule_text 與 experiment（content）、task（build：給 Claude 的具體任務）、steps（manual：步驟）、status（proposed 提案／running 執行中／measuring 看效果／done 結束／dropped 不做）、created、started、check_on、result、outcome（worked 有效／no_effect 沒差／worse 變差）。見 docs/growth-system.md",
+ "items": []
+}

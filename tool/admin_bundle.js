@@ -10,7 +10,7 @@ const root = path.join(__dirname, '..');
 const readJson = f => { try { return JSON.parse(fs.readFileSync(path.join(root, f), 'utf8')); } catch (e) { return null; } };
 
 // 最新一份週一週報（notes/weekly/日期.txt；日期-時間.txt 是之後的補充，不算）切成四段
-const SECTIONS = { '🔎': 'research', '📈': 'growth', '💬': 'readers', '🧪': 'learning' };
+const SECTIONS = { '🔎': 'research', '📈': 'growth', '💬': 'readers', '🧪': 'learning' };  // 2026-11-28 起 📈 是成長研究（含原本的研究員），🔎 只在舊的週報
 function latestWeekly() {
   const dir = path.join(root, 'notes', 'weekly');
   const f = fs.existsSync(dir) ? fs.readdirSync(dir).filter(n => /^\d{4}-\d{2}-\d{2}\.txt$/.test(n)).sort().pop() : null;
@@ -60,6 +60,13 @@ function main() {
     playbook: playbook(),
     experiments: experiments(),
     proposals: ((readJson('data/learning/proposals.json') || {}).proposals || []).filter(p => p.status === 'pending'),  // 等使用者按同意／不要的
+    // 〈研究〉分頁（成長研究，2026-11-28）：計畫、成熟產品、這週的總結、觀察名單每個頻道的訂閱數與短片中位數
+    plan: ((readJson('research/growth-plan.json') || {}).items || []).slice(-40),
+    peers: readJson('research/peers.json') || { peers: [] },
+    growth: readJson('research/growth/summary.json'),
+    channels: shorts ? (shorts.channels || []).map(c => ({ name: c.name, handle: c.handle, lang: c.lang, kind: c.kind, subscribers: c.subscribers == null ? null : c.subscribers, median: c.median, count: c.count,
+      best: (c.shorts || []).slice().sort((a, b) => (b.ratio || 0) - (a.ratio || 0))[0] || null })).map(c => (c.best = c.best && { title: c.best.title, views: c.best.views, ratio: c.best.ratio, url: c.best.url }, c)) : [],
+    ours: shorts ? (shorts.ours || []) : [],
   };
   const dir = path.join(out, 'admin', 'data');
   fs.mkdirSync(dir, { recursive: true });

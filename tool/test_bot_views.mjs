@@ -59,9 +59,19 @@ const bot = {
   playbook: [{ id: 'R1', rule: '標題要有具名的公司或人', status: '採用' }, { id: 'R2', rule: '人名＋職稱：原話', status: '觀察中' }],
 };
 const rs = V.research(bot);
-assert.ok(/人名標題 &lt;b&gt;/.test(rs), '週報內容要跳脫');
+assert.ok(!/人名標題/.test(rs), '週報的舊研究段不再顯示（成長研究取代）');
 assert.ok(/Bloomberg Originals｜1,960,000（150.8 倍）/.test(strip(rs)), rs);
 assert.ok(/還沒有研究資料/.test(V.research({})));
+// 成長研究：數據總結、改善計畫（等你決定／執行中）、成熟產品
+bot.growth = { date: '2026-11-30', headline: '新訂閱 11 位', summary: ['FB 短影音佔 89%', '每 100 次造訪 1.6 位訂閱 <x>'], benchmark: ['Morning Brew：推薦計畫'] };
+bot.plan = [{ id: 'G-2026-11-30-1', title: '落地頁加訂閱', type: 'build', impact: '高', status: 'proposed' }, { id: 'G-2026-11-30-2', title: 'IG 加連結', type: 'manual', status: 'proposed' },
+  { id: 'G-2026-11-23-1', title: 'FB 留言放連結', type: 'build', status: 'measuring', check_on: '2026-12-07' }, { id: 'G-2026-11-16-1', title: '舊的', status: 'done' }];
+const gr = strip(V.research(bot));
+for (const re of [/成長研究/, /11\/30 週一更新/, /新訂閱 11 位/, /• 每 100 次造訪 1\.6 位訂閱 &lt;x&gt;/, /改善計畫　等你決定 2・執行中 1/, /• 落地頁加訂閱（網站・效果高）/, /• IG 加連結（你做）/,
+  /⏳ FB 留言放連結（12\/7 看結果）/, /按「開始執行」/, /Morning Brew：推薦計畫/, /Bloomberg Originals/]) assert.ok(re.test(gr), re + '\n' + gr);
+assert.ok(!/舊的/.test(gr));
+assert.strictEqual(V.route('🔎 成長研究'), 'research');
+delete bot.growth; delete bot.plan;
 const fb = { ratings: [{ date: '2026-11-27', v: 'up', text: '很清楚' }, { date: '2026-11-26', v: 'down', text: '' }, { date: '2026-11-10', v: 'up', text: '太舊' }], wishes: [{ date: '2026-11-25', text: '想看日圓' }] };
 const rd = strip(V.readers(fb, bot, today));
 for (const re of [/👍 1・👎 1/, /「很清楚」11\/27/, /想看日圓（11\/25）/, /4 則留言/]) assert.ok(re.test(rd), re + '\n' + rd);

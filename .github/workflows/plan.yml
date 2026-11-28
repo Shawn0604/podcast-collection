@@ -1,0 +1,84 @@
+# 成長計畫的「開始執行」「不做」「我做完了」（使用者 2026-11-28）。見 docs/growth-system.md。
+# 後台〈研究〉按了 → functions/admin/api 觸發這裡（MAIL_DISPATCH_TOKEN）→ tool/plan_action.js 更新 research/growth-plan.json，
+# 寫稿規則類寫進 routine/playbook-shorts.md（測試中）；網站程式類叫醒雲端的 Claude（值班助理 routine，mode＝growth-task）在分支做；
+# 你要做的類私訊步驟。推上 main，私訊結果。不寄信、不發文。
+# 需要 repo secrets：TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT、CLAUDE_ASSISTANT_TOKEN（叫醒 Claude）
+name: plan
+
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: '計畫編號（例如 G-2026-11-30-1，見 research/growth-plan.json）'
+        required: true
+      action:
+        description: 'start＝開始執行、drop＝不做、done＝我做完了'
+        type: choice
+        options: [start, drop, done]
+        default: start
+
+permissions:
+  contents: write
+
+concurrency:
+  group: plan
+  cancel-in-progress: false
+
+jobs:
+  act:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 更新計畫
+        id: act
+        env:
+          ID: ${{ inputs.id }}
+          ACTION: ${{ inputs.action }}
+        run: node tool/plan_action.js "$ID" "$ACTION"
+      - name: 推回 main
+        if: ${{ steps.act.outputs.changed == 'yes' }}
+        env:
+          ID: ${{ inputs.id }}
+          ACTION: ${{ inputs.action }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add research/growth-plan.json routine/playbook-shorts.md
+          git commit -q -m "成長計畫：$ID $ACTION（使用者在後台按的）"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+      # 網站或程式類：叫醒雲端的 Claude（值班助理 routine），任務在 payload（routine/growth-task-prompt.txt）
+      - name: 交給 Claude
+        id: fire
+        if: ${{ steps.act.outputs.fire == 'yes' }}
+        env:
+          CLAUDE_ASSISTANT_TOKEN: ${{ secrets.CLAUDE_ASSISTANT_TOKEN }}
+          ITEM: ${{ steps.act.outputs.item }}
+        run: |
+          node -e '
+            const item = JSON.parse(process.env.ITEM || "{}");
+            fetch("https://api.anthropic.com/v1/claude_code/routines/trig_01GEgQ6qALM1MsurYRZZUJKs/fire", { method: "POST",
+              headers: { Authorization: "Bearer " + process.env.CLAUDE_ASSISTANT_TOKEN, "anthropic-version": "2023-06-01", "anthropic-beta": "experimental-cc-routine-2026-04-01", "Content-Type": "application/json" },
+              body: JSON.stringify({ text: JSON.stringify({ mode: "growth-task", item }, null, 1) }) })
+              .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) { console.error("Claude " + r.status); process.exit(1); }
+                require("fs").appendFileSync(process.env.GITHUB_OUTPUT, "url=" + (j.claude_code_session_url || "") + "\n"); console.log(j.claude_code_session_url); });
+          '
+      - name: 私訊結果
+        if: ${{ always() }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
+          MSG: ${{ steps.act.outputs.msg || '⚠️ 更新計畫的時候出錯了，計畫沒有變；到 GitHub Actions 的 plan 看紀錄' }}
+          STEPS: ${{ steps.act.outputs.steps }}
+          URL: ${{ steps.fire.outputs.url }}
+          FIRE_FAILED: ${{ steps.fire.outcome == 'failure' && 'yes' || '' }}
+        run: |
+          node -e '
+            const e = process.env;
+            const text = e.MSG + (e.STEPS ? "\n\n步驟：\n" + e.STEPS : "") + (e.URL ? "\n\nClaude 的對話：" + e.URL : "") + (e.FIRE_FAILED ? "\n\n⚠️ 沒叫醒 Claude（權杖或額度），計畫已標成執行中；可以晚點在後台再試" : "");
+            fetch("https://api.telegram.org/bot" + e.TELEGRAM_BOT_TOKEN + "/sendMessage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: e.TELEGRAM_OWNER_CHAT, text, disable_web_page_preview: true }) })
+              .then(r => r.json()).then(j => { if (!j.ok) { console.error(j.description); process.exit(1); } });
+          '

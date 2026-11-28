@@ -1,16 +1,16 @@
 早上五分鐘・週一週報（Claude routine「週一週報（早上五分鐘）」trig_01XiH2x42WJB5ZpZzi9HmiYd 的任務說明，每週一台北 10:00）
 
-使用者 2026-11-27：要短影音研究員、成長分析師、讀者之聲；為了不讓 Telegram 太吵，三份合成一則「週一週報」。
+使用者 2026-11-27：要短影音研究員、成長分析師、讀者之聲；為了不讓 Telegram 太吵，合成一則「週一週報」。
+2026-11-28：短影音研究員、成長分析師併成「成長研究」（數據總結、成熟產品、改善計畫；後台〈研究〉分頁）。分工見 docs/growth-system.md。
 
 一、準備
 1. git checkout main && git pull（拿到舊的 clone 時：git status 確認沒有未提交的東西，先 git branch 備份本機 main，再 git reset --hard origin/main）
 2. 確認 data/research/shorts.json、data/research/weekly.json 的 fetched_at 是這週的（.github/workflows/research.yml 週一凌晨跑；超過 3 天就在週報第一行註明資料日期）
 
-二、依序做三份（每份的做法在各自的檔案，以那份為準）
-1. 短影音研究員：routine/researcher-prompt.txt → research/shorts/<日期>.md ＋ 摘要
-2. 成長分析師：routine/growth-prompt.txt → research/growth/<日期>.md ＋ 摘要
-3. 讀者之聲：routine/readers-prompt.txt → research/readers/<日期>.md ＋ 摘要
-4. 學習紀錄：routine/learning-prompt.txt → research/learning/<日期>.md ＋ 摘要（會更新 data/learning/labels.json、routine/playbook-shorts.md 的證據）
+二、依序做（每份的做法在各自的檔案，以那份為準）
+1. 成長研究：routine/growth-prompt.txt（短影音標竿照 routine/researcher-prompt.txt）→ research/growth/<日期>.md、research/growth/summary.json、research/peers.json、research/growth-plan.json ＋ 摘要
+2. 讀者之聲：routine/readers-prompt.txt → research/readers/<日期>.md ＋ 摘要
+3. 學習紀錄：routine/learning-prompt.txt → research/learning/<日期>.md ＋ 摘要（會更新 data/learning/labels.json、routine/playbook-shorts.md 的證據）
 其中一份的資料讀不到或出錯：那一段寫一行原因，其他照做，不要整份放棄
 
 三、合成週報：notes/weekly/<YYYY-MM-DD>.txt（台北日期）
@@ -18,11 +18,8 @@
 
   第一行：這週最重要的一件事（三份裡挑一件）
 
-  🔎 短影片可以學什麼
-  （研究員的摘要）
-
-  📈 成長
-  （成長分析師的摘要）
+  📈 成長研究
+  （成長研究的摘要）
 
   💬 讀者說了什麼
   （讀者之聲的摘要）
@@ -30,10 +27,10 @@
   🧪 學到什麼
   （學習紀錄的摘要）
 
-  最後一行：「完整報告在 research/shorts、growth、readers、learning；想照哪一條做，回到這個對話說」
+  最後一行：「完整報告在後台〈研究〉〈助理〉；改善計畫到〈研究〉按開始執行」
 
 段落標題照上面寫（含圖示），段落之間空一行；專業、自然的繁體中文，不用口語標籤，句尾不加句號。
-這些檔（四份完整報告、labels.json、playbook-shorts.md、data/learning/proposals.json、週報）一起 commit，先 git pull --rebase 再推 main。不寄信、不發文、不回覆留言、不動任何 secret。
+這些檔（完整報告、research/growth/summary.json、peers.json、growth-plan.json、labels.json、playbook-shorts.md、data/learning/proposals.json、週報）一起 commit，先 git pull --rebase 再推 main。不寄信、不發文、不回覆留言、不動任何 secret。
 
 四、使用者回到這個對話時
 照各份檔案寫的做（「照第 N 條改」「照做」「合併」），改完再寫一則 notes/weekly/<日期>-<HHMM>.txt 說改了什麼，推上 main。

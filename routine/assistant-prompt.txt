@@ -5,6 +5,8 @@
 這次的異常在 <routine-fire-payload> 裡（JSON）：problems 每一項有 item、label、date、state（fail＝失敗、partial＝部分成功）、summary、window（台北時間）、
 targets（沒完成的讀者或平台）、tried（助理已經自己試過什麼）、run（GitHub Actions 那一次的網址）、log（失敗那一次的最後幾十行紀錄）；runErrors 是今天寄信 Action 寫的錯誤。
 沒有 payload（例如使用者手動按「立即執行」）：寫一則 notes/assistant 回報說明「這次沒有收到異常資料」，然後結束。
+payload 的 mode 是 growth-task（使用者在後台〈研究〉對網站或程式類的成長計畫按了「開始執行」，.github/workflows/plan.yml 叫醒你）：
+不做下面的異常處理，改照 routine/growth-task-prompt.txt 做那一項。
 
 一、先準備
 1. git checkout main && git pull

@@ -175,6 +175,16 @@ async function dispatchRule(env, b) {
   return json({ ok: true, msg: decision === 'approve' ? '已送出，約 1 分鐘改好，Telegram 會通知結果' : '已記下，維持現狀' });
 }
 
+// 〈研究〉的「開始執行」「不做」「我做完了」：觸發 .github/workflows/plan.yml（tool/plan_action.js；程式類會叫醒雲端的 Claude，見 docs/growth-system.md）
+async function dispatchPlan(env, b) {
+  const id = String(b.id || ''), action = ['start', 'drop', 'done'].includes(b.action) ? b.action : '';
+  if (!/^G-\d{4}-\d{2}-\d{2}-\d{1,2}$/.test(id) || !action) return json({ ok: false, msg: '格式不對。' }, 400);
+  if (!env.MAIL_DISPATCH_TOKEN) return json({ ok: false, msg: '還沒設定 MAIL_DISPATCH_TOKEN。' }, 400);
+  const r = await gh(env, '/actions/workflows/plan.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { id, action } }) });
+  if (r.status !== 204) return json({ ok: false, msg: 'GitHub 拒絕了（' + r.status + '）。' }, 502);
+  return json({ ok: true, msg: action === 'start' ? '開始執行了，約 1 分鐘，Telegram 會通知下一步' : action === 'drop' ? '記下了，這一項不做' : '收到，開始看效果' });
+}
+
 const json = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
 export async function onRequest({ request, env, params }) {
@@ -207,7 +217,7 @@ export async function onRequest({ request, env, params }) {
     if (path === 'health') return json(await app(env, { api: 'healthState' }));  // 值班助理的記憶（〈助理〉分頁）；沒有讀者資料
     return json({ ok: false, msg: 'not found' }, 404);
   }
-  if (request.method === 'POST' && (path === 'action' || path === 'mail' || path === 'team' || path === 'reach' || path === 'rules')) {
+  if (request.method === 'POST' && (path === 'action' || path === 'mail' || path === 'team' || path === 'reach' || path === 'rules' || path === 'plan')) {
     // 自訂標頭：別的網站沒辦法替你送出（瀏覽器會先問，這裡不允許跨站）
     if (request.headers.get('X-Admin') !== '1') return json({ ok: false, msg: 'bad request' }, 400);
     let b = {};
@@ -222,6 +232,7 @@ export async function onRequest({ request, env, params }) {
     }
     if (path === 'reach') return full ? dispatchReach(env) : deny();
     if (path === 'rules') return can('rules') ? dispatchRule(env, b) : deny();
+    if (path === 'plan') return can('rules') ? dispatchPlan(env, b) : deny();
     if (path === 'mail') return can('mail:' + (b.mode === 'live' ? 'live' : b.mode === 'resend' ? 'resend' : 'test')) ? dispatchMail(env, who, b) : deny();
     if (!['link', 'stop', 'resume', 'delete'].includes(b.act)) return json({ ok: false, msg: '不認得的動作。' }, 400);
     if (!can('act:' + b.act)) return deny();

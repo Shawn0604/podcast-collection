@@ -1,0 +1,5 @@
+{
+ "_說明": "成熟的同類型產品（使用者 2026-11-28：流量高、追蹤數高、更重要的是產品方向差不多）。成長研究（routine/growth-prompt.txt）每月第一個週一整份重新查、其他週一補數字；每一個都要有網址和查到的日期，數字查不到就寫 null，不要估。YouTube 頻道的訂閱數另外每週自動抓（data/research/shorts.json 的 channels[].subscribers）。欄位：name、platform（newsletter／youtube／facebook／instagram／threads／podcast／site）、url、followers（訂閱或追蹤數）、followers_note（數字從哪裡來）、checked（查的日期）、direction（和我們像在哪裡）、why_it_works（為什麼成功）、learn（我們可以學的一件事）。見 docs/growth-system.md",
+ "updated": "",
+ "peers": []
+}

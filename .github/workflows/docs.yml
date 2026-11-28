@@ -47,6 +47,8 @@ jobs:
         run: node tool/test_bot_views.mjs
       - name: 一鍵同意測試
         run: node tool/test_approve.js
+      - name: 成長計畫開始執行測試
+        run: node tool/test_plan.js
       - name: Instagram 發文流程測試（假的接口）
         run: node tool/test_instagram.js
       - name: 文件對線上（唯讀）

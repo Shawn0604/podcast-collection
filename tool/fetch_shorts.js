@@ -24,6 +24,12 @@ function views(s) {
   return Math.round(n * ({ '萬': 1e4, '万': 1e4, '億': 1e8, '亿': 1e8, K: 1e3, M: 1e6, B: 1e9 }[u] || 1));
 }
 
+// 頻道的訂閱人數（頁首的「53.9萬位訂閱者」「1.2M subscribers」）；成長研究拿來比「追蹤數高」的同類型頻道
+function subscribers(html) {
+  const m = html.match(/"content":"([\d.,]+\s*(?:萬|万|億|亿|K|M|B)?)\s*(?:位訂閱者|位订阅者| subscribers)"/i);
+  return m ? views(m[1]) : null;
+}
+
 function parse(html) {
   const m = html.match(/var ytInitialData = (\{.*?\});<\/script>/s);
   if (!m) throw new Error('頁面裡沒有 ytInitialData（可能被擋，或不是這個 handle）');
@@ -62,11 +68,12 @@ async function main() {
   const result = { fetched_at: new Date().toISOString(), outlier_ratio: OUTLIER, channels: [], top: [], failed: [] };
   for (const ch of list) {
     try {
-      const vids = parse(await get('https://www.youtube.com/' + ch.handle + '/shorts')).filter(v => v.views != null);
+      const html = await get('https://www.youtube.com/' + ch.handle + '/shorts');
+      const vids = parse(html).filter(v => v.views != null);
       if (!vids.length) throw new Error('沒有 Shorts');
       const med = median(vids.map(v => v.views));
       const shorts = vids.map(v => Object.assign(v, { ratio: med ? Math.round(v.views / med * 10) / 10 : null }));
-      result.channels.push({ handle: ch.handle, name: ch.name, lang: ch.lang, kind: ch.kind, count: shorts.length, median: med, shorts });
+      result.channels.push({ handle: ch.handle, name: ch.name, lang: ch.lang, kind: ch.kind, subscribers: subscribers(html), count: shorts.length, median: med, shorts });
       console.log(ch.handle + '：' + shorts.length + ' 支，中位數 ' + med + '，特別成功的 ' + shorts.filter(v => v.ratio >= OUTLIER).length + ' 支');
     } catch (e) {
       result.failed.push({ handle: ch.handle, name: ch.name, error: e.message });
@@ -97,4 +104,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
-module.exports = { views, parse, median };
+module.exports = { views, parse, median, subscribers };

@@ -1,0 +1,23 @@
+早上五分鐘・執行成長計畫裡的網站或程式項目（雲端 Claude；由 routine/assistant-prompt.txt 在 payload 的 mode 是 growth-task 時叫用）
+
+使用者在後台〈研究〉按了「開始執行」，這一項是 build（網站或程式）。payload 的 item 是 research/growth-plan.json 的那一項（id、title、why、action、task、metric、baseline、target）。
+
+一、準備
+1. git checkout main && git pull（舊的 clone 照 routine/prompt.txt 第 0 節的做法）
+2. 讀 docs/quality.md 開頭的「不能退步」清單、docs/growth-system.md、和 task 會碰到的程式與文件
+
+二、做
+- 開分支 growth/<item.id>，只做 task 寫的事；做不到或不清楚就停下來，在回報說明卡在哪、需要使用者決定什麼
+- 不動任何 secret、不寄信、不發文、不改已經推過或寄過的期數、不 force push
+- 改到網站畫面：照 docs/quality.md 的規則檢查（能跑的就跑 node tool/check_layout.js --quick）；改到程式：跑相關測試（tool/test_*.js、node tool/check_docs.js）
+- 文件和程式一起改（docs/ 對應的章節、README），check_docs 要通過
+- 推上分支，不要合併到 main
+
+三、回報：notes/assistant/<YYYY-MM-DD>-<HHMM>.txt 推到 main（health.yml 會私訊使用者）
+- 第一行：「成長計畫 <item.id>：<title>」做好了／卡住了
+- 改了什麼（3–5 行，白話）、分支名稱、使用者可以怎麼確認（例如打開哪個網址看）
+- 最後一行：「回到這個對話說『合併』，我就合併上線」
+- 15 行以內，專業、自然的繁體中文，句尾不加句號
+
+四、使用者說「合併」
+合併分支到 main、跑相關檢查、推上；把 research/growth-plan.json 那一項的 status 改成 measuring、寫 done（今天）、check_on（今天＋14 天），一起推；再寫一則 notes/assistant 回報「已上線，<check_on> 看效果」。
