@@ -5,7 +5,8 @@
 //   ACTION=test      送一則測試私訊給 TELEGRAM_OWNER_CHAT
 //   ACTION=dry       請 https://fiveminute.today/health/tick 用現在的資料判斷一次（dry：不修、不私訊、不叫 Claude），印出結果。要 SEND_API_KEY
 //   ACTION=report    請 /health/tick 現在私訊一份昨天的日報。要 SEND_API_KEY
-//   ACTION=webhook   設定選單：setWebhook 到 functions/telegram/webhook.js（驗證碼由 SEND_API_KEY 算）、setMyCommands、送出固定的 8 個按鈕（lib/bot_views.mjs；改了選單要再跑）
+//   ACTION=webhook   設定選單：setWebhook 到 functions/telegram/webhook.js（驗證碼由 SEND_API_KEY 算）、送出 9 個按鈕（lib/bot_views.mjs；改了選單要再跑）；
+//                    不登記指令清單（左下「選單」鍵跳出的清單和按鈕重複、會擋畫面，使用者 2026-11-28），打 /status 這類指令照樣可以用
 //   ACTION=unhook    拿掉 webhook（chat-id 要用 getUpdates 時；之後再跑一次 webhook）
 //   ACTION=avatar AVATAR=a-check  把 assets/assistant-avatar/<AVATAR>.jpg 設成 bot 的頭像（setMyProfilePhoto；頻道自己的頭像不受影響）
 // 環境變數：TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT（chat-id 不需要）
@@ -53,8 +54,10 @@ async function main() {
     const w = await api('setWebhook', { url: 'https://fiveminute.today/telegram/webhook', secret_token: await tgSecret(env.SEND_API_KEY), allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
     if (!w.ok) throw new Error('setWebhook：' + w.description);
     const V = await import('../lib/bot_views.mjs');  // 選單、指令只在 lib/bot_views.mjs 定義
-    const c = await api('setMyCommands', { commands: V.COMMANDS, scope: { type: 'chat', chat_id: chat } });
-    if (!c.ok) throw new Error('setMyCommands：' + c.description);
+    // 拿掉指令清單和左下的「選單」鍵（和下面的按鈕重複）
+    const c = await api('deleteMyCommands', { scope: { type: 'chat', chat_id: chat } });
+    if (!c.ok) throw new Error('deleteMyCommands：' + c.description);
+    await api('setChatMenuButton', { chat_id: chat, menu_button: { type: 'default' } });
     const m = await api('sendMessage', { chat_id: chat, text: V.help(), parse_mode: 'HTML', reply_markup: V.KEYBOARD });
     if (!m.ok) throw new Error('sendMessage：' + m.description);
     console.log('webhook、指令、按鈕都設好了');

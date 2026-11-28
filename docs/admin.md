@@ -339,7 +339,7 @@ Apps Script healthTick（每小時，準時）
 
 **私訊**：台北晚上 11 點到早上 7 點一律靜音（照送、不響）。連續 3 次讀不到後台資料會私訊。
 
-**選單**（使用者 2026-11-28：選單太少，至少要有數據統計、研究分析，參考成熟產品；同一天：兩欄四列會擋到訊息 → 改成三欄三列、短名稱、可以收起來）：和 bot 的私訊下方 9 個按鈕（按輸入框旁的鍵盤圖示收起來），也可以按「選單」或打指令。參考 Shopify、Stripe、Google Analytics 手機 App：每頁只放幾個關鍵數字，都是「最近 7 天，和前 7 天比」，細節連到後台。內容在 [lib/bot_views.mjs](../lib/bot_views.mjs)，資料來自 Apps Script（和後台同一份）與部署時整理的 `/admin/data/bot.json`（[tool/admin_bundle.js](../tool/admin_bundle.js)）。
+**選單**（使用者 2026-11-28：選單太少，至少要有數據統計、研究分析，參考成熟產品；同一天：兩欄四列會擋到訊息 → 改成三欄三列、短名稱、可以收起來）：和 bot 的私訊下方 9 個按鈕（按輸入框旁的鍵盤圖示收起來），也可以直接打指令。不登記 Telegram 的指令清單：登記了左下會多一個「選單」鍵，跳出來的清單和按鈕重複、會擋住畫面（使用者 2026-11-28）。參考 Shopify、Stripe、Google Analytics 手機 App：每頁只放幾個關鍵數字，都是「最近 7 天，和前 7 天比」，細節連到後台。內容在 [lib/bot_views.mjs](../lib/bot_views.mjs)，資料來自 Apps Script（和後台同一份）與部署時整理的 `/admin/data/bot.json`（[tool/admin_bundle.js](../tool/admin_bundle.js)）。
 
 | 按鈕 | 指令 | 內容 |
 |---|---|---|
