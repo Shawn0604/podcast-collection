@@ -6,11 +6,15 @@ const today = '2026-11-28';
 
 // 按鈕文字、指令 → 頁面
 for (const [t, want] of [['📊 助理狀況', 'status'], ['/status', 'status'], ['/start', 'status'], ['📋 昨天日報', 'report'], ['📈 數據統計', 'stats'], ['/stats', 'stats'],
-  ['🎬 短影音成效', 'shorts'], ['🔎 研究分析', 'research'], ['💬 讀者留言', 'readers'], ['🧪 學習進度', 'learning'], ['📅 最新週報', 'weekly'], ['/help', 'help'], ['你好', 'help'], ['status', 'status']])
+  ['🎬 短影音成效', 'shorts'], ['🔎 研究分析', 'research'], ['💬 讀者留言', 'readers'], ['🧪 學習進度', 'learning'], ['📅 最新週報', 'weekly'], ['/help', 'help'], ['你好', 'help'], ['status', 'status'], ['📊 狀況', 'status'], ['🎬 短影音', 'shorts'], ['❓ 說明', 'help']])
   assert.strictEqual(V.route(t), want, t);
 // 每一個按鈕都有對應的頁面、每一頁都有指令
 const pages = V.KEYBOARD.keyboard.flat().map(b => V.route(b.text));
-assert.deepStrictEqual(pages, ['status', 'report', 'stats', 'shorts', 'research', 'readers', 'learning', 'weekly']);
+assert.deepStrictEqual(pages, ['status', 'report', 'stats', 'shorts', 'research', 'readers', 'learning', 'weekly', 'help']);
+// 三欄三列、短名稱、可以收起來（使用者 2026-11-28：兩欄四列會擋到訊息）
+assert.deepStrictEqual(V.KEYBOARD.keyboard.map(r => r.length), [3, 3, 3]);
+assert.ok(V.KEYBOARD.keyboard.flat().every(b => [...b.text].length <= 6), '按鈕名稱要短');
+assert.strictEqual(V.KEYBOARD.is_persistent, false);
 assert.deepStrictEqual(V.COMMANDS.map(c => V.route('/' + c.command)), ['status', 'report', 'stats', 'shorts', 'research', 'readers', 'learning', 'weekly', 'help']);
 
 // 📈 數據統計：最近 7 天和前 7 天
