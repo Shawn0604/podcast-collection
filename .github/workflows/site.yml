@@ -17,6 +17,11 @@ on:
       - issues/*/short.json
       - issues/*/en/short.json
       - tool/build_site.js
+      - tool/admin_bundle.js
+      - notes/weekly/**
+      - data/research/**
+      - data/learning/**
+      - routine/playbook-shorts.md
       - tool/seo_pages.js
       - tool/short_pages.js
       - tool/social_card.js
@@ -67,6 +72,8 @@ jobs:
           # 社群圖卡（Facebook、Threads 貼文用的 /issues/日期/social.png 與直式 social-story.png），最近 3 期。做不成那一期就發純文字貼文
           node tool/social_card.js _site || echo "社群圖卡沒做成"
           TG_CHANNEL="$TG_CHANNEL" node tool/build_site.js _site
+          # 值班助理 bot 選單的資料（/admin/data/bot.json，在 Access 後面；functions/telegram/webhook.js 讀）
+          node tool/admin_bundle.js _site || echo "bot.json 沒做成"
           # LINE 官方帳號的 ID（@xxx），訂閱頁的「用 LINE 綁定」按鈕要用。沒設 LINE secret 就不做，網頁也不顯示 LINE 選項
           if [ -n "$LINE_TOKEN" ]; then
             curl -sf -H "Authorization: Bearer $LINE_TOKEN" https://api.line.me/v2/bot/info | jq '{basicId, displayName}' > _site/line.json || rm -f _site/line.json

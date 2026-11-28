@@ -534,7 +534,7 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 
 | 方法 | 內文 | 回應 |
 |---|---|---|
-| `POST` | Telegram 的 Update（`message`、`callback_query`），標頭 `X-Telegram-Bot-Api-Secret-Token`＝`lib/tg_secret.mjs` 由 `SEND_API_KEY` 算出的值 | `200 ok`（先回、背景處理）；驗證碼不對 `403`；沒設定 `500`。只回覆 `TELEGRAM_OWNER_CHAT`：「📊 助理狀況」／`/status`／「🔄 重新整理」→ 現在的狀況；「📋 昨天日報」／`/report` → 昨天的日報；其他 → 說明 |
+| `POST` | Telegram 的 Update（`message`、`callback_query`），標頭 `X-Telegram-Bot-Api-Secret-Token`＝`lib/tg_secret.mjs` 由 `SEND_API_KEY` 算出的值 | `200 ok`（先回、背景處理）；驗證碼不對 `403`；沒設定 `500`。只回覆 `TELEGRAM_OWNER_CHAT`：8 個選單按鈕或指令（`/status`、`/report`、`/stats`、`/shorts`、`/research`、`/readers`、`/learning`、`/weekly`、`/help`，見 [lib/bot_views.mjs](../lib/bot_views.mjs)）；「🔄 重新整理」改寫原來那則狀況；其他 → 說明 |
 | `GET` | 無 | `200`，一行字（確認端點存在） |
 
 ### `/u`（一鍵退訂）

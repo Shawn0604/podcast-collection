@@ -1,43 +1,77 @@
-// 值班助理的 Telegram 按鈕：https://fiveminute.today/telegram/webhook（Cloudflare Pages Function；使用者 2026-11-28）
-// 使用者在和 bot 的私訊按「📊 助理狀況」（聊天室下方固定的按鈕）、輸入 /status，或按訊息下的「🔄 重新整理」→ 回覆現在的狀況：
-// 今天每一項的狀態（和後台同一套規則）、有問題的、下一步、值班助理最後一次檢查的時間、今天做了什麼、下一份週報。
-// 「📋 昨天日報」／ /report → 昨天的日報。其他訊息 → 說明有哪些按鈕。
-// 只回 TELEGRAM_OWNER_CHAT（使用者本人）；別人私訊 bot 一律不理。
-// 驗證：setWebhook 時帶的 secret_token（lib/tg_secret.mjs，由 SEND_API_KEY 算出），對不上回 403。
-// 設定（一次）：GitHub Actions → health → Run workflow `webhook`（tool/health_notify.js 會 setWebhook、setMyCommands、送出按鈕）。
-// 注意：設了 webhook 之後 getUpdates 不能用（health.yml 的 chat-id 要先刪 webhook，見 docs/admin.md〈值班助理〉）。
+// 值班助理的 Telegram 選單：https://fiveminute.today/telegram/webhook（Cloudflare Pages Function；使用者 2026-11-28）
+// 和 bot 的私訊下方固定 8 個按鈕（lib/bot_views.mjs 的 KEYBOARD），也可以打指令（/status、/stats…）：
+//   📊 助理狀況（tick.js statusText）　📋 昨天日報（tick.js dailyReport）
+//   📈 數據統計　🎬 短影音成效　🔎 研究分析　💬 讀者留言　🧪 學習進度　📅 最新週報（lib/bot_views.mjs）
+// 資料：Apps Script（和後台同一份）＋網站部署時整理的 /admin/data/bot.json（tool/admin_bundle.js：週報、研究、學習紀錄、規則；
+// /admin 在 Cloudflare Access 後面，這裡用 env.ASSETS 從網站裡面讀）。
+// 只回 TELEGRAM_OWNER_CHAT（使用者本人）；別人私訊 bot 一律不理。驗證：setWebhook 時帶的 secret_token（lib/tg_secret.mjs）。
+// 設定（一次；改了選單也要再跑）：GitHub Actions → health → Run workflow `webhook`。設了 webhook 之後 getUpdates 不能用（chat-id 要先 unhook）。
 // Pages secrets：SEND_API_KEY、MAIL_DISPATCH_TOKEN、TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT
 import { load, statusText, statusButtons, dailyReport, reportButtons, tg } from '../health/tick.js';
-import { app } from '../../lib/admin_data.mjs';
+import { app, overviewData } from '../../lib/admin_data.mjs';
 import { tgSecret } from '../../lib/tg_secret.mjs';
+import * as V from '../../lib/bot_views.mjs';
 
-export const KEYBOARD = { keyboard: [[{ text: '📊 助理狀況' }, { text: '📋 昨天日報' }]], resize_keyboard: true, is_persistent: true };
+export const KEYBOARD = V.KEYBOARD;
 const H = 3600e3;
+const ADMIN = 'https://fiveminute.today/admin/';
+const taipeiToday = () => new Date(Date.now() + 8 * H).toISOString().slice(0, 10);
 const prevDay = d => new Date(Date.parse(d + 'T12:00:00Z') - 24 * H).toISOString().slice(0, 10);
 const api = (env, method, body) => fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/' + method, {
   method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
 }).then(r => r.json()).catch(() => ({}));
+const adminLink = { inline_keyboard: [[{ text: '📊 打開後台', url: ADMIN }]] };
 
 // 值班助理的記憶（Apps Script 指令碼屬性 health_state：最後一次檢查、今天處理過的）
 const memory = env => app(env, { api: 'healthState' }).then(r => (r && r.ok && r.state) || {}).catch(() => ({}));
+// 網站部署時整理的資料（週報、研究、學習紀錄、規則）
+async function botData(env, origin) {
+  try {
+    const r = env.ASSETS ? await env.ASSETS.fetch(new Request(origin + '/admin/data/bot.json')) : null;
+    return r && r.ok ? await r.json() : {};
+  } catch (e) { return {}; }
+}
+// 長的（週報全文）在空行處切成幾則
+const chunks = (s, n) => { const out = []; let cur = ''; for (const p of s.split(/\n\n/)) { const add = (cur ? '\n\n' : '') + p; if ((cur + add).length > n && cur) { out.push(cur); cur = p; } else cur += add; } if (cur) out.push(cur); return out; };
 
 async function reply(env, origin, what, edit) {
   try {
-    const c = await load(env, origin);
-    if (what === 'report') {
-      const date = prevDay(c.OV.today);
-      const reach = await app(env, { api: 'adminReach' }).catch(() => null);
-      return tg(env, dailyReport(c, date, Date.now(), await memory(env), reach), false, reportButtons(date));
+    if (what === 'status' || what === 'report') {
+      const c = await load(env, origin);
+      if (what === 'report') {
+        const date = prevDay(c.OV.today);
+        const reach = await app(env, { api: 'adminReach' }).catch(() => null);
+        return tg(env, dailyReport(c, date, Date.now(), await memory(env), reach), false, reportButtons(date));
+      }
+      const text = statusText(c, Date.now(), await memory(env));
+      // 按「🔄 重新整理」：改寫原來那則，不另外再發一則
+      if (edit) {
+        const r = await api(env, 'editMessageText', { chat_id: env.TELEGRAM_OWNER_CHAT, message_id: edit, text, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: statusButtons(c.OV.today) });
+        if (r.ok || /not modified/.test(r.description || '')) return;
+      }
+      return tg(env, text, false, statusButtons(c.OV.today));
     }
-    const text = statusText(c, Date.now(), await memory(env));
-    // 按「🔄 重新整理」：改寫原來那則，不另外再發一則
-    if (edit) {
-      const r = await api(env, 'editMessageText', { chat_id: env.TELEGRAM_OWNER_CHAT, message_id: edit, text, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: statusButtons(c.OV.today) });
-      if (r.ok || /not modified/.test(r.description || '')) return;
+    const today = taipeiToday();
+    if (what === 'stats') {
+      const [{ o }, reach] = await Promise.all([overviewData(env, origin), app(env, { api: 'adminReach' }).catch(() => null)]);
+      if (!o || !o.ok) throw new Error('Apps Script 沒回應');
+      return tg(env, V.stats(o, reach, o.today || today), false, adminLink);
     }
-    return tg(env, text, false, statusButtons(c.OV.today));
+    if (what === 'shorts') {
+      const [reach, bot] = await Promise.all([app(env, { api: 'adminReach' }).catch(() => null), botData(env, origin)]);
+      return tg(env, V.shorts(reach, bot, today), false, adminLink);
+    }
+    if (what === 'readers') {
+      const [fb, bot] = await Promise.all([app(env, { api: 'adminFeedback' }).catch(() => null), botData(env, origin)]);
+      return tg(env, V.readers(fb, bot, today), false, adminLink);
+    }
+    const bot = await botData(env, origin);
+    if (what === 'research') return tg(env, V.research(bot));
+    if (what === 'learning') return tg(env, V.learning(bot));
+    if (what === 'weekly') { for (const part of chunks(V.weekly(bot), 3600)) await tg(env, part); return; }
+    return api(env, 'sendMessage', { chat_id: env.TELEGRAM_OWNER_CHAT, text: V.help(), parse_mode: 'HTML', reply_markup: V.KEYBOARD });
   } catch (e) {
-    return tg(env, '⚠️ 現在讀不到後台資料：' + String(e.message || e).replace(/[<>&]/g, '') + '\n過幾分鐘再按一次；一直不行就到後台看 https://fiveminute.today/admin/');
+    return tg(env, '⚠️ 現在讀不到資料：' + V.esc(e.message || e) + '\n過幾分鐘再按一次；一直不行就到後台看 ' + ADMIN);
   }
 }
 
@@ -50,12 +84,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const chat = String((msg && msg.chat && msg.chat.id) || (cb && cb.message && cb.message.chat && cb.message.chat.id) || '');
   if (chat !== String(env.TELEGRAM_OWNER_CHAT)) return new Response('ok');  // 只理使用者本人
   const origin = new URL(request.url).origin;
-  const text = msg ? String(msg.text || '').trim() : String((cb && cb.data) || '');
+  const what = V.route(msg ? msg.text : (cb && cb.data));
   const work = (async () => {
-    if (cb) await api(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: cb.data === 'report' ? '讀昨天的日報…' : '更新中…' });
-    if (/助理狀況|^\/status\b|^status$|^\/start\b/.test(text)) return reply(env, origin, 'status', cb && cb.message && cb.message.message_id);
-    if (/日報|^\/report\b|^report$/.test(text)) return reply(env, origin, 'report');
-    return api(env, 'sendMessage', { chat_id: env.TELEGRAM_OWNER_CHAT, text: '按下面的「📊 助理狀況」看現在的情況，「📋 昨天日報」看昨天的總結。\n有異常時我會主動通知你；要討論修法，請到通知裡的 Claude 對話連結。', reply_markup: KEYBOARD });
+    if (cb) await api(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: '讀取中…' });
+    else await api(env, 'sendChatAction', { chat_id: env.TELEGRAM_OWNER_CHAT, action: 'typing' });
+    return reply(env, origin, what, what === 'status' && cb && cb.message && cb.message.message_id);
   })();
   // 先回 200 給 Telegram（不然它會重送），工作在背景做完
   if (waitUntil) waitUntil(work); else await work;

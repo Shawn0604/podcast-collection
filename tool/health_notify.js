@@ -5,7 +5,7 @@
 //   ACTION=test      送一則測試私訊給 TELEGRAM_OWNER_CHAT
 //   ACTION=dry       請 https://fiveminute.today/health/tick 用現在的資料判斷一次（dry：不修、不私訊、不叫 Claude），印出結果。要 SEND_API_KEY
 //   ACTION=report    請 /health/tick 現在私訊一份昨天的日報。要 SEND_API_KEY
-//   ACTION=webhook   設定「📊 助理狀況」按鈕：setWebhook 到 functions/telegram/webhook.js（驗證碼由 SEND_API_KEY 算）、setMyCommands、送出固定按鈕
+//   ACTION=webhook   設定選單：setWebhook 到 functions/telegram/webhook.js（驗證碼由 SEND_API_KEY 算）、setMyCommands、送出固定的 8 個按鈕（lib/bot_views.mjs；改了選單要再跑）
 //   ACTION=unhook    拿掉 webhook（chat-id 要用 getUpdates 時；之後再跑一次 webhook）
 //   ACTION=avatar AVATAR=a-check  把 assets/assistant-avatar/<AVATAR>.jpg 設成 bot 的頭像（setMyProfilePhoto；頻道自己的頭像不受影響）
 // 環境變數：TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT（chat-id 不需要）
@@ -52,15 +52,16 @@ async function main() {
     if (!env.SEND_API_KEY) throw new Error('沒有 SEND_API_KEY');
     const w = await api('setWebhook', { url: 'https://fiveminute.today/telegram/webhook', secret_token: await tgSecret(env.SEND_API_KEY), allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
     if (!w.ok) throw new Error('setWebhook：' + w.description);
-    const c = await api('setMyCommands', { commands: [{ command: 'status', description: '助理現在的狀況' }, { command: 'report', description: '昨天的日報' }], scope: { type: 'chat', chat_id: chat } });
+    const V = await import('../lib/bot_views.mjs');  // 選單、指令只在 lib/bot_views.mjs 定義
+    const c = await api('setMyCommands', { commands: V.COMMANDS, scope: { type: 'chat', chat_id: chat } });
     if (!c.ok) throw new Error('setMyCommands：' + c.description);
-    const m = await api('sendMessage', { chat_id: chat, text: '📊 下面多了兩個按鈕：「助理狀況」隨時看現在的情況，「昨天日報」看昨天的總結', reply_markup: { keyboard: [[{ text: '📊 助理狀況' }, { text: '📋 昨天日報' }]], resize_keyboard: true, is_persistent: true } });
+    const m = await api('sendMessage', { chat_id: chat, text: V.help(), parse_mode: 'HTML', reply_markup: V.KEYBOARD });
     if (!m.ok) throw new Error('sendMessage：' + m.description);
     console.log('webhook、指令、按鈕都設好了');
-    // 自我測試：假裝使用者按了「📊 助理狀況」，網站應該回 200，使用者會收到一則狀況；再看 Telegram 有沒有記到錯誤
+    // 自我測試：假裝使用者按了「📈 數據統計」，網站應該回 200，使用者會收到一則數據統計；再看 Telegram 有沒有記到錯誤
     const t = await fetch('https://fiveminute.today/telegram/webhook', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': await tgSecret(env.SEND_API_KEY) },
-      body: JSON.stringify({ update_id: 0, message: { message_id: 0, chat: { id: Number(chat), type: 'private' }, text: '📊 助理狀況' } }) });
-    console.log('自我測試：網站回 ' + t.status + (t.status === 200 ? '（使用者會收到一則助理狀況）' : ''));
+      body: JSON.stringify({ update_id: 0, message: { message_id: 0, chat: { id: Number(chat), type: 'private' }, text: '📈 數據統計' } }) });
+    console.log('自我測試：網站回 ' + t.status + (t.status === 200 ? '（使用者會收到一則數據統計）' : ''));
     const info = await api('getWebhookInfo', {});
     console.log('webhook：' + (info.result && info.result.url) + (info.result && info.result.last_error_message ? '；Telegram 記到的錯誤：' + info.result.last_error_message : '；沒有錯誤'));
     if (t.status !== 200) throw new Error('自我測試失敗：' + t.status);
