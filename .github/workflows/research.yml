@@ -33,6 +33,8 @@ jobs:
           SEND_API_KEY: ${{ secrets.SEND_API_KEY }}
         run: node tool/fetch_shorts.js
       - name: 整理訂閱、曝光、讀者意見
+        id: weekly
+        continue-on-error: true   # Apps Script 卡住時，YouTube 的數字照樣推回；週報會看到 weekly.json 的日期是舊的
         env:
           SEND_API_KEY: ${{ secrets.SEND_API_KEY }}
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
@@ -47,3 +49,6 @@ jobs:
           if git diff --cached --quiet; then echo "沒有變化"; exit 0; fi
           git commit -m "research shorts $(TZ=Asia/Taipei date +%F)"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+      - name: 整理後台數字失敗就標成失敗（YouTube 的數字已經推回）
+        if: steps.weekly.outcome == 'failure'
+        run: echo "::error::weekly_data.js 失敗，data/research/weekly.json 沒有更新"; exit 1

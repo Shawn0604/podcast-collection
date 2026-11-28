@@ -41,7 +41,11 @@ async function comments(platform, id, tokens) {
 async function main() {
   if (!process.env.SEND_API_KEY) throw new Error('沒有 SEND_API_KEY');
   const { app } = await import('../lib/admin_data.mjs');
-  const [o, reach, fb] = await Promise.all([app(process.env, { api: 'adminOverview' }), app(process.env, { api: 'adminReach' }), app(process.env, { api: 'adminFeedback' })]);
+  // Apps Script 偶爾卡住不回（2026-11-28 等了 5 分鐘才斷）：每次最多等 90 秒，最多試 3 次
+  const call = async api => { for (let i = 1; ; i++) {
+    try { return await Promise.race([app(process.env, { api }), new Promise((_, no) => setTimeout(() => no(new Error(api + ' 90 秒沒回應')), 90000))]); }
+    catch (e) { if (i >= 3) throw e; console.log(api + ' 第 ' + i + ' 次失敗：' + e.message + '，10 秒後再試'); await new Promise(ok => setTimeout(ok, 10000)); } } };
+  const [o, reach, fb] = await Promise.all([call('adminOverview'), call('adminReach'), call('adminFeedback')]);
   if (!o.ok) throw new Error('adminOverview：' + (o.error || o.msg));
   const d14 = daysAgo(14), d30 = daysAgo(30);
   const posts = (reach.posts || []).filter(p => p.date >= d14);
@@ -90,4 +94,4 @@ async function main() {
   fs.writeFileSync(path.join(dir, 'weekly.json'), JSON.stringify(out, null, 1));
 }
 
-main().catch(e => { console.error(e.message); process.exit(1); });
+main().then(() => process.exit(0), e => { console.error(e.message); process.exit(1); });  // 結束時不等卡住的連線
