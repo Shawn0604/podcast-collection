@@ -1,0 +1,54 @@
+# 成長計畫的網站改動先給使用者看（2026-11-28）：雲端的 Claude 推到 growth/<計畫編號> 分支時，部署一份預覽站，私訊網址。
+# 網址固定是 https://growth-<編號小寫>.fiveminute.pages.dev/（Cloudflare Pages 的分支預覽；搜尋引擎不收錄）。正式站 fiveminute.today 不受影響。
+# 預覽站沒有後台（不放 site/admin）、沒有金鑰（預覽環境不設），訂閱表單、LINE、Telegram 在預覽站不會真的送出。見 docs/growth-system.md。
+# 需要 repo secrets：CLOUDFLARE_API_TOKEN、CLOUDFLARE_ACCOUNT_ID（同 site.yml）、TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT
+name: preview
+
+on:
+  push:
+    branches: ['growth/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 做網站（不含後台）
+        env:
+          TG_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
+        run: |
+          mkdir -p _site
+          rsync -a --exclude 'README.md' --exclude 'admin' site/ _site/
+          TG_CHANNEL="$TG_CHANNEL" node tool/build_site.js _site
+      - name: 部署預覽
+        id: deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy _site --project-name=fiveminute --branch=${{ github.ref_name }} --commit-dirty=true
+      - name: 私訊預覽網址
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
+          BRANCH: ${{ github.ref_name }}
+          OUT: ${{ steps.deploy.outputs.command-output }}
+        run: |
+          node -e '
+            const e = process.env, id = e.BRANCH.replace(/^growth\//, "");
+            const alias = "https://" + e.BRANCH.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 28).replace(/-+$/, "") + ".fiveminute.pages.dev/";
+            const text = "🔍 成長計畫 " + id + " 的預覽好了\n" + alias + "\n\n只有這個分支的改動，正式站沒變；預覽站的訂閱表單不會真的送出\n看起來可以，就回到 Claude 的對話說「合併」";
+            fetch("https://api.telegram.org/bot" + e.TELEGRAM_BOT_TOKEN + "/sendMessage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: e.TELEGRAM_OWNER_CHAT, text }) })
+              .then(r => r.json()).then(j => { if (!j.ok) { console.error(j.description); process.exit(1); } console.log(alias); });
+          '

@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # 推完觸發 site.yml
 
 concurrency:
   group: research
@@ -49,6 +50,11 @@ jobs:
           if git diff --cached --quiet; then echo "沒有變化"; exit 0; fi
           git commit -m "research shorts $(TZ=Asia/Taipei date +%F)"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+      - name: 重新部署網站（GITHUB_TOKEN 推的不會自動觸發 site.yml；後台的資料要部署才會更新）
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run site.yml --ref main -R "$GITHUB_REPOSITORY"
       - name: 整理後台數字失敗就標成失敗（YouTube 的數字已經推回）
         if: steps.weekly.outcome == 'failure'
         run: echo "::error::weekly_data.js 失敗，data/research/weekly.json 沒有更新"; exit 1

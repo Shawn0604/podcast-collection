@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # 推完觸發 site.yml
 
 concurrency:
   group: plan
@@ -50,6 +51,11 @@ jobs:
           git add research/growth-plan.json routine/playbook-shorts.md
           git commit -q -m "成長計畫：$ID $ACTION（使用者在後台按的）"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+      - name: 重新部署網站（GITHUB_TOKEN 推的不會自動觸發 site.yml；後台的資料要部署才會更新）
+        if: ${{ steps.act.outputs.changed == 'yes' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run site.yml --ref main -R "$GITHUB_REPOSITORY"
       # 網站或程式類：叫醒雲端的 Claude（值班助理 routine），任務在 payload（routine/growth-task-prompt.txt）
       - name: 交給 Claude
         id: fire

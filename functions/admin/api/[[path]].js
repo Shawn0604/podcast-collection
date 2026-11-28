@@ -172,7 +172,7 @@ async function dispatchRule(env, b) {
   if (!env.MAIL_DISPATCH_TOKEN) return json({ ok: false, msg: '還沒設定 MAIL_DISPATCH_TOKEN。' }, 400);
   const r = await gh(env, '/actions/workflows/approve.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { id, decision } }) });
   if (r.status !== 204) return json({ ok: false, msg: 'GitHub 拒絕了（' + r.status + '）。' }, 502);
-  return json({ ok: true, msg: decision === 'approve' ? '已送出，約 1 分鐘改好，Telegram 會通知結果' : '已記下，維持現狀' });
+  return json({ ok: true, msg: decision === 'approve' ? '已送出，約 3 分鐘改好，Telegram 會通知結果' : '已記下，維持現狀' });
 }
 
 // 〈研究〉的「開始執行」「不做」「我做完了」：觸發 .github/workflows/plan.yml（tool/plan_action.js；程式類會叫醒雲端的 Claude，見 docs/growth-system.md）
@@ -182,7 +182,7 @@ async function dispatchPlan(env, b) {
   if (!env.MAIL_DISPATCH_TOKEN) return json({ ok: false, msg: '還沒設定 MAIL_DISPATCH_TOKEN。' }, 400);
   const r = await gh(env, '/actions/workflows/plan.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { id, action } }) });
   if (r.status !== 204) return json({ ok: false, msg: 'GitHub 拒絕了（' + r.status + '）。' }, 502);
-  return json({ ok: true, msg: action === 'start' ? '開始執行了，約 1 分鐘，Telegram 會通知下一步' : action === 'drop' ? '記下了，這一項不做' : '收到，開始看效果' });
+  return json({ ok: true, msg: action === 'start' ? '開始執行了，約 3 分鐘這一頁會更新，Telegram 會通知下一步' : action === 'drop' ? '記下了，這一項不做' : '收到，開始看效果' });
 }
 
 const json = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
