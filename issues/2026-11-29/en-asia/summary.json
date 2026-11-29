@@ -1,0 +1,43 @@
+{
+ "date": "2026-11-29",
+ "subject": "📬 Week in review | Nvidia gets Huang back, Taiwan up 9%",
+ "headline": "Nvidia brought back Jensen Huang, and Taiwan stocks ended the week up 9%",
+ "takeaways": [
+  "Nvidia brought back Jensen Huang, and the stock jumped 31%. AI's biggest worry eased, but the probe continues.",
+  "Taiwan stocks rose 9% this week. Foreign funds sold for 10 straight days, so swings may stay big.",
+  "Hot US inflation makes a December Fed hike likely. That could keep the dollar strong and loan rates high."
+ ],
+ "takeaway_events": [
+  "Nvidia reinstates Jensen Huang",
+  "Taiwan weekly move",
+  "US October PCE"
+ ],
+ "items": 5,
+ "dropped": [
+  {
+   "title": "Tokyo prices heat up",
+   "why": "Cut for length; already covered Nov 27"
+  },
+  {
+   "title": "Nvidia pauses Southeast Asia servers",
+   "why": "Cut for length; report not confirmed by Nvidia"
+  },
+  {
+   "title": "Odd Lots on China AI policy",
+   "why": "Cut for length"
+  },
+  {
+   "title": "Asia chip stocks worst day Nov 25",
+   "why": "Folded into the Taiwan weekly item"
+  },
+  {
+   "title": "US chip stocks bounce ~5% Friday",
+   "why": "Plain rebound; analysts say fears unresolved"
+  },
+  {
+   "title": "Korea and China lead Asia up Nov 27",
+   "why": "One-day move, weekly result matters more"
+  }
+ ],
+ "notes": "Sunday week in review rebuilt from this week's en-asia and en issues; no new searches. markets_world.js could not reach Yahoo, used offline markets_table.js --en --week."
+}
