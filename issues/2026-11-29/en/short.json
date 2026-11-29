@@ -1,0 +1,151 @@
+{
+ "date": "2026-11-29",
+ "lang": "en",
+ "style": "v4",
+ "topic": "Tariffs struck down, *now back*",
+ "title": "The Supreme Court struck down tariffs in February. Now 14 economies face new ones",
+ "caption": "On Nov 25, the US proposed new tariffs on 14 economies. They would replace the tariffs the Supreme Court struck down in February (Holland & Knight, Nov 25).\n\nJapan, Korea, Taiwan and the EU face up to 15%. Mexico was left out for now (Thompson Coburn, Nov 25).\n\nKorea's stocks fell 6.2% that day, as tariff fears and AI doubts hit chipmakers (AP, Nov 25). Nothing is final until hearings start Jan 25.\n\nWould you buy that new gadget now, or wait until January?",
+ "tags": [
+  "Tariffs",
+  "Trade",
+  "Taiwan"
+ ],
+ "derived": [
+  {
+   "value": "6.2",
+   "how": "Big-number display of Korea's 6.2% drop on Nov 25 (en-asia Nov 26 takeaways, AP)"
+  }
+ ],
+ "scenes": [
+  {
+   "type": "hook",
+   "kicker": "NOV 25 · US TARIFFS",
+   "title": "Struck down in Feb.\nBack in *November*",
+   "chips": [
+    {
+     "label": "ECONOMIES",
+     "text": "14",
+     "sub": "on the new list",
+     "at": 1
+    },
+    {
+     "label": "TOP RATE",
+     "text": "15%",
+     "sub": "Japan, Korea, Taiwan",
+     "at": 1
+    }
+   ],
+   "lines": [
+    "Buy things made in Japan, Korea or Taiwan? Your prices could change next year.",
+    "On Nov 25, the US proposed new tariffs on 14 economies."
+   ],
+   "source": "Source: Thompson Coburn, Holland & Knight (Nov 25)"
+  },
+  {
+   "type": "flow",
+   "kicker": "HOW THE TARIFFS CAME BACK",
+   "center": {
+    "title": "US tariffs",
+    "sub": "On imports"
+   },
+   "from": {
+    "title": "Supreme Court",
+    "sub": "February",
+    "label": "Struck down",
+    "tone": "down",
+    "at": 1
+   },
+   "to": {
+    "title": "New proposal",
+    "sub": "14 economies",
+    "label": "Back again",
+    "tone": "up",
+    "at": 2
+   },
+   "lines": [
+    "Here's the odd part.",
+    "The Supreme Court struck down the old tariffs in February.",
+    "Now Washington wants new ones to replace them."
+   ],
+   "source": "Source: Holland & Knight (Nov 25)"
+  },
+  {
+   "type": "cards",
+   "kicker": "WHO PAYS WHAT",
+   "title": "The proposed rates",
+   "cards": [
+    {
+     "tag": "JAPAN · KOREA · TAIWAN · EU",
+     "title": "Up to 15%",
+     "sub": "Capped at trade-deal levels",
+     "at": 0
+    },
+    {
+     "tag": "MEXICO",
+     "title": "Left out for now",
+     "sub": "Not on the list",
+     "at": 1
+    }
+   ],
+   "lines": [
+    "Japan, Korea, Taiwan and Europe face up to 15%.",
+    "Mexico was left out, at least for now."
+   ],
+   "source": "Source: Thompson Coburn, Holland & Knight (Nov 25)"
+  },
+  {
+   "type": "bignumber",
+   "kicker": "KOREA STOCKS · NOV 25",
+   "title": "Asia felt it fast",
+   "teaser": "How did markets\ntake it?",
+   "value": "6.2",
+   "unit": "%",
+   "note": "Korea's one-day drop",
+   "bars": [
+    {
+     "label": "Korea",
+     "value": 6.2,
+     "text": "-6.2%",
+     "hl": true
+    }
+   ],
+   "at": 1,
+   "lines": [
+    "Markets noticed right away.",
+    "Korea's stocks fell 6.2% that Wednesday, with AI doubts piling on."
+   ],
+   "source": "Source: AP (Nov 25)"
+  },
+  {
+   "type": "say",
+   "kicker": "OUR VIEW",
+   "at": 1,
+   "points": [
+    {
+     "label": "NOW",
+     "text": "Just a proposal"
+    },
+    {
+     "label": "JAN 25",
+     "text": "Hearings start"
+    }
+   ],
+   "title": "Nothing is final\nuntil January",
+   "sub": "Prices on Asian goods could stay uncertain for months",
+   "lines": [
+    "If you ask me, it's too early to panic.",
+    "Nothing is final until the hearings start on Jan 25."
+   ],
+   "source": "\"Too early to panic\" is our view, not investment advice"
+  },
+  {
+   "type": "question",
+   "kicker": "YOUR CALL",
+   "question": "Buy that gadget now,\nor wait for *January*?",
+   "lines": [
+    "Would you buy that new gadget now, or wait until January?",
+    "The free signup link is below. See you tomorrow."
+   ]
+  }
+ ]
+}
