@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-11-28T23:40:03.395Z",
+ "fetched_at": "2026-11-29T02:04:09.495Z",
  "date": "2026-11-29",
  "seed_run": false,
  "active": {
@@ -170,14 +170,6 @@
     "minutes": 113,
     "published": "2026-11-27T21:22:21.000Z",
     "first_seen": "2026-11-28"
-   },
-   {
-    "id": "pod|pod:tbpn|Stripe Eyes $200B Valuation, The Boomer Bubble, Microsoft Declares Code Red | Diet TBPN",
-    "title": "Stripe Eyes $200B Valuation, The Boomer Bubble, Microsoft Declares Code Red | Diet TBPN",
-    "url": "https://share.transistor.fm/s/5bbe6ac9",
-    "minutes": 33,
-    "published": "2026-11-25T00:32:07.000Z",
-    "first_seen": "2026-11-25"
    }
   ]
  },
@@ -188,16 +180,16 @@
     "title": "【會員專屬 – 專題影片】後川普時代",
     "url": "https://www.youtube.com/watch?v=eUWwcJyTsm0",
     "views": "",
-    "ago": "5 天前",
+    "ago": "6 天前",
     "first_seen": "2026-11-23"
    }
   ],
   "yt:shasha77": [
    {
     "id": "yt|gQZg99XJM7g",
-    "title": "電線老化、不夠耐震？老屋安全問題超多？到底該怎麼維護翻新？｜志祺七七",
+    "title": "壽命不及歐美一半！台灣的房子為何老的特別快？到底該怎麼維護保養？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=gQZg99XJM7g",
-    "views": "9.7萬",
+    "views": "9.8萬",
     "ago": "1 天前",
     "first_seen": "2026-11-28"
    },
@@ -213,7 +205,7 @@
     "id": "yt|B3FXji3Kg7Q",
     "title": "日本皇室要收養子？！天皇快沒人接班，愛子公主為何還是不能當？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=B3FXji3Kg7Q",
-    "views": "30萬",
+    "views": "31萬",
     "ago": "3 天前",
     "first_seen": "2026-11-25"
    },
@@ -227,9 +219,9 @@
    },
    {
     "id": "yt|SE2BT82iH2Q",
-    "title": "核電能振興經濟嗎？到底安不安全？公投正反方觀點一次看！｜志祺七七",
+    "title": "8年投4次！核能議題為何又要公投？這次跟前幾次差在哪？正反方意見整理！｜志祺七七",
     "url": "https://www.youtube.com/watch?v=SE2BT82iH2Q",
-    "views": "104萬",
+    "views": "105萬",
     "ago": "5 天前",
     "first_seen": "2026-11-24"
    }
@@ -273,7 +265,7 @@
     "id": "yt|3WJXBW5rLQE",
     "title": "超感動！你完全值得為了GTA6買PS5！細節多到讓我懷疑人生😱【Joeman】",
     "url": "https://www.youtube.com/watch?v=3WJXBW5rLQE",
-    "views": "142萬",
+    "views": "143萬",
     "ago": "6 天前",
     "first_seen": "2026-11-23"
    }
@@ -627,6 +619,8 @@
     "home": true,
     "opp": "ind",
     "opp_name": "Indiana Pacers",
+    "us": "50",
+    "them": "58",
     "win": false
    }
   },
@@ -647,26 +641,28 @@
     "home": false,
     "opp": "chi",
     "opp_name": "Chicago Bulls",
+    "us": "58",
+    "them": "50",
     "win": false
    }
   },
   "nba:orl": {
-   "record": "7-10",
+   "record": "8-10",
    "standing": "3rd in Southeast Division",
    "last": {
-    "date": "2026-11-25T00:00Z",
-    "home": true,
-    "opp": "det",
-    "opp_name": "Detroit Pistons",
-    "us": "86",
-    "them": "104",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-28T22:00Z",
     "home": false,
     "opp": "wsh",
     "opp_name": "Washington Wizards",
+    "us": "116",
+    "them": "91",
+    "win": true
+   },
+   "next": {
+    "date": "2026-11-29T23:00Z",
+    "home": false,
+    "opp": "det",
+    "opp_name": "Detroit Pistons",
     "win": false
    }
   },
@@ -791,42 +787,42 @@
    }
   },
   "nba:bkn": {
-   "record": "4-14",
+   "record": "5-14",
    "standing": "5th in Atlantic Division",
    "last": {
-    "date": "2026-11-28T00:30Z",
-    "home": false,
-    "opp": "tor",
-    "opp_name": "Toronto Raptors",
-    "us": "100",
-    "them": "124",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-28T23:00Z",
     "home": false,
     "opp": "cha",
     "opp_name": "Charlotte Hornets",
+    "us": "118",
+    "them": "116",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-01T00:30Z",
+    "home": true,
+    "opp": "okc",
+    "opp_name": "Oklahoma City Thunder",
     "win": false
    }
   },
   "nba:cha": {
-   "record": "4-13",
+   "record": "4-14",
    "standing": "5th in Southeast Division",
    "last": {
-    "date": "2026-11-26T00:00Z",
-    "home": true,
-    "opp": "chi",
-    "opp_name": "Chicago Bulls",
-    "us": "105",
-    "them": "107",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-28T23:00Z",
     "home": true,
     "opp": "bkn",
     "opp_name": "Brooklyn Nets",
+    "us": "116",
+    "them": "118",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-01T00:00Z",
+    "home": true,
+    "opp": "wsh",
+    "opp_name": "Washington Wizards",
     "win": false
    }
   },
@@ -871,22 +867,22 @@
    }
   },
   "nba:wsh": {
-   "record": "7-12",
+   "record": "7-13",
    "standing": "4th in Southeast Division",
    "last": {
-    "date": "2026-11-25T01:00Z",
-    "home": true,
-    "opp": "bos",
-    "opp_name": "Boston Celtics",
-    "us": "116",
-    "them": "131",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-28T22:00Z",
     "home": true,
     "opp": "orl",
     "opp_name": "Orlando Magic",
+    "us": "91",
+    "them": "116",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-01T00:00Z",
+    "home": false,
+    "opp": "cha",
+    "opp_name": "Charlotte Hornets",
     "win": false
    }
   }
