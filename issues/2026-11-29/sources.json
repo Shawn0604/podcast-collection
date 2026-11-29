@@ -1,0 +1,152 @@
+{
+ "date": "2026-11-29",
+ "items": [
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "Yahoo Finance",
+   "title": "美國物價比預期熱，Fed 12 月升息機率更高",
+   "url": "https://finance.yahoo.com/economy/policy/article/feds-favored-inflation-gauge-heats-up-solidifying-a-rate-hike-in-december-with-more-likely-next-year-135510084.html",
+   "length": "約 4 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美國 10 月 PCE",
+   "published": "2026-11-25",
+   "tier": "原始報導",
+   "confirm": "https://stockanalysis.com/news/us-pce-inflation-october-2026/",
+   "why": "核心物價比預期熱，幾乎確定 Fed 12 月升息，影響美元與房貸利率"
+  },
+  {
+   "section": "macro",
+   "type": "官方",
+   "source": "行政院",
+   "title": "美國擬對 14 國加關稅，台灣列最低的 15%",
+   "url": "https://www.ey.gov.tw/Page/9277F759E41CCD91/97a9d396-29cb-4da9-920f-832331d1e8f6",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美國 301 產能過剩關稅",
+   "published": "2026-11-26",
+   "tier": "一手",
+   "confirm": "https://www.hklaw.com/en/insights/publications/2026/11/ustr-proposes-tariffs-following-14-section-301",
+   "why": "美國重建國別關稅，台灣稅率與定案時程直接影響出口"
+  },
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "路透",
+   "title": "東京物價升溫，日本央行 12 月可能升息",
+   "url": "https://www.investing.com/news/economic-indicators/core-inflation-in-japans-capital-accelerates-in-november-5052767",
+   "length": "約 2 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "東京 11 月物價",
+   "published": "2026-11-26",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "日本物價升溫讓 12 月升息機率提高，影響日圓與亞洲資金流向"
+  },
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "中央社",
+   "title": "台股一週漲 9%，外資卻連賣 10 天",
+   "url": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E6%9C%AC%E9%80%B1%E6%BC%B23274%E9%BB%9E-%E5%B8%82%E5%80%BC%E5%9B%9E%E5%8D%8710-7%E5%85%86%E8%87%B3128-8%E5%85%86%E5%85%83-095517252.html",
+   "length": "約 2 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "台股本週表現",
+   "published": "2026-11-27",
+   "tier": "原始報導",
+   "confirm": "https://www.cna.com.tw/news/afe/202611270131.aspx",
+   "why": "台股一週大漲，但外資仍連續賣超，讀者需要知道回升背後的買盤結構"
+  },
+  {
+   "section": "ai",
+   "type": "官方",
+   "source": "NVIDIA",
+   "title": "輝達讓黃仁勳回任執行長，股價一天漲 31%",
+   "url": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Board-Reinstates-Jensen-Huang-as-President-CEO-and-Board-Director/default.aspx",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "黃仁勳回任輝達執行長",
+   "published": "2026-11-23",
+   "tier": "一手",
+   "confirm": "https://www.fool.com/coverage/stock-market-today/2026/11/23/stock-market-today-nov-23-nvidia-surges-31-adding-nearly-usd1-trillion-in-market-value-as-jensen-huang-reclaims-ceo-role/",
+   "why": "上週拖垮 AI 股的領導層風波出現結果，影響全球晶片股與台灣供應鏈"
+  },
+  {
+   "section": "ai",
+   "type": "新聞",
+   "source": "TechCrunch",
+   "title": "輝達據報暫停出貨伺服器到東南亞四國",
+   "url": "https://techcrunch.com/2026/11/26/nvidia-hits-pause-on-chip-shipments-to-southeast-asia",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "輝達暫停東南亞出貨",
+   "published": "2026-11-26",
+   "tier": "轉述",
+   "confirm": "https://www.forbes.com/sites/siladityaray/2026/11/26/nvidia-reportedly-halts-ai-chip-shipments-to-southeast-asia-as-us-tightens-china-curbs/",
+   "why": "美國晶片管制開始實際卡住出貨，AI 伺服器供應鏈可能受影響"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "How AI Is Forcing China to Reshape Industrial Policy",
+   "url": "https://omny.fm/shows/odd-lots/how-ai-is-forcing-china-to-reshape-industrial-policy",
+   "length": "46 分鐘",
+   "verified": "media.json",
+   "event": "中國 AI 產業政策",
+   "published": "2026-11-21",
+   "tier": "",
+   "confirm": "",
+   "why": "中美 AI 競爭的政策面，研究者把北京的思路講清楚"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "M觀點",
+   "title": "EP356. 黃仁勳意外閃電回歸、AI 基建股再遭重擊、FSD V15 正式推出、這波修正跌夠了嗎？ | M觀點",
+   "url": "https://player.soundon.fm/p/b8f5a471-f4f7-4763-9678-65887beda63a/episodes/2d0ce706-da57-4f3c-a757-3266c116ffb9",
+   "length": "70 分鐘",
+   "verified": "media.json",
+   "event": "AI 股修正",
+   "published": "2026-11-23",
+   "tier": "",
+   "confirm": "",
+   "why": "中文節目把黃仁勳回任和這波修正放在一起談，補充台股大漲的背景"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "What Jensen Huang's Stunning Return Means for the AI Trade",
+   "url": "https://omny.fm/shows/odd-lots/what-jensen-huangs-stunning-return-means-for-the-ai-trade",
+   "length": "36 分鐘",
+   "verified": "media.json",
+   "event": "黃仁勳回任輝達執行長",
+   "published": "2026-11-24",
+   "tier": "",
+   "confirm": "",
+   "why": "策略主管解釋 AI 股為何換了執行長仍不穩：營收與融資的結構問題"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BLS",
+   "title": "美國 11 月就業報告",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed",
+   "title": "Fed 12 月開會",
+   "url": "https://www.federalreserve.gov/newsevents/2026-december.htm"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BLS",
+   "title": "美國 11 月物價",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm"
+  }
+ ]
+}
