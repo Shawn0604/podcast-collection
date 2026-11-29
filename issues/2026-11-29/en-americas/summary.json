@@ -1,0 +1,43 @@
+{
+ "date": "2026-11-29",
+ "subject": "📬 Week in review | Nvidia gets Huang back as inflation runs hot",
+ "headline": "Nvidia brought Jensen Huang back, and hot inflation all but locked in a December Fed hike",
+ "takeaways": [
+  "Nvidia brought back Jensen Huang, and the stock jumped 31%. A credit warning shows board questions aren't settled.",
+  "Core inflation hit 3.3% in October. Traders see a Dec 9 Fed hike as nearly certain, so loan rates stay high.",
+  "The US proposed new tariffs on 14 economies. Hearings start Jan 25, so import prices could stay uncertain."
+ ],
+ "takeaway_events": [
+  "Nvidia reinstates Jensen Huang",
+  "US October PCE",
+  "US Section 301 overcapacity tariffs"
+ ],
+ "items": 5,
+ "dropped": [
+  {
+   "title": "New tariffs on 14 economies (macro item)",
+   "why": "Kept in the 3 things; cut for length"
+  },
+  {
+   "title": "Black Friday online spending",
+   "why": "Cut for length"
+  },
+  {
+   "title": "20VC on Nvidia and Anthropic",
+   "why": "Cut for length"
+  },
+  {
+   "title": "Oil heads for a weekly gain",
+   "why": "Cut for length; inflation story covers the price angle"
+  },
+  {
+   "title": "China's chip stocks post a record day",
+   "why": "Less relevant to US readers in a weekly recap"
+  },
+  {
+   "title": "Huang congressional appearances",
+   "why": "Dates not confirmed after his reinstatement"
+  }
+ ],
+ "notes": "Sunday week in review rebuilt from this week's en-americas and en issues. Searched for weekend Nvidia/Huang follow-ups; nothing newer confirmed. markets_world.js could not reach Yahoo, used offline markets_table.js --en --week."
+}

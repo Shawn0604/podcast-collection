@@ -1,0 +1,107 @@
+{
+ "date": "2026-11-29",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Yahoo Finance",
+   "title": "Inflation runs hot again",
+   "url": "https://finance.yahoo.com/markets/live/stock-market-today-wednesday-november-25-dow-sp-500-nasdaq-pce-inflation-data-091428237.html",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "US October PCE",
+   "published": "2026-11-25",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/economy/policy/article/feds-favored-inflation-gauge-heats-up-solidifying-a-rate-hike-in-december-with-more-likely-next-year-135510084.html",
+   "why": "Hot core inflation makes a December Fed hike nearly certain, which keeps US borrowing costs high"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Axios",
+   "title": "Trump calls the growth revision fake",
+   "url": "https://www.axios.com/2026/11/26/trump-gdp-investigation-economy-statistics",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "US Q3 GDP revision",
+   "published": "2026-11-26",
+   "tier": "原始報導",
+   "confirm": "https://time.com/article/2026/11/27/trump-thanksgiving-truth-social-economic-data-growth-estimate-revision-election/",
+   "why": "A big upward revision plus a political attack on official data affects Fed odds and trust in statistics"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Yahoo Finance",
+   "title": "Chip stocks lead a Black Friday bounce",
+   "url": "https://finance.yahoo.com/markets/live/stock-market-today-firday-november-27-dow-sp-500-nasdaq-black-friday-holiday-091152065.html",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "US stocks Black Friday rebound",
+   "published": "2026-11-27",
+   "tier": "原始報導",
+   "confirm": "https://www.tipranks.com/news/stock-market-today-nov-27-markets-reopen-for-shortened-black-friday-trading",
+   "why": "Shows whether the AI selloff is pausing after a volatile week"
+  },
+  {
+   "section": "ai",
+   "type": "Official",
+   "source": "NVIDIA Investor Relations",
+   "title": "NVIDIA Board Reinstates Jensen Huang as President, CEO and Board Director",
+   "url": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Board-Reinstates-Jensen-Huang-as-President-CEO-and-Board-Director/default.aspx",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Nvidia reinstates Jensen Huang",
+   "published": "2026-11-23",
+   "tier": "一手",
+   "confirm": "https://www.fool.com/coverage/stock-market-today/2026/11/23/stock-market-today-nov-23-nvidia-surges-31-adding-nearly-usd1-trillion-in-market-value-as-jensen-huang-reclaims-ceo-role/",
+   "why": "The biggest swing factor for AI stocks this week"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "Forbes",
+   "title": "Anthropic climbs back above its IPO price",
+   "url": "https://www.forbes.com/sites/saradorn/2026/11/27/anthropic-surges-11-in-best-day-since-ipo-boom/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Anthropic back above IPO price",
+   "published": "2026-11-27",
+   "tier": "原始報導",
+   "confirm": "https://stocktitan.net/articles/stock-market-today-live-november-27-2026",
+   "why": "The biggest IPO ever is a gauge of how investors feel about AI"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "What Jensen Huang's Stunning Return Means for the AI Trade",
+   "url": "https://omny.fm/shows/odd-lots/what-jensen-huangs-stunning-return-means-for-the-ai-trade",
+   "length": "36 min",
+   "verified": "media.json",
+   "event": "US stocks Nov 25 AI selloff",
+   "published": "2026-11-24",
+   "tier": "",
+   "confirm": "",
+   "why": "A strategist explains why AI stocks stay shaky even with Huang back"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "Employment Situation",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Federal Reserve",
+   "title": "December Fed meeting",
+   "url": "https://www.federalreserve.gov/newsevents/2026-december.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
