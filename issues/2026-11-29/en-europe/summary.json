@@ -1,0 +1,35 @@
+{
+ "date": "2026-11-29",
+ "subject": "📬 Week in review | US floats a 15% tariff on EU goods",
+ "headline": "The US floated a 15% tariff on EU goods, and Spain's de Cos will lead the ECB",
+ "takeaways": [
+  "The US proposed a 15% tariff on EU goods. Nothing is final until January hearings, so exporters face months of doubt.",
+  "Eurozone leaders picked Spain's de Cos to run the ECB. Markets read it as steady policy ahead.",
+  "Nvidia brought back Jensen Huang, and the stock jumped 31%. AI's biggest worry eased, but the probe continues."
+ ],
+ "takeaway_events": [
+  "US Section 301 overcapacity tariffs",
+  "ECB president pick",
+  "Nvidia reinstates Jensen Huang"
+ ],
+ "items": 5,
+ "dropped": [
+  {
+   "title": "Spain votes Sunday",
+   "why": "Result not in yet when this went out; covered Nov 28"
+  },
+  {
+   "title": "Nvidia pauses Southeast Asia servers",
+   "why": "Report never confirmed by Nvidia"
+  },
+  {
+   "title": "Bailey: cheaper energy could cap UK inflation",
+   "why": "Cut for length; kept as context in the BoE calendar line"
+  },
+  {
+   "title": "US October PCE",
+   "why": "US story; Europe readers get the ECB angle instead"
+  }
+ ],
+ "notes": "Sunday week in review rebuilt from this week's en-europe and en issues; one new search on Spain election timing. markets_world.js could not reach Yahoo, used offline markets_table.js --en --week."
+}
