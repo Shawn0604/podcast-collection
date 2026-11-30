@@ -1,0 +1,138 @@
+{
+ "date": "2026-11-30",
+ "lang": "en",
+ "style": "v4",
+ "topic": "Huang's back, *Congress asks why*",
+ "title": "Huang faces 2 hearings this week, and a top Republican calls Trump's push unprecedented",
+ "caption": "Nvidia's stock jumped 31% the day its board brought Jensen Huang back as CEO (Nvidia, Nov 23).\n\nThe pushback came from Trump's own party. On ABC's This Week, Republican Michael McCaul called Trump's push to reinstate Huang unprecedented (ABC News, Nov 29).\n\nHuang meets House panels behind closed doors on Tuesday, then faces a public Senate hearing on Thursday (Axios, Engadget).\n\nWould you hold Nvidia through the hearings, or wait for Thursday?",
+ "tags": [
+  "Nvidia",
+  "JensenHuang",
+  "StockMarket"
+ ],
+ "derived": [
+  {
+   "value": "2",
+   "how": "Hearings this week: House panels Dec 1 (Axios) and Senate Banking Dec 3 (Engadget), per en-americas Nov 30 notes"
+  },
+  {
+   "value": "31",
+   "how": "Big number for Nvidia's +31% on Nov 23, the day Huang was reinstated (en issue Nov 24)"
+  }
+ ],
+ "scenes": [
+  {
+   "type": "hook",
+   "kicker": "MON NOV 30 · NVIDIA",
+   "title": "Huang's back.\nNow *Congress* asks",
+   "chips": [
+    {
+     "label": "CRITIC",
+     "text": "McCaul",
+     "sub": "a Republican",
+     "tone": "down",
+     "at": 1
+    },
+    {
+     "label": "HEARINGS",
+     "text": "2 this week",
+     "sub": "House, then Senate",
+     "tone": "down",
+     "at": 1
+    }
+   ],
+   "lines": [
+    "Own Nvidia, or a fund full of chip stocks? This week could get bumpy.",
+    "Jensen Huang, back as Nvidia's boss, goes before Congress."
+   ],
+   "source": "Source: Axios, Engadget (hearing dates)"
+  },
+  {
+   "type": "bignumber",
+   "kicker": "NOV 23 · NVIDIA STOCK",
+   "title": "The comeback day",
+   "teaser": "How did investors react?",
+   "value": "31",
+   "unit": "%",
+   "note": "in one day",
+   "at": 1,
+   "lines": [
+    "When the board brought him back, investors loved it.",
+    "The stock jumped 31% in a single day."
+   ],
+   "source": "Source: Nvidia, market data (Nov 23)"
+  },
+  {
+   "type": "quote",
+   "kicker": "SUNDAY · ABC THIS WEEK",
+   "title": "Rep. Michael McCaul",
+   "hl": "\"I think it's unprecedented.\"",
+   "note": "On Trump's push for Huang",
+   "at": 1,
+   "lines": [
+    "Here's the surprise. The pushback came from Trump's own party.",
+    "Republican Michael McCaul called Trump's push to reinstate Huang unprecedented."
+   ],
+   "source": "Source: ABC News (Nov 29)"
+  },
+  {
+   "type": "flow",
+   "kicker": "WHO'S ASKING",
+   "center": {
+    "title": "Jensen Huang",
+    "sub": "Nvidia's boss"
+   },
+   "from": {
+    "title": "Trump",
+    "sub": "backed his return",
+    "label": "PUSHED",
+    "tone": "up",
+    "at": 1
+   },
+   "to": {
+    "title": "Congress",
+    "sub": "Tuesday and Thursday",
+    "label": "QUESTIONS",
+    "tone": "down",
+    "at": 2
+   },
+   "lines": [
+    "The White House wanted him back.",
+    "Now lawmakers want answers.",
+    "House panels meet him in private Tuesday. The Senate goes public Thursday."
+   ],
+   "source": "Source: Axios (Dec 1 House), Engadget (Dec 3 Senate Banking)"
+  },
+  {
+   "type": "say",
+   "kicker": "OUR VIEW",
+   "at": 1,
+   "points": [
+    {
+     "label": "BEFORE",
+     "text": "Big rally"
+    },
+    {
+     "label": "NOW",
+     "text": "Hard questions"
+    }
+   ],
+   "title": "Expect swings\nuntil Thursday",
+   "sub": "Hearing headlines may move chip stocks",
+   "lines": [
+    "If you ask me, the hearings matter more than the rally.",
+    "Chip stocks could swing on every headline until Thursday."
+   ],
+   "source": "\"Expect swings\" is our view, not investment advice"
+  },
+  {
+   "type": "question",
+   "kicker": "YOUR CALL",
+   "question": "Hold through it,\nor wait for *Thursday*?",
+   "lines": [
+    "Would you hold Nvidia through the hearings, or wait for Thursday?",
+    "The free signup link is below. See you tomorrow."
+   ]
+  }
+ ]
+}
