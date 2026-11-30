@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-11-30T00:11:03.611Z",
+ "fetched_at": "2026-11-30T02:43:41.659Z",
  "date": "2026-11-30",
  "seed_run": false,
  "active": {
@@ -164,7 +164,7 @@
     "title": "【會員專屬 – 專題影片】老黃歸來後",
     "url": "https://www.youtube.com/watch?v=Jv_EkLGVJos",
     "views": "",
-    "ago": "25 分鐘前",
+    "ago": "2 小時前",
     "first_seen": "2026-11-30"
    },
    {
@@ -179,7 +179,7 @@
   "yt:shasha77": [
    {
     "id": "yt|gQZg99XJM7g",
-    "title": "電線老化、不夠耐震？老屋安全問題超多？到底該怎麼維護翻新？｜志祺七七",
+    "title": "壽命不及歐美一半！台灣的房子為何老的特別快？到底該怎麼維護保養？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=gQZg99XJM7g",
     "views": "12萬",
     "ago": "2 天前",
@@ -211,7 +211,7 @@
    },
    {
     "id": "yt|SE2BT82iH2Q",
-    "title": "核電能振興經濟嗎？到底安不安全？公投正反方觀點一次看！｜志祺七七",
+    "title": "8年投4次！核能議題為何又要公投？經濟、安全又有哪些新論點？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=SE2BT82iH2Q",
     "views": "107萬",
     "ago": "6 天前",
@@ -233,8 +233,8 @@
     "id": "yt|03csDHQBqS0",
     "title": "繁體中文Siri AI實測！落後安卓兩年後竟然反超？【Joeman】",
     "url": "https://www.youtube.com/watch?v=03csDHQBqS0",
-    "views": "46萬",
-    "ago": "20 小時前",
+    "views": "47萬",
+    "ago": "22 小時前",
     "first_seen": "2026-11-30"
    },
    {
@@ -265,7 +265,7 @@
     "id": "yt|3WJXBW5rLQE",
     "title": "超感動！你完全值得為了GTA6買PS5！細節多到讓我懷疑人生😱【Joeman】",
     "url": "https://www.youtube.com/watch?v=3WJXBW5rLQE",
-    "views": "145萬",
+    "views": "146萬",
     "ago": "7 天前",
     "first_seen": "2026-11-23"
    }
@@ -285,8 +285,8 @@
     "id": "yt|xAhQdrnx7X8",
     "title": "與黃大謙約會，他還親了我（再見了四角戀）｜HOOK ft. 尊美醇 @DaChien",
     "url": "https://www.youtube.com/watch?v=xAhQdrnx7X8",
-    "views": "47萬",
-    "ago": "13 小時前",
+    "views": "50萬",
+    "ago": "16 小時前",
     "first_seen": "2026-11-30"
    }
   ]
@@ -329,6 +329,8 @@
     "home": true,
     "opp": "lac",
     "opp_name": "LA Clippers",
+    "us": "50",
+    "them": "59",
     "win": false
    }
   },
@@ -354,7 +356,7 @@
   },
   "nba:bos": {
    "record": "12-8",
-   "standing": "3rd in Atlantic Division",
+   "standing": "2nd in Atlantic Division",
    "last": {
     "date": "2026-11-29T21:00Z",
     "home": false,
@@ -373,24 +375,22 @@
    }
   },
   "nba:ny": {
-   "record": "12-7",
+   "record": "12-8",
    "standing": "2nd in Atlantic Division",
    "last": {
-    "date": "2026-11-28T00:00Z",
-    "home": true,
-    "opp": "mia",
-    "opp_name": "Miami Heat",
-    "us": "105",
-    "them": "108",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-29T23:00Z",
     "home": true,
     "opp": "atl",
     "opp_name": "Atlanta Hawks",
-    "us": "52",
-    "them": "71",
+    "us": "108",
+    "them": "132",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-02T01:00Z",
+    "home": false,
+    "opp": "chi",
+    "opp_name": "Chicago Bulls",
     "win": false
    }
   },
@@ -415,24 +415,22 @@
    }
   },
   "nba:den": {
-   "record": "11-6",
+   "record": "11-7",
    "standing": "3rd in Northwest Division",
    "last": {
-    "date": "2026-11-28T02:30Z",
-    "home": false,
-    "opp": "utah",
-    "opp_name": "Utah Jazz",
-    "us": "120",
-    "them": "107",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-29T23:00Z",
     "home": false,
     "opp": "tor",
     "opp_name": "Toronto Raptors",
-    "us": "52",
-    "them": "52",
+    "us": "105",
+    "them": "118",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-01T00:00Z",
+    "home": false,
+    "opp": "det",
+    "opp_name": "Detroit Pistons",
     "win": false
    }
   },
@@ -577,22 +575,22 @@
    }
   },
   "nba:phx": {
-   "record": "9-9",
+   "record": "9-10",
    "standing": "3rd in Pacific Division",
    "last": {
-    "date": "2026-11-28T02:00Z",
-    "home": true,
-    "opp": "dal",
-    "opp_name": "Dallas Mavericks",
-    "us": "109",
-    "them": "113",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-29T22:00Z",
     "home": false,
     "opp": "utah",
     "opp_name": "Utah Jazz",
+    "us": "105",
+    "them": "112",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-02T02:00Z",
+    "home": true,
+    "opp": "lac",
+    "opp_name": "LA Clippers",
     "win": false
    }
   },
@@ -613,6 +611,8 @@
     "home": false,
     "opp": "gs",
     "opp_name": "Golden State Warriors",
+    "us": "59",
+    "them": "50",
     "win": false
    }
   },
@@ -657,24 +657,22 @@
    }
   },
   "nba:orl": {
-   "record": "8-10",
+   "record": "9-10",
    "standing": "3rd in Southeast Division",
    "last": {
-    "date": "2026-11-28T22:00Z",
-    "home": false,
-    "opp": "wsh",
-    "opp_name": "Washington Wizards",
-    "us": "116",
-    "them": "91",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-29T23:00Z",
     "home": false,
     "opp": "det",
     "opp_name": "Detroit Pistons",
-    "us": "52",
-    "them": "52",
+    "us": "108",
+    "them": "101",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-03T01:00Z",
+    "home": false,
+    "opp": "dal",
+    "opp_name": "Dallas Mavericks",
     "win": false
    }
   },
@@ -719,88 +717,82 @@
    }
   },
   "nba:no": {
-   "record": "6-14",
+   "record": "6-15",
    "standing": "5th in Southwest Division",
    "last": {
-    "date": "2026-11-28T02:30Z",
-    "home": false,
-    "opp": "lac",
-    "opp_name": "LA Clippers",
-    "us": "105",
-    "them": "104",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-29T23:00Z",
     "home": false,
     "opp": "por",
     "opp_name": "Portland Trail Blazers",
+    "us": "109",
+    "them": "112",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-01T03:00Z",
+    "home": false,
+    "opp": "sac",
+    "opp_name": "Sacramento Kings",
     "win": false
    }
   },
   "nba:atl": {
-   "record": "12-6",
+   "record": "13-6",
    "standing": "1st in Southeast Division",
    "last": {
-    "date": "2026-11-28T01:00Z",
-    "home": false,
-    "opp": "bos",
-    "opp_name": "Boston Celtics",
-    "us": "87",
-    "them": "86",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-29T23:00Z",
     "home": false,
     "opp": "ny",
     "opp_name": "New York Knicks",
-    "us": "71",
-    "them": "52",
+    "us": "132",
+    "them": "108",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-02T00:30Z",
+    "home": false,
+    "opp": "mia",
+    "opp_name": "Miami Heat",
     "win": false
    }
   },
   "nba:det": {
-   "record": "12-6",
+   "record": "12-7",
    "standing": "1st in Central Division",
    "last": {
-    "date": "2026-11-28T00:30Z",
-    "home": true,
-    "opp": "mil",
-    "opp_name": "Milwaukee Bucks",
-    "us": "113",
-    "them": "98",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-29T23:00Z",
     "home": true,
     "opp": "orl",
     "opp_name": "Orlando Magic",
-    "us": "52",
-    "them": "52",
+    "us": "101",
+    "them": "108",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-01T00:00Z",
+    "home": true,
+    "opp": "den",
+    "opp_name": "Denver Nuggets",
     "win": false
    }
   },
   "nba:tor": {
-   "record": "7-11",
+   "record": "8-11",
    "standing": "4th in Atlantic Division",
    "last": {
-    "date": "2026-11-28T00:30Z",
-    "home": true,
-    "opp": "bkn",
-    "opp_name": "Brooklyn Nets",
-    "us": "124",
-    "them": "100",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-29T23:00Z",
     "home": true,
     "opp": "den",
     "opp_name": "Denver Nuggets",
-    "us": "52",
-    "them": "52",
+    "us": "118",
+    "them": "105",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-02T01:30Z",
+    "home": false,
+    "opp": "hou",
+    "opp_name": "Houston Rockets",
     "win": false
    }
   },
@@ -845,42 +837,42 @@
    }
   },
   "nba:por": {
-   "record": "13-6",
-   "standing": "2nd in Northwest Division",
+   "record": "14-6",
+   "standing": "1st in Northwest Division",
    "last": {
-    "date": "2026-11-28T02:30Z",
-    "home": true,
-    "opp": "gs",
-    "opp_name": "Golden State Warriors",
-    "us": "116",
-    "them": "94",
-    "win": true
-   },
-   "next": {
     "date": "2026-11-29T23:00Z",
     "home": true,
     "opp": "no",
     "opp_name": "New Orleans Pelicans",
+    "us": "112",
+    "them": "109",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-02T04:00Z",
+    "home": true,
+    "opp": "min",
+    "opp_name": "Minnesota Timberwolves",
     "win": false
    }
   },
   "nba:utah": {
-   "record": "3-17",
+   "record": "4-17",
    "standing": "5th in Northwest Division",
    "last": {
-    "date": "2026-11-28T02:30Z",
-    "home": true,
-    "opp": "den",
-    "opp_name": "Denver Nuggets",
-    "us": "107",
-    "them": "120",
-    "win": false
-   },
-   "next": {
     "date": "2026-11-29T22:00Z",
     "home": true,
     "opp": "phx",
     "opp_name": "Phoenix Suns",
+    "us": "112",
+    "them": "105",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-02T03:00Z",
+    "home": false,
+    "opp": "gs",
+    "opp_name": "Golden State Warriors",
     "win": false
    }
   },
