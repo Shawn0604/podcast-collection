@@ -1,0 +1,82 @@
+{
+ "date": "2026-11-30",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Euronews",
+   "title": "Spain's right wins a majority",
+   "url": "https://www.euronews.com/2026/11/29/spains-popular-party-wins-election-secures-majority-with-far-right-vox",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Spain election result",
+   "published": "2026-11-29",
+   "tier": "原始報導",
+   "confirm": "https://www.home.saxo/en-sg/content/articles/macro/asia-market-quick-take-30-november-2026-30112026",
+   "why": "Spain is the eurozone's fastest-growing big economy, and its government just changed direction"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Finimize",
+   "title": "France and Spain prices cool fast",
+   "url": "https://finimize.com/content/france-and-spains-inflation-cooled-faster-than-forecast-in-november",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "France Spain November inflation",
+   "published": "2026-11-27",
+   "tier": "轉述",
+   "confirm": "https://admiralmarkets.com/analytics/traders-blog/eurozone-inflation-november-2026-flash-preview",
+   "why": "Two big eurozone economies just cooled before Tuesday's eurozone number and the ECB meeting"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Agence Europe",
+   "title": "EU ministers meet Greer on tariffs",
+   "url": "https://agenceurope.eu/en/bulletin/article/13991/16/eu-trade-ministers-to-meet-on-30-november-amid-fresh-us-pressure",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "EU trade ministers meet on US tariffs",
+   "published": "2026-11-26",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "The first EU-US talks since Washington proposed new tariffs on Europe"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "Why everyday prices drive politics",
+   "url": "https://omny.fm/shows/odd-lots/isabella-webers-vision-for-an-affordability-agenda",
+   "length": "47 min",
+   "verified": "media.json",
+   "event": "Affordability politics",
+   "published": "2026-11-27",
+   "tier": "",
+   "confirm": "",
+   "why": "Puts the affordability anger behind Europe's protests and elections into one clear framework"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "Eurozone November inflation, 10:00 AM London. Above 4% would likely lock in an ECB hike.",
+   "url": "https://www.ecb.europa.eu/press/calendars/statscal/ges/html/sthicp.en.html"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "The ECB decides. Markets still see a hike as likely, lifting the deposit rate to 2.75%.",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BoE",
+   "title": "The Bank of England decides. Watch whether cheaper energy changes its tone.",
+   "url": "https://www.bankofengland.co.uk/monetary-policy/the-interest-rate-bank-rate"
+  }
+ ]
+}
