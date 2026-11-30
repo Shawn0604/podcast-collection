@@ -1,5 +1,5 @@
 {
- "built_at": "2026-11-29T22:14:55.466Z",
+ "built_at": "2026-11-30T02:06:23.897Z",
  "note": "24 小時／3 天觀看是在前後兩次快照之間內插；null＝還沒有足夠的快照",
  "coverage": {
   "posts": 127,
@@ -7,7 +7,7 @@
   "with_72h": 13,
   "videos": 52,
   "videos_with_short": 52,
-  "videos_labeled": 40,
+  "videos_labeled": 52,
   "shorts_with_24h": 3
  },
  "image_posts_median_24h": {
@@ -459,6 +459,69 @@
    }
   },
   {
+   "platform": "telegram-en",
+   "lang": "en",
+   "feature": "title_type",
+   "values": {
+    "具名陳述": {
+     "n": 1,
+     "median_24h": 2
+    },
+    "數字對比": {
+     "n": 1,
+     "median_24h": 2
+    }
+   }
+  },
+  {
+   "platform": "telegram-en",
+   "lang": "en",
+   "feature": "topic",
+   "values": {
+    "利率與總經": {
+     "n": 2,
+     "median_24h": 2
+    }
+   }
+  },
+  {
+   "platform": "telegram-en",
+   "lang": "en",
+   "feature": "named",
+   "values": {
+    "true": {
+     "n": 1,
+     "median_24h": 2
+    },
+    "false": {
+     "n": 1,
+     "median_24h": 2
+    }
+   }
+  },
+  {
+   "platform": "telegram-en",
+   "lang": "en",
+   "feature": "taiwan",
+   "values": {
+    "false": {
+     "n": 2,
+     "median_24h": 2
+    }
+   }
+  },
+  {
+   "platform": "telegram-en",
+   "lang": "en",
+   "feature": "hook_type",
+   "values": {
+    "情境": {
+     "n": 2,
+     "median_24h": 2
+    }
+   }
+  },
+  {
    "platform": "threads",
    "lang": "en",
    "feature": "all",
@@ -503,6 +566,69 @@
    }
   },
   {
+   "platform": "threads",
+   "lang": "en",
+   "feature": "title_type",
+   "values": {
+    "具名陳述": {
+     "n": 1,
+     "median_24h": 1
+    },
+    "數字對比": {
+     "n": 1,
+     "median_24h": 5
+    }
+   }
+  },
+  {
+   "platform": "threads",
+   "lang": "en",
+   "feature": "topic",
+   "values": {
+    "利率與總經": {
+     "n": 2,
+     "median_24h": 3
+    }
+   }
+  },
+  {
+   "platform": "threads",
+   "lang": "en",
+   "feature": "named",
+   "values": {
+    "true": {
+     "n": 1,
+     "median_24h": 1
+    },
+    "false": {
+     "n": 1,
+     "median_24h": 5
+    }
+   }
+  },
+  {
+   "platform": "threads",
+   "lang": "en",
+   "feature": "taiwan",
+   "values": {
+    "false": {
+     "n": 2,
+     "median_24h": 3
+    }
+   }
+  },
+  {
+   "platform": "threads",
+   "lang": "en",
+   "feature": "hook_type",
+   "values": {
+    "情境": {
+     "n": 2,
+     "median_24h": 3
+    }
+   }
+  },
+  {
    "platform": "facebook",
    "lang": "en",
    "feature": "all",
@@ -547,6 +673,69 @@
    }
   },
   {
+   "platform": "facebook",
+   "lang": "en",
+   "feature": "title_type",
+   "values": {
+    "具名陳述": {
+     "n": 1,
+     "median_24h": 221
+    },
+    "數字對比": {
+     "n": 1,
+     "median_24h": 157
+    }
+   }
+  },
+  {
+   "platform": "facebook",
+   "lang": "en",
+   "feature": "topic",
+   "values": {
+    "利率與總經": {
+     "n": 2,
+     "median_24h": 189
+    }
+   }
+  },
+  {
+   "platform": "facebook",
+   "lang": "en",
+   "feature": "named",
+   "values": {
+    "true": {
+     "n": 1,
+     "median_24h": 221
+    },
+    "false": {
+     "n": 1,
+     "median_24h": 157
+    }
+   }
+  },
+  {
+   "platform": "facebook",
+   "lang": "en",
+   "feature": "taiwan",
+   "values": {
+    "false": {
+     "n": 2,
+     "median_24h": 189
+    }
+   }
+  },
+  {
+   "platform": "facebook",
+   "lang": "en",
+   "feature": "hook_type",
+   "values": {
+    "情境": {
+     "n": 2,
+     "median_24h": 189
+    }
+   }
+  },
+  {
    "platform": "instagram",
    "lang": "en",
    "feature": "all",
@@ -591,175 +780,14 @@
    }
   },
   {
-   "platform": "telegram-en",
-   "lang": "en",
-   "feature": "title_type",
-   "values": {
-    "數字對比": {
-     "n": 1,
-     "median_24h": 2
-    }
-   }
-  },
-  {
-   "platform": "telegram-en",
-   "lang": "en",
-   "feature": "topic",
-   "values": {
-    "利率與總經": {
-     "n": 1,
-     "median_24h": 2
-    }
-   }
-  },
-  {
-   "platform": "telegram-en",
-   "lang": "en",
-   "feature": "named",
-   "values": {
-    "false": {
-     "n": 1,
-     "median_24h": 2
-    }
-   }
-  },
-  {
-   "platform": "telegram-en",
-   "lang": "en",
-   "feature": "taiwan",
-   "values": {
-    "false": {
-     "n": 1,
-     "median_24h": 2
-    }
-   }
-  },
-  {
-   "platform": "telegram-en",
-   "lang": "en",
-   "feature": "hook_type",
-   "values": {
-    "情境": {
-     "n": 1,
-     "median_24h": 2
-    }
-   }
-  },
-  {
-   "platform": "threads",
-   "lang": "en",
-   "feature": "title_type",
-   "values": {
-    "數字對比": {
-     "n": 1,
-     "median_24h": 5
-    }
-   }
-  },
-  {
-   "platform": "threads",
-   "lang": "en",
-   "feature": "topic",
-   "values": {
-    "利率與總經": {
-     "n": 1,
-     "median_24h": 5
-    }
-   }
-  },
-  {
-   "platform": "threads",
-   "lang": "en",
-   "feature": "named",
-   "values": {
-    "false": {
-     "n": 1,
-     "median_24h": 5
-    }
-   }
-  },
-  {
-   "platform": "threads",
-   "lang": "en",
-   "feature": "taiwan",
-   "values": {
-    "false": {
-     "n": 1,
-     "median_24h": 5
-    }
-   }
-  },
-  {
-   "platform": "threads",
-   "lang": "en",
-   "feature": "hook_type",
-   "values": {
-    "情境": {
-     "n": 1,
-     "median_24h": 5
-    }
-   }
-  },
-  {
-   "platform": "facebook",
-   "lang": "en",
-   "feature": "title_type",
-   "values": {
-    "數字對比": {
-     "n": 1,
-     "median_24h": 157
-    }
-   }
-  },
-  {
-   "platform": "facebook",
-   "lang": "en",
-   "feature": "topic",
-   "values": {
-    "利率與總經": {
-     "n": 1,
-     "median_24h": 157
-    }
-   }
-  },
-  {
-   "platform": "facebook",
-   "lang": "en",
-   "feature": "named",
-   "values": {
-    "false": {
-     "n": 1,
-     "median_24h": 157
-    }
-   }
-  },
-  {
-   "platform": "facebook",
-   "lang": "en",
-   "feature": "taiwan",
-   "values": {
-    "false": {
-     "n": 1,
-     "median_24h": 157
-    }
-   }
-  },
-  {
-   "platform": "facebook",
-   "lang": "en",
-   "feature": "hook_type",
-   "values": {
-    "情境": {
-     "n": 1,
-     "median_24h": 157
-    }
-   }
-  },
-  {
    "platform": "instagram",
    "lang": "en",
    "feature": "title_type",
    "values": {
+    "具名陳述": {
+     "n": 1,
+     "median_24h": 22
+    },
     "數字對比": {
      "n": 1,
      "median_24h": 6
@@ -772,8 +800,8 @@
    "feature": "topic",
    "values": {
     "利率與總經": {
-     "n": 1,
-     "median_24h": 6
+     "n": 2,
+     "median_24h": 14
     }
    }
   },
@@ -782,6 +810,10 @@
    "lang": "en",
    "feature": "named",
    "values": {
+    "true": {
+     "n": 1,
+     "median_24h": 22
+    },
     "false": {
      "n": 1,
      "median_24h": 6
@@ -794,8 +826,8 @@
    "feature": "taiwan",
    "values": {
     "false": {
-     "n": 1,
-     "median_24h": 6
+     "n": 2,
+     "median_24h": 14
     }
    }
   },
@@ -805,8 +837,8 @@
    "feature": "hook_type",
    "values": {
     "情境": {
-     "n": 1,
-     "median_24h": 6
+     "n": 2,
+     "median_24h": 14
     }
    }
   }
@@ -850,7 +882,13 @@
     "style": "v4",
     "hook": "手上有台股的人，這禮拜應該很累。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "台股與市場",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "threads",
@@ -876,7 +914,13 @@
     "style": "v4",
     "hook": "手上有台股的人，這禮拜應該很累。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "台股與市場",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "threads",
@@ -916,7 +960,13 @@
     "style": "v4",
     "hook": "手上有台股的人，這禮拜應該很累。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "台股與市場",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "facebook",
@@ -956,7 +1006,13 @@
     "style": "v4",
     "hook": "手上有台股的人，這禮拜應該很累。"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "台股與市場",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "instagram",
@@ -1010,7 +1066,13 @@
     "style": "v4",
     "hook": "Buy things made in Japan, Korea or Taiwan? Your prices could change next year."
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "問句"
+   }
   },
   {
    "platform": "threads",
@@ -1036,7 +1098,13 @@
     "style": "v4",
     "hook": "Buy things made in Japan, Korea or Taiwan? Your prices could change next year."
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "問句"
+   }
   },
   {
    "platform": "facebook",
@@ -1062,7 +1130,13 @@
     "style": "v4",
     "hook": "Buy things made in Japan, Korea or Taiwan? Your prices could change next year."
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "問句"
+   }
   },
   {
    "platform": "instagram",
@@ -1088,7 +1162,13 @@
     "style": "v4",
     "hook": "Buy things made in Japan, Korea or Taiwan? Your prices could change next year."
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "問句"
+   }
   },
   {
    "platform": "telegram-zh",
@@ -1312,7 +1392,13 @@
     "style": "v4",
     "hook": "The US economy just got a better grade, and the president called the old one fake."
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "利率與總經",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "threads",
@@ -1338,7 +1424,13 @@
     "style": "v4",
     "hook": "The US economy just got a better grade, and the president called the old one fake."
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "利率與總經",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "facebook",
@@ -1364,7 +1456,13 @@
     "style": "v4",
     "hook": "The US economy just got a better grade, and the president called the old one fake."
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "利率與總經",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "instagram",
@@ -1390,7 +1488,13 @@
     "style": "v4",
     "hook": "The US economy just got a better grade, and the president called the old one fake."
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "利率與總經",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "telegram-zh",

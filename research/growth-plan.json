@@ -118,6 +118,42 @@
    "metric_note": "發出後 48 小時的新訂閱（含 LINE 好友增加），單數日對雙數日；樣本小，至少各 5 支",
    "status": "proposed",
    "created": "2026-11-28"
+  },
+  {
+   "id": "G-2026-11-30-1",
+   "title": "量訂閱每一步掉在哪",
+   "stage": "subscribe",
+   "type": "build",
+   "impact": "高",
+   "effort": "低",
+   "why": "每 100 次造訪 1.2 位訂閱，不知道掉在哪一步",
+   "why_more": "11/23–29 網站造訪 830 次、新訂閱 10 位（每 100 次 1.2 位，11/28 報告 1.6）；Unbounce 2024 年 4.1 萬個落地頁的中位數轉換率 6.6%（金融服務 8.4%）。現在只知道造訪和訂閱兩端，看不出是沒看到訂閱框、看到不按、按了沒填完、還是沒去信箱確認，G-2026-11-28-1、-4、-6 做完也分不出是哪一項有用",
+   "action": "網站記下訂閱的每一步（看到訂閱框、按訂閱、送出成功、確認信點開），依頁面與來源分開，後台〈研究〉看得到",
+   "metric": "訂閱各步的比例",
+   "baseline": "沒有資料",
+   "target": "每步有數字",
+   "metric_note": "每週：看到訂閱框的造訪數 → 按下訂閱 → 送出成功 → 完成確認（Email）或加入（LINE），依頁面（首頁、期數頁、/v/ 落地頁、/en/）和 ?src= 分開；上線一週後下次成長研究用它選瓶頸，目標是每一步都有數字、找出掉最多的一步",
+   "task": "在分支 growth/G-2026-11-30-1：1) site/index.html 的訂閱框（choiceHTML、ctaHTML／bindCta、/v/ 落地頁）加輕量事件：訂閱框第一次進入畫面（IntersectionObserver）、按下訂閱或 LINE／Google 按鈕、送出成功（renderCheckEmail 顯示），每次造訪每種事件最多記一次，帶頁面路徑與 REF／?src=；不記 Email、不放第三方追蹤碼、不設 cookie；2) 事件送到現有後端（沿用 api() 或 functions/ 底下新增一個只接受固定事件名稱的端點），每天彙總成計數；確認信點開與 LINE 加入沿用現有訂閱紀錄；3) tool/weekly_data.js 把最近 7 天各步計數寫進 data/research/weekly.json 的 growth.funnel，後台〈研究〉成績單下面顯示一行各步人數；4) 跑 README 列的檢查（至少 node tool/check_docs.js、node tool/check_layout.js，以及相關的 tool/test_*.js），用 Playwright 在預覽站實際捲到訂閱框、按一次訂閱（用測試信箱或攔截請求，不真的送出）確認事件有記到，截圖附在回報。不動 secret、不寄信、不改已寄出的期數",
+   "status": "proposed",
+   "created": "2026-11-30"
+  },
+  {
+   "id": "G-2026-11-30-2",
+   "title": "中文標題試「人名：原話」",
+   "stage": "exposure",
+   "type": "content",
+   "impact": "中",
+   "effort": "低",
+   "rule": "R2",
+   "why": "Bloomberg 黃仁勳原話短片 141 倍，我們還沒試過",
+   "why_more": "學習紀錄 11/30 建議值得試 R2：觀察名單這週最高的是 Bloomberg「Nvidia’s Jensen Huang: China Is 'Not Our Enemy'…」197 萬次（平常 141 倍），同頻道「Jensen Huang: You Have to Hold Yourself Responsible」63 倍、Yahoo「Jensen Huang is back…」87 倍；我們 11/22–29 的 8 支中文短影音沒有一支用原話標題（n=0），只能用實驗量",
+   "experiment": "中文短影音：單數日如果當天的題材裡有具名人物（公司負責人、央行官員等）公開說過的一句話，標題用「人名＋職稱：原話」，挑最反直覺、最短的那一句，原話要有出處、不能改意思；沒有可用的原話就照 R1 寫並在 short.json 註明。雙數日照 R1。比較兩組 Facebook 中文短影音發出後 24 小時觀看的中位數，每組至少 5 支，也看發出後 48 小時的新訂閱沒有變少",
+   "metric": "短影音 FB 觀看",
+   "baseline": "中位數 210",
+   "target": "250 以上",
+   "metric_note": "FB 中文短影音發出後 24 小時觀看中位數（data/learning/table.json），單數日（原話）對雙數日（R1）；現在只有 1 支有 24 小時數字（11/28，210 次），開始時以雙數日那組當基準；差 20% 以上才算（〈調整週期〉）",
+   "status": "proposed",
+   "created": "2026-11-30"
   }
  ]
 }

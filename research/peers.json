@@ -1,6 +1,6 @@
 {
  "_說明": "成熟的同類型產品（使用者 2026-11-28：流量高、追蹤數高、更重要的是產品方向差不多）。成長研究（routine/growth-prompt.txt）每月第一個週一整份重新查、其他週一補數字；每一個都要有網址和查到的日期，數字查不到就寫 null，不要估。YouTube 頻道的訂閱數另外每週自動抓（data/research/shorts.json 的 channels[].subscribers）。欄位：name、platform（newsletter／youtube／facebook／instagram／threads／podcast／site）、url、followers（訂閱或追蹤數）、followers_note（數字從哪裡來）、checked（查的日期）、direction（和我們像在哪裡）、why_it_works（為什麼成功）、learn（我們可以學的一件事）。見 docs/growth-system.md",
- "updated": "2026-11-28",
+ "updated": "2026-11-30",
  "peers": [
   {
    "name": "Morning Brew",
@@ -62,7 +62,7 @@
    "platform": "youtube",
    "url": "https://www.youtube.com/@shasha77",
    "followers": 1720000,
-   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-28 自動抓）",
+   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-28 自動抓）；2026-11-30 自動抓失敗（頁面裡沒有 ytInitialData），沿用 11-28 的數字",
    "checked": "2026-11-28",
    "direction": "中文，用懶人包方式講時事、財經與社會議題給一般人；Shorts 每天發",
    "why_it_works": "每天固定系列（Shorts #daily）、選題是生活裡的怪事與名人小故事，標題直接講結果",
@@ -73,8 +73,8 @@
    "platform": "youtube",
    "url": "https://www.youtube.com/channel/UC2mLkUQkYRAlE2GLUumnueA",
    "followers": 302000,
-   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-28 自動抓）",
-   "checked": "2026-11-28",
+   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-30 自動抓）",
+   "checked": "2026-11-30",
    "direction": "中文財經談話節目，Shorts 是名人（謝金河等）講台灣經濟的一句話",
    "why_it_works": "固定主持人＋具名來賓的一句判斷，標題用問句或「揭密」",
    "learn": "「人名＋一句判斷」的標題在中文財經短片一樣有效（輝達失去靈魂 3.3 倍）"
@@ -84,8 +84,8 @@
    "platform": "youtube",
    "url": "https://www.youtube.com/@yutinghaofinance",
    "followers": 730000,
-   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-28 自動抓）",
-   "checked": "2026-11-28",
+   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-30 自動抓）",
+   "checked": "2026-11-30",
    "direction": "中文，每天早上講國際財經與台股",
    "why_it_works": "每天固定時間的晨間節目，養成收看習慣",
    "learn": "固定在早上同一時間發，讓「早上五分鐘」變成習慣"
@@ -95,8 +95,8 @@
    "platform": "youtube",
    "url": "https://www.youtube.com/@xiao_lin_shuo",
    "followers": 2850000,
-   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-28 自動抓）",
-   "checked": "2026-11-28",
+   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-30 自動抓）",
+   "checked": "2026-11-30",
    "direction": "中文，用簡單易懂的方式講經濟、金融概念",
    "why_it_works": "長片把一個概念講透，口碑與分享帶動訂閱；Shorts 不是主力",
    "learn": "偶爾一支「概念講清楚」的長尾內容（例如外資賣超是什麼）可以長期帶流量"
@@ -106,8 +106,8 @@
    "platform": "youtube",
    "url": "https://www.youtube.com/@CNBCMakeIt",
    "followers": 2020000,
-   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-28 自動抓）",
-   "checked": "2026-11-28",
+   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-30 自動抓）",
+   "checked": "2026-11-30",
    "direction": "英文，講個人理財、生活裡的錢與商業模式",
    "why_it_works": "「How Costco keeps gas so cheap」這類生活價格題材不受時效限制，可以一直被推",
    "learn": "英文版淡日做生活價格題（已在 playbook R3 觀察中）"
@@ -117,8 +117,8 @@
    "platform": "youtube",
    "url": "https://www.youtube.com/@humphrey",
    "followers": 2100000,
-   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-28 自動抓）",
-   "checked": "2026-11-28",
+   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-30 自動抓）",
+   "checked": "2026-11-30",
    "direction": "英文個人理財短片，一個人對鏡頭講錢",
    "why_it_works": "第一人稱、具體的物件與金額（賣掉 Diet Coke 銀條 23.7 倍）",
    "learn": "開頭用一個具體的東西或金額，而不是指數"
@@ -128,11 +128,22 @@
    "platform": "youtube",
    "url": "https://www.youtube.com/@YahooFinance",
    "followers": 1540000,
-   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-28 自動抓）",
-   "checked": "2026-11-28",
+   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-30 自動抓）",
+   "checked": "2026-11-30",
    "direction": "英文財經新聞短片，每天大量發",
    "why_it_works": "熱門人物一出現就連發多支短片（黃仁勳這週多支 10–90 倍），標題直接寫事實",
    "learn": "當週最熱的人物可以連續幾天都當主角，不怕重複"
+  },
+  {
+   "name": "商業周刊",
+   "platform": "youtube",
+   "url": "https://www.youtube.com/@bwnet",
+   "followers": 643000,
+   "followers_note": "data/research/shorts.json 的 channels[].subscribers（YouTube 頻道頁，2026-11-30 自動抓）",
+   "checked": "2026-11-30",
+   "direction": "中文商業財經媒體，Shorts 每天多支，講台灣公司、產業和生活裡的錢給一般上班族",
+   "why_it_works": "標題把生活裡的錢和人物放在一起（「投資賺3千萬卻用破錢包？」6.8 倍、「1年遺產NT$1.32兆」6.1 倍），固定系列（周小姐Lisa、大繼承世代）",
+   "learn": "生活裡的錢＋具體人物，比指數漲跌好懂"
   }
  ]
 }
