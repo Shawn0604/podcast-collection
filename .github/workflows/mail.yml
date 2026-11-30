@@ -1,6 +1,7 @@
 # 早上五分鐘：寄信給訂閱者（tool/send_mail.js）。
 # - routine 把 issues/DATE/sections.json 推上 main 時立刻寄（push 觸發幾乎不延遲；排程常延遲 3 小時，所以不靠排程準時）。
 # - 台北 09:30 的排程是備援：push 觸發沒跑或中途失敗時補寄；今天的檔案不存在就寄失敗通知。已寄過的人不會重複收到。
+# - 英文歐洲版、美洲版推上來也跑一次亞洲時段：英文亞洲版沒推成時，還在等的亞洲英文讀者改收那一版（2026-11-30 一位亞洲英文讀者整天等不到）。
 # - 分時段：上面兩種只寄「亞洲」時段的讀者。歐洲、美洲時段由 Apps Script（waveTick）在當地早上 7 點經 functions/mail/wave.js 觸發，wave=europe／americas。
 # - 手動：Actions → mail → Run workflow。預設只寄測試信給 ADMIN；mode 選 live 才會寄給所有訂閱者。
 # - 單獨重寄：後台讀者頁「重寄今天這期給他」＝ mode=live＋only=閱讀碼：只寄給那一位（不看時段、已收到也再寄一次），不貼社群。
@@ -19,6 +20,8 @@ on:
       - issues/*/sections.json
       - issues/*/en/sections.json   # 舊的單一英文版推上來：寄給亞洲時段的英文讀者、貼 Telegram（中文讀者已寄過不會重複）
       - issues/*/en-asia/sections.json   # 英文亞洲版推上來：寄給亞洲時段的英文讀者（歐洲、美洲版由當地早上的 waveTick 寄）
+      - issues/*/en-europe/sections.json   # 英文亞洲版沒推成時，亞洲時段的英文讀者改收歐洲版（已收過的人不會重複收到；歐洲讀者仍由 waveTick 寄）
+      - issues/*/en-americas/sections.json # 同上，歐洲版也沒有時改收美洲版
   schedule:
     - cron: '30 1 * * *'   # 台北 09:30，備援
   workflow_dispatch:
