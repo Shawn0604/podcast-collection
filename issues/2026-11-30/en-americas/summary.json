@@ -1,0 +1,39 @@
+{
+ "date": "2026-11-30",
+ "subject": "📬 Nov 30 | Nvidia's Huang heads to Congress this week",
+ "headline": "Nvidia's Jensen Huang faces Congress this week as a top Republican questions Trump's role",
+ "takeaways": [
+  "Huang faces Congress Tuesday and Thursday, and a top Republican called Trump's role unprecedented. Nvidia's stock could swing.",
+  "Adobe expects a record $15.1 billion in Cyber Monday sales. Strong shoppers may give the Fed more reason to hike.",
+  "Friday's jobs report is the last big data before the Fed decides next week. Strong hiring makes a hike likelier."
+ ],
+ "takeaway_events": [
+  "Huang Congress hearings",
+  "US holiday online spending",
+  "US November jobs report"
+ ],
+ "items": 3,
+ "dropped": [
+  {
+   "title": "OPEC+ sets no 2027 targets",
+   "why": "Reuters copy was only a lead; the why (capacity disputes) came from an AI-written site"
+  },
+  {
+   "title": "Black Friday ends at $13.1 billion",
+   "why": "Only found via secondhand sites citing Reuters; no original page opened"
+  },
+  {
+   "title": "Shoppers let AI agents buy on Black Friday",
+   "why": "Stripe figures come from one employee's X post, no totals"
+  },
+  {
+   "title": "Stock futures rise Sunday night",
+   "why": "Just a price move with no stated cause"
+  },
+  {
+   "title": "Mag 7 profits trail the other 493",
+   "why": "FactSet note is from Nov 3, nothing new"
+  }
+ ],
+ "notes": "Run started ~18:10 Taipei after stale clone: local main reset to origin/main (old local main saved as backup/local-main-2026-11-24). markets_world.js could not reach Yahoo; used DATA_OFFLINE markets_table.js --en. Huang hearing dates from Axios (Dec 1 House, closed-door) and Engadget (Dec 3 Senate Banking, public). Cyber Monday figure is Adobe's Sept 28 forecast. No US market-moving company news found for tw. media.json fetched 2026-11-30 02:43 UTC."
+}
