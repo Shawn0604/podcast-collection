@@ -134,6 +134,7 @@ function checkV6(j, errors) {
   if (j.lang === 'en') errors.push('v6 is Chinese only for now');
   if (!j.head || wid(j.head) + wid(j.head_hl) > 22) errors.push('v6 要寫 head（刊頭：事件）和 head_hl（台灣角度的問題），合計 22 字寬內');
   if (!Array.isArray(j.cover) || j.cover.length !== 2 || j.cover.some(x => !x || wid(x) > 7)) errors.push('cover 要 2 行（片頭大字），每行 7 字內');
+  if (j.cover_num != null && (!String(j.cover_num).trim() || wid(j.cover_num) > 5.5)) errors.push('cover_num（封面的大數字，例：「2,404 億」）太寬：數字加單位大約 6 個數字＋1 個中文字以內');  // 封面字 168px，一行約 5.5 個中文字寬
   if (sc.length < LIMITS6.scenes[0] || sc.length > LIMITS6.scenes[1]) errors.push('scenes 要 ' + LIMITS6.scenes.join('–') + ' 場，現在 ' + sc.length);
   let chars = 0, formula = 0;
   sc.forEach((s, i) => {
@@ -157,6 +158,9 @@ function checkV6(j, errors) {
     });
     if (last && !els.some(e => e.type === 'question')) errors.push('最後一場要有 question 元素（結尾的問題）');
     if (last && lines.slice(-1)[0] !== BYE5) errors.push('最後一句固定是：' + BYE5);
+    // 使用者 2026-12-02（學 Jay超人：結尾請留言、請收藏明天對照）：Facebook 推薦看留言、收藏、分享
+    if (last && !lines.slice(0, -1).some(l => /留言/.test(l))) errors.push('最後一場要有一句請留言：問一個好回答的二選一，例：「你猜電子業還是傳產？留言告訴我」');
+    if (last && !lines.slice(0, -1).some(l => /收藏/.test(l))) errors.push('最後一場要有一句請收藏，給一個回來對照的日期，例：「先收藏，1 月 25 日拿出來對照」');
   });
   if (!formula) errors.push('至少要有一個 formula（本節目換算／估算，把算式寫出來）');
   if (chars < LIMITS6.chars[0] || chars > LIMITS6.chars[1]) errors.push('旁白總共 ' + chars + ' 字，v6 要 ' + LIMITS6.chars.join('–') + ' 字（約 60–85 秒）');

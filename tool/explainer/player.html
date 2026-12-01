@@ -141,9 +141,12 @@ body{font-family:var(--sans);color:var(--ink);position:relative}
 #src{position:absolute;left:64px;right:64px;top:1290px;font:500 25px var(--mono);color:var(--sub);border-left:4px solid var(--dim);padding-left:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cap{position:absolute;left:40px;right:40px;top:1360px;text-align:center;font:900 58px/1.3 var(--sans);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 24px rgba(0,0,0,.6)}
 /* 封面 */
-#cover{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,19,14,.2),rgba(7,19,14,.86) 45%,rgba(7,19,14,.92));display:flex;flex-direction:column;justify-content:center;padding:0 70px}
-#cover .c1{font:900 132px/1.15 var(--serif);color:var(--ink)}
-#cover .c2{font:900 132px/1.15 var(--serif);color:var(--acc)}
+/* 封面（使用者 2026-12-02：學晶思，大數字直接蓋在第一個畫面上；粉專影片牆一眼看得到）：上半部透出第一場的地圖或證據 */
+#cover{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,19,14,0) 0%,rgba(7,19,14,0) 30%,rgba(7,19,14,.82) 50%,rgba(7,19,14,.94) 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:0 70px 330px}
+#cover .cn{white-space:nowrap;font:700 168px/1.05 var(--mono);color:var(--acc);letter-spacing:-3px;margin-bottom:18px;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+#cover .c1{font:900 118px/1.15 var(--serif);color:var(--ink)}
+#cover .c2{font:900 118px/1.15 var(--serif);color:var(--acc)}
+#cover.num .c2{color:var(--ink)}
 #cover .cb{margin-top:40px;font:500 34px var(--sans);color:var(--sub)}
 </style>
 </head>
@@ -251,10 +254,13 @@ function init(script, timing) {
   $('#date').textContent = S.date.slice(5).replace('-', '.');
   $('#title').innerHTML = `${esc(S.head || S.title)}<span class="hl">${esc(S.head_hl || S.title_hl || '')}</span>`;
   const tt = $('#title'); let fs = 58; while (tt.scrollWidth > 952 && fs > 36) { fs -= 2; tt.style.fontSize = fs + 'px'; }
-  $('#cover').innerHTML = `<div class="c1">${esc(S.cover[0])}</div><div class="c2">${esc(S.cover[1])}</div><div class="cb">${esc(S.head || S.title)}｜早上五分鐘</div>`;
+  $('#cover').innerHTML = (S.cover_num ? `<div class="cn">${esc(S.cover_num)}</div>` : '') + `<div class="c1">${esc(S.cover[0])}</div><div class="c2">${esc(S.cover[1])}</div><div class="cb">${esc(S.head || S.title)}｜早上五分鐘</div>`;
+  if (S.cover_num) $('#cover').classList.add('num');
+  const cn = $('#cover .cn'); if (cn) { let f = 168; while (cn.scrollWidth > 940 && f > 90) { f -= 6; cn.style.fontSize = f + 'px'; } }
   S.beats.forEach((b, bi) => {
     const box = document.createElement('div'); box.className = 'beat'; $('#stage').appendChild(box);
     const els = b.els.map(e => buildEl(e, bi));
+    if (bi === 0) els.forEach((x, i) => { if (b.els[i].at === 0) x.at = -1; });  // 封面底下就看得到
     els.forEach(x => { box.appendChild(x.node); if (x.node._after) box.appendChild(x.node._after); });
     BEATS.push({ box, els, t0: T.beats[bi].t0, t1: T.beats[bi].t1, src: b.source });
     // 內容太高時整段等比縮小，避免壓到刊頭或字幕（檢查時會印出縮了多少，超過 15% 就該刪內容）
@@ -274,7 +280,7 @@ function render(t) {
   let cur = 0;
   BEATS.forEach((B, bi) => {
     const inn = bi === 0 ? 1 : ease((t - B.t0 + 0.05) / 0.3), out = bi === BEATS.length - 1 ? 1 : 1 - ease((t - B.t1 + 0.25) / 0.25);
-    const vis = t >= B.t0 - 0.05 && t < B.t1;
+    const vis = (bi === 0 ? t >= 0 : t >= B.t0 - 0.05) && t < B.t1;  // 第一場從第 0 秒就在（封面底下透出來）
     B.box.style.opacity = vis ? Math.min(inn, out) : 0;
     B.box.style.display = vis ? 'flex' : 'none';
     if (vis) cur = bi;
@@ -304,7 +310,7 @@ function render(t) {
     });
   });
   // 出處：跟著段落
-  $('#src').textContent = BEATS[cur].src; $('#src').style.opacity = BEATS[cur].box.style.opacity;
+  $('#src').textContent = BEATS[cur].src; $('#src').style.opacity = Number(BEATS[cur].box.style.opacity) * (1 - (Number($('#cover').style.opacity) || 0));
   // 字幕：現在這一句
   let cap = '';
   T.beats.forEach((b, bi) => b.lines.forEach((l, k) => {
@@ -312,6 +318,7 @@ function render(t) {
     if (t >= l.s && t < Math.min(nx, l.e + 0.35)) cap = S.beats[bi].lines[k];
   }));
   $('#cap').textContent = cap.replace(/[，。；：、]$/, '').replace(/。/g, '，');
+  $('#cap').style.opacity = 1 - (Number($('#cover').style.opacity) || 0);  // 封面還在時字幕先不出來，免得疊在封面字上
   return true;
 }
 window.init = init; window.render = render;
