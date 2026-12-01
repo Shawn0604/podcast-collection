@@ -504,6 +504,102 @@ def page_v4(short, si, k):
             f'<div class="src">{esc(source)}</div><div class="cap"><p>{caption_html(sc["lines"][k])}</p></div>{FIT}</body></html>')
 
 
+# ---------- v5 版型（使用者 2026-12-01：影片要大改，學晶思「一支講一件事、畫面是那件事的真實照片」）----------
+# short.json 寫 "style": "v5"。每一場 type 是 photo（其他版型照 v4 畫在照片框裡），image 寫要找的照片（tool/short_images.py 到維基共享資源找）：
+# - 米白底，上方品牌、主題列；中間一大張照片（ffmpeg 慢慢推近或拉遠），左下角標籤（label）說這是誰、哪裡；可疊一個數字方塊（stat）
+# - 照片下一行出處：資料來源（source）＋照片作者與授權；底部大字幕
+# - 找不到照片的那一場：照片框改成深綠底，畫 v4 的版型（fallback）或只放標籤與數字
+FW, FH, FX, FY = 968, 770, 56, 410   # 照片框
+CREAM = '#F4EEE3'
+CSS5 = """
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:transparent}
+body{font-family:'Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;-webkit-font-smoothing:antialiased;position:relative;color:#1F1A17;
+ --ink:#1F1A17;--soft:#6B625A;--acc:#C2410C;--green:#0F3D2E;--up:#C8102E;--down:#0B7A3E}
+.num{font-family:'Bricolage Grotesque','Noto Sans TC',sans-serif}
+.frame{position:absolute;left:56px;top:410px;width:968px;height:770px;border-radius:22px;box-shadow:0 0 0 4000px #F4EEE3;overflow:hidden}
+.frame.solid{background:#0B3326;color:#fff}
+.shade{position:absolute;left:0;right:0;bottom:0;height:260px;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.tag{position:absolute;left:26px;bottom:26px;max-width:880px;background:rgba(0,0,0,.66);color:#fff;font-size:36px;font-weight:800;padding:10px 20px;border-radius:10px;letter-spacing:1px}
+.stat{position:absolute;left:26px;top:26px;background:#fff;border-radius:16px;padding:16px 26px 18px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.stat b{display:block;font-size:96px;line-height:1;font-weight:800;color:var(--acc);letter-spacing:-2px}
+.stat b.up{color:var(--up)} .stat b.down{color:var(--down)}
+.stat small{display:block;font-size:28px;color:var(--soft);margin-top:8px;font-weight:700}
+.ask{position:absolute;left:40px;right:40px;bottom:40px;color:#fff}
+.ask small{font-size:30px;font-weight:700;letter-spacing:4px;color:#FFD9B8}
+.ask b{display:block;margin-top:10px;font-size:64px;line-height:1.3;font-weight:900}
+.brand{position:absolute;top:150px;left:70px;right:150px;display:flex;align-items:center;gap:14px;font-size:30px;font-weight:800;letter-spacing:2px;color:var(--green)}
+.brand img{width:48px;height:48px;border-radius:10px}
+.brand span{margin-left:auto;color:var(--soft);font-weight:700;font-size:28px}
+.topic{position:absolute;top:226px;left:70px;right:150px}
+.topic small{display:flex;align-items:center;gap:14px;font-size:26px;font-weight:800;letter-spacing:4px;color:var(--acc)}
+.topic small::before{content:'';width:44px;height:3px;background:var(--acc)}
+.topic b{display:block;margin-top:10px;font-size:54px;line-height:1.22;font-weight:900}
+.topic b em{font-style:normal;color:var(--acc)}
+.prog{position:absolute;top:378px;left:70px;right:150px;display:flex;gap:8px}
+.prog i{flex:1;height:5px;border-radius:3px;background:rgba(31,26,23,.14)}
+.prog i.on{background:var(--acc)}
+.credit{position:absolute;top:1194px;left:60px;right:120px;font-size:23px;line-height:1.35;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap{position:absolute;top:1262px;left:50px;right:110px;text-align:center}
+.cap p{display:inline;font-size:70px;line-height:1.36;font-weight:900;letter-spacing:1px;text-wrap:balance}
+.cap p b{color:var(--acc);white-space:nowrap}
+.cap .sg{display:inline-block}
+.stage5{position:absolute;inset:60px 50px}
+.hide{visibility:hidden}
+"""
+
+
+def page_v5(short, si, k, img):
+    """一句一張透明底的圖：照片框是透明的（照片由 ffmpeg 墊在下面、慢慢推近），其他地方是米白"""
+    sc = short['scenes'][si]
+    n = len(short['scenes'])
+    m, d = int(short['date'][5:7]), int(short['date'][8:10])
+    date = (f"{'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()[m - 1]} {d}" if LANG[0] == 'en' else f'{m}.{d:02}')
+    prog = ''.join(f'<i class="{"on" if i <= si else ""}"></i>' for i in range(n))
+    inner = ''
+    if not img:  # 找不到照片：深綠底的圖卡
+        fb = sc.get('fallback')
+        if fb and fb.get('type') in STAGES4:
+            inner = f'<div class="stage5" style="color:#fff">{STAGES4[fb["type"]](fb, k)}</div>'
+    else:
+        inner = '<div class="shade"></div>'
+    st = sc.get('stat')
+    if st and k >= int(st.get('at', 0)):
+        inner += f'<div class="stat"><b class="num {esc(st.get("tone", ""))}">{txt(st.get("text"))}</b><small>{txt(st.get("sub", ""))}</small></div>'
+    if sc.get('question'):
+        inner += f'<div class="ask"><small>{txt(sc.get("kicker", "你怎麼看"))}</small><b>{txt(sc["question"])}</b></div>'
+    elif sc.get('label'):
+        inner += f'<div class="tag">{txt(sc["label"])}</div>'
+    bits = [sc.get('source') or (U('disclaimer') if sc.get('question') else ''), img['credit'] if img else '']
+    credit = '　'.join(esc(b) for b in bits if b)
+    return (f'<!doctype html><html lang="{U("html")}"><head><meta charset="utf-8">{FONTS}<style>{CSS5}</style></head>'
+            f'<body class="lang-{LANG[0]}">'
+            f'<div class="frame{"" if img else " solid"}">{inner}</div>'
+            f'<div class="brand"><img src="{MARK}">{U("brand")}<span class="num">{date}</span></div>'
+            f'<div class="topic"><small>{U("tag")}</small><b>{txt(short.get("topic", short.get("title", "")))}</b></div>'
+            f'<div class="prog">{prog}</div>'
+            f'<div class="credit">{credit}</div><div class="cap"><p>{caption_html(sc["lines"][k])}</p></div></body></html>')
+
+
+def v5_clip(png, photo, dur, off, tot, zin, out, fade=False):
+    """一句的畫面：米白底＋照片（整場連續推近或拉遠，off／tot 是這句在整場的位置，單位秒）＋上面那張透明底的字"""
+    n = max(1, int(round(dur * FPS)))
+    fd = f',fade=t=in:st=0:d={XF}:c=0xF4EEE3' if fade else ''  # 換場：從米白淡入（不用 xfade，舊版 ffmpeg 也能做）
+    if not photo:
+        run([FFMPEG, '-y', '-loop', '1', '-framerate', str(FPS), '-t', f'{dur:.3f}', '-i', str(png),
+             '-vf', f'format=yuv420p{fd}', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-r', str(FPS), '-t', f'{dur:.3f}', str(out)])
+        return
+    z0, z1 = (1.0, 1.12) if zin else (1.12, 1.0)
+    T, O = max(1, int(round(tot * FPS))), int(round(off * FPS))
+    z = f"{z0}+({z1 - z0})*min(1\\,(on+{O})/{T})"
+    fc = (f"[0:v]scale={FW * 2}:{FH * 2}:force_original_aspect_ratio=increase,crop={FW * 2}:{FH * 2},"
+          f"zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={FW}x{FH}:fps={FPS}[ph];"
+          f"color=c=0xF4EEE3:s={W}x{H}:r={FPS}:d={dur:.3f}[bg];[bg][ph]overlay={FX}:{FY}:shortest=1[b];"
+          f"[b][1:v]overlay=0:0:shortest=1,format=yuv420p{fd}[v]")
+    run([FFMPEG, '-y', '-i', str(photo), '-loop', '1', '-framerate', str(FPS), '-t', f'{dur:.3f}', '-i', str(png),
+         '-filter_complex', fc, '-map', '[v]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-r', str(FPS), '-t', f'{dur:.3f}', str(out)])
+
+
 def page(short, si, k):
     if STYLE[0] == 'v4':
         return page_v4(short, si, k)
@@ -753,11 +849,18 @@ def main(issue_dir, out_dir):
         t0 += slot_scene
 
     chrome = find_chrome()
+    v5 = STYLE[0] == 'v5'
+    imgs = []
+    if v5:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import short_images
+        imgs = short_images.fetch(short, work / 'images')
     for s in segs:
         hp, png = work / f"{s['name']}.html", work / f"{s['name']}.png"
-        hp.write_text(page(short, s['si'], s['k']), encoding='utf-8')
+        hp.write_text(page_v5(short, s['si'], s['k'], imgs[s['si']]) if v5 else page(short, s['si'], s['k']), encoding='utf-8')
         run([chrome, '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
-             f'--window-size={W},{H}', '--virtual-time-budget=6000', f'--screenshot={png}', hp.as_uri()])
+             f'--window-size={W},{H}', '--virtual-time-budget=6000', f'--screenshot={png}']
+            + (['--default-background-color=00000000'] if v5 else []) + [hp.as_uri()])
 
     parts = []
     for si, (wv, slot) in enumerate(scenes_audio):
@@ -769,10 +872,25 @@ def main(issue_dir, out_dir):
     run([FFMPEG, '-y', '-f', 'concat', '-safe', '0', '-i', str(work / 'audio.txt'), '-c', 'copy', str(voice)])
 
     # v4：同一場裡換句直接切換（字幕和新出現的元素不會和上一句疊在一起），只有換場才淡入淡出
-    v4 = STYLE[0] == 'v4'
+    v4 = STYLE[0] in ('v4', 'v5')
     fade_into = [i > 0 and (not v4 or segs[i]['si'] != segs[i - 1]['si']) for i in range(len(segs))]
     cmd = [FFMPEG, '-y']
-    for i, s in enumerate(segs):
+    if v5:  # 照片在整場裡連續推近（雙數場推近、單數場拉遠），每句一小段影片；換場的淡入做在小段影片裡，最後直接接起來
+        fade_into = [False] * len(segs)
+        scene_t = {}
+        for i, s in enumerate(segs):
+            d = s['slot'] + (XF if i < len(segs) - 1 and fade_into[i + 1] else 0)
+            st = scene_t.setdefault(s['si'], [s['t'] - segs[i]['t'] + sum(x['slot'] for x in segs[:i]), 0.0])
+            st[1] += d
+        for i, s in enumerate(segs):
+            d = s['slot'] + (XF if i < len(segs) - 1 and fade_into[i + 1] else 0)
+            off = sum(x['slot'] for x in segs[:i] if x['si'] == s['si'])
+            img = imgs[s['si']]
+            clip = work / f"{s['name']}.mp4"
+            v5_clip(work / f"{s['name']}.png", img and img['file'], d, off, scene_t[s['si']][1], s['si'] % 2 == 0, clip,
+                    fade=i > 0 and s['si'] != segs[i - 1]['si'])
+            cmd += ['-t', f'{d:.3f}', '-i', str(clip)]
+    for i, s in enumerate([] if v5 else segs):
         d = s['slot'] + (XF if i < len(segs) - 1 and fade_into[i + 1] else 0)
         cmd += ['-loop', '1', '-framerate', str(FPS), '-t', f'{d:.3f}', '-i', str(work / f"{s['name']}.png")]
     cmd += ['-i', str(voice)]

@@ -23,6 +23,15 @@ const BANNED = [
 ];
 const LIMITS = { scenes: [5, 8], chars: [140, 172], line: 24 };  // 2026-11-28：字幕放大、旁白放慢，一句短一點、總字數少一點，影片才不會超過 55 秒；2026-11-30：184 字做出 60.3 秒、超過 58 秒上限，上限改 172（2026-11-30 那支沒補發）
 // 英文版：算字數（words）。Kokoro af_heart 每秒約 2.9 字，140 字約 48 秒（加上場間停頓約 52 秒）
+// 旁白會被念出來（字幕也是同一句）：寫成要念的字。2026-12-01 樣片把「11/23」念成「11 斜線 23」，使用者：誰會這樣說
+const SPEAK = [
+  [/\d\s*\/\s*\d/, '會念成「斜線」（日期寫「11 月 23 日」，分數寫「三分之一」）'],
+  [/[~～→＋＝=＆]|(?<![A-Za-z])&(?![A-Za-z])|(?<![\w%])\+(?=\d)/, '會念出符號（寫成要念的字：到、加、等於、漲）'],
+];
+const SPEAK_EN = [
+  [/\b\d{1,2}\/\d{1,2}\b/, 'read aloud as "slash" (write "November 23")'],
+  [/[~→=]|(?<![A-Za-z])&(?![A-Za-z])/, 'symbol read aloud (write the word)'],
+];
 const LIMITS_EN = { words: [100, 140], line: 20 };
 const BANNED_EN = [
   [/\bit'?s not (just )?[^,.;?]{1,30}[,;]\s*(it'?s|but)\b/i, '"It\'s not X, it\'s Y" contrast'],
@@ -56,6 +65,18 @@ const fit4 = (L, m) => ({
     (s.points || []).length > 2 && 'points 最多 2 個', (s.points || []).some(p => L(p.label) > 4 * m || L(p.text) > 8 * m) && 'point 的 label ' + 4 * m + '、text ' + 8 * m + ' 字內'],
   question: s => [!s.question && '要有 question', lines2(s.question, 2, 11 * m, L) && 'question 最多 2 行、每行 ' + 11 * m + ' 字'],
 });
+// v5（使用者 2026-12-01：一支講一件事、每場一張真實照片，見 docs/shorts.md「v5 版型」）
+const TYPES5 = ['photo'];
+const LIMITS5 = { chars: [120, 160] };  // 約 40–50 秒
+const BYE5 = '想每天收到，加 LINE 好友，明天見。';
+const fit5 = s => [
+  !(s.image && (s.image.q || s.image.wiki || s.image.file)) && '要寫 image（q 搜尋關鍵字、wiki 英文維基條目或 file 檔名，英文）',
+  s.image && [s.image.q, s.image.wiki, ...(s.image.alt || [])].some(x => x && /[　-〿㐀-鿿＀-￯]/.test(x)) && 'image 的關鍵字要用英文',
+  !s.question && !String(s.label || '').trim() && '要寫 label（照片左下角：這是誰、哪裡，例如「黃仁勳｜輝達執行長」）',
+  len(s.label) > 22 && 'label 22 字內',
+  s.stat && (len(s.stat.text) > 6 || len(s.stat.sub) > 14) && 'stat 的 text 6 字內、sub 14 字內',
+  s.question && lines2(s.question, 2, 11, len) && 'question 最多 2 行、每行 11 字',
+];
 const words = s => (String(s).match(/[A-Za-z0-9$%][A-Za-z0-9$%'’.,:–-]*/g) || []).length;
 // 畫面放得下的上限（2026-11-21 壓力測試：超過會壓到字幕或擠成一團）。範例 routine/short-example.json 都在範圍內
 const len = s => String(s || '').replace(/[*\s]/g, '').length;
@@ -72,7 +93,7 @@ function numbersIn(s) {
   // 數字（含千分位、小數、%）；不算日期（11/16、2026-11-18）、年份、12 以下的整數（「第 2 季」「3 件事」這類）
   // 英文日期（Nov 25、Dec 8–9）也不算
   s = String(s).replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.? \d{1,2}(\s*[–-]\s*\d{1,2})?\b/g, ' ')
-    .replace(/\d{4}-\d{2}(-\d{2})?/g, ' ').replace(/\d{1,2}\/\d{1,2}/g, ' ').replace(/\d{1,2}:\d{2}/g, ' ');
+    .replace(/\d{4}-\d{2}(-\d{2})?/g, ' ').replace(/\d{1,2}\/\d{1,2}/g, ' ').replace(/\d{1,2}\s*月\s*\d{1,2}\s*[日號]?/g, ' ').replace(/\d{1,2}:\d{2}/g, ' ');
   const out = [];
   for (const m of s.matchAll(/\d[\d,]*(\.\d+)?\s*%?/g)) {
     const raw = m[0].replace(/\s/g, '');
@@ -104,18 +125,22 @@ function check(dir, opts) {
   })(j, 'short.json');
   const sc = Array.isArray(j.scenes) ? j.scenes : [];
   if (sc.length < LIMITS.scenes[0] || sc.length > LIMITS.scenes[1]) errors.push('scenes 要 ' + LIMITS.scenes.join('–') + ' 場，現在 ' + sc.length);
-  const v4 = j.style === 'v4';
-  if (j.style && !v4) errors.push('style 只能是 "v4"（不寫＝舊版）');
+  const v5 = j.style === 'v5';
+  const v4 = j.style === 'v4' || v5;  // v5 沿用 v4 的 topic、問句結尾
+  if (j.style && !v4) errors.push('style 只能是 "v4" 或 "v5"（不寫＝舊版）');
+  if (v5 && en) errors.push('v5 is Chinese only for now; use "style": "v4" for the English short');
   if (v4 && (!j.topic || len(j.topic) > (en ? 34 : 18))) errors.push(en ? 'topic is required for v4, max 34 characters (the fixed bar at the top)' : 'v4 要寫 topic（畫面上方固定的主題列），18 字內');
-  if (sc.length && sc[0].type !== 'hook') errors.push('第一場要是 hook');
+  if (sc.length && !v5 && sc[0].type !== 'hook') errors.push('第一場要是 hook');
   const last = sc[sc.length - 1] || {};
-  if (sc.length && last.type !== (v4 ? 'question' : 'cta')) errors.push(v4 ? 'v4 的最後一場要是 question' : '最後一場要是 cta');
+  if (sc.length && v5 && !last.question) errors.push('v5 的最後一場要寫 question（故事的問題）');
+  else if (sc.length && !v5 && last.type !== (v4 ? 'question' : 'cta')) errors.push(v4 ? 'v4 的最後一場要是 question' : '最後一場要是 cta');
   let chars = 0;
-  if (v4 && sc.length && ![BYE[en ? 'en' : 'zh'], ...BYE_ALT[en ? 'en' : 'zh']].includes((last.lines || []).slice(-1)[0])) errors.push((en ? 'last line of the question scene must be exactly: ' : 'question 的最後一句固定是：') + BYE[en ? 'en' : 'zh']);
+  if (v4 && sc.length && ![BYE[en ? 'en' : 'zh'], ...BYE_ALT[en ? 'en' : 'zh'], ...(v5 ? [BYE5] : [])].includes((last.lines || []).slice(-1)[0])) errors.push((en ? 'last line of the question scene must be exactly: ' : 'question 的最後一句固定是：') + (v5 ? BYE5 : BYE[en ? 'en' : 'zh']));
   if (!v4 && en && sc.length && ![CTA_EN, CTA_EN_OLD].some(c => JSON.stringify(sc[sc.length - 1].lines) === JSON.stringify(c))) errors.push('cta lines must be exactly: ' + CTA_EN.join(' / '));
   sc.forEach((s, i) => {
     const at = '第 ' + (i + 1) + ' 場（' + s.type + '）';
-    if (!(v4 ? TYPES4 : TYPES).includes(s.type)) errors.push(at + '：type 只能是 ' + (v4 ? TYPES4 : TYPES).join('、'));
+    const T = v5 ? TYPES5 : v4 ? TYPES4 : TYPES;
+    if (!T.includes(s.type)) errors.push(at + '：type 只能是 ' + T.join('、'));
     const lines = Array.isArray(s.lines) ? s.lines : [];
     if (lines.length < 1 || lines.length > 3) errors.push(at + '：lines 要 1–3 句');
     lines.forEach(l => {
@@ -124,27 +149,31 @@ function check(dir, opts) {
         chars += w;
         if (w > LIMITS_EN.line) errors.push(at + ': line too long (' + w + ' words, max ' + LIMITS_EN.line + '): ' + l);
         for (const [re, why] of BANNED_EN) if (re.test(l)) errors.push(at + ': ' + why + ': ' + l);
+        for (const [re, why] of SPEAK_EN) if (re.test(l)) errors.push(at + ': narration ' + why + ': ' + l);
         return;
       }
       const n = String(l).replace(STRIP, '').length;
       chars += n;
       if (n > LIMITS.line) errors.push(at + '：這句太長（' + n + ' 字，上限 ' + LIMITS.line + '）：' + l);
       for (const [re, why] of BANNED) if (re.test(l)) errors.push(at + '：' + why + '：' + l);
+      for (const [re, why] of SPEAK) if (re.test(l)) errors.push(at + '：旁白' + why + '：' + l);
     });
-    if (s.type !== 'cta' && s.type !== 'question' && !String(s.source || '').trim()) errors.push(at + '：要寫 source（畫面下方的資料出處）');
+    if (s.type !== 'cta' && s.type !== 'question' && !s.question && !String(s.source || '').trim()) errors.push(at + '：要寫 source（畫面下方的資料出處）');
     // 出現時機 at 不能超過句數
-    const ats = [s.at, ...(s.chips || []), ...(s.points || []), ...(s.cards || []), ...(s.nodes || []), ...(s.bars || []), s.badge, s.total, s.card, s.from, s.to, s.note_at]
+    const ats = [s.at, ...(s.chips || []), ...(s.points || []), ...(s.cards || []), ...(s.nodes || []), ...(s.bars || []), s.badge, s.total, s.card, s.from, s.to, s.note_at, s.stat]
       .map(x => x && typeof x === 'object' ? x.at : x).filter(x => x != null);
     if (ats.some(a => !Number.isInteger(Number(a)) || Number(a) < 0 || Number(a) >= lines.length)) errors.push(at + '：at（第幾句出現）要是 0 到 ' + (lines.length - 1));
     const fit = Object.assign({}, en ? FIT_EN : FIT, v4 ? fit4(en ? clen : len, en ? 2.2 : 1) : {});
     if (fit[s.type]) fit[s.type](s).filter(Boolean).forEach(m => errors.push(at + '：畫面放不下：' + m));
+    if (v5) fit5(s).filter(Boolean).forEach(m => errors.push(at + '：' + m));
     if (s.type === 'chart' && (!Array.isArray(s.points) || s.points.length < 2 || s.points.some(p => !Number.isFinite(Number(p.value))))) errors.push(at + '：chart 要有 2 個以上 points，value 是數字');
     if (s.type === 'bignumber' && !s.value) errors.push(at + '：bignumber 要有 value');
     if (s.type === 'cards' && !(s.cards || []).length) errors.push(at + '：cards 要有卡片');
     if (s.type === 'chain' && (s.nodes || []).length < 2) errors.push(at + '：chain 要 2 個以上 nodes');
   });
   if (en) { if (chars < LIMITS_EN.words[0] || chars > LIMITS_EN.words[1]) errors.push('narration is ' + chars + ' words, needs ' + LIMITS_EN.words.join('–') + ' (af_heart about 40–52 seconds)'); }
-  else if (chars < LIMITS.chars[0] || chars > LIMITS.chars[1]) errors.push('旁白總共 ' + chars + ' 字，要 ' + LIMITS.chars.join('–') + ' 字（放慢後的 Leda 約 46–57 秒）');
+  else if (v5 && (chars < LIMITS5.chars[0] || chars > LIMITS5.chars[1])) errors.push('旁白總共 ' + chars + ' 字，v5 要 ' + LIMITS5.chars.join('–') + ' 字（約 40–50 秒）');
+  else if (!v5 && (chars < LIMITS.chars[0] || chars > LIMITS.chars[1])) errors.push('旁白總共 ' + chars + ' 字，要 ' + LIMITS.chars.join('–') + ' 字（放慢後的 Leda 約 46–57 秒）');
 
   // 數字查證：畫面與旁白的每個數字，都要在最近 7 天的日報（sections、summary、sources；英文版也查 en/ 底下的）出現過，或寫在 derived 說明怎麼算的
   const issues = path.dirname(inEn ? path.dirname(path.resolve(dir)) : path.resolve(dir));
@@ -162,7 +191,7 @@ function check(dir, opts) {
     numbersIn(d.value).forEach(v => known.add(v));
     if (!numbersIn(d.value).length) known.add(String(d.value));
   }
-  const SKIP = new Set(['lines_source', 'source', 'tag', 'kicker', 'label', 'at', 'type', 'theme', 'date', 'how', 'derived']);
+  const SKIP = new Set(['lines_source', 'source', 'tag', 'kicker', 'label', 'at', 'type', 'theme', 'date', 'how', 'derived', 'image']);
   const seen = new Set();
   (function walk(x, key) {
     if (x == null || SKIP.has(key)) return;
