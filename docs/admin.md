@@ -117,6 +117,10 @@ flowchart LR
 
 圖表的做法（dataviz 方法）：顏色跟著平台走（`--s1`…`--s5`，跟著淺色／深色換；已跑 validate_palette：兩種模式色盲分辨都通過，淺色有三個色對白底對比不到 3:1，所以每張圖都有圖例、數值標籤和全部貼文表格）；柱子最粗 24px、資料端 4px 圓角；區塊之間 2px 空隙；細實線格線；每根柱子、每一列都可以滑過或用鍵盤聚焦看數字（共用提示框，文字用 textContent）。用 HTML 畫（不是固定寬度的 SVG），手機上字不會縮小。元件在 site/admin/index.html 的 `stackedColumns`、`hbars`、`pairBars`。
 
+### 自動檢查（2026-12-02）
+
+[tool/check_admin.js](../tool/check_admin.js) 用假資料打開每一個分頁（電腦、手機寬度），抓程式錯誤、「打不開」、空白頁、畫面上出現 undefined／NaN。site.yml 每次部署之後跑；改後台之後先在自己電腦跑 `node tool/check_admin.js site`。API 加了新欄位要補進 [tool/fixtures/admin-api.json](../tool/fixtures/admin-api.json)，不然檢查會報「undefined」。
+
 ### 研究
 
 2026-11-28 加（使用者：要有研究分頁——數據總結、市面上成熟的同類型產品、以訂閱和追蹤為目標的改善計畫、開始執行的按鈕；以最高標準做）。和值班助理、學習循環怎麼分工、按鈕按下去會發生什麼，見 [growth-system.md](growth-system.md)。資料：`/admin/api/reach`、`/admin/api/overview`（即時的數字）、`/admin/data/bot.json`（週一成長研究寫的總結、成熟產品、計畫，和 YouTube 頻道訂閱數）。
