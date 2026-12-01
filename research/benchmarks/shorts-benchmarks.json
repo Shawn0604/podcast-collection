@@ -1,0 +1,18 @@
+{
+  "note": "每週模仿檢討（docs/shorts-v6.md〈每週模仿檢討〉）要對照的標竿。挑標準：同一群觀眾（台灣、45–65 歲、財經科技）、成績看得到而且在成長。每週檢討可以提議新增或換掉，寫 why 和數字；改這份要使用者同意",
+  "updated": "2026-12-02",
+  "ours": { "name": "早上五分鐘", "facebook_reels": "https://www.facebook.com/profile.php?id=61596278114949&sk=reels_tab" },
+  "benchmarks": [
+    {
+      "name": "晶思 Chip Think",
+      "facebook_reels": "https://www.facebook.com/profile.php?id=61596066023456&sk=reels_tab",
+      "why": "使用者 2026-11-27、2026-12-02 指定；和我們同一週開始，2026-11-27 有 2,983 位追蹤、12-02 有 6,209 位；Reels 1,500–34 萬次觀看；v6 就是照它做的",
+      "snapshots": [
+        { "date": "2026-12-02", "followers": 6209, "recent_reel_views": [1498, 96000, 7226, 47000, 3677, 22000, 10000, 71000, 340000, 2356] }
+      ]
+    }
+  ],
+  "candidates": [
+    { "name": "Meko Hsu", "url": "https://www.facebook.com/reel/1757998681968198", "why": "用 Claude Code 雲端版自動做動畫影片（聲音複製、剖面和 3D 動畫、自動找素材），一天 6.3 萬自然觀看；題材是健康，不同觀眾，只學做法", "added": "2026-12-02" }
+  ]
+}
