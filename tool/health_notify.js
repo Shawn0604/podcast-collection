@@ -37,6 +37,26 @@ async function main() {
     console.log('已私訊日報：\n' + j.text.replace(/<[^>]+>/g, ''));
     return;
   }
+  if (action === 'gemini') {
+    // AI 助理用的 Gemini：列出能產生文字的模型，試問一題，印出花多久、用了多少 token
+    const key = env.GEMINI_API_KEY;
+    if (!key) throw new Error('沒有 GEMINI_API_KEY');
+    const H = { 'x-goog-api-key': key, 'Content-Type': 'application/json' };
+    const list = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: H }).then(r => r.json());
+    const models = (list.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace('models/', ''));
+    console.log('能產生文字的模型（' + models.length + '）：\n  ' + models.join('\n  '));
+    let mine = [];
+    try { mine = (await import('../lib/assistant_chat.mjs')).MODELS || []; } catch (e) { /* 還沒有助理 */ }
+    const tryList = mine.length ? mine : models.filter(x => /flash/.test(x) && !/tts|image|live|audio|embedding/.test(x)).slice(0, 4);
+    for (const m of tryList) {
+      const t = Date.now();
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', { method: 'POST', headers: H, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: '用一句繁體中文說你是誰' }] }] }) });
+      const j = await r.json().catch(() => ({}));
+      const text = r.ok ? (((j.candidates || [])[0] || {}).content || { parts: [] }).parts.map(p => p.text || '').join('').trim() : '';
+      console.log(m + '：HTTP ' + r.status + '，' + (Date.now() - t) + ' ms，' + (r.ok ? text + '（token ' + JSON.stringify(j.usageMetadata || {}) + '）' : JSON.stringify(j.error || j).slice(0, 400)));
+    }
+    return;
+  }
   if (action === 'dry') {
     const r = await fetch('https://fiveminute.today/health/tick', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: env.SEND_API_KEY, dry: true }) });
     const j = await r.json().catch(() => ({}));

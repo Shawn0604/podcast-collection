@@ -20,9 +20,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'chat-id＝列出最近私訊過 bot 的人；test＝送一則測試私訊給 TELEGRAM_OWNER_CHAT；dry＝線上判斷一次、只印結果；report＝現在私訊一份昨天的日報；avatar＝換 bot 頭像；webhook＝設定助理狀況按鈕；unhook＝拿掉按鈕的 webhook'
+        description: 'chat-id＝列出最近私訊過 bot 的人；test＝送一則測試私訊給 TELEGRAM_OWNER_CHAT；dry＝線上判斷一次、只印結果；report＝現在私訊一份昨天的日報；avatar＝換 bot 頭像；webhook＝設定助理狀況按鈕；unhook＝拿掉按鈕的 webhook；gemini＝列出 AI 助理能用的 Gemini 模型並試問一題'
         type: choice
-        options: [chat-id, test, dry, report, avatar, webhook, unhook, ask]
+        options: [chat-id, test, dry, report, avatar, webhook, unhook, ask, gemini]
         default: chat-id
       question:
         description: 'action=ask 時要問的話'
@@ -52,6 +52,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
           SEND_API_KEY: ${{ secrets.SEND_API_KEY }}  # dry、report、webhook 用
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}  # gemini 用（AI 助理）
           ACTION: ${{ github.event_name == 'workflow_dispatch' && inputs.action || 'forward' }}
           BEFORE: ${{ github.event.before }}
           AVATAR: ${{ inputs.avatar }}
