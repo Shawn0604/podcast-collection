@@ -21,7 +21,7 @@ const BANNED = [
   [/簡單(來)?說|總(而言)?之|值得注意的是|有[兩三]件事/, '套路轉折詞'],
   [/——|—/, '破折號'],
 ];
-const LIMITS = { scenes: [5, 8], chars: [140, 185], line: 24 };  // 2026-11-28：字幕放大、旁白放慢，一句短一點、總字數少一點，影片才不會超過 55 秒
+const LIMITS = { scenes: [5, 8], chars: [140, 172], line: 24 };  // 2026-11-28：字幕放大、旁白放慢，一句短一點、總字數少一點，影片才不會超過 55 秒；2026-11-30：184 字做出 60.3 秒、超過 58 秒上限，上限改 172（2026-11-30 那支沒補發）
 // 英文版：算字數（words）。Kokoro af_heart 每秒約 2.9 字，140 字約 48 秒（加上場間停頓約 52 秒）
 const LIMITS_EN = { words: [100, 140], line: 20 };
 const BANNED_EN = [
@@ -144,7 +144,7 @@ function check(dir, opts) {
     if (s.type === 'chain' && (s.nodes || []).length < 2) errors.push(at + '：chain 要 2 個以上 nodes');
   });
   if (en) { if (chars < LIMITS_EN.words[0] || chars > LIMITS_EN.words[1]) errors.push('narration is ' + chars + ' words, needs ' + LIMITS_EN.words.join('–') + ' (af_heart about 40–52 seconds)'); }
-  else if (chars < LIMITS.chars[0] || chars > LIMITS.chars[1]) errors.push('旁白總共 ' + chars + ' 字，要 ' + LIMITS.chars.join('–') + ' 字（放慢後的 Leda 約 42–55 秒）');
+  else if (chars < LIMITS.chars[0] || chars > LIMITS.chars[1]) errors.push('旁白總共 ' + chars + ' 字，要 ' + LIMITS.chars.join('–') + ' 字（放慢後的 Leda 約 46–57 秒）');
 
   // 數字查證：畫面與旁白的每個數字，都要在最近 7 天的日報（sections、summary、sources；英文版也查 en/ 底下的）出現過，或寫在 derived 說明怎麼算的
   const issues = path.dirname(inEn ? path.dirname(path.resolve(dir)) : path.resolve(dir));
