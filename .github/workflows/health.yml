@@ -4,7 +4,8 @@
 # - 手動執行：chat-id＝列出最近私訊過 bot 的人（第一次設定時找使用者的 chat id）；test＝送一則測試私訊；
 #   dry＝請 /health/tick 用現在的資料判斷一次，印出「會做什麼」（不修、不私訊、不叫 Claude）；report＝現在私訊一份昨天的日報；
 #   avatar＝把 assets/assistant-avatar/ 裡選的那張設成 bot 的頭像（頻道的頭像不受影響）；
-#   webhook＝設定「📊 助理狀況」按鈕（functions/telegram/webhook.js）；unhook＝拿掉（chat-id 要用時）
+#   webhook＝設定「📊 助理狀況」按鈕（functions/telegram/webhook.js）；unhook＝拿掉（chat-id 要用時）；
+#   ask＝替使用者問助理一句話（和在 Telegram 打字一樣：馬上回狀況、叫醒 Claude 查，幾分鐘後私訊回答；測試「直接問助理」用）
 # 需要 repo secrets：TELEGRAM_BOT_TOKEN（和頻道同一個 bot）、TELEGRAM_OWNER_CHAT（chat-id 找到的數字）
 # 每小時的檢查本身不在這裡：在 functions/health/tick.js（Apps Script 的 healthTick 準時呼叫；GitHub 的排程常晚 3 小時）
 name: health
@@ -21,8 +22,11 @@ on:
       action:
         description: 'chat-id＝列出最近私訊過 bot 的人；test＝送一則測試私訊給 TELEGRAM_OWNER_CHAT；dry＝線上判斷一次、只印結果；report＝現在私訊一份昨天的日報；avatar＝換 bot 頭像；webhook＝設定助理狀況按鈕；unhook＝拿掉按鈕的 webhook'
         type: choice
-        options: [chat-id, test, dry, report, avatar, webhook, unhook]
+        options: [chat-id, test, dry, report, avatar, webhook, unhook, ask]
         default: chat-id
+      question:
+        description: 'action=ask 時要問的話'
+        default: '今天有問題嗎？'
       avatar:
         description: 'action=avatar 時用哪一張（assets/assistant-avatar/）'
         type: choice
@@ -51,6 +55,7 @@ jobs:
           ACTION: ${{ github.event_name == 'workflow_dispatch' && inputs.action || 'forward' }}
           BEFORE: ${{ github.event.before }}
           AVATAR: ${{ inputs.avatar }}
+          QUESTION: ${{ inputs.question }}
         run: |
           files=""
           if [ "$ACTION" = "forward" ]; then

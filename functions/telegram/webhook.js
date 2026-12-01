@@ -6,10 +6,12 @@
 // /admin 在 Cloudflare Access 後面，這裡用 env.ASSETS 從網站裡面讀）。
 // 週報建議下面的「✅ 同意」「❌ 不要」（ap:／rj:＋建議編號）→ 觸發 .github/workflows/approve.yml（見 docs/learning.md〈一鍵同意〉）。
 // 值班助理修法的「✅ 合併」「❌ 不要」「↩️ 撤回」（fx:m:／fx:n:／fx:r:）→ 觸發 .github/workflows/fix.yml（tool/fix_branch.js；見 docs/admin.md〈值班助理〉）。
+// 直接打字（使用者 2026-12-01：要是智能體，不只是 9 個按鈕）：馬上回一則現在的狀況，同時叫醒 Claude 的值班助理（mode chat，routine/assistant-prompt.txt）
+// 去查、能修的直接修，查完把回答推到 notes/assistant/chat-*.txt，health.yml 私訊回來。一天最多 CHAT_LIMIT 次（和寫日報共用 Claude 的用量）。
 // 只回 TELEGRAM_OWNER_CHAT（使用者本人）；別人私訊 bot 一律不理。驗證：setWebhook 時帶的 secret_token（lib/tg_secret.mjs）。
 // 設定（一次；改了選單也要再跑）：GitHub Actions → health → Run workflow `webhook`。設了 webhook 之後 getUpdates 不能用（chat-id 要先 unhook）。
 // Pages secrets：SEND_API_KEY、MAIL_DISPATCH_TOKEN、TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT
-import { load, statusText, statusButtons, dailyReport, reportButtons, tg } from '../health/tick.js';
+import { load, statusText, statusButtons, dailyReport, reportButtons, tg, snapshot, wakeClaude } from '../health/tick.js';
 import { app, gh, overviewData } from '../../lib/admin_data.mjs';
 import { tgSecret } from '../../lib/tg_secret.mjs';
 import * as V from '../../lib/bot_views.mjs';
@@ -23,6 +25,34 @@ const api = (env, method, body) => fetch('https://api.telegram.org/bot' + env.TE
   method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
 }).then(r => r.json()).catch(() => ({}));
 const adminLink = { inline_keyboard: [[{ text: '📊 打開後台', url: ADMIN }]] };
+const CHAT_LIMIT = 30;
+
+// 今天問了幾次（Cloudflare 的快取當計數器；不同機房各算各的，只是防止一直狂按，不用精準）
+async function chatCount(add) {
+  try {
+    const key = new Request('https://fiveminute.today/__chat-count/' + taipeiToday()), cache = caches.default;
+    const r = await cache.match(key), n = r ? Number(await r.text()) || 0 : 0;
+    if (add) await cache.put(key, new Response(String(n + 1), { headers: { 'Cache-Control': 'max-age=172800' } }));
+    return n;
+  } catch (e) { return 0; }
+}
+
+// 問助理：先拿即時的狀況（和〈今天〉同一套規則），一起交給 Claude；Claude 讀不到 Apps Script、GitHub Actions 的即時資料
+async function chat(env, origin, msg) {
+  const text = String(msg.text || msg.caption || '').trim().slice(0, 2000);
+  if (!text) return tg(env, '我現在只看得懂文字；直接打字問我就好');
+  if (await chatCount(false) >= CHAT_LIMIT) return tg(env, '今天已經問了 ' + CHAT_LIMIT + ' 次。為了不吃掉每天寫日報要用的 Claude 額度，今天先到這裡；急的話打開 Claude App 的值班助理對話，或到後台看 ' + ADMIN);
+  let snap = null;
+  try {
+    const [c, mem, reach] = await Promise.all([load(env, origin), memory(env), app(env, { api: 'adminReach' }).catch(() => null)]);
+    snap = snapshot(c, Date.now(), mem);
+    const NAME = { facebook: 'Facebook', instagram: 'Instagram', threads: 'Threads', site: '網站流量', line: 'LINE', 'telegram-zh': 'TG 中文', 'telegram-en': 'TG 英文' };
+    snap.reachIssues = Object.entries((reach && reach.status) || {}).filter(([, s]) => s && s.ok === false).map(([p, s]) => (NAME[p] || p) + '：' + String(s.note || '').slice(0, 200));
+  } catch (e) { snap = { error: '讀不到即時資料：' + (e.message || e) }; }
+  const woke = await wakeClaude(env, { mode: 'chat', message: text, at: new Date().toISOString(), messageId: msg.message_id, snapshot: snap });
+  if (woke.url) await chatCount(true);
+  return tg(env, V.chatAck(text, snap && !snap.error ? snap : null, woke));
+}
 
 // 值班助理的記憶（Apps Script 指令碼屬性 health_state：最後一次檢查、今天處理過的）
 const memory = env => app(env, { api: 'healthState' }).then(r => (r && r.ok && r.state) || {}).catch(() => ({}));
@@ -120,6 +150,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       return;
     }
     if (cb && cb.data === 'noop') return api(env, 'answerCallbackQuery', { callback_query_id: cb.id });
+    if (what === 'chat' && msg) { await api(env, 'sendChatAction', { chat_id: env.TELEGRAM_OWNER_CHAT, action: 'typing' }); return chat(env, origin, msg).catch(e => tg(env, '⚠️ 沒送出去：' + V.esc(e.message || e))); }
     if (cb) await api(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: '讀取中…' });
     else await api(env, 'sendChatAction', { chat_id: env.TELEGRAM_OWNER_CHAT, action: 'typing' });
     return reply(env, origin, what, what === 'status' && cb && cb.message && cb.message.message_id);

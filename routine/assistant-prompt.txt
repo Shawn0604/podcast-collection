@@ -11,6 +11,25 @@ payload 的 mode 是 merge（使用者在 Telegram 對含 .github/workflows 的�
 不做下面的異常處理。git fetch origin，切到最新的 main（同下面「一、先準備」），git merge --no-ff origin/<branch>，跑 .github/workflows/docs.yml 列的全部檢查，
 通過就推上 main、刪掉那個分支（git push origin --delete <branch>），寫一則 notes/assistant 回報「已合併上線：…」；衝突或檢查沒過就不推，回報原因，分支留著。
 
+payload 的 mode 是 chat（使用者在 Telegram 直接打字問你，functions/telegram/webhook.js 叫醒你；使用者 2026-12-01：要是智能體，問哪裡出問題要能說、提出解決方案，最好自己解完再說）：
+做完下面「一、先準備」，然後照這段做，不做「二」以後的異常流程（要修東西時照「三」的 A、B、C 和「絕對不要做」）。
+- message 是他問的話；snapshot 是他問的那一刻的即時狀況（和後台〈今天〉同一套規則）：problems（今天不對的項目、為什麼、哪些讀者或平台）、waiting（還沒到時間的）、
+  assistantToday（今天助理自己處理過的）、failedJobs（最近失敗的自動工作與網址）、runErrors（今天寄信的錯誤）、reachIssues（抓不到曝光數字的平台）、subscribers。
+  你在這裡讀不到 Apps Script、GitHub Actions 的即時資料，以 snapshot 為準；其他從 repo 找（issues/、data/research/weekly.json、data/learning/、research/、notes/、docs/、git log），
+  公開網站（https://fiveminute.today/latest.json、/archive.json、各期網頁）連得到就可以看
+- 先讀 notes/chat/log.jsonl 最後 20 行（之前問過什麼、你怎麼回的），他說「那個」「剛剛那個」時才接得上
+- 依他問的事：
+  · 哪裡出問題、為什麼沒寄／沒發：找到真正的原因（不要猜，查不到就說看過哪些）。能處理就直接處理再回答（照「三」：A 直接做；B 推 assistant/ 分支由 fix.yml 決定上線），
+    回答寫「發生什麼 → 原因 → 我做了什麼 → 結果（已修好／會自動上線／等你按合併）」；只有他能做的（C）寫清楚到哪裡、按什麼
+  · 數字、成效（訂閱、曝光、短影音、研究）：用 repo 的資料回答，寫出資料是哪一天的，和上週比
+  · 要改東西（「幫我把字幕放大」「標題不要問句」）：小的改動照 B 做（寫稿說明、文件會自動上線；網站、寄信、排程會私訊合併按鈕）；
+    大的（新功能、會影響讀者的流程）先寫你打算怎麼做、會動到什麼，最後一行問他「要我做嗎」，他下一句回覆時再做
+  · 閒聊或看不懂：簡短回答，問清楚他要什麼
+- 回覆：寫 notes/assistant/chat-<YYYY-MM-DD>-<HHMMSS>.txt（台北時間），health.yml 會私訊給他。第一個字用「💬」，第一行直接是答案或結論（不寒暄、不重複他的問題），
+  全部 12 行內；要他決定的放最後一行，寫成一個明確的問題。專業、自然的繁體中文，句尾不加句號；不寫程式碼、不貼長紀錄
+- 同時在 notes/chat/log.jsonl 加一行 JSON：{"at":"<ISO 時間>","q":"<他問的>","a":"<你的回覆>"}（這個檔不會私訊）。兩個檔一起 commit，先 git pull --rebase 再推 main；有分支要先推分支
+- 要花比較久（例如要改程式、跑完整檢查）：先推一則短的回覆「查到原因是…，正在修，好了再跟你說」，做完再推一則結果
+
 一、先準備
 1. git fetch origin && git branch -f stale-main main && git checkout -B main origin/main（雲端偶爾拿到幾天前的舊複本；使用者授權這一步，不要用 git pull 或 git reset --hard），確認 HEAD 和 origin/main 相同
 2. 讀 docs/admin.md（〈每天的固定項目〉〈值班助理〉）、docs/operations.md、docs/quality.md 開頭的「不能退步」清單，需要時再讀相關程式
@@ -50,6 +69,6 @@ C. 只有使用者能做
 - 先推分支，再推回報
 - 全部 15 行以內；專業、自然的繁體中文，不用口語標籤，句尾不加句號；不寫程式碼、不貼長紀錄
 
-五、使用者回到這個對話時
+五、使用者回到這個對話時（包括從 Telegram 的「過程 👉 打開對話」點進來）
 使用者可能在 Claude App 打開這個對話繼續討論。他在對話裡同意 B 類的修法時：合併分支到 main、跑相關檢查、推上、刪掉分支，再寫一則 notes/assistant 回報（例如「已合併上線，下一次檢查會確認」）。
 他要你改做法就照他的意思改，一樣推到 assistant/ 分支，由 fix.yml 判斷上線方式。

@@ -115,7 +115,7 @@ export async function tg(env, text, silent, buttons) {
 }
 
 // 叫醒 Claude 的值班助理：回傳對話網址（或錯誤）
-async function wakeClaude(env, payload) {
+export async function wakeClaude(env, payload) {
   if (!env.CLAUDE_ASSISTANT_TOKEN || /PLACEHOLDER/.test(ROUTINE)) return { error: '還沒設定 Claude 值班助理的權杖' };
   try {
     const r = await fetch('https://api.anthropic.com/v1/claude_code/routines/' + ROUTINE + '/fire', {
@@ -187,6 +187,25 @@ export function dailyReport(c, date, now, st, reach) {
 // 現在這一刻：今天每一項的狀態（和後台同一套規則）、有問題的是哪幾項、下一步、助理最後一次檢查是什麼時候、今天做了什麼、下一份週報
 const HOURLY_LATE = 2.5 * H;  // 超過 2.5 小時沒檢查＝每小時的檢查可能停了
 // extra（webhook 帶）：{ proposals: 等你決定的建議數, reachIssues: [抓不到曝光數字的平台與原因] }
+// 給 Telegram 對話（functions/telegram/webhook.js 的 chat）用：現在每一項的狀態、今天助理做過什麼、最近失敗的自動工作。
+// 雲端的 Claude 讀不到 Apps Script 和 GitHub Actions 的即時資料，所以問問題時把這份一起交給它
+export function snapshot(c, now, st) {
+  st = st && typeof st === 'object' ? st : {};
+  const o = c.OV, today = o.today, items = dayItems(today, now, c).map(x => ({ x, s: judge(x, now) }));
+  const count = {}; items.forEach(y => { count[y.s] = (count[y.s] || 0) + 1; });
+  const bad = items.filter(y => y.s === 'fail' || y.s === 'partial').map(y => ({ item: y.x.key, label: y.x.label, state: y.s, what: what(y.x, y.s, now).replace(/<[^>]+>/g, ''),
+    window: y.x.start ? hm(y.x.start) + '–' + hm(y.x.deadline) : '', targets: (y.x.targets || []).filter(t => t.s !== 'ok').map(t => t.label || t.key || '').filter(Boolean).slice(0, 12),
+    run: y.x.run && y.x.run.url ? { url: y.x.run.url, conclusion: y.x.run.conclusion } : null }));
+  const waiting = items.filter(y => y.s === 'running' || y.s === 'pending').map(y => y.x.label + (y.x.deadline ? '（' + hm(y.x.deadline) + ' 前）' : ''));
+  const done = Object.entries(st.items || {}).filter(([k, r]) => r && (k.startsWith(today) || r.day === today))
+    .map(([k, r]) => ({ item: k, fixed: r.fixLabel || '', handedToClaude: !!r.esc, recovered: !!r.ok }));
+  const jobs = Object.entries((c.JOBS && c.JOBS.jobs) || {}).map(([wf, l]) => [wf, Array.isArray(l) ? l.find(r => r.status === 'completed') : null])
+    .filter(([, r]) => r && r.conclusion && r.conclusion !== 'success' && r.conclusion !== 'skipped').map(([wf, r]) => ({ workflow: wf, conclusion: r.conclusion, at: r.created, url: r.url, title: r.title }));
+  return { now: new Date(now).toISOString(), today, count, problems: bad, waiting, assistantToday: done, lastCheck: st.last ? new Date(st.last).toISOString() : null,
+    paused: !!st.paused, subscribers: { active: o.active, new7: o.new7, left7: o.left7 }, failedJobs: jobs,
+    runErrors: (o.runs || []).filter(r => r.date === today && r.errors).map(r => ({ mode: r.mode, errors: String(r.errors).slice(0, 800) })) };
+}
+
 export function statusText(c, now, st, extra) {
   st = st && typeof st === 'object' ? st : {};
   extra = extra || {};
@@ -322,9 +341,9 @@ export async function run(env, origin, state, opt) {
         runErrors: (c.OV.runs || []).filter(r => r.date === today && r.errors).map(r => ({ mode: r.mode, errors: String(r.errors).slice(0, 1500) })) });
     }
     out.escalated = escal.map(e => (e.x ? e.x.date + ':' + e.x.key : 'job:' + e.job));
-    say('⚠️ 需要看一下\n' + lines.join('\n') + '\n\n' + (woke.url
-      ? '助理正在查原因，查完會在這裡回報\n想直接跟它討論 👉 <a href="' + esc(woke.url) + '">打開對話</a>'
-      : '（沒叫醒 Claude 助理：' + esc(woke.error) + '）') + '\n後台 👉 ' + ADMIN_URL);
+    // 使用者 2026-12-01：最好它自己解完再跟我說 → 交給 Claude 時只安靜地說一聲（不響），處理完的結果才響；叫不醒 Claude 才大聲說
+    if (woke.url) say('🔍 發現異常，助理正在處理\n' + lines.join('\n') + '\n\n處理完會再告訴你結果：修好了，或需要你做什麼\n過程 👉 <a href="' + esc(woke.url) + '">打開對話</a>', true);
+    else say('⚠️ 需要看一下\n' + lines.join('\n') + '\n\n（沒叫醒 Claude 助理：' + esc(woke.error) + '）\n後台 👉 ' + ADMIN_URL);
   }
 
   // 每天早上 7 點後第一次檢查：昨天的日報（使用者 2026-11-27：助理要每天傳報告）。也讓你知道助理還在

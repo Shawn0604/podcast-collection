@@ -105,4 +105,21 @@ const pt = V.proposalText(prop, 1);
 assert.ok(/建議 1：R2 人名＋職稱：原話/.test(strip(pt)) && /觀察中 → 測試中/.test(strip(pt)) && /怎麼試：單數日用新標題/.test(pt) && /&lt;b&gt;/.test(pt), pt);
 assert.deepStrictEqual(V.proposalButtons(prop).inline_keyboard[0].map(b => b.callback_data), ['ap:2026-12-07-1', 'rj:2026-12-07-1']);
 assert.ok(V.proposalButtons(prop).inline_keyboard[0].every(b => Buffer.byteLength(b.callback_data) <= 64), 'Telegram callback_data 最多 64 bytes');
+// 💬 直接打字＝問助理（使用者 2026-12-01：要是智能體，不只是按鈕）
+for (const [q, want] of [['今天有什麼問題嗎', 'chat'], ['英文版為什麼沒寄？', 'chat'], ['這週訂閱怎麼樣', 'chat'], ['幫我把字幕再放大一點', 'chat'],
+  ['你好', 'help'], ['謝謝！', 'help'], ['/foo', 'help'], ['', 'help'], ['📊 狀況', 'status'], ['/stats', 'stats']]) assert.strictEqual(V.route(q), want, q);
+assert.ok(V.isProblemQ('今天有什麼問題嗎') && V.isProblemQ('英文版為什麼沒寄') && !V.isProblemQ('這週訂閱怎麼樣'));
+assert.strictEqual(V.KEYBOARD.input_field_placeholder, '直接問我，例如：今天有問題嗎？');
+assert.ok(/直接打字問我/.test(strip(V.help())));
+const snap = { problems: [{ label: '英文美洲版', state: 'fail', what: '過了 19:50 還沒推上 <b>' }], failedJobs: [{ workflow: 'short.yml', conclusion: 'failure' }], waiting: [], assistantToday: [{ fixed: 'Threads 重發一次' }] };
+const woke = { url: 'https://claude.ai/code/session_x' };
+let ack = V.chatAck('今天有問題嗎', snap, woke);
+for (const re of [/先給你現在看得到的/, /🔴 英文美洲版：過了 19:50 還沒推上 &lt;b&gt;/, /自動工作 short\.yml 最近一次失敗/, /今天已經自己處理：Threads 重發一次/, /我去查原因，能修的直接修好，約 3–6 分鐘/, /session_x/])
+  assert.ok(re.test(ack), re + '\n' + ack);
+ack = V.chatAck('今天有問題嗎', { problems: [], failedJobs: [], waiting: ['英文歐洲版（15:50 前）'], assistantToday: [] }, woke);
+assert.ok(/🟢 先說結論：今天的每一項目前都正常，還在等：英文歐洲版/.test(ack), ack);
+ack = V.chatAck('這週訂閱怎麼樣', snap, woke);
+assert.ok(!/英文美洲版/.test(ack) && /我去查，約 3–6 分鐘/.test(ack), '不是在問問題就不列狀況：' + ack);
+ack = V.chatAck('今天有問題嗎', null, { error: 'Claude 429' });
+assert.ok(/叫不醒 Claude（Claude 429）/.test(ack), ack);
 console.log('all bot view tests passed');

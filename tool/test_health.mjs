@@ -83,7 +83,8 @@ r = await go(r.st, at('10:45'));
 assert.strictEqual(posts(/anthropic/).length, 1);
 const fired = JSON.parse(posts(/anthropic/)[0].body.text);
 assert.strictEqual(fired.problems[0].item, 'asia'); assert.ok(/補寄/.test(fired.problems[0].tried));
-assert.ok(/⚠️/.test(r.out.messages[0].text) && /session_x/.test(r.out.messages[0].text) && /試過/.test(r.out.messages[0].text));
+assert.ok(/🔍 發現異常，助理正在處理/.test(r.out.messages[0].text) && /session_x/.test(r.out.messages[0].text) && /試過/.test(r.out.messages[0].text), r.out.messages[0].text);
+assert.ok(r.out.messages[0].silent, '交給 Claude 時不響，處理完的回報才響（使用者 2026-12-01）');
 assert.strictEqual(posts(/dispatches/).length, 0, 'no second auto-fix');
 // 收到了 → 已恢復
 W.asia = { active: 3, sent: 3, late: 0, unsent: [] };
@@ -194,6 +195,12 @@ assert.ok(!/需要你做的事/.test(s12));
 s12 = T.statusText(c12, at('20:30'), {}, { proposals: 2, reachIssues: ['Threads 的曝光數字抓不到（權杖可能過期，要重新授權）'] });
 assert.ok(/📊 <b>助理狀況<\/b>[^\n]*\n\n🙋 <b>需要你做的事<\/b>\n• 有 2 條建議等你決定（按「🧪 學習」）\n• Threads 的曝光數字抓不到（權杖可能過期，要重新授權）\n\n🔴/.test(s12), s12);
 assert.deepStrictEqual(T.statusButtons(today).inline_keyboard[0].map(b => b.callback_data), ['status', 'report']);
+// Telegram 對話（使用者 2026-12-01）交給 Claude 的快照：今天哪幾項不對、助理做過什麼
+const sn = T.snapshot(c12, at('20:30'), { last: at('10:05'), items: { [today + ':social']: { at: 1, fix: 1, fixLabel: 'Threads 重發一次' } } });
+assert.strictEqual(sn.today, today);
+assert.ok(sn.problems.length && sn.problems.every(x => x.label && typeof x.what === 'string' && !/<[^>]+>/.test(x.what)), JSON.stringify(sn.problems));
+assert.deepStrictEqual(sn.assistantToday[0], { item: today + ':social', fixed: 'Threads 重發一次', handedToClaude: false, recovered: false });
+assert.ok(JSON.stringify(sn).length < 30000, '快照要小，一起放進叫醒 Claude 的訊息');
 console.log('12 ok: telegram status text');
 fs.unlinkSync(tmp);
 console.log('all tick tests passed');
