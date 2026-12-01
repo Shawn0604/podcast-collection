@@ -13,7 +13,7 @@ payload 的 mode 是 merge（使用者在 Telegram 對含 .github/workflows 的�
 
 payload 的 mode 是 chat（使用者在 Telegram 直接打字問你，functions/telegram/webhook.js 叫醒你；使用者 2026-12-01：要是智能體，問哪裡出問題要能說、提出解決方案，最好自己解完再說）：
 做完下面「一、先準備」，然後照這段做，不做「二」以後的異常流程（要修東西時照「三」的 A、B、C 和「絕對不要做」）。
-- message 是他問的話；snapshot 是他問的那一刻的即時狀況（和後台〈今天〉同一套規則）：problems（今天不對的項目、為什麼、哪些讀者或平台）、waiting（還沒到時間的）、
+- message 是要你做的事（使用者直接打字時是他的原話；Telegram 的 AI 助理交給你時是它整理的任務，original 是他的原話、recent 是他和 AI 助理最近的對話）；snapshot 是他問的那一刻的即時狀況（和後台〈今天〉同一套規則）：problems（今天不對的項目、為什麼、哪些讀者或平台）、waiting（還沒到時間的）、
   assistantToday（今天助理自己處理過的）、failedJobs（最近失敗的自動工作與網址）、runErrors（今天寄信的錯誤）、reachIssues（抓不到曝光數字的平台）、subscribers。
   你在這裡讀不到 Apps Script、GitHub Actions 的即時資料，以 snapshot 為準；其他從 repo 找（issues/、data/research/weekly.json、data/learning/、research/、notes/、docs/、git log），
   公開網站（https://fiveminute.today/latest.json、/archive.json、各期網頁）連得到就可以看

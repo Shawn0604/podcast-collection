@@ -238,7 +238,7 @@ flowchart LR
 | [research/growth-plan.json](research/growth-plan.json)、[research/peers.json](research/peers.json)、`research/growth/` | 計畫與結果、成熟產品、每週的成長研究（`summary.json` 給後台和 Telegram，`auto.json` 是上次自動開始的結果） |
 | [tool/plan_action.js](tool/plan_action.js)、[tool/auto_experiment.js](tool/auto_experiment.js) | 開始執行、停止、我做完了、結束；寫稿實驗自動開始 |
 | [.github/workflows/plan.yml](.github/workflows/plan.yml)、[.github/workflows/preview.yml](.github/workflows/preview.yml)、[.github/workflows/research.yml](.github/workflows/research.yml)、[.github/workflows/health.yml](.github/workflows/health.yml) | 按鈕、網站改動預覽、每週一的資料、私訊 |
-| [lib/bot_views.mjs](lib/bot_views.mjs)、[functions/telegram/](functions/telegram/) | Telegram 九個按鈕的內容與 webhook |
+| [lib/bot_views.mjs](lib/bot_views.mjs)、[lib/assistant_chat.mjs](lib/assistant_chat.mjs)、[functions/telegram/](functions/telegram/) | Telegram 九個按鈕的內容、AI 助理（直接打字問）與 webhook |
 
 ---
 
@@ -579,6 +579,7 @@ podcast-collection/
 │   ├── line_card.mjs             ← LINE 卡片（中英文）
 │   ├── line_menu.mjs             ← 英文讀者接上英文圖文選單
 │   ├── bot_views.mjs             ← 值班助理 bot 九個按鈕的內容
+│   ├── assistant_chat.mjs        ← Telegram 的 AI 助理（Gemini 查資料回答、確認按鈕、交給 Claude）
 │   └── admin_data.mjs            ← 後台和 bot 共用的資料讀取
 ├── apps-script/                  ← 試算表 API（自動部署）
 ├── tool/                         ← 寄信、建站、名詞與節目頁、PDF、分享圖、社群圖卡、檢查、抓資料、市場表、Telegram、Threads、Facebook、LINE 選單、測試
@@ -690,6 +691,7 @@ podcast-collection/
 
 | 版本 | 日期 | 重點 |
 |---|---|---|
+| v8.14 | 2026-12-01 | **Telegram 的 AI 助理**（使用者：要一個 AI 助理，不是打關鍵字才撈資料；要免費）：直接打字，Gemini（免費金鑰）自己決定查哪些資料、幾秒內回答、記得最近的對話；補寄、重發、重新部署附「✅ 確認」按鈕，按了才做；要改程式的交給 Claude 值班助理 |
 | v8.13 | 2026-12-01 | **值班助理的修法自動上線**（使用者：可以有問題自動修好嗎）：只改說明文件、寫稿說明、內容檢查的修法通過檢查就直接上線，私訊附「撤回」；碰到寄信、網站、排程等的在 Telegram 按「合併」就上線，不用回到對話（`fix.yml`、`tool/fix_branch.js`）。同一天：英文歐洲／美洲版推上時也寄還在等的亞洲英文讀者；中文短影音旁白上限 172 字；每日排程開頭先換到最新版再讀寫稿說明 |
 | v8.12 | 2026-11-28 | **後台分成 5 大類**（使用者：分頁太多）：今天、成長、讀者、助理、設定，類別裡用小分頁；頁面 id 與書籤不變、左右滑照順序換頁。〈研究〉最上面加「每週一自動執行」（下一次、上一次、自動開始了哪個實驗、5 支短影音的進度；`research/growth/auto.json`） |
 | v8.11 | 2026-11-28 | **研究改成成績單 → 卡在哪一步 → 正在試 → 學到的**（使用者：核心是曝光、追蹤、訂閱一週比一週好而且對讀者有幫助，研究太模糊）：四個數字含「有幫助」（好評比例、退訂）當守門；漏斗瓶頸由成長研究選；**寫稿實驗自動跑**（使用者同意；一次一個、5 支短影音量到 24 小時才開始、停止就改回去、結束時自動改成採用或不採用；`tool/auto_experiment.js`、`plan_action.js close`）；學習紀錄只補證據，不再產生一鍵同意的建議；Telegram 🔎 同一套結構 |

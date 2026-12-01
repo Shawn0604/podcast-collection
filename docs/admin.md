@@ -350,22 +350,40 @@ flowchart LR
 
 ### 直接問助理（2026-12-01）
 
-使用者：Telegram 應該是一個智能體，不只是 9 個按鈕；出問題時問它哪裡出問題，它要能說、提出解決方案，最好自己解完再跟我說。
+使用者：Telegram 應該是一個智能體，不只是 9 個按鈕；出問題時問它哪裡出問題，它要能說、提出解決方案，最好自己解完再跟我說。同一天：「我要的是一個 AI 助理，不是我打關鍵字才去後端撈資料」，要免費 → 第一線改成 Gemini（AI Studio 免費金鑰），Claude 只做要改程式、深入查的事。
+
+**AI 助理**（[lib/assistant_chat.mjs](../lib/assistant_chat.mjs)）：
 
 ```
-你在 Telegram 打字（不是按鈕、不是指令）
-  → functions/telegram/webhook.js
-     1. 讀現在的狀況（和〈今天〉同一套規則：tick.js 的 snapshot）
-     2. 叫醒 Claude 值班助理（routine，payload mode chat：你的問題＋快照）
-     3. 馬上回一則：在問問題就先列現在不對的項目、今天已經自己處理的；再說「約 3–6 分鐘回你」＋對話連結
+你在 Telegram 打字（不是按鈕、不是指令；打招呼也算）
+  → functions/telegram/webhook.js → Gemini（GEMINI_API_KEY，免費金鑰；模型依序 gemini-3.8-flash → gemini-3.5-flash → gemini-flash-lite-latest，額度用完或忙線就換下一個）
+     自己決定查哪些資料（可以一次查好幾份，最多 4 輪、22 秒內）：
+       today_status、yesterday_report、growth_stats、subscribers、shorts_performance、reader_feedback、research、learning、weekly_report、automation_runs
+       （和按鈕、後台同一份資料；送出前遮掉 Email、拿掉 LINE 名稱與頭像、權杖）
+     幾秒內回答：先講結論，3–8 行，純文字
+     要補寄、重發社群、重新部署 → 只在回覆下面放「✅ 確認」按鈕（ai:m:<時段>、ai:p:<平台>、ai:s）
+       你按了 → 先寫後台紀錄（AI 助理／chat-action，寫不進去就不做）→ 觸發 mail.yml（只寄還沒收到的人）、threads.yml／facebook.yml／telegram.yml（已貼過會跳過）、site.yml
+     要改程式、改設定、查 GitHub 紀錄找原因 → hand_to_claude：交給下面的 Claude（回覆最後附「約 3–6 分鐘回你」＋對話連結）
+  記得最近 12 則對話（Cloudflare 快取，6 小時；只是讓「那個」「剛剛」接得上）
+  Gemini 全部不能用（三個模型額度都用完、沒設金鑰）→ 整個問題照原本的做法交給 Claude，並說明原因
+```
+
+- 免費額度：每個模型每天有次數上限（Google 依模型訂，可能調整），三個模型輪流用；短影音配音用的是另外的語音模型，額度分開。免費版的對話內容 Google 可能用來改進產品，所以讀者個資先遮掉。看現在能用哪些模型：health.yml 手動執行 `gemini`
+- 測試：[tool/test_assistant_chat.mjs](../tool/test_assistant_chat.mjs)（假的 Gemini）；線上試問：health.yml `ask`
+
+**交給 Claude**（Gemini 判斷要改程式或深入查、或 Gemini 不能用時）：
+
+```
+  → 讀現在的狀況（和〈今天〉同一套規則：tick.js 的 snapshot）
+  → 叫醒 Claude 值班助理（routine，payload mode chat：要它做的事、你的原話、最近的對話、快照）
   → Claude 查原因、能修的直接修（規則同下面的 A、B、C；修法照〈修法怎麼上線〉自動上線或給你合併按鈕）
   → 推 notes/assistant/chat-日期-時間.txt（💬 開頭，12 行內）＋ notes/chat/log.jsonl（問答紀錄，下一次接得上「那個」）
   → health.yml 私訊給你
 ```
 
 - 能問的：「今天有問題嗎」「英文版為什麼沒寄」「這週訂閱怎麼樣」「幫我把字幕再放大」。小改動（寫稿說明、文件）會自動上線；網站、寄信、排程的改動給你合併按鈕；大的改動先說打算怎麼做，問你要不要做
-- 打招呼、謝謝、不認得的 `/指令` 只回說明，不叫醒 Claude；按鈕照舊馬上回固定的資料
-- 每問一次＝一次 Claude 雲端工作，和每天寫日報共用用量；一天最多 30 次（`CHAT_LIMIT`，用 Cloudflare 快取計數）
+- 不認得的 `/指令` 只回說明；按鈕照舊馬上回固定的資料
+- 交給 Claude 一次＝一次 Claude 雲端工作，和每天寫日報共用用量；一天最多 30 次（`CHAT_LIMIT`，用 Cloudflare 快取計數）。Gemini 回答不算次數
 - 想接著討論：點「過程 👉 打開對話」，在 Claude App 裡繼續（routine/assistant-prompt.txt〈五〉）
 
 **異常時先處理、處理完再通知**（同一天改）：每小時的檢查遇到自己修不了的，交給 Claude 時只安靜地傳一則「🔍 發現異常，助理正在處理」（不響），Claude 處理完的回報（修好了、或需要你做什麼）才會響；叫不醒 Claude 才大聲傳「⚠️ 需要看一下」。

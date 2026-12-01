@@ -534,7 +534,7 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 
 | 方法 | 內文 | 回應 |
 |---|---|---|
-| `POST` | Telegram 的 Update（`message`、`callback_query`），標頭 `X-Telegram-Bot-Api-Secret-Token`＝`lib/tg_secret.mjs` 由 `SEND_API_KEY` 算出的值 | `200 ok`（先回、背景處理）；驗證碼不對 `403`；沒設定 `500`。只回覆 `TELEGRAM_OWNER_CHAT`：8 個選單按鈕或指令（`/status`、`/report`、`/stats`、`/shorts`、`/research`、`/readers`、`/learning`、`/weekly`、`/help`，見 [lib/bot_views.mjs](../lib/bot_views.mjs)）；「🔄 重新整理」改寫原來那則狀況；週報建議的「✅ 同意」「❌ 不要」（`ap:`／`rj:`＋建議編號）→ 觸發 `approve.yml`；值班助理修法的「✅ 合併」「❌ 不要」「↩️ 撤回」（`fx:m:`／`fx:n:`＋分支名稱、`fx:r:`＋合併的 commit）→ 觸發 `fix.yml`；其他 → 說明 |
+| `POST` | Telegram 的 Update（`message`、`callback_query`），標頭 `X-Telegram-Bot-Api-Secret-Token`＝`lib/tg_secret.mjs` 由 `SEND_API_KEY` 算出的值 | `200 ok`（先回、背景處理）；驗證碼不對 `403`；沒設定 `500`。只回覆 `TELEGRAM_OWNER_CHAT`：直接打字 → AI 助理（`lib/assistant_chat.mjs`，Gemini 查資料回答；要改程式的叫醒 Claude 值班助理 `mode: chat`）；AI 助理提議的「✅ 確認」（`ai:m:<時段>`、`ai:p:<平台>`、`ai:s`）→ 先寫 `adminLog`，再觸發 `mail.yml`、`threads.yml`／`facebook.yml`／`telegram.yml` 或 `site.yml`；8 個選單按鈕或指令（`/status`、`/report`、`/stats`、`/shorts`、`/research`、`/readers`、`/learning`、`/weekly`、`/help`，見 [lib/bot_views.mjs](../lib/bot_views.mjs)）；「🔄 重新整理」改寫原來那則狀況；週報建議的「✅ 同意」「❌ 不要」（`ap:`／`rj:`＋建議編號）→ 觸發 `approve.yml`；值班助理修法的「✅ 合併」「❌ 不要」「↩️ 撤回」（`fx:m:`／`fx:n:`＋分支名稱、`fx:r:`＋合併的 commit）→ 觸發 `fix.yml`；其他 → 說明 |
 | `GET` | 無 | `200`，一行字（確認端點存在） |
 
 ### `/u`（一鍵退訂）

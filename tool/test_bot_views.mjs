@@ -6,7 +6,7 @@ const today = '2026-11-28';
 
 // 按鈕文字、指令 → 頁面
 for (const [t, want] of [['📊 助理狀況', 'status'], ['/status', 'status'], ['/start', 'status'], ['📋 昨天日報', 'report'], ['📈 數據統計', 'stats'], ['/stats', 'stats'],
-  ['🎬 短影音成效', 'shorts'], ['🔎 研究分析', 'research'], ['💬 讀者留言', 'readers'], ['🧪 學習進度', 'learning'], ['📅 最新週報', 'weekly'], ['/help', 'help'], ['你好', 'help'], ['status', 'status'], ['📊 狀況', 'status'], ['🎬 短影音', 'shorts'], ['❓ 說明', 'help']])
+  ['🎬 短影音成效', 'shorts'], ['🔎 研究分析', 'research'], ['💬 讀者留言', 'readers'], ['🧪 學習進度', 'learning'], ['📅 最新週報', 'weekly'], ['/help', 'help'], ['你好', 'chat'], ['status', 'status'], ['📊 狀況', 'status'], ['🎬 短影音', 'shorts'], ['❓ 說明', 'help']])
   assert.strictEqual(V.route(t), want, t);
 // 每一個按鈕都有對應的頁面、每一頁都有指令
 const pages = V.KEYBOARD.keyboard.flat().map(b => V.route(b.text));
@@ -107,7 +107,7 @@ assert.deepStrictEqual(V.proposalButtons(prop).inline_keyboard[0].map(b => b.cal
 assert.ok(V.proposalButtons(prop).inline_keyboard[0].every(b => Buffer.byteLength(b.callback_data) <= 64), 'Telegram callback_data 最多 64 bytes');
 // 💬 直接打字＝問助理（使用者 2026-12-01：要是智能體，不只是按鈕）
 for (const [q, want] of [['今天有什麼問題嗎', 'chat'], ['英文版為什麼沒寄？', 'chat'], ['這週訂閱怎麼樣', 'chat'], ['幫我把字幕再放大一點', 'chat'],
-  ['你好', 'help'], ['謝謝！', 'help'], ['/foo', 'help'], ['', 'help'], ['📊 狀況', 'status'], ['/stats', 'stats']]) assert.strictEqual(V.route(q), want, q);
+  ['你好', 'chat'], ['謝謝！', 'chat'], ['/foo', 'help'], ['ai:m:europe', 'aiact'], ['ai:s', 'aiact'], ['', 'help'], ['📊 狀況', 'status'], ['/stats', 'stats']]) assert.strictEqual(V.route(q), want, q);
 assert.ok(V.isProblemQ('今天有什麼問題嗎') && V.isProblemQ('英文版為什麼沒寄') && !V.isProblemQ('這週訂閱怎麼樣'));
 assert.strictEqual(V.KEYBOARD.input_field_placeholder, '直接問我，例如：今天有問題嗎？');
 assert.ok(/直接打字問我/.test(strip(V.help())));

@@ -112,6 +112,7 @@
 | [test_plan.js](test_plan.js) | `node tool/test_plan.js`：成長計畫的測試（寫稿用現有規則、一次只試一個、停止改回去、新增規則、結束改成採用或不採用、自動開始的條件與排序、寫錯的跳過、網站、你做、不做、我做完了、規則不存在、編號與狀態不對），用暫存的計畫和 playbook，不連網路 |
 | [test_approve.js](test_approve.js) | `node tool/test_approve.js`：一鍵同意的測試（同意、不要、再按一次、狀態對不上、規則不存在、格式不對、測試中改走），用真的 playbook 複製一份，不連網路 |
 | [test_fix.js](test_fix.js) | `node tool/test_fix.js`：值班助理修法的測試：分類規則、按鈕資料，並在暫存資料夾建假的 GitHub 實際走一次自動上線、撤回、等你決定、不要、交給 Claude、不能用按鈕、檢查沒過，不連網路 |
+| [test_assistant_chat.mjs](test_assistant_chat.mjs) | `node tool/test_assistant_chat.mjs`：Telegram AI 助理（`lib/assistant_chat.mjs`）的測試：遮個資、純文字、確認按鈕、自己查資料、提議動作、交給 Claude、額度用完換模型、失敗處理，用假的 Gemini，不連網路 |
 | [test_bot_views.mjs](test_bot_views.mjs) | `node tool/test_bot_views.mjs`：bot 選單（`lib/bot_views.mjs`）的測試：每個按鈕、指令對到頁面，數據統計、短影音成效、研究分析、讀者留言、學習進度、最新週報的內容，不連網路 |
 
 ## 舊版（v1–v6 的 PDF 報告，保留給舊期）

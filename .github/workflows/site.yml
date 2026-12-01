@@ -117,8 +117,9 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
           CLAUDE_ASSISTANT_TOKEN: ${{ secrets.CLAUDE_ASSISTANT_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          node -e 'const e=process.env,o={LINE_CHANNEL_SECRET:e.LINE_CHANNEL_SECRET,LINE_CHANNEL_ACCESS_TOKEN:e.LINE_CHANNEL_ACCESS_TOKEN,SEND_API_KEY:e.SEND_API_KEY};for(const k of ["ACCESS_TEAM","ACCESS_AUD","ADMIN_EMAILS","MAIL_DISPATCH_TOKEN","BREVO_API_KEY","TELEGRAM_BOT_TOKEN","TELEGRAM_OWNER_CHAT","CLAUDE_ASSISTANT_TOKEN"])if(e[k])o[k]=e[k];require("fs").writeFileSync("/tmp/line-secrets.json",JSON.stringify(o))'
+          node -e 'const e=process.env,o={LINE_CHANNEL_SECRET:e.LINE_CHANNEL_SECRET,LINE_CHANNEL_ACCESS_TOKEN:e.LINE_CHANNEL_ACCESS_TOKEN,SEND_API_KEY:e.SEND_API_KEY};for(const k of ["ACCESS_TEAM","ACCESS_AUD","ADMIN_EMAILS","MAIL_DISPATCH_TOKEN","BREVO_API_KEY","TELEGRAM_BOT_TOKEN","TELEGRAM_OWNER_CHAT","CLAUDE_ASSISTANT_TOKEN","GEMINI_API_KEY"])if(e[k])o[k]=e[k];require("fs").writeFileSync("/tmp/line-secrets.json",JSON.stringify(o))'
           npx -y wrangler@3 pages secret bulk /tmp/line-secrets.json --project-name=fiveminute
           rm -f /tmp/line-secrets.json
       - name: Deploy to Cloudflare Pages
