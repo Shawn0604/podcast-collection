@@ -81,13 +81,22 @@ short.yml 照原本的流程跑 `tool/short_video.py`；看到 `"style": "v6"` �
 
 ## 每週模仿檢討（使用者 2026-12-02：「最重要的就是模仿」「請以最高標準來做」）
 
-在使用者電腦上的 Claude 排程（每週一 14:30，使用者電腦時區 UTC+11＝台北 11:30，排在週一週報之後），用已登入的 Chrome 做雲端排程做不到的事：打開標竿的 Facebook Reels 逐格看。每次：
+在使用者電腦上的 Claude 排程 `weekly-imitation-review`（每週一 14:30，使用者電腦時區 UTC+11＝台北 11:30，排在週一週報和當天短影音之後；app 沒開會在下次打開時補跑），用已登入的 Chrome 做雲端排程做不到的事：在 Facebook 上找、逐格看別人的 Reels。
 
-1. 我們這週的成績：每支短影音的 24 小時／3 天觀看（`data/learning/table.json`），和改版前、和標竿比
-2. 找學習對象（使用者 2026-12-02：不限晶思，符合三點的都學：Facebook Reels、差不多的內容、觀看按讚分享最多）：用 Facebook 影片搜尋（篩 Reel、本週）搜 10 個以上關鍵字（台股、台積電、輝達、外資、關稅、半導體、AI、升息、美股、匯率，加上這週日報的大事），排除房仲、抽獎、業配，依觀看數與互動率排出前 10，點進影片頁讀讚、留言、分享；挑前 3 支（晶思沒進前 3 就不硬放）逐格截圖（播放靜音、約每 2 秒一張）、讀貼文全文，寫下結構、節奏、畫面上的證據、開場與結尾。清單與找法在 [research/benchmarks/shorts-benchmarks.json](../research/benchmarks/shorts-benchmarks.json)
+**學習對象不限一個帳號**（使用者 2026-12-02：「晶思不會是唯一一個可以學習的」）。符合三點的都學：1 Facebook Reels、2 差不多的內容（財經、科技、政策的新聞解說）、3 觀看、按讚、分享最多。標準、找法和每週找到的記在 [research/benchmarks/shorts-benchmarks.json](../research/benchmarks/shorts-benchmarks.json)。
+
+每次：
+
+1. 我們這週的成績：每支短影音的 24 小時／3 天觀看（`data/learning/table.json`），和前 4 週、改版前比；上次的改進有上線就比改進前後
+2. 找學習對象：Facebook 影片搜尋（篩 Reel、本週）搜 10 個以上關鍵字（台股、台積電、輝達、外資、關稅、半導體、AI、升息、美股、匯率，加上這週日報的大事），排除房仲、抽獎、業配，依觀看數與互動率（讚＋留言＋分享）÷觀看排出前 10，點進影片頁讀讚、留言、分享；挑前 3 支逐格截圖（播放靜音、約每 2 秒一張）、讀貼文全文，寫下結構、節奏、畫面上的證據、開場與結尾
 3. 我們這週最好和最差的各一支，用同樣方法截圖，做並排對照圖
-4. 差距排行（內容與結構優先於外觀），每一項附證據；沒有明顯差距就照實說，不硬改
-5. 排第一的差距做成樣片：開分支 `imitate-日期`，改 tool/explainer、寫稿說明或檢查規則，用這週真實的題材做一支樣片，和標竿並排自己檢查至少兩輪，所有檢查都要過
-6. 報告存在 `research/imitation/日期.md`（分支上），樣片和對照圖放在使用者電腦的 handoff/模仿檢討_日期/；**不合併到 main**，等使用者說可以
+4. 評分表（8 項 1–5 分）與差距排行（內容與結構優先於外觀，每一項附證據）；沒有明顯差距就照實說，不硬改
+5. 排第一的差距做成樣片：開分支 `imitate-日期`，改 tool/explainer、寫稿說明或檢查規則，用這週真實的題材做一支樣片，和學習對象並排自己檢查至少兩輪，所有檢查都要過
+6. 交付：
+   - **報告推上 main**（只有資料）：`research/imitation/日期.json`（後台卡片讀這份）、`research/imitation/日期.md`（完整報告）、更新 shorts-benchmarks.json（每週前 10 名；連續兩週上榜的升為固定對象）、`notes/imitation/日期.txt`（health.yml 私訊到 Telegram「🎯 每週模仿檢討」）
+   - **程式改進留在分支** `imitate-日期`，不合併到 main，等使用者說可以；合併後把 json 的 `change.status` 改成 `merged`
+   - 對照圖、樣片、報告也放在使用者電腦的 handoff/模仿檢討_日期/
+
+`research/imitation/日期.json` 的欄位：`date`、`summary`（一句結論）、`scope`（搜了哪些關鍵字、看了幾支）、`ours.text`、`top`（前 10 名：name、title、url、views、reactions、comments、shares、age、note）、`studied`（逐格拆解的：name、url）、`scores`（item、best、ours、note）、`gaps`（text、evidence）、`change`（status：awaiting／merged／dropped／none；branch；what）、`next`。第一份 2026-12-02.json 是手動試做（`trial: true`，只搜一個關鍵字）。
 
 只看不互動（不按讚、不留言、不追蹤、不下載別人的影片檔）。

@@ -46,6 +46,22 @@ function experiments() {
   return md.slice(i, j < 0 ? md.length : j).split('\n').filter(l => /^- R\d+：/.test(l)).map(l => l.slice(2));
 }
 
+// 每週模仿檢討（docs/shorts-v6.md〈每週模仿檢討〉）：research/imitation/日期.json 最新一份＋最近幾次的結論；
+// 學習對象清單 research/benchmarks/shorts-benchmarks.json 的標準與最新一週找到的
+function imitation() {
+  const dir = path.join(root, 'research', 'imitation');
+  const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(n => /^\d{4}-\d{2}-\d{2}\.json$/.test(n)).sort() : [];
+  const all = files.map(f => readJson('research/imitation/' + f)).filter(Boolean);
+  const bench = readJson('research/benchmarks/shorts-benchmarks.json');
+  return {
+    latest: all.slice(-1)[0] || null,
+    history: all.slice(-8, -1).reverse().map(x => ({ date: x.date, summary: x.summary, status: x.change && x.change.status })),
+    criteria: bench && bench.criteria || null,
+    benchmarks: bench ? (bench.benchmarks || []).map(b => ({ name: b.name, url: b.facebook_reels || b.url, why: b.why })) : [],
+    candidates: bench ? (bench.candidates || []).map(b => ({ name: b.name, url: b.url, why: b.why })) : [],
+  };
+}
+
 function main() {
   const out = process.argv[2];
   if (!out) { console.error('用法：node tool/admin_bundle.js <輸出資料夾>'); process.exit(2); }
@@ -69,6 +85,7 @@ function main() {
     channels: shorts ? (shorts.channels || []).map(c => ({ name: c.name, handle: c.handle, lang: c.lang, kind: c.kind, subscribers: c.subscribers == null ? null : c.subscribers, median: c.median, count: c.count,
       best: (c.shorts || []).slice().sort((a, b) => (b.ratio || 0) - (a.ratio || 0))[0] || null })).map(c => (c.best = c.best && { title: c.best.title, views: c.best.views, ratio: c.best.ratio, url: c.best.url }, c)) : [],
     ours: shorts ? (shorts.ours || []) : [],
+    imitation: imitation(),
   };
   const dir = path.join(out, 'admin', 'data');
   fs.mkdirSync(dir, { recursive: true });
@@ -77,4 +94,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { latestWeekly, playbook, experiments };
+module.exports = { latestWeekly, playbook, experiments, imitation };

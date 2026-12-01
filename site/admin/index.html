@@ -1153,7 +1153,34 @@ async function renderResearch(useCached) {
     + '<div class="rs-last">' + (g ? '<span>上一次 ' + md(g.date) + '</span>' + (stale ? '<span class="rs-warn">超過一週沒有更新，上週一可能沒跑完</span>' : '') : '<span>還沒跑過</span>')
     + (auto && auto.msg && (auto.started || !/還在量/.test(auto.msg)) ? '<span>' + esc(auto.msg) + '</span>' : '') + '</div>'  // 還在量的進度看下面那條就好
     + (cov >= 5 ? '' : '<div class="rs-gate"><span>寫稿實驗要等 5 支短影音量到 24 小時才自動開始（' + ((bot.learning && bot.learning.coverage && bot.learning.coverage.baseline_from) ? md(bot.learning.coverage.baseline_from) + ' 改版後的才算' : '') + '）</span><div class="meter warm"><i style="width:' + Math.min(100, cov / 5 * 100) + '%"></i></div><b>' + cov + '／5</b></div>') + '</div>';  // 量夠了就不用顯示
-  main.innerHTML = head + autoCard + board + funnel + decideCard + tryCard + learnCard + refCard;
+  // ---- 每週模仿檢討（使用者 2026-12-02：最重要的就是模仿；學習對象不限一個帳號）----
+  const im = bot.imitation || {}, L = im.latest;
+  const tz8 = Date.now() + 8 * 3600e3, d8 = new Date(tz8), w8 = d8.getUTCDay(), m8 = d8.getUTCHours() * 60 + d8.getUTCMinutes();
+  const nextIm = new Date(tz8 + ((8 - w8) % 7 || (m8 < 690 ? 0 : 7)) * 864e5).toISOString().slice(0, 10);
+  const num = v => v == null || v === '' ? '' : typeof v === 'number' ? compact(v) : esc(String(v));
+  const imRow = (x, studied) => '<li><span class="rs-li">' + (studied ? '🔍' : '•') + '</span><span><b>' + esc(x.name || '') + '</b>　'
+    + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title || '影片') + '</a>' : esc(x.title || ''))
+    + '<span class="note">　' + [x.views != null ? num(x.views) + (typeof x.views === 'number' ? ' ' : '') + '次觀看' : '', x.reactions != null ? num(x.reactions) + ' 個讚' : '', x.shares != null ? num(x.shares) + ' 次分享' : '', x.age ? esc(x.age) + '前' : ''].filter(Boolean).join('・') + '</span>'
+    + (x.note ? '<br><span class="note">' + esc(x.note) + '</span>' : '') + '</span></li>';
+  const STI = { awaiting: '⏳ 樣片在分支，等你說可以', merged: '✅ 已上線', dropped: '✗ 不採用', none: '這週沒有要改的' };
+  const studiedSet = new Set(((L && L.studied) || []).map(x => x.url || x.title));
+  const imCard = '<div class="card"><div class="rs-ah"><h2>每週模仿檢討</h2><span class="rs-nx">下一次 <b>' + md(nextIm) + ' 11:30</b></span></div>'
+    + '<p class="note">在你電腦上的 Claude 排程：每週用 Facebook 搜尋找同題材、觀看和互動最高的 Reels（不限哪個帳號），逐格拆解、和我們並排比，最大的差距做成樣片給你決定</p>'
+    + (L ? '<p class="rs-head">' + esc(L.summary || '') + '</p><p class="note">' + md(L.date) + (L.scope ? '・' + esc(L.scope) : '') + '</p>'
+        + (L.ours ? '<p class="rs-aud"><b>我們這週</b>　' + esc(L.ours.text || '') + '</p>' : '')
+        + ((L.top || []).length ? '<h3 class="rs-h3">這週最值得學　<span class="note">🔍＝逐格拆解過</span></h3><ul class="rs-learned">' + L.top.slice(0, 5).map(x => imRow(x, studiedSet.has(x.url || x.title))).join('') + '</ul>'
+            + more('其他 ' + Math.max(0, L.top.length - 5) + ' 支', L.top.length > 5 ? '<ul class="rs-learned">' + L.top.slice(5).map(x => imRow(x, studiedSet.has(x.url || x.title))).join('') + '</ul>' : '') : '')
+        + ((L.gaps || []).length ? '<h3 class="rs-h3">最大的差距</h3><ol class="rs-stepsl">' + L.gaps.slice(0, 3).map(gp => '<li>' + esc(gp.text) + (gp.evidence ? '<br><span class="note">' + esc(gp.evidence) + '</span>' : '') + '</li>').join('') + '</ol>' : '')
+        + ((L.scores || []).length ? more('評分表（1–5 分）', '<table class="tbl"><tr><th>項目</th><th class="num">學習對象</th><th class="num">我們</th><th>說明</th></tr>' + L.scores.map(sc => '<tr><td>' + esc(sc.item) + '</td><td class="num">' + esc(sc.best ?? '') + '</td><td class="num">' + esc(sc.ours ?? '') + '</td><td class="note">' + esc(sc.note || '') + '</td></tr>').join('') + '</table>') : '')
+        + (L.change ? '<p class="rs-state">' + (STI[L.change.status] || esc(L.change.status || '')) + (L.change.what ? '：' + esc(L.change.what) : '')
+            + (L.change.branch && L.change.status === 'awaiting' ? '　<a href="https://github.com/Shawn0604/podcast-collection/compare/main...' + encodeURIComponent(L.change.branch) + '" target="_blank" rel="noopener">看改了什麼 ↗</a>' : '') + '</p>' : '')
+      : '<p class="empty">第一次會在 ' + md(nextIm) + ' 跑</p>')
+    + ((im.history || []).length ? more('之前幾次', '<ul class="rs-learned">' + im.history.map(h => '<li><span class="rs-li">' + (h.status === 'merged' ? '✅' : h.status === 'dropped' ? '✗' : '•') + '</span><span>' + md(h.date) + '　' + esc(h.summary || '') + '</span></li>').join('') + '</ul>') : '')
+    + (im.criteria ? more('學習對象怎麼挑', '<p>' + esc(im.criteria.format || '') + '・' + esc(im.criteria.content || '') + '</p><p>' + esc(im.criteria.rank || '') + '</p>'
+        + ((im.benchmarks || []).concat(im.candidates || []).length ? '<ul class="rs-learned">' + (im.benchmarks || []).map(b => '<li><span class="rs-li">★</span><span><b>' + esc(b.name) + '</b>　<span class="note">' + esc(b.why || '') + '</span></span></li>').join('')
+            + (im.candidates || []).map(b => '<li><span class="rs-li">☆</span><span><b>' + esc(b.name) + '</b>　<span class="note">' + esc(b.why || '') + '</span></span></li>').join('') + '</ul><p class="note">★ 連續上榜的固定對象・☆ 候選</p>' : '')) : '')
+    + '</div>';
+  main.innerHTML = head + autoCard + imCard + board + funnel + decideCard + tryCard + learnCard + refCard;
   wireTips(main);
   main.querySelectorAll('[data-plan]').forEach(b => b.onclick = async () => {
     const a = b.dataset.a, it = plan.find(x => x.id === b.dataset.plan) || {};

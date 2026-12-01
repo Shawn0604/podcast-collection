@@ -129,11 +129,12 @@ async function main() {
   }
   if (!chat) throw new Error('沒有 TELEGRAM_OWNER_CHAT（先跑 action=chat-id 找到 id，設成 repo secret）');
   if (action === 'test') { await send('👋 值班助理的 Telegram 私訊接好了'); console.log('已送出測試私訊'); return; }
-  const files = String(env.FILES || '').split(/\s+/).filter(f => /^notes\/(assistant|research|weekly)\/[^/]+\.txt$/.test(f) && fs.existsSync(f));
+  const files = String(env.FILES || '').split(/\s+/).filter(f => /^notes\/(assistant|research|weekly|imitation)\/[^/]+\.txt$/.test(f) && fs.existsSync(f));
   if (!files.length) { console.log('沒有新的回報'); return; }
   for (const f of files) {
     // notes/weekly/ 是週一週報、notes/research/ 是研究員週報，其他是值班助理的回報；超過一則的長度就在空行處切成幾則
-    const head = /^notes\/weekly\//.test(f) ? '📅 <b>週一週報</b>' : /^notes\/research\//.test(f) ? '🔎 <b>短影音研究員週報</b>' : '🤖 <b>值班助理回報</b>';
+    const head = /^notes\/weekly\//.test(f) ? '📅 <b>週一週報</b>' : /^notes\/research\//.test(f) ? '🔎 <b>短影音研究員週報</b>'
+      : /^notes\/imitation\//.test(f) ? '🎯 <b>每週模仿檢討</b>' : '🤖 <b>值班助理回報</b>';
     const parts = chunks(esc(fs.readFileSync(f, 'utf8').trim()), 3600);
     for (let i = 0; i < parts.length; i++) await send(head + (parts.length > 1 ? '（' + (i + 1) + '/' + parts.length + '）' : '') + '\n' + parts[i]);
     console.log('已私訊 ' + f);

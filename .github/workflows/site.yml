@@ -25,6 +25,8 @@ on:
       - research/growth-plan.json
       - research/peers.json
       - research/growth/**
+      - research/imitation/**
+      - research/benchmarks/**
       - tool/seo_pages.js
       - tool/short_pages.js
       - tool/social_card.js
