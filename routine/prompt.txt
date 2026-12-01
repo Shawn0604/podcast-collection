@@ -34,9 +34,10 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
 讀：routine/sources.md（固定追蹤的來源）、state/covered.json（已推薦過的，不要重複）、最近 3 天的 issues/*/summary.json、tool/digest-template.html（區塊與每則的 HTML 版型）、site/menu.json（訂閱頁的菜單）、data/latest/follow.json（讀者追蹤項目的新東西，第 5.5 節用）。
 
 == 1. 找內容（15 分鐘）==
-雲端排程的 WebFetch 只能打開「這次 WebSearch 結果裡出現過」的網址；其他網址（例如從 repo 檔案讀到的）會卡在沒人能回答的權限確認，約 5 分鐘後逾時。所以：
+雲端排程的 WebFetch 只能打開「這次 WebSearch 結果裡出現過」的網址；其他網址（例如從 repo 檔案讀到的）會跳出權限確認、在使用者手機上等他按「允許」（沒人按約 5 分鐘後逾時），拖慢出刊又打擾使用者。所以：
   · 不要 WebFetch YouTube 或 Podcast 頁面找新集數，影音一律用 data/latest/media.json。
   · 新聞與文章先 WebSearch，再 WebFetch 搜尋結果裡的網址。不要自己拼網址。WebFetch 回「REDIRECT DETECTED」轉到別的網址時不要跟過去（新網址同樣會卡住），改用別的來源。
+  · 今天較早的版本（中文版、其他英文地區版）sources.json 裡 verified 是 webfetch 的網址，內容已經確認過：直接沿用那份紀錄（published、摘要依據），不要再 WebFetch 一次，重開會跳出要使用者按「允許」的確認。要補新細節就另外 WebSearch，打開搜尋結果裡的頁面。
   · 不要用 Agent／子代理（同樣會卡住）。可以一次並行送出多個 WebSearch／WebFetch。
 - Podcast：讀 data/latest/media.json（GitHub Actions 每天凌晨從各節目的 Podcast RSS 抓好，清單是 routine/sources.md）。每集有 title、url、published、minutes、chapters（說明裡的時間軸）、description（節目說明）。只考慮過去 72 小時發布、而且 state/covered.json 沒有的集數（比對 url 與 title）。url 是空的或只是節目首頁時，WebSearch「節目名＋集數標題」找單集頁（Apple Podcasts、Spotify 或節目官網），WebFetch 確認後用那個網址；找不到就用節目首頁。fetched_at 不是今天就在 summary.json 的 notes 註明；failed 裡的來源略過。
 - 新聞、官方數據、文章與研究：WebSearch 找過去 24 小時的重要事件與好文章，涵蓋下面三個主題區塊。優先官方來源（Fed、BLS、BEA、RBA、ABS、台積電 IR、證交所、主計總處、央行）與 sources.md 的 Substack、研究機構。
