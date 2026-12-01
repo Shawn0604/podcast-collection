@@ -1,0 +1,35 @@
+{
+ "date": "2026-12-01",
+ "subject": "📬 Dec 1 | Eurozone inflation lands today",
+ "headline": "Eurozone inflation for November comes out today, after a nearly flat month for European stocks",
+ "takeaways": [
+  "Eurozone inflation for November comes out at 10 AM London. A cooler number could ease talk of another ECB hike.",
+  "Jensen Huang faces a closed-door House interview today about Nvidia chips reaching China. Chip stocks could swing.",
+  "Swiss chemical maker Clariant agreed to buy Ashland for $4.7 billion. It's a big bet that will take a year to close."
+ ],
+ "takeaway_events": [
+  "Eurozone November inflation",
+  "Huang congressional interview",
+  "Clariant buys Ashland"
+ ],
+ "items": 3,
+ "dropped": [
+  {
+   "title": "S&P puts France on negative outlook",
+   "why": "Friday news, already past the cutoff with no new development"
+  },
+  {
+   "title": "Spain's PP seeks deal with Vox",
+   "why": "Covered Nov 30; no coalition deal yet"
+  },
+  {
+   "title": "US warns firms about China's business climate",
+   "why": "Seen only in a market briefing; couldn't open an original report"
+  },
+  {
+   "title": "Volkswagen faces $1.2bn India duty claim",
+   "why": "Older dispute with no clear new step today"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used DATA_OFFLINE markets_table.js --en (Action refreshes it). Consensus for eurozone inflation differed between sources (3.8% vs 3.9%), so no forecast is quoted. Release time 10:00 GMT per forexfundamentals and FinancialJuice; ECB page lists its seasonally adjusted flash at 15:00. Huang link is a Nov 17 Euronews piece because the House advisory page wasn't in this run's search results. No relevant English podcast in media.json (fetched 2026-11-30)."
+}

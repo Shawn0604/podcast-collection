@@ -1,0 +1,65 @@
+{
+ "date": "2026-12-01",
+ "items": [
+  {
+   "section": "tw",
+   "type": "Official",
+   "source": "Ashland (SEC filing)",
+   "title": "Clariant agrees to buy Ashland",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001674862/000119312526481015/d181196dex991.htm",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Clariant buys Ashland",
+   "published": "2026-11-30",
+   "tier": "一手",
+   "confirm": "https://www.newsquawk.com/headlines/newsquawk-daily-european-equity-opening-news---30th-november-2026",
+   "why": "A $4.7bn all-cash bet by a European chemical maker, needing new equity and debt"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Reuters via Business Recorder",
+   "title": "Europe ends November almost flat",
+   "url": "https://www.brecorder.com/news/40451416/european-shares-log-modest-november-loss-on-ai-concerns",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Europe stocks November close",
+   "published": "2026-12-01",
+   "tier": "轉述",
+   "confirm": "",
+   "why": "Shows Europe held up better than the US during the AI sell-off"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "Euronews",
+   "title": "Jensen Huang faces Congress today",
+   "url": "https://www.euronews.com/2026/11/17/jensen-huang-to-face-house-interviews-on-nvidias-sales-to-china-on-december-1",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "Huang congressional interview",
+   "published": "2026-11-17",
+   "tier": "原始報導",
+   "confirm": "https://axios.com/2026/11/17/nvidia-jensen-huang-congress-testify-dates",
+   "why": "Could shape export controls and chip stocks worldwide"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB calendar",
+   "title": "Eurozone November inflation",
+   "url": "https://www.ecb.europa.eu/press/calendars/statscal/ges/html/sthicp.en.html",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS calendar",
+   "title": "US November jobs report",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
