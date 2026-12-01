@@ -2,7 +2,7 @@
 // 用法：node tool/explainer/render.js 稿子.json 工作資料夾 輸出.mp4 [--stills 1,5,12.5]
 //   工作資料夾要先有 voice.py 產生的 voice.wav、timing.json。
 //   --stills：只截指定秒數的畫面（PNG，存在工作資料夾/stills），給自我檢查用，不做影片。
-// 需要 playwright-core 與 Chrome（環境變數 CHROME 指定路徑；預設找系統的 Chrome）、ffmpeg（環境變數 FFMPEG 或 PATH）。
+// 需要 playwright-core、world-atlas、topojson-client、d3-geo（NODE_PATH 指到裝好的 node_modules）與 Chrome（環境變數 CHROME 指定路徑；預設找系統的 Chrome）、ffmpeg（環境變數 FFMPEG 或 PATH）。
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 
@@ -19,13 +19,15 @@ async function main() {
   if (!outMp4) throw new Error('用法：node tool/explainer/render.js 稿子.json 工作資料夾 輸出.mp4 [--stills 秒,秒]');
   const si = process.argv.indexOf('--stills');
   const stills = si > 0 ? process.argv[si + 1].split(',').map(Number) : null;
-  const script = JSON.parse(fs.readFileSync(scriptPath, 'utf8'));
+  const script = require('./maps').prepare(JSON.parse(fs.readFileSync(scriptPath, 'utf8')));
   const timing = JSON.parse(fs.readFileSync(path.join(work, 'timing.json'), 'utf8'));
   const browser = await chromium.launch({ executablePath: findChrome(), args: ['--hide-scrollbars', '--force-device-scale-factor=1'] });
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   await page.goto('file://' + path.resolve(__dirname, 'player.html').replace(/\\/g, '/'));
   await page.evaluate(([s, t]) => window.init(s, t), [script, timing]);
   await page.evaluate(() => document.fonts.ready);
+  const fit = await page.evaluate(() => window.__fit || []);
+  if (fit.length) console.log('注意：這幾段內容太高，已等比縮小（段, 比例）：', JSON.stringify(fit));
 
   if (stills) {
     const dir = path.join(work, 'stills'); fs.mkdirSync(dir, { recursive: true });

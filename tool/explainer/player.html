@@ -113,6 +113,30 @@ body{font-family:var(--sans);color:var(--ink);position:relative}
 .question .sm{font:500 34px var(--sans);color:var(--sub)}
 .question .bg{margin-top:20px;font:700 80px/1.35 var(--serif)}
 .question .hl{color:var(--acc)}
+/* 地圖 */
+.map{position:relative;border-radius:18px;overflow:hidden}
+.map svg{display:block}
+.map .land{fill:rgba(242,239,230,.07);stroke:rgba(242,239,230,.22);stroke-width:1}
+.map .g{stroke-width:1.5}
+.map .g.red{fill:rgba(255,91,79,.55);stroke:rgba(255,140,120,.9)}
+.map .g.acc{fill:var(--acc);stroke:#E9FF9A}
+.map .ring{fill:none;stroke:var(--acc);stroke-width:4}
+.map .arc{fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round}
+.map .lbl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;text-align:center;pointer-events:none}
+.map .lbl b{display:block;font:700 30px var(--sans);color:var(--ink);text-shadow:0 2px 6px rgba(0,0,0,.9)}
+.map .lbl i{display:block;font:700 30px var(--mono);font-style:normal;color:#FFB4A8;text-shadow:0 2px 6px rgba(0,0,0,.9)}
+.map .lbl.big b{font-size:44px;color:var(--acc)}.map .lbl.big i{font-size:40px;color:var(--acc)}
+.map .lbl.end b{font-size:40px;color:var(--acc)}.map .lbl.end i{font-size:28px;color:var(--ink);font-family:var(--sans)}
+/* 兩欄對照 */
+.split .cols{display:flex;gap:28px}
+.split .col{flex:1;text-align:center;padding:40px 20px}
+.split .k{font:500 34px var(--sans);color:var(--sub)}
+.split .v{margin-top:14px;font:700 92px var(--mono);color:var(--acc)}
+.split .col.warn .v{color:#FFB4A8}
+.split-note{font:500 30px var(--sans);color:var(--sub);text-align:center}
+.bars.many .row{margin-top:22px}.bars.many .track{height:60px}.bars.many .v{font-size:40px}.bars.many .k{font-size:34px;width:300px}
+.bars .row.dim .b{background:rgba(242,239,230,.22)}
+.bars .row.hl .k{color:var(--acc);font-weight:700}
 /* 出處、字幕 */
 #src{position:absolute;left:64px;right:64px;top:1290px;font:500 25px var(--mono);color:var(--sub);border-left:4px solid var(--dim);padding-left:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cap{position:absolute;left:40px;right:40px;top:1360px;text-align:center;font:900 58px/1.3 var(--sans);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 24px rgba(0,0,0,.6)}
@@ -156,15 +180,17 @@ function buildEl(e, bi) {
   } else if (e.type === 'timeline') {
     d.innerHTML = `<div class="bar"></div><div class="fill"></div><div class="nodes">${e.nodes.map(([a, b]) => `<div class="n"><div class="dot"></div><div class="d">${esc(a)}</div><div class="t">${esc(b)}</div></div>`).join('')}</div>`;
     const t0 = lineAt(bi, e.at), dur = Math.max(1.2, (T.beats[bi].lines[0].e - t0) * 0.9);
-    d.querySelectorAll('.n').forEach((n, i) => anim.push({ node: n, kind: 'node', at: t0 + 0.2 + i * dur / e.nodes.length }));
-    anim.push({ node: d.querySelector('.fill'), kind: 'fill', at: t0 + 0.2, dur, n: e.nodes.length });
+    const st = e.steps || [], spread = !st.length || st.every(x => x === st[0]);
+    const ats = e.nodes.map((_, i) => spread ? t0 + 0.2 + i * dur / e.nodes.length : lineAt(bi, st[i]) + 0.1);
+    d.querySelectorAll('.n').forEach((n, i) => anim.push({ node: n, kind: 'node', at: ats[i] }));
+    anim.push({ node: d.querySelector('.fill'), kind: 'fillsteps', ats });
   } else if (e.type === 'entity') {
     if (e.link) d.classList.add('link');
     d.innerHTML = `<div class="ic">${esc(e.name[0])}</div><div><div class="nm">${esc(e.name)}</div><div class="sb">${esc(e.sub)}</div></div>`;
   } else if (e.type === 'bars') {
     const max = Math.max(...e.items.map(x => x[1]));
-    d.classList.add('card');
-    d.innerHTML = `<div class="lab">${esc(e.label)}</div>` + e.items.map(([k, v, txt]) => `<div class="row"><div class="k">${esc(k)}</div><div class="track"><div class="b"></div><div class="v">${esc(txt)}</div></div></div>`).join('');
+    d.classList.add('card'); if (e.items.length > 3) d.classList.add('many');
+    d.innerHTML = `<div class="lab">${esc(e.label)}</div>` + e.items.map(([k, v, txt, , tag]) => `<div class="row ${tag || ''}"><div class="k">${esc(k)}</div><div class="track"><div class="b"></div><div class="v">${esc(txt)}</div></div></div>`).join('');
     d.querySelectorAll('.row').forEach((r, i) => {
       const [, v, , k] = e.items[i];
       anim.push({ node: r, kind: 'bar', at: lineAt(bi, k), pct: Math.max(0.012, v / max) });
@@ -172,7 +198,7 @@ function buildEl(e, bi) {
   } else if (e.type === 'counter') {
     d.classList.add('card');
     d.innerHTML = `<div class="lab">${esc(e.label)}</div><div class="num"><span>0</span><small>${esc(e.suffix || '')}</small></div>${e.note ? `<div class="nt">${esc(e.note)}</div>` : ''}`;
-    anim.push({ node: d.querySelector('.num span'), kind: 'count', at: lineAt(bi, e.count_at ?? e.at) + 0.1, value: e.value });
+    anim.push({ node: d.querySelector('.num span'), kind: 'count', at: lineAt(bi, e.count_at ?? e.at) + 0.1, value: e.value, dec: e.decimals || 0 });
   } else if (e.type === 'formula') {
     d.classList.add('card');
     d.innerHTML = `<span class="lab">${esc(e.label)}</span><div class="ex">${esc(e.expr)}</div><div class="res">${esc(e.result)}</div>`;
@@ -198,6 +224,21 @@ function buildEl(e, bi) {
   } else if (e.type === 'datecard') {
     d.classList.add('card');
     d.innerHTML = `<div class="lab">台灣時間</div><div class="dd">${esc(e.date)}</div><div class="tx">${esc(e.text)}</div>`;
+  } else if (e.type === 'map') {
+    const m = e.svg;
+    d.innerHTML = `<svg width="${m.w}" height="${m.h}" viewBox="0 0 ${m.w} ${m.h}"><path class="land" d="${m.base}"/>` +
+      m.groups.map((g, i) => `<path class="g ${g.tone}" data-g="${i}" d="${g.d}"/>`).join('') +
+      (m.arc ? `<path class="arc" d="${m.arc.d}"/>` : '') +
+      m.labels.map((l, i) => l.big ? `<circle class="ring" data-r="${i}" cx="${l.xy[0]}" cy="${l.xy[1]}" r="30"/>` : '').join('') + `</svg>` +
+      m.labels.map((l, i) => `<div class="lbl ${l.big ? 'big' : ''}" data-l="${i}" style="left:${l.xy[0] + (l.dx || 0)}px;top:${l.xy[1] + (l.dy || 0)}px"><b>${esc(l.text)}</b>${l.sub ? `<i>${esc(l.sub)}</i>` : ''}</div>`).join('') +
+      (m.arc ? `<div class="lbl end" style="left:${m.arc.end[0] - 70}px;top:${m.arc.end[1] + 46}px"><b>${esc(m.arc.text)}</b>${m.arc.sub ? `<i>${esc(m.arc.sub)}</i>` : ''}</div>` : '');
+    m.groups.forEach((g, i) => anim.push({ node: d.querySelector(`[data-g="${i}"]`), kind: 'fade', at: lineAt(bi, g.at) }));
+    m.labels.forEach((l, i) => anim.push({ node: d.querySelector(`[data-l="${i}"]`), kind: 'pop', at: lineAt(bi, l.at) + 0.2 }));
+    m.labels.forEach((l, i) => l.big && anim.push({ node: d.querySelector(`[data-r="${i}"]`), kind: 'ring', at: lineAt(bi, l.at) }));
+    if (m.arc) { anim.push({ node: d.querySelector('.arc'), kind: 'draw', at: lineAt(bi, m.arc.at) }); anim.push({ node: d.querySelector('.lbl.end'), kind: 'pop', at: lineAt(bi, m.arc.at) + 0.7 }); }
+  } else if (e.type === 'split') {
+    d.innerHTML = `<div class="cols">${e.cols.map(([k, v, tone]) => `<div class="col card ${tone || ''}"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join('')}</div>` + (e.note ? `<div class="split-note" style="margin-top:22px">${esc(e.note)}</div>` : '');
+    d.querySelectorAll('.col').forEach((c, i) => anim.push({ node: c, kind: 'pop', at: lineAt(bi, e.cols[i][3] ?? e.at) }));
   } else if (e.type === 'question') {
     d.innerHTML = `<div class="sm">${esc(e.small)}</div><div class="bg">${esc(e.big)}<br><span class="hl">${esc(e.hl)}</span></div>`;
   }
@@ -216,11 +257,14 @@ function init(script, timing) {
     const els = b.els.map(e => buildEl(e, bi));
     els.forEach(x => { box.appendChild(x.node); if (x.node._after) box.appendChild(x.node._after); });
     BEATS.push({ box, els, t0: T.beats[bi].t0, t1: T.beats[bi].t1, src: b.source });
+    // 內容太高時整段等比縮小，避免壓到刊頭或字幕（檢查時會印出縮了多少，超過 15% 就該刪內容）
+    const need = [...box.children].reduce((h, c) => h + c.offsetHeight, 0) + 40 * (box.children.length - 1), room = 860 - 70;
+    if (need > room) { const z = room / need; box.style.transform = `scale(${z})`; box.style.transformOrigin = '50% 50%'; window.__fit = (window.__fit || []).concat([[bi, +z.toFixed(2)]]); }
   });
   return true;
 }
 
-function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+function fmt(n, dec = 0) { return n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
 
 function render(t) {
   const total = T.total;
@@ -243,16 +287,19 @@ function render(t) {
         if (a.kind === 'mark') a.node.style.backgroundSize = `${100 * ease(q / 0.6)}% 100%`;
         else if (a.kind === 'pop') { const s = ease(q / 0.35); a.node.style.opacity = s; a.node.style.transform = `scale(${0.85 + 0.15 * s})`; }
         else if (a.kind === 'node') a.node.classList.toggle('on', q >= 0);
-        else if (a.kind === 'fill') { const w = ease(q / a.dur); a.node.style.width = `calc((100% - 80px) * ${w})`; }
+        else if (a.kind === 'fillsteps') { const n = a.ats.length; let w = 0; a.ats.forEach((x, i) => { if (i) w = Math.max(w, ((i - 1) + ease((t - x + 0.5) / 0.5)) / (n - 1) * (t >= x - 0.5 ? 1 : 0)); }); a.node.style.width = `calc((100% - 80px) * ${Math.min(1, w)})`; }
         else if (a.kind === 'bar') {
           const s = ease(q / 0.8); a.node.style.opacity = clamp(q / 0.25);
           a.node.querySelector('.b').style.width = (100 * a.pct * s) + '%';
-          const v = a.node.querySelector('.v'); if (a.pct > 0.7) { v.style.left = 'auto'; v.style.right = `calc(${100 - 100 * a.pct * s}% + 20px)`; v.style.color = '#0B1A12'; } else v.style.left = `calc(${100 * a.pct * s}% + 18px)`;
+          const v = a.node.querySelector('.v'); if (a.pct > 0.7) { v.style.left = 'auto'; v.style.right = `calc(${100 - 100 * a.pct * s}% + 20px)`; v.style.color = a.node.classList.contains('dim') ? 'var(--ink)' : '#0B1A12'; } else v.style.left = `calc(${100 * a.pct * s}% + 18px)`;
         }
-        else if (a.kind === 'count') a.node.textContent = fmt(a.value * ease(q / 1.1));
+        else if (a.kind === 'count') a.node.textContent = fmt(a.value * ease(q / 1.1), a.dec);
         else if (a.kind === 'stampin') { const s = ease(q / 0.25); a.node.style.opacity = s; a.node.style.transform = (a.node.classList.contains('x') ? 'translate(-50%,-50%) ' : '') + `scale(${1.8 - 0.8 * s}) rotate(${a.extra ? -6 : 0}deg)`; }
         else if (a.kind === 'on') a.node.classList.toggle('on', q >= 0);
         else if (a.kind === 'grow') a.node.style.width = (100 * ease(q / 0.6)) + '%';
+        else if (a.kind === 'fade') a.node.style.opacity = ease(q / 0.5);
+        else if (a.kind === 'ring') { if (q < 0) a.node.style.opacity = 0; else { const c = (q % 1.4) / 1.4; a.node.setAttribute('r', 22 + 34 * ease(c)); a.node.style.opacity = 1 - c; } }
+        else if (a.kind === 'draw') { const L = a.len || (a.len = a.node.getTotalLength()); a.node.style.strokeDasharray = L; a.node.style.strokeDashoffset = L * (1 - ease(q / 0.9)); }
       });
     });
   });
