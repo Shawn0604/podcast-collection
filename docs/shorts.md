@@ -27,7 +27,7 @@ routine 第 6.6 節 → issues/DATE/short.json（稿子＋每一場畫面的資�
 | [tool/check_short.js](../tool/check_short.js) | 格式、長度、AI 套路句、旁白念得出來（沒有 11/23、符號）、數字查證 |
 | [tool/short_post.js](../tool/short_post.js) | 各平台發文；`preview` 只印出貼文文字 |
 | [.github/workflows/short.yml](../.github/workflows/short.yml) | 自動與手動（build＝只產生影片、post＝產生並發文；voice 選 edge＝試聽聲音，不花 Gemini 額度、只放 Artifacts） |
-| [routine/short-example.json](../routine/short-example.json) | 已核可的範例：v5 版型（2026-12-01，黃仁勳回任一週就進國會；使用者看過樣片後說「改成正式版」）。v4 的範例在 [routine/short-example-v4.json](../routine/short-example-v4.json) |
+| [routine/short-example.json](../routine/short-example.json) | 已核可的範例：**v6 動畫解說**（2026-12-02，美國點名 14 個經濟體、台灣要多付多少；使用者看過樣片後說「主板 ok，變成排程」），見 [shorts-v6.md](shorts-v6.md)。v5 範例在 [routine/short-example-v5.json](../routine/short-example-v5.json)，v4 在 [routine/short-example-v4.json](../routine/short-example-v4.json) |
 
 ## 旁白：Gemini 語音
 
@@ -80,7 +80,11 @@ routine 第 6.6 節 → issues/DATE/short.json（稿子＋每一場畫面的資�
 
 萬一還是放不下（例如字特別寬），short_video.py 會把那一場的畫面等比例縮小、大標題縮字，不會壓到出處和字幕
 
-## v5 版型（使用者 2026-12-01，2026-12-02 起每天用）
+## v6 版型（使用者 2026-12-02，中文每週二、五）
+
+中文短影音 2026-12-02 起改成 v6 動畫解說（`"style": "v6"`），做法、元素、檢查規則都在 [shorts-v6.md](shorts-v6.md)。下面的 v5、v4 留著當紀錄（英文版還是 v4）。
+
+## v5 版型（使用者 2026-12-01，只用到 2026-12-01；12-02 起中文改 v6）
 
 使用者：重點是提升影片的水平，甚至要大改；指著「晶思 Chip Think」的粉專說「他的就是以單個單個來講」。看了晶思表現最好的一支（遠景機房，2,114 次觀看）：一支只講一件具體的事，畫面是那件事的真實照片（空拍、受訪者、機櫃），每幾秒換一張、標出處。我們的 v4 是深綠底加文字卡、講盤勢，所以大改兩件事：
 

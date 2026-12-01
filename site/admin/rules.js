@@ -93,8 +93,10 @@ function dayItems(date, now, c) {
     mail('europe', '歐洲', 'europe', 'live-europe', LDN, '倫敦早上 8–10 點', 8, 10),
     mail('americas', '美洲', 'americas', 'live-americas', NYC, '紐約早上 7–10 點', 7, 10),
     { key: 'social', node: '圖文', label: '社群圖文', group: 'social', kind: 'plat', date, start: T(8, 0), deadline: T(10, 0), since: '2026-11-18', waiting: !zhOut, targets: plat(regional ? SOCIAL.filter(p => p[0] !== 'telegram-en') : SOCIAL) },
-    { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: T(10, 30), since: '2026-11-24', waiting: !zhOut, targets: plat(SHORT),
-      jobFail: failed(zr), run: zr, why: failed(zr) ? '影片工作失敗' : '' },
+    // 2026-12-02 起改成 v6 動畫解說（第一支 12/04 週五），每週二、五各一支（使用者 2026-12-02：重質不重量）；其他天「今天不用做」。v6 要查資料、逐格畫面，期限放寬到 11:30
+    shortDay(date) ? { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: date >= SHORT_V6_FROM ? T(11, 30) : T(10, 30), since: '2026-11-24', waiting: !zhOut, targets: plat(SHORT),
+      jobFail: failed(zr), run: zr, why: failed(zr) ? '影片工作失敗' : '' }
+      : { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: T(11, 30), na: true, short: '今天沒有排', why: '中文短影音每週二、五各一支', targets: [] },
     { key: 'tgEn', node: 'TG 英文', label: 'Telegram 英文頻道（美洲版）', group: 'social', kind: 'plat', date, start: tzAt(date, 7, 0, NYC), deadline: tzAt(date, 10, 0, NYC), since: EN_REGIONAL_FROM,
       local: '紐約早上 7 點，寄給美洲讀者時一起貼', targets: plat(SOCIAL.filter(p => p[0] === 'telegram-en')) },
     { key: 'shortEn', node: '英文短影音', label: '英文短影音', group: 'social', kind: 'plat', date, start: tzAt(date, 8, 0, NYC), deadline: tzAt(date, 12, 0, NYC), since: '2026-11-23', targets: plat(SHORT_EN),
@@ -102,6 +104,9 @@ function dayItems(date, now, c) {
       why: failed(ep) ? '發文工作失敗' : failed(eb) ? '早上試做影片失敗，紐約早上 8 點發文前要修' : eb && eb.status === 'completed' && !ep ? '早上試做影片成功，等紐約早上 8 點發' : '' },
   ];
 }
+// 中文短影音哪幾天做：2026-12-02 起只有週二、週五（台北日期）
+const SHORT_V6_FROM = '2026-12-02', SHORT_DAYS = [2, 5];
+function shortDay(date) { return date < SHORT_V6_FROM || SHORT_DAYS.includes(new Date(date + 'T12:00:00+08:00').getUTCDay()); }
 function judge(x, now) {
   if (x.na) return 'na';
   if (x.none || (x.since && x.date < x.since)) return 'none';
@@ -124,5 +129,5 @@ function dayVerdict(items, now) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { SOCIAL, SHORT, SHORT_EN, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, readerErr, waveRuns, dayItems, judge, dayVerdict };
+  module.exports = { SOCIAL, SHORT, SHORT_EN, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, readerErr, waveRuns, dayItems, judge, dayVerdict };
 }

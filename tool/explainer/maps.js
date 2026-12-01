@@ -41,7 +41,7 @@ function buildMap(el) {
 }
 
 function prepare(script) {
-  for (const b of script.beats) for (const e of b.els) if (e.type === 'map') e.svg = buildMap(e);
+  for (const b of script.scenes || script.beats) for (const e of b.els || []) if (e.type === 'map') e.svg = buildMap(e);
   return script;
 }
 

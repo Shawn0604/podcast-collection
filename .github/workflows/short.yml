@@ -1,4 +1,5 @@
-# 每日短影音：routine 把 issues/日期/short.json 推上 main 後，產生約 45 秒的新聞解說影片，自動貼到 Threads、Facebook、Instagram Reels、Telegram 中文頻道。
+# 短影音：routine 把 issues/日期/short.json 推上 main 後，產生新聞解說影片，自動貼到 Threads、Facebook、Instagram Reels、Telegram 中文頻道。
+# 中文版 2026-12-02 起是 v6 動畫解說（第一支 12/04 週五）（"style": "v6"，每週二、五各一支，60–85 秒，見 docs/shorts-v6.md）：tool/explainer 逐格畫面（Chrome＋playwright-core）。
 # 和每天的圖片貼文（mail.yml）分開：影片沒做成，當天的圖片貼文照常，不受影響。見 docs/shorts.md。
 # 流程：檢查稿子（tool/check_short.js）→ 產生影片（tool/short_video.py，Gemini 語音）→ 放上 Cloudflare Pages 專案 fiveminute-shorts
 #      （https://fiveminute-shorts.pages.dev/日期.mp4，只放當天的中英文各一支，平台抓走後就各自保存）→ 各平台發文（tool/short_post.js）。
@@ -143,6 +144,11 @@ jobs:
         run: |
           which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
           sudo apt-get install -y -qq fonts-noto-cjk >/dev/null || true
+          # v6 動畫解說：逐格截圖要 playwright-core（用 runner 內建的 Chrome）和地圖資料
+          if [ "$(node -p "require('./${{ steps.d.outputs.dir }}/short.json').style || ''")" = "v6" ]; then
+            (cd tool/explainer && npm install --no-audit --no-fund --silent)
+            which google-chrome || { echo "找不到 Chrome"; exit 1; }
+          fi
           # 旁白快取只留最近 5 天，免得快取一天天變大
           if [ -d _shorts/work ]; then find _shorts/work -type f -mtime +5 -delete; fi
           python3 tool/short_video.py "${{ steps.d.outputs.dir }}" _shorts

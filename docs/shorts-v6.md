@@ -1,47 +1,78 @@
-# 短影音 v6：動畫解說（仿晶思 Chip Think 的做法，試作中）
+# 短影音 v6：動畫解說（仿晶思 Chip Think 的做法）
 
-2026-12-02 使用者：現在的影片「很不及格」，要「完全依照晶思的製作方式模仿，優點照抄，缺點補齊，先從模仿開始」。
-這份是拆解晶思兩支影片（4.7 萬、34 萬觀看）後整理的做法，和我們的程式怎麼對應。還沒接上每天的自動流程。
+2026-12-02 使用者：現在的影片「很不及格」，要「完全依照晶思的製作方式模仿，優點照抄，缺點補齊」、「重質不重量」。
+看過兩支樣片後說「目前主板 ok，變成排程」：中文短影音 **2026-12-02 起每週二、週五各一支**（第一支 12/04），其他天不做（後台顯示「今天沒有排」）。英文短影音還是每天、v4。
 
 ## 晶思的做法（照抄）
 
 | 項目 | 做法 |
 |---|---|
-| 長度 | 65–80 秒，一個主題講透 |
-| 刊頭 | 整支片固定：系列名＋「事件＋台灣角度的問題」（例：傳輝達叫停四國出貨｜台灣的伺服器呢？） |
+| 長度 | 60–85 秒，一個主題講透 |
+| 刊頭 | 整支片固定：系列名＋「事件＋台灣角度的問題」（例：美國點名 14 個經濟體｜台灣要多付多少？） |
 | 封面 | 第 0–1 秒：兩行大字蓋在第一個畫面上，當縮圖 |
-| 每一段 | 一個證據：原文引文卡（原文＋中文、螢光筆標重點）、時間線、法規原文打勾、地圖＋金額、流程圖、公司回應卡 |
-| 出現時機 | 元素在旁白念到的那個字出現，同一段裡往下疊，不整頁換 |
-| 自己的分析 | 標「本節目估算／換算」，把算式寫出來（例：45.6 億 × 25% × 1 個月） |
-| 出處 | 每段下方一行：媒體＋日期＋作者 |
-| 字幕 | 一次一小句（15 字內），白色粗體，畫面 72% 高度 |
-| 結尾 | 下一個要看的日期或數據＋一個問題 |
-| 貼文 | 標題句＋三段有日期與來源的事實＋估算＋問題＋「不構成投資建議」 |
+| 每一段 | 一個證據：原文引文卡（原文＋中文、螢光筆標重點）、時間線、地圖＋金額、各方數字、規定或豁免、誰說的 |
+| 出現時機 | 元素在旁白念到那一句時出現，同一場裡往下疊，不整頁換 |
+| 自己的分析 | 標「本節目換算」，把算式寫出來（例：7,582.9 億 × 31.7% → 約 2,404 億美元） |
+| 出處 | 每場下方一行：媒體或機構＋日期 |
+| 字幕 | 一次一小句（16 字內），白色粗體，畫面 72% 高度 |
+| 結尾 | 下一個要看的日期＋一個問題 |
 
 ## 我們補的（缺點補齊）
 
 - 英文原文一定附中文翻譯（讀者多數不是財經背景）
-- 估算寫明假設，不把估算講成事實
-- 結尾固定一句「想每天收到，加 LINE 好友，明天見」
+- 估算寫明算式和假設，不把估算講成事實；判斷用 note 標「本節目判斷」
+- 結尾固定一句「想每天收到，加 LINE 好友，明天見。」
 - 顏色用我們的品牌（深綠底、萊姆色強調），不用晶思的金色
+
+## short.json（`"style": "v6"`）
+
+範例：[routine/short-example.json](../routine/short-example.json)。和其他版型共用 `date`、`lang`、`title`（貼文標題）、`caption`、`tags`、`derived`。
+
+| 欄位 | 說明 |
+|---|---|
+| `head`、`head_hl` | 刊頭：事件＋台灣角度的問題（萊姆色），合計 22 字寬內 |
+| `series` | 刊頭上方的小字（例：「新聞解說｜關稅」） |
+| `cover` | 片頭兩行大字，每行 7 字內 |
+| `scenes` | 5–8 場。每場 `type`（`beat`，最後一場 `question`）、`lines`（旁白，每句 16 字內，全支 220–290 字）、`source`（出處）、`els`（1–3 個元素） |
+| `evidence` | 另外查證的事實：`{source, date, url, fact}`；`fact` 裡的數字算查得到 |
+
+元素（`els`）共同欄位 `type`、`at`（旁白第幾句出現，從 0 算）：
+
+| type | 欄位 |
+|---|---|
+| `quote` | `meta`（媒體｜日期）、`text`（原文）、`hl`（[[要標的原文, 第幾句], …]）、`zh`（翻譯） |
+| `timeline` | `nodes`（[[日期, 說明], …] 2–4 個）、`steps`（每個節點第幾句亮；全部一樣＝第一句內依序亮） |
+| `map` | `view`（[西經, 南緯, 東經, 北緯]）、`height`、`groups`（[{names, at, tone: red｜acc}]，國名見 [tool/explainer/countries.json](../tool/explainer/countries.json)）、`labels`（[{name, text, sub, at, big, dx, dy}]，big＝主角加圈）、`arc`（選用） |
+| `counter` | `label`、`value`（數字）、`decimals`、`suffix`、`count_at`（數字開始跳的句子） |
+| `bars` | `label`、`items`（[[名稱, 數值, 顯示文字, 第幾句, hl｜dim], …] 2–6 列） |
+| `formula` | `label`（「本節目換算」）、`expr`（算式）、`result` |
+| `checks` | `items`（[[標題, 說明, 第幾句], …] 1–3 項） |
+| `entity` | `name`、`sub`、`link`（接在上一個下面） |
+| `split` | `cols`（[[標籤, 數字, warn?, 第幾句], …] 2 欄） |
+| `block` | `from`、`to`、`stamp`（紅色印章字）、`stamp_at` |
+| `route` | `nodes`（2–3 站）、`steps` |
+| `chips` | `items`（1–4 個）、`label`、`tone: warn` |
+| `note` | `label`、`text` |
+| `datecard` | `date`、`text` |
+| `question` | `small`、`big`、`hl`（最後一場一定要有） |
 
 ## 程式（tool/explainer）
 
-1. `python tool/explainer/voice.py 稿子.json 工作資料夾`：每段念成語音，算出每句的開始時間（TTS_ENGINE=edge 只供內部試聽；正式用 gemini）
-2. `NODE_PATH=…/node_modules node tool/explainer/render.js 稿子.json 工作資料夾 輸出.mp4`：player.html 逐格截圖接旁白（73 秒約 100 秒做完）
-3. 自我檢查：`--stills 秒,秒` 只截指定秒數；render.js 會印出「內容太高、已等比縮小」的段落，縮超過 15% 就要刪內容，不要硬塞
+short.yml 照原本的流程跑 `tool/short_video.py`；看到 `"style": "v6"` 就交給 tool/explainer（只有 v6 才在 tool/explainer `npm install`）：
 
-元素：quote、timeline、entity、bars、counter（可小數）、formula、block（＋印章）、route、checks、note、split、chips、datecard、question、map（Natural Earth 國界，國家依序亮起、主角國加圈）。
-需要的 npm 套件：playwright-core、world-atlas、topojson-client、d3-geo。
+1. `voice.py`：每場念成一段（Gemini，沿用 short_video 的快取、每分鐘額度、整支換模型；語速用正常解說節奏），算出每句的開始時間
+2. `render.js`：用 playwright-core＋runner 內建的 Chrome，把 `player.html` 一格一格截圖（畫面只由秒數決定，每格都能重現），接上旁白做成 MP4；`maps.js` 預先算好地圖
+3. 超過 88 秒就不發（Facebook Reels 上限 90 秒）；內容太高的場會自動縮小並在紀錄裡提醒
 
-## 發布前自我檢查（每支都要）
+本機試做：`cd tool/explainer && npm install`，再 `TTS_ENGINE=edge python3 tool/short_video.py issues/日期 輸出資料夾`（edge 的聲音只能自己聽）；只截幾格：`node tool/explainer/render.js 稿子.json 工作資料夾 x.mp4 --stills 1,5,12.5`。
 
-- [ ] 刊頭問題跟台灣讀者有關
-- [ ] 開頭 5 秒內有一個台灣的金額或數字
-- [ ] 每段至少一個有日期的證據，畫面上看得到出處
-- [ ] 至少一個「本節目換算」，算式寫出來
-- [ ] 沒有空白畫面超過 1 秒、沒有文字重疊、沒有段落縮小超過 15%
-- [ ] 從成品影片切格，和晶思的畫面並排看過
-- [ ] 發布後隔天、三天後回報觀看數，差的寫原因
+## 發布前自我檢查（check_short 擋得到的會擋；其他每次改版型都要人眼看）
 
-樣片：handoff/短影音v6仿作_2026-12-02（sample-2026-12-02.json 黃仁勳宣誓、sample-2026-12-02-tariff.json 14 個經濟體關稅）。
+- [ ] 刊頭問題跟台灣讀者有關；開頭 5 秒內有台灣的金額或數字
+- [ ] 每場有出處；每個數字在日報、`evidence` 或 `derived` 找得到（check_short）
+- [ ] 至少一個「本節目換算」（check_short）
+- [ ] 沒有空白畫面超過 1 秒、沒有文字重疊、沒有一場縮小超過 15%（render.js 會提醒）
+- [ ] 改版型時：從成品切格，和晶思的畫面並排看過
+- [ ] 發布後隔天、三天後看觀看數（後台〈曝光〉），差的寫原因
+
+樣片：handoff/短影音v6仿作_2026-12-02（黃仁勳宣誓、14 個經濟體關稅），稿子在 tool/explainer/sample-*.json。

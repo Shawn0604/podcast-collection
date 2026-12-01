@@ -246,12 +246,12 @@ function buildEl(e, bi) {
 }
 
 function init(script, timing) {
-  S = script; T = timing;
+  S = script; T = timing; S.beats = S.scenes || S.beats;
   $('#series').innerHTML = `<span class="brand">早上五分鐘</span><span style="color:var(--dim)">｜</span>${esc(S.series)}`;
   $('#date').textContent = S.date.slice(5).replace('-', '.');
-  $('#title').innerHTML = `${esc(S.title)}<span class="hl">${esc(S.title_hl)}</span>`;
+  $('#title').innerHTML = `${esc(S.head || S.title)}<span class="hl">${esc(S.head_hl || S.title_hl || '')}</span>`;
   const tt = $('#title'); let fs = 58; while (tt.scrollWidth > 952 && fs > 36) { fs -= 2; tt.style.fontSize = fs + 'px'; }
-  $('#cover').innerHTML = `<div class="c1">${esc(S.cover[0])}</div><div class="c2">${esc(S.cover[1])}</div><div class="cb">${esc(S.title)}｜早上五分鐘</div>`;
+  $('#cover').innerHTML = `<div class="c1">${esc(S.cover[0])}</div><div class="c2">${esc(S.cover[1])}</div><div class="cb">${esc(S.head || S.title)}｜早上五分鐘</div>`;
   S.beats.forEach((b, bi) => {
     const box = document.createElement('div'); box.className = 'beat'; $('#stage').appendChild(box);
     const els = b.els.map(e => buildEl(e, bi));
