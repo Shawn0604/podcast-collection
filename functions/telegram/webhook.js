@@ -51,7 +51,8 @@ async function chat(env, origin, msg) {
   } catch (e) { snap = { error: '讀不到即時資料：' + (e.message || e) }; }
   const woke = await wakeClaude(env, { mode: 'chat', message: text, at: new Date().toISOString(), messageId: msg.message_id, snapshot: snap });
   if (woke.url) await chatCount(true);
-  return tg(env, V.chatAck(text, snap && !snap.error ? snap : null, woke));
+  await tg(env, V.chatAck(text, snap && !snap.error ? snap : null, woke));
+  return { woke, snapError: snap && snap.error || '' };
 }
 
 // 值班助理的記憶（Apps Script 指令碼屬性 health_state：最後一次檢查、今天處理過的）
@@ -155,6 +156,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
     else await api(env, 'sendChatAction', { chat_id: env.TELEGRAM_OWNER_CHAT, action: 'typing' });
     return reply(env, origin, what, what === 'status' && cb && cb.message && cb.message.message_id);
   })();
+  // health.yml ask 測試用（?sync=1）：等做完再回，回應裡看得到有沒有叫醒 Claude、哪一步出錯（一樣要 secret token）
+  if (new URL(request.url).searchParams.get('sync') === '1') {
+    try { const r = await work; return new Response(JSON.stringify({ ok: true, what, result: r && typeof r === 'object' && !(r instanceof Response) ? r : null }), { headers: { 'Content-Type': 'application/json' } }); }
+    catch (e) { return new Response(JSON.stringify({ ok: false, what, error: String(e && e.message || e) }), { status: 500, headers: { 'Content-Type': 'application/json' } }); }
+  }
   // 先回 200 給 Telegram（不然它會重送），工作在背景做完
   if (waitUntil) waitUntil(work); else await work;
   return new Response('ok');

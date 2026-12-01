@@ -75,9 +75,9 @@ async function main() {
     const { tgSecret } = await import('../lib/tg_secret.mjs');
     if (!env.SEND_API_KEY) throw new Error('沒有 SEND_API_KEY');
     const q = String(env.QUESTION || '今天有問題嗎？').slice(0, 500);
-    const t = await fetch('https://fiveminute.today/telegram/webhook', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': await tgSecret(env.SEND_API_KEY) },
+    const t = await fetch('https://fiveminute.today/telegram/webhook?sync=1', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': await tgSecret(env.SEND_API_KEY) },
       body: JSON.stringify({ update_id: 0, message: { message_id: 0, chat: { id: Number(chat), type: 'private' }, text: q } }) });
-    console.log('問助理「' + q + '」：網站回 ' + t.status + (t.status === 200 ? '（使用者會先收到一則狀況，幾分鐘後收到 Claude 的回答）' : ''));
+    console.log('問助理「' + q + '」：網站回 ' + t.status + '\n' + (await t.text()).slice(0, 1500));
     if (t.status !== 200) throw new Error('webhook ' + t.status);
     return;
   }
