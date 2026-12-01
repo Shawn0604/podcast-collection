@@ -5,6 +5,7 @@
 // 資料：Apps Script（和後台同一份）＋網站部署時整理的 /admin/data/bot.json（tool/admin_bundle.js：週報、研究、學習紀錄、規則；
 // /admin 在 Cloudflare Access 後面，這裡用 env.ASSETS 從網站裡面讀）。
 // 週報建議下面的「✅ 同意」「❌ 不要」（ap:／rj:＋建議編號）→ 觸發 .github/workflows/approve.yml（見 docs/learning.md〈一鍵同意〉）。
+// 值班助理修法的「✅ 合併」「❌ 不要」「↩️ 撤回」（fx:m:／fx:n:／fx:r:）→ 觸發 .github/workflows/fix.yml（tool/fix_branch.js；見 docs/admin.md〈值班助理〉）。
 // 只回 TELEGRAM_OWNER_CHAT（使用者本人）；別人私訊 bot 一律不理。驗證：setWebhook 時帶的 secret_token（lib/tg_secret.mjs）。
 // 設定（一次；改了選單也要再跑）：GitHub Actions → health → Run workflow `webhook`。設了 webhook 之後 getUpdates 不能用（chat-id 要先 unhook）。
 // Pages secrets：SEND_API_KEY、MAIL_DISPATCH_TOKEN、TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT
@@ -105,6 +106,17 @@ export async function onRequestPost({ request, env, waitUntil }) {
       await api(env, 'editMessageReplyMarkup', { chat_id: env.TELEGRAM_OWNER_CHAT, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [[{ text: d.decision === 'approve' ? '✅ 已按同意，處理中…' : '❌ 已按不要', callback_data: 'noop' }]] } });
       const r = env.MAIL_DISPATCH_TOKEN ? await gh(env, '/actions/workflows/approve.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { id: d.id, decision: d.decision } }) }) : null;
       if (!r || r.status !== 204) return tg(env, '⚠️ 沒送出去（GitHub ' + (r ? r.status : '沒有權杖') + '），規則沒有變；過幾分鐘再按一次');
+      return;
+    }
+    // 值班助理修法的按鈕：拿掉按鈕、觸發 fix.yml（合併、放棄或撤回，做完私訊結果）
+    if (what === 'fix' && cb) {
+      const f = V.fixButton(cb.data);
+      const LABEL = { merge: ['收到，約 1 分鐘合併上線', '✅ 已按合併，處理中…'], reject: ['收到，放棄這個修法', '❌ 已按不要'], revert: ['收到，約 1 分鐘撤回', '↩️ 已按撤回，處理中…'] }[f.action];
+      await api(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: LABEL[0] });
+      await api(env, 'editMessageReplyMarkup', { chat_id: env.TELEGRAM_OWNER_CHAT, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [[{ text: LABEL[1], callback_data: 'noop' }]] } });
+      const inputs = { action: f.action, branch: f.branch || '', sha: f.sha || '' };
+      const r = env.MAIL_DISPATCH_TOKEN ? await gh(env, '/actions/workflows/fix.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs }) }) : null;
+      if (!r || r.status !== 204) return tg(env, '⚠️ 沒送出去（GitHub ' + (r ? r.status : '沒有權杖') + '），main 沒有變；過幾分鐘再按一次', false, f.action === 'revert' ? { inline_keyboard: [[{ text: '↩️ 撤回', callback_data: 'fx:r:' + f.sha }]] } : { inline_keyboard: [[{ text: '✅ 合併', callback_data: 'fx:m:' + f.branch.slice(10) }, { text: '❌ 不要', callback_data: 'fx:n:' + f.branch.slice(10) }]] });
       return;
     }
     if (cb && cb.data === 'noop') return api(env, 'answerCallbackQuery', { callback_query_id: cb.id });

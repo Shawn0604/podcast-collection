@@ -378,8 +378,23 @@ Apps Script healthTick（每小時，準時）
 
 **Claude 值班助理**（routine「值班助理（早上五分鐘）」`trig_01GEgQ6qALM1MsurYRZZUJKs`，沒有排程，只由上面叫醒）：照 [routine/assistant-prompt.txt](../routine/assistant-prompt.txt) 做。拿到的資料有每一項哪裡不對、試過什麼、失敗那次 Action 的最後幾十行紀錄。分三種處理：
 - 直接處理：今天的中文版或英文地區版沒推上、還沒到推送時限 → 照 routine/prompt.txt 補寫推上（過了時限、讀者已改收別版就不補寫，只回報原因）；文件檢查只是文件和程式對不上 → 改文件
-- 先問：程式、設定、讀者看得到的改變 → 改好放在分支 `assistant/…`，不合併；使用者回到那個對話說「合併」才合併
+- 改程式、設定、檢查、寫稿說明 → 改好推到分支 `assistant/…`，由 `fix.yml` 決定怎麼上線（下面〈修法怎麼上線〉）
 - 只有使用者能做：權杖、帳號、平台審核 → 寫清楚步驟
+
+**修法怎麼上線**（使用者 2026-12-01：「可以有問題自動修好嗎」。之前每個修法都要回到對話說「合併」，11/30 兩個修法因此等了一整天）：分支推上來 → [.github/workflows/fix.yml](../.github/workflows/fix.yml) → [tool/fix_branch.js](../tool/fix_branch.js) 照白名單分三類，白名單由程式把關，不靠 Claude 自己判斷：
+
+| 修法改到 | 怎麼上線 | 私訊 |
+|---|---|---|
+| 只有說明文件（`docs/*.md`）、寫稿說明（`routine/prompt.txt`、`routine/short-example*.json`）、內容檢查（`tool/check_digest*.js`、`check_short.js`、`check_issue.js`），加起來 120 行內 | 在合併後的版本跑 docs.yml 的全部檢查，通過就直接合併上線 | 🔧 已自動修好＋「↩️ 撤回」 |
+| 其他（寄信、發文、訂閱者資料、網站、自動排程、其他程式、值班助理自己的規則） | 先跑一次檢查，通過才問；使用者按「✅ 合併」約 1 分鐘上線，「❌ 不要」刪掉分支 | 🛠 修法等你決定＋兩個按鈕 |
+| 已經推過的期數（`issues/`）、`state/`、`data/`，或刪檔 | 不合併 | ⛔ 請到 Claude 的對話處理 |
+
+- 撤回：只撤回 fix.yml 自己做的合併（commit 訊息開頭「fix: 合併 assistant/」），撤回後一樣跑檢查
+- 含 `.github/workflows/` 的修法：GitHub 不讓 Actions 的權杖推工作流程檔，按「合併」會叫醒 Claude 值班助理（payload `mode: merge`）合併，約 5 分鐘
+- GitHub 權杖推的 commit 不會觸發其他工作流程，所以合併、撤回後 fix_branch.js 自己觸發 docs.yml，需要時再觸發 site.yml、apps-script.yml、line-richmenu.yml
+- 檢查沒過、和 main 衝突：不合併，私訊原因，分支留著
+- 按鈕：`functions/telegram/webhook.js` 收到 `fx:m:`／`fx:n:`／`fx:r:` 就用 `MAIL_DISPATCH_TOKEN` 觸發 fix.yml
+- 永遠不自動：密鑰、刪資料、改已經寄出的期數、強制覆蓋
 
 使用者從私訊的「打開對話」連結（或 Claude App → Code）進到那次的對話，就能直接和它討論。
 

@@ -47,6 +47,8 @@ jobs:
         run: node tool/test_bot_views.mjs
       - name: 一鍵同意測試
         run: node tool/test_approve.js
+      - name: 值班助理修法測試（假的 GitHub）
+        run: node tool/test_fix.js
       - name: 成長計畫開始執行測試
         run: node tool/test_plan.js
       - name: Instagram 發文流程測試（假的接口）

@@ -92,6 +92,14 @@ assert.deepStrictEqual(V.decision('ap:2026-12-07-1'), { id: '2026-12-07-1', deci
 assert.deepStrictEqual(V.decision('rj:2026-12-07-2'), { id: '2026-12-07-2', decision: 'reject' });
 for (const bad of ['ap:../../x', 'ap:2026-12-07', 'xx:2026-12-07-1', 'ap:2026-12-07-1 rm', '', null]) assert.strictEqual(V.decision(bad), null, String(bad));
 assert.strictEqual(V.route('ap:2026-12-07-1'), 'decision');
+// 值班助理修法的按鈕：和 tool/fix_branch.js 同一套
+{
+  const { createRequire } = await import('module');
+  const F = createRequire(import.meta.url)('./fix_branch.js');
+  for (const d of ['fx:m:2026-11-30-asia-en-wait', 'fx:n:2026-11-30-x', 'fx:r:0123456789ab', 'fx:m:../main', 'fx:r:xyz', 'fx:q:a', 'fx:m:a b', '', 'ap:2026-12-07-1']) assert.deepStrictEqual(V.fixButton(d), F.parseButton(d), d);
+  assert.strictEqual(V.route('fx:m:2026-11-30-asia-en-wait'), 'fix');
+  assert.strictEqual(V.route('fx:r:0123456789ab'), 'fix');
+}
 const prop = { id: '2026-12-07-1', rule: 'R2', title: '人名＋職稱：原話', from: '觀察中', to: '測試中', reason: '研究員兩週都看到 <b>', experiment: '單數日用新標題' };
 const pt = V.proposalText(prop, 1);
 assert.ok(/建議 1：R2 人名＋職稱：原話/.test(strip(pt)) && /觀察中 → 測試中/.test(strip(pt)) && /怎麼試：單數日用新標題/.test(pt) && /&lt;b&gt;/.test(pt), pt);

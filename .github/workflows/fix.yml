@@ -1,0 +1,61 @@
+# 值班助理的修法：低風險的自動上線，其他的在 Telegram 按一下合併（使用者 2026-12-01）。見 docs/admin.md〈值班助理〉。
+# - Claude 值班助理把修法推到分支 assistant/<日期>-<短名稱> → 這裡跑 tool/fix_branch.js：
+#   只改說明文件、寫稿說明、內容檢查（120 行內）且檢查全過 → 合併上線，私訊「🔧 已自動修好」＋「↩️ 撤回」；
+#   碰到寄信、發文、訂閱者資料、網站、自動排程或其他程式 → 私訊「🛠 修法等你決定」＋「✅ 合併」「❌ 不要」；
+#   改到已推過的期數、狀態檔、資料 → 不合併，請使用者到 Claude 的對話處理
+# - 按鈕：functions/telegram/webhook.js 用 MAIL_DISPATCH_TOKEN 觸發這裡（action merge／reject／revert）
+# - 含 .github/workflows 的修法：GITHUB_TOKEN 不能推工作流程檔，交給 Claude 值班助理 routine 合併（payload mode merge）
+# - GITHUB_TOKEN 推的 commit 不會自動觸發其他工作流程：合併／撤回後由 tool/fix_branch.js 觸發 docs.yml，需要時再觸發 site.yml、apps-script.yml、line-richmenu.yml
+# 不寄信、不發文、不動 secret。
+# 需要 repo secrets：TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT（私訊）、CLAUDE_ASSISTANT_TOKEN（交給 Claude 合併）
+name: fix
+
+on:
+  push:
+    branches: ['assistant/**']
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'check＝重新判斷一次並私訊；merge＝合併上線；reject＝放棄（刪分支）；revert＝撤回一次自動合併'
+        type: choice
+        options: [check, merge, reject, revert]
+        default: check
+      branch:
+        description: '分支（assistant/…；revert 不用填）'
+        required: false
+        default: ''
+      sha:
+        description: 'revert：要撤回的合併 commit（私訊裡「撤回」按鈕帶的那個）'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  actions: write   # 合併後觸發部署
+
+concurrency:
+  group: fix
+  cancel-in-progress: false
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 判斷、合併或撤回
+        env:
+          ACTION: ${{ github.event_name == 'push' && 'check' || inputs.action }}
+          BRANCH: ${{ github.event_name == 'push' && github.ref_name || inputs.branch }}
+          SHA: ${{ inputs.sha }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
+          CLAUDE_ASSISTANT_TOKEN: ${{ secrets.CLAUDE_ASSISTANT_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: node tool/fix_branch.js

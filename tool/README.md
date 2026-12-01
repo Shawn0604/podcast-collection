@@ -27,6 +27,7 @@
 | [learning.js](learning.js) | [reach.yml](../.github/workflows/reach.yml) | 學習紀錄：`snapshot` 把每則貼文這次的觀看數記成「發出後第幾小時」的快照（`data/learning/views.json`）；`table` 整理成發出後 24 小時、3 天的觀看＋短影音特徵與中位數比較（`data/learning/table.json`）。見 [docs/learning.md](../docs/learning.md) |
 | [auto_experiment.js](auto_experiment.js) | 週一週報 routine | 寫稿實驗自動開始：playbook 沒有測試中的規則、至少 5 支短影音有 24 小時觀看時，開始排隊中效果最高的寫稿計畫（寫錯的跳過）；結果寫進 `research/growth/auto.json` 給後台看。見 [docs/growth-system.md](../docs/growth-system.md) |
 | [plan_action.js](plan_action.js) | [plan.yml](../.github/workflows/plan.yml)、週一週報 routine | 成長計畫的「開始執行」「不做／停止」「我做完了」，和成長研究用的 `close worked|no_effect|worse`（寫稿類一次只試一個；停止改回開始前的狀態；結束時改成採用或不採用）：改 `research/growth-plan.json` 那一項的狀態；寫稿類把規則寫進 `routine/playbook-shorts.md` 成測試中，網站類輸出要叫醒 Claude 的任務，你做類輸出步驟。見 [docs/growth-system.md](../docs/growth-system.md) |
+| [fix_branch.js](fix_branch.js) | [fix.yml](../.github/workflows/fix.yml) | 值班助理的修法（`assistant/` 分支）：照白名單分成自動上線、等使用者按合併、不能用按鈕三類；合併前在合併後的版本跑全部檢查；合併、放棄、撤回（只撤回自己做的合併）；GitHub 權杖推的不會觸發部署，所以合併後自己觸發 docs.yml、需要時 site.yml、apps-script.yml、line-richmenu.yml。見 [docs/admin.md](../docs/admin.md)〈值班助理〉 |
 | [approve_rule.js](approve_rule.js) | [approve.yml](../.github/workflows/approve.yml) | 一鍵同意：照 `data/learning/proposals.json` 的一條建議改 `routine/playbook-shorts.md` 那一條規則的狀態（和〈進行中的實驗〉），記進〈改動紀錄〉；狀態對不上、已處理過、找不到都不改。見 [docs/learning.md](../docs/learning.md)〈一鍵同意〉 |
 | [admin_bundle.js](admin_bundle.js) | [site.yml](../.github/workflows/site.yml) | 值班助理 bot 選單的資料：部署時把最新的週一週報（切成四段）、研究的特別成功短片、學習紀錄的進度、`routine/playbook-shorts.md` 的規則整理成 `_site/admin/data/bot.json`（在 Cloudflare Access 後面，`functions/telegram/webhook.js` 用 `env.ASSETS` 讀） |
 | [../lib/line_card.mjs](../lib/line_card.mjs) | send_mail.js、LINE webhook | LINE 卡片版面（3 件事＋你追的更新數＋看我的全文＋下載 PDF） |
@@ -110,6 +111,7 @@
 | [test_learning.js](test_learning.js) | `node tool/test_learning.js`：學習紀錄的測試（內插、6 小時內不重複記、沒有發出時間的預設、對上短影音與標籤、中位數比較、60 天清掉），不連網路 |
 | [test_plan.js](test_plan.js) | `node tool/test_plan.js`：成長計畫的測試（寫稿用現有規則、一次只試一個、停止改回去、新增規則、結束改成採用或不採用、自動開始的條件與排序、寫錯的跳過、網站、你做、不做、我做完了、規則不存在、編號與狀態不對），用暫存的計畫和 playbook，不連網路 |
 | [test_approve.js](test_approve.js) | `node tool/test_approve.js`：一鍵同意的測試（同意、不要、再按一次、狀態對不上、規則不存在、格式不對、測試中改走），用真的 playbook 複製一份，不連網路 |
+| [test_fix.js](test_fix.js) | `node tool/test_fix.js`：值班助理修法的測試：分類規則、按鈕資料，並在暫存資料夾建假的 GitHub 實際走一次自動上線、撤回、等你決定、不要、交給 Claude、不能用按鈕、檢查沒過，不連網路 |
 | [test_bot_views.mjs](test_bot_views.mjs) | `node tool/test_bot_views.mjs`：bot 選單（`lib/bot_views.mjs`）的測試：每個按鈕、指令對到頁面，數據統計、短影音成效、研究分析、讀者留言、學習進度、最新週報的內容，不連網路 |
 
 ## 舊版（v1–v6 的 PDF 報告，保留給舊期）

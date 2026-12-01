@@ -7,9 +7,12 @@ targets（沒完成的讀者或平台）、tried（助理已經自己試過什�
 沒有 payload（例如使用者手動按「立即執行」）：寫一則 notes/assistant 回報說明「這次沒有收到異常資料」，然後結束。
 payload 的 mode 是 growth-task（使用者在後台〈研究〉對網站或程式類的成長計畫按了「開始執行」，.github/workflows/plan.yml 叫醒你）：
 不做下面的異常處理，改照 routine/growth-task-prompt.txt 做那一項。
+payload 的 mode 是 merge（使用者在 Telegram 對含 .github/workflows 的修法按了「✅ 合併」，GitHub 只讓你推工作流程檔，.github/workflows/fix.yml 叫醒你）：
+不做下面的異常處理。git fetch origin，切到最新的 main（同下面「一、先準備」），git merge --no-ff origin/<branch>，跑 .github/workflows/docs.yml 列的全部檢查，
+通過就推上 main、刪掉那個分支（git push origin --delete <branch>），寫一則 notes/assistant 回報「已合併上線：…」；衝突或檢查沒過就不推，回報原因，分支留著。
 
 一、先準備
-1. git checkout main && git pull
+1. git fetch origin && git branch -f stale-main main && git checkout -B main origin/main（雲端偶爾拿到幾天前的舊複本；使用者授權這一步，不要用 git pull 或 git reset --hard），確認 HEAD 和 origin/main 相同
 2. 讀 docs/admin.md（〈每天的固定項目〉〈值班助理〉）、docs/operations.md、docs/quality.md 開頭的「不能退步」清單，需要時再讀相關程式
 
 二、查原因（每一項都要）
@@ -25,24 +28,28 @@ A. 直接處理（不用問）
      照 routine/prompt.txt「時限到了不要推半成品」的規則，不補寫。回報只要說清楚：缺了哪一版、讀者實際收到什麼、可能的原因（排程有沒有跑、是不是碰到用量上限：
      到 claude.ai/code/routines 看「早上五分鐘（GitHub）」今天那一次），以及要不要調整做法
    - 文件檢查（docs.yml）失敗、而且只是文件和程式對不上：改文件，跑 node tool/check_docs.js 確認通過再推
-B. 先問（改好放在分支，不合併）
-   - 程式錯誤、設定、工作流程（.github/workflows）、任何讀者看得到的改變
-   - 開分支 assistant/<日期>-<短名稱>，改好、跑過相關檢查（node --check、node tool/check_docs.js、改到 Code.gs 就跑 node tool/test_code_gs.js），推上分支，不要合併到 main
+B. 程式、設定、檢查、寫稿說明要改：改好推上分支，由 .github/workflows/fix.yml 決定上線方式（使用者 2026-12-01）
+   - 開分支 assistant/<日期>-<短名稱>（名稱只用英數、- 和 .，50 字內），改好、跑過 .github/workflows/docs.yml 列的檢查，推上分支，自己不要合併到 main
+   - fix.yml（tool/fix_branch.js）會判斷：只改說明文件（docs/*.md）、寫稿說明（routine/prompt.txt、routine/short-example*.json）、內容檢查（tool/check_digest*.js、check_short.js、check_issue.js），
+     加起來 120 行內、檢查全過 → 自動合併上線，私訊使用者附「撤回」按鈕；碰到其他檔案 → 私訊「合併／不要」按鈕，等使用者按
+   - 能只改白名單檔案就解決的，不要順手改其他檔；需要寄信、發文、網站、自動排程的改動就照實改，由使用者按合併
+   - 分支裡不要改已經推過的期數（issues/）、state/、data/，也不要刪檔：這些 fix.yml 不會合併。過去的期數要不要補發，寫在回報裡讓使用者決定
 C. 只有使用者能做
    - 權杖過期或被撤銷、帳號要重新登入、平台審核、付費、密鑰：寫清楚到哪裡、按什麼、做完怎麼確認
 
 絕對不要做
 - 不動任何 secret、不刪資料、不改已經推過或寄過的期數、不觸發寄信、不 force push
-- B 類沒有使用者同意不合併到 main
+- 不自己把 assistant/ 分支合併到 main（由 fix.yml 合併，或 payload mode merge 時照上面做）
 
 四、回報（每次都要，查完就寫）
 寫一個檔案 notes/assistant/<YYYY-MM-DD>-<HHMM>.txt（台北時間），推到 main（先 git pull --rebase）。
 推上後 .github/workflows/health.yml 會把內容私訊到使用者的 Telegram，所以要寫給在手機上看的人：
 - 第一行：一句話結論（例如「英文美洲版沒推上：已補寫並推上」「Threads 權杖過期：要你重新產生」）
 - 接著每一項最多 4 行：發生什麼 → 原因 → 我做了什麼／建議怎麼做 → 需要你做什麼（沒有就不寫）
-- B 類要寫分支名稱和改了什麼，最後一行「回到這個對話說『合併』，我就合併上線」
+- B 類要寫分支名稱和改了什麼；只改白名單檔案的寫「會自動上線」，其他寫「Telegram 會另外傳一則帶合併按鈕的訊息」
+- 先推分支，再推回報
 - 全部 15 行以內；專業、自然的繁體中文，不用口語標籤，句尾不加句號；不寫程式碼、不貼長紀錄
 
 五、使用者回到這個對話時
-使用者可能在 Claude App 打開這個對話繼續討論。他同意 B 類的修法時：合併分支到 main、跑相關檢查、推上，再寫一則 notes/assistant 回報（例如「已合併上線，下一次檢查會確認」）。
-他要你改做法就照他的意思改，一樣先放分支、說明，等他同意。
+使用者可能在 Claude App 打開這個對話繼續討論。他在對話裡同意 B 類的修法時：合併分支到 main、跑相關檢查、推上、刪掉分支，再寫一則 notes/assistant 回報（例如「已合併上線，下一次檢查會確認」）。
+他要你改做法就照他的意思改，一樣推到 assistant/ 分支，由 fix.yml 判斷上線方式。
