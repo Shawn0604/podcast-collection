@@ -679,6 +679,7 @@ podcast-collection/
 | 21 | 週一週報新格式第一次排程執行：順序是學習紀錄 → 讀者之聲 → 成長研究；summary.json 有 `bottleneck`、計畫有 `stage`；跑了 `auto_experiment.js`、`research/growth/auto.json` 更新；後台〈研究〉的「上一次」變成 11/30 | 11/30 台北 10:00 後 | Telegram 週報、後台〈成長 → 研究〉、claude.ai/code/routines 的週一週報 |
 | 22 | 第一個寫稿實驗自動開始：playbook 有一條「測試中」、改動紀錄寫「自動開始」、隔天的短影音照實驗寫；之後按一次「停止，改回去」確認規則改回原狀 | 5 支短影音量到 24 小時之後的週一（預計 12/7） | 後台〈研究〉「正在試」、`routine/playbook-shorts.md` |
 | 23 | 第一個網站類計畫：按「開始執行」→ 收到「🔍 預覽好了」私訊、預覽網址打得開 → 說「合併」後上線、計畫變「看效果中」；後台約 3 分鐘更新 | 第一次按網站類的開始執行 | Telegram、預覽網址、後台〈研究〉 |
+| 24 | 值班助理修法的上線方式（使用者 2026-12-01）：第一個低風險修法自動上線（2026-12-01 用這一條測試）；第一次在 Telegram 按「✅ 合併」上線；第一次按「↩️ 撤回」；第一個含工作流程檔的修法交給 Claude 合併。見 [docs/admin.md](docs/admin.md)〈修法怎麼上線〉 |
 
 已知但先不處理：`site/index.html`、`Code.gs` 檔案過大；區塊定義要三處同步（`site/menu.json`、`Code.gs` 的 `SECTIONS`、`routine/prompt.txt`）。增加曝光的後續項目見 [docs/growth.md](docs/growth.md)。
 
