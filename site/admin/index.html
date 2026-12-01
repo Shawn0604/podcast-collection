@@ -649,7 +649,7 @@ function paintToday() {
 const SCHED = [
   { when: '每天 08:00、15:00、18:00', name: '寫日報', how: 'Claude 雲端排程（routine）：08:00 寫中文版和英文亞洲版，15:00 寫英文歐洲版，18:00 寫英文美洲版' },
   { when: '推上就寄、09:30 備援', name: '寄給亞洲讀者、社群圖文', wf: 'mail.yml' },
-  { when: '日報推上後', name: '中文短影音', wf: 'short.yml', how: '做約 45 秒的影片，發到 Threads、Facebook、IG Reels、TG 中文' },
+  { when: '日報推上後', name: '中文短影音', wf: 'short.yml', how: '每天一支約 60–85 秒的動畫解說（v6，2026-12-02 起），發到 Threads、Facebook、IG Reels、TG 中文' },
   { when: '倫敦 8 點、紐約 7 點', name: '寄給歐洲、美洲讀者', how: 'Apps Script 每小時檢查一次（waveTick）' },
   { when: '每期推上後', name: '市場表換成當天數字', wf: 'markets.yml', how: 'Yahoo Finance；換好推回去並重新部署網站（寄信前也會再換一次）' },
   { when: '每天 02:17、05:17', name: '市場資料更新', wf: 'data.yml' },
@@ -1152,7 +1152,7 @@ async function renderResearch(useCached) {
     + '<ol class="rs-cyc">' + cyc.map(([t, d]) => '<li>' + (t ? '<b>' + t + '</b>' : '') + d + '</li>').join('') + '</ol>'
     + '<div class="rs-last">' + (g ? '<span>上一次 ' + md(g.date) + '</span>' + (stale ? '<span class="rs-warn">超過一週沒有更新，上週一可能沒跑完</span>' : '') : '<span>還沒跑過</span>')
     + (auto && auto.msg && (auto.started || !/還在量/.test(auto.msg)) ? '<span>' + esc(auto.msg) + '</span>' : '') + '</div>'  // 還在量的進度看下面那條就好
-    + (cov >= 5 ? '' : '<div class="rs-gate"><span>寫稿實驗要等 5 支短影音量到 24 小時才自動開始</span><div class="meter warm"><i style="width:' + Math.min(100, cov / 5 * 100) + '%"></i></div><b>' + cov + '／5</b></div>') + '</div>';  // 量夠了就不用顯示
+    + (cov >= 5 ? '' : '<div class="rs-gate"><span>寫稿實驗要等 5 支短影音量到 24 小時才自動開始（' + ((bot.learning && bot.learning.coverage && bot.learning.coverage.baseline_from) ? md(bot.learning.coverage.baseline_from) + ' 改版後的才算' : '') + '）</span><div class="meter warm"><i style="width:' + Math.min(100, cov / 5 * 100) + '%"></i></div><b>' + cov + '／5</b></div>') + '</div>';  // 量夠了就不用顯示
   main.innerHTML = head + autoCard + board + funnel + decideCard + tryCard + learnCard + refCard;
   wireTips(main);
   main.querySelectorAll('[data-plan]').forEach(b => b.onclick = async () => {

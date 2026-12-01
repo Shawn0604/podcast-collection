@@ -8,6 +8,8 @@
 // 特徵分兩種：程式自己算得出來的（標題長度、問句、數字、引號、星期幾、幾點發、場數…），
 // 和要看內容判斷的（標題類型、題材、有沒有具名人物、台灣角度），後者由週一週報的 Claude 標在 data/learning/labels.json，標過就不改
 'use strict';
+// 比較的起點：版型大改的那天（2026-12-02 中文短影音改成 v6）。之前的影片不算進「量夠了沒」，寫稿實驗等新版量滿 5 支才開始
+const BASELINE = process.env.LEARNING_BASELINE || '2026-12-02';
 const fs = require('fs');
 const path = require('path');
 const root = path.join(__dirname, '..');
@@ -114,7 +116,11 @@ function table(now) {
   const out = { built_at: new Date(now || Date.now()).toISOString(), note: '24 小時／3 天觀看是在前後兩次快照之間內插；null＝還沒有足夠的快照',
     coverage: { posts: rows.length, with_24h: rows.filter(r => r.views_24h != null).length, with_72h: rows.filter(r => r.views_72h != null).length,
       videos: rows.filter(r => r.type === 'video').length, videos_with_short: rows.filter(r => r.short).length, videos_labeled: rows.filter(r => r.labels).length,
-      shorts_with_24h: new Set(rows.filter(r => r.short && r.views_24h != null).map(r => r.short)).size },  // 幾支短影音（不分平台）量到發出後 24 小時：滿 5 支才開始比
+      // 幾支短影音（不分平台）量到發出後 24 小時：滿 5 支才開始比。只算這一版開始之後的（BASELINE；2026-12-02 中文改成 v6 動畫解說，
+      // 新舊版混在一起比不出寫法的差別）；shorts_with_24h_all 是不分版本的總數
+      baseline_from: BASELINE,
+      shorts_with_24h: new Set(rows.filter(r => r.short && r.views_24h != null && String(r.short).slice(-10) >= BASELINE).map(r => r.short)).size,
+      shorts_with_24h_all: new Set(rows.filter(r => r.short && r.views_24h != null).map(r => r.short)).size },
     image_posts_median_24h: Object.fromEntries([...new Set(posts.map(p => p.platform))].map(pl => [pl, median(posts.filter(p => p.platform === pl).map(p => p.views_24h))])),
     compare, rows };
   fs.mkdirSync(DIR, { recursive: true });
