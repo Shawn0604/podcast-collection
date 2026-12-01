@@ -25,7 +25,7 @@ const reply = parts => ({ ok: true, status: 200, json: async () => ({ candidates
 const fail = (status, message) => ({ ok: false, status, json: async () => ({ error: { message } }) });
 function fakeGemini(script) {
   const calls = [];
-  const f = async (url, init) => { const body = JSON.parse(init.body); calls.push({ model: url.match(/models\/([^:]+)/)[1], body }); const next = script.shift(); return typeof next === 'function' ? next(body) : next; };
+  const f = async (url, init) => { const body = JSON.parse(init.body); calls.push({ model: url.match(/models\/([^:]+)/)[1], body }); const next = script.shift(); return typeof next === 'function' ? next(body, init) : next; };
   f.calls = calls;
   return f;
 }
@@ -73,6 +73,13 @@ g = fakeGemini([fail(429, 'quota'), reply([{ functionCall: { name: 'growth_stats
 r = await AI.answer({ text: '這週訂閱怎樣', key: 'k', fetch: g, read });
 assert.strictEqual(r.model, AI.MODELS[1]);
 assert.ok(/讀不到：Apps Script 沒回應/.test(JSON.stringify(g.calls[2].body.contents.at(-1))));
+
+// 4b. 第一個模型忙線、一直不回（免費額度常見）→ 第一次呼叫等 firstCallMs 就換下一個
+const hang = (body, init) => new Promise((_, rej) => init.signal.addEventListener('abort', () => rej(Object.assign(new Error('aborted'), { name: 'AbortError' }))));
+g = fakeGemini([hang, reply([{ text: '都正常' }])]);
+const t0 = Date.now();
+r = await AI.answer({ text: '正常嗎', key: 'k', fetch: g, read, firstCallMs: 50 });
+assert.ok(r.text === '都正常' && r.model === AI.MODELS[1] && Date.now() - t0 < 2000, JSON.stringify(r));
 
 // 5. 全部模型都不能用 → 回錯誤（webhook 改交給 Claude）
 g = fakeGemini([fail(429, 'q'), fail(503, 'busy'), fail(404, 'gone')]);

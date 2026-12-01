@@ -356,7 +356,7 @@ flowchart LR
 
 ```
 你在 Telegram 打字（不是按鈕、不是指令；打招呼也算）
-  → functions/telegram/webhook.js → Gemini（GEMINI_API_KEY，免費金鑰；模型依序 gemini-3.8-flash → gemini-3.5-flash → gemini-flash-lite-latest，額度用完或忙線就換下一個）
+  → functions/telegram/webhook.js → Gemini（GEMINI_API_KEY，免費金鑰；模型依序 gemini-3.8-flash → gemini-flash-lite-latest → gemini-3.5-flash，額度用完、忙線或第一次呼叫 6 秒沒回就換下一個；免費額度下 3.8-flash 常忙線，實際多半由 flash-lite 回答）
      自己決定查哪些資料（可以一次查好幾份，最多 4 輪、22 秒內）：
        today_status、yesterday_report、growth_stats、subscribers、shorts_performance、reader_feedback、research、learning、weekly_report、automation_runs
        （和按鈕、後台同一份資料；送出前遮掉 Email、拿掉 LINE 名稱與頭像、權杖）
