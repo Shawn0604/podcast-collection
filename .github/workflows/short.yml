@@ -1,5 +1,5 @@
 # 短影音：routine 把 issues/日期/short.json 推上 main 後，產生新聞解說影片，自動貼到 Threads、Facebook、Instagram Reels、Telegram 中文頻道。
-# 中文版 2026-12-02 起是 v6 動畫解說（第一支 12/04 週五）（"style": "v6"，每週二、五各一支，60–85 秒，見 docs/shorts-v6.md）：tool/explainer 逐格畫面（Chrome＋playwright-core）。
+# 中文版 2026-12-02 起是 v6 動畫解說（"style": "v6"，每天一支，60–85 秒，見 docs/shorts-v6.md）：tool/explainer 逐格畫面（Chrome＋playwright-core）。
 # 和每天的圖片貼文（mail.yml）分開：影片沒做成，當天的圖片貼文照常，不受影響。見 docs/shorts.md。
 # 流程：檢查稿子（tool/check_short.js）→ 產生影片（tool/short_video.py，Gemini 語音）→ 放上 Cloudflare Pages 專案 fiveminute-shorts
 #      （https://fiveminute-shorts.pages.dev/日期.mp4，只放當天的中英文各一支，平台抓走後就各自保存）→ 各平台發文（tool/short_post.js）。
