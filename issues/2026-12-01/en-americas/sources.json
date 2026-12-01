@@ -1,0 +1,79 @@
+{
+ "date": "2026-12-01",
+ "items": [
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Fox Business",
+   "title": "A rough November ends on a bounce",
+   "url": "https://www.foxbusiness.com/markets/stocks-11-30-2026",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "US stocks November close",
+   "published": "2026-11-30",
+   "tier": "原始報導",
+   "confirm": "https://rallies.ai/news/wall-street-posts-daily-gain-monthly-loss-0f5b5079f1452a1c",
+   "why": "Shows how much November hurt US index funds despite the Huang rally"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "24/7 Wall St. (citing WSJ)",
+   "title": "Tesla and SpaceX haggle over price",
+   "url": "https://247wallst.com/investing/2026/11/30/tesla-and-spacex-are-reportedly-haggling-over-the-merger-price/",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "Tesla SpaceX merger talks",
+   "published": "2026-11-30",
+   "tier": "轉述",
+   "confirm": "",
+   "why": "A possible record merger that could move Tesla, a widely held US stock"
+  },
+  {
+   "section": "ai",
+   "type": "Official",
+   "source": "House Foreign Affairs Committee",
+   "title": "Jensen Huang faces Congress today",
+   "url": "https://foreignaffairs.house.gov/news/press-releases/media-advisory-jensen-huang-to-appear-before-house-foreign-affairs-and-select-committee-on-ccp",
+   "length": "1-min read",
+   "verified": "webfetch",
+   "event": "Huang congressional interview",
+   "published": "2026-11-30",
+   "tier": "一手",
+   "confirm": "https://www.thedailybeast.com/sex-mad-ceo-dodges-public-grilling-over-spy-as-trump-meets-xi",
+   "why": "Could shape export rules and Nvidia, the biggest weight in many US funds"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "Louis-Vincent Gave on the New State of US-China Relations",
+   "url": "https://omny.fm/shows/odd-lots/louis-vincent-gave-on-the-new-state-of-us-china-relations",
+   "length": "53 min",
+   "verified": "media.json",
+   "event": "Huang congressional interview",
+   "published": "2026-11-30",
+   "tier": "",
+   "confirm": "",
+   "why": "An outside view on whether Washington is going easier on China and Nvidia"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US jobs report",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Federal Reserve",
+   "title": "Fed meeting",
+   "url": "https://www.federalreserve.gov/newsevents/2026-december.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
