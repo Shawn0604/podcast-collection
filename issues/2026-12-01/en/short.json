@@ -1,0 +1,193 @@
+{
+ "date": "2026-12-01",
+ "lang": "en",
+ "style": "v4",
+ "topic": "A 10% drop, *one CEO's comeback*",
+ "title": "The S&P 500 fell 10% in 16 days, and Huang's return helped it win back over half",
+ "caption": "The S&P 500 hit its November high on Nov 4. By Nov 20 it was down 10.1% from that peak (Fox Business, Nov 30).\n\nThat was the month Nvidia pushed out Jensen Huang and then brought him back. His return sparked a relief rally (Fox Business, Nov 30).\n\nThe index still ended November down about 2.5%, its third losing month in a row (Rallies.ai, Nov 30).\n\nWould you stick with your index fund, or wait for the Fed's Dec 9 decision?",
+ "tags": [
+  "SP500",
+  "Nvidia",
+  "Stocks"
+ ],
+ "derived": [
+  {
+   "value": "10.1%",
+   "how": "Fox Business Nov 30: S&P 500 fell 10.1% from its Nov 4 high to the Nov 20 low (in today's en-americas sources.json)"
+  },
+  {
+   "value": "10.1",
+   "how": "Same 10.1% drop, shown without the % sign"
+  },
+  {
+   "value": "10%",
+   "how": "10.1% rounded"
+  },
+  {
+   "value": "16",
+   "how": "Nov 4 high to Nov 20 low = 16 days"
+  },
+  {
+   "value": "7,689",
+   "how": "Fox Business: Nov 4 high 7,688.62, rounded"
+  },
+  {
+   "value": "7688.62",
+   "how": "Fox Business: Nov 4 high"
+  },
+  {
+   "value": "6,910",
+   "how": "Fox Business: Nov 20 low 6,910.39, rounded"
+  },
+  {
+   "value": "6910.39",
+   "how": "Fox Business: Nov 20 low"
+  },
+  {
+   "value": "7,345",
+   "how": "Fox Business: Nov 30 close 7,344.73, rounded"
+  },
+  {
+   "value": "7344.73",
+   "how": "Fox Business: Nov 30 close"
+  },
+  {
+   "value": "7541.4",
+   "how": "Fox Business: Nov 2 open 7,541.40"
+  },
+  {
+   "value": "2.5%",
+   "how": "Fox Business: about 2.51% down for November"
+  },
+  {
+   "value": "over half",
+   "how": "Rebound 7,344.73-6,910.39=434 of the 778-point drop = 56%"
+  }
+ ],
+ "scenes": [
+  {
+   "type": "hook",
+   "kicker": "TUE DEC 1 · US STOCKS",
+   "title": "A 10% drop,\nthen a *comeback*",
+   "chips": [
+    {
+     "label": "FROM HIGH",
+     "text": "-10.1%",
+     "sub": "by Nov 20",
+     "tone": "down",
+     "at": 1
+    },
+    {
+     "label": "NOVEMBER",
+     "text": "-2.5%",
+     "sub": "whole month",
+     "tone": "down",
+     "at": 1
+    }
+   ],
+   "lines": [
+    "Got an S&P 500 fund in your retirement account? November was a wild ride.",
+    "It dropped about 10% in just over two weeks, then won back over half."
+   ],
+   "source": "Source: Fox Business (Nov 30)"
+  },
+  {
+   "type": "chart",
+   "kicker": "S&P 500 · NOVEMBER",
+   "unit": "",
+   "points": [
+    {
+     "label": "Nov 2",
+     "value": 7541.4,
+     "at": 0
+    },
+    {
+     "label": "Nov 4",
+     "value": 7688.62,
+     "at": 0
+    },
+    {
+     "label": "Nov 20",
+     "value": 6910.39,
+     "at": 1
+    },
+    {
+     "label": "Nov 30",
+     "value": 7344.73,
+     "at": 1
+    }
+   ],
+   "lines": [
+    "The index peaked on November 4.",
+    "By November 20, it was down 10.1% from that high."
+   ],
+   "source": "Source: Fox Business (Nov 30)"
+  },
+  {
+   "type": "quote",
+   "kicker": "FOX BUSINESS · NOV 30",
+   "title": "Huang came back",
+   "hl": "a relief rally that helped pare the market's losses",
+   "note": "After Nvidia brought back its CEO",
+   "at": 1,
+   "lines": [
+    "What happened? Nvidia's board pushed out Jensen Huang, then brought him back.",
+    "Fox Business says his return sparked a relief rally."
+   ],
+   "source": "Source: Fox Business (Nov 30)"
+  },
+  {
+   "type": "grid",
+   "kicker": "S&P 500 · MONTHLY",
+   "title": "*3 losing months* in a row",
+   "count": 3,
+   "cols": 3,
+   "mark": "DOWN",
+   "labels": [
+    "Sep",
+    "Oct",
+    "Nov"
+   ],
+   "tone": "down",
+   "at": 1,
+   "note": "November: about *-2.5%*",
+   "note_at": 1,
+   "lines": [
+    "Still, the month ended down about 2.5%.",
+    "That's the third losing month in a row."
+   ],
+   "source": "Source: Fox Business, Rallies.ai (Nov 30)"
+  },
+  {
+   "type": "say",
+   "kicker": "OUR VIEW",
+   "at": 1,
+   "points": [
+    {
+     "label": "NOV LOW",
+     "text": "-10.1%"
+    },
+    {
+     "label": "MONTH",
+     "text": "-2.5%"
+    }
+   ],
+   "title": "One CEO swung\nthe whole market",
+   "sub": "Friday's jobs report could be the next jolt",
+   "lines": [
+    "If you ask me, one CEO's job shouldn't swing a whole retirement fund.",
+    "But this month it did. Friday's jobs report could be the next jolt."
+   ],
+   "source": "\"One CEO swung the market\" is our view, not investment advice"
+  },
+  {
+   "type": "question",
+   "kicker": "YOUR CALL",
+   "question": "Stay in your fund,\nor wait for the *Fed*?",
+   "lines": [
+    "Would you stick with your index fund, or wait for the Fed on December 9?",
+    "The free signup link is below. See you tomorrow."
+   ]
+  }
+ ]
+}
