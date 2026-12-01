@@ -68,7 +68,8 @@ check(tabs.length >= 7, '在 Code.gs 只找到 ' + tabs.length + ' 個試算表�
 for (const t of tabs) check(data.includes(t), `docs/data.md 沒有寫試算表分頁「${t}」`);
 
 // ---------- 3. Cloudflare Functions ----------
-const walk = d => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]);
+// node_modules（例如 tool/explainer 本機裝的套件）不是我們的檔案，不查
+const walk = d => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? (e.name === 'node_modules' ? [] : walk(d + '/' + e.name)) : [d + '/' + e.name]);
 for (const f of walk('functions').filter(f => f.endsWith('.js'))) {
   check(api.includes('(../' + f + ')'), `docs/api.md 沒有連到 ${f}`);
   check(read('functions/README.md').includes(f.replace('functions/', '')), `functions/README.md 沒有寫 ${f}`);

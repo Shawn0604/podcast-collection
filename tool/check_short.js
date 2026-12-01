@@ -77,6 +77,92 @@ const fit5 = s => [
   s.stat && (len(s.stat.text) > 6 || len(s.stat.sub) > 14) && 'stat 的 text 6 字內、sub 14 字內',
   s.question && lines2(s.question, 2, 11, len) && 'question 最多 2 行、每行 11 字',
 ];
+// v6 動畫解說（使用者 2026-12-02 核可：「完全依照晶思的製作方式模仿」；docs/shorts-v6.md）
+// 一支 60–85 秒、5–8 場；每場 1–3 個畫面元素，跟著旁白第幾句（at）出現；至少一個「本節目換算」；每場要有出處。
+const TYPES6 = ['quote', 'chips', 'timeline', 'entity', 'bars', 'counter', 'formula', 'block', 'route', 'checks', 'note', 'split', 'datecard', 'question', 'map'];
+const LIMITS6 = { scenes: [5, 8], chars: [220, 290], line: 16, els: [1, 3] };
+// 畫面寬度：中文一個字算 1，英數字算 0.55（「Megaspeed」約 5 個字寬）
+const wid = s => [...String(s || '').replace(/[*\s]/g, '')].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? 0.55 : 1), 0);
+let COUNTRIES = null;
+const countries = () => COUNTRIES || (COUNTRIES = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'explainer', 'countries.json'), 'utf8'))));
+function fit6(e, nLines) {
+  const W = wid, out = [], bad = m => out.push(m);
+  const atOk = a => a == null || (Number.isInteger(Number(a)) && Number(a) >= 0 && Number(a) < nLines);
+  const ats = [e.at, e.count_at, e.stamp_at, ...(e.steps || []), ...(e.type === 'quote' && Array.isArray(e.hl) ? e.hl : []).map(x => x[1]), ...(e.type === 'bars' ? (e.items || []).map(x => x[3]) : []),
+    ...(e.type === 'checks' ? (e.items || []).map(x => x[2]) : []), ...(e.cols || []).map(x => x[3]), ...(e.groups || []).map(x => x.at), ...(e.labels || []).map(x => x.at), e.arc && e.arc.at];
+  if (!ats.every(atOk)) bad('at（第幾句出現）要是 0 到 ' + (nLines - 1));
+  const T = e.type;
+  if (T === 'quote') {
+    if (!e.meta || !e.text) bad('quote 要有 meta（媒體｜日期）和 text（原文）');
+    if (String(e.text || '').length > 160) bad('quote 的 text 160 字元內');
+    if (W(e.zh) > 44) bad('quote 的 zh（翻譯）44 字內');
+    (Array.isArray(e.hl) ? e.hl : []).forEach(([p]) => { if (!String(e.text || '').includes(p)) bad('quote 的 hl「' + p + '」要是 text 裡的原文'); });
+  }
+  if (T === 'chips') { if (!(e.items || []).length || e.items.length > 4) bad('chips 要 1–4 個'); if ((e.items || []).some(x => W(x) > 8)) bad('chips 每個 8 字內'); if (W(e.label) > 16) bad('chips 的 label 16 字內'); }
+  if (T === 'timeline') { const n = (e.nodes || []).length; if (n < 2 || n > 4) bad('timeline 要 2–4 個節點'); if ((e.nodes || []).some(([d, t]) => W(d) > 7 || W(t) > 6)) bad('timeline 日期 7 字寬內、說明 6 字內'); }
+  if (T === 'entity') { if (W(e.name) > 14) bad('entity 的 name 14 字寬內'); if (W(e.sub) > 26) bad('entity 的 sub 26 字寬內'); }
+  if (T === 'bars') {
+    const n = (e.items || []).length;
+    if (n < 2 || n > 6) bad('bars 要 2–6 列');
+    if ((e.items || []).some(x => !(Number(x[1]) >= 0))) bad('bars 每列第 2 個值要是 0 以上的數字');
+    if ((e.items || []).some(x => W(x[0]) > (n > 3 ? 9 : 5))) bad('bars 的名稱 ' + (n > 3 ? 9 : 5) + ' 字內');
+    if ((e.items || []).some(x => W(x[2]) > 7)) bad('bars 的數字文字 7 字寬內');
+  }
+  if (T === 'counter') {
+    if (!Number.isFinite(Number(e.value))) bad('counter 的 value 要是數字');
+    if (W(e.suffix) > 6) bad('counter 的 suffix 6 字內');
+    if (W(Number(e.value || 0).toLocaleString('en-US', { maximumFractionDigits: e.decimals || 0 })) + W(e.suffix) > 13) bad('counter 的數字加單位太寬');
+  }
+  if (T === 'formula') { if (!e.expr || !e.result) bad('formula 要有 expr（算式）和 result'); if (W(e.expr) > 20) bad('formula 的 expr 20 字寬內'); if (W(e.result) > 9) bad('formula 的 result 9 字寬內'); }
+  if (T === 'block') { if (W(e.from) > 9 || W(e.to) > 9) bad('block 的 from、to 9 字寬內'); if (W(e.stamp) > 12) bad('block 的 stamp 12 字寬內'); }
+  if (T === 'route') { const n = (e.nodes || []).length; if (n < 2 || n > 3) bad('route 要 2–3 站'); if ((e.nodes || []).some(x => W(x) > 6)) bad('route 每站 6 字內'); }
+  if (T === 'checks') { const n = (e.items || []).length; if (n < 1 || n > 3) bad('checks 要 1–3 項'); if ((e.items || []).some(x => W(x[0]) > 12 || W(x[1]) > 18)) bad('checks 標題 12 字、說明 18 字內'); }
+  if (T === 'note') { if (!e.text || W(e.text) > 24) bad('note 要有 text，24 字內'); }
+  if (T === 'split') { if ((e.cols || []).length !== 2) bad('split 要 2 欄'); if ((e.cols || []).some(x => W(x[1]) > 5)) bad('split 的數字 5 字寬內'); }
+  if (T === 'datecard') { if (W(e.date) > 16) bad('datecard 的 date 16 字寬內'); if (W(e.text) > 20) bad('datecard 的 text 20 字內'); }
+  if (T === 'question') { if (!e.big || !e.hl) bad('question 要有 big 和 hl'); if (W(e.big) > 10 || W(e.hl) > 10) bad('question 的 big、hl 各 10 字內'); }
+  if (T === 'map') {
+    if (!Array.isArray(e.view) || e.view.length !== 4 || e.view.some(v => !Number.isFinite(Number(v)))) bad('map 的 view 要是 [西經, 南緯, 東經, 北緯]');
+    const C = countries(), names = [...(e.groups || []).flatMap(g => g.names || []), ...(e.labels || []).filter(l => !l.lonlat).map(l => l.name), ...(e.arc ? [e.arc.from] : [])];
+    names.filter(n => !C.has(n)).forEach(n => bad('map 找不到國名「' + n + '」（用 tool/explainer/countries.json 裡的英文名）'));
+    if ((e.labels || []).some(l => W(l.text) > 6 || W(l.sub) > 8)) bad('map 標籤 text 6 字、sub 8 字寬內');
+  }
+  return out;
+}
+function checkV6(j, errors) {
+  const sc = Array.isArray(j.scenes) ? j.scenes : [];
+  if (j.lang === 'en') errors.push('v6 is Chinese only for now');
+  if (!j.head || wid(j.head) + wid(j.head_hl) > 22) errors.push('v6 要寫 head（刊頭：事件）和 head_hl（台灣角度的問題），合計 22 字寬內');
+  if (!Array.isArray(j.cover) || j.cover.length !== 2 || j.cover.some(x => !x || wid(x) > 7)) errors.push('cover 要 2 行（片頭大字），每行 7 字內');
+  if (sc.length < LIMITS6.scenes[0] || sc.length > LIMITS6.scenes[1]) errors.push('scenes 要 ' + LIMITS6.scenes.join('–') + ' 場，現在 ' + sc.length);
+  let chars = 0, formula = 0;
+  sc.forEach((s, i) => {
+    const at = '第 ' + (i + 1) + ' 場', last = i === sc.length - 1;
+    if (s.type !== (last ? 'question' : 'beat')) errors.push(at + '：type 要是 ' + (last ? '"question"（最後一場）' : '"beat"'));
+    const lines = Array.isArray(s.lines) ? s.lines : [];
+    if (lines.length < 1 || lines.length > 6) errors.push(at + '：lines 要 1–6 句');
+    lines.forEach(l => {
+      chars += String(l).replace(STRIP, '').length;
+      if (wid(String(l).replace(STRIP, '')) > LIMITS6.line) errors.push(at + '：這句太長（字幕一行放不下，' + LIMITS6.line + ' 字內）：' + l);
+      for (const [re, why] of BANNED) if (re.test(l)) errors.push(at + '：' + why + '：' + l);
+      for (const [re, why] of SPEAK) if (re.test(l)) errors.push(at + '：旁白' + why + '：' + l);
+    });
+    if (!String(s.source || '').trim()) errors.push(at + '：要寫 source（畫面下方的出處：媒體或機構＋日期）');
+    const els = Array.isArray(s.els) ? s.els : [];
+    if (els.length < LIMITS6.els[0] || els.length > LIMITS6.els[1]) errors.push(at + '：els（畫面元素）要 1–3 個');
+    els.forEach(e => {
+      if (!TYPES6.includes(e.type)) return errors.push(at + '：元素 type 只能是 ' + TYPES6.join('、'));
+      if (e.type === 'formula') formula++;
+      fit6(e, lines.length).forEach(m => errors.push(at + '（' + e.type + '）：' + m));
+    });
+    if (last && !els.some(e => e.type === 'question')) errors.push('最後一場要有 question 元素（結尾的問題）');
+    if (last && lines.slice(-1)[0] !== BYE5) errors.push('最後一句固定是：' + BYE5);
+  });
+  if (!formula) errors.push('至少要有一個 formula（本節目換算／估算，把算式寫出來）');
+  if (chars < LIMITS6.chars[0] || chars > LIMITS6.chars[1]) errors.push('旁白總共 ' + chars + ' 字，v6 要 ' + LIMITS6.chars.join('–') + ' 字（約 60–85 秒）');
+  (j.evidence || []).forEach((x, i) => { if (!x || !/^https?:\/\//.test(x.url || '') || !x.source || !x.fact) errors.push('evidence 第 ' + (i + 1) + ' 項要有 source、url（你打開過的網址）、fact（那一頁寫的事實與數字）'); });
+  return chars;
+}
 const words = s => (String(s).match(/[A-Za-z0-9$%][A-Za-z0-9$%'’.,:–-]*/g) || []).length;
 // 畫面放得下的上限（2026-11-21 壓力測試：超過會壓到字幕或擠成一團）。範例 routine/short-example.json 都在範圍內
 const len = s => String(s || '').replace(/[*\s]/g, '').length;
@@ -124,17 +210,20 @@ function check(dir, opts) {
     if (/[　-〿㐀-鿿＀-￯]/.test(String(x))) errors.push('英文版不能有中文字或全形標點（' + key + '）：' + String(x).slice(0, 40));
   })(j, 'short.json');
   const sc = Array.isArray(j.scenes) ? j.scenes : [];
+  const v6 = j.style === 'v6';
+  let chars = 0;
+  if (v6) chars = checkV6(j, errors);
+  else {
   if (sc.length < LIMITS.scenes[0] || sc.length > LIMITS.scenes[1]) errors.push('scenes 要 ' + LIMITS.scenes.join('–') + ' 場，現在 ' + sc.length);
   const v5 = j.style === 'v5';
   const v4 = j.style === 'v4' || v5;  // v5 沿用 v4 的 topic、問句結尾
-  if (j.style && !v4) errors.push('style 只能是 "v4" 或 "v5"（不寫＝舊版）');
+  if (j.style && !v4) errors.push('style 只能是 "v4"、"v5" 或 "v6"（不寫＝舊版）');
   if (v5 && en) errors.push('v5 is Chinese only for now; use "style": "v4" for the English short');
   if (v4 && (!j.topic || len(j.topic) > (en ? 34 : 18))) errors.push(en ? 'topic is required for v4, max 34 characters (the fixed bar at the top)' : 'v4 要寫 topic（畫面上方固定的主題列），18 字內');
   if (sc.length && !v5 && sc[0].type !== 'hook') errors.push('第一場要是 hook');
   const last = sc[sc.length - 1] || {};
   if (sc.length && v5 && !last.question) errors.push('v5 的最後一場要寫 question（故事的問題）');
   else if (sc.length && !v5 && last.type !== (v4 ? 'question' : 'cta')) errors.push(v4 ? 'v4 的最後一場要是 question' : '最後一場要是 cta');
-  let chars = 0;
   if (v4 && sc.length && ![BYE[en ? 'en' : 'zh'], ...BYE_ALT[en ? 'en' : 'zh'], ...(v5 ? [BYE5] : [])].includes((last.lines || []).slice(-1)[0])) errors.push((en ? 'last line of the question scene must be exactly: ' : 'question 的最後一句固定是：') + (v5 ? BYE5 : BYE[en ? 'en' : 'zh']));
   if (!v4 && en && sc.length && ![CTA_EN, CTA_EN_OLD].some(c => JSON.stringify(sc[sc.length - 1].lines) === JSON.stringify(c))) errors.push('cta lines must be exactly: ' + CTA_EN.join(' / '));
   sc.forEach((s, i) => {
@@ -174,6 +263,7 @@ function check(dir, opts) {
   if (en) { if (chars < LIMITS_EN.words[0] || chars > LIMITS_EN.words[1]) errors.push('narration is ' + chars + ' words, needs ' + LIMITS_EN.words.join('–') + ' (af_heart about 40–52 seconds)'); }
   else if (v5 && (chars < LIMITS5.chars[0] || chars > LIMITS5.chars[1])) errors.push('旁白總共 ' + chars + ' 字，v5 要 ' + LIMITS5.chars.join('–') + ' 字（約 40–50 秒）');
   else if (!v5 && (chars < LIMITS.chars[0] || chars > LIMITS.chars[1])) errors.push('旁白總共 ' + chars + ' 字，要 ' + LIMITS.chars.join('–') + ' 字（放慢後的 Leda 約 46–57 秒）');
+  }
 
   // 數字查證：畫面與旁白的每個數字，都要在最近 7 天的日報（sections、summary、sources；英文版也查 en/ 底下的）出現過，或寫在 derived 說明怎麼算的
   const issues = path.dirname(inEn ? path.dirname(path.resolve(dir)) : path.resolve(dir));
@@ -191,11 +281,18 @@ function check(dir, opts) {
     numbersIn(d.value).forEach(v => known.add(v));
     if (!numbersIn(d.value).length) known.add(String(d.value));
   }
-  const SKIP = new Set(['lines_source', 'source', 'tag', 'kicker', 'label', 'at', 'type', 'theme', 'date', 'how', 'derived', 'image']);
+  // v6：另外查證過的事實寫在 evidence（網址＋那一頁的事實），裡面的數字也算查得到
+  for (const x of j.evidence || []) if (x && x.fact) numbersIn(x.fact).forEach(v => known.add(v));
+  const SKIP = new Set(['lines_source', 'source', 'tag', 'kicker', 'label', 'at', 'type', 'theme', 'date', 'how', 'derived', 'image',
+    'meta', 'view', 'steps', 'height', 'dx', 'dy', 'lonlat', 'count_at', 'stamp_at', 'names', 'tone', 'to']);
   const seen = new Set();
   (function walk(x, key) {
     if (x == null || SKIP.has(key)) return;
+    // v6 時間線節點 [日期, 說明]：日期（11.25、01.05）不是數字
+    if (key === 'nodes' && Array.isArray(x) && x.every(Array.isArray)) return x.forEach(n => walk(n.slice(1), key));
     if (Array.isArray(x)) return x.forEach(v => walk(v, key));
+    // v6 長條、跳動數字的數值欄（數字型別）：和查得到的百分比一樣也算（長條 35 對應 35%）
+    if (typeof x === 'number') { const v = String(x); if (Math.abs(x) <= 12 && Number.isInteger(x) || known.has(v) || known.has(v + '%')) return; }
     if (typeof x === 'object') return Object.keys(x).forEach(k => walk(x[k], k));
     for (const v of numbersIn(String(x))) {
       const bare = v.replace('%', '');

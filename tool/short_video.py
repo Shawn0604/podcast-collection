@@ -830,6 +830,8 @@ def main(issue_dir, out_dir):
     if LANG[0] not in UI:
         raise SystemExit('short.json 的 lang 只能是 zh 或 en')
     STYLE[0] = os.environ.get('SHORT_STYLE') or short.get('style', 'v3')
+    if STYLE[0] == 'v6':
+        return main_v6(short, issue_dir, Path(out_dir).resolve())
     if os.environ.get('SHORT_VOICE'):  # 試聽不同聲音用
         short['voice'] = os.environ['SHORT_VOICE']
     out = Path(out_dir).resolve()
@@ -921,6 +923,37 @@ def main(issue_dir, out_dir):
         print('注意：edge-tts 的聲音只供內部試聽，不可公開發布')
     if total > 58:
         raise SystemExit(f'影片 {total:.1f} 秒，超過 58 秒（稿子太長）')
+
+
+V6_MAX = 88  # 秒：Facebook Reels 上限 90 秒
+
+
+def main_v6(short, issue_dir, out):
+    """v6 動畫解說（使用者 2026-12-02 核可，docs/shorts-v6.md）：tool/explainer 念旁白、逐格畫面，輸出同樣的 日期.mp4、日期.srt"""
+    sys.path.insert(0, str(ROOT / 'tool' / 'explainer'))
+    import voice
+    work = out / 'work' / 'v6'
+    script = issue_dir / 'short.json'
+    total, model = voice.main(str(script), str(work))
+    if total > V6_MAX:
+        raise SystemExit(f'影片 {total:.1f} 秒，超過 {V6_MAX} 秒（稿子太長）')
+    mp4 = out / f"{short['date']}.mp4"
+    env = dict(os.environ, FFMPEG=FFMPEG)
+    r = subprocess.run(['node', str(ROOT / 'tool' / 'explainer' / 'render.js'), str(script), str(work), str(mp4)], env=env)
+    if r.returncode:
+        raise SystemExit('v6 畫面產生失敗（tool/explainer/render.js）')
+    timing = json.loads((work / 'timing.json').read_text(encoding='utf-8'))
+    lines, n = [], 0
+    for sc, b in zip(short['scenes'], timing['beats']):
+        for k, (text, l) in enumerate(zip(sc['lines'], b['lines'])):
+            n += 1
+            nxt = b['lines'][k + 1]['s'] if k + 1 < len(b['lines']) else b['t1']
+            cap = re.sub(r'[，。；：、]$', '', text).replace('。', '，')
+            lines += [str(n), f"{srt_time(l['s'])} --> {srt_time(min(l['e'] + 0.1, nxt - 0.02))}", cap, '']
+    (out / f"{short['date']}.srt").write_text('\n'.join(lines), encoding='utf-8')
+    print(f'完成：{mp4.name}  {total:.1f} 秒  旁白 {model}  {n} 句（v6）')
+    if model == 'edge':
+        print('注意：edge-tts 的聲音只供內部試聽，不可公開發布')
 
 
 if __name__ == '__main__':
