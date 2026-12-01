@@ -14,8 +14,8 @@
 'use strict';
 const { execFileSync } = require('child_process');
 
-// 低風險：說明文件、寫稿說明、內容檢查（改錯了頂多讓檢查太嚴或太鬆，不會寄錯信）
-const SAFE = [/^docs\/.+\.md$/, /^routine\/prompt\.txt$/, /^routine\/short-example[\w-]*\.json$/, /^tool\/check_(digest|digest_en|short|issue)\.js$/];
+// 低風險：說明文件（docs/、各資料夾的 README）、寫稿說明、內容檢查（改錯了頂多讓檢查太嚴或太鬆，不會寄錯信）
+const SAFE = [/^docs\/.+\.md$/, /(^|\/)README\.md$/,/^routine\/prompt\.txt$/, /^routine\/short-example[\w-]*\.json$/, /^tool\/check_(digest|digest_en|short|issue)\.js$/];
 // 不能用按鈕合併：已經推過的期數、狀態檔（加密權杖）、資料快照
 const NEVER = [/^issues\//, /^state\//, /^data\//];
 const AUTO_MAX_LINES = 120;

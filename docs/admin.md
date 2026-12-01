@@ -385,7 +385,7 @@ Apps Script healthTick（每小時，準時）
 
 | 修法改到 | 怎麼上線 | 私訊 |
 |---|---|---|
-| 只有說明文件（`docs/*.md`）、寫稿說明（`routine/prompt.txt`、`routine/short-example*.json`）、內容檢查（`tool/check_digest*.js`、`check_short.js`、`check_issue.js`），加起來 120 行內 | 在合併後的版本跑 docs.yml 的全部檢查，通過就直接合併上線 | 🔧 已自動修好＋「↩️ 撤回」 |
+| 只有說明文件（`docs/*.md`、各資料夾的 `README.md`）、寫稿說明（`routine/prompt.txt`、`routine/short-example*.json`）、內容檢查（`tool/check_digest*.js`、`check_short.js`、`check_issue.js`），加起來 120 行內 | 在合併後的版本跑 docs.yml 的全部檢查，通過就直接合併上線 | 🔧 已自動修好＋「↩️ 撤回」 |
 | 其他（寄信、發文、訂閱者資料、網站、自動排程、其他程式、值班助理自己的規則） | 先跑一次檢查，通過才問；使用者按「✅ 合併」約 1 分鐘上線，「❌ 不要」刪掉分支 | 🛠 修法等你決定＋兩個按鈕 |
 | 已經推過的期數（`issues/`）、`state/`、`data/`，或刪檔 | 不合併 | ⛔ 請到 Claude 的對話處理 |
 

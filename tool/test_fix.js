@@ -12,6 +12,7 @@ assert.strictEqual(F.classify([]).kind, 'empty');
 assert.strictEqual(F.classify([M('tool/check_short.js'), M('routine/prompt.txt'), M('docs/shorts.md')]).kind, 'auto');
 // 新增說明文件可以；新增其他檔不行
 assert.strictEqual(F.classify([{ status: 'A', path: 'docs/new.md', lines: 10 }]).kind, 'auto');
+assert.strictEqual(F.classify([M('README.md'), M('tool/README.md')]).kind, 'auto');
 assert.strictEqual(F.classify([{ status: 'A', path: 'tool/check_new.js', lines: 10 }]).kind, 'ask');
 // 太大：要問
 let c = F.classify([M('docs/a.md', 100), M('routine/prompt.txt', 30)]);
