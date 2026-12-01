@@ -7,7 +7,7 @@
 //   SEND_API_KEY                     與 Apps Script 指令碼屬性 SEND_API_KEY 相同
 //   MODE        live（寄給所有訂閱者）｜test（只寄給 ADMIN，主旨加 [測試]，不回寫）。預設 test
 //   ISSUE       期數資料夾，例如 issues/2026-11-09 或 test/2026-11-08-v7。預設 issues/今天
-//   SCHEDULED   1＝備援排程觸發：今天的檔案不存在時寄失敗通知（每天都出刊）
+//   SCHEDULED   1＝備援排程觸發：今天的檔案不存在時寄失敗通知（每天都出刊）；台北 09:25 前跑到＝前一天的排程晚到，不檢查
 //   TEST_LANG   en＝測試模式寄英文版給 ADMIN（要有 ISSUE/en/sections.json，或地區版 ISSUE/en-<地區>/sections.json）
 //   TEST_REGION 測試英文版時寄哪個地區版：asia、europe、americas（預設 americas）
 //   WAVE        寄哪個時段的讀者：asia（預設，routine 推上來就寄）、europe、americas（Apps Script 在倫敦早上 8 點、紐約早上 7 點觸發）
@@ -421,6 +421,13 @@ async function main() {
   const dir = env.ISSUE || 'issues/' + d;
   const file = path.join(dir, 'sections.json');
   if (!fs.existsSync(file)) {
+    // GitHub 排程常常晚到：台北 09:30 的備援如果拖到隔天凌晨才跑，台北日期已經換成新的一天，
+    // 新的一期還沒到出刊時間，不能當成「沒推上來」寄失敗通知
+    const [hh, mm] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).split(':').map(Number);
+    if (env.SCHEDULED === '1' && !env.ISSUE && hh * 60 + mm < 9 * 60 + 25) {
+      console.log('備援排程晚到（台北現在 ' + hh + ':' + String(mm).padStart(2, '0') + '，是前一天 09:30 那一次），' + d + ' 這期還沒到出刊時間，不檢查。');
+      return;
+    }
     if (env.SCHEDULED === '1' && MODE === 'live') {
       return fail(d, '找不到今天的 ' + file + '。雲端排程可能沒有推上 GitHub。今天沒有寄給任何訂閱者。');
     }
