@@ -1,0 +1,88 @@
+{
+ "date": "2026-12-01",
+ "items": [
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "優分析",
+   "title": "台股一天漲 1,811 點，外資終於回頭買",
+   "url": "https://uanalyze.com.tw/articles/9633561949",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "台股 11/30 大漲",
+   "published": "2026-11-30",
+   "tier": "原始報導",
+   "confirm": "https://www.ctee.com.tw/news/20261201700122-439901",
+   "why": "外資連賣 10 天後首度大買，但要分清楚多少是 MSCI 一次性調整"
+  },
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "SBS",
+   "title": "南韓擴大護盤基金，股市一天漲 6%",
+   "url": "https://news.sbs.co.kr/english/article.do?news_id=N1008870768",
+   "length": "約 2 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "南韓擴大護盤基金",
+   "published": "2026-11-30",
+   "tier": "原始報導",
+   "confirm": "https://www.koreatimes.co.kr/economy/20261130/financial-firms-agree-to-jack-up-contributions-for-stock-market-stabilization-fund",
+   "why": "政府出手撐股，顯示 AI 疑慮下的亞洲晶片股壓力有多大"
+  },
+  {
+   "section": "ai",
+   "type": "官方",
+   "source": "美國眾院外交委員會",
+   "title": "黃仁勳今晚到美國眾院閉門受訪",
+   "url": "https://foreignaffairs.house.gov/news/press-releases/media-advisory-jensen-huang-to-appear-before-house-foreign-affairs-and-select-committee-on-ccp",
+   "length": "約 1 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "黃仁勳國會受訪",
+   "published": "2026-11-30",
+   "tier": "一手",
+   "confirm": "https://axios.com/2026/11/17/nvidia-jensen-huang-congress-testify-dates",
+   "why": "今晚的訪談可能影響輝達與晶片出口管制走向"
+  },
+  {
+   "section": "ai",
+   "type": "新聞",
+   "source": "24/7 Wall St.",
+   "title": "據報特斯拉與 SpaceX 談合併，卡在換股比例",
+   "url": "https://247wallst.com/investing/2026/11/30/tesla-and-spacex-are-reportedly-haggling-over-the-merger-price/",
+   "length": "約 4 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "特斯拉 SpaceX 合併談判",
+   "published": "2026-11-30",
+   "tier": "轉述",
+   "confirm": "",
+   "why": "史上最大合併案進展，卡在特斯拉股東的溢價"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BLS 行事曆",
+   "title": "美國公布 11 月就業數據：Fed 開會",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed 行事曆",
+   "title": "Fed 開會，台灣 12/10 清晨公布",
+   "url": "https://www.federalreserve.gov/newsevents/2026-december.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BLS 行事曆",
+   "title": "美國公布 11 月物價（CPI）：Fed",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
