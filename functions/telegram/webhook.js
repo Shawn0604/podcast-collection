@@ -38,7 +38,7 @@ async function chatCount(add) {
 }
 
 // 問助理：先拿即時的狀況（和〈今天〉同一套規則），一起交給 Claude；Claude 讀不到 Apps Script、GitHub Actions 的即時資料
-async function chat(env, origin, msg) {
+async function askAssistant(env, origin, msg) {
   const text = String(msg.text || msg.caption || '').trim().slice(0, 2000);
   if (!text) return tg(env, '我現在只看得懂文字；直接打字問我就好');
   if (await chatCount(false) >= CHAT_LIMIT) return tg(env, '今天已經問了 ' + CHAT_LIMIT + ' 次。為了不吃掉每天寫日報要用的 Claude 額度，今天先到這裡；急的話打開 Claude App 的值班助理對話，或到後台看 ' + ADMIN);
@@ -151,7 +151,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       return;
     }
     if (cb && cb.data === 'noop') return api(env, 'answerCallbackQuery', { callback_query_id: cb.id });
-    if (what === 'chat' && msg) { await api(env, 'sendChatAction', { chat_id: env.TELEGRAM_OWNER_CHAT, action: 'typing' }); return chat(env, origin, msg).catch(e => tg(env, '⚠️ 沒送出去：' + V.esc(e.message || e))); }
+    if (what === 'chat' && msg) { await api(env, 'sendChatAction', { chat_id: env.TELEGRAM_OWNER_CHAT, action: 'typing' }); return askAssistant(env, origin, msg).catch(e => tg(env, '⚠️ 沒送出去：' + V.esc(e.message || e))); }
     if (cb) await api(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: '讀取中…' });
     else await api(env, 'sendChatAction', { chat_id: env.TELEGRAM_OWNER_CHAT, action: 'typing' });
     return reply(env, origin, what, what === 'status' && cb && cb.message && cb.message.message_id);
