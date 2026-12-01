@@ -23,10 +23,11 @@ routine 第 6.6 節 → issues/DATE/short.json（稿子＋每一場畫面的資�
 | 檔案 | 做什麼 |
 |---|---|
 | [tool/short_video.py](../tool/short_video.py) | 讀 short.json 產生 `DATE.mp4`、`DATE.srt`。本機預覽：`TTS_ENGINE=edge python tool/short_video.py issues/DATE 輸出資料夾`（要 `pip install edge-tts imageio-ffmpeg`；這個聲音只能自己聽，不可發布） |
-| [tool/check_short.js](../tool/check_short.js) | 格式、長度、AI 套路句、數字查證 |
+| [tool/short_images.py](../tool/short_images.py) | v5 的照片：照每一場的 image 到維基共享資源找自由授權的照片、下載、記作者與授權（short_video.py 會自動呼叫） |
+| [tool/check_short.js](../tool/check_short.js) | 格式、長度、AI 套路句、旁白念得出來（沒有 11/23、符號）、數字查證 |
 | [tool/short_post.js](../tool/short_post.js) | 各平台發文；`preview` 只印出貼文文字 |
-| [.github/workflows/short.yml](../.github/workflows/short.yml) | 自動與手動（build＝只產生影片、post＝產生並發文） |
-| [routine/short-example.json](../routine/short-example.json) | 已核可的範例：v4 版型（2026-11-27，外資連賣 9 天；2026-11-18 的舊版範例在 git 紀錄裡） |
+| [.github/workflows/short.yml](../.github/workflows/short.yml) | 自動與手動（build＝只產生影片、post＝產生並發文；voice 選 edge＝試聽聲音，不花 Gemini 額度、只放 Artifacts） |
+| [routine/short-example.json](../routine/short-example.json) | 已核可的範例：v5 版型（2026-12-01，黃仁勳回任一週就進國會；使用者看過樣片後說「改成正式版」）。v4 的範例在 [routine/short-example-v4.json](../routine/short-example-v4.json) |
 
 ## 旁白：Gemini 語音
 
@@ -79,7 +80,41 @@ routine 第 6.6 節 → issues/DATE/short.json（稿子＋每一場畫面的資�
 
 萬一還是放不下（例如字特別寬），short_video.py 會把那一場的畫面等比例縮小、大標題縮字，不會壓到出處和字幕
 
-## v4 版型（使用者 2026-11-27，2026-11-28 起每天用）
+## v5 版型（使用者 2026-12-01，2026-12-02 起每天用）
+
+使用者：重點是提升影片的水平，甚至要大改；指著「晶思 Chip Think」的粉專說「他的就是以單個單個來講」。看了晶思表現最好的一支（遠景機房，2,114 次觀看）：一支只講一件具體的事，畫面是那件事的真實照片（空拍、受訪者、機櫃），每幾秒換一張、標出處。我們的 v4 是深綠底加文字卡、講盤勢，所以大改兩件事：
+
+1. **一支一個主角**：一家公司、一個人、一個地方或一個產品，加一個反直覺的事實；不做盤勢總結（寫稿規則在 routine/prompt.txt 6.6）
+2. **每場一張真實照片**：米白底，中間一大張照片慢慢推近（雙數場推近、單數場拉遠），左下角標籤說這是誰、哪裡，照片下一行寫資料來源和照片作者、授權；底部大字幕。40–50 秒（v4 約 55 秒）
+
+樣片與比較：handoff/短影音新版樣片_2026-12-01.mp4、短影音新版樣片_比較_2026-12-01.jpg。
+
+**照片從哪來**（[tool/short_images.py](../tool/short_images.py)，在 GitHub Actions 產生影片時自動跑）：只用維基共享資源上自由授權的照片（公有領域、CC0、CC BY、CC BY-SA），記下作者與授權、畫面上標出。不用新聞台影片、新聞網站照片（晶思這樣用，但每天自動抓，被檢舉下架的風險太高）。每一場依序試：
+- `file`：直接指定維基共享資源的檔名
+- `wiki`：英文維基百科條目的主圖（公司、建築、地方、名人最貼題，例 "Nvidia"、"United States Capitol"、"TSMC"）
+- `q`、`alt`：搜尋，檔名要包含關鍵字裡的每個英文字（2026-12-01 試做時，只用一般搜尋會搜到賓州州議會、馬德里的建築）
+- 都找不到：那一場畫深綠底的圖卡（標籤、數字方塊，或 `fallback` 寫一個 v4 版型），影片照發
+
+照片檔名帶日期與關鍵字（雲端會沿用前幾天的暫存資料夾，不能拿到前一天的照片）。
+
+| 欄位 | 用途 | 上限 |
+|---|---|---|
+| `style` | `"v5"` | |
+| `topic` | 畫面上方固定的主題列，`*…*` 標重點 | 18 字 |
+| `scenes[].type` | 都是 `photo` | |
+| `scenes[].image` | `{file, wiki, q, alt}`，英文 | |
+| `scenes[].label` | 照片左下角：這是誰、哪裡（「黃仁勳｜輝達執行長」）；最後一場不用 | 22 字 |
+| `scenes[].stat` | 選用，疊在照片上的數字方塊 `{text, sub, tone, at}`（tone up＝紅、down＝綠） | text 6 字、sub 14 字 |
+| `scenes[].source` | 資料來源（照片出處由程式加在後面） | |
+| 最後一場 `kicker`、`question` | 故事的問題，疊在照片上 | 2 行、每行 11 字 |
+| 最後一句 | 固定「想每天收到，加 LINE 好友，明天見。」 | |
+| 旁白 | 5–7 場，每句 22 字內，總共 130–150 字（check_short 允許 120–160） | |
+
+**旁白念得出來**（使用者 2026-12-01：「誰會說 11/23 叫做 11 斜線 23」）：lines 同時是配音和字幕，寫成人會說的話：日期「11 月 23 日」、不用 / ~ → + = 這類符號，check_short 會擋（英文版一樣擋 11/23、= 這類）。label、stat、source 只在畫面上，可以寫 11/23。
+
+本機試做：`TTS_ENGINE=edge python tool/short_video.py 資料夾 輸出資料夾`（要 `pip install edge-tts imageio-ffmpeg`、Chrome；v5 的換場淡入做在每一小段影片裡，舊版 FFmpeg 4.2 也能做）。雲端試做：Actions → short → Run workflow，issue 填 `example`、voice 選 `edge`（不花 Gemini 額度）。英文版暫時還是 v4（Kokoro 語音），中文版證明有效再換。
+
+## v4 版型（使用者 2026-11-27，2026-11-28 起每天用；2026-12-02 起中文改用 v5）
 
 學 FB 粉專「晶思 Chip Think」的影片（[handoff/短影音新版樣片_2026-11-27] 有新舊並排的樣片）。short.json 寫 `"style": "v4"` 才用；沒寫照舊（舊稿子、補發不受影響）。
 
