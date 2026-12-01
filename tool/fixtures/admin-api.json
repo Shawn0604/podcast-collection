@@ -1,0 +1,200 @@
+{
+  "me": {
+    "role": "owner",
+    "perms": [
+      "rules",
+      "mail",
+      "subs",
+      "team",
+      "settings"
+    ],
+    "email": "owner@example.com"
+  },
+  "overview": {
+    "today": "TODAY",
+    "active": 6,
+    "days": [
+      {
+        "date": "D0",
+        "joined": 1,
+        "left": 0
+      },
+      {
+        "date": "D-1",
+        "joined": 0,
+        "left": 0
+      },
+      {
+        "date": "D-7",
+        "joined": 1,
+        "left": 1
+      }
+    ],
+    "runs": [],
+    "waves": {
+      "asia": {
+        "active": 5,
+        "sent": 5,
+        "unsent": [],
+        "late": 0
+      },
+      "europe": {
+        "active": 1,
+        "sent": 0,
+        "unsent": [
+          {
+            "name": "測試",
+            "id": "b2"
+          }
+        ],
+        "late": 0
+      },
+      "americas": {
+        "active": 0,
+        "sent": 0,
+        "unsent": [],
+        "late": 0
+      }
+    },
+    "latest": {
+      "date": "TODAY",
+      "subject": "📬 測試",
+      "items": 6
+    },
+    "en": {},
+    "social": [],
+    "byChannel": {
+      "email": 3,
+      "line": 2,
+      "both": 1
+    },
+    "lineQuota": {
+      "used": 120,
+      "limit": 200
+    },
+    "ratings": [
+      {
+        "date": "D-1",
+        "up": 3,
+        "down": 0,
+        "comments": 1
+      }
+    ],
+    "sentToday": 5,
+    "new7": 2,
+    "left7": 1
+  },
+  "reach": {
+    "today": "TODAY",
+    "posts": [
+      {
+        "date": "D-1",
+        "platform": "facebook",
+        "type": "video",
+        "views": 6,
+        "title": "測試短影音",
+        "url": "https://example.com/1"
+      },
+      {
+        "date": "D-1",
+        "platform": "threads",
+        "type": "post",
+        "views": 120,
+        "title": "測試圖文"
+      }
+    ],
+    "audience": [
+      {
+        "date": "D-1",
+        "platform": "facebook",
+        "value": 36
+      }
+    ],
+    "visits": [],
+    "status": {}
+  },
+  "feedback": {
+    "ratings": [],
+    "wishes": []
+  },
+  "jobs": {
+    "jobs": []
+  },
+  "runs": {
+    "runs": []
+  },
+  "subscribers": {
+    "subscribers": [
+      {
+        "id": "a1",
+        "name": "測試讀者",
+        "email": "r***@example.com",
+        "status": "active",
+        "channel": "email",
+        "wave": "asia",
+        "lang": "zh",
+        "joined": "D-10",
+        "tz": "Asia/Taipei",
+        "source": "site",
+        "keys": [
+          "macro",
+          "tw",
+          "ai"
+        ],
+        "created": "D-10",
+        "lastSent": "D0"
+      }
+    ],
+    "activity": []
+  },
+  "menu": {
+    "today": "TODAY",
+    "active": 6,
+    "counts": {
+      "macro": [
+        3,
+        1,
+        1
+      ],
+      "tw": [
+        2,
+        1,
+        1
+      ],
+      "ai": [
+        3,
+        0,
+        1
+      ],
+      "markets": [
+        1,
+        0,
+        0
+      ]
+    },
+    "history": [
+      {
+        "date": "D-8",
+        "total": {
+          "macro": 4,
+          "tw": 3,
+          "ai": 3
+        }
+      }
+    ]
+  },
+  "health": {
+    "state": {}
+  },
+  "team": {
+    "team": [
+      {
+        "email": "owner@example.com",
+        "role": "owner",
+        "notify": true,
+        "added": "D-20"
+      }
+    ],
+    "audit": []
+  }
+}

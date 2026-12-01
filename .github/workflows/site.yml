@@ -141,3 +141,9 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deployment list --project-name=fiveminute
+      # 後台頁面檢查（2026-12-02）：用假資料打開 /admin 每個分頁，抓程式錯誤、「打不開」、畫面上出現 undefined。
+      # 放在部署之後：讀者的網站照常更新；後台有問題時這次工作會變紅，後台〈每日紀錄〉的自動工作和值班助理看得到
+      - name: Check admin pages
+        run: |
+          (cd tool/explainer && npm install --no-audit --no-fund --silent)
+          node tool/check_admin.js _site
