@@ -80,7 +80,7 @@ const fit5 = s => [
 // v6 動畫解說（使用者 2026-12-02 核可：「完全依照晶思的製作方式模仿」；docs/shorts-v6.md）
 // 一支 60–85 秒、5–8 場；每場 1–3 個畫面元素，跟著旁白第幾句（at）出現；至少一個「本節目換算」；每場要有出處。
 const TYPES6 = ['quote', 'chips', 'timeline', 'entity', 'bars', 'counter', 'formula', 'block', 'route', 'checks', 'note', 'split', 'datecard', 'question', 'map'];
-const LIMITS6 = { scenes: [5, 8], chars: [220, 290], line: 16, els: [1, 3] };
+const LIMITS6 = { scenes: [5, 8], chars: [220, 260], line: 16, els: [1, 3] };  // 2026-12-02：290 字用第二個語音模型念成 92.2 秒、超過 88 秒上限，上限改 260（約 83 秒）
 // 畫面寬度：中文一個字算 1，英數字算 0.55（「Megaspeed」約 5 個字寬）
 const wid = s => [...String(s || '').replace(/[*\s]/g, '')].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? 0.55 : 1), 0);
 let COUNTRIES = null;
