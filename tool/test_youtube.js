@@ -116,6 +116,9 @@ global.fetch = async (url, opt) => {
 
   // 後台：YOUTUBE_FROM 是空白或之後的日期時，短影音不列 YouTube（不會因為還沒開始就顯示沒發）
   const rules = require('../site/admin/rules.js');
+  // 英文短影音暫停 FB、IG、Threads（2026-12-02～12-15）：只擋這三個、只擋這段期間；YouTube、TG 英文照發
+  assert.deepStrictEqual(['facebook-video-en', 'instagram-reels-en', 'threads-video-en', 'telegram-en-video', 'youtube-shorts-en', 'facebook-video'].map(k => rules.enPaused(k, '2026-12-05')), [true, true, true, false, false, false]);
+  assert.deepStrictEqual([rules.enPaused('facebook-video-en', '2026-12-01'), rules.enPaused('facebook-video-en', '2026-12-15'), rules.enPaused('facebook-video-en', '2026-12-16')], [false, true, false]);
   assert.ok(typeof rules.YOUTUBE_FROM === 'string', 'rules.js exports YOUTUBE_FROM');
   assert.ok(!rules.YOUTUBE_FROM || /^\d{4}-\d{2}-\d{2}$/.test(rules.YOUTUBE_FROM), 'YOUTUBE_FROM is blank or a date');
   console.log('test_youtube：全部通過');
