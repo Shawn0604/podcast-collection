@@ -202,6 +202,7 @@
   .fm-lanes { display:grid; gap:18px; min-width:0; }
   .ln-h { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin:0 0 6px; } .ln-h b { font-size:13px; } .ln-h span { font-size:12px; color:var(--muted); }
   .ln-n { display:grid; grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr) 26px minmax(0,1fr) 26px minmax(0,1fr); align-items:stretch; } /* 最多 4 個方塊（貼到社群 4 項），寄給讀者 3 項時第 4 格空著，兩路對齊 */
+  .ln-more { margin-top:12px; }
   .src-n { display:flex; flex-direction:column; }
   .ar { position:relative; align-self:center; height:2px; background:var(--edge); margin:0 7px 0 3px; }
   .ar::after { content:''; position:absolute; right:-7px; top:-5px; border:6px solid transparent; border-left:7px solid var(--edge); border-right:0; }
@@ -538,7 +539,9 @@ function flowMap(items, st, now) {
       + '<span class="nd-w">' + span(x) + '</span><span class="nd-r">' + nodeRes(x, s, now) + '</span></button>'; };
   const idx = g => items.map((x, i) => x.group === g ? i : -1).filter(i => i >= 0);
   const head = g => '<div class="ln-h"><b>' + GROUPS[g].t + '</b><span>' + GROUPS[g].d + '</span></div>';
-  const lane = g => '<div class="ln">' + head(g) + '<div class="ln-n">' + idx(g).map(node).join('<span class="ar" aria-hidden="true"></span>') + '</div></div>';
+  // 一排最多 4 個方塊（.ln-n 的格子），多的換到下一排（2026-12-03：貼到社群變 6 項，原本擠成直條）；連線只畫到第一排
+  const rows = a => a.reduce((o, x, k) => (k % 4 ? o[o.length - 1].push(x) : o.push([x]), o), []);
+  const lane = g => '<div class="ln">' + head(g) + rows(idx(g)).map((r, k) => '<div class="ln-n' + (k ? ' ln-more' : '') + '">' + r.map(node).join('<span class="ar" aria-hidden="true"></span>') + '</div>').join('') + '</div>';
   return '<div class="fm"><div class="fm-src">' + head('content') + '<div class="src-n">' + idx('content').map(node).join('<span class="ar dn" aria-hidden="true"></span>') + '</div></div>'
     + '<span class="ar dn fm-split" aria-hidden="true"></span><div class="fm-lanes">' + lane('mail') + lane('social') + '</div></div>';
 }
@@ -549,7 +552,7 @@ function drawEdges() {
   if (getComputedStyle(fm).display !== 'grid') return;
   const R = fm.getBoundingClientRect(), box = el => { const b = el.getBoundingClientRect(); return { l: b.left - R.left, r: b.right - R.left, m: (b.top + b.bottom) / 2 - R.top }; };
   const srcEl = fm.querySelector('.nd[data-k="zh"]'), src = box(srcEl), ok = srcEl.classList.contains('ok');
-  const paths = [...fm.querySelectorAll('.ln-n')].map(ln => { const d = box(ln.querySelector('.nd')), c = (d.l - src.r) / 2;
+  const paths = [...fm.querySelectorAll('.ln-n:not(.ln-more)')].map(ln => { const d = box(ln.querySelector('.nd')), c = (d.l - src.r) / 2;
     return '<path class="' + (ok ? 'on' : '') + '" d="M' + src.r + ' ' + src.m + ' C' + (src.r + c) + ' ' + src.m + ' ' + (d.l - c) + ' ' + d.m + ' ' + (d.l - 7) + ' ' + d.m + '"/>'
       + '<path class="hd' + (ok ? ' on' : '') + '" d="M' + (d.l - 8) + ' ' + (d.m - 5) + ' L' + (d.l - 1) + ' ' + d.m + ' L' + (d.l - 8) + ' ' + (d.m + 5) + 'Z"/>'; });
   fm.insertAdjacentHTML('afterbegin', '<svg class="edges" width="' + R.width + '" height="' + R.height + '" aria-hidden="true">' + paths.join('') + '</svg>');
@@ -795,10 +798,13 @@ let REACH = null;
 // 數字每天台北 23:30 抓：只看「上次抓的那天」以前發的（英文版晚上 9 點發，當晚 23:30 才 2 小時，要等隔天那次才算；中文版早上發，隔天那次是 39 小時）。
 // from：最多往前看幾天（-3＝〈今天〉、-13＝〈曝光〉）
 const WEAK_VIEWS = 20;
+// 2026-12-03 起每支影片另外剪精華：同一天有別支 FB 影片（通常是精華）觀看到 200 次以上，就是同一件事改從那支被推出去，不算問題（12/2 主影片 12 次、精華 9,360 次）
 const weakShorts = (r, from) => {
   if (!r || !r.posts || !r.updatedAt) return [];
   const got = new Date(r.updatedAt + 8 * 3600e3).toISOString().slice(0, 10);
-  return r.posts.filter(x => x.platform === 'facebook' && x.type === 'video' && x.views < WEAK_VIEWS && x.date < got && x.date >= dayShift(r.today, from));
+  const fbv = r.posts.filter(x => x.platform === 'facebook' && x.type === 'video');
+  return fbv.filter(x => x.views < WEAK_VIEWS && x.date < got && x.date >= dayShift(r.today, from)
+    && !fbv.some(y => y !== x && y.date === x.date && y.views >= WEAK_VIEWS * 10));
 };
 const dayShift =(d, n) => new Date(Date.parse(d + 'T12:00:00+08:00') + n * 86400e3 + 8 * 3600e3).toISOString().slice(0, 10);
 // ===== 圖表元件（使用者 2026-11-28：曝光要能依類別分類、要有柱狀圖，以最高標準做）=====

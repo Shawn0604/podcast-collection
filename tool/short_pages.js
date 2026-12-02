@@ -23,7 +23,7 @@ const T = {
     kicker: d => d + '短影音', lead: '影片的重點整理在下面，不方便開聲音也能看',
     cta: ['也可以用 Email 或 Telegram 收', '每天早上送達，五分鐘讀完；完全免費，可隨時取消'],  // 上面先放「加入 LINE 好友」（site/index.html 的 lineFirst）
     said: '影片內容', src: '資料出處', full: '閱讀當天完整日報 →', more: '往期內容',
-    title: t => '短影音：' + t + '｜早上五分鐘', join: '',
+    title: t => '短影音：' + t + '｜早上五分鐘', join: '，',  // 旁白一句一行，接成段落要有逗號（2026-12-03：原本黏成一串）
   },
   en: {
     kicker: d => 'Short video · ' + d, lead: 'Here\'s what the video covered, in case you watched on mute.',
@@ -47,7 +47,9 @@ function pageHtml(s, d, lang, base) {
   // 片尾不放進文字版：舊版的 cta 整場；新版（v4）的 question 只留問句，拿掉最後的道別句
   const said = x => x.type === 'question' ? x.lines.slice(0, -1) : x.lines;
   const scenes = s.scenes.filter(x => x.type !== 'cta' && Array.isArray(x.lines) && said(x).length);
-  const paras = scenes.map(x => '<p style="margin:0 0 12px;color:var(--ink2)">' + esc(said(x).map(plain).join(L.join)) + '</p>').join('');
+  // 句子本身已經有標點（？！，）就不再補逗號
+  const glue = a => a.reduce((o, t) => !o ? t : o + (/[，。？！：、,.?!:]$/.test(o) ? (L.join === ' ' ? ' ' : '') : L.join) + t, '');
+  const paras = scenes.map(x => '<p style="margin:0 0 12px;color:var(--ink2)">' + esc(glue(said(x).map(plain))) + '</p>').join('');
   // 畫面下方的出處本來就以「資料：」「Source:」開頭，這裡統一放在「資料出處」後面，所以拿掉
   const sources = [...new Set(scenes.map(x => plain(x.source).replace(/^(資料來源|資料|來源)[：:]\s*|^(Sources?|Data)\s*:\s*/i, '')).filter(Boolean))];
   return '<div class="page-h rise"><p class="crumb">' + esc(L.kicker(dayText(d, lang === 'en'))) + '</p>'
