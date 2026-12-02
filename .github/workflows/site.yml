@@ -16,6 +16,7 @@ on:
       - issues/*/en-*/summary.json
       - issues/*/short.json
       - issues/*/en/short.json
+      - issues/*/b/short.json
       - tool/build_site.js
       - tool/admin_bundle.js
       - notes/weekly/**

@@ -1211,7 +1211,7 @@ async function renderResearch(useCached) {
 // ===== 助理：值班助理、學習循環、週一週報（使用者 2026-11-28：後台也要看得到這兩天加的助理）=====
 // 資料：值班助理的記憶（/admin/api/health → Apps Script healthState）、網站部署時整理的 /admin/data/bot.json（tool/admin_bundle.js）
 const ITEM_NAME = { zh: '中文版', en: '英文版', 'en-asia': '英文亞洲版', 'en-europe': '英文歐洲版', 'en-americas': '英文美洲版', asia: '寄給亞洲讀者', europe: '寄給歐洲讀者', americas: '寄給美洲讀者',
-  social: '社群圖文', short: '中文短影音', tgEn: 'TG 英文', shortEn: '英文短影音' };
+  social: '社群圖文', short: '中文短影音', shortB: '傍晚短影音', clips: '中文短版', tgEn: 'TG 英文', shortEn: '英文短影音' };
 let ASSIST = null;
 async function renderAssist(useCached) {
   const head = '<h1>助理</h1><p class="sub">值班助理每小時檢查、能修的自己修；每週一分析短影音和成長；學到的規則要你同意才改</p>';

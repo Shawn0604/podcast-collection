@@ -1,5 +1,6 @@
 // 檢查每日短影音稿 issues/日期/short.json（routine 推之前跑；short.yml 產生影片前也會再跑一次）。
-// 用法：node tool/check_short.js issues/2026-11-18（中文）、node tool/check_short.js issues/2026-11-18/en（英文版，"lang": "en"）；--no-repeat＝不檢查撞題（short.yml 複查用）
+// 用法：node tool/check_short.js issues/2026-11-18（中文）、node tool/check_short.js issues/2026-11-18/en（英文版，"lang": "en"）、
+//       node tool/check_short.js issues/2026-11-18/b（傍晚那支中文，"slot": "b"，2026-12-03 起）；--no-repeat＝不檢查撞題（short.yml 複查用）
 // 擋下來（exit 1）：格式錯、太長太短、出現 AI 套路句、畫面或旁白裡的數字在最近 7 天的日報找不到（也沒寫在 derived 說明怎麼算的）、
 // 和當天的中文版或前兩天的短影音撞題（見 repeats）。
 // 格式與寫稿規則見 docs/shorts.md，範例 routine/short-example.json。
@@ -205,7 +206,13 @@ function check(dir, opts) {
   const en = j.lang === 'en';
   const inEn = path.basename(path.resolve(dir)) === 'en';
   if (en !== inEn) errors.push(en ? '"lang": "en" 的稿子要放在 issues/日期/en/short.json' : 'issues/日期/en/short.json 要寫 "lang": "en"');
-  const folder = path.basename(inEn ? path.dirname(path.resolve(dir)) : path.resolve(dir));
+  // 傍晚那支中文（2026-12-03）：放 issues/日期/b/short.json、寫 "slot": "b"，兩邊要對得上；只做 v6 中文
+  const inB = path.basename(path.resolve(dir)) === 'b', isB = j.slot === 'b';
+  if (inB !== isB) errors.push(isB ? '"slot": "b" 的稿子要放在 issues/日期/b/short.json' : 'issues/日期/b/short.json 要寫 "slot": "b"');
+  if (j.slot != null && j.slot !== 'b') errors.push('slot 只能是 "b"（傍晚那支）或不寫');
+  if (isB && (en || j.style !== 'v6')) errors.push('傍晚那支（slot b）只做中文 v6');
+  const sub = inEn || inB;
+  const folder = path.basename(sub ? path.dirname(path.resolve(dir)) : path.resolve(dir));
   if (j.date !== folder) errors.push('date 是 ' + j.date + '，但資料夾是 ' + folder);
   if (en ? (!j.title || String(j.title).length > 90) : (!j.title || String(j.title).length > 40)) errors.push(en ? 'title is required, max 90 characters (post title)' : 'title 要有，40 字以內（貼文標題用）');
   if (en) (function cjk(x, key) {
@@ -270,7 +277,7 @@ function check(dir, opts) {
   }
 
   // 數字查證：畫面與旁白的每個數字，都要在最近 7 天的日報（sections、summary、sources；英文版也查 en/ 底下的）出現過，或寫在 derived 說明怎麼算的
-  const issues = path.dirname(inEn ? path.dirname(path.resolve(dir)) : path.resolve(dir));
+  const issues = path.dirname(sub ? path.dirname(path.resolve(dir)) : path.resolve(dir));
   const days = fs.readdirSync(issues).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= folder).sort().slice(-7);
   let corpus = '';
   // 英文地區版（en-asia／en-europe／en-americas，2026-11-25 起；英文短影音從美洲版挑故事）也算
@@ -307,7 +314,7 @@ function check(dir, opts) {
   if (j.title) for (const v of numbersIn(j.title)) if (!known.has(v) && !known.has(v.replace('%', ''))) errors.push('標題的數字 ' + v + ' 查不到來源，也沒有寫在 derived');
   postText(j, en, known).forEach(([lvl, m]) => (lvl === 'warn' ? warns : errors).push(m));
   // 撞題只在寫稿時擋（routine）；short.yml 產生影片前的複查帶 --no-repeat，已經推上來的稿子照樣做成影片、照樣發（無論如何都要發文）
-  if (!opts.noRepeat) repeats(j, issues, folder, en).forEach(m => errors.push(m));
+  if (!opts.noRepeat) repeats(j, issues, folder, en, isB).forEach(m => errors.push(m));
   return { errors, warns, chars, en };
 }
 
@@ -351,14 +358,18 @@ function postText(j, en, known) {
 const big = v => v.endsWith('%') || Number(v) >= 100;
 const headNums = s => [...new Set(numbersIn([s.title, ((s.scenes || [])[0] || {}).title].join(' ')).filter(big))];
 const bodyNums = s => new Set(numbersIn(JSON.stringify((s.scenes || []).filter(x => x.type !== 'cta').map(x => Object.assign({}, x, { source: '', kicker: '' }))) + ' ' + s.title).filter(big));
-function repeats(j, issues, folder, en) {
+// 傍晚那支（b，2026-12-03）：15:00 那次寫，比今天早上的中文版；英文版（18:00 那次寫）比今天早上和傍晚兩支中文
+function repeats(j, issues, folder, en, isB) {
   const out = [], mine = headNums(j), mineAll = [...bodyNums(j)];
   const read = p => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return null; } };
+  const me = en ? 'en' : isB ? 'b' : 'zh';
+  const NAME = { zh: '中文', b: '傍晚中文', en: '英文' }, NAME_EN = { zh: 'Chinese', b: 'evening Chinese', en: 'English' };
   for (let k = 0; k <= 2; k++) {
     const d = new Date(Date.parse(folder + 'T00:00:00Z') - k * 864e5).toISOString().slice(0, 10);
-    for (const lang of ['zh', 'en']) {
-      if (k === 0 && !(en && lang === 'zh')) continue; // 同一天只比英文版對中文版（中文版早上先寫，那時還沒有英文版）
-      const o = read(path.join(issues, d, lang === 'en' ? 'en' : '', 'short.json'));
+    for (const lang of ['zh', 'b', 'en']) {
+      // 同一天只比比自己早寫的：早上中文 → 傍晚中文（15:00）→ 英文（18:00）
+      if (k === 0 && !((me === 'b' && lang === 'zh') || (me === 'en' && lang !== 'en'))) continue;
+      const o = read(path.join(issues, d, lang === 'zh' ? '' : lang, 'short.json'));
       if (!o || !Array.isArray(o.scenes)) continue;
       let same;
       if (k === 0) {
@@ -370,9 +381,10 @@ function repeats(j, issues, folder, en) {
       }
       if (!same.length) continue;
       out.push(k === 0
-        ? 'same story as today\'s Chinese short (both use ' + same.join(', ') + '). Facebook barely shows a second video on the same story; pick another of the Americas edition\'s three things'
-        : (en ? 'same headline number as the ' + d + ' ' + (lang === 'en' ? 'English' : 'Chinese') + ' short (' + same.join(', ') + '). Facebook barely shows repeats; pick another story, or lead with what is new'
-          : '和 ' + d + ' 的' + (lang === 'en' ? '英文' : '中文') + '短影音開場是同一個數字（' + same.join('、') + '），Facebook 幾乎不推送重複的題目：沒有新進展就換一件；有新進展就用新的數字開場'));
+        ? (en ? 'same story as today\'s ' + NAME_EN[lang] + ' short (both use ' + same.join(', ') + '). Facebook barely shows a second video on the same story; pick another of the Americas edition\'s three things'
+          : '和今天早上的中文短影音是同一件事（都用到 ' + same.join('、') + '），同一個粉專同一件事的第二支影片 Facebook 幾乎不推送：換一件')
+        : (en ? 'same headline number as the ' + d + ' ' + NAME_EN[lang] + ' short (' + same.join(', ') + '). Facebook barely shows repeats; pick another story, or lead with what is new'
+          : '和 ' + d + ' 的' + NAME[lang] + '短影音開場是同一個數字（' + same.join('、') + '），Facebook 幾乎不推送重複的題目：沒有新進展就換一件；有新進展就用新的數字開場'));
     }
   }
   return out;

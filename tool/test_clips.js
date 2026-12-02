@@ -70,4 +70,35 @@ it = rules.dayItems('2026-12-03', at('23:00'), ctx({ 'facebook-video': P('posted
 assert.strictEqual(rules.judge(it, at('23:00')), 'ok');
 it = rules.dayItems('2026-12-02', at('23:00'), ctx({})).find(x => x.key === 'clips');
 assert.strictEqual(rules.judge(it, at('23:00')), 'none', '12/3 之前不算');
+
+// 5. 傍晚那支（2026-12-03，一天 2+6）：刊頭、影片網址、落地頁、精華編號 4–6 都和早上那支分開
+const sb = Object.assign({}, short, { slot: 'b' });
+assert.strictEqual(S.headOf(sb), '早上五分鐘｜短影音 2｜12/2（三）');
+assert.ok(!S.headOf(sb).includes(S.headOf(short)) && !S.headOf(short).includes(S.headOf(sb)), '兩支的刊頭互不包含，判斷貼過沒不會混');
+assert.ok(S.videoOf(sb).endsWith('/2026-12-02-b.mp4') && S.vPath(sb) === '/v/2026-12-02/b/');
+assert.ok(S.commentOf(Object.assign({ landing: true }, sb)).includes('/v/2026-12-02/b/?src=facebook_comment'));
+const capB = S.clipCaption(sb, { n: 2, title: 'x' }, 'facebook', 5);
+assert.ok(capB.endsWith('早上五分鐘・精華 5｜12/2（三）') && capB.includes('今天傍晚的影片'), '傍晚那支的精華接著編號、指到傍晚的影片');
+assert.deepStrictEqual(S.PLATFORMS.b, { threads: 'threads-video-b', facebook: 'facebook-video-b', instagram: 'instagram-reels-b', youtube: 'youtube-shorts-b' }, '傍晚那支不發 Telegram');
+for (const k of Object.values(S.PLATFORMS.b)) assert.ok(gs.includes("'" + k + "'"), 'Code.gs SOCIAL_PLATFORMS has ' + k);
+assert.deepStrictEqual([R.slotOf(S.captionOf(sb, 'facebook')), R.slotOf(S.captionOf(short, 'facebook')), R.clipOf(capB)], ['b', null, 5]);
+// check_short：b 資料夾要寫 slot b；和今天早上那支同一件事要擋
+const CS = require('./check_short');
+const tmpI = fs.mkdtempSync(path.join(os.tmpdir(), 'issues-'));
+const put = (rel, obj) => { fs.mkdirSync(path.join(tmpI, rel), { recursive: true }); fs.writeFileSync(path.join(tmpI, rel, 'short.json'), JSON.stringify(obj)); };
+for (const f of ['sections.json', 'summary.json', 'sources.json']) {
+  const src = path.join(ROOT, 'issues', '2026-12-02', f);
+  if (fs.existsSync(src)) { fs.mkdirSync(path.join(tmpI, '2026-12-02'), { recursive: true }); fs.copyFileSync(src, path.join(tmpI, '2026-12-02', f)); }
+}
+put('2026-12-02', short);
+put('2026-12-02/b', sb);
+let r5 = CS.check(path.join(tmpI, '2026-12-02', 'b'), {});
+assert.ok(r5.errors.some(e => /今天早上的中文短影音是同一件事/.test(e)), '同一天同一件事要擋：' + r5.errors.join('；'));
+assert.strictEqual(CS.check(path.join(tmpI, '2026-12-02', 'b'), { noRepeat: true }).errors.length, 0, '換成不撞題就通過（只差撞題）');
+put('2026-12-02/b', short);
+assert.ok(CS.check(path.join(tmpI, '2026-12-02', 'b'), { noRepeat: true }).errors.some(e => /要寫 "slot": "b"/.test(e)), 'b 資料夾沒寫 slot 要擋');
+// 後台：傍晚那支一列，12/3 起
+it = rules.dayItems('2026-12-03', at('21:30'), ctx({ 'threads-video-b': P('posted'), 'facebook-video-b': P('posted'), 'instagram-reels-b': P('posted'), 'youtube-shorts-b': P('posted') })).find(x => x.key === 'shortB');
+assert.ok(it && rules.judge(it, at('21:30')) === 'ok' && it.targets.length === 4, '傍晚那支四個平台都貼了就是 ok');
+assert.strictEqual(rules.judge(rules.dayItems('2026-12-02', at('21:30'), ctx({})).find(x => x.key === 'shortB'), at('21:30')), 'none', '12/3 之前沒有傍晚那支');
 console.log('test_clips：全部通過');

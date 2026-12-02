@@ -228,26 +228,43 @@ console.log('all wave tests passed');
   console.log('all English short trigger tests passed');
 }
 
-// 中文短版（2026-12-02；12-03 起三支）：台北 12 點後觸發第 1 支、17 點後第 2 支、21 點後第 3 支，各一次；11 點不觸發
+// 中文短版與傍晚那支（2026-12-02 起；12-03 起一天 2+6）：精華 12、15、19、20、21、22 點各一支（漏掉的下一小時補、一小時只發一支、23 點後不補）；
+// 傍晚那支 18–20 點，網站有 /v/日期/b/（稿子推上來了）才觸發，觸發過就不再觸發
 {
   const fmt = g.Utilities.formatDate, fetch0 = g.UrlFetchApp.fetch, calls = [];
-  let tpHour = 11;
+  let tpHour = 11, page = 404;
   g.Utilities.formatDate = (d, tz, f) => f === 'H' ? String(tz === 'Asia/Taipei' ? tpHour : 3) : fmt(d, tz, f);
-  g.UrlFetchApp.fetch = (u, o) => { calls.push([u, JSON.parse(o.payload)]); return { getResponseCode: () => 200, getContentText: () => '{}' }; };
+  g.UrlFetchApp.fetch = (u, o) => {
+    if (!o.payload) { calls.push([u, { get: true }]); return { getResponseCode: () => /\/v\/\d{4}-\d{2}-\d{2}\/b\/$/.test(u) ? page : 404, getContentText: () => '' }; }
+    calls.push([u, JSON.parse(o.payload)]); return { getResponseCode: () => 200, getContentText: () => '{}' };
+  };
   const cl = () => calls.filter(c => c[1].wave === 'clip').map(c => c[1].n);
-  api.waveTick();
+  const sb = () => calls.filter(c => c[1].wave === 'short-b').length;
+  const tick = h => { tpHour = h; api.waveTick(); };
+  tick(11);
   assert.deepStrictEqual(cl(), [], 'no clip before noon Taipei');
-  tpHour = 12; api.waveTick(); api.waveTick();
-  assert.deepStrictEqual(cl(), [1], 'clip 1 once at noon');
-  tpHour = 16; api.waveTick();
-  assert.deepStrictEqual(cl(), [1], 'nothing more at 16:00');
-  tpHour = 17; api.waveTick(); tpHour = 18; api.waveTick();
-  assert.deepStrictEqual(cl(), [1, 2], 'clip 2 once in the late afternoon');
-  tpHour = 21; api.waveTick(); tpHour = 22; api.waveTick();
-  assert.deepStrictEqual(cl(), [1, 2, 3], 'clip 3 once in the evening');
-  assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(calls.find(c => c[1].wave === 'clip')[1].date), 'clip calls carry today');
-  const ws = post({ api: 'waveStatus', key: 'k' }).clips;
-  assert.ok(ws.length === 3 && ws.every(Boolean), 'waveStatus shows all three clips triggered');
+  tick(12); tick(12); tick(14);
+  assert.deepStrictEqual(cl(), [1], 'clip 1 once from noon');
+  tick(15);
+  assert.deepStrictEqual(cl(), [1, 2], 'clip 2 at 15:00');
+  tick(18);
+  assert.strictEqual(sb(), 0, 'evening video waits until its landing page exists');
+  assert.ok(calls.some(c => c[1].get && /\/v\/\d{4}-\d{2}-\d{2}\/b\/$/.test(c[0])), 'checks /v/date/b/');
+  assert.deepStrictEqual(cl(), [1, 2], 'no clip at 18:00');
+  page = 200; tick(19);
+  assert.strictEqual(sb(), 1, 'evening video triggered once the script is up');
+  assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(calls.find(c => c[1].wave === 'short-b')[1].date), 'evening video call carries today');
+  assert.deepStrictEqual(cl(), [1, 2, 3], 'clip 3 at 19:00');
+  tick(20); tick(20);
+  assert.strictEqual(sb(), 1, 'evening video only once');
+  assert.deepStrictEqual(cl(), [1, 2, 3, 4], 'clip 4 (evening video clip 1) at 20:00, once');
+  // 21 點那次沒跑到：22 點補 5、23 點補 6，一小時只發一支
+  tick(22);
+  assert.deepStrictEqual(cl(), [1, 2, 3, 4, 5], 'missed hour: one catch-up clip per tick');
+  tick(23); tick(23);
+  assert.deepStrictEqual(cl(), [1, 2, 3, 4, 5, 6], 'last clip caught up at 23:00, once');
+  const ws = post({ api: 'waveStatus', key: 'k' });
+  assert.ok(ws.clips.length === 6 && ws.clips.every(Boolean) && ws.shortB, 'waveStatus shows all six clips and the evening video');
   g.Utilities.formatDate = fmt; g.UrlFetchApp.fetch = fetch0;
   console.log('all clip trigger tests passed');
 }

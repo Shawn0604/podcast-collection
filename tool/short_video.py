@@ -860,6 +860,9 @@ def narrate(short, work):
     voice = short.get('voice', GEMINI_VOICE)
     texts = [''.join(sc['lines']) for sc in short['scenes']]
     models = (os.environ.get('GEMINI_MODELS', '').split(',') if os.environ.get('GEMINI_MODELS') else GEMINI_MODELS) if engine == 'gemini' else ['edge']
+    # 傍晚那支（"slot": "b"，2026-12-03）：不用 3.8，從 3.8 輕量版開始——早上那支用 3.8 的 7 次，兩支各用各的模型額度，不互搶
+    if short.get('slot') == 'b' and engine == 'gemini' and not os.environ.get('GEMINI_MODELS'):
+        models = [m for m in models if m != GEMINI_MODELS[0]]
     for model in models:
         out = []
         new = model.startswith('gemini-3.8')
@@ -1003,10 +1006,12 @@ def hook_of(date):
 
 def main_v6(short, issue_dir, out):
     """v6 動畫解說（使用者 2026-12-02 核可，docs/shorts-v6.md）：tool/explainer 念旁白、逐格畫面，輸出同樣的 日期.mp4、日期.srt；
-    中文版另外做兩支短版 日期-c1.mp4、日期-c2.mp4（tool/explainer/clips.py，2026-12-02）"""
+    中文版另外做三支短版 日期-c1..3.mp4（tool/explainer/clips.py，2026-12-02；12-03 起三支）。
+    傍晚那支（"slot": "b"，2026-12-03）檔名多 -b：日期-b.mp4、日期-b-c1..3.mp4，工作資料夾分開（work/v6-b）"""
     sys.path.insert(0, str(ROOT / 'tool' / 'explainer'))
     import voice
-    work = out / 'work' / 'v6'
+    suf = '-b' if short.get('slot') == 'b' else ''
+    work = out / 'work' / ('v6' + suf)
     work.mkdir(parents=True, exist_ok=True)
     # 稿子加上今天的開頭版本再交給旁白和畫面（不改 issues/ 裡的稿子）
     script = work / 'script.json'
@@ -1014,7 +1019,7 @@ def main_v6(short, issue_dir, out):
     total, model = voice.main(str(script), str(work))
     if total > V6_MAX:
         raise SystemExit(f'影片 {total:.1f} 秒，超過 {V6_MAX} 秒（稿子太長）')
-    mp4 = out / f"{short['date']}.mp4"
+    mp4 = out / f"{short['date']}{suf}.mp4"
     env = dict(os.environ, FFMPEG=FFMPEG)
     r = subprocess.run(['node', str(ROOT / 'tool' / 'explainer' / 'render.js'), str(script), str(work), str(mp4)], env=env)
     if r.returncode:
@@ -1027,7 +1032,7 @@ def main_v6(short, issue_dir, out):
             nxt = b['lines'][k + 1]['s'] if k + 1 < len(b['lines']) else b['t1']
             cap = re.sub(r'[，。；：、]$', '', text).replace('。', '，')
             lines += [str(n), f"{srt_time(l['s'])} --> {srt_time(min(l['e'] + 0.1, nxt - 0.02))}", cap, '']
-    (out / f"{short['date']}.srt").write_text('\n'.join(lines), encoding='utf-8')
+    (out / f"{short['date']}{suf}.srt").write_text('\n'.join(lines), encoding='utf-8')
     print(f'完成：{mp4.name}  {total:.1f} 秒  旁白 {model}  {n} 句（v6，開頭 {timing.get("hook", "cover")}）')
     if model == 'edge':
         print('注意：edge-tts 的聲音只供內部試聽，不可公開發布')

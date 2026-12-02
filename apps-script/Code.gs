@@ -23,9 +23,14 @@ const WAVE_AT = { europe: 'Europe/London', americas: 'America/New_York' };
 const WAVE_FROM = { europe: 8, americas: 7 }; // 當地幾點開始寄（waveTick 每小時檢查，到 10 點都還沒寄就補）
 // 英文短影音的發文時段（紐約當地 8–11 點；觸發器每小時一次，通常 8 點多就發）。台北約 21:00，美國夏令時間 20:00
 const SHORT_EN_AT = { tz: 'America/New_York', from: 8, to: 11 };
-// 中文短版（2026-12-02）：台北這幾個時段各觸發一次 clips.yml（第 1、2、3 支）。原本用 GitHub 排程，12/2 晚上 20:30 那次整個沒跑
-// 2026-12-03 起從兩支改三支（使用者：好，改成 3 支）：12 點、17 點、21 點（21 點多英文短影音只發 TG 和 YouTube，不擠 FB）
-const CLIP_AT = [{ from: 12, to: 16 }, { from: 17, to: 20 }, { from: 21, to: 23 }];
+// 中文短版（2026-12-02）：台北這幾個整點各觸發一次 clips.yml。原本用 GitHub 排程，12/2 晚上 20:30 那次整個沒跑
+// 2026-12-03 起一天 2+6（使用者：「1+3 1+3」）：12、15、19 點是早上那支的精華 1–3，20、21、22 點是傍晚那支的精華 4–6。
+// 時段研究（台灣：午休 12–13、下午茶 15、下班 18–19、晚上 20–23 是滑短影音最多的時候；FB 研究 12–20 點、YouTube Shorts 傍晚到晚上），見 docs/shorts-v6.md〈一天兩支〉。
+// 某一小時沒跑到，下一小時補（一小時只發一支，同一個粉專不連發），23 點後就不補了
+const CLIP_AT = [12, 15, 19, 20, 21, 22];
+// 傍晚那支中文（issues/日期/b，2026-12-03）：台北 18 點發完整版（routine 15:00 那次寫）。網站上有落地頁 /v/日期/b/＝稿子推上來了才觸發，
+// 還沒有就下一小時再看，到 20 點為止（short.yml 發文時會自己產生影片，推上來時影片沒做成也補得回來）
+const SHORT_B_AT = { from: 18, to: 20 }, SHORT_B_KEY = 'wave_shortb_';
 const SHORT_EN_KEY = 'wave_shorten_'; // 指令碼屬性：今天（台北日期）觸發英文短影音的時間；waveTick 只留今天的
 const cleanTz = tz => /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(String(tz || '')) ? String(tz) : '';
 function waveOf(tz) {
@@ -1046,10 +1051,12 @@ function adminDeliveries(id) {
   return Object.keys(days).sort().reverse().map(d => days[d]);
 }
 // tool/social_log.js：每個社群平台貼完（或貼不出去）寫一筆；Threads 每週更新權杖也寫（platform threads-token）；
-// 短影音（tool/short_post.js 的 PLATFORMS）用 threads-video、facebook-video、instagram-reels、telegram-zh-video、youtube-shorts；英文版加 -en、telegram-en-video
+// 短影音（tool/short_post.js 的 PLATFORMS）用 threads-video、facebook-video、instagram-reels、telegram-zh-video、youtube-shorts；英文版加 -en、telegram-en-video；
+// 傍晚那支中文（2026-12-03）加 -b，沒有 Telegram
 const SOCIAL_PLATFORMS = ['telegram-zh', 'telegram-en', 'threads', 'facebook', 'instagram', 'threads-token', 'threads-video', 'facebook-video', 'instagram-reels', 'telegram-zh-video',
   'threads-video-en', 'facebook-video-en', 'instagram-reels-en', 'telegram-en-video', 'youtube-shorts', 'youtube-shorts-en',
-  'facebook-clip', 'instagram-clip', 'youtube-clip'];  // 中文短版（tool/short_post.js clip，2026-12-02）
+  'facebook-clip', 'instagram-clip', 'youtube-clip',  // 中文短版（tool/short_post.js clip，2026-12-02）
+  'threads-video-b', 'facebook-video-b', 'instagram-reels-b', 'youtube-shorts-b'];  // 傍晚那支中文（2026-12-03）
 const SOCIAL_STATUS = ['posted', 'skipped', 'text', 'failed'];
 function socialLog(p) {
   const date = String(p.date || ''), platform = String(p.platform || ''), status = String(p.status || '');
@@ -1442,15 +1449,25 @@ function waveTick() {
     if (res.getResponseCode() === 200) P.setProperty(ks, new Date().toISOString());
     else console.error('觸發英文短影音失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
   }
-  // 中文短版：台北 12 點後發第 1 支、17 點後第 2 支、21 點後第 3 支（沒有短版 clips.yml 自己跳過；已貼過的平台 short_post.js 會跳過）
+  // 傍晚那支中文：台北 18–20 點，稿子推上來了（網站有 /v/日期/b/）才觸發
   const ht = Number(Utilities.formatDate(new Date(), 'Asia/Taipei', 'H'));
-  CLIP_AT.forEach((c, i) => {
-    const kc = 'wave_clip' + (i + 1) + '_' + d;
-    if (ht < c.from || ht > c.to || P.getProperty(kc)) return;
-    const res = UrlFetchApp.fetch(PUBLIC_URL + '/mail/wave', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, wave: 'clip', n: i + 1, date: d }), muteHttpExceptions: true });
-    if (res.getResponseCode() === 200) P.setProperty(kc, new Date().toISOString());
-    else console.error('觸發中文短版 ' + (i + 1) + ' 失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
-  });
+  const kb = SHORT_B_KEY + d;
+  if (ht >= SHORT_B_AT.from && ht <= SHORT_B_AT.to && !P.getProperty(kb)) {
+    const page = UrlFetchApp.fetch(PUBLIC_URL + '/v/' + d + '/b/', { method: 'get', muteHttpExceptions: true, followRedirects: false });
+    if (page.getResponseCode() !== 200) console.log('傍晚那支的稿子還沒推上來（/v/' + d + '/b/ ' + page.getResponseCode() + '），下一小時再看');
+    else {
+      const res = UrlFetchApp.fetch(PUBLIC_URL + '/mail/wave', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, wave: 'short-b', date: d }), muteHttpExceptions: true });
+      if (res.getResponseCode() === 200) P.setProperty(kb, new Date().toISOString());
+      else console.error('觸發傍晚那支失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
+    }
+  }
+  // 中文短版：時段到了、還沒發的最早那一支，一小時只觸發一支（沒有短版 clips.yml 自己跳過；已貼過的平台 short_post.js 會跳過）
+  const due = CLIP_AT.map((h, i) => i + 1).find(n => ht >= CLIP_AT[n - 1] && ht <= 23 && !P.getProperty('wave_clip' + n + '_' + d));
+  if (due) {
+    const res = UrlFetchApp.fetch(PUBLIC_URL + '/mail/wave', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, wave: 'clip', n: due, date: d }), muteHttpExceptions: true });
+    if (res.getResponseCode() === 200) P.setProperty('wave_clip' + due + '_' + d, new Date().toISOString());
+    else console.error('觸發中文短版 ' + due + ' 失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
+  }
 }
 // 後台／檢查用：觸發器在不在、今天各波觸發了沒、各時段有幾位讀者
 function waveStatus() {
@@ -1458,7 +1475,7 @@ function waveStatus() {
   rows().filter(r => r.status === 'active').forEach(r => { const w = waveOfRow(r); count[w] = (count[w] || 0) + 1; });
   return { ok: true, trigger: ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'waveTick'),
     today: d, europe: P.getProperty('wave_europe_' + d) || '', americas: P.getProperty('wave_americas_' + d) || '', shortEn: P.getProperty(SHORT_EN_KEY + d) || '',
-    clips: CLIP_AT.map((c, i) => P.getProperty('wave_clip' + (i + 1) + '_' + d) || ''), readers: count };
+    shortB: P.getProperty(SHORT_B_KEY + d) || '', clips: CLIP_AT.map((h, i) => P.getProperty('wave_clip' + (i + 1) + '_' + d) || ''), readers: count };
 }
 
 // ===== 每天寄信（手動備案；平常由 GitHub Actions 寄） =====

@@ -10,6 +10,9 @@
 # 英文版（issues/日期/en/short.json，2026-11-23 起）：旁白用 Kokoro（開源，不花 Gemini 額度），影片是 日期-en.mp4。
 #   推上來時只產生影片、放上網址（早上就知道做不做得出來）；發文由 Apps Script waveTick 在紐約早上 8 點觸發
 #   （functions/mail/wave.js → 這裡，action=post、scheduled=yes），重新產生一次再發到同一組 Threads、Facebook、Instagram 和 Telegram 英文頻道。
+# 傍晚那支中文（issues/日期/b/short.json，"slot": "b"，2026-12-03 起，使用者：一天 2+6）：routine 15:00 那次寫。和英文版一樣，推上來時只產生影片
+#   （日期-b.mp4、精華 日期-b-c1..3.mp4，旁白從 Gemini 3.8 輕量版開始，不搶早上那支的 3.8 額度）；發文由 Apps Script waveTick 台北 18 點觸發
+#   （wave=short-b → action=post、issue=issues/日期/b、scheduled=yes），發到 Threads、Facebook、Instagram、YouTube（不發 Telegram）。
 # 需要 repo secrets：GEMINI_API_KEY（Google AI Studio 免費金鑰）；其餘沿用 CLOUDFLARE_*、THREADS_*、FB、TELEGRAM_*、SEND_API_KEY；YouTube 用 YOUTUBE_CLIENT_ID、YOUTUBE_CLIENT_SECRET、YOUTUBE_REFRESH_TOKEN（沒設就不發 YouTube）。
 name: short
 # 後台用標題分中英文（英文版的標題有 /en 或結尾是 en）
@@ -21,6 +24,7 @@ on:
     paths:
       - issues/*/short.json
       - issues/*/en/short.json
+      - issues/*/b/short.json
   # 台北 16:10：Gemini 免費額度 16:00 重置。今天的中文影片早上沒做成（額度用完等）就補做補發；做成了就跳過、不花額度
   schedule:
     - cron: '10 8 * * *'
@@ -32,7 +36,7 @@ on:
         options: [build, post, check]
         default: build
       issue:
-        description: '期數資料夾（例如 issues/2026-11-20，英文版 issues/2026-11-20/en），空白＝最新一期有 short.json 的；example＝用範例試做、example-en＝英文範例（都不發文）'
+        description: '期數資料夾（例如 issues/2026-11-20，英文版 issues/2026-11-20/en，傍晚那支 issues/2026-11-20/b），空白＝最新一期有 short.json 的；example＝用範例試做、example-en＝英文範例（都不發文）'
         required: false
         default: ''
       voice:
@@ -41,7 +45,7 @@ on:
         options: [gemini, edge]
         default: gemini
       scheduled:
-        description: 'Apps Script 定時發英文版用：yes＝找不到稿子就跳過（不算失敗）'
+        description: 'Apps Script 定時發英文版、傍晚那支用：yes＝找不到稿子就跳過（不算失敗）'
         required: false
         default: ''
 
@@ -102,14 +106,18 @@ jobs:
             before="${{ github.event.before }}"
             if echo "$before" | grep -q '^0*$'; then base=$(git hash-object -t tree /dev/null); else git fetch -q --depth=1 origin "$before"; base="$before"; fi
             added=$(git diff --name-status "$base" HEAD -- 'issues/*/short.json' | awk '$1=="A"{print $2}' | sed 's#/short.json##' | sort)
-            zh=$(echo "$added" | grep -v '/en$' | grep . | tail -1 || true)
+            zh=$(echo "$added" | grep -v '/en$' | grep -v '/b$' | grep . | tail -1 || true)
             en=$(echo "$added" | grep '/en$' | tail -1 || true)
+            b=$(echo "$added" | grep '/b$' | tail -1 || true)
             if [ -n "$zh" ]; then
               dir="$zh"; post=$([ "$(basename "$dir")" = "$today" ] && echo yes || echo no)
-              [ -n "$en" ] && echo "同一次 push 也有英文稿：這次只做中文；英文版到紐約早上 8 點定時發文時會重新產生"
+              [ -n "$en$b" ] && echo "同一次 push 也有英文稿或傍晚那支：這次只做早上那支；它們到定時發文時會重新產生"
             elif [ -n "$en" ]; then
               # 英文版推上來只產生影片（先確認做得出來），發文交給 Apps Script 定時觸發
               dir="$en"; post=no
+            elif [ -n "$b" ]; then
+              # 傍晚那支同上：推上來只產生影片，台北 18 點由 Apps Script 觸發發文
+              dir="$b"; post=no
             else
               # 修改今天的中文稿：如果今天的影片還沒做成（例如旁白太長做失敗、改短後推上來），就補做補發。
               # 已經做成的（網址上有今天的 mp4）不重做，免得多花 Gemini 額度、影片和貼文對不起來。
@@ -129,7 +137,8 @@ jobs:
             echo "找不到 $dir/short.json"; exit 1
           fi
           lang=$(node -p "require('./$dir/short.json').lang || 'zh'"); date=$(node -p "require('./$dir/short.json').date")
-          suf=$([ "$lang" = "en" ] && printf '%s' '-en' || true)  # echo 會把 -en 當成選項
+          slot=$(node -p "require('./$dir/short.json').slot || ''")
+          suf=$([ "$lang" = "en" ] && printf '%s' '-en' || { [ "$slot" = "b" ] && printf '%s' '-b' || true; })  # echo 會把 -en 當成選項
           echo "lang=$lang" >> "$GITHUB_OUTPUT"; echo "date=$date" >> "$GITHUB_OUTPUT"; echo "suf=$suf" >> "$GITHUB_OUTPUT"
           if [ "$lang" = "zh" ] && [ -z "$GEMINI_API_KEY" ] && [ "${{ inputs.action }}" != "check" ]; then echo "還沒設定 GEMINI_API_KEY，跳過"; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ "${{ inputs.action }}" = "check" ]; then echo "dir=$dir" >> "$GITHUB_OUTPUT"; echo "go=check" >> "$GITHUB_OUTPUT"; echo "只檢查各平台：$dir"; exit 0; fi
@@ -180,11 +189,11 @@ jobs:
           mkdir -p _site_shorts
           d="${{ steps.d.outputs.date }}${{ steps.d.outputs.suf }}"
           cp "_shorts/$d.mp4" "_shorts/$d.srt" _site_shorts/
-          # 中文 v6 的兩支短版（tool/explainer/clips.py；clips.yml 中午、晚上發）
+          # 中文 v6 的三支短版（tool/explainer/clips.py；clips.yml 依 Apps Script 的時段發；傍晚那支是 日期-b-c1..3）
           for f in "_shorts/$d-c1.mp4" "_shorts/$d-c2.mp4" "_shorts/$d-c3.mp4" "_shorts/$d-clips.json"; do [ -f "$f" ] && cp "$f" _site_shorts/ || true; done
-          # 每次上傳會蓋掉整個網址專案：同一天另一種語言的影片、短版還在網址上就一起帶著（英文版要留到晚上發文、短版要留到晚上 20:30）
+          # 每次上傳會蓋掉整個網址專案：同一天的其他影片（英文版、傍晚那支）、短版還在網址上就一起帶著（要留到晚上發文、短版留到 22 點多）
           D="${{ steps.d.outputs.date }}"
-          for f in "$D.mp4" "$D.srt" "$D-en.mp4" "$D-en.srt" "$D-c1.mp4" "$D-c2.mp4" "$D-c3.mp4" "$D-clips.json"; do
+          for f in "$D.mp4" "$D.srt" "$D-en.mp4" "$D-en.srt" "$D-c1.mp4" "$D-c2.mp4" "$D-c3.mp4" "$D-clips.json" "$D-b.mp4" "$D-b.srt" "$D-b-c1.mp4" "$D-b-c2.mp4" "$D-b-c3.mp4" "$D-b-clips.json"; do
             [ -f "_site_shorts/$f" ] && continue
             curl -sfL "https://fiveminute-shorts.pages.dev/$f" -o "_site_shorts/$f" || { rm -f "_site_shorts/$f"; continue; }
             # 找不到的檔案以前會拿到首頁（200、約 200 bytes）被當成影片帶上去：字幕檔真的會有 1KB 以上、影片 100KB 以上，太小就丟掉

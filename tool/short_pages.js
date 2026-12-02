@@ -1,4 +1,4 @@
-// 短影音落地頁 /v/日期/（英文 /en/v/日期/），由 tool/build_site.js 在部署時呼叫。
+// 短影音落地頁 /v/日期/（英文 /en/v/日期/；傍晚那支中文 /v/日期/b/，2026-12-03 起），由 tool/build_site.js 在部署時呼叫。
 // 使用者 2026-11-27：Facebook 短影音觀看多，但看完影片到訂閱要點好幾步（「連結在個人檔案」→ 粉專 → 簡介 → 網站首頁）。
 // 這一頁接著影片講：標題和影片一樣、影片的重點整理成文字，訂閱框放在第一屏（和首頁同一個訂閱框，品質準則第 9、20 條）。
 // - 內容只來自 issues/日期/short.json（中文）與 issues/日期/en/short.json（英文）的旁白和出處，不另外寫
@@ -65,12 +65,13 @@ module.exports = function buildShortPages({ OUT, ROOT, SITE, zhPage, enPage }) {
   const out = { zh: [], en: [] };
   const days = fs.readdirSync(dir).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
   for (const d of days) {
-    const got = { zh: readShort(path.join(dir, d, 'short.json')), en: readShort(path.join(dir, d, 'en', 'short.json')) };
-    for (const lang of ['zh', 'en']) {
-      const s = got[lang];
+    const got = { zh: readShort(path.join(dir, d, 'short.json')), en: readShort(path.join(dir, d, 'en', 'short.json')), b: readShort(path.join(dir, d, 'b', 'short.json')) };
+    for (const key of ['zh', 'en', 'b']) {
+      const s = got[key];
       if (!s) continue;
-      const en = lang === 'en', base = en ? '/en' : '', p = '/v/' + d + '/';
-      const both = !!got[en ? 'zh' : 'en'];
+      const lang = key === 'en' ? 'en' : 'zh';
+      const en = lang === 'en', base = en ? '/en' : '', p = '/v/' + d + '/' + (key === 'b' ? 'b/' : '');
+      const both = key !== 'b' && !!got[en ? 'zh' : 'en'];  // 傍晚那支沒有英文版：語言切換連到英文首頁
       const url = SITE + base + p, title = T[lang].title(plain(s.title));
       const opt = {
         url, title, desc: plain(s.title), html: pageHtml(s, d, lang, base),

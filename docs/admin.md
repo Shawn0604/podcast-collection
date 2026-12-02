@@ -64,6 +64,8 @@ flowchart LR
 | 寄給讀者 | 美洲 | 美洲時段每位讀者 | 紐約 07:00 | 紐約 10:00 | 中文版 | — |
 | 貼到社群 | 圖文 | TG 中文、Threads、Facebook、Instagram（2026-11-26 以前也含 TG 英文） | 08:00 | 10:00 | 中文版 | 11/18 |
 | 貼到社群 | 中文短影音 | Threads、Facebook、IG Reels、TG 中文 | 08:30 | 10:30 | 中文版 | 11/24 |
+| 貼到社群 | 傍晚短影音 | Threads、Facebook、IG Reels、YouTube（傍晚那支，`issues/日期/b`） | 18:00 | 21:00 | — | 12/3 |
+| 貼到社群 | 中文短版 | Facebook、IG Reels、YouTube（每天六支：12、15、19 點早上那支的精華，20、21、22 點傍晚那支的精華；看最新一次） | 12:30 | 23:30 | 中文短影音 | 12/3 |
 | 貼到社群 | TG 英文 | Telegram 英文頻道貼英文美洲版（美洲那一波寄信時） | 紐約 07:00 | 紐約 10:00 | — | 11/26 |
 | 貼到社群 | 英文短影音 | Threads、Facebook、IG Reels、TG 英文 | 紐約 08:00 | 紐約 12:00（台北隔天 01:00） | — | 11/23 |
 
@@ -227,7 +229,7 @@ flowchart LR
 使用者 2026-11-25：「在後台寫一下整個專案大概是怎麼跑，就是流程圖」。分頁 id `how`（`site/admin/index.html` 的 `renderHow`），靜態說明、不讀任何資料：
 
 - **整體流程**：① 材料（新聞與官方資料、Podcast／YouTube／NBA、市場數字）→ ② 寫稿（Claude 一天三次、照規則挑與寫、推上前檢查）→ ③ 自動處理（GitHub 存每一期、推上就換市場數字／做網頁 PDF 分享圖短影音／照時段寄信）→ ④ 讀者收到（Email、LINE、網站、Telegram 與社群）；下面一排是背後的服務（Google 試算表＋Apps Script、Cloudflare、Brevo）。桌機由左到右，手機由上到下。
-- **一天的時間表**（台北時間）：02:17／05:17 抓資料 → 08:00 中文版 → 08:40 寄亞洲、社群圖文 → 09:20 英文亞洲版 → 10:00 中文短影音 → 15:00 英文歐洲版 → 16:00 寄歐洲 → 18:00 英文美洲版＋英文短影音 → 20:00 寄美洲、Telegram 英文 → 21:00 英文短影音。顏色分 Claude 寫稿、送到讀者手上、抓資料。
+- **一天的時間表**（台北時間）：02:17／05:17 抓資料 → 08:00 中文版 → 08:40 寄亞洲、社群圖文 → 09:20 英文亞洲版 → 10:00 中文短影音 → 12:00 起精華（12、15、19、20、21、22 點）→ 15:00 英文歐洲版＋傍晚短影音稿 → 16:00 寄歐洲 → 18:00 英文美洲版＋英文短影音稿、發傍晚短影音 → 20:00 寄美洲、Telegram 英文 → 21:00 英文短影音。顏色分 Claude 寫稿、送到讀者手上、抓資料。
 - **出問題時看哪裡**：沒出刊、有人沒收到、社群沒貼、市場數字不是當天的、想看某人收到什麼，各自到哪個分頁看。
 
 系統改了（時間、通路、服務），這一頁要和 README「系統總覽」一起改。
@@ -344,7 +346,7 @@ flowchart LR
 |---|---|
 | `time` | 寫入時間 |
 | `date` | 期數 |
-| `platform` | `telegram-zh`、`telegram-en`、`threads`、`facebook`、`instagram`、`threads-token`；短影音 `threads-video`、`facebook-video`、`instagram-reels`、`telegram-zh-video`；英文短影音 `threads-video-en`、`facebook-video-en`、`instagram-reels-en`、`telegram-en-video`；YouTube `youtube-shorts`、`youtube-shorts-en`（2026-12-02） |
+| `platform` | `telegram-zh`、`telegram-en`、`threads`、`facebook`、`instagram`、`threads-token`；短影音 `threads-video`、`facebook-video`、`instagram-reels`、`telegram-zh-video`；英文短影音 `threads-video-en`、`facebook-video-en`、`instagram-reels-en`、`telegram-en-video`；YouTube `youtube-shorts`、`youtube-shorts-en`（2026-12-02）；中文短版 `facebook-clip`、`instagram-clip`、`youtube-clip`；傍晚那支 `threads-video-b`、`facebook-video-b`、`instagram-reels-b`、`youtube-shorts-b`（2026-12-03） |
 | `status` | `posted`、`skipped`（之前已貼過，也算成功）、`text`（改發純文字）、`failed` |
 | `note` | 失敗原因或備註 |
 | `source` | 哪個 Action 寫的 |
@@ -418,7 +420,7 @@ Apps Script healthTick（每小時，準時）
 | 某個時段過了期限，還有讀者沒收到 | 觸發 `mail.yml` 補寄那個時段 | `send_mail.js` 只寄今天還沒收到的人；寄信 Action 還在跑就先不動 |
 | 社群圖文 Threads／Facebook／Instagram／TG 中文 失敗或過了期限沒有紀錄 | 觸發那個平台的手動發文（`threads.yml`、`facebook.yml`、`telegram.yml`） | 各工具會跳過今天已經貼過的 |
 | 中文短影音的工作失敗、一個平台都沒發出去 | 用 main 上最新的稿子重做一次並發文（2026-12-02 起；以前是重跑那一次，會用當時的舊稿，稿子改短後還是失敗） |
-| 中英文短影音只差 YouTube（其他平台都發了，YouTube 失敗或過了期限沒紀錄） | 同一期再跑一次 short.yml post（英文版 `issues/日期/en`）；其他平台讀最近貼文或社群紀錄會跳過，YouTube 讀最近上傳也會跳過（2026-12-02） | 一個平台都還沒發，不會重複；已貼過的平台會跳過 |
+| 中英文短影音只差 YouTube（其他平台都發了，YouTube 失敗或過了期限沒紀錄） | 同一期再跑一次 short.yml post（英文版 `issues/日期/en`、傍晚那支 `issues/日期/b`）；其他平台讀最近貼文或社群紀錄會跳過，YouTube 讀最近上傳也會跳過（2026-12-02） | 一個平台都還沒發，不會重複；已貼過的平台會跳過 |
 | 網站部署失敗（多半是 Cloudflare 暫時故障） | 從 main 重新部署（每天最多一次） | 部署本身可以重來 |
 
 其他的（中文版或英文地區版沒推上、英文短影音、TG 英文、文件檢查、市場資料、Threads 權杖、自己修了還是不行）都交給 Claude。

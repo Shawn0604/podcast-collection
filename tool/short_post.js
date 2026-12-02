@@ -12,8 +12,11 @@
 // - 帳號、權杖沿用每天圖片貼文的設定（tool/threads.js、tool/facebook.js、tool/instagram.js、TELEGRAM_*），不用另外設定。
 // - 短版（2026-12-02，使用者：先專注短影音、提高曝光）：`clip 1|2|3` 發當天中文影片的第 1／2／3 支短版（tool/explainer/clips.py 做的 日期-c1.mp4），
 //   只發 Facebook、Instagram、YouTube（Threads 影片觀看太低、Telegram 不打擾訂閱的人）。刊頭「早上五分鐘・精華 1｜12/2（三）」和主影片分開判斷貼過沒。
-//   .github/workflows/clips.yml 台北 12 點多發第 1 支、20 點多發第 2 支（Apps Script waveTick 觸發）
-// 見 docs/shorts.md。用法：node tool/short_post.js issues/日期[/en] [preview|check|clip 1|clip 2|clip 3]
+//   .github/workflows/clips.yml 依 Apps Script waveTick 的時段發（台北 12、15、19 點是早上那支的精華 1–3，20、21、22 點是傍晚那支的精華 4–6）
+// - 傍晚那支（2026-12-03，使用者：一天 2+6，「1+3 1+3」）：issues/日期/b/short.json（"slot": "b"），影片 日期-b.mp4、精華 日期-b-c1..3.mp4，
+//   台北 18 點由 Apps Script 觸發發到 Threads、Facebook、Instagram、YouTube（不發 Telegram：不打擾訂閱的人一天兩次）。
+//   刊頭「早上五分鐘｜短影音 2｜M/D（週）」和早上那支互不包含；精華編號接著排（精華 4–6），刊頭也不會和早上的精華混
+// 見 docs/shorts.md。用法：node tool/short_post.js issues/日期[/en|/b] [preview|check|clip 1..6]
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -37,16 +40,20 @@ const DOW_EN = 'Sun Mon Tue Wed Thu Fri Sat'.split(' ');
 const PLATFORMS = {
   zh: { threads: 'threads-video', facebook: 'facebook-video', instagram: 'instagram-reels', telegram: 'telegram-zh-video', youtube: 'youtube-shorts' },
   clip: { facebook: 'facebook-clip', instagram: 'instagram-clip', youtube: 'youtube-clip' },  // 中文短版（每天三支寫同一個 key，後台看最新一次）
+  b: { threads: 'threads-video-b', facebook: 'facebook-video-b', instagram: 'instagram-reels-b', youtube: 'youtube-shorts-b' },  // 傍晚那支（2026-12-03），沒有 Telegram
   en: { threads: 'threads-video-en', facebook: 'facebook-video-en', instagram: 'instagram-reels-en', telegram: 'telegram-en-video', youtube: 'youtube-shorts-en' },
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const isEn = short => short.lang === 'en';
+const isB = short => !isEn(short) && short.slot === 'b';  // 傍晚那支中文影片（issues/日期/b/short.json）
+const sufOf = short => isEn(short) ? '-en' : isB(short) ? '-b' : '';  // 網址上的檔名：日期.mp4／日期-en.mp4／日期-b.mp4
+const vPath = short => (isEn(short) ? '/en' : '') + '/v/' + short.date + '/' + (isB(short) ? 'b/' : '');  // 落地頁
 
 // 貼文開頭：用來判斷今天貼過沒，中英文各自一個
 function headOf(short) {
   const date = short.date, dow = new Date(date + 'T12:00:00+08:00').getUTCDay();
   if (isEn(short)) return 'FiveMinute Daily | Short | ' + MON[Number(date.slice(5, 7)) - 1] + ' ' + Number(date.slice(8, 10)) + ' (' + DOW_EN[dow] + ')';
-  return '早上五分鐘｜短影音｜' + Number(date.slice(5, 7)) + '/' + Number(date.slice(8, 10)) + '（' + WD[dow] + '）';
+  return '早上五分鐘｜短影音' + (isB(short) ? ' 2' : '') + '｜' + Number(date.slice(5, 7)) + '/' + Number(date.slice(8, 10)) + '（' + WD[dow] + '）';
 }
 // 短版的刊頭：不能包含主影片的刊頭（「早上五分鐘｜短影音｜…」），不然主影片重跑時會以為貼過了
 function clipHead(short, n) {
@@ -54,16 +61,17 @@ function clipHead(short, n) {
   return '早上五分鐘・精華 ' + n + '｜' + Number(date.slice(5, 7)) + '/' + Number(date.slice(8, 10)) + '（' + WD[dow] + '）';
 }
 // 短版的說明文字：這一段的重點（標題）→ 主影片的標題當背景 → 去哪裡看完整版 → 標籤 → 免責聲明＋刊頭
-function clipCaption(short, clip, platform) {
+// n＝當天的精華編號（早上那支 1–3、傍晚那支 4–6）；沒給就用 clip.n
+function clipCaption(short, clip, platform, n) {
   const tags = ['早上五分鐘'].concat(short.tags || []).map(t => '#' + String(t).replace(/^#/, '')).join(' ');
-  const where = platform === 'facebook' ? '完整解說在粉專今天早上的影片' : '完整解說與免費訂閱：' + SITE;
-  return [clip.title, '今天的主題：' + short.title, where, tags, DISCLAIMER.zh + '\n' + clipHead(short, clip.n)].join('\n\n');
+  const where = platform === 'facebook' ? '完整解說在粉專今天' + (isB(short) ? '傍晚' : '早上') + '的影片' : '完整解說與免費訂閱：' + SITE;
+  return [clip.title, '今天的主題：' + short.title, where, tags, DISCLAIMER.zh + '\n' + clipHead(short, n || clip.n)].join('\n\n');
 }
 const linkOf = (short, src) => SITE + (isEn(short) ? '/en' : '') + '/issues/' + short.date + '/?src=' + src + (isEn(short) ? '_en' : '');
 // 短影音落地頁 /v/日期/（英文 /en/v/日期/，tool/short_pages.js 在部署網站時做）：影片的重點＋訂閱框，看完影片的人一點就能訂閱。
 // 發文前 main() 先確認落地頁已經上線（short.landing），還沒上線就退回當期網頁，貼文照發（使用者 2026-11-19：無論如何都要發文）
-const landingOf = (short, src) => SITE + (isEn(short) ? '/en' : '') + '/v/' + short.date + '/?src=' + src + (isEn(short) ? '_en' : '');
-const videoOf = short => BASE + '/' + short.date + (isEn(short) ? '-en' : '') + '.mp4';
+const landingOf = (short, src) => SITE + vPath(short) + '?src=' + src + (isEn(short) ? '_en' : '');
+const videoOf = short => BASE + '/' + short.date + sufOf(short) + '.mp4';
 // 貼文說明文字（使用者 2026-11-27，學「晶思 Chip Think」）：標題 → 一篇小短文（short.json 的 caption，最後問觀眾一句）→ 標籤 → 免責聲明＋刊頭。
 // - Facebook 不放連結：訂閱連結只放在粉專自己的留言（facebookComment）
 // - Threads 沒有自動留言，最後一段放落地頁連結；Threads 上限 500 字，放不下先拿掉標籤，再只留短文最後一段（問句）
@@ -112,7 +120,7 @@ function commentOf(short, src) {
 // 落地頁上線了沒：short.json 推上來就會部署網站（site.yml），通常比影片先好；最多等 tries 次、每次隔 30 秒，還是沒有就回 false，貼文改連當期網頁
 async function landingReady(short, tries) {
   for (let i = 0; i < (tries || 1); i++) {
-    try { const r = await fetch(SITE + (isEn(short) ? '/en' : '') + '/v/' + short.date + '/', { method: 'HEAD' }); if (r.ok) return true; } catch (e) { /* 再等 */ }
+    try { const r = await fetch(SITE + vPath(short), { method: 'HEAD' }); if (r.ok) return true; } catch (e) { /* 再等 */ }
     if (i < (tries || 1) - 1) await sleep(30000);
   }
   return false;
@@ -182,7 +190,7 @@ async function facebookVideo(short, url, page, c) {
 async function facebookComment(short, page, src) {
   if (!short.fbVideo) return 'no video';
   src = src || 'facebook_comment';
-  const mark = '/' + short.date + '/?src=' + src;
+  const mark = '/' + short.date + '/' + (isB(short) ? 'b/' : '') + '?src=' + src;
   let last = null;
   for (let i = 0; i < 3; i++) {
     try {
@@ -322,7 +330,7 @@ async function main() {
     return;
   }
   const env = process.env;
-  if (cmd === 'clip') return postClip(short, Number(process.argv[4]) || 1, env);
+  if (cmd === 'clip') return postClip(short, Number(process.argv[4]) || (isB(short) ? 4 : 1), env);
   if (cmd === 'check') {
     const bad = await check(short, env);
     if (bad.length) throw new Error('檢查有 ' + bad.length + ' 項沒過');
@@ -330,8 +338,8 @@ async function main() {
     return;
   }
   const url = await waitVideo(videoOf(short), 24, 15000);
-  const P = PLATFORMS[isEn(short) ? 'en' : 'zh'];
-  const tgChat = isEn(short) ? env.TELEGRAM_CHANNEL : env.TELEGRAM_CHANNEL_ZH;
+  const P = PLATFORMS[isEn(short) ? 'en' : isB(short) ? 'b' : 'zh'];
+  const tgChat = isB(short) ? '' : isEn(short) ? env.TELEGRAM_CHANNEL : env.TELEGRAM_CHANNEL_ZH;  // 傍晚那支不發 Telegram
   console.log('影片已上線：' + url);
   short.landing = await landingReady(short, 10);
   console.log(short.landing ? '落地頁已上線：' + landingOf(short, 'check').replace(/\?.*/, '') : '注意：落地頁還沒上線，貼文改連當期網頁');
@@ -343,7 +351,8 @@ async function main() {
   if (skip('facebook')) { /* 暫停 */ } else if (page) jobs.push([P.facebook, () => facebookVideo(short, url, page)]); else console.log('沒有設定 Facebook 粉專，不貼');
   const acct = ig.loadAccount(env);
   if (skip('instagram')) { /* 暫停 */ } else if (acct) jobs.push([P.instagram, () => instagramReel(short, url, acct)]); else console.log('沒有設定 Instagram，不貼');
-  if (env.TELEGRAM_BOT_TOKEN && tgChat) jobs.push([P.telegram, async () => (await socialPosted(short.date, P.telegram)) ? 'skipped' : telegramVideo(short, url, env.TELEGRAM_BOT_TOKEN, tgChat)]);
+  if (isB(short)) console.log('傍晚那支不發 Telegram（訂閱的人一天只收一支）');
+  else if (env.TELEGRAM_BOT_TOKEN && tgChat) jobs.push([P.telegram, async () => (await socialPosted(short.date, P.telegram)) ? 'skipped' : telegramVideo(short, url, env.TELEGRAM_BOT_TOKEN, tgChat)]);
   else console.log('沒有設定 Telegram ' + (isEn(short) ? '英文' : '中文') + '頻道，不貼');
   const ytAuth = yt.loadAuth(env);
   if (ytAuth) jobs.push([P.youtube, () => youtubeShort(short, url, ytAuth)]); else console.log('沒有設定 YouTube，不貼');
@@ -371,13 +380,16 @@ async function main() {
 // 發第 n 支短版：讀網址上的 日期-clips.json（影片當天做的），沒有這一支就跳過（不算失敗：稿子是舊版、或短版沒做成）
 async function postClip(short, n, env) {
   if (isEn(short)) { console.log('短版只有中文版'); return; }
+  // n 是當天的編號：1–3 是早上那支（issues/日期）的第 1–3 段，4–6 是傍晚那支（issues/日期/b，日期-b-clips.json）的第 1–3 段
+  if ((n > 3) !== isB(short)) throw new Error('精華 ' + n + ' 要用' + (n > 3 ? '傍晚那支 issues/日期/b' : '早上那支 issues/日期'));
+  const listUrl = BASE + '/' + short.date + sufOf(short) + '-clips.json';
   let list = null;
-  try { const r = await fetch(BASE + '/' + short.date + '-clips.json'); if (r.ok) list = await r.json(); } catch (e) { /* 沒有 */ }
-  const clip = list && (list.clips || []).find(x => x.n === n);
-  if (!clip) { console.log('今天沒有第 ' + n + ' 支短版（' + BASE + '/' + short.date + '-clips.json），跳過'); return; }
+  try { const r = await fetch(listUrl); if (r.ok) list = await r.json(); } catch (e) { /* 沒有 */ }
+  const clip = list && (list.clips || []).find(x => x.n === (n > 3 ? n - 3 : n));
+  if (!clip) { console.log('今天沒有精華 ' + n + '（' + listUrl + '），跳過'); return; }
   const url = await waitVideo(BASE + '/' + clip.file, 4, 15000);
   short.landing = await landingReady(short, 1);
-  const c = { head: clipHead(short, n), title: clip.title, caption: p => clipCaption(short, clip, p) };
+  const c = { head: clipHead(short, n), title: clip.title, caption: p => clipCaption(short, clip, p, n) };
   console.log('短版 ' + n + '：' + clip.title + '（' + clip.seconds + ' 秒）' + url);
   const P = PLATFORMS.clip, jobs = [], failed = [];
   const page = fb.loadPage(env), acct = ig.loadAccount(env), ytAuth = yt.loadAuth(env);
@@ -403,6 +415,6 @@ async function postClip(short, n, env) {
   if (failed.length) throw new Error('短版 ' + n + ' 有 ' + failed.length + ' 個平台沒發出去：\n' + failed.join('\n'));
 }
 
-module.exports = { headOf, captionOf, commentOf, videoOf, clipHead, clipCaption, PLATFORMS };
+module.exports = { headOf, isB, sufOf, vPath, captionOf, commentOf, videoOf, clipHead, clipCaption, PLATFORMS };
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });

@@ -8,6 +8,7 @@
 #   沒內容的段落不硬湊第三支，那天就只發兩支）
 # 用法（tool/short_video.py main_v6 會呼叫）：python3 tool/explainer/clips.py 稿子.json 主影片工作資料夾 輸出資料夾
 #   輸出：輸出資料夾/日期-c1.mp4、-c2.mp4、-c3.mp4、日期-clips.json（每支的場次、標題、長度）
+#   傍晚那支（"slot": "b"，2026-12-03）：日期-b-c1..3.mp4、日期-b-clips.json（發文時是當天的精華 4–6）
 import json, os, re, subprocess, sys
 from pathlib import Path
 
@@ -84,6 +85,7 @@ def main(script_path, work_dir, out_dir):
     lens = [sv.wav_len(w) for w in wavs]
     idx = pick(short, lens)
     lang = short.get('lang', 'zh')
+    suf = '-en' if lang == 'en' else '-b' if short.get('slot') == 'b' else ''
     made = []
     for n, i in enumerate(idx, 1):
         cdir = work / f'clip{n}'
@@ -92,21 +94,21 @@ def main(script_path, work_dir, out_dir):
         sc['type'] = 'beat'
         # 計數器第 0 秒就是完整數字（停在 0.0 的第一格最沒吸引力）；第一場的元素本來就從第 0 秒出現
         sc['els'] = [dict(e, count_at='now') if e.get('type') == 'counter' else first_now(e) for e in sc.get('els', [])]
-        script = {k: short[k] for k in ('date', 'lang', 'series', 'head', 'head_hl', 'cover', 'cover_num') if k in short}
+        script = {k: short[k] for k in ('date', 'lang', 'slot', 'series', 'head', 'head_hl', 'cover', 'cover_num') if k in short}
         script.update(hook='direct', endcard=ENDCARD['en' if lang == 'en' else 'zh'], scenes=[sc])
         t = voice.assemble([sc], [wavs[i]], cdir, voice.LEAD['direct'], END_S, 'voice')
         t['endcard_at'] = t['beats'][-1]['lines'][-1]['e'] + 0.4
         (cdir / 'timing.json').write_text(json.dumps(t, ensure_ascii=False, indent=1), encoding='utf-8')
         cs = cdir / 'script.json'
         cs.write_text(json.dumps(script, ensure_ascii=False, indent=1), encoding='utf-8')
-        mp4 = out / f"{short['date']}{'-en' if lang == 'en' else ''}-c{n}.mp4"
+        mp4 = out / f"{short['date']}{suf}-c{n}.mp4"
         r = subprocess.run(['node', str(HERE / 'render.js'), str(cs), str(cdir), str(mp4)], env=dict(os.environ, FFMPEG=sv.FFMPEG))
         if r.returncode:
             print(f'短版 {n} 畫面產生失敗，跳過')
             continue
         made.append(dict(n=n, scene=i, title=title_of(sc), seconds=round(t['total'], 1), file=mp4.name, lines=sc['lines']))
         print(f'短版 {n}：第 {i + 1} 場「{title_of(sc)}」{t["total"]:.1f} 秒 → {mp4.name}')
-    (out / f"{short['date']}{'-en' if lang == 'en' else ''}-clips.json").write_text(json.dumps(dict(date=short['date'], lang=lang, clips=made), ensure_ascii=False, indent=1), encoding='utf-8')
+    (out / f"{short['date']}{suf}-clips.json").write_text(json.dumps(dict(date=short['date'], lang=lang, slot=short.get('slot', ''), clips=made), ensure_ascii=False, indent=1), encoding='utf-8')
     return made
 
 

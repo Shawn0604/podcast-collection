@@ -41,6 +41,7 @@ function snapshot(file, now) {
     // 留存（2026-12-02）：只留最新一次（看幾秒、看完幾 %、前 3 秒滑走），後幾天會越來越準
     if (r.extra && r.extra.avg_s != null) p.watch = { avg_s: r.extra.avg_s, len_s: r.extra.len_s, pct: r.extra.pct, skip3: r.extra.skip3, h };
     if (r.extra && r.extra.clip) p.clip = r.extra.clip;  // 中文短版（reach.js 從刊頭「早上五分鐘・精華 n」認出來）
+    if (r.extra && r.extra.slot) p.slot = r.extra.slot;  // 傍晚那支中文（刊頭「早上五分鐘｜短影音 2」，2026-12-03）
     added++;
   }
   const cut = tpDate((now || Date.now()) - KEEP_DAYS * 864e5);
@@ -97,7 +98,7 @@ const median = a => { const s = a.filter(x => x != null).sort((x, y) => x - y); 
 function table(now) {
   const db = readJson(path.join(DIR, 'views.json'), { posts: {} });
   const labels = readJson(path.join(DIR, 'labels.json'), {});
-  const shortOf = (date, lang) => readJson(path.join(ISSUES, date, lang === 'en' ? 'en' : '', 'short.json'), null);
+  const shortOf = (date, lang, slot) => readJson(path.join(ISSUES, date, lang === 'en' ? 'en' : slot === 'b' ? 'b' : '', 'short.json'), null);
   const rows = Object.values(db.posts).map(p => {
     const lang = CJK.test(p.title || '') ? 'zh' : 'en';
     const pub = publishedMs(p);
@@ -107,8 +108,8 @@ function table(now) {
       views_24h: at(p.snaps, 24), views_72h: at(p.snaps, 72), watch: p.watch || null };
     if (p.clip) r.clip = p.clip;  // 短版不套主影片的特徵，另外比
     else if (r.type === 'video') {
-      const s = shortOf(p.date, lang);
-      if (s) { r.short = (lang === 'en' ? 'en/' : '') + p.date; r.features = features(s, lang); r.labels = labels[p.date + '|' + lang] || null; }
+      const b = lang === 'zh' && p.slot === 'b', s = shortOf(p.date, lang, b ? 'b' : '');
+      if (s) { r.short = (lang === 'en' ? 'en/' : b ? 'b/' : '') + p.date; r.features = features(s, lang); r.labels = labels[p.date + '|' + (b ? 'b' : lang)] || null; }
     }
     return r;
   }).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);

@@ -212,6 +212,7 @@ console.log('12 ok: telegram status text');
     targets: [{ label: 'Threads', s: others }, { label: 'Facebook', s: 'ok' }, { label: 'YouTube', s: yt }] });
   assert.deepStrictEqual(T.planFix(item('short', 'fail', 'ok'), C, now, '2026-12-03').acts, [{ wf: 'short.yml', inputs: { action: 'post', issue: 'issues/2026-12-03' } }]);
   assert.deepStrictEqual(T.planFix(item('shortEn', 'miss', 'ok'), C, now, '2026-12-03').acts, [{ wf: 'short.yml', inputs: { action: 'post', issue: 'issues/2026-12-03/en' } }]);
+  assert.deepStrictEqual(T.planFix(item('shortB', 'fail', 'ok'), C, now, '2026-12-03').acts, [{ wf: 'short.yml', inputs: { action: 'post', issue: 'issues/2026-12-03/b' } }], 'evening video (2026-12-03) reposts its own folder');
   assert.strictEqual(T.planFix(item('short', 'fail', 'fail'), C, now, '2026-12-03'), null, 'other platforms broken too → not a YouTube-only fix');
   assert.strictEqual(T.planFix(item('short', 'miss', 'ok'), C, Date.parse('2026-12-03T10:00:00+08:00'), '2026-12-03'), null, 'before the deadline a missing YouTube is just waiting');
   assert.strictEqual(T.planFix(item('short', 'fail', 'ok'), { JOBS: { jobs: { 'short.yml': [{ status: 'in_progress' }] } } }, now, '2026-12-03'), null, 'not while short.yml is running');

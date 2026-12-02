@@ -80,18 +80,19 @@ function planFix(x, c, now, today) {
     return { label: ps.map(k => SOCIAL.find(p => p[0] === k)[1]).join('、') + ' 重發一次（已貼過的會自動跳過）',
       acts: ps.map(k => ({ wf: REPOST[k][0], inputs: { ...REPOST[k][1], issue: 'issues/' + x.date } })) };
   }
-  if (x.key === 'short' && x.jobFail && x.run && x.run.id && !(x.targets || []).some(t => t.s === 'ok')) {
-    // 用 main 上最新的稿子重新做一次並發文（不是重跑那一次：重跑會用當時的舊稿，稿子改短後還是失敗；2026-12-02）
+  if ((x.key === 'short' || x.key === 'shortB') && x.jobFail && x.run && x.run.id && !(x.targets || []).some(t => t.s === 'ok')) {
+    // 用 main 上最新的稿子重新做一次並發文（不是重跑那一次：重跑會用當時的舊稿，稿子改短後還是失敗；2026-12-02）。傍晚那支（2026-12-03）一樣
     if (running('short.yml')) return null;
-    return { label: '中文短影音用最新的稿子重做一次並發文（已貼過的平台會跳過）', acts: [{ wf: 'short.yml', inputs: { action: 'post', issue: 'issues/' + x.date } }] };
+    const b = x.key === 'shortB';
+    return { label: (b ? '傍晚那支' : '中文') + '短影音用最新的稿子重做一次並發文（已貼過的平台會跳過）', acts: [{ wf: 'short.yml', inputs: { action: 'post', issue: 'issues/' + x.date + (b ? '/b' : '') } }] };
   }
   // 只差 YouTube：其他平台都 ok，YouTube 失敗或過了期限沒紀錄 → 同一期再 post 一次（Threads、FB、IG 讀最近貼文、Telegram 查社群紀錄，都會跳過；YouTube 讀最近上傳也會跳過）
-  if ((x.key === 'short' || x.key === 'shortEn') && x.date === today && !x.na) {
+  if ((x.key === 'short' || x.key === 'shortEn' || x.key === 'shortB') && x.date === today && !x.na) {
     const T = x.targets || [], yt = T.find(t => t.label === 'YouTube');
     if (yt && (yt.s === 'fail' || (yt.s === 'miss' && late(x, now))) && T.every(t => t === yt || t.s === 'ok')) {
       if (running('short.yml')) return null;
-      return { label: (x.key === 'short' ? '中文' : '英文') + '短影音 YouTube 重發一次（其他平台已貼過會跳過）',
-        acts: [{ wf: 'short.yml', inputs: { action: 'post', issue: 'issues/' + x.date + (x.key === 'shortEn' ? '/en' : '') } }] };
+      return { label: ({ short: '中文', shortEn: '英文', shortB: '傍晚那支' })[x.key] + '短影音 YouTube 重發一次（其他平台已貼過會跳過）',
+        acts: [{ wf: 'short.yml', inputs: { action: 'post', issue: 'issues/' + x.date + ({ short: '', shortEn: '/en', shortB: '/b' })[x.key] } }] };
     }
   }
   return null;

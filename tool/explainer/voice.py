@@ -46,7 +46,7 @@ def narrate(script, out):
         return wavs, 'edge'
     # Gemini：交給 short_video.narrate（快取、每分鐘額度、整支換模型都在那裡）。每句後面補逗號，語調才會分句
     sv.GEMINI_STYLE = V6_STYLE
-    pseudo = {'voice': script.get('voice', sv.GEMINI_VOICE), 'scenes': [{'lines': [scene_text(b['lines'])]} for b in scenes]}
+    pseudo = {'voice': script.get('voice', sv.GEMINI_VOICE), 'slot': script.get('slot', ''), 'scenes': [{'lines': [scene_text(b['lines'])]} for b in scenes]}
     return sv.narrate(pseudo, out)
 
 

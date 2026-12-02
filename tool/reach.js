@@ -103,6 +103,8 @@ const titleOf = text => { const lines = String(text || '').split('\n').map(s => 
 const isShort = text => /^(早上五分鐘｜短影音|FiveMinute Daily \| Short)/.test(String(text || '').trim());
 // 中文短版（tool/short_post.js clip）：說明文字最後一行是「早上五分鐘・精華 1｜12/2（三）」→ 1
 const clipOf = text => { const m = String(text || '').match(/早上五分鐘・精華 (\d)｜/); return m ? Number(m[1]) : null; };
+// 傍晚那支中文（2026-12-03）：刊頭「早上五分鐘｜短影音 2｜12/3（四）」→ 'b'（學習循環拿 issues/日期/b/short.json 的特徵）
+const slotOf = text => /早上五分鐘｜短影音 2｜/.test(String(text || '')) ? 'b' : null;
 async function getJson(url, label) {
   const r = await fetch(url);
   let j = null; try { j = await r.json(); } catch (e) { /* 不是 JSON */ }
@@ -128,7 +130,7 @@ async function threads(token, today) {
   for (const p of list.data || []) {
     const m = metricsOf(await getJson(API + '/' + p.id + '/insights?metric=views,likes,replies,reposts,quotes,shares&' + q, 'Threads 洞察報告'));
     rows.push({ kind: 'post', platform: 'threads', item: p.id, date: taipeiDate(Date.parse(p.timestamp)), published: p.timestamp || '', title: titleOf(p.text), url: p.permalink || '',
-      type: p.media_type === 'VIDEO' || isShort(p.text) ? 'video' : 'post', value: m.views || 0, extra: { likes: m.likes || 0, replies: m.replies || 0, reposts: m.reposts || 0, quotes: m.quotes || 0, shares: m.shares || 0 } });
+      type: p.media_type === 'VIDEO' || isShort(p.text) ? 'video' : 'post', value: m.views || 0, extra: Object.assign({ likes: m.likes || 0, replies: m.replies || 0, reposts: m.reposts || 0, quotes: m.quotes || 0, shares: m.shares || 0 }, slotOf(p.text) ? { slot: 'b' } : {}) });
   }
   const f = metricsOf(await getJson(API + '/me/threads_insights?metric=followers_count&' + q, 'Threads 追蹤人數'));
   if (f.followers_count !== undefined) rows.push({ kind: 'audience', platform: 'threads', item: today, date: today, value: f.followers_count });
@@ -151,6 +153,7 @@ async function facebook(page, today) {
     const type = /video/.test(p.status_type || '') || isShort(p.message) || /\/reel\//.test(p.permalink_url || '') ? 'video' : 'post';
     const extra = { metric: used };
     if (clipOf(p.message)) extra.clip = clipOf(p.message);
+    if (slotOf(p.message)) extra.slot = 'b';
     if (type === 'video') try { Object.assign(extra, await fbWatch(G, q, p)); } catch (e) { console.warn('Facebook 觀看秒數抓不到（' + p.id + '）：' + e.message); }
     rows.push({ kind: 'post', platform: 'facebook', item: p.id, date: taipeiDate(Date.parse(p.created_time)), published: p.created_time || '', title: titleOf(p.message), url: p.permalink_url || '',
       type, value: views, extra });
@@ -182,6 +185,7 @@ async function instagram(acct, today) {
     const m = metricsOf(await getJson(G + '/' + p.id + '/insights?metric=views,reach&' + q, 'Instagram 洞察報告'));
     const extra = { reach: m.reach || 0 };
     if (clipOf(p.caption)) extra.clip = clipOf(p.caption);
+    if (slotOf(p.caption)) extra.slot = 'b';
     // Reels 的平均觀看時間（文件沒寫單位；實測是毫秒，超過 600 就當毫秒）和前 3 秒滑走比例（開發中，抓不到就只記平均時間）
     if (reel) for (const metric of ['ig_reels_avg_watch_time,reels_skip_rate', 'ig_reels_avg_watch_time']) {
       try {
@@ -214,7 +218,7 @@ async function youtube(auth, today) {
   catch (e) { console.warn('YouTube 觀看秒數抓不到（權杖要有 yt-analytics.readonly，重跑 node tool/youtube.js setup）：' + e.message.slice(0, 160)); }
   const rows = recent.map(v => { const s = st[v.id] || {}, x = w[v.id];
     return { kind: 'post', platform: 'youtube', item: v.id, date: taipeiDate(Date.parse(v.published)), published: v.published || '', title: titleOf(v.title), url: 'https://www.youtube.com/shorts/' + v.id,
-      type: 'video', value: s.views || 0, extra: Object.assign({ likes: s.likes || 0, comments: s.comments || 0 }, clipOf(v.description) ? { clip: clipOf(v.description) } : {}, x ? Object.assign(watchOf(x.avg_s, s.len), { pct: Math.round(x.pct) }) : (s.len ? { len_s: s.len } : {})) }; });
+      type: 'video', value: s.views || 0, extra: Object.assign({ likes: s.likes || 0, comments: s.comments || 0 }, clipOf(v.description) ? { clip: clipOf(v.description) } : {}, slotOf(v.description) ? { slot: 'b' } : {}, x ? Object.assign(watchOf(x.avg_s, s.len), { pct: Math.round(x.pct) }) : (s.len ? { len_s: s.len } : {})) }; });
   if (channel.subscribers !== null) rows.push({ kind: 'audience', platform: 'youtube', item: today, date: today, value: channel.subscribers });
   return rows;
 }
@@ -294,4 +298,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error('✗ ' + e.message); process.exit(1); });
-module.exports = { parseTelegram, count, uname, titleOf, metricsOf, youtube, watchOf, fbWatch, clipOf };
+module.exports = { parseTelegram, count, uname, titleOf, metricsOf, youtube, watchOf, fbWatch, clipOf, slotOf };
