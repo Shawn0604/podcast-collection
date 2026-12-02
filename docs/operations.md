@@ -141,8 +141,8 @@
 | 歐洲 | 倫敦上午 8 點（台北約 16:00，夏令 15:00；2026-11-25 前是 7 點） | Apps Script `waveTick`（每小時）→ `functions/mail/wave.js` → `mail.yml`（wave=europe） |
 | 美洲 | 紐約上午 7 點（台北約 20:00，夏令 19:00） | 同上（wave=americas） |
 | 英文短影音（不是寄信） | 紐約上午 8 點（台北約 21:00，夏令 20:00） | 同一個 `waveTick` → `functions/mail/wave.js`（wave=short-en）→ `short.yml`（發 `issues/DATE/en`）。見 [shorts.md](shorts.md) |
-| 傍晚那支中文短影音（不是寄信） | 台北 18 點（網站有 `/v/日期/b/` 才觸發，到 20 點為止） | 同一個 `waveTick` → `functions/mail/wave.js`（wave=short-b）→ `short.yml`（發 `issues/DATE/b`）。見 [shorts-v6.md](shorts-v6.md)〈一天兩支〉 |
-| 中文短版（不是寄信） | 台北一大早 6、7 點（昨天傍晚那支的精華 5、6）、9 點起（早上那支的精華 1），晚上 19 點（精華 2）、20 點（傍晚那支的精華 4）、21 點（精華 3）；網址上有那一段才觸發，沒有就下一小時再看、過了時段放棄；一小時一支 | 同一個 `waveTick` → `functions/mail/wave.js`（wave=clip、n=1–6）→ `clips.yml`。見 [shorts-v6.md](shorts-v6.md)〈一天兩支〉 |
+| 傍晚那支中文短影音（不是寄信） | 台北 17 點起（網站有 `/v/日期/b/` 才觸發，到 20 點為止） | 同一個 `waveTick` → `functions/mail/wave.js`（wave=short-b）→ `short.yml`（發 `issues/DATE/b`）。見 [shorts-v6.md](shorts-v6.md)〈一天兩支〉 |
+| 中文短版（不是寄信） | 台北一大早 3、4 點（昨天傍晚那支的精華 5、6）、9 點起（早上那支的精華 1），下午 3 點起：15 點精華 2、16 點精華 3、傍晚那支完整版發出後一小時精華 4；網址上有那一段才觸發，沒有就下一小時再看、過了時段放棄；一小時一支 | 同一個 `waveTick` → `functions/mail/wave.js`（wave=clip、n=1–6）→ `clips.yml`。見 [shorts-v6.md](shorts-v6.md)〈一天兩支〉 |
 
 - 訂閱時（Email、LINE 號碼）網站把瀏覽器時區送給 Apps Script，自動分到最近的時段；設定頁有「寄送時段」可以改，會顯示換算成讀者自己的時間。舊讀者沒有時區紀錄，打開設定頁時若偵測到在別的時段，會先選好並提示按「儲存」。
 - 不用 GitHub 排程觸發歐洲、美洲：GitHub 排程常晚 3 小時。Apps Script 觸發器由 `apps-script.yml` 部署後呼叫 `ensureTriggers` 自動建立；`waveStatus`（帶 SEND_API_KEY）可以看觸發器在不在、今天觸發了沒、各時段幾位讀者。

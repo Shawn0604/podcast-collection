@@ -210,7 +210,7 @@ console.log('all wave tests passed');
 {
   const fmt = g.Utilities.formatDate, fetch0 = g.UrlFetchApp.fetch, calls = [];
   let nyHour = 6, nyDay = null;  // nyDay：紐約的日期（null＝和台北同一天）
-  g.Utilities.formatDate = (d, tz, f) => f === 'H' ? String(tz === 'America/New_York' ? nyHour : 3)
+  g.Utilities.formatDate = (d, tz, f) => f === 'H' ? String(tz === 'America/New_York' ? nyHour : tz === 'Asia/Taipei' ? 2 : 3)
     : (f === 'yyyy-MM-dd' && tz === 'America/New_York') ? (nyDay || fmt(d, 'Asia/Taipei', f)) : fmt(d, tz, f);
   g.UrlFetchApp.fetch = (u, o) => { calls.push([u, JSON.parse(o.payload)]); return { getResponseCode: () => 200, getContentText: () => '{}' }; };
   const shortCalls = () => calls.filter(c => c[1].wave === 'short-en');
@@ -228,9 +228,9 @@ console.log('all wave tests passed');
   console.log('all English short trigger tests passed');
 }
 
-// 中文短版與傍晚那支（2026-12-02 起；12-03 起一天 2+6，分一大早和晚上發）：CLIP_PLAN 每一支有自己的時段，
-// 網址上有那一段（日期[-b]-clips.json）才觸發，一小時只發一支，過了時段放棄；6、7 點發的是昨天傍晚那支（date＝昨天）。
-// 傍晚那支 18–20 點，網站有 /v/日期/b/（稿子推上來了）才觸發，觸發過就不再觸發
+// 中文短版與傍晚那支（2026-12-02 起；12-03 起一天 2+6，分一大早（3 點起）和下午 3 點起兩段發）：CLIP_PLAN 每一支有自己的時段，
+// 網址上有那一段（日期[-b]-clips.json）才觸發，一小時只發一支，過了時段放棄；3、4 點發的是昨天傍晚那支（date＝昨天）。
+// 傍晚那支 17–20 點，網站有 /v/日期/b/（稿子推上來了）才觸發，觸發過就不再觸發
 {
   const fmt = g.Utilities.formatDate, fetch0 = g.UrlFetchApp.fetch, calls = [];
   let tpHour = 5, page = 404;
@@ -250,36 +250,37 @@ console.log('all wave tests passed');
   const cl = () => calls.filter(c => c[1].wave === 'clip').map(c => c[1].n + (c[1].date === yd ? 'y' : ''));
   const sb = () => calls.filter(c => c[1].wave === 'short-b').length;
   const tick = h => { tpHour = h; api.waveTick(); };
-  tick(5);
-  assert.deepStrictEqual(cl(), [], 'nothing before 6 AM Taipei');
-  ready['yday-b'] = true; tick(6); tick(6);
-  assert.deepStrictEqual(cl(), ['5y'], '6 AM: yesterday evening video clip 5 (dated yesterday), once');
-  tick(7);
-  assert.deepStrictEqual(cl(), ['5y', '6y'], '7 AM: clip 6 of yesterday evening video');
+  const P = g.PropertiesService.getScriptProperties();
+  // 使用者 2026-12-03：一大早從台北 3 點開始、晚上從下午 3 點開始
+  tick(2);
+  assert.deepStrictEqual(cl(), [], 'nothing before 3 AM Taipei');
+  ready['yday-b'] = true; tick(3); tick(3);
+  assert.deepStrictEqual(cl(), ['5y'], '3 AM: yesterday evening video clip 5 (dated yesterday), once');
+  tick(4);
+  assert.deepStrictEqual(cl(), ['5y', '6y'], '4 AM: clip 6 of yesterday evening video');
   tick(9);
   assert.deepStrictEqual(cl(), ['5y', '6y'], 'morning video not built yet: wait');
-  ready.today = true; tick(10);
-  assert.deepStrictEqual(cl(), ['5y', '6y', '1'], 'clip 1 as soon as the morning video is up');
+  ready.today = true; tick(10); tick(12);
+  assert.deepStrictEqual(cl(), ['5y', '6y', '1'], 'clip 1 as soon as the morning video is up, nothing at noon');
   tick(15);
-  assert.deepStrictEqual(cl(), ['5y', '6y', '1'], 'nothing in the afternoon');
-  tick(18);
+  assert.deepStrictEqual(cl(), ['5y', '6y', '1', '2'], '3 PM: clip 2');
+  tick(16);
+  assert.deepStrictEqual(cl(), ['5y', '6y', '1', '2', '3'], '4 PM: clip 3');
+  tick(17);
   assert.strictEqual(sb(), 0, 'evening video waits until its landing page exists');
   assert.ok(calls.some(c => c[1].get && /\/v\/\d{4}-\d{2}-\d{2}\/b\/$/.test(c[0])), 'checks /v/date/b/');
-  page = 200; tick(19);
+  page = 200; ready['today-b'] = true; tick(18);
   assert.strictEqual(sb(), 1, 'evening video triggered once the script is up');
-  assert.deepStrictEqual(cl(), ['5y', '6y', '1', '2'], '19:00 clip 2');
-  tick(20);
-  assert.deepStrictEqual(cl(), ['5y', '6y', '1', '2'], 'evening clips not built yet: wait');
-  ready['today-b'] = true; tick(20);
+  assert.deepStrictEqual(cl(), ['5y', '6y', '1', '2', '3'], 'clip 4 waits 45 minutes after the evening video');
+  P.setProperty('wave_shortb_' + td, new Date(Date.now() - 3600e3).toISOString()); tick(19); tick(19);
   assert.strictEqual(sb(), 1, 'evening video only once');
-  assert.deepStrictEqual(cl(), ['5y', '6y', '1', '2', '4'], '20:00 clip 4 (evening video)');
-  tick(21); tick(22); tick(23);
-  assert.deepStrictEqual(cl(), ['5y', '6y', '1', '2', '4', '3'], '21:00 clip 3, nothing after 21');
+  assert.deepStrictEqual(cl(), ['5y', '6y', '1', '2', '3', '4'], 'clip 4 an hour after the evening video, once');
+  tick(21); tick(22);
+  assert.deepStrictEqual(cl().length, 6, 'nothing more in the evening');
   const ws = post({ api: 'waveStatus', key: 'k' });
   assert.ok(ws.clips.length === 6 && ws.clips.every(Boolean) && ws.shortB, 'waveStatus shows all six clip slots and the evening video');
   // 過了時段還沒做好：記成 missed，不再觸發
-  const P = g.PropertiesService.getScriptProperties();
-  P.deleteProperty('wave_clip5_' + td); ready['yday-b'] = false; tick(9); ready['yday-b'] = true; tick(10);
+  P.deleteProperty('wave_clip5_' + td); ready['yday-b'] = false; tick(6); ready['yday-b'] = true; tick(7);
   assert.strictEqual(P.getProperty('wave_clip5_' + td), 'missed', 'past its window → missed');
   assert.strictEqual(cl().filter(x => x === '5y').length, 1, 'a missed clip is not posted later');
   g.Utilities.formatDate = fmt; g.UrlFetchApp.fetch = fetch0;
@@ -292,7 +293,7 @@ console.log('all wave tests passed');
   const P = g.PropertiesService.getScriptProperties();
   Object.keys(P.getProperties()).filter(k => k.indexOf('wave_europe_') === 0).forEach(k => P.deleteProperty(k));
   let ldnHour = 7;
-  g.Utilities.formatDate = (d, tz, f) => f === 'H' ? String(tz === 'Europe/London' ? ldnHour : 3) : fmt(d, tz, f);
+  g.Utilities.formatDate = (d, tz, f) => f === 'H' ? String(tz === 'Europe/London' ? ldnHour : tz === 'Asia/Taipei' ? 2 : 3) : fmt(d, tz, f);
   g.UrlFetchApp.fetch = (u, o) => { calls.push([u, JSON.parse(o.payload)]); return { getResponseCode: () => 200, getContentText: () => '{}' }; };
   const eu = () => calls.filter(c => c[1].wave === 'europe');
   api.waveTick();

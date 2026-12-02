@@ -16,8 +16,8 @@ const SHORT = [['threads-video', 'Threads'], ['facebook-video', 'Facebook'], ['i
 const SHORT_EN = [['threads-video-en', 'Threads'], ['facebook-video-en', 'Facebook'], ['instagram-reels-en', 'IG Reels'], ['telegram-en-video', 'TG 英文']];
 const SHORT_EN_TZ = 'America/New_York', SHORT_EN_HOUR = 8;
 // 中文短版（使用者 2026-12-02：先專注短影音、提高曝光）：tool/explainer/clips.py 從每支主影片剪三支（12/3 起），
-// clips.yml 台北一大早 6、7 點（昨天傍晚那支的精華 5、6）、9 點起（早上那支的精華 1），晚上 19 點（精華 2）、20 點（傍晚那支的精華 4）、21 點（精華 3）（Apps Script waveTick 觸發；使用者：觀眾多是長輩，分一大早和晚上發）。
-// 傍晚那支的精華 5、6 隔天一大早才發，社群紀錄記在影片那一天
+// clips.yml 台北一大早 3、4 點（昨天傍晚那支的精華 5、6）、9 點起（早上那支的精華 1），下午 3 點起：15 點精華 2、16 點精華 3、傍晚那支完整版發出後一小時精華 4（Apps Script waveTick 觸發；使用者：觀眾多是長輩，分一大早（3 點起）和下午 3 點起兩段發）。
+// 傍晚那支的精華 5、6 隔天一大早（3、4 點）才發，社群紀錄記在影片那一天
 // 六支寫同一個 key（社群紀錄看最新一次，備註寫精華 n）
 const CLIPS = [['facebook-clip', 'Facebook'], ['instagram-clip', 'IG Reels'], ['youtube-clip', 'YouTube']];
 const CLIPS_FROM = '2026-12-03';
@@ -30,7 +30,7 @@ const YOUTUBE_FROM = '2026-12-02';
 const withYT = (list, key, date) => YOUTUBE_FROM && date >= YOUTUBE_FROM ? list.concat([[key, 'YouTube']]) : list;
 // short.yml 的執行標題：英文版有 /en（手動、定時）或結尾是 en（routine 的 commit「short 日期 en」）
 const isEnRun = x => /(\/en\b|\ben$)/m.test(String(x.title || ''));  // m：commit 訊息有好幾行時，看每一行的結尾
-// 傍晚那支中文（2026-12-03，使用者：一天 2+6）：issues/日期/b，routine 15:00 那次寫，台北 18 點發；不發 Telegram（訂閱的人一天只收一支）
+// 傍晚那支中文（2026-12-03，使用者：一天 2+6）：issues/日期/b，routine 15:00 那次寫，台北 17 點起發；不發 Telegram（訂閱的人一天只收一支）
 const SHORT_B = [['threads-video-b', 'Threads'], ['facebook-video-b', 'Facebook'], ['instagram-reels-b', 'IG Reels'], ['youtube-shorts-b', 'YouTube']];
 const SHORT_B_FROM = '2026-12-03';
 const isBRun = x => /(\/b\b|\bb$)/m.test(String(x.title || ''));  // short.yml 的執行標題：「short post issues/日期/b」或 commit「short 日期 b」
@@ -118,12 +118,12 @@ function dayItems(date, now, c) {
       jobFail: failed(zr), run: zr, why: failed(zr) ? '影片工作失敗' : '' }
       : { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: T(11, 30), na: true, short: '今天沒有排', why: '中文短影音今天沒有排', targets: [] },
     // 中文短版：主影片一個平台都還沒發出去時先等（短版是從主影片剪的，主影片的問題在上一列報，不重複報）
-    shortDay(date) ? { key: 'clips', node: '中文短版', label: date >= SHORT_B_FROM ? '中文短版（每天六支）' : '中文短版', group: 'social', kind: 'plat', date, start: T(date >= SHORT_B_FROM ? 9 : 12, date >= SHORT_B_FROM ? 0 : 30), deadline: T(date >= SHORT_B_FROM ? 22 : 23, 30), since: CLIPS_FROM,
-      waiting: !shortT.some(t => t.s === 'ok'), local: date >= SHORT_B_FROM ? '台北 9 點起、19、21 點（早上那支）、20 點與隔天 6、7 點（傍晚那支）' : '台北 12 點多起各發一支', targets: plat(CLIPS) }
-      : { key: 'clips', node: '中文短版', label: '中文短版', group: 'social', kind: 'plat', date, start: T(9, 0), deadline: T(22, 30), na: true, short: '今天沒有排', why: '中文短影音今天沒有排', targets: [] },
-    // 傍晚那支：稿子 15:00 那次寫，18 點發（Apps Script 等網站有落地頁才觸發，到 20 點為止）
-    { key: 'shortB', node: '傍晚短影音', label: '中文短影音（傍晚那支）', group: 'social', kind: 'plat', date, start: T(18, 0), deadline: T(21, 0), since: SHORT_B_FROM,
-      local: '台北 18 點發（15:00 那次寫稿）', targets: plat(SHORT_B), jobFail: failed(br), run: br, why: failed(br) ? '影片工作失敗' : '' },
+    shortDay(date) ? { key: 'clips', node: '中文短版', label: date >= SHORT_B_FROM ? '中文短版（每天六支）' : '中文短版', group: 'social', kind: 'plat', date, start: T(date >= SHORT_B_FROM ? 9 : 12, date >= SHORT_B_FROM ? 0 : 30), deadline: T(date >= SHORT_B_FROM ? 21 : 23, 30), since: CLIPS_FROM,
+      waiting: !shortT.some(t => t.s === 'ok'), local: date >= SHORT_B_FROM ? '台北 9、15、16 點（早上那支）、傍晚那支發出後一小時與隔天 3、4 點（傍晚那支）' : '台北 12 點多起各發一支', targets: plat(CLIPS) }
+      : { key: 'clips', node: '中文短版', label: '中文短版', group: 'social', kind: 'plat', date, start: T(9, 0), deadline: T(21, 30), na: true, short: '今天沒有排', why: '中文短影音今天沒有排', targets: [] },
+    // 傍晚那支：稿子 15:00 那次寫，17 點起發（Apps Script 等網站有落地頁才觸發，到 20 點為止）
+    { key: 'shortB', node: '傍晚短影音', label: '中文短影音（傍晚那支）', group: 'social', kind: 'plat', date, start: T(17, 0), deadline: T(21, 0), since: SHORT_B_FROM,
+      local: '台北 17 點起，稿子推上來就發（15:00 那次寫稿）', targets: plat(SHORT_B), jobFail: failed(br), run: br, why: failed(br) ? '影片工作失敗' : '' },
     { key: 'tgEn', node: 'TG 英文', label: 'Telegram 英文頻道（美洲版）', group: 'social', kind: 'plat', date, start: tzAt(date, 7, 0, NYC), deadline: tzAt(date, 10, 0, NYC), since: EN_REGIONAL_FROM,
       local: '紐約早上 7 點，寄給美洲讀者時一起貼', targets: plat(SOCIAL.filter(p => p[0] === 'telegram-en')) },
     { key: 'shortEn', node: '英文短影音', label: '英文短影音', group: 'social', kind: 'plat', date, start: tzAt(date, 8, 0, NYC), deadline: tzAt(date, 12, 0, NYC), since: '2026-11-23', targets: plat(withYT(SHORT_EN, 'youtube-shorts-en', date).filter(p => !enPaused(p[0], date))),

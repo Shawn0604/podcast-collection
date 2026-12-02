@@ -507,7 +507,7 @@ LINE 平台把官方帳號收到的事件 `POST` 到這裡。
 ### `/mail/wave`
 [functions/mail/wave.js](../functions/mail/wave.js)　**［線上驗證：沒 key 回 401、GET 回 200］**
 
-Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再觸發 `mail.yml`；紐約早上 8 點的 `short-en` 觸發 `short.yml` 發今天的英文短影音（`action=post`、`issue=issues/日期/en`、`scheduled=yes`）；台北 18 點的 `short-b` 觸發 `short.yml` 發傍晚那支中文短影音（`issue=issues/日期/b`）；`clip`（`n`＝1–6，1–3 早上那支、4–6 傍晚那支；一大早 6、7 點（昨天傍晚那支的精華 5、6）、9 點起（早上那支的精華 1），晚上 19 點（精華 2）、20 點（傍晚那支的精華 4）、21 點（精華 3），隔天一大早那兩支的 `date` 是昨天）觸發 `clips.yml` 發精華。
+Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再觸發 `mail.yml`；紐約早上 8 點的 `short-en` 觸發 `short.yml` 發今天的英文短影音（`action=post`、`issue=issues/日期/en`、`scheduled=yes`）；台北 17–20 點（稿子推上來後）的 `short-b` 觸發 `short.yml` 發傍晚那支中文短影音（`issue=issues/日期/b`）；`clip`（`n`＝1–6，1–3 早上那支、4–6 傍晚那支；一大早 3、4 點（昨天傍晚那支的精華 5、6）、9 點起（早上那支的精華 1），下午 3 點起：15 點精華 2、16 點精華 3、傍晚那支完整版發出後一小時精華 4，隔天 3、4 點那兩支的 `date` 是昨天）觸發 `clips.yml` 發精華。
 
 | 方法 | 內文 | 回應 |
 |---|---|---|

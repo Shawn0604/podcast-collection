@@ -12,9 +12,9 @@
 // - 帳號、權杖沿用每天圖片貼文的設定（tool/threads.js、tool/facebook.js、tool/instagram.js、TELEGRAM_*），不用另外設定。
 // - 短版（2026-12-02，使用者：先專注短影音、提高曝光）：`clip 1|2|3` 發當天中文影片的第 1／2／3 支短版（tool/explainer/clips.py 做的 日期-c1.mp4），
 //   只發 Facebook、Instagram、YouTube（Threads 影片觀看太低、Telegram 不打擾訂閱的人）。刊頭「早上五分鐘・精華 1｜12/2（三）」和主影片分開判斷貼過沒。
-//   .github/workflows/clips.yml 依 Apps Script waveTick 的時段發（台北一大早 6、7 點（昨天傍晚那支的精華 5、6）、9 點起（早上那支的精華 1），晚上 19 點（精華 2）、20 點（傍晚那支的精華 4）、21 點（精華 3））
+//   .github/workflows/clips.yml 依 Apps Script waveTick 的時段發（台北一大早 3、4 點（昨天傍晚那支的精華 5、6）、9 點起（早上那支的精華 1），下午 3 點起：15 點精華 2、16 點精華 3、傍晚那支完整版發出後一小時精華 4）
 // - 傍晚那支（2026-12-03，使用者：一天 2+6，「1+3 1+3」）：issues/日期/b/short.json（"slot": "b"），影片 日期-b.mp4、精華 日期-b-c1..3.mp4，
-//   台北 18 點由 Apps Script 觸發發到 Threads、Facebook、Instagram、YouTube（不發 Telegram：不打擾訂閱的人一天兩次）。
+//   台北 17 點起（稿子推上來後）由 Apps Script 觸發發到 Threads、Facebook、Instagram、YouTube（不發 Telegram：不打擾訂閱的人一天兩次）。
 //   刊頭「早上五分鐘｜短影音 2｜M/D（週）」和早上那支互不包含；精華編號接著排（精華 4–6），刊頭也不會和早上的精華混
 // 見 docs/shorts.md。用法：node tool/short_post.js issues/日期[/en|/b] [preview|check|clip 1..6]
 'use strict';
@@ -64,7 +64,7 @@ function clipHead(short, n) {
 // n＝當天的精華編號（早上那支 1–3、傍晚那支 4–6）；沒給就用 clip.n
 function clipCaption(short, clip, platform, n) {
   const tags = ['早上五分鐘'].concat(short.tags || []).map(t => '#' + String(t).replace(/^#/, '')).join(' ');
-  // 傍晚那支的精華 5、6 隔天一大早才發（2026-12-03）：那時要說「昨天傍晚」
+  // 傍晚那支的精華 5、6 隔天一大早（3、4 點）才發（2026-12-03）：那時要說「昨天傍晚」
   const day = short.date < new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) ? '昨天' : '今天';
   const where = platform === 'facebook' ? '完整解說在粉專' + day + (isB(short) ? '傍晚' : '早上') + '的影片' : '完整解說與免費訂閱：' + SITE;
   return [clip.title, day + '的主題：' + short.title, where, tags, DISCLAIMER.zh + '\n' + clipHead(short, n || clip.n)].join('\n\n');

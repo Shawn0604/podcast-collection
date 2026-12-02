@@ -24,19 +24,20 @@ const WAVE_FROM = { europe: 8, americas: 7 }; // 當地幾點開始寄（waveTic
 // 英文短影音的發文時段（紐約當地 8–11 點；觸發器每小時一次，通常 8 點多就發）。台北約 21:00，美國夏令時間 20:00
 const SHORT_EN_AT = { tz: 'America/New_York', from: 8, to: 11 };
 // 中文短版（2026-12-02）：台北這幾個時段各觸發一次 clips.yml。原本用 GitHub 排程，12/2 晚上 20:30 那次整個沒跑
-// 2026-12-03 起一天 2+6，分成「一大早」和「晚上」兩段發（使用者：觀眾多是長輩，「可以分為一大早跟晚上發」）：
-//   一大早：06 點、07 點發昨天傍晚那支剩下的精華 5、6 → 08 點多今天早上那支完整版（routine 寫好就發）→ 09 點起精華 1
-//   晚上：18 點傍晚那支完整版 → 19 點精華 2 → 20 點精華 4（傍晚那支）→ 21 點精華 3；長輩早睡，21 點後不發
+// 2026-12-03 起一天 2+6，分成「一大早」和「晚上」兩段發（使用者：觀眾多是長輩，「可以分為一大早跟晚上發」；
+// 同一天再改：「一大早應該要是臺灣時間 3 點開始，晚上的話就是臺灣時間下午 3 點開始」）：
+//   一大早：03 點、04 點發昨天傍晚那支剩下的精華 5、6 → 08 點多今天早上那支完整版（routine 寫好就發，沒辦法提前）→ 09 點起精華 1
+//   下午 3 點起：15 點精華 2 → 16 點精華 3 → 17 點起傍晚那支完整版（稿子推上來就發）→ 至少隔 45 分鐘後精華 4（傍晚那支）
 // 每一支有自己的時段（from–to），網址上有那支的短版（日期[-b]-clips.json 裡有這一段）才觸發；還沒有就下一小時再看，過了時段就放棄。
 // 一小時只觸發一支（同一個粉專不連發）。prev＝昨天那支（日期用昨天）。根據見 docs/shorts-v6.md〈一天兩支〉
 const SHORTS_URL = 'https://fiveminute-shorts.pages.dev';
 const CLIP_PLAN = [
-  { n: 5, from: 6, to: 8, prev: true }, { n: 6, from: 7, to: 8, prev: true }, { n: 1, from: 9, to: 12 },
-  { n: 2, from: 19, to: 20 }, { n: 4, from: 20, to: 21 }, { n: 3, from: 21, to: 21 },
+  { n: 5, from: 3, to: 5, prev: true }, { n: 6, from: 4, to: 6, prev: true }, { n: 1, from: 9, to: 12 },
+  { n: 2, from: 15, to: 16 }, { n: 3, from: 16, to: 18 }, { n: 4, from: 18, to: 21, afterB: true },  // afterB：傍晚那支完整版發出 45 分鐘後才發
 ];
-// 傍晚那支中文（issues/日期/b，2026-12-03）：台北 18 點發完整版（routine 15:00 那次寫）。網站上有落地頁 /v/日期/b/＝稿子推上來了才觸發，
+// 傍晚那支中文（issues/日期/b，2026-12-03）：台北 17 點起發完整版（routine 15:00 那次寫，17:30 前推上）。網站上有落地頁 /v/日期/b/＝稿子推上來了才觸發，
 // 還沒有就下一小時再看，到 20 點為止（short.yml 發文時會自己產生影片，推上來時影片沒做成也補得回來）
-const SHORT_B_AT = { from: 18, to: 20 }, SHORT_B_KEY = 'wave_shortb_';
+const SHORT_B_AT = { from: 17, to: 20 }, SHORT_B_KEY = 'wave_shortb_';
 const SHORT_EN_KEY = 'wave_shorten_'; // 指令碼屬性：今天（台北日期）觸發英文短影音的時間；waveTick 只留今天的
 const cleanTz = tz => /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(String(tz || '')) ? String(tz) : '';
 function waveOf(tz) {
@@ -1474,6 +1475,8 @@ function waveTick() {
     if (P.getProperty(kc) || ht < c.from) continue;
     if (ht > c.to) { P.setProperty(kc, 'missed'); continue; }
     const vd = c.prev ? yday : d;
+    const bAt = Date.parse(P.getProperty(SHORT_B_KEY + d) || '');
+    if (c.afterB && !(bAt && Date.now() - bAt >= 45 * 60e3)) { console.log('精華 ' + c.n + ' 等傍晚那支完整版先發'); continue; }
     if (!clipReady(vd, c.n)) { console.log('精華 ' + c.n + '（' + vd + '）還沒做好，下一小時再看'); continue; }
     const res = UrlFetchApp.fetch(PUBLIC_URL + '/mail/wave', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, wave: 'clip', n: c.n, date: vd }), muteHttpExceptions: true });
     if (res.getResponseCode() === 200) P.setProperty(kc, new Date().toISOString());
