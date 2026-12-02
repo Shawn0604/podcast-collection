@@ -7,7 +7,7 @@
 //   1. 自己修（已知、安全、重來也不會重複的）：每一項每天最多一次，先寫後台紀錄（auto-fix），寫不進去就不修
 //      - 寄信：過了期限還有讀者沒收到 → 觸發 mail.yml 補寄那個時段（send_mail.js 只寄今天還沒收到的人）
 //      - 社群圖文：Threads／Facebook／Instagram／TG 中文 失敗或過了期限沒有紀錄 → 重發那個平台（各工具會跳過今天已貼過的）
-//      - 中文短影音：影片工作失敗、一個平台都沒發出去 → 重跑失敗的工作
+//      - 中文短影音：影片工作失敗、一個平台都沒發出去 → 用最新的稿子重做並發文（short.yml action=post）
 //      - 網站部署失敗（多半是 Cloudflare 暫時故障）→ 從 main 重新部署（每天最多一次）
 //   2. 其他的、或自己修了 40 分鐘後還是不行 → 叫醒 Claude 的「值班助理」routine（routine/assistant-prompt.txt）查原因，
 //      Telegram 私訊使用者，附上對話連結（在 Claude App 打開就能和它討論）
@@ -80,7 +80,9 @@ function planFix(x, c, now, today) {
       acts: ps.map(k => ({ wf: REPOST[k][0], inputs: { ...REPOST[k][1], issue: 'issues/' + x.date } })) };
   }
   if (x.key === 'short' && x.jobFail && x.run && x.run.id && !(x.targets || []).some(t => t.s === 'ok')) {
-    return { label: '中文短影音的工作重跑一次', acts: [{ rerun: x.run.id }] };
+    // 用 main 上最新的稿子重新做一次並發文（不是重跑那一次：重跑會用當時的舊稿，稿子改短後還是失敗；2026-12-02）
+    if (running('short.yml')) return null;
+    return { label: '中文短影音用最新的稿子重做一次並發文（已貼過的平台會跳過）', acts: [{ wf: 'short.yml', inputs: { action: 'post', issue: 'issues/' + x.date } }] };
   }
   return null;
 }

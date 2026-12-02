@@ -123,12 +123,15 @@ assert.ok(r.out.escalated.includes('job:site.yml'));
 assert.ok(/Error: boom/.test(JSON.parse(posts(/anthropic/)[0].body.text).problems[0].log), 'log tail passed to Claude');
 console.log('5 ok: site redeploy once, then escalate with log');
 
-// 6. 中文短影音的工作失敗、一個平台都沒發 → 重跑失敗的工作
+// 6. 中文短影音的工作失敗、一個平台都沒發 → 用最新的稿子重做並發文（不重跑舊的那一次）
 reset(); ['threads-video', 'facebook-video', 'instagram-reels', 'telegram-zh-video'].forEach(k => delete social[k]);
 shortRuns = [{ id: 77, event: 'push', status: 'completed', conclusion: 'failure', created_at: new Date(at('08:35')).toISOString(), html_url: 'u', display_title: 'short 2026-11-27' }];
 r = await go({ ...base }, at('09:10'));
-assert.strictEqual(posts(/runs\/77\/rerun-failed-jobs/).length, 1, JSON.stringify(r.out));
-console.log('6 ok: short video rerun');
+assert.strictEqual(posts(/runs\/77\/rerun-failed-jobs/).length, 0, 'no rerun of the old commit');
+const sp = posts(/short\.yml\/dispatches/);
+assert.strictEqual(sp.length, 1, JSON.stringify(r.out));
+assert.deepStrictEqual(sp[0].body.inputs, { action: 'post', issue: 'issues/2026-11-27' });
+console.log('6 ok: short video rebuilt from latest script');
 
 // 7. 寄信 Action 還在跑：不補寄，等下一次
 reset(); W.asia = { active: 3, sent: 2, late: 0, unsent: [{ name: 'a', id: '1' }] }; mailRunning = true;

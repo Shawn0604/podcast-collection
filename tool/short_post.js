@@ -109,12 +109,22 @@ async function call(method, url, params, name) {
   return j;
 }
 
-// 影片網址讀得到才回傳；等不到丟錯
+// 影片網址讀得到才回傳；等不到丟錯。
+// 網址專案找不到檔案時也回 200、而且 _headers 讓 .mp4 一律標成 video/mp4（內容其實是首頁），
+// 所以讀開頭幾個 byte，確認是真的 MP4（第 4–8 byte 是 ftyp）
+async function isMp4(url) {
+  const r = await fetch(url);
+  if (!r.ok || !r.body) return false;
+  const reader = r.body.getReader();
+  let buf = Buffer.alloc(0);
+  while (buf.length < 12) { const { value, done } = await reader.read(); if (done) break; buf = Buffer.concat([buf, Buffer.from(value)]); }
+  reader.cancel().catch(() => {});
+  return buf.length >= 12 && buf.toString('latin1', 4, 8) === 'ftyp';
+}
 async function waitVideo(url, tries, gap) {
   for (let i = 0; i < tries; i++) {
     try {
-      const r = await fetch(url, { method: 'HEAD' });
-      if (r.ok && /video\/mp4/.test(r.headers.get('content-type') || '')) return url;
+      if (await isMp4(url)) return url;
     } catch (e) { /* 再等 */ }
     if (i < tries - 1) await sleep(gap);
   }
