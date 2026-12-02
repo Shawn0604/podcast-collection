@@ -78,7 +78,9 @@ assert.ok(!S.headOf(sb).includes(S.headOf(short)) && !S.headOf(short).includes(S
 assert.ok(S.videoOf(sb).endsWith('/2026-12-02-b.mp4') && S.vPath(sb) === '/v/2026-12-02/b/');
 assert.ok(S.commentOf(Object.assign({ landing: true }, sb)).includes('/v/2026-12-02/b/?src=facebook_comment'));
 const capB = S.clipCaption(sb, { n: 2, title: 'x' }, 'facebook', 5);
-assert.ok(capB.endsWith('早上五分鐘・精華 5｜12/2（三）') && capB.includes('今天傍晚的影片'), '傍晚那支的精華接著編號、指到傍晚的影片');
+assert.ok(capB.endsWith('早上五分鐘・精華 5｜12/2（三）') && capB.includes('昨天傍晚的影片') && capB.includes('昨天的主題'), '傍晚那支的精華接著編號；隔天一大早發時寫「昨天傍晚」');
+const todayTp = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+assert.ok(S.clipCaption(Object.assign({}, sb, { date: todayTp }), { n: 1, title: 'x' }, 'facebook', 4).includes('今天傍晚的影片'), '當天發寫「今天傍晚」');
 assert.deepStrictEqual(S.PLATFORMS.b, { threads: 'threads-video-b', facebook: 'facebook-video-b', instagram: 'instagram-reels-b', youtube: 'youtube-shorts-b' }, '傍晚那支不發 Telegram');
 for (const k of Object.values(S.PLATFORMS.b)) assert.ok(gs.includes("'" + k + "'"), 'Code.gs SOCIAL_PLATFORMS has ' + k);
 assert.deepStrictEqual([R.slotOf(S.captionOf(sb, 'facebook')), R.slotOf(S.captionOf(short, 'facebook')), R.clipOf(capB)], ['b', null, 5]);

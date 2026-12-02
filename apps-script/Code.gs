@@ -23,11 +23,17 @@ const WAVE_AT = { europe: 'Europe/London', americas: 'America/New_York' };
 const WAVE_FROM = { europe: 8, americas: 7 }; // 當地幾點開始寄（waveTick 每小時檢查，到 10 點都還沒寄就補）
 // 英文短影音的發文時段（紐約當地 8–11 點；觸發器每小時一次，通常 8 點多就發）。台北約 21:00，美國夏令時間 20:00
 const SHORT_EN_AT = { tz: 'America/New_York', from: 8, to: 11 };
-// 中文短版（2026-12-02）：台北這幾個整點各觸發一次 clips.yml。原本用 GitHub 排程，12/2 晚上 20:30 那次整個沒跑
-// 2026-12-03 起一天 2+6（使用者：「1+3 1+3」）：12、15、19 點是早上那支的精華 1–3，20、21、22 點是傍晚那支的精華 4–6。
-// 時段研究（台灣：午休 12–13、下午茶 15、下班 18–19、晚上 20–23 是滑短影音最多的時候；FB 研究 12–20 點、YouTube Shorts 傍晚到晚上），見 docs/shorts-v6.md〈一天兩支〉。
-// 某一小時沒跑到，下一小時補（一小時只發一支，同一個粉專不連發），23 點後就不補了
-const CLIP_AT = [12, 15, 19, 20, 21, 22];
+// 中文短版（2026-12-02）：台北這幾個時段各觸發一次 clips.yml。原本用 GitHub 排程，12/2 晚上 20:30 那次整個沒跑
+// 2026-12-03 起一天 2+6，分成「一大早」和「晚上」兩段發（使用者：觀眾多是長輩，「可以分為一大早跟晚上發」）：
+//   一大早：06 點、07 點發昨天傍晚那支剩下的精華 5、6 → 08 點多今天早上那支完整版（routine 寫好就發）→ 09 點起精華 1
+//   晚上：18 點傍晚那支完整版 → 19 點精華 2 → 20 點精華 4（傍晚那支）→ 21 點精華 3；長輩早睡，21 點後不發
+// 每一支有自己的時段（from–to），網址上有那支的短版（日期[-b]-clips.json 裡有這一段）才觸發；還沒有就下一小時再看，過了時段就放棄。
+// 一小時只觸發一支（同一個粉專不連發）。prev＝昨天那支（日期用昨天）。根據見 docs/shorts-v6.md〈一天兩支〉
+const SHORTS_URL = 'https://fiveminute-shorts.pages.dev';
+const CLIP_PLAN = [
+  { n: 5, from: 6, to: 8, prev: true }, { n: 6, from: 7, to: 8, prev: true }, { n: 1, from: 9, to: 12 },
+  { n: 2, from: 19, to: 20 }, { n: 4, from: 20, to: 21 }, { n: 3, from: 21, to: 21 },
+];
 // 傍晚那支中文（issues/日期/b，2026-12-03）：台北 18 點發完整版（routine 15:00 那次寫）。網站上有落地頁 /v/日期/b/＝稿子推上來了才觸發，
 // 還沒有就下一小時再看，到 20 點為止（short.yml 發文時會自己產生影片，推上來時影片沒做成也補得回來）
 const SHORT_B_AT = { from: 18, to: 20 }, SHORT_B_KEY = 'wave_shortb_';
@@ -1461,13 +1467,25 @@ function waveTick() {
       else console.error('觸發傍晚那支失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
     }
   }
-  // 中文短版：時段到了、還沒發的最早那一支，一小時只觸發一支（沒有短版 clips.yml 自己跳過；已貼過的平台 short_post.js 會跳過）
-  const due = CLIP_AT.map((h, i) => i + 1).find(n => ht >= CLIP_AT[n - 1] && ht <= 23 && !P.getProperty('wave_clip' + n + '_' + d));
-  if (due) {
-    const res = UrlFetchApp.fetch(PUBLIC_URL + '/mail/wave', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, wave: 'clip', n: due, date: d }), muteHttpExceptions: true });
-    if (res.getResponseCode() === 200) P.setProperty('wave_clip' + due + '_' + d, new Date().toISOString());
-    else console.error('觸發中文短版 ' + due + ' 失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
+  // 中文短版：照 CLIP_PLAN 的順序，時段內、網址上已經有那一段的就觸發，一小時只觸發一支（已貼過的平台 short_post.js 會跳過）
+  const yday = Utilities.formatDate(new Date(Date.now() - 864e5), TZ, 'yyyy-MM-dd');
+  for (const c of CLIP_PLAN) {
+    const kc = 'wave_clip' + c.n + '_' + d;  // 記在今天：今天哪一個時段發過了（prev 那兩支是昨天的影片）
+    if (P.getProperty(kc) || ht < c.from) continue;
+    if (ht > c.to) { P.setProperty(kc, 'missed'); continue; }
+    const vd = c.prev ? yday : d;
+    if (!clipReady(vd, c.n)) { console.log('精華 ' + c.n + '（' + vd + '）還沒做好，下一小時再看'); continue; }
+    const res = UrlFetchApp.fetch(PUBLIC_URL + '/mail/wave', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, wave: 'clip', n: c.n, date: vd }), muteHttpExceptions: true });
+    if (res.getResponseCode() === 200) P.setProperty(kc, new Date().toISOString());
+    else console.error('觸發中文短版 ' + c.n + ' 失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
+    break;
   }
+}
+// 網址上有沒有這一段精華：日期-clips.json（1–3）或 日期-b-clips.json（4–6）裡有第 n 段
+function clipReady(date, n) {
+  const r = UrlFetchApp.fetch(SHORTS_URL + '/' + date + (n > 3 ? '-b' : '') + '-clips.json', { method: 'get', muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) return false;
+  try { return (JSON.parse(r.getContentText()).clips || []).some(x => x.n === (n > 3 ? n - 3 : n)); } catch (e) { return false; }
 }
 // 後台／檢查用：觸發器在不在、今天各波觸發了沒、各時段有幾位讀者
 function waveStatus() {
@@ -1475,7 +1493,7 @@ function waveStatus() {
   rows().filter(r => r.status === 'active').forEach(r => { const w = waveOfRow(r); count[w] = (count[w] || 0) + 1; });
   return { ok: true, trigger: ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'waveTick'),
     today: d, europe: P.getProperty('wave_europe_' + d) || '', americas: P.getProperty('wave_americas_' + d) || '', shortEn: P.getProperty(SHORT_EN_KEY + d) || '',
-    shortB: P.getProperty(SHORT_B_KEY + d) || '', clips: CLIP_AT.map((h, i) => P.getProperty('wave_clip' + (i + 1) + '_' + d) || ''), readers: count };
+    shortB: P.getProperty(SHORT_B_KEY + d) || '', clips: [1, 2, 3, 4, 5, 6].map(n => P.getProperty('wave_clip' + n + '_' + d) || ''), readers: count };
 }
 
 // ===== 每天寄信（手動備案；平常由 GitHub Actions 寄） =====
