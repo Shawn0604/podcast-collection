@@ -1,0 +1,193 @@
+{
+ "date": "2026-12-02",
+ "lang": "en",
+ "style": "v4",
+ "topic": "One investor, *60 years*",
+ "title": "Warren Buffett died at 96, and $1,000 in Berkshire in 1965 grew to about $48 million",
+ "caption": "Warren Buffett died Tuesday at 96. Berkshire Hathaway said he passed away peacefully (InvestmentNews, Dec 1).\n\nFrom 1965 to 2025, Berkshire's share value grew about 19.7% a year. The S&P 500 returned about 10.5% with dividends (IBTimes, Dec 2). By our math, $1,000 became about $48 million in Berkshire, versus about $400,000 in the index.\n\nGreg Abel has run Berkshire since January. He wrote that history will record Buffett as the greatest investor of all time (IBTimes, Dec 2).\n\nShould Abel stick with Buffett's playbook, or try something new?",
+ "tags": [
+  "WarrenBuffett",
+  "Berkshire",
+  "Investing"
+ ],
+ "derived": [
+  {
+   "value": "19.7%",
+   "how": "IBTimes Dec 2: Berkshire per-share market value compounded about 19.7% a year, 1965 to 2025"
+  },
+  {
+   "value": "10.5%",
+   "how": "IBTimes Dec 2: S&P 500 annualised total return about 10.5%, 1965 to 2025"
+  },
+  {
+   "value": "19.7",
+   "how": "Bar length for 19.7% above"
+  },
+  {
+   "value": "10.5",
+   "how": "Bar length for 10.5% above"
+  },
+  {
+   "value": "$48 million",
+   "how": "Our math: 1,000 x 1.197^60 = about 48.5 million dollars"
+  },
+  {
+   "value": "$400,000",
+   "how": "Our math: 1,000 x 1.105^60 = about 400,000 dollars"
+  },
+  {
+   "value": "$1,000",
+   "how": "Example starting amount for the calculation above"
+  },
+  {
+   "value": "1965",
+   "how": "Start year of the IBTimes comparison"
+  },
+  {
+   "value": "2025",
+   "how": "End year of the IBTimes comparison"
+  },
+  {
+   "value": "60",
+   "how": "Years from 1965 to 2025"
+  },
+  {
+   "value": "48 million",
+   "how": "Same as $48 million above, spoken form"
+  },
+  {
+   "value": "400,000",
+   "how": "Same as $400,000 above, spoken form"
+  },
+  {
+   "value": "1.197",
+   "how": "19.7% annual growth written as a multiplier"
+  },
+  {
+   "value": "1.105",
+   "how": "10.5% annual return written as a multiplier"
+  },
+  {
+   "value": "1",
+   "how": "Date Dec 1 (Tuesday) when Buffett died"
+  }
+ ],
+ "scenes": [
+  {
+   "type": "hook",
+   "kicker": "TUE DEC 1 · BERKSHIRE",
+   "title": "The Oracle of Omaha\nhas *died*",
+   "chips": [
+    {
+     "label": "AGE",
+     "text": "96",
+     "sub": "died Tuesday",
+     "tone": "down",
+     "at": 1
+    }
+   ],
+   "lines": [
+    "Warren Buffett, the most famous investor in America, died Tuesday.",
+    "Berkshire Hathaway said he passed away peacefully at 96."
+   ],
+   "source": "Source: InvestmentNews (Dec 1)"
+  },
+  {
+   "type": "bignumber",
+   "kicker": "1965 TO 2025 · PER YEAR",
+   "title": "Sixty years of compounding",
+   "teaser": "How fast did\nBerkshire grow?",
+   "value": "19.7",
+   "unit": "%",
+   "note": "a year, on average",
+   "bars": [
+    {
+     "label": "Berkshire",
+     "value": 19.7,
+     "text": "19.7%",
+     "hl": true
+    },
+    {
+     "label": "S&P 500",
+     "value": 10.5,
+     "text": "10.5%"
+    }
+   ],
+   "at": 1,
+   "lines": [
+    "From 1965 to 2025, Berkshire's share value grew about 19.7% a year.",
+    "The S&P 500, with dividends, returned about 10.5%."
+   ],
+   "source": "Source: IBTimes (Dec 2)"
+  },
+  {
+   "type": "cards",
+   "kicker": "OUR MATH · $1,000 IN 1965",
+   "title": "What a gap that makes",
+   "cards": [
+    {
+     "tag": "BERKSHIRE · BY 2025",
+     "title": "About $48 million",
+     "sub": "1,000 x 1.197 to the 60th power",
+     "at": 1
+    },
+    {
+     "tag": "S&P 500 · BY 2025",
+     "title": "About $400,000",
+     "sub": "1,000 x 1.105 to the 60th power",
+     "at": 2
+    }
+   ],
+   "lines": [
+    "Say you put a thousand dollars into each back in 1965.",
+    "By our math, Berkshire turns it into about 48 million dollars.",
+    "The index fund? About 400,000."
+   ],
+   "source": "Source: our calculation from IBTimes figures (Dec 2)"
+  },
+  {
+   "type": "quote",
+   "kicker": "GREG ABEL · BERKSHIRE CEO",
+   "title": "His successor's tribute",
+   "hl": "History will record Warren as the greatest investor of all time",
+   "note": "Abel has been CEO since January",
+   "at": 1,
+   "lines": [
+    "Greg Abel has run Berkshire since January.",
+    "He wrote that history will call Buffett the greatest investor of all time."
+   ],
+   "source": "Source: Berkshire Hathaway statement, via InvestmentNews (Dec 1)"
+  },
+  {
+   "type": "say",
+   "kicker": "OUR VIEW",
+   "at": 1,
+   "points": [
+    {
+     "label": "CEO",
+     "text": "Greg Abel"
+    },
+    {
+     "label": "WATCH",
+     "text": "His next move"
+    }
+   ],
+   "title": "The handoff\nis already done",
+   "sub": "Watch whether Abel invests the Buffett way",
+   "lines": [
+    "If you ask me, the big change already happened when Abel took over.",
+    "Now the question is whether he keeps investing the Buffett way."
+   ],
+   "source": "\"The handoff is done\" is our view, not investment advice"
+  },
+  {
+   "type": "question",
+   "kicker": "YOUR CALL",
+   "question": "Buffett's playbook,\nor *something new*?",
+   "lines": [
+    "Should Abel stick with Buffett's playbook, or try something new?",
+    "The free signup link is below. See you tomorrow."
+   ]
+  }
+ ]
+}
