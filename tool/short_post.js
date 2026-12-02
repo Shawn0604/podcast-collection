@@ -1,5 +1,5 @@
 // 每日短影音發文：把 short.yml 做好、放上 https://fiveminute-shorts.pages.dev/日期.mp4 的影片，
-// 貼到 Threads、Facebook 粉專、Instagram Reels、Telegram 中文頻道。和每天的圖片貼文分開，是當天的第二則貼文。
+// 貼到 Threads、Facebook 粉專、Instagram Reels、Telegram 中文頻道、YouTube Shorts（2026-12-02 起，設定好 YOUTUBE_* 才發，見 docs/youtube.md）。和每天的圖片貼文分開，是當天的第二則貼文。
 // 英文版（issues/日期/en/short.json，"lang": "en"）：影片是 日期-en.mp4，貼到同一組 Threads、Facebook、Instagram 帳號（使用者 2026-11-23：同帳號），
 //   Telegram 貼英文頻道（TELEGRAM_CHANNEL）。貼文開頭「FiveMinute Daily | Short | Nov 23 (Mon)」，和中文版分開判斷有沒有貼過。
 //   發文時間由 Apps Script waveTick 控制（紐約早上 8 點，見 docs/shorts.md），不是稿子推上來就發。
@@ -17,6 +17,7 @@ const path = require('path');
 const th = require('./threads');
 const fb = require('./facebook');
 const ig = require('./instagram');
+const yt = require('./youtube');
 const { logSocial, socialPosted } = require('./social_log');
 
 const SITE = 'https://fiveminute.today';
@@ -30,8 +31,8 @@ const MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 const DOW_EN = 'Sun Mon Tue Wed Thu Fri Sat'.split(' ');
 // 後台社群紀錄的 platform 名稱（Apps Script SOCIAL_PLATFORMS 要收得下，tool/test_code_gs.js 會比對）
 const PLATFORMS = {
-  zh: { threads: 'threads-video', facebook: 'facebook-video', instagram: 'instagram-reels', telegram: 'telegram-zh-video' },
-  en: { threads: 'threads-video-en', facebook: 'facebook-video-en', instagram: 'instagram-reels-en', telegram: 'telegram-en-video' },
+  zh: { threads: 'threads-video', facebook: 'facebook-video', instagram: 'instagram-reels', telegram: 'telegram-zh-video', youtube: 'youtube-shorts' },
+  en: { threads: 'threads-video-en', facebook: 'facebook-video-en', instagram: 'instagram-reels-en', telegram: 'telegram-en-video', youtube: 'youtube-shorts-en' },
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const isEn = short => short.lang === 'en';
@@ -50,7 +51,7 @@ const videoOf = short => BASE + '/' + short.date + (isEn(short) ? '-en' : '') + 
 // 貼文說明文字（使用者 2026-11-27，學「晶思 Chip Think」）：標題 → 一篇小短文（short.json 的 caption，最後問觀眾一句）→ 標籤 → 免責聲明＋刊頭。
 // - Facebook 不放連結：訂閱連結只放在粉專自己的留言（facebookComment）
 // - Threads 沒有自動留言，最後一段放落地頁連結；Threads 上限 500 字，放不下先拿掉標籤，再只留短文最後一段（問句）
-// - Instagram 說明文字的網址不能點，照舊寫網站網址（使用者 2026-11-16）
+// - Instagram 說明文字的網址不能點，照舊寫網站網址（使用者 2026-11-16）；YouTube Shorts 說明的網址也不能點，寫法同 Instagram
 // - 刊頭「早上五分鐘｜短影音｜M/D（週）」放最後一行，判斷貼過沒用「包含」刊頭（舊貼文刊頭在第一行，一樣認得）
 // 稿子沒有 caption（舊稿子）就用下面 legacyCaption 的舊格式
 const DISCLAIMER = { zh: '資訊整理，不構成投資建議', en: 'For information only, not investment advice.' };
@@ -63,7 +64,7 @@ function captionOf(short, platform) {
   const tail = DISCLAIMER[en ? 'en' : 'zh'] + '\n' + headOf(short);
   let body = String(short.caption).trim();
   const extra = platform === 'threads' ? (en ? 'Get one story like this free every morning: ' : '免費訂閱，每天早上陪你看懂一件事：') + go
-    : platform === 'instagram' ? (en ? 'Free daily brief: ' + SITE + '/en' : '完整內容與免費訂閱：' + SITE) : '';
+    : platform === 'instagram' || platform === 'youtube' ? (en ? 'Free daily brief: ' + SITE + '/en' : '完整內容與免費訂閱：' + SITE) : '';
   const build = withTags => [short.title, body, extra, withTags ? tags : '', tail].filter(Boolean).join('\n\n');
   if (platform !== 'threads' || build(true).length <= THREADS_MAX) return build(true);
   if (build(false).length <= THREADS_MAX) return build(false);
@@ -80,10 +81,10 @@ function legacyCaption(short, platform) {
   const go = short.landing === false ? linkOf(short, platform + '_short') : landingOf(short, platform + '_short');
   if (platform === 'facebook') return head.trim(); // Facebook 不放連結，連結在留言
   if (isEn(short)) {
-    if (platform === 'instagram') return head + 'Full issue and free subscription: ' + SITE + '/en\n\n' + TAGS_EN;
+    if (platform === 'instagram' || platform === 'youtube') return head + 'Full issue and free subscription: ' + SITE + '/en\n\n' + TAGS_EN;
     return head + (short.landing === false ? 'Full issue: ' : 'Get one story like this free every morning: ') + go;
   }
-  if (platform === 'instagram') return head + '完整內容與免費訂閱：' + SITE + '\n\n' + TAGS;
+  if (platform === 'instagram' || platform === 'youtube') return head + '完整內容與免費訂閱：' + SITE + '\n\n' + TAGS;
   return head + (short.landing === false ? '當天完整內容：' : '用 LINE 或 Email 免費訂閱，每天早上陪你看懂一件事：') + go;
 }
 // Facebook 影片下面由粉專自己留言放訂閱連結（Reels 全螢幕播放時說明文字會收起來，留言區比較容易看到）
@@ -192,6 +193,18 @@ async function instagramReel(short, url, acct) {
   return 'posted';
 }
 
+// YouTube 要上傳檔案本身（不收網址）：從影片網址下載再上傳。說明文字有刊頭，用最近上傳的說明判斷今天貼過沒
+async function youtubeShort(short, url, auth) {
+  const tok = await yt.accessToken(auth);
+  if ((await yt.recentDescriptions(tok, 15)).some(d => posted(d, short))) return 'skipped';
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('下載影片失敗 ' + r.status);
+  const video = Buffer.from(await r.arrayBuffer());
+  const id = await yt.upload(tok, video, { title: short.title, description: captionOf(short, 'youtube'), tags: short.tags || [], lang: isEn(short) ? 'en' : 'zh-TW' });
+  console.log('YouTube 影片：https://youtube.com/shorts/' + id);
+  return 'posted';
+}
+
 async function telegramVideo(short, url, token, chat) {
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const res = await fetch('https://api.telegram.org/bot' + token + '/sendVideo', {
@@ -258,6 +271,15 @@ async function check(short, env) {
     try { await call('DELETE', GRAPH + '/' + v.id, { access_token: page.token }, 'Facebook'); ok('Facebook 檢查用影片已刪除'); }
     catch (e) { console.log('注意：Facebook 檢查用影片沒刪掉（不公開，不影響）：' + e.message.slice(0, 120)); }
   } catch (e) { no('Facebook：' + e.message.slice(0, 200)); }
+  // YouTube：權杖換得到、找得到頻道、讀得到最近上傳（不上傳；沒設定就略過，不算沒過）
+  const ytAuth = yt.loadAuth(env);
+  if (!ytAuth) console.log('YouTube 還沒設定（docs/youtube.md），略過');
+  else try {
+    const tok = await yt.accessToken(ytAuth);
+    const c = await yt.channel(tok);
+    await yt.recentDescriptions(tok, 5);
+    ok('YouTube 授權有效，頻道：' + c.title);
+  } catch (e) { no('YouTube：' + e.message.slice(0, 200)); }
   if (!env.TELEGRAM_BOT_TOKEN || !tgChat) no('Telegram ' + tgName + '沒有設定');
   else try {
     const tg = async (m, q) => { const r = await fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/' + m + '?' + new URLSearchParams(q)); const j = await r.json(); if (!j.ok) throw new Error(m + ' ' + j.description); return j.result; };
@@ -274,7 +296,7 @@ async function main() {
   if (!dir) throw new Error('用法：node tool/short_post.js issues/日期 [preview|check]');
   const short = JSON.parse(fs.readFileSync(path.join(dir, 'short.json'), 'utf8'));
   if (cmd === 'preview') {
-    for (const p of ['threads', 'facebook', 'instagram']) console.log('--- ' + p + ' ---\n' + captionOf(short, p) + '\n');
+    for (const p of ['threads', 'facebook', 'instagram', 'youtube']) console.log('--- ' + p + ' ---\n' + captionOf(short, p) + '\n');
     console.log('--- facebook 留言 ---\n' + commentOf(short) + '\n');
     console.log('影片網址：' + videoOf(short));
     return;
@@ -301,6 +323,8 @@ async function main() {
   if (acct) jobs.push([P.instagram, () => instagramReel(short, url, acct)]); else console.log('沒有設定 Instagram，不貼');
   if (env.TELEGRAM_BOT_TOKEN && tgChat) jobs.push([P.telegram, async () => (await socialPosted(short.date, P.telegram)) ? 'skipped' : telegramVideo(short, url, env.TELEGRAM_BOT_TOKEN, tgChat)]);
   else console.log('沒有設定 Telegram ' + (isEn(short) ? '英文' : '中文') + '頻道，不貼');
+  const ytAuth = yt.loadAuth(env);
+  if (ytAuth) jobs.push([P.youtube, () => youtubeShort(short, url, ytAuth)]); else console.log('沒有設定 YouTube，不貼');
   const failed = [];
   for (const [name, fn] of jobs) {
     let r;

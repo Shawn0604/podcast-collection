@@ -313,7 +313,7 @@ curl -sL -H 'Content-Type: text/plain' -d "{\"key\":\"$SEND_API_KEY\",\"api\":\"
 | 參數 | 格式 | 說明 |
 |---|---|---|
 | `date` | 日期 | 哪一期；權杖更新是那天的日期 |
-| `platform` | 字串 | `telegram-zh`、`telegram-en`、`threads`、`facebook`、`instagram`、`threads-token`；短影音 `threads-video`、`facebook-video`、`instagram-reels`、`telegram-zh-video`；英文短影音 `threads-video-en`、`facebook-video-en`、`instagram-reels-en`、`telegram-en-video`（2026-11-23 才加進允許清單，之前短影音的紀錄都被擋下） |
+| `platform` | 字串 | `telegram-zh`、`telegram-en`、`threads`、`facebook`、`instagram`、`threads-token`；短影音 `threads-video`、`facebook-video`、`instagram-reels`、`telegram-zh-video`；英文短影音 `threads-video-en`、`facebook-video-en`、`instagram-reels-en`、`telegram-en-video`；YouTube `youtube-shorts`、`youtube-shorts-en`（2026-12-02）（2026-11-23 才加進允許清單，之前短影音的紀錄都被擋下） |
 | `status` | 字串 | `posted`（這次貼出）、`skipped`（之前已貼過）、`text`（圖片失敗改發純文字）、`failed`（沒貼出） |
 | `note` | 字串 | 失敗原因或備註，最多 500 字 |
 | `source` | 字串 | 哪個 Action 寫的（`mail`、`threads`、`telegram`、`facebook`） |

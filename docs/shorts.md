@@ -4,7 +4,8 @@
 
 - 自動判斷看的是整次 push（可能有好幾個 commit），不是只看最後一個 commit
 - 和每天的圖片貼文（[mail.yml](../.github/workflows/mail.yml)）**分開**，是當天的第二則貼文。影片沒做成，圖片貼文照常
-- YouTube Shorts、TikTok 沒有自動發：用 API 上傳的影片要先通過平台審核才能公開（YouTube 未審核的專案上傳一律鎖成私人）
+- YouTube Shorts（2026-12-02）：YouTube 11/02 取消「未審核的程式上傳一律私人」，不用審核就能自動發；設定好 `YOUTUBE_*` 才發，見 [youtube.md](youtube.md)
+- TikTok 沒有自動發：未審核的程式只能發成僅自己可見
 - 狀態：2026-11-19 工具與 short.yml 上線；2026-11-21 GitHub 上用範例試做通過（Leda、50.8 秒、中文字型正常），同一天 routine 加上第 6.6 節，每天自動發（週日也做，從本週重點挑；使用者 2026-11-21）
 - 樣板與決策過程：`handoff/短影音樣板_2026-11-19/樣板說明.md`（不在這個 repo）
 - 英文版（2026-11-23；2026-11-25 起故事從英文美洲版挑）：英文影片，貼到**同一組** Threads、Facebook、Instagram 帳號和 Telegram 英文頻道，紐約早上 8 點發。見下面「英文版」
@@ -17,7 +18,7 @@ routine 第 6.6 節 → issues/DATE/short.json（稿子＋每一場畫面的資�
        ├ check_short.js 再檢查一次
        ├ short_video.py：Gemini 語音（每場整段念）→ Chrome 截圖每一句的畫面 → FFmpeg 交叉淡入合成 MP4＋SRT
        ├ 放上 Cloudflare Pages 專案 fiveminute-shorts：https://fiveminute-shorts.pages.dev/DATE.mp4（只放當天的影片，中英文各一支）
-       └ short_post.js：Threads、Facebook、Instagram Reels、Telegram 中文頻道
+       └ short_post.js：Threads、Facebook、Instagram Reels、Telegram 中文頻道、YouTube Shorts（youtube.md）
 ```
 
 | 檔案 | 做什麼 |
@@ -191,7 +192,7 @@ v1 太生硬（像一串新聞標題），v2 太像 AI（「不是 X 而是 Y」
 - **落地頁**（使用者 2026-11-27：FB 觀看多，但看完影片到訂閱要點好幾步）：Threads 的說明文字和 Facebook 的留言連到 `/v/DATE/`（英文 `/en/v/DATE/`），[tool/short_pages.js](../tool/short_pages.js) 部署網站時用 short.json 做：標題同影片、旁白整理成文字、出處，和首頁同一個訂閱框放在標題下面；noindex。short.json 推上來就會部署（site.yml），發文前最多等 5 分鐘，還沒上線就改連當期網頁
 - 片尾：畫面「訂閱連結在貼文下方」，旁白「想每天收到，連結在貼文下方，明天見。」（成長計畫的寫稿實驗 G-2026-11-28-6 進行中時，單數日改用「連結在下方，加 LINE 每天早上收到，明天見。」，check_short 兩句都接受）（英文「The free signup link is below. See you tomorrow.」）
 - 連結的來源標記：`?src=threads_short`、`facebook_comment`、`telegram_short`（`facebook_short` 是 11/27 上午到晚上說明文字還放連結時的標記；[growth.md](growth.md)）
-- 每個平台失敗會重試一次；結果寫進後台社群紀錄（platform：`threads-video`、`facebook-video`、`instagram-reels`、`telegram-zh-video`）。有平台失敗就讓 Action 失敗，GitHub 會寄通知
+- 每個平台失敗會重試一次；結果寫進後台社群紀錄（platform：`threads-video`、`facebook-video`、`instagram-reels`、`telegram-zh-video`、`youtube-shorts`）。有平台失敗就讓 Action 失敗，GitHub 會寄通知
 - 影片規格照 Instagram Reels：H.264、AAC 48kHz 128kbps、faststart、1080×1920、30fps
 
 ## 英文版（2026-11-23）
@@ -208,7 +209,7 @@ Apps Script waveTick（每小時）→ 紐約當地 8–11 點、紐約和台北
 - **旁白**：Kokoro（[kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) 0.6.1，模型 Apache 2.0，可商用），聲音 `af_heart`（美式女聲，使用者 2026-11-23 選的）。在 Actions 上跑，不花 Gemini 額度；模型檔約 340MB，第一次下載後放在 Actions 快取（`~/.cache/kokoro`）。short.json 可用 `voice` 換聲音（`af_bella`、`am_michael`、`bf_emma`…）
 - **時間**：紐約早上 8 點（台北約 21:00，美國夏令時間 20:00），改 `apps-script/Code.gs` 的 `SHORT_EN_AT`。今天沒有英文稿，定時那次就跳過（不算失敗）。**只在紐約和台北是同一天時觸發**（2026-11-27 修）：冬令時間紐約上午 11 點已經是台北隔天 00 點，以前那次會去發台北隔天還沒寫的稿子（跳過），又把隔天的「已觸發」紀錄用掉，隔天紐約 8 點就不發了，11/24、11/25 因此漏發。紀錄是指令碼屬性 `wave_shorten_日期`（台北日期，2026-11-27 前叫 `wave_short-en_日期`）
 - **貼文**：開頭「FiveMinute Daily | Short | Nov 23 (Mon)」，和中文版分開判斷有沒有貼過。連結到 `/en/issues/DATE/`，來源標記 `?src=threads_short_en`、`facebook_short_en`、`telegram_short_en`
-- **後台紀錄**：platform `threads-video-en`、`facebook-video-en`、`instagram-reels-en`、`telegram-en-video`（名稱在 `tool/short_post.js` 的 `PLATFORMS`，`tool/test_code_gs.js` 會確認 Apps Script 收得下）。後台「今天」有一列「英文短影音」，「每一期」表多四欄
+- **後台紀錄**：platform `threads-video-en`、`facebook-video-en`、`instagram-reels-en`、`telegram-en-video`、`youtube-shorts-en`（名稱在 `tool/short_post.js` 的 `PLATFORMS`，`tool/test_code_gs.js` 會確認 Apps Script 收得下）。後台「今天」有一列「英文短影音」，「每一期」表多四欄
 - **畫面**：同樣七種版型，字型換成 Bricolage Grotesque，品牌名 FiveMinute Daily，片尾網址 fiveminute.today/en。字幕照英文斷行，數字一樣用強調色
 - **範例**：[routine/short-example-en.json](../routine/short-example-en.json)（11/23 那期，47 秒，使用者 2026-11-23 核可）。手動試做：Actions → short，issue 填 `example-en`（只產生影片、不發文）
 
