@@ -1,11 +1,11 @@
 {
- "built_at": "2026-12-02T10:26:30.941Z",
+ "built_at": "2026-12-02T13:13:49.802Z",
  "note": "24 小時／3 天觀看是在前後兩次快照之間內插；null＝還沒有足夠的快照",
  "coverage": {
-  "posts": 159,
+  "posts": 163,
   "with_24h": 45,
   "with_72h": 47,
-  "videos": 69,
+  "videos": 72,
   "videos_with_short": 69,
   "videos_labeled": 52,
   "baseline_from": "2026-12-02",
@@ -36,6 +36,19 @@
   {
    "platform": "telegram-zh",
    "lang": "zh",
+   "feature": "clip",
+   "values": {
+    "main": {
+     "n": 3,
+     "median_24h": 1,
+     "n_pct": 0,
+     "median_pct": null
+    }
+   }
+  },
+  {
+   "platform": "telegram-zh",
+   "lang": "zh",
    "feature": "question",
    "values": {
     "false": {
@@ -88,6 +101,19 @@
   {
    "platform": "threads",
    "lang": "zh",
+   "feature": "clip",
+   "values": {
+    "main": {
+     "n": 3,
+     "median_24h": 31,
+     "n_pct": 0,
+     "median_pct": null
+    }
+   }
+  },
+  {
+   "platform": "threads",
+   "lang": "zh",
    "feature": "question",
    "values": {
     "false": {
@@ -140,6 +166,19 @@
   {
    "platform": "facebook",
    "lang": "zh",
+   "feature": "clip",
+   "values": {
+    "main": {
+     "n": 3,
+     "median_24h": 24,
+     "n_pct": 0,
+     "median_pct": null
+    }
+   }
+  },
+  {
+   "platform": "facebook",
+   "lang": "zh",
    "feature": "question",
    "values": {
     "false": {
@@ -192,6 +231,19 @@
   {
    "platform": "instagram",
    "lang": "zh",
+   "feature": "clip",
+   "values": {
+    "main": {
+     "n": 3,
+     "median_24h": 7,
+     "n_pct": 0,
+     "median_pct": null
+    }
+   }
+  },
+  {
+   "platform": "instagram",
+   "lang": "zh",
    "feature": "question",
    "values": {
     "false": {
@@ -244,6 +296,19 @@
   {
    "platform": "telegram-en",
    "lang": "en",
+   "feature": "clip",
+   "values": {
+    "main": {
+     "n": 4,
+     "median_24h": 2,
+     "n_pct": 0,
+     "median_pct": null
+    }
+   }
+  },
+  {
+   "platform": "telegram-en",
+   "lang": "en",
    "feature": "question",
    "values": {
     "false": {
@@ -286,6 +351,19 @@
    "feature": "all",
    "values": {
     "all": {
+     "n": 4,
+     "median_24h": 5,
+     "n_pct": 0,
+     "median_pct": null
+    }
+   }
+  },
+  {
+   "platform": "threads",
+   "lang": "en",
+   "feature": "clip",
+   "values": {
+    "main": {
      "n": 4,
      "median_24h": 5,
      "n_pct": 0,
@@ -338,6 +416,19 @@
    "feature": "all",
    "values": {
     "all": {
+     "n": 4,
+     "median_24h": 203,
+     "n_pct": 0,
+     "median_pct": null
+    }
+   }
+  },
+  {
+   "platform": "facebook",
+   "lang": "en",
+   "feature": "clip",
+   "values": {
+    "main": {
      "n": 4,
      "median_24h": 203,
      "n_pct": 0,
@@ -390,6 +481,19 @@
    "feature": "all",
    "values": {
     "all": {
+     "n": 4,
+     "median_24h": 26,
+     "n_pct": 0,
+     "median_pct": null
+    }
+   }
+  },
+  {
+   "platform": "instagram",
+   "lang": "en",
+   "feature": "clip",
+   "values": {
+    "main": {
      "n": 4,
      "median_24h": 26,
      "n_pct": 0,
@@ -1188,7 +1292,8 @@
     "scenes": 7,
     "narration": 308,
     "style": "v6",
-    "hook": "南韓昨天公布"
+    "hook": "南韓昨天公布",
+    "opening": "cover"
    },
    "labels": null
   },
@@ -1215,7 +1320,8 @@
     "scenes": 7,
     "narration": 308,
     "style": "v6",
-    "hook": "南韓昨天公布"
+    "hook": "南韓昨天公布",
+    "opening": "cover"
    },
    "labels": null
   },
@@ -1257,7 +1363,8 @@
     "scenes": 7,
     "narration": 308,
     "style": "v6",
-    "hook": "南韓昨天公布"
+    "hook": "南韓昨天公布",
+    "opening": "cover"
    },
    "labels": null
   },
@@ -1299,7 +1406,8 @@
     "scenes": 7,
     "narration": 308,
     "style": "v6",
-    "hook": "南韓昨天公布"
+    "hook": "南韓昨天公布",
+    "opening": "cover"
    },
    "labels": null
   },
@@ -1341,9 +1449,82 @@
     "scenes": 7,
     "narration": 308,
     "style": "v6",
-    "hook": "南韓昨天公布"
+    "hook": "南韓昨天公布",
+    "opening": "cover"
    },
    "labels": null
+  },
+  {
+   "platform": "telegram-en",
+   "date": "2026-12-02",
+   "lang": "en",
+   "type": "post",
+   "title": "Warren Buffett dies at 96",
+   "url": "https://t.me/fiveminute_daily/48",
+   "weekday": 3,
+   "hour": 20,
+   "age_h": 1,
+   "views_now": 2,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-02",
+   "lang": "zh",
+   "type": "video",
+   "title": "南韓昨天公布，11 月出口 1,216 億美元",
+   "url": "https://www.facebook.com/reel/1152630634394839/",
+   "weekday": 3,
+   "hour": 19,
+   "age_h": 2,
+   "views_now": 220,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 8.4,
+    "len_s": 13.7,
+    "pct": 61,
+    "h": 2
+   },
+   "clip": 1
+  },
+  {
+   "platform": "instagram",
+   "date": "2026-12-02",
+   "lang": "zh",
+   "type": "video",
+   "title": "南韓昨天公布，11 月出口 1,216 億美元",
+   "url": "https://www.instagram.com/reel/DgcbQ38hkNb/",
+   "weekday": 3,
+   "hour": 19,
+   "age_h": 1.9,
+   "views_now": 111,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 6.1,
+    "skip3": 18,
+    "h": 1.9
+   },
+   "clip": 1
+  },
+  {
+   "platform": "youtube",
+   "date": "2026-12-02",
+   "lang": "zh",
+   "type": "video",
+   "title": "南韓昨天公布，11 月出口 1,216 億美元",
+   "url": "https://www.youtube.com/shorts/dbyJ9RIyUbY",
+   "weekday": 3,
+   "hour": 19,
+   "age_h": 1.9,
+   "views_now": 0,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "clip": 1
   },
   {
    "platform": "telegram-zh",
@@ -1383,7 +1564,8 @@
     "scenes": 6,
     "narration": 199,
     "style": "v4",
-    "hook": "有台積電股票的人，週一應該鬆了口氣。"
+    "hook": "有台積電股票的人，週一應該鬆了口氣。",
+    "opening": ""
    },
    "labels": null
   },
@@ -1410,7 +1592,8 @@
     "scenes": 6,
     "narration": 199,
     "style": "v4",
-    "hook": "有台積電股票的人，週一應該鬆了口氣。"
+    "hook": "有台積電股票的人，週一應該鬆了口氣。",
+    "opening": ""
    },
    "labels": null
   },
@@ -1452,7 +1635,8 @@
     "scenes": 6,
     "narration": 199,
     "style": "v4",
-    "hook": "有台積電股票的人，週一應該鬆了口氣。"
+    "hook": "有台積電股票的人，週一應該鬆了口氣。",
+    "opening": ""
    },
    "labels": null
   },
@@ -1494,7 +1678,8 @@
     "scenes": 6,
     "narration": 199,
     "style": "v4",
-    "hook": "有台積電股票的人，週一應該鬆了口氣。"
+    "hook": "有台積電股票的人，週一應該鬆了口氣。",
+    "opening": ""
    },
    "labels": null
   },
@@ -1551,7 +1736,8 @@
     "scenes": 6,
     "narration": 119,
     "style": "v4",
-    "hook": "Got an S&P 500 fund in your retirement account? November was a wild ride."
+    "hook": "Got an S&P 500 fund in your retirement account? November was a wild ride.",
+    "opening": ""
    },
    "labels": null
   },
@@ -1578,7 +1764,8 @@
     "scenes": 6,
     "narration": 119,
     "style": "v4",
-    "hook": "Got an S&P 500 fund in your retirement account? November was a wild ride."
+    "hook": "Got an S&P 500 fund in your retirement account? November was a wild ride.",
+    "opening": ""
    },
    "labels": null
   },
@@ -1605,7 +1792,8 @@
     "scenes": 6,
     "narration": 119,
     "style": "v4",
-    "hook": "Got an S&P 500 fund in your retirement account? November was a wild ride."
+    "hook": "Got an S&P 500 fund in your retirement account? November was a wild ride.",
+    "opening": ""
    },
    "labels": null
   },
@@ -1632,7 +1820,8 @@
     "scenes": 6,
     "narration": 119,
     "style": "v4",
-    "hook": "Got an S&P 500 fund in your retirement account? November was a wild ride."
+    "hook": "Got an S&P 500 fund in your retirement account? November was a wild ride.",
+    "opening": ""
    },
    "labels": null
   },
@@ -1689,7 +1878,8 @@
     "scenes": 6,
     "narration": 110,
     "style": "v4",
-    "hook": "Own Nvidia, or a fund full of chip stocks? This week could get bumpy."
+    "hook": "Own Nvidia, or a fund full of chip stocks? This week could get bumpy.",
+    "opening": ""
    },
    "labels": null
   },
@@ -1716,7 +1906,8 @@
     "scenes": 6,
     "narration": 110,
     "style": "v4",
-    "hook": "Own Nvidia, or a fund full of chip stocks? This week could get bumpy."
+    "hook": "Own Nvidia, or a fund full of chip stocks? This week could get bumpy.",
+    "opening": ""
    },
    "labels": null
   },
@@ -1773,7 +1964,8 @@
     "scenes": 6,
     "narration": 110,
     "style": "v4",
-    "hook": "Own Nvidia, or a fund full of chip stocks? This week could get bumpy."
+    "hook": "Own Nvidia, or a fund full of chip stocks? This week could get bumpy.",
+    "opening": ""
    },
    "labels": null
   },
@@ -1815,7 +2007,8 @@
     "scenes": 6,
     "narration": 110,
     "style": "v4",
-    "hook": "Own Nvidia, or a fund full of chip stocks? This week could get bumpy."
+    "hook": "Own Nvidia, or a fund full of chip stocks? This week could get bumpy.",
+    "opening": ""
    },
    "labels": null
   },
@@ -1872,7 +2065,8 @@
     "scenes": 6,
     "narration": 185,
     "style": "v4",
-    "hook": "手上有台股的人，這禮拜應該很累。"
+    "hook": "手上有台股的人，這禮拜應該很累。",
+    "opening": ""
    },
    "labels": {
     "title_type": "具名陳述",
@@ -1905,7 +2099,8 @@
     "scenes": 6,
     "narration": 185,
     "style": "v4",
-    "hook": "手上有台股的人，這禮拜應該很累。"
+    "hook": "手上有台股的人，這禮拜應該很累。",
+    "opening": ""
    },
    "labels": {
     "title_type": "具名陳述",
@@ -1953,7 +2148,8 @@
     "scenes": 6,
     "narration": 185,
     "style": "v4",
-    "hook": "手上有台股的人，這禮拜應該很累。"
+    "hook": "手上有台股的人，這禮拜應該很累。",
+    "opening": ""
    },
    "labels": {
     "title_type": "具名陳述",
@@ -2001,7 +2197,8 @@
     "scenes": 6,
     "narration": 185,
     "style": "v4",
-    "hook": "手上有台股的人，這禮拜應該很累。"
+    "hook": "手上有台股的人，這禮拜應該很累。",
+    "opening": ""
    },
    "labels": {
     "title_type": "具名陳述",
@@ -2064,7 +2261,8 @@
     "scenes": 6,
     "narration": 106,
     "style": "v4",
-    "hook": "Buy things made in Japan, Korea or Taiwan? Your prices could change next year."
+    "hook": "Buy things made in Japan, Korea or Taiwan? Your prices could change next year.",
+    "opening": ""
    },
    "labels": {
     "title_type": "數字對比",
@@ -2097,7 +2295,8 @@
     "scenes": 6,
     "narration": 106,
     "style": "v4",
-    "hook": "Buy things made in Japan, Korea or Taiwan? Your prices could change next year."
+    "hook": "Buy things made in Japan, Korea or Taiwan? Your prices could change next year.",
+    "opening": ""
    },
    "labels": {
     "title_type": "數字對比",
@@ -2130,7 +2329,8 @@
     "scenes": 6,
     "narration": 106,
     "style": "v4",
-    "hook": "Buy things made in Japan, Korea or Taiwan? Your prices could change next year."
+    "hook": "Buy things made in Japan, Korea or Taiwan? Your prices could change next year.",
+    "opening": ""
    },
    "labels": {
     "title_type": "數字對比",
@@ -2163,7 +2363,8 @@
     "scenes": 6,
     "narration": 106,
     "style": "v4",
-    "hook": "Buy things made in Japan, Korea or Taiwan? Your prices could change next year."
+    "hook": "Buy things made in Japan, Korea or Taiwan? Your prices could change next year.",
+    "opening": ""
    },
    "labels": {
     "title_type": "數字對比",
@@ -2211,7 +2412,8 @@
     "scenes": 6,
     "narration": 212,
     "style": "v4",
-    "hook": "手上有美國科技股的人，這禮拜應該很累。"
+    "hook": "手上有美國科技股的人，這禮拜應該很累。",
+    "opening": ""
    },
    "labels": {
     "title_type": "數字對比",
@@ -2244,7 +2446,8 @@
     "scenes": 6,
     "narration": 212,
     "style": "v4",
-    "hook": "手上有美國科技股的人，這禮拜應該很累。"
+    "hook": "手上有美國科技股的人，這禮拜應該很累。",
+    "opening": ""
    },
    "labels": {
     "title_type": "數字對比",
@@ -2292,7 +2495,8 @@
     "scenes": 6,
     "narration": 212,
     "style": "v4",
-    "hook": "手上有美國科技股的人，這禮拜應該很累。"
+    "hook": "手上有美國科技股的人，這禮拜應該很累。",
+    "opening": ""
    },
    "labels": {
     "title_type": "數字對比",
@@ -2340,7 +2544,8 @@
     "scenes": 6,
     "narration": 212,
     "style": "v4",
-    "hook": "手上有美國科技股的人，這禮拜應該很累。"
+    "hook": "手上有美國科技股的人，這禮拜應該很累。",
+    "opening": ""
    },
    "labels": {
     "title_type": "數字對比",
@@ -2403,7 +2608,8 @@
     "scenes": 6,
     "narration": 124,
     "style": "v4",
-    "hook": "The US economy just got a better grade, and the president called the old one fake."
+    "hook": "The US economy just got a better grade, and the president called the old one fake.",
+    "opening": ""
    },
    "labels": {
     "title_type": "具名陳述",
@@ -2436,7 +2642,8 @@
     "scenes": 6,
     "narration": 124,
     "style": "v4",
-    "hook": "The US economy just got a better grade, and the president called the old one fake."
+    "hook": "The US economy just got a better grade, and the president called the old one fake.",
+    "opening": ""
    },
    "labels": {
     "title_type": "具名陳述",
@@ -2469,7 +2676,8 @@
     "scenes": 6,
     "narration": 124,
     "style": "v4",
-    "hook": "The US economy just got a better grade, and the president called the old one fake."
+    "hook": "The US economy just got a better grade, and the president called the old one fake.",
+    "opening": ""
    },
    "labels": {
     "title_type": "具名陳述",
@@ -2502,7 +2710,8 @@
     "scenes": 6,
     "narration": 124,
     "style": "v4",
-    "hook": "The US economy just got a better grade, and the president called the old one fake."
+    "hook": "The US economy just got a better grade, and the president called the old one fake.",
+    "opening": ""
    },
    "labels": {
     "title_type": "具名陳述",
@@ -2550,7 +2759,8 @@
     "scenes": 6,
     "narration": 197,
     "style": "",
-    "hook": "手上有台股的人，這禮拜應該像坐了一趟雲霄飛車。"
+    "hook": "手上有台股的人，這禮拜應該像坐了一趟雲霄飛車。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -2598,7 +2808,8 @@
     "scenes": 6,
     "narration": 111,
     "style": "v4",
-    "hook": "Filling up your tank this weekend? Oil just had its best week in a while."
+    "hook": "Filling up your tank this weekend? Oil just had its best week in a while.",
+    "opening": ""
    },
    "labels": {
     "title_type": "數字對比",
@@ -2631,7 +2842,8 @@
     "scenes": 6,
     "narration": 111,
     "style": "v4",
-    "hook": "Filling up your tank this weekend? Oil just had its best week in a while."
+    "hook": "Filling up your tank this weekend? Oil just had its best week in a while.",
+    "opening": ""
    },
    "labels": {
     "title_type": "數字對比",
@@ -2664,7 +2876,8 @@
     "scenes": 6,
     "narration": 197,
     "style": "",
-    "hook": "手上有台股的人，這禮拜應該像坐了一趟雲霄飛車。"
+    "hook": "手上有台股的人，這禮拜應該像坐了一趟雲霄飛車。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -2712,7 +2925,8 @@
     "scenes": 6,
     "narration": 111,
     "style": "v4",
-    "hook": "Filling up your tank this weekend? Oil just had its best week in a while."
+    "hook": "Filling up your tank this weekend? Oil just had its best week in a while.",
+    "opening": ""
    },
    "labels": {
     "title_type": "數字對比",
@@ -2745,7 +2959,8 @@
     "scenes": 6,
     "narration": 197,
     "style": "",
-    "hook": "手上有台股的人，這禮拜應該像坐了一趟雲霄飛車。"
+    "hook": "手上有台股的人，這禮拜應該像坐了一趟雲霄飛車。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -2793,7 +3008,8 @@
     "scenes": 6,
     "narration": 111,
     "style": "v4",
-    "hook": "Filling up your tank this weekend? Oil just had its best week in a while."
+    "hook": "Filling up your tank this weekend? Oil just had its best week in a while.",
+    "opening": ""
    },
    "labels": {
     "title_type": "數字對比",
@@ -2826,7 +3042,8 @@
     "scenes": 6,
     "narration": 197,
     "style": "",
-    "hook": "手上有台股的人，這禮拜應該像坐了一趟雲霄飛車。"
+    "hook": "手上有台股的人，這禮拜應該像坐了一趟雲霄飛車。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -2889,7 +3106,8 @@
     "scenes": 7,
     "narration": 225,
     "style": "",
-    "hook": "週二還在開心，週三就傻眼了。"
+    "hook": "週二還在開心，週三就傻眼了。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -2937,7 +3155,8 @@
     "scenes": 6,
     "narration": 103,
     "style": "",
-    "hook": "Happy Thanksgiving. Got a mortgage, or send money back to Taiwan?"
+    "hook": "Happy Thanksgiving. Got a mortgage, or send money back to Taiwan?",
+    "opening": ""
    },
    "labels": {
     "title_type": "其他",
@@ -2970,7 +3189,8 @@
     "scenes": 6,
     "narration": 103,
     "style": "",
-    "hook": "Happy Thanksgiving. Got a mortgage, or send money back to Taiwan?"
+    "hook": "Happy Thanksgiving. Got a mortgage, or send money back to Taiwan?",
+    "opening": ""
    },
    "labels": {
     "title_type": "其他",
@@ -3003,7 +3223,8 @@
     "scenes": 7,
     "narration": 225,
     "style": "",
-    "hook": "週二還在開心，週三就傻眼了。"
+    "hook": "週二還在開心，週三就傻眼了。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -3051,7 +3272,8 @@
     "scenes": 6,
     "narration": 103,
     "style": "",
-    "hook": "Happy Thanksgiving. Got a mortgage, or send money back to Taiwan?"
+    "hook": "Happy Thanksgiving. Got a mortgage, or send money back to Taiwan?",
+    "opening": ""
    },
    "labels": {
     "title_type": "其他",
@@ -3084,7 +3306,8 @@
     "scenes": 7,
     "narration": 225,
     "style": "",
-    "hook": "週二還在開心，週三就傻眼了。"
+    "hook": "週二還在開心，週三就傻眼了。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -3132,7 +3355,8 @@
     "scenes": 6,
     "narration": 103,
     "style": "",
-    "hook": "Happy Thanksgiving. Got a mortgage, or send money back to Taiwan?"
+    "hook": "Happy Thanksgiving. Got a mortgage, or send money back to Taiwan?",
+    "opening": ""
    },
    "labels": {
     "title_type": "其他",
@@ -3165,7 +3389,8 @@
     "scenes": 7,
     "narration": 225,
     "style": "",
-    "hook": "週二還在開心，週三就傻眼了。"
+    "hook": "週二還在開心，週三就傻眼了。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -3228,7 +3453,8 @@
     "scenes": 7,
     "narration": 224,
     "style": "",
-    "hook": "上週被台股嚇壞的人，昨天應該笑出來了。"
+    "hook": "上週被台股嚇壞的人，昨天應該笑出來了。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -3276,7 +3502,8 @@
     "scenes": 7,
     "narration": 224,
     "style": "",
-    "hook": "上週被台股嚇壞的人，昨天應該笑出來了。"
+    "hook": "上週被台股嚇壞的人，昨天應該笑出來了。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -3324,7 +3551,8 @@
     "scenes": 7,
     "narration": 224,
     "style": "",
-    "hook": "上週被台股嚇壞的人，昨天應該笑出來了。"
+    "hook": "上週被台股嚇壞的人，昨天應該笑出來了。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -3372,7 +3600,8 @@
     "scenes": 7,
     "narration": 224,
     "style": "",
-    "hook": "上週被台股嚇壞的人，昨天應該笑出來了。"
+    "hook": "上週被台股嚇壞的人，昨天應該笑出來了。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -3435,7 +3664,8 @@
     "scenes": 7,
     "narration": 218,
     "style": "",
-    "hook": "被 AI 股嚇到的人，昨晚鬆了口氣。"
+    "hook": "被 AI 股嚇到的人，昨晚鬆了口氣。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -3483,7 +3713,8 @@
     "scenes": 7,
     "narration": 218,
     "style": "",
-    "hook": "被 AI 股嚇到的人，昨晚鬆了口氣。"
+    "hook": "被 AI 股嚇到的人，昨晚鬆了口氣。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -3531,7 +3762,8 @@
     "scenes": 7,
     "narration": 218,
     "style": "",
-    "hook": "被 AI 股嚇到的人，昨晚鬆了口氣。"
+    "hook": "被 AI 股嚇到的人，昨晚鬆了口氣。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -3579,7 +3811,8 @@
     "scenes": 7,
     "narration": 218,
     "style": "",
-    "hook": "被 AI 股嚇到的人，昨晚鬆了口氣。"
+    "hook": "被 AI 股嚇到的人，昨晚鬆了口氣。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -3642,7 +3875,8 @@
     "scenes": 6,
     "narration": 215,
     "style": "",
-    "hook": "有房貸或常匯錢回台灣的人，這週三留意一下。"
+    "hook": "有房貸或常匯錢回台灣的人，這週三留意一下。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -3690,7 +3924,8 @@
     "scenes": 6,
     "narration": 122,
     "style": "",
-    "hook": "Got a mortgage, or send money back to Taiwan? Keep an eye on Wednesday."
+    "hook": "Got a mortgage, or send money back to Taiwan? Keep an eye on Wednesday.",
+    "opening": ""
    },
    "labels": {
     "title_type": "其他",
@@ -3723,7 +3958,8 @@
     "scenes": 6,
     "narration": 122,
     "style": "",
-    "hook": "Got a mortgage, or send money back to Taiwan? Keep an eye on Wednesday."
+    "hook": "Got a mortgage, or send money back to Taiwan? Keep an eye on Wednesday.",
+    "opening": ""
    },
    "labels": {
     "title_type": "其他",
@@ -3756,7 +3992,8 @@
     "scenes": 6,
     "narration": 215,
     "style": "",
-    "hook": "有房貸或常匯錢回台灣的人，這週三留意一下。"
+    "hook": "有房貸或常匯錢回台灣的人，這週三留意一下。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -3804,7 +4041,8 @@
     "scenes": 6,
     "narration": 122,
     "style": "",
-    "hook": "Got a mortgage, or send money back to Taiwan? Keep an eye on Wednesday."
+    "hook": "Got a mortgage, or send money back to Taiwan? Keep an eye on Wednesday.",
+    "opening": ""
    },
    "labels": {
     "title_type": "其他",
@@ -3837,7 +4075,8 @@
     "scenes": 6,
     "narration": 215,
     "style": "",
-    "hook": "有房貸或常匯錢回台灣的人，這週三留意一下。"
+    "hook": "有房貸或常匯錢回台灣的人，這週三留意一下。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -3885,7 +4124,8 @@
     "scenes": 6,
     "narration": 122,
     "style": "",
-    "hook": "Got a mortgage, or send money back to Taiwan? Keep an eye on Wednesday."
+    "hook": "Got a mortgage, or send money back to Taiwan? Keep an eye on Wednesday.",
+    "opening": ""
    },
    "labels": {
     "title_type": "其他",
@@ -3918,7 +4158,8 @@
     "scenes": 6,
     "narration": 215,
     "style": "",
-    "hook": "有房貸或常匯錢回台灣的人，這週三留意一下。"
+    "hook": "有房貸或常匯錢回台灣的人，這週三留意一下。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -3966,7 +4207,8 @@
     "scenes": 7,
     "narration": 217,
     "style": "",
-    "hook": "手上有台積電或 0050 的人，這週很難受。"
+    "hook": "手上有台積電或 0050 的人，這週很難受。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -4029,7 +4271,8 @@
     "scenes": 7,
     "narration": 217,
     "style": "",
-    "hook": "手上有台積電或 0050 的人，這週很難受。"
+    "hook": "手上有台積電或 0050 的人，這週很難受。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -4077,7 +4320,8 @@
     "scenes": 7,
     "narration": 217,
     "style": "",
-    "hook": "手上有台積電或 0050 的人，這週很難受。"
+    "hook": "手上有台積電或 0050 的人，這週很難受。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
@@ -4125,7 +4369,8 @@
     "scenes": 7,
     "narration": 217,
     "style": "",
-    "hook": "手上有台積電或 0050 的人，這週很難受。"
+    "hook": "手上有台積電或 0050 的人，這週很難受。",
+    "opening": ""
    },
    "labels": {
     "title_type": "問句",
