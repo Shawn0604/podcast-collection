@@ -9,7 +9,7 @@ const os = require('os');
 const { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const py = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
-const runPy = code => execFileSync(py, ['-c', code], { cwd: ROOT, encoding: 'utf8', env: Object.assign({}, process.env, { PYTHONIOENCODING: 'utf-8' }) }).trim();
+const runPy = code => execFileSync(py, ['-c', code], { cwd: ROOT, encoding: 'utf8', env: Object.assign({}, process.env, { PYTHONIOENCODING: 'utf-8', FFMPEG_OPTIONAL: '1' }) }).trim();
 
 // 1. clips.pick：不挑最後一場（問題）、不挑接續詞開頭、兩段不相鄰、旁白太短太長不挑；short.json 有 clips 就照它
 const picked = JSON.parse(runPy(`

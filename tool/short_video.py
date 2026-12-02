@@ -51,6 +51,8 @@ def find_ffmpeg():
         import imageio_ffmpeg
         return imageio_ffmpeg.get_ffmpeg_exe()
     except ImportError:
+        if os.environ.get('FFMPEG_OPTIONAL'):  # tool/test_clips.js：只算挑段、開頭規則，不做影片
+            return 'ffmpeg'
         raise SystemExit('找不到 ffmpeg')
 
 
