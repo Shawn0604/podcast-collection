@@ -1,0 +1,31 @@
+{
+ "date": "2026-12-02",
+ "subject": "📬 Dec 2 | Eurozone inflation cools to 3.7%",
+ "headline": "Eurozone inflation cooled to 3.7% in November, but a December ECB hike is still expected",
+ "takeaways": [
+  "Eurozone inflation cooled to 3.7% in November. An ECB hike on Dec 17 is still expected.",
+  "A Bank of England deputy says a December hike is in play, not assured. UK loan costs hang on it.",
+  "The EU is pushing back on a US bill aimed at ASML's China sales. Chip stocks could feel it."
+ ],
+ "takeaway_events": [
+  "Eurozone November inflation",
+  "BoE Breeden December hike",
+  "EU vs MATCH Act"
+ ],
+ "items": 5,
+ "dropped": [
+  {
+   "title": "European stocks rose 0.8% on Dec 1",
+   "why": "Just a market move; the inflation story already explains it"
+  },
+  {
+   "title": "Lagarde reportedly to head the WEF",
+   "why": "Only seen in a market wrap citing Bloomberg; no original opened"
+  },
+  {
+   "title": "Euro at a 20-month low",
+   "why": "Couldn't open the source page"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used DATA_OFFLINE markets_table.js --en. Core inflation differed between sources (2.1% Reuters vs 2.4% Anadolu), so no core figure is quoted. Tanker mine claim is from Iran's Revolutionary Guards via state media, attributed as such. Huang item reused from today's Asia edition. No relevant English podcast in media.json (fetched 2026-12-01)."
+}
