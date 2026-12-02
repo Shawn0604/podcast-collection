@@ -18,8 +18,14 @@ global.fetch = async (url, opt) => {
     const b = new URLSearchParams(String(opt.body));
     return b.get('refresh_token') === 'good' ? reply(200, { access_token: 'AT' }) : reply(400, { error: 'invalid_grant', error_description: 'Token has been expired or revoked.' });
   }
-  if (u.pathname === '/youtube/v3/channels') return reply(200, { items: [{ id: 'UC1', snippet: { title: '早上五分鐘' }, contentDetails: { relatedPlaylists: { uploads: 'UU1' } } }] });
-  if (u.pathname === '/youtube/v3/playlistItems') return reply(200, { items: [{ snippet: { description: 'x\n早上五分鐘｜短影音｜12/1（二）' } }] });
+  if (u.pathname === '/youtube/v3/channels') return reply(200, { items: [{ id: 'UC1', snippet: { title: '早上五分鐘' }, contentDetails: { relatedPlaylists: { uploads: 'UU1' } }, statistics: { subscriberCount: '12', hiddenSubscriberCount: false } }] });
+  if (u.pathname === '/youtube/v3/playlistItems') return reply(200, { items: [
+    { snippet: { title: '新的', description: 'x\n早上五分鐘｜短影音｜12/1（二）', publishedAt: '2026-12-02T08:40:00Z' }, contentDetails: { videoId: 'V1', videoPublishedAt: '2026-12-02T08:40:00Z' } },
+    { snippet: { title: '很舊的', description: '', publishedAt: '2026-10-01T00:00:00Z' }, contentDetails: { videoId: 'V0', videoPublishedAt: '2026-10-01T00:00:00Z' } }] });
+  if (u.pathname === '/youtube/v3/videos') return reply(200, { items: u.searchParams.get('id').split(',').map(id => ({ id, statistics: { viewCount: '345', likeCount: '7', commentCount: '2' } })) });
+  if (u.pathname === '/youtube/v3/commentThreads') return reply(200, { items: [
+    { snippet: { topLevelComment: { snippet: { textDisplay: '會破千億', publishedAt: '2026-12-02T10:00:00Z', authorChannelId: { value: 'UCviewer' } } } } },
+    { snippet: { topLevelComment: { snippet: { textDisplay: '頻道自己的留言', publishedAt: '2026-12-02T10:01:00Z', authorChannelId: { value: 'UC1' } } } } }] });
   if (u.pathname === '/upload/youtube/v3/videos') return reply(200, {}, { location: 'https://upload.example/session1' });
   if (u.host === 'upload.example') return reply(200, { id: 'VID123' });
   return reply(404, { error: { message: 'unexpected ' + url } });
@@ -33,7 +39,13 @@ global.fetch = async (url, opt) => {
   await assert.rejects(yt.accessToken({ ...auth, refresh: 'bad' }), /invalid_grant/, 'expired refresh token gives a readable error');
 
   const c = await yt.channel(tok);
-  assert.deepStrictEqual([c.id, c.title, c.uploads], ['UC1', '早上五分鐘', 'UU1']);
+  assert.deepStrictEqual([c.id, c.title, c.uploads, c.subscribers], ['UC1', '早上五分鐘', 'UU1', 12]);
+  const up = await yt.recentUploads(tok, 50);
+  assert.deepStrictEqual(up.items.map(v => v.id), ['V1', 'V0']);
+  const st = await yt.stats(tok, ['V1']);
+  assert.deepStrictEqual(st.V1, { views: 345, likes: 7, comments: 2 });
+  const cm = await yt.comments(tok, 'V1', 'UC1');
+  assert.deepStrictEqual(cm, [{ text: '會破千億', date: '2026-12-02' }], 'own channel comments are dropped');
   const descs = await yt.recentDescriptions(tok, 15);
   assert.ok(descs[0].includes('12/1'), 'reads upload descriptions');
   assert.ok(calls.some(x => x.url.includes('playlistId=UU1')), 'reads the uploads playlist');
@@ -57,6 +69,13 @@ global.fetch = async (url, opt) => {
   assert.strictEqual(put.opt.method, 'PUT');
   assert.strictEqual(put.opt.body, video);
 
+  // reach.js：只算最近 14 天的影片（V0 是 10 月的不算），觀看數、按讚、留言，和訂閱人數
+  const reachRows = await require('./reach').youtube(auth, '2026-12-03');
+  const vid = reachRows.filter(r => r.kind === 'post');
+  assert.deepStrictEqual(vid.map(r => [r.platform, r.item, r.date, r.type, r.value, r.extra.likes, r.extra.comments]), [['youtube', 'V1', '2026-12-02', 'video', 345, 7, 2]]);
+  assert.strictEqual(vid[0].url, 'https://www.youtube.com/shorts/V1');
+  assert.deepStrictEqual(reachRows.filter(r => r.kind === 'audience').map(r => [r.platform, r.value]), [['youtube', 12]]);
+
   // short_post：YouTube 說明文字有刊頭和網站網址（Shorts 說明的網址不能點，不放帶參數的落地頁）
   const dir = fs.readdirSync('issues').filter(d => fs.existsSync(path.join('issues', d, 'short.json'))).sort().pop();
   const short = JSON.parse(fs.readFileSync(path.join('issues', dir, 'short.json'), 'utf8'));
@@ -66,7 +85,8 @@ global.fetch = async (url, opt) => {
   assert.strictEqual(PLATFORMS.zh.youtube, 'youtube-shorts');
   assert.strictEqual(PLATFORMS.en.youtube, 'youtube-shorts-en');
 
-  // Apps Script 收得下這兩個 platform 名稱
+  // Apps Script 收得下這兩個社群紀錄名稱，和曝光紀錄的 youtube
+  assert.ok(/REACH_PLATFORMS = \[[^\]]*'youtube'/.test(fs.readFileSync('apps-script/Code.gs', 'utf8')), 'Code.gs REACH_PLATFORMS has youtube');
   const gs = fs.readFileSync('apps-script/Code.gs', 'utf8');
   for (const k of ['youtube-shorts', 'youtube-shorts-en']) assert.ok(gs.includes("'" + k + "'"), 'Code.gs SOCIAL_PLATFORMS has ' + k);
 

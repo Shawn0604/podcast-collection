@@ -4,7 +4,7 @@
 # 附上我們自己最近 14 天的短影音數字，寫進 data/research/shorts.json；
 # tool/weekly_data.js 把後台的訂閱、曝光、評分、想追和社群留言（只有文字，沒有帳號）整理成 data/research/weekly.json。推回 main。不寄信、不發文、不部署。
 # Claude 的「週一週報」routine 讀它們寫週報（routine/monday-report-prompt.txt），推到 notes/weekly/ → health.yml 私訊使用者。
-# 需要 repo secrets：SEND_API_KEY；讀留言另外用 THREADS_TOKEN／THREADS_KEY／FB_PAGE_TOKEN（和 reach.yml 一樣，沒有或權限不夠就記在 comment_errors）
+# 需要 repo secrets：SEND_API_KEY；讀留言另外用 THREADS_TOKEN／THREADS_KEY／FB_PAGE_TOKEN／YOUTUBE_*（和 reach.yml 一樣，沒有或權限不夠就記在 comment_errors）
 name: research
 
 on:
@@ -41,6 +41,9 @@ jobs:
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
           THREADS_KEY: ${{ secrets.THREADS_KEY }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}      # YouTube 留言（tool/youtube.js）
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: node tool/weekly_data.js
       - name: 推回 main
         run: |

@@ -41,10 +41,34 @@ const get = async (tok, p, q) => json(await fetch(API + p + '?' + new URLSearchP
 
 // 頻道名稱與「上傳的影片」清單 id
 async function channel(tok) {
-  const j = await get(tok, '/channels', { part: 'snippet,contentDetails', mine: 'true' });
+  const j = await get(tok, '/channels', { part: 'snippet,contentDetails,statistics', mine: 'true' });
   const c = (j.items || [])[0];
   if (!c) throw new Error('這個 Google 帳號還沒有 YouTube 頻道');
-  return { id: c.id, title: c.snippet.title, uploads: c.contentDetails.relatedPlaylists.uploads };
+  const st = c.statistics || {};
+  return { id: c.id, title: c.snippet.title, uploads: c.contentDetails.relatedPlaylists.uploads,
+    subscribers: st.hiddenSubscriberCount ? null : Number(st.subscriberCount || 0) };
+}
+
+// 最近上傳的影片：id、標題、說明、發布時間（tool/reach.js 用；50 支內）
+async function recentUploads(tok, n) {
+  const c = await channel(tok);
+  const j = await get(tok, '/playlistItems', { part: 'snippet,contentDetails', playlistId: c.uploads, maxResults: String(n || 50) });
+  return { channel: c, items: (j.items || []).map(x => ({ id: x.contentDetails.videoId, title: x.snippet.title, description: x.snippet.description || '',
+    published: x.contentDetails.videoPublishedAt || x.snippet.publishedAt })) };
+}
+
+// 影片的觀看、按讚、留言數（一次最多 50 支，每次 1 單位）
+async function stats(tok, ids) {
+  if (!ids.length) return {};
+  const j = await get(tok, '/videos', { part: 'statistics', id: ids.slice(0, 50).join(',') });
+  return Object.fromEntries((j.items || []).map(v => [v.id, { views: Number(v.statistics.viewCount || 0), likes: Number(v.statistics.likeCount || 0), comments: Number(v.statistics.commentCount || 0) }]));
+}
+
+// 影片底下的留言（週一週報的讀者之聲用；頻道自己的留言不算）
+async function comments(tok, videoId, channelId) {
+  const j = await get(tok, '/commentThreads', { part: 'snippet', videoId, maxResults: '50', textFormat: 'plainText' });
+  return (j.items || []).map(t => t.snippet.topLevelComment.snippet).filter(s => !(s.authorChannelId && s.authorChannelId.value === channelId))
+    .map(s => ({ text: s.textDisplay || '', date: String(s.publishedAt || '').slice(0, 10) }));
 }
 
 // 最近上傳的影片說明文字（判斷今天貼過沒；每次 1 單位額度）
@@ -117,7 +141,7 @@ async function setup(id, secret) {
   console.log('完成。到 Actions → short → Run workflow 選 check，確認 YouTube 那一項通過');
 }
 
-module.exports = { loadAuth, accessToken, channel, recentDescriptions, upload, SCOPES };
+module.exports = { loadAuth, accessToken, channel, recentDescriptions, recentUploads, stats, comments, upload, SCOPES };
 
 if (require.main === module) {
   const [cmd, a, b] = process.argv.slice(2);

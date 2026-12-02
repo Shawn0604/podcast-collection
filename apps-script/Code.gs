@@ -1075,7 +1075,7 @@ function socialSummary(rows, n) {
 // 網站（platform site）：visits（那天的造訪次數，extra.views＝瀏覽次數）／page（最近 14 天某一頁的瀏覽次數，title＝路徑）／ref（最近 14 天從某個網站連過來的造訪次數，title＝網站，空白＝直接開啟）；page、ref 每天整批重算，date＝抓的那天
 const REACH_HEAD = ['key', 'date', 'platform', 'kind', 'item', 'title', 'url', 'type', 'value', 'extra', 'updated'];
 const REACH_KINDS = ['post', 'audience', 'delivered', 'status', 'visits', 'page', 'ref'];
-const REACH_PLATFORMS = ['telegram-zh', 'telegram-en', 'line', 'threads', 'facebook', 'instagram', 'site'];
+const REACH_PLATFORMS = ['telegram-zh', 'telegram-en', 'line', 'threads', 'facebook', 'instagram', 'youtube', 'site'];
 function reachLog(p) {
   if (!Array.isArray(p.rows) || p.rows.length > 800) return { ok: false, error: 'bad reachLog' };
   const now = new Date(), incoming = {};

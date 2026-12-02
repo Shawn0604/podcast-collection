@@ -35,6 +35,12 @@ async function comments(platform, id, tokens) {
     const j = await getJson('https://graph.facebook.com/v27.0/' + id + '/comments?fields=text,timestamp,username&limit=50&access_token=' + encodeURIComponent(tokens.ig.token));
     return (j.data || []).filter(c => !OURS.includes(String(c.username || '').toLowerCase())).map(c => ({ text: c.text || '', date: String(c.timestamp || '').slice(0, 10) }));
   }
+  if (platform === 'youtube') {
+    const yt = require('./youtube');
+    tokens.ytTok = tokens.ytTok || await yt.accessToken(tokens.yt);
+    tokens.ytCh = tokens.ytCh || (await yt.channel(tokens.ytTok)).id;
+    return yt.comments(tokens.ytTok, id, tokens.ytCh);
+  }
   return [];
 }
 
@@ -78,8 +84,9 @@ async function main() {
   try { tokens.threads = require('./threads').loadToken(process.env); } catch (e) { out.readers.comment_errors.threads = '沒有權杖：' + e.message; }
   try { tokens.page = require('./facebook').loadPage(process.env); } catch (e) { out.readers.comment_errors.facebook = '沒有權杖：' + e.message; }
   try { tokens.ig = require('./instagram').loadAccount(process.env); } catch (e) { out.readers.comment_errors.instagram = '沒有權杖：' + e.message; }
-  for (const p of (reach.posts || []).filter(p => p.date >= d14 && p.item && ['threads', 'facebook', 'instagram'].includes(p.platform))) {
-    const ok = { threads: tokens.threads, facebook: tokens.page && tokens.page.token, instagram: tokens.ig && tokens.ig.token }[p.platform];
+  tokens.yt = require('./youtube').loadAuth(process.env);
+  for (const p of (reach.posts || []).filter(p => p.date >= d14 && p.item && ['threads', 'facebook', 'instagram', 'youtube'].includes(p.platform))) {
+    const ok = { threads: tokens.threads, facebook: tokens.page && tokens.page.token, instagram: tokens.ig && tokens.ig.token, youtube: tokens.yt }[p.platform];
     if (!ok || out.readers.comment_errors[p.platform]) continue;
     try {
       for (const c of await comments(p.platform, p.item, tokens)) if (c.text.trim()) out.readers.comments.push({ platform: p.platform, date: c.date, post: p.title, post_url: p.url, text: c.text.slice(0, 500) });

@@ -29,6 +29,14 @@ short.yml → short_post.js（其他平台貼完之後）
 - 失敗會重試一次；YouTube 失敗不影響其他平台，但 Action 會算失敗（和其他平台一樣）
 - `node tool/short_post.js issues/日期 preview` 會印出 YouTube 的說明文字；short.yml 的 check 會確認授權有效、找得到頻道（不上傳）
 
+## 後台與助理
+
+- **今天**：中英文短影音各多一格 YouTube（`rules.js` 的 `YOUTUBE_FROM` 那天起）
+- **曝光**：reach.yml 每天抓每支 Shorts 的觀看、按讚、留言和頻道訂閱人數（[reach.md](reach.md)），平台顏色是 dataviz 第 6 色（綠，淺色 `#008300`、深色 `#0ca30c`，兩種模式都用 validate_palette 驗過）；網站來源把 youtube.com 算成 YouTube
+- **值班助理**：只差 YouTube 時自己重發一次（同一期再跑 post，其他平台會跳過）；其他狀況照舊交給 Claude（[admin.md](admin.md)〈值班助理〉）
+- **週一週報**：讀者之聲多讀 YouTube 影片底下的留言（research.yml → tool/weekly_data.js；讀不到記在 `comment_errors`）
+- **Telegram 機器人**：數據頁的平台名稱、網站來源認得 YouTube
+
 ## 設定（一次）
 
 需要本人操作的部分，全部用 **fiveminute.brief** 帳號：

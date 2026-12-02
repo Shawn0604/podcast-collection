@@ -205,5 +205,17 @@ assert.ok(sn.problems.length && sn.problems.every(x => x.label && typeof x.what 
 assert.deepStrictEqual(sn.assistantToday[0], { item: today + ':social', fixed: 'Threads 重發一次', handedToClaude: false, recovered: false });
 assert.ok(JSON.stringify(sn).length < 30000, '快照要小，一起放進叫醒 Claude 的訊息');
 console.log('12 ok: telegram status text');
+// 13. 短影音只差 YouTube（2026-12-02 起）：同一期再 post 一次；其他平台也有問題就不自己修；英文版帶 /en
+{
+  const now = Date.parse('2026-12-03T12:00:00+08:00'), C = { JOBS: { jobs: { 'short.yml': [] } } };
+  const item = (key, yt, others) => ({ key, kind: 'plat', date: '2026-12-03', deadline: Date.parse('2026-12-03T11:30:00+08:00'),
+    targets: [{ label: 'Threads', s: others }, { label: 'Facebook', s: 'ok' }, { label: 'YouTube', s: yt }] });
+  assert.deepStrictEqual(T.planFix(item('short', 'fail', 'ok'), C, now, '2026-12-03').acts, [{ wf: 'short.yml', inputs: { action: 'post', issue: 'issues/2026-12-03' } }]);
+  assert.deepStrictEqual(T.planFix(item('shortEn', 'miss', 'ok'), C, now, '2026-12-03').acts, [{ wf: 'short.yml', inputs: { action: 'post', issue: 'issues/2026-12-03/en' } }]);
+  assert.strictEqual(T.planFix(item('short', 'fail', 'fail'), C, now, '2026-12-03'), null, 'other platforms broken too → not a YouTube-only fix');
+  assert.strictEqual(T.planFix(item('short', 'miss', 'ok'), C, Date.parse('2026-12-03T10:00:00+08:00'), '2026-12-03'), null, 'before the deadline a missing YouTube is just waiting');
+  assert.strictEqual(T.planFix(item('short', 'fail', 'ok'), { JOBS: { jobs: { 'short.yml': [{ status: 'in_progress' }] } } }, now, '2026-12-03'), null, 'not while short.yml is running');
+  console.log('13 ok: YouTube-only short repost');
+}
 fs.unlinkSync(tmp);
 console.log('all tick tests passed');

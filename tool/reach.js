@@ -5,6 +5,7 @@
 //   LINE 官方帳號：好友數、封鎖數（GET /v2/bot/insight/followers）、那天送出的訊息則數（GET /v2/bot/insight/message/delivery）
 //   Threads、Facebook、Instagram（第二階段，2026-11-26）：每則貼文的觀看數、追蹤人數，權杖沿用發文的
 //   網站（第三階段，2026-11-26）：Cloudflare Web Analytics 每天的造訪與瀏覽次數、最近 14 天最多人看的頁面、從哪個網站連過來
+//   YouTube（2026-12-02）：頻道最近上傳的每支 Shorts 觀看、按讚、留言數，訂閱人數（權杖沿用發片的 YOUTUBE_*，tool/youtube.js）
 //
 // 觀看數在發文後幾天內還會增加，所以每次都重抓最近 DAYS 天的貼文，用同一個 key 蓋掉舊的數字。
 // 每個平台每天寫一筆 kind=status（成功 1、失敗 0 和原因）。一個平台抓不到只印警告，其他平台照寫；全部都抓不到才 exit 1。
@@ -162,6 +163,18 @@ async function instagram(acct, today) {
 // GraphQL rumPageloadEventsAdaptiveGroups：count＝瀏覽次數、sum.visits＝造訪次數（同一個人連續看幾頁算一次）。
 // 權杖 CF_ANALYTICS_TOKEN 只有「帳戶分析：讀取」；帳戶編號沿用部署用的 CLOUDFLARE_ACCOUNT_ID。
 // 每天的數字用小時分組再換成台北日期；頁面和來源是最近 DAYS 天的合計（每次重算、蓋掉舊的）
+// YouTube：上傳的都是短影音（type video）。訂閱人數設成隱藏時不寫 audience
+async function youtube(auth, today) {
+  const yt = require('./youtube'), tok = await yt.accessToken(auth), since = sinceOf(today) * 1000;
+  const { channel, items } = await yt.recentUploads(tok, 50);
+  const recent = items.filter(v => Date.parse(v.published) >= since);
+  const st = await yt.stats(tok, recent.map(v => v.id));
+  const rows = recent.map(v => ({ kind: 'post', platform: 'youtube', item: v.id, date: taipeiDate(Date.parse(v.published)), published: v.published || '', title: titleOf(v.title), url: 'https://www.youtube.com/shorts/' + v.id,
+    type: 'video', value: (st[v.id] || {}).views || 0, extra: { likes: (st[v.id] || {}).likes || 0, comments: (st[v.id] || {}).comments || 0 } }));
+  if (channel.subscribers !== null) rows.push({ kind: 'audience', platform: 'youtube', item: today, date: today, value: channel.subscribers });
+  return rows;
+}
+
 const SITE_HOST = 'fiveminute.today';
 async function cfQuery(token, query, variables) {
   const r = await fetch('https://api.cloudflare.com/client/v4/graphql', {
@@ -216,6 +229,8 @@ async function main() {
   const page = require('./facebook').loadPage(process.env), ig = require('./instagram').loadAccount(process.env);
   if (page) await tryOne('facebook', () => facebook(page, today)); else console.log('facebook：沒有粉專權杖，跳過');
   if (ig) await tryOne('instagram', () => instagram(ig, today)); else console.log('instagram：還沒設定，跳過');
+  const ytAuth = require('./youtube').loadAuth(process.env);
+  if (ytAuth) await tryOne('youtube', () => youtube(ytAuth, today)); else console.log('youtube：還沒設定，跳過');
   if (process.env.CF_ANALYTICS_TOKEN && process.env.CLOUDFLARE_ACCOUNT_ID) await tryOne('site', () => site(process.env.CF_ANALYTICS_TOKEN, process.env.CLOUDFLARE_ACCOUNT_ID, today));
   else console.log('site：沒有 CF_ANALYTICS_TOKEN，跳過');
 
@@ -235,4 +250,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error('✗ ' + e.message); process.exit(1); });
-module.exports = { parseTelegram, count, uname, titleOf, metricsOf };
+module.exports = { parseTelegram, count, uname, titleOf, metricsOf, youtube };

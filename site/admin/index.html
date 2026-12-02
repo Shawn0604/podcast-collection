@@ -12,13 +12,13 @@
   :root {
     --green:#0F3D2E; --lime:#C6F432; --leaf:#3F8F12; --line:#06C755; --red:#B42318; --amber:#B54708;
     --bg:#F3F6F2; --card:#FFFFFF; --ink:#0F2A20; --ink2:#3E5A4F; --muted:#5E7268; --hair:#E2E9E4; --soft:#EEF3EF;
-    --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4;
+    --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300;
   }
   /* 深色：跟系統設定（沒選「淺色」時），或在右上角選了「深色」（html[data-theme]，存在 localStorage fm_admin_theme，和網站的設定分開） */
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg:#0C1512; --card:#13201B; --ink:#E8F0EB; --ink2:#B8C9C0; --muted:#8FA59A; --hair:#22332B; --soft:#1A2A23; --edge:#3B5046; --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; color-scheme:dark; }
+    :root:not([data-theme="light"]) { --bg:#0C1512; --card:#13201B; --ink:#E8F0EB; --ink2:#B8C9C0; --muted:#8FA59A; --hair:#22332B; --soft:#1A2A23; --edge:#3B5046; --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#0ca30c; color-scheme:dark; }
   }
-  :root[data-theme="dark"] { --bg:#0C1512; --card:#13201B; --ink:#E8F0EB; --ink2:#B8C9C0; --muted:#8FA59A; --hair:#22332B; --soft:#1A2A23; --edge:#3B5046; --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; color-scheme:dark; }
+  :root[data-theme="dark"] { --bg:#0C1512; --card:#13201B; --ink:#E8F0EB; --ink2:#B8C9C0; --muted:#8FA59A; --hair:#22332B; --soft:#1A2A23; --edge:#3B5046; --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#0ca30c; color-scheme:dark; }
   :root[data-theme="light"] { color-scheme:light; }
   .thm { flex:none; border:1px solid rgba(255,255,255,.28); background:transparent; color:#fff; font:inherit; font-size:13px; font-weight:700; padding:5px 11px; border-radius:999px; cursor:pointer; white-space:nowrap; }
   .thm:hover { background:rgba(255,255,255,.12); }
@@ -786,6 +786,7 @@ const REACH_PF = [
   { id: 'threads', name: 'Threads', short: 'Threads', c: 'var(--s3)', url: 'https://www.threads.com/@fiveminute.brief', views: true },
   { id: 'facebook', name: 'Facebook 粉專', short: 'Facebook', c: 'var(--s4)', url: 'https://www.facebook.com/profile.php?id=61596278114949', views: true },
   { id: 'instagram', name: 'Instagram', short: 'Instagram', c: 'var(--s5)', url: 'https://www.instagram.com/fiveminute.brief/', views: true },
+  { id: 'youtube', name: 'YouTube', short: 'YouTube', c: 'var(--s6)', url: 'https://www.youtube.com/@fiveminutetoday', views: true },  // 2026-12-02；--s6 是 dataviz 第 6 色（綠），淺色、深色都驗過
   { id: 'line', name: 'LINE 官方帳號', short: 'LINE', note: 'LINE 只提供好友數；開啟次數未滿 20 人不顯示' },
   { id: 'site', name: '網站', short: '網站', url: 'https://fiveminute.today/', note: 'Cloudflare 抽樣估算，約略到十位' },
 ];
@@ -973,9 +974,9 @@ async function renderReach(useCached) {
     return '<tr><td style="min-width:150px"><span style="white-space:nowrap">' + (p.c ? '<i class="sw" style="background:' + p.c + '"></i>' : '') + name + '</span><small class="note" style="display:block">' + state + '</small></td><td class="num">' + (a ? a.now : '<span class="note">—</span>') + '</td><td class="num">' + (a ? sign(a.diff) : '<span class="note">—</span>') + '</td></tr>';
   }).join('');
   const audCard = '<div class="card"><h2>追蹤人數</h2><div style="overflow:auto"><table><tr><th>平台</th><th class="num">現在</th><th class="num">比 7 天前</th></tr>' + rows + '</table></div>'
-    + '<p class="note">Telegram 是頻道人數，Facebook 是粉專追蹤者，LINE 是好友數減掉封鎖</p></div>';
+    + '<p class="note">Telegram 是頻道人數，Facebook 是粉專追蹤者，YouTube 是頻道訂閱人數，LINE 是好友數減掉封鎖</p></div>';
   // ---- 網站：從哪裡來、看了哪些頁（橫條；最近 14 天，Cloudflare 抽樣估算）----
-  const SRC = [[/(^|\.)facebook\.com$|^fb\.me$/, 'Facebook'], [/(^|\.)instagram\.com$/, 'Instagram'], [/(^|\.)threads\.(com|net)$/, 'Threads'], [/^t\.me$|telegram/, 'Telegram'],
+  const SRC = [[/(^|\.)facebook\.com$|^fb\.me$/, 'Facebook'], [/(^|\.)instagram\.com$/, 'Instagram'], [/(^|\.)threads\.(com|net)$/, 'Threads'], [/(^|\.)youtube\.com$|^youtu\.be$/, 'YouTube'], [/^t\.me$|telegram/, 'Telegram'],
     [/(^|\.)line\.me$|(^|\.)line-apps\.com$/, 'LINE'], [/(^|\.)google\./, 'Google 搜尋'], [/(^|\.)bing\.com$|duckduckgo|yahoo/, '其他搜尋引擎'], [/mail\.|outlook|em\.fiveminute/, 'Email']];
   const srcName = h => !h ? '直接開啟（書籤、App 內、Email 等）' : (SRC.find(([re]) => re.test(h)) || [0, h])[1];
   const refs = {}; (r.refs || []).forEach(x => { const n = srcName(x.title); refs[n] = (refs[n] || 0) + x.value; });

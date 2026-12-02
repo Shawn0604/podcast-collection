@@ -693,6 +693,7 @@ podcast-collection/
 
 | 版本 | 日期 | 重點 |
 |---|---|---|
+| v8.19.1 | 2026-12-02 | YouTube 跟上後台：曝光分頁有 YouTube 觀看與訂閱（reach.js，第 6 色驗過深淺）、值班助理只差 YouTube 時自己重發、週報讀 YouTube 留言、機器人與網站來源認得 YouTube；第一支 [12/02 中文](https://www.youtube.com/shorts/ERn1JOrhUs0) 已公開 |
 | v8.19 | 2026-12-02 | **YouTube Shorts**：短影音也上傳到 YouTube（使用者：先送 YouTube 審核；查到 YouTube 11/02 起不用審核）。`tool/youtube.js`、short.yml 傳 `YOUTUBE_*`、後台 `YOUTUBE_FROM` 起才列 YouTube；頻道 @fiveminutetoday（[docs/youtube.md](docs/youtube.md)） |
 | v8.18.1 | 2026-12-02 | 短影音補發不會再卡住：當天中文影片沒做成（旁白太長等）、改稿推上 main 就自動補做補發（以前修改稿子一律不發，12/02 改短後沒人手動跑 post，一直沒發出去）；早上兩個 Gemini 模型額度都用完時，台北 16:10（額度重置後）排程自動補做補發；值班助理改成用最新的稿子重做並發文，不再重跑舊的那一次；影片暫存網址找不到檔案時會回 200 的首頁，short.yml 改看檔案大小、`short_post.js` 改看檔頭是不是 MP4，也不再把那頁當成另一種語言的影片帶上去，並加 404 頁。待驗證 12、18、21 確認完成，移到狀態表 |
 | v8.18 | 2026-12-02 | 使用者同意的三個小修（我提的可修清單 1、2、6）：短影音結尾請留言、請收藏（給回來對照的日期，學 Jay超人）；封面帶單位的台灣大數字蓋在第一個畫面上、上半部透出地圖或證據（學晶思）；後台頁面自動檢查 `tool/check_admin.js`（每次部署後用假資料打開 11 個分頁、電腦和手機寬度） |

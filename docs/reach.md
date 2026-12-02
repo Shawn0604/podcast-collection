@@ -23,6 +23,7 @@
 | Threads | 每則貼文的觀看（另記按讚、回覆、轉發、引用、分享）、追蹤人數 | `GET /v1.0/me/threads`（最近 14 天）→ 每則 `/{id}/insights?metric=views,likes,replies,reposts,quotes,shares`；`/me/threads_insights?metric=followers_count`。權杖同發文（`threads.js loadToken`），要有 `threads_manage_insights` | ✅ 第二階段（2026-11-26） |
 | Facebook 粉專 | 每則貼文和短影音（Reels）的觀看數、粉專追蹤者 | `/{粉專}/published_posts`（最近 14 天）→ 每則 `/{id}/insights?metric=post_media_view`（Meta 2025-11 起用 views 取代 impressions；拿不到才試舊的 `post_impressions`）；`/{粉專}?fields=followers_count`。粉專權杖同發文（`facebook.js loadPage`），要有 `read_insights` | ✅ 第二階段 |
 | Instagram | 每則貼文和 Reels 的觀看數（另記觸及人數）、追蹤人數 | `/{IG 帳號}/media` → 每則 `/{id}/insights?metric=views,reach`；`/{IG 帳號}?fields=followers_count`。同粉專權杖，要有 `instagram_manage_insights` | ✅ 第二階段 |
+| YouTube（2026-12-02） | 每支 Shorts 的觀看數（另記按讚、留言）、頻道訂閱人數 | 權杖沿用發片的 `YOUTUBE_*`（[youtube.md](youtube.md)）：`channels?mine=true`（訂閱人數、上傳清單）→ `playlistItems`（最近 14 天）→ `videos?part=statistics`。每次約 3 單位額度（每天 10,000） |
 | 網站 | 每天的造訪次數與瀏覽頁數、最近 14 天最多人看的頁面、訪客從哪個網站連過來 | Cloudflare Web Analytics（2026-11-15 起就在統計，隱私權頁也寫了；見品質準則第 34 條）的 GraphQL `rumPageloadEventsAdaptiveGroups`（`count`＝瀏覽、`sum.visits`＝造訪；依小時分組再換成台北日期；不算 `/admin`；站內換頁、後台登入不算來源）。權杖 `CF_ANALYTICS_TOKEN`（只有「帳戶分析：讀取」）＋ `CLOUDFLARE_ACCOUNT_ID`。**數字是 Cloudflare 抽樣估算**，多半是 10 的倍數 | ✅ 第三階段（2026-11-26） |
 
 **不做的**：
@@ -62,7 +63,7 @@
 |---|---|
 | `key` | 平台、種類、項目用 `\|` 連起來，例如 `telegram-zh\|post\|24` |
 | `date` | 發文日（貼文）或那一天（人數、送出則數、狀態），台北日期 |
-| `platform` | `telegram-zh`、`telegram-en`、`line`；之後 `threads`、`facebook`、`instagram`、`site` |
+| `platform` | `telegram-zh`、`telegram-en`、`line`；之後 `threads`、`facebook`、`instagram`、`site`；2026-12-02 加 `youtube` |
 | `kind` | `post`（一則貼文）、`audience`（那天的追蹤人數）、`delivered`（那天送出的訊息則數）、`status`（那天最後一次抓的結果）；網站：`visits`（那天的造訪次數，`extra.views`＝瀏覽頁數）、`page`（最近 14 天某一頁的瀏覽次數）、`ref`（最近 14 天從某個網站連過來的造訪次數）。`page`、`ref` 每天整批重算，後台只看最近一次那批 |
 | `item` | 貼文編號；`page` 是路徑、`ref` 是網站（換成英數字）；其他種類是日期 |
 | `title` | 貼文標題；`page` 是路徑、`ref` 是來源網站（空白＝直接開啟）；`status` 失敗時是原因 |

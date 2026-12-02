@@ -8,6 +8,7 @@
 //      - 寄信：過了期限還有讀者沒收到 → 觸發 mail.yml 補寄那個時段（send_mail.js 只寄今天還沒收到的人）
 //      - 社群圖文：Threads／Facebook／Instagram／TG 中文 失敗或過了期限沒有紀錄 → 重發那個平台（各工具會跳過今天已貼過的）
 //      - 中文短影音：影片工作失敗、一個平台都沒發出去 → 用最新的稿子重做並發文（short.yml action=post）
+//      - 中英文短影音：其他平台都發了、只有 YouTube 失敗或過了期限沒有紀錄 → 同一期再跑一次 post（其他平台會跳過，2026-12-02）
 //      - 網站部署失敗（多半是 Cloudflare 暫時故障）→ 從 main 重新部署（每天最多一次）
 //   2. 其他的、或自己修了 40 分鐘後還是不行 → 叫醒 Claude 的「值班助理」routine（routine/assistant-prompt.txt）查原因，
 //      Telegram 私訊使用者，附上對話連結（在 Claude App 打開就能和它討論）
@@ -84,8 +85,18 @@ function planFix(x, c, now, today) {
     if (running('short.yml')) return null;
     return { label: '中文短影音用最新的稿子重做一次並發文（已貼過的平台會跳過）', acts: [{ wf: 'short.yml', inputs: { action: 'post', issue: 'issues/' + x.date } }] };
   }
+  // 只差 YouTube：其他平台都 ok，YouTube 失敗或過了期限沒紀錄 → 同一期再 post 一次（Threads、FB、IG 讀最近貼文、Telegram 查社群紀錄，都會跳過；YouTube 讀最近上傳也會跳過）
+  if ((x.key === 'short' || x.key === 'shortEn') && x.date === today && !x.na) {
+    const T = x.targets || [], yt = T.find(t => t.label === 'YouTube');
+    if (yt && (yt.s === 'fail' || (yt.s === 'miss' && late(x, now))) && T.every(t => t === yt || t.s === 'ok')) {
+      if (running('short.yml')) return null;
+      return { label: (x.key === 'short' ? '中文' : '英文') + '短影音 YouTube 重發一次（其他平台已貼過會跳過）',
+        acts: [{ wf: 'short.yml', inputs: { action: 'post', issue: 'issues/' + x.date + (x.key === 'shortEn' ? '/en' : '') } }] };
+    }
+  }
   return null;
 }
+export { planFix };  // tool/test_health.mjs 直接測規則
 
 async function doActs(env, acts) {
   for (const a of acts) {
