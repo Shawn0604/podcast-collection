@@ -4,7 +4,10 @@ const fs = require('fs'), os = require('os'), path = require('path'), assert = r
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'approve-'));
 process.env.PLAYBOOK = path.join(tmp, 'playbook.md');
 process.env.PROPOSALS = path.join(tmp, 'proposals.json');
-fs.copyFileSync(path.join(__dirname, '..', 'routine', 'playbook-shorts.md'), process.env.PLAYBOOK);
+// 用真的 playbook，但先把線上正在跑的實驗清掉（測試從「沒有實驗在跑」開始；2026-12-02 R8 開始後〈進行中的實驗〉不是空的，這個測試就失敗）
+fs.writeFileSync(process.env.PLAYBOOK, fs.readFileSync(path.join(__dirname, '..', 'routine', 'playbook-shorts.md'), 'utf8').replace(/\r\n/g, '\n')
+  .replace(/^(\|\s*R\d+\s*\|[^|]*\|\s*)測試中(\s*\|)/gm, '$1觀察中$2')
+  .replace(/(## 進行中的實驗\n\n)[\s\S]*?(\n## )/, '$1（目前沒有）\n$2'));
 fs.writeFileSync(process.env.PROPOSALS, JSON.stringify({ proposals: [
   { id: '2026-12-07-1', rule: 'R2', from: '觀察中', to: '測試中', reason: '研究員兩週都看到', experiment: '單數日用「人名＋職稱：原話」標題，雙數日照舊', status: 'pending' },
   { id: '2026-12-07-2', rule: 'R5', from: '觀察中', to: '採用', reason: '圖文中位數 3 次', status: 'pending' },
