@@ -12,13 +12,13 @@
   :root {
     --green:#0F3D2E; --lime:#C6F432; --leaf:#3F8F12; --line:#06C755; --red:#B42318; --amber:#B54708;
     --bg:#F3F6F2; --card:#FFFFFF; --ink:#0F2A20; --ink2:#3E5A4F; --muted:#5E7268; --hair:#E2E9E4; --soft:#EEF3EF;
-    --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300;
+    --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#6250d6;
   }
   /* 深色：跟系統設定（沒選「淺色」時），或在右上角選了「深色」（html[data-theme]，存在 localStorage fm_admin_theme，和網站的設定分開） */
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg:#0C1512; --card:#13201B; --ink:#E8F0EB; --ink2:#B8C9C0; --muted:#8FA59A; --hair:#22332B; --soft:#1A2A23; --edge:#3B5046; --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#0ca30c; color-scheme:dark; }
+    :root:not([data-theme="light"]) { --bg:#0C1512; --card:#13201B; --ink:#E8F0EB; --ink2:#B8C9C0; --muted:#8FA59A; --hair:#22332B; --soft:#1A2A23; --edge:#3B5046; --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#9085e9; color-scheme:dark; }
   }
-  :root[data-theme="dark"] { --bg:#0C1512; --card:#13201B; --ink:#E8F0EB; --ink2:#B8C9C0; --muted:#8FA59A; --hair:#22332B; --soft:#1A2A23; --edge:#3B5046; --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#0ca30c; color-scheme:dark; }
+  :root[data-theme="dark"] { --bg:#0C1512; --card:#13201B; --ink:#E8F0EB; --ink2:#B8C9C0; --muted:#8FA59A; --hair:#22332B; --soft:#1A2A23; --edge:#3B5046; --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#9085e9; color-scheme:dark; }
   :root[data-theme="light"] { color-scheme:light; }
   .thm { flex:none; border:1px solid rgba(255,255,255,.28); background:transparent; color:#fff; font:inherit; font-size:13px; font-weight:700; padding:5px 11px; border-radius:999px; cursor:pointer; white-space:nowrap; }
   .thm:hover { background:rgba(255,255,255,.12); }
@@ -786,7 +786,7 @@ const REACH_PF = [
   { id: 'threads', name: 'Threads', short: 'Threads', c: 'var(--s3)', url: 'https://www.threads.com/@fiveminute.brief', views: true },
   { id: 'facebook', name: 'Facebook 粉專', short: 'Facebook', c: 'var(--s4)', url: 'https://www.facebook.com/profile.php?id=61596278114949', views: true },
   { id: 'instagram', name: 'Instagram', short: 'Instagram', c: 'var(--s5)', url: 'https://www.instagram.com/fiveminute.brief/', views: true },
-  { id: 'youtube', name: 'YouTube', short: 'YouTube', c: 'var(--s6)', url: 'https://www.youtube.com/@fiveminutetoday', views: true },  // 2026-12-02；--s6 是 dataviz 第 6 色（綠），淺色、深色都驗過
+  { id: 'youtube', name: 'YouTube', short: 'YouTube', c: 'var(--s6)', url: 'https://www.youtube.com/@fiveminutetoday', views: true },  // 2026-12-02；--s6 用 dataviz 的紫（第 7 色）：第 6 色綠和 Threads 青綠、FB 黃、TG 英文橘全部一起比太像，紫只和 TG 中文藍接近（兩種模式相鄰比較都過）
   { id: 'line', name: 'LINE 官方帳號', short: 'LINE', note: 'LINE 只提供好友數；開啟次數未滿 20 人不顯示' },
   { id: 'site', name: '網站', short: '網站', url: 'https://fiveminute.today/', note: 'Cloudflare 抽樣估算，約略到十位' },
 ];
