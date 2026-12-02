@@ -35,6 +35,7 @@ short.yml → short_post.js（其他平台貼完之後）
 - **連結**（第一個會顯示在頻道名稱下面）：免費訂閱 `fiveminute.today/?src=youtube_bio`、加 LINE 好友、English edition `/en/?src=youtube_bio`、Telegram 中文頻道、Threads、Facebook 粉專、Instagram。從 YouTube 來的訂閱在後台〈訂閱來源〉是 `youtube_bio`
 - **橫幅**：[assets/youtube/banner.html](../assets/youtube/banner.html) 用 Chrome 截成 2560×1440 的 `banner.png`（深綠底＋細格線＋5′ 標誌＋「每天一則財經新聞，五分鐘看懂」，字都在中央 1546×423 的安全區，手機也看得到）。要改就改 HTML 再截圖：`chrome --headless=new --window-size=2560,1440 --screenshot=banner.png assets/youtube/banner.html`，到 YouTube 工作室 → 自訂 → 橫幅圖片上傳
 - **頭像**：Google 帳號的 5′ 標誌（建立頻道時自動帶入）
+- **聯絡資訊**：fiveminute.brief@gmail.com（使用者 2026-12-02 同意公開在頻道簡介頁）
 
 ## 後台與助理
 
