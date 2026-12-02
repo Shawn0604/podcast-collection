@@ -92,8 +92,9 @@ async function setup(id, secret) {
       const ok = u.searchParams.get('state') === state && u.searchParams.get('code');
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(ok ? '<p>授權完成，可以關掉這個分頁，回到終端機。</p>' : '<p>授權沒有完成：' + clean(u.searchParams.get('error') || 'state 不符') + '</p>');
+      const redirect = 'http://127.0.0.1:' + srv.address().port;  // 關掉之前先記下來（關掉後 address() 是 null）
       srv.close();
-      ok ? resolve({ code: u.searchParams.get('code'), redirect: 'http://127.0.0.1:' + srv.address().port }) : reject(new Error('授權沒有完成：' + (u.searchParams.get('error') || 'state 不符')));
+      ok ? resolve({ code: u.searchParams.get('code'), redirect }) : reject(new Error('授權沒有完成：' + (u.searchParams.get('error') || 'state 不符')));
     });
     srv.listen(0, '127.0.0.1', () => {
       const redirect = 'http://127.0.0.1:' + srv.address().port;
@@ -102,7 +103,7 @@ async function setup(id, secret) {
         state, code_challenge: challenge, code_challenge_method: 'S256',
       });
       console.log('用頻道的 Google 帳號（fiveminute.brief）登入並按「允許」。瀏覽器沒有自己打開的話，複製這個網址：\n\n' + url + '\n');
-      try { if (process.platform === 'win32') execFileSync('rundll32', ['url.dll,FileProtocolHandler', url]); else execFileSync(process.platform === 'darwin' ? 'open' : 'xdg-open', [url]); } catch (e) { /* 手動複製 */ }
+      if (!process.env.YT_NO_OPEN) try { if (process.platform === 'win32') execFileSync('rundll32', ['url.dll,FileProtocolHandler', url]); else execFileSync(process.platform === 'darwin' ? 'open' : 'xdg-open', [url]); } catch (e) { /* 手動複製 */ }
     });
   });
   const tok = await json(await fetch(TOKEN, { method: 'POST', body: new URLSearchParams({ client_id: id, client_secret: secret, code: got.code, code_verifier: verifier, redirect_uri: got.redirect, grant_type: 'authorization_code' }) }), 'YouTube 授權');
