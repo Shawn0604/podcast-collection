@@ -7,6 +7,8 @@
 資料
 - data/learning/table.json（tool/learning.js table 產生；reach.yml 每天晚上更新）：每則貼文的 views_24h、views_72h（發出後 24 小時、3 天的觀看，在快照之間內插；null＝還不夠）、
   短影音的 features（程式算的：title_len、question、digits、quote、scenes、narration、style、hook 開場第一句）、labels（你標的）、compare（各特徵的中位數比較）、coverage（量到多少）
+  2026-12-02 起每則短影音另有 watch（最新一次的 avg_s 平均看幾秒、len_s 影片長度、pct 平均看完 %、skip3 Instagram 前 3 秒滑走 %），compare 每組多了 n_pct、median_pct。
+  平台先推給一小群人試看、看得久才再推，所以觀看卡在兩三百時先看 pct 和 skip3：開頭、節奏類的規則用留存判斷，選題、標題類的規則用觀看判斷
 - data/learning/labels.json：你替每支短影音標的特徵，key＝「日期|zh」或「日期|en」
 - routine/playbook-shorts.md：目前學到的規則
 - 上一週的 research/learning/ 報告

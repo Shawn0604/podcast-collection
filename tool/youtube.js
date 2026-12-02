@@ -13,7 +13,8 @@ const { execFileSync } = require('child_process');
 const API = 'https://www.googleapis.com/youtube/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/youtube/v3/videos';
 const TOKEN = 'https://oauth2.googleapis.com/token';
-const SCOPES = ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.readonly'];
+// yt-analytics.readonly：讀每支影片的平均觀看秒數（tool/reach.js）。2026-12-02 第一次授權時還沒有，舊權杖讀不到就略過，重跑 setup 補上
+const SCOPES = ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.readonly', 'https://www.googleapis.com/auth/yt-analytics.readonly'];
 const REPO = 'Shawn0604/podcast-collection';
 
 function loadAuth(env) {
@@ -57,11 +58,24 @@ async function recentUploads(tok, n) {
     published: x.contentDetails.videoPublishedAt || x.snippet.publishedAt })) };
 }
 
-// 影片的觀看、按讚、留言數（一次最多 50 支，每次 1 單位）
+// ISO 8601 的影片長度（PT1M14S）→ 秒
+const isoSec = d => { const m = String(d || '').match(/^P(?:\d+D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:([\d.]+)S)?$/); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : null; };
+
+// 影片的觀看、按讚、留言數和長度（一次最多 50 支，每次 1 單位）
 async function stats(tok, ids) {
   if (!ids.length) return {};
-  const j = await get(tok, '/videos', { part: 'statistics', id: ids.slice(0, 50).join(',') });
-  return Object.fromEntries((j.items || []).map(v => [v.id, { views: Number(v.statistics.viewCount || 0), likes: Number(v.statistics.likeCount || 0), comments: Number(v.statistics.commentCount || 0) }]));
+  const j = await get(tok, '/videos', { part: 'statistics,contentDetails', id: ids.slice(0, 50).join(',') });
+  return Object.fromEntries((j.items || []).map(v => [v.id, { views: Number(v.statistics.viewCount || 0), likes: Number(v.statistics.likeCount || 0), comments: Number(v.statistics.commentCount || 0),
+    len: isoSec((v.contentDetails || {}).duration) }]));
+}
+
+// 每支影片的平均觀看秒數、平均看了幾 %（YouTube Analytics；資料晚 1–2 天才有）。權杖沒有 yt-analytics.readonly 會 403
+async function watch(tok, ids, startDate, endDate) {
+  if (!ids.length) return {};
+  const q = { ids: 'channel==MINE', startDate, endDate, metrics: 'averageViewDuration,averageViewPercentage', dimensions: 'video', filters: 'video==' + ids.slice(0, 200).join(',') };
+  const j = await json(await fetch('https://youtubeanalytics.googleapis.com/v2/reports?' + new URLSearchParams(q), { headers: { Authorization: 'Bearer ' + tok } }), 'YouTube Analytics');
+  const col = (j.columnHeaders || []).map(c => c.name);
+  return Object.fromEntries((j.rows || []).map(r => [r[col.indexOf('video')], { avg_s: Number(r[col.indexOf('averageViewDuration')]) || 0, pct: Number(r[col.indexOf('averageViewPercentage')]) || 0 }]));
 }
 
 // 影片底下的留言（週一週報的讀者之聲用；頻道自己的留言不算）
@@ -141,7 +155,7 @@ async function setup(id, secret) {
   console.log('完成。到 Actions → short → Run workflow 選 check，確認 YouTube 那一項通過');
 }
 
-module.exports = { loadAuth, accessToken, channel, recentDescriptions, recentUploads, stats, comments, upload, SCOPES };
+module.exports = { loadAuth, accessToken, channel, recentDescriptions, recentUploads, stats, watch, comments, upload, isoSec, SCOPES };
 
 if (require.main === module) {
   const [cmd, a, b] = process.argv.slice(2);

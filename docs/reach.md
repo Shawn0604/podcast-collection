@@ -26,6 +26,17 @@
 | YouTube（2026-12-02） | 每支 Shorts 的觀看數（另記按讚、留言）、頻道訂閱人數 | 權杖沿用發片的 `YOUTUBE_*`（[youtube.md](youtube.md)）：`channels?mine=true`（訂閱人數、上傳清單）→ `playlistItems`（最近 14 天）→ `videos?part=statistics`。每次約 3 單位額度（每天 10,000） |
 | 網站 | 每天的造訪次數與瀏覽頁數、最近 14 天最多人看的頁面、訪客從哪個網站連過來 | Cloudflare Web Analytics（2026-11-15 起就在統計，隱私權頁也寫了；見品質準則第 34 條）的 GraphQL `rumPageloadEventsAdaptiveGroups`（`count`＝瀏覽、`sum.visits`＝造訪；依小時分組再換成台北日期；不算 `/admin`；站內換頁、後台登入不算來源）。權杖 `CF_ANALYTICS_TOKEN`（只有「帳戶分析：讀取」）＋ `CLOUDFLARE_ACCOUNT_ID`。**數字是 Cloudflare 抽樣估算**，多半是 10 的倍數 | ✅ 第三階段（2026-11-26） |
 
+**短影音留存**（2026-12-02，使用者：先專注短影音、解決曝光太低）：寫在每則短影音的 `extra`，後台〈曝光〉的「短影音留不留得住人」和「全部貼文」的「平均看」欄、學習循環都用它。
+
+| 平台 | 抓什麼 | 來源 |
+|---|---|---|
+| Facebook Reels | `avg_s` 一次播放平均看幾秒、`len_s` 影片長度、`pct` 看完 %、`plays` 播放次數 | 貼文附件的影片 id → `/{影片}/video_insights?metric=blue_reels_play_count,post_video_avg_time_watched`（毫秒）、`/{影片}?fields=length`；不是 Reels 的改用 `total_video_avg_time_watched` |
+| Instagram Reels | `avg_s`、`skip3` 前 3 秒滑走 % | `/{貼文}/insights?metric=ig_reels_avg_watch_time,reels_skip_rate`（文件沒寫單位，超過 600 當毫秒；`reels_skip_rate` 官方標示估算、開發中，抓不到就只記秒數）。IG 不給影片長度，所以沒有 `pct` |
+| YouTube Shorts | `avg_s`、`len_s`、`pct` | YouTube Analytics `reports?ids=channel==MINE&metrics=averageViewDuration,averageViewPercentage&dimensions=video`（晚 1–2 天）；權杖要有 `yt-analytics.readonly`，2026-12-02 第一次授權沒有這個範圍，讀不到就略過（重跑 `node tool/youtube.js setup` 補上） |
+| Threads、Telegram | 沒有觀看時間 | — |
+
+試算表 `extra` 欄最多 300 字，所以不存留存曲線。
+
 **不做的**：
 
 - **LINE 每則訊息的開啟次數**：API 有，但未滿 20 人時一律不給數字（保護隱私），現在的好友數用不到。

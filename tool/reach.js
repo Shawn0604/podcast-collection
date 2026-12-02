@@ -7,6 +7,8 @@
 //   網站（第三階段，2026-11-26）：Cloudflare Web Analytics 每天的造訪與瀏覽次數、最近 14 天最多人看的頁面、從哪個網站連過來
 //   YouTube（2026-12-02）：頻道最近上傳的每支 Shorts 觀看、按讚、留言數，訂閱人數（權杖沿用發片的 YOUTUBE_*，tool/youtube.js）
 //
+// 短影音另外記「留不留得住人」（2026-12-02，使用者：先專注短影音、解決曝光太低）：extra 的 avg_s＝一次播放平均看幾秒、len_s＝影片長度、
+//   pct＝平均看了幾 %（avg_s ÷ len_s；YouTube 直接給）、skip3＝Instagram 前 3 秒就滑走的比例（官方標示估算、開發中）。抓不到就不寫，不影響觀看數。
 // 觀看數在發文後幾天內還會增加，所以每次都重抓最近 DAYS 天的貼文，用同一個 key 蓋掉舊的數字。
 // 每個平台每天寫一筆 kind=status（成功 1、失敗 0 和原因）。一個平台抓不到只印警告，其他平台照寫；全部都抓不到才 exit 1。
 //
@@ -108,6 +110,14 @@ async function getJson(url, label) {
 // insights 的回應：data[{ name, values:[{ value }] } 或 { name, total_value:{ value } }] → { name: 數字 }
 const metricsOf = j => Object.fromEntries((j.data || []).map(m => [m.name, Number(m.total_value ? m.total_value.value : ((m.values || [])[0] || {}).value) || 0]));
 const sinceOf = today => Math.floor((Date.parse(today + 'T00:00:00+08:00') - DAYS * 86400e3) / 1000);
+// 留存欄位：平均觀看秒數、長度 → 看了幾 %（四捨五入到整數；長度不知道就只記秒數）
+function watchOf(avg_s, len_s, more) {
+  const w = {};
+  if (avg_s != null && isFinite(avg_s)) w.avg_s = Math.round(avg_s * 10) / 10;
+  if (len_s) w.len_s = Math.round(len_s * 10) / 10;
+  if (w.avg_s != null && w.len_s) w.pct = Math.min(100, Math.round(w.avg_s / w.len_s * 100));
+  return Object.assign(w, more || {});
+}
 
 async function threads(token, today) {
   const API = 'https://graph.threads.com/v1.0', q = 'access_token=' + encodeURIComponent(token);
@@ -127,7 +137,7 @@ async function threads(token, today) {
 const FB_VIEW_METRICS = ['post_media_view', 'post_impressions'];
 async function facebook(page, today) {
   const G = 'https://graph.facebook.com/v27.0', q = 'access_token=' + encodeURIComponent(page.token);
-  const list = await getJson(G + '/' + page.id + '/published_posts?fields=id,message,created_time,permalink_url,status_type&limit=50&since=' + sinceOf(today) + '&' + q, 'Facebook 貼文列表');
+  const list = await getJson(G + '/' + page.id + '/published_posts?fields=id,message,created_time,permalink_url,status_type,attachments%7Btarget%7Bid%7D%7D&limit=50&since=' + sinceOf(today) + '&' + q, 'Facebook 貼文列表');
   const rows = [];
   for (const p of list.data || []) {
     let views = null, used = '', last = '';
@@ -136,8 +146,11 @@ async function facebook(page, today) {
       catch (e) { last = e.message; }
     }
     if (views === null) throw new Error(last || 'Facebook 洞察報告沒有觀看數');
+    const type = /video/.test(p.status_type || '') || isShort(p.message) || /\/reel\//.test(p.permalink_url || '') ? 'video' : 'post';
+    const extra = { metric: used };
+    if (type === 'video') try { Object.assign(extra, await fbWatch(G, q, p)); } catch (e) { console.warn('Facebook 觀看秒數抓不到（' + p.id + '）：' + e.message); }
     rows.push({ kind: 'post', platform: 'facebook', item: p.id, date: taipeiDate(Date.parse(p.created_time)), published: p.created_time || '', title: titleOf(p.message), url: p.permalink_url || '',
-      type: /video/.test(p.status_type || '') || isShort(p.message) ? 'video' : 'post', value: views, extra: { metric: used } });
+      type, value: views, extra });
   }
   const info = await getJson(G + '/' + page.id + '?fields=followers_count,fan_count&' + q, 'Facebook 粉專資料');
   const fans = info.followers_count !== undefined ? info.followers_count : info.fan_count;
@@ -145,14 +158,37 @@ async function facebook(page, today) {
   return rows;
 }
 
+// Facebook 短影音：貼文的附件是影片本身（target.id）→ Reels 洞察（blue_reels_play_count、post_video_avg_time_watched 毫秒）＋影片長度（length 秒）。
+// 不是 Reels 的舊影片改用一般影片的 total_video_avg_time_watched
+async function fbWatch(G, q, p) {
+  const vid = ((((p.attachments || {}).data || [])[0] || {}).target || {}).id;
+  if (!vid) return {};
+  let m;
+  try { m = metricsOf(await getJson(G + '/' + vid + '/video_insights?metric=blue_reels_play_count,post_video_avg_time_watched&' + q, 'Facebook Reels 洞察')); }
+  catch (e) { const t = metricsOf(await getJson(G + '/' + vid + '/video_insights?metric=total_video_avg_time_watched&' + q, 'Facebook 影片洞察')); m = { post_video_avg_time_watched: t.total_video_avg_time_watched }; }
+  const info = await getJson(G + '/' + vid + '?fields=length&' + q, 'Facebook 影片長度');
+  return watchOf(m.post_video_avg_time_watched != null ? m.post_video_avg_time_watched / 1000 : null, Number(info.length) || null, m.blue_reels_play_count != null ? { plays: m.blue_reels_play_count } : {});
+}
+
 async function instagram(acct, today) {
   const G = 'https://graph.facebook.com/v27.0', q = 'access_token=' + encodeURIComponent(acct.token), since = sinceOf(today) * 1000;
   const list = await getJson(G + '/' + acct.id + '/media?fields=id,caption,timestamp,media_type,media_product_type,permalink&limit=50&' + q, 'Instagram 貼文列表');
   const rows = [];
   for (const p of (list.data || []).filter(x => Date.parse(x.timestamp) >= since)) {
+    const reel = p.media_product_type === 'REELS' || p.media_type === 'VIDEO';
     const m = metricsOf(await getJson(G + '/' + p.id + '/insights?metric=views,reach&' + q, 'Instagram 洞察報告'));
+    const extra = { reach: m.reach || 0 };
+    // Reels 的平均觀看時間（文件沒寫單位；實測是毫秒，超過 600 就當毫秒）和前 3 秒滑走比例（開發中，抓不到就只記平均時間）
+    if (reel) for (const metric of ['ig_reels_avg_watch_time,reels_skip_rate', 'ig_reels_avg_watch_time']) {
+      try {
+        const w = metricsOf(await getJson(G + '/' + p.id + '/insights?metric=' + metric + '&' + q, 'Instagram Reels 洞察'));
+        const avg = w.ig_reels_avg_watch_time;
+        Object.assign(extra, watchOf(avg == null ? null : avg > 600 ? avg / 1000 : avg, null, w.reels_skip_rate != null ? { skip3: Math.round(w.reels_skip_rate) } : {}));
+        break;
+      } catch (e) { if (!/,/.test(metric)) console.warn('Instagram 觀看秒數抓不到（' + p.id + '）：' + e.message); }
+    }
     rows.push({ kind: 'post', platform: 'instagram', item: p.id, date: taipeiDate(Date.parse(p.timestamp)), published: p.timestamp || '', title: titleOf(p.caption), url: p.permalink || '',
-      type: p.media_product_type === 'REELS' || p.media_type === 'VIDEO' ? 'video' : 'post', value: m.views || 0, extra: { reach: m.reach || 0 } });
+      type: reel ? 'video' : 'post', value: m.views || 0, extra });
   }
   const info = await getJson(G + '/' + acct.id + '?fields=followers_count&' + q, 'Instagram 帳號資料');
   if (info.followers_count !== undefined) rows.push({ kind: 'audience', platform: 'instagram', item: today, date: today, value: info.followers_count });
@@ -169,8 +205,12 @@ async function youtube(auth, today) {
   const { channel, items } = await yt.recentUploads(tok, 50);
   const recent = items.filter(v => Date.parse(v.published) >= since);
   const st = await yt.stats(tok, recent.map(v => v.id));
-  const rows = recent.map(v => ({ kind: 'post', platform: 'youtube', item: v.id, date: taipeiDate(Date.parse(v.published)), published: v.published || '', title: titleOf(v.title), url: 'https://www.youtube.com/shorts/' + v.id,
-    type: 'video', value: (st[v.id] || {}).views || 0, extra: { likes: (st[v.id] || {}).likes || 0, comments: (st[v.id] || {}).comments || 0 } }));
+  let w = {};
+  try { w = await yt.watch(tok, recent.map(v => v.id), taipeiDate(since), today); }
+  catch (e) { console.warn('YouTube 觀看秒數抓不到（權杖要有 yt-analytics.readonly，重跑 node tool/youtube.js setup）：' + e.message.slice(0, 160)); }
+  const rows = recent.map(v => { const s = st[v.id] || {}, x = w[v.id];
+    return { kind: 'post', platform: 'youtube', item: v.id, date: taipeiDate(Date.parse(v.published)), published: v.published || '', title: titleOf(v.title), url: 'https://www.youtube.com/shorts/' + v.id,
+      type: 'video', value: s.views || 0, extra: Object.assign({ likes: s.likes || 0, comments: s.comments || 0 }, x ? Object.assign(watchOf(x.avg_s, s.len), { pct: Math.round(x.pct) }) : (s.len ? { len_s: s.len } : {})) }; });
   if (channel.subscribers !== null) rows.push({ kind: 'audience', platform: 'youtube', item: today, date: today, value: channel.subscribers });
   return rows;
 }
@@ -250,4 +290,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error('✗ ' + e.message); process.exit(1); });
-module.exports = { parseTelegram, count, uname, titleOf, metricsOf, youtube };
+module.exports = { parseTelegram, count, uname, titleOf, metricsOf, youtube, watchOf, fbWatch };

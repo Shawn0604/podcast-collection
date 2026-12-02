@@ -1108,7 +1108,8 @@ function adminReach() {
     let extra = null; try { extra = v[9] ? JSON.parse(v[9]) : null; } catch (e) { }
     if (up > last) last = up;
     const at = up ? Utilities.formatDate(new Date(up), TZ, 'MM/dd HH:mm') : '';
-    if (kind === 'post' && date >= d30) out.posts.push({ date, platform, item: String(v[4]).replace(/^'/, ''), title: String(v[5]), url: String(v[6]), type: String(v[7]), views: Number(v[8]) || 0, at });
+    if (kind === 'post' && date >= d30) out.posts.push({ date, platform, item: String(v[4]).replace(/^'/, ''), title: String(v[5]), url: String(v[6]), type: String(v[7]), views: Number(v[8]) || 0, at,
+      watch: extra && extra.avg_s != null ? { avg_s: extra.avg_s, len_s: extra.len_s, pct: extra.pct, skip3: extra.skip3 } : null });  // 短影音留存（tool/reach.js，2026-12-02）
     else if ((kind === 'audience' || kind === 'delivered' || kind === 'visits') && date >= d60) out[kind].push({ date, platform, value: Number(v[8]) || 0, extra });
     else if (kind === 'page' || kind === 'ref') out[kind + 's'].push({ date, title: String(v[5]), url: String(v[6]), value: Number(v[8]) || 0, extra });
     else if (kind === 'status' && (!out.status[platform] || date >= out.status[platform].date)) out.status[platform] = { date, ok: Number(v[8]) === 1, note: String(v[5]), at };

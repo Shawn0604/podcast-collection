@@ -9,6 +9,7 @@ const yt = require('./youtube');
 const { captionOf, headOf, PLATFORMS } = require('./short_post');
 
 const calls = [];
+let analyticsOk = true;
 const reply = (status, body, headers) => ({ ok: status < 400, status, headers: { get: k => (headers || {})[k.toLowerCase()] || null }, json: async () => body });
 global.fetch = async (url, opt) => {
   opt = opt || {};
@@ -22,7 +23,15 @@ global.fetch = async (url, opt) => {
   if (u.pathname === '/youtube/v3/playlistItems') return reply(200, { items: [
     { snippet: { title: '新的', description: 'x\n早上五分鐘｜短影音｜12/1（二）', publishedAt: '2026-12-02T08:40:00Z' }, contentDetails: { videoId: 'V1', videoPublishedAt: '2026-12-02T08:40:00Z' } },
     { snippet: { title: '很舊的', description: '', publishedAt: '2026-10-01T00:00:00Z' }, contentDetails: { videoId: 'V0', videoPublishedAt: '2026-10-01T00:00:00Z' } }] });
-  if (u.pathname === '/youtube/v3/videos') return reply(200, { items: u.searchParams.get('id').split(',').map(id => ({ id, statistics: { viewCount: '345', likeCount: '7', commentCount: '2' } })) });
+  if (u.pathname === '/youtube/v3/videos') return reply(200, { items: u.searchParams.get('id').split(',').map(id => ({ id, statistics: { viewCount: '345', likeCount: '7', commentCount: '2' }, contentDetails: { duration: 'PT1M14S' } })) });
+  if (u.host === 'youtubeanalytics.googleapis.com') return analyticsOk
+    ? reply(200, { columnHeaders: [{ name: 'video' }, { name: 'averageViewDuration' }, { name: 'averageViewPercentage' }], rows: [['V1', 21, 28.6]] })
+    : reply(403, { error: { message: 'Insufficient Permission' } });
+  // Facebook Graph（reach.js fbWatch）
+  if (u.host === 'graph.facebook.com' && /\/VID9\/video_insights$/.test(u.pathname)) return /blue_reels/.test(u.searchParams.get('metric'))
+    ? reply(200, { data: [{ name: 'blue_reels_play_count', values: [{ value: 310 }] }, { name: 'post_video_avg_time_watched', values: [{ value: 9600 }] }] })
+    : reply(400, { error: { message: 'x' } });
+  if (u.host === 'graph.facebook.com' && /\/VID9$/.test(u.pathname)) return reply(200, { length: 80, id: 'VID9' });
   if (u.pathname === '/youtube/v3/commentThreads') return reply(200, { items: [
     { snippet: { topLevelComment: { snippet: { textDisplay: '會破千億', publishedAt: '2026-12-02T10:00:00Z', authorChannelId: { value: 'UCviewer' } } } } },
     { snippet: { topLevelComment: { snippet: { textDisplay: '頻道自己的留言', publishedAt: '2026-12-02T10:01:00Z', authorChannelId: { value: 'UC1' } } } } }] });
@@ -43,7 +52,9 @@ global.fetch = async (url, opt) => {
   const up = await yt.recentUploads(tok, 50);
   assert.deepStrictEqual(up.items.map(v => v.id), ['V1', 'V0']);
   const st = await yt.stats(tok, ['V1']);
-  assert.deepStrictEqual(st.V1, { views: 345, likes: 7, comments: 2 });
+  assert.deepStrictEqual(st.V1, { views: 345, likes: 7, comments: 2, len: 74 });
+  assert.deepStrictEqual([yt.isoSec('PT1M14S'), yt.isoSec('PT59.5S'), yt.isoSec('PT1H2M')], [74, 59.5, 3720]);
+  assert.deepStrictEqual(await yt.watch(tok, ['V1'], '2026-11-19', '2026-12-03'), { V1: { avg_s: 21, pct: 28.6 } });
   const cm = await yt.comments(tok, 'V1', 'UC1');
   assert.deepStrictEqual(cm, [{ text: '會破千億', date: '2026-12-02' }], 'own channel comments are dropped');
   const descs = await yt.recentDescriptions(tok, 15);
@@ -73,6 +84,19 @@ global.fetch = async (url, opt) => {
   const reachRows = await require('./reach').youtube(auth, '2026-12-03');
   const vid = reachRows.filter(r => r.kind === 'post');
   assert.deepStrictEqual(vid.map(r => [r.platform, r.item, r.date, r.type, r.value, r.extra.likes, r.extra.comments]), [['youtube', 'V1', '2026-12-02', 'video', 345, 7, 2]]);
+  assert.deepStrictEqual([vid[0].extra.avg_s, vid[0].extra.len_s, vid[0].extra.pct], [21, 74, 29], 'YouTube watch time and percent from Analytics');
+  analyticsOk = false;  // 舊權杖沒有 yt-analytics.readonly：觀看數照寫，只少了留存
+  const noW = (await require('./reach').youtube(auth, '2026-12-03')).find(r => r.kind === 'post');
+  assert.deepStrictEqual([noW.value, noW.extra.avg_s, noW.extra.len_s], [345, undefined, 74]);
+  analyticsOk = true;
+
+  // reach.js：Facebook Reels 留存（毫秒 → 秒）、Instagram 毫秒判斷、watchOf
+  const R = require('./reach');
+  const fw = await R.fbWatch('https://graph.facebook.com/v27.0', 'access_token=t', { attachments: { data: [{ target: { id: 'VID9' } }] } });
+  assert.deepStrictEqual(fw, { avg_s: 9.6, len_s: 80, pct: 12, plays: 310 });
+  assert.deepStrictEqual(await R.fbWatch('g', 'q', {}), {}, 'no attachment → nothing');
+  assert.deepStrictEqual(R.watchOf(12, null, { skip3: 40 }), { avg_s: 12, skip3: 40 }, 'Instagram has no length → seconds only');
+  assert.strictEqual(R.watchOf(120, 60).pct, 100, 'replays never push past 100%');
   assert.strictEqual(vid[0].url, 'https://www.youtube.com/shorts/V1');
   assert.deepStrictEqual(reachRows.filter(r => r.kind === 'audience').map(r => [r.platform, r.value]), [['youtube', 12]]);
 

@@ -40,7 +40,7 @@ short.yml → short_post.js（其他平台貼完之後）
 ## 後台與助理
 
 - **今天**：中英文短影音各多一格 YouTube（`rules.js` 的 `YOUTUBE_FROM` 那天起）
-- **曝光**：reach.yml 每天抓每支 Shorts 的觀看、按讚、留言和頻道訂閱人數（[reach.md](reach.md)），平台顏色是 dataviz 的紫（淺色 `#6250d6`、深色 `#9085e9`，validate_palette 兩種模式相鄰比較都過）。沒用第 6 色綠：全部一起比時，綠和 Threads 青綠（深色 ΔE 9.8）、FB 黃、TG 英文橘都分不清；紫只和 TG 中文藍接近（TG 中文觀看最少、堆疊在另一端，圖例和數值標籤補足）；網站來源把 youtube.com 算成 YouTube
+- **曝光**：reach.yml 每天抓每支 Shorts 的觀看、按讚、留言、平均看幾秒和看完 %（YouTube Analytics，權杖要有 `yt-analytics.readonly`）和頻道訂閱人數（[reach.md](reach.md)），平台顏色是 dataviz 的紫（淺色 `#6250d6`、深色 `#9085e9`，validate_palette 兩種模式相鄰比較都過）。沒用第 6 色綠：全部一起比時，綠和 Threads 青綠（深色 ΔE 9.8）、FB 黃、TG 英文橘都分不清；紫只和 TG 中文藍接近（TG 中文觀看最少、堆疊在另一端，圖例和數值標籤補足）；網站來源把 youtube.com 算成 YouTube
 - **值班助理**：只差 YouTube 時自己重發一次（同一期再跑 post，其他平台會跳過）；其他狀況照舊交給 Claude（[admin.md](admin.md)〈值班助理〉）
 - **週一週報**：讀者之聲多讀 YouTube 影片底下的留言（research.yml → tool/weekly_data.js；讀不到記在 `comment_errors`）
 - **Telegram 機器人**：數據頁的平台名稱、網站來源認得 YouTube

@@ -24,7 +24,7 @@ assert.strictEqual(L.features({ title: 'Why did Nvidia fall?' }, 'en').question,
 const rowsFile = path.join(tmp, 'rows.json');
 const snap = (hours, views) => {
   fs.writeFileSync(rowsFile, JSON.stringify({ fetched_at: new Date(pub + hours * H).toISOString(), rows: [
-    { kind: 'post', platform: 'facebook', item: '111', date: '2026-11-20', published: new Date(pub).toISOString(), type: 'video', title: '黃仁勳：中國不是敵人', url: 'https://fb/1', value: views },
+    { kind: 'post', platform: 'facebook', item: '111', date: '2026-11-20', published: new Date(pub).toISOString(), type: 'video', title: '黃仁勳：中國不是敵人', url: 'https://fb/1', value: views, extra: { metric: 'post_media_view', avg_s: 20, len_s: 80, pct: 25, plays: views } },
     { kind: 'post', platform: 'facebook', item: '222', date: '2026-11-20', published: new Date(pub).toISOString(), type: 'post', title: '早上五分鐘 11/20', url: 'https://fb/2', value: Math.round(views / 50) },
     { kind: 'post', platform: 'threads', item: '333', date: '2026-11-20', published: '', type: 'video', title: 'Nvidia: China is not our enemy', url: 'https://th/3', value: views / 10 },
   ] }));
@@ -53,7 +53,8 @@ const th = t.rows.find(r => r.platform === 'threads');
 assert.strictEqual(th.lang, 'en'); assert.strictEqual(th.short, 'en/2026-11-20');
 assert.deepStrictEqual(cov, { posts: 3, with_24h: 3, with_72h: 3, videos: 2, videos_with_short: 2, videos_labeled: 1, baseline_from: '2026-11-01', shorts_with_24h: 2, shorts_with_24h_all: 2 });
 const g = t.compare.find(c => c.platform === 'facebook' && c.lang === 'zh' && c.feature === 'title_type');
-assert.deepStrictEqual(g.values['人名原話'], { n: 1, median_24h: fb.views_24h });
+assert.deepStrictEqual(g.values['人名原話'], { n: 1, median_24h: fb.views_24h, n_pct: 1, median_pct: 25 });
+assert.deepStrictEqual([fb.watch.avg_s, fb.watch.pct], [20, 25], '留存跟著貼文進表');
 assert.ok(t.image_posts_median_24h.facebook > 0);
 
 // 太舊的（60 天前）會清掉

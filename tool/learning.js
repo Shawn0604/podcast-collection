@@ -38,6 +38,8 @@ function snapshot(file, now) {
     const last = p.snaps[p.snaps.length - 1];
     if (h < 0 || (last && h - last.h < 6)) continue;  // 6 小時內重抓的不重複記
     p.snaps.push({ h, v: Number(r.value) || 0 });
+    // 留存（2026-12-02）：只留最新一次（看幾秒、看完幾 %、前 3 秒滑走），後幾天會越來越準
+    if (r.extra && r.extra.avg_s != null) p.watch = { avg_s: r.extra.avg_s, len_s: r.extra.len_s, pct: r.extra.pct, skip3: r.extra.skip3, h };
     added++;
   }
   const cut = tpDate((now || Date.now()) - KEEP_DAYS * 864e5);
@@ -91,7 +93,7 @@ function table(now) {
     const r = { platform: p.platform, date: p.date, lang, type: p.type || 'post', title: p.title, url: p.url,
       weekday: new Date(pub + 8 * H).getUTCDay(), hour: new Date(pub + 8 * H).getUTCHours(),
       age_h: p.snaps.length ? p.snaps[p.snaps.length - 1].h : null, views_now: p.snaps.length ? p.snaps[p.snaps.length - 1].v : null,
-      views_24h: at(p.snaps, 24), views_72h: at(p.snaps, 72) };
+      views_24h: at(p.snaps, 24), views_72h: at(p.snaps, 72), watch: p.watch || null };
     if (r.type === 'video') {
       const s = shortOf(p.date, lang);
       if (s) { r.short = (lang === 'en' ? 'en/' : '') + p.date; r.features = features(s, lang); r.labels = labels[p.date + '|' + lang] || null; }
@@ -101,16 +103,18 @@ function table(now) {
 
   // 比較：同一個平台、同一種語言的短影音裡，某個特徵是／不是時，24 小時觀看的中位數（n 很小時只當參考）
   const groups = {};
-  const add = (key, val, v) => { const g = groups[key] = groups[key] || {}; (g[val] = g[val] || []).push(v); };
+  // 每組另外記看完 % 的中位數（有留存的才算；n_pct 是有幾支）：觀看多不多和留不留得住人一起看
+  const add = (key, val, r) => { const g = groups[key] = groups[key] || {}; (g[val] = g[val] || []).push(r); };
   for (const r of rows.filter(r => r.type === 'video' && r.views_24h != null)) {
     const base = r.platform + '|' + r.lang;
-    add(base + '|all', 'all', r.views_24h);
-    if (r.features) for (const f of ['question', 'digits', 'quote']) add(base + '|' + f, String(r.features[f]), r.views_24h);
-    if (r.labels) for (const [f, v] of Object.entries(r.labels)) add(base + '|' + f, String(v), r.views_24h);
+    add(base + '|all', 'all', r);
+    if (r.features) for (const f of ['question', 'digits', 'quote']) add(base + '|' + f, String(r.features[f]), r);
+    if (r.labels) for (const [f, v] of Object.entries(r.labels)) add(base + '|' + f, String(v), r);
   }
   const compare = Object.entries(groups).map(([k, g]) => {
     const [platform, lang, feature] = k.split('|');
-    return { platform, lang, feature, values: Object.fromEntries(Object.entries(g).map(([v, a]) => [v, { n: a.length, median_24h: median(a) }])) };
+    return { platform, lang, feature, values: Object.fromEntries(Object.entries(g).map(([v, a]) => { const pc = a.map(r => r.watch && r.watch.pct).filter(x => x != null);
+      return [v, { n: a.length, median_24h: median(a.map(r => r.views_24h)), n_pct: pc.length, median_pct: median(pc) }]; })) };
   });
   const posts = rows.filter(r => r.type === 'post' && r.views_24h != null);
   const out = { built_at: new Date(now || Date.now()).toISOString(), note: '24 小時／3 天觀看是在前後兩次快照之間內插；null＝還沒有足夠的快照',
