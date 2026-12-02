@@ -1,20 +1,22 @@
 {
- "built_at": "2026-12-01T06:00:57.501Z",
+ "built_at": "2026-12-02T09:22:03.834Z",
  "note": "24 小時／3 天觀看是在前後兩次快照之間內插；null＝還沒有足夠的快照",
  "coverage": {
-  "posts": 145,
-  "with_24h": 31,
-  "with_72h": 34,
-  "videos": 60,
-  "videos_with_short": 60,
+  "posts": 159,
+  "with_24h": 45,
+  "with_72h": 47,
+  "videos": 69,
+  "videos_with_short": 69,
   "videos_labeled": 52,
-  "shorts_with_24h": 5
+  "baseline_from": "2026-12-02",
+  "shorts_with_24h": 0,
+  "shorts_with_24h_all": 7
  },
  "image_posts_median_24h": {
   "telegram-zh": 1,
-  "threads": 145,
-  "facebook": 6,
-  "instagram": 3,
+  "threads": 136,
+  "facebook": 3,
+  "instagram": 2,
   "telegram-en": 2
  },
  "compare": [
@@ -24,7 +26,7 @@
    "feature": "all",
    "values": {
     "all": {
-     "n": 2,
+     "n": 3,
      "median_24h": 1
     }
    }
@@ -35,7 +37,7 @@
    "feature": "question",
    "values": {
     "false": {
-     "n": 2,
+     "n": 3,
      "median_24h": 1
     }
    }
@@ -46,7 +48,7 @@
    "feature": "digits",
    "values": {
     "true": {
-     "n": 2,
+     "n": 3,
      "median_24h": 1
     }
    }
@@ -57,8 +59,316 @@
    "feature": "quote",
    "values": {
     "false": {
-     "n": 2,
+     "n": 3,
      "median_24h": 1
+    }
+   }
+  },
+  {
+   "platform": "threads",
+   "lang": "zh",
+   "feature": "all",
+   "values": {
+    "all": {
+     "n": 3,
+     "median_24h": 31
+    }
+   }
+  },
+  {
+   "platform": "threads",
+   "lang": "zh",
+   "feature": "question",
+   "values": {
+    "false": {
+     "n": 3,
+     "median_24h": 31
+    }
+   }
+  },
+  {
+   "platform": "threads",
+   "lang": "zh",
+   "feature": "digits",
+   "values": {
+    "true": {
+     "n": 3,
+     "median_24h": 31
+    }
+   }
+  },
+  {
+   "platform": "threads",
+   "lang": "zh",
+   "feature": "quote",
+   "values": {
+    "false": {
+     "n": 3,
+     "median_24h": 31
+    }
+   }
+  },
+  {
+   "platform": "facebook",
+   "lang": "zh",
+   "feature": "all",
+   "values": {
+    "all": {
+     "n": 3,
+     "median_24h": 24
+    }
+   }
+  },
+  {
+   "platform": "facebook",
+   "lang": "zh",
+   "feature": "question",
+   "values": {
+    "false": {
+     "n": 3,
+     "median_24h": 24
+    }
+   }
+  },
+  {
+   "platform": "facebook",
+   "lang": "zh",
+   "feature": "digits",
+   "values": {
+    "true": {
+     "n": 3,
+     "median_24h": 24
+    }
+   }
+  },
+  {
+   "platform": "facebook",
+   "lang": "zh",
+   "feature": "quote",
+   "values": {
+    "false": {
+     "n": 3,
+     "median_24h": 24
+    }
+   }
+  },
+  {
+   "platform": "instagram",
+   "lang": "zh",
+   "feature": "all",
+   "values": {
+    "all": {
+     "n": 3,
+     "median_24h": 7
+    }
+   }
+  },
+  {
+   "platform": "instagram",
+   "lang": "zh",
+   "feature": "question",
+   "values": {
+    "false": {
+     "n": 3,
+     "median_24h": 7
+    }
+   }
+  },
+  {
+   "platform": "instagram",
+   "lang": "zh",
+   "feature": "digits",
+   "values": {
+    "true": {
+     "n": 3,
+     "median_24h": 7
+    }
+   }
+  },
+  {
+   "platform": "instagram",
+   "lang": "zh",
+   "feature": "quote",
+   "values": {
+    "false": {
+     "n": 3,
+     "median_24h": 7
+    }
+   }
+  },
+  {
+   "platform": "telegram-en",
+   "lang": "en",
+   "feature": "all",
+   "values": {
+    "all": {
+     "n": 4,
+     "median_24h": 2
+    }
+   }
+  },
+  {
+   "platform": "telegram-en",
+   "lang": "en",
+   "feature": "question",
+   "values": {
+    "false": {
+     "n": 4,
+     "median_24h": 2
+    }
+   }
+  },
+  {
+   "platform": "telegram-en",
+   "lang": "en",
+   "feature": "digits",
+   "values": {
+    "true": {
+     "n": 4,
+     "median_24h": 2
+    }
+   }
+  },
+  {
+   "platform": "telegram-en",
+   "lang": "en",
+   "feature": "quote",
+   "values": {
+    "false": {
+     "n": 4,
+     "median_24h": 2
+    }
+   }
+  },
+  {
+   "platform": "threads",
+   "lang": "en",
+   "feature": "all",
+   "values": {
+    "all": {
+     "n": 4,
+     "median_24h": 5
+    }
+   }
+  },
+  {
+   "platform": "threads",
+   "lang": "en",
+   "feature": "question",
+   "values": {
+    "false": {
+     "n": 4,
+     "median_24h": 5
+    }
+   }
+  },
+  {
+   "platform": "threads",
+   "lang": "en",
+   "feature": "digits",
+   "values": {
+    "true": {
+     "n": 4,
+     "median_24h": 5
+    }
+   }
+  },
+  {
+   "platform": "threads",
+   "lang": "en",
+   "feature": "quote",
+   "values": {
+    "false": {
+     "n": 4,
+     "median_24h": 5
+    }
+   }
+  },
+  {
+   "platform": "facebook",
+   "lang": "en",
+   "feature": "all",
+   "values": {
+    "all": {
+     "n": 4,
+     "median_24h": 203
+    }
+   }
+  },
+  {
+   "platform": "facebook",
+   "lang": "en",
+   "feature": "question",
+   "values": {
+    "false": {
+     "n": 4,
+     "median_24h": 203
+    }
+   }
+  },
+  {
+   "platform": "facebook",
+   "lang": "en",
+   "feature": "digits",
+   "values": {
+    "true": {
+     "n": 4,
+     "median_24h": 203
+    }
+   }
+  },
+  {
+   "platform": "facebook",
+   "lang": "en",
+   "feature": "quote",
+   "values": {
+    "false": {
+     "n": 4,
+     "median_24h": 203
+    }
+   }
+  },
+  {
+   "platform": "instagram",
+   "lang": "en",
+   "feature": "all",
+   "values": {
+    "all": {
+     "n": 4,
+     "median_24h": 26
+    }
+   }
+  },
+  {
+   "platform": "instagram",
+   "lang": "en",
+   "feature": "question",
+   "values": {
+    "false": {
+     "n": 4,
+     "median_24h": 26
+    }
+   }
+  },
+  {
+   "platform": "instagram",
+   "lang": "en",
+   "feature": "digits",
+   "values": {
+    "true": {
+     "n": 4,
+     "median_24h": 26
+    }
+   }
+  },
+  {
+   "platform": "instagram",
+   "lang": "en",
+   "feature": "quote",
+   "values": {
+    "false": {
+     "n": 4,
+     "median_24h": 26
     }
    }
   },
@@ -136,50 +446,6 @@
   {
    "platform": "threads",
    "lang": "zh",
-   "feature": "all",
-   "values": {
-    "all": {
-     "n": 2,
-     "median_24h": 39
-    }
-   }
-  },
-  {
-   "platform": "threads",
-   "lang": "zh",
-   "feature": "question",
-   "values": {
-    "false": {
-     "n": 2,
-     "median_24h": 39
-    }
-   }
-  },
-  {
-   "platform": "threads",
-   "lang": "zh",
-   "feature": "digits",
-   "values": {
-    "true": {
-     "n": 2,
-     "median_24h": 39
-    }
-   }
-  },
-  {
-   "platform": "threads",
-   "lang": "zh",
-   "feature": "quote",
-   "values": {
-    "false": {
-     "n": 2,
-     "median_24h": 39
-    }
-   }
-  },
-  {
-   "platform": "threads",
-   "lang": "zh",
    "feature": "title_type",
    "values": {
     "具名陳述": {
@@ -245,50 +511,6 @@
     "情境": {
      "n": 2,
      "median_24h": 39
-    }
-   }
-  },
-  {
-   "platform": "facebook",
-   "lang": "zh",
-   "feature": "all",
-   "values": {
-    "all": {
-     "n": 2,
-     "median_24h": 117
-    }
-   }
-  },
-  {
-   "platform": "facebook",
-   "lang": "zh",
-   "feature": "question",
-   "values": {
-    "false": {
-     "n": 2,
-     "median_24h": 117
-    }
-   }
-  },
-  {
-   "platform": "facebook",
-   "lang": "zh",
-   "feature": "digits",
-   "values": {
-    "true": {
-     "n": 2,
-     "median_24h": 117
-    }
-   }
-  },
-  {
-   "platform": "facebook",
-   "lang": "zh",
-   "feature": "quote",
-   "values": {
-    "false": {
-     "n": 2,
-     "median_24h": 117
     }
    }
   },
@@ -366,50 +588,6 @@
   {
    "platform": "instagram",
    "lang": "zh",
-   "feature": "all",
-   "values": {
-    "all": {
-     "n": 2,
-     "median_24h": 70
-    }
-   }
-  },
-  {
-   "platform": "instagram",
-   "lang": "zh",
-   "feature": "question",
-   "values": {
-    "false": {
-     "n": 2,
-     "median_24h": 70
-    }
-   }
-  },
-  {
-   "platform": "instagram",
-   "lang": "zh",
-   "feature": "digits",
-   "values": {
-    "true": {
-     "n": 2,
-     "median_24h": 70
-    }
-   }
-  },
-  {
-   "platform": "instagram",
-   "lang": "zh",
-   "feature": "quote",
-   "values": {
-    "false": {
-     "n": 2,
-     "median_24h": 70
-    }
-   }
-  },
-  {
-   "platform": "instagram",
-   "lang": "zh",
    "feature": "title_type",
    "values": {
     "具名陳述": {
@@ -475,50 +653,6 @@
     "情境": {
      "n": 2,
      "median_24h": 70
-    }
-   }
-  },
-  {
-   "platform": "telegram-en",
-   "lang": "en",
-   "feature": "all",
-   "values": {
-    "all": {
-     "n": 3,
-     "median_24h": 2
-    }
-   }
-  },
-  {
-   "platform": "telegram-en",
-   "lang": "en",
-   "feature": "question",
-   "values": {
-    "false": {
-     "n": 3,
-     "median_24h": 2
-    }
-   }
-  },
-  {
-   "platform": "telegram-en",
-   "lang": "en",
-   "feature": "digits",
-   "values": {
-    "true": {
-     "n": 3,
-     "median_24h": 2
-    }
-   }
-  },
-  {
-   "platform": "telegram-en",
-   "lang": "en",
-   "feature": "quote",
-   "values": {
-    "false": {
-     "n": 3,
-     "median_24h": 2
     }
    }
   },
@@ -590,50 +724,6 @@
     "情境": {
      "n": 2,
      "median_24h": 2
-    }
-   }
-  },
-  {
-   "platform": "threads",
-   "lang": "en",
-   "feature": "all",
-   "values": {
-    "all": {
-     "n": 3,
-     "median_24h": 5
-    }
-   }
-  },
-  {
-   "platform": "threads",
-   "lang": "en",
-   "feature": "question",
-   "values": {
-    "false": {
-     "n": 3,
-     "median_24h": 5
-    }
-   }
-  },
-  {
-   "platform": "threads",
-   "lang": "en",
-   "feature": "digits",
-   "values": {
-    "true": {
-     "n": 3,
-     "median_24h": 5
-    }
-   }
-  },
-  {
-   "platform": "threads",
-   "lang": "en",
-   "feature": "quote",
-   "values": {
-    "false": {
-     "n": 3,
-     "median_24h": 5
     }
    }
   },
@@ -711,50 +801,6 @@
   {
    "platform": "facebook",
    "lang": "en",
-   "feature": "all",
-   "values": {
-    "all": {
-     "n": 3,
-     "median_24h": 199
-    }
-   }
-  },
-  {
-   "platform": "facebook",
-   "lang": "en",
-   "feature": "question",
-   "values": {
-    "false": {
-     "n": 3,
-     "median_24h": 199
-    }
-   }
-  },
-  {
-   "platform": "facebook",
-   "lang": "en",
-   "feature": "digits",
-   "values": {
-    "true": {
-     "n": 3,
-     "median_24h": 199
-    }
-   }
-  },
-  {
-   "platform": "facebook",
-   "lang": "en",
-   "feature": "quote",
-   "values": {
-    "false": {
-     "n": 3,
-     "median_24h": 199
-    }
-   }
-  },
-  {
-   "platform": "facebook",
-   "lang": "en",
    "feature": "title_type",
    "values": {
     "數字對比": {
@@ -820,50 +866,6 @@
     "情境": {
      "n": 2,
      "median_24h": 189
-    }
-   }
-  },
-  {
-   "platform": "instagram",
-   "lang": "en",
-   "feature": "all",
-   "values": {
-    "all": {
-     "n": 3,
-     "median_24h": 22
-    }
-   }
-  },
-  {
-   "platform": "instagram",
-   "lang": "en",
-   "feature": "question",
-   "values": {
-    "false": {
-     "n": 3,
-     "median_24h": 22
-    }
-   }
-  },
-  {
-   "platform": "instagram",
-   "lang": "en",
-   "feature": "digits",
-   "values": {
-    "true": {
-     "n": 3,
-     "median_24h": 22
-    }
-   }
-  },
-  {
-   "platform": "instagram",
-   "lang": "en",
-   "feature": "quote",
-   "values": {
-    "false": {
-     "n": 3,
-     "median_24h": 22
     }
    }
   },
@@ -942,6 +944,192 @@
  "rows": [
   {
    "platform": "telegram-zh",
+   "date": "2026-12-02",
+   "lang": "zh",
+   "type": "post",
+   "title": "黃仁勳眾院受訪，週四參院作證",
+   "url": "https://t.me/fiveminute_daily_zh/48",
+   "weekday": 3,
+   "hour": 8,
+   "age_h": 9.2,
+   "views_now": 2,
+   "views_24h": null,
+   "views_72h": null
+  },
+  {
+   "platform": "telegram-zh",
+   "date": "2026-12-02",
+   "lang": "zh",
+   "type": "video",
+   "title": "南韓 11 月出口翻倍，台灣 10 月也衝到 967.6 億美元",
+   "url": "https://t.me/fiveminute_daily_zh/50",
+   "weekday": 3,
+   "hour": 16,
+   "age_h": 0.9,
+   "views_now": 2,
+   "views_24h": null,
+   "views_72h": null,
+   "short": "2026-12-02",
+   "features": {
+    "title_len": 32,
+    "question": false,
+    "digits": true,
+    "quote": false,
+    "scenes": 7,
+    "narration": 308,
+    "style": "v6",
+    "hook": "南韓昨天公布"
+   },
+   "labels": null
+  },
+  {
+   "platform": "threads",
+   "date": "2026-12-02",
+   "lang": "zh",
+   "type": "video",
+   "title": "南韓 11 月出口翻倍，台灣 10 月也衝到 967.6 億美元",
+   "url": "https://www.threads.com/@fiveminute.brief/post/DgcH8nIujzn",
+   "weekday": 3,
+   "hour": 16,
+   "age_h": 0.9,
+   "views_now": 12,
+   "views_24h": null,
+   "views_72h": null,
+   "short": "2026-12-02",
+   "features": {
+    "title_len": 32,
+    "question": false,
+    "digits": true,
+    "quote": false,
+    "scenes": 7,
+    "narration": 308,
+    "style": "v6",
+    "hook": "南韓昨天公布"
+   },
+   "labels": null
+  },
+  {
+   "platform": "threads",
+   "date": "2026-12-02",
+   "lang": "zh",
+   "type": "post",
+   "title": "黃仁勳眾院受訪，週四參院作證",
+   "url": "https://www.threads.com/@fiveminute.brief/post/DgbQCn3iYcV",
+   "weekday": 3,
+   "hour": 8,
+   "age_h": 9,
+   "views_now": 92,
+   "views_24h": null,
+   "views_72h": null
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-02",
+   "lang": "zh",
+   "type": "video",
+   "title": "南韓 11 月出口翻倍，台灣 10 月也衝到 967.6 億美元",
+   "url": "https://www.facebook.com/reel/1485140840420393/",
+   "weekday": 3,
+   "hour": 16,
+   "age_h": 0.9,
+   "views_now": 5,
+   "views_24h": null,
+   "views_72h": null,
+   "short": "2026-12-02",
+   "features": {
+    "title_len": 32,
+    "question": false,
+    "digits": true,
+    "quote": false,
+    "scenes": 7,
+    "narration": 308,
+    "style": "v6",
+    "hook": "南韓昨天公布"
+   },
+   "labels": null
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-02",
+   "lang": "zh",
+   "type": "post",
+   "title": "黃仁勳眾院受訪，週四參院作證",
+   "url": "https://www.facebook.com/122112896613542603/posts/122114833401542603",
+   "weekday": 3,
+   "hour": 8,
+   "age_h": 9,
+   "views_now": 9,
+   "views_24h": null,
+   "views_72h": null
+  },
+  {
+   "platform": "instagram",
+   "date": "2026-12-02",
+   "lang": "zh",
+   "type": "video",
+   "title": "南韓 11 月出口翻倍，台灣 10 月也衝到 967.6 億美元",
+   "url": "https://www.instagram.com/reel/DgcIFzrBlPo/",
+   "weekday": 3,
+   "hour": 16,
+   "age_h": 0.9,
+   "views_now": 1,
+   "views_24h": null,
+   "views_72h": null,
+   "short": "2026-12-02",
+   "features": {
+    "title_len": 32,
+    "question": false,
+    "digits": true,
+    "quote": false,
+    "scenes": 7,
+    "narration": 308,
+    "style": "v6",
+    "hook": "南韓昨天公布"
+   },
+   "labels": null
+  },
+  {
+   "platform": "instagram",
+   "date": "2026-12-02",
+   "lang": "zh",
+   "type": "post",
+   "title": "黃仁勳眾院受訪，週四參院作證",
+   "url": "https://www.instagram.com/p/DgbQHTqDWig/",
+   "weekday": 3,
+   "hour": 8,
+   "age_h": 9,
+   "views_now": 1,
+   "views_24h": null,
+   "views_72h": null
+  },
+  {
+   "platform": "youtube",
+   "date": "2026-12-02",
+   "lang": "zh",
+   "type": "video",
+   "title": "南韓 11 月出口翻倍，台灣 10 月也衝到 967.6 億美元",
+   "url": "https://www.youtube.com/shorts/ERn1JOrhUs0",
+   "weekday": 3,
+   "hour": 17,
+   "age_h": 0.1,
+   "views_now": 1,
+   "views_24h": null,
+   "views_72h": null,
+   "short": "2026-12-02",
+   "features": {
+    "title_len": 32,
+    "question": false,
+    "digits": true,
+    "quote": false,
+    "scenes": 7,
+    "narration": 308,
+    "style": "v6",
+    "hook": "南韓昨天公布"
+   },
+   "labels": null
+  },
+  {
+   "platform": "telegram-zh",
    "date": "2026-12-01",
    "lang": "zh",
    "type": "post",
@@ -949,9 +1137,9 @@
    "url": "https://t.me/fiveminute_daily_zh/45",
    "weekday": 2,
    "hour": 8,
-   "age_h": 5.8,
-   "views_now": 1,
-   "views_24h": null,
+   "age_h": 33.2,
+   "views_now": 2,
+   "views_24h": 2,
    "views_72h": null
   },
   {
@@ -963,9 +1151,9 @@
    "url": "https://t.me/fiveminute_daily_zh/47",
    "weekday": 2,
    "hour": 8,
-   "age_h": 5.7,
-   "views_now": 1,
-   "views_24h": null,
+   "age_h": 33,
+   "views_now": 2,
+   "views_24h": 2,
    "views_72h": null,
    "short": "2026-12-01",
    "features": {
@@ -989,9 +1177,9 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgYrQbJsOPX",
    "weekday": 2,
    "hour": 8,
-   "age_h": 5.7,
+   "age_h": 33,
    "views_now": 3,
-   "views_24h": null,
+   "views_24h": 3,
    "views_72h": null,
    "short": "2026-12-01",
    "features": {
@@ -1015,9 +1203,9 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgYrD--DdNk",
    "weekday": 2,
    "hour": 8,
-   "age_h": 5.7,
+   "age_h": 33.1,
    "views_now": 55,
-   "views_24h": null,
+   "views_24h": 55,
    "views_72h": null
   },
   {
@@ -1029,9 +1217,9 @@
    "url": "https://www.facebook.com/reel/2096723264381870/",
    "weekday": 2,
    "hour": 8,
-   "age_h": 5.7,
-   "views_now": 3,
-   "views_24h": null,
+   "age_h": 33,
+   "views_now": 9,
+   "views_24h": 7,
    "views_72h": null,
    "short": "2026-12-01",
    "features": {
@@ -1055,9 +1243,9 @@
    "url": "https://www.facebook.com/122112896613542603/posts/122114481603542603",
    "weekday": 2,
    "hour": 8,
-   "age_h": 5.7,
-   "views_now": 0,
-   "views_24h": null,
+   "age_h": 33.1,
+   "views_now": 3,
+   "views_24h": 2,
    "views_72h": null
   },
   {
@@ -1069,9 +1257,9 @@
    "url": "https://www.instagram.com/reel/DgYrXHXBd9B/",
    "weekday": 2,
    "hour": 8,
-   "age_h": 5.7,
-   "views_now": 4,
-   "views_24h": null,
+   "age_h": 33,
+   "views_now": 9,
+   "views_24h": 7,
    "views_72h": null,
    "short": "2026-12-01",
    "features": {
@@ -1095,10 +1283,128 @@
    "url": "https://www.instagram.com/p/DgYrJ3CjXhG/",
    "weekday": 2,
    "hour": 8,
-   "age_h": 5.7,
+   "age_h": 33.1,
    "views_now": 2,
+   "views_24h": 2,
+   "views_72h": null
+  },
+  {
+   "platform": "telegram-en",
+   "date": "2026-12-01",
+   "lang": "en",
+   "type": "post",
+   "title": "Nvidia's Huang faces Congress today",
+   "url": "https://t.me/fiveminute_daily/45",
+   "weekday": 2,
+   "hour": 20,
+   "age_h": 21.1,
+   "views_now": 1,
    "views_24h": null,
    "views_72h": null
+  },
+  {
+   "platform": "telegram-en",
+   "date": "2026-12-01",
+   "lang": "en",
+   "type": "video",
+   "title": "The S&P 500 fell 10% in 16 days, and Huang's return helped it win back over half",
+   "url": "https://t.me/fiveminute_daily/47",
+   "weekday": 2,
+   "hour": 21,
+   "age_h": 20,
+   "views_now": 1,
+   "views_24h": null,
+   "views_72h": null,
+   "short": "en/2026-12-01",
+   "features": {
+    "title_len": 17,
+    "question": false,
+    "digits": true,
+    "quote": false,
+    "scenes": 6,
+    "narration": 119,
+    "style": "v4",
+    "hook": "Got an S&P 500 fund in your retirement account? November was a wild ride."
+   },
+   "labels": null
+  },
+  {
+   "platform": "threads",
+   "date": "2026-12-01",
+   "lang": "en",
+   "type": "video",
+   "title": "The S&P 500 fell 10% in 16 days, and Huang's return helped it win back over half",
+   "url": "https://www.threads.com/@fiveminute.brief/post/DgaEUg_xIoh",
+   "weekday": 2,
+   "hour": 21,
+   "age_h": 20.1,
+   "views_now": 10,
+   "views_24h": null,
+   "views_72h": null,
+   "short": "en/2026-12-01",
+   "features": {
+    "title_len": 17,
+    "question": false,
+    "digits": true,
+    "quote": false,
+    "scenes": 6,
+    "narration": 119,
+    "style": "v4",
+    "hook": "Got an S&P 500 fund in your retirement account? November was a wild ride."
+   },
+   "labels": null
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-01",
+   "lang": "en",
+   "type": "video",
+   "title": "The S&P 500 fell 10% in 16 days, and Huang's return helped it win back over half",
+   "url": "https://www.facebook.com/reel/3484727151733825/",
+   "weekday": 2,
+   "hour": 21,
+   "age_h": 20.1,
+   "views_now": 10,
+   "views_24h": null,
+   "views_72h": null,
+   "short": "en/2026-12-01",
+   "features": {
+    "title_len": 17,
+    "question": false,
+    "digits": true,
+    "quote": false,
+    "scenes": 6,
+    "narration": 119,
+    "style": "v4",
+    "hook": "Got an S&P 500 fund in your retirement account? November was a wild ride."
+   },
+   "labels": null
+  },
+  {
+   "platform": "instagram",
+   "date": "2026-12-01",
+   "lang": "en",
+   "type": "video",
+   "title": "The S&P 500 fell 10% in 16 days, and Huang's return helped it win back over half",
+   "url": "https://www.instagram.com/reel/DgaEbkUi60w/",
+   "weekday": 2,
+   "hour": 21,
+   "age_h": 20,
+   "views_now": 13,
+   "views_24h": null,
+   "views_72h": null,
+   "short": "en/2026-12-01",
+   "features": {
+    "title_len": 17,
+    "question": false,
+    "digits": true,
+    "quote": false,
+    "scenes": 6,
+    "narration": 119,
+    "style": "v4",
+    "hook": "Got an S&P 500 fund in your retirement account? November was a wild ride."
+   },
+   "labels": null
   },
   {
    "platform": "telegram-zh",
@@ -1109,7 +1415,7 @@
    "url": "https://t.me/fiveminute_daily_zh/43",
    "weekday": 1,
    "hour": 8,
-   "age_h": 29.8,
+   "age_h": 57.2,
    "views_now": 2,
    "views_24h": null,
    "views_72h": null
@@ -1123,9 +1429,9 @@
    "url": "https://t.me/fiveminute_daily/42",
    "weekday": 1,
    "hour": 20,
-   "age_h": 17.8,
+   "age_h": 45.1,
    "views_now": 2,
-   "views_24h": null,
+   "views_24h": 2,
    "views_72h": null
   },
   {
@@ -1137,9 +1443,9 @@
    "url": "https://t.me/fiveminute_daily/44",
    "weekday": 1,
    "hour": 21,
-   "age_h": 16.7,
+   "age_h": 44.1,
    "views_now": 1,
-   "views_24h": null,
+   "views_24h": 1,
    "views_72h": null,
    "short": "en/2026-11-30",
    "features": {
@@ -1163,9 +1469,9 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgXffAsK3-r",
    "weekday": 1,
    "hour": 21,
-   "age_h": 16.7,
+   "age_h": 44.1,
    "views_now": 4,
-   "views_24h": null,
+   "views_24h": 4,
    "views_72h": null,
    "short": "en/2026-11-30",
    "features": {
@@ -1189,8 +1495,8 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgWGDBxmuLr",
    "weekday": 1,
    "hour": 8,
-   "age_h": 29.8,
-   "views_now": 12,
+   "age_h": 57.1,
+   "views_now": 14,
    "views_24h": null,
    "views_72h": null
   },
@@ -1203,9 +1509,9 @@
    "url": "https://www.facebook.com/122112896613542603/posts/122114357313542603",
    "weekday": 1,
    "hour": 22,
-   "age_h": 15.6,
+   "age_h": 43,
    "views_now": 2,
-   "views_24h": null,
+   "views_24h": 2,
    "views_72h": null
   },
   {
@@ -1217,9 +1523,9 @@
    "url": "https://www.facebook.com/reel/1291396729861559/",
    "weekday": 1,
    "hour": 21,
-   "age_h": 16.7,
-   "views_now": 206,
-   "views_24h": null,
+   "age_h": 44.1,
+   "views_now": 207,
+   "views_24h": 206,
    "views_72h": null,
    "short": "en/2026-11-30",
    "features": {
@@ -1243,7 +1549,7 @@
    "url": "https://www.facebook.com/122112896613542603/posts/122114132523542603",
    "weekday": 1,
    "hour": 8,
-   "age_h": 29.7,
+   "age_h": 57.1,
    "views_now": 1,
    "views_24h": null,
    "views_72h": null
@@ -1257,9 +1563,9 @@
    "url": "https://www.instagram.com/reel/DgXfmQ3B9M7/",
    "weekday": 1,
    "hour": 21,
-   "age_h": 16.7,
-   "views_now": 59,
-   "views_24h": null,
+   "age_h": 44.1,
+   "views_now": 64,
+   "views_24h": 60,
    "views_72h": null,
    "short": "en/2026-11-30",
    "features": {
@@ -1283,7 +1589,7 @@
    "url": "https://www.instagram.com/p/DgWGHk3Faqx/",
    "weekday": 1,
    "hour": 8,
-   "age_h": 29.7,
+   "age_h": 57.1,
    "views_now": 3,
    "views_24h": null,
    "views_72h": null
@@ -1297,10 +1603,10 @@
    "url": "https://t.me/fiveminute_daily_zh/40",
    "weekday": 0,
    "hour": 8,
-   "age_h": 53.8,
+   "age_h": 81.2,
    "views_now": 2,
    "views_24h": 1,
-   "views_72h": null
+   "views_72h": 2
   },
   {
    "platform": "telegram-zh",
@@ -1311,10 +1617,10 @@
    "url": "https://t.me/fiveminute_daily_zh/42",
    "weekday": 0,
    "hour": 8,
-   "age_h": 53.7,
+   "age_h": 81,
    "views_now": 2,
    "views_24h": 1,
-   "views_72h": null,
+   "views_72h": 2,
    "short": "2026-11-29",
    "features": {
     "title_len": 25,
@@ -1343,10 +1649,10 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgThkschpRd",
    "weekday": 0,
    "hour": 8,
-   "age_h": 53.7,
+   "age_h": 81,
    "views_now": 36,
    "views_24h": 31,
-   "views_72h": null,
+   "views_72h": 36,
    "short": "2026-11-29",
    "features": {
     "title_len": 25,
@@ -1375,10 +1681,10 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgThao2mQQZ",
    "weekday": 0,
    "hour": 8,
-   "age_h": 53.7,
+   "age_h": 81.1,
    "views_now": 155,
    "views_24h": 154,
-   "views_72h": null
+   "views_72h": 155
   },
   {
    "platform": "facebook",
@@ -1389,10 +1695,10 @@
    "url": "https://www.facebook.com/reel/3045512709129559/",
    "weekday": 0,
    "hour": 8,
-   "age_h": 53.7,
+   "age_h": 81,
    "views_now": 29,
    "views_24h": 24,
-   "views_72h": null,
+   "views_72h": 29,
    "short": "2026-11-29",
    "features": {
     "title_len": 25,
@@ -1421,10 +1727,10 @@
    "url": "https://www.facebook.com/122112896613542603/posts/122113753335542603",
    "weekday": 0,
    "hour": 8,
-   "age_h": 53.7,
+   "age_h": 81.1,
    "views_now": 9,
    "views_24h": 9,
-   "views_72h": null
+   "views_72h": 9
   },
   {
    "platform": "instagram",
@@ -1435,10 +1741,10 @@
    "url": "https://www.instagram.com/reel/DgTh0AuB8W1/",
    "weekday": 0,
    "hour": 8,
-   "age_h": 53.7,
+   "age_h": 81,
    "views_now": 135,
    "views_24h": 132,
-   "views_72h": null,
+   "views_72h": 135,
    "short": "2026-11-29",
    "features": {
     "title_len": 25,
@@ -1467,10 +1773,10 @@
    "url": "https://www.instagram.com/p/DgThfcEk2eY/",
    "weekday": 0,
    "hour": 8,
-   "age_h": 53.7,
+   "age_h": 81.1,
    "views_now": 1,
    "views_24h": 1,
-   "views_72h": null
+   "views_72h": 1
   },
   {
    "platform": "telegram-en",
@@ -1481,7 +1787,7 @@
    "url": "https://t.me/fiveminute_daily/39",
    "weekday": 0,
    "hour": 20,
-   "age_h": 41.8,
+   "age_h": 69.1,
    "views_now": 2,
    "views_24h": 2,
    "views_72h": null
@@ -1495,7 +1801,7 @@
    "url": "https://t.me/fiveminute_daily/41",
    "weekday": 0,
    "hour": 21,
-   "age_h": 40.7,
+   "age_h": 68.1,
    "views_now": 2,
    "views_24h": 2,
    "views_72h": null,
@@ -1527,7 +1833,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgU6qM-hu15",
    "weekday": 0,
    "hour": 21,
-   "age_h": 40.7,
+   "age_h": 68.1,
    "views_now": 11,
    "views_24h": 11,
    "views_72h": null,
@@ -1559,7 +1865,7 @@
    "url": "https://www.facebook.com/reel/1148497574878719/",
    "weekday": 0,
    "hour": 21,
-   "age_h": 40.7,
+   "age_h": 68.1,
    "views_now": 210,
    "views_24h": 199,
    "views_72h": null,
@@ -1591,7 +1897,7 @@
    "url": "https://www.instagram.com/reel/DgU6zXBM7aE/",
    "weekday": 0,
    "hour": 21,
-   "age_h": 40.7,
+   "age_h": 68.1,
    "views_now": 43,
    "views_24h": 30,
    "views_72h": null,
@@ -1623,7 +1929,7 @@
    "url": "https://t.me/fiveminute_daily_zh/37",
    "weekday": 6,
    "hour": 8,
-   "age_h": 77.8,
+   "age_h": 105.2,
    "views_now": 2,
    "views_24h": 1,
    "views_72h": 2
@@ -1637,7 +1943,7 @@
    "url": "https://t.me/fiveminute_daily_zh/39",
    "weekday": 6,
    "hour": 8,
-   "age_h": 77.7,
+   "age_h": 105,
    "views_now": 2,
    "views_24h": 1,
    "views_72h": 2,
@@ -1669,7 +1975,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgQ87fKhr_n",
    "weekday": 6,
    "hour": 8,
-   "age_h": 77.7,
+   "age_h": 105,
    "views_now": 46,
    "views_24h": 46,
    "views_72h": 46,
@@ -1701,7 +2007,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgQ8vvroSdn",
    "weekday": 6,
    "hour": 8,
-   "age_h": 77.7,
+   "age_h": 105.1,
    "views_now": 136,
    "views_24h": 136,
    "views_72h": 136
@@ -1715,7 +2021,7 @@
    "url": "https://www.facebook.com/reel/3713447968812336/",
    "weekday": 6,
    "hour": 8,
-   "age_h": 77.7,
+   "age_h": 105,
    "views_now": 212,
    "views_24h": 210,
    "views_72h": 212,
@@ -1747,7 +2053,7 @@
    "url": "https://www.facebook.com/122112896613542603/posts/122113372251542603",
    "weekday": 6,
    "hour": 8,
-   "age_h": 77.7,
+   "age_h": 105.1,
    "views_now": 4,
    "views_24h": 3,
    "views_72h": 4
@@ -1761,7 +2067,7 @@
    "url": "https://www.instagram.com/reel/DgQ9B_yyrD-/",
    "weekday": 6,
    "hour": 8,
-   "age_h": 77.7,
+   "age_h": 105,
    "views_now": 7,
    "views_24h": 7,
    "views_72h": 7,
@@ -1793,7 +2099,7 @@
    "url": "https://www.instagram.com/p/DgQ80cijT_-/",
    "weekday": 6,
    "hour": 8,
-   "age_h": 77.7,
+   "age_h": 105.1,
    "views_now": 5,
    "views_24h": 5,
    "views_72h": 5
@@ -1807,10 +2113,10 @@
    "url": "https://t.me/fiveminute_daily/36",
    "weekday": 6,
    "hour": 20,
-   "age_h": 65.8,
+   "age_h": 93.1,
    "views_now": 2,
    "views_24h": 2,
-   "views_72h": null
+   "views_72h": 2
   },
   {
    "platform": "telegram-en",
@@ -1821,10 +2127,10 @@
    "url": "https://t.me/fiveminute_daily/38",
    "weekday": 6,
    "hour": 21,
-   "age_h": 64.7,
+   "age_h": 92.1,
    "views_now": 2,
    "views_24h": 2,
-   "views_72h": null,
+   "views_72h": 2,
    "short": "en/2026-11-28",
    "features": {
     "title_len": 14,
@@ -1853,10 +2159,10 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgSVz8Khtmy",
    "weekday": 6,
    "hour": 21,
-   "age_h": 64.7,
+   "age_h": 92.1,
    "views_now": 1,
    "views_24h": 1,
-   "views_72h": null,
+   "views_72h": 1,
    "short": "en/2026-11-28",
    "features": {
     "title_len": 14,
@@ -1885,10 +2191,10 @@
    "url": "https://www.facebook.com/reel/1115641401233759/",
    "weekday": 6,
    "hour": 21,
-   "age_h": 64.7,
+   "age_h": 92.1,
    "views_now": 223,
    "views_24h": 221,
-   "views_72h": null,
+   "views_72h": 223,
    "short": "en/2026-11-28",
    "features": {
     "title_len": 14,
@@ -1917,10 +2223,10 @@
    "url": "https://www.instagram.com/reel/DgSV9QsgaPF/",
    "weekday": 6,
    "hour": 21,
-   "age_h": 64.7,
+   "age_h": 92.1,
    "views_now": 32,
    "views_24h": 22,
-   "views_72h": null,
+   "views_72h": 32,
    "short": "en/2026-11-28",
    "features": {
     "title_len": 14,
@@ -1949,7 +2255,7 @@
    "url": "https://t.me/fiveminute_daily_zh/34",
    "weekday": 5,
    "hour": 8,
-   "age_h": 101.8,
+   "age_h": 129.2,
    "views_now": 2,
    "views_24h": null,
    "views_72h": 2
@@ -1963,7 +2269,7 @@
    "url": "https://t.me/fiveminute_daily_zh/36",
    "weekday": 5,
    "hour": 8,
-   "age_h": 101.7,
+   "age_h": 129.1,
    "views_now": 2,
    "views_24h": null,
    "views_72h": 2,
@@ -1995,7 +2301,7 @@
    "url": "https://t.me/fiveminute_daily/33",
    "weekday": 5,
    "hour": 20,
-   "age_h": 89.8,
+   "age_h": 117.1,
    "views_now": 2,
    "views_24h": 2,
    "views_72h": 2
@@ -2009,7 +2315,7 @@
    "url": "https://t.me/fiveminute_daily/35",
    "weekday": 5,
    "hour": 22,
-   "age_h": 87.1,
+   "age_h": 114.5,
    "views_now": 2,
    "views_24h": 2,
    "views_72h": 2,
@@ -2041,7 +2347,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgP8H0pgFmP",
    "weekday": 5,
    "hour": 22,
-   "age_h": 87.1,
+   "age_h": 114.5,
    "views_now": 5,
    "views_24h": 5,
    "views_72h": 5,
@@ -2073,7 +2379,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgOX5Ghhx0n",
    "weekday": 5,
    "hour": 8,
-   "age_h": 101.7,
+   "age_h": 129.1,
    "views_now": 15,
    "views_24h": null,
    "views_72h": 15,
@@ -2105,7 +2411,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgOXrHoI0Po",
    "weekday": 5,
    "hour": 8,
-   "age_h": 101.7,
+   "age_h": 129.1,
    "views_now": 207,
    "views_24h": null,
    "views_72h": 207
@@ -2119,7 +2425,7 @@
    "url": "https://www.facebook.com/reel/1151764017752327/",
    "weekday": 5,
    "hour": 22,
-   "age_h": 87.1,
+   "age_h": 114.5,
    "views_now": 159,
    "views_24h": 157,
    "views_72h": 159,
@@ -2151,7 +2457,7 @@
    "url": "https://www.facebook.com/reel/1620959289834153/",
    "weekday": 5,
    "hour": 8,
-   "age_h": 101.7,
+   "age_h": 129.1,
    "views_now": 118,
    "views_24h": null,
    "views_72h": 118,
@@ -2183,7 +2489,7 @@
    "url": "https://www.facebook.com/122112896613542603/posts/122113026339542603",
    "weekday": 5,
    "hour": 8,
-   "age_h": 101.7,
+   "age_h": 129.1,
    "views_now": 8,
    "views_24h": null,
    "views_72h": 8
@@ -2197,7 +2503,7 @@
    "url": "https://www.instagram.com/reel/DgP8OHQu1H0/",
    "weekday": 5,
    "hour": 22,
-   "age_h": 87.1,
+   "age_h": 114.5,
    "views_now": 8,
    "views_24h": 6,
    "views_72h": 8,
@@ -2229,7 +2535,7 @@
    "url": "https://www.instagram.com/reel/DgOX-_tq5Na/",
    "weekday": 5,
    "hour": 8,
-   "age_h": 101.7,
+   "age_h": 129.1,
    "views_now": 15,
    "views_24h": null,
    "views_72h": 15,
@@ -2261,7 +2567,7 @@
    "url": "https://www.instagram.com/p/DgOXwlBF5Qf/",
    "weekday": 5,
    "hour": 8,
-   "age_h": 101.7,
+   "age_h": 129.1,
    "views_now": 3,
    "views_24h": null,
    "views_72h": 3
@@ -2275,7 +2581,7 @@
    "url": "https://t.me/fiveminute_daily_zh/31",
    "weekday": 4,
    "hour": 8,
-   "age_h": 125.9,
+   "age_h": 153.3,
    "views_now": 1,
    "views_24h": null,
    "views_72h": 1
@@ -2289,7 +2595,7 @@
    "url": "https://t.me/fiveminute_daily_zh/33",
    "weekday": 4,
    "hour": 8,
-   "age_h": 125.8,
+   "age_h": 153.1,
    "views_now": 2,
    "views_24h": null,
    "views_72h": 2,
@@ -2321,7 +2627,7 @@
    "url": "https://t.me/fiveminute_daily/30",
    "weekday": 4,
    "hour": 20,
-   "age_h": 113.8,
+   "age_h": 141.1,
    "views_now": 2,
    "views_24h": null,
    "views_72h": 2
@@ -2335,7 +2641,7 @@
    "url": "https://t.me/fiveminute_daily/32",
    "weekday": 4,
    "hour": 21,
-   "age_h": 112.7,
+   "age_h": 140.1,
    "views_now": 2,
    "views_24h": null,
    "views_72h": 2,
@@ -2367,7 +2673,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgNMPs8hgNP",
    "weekday": 4,
    "hour": 21,
-   "age_h": 112.7,
+   "age_h": 140.1,
    "views_now": 5,
    "views_24h": null,
    "views_72h": 5,
@@ -2399,7 +2705,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgLyomDOV85",
    "weekday": 4,
    "hour": 8,
-   "age_h": 125.8,
+   "age_h": 153.1,
    "views_now": 3,
    "views_24h": null,
    "views_72h": 3,
@@ -2431,7 +2737,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgLyXMEkR2f",
    "weekday": 4,
    "hour": 8,
-   "age_h": 125.8,
+   "age_h": 153.2,
    "views_now": 134,
    "views_24h": null,
    "views_72h": 134
@@ -2445,7 +2751,7 @@
    "url": "https://www.facebook.com/reel/1655316916637377/",
    "weekday": 4,
    "hour": 21,
-   "age_h": 112.7,
+   "age_h": 140.1,
    "views_now": 212,
    "views_24h": null,
    "views_72h": 212,
@@ -2477,7 +2783,7 @@
    "url": "https://www.facebook.com/reel/1458908183069532/",
    "weekday": 4,
    "hour": 8,
-   "age_h": 125.8,
+   "age_h": 153.1,
    "views_now": 468,
    "views_24h": null,
    "views_72h": 468,
@@ -2509,7 +2815,7 @@
    "url": "https://www.facebook.com/122112896613542603/posts/122112630621542603",
    "weekday": 4,
    "hour": 8,
-   "age_h": 125.8,
+   "age_h": 153.2,
    "views_now": 8,
    "views_24h": null,
    "views_72h": 7
@@ -2523,7 +2829,7 @@
    "url": "https://www.instagram.com/reel/DgNMYGGOsqL/",
    "weekday": 4,
    "hour": 21,
-   "age_h": 112.7,
+   "age_h": 140.1,
    "views_now": 5,
    "views_24h": null,
    "views_72h": 5,
@@ -2555,7 +2861,7 @@
    "url": "https://www.instagram.com/reel/DgLyuTOBBGe/",
    "weekday": 4,
    "hour": 8,
-   "age_h": 125.8,
+   "age_h": 153.1,
    "views_now": 119,
    "views_24h": null,
    "views_72h": 119,
@@ -2587,7 +2893,7 @@
    "url": "https://www.instagram.com/p/DgLybv3Dp35/",
    "weekday": 4,
    "hour": 8,
-   "age_h": 125.8,
+   "age_h": 153.2,
    "views_now": 2,
    "views_24h": null,
    "views_72h": 2
@@ -2601,7 +2907,7 @@
    "url": "https://t.me/fiveminute_daily_zh/28",
    "weekday": 3,
    "hour": 8,
-   "age_h": 149.8,
+   "age_h": 177.2,
    "views_now": 1,
    "views_24h": null,
    "views_72h": null
@@ -2615,7 +2921,7 @@
    "url": "https://t.me/fiveminute_daily_zh/30",
    "weekday": 3,
    "hour": 8,
-   "age_h": 149.7,
+   "age_h": 177.1,
    "views_now": 1,
    "views_24h": null,
    "views_72h": null,
@@ -2647,7 +2953,7 @@
    "url": "https://t.me/fiveminute_daily/28",
    "weekday": 3,
    "hour": 8,
-   "age_h": 149.7,
+   "age_h": 177.1,
    "views_now": 2,
    "views_24h": null,
    "views_72h": null
@@ -2661,7 +2967,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgJORmmvypP",
    "weekday": 3,
    "hour": 8,
-   "age_h": 149.7,
+   "age_h": 177.1,
    "views_now": 11,
    "views_24h": null,
    "views_72h": null,
@@ -2693,7 +2999,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgJN_-1gMSL",
    "weekday": 3,
    "hour": 8,
-   "age_h": 149.8,
+   "age_h": 177.1,
    "views_now": 5,
    "views_24h": null,
    "views_72h": null
@@ -2707,7 +3013,7 @@
    "url": "https://www.facebook.com/reel/1737936941060006/",
    "weekday": 3,
    "hour": 8,
-   "age_h": 149.7,
+   "age_h": 177.1,
    "views_now": 3,
    "views_24h": null,
    "views_72h": null,
@@ -2739,7 +3045,7 @@
    "url": "https://www.facebook.com/122112896613542603/posts/122112212547542603",
    "weekday": 3,
    "hour": 8,
-   "age_h": 149.8,
+   "age_h": 177.1,
    "views_now": 4,
    "views_24h": null,
    "views_72h": null
@@ -2753,7 +3059,7 @@
    "url": "https://www.instagram.com/reel/DgJOXkkhJD_/",
    "weekday": 3,
    "hour": 8,
-   "age_h": 149.7,
+   "age_h": 177.1,
    "views_now": 9,
    "views_24h": null,
    "views_72h": null,
@@ -2785,7 +3091,7 @@
    "url": "https://www.instagram.com/p/DgJOEoHjiCG/",
    "weekday": 3,
    "hour": 8,
-   "age_h": 149.8,
+   "age_h": 177.1,
    "views_now": 6,
    "views_24h": null,
    "views_72h": null
@@ -2799,7 +3105,7 @@
    "url": "https://t.me/fiveminute_daily_zh/25",
    "weekday": 2,
    "hour": 8,
-   "age_h": 173.8,
+   "age_h": 201.2,
    "views_now": 1,
    "views_24h": null,
    "views_72h": null
@@ -2813,7 +3119,7 @@
    "url": "https://t.me/fiveminute_daily_zh/27",
    "weekday": 2,
    "hour": 8,
-   "age_h": 173.7,
+   "age_h": 201,
    "views_now": 1,
    "views_24h": null,
    "views_72h": null,
@@ -2845,7 +3151,7 @@
    "url": "https://t.me/fiveminute_daily/26",
    "weekday": 2,
    "hour": 8,
-   "age_h": 173.7,
+   "age_h": 201.1,
    "views_now": 2,
    "views_24h": null,
    "views_72h": null
@@ -2859,7 +3165,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgGpsPmhR6v",
    "weekday": 2,
    "hour": 8,
-   "age_h": 173.7,
+   "age_h": 201,
    "views_now": 21,
    "views_24h": null,
    "views_72h": null,
@@ -2891,7 +3197,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgGpWTDnZ8D",
    "weekday": 2,
    "hour": 8,
-   "age_h": 173.7,
+   "age_h": 201.1,
    "views_now": 4,
    "views_24h": null,
    "views_72h": null
@@ -2905,7 +3211,7 @@
    "url": "https://www.facebook.com/reel/2676374172813187/",
    "weekday": 2,
    "hour": 8,
-   "age_h": 173.7,
+   "age_h": 201,
    "views_now": 662,
    "views_24h": null,
    "views_72h": null,
@@ -2937,7 +3243,7 @@
    "url": "https://www.facebook.com/122112896613542603/posts/122111853363542603",
    "weekday": 2,
    "hour": 8,
-   "age_h": 173.7,
+   "age_h": 201.1,
    "views_now": 0,
    "views_24h": null,
    "views_72h": null
@@ -2951,7 +3257,7 @@
    "url": "https://www.instagram.com/reel/DgGp1DQp3kW/",
    "weekday": 2,
    "hour": 8,
-   "age_h": 173.7,
+   "age_h": 201,
    "views_now": 47,
    "views_24h": null,
    "views_72h": null,
@@ -2983,7 +3289,7 @@
    "url": "https://www.instagram.com/p/DgGpbG3jgLn/",
    "weekday": 2,
    "hour": 8,
-   "age_h": 173.7,
+   "age_h": 201.1,
    "views_now": 4,
    "views_24h": null,
    "views_72h": null
@@ -2997,7 +3303,7 @@
    "url": "https://t.me/fiveminute_daily_zh/22",
    "weekday": 1,
    "hour": 8,
-   "age_h": 197.8,
+   "age_h": 225.2,
    "views_now": 1,
    "views_24h": null,
    "views_72h": null
@@ -3011,7 +3317,7 @@
    "url": "https://t.me/fiveminute_daily_zh/24",
    "weekday": 1,
    "hour": 8,
-   "age_h": 197.7,
+   "age_h": 225.1,
    "views_now": 1,
    "views_24h": null,
    "views_72h": null,
@@ -3043,7 +3349,7 @@
    "url": "https://t.me/fiveminute_daily/23",
    "weekday": 1,
    "hour": 8,
-   "age_h": 197.7,
+   "age_h": 225.1,
    "views_now": 3,
    "views_24h": null,
    "views_72h": null
@@ -3057,7 +3363,7 @@
    "url": "https://t.me/fiveminute_daily/25",
    "weekday": 1,
    "hour": 13,
-   "age_h": 192.6,
+   "age_h": 219.9,
    "views_now": 2,
    "views_24h": null,
    "views_72h": null,
@@ -3089,7 +3395,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgEnzMShTPn",
    "weekday": 1,
    "hour": 13,
-   "age_h": 192.6,
+   "age_h": 220,
    "views_now": 3,
    "views_24h": null,
    "views_72h": null,
@@ -3121,7 +3427,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgEEs3ghW1q",
    "weekday": 1,
    "hour": 8,
-   "age_h": 197.7,
+   "age_h": 225.1,
    "views_now": 6,
    "views_24h": null,
    "views_72h": null,
@@ -3153,7 +3459,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgEEcjjnQ_L",
    "weekday": 1,
    "hour": 8,
-   "age_h": 197.8,
+   "age_h": 225.1,
    "views_now": 89,
    "views_24h": null,
    "views_72h": null
@@ -3167,7 +3473,7 @@
    "url": "https://www.facebook.com/reel/1421153526456901/",
    "weekday": 1,
    "hour": 13,
-   "age_h": 192.6,
+   "age_h": 219.9,
    "views_now": 204,
    "views_24h": null,
    "views_72h": null,
@@ -3199,7 +3505,7 @@
    "url": "https://www.facebook.com/reel/4592752457537657/",
    "weekday": 1,
    "hour": 8,
-   "age_h": 197.7,
+   "age_h": 225.1,
    "views_now": 3,
    "views_24h": null,
    "views_72h": null,
@@ -3231,7 +3537,7 @@
    "url": "https://www.facebook.com/122112896613542603/posts/122111430495542603",
    "weekday": 1,
    "hour": 8,
-   "age_h": 197.8,
+   "age_h": 225.1,
    "views_now": 5,
    "views_24h": null,
    "views_72h": null
@@ -3245,7 +3551,7 @@
    "url": "https://www.instagram.com/reel/DgEn41cs5jk/",
    "weekday": 1,
    "hour": 13,
-   "age_h": 192.6,
+   "age_h": 219.9,
    "views_now": 15,
    "views_24h": null,
    "views_72h": null,
@@ -3277,7 +3583,7 @@
    "url": "https://www.instagram.com/reel/DgEEydoNU08/",
    "weekday": 1,
    "hour": 8,
-   "age_h": 197.7,
+   "age_h": 225.1,
    "views_now": 163,
    "views_24h": null,
    "views_72h": null,
@@ -3309,7 +3615,7 @@
    "url": "https://www.instagram.com/p/DgEEhP8mpf4/",
    "weekday": 1,
    "hour": 8,
-   "age_h": 197.8,
+   "age_h": 225.1,
    "views_now": 8,
    "views_24h": null,
    "views_72h": null
@@ -3323,7 +3629,7 @@
    "url": "https://t.me/fiveminute_daily_zh/21",
    "weekday": 0,
    "hour": 8,
-   "age_h": 221.6,
+   "age_h": 249,
    "views_now": 2,
    "views_24h": null,
    "views_72h": null,
@@ -3355,7 +3661,7 @@
    "url": "https://t.me/fiveminute_daily_zh/19",
    "weekday": 0,
    "hour": 8,
-   "age_h": 221.8,
+   "age_h": 249.2,
    "views_now": 2,
    "views_24h": null,
    "views_72h": null
@@ -3369,7 +3675,7 @@
    "url": "https://t.me/fiveminute_daily/21",
    "weekday": 0,
    "hour": 8,
-   "age_h": 221.8,
+   "age_h": 249.1,
    "views_now": 2,
    "views_24h": null,
    "views_72h": null
@@ -3383,7 +3689,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgBgLt8z0gs",
    "weekday": 0,
    "hour": 8,
-   "age_h": 221.7,
+   "age_h": 249,
    "views_now": 6,
    "views_24h": null,
    "views_72h": null,
@@ -3415,7 +3721,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgBfiM0jaE2",
    "weekday": 0,
    "hour": 8,
-   "age_h": 221.8,
+   "age_h": 249.1,
    "views_now": 6,
    "views_24h": null,
    "views_72h": null
@@ -3429,7 +3735,7 @@
    "url": "https://www.facebook.com/reel/1092578187135156/",
    "weekday": 0,
    "hour": 8,
-   "age_h": 221.7,
+   "age_h": 249,
    "views_now": 8531,
    "views_24h": null,
    "views_72h": null,
@@ -3461,7 +3767,7 @@
    "url": "https://www.facebook.com/122112896613542603/posts/122111009925542603",
    "weekday": 0,
    "hour": 8,
-   "age_h": 221.8,
+   "age_h": 249.1,
    "views_now": 0,
    "views_24h": null,
    "views_72h": null
@@ -3475,7 +3781,7 @@
    "url": "https://www.instagram.com/reel/DgBgYO_xEoq/",
    "weekday": 0,
    "hour": 8,
-   "age_h": 221.6,
+   "age_h": 249,
    "views_now": 193,
    "views_24h": null,
    "views_72h": null,
@@ -3507,7 +3813,7 @@
    "url": "https://www.instagram.com/p/DgBfmqjD67I/",
    "weekday": 0,
    "hour": 8,
-   "age_h": 221.8,
+   "age_h": 249.1,
    "views_now": 3,
    "views_24h": null,
    "views_72h": null
@@ -3521,7 +3827,7 @@
    "url": "https://t.me/fiveminute_daily_zh/17",
    "weekday": 6,
    "hour": 8,
-   "age_h": 245.8,
+   "age_h": 273.2,
    "views_now": 2,
    "views_24h": null,
    "views_72h": null
@@ -3535,7 +3841,7 @@
    "url": "https://t.me/fiveminute_daily/19",
    "weekday": 6,
    "hour": 8,
-   "age_h": 245.8,
+   "age_h": 273.1,
    "views_now": 1,
    "views_24h": null,
    "views_72h": null
@@ -3549,7 +3855,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/Df-60Xalnqx",
    "weekday": 6,
    "hour": 8,
-   "age_h": 245.8,
+   "age_h": 273.1,
    "views_now": 11,
    "views_24h": null,
    "views_72h": null
@@ -3563,7 +3869,7 @@
    "url": "https://www.facebook.com/122112896613542603/posts/122110553073542603",
    "weekday": 6,
    "hour": 8,
-   "age_h": 245.8,
+   "age_h": 273.1,
    "views_now": 2,
    "views_24h": null,
    "views_72h": null
@@ -3577,7 +3883,7 @@
    "url": "https://www.instagram.com/p/Df-65JMmiMK/",
    "weekday": 6,
    "hour": 8,
-   "age_h": 245.8,
+   "age_h": 273.1,
    "views_now": 8,
    "views_24h": null,
    "views_72h": null
@@ -3591,7 +3897,7 @@
    "url": "https://t.me/fiveminute_daily_zh/15",
    "weekday": 5,
    "hour": 8,
-   "age_h": 269.8,
+   "age_h": 297.2,
    "views_now": 2,
    "views_24h": null,
    "views_72h": null
@@ -3605,7 +3911,7 @@
    "url": "https://t.me/fiveminute_daily/17",
    "weekday": 5,
    "hour": 8,
-   "age_h": 269.7,
+   "age_h": 297,
    "views_now": 1,
    "views_24h": null,
    "views_72h": null
@@ -3619,7 +3925,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/Df8Wd5lDr5n",
    "weekday": 5,
    "hour": 8,
-   "age_h": 269.7,
+   "age_h": 297.1,
    "views_now": 3,
    "views_24h": null,
    "views_72h": null
@@ -3633,7 +3939,7 @@
    "url": "https://www.facebook.com/122112896613542603/posts/122110055169542603",
    "weekday": 5,
    "hour": 8,
-   "age_h": 269.7,
+   "age_h": 297.1,
    "views_now": 4,
    "views_24h": null,
    "views_72h": null
@@ -3647,7 +3953,7 @@
    "url": "https://www.instagram.com/p/Df8WhNwl76S/",
    "weekday": 5,
    "hour": 8,
-   "age_h": 269.7,
+   "age_h": 297,
    "views_now": 2,
    "views_24h": null,
    "views_72h": null
@@ -3661,7 +3967,7 @@
    "url": "https://t.me/fiveminute_daily_zh/13",
    "weekday": 4,
    "hour": 8,
-   "age_h": 293.8,
+   "age_h": 321.1,
    "views_now": 2,
    "views_24h": null,
    "views_72h": null
@@ -3675,7 +3981,7 @@
    "url": "https://t.me/fiveminute_daily/15",
    "weekday": 4,
    "hour": 8,
-   "age_h": 293.6,
+   "age_h": 321,
    "views_now": 2,
    "views_24h": null,
    "views_72h": null
@@ -3689,7 +3995,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/Df5x5k9GABa",
    "weekday": 4,
    "hour": 8,
-   "age_h": 293.7,
+   "age_h": 321,
    "views_now": 78,
    "views_24h": null,
    "views_72h": null
@@ -3703,7 +4009,7 @@
    "url": "https://www.facebook.com/122112896613542603/posts/122109555309542603",
    "weekday": 4,
    "hour": 8,
-   "age_h": 293.7,
+   "age_h": 321,
    "views_now": 6,
    "views_24h": null,
    "views_72h": null
@@ -3717,7 +4023,7 @@
    "url": "https://www.instagram.com/p/Df6ew-gmJl4/",
    "weekday": 4,
    "hour": 14,
-   "age_h": 287.1,
+   "age_h": 314.5,
    "views_now": 3,
    "views_24h": null,
    "views_72h": null
@@ -3731,7 +4037,7 @@
    "url": "https://t.me/fiveminute_daily_zh/11",
    "weekday": 3,
    "hour": 8,
-   "age_h": 317.8,
+   "age_h": 345.1,
    "views_now": 2,
    "views_24h": null,
    "views_72h": null
@@ -3745,7 +4051,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/Df3MivjmG0N",
    "weekday": 3,
    "hour": 8,
-   "age_h": 317.7,
+   "age_h": 345.1,
    "views_now": 43,
    "views_24h": null,
    "views_72h": null
@@ -3759,7 +4065,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/Df2WQI7kQvM",
    "weekday": 3,
    "hour": 0,
-   "age_h": 325.7,
+   "age_h": 353,
    "views_now": 4,
    "views_24h": null,
    "views_72h": null
@@ -3773,7 +4079,7 @@
    "url": "https://www.facebook.com/122112896613542603/posts/122109065469542603",
    "weekday": 3,
    "hour": 8,
-   "age_h": 317.7,
+   "age_h": 345.1,
    "views_now": 6,
    "views_24h": null,
    "views_72h": null
@@ -3787,7 +4093,7 @@
    "url": "https://www.instagram.com/p/Df3MngKF7Ib/",
    "weekday": 3,
    "hour": 8,
-   "age_h": 317.7,
+   "age_h": 345.1,
    "views_now": 2,
    "views_24h": null,
    "views_72h": null
