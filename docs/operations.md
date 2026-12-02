@@ -61,6 +61,7 @@
 | `LINE_CHANNEL_ACCESS_TOKEN` | 推 LINE 訊息、回覆、設定圖文選單、後台讀推播用量 | mail.yml、site.yml、line-richmenu.yml |
 | `ACCESS_TEAM`、`ACCESS_AUD` | 後台 API 驗證 Cloudflare Access 簽章用（團隊網域、應用程式 AUD）；可另設 `ADMIN_EMAILS` | site.yml → Cloudflare |
 | `MAIL_DISPATCH_TOKEN` | 後台「寄測試信」「補寄」按鈕觸發 mail.yml 用；fine-grained、只有這個 repo 的 Actions: Read and write（見 [admin.md](admin.md)） | site.yml → Cloudflare |
+| `YOUTUBE_CLIENT_ID`、`YOUTUBE_CLIENT_SECRET`、`YOUTUBE_REFRESH_TOKEN` | YouTube Shorts 上傳（Google Cloud 專案的電腦版 OAuth 用戶端＋fiveminute.brief 授權的 refresh token；`node tool/youtube.js setup` 寫入，見 [youtube.md](youtube.md)） | short.yml |
 
 **Cloudflare Pages secrets**（不用手動設）：`LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN`、`SEND_API_KEY`、`ACCESS_TEAM`、`ACCESS_AUD`、`MAIL_DISPATCH_TOKEN`（有設才寫），site.yml 每次部署時從 GitHub secrets 寫入。
 
@@ -116,6 +117,7 @@
 - **Meta 應用程式在開發模式發的 Facebook 貼文只有自己看得到**：要切到上線模式（填隱私政策網址、資料刪除說明網址、類別、圖示後發佈；發自己的粉專不用送審）。Threads 沒有這個限制。
 - **Google Search Console 的網域資源，提交 sitemap 要填完整網址**（`https://fiveminute.today/sitemap.xml`），只填 `sitemap.xml` 會說位址無效。
 - **TikTok 不能用自己的程式自動公開發文**：未審核的程式只能發成僅自己可見，審核又不接受只給自己帳號用的上傳工具（2026-11-15 查官方文件）。
+- **YouTube 已經可以**：2026-11-02 起未審核的專案上傳不再鎖成私人，每天 100 支內不用稽核（[youtube.md](youtube.md)）。同意畫面要發布成正式版，測試版的 refresh token 7 天失效。
 - **GitHub 排程常延遲 3 小時以上**，所以準時的事一律用 push 觸發，排程只當備援。
 - **雲端排程的 WebFetch 只能打開搜尋結果裡出現過的網址**，其他網址會卡住逾時，所以 Podcast、YouTube 由 data Action 先抓好。
 - **Google 會擋 fiveminute.brief 從無痕視窗登入**（「無法驗證帳戶屬於您本人」），要用平常已登入的瀏覽器。

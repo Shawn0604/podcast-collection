@@ -15,6 +15,9 @@ const SHORT = [['threads-video', 'Threads'], ['facebook-video', 'Facebook'], ['i
 // 英文短影音（同一組帳號，Telegram 是英文頻道；紐約早上 8 點由 Apps Script 觸發發文）
 const SHORT_EN = [['threads-video-en', 'Threads'], ['facebook-video-en', 'Facebook'], ['instagram-reels-en', 'IG Reels'], ['telegram-en-video', 'TG 英文']];
 const SHORT_EN_TZ = 'America/New_York', SHORT_EN_HOUR = 8;
+// YouTube Shorts（使用者 2026-12-02）：設定好授權、第一支發出去的那天才填日期，之前的日子不算 YouTube（空白＝還沒開始）
+const YOUTUBE_FROM = '2026-12-02';
+const withYT = (list, key, date) => YOUTUBE_FROM && date >= YOUTUBE_FROM ? list.concat([[key, 'YouTube']]) : list;
 // short.yml 的執行標題：英文版有 /en（手動、定時）或結尾是 en（routine 的 commit「short 日期 en」）
 const isEnRun = x => /(\/en\b|\ben$)/m.test(String(x.title || ''));  // m：commit 訊息有好幾行時，看每一行的結尾
 const tpDate = iso => new Date(Date.parse(iso) + 8 * 3600e3).toISOString().slice(0, 10);
@@ -95,12 +98,12 @@ function dayItems(date, now, c) {
     { key: 'social', node: '圖文', label: '社群圖文', group: 'social', kind: 'plat', date, start: T(8, 0), deadline: T(10, 0), since: '2026-11-18', waiting: !zhOut, targets: plat(regional ? SOCIAL.filter(p => p[0] !== 'telegram-en') : SOCIAL) },
     // 2026-12-02 起改成 v6 動畫解說，每天一支（使用者 2026-12-02：額度夠就每天發）。v6 要查資料、逐格畫面，期限放寬到 11:30；
     // shortDay() 留著：以後要改成只有某幾天做，改 SHORT_DAYS 就好，其他天顯示「今天沒有排」
-    shortDay(date) ? { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: date >= SHORT_V6_FROM ? T(11, 30) : T(10, 30), since: '2026-11-24', waiting: !zhOut, targets: plat(SHORT),
+    shortDay(date) ? { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: date >= SHORT_V6_FROM ? T(11, 30) : T(10, 30), since: '2026-11-24', waiting: !zhOut, targets: plat(withYT(SHORT, 'youtube-shorts', date)),
       jobFail: failed(zr), run: zr, why: failed(zr) ? '影片工作失敗' : '' }
       : { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: T(11, 30), na: true, short: '今天沒有排', why: '中文短影音今天沒有排', targets: [] },
     { key: 'tgEn', node: 'TG 英文', label: 'Telegram 英文頻道（美洲版）', group: 'social', kind: 'plat', date, start: tzAt(date, 7, 0, NYC), deadline: tzAt(date, 10, 0, NYC), since: EN_REGIONAL_FROM,
       local: '紐約早上 7 點，寄給美洲讀者時一起貼', targets: plat(SOCIAL.filter(p => p[0] === 'telegram-en')) },
-    { key: 'shortEn', node: '英文短影音', label: '英文短影音', group: 'social', kind: 'plat', date, start: tzAt(date, 8, 0, NYC), deadline: tzAt(date, 12, 0, NYC), since: '2026-11-23', targets: plat(SHORT_EN),
+    { key: 'shortEn', node: '英文短影音', label: '英文短影音', group: 'social', kind: 'plat', date, start: tzAt(date, 8, 0, NYC), deadline: tzAt(date, 12, 0, NYC), since: '2026-11-23', targets: plat(withYT(SHORT_EN, 'youtube-shorts-en', date)),
       local: '紐約早上 8 點發', jobFail: failed(ep) || failed(eb), run: ep || eb,
       why: failed(ep) ? '發文工作失敗' : failed(eb) ? '早上試做影片失敗，紐約早上 8 點發文前要修' : eb && eb.status === 'completed' && !ep ? '早上試做影片成功，等紐約早上 8 點發' : '' },
   ];
@@ -130,5 +133,5 @@ function dayVerdict(items, now) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { SOCIAL, SHORT, SHORT_EN, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, readerErr, waveRuns, dayItems, judge, dayVerdict };
+  module.exports = { SOCIAL, SHORT, SHORT_EN, YOUTUBE_FROM, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, readerErr, waveRuns, dayItems, judge, dayVerdict };
 }
