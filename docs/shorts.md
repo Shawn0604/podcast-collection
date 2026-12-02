@@ -263,5 +263,7 @@ research.yml（每週一台北 00:00）
 
 - 只產生影片看看（不發文、不花額度以外的東西）：Actions → short → Run workflow，action 選 build。影片在執行紀錄的 Artifacts（short-video），也會放上 fiveminute-shorts.pages.dev
 - 補發：action 選 post（已貼過的平台都會跳過，Telegram 看後台社群紀錄）。英文版 issue 填 `issues/DATE/en`
+- 今天的中文影片早上沒做成（例如兩個 Gemini 模型額度都用完）：台北 16:10 排程（額度 16:00 重置）會看網址上有沒有今天的影片，沒有就補做補發；有就跳過、不花額度。GitHub 排程晚到超過台北 23 點就不做（免得撞到隔天的新稿）
+- 今天的中文影片做失敗（例如旁白太長）時，改短稿子推上 main 就會自動補做補發，不用再手動跑 post（2026-12-02 起；網址上已經有今天的影片就不重做）。影片網址找不到檔案時會回 200 的首頁，所以 short.yml 看檔案大小、short_post.js 看檔頭是不是 MP4，都不再只看狀態碼
 - 檢查各平台收不收得下（不產生影片、不發文、不花 Gemini 額度）：action 選 check、issue 填 example。用網址上現有的影片：Threads、Instagram 建容器但不發布（24 小時後自己消失），Facebook 上傳成不公開再刪掉，Telegram 確認機器人在頻道能發文
 - 不要在台灣時間下午 4 點之後手動 build 新稿子：Gemini 額度到隔天下午 4 點才重置，隔天早上的自動影片會跟著少額度（會自動改用第二個模型，但聲音略有差異）
