@@ -15,8 +15,12 @@ SCENE_GAP = 0.25   # 場與場之間的停頓（秒）
 XF = 0.20          # 交叉淡入
 TAIL = 0.7         # 片尾多留
 LEAD = 0.12        # 畫面比聲音早一點換
-GEMINI_MODELS = ['gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts']
-GEMINI_VOICE = 'Leda'
+# 2026-12-02 使用者覺得聲音「有點難聽」，試聽後選了 3.8 模型的 Charon（男聲）。3.8 用 Interactions API、風格放在獨立欄位（tts_gemini38）；
+# 額度用完依序換下一個模型、整支重做（不混用聲音）。每個模型的免費額度各自計算，台北下午 4 點重置
+GEMINI_MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts']
+GEMINI_VOICE = 'Charon'
+# 3.8 的風格：一句話放在 speech_metadata.style（官方文件：把長篇指示塞進要念的文字，是聲音飄掉最常見的原因）
+GEMINI_STYLE_38 = '台灣口音的國語，像財經節目主持人在解說：自然、有精神、節奏明快，不拖長音'
 # 2026-11-28：FB 短影音觀眾 45 歲以上占八成 → 語速放慢、咬字清楚、句子之間停一下
 GEMINI_STYLE = '用台灣口音的國語，語氣溫暖、自然，語速比一般聊天稍慢、咬字清楚，每句之間稍微停頓，像在跟朋友聊今天看到的新聞，不要像新聞主播，說：'
 GEMINI_GAP = 21.0  # 免費額度每分鐘 3 次
@@ -628,6 +632,61 @@ class DailyQuota(Exception):
     pass
 
 
+def tts_gemini38(text, voice, style, out_wav, model):
+    """Gemini 3.8 TTS（Interactions API）：要念的文字原封不動，風格放 annotations；回傳 WAV（24kHz）"""
+    import urllib.request, urllib.error
+    body = {'model': model,
+            'input': [{'type': 'user_input', 'content': [{'type': 'text', 'text': text, 'annotations': [{'type': 'speech_metadata', 'style': style}]}]}],
+            'response_format': {'type': 'audio'},
+            'generation_config': {'speech_config': [{'voice': voice}]}}
+    last = ''
+    for attempt in range(4):
+        wait = GEMINI_GAP - (time.time() - _gemini_last[0])
+        if wait > 0:
+            time.sleep(wait)
+        _gemini_last[0] = time.time()
+        req = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/interactions', data=json.dumps(body).encode(),
+                                     headers={'Content-Type': 'application/json', 'x-goog-api-key': os.environ['GEMINI_API_KEY']})
+        try:
+            r = json.load(urllib.request.urlopen(req, timeout=180))
+            data = (r.get('output_audio') or {}).get('data')
+            if not data:
+                for st in r.get('steps', []) + r.get('outputs', []):
+                    for c in (st.get('content') or []) if isinstance(st, dict) else []:
+                        if isinstance(c, dict) and c.get('data'):
+                            data = c['data']
+            if not data:
+                raise ValueError('沒有回傳聲音')
+            break
+        except urllib.error.HTTPError as e:
+            t = e.read().decode(errors='replace')
+            last = f'HTTP {e.code} {t[:300]}'
+            # 每天額度用完（或免費方案沒有這個模型）→ 換下一個模型整支重做
+            if (e.code == 429 and re.search(r'PerDay|per day|daily', t, re.I)) or e.code in (403, 404):
+                raise DailyQuota(model)
+            if e.code == 429 and attempt < 3:
+                m = re.search(r'"retryDelay":\s*"(\d+)', t)
+                time.sleep(int(m.group(1)) + 2 if m else 30)
+                continue
+            if e.code >= 500 and attempt < 3:
+                time.sleep(15)
+                continue
+            raise SystemExit(f'Gemini 語音失敗（{model}）：{last}')
+        except (ValueError, KeyError, IndexError) as e:
+            last = str(e)
+            if attempt < 3:
+                continue
+            raise SystemExit(f'Gemini 語音失敗（{model}）：{last}')
+    else:
+        raise SystemExit(f'Gemini 語音失敗（{model}）：{last}')
+    raw = Path(out_wav).with_suffix('.in.wav')
+    raw.write_bytes(base64.b64decode(data))
+    trim = ('silenceremove=start_periods=1:start_threshold=-45dB,areverse,'
+            'silenceremove=start_periods=1:start_threshold=-45dB,areverse')
+    run([FFMPEG, '-y', '-i', str(raw), '-af', trim, '-ar', '48000', '-ac', '1', str(out_wav)])
+    raw.unlink()
+
+
 def tts_gemini(text, voice, style, out_wav, model):
     import urllib.request, urllib.error
     body = {'contents': [{'parts': [{'text': style + text}]}],
@@ -800,24 +859,28 @@ def narrate(short, work):
         raise SystemExit('沒有 GEMINI_API_KEY（本機預覽可設 TTS_ENGINE=edge）')
     voice = short.get('voice', GEMINI_VOICE)
     texts = [''.join(sc['lines']) for sc in short['scenes']]
-    models = GEMINI_MODELS if engine == 'gemini' else ['edge']
+    models = (os.environ.get('GEMINI_MODELS', '').split(',') if os.environ.get('GEMINI_MODELS') else GEMINI_MODELS) if engine == 'gemini' else ['edge']
     for model in models:
         out = []
+        new = model.startswith('gemini-3.8')
+        style = GEMINI_STYLE_38 if new else GEMINI_STYLE
         try:
             for text in texts:
-                key = hashlib.sha1(f'{model}|{voice}|{GEMINI_STYLE}|{text}'.encode()).hexdigest()[:12]
+                key = hashlib.sha1(f'{model}|{voice}|{style}|{text}'.encode()).hexdigest()[:12]
                 wv = work / f'tts_{key}.wav'
                 if not wv.exists():
                     if model == 'edge':
                         tts_edge(text, wv)
+                    elif new:
+                        tts_gemini38(text, voice, style, wv, model)
                     else:
-                        tts_gemini(text, voice, GEMINI_STYLE, wv, model)
+                        tts_gemini(text, voice, style, wv, model)
                 out.append(wv)
             (work / 'model.txt').write_text(model, encoding='utf-8')
             return out, model
         except DailyQuota:
             print(f'{model} 今天的免費額度用完，整支改用下一個模型重做（不混用聲音）')
-    raise SystemExit('兩個 Gemini 語音模型今天的免費額度都用完了，今天不發影片')
+    raise SystemExit('Gemini 語音模型今天的免費額度都用完了（' + '、'.join(models) + '），今天不發影片')
 
 
 def srt_time(t):

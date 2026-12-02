@@ -693,6 +693,7 @@ podcast-collection/
 
 | 版本 | 日期 | 重點 |
 |---|---|---|
+| v8.21.1 | 2026-12-02 | **短影音換聲音**：Gemini 3.8 Flash TTS＋Charon（男聲，使用者試聽後選 E），Interactions API、風格放獨立欄位（舊寫法把長篇指示塞進文字會讓聲音飄掉）；額度用完依序退回 3.8 輕量版、3.1、2.5（[docs/shorts.md](docs/shorts.md)〈旁白〉） |
 | v8.21 | 2026-12-02 | **短版與開頭輪流試**（使用者：先專注短影音、提高曝光）：每支中文 v6 自動剪兩支 10–25 秒短版（不多花語音額度），clips.yml 台北 12:30、20:30 發 FB、IG、YouTube；開頭雙數日直接開始、單數日封面字卡，用留存比較；後台「中文短版」一列、學習循環分開比（[docs/shorts-v6.md](docs/shorts-v6.md)） |
 | v8.20.1 | 2026-12-02 | 英文短影音暫停 FB、IG、Threads 兩週（12/2–12/15，使用者同意；英文版在中文粉專平均只看 2 秒）：`rules.js` `SHORT_EN_PAUSE`，YouTube、TG 英文照發；成長計畫 G-2026-12-02-1 在 12/16 看結果。plan.yml 連按兩個計畫不再假裝成功 |
 | v8.20 | 2026-12-02 | **短影音留不留得住人**（使用者：先專注短影音、解決曝光太低）：reach.js 每天抓 FB Reels、YouTube 平均看幾秒與看完 %、IG 前 3 秒滑走；後台〈曝光〉新卡片與「平均看」欄；學習循環 `watch`、`median_pct`（[docs/reach.md](docs/reach.md)） |
