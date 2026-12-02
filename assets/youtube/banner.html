@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<style>
+  /* YouTube 頻道橫幅 2560×1440；所有裝置都看得到的安全區是中央 1546×423（電腦約 2560×423 一條，電視整張） */
+  html, body { margin: 0; padding: 0; }
+  body { width: 2560px; height: 1440px; background: #0F3D2E; position: relative; overflow: hidden;
+    font-family: "Microsoft JhengHei", "Noto Sans TC", "PingFang TC", sans-serif; color: #fff; }
+  /* 背景：很淡的細格線，和短影音 v6 的畫布同一個語言 */
+  .grid { position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.045) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,0.045) 2px, transparent 2px);
+    background-size: 96px 96px; background-position: center center; }
+  .safe { position: absolute; left: 507px; top: 508.5px; width: 1546px; height: 423px;
+    display: flex; align-items: center; justify-content: center; gap: 64px; box-sizing: border-box; padding: 0 40px; }
+  .mark { width: 250px; height: 250px; flex: none; }
+  .txt { display: flex; flex-direction: column; gap: 22px; }
+  .name { font-size: 96px; font-weight: 800; letter-spacing: 4px; line-height: 1.05; }
+  .tag { font-size: 54px; font-weight: 700; line-height: 1.25; }
+  .tag b { color: #C6F432; font-weight: 800; }
+  .sub { font-size: 34px; font-weight: 400; color: rgba(255,255,255,0.78); letter-spacing: 1px; }
+  .sub span { color: #C6F432; font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="safe">
+    <img class="mark" src="mark.png" alt="">
+    <div class="txt">
+      <div class="name">早上五分鐘</div>
+      <div class="tag">每天一則財經新聞，<b>五分鐘看懂</b></div>
+      <div class="sub">台股・美股・半導體・總體經濟　免費訂閱 <span>fiveminute.today</span></div>
+    </div>
+  </div>
+</body>
+</html>
