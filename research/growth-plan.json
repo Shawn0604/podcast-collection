@@ -180,6 +180,46 @@
    "started": "2026-12-02",
    "check_on": "2026-12-16",
    "approved_by": "使用者 2026-12-02「好 那就先停掉」"
+  },
+  {
+   "stage": "exposure",
+   "type": "build",
+   "impact": "高",
+   "effort": "中",
+   "status": "measuring",
+   "created": "2026-12-02",
+   "started": "2026-12-02",
+   "check_on": "2026-12-16",
+   "approved_by": "使用者 2026-12-02「好，開始做」",
+   "id": "G-2026-12-02-2",
+   "title": "每支中文短影音剪兩支短版，中午、晚上另外發",
+   "why": "同一支影片多兩次被推的機會，不多花語音額度",
+   "why_more": "12/2 留存數據：一般短影音只被看 6–7.5 秒，觀看卡在兩百次左右；8,531 次那支是一週回顧。短版 10–25 秒更容易被看完、重看，發文次數從每天 1 支變 3 支、分在中午和晚上（FB 最多人在線的時段）。旁白沿用主影片，不碰 Gemini 免費額度",
+   "action": "tool/explainer/clips.py 自動剪兩段（docs/shorts-v6.md〈開頭輪流試與短版〉），clips.yml 台北 12:30、20:30 發到 FB、IG、YouTube",
+   "experiment": "12/3–12/16 每天兩支短版。看：短版 FB 觀看與看完 % 的中位數；中文主影片的 FB 觀看中位數有沒有比 11/22–12/1 少（同題材一天三支可能互相壓低）；每天總觀看（主影片＋短版）",
+   "metric": "中文短影音每天 FB 總觀看（主影片＋短版）、主影片觀看中位數",
+   "baseline": "每天約 150–210（只有主影片）",
+   "target": "每天總觀看 1.5 倍以上，且主影片中位數不低於之前的 80%"
+  },
+  {
+   "stage": "exposure",
+   "type": "build",
+   "impact": "高",
+   "effort": "低",
+   "status": "measuring",
+   "created": "2026-12-02",
+   "started": "2026-12-02",
+   "check_on": "2026-12-16",
+   "approved_by": "使用者 2026-12-02「好，開始做」",
+   "id": "G-2026-12-02-3",
+   "title": "開頭輪流試：封面字卡對直接開始",
+   "why": "大多數人前 3 秒就滑走，開頭決定曝光",
+   "why_more": "12/2 留存：FB 中文短影音平均只看 6–7.5 秒，Instagram 77% 前 3 秒滑走。現在的開頭是封面字卡蓋 1.35 秒、0.5 秒才開口、那段時間沒有字幕；直接開始版第 0 秒就有畫面和字幕",
+   "action": "tool/explainer/hooks.json：12/3 起雙數日 direct、單數日 cover（畫面差別，不是寫稿規則）",
+   "experiment": "12/3–12/16 雙數日 direct、單數日 cover，各約 7 支。比較 FB 中文主影片的平均看完 % 和 24 小時觀看中位數、Instagram 前 3 秒滑走比例（data/learning/table.json 的 compare opening）",
+   "metric": "中文主影片 FB 平均看完 %、IG 前 3 秒滑走",
+   "baseline": "看完 12–17%、IG 滑走 77%",
+   "target": "direct 的看完 % 高 20% 以上就全部改 direct；沒差就留 cover"
   }
  ]
 }

@@ -1,0 +1,73 @@
+// 短版與開頭輪流試（2026-12-02）的離線測試：不連網路、不做影片。node tool/test_clips.js（docs.yml 會跑）
+// - tool/explainer/clips.py 挑哪兩段（Python）、tool/short_video.py hook_of 和 tool/learning.js 的開頭規則一樣
+// - tool/short_post.js 短版的刊頭不會被當成主影片、說明文字；tool/reach.js 認得短版；後台〈今天〉的短版那一列
+'use strict';
+const assert = require('assert');
+const path = require('path');
+const fs = require('fs');
+const os = require('os');
+const { execFileSync } = require('child_process');
+const ROOT = path.join(__dirname, '..');
+const py = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+const runPy = code => execFileSync(py, ['-c', code], { cwd: ROOT, encoding: 'utf8', env: Object.assign({}, process.env, { PYTHONIOENCODING: 'utf-8' }) }).trim();
+
+// 1. clips.pick：不挑最後一場（問題）、不挑接續詞開頭、兩段不相鄰、旁白太短太長不挑；short.json 有 clips 就照它
+const picked = JSON.parse(runPy(`
+import sys, json
+sys.path.insert(0, 'tool/explainer'); sys.path.insert(0, 'tool')
+import clips
+sc = lambda lines, els=(): {'lines': lines, 'els': [{'type': t} for t in els]}
+short = {'scenes': [
+  sc(['南韓昨天公布', '11 月出口 1,216 億美元'], ['map']),
+  sc(['其中晶片', '賣了 629.8 億美元', '年增 264.9%'], ['counter']),
+  sc(['為什麼賣這麼好？', '官方說']),
+  sc(['台灣 10 月出口', '年增 58.9%', '第一次破 900 億美元'], ['counter', 'chips']),
+  sc(['台灣靠的也是電子', '資通產品 476 億', '電子零組件 326.8 億'], ['formula', 'bars']),
+  sc(['你猜會不會破？', '先收藏'], ['question'])]}
+lens = [12, 13, 9, 11, 12, 10]
+out = {'auto': clips.pick(short, lens), 'tooLong': clips.pick(short, [12, 13, 9, 11, 40, 10]),
+       'given': clips.pick(dict(short, clips=[1, 5, 2]), lens), 'title': clips.title_of(short['scenes'][3])}
+print(json.dumps(out, ensure_ascii=False))`));
+assert.deepStrictEqual(picked.auto, [0, 4], '分數最高的電子占比那段（公式＋長條）和開場；和它相鄰的第 3 場、接續詞開頭的「其中晶片」都不挑');
+assert.deepStrictEqual(picked.tooLong, [0, 3], '旁白超過 26 秒的那段不挑，改挑台灣出口那段');
+assert.deepStrictEqual(picked.given, [1, 2], 'short.json 指定的照用，最後一場（問題）不剪');
+assert.strictEqual(picked.title, '台灣 10 月出口，年增 58.9%');
+
+// 2. 開頭規則：Python（做影片）和 JS（學習循環）一樣
+const dates = ['2026-12-02', '2026-12-03', '2026-12-04', '2026-12-10', '2026-12-31', '2027-01-02'];
+const pyHooks = JSON.parse(runPy(`import sys, json; sys.path.insert(0, 'tool'); import short_video as sv; print(json.dumps([sv.hook_of(d) for d in ${JSON.stringify(dates)}]))`));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'clips-'));
+process.env.LEARNING_DIR = tmp; process.env.ISSUES_DIR = path.join(tmp, 'issues');
+const L = require('./learning');
+assert.ok(L.openingOf, 'learning.js exports openingOf');
+assert.deepStrictEqual(dates.map(d => L.openingOf({ style: 'v6', lang: 'zh', date: d })), pyHooks);
+assert.deepStrictEqual(pyHooks.slice(0, 3), ['cover', 'cover', 'direct']);
+assert.strictEqual(L.openingOf({ style: 'v4', lang: 'en', date: '2026-12-04' }), '', '英文、舊版沒有開頭版本');
+
+// 3. 短版刊頭與說明文字
+const S = require('./short_post');
+const short = JSON.parse(fs.readFileSync(path.join(ROOT, 'issues', '2026-12-02', 'short.json'), 'utf8'));
+const head = S.clipHead(short, 2);
+assert.strictEqual(head, '早上五分鐘・精華 2｜12/2（三）');
+assert.ok(!head.includes(S.headOf(short)) && !S.headOf(short).includes(head), '短版和主影片的刊頭互不包含，判斷貼過沒才不會混');
+const cap = S.clipCaption(short, { n: 2, title: '台灣 10 月出口，年增 58.9%' }, 'facebook');
+assert.ok(cap.startsWith('台灣 10 月出口，年增 58.9%') && cap.endsWith(head) && !/https?:/.test(cap), 'Facebook 說明不放連結，最後一行是刊頭');
+assert.ok(/fiveminute\.today/.test(S.clipCaption(short, { n: 1, title: 'x' }, 'youtube')));
+assert.deepStrictEqual(S.PLATFORMS.clip, { facebook: 'facebook-clip', instagram: 'instagram-clip', youtube: 'youtube-clip' });
+const R = require('./reach');
+assert.deepStrictEqual([R.clipOf(cap), R.clipOf(S.headOf(short))], [2, null]);
+const gs = fs.readFileSync(path.join(ROOT, 'apps-script', 'Code.gs'), 'utf8');
+for (const k of Object.values(S.PLATFORMS.clip)) assert.ok(gs.includes("'" + k + "'"), 'Code.gs SOCIAL_PLATFORMS has ' + k);
+
+// 4. 後台：12/3 起有「中文短版」那一列；主影片還沒發出去時先等，主影片發了才算短版的時間
+const rules = require('../site/admin/rules.js');
+const ctx = (social) => ({ OV: { today: '2026-12-03', latest: { date: '2026-12-03' }, en: null, runs: [], waves: {}, social: { days: [{ date: '2026-12-03', p: social }] } }, JOBS: { jobs: {} }, ARCH: { zh: new Set(), en: new Set(), enR: new Map() } });
+const P = st => ({ status: st, time: '12:31', note: '精華 1' });
+const at = h => Date.parse('2026-12-03T' + h + ':00+08:00');
+let it = rules.dayItems('2026-12-03', at('23:00'), ctx({})).find(x => x.key === 'clips');
+assert.ok(it && it.waiting, '主影片沒發，短版那一列在等');
+it = rules.dayItems('2026-12-03', at('23:00'), ctx({ 'facebook-video': P('posted'), 'facebook-clip': P('posted'), 'instagram-clip': P('posted'), 'youtube-clip': P('posted') })).find(x => x.key === 'clips');
+assert.strictEqual(rules.judge(it, at('23:00')), 'ok');
+it = rules.dayItems('2026-12-02', at('23:00'), ctx({})).find(x => x.key === 'clips');
+assert.strictEqual(rules.judge(it, at('23:00')), 'none', '12/3 之前不算');
+console.log('test_clips：全部通過');

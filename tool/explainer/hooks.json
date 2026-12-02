@@ -1,0 +1,6 @@
+{
+ "_說明": "v6 開頭輪流試（使用者 2026-12-02：先專注短影音、提高曝光）。cover＝封面字卡蓋 1.35 秒、0.5 秒後開口；direct＝不放封面，第 0 秒就是第一段畫面和字幕、0.15 秒開口。from 起台北日期的「日」是雙數用 even、單數用 odd；之前一律 cover。tool/short_video.py（做影片）和 tool/learning.js（比較留存）都讀這裡。短版（clips）一律 direct",
+ "from": "2026-12-03",
+ "even": "direct",
+ "odd": "cover"
+}

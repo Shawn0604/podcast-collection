@@ -1,0 +1,56 @@
+# 中文短影音的短版（使用者 2026-12-02：先專注短影音、提高曝光）：早上 short.yml 做主影片時順便做兩支 15–25 秒的短版
+# （tool/explainer/clips.py → fiveminute-shorts.pages.dev/日期-c1.mp4、-c2.mp4、-clips.json），這裡台北 12:30 發第 1 支、20:30 發第 2 支，
+# 到 Facebook、Instagram Reels、YouTube Shorts（tool/short_post.js clip 1|2）。今天沒有短版就跳過，不算失敗。見 docs/shorts-v6.md〈短版〉。
+# 需要 repo secrets：和 short.yml 發文一樣（THREADS_KEY 解權杖檔、FB_PAGE_TOKEN、YOUTUBE_*、SEND_API_KEY 寫社群紀錄）
+name: clips
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('clip {0} {1}', inputs.n, inputs.date) || 'clip' }}
+
+on:
+  schedule:
+    - cron: '30 4 * * *'    # 台北 12:30（GitHub 排程可能晚到幾十分鐘）
+    - cron: '30 12 * * *'   # 台北 20:30
+  workflow_dispatch:
+    inputs:
+      n:
+        description: '第幾支短版'
+        type: choice
+        options: ['1', '2']
+        default: '1'
+      date:
+        description: '日期（空白＝台北今天）'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: short   # 和 short.yml 同一組：不和主影片同時發
+  cancel-in-progress: false
+
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Post clip
+        env:
+          SEND_API_KEY: ${{ secrets.SEND_API_KEY }}
+          THREADS_KEY: ${{ secrets.THREADS_KEY }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          d="${{ inputs.date }}"; [ -n "$d" ] || d=$(TZ=Asia/Taipei date +%F)
+          n="${{ inputs.n }}"
+          # 排程：台北下午 4 點前那次發第 1 支，之後發第 2 支（晚到也分得清楚）
+          [ -n "$n" ] || n=$([ "$(TZ=Asia/Taipei date +%H)" -lt 16 ] && echo 1 || echo 2)
+          if [ ! -f "issues/$d/short.json" ]; then echo "今天（$d）沒有中文短影音，跳過"; exit 0; fi
+          node tool/short_post.js "issues/$d" clip "$n"

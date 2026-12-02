@@ -40,6 +40,7 @@ function snapshot(file, now) {
     p.snaps.push({ h, v: Number(r.value) || 0 });
     // 留存（2026-12-02）：只留最新一次（看幾秒、看完幾 %、前 3 秒滑走），後幾天會越來越準
     if (r.extra && r.extra.avg_s != null) p.watch = { avg_s: r.extra.avg_s, len_s: r.extra.len_s, pct: r.extra.pct, skip3: r.extra.skip3, h };
+    if (r.extra && r.extra.clip) p.clip = r.extra.clip;  // 中文短版（reach.js 從刊頭「早上五分鐘・精華 n」認出來）
     added++;
   }
   const cut = tpDate((now || Date.now()) - KEEP_DAYS * 864e5);
@@ -66,6 +67,15 @@ function at(snaps, hours) {
 }
 
 // 一支短影音的特徵（程式算得出來的）
+// 開頭版本（tool/explainer/hooks.json；tool/short_video.py hook_of 同一套規則）：v6 中文才有，cover＝封面字卡、direct＝第 0 秒就開始
+function openingOf(short) {
+  if (short.style !== 'v6' || short.lang === 'en') return '';
+  if (short.hook) return short.hook;
+  const h = readJson(path.join(root, 'tool', 'explainer', 'hooks.json'), null);
+  if (!h || short.date < h.from) return 'cover';
+  return Number(short.date.slice(8, 10)) % 2 === 0 ? h.even : h.odd;
+}
+
 function features(short, lang) {
   const t = String(short.title || ''), scenes = short.scenes || [];
   const words = scenes.flatMap(s => s.lines || []).join('');
@@ -78,6 +88,7 @@ function features(short, lang) {
     narration: lang === 'zh' ? [...words].length : words.split(/\s+/).filter(Boolean).length,
     style: short.style || '',
     hook: (scenes[0] && (scenes[0].lines || [])[0]) || '',
+    opening: openingOf(short),
   };
 }
 
@@ -94,7 +105,8 @@ function table(now) {
       weekday: new Date(pub + 8 * H).getUTCDay(), hour: new Date(pub + 8 * H).getUTCHours(),
       age_h: p.snaps.length ? p.snaps[p.snaps.length - 1].h : null, views_now: p.snaps.length ? p.snaps[p.snaps.length - 1].v : null,
       views_24h: at(p.snaps, 24), views_72h: at(p.snaps, 72), watch: p.watch || null };
-    if (r.type === 'video') {
+    if (p.clip) r.clip = p.clip;  // 短版不套主影片的特徵，另外比
+    else if (r.type === 'video') {
       const s = shortOf(p.date, lang);
       if (s) { r.short = (lang === 'en' ? 'en/' : '') + p.date; r.features = features(s, lang); r.labels = labels[p.date + '|' + lang] || null; }
     }
@@ -108,7 +120,9 @@ function table(now) {
   for (const r of rows.filter(r => r.type === 'video' && r.views_24h != null)) {
     const base = r.platform + '|' + r.lang;
     add(base + '|all', 'all', r);
-    if (r.features) for (const f of ['question', 'digits', 'quote']) add(base + '|' + f, String(r.features[f]), r);
+    if (r.clip) { add(base + '|clip', 'clip', r); continue; }  // 短版自己一組（和主影片比觀看、看完 %）
+    add(base + '|clip', 'main', r);
+    if (r.features) for (const f of ['question', 'digits', 'quote', 'opening']) if (r.features[f] !== '') add(base + '|' + f, String(r.features[f]), r);
     if (r.labels) for (const [f, v] of Object.entries(r.labels)) add(base + '|' + f, String(v), r);
   }
   const compare = Object.entries(groups).map(([k, g]) => {
@@ -140,4 +154,4 @@ if (require.main === module) {
     else { console.error('用法：node tool/learning.js snapshot <rows.json> ｜ table'); process.exit(2); }
   } catch (e) { console.error(e.message); process.exit(1); }
 }
-module.exports = { snapshot, table, at, features, median, DIR };
+module.exports = { openingOf, snapshot, table, at, features, median, DIR };

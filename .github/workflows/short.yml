@@ -180,8 +180,11 @@ jobs:
           mkdir -p _site_shorts
           d="${{ steps.d.outputs.date }}${{ steps.d.outputs.suf }}"
           cp "_shorts/$d.mp4" "_shorts/$d.srt" _site_shorts/
-          # 每次上傳會蓋掉整個網址專案：同一天另一種語言的影片還在網址上就一起帶著（英文版要留到晚上發文）
-          for f in "${{ steps.d.outputs.date }}.mp4" "${{ steps.d.outputs.date }}.srt" "${{ steps.d.outputs.date }}-en.mp4" "${{ steps.d.outputs.date }}-en.srt"; do
+          # 中文 v6 的兩支短版（tool/explainer/clips.py；clips.yml 中午、晚上發）
+          for f in "_shorts/$d-c1.mp4" "_shorts/$d-c2.mp4" "_shorts/$d-clips.json"; do [ -f "$f" ] && cp "$f" _site_shorts/ || true; done
+          # 每次上傳會蓋掉整個網址專案：同一天另一種語言的影片、短版還在網址上就一起帶著（英文版要留到晚上發文、短版要留到晚上 20:30）
+          D="${{ steps.d.outputs.date }}"
+          for f in "$D.mp4" "$D.srt" "$D-en.mp4" "$D-en.srt" "$D-c1.mp4" "$D-c2.mp4" "$D-clips.json"; do
             [ -f "_site_shorts/$f" ] && continue
             curl -sfL "https://fiveminute-shorts.pages.dev/$f" -o "_site_shorts/$f" || { rm -f "_site_shorts/$f"; continue; }
             # 找不到的檔案以前會拿到首頁（200、約 200 bytes）被當成影片帶上去：字幕檔真的會有 1KB 以上、影片 100KB 以上，太小就丟掉
@@ -190,7 +193,7 @@ jobs:
           done
           # 有 404.html，Cloudflare Pages 找不到檔案時就回 404，不再回首頁
           echo '<!doctype html><meta charset="utf-8"><title>找不到</title><p>這支短影音已經不在暫存區，完整內容在 <a href="https://fiveminute.today">fiveminute.today</a></p>' > _site_shorts/404.html
-          printf '/*.mp4\n  Content-Type: video/mp4\n  Cache-Control: public, max-age=86400\n' > _site_shorts/_headers
+          printf '/*.mp4\n  Content-Type: video/mp4\n  Cache-Control: public, max-age=86400\n/*.json\n  Cache-Control: no-cache\n' > _site_shorts/_headers
           echo '<!doctype html><meta charset="utf-8"><title>早上五分鐘短影音</title><p>早上五分鐘每日短影音暫存，完整內容在 <a href="https://fiveminute.today">fiveminute.today</a></p>' > _site_shorts/index.html
           ls -la _site_shorts
       - name: Upload video artifact

@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import short_video as sv  # noqa: E402
 
 LEAD_IN = 0.5    # 片頭封面先停一下再開口
+LEAD = {'cover': LEAD_IN, 'direct': 0.15}  # 開頭版本（tool/explainer/hooks.json）：direct 沒有封面，幾乎馬上開口
 BEAT_GAP = 0.35  # 場與場之間的停頓
 TAIL = 1.2       # 片尾多留
 # v6 一支約 60–80 秒、資訊密度高：語速用自然的解說節奏（v4／v5 的「稍慢」會拉到 90 秒以上）
@@ -55,29 +56,37 @@ def main(script_path, out_dir):
     out = Path(out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
     wav_list, model = narrate(script, out)
-    beats, t, lens = [], LEAD_IN, []
+    hook = script.get('hook') or 'cover'
+    timing = assemble(scenes, wav_list, out, LEAD.get(hook, LEAD_IN), TAIL, 'voice')
+    timing.update(model=model, hook=hook, wavs=[Path(w).name for w in wav_list])  # wavs：短版（clips.py）直接拿每場的旁白，不用再念
+    (out / 'timing.json').write_text(json.dumps(timing, ensure_ascii=False, indent=1), encoding='utf-8')
+    print(f'旁白 {timing["total"]:.1f} 秒，{sum(len(b["lines"]) for b in timing["beats"])} 句（{model}，開頭 {hook}）')
+    return timing['total'], model
+
+
+def assemble(scenes, wav_list, out, lead_in, tail, stem):
+    """每場的旁白接成 out/stem.wav（片頭靜音＋每場＋場間停頓＋片尾），回傳時間軸 {total, beats}"""
+    beats, t, lens = [], lead_in, []
     for b, wav in zip(scenes, wav_list):
         L = sv.wav_len(wav)
         starts, ends = sv.line_times(b['lines'], wav)
         beats.append(dict(t0=t, t1=t + L + BEAT_GAP, lines=[dict(s=t + s, e=t + e) for s, e in zip(starts, ends)]))
         lens.append(L)
         t += L + BEAT_GAP
-    total = t + TAIL
+    total = t + tail
     beats[-1]['t1'] = total
     # 接成一條：片頭靜音 + 每場 + 場間停頓 + 片尾
-    sil = out / 'sil.wav'
-    sv.run([sv.FFMPEG, '-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=mono', '-t', str(LEAD_IN), str(sil)])
+    sil = out / f'{stem}_sil.wav'
+    sv.run([sv.FFMPEG, '-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=mono', '-t', str(lead_in), str(sil)])
     parts = [f"file '{sil.as_posix()}'"]
     for i, (w, L) in enumerate(zip(wav_list, lens)):
-        pad = out / f'beat{i}_pad.wav'
-        extra = BEAT_GAP + (TAIL if i == len(lens) - 1 else 0)
+        pad = out / f'{stem}_beat{i}_pad.wav'
+        extra = BEAT_GAP + (tail if i == len(lens) - 1 else 0)
         sv.run([sv.FFMPEG, '-y', '-i', str(w), '-af', f'apad=whole_dur={L + extra:.3f}', '-ar', '48000', '-ac', '1', str(pad)])
         parts.append(f"file '{pad.as_posix()}'")
-    (out / 'audio.txt').write_text('\n'.join(parts), encoding='utf-8')
-    sv.run([sv.FFMPEG, '-y', '-f', 'concat', '-safe', '0', '-i', str(out / 'audio.txt'), '-c', 'copy', str(out / 'voice.wav')])
-    (out / 'timing.json').write_text(json.dumps(dict(total=total, model=model, beats=beats), ensure_ascii=False, indent=1), encoding='utf-8')
-    print(f'旁白 {total:.1f} 秒，{sum(len(b["lines"]) for b in beats)} 句（{model}）')
-    return total, model
+    (out / f'{stem}_audio.txt').write_text('\n'.join(parts), encoding='utf-8')
+    sv.run([sv.FFMPEG, '-y', '-f', 'concat', '-safe', '0', '-i', str(out / f'{stem}_audio.txt'), '-c', 'copy', str(out / f'{stem}.wav')])
+    return dict(total=total, beats=beats)
 
 
 if __name__ == '__main__':

@@ -69,6 +69,24 @@ short.yml 照原本的流程跑 `tool/short_video.py`；看到 `"style": "v6"` �
 
 本機試做：`cd tool/explainer && npm install`，再 `TTS_ENGINE=edge python3 tool/short_video.py issues/日期 輸出資料夾`（edge 的聲音只能自己聽）；只截幾格：`node tool/explainer/render.js 稿子.json 工作資料夾 x.mp4 --stills 1,5,12.5`。
 
+## 開頭輪流試與短版（2026-12-02，使用者：先專注短影音、提高曝光）
+
+為什麼：12/2 第一次抓到留存（[reach.md](reach.md)）——FB 中文短影音大多只被看 6–7.5 秒（12–17%），觀看最多的 8,531 次那支 15.6 秒（32%）；Instagram 77% 的人前 3 秒就滑走。平台先推給一小群人試看，看得久才再推，所以開頭的 3 秒決定曝光。
+
+**開頭輪流試**（[tool/explainer/hooks.json](../tool/explainer/hooks.json)）：12/3 起台北日期的「日」雙數用 `direct`、單數用 `cover`
+- `cover`（原本）：封面字卡蓋 1.35 秒，0.5 秒才開口，封面在時不出字幕
+- `direct`：不放封面，第 0 秒就是第一段畫面、第一句字幕，0.15 秒開口
+- `tool/short_video.py` 的 `hook_of()` 決定當天版本（稿子有 `"hook"` 就照稿子）；`tool/learning.js` 的 `openingOf()` 同一套規則，`compare` 的 `opening` 一組比觀看與看完 %。test_clips.js 確認兩邊一樣
+- 是畫面的差別、不是寫稿規則，所以不佔〈一次只試一個寫稿實驗〉的名額
+
+**短版**（[tool/explainer/clips.py](../tool/explainer/clips.py)）：中文主影片做好後，自動挑兩段做成 10–25 秒的短版 `日期-c1.mp4`、`日期-c2.mp4`（和 `日期-clips.json`）放上 fiveminute-shorts.pages.dev
+- 旁白直接拿主影片每一場的 wav（`timing.json` 的 `wavs`），**不多花語音額度**
+- 挑法：不剪最後一場（問題）；旁白 7–26 秒；句子裡的數字多、有計數器／長條／公式／對比的優先；「其中、所以、但是…」這種單獨看沒頭沒尾的開頭扣分；兩段不相鄰。稿子可以用 `"clips": [場次, 場次]`（從 0 算）指定
+- 一律 `direct` 開頭；計數器第 0 秒就是完整數字、地圖第一個標示第 0 秒就亮（第一格不是 0.0 或空地圖）；片尾 1.8 秒字卡「完整版在「早上五分鐘」」
+- [clips.yml](../.github/workflows/clips.yml) 台北 12:30 發第 1 支、20:30 發第 2 支（`node tool/short_post.js issues/日期 clip 1|2`），到 Facebook、Instagram Reels、YouTube Shorts；Threads 影片觀看太低、Telegram 不打擾訂閱的人，所以不發。說明文字最後一行是「早上五分鐘・精華 1｜12/2（三）」（和主影片的刊頭互不包含，判斷貼過沒不會混），Facebook 影片下面留訂閱連結 `?src=facebook_clip`
+- 後台〈今天〉多一列「中文短版」（12/3 起；主影片還沒發出去時先等，不重複報）；社群紀錄 `facebook-clip`、`instagram-clip`、`youtube-clip`（兩支寫同一個 key，備註寫精華 1／2）；reach.js 從刊頭認出短版（`extra.clip`），學習循環把短版和主影片分開比
+- 風險：同一個粉專一天多兩支同題材影片，Facebook 可能把其中一支壓低（11/23、11/25 有過同題材英文版時中文只有 3 次的紀錄）。成長計畫 G-2026-12-02-2 會看主影片的觀看有沒有變少
+
 ## 發布前自我檢查（check_short 擋得到的會擋；其他每次改版型都要人眼看）
 
 - [ ] 刊頭問題跟台灣讀者有關；開頭 5 秒內有台灣的金額或數字

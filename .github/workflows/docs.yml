@@ -57,6 +57,8 @@ jobs:
         run: node tool/test_instagram.js
       - name: YouTube 上傳流程測試（假的接口）
         run: node tool/test_youtube.js
+      - name: 短版與開頭輪流試測試（不做影片）
+        run: node tool/test_clips.js
       - name: 文件對線上（唯讀）
         if: github.event_name != 'push'
         run: node tool/check_api.js

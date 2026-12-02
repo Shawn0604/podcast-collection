@@ -15,6 +15,10 @@ const SHORT = [['threads-video', 'Threads'], ['facebook-video', 'Facebook'], ['i
 // 英文短影音（同一組帳號，Telegram 是英文頻道；紐約早上 8 點由 Apps Script 觸發發文）
 const SHORT_EN = [['threads-video-en', 'Threads'], ['facebook-video-en', 'Facebook'], ['instagram-reels-en', 'IG Reels'], ['telegram-en-video', 'TG 英文']];
 const SHORT_EN_TZ = 'America/New_York', SHORT_EN_HOUR = 8;
+// 中文短版（使用者 2026-12-02：先專注短影音、提高曝光）：tool/explainer/clips.py 從主影片剪兩支，clips.yml 台北 12:30、20:30 發。
+// 兩支寫同一個 key（社群紀錄看最新一次，備註寫精華 1／2）
+const CLIPS = [['facebook-clip', 'Facebook'], ['instagram-clip', 'IG Reels'], ['youtube-clip', 'YouTube']];
+const CLIPS_FROM = '2026-12-03';
 // 英文短影音暫停 FB、IG、Threads 兩週（使用者 2026-12-02「那就先停掉」；成長計畫 G-2026-12-02-1）：中文粉專上英文版每支平均只看 2 秒、看完 3–6%，
 // 試看停發後中文短影音有沒有變好。tool/short_post.js 照這裡跳過，後台〈今天〉這段期間英文短影音只列 TG 英文和 YouTube
 const SHORT_EN_PAUSE = { from: '2026-12-02', to: '2026-12-15', keys: ['threads-video-en', 'facebook-video-en', 'instagram-reels-en'] };
@@ -62,6 +66,7 @@ function dayItems(date, now, c) {
     return { label, url, s: !x ? 'miss' : x.status === 'failed' ? 'fail' : 'ok',
       note: !x ? '' : x.status === 'failed' ? x.note : (x.status === 'text' ? '改發純文字・' : '') + '已貼 ' + x.time + (x.note && x.status !== 'text' ? '・' + x.note : '') };
   });
+  const shortT = plat(withYT(SHORT, 'youtube-shorts', date));  // 中文短影音各平台（短版那一列也看它）
   // 英文地區版的一項：推上了沒有（今天看 /en/latest.json、過去看 /en/archive.json 的 regions）
   const enReg = (r, node, start, deadline, local) => ({ key: 'en-' + r, node, label: node, group: 'content', date, start, deadline, since: EN_REGIONAL_FROM, local,
     targets: [{ label: node, s: enRegs.includes(r) ? 'ok' : 'miss' }], link: enRegs.includes(r) ? ['/en/issues/' + date + '/' + r + '/?r=1', '看這一版'] : null });
@@ -102,9 +107,13 @@ function dayItems(date, now, c) {
     { key: 'social', node: '圖文', label: '社群圖文', group: 'social', kind: 'plat', date, start: T(8, 0), deadline: T(10, 0), since: '2026-11-18', waiting: !zhOut, targets: plat(regional ? SOCIAL.filter(p => p[0] !== 'telegram-en') : SOCIAL) },
     // 2026-12-02 起改成 v6 動畫解說，每天一支（使用者 2026-12-02：額度夠就每天發）。v6 要查資料、逐格畫面，期限放寬到 11:30；
     // shortDay() 留著：以後要改成只有某幾天做，改 SHORT_DAYS 就好，其他天顯示「今天沒有排」
-    shortDay(date) ? { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: date >= SHORT_V6_FROM ? T(11, 30) : T(10, 30), since: '2026-11-24', waiting: !zhOut, targets: plat(withYT(SHORT, 'youtube-shorts', date)),
+    shortDay(date) ? { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: date >= SHORT_V6_FROM ? T(11, 30) : T(10, 30), since: '2026-11-24', waiting: !zhOut, targets: shortT,
       jobFail: failed(zr), run: zr, why: failed(zr) ? '影片工作失敗' : '' }
       : { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: T(11, 30), na: true, short: '今天沒有排', why: '中文短影音今天沒有排', targets: [] },
+    // 中文短版：主影片一個平台都還沒發出去時先等（短版是從主影片剪的，主影片的問題在上一列報，不重複報）
+    shortDay(date) ? { key: 'clips', node: '中文短版', label: '中文短版（中午、晚上各一支）', group: 'social', kind: 'plat', date, start: T(12, 30), deadline: T(22, 30), since: CLIPS_FROM,
+      waiting: !shortT.some(t => t.s === 'ok'), local: '台北 12:30、20:30 各發一支', targets: plat(CLIPS) }
+      : { key: 'clips', node: '中文短版', label: '中文短版', group: 'social', kind: 'plat', date, start: T(12, 30), deadline: T(22, 30), na: true, short: '今天沒有排', why: '中文短影音今天沒有排', targets: [] },
     { key: 'tgEn', node: 'TG 英文', label: 'Telegram 英文頻道（美洲版）', group: 'social', kind: 'plat', date, start: tzAt(date, 7, 0, NYC), deadline: tzAt(date, 10, 0, NYC), since: EN_REGIONAL_FROM,
       local: '紐約早上 7 點，寄給美洲讀者時一起貼', targets: plat(SOCIAL.filter(p => p[0] === 'telegram-en')) },
     { key: 'shortEn', node: '英文短影音', label: '英文短影音', group: 'social', kind: 'plat', date, start: tzAt(date, 8, 0, NYC), deadline: tzAt(date, 12, 0, NYC), since: '2026-11-23', targets: plat(withYT(SHORT_EN, 'youtube-shorts-en', date).filter(p => !enPaused(p[0], date))),
@@ -137,5 +146,5 @@ function dayVerdict(items, now) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { SOCIAL, SHORT, SHORT_EN, YOUTUBE_FROM, SHORT_EN_PAUSE, enPaused, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, readerErr, waveRuns, dayItems, judge, dayVerdict };
+  module.exports = { SOCIAL, SHORT, SHORT_EN, CLIPS, CLIPS_FROM, YOUTUBE_FROM, SHORT_EN_PAUSE, enPaused, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, readerErr, waveRuns, dayItems, judge, dayVerdict };
 }

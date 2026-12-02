@@ -10,7 +10,10 @@
 //   （使用者 2026-11-27：FB 觀看多，但到訂閱的路太長）。落地頁還沒上線就改連當期網頁；留言失敗不算發文失敗。
 // - 一個平台失敗不影響其他平台；最後有任何失敗就 exit 1（GitHub 會寄通知），並寫進後台社群紀錄。
 // - 帳號、權杖沿用每天圖片貼文的設定（tool/threads.js、tool/facebook.js、tool/instagram.js、TELEGRAM_*），不用另外設定。
-// 見 docs/shorts.md。用法：node tool/short_post.js issues/日期[/en] [preview|check]
+// - 短版（2026-12-02，使用者：先專注短影音、提高曝光）：`clip 1|2` 發當天中文影片的第 1／2 支短版（tool/explainer/clips.py 做的 日期-c1.mp4），
+//   只發 Facebook、Instagram、YouTube（Threads 影片觀看太低、Telegram 不打擾訂閱的人）。刊頭「早上五分鐘・精華 1｜12/2（三）」和主影片分開判斷貼過沒。
+//   .github/workflows/clips.yml 台北 12:30 發第 1 支、20:30 發第 2 支
+// 見 docs/shorts.md。用法：node tool/short_post.js issues/日期[/en] [preview|check|clip 1|clip 2]
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -33,6 +36,7 @@ const DOW_EN = 'Sun Mon Tue Wed Thu Fri Sat'.split(' ');
 // 後台社群紀錄的 platform 名稱（Apps Script SOCIAL_PLATFORMS 要收得下，tool/test_code_gs.js 會比對）
 const PLATFORMS = {
   zh: { threads: 'threads-video', facebook: 'facebook-video', instagram: 'instagram-reels', telegram: 'telegram-zh-video', youtube: 'youtube-shorts' },
+  clip: { facebook: 'facebook-clip', instagram: 'instagram-clip', youtube: 'youtube-clip' },  // 中文短版（每天兩支寫同一個 key，後台看最新一次）
   en: { threads: 'threads-video-en', facebook: 'facebook-video-en', instagram: 'instagram-reels-en', telegram: 'telegram-en-video', youtube: 'youtube-shorts-en' },
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -43,6 +47,17 @@ function headOf(short) {
   const date = short.date, dow = new Date(date + 'T12:00:00+08:00').getUTCDay();
   if (isEn(short)) return 'FiveMinute Daily | Short | ' + MON[Number(date.slice(5, 7)) - 1] + ' ' + Number(date.slice(8, 10)) + ' (' + DOW_EN[dow] + ')';
   return '早上五分鐘｜短影音｜' + Number(date.slice(5, 7)) + '/' + Number(date.slice(8, 10)) + '（' + WD[dow] + '）';
+}
+// 短版的刊頭：不能包含主影片的刊頭（「早上五分鐘｜短影音｜…」），不然主影片重跑時會以為貼過了
+function clipHead(short, n) {
+  const date = short.date, dow = new Date(date + 'T12:00:00+08:00').getUTCDay();
+  return '早上五分鐘・精華 ' + n + '｜' + Number(date.slice(5, 7)) + '/' + Number(date.slice(8, 10)) + '（' + WD[dow] + '）';
+}
+// 短版的說明文字：這一段的重點（標題）→ 主影片的標題當背景 → 去哪裡看完整版 → 標籤 → 免責聲明＋刊頭
+function clipCaption(short, clip, platform) {
+  const tags = ['早上五分鐘'].concat(short.tags || []).map(t => '#' + String(t).replace(/^#/, '')).join(' ');
+  const where = platform === 'facebook' ? '完整解說在粉專今天早上的影片' : '完整解說與免費訂閱：' + SITE;
+  return [clip.title, '今天的主題：' + short.title, where, tags, DISCLAIMER.zh + '\n' + clipHead(short, clip.n)].join('\n\n');
 }
 const linkOf = (short, src) => SITE + (isEn(short) ? '/en' : '') + '/issues/' + short.date + '/?src=' + src + (isEn(short) ? '_en' : '');
 // 短影音落地頁 /v/日期/（英文 /en/v/日期/，tool/short_pages.js 在部署網站時做）：影片的重點＋訂閱框，看完影片的人一點就能訂閱。
@@ -89,8 +104,9 @@ function legacyCaption(short, platform) {
   return head + (short.landing === false ? '當天完整內容：' : '用 LINE 或 Email 免費訂閱，每天早上陪你看懂一件事：') + go;
 }
 // Facebook 影片下面由粉專自己留言放訂閱連結（Reels 全螢幕播放時說明文字會收起來，留言區比較容易看到）
-function commentOf(short) {
-  const go = short.landing === false ? linkOf(short, 'facebook_comment') : landingOf(short, 'facebook_comment');
+function commentOf(short, src) {
+  src = src || 'facebook_comment';
+  const go = short.landing === false ? linkOf(short, src) : landingOf(short, src);
   return isEn(short) ? 'Want one story like this every morning? It\'s free: ' + go : '想每天早上收到這樣的整理？加 LINE 好友或留 Email 就能免費訂閱：' + go;  // 使用者 2026-11-28：觀眾多是 45 歲以上，LINE 先講
 }
 // 落地頁上線了沒：short.json 推上來就會部署網站（site.yml），通常比影片先好；最多等 tries 次、每次隔 30 秒，還是沒有就回 false，貼文改連當期網頁
@@ -150,20 +166,23 @@ async function threadsVideo(short, url, token) {
   return 'posted';
 }
 
-async function facebookVideo(short, url, page) {
+// c：短版（clip）時傳 { head, caption: platform => 文字, title }，沒有就是主影片
+const headIs = (text, short, c) => c ? String(text || '').includes(c.head) : posted(text, short);
+async function facebookVideo(short, url, page, c) {
   const recent = await call('GET', GRAPH + '/' + page.id + '/videos', { fields: 'id,description', limit: '15', access_token: page.token }, 'Facebook');
-  const old = (recent.data || []).find(v => posted(v.description, short));
+  const old = (recent.data || []).find(v => headIs(v.description, short, c));
   if (old) { short.fbVideo = old.id; return 'skipped'; }
-  const v = await call('POST', GRAPH + '/' + page.id + '/videos', { file_url: url, title: short.title, description: captionOf(short, 'facebook'), access_token: page.token }, 'Facebook');
+  const v = await call('POST', GRAPH + '/' + page.id + '/videos', { file_url: url, title: c ? c.title : short.title, description: c ? c.caption('facebook') : captionOf(short, 'facebook'), access_token: page.token }, 'Facebook');
   short.fbVideo = v.id;
   return 'posted';
 }
 
 // 影片下面的訂閱留言：已經留過（留言裡有 /v/日期/ 或當期網址）就不再留。影片剛上傳可能還在處理，留不上去就隔 20 秒再試，最多 3 次。
 // 留言失敗不算發文失敗（影片已經貼出、說明文字也有連結），原因寫進後台社群紀錄的備註。需要權杖有 pages_manage_engagement（docs/facebook.md）
-async function facebookComment(short, page) {
+async function facebookComment(short, page, src) {
   if (!short.fbVideo) return 'no video';
-  const mark = '/' + short.date + '/?src=facebook_comment';
+  src = src || 'facebook_comment';
+  const mark = '/' + short.date + '/?src=' + src;
   let last = null;
   for (let i = 0; i < 3; i++) {
     try {
@@ -172,17 +191,17 @@ async function facebookComment(short, page) {
       try { got = await call('GET', GRAPH + '/' + short.fbVideo + '/comments', { fields: 'message', filter: 'stream', limit: '50', access_token: page.token }, 'Facebook'); }
       catch (e) { console.warn('讀不到影片留言（當作還沒留過）：' + e.message.slice(0, 160)); }
       if (got && (got.data || []).some(c => String(c.message || '').includes(mark))) return 'skipped';
-      await call('POST', GRAPH + '/' + short.fbVideo + '/comments', { message: commentOf(short), access_token: page.token }, 'Facebook');
+      await call('POST', GRAPH + '/' + short.fbVideo + '/comments', { message: commentOf(short, src), access_token: page.token }, 'Facebook');
       return 'posted';
     } catch (e) { last = e; if (i < 2) await sleep(20000); }
   }
   throw last;
 }
 
-async function instagramReel(short, url, acct) {
+async function instagramReel(short, url, acct, c) {
   const recent = await call('GET', GRAPH + '/' + acct.id + '/media', { fields: 'caption', limit: '15', access_token: acct.token }, 'Instagram');
-  if ((recent.data || []).some(p => posted(p.caption, short))) return 'skipped';
-  const box = await call('POST', GRAPH + '/' + acct.id + '/media', { media_type: 'REELS', video_url: url, caption: captionOf(short, 'instagram'), share_to_feed: 'true', is_ai_generated: 'true', access_token: acct.token }, 'Instagram');
+  if ((recent.data || []).some(p => headIs(p.caption, short, c))) return 'skipped';
+  const box = await call('POST', GRAPH + '/' + acct.id + '/media', { media_type: 'REELS', video_url: url, caption: c ? c.caption('instagram') : captionOf(short, 'instagram'), share_to_feed: 'true', is_ai_generated: 'true', access_token: acct.token }, 'Instagram');
   for (let i = 0; i < 30; i++) {
     await sleep(10000);
     const s = await call('GET', GRAPH + '/' + box.id, { fields: 'status_code', access_token: acct.token }, 'Instagram');
@@ -195,13 +214,13 @@ async function instagramReel(short, url, acct) {
 }
 
 // YouTube 要上傳檔案本身（不收網址）：從影片網址下載再上傳。說明文字有刊頭，用最近上傳的說明判斷今天貼過沒
-async function youtubeShort(short, url, auth) {
+async function youtubeShort(short, url, auth, c) {
   const tok = await yt.accessToken(auth);
-  if ((await yt.recentDescriptions(tok, 15)).some(d => posted(d, short))) return 'skipped';
+  if ((await yt.recentDescriptions(tok, 15)).some(d => headIs(d, short, c))) return 'skipped';
   const r = await fetch(url);
   if (!r.ok) throw new Error('下載影片失敗 ' + r.status);
   const video = Buffer.from(await r.arrayBuffer());
-  const id = await yt.upload(tok, video, { title: short.title, description: captionOf(short, 'youtube'), tags: short.tags || [], lang: isEn(short) ? 'en' : 'zh-TW' });
+  const id = await yt.upload(tok, video, { title: c ? c.title : short.title, description: c ? c.caption('youtube') : captionOf(short, 'youtube'), tags: short.tags || [], lang: isEn(short) ? 'en' : 'zh-TW' });
   console.log('YouTube 影片：https://youtube.com/shorts/' + id);
   return 'posted';
 }
@@ -303,6 +322,7 @@ async function main() {
     return;
   }
   const env = process.env;
+  if (cmd === 'clip') return postClip(short, Number(process.argv[4]) || 1, env);
   if (cmd === 'check') {
     const bad = await check(short, env);
     if (bad.length) throw new Error('檢查有 ' + bad.length + ' 項沒過');
@@ -348,6 +368,41 @@ async function main() {
   if (failed.length) throw new Error('短影音有 ' + failed.length + ' 個平台沒發出去：\n' + failed.join('\n'));
 }
 
-module.exports = { headOf, captionOf, commentOf, videoOf, PLATFORMS };
+// 發第 n 支短版：讀網址上的 日期-clips.json（影片當天做的），沒有這一支就跳過（不算失敗：稿子是舊版、或短版沒做成）
+async function postClip(short, n, env) {
+  if (isEn(short)) { console.log('短版只有中文版'); return; }
+  let list = null;
+  try { const r = await fetch(BASE + '/' + short.date + '-clips.json'); if (r.ok) list = await r.json(); } catch (e) { /* 沒有 */ }
+  const clip = list && (list.clips || []).find(x => x.n === n);
+  if (!clip) { console.log('今天沒有第 ' + n + ' 支短版（' + BASE + '/' + short.date + '-clips.json），跳過'); return; }
+  const url = await waitVideo(BASE + '/' + clip.file, 4, 15000);
+  short.landing = await landingReady(short, 1);
+  const c = { head: clipHead(short, n), title: clip.title, caption: p => clipCaption(short, clip, p) };
+  console.log('短版 ' + n + '：' + clip.title + '（' + clip.seconds + ' 秒）' + url);
+  const P = PLATFORMS.clip, jobs = [], failed = [];
+  const page = fb.loadPage(env), acct = ig.loadAccount(env), ytAuth = yt.loadAuth(env);
+  if (page) jobs.push([P.facebook, () => facebookVideo(short, url, page, c)]);
+  if (acct) jobs.push([P.instagram, () => instagramReel(short, url, acct, c)]);
+  if (ytAuth) jobs.push([P.youtube, () => youtubeShort(short, url, ytAuth, c)]);
+  for (const [name, fn] of jobs) {
+    let r;
+    try {
+      try { r = await fn(); } catch (e) { console.warn(name + ' 第一次沒發成，30 秒後再試：' + e.message); await sleep(30000); r = await fn(); }
+      console.log(name + '：' + (r === 'skipped' ? '已貼過，跳過' : '已貼出'));
+      let note = '精華 ' + n;
+      if (name === P.facebook) {
+        try { await facebookComment(short, page, 'facebook_clip'); } catch (e) { note += '；訂閱留言沒放上：' + e.message; }
+      }
+      await logSocial(short.date, name, r, note, 'short');
+    } catch (e) {
+      console.warn(name + '：' + e.message);
+      failed.push(name + '：' + e.message);
+      await logSocial(short.date, name, 'failed', '精華 ' + n + '：' + e.message, 'short');
+    }
+  }
+  if (failed.length) throw new Error('短版 ' + n + ' 有 ' + failed.length + ' 個平台沒發出去：\n' + failed.join('\n'));
+}
+
+module.exports = { headOf, captionOf, commentOf, videoOf, clipHead, clipCaption, PLATFORMS };
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });

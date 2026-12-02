@@ -928,12 +928,24 @@ def main(issue_dir, out_dir):
 V6_MAX = 88  # 秒：Facebook Reels 上限 90 秒
 
 
+def hook_of(date):
+    """開頭版本（tool/explainer/hooks.json）：from 起「日」雙數 even、單數 odd，之前一律 cover。tool/learning.js 有同樣的規則"""
+    h = json.loads((ROOT / 'tool' / 'explainer' / 'hooks.json').read_text(encoding='utf-8'))
+    if date < h['from']:
+        return 'cover'
+    return h['even'] if int(date[8:10]) % 2 == 0 else h['odd']
+
+
 def main_v6(short, issue_dir, out):
-    """v6 動畫解說（使用者 2026-12-02 核可，docs/shorts-v6.md）：tool/explainer 念旁白、逐格畫面，輸出同樣的 日期.mp4、日期.srt"""
+    """v6 動畫解說（使用者 2026-12-02 核可，docs/shorts-v6.md）：tool/explainer 念旁白、逐格畫面，輸出同樣的 日期.mp4、日期.srt；
+    中文版另外做兩支短版 日期-c1.mp4、日期-c2.mp4（tool/explainer/clips.py，2026-12-02）"""
     sys.path.insert(0, str(ROOT / 'tool' / 'explainer'))
     import voice
     work = out / 'work' / 'v6'
-    script = issue_dir / 'short.json'
+    work.mkdir(parents=True, exist_ok=True)
+    # 稿子加上今天的開頭版本再交給旁白和畫面（不改 issues/ 裡的稿子）
+    script = work / 'script.json'
+    script.write_text(json.dumps(dict(short, hook=short.get('hook') or hook_of(short['date'])), ensure_ascii=False), encoding='utf-8')
     total, model = voice.main(str(script), str(work))
     if total > V6_MAX:
         raise SystemExit(f'影片 {total:.1f} 秒，超過 {V6_MAX} 秒（稿子太長）')
@@ -951,9 +963,15 @@ def main_v6(short, issue_dir, out):
             cap = re.sub(r'[，。；：、]$', '', text).replace('。', '，')
             lines += [str(n), f"{srt_time(l['s'])} --> {srt_time(min(l['e'] + 0.1, nxt - 0.02))}", cap, '']
     (out / f"{short['date']}.srt").write_text('\n'.join(lines), encoding='utf-8')
-    print(f'完成：{mp4.name}  {total:.1f} 秒  旁白 {model}  {n} 句（v6）')
+    print(f'完成：{mp4.name}  {total:.1f} 秒  旁白 {model}  {n} 句（v6，開頭 {timing.get("hook", "cover")}）')
     if model == 'edge':
         print('注意：edge-tts 的聲音只供內部試聽，不可公開發布')
+    if short.get('lang', 'zh') == 'zh' and os.environ.get('SHORT_CLIPS', '1') != '0':
+        import clips
+        try:
+            clips.main(str(script), str(work), str(out))
+        except Exception as e:  # 短版做不出來不影響主影片
+            print(f'短版沒做成（主影片照常）：{e}')
 
 
 if __name__ == '__main__':

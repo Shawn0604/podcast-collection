@@ -693,6 +693,7 @@ podcast-collection/
 
 | 版本 | 日期 | 重點 |
 |---|---|---|
+| v8.21 | 2026-12-02 | **短版與開頭輪流試**（使用者：先專注短影音、提高曝光）：每支中文 v6 自動剪兩支 10–25 秒短版（不多花語音額度），clips.yml 台北 12:30、20:30 發 FB、IG、YouTube；開頭雙數日直接開始、單數日封面字卡，用留存比較；後台「中文短版」一列、學習循環分開比（[docs/shorts-v6.md](docs/shorts-v6.md)） |
 | v8.20.1 | 2026-12-02 | 英文短影音暫停 FB、IG、Threads 兩週（12/2–12/15，使用者同意；英文版在中文粉專平均只看 2 秒）：`rules.js` `SHORT_EN_PAUSE`，YouTube、TG 英文照發；成長計畫 G-2026-12-02-1 在 12/16 看結果。plan.yml 連按兩個計畫不再假裝成功 |
 | v8.20 | 2026-12-02 | **短影音留不留得住人**（使用者：先專注短影音、解決曝光太低）：reach.js 每天抓 FB Reels、YouTube 平均看幾秒與看完 %、IG 前 3 秒滑走；後台〈曝光〉新卡片與「平均看」欄；學習循環 `watch`、`median_pct`（[docs/reach.md](docs/reach.md)） |
 | v8.19.1 | 2026-12-02 | YouTube 跟上後台：曝光分頁有 YouTube 觀看與訂閱（reach.js，紫色，深淺都驗過）、值班助理只差 YouTube 時自己重發、週報讀 YouTube 留言、機器人與網站來源認得 YouTube；第一支 [12/02 中文](https://www.youtube.com/shorts/ERn1JOrhUs0) 已公開 |

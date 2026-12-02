@@ -1045,7 +1045,8 @@ function adminDeliveries(id) {
 // tool/social_log.js：每個社群平台貼完（或貼不出去）寫一筆；Threads 每週更新權杖也寫（platform threads-token）；
 // 短影音（tool/short_post.js 的 PLATFORMS）用 threads-video、facebook-video、instagram-reels、telegram-zh-video、youtube-shorts；英文版加 -en、telegram-en-video
 const SOCIAL_PLATFORMS = ['telegram-zh', 'telegram-en', 'threads', 'facebook', 'instagram', 'threads-token', 'threads-video', 'facebook-video', 'instagram-reels', 'telegram-zh-video',
-  'threads-video-en', 'facebook-video-en', 'instagram-reels-en', 'telegram-en-video', 'youtube-shorts', 'youtube-shorts-en'];
+  'threads-video-en', 'facebook-video-en', 'instagram-reels-en', 'telegram-en-video', 'youtube-shorts', 'youtube-shorts-en',
+  'facebook-clip', 'instagram-clip', 'youtube-clip'];  // 中文短版（tool/short_post.js clip，2026-12-02）
 const SOCIAL_STATUS = ['posted', 'skipped', 'text', 'failed'];
 function socialLog(p) {
   const date = String(p.date || ''), platform = String(p.platform || ''), status = String(p.status || '');
