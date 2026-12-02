@@ -4,7 +4,10 @@ const fs = require('fs'), os = require('os'), path = require('path'), assert = r
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'plan-'));
 process.env.PLAYBOOK = path.join(tmp, 'playbook.md');
 process.env.GROWTH_PLAN = path.join(tmp, 'plan.json');
-fs.copyFileSync(path.join(__dirname, '..', 'routine', 'playbook-shorts.md'), process.env.PLAYBOOK);
+// 用真的 playbook，但先把線上正在跑的實驗清掉（測試從「沒有實驗在跑」開始；2026-12-02 R8 開始後這個測試就因為「一次只試一個」失敗）
+fs.writeFileSync(process.env.PLAYBOOK, fs.readFileSync(path.join(__dirname, '..', 'routine', 'playbook-shorts.md'), 'utf8').replace(/\r\n/g, '\n')
+  .replace(/^(\|\s*R\d+\s*\|[^|]*\|\s*)測試中(\s*\|)/gm, '$1觀察中$2')
+  .replace(/(## 進行中的實驗\n\n)[\s\S]*?(\n## )/, '$1（目前沒有）\n$2'));
 const base = { why: '研究員兩週都看到', metric: 'FB 短影音 24 小時觀看中位數', baseline: '194', target: '300', impact: '高', effort: '低', status: 'proposed', created: '2026-11-30' };
 fs.writeFileSync(process.env.GROWTH_PLAN, JSON.stringify({ items: [
   { ...base, id: 'G-2026-11-30-1', title: '標題改用人名＋原話', type: 'content', rule: 'R2', experiment: '單數日用「人名＋職稱：原話」，雙數日照舊' },

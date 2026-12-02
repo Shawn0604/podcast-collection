@@ -41,16 +41,27 @@ jobs:
           ACTION: ${{ inputs.action }}
         run: node tool/plan_action.js "$ID" "$ACTION"
       - name: 推回 main
+        id: push
         if: ${{ steps.act.outputs.changed == 'yes' }}
         env:
           ID: ${{ inputs.id }}
           ACTION: ${{ inputs.action }}
+        # workflow_dispatch 取的是按下當時的 main：連按兩個計畫時，第二個的基準沒有第一個的修改，rebase 會衝突（2026-12-02 G-2026-11-30-2 就這樣沒推上去卻私訊「開始執行」）。
+        # 衝突就丟掉這次的修改、拿最新的 main 重算一次再推；三次都不行就讓這一步失敗，私訊會說沒推上去
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add research/growth-plan.json routine/playbook-shorts.md
-          git commit -q -m "成長計畫：$ID $ACTION（使用者在後台按的）"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          commit() { git add research/growth-plan.json routine/playbook-shorts.md; git diff --cached --quiet || git commit -q -m "成長計畫：$ID $ACTION（使用者在後台按的）"; }
+          commit
+          for i in 1 2 3; do
+            if git pull --rebase -q && git push -q; then echo "已推上 main"; exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            git fetch -q origin main && git reset -q --hard origin/main
+            node tool/plan_action.js "$ID" "$ACTION" > /dev/null
+            commit
+            sleep 3
+          done
+          echo "::error::三次都推不上 main"; exit 1
       - name: 重新部署網站（GITHUB_TOKEN 推的不會自動觸發 site.yml；後台的資料要部署才會更新）
         if: ${{ steps.act.outputs.changed == 'yes' }}
         env:
@@ -77,7 +88,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
-          MSG: ${{ steps.act.outputs.msg || '⚠️ 更新計畫的時候出錯了，計畫沒有變；到 GitHub Actions 的 plan 看紀錄' }}
+          MSG: ${{ steps.push.outcome == 'failure' && '⚠️ 計畫的修改推不上 main（和別的修改衝突），計畫沒有變；到後台再按一次，或到 GitHub Actions 的 plan 看紀錄' || steps.act.outputs.msg || '⚠️ 更新計畫的時候出錯了，計畫沒有變；到 GitHub Actions 的 plan 看紀錄' }}
           STEPS: ${{ steps.act.outputs.steps }}
           URL: ${{ steps.fire.outputs.url }}
           FIRE_FAILED: ${{ steps.fire.outcome == 'failure' && 'yes' || '' }}
