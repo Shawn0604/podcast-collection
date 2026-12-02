@@ -228,6 +228,27 @@ console.log('all wave tests passed');
   console.log('all English short trigger tests passed');
 }
 
+// 中文短版（2026-12-02）：台北 12 點後觸發第 1 支、20 點後第 2 支，各一次；11 點、18 點不觸發
+{
+  const fmt = g.Utilities.formatDate, fetch0 = g.UrlFetchApp.fetch, calls = [];
+  let tpHour = 11;
+  g.Utilities.formatDate = (d, tz, f) => f === 'H' ? String(tz === 'Asia/Taipei' ? tpHour : 3) : fmt(d, tz, f);
+  g.UrlFetchApp.fetch = (u, o) => { calls.push([u, JSON.parse(o.payload)]); return { getResponseCode: () => 200, getContentText: () => '{}' }; };
+  const cl = () => calls.filter(c => c[1].wave === 'clip').map(c => c[1].n);
+  api.waveTick();
+  assert.deepStrictEqual(cl(), [], 'no clip before noon Taipei');
+  tpHour = 12; api.waveTick(); api.waveTick();
+  assert.deepStrictEqual(cl(), [1], 'clip 1 once at noon');
+  tpHour = 18; api.waveTick();
+  assert.deepStrictEqual(cl(), [1], 'nothing at 18:00');
+  tpHour = 20; api.waveTick(); tpHour = 21; api.waveTick();
+  assert.deepStrictEqual(cl(), [1, 2], 'clip 2 once in the evening');
+  assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(calls.find(c => c[1].wave === 'clip')[1].date), 'clip calls carry today');
+  assert.ok(post({ api: 'waveStatus', key: 'k' }).clips.every(Boolean), 'waveStatus shows both clips triggered');
+  g.Utilities.formatDate = fmt; g.UrlFetchApp.fetch = fetch0;
+  console.log('all clip trigger tests passed');
+}
+
 // 歐洲那一波 2026-11-25 起倫敦 8 點寄（英文歐洲版要等亞洲收盤才寫）：7 點不觸發、8 點觸發一次
 {
   const fmt = g.Utilities.formatDate, fetch0 = g.UrlFetchApp.fetch, calls = [];

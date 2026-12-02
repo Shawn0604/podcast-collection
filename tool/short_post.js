@@ -12,7 +12,7 @@
 // - 帳號、權杖沿用每天圖片貼文的設定（tool/threads.js、tool/facebook.js、tool/instagram.js、TELEGRAM_*），不用另外設定。
 // - 短版（2026-12-02，使用者：先專注短影音、提高曝光）：`clip 1|2` 發當天中文影片的第 1／2 支短版（tool/explainer/clips.py 做的 日期-c1.mp4），
 //   只發 Facebook、Instagram、YouTube（Threads 影片觀看太低、Telegram 不打擾訂閱的人）。刊頭「早上五分鐘・精華 1｜12/2（三）」和主影片分開判斷貼過沒。
-//   .github/workflows/clips.yml 台北 12:30 發第 1 支、20:30 發第 2 支
+//   .github/workflows/clips.yml 台北 12 點多發第 1 支、20 點多發第 2 支（Apps Script waveTick 觸發）
 // 見 docs/shorts.md。用法：node tool/short_post.js issues/日期[/en] [preview|check|clip 1|clip 2]
 'use strict';
 const fs = require('fs');

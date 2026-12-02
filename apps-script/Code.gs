@@ -23,6 +23,8 @@ const WAVE_AT = { europe: 'Europe/London', americas: 'America/New_York' };
 const WAVE_FROM = { europe: 8, americas: 7 }; // 當地幾點開始寄（waveTick 每小時檢查，到 10 點都還沒寄就補）
 // 英文短影音的發文時段（紐約當地 8–11 點；觸發器每小時一次，通常 8 點多就發）。台北約 21:00，美國夏令時間 20:00
 const SHORT_EN_AT = { tz: 'America/New_York', from: 8, to: 11 };
+// 中文短版（2026-12-02）：台北這兩個時段各觸發一次 clips.yml（第 1、2 支）。原本用 GitHub 排程，12/2 晚上 20:30 那次整個沒跑
+const CLIP_AT = [{ from: 12, to: 17 }, { from: 20, to: 23 }];
 const SHORT_EN_KEY = 'wave_shorten_'; // 指令碼屬性：今天（台北日期）觸發英文短影音的時間；waveTick 只留今天的
 const cleanTz = tz => /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(String(tz || '')) ? String(tz) : '';
 function waveOf(tz) {
@@ -1439,13 +1441,23 @@ function waveTick() {
     if (res.getResponseCode() === 200) P.setProperty(ks, new Date().toISOString());
     else console.error('觸發英文短影音失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
   }
+  // 中文短版：台北 12 點後發第 1 支、20 點後發第 2 支（沒有短版 clips.yml 自己跳過；已貼過的平台 short_post.js 會跳過）
+  const ht = Number(Utilities.formatDate(new Date(), 'Asia/Taipei', 'H'));
+  CLIP_AT.forEach((c, i) => {
+    const kc = 'wave_clip' + (i + 1) + '_' + d;
+    if (ht < c.from || ht > c.to || P.getProperty(kc)) return;
+    const res = UrlFetchApp.fetch(PUBLIC_URL + '/mail/wave', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, wave: 'clip', n: i + 1, date: d }), muteHttpExceptions: true });
+    if (res.getResponseCode() === 200) P.setProperty(kc, new Date().toISOString());
+    else console.error('觸發中文短版 ' + (i + 1) + ' 失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
+  });
 }
 // 後台／檢查用：觸發器在不在、今天各波觸發了沒、各時段有幾位讀者
 function waveStatus() {
   const P = props(), d = today(), count = {};
   rows().filter(r => r.status === 'active').forEach(r => { const w = waveOfRow(r); count[w] = (count[w] || 0) + 1; });
   return { ok: true, trigger: ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'waveTick'),
-    today: d, europe: P.getProperty('wave_europe_' + d) || '', americas: P.getProperty('wave_americas_' + d) || '', shortEn: P.getProperty(SHORT_EN_KEY + d) || '', readers: count };
+    today: d, europe: P.getProperty('wave_europe_' + d) || '', americas: P.getProperty('wave_americas_' + d) || '', shortEn: P.getProperty(SHORT_EN_KEY + d) || '',
+    clips: [P.getProperty('wave_clip1_' + d) || '', P.getProperty('wave_clip2_' + d) || ''], readers: count };
 }
 
 // ===== 每天寄信（手動備案；平常由 GitHub Actions 寄） =====

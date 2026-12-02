@@ -1,14 +1,13 @@
 # 中文短影音的短版（使用者 2026-12-02：先專注短影音、提高曝光）：早上 short.yml 做主影片時順便做兩支 15–25 秒的短版
-# （tool/explainer/clips.py → fiveminute-shorts.pages.dev/日期-c1.mp4、-c2.mp4、-clips.json），這裡台北 12:30 發第 1 支、20:30 發第 2 支，
+# （tool/explainer/clips.py → fiveminute-shorts.pages.dev/日期-c1.mp4、-c2.mp4、-clips.json），這裡台北 12 點多發第 1 支、20 點多發第 2 支，
 # 到 Facebook、Instagram Reels、YouTube Shorts（tool/short_post.js clip 1|2）。今天沒有短版就跳過，不算失敗。見 docs/shorts-v6.md〈短版〉。
 # 需要 repo secrets：和 short.yml 發文一樣（THREADS_KEY 解權杖檔、FB_PAGE_TOKEN、YOUTUBE_*、SEND_API_KEY 寫社群紀錄）
 name: clips
 run-name: ${{ github.event_name == 'workflow_dispatch' && format('clip {0} {1}', inputs.n, inputs.date) || 'clip' }}
 
+# 誰觸發：Apps Script 每小時的 waveTick（台北 12 點、20 點那一小時）→ functions/mail/wave.js（wave=clip）→ 這裡。
+# 不用 GitHub 排程：常晚好幾小時，12/2 晚上 20:30 那次整個沒跑（docs/operations.md）
 on:
-  schedule:
-    - cron: '30 4 * * *'    # 台北 12:30（GitHub 排程可能晚到幾十分鐘）
-    - cron: '30 12 * * *'   # 台北 20:30
   workflow_dispatch:
     inputs:
       n:

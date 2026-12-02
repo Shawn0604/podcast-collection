@@ -15,7 +15,7 @@ const SHORT = [['threads-video', 'Threads'], ['facebook-video', 'Facebook'], ['i
 // 英文短影音（同一組帳號，Telegram 是英文頻道；紐約早上 8 點由 Apps Script 觸發發文）
 const SHORT_EN = [['threads-video-en', 'Threads'], ['facebook-video-en', 'Facebook'], ['instagram-reels-en', 'IG Reels'], ['telegram-en-video', 'TG 英文']];
 const SHORT_EN_TZ = 'America/New_York', SHORT_EN_HOUR = 8;
-// 中文短版（使用者 2026-12-02：先專注短影音、提高曝光）：tool/explainer/clips.py 從主影片剪兩支，clips.yml 台北 12:30、20:30 發。
+// 中文短版（使用者 2026-12-02：先專注短影音、提高曝光）：tool/explainer/clips.py 從主影片剪兩支，clips.yml 台北 12 點多、20 點多發（Apps Script waveTick 觸發）。
 // 兩支寫同一個 key（社群紀錄看最新一次，備註寫精華 1／2）
 const CLIPS = [['facebook-clip', 'Facebook'], ['instagram-clip', 'IG Reels'], ['youtube-clip', 'YouTube']];
 const CLIPS_FROM = '2026-12-03';
@@ -112,7 +112,7 @@ function dayItems(date, now, c) {
       : { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: T(11, 30), na: true, short: '今天沒有排', why: '中文短影音今天沒有排', targets: [] },
     // 中文短版：主影片一個平台都還沒發出去時先等（短版是從主影片剪的，主影片的問題在上一列報，不重複報）
     shortDay(date) ? { key: 'clips', node: '中文短版', label: '中文短版（中午、晚上各一支）', group: 'social', kind: 'plat', date, start: T(12, 30), deadline: T(22, 30), since: CLIPS_FROM,
-      waiting: !shortT.some(t => t.s === 'ok'), local: '台北 12:30、20:30 各發一支', targets: plat(CLIPS) }
+      waiting: !shortT.some(t => t.s === 'ok'), local: '台北 12 點多、20 點多各發一支', targets: plat(CLIPS) }
       : { key: 'clips', node: '中文短版', label: '中文短版', group: 'social', kind: 'plat', date, start: T(12, 30), deadline: T(22, 30), na: true, short: '今天沒有排', why: '中文短影音今天沒有排', targets: [] },
     { key: 'tgEn', node: 'TG 英文', label: 'Telegram 英文頻道（美洲版）', group: 'social', kind: 'plat', date, start: tzAt(date, 7, 0, NYC), deadline: tzAt(date, 10, 0, NYC), since: EN_REGIONAL_FROM,
       local: '紐約早上 7 點，寄給美洲讀者時一起貼', targets: plat(SOCIAL.filter(p => p[0] === 'telegram-en')) },

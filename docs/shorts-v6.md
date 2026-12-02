@@ -83,7 +83,7 @@ short.yml 照原本的流程跑 `tool/short_video.py`；看到 `"style": "v6"` �
 - 旁白直接拿主影片每一場的 wav（`timing.json` 的 `wavs`），**不多花語音額度**
 - 挑法：不剪最後一場（問題）；旁白 7–26 秒；句子裡的數字多、有計數器／長條／公式／對比的優先；「其中、所以、但是…」這種單獨看沒頭沒尾的開頭扣分；兩段不相鄰。稿子可以用 `"clips": [場次, 場次]`（從 0 算）指定
 - 一律 `direct` 開頭；計數器第 0 秒就是完整數字、地圖第一個標示第 0 秒就亮（第一格不是 0.0 或空地圖）；片尾 1.8 秒字卡「完整版在「早上五分鐘」」
-- [clips.yml](../.github/workflows/clips.yml) 台北 12:30 發第 1 支、20:30 發第 2 支（`node tool/short_post.js issues/日期 clip 1|2`），到 Facebook、Instagram Reels、YouTube Shorts；Threads 影片觀看太低、Telegram 不打擾訂閱的人，所以不發。說明文字最後一行是「早上五分鐘・精華 1｜12/2（三）」（和主影片的刊頭互不包含，判斷貼過沒不會混），Facebook 影片下面留訂閱連結 `?src=facebook_clip`
+- [clips.yml](../.github/workflows/clips.yml) 台北 12 點多發第 1 支、20 點多發第 2 支，由 Apps Script 每小時的 `waveTick` 經 `functions/mail/wave.js`（wave=clip）觸發（原本用 GitHub 排程，12/2 晚上那次整個沒跑，當晚手動補發）（`node tool/short_post.js issues/日期 clip 1|2`），到 Facebook、Instagram Reels、YouTube Shorts；Threads 影片觀看太低、Telegram 不打擾訂閱的人，所以不發。說明文字最後一行是「早上五分鐘・精華 1｜12/2（三）」（和主影片的刊頭互不包含，判斷貼過沒不會混），Facebook 影片下面留訂閱連結 `?src=facebook_clip`
 - 後台〈今天〉多一列「中文短版」（12/3 起；主影片還沒發出去時先等，不重複報）；社群紀錄 `facebook-clip`、`instagram-clip`、`youtube-clip`（兩支寫同一個 key，備註寫精華 1／2）；reach.js 從刊頭認出短版（`extra.clip`），學習循環把短版和主影片分開比
 - 風險：同一個粉專一天多兩支同題材影片，Facebook 可能把其中一支壓低（11/23、11/25 有過同題材英文版時中文只有 3 次的紀錄）。成長計畫 G-2026-12-02-2 會看主影片的觀看有沒有變少
 
