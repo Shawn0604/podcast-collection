@@ -1,0 +1,65 @@
+{
+ "date": "2026-12-02",
+ "items": [
+  {
+   "section": "ai",
+   "type": "新聞",
+   "source": "HNGN",
+   "title": "Huang Tells House He Made 'Serious Mistakes,' Shared No Secrets",
+   "url": "https://www.hngn.com/articles/274015/20261201/huang-tells-house-he-made-serious-mistakes-shared-no-secrets.htm",
+   "length": "約 4 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "黃仁勳國會受訪",
+   "published": "2026-12-01",
+   "tier": "轉述",
+   "confirm": "https://www.cbsnews.com/live-updates/jensen-huang-nvidia-testimony-congress-senate-leadership-elections/",
+   "why": "昨天預告的受訪今天有結果，週四參院公開作證是下一個關卡，牽動晶片出口管制"
+  },
+  {
+   "section": "macro",
+   "type": "官方",
+   "source": "ISM（Textile World 轉載全文）",
+   "title": "Manufacturing PMI At 55.4%; November 2026 ISM Manufacturing PMI Report",
+   "url": "https://www.textileworld.com/textile-world/2026/12/manufacturing-pmi-at-55-4-november-2026-ism-manufacturing-pmi-report/",
+   "length": "約 5 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美國 11 月製造業指數",
+   "published": "2026-12-01",
+   "tier": "一手",
+   "confirm": "https://stockanalysis.com/news/ism-manufacturing-november-2026/",
+   "why": "Fed 下週開會前少數的物價訊號，進貨價格壓力降溫"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "Louis-Vincent Gave on the New State of US-China Relations",
+   "url": "https://omny.fm/shows/odd-lots/louis-vincent-gave-on-the-new-state-of-us-china-relations",
+   "length": "53 分鐘",
+   "verified": "media.json",
+   "event": "黃仁勳國會受訪",
+   "published": "2026-11-30",
+   "tier": "",
+   "confirm": "",
+   "why": "從美中關係的角度補充黃仁勳風波的背景"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "House Foreign Affairs Committee",
+   "title": "Jensen Huang and Nvidia Agree to Appear Before Congress",
+   "url": "https://foreignaffairs.house.gov/news/press-releases/jensen-huang-and-nvidia-agree-to-appear-before-congress",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Bank of Japan",
+   "title": "Monetary Policy Meetings",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
