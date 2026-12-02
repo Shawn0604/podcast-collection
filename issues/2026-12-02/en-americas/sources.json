@@ -1,0 +1,65 @@
+{
+ "date": "2026-12-02",
+ "items": [
+  {
+   "section": "macro",
+   "type": "Official",
+   "source": "US Bureau of Labor Statistics",
+   "title": "Job Openings and Labor Turnover Summary, October 2026",
+   "url": "https://www.bls.gov/news.release/jolts.nr0.htm",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "US October JOLTS",
+   "published": "2026-12-01",
+   "tier": "一手",
+   "confirm": "https://finance.yahoo.com/markets/stocks/articles/wall-st-futures-gain-ai-102253814.html",
+   "why": "Last labor data before Friday jobs report and the Dec 9 Fed decision that sets US loan rates"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "InvestmentNews",
+   "title": "Warren Buffett, billionaire and famed 'Oracle of Omaha', dies at 96",
+   "url": "https://www.investmentnews.com/equities/warren-buffett-billionaire-and-famed-oracle-of-omaha-dies-at-96/269267",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "Warren Buffett dies",
+   "published": "2026-12-01",
+   "tier": "原始報導",
+   "confirm": "https://www.ibtimes.co.uk/warren-buffett-dies-berkshire-hathaway-legacy-1836143",
+   "why": "The most famous US investor died; millions own Berkshire directly or via index funds"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "Yahoo Finance",
+   "title": "Stock market today: Tuesday, December 1",
+   "url": "https://finance.yahoo.com/markets/live/stock-market-today-tuesday-december-1-dow-sp-500-nasdaq-nvidia-jensen-huang-151344304.html",
+   "length": "5-min read",
+   "verified": "webfetch",
+   "event": "Huang House interview",
+   "published": "2026-12-01",
+   "tier": "原始報導",
+   "confirm": "https://www.hngn.com/articles/274015/20261201/huang-tells-house-he-made-serious-mistakes-shared-no-secrets.htm",
+   "why": "Nvidia's leadership questions move the biggest US chip stock; Senate hearing is Thursday"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "December 2026 release schedule",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Federal Reserve",
+   "title": "FOMC meeting calendars",
+   "url": "https://federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}

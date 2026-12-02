@@ -1,0 +1,35 @@
+{
+ "date": "2026-12-02",
+ "subject": "📬 Dec 2 | Warren Buffett dies at 96",
+ "headline": "Warren Buffett died at 96; Greg Abel already runs Berkshire",
+ "takeaways": [
+  "Warren Buffett died Tuesday at 96. Greg Abel already runs Berkshire, so the handoff is done.",
+  "US job openings held at 7.7 million. Traders see a Fed hike next week as nearly certain, so loan rates stay high.",
+  "Jensen Huang told a House panel he doesn't think an ex-colleague was a Chinese spy. Thursday's Senate hearing could move Nvidia."
+ ],
+ "takeaway_events": [
+  "Warren Buffett dies",
+  "US October JOLTS",
+  "Huang House interview"
+ ],
+ "items": 3,
+ "dropped": [
+  {
+   "title": "S&P 500 up 0.8%, third straight gain",
+   "why": "Just a market move; the Huang item covers the chip rebound"
+  },
+  {
+   "title": "OpenAI reportedly expects about $45 billion cash burn",
+   "why": "Only seen in a live blog; original report not opened"
+  },
+  {
+   "title": "ISM manufacturing at 55.4 in November",
+   "why": "Already in the Chinese edition; JOLTS is the fresher US labor signal"
+  },
+  {
+   "title": "Brent up over 4% on US-Iran worries",
+   "why": "Conflicting oil levels across sources; Europe edition covered the Gulf attacks"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used DATA_OFFLINE markets_table.js --en. No uncovered relevant English podcast in media.json (fetched 2026-12-01). CNBC Buffett page failed to open; used InvestmentNews with IBTimes as confirm. Huang item uses Yahoo Finance live coverage, HNGN as confirm."
+}
