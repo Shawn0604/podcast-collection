@@ -228,7 +228,7 @@ console.log('all wave tests passed');
   console.log('all English short trigger tests passed');
 }
 
-// 中文短版（2026-12-02）：台北 12 點後觸發第 1 支、20 點後第 2 支，各一次；11 點、18 點不觸發
+// 中文短版（2026-12-02；12-03 起三支）：台北 12 點後觸發第 1 支、17 點後第 2 支、21 點後第 3 支，各一次；11 點不觸發
 {
   const fmt = g.Utilities.formatDate, fetch0 = g.UrlFetchApp.fetch, calls = [];
   let tpHour = 11;
@@ -239,12 +239,15 @@ console.log('all wave tests passed');
   assert.deepStrictEqual(cl(), [], 'no clip before noon Taipei');
   tpHour = 12; api.waveTick(); api.waveTick();
   assert.deepStrictEqual(cl(), [1], 'clip 1 once at noon');
-  tpHour = 18; api.waveTick();
-  assert.deepStrictEqual(cl(), [1], 'nothing at 18:00');
-  tpHour = 20; api.waveTick(); tpHour = 21; api.waveTick();
-  assert.deepStrictEqual(cl(), [1, 2], 'clip 2 once in the evening');
+  tpHour = 16; api.waveTick();
+  assert.deepStrictEqual(cl(), [1], 'nothing more at 16:00');
+  tpHour = 17; api.waveTick(); tpHour = 18; api.waveTick();
+  assert.deepStrictEqual(cl(), [1, 2], 'clip 2 once in the late afternoon');
+  tpHour = 21; api.waveTick(); tpHour = 22; api.waveTick();
+  assert.deepStrictEqual(cl(), [1, 2, 3], 'clip 3 once in the evening');
   assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(calls.find(c => c[1].wave === 'clip')[1].date), 'clip calls carry today');
-  assert.ok(post({ api: 'waveStatus', key: 'k' }).clips.every(Boolean), 'waveStatus shows both clips triggered');
+  const ws = post({ api: 'waveStatus', key: 'k' }).clips;
+  assert.ok(ws.length === 3 && ws.every(Boolean), 'waveStatus shows all three clips triggered');
   g.Utilities.formatDate = fmt; g.UrlFetchApp.fetch = fetch0;
   console.log('all clip trigger tests passed');
 }

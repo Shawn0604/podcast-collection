@@ -11,7 +11,7 @@ const ROOT = path.join(__dirname, '..');
 const py = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 const runPy = code => execFileSync(py, ['-c', code], { cwd: ROOT, encoding: 'utf8', env: Object.assign({}, process.env, { PYTHONIOENCODING: 'utf-8', FFMPEG_OPTIONAL: '1' }) }).trim();
 
-// 1. clips.pick：不挑最後一場（問題）、不挑接續詞開頭、兩段不相鄰、旁白太短太長不挑；short.json 有 clips 就照它
+// 1. clips.pick（12/3 起三段）：不挑最後一場（問題）、不挑接續詞開頭、先挑不相鄰的、湊不滿才用相鄰的補、旁白太短太長不挑；short.json 有 clips 就照它
 const picked = JSON.parse(runPy(`
 import sys, json
 sys.path.insert(0, 'tool/explainer'); sys.path.insert(0, 'tool')
@@ -28,8 +28,8 @@ lens = [12, 13, 9, 11, 12, 10]
 out = {'auto': clips.pick(short, lens), 'tooLong': clips.pick(short, [12, 13, 9, 11, 40, 10]),
        'given': clips.pick(dict(short, clips=[1, 5, 2]), lens), 'title': clips.title_of(short['scenes'][3])}
 print(json.dumps(out, ensure_ascii=False))`));
-assert.deepStrictEqual(picked.auto, [0, 4], '分數最高的電子占比那段（公式＋長條）和開場；和它相鄰的第 3 場、接續詞開頭的「其中晶片」都不挑');
-assert.deepStrictEqual(picked.tooLong, [0, 3], '旁白超過 26 秒的那段不挑，改挑台灣出口那段');
+assert.deepStrictEqual(picked.auto, [0, 3, 4], '電子占比（公式＋長條）、開場不相鄰先挑；第三段用相鄰但數字多的台灣出口補，不挑只有問句的第 2 場、接續詞開頭的「其中晶片」');
+assert.deepStrictEqual(picked.tooLong, [0, 3], '旁白超過 26 秒的那段不挑；剩下沒內容的段落不硬湊第三支');
 assert.deepStrictEqual(picked.given, [1, 2], 'short.json 指定的照用，最後一場（問題）不剪');
 assert.strictEqual(picked.title, '台灣 10 月出口，年增 58.9%');
 

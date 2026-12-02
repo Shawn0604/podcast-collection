@@ -1,11 +1,11 @@
-# 中文短影音的短版（使用者 2026-12-02：先專注短影音、提高曝光）：早上 short.yml 做主影片時順便做兩支 15–25 秒的短版
-# （tool/explainer/clips.py → fiveminute-shorts.pages.dev/日期-c1.mp4、-c2.mp4、-clips.json），這裡台北 12 點多發第 1 支、20 點多發第 2 支，
-# 到 Facebook、Instagram Reels、YouTube Shorts（tool/short_post.js clip 1|2）。今天沒有短版就跳過，不算失敗。見 docs/shorts-v6.md〈短版〉。
+# 中文短影音的短版（使用者 2026-12-02：先專注短影音、提高曝光）：早上 short.yml 做主影片時順便做三支 10–25 秒的短版
+# （tool/explainer/clips.py → fiveminute-shorts.pages.dev/日期-c1.mp4、-c2.mp4、-c3.mp4、-clips.json），這裡台北 12 點多發第 1 支、17 點多第 2 支、21 點多第 3 支
+# （2026-12-03 起從兩支改三支），到 Facebook、Instagram Reels、YouTube Shorts（tool/short_post.js clip 1|2|3）。今天沒有短版就跳過，不算失敗。見 docs/shorts-v6.md〈短版〉。
 # 需要 repo secrets：和 short.yml 發文一樣（THREADS_KEY 解權杖檔、FB_PAGE_TOKEN、YOUTUBE_*、SEND_API_KEY 寫社群紀錄）
 name: clips
 run-name: ${{ github.event_name == 'workflow_dispatch' && format('clip {0} {1}', inputs.n, inputs.date) || 'clip' }}
 
-# 誰觸發：Apps Script 每小時的 waveTick（台北 12 點、20 點那一小時）→ functions/mail/wave.js（wave=clip）→ 這裡。
+# 誰觸發：Apps Script 每小時的 waveTick（台北 12 點、17 點、21 點那一小時）→ functions/mail/wave.js（wave=clip）→ 這裡。
 # 不用 GitHub 排程：常晚好幾小時，12/2 晚上 20:30 那次整個沒跑（docs/operations.md）
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ on:
       n:
         description: '第幾支短版'
         type: choice
-        options: ['1', '2']
+        options: ['1', '2', '3']
         default: '1'
       date:
         description: '日期（空白＝台北今天）'
@@ -49,7 +49,8 @@ jobs:
         run: |
           d="${{ inputs.date }}"; [ -n "$d" ] || d=$(TZ=Asia/Taipei date +%F)
           n="${{ inputs.n }}"
-          # 排程：台北下午 4 點前那次發第 1 支，之後發第 2 支（晚到也分得清楚）
-          [ -n "$n" ] || n=$([ "$(TZ=Asia/Taipei date +%H)" -lt 16 ] && echo 1 || echo 2)
+          # 沒指定第幾支：照台北時間分（17 點前第 1 支、21 點前第 2 支、之後第 3 支；和 Code.gs CLIP_AT 一致）
+          h=$((10#$(TZ=Asia/Taipei date +%H)))
+          [ -n "$n" ] || n=$([ "$h" -lt 17 ] && echo 1 || { [ "$h" -lt 21 ] && echo 2 || echo 3; })
           if [ ! -f "issues/$d/short.json" ]; then echo "今天（$d）沒有中文短影音，跳過"; exit 0; fi
           node tool/short_post.js "issues/$d" clip "$n"

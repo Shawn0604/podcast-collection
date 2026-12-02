@@ -10,10 +10,10 @@
 //   （使用者 2026-11-27：FB 觀看多，但到訂閱的路太長）。落地頁還沒上線就改連當期網頁；留言失敗不算發文失敗。
 // - 一個平台失敗不影響其他平台；最後有任何失敗就 exit 1（GitHub 會寄通知），並寫進後台社群紀錄。
 // - 帳號、權杖沿用每天圖片貼文的設定（tool/threads.js、tool/facebook.js、tool/instagram.js、TELEGRAM_*），不用另外設定。
-// - 短版（2026-12-02，使用者：先專注短影音、提高曝光）：`clip 1|2` 發當天中文影片的第 1／2 支短版（tool/explainer/clips.py 做的 日期-c1.mp4），
+// - 短版（2026-12-02，使用者：先專注短影音、提高曝光）：`clip 1|2|3` 發當天中文影片的第 1／2／3 支短版（tool/explainer/clips.py 做的 日期-c1.mp4），
 //   只發 Facebook、Instagram、YouTube（Threads 影片觀看太低、Telegram 不打擾訂閱的人）。刊頭「早上五分鐘・精華 1｜12/2（三）」和主影片分開判斷貼過沒。
 //   .github/workflows/clips.yml 台北 12 點多發第 1 支、20 點多發第 2 支（Apps Script waveTick 觸發）
-// 見 docs/shorts.md。用法：node tool/short_post.js issues/日期[/en] [preview|check|clip 1|clip 2]
+// 見 docs/shorts.md。用法：node tool/short_post.js issues/日期[/en] [preview|check|clip 1|clip 2|clip 3]
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -36,7 +36,7 @@ const DOW_EN = 'Sun Mon Tue Wed Thu Fri Sat'.split(' ');
 // 後台社群紀錄的 platform 名稱（Apps Script SOCIAL_PLATFORMS 要收得下，tool/test_code_gs.js 會比對）
 const PLATFORMS = {
   zh: { threads: 'threads-video', facebook: 'facebook-video', instagram: 'instagram-reels', telegram: 'telegram-zh-video', youtube: 'youtube-shorts' },
-  clip: { facebook: 'facebook-clip', instagram: 'instagram-clip', youtube: 'youtube-clip' },  // 中文短版（每天兩支寫同一個 key，後台看最新一次）
+  clip: { facebook: 'facebook-clip', instagram: 'instagram-clip', youtube: 'youtube-clip' },  // 中文短版（每天三支寫同一個 key，後台看最新一次）
   en: { threads: 'threads-video-en', facebook: 'facebook-video-en', instagram: 'instagram-reels-en', telegram: 'telegram-en-video', youtube: 'youtube-shorts-en' },
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));

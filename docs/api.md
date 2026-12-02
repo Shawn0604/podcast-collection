@@ -507,11 +507,11 @@ LINE 平台把官方帳號收到的事件 `POST` 到這裡。
 ### `/mail/wave`
 [functions/mail/wave.js](../functions/mail/wave.js)　**［線上驗證：沒 key 回 401、GET 回 200］**
 
-Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再觸發 `mail.yml`；紐約早上 8 點的 `short-en` 觸發 `short.yml` 發今天的英文短影音（`action=post`、`issue=issues/日期/en`、`scheduled=yes`）；台北 12 點、20 點的 `clip`（`n`＝1／2）觸發 `clips.yml` 發中文短版。
+Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再觸發 `mail.yml`；紐約早上 8 點的 `short-en` 觸發 `short.yml` 發今天的英文短影音（`action=post`、`issue=issues/日期/en`、`scheduled=yes`）；台北 12 點、17 點、21 點的 `clip`（`n`＝1／2／3）觸發 `clips.yml` 發中文短版。
 
 | 方法 | 內文 | 回應 |
 |---|---|---|
-| `POST` | `{ "key": SEND_API_KEY, "wave": "europe" \| "americas" \| "short-en" \| "clip", "date": "YYYY-MM-DD", "n": 1 \| 2 }`（`date` 只有 `short-en`、`clip` 要；`n` 只有 `clip` 要），`Content-Type: application/json` | `200 { ok: true, wave }`；`401 unauthorized`；`400 bad wave`／`bad date`／`bad n`／`bad json`；`502`（GitHub 拒絕） |
+| `POST` | `{ "key": SEND_API_KEY, "wave": "europe" \| "americas" \| "short-en" \| "clip", "date": "YYYY-MM-DD", "n": 1 \| 2 \| 3 }`（`date` 只有 `short-en`、`clip` 要；`n` 只有 `clip` 要），`Content-Type: application/json` | `200 { ok: true, wave }`；`401 unauthorized`；`400 bad wave`／`bad date`／`bad n`／`bad json`；`502`（GitHub 拒絕） |
 | `GET` | 無 | `200`，一行字（確認端點存在） |
 
 ### `/health/tick`
