@@ -1,0 +1,65 @@
+{
+ "date": "2026-12-02",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Seoul Economic Daily",
+   "title": "Korea's November Exports Hit Record as Chips Top Half of Total",
+   "url": "https://en.sedaily.com/economy/2026/12/01/koreas-november-exports-hit-record-as-chips-top-half-of",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Korea November exports",
+   "published": "2026-12-01",
+   "tier": "原始報導",
+   "confirm": "https://www.ajupress.com/view/20261201100229277",
+   "why": "Record exports show the AI memory boom is still lifting Asia's chip economies"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "HNGN",
+   "title": "Huang Tells House He Made 'Serious Mistakes,' Shared No Secrets",
+   "url": "https://www.hngn.com/articles/274015/20261201/huang-tells-house-he-made-serious-mistakes-shared-no-secrets.htm",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "Huang House interview",
+   "published": "2026-12-01",
+   "tier": "轉述",
+   "confirm": "https://www.cbsnews.com/live-updates/jensen-huang-nvidia-testimony-congress-senate-leadership-elections/",
+   "why": "The outcome feeds into chip export rules and Nvidia's stock"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "Louis-Vincent Gave on the New State of US-China Relations",
+   "url": "https://omny.fm/shows/odd-lots/louis-vincent-gave-on-the-new-state-of-us-china-relations",
+   "length": "53 min",
+   "verified": "media.json",
+   "event": "Huang House interview",
+   "published": "2026-11-30",
+   "tier": "",
+   "confirm": "",
+   "why": "Background on the US-China politics behind the Huang saga"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "Release schedule",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Bank of Japan",
+   "title": "Monetary Policy Meetings",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
