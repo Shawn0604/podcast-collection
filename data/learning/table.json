@@ -1,11 +1,11 @@
 {
- "built_at": "2026-12-03T06:47:19.010Z",
+ "built_at": "2026-12-03T07:50:42.785Z",
  "note": "24 小時／3 天觀看是在前後兩次快照之間內插；null＝還沒有足夠的快照",
  "coverage": {
-  "posts": 180,
+  "posts": 183,
   "with_24h": 54,
   "with_72h": 56,
-  "videos": 85,
+  "videos": 88,
   "videos_with_short": 76,
   "videos_labeled": 52,
   "baseline_from": "2026-12-02",
@@ -1519,6 +1519,63 @@
     "opening": "cover"
    },
    "labels": null
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-03",
+   "lang": "zh",
+   "type": "video",
+   "title": "兩項加起來 5.5 元，沒有補貼的話",
+   "url": "https://www.facebook.com/reel/1052158584579987/",
+   "weekday": 4,
+   "hour": 15,
+   "age_h": 0.6,
+   "views_now": 261,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 4.3,
+    "len_s": 11.4,
+    "pct": 38,
+    "h": 0.6
+   },
+   "clip": 2
+  },
+  {
+   "platform": "instagram",
+   "date": "2026-12-03",
+   "lang": "zh",
+   "type": "video",
+   "title": "兩項加起來 5.5 元，沒有補貼的話",
+   "url": "https://www.instagram.com/reel/DgekbJIx4eZ/",
+   "weekday": 4,
+   "hour": 15,
+   "age_h": 0.6,
+   "views_now": 7,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 0,
+    "skip3": 0,
+    "h": 0.6
+   },
+   "clip": 2
+  },
+  {
+   "platform": "youtube",
+   "date": "2026-12-03",
+   "lang": "zh",
+   "type": "video",
+   "title": "兩項加起來 5.5 元，沒有補貼的話",
+   "url": "https://www.youtube.com/shorts/MwK_lmJ8LAs",
+   "weekday": 4,
+   "hour": 15,
+   "age_h": 0.6,
+   "views_now": 0,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "clip": 2
   },
   {
    "platform": "telegram-zh",
