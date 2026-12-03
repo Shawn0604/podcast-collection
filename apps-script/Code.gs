@@ -1146,8 +1146,8 @@ function adminFunnel() {
   const d14 = dayOf(new Date(Date.now() - 14 * 86400e3));
   s.getRange(2, 1, s.getLastRow() - 1, FUNNEL_HEAD.length).getValues().forEach(v => {
     const date = cellDate(v[1]).replace(/^'/, '');
-    // 來源 check… 是上線驗證時自己點的（例：2026-12-03 的 check_test），不算進讀者的數字
-    if (date >= d14 && !/^check/.test(String(v[4]))) out.rows.push({ date, event: String(v[2]), page: String(v[3]), src: String(v[4]), count: Number(v[5]) || 0 });
+    // 來源 check…、test… 是上線驗證、測試時自己點的（例：2026-12-03 的 check_test、test_review），不算進讀者的數字
+    if (date >= d14 && !/^(check|test)/.test(String(v[4]))) out.rows.push({ date, event: String(v[2]), page: String(v[3]), src: String(v[4]), count: Number(v[5]) || 0 });
   });
   return out;
 }
