@@ -1,0 +1,286 @@
+{
+  "date": "2026-12-03",
+  "lang": "zh",
+  "style": "v6",
+  "slot": "b",
+  "title": "台積電第三季 79% 營收來自北美客戶，黃仁勳今晚到美國參院公開作證",
+  "series": "新聞解說｜晶片出口管制",
+  "head": "黃仁勳今晚參院作證",
+  "head_hl": "台積電影響多大？",
+  "cover": [
+    "黃仁勳今晚作證",
+    "台積電影響多大"
+  ],
+  "cover_num": "US$369 億",
+  "scenes": [
+    {
+      "type": "beat",
+      "lines": [
+        "黃仁勳台灣時間今晚 11 點",
+        "到美國參議院公開作證",
+        "主題是晶片出口管制"
+      ],
+      "source": "資料｜美國參議院銀行委員會 2026.12.03",
+      "els": [
+        {
+          "type": "entity",
+          "at": 0,
+          "name": "黃仁勳",
+          "sub": "輝達執行長｜參議院銀行委員會"
+        },
+        {
+          "type": "datecard",
+          "at": 1,
+          "date": "12.03 23:00",
+          "text": "台北時間，公開聽證會"
+        },
+        {
+          "type": "chips",
+          "at": 2,
+          "items": [
+            "晶片出口管制"
+          ],
+          "tone": "warn"
+        }
+      ]
+    },
+    {
+      "type": "beat",
+      "lines": [
+        "12 月 1 日他先到眾議院",
+        "閉門回答了 12 個小時",
+        "兩位委員會主席都不滿意"
+      ],
+      "source": "資料｜美聯社（FOX 5 紐約）2026.12.01",
+      "els": [
+        {
+          "type": "timeline",
+          "at": 0,
+          "nodes": [
+            [
+              "12.01",
+              "眾院閉門"
+            ],
+            [
+              "12.03",
+              "參院公開"
+            ]
+          ],
+          "steps": [
+            1,
+            1
+          ]
+        },
+        {
+          "type": "quote",
+          "at": 2,
+          "meta": "眾院外交委員會主席 Brian Mast｜2026.12.01",
+          "text": "His answers were certainly not satisfactory.",
+          "hl": [
+            [
+              "certainly not satisfactory",
+              2
+            ]
+          ],
+          "zh": "他的回答當然不令人滿意"
+        }
+      ]
+    },
+    {
+      "type": "beat",
+      "lines": [
+        "議員問他和一名前主管的關係",
+        "對方被懷疑替北京當間諜",
+        "也問最強的晶片有沒有照規定賣"
+      ],
+      "source": "資料｜美聯社（FOX 5 紐約）2026.12.01",
+      "els": [
+        {
+          "type": "checks",
+          "at": 0,
+          "items": [
+            [
+              "和前主管的關係",
+              "對方被懷疑替北京從事間諜",
+              0
+            ],
+            [
+              "有沒有遵守出口管制",
+              "最強的晶片能賣給誰",
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "beat",
+      "lines": [
+        "他說沒給對方敏感資訊",
+        "但也承認",
+        "不是每筆生意都該放行"
+      ],
+      "source": "資料｜美聯社（FOX 5 紐約）2026.12.01",
+      "els": [
+        {
+          "type": "entity",
+          "at": 0,
+          "name": "黃仁勳",
+          "sub": "眾院準備好的發言稿"
+        },
+        {
+          "type": "quote",
+          "at": 1,
+          "meta": "黃仁勳｜2026.12.01",
+          "text": "That does not mean every sale should be permitted.",
+          "hl": [
+            [
+              "every sale should be permitted",
+              2
+            ]
+          ],
+          "zh": "這不代表每一筆銷售都該被允許"
+        }
+      ]
+    },
+    {
+      "type": "beat",
+      "lines": [
+        "跟台灣有什麼關係",
+        "台積電第三季營收",
+        "467.2 億美元",
+        "北美客戶占 79%",
+        "換算大約 369 億美元"
+      ],
+      "source": "資料｜台積電 2026.10.15；數位時代 2026.10.15",
+      "els": [
+        {
+          "type": "counter",
+          "at": 1,
+          "count_at": 2,
+          "label": "台積電第三季營收（美元）",
+          "value": 467.2,
+          "decimals": 1,
+          "suffix": " 億"
+        },
+        {
+          "type": "chips",
+          "at": 3,
+          "items": [
+            "北美客戶占 79%"
+          ],
+          "tone": "warn"
+        },
+        {
+          "type": "formula",
+          "at": 4,
+          "label": "本節目換算",
+          "expr": "467.2 億 × 79%",
+          "result": "約 369 億美元"
+        }
+      ]
+    },
+    {
+      "type": "beat",
+      "lines": [
+        "管制如果變嚴",
+        "輝達能賣的地方變少",
+        "台積電訂單可能受影響"
+      ],
+      "source": "本節目判斷，不是投資建議",
+      "els": [
+        {
+          "type": "route",
+          "at": 0,
+          "nodes": [
+            "台積電代工",
+            "輝達晶片",
+            "海外買家"
+          ],
+          "steps": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "type": "note",
+          "at": 2,
+          "label": "本節目判斷",
+          "text": "管制變嚴，可能牽動台積電訂單"
+        }
+      ]
+    },
+    {
+      "type": "question",
+      "lines": [
+        "參院還打算傳喚商務部長",
+        "你猜管制變嚴還是不變？留言告訴我",
+        "先收藏，明天早上拿出來對照",
+        "想每天免費收到，連結在下方，明天見。"
+      ],
+      "source": "資料｜美國參議院銀行委員會；美聯社 2026.12.01",
+      "els": [
+        {
+          "type": "datecard",
+          "at": 0,
+          "date": "12.03 23:00",
+          "text": "參院公開聽證會"
+        },
+        {
+          "type": "question",
+          "at": 1,
+          "small": "今晚看",
+          "big": "黃仁勳作證後",
+          "hl": "管制會變嚴嗎？"
+        }
+      ]
+    }
+  ],
+  "caption": "黃仁勳台灣時間 12/3 晚上 11 點到美國參議院銀行委員會公開作證，主題是晶片出口管制（美國參議院）\n\n他 12/1 先在眾議院閉門回答 12 個小時，議員追問他和一名被懷疑替北京當間諜的前主管的關係，兩位委員會主席都說不滿意。他說沒有給對方敏感資訊，但也承認不是每一筆生意都該放行（美聯社）\n\n台積電第三季營收 467.2 億美元，北美客戶占 79%，本節目換算約 369 億美元。管制如果變嚴，可能牽動台積電訂單，這是本節目判斷（台積電、數位時代）\n\n你覺得這場作證之後，晶片出口管制會變得更嚴，還是維持不變？",
+  "tags": [
+    "黃仁勳",
+    "台積電",
+    "出口管制"
+  ],
+  "evidence": [
+    {
+      "source": "美國參議院銀行委員會",
+      "date": "2026-12-03",
+      "url": "https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls",
+      "fact": "聽證會 Protecting America's AI Advantage: Oversight of U.S. Export Controls，2026 年 12 月 3 日上午 10 點，證人黃仁勳"
+    },
+    {
+      "source": "美聯社（FOX 5 紐約）",
+      "date": "2026-12-01",
+      "url": "https://www.fox5ny.com/news/nvidia-ceo-jensen-huangs-marathon-house-interview-leaves-lawmakers-unconvinced",
+      "fact": "黃仁勳 12 月 1 日在眾院外交委員會與中國特別委員會閉門受訪 12 小時；Mast 說答覆 certainly not satisfactory；議員問他和涉嫌替北京從事間諜的前 Megaspeed 主管 Alice Huang 的關係與出口管制；他說 That does not mean every sale should be permitted；參院銀行委員會打算傳喚商務部長 Lutnick"
+    },
+    {
+      "source": "台積電新聞稿",
+      "date": "2026-10-15",
+      "url": "https://pr.tsmc.com/chinese/news/3346",
+      "fact": "第三季營收 467.2 億美元"
+    },
+    {
+      "source": "數位時代",
+      "date": "2026-10-15",
+      "url": "https://www.bnext.com.tw/article/92649/tsmc-3q26-earnings-2nm-margin",
+      "fact": "第三季營收 467.2 億美元；北美客戶占 79%；HPC 占 68%"
+    }
+  ],
+  "derived": [
+    {
+      "value": "369",
+      "how": "467.2 億美元 × 79% = 369.1，四捨五入"
+    },
+    {
+      "value": "11",
+      "how": "美東 12 月 3 日上午 10 點＝台北時間晚上 11 點"
+    },
+    {
+      "value": "23:00",
+      "how": "美東上午 10 點＝台北 23:00"
+    }
+  ]
+}
