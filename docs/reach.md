@@ -7,7 +7,7 @@
 | 檔案 | 做什麼 |
 |---|---|
 | [tool/reach.js](../tool/reach.js) | 抓數字，寫進 Apps Script（`reachLog`） |
-| [.github/workflows/reach.yml](../.github/workflows/reach.yml) | 每天台北 23:30 跑一次；也可以手動跑（勾 `dry` 只印出數字，不寫） |
+| [.github/workflows/reach.yml](../.github/workflows/reach.yml) | 每天台北 12:07、18:07、23:30 各跑一次（白天兩次 2026-12-04 加，讓後台〈發文時間表〉白天就看得到觀看；學習紀錄的快照只在 23:30 那次和手動時記，因為快照 6 小時內只記一次）；也可以手動跑（勾 `dry` 只印出數字，不寫） |
 | [apps-script/Code.gs](../apps-script/Code.gs) | `reachLog`（寫）、`adminReach`（後台讀）；試算表「曝光紀錄」 |
 | [functions/admin/api/[[path]].js](../functions/admin/api/%5B%5Bpath%5D%5D.js) | `GET /admin/api/reach`：轉給 `adminReach`。只有數字、沒有讀者資料，所有後台角色都能看 |
 | [site/admin/index.html](../site/admin/index.html) | 「曝光」分頁（`renderReach`） |

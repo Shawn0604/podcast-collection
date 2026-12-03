@@ -51,6 +51,7 @@ on:
 
 permissions:
   contents: read
+  actions: read   # 查上一次成功部署的版本（What changed）
 
 concurrency:
   group: deploy-site
@@ -64,6 +65,33 @@ jobs:
       HAS_LINE: ${{ secrets.LINE_CHANNEL_SECRET != '' && 'yes' || 'no' }}
     steps:
       - uses: actions/checkout@v4
+      # 省 GitHub 執行時間（2026-12-04，一個月的免費額度照原本的速度 12/16 就用完）：
+      # 和「上一次成功部署」比，這次改了哪些檔案；後台檢查、Pages 金鑰同步、搜尋引擎通知只在相關檔案有改時才跑。
+      # 手動執行（值班助理重新部署也是）、查不到上一次、比不出來 → 全部照跑。改了 GitHub secret 之後要手動跑一次這個工作，金鑰才會同步
+      - name: What changed
+        id: chg
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          allrun() { printf 'admin=1\nsecrets=1\npages=1\n' >> "$GITHUB_OUTPUT"; echo "全部照跑：$1"; }
+          [ "$EVENT" = "push" ] || { allrun "手動執行"; exit 0; }
+          LAST=$(gh run list -R "$GITHUB_REPOSITORY" --workflow site.yml --status success -L 1 --json headSha -q '.[0].headSha' 2>/dev/null || true)
+          [ -n "$LAST" ] || { allrun "查不到上一次成功的部署"; exit 0; }
+          git fetch -q --depth=1 origin "$LAST" && git diff --name-only "$LAST" HEAD > /tmp/changed.txt || { allrun "比不出來"; exit 0; }
+          echo "和上一次成功部署（${LAST:0:7}）比，改了："; cat /tmp/changed.txt
+          has() { grep -qE "$1" /tmp/changed.txt && echo 1 || echo 0; }
+          echo "admin=$(has '^(site/admin/|tool/check_admin\.js|tool/fixtures/|tool/admin_bundle\.js|functions/|lib/|research/|notes/weekly/|data/learning/|routine/playbook-shorts\.md|\.github/workflows/site\.yml)')" >> "$GITHUB_OUTPUT"
+          echo "secrets=$(has '^(functions/|lib/|tool/facebook\.js|\.github/workflows/site\.yml)')" >> "$GITHUB_OUTPUT"
+          echo "pages=$(grep -vE '^site/admin/' /tmp/changed.txt | grep -qE '^(site/|issues/|content/|data/latest/|tool/)' && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+      # PDF 做過的存在快取（tool/build_pdf.js 的 PDF_CACHE）：HTML 沒變的那幾期直接拿上次的，原本每次 46 份全部重做要 80 多秒
+      - name: Restore PDF cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/pdf
+          key: pdf-${{ github.run_id }}
+          restore-keys: pdf-
       # 只上傳網頁檔，README.md 不放到網站上
       - name: Collect files
         run: |
@@ -74,7 +102,8 @@ jobs:
           # 每期的分享預覽圖（Pillow＋思源黑體）。做不成也照常部署，那幾期用預設圖
           (sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk >/dev/null && pip install -q pillow && python3 tool/og_image.py _site) || echo "分享圖沒做成，用預設圖"
           # 每期一份手機尺寸的 PDF（Chrome 列印，用上面裝的思源黑體）。做不成的那幾期就不放下載按鈕
-          node tool/build_pdf.js _site || echo "PDF 沒做成"
+          rm -f .cache/pdf/.changed
+          PDF_CACHE=.cache/pdf node tool/build_pdf.js _site || echo "PDF 沒做成"
           # 社群圖卡（Facebook、Threads 貼文用的 /issues/日期/social.png 與直式 social-story.png），最近 3 期。做不成那一期就發純文字貼文
           node tool/social_card.js _site || echo "社群圖卡沒做成"
           TG_CHANNEL="$TG_CHANNEL" node tool/build_site.js _site
@@ -99,13 +128,20 @@ jobs:
           TG_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
           TG_CHANNEL_ZH: ${{ secrets.TELEGRAM_CHANNEL_ZH }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+      # 有新做的 PDF（或拿掉舊的）才存新快取
+      - name: Save PDF cache
+        if: ${{ hashFiles('.cache/pdf/.changed') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/pdf
+          key: pdf-${{ github.run_id }}-${{ github.run_attempt }}
       # LINE webhook（functions/line/webhook.js）和後台 API（functions/admin/api）要用的金鑰寫進 Cloudflare Pages。沒設 LINE secret 就跳過
       # 後台：ACCESS_TEAM（例如 xxx.cloudflareaccess.com）、ACCESS_AUD（Access 應用程式的 AUD）、ADMIN_EMAILS（可不設）。沒設就不寫，後台 API 一律拒絕
       # BREVO_API_KEY（可不設）：後台讀者詳細資料顯示信有沒有送達
       # MAIL_DISPATCH_TOKEN（可不設）：後台「寄測試信」「補寄」按鈕觸發 mail.yml 用，GitHub fine-grained 權杖、只給這個 repo 的 Actions: Read and write
       # 值班助理（functions/health/tick.js，可不設）：TELEGRAM_BOT_TOKEN＋TELEGRAM_OWNER_CHAT 私訊使用者、CLAUDE_ASSISTANT_TOKEN 叫醒 Claude 的值班助理 routine
       - name: Pages secrets for LINE webhook
-        if: ${{ env.HAS_LINE == 'yes' }}
+        if: ${{ env.HAS_LINE == 'yes' && steps.chg.outputs.secrets == '1' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -136,6 +172,7 @@ jobs:
           command: pages deploy _site --project-name=fiveminute --branch=main --commit-dirty=true
       # 通知 Bing／Yahoo 等搜尋引擎有網頁更新（IndexNow）；失敗不影響部署
       - name: Notify search engines (IndexNow)
+        if: ${{ steps.chg.outputs.pages == '1' }}
         continue-on-error: true
         run: node tool/indexnow.js _site
       # 記錄最近幾次部署（哪一版是正式版），出問題時看這裡
@@ -148,6 +185,7 @@ jobs:
       # 後台頁面檢查（2026-12-02）：用假資料打開 /admin 每個分頁，抓程式錯誤、「打不開」、畫面上出現 undefined。
       # 放在部署之後：讀者的網站照常更新；後台有問題時這次工作會變紅，後台〈每日紀錄〉的自動工作和值班助理看得到
       - name: Check admin pages
+        if: ${{ steps.chg.outputs.admin == '1' }}
         run: |
           (cd tool/explainer && npm install --no-audit --no-fund --silent)
           node tool/check_admin.js _site

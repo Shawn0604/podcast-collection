@@ -780,7 +780,7 @@ const SCHED = [
   { when: '每期推上後', name: '市場表換成當天數字', wf: 'markets.yml', how: 'Yahoo Finance；換好推回去並重新部署網站（寄信前也會再換一次）' },
   { when: '每天 02:17、05:17', name: '市場資料更新', wf: 'data.yml' },
   { when: '每週二 11:17', name: 'Threads 權杖更新', wf: 'threads.yml' },
-  { when: '每天 23:30', name: '曝光數字', wf: 'reach.yml', how: '抓各平台的觀看數和追蹤人數，給「曝光」分頁；順便記學習紀錄的觀看快照' },
+  { when: '每天 12:07、18:07、23:30', name: '曝光數字', wf: 'reach.yml', how: '抓各平台的觀看數和追蹤人數，給〈成果〉〈發文時間表〉；23:30 那次順便記學習紀錄的觀看快照' },
   { when: '每週一 10:00', name: '文件檢查', wf: 'docs.yml' },
   { when: '每小時', name: '值班助理檢查', how: 'Apps Script healthTick → 網站 /health/tick：和〈今天〉同一套規則檢查，能修的自己修，其他叫醒 Claude、私訊 Telegram（〈助理〉分頁）' },
   { when: '每週一 00:00', name: '週一週報的資料', wf: 'research.yml', how: '抓同類型 YouTube 短片的觀看、整理訂閱與讀者意見' },
@@ -918,15 +918,16 @@ const REACH_PF = [
 ];
 let REACH = null;
 // FB 短影音幾乎沒被推送（使用者 2026-11-27）：發文隔天以後觀看還不到 20 次。11/23、11/25 各只有 2–3 次，同時期正常的是一百到八千多次。
-// 數字每天台北 23:30 抓：只看「上次抓的那天」以前發的（英文版晚上 9 點發，當晚 23:30 才 2 小時，要等隔天那次才算；中文版早上發，隔天那次是 39 小時）。
+// 只看上次抓的時候已經發出滿 24 小時的（2026-12-04 起一天抓三次：12:00、18:00、23:30；昨天傍晚那支中午才 19 小時，還在長）。
 // from：最多往前看幾天（-3＝〈今天〉、-13＝〈成果〉）
 const WEAK_VIEWS = 20;
+// 上次抓的時候，這則發出幾小時了（x.t 是台北 HH:MM；沒有時間的當中午發）
+const postAge = (r, date, t) => (r.updatedAt - (tpMs(date, t) || tzAt(date, 12, 0, TPE))) / 3600e3;
 // 2026-12-03 起每支影片另外剪精華：同一天有別支 FB 影片（通常是精華）觀看到 200 次以上，就是同一件事改從那支被推出去，不算問題（12/2 主影片 12 次、精華 9,360 次）
 const weakShorts = (r, from) => {
   if (!r || !r.posts || !r.updatedAt) return [];
-  const got = new Date(r.updatedAt + 8 * 3600e3).toISOString().slice(0, 10);
   const fbv = r.posts.filter(x => x.platform === 'facebook' && x.type === 'video');
-  return fbv.filter(x => x.views < WEAK_VIEWS && x.date < got && x.date >= dayShift(r.today, from)
+  return fbv.filter(x => x.views < WEAK_VIEWS && postAge(r, x.date, x.t) >= 24 && x.date >= dayShift(r.today, from)
     && !fbv.some(y => y !== x && y.date === x.date && y.views >= WEAK_VIEWS * 10));
 };
 const dayShift =(d, n) => new Date(Date.parse(d + 'T12:00:00+08:00') + n * 86400e3 + 8 * 3600e3).toISOString().slice(0, 10);
@@ -1039,7 +1040,7 @@ async function renderReach(useCached) {
   const fbar = '<div class="fbar">' + seg('days', [[7, '7 天'], [14, '14 天'], [30, '30 天']]) + chips + seg('type', [['all', '全部'], ['video', '短影音'], ['post', '圖文']]) + seg('lang', [['all', '中英'], ['zh', '中文'], ['en', '英文']]) + '</div>';
   // ---- 上次更新、現在重新抓 ----
   const ago = r.updatedAt ? Math.floor((Date.now() - r.updatedAt) / 3600e3) : null;
-  const strip = '<div class="card row" style="align-items:center;gap:12px;margin-bottom:14px"><div style="flex:1;min-width:200px"><b>各平台的數字每天台北 23:30 自動抓</b><div class="note" id="rcwhen">'
+  const strip = '<div class="card row" style="align-items:center;gap:12px;margin-bottom:14px"><div style="flex:1;min-width:200px"><b>各平台的數字每天台北 12:00、18:00、23:30 自動抓</b><div class="note" id="rcwhen">'
     + (r.updated ? '上次抓的是 ' + esc(r.updated) + (ago ? '（' + ago + ' 小時前）' : '') : '還沒抓過') + '・最近幾天發的貼文數字還會增加</div></div>'
     + (can('full') ? '<button class="btn sm" id="refetch">現在重新抓</button>' : '') + '</div>';
   // ---- 異常 ----
@@ -1093,7 +1094,7 @@ async function renderReach(useCached) {
   const retCard = '<div class="card"><h2>短影音留不留得住人　<span class="note">每支的中位數・數字晚 1–2 天</span></h2>' + (retRows
     ? '<div style="overflow:auto"><table><tr><th>平台</th><th class="num">支數</th><th class="num">平均看</th><th class="num">平均看完</th><th class="num">前 3 秒滑走</th></tr>' + retRows + '</table></div>'
       + '<p class="note">平台先把影片推給一小群人，看得越久、越少人滑走，才會再推給沒追蹤的人。影片約 60–85 秒；Instagram 不給影片長度，所以沒有看完 %，只有前 3 秒滑走（官方估算）</p>'
-    : '<p class="empty">還沒有留存數字（每天 23:30 抓一次）</p>') + '</div>';
+    : '<p class="empty">還沒有留存數字（每天台北 12:00、18:00、23:30 抓）</p>') + '</div>';
   // ---- Facebook 短影音：誰在看、帶來什麼（2026-12-03，使用者：FB 後台的數據蠻有參考意義的，你可以抓出來嗎）----
   // tool/reach.js 每天抓：觸及人數、讚／留言／分享、連結點擊、這支影片帶來的新追蹤；觀眾輪廓是最近 14 天每支 FB 短影音以觀看時間加總（kind fbaud）
   // 不管「平台」篩選（這張只講 Facebook），期間、語言照篩選
@@ -1196,7 +1197,7 @@ function videosOf(r) {
     v.fb = v.posts.facebook || null;
     v.thumbs = ['facebook', 'instagram', 'youtube'].map(p => v.posts[p] && v.posts[p].thumb).filter(Boolean);
     v.url = (v.fb || ps[0]).url || '';
-    v.fresh = v.date >= got;  // 發出還不到一天：數字還在長
+    v.fresh = r.updatedAt ? postAge(r, v.date, v.t) < 24 : v.date >= got;  // 上次抓的時候發出還不到 24 小時：數字還在長
     // 沒發出去：應該發的平台沒有這則（那個平台上次抓失敗的不算，可能只是沒抓到）
     v.miss = v.fresh ? [] : expectedPf(v).filter(p => !v.posts[p] && !(r.status[p] && !r.status[p].ok));
     v.group = (v.clip ? 'clip' : 'main') + '|' + v.lang;
@@ -1233,7 +1234,7 @@ const pfChips = v => {
       : '<span class="vp miss" title="' + esc(pf.name + ' 沒有這則（沒發出去）') + '">✗ ' + VPF_SHORT[p] + '</span>'; }).join('');
 };
 async function renderVideos(useCached) {
-  const head = '<h1>影片</h1><p class="sub">每一支短影音發出去了沒、成績好不好、多少人看到；數字每天台北 23:30 更新</p>';
+  const head = '<h1>影片</h1><p class="sub">每一支短影音發出去了沒、成績好不好、多少人看到；數字每天台北 12:00、18:00、23:30 更新</p>';
   if (!(useCached === true && REACH)) main.innerHTML = head + '<div class="card"><div class="sk"></div><div class="sk"></div></div>';
   try { if (!(useCached === true && REACH)) REACH = await get('reach'); } catch (e) { return fail(e); }
   if (CUR !== 'videos') return;
@@ -1330,7 +1331,7 @@ function openVideo(v, r) {
 // ===== 受眾（2026-12-04，使用者：學 FB 整個後台）=====
 // 像 Facebook 洞察報告的「受眾」：誰在看（FB 年齡、性別、地區）、各平台追蹤人數和最近 30 天的變化、網站訪客從哪裡來。原本放在〈成果〉，搬過來讓〈成果〉只講成績
 async function renderAudience(useCached) {
-  const head = '<h1>受眾</h1><p class="sub">誰在看、各平台有多少人追蹤、網站訪客從哪裡來；數字每天台北 23:30 更新</p>';
+  const head = '<h1>受眾</h1><p class="sub">誰在看、各平台有多少人追蹤、網站訪客從哪裡來；數字每天台北 12:00、18:00、23:30 更新</p>';
   if (!(useCached === true && REACH)) main.innerHTML = head + '<div class="card"><div class="sk"></div><div class="sk"></div></div>';
   try { if (!(useCached === true && REACH)) REACH = await get('reach'); } catch (e) { return fail(e); }
   if (CUR !== 'audience') return;
@@ -1343,7 +1344,7 @@ async function renderAudience(useCached) {
       + '<div><h3 style="margin:0 0 6px;font-size:14px">地區　<span class="note">%</span></h3>' + hbars(pctRows(A.region || [], 'var(--s1)'), '%')
         + '<p class="note">台灣以外 ' + (A.abroad || 0) + '%' + ((A.country || []).length ? '：' + A.country.slice(0, 6).map(([n, v]) => esc(n) + ' ' + v + '%').join('、') : '') + '</p></div></div>'
       + '<p class="note">觀眾輪廓是最近 14 天 ' + (A.n || 0) + ' 支 Facebook 短影音、以觀看時間算的比例（不是人數），' + md(A.date) + ' 抓的；「新追蹤」是看了這支影片後追蹤粉專的人</p>' : '')
-    ) : '<p class="empty">還沒有觀眾資料（每天 23:30 抓）</p>') + '</div>';
+    ) : '<p class="empty">還沒有觀眾資料（每天台北 12:00、18:00、23:30 抓）</p>') + '</div>';
   // ---- 各平台：追蹤人數 ----
   const aud = id => { const a = r.audience.filter(x => x.platform === id); if (!a.length) return null;
     const ago7 = a.find(x => x.date <= dayShift(a[0].date, -7)); return { now: a[0].value, diff: ago7 ? a[0].value - ago7.value : null, ser: a.filter(x => x.date >= dayShift(r.today, -29)).map(x => x.value).reverse() }; };
@@ -1539,7 +1540,7 @@ async function renderSchedule(force) {
     + '<button class="btn sm" data-sd="-1"' + (day > dayShift(today, -13) ? '' : ' disabled') + ' aria-label="前一天">‹</button><button class="btn sm" data-sd="0"' + (day === today ? ' disabled' : '') + '>今天</button><button class="btn sm" data-sd="1"' + (day < dayShift(today, 1) ? '' : ' disabled') + ' aria-label="後一天">›</button>' + tzSelect() + '</div>';
   const sum = '<p class="note" style="margin:0 0 10px">' + list.length + ' 項：已發出 ' + c.done + (c.bad ? '・<b style="color:var(--red)">有問題 ' + c.bad + '</b>' : '') + (c.wait ? '・預定 ' + c.wait : '') + '</p>';
   const dayCard = '<div class="card">' + nav + sum + timelineHTML(list, now, vmap, day === today)
-    + '<p class="note" style="margin-top:10px">✓＝發出了（數字是觀看次數，每天台北 23:30 更新）・✗＝應該要發卻沒有・灰色＝預定時間（約）。點影片看各平台的細節</p></div>';
+    + '<p class="note" style="margin-top:10px">✓＝發出了（數字是觀看次數，每天台北 12:00、18:00、23:30 更新）・✗＝應該要發卻沒有・灰色＝預定時間（約）。點影片看各平台的細節</p></div>';
   // 一週總覽：列＝每一種內容，欄＝最近 7 天（澳洲日期），格子＝實際發出的時間
   const days = [...Array(7)].map((_, i) => dayShift(today, i - 6));
   const per = days.map(d => { const m = {}; dayTimeline(d, o, r, now).forEach(it => { m[it.id] = it; }); return m; });

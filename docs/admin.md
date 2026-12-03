@@ -179,7 +179,7 @@ flowchart LR
 
 ### 自動檢查（2026-12-02）
 
-[tool/check_admin.js](../tool/check_admin.js) 用假資料打開每一個分頁（電腦、手機寬度），抓程式錯誤、「打不開」、空白頁、畫面上出現 undefined／NaN。site.yml 每次部署之後跑；改後台之後先在自己電腦跑 `node tool/check_admin.js site`。API 加了新欄位要補進 [tool/fixtures/admin-api.json](../tool/fixtures/admin-api.json)，不然檢查會報「undefined」。
+[tool/check_admin.js](../tool/check_admin.js) 用假資料打開每一個分頁（電腦、手機寬度），抓程式錯誤、「打不開」、空白頁、畫面上出現 undefined／NaN。site.yml 部署之後跑（2026-12-04 起只在和上一次成功部署相比改到後台相關檔案時才跑，省 GitHub 執行時間；手動部署一定跑）；改後台之後先在自己電腦跑 `node tool/check_admin.js site`。API 加了新欄位要補進 [tool/fixtures/admin-api.json](../tool/fixtures/admin-api.json)，不然檢查會報「undefined」。
 
 ### 研究
 

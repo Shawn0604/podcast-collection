@@ -6,6 +6,8 @@
 // 用 Chrome 的「列印成 PDF」：GitHub Actions 的 ubuntu 有 google-chrome；本機可以用環境變數 CHROME 指定路徑。
 // 中文字型要先裝好（site.yml 裝 fonts-noto-cjk）。某一期做不成就跳過，tool/build_site.js 看到檔案才放下載按鈕。
 // 有英文版的那幾期另外做 _site/en/issues/日期/fiveminute-日期-en.pdf。
+// 做過的存起來（2026-12-04，GitHub 執行時間快用完）：環境變數 PDF_CACHE 是快取資料夾（site.yml 用 actions/cache 帶到下一次），
+// 檔名＝這份 PDF 的 HTML 內容的雜湊；HTML 一樣就直接拿上次的 PDF，不用再開 Chrome。有新做的才寫 PDF_CACHE/.changed，site.yml 看到才存新快取
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -22,6 +24,11 @@ const CHROME = process.env.CHROME || 'google-chrome';
 const ROOT = path.join(__dirname, '..');
 const dir = path.join(ROOT, 'issues');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fm-pdf-'));
+const CACHE = process.env.PDF_CACHE ? path.resolve(process.env.PDF_CACHE) : null;
+const CACHE_VER = '1';  // 改了 Chrome 參數、字型這類 HTML 看不出來的東西時加 1，舊的 PDF 就不會再被拿來用
+if (CACHE) fs.mkdirSync(CACHE, { recursive: true });
+const used = new Set();
+let made = 0, reused = 0;
 
 const page = (date, html, en) => `<!doctype html><html lang="${en ? 'en' : 'zh-Hant'}"><head><meta charset="utf-8"><title>${en ? 'FiveMinute Daily' : '早上五分鐘'} ${date}</title>
 <style>
@@ -56,14 +63,24 @@ for (const { d, en, enSub } of jobs) {
     const out = path.join(OUT, en ? 'en' : '', 'issues', d);
     fs.mkdirSync(out, { recursive: true });
     const pdf = path.resolve(out, 'fiveminute-' + d + (en ? '-en' : '') + '.pdf');
+    const key = CACHE ? require('crypto').createHash('sha1').update(CACHE_VER + '|' + html).digest('hex') + '.pdf' : '';
+    if (key) used.add(key);
+    if (key && fs.existsSync(path.join(CACHE, key)) && fs.statSync(path.join(CACHE, key)).size >= 5000) { fs.copyFileSync(path.join(CACHE, key), pdf); ok++; reused++; continue; }
     execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--no-sandbox', '--no-pdf-header-footer',
       '--user-data-dir=' + path.join(tmp, 'profile'), '--virtual-time-budget=8000',
       '--print-to-pdf=' + pdf, 'file://' + (src.startsWith('/') ? '' : '/') + src.replace(/\\/g, '/')],
       { stdio: 'ignore', timeout: 60000 });
     if (!fs.existsSync(pdf) || fs.statSync(pdf).size < 5000) throw new Error('沒有產生 PDF');
-    ok++;
+    ok++; made++;
+    if (key) fs.copyFileSync(pdf, path.join(CACHE, key));
   } catch (e) {
     console.log('PDF 沒做成：' + d + (en ? ' 英文版' : '') + '（' + e.message + '）');
   }
 }
-console.log('PDF：' + ok + '/' + jobs.length + ' 份');
+// 快取只留這次用到的（舊期數、改過的舊版拿掉，快取才不會一直變大）
+if (CACHE) {
+  let gone = 0;
+  fs.readdirSync(CACHE).filter(f => f.endsWith('.pdf') && !used.has(f)).forEach(f => { fs.unlinkSync(path.join(CACHE, f)); gone++; });
+  if (made || gone) fs.writeFileSync(path.join(CACHE, '.changed'), String(made + gone));
+}
+console.log('PDF：' + ok + '/' + jobs.length + ' 份' + (CACHE ? '（新做 ' + made + '、沿用 ' + reused + '）' : ''));

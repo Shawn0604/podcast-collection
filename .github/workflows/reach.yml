@@ -10,6 +10,9 @@ name: reach
 on:
   schedule:
     - cron: '30 15 * * *'   # 每天台北 23:30（英文美洲版、英文短影音都發完以後）
+    # 白天多抓兩次（2026-12-04，使用者同意：後台〈發文時間表〉白天就看得到早上影片、精華的觀看）：台北 12:07、18:07。只更新曝光數字，不記學習紀錄
+    - cron: '7 4 * * *'
+    - cron: '7 10 * * *'
   workflow_dispatch:
     inputs:
       dry:
@@ -50,9 +53,10 @@ jobs:
         env:
           REACH_OUT: /tmp/reach-rows.json
         run: node tool/reach.js ${{ inputs.dry && '--dry' || '' }}
-      # 學習紀錄：曝光數字寫進試算表以後才做；這一步失敗不影響曝光數字
+      # 學習紀錄：曝光數字寫進試算表以後才做；這一步失敗不影響曝光數字。
+      # 只在 23:30 那次（和手動）記：快照 6 小時內只記一次，白天也記的話 23:30 那筆會被跳過；也不會多推一次 commit 觸發網站部署
       - name: 學習紀錄
-        if: ${{ !inputs.dry }}
+        if: ${{ !inputs.dry && (github.event_name != 'schedule' || github.event.schedule == '30 15 * * *') }}
         continue-on-error: true
         run: |
           node tool/learning.js snapshot /tmp/reach-rows.json
