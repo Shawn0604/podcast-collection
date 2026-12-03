@@ -1155,10 +1155,11 @@ function videosOf(r) {
     v.miss = v.fresh ? [] : expectedPf(v).filter(p => !v.posts[p] && !(r.status[p] && !r.status[p].ok));
     v.group = (v.clip ? 'clip' : 'main') + '|' + v.lang;
   });
-  // 成績（同一類的中位數；只拿已經滿一天的比）
-  const med = {};
-  [...new Set(list.map(v => v.group))].forEach(g => { med[g] = medianOf(list.filter(v => v.group === g && !v.fresh).map(v => v.views)); });
-  list.forEach(v => { const md0 = med[v.group];
+  // 成績（同一類的中位數；只拿已經滿一天的比）。同一類不到 5 支（例：精華剛開始）就和同語言的全部影片比，兩三支互比沒有意義
+  const med = {}, done = list.filter(v => !v.fresh);
+  list.forEach(v => { const g = done.filter(x => x.group === v.group), k = g.length >= 5 ? v.group : v.lang;
+    if (med[k] === undefined) med[k] = medianOf((g.length >= 5 ? g : done.filter(x => x.lang === v.lang)).map(x => x.views)); v.mk = k; });
+  list.forEach(v => { const md0 = med[v.mk];
     v.med = md0;
     v.verdict = v.fresh ? 'wait' : v.fb && v.fb.views < WEAK_VIEWS ? 'bad' : md0 && v.views >= md0 * 2 ? 'ok' : md0 && v.views < md0 / 2 ? 'warn' : 'mid'; });
   return list.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.t || '') < (a.t || '') ? -1 : 1);
@@ -1204,7 +1205,7 @@ async function renderVideos(useCached) {
     + '<div class="vsum">' + [['ok', 'ok'], ['mid', 'mid'], ['warn', 'warn'], ['bad', 'bad'], ['wait', 'wait']].map(([k, c]) => '<div><b>' + cnt(k) + '</b><span class="pc ' + c + '">' + VERDICT[k] + '</span></div>').join('')
     + '<div><b' + (missV.length ? ' style="color:var(--red)"' : '') + '>' + missV.length + '</b><span class="pc' + (missV.length ? ' bad' : '') + '">有平台沒發出去</span></div></div>'
     + (missV.length ? '<p class="note" style="margin-top:8px">' + missV.slice(0, 5).map(v => md(v.date) + ' ' + esc(kindName(v)) + '「' + esc(v.title.slice(0, 24)) + '」少了 ' + v.miss.map(p => (REACH_PF.find(q => q.id === p) || {}).short || p).join('、')).join('<br>') + '</p>' : '')
-    + '<p class="note" style="margin-top:8px">表現好＝同類影片觀看中位數的 2 倍以上；偏低＝不到一半；沒被推送＝Facebook 觀看不到 ' + WEAK_VIEWS + ' 次；累積中＝發出不到一天。完整版和精華、中文和英文分開比</p></div>';
+    + '<p class="note" style="margin-top:8px">表現好＝同類影片觀看中位數的 2 倍以上；偏低＝不到一半；沒被推送＝Facebook 觀看不到 ' + WEAK_VIEWS + ' 次；累積中＝發出不到一天。完整版和精華、中文和英文分開比（同一類不到 5 支就和同語言的全部影片比）</p></div>';
   // ---- 數字卡＋每天走勢 ----
   const days = [...Array(N)].map((_, i) => dayShift(T, i - (N - 1)));
   const fbOf = a => a.map(v => v.fb && v.fb.fb).filter(Boolean);
