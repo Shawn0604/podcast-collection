@@ -212,6 +212,7 @@ export async function onRequest({ request, env, params }) {
     if (path === 'feedback') { const d = await app(env, { api: 'adminFeedback' }); return json(full ? d : maskOut(path, d)); }
     if (path === 'menu') return json(await app(env, { api: 'adminMenu' }));
     if (path === 'reach') return json(await app(env, { api: 'adminReach' }));  // 曝光：只有數字，沒有讀者資料，檢視者也能看
+    if (path === 'funnel') return json(await app(env, { api: 'adminFunnel' }));  // 訂閱每一步的匿名次數（2026-12-03）：沒有讀者資料
     if (path === 'runs') return json(await mailRuns(env));
     if (path === 'jobs') return json(await jobRuns(env));
     if (path === 'health') return json(await app(env, { api: 'healthState' }));  // 值班助理的記憶（〈助理〉分頁）；沒有讀者資料

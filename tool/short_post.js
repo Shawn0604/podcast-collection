@@ -114,10 +114,14 @@ function legacyCaption(short, platform) {
   return head + (short.landing === false ? '當天完整內容：' : '用 LINE 或 Email 免費訂閱，每天早上陪你看懂一件事：') + go;
 }
 // Facebook 影片下面由粉專自己留言放訂閱連結（Reels 全螢幕播放時說明文字會收起來，留言區比較容易看到）
+// 中文（2026-12-03，使用者同意「先做 A、B1、C」）：觀眾多是長輩，從影片到訂閱原本要 5 步，而且「加 LINE＋投資」正是警方說的詐騙樣子。
+// 連結改成 /go/line（functions/go/line.js）：點了直接打開 LINE 加好友（加好友就完成訂閱），並先講清楚我們不做什麼
+const goLineOf = (short, src) => SITE + '/go/line?src=' + src + '&v=' + short.date + (isB(short) ? 'b' : '');
 function commentOf(short, src) {
   src = src || 'facebook_comment';
-  const go = short.landing === false ? linkOf(short, src) : landingOf(short, src);
-  return isEn(short) ? 'Want one story like this every morning? It\'s free: ' + go : '想每天早上收到這樣的整理？加 LINE 好友或留 Email 就能免費訂閱：' + go;  // 使用者 2026-11-28：觀眾多是 45 歲以上，LINE 先講
+  if (isEn(short)) return 'Want one story like this every morning? It\'s free: ' + (short.landing === false ? linkOf(short, src) : landingOf(short, src));
+  return '想每天早上收到這樣的整理？點這個連結加 LINE 好友，就完成免費訂閱：' + goLineOf(short, src)
+    + '\n\n只有財經新聞整理：不報明牌、不收費、不拉群組，也不會私訊叫你投資或匯款';
 }
 // 落地頁上線了沒：short.json 推上來就會部署網站（site.yml），通常比影片先好；最多等 tries 次、每次隔 30 秒，還是沒有就回 false，貼文改連當期網頁
 async function landingReady(short, tries) {
@@ -192,7 +196,8 @@ async function facebookVideo(short, url, page, c) {
 async function facebookComment(short, page, src) {
   if (!short.fbVideo) return 'no video';
   src = src || 'facebook_comment';
-  const mark = '/' + short.date + '/' + (isB(short) ? 'b/' : '') + '?src=' + src;
+  // 貼過沒：新的留言有 /go/line?src=…&v=日期；12/3 以前的留言是落地頁網址
+  const marks = ['src=' + src + '&v=' + short.date + (isB(short) ? 'b' : ''), '/' + short.date + '/' + (isB(short) ? 'b/' : '') + '?src=' + src];
   let last = null;
   for (let i = 0; i < 3; i++) {
     try {
@@ -200,7 +205,7 @@ async function facebookComment(short, page, src) {
       let got = null;
       try { got = await call('GET', GRAPH + '/' + short.fbVideo + '/comments', { fields: 'message', filter: 'stream', limit: '50', access_token: page.token }, 'Facebook'); }
       catch (e) { console.warn('讀不到影片留言（當作還沒留過）：' + e.message.slice(0, 160)); }
-      if (got && (got.data || []).some(c => String(c.message || '').includes(mark))) return 'skipped';
+      if (got && (got.data || []).some(c => marks.some(m => String(c.message || '').includes(m)))) return 'skipped';
       await call('POST', GRAPH + '/' + short.fbVideo + '/comments', { message: commentOf(short, src), access_token: page.token }, 'Facebook');
       return 'posted';
     } catch (e) { last = e; if (i < 2) await sleep(20000); }

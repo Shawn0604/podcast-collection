@@ -26,7 +26,7 @@ flowchart LR
     G["GitHub Action<br/>send_mail.js"]
     subgraph CF["Cloudflare Pages（fiveminute.today）"]
         ST["靜態 JSON<br/>latest／archive／menu／issue"]
-        FN["Functions<br/>/line/webhook、/mail/wave、/health/tick、/telegram/webhook、/u、/admin/api/*"]
+        FN["Functions<br/>/line/webhook、/mail/wave、/health/tick、/telegram/webhook、/u、/ev、/go/line、/admin/api/*"]
     end
     AS["Apps Script doPost<br/>（唯一能讀寫試算表的地方）"]
     SH[("Google 試算表")]
@@ -332,6 +332,20 @@ curl -sL -H 'Content-Type: text/plain' -d "{\"key\":\"$SEND_API_KEY\",\"api\":\"
 
 同一組平台、種類、項目再寫一次是更新那一列（觀看數會增加）。回應：`{ ok: true, added, updated }`；`rows` 不是陣列或超過 800 筆 `{ ok: false, error: "bad reachLog" }`。
 
+#### `evLog`
+記一次訂閱步驟（2026-12-03，成長計畫 G-2026-11-30-1）。[functions/ev.js](../functions/ev.js)（網站訂閱框）和 [functions/go/line.js](../functions/go/line.js)（FB 留言的加 LINE 連結）轉進來。寫到試算表「訂閱步驟」：每天每種「事件｜頁面｜來源」一列，只加次數。
+
+| 參數 | 格式 | 說明 |
+|---|---|---|
+| `e` | `box`、`line`、`email`、`google`、`tg`、`ok`、`go_line` | 看到訂閱框、按 LINE、按 Email 訂閱、按 Google、按 Telegram、網站上訂閱成功、點了 FB 留言的加 LINE 連結 |
+| `p` | `home`、`issue`、`v`、`learn`、`podcast`、`company`、`tool`、`other`、`en`、`go` | 哪一種頁面（`go`＝`/go/line`） |
+| `s` | 1–30 個英數字 `_ . -`，小寫 | 來源類別（`?src=` 冒號前，例：`facebook_comment`、`direct`） |
+
+回應：`{ ok: true }`；格式不對 `{ ok: false, error: "bad evLog" }`；同時太多人寫 `{ ok: false, error: "busy" }`。不記 Email、不記是誰。
+
+#### `adminFunnel`
+後台〈研究〉「進站之後」那一行的資料。不用參數。回應：`{ ok, today, rows: [ { date, event, page, src, count } ] }`（最近 14 天）。
+
 #### `adminReach`
 後台「曝光」分頁的資料。不用參數。回應：`{ ok, today, updated, updatedAt, posts, audience, delivered, visits, pages, refs, status }`：`posts` 是最近 30 天的貼文 `[ { date, platform, item, title, url, type, views, at } ]`，`audience`、`delivered`、`visits` 是最近 60 天每天的人數、送出則數、網站造訪 `[ { date, platform, value, extra } ]`（新的在前），`pages`、`refs` 是網站最近一次算的熱門頁面與來源 `[ { date, title, url, value, extra } ]`（由多到少），`status` 是每個平台最後一次抓的結果 `{ 平台: { date, ok, note, at } }`，`updated` 是最後寫入時間（`MM/dd HH:mm`，沒有資料是空字串），`updatedAt` 是同一個時間的毫秒數（沒有資料是 0）。
 
@@ -514,6 +528,25 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 | `POST` | `{ "key": SEND_API_KEY, "wave": "europe" \| "americas" \| "short-en" \| "short-b" \| "clip", "date": "YYYY-MM-DD", "n": 1–6 }`（`date` 只有 `short-en`、`short-b`、`clip` 要；`n` 只有 `clip` 要），`Content-Type: application/json` | `200 { ok: true, wave }`；`401 unauthorized`；`400 bad wave`／`bad date`／`bad n`／`bad json`；`502`（GitHub 拒絕） |
 | `GET` | 無 | `200`，一行字（確認端點存在） |
 
+### `/ev`
+[functions/ev.js](../functions/ev.js)
+
+網站訂閱框的匿名計數（2026-12-03）：`site/index.html` 的 `ev()` 用 `navigator.sendBeacon` 送來，每次開頁每種最多一次。檢查格式後用 `SEND_API_KEY` 轉給 Apps Script `evLog`（背景送，不等它）。
+
+| 方法 | 內文 | 回應 |
+|---|---|---|
+| `POST` | `{ "e": "box" \| "line" \| "email" \| "google" \| "tg" \| "ok", "p": 頁面種類, "s": 來源類別 }`（純文字 JSON） | `204`；格式不對 `400 bad event`／`bad json` |
+| `GET` | 無 | `200`，一行字（確認端點存在） |
+
+### `/go/line`
+[functions/go/line.js](../functions/go/line.js)
+
+加 LINE 好友的短連結（2026-12-03）：FB 影片留言用它（`tool/short_post.js` 的 `commentOf`）。點了先記一次 `evLog`（事件 `go_line`、頁面 `go`、來源 `src`），再轉到 LINE 加好友畫面（加好友就完成訂閱）。
+
+| 方法 | 參數 | 回應 |
+|---|---|---|
+| `GET` | `src`：來源類別（例：`facebook_comment`、`facebook_clip`）；`v`：哪一支影片（日期，傍晚那支多 `b`，只給發文程式判斷留言貼過沒） | `302` 到 `https://line.me/R/ti/p/@<LINE 帳號>`；讀不到 `/line.json` 就 `302` 到首頁 `/?src=` |
+
 ### `/health/tick`
 [functions/health/tick.js](../functions/health/tick.js)　**［線上驗證：沒 key 回 401、GET 回 200］**
 
@@ -568,6 +601,7 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 | `GET /admin/api/feedback` | 無 | `adminFeedback` | `{ ok, ratings, wishes }` |
 | `GET /admin/api/menu` | 無 | `adminMenu` | `{ ok, today, active, counts, history }` |
 | `GET /admin/api/reach` | 無 | `adminReach` | 同 `adminReach`（只有數字，所有角色都能看） |
+| `GET /admin/api/funnel` | 無 | `adminFunnel` | 同 `adminFunnel`（訂閱每一步的匿名次數，所有角色都能看） |
 | `POST /admin/api/reach` | `{}` | GitHub：觸發 `reach.yml`（要 `full` 權限；最近一次還沒跑完就不再觸發） | `{ ok, msg, running? }` |
 | `GET /admin/api/health` | 無 | `healthState` | 值班助理的記憶 `{ ok, state, paused }`（〈助理〉分頁；沒有讀者資料，所有角色都能看） |
 | `POST /admin/api/plan` | `{ id: 計畫編號（G-日期-序號）, action: 'start' \| 'drop' \| 'done' }` | GitHub：觸發 `plan.yml`（要 `rules` 權限；〈研究〉的開始執行、不做、我做完了；見 docs/growth-system.md） | `{ ok, msg }` |

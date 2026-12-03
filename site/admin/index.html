@@ -1054,6 +1054,16 @@ let RESEARCH = null;
 // 〈研究〉（使用者 2026-11-28：核心是靠 AI 讓曝光、追蹤、訂閱變高，隨時間迭代，而且真的對讀者有幫助；原本的研究太模糊）
 // 一頁固定回答四件事：成績單（這週有沒有變好）→ 卡在哪一步 → 正在試什麼 → 學到什麼。成熟產品收在最下面當參考。
 const STAGE = { exposure: '曝光', visit: '進站', subscribe: '訂閱', keep: '留下來', follow: '追蹤', value: '有幫助' };
+// 進站之後的每一步（2026-12-03，成長計畫 G-2026-11-30-1）：網站訂閱框的匿名次數（functions/ev.js → Apps Script「訂閱步驟」），最近 7 天
+function stepLine(f, T) {
+  const rows = f && f.ok && Array.isArray(f.rows) ? f.rows.filter(x => x.date >= dayShift(T, -6)) : null;
+  if (!rows) return '';
+  if (!rows.length) return '<p class="note"><b>進站之後</b>　12/3 起開始記：看到訂閱框 → 按哪個訂閱方式 → 訂閱成功，下週一就有一週的數字</p>';
+  const n = e => rows.filter(x => x.event === e).reduce((a, x) => a + x.count, 0);
+  const fb = rows.filter(x => x.event === 'go_line' && /^facebook/.test(x.src)).reduce((a, x) => a + x.count, 0);
+  return '<p class="rs-aud"><b>進站之後（7 天）</b>　看到訂閱框 ' + nfmt(n('box')) + ' → 按 LINE ' + nfmt(n('line')) + '・Email ' + nfmt(n('email')) + '・Google ' + nfmt(n('google')) + '・Telegram ' + nfmt(n('tg'))
+    + ' → 網站上訂閱成功 ' + nfmt(n('ok')) + '<span class="note">　FB 留言點「加 LINE」' + nfmt(fb) + ' 次（直接開 LINE，加好友就訂閱，記在訂閱人數的 LINE）</span></p>';
+}
 async function renderResearch(useCached) {
   const head = '<h1>研究</h1><p class="sub">目標：曝光、追蹤、訂閱一週比一週好，而且讀者覺得有幫助</p>';
   if (!(useCached === true && RESEARCH)) {
@@ -1061,7 +1071,8 @@ async function renderResearch(useCached) {
     try {
       const [r, bot] = await Promise.all([REACH ? REACH : get('reach'), fetch('/admin/data/bot.json', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : {}).catch(() => ({})),
         OV ? null : get('overview').then(o => { OV = o; }), FB ? null : get('feedback').then(f => { FB = f; }).catch(() => null)]);
-      REACH = r; RESEARCH = { bot };
+      const fun = await get('funnel').catch(() => null);  // 訂閱每一步（2026-12-03）；讀不到不影響這一頁
+      REACH = r; RESEARCH = { bot, fun };
     } catch (e) { return fail(e); }
   }
   if (CUR !== 'research') return;
@@ -1111,7 +1122,7 @@ async function renderResearch(useCached) {
   const audienceLine = au ? '<p class="rs-aud"><b>誰在看</b>　' + esc(au.summary || '') + '<span class="note">（' + esc(md(au.date).replace(/（.）/, '')) + '・' + esc(au.source || '') + '）</span></p>' : '';
   const funnel = '<div class="card"><h2>卡在哪一步</h2><div class="rs-fun">' + steps.map(([k, t, n, p], i) => (i ? '<span class="rs-arr" aria-hidden="true">→</span>' : '')
       + '<div class="rs-st' + (bn === k ? ' bn' : '') + '"><span>' + t + '</span><b>' + (n == null ? (p == null ? '—' : p + '%') : compact(n)) + '</b><small>' + (k === 'keep' ? '30 天沒退訂' : p == null ? '7 天' : '上一步 ' + p + '%') + '</small>' + (bn === k ? '<em>瓶頸</em>' : '') + '</div>').join('') + '</div>'
-    + (g && g.bottleneck && g.bottleneck.text ? '<p class="rs-bn">' + esc(g.bottleneck.text) + '</p>' : '<p class="note">成長研究每週一會判斷哪一步最弱，計畫都先處理那一步</p>') + audienceLine + '</div>';
+    + (g && g.bottleneck && g.bottleneck.text ? '<p class="rs-bn">' + esc(g.bottleneck.text) + '</p>' : '<p class="note">成長研究每週一會判斷哪一步最弱，計畫都先處理那一步</p>') + audienceLine + stepLine(RESEARCH.fun, T) + '</div>';
   // ---- 正在試、等你決定 ----
   const plan = bot.plan || [];
   const badge = (t, cls) => '<span class="tag' + (cls ? ' ' + cls : '') + '">' + esc(t) + '</span>';

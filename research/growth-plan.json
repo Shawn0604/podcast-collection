@@ -140,8 +140,13 @@
    "target": "每步有數字",
    "metric_note": "每週：看到訂閱框的造訪數 → 按下訂閱 → 送出成功 → 完成確認（Email）或加入（LINE），依頁面（首頁、期數頁、/v/ 落地頁、/en/）和 ?src= 分開；上線一週後下次成長研究用它選瓶頸，目標是每一步都有數字、找出掉最多的一步",
    "task": "在分支 growth/G-2026-11-30-1：1) site/index.html 的訂閱框（choiceHTML、ctaHTML／bindCta、/v/ 落地頁）加輕量事件：訂閱框第一次進入畫面（IntersectionObserver）、按下訂閱或 LINE／Google 按鈕、送出成功（renderCheckEmail 顯示），每次造訪每種事件最多記一次，帶頁面路徑與 REF／?src=；不記 Email、不放第三方追蹤碼、不設 cookie；2) 事件送到現有後端（沿用 api() 或 functions/ 底下新增一個只接受固定事件名稱的端點），每天彙總成計數；確認信點開與 LINE 加入沿用現有訂閱紀錄；3) tool/weekly_data.js 把最近 7 天各步計數寫進 data/research/weekly.json 的 growth.funnel，後台〈研究〉成績單下面顯示一行各步人數；4) 跑 README 列的檢查（至少 node tool/check_docs.js、node tool/check_layout.js，以及相關的 tool/test_*.js），用 Playwright 在預覽站實際捲到訂閱框、按一次訂閱（用測試信箱或攔截請求，不真的送出）確認事件有記到，截圖附在回報。不動 secret、不寄信、不改已寄出的期數",
-   "status": "proposed",
-   "created": "2026-11-30"
+   "status": "measuring",
+   "created": "2026-11-30",
+   "started": "2026-12-03",
+   "started_by": "user",
+   "done": "2026-12-03",
+   "check_on": "2026-12-17",
+   "done_note": "使用者 2026-12-03「先做這三項」：site/index.html ev() → /ev（functions/ev.js）→ Apps Script evLog（試算表「訂閱步驟」）；FB 留言改連 /go/line（直接開 LINE，記 go_line）；後台〈研究〉「進站之後」一行"
   },
   {
    "id": "G-2026-11-30-2",

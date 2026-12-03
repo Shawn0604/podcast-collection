@@ -408,6 +408,7 @@
   .cta p, .page-h p, .who, .banner, .msg, .toast, .lead { overflow-wrap:anywhere; }
   .cta .capture { margin:0 auto; }
   .lf .btn.big { font-size:18px; padding:14px 34px; } .lf + .cta { margin-top:14px; }
+  .lf .trust { font-size:14px; opacity:.85; margin:6px auto 14px; max-width:30em; }  /* 2026-12-03：長輩被教「加 LINE 談投資＝詐騙」，先講清楚我們不做什麼 */
   .cta .hint { margin-top:14px; }
 
   /* 載入中 */
@@ -716,13 +717,47 @@ const ICON = {
 const MY_TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })();
 const waveOf = tz => /^(America|Pacific\/Honolulu|US\/|Canada\/)/.test(tz || '') ? 'americas' : /^(Europe|Africa|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe))/.test(tz || '') ? 'europe' : 'asia';
 const OOPS = L('系統發生錯誤，請稍後再試', 'Something went wrong. Please try again in a moment.');
+// ===== 訂閱每一步的匿名計數（2026-12-03，成長計畫 G-2026-11-30-1）=====
+// 看到訂閱框（box）→ 按 LINE／Email／Google／Telegram（line、email、google、tg）→ 訂閱成功（ok）。送到 /ev（functions/ev.js → Apps Script evLog），
+// 每次開頁每種最多一次；只送「哪一步、哪種頁面、來源類別」，不送 Email、不設 cookie、沒有第三方追蹤碼（隱私權頁有寫）
+const EV_PAGE = (() => {
+  if (EN) return 'en';
+  const path = location.pathname;
+  return /^\/?$/.test(path) ? 'home' : /^\/issues\/\d/.test(path) ? 'issue' : /^\/v\/\d/.test(path) ? 'v' : /^\/learn/.test(path) ? 'learn' : /^\/podcasts/.test(path) ? 'podcast'
+    : /^\/companies/.test(path) ? 'company' : /^\/(tsmc-adr|usd-twd|twse-holidays)/.test(path) ? 'tool' : 'other';
+})();
+const EV_DONE = new Set();
+function ev(e) {
+  if (EV_DONE.has(e) || /^localhost$|^127\.|\.pages\.dev$/.test(location.hostname)) return;
+  EV_DONE.add(e);
+  const body = JSON.stringify({ e, p: EV_PAGE, s: String(SRC || 'direct').split(':')[0] || 'direct' });
+  try { if (!(navigator.sendBeacon && navigator.sendBeacon('/ev', new Blob([body], { type: 'text/plain' })))) fetch('/ev', { method: 'POST', body, keepalive: true }).catch(() => {}); } catch (err) { /* 不影響訂閱 */ }
+}
+// 訂閱框第一次進入畫面：訂閱框是畫完才插進頁面的，所以看新加進來的節點
+(() => {
+  if (!('IntersectionObserver' in window) || !('MutationObserver' in window)) return;
+  const BOX = '#lf, .cta, #cap, #seg, #gsi';
+  const io = new IntersectionObserver(xs => { if (xs.some(x => x.isIntersecting)) { ev('box'); io.disconnect(); mo.disconnect(); } }, { threshold: 0.5 });
+  const seen = new WeakSet(), scan = () => document.querySelectorAll(BOX).forEach(x => { if (!seen.has(x)) { seen.add(x); io.observe(x); } });
+  const mo = new MutationObserver(scan);
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', scan);
+})();
+// 按下加 LINE（落地頁的大按鈕、訂閱框的 LINE 分頁與加好友按鈕）、Telegram
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href*="line.me/R/ti/p"], #seg [data-m=line], #tgjoin, #seg [data-m=tg]');
+  if (a) ev(/tg/.test(a.id || a.dataset.m || '') ? 'tg' : 'line');
+}, true);
 async function api(body) {
+  if (body.api === 'subscribe') ev('email');
+  if (body.api === 'googleAuth') ev('google');
   try {
     let b = EN && /^(subscribe|manageLink|loginStart|googleAuth)$/.test(body.api) ? Object.assign({ lang: 'en' }, body) : body;
     if (/^(subscribe|loginStart|googleAuth)$/.test(body.api) && MY_TZ) b = Object.assign({ tz: MY_TZ }, b);
     if (/^(subscribe|loginStart|googleAuth)$/.test(body.api) && SRC) b = Object.assign({ src: SRC }, b);
     const res = await fetch(APP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) });
     const j = await res.json();
+    if (j.ok && /^(subscribe|googleAuth)$/.test(body.api)) ev('ok');
     if (!j.ok && !j.msg) j.msg = OOPS;
     if (EN && !j.ok && /[一-鿿]/.test(j.msg || '')) j.msg = OOPS;
     return j;
@@ -880,6 +915,7 @@ function bindLineConnect(p, info, onDone, mode) {
       const x = await api({ api: 'loginPoll', session: r.session });
       if (!alive) return;
       if (x.ok && x.token) {
+        if (mode === 'subscribe') ev('ok');
         ME.set(x.token);
         const st = await api({ api: 'page', t: x.token });
         if (st.ok && st.mode !== 'invalid') ME.save(st);
@@ -1698,7 +1734,7 @@ function renderPrivacy() {
       ['Where it is stored', 'In a Google Sheet. Daily emails are sent by Brevo from brief@fiveminute.today (confirmation emails too; if Brevo fails they go out through Gmail instead), LINE messages by our LINE official account, and the website runs on Cloudflare. These services handle data under their own terms. Brevo counts clicks on links in the email; we use this only to learn which stories are useful, never for ads, and never share it.'],
       ['Signing in with Google', 'If you choose "Continue with Google", Google confirms your email address to us and we use it exactly like one you typed in. We do not receive your password, contacts or anything else in your Google account, and we do not store your name or profile picture. The button is loaded from Google only on pages that offer it.'],
       ['How you found us', 'When you subscribe we note the kind of place you came from (for example a search engine, Threads, or a friend\'s link) and the type of page you landed on. We keep only that category, not the full address, and use it to see which channels are worth our effort.'],
-      ['Website statistics', 'We use Cloudflare Web Analytics to count visits: which pages are opened, where visitors came from, and the type of browser and country. It sets no cookies, does not identify you or follow you across sites, and is not linked to your email or LINE account. We use it only to see which pages work and which do not.'],
+      ['Website statistics', 'We use Cloudflare Web Analytics to count visits: which pages are opened, where visitors came from, and the type of browser and country. It sets no cookies, does not identify you or follow you across sites, and is not linked to your email or LINE account. We use it only to see which pages work and which do not. We also count, without knowing who you are, how many times the signup box is seen and each signup button is pressed, so we can see which step people stop at; the count holds only the step, the type of page and the channel you came from, never your email.'],
       ['What we never do', 'We do not sell, rent or share your data. The site has no ads, no advertising trackers and no cookies that follow you.'],
       ['Unsubscribe or delete', 'Every email has an unsubscribe link. To have your data deleted completely, write to ' + MAILTO + '; we delete it within 7 days and reply to confirm.']])
     : prose('隱私權', '最後更新：2026 年 11 月 15 日', [
@@ -1706,7 +1742,7 @@ function renderPrivacy() {
       ['資料存放位置', '資料存放於 Google 試算表，每日信件由 Brevo 以 brief@fiveminute.today 寄出（確認信也是；Brevo 無法寄出時改由 Gmail 寄送），LINE 通知由 LINE 官方帳號傳送，網站架設於 Cloudflare，上述服務依其各自的規範處理資料；Brevo 會統計信中連結的點擊次數，我們只用來了解哪些內容對讀者有用，不用於廣告，也不提供給他人'],
       ['使用 Google 帳號', '選擇「使用 Google 帳號繼續」時，Google 會向我們確認你的 Email，用途與自行輸入的 Email 完全相同；我們不會取得你的密碼、聯絡人或 Google 帳號中的其他資料，也不儲存姓名與大頭貼。該按鈕只在提供此功能的頁面由 Google 載入'],
       ['訂閱來源', '訂閱時我們會記下你是從哪一類管道來的（例如搜尋引擎、Threads 或朋友的連結），以及第一次看到的是哪一種頁面；只記類別，不記完整網址，用途是了解哪些管道值得投入'],
-      ['網站流量統計', '網站使用 Cloudflare Web Analytics 統計瀏覽次數：哪些頁面被開啟、訪客從哪裡連過來、瀏覽器類型與所在國家；它不使用 Cookie，不會辨識你是誰，也不會跨網站追蹤，統計結果不會與你的 Email 或 LINE 帳號連結，僅用於了解哪些頁面需要改善'],
+      ['網站流量統計', '網站使用 Cloudflare Web Analytics 統計瀏覽次數：哪些頁面被開啟、訪客從哪裡連過來、瀏覽器類型與所在國家；它不使用 Cookie，不會辨識你是誰，也不會跨網站追蹤，統計結果不會與你的 Email 或 LINE 帳號連結，僅用於了解哪些頁面需要改善。另外我們會匿名計算訂閱框被看到、各個訂閱按鈕被按下的次數，用來了解大家停在哪一步；只記是哪一步、哪一種頁面、從哪個管道來，不記 Email，也不知道是誰'],
       ['我們不會做的事', '不販售、不出租、不提供給任何第三方；網站沒有廣告，沒有廣告追蹤程式，也不使用追蹤你的 Cookie'],
       ['取消訂閱與刪除資料', '每封信最下方都有「取消訂閱」；LINE 通知可在「訂閱設定」頁關閉，或在 LINE 傳送「取消」、封鎖官方帳號；如需完全刪除資料，請來信 ' + MAILTO + '，我們會在 7 天內刪除並回覆確認']])) + FOOT;
 }
@@ -1722,7 +1758,7 @@ function renderPage(p) {
   // 只是一個加好友的連結（加好友就完成訂閱，functions/line/webhook.js），不拿號碼、不輪詢，不會每位訪客都呼叫 Apps Script；Email、Telegram 在下面的訂閱框
   if (p.lineFirst && !EN && !ME.active()) LINEINFO.then(info => {
     if (!info || !info.basicId || document.getElementById('lf')) return;
-    const box = '<div class="slab cta lf rise d1" id="lf"><h3>每天早上，用 LINE 看懂財經新聞</h3><p>加入好友就完成訂閱，不用填 Email；完全免費，隨時可以取消</p>'
+    const box = '<div class="slab cta lf rise d1" id="lf"><h3>每天早上，用 LINE 看懂財經新聞</h3><p>加入好友就完成訂閱，不用填 Email；完全免費，隨時可以取消</p><p class="trust">只有財經新聞整理：不報明牌、不收費、不拉群組，也不會私訊叫你投資或匯款</p>'
       + '<a class="btn line big" href="https://line.me/R/ti/p/' + encodeURIComponent('@' + info.basicId.replace(/^@/, '')) + '" target="_blank" rel="noopener">加入 LINE 好友</a></div>';
     at ? at.insertAdjacentHTML('afterend', box) : pg.insertAdjacentHTML('afterbegin', box);
   });

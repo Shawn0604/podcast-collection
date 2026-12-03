@@ -76,7 +76,13 @@ const sb = Object.assign({}, short, { slot: 'b' });
 assert.strictEqual(S.headOf(sb), '早上五分鐘｜短影音 2｜12/2（三）');
 assert.ok(!S.headOf(sb).includes(S.headOf(short)) && !S.headOf(short).includes(S.headOf(sb)), '兩支的刊頭互不包含，判斷貼過沒不會混');
 assert.ok(S.videoOf(sb).endsWith('/2026-12-02-b.mp4') && S.vPath(sb) === '/v/2026-12-02/b/');
-assert.ok(S.commentOf(Object.assign({ landing: true }, sb)).includes('/v/2026-12-02/b/?src=facebook_comment'));
+// FB 留言（2026-12-03）：直接開 LINE 的短連結（帶來源、哪一支影片），而且先講清楚不做什麼（長輩被教「加 LINE 談投資＝詐騙」）
+const cm = S.commentOf(Object.assign({ landing: true }, sb));
+assert.ok(cm.includes('https://fiveminute.today/go/line?src=facebook_comment&v=2026-12-02b'), cm);
+assert.ok(/不報明牌.*不收費.*不拉群組/.test(cm) && !/v\/2026/.test(cm), '中文留言有信任說明、不再連落地頁');
+assert.ok(S.commentOf(Object.assign({ landing: true }, short, { lang: 'en' })).includes('/en/v/2026-12-02/?src=facebook_comment_en'), '英文留言照舊連落地頁');
+// 影片結尾（v6）：新的一句通過、舊的一句（12/3 以前的稿子）也通過、其他不通過
+const lastIs = line => { const s2 = JSON.parse(JSON.stringify(short)); const q = s2.scenes[s2.scenes.length - 1]; q.lines[q.lines.length - 1] = line; put('2026-12-02', s2); return CS.check(path.join(tmpI, '2026-12-02'), { noRepeat: true }).errors.filter(e => /最後一句固定/.test(e)).length; };
 const capB = S.clipCaption(sb, { n: 2, title: 'x' }, 'facebook', 5);
 assert.ok(capB.endsWith('早上五分鐘・精華 5｜12/2（三）') && capB.includes('昨天傍晚的影片') && capB.includes('昨天的主題'), '傍晚那支的精華接著編號；隔天一大早發時寫「昨天傍晚」');
 const todayTp = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
@@ -103,4 +109,5 @@ assert.ok(CS.check(path.join(tmpI, '2026-12-02', 'b'), { noRepeat: true }).error
 it = rules.dayItems('2026-12-03', at('21:30'), ctx({ 'threads-video-b': P('posted'), 'facebook-video-b': P('posted'), 'instagram-reels-b': P('posted'), 'youtube-shorts-b': P('posted') })).find(x => x.key === 'shortB');
 assert.ok(it && rules.judge(it, at('21:30')) === 'ok' && it.targets.length === 4, '傍晚那支四個平台都貼了就是 ok');
 assert.strictEqual(rules.judge(rules.dayItems('2026-12-02', at('21:30'), ctx({})).find(x => x.key === 'shortB'), at('21:30')), 'none', '12/3 之前沒有傍晚那支');
+assert.deepStrictEqual([lastIs('想每天免費收到，連結在下方，明天見。'), lastIs('想每天收到，加 LINE 好友，明天見。'), lastIs('明天見。')], [0, 0, 1], '結尾句：新的、舊的通過，其他擋');
 console.log('test_clips：全部通過');

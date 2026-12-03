@@ -263,7 +263,7 @@ const LMSG = {
     noSub: '你目前沒有訂閱，傳送「訂閱」即可開始接收', badUser: '無法辨識此 LINE 帳號',
     bothAlready: '你已使用 Email 訂閱並綁定此 LINE，每天早上兩邊都會收到', already: '你已經使用 LINE 訂閱',
     back: '歡迎回來！下一期會在早上送達這裡',
-    created: '訂閱完成！每天早上，會在這裡收到今日重點，點「閱讀我的全文」即可閱讀完整內容，也可下載 PDF\n\n目前預設接收「每日精選」全部區塊，如需調整或追蹤 Podcast、YouTube、球隊，請點選單中的「我的設定」',
+    created: '訂閱完成！每天早上，會在這裡收到今日重點，點「閱讀我的全文」即可閱讀完整內容，也可下載 PDF\n\n我們只做財經新聞整理：不報明牌、不收費、不拉群組，也不會私訊叫你投資或匯款\n\n目前預設接收「每日精選」全部區塊，如需調整或追蹤 Podcast、YouTube、球隊，請點選單中的「我的設定」',
     busy: '系統忙碌中，請再試一次', badNum: '號碼不正確', expiredNum: '號碼錯誤或已過期（有效時間 10 分鐘），請回網頁重新取得',
     notFound: '找不到你的訂閱，請先傳送「訂閱」', joined: '訂閱完成！每天早上，會在這裡收到每日重點（送達時間依你所在地區，可在設定頁調整）\n\n',
     loggedIn: '網站已完成登入，回到網頁即可看到你的版本\n\n若號碼不是你在網站上取得的，請傳送「設定」確認',
@@ -869,6 +869,8 @@ function doPost(e) {
       case 'adminTeam':
       case 'adminTeamSave':
       case 'reachLog':
+      case 'evLog':
+      case 'adminFunnel':
       case 'healthState':
       case 'adminReach': {
         const key = props().getProperty('SEND_API_KEY');
@@ -890,6 +892,8 @@ function doPost(e) {
           if (p.api === 'adminAction') return adminAction(p.id, p.act, p.who);
           if (p.api === 'adminFeedback') return adminFeedback();
           if (p.api === 'adminMenu') return adminMenu();
+          if (p.api === 'evLog') return evLog(p);
+          if (p.api === 'adminFunnel') return adminFunnel();
           if (p.api === 'adminLog') return adminLog(p.who, p.act, p.note, p.id);
           if (p.api === 'adminRole') return adminRole(p.email);
           if (p.api === 'adminTeam') return adminTeam(p.who);
@@ -1113,6 +1117,38 @@ function reachLog(p) {
   if (updated) s.getRange(2, 1, n, W).setValues(vals.map(v => { v[1] = "'" + cellDate(v[1]).replace(/^'/, ''); v[4] = "'" + String(v[4]).replace(/^'/, ''); return v; }));
   if (adds.length) s.getRange(n + 2, 1, adds.length, W).setValues(adds);
   return { ok: true, added: adds.length, updated };
+}
+// ===== 訂閱每一步（2026-12-03，成長計畫 G-2026-11-30-1；使用者：先做 A、B1、C）=====
+// 網站訂閱框的匿名計數：functions/ev.js（網站送來的事件）、functions/go/line.js（FB 留言的加 LINE 連結）用 SEND_API_KEY 轉進來。
+// 每天每種「事件｜頁面｜來源」一列、只記次數；不記 Email、不記是誰（隱私權頁有寫）。後台〈研究〉讀 adminFunnel
+const FUNNEL = '訂閱步驟', FUNNEL_HEAD = ['key', 'date', 'event', 'page', 'src', 'count', 'updated'];
+const FUNNEL_EVENTS = ['box', 'line', 'email', 'google', 'tg', 'ok', 'go_line'];
+const FUNNEL_PAGES = ['home', 'issue', 'v', 'learn', 'podcast', 'company', 'tool', 'other', 'en', 'go'];
+function evLog(p) {
+  const e = String(p.e || ''), pg = String(p.p || ''), src = String(p.s || 'direct').toLowerCase();
+  if (FUNNEL_EVENTS.indexOf(e) < 0 || FUNNEL_PAGES.indexOf(pg) < 0 || !/^[a-z0-9_.-]{1,30}$/.test(src)) return { ok: false, error: 'bad evLog' };
+  const d = today(), key = d + '|' + e + '|' + pg + '|' + src;
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return { ok: false, error: 'busy' };
+  try {
+    const s = logSheet(FUNNEL, FUNNEL_HEAD), n = s.getLastRow() - 1;
+    const keys = n > 0 ? s.getRange(2, 1, n, 1).getValues().map(v => String(v[0])) : [];
+    const i = keys.lastIndexOf(key);
+    if (i >= 0) { const c = s.getRange(i + 2, 6); c.setValue((Number(c.getValue()) || 0) + 1); s.getRange(i + 2, 7).setValue(new Date()); }
+    else s.appendRow([key, "'" + d, e, pg, src, 1, new Date()]);
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+// 後台〈研究〉：最近 14 天每一列（日期、事件、頁面、來源、次數）
+function adminFunnel() {
+  const s = sheet().getParent().getSheetByName(FUNNEL), out = { ok: true, today: today(), rows: [] };
+  if (!s || s.getLastRow() < 2) return out;
+  const d14 = dayOf(new Date(Date.now() - 14 * 86400e3));
+  s.getRange(2, 1, s.getLastRow() - 1, FUNNEL_HEAD.length).getValues().forEach(v => {
+    const date = cellDate(v[1]).replace(/^'/, '');
+    if (date >= d14) out.rows.push({ date, event: String(v[2]), page: String(v[3]), src: String(v[4]), count: Number(v[5]) || 0 });
+  });
+  return out;
 }
 // 後台「曝光」：最近 30 天的貼文、最近 60 天每天的人數、送出則數與網站造訪、每個平台最後一次抓的結果、網站最近一次算的熱門頁面與來源
 function adminReach() {

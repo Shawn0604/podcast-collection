@@ -70,6 +70,9 @@ const fit4 = (L, m) => ({
 const TYPES5 = ['photo'];
 const LIMITS5 = { chars: [120, 160] };  // 約 40–50 秒
 const BYE5 = '想每天收到，加 LINE 好友，明天見。';
+// v6 結尾（2026-12-03，使用者同意「先做 A、B1、C」）：不在影片裡說「加 LINE」——觀眾多是長輩，警方一直宣導「加 LINE 談投資＝詐騙」，
+// 財經影片講加 LINE 正是那個樣子。改成講免費、連結在哪（FB 在留言、IG／YouTube 在說明），不能做什麼寫在留言和落地頁。12/3 以前的稿子用 BYE5 也算過
+const BYE6 = '想每天免費收到，連結在下方，明天見。';
 const fit5 = s => [
   !(s.image && (s.image.q || s.image.wiki || s.image.file)) && '要寫 image（q 搜尋關鍵字、wiki 英文維基條目或 file 檔名，英文）',
   s.image && [s.image.q, s.image.wiki, ...(s.image.alt || [])].some(x => x && /[　-〿㐀-鿿＀-￯]/.test(x)) && 'image 的關鍵字要用英文',
@@ -158,7 +161,7 @@ function checkV6(j, errors) {
       fit6(e, lines.length).forEach(m => errors.push(at + '（' + e.type + '）：' + m));
     });
     if (last && !els.some(e => e.type === 'question')) errors.push('最後一場要有 question 元素（結尾的問題）');
-    if (last && lines.slice(-1)[0] !== BYE5) errors.push('最後一句固定是：' + BYE5);
+    if (last && ![BYE6, BYE5].includes(lines.slice(-1)[0])) errors.push('最後一句固定是：' + BYE6);
     // 使用者 2026-12-02（學 Jay超人：結尾請留言、請收藏明天對照）：Facebook 推薦看留言、收藏、分享
     if (last && !lines.slice(0, -1).some(l => /留言/.test(l))) errors.push('最後一場要有一句請留言：問一個好回答的二選一，例：「你猜電子業還是傳產？留言告訴我」');
     if (last && !lines.slice(0, -1).some(l => /收藏/.test(l))) errors.push('最後一場要有一句請收藏，給一個回來對照的日期，例：「先收藏，1 月 25 日拿出來對照」');
