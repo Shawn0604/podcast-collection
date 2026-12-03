@@ -1,0 +1,88 @@
+{
+ "date": "2026-12-03",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Seoul Economic Daily",
+   "title": "U.S. Treasury Yields Climb Across the Board; 10-Year Tops 5% Again",
+   "url": "https://en.sedaily.com/world/2026/12/02/us-treasury-yields-climb-across-the-board-10-year-tops-5",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Fed December hike bets",
+   "published": "2026-12-02",
+   "tier": "原始報導",
+   "confirm": "https://thecudaily.com/10-year-treasury-climbs-above-5-fuels-expectations-of-fed-rate-increase-next-week/",
+   "why": "Higher US rates move the euro, the pound and European borrowing costs"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "City AM",
+   "title": "Berkeley shares plunge as housebuilder warns market deteriorating",
+   "url": "https://cityam.com/berkeley-shares-plunge-as-housebuilder-warns-market-deteriorating",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Berkeley profit warning",
+   "published": "2026-12-02",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/markets/world-indices/articles/european-shares-muted-rally-fed-081502831.html",
+   "why": "Shows UK housing is weakening under higher rates and taxes"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Reuters (via WHTC)",
+   "title": "Zara owner Inditex reports strong start to peak trading season",
+   "url": "https://whtc.com/2026/12/02/zara-owner-inditex-reports-strong-start-to-peak-season-trading/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Inditex November sales",
+   "published": "2026-12-02",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "A read on whether European shoppers are still spending into Christmas"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "AP (FOX 5 New York)",
+   "title": "Nvidia CEO Jensen Huang's marathon House interview leaves lawmakers unconvinced",
+   "url": "https://www.fox5ny.com/news/nvidia-ceo-jensen-huangs-marathon-house-interview-leaves-lawmakers-unconvinced",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "Huang congressional testimony",
+   "published": "2026-12-01",
+   "tier": "原始報導",
+   "confirm": "https://www.asiaone.com/world/us-lawmakers-say-nvidias-huang-was-evasive-after-denying-sharing-secrets",
+   "why": "Export control decisions could hit chip stocks, including ASML"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS calendar",
+   "title": "US jobs report",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Fed calendar",
+   "title": "Fed decision",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB calendar",
+   "title": "ECB and BoE decisions",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}

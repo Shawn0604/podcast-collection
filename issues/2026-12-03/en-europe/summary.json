@@ -1,0 +1,35 @@
+{
+ "date": "2026-12-03",
+ "subject": "📬 Dec 3 | UK builder Berkeley slides on a profit warning",
+ "headline": "UK housebuilder Berkeley fell as much as 30% after warning buyers are pulling back",
+ "takeaways": [
+  "UK builder Berkeley fell as much as 30% on a profit warning. Buyers are pulling back as rates rise.",
+  "US long-term yields topped 5%, and a Fed hike next week looks likely. Europe's loan costs could feel it.",
+  "Jensen Huang faces a public Senate hearing at 3 PM London today. Tougher chip rules could hit ASML too."
+ ],
+ "takeaway_events": [
+  "Berkeley profit warning",
+  "Fed December hike bets",
+  "Huang congressional testimony"
+ ],
+ "items": 4,
+ "dropped": [
+  {
+   "title": "ECB's Lane backs a December hike (Die Zeit)",
+   "why": "Only found an AI-generated aggregator; couldn't open the Reuters original"
+  },
+  {
+   "title": "Oil near $95 after Hormuz tanker mines",
+   "why": "Covered in yesterday's Europe edition; no clear new development"
+  },
+  {
+   "title": "European stocks rose 0.7% on Dec 2",
+   "why": "Just a market move"
+  },
+  {
+   "title": "Eurozone composite PMI",
+   "why": "Released after this edition goes out (9 AM London)"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used DATA_OFFLINE markets_table.js --en. Yields and Huang items reused from today's Asia edition (same links, rewritten for Europe). Berkeley 30% fall confirmed by City AM and Reuters via Yahoo. No relevant English podcast picked."
+}
