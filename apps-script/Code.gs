@@ -1078,18 +1078,21 @@ function socialLog(p) {
 }
 // 後台「社群發文」卡片：最近 7 期，每期每個平台一格。同一期貼出過（posted／skipped／text）就算成功，
 // 之後的重跑失敗（例如 09:30 備援時權杖剛好失效）只放進 note，不蓋掉成功；從沒成功過才顯示最後一次的失敗。
+// events（2026-12-04，後台〈發文時間表〉）：每一次發文原樣列出（同一個平台一天發好幾支精華也分開），at＝實際發出的時間（ISO，UTC），最近 n 期
 function socialSummary(rows, n) {
-  const by = {}, token = [];
+  const by = {}, token = [], events = [];
   rows.forEach(v => {
     const time = v[0] instanceof Date ? Utilities.formatDate(v[0], TZ, 'MM/dd HH:mm') : String(v[0]);
     const date = cellDate(v[1]), platform = String(v[2]), status = String(v[3]), note = String(v[4] || '');
     if (platform === 'threads-token') { token.push({ time, date, status, note }); return; }
+    if (v[0] instanceof Date) events.push({ at: v[0].toISOString(), date, platform, status, note: note.slice(0, 160) });
     const d = by[date] = by[date] || {};
     const cur = d[platform], ok = status !== 'failed';
     if (!cur || ok || !cur.ok) d[platform] = { status, ok, time, note };
     else cur.note = '之後重跑失敗：' + note;
   });
-  return { days: Object.keys(by).sort().reverse().slice(0, n || 7).map(date => ({ date, p: by[date] })), token: token.slice(-1)[0] || null };
+  const days = Object.keys(by).sort().reverse().slice(0, n || 7), keep = days[days.length - 1] || '';
+  return { days: days.map(date => ({ date, p: by[date] })), token: token.slice(-1)[0] || null, events: events.filter(e => e.date >= keep) };
 }
 // ===== 曝光紀錄：tool/reach.js（reach Action）每天寫各平台的觀看數、追蹤人數；後台「曝光」分頁讀（docs/reach.md）=====
 // 一列一個 key（平台|種類|項目）：同一則貼文、同一天的人數再寫一次就蓋掉舊的（觀看數發文後幾天還會增加）

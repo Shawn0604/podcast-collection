@@ -20,7 +20,10 @@ function chrome() {
 function dated(x) {
   const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
   const shift = k => new Date(Date.parse(today + 'T12:00:00Z') + k * 864e5).toISOString().slice(0, 10);
-  return JSON.parse(JSON.stringify(x).replace(/"D(-?\d+)"/g, (m, k) => JSON.stringify(shift(Number(k)))).replace(/"TODAY"/g, JSON.stringify(today)));
+  // "TODAY@08:05"、"D-1@15:00"：那天台北幾點（社群紀錄的 at 是 ISO 時間；寄送紀錄的 time 是「日期 HH:mm」）
+  const at = (k, t, iso) => iso ? new Date(Date.parse(shift(k) + 'T' + t + ':00+08:00')).toISOString() : shift(k) + ' ' + t;
+  return JSON.parse(JSON.stringify(x).replace(/"(at|time)":"(TODAY|D-?\d+)@(\d\d:\d\d)"/g, (m, f, d, t) => '"' + f + '":' + JSON.stringify(at(d === 'TODAY' ? 0 : Number(d.slice(1)), t, f === 'at')))
+    .replace(/"D(-?\d+)"/g, (m, k) => JSON.stringify(shift(Number(k)))).replace(/"TODAY"/g, JSON.stringify(today)));
 }
 
 async function main() {

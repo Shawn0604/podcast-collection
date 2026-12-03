@@ -30,7 +30,38 @@
         "left": 1
       }
     ],
-    "runs": [],
+    "runs": [
+      {
+        "time": "TODAY@08:12",
+        "date": "TODAY",
+        "mode": "live",
+        "total": 5,
+        "sent": 3,
+        "line": 2,
+        "personalFail": 0,
+        "errors": ""
+      },
+      {
+        "time": "D-1@08:11",
+        "date": "D-1",
+        "mode": "live",
+        "total": 5,
+        "sent": 3,
+        "line": 2,
+        "personalFail": 0,
+        "errors": ""
+      },
+      {
+        "time": "D-1@16:02",
+        "date": "D-1",
+        "mode": "live-europe",
+        "total": 1,
+        "sent": 1,
+        "line": 0,
+        "personalFail": 0,
+        "errors": ""
+      }
+    ],
     "waves": {
       "asia": {
         "active": 5,
@@ -62,7 +93,264 @@
       "items": 6
     },
     "en": {},
-    "social": [],
+    "social": {
+      "days": [],
+      "token": null,
+      "events": [
+        {
+          "at": "D-1@08:00",
+          "date": "D-1",
+          "platform": "telegram-zh",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "D-1@08:01",
+          "date": "D-1",
+          "platform": "threads",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "D-1@08:02",
+          "date": "D-1",
+          "platform": "facebook",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "D-1@08:03",
+          "date": "D-1",
+          "platform": "instagram",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "D-1@08:25",
+          "date": "D-1",
+          "platform": "threads-video",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "D-1@08:25",
+          "date": "D-1",
+          "platform": "facebook-video",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "D-1@08:25",
+          "date": "D-1",
+          "platform": "instagram-reels",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "D-1@08:25",
+          "date": "D-1",
+          "platform": "telegram-zh-video",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "D-1@08:25",
+          "date": "D-1",
+          "platform": "youtube-shorts",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "D-1@09:02",
+          "date": "D-1",
+          "platform": "facebook-clip",
+          "status": "posted",
+          "note": "精華 1"
+        },
+        {
+          "at": "D-1@09:02",
+          "date": "D-1",
+          "platform": "instagram-clip",
+          "status": "posted",
+          "note": "精華 1"
+        },
+        {
+          "at": "D-1@09:02",
+          "date": "D-1",
+          "platform": "youtube-clip",
+          "status": "posted",
+          "note": "精華 1"
+        },
+        {
+          "at": "TODAY@08:03",
+          "date": "TODAY",
+          "platform": "telegram-zh",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "TODAY@08:04",
+          "date": "TODAY",
+          "platform": "threads",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "TODAY@08:05",
+          "date": "TODAY",
+          "platform": "facebook",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "TODAY@08:06",
+          "date": "TODAY",
+          "platform": "instagram",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "TODAY@08:25",
+          "date": "TODAY",
+          "platform": "threads-video",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "TODAY@08:25",
+          "date": "TODAY",
+          "platform": "facebook-video",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "TODAY@08:25",
+          "date": "TODAY",
+          "platform": "instagram-reels",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "TODAY@08:25",
+          "date": "TODAY",
+          "platform": "telegram-zh-video",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "TODAY@08:25",
+          "date": "TODAY",
+          "platform": "youtube-shorts",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "TODAY@09:02",
+          "date": "TODAY",
+          "platform": "facebook-clip",
+          "status": "posted",
+          "note": "精華 1"
+        },
+        {
+          "at": "TODAY@09:02",
+          "date": "TODAY",
+          "platform": "instagram-clip",
+          "status": "posted",
+          "note": "精華 1"
+        },
+        {
+          "at": "TODAY@09:02",
+          "date": "TODAY",
+          "platform": "youtube-clip",
+          "status": "posted",
+          "note": "精華 1"
+        },
+        {
+          "at": "D-1@15:01",
+          "date": "D-1",
+          "platform": "facebook-clip",
+          "status": "posted",
+          "note": "精華 2"
+        },
+        {
+          "at": "D-1@15:01",
+          "date": "D-1",
+          "platform": "instagram-clip",
+          "status": "failed",
+          "note": "精華 2：測試用的錯誤"
+        },
+        {
+          "at": "D-1@17:10",
+          "date": "D-1",
+          "platform": "threads-video-b",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "D-1@17:10",
+          "date": "D-1",
+          "platform": "facebook-video-b",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "D-1@17:10",
+          "date": "D-1",
+          "platform": "instagram-reels-b",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "D-1@17:10",
+          "date": "D-1",
+          "platform": "youtube-shorts-b",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "D-1@20:02",
+          "date": "D-1",
+          "platform": "telegram-en",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "D-1@21:00",
+          "date": "D-1",
+          "platform": "telegram-en-video",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "D-1@21:01",
+          "date": "D-1",
+          "platform": "youtube-shorts-en",
+          "status": "posted",
+          "note": ""
+        },
+        {
+          "at": "TODAY@03:05",
+          "date": "D-1",
+          "platform": "facebook-clip",
+          "status": "posted",
+          "note": "精華 5"
+        },
+        {
+          "at": "TODAY@03:05",
+          "date": "D-1",
+          "platform": "instagram-clip",
+          "status": "posted",
+          "note": "精華 5"
+        },
+        {
+          "at": "TODAY@03:05",
+          "date": "D-1",
+          "platform": "youtube-clip",
+          "status": "posted",
+          "note": "精華 5"
+        }
+      ]
+    },
     "byChannel": {
       "email": 3,
       "line": 2,
