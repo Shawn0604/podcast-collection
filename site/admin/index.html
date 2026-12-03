@@ -1565,7 +1565,7 @@ async function renderSchedule(force) {
 async function renderHome(force) {
   const draw = () => { if (CUR === 'home') paintHome(); };
   if (OV && JOBS && ARCH && !force) { draw(); if (Date.now() - OV_AT > 30e3) loadToday().then(draw).catch(draw); return; }
-  main.innerHTML = '<h1>首頁</h1><p class="sub">今天的狀況和最近 7 天的成績</p><div class="card"><div class="sk"></div><div class="sk"></div></div>';
+  main.innerHTML = '<h1>首頁</h1><p class="sub">今天每個平台發了什麼、幾點發</p><div class="card"><div class="sk"></div><div class="sk"></div></div>';
   try { await loadToday(); } catch (e) { return fail(e); }
   draw();
 }
