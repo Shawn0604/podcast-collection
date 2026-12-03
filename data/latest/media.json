@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-02T16:48:42.221Z",
+ "fetched_at": "2026-12-03T19:31:27.422Z",
  "window_hours": 96,
  "podcasts": [
   {
@@ -11,6 +11,14 @@
    "source": "Odd Lots",
    "feed": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/8a94442e-5a74-4fa2-8b8d-ae27003a8d6b/982f5071-765c-403d-969d-ae27003a8d83/podcast.rss",
    "items": [
+    {
+     "title": "Ezra Klein on Bottlenecks and the AI Boom",
+     "url": "https://omny.fm/shows/odd-lots/ezra-klein-on-bottlenecks-and-the-ai-boom",
+     "published": "2026-12-03T09:00:00.000Z",
+     "minutes": 62,
+     "chapters": [],
+     "description": "There's so much that happened in 2026 — from the ups and downs of the AI trade to the Nvidia scandal, plus the historic results of the US midterms. In this episode, we speak with Ezra Klein, New York Times columnist and host of The Ezra Klein Show. Like us, he's spent much of this year thinking about AI and its impact on the world. Ezra argues that we may get incredibly advanced AI — good enough to crack some of the world's most famous math problems — and still see little change in actual productivity, since progress depends on changing the physical world, which is still very hard. We also talk about AI safety and why Anthropic resembles a Greek tragedy, plus German sociology and the human need for inefficiency.\n Only Bloomberg.com subscribers can get the Odd Lots newsletter in their inbox each week, plus unlimited access to the site and app. Subscribe at bloomberg.com/subscriptions/oddlots\nJoin the conversation: discord.gg/oddlots\nSee omnystudio.com/listener for privacy information."
+    },
     {
      "title": "Louis-Vincent Gave on the New State of US-China Relations",
      "url": "https://omny.fm/shows/odd-lots/louis-vincent-gave-on-the-new-state-of-us-china-relations",
@@ -29,22 +37,100 @@
   {
    "source": "Invest Like the Best",
    "feed": "https://feeds.megaphone.fm/CLS2859450455",
-   "items": []
+   "items": [
+    {
+     "title": "Michael Dell - Making Your Own Tailwinds and Reinventing Dell Through Every Tech Cycle - [Invest Like the Best, EP.503]",
+     "url": "https://colossus.com/episode/built-to-keep-changing/",
+     "published": "2026-12-03T13:00:00.000Z",
+     "minutes": 106,
+     "chapters": [
+      "(00:02:09) Bigger Than the Internet",
+      "(00:07:32) The Rise of Neoclouds",
+      "(00:11:15) Rebuilding the Company for AI",
+      "(00:18:57) Transformation Starts at the Top",
+      "(00:22:15) Michael's Teenage Hustles",
+      "(00:29:02) From Pre-Med to PC Upgrades",
+      "(00:37:06) The Leap Into R&D",
+      "(00:43:47) Finding and Creating Tailwinds",
+      "(00:48:09) Why Scale Matters More Than Ever",
+      "(00:52:24) Taking Dell Private",
+      "(00:58:49) Betting Big on EMC",
+      "(01:02:30) Building Colossus at Elon Speed",
+      "(01:07:18) Modular Data Centers",
+      "(01:12:39) Where Dell Has an Edge",
+      "(01:16:15) Supply Chain and Working Capital",
+      "(01:20:03) What Could Slow the Buildout?",
+      "(01:22:32) When Pushing Harder Won't Work",
+      "(01:27:24) Change or Die",
+      "(01:31:10) Taming the Mad Dog",
+      "(01:33:25) Giving Every Child a Stake",
+      "(01:43:01) Raising Curious Builders"
+     ],
+     "description": "My guest today is Michael Dell, the founder and CEO of Dell. Few people have successfully navigated as many technology cycles as Michael. His first product was an upgrade kit for IBM computers, which he built in his dorm room, and today Dell is a major force behind the AI buildout and a key partner to SpaceX.\n\nDell is also turning that technology on itself. Michael warned his team that a faster, cheaper competitor was coming, so they set out to become that company first. They're reimagining every process with AI, in what he calls a race with no finish line. Software projects that once took 100 people a year now take weeks and a few architects using coding agents.\n\nWe also walk through the financial puzzle of taking Dell private, a deal one major bank said would never happen, and go back to his teenage years, when he used marriage licenses to sell newspapers. Now he brings that same creativity to philanthropy, including the $6.25 billion he and his wife Susan gave to America's kids through Invest America.\n\nAfter 42 years in tech, Michael says that today is the most exciting time ever, until tomorrow. I hope you enjoy this great conversation with Michael Dell.\n\nFor the full show notes, transcript, and links to mentioned content, check out the episode page ⁠⁠⁠here⁠⁠⁠.\n\n-----\n\nBecome a Colossus member to get our quarterly print magazine and private audio experience, including exclusive profiles and early access to select episodes. Subscribe at ⁠⁠⁠⁠colossus.com/subscribe⁠⁠⁠⁠.\n\n---…"
+    }
+   ]
   },
   {
    "source": "Dwarkesh Podcast",
    "feed": "https://apple.dwarkesh-podcast.workers.dev/feed.rss",
-   "items": []
+   "items": [
+    {
+     "title": "Anthropic & OpenAI should release their secret internal models",
+     "url": "https://www.dwarkesh.com/p/no-internal-external-gap",
+     "published": "2026-12-02T19:23:03.000Z",
+     "minutes": 25,
+     "chapters": [
+      "(00:00:00) – Intro",
+      "(00:01:06) – Too dangerous for the public, too dangerous for RSI",
+      "(00:04:02) – By default, the gap between the best internal and external models will increase",
+      "(00:06:55) – The real world is the only alignment eval we have",
+      "(00:11:28) – The public can't wake up to models it never sees",
+      "(00:14:51) – Labs should be utilities, not everything companies built on superintelligences no one else has access to",
+      "(00:20:47) – Guaranteed access to superintelligence lowers the stakes of the race",
+      "(00:22:27) – Labs can take unilateral actions to close the internal-external gap",
+      "(00:23:45) – Lawmakers should encourage, not block, deployment"
+     ],
+     "description": "Read the essay here: www.dwarkesh.com/no-internal-external-gap (00:00:00) – Intro\n(00:01:06) – Too dangerous for the public, too dangerous for RSI\n(00:04:02) – By default, the gap between the best internal and external models will increase\n(00:06:55) – The real world is the only alignment eval we have\n(00:11:28) – The public can't wake up to models it never sees\n(00:14:51) – Labs should be utilities, not everything companies built on superintelligences no one else has access to\n(00:20:47) – Guaranteed access to superintelligence lowers the stakes of the race\n(00:22:27) – Labs can take unilateral actions to close the internal-external gap\n(00:23:45) – Lawmakers should encourage, not block, deployment\n\nThis is a public episode. If you would like to discuss this with other subscribers or get access to bonus episodes, visit www.dwarkesh.com"
+    }
+   ]
   },
   {
    "source": "Big Technology Podcast",
    "feed": "https://feeds.megaphone.fm/LI3617121267",
-   "items": []
+   "items": [
+    {
+     "title": "Jensen Huang Goes To Washington — With Josh Rogin",
+     "url": "https://www.bigtechnology.com/",
+     "published": "2026-12-02T23:31:00.000Z",
+     "minutes": 35,
+     "chapters": [],
+     "description": "Josh Rogin is the lead global security analyst at The Washington Post and author of The Cable on Substack. Rogin joins Big Technology Podcast to discuss Jensen Huang’s congressional testimony and what Washington’s scrutiny could mean for Nvidia’s business. Tune in to hear why Rogin believes the investigations are only beginning, how new export restrictions could reshape global chip sales, and what’s at stake in the debate over China’s access to advanced AI. We also cover Chinese cyberattacks, the political divide between JD Vance and Marco Rubio, and how geopolitics is reshaping the AI infrastructure buildout. Hit play for a sharp conversation about Nvidia’s future and the collision between Silicon Valley, Washington, and national security.\n\n---\n\nEnjoying Big Technology Podcast? Please rate us five stars ⭐⭐⭐⭐⭐ in your podcast app of choice.\n\nWant a discount for Big Technology on Substack + Discord? Here’s 25% off for the first year: ⁠https://www.bigtechnology.com/subscribe?coupon=0843016b⁠\n\nLearn more about your ad choices. Visit megaphone.fm/adchoices"
+    }
+   ]
   },
   {
    "source": "20VC",
    "feed": "https://rss.libsyn.com/shows/61840/destinations/240976.xml",
    "items": [
+    {
+     "title": "20VC: Leopold's $1 Trillion AI Revenue Prediction | OpenAI Spends $45BN in a Year & Fundraise Hits a Wall | a16z Targets $20 Billion New Fund | Why YC is the Rolex of Startups",
+     "url": "https://thetwentyminutevc.libsyn.com/20vc-leopolds-1-trillion-ai-revenue-prediction-openai-spends-45bn-in-a-year-fundraise-hits-a-wall-a16z-targets-20-billion-new-fund-why-yc-is-the-rolex-of-startups",
+     "published": "2026-12-03T14:29:00.000Z",
+     "minutes": 68,
+     "chapters": [
+      "04:40 Leopold's $1 Trillion AI Revenue Prediction: Brilliant or Delusional?",
+      "18:00 OpenAI's $20 Billion Fundraise Hits the Anthropic Wall",
+      "22:00 Could Sam Altman Step Down After an OpenAI IPO?",
+      "25:45 Investment Committee: ElevenLabs at $33 Billion or Stripe at $200 Billion?",
+      "34:00 Bigger Winners, Smaller Stakes: VC's Ownership Rules Are Breaking",
+      "38:30 Andreessen Targets $20 Billion as Mega Funds Take Over",
+      "44:20 Andreessen vs Khosla: Where Would You Put Your Money?",
+      "50:30 YC Is the Rolex of Startups—but Is the Brand Being Diluted?",
+      "56:15 Zapier Refounds as AI Agents Replace Its Core Product",
+      "1:03:30 The AI Reinvention Window Is Closing for SaaS"
+     ],
+     "description": "AGENDA:\n 04:40 Leopold's $1 Trillion AI Revenue Prediction: Brilliant or Delusional? 18:00 OpenAI's $20 Billion Fundraise Hits the Anthropic Wall 22:00 Could Sam Altman Step Down After an OpenAI IPO? 25:45 Investment Committee: ElevenLabs at $33 Billion or Stripe at $200 Billion? 34:00 Bigger Winners, Smaller Stakes: VC's Ownership Rules Are Breaking 38:30 Andreessen Targets $20 Billion as Mega Funds Take Over 44:20 Andreessen vs Khosla: Where Would You Put Your Money? 50:30 YC Is the Rolex of Startups—but Is the Brand Being Diluted? 56:15 Zapier Refounds as AI Agents Replace Its Core Product 1:03:30 The AI Reinvention Window Is Closing for SaaS"
+    },
     {
      "title": "20VC: Why It's BS to Think You Can Pick Seed Managers | Why an AI Crash Could Be the Best Thing for VC | Why All Performance Metrics Under Five Years Are BS | Why the Mega Platforms Have Won with David Clark @ VenCap",
      "url": "https://thetwentyminutevc.libsyn.com/20vc-why-its-bs-to-think-you-can-pick-seed-managers-why-an-ai-crash-could-be-the-best-thing-for-vc-why-all-performance-metrics-under-five-years-are-bs-why-the-mega-platforms-have-won-with-david-clark-vencap",
@@ -72,12 +158,34 @@
    "feed": "https://feeds.megaphone.fm/EWWMN1909747317",
    "items": [
     {
-     "title": "Why Felix Zulauf Expects a Winter Rally in Stocks Before a \"Brutal\" Crash From New Spring 2027 High | Bonds To Rally 200bps, Gold Is Buyable, Aggressive Money Has Dumped Semis & Must Buy Back",
+     "title": "The Generational Opportunity to Short Low-Quality US Stocks Isn’t Over | Claire Brown",
      "url": "",
-     "published": "2026-11-29T16:34:00.000Z",
-     "minutes": 56,
-     "chapters": [],
-     "description": "This episode is brought to you by Sarmaya Partners. Learn more about Sarmaya’s LENS ETF, their full data and comparison, including performance here:\n\nhttps://sarmayaetf.com/\n\nRECORDED NOVEMBER 20, 2026\n\nLegendary Swiss macro investor Felix Zulauf, who says he has made money in virtually every bear market since 1973–74, lays out a two-stage roadmap for 2027. First, he expects one more powerful rally into spring, potentially taking the S&P 500 to new highs around 8,500 and beaten-down names like Nvidia up 50% or more. He calls this the \"last gasp\" of the bull market that began in 2022. After that, he sees a short, brutal decline of roughly 30% for the S&P and 50% for the Nasdaq. His case rests on an AI earnings boom he views as a cyclical peak, a wave of new semiconductor capacity in 2028 that he thinks will crush chip pricing, and record concentration, with tech above half of S&P market cap and global portfolios crowded into the same handful of names. He also warns that foreign capital that poured into US tech could flee, weakening the dollar in a risk-off period, while a stretched consumer and a heavily leveraged financial system raise the risk of recession and widening credit spreads. Felix explains why he expects the momentum peak of summer 2026 to go unconfirmed by any new high, why he expects policymakers to unleash massive stimulus ahead of the 2028 election, and how investors should position. Recorded November 20, 2026.\n\nhttps://www.felixzulauf.com/\n\n  YouTube: @zulaufc…"
+     "published": "2026-12-02T21:00:00.000Z",
+     "minutes": 60,
+     "chapters": [
+      "00:00 Intro",
+      "01:55 Bear Market Signals",
+      "03:03 Extreme Factor Volatility",
+      "06:05 Retail Mania and Options",
+      "08:33 Tax Loss Selling Bottoms",
+      "10:10 Headline Risk Management",
+      "13:23 Sizing Shorts and Deleverging",
+      "16:01 IPO Wave and Issuance",
+      "17:15 LENS from Sarmaya Partners",
+      "19:57 SpaceX Tesla Short Thesis",
+      "23:04 Long Ideas and Earnings",
+      "24:56 AI Margins and Cyclicals",
+      "29:21 AI Productivity Outlook",
+      "34:08 Edge Decay Reality",
+      "36:33 Crowding and Volatility",
+      "40:56 Single Factor Era Ends",
+      "46:02 AI Drug Discovery",
+      "48:35 Shorting Overpriced Junk",
+      "51:12 Crypto Problems",
+      "55:39 Positioning Pain Trades",
+      "59:17 Conclusion"
+     ],
+     "description": "This episode is brought to you by Sarmaya Partners. Learn more about Sarmaya’s LENS ETF, their full data and comparison, including performance here: https://sarmayaetf.com/\n\nClaire Brown, CIO and founder of Aristides Capital, joins Max Wiethe on Other People’s Money to break down how her $500 million hedge fund is navigating the most violent factor volatility since the August 2007 quant crisis. Brown explains why she views today’s market as a generational opportunity to short low-quality US equities, detailing how a wave of upcoming mega-IPOs like SpaceX, Anthropic, and OpenAI could finally end the speculative mania. She shares her highest-conviction positions on both sides of the ledger, including why she is shorting Tesla while owning \"boring\" quality giants like Alphabet and Amazon. Brown also explains how AI tools like Claude are compressing weeks of quant research into minutes, driving unprecedented market crowding, and forcing hedge funds to evolve faster than ever to preserve their edge.\n\nFollow Claire on X: https://x.com/MidwestHedgie\n\nFollow Max on X: https://x.com/maxwiethe\n\nFollow Other People’s Money on:\n\nApple Podcast https://bit.ly/4e7QJ1M\n\nSpotify https://bit.ly/3Yhaazi\n\nYouTube https://bit.ly/3C63VXR\n\nX https://x.com/opmpod\n\nImportant Information\n\nThe Fund’s investment objectives, risks, charges and expenses must be considered carefully before investing. This and other important information are contained in the prospectus, which may be obtained by following th…"
     }
    ]
   },
@@ -85,6 +193,22 @@
    "source": "a16z",
    "feed": "https://feeds.simplecast.com/JGE3yC0V",
    "items": [
+    {
+     "title": "Why It Still Matters to Know What’s AI | Pangram’s Max Spero",
+     "url": "https://a16z.simplecast.com/episodes/why-it-still-matters-to-know-whats-ai-pangrams-max-spero-HCxtfBPX",
+     "published": "2026-12-03T15:00:00.000Z",
+     "minutes": 51,
+     "chapters": [],
+     "description": "As AI-generated writing, images, and video spread across the internet, the question is becoming less “Is AI bad?” and more “Do we know what we’re looking at?”\na16z’s Olivia Moore sits down with Pangram co-founder and CEO Max Spero to discuss how AI detection works, why more capable models are not necessarily harder to detect, and how the signals have evolved from obvious words like “delve” to subtler patterns across entire pieces of writing.\nThey also get into where authorship still matters, what makes AI content turn into “slop,” why disclosure changes how we value everything from Substacks to art, and Pangram’s expansion from text into image and video detection.\n\nResources:\nFollow Max Spero on X: https://x.com/max_spero\nPangram: https://www.pangram.com/\nFollow Pangram on X: https://x.com/pangram\nFollow Olivia Moore on X: https://x.com/omooretweets\n\nStay Updated:\nFind a16z on YouTube: YouTube\nFind a16z on X\nFind a16z on LinkedIn\nListen to the a16z Show on Spotify\nListen to the a16z Show on Apple Podcasts\nFollow our host: https://twitter.com/eriktorenberg\n\nPlease note that the content here is for informational purposes only; should NOT be taken as legal, business, tax, or investment advice or be used to evaluate any investment or security; and is not directed at any investors or potential investors in any a16z fund. a16z and its affiliates may maintain investments in the companies discussed. For more details please see a16z.com/disclosures.\n\n Hosted by Simplecast, an AdsWizz …"
+    },
+    {
+     "title": "Is AI Breaking Cryptography? What the Latest Results Actually Mean | a16z Frontier",
+     "url": "https://a16z.simplecast.com/episodes/is-ai-breaking-cryptography-what-the-latest-results-actually-mean-a16z-frontier-7s0721qq",
+     "published": "2026-12-02T19:02:25.000Z",
+     "minutes": 57,
+     "chapters": [],
+     "description": "Is AI about to break the cryptography protecting everything from bank accounts and software updates to military communications? Despite recent fears, the latest results don’t show that. But they do suggest that the way we prepare for cryptographic attacks needs to change.\nIn this episode from the a16z Frontier Show, Robert Hackett sits down with Anne Neuberger, Justin Thaler, and Ian Miers to separate the signal from the noise around recent AI advances in cryptography.\nThey explain why Anthropic’s recent lattice result is far from a practical attack, where quantum computing fits, and why organizations should focus less on panic and more on crypto agility: knowing what cryptography they rely on, testing how quickly they can replace it, and preparing now for a world where AI can discover vulnerabilities much faster.\n\nResources:\nFollow the speakersAnne Neuberger — https://x.com/AnneNeuberger\nJustin Thaler — https://x.com/SuccinctJT\nhttps://people.cs.georgetown.edu/jthaler/\nIan Miers —\nRobert Hackett — https://x.com/rhackett\nhttps://www.linkedin.com/in/rhhackett\nMore from a16z FrontierSubscribe on YouTube — https://www.youtube.com/@a16zfrontier\nRead the newsletter — https://a16zfrontier.substack.com/\nVisit our website — https://a16zfrontier.com/\nFollow on X — https://x.com/a16zfrontier\n\nStay Updated:\nFind a16z on YouTube: YouTube\nFind a16z on X\nFind a16z on LinkedIn\nListen to the a16z Show on Spotify\nListen to the a16z Show on Apple Podcasts\nFollow our host: https://twitter.com/e…"
+    },
     {
      "title": "What Happens When Making the Game Becomes the Game? | Spawn",
      "url": "https://a16z.simplecast.com/episodes/what-happens-when-making-the-game-becomes-the-game-spawn-ZB_dGw7H",
@@ -100,22 +224,6 @@
      "minutes": 50,
      "chapters": [],
      "description": "Founders talk constantly about network effects, flywheels, data moats, and defensibility. But how much of that language actually helps predict which companies win?\na16z’s Martin Casado sits down with economist Andrey Fradkin to reconcile the startup vocabulary of defensibility with the way economists think about competition. They unpack when network effects are real, why marketplaces and platforms can create durable advantages, and why simply having a feedback loop does not necessarily create a moat.\nThey also discuss the limits of these frameworks. In fast-growing or entirely new markets, worrying too early about defensibility can cause investors to miss great companies, because the technology, business model, and competitive landscape are still being created.\n\nResources:\nFollow Andrey Fradkin on X: https://x.com/AndreyFradkin\nAndrey Fradkin: https://andreyfradkin.com/\nJustified Posteriors: https://justifiedposteriors.com/\nFollow Martin Casado on X: https://x.com/martin_casado\n\nStay Updated:\nFind a16z on YouTube: YouTube\nFind a16z on X\nFind a16z on LinkedIn\nListen to the a16z Show on Spotify\nListen to the a16z Show on Apple Podcasts\nFollow our host: https://twitter.com/eriktorenberg\n\nPlease note that the content here is for informational purposes only; should NOT be taken as legal, business, tax, or investment advice or be used to evaluate any investment or security; and is not directed at any investors or potential investors in any a16z fund. a16z and its affiliates may mai…"
-    },
-    {
-     "title": "Why the Road to Rosie Starts With a Vacuum | Matic",
-     "url": "https://a16z.simplecast.com/episodes/why-the-road-to-rosie-starts-with-a-vacuum-matic-QkfBfhYW",
-     "published": "2026-11-29T11:00:00.000Z",
-     "minutes": 19,
-     "chapters": [],
-     "description": "The race to build a robot for the home is increasingly focused on humanoids. Matic is taking the opposite approach: start with one mundane chore, make the robot reliable enough that families actually trust it, and build toward “Rosie the Robot” from there.\nFor The Method, Sophia Dew visits Matic’s Mountain View factory and sits down with co-founder Mehul Nariyawala to understand why the company started with floor cleaning, why navigating a home can be harder than it looks, and why Matic believes real-world deployment matters more than impressive demos.\nMehul lays out a three-step path from perception to manipulation to full-body automation. Along the way, they get into vision-first robotics, on-device AI, manufacturing and quality control, the limits of simulated training data, and a larger product philosophy: don’t start with the most ambitious technology. Start with a problem people need solved, earn their trust, and expand from there.\n\nResources:\nFollow Mehul Nariyawala on X: https://x.com/mehul\nFollow Sophia Dew on X: https://x.com/sophiadew\nMatic: https://maticrobots.com/\nFollow Matic on X: https://x.com/maticrobots\n\nStay Updated:\nFind a16z on YouTube: YouTube\nFind a16z on X\nFind a16z on LinkedIn\nListen to the a16z Show on Spotify\nListen to the a16z Show on Apple Podcasts\nFollow our host: https://twitter.com/eriktorenberg\n\nPlease note that the content here is for informational purposes only; should NOT be taken as legal, business, tax, or investment advice or be used to …"
-    },
-    {
-     "title": "If AI Can Do the Math, What Do the Mathematicians Do?",
-     "url": "https://a16z.simplecast.com/episodes/if-ai-can-do-the-math-what-do-the-mathematicians-do-OoSy9OFi",
-     "published": "2026-11-28T17:03:23.000Z",
-     "minutes": 92,
-     "chapters": [],
-     "description": "What’s it like to watch AI solve a problem you’ve spent years on? Researcher Ittai Abraham spent about two years working on a set of math problems. Years later, he gave one of them to an AI model. In about an hour, it made progress where he’d gotten stuck.\nStanford cryptographer Dan Boneh takes that experience a step further. Suppose an AI settles P vs. NP, one of the biggest open questions in computer science. A computer can check every step, but the proof runs to a billion pages. What would we actually understand?\nThis episode brings together researchers — Abraham, Boneh, Scott Duke Kominers, and Justin Thaler — to talk about where math goes from here, now that AI is so good at solving hard problems.\nAlso: why a model can produce a correct proof and still skip key steps, how you develop a feel for which problems are worth pursuing, and what they’d tell a student deciding whether to spend the next five years on a math PhD.\nThis episode is for anyone wondering what happens to human knowledge if AI can prove things we may never understand.\n\nResources:\nMentioned in the episode\nOpenAI math drop\nhttps://github.com/openai/math\nFermat’s Last Tango\nhttps://www.youtube.com/watch?v=RNqQPcMYcG8\nWilliam Thurston, “On proof and progress in mathematics”\nhttps://arxiv.org/abs/math/9404236\nLean, the open-source proof assistant\nhttps://lean-lang.org/\nKirwin Hampshire, “The Dark Night of Mathematics”\nhttps://kirwinhampshire.substack.com/p/the-dark-night-of-mathematics\nTerence Tao’s sketch of …"
     }
    ]
   },
@@ -123,6 +231,35 @@
    "source": "TBPN",
    "feed": "https://feeds.transistor.fm/technology-brother",
    "items": [
+    {
+     "title": "Remembering Warren Buffett | Diet TBPN",
+     "url": "https://share.transistor.fm/s/f9688c16",
+     "published": "2026-12-02T23:27:29.000Z",
+     "minutes": 26,
+     "chapters": [],
+     "description": "Diet TBPN delivers the best of today’s TBPN episode in 30 minutes. TBPN is a live tech talk show hosted by John Coogan and Jordi Hays, streaming weekdays 11–2 PT on X and YouTube, with each episode posted to podcast platforms right after.\nDescribed by The New York Times as “Silicon Valley’s newest obsession,” the show has recently featured Mark Zuckerberg, Sam Altman, Mark Cuban, and Satya Nadella.\nTBPN is made possible by:\nRamp - https://ramp.com\nPublic - https://public.com\nCisco - https://www.cisco.com\nConsole - https://www.console.com\nCrowdStrike - https://www.crowdstrike.com\nFigma - https://www.figma.com\nLambda - https://lambda.ai\nMongoDB - https://www.mongodb.com\nNYSE - https://www.nyse.com\nRailway - https://railway.com\nShopify - https://www.shopify.com/\nFollow TBPN: \nhttps://TBPN.com\nhttps://x.com/tbpn\nhttps://open.spotify.com/show/2L6WMqY3GUPCGBD0dX6p00?si=674252d53acf4231\nhttps://podcasts.apple.com/us/podcast/technology-brothers/id1772360235\nhttps://www.youtube.com/@TBPNLive"
+    },
+    {
+     "title": "Remembering Warren Buffett, BAAJA Passes, YC Demo Day | Garry Tan, Harj Taggar, Omar Abudayyeh, Sid Ravikumar, Andre Yeung, Parker Jamieson, Timothée Lacroix, Cameron Schiller, Chris Best",
+     "url": "https://share.transistor.fm/s/eb044f80",
+     "published": "2026-12-02T21:44:23.000Z",
+     "minutes": 143,
+     "chapters": [
+      "(02:31) - Remembering Warren Buffett",
+      "(21:34) - BAAJA Passes",
+      "(23:05) - Jensen Huang Faces 12 Hours of Questioning",
+      "(28:07) - Garry Tan discusses his role as Y Combinator’s president and CEO and the evolving startup landscape. He highlights YC’s growth in hard-tech companies, AI-agent proficiency as a prerequisite for founders, the enduring importance of market wedges and customer insight, and the need for open markets, models, APIs, and app stores.",
+      "(45:39) - Harj Taggar discusses how YC evaluates founders in the AI era, the rise of hard-tech and defense startups, and the enduring importance of product-market fit. A Y Combinator managing partner and former founder, he also explores competitive risks from AI labs, agent infrastructure, and the possibility of tiny teams building extraordinarily valuable companies.",
+      "(01:02:16) - Omar Abudayyeh, co-founder of Helios Intelligence and a Harvard- and MIT-affiliated longevity researcher, discusses the company’s at-home blood test, which uses proteomics to measure roughly 1,000 proteins from a single drop of blood. He explains how the test could identify disease risks years in advance, contrasts its technology with traditional lab testing, and shares plans for its February launch.",
+      "(01:06:58) - Sid Ravikumar discusses Liquid Energy’s modular, solar-powered “nano data centers,” which package power, cooling, and networking for AI inference. He explains that the company has deployed 10 units in Malaysia, secured substantial customer interest, and is raising $5 million to scale manufacturing.",
+      "(01:11:24) - Andre Yeung discusses Luxe Foods, the company he co-founded and leads as CEO. He explains how gene-edited plants can grow nutritious, high-quality produce with 90% less light energy, beginning with tomatoes and expanding to strawberries and peppers.",
+      "(01:18:44) - Parker Jamieson discusses Carries, the defense startup he founded to build autonomous, reusable mini fighter jets that intercept drones and cruise missiles. A former Air Force pilot, he outlines the aircraft’s capabilities, target customers, projected cost, three-person team, and upcoming first test flight.",
+      "(01:23:50) - Timothée discusses his role as Mistral’s co-founder and CTO and the company’s evolution from an open-weight model developer into a global provider of sovereign AI infrastructure. He highlights Mistral Large 4’s cybersecurity and industrial capabilities, enterprise demand for greater technological control, and the company’s expansion into data centers supported by Europe’s nuclear and renewable energy resources.",
+      "(01:45:10) - Cameron Schiller, founder and CEO of Rangeview, discusses the company’s $43 million Series A, plans to expand its 40-person team to 100, and ambitions to build major turbine-blade foundries across America. He explains how Rangeview uses 3D printing, automation, and proprietary manufacturing data to produce qualified turbine blades in weeks rather than years.",
+      "(01:55:15) - Chris Best discusses Substack’s growth and the increasing value of distinctive human perspectives amid AI-driven changes to media. The Substack co-founder argues that creators can build durable independent businesses through subscriptions, sponsorships, premium offerings, and tools that deepen audience relationships."
+     ],
+     "description": "(02:31) - Remembering Warren Buffett\n\n(21:34) - BAAJA Passes\n\n(23:05) - Jensen Huang Faces 12 Hours of Questioning\n\n(28:07) - Garry Tan discusses his role as Y Combinator’s president and CEO and the evolving startup landscape. He highlights YC’s growth in hard-tech companies, AI-agent proficiency as a prerequisite for founders, the enduring importance of market wedges and customer insight, and the need for open markets, models, APIs, and app stores.\n\n(45:39) - Harj Taggar discusses how YC evaluates founders in the AI era, the rise of hard-tech and defense startups, and the enduring importance of product-market fit. A Y Combinator managing partner and former founder, he also explores competitive risks from AI labs, agent infrastructure, and the possibility of tiny teams building extraordinarily valuable companies.\n\n(01:02:16) - Omar Abudayyeh, co-founder of Helios Intelligence and a Harvard- and MIT-affiliated longevity researcher, discusses the company’s at-home blood test, which uses proteomics to measure roughly 1,000 proteins from a single drop of blood. He explains how the test could identify disease risks years in advance, contrasts its technology with traditional lab testing, and shares plans for its February launch.\n\n(01:06:58) - Sid Ravikumar discusses Liquid Energy’s modular, solar-powered “nano data centers,” which package power, cooling, and networking for AI inference. He explains that the company has deployed 10 units in Malaysia, secured substantial customer int…"
+    },
     {
      "title": "Megastorm Slams LA, The Next Era of AI Commerce, Jensen Faces Congress | Diet TBPN",
      "url": "https://share.transistor.fm/s/0cbae7db",
@@ -183,6 +320,20 @@
    "feed": "https://feeds.soundon.fm/podcasts/b8f5a471-f4f7-4763-9678-65887beda63a.xml",
    "items": [
     {
+     "title": "EP359. 少年 AI 股神投資信、亞馬遜加大 AI 戰力、股神巴菲特 RIP | M觀點",
+     "url": "https://player.soundon.fm/p/b8f5a471-f4f7-4763-9678-65887beda63a/episodes/5db76f7b-b9d4-4068-b9e2-1f0f5e338cf6",
+     "published": "2026-12-03T17:02:31.000Z",
+     "minutes": 86,
+     "chapters": [
+      "(00:40) EP359 預告",
+      "(05:13) 業配時間：WOKY 渾圓杯 3.0 純鈦款",
+      "(19:06) 第一個話題：少年 AI 股神投資信",
+      "(55:32) 第二個話題：亞馬遜加大 AI 戰力",
+      "(01:08:58) 第三個話題：股神巴菲特 RIP"
+     ],
+     "description": "一個保溫杯，還能有多少創新？\n\n這次跟大家分享 WOKY《渾圓杯3.0》純鈦款800ml。\n\n99.9%純鈦、內壁無塗層，雙層真空保溫保冷，800ml大容量，杯身卻僅約270g！收腰搭配寬口設計，好拿、好放、好洗。\n\n最有意思的是模組化設計，兩種中環搭配三款蓋芯，六種組合自由切換。\n\n現在募資期間，買一整杯再送五件配件，有興趣的朋友可以參考看看！\n\nM觀點 X WOKY👉 https://woky.tw/F10Fx\n\n---\n\nM觀點感謝祭: https://www.accupass.com/event/2610150835045690606000\n\n---\n\nEP359. 少年 AI 股神投資信、亞馬遜加大 AI 戰力、股神巴菲特 RIP | M觀點\n\n---\n\n(00:40) EP359 預告\n\n(05:13) 業配時間：WOKY 渾圓杯 3.0 純鈦款\n\n(19:06) 第一個話題：少年 AI 股神投資信\n\n(55:32) 第二個話題：亞馬遜加大 AI 戰力\n\n(01:08:58) 第三個話題：股神巴菲特 RIP\n\n---\n\nM觀點資訊\n\n---\n\n科技巨頭解碼: https://bit.ly/2XupBZa\n\nM觀點 Telegram - https://t.me/miulaviewpoint\n\nM觀點 IG - https://www.instagram.com/miulaviewpoint/\n\nM觀點Podcast - https://bit.ly/34fV7so\n\nM報: https://bit.ly/345gBbA\n\nM觀點YouTube頻道訂閱 https://bit.ly/2nxHnp9\n\nM觀點粉絲團 https://www.facebook.com/miulaperspective/\n\n任何合作邀約請洽 miula@outlook.com\n\n--\n\nHosting provided by SoundOn"
+    },
+    {
      "title": "EP358. SPCX 算力降價傳言、谷歌最近很厲害、巨頭要收 Agent 過路費 | M觀點",
      "url": "https://player.soundon.fm/p/b8f5a471-f4f7-4763-9678-65887beda63a/episodes/dcb9f173-b156-4103-af5c-5e176b5bf7af",
      "published": "2026-11-30T06:40:47.000Z",
@@ -215,16 +366,7 @@
   {
    "source": "財經M平方 After Meeting",
    "feed": "https://feeds.soundon.fm/podcasts/d2aab16c-3a70-4023-b52b-e50f07852ecd.xml",
-   "items": [
-    {
-     "title": "After Meeting EP. 223｜美國經濟太強，升息已是 2027 基本情境？",
-     "url": "https://player.soundon.fm/p/d2aab16c-3a70-4023-b52b-e50f07852ecd/episodes/93ad5073-a465-4814-9016-dc62e61b1cde",
-     "published": "2026-11-28T23:00:00.000Z",
-     "minutes": 48,
-     "chapters": [],
-     "description": "本週全球股市受黃仁勳宣布回歸的消息帶動，迎來顯著反彈，卻在川普宣布 301 關稅後再度回落。儘管美國 Q3 GDP 大幅上修、勞動市場維持穩健，核心通膨月增率卻未見降溫。強勁的經濟表現與頑固的通膨，使市場對聯準會的升息預期再起，房市及高度仰賴外部融資的 AI 供應鏈也持續面臨估值壓力。\n\n本集邀請研究員 Ralice，深入解析近期美國經濟與聯準會升息路徑的關鍵議題：從黃仁勳黑天鵝事件後的「總經三循環」重新檢視、就業與通膨拉鋸下的聯準會升息壓力，到原油高基期效應下的通膨降溫契機，最後進一步解析創辦人 Rachel 提出的三大落底訊號觀察重點。\n\n📌 黑天鵝後的「總經三循環」最新狀況檢視\n\n📌 美國經濟強勁 vs. 通膨頑固，聯準會升息下的分化\n\n📌 原油高基期、美元流動性趨緊與 2027 利率終點展望\n\n📌 用戶 QA 回覆：如何觀察美國流動性問題、台積電目前是主動還是被動補庫存？美國擴大 AI 雲端算力出口管制的衝擊、最新 301 關稅對台灣的影響\n\n【🎥 立即觀看】市場一夕翻轉！是跌深反彈還是真正落底？研究員共學會全面解析！\n\nhttps://mmgo.me/tyhd87\n\n✍️MM獨家報告｜2026 年 12 月投資月報\n\nhttps://pse.is/73my73\n\n✍️MM獨家報告｜【展望 2027 系列四】黃仁勳回來了，AI 估值回得去嗎？2027 年供應鏈深度分析\n\nhttps://pse.is/9x2c2y\n\n---\n\n🎧 錄音時間：11/25 13:00\n\n🎙 主持人：Roger\n\n💻 來賓：研究員 Ralice\n\n--\n\nHosting provided by SoundOn"
-    }
-   ]
+   "items": []
   }
  ],
  "failed": []
