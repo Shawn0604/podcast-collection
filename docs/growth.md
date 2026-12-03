@@ -60,7 +60,9 @@
 | Threads 貼文 | `/issues/日期/?src=threads` |
 | Facebook 貼文 | `/issues/日期/?src=facebook` |
 | Telegram 貼文 | `/issues/日期/?src=telegram`（英文頻道在 `/en/` 底下） |
-| 短影音貼文（Threads、Facebook） | Threads 說明文字連到落地頁 `/v/日期/?src=threads_short`；Facebook 說明文字不放連結，影片下面粉專的留言 `/v/日期/?src=facebook_comment`（落地頁還沒上線就連 `/issues/日期/`，標記相同）。`facebook_short` 只用在 2026-11-27 當天（說明文字還有連結） |
+| 短影音貼文（Threads、Facebook） | Threads 說明文字連到落地頁 `/v/日期/?src=threads_short`；Facebook 說明文字不放連結，影片下面粉專的留言 `/v/日期/?src=facebook_comment`（落地頁還沒上線就連 `/issues/日期/`，標記相同）。`facebook_short` 只用在 2026-11-27 當天（說明文字還有連結）。2026-12-03 起中文留言改連 `/go/line?src=facebook_comment`（精華 `facebook_clip`） |
+| FB 留言「訂閱」的自動私訊（2026-12-03） | `/go/line?src=fb_dm`（Meta 商業套件的「留言以傳送訊息」，Instagram 的留言也用同一則，所以也記成 `fb_dm`） |
+| FB 粉專的「註冊」按鈕（2026-12-03） | `/go/line?src=fb_button` |
 | 短影音貼文（Telegram） | `/issues/日期/?src=telegram_short`（頻道的人多半已經訂閱，照舊連當期）；Instagram 說明文字的網址不能點，靠個人檔案連結 |
 | 英文短影音貼文 | `/en/v/日期/?src=threads_short_en`、Facebook 留言 `facebook_comment_en`；Telegram `/en/issues/日期/?src=telegram_short_en` |
 | 信件最上面「朋友轉寄給你的？免費訂閱」 | `/?ref=推薦碼&src=forward`（英文 `/en/?…`） |

@@ -80,6 +80,14 @@ assert.ok(S.videoOf(sb).endsWith('/2026-12-02-b.mp4') && S.vPath(sb) === '/v/202
 const cm = S.commentOf(Object.assign({ landing: true }, sb));
 assert.ok(cm.includes('https://fiveminute.today/go/line?src=facebook_comment&v=2026-12-02b'), cm);
 assert.ok(/不報明牌.*不收費.*不拉群組/.test(cm) && !/v\/2026/.test(cm), '中文留言有信任說明、不再連落地頁');
+// 留言「訂閱」就私訊連結（2026-12-03）：中文 FB 留言、主影片與精華的 FB 說明文字都寫；說明文字仍然沒有網址；其他平台與英文不寫
+assert.ok(cm.includes('留言「訂閱」'), cm);
+for (const fbCap of [S.captionOf(Object.assign({ landing: true, caption: '短文\n\n你怎麼看？' }, short), 'facebook'), S.clipCaption(short, { n: 1, title: 'x' }, 'facebook')]) {
+  assert.ok(fbCap.includes('留言「訂閱」') && !/https?:\/\//.test(fbCap), fbCap);
+}
+for (const p of ['instagram', 'youtube', 'threads']) assert.ok(!S.clipCaption(short, { n: 1, title: 'x' }, p).includes('留言「訂閱」'), p);
+assert.ok(!S.captionOf(Object.assign({ landing: true, caption: 'Short.' }, short, { lang: 'en' }), 'facebook').includes('訂閱'), '英文說明文字不寫');
+assert.ok(!S.commentOf(Object.assign({ landing: true }, short, { lang: 'en' })).includes('訂閱'), '英文留言不寫');
 assert.ok(S.commentOf(Object.assign({ landing: true }, short, { lang: 'en' })).includes('/en/v/2026-12-02/?src=facebook_comment_en'), '英文留言照舊連落地頁');
 // 影片結尾（v6）：新的一句通過、舊的一句（12/3 以前的稿子）也通過、其他不通過
 const lastIs = line => { const s2 = JSON.parse(JSON.stringify(short)); const q = s2.scenes[s2.scenes.length - 1]; q.lines[q.lines.length - 1] = line; put('2026-12-02', s2); return CS.check(path.join(tmpI, '2026-12-02'), { noRepeat: true }).errors.filter(e => /最後一句固定/.test(e)).length; };

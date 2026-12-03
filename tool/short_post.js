@@ -67,7 +67,7 @@ function clipCaption(short, clip, platform, n) {
   // 傍晚那支的精華 5、6 隔天一大早（3、4 點）才發（2026-12-03）：那時要說「昨天傍晚」
   const day = short.date < new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) ? '昨天' : '今天';
   const where = platform === 'facebook' ? '完整解說在粉專' + day + (isB(short) ? '傍晚' : '早上') + '的影片' : '完整解說與免費訂閱：' + SITE;
-  return [clip.title, day + '的主題：' + short.title, where, tags, DISCLAIMER.zh + '\n' + clipHead(short, n || clip.n)].join('\n\n');
+  return [clip.title, day + '的主題：' + short.title, where, platform === 'facebook' ? ASK_DM : '', tags, DISCLAIMER.zh + '\n' + clipHead(short, n || clip.n)].filter(Boolean).join('\n\n');
 }
 const linkOf = (short, src) => SITE + (isEn(short) ? '/en' : '') + '/issues/' + short.date + '/?src=' + src + (isEn(short) ? '_en' : '');
 // 短影音落地頁 /v/日期/（英文 /en/v/日期/，tool/short_pages.js 在部署網站時做）：影片的重點＋訂閱框，看完影片的人一點就能訂閱。
@@ -81,6 +81,9 @@ const videoOf = short => BASE + '/' + short.date + sufOf(short) + '.mp4';
 // - 刊頭「早上五分鐘｜短影音｜M/D（週）」放最後一行，判斷貼過沒用「包含」刊頭（舊貼文刊頭在第一行，一樣認得）
 // 稿子沒有 caption（舊稿子）就用下面 legacyCaption 的舊格式
 const DISCLAIMER = { zh: '資訊整理，不構成投資建議', en: 'For information only, not investment advice.' };
+// 留言「訂閱」就私訊連結（2026-12-03，使用者在 Meta 商業套件設好「留言以傳送訊息」：關鍵字 訂閱／我要訂閱，私訊 /go/line?src=fb_dm）
+// 長輩看完影片習慣留言、不習慣點留言裡的連結，所以 FB 的說明文字與訂閱留言都寫這一句；說明文字仍然不放連結（第 44 條）
+const ASK_DM = '想每天早上免費收到這樣的整理，在下面留言「訂閱」，Messenger 會收到訂閱連結';
 const THREADS_MAX = 500;
 function captionOf(short, platform) {
   if (!short.caption) return legacyCaption(short, platform);
@@ -90,7 +93,8 @@ function captionOf(short, platform) {
   const tail = DISCLAIMER[en ? 'en' : 'zh'] + '\n' + headOf(short);
   let body = String(short.caption).trim();
   const extra = platform === 'threads' ? (en ? 'Get one story like this free every morning: ' : '免費訂閱，每天早上陪你看懂一件事：') + go
-    : platform === 'instagram' || platform === 'youtube' ? (en ? 'Free daily brief: ' + SITE + '/en' : '完整內容與免費訂閱：' + SITE) : '';
+    : platform === 'instagram' || platform === 'youtube' ? (en ? 'Free daily brief: ' + SITE + '/en' : '完整內容與免費訂閱：' + SITE)
+    : platform === 'facebook' && !en ? ASK_DM : '';
   const build = withTags => [short.title, body, extra, withTags ? tags : '', tail].filter(Boolean).join('\n\n');
   if (platform !== 'threads' || build(true).length <= THREADS_MAX) return build(true);
   if (build(false).length <= THREADS_MAX) return build(false);
@@ -121,6 +125,7 @@ function commentOf(short, src) {
   src = src || 'facebook_comment';
   if (isEn(short)) return 'Want one story like this every morning? It\'s free: ' + (short.landing === false ? linkOf(short, src) : landingOf(short, src));
   return '想每天早上收到這樣的整理？點這個連結加 LINE 好友，就完成免費訂閱：' + goLineOf(short, src)
+    + '\n\n連結點不開的話，在這裡留言「訂閱」，Messenger 會收到同一個連結'
     + '\n\n只有財經新聞整理：不報明牌、不收費、不拉群組，也不會私訊叫你投資或匯款';
 }
 // 落地頁上線了沒：short.json 推上來就會部署網站（site.yml），通常比影片先好；最多等 tries 次、每次隔 30 秒，還是沒有就回 false，貼文改連當期網頁
