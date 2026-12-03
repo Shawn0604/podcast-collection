@@ -1,0 +1,216 @@
+{
+ "date": "2026-12-03",
+ "lang": "en",
+ "style": "v4",
+ "topic": "One record quarter, *one 11% drop*",
+ "title": "Salesforce beat on sales, but its forecast missed and shares fell 11% after hours",
+ "caption": "Salesforce's sales rose 13% last quarter to $11.63 billion, beating Wall Street's estimate. Shares still fell about 11% after hours Wednesday (Reuters, Dec 2).\n\nThe problem was the next quarter. Salesforce expects up to $12.29 billion, while analysts wanted $12.34 billion (Reuters, Dec 2).\n\nThe same night, data company Snowflake rose about 8% as its product sales jumped 45% (TECHi, Dec 2). Investors seem to be picking AI winners one by one.\n\nWill AI turn things around for Salesforce next year, yes or no?",
+ "tags": [
+  "Salesforce",
+  "AI",
+  "Stocks"
+ ],
+ "derived": [
+  {
+   "value": "13%",
+   "how": "Reuters Dec 2: Q3 revenue rose 13% to $11.63 billion"
+  },
+  {
+   "value": "$11.63 billion",
+   "how": "Reuters Dec 2: Q3 revenue"
+  },
+  {
+   "value": "11.63",
+   "how": "Reuters Dec 2: Q3 revenue in billions"
+  },
+  {
+   "value": "11.6",
+   "how": "$11.63 billion rounded, spoken form"
+  },
+  {
+   "value": "$11.45 billion",
+   "how": "Reuters Dec 2: analysts' Q3 revenue estimate (LSEG)"
+  },
+  {
+   "value": "$12.29 billion",
+   "how": "Reuters Dec 2: top of Q4 revenue forecast ($12.14B to $12.29B)"
+  },
+  {
+   "value": "$12.29B",
+   "how": "Same as $12.29 billion"
+  },
+  {
+   "value": "12.29",
+   "how": "Same as $12.29 billion"
+  },
+  {
+   "value": "$12.34 billion",
+   "how": "Reuters Dec 2: analysts' Q4 revenue estimate (LSEG)"
+  },
+  {
+   "value": "$12.34B",
+   "how": "Same as $12.34 billion"
+  },
+  {
+   "value": "12.34",
+   "how": "Same as $12.34 billion"
+  },
+  {
+   "value": "11%",
+   "how": "Reuters Dec 2: shares fell about 11% in extended trading"
+  },
+  {
+   "value": "8%",
+   "how": "TECHi Dec 2: Snowflake up 8.5% after hours, rounded"
+  },
+  {
+   "value": "45%",
+   "how": "TECHi Dec 2: Snowflake product revenue up 45.2%"
+  },
+  {
+   "value": "11.45",
+   "how": "Bar length for $11.45 billion"
+  },
+  {
+   "value": "3",
+   "how": "Q3 (third quarter)"
+  },
+  {
+   "value": "2",
+   "how": "Date Dec 2"
+  }
+ ],
+ "scenes": [
+  {
+   "type": "hook",
+   "kicker": "WED DEC 2 · SALESFORCE",
+   "title": "A strong quarter,\nthen *an 11% drop*",
+   "chips": [
+    {
+     "label": "AFTER HOURS",
+     "text": "-11%",
+     "sub": "Wednesday",
+     "tone": "down",
+     "at": 1
+    }
+   ],
+   "lines": [
+    "Salesforce just reported a strong quarter.",
+    "Then its stock fell about 11% after hours on Wednesday."
+   ],
+   "source": "Source: Reuters (Dec 2)"
+  },
+  {
+   "type": "bignumber",
+   "kicker": "LAST QUARTER · SALES",
+   "title": "The quarter was fine",
+   "teaser": "How did\nsales do?",
+   "value": "11.63",
+   "unit": "B",
+   "note": "US dollars, up 13%",
+   "bars": [
+    {
+     "label": "Salesforce",
+     "value": 11.63,
+     "text": "$11.63B",
+     "hl": true
+    },
+    {
+     "label": "Wall Street guess",
+     "value": 11.45,
+     "text": "$11.45B"
+    }
+   ],
+   "at": 1,
+   "lines": [
+    "Sales rose 13% to about 11.6 billion dollars.",
+    "That beat what Wall Street expected."
+   ],
+   "source": "Source: Reuters, LSEG estimates (Dec 2)"
+  },
+  {
+   "type": "cards",
+   "kicker": "NEXT QUARTER · FORECAST",
+   "title": "The outlook fell short",
+   "cards": [
+    {
+     "tag": "SALESFORCE · BEST CASE",
+     "title": "Up to $12.29B",
+     "sub": "Its own forecast for next quarter",
+     "at": 1
+    },
+    {
+     "tag": "WALL STREET · EXPECTED",
+     "title": "$12.34B",
+     "sub": "The average analyst estimate",
+     "at": 2
+    }
+   ],
+   "lines": [
+    "The trouble was the next quarter.",
+    "Even Salesforce's best case came in below",
+    "what analysts were hoping for."
+   ],
+   "source": "Source: Reuters, LSEG estimates (Dec 2)"
+  },
+  {
+   "type": "flow",
+   "kicker": "SAME NIGHT · AI SOFTWARE",
+   "center": {
+    "title": "Investors",
+    "sub": "Picking AI winners"
+   },
+   "from": {
+    "title": "Salesforce",
+    "sub": "Soft forecast",
+    "label": "Down 11%",
+    "tone": "down",
+    "at": 1
+   },
+   "to": {
+    "title": "Snowflake",
+    "sub": "Sales up 45%",
+    "label": "Up 8%",
+    "tone": "up",
+    "at": 2
+   },
+   "lines": [
+    "The same night, money went somewhere else.",
+    "Data company Snowflake rose about 8%.",
+    "Its product sales jumped 45%."
+   ],
+   "source": "Source: TECHi (Dec 2)"
+  },
+  {
+   "type": "say",
+   "kicker": "OUR VIEW",
+   "at": 1,
+   "points": [
+    {
+     "label": "BEAT",
+     "text": "Last quarter"
+    },
+    {
+     "label": "MISS",
+     "text": "Next quarter"
+    }
+   ],
+   "title": "AI has to show\nup in sales",
+   "sub": "Big tech funds may feel it too",
+   "lines": [
+    "If you ask me, investors want AI to show up in revenue, not just in speeches.",
+    "If you own a big tech fund, you'll feel this too."
+   ],
+   "source": "\"AI has to show up in sales\" is our view, not investment advice"
+  },
+  {
+   "type": "question",
+   "kicker": "YOUR CALL",
+   "question": "Will AI rescue\n*Salesforce*?",
+   "lines": [
+    "Will AI turn things around for Salesforce next year, yes or no?",
+    "The free signup link is below. See you tomorrow."
+   ]
+  }
+ ]
+}
