@@ -223,10 +223,9 @@ console.log('all wave tests passed');
   nyHour = 11; nyDay = '2000-01-01'; api.waveTick();
   assert.strictEqual(shortCalls().length, 0, 'no English short when New York is still on the previous day');
   nyDay = null;
+  // 2026-12-04 起英文短影音停掉（SHORT_EN_ON = false）：紐約 8 點也不觸發
   nyHour = 8; api.waveTick(); api.waveTick();
-  assert.strictEqual(shortCalls().length, 1, 'English short triggered once at 8 AM New York');
-  assert.ok(/\/mail\/wave$/.test(shortCalls()[0][0]) && /^\d{4}-\d{2}-\d{2}$/.test(shortCalls()[0][1].date), 'calls /mail/wave with today');
-  assert.ok(post({ api: 'waveStatus', key: 'k' }).shortEn, 'waveStatus shows when the English short was triggered');
+  assert.strictEqual(shortCalls().length, 0, 'English short is stopped: no trigger at 8 AM New York');
   g.Utilities.formatDate = fmt; g.UrlFetchApp.fetch = fetch0;
   console.log('all English short trigger tests passed');
 }

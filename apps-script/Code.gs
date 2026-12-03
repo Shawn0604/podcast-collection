@@ -23,6 +23,7 @@ const WAVE_AT = { europe: 'Europe/London', americas: 'America/New_York' };
 const WAVE_FROM = { europe: 8, americas: 7 }; // 當地幾點開始寄（waveTick 每小時檢查，到 10 點都還沒寄就補）
 // 英文短影音的發文時段（紐約當地 8–11 點；觸發器每小時一次，通常 8 點多就發）。台北約 21:00，美國夏令時間 20:00
 const SHORT_EN_AT = { tz: 'America/New_York', from: 8, to: 11 };
+const SHORT_EN_ON = false;  // 英文短影音完全停掉（使用者 2026-12-04）：紐約 8 點不再觸發發文；要恢復改回 true（和 site/admin/rules.js 的 SHORT_EN_STOP 一起改）
 // 中文短版（2026-12-02）：台北這幾個時段各觸發一次 clips.yml。原本用 GitHub 排程，12/2 晚上 20:30 那次整個沒跑
 // 2026-12-03 起一天 2+6，分成「一大早」和「晚上」兩段發（使用者：觀眾多是長輩，「可以分為一大早跟晚上發」；
 // 同一天再改：「一大早應該要是臺灣時間 3 點開始，晚上的話就是臺灣時間下午 3 點開始」）：
@@ -1513,7 +1514,7 @@ function waveTick() {
   const hs = Number(Utilities.formatDate(new Date(), SHORT_EN_AT.tz, 'H'));
   const sameDay = Utilities.formatDate(new Date(), SHORT_EN_AT.tz, 'yyyy-MM-dd') === d;
   const ks = SHORT_EN_KEY + d;
-  if (sameDay && hs >= SHORT_EN_AT.from && hs <= SHORT_EN_AT.to && !P.getProperty(ks)) {
+  if (SHORT_EN_ON && sameDay && hs >= SHORT_EN_AT.from && hs <= SHORT_EN_AT.to && !P.getProperty(ks)) {
     const res = UrlFetchApp.fetch(PUBLIC_URL + '/mail/wave', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, wave: 'short-en', date: d }), muteHttpExceptions: true });
     if (res.getResponseCode() === 200) P.setProperty(ks, new Date().toISOString());
     else console.error('觸發英文短影音失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));

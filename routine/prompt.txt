@@ -12,12 +12,12 @@ DATE＝今天台北時間 YYYY-MM-DD（TZ=Asia/Taipei date +%F），MM/DD＝月�
 == 先看現在台北幾點（TZ=Asia/Taipei date +%H）：這個 routine 每天跑三次（使用者 2026-11-25）==
 - 12 點以前（早上那次，台北 08:00 起）：照下面全部做：中文版（第 0–6 節）→ 英文亞洲版（第 6.5 節，en-asia）→ 中文短影音（6.6）。
 - 12:00–16:59（台北 15:00 那次）：英文歐洲版（第 6.5 節，en-europe）→ 傍晚那支中文短影音（6.6b，2026-12-03 起）。先做第 0 節的 git pull，再直接跳到第 6.5 節；不要動中文版、不要改早上那支短影音。
-- 17 點以後（台北 18:00 那次）：只做英文美洲版（第 6.5 節，en-americas），推完再做英文短影音（6.7，從美洲版挑故事）。同上，先做第 0 節的 git pull。
+- 17 點以後（台北 18:00 那次）：只做英文美洲版（第 6.5 節，en-americas）。英文短影音（6.7）2026-12-04 起停做，美洲版推完就結束。同上，先做第 0 節的 git pull。
 - 下午那兩次如果發現今天的中文版（issues/DATE/sections.json）沒有推上去：不要補寫中文版（已經過了寄送時間），照常只做英文那一版。
 - 已經推過的絕對不要重做（推上 main 就會寄出，重做會讓讀者收到兩封）：
   · 早上那次：issues/DATE/sections.json 已存在＝中文版今天已推過，不要再寫中文版，跳到英文亞洲版；issues/DATE/en-asia/sections.json 也存在，就跳到中文短影音；issues/DATE/short.json 也存在，直接結束。
   · 15:00 那次：issues/DATE/en-europe/sections.json 已存在，就跳到 6.6b；issues/DATE/b/short.json 也存在，直接結束。
-  · 18:00 那次：issues/DATE/en-americas/sections.json 已存在，就跳到英文短影音；issues/DATE/en/short.json 也存在，直接結束。
+  · 18:00 那次：issues/DATE/en-americas/sections.json 已存在，直接結束。
   （同一天有好幾個排程、或手動重跑時，靠這條避免重複。）
 
 == 先看今天星期幾（TZ=Asia/Taipei date +%u：1＝週一 … 7＝週日）==
@@ -221,7 +221,7 @@ git add issues/DATE state && git commit -m "digest DATE" && git push origin main
   · 亞洲版 en-asia：早上那次，中文版推完之後做，09:20 前推完。讀者在亞洲的早上收（推上就寄）。
   · 歐洲版 en-europe：15:00 那次，15:50 前推完。讀者在倫敦早上 8 點收。
   · 美洲版 en-americas：18:00 那次，19:50 前推完。讀者在紐約早上 7 點收；Telegram 英文頻道貼這一版。
-  時限到了還沒通過檢查：不要推半成品，放棄這一版（15:00 那次接著做 6.6b、18:00 那次接著做 6.7，其他就結束）。寄信程式會改寄其他英文版給那一區的讀者，並通知管理者。
+  時限到了還沒通過檢查：不要推半成品，放棄這一版（15:00 那次接著做 6.6b，其他就結束）。寄信程式會改寄其他英文版給那一區的讀者，並通知管理者。
 
 -- 各版寫什麼 --
 | 版 | macro 標題 | tw 標題 | 這一版的重點 |
@@ -303,7 +303,8 @@ git add issues/DATE/short.json && git commit -m "short DATE" && git push origin 
 - 檔案多寫 "slot": "b"（其他欄位和 6.6 一樣："style": "v6"、"lang": "zh"）。推送前跑 node tool/check_short.js issues/DATE/b，印出「通過檢查」才能推；不通過就照訊息修正，三次還不通過就不推、直接結束。
 git add issues/DATE/b/short.json && git commit -m "short DATE b" && git push origin main。失敗就 git pull --rebase 後重試。推上去之後不要再改（17 點起發文用的就是這一版）。
 
-== 6.7 英文短影音（18:00 那次做：英文美洲版推完或放棄之後，20:30 前推完）==
+== 6.7 英文短影音：2026-12-04 起停做 ==
+使用者 2026-12-04：「英文影片現階段我認為可以完全不做了」。不要寫 issues/DATE/en/short.json，下面這段只留作以後恢復時參考（恢復要使用者說）。
 使用者 2026-11-25：英文短影音改從英文美洲版挑故事，和英文讀者當天看到的內容一致。寫 issues/DATE/en/short.json。影片由 short.yml 用開源語音 Kokoro 產生（不花 Gemini 額度），紐約早上 8 點（台北約 21:00）自動貼到同一組 Threads、Facebook、Instagram 和 Telegram 英文頻道。這一步失敗不影響任何東西：不通過就不推，直接結束。
 先讀 docs/shorts.md 的「英文版」一節和 routine/short-example-en.json（已核可的英文範例，照它的語氣與結構寫）。也照 6.6 讀 routine/playbook-shorts.md（只看適用英文版的規則）。
 - 選題：從今天的英文美洲版（issues/DATE/en-americas/）三件事裡挑一件，選法（有具名的公司或人、能串成一個故事、有矛盾或意外、有數字；不挑單純的指數漲跌）；美洲版今天沒推成，就從亞洲版或歐洲版挑。**不能和今天的兩支中文短影音（早上那支、傍晚那支 b/）同一件事**，也不要重講前兩天的英文短影音（使用者 2026-11-27：同一個粉專同一件事的第二支影片 Facebook 幾乎不推送；check_short 會擋和中文版共用開場數字或 3 個以上數字的稿子，被擋就從美洲版另挑一件）。版型與場次照 docs/shorts.md，寫成自然的英文口語，像跟朋友講話。

@@ -1417,7 +1417,7 @@ const SLOTS = {
   clip4: { name: '精華 4', kind: 'clip', at: d => tzAt(d, 18, 0, TPE), hrs: 3, from: CLIPS_FROM, keys: () => CLIPS, sub: '傍晚那支的精華' },
   mailAmericas: { name: '每日報', kind: 'mail', mode: 'live-americas', wave: 'americas', at: d => tzAt(d, 7, 0, NYC), hrs: 3, sub: '寄給美洲讀者' },
   tgEn: { name: '英文圖文', kind: 'post', at: d => tzAt(d, 7, 0, NYC), hrs: 3, from: EN_REGIONAL_FROM, keys: () => SOCIAL.filter(p => p[0] === 'telegram-en'), sub: 'Telegram 英文頻道' },
-  shortEn: { name: '英文影片', kind: 'video', at: d => tzAt(d, 8, 0, NYC), hrs: 4, from: '2026-11-23', keys: d => withYT(SHORT_EN, 'youtube-shorts-en', d).filter(p => !enPaused(p[0], d)), sub: '英文短影音' },
+  shortEn: { name: '英文影片', kind: 'video', at: d => tzAt(d, 8, 0, NYC), hrs: 4, from: '2026-11-23', ok: d => !enStopped(d), keys: d => withYT(SHORT_EN, 'youtube-shorts-en', d).filter(p => !enPaused(p[0], d)), sub: '英文短影音' },
 };
 const SLOT_ORDER = Object.keys(SLOTS);
 // 社群紀錄：新的 overview 有 events（每次發文一筆）；舊的只有每期每平台一格（time 是台北 MM/dd HH:mm），先用它頂著
@@ -2309,9 +2309,8 @@ function renderHow() {
     [[15, 0], '', 'out', '精華 2、3', '早上那支的精華，15 點、16 點各一支'],
     [[8, 0, LDN], '倫敦 08:00', 'out', '寄給歐洲讀者', '中文、英文歐洲版'],
     [[17, 0], '', 'out', '傍晚影片', 'Threads、Facebook、IG Reels、YouTube（不發 Telegram，訂閱的人一天只收一支）'],
-    [[18, 0], '', 'ai', 'Claude 寫英文美洲版＋英文短影音', '19:50 前推上；傍晚影片發出後約 45 分鐘發精華 4'],
+    [[18, 0], '', 'ai', 'Claude 寫英文美洲版', '19:50 前推上；傍晚影片發出後約 45 分鐘發精華 4（英文短影音 12/4 起停做）'],
     [[7, 0, NYC], '紐約 07:00', 'out', '寄給美洲讀者', '中文、英文美洲版；Telegram 英文頻道貼美洲版'],
-    [[8, 0, NYC], '紐約 08:00', 'out', '英文短影音', 'Telegram 英文、YouTube（Facebook、IG、Threads 暫停到 12/15）'],
     [[23, 30], '', 'data', '曝光數字＋學習快照', '抓各平台觀看與追蹤人數；記下每則貼文發出後第幾小時是多少'],
   ].map(([[h, m, tz], sub, c, t, d]) => { const ms = tzAt(D0, h, m, tz || TPE), au = zDay(ms, AUZ);
     return '<li><span class="hw-t">' + (au > noonAU ? '隔天 ' : au < noonAU ? '前一天 ' : '') + auHM(ms) + '<small>台北 ' + zHM(ms, TPE) + '</small>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="hw-d ' + c + '"></span><span class="hw-x"><b>' + t + '</b><span>' + d + '</span></span></li>'; }).join('')
