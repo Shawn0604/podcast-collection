@@ -1,0 +1,88 @@
+{
+ "date": "2026-12-03",
+ "items": [
+  {
+   "section": "macro",
+   "url": "https://en.sedaily.com/world/2026/12/02/us-treasury-yields-climb-across-the-board-10-year-tops-5",
+   "verified": "webfetch",
+   "type": "新聞",
+   "source": "Seoul Economic Daily",
+   "title": "U.S. Treasury Yields Climb Across the Board; 10-Year Tops 5% Again",
+   "length": "約 3 分鐘閱讀",
+   "event": "Fed 12 月升息預期",
+   "published": "2026-12-02",
+   "tier": "原始報導",
+   "confirm": "https://thecudaily.com/10-year-treasury-climbs-above-5-fuels-expectations-of-fed-rate-increase-next-week/",
+   "why": "利率破 5% 加上下週幾乎確定升息，直接影響房貸、美元和股市"
+  },
+  {
+   "section": "macro",
+   "url": "https://live.euronext.com/en/financial-news/oil-extends-rally-mounting-attacks-gulf-shipping-raise-supply-concerns",
+   "verified": "webfetch",
+   "type": "新聞",
+   "source": "路透",
+   "title": "Oil extends rally as mounting attacks on Gulf shipping raise supply concerns",
+   "length": "約 3 分鐘閱讀",
+   "event": "荷莫茲油輪觸雷",
+   "published": "2026-12-02",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "中東航道風險升高推高油價，會影響物價和各國升息節奏"
+  },
+  {
+   "section": "macro",
+   "url": "https://ca.finance.yahoo.com/news/analysis-greg-abel-own-berkshire-213228485.html",
+   "verified": "webfetch",
+   "type": "新聞",
+   "source": "路透",
+   "title": "Analysis-Greg Abel on his own at Berkshire following Warren Buffett's death",
+   "length": "約 5 分鐘閱讀",
+   "event": "巴菲特過世",
+   "published": "2026-12-02",
+   "tier": "原始報導",
+   "confirm": "https://www.ketv.com/article/omaha-warren-buffett-berkshire-hathaway-dies/70350460",
+   "why": "全球最知名投資人過世，讀者會想知道波克夏接下來會不會變"
+  },
+  {
+   "section": "ai",
+   "url": "https://www.fox5ny.com/news/nvidia-ceo-jensen-huangs-marathon-house-interview-leaves-lawmakers-unconvinced",
+   "verified": "webfetch",
+   "type": "新聞",
+   "source": "美聯社（FOX 5 紐約）",
+   "title": "Nvidia CEO Jensen Huang's marathon House interview leaves lawmakers unconvinced",
+   "length": "約 4 分鐘閱讀",
+   "event": "黃仁勳國會受訪",
+   "published": "2026-12-01",
+   "tier": "原始報導",
+   "confirm": "https://www.asiaone.com/world/us-lawmakers-say-nvidias-huang-was-evasive-after-denying-sharing-secrets",
+   "why": "議員對黃仁勳的評價會影響晶片出口管制，牽動輝達和台積電"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "參院銀行委員會行事曆",
+   "title": "黃仁勳到美國參院銀行委員會公開聽證：看議員會不會推動更嚴的晶",
+   "url": "https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BLS 行事曆",
+   "title": "美國 11 月就業報告：新增工作高於預期，升息壓力更大；明顯",
+   "url": "https://www.bls.gov/schedule/news_release/empSit.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed 行事曆",
+   "title": "Fed 公布 12/8–9 開會結果：市場認為幾乎一定升息，",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
