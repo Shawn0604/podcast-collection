@@ -431,6 +431,9 @@
   .rs-item { border-top:1px solid var(--hair); padding:12px 0; font-size:14px; } .rs-item:first-of-type { border-top:0; } .rs-item p { margin:6px 0 0; line-height:1.6; }
   .rs-ih { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; flex-wrap:wrap; } .rs-ih b { font-size:15px; }
   .rs-badges { display:flex; gap:6px; flex-wrap:wrap; } .rs-metric b { font-variant-numeric:tabular-nums; }
+  .rs-bl { list-style:none; margin:4px 0 0; padding:0; } .rs-bl li { display:grid; grid-template-columns:26px minmax(0,1fr) auto; gap:4px 10px; align-items:baseline; padding:9px 0; border-top:1px solid var(--hair); font-size:14px; }
+  .rs-bl li:first-child { border-top:0; } .rs-bl .n { color:var(--muted); font-variant-numeric:tabular-nums; } .rs-bl .sc { font-weight:700; font-variant-numeric:tabular-nums; text-align:right; }
+  .rs-bl small { grid-column:2 / 4; color:var(--muted); font-size:12px; } .rs-bl li.on b { color:var(--s1); }
   .rs-board { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; }
   @media (max-width:720px) { .rs-board { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
   .rs-sc { background:var(--soft); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:2px; min-width:0; }
@@ -1501,7 +1504,16 @@ async function renderResearch(useCached) {
     + more('怎麼做', (it.action && it.action !== it.task ? '<p>' + esc(it.action) + '</p>' : '') + detail(it) + (it.why_more ? '<p class="note">' + esc(it.why_more) + '</p>' : '') + (it.metric_note ? '<p class="note">數字：' + esc(it.metric_note) + '</p>' : ''))
     + (extra || '') + '</div>';
   const daysIn = d => Math.max(1, Math.floor((Date.parse(T + 'T12:00:00Z') - Date.parse(d + 'T12:00:00Z')) / 864e5) + 1);
-  const decide = plan.filter(x => x.status === 'proposed' && x.type !== 'content');
+  // ---- 成長清單（2026-12-03，使用者：把專案當公司在做、自己列清單不斷迭代）：還沒結束的全部照分數排；分數算法同 tool/auto_experiment.js ----
+  const iceScore = x => Array.isArray(x.ice) && x.ice.length === 3 ? Math.round(x.ice.reduce((m, v) => m * (Number(v) || 0), 1) / 10) / 10 : ({ 高: 5, 中: 3, 低: 1 }[x.impact] || 0);
+  const owner = x => x.type === 'content' ? '自動（寫稿）' : x.type === 'manual' ? '你做' : x.auto ? 'Claude 自己做' : 'Claude 做、你合併';
+  const blState = x => x.status === 'measuring' ? '看效果到 ' + md(x.check_on).replace(/（.）/, '') : x.status === 'running' ? '進行中'
+    : x.after && plan.some(y => y.id === x.after && ['proposed', 'running', 'measuring'].includes(y.status)) ? '等前一項結束' : x.type === 'manual' || (x.type === 'build' && !x.auto) ? '等你決定' : '排隊';
+  const open = plan.filter(x => ['proposed', 'running', 'measuring'].includes(x.status)).sort((a, b) => iceScore(b) - iceScore(a));
+  const backlogCard = open.length ? '<div class="card"><h2>成長清單　<span class="note">' + open.length + ' 項・照分數排（追蹤影響 × 把握 × 容易），每週一重新打分數、補新點子</span></h2><ol class="rs-bl">'
+    + open.map((x, i) => '<li class="' + (x.status === 'proposed' ? '' : 'on') + '"><span class="n">' + (i + 1) + '</span><b>' + esc(x.title) + '</b><span class="sc">' + iceScore(x).toFixed(1) + '</span><small>' + (x.status === 'proposed' ? esc(owner(x)) + '・' : '') + esc(blState(x)) + (x.stage && STAGE[x.stage] ? '・' + STAGE[x.stage] : '') + '</small></li>').join('')
+    + '</ol><p class="note">分數 10 分滿；寫稿和標了「Claude 自己做」的不用等你，一次一項自動開始，隨時可以在下面停掉</p></div>' : '';
+  const decide = plan.filter(x => x.status === 'proposed' && x.type !== 'content' && !x.auto);
   const queued = plan.filter(x => x.status === 'proposed' && x.type === 'content');
   const trying = plan.filter(x => x.status === 'running' || x.status === 'measuring');
   const decideCard = decide.length ? '<div class="card hl"><h2>等你決定　<span class="note">' + decide.length + ' 項・網站和你要做的才需要你按</span></h2>'
@@ -1573,7 +1585,7 @@ async function renderResearch(useCached) {
         + ((im.benchmarks || []).concat(im.candidates || []).length ? '<ul class="rs-learned">' + (im.benchmarks || []).map(b => '<li><span class="rs-li">★</span><span><b>' + esc(b.name) + '</b>　<span class="note">' + esc(b.why || '') + '</span></span></li>').join('')
             + (im.candidates || []).map(b => '<li><span class="rs-li">☆</span><span><b>' + esc(b.name) + '</b>　<span class="note">' + esc(b.why || '') + '</span></span></li>').join('') + '</ul><p class="note">★ 連續上榜的固定對象・☆ 候選</p>' : '')) : '')
     + '</div>';
-  main.innerHTML = head + autoCard + imCard + board + funnel + decideCard + tryCard + learnCard + refCard;
+  main.innerHTML = head + autoCard + imCard + board + funnel + backlogCard + decideCard + tryCard + learnCard + refCard;
   wireTips(main);
   main.querySelectorAll('[data-plan]').forEach(b => b.onclick = async () => {
     const a = b.dataset.a, it = plan.find(x => x.id === b.dataset.plan) || {};

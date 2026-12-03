@@ -87,6 +87,14 @@ for (const fbCap of [S.captionOf(Object.assign({ landing: true, caption: '短文
 }
 for (const p of ['instagram', 'youtube', 'threads']) assert.ok(!S.clipCaption(short, { n: 1, title: 'x' }, p).includes('留言「訂閱」'), p);
 assert.ok(!S.captionOf(Object.assign({ landing: true, caption: 'Short.' }, short, { lang: 'en' }), 'facebook').includes('訂閱'), '英文說明文字不寫');
+// 追蹤提示（2026-12-03 成長清單 G-2026-12-03-1）：中文 Facebook、Instagram 的主影片與精華說明文字都有「按「追蹤」」；YouTube、Threads、英文沒有
+for (const p of ['facebook', 'instagram']) {
+  assert.ok(S.clipCaption(short, { n: 1, title: 'x' }, p).includes('按「追蹤」'), p + ' 精華');
+  assert.ok(S.captionOf(Object.assign({ landing: true, caption: '短文' }, short), p).includes('按「追蹤」'), p + ' 主影片');
+}
+for (const p of ['youtube', 'threads']) assert.ok(!S.clipCaption(short, { n: 1, title: 'x' }, p).includes('追蹤') && !S.captionOf(Object.assign({ landing: true, caption: '短文' }, short), p).includes('追蹤'), p);
+assert.ok(!S.captionOf(Object.assign({ landing: true, caption: 'Short.' }, short, { lang: 'en' }), 'instagram').includes('追蹤'), '英文不寫追蹤');
+assert.ok(!/。$/.test(S.FOLLOW || '按「追蹤」，每天陪你看懂一件事'));
 assert.ok(!S.commentOf(Object.assign({ landing: true }, short, { lang: 'en' })).includes('訂閱'), '英文留言不寫');
 assert.ok(S.commentOf(Object.assign({ landing: true }, short, { lang: 'en' })).includes('/en/v/2026-12-02/?src=facebook_comment_en'), '英文留言照舊連落地頁');
 // 影片結尾（v6）：新的一句通過、舊的一句（12/3 以前的稿子）也通過、其他不通過

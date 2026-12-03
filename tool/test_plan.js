@@ -80,6 +80,14 @@ assert.ok(a.started && a.id === 'G-2026-11-30-8' && /自動開始寫稿實驗「
 a = A.run(now);
 assert.ok(!a.started && /R6 還在試，一次只試一個/.test(a.msg), a.msg);
 assert.strictEqual(A.pick([{ type: 'build', status: 'proposed' }, { id: 'x', type: 'content', status: 'measuring' }]), null);
+// 成長清單（2026-12-03）：分數高的先；after 那一項還沒結束就先不開始；沒打分數的照效果
+assert.strictEqual(A.score({ ice: [8, 6, 9] }), 4.3);
+assert.strictEqual(A.score({ impact: '高' }), 5);
+const q = [{ id: 'a', type: 'content', status: 'proposed', ice: [3, 3, 3] }, { id: 'b', type: 'content', status: 'proposed', ice: [9, 9, 9], after: 'c' },
+  { id: 'c', type: 'build', status: 'measuring' }, { id: 'd', type: 'content', status: 'proposed', ice: [6, 6, 6] }];
+assert.deepStrictEqual(A.queue(q).map(x => x.id), ['d', 'a']);
+q[2].status = 'done';
+assert.deepStrictEqual(A.queue(q).map(x => x.id), ['b', 'd', 'a']);
 
 // 程式：叫 Claude（fire），狀態執行中；做完 → 看效果
 r = P.act('G-2026-11-30-3', 'start', now);
