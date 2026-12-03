@@ -72,7 +72,7 @@ function main() {
     built_at: new Date().toISOString(),
     weekly: latestWeekly(),
     research: shorts ? { fetched_at: shorts.fetched_at, top: (shorts.top || []).filter(t => !news.has(t.handle)).slice(0, 10).map(t => ({ channel: t.channel, title: t.title, views: t.views, ratio: t.ratio, url: t.url, lang: t.lang })) } : null,
-    learning: table ? { built_at: table.built_at, coverage: table.coverage, image_posts_median_24h: table.image_posts_median_24h } : null,
+    learning: table ? { built_at: table.built_at, coverage: table.coverage, image_posts_median_24h: table.image_posts_median_24h, follow_rate: table.follow_rate || null } : null,
     playbook: playbook(),
     experiments: experiments(),
     proposals: ((readJson('data/learning/proposals.json') || {}).proposals || []).filter(p => p.status === 'pending'),  // 等使用者按同意／不要的

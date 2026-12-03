@@ -14,7 +14,7 @@
 | 5 | 市場數字表由 `tool/markets_table.js` 產生：有 ▲▼ 箭頭、漲跌幅、紅漲綠跌說明。routine 連不到 Yahoo，先放 FRED 的表；推上 main 後 `markets.yml` 和寄信前會換成 Yahoo 當天的數字（使用者 2026-11-25：FRED 常晚好幾天） | check_digest ERROR |
 | 6 | Email 用 FT 風格配色（暖黑字、claret 連結、鮭魚色重點框），除了 logo 不出現綠色 | send_mail neutral() |
 | 7 | 網站與 LINE 用品牌綠（墨綠＋萊姆），LINE 跟網站一致 | 人工 |
-| 8 | LINE 的內容要等於 Email（各人勾選的版本） | 人工 |
+| 8 | LINE 的內容要等於 Email（各人勾選的版本）。例外（使用者 2026-12-03「三項都做」）：中文 LINE 卡片後面多附前一天 Facebook 最多人看的短影音和一句「長按影片就能轉傳給家人朋友」（tool/line_video.js，挑不到就只推卡片） | 人工；test_line_video |
 | 9 | 同一個動作用同一個介面（例如 LINE 訂閱與 LINE 登入） | 人工 |
 | 10 | 各通路自己管理自己：LINE 讀者不會被要求留 Email | 人工 |
 | 11 | 信件 HTML < 80KB（Gmail 約 102KB 截斷） | check_digest ERROR |

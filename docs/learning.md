@@ -69,7 +69,7 @@ reach.yml 每天台北 23:30：各平台觀看數 → 試算表（後台「曝�
 | 檔案 | 內容 |
 |---|---|
 | `data/learning/views.json` | 每則貼文的快照 `{ platform, item, date, published, type, title, url, snaps: [{ h, v }] }`；只留 60 天 |
-| `data/learning/table.json` | 每則貼文的 `views_24h`、`views_72h`、短影音 `features`、`labels`、`watch`（2026-12-02：平均看幾秒、看完 %、IG 前 3 秒滑走）；`compare` 各特徵的觀看中位數和看完 % 中位數（`median_pct`）；`coverage` 量到多少 |
+| `data/learning/table.json` | 每則貼文的 `views_24h`、`views_72h`、短影音 `features`、`labels`、`watch`（2026-12-02：平均看幾秒、看完 %、IG 前 3 秒滑走）；`fb`（2026-12-03：Facebook 看到的人 `reach`、看了影片後追蹤 `follows`、每千人追蹤 `per1k`，看到的人不到 100 不算）；`compare` 各特徵的觀看中位數、看完 % 中位數（`median_pct`）和每千人追蹤中位數（`median_per1k`）；`follow_rate` 最近 7、14 天 FB 短影音的每千人追蹤（合計除合計，key `7d|zh|all`、`main`、`clip`；**2026-12-03 起的主指標**）；`coverage` 量到多少 |
 | `data/learning/labels.json` | 週一週報替每支短影音標的特徵，key＝`日期|zh`／`日期|en` |
 | [routine/playbook-shorts.md](../routine/playbook-shorts.md) | 學到的規則、狀態、證據、改動紀錄 |
 | [routine/learning-prompt.txt](../routine/learning-prompt.txt) | 週一週報第四段的做法 |

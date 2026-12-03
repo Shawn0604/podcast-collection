@@ -17,7 +17,7 @@ routine 第 6.6 節 → issues/DATE/short.json（稿子＋每一場畫面的資�
   └→ short.yml（short.json 第一次推上來、而且是台北今天那一期）
        ├ check_short.js 再檢查一次
        ├ short_video.py：Gemini 語音（每場整段念）→ Chrome 截圖每一句的畫面 → FFmpeg 交叉淡入合成 MP4＋SRT
-       ├ 放上 Cloudflare Pages 專案 fiveminute-shorts：https://fiveminute-shorts.pages.dev/DATE.mp4（只放當天的影片，中英文各一支）
+       ├ 放上 Cloudflare Pages 專案 fiveminute-shorts：https://fiveminute-shorts.pages.dev/DATE.mp4（當天的影片＋前 6 天的中文影片、短版和縮圖 .jpg；2026-12-03 起留 7 天，給 LINE 每天附的影片用）
        └ short_post.js：Threads、Facebook、Instagram Reels、Telegram 中文頻道、YouTube Shorts（youtube.md）
 ```
 

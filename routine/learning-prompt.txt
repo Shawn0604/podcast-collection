@@ -9,6 +9,8 @@
   短影音的 features（程式算的：title_len、question、digits、quote、scenes、narration、style、hook 開場第一句）、labels（你標的）、compare（各特徵的中位數比較）、coverage（量到多少）
   2026-12-02 起每則短影音另有 watch（最新一次的 avg_s 平均看幾秒、len_s 影片長度、pct 平均看完 %、skip3 Instagram 前 3 秒滑走 %），compare 每組多了 n_pct、median_pct。
   平台先推給一小群人試看、看得久才再推，所以觀看卡在兩三百時先看 pct 和 skip3：開頭、節奏類的規則用留存判斷，選題、標題類的規則用觀看判斷
+  2026-12-03 起（使用者：核心是越多追蹤、越多訂閱）**主指標是每千位看到的人帶來幾個追蹤**：每則 Facebook 短影音的 fb（reach 看到的人、follows 看了影片後追蹤粉專的人、per1k；看到的人不到 100 不算），
+  compare 每組多了 n_per1k、median_per1k，follow_rate 是最近 7、14 天合計（key「7d|zh|all」「7d|zh|main」「7d|zh|clip」…）。選題、標題類的規則先看 per1k，再看觀看；精華會自動重播，觀看數會灌水，不要只看觀看
 - data/learning/labels.json：你替每支短影音標的特徵，key＝「日期|zh」或「日期|en」
 - routine/playbook-shorts.md：目前學到的規則
 - 上一週的 research/learning/ 報告
@@ -21,6 +23,7 @@ table.json 裡 short 有值、labels 是 null 的，讀 issues/<日期>/short.js
 標完跑 node tool/learning.js table，讓表裡帶上標籤。
 
 二、看數字（一定要分平台、分中英文，不同平台的數字不能直接比）
+0. 主指標：follow_rate 的 7d|zh|all、main、clip（看到的人、新追蹤、每千人追蹤），和上週報告比；每千人追蹤最高、最低的 FB 中文短影音各 2 支和它們的題目（playbook R9 的錢包題有沒有比較好）
 1. 量得怎麼樣：coverage（幾則有 24 小時、3 天的數字）；量不到的原因（快照不夠、對不上短影音）
 2. 這週最好、最差的短影音各 1–2 支（每個平台各看，用 views_24h），和它們的特徵、標籤
 3. playbook 裡每一條「採用」「觀察中」的規則：這週的數字支持、不支持、還看不出來；每一組要寫 n，n < 5 一律寫「樣本太小，先不下結論」
@@ -41,7 +44,7 @@ table.json 裡 short 有值、labels 是 null 的，讀 issues/<日期>/short.js
 產出
 1. research/learning/<YYYY-MM-DD>.md：完整報告（上面二的 1–5、對 playbook 的建議）
 2. 給週報的摘要（交給 routine/monday-report-prompt.txt 合併）：6–8 行
-   - 第一行：這週一句話（例如「量到 14 支短影音的 24 小時觀看，人名標題中位數是問句的 3 倍（n=4 對 3，樣本小）」）
+   - 第一行：這週一句話，先講主指標（例如「FB 中文短影音每千人追蹤 2.4（上週 1.9），錢包題 3.1 對其他 0.8（n=5 對 4）」）
    - 量得怎麼樣：一行
    - 最好、最差：各一行（平台｜24 小時觀看｜標題）
    - 規則的證據：每條有變化的一行

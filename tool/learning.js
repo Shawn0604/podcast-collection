@@ -40,6 +40,8 @@ function snapshot(file, now) {
     p.snaps.push({ h, v: Number(r.value) || 0 });
     // 留存（2026-12-02）：只留最新一次（看幾秒、看完幾 %、前 3 秒滑走），後幾天會越來越準
     if (r.extra && r.extra.avg_s != null) p.watch = { avg_s: r.extra.avg_s, len_s: r.extra.len_s, pct: r.extra.pct, skip3: r.extra.skip3, h };
+    // Facebook 看到的人（不重複）、看了影片後追蹤粉專的人（2026-12-03，v8.24）：只留最新一次
+    if (r.extra && r.extra.reach != null) p.fb = { reach: Number(r.extra.reach) || 0, follows: r.extra.follows != null ? Number(r.extra.follows) || 0 : null, h };
     if (r.extra && r.extra.clip) p.clip = r.extra.clip;  // 中文短版（reach.js 從刊頭「早上五分鐘・精華 n」認出來）
     if (r.extra && r.extra.slot) p.slot = r.extra.slot;  // 傍晚那支中文（刊頭「早上五分鐘｜短影音 2」，2026-12-03）
     added++;
@@ -93,7 +95,26 @@ function features(short, lang) {
   };
 }
 
+// 每千位看到的人帶來幾個追蹤（2026-12-03 使用者：核心是越多追蹤、越多訂閱 → 判斷影片好壞的主指標）。看到的人不到 MIN_REACH 太少，算出來只是雜訊，不算
+const MIN_REACH = 100;
+const per1kOf = fb => fb && fb.follows != null && fb.reach >= MIN_REACH ? Math.round(fb.follows / fb.reach * 10000) / 10 : null;
+const median1 = a => { const s = a.filter(x => x != null).sort((x, y) => x - y); if (!s.length) return null; const m = s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2; return Math.round(m * 10) / 10; };
 const median = a => { const s = a.filter(x => x != null).sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : Math.round((s[s.length / 2 - 1] + s[s.length / 2]) / 2)) : null; };
+
+// 最近 7 天、14 天 Facebook 短影音（中、英分開）：看到的人合計、新追蹤合計、每千人追蹤（合計除合計，比中位數穩）；精華、主影片也分開
+function followRate(rows, now) {
+  const out = {};
+  for (const days of [7, 14]) {
+    const from = tpDate((now || Date.now()) - (days - 1) * 864e5);
+    for (const lang of ['zh', 'en']) for (const kind of ['all', 'main', 'clip']) {
+      const a = rows.filter(r => r.platform === 'facebook' && r.type === 'video' && r.lang === lang && r.date >= from && r.fb && r.fb.follows != null && (kind === 'all' || (kind === 'clip') === !!r.clip));
+      if (!a.length) continue;
+      const reach = a.reduce((s, r) => s + r.fb.reach, 0), follows = a.reduce((s, r) => s + r.fb.follows, 0);
+      out[days + 'd|' + lang + '|' + kind] = { n: a.length, reach, follows, per1k: reach >= MIN_REACH ? Math.round(follows / reach * 10000) / 10 : null };
+    }
+  }
+  return out;
+}
 
 function table(now) {
   const db = readJson(path.join(DIR, 'views.json'), { posts: {} });
@@ -105,7 +126,8 @@ function table(now) {
     const r = { platform: p.platform, date: p.date, lang, type: p.type || 'post', title: p.title, url: p.url,
       weekday: new Date(pub + 8 * H).getUTCDay(), hour: new Date(pub + 8 * H).getUTCHours(),
       age_h: p.snaps.length ? p.snaps[p.snaps.length - 1].h : null, views_now: p.snaps.length ? p.snaps[p.snaps.length - 1].v : null,
-      views_24h: at(p.snaps, 24), views_72h: at(p.snaps, 72), watch: p.watch || null };
+      views_24h: at(p.snaps, 24), views_72h: at(p.snaps, 72), watch: p.watch || null,
+      fb: p.fb ? { reach: p.fb.reach, follows: p.fb.follows, per1k: per1kOf(p.fb) } : null };
     if (p.clip) r.clip = p.clip;  // 短版不套主影片的特徵，另外比
     else if (r.type === 'video') {
       const b = lang === 'zh' && p.slot === 'b', s = shortOf(p.date, lang, b ? 'b' : '');
@@ -129,7 +151,8 @@ function table(now) {
   const compare = Object.entries(groups).map(([k, g]) => {
     const [platform, lang, feature] = k.split('|');
     return { platform, lang, feature, values: Object.fromEntries(Object.entries(g).map(([v, a]) => { const pc = a.map(r => r.watch && r.watch.pct).filter(x => x != null);
-      return [v, { n: a.length, median_24h: median(a.map(r => r.views_24h)), n_pct: pc.length, median_pct: median(pc) }]; })) };
+      const pk = a.map(r => r.fb && r.fb.per1k).filter(x => x != null);
+      return [v, { n: a.length, median_24h: median(a.map(r => r.views_24h)), n_pct: pc.length, median_pct: median(pc), n_per1k: pk.length, median_per1k: median1(pk) }]; })) };
   });
   const posts = rows.filter(r => r.type === 'post' && r.views_24h != null);
   const out = { built_at: new Date(now || Date.now()).toISOString(), note: '24 小時／3 天觀看是在前後兩次快照之間內插；null＝還沒有足夠的快照',
@@ -141,7 +164,7 @@ function table(now) {
       shorts_with_24h: new Set(rows.filter(r => r.short && r.views_24h != null && String(r.short).slice(-10) >= BASELINE).map(r => r.short)).size,
       shorts_with_24h_all: new Set(rows.filter(r => r.short && r.views_24h != null).map(r => r.short)).size },
     image_posts_median_24h: Object.fromEntries([...new Set(posts.map(p => p.platform))].map(pl => [pl, median(posts.filter(p => p.platform === pl).map(p => p.views_24h))])),
-    compare, rows };
+    follow_rate: followRate(rows, now), compare, rows };
   fs.mkdirSync(DIR, { recursive: true });
   fs.writeFileSync(path.join(DIR, 'table.json'), JSON.stringify(out, null, 1));
   return out.coverage;

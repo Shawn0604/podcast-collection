@@ -981,10 +981,10 @@ async function renderReach(useCached) {
   const pctRows = (pairs, c) => pairs.map(([label, v]) => ({ label, value: v, c, tip: label }));
   const AGE_LABEL = { '13-17': '13–17 歲', '18-24': '18–24 歲', '25-34': '25–34 歲', '35-44': '35–44 歲', '45-54': '45–54 歲', '55-64': '55–64 歲', '65+': '65 歲以上' };
   const fbCard = (fbv.length || A) ? '<div class="card"><h2>Facebook 短影音：誰在看、帶來什麼　<span class="note">最近 ' + N + ' 天 ' + fbv.length + ' 支・數字晚 1–2 天</span></h2>'
-    + (fbv.length ? '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px 10px;margin:4px 0 6px">' + fbStat(nfmt(fbSum('reach')), '看到的人（不重複）') + fbStat('+' + nfmt(fbSum('follows')), '影片帶來的新追蹤') + fbStat(nfmt(fbSum('link')), '連結點擊')
+    + (fbv.length ? '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px 10px;margin:4px 0 6px">' + fbStat(nfmt(fbSum('reach')), '看到的人（不重複）') + fbStat('+' + nfmt(fbSum('follows')), '影片帶來的新追蹤') + fbStat(fbSum('reach') >= 100 ? (Math.round(fbSum('follows') / fbSum('reach') * 10000) / 10).toFixed(1) : '—', '每千位看到的人追蹤') + fbStat(nfmt(fbSum('link')), '連結點擊')
       + fbStat(nfmt(fbSum('likes')), '讚') + fbStat(nfmt(fbSum('cm')), '留言') + fbStat(nfmt(fbSum('sh')), '分享') + '</div>' : '')
     + (fbTop.length ? '<h3 style="margin:14px 0 6px;font-size:14px">帶來最多新追蹤的影片</h3>' + hbars(fbTop.map(x => ({ label: x.title || '（沒有文字）', href: x.url, value: x.fb.follows, c: 'var(--s1)',
-        sub: md(x.date) + '・觀看 ' + nfmt(x.views) + (x.watch && x.watch.pct != null ? '・看完 ' + x.watch.pct + '%' : '') + (x.fb.o55 != null ? '・55 歲以上 ' + x.fb.o55 + '%' : ''), tip: md(x.date) })), ' 人') : '')
+        sub: md(x.date) + '・觀看 ' + nfmt(x.views) + (x.fb.reach >= 100 ? '・每千人追蹤 ' + (Math.round(x.fb.follows / x.fb.reach * 10000) / 10).toFixed(1) : '') + (x.watch && x.watch.pct != null ? '・看完 ' + x.watch.pct + '%' : '') + (x.fb.o55 != null ? '・55 歲以上 ' + x.fb.o55 + '%' : ''), tip: md(x.date) })), ' 人') : '')
     + (A ? '<div class="grid g2" style="margin-top:14px"><div><h3 style="margin:0 0 6px;font-size:14px">年齡　<span class="note">%</span></h3>' + hbars(pctRows(AGES_ORDER.map(k => [AGE_LABEL[k] || k, (A.age || {})[k] || 0]), 'var(--s1)'), '%')
         + '<p class="note">男性 ' + ((A.g || {}).M || 0) + '%・女性 ' + ((A.g || {}).F || 0) + '%' + ((A.g || {}).U ? '・沒填 ' + A.g.U + '%' : '') + '</p></div>'
       + '<div><h3 style="margin:0 0 6px;font-size:14px">地區　<span class="note">%</span></h3>' + hbars(pctRows(A.region || [], 'var(--s1)'), '%')

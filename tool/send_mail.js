@@ -310,6 +310,15 @@ async function personal(j, r, lang) {
   const res = await api({ api: 'putIssue', token: r.token, date: j.date, html: m.html });
   return { url: PUBLIC_URL + issuePath(j.date, lang, j.region) + '?v=' + res.v, count: m.count };
 }
+// 中文卡片後面附前一天最多人看的短影音（tool/line_video.js，2026-12-03）：一次寄送只挑一次；挑不到就只推卡片
+let lineExtra;
+async function lineExtras(j) {
+  if (lineExtra === undefined) {
+    try { const lv = require('./line_video'), p = await lv.pick(j.date); lineExtra = lv.messages(p); console.log(p ? 'LINE 附影片：' + p.title + '（FB ' + p.views + ' 次）' : 'LINE 沒有可以附的影片，只推卡片'); }
+    catch (e) { console.warn('LINE 影片挑不出來，只推卡片：' + e.message); lineExtra = []; }
+  }
+  return lineExtra;
+}
 async function linePush(to, j, r, pre, lang) {
   if (!env.LINE_CHANNEL_ACCESS_TOKEN || !to) return false;
   lang = lang === 'en' ? 'en' : 'zh';
@@ -318,11 +327,15 @@ async function linePush(to, j, r, pre, lang) {
   if (!pre && r && r.token) { try { opts = await personal(j, r, lang); } catch (e) { personalFail++; console.warn('個人版存檔失敗，LINE 改連共用版：' + e.message); } }
   opts = Object.assign({}, opts, { lang });
   if (lang === 'en') await lineMenu(to, 'en');
-  const res = await fetch('https://api.line.me/v2/bot/message/push', {
+  const card = await lineMessage(j, opts), extra = lang === 'zh' ? await lineExtras(j) : [];
+  const push = messages => fetch('https://api.line.me/v2/bot/message/push', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.LINE_CHANNEL_ACCESS_TOKEN },
-    body: JSON.stringify({ to, messages: [await lineMessage(j, opts)] }),
+    body: JSON.stringify({ to, messages }),
   });
+  let res = await push([card].concat(extra));
+  // 附的影片被 LINE 退（例：網址或預覽圖不合格）：這次和之後都只推卡片，卡片一定要送到
+  if (!res.ok && extra.length && res.status === 400) { console.warn('LINE 不收附的影片，改成只推卡片：' + (await res.text()).slice(0, 200)); lineExtra = []; res = await push([card]); }
   if (!res.ok) throw new Error('LINE ' + res.status + ' ' + (await res.text()).slice(0, 200));
   return true;
 }

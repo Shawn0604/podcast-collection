@@ -61,6 +61,8 @@ jobs:
         run: node tool/test_clips.js
       - name: 訂閱每一步的端點（/ev、/go/line）
         run: node tool/test_ev.mjs
+      - name: LINE 每天附的短影音（tool/line_video.js）
+        run: node tool/test_line_video.js
       - name: 文件對線上（唯讀）
         if: github.event_name != 'push'
         run: node tool/check_api.js

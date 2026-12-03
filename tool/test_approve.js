@@ -12,7 +12,7 @@ fs.writeFileSync(process.env.PROPOSALS, JSON.stringify({ proposals: [
   { id: '2026-12-07-1', rule: 'R2', from: '觀察中', to: '測試中', reason: '研究員兩週都看到', experiment: '單數日用「人名＋職稱：原話」標題，雙數日照舊', status: 'pending' },
   { id: '2026-12-07-2', rule: 'R5', from: '觀察中', to: '採用', reason: '圖文中位數 3 次', status: 'pending' },
   { id: '2026-12-07-3', rule: 'R3', from: '採用', to: '不採用', reason: '狀態對不上', status: 'pending' },
-  { id: '2026-12-07-4', rule: 'R9', from: '觀察中', to: '採用', status: 'pending' },
+  { id: '2026-12-07-4', rule: 'R99', from: '觀察中', to: '採用', status: 'pending' },
 ] }));
 const A = require('./approve_rule');
 const now = Date.parse('2026-12-07T03:00:00Z');
