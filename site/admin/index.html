@@ -1417,7 +1417,7 @@ const SLOTS = {
   clip4: { name: '精華 4', kind: 'clip', at: d => tzAt(d, 18, 0, TPE), hrs: 3, from: CLIPS_FROM, keys: () => CLIPS, sub: '傍晚那支的精華' },
   mailAmericas: { name: '每日報', kind: 'mail', mode: 'live-americas', wave: 'americas', at: d => tzAt(d, 7, 0, NYC), hrs: 3, sub: '寄給美洲讀者' },
   tgEn: { name: '英文圖文', kind: 'post', at: d => tzAt(d, 7, 0, NYC), hrs: 3, from: EN_REGIONAL_FROM, keys: () => SOCIAL.filter(p => p[0] === 'telegram-en'), sub: 'Telegram 英文頻道' },
-  shortEn: { name: '英文影片', kind: 'video', at: d => tzAt(d, 8, 0, NYC), hrs: 4, from: '2026-11-23', ok: d => !enStopped(d), keys: d => withYT(SHORT_EN, 'youtube-shorts-en', d).filter(p => !enPaused(p[0], d)), sub: '英文短影音' },
+  shortEn: { name: '英文影片', kind: 'video', at: d => tzAt(d, 8, 0, NYC), hrs: 4, from: '2026-11-23', ok: d => !(typeof enStopped === 'function' && enStopped(d)), keys: d => withYT(SHORT_EN, 'youtube-shorts-en', d).filter(p => !enPaused(p[0], d)), sub: '英文短影音' },
 };
 const SLOT_ORDER = Object.keys(SLOTS);
 // 社群紀錄：新的 overview 有 events（每次發文一筆）；舊的只有每期每平台一格（time 是台北 MM/dd HH:mm），先用它頂著

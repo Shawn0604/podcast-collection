@@ -97,6 +97,11 @@ jobs:
         run: |
           mkdir -p _site
           rsync -a --exclude 'README.md' site/ _site/
+          # 後台的 rules.js 加上內容版本號（2026-12-04）：Cloudflare 讓瀏覽器把 .js 存 4 小時，後台頁面卻是立刻更新，
+          # 新頁面配上舊 rules.js 會缺函式（12/4 發文時間表因此整頁空白）。檔名後面帶指紋，改了 rules.js 瀏覽器就會抓新的
+          v=$(sha1sum site/admin/rules.js | cut -c1-10)
+          sed -i "s#src=\"/admin/rules.js\"#src=\"/admin/rules.js?v=$v\"#" _site/admin/index.html
+          grep -q "rules.js?v=$v" _site/admin/index.html || { echo "rules.js 版本號沒加上"; exit 1; }
           # 每一期做成靜態網頁 /issues/日期/，另外產生 latest.json、archive.json、sitemap.xml、robots.txt
           # （repo 是 private，網頁不能直接讀 GitHub，所以在部署時做好）
           # 每期的分享預覽圖（Pillow＋思源黑體）。做不成也照常部署，那幾期用預設圖
