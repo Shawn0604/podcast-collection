@@ -1,0 +1,74 @@
+{
+ "date": "2026-12-03",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Seoul Economic Daily",
+   "title": "U.S. Treasury Yields Climb Across the Board; 10-Year Tops 5% Again",
+   "url": "https://en.sedaily.com/world/2026/12/02/us-treasury-yields-climb-across-the-board-10-year-tops-5",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Fed December hike bets",
+   "published": "2026-12-02",
+   "tier": "原始報導",
+   "confirm": "https://finance.biggo.com/news/3fcd0038-bd38-4f76-8cd9-74a6b46a9939",
+   "why": "Higher yields set US mortgage, car loan and credit card costs ahead of the Dec 9 Fed decision"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Reuters (via WMBD)",
+   "title": "Salesforce shares slide on weaker-than-expected revenue forecast",
+   "url": "https://wmbdradio.com/2026/12/02/salesforce-shares-slide-on-weaker-than-expected-revenue-forecast/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Salesforce Q4 forecast",
+   "published": "2026-12-02",
+   "tier": "原始報導",
+   "confirm": "https://www.techi.com/salesforce-snowflake-q3-results-after-hours-forecast-informatica-product-revenue/",
+   "why": "A test of whether AI is lifting software sales, which drives a big chunk of US tech funds"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "Euronews",
+   "title": "Nvidia CEO Jensen Huang to testify publicly as US chip inquiry widens",
+   "url": "https://www.euronews.com/2026/12/03/nvidia-ceo-jensen-huang-to-testify-publicly-as-us-chip-inquiry-widens",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "Huang congressional testimony",
+   "published": "2026-12-03",
+   "tier": "原始報導",
+   "confirm": "https://www.kucoin.com/news/flash/u-s-stocks-mixed-close-nasdaq-falls-0-5-as-nvidia-drops-3",
+   "why": "Export rule decisions could move Nvidia, the biggest stock in most US index funds"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS calendar",
+   "title": "US jobs report",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Fed calendar",
+   "title": "Fed decision",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS calendar",
+   "title": "US November CPI",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
