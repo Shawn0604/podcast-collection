@@ -47,6 +47,9 @@ function tzAt(date, hh, mm, tz) {
   return g - (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - g);
 }
 const hm = ms => tpTime(new Date(ms).toISOString());
+// 給擁有者看的時間：墨爾本時間（台北時間）（使用者 2026-12-04 人在墨爾本）。值班助理的 Telegram 訊息用這個；後台頁面另有可換時區的 dualTxt
+const OWNER_TZ = 'Australia/Melbourne';
+const ownerHm = ms => new Intl.DateTimeFormat('en-GB', { timeZone: OWNER_TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms)) + '（台北 ' + hm(ms) + '）';
 // 寄送紀錄裡和「某位讀者」有關的錯誤（send_mail.js 寫成「信箱：原因」或「line:…：原因」）；其他的（貼文、三件事格式）歸到提醒
 const readerErr = e => /^(\S+@\S+|line:\S+)( 的 LINE 通知)?：/.test(e);
 function waveRuns(runs, date, mode) {
@@ -156,5 +159,5 @@ function dayVerdict(items, now) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { SOCIAL, SHORT, SHORT_EN, SHORT_B, SHORT_B_FROM, isBRun, CLIPS, CLIPS_FROM, YOUTUBE_FROM, SHORT_EN_PAUSE, enPaused, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, readerErr, waveRuns, dayItems, judge, dayVerdict };
+  module.exports = { SOCIAL, SHORT, SHORT_EN, SHORT_B, SHORT_B_FROM, isBRun, CLIPS, CLIPS_FROM, YOUTUBE_FROM, SHORT_EN_PAUSE, enPaused, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, OWNER_TZ, ownerHm, readerErr, waveRuns, dayItems, judge, dayVerdict };
 }

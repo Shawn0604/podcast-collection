@@ -248,7 +248,7 @@
   .hw-tl li { display:grid; grid-template-columns:86px 18px 1fr; gap:10px; align-items:start; padding:0 0 14px; position:relative; }
   .hw-tl li::before { content:''; position:absolute; left:104px; top:14px; bottom:-2px; width:2px; background:var(--hair); }
   .hw-tl li:last-child::before { display:none; }
-  .hw-t { font-weight:800; font-size:14px; text-align:right; white-space:nowrap; } .hw-t small { display:block; font-weight:400; font-size:11px; color:var(--muted); }
+  .hw-t { font-weight:800; font-size:14px; text-align:right; white-space:nowrap; } .hw-t small { display:block; white-space:normal; font-weight:400; font-size:11px; color:var(--muted); }
   .hw-d { width:14px; height:14px; border-radius:50%; background:var(--leaf); margin-top:3px; position:relative; z-index:1; box-shadow:0 0 0 3px var(--card); }
   .hw-d.ai { background:#7A5AF8; } .hw-d.gh { background:var(--green); } .hw-d.out { background:var(--amber); } .hw-d.data { background:#9AA9A1; }
   .hw-x b { display:block; } .hw-x span { color:var(--ink2); font-size:13px; }
@@ -2282,7 +2282,7 @@ function renderHow() {
     + col('④ 讀者收到', [
       box('out', 'Email、LINE', '照每個人勾的區塊、語言、所在地，在當地早上收到'),
       box('out', '網站 fiveminute.today', '每一期的網頁、PDF、往期內容；英文依瀏覽者所在地顯示那一區'),
-      box('out', 'Telegram、Threads、Facebook、Instagram', '每天一則圖文、一支短影音，讓還沒訂閱的人看到')])
+      box('out', 'Telegram、Threads、Facebook、Instagram、YouTube', '每天一則圖文；短影音一天兩支完整版、六支精華，讓還沒訂閱的人看到')])
     + '</div>'
     + '<p class="hw-h" style="margin-top:18px">⑤ 助理：自己檢查、自己學（2026-11-27、11-28）</p><div class="hw-svc">'
     + box('ai', '值班助理（每小時）', '用〈今天〉同一套規則檢查；補寄、重發、重新部署這類安全的自己修；其他叫醒 Claude 查原因，Telegram 私訊你附對話連結')
@@ -2294,21 +2294,29 @@ function renderHow() {
     + box('', 'Cloudflare', '網站與網域、LINE 機器人、這個後台的登入保護、讀者回信轉到 Gmail')
     + box('', 'Brevo', '用 brief@fiveminute.today 寄信；超過免費額度自動改用 Gmail')
     + '</div>';
+  // 一天的時間表（2026-12-04 改：照現在的排程，時間顯示「墨爾本（台北）」，歐美那幾項用倫敦、紐約當地時間換算，夏令時間自動對）
+  const D0 = tpNow().toISOString().slice(0, 10), noonAU = zDay(tzAt(D0, 12, 0, TPE), AUZ);
   const tl = [
-    ['02:17', '05:17', 'data', '抓資料', 'Podcast 新集數、YouTube、NBA、官方數據（跑兩次，以防延遲）'],
-    ['08:00', '', 'ai', 'Claude 寫中文版', '08:40 前推上；推上就寄給亞洲時段的中文讀者'],
-    ['08:40', '', 'out', '寄給亞洲讀者、貼社群圖文', 'Email、LINE；Telegram 中文、Threads、Facebook、Instagram 各貼一則'],
-    ['09:20', '', 'ai', 'Claude 寫英文亞洲版', '推上就寄給亞洲時段的英文讀者'],
-    ['10:00', '', 'out', '中文短影音', '發到 Threads、Facebook、IG Reels、Telegram 中文'],
-    ['15:00', '', 'ai', 'Claude 寫英文歐洲版', '15:50 前推上'],
-    ['16:00', '倫敦 08:00', 'out', '寄給歐洲讀者', '中文、英文歐洲版'],
-    ['18:00', '', 'ai', 'Claude 寫英文美洲版＋英文短影音', '19:50 前推上'],
-    ['20:00', '紐約 07:00', 'out', '寄給美洲讀者', '中文、英文美洲版；Telegram 英文頻道貼美洲版'],
-    ['21:00', '紐約 08:00', 'out', '英文短影音', '發到 Threads、Facebook、IG Reels、Telegram 英文'],
-    ['23:30', '', 'data', '曝光數字＋學習快照', '抓各平台觀看與追蹤人數；記下每則貼文發出後第幾小時是多少'],
-    ['每小時', '', 'ai', '值班助理檢查', '有異常就自己修或叫 Claude，私訊 Telegram；每天早上 7 點後送昨天的日報'],
-    ['週一 10:00', '', 'ai', '週一週報', '成長研究、讀者、寫法的證據；自動開始下一個寫稿實驗'],
-  ].map(([t, sub, c, h, d]) => '<li><span class="hw-t">' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="hw-d ' + c + '"></span><span class="hw-x"><b>' + h + '</b><span>' + d + '</span></span></li>').join('');
+    [[2, 17], '', 'data', '抓資料', 'Podcast 新集數、YouTube、NBA、官方數據（5:17 再跑一次，以防延遲）'],
+    [[3, 0], '', 'out', '精華 5、6', '前一天傍晚那支影片的精華，3 點、4 點各一支：Facebook、IG Reels、YouTube'],
+    [[8, 0], '', 'ai', 'Claude 寫中文版', '08:40 前推上'],
+    [[8, 10], '', 'out', '寄給亞洲讀者、貼社群圖文', '推上就寄 Email、LINE；Telegram 中文、Threads、Facebook、Instagram 各貼一則'],
+    [[8, 25], '', 'out', '早上影片', 'Threads、Facebook、IG Reels、Telegram 中文、YouTube'],
+    [[8, 40], '', 'ai', 'Claude 寫英文亞洲版', '推上就寄給亞洲時段的英文讀者'],
+    [[9, 0], '', 'out', '精華 1', '早上那支的精華：Facebook、IG Reels、YouTube'],
+    [[15, 0], '', 'ai', 'Claude 寫英文歐洲版、傍晚影片稿', '15:50 前推上'],
+    [[15, 0], '', 'out', '精華 2、3', '早上那支的精華，15 點、16 點各一支'],
+    [[8, 0, LDN], '倫敦 08:00', 'out', '寄給歐洲讀者', '中文、英文歐洲版'],
+    [[17, 0], '', 'out', '傍晚影片', 'Threads、Facebook、IG Reels、YouTube（不發 Telegram，訂閱的人一天只收一支）'],
+    [[18, 0], '', 'ai', 'Claude 寫英文美洲版＋英文短影音', '19:50 前推上；傍晚影片發出後約 45 分鐘發精華 4'],
+    [[7, 0, NYC], '紐約 07:00', 'out', '寄給美洲讀者', '中文、英文美洲版；Telegram 英文頻道貼美洲版'],
+    [[8, 0, NYC], '紐約 08:00', 'out', '英文短影音', 'Telegram 英文、YouTube（Facebook、IG、Threads 暫停到 12/15）'],
+    [[23, 30], '', 'data', '曝光數字＋學習快照', '抓各平台觀看與追蹤人數；記下每則貼文發出後第幾小時是多少'],
+  ].map(([[h, m, tz], sub, c, t, d]) => { const ms = tzAt(D0, h, m, tz || TPE), au = zDay(ms, AUZ);
+    return '<li><span class="hw-t">' + (au > noonAU ? '隔天 ' : au < noonAU ? '前一天 ' : '') + auHM(ms) + '<small>台北 ' + zHM(ms, TPE) + '</small>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="hw-d ' + c + '"></span><span class="hw-x"><b>' + t + '</b><span>' + d + '</span></span></li>'; }).join('')
+    + [['每小時', '', 'ai', '值班助理檢查', '有異常就自己修或叫 Claude，私訊 Telegram；每天台北早上 7 點後送昨天的日報'],
+      ['週一', '台北 10:00', 'ai', '週一週報', '成長研究、讀者、寫法的證據；自動開始下一個寫稿實驗']]
+      .map(([t, sub, c, h, d]) => '<li><span class="hw-t">' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="hw-d ' + c + '"></span><span class="hw-x"><b>' + h + '</b><span>' + d + '</span></span></li>').join('');
   const key = '<p class="hw-key"><span><i style="background:#7A5AF8"></i>Claude 寫稿</span><span><i style="background:var(--amber)"></i>送到讀者手上</span><span><i style="background:#9AA9A1"></i>抓資料</span></p>';
   const where = [
     ['今天沒出刊、某一版沒推上', '〈今天〉流程圖「今天這期」那一格 → 到 Claude 的排程看執行紀錄'],
@@ -2319,7 +2327,7 @@ function renderHow() {
   ].map(([a, b]) => '<tr><td><b>' + a + '</b></td><td>' + b + '</td></tr>').join('');
   main.innerHTML = '<h1>運作方式</h1><p class="sub">整個專案每天怎麼從找新聞、寫稿，一路送到讀者手上</p>'
     + '<div class="card"><h2>整體流程　<span class="note">由左到右（手機由上到下）</span></h2>' + pipe + '</div>'
-    + '<div class="card"><h2>一天的時間表　<span class="note">台北時間・英國、美國夏令時間時，歐美那幾項早一小時</span></h2><ul class="hw-tl">' + tl + '</ul>' + key + '</div>'
+    + '<div class="card"><h2>一天的時間表　<span class="note">' + auCity() + '時間，下面小字是台北時間；歐美那幾項照倫敦、紐約當地時間換算，夏令時間自動對</span></h2><ul class="hw-tl">' + tl + '</ul>' + key + '</div>'
     + '<div class="card"><h2>出問題時看哪裡</h2><table>' + where + '</table></div>'
     + '<p class="note more">更完整的說明：repo 的 README「系統總覽」「英文地區版」、docs/operations.md</p>';
 }

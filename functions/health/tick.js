@@ -23,7 +23,7 @@
 import rules from '../../site/admin/rules.js';
 import { app, gh, jobRuns, overviewData } from '../../lib/admin_data.mjs';
 
-const { dayItems, judge, hm, SOCIAL } = rules;
+const { dayItems, judge, hm, ownerHm, tzAt, SOCIAL } = rules;  // 訊息裡的時間用 ownerHm：墨爾本（台北）
 const ROUTINE = 'trig_01GEgQ6qALM1MsurYRZZUJKs';  // Claude 的「值班助理」routine（claude.ai/code/routines）
 const ADMIN_URL = 'https://fiveminute.today/admin/';
 const H = 3600e3, RETRY_AFTER = 40 * 60e3;
@@ -57,11 +57,11 @@ function what(x, s, now) {
   const T = x.targets || [], ok = T.filter(t => t.s === 'ok').length;
   const bad = T.filter(t => t.s === 'fail' || (t.s === 'miss' && late(x, now)));
   if (x.kind === 'mail') {
-    if (x.readers) return (x.readers[1] - x.readers[0]) + ' 位過了 ' + hm(x.deadline) + ' 還沒收到' + (x.errT && x.errT.length ? '（' + x.errT.length + ' 位寄送出錯）' : '');
-    return '過了 ' + hm(x.deadline) + ' 還沒有寄送紀錄';
+    if (x.readers) return (x.readers[1] - x.readers[0]) + ' 位過了 ' + ownerHm(x.deadline) + ' 還沒收到' + (x.errT && x.errT.length ? '（' + x.errT.length + ' 位寄送出錯）' : '');
+    return '過了 ' + ownerHm(x.deadline) + ' 還沒有寄送紀錄';
   }
   if (x.kind === 'plat') return (x.why ? x.why + '・' : '') + (bad.length ? bad.map(t => t.label + (t.s === 'fail' ? ' 失敗' + (t.note ? '（' + String(t.note).slice(0, 80) + '）' : '') : ' 沒有紀錄')).join('、') : '') || '工作失敗';
-  return s === 'fail' ? '過了 ' + hm(x.deadline) + ' 還沒推上' : ok + '／' + T.length;
+  return s === 'fail' ? '過了 ' + ownerHm(x.deadline) + ' 還沒推上' : ok + '／' + T.length;
 }
 
 // ===== 能自己修的：回傳要做的事（或 null）=====
@@ -208,9 +208,9 @@ export function snapshot(c, now, st) {
   const o = c.OV, today = o.today, items = dayItems(today, now, c).map(x => ({ x, s: judge(x, now) }));
   const count = {}; items.forEach(y => { count[y.s] = (count[y.s] || 0) + 1; });
   const bad = items.filter(y => y.s === 'fail' || y.s === 'partial').map(y => ({ item: y.x.key, label: y.x.label, state: y.s, what: what(y.x, y.s, now).replace(/<[^>]+>/g, ''),
-    window: y.x.start ? hm(y.x.start) + '–' + hm(y.x.deadline) : '', targets: (y.x.targets || []).filter(t => t.s !== 'ok').map(t => t.label || t.key || '').filter(Boolean).slice(0, 12),
+    window: y.x.start ? ownerHm(y.x.start) + '–' + ownerHm(y.x.deadline) : '', targets: (y.x.targets || []).filter(t => t.s !== 'ok').map(t => t.label || t.key || '').filter(Boolean).slice(0, 12),
     run: y.x.run && y.x.run.url ? { url: y.x.run.url, conclusion: y.x.run.conclusion } : null }));
-  const waiting = items.filter(y => y.s === 'running' || y.s === 'pending').map(y => y.x.label + (y.x.deadline ? '（' + hm(y.x.deadline) + ' 前）' : ''));
+  const waiting = items.filter(y => y.s === 'running' || y.s === 'pending').map(y => y.x.label + (y.x.deadline ? '（' + ownerHm(y.x.deadline) + ' 前）' : ''));
   const done = Object.entries(st.items || {}).filter(([k, r]) => r && (k.startsWith(today) || r.day === today))
     .map(([k, r]) => ({ item: k, fixed: r.fixLabel || '', handedToClaude: !!r.esc, recovered: !!r.ok }));
   const jobs = Object.entries((c.JOBS && c.JOBS.jobs) || {}).map(([wf, l]) => [wf, Array.isArray(l) ? l.find(r => r.status === 'completed') : null])
@@ -240,7 +240,7 @@ export function statusText(c, now, st, extra) {
     L.push('<blockquote>' + bad.map(y => DOT[y.s] + ' ' + esc(y.x.label) + '：' + esc(what(y.x, y.s, now))).join('\n') + '</blockquote>');
   } else L.push('🟢 <b>' + (left ? '目前都正常，還有 ' + left + ' 項沒做完' : '今天的工作都做完了') + '</b>');
   const next = items.filter(y => y.s === 'running' || y.s === 'pending').sort((a, b) => a.x.start - b.x.start)[0];
-  if (next) L.push((next.s === 'running' ? '正在進行：' : '下一步：' + hm(next.x.start) + ' ') + esc(next.x.label) + (next.s === 'running' ? '（' + hm(next.x.deadline) + ' 前）' : ''));
+  if (next) L.push((next.s === 'running' ? '正在進行：' : '下一步：' + ownerHm(next.x.start) + ' ') + esc(next.x.label) + (next.s === 'running' ? '（' + ownerHm(next.x.deadline) + ' 前）' : ''));
   L.push('');
   L.push('📰 ' + items.filter(y => y.x.group === 'content').map(y => DOT[y.s] + ' ' + esc(y.x.node.replace(/版$/, ''))).join('　'));
   L.push('✉️ ' + items.filter(y => y.x.group === 'mail').map(y => DOT[y.s] + ' ' + esc(y.x.node)).join('　'));
@@ -249,7 +249,7 @@ export function statusText(c, now, st, extra) {
   // 值班助理自己：最後一次檢查、今天做了什麼
   const last = Number(st.last) || 0;
   L.push('🤖 <b>值班助理</b>');
-  L.push(last ? (now - last > HOURLY_LATE ? '⚠️ 最後一次檢查是 ' + hm(last) + '，超過 2 小時沒檢查（每小時的檢查可能停了）' : '最後一次檢查：' + hm(last) + '（每小時一次）') : '還沒有檢查紀錄');
+  L.push(last ? (now - last > HOURLY_LATE ? '⚠️ 最後一次檢查是 ' + ownerHm(last) + '，超過 2 小時沒檢查（每小時的檢查可能停了）' : '最後一次檢查：' + ownerHm(last) + '（每小時一次）') : '還沒有檢查紀錄');
   const mine = Object.keys(st.items || {}).filter(k => k.indexOf(today + ':') === 0 || (k.indexOf('job:') === 0 && st.items[k].day === today)).map(k => st.items[k]);
   const fixed = mine.filter(r => r.fix).length, handed = mine.filter(r => r.esc).length;
   L.push('今天：' + (fixed || handed ? [fixed ? '自己處理 ' + fixed + ' 件' : '', handed ? '交給 Claude ' + handed + ' 件' : ''].filter(Boolean).join('・') : '還沒有需要處理的'));
@@ -257,7 +257,7 @@ export function statusText(c, now, st, extra) {
   const wd = new Date(today + 'T12:00:00Z').getUTCDay(), before10 = tp.getUTCHours() < 10;
   const add = wd === 1 && before10 ? 0 : (8 - wd) % 7 || 7;
   const mon = new Date(Date.parse(today + 'T12:00:00Z') + add * 864e5).toISOString().slice(0, 10);
-  L.push('📅 下一份週一週報：' + md(mon) + '（一）10:00');
+  L.push('📅 下一份週一週報：' + md(mon) + '（一）' + ownerHm(tzAt(mon, 10, 0, 'Asia/Taipei')));
   return L.join('\n');
 }
 export const statusButtons = date => ({ inline_keyboard: [[{ text: '🔄 重新整理', callback_data: 'status' }, { text: '📋 昨天日報', callback_data: 'report' }], [{ text: '📊 打開後台', url: ADMIN_URL }]] });

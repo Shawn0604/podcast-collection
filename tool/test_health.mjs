@@ -185,10 +185,10 @@ assert.strictEqual(r.st.last, at('10:30'), 'tick 記下最後一次檢查的時�
 calls = [];
 let c12 = await T.load(env, O);
 let s12 = T.statusText(c12, at('10:30'), { last: at('10:05'), items: { [today + ':social']: { at: 1, fix: 1 } } }).replace(/<[^>]+>/g, '');
-for (const re of [/助理狀況・11\/27（五）10:30/, /🟢 目前都正常，還有 \d+ 項沒做完/, /下一步：/, /最後一次檢查：10:05（每小時一次）/, /今天：自己處理 1 件/, /下一份週一週報：11\/30（一）10:00/])
+for (const re of [/助理狀況・11\/27（五）10:30/, /🟢 目前都正常，還有 \d+ 項沒做完/, /下一步：/, /最後一次檢查：13:05（台北 10:05）（每小時一次）/, /下一步：\d\d:\d\d（台北 \d\d:\d\d） /, /今天：自己處理 1 件/, /下一份週一週報：11\/30（一）13:00（台北 10:00）/])
   assert.ok(re.test(s12), re + '\n' + s12);
 s12 = T.statusText(c12, at('14:00'), { last: at('10:05') }).replace(/<[^>]+>/g, '');
-assert.ok(/⚠️ 最後一次檢查是 10:05，超過 2 小時沒檢查/.test(s12), s12);
+assert.ok(/⚠️ 最後一次檢查是 13:05（台北 10:05），超過 2 小時沒檢查/.test(s12), s12);
 latestEn = ['asia'];
 c12 = await T.load(env, O);
 s12 = T.statusText(c12, at('20:30'), {});
