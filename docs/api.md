@@ -344,7 +344,7 @@ curl -sL -H 'Content-Type: text/plain' -d "{\"key\":\"$SEND_API_KEY\",\"api\":\"
 回應：`{ ok: true }`；格式不對 `{ ok: false, error: "bad evLog" }`；同時太多人寫 `{ ok: false, error: "busy" }`。不記 Email、不記是誰。
 
 #### `adminFunnel`
-後台〈研究〉「進站之後」那一行的資料。不用參數。回應：`{ ok, today, rows: [ { date, event, page, src, count } ] }`（最近 14 天）。
+後台〈研究〉「進站之後」那一行的資料。不用參數。回應：`{ ok, today, rows: [ { date, event, page, src, count } ] }`（最近 14 天；來源 `check…` 是上線驗證自己點的，不列）。
 
 #### `adminReach`
 後台「曝光」分頁的資料。不用參數。回應：`{ ok, today, updated, updatedAt, posts, audience, delivered, visits, pages, refs, status }`：`posts` 是最近 30 天的貼文 `[ { date, platform, item, title, url, type, views, at } ]`，`audience`、`delivered`、`visits` 是最近 60 天每天的人數、送出則數、網站造訪 `[ { date, platform, value, extra } ]`（新的在前），`pages`、`refs` 是網站最近一次算的熱門頁面與來源 `[ { date, title, url, value, extra } ]`（由多到少），`status` 是每個平台最後一次抓的結果 `{ 平台: { date, ok, note, at } }`，`updated` 是最後寫入時間（`MM/dd HH:mm`，沒有資料是空字串），`updatedAt` 是同一個時間的毫秒數（沒有資料是 0）。
