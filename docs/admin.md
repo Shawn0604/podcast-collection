@@ -524,6 +524,33 @@ Apps Script healthTick（每小時，準時）
 
 **改規則**：判斷在 `site/admin/rules.js`（後台和助理共用，改一次兩邊一起變）；自己修的範圍在 `functions/health/tick.js` 的 `planFix`；Claude 的做法在 `routine/assistant-prompt.txt`。改完跑 `node tool/test_health.mjs`。
 
+## 留言回覆（2026-12-03）
+
+使用者 2026-12-03：Facebook 有新留言，但看起來沒有自動回覆。原因：粉專唯一的自動回覆是 Meta 商業套件的「留言以傳送訊息」，只有留言含「訂閱」「我要訂閱」才會觸發。一般留言改成：**新留言出現 → Telegram 私訊你，附一則 AI 寫的建議回覆 → 你按一下才送出**。不讓 AI 直接公開回覆：財經內容、觀眾多是 55 歲以上，回錯一句代價高。
+
+```
+Apps Script commentTick（每 15 分鐘，準時）
+  → functions/comments/tick.js（帶 SEND_API_KEY 和上次的記憶 comment_state）
+     讀粉專最近 7 天的貼文（/feed）和影片（/videos，短影音發在這裡）底下的留言
+     要通知的：粉專還沒回過、還沒通知過、有文字的留言；也包括觀眾回覆「我們自己的留言」（影片下面放訂閱連結那則）
+     不通知的：含「訂閱」（Meta 會自動私訊）、粉專已經回過、只有貼圖或照片、第一次跑時超過 24 小時的
+     每則請 Gemini（免費金鑰 GEMINI_API_KEY）寫建議：15–60 字、像編輯本人、不給投資建議、不編數字、比較國家或政治的留言保持中立、句尾不加句號；
+       廣告、詐騙、謾罵建議不回。只送影片說明和留言內容，不送留言者的名字。Gemini 不能用時用通用的一句「謝謝你的留言，我們會參考」並註明
+  → Telegram 卡片：影片、留言者、留言、🤖 建議回覆、📝 給你的一句話（對方想要什麼、能不能當題材）
+       ✅ 送出：先確認粉專還沒回過 → 寫後台紀錄（fb-reply，寫不進去就不送）→ 用粉專身分回覆 → 卡片改成「✅ 已用粉專回覆」
+       🔄 換一個：請 Gemini 換個說法，改寫同一張卡片（建議不回的卡片是「✍️ 還是寫一則」）
+       🙈 不回：卡片改成「已略過」
+       打開留言：直接到 Facebook 那則留言
+       直接回覆卡片（Telegram 長按 → 回覆）打你自己的字：就用你打的字回覆，不經過 AI
+```
+
+- 一次最多 6 張卡片，其他的下一輪（15 分鐘後）再發；晚上 23:00–07:00 的卡片靜音（和值班助理一樣）
+- 記憶：Apps Script 指令碼屬性 `comment_state`（`since` 看到哪個時間、`seen` 最近 3 天通知過的留言編號）。卡片送失敗的不算通知過，下一輪再試。指令碼屬性 `COMMENTS=off` 可以暫停
+- 粉專權杖：和發文用同一個（`state/facebook_token.enc`），site.yml 部署時解出來寫成 Pages secret `FB_PAGE_TOKEN`、`FB_PAGE_ID`。讀留言要 `pages_read_engagement`，回覆要 `pages_manage_engagement`（影片下面留訂閱連結本來就在用）；沒有 `pages_read_user_content` 時讀不到留言者名字，卡片寫「一位觀眾」
+- 看現在會通知哪些、AI 會怎麼建議（不私訊、不改記憶）：health.yml 手動執行 `comments`
+- 測試：[tool/test_comments.mjs](../tool/test_comments.mjs)（假的 Facebook、Telegram、Gemini、Apps Script）。程式：[lib/comment_reply.mjs](../lib/comment_reply.mjs)（挑留言、卡片、建議）、[functions/comments/tick.js](../functions/comments/tick.js)、[functions/telegram/webhook.js](../functions/telegram/webhook.js)（按鈕）
+- 還沒做：Instagram、YouTube、Threads 的留言（Instagram 要 `instagram_manage_comments`）
+
 ## 疑難排解
 
 | 狀況 | 原因 | 解法 |

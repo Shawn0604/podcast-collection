@@ -10,14 +10,18 @@
 // 自己決定查哪些資料、幾秒內回答，記得最近的對話（Cloudflare 快取，6 小時）；補寄、重發、重新部署只附「✅ 確認」按鈕（ai:…），按了才做。
 // 要改程式或深入查的交給 Claude 的值班助理（mode chat，routine/assistant-prompt.txt），查完把回答推到 notes/assistant/chat-*.txt，health.yml 私訊回來；
 // 一天最多 CHAT_LIMIT 次（和寫日報共用 Claude 的用量）。Gemini 不能用（額度用完、沒設金鑰）時，整個問題交給 Claude（原本的做法）。
+// Facebook 新留言的卡片（functions/comments/tick.js 發的，使用者 2026-12-03）：「✅ 送出」「🔄 換一個」「🙈 不回」（cm:s:／cm:r:／cm:x:＋留言編號）；
+// 直接回覆卡片＝用使用者打的字回覆。送出前先寫後台紀錄（fb-reply），粉專已經回過的不再送。
 // 只回 TELEGRAM_OWNER_CHAT（使用者本人）；別人私訊 bot 一律不理。驗證：setWebhook 時帶的 secret_token（lib/tg_secret.mjs）。
 // 設定（一次；改了選單也要再跑）：GitHub Actions → health → Run workflow `webhook`。設了 webhook 之後 getUpdates 不能用（chat-id 要先 unhook）。
-// Pages secrets：SEND_API_KEY、MAIL_DISPATCH_TOKEN、TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT、GEMINI_API_KEY（AI 助理）、CLAUDE_ASSISTANT_TOKEN
+// Pages secrets：SEND_API_KEY、MAIL_DISPATCH_TOKEN、TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT、GEMINI_API_KEY（AI 助理）、CLAUDE_ASSISTANT_TOKEN、FB_PAGE_TOKEN＋FB_PAGE_ID（留言回覆）
 import { load, statusText, statusButtons, dailyReport, reportButtons, tg, snapshot, wakeClaude } from '../health/tick.js';
 import { app, gh, overviewData } from '../../lib/admin_data.mjs';
 import { tgSecret } from '../../lib/tg_secret.mjs';
 import * as V from '../../lib/bot_views.mjs';
 import * as AI from '../../lib/assistant_chat.mjs';
+import * as CM from '../../lib/comment_reply.mjs';
+import { graph, pageId } from '../comments/tick.js';
 
 export const KEYBOARD = V.KEYBOARD;
 const H = 3600e3;
@@ -122,6 +126,54 @@ async function aiAction(env, cb) {
   return tg(env, '▶️ 已開始：' + V.esc(a.label) + '\n約 2–5 分鐘完成；做完沒有成功的話，每小時的檢查會再告訴你');
 }
 
+// ===== Facebook 留言卡片 =====
+const editCard = (env, messageId, text, markup) => api(env, 'editMessageText', { chat_id: env.TELEGRAM_OWNER_CHAT, message_id: messageId, text, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: markup || { inline_keyboard: [] } });
+const openOnly = url => url ? { inline_keyboard: [[{ text: '打開留言', url }]] } : { inline_keyboard: [] };
+// 用粉專身分回覆一則留言：粉專已經回過就不送；先寫後台紀錄，寫不進去就不送（和其他會改東西的按鈕一樣）
+async function sendComment(env, id, text, card, messageId, url) {
+  text = CM.cleanReply(text);
+  if (!text) return tg(env, '這則沒有可以送出的回覆；按「🔄 換一個」或直接回覆卡片打你想說的');
+  if (!env.FB_PAGE_TOKEN) return tg(env, '⚠️ 網站還沒有粉專權杖（FB_PAGE_TOKEN），沒辦法回覆；重新部署網站（site.yml）後再按一次');
+  try {
+    const pid = await pageId(env);
+    const prev = await graph(env, '/' + id + '/comments', { fields: 'from', limit: '50' });
+    if ((prev.data || []).some(c => c.from && String(c.from.id) === pid)) {
+      await editCard(env, messageId, CM.cardText(card, {}, Date.now(), { text: '（粉專已經回過這則，這次沒有再送）' }), openOnly(url));
+      return { skipped: 'already replied' };
+    }
+  } catch (e) { return tg(env, '⚠️ 讀不到這則留言（' + V.esc(e.message || e) + '），可能已經被刪掉；沒有送出'); }
+  const log = await app(env, { api: 'adminLog', who: 'Telegram', act: 'fb-reply', note: '回覆 Facebook 留言 ' + id + '：' + text.slice(0, 120) }).catch(() => null);
+  if (!log || log.ok === false) return tg(env, '⚠️ 後台紀錄寫不進去，為了安全先不送；過幾分鐘再按一次');
+  try { await graph(env, '/' + id + '/comments', { message: text }, 'POST'); }
+  catch (e) { return tg(env, '⚠️ 沒送出去：' + V.esc(e.message || e) + '\n卡片上的按鈕還在，過幾分鐘再按一次'); }
+  await editCard(env, messageId, CM.cardText(card, {}, Date.now(), { text, at: Date.now() }), openOnly(url));
+  return { sent: true, text };
+}
+async function commentButton(env, cb) {
+  const b = CM.parseButton(cb.data), m = cb.message || {}, card = CM.parseCard(m.text), where = CM.fromMarkup(m.reply_markup) || {};
+  if (!b || !card) return api(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: '看不懂這張卡片' });
+  if (b.action === 'skip') {
+    await api(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: '好，這則不回' });
+    return editCard(env, m.message_id, CM.cardText(card, {}, Date.now(), false), openOnly(where.url));
+  }
+  if (b.action === 'redo') {
+    await api(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: '換一個寫法…' });
+    const s = env.GEMINI_API_KEY ? await CM.suggest({ post: card.post, comment: card.text, toOurs: card.toOurs, avoid: card.reply, key: env.GEMINI_API_KEY }) : { error: '沒有設定 GEMINI_API_KEY' };
+    if (s.error) return tg(env, '⚠️ AI 現在寫不出來（' + V.esc(s.error) + '）；可以直接回覆卡片，打你想說的');
+    // 換一個：一定要有一則可以送的（上一次建議不回、使用者還是要回）
+    const next = s.reply ? s : Object.assign({}, s, { reply: CM.FALLBACK });
+    return editCard(env, m.message_id, CM.cardText(card, next, Date.now()), CM.cardButtons(b.id, where.url, true));
+  }
+  await api(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: '送出中…' });
+  return sendComment(env, b.id, card.reply, card, m.message_id, where.url);
+}
+// 直接回覆卡片：用使用者打的字回覆那則留言
+async function commentTyped(env, msg, where) {
+  const card = CM.parseCard(msg.reply_to_message.text);
+  if (!card) return tg(env, '看不懂這張卡片；按卡片上的按鈕，或到 Facebook 回覆');
+  return sendComment(env, where.id, msg.text || '', card, msg.reply_to_message.message_id, where.url);
+}
+
 // 問助理（交給 Claude）：先拿即時的狀況（和〈今天〉同一套規則），一起交給 Claude；Claude 讀不到 Apps Script、GitHub Actions 的即時資料
 async function askAssistant(env, origin, msg, note) {
   const text = String(msg.text || msg.caption || '').trim().slice(0, 2000);
@@ -214,7 +266,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (chat !== String(env.TELEGRAM_OWNER_CHAT)) return new Response('ok');  // 只理使用者本人
   const origin = new URL(request.url).origin;
   const what = V.route(msg ? msg.text : (cb && cb.data));
+  // 回覆 Facebook 留言卡片（被回覆的那則訊息上有 cm: 按鈕）：不是問 AI，是要用這段字回覆留言
+  const typedFor = msg && msg.text && msg.reply_to_message ? CM.fromMarkup(msg.reply_to_message.reply_markup) : null;
   const work = (async () => {
+    if (typedFor) return commentTyped(env, msg, typedFor);
+    if (what === 'comment' && cb) return commentButton(env, cb);
     // 週報建議下面的「✅ 同意」「❌ 不要」：拿掉按鈕、觸發 approve.yml（tool/approve_rule.js 只改那一條，改好私訊結果）
     if (what === 'decision' && cb) {
       const d = V.decision(cb.data);

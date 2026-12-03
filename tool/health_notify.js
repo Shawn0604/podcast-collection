@@ -4,6 +4,7 @@
 //   ACTION=chat-id   列出最近私訊過 bot 的人（第一次設定：使用者先在 Telegram 對 bot 按「開始」，再跑這個找 chat id）
 //   ACTION=test      送一則測試私訊給 TELEGRAM_OWNER_CHAT
 //   ACTION=dry       請 https://fiveminute.today/health/tick 用現在的資料判斷一次（dry：不修、不私訊、不叫 Claude），印出結果。要 SEND_API_KEY
+//   ACTION=comments  請 /comments/tick 看現在會通知哪些 Facebook 留言（dry：不私訊、不改記憶）。要 SEND_API_KEY
 //   ACTION=report    請 /health/tick 現在私訊一份昨天的日報。要 SEND_API_KEY
 //   ACTION=webhook   設定選單：setWebhook 到 functions/telegram/webhook.js（驗證碼由 SEND_API_KEY 算）、送出 9 個按鈕（lib/bot_views.mjs；改了選單要再跑）；
 //                    不登記指令清單（左下「選單」鍵跳出的清單和按鈕重複、會擋畫面，使用者 2026-11-28），打 /status 這類指令照樣可以用
@@ -55,6 +56,16 @@ async function main() {
       const text = r.ok ? (((j.candidates || [])[0] || {}).content || { parts: [] }).parts.map(p => p.text || '').join('').trim() : '';
       console.log(m + '：HTTP ' + r.status + '，' + (Date.now() - t) + ' ms，' + (r.ok ? text + '（token ' + JSON.stringify(j.usageMetadata || {}) + '）' : JSON.stringify(j.error || j).slice(0, 400)));
     }
+    return;
+  }
+  if (action === 'comments') {
+    // 留言回覆（functions/comments/tick.js）：只看現在會通知哪些留言，不私訊、不改記憶（不印留言者的名字）
+    const r = await fetch('https://fiveminute.today/comments/tick', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: env.SEND_API_KEY, dry: true, suggest: true }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error('comments/tick ' + r.status + ' ' + (j.error || ''));
+    console.log('讀到 ' + j.posts + ' 則貼文／影片' + (j.errors.length ? '（' + j.errors.join('；') + '）' : '') + '；第一次跑會通知 ' + j.would.length + ' 則' + (j.waiting ? '，另外 ' + j.waiting + ' 則下一輪' : ''));
+    j.would.forEach(c => console.log('  ' + c.at + '　〈' + c.post + '〉　「' + c.text + '」' + (c.toOurs ? '（回覆粉專的留言）' : '')
+      + '\n    → 建議：' + (c.error ? '（Gemini 不能用：' + c.error + '）' : (c.reply || '不回') + (c.note ? '　📝 ' + c.note : '') + '　[' + c.model + ']')));
     return;
   }
   if (action === 'dry') {

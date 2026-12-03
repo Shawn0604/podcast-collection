@@ -1399,7 +1399,8 @@ function adminMenu() {
 // 後台的寄信按鈕（測試信、補寄）由 Pages Function 觸發 GitHub；觸發前先記在這裡，記不進去就不寄
 // auto-fix：值班助理（functions/health/tick.js）自己修之前先記一筆，who＝「值班助理」
 function adminLog(who, act, note, id) {
-  if (['mail-test', 'mail-live', 'mail-resend', 'auto-fix'].indexOf(String(act)) < 0) return { ok: false, msg: '不認得的紀錄。' };
+  // chat-action＝Telegram AI 助理的「✅ 確認」；fb-reply＝Telegram 留言卡片送出 Facebook 回覆（2026-12-03）
+  if (['mail-test', 'mail-live', 'mail-resend', 'auto-fix', 'chat-action', 'fb-reply'].indexOf(String(act)) < 0) return { ok: false, msg: '不認得的紀錄。' };
   // 單獨重寄：target 是閱讀碼（不存 Email），而且要是有效訂閱者
   if (act === 'mail-resend') { const r = adminFind(id); if (!r || r.status !== 'active') return { ok: false, msg: '這位不是有效訂閱者。' }; }
   audit(who, String(act), act === 'mail-resend' ? String(id) : '', String(note || '').slice(0, 300));
@@ -1443,7 +1444,24 @@ function ensureTriggers() {
   // 值班助理每小時檢查一次（healthTick，2026-11-27）
   const hasH = all.some(t => t.getHandlerFunction() === 'healthTick');
   if (!hasH) ScriptApp.newTrigger('healthTick').timeBased().everyHours(1).create();
-  return { ok: true, created: !has, health: !hasH };
+  // Facebook 新留言每 15 分鐘看一次（commentTick，2026-12-03）
+  const hasC = all.some(t => t.getHandlerFunction() === 'commentTick');
+  if (!hasC) ScriptApp.newTrigger('commentTick').timeBased().everyMinutes(15).create();
+  return { ok: true, created: !has, health: !hasH, comments: !hasC };
+}
+// 留言回覆：每 15 分鐘請網站（functions/comments/tick.js）看 Facebook 粉專有沒有新留言，有就私訊使用者（Telegram，附 AI 建議回覆）。
+// 這裡只負責準時呼叫和保存它的記憶（comment_state：通知過哪些留言）。使用者 2026-12-03。指令碼屬性 COMMENTS=off 可以暫停
+function commentTick() {
+  const P = props(), key = P.getProperty('SEND_API_KEY');
+  if (!key || P.getProperty('COMMENTS') === 'off') return;
+  let state = {};
+  try { state = JSON.parse(P.getProperty('comment_state') || '{}'); } catch (e) { state = {}; }
+  const res = UrlFetchApp.fetch(PUBLIC_URL + '/comments/tick', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, state }), muteHttpExceptions: true });
+  let j = null;
+  try { j = JSON.parse(res.getContentText()); } catch (e) { j = null; }
+  const sj = j && j.state ? JSON.stringify(j.state) : '';
+  if (sj && sj.length < 9000) P.setProperty('comment_state', sj);
+  if (res.getResponseCode() !== 200 || !j || !j.ok) console.error('留言回覆：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 300));
 }
 // 值班助理的記憶（healthTick 存的 health_state）：Telegram「助理狀況」按鈕（functions/telegram/webhook.js）顯示最後一次檢查、今天處理過的
 function healthState() {

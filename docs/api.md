@@ -26,7 +26,7 @@ flowchart LR
     G["GitHub Action<br/>send_mail.js"]
     subgraph CF["Cloudflare Pages（fiveminute.today）"]
         ST["靜態 JSON<br/>latest／archive／menu／issue"]
-        FN["Functions<br/>/line/webhook、/mail/wave、/health/tick、/telegram/webhook、/u、/ev、/go/line、/admin/api/*"]
+        FN["Functions<br/>/line/webhook、/mail/wave、/health/tick、/comments/tick、/telegram/webhook、/u、/ev、/go/line、/admin/api/*"]
     end
     AS["Apps Script doPost<br/>（唯一能讀寫試算表的地方）"]
     SH[("Google 試算表")]
@@ -465,7 +465,7 @@ Email 訂閱者傳「綁定 xxxxxxxx」：把 LINE 接到他的訂閱上。
 | 參數 | 必填 | 格式 |
 |---|---|---|
 | `who` | 是 | Email |
-| `act` | 是 | `mail-test`／`mail-live`／`mail-resend`／`auto-fix`（值班助理自己修之前記的，`who`＝「值班助理」，見 [docs/admin.md](admin.md)〈值班助理〉） |
+| `act` | 是 | `mail-test`／`mail-live`／`mail-resend`／`auto-fix`（值班助理自己修之前記的，`who`＝「值班助理」，見 [docs/admin.md](admin.md)〈值班助理〉）／`chat-action`（Telegram AI 助理的「✅ 確認」，`who`＝「AI 助理」）／`fb-reply`（Telegram 留言卡片送出 Facebook 回覆，`who`＝「Telegram」，見〈留言回覆〉） |
 | `note` | 否 | 字串 |
 | `id` | `mail-resend` 時必填 | 閱讀碼（16 碼）；要是有效訂閱者，否則不寫紀錄、回 `ok: false`。紀錄的 target 欄存閱讀碼，不存 Email |
 
@@ -560,6 +560,17 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 | `POST` | `{ "key", "test": "report", "date"? }` | 現在私訊一份日報（預設昨天），回傳 `{ ok, text }` |
 | `GET` | 無 | `200`，一行字（確認端點存在） |
 
+### `/comments/tick`
+[functions/comments/tick.js](../functions/comments/tick.js)　**［線上驗證：沒 key 回 401、GET 回 200］**
+
+留言回覆（2026-12-03）。Apps Script 每 15 分鐘的 `commentTick` 呼叫，帶上次的 `state`；這裡讀 Facebook 粉專最近 7 天貼文和影片的新留言，每則附 Gemini 寫的建議回覆私訊使用者（Telegram 卡片，按鈕在 `/telegram/webhook`），回傳新的 `state` 讓 Apps Script 存回 `comment_state`。詳見 [docs/admin.md](admin.md)〈留言回覆〉。
+
+| 方法 | 內文 | 回應 |
+|---|---|---|
+| `POST` | `{ "key": SEND_API_KEY, "state": { since, seen } }` | `200 { ok, posts, sent, waiting, failed, errors, state }`；`401 unauthorized`；沒有粉專權杖 `200 { ok: false, error: "no FB_PAGE_TOKEN", state }`；Facebook 讀不到 `200 { ok: false, error, state }`（state 照舊）；沒設 `TELEGRAM_OWNER_CHAT` `500` |
+| `POST` | `{ "key", "dry": true, "suggest"?: true }` | 只回傳 `{ ok, dry, posts, errors, waiting, would: [{ post, text, at, toOurs, reply?, note?, model? }] }`（不含留言者名字；`suggest` 時附 Gemini 的建議），不私訊、不改記憶。health.yml `comments` 用（帶 `suggest`） |
+| `GET` | 無 | `200`，一行字（確認端點存在） |
+
 ### `/telegram/webhook`
 [functions/telegram/webhook.js](../functions/telegram/webhook.js)　**［線上驗證：沒帶驗證碼回 403、GET 回 200］**
 
@@ -567,7 +578,7 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 
 | 方法 | 內文 | 回應 |
 |---|---|---|
-| `POST` | Telegram 的 Update（`message`、`callback_query`），標頭 `X-Telegram-Bot-Api-Secret-Token`＝`lib/tg_secret.mjs` 由 `SEND_API_KEY` 算出的值 | `200 ok`（先回、背景處理）；驗證碼不對 `403`；沒設定 `500`。只回覆 `TELEGRAM_OWNER_CHAT`：直接打字 → AI 助理（`lib/assistant_chat.mjs`，Gemini 查資料回答；要改程式的叫醒 Claude 值班助理 `mode: chat`）；AI 助理提議的「✅ 確認」（`ai:m:<時段>`、`ai:p:<平台>`、`ai:s`）→ 先寫 `adminLog`，再觸發 `mail.yml`、`threads.yml`／`facebook.yml`／`telegram.yml` 或 `site.yml`；8 個選單按鈕或指令（`/status`、`/report`、`/stats`、`/shorts`、`/research`、`/readers`、`/learning`、`/weekly`、`/help`，見 [lib/bot_views.mjs](../lib/bot_views.mjs)）；「🔄 重新整理」改寫原來那則狀況；週報建議的「✅ 同意」「❌ 不要」（`ap:`／`rj:`＋建議編號）→ 觸發 `approve.yml`；值班助理修法的「✅ 合併」「❌ 不要」「↩️ 撤回」（`fx:m:`／`fx:n:`＋分支名稱、`fx:r:`＋合併的 commit）→ 觸發 `fix.yml`；其他 → 說明 |
+| `POST` | Telegram 的 Update（`message`、`callback_query`），標頭 `X-Telegram-Bot-Api-Secret-Token`＝`lib/tg_secret.mjs` 由 `SEND_API_KEY` 算出的值 | `200 ok`（先回、背景處理）；驗證碼不對 `403`；沒設定 `500`。只回覆 `TELEGRAM_OWNER_CHAT`：直接打字 → AI 助理（`lib/assistant_chat.mjs`，Gemini 查資料回答；要改程式的叫醒 Claude 值班助理 `mode: chat`）；AI 助理提議的「✅ 確認」（`ai:m:<時段>`、`ai:p:<平台>`、`ai:s`）→ 先寫 `adminLog`，再觸發 `mail.yml`、`threads.yml`／`facebook.yml`／`telegram.yml` 或 `site.yml`；Facebook 留言卡片（`/comments/tick` 發的）的「✅ 送出」「🔄 換一個」「🙈 不回」（`cm:s:`／`cm:r:`／`cm:x:`＋留言編號）、直接回覆卡片＝用打的字回覆 → 送出前確認粉專還沒回過、先寫 `adminLog`（`fb-reply`），再用粉專身分回覆；8 個選單按鈕或指令（`/status`、`/report`、`/stats`、`/shorts`、`/research`、`/readers`、`/learning`、`/weekly`、`/help`，見 [lib/bot_views.mjs](../lib/bot_views.mjs)）；「🔄 重新整理」改寫原來那則狀況；週報建議的「✅ 同意」「❌ 不要」（`ap:`／`rj:`＋建議編號）→ 觸發 `approve.yml`；值班助理修法的「✅ 合併」「❌ 不要」「↩️ 撤回」（`fx:m:`／`fx:n:`＋分支名稱、`fx:r:`＋合併的 commit）→ 觸發 `fix.yml`；其他 → 說明 |
 | `GET` | 無 | `200`，一行字（確認端點存在） |
 
 ### `/u`（一鍵退訂）

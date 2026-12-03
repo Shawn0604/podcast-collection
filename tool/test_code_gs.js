@@ -40,7 +40,7 @@ globalThis.__cache = __cache;
 const __triggers = [];
 const __google = {};
 const g = {
-  ScriptApp: { getProjectTriggers: () => __triggers, newTrigger: h => ({ timeBased: () => ({ everyHours: () => ({ create: () => __triggers.push({ getHandlerFunction: () => h }) }) }) }), getService: () => ({ getUrl: () => '' }) },
+  ScriptApp: { getProjectTriggers: () => __triggers, newTrigger: h => { const t = { create: () => __triggers.push({ getHandlerFunction: () => h }) }; return { timeBased: () => ({ everyHours: () => t, everyMinutes: () => t }) }; }, getService: () => ({ getUrl: () => '' }) },
   CacheService: { getScriptCache: () => ({ get: k => __cache.has(k) ? __cache.get(k) : null, put: (k, v) => __cache.set(k, v), remove: k => __cache.delete(k) }) },
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k], setProperty: (k, v) => props[k] = v, getProperties: () => Object.assign({}, props), deleteProperty: k => { delete props[k]; } }) },
   SpreadsheetApp: { openById: () => ({ getSheetByName: () => sheetObj }) },
@@ -202,6 +202,9 @@ assert.strictEqual(api.apiSubscribers().subscribers.find(x => x.line === LA).wav
 assert.strictEqual(post({ api: 'ensureTriggers', key: 'bad' }).error, 'unauthorized', 'triggers need key');
 assert.ok(post({ api: 'ensureTriggers', key: 'k' }).created, 'trigger created');
 assert.strictEqual(post({ api: 'ensureTriggers', key: 'k' }).created, false, 'trigger only once');
+assert.ok(__triggers.some(t => t.getHandlerFunction() === 'commentTick'), '留言回覆每 15 分鐘的觸發器');
+assert.ok(post({ api: 'adminLog', key: 'k', who: 'Telegram', act: 'fb-reply', note: 'x' }).ok, 'adminLog 認得 fb-reply');
+assert.ok(post({ api: 'adminLog', key: 'k', who: 'AI 助理', act: 'chat-action', note: 'x' }).ok, 'adminLog 認得 chat-action');
 const ws = post({ api: 'waveStatus', key: 'k' });
 assert.ok(ws.trigger && ws.readers.americas >= 1, 'wave status');
 console.log('all wave tests passed');
