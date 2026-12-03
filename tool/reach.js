@@ -142,26 +142,90 @@ const FB_VIEW_METRICS = ['post_media_view', 'post_impressions'];
 async function facebook(page, today) {
   const G = 'https://graph.facebook.com/v27.0', q = 'access_token=' + encodeURIComponent(page.token);
   const list = await getJson(G + '/' + page.id + '/published_posts?fields=id,message,created_time,permalink_url,status_type,attachments%7Btarget%7Bid%7D%7D&limit=50&since=' + sinceOf(today) + '&' + q, 'Facebook 貼文列表');
-  const rows = [];
+  const rows = [], aud = audAcc();
   for (const p of list.data || []) {
-    let views = null, used = '', last = '';
-    for (const metric of FB_VIEW_METRICS) {
+    const type = /video/.test(p.status_type || '') || isShort(p.message) || /\/reel\//.test(p.permalink_url || '') ? 'video' : 'post';
+    // 先一次拿觀看＋觸及＋互動（短影音再加觀眾輪廓）；拿不到就退回原本只拿觀看數的寫法
+    const st = await fbPostStats(G, q, p.id, type === 'video');
+    let views = st ? st.views : null, used = st ? 'post_media_view' : '', last = '';
+    if (views === null) for (const metric of FB_VIEW_METRICS) {
       try { const m = metricsOf(await getJson(G + '/' + p.id + '/insights?metric=' + metric + '&' + q, 'Facebook 洞察報告')); if (m[metric] !== undefined) { views = m[metric]; used = metric; break; } }
       catch (e) { last = e.message; }
     }
     if (views === null) throw new Error(last || 'Facebook 洞察報告沒有觀看數');
-    const type = /video/.test(p.status_type || '') || isShort(p.message) || /\/reel\//.test(p.permalink_url || '') ? 'video' : 'post';
-    const extra = { metric: used };
+    const extra = Object.assign({ metric: used }, st ? st.extra : {});
     if (clipOf(p.message)) extra.clip = clipOf(p.message);
     if (slotOf(p.message)) extra.slot = 'b';
     if (type === 'video') try { Object.assign(extra, await fbWatch(G, q, p)); } catch (e) { console.warn('Facebook 觀看秒數抓不到（' + p.id + '）：' + e.message); }
+    if (st && st.aud) aud.add(st.aud);
     rows.push({ kind: 'post', platform: 'facebook', item: p.id, date: taipeiDate(Date.parse(p.created_time)), published: p.created_time || '', title: titleOf(p.message), url: p.permalink_url || '',
       type, value: views, extra });
   }
   const info = await getJson(G + '/' + page.id + '?fields=followers_count,fan_count&' + q, 'Facebook 粉專資料');
   const fans = info.followers_count !== undefined ? info.followers_count : info.fan_count;
   if (fans !== undefined) rows.push({ kind: 'audience', platform: 'facebook', item: today, date: today, value: fans });
+  const sum = aud.summary();
+  if (sum) rows.push({ kind: 'fbaud', platform: 'facebook', item: today, date: today, value: sum.n, extra: sum });
   return rows;
+}
+
+// ===== Facebook 觀眾輪廓與互動（2026-12-03，使用者：FB 後台的數據蠻有參考意義的，你可以抓出來嗎）=====
+// Graph API 實測（tool 探測 2026-12-03）：年齡性別、地區、國家要從「貼文」的 insights 拿（從影片的 video_insights 拿會回 unknown error）；
+// 三個都是「觀看時間」的分布（年齡性別、地區是毫秒，國家是分鐘），所以用來看比例，不是人數。粉專層級的人口統計（page_fans_*）Meta 已經停用
+const FB_POST_BASE = 'post_media_view,post_total_media_view_unique,post_clicks_by_type,post_activity_by_action_type';
+const FB_POST_AUD = 'post_video_view_time_by_age_bucket_and_gender,post_video_view_time_by_region_id,post_video_view_time_by_country_id';
+// insights 原始值：{ name: 數字或物件 }；同名多筆（例：lifetime 和 day）取 lifetime
+const rawOf = j => { const o = {}; (j.data || []).forEach(m => { if (o[m.name] !== undefined && m.period !== 'lifetime') return;
+  o[m.name] = m.total_value ? m.total_value.value : ((m.values || [])[0] || {}).value; }); return o; };
+async function fbPostStats(G, q, id, video) {
+  let raw = null;
+  for (const metric of video ? [FB_POST_BASE + ',' + FB_POST_AUD, FB_POST_BASE] : [FB_POST_BASE]) {
+    try { raw = rawOf(await getJson(G + '/' + id + '/insights?metric=' + metric + '&' + q, 'Facebook 洞察報告')); break; } catch (e) { /* 換下一種 */ }
+  }
+  if (!raw || raw.post_media_view === undefined) return null;
+  const n = v => Number(v) || 0, clicks = raw.post_clicks_by_type || {}, act = raw.post_activity_by_action_type || {};
+  const extra = { reach: n(raw.post_total_media_view_unique), link: n(clicks['link clicks']), likes: n(act.like), cm: n(act.comment), sh: n(act.share) };
+  const ag = raw.post_video_view_time_by_age_bucket_and_gender, rg = raw.post_video_view_time_by_region_id, ct = raw.post_video_view_time_by_country_id;
+  const aud = ag && typeof ag === 'object' ? { ag, rg: rg || {}, ct: ct || {} } : null;
+  if (aud) Object.assign(extra, audOf(aud));
+  return { views: n(raw.post_media_view), extra, aud };
+}
+// 一支影片的三個重點：男性占幾 %、55 歲以上占幾 %、台灣以外占幾 %（都以觀看時間算；不知道性別的不算進分母）
+function audOf({ ag, ct }) {
+  let mf = 0, m = 0, all = 0, o55 = 0;
+  for (const [k, v] of Object.entries(ag || {})) { const [g, a] = k.split('.'); all += v; if (g === 'M' || g === 'F') { mf += v; if (g === 'M') m += v; } if (a === '55-64' || a === '65+') o55 += v; }
+  const cAll = Object.values(ct || {}).reduce((s, v) => s + v, 0), tw = Object.entries(ct || {}).filter(([k]) => /\(TW\)$/.test(k)).reduce((s, [, v]) => s + v, 0);
+  const pct = (a, b) => b ? Math.round(a / b * 100) : null;
+  const o = {}; if (mf) o.male = pct(m, mf); if (all) o.o55 = pct(o55, all); if (cAll) o.abroad = 100 - pct(tw, cAll);
+  return o;
+}
+const AGES = ['13-17', '18-24', '25-34', '35-44', '45-54', '55-64', '65+'];
+const TW_CITY = { 'New Taipei City': '新北', Taipei: '台北', Taoyuan: '桃園', 'Taoyuan City': '桃園', Taichung: '台中', Tainan: '台南', Kaohsiung: '高雄', Keelung: '基隆', 'Keelung City': '基隆',
+  Hsinchu: '新竹縣', 'Hsinchu City': '新竹市', 'Hsinchu County': '新竹縣', Miaoli: '苗栗', Changhua: '彰化', Nantou: '南投', Yunlin: '雲林', Chiayi: '嘉義縣', 'Chiayi City': '嘉義市', 'Chiayi County': '嘉義縣',
+  Pingtung: '屏東', Yilan: '宜蘭', Hualien: '花蓮', Taitung: '台東', Penghu: '澎湖', Kinmen: '金門', Lienchiang: '連江' };
+const COUNTRY = { TW: '台灣', US: '美國', MY: '馬來西亞', HK: '香港', SG: '新加坡', CA: '加拿大', JP: '日本', TH: '泰國', AU: '澳洲', VN: '越南', CN: '中國', GB: '英國', MO: '澳門', ID: '印尼',
+  PH: '菲律賓', NZ: '紐西蘭', DE: '德國', FR: '法國', KR: '南韓', BR: '巴西', NL: '荷蘭', KH: '柬埔寨', MM: '緬甸', IN: '印度', AE: '阿聯' };
+const regionName = k => { const [a, b] = String(k).split(' - '); return b === 'Taiwan' ? (TW_CITY[a] || a) : b ? a + '（' + b + '）' : a; };
+const countryName = k => { const m = String(k).match(/\(([A-Z]{2})\)$/); return m && COUNTRY[m[1]] ? COUNTRY[m[1]] : String(k).replace(/\s*\([A-Z]{2}\)$/, ''); };
+// 最近 14 天每支 Facebook 短影音的觀眾加總（以觀看時間加權）→ 一列 kind fbaud（後台〈曝光〉「誰在看」）
+function audAcc() {
+  const g = { M: 0, F: 0, U: 0 }, a = {}, r = {}, c = {}; let n = 0;
+  const top = (o, name, k) => { const all = Object.values(o).reduce((s, v) => s + v, 0); const m = {};
+    for (const [key, v] of Object.entries(o)) { const nm = name(key); m[nm] = (m[nm] || 0) + v; }
+    return Object.entries(m).sort((x, y) => y[1] - x[1]).slice(0, k).map(([nm, v]) => [nm, Math.round(v / all * 1000) / 10]); };
+  return {
+    add({ ag, rg, ct }) { n++;
+      for (const [k, v] of Object.entries(ag)) { const [gg, age] = k.split('.'); g[gg in g ? gg : 'U'] += v; a[age] = (a[age] || 0) + v; }
+      for (const [k, v] of Object.entries(rg)) r[k] = (r[k] || 0) + v;
+      for (const [k, v] of Object.entries(ct)) c[k] = (c[k] || 0) + v; },
+    summary() {
+      const all = g.M + g.F + g.U; if (!n || !all) return null;
+      const p = v => Math.round(v / all * 1000) / 10;
+      const cAll = Object.values(c).reduce((s, v) => s + v, 0), tw = Object.entries(c).filter(([k]) => /\(TW\)$/.test(k)).reduce((s, [, v]) => s + v, 0);
+      const abroad = Object.fromEntries(Object.entries(c).filter(([k]) => !/\(TW\)$/.test(k)));
+      return { n, hours: Math.round(all / 3600e3), g: { M: p(g.M), F: p(g.F), U: p(g.U) }, age: Object.fromEntries(AGES.map(k => [k, p(a[k] || 0)])),
+        region: top(r, regionName, 8), abroad: cAll ? Math.round((cAll - tw) / cAll * 1000) / 10 : 0, country: top(abroad, countryName, 8).map(([nm, v]) => [nm, Math.round(v * (cAll - tw) / cAll * 10) / 10]) };
+    } };
 }
 
 // Facebook 短影音：貼文的附件是影片本身（target.id）→ Reels 洞察（blue_reels_play_count、post_video_avg_time_watched 毫秒）＋影片長度（length 秒）。
@@ -173,7 +237,18 @@ async function fbWatch(G, q, p) {
   try { m = metricsOf(await getJson(G + '/' + vid + '/video_insights?metric=blue_reels_play_count,post_video_avg_time_watched&' + q, 'Facebook Reels 洞察')); }
   catch (e) { const t = metricsOf(await getJson(G + '/' + vid + '/video_insights?metric=total_video_avg_time_watched&' + q, 'Facebook 影片洞察')); m = { post_video_avg_time_watched: t.total_video_avg_time_watched }; }
   const info = await getJson(G + '/' + vid + '?fields=length&' + q, 'Facebook 影片長度');
-  return watchOf(m.post_video_avg_time_watched != null ? m.post_video_avg_time_watched / 1000 : null, Number(info.length) || null, m.blue_reels_play_count != null ? { plays: m.blue_reels_play_count } : {});
+  const more = m.blue_reels_play_count != null ? { plays: m.blue_reels_play_count } : {};
+  // 2026-12-03：重播次數、這支影片帶來的新追蹤、留存曲線（post_video_retention_graph：每個點還剩幾 % 的人；實測 10 秒、13.7 秒的影片約一秒一點（13、17 個點），
+  // 68.6 秒的影片固定 41 個點平均分在影片長度上，所以要配 len_s 才知道是第幾秒）。拿不到不影響上面的數字
+  try {
+    const x = await getJson(G + '/' + vid + '/video_insights?metric=fb_reels_replay_count,post_video_followers,post_video_retention_graph&' + q, 'Facebook Reels 洞察');
+    const r = rawOf(x);
+    if (r.fb_reels_replay_count != null) more.replays = Number(r.fb_reels_replay_count) || 0;
+    if (r.post_video_followers != null) more.follows = Number(r.post_video_followers) || 0;
+    const g = r.post_video_retention_graph;
+    if (g && typeof g === 'object') more.ret = Object.keys(g).map(Number).sort((a, b) => a - b).slice(0, 100).map(k => Math.round(Number(g[k]) * 100));
+  } catch (e) { /* 舊影片或非 Reels 沒有這些指標 */ }
+  return watchOf(m.post_video_avg_time_watched != null ? m.post_video_avg_time_watched / 1000 : null, Number(info.length) || null, more);
 }
 
 async function instagram(acct, today) {
@@ -298,4 +373,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error('✗ ' + e.message); process.exit(1); });
-module.exports = { parseTelegram, count, uname, titleOf, metricsOf, youtube, watchOf, fbWatch, clipOf, slotOf };
+module.exports = { parseTelegram, count, uname, titleOf, metricsOf, youtube, watchOf, fbWatch, clipOf, slotOf, rawOf, fbPostStats, audOf, audAcc };

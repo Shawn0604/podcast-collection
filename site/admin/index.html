@@ -891,6 +891,7 @@ function pairBars(rows, unit, names) {
 // ===== 曝光 =====
 // 篩選（期間、平台、類型、語言）放在一列、管下面每一個數字和圖；選擇存在這台裝置（localStorage fm_reach_f）
 const RF_DEF = { days: 7, pf: [], type: 'all', lang: 'all' };
+const AGES_ORDER = ['13-17', '18-24', '25-34', '35-44', '45-54', '55-64', '65+'];
 let RF = (() => { try { return Object.assign({}, RF_DEF, JSON.parse(localStorage.getItem('fm_reach_f') || '{}')); } catch (e) { return Object.assign({}, RF_DEF); } })();
 const saveRF = () => { try { localStorage.setItem('fm_reach_f', JSON.stringify(RF)); } catch (e) {} };
 const langOf = x => /[㐀-鿿]/.test(x.title || '') ? 'zh' : 'en';
@@ -970,6 +971,26 @@ async function renderReach(useCached) {
     ? '<div style="overflow:auto"><table><tr><th>平台</th><th class="num">支數</th><th class="num">平均看</th><th class="num">平均看完</th><th class="num">前 3 秒滑走</th></tr>' + retRows + '</table></div>'
       + '<p class="note">平台先把影片推給一小群人，看得越久、越少人滑走，才會再推給沒追蹤的人。影片約 60–85 秒；Instagram 不給影片長度，所以沒有看完 %，只有前 3 秒滑走（官方估算）</p>'
     : '<p class="empty">還沒有留存數字（每天 23:30 抓一次）</p>') + '</div>';
+  // ---- Facebook 短影音：誰在看、帶來什麼（2026-12-03，使用者：FB 後台的數據蠻有參考意義的，你可以抓出來嗎）----
+  // tool/reach.js 每天抓：觸及人數、讚／留言／分享、連結點擊、這支影片帶來的新追蹤；觀眾輪廓是最近 14 天每支 FB 短影音以觀看時間加總（kind fbaud）
+  // 不管「平台」篩選（這張只講 Facebook），期間、語言照篩選
+  const fbv = r.posts.filter(x => x.platform === 'facebook' && x.type === 'video' && x.fb && inDays(x.date, -(N - 1), 0) && (RF.lang === 'all' || langOf(x) === RF.lang));
+  const fbSum = k => fbv.reduce((s, x) => s + (Number(x.fb[k]) || 0), 0), A = r.fbaud;
+  const fbStat = (n, t) => '<div><b style="font-size:18px;display:block">' + n + '</b><small class="note" style="white-space:nowrap">' + t + '</small></div>';
+  const fbTop = fbv.filter(x => x.fb.follows > 0).sort((a, b) => b.fb.follows - a.fb.follows).slice(0, 5);
+  const pctRows = (pairs, c) => pairs.map(([label, v]) => ({ label, value: v, c, tip: label }));
+  const AGE_LABEL = { '13-17': '13–17 歲', '18-24': '18–24 歲', '25-34': '25–34 歲', '35-44': '35–44 歲', '45-54': '45–54 歲', '55-64': '55–64 歲', '65+': '65 歲以上' };
+  const fbCard = (fbv.length || A) ? '<div class="card"><h2>Facebook 短影音：誰在看、帶來什麼　<span class="note">最近 ' + N + ' 天 ' + fbv.length + ' 支・數字晚 1–2 天</span></h2>'
+    + (fbv.length ? '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px 10px;margin:4px 0 6px">' + fbStat(nfmt(fbSum('reach')), '看到的人（不重複）') + fbStat('+' + nfmt(fbSum('follows')), '影片帶來的新追蹤') + fbStat(nfmt(fbSum('link')), '連結點擊')
+      + fbStat(nfmt(fbSum('likes')), '讚') + fbStat(nfmt(fbSum('cm')), '留言') + fbStat(nfmt(fbSum('sh')), '分享') + '</div>' : '')
+    + (fbTop.length ? '<h3 style="margin:14px 0 6px;font-size:14px">帶來最多新追蹤的影片</h3>' + hbars(fbTop.map(x => ({ label: x.title || '（沒有文字）', href: x.url, value: x.fb.follows, c: 'var(--s1)',
+        sub: md(x.date) + '・觀看 ' + nfmt(x.views) + (x.watch && x.watch.pct != null ? '・看完 ' + x.watch.pct + '%' : '') + (x.fb.o55 != null ? '・55 歲以上 ' + x.fb.o55 + '%' : ''), tip: md(x.date) })), ' 人') : '')
+    + (A ? '<div class="grid g2" style="margin-top:14px"><div><h3 style="margin:0 0 6px;font-size:14px">年齡　<span class="note">%</span></h3>' + hbars(pctRows(AGES_ORDER.map(k => [AGE_LABEL[k] || k, (A.age || {})[k] || 0]), 'var(--s1)'), '%')
+        + '<p class="note">男性 ' + ((A.g || {}).M || 0) + '%・女性 ' + ((A.g || {}).F || 0) + '%' + ((A.g || {}).U ? '・沒填 ' + A.g.U + '%' : '') + '</p></div>'
+      + '<div><h3 style="margin:0 0 6px;font-size:14px">地區　<span class="note">%</span></h3>' + hbars(pctRows(A.region || [], 'var(--s1)'), '%')
+        + '<p class="note">台灣以外 ' + (A.abroad || 0) + '%' + ((A.country || []).length ? '：' + A.country.slice(0, 6).map(([n, v]) => esc(n) + ' ' + v + '%').join('、') : '') + '</p></div></div>'
+      + '<p class="note">觀眾輪廓是最近 14 天 ' + (A.n || 0) + ' 支 Facebook 短影音、以觀看時間算的比例（不是人數），' + md(A.date) + ' 抓的；「新追蹤」是看了這支影片後追蹤粉專的人</p>' : '')
+    + '</div>' : '';
   // ---- 最多人看的 10 則（橫條，顏色＝平台）----
   const pfOf = id => REACH_PF.find(p => p.id === id) || { short: id, c: 'var(--muted)' };
   const best = cur.slice().sort((a, b) => b.views - a.views).slice(0, 10);
@@ -1010,12 +1031,12 @@ async function renderReach(useCached) {
   const sortKey = RF.sort === 'views' ? 'views' : 'date';
   const allRows = cur.slice().sort((a, b) => sortKey === 'views' ? b.views - a.views : (a.date < b.date ? 1 : a.date > b.date ? -1 : b.views - a.views));
   const ptable = '<div class="card"><h2>全部貼文　<span class="note">' + allRows.length + ' 則・照上面的篩選</span></h2>' + (allRows.length
-    ? '<div style="overflow:auto"><table><tr><th>貼文</th><th class="num"><button type="button" class="thsort' + (sortKey === 'date' ? ' on' : '') + '" data-sort="date">日期</button></th><th class="num"><button type="button" class="thsort' + (sortKey === 'views' ? ' on' : '') + '" data-sort="views">觀看</button></th><th class="num">平均看</th></tr>'
+    ? '<div style="overflow:auto"><table><tr><th>貼文</th><th class="num"><button type="button" class="thsort' + (sortKey === 'date' ? ' on' : '') + '" data-sort="date">日期</button></th><th class="num"><button type="button" class="thsort' + (sortKey === 'views' ? ' on' : '') + '" data-sort="views">觀看</button></th><th class="num">平均看</th><th class="num">新追蹤</th></tr>'
       + allRows.map(x => '<tr><td>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title || '（沒有文字）') + '</a>' : esc(x.title || '（沒有文字）'))
-        + '<small class="note" style="display:block"><i class="sw" style="background:' + pfOf(x.platform).c + '"></i>' + esc(pfOf(x.platform).short) + '・' + (x.type === 'video' ? '短影音' : '圖文') + '・' + (langOf(x) === 'zh' ? '中文' : '英文') + '</small></td><td class="num">' + md(x.date) + '</td><td class="num">' + nfmt(x.views) + '</td><td class="num">' + (x.watch ? x.watch.avg_s + ' 秒' + (x.watch.pct != null ? '・' + x.watch.pct + '%' : '') : '—') + '</td></tr>').join('') + '</table></div>'
+        + '<small class="note" style="display:block"><i class="sw" style="background:' + pfOf(x.platform).c + '"></i>' + esc(pfOf(x.platform).short) + '・' + (x.type === 'video' ? '短影音' : '圖文') + '・' + (langOf(x) === 'zh' ? '中文' : '英文') + '</small></td><td class="num">' + md(x.date) + '</td><td class="num">' + nfmt(x.views) + '</td><td class="num">' + (x.watch ? x.watch.avg_s + ' 秒' + (x.watch.pct != null ? '・' + x.watch.pct + '%' : '') : '—') + '</td><td class="num">' + (x.fb && x.fb.follows != null ? '+' + x.fb.follows : '—') + '</td></tr>').join('') + '</table></div>'
     : '<p class="empty">這個條件下沒有貼文</p>') + '</div>';
   const keepY = window.scrollY;
-  main.innerHTML = head + strip + alert + weakCard + fbar + kpis + daily + '<div class="grid g2">' + pfCard + cmpCard + '</div>' + retCard + topCard + funnel + audCard + siteCards + ptable;
+  main.innerHTML = head + strip + alert + weakCard + fbar + kpis + daily + '<div class="grid g2">' + pfCard + cmpCard + '</div>' + retCard + fbCard + topCard + funnel + audCard + siteCards + ptable;
   if (useCached === true) window.scrollTo(0, keepY);  // 按篩選時畫面不要跳回最上面
   const onChip = main.querySelector('.chips .chip.on:not([data-pf=""])'), chipRow = main.querySelector('.chips');
   if (onChip && chipRow) chipRow.scrollLeft = Math.max(0, onChip.offsetLeft - chipRow.offsetLeft - 24);

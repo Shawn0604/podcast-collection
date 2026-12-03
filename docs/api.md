@@ -328,7 +328,7 @@ curl -sL -H 'Content-Type: text/plain' -d "{\"key\":\"$SEND_API_KEY\",\"api\":\"
 
 | 參數 | 格式 | 說明 |
 |---|---|---|
-| `rows` | 陣列，最多 800 筆 | 每筆 `{ kind, platform, item, date, title?, url?, type?, value, extra? }`。`kind`：`post`、`audience`、`delivered`、`status`、`visits`、`page`、`ref`；`platform`：`telegram-zh`、`telegram-en`、`line`、`threads`、`facebook`、`instagram`、`site`；`item`：貼文編號或日期（英數字、`.`、`:`、`-`）；`date`：台北日期。格式不對的那一筆略過 |
+| `rows` | 陣列，最多 800 筆 | 每筆 `{ kind, platform, item, date, title?, url?, type?, value, extra? }`。`kind`：`post`、`audience`、`delivered`、`status`、`visits`、`page`、`ref`、`fbaud`（FB 短影音最近 14 天的觀眾輪廓，2026-12-03）；`extra` 存成 JSON，最多 1,500 字；`platform`：`telegram-zh`、`telegram-en`、`line`、`threads`、`facebook`、`instagram`、`site`；`item`：貼文編號或日期（英數字、`.`、`:`、`-`）；`date`：台北日期。格式不對的那一筆略過 |
 
 同一組平台、種類、項目再寫一次是更新那一列（觀看數會增加）。回應：`{ ok: true, added, updated }`；`rows` 不是陣列或超過 800 筆 `{ ok: false, error: "bad reachLog" }`。
 
@@ -347,7 +347,7 @@ curl -sL -H 'Content-Type: text/plain' -d "{\"key\":\"$SEND_API_KEY\",\"api\":\"
 後台〈研究〉「進站之後」那一行的資料。不用參數。回應：`{ ok, today, rows: [ { date, event, page, src, count } ] }`（最近 14 天；來源 `check…`、`test…` 是上線驗證、測試時自己點的，不列）。
 
 #### `adminReach`
-後台「曝光」分頁的資料。不用參數。回應：`{ ok, today, updated, updatedAt, posts, audience, delivered, visits, pages, refs, status }`：`posts` 是最近 30 天的貼文 `[ { date, platform, item, title, url, type, views, at } ]`，`audience`、`delivered`、`visits` 是最近 60 天每天的人數、送出則數、網站造訪 `[ { date, platform, value, extra } ]`（新的在前），`pages`、`refs` 是網站最近一次算的熱門頁面與來源 `[ { date, title, url, value, extra } ]`（由多到少），`status` 是每個平台最後一次抓的結果 `{ 平台: { date, ok, note, at } }`，`updated` 是最後寫入時間（`MM/dd HH:mm`，沒有資料是空字串），`updatedAt` 是同一個時間的毫秒數（沒有資料是 0）。
+後台「曝光」分頁的資料。不用參數。回應：`{ ok, today, updated, updatedAt, posts, audience, delivered, visits, pages, refs, status, fbaud }`：`posts` 是最近 30 天的貼文 `[ { date, platform, item, title, url, type, views, at, watch, fb } ]`（`watch`＝短影音留存 `{ avg_s, len_s, pct, skip3 }`；`fb`＝Facebook 的 `{ reach, link, likes, cm, sh, replays, follows, ret, male, o55, abroad }`，其他平台是 `null`；欄位見 reach.md），`fbaud` 是最新一列 FB 觀眾輪廓 `{ date, n, hours, g, age, region, abroad, country }`（沒有是 `null`），`audience`、`delivered`、`visits` 是最近 60 天每天的人數、送出則數、網站造訪 `[ { date, platform, value, extra } ]`（新的在前），`pages`、`refs` 是網站最近一次算的熱門頁面與來源 `[ { date, title, url, value, extra } ]`（由多到少），`status` 是每個平台最後一次抓的結果 `{ 平台: { date, ok, note, at } }`，`updated` 是最後寫入時間（`MM/dd HH:mm`，沒有資料是空字串），`updatedAt` 是同一個時間的毫秒數（沒有資料是 0）。
 
 **LINE webhook（[functions/line/webhook.js](../functions/line/webhook.js)）用的。** 這幾個可以多帶 `profile`（`{ name, pic }`），處理完會把 LINE 顯示名稱與大頭貼存起來：
 

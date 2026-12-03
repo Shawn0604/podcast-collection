@@ -1096,7 +1096,8 @@ function socialSummary(rows, n) {
 // kind：post（一則貼文，item＝貼文編號，date＝發文日）／audience（那天的追蹤人數）／delivered（那天送出的訊息則數）／status（那天最後一次抓的結果，value 1＝成功、0＝失敗，title＝原因）
 // 網站（platform site）：visits（那天的造訪次數，extra.views＝瀏覽次數）／page（最近 14 天某一頁的瀏覽次數，title＝路徑）／ref（最近 14 天從某個網站連過來的造訪次數，title＝網站，空白＝直接開啟）；page、ref 每天整批重算，date＝抓的那天
 const REACH_HEAD = ['key', 'date', 'platform', 'kind', 'item', 'title', 'url', 'type', 'value', 'extra', 'updated'];
-const REACH_KINDS = ['post', 'audience', 'delivered', 'status', 'visits', 'page', 'ref'];
+// fbaud（2026-12-03）：Facebook 短影音最近 14 天的觀眾輪廓（性別、年齡、地區、國家，以觀看時間算的 %），item＝抓的那天
+const REACH_KINDS = ['post', 'audience', 'delivered', 'status', 'visits', 'page', 'ref', 'fbaud'];
 const REACH_PLATFORMS = ['telegram-zh', 'telegram-en', 'line', 'threads', 'facebook', 'instagram', 'youtube', 'site'];
 function reachLog(p) {
   if (!Array.isArray(p.rows) || p.rows.length > 800) return { ok: false, error: 'bad reachLog' };
@@ -1106,7 +1107,7 @@ function reachLog(p) {
     if (REACH_KINDS.indexOf(kind) < 0 || REACH_PLATFORMS.indexOf(platform) < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^[\w.:-]+$/.test(item)) return;
     const key = platform + '|' + kind + '|' + item, url = String(x.url || '');
     incoming[key] = [key, "'" + date, platform, kind, "'" + item, String(x.title || '').slice(0, 200), /^https:\/\//.test(url) ? url.slice(0, 300) : '',
-      String(x.type || '').slice(0, 10), Number(x.value) || 0, x.extra ? JSON.stringify(x.extra).slice(0, 300) : '', now];
+      String(x.type || '').slice(0, 10), Number(x.value) || 0, x.extra ? JSON.stringify(x.extra).slice(0, 1500) : '', now];
   });
   const s = logSheet(REACH, REACH_HEAD), n = s.getLastRow() - 1, W = REACH_HEAD.length;
   const vals = n > 0 ? s.getRange(2, 1, n, W).getValues() : [];
@@ -1154,7 +1155,7 @@ function adminFunnel() {
 // 後台「曝光」：最近 30 天的貼文、最近 60 天每天的人數、送出則數與網站造訪、每個平台最後一次抓的結果、網站最近一次算的熱門頁面與來源
 function adminReach() {
   const s = sheet().getParent().getSheetByName(REACH);
-  const out = { ok: true, today: today(), updated: '', updatedAt: 0, posts: [], audience: [], delivered: [], visits: [], pages: [], refs: [], status: {} };
+  const out = { ok: true, today: today(), updated: '', updatedAt: 0, posts: [], audience: [], delivered: [], visits: [], pages: [], refs: [], status: {}, fbaud: null };
   if (!s || s.getLastRow() < 2) return out;
   const d30 = dayOf(new Date(Date.now() - 30 * 86400e3)), d60 = dayOf(new Date(Date.now() - 60 * 86400e3));
   let last = 0;
@@ -1164,9 +1165,11 @@ function adminReach() {
     if (up > last) last = up;
     const at = up ? Utilities.formatDate(new Date(up), TZ, 'MM/dd HH:mm') : '';
     if (kind === 'post' && date >= d30) out.posts.push({ date, platform, item: String(v[4]).replace(/^'/, ''), title: String(v[5]), url: String(v[6]), type: String(v[7]), views: Number(v[8]) || 0, at,
-      watch: extra && extra.avg_s != null ? { avg_s: extra.avg_s, len_s: extra.len_s, pct: extra.pct, skip3: extra.skip3 } : null });  // 短影音留存（tool/reach.js，2026-12-02）
+      watch: extra && extra.avg_s != null ? { avg_s: extra.avg_s, len_s: extra.len_s, pct: extra.pct, skip3: extra.skip3 } : null,  // 短影音留存（tool/reach.js，2026-12-02）
+      fb: extra && extra.reach != null ? { reach: extra.reach, link: extra.link, likes: extra.likes, cm: extra.cm, sh: extra.sh, replays: extra.replays, follows: extra.follows, ret: extra.ret, male: extra.male, o55: extra.o55, abroad: extra.abroad } : null });  // FB 觸及、互動、觀眾（2026-12-03）
     else if ((kind === 'audience' || kind === 'delivered' || kind === 'visits') && date >= d60) out[kind].push({ date, platform, value: Number(v[8]) || 0, extra });
     else if (kind === 'page' || kind === 'ref') out[kind + 's'].push({ date, title: String(v[5]), url: String(v[6]), value: Number(v[8]) || 0, extra });
+    else if (kind === 'fbaud' && extra && (!out.fbaud || date >= out.fbaud.date)) out.fbaud = Object.assign({ date }, extra);
     else if (kind === 'status' && (!out.status[platform] || date >= out.status[platform].date)) out.status[platform] = { date, ok: Number(v[8]) === 1, note: String(v[5]), at };
   });
   if (last) { out.updated = Utilities.formatDate(new Date(last), TZ, 'MM/dd HH:mm'); out.updatedAt = last; }

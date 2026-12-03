@@ -35,7 +35,22 @@
 | YouTube Shorts | `avg_s`、`len_s`、`pct` | YouTube Analytics `reports?ids=channel==MINE&metrics=averageViewDuration,averageViewPercentage&dimensions=video`（晚 1–2 天）；權杖要有 `yt-analytics.readonly`，2026-12-02 第一次授權沒有這個範圍，讀不到就略過（重跑 `node tool/youtube.js setup` 補上） |
 | Threads、Telegram | 沒有觀看時間 | — |
 
-試算表 `extra` 欄最多 300 字，所以不存留存曲線。
+**Facebook 觸及、互動、觀眾輪廓**（2026-12-03，使用者：FB 後台的數據蠻有參考意義的，你可以抓出來嗎）：先用一支只讀的探測程式在分支上實測（Graph API v27.0、粉專權杖），能拿到的才接進來。
+
+| 存在哪 | 欄位 | 來源 |
+|---|---|---|
+| 每則 FB 貼文的 `extra` | `reach` 看到的人（不重複）、`link` 連結點擊、`likes`、`cm` 留言、`sh` 分享 | `/{貼文}/insights?metric=post_media_view,post_total_media_view_unique,post_clicks_by_type,post_activity_by_action_type`（和觀看數同一次呼叫；拿不到就退回原本只拿觀看數） |
+| FB 短影音的 `extra` | `replays` 重播次數、`follows` 看了這支影片後追蹤粉專的人、`ret` 留存曲線：每個點還剩幾 % 的人（陣列；實測短影片約一秒一點，例：10 秒 13 個點、13.7 秒 17 個點；68.6 秒的影片是 41 個點平均分在影片長度上，要配 `len_s` 換算成秒） | `/{影片}/video_insights?metric=fb_reels_replay_count,post_video_followers,post_video_retention_graph`（另一次呼叫，拿不到不影響觀看秒數） |
+| FB 短影音的 `extra` | `male` 男性 %（不含沒填性別）、`o55` 55 歲以上 %、`abroad` 台灣以外 % | 同一次貼文 insights 加 `post_video_view_time_by_age_bucket_and_gender,post_video_view_time_by_region_id,post_video_view_time_by_country_id` |
+| 一列 `kind: fbaud`（item＝抓的那天） | 最近 14 天每支 FB 短影音加總：`g` 性別 %、`age` 七個年齡層 %、`region` 前 8 個地區 %（台灣縣市寫中文）、`abroad` 台灣以外 %、`country` 台灣以外前 8 國 %（占全部的 %）、`n` 幾支、`hours` 總觀看小時 | 同上三個指標加總 |
+
+實測結果與限制：
+- 年齡性別、地區、國家**只能從貼文拿**（`/{貼文}/insights`）；從影片拿（`/{影片}/video_insights`）回 `unknown error`。三個都是**觀看時間**的分布（年齡性別、地區是毫秒，國家是分鐘），所以只看比例，不是人數；FB 後台畫面是「看 3 秒以上的次數」，比例接近但數字不同
+- 粉專層級的人口統計（`page_fans_country`、`page_fans_gender_age`、`page_impressions_by_age_gender_unique`）Meta 已經停用；`page_follows_country`、`page_follows_city` 回空的
+- `page_media_view` 等粉專每日指標沒有算進 Reels 的播放（12/02 精華 3 萬次觀看，那天粉專的數字只有幾百），所以不用
+- 12/02 精華 1（13.7 秒）：觀看 29,905＝第一次播放 18,610＋重播 11,295；看到的人 18,646；帶來 51 個追蹤；連結點擊 3；男性 90%、55 歲以上 70%、台灣以外約 9%
+
+試算表 `extra` 欄最多 1,500 字（2026-12-03 從 300 放寬，放得下留存曲線和觀眾輪廓）。
 
 **不做的**：
 

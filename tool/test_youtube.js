@@ -97,6 +97,18 @@ global.fetch = async (url, opt) => {
   assert.deepStrictEqual(await R.fbWatch('g', 'q', {}), {}, 'no attachment → nothing');
   assert.deepStrictEqual(R.watchOf(12, null, { skip3: 40 }), { avg_s: 12, skip3: 40 }, 'Instagram has no length → seconds only');
   assert.strictEqual(R.watchOf(120, 60).pct, 100, 'replays never push past 100%');
+  // Facebook 觀眾輪廓（2026-12-03，數字取自 12/02 精華 1 的實測回應）：性別不分母不算未知、55 歲以上、台灣以外
+  const ag = { 'F.45-54': 4659500, 'M.45-54': 35204220, 'U.55-64': 291654, 'F.55-64': 6628104, 'M.55-64': 67900843, 'F.65+': 7582633, 'M.65+': 76535360 };
+  const ct = { 'Taiwan (TW)': 3434, 'United States (US)': 98, 'Malaysia (MY)': 65, 'Hong Kong (HK)': 47 };
+  assert.deepStrictEqual(R.audOf({ ag, ct }), { male: 90, o55: 80, abroad: 6 });
+  const acc = R.audAcc();
+  acc.add({ ag, rg: { 'New Taipei City - Taiwan': 300, 'Taichung - Taiwan': 200, 'California - United States': 100 }, ct });
+  acc.add({ ag: { 'F.25-34': 1000 }, rg: { 'Taipei - Taiwan': 100 }, ct: { 'Taiwan (TW)': 10 } });
+  const sm = acc.summary();
+  assert.ok(sm.n === 2 && sm.region[0][0] === '新北' && sm.region.some(r => r[0] === 'California（United States）'), JSON.stringify(sm.region));
+  assert.ok(sm.country[0][0] === '美國' && sm.abroad > 5 && sm.abroad < 7 && Math.abs(sm.g.M + sm.g.F + sm.g.U - 100) < 0.5 && sm.age['65+'] > 0, JSON.stringify(sm));
+  assert.strictEqual(R.audAcc().summary(), null, '沒有影片就不寫');
+  assert.deepStrictEqual(R.rawOf({ data: [{ name: 'x', period: 'lifetime', values: [{ value: 5 }] }, { name: 'x', period: 'day', values: [{ value: 0 }] }] }), { x: 5 }, 'lifetime 優先');
   assert.strictEqual(vid[0].url, 'https://www.youtube.com/shorts/V1');
   assert.deepStrictEqual(reachRows.filter(r => r.kind === 'audience').map(r => [r.platform, r.value]), [['youtube', 12]]);
 
