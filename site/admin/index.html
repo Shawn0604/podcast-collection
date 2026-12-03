@@ -265,6 +265,51 @@
   :root { --good:#006300; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --good:#0ca30c; } }
   :root[data-theme="dark"] { --good:#0ca30c; }
+  /* 〈影片〉（2026-12-04）：數字卡走勢線、週曆、熱門影片 */
+  .vsum { display:grid; grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); gap:10px; }
+  .vsum > div { display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+  .vsum b { font-size:26px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.1; }
+  .pc.mid, .pc.wait { background:var(--soft); color:var(--ink2); }
+  .vk { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-top:14px; }
+  .vk > .card { margin:0; display:flex; flex-direction:column; }
+  .vk .kpi b { font-size:26px; }
+  .vk .kpi .spk { margin-top:auto; padding-top:8px; box-sizing:content-box; }
+  .vk .kpi > span em { font-style:normal; font-size:12px; color:var(--muted); margin-left:6px; }
+  .spk { display:block; width:100%; height:34px; margin-top:8px; }
+  .kpi small.spx { display:flex; justify-content:space-between; gap:6px; font-size:11px; }
+  .cal { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:8px; }
+  .cal-d { min-width:0; display:flex; flex-direction:column; gap:8px; }
+  .cal-h { text-align:center; font-size:13px; font-weight:700; color:var(--ink2); padding:6px 4px; border-radius:8px; background:var(--soft); }
+  .cal-h small { font-weight:400; color:var(--muted); }
+  .cal-h.now { background:var(--green); color:#fff; } .cal-h.now small { color:#d7e6dd; }
+  .cal-e { font-size:12px; color:var(--muted); text-align:center; padding:8px 0; }
+  .vc { background:var(--card); border:1px solid var(--hair); border-radius:12px; overflow:hidden; cursor:pointer; min-width:0; }
+  .vc:hover, .vc:focus-visible, .tv:hover .vc-th, .tv:focus-visible .vc-th { border-color:var(--ink2); outline:none; box-shadow:0 0 0 2px color-mix(in srgb, var(--ink2) 30%, transparent); }
+  .vc-th { position:relative; aspect-ratio:16/10; background:#0F3D2E; overflow:hidden; border:1px solid transparent; }
+  .vc-th img { width:100%; height:100%; object-fit:cover; display:block; }
+  .vc-tile { position:absolute; inset:0; padding:22px 8px 8px; color:#C6F432; font-weight:800; font-size:13px; line-height:1.35; overflow:hidden; background:#0F3D2E; }
+  .vc-k { position:absolute; left:6px; top:6px; font-size:11px; font-weight:800; background:rgba(0,0,0,.62); color:#fff; padding:1px 6px; border-radius:6px; }
+  .vc-b { padding:8px; }
+  .vc-t { font-size:12px; color:var(--muted); }
+  .vc-n { font-size:13px; font-weight:700; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin:2px 0 4px; overflow-wrap:anywhere; }
+  .vc-v { display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; font-size:12px; color:var(--muted); }
+  .vc-v b { font-size:15px; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .vc-p { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+  .vp { font-size:11px; font-weight:700; padding:1px 6px; border-radius:6px; background:var(--soft); color:var(--ink2); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .vp i { display:inline-block; width:7px; height:7px; border-radius:2px; margin-right:4px; vertical-align:1px; }
+  .vp.miss { background:color-mix(in srgb, var(--red) 12%, var(--card)); color:var(--red); }
+  .toprow { display:flex; gap:12px; overflow-x:auto; padding:2px 2px 8px; scroll-snap-type:x proximity; }
+  .tv { flex:none; width:144px; scroll-snap-align:start; cursor:pointer; outline:none; }
+  .tv .vc-th { aspect-ratio:9/14; border-radius:12px; margin-bottom:6px; }
+  .tv-v { position:absolute; left:6px; bottom:6px; font-size:12px; font-weight:800; background:rgba(0,0,0,.62); color:#fff; padding:2px 7px; border-radius:6px; }
+  .vd-th .vc-tile, .vd-th img { position:static; display:block; width:100%; max-height:260px; object-fit:cover; border-radius:12px; margin-bottom:12px; }
+  .vd-th .vc-tile { min-height:120px; font-size:18px; padding:14px; }
+  @media (max-width:900px) {
+    .cal { grid-template-columns:1fr; gap:12px; }
+    .cal-d { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+    .cal-h, .cal-e { grid-column:1/-1; text-align:left; padding:6px 10px; }
+    .cal-e { padding:0 10px; }
+  }
   .fbar { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; position:sticky; top:var(--hh, 56px); z-index:6; margin:0 -4px 14px; padding:10px 4px; background:var(--bg); }
   .seg { display:inline-flex; border:1px solid var(--hair); border-radius:10px; overflow:hidden; background:var(--card); }
   .seg button { font:inherit; font-size:13px; font-weight:700; border:0; background:transparent; color:var(--ink2); padding:7px 12px; cursor:pointer; }
@@ -1065,6 +1110,176 @@ async function renderReach(useCached) {
   };
 }
 
+// ===== 影片（2026-12-04，使用者：參考 FB 後台，「我要知道我所有發布的影片是否成功，以及曝光度」）=====
+// 和〈曝光〉同一份資料（adminReach，每晚 23:30 抓）。一支影片＝同一個標題貼到各平台的那幾則（早上那支、傍晚那支、精華、英文版）。
+// 上：成績總表（每支成功了沒）→ 數字卡＋每天走勢（像 FB「成果」）→ 週曆（像 FB「規劃工具」：每支有縮圖、各平台發了沒、觀看、成績）
+// → 最多人看的影片（像 FB「熱門內容」）。點影片看各平台的細節
+// 成績：發出不到一天＝累積中；Facebook 觀看不到 WEAK_VIEWS＝沒被推送；同類影片（主影片／精華、中／英分開）觀看中位數的 2 倍以上＝表現好、不到一半＝偏低，其他＝一般
+const VF_DEF = { days: 7, lang: 'all', kind: 'all' };
+let VF = (() => { try { return Object.assign({}, VF_DEF, JSON.parse(localStorage.getItem('fm_video_f') || '{}')); } catch (e) { return Object.assign({}, VF_DEF); } })();
+const saveVF = () => { try { localStorage.setItem('fm_video_f', JSON.stringify({ days: VF.days, lang: VF.lang, kind: VF.kind })); } catch (e) {} };
+let VWEEK = 0;  // 週曆往前幾週（不記住，每次打開回到這週）
+const VPF_SHORT = { facebook: 'FB', instagram: 'IG', youtube: 'YT', threads: 'Threads', 'telegram-zh': 'TG', 'telegram-en': 'TG' };
+const VPF_ORDER = ['facebook', 'instagram', 'youtube', 'threads', 'telegram-zh', 'telegram-en'];
+const VERDICT = { ok: '表現好', mid: '一般', warn: '偏低', bad: '沒被推送', wait: '累積中' };
+const kindName = v => v.clip ? '精華 ' + v.clip : v.lang === 'en' ? '英文' : v.slot === 'b' ? '傍晚' : '早上';
+// 這支影片應該發到哪些平台（照 site/admin/rules.js：傍晚那支不發 Telegram、精華只發 FB／IG／YouTube、英文版暫停期間只發 TG 英文和 YouTube）
+function expectedPf(v) {
+  const yt = YOUTUBE_FROM && v.date >= YOUTUBE_FROM ? ['youtube'] : [];
+  if (v.clip) return ['facebook', 'instagram', 'youtube'];
+  if (v.lang === 'en') return ['telegram-en'].concat(yt, [['threads', 'threads-video-en'], ['facebook', 'facebook-video-en'], ['instagram', 'instagram-reels-en']].filter(([, k]) => !enPaused(k, v.date)).map(([p]) => p));
+  if (v.slot === 'b') return ['threads', 'facebook', 'instagram'].concat(yt);
+  return ['telegram-zh', 'threads', 'facebook', 'instagram'].concat(yt);
+}
+// 把各平台的短影音貼文用標題合成「一支影片」
+function videosOf(r) {
+  const m = new Map();
+  r.posts.filter(x => x.type === 'video').forEach(x => {
+    const k = String(x.title || '').trim(); if (!k) return;
+    let v = m.get(k);
+    if (!v) m.set(k, v = { title: k, lang: langOf(x), posts: {}, clip: 0, slot: '', date: x.date, t: x.t || '' });
+    const p0 = v.posts[x.platform]; if (!p0 || x.views > p0.views) v.posts[x.platform] = x;
+    if (x.date < v.date || (x.date === v.date && x.t && (!v.t || x.t < v.t))) { v.date = x.date; v.t = x.t || ''; }
+    if (x.clip) v.clip = x.clip; if (x.slot === 'b') v.slot = 'b';
+  });
+  const got = r.updatedAt ? new Date(r.updatedAt + 8 * 3600e3).toISOString().slice(0, 10) : r.today;
+  const list = [...m.values()];
+  list.forEach(v => {
+    const ps = Object.values(v.posts);
+    v.views = ps.reduce((s, x) => s + (x.views || 0), 0);
+    v.fb = v.posts.facebook || null;
+    v.thumbs = ['facebook', 'instagram', 'youtube'].map(p => v.posts[p] && v.posts[p].thumb).filter(Boolean);
+    v.url = (v.fb || ps[0]).url || '';
+    v.fresh = v.date >= got;  // 發出還不到一天：數字還在長
+    // 沒發出去：應該發的平台沒有這則（那個平台上次抓失敗的不算，可能只是沒抓到）
+    v.miss = v.fresh ? [] : expectedPf(v).filter(p => !v.posts[p] && !(r.status[p] && !r.status[p].ok));
+    v.group = (v.clip ? 'clip' : 'main') + '|' + v.lang;
+  });
+  // 成績（同一類的中位數；只拿已經滿一天的比）
+  const med = {};
+  [...new Set(list.map(v => v.group))].forEach(g => { med[g] = medianOf(list.filter(v => v.group === g && !v.fresh).map(v => v.views)); });
+  list.forEach(v => { const md0 = med[v.group];
+    v.med = md0;
+    v.verdict = v.fresh ? 'wait' : v.fb && v.fb.views < WEAK_VIEWS ? 'bad' : md0 && v.views >= md0 * 2 ? 'ok' : md0 && v.views < md0 / 2 ? 'warn' : 'mid'; });
+  return list.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.t || '') < (a.t || '') ? -1 : 1);
+}
+const per1k = (f, r) => r >= 100 ? (Math.round(f / r * 10000) / 10).toFixed(1) : '—';
+// 小走勢線（每天一個點；最高點到頂）
+function spark(vals, c) {
+  const max = Math.max(1, ...vals), n = vals.length;
+  const pts = vals.map((v, i) => (n < 2 ? 50 : i / (n - 1) * 100).toFixed(2) + ',' + (30 - v / max * 27).toFixed(2)).join(' ');
+  return '<svg class="spk" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="' + c + '" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+}
+// 縮圖：Facebook → Instagram → YouTube 依序試，都打不開就用標題做一張（和影片一樣深綠底）
+const thumbHTML = v => v.thumbs.length ? '<img src="' + esc(v.thumbs[0]) + '" data-alt="' + esc(v.thumbs.slice(1).join('|')) + '" data-t="' + esc(v.title) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="vc-tile">' + esc(v.title) + '</span>';
+function wireThumbs(root) {
+  root.querySelectorAll('img[data-t]').forEach(img => img.onerror = () => {
+    const alt = (img.dataset.alt || '').split('|').filter(Boolean);
+    if (alt.length) { img.dataset.alt = alt.slice(1).join('|'); img.src = alt[0]; return; }
+    const s = document.createElement('span'); s.className = 'vc-tile'; s.textContent = img.dataset.t; img.replaceWith(s);
+  });
+}
+const pfChips = v => {
+  const pfs = VPF_ORDER.filter(p => v.posts[p] || v.miss.includes(p));
+  return pfs.map(p => { const x = v.posts[p], pf = REACH_PF.find(q => q.id === p) || {};
+    return x ? '<span class="vp" title="' + esc(pf.name + ' ' + nfmt(x.views) + ' 次') + '"><i style="background:' + pf.c + '"></i>' + VPF_SHORT[p] + ' ' + compact(x.views) + '</span>'
+      : '<span class="vp miss" title="' + esc(pf.name + ' 沒有這則（沒發出去）') + '">✗ ' + VPF_SHORT[p] + '</span>'; }).join('');
+};
+async function renderVideos(useCached) {
+  const head = '<h1>影片</h1><p class="sub">每一支短影音發出去了沒、成績好不好、多少人看到；數字每天台北 23:30 更新</p>';
+  if (!(useCached === true && REACH)) main.innerHTML = head + '<div class="card"><div class="sk"></div><div class="sk"></div></div>';
+  try { if (!(useCached === true && REACH)) REACH = await get('reach'); } catch (e) { return fail(e); }
+  if (CUR !== 'videos') return;
+  const r = REACH, T = r.today, N = VF.days;
+  const all = videosOf(r);
+  const match = v => (VF.lang === 'all' || v.lang === VF.lang) && (VF.kind === 'all' || (VF.kind === 'clip') === !!v.clip);
+  const inDays = (d, from, to) => d >= dayShift(T, from) && d <= dayShift(T, to);
+  const vids = all.filter(match), cur = vids.filter(v => inDays(v.date, -(N - 1), 0)), prev = vids.filter(v => inDays(v.date, -(2 * N - 1), -N));
+  const hasPrev = 2 * N <= 30;
+  const seg = (key, opts) => '<div class="seg" role="group">' + opts.map(([v, t]) => '<button type="button" data-vf="' + key + '" data-v="' + v + '" class="' + (String(VF[key]) === String(v) ? 'on' : '') + '" aria-pressed="' + (String(VF[key]) === String(v)) + '">' + t + '</button>').join('') + '</div>';
+  const fbar = '<div class="fbar">' + seg('days', [[7, '7 天'], [14, '14 天'], [28, '28 天']]) + seg('lang', [['all', '中英'], ['zh', '中文'], ['en', '英文']]) + seg('kind', [['all', '全部'], ['main', '完整版'], ['clip', '精華']]) + '</div>';
+  // ---- 成績總表：每支成功了沒 ----
+  const cnt = k => cur.filter(v => v.verdict === k).length, missV = cur.filter(v => v.miss.length);
+  const sumCard = '<div class="card"><h2>最近 ' + N + ' 天 ' + cur.length + ' 支影片　<span class="note">' + md(dayShift(T, -(N - 1))) + ' 到 ' + md(T) + '</span></h2>'
+    + '<div class="vsum">' + [['ok', 'ok'], ['mid', 'mid'], ['warn', 'warn'], ['bad', 'bad'], ['wait', 'wait']].map(([k, c]) => '<div><b>' + cnt(k) + '</b><span class="pc ' + c + '">' + VERDICT[k] + '</span></div>').join('')
+    + '<div><b' + (missV.length ? ' style="color:var(--red)"' : '') + '>' + missV.length + '</b><span class="pc' + (missV.length ? ' bad' : '') + '">有平台沒發出去</span></div></div>'
+    + (missV.length ? '<p class="note" style="margin-top:8px">' + missV.slice(0, 5).map(v => md(v.date) + ' ' + esc(kindName(v)) + '「' + esc(v.title.slice(0, 24)) + '」少了 ' + v.miss.map(p => (REACH_PF.find(q => q.id === p) || {}).short || p).join('、')).join('<br>') + '</p>' : '')
+    + '<p class="note" style="margin-top:8px">表現好＝同類影片觀看中位數的 2 倍以上；偏低＝不到一半；沒被推送＝Facebook 觀看不到 ' + WEAK_VIEWS + ' 次；累積中＝發出不到一天。完整版和精華、中文和英文分開比</p></div>';
+  // ---- 數字卡＋每天走勢 ----
+  const days = [...Array(N)].map((_, i) => dayShift(T, i - (N - 1)));
+  const fbOf = a => a.map(v => v.fb && v.fb.fb).filter(Boolean);
+  const S = { views: a => a.reduce((s, v) => s + v.views, 0), reach: a => fbOf(a).reduce((s, f) => s + (f.reach || 0), 0), act: a => fbOf(a).reduce((s, f) => s + (f.likes || 0) + (f.cm || 0) + (f.sh || 0), 0),
+    follows: a => fbOf(a).reduce((s, f) => s + (f.follows || 0), 0), link: a => fbOf(a).reduce((s, f) => s + (f.link || 0), 0) };
+  const delta = (a, b) => { if (!hasPrev) return '<small>只留 30 天，沒有前 ' + N + ' 天可以比</small>'; if (!b || b < 20) return '<small>前 ' + N + ' 天 ' + nfmt(b) + '</small>';
+    const pct = Math.round((a - b) / b * 100); return '<small class="' + (pct > 0 ? 'up' : pct < 0 ? 'down' : '') + '">' + (pct > 0 ? '▲ ' : pct < 0 ? '▼ ' : '') + (a >= b * 3 ? '約 ' + (Math.round(a / b * 10) / 10) + ' 倍' : Math.abs(pct) + '%') + '　前 ' + N + ' 天 ' + nfmt(b) + '</small>'; };
+  const spx = '<small class="spx"><span>' + days[0].slice(5).replace('-', '/') + '</span><span>' + days[N - 1].slice(5).replace('-', '/') + '</span></small>';
+  const card = (t, k, note, c) => { const a = S[k](cur), b = S[k](prev), daily = days.map(d => S[k](cur.filter(v => v.date === d)));
+    return '<div class="card kpi"><span>' + t + '<em>' + note + '</em></span><b>' + compact(a) + '</b>' + delta(a, b) + spark(daily, c) + spx + '</div>'; };
+  const r1k = per1k(S.follows(cur), S.reach(cur)), r1kPrev = per1k(S.follows(prev), S.reach(prev));
+  const r1kDaily = days.map(d => { const a = cur.filter(v => v.date === d), re = S.reach(a); return re >= 100 ? S.follows(a) / re * 1000 : 0; });
+  const kpis = '<div class="vk">' + card('觀看次數', 'views', '各平台', 'var(--s1)') + card('看到的人', 'reach', 'FB', 'var(--s4)') + card('互動', 'act', 'FB 讚・留言・分享', 'var(--s4)')
+    + card('新追蹤', 'follows', 'FB', 'var(--s4)')
+    + '<div class="card kpi"><span>每千人追蹤<em>FB・主指標</em></span><b>' + r1k + '</b>' + (hasPrev ? '<small>前 ' + N + ' 天 ' + r1kPrev + '</small>' : '<small>只留 30 天，沒有前 ' + N + ' 天可以比</small>') + spark(r1kDaily, 'var(--s3)') + spx + '</div>'
+    + card('連結點擊', 'link', 'FB', 'var(--s4)') + '</div>'
+    + '<p class="note" style="margin:6px 2px 14px">算在影片發出那天；看到的人、互動、新追蹤、連結點擊只有 Facebook 給；最近幾天的數字還會增加</p>';
+  // ---- 週曆（週日到週六，像 FB 規劃工具）----
+  const WD0 = '日一二三四五六', t0 = new Date(T + 'T12:00:00+08:00');
+  const sun = dayShift(T, -t0.getDay() + VWEEK * 7), wk = [...Array(7)].map((_, i) => dayShift(sun, i));
+  const oldest = dayShift(T, -30), canPrev = sun > oldest, canNext = VWEEK < 0;
+  const wvids = all.filter(v => (VF.lang === 'all' || v.lang === VF.lang) && (VF.kind === 'all' || (VF.kind === 'clip') === !!v.clip));
+  const IDX = []; const vcard = v => { IDX.push(v); const i = IDX.length - 1;
+    return '<div class="vc" role="button" tabindex="0" data-vi="' + i + '"><div class="vc-th">' + thumbHTML(v) + '<span class="vc-k">' + esc(kindName(v)) + '</span></div><div class="vc-b">'
+      + '<div class="vc-t">' + (v.t ? esc(v.t) : md(v.date)) + '</div><div class="vc-n">' + esc(v.title) + '</div>'
+      + '<div class="vc-v"><b>' + nfmt(v.views) + '</b>次 <span class="pc ' + v.verdict + '">' + VERDICT[v.verdict] + '</span></div><div class="vc-p">' + pfChips(v) + '</div></div></div>'; };
+  const calCard = '<div class="card"><div class="row" style="align-items:center;gap:8px;margin-bottom:10px"><h2 style="margin:0;flex:1">每一支影片　<span class="note">' + md(wk[0]) + ' 到 ' + md(wk[6]) + '</span></h2>'
+    + '<button class="btn sm" data-wk="-1"' + (canPrev ? '' : ' disabled') + ' aria-label="上一週">‹</button><button class="btn sm" data-wk="0"' + (VWEEK ? '' : ' disabled') + '>這週</button><button class="btn sm" data-wk="1"' + (canNext ? '' : ' disabled') + ' aria-label="下一週">›</button></div>'
+    + '<div class="cal">' + wk.map(d => { const a = wvids.filter(v => v.date === d).sort((x, y) => (x.t || '') < (y.t || '') ? -1 : 1), dt = new Date(d + 'T12:00:00+08:00');
+      return '<div class="cal-d"><div class="cal-h' + (d === T ? ' now' : '') + '">週' + WD0[dt.getDay()] + ' ' + dt.getDate() + ' 日' + (a.length ? '<small> ' + a.length + ' 支</small>' : '') + '</div>'
+        + (a.length ? a.map(vcard).join('') : '<div class="cal-e">' + (d > T ? '' : d < oldest ? '超過 30 天' : '沒有影片') + '</div>') + '</div>'; }).join('') + '</div>'
+    + '<p class="note" style="margin-top:10px">平台標籤是各平台的觀看次數；<span style="color:var(--red)">✗</span>＝應該要發卻沒有這則。點影片看各平台的細節</p></div>';
+  // ---- 最多人看的影片（像 FB 熱門內容）----
+  const best = cur.slice().sort((a, b) => b.views - a.views).slice(0, 10);
+  const topCard = '<div class="card"><h2>最多人看的影片　<span class="note">最近 ' + N + ' 天・各平台加起來</span></h2>' + (best.length ? '<div class="toprow">' + best.map(v => { IDX.push(v); const i = IDX.length - 1;
+    return '<div class="tv" role="button" tabindex="0" data-vi="' + i + '"><div class="vc-th">' + thumbHTML(v) + '<span class="vc-k">' + esc(kindName(v)) + '</span><span class="tv-v">' + compact(v.views) + ' 次</span></div><div class="vc-n">' + esc(v.title) + '</div><div class="vc-t">' + md(v.date) + (v.fb && v.fb.fb && v.fb.fb.follows != null ? '・新追蹤 ' + v.fb.fb.follows : '') + '</div></div>'; }).join('') + '</div>' : '<p class="empty">沒有影片</p>') + '</div>';
+  const keepY = window.scrollY;
+  main.innerHTML = head + fbar + sumCard + kpis + calCard + topCard;
+  if (useCached === true) window.scrollTo(0, keepY);
+  wireThumbs(main);
+  main.querySelectorAll('[data-vf]').forEach(b => b.onclick = () => { const k = b.dataset.vf; VF[k] = k === 'days' ? Number(b.dataset.v) : b.dataset.v; saveVF(); renderVideos(true); });
+  main.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { const s = Number(b.dataset.wk); VWEEK = s === 0 ? 0 : VWEEK + s; renderVideos(true); });
+  main.querySelectorAll('[data-vi]').forEach(el => { const go = () => openVideo(IDX[Number(el.dataset.vi)], r);
+    el.onclick = go; el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
+}
+// 一支影片的細節：各平台發了沒、觀看、留得住人嗎；Facebook 另外有看到的人、新追蹤、互動、觀眾
+function openVideo(v, r) {
+  const close = () => { scrim.remove(); dr.remove(); document.removeEventListener('keydown', esc0); };
+  const esc0 = e => { if (e.key === 'Escape') close(); };
+  const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.onclick = close;
+  const dr = document.createElement('aside'); dr.className = 'drawer'; dr.setAttribute('aria-label', '影片細節');
+  const f = v.fb && v.fb.fb, w = v.fb && v.fb.watch;
+  const rows = VPF_ORDER.filter(p => v.posts[p] || v.miss.includes(p)).map(p => { const x = v.posts[p], pf = REACH_PF.find(q => q.id === p) || {};
+    return '<tr><td><i class="sw" style="background:' + pf.c + '"></i>' + (x && x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(pf.name) + ' ↗</a>' : esc(pf.name)) + (x && x.t ? '<small class="note" style="display:block">' + md(x.date) + ' ' + esc(x.t) + ' 發出</small>' : '') + '</td>'
+      + (x ? '<td class="num">' + nfmt(x.views) + '</td><td class="num">' + (x.watch ? x.watch.avg_s + ' 秒' + (x.watch.pct != null ? '・' + x.watch.pct + '%' : '') : '—') + '</td>' : '<td colspan="2"><span class="pc bad">沒發出去</span></td>') + '</tr>'; }).join('');
+  const stat = (n, t) => '<div><b style="font-size:18px;display:block">' + n + '</b><small class="note">' + t + '</small></div>';
+  const why = { ok: '是同類影片中位數（' + nfmt(v.med) + ' 次）的 2 倍以上', mid: '在同類影片中位數（' + nfmt(v.med) + ' 次）附近', warn: '不到同類影片中位數（' + nfmt(v.med) + ' 次）的一半',
+    bad: 'Facebook 只有 ' + (v.fb ? v.fb.views : 0) + ' 次觀看，幾乎沒被推給人看；多半是粉專上最近有講同一件事的影片', wait: '發出還不到一天，數字還會增加' }[v.verdict];
+  dr.innerHTML = '<button class="btn close" id="vx">關閉</button><p class="note" style="margin:4px 0">' + md(v.date) + (v.t ? ' ' + esc(v.t) : '') + '・' + esc(kindName(v)) + '・' + (v.lang === 'en' ? '英文' : '中文') + '</p>'
+    + '<h2 style="margin:4px 0 12px;font-size:20px;line-height:1.35">' + esc(v.title) + '</h2>'
+    + '<div class="vd-th">' + thumbHTML(v) + '</div>'
+    + '<div class="card"><p style="margin:0"><span class="pc ' + v.verdict + '">' + VERDICT[v.verdict] + '</span>　各平台合計 <b>' + nfmt(v.views) + '</b> 次</p><p class="note" style="margin:6px 0 0">' + esc(why) + '</p>'
+    + (v.miss.length ? '<p style="margin:6px 0 0;color:var(--red)">少發了：' + v.miss.map(p => esc((REACH_PF.find(q => q.id === p) || {}).name || p)).join('、') + '（到〈每日紀錄〉看那天的發文紀錄）</p>' : '') + '</div>'
+    + '<div class="card"><h2>各平台</h2><div style="overflow:auto"><table><tr><th>平台</th><th class="num">觀看</th><th class="num">平均看</th></tr>' + rows + '</table></div></div>'
+    + (f ? '<div class="card"><h2>Facebook　<span class="note">數字晚 1–2 天</span></h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px 10px">'
+      + stat(nfmt(f.reach), '看到的人') + stat('+' + nfmt(f.follows || 0), '新追蹤') + stat(per1k(f.follows || 0, f.reach || 0), '每千人追蹤') + stat(nfmt(f.link || 0), '連結點擊')
+      + stat(nfmt(f.likes || 0), '讚') + stat(nfmt(f.cm || 0), '留言') + stat(nfmt(f.sh || 0), '分享') + (w && w.pct != null ? stat(w.pct + '%', '平均看完') : '')
+      + (f.o55 != null ? stat(f.o55 + '%', '55 歲以上') : '') + (f.male != null ? stat(f.male + '%', '男性') : '') + '</div>'
+      + '<p class="note" style="margin-top:8px">55 歲以上、男性是以觀看時間算的比例</p></div>' : '');
+  document.body.append(scrim, dr);
+  wireThumbs(dr);
+  dr.querySelector('#vx').onclick = close; dr.querySelector('#vx').focus();
+  document.addEventListener('keydown', esc0);
+}
+
 // ===== 研究：怎麼讓更多人訂閱、追蹤（使用者 2026-11-28）=====
 // 一、數據總結（即時，和〈曝光〉同一份資料）→ 二、成熟的同類型產品 → 三、改善計畫（開始執行／不做）→ 四、執行中 → 五、結果。
 // 計畫、成熟產品、Claude 的總結：週一週報的成長研究寫的（routine/growth-prompt.txt），部署時整理進 /admin/data/bot.json。分工見 docs/growth-system.md
@@ -1766,12 +1981,12 @@ function renderHow() {
 
 // ===== 分頁 =====
 // 上面 5 個大類，每一類裡的頁面（頁面的 id 不變，舊的書籤 #reach、#subs 照樣打得開）
-const NAV = [['today', '今天', [['today', '今天'], ['log', '每日紀錄']]], ['grow', '成長', [['research', '研究'], ['reach', '曝光'], ['growth', '訂閱人數']]],
+const NAV = [['today', '今天', [['today', '今天'], ['log', '每日紀錄']]], ['grow', '成長', [['research', '研究'], ['videos', '影片'], ['reach', '曝光'], ['growth', '訂閱人數']]],
   ['readers', '讀者', [['subs', '訂閱者'], ['feedback', '讀者意見'], ['menu', '主題熱度']]], ['ai', '助理', [['assist', '助理']]], ['set', '設定', [['team', '管理者'], ['how', '運作方式']]]];
 const PAGES = NAV.flatMap(g => g[2].map(p => p[0]));  // 左右滑的順序
 const groupOf = tab => NAV.find(g => g[2].some(p => p[0] === tab)) || NAV[0];
 const LASTSUB = {};  // 每一類上次看的頁面：點大類回到那一頁
-const TABS = { today: renderToday, subs: renderSubs, growth: renderGrowth, reach: renderReach, research: renderResearch, feedback: renderFeedback, menu: renderMenu, log: renderLog, assist: renderAssist, team: renderTeam, how: renderHow };
+const TABS = { today: renderToday, subs: renderSubs, growth: renderGrowth, videos: renderVideos, reach: renderReach, research: renderResearch, feedback: renderFeedback, menu: renderMenu, log: renderLog, assist: renderAssist, team: renderTeam, how: renderHow };
 let CUR = '';
 // 頁首高度（手機上分頁會換行），給黏在上面的篩選列用
 const setHH = () => document.documentElement.style.setProperty('--hh', ($('header') ? $('header').offsetHeight : 56) + 'px');
@@ -1822,7 +2037,7 @@ $('#subtabs').addEventListener('click', e => { const b = e.target.closest('butto
 // 每一頁的資料都是打開時向後台 API 即時讀的；這裡顯示這一頁用到的資料最舊是什麼時候讀的，按一下全部重讀。
 // 正在讀（任何一個 get）時轉圈、寫「更新中…」。畫面開著時每 5 分鐘自動重讀一次（有對話框、側欄打開或正在打字時不動，訂閱者、管理者頁有自己的背景更新也不動）
 const TAB_SRC = { today: ['overview', 'jobs'], log: ['overview', 'jobs'], subs: ['subscribers'], growth: ['overview'], reach: ['reach', 'overview'], research: ['reach', 'overview', 'feedback'], feedback: ['feedback'], menu: ['menu'], assist: ['health'], team: ['team'], how: [] };
-const AUTO_TABS = ['today', 'log', 'growth', 'reach', 'research', 'feedback', 'menu', 'assist'];
+const AUTO_TABS = ['today', 'log', 'growth', 'videos', 'reach', 'research', 'feedback', 'menu', 'assist'];
 let REFRESHING = false;
 var FRESH_READY = true;  // var：在宣告之前讀到的是 undefined，不會出錯
 function freshLabel() {

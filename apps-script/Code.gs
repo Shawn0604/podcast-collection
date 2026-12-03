@@ -1107,7 +1107,7 @@ function reachLog(p) {
     if (REACH_KINDS.indexOf(kind) < 0 || REACH_PLATFORMS.indexOf(platform) < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^[\w.:-]+$/.test(item)) return;
     const key = platform + '|' + kind + '|' + item, url = String(x.url || '');
     incoming[key] = [key, "'" + date, platform, kind, "'" + item, String(x.title || '').slice(0, 200), /^https:\/\//.test(url) ? url.slice(0, 300) : '',
-      String(x.type || '').slice(0, 10), Number(x.value) || 0, x.extra ? JSON.stringify(x.extra).slice(0, 1500) : '', now];
+      String(x.type || '').slice(0, 10), Number(x.value) || 0, x.extra ? JSON.stringify(x.extra).slice(0, 3000) : '', now];
   });
   const s = logSheet(REACH, REACH_HEAD), n = s.getLastRow() - 1, W = REACH_HEAD.length;
   const vals = n > 0 ? s.getRange(2, 1, n, W).getValues() : [];
@@ -1165,6 +1165,7 @@ function adminReach() {
     if (up > last) last = up;
     const at = up ? Utilities.formatDate(new Date(up), TZ, 'MM/dd HH:mm') : '';
     if (kind === 'post' && date >= d30) out.posts.push({ date, platform, item: String(v[4]).replace(/^'/, ''), title: String(v[5]), url: String(v[6]), type: String(v[7]), views: Number(v[8]) || 0, at,
+      t: extra && extra.t ? String(extra.t) : '', thumb: extra && /^https:\/\//.test(extra.thumb || '') ? String(extra.thumb) : '', clip: extra && extra.clip ? Number(extra.clip) || 0 : 0, slot: extra && extra.slot === 'b' ? 'b' : '',  // 後台〈影片〉：發出時間、縮圖、短版第幾支、傍晚那支（2026-12-04）
       watch: extra && extra.avg_s != null ? { avg_s: extra.avg_s, len_s: extra.len_s, pct: extra.pct, skip3: extra.skip3 } : null,  // 短影音留存（tool/reach.js，2026-12-02）
       fb: extra && extra.reach != null ? { reach: extra.reach, link: extra.link, likes: extra.likes, cm: extra.cm, sh: extra.sh, replays: extra.replays, follows: extra.follows, ret: extra.ret, male: extra.male, o55: extra.o55, abroad: extra.abroad } : null });  // FB 觸及、互動、觀眾（2026-12-03）
     else if ((kind === 'audience' || kind === 'delivered' || kind === 'visits') && date >= d60) out[kind].push({ date, platform, value: Number(v[8]) || 0, extra });

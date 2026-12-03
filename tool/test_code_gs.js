@@ -466,11 +466,16 @@ assert.ok(ar2.visits[0].value === 40 && ar2.visits[0].extra.views === 60 && ar2.
 // Facebook 觸及、互動、觀眾輪廓（2026-12-03）：貼文的 fb 欄位、最新一列 fbaud；extra 長一點也存得下（留存曲線）
 const ret = [...Array(80)].map((_, i) => 100 - i);
 post({ api: 'reachLog', key: 'k', rows: [{ kind: 'post', platform: 'facebook', item: 'P_1', date: '2026-12-02', title: '精華', type: 'video', value: 29905,
-    extra: { metric: 'post_media_view', avg_s: 12.3, len_s: 13.7, pct: 90, reach: 18646, link: 3, likes: 125, cm: 2, sh: 4, replays: 11295, follows: 51, ret, male: 90, o55: 70, abroad: 9 } },
+    extra: { metric: 'post_media_view', avg_s: 12.3, len_s: 13.7, pct: 90, reach: 18646, link: 3, likes: 125, cm: 2, sh: 4, replays: 11295, follows: 51, ret, male: 90, o55: 70, abroad: 9, t: '00:30', thumb: 'https://scontent.example/p1.jpg', clip: 1 } },
+  { kind: 'post', platform: 'instagram', item: 'I_1', date: '2026-12-02', title: '精華', type: 'video', value: 172, extra: { reach: 100, thumb: 'javascript:alert(1)', slot: 'b' } },
   { kind: 'fbaud', platform: 'facebook', item: '2026-12-02', date: '2026-12-02', value: 3, extra: { n: 3, g: { M: 88, F: 11, U: 1 } } },
   { kind: 'fbaud', platform: 'facebook', item: '2026-12-03', date: '2026-12-03', value: 4, extra: { n: 4, g: { M: 89, F: 10, U: 1 }, region: [['新北', 16.3]] } }] });
 const ar3 = post({ api: 'adminReach', key: 'k' }), fbp = ar3.posts.find(x => x.item === 'P_1');
 assert.ok(fbp.watch.pct === 90 && fbp.fb.follows === 51 && fbp.fb.reach === 18646 && fbp.fb.ret.length === 80, 'FB post keeps watch + reach/follows/retention');
 assert.ok(ar3.fbaud && ar3.fbaud.date === '2026-12-03' && ar3.fbaud.n === 4 && ar3.fbaud.region[0][0] === '新北', 'latest fbaud only');
 assert.strictEqual(ar3.posts.find(x => x.platform === 'telegram-zh').fb, null, 'other platforms have no fb block');
+// 後台〈影片〉（2026-12-04）：發出時間、縮圖（只收 https）、精華第幾支、傍晚那支
+assert.deepStrictEqual([fbp.t, fbp.thumb, fbp.clip, fbp.slot], ['00:30', 'https://scontent.example/p1.jpg', 1, ''], 'FB post time/thumb/clip');
+const igp = ar3.posts.find(x => x.item === 'I_1');
+assert.deepStrictEqual([igp.t, igp.thumb, igp.clip, igp.slot], ['', '', 0, 'b'], 'non-https thumb dropped; slot b');
 console.log('all reach log tests passed');

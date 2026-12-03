@@ -236,8 +236,11 @@ async function fbWatch(G, q, p) {
   let m;
   try { m = metricsOf(await getJson(G + '/' + vid + '/video_insights?metric=blue_reels_play_count,post_video_avg_time_watched&' + q, 'Facebook Reels 洞察')); }
   catch (e) { const t = metricsOf(await getJson(G + '/' + vid + '/video_insights?metric=total_video_avg_time_watched&' + q, 'Facebook 影片洞察')); m = { post_video_avg_time_watched: t.total_video_avg_time_watched }; }
-  const info = await getJson(G + '/' + vid + '?fields=length&' + q, 'Facebook 影片長度');
+  // 2026-12-04：順便拿縮圖（picture，後台〈影片〉週曆用；Facebook 的圖片網址過幾天會失效，所以每晚重抓的 14 天內才準）。拿不到縮圖就只拿長度
+  let info;
+  try { info = await getJson(G + '/' + vid + '?fields=length,picture&' + q, 'Facebook 影片長度'); } catch (e) { info = await getJson(G + '/' + vid + '?fields=length&' + q, 'Facebook 影片長度'); }
   const more = m.blue_reels_play_count != null ? { plays: m.blue_reels_play_count } : {};
+  if (/^https:\/\//.test(info.picture || '')) more.thumb = info.picture;
   // 2026-12-03：重播次數、這支影片帶來的新追蹤、留存曲線（post_video_retention_graph：每個點還剩幾 % 的人；實測 10 秒、13.7 秒的影片約一秒一點（13、17 個點），
   // 68.6 秒的影片固定 41 個點平均分在影片長度上，所以要配 len_s 才知道是第幾秒）。拿不到不影響上面的數字
   try {
@@ -253,12 +256,13 @@ async function fbWatch(G, q, p) {
 
 async function instagram(acct, today) {
   const G = 'https://graph.facebook.com/v27.0', q = 'access_token=' + encodeURIComponent(acct.token), since = sinceOf(today) * 1000;
-  const list = await getJson(G + '/' + acct.id + '/media?fields=id,caption,timestamp,media_type,media_product_type,permalink&limit=50&' + q, 'Instagram 貼文列表');
+  const list = await getJson(G + '/' + acct.id + '/media?fields=id,caption,timestamp,media_type,media_product_type,permalink,thumbnail_url&limit=50&' + q, 'Instagram 貼文列表');
   const rows = [];
   for (const p of (list.data || []).filter(x => Date.parse(x.timestamp) >= since)) {
     const reel = p.media_product_type === 'REELS' || p.media_type === 'VIDEO';
     const m = metricsOf(await getJson(G + '/' + p.id + '/insights?metric=views,reach&' + q, 'Instagram 洞察報告'));
     const extra = { reach: m.reach || 0 };
+    if (reel && /^https:\/\//.test(p.thumbnail_url || '')) extra.thumb = p.thumbnail_url;  // 縮圖（2026-12-04，後台〈影片〉）
     if (clipOf(p.caption)) extra.clip = clipOf(p.caption);
     if (slotOf(p.caption)) extra.slot = 'b';
     // Reels 的平均觀看時間（文件沒寫單位；實測是毫秒，超過 600 就當毫秒）和前 3 秒滑走比例（開發中，抓不到就只記平均時間）
@@ -293,7 +297,7 @@ async function youtube(auth, today) {
   catch (e) { console.warn('YouTube 觀看秒數抓不到（權杖要有 yt-analytics.readonly，重跑 node tool/youtube.js setup）：' + e.message.slice(0, 160)); }
   const rows = recent.map(v => { const s = st[v.id] || {}, x = w[v.id];
     return { kind: 'post', platform: 'youtube', item: v.id, date: taipeiDate(Date.parse(v.published)), published: v.published || '', title: titleOf(v.title), url: 'https://www.youtube.com/shorts/' + v.id,
-      type: 'video', value: s.views || 0, extra: Object.assign({ likes: s.likes || 0, comments: s.comments || 0 }, clipOf(v.description) ? { clip: clipOf(v.description) } : {}, slotOf(v.description) ? { slot: 'b' } : {}, x ? Object.assign(watchOf(x.avg_s, s.len), { pct: Math.round(x.pct) }) : (s.len ? { len_s: s.len } : {})) }; });
+      type: 'video', value: s.views || 0, extra: Object.assign({ likes: s.likes || 0, comments: s.comments || 0, thumb: 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg' }, clipOf(v.description) ? { clip: clipOf(v.description) } : {}, slotOf(v.description) ? { slot: 'b' } : {}, x ? Object.assign(watchOf(x.avg_s, s.len), { pct: Math.round(x.pct) }) : (s.len ? { len_s: s.len } : {})) }; });
   if (channel.subscribers !== null) rows.push({ kind: 'audience', platform: 'youtube', item: today, date: today, value: channel.subscribers });
   return rows;
 }
@@ -357,6 +361,7 @@ async function main() {
   if (process.env.CF_ANALYTICS_TOKEN && process.env.CLOUDFLARE_ACCOUNT_ID) await tryOne('site', () => site(process.env.CF_ANALYTICS_TOKEN, process.env.CLOUDFLARE_ACCOUNT_ID, today));
   else console.log('site：沒有 CF_ANALYTICS_TOKEN，跳過');
 
+  stamp(rows);
   // 學習紀錄（tool/learning.js snapshot）要每則貼文這次的觀看數和發出時間：reach.yml 設 REACH_OUT，另外存一份
   if (process.env.REACH_OUT) require('fs').writeFileSync(process.env.REACH_OUT, JSON.stringify({ fetched_at: new Date().toISOString(), rows: rows.filter(r => r.kind === 'post') }));
   if (dry) { console.log(JSON.stringify(rows, null, 1)); return; }
@@ -373,4 +378,10 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error('✗ ' + e.message); process.exit(1); });
-module.exports = { parseTelegram, count, uname, titleOf, metricsOf, youtube, watchOf, fbWatch, clipOf, slotOf, rawOf, fbPostStats, audOf, audAcc };
+// 每則貼文的發出時間（台北 HH:MM）放進 extra.t：試算表沒有發出時間這一欄，後台〈影片〉週曆要排先後（2026-12-04）
+function stamp(rows) {
+  for (const r of rows) { if (r.kind !== 'post' || !r.published) continue; const t = Date.parse(r.published); if (!isFinite(t)) continue;
+    r.extra = Object.assign({}, r.extra || {}, { t: new Date(t + 8 * 3600e3).toISOString().slice(11, 16) }); }
+  return rows;
+}
+module.exports = { stamp, parseTelegram, count, uname, titleOf, metricsOf, youtube, watchOf, fbWatch, clipOf, slotOf, rawOf, fbPostStats, audOf, audAcc };

@@ -31,7 +31,7 @@ global.fetch = async (url, opt) => {
   if (u.host === 'graph.facebook.com' && /\/VID9\/video_insights$/.test(u.pathname)) return /blue_reels/.test(u.searchParams.get('metric'))
     ? reply(200, { data: [{ name: 'blue_reels_play_count', values: [{ value: 310 }] }, { name: 'post_video_avg_time_watched', values: [{ value: 9600 }] }] })
     : reply(400, { error: { message: 'x' } });
-  if (u.host === 'graph.facebook.com' && /\/VID9$/.test(u.pathname)) return reply(200, { length: 80, id: 'VID9' });
+  if (u.host === 'graph.facebook.com' && /\/VID9$/.test(u.pathname)) return reply(200, Object.assign({ length: 80, id: 'VID9' }, /picture/.test(u.searchParams.get('fields')) ? { picture: 'https://scontent.example/v9.jpg' } : {}));
   if (u.pathname === '/youtube/v3/commentThreads') return reply(200, { items: [
     { snippet: { topLevelComment: { snippet: { textDisplay: '會破千億', publishedAt: '2026-12-02T10:00:00Z', authorChannelId: { value: 'UCviewer' } } } } },
     { snippet: { topLevelComment: { snippet: { textDisplay: '頻道自己的留言', publishedAt: '2026-12-02T10:01:00Z', authorChannelId: { value: 'UC1' } } } } }] });
@@ -85,6 +85,7 @@ global.fetch = async (url, opt) => {
   const vid = reachRows.filter(r => r.kind === 'post');
   assert.deepStrictEqual(vid.map(r => [r.platform, r.item, r.date, r.type, r.value, r.extra.likes, r.extra.comments]), [['youtube', 'V1', '2026-12-02', 'video', 345, 7, 2]]);
   assert.deepStrictEqual([vid[0].extra.avg_s, vid[0].extra.len_s, vid[0].extra.pct], [21, 74, 29], 'YouTube watch time and percent from Analytics');
+  assert.strictEqual(vid[0].extra.thumb, 'https://i.ytimg.com/vi/V1/hqdefault.jpg', 'YouTube thumbnail');
   analyticsOk = false;  // 舊權杖沒有 yt-analytics.readonly：觀看數照寫，只少了留存
   const noW = (await require('./reach').youtube(auth, '2026-12-03')).find(r => r.kind === 'post');
   assert.deepStrictEqual([noW.value, noW.extra.avg_s, noW.extra.len_s], [345, undefined, 74]);
@@ -93,7 +94,10 @@ global.fetch = async (url, opt) => {
   // reach.js：Facebook Reels 留存（毫秒 → 秒）、Instagram 毫秒判斷、watchOf
   const R = require('./reach');
   const fw = await R.fbWatch('https://graph.facebook.com/v27.0', 'access_token=t', { attachments: { data: [{ target: { id: 'VID9' } }] } });
-  assert.deepStrictEqual(fw, { avg_s: 9.6, len_s: 80, pct: 12, plays: 310 });
+  assert.deepStrictEqual(fw, { avg_s: 9.6, len_s: 80, pct: 12, plays: 310, thumb: 'https://scontent.example/v9.jpg' }, 'FB watch + thumbnail');
+  // 發出時間（台北）放進 extra.t（2026-12-04，後台〈影片〉週曆）
+  const stp = R.stamp([{ kind: 'post', published: '2026-12-02T16:30:00Z', extra: { a: 1 } }, { kind: 'audience' }, { kind: 'post', published: '' }]);
+  assert.deepStrictEqual([stp[0].extra, stp[1].extra, stp[2].extra], [{ a: 1, t: '00:30' }, undefined, undefined]);
   assert.deepStrictEqual(await R.fbWatch('g', 'q', {}), {}, 'no attachment → nothing');
   assert.deepStrictEqual(R.watchOf(12, null, { skip3: 40 }), { avg_s: 12, skip3: 40 }, 'Instagram has no length → seconds only');
   assert.strictEqual(R.watchOf(120, 60).pct, 100, 'replays never push past 100%');
