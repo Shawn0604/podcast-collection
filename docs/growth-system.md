@@ -83,6 +83,7 @@ proposed 提案
   ├─ 網站（auto）：週一的 Claude 照分數挑一項 → 檢查都過就上線 → measuring（started_by auto；你說撤回 → dropped）
   └─ 你做：你按開始執行 → running（等你做）→ 我做完了 → measuring
 measuring 看效果（14 天，check_on；守門數字變差就提早）→ 成長研究 close → done（worked／no_effect／worse）
+任何狀態 → 你直接決定採用，或已經用別的版本做好 → done（outcome adopted，result 寫你的決定或做好的版本；不用等量完）
 ```
 
 寫稿實驗的結果直接決定規則狀態（close 時改），不用另外同意；網站改動要不要拿掉，成長研究會提一項新的計畫，一樣等你按。

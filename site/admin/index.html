@@ -1637,7 +1637,7 @@ function paintHome() {
 // 計畫、成熟產品、Claude 的總結：週一週報的成長研究寫的（routine/growth-prompt.txt），部署時整理進 /admin/data/bot.json。分工見 docs/growth-system.md
 const PLAN_TYPE = { content: ['寫稿', '隔天起寫稿照做，自動量效果'], build: ['網站', 'Claude 改好先給你預覽，你說「合併」才上線'], manual: ['你做', '私訊你步驟，做完按「我做完了」'] };
 const previewURL = id => 'https://growth-' + String(id).toLowerCase() + '.fiveminute.pages.dev/';  // .github/workflows/preview.yml 部署的分支預覽
-const OUTCOME = { worked: ['有效', 'active'], no_effect: ['沒差', ''], worse: ['變差', 'unsubscribed'] };
+const OUTCOME = { worked: ['有效', 'active'], no_effect: ['沒差', ''], worse: ['變差', 'unsubscribed'], adopted: ['已採用', 'active'] };  // adopted：沒量完、你直接決定採用（或已經做成別的版本）
 let RESEARCH = null;
 // 〈研究〉（使用者 2026-11-28：核心是靠 AI 讓曝光、追蹤、訂閱變高，隨時間迭代，而且真的對讀者有幫助；原本的研究太模糊）
 // 一頁固定回答四件事：成績單（這週有沒有變好）→ 卡在哪一步 → 正在試什麼 → 學到什麼。成熟產品收在最下面當參考。
@@ -1750,7 +1750,7 @@ async function renderResearch(useCached) {
     + '<p class="note rs-guard">守門：好評掉到 70% 以下或退訂變多，實驗就停，數字再好也停</p></div>';
   // ---- 學到的 ----
   const doneItems = plan.filter(x => x.status === 'done' || (x.status === 'dropped' && x.outcome === 'stopped')).slice().reverse();
-  const OUTI = { worked: '✅', no_effect: '➖', worse: '↩️', stopped: '⏹' };
+  const OUTI = { worked: '✅', no_effect: '➖', worse: '↩️', stopped: '⏹', adopted: '✔' };
   const learned = doneItems.map(it => '<li><span class="rs-li">' + (OUTI[it.outcome] || '•') + '</span><span><b>' + esc(it.title) + '</b>　' + esc(it.outcome === 'stopped' ? '你停掉了' : (OUTCOME[it.outcome] || ['看不出來'])[0]) + (it.result ? '：' + esc(it.result) : '') + '</span></li>')
     .concat((bot.playbook || []).filter(p => p.status === '採用' || p.status === '不採用').map(p => '<li><span class="rs-li">' + (p.status === '採用' ? '✅' : '✗') + '</span><span>' + esc(p.rule) + '　<span class="note">寫稿規則・' + p.status + '</span></span></li>'));
   const learnCard = '<div class="card"><h2>學到的　<span class="note">每個實驗結束留一行，越來越長</span></h2>'

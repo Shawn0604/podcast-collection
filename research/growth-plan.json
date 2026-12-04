@@ -1,5 +1,5 @@
 {
- "_說明": "成長計畫（使用者 2026-11-28）：週一週報的成長研究提出（routine/growth-prompt.txt），後台〈研究〉按「開始執行」（tool/plan_action.js）。每一項：id（G-日期-序號）、title、why（一句話、30 字內）、why_more（完整依據）、action（要做什麼）、stage（處理漏斗哪一步：exposure 曝光／visit 進站／subscribe 訂閱／keep 留下來／follow 追蹤／value 有幫助）、type（content＝寫稿規則／build＝網站程式／manual＝使用者要做的）、metric（看哪個數字，12 字內）、baseline、target（數字，8 字內）、metric_note（數字怎麼算、完整的現在與目標）、impact、effort（高／中／低）、ice（[追蹤影響, 把握, 容易]，各 1–10；分數＝三個相乘÷100，後台〈研究〉的成長清單照分數排；成長研究每週重打）、auto（true＝build 項目 Claude 可以自己做完直接上線，見 docs/growth-system.md〈誰開始〉）、after（要等哪一項結束才開始，避免同一個地方兩個實驗混在一起）、rule 或 rule_text 與 experiment（content）、task（build：給 Claude 的具體任務）、steps（manual：步驟）、rule_prev（寫稿類開始前規則的狀態，停止時改回去；new＝新規則）、started_by（user／auto）、status（proposed 提案／running 執行中／measuring 看效果／done 結束／dropped 不做）、created、started、check_on、result、outcome（worked 有效／no_effect 沒差／worse 變差）。見 docs/growth-system.md",
+ "_說明": "成長計畫（使用者 2026-11-28）：週一週報的成長研究提出（routine/growth-prompt.txt），後台〈研究〉按「開始執行」（tool/plan_action.js）。每一項：id（G-日期-序號）、title、why（一句話、30 字內）、why_more（完整依據）、action（要做什麼）、stage（處理漏斗哪一步：exposure 曝光／visit 進站／subscribe 訂閱／keep 留下來／follow 追蹤／value 有幫助）、type（content＝寫稿規則／build＝網站程式／manual＝使用者要做的）、metric（看哪個數字，12 字內）、baseline、target（數字，8 字內）、metric_note（數字怎麼算、完整的現在與目標）、impact、effort（高／中／低）、ice（[追蹤影響, 把握, 容易]，各 1–10；分數＝三個相乘÷100，後台〈研究〉的成長清單照分數排；成長研究每週重打）、auto（true＝build 項目 Claude 可以自己做完直接上線，見 docs/growth-system.md〈誰開始〉）、after（要等哪一項結束才開始，避免同一個地方兩個實驗混在一起）、rule 或 rule_text 與 experiment（content）、task（build：給 Claude 的具體任務）、steps（manual：步驟）、rule_prev（寫稿類開始前規則的狀態，停止時改回去；new＝新規則）、started_by（user／auto）、status（proposed 提案／running 執行中／measuring 看效果／done 結束／dropped 不做）、created、started、check_on、result、outcome（worked 有效／no_effect 沒差／worse 變差／adopted 你直接決定採用或已用別的版本做好／stopped 停掉）。見 docs/growth-system.md",
  "items": [
   {
    "id": "G-2026-11-28-1",
@@ -214,11 +214,14 @@
    "metric": "中文短影音 FB 觀看中位數、平均看完 %",
    "baseline": "觀看約 150–210、看完 12–17%",
    "target": "中文觀看與看完 % 不變差；有變好就維持暫停，沒差也維持（英文版在 FB 本來就沒有真的觀眾），變差就恢復",
-   "status": "measuring",
+   "status": "done",
    "created": "2026-12-02",
    "started": "2026-12-02",
    "check_on": "2026-12-16",
    "approved_by": "使用者 2026-12-02「好 那就先停掉」",
+   "outcome": "adopted",
+   "result": "12/4 你決定英文短影音全部停做，YouTube 也不發（v8.30.3）；實驗沒跑完，所以沒有前後比較",
+   "closed": "2026-12-04",
    "ice": [
     2,
     6,
@@ -468,8 +471,11 @@
    "metric": "有回覆的貼文互動",
    "baseline": "待量",
    "target": "—",
-   "status": "proposed",
-   "created": "2026-12-03"
+   "status": "done",
+   "created": "2026-12-03",
+   "outcome": "adopted",
+   "result": "v8.29 已上線：FB 新留言傳到 Telegram 並附 AI 建議回覆，你按 ✅ 才送出，不會自動回；要完全自動回覆再另外提",
+   "closed": "2026-12-04"
   },
   {
    "id": "G-2026-12-03-9",
