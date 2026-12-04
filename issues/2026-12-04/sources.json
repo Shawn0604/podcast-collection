@@ -1,0 +1,91 @@
+{
+ "date": "2026-12-04",
+ "items": [
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "Fox Business",
+   "title": "Jobless claims hit 181,000, a low since 1969, ahead of November jobs report",
+   "url": "https://www.foxbusiness.com/economy/jobless-claims-plunge-lowest-level-since-1969",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美國失業救濟申請",
+   "published": "2026-12-03",
+   "tier": "原始報導",
+   "confirm": "https://startupfortune.com/us-jobless-claims-fall-to-181000-a-57-year-low-a-week-before-the-feds-december-9-meeting/",
+   "why": "就業市場仍緊，幾乎確定下週升息，影響房貸與匯率"
+  },
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "Al Jazeera",
+   "title": "Nvidia CEO Jensen Huang testifies before US Senate: Key takeaways",
+   "url": "https://www.aljazeera.com/news/2026/12/3/nvidia-ceo-jensen-huang-testifies-before-us-senate-key-takeaways",
+   "length": "約 5 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "黃仁勳國會受訪",
+   "published": "2026-12-03",
+   "tier": "原始報導",
+   "confirm": "https://www.inc.com/melissa-angell/jensen-huang-admits-nvidia-chips-were-smuggled-into-china-at-senate-hearing/91446586",
+   "why": "出口管制可能收緊，直接牽動輝達與台積電"
+  },
+  {
+   "section": "ai",
+   "type": "新聞",
+   "source": "CoinDesk",
+   "title": "U.S. says AI discoveries affect cryptography in use. Is bitcoin's math at risk?",
+   "url": "https://www.coindesk.com/tech/2026/12/03/u-s-says-ai-discoveries-affect-cryptography-in-use-is-bitcoin-s-math-at-risk",
+   "length": "約 6 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美國國安局加密警告",
+   "published": "2026-12-03",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "AI 開始影響資安基礎，加密資產先反應"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "a16z",
+   "title": "Is AI Breaking Cryptography? What the Latest Results Actually Mean | a16z Frontier",
+   "url": "https://a16z.simplecast.com/episodes/is-ai-breaking-cryptography-what-the-latest-results-actually-mean-a16z-frontier-7s0721qq",
+   "length": "57 分鐘",
+   "verified": "media.json",
+   "event": "美國國安局加密警告",
+   "published": "2026-12-02",
+   "tier": "",
+   "confirm": "",
+   "why": "專家觀點平衡新聞裡的恐慌"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "Ezra Klein on Bottlenecks and the AI Boom",
+   "url": "https://omny.fm/shows/odd-lots/ezra-klein-on-bottlenecks-and-the-ai-boom",
+   "length": "62 分鐘",
+   "verified": "media.json",
+   "event": "AI 生產力辯論",
+   "published": "2026-12-03",
+   "tier": "",
+   "confirm": "",
+   "why": "提供 AI 熱潮之外的冷靜觀點"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BLS",
+   "title": "美國 11 月就業報告",
+   "url": "https://www.bls.gov/schedule/news_release/empSit.htm",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed",
+   "title": "Fed 12/8–9 開會",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "verified": "webfetch"
+  }
+ ]
+}
