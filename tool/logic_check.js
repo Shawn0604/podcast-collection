@@ -8,9 +8,15 @@
 // 3. 只用「發片 7–35 天」的同類影片：觀看大致穩了、是最近的喜好、觀看是這次的新數字
 // 4. 每支用「觀看 ÷ 該頻道中位數」（一個頻道最多 60 支），多變數迴歸＋bootstrap 90% 區間，重算 research/logic-rules.json 每一條規則的倍數，和同類基準比
 // 5. 我們自己的 FB 短影音（data/learning/table.json，發了 72 小時以上）用同樣的特徵分組，看每千人觸及帶來的追蹤是不是同一個方向
-// 6. 找正在變熱的題材（topics）：連兩週都明顯比較好 → add_trial；試用中的題材不再成立 → drop_trial
-// 7. 寫 data/research/logic-check.json：每條 verdict（成立／減弱／反轉／改變／樣本不足）與 action（keep／watch／soften／revise／wait），警訊（追蹤率連兩週掉三成、該重抽 FB 樣本、上週該改沒改）
-// 週一週報 routine 照 routine/logic-check-prompt.txt 讀它：action 是 soften／revise／add_trial／drop_trial 的就改 routine/short-logic.md，記在〈修改紀錄〉
+// 6. 找正在變熱的題材（topics）
+// 7. 每週只出題、每天的 A/B 決定（使用者 2026-12-05：「改成只排實驗」）：
+//    同類連兩週變了、我們自己的 FB 也相反（兩邊同意）→ soften／revise，週報 routine 直接改；
+//    兩邊不一致的規則、連兩週變熱的題材 → experiment：照 research/logic-rules.json 的 test／topic_test 排進 research/experiments.json 最前面
+//    （一週最多一條規則、一個題材；比完 4 週內不再排），tool/experiments.js 每晚接著開始、決定、套用；
+//    排隊中的題材退燒就拿掉，採用過的題材同類連兩週不熱就從 short-logic.md〈自動實驗採用的做法〉拿掉
+// 8. 寫 data/research/logic-check.json：每條 verdict（成立／不明顯／減弱／反轉／改變／樣本不足）與 action（keep／watch／wait／experiment／soften／revise），
+//    queued（這週排的實驗），警訊（追蹤率連兩週掉三成、該重抽 FB 樣本、上週該改沒改）
+// 週一週報 routine 照 routine/logic-check-prompt.txt 讀它：只有 soften／revise 改 routine/short-logic.md，記在〈修改紀錄〉
 //   node tool/logic_check.js                         更新存檔、重算、寫檔
 //   node tool/logic_check.js --dry                   只印結果，不寫檔
 //   node tool/logic_check.js --baseline-days 90           同類基準：發片 7–90 天的同類影片（往前翻到 25 頁），寫回 research/logic-rules.json，再照常重算
@@ -29,10 +35,11 @@ const P = {
   table: path.join(root, 'data', 'learning', 'table.json'),
   logic: path.join(root, 'routine', 'short-logic.md'),
   watchlist: path.join(root, 'research', 'shorts-watchlist.json'),
+  exps: process.env.EXP_FILE || path.join(root, 'research', 'experiments.json'),
 };
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 const MIN_AGE = 7, MAX_AGE = 35, MIN_PER_CH = 8, MAX_PER_CH = 60, MIN_N = 200, MIN_WITH = 20, KEEP_DAYS = 120, BOOT = 300;
-const CHANGE_ACTIONS = ['soften', 'revise', 'add_trial', 'drop_trial'];
+const CHANGE_ACTIONS = ['soften', 'revise'];   // 週報 routine 直接改的（其他的排進 A/B 實驗）
 
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
 const taipeiDate = iso => new Date(Date.parse(iso) + 8 * 3600e3).toISOString().slice(0, 10);
@@ -275,11 +282,51 @@ function oursFor(rule, ours) {
   return hurts ? '同方向' : helps ? '相反' : '沒差';
 }
 const BAD = ['減弱', '反轉', '改變'];
+// 每週只出題、每天的 A/B 決定（使用者 2026-12-05：「改成只排實驗」）：
+// 同類連兩週變了、我們自己的 FB 也相反（兩邊指向同一邊）才直接改（soften／revise）；
+// 兩邊不一致（同類變了但我們的資料沒跟著變，或同類沒變但我們的資料相反）→ experiment，排進 research/experiments.json，由每天的 A/B 決定
 function action(v, streak, ours) {
-  if (v === '樣本不足') return 'wait';
-  if (!BAD.includes(v)) return 'keep';
-  if (v === '反轉' || v === '改變') return streak >= 2 || ours === '相反' ? 'revise' : 'watch';
-  return streak >= 2 && ours !== '同方向' ? 'soften' : 'watch';
+  if (v === '樣本不足') return ours === '相反' ? 'experiment' : 'wait';
+  if (!BAD.includes(v)) return ours === '相反' ? 'experiment' : 'keep';
+  if (streak < 2) return ours === '相反' ? 'experiment' : 'watch';
+  if (ours === '相反') return v === '減弱' ? 'soften' : 'revise';
+  if (ours === '同方向' && v === '減弱') return 'keep';   // 同類只是變小、我們自己的資料照樣成立
+  return 'experiment';
+}
+
+// ---- 排進自動實驗（tool/experiments.js 每晚接著開始、決定、套用）----
+const RETEST_DAYS = 28;   // 同一條規則、同一個題材，比完 4 週內不再排
+const fill = (o, vars) => typeof o === 'string' ? o.replace(/\{(name|x|id|date)\}/g, (m, k) => vars[k] != null ? String(vars[k]) : m)
+  : Array.isArray(o) ? o.map(x => fill(x, vars)) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, fill(v, vars)])) : o;
+function nextId(items) { return 'E' + (Math.max(0, ...items.map(e => +((/^E(\d+)$/.exec(e.id) || [])[1] || 0))) + 1); }
+// verify.feature：用 research/logic-rules.json 的特徵（B 組要「有」這個特徵；not: true＝B 組要「沒有」）
+function verifyOf(v, cfg) {
+  if (!v || !v.feature) return v || null;
+  const f = cfg.features[v.feature];
+  return Object.assign({ field: v.field || 'title', re: f.re }, f.flags ? { flags: f.flags } : {}, !!f.not !== !!v.not ? { not: true } : {});
+}
+function testOf(items, key, val, date) {
+  const hit = items.filter(e => e[key] === val && (e.status === 'queued' || e.status === 'running' || (e.status === 'decided' && e.result && days(date, e.result.decided) < RETEST_DAYS)));
+  return hit.length ? { id: hit[0].id, status: hit[0].status, decided: hit[0].result ? hit[0].result.decided : null } : null;
+}
+function makeTest(tpl, vars, extra, cfg, items, date) {
+  const id = nextId(items), t = fill(tpl, Object.assign({ id, date }, vars));
+  return Object.assign({ id, title: t.title, kind: 'writing', unit: 'main', arms: t.arms, arm_by: { type: 'tag' }, verify: verifyOf(t.verify, cfg),
+    design: 'pair', pattern: 2, metric: t.metric || 'views24', also: t.also || [], min_n: 5, max_n: 12,
+    instruction: t.instruction, instruction_a: t.instruction_a, apply: t.apply || {}, status: 'queued', days: {}, source: 'weekly', queued: date }, extra);
+}
+// 新的放在排隊最前面（題材會退燒、同類的證據是新的），一週最多一條規則、一個題材
+function enqueue(items, e) {
+  const i = items.findIndex(x => x.status === 'queued');
+  if (i < 0) items.push(e); else items.splice(i, 0, e);
+}
+// 出片邏輯〈自動實驗採用的做法〉裡某個實驗加的那一行拿掉
+function dropLogicLine(md, id) {
+  const H = '## 自動實驗採用的做法', i = md.indexOf(H);
+  if (i < 0) return md;
+  const j = md.indexOf('\n## ', i + H.length), end = j < 0 ? md.length : j;
+  const body = md.slice(i, end).split('\n').filter(l => !(l.startsWith('- ') && l.includes('自動實驗 ' + id + '：'))).join('\n');
+  return md.slice(0, i) + body + md.slice(end);
 }
 
 // 我們自己的 FB 短影音（主影片＋精華，標題＝第一句）
@@ -303,7 +350,7 @@ function logDates(md) {
 }
 
 // arch 要先 updateArchive、enrich 過（main 做；測試直接給）
-function run({ arch, cfg, peer, table, md, prev, date, snapshotAt, fetchNote = null, minAge = MIN_AGE }) {
+function run({ arch, cfg, peer, table, md, prev, date, snapshotAt, fetchNote = null, minAge = MIN_AGE, exps = null }) {
   const feats = compile(cfg.features);
   const rows = sampleFromArchive(arch, date, peer, minAge);
   const enough = rows.length >= MIN_N;
@@ -332,13 +379,42 @@ function run({ arch, cfg, peer, table, md, prev, date, snapshotAt, fetchNote = n
   topics.sort((a, b) => b.lo - a.lo);
   const hot = topics.filter(t => t.lo > 1.2 && t.channels >= 3);
   const lastHot = new Set((last && last.hot) || []);
-  const trialNames = new Set((cfg.trials || []).map(t => t.name));
-  const add = hot.filter(t => lastHot.has(t.name) && !trialNames.has(t.name)).slice(0, 2).map(t => ({ action: 'add_trial', name: t.name, re: cfg.topics[t.name], x: t.x, lo: t.lo, hi: t.hi, n: t.n, channels: t.channels, examples: t.examples }));
-  const trials = (cfg.trials || []).map(t => {
-    const u = enough ? topics.find(p => p.name === t.name) || null : null;
-    const old = days(date, t.added) >= 7;
-    return { name: t.name, added: t.added, now: u, action: !enough ? 'wait' : (!u || u.lo <= 1) && old ? 'drop_trial' : 'keep' };
-  });
+  // 排實驗：兩邊不一致的規則、連兩週變熱的題材（exps＝research/experiments.json；沒給就只判斷、不排）
+  const items = exps ? (exps.items = exps.items || []) : [];
+  const queued = [], dropped = [], expired = [];
+  const hotNames = new Set(hot.map(t => t.name));
+  for (const r of rules) {
+    const rule = cfg.rules.find(x => x.id === r.id);
+    const active = testOf(items, 'source_rule', r.id, date);
+    if ((r.action === 'revise' || r.action === 'soften') && active && active.status !== 'decided') { r.action = 'experiment'; r.note = '兩邊都同意，但 ' + active.id + ' 正在比，以 A/B 結果為準'; }
+    if (r.action !== 'experiment') continue;
+    if (!rule.test) { r.action = 'watch'; r.note = rule.no_test || '沒有實驗做法'; continue; }
+    r.test = active;
+    if (active || !exps || queued.some(q => q.source_rule)) continue;
+    const d = r.ours_detail, oursTxt = d && d.with.n ? '我們自己的 FB ' + r.ours + '（有 ' + d.with.n + ' 支、每千人觸及 ' + d.with.per1k + ' 位追蹤；沒有 ' + d.without.n + ' 支、' + d.without.per1k + ' 位）' : '我們自己的 FB ' + r.ours;
+    const e = makeTest(rule.test, { name: rule.name, x: r.now ? r.now.x : '' }, { source_rule: r.id,
+      why: '每週重算 ' + date + '：同類「' + rule.name + '」基準 ' + fmt(rule.baseline) + ' → 這週 ' + fmt(r.now) + '，' + r.verdict + (r.streak > 1 ? '（連 ' + r.streak + ' 週）' : '') + '；' + oursTxt + '。兩邊沒有指向同一邊，用 A/B 決定' }, cfg, items, date);
+    enqueue(items, e); queued.push(e); r.test = { id: e.id, status: 'queued', decided: null };
+  }
+  const topicTests = [];
+  for (const t of hot.filter(t => lastHot.has(t.name))) {
+    const active = testOf(items, 'source_topic', t.name, date);
+    let id = active ? active.id : null;
+    if (!active && exps && cfg.topic_test && !queued.some(q => q.source_topic)) {
+      const ex = (t.examples || [])[0];
+      const e = makeTest(cfg.topic_test, { name: t.name, x: t.x }, { source_topic: t.name,
+        why: '每週重算 ' + date + '：同類有「' + t.name + '」的影片連兩週明顯比較好，這週 ' + fmt(t) + '，' + t.n + ' 支、' + t.channels + ' 個頻道' + (ex ? '（例：' + ex.title + ' ×' + ex.ratio + '）' : '') }, cfg, items, date);
+      e.verify = { field: 'title', re: cfg.topics[t.name], flags: 'i' };
+      enqueue(items, e); queued.push(e); id = e.id;
+    }
+    topicTests.push({ name: t.name, x: t.x, lo: t.lo, hi: t.hi, n: t.n, channels: t.channels, test: id ? { id, status: active ? active.status : 'queued' } : null });
+  }
+  if (enough) for (const e of items) {
+    if (e.source !== 'weekly' || !e.source_topic || hotNames.has(e.source_topic)) continue;
+    // 還沒開始就退燒：拿掉；採用過的題材同類連兩週不熱：從出片邏輯拿掉（main 改 short-logic.md）
+    if (e.status === 'queued') { e.status = 'dropped'; e.result = { decided: date, winner: 'none', text: '「' + e.title + '」還沒開始，同類這週已經不熱，拿掉' }; dropped.push({ id: e.id, name: e.source_topic }); }
+    else if (e.status === 'decided' && e.result && e.result.winner === 'B' && !e.expired && !lastHot.has(e.source_topic)) { e.expired = date; expired.push({ id: e.id, name: e.source_topic }); }
+  }
   // 警訊
   const loggedAfter = d => logDates(md).some(x => x >= d);
   const lastChanges = last ? Object.entries(last.actions || {}).filter(([, a]) => CHANGE_ACTIONS.includes(a)).map(([id, a]) => id + ' ' + a) : [];
@@ -353,15 +429,16 @@ function run({ arch, cfg, peer, table, md, prev, date, snapshotAt, fetchNote = n
   };
   const chs = new Set(rows.map(r => r.ch));
   const actions = Object.fromEntries(rules.map(r => [r.id, r.action]));
-  for (const a of add) actions['trial:' + a.name] = 'add_trial';
-  for (const t of trials) if (t.action === 'drop_trial') actions['trial:' + t.name] = 'drop_trial';
+  for (const t of topicTests) actions['topic:' + t.name] = 'experiment';
   const entry = { date, n: rows.length, verdicts: Object.fromEntries(rules.map(r => [r.id, r.verdict])), actions, hot: hot.map(t => t.name), per1k: ours.per1k_7d };
   const out = {
     checked_at: new Date().toISOString(), date, snapshot_at: snapshotAt || null, fetch_note: fetchNote,
     sample: { n: rows.length, channels: chs.size, peer_channels: peer.handles.size, max_seconds: peer.max, min_age: minAge, max_age: MAX_AGE, enough, min_n: MIN_N, archive: Object.keys(arch.videos).length },
     rules, hot: hot.slice(0, 8), cooling: topics.filter(t => lastHot.has(t.name) && t.lo <= 1).map(t => t.name),
-    add_trials: add, trials, ours: { n: ours.n, per1k_7d: ours.per1k_7d, extra: ours.extra }, triggers,
+    topic_tests: topicTests, ours: { n: ours.n, per1k_7d: ours.per1k_7d, extra: ours.extra }, triggers,
     todo: Object.entries(actions).filter(([, a]) => CHANGE_ACTIONS.includes(a)).map(([id, a]) => id + ' ' + a),
+    queued: queued.map(e => ({ id: e.id, title: e.title, rule: e.source_rule || null, topic: e.source_topic || null, why: e.why })),
+    dropped, expired,
     history: [entry, ...history].slice(0, 26),
   };
   out.summary = summarize(out);
@@ -374,18 +451,24 @@ function summarize(o) {
   const what = '同類（' + o.sample.peer_channels + ' 個同類頻道、' + o.sample.max_seconds + ' 秒內、發片 ' + o.sample.min_age + '–' + o.sample.max_age + ' 天）';
   if (!o.sample.enough) L.push(what + '只有 ' + o.sample.n + ' 支，不到 ' + o.sample.min_n + ' 支，這週不判斷，只記錄');
   else L.push(what + ' ' + o.sample.n + ' 支，來自 ' + o.sample.channels + ' 個頻道；' + ['成立', '不明顯', '減弱', '反轉', '改變', '樣本不足'].map(v => [v, o.rules.filter(r => r.verdict === v).length]).filter(([, n]) => n).map(([v, n]) => v + ' ' + n + ' 條').join('、'));
-  for (const r of o.rules) L.push(r.name + '：基準 ' + fmt(r.baseline) + ' → 這週 ' + fmt(r.now) + '，' + r.verdict + (r.streak > 1 ? '（連 ' + r.streak + ' 週）' : '') + '；我們自己 ' + r.ours + ' → ' + r.action);
+  const ACT = { keep: '不用改', watch: '先看下週', wait: '樣本不夠、不改', soften: '兩邊都同意，直接降成加分', revise: '兩邊都同意，直接改寫' };
+  const testTxt = t => !t ? '要排 A/B，一週只排一個，下週再排' : t.status === 'queued' ? 'A/B 排隊中（' + t.id + '）' : t.status === 'running' ? 'A/B 正在比（' + t.id + '）' : t.id + ' ' + t.decided + ' 比過，4 週內不再排';
+  for (const r of o.rules) L.push(r.name + '：基準 ' + fmt(r.baseline) + ' → 這週 ' + fmt(r.now) + '，' + r.verdict + (r.streak > 1 ? '（連 ' + r.streak + ' 週）' : '') + '；我們自己 ' + r.ours + ' → ' + (r.action === 'experiment' ? testTxt(r.test) : ACT[r.action] || r.action) + (r.note ? '（' + r.note + '）' : ''));
   const LABEL = { date_open: '第一句用日期、來源開頭', num_big: '有大數字' };
   for (const [k, g] of Object.entries(o.ours.extra || {})) if (g) L.push('我們自己的 FB（' + (LABEL[k] || k) + '）：有 ' + g.with.n + ' 支、每千人觸及 ' + g.with.per1k + ' 位追蹤；沒有 ' + g.without.n + ' 支、' + g.without.per1k + ' 位');
   if (o.hot.length) L.push('正在變熱：' + o.hot.slice(0, 5).map(t => t.name + ' ' + fmt(t) + '，' + t.channels + ' 個頻道').join('；'));
   if (o.cooling.length) L.push('上週熱、這週不熱：' + o.cooling.join('、'));
-  for (const a of o.add_trials) L.push('連兩週變熱，加進試用：' + a.name + ' ' + fmt(a));
-  for (const t of o.trials) L.push('試用中 ' + t.name + '（' + t.added + ' 起）：' + fmt(t.now) + ' → ' + t.action);
+  for (const t of o.topic_tests) L.push('連兩週變熱：' + t.name + ' ' + fmt(t) + ' → ' + testTxt(t.test));
+  for (const d of o.dropped) L.push('排隊中的 ' + d.id + '（' + d.name + '）同類這週不熱了，拿掉');
+  for (const d of o.expired) L.push(d.id + ' 採用的題材「' + d.name + '」同類連兩週不熱，從出片邏輯拿掉');
   if (o.triggers.follow_drop) L.push('警訊：每千人觸及的追蹤連兩週比前 4 週平均少三成以上');
   if (o.triggers.fb_sample_due) L.push('該重抽 FB 同類樣本（上次 ' + o.triggers.fb_sample_last + '）：要使用者在內建瀏覽器登入 FB，開一個 Claude 對話做');
   if (o.triggers.unapplied.length) L.push('警訊：上週該改的沒改，也沒寫原因：' + o.triggers.unapplied.join('、'));
   if (o.fetch_note) L.push(o.fetch_note);
-  L.push(o.todo.length ? '這週要改：' + o.todo.join('、') : '這週規則不用改');
+  const end = [];
+  if (o.todo.length) end.push('這週直接改（同類和我們自己的資料都同意）：' + o.todo.join('、'));
+  if (o.queued.length) end.push('排進 A/B 實驗：' + o.queued.map(e => e.id + '「' + e.title + '」').join('、'));
+  L.push(end.length ? end.join('；') : '這週規則不用改，也沒有新的實驗要排');
   return L;
 }
 
@@ -442,12 +525,21 @@ async function main() {
     console.log('同類基準 ' + rows.length + ' 支，' + new Set(rows.map(r => r.ch)).size + ' 個頻道');
     if (!dry) fs.writeFileSync(P.rules, JSON.stringify(cfg, null, 1) + '\n');
   }
-  const { out } = run({ arch, cfg, peer, table: readJSON(P.table), md: fs.existsSync(P.logic) ? fs.readFileSync(P.logic, 'utf8') : '', prev: readJSON(P.out), date, snapshotAt: snap.fetched_at, fetchNote });
+  const md = fs.existsSync(P.logic) ? fs.readFileSync(P.logic, 'utf8').replace(/\r\n/g, '\n') : '';
+  const exps = readJSON(P.exps, { items: [] });
+  const { out } = run({ arch, cfg, peer, table: readJSON(P.table), md, prev: readJSON(P.out), date, snapshotAt: snap.fetched_at, fetchNote, exps });
   console.log(out.summary.join('\n'));
   if (dry) return;
   save();
   fs.writeFileSync(P.out, JSON.stringify(out, null, 1) + '\n');
+  if (out.queued.length || out.dropped.length || out.expired.length) fs.writeFileSync(P.exps, JSON.stringify(exps, null, 1) + '\n');
+  if (out.expired.length && md) {
+    let s = md;
+    for (const d of out.expired) s = dropLogicLine(s, d.id);
+    s = s.replace(/\n*$/, '\n') + out.expired.map(d => '- ' + date + ' 每週重算：題材「' + d.name + '」同類連兩週不熱，拿掉自動實驗 ' + d.id + ' 加的那一條\n').join('');
+    fs.writeFileSync(P.logic, s);
+  }
 }
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
-module.exports = { updateArchive, sampleFromArchive, enrich, enrichApi, backfill, lockups, peerSet, ols, analyze, verdict, action, oursFor, logDates, run, compile };
+module.exports = { updateArchive, sampleFromArchive, enrich, enrichApi, backfill, lockups, peerSet, ols, analyze, verdict, action, oursFor, logDates, run, compile, verifyOf, dropLogicLine, nextId };

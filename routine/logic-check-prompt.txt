@@ -1,7 +1,10 @@
 早上五分鐘・出片邏輯每週重算（週一週報的第一段；由 routine/monday-report-prompt.txt 叫用）
 
 使用者 2026-12-05：「每週真的去執行，依據大家的喜好有所調整，而不是在唬爛」「長的 Reels 就算熱度很高也不算同類，以我目前的資源也學不來」。
-所以每週一用同類影片重算 routine/short-logic.md 的每一條，數字說要改就改，不改也要寫出數字。
+所以每週一用同類影片重算 routine/short-logic.md 的每一條，不改也要寫出數字。
+2026-12-05 使用者：「改成只排實驗」。分工：每週只出題、每天的 A/B 決定（docs/experiments.md）——
+- 同類連兩週變了、我們自己的 FB 也相反（兩邊指向同一邊）：action soften／revise，你直接改
+- 兩邊不一致（同類變了、我們的資料沒跟著變；或同類沒變、我們的資料相反）、連兩週變熱的題材：action experiment，tool/logic_check.js 已經照 research/logic-rules.json 的 test／topic_test 排進 research/experiments.json，tool/experiments.js 每晚接著開始、決定、套用。你不改規則，只在週報寫排了什麼
 
 同類（定義在 research/logic-rules.json 的 peer）：中文、台灣財經或和錢有關的生活題材、靠畫面（圖卡、動畫、資料畫面）和配音講，不是真人主講、新聞台或談話節目片段，90 秒內。
 哪些頻道算同類標在 research/shorts-watchlist.json 的 peer: true（2026-12-05：晶思、矽谷牌局、AI時代說明書、鯨魚觀點、亞洲錢劇場、世界又怎麼了）。
@@ -10,20 +13,22 @@
 1. data/research/logic-check.json（.github/workflows/research.yml 週一凌晨跑 node tool/logic_check.js）。date 不是這週：在週報這段第一行寫「出片邏輯這週沒有重算（資料是 <date>）」，原因查 research.yml 的執行紀錄，其他照做
 2. 欄位：
    - sample：這週用了幾支同類影片（n）、幾個頻道；enough＝false（不到 200 支）時規則一律「樣本不足」，只記錄不改
-   - rules：每一條規則 baseline（同類基準）→ now（這週的倍數和 90% 區間）、verdict（成立／不明顯／減弱／反轉／改變／樣本不足）、streak（連幾週不成立）、ours（我們自己的 FB 是同方向／相反／沒差／樣本不足）、action、examples（這週最紅的 3 支）
-   - hot：正在變熱的題材（同類裡有這個題材的觀看明顯比較好）；add_trials：連兩週都熱的；trials：試用中的題材和這週要不要留
-   - triggers：follow_drop（我們每千人觸及的追蹤連兩週比前 4 週少三成）、fb_sample_due（該重抽 FB 樣本）、unapplied（上週該改的沒改也沒寫原因）
-   - todo：這週要改的清單；summary：一行一句的結果
+   - rules：每一條規則 baseline（同類基準）→ now（這週的倍數和 90% 區間）、verdict（成立／不明顯／減弱／反轉／改變／樣本不足）、streak（連幾週不成立）、ours（我們自己的 FB 是同方向／相反／沒差／樣本不足）、action（keep／watch／wait／experiment／soften／revise）、test（這條規則的 A/B：id、status queued／running／decided）、note、examples（這週最紅的 3 支）
+   - hot：正在變熱的題材（同類裡有這個題材的觀看明顯比較好）；topic_tests：連兩週都熱的題材和它的 A/B
+   - queued：這週新排進 research/experiments.json 的實驗（id、title、why）；dropped：排隊中但同類已經不熱、拿掉的題材實驗；expired：採用過的題材同類連兩週不熱、程式已經從 short-logic.md〈自動實驗採用的做法〉拿掉的
+   - triggers：follow_drop（我們每千人觸及的追蹤連兩週比前 4 週少三成）、fb_sample_due（該重抽 FB 樣本）、unapplied（上週該直接改的沒改也沒寫原因）
+   - todo：這週要直接改的清單（只有 soften／revise）；summary：一行一句的結果
 3. routine/short-logic.md（現在的規則）、research/logic-rules.json（規則怎麼量）
 
-二、照 action 做（只做 todo 裡的；action 是 keep／watch／wait 的不改）
-- revise（反轉或改變：連兩週都相反，或同類和我們自己都相反）：改寫 short-logic.md 那一條，改成這週數字支持的說法；拿不準新說法就把那一條刪掉。同時改 research/logic-rules.json 那一條的 expect（up／down／none）和 baseline（換成這週的 now，date 寫今天）
-- soften（減弱：連兩週效果明顯比基準小，我們自己的資料也沒撐住）：那一條從「必須」改成「加分」，寫上這週的倍數；如果是一之 1–3 的「關」，改成「最好有」，不再是過不了就換題
-- add_trial（某個題材連兩週都明顯比較好）：在 short-logic.md 的〈最近變熱的題材（試用）〉加一行：題材、這週倍數和區間、幾個頻道、一支例子，寫「<今天> 起試用」；research/logic-rules.json 的 trials 加 {"name": 題材, "added": 今天}（題材的正規表示式在 topics 裡已經有）
-- drop_trial（試用中的題材這週不再明顯比較好）：從〈最近變熱的題材（試用）〉和 trials 拿掉
-- 每一個改動（包括決定不照 action 改）都在 short-logic.md 最後的〈修改紀錄〉加一行：「- <今天> <規則或題材>：<改了什麼>。根據：同類 <n> 支，基準 ×…→ 這週 ×…（…–…），我們自己 …」。不照 action 改要寫原因（例：這週樣本集中在一個頻道）。下週的檢查會看這裡：該改的沒改、也沒寫原因，會在 triggers.unapplied 警告
+二、照 action 做（只直接改 todo 裡的 soften／revise；其他都不動 short-logic.md 的規則）
+- revise（同類連兩週反轉或改變，我們自己的 FB 也相反）：改寫 short-logic.md 那一條，改成這週數字支持的說法；拿不準新說法就把那一條刪掉。同時改 research/logic-rules.json 那一條的 expect（up／down／none）和 baseline（換成這週的 now，date 寫今天）
+- soften（同類連兩週效果明顯比基準小，我們自己的 FB 也相反）：那一條從「必須」改成「加分」，寫上這週的倍數；如果是一之 1–3 的「關」，改成「最好有」，不再是過不了就換題
+- experiment：不改規則。queued 裡的已經排好（排在佇列最前面，前一個實驗比完就自動開始）；test.status 是 running 的，以 A/B 結果為準；note 寫「沒有實驗做法」的（聳動字、驚嘆號）只記錄
+- keep／watch（同類只變一週，先看下週）／wait（樣本不夠）：不改
+- 不要手動改 research/experiments.json 裡 running、decided 的實驗，也不要自己另外排同一條規則的實驗（程式已經擋掉 4 週內比過的）
+- 每一個直接改動（包括決定不照 soften／revise 改）都在 short-logic.md 最後的〈修改紀錄〉加一行：「- <今天> <規則>：<改了什麼>。根據：同類 <n> 支，基準 ×…→ 這週 ×…（…–…），我們自己 …」。不照 action 改要寫原因（例：這週樣本集中在一個頻道）。下週的檢查會看這裡：該改的沒改、也沒寫原因，會在 triggers.unapplied 警告
 - 不能改的：quality.md 不退步清單裡的項目（例：片尾「連結在貼文下方」#44）、使用者定的時間；需要改這些時寫進週報讓使用者決定
-- 改完跑 node tool/check_docs.js，和週報一起推上 main（routine/prompt.txt 6.6 寫稿前會讀 short-logic.md，隔天的稿子就照新規則）
+- 改完跑 node tool/check_docs.js，和週報一起推上 main（routine/prompt.txt 6.6 寫稿前會讀 short-logic.md，隔天的稿子就照新規則；排進實驗的由 data/research/experiments-live.json 的 assign 告訴寫稿 routine 哪一支照 A、哪一支照 B）
 
 三、警訊
 - unapplied 有東西：週報這段第一行寫出來，這次一起補做或寫原因
@@ -32,8 +37,10 @@
 
 四、給週報的摘要（交給 routine/monday-report-prompt.txt，放在〈🎯 出片邏輯〉，6 行以內）
 - 第一行：「同類 <n> 支（<頻道數> 個頻道）：成立 <幾> 條、…」；enough＝false 就寫「同類只有 <n> 支，這週只記錄不判斷」
-- 改了什麼：每個改動一行（規則、改成什麼、倍數）；沒改就寫「規則都不用改」加一句最重要的數字（例：台灣角度 ×1.7 還成立）
-- 變熱的題材：最多 2 個，各附倍數
+- 直接改了什麼：每個改動一行（規則、改成什麼、倍數、「同類和我們自己的資料都同意」）
+- 排進 A/B 實驗：queued 每個一行（規則或題材、為什麼、「前一個比完就開始，最快 X 天有結果」）；dropped、expired 各一行
+- 都沒有就寫「規則都不用改，也沒有新的實驗要排」加一句最重要的數字（例：台灣角度 ×1.7 還成立）
+- 變熱的題材：最多 2 個，各附倍數和 A/B 狀態
 - 警訊各一行
 
 不寄信、不發文、不動 secret、不改 research/shorts-watchlist.json（同類頻道要加減，寫進週報讓使用者決定，附頻道網址和畫面形式）。

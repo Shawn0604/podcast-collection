@@ -1,5 +1,5 @@
 {
- "note": "routine/short-logic.md 每一條規則怎麼用同類 YouTube Shorts 重算（tool/logic_check.js 每週一跑）。features 是標題的正規表示式；rules 的 expect：up＝有這個特徵觀看比較好、down＝比較差、none＝沒差。baseline 是 2026-12-04 研究（1,796 支）用同一支程式算的。改規則時（routine/logic-check-prompt.txt）同時改這裡的 expect、baseline，寫上日期",
+ "note": "routine/short-logic.md 每一條規則怎麼用同類 YouTube Shorts 重算（tool/logic_check.js 每週一跑）。features 是標題的正規表示式；rules 的 expect：up＝有這個特徵觀看比較好、down＝比較差、none＝沒差。baseline 是 2026-12-04 研究（1,796 支）用同一支程式算的。改規則時（routine/logic-check-prompt.txt）同時改這裡的 expect、baseline，寫上日期。test：同類和我們自己的 FB 不一致時排進 research/experiments.json 的 A/B 實驗做法（{name}、{id} 會換成規則名稱、實驗編號；verify.feature＝B 組標題要有這個特徵，not＝要沒有）；no_test：不排實驗的原因；topic_test：連兩週變熱的題材的實驗做法（2026-12-05 使用者：「改成只排實驗」）",
  "peer": {
   "max_seconds": 90,
   "definition": "同類＝中文、台灣財經新聞或和錢有關的生活題材、靠畫面（圖卡、動畫、資料畫面）和配音講，不是真人主講、新聞台或談話節目片段，而且影片 90 秒內。哪些頻道算同類標在 research/shorts-watchlist.json 的 peer。使用者 2026-12-05：長的 Reels 就算熱度很高也不算同類，我們的資源也學不來"
@@ -92,6 +92,31 @@
     "N": 224,
     "date": "2026-12-05",
     "window": "7–90 天"
+   },
+   "test": {
+    "title": "台灣角度：一定要有對不硬加",
+    "arms": {
+     "A": "題材要過台灣關，標題寫出台灣角度（原本）",
+     "B": "跟錢有關的國際題材也可以，不硬加台灣角度"
+    },
+    "instruction": "這一支不用過台灣關：在跟錢有關、長輩看得懂的題材裡挑最新鮮的一則，跟台灣沒有直接關係也可以，不要硬加「對台灣的影響」；標題、刊頭照實寫事件本身，不用台灣、台股、台積電這類字。其他照出片邏輯。找不到符合 B 又過其他關的題材：照 A 寫，exp 寫 {\"id\":\"{id}\",\"arm\":\"A\",\"skip\":\"原因\"}",
+    "instruction_a": "照原本的出片邏輯：題材要過台灣關，標題或刊頭寫出台灣角度",
+    "verify": {
+     "field": "title",
+     "feature": "taiwan",
+     "not": true
+    },
+    "metric": "views24",
+    "also": [
+     "hold3"
+    ],
+    "apply": {
+     "B": [
+      {
+       "logic": "台灣關從「必須」改成「加分」：跟錢有關的國際題材不用硬加台灣角度"
+      }
+     ]
+    }
    }
   },
   {
@@ -100,7 +125,32 @@
    "name": "退休、勞保、存股、ETF、買賣時機",
    "feature": "elder",
    "expect": "up",
-   "baseline": null
+   "baseline": null,
+   "test": {
+    "title": "長輩題：特別挑對不特別挑",
+    "arms": {
+     "A": "優先挑退休、勞保、存股、ETF、買賣時機（原本）",
+     "B": "不特別挑長輩題，照新鮮度和台灣角度選"
+    },
+    "instruction": "這一支不特別挑退休、勞保、存股、ETF、買賣時機的題材：在過台灣關、新鮮關的題材裡挑最新鮮的一則；標題不用退休、勞保、存股、ETF、配息、買點這類字。其他照出片邏輯。找不到符合 B 又過其他關的題材：照 A 寫，exp 寫 {\"id\":\"{id}\",\"arm\":\"A\",\"skip\":\"原因\"}",
+    "instruction_a": "照原本：優先挑退休、勞保、存股、ETF、買賣時機的題材",
+    "verify": {
+     "field": "title",
+     "feature": "elder",
+     "not": true
+    },
+    "metric": "views24",
+    "also": [
+     "hold3"
+    ],
+    "apply": {
+     "B": [
+      {
+       "logic": "長輩關從「必須」改成「加分」：新鮮、有台灣角度的題材不一定要是退休、存股、ETF"
+      }
+     ]
+    }
+   }
   },
   {
    "id": "fresh_number",
@@ -118,6 +168,30 @@
     "N": 224,
     "date": "2026-12-05",
     "window": "7–90 天"
+   },
+   "test": {
+    "title": "第一句：前 12 字有大數字對先講事情",
+    "arms": {
+     "A": "第一句前 12 字就有大數字（原本）",
+     "B": "第一句先講發生什麼事，大數字放後面"
+    },
+    "instruction": "第一場第一句的前 12 個字不放數字：先用一句話講發生什麼事、跟觀眾有什麼關係，大數字放在同一句的後半或第二句。其他照出片邏輯",
+    "instruction_a": "照原本：第一句前 12 字就出現大數字",
+    "verify": {
+     "field": "first_line",
+     "re": "^[^0-9０-９]{12}"
+    },
+    "metric": "hold3",
+    "also": [
+     "views24"
+    ],
+    "apply": {
+     "B": [
+      {
+       "logic": "第一句不一定要在前 12 字放數字：先講發生什麼事，大數字放後面"
+      }
+     ]
+    }
    }
   },
   {
@@ -136,6 +210,30 @@
     "N": 224,
     "date": "2026-12-05",
     "window": "7–90 天"
+   },
+   "test": {
+    "title": "題材：跟台灣、跟錢沒關係的也做",
+    "arms": {
+     "A": "只做跟台灣或跟錢有關的（原本）",
+     "B": "長輩會好奇、跟台灣和錢都沒直接關係的也做"
+    },
+    "instruction": "這一支挑一則跟台灣、跟錢都沒有直接關係，但 55 歲以上的人會好奇的新聞（科技、健康、國際大事這類）；標題和刊頭照實寫，不要硬扯到股票、台灣、錢。其他照出片邏輯。找不到符合 B 又過其他關的題材：照 A 寫，exp 寫 {\"id\":\"{id}\",\"arm\":\"A\",\"skip\":\"原因\"}",
+    "instruction_a": "照原本：只做跟台灣或跟錢有關的題材",
+    "verify": {
+     "field": "title",
+     "feature": "abstract"
+    },
+    "metric": "views24",
+    "also": [
+     "hold3"
+    ],
+    "apply": {
+     "B": [
+      {
+       "logic": "「跟台灣、跟錢都沒關係的不做」放寬：長輩會好奇的科技、健康、國際大事也可以做"
+      }
+     ]
+    }
    }
   },
   {
@@ -154,6 +252,30 @@
     "N": 224,
     "date": "2026-12-05",
     "window": "7–90 天"
+   },
+   "test": {
+    "title": "名人當主角：刊頭用「人名：原話」",
+    "arms": {
+     "A": "刊頭寫事件和數字（原本）",
+     "B": "刊頭第一行「人名：原話」，名人當主角"
+    },
+    "instruction": "在過三關的題材裡，挑有大家認得的名人公開說了一句話的事。刊頭第一行（head）寫「人名：原話」（原話挑最短、最反直覺的那句，不能改意思，出處寫進 evidence；head 和 head_hl 合計 22 字寬內），標題 title 也用「人名：原話」開頭；刊頭第二行照舊寫台灣角度的問題。找不到符合 B 又過其他關的題材：照 A 寫，exp 寫 {\"id\":\"{id}\",\"arm\":\"A\",\"skip\":\"原因\"}",
+    "instruction_a": "照原本的出片邏輯：刊頭第一行寫事件和關鍵數字，不要用「人名：」開頭",
+    "verify": {
+     "field": "head",
+     "re": "^[^：:，,。]{2,8}[：:]"
+    },
+    "metric": "views24",
+    "also": [
+     "hold3"
+    ],
+    "apply": {
+     "B": [
+      {
+       "logic": "刊頭第一行優先用「人名：原話」：過三關的題材裡有名人說了一句話，就讓他當主角（原話不改意思、附出處）"
+      }
+     ]
+    }
    }
   },
   {
@@ -172,6 +294,27 @@
     "N": 224,
     "date": "2026-12-05",
     "window": "7–90 天"
+   },
+   "test": {
+    "title": "標題：問句對陳述句",
+    "arms": {
+     "A": "標題用陳述句",
+     "B": "標題用問句"
+    },
+    "instruction": "標題 title 寫成問句（例：「勞保月領會不會變少？」），問的是觀眾最想知道的那件事；其他照出片邏輯",
+    "instruction_a": "標題 title 寫成陳述句，不用問號、不用「嗎」「會不會」",
+    "verify": {
+     "field": "title",
+     "feature": "question"
+    },
+    "metric": "views24",
+    "apply": {
+     "B": [
+      {
+       "logic": "標題用問句，問觀眾最想知道的那件事"
+      }
+     ]
+    }
    }
   },
   {
@@ -180,7 +323,8 @@
    "name": "驚嘆號",
    "feature": "exclaim",
    "expect": "none",
-   "baseline": null
+   "baseline": null,
+   "no_test": "不測：驚嘆號會讓標題變聳動（不寫聳動標題）"
   },
   {
    "id": "shock",
@@ -188,7 +332,8 @@
    "name": "聳動字（崩、暴、竟、爆…）",
    "feature": "shock",
    "expect": "none",
-   "baseline": null
+   "baseline": null,
+   "no_test": "不測：聳動字會變成標題黨（不寫聳動標題）"
   }
  ],
  "fb_only": [
@@ -244,9 +389,28 @@
   "預測": "目標價|上看|明年|預測|看多|看空",
   "教學": "教你|怎麼買|懶人包|新手|入門|課程"
  },
- "trials": [],
  "ours_extra": [
   "date_open",
   "num_big"
- ]
+ ],
+ "topic_test": {
+  "title": "題材：優先做「{name}」",
+  "arms": {
+   "A": "照原本選題",
+   "B": "過三關的題材裡優先挑跟「{name}」有關的"
+  },
+  "instruction": "在過三關的題材裡，優先挑跟「{name}」有關的一則（同類最近這類題材的觀看是平常的 {x} 倍），標題要寫出跟「{name}」有關的字。找不到符合 B 又過其他關的題材：照 A 寫，exp 寫 {\"id\":\"{id}\",\"arm\":\"A\",\"skip\":\"原因\"}",
+  "instruction_a": "照原本的出片邏輯選題，標題不特別寫「{name}」",
+  "metric": "views24",
+  "also": [
+   "hold3"
+  ],
+  "apply": {
+   "B": [
+    {
+     "logic": "題材「{name}」優先：同類連兩週變熱、我們自己的 A/B 也比較好（{date} 排的實驗，同類連兩週不熱就自動拿掉）"
+    }
+   ]
+  }
+ }
 }

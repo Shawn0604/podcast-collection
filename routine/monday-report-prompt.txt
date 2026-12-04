@@ -9,7 +9,7 @@
 2. 確認 data/research/shorts.json、data/research/weekly.json 的 fetched_at、data/research/logic-check.json 的 date 是這週的（.github/workflows/research.yml 週一凌晨跑；超過 3 天就在週報第一行註明資料日期）
 
 二、依序做（每份的做法在各自的檔案，以那份為準）
-0. 出片邏輯每週重算：routine/logic-check-prompt.txt → 照 data/research/logic-check.json 的 todo 改 routine/short-logic.md（記在〈修改紀錄〉）、research/logic-rules.json ＋ 摘要
+0. 出片邏輯每週重算：routine/logic-check-prompt.txt → 只有 data/research/logic-check.json 的 todo（同類和我們自己的資料都同意）直接改 routine/short-logic.md（記在〈修改紀錄〉）、research/logic-rules.json；兩邊不一致的已經排進 A/B 實驗（queued），週報寫出來 ＋ 摘要
 1. 學習紀錄：routine/learning-prompt.txt → research/learning/<日期>.md ＋ 摘要（會更新 data/learning/labels.json、routine/playbook-shorts.md 的證據）
 2. 讀者之聲：routine/readers-prompt.txt → research/readers/<日期>.md ＋ 摘要
 3. 成長研究：routine/growth-prompt.txt（會用到上面兩份；短影音標竿照 routine/researcher-prompt.txt）→ research/growth/<日期>.md、research/growth/summary.json、research/peers.json、research/growth-plan.json ＋ 摘要

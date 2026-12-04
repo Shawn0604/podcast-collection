@@ -10,7 +10,8 @@ const cfg = {
     { id: 'taiwan', name: '台灣角度', feature: 'taiwan', expect: 'up', baseline: { x: 1.8, lo: 1.2, hi: 2.6 } },
     { id: 'question', name: '問句', feature: 'question', expect: 'none', baseline: { x: 1, lo: 0.8, hi: 1.2 } },
   ],
-  topics: { 黃金: '黃金' }, trials: [], fb_sample: { last: '2026-12-04', every_days: 90 }, ours_extra: [],
+  topics: { 黃金: '黃金', 白銀: '白銀' }, fb_sample: { last: '2026-12-04', every_days: 90 }, ours_extra: [],
+  topic_test: { title: '題材：優先做「{name}」', arms: { A: '照原本', B: '優先「{name}」' }, instruction: '挑「{name}」（×{x}），做不到寫 {"id":"{id}","arm":"A"}', instruction_a: '照原本', apply: { B: [{ logic: '題材「{name}」優先（{date}）' }] } },
 };
 const peer = { handles: new Set(['@a', '@b', '@c', '@d', '@e']), max: 90 };
 
@@ -51,27 +52,88 @@ assert.strictEqual(L.verdict({ expect: 'up', baseline: { x: 1.1, lo: 0.9, hi: 1.
 assert.strictEqual(L.verdict({ expect: 'none' }, { x: 1.4, lo: 1.2, hi: 1.7, n: 50 }), '改變');
 assert.strictEqual(L.verdict({ expect: 'down', baseline: { x: 0.6, lo: 0.4, hi: 0.8 } }, { x: 0.6, lo: 0.4, hi: 0.8, n: 50 }), '成立');
 
-// 5. 什麼時候真的改：反轉連兩週、或我們自己的資料也相反；減弱連兩週而且我們自己沒撐住
-assert.strictEqual(L.action('反轉', 1, '沒差'), 'watch');
-assert.strictEqual(L.action('反轉', 2, '沒差'), 'revise');
-assert.strictEqual(L.action('反轉', 1, '相反'), 'revise');
-assert.strictEqual(L.action('減弱', 2, '沒差'), 'soften');
-assert.strictEqual(L.action('減弱', 2, '同方向'), 'watch');
-assert.strictEqual(L.action('成立', 0, '相反'), 'keep');
+// 5. 只有同類連兩週變了、我們自己的 FB 也相反（兩邊同意）才直接改；兩邊不一致排 A/B 實驗（使用者 2026-12-05：「改成只排實驗」）
+assert.strictEqual(L.action('反轉', 1, '沒差'), 'watch');           // 同類只變一週：先看
+assert.strictEqual(L.action('反轉', 2, '沒差'), 'experiment');      // 同類變了、我們的資料沒跟著變
+assert.strictEqual(L.action('反轉', 2, '同方向'), 'experiment');    // 同類反轉、我們的資料說規則有用
+assert.strictEqual(L.action('反轉', 2, '相反'), 'revise');          // 兩邊都說不對
+assert.strictEqual(L.action('改變', 2, 'n/a'), 'experiment');
+assert.strictEqual(L.action('反轉', 1, '相反'), 'experiment');
+assert.strictEqual(L.action('減弱', 2, '沒差'), 'experiment');
+assert.strictEqual(L.action('減弱', 2, '相反'), 'soften');
+assert.strictEqual(L.action('減弱', 2, '同方向'), 'keep');
+assert.strictEqual(L.action('成立', 0, '相反'), 'experiment');      // 同類成立、我們的資料相反（像名人）
+assert.strictEqual(L.action('成立', 0, '沒差'), 'keep');
+assert.strictEqual(L.action('樣本不足', 0, '沒差'), 'wait');
 
-// 6. 整輪：連兩週變熱的題材才試用；5 天內重跑算同一週；上週該改沒改要警告
+// 6. 整輪：連兩週變熱的題材才排實驗；5 天內重跑算同一週；上週該改沒改要警告
 const prev = { history: [{ date: '2026-11-30', verdicts: { taiwan: '反轉' }, actions: { taiwan: 'revise' }, hot: ['黃金'], per1k: 2 }] };
 for (const [id, a] of Object.entries(big.videos)) if (id.startsWith('v') && +id.slice(1) % 4 === 0) { a.t += '黃金'; a.v *= 3; }
 const { out } = L.run({ arch: big, cfg, peer, table: null, md: '# x\n\n## 修改紀錄\n\n- 2026-11-20 舊的\n', prev, date });
 assert.strictEqual(out.sample.n, 300);
 assert.ok(out.hot.some(t => t.name === '黃金'), JSON.stringify(out.hot));
-assert.deepStrictEqual(out.add_trials.map(t => t.name), ['黃金']);
+assert.deepStrictEqual(out.topic_tests.map(t => [t.name, t.test]), [['黃金', null]]);   // 沒給 experiments.json：只判斷、不排
+assert.deepStrictEqual(out.queued, []);
 assert.deepStrictEqual(out.triggers.unapplied, ['taiwan revise']);
 assert.strictEqual(out.history.length, 2);
 const again = L.run({ arch: big, cfg, peer, table: null, md: '## 修改紀錄\n\n- 2026-12-07 已改 taiwan\n', prev: out, date: '2026-12-09' });
 assert.strictEqual(again.out.history.length, 2);                    // 12/09 取代 12/07（同一週）
 assert.deepStrictEqual(again.out.triggers.unapplied, []);           // 修改紀錄有 11/30 之後的日期
 assert.deepStrictEqual(L.logDates('## 修改紀錄\n- 2026-12-07 a\n- 2026-12-14 b'), ['2026-12-07', '2026-12-14']);
+
+// 6b. 排實驗：同類台灣角度連兩週「反轉」（這裡把規則設成 expect down 來造出反轉）、我們自己的 FB 樣本不足 → 排進 experiments.json 最前面
+const tpl = { title: '台灣角度：一定要有對不硬加', arms: { A: '要有', B: '不硬加' }, instruction: 'B：{name}，做不到 {"id":"{id}","arm":"A"}', instruction_a: 'A', verify: { field: 'title', feature: 'taiwan', not: true }, metric: 'views24', apply: { B: [{ logic: '台灣關改成加分' }] } };
+const cfgD = JSON.parse(JSON.stringify(cfg));
+Object.assign(cfgD.rules[0], { expect: 'down', baseline: { x: 0.5, lo: 0.3, hi: 0.8 }, test: tpl });
+cfgD.rules[1].no_test = '不測';
+const prevD = { history: [{ date: '2026-11-30', verdicts: { taiwan: '反轉' }, actions: { taiwan: 'watch' }, hot: ['黃金'], per1k: 2 }] };
+const exps = { items: [{ id: 'E1', status: 'running', design: 'pair', pattern: 1 }, { id: 'E2', status: 'running', source_rule: 'person' }, { id: 'E3', status: 'queued', design: 'pair', pattern: 2 }] };
+const r6 = L.run({ arch: big, cfg: cfgD, peer, table: null, md: '', prev: prevD, date, exps }).out;
+const tw = r6.rules.find(r => r.id === 'taiwan');
+assert.deepStrictEqual([tw.verdict, tw.streak, tw.ours, tw.action], ['反轉', 2, '樣本不足', 'experiment']);
+assert.deepStrictEqual(exps.items.map(e => e.id), ['E1', 'E2', 'E5', 'E4', 'E3']);   // 題材在前、規則接著、原本排隊的在後
+const e4 = exps.items.find(e => e.id === 'E4'), e5 = exps.items.find(e => e.id === 'E5');
+assert.deepStrictEqual([e4.source_rule, e4.status, e4.kind, e4.design, e4.arm_by.type, e4.min_n, e4.max_n, e4.queued], ['taiwan', 'queued', 'writing', 'pair', 'tag', 5, 12, date]);
+assert.deepStrictEqual(e4.verify, { field: 'title', re: '台灣', not: true });
+assert.strictEqual(e4.instruction, 'B：台灣角度，做不到 {"id":"E4","arm":"A"}');
+assert.ok(/同類「台灣角度」.*反轉（連 2 週）.*用 A\/B 決定/.test(e4.why), e4.why);
+assert.deepStrictEqual([e5.source_topic, e5.title, e5.verify], ['黃金', '題材：優先做「黃金」', { field: 'title', re: '黃金', flags: 'i' }]);
+assert.ok(e5.apply.B[0].logic.includes(date) && e5.instruction.includes('"id":"E5"'));
+assert.deepStrictEqual(r6.queued.map(q => [q.id, q.rule, q.topic]), [['E4', 'taiwan', null], ['E5', null, '黃金']]);
+assert.deepStrictEqual(r6.todo, []);
+assert.ok(/排進 A\/B 實驗：E4「台灣角度：一定要有對不硬加」、E5「題材：優先做「黃金」」$/.test(r6.summary[r6.summary.length - 1]), r6.summary.slice(-1)[0]);
+// 同一週重跑：已經在排隊，不重複排
+const r6b = L.run({ arch: big, cfg: cfgD, peer, table: null, md: '', prev: prevD, date, exps }).out;
+assert.deepStrictEqual([r6b.queued.length, exps.items.length, r6b.rules[0].test.id, r6b.topic_tests[0].test.id], [0, 5, 'E4', 'E5']);
+assert.ok(r6b.summary.some(l => l.includes('A/B 排隊中（E4）')));
+// 我們自己的 FB 也相反（有台灣的每千人觸及追蹤是沒有的 5 倍）→ 兩邊都同意，直接改
+const fb = (t, f) => ({ platform: 'facebook', lang: 'zh', type: 'video', age_h: 100, title: t, fb: { reach: 1000, follows: f } });
+const table = { rows: [...Array(10)].map(() => fb('台灣漲了', 5)).concat([...Array(10)].map(() => fb('美國漲了', 1))) };
+const r6c = L.run({ arch: big, cfg: cfgD, peer, table, md: '', prev: prevD, date, exps: { items: [] } }).out;
+assert.deepStrictEqual([r6c.rules[0].ours, r6c.rules[0].action, r6c.todo], ['相反', 'revise', ['taiwan revise']]);
+assert.ok(r6c.summary[r6c.summary.length - 1].startsWith('這週直接改（同類和我們自己的資料都同意）：taiwan revise'));
+// 兩邊都同意、但這條規則的 A/B 正在比 → 以 A/B 結果為準，不直接改
+const r6d = L.run({ arch: big, cfg: cfgD, peer, table, md: '', prev: prevD, date, exps: { items: [{ id: 'E9', status: 'running', source_rule: 'taiwan' }] } }).out;
+assert.deepStrictEqual([r6d.rules[0].action, r6d.todo, r6d.rules[0].test.id], ['experiment', [], 'E9']);
+// 比完 4 週內不再排；超過 4 週可以再排
+const old = d => ({ items: [{ id: 'E7', status: 'decided', source_rule: 'taiwan', result: { decided: d, winner: 'none' } }, { id: 'E8', status: 'decided', source_topic: '黃金', result: { decided: d, winner: 'A' } }] });
+const x1 = old('2026-11-20'), x2 = old('2026-11-01');
+assert.deepStrictEqual(L.run({ arch: big, cfg: cfgD, peer, table: null, md: '', prev: prevD, date, exps: x1 }).out.queued, []);
+assert.deepStrictEqual(L.run({ arch: big, cfg: cfgD, peer, table: null, md: '', prev: prevD, date, exps: x2 }).out.queued.map(q => q.id), ['E9', 'E10']);
+// 題材退燒：排隊中的拿掉；採用過的同類連兩週不熱，從出片邏輯拿掉
+const cool = { items: [{ id: 'E11', status: 'queued', source: 'weekly', source_topic: '白銀', title: '題材：優先做「白銀」' }, { id: 'E12', status: 'decided', source: 'weekly', source_topic: '白銀', result: { decided: '2026-11-01', winner: 'B' } }, { id: 'E13', status: 'decided', source: 'weekly', source_topic: '白銀', result: { decided: '2026-11-01', winner: 'A' } }] };
+const r6e = L.run({ arch: big, cfg: cfgD, peer, table: null, md: '', prev: prevD, date, exps: cool }).out;
+const byId = id => cool.items.find(e => e.id === id);
+assert.deepStrictEqual([r6e.dropped, r6e.expired, byId('E11').status, byId('E12').expired, byId('E13').expired], [[{ id: 'E11', name: '白銀' }], [{ id: 'E12', name: '白銀' }], 'dropped', date, undefined]);
+const lm = '# x\n\n## 自動實驗採用的做法\n\n說明\n\n- 題材「白銀」優先（2026-11-01 自動實驗 E12：…）\n- 別的（2026-11-02 自動實驗 E2：…）\n\n## 修改紀錄\n\n- 2026-11-01 自動實驗 E12 …\n';
+assert.strictEqual(L.dropLogicLine(lm, 'E12'), '# x\n\n## 自動實驗採用的做法\n\n說明\n\n- 別的（2026-11-02 自動實驗 E2：…）\n\n## 修改紀錄\n\n- 2026-11-01 自動實驗 E12 …\n');
+// 沒有實驗做法的規則（聳動字這類）不排，只看
+const cfgN = JSON.parse(JSON.stringify(cfgD)); delete cfgN.rules[0].test; cfgN.rules[0].no_test = '不測：會變聳動';
+const r6f = L.run({ arch: big, cfg: cfgN, peer, table: null, md: '', prev: prevD, date, exps: { items: [] } }).out;
+assert.deepStrictEqual([r6f.rules[0].action, r6f.rules[0].note, r6f.queued.map(q => q.topic)], ['watch', '不測：會變聳動', ['黃金']]);
+// verify.feature：not 特徵（沒有台灣、也沒有錢）要 B 組「沒有」那些字
+assert.deepStrictEqual(L.verifyOf({ feature: 'abs' }, { features: { abs: { re: '台灣|錢', flags: 'i', not: true } } }), { field: 'title', re: '台灣|錢', flags: 'i', not: true });
+assert.deepStrictEqual(L.verifyOf({ field: 'head', re: '^x' }, cfg), { field: 'head', re: '^x' });
 
 // 7. 補發片日：YouTube 一要求確認不是機器人就停；同頻道抓到太舊的，後面沒補的直接刪
 (async () => {

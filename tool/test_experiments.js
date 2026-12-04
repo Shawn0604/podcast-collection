@@ -137,5 +137,16 @@ const ro = R('experiments.json').items[0];
 assert.strictEqual(ro.status, 'decided'); assert.ok(/只當參考/.test(ro.result.text));
 assert.strictEqual(R('hooks.json').fixed, undefined, '觀察型不改設定');
 
+// 8. 下一個自動開始：自己那一種輪法被占、另一種空著就用另一種；改同一個地方（同一個 verify.field）的不同時跑；
+//    verify 可以要 B 組「沒有」某些字（例：每週重算排的「不硬加台灣角度」）
+const wq = (id, status, pattern, verify) => ({ id, title: id, kind: 'writing', unit: 'main', design: 'pair', pattern, status, arms: { A: 'a', B: 'b' }, verify, arm_by: { type: 'tag' }, metric: 'hold3', min_n: 5, max_n: 12, days: {}, from: status === 'running' ? '2026-12-10' : undefined });
+W('experiments.json', { items: [wq('E20', 'running', 2, { field: 'first_line', re: '^你' }), wq('E21', 'queued', 2, { field: 'first_line', re: '^\D{12}' }),
+  wq('E22', 'queued', 2, { field: 'title', re: '台灣', not: true }), wq('E23', 'queued', 2, { field: 'head', re: '：' })] });
+W('table.json', { rows: [] });
+X.run({ date: '2026-12-14' });
+assert.deepStrictEqual(R('experiments.json').items.map(e => [e.id, e.status, e.pattern]), [['E20', 'running', 2], ['E21', 'queued', 2], ['E22', 'running', 1], ['E23', 'queued', 2]],
+  'E21 和正在比的 E20 都改第一句：等；E22 用空著的 pattern 1；E23 兩種都占了：等');
+assert.deepStrictEqual([X.verifies({ re: '台灣', not: true }, '美國降息'), X.verifies({ re: '台灣', not: true }, '台灣出口'), X.verifies({ re: 'etf', flags: 'i' }, '0050 ETF')], [true, false, true]);
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('test_experiments 通過');

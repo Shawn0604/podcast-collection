@@ -2,7 +2,7 @@
 # 每週一台北 00:00（GitHub 排程常晚 3 小時，研究員 routine 在台北 10:00 才讀，來得及）、或手動執行：
 # tool/fetch_shorts.js 抓 research/shorts-watchlist.json 每個 YouTube 頻道最新的 Shorts 和觀看次數，挑出比該頻道平常好很多的，
 # 附上我們自己最近 14 天的短影音數字，寫進 data/research/shorts.json；
-# tool/logic_check.js 用同類頻道（watchlist 標 peer）的影片重算出片邏輯（routine/short-logic.md），寫 data/research/logic-check.json，週報第一段照它改規則（使用者 2026-12-05）；
+# tool/logic_check.js 用同類頻道（watchlist 標 peer）的影片重算出片邏輯（routine/short-logic.md），寫 data/research/logic-check.json，週報第一段只改同類和我們自己的資料都同意的規則，不一致的排進 research/experiments.json 的 A/B 實驗（使用者 2026-12-05：「改成只排實驗」）；
 # tool/weekly_data.js 把後台的訂閱、曝光、評分、想追和社群留言（只有文字，沒有帳號）整理成 data/research/weekly.json。推回 main。不寄信、不發文、不部署。
 # Claude 的「週一週報」routine 讀它們寫週報（routine/monday-report-prompt.txt），推到 notes/weekly/ → health.yml 私訊使用者。
 # 需要 repo secrets：SEND_API_KEY；讀留言另外用 THREADS_TOKEN／THREADS_KEY／FB_PAGE_TOKEN／YOUTUBE_*（和 reach.yml 一樣，沒有或權限不夠就記在 comment_errors）
@@ -64,7 +64,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add data/research/shorts.json data/research/weekly.json data/research/logic-check.json data/research/shorts-archive.json research/logic-rules.json
+          git add data/research/shorts.json data/research/weekly.json data/research/logic-check.json data/research/shorts-archive.json research/logic-rules.json research/experiments.json routine/short-logic.md
           if git diff --cached --quiet; then echo "沒有變化"; exit 0; fi
           git commit -m "research shorts $(TZ=Asia/Taipei date +%F)"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

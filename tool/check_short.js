@@ -149,7 +149,7 @@ function hintsExp(j) {
     if (ex.arm !== x.arm && !(ex.arm === 'A' && ex.skip)) out.push('自動實驗 ' + x.id + '：今天這支排的是 ' + x.arm + ' 組，exp 寫成 ' + ex.arm + '（做不到 B 要寫 skip 原因）');
     if (def.verify && ex.arm === 'B') {
       const sc = (j.scenes || [])[0] || {}, v = def.verify.field === 'first_line' ? String((sc.lines || [])[0] || '') : String(j[def.verify.field] || '');
-      if (!new RegExp(def.verify.re).test(v)) out.push('自動實驗 ' + x.id + ' B 組：' + def.verify.field + '「' + v + '」不符合（' + x.does + '），這支不會算進實驗');
+      if (new RegExp(def.verify.re, def.verify.flags || '').test(v) === !!def.verify.not) out.push('自動實驗 ' + x.id + ' B 組：' + def.verify.field + '「' + v + '」不符合（' + x.does + '），這支不會算進實驗');
     }
   }
   return out;
@@ -157,7 +157,9 @@ function hintsExp(j) {
 function hintsV6(j) {
   const sc = Array.isArray(j.scenes) ? j.scenes : [], out = hintsExp(j);
   const open = s => { const l = (s && s.lines) || ['']; return String(l[0] || '') + (l.length > 1 && String(l[0] || '').length <= 10 ? String(l[1]) : ''); };
-  if (sc.length && !BIG6.test(open(sc[0]))) out.push('第 1 場的第一句沒有大數字（金額、%、萬／億、倍）：「' + open(sc[0]) + '」。滑到的人前 3 秒沒看到跟錢有關的大數字就滑走（12/2–12/3 開頭就是金額的精華 1.1–3.6 萬次，從日期、人名講起的 368–815 次），把最大的台灣數字移到第一句');
+  // 今天這支排到「第一句」實驗的 B 組（例如第一句先講事情、數字放後面）：照實驗寫，不提醒第一句要有大數字
+  const expFirst = (() => { try { const db = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'research', 'experiments.json'), 'utf8')); const d = j.exp && j.exp.arm === 'B' && (db.items || []).find(e => e.id === j.exp.id); return !!(d && d.verify && d.verify.field === 'first_line'); } catch (e) { return false; } })();
+  if (sc.length && !expFirst && !BIG6.test(open(sc[0]))) out.push('第 1 場的第一句沒有大數字（金額、%、萬／億、倍）：「' + open(sc[0]) + '」。滑到的人前 3 秒沒看到跟錢有關的大數字就滑走（12/2–12/3 開頭就是金額的精華 1.1–3.6 萬次，從日期、人名講起的 368–815 次），把最大的台灣數字移到第一句');
   sc.slice(1, -1).forEach((s, i) => { const f = String(((s && s.lines) || [''])[0] || ''); if (CONNECTIVE6.test(f)) out.push('第 ' + (i + 2) + ' 場用「' + f.match(CONNECTIVE6)[1] + '」開頭：這場剪成精華單獨看會沒頭沒尾，第一句改成能自己成立的事實（最好帶數字）'); });
   return out;
 }

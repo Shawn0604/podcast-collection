@@ -64,6 +64,8 @@ function inUnit(e, r) {
   const from = e.from || '0000', until = e.until || '9999';
   return r.date >= from && r.date <= until;
 }
+// verify：B 組要符合 re（flags 可選；not: true＝B 組要「不」符合，例如「不硬加台灣角度」）
+const verifies = (v, text) => new RegExp(v.re, v.flags || '').test(text) !== !!v.not;
 function armOf(e, r) {
   const a = e.arm_by || {};
   if (a.type === 'period') return r.date < a.split ? 'A' : 'B';
@@ -75,7 +77,7 @@ function armOf(e, r) {
     const s = shortOf(r.date, slot), x = s && s.exp;
     const arm = x && x.id === e.id && (x.arm === 'A' || x.arm === 'B') ? x.arm : null;
     if (!arm || !e.verify) return arm;
-    const ok = new RegExp(e.verify.re).test(fieldOf(s, e.verify.field));
+    const ok = verifies(e.verify, fieldOf(s, e.verify.field));
     return (arm === 'B') === ok ? arm : null;  // 排 B 卻沒照做、排 A 卻寫成 B 的，都不算（不然會把兩組混在一起）
   }
   return null;
@@ -258,11 +260,16 @@ function run(opts) {
     if (e.plan && !dry) { try { planUpdate(e, it => { if (it.status !== 'measuring') it.status = 'measuring'; }); P.act(e.plan, 'close', Date.parse(today + 'T12:00:00Z'), { outcome, result: (e.kind === 'observe' ? '（自動結案、前後比只當參考）' : '（自動實驗）') + evidence }); } catch (err) { /* 成長清單那一項不在了：只記在實驗裡 */ } }
     events.push((winner === 'B' ? '✅ ' : winner === 'A' ? '↩️ ' : '➖ ') + text);
   }
-  // 下一個自動開始：pair 實驗同一種輪法一次一個（1＝每天換、2＝每兩天換，兩個同時跑會互相抵掉）
-  const busy = new Set(db.items.filter(e => e.status === 'running' && e.design === 'pair').map(e => e.pattern || 1));
+  // 下一個自動開始：pair 實驗同一種輪法一次一個（1＝每天換、2＝每兩天換，兩個同時跑會互相抵掉）；
+  // 自己那一種被占了、另一種空著就用另一種（兩個 pattern 一起跑不會混在一起）。改同一個地方（同一個 verify.field 或 set.key）的不同時跑
+  const touch = e => e.set ? 'set:' + e.set.key : e.verify ? 'field:' + e.verify.field : 'id:' + e.id;
+  const pairs = db.items.filter(e => e.status === 'running' && e.design === 'pair');
+  const busy = new Set(pairs.map(e => e.pattern || 1)), touched = new Set(pairs.map(touch));
   for (const e of db.items) {
-    if (e.status !== 'queued' || e.design !== 'pair' || busy.has(e.pattern || 1)) continue;
-    busy.add(e.pattern || 1);
+    if (e.status !== 'queued' || e.design !== 'pair' || touched.has(touch(e))) continue;
+    const want = e.pattern || 1, p = !busy.has(want) ? want : !busy.has(3 - want) ? 3 - want : 0;
+    if (!p) continue;
+    e.pattern = p; busy.add(p); touched.add(touch(e));
     e.status = 'running'; e.started = today; e.from = addDays(today, 1);
     const check = addDays(e.from, e.max_n + 1);
     if (!dry) planUpdate(e, it => {
@@ -321,4 +328,4 @@ if (require.main === module) {
   for (const ev of live.events) console.log(ev);
   if (live.note) console.log('NOTE ' + live.note);
 }
-module.exports = { run, evaluate, label, armsFor, armOf, hookFor, hold3, value, inUnit, taipei, addDays };
+module.exports = { verifies, run, evaluate, label, armsFor, armOf, hookFor, hold3, value, inUnit, taipei, addDays };

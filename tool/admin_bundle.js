@@ -81,7 +81,7 @@ function lab() {
   try { md = fs.readFileSync(path.join(root, 'routine', 'short-logic.md'), 'utf8').replace(/\r\n/g, '\n'); } catch (e) { /* 沒有出片邏輯 */ }
   const i = md.indexOf('## 修改紀錄');
   if (i >= 0) md.slice(i).split('\n').forEach(l => { const m = l.match(/^- (\d{4}-\d{2}-\d{2}) (.+)$/); if (m && !/^自動實驗 E\d/.test(m[2])) ev.push({ date: m[1], src: '出片邏輯', kind: 'change', text: m[2] }); });
-  if (logic && logic.date) { const s = logic.summary || []; ev.push({ date: logic.date, src: '每週重算', kind: (logic.todo || []).length ? 'change' : 'keep', text: [s[0], s[s.length - 1]].filter(Boolean).join('；') }); }
+  if (logic && logic.date) { const s = logic.summary || []; ev.push({ date: logic.date, src: '每週重算', kind: (logic.todo || []).length ? 'change' : (logic.queued || []).length ? 'try' : 'keep', text: [s[0], s[s.length - 1]].filter(Boolean).join('；') }); }
   for (const it of plan) {
     if (inExp(it.id)) continue;
     if (it.started_by === 'auto' && it.started) ev.push({ date: it.started, src: '成長清單', kind: 'change', text: '自己做了「' + it.title + '」' + (it.check_on ? '，' + it.check_on.slice(5).replace('-', '/') + ' 看效果' : '') });

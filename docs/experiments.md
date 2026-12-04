@@ -25,9 +25,10 @@
 
 ```
 成長迭代（每天，Claude）── 補排隊：research/experiments.json status queued（A＝現在的做法、B＝要試的、證據、怎麼寫）
+每週重算（週一，tool/logic_check.js）── 同類和我們自己的 FB 不一致的規則、連兩週變熱的題材：排到最前面（見下面〈每週出題、每天決定〉）
    ↓
 tool/experiments.js（reach.yml 每天台北 23:30，學習紀錄之後）
-   ├ queued 的自動開始（隔天起）：同一種輪法一次一個；排好今天、明天早上、傍晚各排 A 還是 B（days，排了不改）
+   ├ queued 的自動開始（隔天起）：同一種輪法一次一個（自己那一種被占、另一種空著就用另一種；改同一個地方的不同時跑）；排好今天、明天早上、傍晚各排 A 還是 B（days，排了不改）
    ├ data/research/experiments-live.json：assign（寫稿照做）、正在比的即時數字、排隊
    ↓
 寫稿 routine（routine/prompt.txt 6.6、6.6b）照 assign 寫，short.json 加 exp；影片做法（visual）由 tool/short_video.py 照 days 做
@@ -48,13 +49,34 @@ tool/experiments.js 每晚重算：同一天的兩支比（B − A），bootstra
 - **沒照排的不算**：寫稿排 B 卻沒照做（verify 對不上）、排 A 卻寫成 B，都不算進去；check_short 寫稿時就會提醒
 - **觀察型**（kind observe）：改版前後比、週六對平日，不是隨機分組，只到期記結果，不自動改
 
+## 每週出題、每天決定（2026-12-05，使用者：「改成只排實驗」）
+
+每週一的重算（[tool/logic_check.js](../tool/logic_check.js)）看外面：同類頻道的規律有沒有變、哪些題材變熱。但同類的觀看是 YouTube、我們要的是 FB 追蹤，看到的只是相關、不是因果，所以每週不直接改規則，只出題：
+
+| 同類（連兩週） | 我們自己的 FB | 每週做什麼 |
+|---|---|---|
+| 反轉／改變／減弱 | 也相反 | 兩邊都同意：週報 routine 直接改（revise 改寫、soften 降成加分） |
+| 反轉／改變／減弱 | 沒差、樣本不足 | 排 A/B 實驗（experiment） |
+| 反轉／改變 | 同方向 | 排 A/B 實驗 |
+| 減弱 | 同方向 | 不改（我們自己的資料撐住） |
+| 成立、不明顯、樣本不足 | 相反 | 排 A/B 實驗（像「有名人」：同類 ×2.0、我們 FB 帶不到追蹤 → E2） |
+| 只變一週 | — | 先看下週（我們自己的也相反就排實驗） |
+| 連兩週變熱的題材 | — | 排 A/B 實驗：B＝過三關的題材裡優先挑這個題材 |
+
+- **實驗怎麼寫**：[research/logic-rules.json](../research/logic-rules.json) 每一條規則的 `test`（A、B、怎麼寫、verify、指標、B 贏了要改什麼）、題材的 `topic_test`；聳動字、驚嘆號只有 `no_test`（不寫聳動標題，不測）
+- **排在哪**：排隊最前面（同類的證據是新的、題材會退燒），一週最多一條規則、一個題材；同一條規則或題材正在比、或 4 週內比過，就不再排
+- **兩邊都同意、但這條正在比**：以 A/B 結果為準，不直接改
+- **題材退燒**：排隊中還沒開始的，同類這週不熱就拿掉；採用過的題材同類連兩週不熱，程式從〈自動實驗採用的做法〉拿掉那一行並記〈修改紀錄〉
+- **為什麼這樣分**：每天的 A/B 是我們自己、隨機分組、同一天相減，比同類的相關和我們自己 FB 的前後比都可靠；YouTube 的標題縮圖測試也是同樣的分工（外面的規律只當假設，自己的測試說了算）
+
 ## 檔案
 
 | 檔案 | 內容 |
 |---|---|
 | [research/experiments.json](../research/experiments.json) | 每個實驗：A、B、怎麼分組、指標、min_n／max_n、B 贏了要改什麼（apply）、每天排到哪一組（days）、結果（result） |
 | [tool/experiments.js](../tool/experiments.js) | 每晚重算、自動決定、自動套用、自動開始下一個；`--dry` 只印、`--date` 指定日期 |
-| [tool/test_experiments.js](../tool/test_experiments.js) | 測試：排班、3 秒留存、找得回已知的差、決定與套用、分不出來留原本、沒照排的不算、觀察型不自動改 |
+| [tool/test_experiments.js](../tool/test_experiments.js) | 測試：排班、3 秒留存、找得回已知的差、決定與套用、分不出來留原本、沒照排的不算、觀察型不自動改、空著的輪法接著用 |
+| [tool/logic_check.js](../tool/logic_check.js)、[research/logic-rules.json](../research/logic-rules.json) | 每週重算；`test`／`topic_test` 是每週排實驗用的做法 |
 | `data/research/experiments-live.json` | 每晚的結果：assign（今天、明天每一支排哪一組、怎麼寫）、running（即時數字）、decided、queue |
 | [tool/explainer/hooks.json](../tool/explainer/hooks.json) | 開頭版本；實驗決定後寫 fixed（fixed_from 起每一支都用它） |
 | [routine/short-logic.md](../routine/short-logic.md) | 〈自動實驗採用的做法〉（B 勝出時自動加）、〈修改紀錄〉 |

@@ -74,7 +74,7 @@ reach.yml 每天台北 23:30：各平台觀看數 → 試算表（後台「曝�
 | [routine/playbook-shorts.md](../routine/playbook-shorts.md) | 學到的規則、狀態、證據、改動紀錄 |
 | [research/experiments.json](../research/experiments.json)、[docs/experiments.md](experiments.md) | 2026-12-05 起的自動實驗：每天兩支一 A 一 B，[tool/experiments.js](../tool/experiments.js) 每晚自動決定、自動套用（取代週一才判斷、14 天才結束的寫稿實驗） |
 | [routine/short-logic.md](../routine/short-logic.md) | 核心出片邏輯（2026-12-04，同類成功影片統計；2026-12-05 同類改成「90 秒內、畫面＋配音」並重驗）；self_review 的 gates、open 拿來對照自己的追蹤，14 天後修正 |
-| [research/logic-rules.json](../research/logic-rules.json)、`data/research/logic-check.json` | 每週一自動重算出片邏輯（[tool/logic_check.js](../tool/logic_check.js)）：每條規則怎麼量、同類基準；這週的結果與要改的。週報第一段照 [routine/logic-check-prompt.txt](../routine/logic-check-prompt.txt) 改規則，記在 short-logic.md〈修改紀錄〉 |
+| [research/logic-rules.json](../research/logic-rules.json)、`data/research/logic-check.json` | 每週一自動重算出片邏輯（[tool/logic_check.js](../tool/logic_check.js)）：每條規則怎麼量、同類基準；這週的結果；同類和我們自己的資料都同意才由週報第一段照 [routine/logic-check-prompt.txt](../routine/logic-check-prompt.txt) 直接改（記在 short-logic.md〈修改紀錄〉），不一致的排進 A/B 實驗（[experiments.md](experiments.md)） |
 | [routine/learning-prompt.txt](../routine/learning-prompt.txt) | 週一週報第四段的做法 |
 
 本機測試：`node tool/test_learning.js`。限制：Telegram 的觀看數是頻道網頁上的數字；發出時間沒有時當作台北 08:30。
