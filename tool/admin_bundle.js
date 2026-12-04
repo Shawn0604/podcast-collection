@@ -62,7 +62,7 @@ function imitation() {
   };
 }
 
-// 〈研究〉最上面〈AI 自動改進〉（使用者 2026-12-05：「沒有感受到你有自動在研究、研究完自動改進」）：
+// 後台〈自動迭代〉分頁（使用者 2026-12-05：「沒有感受到你有自動在研究、研究完自動改進」「這是我目前流量的重中之重」）：
 // 自動實驗的即時數字（tool/experiments.js 每晚寫的 data/research/experiments-live.json）＋ AI 這幾天自己做了什麼
 // （實驗開始、決定；出片邏輯〈修改紀錄〉；每週重算；成長清單自己做的、結案的；模仿檢討），新的在前
 function lab() {
@@ -90,7 +90,25 @@ function lab() {
   const im = imitation().latest;
   if (im && im.date) ev.push({ date: im.date, src: '模仿檢討', kind: im.change && im.change.status === 'merged' ? 'change' : 'keep', text: im.summary || '' });
   ev.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
-  return { live, timeline: ev.slice(0, 14), heart: { exp: live ? live.at : null, logic: logic ? logic.date : null, imitation: im ? im.date : null } };
+  // 每週一找題目（使用者 2026-12-05：「改成只排實驗」）：每條規則同類這週怎樣、我們自己的 FB 怎樣、結果（不用改／排 A/B／直接改）
+  const t = logic && logic.triggers || {};
+  const weekly = logic && logic.date ? {
+    date: logic.date, sample: logic.sample ? { n: logic.sample.n, channels: logic.sample.channels, enough: logic.sample.enough, min_n: logic.sample.min_n } : null,
+    rules: (logic.rules || []).map(r => ({ id: r.id, name: r.name, verdict: r.verdict, streak: r.streak || 0, ours: r.ours, action: r.action, note: r.note || '',
+      // 這條規則現在有沒有 A/B 在排隊、在比（每週重算之後才開始的也算，例如 E2 就是「有名人」這條）
+      test: (x => x ? { id: x.id, status: x.status } : r.test || null)(exp.find(e => e.source_rule === r.id && (e.status === 'running' || e.status === 'queued'))),
+      now: r.now ? { x: r.now.x, lo: r.now.lo, hi: r.now.hi } : null, base: r.baseline ? r.baseline.x : null })),
+    hot: (logic.hot || []).slice(0, 5).map(x => ({ name: x.name, x: x.x, channels: x.channels })),
+    topics: (logic.topic_tests || []).map(x => ({ name: x.name, x: x.x, test: x.test || null })),
+    queued: (logic.queued || []).map(q => ({ id: q.id, title: q.title, why: q.why || '' })), dropped: logic.dropped || [], expired: logic.expired || [], todo: logic.todo || [],
+    warn: [t.follow_drop ? '每千人觸及的追蹤連兩週比前 4 週平均少三成以上' : '', t.unapplied && t.unapplied.length ? '上週該直接改的沒改，也沒寫原因：' + t.unapplied.join('、') : '',
+      t.fb_sample_due ? '該重抽 FB 同類樣本（上次 ' + (t.fb_sample_last || '—') + '）：要你在內建瀏覽器登入 FB' : ''].filter(Boolean),
+  } : null;
+  // B 勝出後自動寫進出片邏輯的做法（routine/short-logic.md〈自動實驗採用的做法〉）
+  const adopted = [];
+  const ai = md.indexOf('## 自動實驗採用的做法');
+  if (ai >= 0) { const aj = md.indexOf('\n## ', ai + 5); md.slice(ai, aj < 0 ? md.length : aj).split('\n').forEach(l => { const m = l.match(/^- (.+?)（(\d{4}-\d{2}-\d{2}) 自動實驗 (E\d+)：/); if (m) adopted.push({ text: m[1], date: m[2], id: m[3] }); }); }
+  return { live, timeline: ev.slice(0, 14), heart: { exp: live ? live.at : null, logic: logic ? logic.date : null, imitation: im ? im.date : null }, weekly, adopted };
 }
 
 function main() {

@@ -35,6 +35,7 @@ flowchart LR
 | 類別 | 頁面 | 像 FB 的 |
 |---|---|---|
 | （最上面） | 首頁（打開後台的第一頁） | 首頁 |
+| 自動迭代 | 自動迭代（2026-12-05） | （FB 沒有：AI 自己找題目、比 A/B、改出片邏輯） |
 | 內容 | 發文時間表（2026-12-04）、影片 | 規劃工具、內容 |
 | 洞察報告 | 成果（原〈曝光〉）、受眾、訂閱人數、研究 | 洞察報告的成果、受眾 |
 | 讀者 | 訂閱者、讀者意見、主題熱度 | 收件匣 |
@@ -180,6 +181,10 @@ flowchart LR
 ### 自動檢查（2026-12-02）
 
 [tool/check_admin.js](../tool/check_admin.js) 用假資料打開每一個分頁（電腦、手機寬度），抓程式錯誤、「打不開」、空白頁、畫面上出現 undefined／NaN。site.yml 部署之後跑（2026-12-04 起只在和上一次成功部署相比改到後台相關檔案時才跑，省 GitHub 執行時間；手動部署一定跑）；改後台之後先在自己電腦跑 `node tool/check_admin.js site`。API 加了新欄位要補進 [tool/fixtures/admin-api.json](../tool/fixtures/admin-api.json)，不然檢查會報「undefined」。
+
+### 自動迭代（2026-12-05）
+
+使用者：「這是我目前流量的重中之重，我要的就是自動去迭代」。原本是〈研究〉最上面的〈AI 自動改進〉，搬成選單第二項、拆成每週一和每天；〈研究〉最上面留一張連過去的小卡。資料是 `/admin/data/bot.json` 的 `lab`（[tool/admin_bundle.js](../tool/admin_bundle.js) `lab()`：`live`＝`data/research/experiments-live.json`、`weekly`＝`data/research/logic-check.json` 每條規則和這週排的實驗、`adopted`＝short-logic.md〈自動實驗採用的做法〉、`timeline`）。每個區塊在寫什麼見 [experiments.md](experiments.md) 最後一節
 
 ### 研究
 

@@ -303,7 +303,7 @@ function run(opts) {
       eta: e.kind === 'observe' ? e.until : e.from ? { min: addDays(e.from, (e.min_n || 0) + 1), max: addDays(e.from, (e.max_n || 0) + 1) } : null,
       if_b: e.kind === 'observe' ? '' : ((e.apply || {}).B || []).map(a => a.logic ? '出片邏輯加一條：' + a.logic : a.json ? (a.set && a.set.fixed ? '之後每一支都用 B' : a.json + ' 改掉') : '').filter(Boolean).join('；') })),
     decided: db.items.filter(e => e.status === 'decided').map(e => ({ id: e.id, title: e.title, kind: e.kind, ...e.result })).sort((a, b) => a.decided < b.decided ? 1 : -1).slice(0, 12),
-    queue: db.items.filter(e => e.status === 'queued').map(e => ({ id: e.id, title: e.title, arms: e.arms, why: e.why || '' })),
+    queue: db.items.filter(e => e.status === 'queued').map(e => ({ id: e.id, title: e.title, arms: e.arms, why: e.why || '', source: e.source || 'daily', rule: e.source_rule || null, topic: e.source_topic || null, metric: e.metric })),
     assign, events,
   };
   for (const e of db.items) delete e.eval;
@@ -313,7 +313,7 @@ function run(opts) {
     if (events.length) {
       fs.mkdirSync(F.notes(), { recursive: true });
       const f = path.join(F.notes(), 'exp-' + today + '.txt');
-      fs.appendFileSync(f, events.join('\n\n') + '\n\n後台〈研究〉最上面〈AI 自動改進〉看即時數字\n');
+      fs.appendFileSync(f, events.join('\n\n') + '\n\n後台左邊選單〈自動迭代〉看即時數字\n');
       live.note = path.relative(root, f).replace(/\\/g, '/');
     }
   }
