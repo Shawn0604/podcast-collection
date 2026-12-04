@@ -6,7 +6,8 @@ import * as TICK from '../functions/comments/tick.js';
 import * as HOOK from '../functions/telegram/webhook.js';
 import { tgSecret } from '../lib/tg_secret.mjs';
 
-const PAGE = '111', now = Date.parse('2026-12-03T12:00:00Z'), iso = ms => new Date(ms).toISOString().replace('.000Z', '+0000');
+const PAGE = '111', now = Math.floor(Date.now() / 1000) * 1000,  // 用現在時間：/comments/tick 用 Date.now()，固定日期過一天就會失敗
+      iso = ms => new Date(ms).toISOString().replace('.000Z', '+0000');
 const ago = m => iso(now - m * 60e3);
 const page = { id: PAGE, name: '早上五分鐘' }, viewer = n => ({ id: 'u' + n, name: '觀眾' + n });
 const cm = (id, msg, m, from, replies) => ({ id, message: msg, created_time: ago(m), from, permalink_url: 'https://fb/c/' + id, comments: replies ? { data: replies } : undefined });
