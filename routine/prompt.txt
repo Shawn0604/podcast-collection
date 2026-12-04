@@ -275,6 +275,7 @@ git add issues/DATE/en-<地區> && git commit -m "digest DATE en-<地區>" && gi
 使用者 2026-12-02：影片「重質不重量」，改成 v6 動畫解說，照「晶思 Chip Think」的做法：一支講透一件跟台灣有關的事、每一段都放證據、自己換算一個數字。使用者 2026-12-02 補充：「這版質量 ok 就把額度用完，可以的話每天都要發」，所以每天都做一支（週日從「本週重點」挑一件，講這一週下來的結果）。
 你只寫稿 issues/DATE/short.json，影片由 GitHub Action（.github/workflows/short.yml）產生並發到 Threads、Facebook、Instagram Reels、Telegram 中文頻道。這一步失敗不影響日報：不通過就不推，直接結束。
 先讀 docs/shorts-v6.md（做法、元素欄位、發布前自我檢查）和 routine/short-example.json（使用者 2026-12-02 核可的 v6 範例，照它的結構、語氣、元素用法寫）。也讀 routine/playbook-shorts.md：標「採用」的照做；和本節衝突時以本節為準。
+- 同類新聞模仿（使用者 2026-12-04：看今天同類成功影片的題材、風格、語氣，去模仿，目標 FB 追蹤 5000）：寫之前先看 routine/growth-daily-prompt.txt〈同類新聞模仿〉（只學做法，不抄文字、畫面，不登入任何人的帳號），把對照寫進 self_review.peer
 - 寫到最好（使用者 2026-12-04：「每天那兩次寫到最好、最有吸引力、最能夠讓 FB 追蹤超過 5000」）：一支好不好，看 FB 帶來幾位追蹤，不是看觀看
   · 寫之前：看 data/learning/table.json 最近 14 天 FB 影片（platform facebook、type video）fb.follows 最高的 3 支，和觀看高但追蹤 0 的：今天這支要像前者（題材、第一句、換算），避開後者
   · 開頭：先寫 3 個不同的第 1 場第一句（連同 cover、cover_num），想像滑到的是 60 歲、有在存股的台灣男性，挑他最可能停下來的那個。第一句就給台灣的大數字或令人意外的對比（12/2「南韓昨天公布，11 月出口 1,216 億美元」精華 FB 3.6 萬次、帶來 59 位追蹤；從日期、人名職稱講起的精華只有 368–815 次），不從日期、人名職稱、ETF 代號講起
