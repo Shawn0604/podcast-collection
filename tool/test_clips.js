@@ -32,6 +32,27 @@ assert.deepStrictEqual(picked.auto, [0, 3, 4], '電子占比（公式＋長條�
 assert.deepStrictEqual(picked.tooLong, [0, 3], '旁白超過 26 秒的那段不挑；剩下沒內容的段落不硬湊第三支');
 assert.deepStrictEqual(picked.given, [1, 2], 'short.json 指定的照用，最後一場（問題）不剪');
 assert.strictEqual(picked.title, '台灣 10 月出口，年增 58.9%');
+// 1b. 開頭就有大數字加分、最後一句沒講完扣分（2026-12-04 成長清單 G-2026-12-03-4）
+const sc2 = JSON.parse(runPy(`
+import sys, json
+sys.path.insert(0, 'tool/explainer'); sys.path.insert(0, 'tool')
+import clips
+sc = lambda *lines: {'lines': list(lines), 'els': []}
+s = {'money': sc('兩項加起來 5.5 元', '沒有補貼的話', '一公升 38.2 元'),
+     'background': sc('財政部昨天下午在記者會公布', '一公升 38.2 元', '多了 5.5 元'),
+     'shortLead': sc('台灣 10 月出口', '年增 58.9%', '連續 36 個月'),
+     'time': sc('黃仁勳台灣時間今晚 11 點', '到參議院作證', '第 2 次'),
+     'ticker': sc('高股息 ETF 00919', '每單位配 1.25 元', '多 0.15 元'),
+     'half': sc('一公升 38.2 元', '多 5.5 元', '可是整個 11 月加起來，'),
+     'turn': sc('一公升 38.2 元', '多 5.5 元', '不過這只是預估')}
+short = {'scenes': [s['background'], sc('過場'), s['money'], sc('過場'), sc('問題？')]}
+print(json.dumps({'score': {k: clips.score(v) for k, v in s.items()}, 'pick1': clips.pick(dict(short), [10, 10, 10, 10, 10])}, ensure_ascii=False))`));
+assert.ok(sc2.score.money > sc2.score.background, '一樣多數字：開頭就是金額的比從背景講起的高 ' + JSON.stringify(sc2.score));
+assert.strictEqual(sc2.score.shortLead - 3, 3, '第一句很短（台灣 10 月出口）就連第二句一起看：年增 58.9% 算開頭');
+assert.strictEqual(sc2.score.time, 2, '「今晚 11 點」是時間，不算大數字');
+assert.strictEqual(sc2.score.ticker, 3, '「00919」是代號，第一句 12 字不連第二句，不算大數字');
+assert.ok(sc2.score.half < sc2.score.money && sc2.score.turn < sc2.score.money, '最後一句沒講完、或用「不過」轉折留到下一場，要扣分');
+assert.strictEqual(sc2.pick1[0], 0, '兩段都夠好時都挑（扣分不會把有內容的段落擋掉）');
 
 // 2. 開頭規則：Python（做影片）和 JS（學習循環）一樣
 const dates = ['2026-12-02', '2026-12-03', '2026-12-04', '2026-12-10', '2026-12-31', '2027-01-02'];
