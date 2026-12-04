@@ -452,14 +452,14 @@ function summarize(o) {
   if (!o.sample.enough) L.push(what + '只有 ' + o.sample.n + ' 支，不到 ' + o.sample.min_n + ' 支，這週不判斷，只記錄');
   else L.push(what + ' ' + o.sample.n + ' 支，來自 ' + o.sample.channels + ' 個頻道；' + ['成立', '不明顯', '減弱', '反轉', '改變', '樣本不足'].map(v => [v, o.rules.filter(r => r.verdict === v).length]).filter(([, n]) => n).map(([v, n]) => v + ' ' + n + ' 條').join('、'));
   const ACT = { keep: '不用改', watch: '先看下週', wait: '樣本不夠、不改', soften: '兩邊都同意，直接降成加分', revise: '兩邊都同意，直接改寫' };
-  const testTxt = t => !t ? '要排 A/B，一週只排一個，下週再排' : t.status === 'queued' ? 'A/B 排隊中（' + t.id + '）' : t.status === 'running' ? 'A/B 正在比（' + t.id + '）' : t.id + ' ' + t.decided + ' 比過，4 週內不再排';
+  const testTxt = t => !t ? '要排 A/B，一週只排一個，下週再排' : t.status === 'queued' ? 'A/B 待測試（' + t.id + '）' : t.status === 'running' ? 'A/B 正在比（' + t.id + '）' : t.id + ' ' + t.decided + ' 比過，4 週內不再排';
   for (const r of o.rules) L.push(r.name + '：基準 ' + fmt(r.baseline) + ' → 這週 ' + fmt(r.now) + '，' + r.verdict + (r.streak > 1 ? '（連 ' + r.streak + ' 週）' : '') + '；我們自己 ' + r.ours + ' → ' + (r.action === 'experiment' ? testTxt(r.test) : ACT[r.action] || r.action) + (r.note ? '（' + r.note + '）' : ''));
   const LABEL = { date_open: '第一句用日期、來源開頭', num_big: '有大數字' };
   for (const [k, g] of Object.entries(o.ours.extra || {})) if (g) L.push('我們自己的 FB（' + (LABEL[k] || k) + '）：有 ' + g.with.n + ' 支、每千人觸及 ' + g.with.per1k + ' 位追蹤；沒有 ' + g.without.n + ' 支、' + g.without.per1k + ' 位');
   if (o.hot.length) L.push('正在變熱：' + o.hot.slice(0, 5).map(t => t.name + ' ' + fmt(t) + '，' + t.channels + ' 個頻道').join('；'));
   if (o.cooling.length) L.push('上週熱、這週不熱：' + o.cooling.join('、'));
   for (const t of o.topic_tests) L.push('連兩週變熱：' + t.name + ' ' + fmt(t) + ' → ' + testTxt(t.test));
-  for (const d of o.dropped) L.push('排隊中的 ' + d.id + '（' + d.name + '）同類這週不熱了，拿掉');
+  for (const d of o.dropped) L.push('待測試的 ' + d.id + '（' + d.name + '）同類這週不熱了，拿掉');
   for (const d of o.expired) L.push(d.id + ' 採用的題材「' + d.name + '」同類連兩週不熱，從出片邏輯拿掉');
   if (o.triggers.follow_drop) L.push('警訊：每千人觸及的追蹤連兩週比前 4 週平均少三成以上');
   if (o.triggers.fb_sample_due) L.push('該重抽 FB 同類樣本（上次 ' + o.triggers.fb_sample_last + '）：要使用者在內建瀏覽器登入 FB，開一個 Claude 對話做');
@@ -467,7 +467,7 @@ function summarize(o) {
   if (o.fetch_note) L.push(o.fetch_note);
   const end = [];
   if (o.todo.length) end.push('這週直接改（同類和我們自己的資料都同意）：' + o.todo.join('、'));
-  if (o.queued.length) end.push('排進 A/B 實驗：' + o.queued.map(e => e.id + '「' + e.title + '」').join('、'));
+  if (o.queued.length) end.push('放進待測試：' + o.queued.map(e => e.id + '「' + e.title + '」').join('、'));
   L.push(end.length ? end.join('；') : '這週規則不用改，也沒有新的實驗要排');
   return L;
 }

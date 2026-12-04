@@ -199,6 +199,14 @@ function logicLog(line, dry) {
   if (!s.includes('## 修改紀錄')) s = s.replace(/\n*$/, '\n\n## 修改紀錄\n\n');
   fs.writeFileSync(f, s.replace(/\n*$/, '\n') + '- ' + line + '\n');
 }
+function logicDrop(id, dry) {
+  if (dry) return;
+  const f = F.logic();
+  const s = fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'), H = '## 自動實驗採用的做法', i = s.indexOf(H);
+  if (i < 0) return;
+  const j = s.indexOf('\n## ', i + H.length), end = j < 0 ? s.length : j;
+  fs.writeFileSync(f, s.slice(0, i) + s.slice(i, end).split('\n').filter(l => !(l.startsWith('- ') && l.includes('自動實驗 ' + id + '：'))).join('\n') + s.slice(end));
+}
 function applyActions(e, winner, today, evidence, dry) {
   const done = [];
   for (const a of ((e.apply || {})[winner === 'none' ? 'A' : winner] || [])) {
@@ -211,6 +219,7 @@ function applyActions(e, winner, today, evidence, dry) {
       done.push(a.json + ' 改成 ' + JSON.stringify(a.set));
     }
     if (a.logic) { logicAdd(a.logic, today, e.id, evidence, dry); done.push('出片邏輯加一條：' + a.logic); }
+    if (a.logic_remove) { logicDrop(a.logic_remove, dry); done.push('出片邏輯拿掉 ' + a.logic_remove + ' 加的那一條'); }
   }
   return done;
 }
@@ -224,6 +233,77 @@ function planUpdate(e, fn) {
   return r;
 }
 
+// ---- ③ 執行有沒有到位：排了的每一支有沒有照做、數字有沒有進來（企業的執行率；只有照做又有數字的才算進實驗）----
+// ok＝照排的做、數字也進來了；waiting＝照做了、數字還沒滿（3 秒留存要發片 20 小時後）；not_followed＝沒照排的寫（沒有 exp、或 verify 對不上）；
+// skipped＝排 B 但找不到合適的題材，照 A 寫並寫了原因；missing＝FB 數字裡沒有這支（沒發、或抓數字失敗）
+function health(e, rows, today) {
+  const out = { due: 0, ok: 0, waiting: 0, not_followed: 0, skipped: 0, missing: 0, list: [] };
+  if (e.design !== 'pair' || !e.days) return out;
+  for (const d of Object.keys(e.days).sort()) {
+    if (d > addDays(today, -1)) continue;   // 24 小時的數字隔天才有
+    for (const slot of ['a', 'b']) {
+      const want = e.days[d][slot], r = rows.find(x => inUnit(e, x) && x.date === d && slotOf(x) === slot);
+      let st = 'missing';
+      if (r) {
+        const arm = armOf(e, r);
+        if (arm === want) st = value(e.metric, r) == null ? 'waiting' : 'ok';
+        else { const sh = e.arm_by && e.arm_by.type === 'tag' ? shortOf(d, slot) : null; st = sh && sh.exp && sh.exp.id === e.id && sh.exp.skip ? 'skipped' : 'not_followed'; }
+      }
+      out.due++; out[st]++; out.list.push({ date: d, slot, arm: want, state: st });
+    }
+  }
+  const did = out.ok + out.waiting, all = did + out.not_followed + out.skipped;
+  out.follow_pct = all ? Math.round(did / all * 100) : null;                        // 照做率
+  out.data_pct = out.due ? Math.round((out.due - out.missing) / out.due * 100) : null;  // 數字有進來的比例
+  out.list = out.list.slice(-8);
+  return out;
+}
+// 北極星：FB 中文影片每千位看到的人帶來幾個追蹤（主影片＋精華；from–to 是發片日，台北）
+function northStar(rows, from, to) {
+  const g = rows.filter(r => r.platform === 'facebook' && r.lang === 'zh' && r.type === 'video' && r.date >= from && r.date <= to && r.fb && r.fb.reach > 0 && r.fb.follows != null);
+  const reach = g.reduce((t, r) => t + r.fb.reach, 0), fo = g.reduce((t, r) => t + r.fb.follows, 0);
+  return { n: g.length, reach, follows: fo, per1k: reach ? Math.round(fo / reach * 10000) / 10 : null, from, to };
+}
+const nextId = items => 'E' + (Math.max(0, ...items.map(x => +((/^E(\d+)$/.exec(x.id) || [])[1] || 0))) + 1);
+const enqueueFront = (items, e) => { const i = items.findIndex(x => x.status === 'queued'); if (i < 0) items.push(e); else items.splice(i, 0, e); };
+// ⑤ 驗收沒過：排「要不要改回原本」的 A/B（A＝現在的做法、B＝改回原本；B 贏了才改回去，分不出來就留現在的）
+function reverseOf(e, items, today, why) {
+  if (items.some(x => x.source === 'verify' && x.source_exp === e.id)) return null;
+  const back = [];
+  for (const a of (e.apply || {}).B || []) {
+    if (a.logic) back.push({ logic_remove: e.id });
+    if (a.json) { const old = ((e.apply || {}).A || []).find(x => x.json === a.json); back.push(old ? { json: a.json, set: old.set } : { json: a.json, set: { fixed: e.set ? e.set.A : null } }); }
+  }
+  const r = { id: nextId(items), title: '驗收：「' + e.title + '」要不要改回原本', kind: e.kind, unit: e.unit || 'main',
+    arms: { A: '現在的做法：' + e.arms.B, B: '改回原本：' + e.arms.A }, arm_by: e.arm_by, design: 'pair', pattern: e.pattern || 2,
+    metric: 'follow_rate', also: [e.metric].filter(m => m && m !== 'follow_rate'), min_n: 7, max_n: 14,
+    apply: { B: back }, status: 'queued', days: {}, source: 'verify', source_exp: e.id, queued: today, why: why + '。前後比會受新聞、粉專成長影響，所以用 A/B 確認，不直接改回' };
+  if (e.set) r.set = { key: e.set.key, A: e.set.B, B: e.set.A };
+  if (e.verify) r.verify = Object.assign({}, e.verify, { not: !e.verify.not });
+  if (e.kind === 'writing') { r.instruction = e.instruction_a || '照原本的出片邏輯寫'; r.instruction_a = e.instruction; }
+  return r;
+}
+// ⑦ 迭代成績單（每週一週報、後台〈自動迭代〉最上面）：7 天和 28 天的提案、開始、有結果、上線、驗收、平均幾天有結果、照做率、北極星
+// 標準（沒達到後台標紅、週報寫原因和改法）：照做率、數字有進來 ≥90%；同時 2 個在測；待測試至少 1 個；平均 14 天內有結果；上線後追蹤不能掉超過兩成
+const TARGET = { follow_pct: 90, data_pct: 90, running: 2, queued: 1, cycle: 14, verify_ratio: 0.8 };
+function kpi(items, rows, today, healths) {
+  const ab = items.filter(e => e.kind !== 'observe' && e.design === 'pair');
+  const inW = (d, n) => !!d && d > addDays(today, -n) && d <= today;
+  const win = n => {
+    const dec = ab.filter(e => e.status === 'decided' && e.result && inW(e.result.decided, n)), ver = ab.filter(e => e.result && e.result.verified && inW(e.result.verified.date, n));
+    return { proposed: ab.filter(e => inW(e.queued || e.started, n)).length, started: ab.filter(e => inW(e.started, n)).length, decided: dec.length,
+      shipped: dec.filter(e => e.result.winner === 'B').length, kept: dec.filter(e => e.result.winner !== 'B').length,
+      verified: ver.length, flagged: ver.filter(e => e.result.verified.status === 'flag').length,
+      cycle: dec.length ? Math.round(dec.reduce((t, e) => t + between(e.from || e.started, e.result.decided), 0) / dec.length * 10) / 10 : null };
+  };
+  const h = healths.concat(ab.filter(e => e.status === 'decided' && e.result && e.result.health && inW(e.result.decided, 28)).map(e => e.result.health));
+  const sum = k => h.reduce((t, x) => t + (x[k] || 0), 0), did = sum('ok') + sum('waiting'), all = did + sum('not_followed') + sum('skipped'), due = sum('due');
+  return { w7: win(7), w28: win(28), follow_pct: all ? Math.round(did / all * 100) : null, data_pct: due ? Math.round((due - sum('missing')) / due * 100) : null,
+    // 追蹤要發片 72 小時才穩：這週＝3–9 天前發的、上週＝10–16 天前發的
+    ns: { now: northStar(rows, addDays(today, -9), addDays(today, -3)), prev: northStar(rows, addDays(today, -16), addDays(today, -10)) },
+    capacity: { running: ab.filter(e => e.status === 'running').length, max: 2 }, queued: items.filter(e => e.status === 'queued').length, target: TARGET };
+}
+
 // ---- 主流程 ----
 function run(opts) {
   opts = opts || {};
@@ -233,17 +313,57 @@ function run(opts) {
   const rows = table.rows || [];
   const events = [];
   const P = require('./plan_action');
+  for (const e of db.items) if (e.status === 'queued' && !e.queued) e.queued = today;
+  // ⑤ 上線後驗收：B 上線 14 天（再等 3 天讓追蹤數字穩）看北極星前後 14 天；掉超過兩成 → 排「要不要改回原本」的 A/B 在待測試最前面
+  for (const e of db.items) {
+    const R = e.result;
+    if (e.status !== 'decided' || !R || R.winner !== 'B' || !R.verify_on || R.verified || R.verify_on > today) continue;
+    const nb = northStar(rows, addDays(R.decided, -13), R.decided), na = northStar(rows, addDays(R.decided, 1), addDays(R.decided, 14));
+    if (nb.n < 5 || na.n < 5 || !nb.per1k) {
+      R.verify_tries = (R.verify_tries || 0) + 1;
+      if (R.verify_tries < 3) { R.verify_on = addDays(today, 7); continue; }
+      R.verified = { date: today, status: 'no_data', text: '資料不夠，沒辦法驗收（上線前 ' + nb.n + ' 支、上線後 ' + na.n + ' 支有追蹤數字）' };
+      events.push('🔍 驗收「' + e.title + '」：' + R.verified.text); continue;
+    }
+    const ratio = Math.round(na.per1k / nb.per1k * 100) / 100, pass = ratio >= TARGET.verify_ratio;
+    R.verified = { date: today, status: pass ? 'pass' : 'flag', before: nb.per1k, after: na.per1k, ratio, n: [nb.n, na.n] };
+    let txt = '上線 14 天，每千位看到的人帶來的追蹤 ' + nb.per1k + ' → ' + na.per1k + '（×' + ratio + '）';
+    if (pass) txt += '，通過';
+    else {
+      const rv = reverseOf(e, db.items, today, '「' + e.title + '」' + txt);
+      if (rv) { enqueueFront(db.items, rv); R.verified.reverse = rv.id; txt += '，掉超過兩成：已排「要不要改回原本」的 A/B（' + rv.id + '）在待測試最前面'; }
+      else txt += '，掉超過兩成（改回原本的 A/B 之前排過了）';
+    }
+    R.verified.text = txt;
+    logicLog(today + ' 上線後驗收 ' + e.id + '「' + e.title + '」：' + txt, dry);
+    events.push((pass ? '🔍✅ ' : '🔍⚠️ ') + '驗收「' + e.title + '」：' + txt);
+  }
+  const healths = [], seen = new Set(db.alerted || []);
   for (const e of db.items) {
     if (e.status !== 'running') continue;
+    // ③ 執行率：排了沒照做、或數字兩天還沒進來，當晚就私訊（同一支只提醒一次）
+    const h = e.health = health(e, rows, today);
+    healths.push(h);
+    for (const x of h.list) {
+      const when = md(x.date) + (x.slot === 'b' ? ' 傍晚' : ' 早上') + '那支';
+      if (x.state === 'not_followed' && !seen.has(e.id + x.date + x.slot)) { seen.add(e.id + x.date + x.slot); events.push('⚠️ ' + when + '沒照「' + e.title + '」的 ' + x.arm + ' 組做（' + e.arms[x.arm] + '），這一天不算進實驗'); }
+      if (x.state === 'missing' && x.date <= addDays(today, -2) && !seen.has(x.date + x.slot)) { seen.add(x.date + x.slot); events.push('⚠️ ' + when + '在 FB 的數字裡找不到（沒發、或抓數字失敗），這一天不算進實驗'); }
+    }
     e.eval = evaluate(e, rows, e.metric, db.items);
     e.eval.label = label(e.eval);
     e.eval.also = (e.also || []).map(m => { const x = evaluate(e, rows, m, db.items); x.label = label(x); return x; });
     e.eval.at = today;
-    let winner = null, why = '';
+    let winner = null, why = '', guard = null;
     const ev = e.eval;
     if (e.kind === 'observe') {
       if (today > e.until) { winner = ev.p == null ? 'none' : ev.p >= 0.95 ? 'B' : ev.p <= 0.05 ? 'A' : 'none'; why = '觀察期結束'; }
-    } else if (ev.n >= e.min_n && ev.p >= 0.95) { winner = 'B'; why = '量了 ' + ev.n + ' 天，B 比 A 好的機率 ' + Math.round(ev.p * 100) + '%'; }
+    } else if (ev.n >= e.min_n && ev.p >= 0.95) {
+      // 護欄：北極星是追蹤。B 的觀看或留存比較好、但每千位看到的人帶來的追蹤明顯比較差（B 比 A 好的機率 ≤10%）→ 不上線
+      guard = e.metric === 'follow_rate' ? null : evaluate(e, rows, 'follow_rate', db.items);
+      const g = guard && guard.p != null && guard.A.n >= 3 && guard.B.n >= 3 ? guard : null;
+      if (g && g.p <= 0.1) { winner = 'A'; why = '量了 ' + ev.n + ' 天，B 的' + METRIC[e.metric] + '比較好（' + Math.round(ev.p * 100) + '%），但每千位看到的人帶來的追蹤 A ' + g.A.show + '、B ' + g.B.show + '（B 比 A 好的機率只有 ' + Math.round(g.p * 100) + '%）；追蹤是北極星，不上線'; }
+      else { winner = 'B'; why = '量了 ' + ev.n + ' 天，B 比 A 好的機率 ' + Math.round(ev.p * 100) + '%' + (g ? '；追蹤沒有變差（每千位看到的人 A ' + g.A.show + '、B ' + g.B.show + ' 位）' : ''); }
+    }
     else if (ev.n >= e.min_n && ev.p != null && ev.p <= 0.05) { winner = 'A'; why = '量了 ' + ev.n + ' 天，B 比 A 好的機率只有 ' + Math.round(ev.p * 100) + '%'; }
     else if (ev.n >= e.max_n) { winner = 'none'; why = '量到上限 ' + e.max_n + ' 天還分不出來，照規則留原本'; }
     else if (e.from && between(e.from, today) > e.max_n * 2 + 7) { winner = 'none'; why = '排了 ' + between(e.from, today) + ' 天只量到 ' + ev.n + ' 天（有幾天沒照排的寫），先停，留原本'; }
@@ -254,7 +374,9 @@ function run(opts) {
     const done = e.kind === 'observe' ? [] : applyActions(e, winner, today, evidence, dry);
     const text = '「' + e.title + '」' + verdict + '：' + evidence + (e.kind === 'observe' ? '（前後比、只當參考，沒有自動改）' : done.length ? '。已自動套用：' + done.join('；') : '。留原本的做法');
     e.status = 'decided';
-    e.result = { decided: today, winner, text, n: ev.n, p: ev.p, lift: ev.lift || null };
+    e.result = { decided: today, winner, text, n: ev.n, p: ev.p, lift: ev.lift || null, health: e.health || null };
+    if (guard && guard.p != null) e.result.guard = { A: guard.A.show, B: guard.B.show, p: guard.p };
+    if (winner === 'B' && e.kind !== 'observe') e.result.verify_on = addDays(today, 17);   // ⑤ 上線 14 天後驗收（追蹤再等 3 天才穩）
     if (e.kind !== 'observe') logicLog(today + ' 自動實驗 ' + e.id + text, dry);
     const outcome = winner === 'B' ? 'worked' : winner === 'A' ? 'worse' : 'no_effect';
     if (e.plan && !dry) { try { planUpdate(e, it => { if (it.status !== 'measuring') it.status = 'measuring'; }); P.act(e.plan, 'close', Date.parse(today + 'T12:00:00Z'), { outcome, result: (e.kind === 'observe' ? '（自動結案、前後比只當參考）' : '（自動實驗）') + evidence }); } catch (err) { /* 成長清單那一項不在了：只記在實驗裡 */ } }
@@ -280,6 +402,13 @@ function run(opts) {
     });
     events.push('🧪 開始比「' + e.title + '」：' + md(e.from) + ' 起每天兩支，一支 A「' + e.arms.A + '」、一支 B「' + e.arms.B + '」，比「' + METRIC[e.metric] + '」。B 勝出就自動改，最晚 ' + md(check) + ' 有結果');
   }
+  // ② 待測試用完：同時可以測 2 個，有空位卻沒有待測試的 → 私訊（第一天、第三天各一次）
+  const nRun = db.items.filter(e => e.status === 'running' && e.design === 'pair' && e.kind !== 'observe').length, nQ = db.items.filter(e => e.status === 'queued').length;
+  if (nRun < 2 && !nQ) {
+    db.idle_since = db.idle_since || today;
+    const k = between(db.idle_since, today);
+    if (k === 0 || k === 2) events.push('⚠️ 待測試的做法' + (k ? '已經空了 ' + k + ' 天' : '用完了') + '：同時可以測 2 個，現在只有 ' + nRun + ' 個在測。每天的成長迭代（週一由週報）會補 1 個');
+  } else delete db.idle_since;
   // 今天、明天每一支排哪一組（排了就不改）
   const assign = {};
   for (const d of [today, addDays(today, 1)]) {
@@ -299,14 +428,16 @@ function run(opts) {
   const live = {
     at: new Date(opts.now || Date.now()).toISOString(), date: today,
     running: db.items.filter(e => e.status === 'running').map(e => ({ id: e.id, title: e.title, kind: e.kind, arms: e.arms, why: e.why || '', metric: e.metric, from: e.from || null, until: e.until || null,
-      min_n: e.min_n || null, max_n: e.max_n || null, eval: e.eval || null,
+      min_n: e.min_n || null, max_n: e.max_n || null, eval: e.eval || null, health: e.health || null, source: e.source || 'daily',
       eta: e.kind === 'observe' ? e.until : e.from ? { min: addDays(e.from, (e.min_n || 0) + 1), max: addDays(e.from, (e.max_n || 0) + 1) } : null,
       if_b: e.kind === 'observe' ? '' : ((e.apply || {}).B || []).map(a => a.logic ? '出片邏輯加一條：' + a.logic : a.json ? (a.set && a.set.fixed ? '之後每一支都用 B' : a.json + ' 改掉') : '').filter(Boolean).join('；') })),
     decided: db.items.filter(e => e.status === 'decided').map(e => ({ id: e.id, title: e.title, kind: e.kind, ...e.result })).sort((a, b) => a.decided < b.decided ? 1 : -1).slice(0, 12),
     queue: db.items.filter(e => e.status === 'queued').map(e => ({ id: e.id, title: e.title, arms: e.arms, why: e.why || '', source: e.source || 'daily', rule: e.source_rule || null, topic: e.source_topic || null, metric: e.metric })),
-    assign, events,
+    assign, events, idle_since: db.idle_since || null,
+    kpi: kpi(db.items, rows, today, healths),
   };
-  for (const e of db.items) delete e.eval;
+  db.alerted = [...seen].slice(-60);
+  for (const e of db.items) { delete e.eval; delete e.health; }
   if (!dry) {
     writeJson(F.exp(), db);
     writeJson(F.live(), live);
@@ -328,4 +459,4 @@ if (require.main === module) {
   for (const ev of live.events) console.log(ev);
   if (live.note) console.log('NOTE ' + live.note);
 }
-module.exports = { verifies, run, evaluate, label, armsFor, armOf, hookFor, hold3, value, inUnit, taipei, addDays };
+module.exports = { health, northStar, kpi, reverseOf, verifies, run, evaluate, label, armsFor, armOf, hookFor, hold3, value, inUnit, taipei, addDays };

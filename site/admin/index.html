@@ -520,6 +520,36 @@
   .it-hot { display:flex; flex-wrap:wrap; gap:6px; margin:0; }
   .it-q { margin:0; padding-left:20px; font-size:14px; line-height:1.6; } .it-q li + li { margin-top:8px; }
   .it-link .note { margin:6px 0 0; }
+  /* 〈自動迭代〉閉環（2026-12-05，使用者：「以企業的角度，用最高的標準把邏輯作閉環」）：五步一圈、成績單、誰負責與標準 */
+  .it-flow.f5 { grid-template-columns:repeat(5, minmax(0, 1fr)); }
+  @media (max-width:720px) { .it-flow.f5 { grid-template-columns:repeat(2, minmax(0, 1fr)); } .it-flow.f5 li:last-child { grid-column:1 / -1; } }
+  .it-d { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:1px; background:#9AA9A1; }
+  .it-d.ok { background:var(--leaf); } .it-d.warn { background:var(--amber); } .it-d.bad { background:var(--red); }
+  .it-flow li.bad { background:color-mix(in srgb, var(--red) 8%, var(--card)); }
+  .it-back { margin:10px 0 0; font-size:13px; color:var(--ink2); }
+  .it-kpi small.ok { color:var(--leaf); font-weight:700; } .it-kpi small.bad { color:var(--red); font-weight:700; } .it-kpi small.wait { color:var(--muted); }
+  .it-wk { display:grid; grid-template-columns:auto minmax(0, 1fr); gap:4px 12px; margin:12px 0 0; font-size:13px; }
+  .it-wk dt { color:var(--muted); font-weight:700; } .it-wk dd { margin:0; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  .it-sop { margin-top:6px; }
+  .it-sop .r { display:grid; grid-template-columns:5.5em minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, 1.4fr) 9em; gap:4px 12px; padding:10px 0; border-top:1px solid var(--hair); font-size:13px; line-height:1.55; align-items:start; }
+  .it-sop .r.h { font-size:12px; color:var(--muted); font-weight:700; border-top:0; padding-top:2px; }
+  .it-sop .r > b { font-weight:800; } .it-sop .r > span { min-width:0; overflow-wrap:anywhere; }
+  .it-st { justify-self:start; display:inline-flex; align-items:center; font-size:12px; font-weight:700; border-radius:999px; padding:2px 9px; background:var(--soft); color:var(--ink2); }
+  .it-st::before { content:''; width:7px; height:7px; border-radius:50%; margin-right:5px; background:#9AA9A1; flex:none; }
+  .it-st.ok { color:var(--leaf); } .it-st.ok::before { background:var(--leaf); }
+  .it-st.warn { color:var(--amber); } .it-st.warn::before { background:var(--amber); }
+  .it-st.bad { color:var(--red); background:color-mix(in srgb, var(--red) 8%, var(--card)); } .it-st.bad::before { background:var(--red); }
+  @media (max-width:900px) {
+    .it-sop .r.h { display:none; }
+    .it-sop .r { grid-template-columns:minmax(0, 1fr) auto; gap:3px 10px; }
+    .it-sop .r > * { grid-column:1 / -1; } .it-sop .r > b { grid-column:1; grid-row:1; font-size:14px; } .it-sop .r > .it-st { grid-column:2; grid-row:1; justify-self:end; }
+    .it-sop .r > span[data-k]::before { content:attr(data-k) '　'; color:var(--muted); font-weight:700; }
+  }
+  .it-dots { display:inline-flex; gap:3px; margin-right:6px; vertical-align:middle; } .it-dots i { width:9px; height:9px; border-radius:50%; background:var(--hair); }
+  .it-dots i.ok { background:var(--leaf); } .it-dots i.wait { background:color-mix(in srgb, var(--leaf) 40%, var(--card)); } .it-dots i.bad { background:var(--red); } .it-dots i.warn { background:var(--amber); }
+  .it-dots i.miss { background:transparent; box-shadow:inset 0 0 0 1.5px #9AA9A1; }
+  .it-hl { font-size:13px; margin:6px 0 0; color:var(--ink2); }
+  .it-yd { margin:12px 0 0; font-size:13px; color:var(--ink2); }
   .rs-more { margin-top:8px; } .rs-more summary { cursor:pointer; font-size:13px; color:var(--muted); padding:4px 0; }
   .rs-stepsl { margin:6px 0 0; padding-left:20px; line-height:1.7; } .rs-state { color:var(--ink2); font-weight:600; }
 </style>
@@ -826,7 +856,7 @@ const SCHED = [
   { when: '有更新就部署', name: '網站部署', wf: 'site.yml' },
 ];
 const lastDone = (jobs, wf) => { const l = wf && jobs.jobs && jobs.jobs[wf]; return Array.isArray(l) ? l.find(r => r.status === 'completed') : null; };
-const runTag = r => !r ? '<span class="note">—</span>' : r.status !== 'completed' ? '<span class="tag pending">' + (r.status === 'queued' ? '排隊中' : '進行中') + '</span>'
+const runTag = r => !r ? '<span class="note">—</span>' : r.status !== 'completed' ? '<span class="tag pending">' + (r.status === 'queued' ? '等待開始' : '進行中') + '</span>'
   : r.conclusion === 'success' ? '<span class="tag active">完成</span>' : r.conclusion === 'skipped' ? '<span class="tag">略過</span>'
   : '<span class="tag unsubscribed">' + ({ failure: '失敗', cancelled: '取消', timed_out: '逾時' }[r.conclusion] || esc(r.conclusion || '失敗')) + '</span>';
 function schedCard(jobs, o, issueOk) {
@@ -1686,112 +1716,175 @@ function stepLine(f, T) {
   return '<p class="rs-aud"><b>進站之後（7 天）</b>　看到訂閱框 ' + nfmt(n('box')) + ' → 按 LINE ' + nfmt(n('line')) + '・Email ' + nfmt(n('email')) + '・Google ' + nfmt(n('google')) + '・Telegram ' + nfmt(n('tg'))
     + ' → 網站上訂閱成功 ' + nfmt(n('ok')) + '<span class="note">　FB 留言點「加 LINE」' + nfmt(fb) + ' 次（直接開 LINE，加好友就訂閱，記在訂閱人數的 LINE）</span></p>';
 }
-// ===== 自動迭代（使用者 2026-12-05：「這是我目前流量的重中之重，我要的就是自動去迭代」）=====
-// 一個循環：① 每週一找題目（tool/logic_check.js：同類頻道的規律、我們自己的 FB）→ ② 排隊（research/experiments.json）
-// → ③ 每天兩支影片一支 A 一支 B（tool/experiments.js 每晚重算）→ ④ 有把握就自動改出片邏輯 → 下週一再被同類檢查一次
-// 資料：/admin/data/bot.json 的 lab（tool/admin_bundle.js lab()）。原本是〈研究〉最上面的〈AI 自動改進〉，搬來這裡、拆成每週一和每天
+// ===== 自動迭代（使用者 2026-12-05：「這是我目前流量的重中之重，我要的就是自動去迭代」「以企業的角度，用最高的標準把邏輯作閉環」）=====
+// 五步一圈：① 提案（每週一同類頻道重算、每天成長迭代）→ ② 待測試 → ③ 測試（每天兩支一支 A 一支 B，週一也跑）
+// → ④ 上線（有把握、追蹤沒變差才改隔天的出片邏輯）→ ⑤ 驗收（上線 14 天看追蹤有沒有掉，掉了回到 ② 排「要不要改回原本」）；每週一週報複盤
+// 資料：/admin/data/bot.json 的 lab（tool/admin_bundle.js lab()；live＝data/research/experiments-live.json，含 kpi 成績單）。標準見 docs/experiments.md〈閉環〉
 let ITER = null;
 async function renderIterate(useCached) {
-  const head = '<h1>自動迭代</h1><p class="sub">每週一找要試的做法，每天兩支影片一支照原本（A）、一支用新做法（B），比出來有把握就自動改隔天的出片邏輯</p>';
+  const head = '<h1>自動迭代</h1><p class="sub">AI 自己提出要試的做法，每天用兩支影片測試，有把握、追蹤也沒變差才上線，上線兩週後再驗收一次</p>';
   if (!(useCached === true && ITER)) {
     main.innerHTML = head + '<div class="card"><div class="sk"></div><div class="sk"></div></div>';
     try { ITER = await fetch('/admin/data/bot.json', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : {}); } catch (e) { return fail(e); }
   }
   if (CUR !== 'iterate') return;
   const lab = ITER.lab || {}, lv = lab.live || null, wk = lab.weekly || null, adopted = lab.adopted || [];
+  const K = lv && lv.kpi || null, G = K && K.target || { follow_pct: 90, data_pct: 90, running: 2, queued: 1, cycle: 14, verify_ratio: 0.8 };
   const tpe = Date.now() + 8 * 3600e3, T = new Date(tpe).toISOString().slice(0, 10), dow = new Date(tpe).getUTCDay();
   const plus = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') + k * 864e5).toISOString().slice(0, 10);
   const mdd = d => d ? md(d).replace(/（.）/, '') : '—';
   const ago = d => d ? Math.round((Date.parse(T + 'T12:00:00Z') - Date.parse(String(d).slice(0, 10) + 'T12:00:00Z')) / 864e5) : 99;
   const more = (label, html) => html ? '<details class="rs-more"><summary>' + label + '</summary>' + html + '</details>' : '';
   const tw = (d, hm) => auHM(Date.parse(d + 'T' + hm + ':00+08:00')) + '（台北 ' + hm + '）';   // 墨爾本時間（台北時間）
-  // 排程：每週一台北 00:00（research.yml；GitHub 排程常晚 1–3 小時）、每天台北 23:30（reach.yml）
+  const st = (c, t) => '<span class="it-st ' + c + '">' + t + '</span>';
+  // 排程：每週一台北 00:00 重算（research.yml）、10:00 週報；每晚台北 23:30 測試重算（reach.yml，週一也跑）；成長迭代週二到週日台北 11:00
   const nextMon = dow === 1 && (!wk || wk.date < T) ? T : plus(T, ((8 - dow) % 7) || 7);
   const runs = lv ? lv.running || [] : [], ab = runs.filter(x => x.kind !== 'observe'), obs = runs.filter(x => x.kind === 'observe');
-  const queue = lv ? lv.queue || [] : [], decided = lv ? (lv.decided || []).filter(x => x.kind !== 'observe') : [], changed = decided.filter(x => x.winner === 'B');
+  const queue = lv ? lv.queue || [] : [], decided = lv ? (lv.decided || []).filter(x => x.kind !== 'observe') : [];
+  const shipped = decided.filter(x => x.winner === 'B'), vfy = shipped.filter(x => x.verified), toVerify = shipped.filter(x => !x.verified && x.verify_on).map(x => x.verify_on).sort();
+  const flagged = vfy.filter(x => x.verified.status === 'flag');
   const eta = ab.map(x => x.eta && x.eta.min).filter(Boolean).sort()[0];
   const wkOld = !wk || ago(wk.date) > 8, dayOld = !lv || ago(lv.date) > 1, atMs = lv && lv.at ? Date.parse(lv.at) : null;
   const beat = (ok, txt) => '<span class="' + (ok ? 'ok' : 'old') + '">' + txt + '</span>';
+  const fpct = K ? K.follow_pct : null, dpct = K ? K.data_pct : null;
+  const lvl = (v, min) => v == null ? '' : v >= min ? 'ok' : 'bad';
 
-  // ---- 一個循環 ----
-  const flowCard = '<div class="card hl"><ol class="it-flow">'
-    + '<li><small>① 每週一　找題目</small><b>' + (!wk ? '還沒跑' : (wk.queued || []).length ? '排了 ' + wk.queued.length + ' 個' : '這週不用排') + '</b><span>同類頻道的規律變了、或和我們自己的 FB 對不上，就排進 A/B</span></li>'
-    + '<li><small>② 排隊</small><b>' + queue.length + ' 個</b><span>' + (queue.length ? '下一個：' + esc(queue[0].title) : '每天的成長迭代會補') + '</span></li>'
-    + '<li class="on"><small>③ 每天　兩支影片比 A/B</small><b>' + ab.length + ' 個在比</b><span>' + (eta ? '最快 ' + mdd(eta) + ' 有結果' : '每晚用 FB 的成績重算') + '</span></li>'
-    + '<li><small>④ 自動改出片邏輯</small><b>' + changed.length + ' 次</b><span>' + (changed.length ? '最近：' + esc(changed[0].title) : 'B 贏了就自動改，隔天的稿子、影片照做') + '</span></li></ol>'
-    + '<p class="note">改好的做法下週一會再被同類頻道檢查一次，一直循環。只有同類頻道和我們自己的 FB 都指向同一邊，週一才直接改規則</p>'
-    + '<div class="lab-hb">' + beat(!wkOld, '每週一：上次 ' + (wk ? mdd(wk.date) : '還沒跑') + '・下次 ' + mdd(nextMon) + ' ' + tw(nextMon, '00:00'))
-    + beat(!dayOld, '每天：上次 ' + (atMs ? mdd(lv.date) + ' ' + auHM(atMs) + '（台北 ' + zHM(atMs, 'Asia/Taipei') + '）' : '還沒跑') + '・每晚 ' + tw(T, '23:30')) + '</div>'
-    + (wk && wkOld ? '<p class="rs-warn">每週一超過 8 天沒更新：上週一可能沒跑完（GitHub Actions → research）</p>' : '')
-    + (lv && dayOld ? '<p class="rs-warn">每天的重算超過一天沒跑（GitHub Actions → reach）</p>' : '') + '</div>';
+  // ---- 五步一圈 ----
+  const sQ = queue.length >= G.queued ? 'ok' : ab.length < G.running ? 'bad' : 'warn';
+  const sR = ab.length < G.running ? 'warn' : fpct != null && fpct < G.follow_pct ? 'bad' : 'ok';
+  const step = (c, n, label, val, txt, on) => '<li class="' + (c === 'bad' ? 'bad' : on ? 'on' : '') + '"><small><i class="it-d ' + c + '"></i>' + n + '　' + label + '</small><b>' + val + '</b><span>' + txt + '</span></li>';
+  const flowCard = '<div class="card hl"><ol class="it-flow f5">'
+    + step(wkOld ? 'warn' : 'ok', '①', '提案', K ? K.w7.proposed + ' 個' : '—', (K ? '這 7 天提的' : '每晚重算後就有') + '：每週一看同類頻道、每天成長迭代補')
+    + step(sQ, '②', '待測試', queue.length + ' 個', queue.length ? '下一個：' + esc(queue[0].title) : lv && lv.idle_since ? mdd(lv.idle_since) + ' 起空著，已私訊' : '空了，成長迭代會補')
+    + step(sR, '③', '測試', ab.length + '／' + G.running + ' 個', (fpct != null ? '照做率 ' + fpct + '%・' : '') + (eta ? '最快 ' + mdd(eta) + ' 有結果' : '每晚用 FB 的成績重算'), true)
+    + step(shipped.length ? 'ok' : '', '④', '上線', shipped.length + ' 個', shipped.length ? '最近：' + esc(shipped[0].title) : '有把握、追蹤沒變差才改隔天的出片邏輯')
+    + step(flagged.length ? 'bad' : vfy.length ? 'ok' : '', '⑤', '驗收', vfy.length ? (vfy.length - flagged.length) + '／' + vfy.length + ' 通過' : toVerify.length ? mdd(toVerify[0]) : '—',
+      flagged.length ? flagged.length + ' 個沒過，已排改回原本的測試' : toVerify.length ? '第一個驗收日：上線 14 天後看追蹤有沒有掉' : '上線 14 天後看追蹤有沒有掉')
+    + '</ol>'
+    + '<p class="it-back">⑤ 驗收沒過就回到 ②，排一個「要不要改回原本」的測試；上線的做法下週一還會被同類頻道再檢查一次，一圈一圈轉</p>'
+    + '<div class="lab-hb">' + beat(!wkOld, '每週一提案：上次 ' + (wk ? mdd(wk.date) : '還沒跑') + '・下次 ' + mdd(nextMon) + ' ' + tw(nextMon, '00:00'))
+    + beat(!dayOld, '每晚測試（週一也跑）：上次 ' + (atMs ? mdd(lv.date) + ' ' + auHM(atMs) + '（台北 ' + zHM(atMs, 'Asia/Taipei') + '）' : '還沒跑') + '・每晚 ' + tw(T, '23:30')) + '</div>'
+    + (wk && wkOld ? '<p class="rs-warn">每週一的提案超過 8 天沒更新：上週一可能沒跑完（GitHub Actions → research）</p>' : '')
+    + (lv && dayOld ? '<p class="rs-warn">每晚的測試重算超過一天沒跑（GitHub Actions → reach）</p>' : '') + '</div>';
 
-  // ---- 今天、明天的兩支影片照什麼做（data/research/experiments-live.json 的 assign，寫稿、做影片照它）----
+  // ---- 迭代成績單（kpi：每晚 tool/experiments.js 算，週一週報複盤）----
+  const tile = (t, val, small) => '<div class="card kpi it-kpi"><span>' + t + '</span><b>' + val + '</b>' + small + '</div>';
+  const ns = K && K.ns, nNow = ns && ns.now && ns.now.per1k, nPrev = ns && ns.prev && ns.prev.per1k;
+  const nsCls = nNow == null || nPrev == null ? 'wait' : nNow >= nPrev * G.verify_ratio ? 'ok' : 'bad';
+  const w = x => x ? '提了 ' + x.proposed + '・開始 ' + x.started + '・有結果 ' + x.decided + '（上線 ' + x.shipped + '、留原本 ' + x.kept + '）・驗收 ' + x.verified + (x.flagged ? '（沒過 ' + x.flagged + '）' : '') : '—';
+  const kpiCard = '<div class="card"><div class="rs-ah"><h2>迭代成績單</h2><span class="rs-nx">每晚更新・每週一週報複盤，沒達標的寫原因和改法</span></div>'
+    + (!K ? '<p class="empty">每晚 ' + tw(T, '23:30') + ' 重算後就有</p>'
+      : '<div class="grid g4 kp2">'
+        + tile('北極星：每千位看到的人帶來的追蹤', nNow == null ? '—' : nNow + ' 位', '<small class="' + nsCls + '">' + (nPrev == null ? '上週還沒有數字' : '上週 ' + nPrev + ' 位') + '</small>')
+        + tile('照做率', fpct == null ? '—' : fpct + '%', '<small class="' + (lvl(fpct, G.follow_pct) || 'wait') + '">標準 ' + G.follow_pct + '% 以上</small>')
+        + tile('FB 數字有進來', dpct == null ? '—' : dpct + '%', '<small class="' + (lvl(dpct, G.data_pct) || 'wait') + '">標準 ' + G.data_pct + '% 以上</small>')
+        + tile('平均幾天有結果', K.w28.cycle == null ? '—' : K.w28.cycle + ' 天', '<small class="' + (K.w28.cycle == null ? 'wait' : K.w28.cycle <= G.cycle ? 'ok' : 'bad') + '">標準 ' + G.cycle + ' 天內</small>')
+        + '</div><dl class="it-wk"><dt>這 7 天</dt><dd>' + w(K.w7) + '</dd><dt>這 28 天</dt><dd>' + w(K.w28) + '</dd></dl>'
+        + '<p class="note">北極星看 3–9 天前發的影片（追蹤要 72 小時才穩），上週＝10–16 天前</p>')
+    + '</div>';
+
+  // ---- 每一步誰負責、什麼時候、做到什麼標準、沒做到會怎樣（像公司的 SOP）----
+  const sop = [
+    ['① 提案', '每週重算（程式）', '每週一 ' + tw(nextMon, '00:00'), '同類頻道和我們的 FB 對不上的規則、連兩週變熱的題材，放進待測試（一週最多各 1 個）', '超過 8 天沒跑：這頁標黃', wkOld ? st('warn', wk ? mdd(wk.date) + ' 之後沒跑' : '還沒跑') : st('ok', '上次 ' + mdd(wk.date))],
+    ['① 提案', '成長迭代（Claude）；週一由週報', '週二到週日 ' + tw(T, '11:00') + '；週一 ' + tw(T, '10:00'), '待測試少於 2 個就補 1 個，附證據和數字', '待測試空了：當晚私訊，第三天再私訊一次', queue.length >= G.queued ? st('ok', '待測試 ' + queue.length + ' 個') : st(sQ, '待測試空了')],
+    ['② 待測試', '程式', '前一個測完的當晚', '同時 ' + G.running + ' 個在測（一個每天換、一個每兩天換，互不干擾）', '有空位卻沒得測：同上私訊', ab.length >= G.running ? st('ok', ab.length + '／' + G.running + ' 在測') : st('warn', ab.length + '／' + G.running + ' 在測')],
+    ['③ 測試', '寫稿、做影片照排的做；程式每晚重算', '每晚 ' + tw(T, '23:30') + '，週一也跑', '照做率 ' + G.follow_pct + '% 以上、FB 數字有進來 ' + G.data_pct + '% 以上', '沒照做、沒數字的那支當晚私訊，不算進結果', fpct == null ? st('', '重算後就有') : st(lvl(fpct, G.follow_pct) === 'ok' && lvl(dpct, G.data_pct) === 'ok' ? 'ok' : 'bad', '照做 ' + fpct + '%・數字 ' + dpct + '%')],
+    ['④ 上線', '程式', '有把握的那一晚，隔天的稿子、影片就照新做法', 'B 比 A 好的機率 95% 以上、量滿最少天數，而且每千位看到的人帶來的追蹤沒有變差', '追蹤變差：不上線；量到上限分不出來：留原本', st(shipped.length ? 'ok' : '', '上線 ' + shipped.length + ' 個')],
+    ['⑤ 驗收', '程式', '上線後第 17 天（追蹤數字要 3 天才穩）', '上線前後各 14 天，每千位看到的人帶來的追蹤沒掉超過兩成', '掉超過兩成：排「要不要改回原本」的測試在待測試最前面', flagged.length ? st('bad', flagged.length + ' 個沒過') : vfy.length ? st('ok', vfy.length + ' 個通過') : st('', toVerify.length ? mdd(toVerify[0]) + ' 第一次' : '還沒有上線的')],
+    ['⑥ 複盤', '週一週報（Claude）', '每週一 ' + tw(nextMon, '10:00'), '成績單每一項達標', '沒達標：週報寫原因和這週怎麼改，能自己改的直接改', st('', '下次 ' + mdd(nextMon))],
+  ];
+  const KEYS = ['', '誰做', '什麼時候', '做到的標準', '沒做到會怎樣'];
+  const sopCard = '<div class="card"><div class="rs-ah"><h2>每一步誰負責、做到什麼標準</h2></div><div class="it-sop">'
+    + '<div class="r h"><span>步驟</span><span>誰做</span><span>什麼時候</span><span>做到的標準</span><span>沒做到會怎樣</span><span>現在</span></div>'
+    + sop.map(r => '<div class="r"><b>' + r[0] + '</b>' + r.slice(1, 5).map((c, i) => '<span data-k="' + KEYS[i + 1] + '">' + c + '</span>').join('') + r[5] + '</div>').join('')
+    + '</div><p class="note">時間是墨爾本時間（台北時間）。GitHub 的排程常晚 1–3 小時</p></div>';
+
+  // ---- 今天、明天的兩支影片照什麼做（assign，寫稿、做影片照它）＋昨天有沒有照做 ----
   const SLOT = { a: '早上那支', b: '傍晚那支' };
+  const STATE = { ok: '照做', waiting: '照做，數字還沒滿', not_followed: '沒照做', skipped: '做不到（有寫原因）', missing: 'FB 沒有數字' };
+  const DOT = { ok: 'ok', waiting: 'wait', not_followed: 'bad', skipped: 'warn', missing: 'miss' };
   const dayHtml = d => { const s = lv && lv.assign && lv.assign[d]; if (!s) return '';
     return '<div class="it-day"><h3>' + (d === T ? '今天 ' : '明天 ') + md(d) + '</h3><div class="it-slots">' + ['a', 'b'].map(k => '<div class="it-slot"><small>' + SLOT[k] + '</small><ul>'
       + ((s[k] || []).map(x => '<li><em class="it-pill' + (x.arm === 'B' ? ' b' : '') + '">' + esc(x.arm) + '</em><span>' + esc(x.does) + ' <small>' + esc(x.id) + '</small></span></li>').join('') || '<li class="note">照原本的出片邏輯</li>') + '</ul></div>').join('') + '</div></div>'; };
   const dayList = [T, plus(T, 1)].map(dayHtml).filter(Boolean);
+  const yd = plus(T, -1), ydx = ab.flatMap(x => ((x.health && x.health.list) || []).filter(h => h.date === yd).map(h => Object.assign({ id: x.id }, h)));
+  const ydTxt = ['a', 'b'].map(k => { const l = ydx.filter(h => h.slot === k); if (!l.length) return '';
+    const bad = l.filter(h => h.state !== 'ok' && h.state !== 'waiting');
+    return SLOT[k] + (bad.length ? ' ' + bad.map(h => esc(h.id) + ' ' + STATE[h.state]).join('、') : ' 照做'); }).filter(Boolean);
   const dayCard = '<div class="card"><div class="rs-ah"><h2>今天、明天的影片照什麼做</h2><span class="rs-nx">寫稿、做影片自動照這裡</span></div>'
-    + (dayList.length ? '<div class="it-days">' + dayList.join('') + '</div>' : '<p class="empty">還沒排：每晚 ' + tw(T, '23:30') + ' 重算時排好今天、明天</p>') + '</div>';
+    + (dayList.length ? '<div class="it-days">' + dayList.join('') + '</div>' : '<p class="empty">還沒排：每晚 ' + tw(T, '23:30') + ' 重算時排好今天、明天</p>')
+    + (ydTxt.length ? '<p class="it-yd">昨天 ' + mdd(yd) + '：' + ydTxt.join('；') + '</p>' : '') + '</div>';
 
-  // ---- ① 每週一：找題目 ----
+  // ---- ① 提案・每週一 ----
   const OURS = { 同方向: '一樣', 相反: '相反', 沒差: '沒差', 樣本不足: '樣本不足', 'n/a': '不適用（修辭不比追蹤）' };
   const res = r => { const t = r.test;
-    if (t && t.status === 'running') return '<span class="tag active">A/B 正在比 ' + esc(t.id) + '</span>';
-    if (t && t.status === 'queued') return '<span class="tag pending">A/B 排隊中 ' + esc(t.id) + '</span>';
+    if (t && t.status === 'running') return '<span class="tag active">正在測 ' + esc(t.id) + '</span>';
+    if (t && t.status === 'queued') return '<span class="tag pending">待測試 ' + esc(t.id) + '</span>';
     if (r.action === 'revise' || r.action === 'soften') return '<span class="tag win">兩邊都同意，直接改</span>';
-    if (r.action === 'experiment') return '<span class="tag pending">' + (t && t.status === 'decided' ? esc(t.id) + ' 4 週內比過' : '下週排 A/B') + '</span>';
+    if (r.action === 'experiment') return '<span class="tag pending">' + (t && t.status === 'decided' ? esc(t.id) + ' 4 週內測過' : '下週放進待測試') + '</span>';
     return '<span class="tag">' + ({ keep: '不用改', watch: '先看下週', wait: '樣本不足' }[r.action] || esc(r.action || '—')) + '</span>'; };
   const ruleRow = r => '<li><b>' + esc(r.name) + '</b><span class="c">同類 ' + (r.now ? '×' + r.now.x + '・' : '') + esc(r.verdict || '—') + (r.streak > 1 ? '（連 ' + r.streak + ' 週）' : '') + '</span>'
     + '<span class="c">我們的 FB ' + esc(OURS[r.ours] || r.ours || '—') + '</span>' + res(r) + (r.note ? '<span class="note">' + esc(r.note) + '</span>' : '') + '</li>';
   const S = wk && wk.sample;
-  const weeklyCard = '<div class="card"><div class="rs-ah"><h2>① 每週一：找題目</h2><span class="rs-nx">下一次 <b>' + mdd(nextMon) + ' ' + tw(nextMon, '00:00') + '</b></span></div>'
-    + '<p class="note">用同類頻道（中文、台灣財經、畫面加配音、90 秒內）最近 7–35 天的影片重算出片邏輯的每一條，再和我們自己的 FB 追蹤對照：兩邊指向同一邊才直接改；不一致、或某個題材連兩週變熱，就排進 A/B</p>'
+  const weeklyCard = '<div class="card"><div class="rs-ah"><h2>① 提案・每週一：同類頻道重算</h2><span class="rs-nx">下一次 <b>' + mdd(nextMon) + ' ' + tw(nextMon, '00:00') + '</b></span></div>'
+    + '<p class="note">用同類頻道（中文、台灣財經、畫面加配音、90 秒內）最近 7–35 天的影片重算出片邏輯的每一條，再和我們自己的 FB 追蹤對照：兩邊指向同一邊才直接改；不一致、或某個題材連兩週變熱，就放進待測試。其他天由成長迭代補</p>'
     + (!wk ? '<p class="empty">還沒跑過</p>'
       : '<p class="rs-head">' + mdd(wk.date) + '　同類 ' + (S ? S.n + ' 支（' + S.channels + ' 個頻道）' + (S.enough ? '' : '，不到 ' + S.min_n + ' 支，這週只記錄') : '') + '</p>'
         + '<ul class="it-rules">' + (wk.rules || []).map(ruleRow).join('') + '</ul>'
-        + ((wk.hot || []).length ? '<h3 class="rs-h3">同類正在變熱的題材　<span class="note">連兩週都熱才排 A/B</span></h3><p class="it-hot">' + wk.hot.map(h => { const t = ((wk.topics || []).find(x => x.name === h.name) || {}).test;
-            return '<span class="tag">' + esc(h.name) + ' ×' + h.x + (t ? '・A/B ' + esc(t.id) : '') + '</span>'; }).join(' ') + '</p>' : '')
-        + ((wk.queued || []).length ? '<h3 class="rs-h3">這週排進 A/B</h3><ul class="rs-learned">' + wk.queued.map(q => '<li><span class="rs-li">🧪</span><span><b>' + esc(q.id) + '　' + esc(q.title) + '</b><br><span class="note">' + esc(q.why) + '</span></span></li>').join('') + '</ul>' : '')
+        + ((wk.hot || []).length ? '<h3 class="rs-h3">同類正在變熱的題材　<span class="note">連兩週都熱才放進待測試</span></h3><p class="it-hot">' + wk.hot.map(h => { const t = ((wk.topics || []).find(x => x.name === h.name) || {}).test;
+            return '<span class="tag">' + esc(h.name) + ' ×' + h.x + (t ? '・' + esc(t.id) : '') + '</span>'; }).join(' ') + '</p>' : '')
+        + ((wk.queued || []).length ? '<h3 class="rs-h3">這週放進待測試</h3><ul class="rs-learned">' + wk.queued.map(q => '<li><span class="rs-li">🧪</span><span><b>' + esc(q.id) + '　' + esc(q.title) + '</b><br><span class="note">' + esc(q.why) + '</span></span></li>').join('') + '</ul>' : '')
         + ((wk.todo || []).length ? '<p class="rs-state">這週直接改：' + esc(wk.todo.join('、')) + '（週報照做，寫進修改紀錄）</p>' : '')
         + (wk.dropped || []).map(d => '<p class="note">' + esc(d.id) + '（' + esc(d.name) + '）還沒開始，同類已經不熱，拿掉</p>').join('')
         + (wk.expired || []).map(d => '<p class="note">' + esc(d.id) + ' 採用的題材「' + esc(d.name) + '」同類連兩週不熱，從出片邏輯拿掉</p>').join('')
         + (wk.warn || []).map(w => '<p class="rs-warn">' + esc(w) + '</p>').join(''))
     + '</div>';
 
-  // ---- ②③ 每天：兩支影片比 A/B ----
+  // ---- ②③ 待測試、測試（每晚，週一也跑）----
   const UNIT = { views24: ' 次', hold3: '%', follow_rate: ' 位' };
   const label = l => '<span class="tag' + (/^B 勝出/.test(l) ? ' win' : /^A 勝出/.test(l) ? ' lose' : '') + '">' + esc(l || '剛開始') + '</span>';
+  const hLine = h => { if (!h || !h.due) return '';
+    return '<p class="it-hl"><span class="it-dots">' + (h.list || []).map(x => '<i class="' + DOT[x.state] + '" title="' + mdd(x.date) + ' ' + SLOT[x.slot] + '：' + STATE[x.state] + '"></i>').join('') + '</span>'
+      + '排了 ' + h.due + ' 支：照做 ' + (h.ok + h.waiting) + (h.not_followed ? '、沒照做 ' + h.not_followed : '') + (h.skipped ? '、做不到 ' + h.skipped : '') + (h.missing ? '、FB 沒數字 ' + h.missing : '')
+      + (h.follow_pct != null ? '（照做率 ' + h.follow_pct + '%）' : '') + '</p>'; };
   const exRow = x => { const e = x.eval || {}, A = e.A || {}, B = e.B || {}, u = UNIT[x.metric] || '';
     return '<div class="lab-ex"><div class="lab-eh"><b>' + esc(x.title) + '</b>' + label(e.label) + '</div>'
       + '<div class="lab-ab"><em>A</em><span>' + esc(x.arms.A) + '</span><b>' + (A.show == null ? '—' : nfmt(A.show) + u) + '<small>' + (A.n || 0) + ' 支</small></b>'
       + '<em class="b">B</em><span>' + esc(x.arms.B) + '</span><b>' + (B.show == null ? '—' : nfmt(B.show) + u) + '<small>' + (B.n || 0) + ' 支</small></b></div>'
-      + '<p class="note">' + [e.name ? esc(e.name) + (e.lift ? '：B 是 A 的 ' + esc(e.lift) + '（B 比較好的機率 ' + Math.round((e.p || 0) * 100) + '%' + (e.adjusted ? '，已扣掉同時在比的另一個' : '') + '）' : '') : '',
+      + '<p class="note">' + [e.name ? esc(e.name) + (e.lift ? '：B 是 A 的 ' + esc(e.lift) + '（B 比較好的機率 ' + Math.round((e.p || 0) * 100) + '%' + (e.adjusted ? '，已扣掉同時在測的另一個' : '') + '）' : '') : '',
           x.kind === 'observe' ? mdd(x.until) + ' 結案，前後比只當參考' : '量了 ' + (e.n || 0) + '／' + x.min_n + ' 天',
           x.kind !== 'observe' && x.eta ? '最快 ' + mdd(x.eta.min) + '、最晚 ' + mdd(x.eta.max) + ' 自動決定' : '',
           x.kind !== 'observe' && x.if_b ? 'B 勝出就自動：' + esc(x.if_b) : ''].filter(Boolean).join('・') + '</p>'
+      + (x.kind !== 'observe' ? hLine(x.health) : '')
       + (x.kind !== 'observe' && x.min_n ? '<div class="meter warm"><i style="width:' + Math.min(100, (e.n || 0) / x.min_n * 100) + '%"></i></div>' : '') + '</div>'; };
-  const SRC = s => '<span class="tag">' + (s === 'weekly' ? '每週一排的' : '成長迭代排的') + '</span>';
-  const dailyCard = '<div class="card"><div class="rs-ah"><h2>②③ 每天：兩支影片比 A/B，自動決定</h2><span class="rs-nx">每晚 <b>' + tw(T, '23:30') + '</b> 重算</span></div>'
-    + '<p class="note">同一天早上、傍晚兩支，一支 A 一支 B，當天新聞大小、粉專成長兩支都一樣，相減就抵掉。B 比 A 好的機率到 95%、量滿天數就自動改；量到上限還分不出來就留原本</p>'
-    + '<h3 class="rs-h3">正在比　<span class="note">' + ab.length + ' 個</span></h3>' + (ab.length ? ab.map(exRow).join('') : '<p class="empty">沒有正在比的</p>')
-    + '<h3 class="rs-h3">排隊　<span class="note">前一個比完就自動開始</span></h3>'
-    + (queue.length ? '<ol class="it-q">' + queue.map(x => '<li><b>' + esc(x.title) + '</b> ' + SRC(x.source) + (x.why ? '<br><span class="note">' + esc(x.why) + '</span>' : '') + '</li>').join('') + '</ol>' : '<p class="empty">沒有在排隊的</p>')
+  const SRC = { weekly: '每週一提的', verify: '驗收沒過排的', daily: '成長迭代提的' };
+  const src = s => '<span class="tag' + (s === 'verify' ? ' pending' : '') + '">' + (SRC[s] || SRC.daily) + '</span>';
+  const dailyCard = '<div class="card"><div class="rs-ah"><h2>②③ 待測試、測試：每晚自動決定</h2><span class="rs-nx">每晚 <b>' + tw(T, '23:30') + '</b>，週一也跑</span></div>'
+    + '<p class="note">同一天早上、傍晚兩支，一支 A（原本）一支 B（新做法），當天新聞大小、粉專成長兩支都一樣，相減就抵掉。只有照排的做、FB 數字也進來的才算</p>'
+    + '<h3 class="rs-h3">正在測　<span class="note">' + ab.length + '／' + G.running + ' 個</span></h3>' + (ab.length ? ab.map(exRow).join('') : '<p class="empty">沒有正在測的</p>')
+    + '<h3 class="rs-h3">待測試　<span class="note">輪到的時候自動開始：前一個測完、空出位子的當晚</span></h3>'
+    + (queue.length ? '<ol class="it-q">' + queue.map(x => '<li><b>' + esc(x.title) + '</b> ' + src(x.source) + (x.why ? '<br><span class="note">' + esc(x.why) + '</span>' : '') + '</li>').join('') + '</ol>'
+      : '<p class="empty">空了' + (lv && lv.idle_since ? '（' + mdd(lv.idle_since) + ' 起，已私訊）' : '') + '：成長迭代每天會補 1 個，週一由週報補</p>')
     + (obs.length ? more('只當參考的前後比（' + obs.length + ' 個）', obs.map(exRow).join('')) : '') + '</div>';
 
-  // ---- ④ 已經自動改了什麼 ----
-  const W = { B: ['win', 'B 勝出，已自動改'], A: ['lose', 'A 比較好，留原本'], none: ['', '分不出來，留原本'] };
+  // ---- ④⑤ 上線、驗收 ----
+  const WIN = { B: ['win', 'B 勝出，已上線'], A: ['lose', 'A 比較好，留原本'], none: ['', '分不出來，留原本'] };
+  const vTag = x => { if (x.winner !== 'B') return ''; const v = x.verified;
+    if (!v) return x.verify_on ? ' <span class="tag">' + mdd(x.verify_on) + ' 驗收</span>' : '';
+    return v.status === 'pass' ? ' <span class="tag win">驗收通過 ×' + v.ratio + '</span>' : v.status === 'flag' ? ' <span class="tag lose">驗收沒過' + (v.reverse ? '，已排 ' + esc(v.reverse) : '') + '</span>' : ' <span class="tag">資料不夠，沒驗收</span>'; };
   const tl = lab.timeline || [], TLI = { change: '✏️', keep: '➖', try: '🧪' };
   const tlRow = x => '<li><span class="rs-li">' + (TLI[x.kind] || '•') + '</span><span><b>' + mdd(x.date) + '</b>　<span class="tag">' + esc(x.src) + '</span> ' + esc(x.text) + '</span></li>';
-  const doneCard = '<div class="card"><div class="rs-ah"><h2>④ 已經自動改了什麼</h2></div>'
-    + (adopted.length ? '<h3 class="rs-h3">出片邏輯裡自動加的做法</h3><ul class="rs-learned">' + adopted.map(a => '<li><span class="rs-li">✏️</span><span>' + esc(a.text) + '<br><span class="note">' + mdd(a.date) + '・' + esc(a.id) + '</span></span></li>').join('') + '</ul>' : '')
-    + (decided.length ? '<h3 class="rs-h3">比完的</h3><ul class="rs-learned">' + decided.map(x => { const w = W[x.winner] || W.none;
-        return '<li><span class="rs-li">' + (x.winner === 'B' ? '✅' : '➖') + '</span><span><b>' + mdd(x.decided) + '</b>　<span class="tag ' + w[0] + '">' + w[1] + '</span> ' + esc(x.text || x.title) + '</span></li>'; }).join('') + '</ul>'
-      : '<p class="empty">還沒有比完的' + (eta ? '：最快 ' + mdd(eta) + '（量滿 5 天）' : '') + '</p>')
+  const doneCard = '<div class="card"><div class="rs-ah"><h2>④⑤ 上線、驗收</h2></div>'
+    + (adopted.length ? '<h3 class="rs-h3">出片邏輯裡自動加的做法</h3><ul class="rs-learned">' + adopted.map(a => { const x = decided.find(d => d.id === a.id);
+        return '<li><span class="rs-li">✏️</span><span>' + esc(a.text) + '<br><span class="note">' + mdd(a.date) + '・' + esc(a.id) + '</span>' + (x ? vTag(x) : '') + '</span></li>'; }).join('') + '</ul>' : '')
+    + (decided.length ? '<h3 class="rs-h3">測完的</h3><ul class="rs-learned">' + decided.map(x => { const w = WIN[x.winner] || WIN.none;
+        return '<li><span class="rs-li">' + (x.winner === 'B' ? '✅' : '➖') + '</span><span><b>' + mdd(x.decided) + '</b>　<span class="tag ' + w[0] + '">' + w[1] + '</span>' + vTag(x) + ' ' + esc(x.text || x.title)
+          + (x.verified && x.verified.text ? '<br><span class="note">驗收：' + esc(x.verified.text) + '</span>' : '') + '</span></li>'; }).join('') + '</ul>'
+      : '<p class="empty">還沒有測完的' + (eta ? '：最快 ' + mdd(eta) + '（量滿 5 天）' : '') + '</p>')
     + '<h3 class="rs-h3">AI 最近自己做了什麼</h3>' + (tl.length ? '<ul class="rs-learned lab-tl">' + tl.slice(0, 6).map(tlRow).join('') + '</ul>'
       + more('更早的 ' + Math.max(0, tl.length - 6) + ' 項', tl.length > 6 ? '<ul class="rs-learned lab-tl">' + tl.slice(6).map(tlRow).join('') + '</ul>' : '') : '<p class="empty">還沒有</p>')
     + '</div>';
-  main.innerHTML = head + flowCard + dayCard + weeklyCard + dailyCard + doneCard;
+  main.innerHTML = head + flowCard + kpiCard + dayCard + sopCard + weeklyCard + dailyCard + doneCard;
 }
 async function renderResearch(useCached) {
   const head = '<h1>研究</h1><p class="sub">核心：FB 追蹤人數一週比一週多；曝光、訂閱一起看，而且讀者覺得有幫助</p>';
@@ -1888,7 +1981,7 @@ async function renderResearch(useCached) {
     + (trying.length ? trying.map(it => card(it, '<p class="rs-state">' + state(it) + '</p>'
         + (it.status === 'running' ? '<div class="row">' + (it.type === 'manual' ? btn(it, 'done', '✓ 我做完了', true) : '') + btn(it, 'drop', '取消') + '</div>'
           : it.type === 'content' ? '<div class="row">' + btn(it, 'drop', '停止，改回去') + '</div>' : ''))).join('') : '<p class="empty">目前沒有</p>')
-    + (queued.length ? '<h3 class="rs-h3">排隊中的寫稿實驗　<span class="note">上一個結束就自動開始，一次只試一個</span></h3>' + queued.map(it => card(it, '<div class="row">' + btn(it, 'drop', '不要試') + '</div>')).join('') : '')
+    + (queued.length ? '<h3 class="rs-h3">待測試的寫稿實驗　<span class="note">上一個結束就自動開始，一次只試一個</span></h3>' + queued.map(it => card(it, '<div class="row">' + btn(it, 'drop', '不要試') + '</div>')).join('') : '')
     + '<p class="note rs-guard">守門：好評掉到 70% 以下或退訂變多，實驗就停，數字再好也停</p></div>';
   // ---- 學到的 ----
   const doneItems = plan.filter(x => x.status === 'done' || (x.status === 'dropped' && x.outcome === 'stopped')).slice().reverse();
@@ -1923,7 +2016,7 @@ async function renderResearch(useCached) {
     + '<p class="note">寫稿、影片做法的實驗改成每天比、自動決定，看左邊選單的〈自動迭代〉</p></div>';
   // ---- AI 自動改進：2026-12-05 搬到〈自動迭代〉分頁（使用者：「這是我目前流量的重中之重」），這裡留一張連過去的小卡 ----
   const labLink = '<div class="card hl it-link"><div class="rs-ah"><h2>自動迭代</h2><button class="btn pri" type="button" data-go="iterate">打開 →</button></div>'
-    + '<p class="note">每週一找要試的做法、每天兩支影片比 A/B、贏了自動改出片邏輯，在左邊選單的〈自動迭代〉</p></div>';
+    + '<p class="note">AI 自己提出要試的做法、每天用兩支影片測試、有把握才上線、上線兩週後驗收，在左邊選單的〈自動迭代〉</p></div>';
   // ---- 每週模仿檢討（使用者 2026-12-02：最重要的就是模仿；學習對象不限一個帳號）----
   const im = bot.imitation || {}, L = im.latest;
   const tz8 = Date.now() + 8 * 3600e3, d8 = new Date(tz8), w8 = d8.getUTCDay(), m8 = d8.getUTCHours() * 60 + d8.getUTCMinutes();

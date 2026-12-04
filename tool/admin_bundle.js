@@ -76,11 +76,13 @@ function lab() {
   for (const e of exp) {
     if (e.started && e.kind !== 'observe') ev.push({ date: e.started, src: '自動實驗', kind: 'try', text: '開始比「' + e.title + '」：每天兩支，一支 A「' + e.arms.A + '」、一支 B「' + e.arms.B + '」' });
     if (e.result) ev.push({ date: e.result.decided, src: '自動實驗', kind: e.kind === 'observe' ? 'keep' : e.result.winner === 'B' ? 'change' : 'keep', text: e.result.text });
+    const vf = e.result && e.result.verified;
+    if (vf) ev.push({ date: vf.date, src: '上線後驗收', kind: vf.status === 'flag' ? 'try' : 'keep', text: '「' + e.title + '」' + (vf.text || '') });
   }
   let md = '';
   try { md = fs.readFileSync(path.join(root, 'routine', 'short-logic.md'), 'utf8').replace(/\r\n/g, '\n'); } catch (e) { /* 沒有出片邏輯 */ }
   const i = md.indexOf('## 修改紀錄');
-  if (i >= 0) md.slice(i).split('\n').forEach(l => { const m = l.match(/^- (\d{4}-\d{2}-\d{2}) (.+)$/); if (m && !/^自動實驗 E\d/.test(m[2])) ev.push({ date: m[1], src: '出片邏輯', kind: 'change', text: m[2] }); });
+  if (i >= 0) md.slice(i).split('\n').forEach(l => { const m = l.match(/^- (\d{4}-\d{2}-\d{2}) (.+)$/); if (m && !/^(自動實驗|上線後驗收) E\d/.test(m[2])) ev.push({ date: m[1], src: '出片邏輯', kind: 'change', text: m[2] }); });
   if (logic && logic.date) { const s = logic.summary || []; ev.push({ date: logic.date, src: '每週重算', kind: (logic.todo || []).length ? 'change' : (logic.queued || []).length ? 'try' : 'keep', text: [s[0], s[s.length - 1]].filter(Boolean).join('；') }); }
   for (const it of plan) {
     if (inExp(it.id)) continue;

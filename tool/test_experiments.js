@@ -148,5 +148,101 @@ assert.deepStrictEqual(R('experiments.json').items.map(e => [e.id, e.status, e.p
   'E21 和正在比的 E20 都改第一句：等；E22 用空著的 pattern 1；E23 兩種都占了：等');
 assert.deepStrictEqual([X.verifies({ re: '台灣', not: true }, '美國降息'), X.verifies({ re: '台灣', not: true }, '台灣出口'), X.verifies({ re: 'etf', flags: 'i' }, '0050 ETF')], [true, false, true]);
 
+// 9. 閉環（使用者 2026-12-05：「以企業的角度，用最高的標準把邏輯作閉環」）
+// 9a. 執行率：照做、沒照做、做不到（有寫原因）、FB 數字裡沒有
+const shw = (d, slot, j) => { const dir = path.join(P('issues'), d, slot === 'b' ? 'b' : ''); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'short.json'), JSON.stringify(Object.assign({ date: d }, j))); };
+const fbRow = (d, slot, extra) => Object.assign({ platform: 'facebook', lang: 'zh', type: 'video', date: d, short: (slot === 'b' ? 'b/' : '') + d, age_h: 48, views_24h: 500, fb: { reach: 500, follows: 1 } }, extra || {});
+const Ev = { id: 'E40', title: '開頭', kind: 'visual', unit: 'main', arms: { A: '封面', B: '直接' }, arm_by: { type: 'days' }, design: 'pair', pattern: 1, metric: 'views24', from: '2026-12-06', days: {} };
+for (const d of days(4)) Ev.days[d] = X.armsFor(Ev, d);
+const hv = X.health(Ev, [fbRow('2026-12-06', 'a'), fbRow('2026-12-06', 'b'), fbRow('2026-12-07', 'a')], '2026-12-10');
+assert.deepStrictEqual([hv.due, hv.ok, hv.missing, hv.data_pct, hv.follow_pct], [8, 3, 5, 38, 100]);
+const Ew = { id: 'E41', title: '人名', kind: 'writing', unit: 'main', arms: { A: '原本', B: '人名' }, arm_by: { type: 'tag' }, verify: { field: 'head', re: '^[^：:]{2,8}[：:]' }, design: 'pair', pattern: 2, metric: 'views24', from: '2026-12-06', days: {} };
+for (const d of days(3)) Ew.days[d] = X.armsFor(Ew, d);   // 12/6、12/7 早上 B；12/8 早上 A
+shw('2026-12-06', 'a', { head: '黃仁勳：中國不是敵人', exp: { id: 'E41', arm: 'B' } }); shw('2026-12-06', 'b', { head: '出口 1,216 億', exp: { id: 'E41', arm: 'A' } });
+shw('2026-12-07', 'a', { head: '出口又創新高', exp: { id: 'E41', arm: 'B' } }); shw('2026-12-07', 'b', { head: '油價凍漲', exp: { id: 'E41', arm: 'A' } });
+shw('2026-12-08', 'a', { head: '房貸利率', exp: { id: 'E41', arm: 'A' } }); shw('2026-12-08', 'b', { head: '油價', exp: { id: 'E41', arm: 'A', skip: '今天沒有名人原話' } });
+const wrows = ['2026-12-06', '2026-12-07', '2026-12-08'].flatMap(d => [fbRow(d, 'a'), fbRow(d, 'b')]);
+const hw = X.health(Ew, wrows, '2026-12-09');
+assert.deepStrictEqual([hw.due, hw.ok, hw.not_followed, hw.skipped, hw.follow_pct], [6, 4, 1, 1, 67], JSON.stringify(hw));
+assert.deepStrictEqual(hw.list.filter(x => x.state !== 'ok').map(x => [x.date, x.slot, x.state]), [['2026-12-07', 'a', 'not_followed'], ['2026-12-08', 'b', 'skipped']]);
+// 每晚：沒照做的當晚私訊，同一支只提醒一次
+W('experiments.json', { items: [Object.assign({}, Ew, { status: 'running', min_n: 5, max_n: 12, instruction: 'B', instruction_a: 'A' })] });
+W('table.json', { rows: wrows });
+const n1 = X.run({ date: '2026-12-09' });
+assert.ok(n1.events.some(t => /^⚠️ 12\/7 早上那支沒照「人名」的 B 組做/.test(t)), JSON.stringify(n1.events));
+assert.strictEqual(n1.running[0].health.follow_pct, 67);
+assert.ok(!X.run({ date: '2026-12-09' }).events.some(t => /沒照/.test(t)), '同一支不重複提醒');
+
+// 9b. 護欄：B 的觀看是兩倍，但每千位看到的人帶來的追蹤明顯比較少 → 不上線（追蹤是北極星）
+W('short-logic.md', '# 核心出片邏輯\n\n## 修改紀錄\n\n- 2026-12-05 建立\n');
+const Eg = Object.assign({}, E1, { id: 'E42', plan: null, apply: { B: [{ logic: '開頭直接開始' }] }, days: days0(E1) });
+const grows = rows(8, 2, Eg).map(r => Object.assign(r, { fb: { reach: 500, follows: X.armsFor(Eg, r.date)[r.short.startsWith('b/') ? 'b' : 'a'] === 'B' ? 0 : 6 } }));
+W('experiments.json', { items: [Eg] });
+W('table.json', { rows: grows });
+X.run({ date: '2026-12-14' });
+const rg = R('experiments.json').items[0];
+assert.deepStrictEqual([rg.status, rg.result.winner, rg.result.verify_on], ['decided', 'A', undefined]);
+assert.ok(/追蹤是北極星，不上線/.test(rg.result.text), rg.result.text);
+assert.ok(!/開頭直接開始/.test(fs.readFileSync(P('short-logic.md'), 'utf8').split('## 修改紀錄')[0]), '護欄擋下就不改出片邏輯');
+// 追蹤一樣：照常上線，並排 14 天後驗收
+W('experiments.json', { items: [Object.assign({}, Eg, { status: 'running', result: undefined })] });
+W('table.json', { rows: rows(8, 2, Eg) });
+X.run({ date: '2026-12-14' });
+const rs = R('experiments.json').items[0];
+assert.deepStrictEqual([rs.result.winner, rs.result.verify_on, !!rs.result.guard], ['B', '2026-12-31', true]);
+
+// 9c. 上線後驗收：前後 14 天每千位看到的人帶來的追蹤 4 → 1（×0.25）→ 排「要不要改回原本」的 A/B 在待測試最前面
+W('short-logic.md', '# 核心出片邏輯\n\n## 自動實驗採用的做法\n\n說明\n\n- 刊頭用人名：原話（2026-12-01 自動實驗 E43：…）\n\n## 修改紀錄\n\n- 2026-12-01 自動實驗 E43 …\n');
+const Ed = { id: 'E43', title: '人名', kind: 'writing', unit: 'main', arms: { A: '刊頭寫事件', B: '刊頭人名：原話' }, arm_by: { type: 'tag' }, verify: { field: 'head', re: '^[^：:]{2,8}[：:]' },
+  design: 'pair', pattern: 2, metric: 'views24', instruction: '寫人名', instruction_a: '寫事件', apply: { B: [{ logic: '刊頭用人名：原話' }] }, from: '2026-11-20', status: 'decided',
+  result: { decided: '2026-12-01', winner: 'B', text: 'x', verify_on: '2026-12-18' } };
+const span = (from, n, follows) => Array.from({ length: n }, (_, i) => fbRow(X.addDays(from, i), 'a', { fb: { reach: 1000, follows } }));
+W('experiments.json', { items: [Ed, { id: 'E44', title: '待測試', kind: 'writing', design: 'pair', pattern: 2, status: 'queued', arms: { A: 'a', B: 'b' }, arm_by: { type: 'tag' }, metric: 'views24', min_n: 5, max_n: 12 }] });
+W('table.json', { rows: span('2026-11-18', 14, 4).concat(span('2026-12-02', 14, 1)) });
+const v1 = X.run({ date: '2026-12-18' });
+const dv = R('experiments.json').items;
+assert.deepStrictEqual(dv.map(e => e.id), ['E43', 'E45', 'E44'], '改回原本的 A/B 排在待測試最前面');
+assert.deepStrictEqual([dv[0].result.verified.status, dv[0].result.verified.before, dv[0].result.verified.after, dv[0].result.verified.ratio, dv[0].result.verified.reverse], ['flag', 4, 1, 0.25, 'E45']);
+const rv = dv[1];
+assert.deepStrictEqual([rv.source, rv.source_exp, rv.metric, rv.arms.A, rv.arms.B, rv.instruction, rv.instruction_a, rv.verify.not, rv.apply.B], ['verify', 'E43', 'follow_rate', '現在的做法：刊頭人名：原話', '改回原本：刊頭寫事件', '寫事件', '寫人名', true, [{ logic_remove: 'E43' }]]);
+assert.ok(v1.events.some(t => /^🔍⚠️ 驗收「人名」：上線 14 天，每千位看到的人帶來的追蹤 4 → 1（×0.25），掉超過兩成/.test(t)), JSON.stringify(v1.events));
+assert.ok(/- 2026-12-18 上線後驗收 E43「人名」/.test(fs.readFileSync(P('short-logic.md'), 'utf8')));
+assert.strictEqual(X.run({ date: '2026-12-19' }).events.filter(t => /驗收/.test(t)).length, 0, '驗收只做一次');
+// 驗收通過：追蹤沒掉，不排改回原本
+W('experiments.json', { items: [Object.assign({}, Ed, { result: { decided: '2026-12-01', winner: 'B', text: 'x', verify_on: '2026-12-18' } })] });
+W('table.json', { rows: span('2026-11-18', 14, 2).concat(span('2026-12-02', 14, 2)) });
+X.run({ date: '2026-12-18' });
+const pv = R('experiments.json').items;
+assert.deepStrictEqual([pv.length, pv[0].result.verified.status, pv[0].result.verified.ratio], [1, 'pass', 1]);
+// 改回原本的 A/B 裡 B 贏了：出片邏輯裡 E43 加的那一條拿掉
+const Erv = Object.assign({}, E1, { id: 'E46', plan: null, set: undefined, metric: 'views24', apply: { B: [{ logic_remove: 'E43' }] }, days: days0(E1) });
+W('short-logic.md', '# 核心出片邏輯\n\n## 自動實驗採用的做法\n\n說明\n\n- 刊頭用人名：原話（2026-12-01 自動實驗 E43：…）\n- 別的（2026-12-02 自動實驗 E2：…）\n\n## 修改紀錄\n\n- 2026-12-01 自動實驗 E43 …\n');
+W('experiments.json', { items: [Erv] });
+W('table.json', { rows: rows(8, 2, Erv) });
+X.run({ date: '2026-12-14' });
+const lg = fs.readFileSync(P('short-logic.md'), 'utf8');
+assert.ok(!/- 刊頭用人名：原話（2026-12-01 自動實驗 E43/.test(lg) && /- 別的（2026-12-02 自動實驗 E2/.test(lg), lg);
+assert.ok(/已自動套用：出片邏輯拿掉 E43 加的那一條/.test(R('experiments.json').items[0].result.text));
+
+// 9d. 待測試用完：同時可以測 2 個卻空著 → 第一天、第三天私訊
+W('experiments.json', { items: [Object.assign({}, Ed, { result: { decided: '2026-12-01', winner: 'A', text: 'x' } })] });
+W('table.json', { rows: [] });
+assert.ok(X.run({ date: '2026-12-20' }).events.some(t => /^⚠️ 待測試的做法用完了：同時可以測 2 個，現在只有 0 個在測/.test(t)));
+assert.strictEqual(R('experiments.json').idle_since, '2026-12-20');
+assert.ok(!X.run({ date: '2026-12-21' }).events.some(t => /待測試/.test(t)));
+assert.ok(X.run({ date: '2026-12-22' }).events.some(t => /已經空了 2 天/.test(t)));
+
+// 9e. 迭代成績單：7 天、28 天的提案、開始、有結果、上線、平均幾天有結果、照做率、北極星
+const K = X.kpi([
+  { id: 'E1', kind: 'visual', design: 'pair', status: 'decided', started: '2026-11-30', from: '2026-12-01', result: { decided: '2026-12-08', winner: 'B', health: { due: 14, ok: 14, waiting: 0, not_followed: 0, skipped: 0, missing: 0 }, verified: { date: '2026-12-09', status: 'pass' } } },
+  { id: 'E2', kind: 'writing', design: 'pair', status: 'decided', started: '2026-12-01', from: '2026-12-02', result: { decided: '2026-12-09', winner: 'none', health: { due: 14, ok: 10, waiting: 0, not_followed: 2, skipped: 0, missing: 2 } } },
+  { id: 'E3', kind: 'writing', design: 'pair', status: 'running', started: '2026-12-05', queued: '2026-12-04' },
+  { id: 'E4', kind: 'writing', design: 'pair', status: 'queued', queued: '2026-12-09' },
+  { id: 'O1', kind: 'observe', design: 'group', status: 'running', started: '2026-12-09' },
+], span('2026-12-01', 7, 2), '2026-12-10', [{ due: 6, ok: 6, waiting: 0, not_followed: 0, skipped: 0, missing: 0 }]);
+assert.deepStrictEqual([K.w7.proposed, K.w7.started, K.w7.decided, K.w7.shipped, K.w7.kept, K.w7.verified, K.w7.cycle], [2, 1, 2, 1, 1, 1, 7]);
+assert.deepStrictEqual([K.follow_pct, K.data_pct, K.capacity.running, K.capacity.max, K.queued], [94, 94, 1, 2, 1]);
+assert.deepStrictEqual([K.ns.now.n, K.ns.now.per1k, K.ns.now.from, K.ns.now.to], [7, 2, '2026-12-01', '2026-12-07']);
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('test_experiments 通過');

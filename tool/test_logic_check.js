@@ -101,11 +101,11 @@ assert.deepStrictEqual([e5.source_topic, e5.title, e5.verify], ['黃金', '題�
 assert.ok(e5.apply.B[0].logic.includes(date) && e5.instruction.includes('"id":"E5"'));
 assert.deepStrictEqual(r6.queued.map(q => [q.id, q.rule, q.topic]), [['E4', 'taiwan', null], ['E5', null, '黃金']]);
 assert.deepStrictEqual(r6.todo, []);
-assert.ok(/排進 A\/B 實驗：E4「台灣角度：一定要有對不硬加」、E5「題材：優先做「黃金」」$/.test(r6.summary[r6.summary.length - 1]), r6.summary.slice(-1)[0]);
-// 同一週重跑：已經在排隊，不重複排
+assert.ok(/放進待測試：E4「台灣角度：一定要有對不硬加」、E5「題材：優先做「黃金」」$/.test(r6.summary[r6.summary.length - 1]), r6.summary.slice(-1)[0]);
+// 同一週重跑：已經在待測試，不重複排
 const r6b = L.run({ arch: big, cfg: cfgD, peer, table: null, md: '', prev: prevD, date, exps }).out;
 assert.deepStrictEqual([r6b.queued.length, exps.items.length, r6b.rules[0].test.id, r6b.topic_tests[0].test.id], [0, 5, 'E4', 'E5']);
-assert.ok(r6b.summary.some(l => l.includes('A/B 排隊中（E4）')));
+assert.ok(r6b.summary.some(l => l.includes('A/B 待測試（E4）')));
 // 我們自己的 FB 也相反（有台灣的每千人觸及追蹤是沒有的 5 倍）→ 兩邊都同意，直接改
 const fb = (t, f) => ({ platform: 'facebook', lang: 'zh', type: 'video', age_h: 100, title: t, fb: { reach: 1000, follows: f } });
 const table = { rows: [...Array(10)].map(() => fb('台灣漲了', 5)).concat([...Array(10)].map(() => fb('美國漲了', 1))) };

@@ -15,7 +15,7 @@
    - sample：這週用了幾支同類影片（n）、幾個頻道；enough＝false（不到 200 支）時規則一律「樣本不足」，只記錄不改
    - rules：每一條規則 baseline（同類基準）→ now（這週的倍數和 90% 區間）、verdict（成立／不明顯／減弱／反轉／改變／樣本不足）、streak（連幾週不成立）、ours（我們自己的 FB 是同方向／相反／沒差／樣本不足）、action（keep／watch／wait／experiment／soften／revise）、test（這條規則的 A/B：id、status queued／running／decided）、note、examples（這週最紅的 3 支）
    - hot：正在變熱的題材（同類裡有這個題材的觀看明顯比較好）；topic_tests：連兩週都熱的題材和它的 A/B
-   - queued：這週新排進 research/experiments.json 的實驗（id、title、why）；dropped：排隊中但同類已經不熱、拿掉的題材實驗；expired：採用過的題材同類連兩週不熱、程式已經從 short-logic.md〈自動實驗採用的做法〉拿掉的
+   - queued：這週新排進 research/experiments.json 的實驗（id、title、why）；dropped：待測試但同類已經不熱、拿掉的題材實驗；expired：採用過的題材同類連兩週不熱、程式已經從 short-logic.md〈自動實驗採用的做法〉拿掉的
    - triggers：follow_drop（我們每千人觸及的追蹤連兩週比前 4 週少三成）、fb_sample_due（該重抽 FB 樣本）、unapplied（上週該直接改的沒改也沒寫原因）
    - todo：這週要直接改的清單（只有 soften／revise）；summary：一行一句的結果
 3. routine/short-logic.md（現在的規則）、research/logic-rules.json（規則怎麼量）
