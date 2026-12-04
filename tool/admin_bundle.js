@@ -96,9 +96,9 @@ function lab() {
   const t = logic && logic.triggers || {};
   const weekly = logic && logic.date ? {
     date: logic.date, sample: logic.sample ? { n: logic.sample.n, channels: logic.sample.channels, enough: logic.sample.enough, min_n: logic.sample.min_n } : null,
-    rules: (logic.rules || []).map(r => ({ id: r.id, name: r.name, verdict: r.verdict, streak: r.streak || 0, ours: r.ours, action: r.action, note: r.note || '',
+    rules: (logic.rules || []).map(r => ({ id: r.id, name: r.name, verdict: r.verdict, streak: r.streak || 0, ours: r.ours, action: r.action, note: r.note || '', own: r.own || null,
       // 這條規則現在有沒有 A/B 在排隊、在比（每週重算之後才開始的也算，例如 E2 就是「有名人」這條）
-      test: (x => x ? { id: x.id, status: x.status } : r.test || null)(exp.find(e => e.source_rule === r.id && (e.status === 'running' || e.status === 'queued'))),
+      test: (x => x ? { id: x.id, status: x.status, retest: !!x.retest_of } : r.test || null)(exp.find(e => e.source_rule === r.id && (e.status === 'running' || e.status === 'queued'))),
       now: r.now ? { x: r.now.x, lo: r.now.lo, hi: r.now.hi } : null, base: r.baseline ? r.baseline.x : null })),
     hot: (logic.hot || []).slice(0, 5).map(x => ({ name: x.name, x: x.x, channels: x.channels })),
     topics: (logic.topic_tests || []).map(x => ({ name: x.name, x: x.x, test: x.test || null })),

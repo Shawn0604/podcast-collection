@@ -16,7 +16,7 @@
 3. 成長研究：routine/growth-prompt.txt（會用到上面兩份；短影音標竿照 routine/researcher-prompt.txt）→ research/growth/<日期>.md、research/growth/summary.json、research/peers.json、research/growth-plan.json ＋ 摘要
 4. 自動迭代（tool/experiments.js 每晚自動開始、自動決定、上線後自動驗收；research/experiments.json，見 docs/experiments.md〈閉環〉）：
    a. 補待測試：週一沒有每天的成長迭代，由你照 routine/growth-daily-prompt.txt〈四之一〉補（research/experiments.json status queued 的 pair 實驗少於 2 個就補 1 個；第 0 步每週重算排的、上線後驗收沒過排的都算在裡面）
-   b. 迭代成績單：讀 data/research/experiments-live.json 的 kpi（w7、w28 的提案、開始、有結果、上線、留原本、驗收、驗收沒過、平均幾天有結果；照做率 follow_pct、數字有進來 data_pct；北極星 ns.now 和 ns.prev＝每千位看到的人帶來的追蹤；capacity 同時在測幾個；queued 待測試幾個）、running（每個的 health：照做、沒照做、做不到、FB 沒數字）、decided、idle_since。對照 kpi.target，沒達標的每項寫一行：原因＋這週怎麼改（能自己改的直接做，例如照 a 補待測試、照 routine/prompt.txt 修寫稿沒照排的地方；要使用者的寫最後一行）
+   b. 迭代成績單：讀 data/research/experiments-live.json 的 kpi（w7、w28 的提案、開始、有結果、上線、留原本、驗收、驗收沒過、平均幾天有結果；照做率 follow_pct、數字有進來 data_pct；北極星 ns.now 和 ns.prev＝每千位看到的人帶來的追蹤；capacity 同時在測幾個；queued 待測試幾個）、running（每個的 health：照做、沒照做、做不到、FB 沒數字）、decided、idle_since。對照 kpi.target，refine 有冠軍等細修的，寫這週補了哪個細修版；沒達標的每項寫一行：原因＋這週怎麼改（能自己改的直接做，例如照 a 補待測試、照 routine/prompt.txt 修寫稿沒照排的地方；要使用者的寫最後一行）
    c. 舊的寫稿實驗程式照跑，印出的那一行放進 📈 段最後：node tool/auto_experiment.js（一次只試一個、量得夠準才開始；照成長清單分數挑，寫了 after 的等前一項結束；結果也會寫進 research/growth/auto.json，後台〈研究〉顯示）；印出的那一行放進週報的 📈 段最後
 5. Claude 自己做：照 routine/growth-prompt.txt〈五〉，做成長清單裡分數最高的 auto 網站／程式項目（週一這次最多 1 項，條件同 routine/growth-daily-prompt.txt〈三〉；其他天由每天的成長迭代做；檢查都過才上線）；做了什麼、怎麼撤回寫進 📈 段
 其中一份的資料讀不到或出錯：那一段寫一行原因，其他照做，不要整份放棄

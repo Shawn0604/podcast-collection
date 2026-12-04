@@ -280,6 +280,7 @@ function reverseOf(e, items, today, why) {
     apply: { B: back }, status: 'queued', days: {}, source: 'verify', source_exp: e.id, queued: today, why: why + '。前後比會受新聞、粉專成長影響，所以用 A/B 確認，不直接改回' };
   if (e.set) r.set = { key: e.set.key, A: e.set.B, B: e.set.A };
   if (e.verify) r.verify = Object.assign({}, e.verify, { not: !e.verify.not });
+  if (e.source_rule) { r.source_rule = e.source_rule; r.flip = !e.flip; }
   if (e.kind === 'writing') { r.instruction = e.instruction_a || '照原本的出片邏輯寫'; r.instruction_a = e.instruction; }
   return r;
 }
@@ -302,6 +303,21 @@ function kpi(items, rows, today, healths) {
     // 追蹤要發片 72 小時才穩：這週＝3–9 天前發的、上週＝10–16 天前發的
     ns: { now: northStar(rows, addDays(today, -9), addDays(today, -3)), prev: northStar(rows, addDays(today, -16), addDays(today, -10)) },
     capacity: { running: ab.filter(e => e.status === 'running').length, max: 2 }, queued: items.filter(e => e.status === 'queued').length, target: TARGET };
+}
+
+// ④→① B 贏了：B 變成新的 A（冠軍），成長迭代接著提一個在 B 上再細修的版本（B1）來挑戰（source refine、parent）。
+// 細修版贏了就換它當冠軍、再往下細修；同一個冠軍試了兩個細修版都沒贏、或已經細修 3 代，這條線先停（到了我們量得出來的極限：一天一組只抓得到 1.5–2 倍的差）
+// 驗收沒過的不細修（正在排改回原本）
+function refineList(items) {
+  const byId = Object.fromEntries(items.map(x => [x.id, x]));
+  const depth = e => { let d = 0, x = e; while (x && x.parent && d < 9) { d++; x = byId[x.parent]; } return d; };
+  return items.filter(e => e.kind !== 'observe' && e.design === 'pair' && e.status === 'decided' && e.result && e.result.winner === 'B' && e.source !== 'verify' && !e.flip
+      && !(e.result.verified && e.result.verified.status === 'flag') && depth(e) < 3)
+    .filter(e => { const ch = items.filter(x => x.parent === e.id && x.status !== 'dropped');
+      return ch.length < 2 && !ch.some(x => x.status === 'queued' || x.status === 'running' || (x.result && x.result.winner === 'B')); })
+    .map(e => ({ id: e.id, title: e.title, kind: e.kind, now: e.arms.B, was: e.arms.A, decided: e.result.decided, lift: e.result.lift || null, depth: depth(e),
+      tried: items.filter(x => x.parent === e.id && x.result).map(x => ({ id: x.id, arm: x.arms.B, winner: x.result.winner })) }))
+    .sort((a, b) => a.decided < b.decided ? -1 : 1);
 }
 
 // ---- 主流程 ----
@@ -380,15 +396,18 @@ function run(opts) {
     if (e.kind !== 'observe') logicLog(today + ' 自動實驗 ' + e.id + text, dry);
     const outcome = winner === 'B' ? 'worked' : winner === 'A' ? 'worse' : 'no_effect';
     if (e.plan && !dry) { try { planUpdate(e, it => { if (it.status !== 'measuring') it.status = 'measuring'; }); P.act(e.plan, 'close', Date.parse(today + 'T12:00:00Z'), { outcome, result: (e.kind === 'observe' ? '（自動結案、前後比只當參考）' : '（自動實驗）') + evidence }); } catch (err) { /* 成長清單那一項不在了：只記在實驗裡 */ } }
-    events.push((winner === 'B' ? '✅ ' : winner === 'A' ? '↩️ ' : '➖ ') + text);
+    events.push((winner === 'B' ? '✅ ' : winner === 'A' ? '↩️ ' : '➖ ') + text + (winner === 'B' && e.kind !== 'observe' && e.source !== 'verify' && !e.flip ? '。下一步：B 變成新的 A，成長迭代會在 B 上提一個細修版來挑戰' : ''));
   }
   // 下一個自動開始：pair 實驗同一種輪法一次一個（1＝每天換、2＝每兩天換，兩個同時跑會互相抵掉）；
   // 自己那一種被占了、另一種空著就用另一種（兩個 pattern 一起跑不會混在一起）。改同一個地方（同一個 verify.field 或 set.key）的不同時跑
   const touch = e => e.set ? 'set:' + e.set.key : e.verify ? 'field:' + e.verify.field : 'id:' + e.id;
   const pairs = db.items.filter(e => e.status === 'running' && e.design === 'pair');
   const busy = new Set(pairs.map(e => e.pattern || 1)), touched = new Set(pairs.map(touch));
-  for (const e of db.items) {
-    if (e.status !== 'queued' || e.design !== 'pair' || touched.has(touch(e))) continue;
+  // 待測試的先後：驗收沒過的「要不要改回原本」→ B 贏了接著細修的 → 每週一同類提的 → 每天成長迭代提的（同一種照放進來的順序）
+  const PRI = { verify: 0, refine: 1, weekly: 2 }, pri = e => PRI[e.source] ?? 3;
+  const order = db.items.filter(e => e.status === 'queued').map((e, i) => [e, i]).sort((a, b) => pri(a[0]) - pri(b[0]) || a[1] - b[1]).map(x => x[0]);
+  for (const e of order) {
+    if (e.design !== 'pair' || touched.has(touch(e))) continue;
     const want = e.pattern || 1, p = !busy.has(want) ? want : !busy.has(3 - want) ? 3 - want : 0;
     if (!p) continue;
     e.pattern = p; busy.add(p); touched.add(touch(e));
@@ -431,8 +450,10 @@ function run(opts) {
       min_n: e.min_n || null, max_n: e.max_n || null, eval: e.eval || null, health: e.health || null, source: e.source || 'daily',
       eta: e.kind === 'observe' ? e.until : e.from ? { min: addDays(e.from, (e.min_n || 0) + 1), max: addDays(e.from, (e.max_n || 0) + 1) } : null,
       if_b: e.kind === 'observe' ? '' : ((e.apply || {}).B || []).map(a => a.logic ? '出片邏輯加一條：' + a.logic : a.json ? (a.set && a.set.fixed ? '之後每一支都用 B' : a.json + ' 改掉') : '').filter(Boolean).join('；') })),
-    decided: db.items.filter(e => e.status === 'decided').map(e => ({ id: e.id, title: e.title, kind: e.kind, ...e.result })).sort((a, b) => a.decided < b.decided ? 1 : -1).slice(0, 12),
-    queue: db.items.filter(e => e.status === 'queued').map(e => ({ id: e.id, title: e.title, arms: e.arms, why: e.why || '', source: e.source || 'daily', rule: e.source_rule || null, topic: e.source_topic || null, metric: e.metric })),
+    decided: db.items.filter(e => e.status === 'decided').map(e => ({ id: e.id, title: e.title, kind: e.kind, parent: e.parent || null, source: e.source || 'daily', ...e.result,
+      kids: db.items.filter(x => x.parent === e.id).map(x => ({ id: x.id, status: x.status, winner: x.result ? x.result.winner : null })) })).sort((a, b) => a.decided < b.decided ? 1 : -1).slice(0, 12),
+    queue: order.filter(e => e.status === 'queued').map(e => ({ id: e.id, title: e.title, arms: e.arms, why: e.why || '', source: e.source || 'daily', rule: e.source_rule || null, topic: e.source_topic || null, metric: e.metric, parent: e.parent || null, retest_of: e.retest_of || null })),
+    refine: refineList(db.items),
     assign, events, idle_since: db.idle_since || null,
     kpi: kpi(db.items, rows, today, healths),
   };
@@ -459,4 +480,4 @@ if (require.main === module) {
   for (const ev of live.events) console.log(ev);
   if (live.note) console.log('NOTE ' + live.note);
 }
-module.exports = { health, northStar, kpi, reverseOf, verifies, run, evaluate, label, armsFor, armOf, hookFor, hold3, value, inUnit, taipei, addDays };
+module.exports = { refineList, health, northStar, kpi, reverseOf, verifies, run, evaluate, label, armsFor, armOf, hookFor, hold3, value, inUnit, taipei, addDays };

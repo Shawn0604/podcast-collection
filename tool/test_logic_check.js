@@ -135,6 +135,39 @@ assert.deepStrictEqual([r6f.rules[0].action, r6f.rules[0].note, r6f.queued.map(q
 assert.deepStrictEqual(L.verifyOf({ feature: 'abs' }, { features: { abs: { re: '台灣|錢', flags: 'i', not: true } } }), { field: 'title', re: '台灣|錢', flags: 'i', not: true });
 assert.deepStrictEqual(L.verifyOf({ field: 'head', re: '^x' }, cfg), { field: 'head', re: '^x' });
 
+// 6c. 我們自己的 A/B 有答案之後（使用者 2026-12-05：「B 比 A 好，但如果去看同類頻道發現 A 比 B 好，你怎麼去調整」）：
+// 證據排名 我們的 A/B ＞ 我們 FB 的前後比 ＞ 同類；相反先照我們的，連兩週相反、結果 4 週以上才重新驗證，不直接改
+const cfgH = JSON.parse(JSON.stringify(cfgD)); cfgH.rules[0].test.holds = 'A';   // 台灣關成立＝A；同類連兩週反轉 → 同類支持 B
+const own = (w, d) => ({ items: [{ id: 'E20', status: 'decided', kind: 'writing', source_rule: 'taiwan', arms: { A: '要有', B: '不硬加' }, result: { decided: d, winner: w } }] });
+// 一致（我們的 A/B 也是 B 比較好）：照我們的；我們 FB 的前後比相反也不直接改
+const h1 = L.run({ arch: big, cfg: cfgH, peer, table, md: '', prev: prevD, date, exps: own('B', '2026-11-01') }).out;
+assert.deepStrictEqual([h1.rules[0].action, h1.rules[0].note, h1.todo, h1.queued.map(q => q.topic)], ['keep', '和我們自己的 A/B（E20）一致', [], ['黃金']]);
+// 相反（我們的 A/B 是 A 比較好）第一週：先照我們的，記下來
+const h2 = L.run({ arch: big, cfg: cfgH, peer, table, md: '', prev: prevD, date, exps: own('A', '2026-11-01') }).out;
+assert.deepStrictEqual([h2.rules[0].action, h2.rules[0].conflict, h2.todo, h2.history[0].conflicts], ['keep', 1, [], { taiwan: 1 }]);
+assert.ok(/相反，先以我們的為準；下週還相反就重新驗證/.test(h2.rules[0].note), h2.rules[0].note);
+// 連兩週相反、但我們的結果還不到 4 週：還是照我們的
+const prevC = { history: [Object.assign({}, prevD.history[0], { conflicts: { taiwan: 1 } })] };
+const h3 = L.run({ arch: big, cfg: cfgH, peer, table: null, md: '', prev: prevC, date, exps: own('A', '2026-11-20') }).out;
+assert.deepStrictEqual([h3.rules[0].action, h3.rules[0].conflict, h3.queued.filter(q => q.rule)], ['keep', 2, []]);
+assert.ok(/12\/18 之後還相反就重新驗證/.test(h3.rules[0].note), h3.rules[0].note);
+// 連兩週相反、結果超過 4 週 → 排「重新驗證」（現在是 A：照範本，B 贏了才改）
+const x4 = own('A', '2026-11-01');
+const h4 = L.run({ arch: big, cfg: cfgH, peer, table: null, md: '', prev: prevC, date, exps: x4 }).out;
+const rt = x4.items.find(e => e.retest_of === 'E20');
+assert.deepStrictEqual([h4.rules[0].action, rt.id, rt.title, rt.arms, rt.flip, rt.apply, rt.source], ['retest', 'E21', '重新驗證：台灣角度：一定要有對不硬加', { A: '要有', B: '不硬加' }, undefined, { B: [{ logic: '台灣關改成加分' }] }, 'weekly']);
+assert.ok(/連 2 週和我們自己的 A\/B（E20，2026-11-01 A 比較好）相反/.test(rt.why), rt.why);
+assert.ok(h4.summary.some(l => l.includes('重新驗證：A/B 待測試（E21）')), h4.summary.join('\n'));
+// 現在是 B（已經改了）→ 兩組對調：A＝現在的做法、B＝改回原本；改回原本贏了才拿掉 E20 加的那一條
+const cfgH2 = JSON.parse(JSON.stringify(cfgD)); cfgH2.rules[0].test.holds = 'B';
+const x5 = own('B', '2026-11-01');
+L.run({ arch: big, cfg: cfgH2, peer, table: null, md: '', prev: prevC, date, exps: x5 });
+const rb = x5.items.find(e => e.retest_of === 'E20');
+assert.deepStrictEqual([rb.arms, rb.flip, rb.apply, rb.verify.not, rb.instruction, rb.instruction_a], [{ A: '現在的做法：不硬加', B: '改回原本：要有' }, true, { B: [{ logic_remove: 'E20' }] }, false, 'A', 'B：台灣角度，做不到 {"id":"E21","arm":"A"}']);
+// 重新驗證有結果就以它為準（對調過的 A 贏＝現在的 B 撐住）
+assert.deepStrictEqual(L.ownResult([{ id: 'E20', status: 'decided', source_rule: 'taiwan', result: { decided: '2026-11-01', winner: 'B' } }, { id: 'E21', status: 'decided', source_rule: 'taiwan', flip: true, result: { decided: '2026-12-01', winner: 'A' } }], 'taiwan'), { id: 'E21', decided: '2026-12-01', winner: 'B' });
+assert.strictEqual(L.ownResult([{ id: 'E22', status: 'decided', source_rule: 'taiwan', result: { decided: '2026-12-01', winner: 'none' } }], 'taiwan'), null);   // 分不出來不算答案
+
 // 7. 補發片日：YouTube 一要求確認不是機器人就停；同頻道抓到太舊的，後面沒補的直接刪
 (async () => {
   const a2 = { videos: { n1: { h: '@a', l: 'zh' }, n2: { h: '@a', l: 'zh' }, n3: { h: '@a', l: 'zh' }, m1: { h: '@b', l: 'zh' } } };

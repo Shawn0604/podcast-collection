@@ -67,7 +67,13 @@ FB 追蹤＝FB 觸及 × 每千人觸及的追蹤：追蹤幾乎都來自少數�
 
 四之一、補待測試（2026-12-05，使用者：「研究完要自動去改進」「以企業的角度，用最高的標準把邏輯作閉環」；照 DeepMind OPRO：把試過的做法和成績攤開，再想下一個。週一由週一週報照這一段做）
 - 讀 research/experiments.json（status decided 的 result：試過什麼、贏還是輸、差多少、上線後驗收 verified 有沒有過）、data/research/experiments-live.json（正在比的即時數字）、data/research/logic-check.json（每週重算的同類規律）、research/imitation/ 最新一份（模仿檢討的差距）
-- status queued 的 pair 實驗少於 2 個：補 1 個（一天最多 1 個）；data/research/experiments-live.json 的 idle_since 有值（同時可以測 2 個卻沒有待測試的）就一定要補。條件：
+- 先看 data/research/experiments-live.json 的 refine（B 贏過、還沒細修的冠軍；2026-12-05，使用者：「B 比 A 好了，你會再將 B 做更細部的提案嗎」）：有的話，這次要補的就是最上面那個冠軍的細修版
+  · A＝冠軍現在的做法（refine 的 now），B＝在它上面再往前一步（例：刊頭「人名：原話」贏了 → 「人名＋職稱：原話」，或原話改挑有數字的那句）；source "refine"、parent 寫冠軍的 id
+  · 差別要大到量得出來（一天一組只抓得到 1.5–2 倍的差），不要只換一兩個字；tried 裡試過沒贏的不要再試
+  · apply.B：細修版取代冠軍那一條就寫 [{"logic_remove":"冠軍 id"},{"logic":"新的一句"}]，只是加在上面就只寫 logic
+  · 影片做法（kind visual）要改程式才做得到的：寫成成長清單的 build 項目（why_more 寫冠軍 id），這次改補別的
+  · 冠軍試了兩個細修版都沒贏、或已經細修 3 代，refine 就不再列它：這條線到了我們量得出來的極限，換新的方向
+- status queued 的 pair 實驗少於 2 個：補 1 個（一天最多 1 個；細修版、驗收沒過的、每週一的，程式會自己排在前面）；data/research/experiments-live.json 的 idle_since 有值（同時可以測 2 個卻沒有待測試的）就一定要補。條件：
   · 一次只改一個地方，A 是現在的做法、B 是要試的；說得出為什麼可能讓更多人停下來或追蹤，附證據和數字（why）
   · 試過的（decided）不要再試同一件事；同一件事輸過，要有新的證據才再試，why 寫新證據
   · 寫稿實驗 kind writing、arm_by {"type":"tag"}；instruction（B 怎麼寫，具體到能照做）、instruction_a（A 怎麼寫）；查得出有沒有照做的寫 verify（field 是 head、title 或 first_line，re 是正規表示式）

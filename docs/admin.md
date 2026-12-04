@@ -184,7 +184,7 @@ flowchart LR
 
 ### 自動迭代（2026-12-05）
 
-使用者：「這是我目前流量的重中之重，我要的就是自動去迭代」。原本是〈研究〉最上面的〈AI 自動改進〉，搬成選單第二項、拆成每週一和每天；〈研究〉最上面留一張連過去的小卡。資料是 `/admin/data/bot.json` 的 `lab`（[tool/admin_bundle.js](../tool/admin_bundle.js) `lab()`：`live`＝`data/research/experiments-live.json`、`weekly`＝`data/research/logic-check.json` 每條規則和這週排的實驗、`adopted`＝short-logic.md〈自動實驗採用的做法〉、`timeline`）。每個區塊在寫什麼見 [experiments.md](experiments.md) 最後一節。2026-12-05 閉環（使用者：「排隊是啥意思 聽不懂」「以企業的角度，用最高的標準把邏輯作閉環」）：改成五步一圈（提案 → 待測試 → 測試 → 上線 → 驗收）、加迭代成績單（`live.kpi`）和〈每一步誰負責、做到什麼標準〉，「排隊」一律改叫「待測試」；時間軸的上線後驗收自己一列（src＝上線後驗收）
+使用者：「這是我目前流量的重中之重，我要的就是自動去迭代」。原本是〈研究〉最上面的〈AI 自動改進〉，搬成選單第二項、拆成每週一和每天；〈研究〉最上面留一張連過去的小卡。資料是 `/admin/data/bot.json` 的 `lab`（[tool/admin_bundle.js](../tool/admin_bundle.js) `lab()`：`live`＝`data/research/experiments-live.json`、`weekly`＝`data/research/logic-check.json` 每條規則和這週排的實驗、`adopted`＝short-logic.md〈自動實驗採用的做法〉、`timeline`）。每個區塊在寫什麼見 [experiments.md](experiments.md) 最後一節。2026-12-05 閉環（使用者：「排隊是啥意思 聽不懂」「以企業的角度，用最高的標準把邏輯作閉環」）：改成五步一圈（提案 → 待測試 → 測試 → 上線 → 驗收）、加迭代成績單（`live.kpi`）和〈每一步誰負責、做到什麼標準〉，「排隊」一律改叫「待測試」；時間軸的上線後驗收自己一列（src＝上線後驗收）。同一天加：測完的顯示下一步（等細修、細修版 Exx 待測試、細修自 Exx）、待測試標「細修 Exx 的贏家」「重新驗證 Exx」、規則那一列「以我們的 A/B 為準」（見 experiments.md〈越修越好〉）
 
 ### 研究
 

@@ -296,6 +296,31 @@ function action(v, streak, ours) {
 
 // ---- 排進自動實驗（tool/experiments.js 每晚接著開始、決定、套用）----
 const RETEST_DAYS = 28;   // 同一條規則、同一個題材，比完 4 週內不再排
+// 我們自己的 A/B 有答案之後（使用者 2026-12-05：「B 比 A 好，但如果去看同類頻道發現 A 比 B 好，你怎麼去調整」）：
+// 證據排名：我們自己的 A/B（同一天一 A 一 B、隨機分組）＞ 我們 FB 的前後比 ＞ 同類頻道（YouTube、一般觀眾，只是相關）。
+// 同類和我們的 A/B 一致、或同類沒有明確方向 → 照我們的；相反 → 先照我們的、每週記下來；連兩週相反、而且我們的結果已經 4 週以上 → 排「重新驗證」
+// （同樣兩組再測一次：環境可能變了，例如觀眾膩了），重新驗證說了算；有我們自己的 A/B 的規則，同類再怎麼變都不直接改
+const ownResult = (items, id) => items.filter(e => e.source_rule === id && e.kind !== 'observe' && e.status === 'decided' && e.result && (e.result.winner === 'A' || e.result.winner === 'B'))
+  .map(e => ({ id: e.id, decided: e.result.decided, winner: e.flip ? (e.result.winner === 'A' ? 'B' : 'A') : e.result.winner })).sort((a, b) => a.decided < b.decided ? 1 : -1)[0] || null;
+// 同類支持哪一組：test.holds＝規則成立時是哪一組（台灣關成立＝A 照原本；有名人成立＝B 名人當主角）；同類連兩週變了就是另一組
+const favOf = (rule, r) => { const h = rule.test && rule.test.holds; if (!h) return null;
+  if (r.verdict === '成立') return h;
+  if (BAD.includes(r.verdict) && r.streak >= 2) return h === 'A' ? 'B' : 'A';
+  return null; };
+const plusD = (d, k) => new Date(Date.parse(d + 'T00:00:00Z') + k * 864e5).toISOString().slice(0, 10);
+const mdOf = d => Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10));
+// 重新驗證：現在的做法當 A。現在是 B（B 贏過）就把兩組對調、B＝改回原本，改回原本贏了才拿掉那一條（flip）
+function retestOf(rule, own, items, r, date, cfg) {
+  const e = makeTest(rule.test, { name: rule.name, x: r.now ? r.now.x : '' }, { source_rule: rule.id, retest_of: own.id }, cfg, items, date);
+  e.title = '重新驗證：' + e.title;
+  e.why = '每週重算 ' + date + '：同類「' + rule.name + '」' + r.verdict + '，連 ' + r.conflict + ' 週和我們自己的 A/B（' + own.id + '，' + own.decided + ' ' + own.winner + ' 比較好）相反；可能環境變了，同樣兩組再測一次，結果一樣就照舊';
+  if (own.winner === 'B') {
+    const arms = { A: '現在的做法：' + e.arms.B, B: '改回原本：' + e.arms.A }, ins = e.instruction_a, insA = e.instruction;
+    Object.assign(e, { arms, instruction: ins, instruction_a: insA, apply: { B: [{ logic_remove: own.id }] }, flip: true });
+    if (e.verify) e.verify = Object.assign({}, e.verify, { not: !e.verify.not });
+  }
+  return e;
+}
 const fill = (o, vars) => typeof o === 'string' ? o.replace(/\{(name|x|id|date)\}/g, (m, k) => vars[k] != null ? String(vars[k]) : m)
   : Array.isArray(o) ? o.map(x => fill(x, vars)) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, fill(v, vars)])) : o;
 function nextId(items) { return 'E' + (Math.max(0, ...items.map(e => +((/^E(\d+)$/.exec(e.id) || [])[1] || 0))) + 1); }
@@ -386,6 +411,23 @@ function run({ arch, cfg, peer, table, md, prev, date, snapshotAt, fetchNote = n
   for (const r of rules) {
     const rule = cfg.rules.find(x => x.id === r.id);
     const active = testOf(items, 'source_rule', r.id, date);
+    const own = ownResult(items, r.id);
+    if (own) {
+      const fav = favOf(rule, r), conflict = !!fav && fav !== own.winner;
+      let run = 0; if (conflict) { run = 1; for (const h of history) { if ((h.conflicts || {})[r.id]) run++; else break; } }
+      r.conflict = run;
+      r.own = { id: own.id, winner: own.winner, decided: own.decided, fav, conflict: run };
+      if (!conflict) { r.action = 'keep'; r.note = fav ? '和我們自己的 A/B（' + own.id + '）一致' : '我們自己的 A/B（' + own.id + '）已經有答案，以它為準'; }
+      else if (run < 2 || days(date, own.decided) < RETEST_DAYS) { r.action = 'keep'; r.note = '同類和我們自己的 A/B（' + own.id + '）相反，先以我們的為準' + (run < 2 ? '；下週還相反就重新驗證' : '；' + mdOf(plusD(own.decided, RETEST_DAYS)) + ' 之後還相反就重新驗證'); }
+      else {
+        r.action = 'retest';
+        if (active) { r.test = active; continue; }
+        if (!rule.test || !exps || queued.some(q => q.source_rule)) { r.note = '同類連 ' + run + ' 週和我們自己的 A/B（' + own.id + '）相反，要重新驗證，一週只排一個，下週再排'; continue; }
+        const e = retestOf(rule, own, items, r, date, cfg);
+        enqueue(items, e); queued.push(e); r.test = { id: e.id, status: 'queued', decided: null };
+        continue;
+      }
+    }
     if ((r.action === 'revise' || r.action === 'soften') && active && active.status !== 'decided') { r.action = 'experiment'; r.note = '兩邊都同意，但 ' + active.id + ' 正在比，以 A/B 結果為準'; }
     if (r.action !== 'experiment') continue;
     if (!rule.test) { r.action = 'watch'; r.note = rule.no_test || '沒有實驗做法'; continue; }
@@ -430,14 +472,15 @@ function run({ arch, cfg, peer, table, md, prev, date, snapshotAt, fetchNote = n
   const chs = new Set(rows.map(r => r.ch));
   const actions = Object.fromEntries(rules.map(r => [r.id, r.action]));
   for (const t of topicTests) actions['topic:' + t.name] = 'experiment';
-  const entry = { date, n: rows.length, verdicts: Object.fromEntries(rules.map(r => [r.id, r.verdict])), actions, hot: hot.map(t => t.name), per1k: ours.per1k_7d };
+  const entry = { date, n: rows.length, verdicts: Object.fromEntries(rules.map(r => [r.id, r.verdict])), actions, hot: hot.map(t => t.name), per1k: ours.per1k_7d,
+    conflicts: Object.fromEntries(rules.filter(r => r.conflict).map(r => [r.id, r.conflict])) };
   const out = {
     checked_at: new Date().toISOString(), date, snapshot_at: snapshotAt || null, fetch_note: fetchNote,
     sample: { n: rows.length, channels: chs.size, peer_channels: peer.handles.size, max_seconds: peer.max, min_age: minAge, max_age: MAX_AGE, enough, min_n: MIN_N, archive: Object.keys(arch.videos).length },
     rules, hot: hot.slice(0, 8), cooling: topics.filter(t => lastHot.has(t.name) && t.lo <= 1).map(t => t.name),
     topic_tests: topicTests, ours: { n: ours.n, per1k_7d: ours.per1k_7d, extra: ours.extra }, triggers,
     todo: Object.entries(actions).filter(([, a]) => CHANGE_ACTIONS.includes(a)).map(([id, a]) => id + ' ' + a),
-    queued: queued.map(e => ({ id: e.id, title: e.title, rule: e.source_rule || null, topic: e.source_topic || null, why: e.why })),
+    queued: queued.map(e => ({ id: e.id, title: e.title, rule: e.source_rule || null, topic: e.source_topic || null, retest_of: e.retest_of || null, why: e.why })),
     dropped, expired,
     history: [entry, ...history].slice(0, 26),
   };
@@ -453,7 +496,7 @@ function summarize(o) {
   else L.push(what + ' ' + o.sample.n + ' 支，來自 ' + o.sample.channels + ' 個頻道；' + ['成立', '不明顯', '減弱', '反轉', '改變', '樣本不足'].map(v => [v, o.rules.filter(r => r.verdict === v).length]).filter(([, n]) => n).map(([v, n]) => v + ' ' + n + ' 條').join('、'));
   const ACT = { keep: '不用改', watch: '先看下週', wait: '樣本不夠、不改', soften: '兩邊都同意，直接降成加分', revise: '兩邊都同意，直接改寫' };
   const testTxt = t => !t ? '要排 A/B，一週只排一個，下週再排' : t.status === 'queued' ? 'A/B 待測試（' + t.id + '）' : t.status === 'running' ? 'A/B 正在比（' + t.id + '）' : t.id + ' ' + t.decided + ' 比過，4 週內不再排';
-  for (const r of o.rules) L.push(r.name + '：基準 ' + fmt(r.baseline) + ' → 這週 ' + fmt(r.now) + '，' + r.verdict + (r.streak > 1 ? '（連 ' + r.streak + ' 週）' : '') + '；我們自己 ' + r.ours + ' → ' + (r.action === 'experiment' ? testTxt(r.test) : ACT[r.action] || r.action) + (r.note ? '（' + r.note + '）' : ''));
+  for (const r of o.rules) L.push(r.name + '：基準 ' + fmt(r.baseline) + ' → 這週 ' + fmt(r.now) + '，' + r.verdict + (r.streak > 1 ? '（連 ' + r.streak + ' 週）' : '') + '；我們自己 ' + r.ours + ' → ' + (r.action === 'experiment' ? testTxt(r.test) : r.action === 'retest' ? '重新驗證' + (r.test ? '：' + testTxt(r.test) : '') : ACT[r.action] || r.action) + (r.note ? '（' + r.note + '）' : ''));
   const LABEL = { date_open: '第一句用日期、來源開頭', num_big: '有大數字' };
   for (const [k, g] of Object.entries(o.ours.extra || {})) if (g) L.push('我們自己的 FB（' + (LABEL[k] || k) + '）：有 ' + g.with.n + ' 支、每千人觸及 ' + g.with.per1k + ' 位追蹤；沒有 ' + g.without.n + ' 支、' + g.without.per1k + ' 位');
   if (o.hot.length) L.push('正在變熱：' + o.hot.slice(0, 5).map(t => t.name + ' ' + fmt(t) + '，' + t.channels + ' 個頻道').join('；'));
@@ -542,4 +585,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
-module.exports = { updateArchive, sampleFromArchive, enrich, enrichApi, backfill, lockups, peerSet, ols, analyze, verdict, action, oursFor, logDates, run, compile, verifyOf, dropLogicLine, nextId };
+module.exports = { updateArchive, sampleFromArchive, enrich, enrichApi, backfill, lockups, peerSet, ols, analyze, verdict, action, oursFor, logDates, run, compile, verifyOf, dropLogicLine, nextId, ownResult, favOf };

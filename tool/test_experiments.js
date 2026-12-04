@@ -244,5 +244,30 @@ assert.deepStrictEqual([K.w7.proposed, K.w7.started, K.w7.decided, K.w7.shipped,
 assert.deepStrictEqual([K.follow_pct, K.data_pct, K.capacity.running, K.capacity.max, K.queued], [94, 94, 1, 2, 1]);
 assert.deepStrictEqual([K.ns.now.n, K.ns.now.per1k, K.ns.now.from, K.ns.now.to], [7, 2, '2026-12-01', '2026-12-07']);
 
+// 10. B 贏了接著細修（使用者 2026-12-05：「如果 B 比 A 好了，你會再將 B 做更細部的提案嗎」）：B 變新的 A，成長迭代提 B1 來挑戰
+assert.ok(live.events.some(t => /下一步：B 變成新的 A，成長迭代會在 B 上提一個細修版來挑戰$/.test(t)), JSON.stringify(live.events));
+assert.ok(live.refine.some(x => x.id === 'E1'));
+const dec = (id, w, extra) => Object.assign({ id, title: id, kind: 'writing', design: 'pair', arms: { A: 'a-' + id, B: 'b-' + id }, status: 'decided', result: { decided: '2026-12-01', winner: w } }, extra || {});
+const RL = items => X.refineList(items).map(x => x.id);
+assert.deepStrictEqual(RL([dec('E50', 'B'), dec('E51', 'A'), dec('E52', 'none')]), ['E50']);   // 只有 B 贏的
+assert.deepStrictEqual(RL([dec('E50', 'B'), Object.assign(dec('E53', 'x', { parent: 'E50' }), { status: 'queued', result: undefined })]), []);   // 細修版已經在待測試
+assert.deepStrictEqual(RL([dec('E50', 'B'), dec('E53', 'B', { parent: 'E50' })]), ['E53']);   // 細修版贏了：換它當冠軍
+assert.deepStrictEqual(RL([dec('E50', 'B'), dec('E53', 'none', { parent: 'E50' })]), ['E50']);   // 一個細修版沒贏：可以再提一個
+assert.deepStrictEqual(RL([dec('E50', 'B'), dec('E53', 'none', { parent: 'E50' }), dec('E54', 'A', { parent: 'E50' })]), []);   // 兩個都沒贏：這條線停
+assert.deepStrictEqual(RL([dec('E50', 'B'), dec('E53', 'B', { parent: 'E50' }), dec('E54', 'B', { parent: 'E53' }), dec('E55', 'B', { parent: 'E54' })]), []);   // 細修 3 代就停
+assert.deepStrictEqual(RL([dec('E50', 'B', { result: { decided: '2026-12-01', winner: 'B', verified: { status: 'flag' } } }), dec('E56', 'B', { source: 'verify' })]), []);   // 驗收沒過、改回原本的不細修
+const tr = X.refineList([dec('E50', 'B'), dec('E53', 'none', { parent: 'E50' })])[0];
+assert.deepStrictEqual([tr.now, tr.was, tr.depth, tr.tried], ['b-E50', 'a-E50', 0, [{ id: 'E53', arm: 'b-E53', winner: 'none' }]]);
+// 待測試的先後：驗收沒過的「要不要改回原本」→ 細修 → 每週一 → 每天
+const qx = (id, source, pattern) => ({ id, title: id, kind: 'writing', unit: 'main', design: 'pair', pattern, status: 'queued', arms: { A: 'a', B: 'b' }, arm_by: { type: 'tag' }, metric: 'views24', min_n: 5, max_n: 12, source });
+W('experiments.json', { items: [qx('E60', undefined, 1), qx('E61', 'weekly', 1), qx('E62', 'refine', 2), qx('E63', 'verify', 1)] });
+W('table.json', { rows: [] });
+const lq = X.run({ date: '2026-12-20' });
+assert.deepStrictEqual(R('experiments.json').items.map(e => [e.id, e.status]), [['E60', 'queued'], ['E61', 'queued'], ['E62', 'running'], ['E63', 'running']]);
+assert.deepStrictEqual(lq.queue.map(x => x.id), ['E61', 'E60']);
+// 改回原本的 A/B 帶著規則：每週重算才知道我們自己的答案（arms 和範本相反＝flip）
+const rvr = X.reverseOf(Object.assign(dec('E57', 'B'), { source_rule: 'person', apply: { B: [{ logic: 'x' }] } }), [], '2026-12-20', 'w');
+assert.deepStrictEqual([rvr.source_rule, rvr.flip], ['person', true]);
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('test_experiments 通過');
