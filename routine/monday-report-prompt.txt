@@ -2,12 +2,14 @@
 
 使用者 2026-11-27：要短影音研究員、成長分析師、讀者之聲；為了不讓 Telegram 太吵，合成一則「週一週報」。
 2026-11-28：短影音研究員、成長分析師併成「成長研究」（成績單、卡在哪一步、正在試什麼、學到什麼；後台〈研究〉分頁）；寫稿實驗自動開始（使用者同意）。分工見 docs/growth-system.md。
+2026-12-05：加「出片邏輯每週重算」放第一段（使用者：「每週真的去執行，依據大家的喜好有所調整」；只看同類，長的就算熱度高也不算）。
 
 一、準備
 1. git checkout main && git pull（拿到舊的 clone 時：git status 確認沒有未提交的東西，先 git branch 備份本機 main，再 git reset --hard origin/main）
-2. 確認 data/research/shorts.json、data/research/weekly.json 的 fetched_at 是這週的（.github/workflows/research.yml 週一凌晨跑；超過 3 天就在週報第一行註明資料日期）
+2. 確認 data/research/shorts.json、data/research/weekly.json 的 fetched_at、data/research/logic-check.json 的 date 是這週的（.github/workflows/research.yml 週一凌晨跑；超過 3 天就在週報第一行註明資料日期）
 
 二、依序做（每份的做法在各自的檔案，以那份為準）
+0. 出片邏輯每週重算：routine/logic-check-prompt.txt → 照 data/research/logic-check.json 的 todo 改 routine/short-logic.md（記在〈修改紀錄〉）、research/logic-rules.json ＋ 摘要
 1. 學習紀錄：routine/learning-prompt.txt → research/learning/<日期>.md ＋ 摘要（會更新 data/learning/labels.json、routine/playbook-shorts.md 的證據）
 2. 讀者之聲：routine/readers-prompt.txt → research/readers/<日期>.md ＋ 摘要
 3. 成長研究：routine/growth-prompt.txt（會用到上面兩份；短影音標竿照 routine/researcher-prompt.txt）→ research/growth/<日期>.md、research/growth/summary.json、research/peers.json、research/growth-plan.json ＋ 摘要
@@ -19,6 +21,9 @@
 推上 main 後 .github/workflows/health.yml 會私訊到使用者的 Telegram（太長會自動分成幾則）。給手機看，全部 55 行以內：
 
   第一行：這週最重要的一件事（三份裡挑一件）
+
+  🎯 出片邏輯
+  （出片邏輯每週重算的摘要）
 
   📈 成長研究
   （成長研究的摘要＋auto_experiment 印出的那一行）
@@ -32,7 +37,7 @@
   最後一行：「完整報告在後台〈研究〉；成長清單裡寫稿和標「Claude 自己做」的會自己跑，其他的到〈研究〉按開始執行」
 
 段落標題照上面寫（含圖示），段落之間空一行；專業、自然的繁體中文，不用口語標籤，句尾不加句號。
-這些檔（完整報告、research/growth/summary.json、research/growth/auto.json、peers.json、growth-plan.json、labels.json、playbook-shorts.md、週報）一起 commit，先 git pull --rebase 再推 main（第 5 步的程式改動另外一個 commit，方便撤回）。不寄信、不發文、不回覆留言、不動任何 secret。
+這些檔（完整報告、research/growth/summary.json、research/growth/auto.json、peers.json、growth-plan.json、labels.json、playbook-shorts.md、routine/short-logic.md、research/logic-rules.json、週報）一起 commit，先 git pull --rebase 再推 main（第 5 步的程式改動另外一個 commit，方便撤回）。不寄信、不發文、不回覆留言、不動任何 secret。
 
 四、使用者回到這個對話時
 照各份檔案寫的做（「照第 N 條改」「照做」「合併」），改完再寫一則 notes/weekly/<日期>-<HHMM>.txt 說改了什麼，推上 main。

@@ -9,10 +9,12 @@
 ```
 research.yml（每週一台北 00:00；GitHub 排程常晚 3 小時，10:00 前一定好）
   → tool/fetch_shorts.js → data/research/shorts.json（YouTube Shorts 觀看次數、我們自己的短影音）
+  → tool/logic_check.js  → data/research/logic-check.json（只用同類影片重算出片邏輯；2026-12-05 起）
   → tool/weekly_data.js  → data/research/weekly.json（訂閱、來源、曝光、網站、評分、想追、社群留言）
   → 推回 main
 
 Claude「週一週報（早上五分鐘）」routine trig_01XiH2x42WJB5ZpZzi9HmiYd（每週一台北 10:00，routine/monday-report-prompt.txt）
+  0. 出片邏輯      routine/logic-check-prompt.txt → 照 logic-check.json 改 routine/short-logic.md（記在〈修改紀錄〉）、週報〈🎯 出片邏輯〉
   1. 學習紀錄      routine/learning-prompt.txt   → research/learning/日期.md（2026-11-28 起，見 learning.md）
   2. 讀者之聲      routine/readers-prompt.txt    → research/readers/日期.md
   3. 成長研究      routine/growth-prompt.txt     → research/growth/日期.md、summary.json、research/peers.json、research/growth-plan.json

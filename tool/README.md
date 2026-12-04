@@ -29,6 +29,7 @@
 | [youtube.js](youtube.js) | short_post.js；手動 `node tool/youtube.js setup <用戶端 ID> <密碼>` | YouTube Shorts：換權杖、讀頻道最近上傳（判斷貼過沒）、續傳式上傳；`setup` 一次性授權並把 `YOUTUBE_*` 寫進 repo secrets（[docs/youtube.md](../docs/youtube.md)） |
 | [telegram.js](telegram.js) | send_mail.js、[telegram.yml](../.github/workflows/telegram.yml) | 把一期貼到 Telegram 頻道並置頂（中文、英文各一個頻道）；同一天已經貼過就跳過。見 [docs/telegram.md](../docs/telegram.md) |
 | [health_notify.js](health_notify.js) | [health.yml](../.github/workflows/health.yml) | 值班助理的 Telegram 私訊（`notes/imitation/*.txt`＝每週模仿檢討的摘要，開頭「🎯 每週模仿檢討」，2026-12-02）：把 Claude 值班助理推上來的回報（`notes/assistant/*.txt`）私訊給使用者；`ACTION=chat-id` 找使用者的 chat id、`ACTION=test` 送測試私訊。見 [docs/admin.md](../docs/admin.md)〈值班助理〉 |
+| [logic_check.js](logic_check.js) | [research.yml](../.github/workflows/research.yml) | 每週重算出片邏輯（使用者 2026-12-05）：只用同類（`research/shorts-watchlist.json` 標 `peer`、90 秒內）。同類頻道的 Shorts 頁往前翻，YouTube 官方 API 查發片日、長度、觀看（沒有授權時改用播放器資料，被要求確認不是機器人就停），存 `data/research/shorts-archive.json`；用發片 7–35 天的影片重算 `research/logic-rules.json` 每一條的倍數（多變數迴歸＋bootstrap），和同類基準、我們自己的 FB 追蹤比，寫 `data/research/logic-check.json`（verdict、action、變熱的題材、警訊）。`--baseline-days 90` 重建基準、`--dry` 只印。見 [routine/short-logic.md](../routine/short-logic.md) 第七節 |
 | [fetch_shorts.js](fetch_shorts.js) | [research.yml](../.github/workflows/research.yml) | 短影音研究員的資料：抓 `research/shorts-watchlist.json` 每個 YouTube 頻道最新的 Shorts 和觀看次數，算出比該頻道中位數好 2.5 倍以上的，附上我們自己最近 14 天的短影音數字，寫進 `data/research/shorts.json`；`--check` 只印不寫。見 [docs/shorts.md](../docs/shorts.md)〈短影音研究員〉 |
 | [weekly_data.js](weekly_data.js) | [research.yml](../.github/workflows/research.yml) | 週一週報的資料：後台的訂閱、來源、曝光、網站造訪、評分、想追，加上 Threads／Facebook／Instagram 貼文底下的留言（只有文字，沒有讀者名字或帳號），寫進 `data/research/weekly.json`；`--print` 只印摘要。見 [docs/weekly.md](../docs/weekly.md) |
 | [learning.js](learning.js) | [reach.yml](../.github/workflows/reach.yml) | 學習紀錄：`snapshot` 把每則貼文這次的觀看數記成「發出後第幾小時」的快照（`data/learning/views.json`）；`table` 整理成發出後 24 小時、3 天的觀看＋短影音特徵與中位數比較（`data/learning/table.json`）。見 [docs/learning.md](../docs/learning.md) |
@@ -116,6 +117,7 @@
 |---|---|
 | [test_code_gs.js](test_code_gs.js) | `node tool/test_code_gs.js`：用假的試算表載入 `apps-script/Code.gs`，驗證 LINE 訂閱、綁定、取消、設定頁等流程，不碰真的資料（試算表現在 12 欄，含 `line_name`、`line_pic`） |
 | [test_health.mjs](test_health.mjs) | `node tool/test_health.mjs`：值班助理（`functions/health/tick.js`）的情境測試，假的 Apps Script、GitHub、Telegram、Claude，不連網路：全部正常不出聲、補寄→沒好交給 Claude→恢復、社群各平台重發、英文版沒推上、網站部署重來一次、短影音重跑、寄信還在跑不補寄、dry、每天的總結、讀不到資料、記憶不會一直長大 |
+| [test_logic_check.js](test_logic_check.js) | `node tool/test_logic_check.js`：每週重算出片邏輯的測試（存檔、同類篩選、迴歸找得回已知倍數、判斷與改規則的條件、同一週重跑、該改沒改的警告、被擋就停、翻頁解析），不連網路 |
 | [test_social_log.js](test_social_log.js) | `node tool/test_social_log.js`：社群紀錄連不上 Apps Script 時每次最多等設定的秒數、連續 2 次就跳過，用本機假伺服器 |
 | [test_learning.js](test_learning.js) | `node tool/test_learning.js`：學習紀錄的測試（內插、6 小時內不重複記、沒有發出時間的預設、對上短影音與標籤、中位數比較、60 天清掉），不連網路 |
 | [test_plan.js](test_plan.js) | `node tool/test_plan.js`：成長計畫的測試（寫稿用現有規則、一次只試一個、停止改回去、新增規則、結束改成採用或不採用、自動開始的條件與排序、寫錯的跳過、網站、你做、不做、我做完了、規則不存在、編號與狀態不對），用暫存的計畫和 playbook，不連網路 |

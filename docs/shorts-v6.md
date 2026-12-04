@@ -136,7 +136,7 @@ short.yml 照原本的流程跑 `tool/short_video.py`；看到 `"style": "v6"` �
 
 在使用者電腦上的 Claude 排程 `weekly-imitation-review`（每週一 14:30，使用者電腦時區 UTC+11＝台北 11:30，排在週一週報和當天短影音之後；app 沒開會在下次打開時補跑），用已登入的 Chrome 做雲端排程做不到的事：在 Facebook 上找、逐格看別人的 Reels。
 
-**學習對象不限一個帳號**（使用者 2026-12-02：「晶思不會是唯一一個可以學習的」）。符合三點的都學：1 Facebook Reels、2 差不多的內容（財經、科技、政策的新聞解說）、3 觀看、按讚、分享最多。標準、找法和每週找到的記在 [research/benchmarks/shorts-benchmarks.json](../research/benchmarks/shorts-benchmarks.json)。
+**學習對象不限一個帳號**（使用者 2026-12-02：「晶思不會是唯一一個可以學習的」）。符合四點的都學：1 Facebook Reels、2 差不多的內容（財經、科技、政策的新聞解說）、3 觀看、按讚、分享最多、4 同類才學（使用者 2026-12-05：長的 Reels 就算熱度很高也不算同類，以目前的資源也學不來）：90 秒內、靠畫面（圖卡、動畫、資料畫面）和配音講，不是真人主講、新聞台或談話節目片段（定義同 [routine/short-logic.md](../routine/short-logic.md)〈同類是什麼〉）。標準、找法和每週找到的記在 [research/benchmarks/shorts-benchmarks.json](../research/benchmarks/shorts-benchmarks.json)。
 
 每次：
 

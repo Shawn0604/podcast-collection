@@ -72,7 +72,8 @@ reach.yml 每天台北 23:30：各平台觀看數 → 試算表（後台「曝�
 | `data/learning/table.json` | 每則貼文的 `views_24h`、`views_72h`、短影音 `features`、`labels`、`watch`（2026-12-02：平均看幾秒、看完 %、IG 前 3 秒滑走；2026-12-04 起 FB 影片多 `ret` 留存曲線，每個點還剩幾 %，平均分在 `len_s` 上）；`fb`（2026-12-03：Facebook 看到的人 `reach`、看了影片後追蹤 `follows`、每千人追蹤 `per1k`，看到的人不到 100 不算）；`compare` 各特徵的觀看中位數、看完 % 中位數（`median_pct`）和每千人追蹤中位數（`median_per1k`）；`follow_rate` 最近 7、14 天 FB 短影音的每千人追蹤（合計除合計，key `7d|zh|all`、`main`、`clip`；**2026-12-03 起的主指標**）；`followers`（2026-12-04）：各平台追蹤人數 `{ latest, date, d1 比前一天, d7 比 7 天前, d28, series 最近 30 天 }`，`followers.facebook` 是成長清單的北極星；`coverage` 量到多少 |
 | `data/learning/labels.json` | 週一週報替每支短影音標的特徵，key＝`日期|zh`／`日期|en` |
 | [routine/playbook-shorts.md](../routine/playbook-shorts.md) | 學到的規則、狀態、證據、改動紀錄 |
-| [routine/short-logic.md](../routine/short-logic.md) | 核心出片邏輯（2026-12-04，同類成功影片統計）；self_review 的 gates、open 拿來對照自己的追蹤，14 天後修正 |
+| [routine/short-logic.md](../routine/short-logic.md) | 核心出片邏輯（2026-12-04，同類成功影片統計；2026-12-05 同類改成「90 秒內、畫面＋配音」並重驗）；self_review 的 gates、open 拿來對照自己的追蹤，14 天後修正 |
+| [research/logic-rules.json](../research/logic-rules.json)、`data/research/logic-check.json` | 每週一自動重算出片邏輯（[tool/logic_check.js](../tool/logic_check.js)）：每條規則怎麼量、同類基準；這週的結果與要改的。週報第一段照 [routine/logic-check-prompt.txt](../routine/logic-check-prompt.txt) 改規則，記在 short-logic.md〈修改紀錄〉 |
 | [routine/learning-prompt.txt](../routine/learning-prompt.txt) | 週一週報第四段的做法 |
 
 本機測試：`node tool/test_learning.js`。限制：Telegram 的觀看數是頻道網頁上的數字；發出時間沒有時當作台北 08:30。

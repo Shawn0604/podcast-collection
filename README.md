@@ -693,6 +693,7 @@ podcast-collection/
 | 25 | 短影音 v6（使用者 2026-12-02：「目前主板 ok，變成排程」）：第一支自動的 v6（12/02 早上，使用者同一天說「額度夠就每天發」）：routine 寫出 v6 稿並通過 check_short；short.yml 在 Linux 上做出影片（Gemini 聲音、地圖、字型都正常）、四個平台都貼出；後台中文短影音顯示成功 | 12/02 早上 11:30 前 | 後台〈今天〉、Actions → short、Facebook 粉專 |
 | 26 | 每週模仿檢討第一次排程執行（使用者 2026-12-02 要求，最高標準）：Facebook 搜尋 10 個以上關鍵字找到前 10 名（不只晶思）、逐格拆解 3 支、評分表與差距排行；`research/imitation/2026-12-07.json` 推上 main、後台〈研究〉卡片更新、Telegram 收到「🎯 每週模仿檢討」；樣片在 `imitate-2026-12-07` 分支、沒有動到 main 的程式 | 12/07（一）台北 11:30 後（使用者電腦要開著 Claude） | 後台〈研究〉、Telegram、handoff/模仿檢討_2026-12-07/ |
 | 27 | 一天兩支（使用者 2026-12-03「1+3 1+3」，一大早 3 點起、下午 3 點起兩段發）：第一支傍晚影片：15:00 那次寫出 `issues/日期/b/short.json`、short.yml 推上來時做出 `日期-b.mp4` 和三支精華、17 點起發到 Threads、FB、IG、YouTube（不發 TG），一小時後精華 4；隔天 3、4 點精華 5、6 發出（說明寫「昨天傍晚」）；早上那支的精華 1 在 9 點起、2 和 3 在 15、16 點。兩週後（12/17）看各時段觀看（table.json `hour`）和每支平均觀看有沒有變少 |
+| 29 | 出片邏輯每週重算（使用者 2026-12-05：「每週真的去執行，依據大家的喜好有所調整」；只看同類）：research.yml 週一跑出 `data/research/logic-check.json`（同類 200 支以上、每條有倍數和區間）；週報第一段〈🎯 出片邏輯〉照 todo 改 `routine/short-logic.md` 並記在〈修改紀錄〉，或寫「規則都不用改」加數字；隔天的稿子照新規則 | 12/07（一）台北 10:00 週報後 | Telegram 週報、`routine/short-logic.md`〈修改紀錄〉、Actions → research |
 | 28 | 留言回覆（使用者 2026-12-03 要求，新功能）：第一張真的卡片（建議回覆像編輯、沒有句號、不給投資建議）；第一次按「✅ 送出」，Facebook 那則留言底下出現粉專的回覆、後台紀錄有 fb-reply；第一次直接回覆卡片用自己的字送出；「🔄 換一個」換得出不同說法 | 部署後第一則新留言（15 分鐘內） | Telegram、Facebook 粉專、後台操作紀錄；health.yml `comments` 看會通知哪些 |
 
 已知但先不處理：`site/index.html`、`Code.gs` 檔案過大；區塊定義要三處同步（`site/menu.json`、`Code.gs` 的 `SECTIONS`、`routine/prompt.txt`）。增加曝光的後續項目見 [docs/growth.md](docs/growth.md)。

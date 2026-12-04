@@ -256,13 +256,14 @@ research.yml（每週一台北 00:00）
       每支算「是這個頻道中位數的幾倍」，≥ 2.5 倍＝這個頻道裡特別成功的（用倍數，大小頻道才比得起來）
       ＋我們自己最近 14 天的短影音數字（後台「曝光」）→ data/research/shorts.json
   → Claude「週一週報」routine 的第一段（每週一台北 10:00，routine/researcher-prompt.txt；見 docs/weekly.md）
-      挑 5 支值得借鑑的（只看財經、商業、科技、和錢有關的；中英文各至少 2 支），說可以借什麼；對照我們自己的；下週建議最多 3 條
+      挑 5 支值得借鑑的（只看財經、商業、科技、和錢有關的；至少 3 支來自同類頻道），說可以借什麼；對照我們自己的；下週建議最多 3 條
       → research/shorts/日期.md（完整）＋週報裡「🔎 短影片可以學什麼」一段 → health.yml 私訊到使用者的 Telegram
 ```
 
 - 研究員只提建議，不改稿子規則。使用者回到那次的對話說「照第 N 條改」，它才改本文件與 routine/prompt.txt 的短影音章節
 - 看得到：YouTube Shorts 的標題與觀看次數。看不到：影片內容、上傳日期、Instagram／TikTok／Facebook（要登入）。所以「為什麼做得好」是從標題與題材推測
-- 觀察名單 2026-11-27 有中文 8 個（含晶思 Chip Think）、英文 12 個，都實測抓得到。要加減頻道改 `research/shorts-watchlist.json`；研究員會在週報最後建議
+- 觀察名單 2026-11-27 有中文 8 個（含晶思 Chip Think）、英文 12 個，都實測抓得到；2026-12-04 加 16 個台灣財經頻道、12-05 加 2 個同類。要加減頻道改 `research/shorts-watchlist.json`；研究員會在週報最後建議
+- 同類（使用者 2026-12-05：長的 Reels 就算熱度很高也不算同類、我們也學不來）：watchlist 標 `peer: true` 的頻道（中文、台灣財經、畫面＋配音，不是真人主講或新聞台）、90 秒內的影片。出片邏輯的每週重算只用同類（[tool/logic_check.js](../tool/logic_check.js)、[routine/short-logic.md](../routine/short-logic.md) 第七節）
 - routine：`trig_01XiH2x42WJB5ZpZzi9HmiYd`（claude.ai/code/routines「週一週報（早上五分鐘）」；2026-11-27 第一份是單獨的研究員週報，之後併進週一週報，見 [weekly.md](weekly.md)）
 
 ## 手動

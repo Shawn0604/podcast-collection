@@ -2,6 +2,7 @@
 # 每週一台北 00:00（GitHub 排程常晚 3 小時，研究員 routine 在台北 10:00 才讀，來得及）、或手動執行：
 # tool/fetch_shorts.js 抓 research/shorts-watchlist.json 每個 YouTube 頻道最新的 Shorts 和觀看次數，挑出比該頻道平常好很多的，
 # 附上我們自己最近 14 天的短影音數字，寫進 data/research/shorts.json；
+# tool/logic_check.js 用同類頻道（watchlist 標 peer）的影片重算出片邏輯（routine/short-logic.md），寫 data/research/logic-check.json，週報第一段照它改規則（使用者 2026-12-05）；
 # tool/weekly_data.js 把後台的訂閱、曝光、評分、想追和社群留言（只有文字，沒有帳號）整理成 data/research/weekly.json。推回 main。不寄信、不發文、不部署。
 # Claude 的「週一週報」routine 讀它們寫週報（routine/monday-report-prompt.txt），推到 notes/weekly/ → health.yml 私訊使用者。
 # 需要 repo secrets：SEND_API_KEY；讀留言另外用 THREADS_TOKEN／THREADS_KEY／FB_PAGE_TOKEN／YOUTUBE_*（和 reach.yml 一樣，沒有或權限不夠就記在 comment_errors）
@@ -11,6 +12,11 @@ on:
   schedule:
     - cron: '0 16 * * 0'   # 週一台北 00:00
   workflow_dispatch:
+    inputs:
+      baseline_days:
+        description: '重建同類基準：用發片 7–N 天的同類影片（例 90）；空白＝照常'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -23,7 +29,7 @@ concurrency:
 jobs:
   shorts:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,6 +39,15 @@ jobs:
         env:
           SEND_API_KEY: ${{ secrets.SEND_API_KEY }}
         run: node tool/fetch_shorts.js
+      - name: 重算出片邏輯（只看同類）
+        id: logic
+        continue-on-error: true   # 失敗時 Shorts 的數字照樣推回；週報會看到 logic-check.json 的日期是舊的
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}      # 官方 API 查同類影片的發片日、長度、觀看（tool/youtube.js videos）
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          BASELINE_DAYS: ${{ inputs.baseline_days }}
+        run: node tool/logic_check.js ${BASELINE_DAYS:+--baseline-days $BASELINE_DAYS}
       - name: 整理訂閱、曝光、讀者意見
         id: weekly
         continue-on-error: true   # Apps Script 卡住時，YouTube 的數字照樣推回；週報會看到 weekly.json 的日期是舊的
@@ -49,7 +64,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add data/research/shorts.json data/research/weekly.json
+          git add data/research/shorts.json data/research/weekly.json data/research/logic-check.json data/research/shorts-archive.json research/logic-rules.json
           if git diff --cached --quiet; then echo "沒有變化"; exit 0; fi
           git commit -m "research shorts $(TZ=Asia/Taipei date +%F)"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
@@ -58,6 +73,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run site.yml --ref main -R "$GITHUB_REPOSITORY"
+      - name: 重算出片邏輯失敗就標成失敗
+        if: steps.logic.outcome == 'failure'
+        run: echo "::error::logic_check.js 失敗，data/research/logic-check.json 沒有更新"; exit 1
       - name: 整理後台數字失敗就標成失敗（YouTube 的數字已經推回）
         if: steps.weekly.outcome == 'failure'
         run: echo "::error::weekly_data.js 失敗，data/research/weekly.json 沒有更新"; exit 1

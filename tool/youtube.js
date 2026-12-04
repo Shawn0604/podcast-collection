@@ -69,6 +69,13 @@ async function stats(tok, ids) {
     len: isoSec((v.contentDetails || {}).duration) }]));
 }
 
+// 任何公開影片的發片時間、長度、觀看（tool/logic_check.js 重算出片邏輯用；一次最多 50 支，每次 1 單位）。下架、私人的不會回來
+async function videos(tok, ids) {
+  if (!ids.length) return {};
+  const j = await get(tok, '/videos', { part: 'snippet,statistics,contentDetails', id: ids.slice(0, 50).join(','), maxResults: '50' });
+  return Object.fromEntries((j.items || []).map(v => [v.id, { published: v.snippet.publishedAt, len: isoSec((v.contentDetails || {}).duration), views: Number((v.statistics || {}).viewCount || 0), title: v.snippet.title }]));
+}
+
 // 每支影片的平均觀看秒數、平均看了幾 %（YouTube Analytics；資料晚 1–2 天才有）。權杖沒有 yt-analytics.readonly 會 403
 async function watch(tok, ids, startDate, endDate) {
   if (!ids.length) return {};
@@ -155,7 +162,7 @@ async function setup(id, secret) {
   console.log('完成。到 Actions → short → Run workflow 選 check，確認 YouTube 那一項通過');
 }
 
-module.exports = { loadAuth, accessToken, channel, recentDescriptions, recentUploads, stats, watch, comments, upload, isoSec, SCOPES };
+module.exports = { loadAuth, accessToken, channel, recentDescriptions, recentUploads, stats, videos, watch, comments, upload, isoSec, SCOPES };
 
 if (require.main === module) {
   const [cmd, a, b] = process.argv.slice(2);
