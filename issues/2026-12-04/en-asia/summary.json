@@ -1,0 +1,31 @@
+{
+ "date": "2026-12-04",
+ "subject": "📬 Dec 4 | Huang admits chips are being smuggled into China",
+ "headline": "Jensen Huang admitted Nvidia chips are being smuggled into China",
+ "takeaways": [
+  "US layoff claims hit their lowest since 1969. A Fed hike next week now looks near certain.",
+  "Jensen Huang admitted Nvidia chips are being smuggled into China. Tighter export rules could hit TSMC too.",
+  "The NSA told agencies to switch encryption faster after AI findings. Bitcoin fell about 10%."
+ ],
+ "takeaway_events": [
+  "US jobless claims",
+  "Huang in Congress",
+  "NSA encryption warning"
+ ],
+ "items": 6,
+ "dropped": [
+  {
+   "title": "Taiwan up 1.9% on Dec 3",
+   "why": "Only a price move; covered alongside Korea"
+  },
+  {
+   "title": "Australia Q3 GDP",
+   "why": "Covered yesterday"
+  },
+  {
+   "title": "BOJ December hike signals",
+   "why": "Covered Dec 2, no new development"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used markets_table.js --en fallback."
+}
