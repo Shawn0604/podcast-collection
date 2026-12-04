@@ -362,8 +362,8 @@ async function main() {
   else console.log('site：沒有 CF_ANALYTICS_TOKEN，跳過');
 
   stamp(rows);
-  // 學習紀錄（tool/learning.js snapshot）要每則貼文這次的觀看數和發出時間：reach.yml 設 REACH_OUT，另外存一份
-  if (process.env.REACH_OUT) require('fs').writeFileSync(process.env.REACH_OUT, JSON.stringify({ fetched_at: new Date().toISOString(), rows: rows.filter(r => r.kind === 'post') }));
+  // 學習紀錄（tool/learning.js snapshot）要每則貼文這次的觀看數和發出時間，還有各平台追蹤人數（audience，FB 追蹤人數是北極星；2026-12-05 修：之前只留 post，追蹤人數停在 11/30）：reach.yml 設 REACH_OUT，另外存一份
+  if (process.env.REACH_OUT) require('fs').writeFileSync(process.env.REACH_OUT, JSON.stringify({ fetched_at: new Date().toISOString(), rows: rows.filter(r => r.kind === 'post' || r.kind === 'audience') }));
   if (dry) { console.log(JSON.stringify(rows, null, 1)); return; }
   if (!process.env.SEND_API_KEY) throw new Error('沒有 SEND_API_KEY，寫不進試算表（只看資料用 --dry）');
   const res = await fetch(APP_URL, {
