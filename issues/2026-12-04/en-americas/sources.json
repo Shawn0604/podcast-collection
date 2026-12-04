@@ -1,0 +1,85 @@
+{
+ "date": "2026-12-04",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Fox Business",
+   "title": "Jobless claims hit 181,000, a low since 1969, ahead of November jobs report",
+   "url": "https://www.foxbusiness.com/economy/jobless-claims-plunge-lowest-level-since-1969",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "US jobless claims",
+   "published": "2026-12-03",
+   "tier": "原始報導",
+   "confirm": "https://startupfortune.com/us-jobless-claims-fall-to-181000-a-57-year-low-a-week-before-the-feds-december-9-meeting/",
+   "why": "Tight US jobs make a Fed hike likely, keeping loan rates high"
+  },
+  {
+   "section": "macro",
+   "type": "Article",
+   "source": "Axios",
+   "title": "November jobs report preview",
+   "url": "https://www.axios.com/2026/11/30/november-jobs-economic-data-preview",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "US November jobs report",
+   "published": "2026-11-30",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "Tells readers what number to watch at 8:30 AM ET today"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Al Jazeera",
+   "title": "Nvidia CEO Jensen Huang testifies before US Senate: Key takeaways",
+   "url": "https://www.aljazeera.com/news/2026/12/3/nvidia-ceo-jensen-huang-testifies-before-us-senate-key-takeaways",
+   "length": "5-min read",
+   "verified": "webfetch",
+   "event": "Huang in Congress",
+   "published": "2026-12-03",
+   "tier": "原始報導",
+   "confirm": "https://www.inc.com/melissa-angell/jensen-huang-admits-nvidia-chips-were-smuggled-into-china-at-senate-hearing/91446586",
+   "why": "Export rules could tighten for Nvidia, a big holding in US funds"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "CoinDesk",
+   "title": "U.S. says AI discoveries affect cryptography in use. Is bitcoin's math at risk?",
+   "url": "https://www.coindesk.com/tech/2026/12/03/u-s-says-ai-discoveries-affect-cryptography-in-use-is-bitcoin-s-math-at-risk",
+   "length": "6-min read",
+   "verified": "webfetch",
+   "event": "NSA encryption warning",
+   "published": "2026-12-03",
+   "tier": "原始報導",
+   "confirm": "https://krmg.com/2026/12/03/how-major-us-stock-indexes-fared-thursday-12-3-2026/",
+   "why": "AI is starting to touch security basics, and crypto reacted first"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US November jobs report",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Fed",
+   "title": "FOMC Dec 8-9",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US November CPI",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+   "verified": "webfetch"
+  }
+ ]
+}

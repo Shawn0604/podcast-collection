@@ -1,0 +1,31 @@
+{
+ "date": "2026-12-04",
+ "subject": "📬 Dec 4 | Jobs day, with layoffs at a 57-year low",
+ "headline": "US layoff claims hit their lowest since 1969 ahead of today's November jobs report",
+ "takeaways": [
+  "The November jobs report lands at 8:30 AM ET. A strong number would make next week's Fed hike even likelier.",
+  "Layoff claims fell to their lowest since 1969. Few firms are cutting jobs, so loan rates may stay high.",
+  "Jensen Huang admitted Nvidia chips are being smuggled into China. Tighter export rules could follow."
+ ],
+ "takeaway_events": [
+  "US November jobs report",
+  "US jobless claims",
+  "Huang in Congress"
+ ],
+ "items": 4,
+ "dropped": [
+  {
+   "title": "US stocks ended Thursday nearly flat",
+   "why": "Just a market move; S&P 500 up 0.1%"
+  },
+  {
+   "title": "Kroger, Dollar General, Ulta earnings",
+   "why": "Couldn't open a results page dated this week"
+  },
+  {
+   "title": "20VC on OpenAI's fundraise",
+   "why": "Show notes only; not tied to a verified news event today"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used DATA_OFFLINE markets_table.js --en. Claims, Huang and NSA items reused from today's Asia/Europe editions (same verified links, rewritten for US readers). Jobs-report preview from Axios (URL dated 2026-11-30). AP (via KRMG) confirms Nvidia zigzagged during the hearing and bitcoin fell. No new English podcast tied to today's news that wasn't already covered."
+}
