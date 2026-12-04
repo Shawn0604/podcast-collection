@@ -43,6 +43,8 @@ jobs:
         run: node tool/test_health.mjs
       - name: 學習紀錄測試
         run: node tool/test_learning.js
+      - name: 社群紀錄測試（連不上 Apps Script 不乾等）
+        run: node tool/test_social_log.js
       - name: bot 選單測試
         run: node tool/test_bot_views.mjs
       - name: 一鍵同意測試

@@ -45,6 +45,8 @@ function snapshot(file, now) {
     p.snaps.push({ h, v: Number(r.value) || 0 });
     // 留存（2026-12-02）：只留最新一次（看幾秒、看完幾 %、前 3 秒滑走），後幾天會越來越準
     if (r.extra && r.extra.avg_s != null) p.watch = { avg_s: r.extra.avg_s, len_s: r.extra.len_s, pct: r.extra.pct, skip3: r.extra.skip3, h };
+    // FB 留存曲線（2026-12-04：每天檢討兩支影片要看觀眾在第幾秒走掉）：每個點還剩幾 %，平均分在影片長度上
+    if (r.extra && Array.isArray(r.extra.ret) && p.watch) p.watch.ret = r.extra.ret;
     // Facebook 看到的人（不重複）、看了影片後追蹤粉專的人（2026-12-03，v8.24）：只留最新一次
     if (r.extra && r.extra.reach != null) p.fb = { reach: Number(r.extra.reach) || 0, follows: r.extra.follows != null ? Number(r.extra.follows) || 0 : null, h };
     if (r.extra && r.extra.clip) p.clip = r.extra.clip;  // 中文短版（reach.js 從刊頭「早上五分鐘・精華 n」認出來）
