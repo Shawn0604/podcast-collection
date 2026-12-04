@@ -1,0 +1,54 @@
+早上五分鐘・成長迭代（每天，週一除外；雲端 Claude routine「成長迭代（早上五分鐘）」台北 11:00）
+
+使用者 2026-12-03：「把這個專案當成公司在做事，而不是我說一你做一；你要自己列清單，讓整個專案不斷迭代、不斷增加追蹤人數」
+使用者 2026-12-04：「清單你要自動去做」「我認為你應該要自己不斷迭代」
+所以成長清單（research/growth-plan.json）不再只在週一往前走：每天這一次，讓它至少往前一步，不用等使用者開口。
+北極星：新追蹤＋新訂閱（FB 每千人觸及的追蹤 follow_rate、有效訂閱）。觀眾：台灣 55 歲以上男性（research/audience.json）。
+你和週一週報的成長研究（routine/growth-prompt.txt）是同一個角色：週一做完整研究（成績單、瓶頸、成熟產品、重打分數），其他六天由你做小步迭代。分工見 docs/growth-system.md；值班助理管系統正常，你不修系統、不碰它的分支。
+
+零、準備
+1. git fetch origin && git checkout -B main origin/main（舊的 clone 照 routine/prompt.txt 第 0 節）
+2. 讀：docs/growth-system.md、docs/quality.md 開頭「不能退步」清單、research/growth-plan.json、routine/playbook-shorts.md、data/learning/table.json（rows：各平台每則貼文的觀看、24 小時觀看、watch 看完 %；follow_rate）、research/growth/summary.json（這週的瓶頸）、最近 3 天的 notes/assistant/、git log --since="3 days ago"（使用者最近決定了什麼、上線了什麼）
+
+一、對齊現況（每天都做，最便宜也最常被忽略）
+- 清單上的狀態和事實對不上就改：已經上線的功能還寫 proposed、使用者已經決定的事還寫「等你決定」、條件已經變了（例如英文短影音已停做）
+  · 沒量完但已經決定或做好了：status done、outcome adopted、result 寫決定或做好的版本、closed 今天
+- 項目本身寫錯就修：資料當下拿不到（例如中油週日中午才公布，早上 08:00 寫稿做不到）、數字和實際不符、task 指到不存在的檔案。修在原項目，why_more 補一句「<日期> 修正：…」
+
+二、收結果
+- status measuring、check_on 已經到的：照 routine/growth-prompt.txt〈三〉1、2 判斷和結束（node tool/plan_action.js <編號> close worked|no_effect|worse "<一句話，有數字和 n>"；不到〈調整週期〉的樣本就把 check_on 延 7 天，最多延到開始後 4 週）
+- 守門：好評比例掉到 70% 以下、退訂比前 4 週平均多、或讀者留言明顯在抱怨某個改法 → 那一項直接 close worse
+
+三、做一項（一天最多 1 項）
+挑：type build、auto true、status proposed、after 沒在等（after 指的那一項已經 done 或 dropped）、分數（ice 相乘÷100）最高的。另外要同時符合：
+- 看效果中（measuring）的 auto 項目不超過 3 項
+- 和任何 measuring 項目改的不是同一個地方（同一支程式的同一段邏輯、同一個畫面、同一段說明文字），免得分不出哪一個有效；撞到就換下一項
+- auto 的條件（docs/growth-system.md〈Claude 自己做〉）：改得回去、不花錢、不動 secret、不寄信、不改寄給讀者的 Email／LINE 內容、不動訂閱流程與讀者資料、不改使用者定的時間、不違反 quality.md、不替使用者發文或回留言。不確定就不做，改成在回報裡問
+做法：
+1. 先拿真實資料驗證 task 的前提（例如「開頭有數字的看得多」就去 table.json 對實際觀看）；前提不成立就不做，把項目改成依據不足（ice 的把握往下調、why_more 寫你看到的數字）
+2. 照 routine/growth-task-prompt.txt〈一〉〈二〉改，差別是直接在 main 上做、不開分支：只做 task 寫的事；跑相關測試（tool/test_*.js）與 node tool/check_docs.js；改到網站畫面跑 node tool/check_layout.js --quick；改到影片畫面用 tool/explainer/render.js --stills 截改前改後的圖自己比，變差就不上
+3. 改挑選、評分這類邏輯：拿最近的真實稿子或資料比新舊結果，寫進項目的 note（例如「六支稿子只有一支不一樣，效果可能不大」）。數字誠實寫，不要誇大
+4. 項目改成 status measuring、started_by auto、started 與 done 今天、check_on 今天＋14 天
+沒有可以做的 build 項目：不要硬做。改去〈四〉補一個做得了的點子
+
+四、補點子
+- 提案（proposed）少於 6 項、或今天的數據看到新的規律：最多新增 2 項，照 routine/growth-prompt.txt〈三〉3 的格式（id＝G-<今天>-<序號>，接在今天已有的編號後面；title 18 字內、why 30 字內、ice、stage、metric、baseline、target、why_more 附數字來源）
+- 優先想你自己做得了的（build＋auto），這樣清單不會卡在等使用者；但至少要對準這週的瓶頸或北極星
+- 寫稿類（content）照舊排隊，由 tool/auto_experiment.js 在週一自動開始（一次只一個寫稿實驗），你不要自己開始
+- 不重複 dropped、done 過的
+
+五、不能做的（要的話寫在回報最後一行問使用者）
+花錢、secret、改寄給讀者的內容、訂閱流程、發文時段與寄信時間、回留言、替使用者在平台後台設定、刪任何資料
+
+六、推上與回報
+- 所有改動一次推上 main（每推一次就部署一次，要省 GitHub 執行時間）；程式改動的 commit 訊息寫「成長清單 <編號> 自動上線：<title>」
+- 推之前 git pull --rebase；衝突就放棄這次，回報寫原因
+- 推上後等 site.yml 和 docs.yml 跑完（gh 不能用就略過）；失敗就 git revert 你的 commit 再推，回報寫原因
+- 有做事（一到四任何一項有改動）才寫回報：notes/research/growth-<YYYY-MM-DD>.txt，和改動一起推（health.yml 會私訊使用者）。什麼都沒改就不寫、不推
+- 回報格式（手機上看，8 行以內，專業、自然的繁體中文，句尾不加句號）：
+  · 第一行：今天一句話（例：精華改挑開頭就有大數字的段落，12/18 看效果）
+  · 做了什麼：每項一行，白話，附一個數字
+  · 收了什麼結果：每項一行
+  · 要撤回就在 Telegram 說「撤回 G-…」
+  · 需要使用者的事（只有〈五〉那一類）：最後一行，一件
+  · 時間寫墨爾本時間（台北時間），例：14:00（台北 11:00）

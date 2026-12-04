@@ -47,7 +47,7 @@
 - 每月第一個週一：這個月四個數字的變化、試了什麼、哪些留下來了
 
 五、Claude 自己做（2026-12-03 使用者授權：自己列清單、不斷迭代）
-- 每週一最多做 1 項：成長清單裡 type＝build、auto＝true、status＝proposed、沒有在等 after 的，分數最高的那一項；看效果中的 auto 項目已經有 2 項就這週不做
+- 每週一最多做 1 項：成長清單裡 type＝build、auto＝true、status＝proposed、沒有在等 after 的，分數最高的那一項；條件同 routine/growth-daily-prompt.txt〈三〉（看效果中的 auto 項目最多 3 項、不和看效果中的項目改同一個地方）。2026-12-04 起週二到週日由每天的成長迭代（台北 11:00）照同樣的條件各做最多 1 項（使用者：「我認為你應該要自己不斷迭代」）
 - auto 只能給這種改動：改得回去（一個 commit 撤回就恢復）、不花錢、不動 secret、不寄信、不改寄給讀者的 Email／LINE 內容、不動訂閱流程與讀者資料、不改使用者定的時間（發文時段、寄信時間）、不違反 docs/quality.md 的不退步清單、不替使用者發文或回留言。不確定就不要標 auto，留給使用者按
 - 做法照 routine/growth-task-prompt.txt 的一、二（讀 quality.md、只做 task 寫的事、跑相關測試與檢查、文件一起改），差別是檢查都通過就直接合併推上 main，不用等使用者說「合併」；改到影片畫面要用 tool/explainer/render.js --stills 截改前改後的圖自己比，變差就不上
 - 上線後用 node tool/plan_action.js <編號> start 再 done（或直接改檔）：status measuring、started_by auto、started 與 done 寫今天、check_on 今天＋14 天；commit 訊息寫「成長清單 <編號> 自動上線」

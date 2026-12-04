@@ -21,7 +21,7 @@
 - **分數**：每一項 `ice`＝[追蹤影響, 把握, 容易]，各 1–10，分數＝相乘÷100（0–10）。每週用新數字重打；連續 4 週低於 1.5 的提案拿掉
 - **補點子**：清單裡的提案保持 6 項以上，一週最多新增 3 項，至少 2 項處理這週的瓶頸
 - **after**：會改到同一個地方的（例如兩個都改主影片）等前一項結束才開始，免得分不出哪一個有效
-- **誰開始**：寫稿類照分數自動排隊（[tool/auto_experiment.js](../tool/auto_experiment.js)）；網站／程式類標了 `auto` 的，週一的 Claude 一週做一項、檢查都過就直接上線（見下面〈Claude 自己做〉）；其他網站類和你做類等你按
+- **誰開始**：寫稿類照分數自動排隊（[tool/auto_experiment.js](../tool/auto_experiment.js)）；網站／程式類標了 `auto` 的，Claude 每天最多做一項（週一週報和週二到週日的成長迭代）、檢查都過就直接上線（見下面〈Claude 自己做〉）；其他網站類和你做類等你按
 - 後台〈研究〉的「成長清單」照分數列出全部（[admin.md](admin.md)）
 
 第一版清單（12/3）：影片與說明文字加追蹤提示（已上線，12/17 看效果）、週日固定做「下週油價」、主影片縮短到 40 秒內（等開頭實驗 12/16 結束）、短版挑「第一格就有大數字」的段落、集數編號、表現最好的短版 7 天後重發、粉專簡介（你做）、留言自動回覆與晚上時段（要你決定）。依據：FB 數據（追蹤幾乎都來自 10–14 秒、看完率高的短版；主影片看完 7–21%；英文 0 追蹤）與 Meta 2026-03 原創內容說明、短影音轉追蹤的做法（來源寫在各項的 `why_more`）
@@ -30,7 +30,18 @@
 
 標 `auto: true` 的只能是：改得回去（撤回一個 commit 就恢復）、不花錢、不動 secret、不寄信、不改寄給讀者的 Email／LINE 內容、不動訂閱流程與讀者資料、不改你定的時間、不違反 [quality.md](quality.md) 不退步清單、不替你發文或回留言。不確定就不標，留給你按。
 
-週一的 Claude 照 [routine/growth-prompt.txt](../routine/growth-prompt.txt)〈五〉：一週最多做 1 項（看效果中的 auto 項目已經 2 項就不做）、照 growth-task-prompt 的做法改、跑測試與檢查（影片畫面要截改前改後的圖比），都過才合併上線，程式改動單獨一個 commit。週報寫做了什麼；要撤回就在 Telegram 說「撤回 G-…」，Claude 會 revert 那個 commit、計畫改 dropped，以後同一類不再標 auto。
+Claude 每天最多做 1 項：週一在週報裡照 [routine/growth-prompt.txt](../routine/growth-prompt.txt)〈五〉，週二到週日由成長迭代照 [routine/growth-daily-prompt.txt](../routine/growth-daily-prompt.txt)〈三〉。看效果中的 auto 項目最多 3 項，不和看效果中的項目改同一個地方（分得出哪一個有效）；先拿真實資料驗證前提，前提不成立就不做、改調低把握；照 growth-task-prompt 的做法改、跑測試與檢查（影片畫面要截改前改後的圖比），都過才合併上線，程式改動單獨一個 commit。週報或成長迭代的私訊寫做了什麼；要撤回就在 Telegram 說「撤回 G-…」，值班助理的對話模式會 revert 那個 commit、計畫改 dropped，以後同一類不再標 auto。
+
+### 每天的成長迭代（2026-12-04）
+
+使用者 2026-12-04：「清單你要自動去做」「我認為你應該要自己不斷迭代」。所以清單不再只在週一往前走：routine「成長迭代（早上五分鐘）」`trig_01KdNTMFcoWWhDDPKqdkfiYP` 週二到週日台北 11:00（墨爾本 14:00）照 [routine/growth-daily-prompt.txt](../routine/growth-daily-prompt.txt) 做小步迭代：
+
+1. **對齊現況**：狀態和事實對不上的改掉（已上線還寫提案、已決定還寫等你決定 → `done`＋`outcome adopted`）；項目寫錯的修（例如資料當下拿不到）
+2. **收結果**：過了 `check_on` 的照〈調整週期〉結束或延長
+3. **做一項**：上面〈Claude 自己做〉的條件
+4. **補點子**：提案少於 6 項或看到新規律，最多加 2 項，優先 Claude 做得了的
+
+有改動才私訊（`notes/research/growth-日期.txt` → health.yml，標題「🔁 成長迭代」），一次推上 main（省 GitHub 執行時間）。排在台北 11:00：早上寄信的 routine 已經跑完，也離 15:00 那次夠遠，用量上限只會卡到自己。寫稿實驗還是一次一個、週一自動開始；完整研究（成績單、瓶頸、成熟產品、重打分數）還是週一做。
 
 ## 誰負責哪一個問題
 
@@ -40,7 +51,7 @@
 |---|---|---|---|---|
 | 系統正常嗎（寄信、社群、短影音、部署） | **值班助理** | 每小時 | 只修壞掉的（補寄、重發、重跑、重新部署）；程式修法先放分支 | Telegram 私訊、後台〈助理〉、〈今天〉 |
 | 短影音、貼文的寫法有沒有效（證據） | **學習紀錄** | 每天量、每週一整理 | `routine/playbook-shorts.md` 的證據欄；值得試的寫法交給成長研究 | 後台〈助理〉、Telegram 🧪 |
-| 怎麼讓更多人看到、追蹤、訂閱、留下來 | **成長研究** | 每週一 | `research/growth-plan.json`（計畫與結果）、`research/peers.json`（成熟產品）；規則狀態只經過 `tool/plan_action.js` 改 | 後台〈研究〉、Telegram 🔎 |
+| 怎麼讓更多人看到、追蹤、訂閱、留下來 | **成長研究** | 每週一完整研究；週二到週日成長迭代 | `research/growth-plan.json`（計畫與結果）、`research/peers.json`（成熟產品）；規則狀態只經過 `tool/plan_action.js` 改 | 後台〈研究〉、Telegram 🔎 |
 | 這週發生什麼 | **週一週報** | 每週一 | 不動任何東西，只把上面幾份合成一則訊息 | Telegram 私訊、後台〈助理〉 |
 
 原本的「短影音研究員」「成長分析師」併進成長研究（[routine/growth-prompt.txt](../routine/growth-prompt.txt)；看同類型短片那一步還是照 [routine/researcher-prompt.txt](../routine/researcher-prompt.txt) 做）。值班助理不提成長建議，成長研究不修系統；兩邊碰到同一個檔案時，值班助理只修壞掉的，不改計畫內容。

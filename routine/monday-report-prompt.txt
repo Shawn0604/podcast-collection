@@ -12,7 +12,7 @@
 2. 讀者之聲：routine/readers-prompt.txt → research/readers/<日期>.md ＋ 摘要
 3. 成長研究：routine/growth-prompt.txt（會用到上面兩份；短影音標竿照 routine/researcher-prompt.txt）→ research/growth/<日期>.md、research/growth/summary.json、research/peers.json、research/growth-plan.json ＋ 摘要
 4. 寫稿實驗自動開始：node tool/auto_experiment.js（一次只試一個、量得夠準才開始；照成長清單分數挑，寫了 after 的等前一項結束；結果也會寫進 research/growth/auto.json，後台〈研究〉顯示）；印出的那一行放進週報的 📈 段最後
-5. Claude 自己做：照 routine/growth-prompt.txt〈五〉，做成長清單裡分數最高的 auto 網站／程式項目（一週最多 1 項，檢查都過才上線）；做了什麼、怎麼撤回寫進 📈 段
+5. Claude 自己做：照 routine/growth-prompt.txt〈五〉，做成長清單裡分數最高的 auto 網站／程式項目（週一這次最多 1 項，條件同 routine/growth-daily-prompt.txt〈三〉；其他天由每天的成長迭代做；檢查都過才上線）；做了什麼、怎麼撤回寫進 📈 段
 其中一份的資料讀不到或出錯：那一段寫一行原因，其他照做，不要整份放棄
 
 三、合成週報：notes/weekly/<YYYY-MM-DD>.txt（台北日期）
