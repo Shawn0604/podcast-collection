@@ -1,5 +1,5 @@
 {
-  "_說明": "短影音研究員要看的 YouTube 頻道（tool/fetch_shorts.js 每週抓各頻道最新的 Shorts 和觀看次數）。新增：加一行 handle（@帳號，或 channel/UC… 頻道代號）、語言、類型；抓不到的會列在 data/research/shorts.json 的 failed。2026-11-27 全部實測抓得到（@cwgroup 不是天下雜誌，是土耳其的頻道，研究員第一份週報發現後拿掉）。見 docs/shorts.md〈短影音研究員〉",
+  "_說明": "短影音研究員要看的 YouTube 頻道（tool/fetch_shorts.js 每週抓各頻道最新的 Shorts 和觀看次數）。新增：加一行 handle（@帳號，或 channel/UC… 頻道代號）、語言、類型；抓不到的會列在 data/research/shorts.json 的 failed。2026-11-27 全部實測抓得到（@cwgroup 不是天下雜誌，是土耳其的頻道，研究員第一份週報發現後拿掉）。見 docs/shorts.md〈短影音研究員〉。2026-12-04 加入出片邏輯研究找到的台灣財經頻道（research/benchmarks/2026-12-04-出片邏輯研究.md）",
   "channels": [
     { "handle": "@chipthink", "name": "晶思 Chip Think", "lang": "zh", "kind": "財經短影音（使用者 2026-11-27 在學的對象）" },
     { "handle": "@yutinghaofinance", "name": "游庭皓的財經皓角", "lang": "zh", "kind": "財經評論" },
@@ -20,6 +20,22 @@
     { "handle": "@YahooFinance", "name": "Yahoo Finance", "lang": "en", "kind": "financial news" },
     { "handle": "@CNBCMakeIt", "name": "CNBC Make It", "lang": "en", "kind": "personal finance" },
     { "handle": "@BusinessInsider", "name": "Business Insider", "lang": "en", "kind": "business news" },
-    { "handle": "@humphrey", "name": "Humphrey Yang", "lang": "en", "kind": "personal finance creator" }
+    { "handle": "@humphrey", "name": "Humphrey Yang", "lang": "en", "kind": "personal finance creator" },
+    { "handle": "@wealth1974", "name": "財訊", "lang": "zh", "kind": "財經媒體（2026-12-04 出片邏輯研究加入）" },
+    { "handle": "@businesstodaytw", "name": "今周刊", "lang": "zh", "kind": "財經媒體（2026-12-04 出片邏輯研究加入）" },
+    { "handle": "@cwvideo", "name": "天下雜誌 video", "lang": "zh", "kind": "財經媒體（2026-12-04 出片邏輯研究加入）" },
+    { "handle": "@CMoneySchool", "name": "CMoney理財寶", "lang": "zh", "kind": "理財（2026-12-04 出片邏輯研究加入）" },
+    { "handle": "@ansforce", "name": "曲博科技教室", "lang": "zh", "kind": "科技財經（2026-12-04 出片邏輯研究加入）" },
+    { "handle": "@upright-tw", "name": "又上財經學院", "lang": "zh", "kind": "理財（2026-12-04 出片邏輯研究加入）" },
+    { "handle": "@ustvmoney100", "name": "錢線百分百", "lang": "zh", "kind": "財經節目（2026-12-04 出片邏輯研究加入）" },
+    { "handle": "@goodfinance", "name": "美好證券", "lang": "zh", "kind": "理財（2026-12-04 出片邏輯研究加入）" },
+    { "handle": "@CTSFeatured", "name": "鈔錢部署", "lang": "zh", "kind": "財經節目（2026-12-04 出片邏輯研究加入）" },
+    { "handle": "@SiliconPlaybook", "name": "矽谷牌局", "lang": "zh", "kind": "科技財經（2026-12-04 出片邏輯研究加入）" },
+    { "handle": "@AI%E6%99%82%E4%BB%A3%E8%AA%AA%E6%98%8E%E6%9B%B8", "name": "AI時代說明書", "lang": "zh", "kind": "科技財經（2026-12-04 出片邏輯研究加入）" },
+    { "handle": "@%E9%AF%A8%E9%AD%9A%E8%A7%80%E9%BB%9EWhalesReview-q1l", "name": "鯨魚觀點", "lang": "zh", "kind": "財經解說（2026-12-04 出片邏輯研究加入）" },
+    { "handle": "@uanalyze", "name": "投資優我罩", "lang": "zh", "kind": "理財（2026-12-04 出片邏輯研究加入）" },
+    { "handle": "@gmoneytv", "name": "G MONEY", "lang": "zh", "kind": "財經節目（2026-12-04 出片邏輯研究加入）" },
+    { "handle": "@TVBSFinanceLive", "name": "TVBS財經", "lang": "zh", "kind": "財經新聞（2026-12-04 出片邏輯研究加入）" },
+    { "handle": "@57ETFN", "name": "57東森財經新聞", "lang": "zh", "kind": "財經新聞（2026-12-04 出片邏輯研究加入）" }
   ]
 }

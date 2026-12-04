@@ -244,7 +244,7 @@ Apps Script waveTick（每小時）→ 紐約當地 8–11 點、紐約和台北
 
 ## 從數據學到的規則（2026-11-28）
 
-每天寫稿前讀 [routine/playbook-shorts.md](../routine/playbook-shorts.md)：採用的照做、觀察中的只參考。規則怎麼來、怎麼變，見 [learning.md](learning.md)。
+每天寫稿前先讀 [routine/short-logic.md](../routine/short-logic.md)（核心出片邏輯：選題三關、刊頭與第一句、結尾、長度，每條附數字根據），再讀 [routine/playbook-shorts.md](../routine/playbook-shorts.md)：採用的照做、觀察中的只參考。規則怎麼來、怎麼變，見 [learning.md](learning.md)。
 
 ## 短影音研究員（2026-11-27）
 
