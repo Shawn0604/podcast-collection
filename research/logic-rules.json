@@ -82,7 +82,17 @@
    "name": "台灣角度",
    "feature": "taiwan",
    "expect": "up",
-   "baseline": null
+   "baseline": {
+    "x": 2.13,
+    "lo": 1.11,
+    "hi": 4.29,
+    "n": 24,
+    "top": 24,
+    "bottom": 5,
+    "N": 224,
+    "date": "2026-12-05",
+    "window": "7–90 天"
+   }
   },
   {
    "id": "elder",
@@ -98,7 +108,17 @@
    "name": "前 12 字有大數字",
    "feature": "num_lead",
    "expect": "up",
-   "baseline": null
+   "baseline": {
+    "x": 0.74,
+    "lo": 0.46,
+    "hi": 1.33,
+    "n": 16,
+    "top": 2,
+    "bottom": 10,
+    "N": 224,
+    "date": "2026-12-05",
+    "window": "7–90 天"
+   }
   },
   {
    "id": "abstract",
@@ -106,7 +126,17 @@
    "name": "跟台灣、跟錢都沒關係",
    "feature": "abstract",
    "expect": "down",
-   "baseline": null
+   "baseline": {
+    "x": 0.84,
+    "lo": 0.56,
+    "hi": 1.35,
+    "n": 102,
+    "top": 22,
+    "bottom": 54,
+    "N": 224,
+    "date": "2026-12-05",
+    "window": "7–90 天"
+   }
   },
   {
    "id": "person",
@@ -114,7 +144,17 @@
    "name": "有名人",
    "feature": "person",
    "expect": "up",
-   "baseline": null
+   "baseline": {
+    "x": 2.01,
+    "lo": 1.18,
+    "hi": 3.36,
+    "n": 77,
+    "top": 64,
+    "bottom": 24,
+    "N": 224,
+    "date": "2026-12-05",
+    "window": "7–90 天"
+   }
   },
   {
    "id": "question",
@@ -122,7 +162,17 @@
    "name": "問句",
    "feature": "question",
    "expect": "none",
-   "baseline": null
+   "baseline": {
+    "x": 1.27,
+    "lo": 0.9,
+    "hi": 1.75,
+    "n": 62,
+    "top": 27,
+    "bottom": 29,
+    "N": 224,
+    "date": "2026-12-05",
+    "window": "7–90 天"
+   }
   },
   {
    "id": "exclaim",

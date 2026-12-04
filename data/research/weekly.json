@@ -1,41 +1,16 @@
 {
- "fetched_at": "2026-11-29T22:21:45.675Z",
+ "fetched_at": "2026-12-04T19:17:40.265Z",
  "growth": {
-  "active": 15,
+  "active": 17,
   "by_channel": {
-   "email": 12,
+   "email": 14,
    "line": 3,
    "both": 0
   },
-  "new7": 6,
+  "new7": 2,
   "left7": 0,
-  "pending_stuck": 0,
+  "pending_stuck": 2,
   "days": [
-   {
-    "date": "2026-11-01",
-    "joined": 0,
-    "left": 0
-   },
-   {
-    "date": "2026-11-02",
-    "joined": 0,
-    "left": 0
-   },
-   {
-    "date": "2026-11-03",
-    "joined": 0,
-    "left": 0
-   },
-   {
-    "date": "2026-11-04",
-    "joined": 0,
-    "left": 0
-   },
-   {
-    "date": "2026-11-05",
-    "joined": 0,
-    "left": 0
-   },
    {
     "date": "2026-11-06",
     "joined": 0,
@@ -160,14 +135,39 @@
     "date": "2026-11-30",
     "joined": 0,
     "left": 0
+   },
+   {
+    "date": "2026-12-01",
+    "joined": 0,
+    "left": 0
+   },
+   {
+    "date": "2026-12-02",
+    "joined": 1,
+    "left": 0
+   },
+   {
+    "date": "2026-12-03",
+    "joined": 1,
+    "left": 0
+   },
+   {
+    "date": "2026-12-04",
+    "joined": 0,
+    "left": 0
+   },
+   {
+    "date": "2026-12-05",
+    "joined": 0,
+    "left": 0
    }
   ],
   "sources": [
    {
     "source": "direct:home",
-    "total": 6,
-    "active": 6,
-    "new30": 6
+    "total": 7,
+    "active": 7,
+    "new30": 7
    },
    {
     "source": "line",
@@ -200,6 +200,12 @@
     "new30": 1
    },
    {
+    "source": "facebook_clip:short",
+    "total": 1,
+    "active": 1,
+    "new30": 1
+   },
+   {
     "source": "inboxreads.co:home",
     "total": 1,
     "active": 1,
@@ -208,11 +214,803 @@
   ],
   "posts": [
    {
+    "date": "2026-12-04",
+    "platform": "telegram-zh",
+    "type": "post",
+    "title": "美國失業申請 57 年新低",
+    "views": 1,
+    "url": "https://t.me/fiveminute_daily_zh/54"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "telegram-zh",
+    "type": "video",
+    "title": "00919 預估配 1.25 元、連四季新高，00918 卻比上季少 0.2 元",
+    "views": 1,
+    "url": "https://t.me/fiveminute_daily_zh/56"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "threads",
+    "type": "video",
+    "title": "植田暗示 12 月升息，台銀換 10 萬日圓已比 9 月初多付 740 元",
+    "views": 62,
+    "url": "https://www.threads.com/@fiveminute.brief/post/DghW7h-RymH"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "threads",
+    "type": "video",
+    "title": "00919 預估配 1.25 元、連四季新高，00918 卻比上季少 0.2 元",
+    "views": 249,
+    "url": "https://www.threads.com/@fiveminute.brief/post/DggaN-Lx-n5"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "threads",
+    "type": "post",
+    "title": "美國失業申請 57 年新低",
+    "views": 12,
+    "url": "https://www.threads.com/@fiveminute.brief/post/DggZu7ClN3n"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "facebook",
+    "type": "video",
+    "title": "日本央行總裁植田和男，11 月 30 日暗示",
+    "views": 9,
+    "url": "https://www.facebook.com/reel/1681904456653371/"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "facebook",
+    "type": "video",
+    "title": "植田暗示 12 月升息，台銀換 10 萬日圓已比 9 月初多付 740 元",
+    "views": 406,
+    "url": "https://www.facebook.com/reel/1493698736280953/"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "facebook",
+    "type": "video",
+    "title": "00918 預估 1.55 元，比上季少了 0.2 元",
+    "views": 9,
+    "url": "https://www.facebook.com/reel/1186942073668391/"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "facebook",
+    "type": "video",
+    "title": "一張是一千個單位，換算一張領 1,250 元",
+    "views": 10,
+    "url": "https://www.facebook.com/reel/2413645069042700/"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "facebook",
+    "type": "video",
+    "title": "高股息 ETF 00919，12 月預估每單位配 1.25 元",
+    "views": 23,
+    "url": "https://www.facebook.com/reel/1666107198330018/"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "facebook",
+    "type": "video",
+    "title": "00919 預估配 1.25 元、連四季新高，00918 卻比上季少 0.2 元",
+    "views": 1028,
+    "url": "https://www.facebook.com/reel/2646036645844183/"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "facebook",
+    "type": "post",
+    "title": "美國失業申請 57 年新低",
+    "views": 3,
+    "url": "https://www.facebook.com/122112896613542603/posts/122115497355542603"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "facebook",
+    "type": "post",
+    "title": "美國失業申請 57 年新低",
+    "views": 4,
+    "url": "https://www.facebook.com/122112896613542603/posts/122115497193542603"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "facebook",
+    "type": "video",
+    "title": "跟台灣有什麼關係，台積電第三季營收",
+    "views": 8,
+    "url": "https://www.facebook.com/reel/2451573205377311/"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "instagram",
+    "type": "video",
+    "title": "日本央行總裁植田和男，11 月 30 日暗示",
+    "views": 106,
+    "url": "https://www.instagram.com/reel/Dghd1RxhZ4_/"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "instagram",
+    "type": "video",
+    "title": "植田暗示 12 月升息，台銀換 10 萬日圓已比 9 月初多付 740 元",
+    "views": 149,
+    "url": "https://www.instagram.com/reel/DghXG_CODaX/"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "instagram",
+    "type": "video",
+    "title": "00918 預估 1.55 元，比上季少了 0.2 元",
+    "views": 166,
+    "url": "https://www.instagram.com/reel/DghQNoZsCrO/"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "instagram",
+    "type": "video",
+    "title": "一張是一千個單位，換算一張領 1,250 元",
+    "views": 148,
+    "url": "https://www.instagram.com/reel/DghJ3cHpTmI/"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "instagram",
+    "type": "video",
+    "title": "高股息 ETF 00919，12 月預估每單位配 1.25 元",
+    "views": 6,
+    "url": "https://www.instagram.com/reel/DgggbDMqwxc/"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "instagram",
+    "type": "video",
+    "title": "00919 預估配 1.25 元、連四季新高，00918 卻比上季少 0.2 元",
+    "views": 11,
+    "url": "https://www.instagram.com/reel/Dgga5uphe_R/"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "instagram",
+    "type": "post",
+    "title": "美國失業申請 57 年新低",
+    "views": 3,
+    "url": "https://www.instagram.com/p/DggZzY6ja1u/"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "instagram",
+    "type": "video",
+    "title": "跟台灣有什麼關係，台積電第三季營收",
+    "views": 26,
+    "url": "https://www.instagram.com/reel/Dgf21XYtGag/"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "youtube",
+    "type": "video",
+    "title": "日本央行總裁植田和男，11 月 30 日暗示",
+    "views": 8,
+    "url": "https://www.youtube.com/shorts/BjcltY0Nzv0"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "youtube",
+    "type": "video",
+    "title": "植田暗示 12 月升息，台銀換 10 萬日圓已比 9 月初多付 740 元",
+    "views": 1,
+    "url": "https://www.youtube.com/shorts/HF-zgmehu2Q"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "youtube",
+    "type": "video",
+    "title": "00918 預估 1.55 元，比上季少了 0.2 元",
+    "views": 6,
+    "url": "https://www.youtube.com/shorts/wMJhH3a4Ne8"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "youtube",
+    "type": "video",
+    "title": "一張是一千個單位，換算一張領 1,250 元",
+    "views": 26,
+    "url": "https://www.youtube.com/shorts/ev-U6hkIK9U"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "youtube",
+    "type": "video",
+    "title": "高股息 ETF 00919，12 月預估每單位配 1.25 元",
+    "views": 20,
+    "url": "https://www.youtube.com/shorts/j6K0C4wmc4Y"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "youtube",
+    "type": "video",
+    "title": "00919 預估配 1.25 元、連四季新高，00918 卻比上季少 0.2 元",
+    "views": 4,
+    "url": "https://www.youtube.com/shorts/qj1cK4PUSG4"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "youtube",
+    "type": "video",
+    "title": "跟台灣有什麼關係，台積電第三季營收",
+    "views": 60,
+    "url": "https://www.youtube.com/shorts/ChwUxwCogYA"
+   },
+   {
+    "date": "2026-12-04",
+    "platform": "telegram-en",
+    "type": "post",
+    "title": "Jobs day, with layoffs at a 57-year low",
+    "views": 2,
+    "url": "https://t.me/fiveminute_daily/54"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "telegram-zh",
+    "type": "post",
+    "title": "美債利率破 5%，市場押注下週升息",
+    "views": 1,
+    "url": "https://t.me/fiveminute_daily_zh/51"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "telegram-zh",
+    "type": "video",
+    "title": "中油連 11 週凍漲、已吸收 363.9 億，荷莫茲海峽又有油輪觸雷",
+    "views": 1,
+    "url": "https://t.me/fiveminute_daily_zh/53"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "threads",
+    "type": "video",
+    "title": "中油連 11 週凍漲、已吸收 363.9 億，荷莫茲海峽又有油輪觸雷",
+    "views": 25,
+    "url": "https://www.threads.com/@fiveminute.brief/post/Dgd1ksFzagD"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "threads",
+    "type": "post",
+    "title": "美債利率破 5%，市場押注下週升息",
+    "views": 211,
+    "url": "https://www.threads.com/@fiveminute.brief/post/Dgd077EkV2j"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "facebook",
+    "type": "video",
+    "title": "12 月 1 日晚上，荷莫茲海峽兩艘油輪觸雷",
+    "views": 373,
+    "url": "https://www.facebook.com/reel/1804820123904497/"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "facebook",
+    "type": "video",
+    "title": "中油連 11 週凍漲、已吸收 363.9 億，荷莫茲海峽又有油輪觸雷",
+    "views": 6878,
+    "url": "https://www.facebook.com/reel/1965995208145279/"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "facebook",
+    "type": "post",
+    "title": "美債利率破 5%，市場押注下週升息",
+    "views": 13,
+    "url": "https://www.facebook.com/122112896613542603/posts/122115166983542603"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "instagram",
+    "type": "video",
+    "title": "12 月 1 日晚上，荷莫茲海峽兩艘油輪觸雷",
+    "views": 151,
+    "url": "https://www.instagram.com/reel/Dgd7POZhsuf/"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "instagram",
+    "type": "video",
+    "title": "中油連 11 週凍漲、已吸收 363.9 億，荷莫茲海峽又有油輪觸雷",
+    "views": 110,
+    "url": "https://www.instagram.com/reel/Dgd1uVwJZ-V/"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "instagram",
+    "type": "post",
+    "title": "美債利率破 5%，市場押注下週升息",
+    "views": 2,
+    "url": "https://www.instagram.com/p/Dgd1A-uITtP/"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "youtube",
+    "type": "video",
+    "title": "12 月 1 日晚上，荷莫茲海峽兩艘油輪觸雷",
+    "views": 700,
+    "url": "https://www.youtube.com/shorts/aWVdwVyuPDU"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "youtube",
+    "type": "video",
+    "title": "中油連 11 週凍漲、已吸收 363.9 億，荷莫茲海峽又有油輪觸雷",
+    "views": 411,
+    "url": "https://www.youtube.com/shorts/eKX8k32peqs"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "facebook",
+    "type": "video",
+    "title": "兩項加起來 5.5 元，沒有補貼的話",
+    "views": 11623,
+    "url": "https://www.facebook.com/reel/1052158584579987/"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "instagram",
+    "type": "video",
+    "title": "兩項加起來 5.5 元，沒有補貼的話",
+    "views": 123,
+    "url": "https://www.instagram.com/reel/DgekbJIx4eZ/"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "youtube",
+    "type": "video",
+    "title": "兩項加起來 5.5 元，沒有補貼的話",
+    "views": 117,
+    "url": "https://www.youtube.com/shorts/MwK_lmJ8LAs"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "facebook",
+    "type": "video",
+    "title": "從 2 月 28 日到 11 月 29 日，汽柴油加起來",
+    "views": 9735,
+    "url": "https://www.facebook.com/reel/1183454524141779/"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "instagram",
+    "type": "video",
+    "title": "從 2 月 28 日到 11 月 29 日，汽柴油加起來",
+    "views": 138,
+    "url": "https://www.instagram.com/reel/DgerS_EBN44/"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "youtube",
+    "type": "video",
+    "title": "從 2 月 28 日到 11 月 29 日，汽柴油加起來",
+    "views": 84,
+    "url": "https://www.youtube.com/shorts/6IKp0gWJ9Ws"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "telegram-en",
+    "type": "post",
+    "title": "Nvidia's Huang faces the Senate today",
+    "views": 2,
+    "url": "https://t.me/fiveminute_daily/51"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "telegram-en",
+    "type": "video",
+    "title": "Salesforce beat on sales, but its forecast missed and shares fell 11% after hours",
+    "views": 2,
+    "url": "https://t.me/fiveminute_daily/53"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "threads",
+    "type": "video",
+    "title": "台積電第三季 79% 營收來自北美客戶，黃仁勳今晚到美國參院公開作證",
+    "views": 3,
+    "url": "https://www.threads.com/@fiveminute.brief/post/DgeytojhgBd"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "facebook",
+    "type": "video",
+    "title": "12 月 1 日他先到眾議院，閉門回答了 12 個小時",
+    "views": 913,
+    "url": "https://www.facebook.com/reel/1402542208435386/"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "facebook",
+    "type": "video",
+    "title": "台積電第三季 79% 營收來自北美客戶，黃仁勳今晚到美國參院公開作證",
+    "views": 559,
+    "url": "https://www.facebook.com/reel/4445720509016630/"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "instagram",
+    "type": "video",
+    "title": "12 月 1 日他先到眾議院，閉門回答了 12 個小時",
+    "views": 146,
+    "url": "https://www.instagram.com/reel/Dge5VncqloO/"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "instagram",
+    "type": "video",
+    "title": "台積電第三季 79% 營收來自北美客戶，黃仁勳今晚到美國參院公開作證",
+    "views": 112,
+    "url": "https://www.instagram.com/reel/Dgey018twCI/"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "youtube",
+    "type": "video",
+    "title": "Salesforce beat on sales, but its forecast missed and shares fell 11% after hours",
+    "views": 71,
+    "url": "https://www.youtube.com/shorts/NOoK6Fo1Tlg"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "youtube",
+    "type": "video",
+    "title": "12 月 1 日他先到眾議院，閉門回答了 12 個小時",
+    "views": 13,
+    "url": "https://www.youtube.com/shorts/VszZueB2n_8"
+   },
+   {
+    "date": "2026-12-03",
+    "platform": "youtube",
+    "type": "video",
+    "title": "台積電第三季 79% 營收來自北美客戶，黃仁勳今晚到美國參院公開作證",
+    "views": 6,
+    "url": "https://www.youtube.com/shorts/-f9gglif3dw"
+   },
+   {
+    "date": "2026-12-02",
+    "platform": "telegram-zh",
+    "type": "post",
+    "title": "黃仁勳眾院受訪，週四參院作證",
+    "views": 2,
+    "url": "https://t.me/fiveminute_daily_zh/48"
+   },
+   {
+    "date": "2026-12-02",
+    "platform": "telegram-zh",
+    "type": "video",
+    "title": "南韓 11 月出口翻倍，台灣 10 月也衝到 967.6 億美元",
+    "views": 2,
+    "url": "https://t.me/fiveminute_daily_zh/50"
+   },
+   {
+    "date": "2026-12-02",
+    "platform": "threads",
+    "type": "video",
+    "title": "南韓 11 月出口翻倍，台灣 10 月也衝到 967.6 億美元",
+    "views": 15,
+    "url": "https://www.threads.com/@fiveminute.brief/post/DgcH8nIujzn"
+   },
+   {
+    "date": "2026-12-02",
+    "platform": "threads",
+    "type": "post",
+    "title": "黃仁勳眾院受訪，週四參院作證",
+    "views": 94,
+    "url": "https://www.threads.com/@fiveminute.brief/post/DgbQCn3iYcV"
+   },
+   {
+    "date": "2026-12-02",
+    "platform": "facebook",
+    "type": "video",
+    "title": "南韓 11 月出口翻倍，台灣 10 月也衝到 967.6 億美元",
+    "views": 22,
+    "url": "https://www.facebook.com/reel/1485140840420393/"
+   },
+   {
+    "date": "2026-12-02",
+    "platform": "facebook",
+    "type": "post",
+    "title": "黃仁勳眾院受訪，週四參院作證",
+    "views": 24,
+    "url": "https://www.facebook.com/122112896613542603/posts/122114833401542603"
+   },
+   {
+    "date": "2026-12-02",
+    "platform": "instagram",
+    "type": "video",
+    "title": "南韓 11 月出口翻倍，台灣 10 月也衝到 967.6 億美元",
+    "views": 16,
+    "url": "https://www.instagram.com/reel/DgcIFzrBlPo/"
+   },
+   {
+    "date": "2026-12-02",
+    "platform": "instagram",
+    "type": "post",
+    "title": "黃仁勳眾院受訪，週四參院作證",
+    "views": 1,
+    "url": "https://www.instagram.com/p/DgbQHTqDWig/"
+   },
+   {
+    "date": "2026-12-02",
+    "platform": "youtube",
+    "type": "video",
+    "title": "南韓 11 月出口翻倍，台灣 10 月也衝到 967.6 億美元",
+    "views": 1445,
+    "url": "https://www.youtube.com/shorts/ERn1JOrhUs0"
+   },
+   {
+    "date": "2026-12-02",
+    "platform": "telegram-en",
+    "type": "post",
+    "title": "Warren Buffett dies at 96",
+    "views": 2,
+    "url": "https://t.me/fiveminute_daily/48"
+   },
+   {
+    "date": "2026-12-02",
+    "platform": "facebook",
+    "type": "video",
+    "title": "南韓昨天公布，11 月出口 1,216 億美元",
+    "views": 41802,
+    "url": "https://www.facebook.com/reel/1152630634394839/"
+   },
+   {
+    "date": "2026-12-02",
+    "platform": "instagram",
+    "type": "video",
+    "title": "南韓昨天公布，11 月出口 1,216 億美元",
+    "views": 172,
+    "url": "https://www.instagram.com/reel/DgcbQ38hkNb/"
+   },
+   {
+    "date": "2026-12-02",
+    "platform": "youtube",
+    "type": "video",
+    "title": "南韓昨天公布，11 月出口 1,216 億美元",
+    "views": 2296,
+    "url": "https://www.youtube.com/shorts/dbyJ9RIyUbY"
+   },
+   {
+    "date": "2026-12-02",
+    "platform": "telegram-en",
+    "type": "video",
+    "title": "Warren Buffett died at 96, and $1,000 in Berkshire in 1965 grew to about $48 million",
+    "views": 2,
+    "url": "https://t.me/fiveminute_daily/50"
+   },
+   {
+    "date": "2026-12-02",
+    "platform": "facebook",
+    "type": "video",
+    "title": "台灣 10 月出口，年增 58.9%",
+    "views": 9001,
+    "url": "https://www.facebook.com/reel/2147751189202379/"
+   },
+   {
+    "date": "2026-12-02",
+    "platform": "instagram",
+    "type": "video",
+    "title": "台灣 10 月出口，年增 58.9%",
+    "views": 2,
+    "url": "https://www.instagram.com/reel/DgcqyhXyPtA/"
+   },
+   {
+    "date": "2026-12-02",
+    "platform": "youtube",
+    "type": "video",
+    "title": "台灣 10 月出口，年增 58.9%",
+    "views": 14,
+    "url": "https://www.youtube.com/shorts/HkXsAEDMIVM"
+   },
+   {
+    "date": "2026-12-02",
+    "platform": "youtube",
+    "type": "video",
+    "title": "Warren Buffett died at 96, and $1,000 in Berkshire in 1965 grew to about $48 million",
+    "views": 229,
+    "url": "https://www.youtube.com/shorts/F-PuhaNPuMg"
+   },
+   {
+    "date": "2026-12-01",
+    "platform": "telegram-zh",
+    "type": "post",
+    "title": "外資回頭，台股一天漲 1,811 點",
+    "views": 2,
+    "url": "https://t.me/fiveminute_daily_zh/45"
+   },
+   {
+    "date": "2026-12-01",
+    "platform": "telegram-zh",
+    "type": "video",
+    "title": "台積電一天漲 100 元，外資 11 月卻賣了台股一兆多",
+    "views": 2,
+    "url": "https://t.me/fiveminute_daily_zh/47"
+   },
+   {
+    "date": "2026-12-01",
+    "platform": "threads",
+    "type": "video",
+    "title": "台積電一天漲 100 元，外資 11 月卻賣了台股一兆多",
+    "views": 3,
+    "url": "https://www.threads.com/@fiveminute.brief/post/DgYrQbJsOPX"
+   },
+   {
+    "date": "2026-12-01",
+    "platform": "threads",
+    "type": "post",
+    "title": "外資回頭，台股一天漲 1,811 點",
+    "views": 55,
+    "url": "https://www.threads.com/@fiveminute.brief/post/DgYrD--DdNk"
+   },
+   {
+    "date": "2026-12-01",
+    "platform": "facebook",
+    "type": "video",
+    "title": "台積電一天漲 100 元，外資 11 月卻賣了台股一兆多",
+    "views": 21,
+    "url": "https://www.facebook.com/reel/2096723264381870/"
+   },
+   {
+    "date": "2026-12-01",
+    "platform": "facebook",
+    "type": "post",
+    "title": "外資回頭，台股一天漲 1,811 點",
+    "views": 3,
+    "url": "https://www.facebook.com/122112896613542603/posts/122114481603542603"
+   },
+   {
+    "date": "2026-12-01",
+    "platform": "instagram",
+    "type": "video",
+    "title": "台積電一天漲 100 元，外資 11 月卻賣了台股一兆多",
+    "views": 9,
+    "url": "https://www.instagram.com/reel/DgYrXHXBd9B/"
+   },
+   {
+    "date": "2026-12-01",
+    "platform": "instagram",
+    "type": "post",
+    "title": "外資回頭，台股一天漲 1,811 點",
+    "views": 2,
+    "url": "https://www.instagram.com/p/DgYrJ3CjXhG/"
+   },
+   {
+    "date": "2026-12-01",
+    "platform": "telegram-en",
+    "type": "post",
+    "title": "Nvidia's Huang faces Congress today",
+    "views": 2,
+    "url": "https://t.me/fiveminute_daily/45"
+   },
+   {
+    "date": "2026-12-01",
+    "platform": "telegram-en",
+    "type": "video",
+    "title": "The S&P 500 fell 10% in 16 days, and Huang's return helped it win back over half",
+    "views": 2,
+    "url": "https://t.me/fiveminute_daily/47"
+   },
+   {
+    "date": "2026-12-01",
+    "platform": "threads",
+    "type": "video",
+    "title": "The S&P 500 fell 10% in 16 days, and Huang's return helped it win back over half",
+    "views": 12,
+    "url": "https://www.threads.com/@fiveminute.brief/post/DgaEUg_xIoh"
+   },
+   {
+    "date": "2026-12-01",
+    "platform": "facebook",
+    "type": "video",
+    "title": "The S&P 500 fell 10% in 16 days, and Huang's return helped it win back over half",
+    "views": 22,
+    "url": "https://www.facebook.com/reel/3484727151733825/"
+   },
+   {
+    "date": "2026-12-01",
+    "platform": "instagram",
+    "type": "video",
+    "title": "The S&P 500 fell 10% in 16 days, and Huang's return helped it win back over half",
+    "views": 18,
+    "url": "https://www.instagram.com/reel/DgaEbkUi60w/"
+   },
+   {
+    "date": "2026-11-30",
+    "platform": "telegram-zh",
+    "type": "post",
+    "title": "核電公投過關，非核政策可能轉向",
+    "views": 2,
+    "url": "https://t.me/fiveminute_daily_zh/43"
+   },
+   {
+    "date": "2026-11-30",
+    "platform": "telegram-en",
+    "type": "post",
+    "title": "Nvidia's Huang heads to Congress this week",
+    "views": 2,
+    "url": "https://t.me/fiveminute_daily/42"
+   },
+   {
+    "date": "2026-11-30",
+    "platform": "telegram-en",
+    "type": "video",
+    "title": "Huang faces 2 hearings this week, and a top Republican calls Trump's push unprecedented",
+    "views": 2,
+    "url": "https://t.me/fiveminute_daily/44"
+   },
+   {
+    "date": "2026-11-30",
+    "platform": "threads",
+    "type": "video",
+    "title": "Huang faces 2 hearings this week, and a top Republican calls Trump's push unprecedented",
+    "views": 4,
+    "url": "https://www.threads.com/@fiveminute.brief/post/DgXffAsK3-r"
+   },
+   {
+    "date": "2026-11-30",
+    "platform": "threads",
+    "type": "post",
+    "title": "核電公投過關，非核政策可能轉向",
+    "views": 14,
+    "url": "https://www.threads.com/@fiveminute.brief/post/DgWGDBxmuLr"
+   },
+   {
+    "date": "2026-11-30",
+    "platform": "facebook",
+    "type": "post",
+    "title": "",
+    "views": 2,
+    "url": "https://www.facebook.com/122112896613542603/posts/122114357313542603"
+   },
+   {
+    "date": "2026-11-30",
+    "platform": "facebook",
+    "type": "video",
+    "title": "Huang faces 2 hearings this week, and a top Republican calls Trump's push unprecedented",
+    "views": 215,
+    "url": "https://www.facebook.com/reel/1291396729861559/"
+   },
+   {
+    "date": "2026-11-30",
+    "platform": "facebook",
+    "type": "post",
+    "title": "核電公投過關，非核政策可能轉向",
+    "views": 1,
+    "url": "https://www.facebook.com/122112896613542603/posts/122114132523542603"
+   },
+   {
+    "date": "2026-11-30",
+    "platform": "instagram",
+    "type": "video",
+    "title": "Huang faces 2 hearings this week, and a top Republican calls Trump's push unprecedented",
+    "views": 64,
+    "url": "https://www.instagram.com/reel/DgXfmQ3B9M7/"
+   },
+   {
+    "date": "2026-11-30",
+    "platform": "instagram",
+    "type": "post",
+    "title": "核電公投過關，非核政策可能轉向",
+    "views": 3,
+    "url": "https://www.instagram.com/p/DgWGHk3Faqx/"
+   },
+   {
     "date": "2026-11-29",
     "platform": "telegram-zh",
     "type": "post",
     "title": "本週精選 11/29｜黃仁勳回任，輝達一天漲 31%",
-    "views": 1,
+    "views": 2,
     "url": "https://t.me/fiveminute_daily_zh/40"
    },
    {
@@ -220,7 +1018,7 @@
     "platform": "telegram-zh",
     "type": "video",
     "title": "黃仁勳回任那天輝達漲 31%，一週後外資還在賣台股",
-    "views": 1,
+    "views": 2,
     "url": "https://t.me/fiveminute_daily_zh/42"
    },
    {
@@ -228,7 +1026,7 @@
     "platform": "threads",
     "type": "video",
     "title": "黃仁勳回任那天輝達漲 31%，一週後外資還在賣台股",
-    "views": 31,
+    "views": 36,
     "url": "https://www.threads.com/@fiveminute.brief/post/DgThkschpRd"
    },
    {
@@ -236,7 +1034,7 @@
     "platform": "threads",
     "type": "post",
     "title": "黃仁勳回任，輝達一天漲 31%",
-    "views": 154,
+    "views": 155,
     "url": "https://www.threads.com/@fiveminute.brief/post/DgThao2mQQZ"
    },
    {
@@ -244,7 +1042,7 @@
     "platform": "facebook",
     "type": "video",
     "title": "黃仁勳回任那天輝達漲 31%，一週後外資還在賣台股",
-    "views": 24,
+    "views": 34,
     "url": "https://www.facebook.com/reel/3045512709129559/"
    },
    {
@@ -260,7 +1058,7 @@
     "platform": "instagram",
     "type": "video",
     "title": "黃仁勳回任那天輝達漲 31%，一週後外資還在賣台股",
-    "views": 132,
+    "views": 135,
     "url": "https://www.instagram.com/reel/DgTh0AuB8W1/"
    },
    {
@@ -300,7 +1098,7 @@
     "platform": "facebook",
     "type": "video",
     "title": "The Supreme Court struck down tariffs in February. Now 14 economies face new ones",
-    "views": 190,
+    "views": 214,
     "url": "https://www.facebook.com/reel/1148497574878719/"
    },
    {
@@ -308,7 +1106,7 @@
     "platform": "instagram",
     "type": "video",
     "title": "The Supreme Court struck down tariffs in February. Now 14 economies face new ones",
-    "views": 18,
+    "views": 43,
     "url": "https://www.instagram.com/reel/DgU6zXBM7aE/"
    },
    {
@@ -316,7 +1114,7 @@
     "platform": "telegram-zh",
     "type": "post",
     "title": "台股週漲 9%，外資連賣 10 天",
-    "views": 1,
+    "views": 2,
     "url": "https://t.me/fiveminute_daily_zh/37"
    },
    {
@@ -324,7 +1122,7 @@
     "platform": "telegram-zh",
     "type": "video",
     "title": "美國晶片股一天漲近 5%，分析師卻說問題還沒解開",
-    "views": 1,
+    "views": 2,
     "url": "https://t.me/fiveminute_daily_zh/39"
    },
    {
@@ -348,7 +1146,7 @@
     "platform": "facebook",
     "type": "video",
     "title": "美國晶片股一天漲近 5%，分析師卻說問題還沒解開",
-    "views": 212,
+    "views": 216,
     "url": "https://www.facebook.com/reel/3713447968812336/"
    },
    {
@@ -404,7 +1202,7 @@
     "platform": "facebook",
     "type": "video",
     "title": "US growth was revised up to 4.3%, and Trump called the first number fake",
-    "views": 222,
+    "views": 227,
     "url": "https://www.facebook.com/reel/1115641401233759/"
    },
    {
@@ -452,7 +1250,7 @@
     "platform": "facebook",
     "type": "video",
     "title": "台股大漲 956 點，外資為什麼還在賣？",
-    "views": 118,
+    "views": 120,
     "url": "https://www.facebook.com/reel/1620959289834153/"
    },
    {
@@ -508,7 +1306,7 @@
     "platform": "facebook",
     "type": "video",
     "title": "Oil is up 7% this week, and the Fed was already leaning toward a hike",
-    "views": 158,
+    "views": 162,
     "url": "https://www.facebook.com/reel/1151764017752327/"
    },
    {
@@ -580,7 +1378,7 @@
     "platform": "facebook",
     "type": "video",
     "title": "Hot inflation just made a December rate hike almost certain. What it means for your loans",
-    "views": 212,
+    "views": 213,
     "url": "https://www.facebook.com/reel/1655316916637377/"
    },
    {
@@ -588,7 +1386,7 @@
     "platform": "facebook",
     "type": "video",
     "title": "黃仁勳都回來了，台股為什麼一天又跌 1,927 點？",
-    "views": 468,
+    "views": 469,
     "url": "https://www.facebook.com/reel/1458908183069532/"
    },
    {
@@ -596,7 +1394,7 @@
     "platform": "facebook",
     "type": "post",
     "title": "台股重挫 1,927 點，關稅疑慮再起",
-    "views": 7,
+    "views": 8,
     "url": "https://www.facebook.com/122112896613542603/posts/122112630621542603"
    },
    {
@@ -668,7 +1466,7 @@
     "platform": "facebook",
     "type": "video",
     "title": "台股一天漲 3,310 點，為什麼隔晚就有人開始賣？",
-    "views": 3,
+    "views": 5,
     "url": "https://www.facebook.com/reel/1737936941060006/"
    },
    {
@@ -740,7 +1538,7 @@
     "platform": "facebook",
     "type": "video",
     "title": "黃仁勳回來了，輝達為什麼一天漲 31%？",
-    "views": 662,
+    "views": 663,
     "url": "https://www.facebook.com/reel/2676374172813187/"
    },
    {
@@ -836,7 +1634,7 @@
     "platform": "facebook",
     "type": "video",
     "title": "這週三美國一個物價數字，為什麼跟你的房貸有關？",
-    "views": 3,
+    "views": 4,
     "url": "https://www.facebook.com/reel/4592752457537657/"
    },
    {
@@ -916,7 +1714,7 @@
     "platform": "facebook",
     "type": "video",
     "title": "台股一週跌了快兩成，輝達生意明明很好？",
-    "views": 8531,
+    "views": 8533,
     "url": "https://www.facebook.com/reel/1092578187135156/"
    },
    {
@@ -982,205 +1780,38 @@
     "title": "台股跌 2,393 點，史上第 3 大跌點",
     "views": 8,
     "url": "https://www.instagram.com/p/Df-65JMmiMK/"
-   },
-   {
-    "date": "2026-11-20",
-    "platform": "telegram-zh",
-    "type": "post",
-    "title": "台股一天跌 4.4%，史上第 7 大跌點",
-    "views": 2,
-    "url": "https://t.me/fiveminute_daily_zh/15"
-   },
-   {
-    "date": "2026-11-20",
-    "platform": "telegram-en",
-    "type": "post",
-    "title": "Taiwan stocks drop 4.4%, 7th-biggest point fall",
-    "views": 1,
-    "url": "https://t.me/fiveminute_daily/17"
-   },
-   {
-    "date": "2026-11-20",
-    "platform": "threads",
-    "type": "post",
-    "title": "台股一天跌 4.4%，史上第 7 大跌點",
-    "views": 3,
-    "url": "https://www.threads.com/@fiveminute.brief/post/Df8Wd5lDr5n"
-   },
-   {
-    "date": "2026-11-20",
-    "platform": "facebook",
-    "type": "post",
-    "title": "台股一天跌 4.4%，史上第 7 大跌點",
-    "views": 4,
-    "url": "https://www.facebook.com/122112896613542603/posts/122110055169542603"
-   },
-   {
-    "date": "2026-11-20",
-    "platform": "instagram",
-    "type": "post",
-    "title": "台股一天跌 4.4%，史上第 7 大跌點",
-    "views": 2,
-    "url": "https://www.instagram.com/p/Df8WhNwl76S/"
-   },
-   {
-    "date": "2026-11-19",
-    "platform": "telegram-zh",
-    "type": "post",
-    "title": "美國央行官員多數認為還要升息",
-    "views": 2,
-    "url": "https://t.me/fiveminute_daily_zh/13"
-   },
-   {
-    "date": "2026-11-19",
-    "platform": "telegram-en",
-    "type": "post",
-    "title": "Fed minutes: most officials see more rate hikes",
-    "views": 2,
-    "url": "https://t.me/fiveminute_daily/15"
-   },
-   {
-    "date": "2026-11-19",
-    "platform": "threads",
-    "type": "post",
-    "title": "美國央行官員多數認為還要升息",
-    "views": 78,
-    "url": "https://www.threads.com/@fiveminute.brief/post/Df5x5k9GABa"
-   },
-   {
-    "date": "2026-11-19",
-    "platform": "facebook",
-    "type": "post",
-    "title": "美國央行官員多數認為還要升息",
-    "views": 6,
-    "url": "https://www.facebook.com/122112896613542603/posts/122109555309542603"
-   },
-   {
-    "date": "2026-11-19",
-    "platform": "instagram",
-    "type": "post",
-    "title": "美國央行官員多數認為還要升息",
-    "views": 3,
-    "url": "https://www.instagram.com/p/Df6ew-gmJl4/"
-   },
-   {
-    "date": "2026-11-18",
-    "platform": "telegram-zh",
-    "type": "post",
-    "title": "輝達營收翻倍，台股兩天跌 8%",
-    "views": 2,
-    "url": "https://t.me/fiveminute_daily_zh/11"
-   },
-   {
-    "date": "2026-11-18",
-    "platform": "threads",
-    "type": "post",
-    "title": "輝達營收翻倍，台股兩天跌 8%",
-    "views": 43,
-    "url": "https://www.threads.com/@fiveminute.brief/post/Df3MivjmG0N"
-   },
-   {
-    "date": "2026-11-18",
-    "platform": "threads",
-    "type": "post",
-    "title": "台股一天跌 6%，史上第二大跌點",
-    "views": 4,
-    "url": "https://www.threads.com/@fiveminute.brief/post/Df2WQI7kQvM"
-   },
-   {
-    "date": "2026-11-18",
-    "platform": "facebook",
-    "type": "post",
-    "title": "輝達營收翻倍，台股兩天跌 8%",
-    "views": 6,
-    "url": "https://www.facebook.com/122112896613542603/posts/122109065469542603"
-   },
-   {
-    "date": "2026-11-18",
-    "platform": "instagram",
-    "type": "post",
-    "title": "輝達營收翻倍，台股兩天跌 8%",
-    "views": 2,
-    "url": "https://www.instagram.com/p/Df3MngKF7Ib/"
-   },
-   {
-    "date": "2026-11-17",
-    "platform": "telegram-zh",
-    "type": "post",
-    "title": "台股一天跌 6%，史上第二大跌點",
-    "views": 2,
-    "url": "https://t.me/fiveminute_daily_zh/9"
-   },
-   {
-    "date": "2026-11-17",
-    "platform": "telegram-en",
-    "type": "post",
-    "title": "Taiwan stocks drop 6%, second-biggest fall ever",
-    "views": 2,
-    "url": "https://t.me/fiveminute_daily/13"
-   },
-   {
-    "date": "2026-11-17",
-    "platform": "facebook",
-    "type": "post",
-    "title": "台股一天跌 6%，史上第二大跌點",
-    "views": 10,
-    "url": "https://www.facebook.com/122112896613542603/posts/122108450361542603"
-   },
-   {
-    "date": "2026-11-17",
-    "platform": "instagram",
-    "type": "post",
-    "title": "台股一天跌 6%，史上第二大跌點",
-    "views": 3,
-    "url": "https://www.instagram.com/p/Df0ny1WiV6W/"
-   },
-   {
-    "date": "2026-11-16",
-    "platform": "telegram-zh",
-    "type": "post",
-    "title": "美國批發物價年漲 6.5%，近四年最快",
-    "views": 2,
-    "url": "https://t.me/fiveminute_daily_zh/7"
-   },
-   {
-    "date": "2026-11-16",
-    "platform": "telegram-en",
-    "type": "post",
-    "title": "US wholesale prices up 6.5%, fastest in 4 years",
-    "views": 2,
-    "url": "https://t.me/fiveminute_daily/11"
-   },
-   {
-    "date": "2026-11-16",
-    "platform": "threads",
-    "type": "post",
-    "title": "美國批發物價年漲 6.5%，近四年最快",
-    "views": 63,
-    "url": "https://www.threads.com/@fiveminute.brief/post/DfyT7AVm83w"
-   },
-   {
-    "date": "2026-11-16",
-    "platform": "facebook",
-    "type": "post",
-    "title": "美國批發物價年漲 6.5%，近四年最快",
-    "views": 14,
-    "url": "https://www.facebook.com/122112896613542603/posts/122107577799542603"
-   },
-   {
-    "date": "2026-11-16",
-    "platform": "instagram",
-    "type": "post",
-    "title": "美國批發物價年漲 6.5%，近四年最快",
-    "views": 2,
-    "url": "https://www.instagram.com/p/DfyqwnSoOEC/"
    }
   ],
   "visits": [
    {
-    "date": "2026-11-30",
+    "date": "2026-12-05",
     "visits": 10,
     "views": 10
+   },
+   {
+    "date": "2026-12-04",
+    "visits": 180,
+    "views": 180
+   },
+   {
+    "date": "2026-12-03",
+    "visits": 70,
+    "views": 130
+   },
+   {
+    "date": "2026-12-02",
+    "visits": 70,
+    "views": 120
+   },
+   {
+    "date": "2026-12-01",
+    "visits": 100,
+    "views": 100
+   },
+   {
+    "date": "2026-11-30",
+    "visits": 80,
+    "views": 80
    },
    {
     "date": "2026-11-29",
@@ -1267,32 +1898,52 @@
    {
     "title": "/",
     "url": "https://fiveminute.today/",
-    "visits": 620
+    "visits": 860
    },
    {
     "title": "/en/",
     "url": "https://fiveminute.today/en/",
-    "visits": 140
+    "visits": 240
    },
    {
     "title": "/en/tsmc-adr/",
     "url": "https://fiveminute.today/en/tsmc-adr/",
-    "visits": 40
+    "visits": 30
+   },
+   {
+    "title": "/issues/2026-11-23/",
+    "url": "https://fiveminute.today/issues/2026-11-23/",
+    "visits": 30
+   },
+   {
+    "title": "/issues/2026-11-25/",
+    "url": "https://fiveminute.today/issues/2026-11-25/",
+    "visits": 30
+   },
+   {
+    "title": "/issues/2026-11-28/",
+    "url": "https://fiveminute.today/issues/2026-11-28/",
+    "visits": 30
+   },
+   {
+    "title": "/issues/2026-11-30/",
+    "url": "https://fiveminute.today/issues/2026-11-30/",
+    "visits": 30
+   },
+   {
+    "title": "/v/2026-12-02/",
+    "url": "https://fiveminute.today/v/2026-12-02/",
+    "visits": 30
+   },
+   {
+    "title": "/issues/2026-12-03/",
+    "url": "https://fiveminute.today/issues/2026-12-03/",
+    "visits": 30
    },
    {
     "title": "/companies/",
     "url": "https://fiveminute.today/companies/",
-    "visits": 40
-   },
-   {
-    "title": "/issues/2026-11-24/",
-    "url": "https://fiveminute.today/issues/2026-11-24/",
-    "visits": 40
-   },
-   {
-    "title": "/issues/2026-11-16/",
-    "url": "https://fiveminute.today/issues/2026-11-16/",
-    "visits": 30
+    "visits": 20
    },
    {
     "title": "/issues/2026-11-26/",
@@ -1300,165 +1951,191 @@
     "visits": 20
    },
    {
-    "title": "/en/issues/2026-11-23/",
-    "url": "https://fiveminute.today/en/issues/2026-11-23/",
-    "visits": 20
-   },
-   {
-    "title": "/en/issues/2026-11-26/",
-    "url": "https://fiveminute.today/en/issues/2026-11-26/",
-    "visits": 20
-   },
-   {
-    "title": "/issues/2026-11-23/",
-    "url": "https://fiveminute.today/issues/2026-11-23/",
-    "visits": 20
-   },
-   {
-    "title": "/issues/2026-11-25/",
-    "url": "https://fiveminute.today/issues/2026-11-25/",
-    "visits": 20
-   },
-   {
-    "title": "/issues/2026-11-19/",
-    "url": "https://fiveminute.today/issues/2026-11-19/",
-    "visits": 10
-   },
-   {
-    "title": "/issues/2026-11-20/",
-    "url": "https://fiveminute.today/issues/2026-11-20/",
-    "visits": 10
-   },
-   {
-    "title": "/companies/tsmc/",
-    "url": "https://fiveminute.today/companies/tsmc/",
-    "visits": 10
-   },
-   {
     "title": "/issues/2026-11-22/",
     "url": "https://fiveminute.today/issues/2026-11-22/",
-    "visits": 10
+    "visits": 20
+   },
+   {
+    "title": "/issues/2026-11-21/",
+    "url": "https://fiveminute.today/issues/2026-11-21/",
+    "visits": 20
+   },
+   {
+    "title": "/en/v/2026-11-28/",
+    "url": "https://fiveminute.today/en/v/2026-11-28/",
+    "visits": 20
+   },
+   {
+    "title": "/companies/apple/",
+    "url": "https://fiveminute.today/companies/apple/",
+    "visits": 20
    }
   ],
   "refs": [
    {
     "source": "direct",
-    "visits": 710
+    "visits": 1100
    },
    {
     "source": "www.facebook.com",
-    "visits": 150
+    "visits": 300
    },
    {
     "source": "m.facebook.com",
-    "visits": 90
-   },
-   {
-    "source": "l.instagram.com",
-    "visits": 10
-   },
-   {
-    "source": "l.threads.com",
-    "visits": 10
+    "visits": 200
    },
    {
     "source": "www.google.com",
-    "visits": 10
+    "visits": 100
    }
   ],
   "followers": [
    {
     "platform": "telegram-zh",
     "latest": 2,
-    "latest_date": "2026-11-30",
+    "latest_date": "2026-12-05",
     "first": 2,
     "first_date": "2026-11-26"
    },
    {
     "platform": "telegram-en",
     "latest": 2,
-    "latest_date": "2026-11-30",
+    "latest_date": "2026-12-05",
     "first": 2,
     "first_date": "2026-11-26"
    },
    {
     "platform": "threads",
-    "latest": 2,
-    "latest_date": "2026-11-30",
+    "latest": 3,
+    "latest_date": "2026-12-05",
     "first": 2,
     "first_date": "2026-11-26"
    },
    {
     "platform": "facebook",
-    "latest": 36,
-    "latest_date": "2026-11-30",
+    "latest": 150,
+    "latest_date": "2026-12-05",
     "first": 35,
     "first_date": "2026-11-26"
    },
    {
     "platform": "instagram",
-    "latest": 3,
-    "latest_date": "2026-11-30",
+    "latest": 4,
+    "latest_date": "2026-12-05",
     "first": 3,
     "first_date": "2026-11-26"
    },
    {
+    "platform": "youtube",
+    "latest": 4,
+    "latest_date": "2026-12-05",
+    "first": 0,
+    "first_date": "2026-12-02"
+   },
+   {
     "platform": "line",
     "latest": 3,
-    "latest_date": "2026-11-29",
+    "latest_date": "2026-12-04",
     "first": 1,
-    "first_date": "2026-11-19"
+    "first_date": "2026-11-21"
    }
   ],
   "reach_status": {
    "telegram-zh": {
-    "date": "2026-11-30",
+    "date": "2026-12-05",
     "ok": true,
     "note": "",
-    "at": "11/30 06:14"
+    "at": "12/05 03:01"
    },
    "telegram-en": {
-    "date": "2026-11-30",
+    "date": "2026-12-05",
     "ok": true,
     "note": "",
-    "at": "11/30 06:14"
+    "at": "12/05 03:01"
    },
    "line": {
-    "date": "2026-11-30",
+    "date": "2026-12-05",
     "ok": true,
     "note": "",
-    "at": "11/30 06:14"
+    "at": "12/05 03:01"
    },
    "threads": {
-    "date": "2026-11-30",
+    "date": "2026-12-05",
     "ok": true,
     "note": "",
-    "at": "11/30 06:14"
+    "at": "12/05 03:01"
    },
    "facebook": {
-    "date": "2026-11-30",
+    "date": "2026-12-05",
     "ok": true,
     "note": "",
-    "at": "11/30 06:14"
+    "at": "12/05 03:01"
    },
    "instagram": {
-    "date": "2026-11-30",
+    "date": "2026-12-05",
     "ok": true,
     "note": "",
-    "at": "11/30 06:14"
+    "at": "12/05 03:01"
    },
    "site": {
-    "date": "2026-11-30",
+    "date": "2026-12-05",
     "ok": true,
     "note": "",
-    "at": "11/30 06:14"
+    "at": "12/05 03:01"
+   },
+   "youtube": {
+    "date": "2026-12-05",
+    "ok": true,
+    "note": "",
+    "at": "12/05 03:01"
    }
   }
  },
  "readers": {
-  "ratings": [],
+  "ratings": [
+   {
+    "date": "2026-12-02",
+    "vote": "up",
+    "text": ""
+   }
+  ],
   "wishes": [],
   "comments": [
+   {
+    "platform": "facebook",
+    "date": "2026-12-03",
+    "post": "中油連 11 週凍漲、已吸收 363.9 億，荷莫茲海峽又有油輪觸雷",
+    "post_url": "https://www.facebook.com/reel/1965995208145279/",
+    "text": "洗白\n某年中油虧損\n年終發2-6個月年終。"
+   },
+   {
+    "platform": "facebook",
+    "date": "2026-12-03",
+    "post": "中油連 11 週凍漲、已吸收 363.9 億，荷莫茲海峽又有油輪觸雷",
+    "post_url": "https://www.facebook.com/reel/1965995208145279/",
+    "text": "为什么要补贴？？装逼！！"
+   },
+   {
+    "platform": "facebook",
+    "date": "2026-12-03",
+    "post": "南韓昨天公布，11 月出口 1,216 億美元",
+    "post_url": "https://www.facebook.com/reel/1152630634394839/",
+    "text": "比較想知道同一個月的數字"
+   },
+   {
+    "platform": "facebook",
+    "date": "2026-12-03",
+    "post": "南韓昨天公布，11 月出口 1,216 億美元",
+    "post_url": "https://www.facebook.com/reel/1152630634394839/",
+    "text": "所以南韓比我們台灣強"
+   },
+   {
+    "platform": "threads",
+    "date": "2026-12-01",
+    "post": "The S&P 500 fell 10% in 16 days, and Huang's return helped it win back over half",
+    "post_url": "https://www.threads.com/@fiveminute.brief/post/DgaEUg_xIoh",
+    "text": "A bounce can make staying feel obvious in hindsight. In the middle of those days, it didn't. I stick with an index fund because the contribution is monthly and the money is long-term, not because every decline reverses on cue. A partial recovery is not a promise that the rest arrives. If that drop would force a sale, the cash was needed too soon."
+   },
    {
     "platform": "facebook",
     "date": "2026-11-22",
@@ -1488,6 +2165,8 @@
     "text": "韭菜天堂！👍\nhttps://www.facebook.com/share/v/14zha3BqjqA/?mibextid=wwXIfr\n\n懂了嗎？！\n外資的黑手超多，黨！\n最可怕！"
    }
   ],
-  "comment_errors": {}
+  "comment_errors": {
+   "youtube": "YouTube /commentThreads 403 Request had insufficient authentication scopes."
+  }
  }
 }
