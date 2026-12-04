@@ -1,0 +1,105 @@
+{
+ "date": "2026-12-04",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Reuters via Yahoo Finance",
+   "title": "ECB's Lane backs hike as inflation peak is yet to come",
+   "url": "https://finance.yahoo.com/economy/policy/articles/ecbs-lane-sees-no-sign-161033472.html",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "ECB Lane December hike",
+   "published": "2026-12-02",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "Sets up an ECB hike that touches every euro borrower"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Newsquawk",
+   "title": "BoE's Greene says inflation is more likely to feed through to wages and prices",
+   "url": "https://www.newsquawk.com/headlines/boes-greene-says-inflation-is-more-likely-to-feed-through-to-wages-and-prices",
+   "length": "1-min read",
+   "verified": "webfetch",
+   "event": "BoE Greene comments",
+   "published": "2026-12-03",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "Signals UK rates may not fall soon"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Fox Business",
+   "title": "Jobless claims hit 181,000, a low since 1969, ahead of November jobs report",
+   "url": "https://www.foxbusiness.com/economy/jobless-claims-plunge-lowest-level-since-1969",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "US jobless claims",
+   "published": "2026-12-03",
+   "tier": "原始報導",
+   "confirm": "https://startupfortune.com/us-jobless-claims-fall-to-181000-a-57-year-low-a-week-before-the-feds-december-9-meeting/",
+   "why": "Tight US jobs make a Fed hike likely, which moves the euro and pound"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Al Jazeera",
+   "title": "Nvidia CEO Jensen Huang testifies before US Senate: Key takeaways",
+   "url": "https://www.aljazeera.com/news/2026/12/3/nvidia-ceo-jensen-huang-testifies-before-us-senate-key-takeaways",
+   "length": "5-min read",
+   "verified": "webfetch",
+   "event": "Huang in Congress",
+   "published": "2026-12-03",
+   "tier": "原始報導",
+   "confirm": "https://www.inc.com/melissa-angell/jensen-huang-admits-nvidia-chips-were-smuggled-into-china-at-senate-hearing/91446586",
+   "why": "Export rules could tighten for chipmakers and suppliers like ASML"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "CoinDesk",
+   "title": "U.S. says AI discoveries affect cryptography in use. Is bitcoin's math at risk?",
+   "url": "https://www.coindesk.com/tech/2026/12/03/u-s-says-ai-discoveries-affect-cryptography-in-use-is-bitcoin-s-math-at-risk",
+   "length": "6-min read",
+   "verified": "webfetch",
+   "event": "NSA encryption warning",
+   "published": "2026-12-03",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "AI is starting to touch security basics, and crypto reacted first"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "a16z",
+   "title": "Is AI Breaking Cryptography? What the Latest Results Actually Mean | a16z Frontier",
+   "url": "https://a16z.simplecast.com/episodes/is-ai-breaking-cryptography-what-the-latest-results-actually-mean-a16z-frontier-7s0721qq",
+   "length": "57 min",
+   "verified": "media.json",
+   "event": "NSA encryption warning",
+   "published": "2026-12-02",
+   "tier": "",
+   "confirm": "",
+   "why": "Expert view that balances the panic"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US November jobs report",
+   "url": "https://www.bls.gov/schedule/news_release/empSit.htm",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Fed",
+   "title": "FOMC Dec 8-9",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "verified": "webfetch"
+  }
+ ]
+}

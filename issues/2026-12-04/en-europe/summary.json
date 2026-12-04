@@ -1,0 +1,31 @@
+{
+ "date": "2026-12-04",
+ "subject": "📬 Dec 4 | The ECB's top economist backs a December hike",
+ "headline": "The ECB's chief economist backs a December rate hike, saying inflation hasn't peaked yet",
+ "takeaways": [
+  "The ECB's top economist backs a rate hike on Dec 17. Euro-area loans could cost a bit more.",
+  "US layoff claims hit their lowest since 1969. A Fed hike next week looks likely.",
+  "Jensen Huang admitted Nvidia chips are being smuggled into China. Tighter rules could reach ASML too."
+ ],
+ "takeaway_events": [
+  "ECB Lane December hike",
+  "US jobless claims",
+  "Huang in Congress"
+ ],
+ "items": 6,
+ "dropped": [
+  {
+   "title": "STOXX 600 rose for a sixth day, led by defence and chips",
+   "why": "Just a market move"
+  },
+  {
+   "title": "Eurozone final services PMI for November",
+   "why": "Couldn't open a page clearly dated to this release"
+  },
+  {
+   "title": "ECB's Rehn says a December hike may be warranted",
+   "why": "Only a headline in a wrap; Lane's interview covers the same point"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used DATA_OFFLINE markets_table.js --en. Lane interview (Die Zeit, Reuters Dec 2) was dropped from the Dec 3 Europe edition for lack of an original; now opened via Yahoo/Reuters. Claims, Huang, NSA and a16z items reused from today's Asia edition (same links, rewritten for Europe)."
+}
