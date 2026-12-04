@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T19:51:03.380Z",
+ "at": "2026-12-04T22:43:02.190Z",
  "date": "2026-12-05",
  "running": [
   {
@@ -49,6 +49,18 @@
     ],
     "at": "2026-12-05"
    },
+   "health": {
+    "due": 0,
+    "ok": 0,
+    "waiting": 0,
+    "not_followed": 0,
+    "skipped": 0,
+    "missing": 0,
+    "list": [],
+    "follow_pct": null,
+    "data_pct": null
+   },
+   "source": "daily",
    "eta": {
     "min": "2026-12-12",
     "max": "2026-12-17"
@@ -102,6 +114,18 @@
     ],
     "at": "2026-12-05"
    },
+   "health": {
+    "due": 0,
+    "ok": 0,
+    "waiting": 0,
+    "not_followed": 0,
+    "skipped": 0,
+    "missing": 0,
+    "list": [],
+    "follow_pct": null,
+    "data_pct": null
+   },
+   "source": "daily",
    "eta": {
     "min": "2026-12-12",
     "max": "2026-12-19"
@@ -130,10 +154,16 @@
      "show": 9044
     },
     "B": {
-     "n": 0,
-     "show": null
+     "n": 1,
+     "show": 8
     },
-    "n": 0,
+    "n": 1,
+    "d": -6.363122033408388,
+    "lo": -7.325155374087046,
+    "hi": -5.246089607996293,
+    "p": 0,
+    "lift": "×0.00",
+    "range": "×0.00～×0.01",
     "label": "剛開始，還在量",
     "also": [
      {
@@ -144,15 +174,31 @@
        "show": 97
       },
       "B": {
-       "n": 0,
-       "show": null
+       "n": 2,
+       "show": 97
       },
-      "n": 0,
-      "label": "剛開始，還在量"
+      "n": 2,
+      "d": 0.3849136715952284,
+      "lo": -3.0552692981443954,
+      "hi": 3.8027210884353764,
+      "p": 0.664,
+      "lift": "+0.4 個百分點",
+      "range": "−3.1 個百分點～+3.8 個百分點",
+      "label": "還看不出來"
      }
     ],
     "at": "2026-12-05"
    },
+   "health": {
+    "due": 0,
+    "ok": 0,
+    "waiting": 0,
+    "not_followed": 0,
+    "skipped": 0,
+    "missing": 0,
+    "list": []
+   },
+   "source": "daily",
    "eta": "2026-12-17",
    "if_b": ""
   },
@@ -201,6 +247,16 @@
     ],
     "at": "2026-12-05"
    },
+   "health": {
+    "due": 0,
+    "ok": 0,
+    "waiting": 0,
+    "not_followed": 0,
+    "skipped": 0,
+    "missing": 0,
+    "list": []
+   },
+   "source": "daily",
    "eta": "2026-12-15",
    "if_b": ""
   },
@@ -226,20 +282,30 @@
      "show": 1.9
     },
     "B": {
-     "n": 6,
-     "show": 1.8
+     "n": 9,
+     "show": 1.7
     },
-    "n": 6,
-    "d": -0.07171125501728803,
-    "lo": -0.6676352857206708,
-    "hi": 1.9838246952344472,
-    "p": 0.536,
-    "lift": "×0.93",
-    "range": "×0.51～×7.27",
+    "n": 9,
+    "d": -0.09418721505970096,
+    "lo": -1.1187712878684288,
+    "hi": 0.7840404462452136,
+    "p": 0.451,
+    "lift": "×0.91",
+    "range": "×0.33～×2.19",
     "label": "還看不出來",
     "also": [],
     "at": "2026-12-05"
    },
+   "health": {
+    "due": 0,
+    "ok": 0,
+    "waiting": 0,
+    "not_followed": 0,
+    "skipped": 0,
+    "missing": 0,
+    "list": []
+   },
+   "source": "daily",
    "eta": "2026-12-16",
    "if_b": ""
   }
@@ -253,9 +319,16 @@
     "A": "第一句從大數字講起（原本）",
     "B": "第一句直接叫到觀眾：「你如果超過 50 歲…」「你手上的 0050…」"
    },
-   "why": "財訊「你超過 50 歲以上」直接叫到觀眾、是該粉專中位數的 38 倍（12/04 研究，n=1）；我們的第一句幾乎都是數字開頭，沒有比較過"
+   "why": "財訊「你超過 50 歲以上」直接叫到觀眾、是該粉專中位數的 38 倍（12/04 研究，n=1）；我們的第一句幾乎都是數字開頭，沒有比較過",
+   "source": "daily",
+   "rule": null,
+   "topic": null,
+   "metric": "hold3",
+   "parent": null,
+   "retest_of": null
   }
  ],
+ "refine": [],
  "assign": {
   "2026-12-06": {
    "a": [
@@ -300,5 +373,61 @@
    ]
   }
  },
- "events": []
+ "events": [],
+ "idle_since": null,
+ "kpi": {
+  "w7": {
+   "proposed": 3,
+   "started": 2,
+   "decided": 0,
+   "shipped": 0,
+   "kept": 0,
+   "verified": 0,
+   "flagged": 0,
+   "cycle": null
+  },
+  "w28": {
+   "proposed": 3,
+   "started": 2,
+   "decided": 0,
+   "shipped": 0,
+   "kept": 0,
+   "verified": 0,
+   "flagged": 0,
+   "cycle": null
+  },
+  "follow_pct": null,
+  "data_pct": null,
+  "ns": {
+   "now": {
+    "n": 8,
+    "reach": 34840,
+    "follows": 85,
+    "per1k": 2.4,
+    "from": "2026-11-26",
+    "to": "2026-12-02"
+   },
+   "prev": {
+    "n": 4,
+    "reach": 7988,
+    "follows": 35,
+    "per1k": 4.4,
+    "from": "2026-11-19",
+    "to": "2026-11-25"
+   }
+  },
+  "capacity": {
+   "running": 2,
+   "max": 2
+  },
+  "queued": 1,
+  "target": {
+   "follow_pct": 90,
+   "data_pct": 90,
+   "running": 2,
+   "queued": 1,
+   "cycle": 14,
+   "verify_ratio": 0.8
+  }
+ }
 }
