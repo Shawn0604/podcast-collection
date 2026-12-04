@@ -133,6 +133,18 @@ function fit6(e, nLines) {
   }
   return out;
 }
+// 吸引力提醒（2026-12-04 使用者：每天兩支寫到最好、最有吸引力、最能讓 FB 追蹤超過 5000）：不擋發文，只印「注意」讓寫稿的人改。
+// 依據：12/2–12/3 開頭就是金額的精華 FB 1.1–3.6 萬次（南韓出口那支帶來 59 位追蹤），從日期、人名講起的 368–815 次；
+// 精華是從每一場單獨剪出來的（tool/explainer/clips.py），用「不過、所以…」開頭的那場剪出來沒頭沒尾。規則和 clips.py 的 CONNECTIVE、BIG 一樣
+const CONNECTIVE6 = /^(其中|而且|而|但是|但|可是|所以|另外|還有|那|這|也|兩邊|因為|不過|接著|然後)/;
+const BIG6 = /\d[\d,.]*\s*(%|％|萬|億|兆|元|美元|日圓|倍|成|公升)|\d{1,3}(,\d{3})+/;
+function hintsV6(j) {
+  const sc = Array.isArray(j.scenes) ? j.scenes : [], out = [];
+  const open = s => { const l = (s && s.lines) || ['']; return String(l[0] || '') + (l.length > 1 && String(l[0] || '').length <= 10 ? String(l[1]) : ''); };
+  if (sc.length && !BIG6.test(open(sc[0]))) out.push('第 1 場的第一句沒有大數字（金額、%、萬／億、倍）：「' + open(sc[0]) + '」。滑到的人前 3 秒沒看到跟錢有關的大數字就滑走（12/2–12/3 開頭就是金額的精華 1.1–3.6 萬次，從日期、人名講起的 368–815 次），把最大的台灣數字移到第一句');
+  sc.slice(1, -1).forEach((s, i) => { const f = String(((s && s.lines) || [''])[0] || ''); if (CONNECTIVE6.test(f)) out.push('第 ' + (i + 2) + ' 場用「' + f.match(CONNECTIVE6)[1] + '」開頭：這場剪成精華單獨看會沒頭沒尾，第一句改成能自己成立的事實（最好帶數字）'); });
+  return out;
+}
 function checkV6(j, errors) {
   const sc = Array.isArray(j.scenes) ? j.scenes : [];
   if (j.lang === 'en') errors.push('v6 is Chinese only for now');
@@ -226,7 +238,7 @@ function check(dir, opts) {
   const sc = Array.isArray(j.scenes) ? j.scenes : [];
   const v6 = j.style === 'v6';
   let chars = 0;
-  if (v6) chars = checkV6(j, errors);
+  if (v6) { chars = checkV6(j, errors); warns.push(...hintsV6(j)); }
   else {
   if (sc.length < LIMITS.scenes[0] || sc.length > LIMITS.scenes[1]) errors.push('scenes 要 ' + LIMITS.scenes.join('–') + ' 場，現在 ' + sc.length);
   const v5 = j.style === 'v5';

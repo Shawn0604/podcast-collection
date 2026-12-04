@@ -147,4 +147,11 @@ it = rules.dayItems('2026-12-03', at('21:30'), ctx({ 'threads-video-b': P('poste
 assert.ok(it && rules.judge(it, at('21:30')) === 'ok' && it.targets.length === 4, '傍晚那支四個平台都貼了就是 ok');
 assert.strictEqual(rules.judge(rules.dayItems('2026-12-02', at('21:30'), ctx({})).find(x => x.key === 'shortB'), at('21:30')), 'none', '12/3 之前沒有傍晚那支');
 assert.deepStrictEqual([lastIs('想每天免費收到，連結在下方，明天見。'), lastIs('想每天收到，加 LINE 好友，明天見。'), lastIs('明天見。')], [0, 0, 1], '結尾句：新的、舊的通過，其他擋');
+// 吸引力提醒（2026-12-04）：第一句沒有大數字、中間某場用連接詞開頭 → 只提醒，不擋
+const hint = (scenes) => { put('2026-12-02', Object.assign({}, short, { scenes })); return CS.check(path.join(tmpI, '2026-12-02'), { noRepeat: true }).warns.filter(w => /大數字|沒頭沒尾/.test(w)); };
+const base = short.scenes;
+assert.deepStrictEqual(hint([Object.assign({}, base[0], { lines: ['南韓 11 月出口 1,216 億美元'] }), ...base.slice(1)]).filter(w => /第 1 場/.test(w)), [], '第一句有金額不提醒');
+assert.ok(hint([Object.assign({}, base[0], { lines: ['日本央行總裁植田和男', '他說 12 月可能升息'] }), ...base.slice(1)]).some(w => /第 1 場的第一句沒有大數字/.test(w)), '從人名講起要提醒');
+assert.ok(hint([base[0], Object.assign({}, base[1], { lines: ['不過 1.25 元還是預估'] }), ...base.slice(2)]).some(w => /第 2 場用「不過」開頭/.test(w)), '連接詞開頭要提醒');
+assert.ok(hint([base[0], ...base.slice(1, -1), Object.assign({}, base[base.length - 1], { lines: ['所以你會怎麼做', ...base[base.length - 1].lines.slice(1)] })]).every(w => !/第 \d+ 場用/.test(w) || !new RegExp('第 ' + base.length + ' 場').test(w)), '最後一場不檢查連接詞');
 console.log('test_clips：全部通過');

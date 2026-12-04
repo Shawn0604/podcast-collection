@@ -1683,7 +1683,7 @@ async function renderResearch(useCached) {
       joined: hasDays || k === 0 ? days.filter(x => inDays(x.date, a, b)).reduce((s, x) => s + (x.joined || 0), 0) : null,
       left: days.filter(x => inDays(x.date, a, b)).reduce((s, x) => s + (x.left || 0), 0),
       follow: Object.keys(last).length ? Object.values(last).reduce((s, x) => s + x.value, 0) : null,
-      fbf: last.facebook ? last.facebook.value : null,  // FB 粉專追蹤人數（2026-12-04 使用者：以 FB 追蹤人數為核心）
+      fbf: last.facebook ? last.facebook.value : null,  // FB 粉專追蹤人數（2026-12-04 使用者：以 FB 追蹤人數為核心，目標超過 5,000）
       good: rt.length ? Math.round(up / rt.length * 100) : null, nRate: rt.length,
       visits: (r.visits || []).filter(x => x.platform === 'site' && inDays(x.date, a, b)).reduce((s, x) => s + x.value, 0) };
   });
@@ -1698,7 +1698,7 @@ async function renderResearch(useCached) {
   const board = '<div class="card"><h2>成績單　<span class="note">最近 7 天和前 7 天比</span></h2>'
     + (g && g.headline ? '<p class="rs-head">' + esc(g.headline) + '</p>' : '')
     + '<div class="rs-board">'
-    + score('FB 追蹤', now.fbf == null ? '—' : nfmt(now.fbf), (delta(now.fbf, prev.fbf) ? delta(now.fbf, prev.fbf) + '・比上週' : '粉專追蹤人數') + (now.follow != null && now.fbf != null ? '・全平台 ' + nfmt(now.follow) : ''), spark('fbf', nfmt, 'FB 追蹤'))
+    + score('FB 追蹤', now.fbf == null ? '—' : nfmt(now.fbf), (delta(now.fbf, prev.fbf) ? delta(now.fbf, prev.fbf) + '・比上週' : '粉專追蹤人數') + '・目標 5,000', spark('fbf', nfmt, 'FB 追蹤'))
     + score('曝光', compact(now.views), '上週 ' + compact(prev.views), spark('views', compact, '社群觀看'))
     + score('訂閱', nfmt(o.active), '+' + now.joined + '／−' + now.left + '・上週 +' + (prev.joined ?? '—'), spark('joined', v => '+' + v, '新訂閱'))
     + score('有幫助', good14 == null ? '—' : good14 + '%', (good14 == null ? '還沒有評分' : '好評（' + rt14.length + ' 則）') + '・退訂 ' + now.left, spark('good', v => v + '%', '好評'), good14 != null && good14 < 70 || now.left > Math.max(1, (o.active || 0) * 0.05))

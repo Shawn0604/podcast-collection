@@ -119,6 +119,8 @@ short.yml 照原本的流程跑 `tool/short_video.py`；看到 `"style": "v6"` �
 
 ## 發布前自我檢查（check_short 擋得到的會擋；其他每次改版型都要人眼看）
 
+吸引力提醒（2026-12-04，使用者：每天兩支寫到最好、最能讓 FB 追蹤超過 5,000）：check_short 對 v6 多印兩種「注意」，不擋發文：第 1 場第一句沒有大數字（金額、%、萬／億、倍；規則同 clips.py 的 BIG），中間某場用「不過、所以、其中…」開頭（剪成精華會沒頭沒尾；同 clips.py 的 CONNECTIVE）。寫稿時先寫 3 個開頭挑一個、推之前四項自評，寫進 short.json 的 `self_review`（routine/prompt.txt 6.6〈寫到最好〉）
+
 - [ ] 刊頭問題跟台灣讀者有關；開頭 5 秒內有台灣的金額或數字
 - [ ] 每場有出處；每個數字在日報、`evidence` 或 `derived` 找得到（check_short）
 - [ ] 至少一個「本節目換算」（check_short）
