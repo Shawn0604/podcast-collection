@@ -30,6 +30,11 @@ function snapshot(file, now) {
   const db = readJson(path.join(DIR, 'views.json'), { posts: {} });
   let added = 0;
   for (const r of src.rows) {
+    // 各平台的追蹤人數（2026-12-04 使用者：以 FB 追蹤人數為核心不斷迭代）：一天一筆，同一天重抓就蓋過去；不算進 added
+    if (r.kind === 'audience' && r.platform && /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') && r.value != null) {
+      ((db.audience = db.audience || {})[r.platform] = db.audience[r.platform] || {})[r.date] = Number(r.value) || 0;
+      continue;
+    }
     if (r.kind !== 'post' || !r.item || !r.platform) continue;
     const k = r.platform + '|' + r.item;
     const p = db.posts[k] = db.posts[k] || { platform: r.platform, item: String(r.item), snaps: [] };
@@ -48,6 +53,7 @@ function snapshot(file, now) {
   }
   const cut = tpDate((now || Date.now()) - KEEP_DAYS * 864e5);
   for (const k of Object.keys(db.posts)) if (db.posts[k].date < cut) delete db.posts[k];
+  for (const pl of Object.keys(db.audience || {})) for (const d of Object.keys(db.audience[pl])) if (d < cut) delete db.audience[pl][d];
   db.updated = new Date(at).toISOString();
   fs.mkdirSync(DIR, { recursive: true });
   fs.writeFileSync(path.join(DIR, 'views.json'), JSON.stringify(db));
@@ -116,6 +122,21 @@ function followRate(rows, now) {
   return out;
 }
 
+// 追蹤人數（每個平台）：最新一筆、比前一天、比 7 天前（找 7 天前或更早最近的一筆；沒有就 null）、最近 30 天的每日數字。
+// facebook 是成長清單的北極星（docs/growth-system.md），每天的成長迭代讀它
+function followersOf(db) {
+  const out = {};
+  for (const [pl, byDate] of Object.entries(db.audience || {})) {
+    const s = Object.entries(byDate).sort((a, b) => a[0] < b[0] ? -1 : 1);
+    if (!s.length) continue;
+    const [date, n] = s[s.length - 1], ms = Date.parse(date + 'T00:00:00Z');
+    const back = days => { const d = new Date(ms - days * 864e5).toISOString().slice(0, 10); const e = s.filter(x => x[0] <= d).pop(); return e ? n - e[1] : null; };
+    const prev = s.length > 1 && s[s.length - 2][0] === new Date(ms - 864e5).toISOString().slice(0, 10) ? n - s[s.length - 2][1] : null;
+    out[pl] = { latest: n, date, d1: prev, d7: back(7), d28: back(28), series: s.slice(-30) };
+  }
+  return out;
+}
+
 function table(now) {
   const db = readJson(path.join(DIR, 'views.json'), { posts: {} });
   const labels = readJson(path.join(DIR, 'labels.json'), {});
@@ -164,7 +185,7 @@ function table(now) {
       shorts_with_24h: new Set(rows.filter(r => r.short && r.views_24h != null && String(r.short).slice(-10) >= BASELINE).map(r => r.short)).size,
       shorts_with_24h_all: new Set(rows.filter(r => r.short && r.views_24h != null).map(r => r.short)).size },
     image_posts_median_24h: Object.fromEntries([...new Set(posts.map(p => p.platform))].map(pl => [pl, median(posts.filter(p => p.platform === pl).map(p => p.views_24h))])),
-    follow_rate: followRate(rows, now), compare, rows };
+    followers: followersOf(db), follow_rate: followRate(rows, now), compare, rows };
   fs.mkdirSync(DIR, { recursive: true });
   fs.writeFileSync(path.join(DIR, 'table.json'), JSON.stringify(out, null, 1));
   return out.coverage;

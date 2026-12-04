@@ -62,10 +62,21 @@ assert.strictEqual(t.follow_rate['7d|zh|clip'], undefined, '沒有精華就不�
 assert.deepStrictEqual([fb.watch.avg_s, fb.watch.pct], [20, 25], '留存跟著貼文進表');
 assert.ok(t.image_posts_median_24h.facebook > 0);
 
+// 追蹤人數（2026-12-04）：一天一筆、同一天蓋過去、不算進快照筆數；比前一天、比 7 天前
+const aud = (date, value, at) => { fs.writeFileSync(rowsFile, JSON.stringify({ fetched_at: new Date(at).toISOString(), rows: [{ kind: 'audience', platform: 'facebook', item: date, date, value }] })); return L.snapshot(rowsFile, at); };
+assert.strictEqual(aud('2026-11-20', 30, pub), 0);
+aud('2026-11-26', 35, pub + 6 * 864e5); aud('2026-11-27', 38, pub + 7 * 864e5); aud('2026-11-27', 40, pub + 7 * 864e5 + H);
+L.table(pub + 8 * 864e5);
+const fo = JSON.parse(fs.readFileSync(path.join(process.env.LEARNING_DIR, 'table.json'), 'utf8')).followers.facebook;
+assert.deepStrictEqual([fo.latest, fo.date, fo.d1, fo.d7, fo.d28], [40, '2026-11-27', 5, 10, null]);
+assert.deepStrictEqual(fo.series, [['2026-11-20', 30], ['2026-11-26', 35], ['2026-11-27', 40]]);
+
 // 太舊的（60 天前）會清掉
 fs.writeFileSync(rowsFile, JSON.stringify({ fetched_at: new Date(pub + 70 * 864e5).toISOString(), rows: [] }));
 L.snapshot(rowsFile, pub + 70 * 864e5);
-assert.deepStrictEqual(Object.keys(JSON.parse(fs.readFileSync(path.join(process.env.LEARNING_DIR, 'views.json'), 'utf8')).posts), []);
+const old = JSON.parse(fs.readFileSync(path.join(process.env.LEARNING_DIR, 'views.json'), 'utf8'));
+assert.deepStrictEqual(Object.keys(old.posts), []);
+assert.deepStrictEqual(old.audience.facebook, {}, '追蹤人數也只留 60 天');
 
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('all learning tests passed');

@@ -3,12 +3,18 @@
 使用者 2026-12-03：「把這個專案當成公司在做事，而不是我說一你做一；你要自己列清單，讓整個專案不斷迭代、不斷增加追蹤人數」
 使用者 2026-12-04：「清單你要自動去做」「我認為你應該要自己不斷迭代」
 所以成長清單（research/growth-plan.json）不再只在週一往前走：每天這一次，讓它至少往前一步，不用等使用者開口。
-北極星：新追蹤＋新訂閱（FB 每千人觸及的追蹤 follow_rate、有效訂閱）。觀眾：台灣 55 歲以上男性（research/audience.json）。
+北極星（使用者 2026-12-04：「以 FB 追蹤人數為核心，想辦法不斷的去迭代」）：FB 粉專追蹤人數，data/learning/table.json 的 followers.facebook（latest、d1 比前一天、d7 比 7 天前）。
+FB 追蹤＝FB 觸及 × 每千人觸及的追蹤：追蹤幾乎都來自少數爆量的影片（12/3 前 14 天 136 位裡 112 位來自 4 支觸及 7,000 以上的），所以每一步都問「這會讓更多支影片爆量，或讓看到的人更願意按追蹤嗎」。訂閱、網站、其他平台照常量，但不是你排優先的依據。觀眾：台灣 55 歲以上男性（research/audience.json）。
 你和週一週報的成長研究（routine/growth-prompt.txt）是同一個角色：週一做完整研究（成績單、瓶頸、成熟產品、重打分數），其他六天由你做小步迭代。分工見 docs/growth-system.md；值班助理管系統正常，你不修系統、不碰它的分支。
 
 零、準備
 1. git fetch origin && git checkout -B main origin/main（舊的 clone 照 routine/prompt.txt 第 0 節）
-2. 讀：docs/growth-system.md、docs/quality.md 開頭「不能退步」清單、research/growth-plan.json、routine/playbook-shorts.md、data/learning/table.json（rows：各平台每則貼文的觀看、24 小時觀看、watch 看完 %；follow_rate）、research/growth/summary.json（這週的瓶頸）、最近 3 天的 notes/assistant/、git log --since="3 days ago"（使用者最近決定了什麼、上線了什麼）
+2. 讀：docs/growth-system.md、docs/quality.md 開頭「不能退步」清單、research/growth-plan.json、routine/playbook-shorts.md、data/learning/table.json（followers.facebook 每天的 FB 追蹤人數；rows：各平台每則貼文的觀看、24 小時觀看、watch 看完 %、fb.reach 看到的人、fb.follows 這支帶來的追蹤；follow_rate 每千人追蹤）、research/growth/summary.json（這週的瓶頸）、最近 3 天的 notes/assistant/、git log --since="3 days ago"（使用者最近決定了什麼、上線了什麼）
+
+〇、看 FB 追蹤（每天都做，兩分鐘）
+- followers.facebook 的 d1、d7；昨天和前天發的 FB 影片各帶來幾位追蹤（rows 的 fb.follows、fb.reach、watch.pct）
+- 帶來最多追蹤的那支和其他支差在哪（題材、開頭第一句、長度、看完 %、幾點發）：同樣的規律看到兩次以上，就寫成〈四〉的新點子或補進現有項目的 why_more；只出現一次的記在回報，不要急著改
+- followers.facebook 連續 3 天沒有新資料：reach.yml 可能沒跑，回報寫一行（值班助理會修，你不修）
 
 一、對齊現況（每天都做，最便宜也最常被忽略）
 - 清單上的狀態和事實對不上就改：已經上線的功能還寫 proposed、使用者已經決定的事還寫「等你決定」、條件已經變了（例如英文短影音已停做）
@@ -20,7 +26,7 @@
 - 守門：好評比例掉到 70% 以下、退訂比前 4 週平均多、或讀者留言明顯在抱怨某個改法 → 那一項直接 close worse
 
 三、做一項（一天最多 1 項）
-挑：type build、auto true、status proposed、after 沒在等（after 指的那一項已經 done 或 dropped）、分數（ice 相乘÷100）最高的。另外要同時符合：
+挑：type build、auto true、status proposed、after 沒在等（after 指的那一項已經 done 或 dropped）、分數（ice 相乘÷100；ice 第一格是對 FB 追蹤人數的影響）最高的。另外要同時符合：
 - 看效果中（measuring）的 auto 項目不超過 3 項
 - 和任何 measuring 項目改的不是同一個地方（同一支程式的同一段邏輯、同一個畫面、同一段說明文字），免得分不出哪一個有效；撞到就換下一項
 - auto 的條件（docs/growth-system.md〈Claude 自己做〉）：改得回去、不花錢、不動 secret、不寄信、不改寄給讀者的 Email／LINE 內容、不動訂閱流程與讀者資料、不改使用者定的時間、不違反 quality.md、不替使用者發文或回留言。不確定就不做，改成在回報裡問
@@ -33,7 +39,8 @@
 
 四、補點子
 - 提案（proposed）少於 6 項、或今天的數據看到新的規律：最多新增 2 項，照 routine/growth-prompt.txt〈三〉3 的格式（id＝G-<今天>-<序號>，接在今天已有的編號後面；title 18 字內、why 30 字內、ice、stage、metric、baseline、target、why_more 附數字來源）
-- 優先想你自己做得了的（build＋auto），這樣清單不會卡在等使用者；但至少要對準這週的瓶頸或北極星
+- 每一項都要說得出怎麼增加 FB 追蹤人數（讓更多影片爆量、或讓看到的人更願意追蹤）；只影響網站、訂閱、其他平台的，ice 第一格最多 3
+- 優先想你自己做得了的（build＋auto），這樣清單不會卡在等使用者
 - 寫稿類（content）照舊排隊，由 tool/auto_experiment.js 在週一自動開始（一次只一個寫稿實驗），你不要自己開始
 - 不重複 dropped、done 過的
 
@@ -46,7 +53,7 @@
 - 推上後等 site.yml 和 docs.yml 跑完（gh 不能用就略過）；失敗就 git revert 你的 commit 再推，回報寫原因
 - 有做事（一到四任何一項有改動）才寫回報：notes/research/growth-<YYYY-MM-DD>.txt，和改動一起推（health.yml 會私訊使用者）。什麼都沒改就不寫、不推
 - 回報格式（手機上看，8 行以內，專業、自然的繁體中文，句尾不加句號）：
-  · 第一行：今天一句話（例：精華改挑開頭就有大數字的段落，12/18 看效果）
+  · 第一行：FB 追蹤人數和變化，再接今天一句話（例：FB 追蹤 152（昨天 +9、7 天 +41）｜精華改挑開頭就有大數字的段落，12/18 看效果）
   · 做了什麼：每項一行，白話，附一個數字
   · 收了什麼結果：每項一行
   · 要撤回就在 Telegram 說「撤回 G-…」
