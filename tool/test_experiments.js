@@ -1,0 +1,141 @@
+#!/usr/bin/env node
+// tool/experiments.js 的測試（不連網路、不動 repo 的檔案）：排班、3 秒留存、bootstrap 找得回已知的差、
+// 自動決定與套用、分不出來留原本、寫稿沒照排的不算、觀察型不自動改、下一個自動開始、排了的日子不改
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'exp-'));
+const P = n => path.join(tmp, n);
+Object.assign(process.env, { EXP_FILE: P('experiments.json'), EXP_LIVE: P('live.json'), LEARNING_TABLE: P('table.json'), ISSUES_DIR: P('issues'),
+  HOOKS_FILE: P('hooks.json'), LOGIC_MD: P('short-logic.md'), EXP_NOTES: P('notes'), GROWTH_PLAN: P('plan.json'), PLAYBOOK: P('playbook.md') });
+const X = require('./experiments');
+const W = (f, o) => fs.writeFileSync(P(f), typeof o === 'string' ? o : JSON.stringify(o, null, 1));
+const R = f => JSON.parse(fs.readFileSync(P(f), 'utf8'));
+
+// 1. 排班：pattern 1 每天換、2 每兩天換；傍晚那支一定和早上相反
+const e1 = { from: '2026-12-06', pattern: 1 }, e2 = { from: '2026-12-06', pattern: 2 };
+assert.deepStrictEqual(['2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08'].map(d => X.armsFor(e1, d)), [null, { a: 'B', b: 'A' }, { a: 'A', b: 'B' }, { a: 'B', b: 'A' }]);
+assert.deepStrictEqual(['2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09'].map(d => X.armsFor(e2, d).a), ['B', 'B', 'A', 'A']);
+
+// 2. 3 秒還在看：留存曲線照影片長度平均分
+assert.strictEqual(X.hold3({ len_s: 10, ret: [100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 0] }), 70);
+assert.strictEqual(Math.round(X.hold3({ len_s: 4, ret: [100, 50, 0] })), 25);
+assert.strictEqual(X.hold3(null), null);
+
+// 假資料：每天早上 a、傍晚 b 各一支，B 那支觀看是 A 的兩倍（加一點雜訊），留存一樣
+const days = n => Array.from({ length: n }, (_, i) => X.addDays('2026-12-06', i));
+function rows(n, fx, e) {
+  const out = [];
+  days(n).forEach((d, i) => {
+    const ab = X.armsFor(e, d), base = 300 * (1 + (i % 3));
+    for (const slot of ['a', 'b']) {
+      const arm = ab[slot], noise = 1 + ((i * 7 + (slot === 'b' ? 3 : 0)) % 5 - 2) * 0.05;
+      out.push({ platform: 'facebook', lang: 'zh', type: 'video', date: d, short: (slot === 'b' ? 'b/' : '') + d, weekday: new Date(d).getUTCDay(), age_h: 48,
+        views_24h: Math.round(base * noise * (arm === 'B' ? fx : 1)), watch: { len_s: 60, ret: Array.from({ length: 41 }, (_, k) => 100 - k * 2) }, fb: { reach: 500, follows: 1 } });
+    }
+  });
+  return out;
+}
+const days0 = e => { const o = {}; for (const d of days(20)) o[d] = X.armsFor(e, d); return o; };
+
+// 3. bootstrap：B 是兩倍 → 機率接近 100%、倍數約 ×2；一樣 → 看不出來
+const eA = { id: 'T', design: 'pair', unit: 'main', from: '2026-12-06', pattern: 1, arm_by: { type: 'days' } };
+eA.days = days0(eA);
+const ev = X.evaluate(eA, rows(8, 2, eA), 'views24');
+assert.strictEqual(ev.n, 8);
+assert.ok(ev.p >= 0.99, 'B 兩倍時 B 比較好的機率要很高：' + ev.p);
+assert.ok(Math.abs(Math.exp(ev.d) - 2) < 0.15, '倍數要接近 2：' + ev.lift);
+assert.strictEqual(X.label(ev), 'B 勝出');
+const ev0 = X.evaluate(eA, rows(8, 1, eA), 'hold3');
+assert.strictEqual(ev0.d, 0);
+assert.strictEqual(X.label(ev0), '還看不出來');
+
+// 3b. 兩個實驗同時跑：Q（每兩天換）是 ×3、P（每天換）沒有效果；量到第 5 天（四天一輪多一天）時，P 不能被 Q 帶偏
+const Pe = { id: 'P', design: 'pair', unit: 'main', from: '2026-12-06', pattern: 1, arm_by: { type: 'days' }, status: 'running' };
+const Qe = { id: 'Q', design: 'pair', unit: 'main', from: '2026-12-06', pattern: 2, arm_by: { type: 'days' }, status: 'running' };
+Pe.days = days0(Pe); Qe.days = days0(Qe);
+const both = [];
+days(5).forEach((d, i) => { for (const slot of ['a', 'b']) both.push({ platform: 'facebook', lang: 'zh', type: 'video', date: d, short: (slot === 'b' ? 'b/' : '') + d, age_h: 48,
+  views_24h: Math.round(400 * (1 + (i % 2) * 0.3) * (Qe.days[d][slot] === 'B' ? 3 : 1) * (slot === 'b' ? 1.02 : 1)) }); });
+const naive = X.evaluate(Pe, both, 'views24'), adj = X.evaluate(Pe, both, 'views24', [Pe, Qe]);
+assert.ok(Math.abs(Math.exp(naive.d) - 1) > 0.2, '沒扣掉時會被另一個實驗帶偏：' + naive.lift);
+assert.ok(Math.abs(Math.exp(adj.d) - 1) < 0.05, '扣掉另一個實驗後要接近 ×1：' + adj.lift);
+assert.strictEqual(adj.adjusted, true);
+const adjQ = X.evaluate(Qe, both, 'views24', [Pe, Qe]);
+assert.ok(Math.abs(Math.exp(adjQ.d) - 3) < 0.2, 'Q 自己的效果要找得回 ×3：' + adjQ.lift);
+
+// 4. 整個流程：E1 B 勝出 → hooks 自動改 fixed、記修改紀錄、成長清單結案、通知；E9 接著自動開始（同一種輪法空出來了）
+W('hooks.json', { from: '2026-12-03', even: 'direct', odd: 'cover' });
+W('short-logic.md', '# 核心出片邏輯\n\n## 一、選題\n\n- 三關\n\n## 修改紀錄\n\n- 2026-12-05 建立\n');
+W('playbook.md', '## 規則\n\n| 編號 | 規則 | 狀態 | 根據 |\n|---|---|---|---|\n| R2 | 人名：原話 | 觀察中 | x |\n\n## 進行中的實驗\n\n## 改動紀錄\n\n| 日期 | 改了什麼 | 誰同意 |\n|---|---|---|\n| 2026-11-28 | 建立 | 使用者 |\n');
+W('plan.json', { items: [{ id: 'G-2026-12-02-3', type: 'build', title: '開頭', status: 'measuring', check_on: '2026-12-16' }, { id: 'G-2026-11-30-2', type: 'content', title: '人名', rule: 'R2', status: 'proposed' }] });
+const E1 = { id: 'E1', plan: 'G-2026-12-02-3', title: '開頭', kind: 'visual', unit: 'main', arms: { A: '封面', B: '直接' }, set: { key: 'hook', A: 'cover', B: 'direct' },
+  arm_by: { type: 'days' }, design: 'pair', pattern: 1, metric: 'views24', min_n: 5, max_n: 10, status: 'running', from: '2026-12-06',
+  apply: { B: [{ json: 'tool/explainer/hooks.json', set: { fixed: 'direct' } }], A: [{ json: 'tool/explainer/hooks.json', set: { fixed: 'cover' } }] } };
+E1.days = {}; for (const d of days(8)) E1.days[d] = X.armsFor(E1, d);
+const E9 = { id: 'E9', plan: 'G-2026-11-30-2', title: '人名', kind: 'writing', unit: 'main', arms: { A: '原本', B: '人名' }, arm_by: { type: 'tag' }, verify: { field: 'head', re: '^[^：:]{2,8}[：:]' },
+  design: 'pair', pattern: 1, metric: 'views24', min_n: 5, max_n: 12, instruction: '用人名', instruction_a: '照原本', apply: { B: [{ logic: '刊頭用人名：原話' }] }, status: 'queued' };
+const E8 = { id: 'E8', title: '排隊', kind: 'writing', design: 'pair', pattern: 2, arms: { A: 'a', B: 'b' }, status: 'queued', min_n: 5, max_n: 12, metric: 'views24', arm_by: { type: 'tag' } };
+W('experiments.json', { items: [E1, E9, E8] });
+W('table.json', { rows: rows(8, 2, E1) });
+const live = X.run({ date: '2026-12-14', now: Date.parse('2026-12-14T15:40:00Z') });
+const db = R('experiments.json');
+assert.strictEqual(db.items[0].status, 'decided');
+assert.strictEqual(db.items[0].result.winner, 'B');
+assert.deepStrictEqual(R('hooks.json'), { from: '2026-12-03', even: 'direct', odd: 'cover', fixed: 'direct', fixed_from: '2026-12-15' });
+const logic = fs.readFileSync(P('short-logic.md'), 'utf8');
+assert.ok(/- 2026-12-14 自動實驗 E1「開頭」B「直接」勝出：24 小時觀看 A \d+、B \d+，B 是 A 的 ×/.test(logic), '修改紀錄要有這次的決定和數字');
+const plan = R('plan.json').items;
+assert.strictEqual(plan[0].status, 'done'); assert.strictEqual(plan[0].outcome, 'worked'); assert.ok(/自動實驗/.test(plan[0].result));
+// E9 用空出來的 pattern 1 自動開始，明天才開始排；E8（pattern 2）同時開始
+assert.strictEqual(db.items[1].status, 'running'); assert.strictEqual(db.items[1].from, '2026-12-15');
+assert.strictEqual(db.items[2].status, 'running');
+assert.deepStrictEqual(db.items[1].days, { '2026-12-15': { a: 'B', b: 'A' } }, '只排今天、明天，今天還沒開始');
+assert.strictEqual(plan[1].status, 'measuring'); assert.strictEqual(plan[1].started_by, 'auto');
+assert.ok(/\| R2 \| 人名：原話 \| 測試中 \|/.test(fs.readFileSync(P('playbook.md'), 'utf8')), '寫稿實驗開始時 playbook 那條改成測試中');
+assert.strictEqual(live.assign['2026-12-15'].a[0].instruction, '用人名');
+assert.strictEqual(live.assign['2026-12-15'].b[0].instruction, '照原本');
+const note = fs.readFileSync(P('notes/exp-2026-12-14.txt'), 'utf8');
+assert.ok(/^✅ 「開頭」B「直接」勝出/.test(note) && /🧪 開始比「人名」/.test(note));
+assert.strictEqual(X.hookFor('2026-12-16', 'a'), 'direct', '決定之後每一支都用 B');
+assert.strictEqual(X.hookFor('2026-12-08', 'b'), E1.days['2026-12-08'].b === 'B' ? 'direct' : 'cover', '過去的日子照當天排的');
+
+// 5. 排了的日子不改；寫稿沒照排的（排 B 刊頭卻沒有「人名：」）不算
+const again = X.run({ date: '2026-12-15' });
+assert.deepStrictEqual(R('experiments.json').items[1].days['2026-12-15'], { a: 'B', b: 'A' });
+assert.ok(again.assign['2026-12-16']);
+const sh = (d, slot, arm, head) => { const dir = path.join(P('issues'), d, slot === 'b' ? 'b' : ''); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'short.json'), JSON.stringify({ date: d, head, exp: { id: 'E9', arm } })); };
+sh('2026-12-15', 'a', 'B', '黃仁勳：中國不是敵人'); sh('2026-12-15', 'b', 'A', '出口 1,216 億美元');
+sh('2026-12-16', 'a', 'B', '出口又創新高'); sh('2026-12-16', 'b', 'A', '油價凍漲 11 週');
+const e9 = R('experiments.json').items[1];
+const tagRows = [['2026-12-15', 'a'], ['2026-12-15', 'b'], ['2026-12-16', 'a'], ['2026-12-16', 'b']].map(([d, s]) => ({ platform: 'facebook', lang: 'zh', type: 'video', date: d, short: (s === 'b' ? 'b/' : '') + d, views_24h: 100, age_h: 48 }));
+assert.deepStrictEqual(tagRows.map(r => X.armOf(e9, r)), ['B', 'A', null, 'A'], '12/16 早上排 B 卻沒照做：不算');
+
+// 6. 量到上限還分不出來 → 留原本（A 的設定），不加規則
+W('hooks.json', { from: '2026-12-03', even: 'direct', odd: 'cover' });
+const E5 = Object.assign({}, E1, { id: 'E5', plan: null, min_n: 3, max_n: 6 });
+E5.days = {}; for (const d of days(8)) E5.days[d] = X.armsFor(E5, d);
+W('experiments.json', { items: [E5] });
+W('table.json', { rows: rows(8, 1, E5) });
+X.run({ date: '2026-12-14' });
+const r5 = R('experiments.json').items[0];
+assert.strictEqual(r5.result.winner, 'none');
+assert.strictEqual(R('hooks.json').fixed, 'cover', '分不出來就固定用原本的');
+
+// 7. 觀察型（前後比）：期限到才結案，不自動改設定
+W('hooks.json', { from: '2026-12-03', even: 'direct', odd: 'cover' });
+const O = { id: 'O1', title: '前後', kind: 'observe', unit: 'main', arms: { A: '前', B: '後' }, arm_by: { type: 'period', split: '2026-12-09' }, design: 'group', metric: 'views24', from: '2026-12-06', until: '2026-12-13', status: 'running' };
+W('experiments.json', { items: [O] });
+W('table.json', { rows: rows(8, 1, E5) });
+X.run({ date: '2026-12-12' });
+assert.strictEqual(R('experiments.json').items[0].status, 'running', '還沒到期限');
+X.run({ date: '2026-12-14' });
+const ro = R('experiments.json').items[0];
+assert.strictEqual(ro.status, 'decided'); assert.ok(/只當參考/.test(ro.result.text));
+assert.strictEqual(R('hooks.json').fixed, undefined, '觀察型不改設定');
+
+fs.rmSync(tmp, { recursive: true, force: true });
+console.log('test_experiments 通過');

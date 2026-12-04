@@ -996,9 +996,23 @@ def main(issue_dir, out_dir):
 V6_MAX = 88  # 秒：Facebook Reels 上限 90 秒
 
 
-def hook_of(date):
-    """開頭版本（tool/explainer/hooks.json）：from 起「日」雙數 even、單數 odd，之前一律 cover。tool/learning.js 有同樣的規則"""
+def hook_of(date, slot='a'):
+    """開頭版本，和 tool/experiments.js hookFor 同一套規則（tool/learning.js 也用它）：
+    1. 自動實驗排到的（research/experiments.json 裡 set.key 是 hook 的實驗，days[日期][a 或 b]；2026-12-06 起同一天兩支一支一種）
+    2. 實驗決定後固定的（tool/explainer/hooks.json 的 fixed，fixed_from 起）
+    3. 舊規則：from 起「日」雙數 even、單數 odd，之前一律 cover"""
+    try:
+        db = json.loads((ROOT / 'research' / 'experiments.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        db = {}
+    for e in db.get('items', []):
+        st = e.get('set') or {}
+        arm = st.get('key') == 'hook' and (e.get('days') or {}).get(date, {}).get(slot or 'a')
+        if arm:
+            return st[arm]
     h = json.loads((ROOT / 'tool' / 'explainer' / 'hooks.json').read_text(encoding='utf-8'))
+    if h.get('fixed') and date >= h.get('fixed_from', '0000'):
+        return h['fixed']
     if date < h['from']:
         return 'cover'
     return h['even'] if int(date[8:10]) % 2 == 0 else h['odd']
@@ -1015,7 +1029,7 @@ def main_v6(short, issue_dir, out):
     work.mkdir(parents=True, exist_ok=True)
     # 稿子加上今天的開頭版本再交給旁白和畫面（不改 issues/ 裡的稿子）
     script = work / 'script.json'
-    script.write_text(json.dumps(dict(short, hook=short.get('hook') or hook_of(short['date'])), ensure_ascii=False), encoding='utf-8')
+    script.write_text(json.dumps(dict(short, hook=short.get('hook') or hook_of(short['date'], 'b' if short.get('slot') == 'b' else 'a')), ensure_ascii=False), encoding='utf-8')
     total, model = voice.main(str(script), str(work))
     if total > V6_MAX:
         raise SystemExit(f'影片 {total:.1f} 秒，超過 {V6_MAX} 秒（稿子太長）')

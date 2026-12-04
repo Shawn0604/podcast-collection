@@ -55,13 +55,18 @@ assert.ok(sc2.score.half < sc2.score.money && sc2.score.turn < sc2.score.money, 
 assert.strictEqual(sc2.pick1[0], 0, '兩段都夠好時都挑（扣分不會把有內容的段落擋掉）');
 
 // 2. 開頭規則：Python（做影片）和 JS（學習循環）一樣
-const dates = ['2026-12-02', '2026-12-03', '2026-12-04', '2026-12-10', '2026-12-31', '2027-01-02'];
+// 2026-12-06 起自動實驗 E1（research/experiments.json days）：同一天早上 a、傍晚 b 一支一種
+const dates = ['2026-12-02', '2026-12-03', '2026-12-04', '2026-12-06', '2026-12-07', '2026-12-10', '2026-12-31', '2027-01-02'];
 const pyHooks = JSON.parse(runPy(`import sys, json; sys.path.insert(0, 'tool'); import short_video as sv; print(json.dumps([sv.hook_of(d) for d in ${JSON.stringify(dates)}]))`));
+const pyHooksB = JSON.parse(runPy(`import sys, json; sys.path.insert(0, 'tool'); import short_video as sv; print(json.dumps([sv.hook_of(d, 'b') for d in ${JSON.stringify(dates)}]))`));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'clips-'));
 process.env.LEARNING_DIR = tmp; process.env.ISSUES_DIR = path.join(tmp, 'issues');
 const L = require('./learning');
 assert.ok(L.openingOf, 'learning.js exports openingOf');
 assert.deepStrictEqual(dates.map(d => L.openingOf({ style: 'v6', lang: 'zh', date: d })), pyHooks);
+assert.deepStrictEqual(dates.map(d => L.openingOf({ style: 'v6', lang: 'zh', date: d, slot: 'b' })), pyHooksB, '傍晚那支：Python 和 JS 一樣');
+const E1 = (JSON.parse(fs.readFileSync(path.join(ROOT, 'research', 'experiments.json'), 'utf8')).items || []).find(e => e.id === 'E1');
+for (const [i, d] of dates.entries()) if (E1 && E1.days && E1.days[d]) assert.notStrictEqual(pyHooks[i], pyHooksB[i], d + '：實驗排到的日子，早上和傍晚要一支一種');
 assert.deepStrictEqual(pyHooks.slice(0, 3), ['cover', 'cover', 'direct']);
 assert.strictEqual(L.openingOf({ style: 'v4', lang: 'en', date: '2026-12-04' }), '', '英文、舊版沒有開頭版本');
 

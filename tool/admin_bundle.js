@@ -62,6 +62,37 @@ function imitation() {
   };
 }
 
+// 〈研究〉最上面〈AI 自動改進〉（使用者 2026-12-05：「沒有感受到你有自動在研究、研究完自動改進」）：
+// 自動實驗的即時數字（tool/experiments.js 每晚寫的 data/research/experiments-live.json）＋ AI 這幾天自己做了什麼
+// （實驗開始、決定；出片邏輯〈修改紀錄〉；每週重算；成長清單自己做的、結案的；模仿檢討），新的在前
+function lab() {
+  const live = readJson('data/research/experiments-live.json');
+  const exp = (readJson('research/experiments.json') || {}).items || [];
+  const logic = readJson('data/research/logic-check.json');
+  const plan = (readJson('research/growth-plan.json') || {}).items || [];
+  const inExp = id => exp.some(e => e.plan === id && e.kind !== 'observe');  // 只當參考的前後比：成長清單自己做的那一筆照樣列
+  const OUT = { worked: '有效', no_effect: '沒差', worse: '變差', adopted: '採用' };
+  const ev = [];
+  for (const e of exp) {
+    if (e.started && e.kind !== 'observe') ev.push({ date: e.started, src: '自動實驗', kind: 'try', text: '開始比「' + e.title + '」：每天兩支，一支 A「' + e.arms.A + '」、一支 B「' + e.arms.B + '」' });
+    if (e.result) ev.push({ date: e.result.decided, src: '自動實驗', kind: e.kind === 'observe' ? 'keep' : e.result.winner === 'B' ? 'change' : 'keep', text: e.result.text });
+  }
+  let md = '';
+  try { md = fs.readFileSync(path.join(root, 'routine', 'short-logic.md'), 'utf8').replace(/\r\n/g, '\n'); } catch (e) { /* 沒有出片邏輯 */ }
+  const i = md.indexOf('## 修改紀錄');
+  if (i >= 0) md.slice(i).split('\n').forEach(l => { const m = l.match(/^- (\d{4}-\d{2}-\d{2}) (.+)$/); if (m && !/^自動實驗 E\d/.test(m[2])) ev.push({ date: m[1], src: '出片邏輯', kind: 'change', text: m[2] }); });
+  if (logic && logic.date) { const s = logic.summary || []; ev.push({ date: logic.date, src: '每週重算', kind: (logic.todo || []).length ? 'change' : 'keep', text: [s[0], s[s.length - 1]].filter(Boolean).join('；') }); }
+  for (const it of plan) {
+    if (inExp(it.id)) continue;
+    if (it.started_by === 'auto' && it.started) ev.push({ date: it.started, src: '成長清單', kind: 'change', text: '自己做了「' + it.title + '」' + (it.check_on ? '，' + it.check_on.slice(5).replace('-', '/') + ' 看效果' : '') });
+    if (it.closed && OUT[it.outcome]) ev.push({ date: it.closed, src: '成長清單', kind: it.outcome === 'worked' || it.outcome === 'adopted' ? 'change' : 'keep', text: '「' + it.title + '」' + OUT[it.outcome] + (it.result ? '：' + it.result : '') });
+  }
+  const im = imitation().latest;
+  if (im && im.date) ev.push({ date: im.date, src: '模仿檢討', kind: im.change && im.change.status === 'merged' ? 'change' : 'keep', text: im.summary || '' });
+  ev.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+  return { live, timeline: ev.slice(0, 14), heart: { exp: live ? live.at : null, logic: logic ? logic.date : null, imitation: im ? im.date : null } };
+}
+
 function main() {
   const out = process.argv[2];
   if (!out) { console.error('用法：node tool/admin_bundle.js <輸出資料夾>'); process.exit(2); }
@@ -86,6 +117,7 @@ function main() {
       best: (c.shorts || []).slice().sort((a, b) => (b.ratio || 0) - (a.ratio || 0))[0] || null })).map(c => (c.best = c.best && { title: c.best.title, views: c.best.views, ratio: c.best.ratio, url: c.best.url }, c)) : [],
     ours: shorts ? (shorts.ours || []) : [],
     imitation: imitation(),
+    lab: lab(),
   };
   const dir = path.join(out, 'admin', 'data');
   fs.mkdirSync(dir, { recursive: true });
@@ -94,4 +126,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { latestWeekly, playbook, experiments, imitation };
+module.exports = { latestWeekly, playbook, experiments, imitation, lab };

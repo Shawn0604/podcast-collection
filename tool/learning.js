@@ -78,13 +78,11 @@ function at(snaps, hours) {
 }
 
 // 一支短影音的特徵（程式算得出來的）
-// 開頭版本（tool/explainer/hooks.json；tool/short_video.py hook_of 同一套規則）：v6 中文才有，cover＝封面字卡、direct＝第 0 秒就開始
+// 開頭版本（tool/experiments.js hookFor；tool/short_video.py hook_of 同一套規則）：v6 中文才有，cover＝封面字卡、direct＝第 0 秒就開始
 function openingOf(short) {
   if (short.style !== 'v6' || short.lang === 'en') return '';
   if (short.hook) return short.hook;
-  const h = readJson(path.join(root, 'tool', 'explainer', 'hooks.json'), null);
-  if (!h || short.date < h.from) return 'cover';
-  return Number(short.date.slice(8, 10)) % 2 === 0 ? h.even : h.odd;
+  return require('./experiments').hookFor(short.date, short.slot === 'b' ? 'b' : 'a');  // 2026-12-06 起自動實驗 E1：同一天兩支一支一種（research/experiments.json）
 }
 
 function features(short, lang) {

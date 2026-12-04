@@ -67,3 +67,23 @@ jobs:
           if git diff --cached --quiet; then echo "沒有變化"; exit 0; fi
           git commit -q -m "learning snapshot $(TZ=Asia/Taipei date +%F)"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+      # 自動實驗（2026-12-05，docs/experiments.md）：學習紀錄更新後重算每個實驗，夠了就自動決定、自動套用，下一個自動開始，
+      # 排好明天兩支各用哪一組。有開始或決定就直接私訊（GITHUB_TOKEN 推的不會觸發 health.yml）。和學習紀錄一樣只在 23:30 那次與手動跑
+      - name: 自動實驗
+        if: ${{ !inputs.dry && (github.event_name != 'schedule' || github.event.schedule == '30 15 * * *') }}
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase -q || true
+          out=$(node tool/experiments.js)
+          echo "$out"
+          git add research/experiments.json data/research/experiments-live.json routine/short-logic.md routine/playbook-shorts.md research/growth-plan.json tool/explainer/hooks.json notes/research/
+          if git diff --cached --quiet; then echo "沒有變化"; exit 0; fi
+          git commit -q -m "自動實驗 $(TZ=Asia/Taipei date +%F)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          note=$(printf '%s\n' "$out" | sed -n 's/^NOTE //p')
+          if [ -n "$note" ]; then ACTION=forward FILES="$note" node tool/health_notify.js || true; fi

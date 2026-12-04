@@ -138,8 +138,24 @@ function fit6(e, nLines) {
 // 精華是從每一場單獨剪出來的（tool/explainer/clips.py），用「不過、所以…」開頭的那場剪出來沒頭沒尾。規則和 clips.py 的 CONNECTIVE、BIG 一樣
 const CONNECTIVE6 = /^(其中|而且|而|但是|但|可是|所以|另外|還有|那|這|也|兩邊|因為|不過|接著|然後)/;
 const BIG6 = /\d[\d,.]*\s*(%|％|萬|億|兆|元|美元|日圓|倍|成|公升)|\d{1,3}(,\d{3})+/;
+// 自動實驗（2026-12-05，tool/experiments.js）：今天這一支排到寫稿實驗的哪一組，short.json 要照寫、加 exp，沒照做的不算進實驗
+function hintsExp(j) {
+  const out = [], rd = f => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', f), 'utf8')); } catch (e) { return null; } };
+  const live = rd('data/research/experiments-live.json'), db = rd('research/experiments.json');
+  const mine = ((((live && live.assign) || {})[j.date] || {})[j.slot === 'b' ? 'b' : 'a'] || []).filter(x => x.kind === 'writing');
+  for (const x of mine) {
+    const ex = j.exp && j.exp.id === x.id ? j.exp : null, def = ((db && db.items) || []).find(e => e.id === x.id) || {};
+    if (!ex) { out.push('今天這支排到自動實驗 ' + x.id + ' 的 ' + x.arm + ' 組（' + x.does + '）：照 data/research/experiments-live.json 的 instruction 寫，short.json 加 "exp": {"id":"' + x.id + '","arm":"' + x.arm + '"}'); continue; }
+    if (ex.arm !== x.arm && !(ex.arm === 'A' && ex.skip)) out.push('自動實驗 ' + x.id + '：今天這支排的是 ' + x.arm + ' 組，exp 寫成 ' + ex.arm + '（做不到 B 要寫 skip 原因）');
+    if (def.verify && ex.arm === 'B') {
+      const sc = (j.scenes || [])[0] || {}, v = def.verify.field === 'first_line' ? String((sc.lines || [])[0] || '') : String(j[def.verify.field] || '');
+      if (!new RegExp(def.verify.re).test(v)) out.push('自動實驗 ' + x.id + ' B 組：' + def.verify.field + '「' + v + '」不符合（' + x.does + '），這支不會算進實驗');
+    }
+  }
+  return out;
+}
 function hintsV6(j) {
-  const sc = Array.isArray(j.scenes) ? j.scenes : [], out = [];
+  const sc = Array.isArray(j.scenes) ? j.scenes : [], out = hintsExp(j);
   const open = s => { const l = (s && s.lines) || ['']; return String(l[0] || '') + (l.length > 1 && String(l[0] || '').length <= 10 ? String(l[1]) : ''); };
   if (sc.length && !BIG6.test(open(sc[0]))) out.push('第 1 場的第一句沒有大數字（金額、%、萬／億、倍）：「' + open(sc[0]) + '」。滑到的人前 3 秒沒看到跟錢有關的大數字就滑走（12/2–12/3 開頭就是金額的精華 1.1–3.6 萬次，從日期、人名講起的 368–815 次），把最大的台灣數字移到第一句');
   sc.slice(1, -1).forEach((s, i) => { const f = String(((s && s.lines) || [''])[0] || ''); if (CONNECTIVE6.test(f)) out.push('第 ' + (i + 2) + ' 場用「' + f.match(CONNECTIVE6)[1] + '」開頭：這場剪成精華單獨看會沒頭沒尾，第一句改成能自己成立的事實（最好帶數字）'); });

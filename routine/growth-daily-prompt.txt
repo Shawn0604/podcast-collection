@@ -43,6 +43,7 @@ FB 追蹤＝FB 觸及 × 每千人觸及的追蹤：追蹤幾乎都來自少數�
 
 二、收結果
 - status measuring、check_on 已經到的：照 routine/growth-prompt.txt〈三〉1、2 判斷和結束（node tool/plan_action.js <編號> close worked|no_effect|worse "<一句話，有數字和 n>"；不到〈調整週期〉的樣本就把 check_on 延 7 天，最多延到開始後 4 週）
+- research/experiments.json 有對應實驗的項目（實驗的 plan 欄位）：tool/experiments.js 每晚自動決定、自動結案，不要手動 close，也不要改它的 check_on
 - 守門：好評比例掉到 70% 以下、退訂比前 4 週平均多、或讀者留言明顯在抱怨某個改法 → 那一項直接 close worse
 
 三、做一項（一天最多 1 項）
@@ -61,8 +62,19 @@ FB 追蹤＝FB 觸及 × 每千人觸及的追蹤：追蹤幾乎都來自少數�
 - 提案（proposed）少於 6 項、或今天的數據看到新的規律：最多新增 2 項，照 routine/growth-prompt.txt〈三〉3 的格式（id＝G-<今天>-<序號>，接在今天已有的編號後面；title 18 字內、why 30 字內、ice、stage、metric、baseline、target、why_more 附數字來源）
 - 每一項都要說得出怎麼增加 FB 追蹤人數（讓更多影片爆量、或讓看到的人更願意追蹤）；只影響網站、訂閱、其他平台的，ice 第一格最多 3
 - 優先想你自己做得了的（build＋auto），這樣清單不會卡在等使用者
-- 寫稿類（content）照舊排隊，由 tool/auto_experiment.js 在週一自動開始（一次只一個寫稿實驗），你不要自己開始
+- 寫稿、影片做法的點子不放成長清單，放進〈四之一〉的自動實驗排隊
 - 不重複 dropped、done 過的
+
+四之一、自動實驗排隊（2026-12-05，使用者：「研究完要自動去改進」；照 DeepMind OPRO：把試過的做法和成績攤開，再想下一個）
+- 讀 research/experiments.json（status decided 的 result：試過什麼、贏還是輸、差多少）、data/research/experiments-live.json（正在比的即時數字）、data/research/logic-check.json（每週重算的同類規律）、research/imitation/ 最新一份（模仿檢討的差距）
+- status queued 的 pair 實驗少於 2 個：補 1 個（一天最多 1 個）。條件：
+  · 一次只改一個地方，A 是現在的做法、B 是要試的；說得出為什麼可能讓更多人停下來或追蹤，附證據和數字（why）
+  · 試過的（decided）不要再試同一件事；同一件事輸過，要有新的證據才再試，why 寫新證據
+  · 寫稿實驗 kind writing、arm_by {"type":"tag"}；instruction（B 怎麼寫，具體到能照做）、instruction_a（A 怎麼寫）；查得出有沒有照做的寫 verify（field 是 head、title 或 first_line，re 是正規表示式）
+  · design pair、pattern 2、metric 選 views24（影響會不會停下來看、會不會被推）或 hold3（影響前 3 秒）、min_n 5、max_n 12、status queued、days {}
+  · apply.B：B 贏了要寫進出片邏輯的一句話（{"logic":"…"}）
+  · id 接著現有的 E 編號；不改 running、decided 的實驗（數字和結果是 tool/experiments.js 寫的）
+- 開始、決定、套用都由 tool/experiments.js 每晚自動做，你不用開始
 
 五、不能做的（要的話寫在回報最後一行問使用者）
 花錢、secret、改寄給讀者的內容、訂閱流程、發文時段與寄信時間、回留言、替使用者在平台後台設定、刪任何資料

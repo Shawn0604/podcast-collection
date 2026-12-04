@@ -143,8 +143,8 @@ async function main() {
   const files = String(env.FILES || '').split(/\s+/).filter(f => /^notes\/(assistant|research|weekly|imitation)\/[^/]+\.txt$/.test(f) && fs.existsSync(f));
   if (!files.length) { console.log('沒有新的回報'); return; }
   for (const f of files) {
-    // notes/weekly/ 是週一週報、notes/research/growth-* 是每天的成長迭代（2026-12-04）、notes/research/ 其他是研究員週報，其他是值班助理的回報；超過一則的長度就在空行處切成幾則
-    const head = /^notes\/weekly\//.test(f) ? '📅 <b>週一週報</b>' : /^notes\/research\/growth-/.test(f) ? '🔁 <b>成長迭代</b>' : /^notes\/research\//.test(f) ? '🔎 <b>短影音研究員週報</b>'
+    // notes/weekly/ 是週一週報、notes/research/growth-* 是每天的成長迭代（2026-12-04）、notes/research/exp-* 是自動實驗開始和決定（2026-12-05，tool/experiments.js）、notes/research/ 其他是研究員週報，其他是值班助理的回報；超過一則的長度就在空行處切成幾則
+    const head = /^notes\/weekly\//.test(f) ? '📅 <b>週一週報</b>' : /^notes\/research\/growth-/.test(f) ? '🔁 <b>成長迭代</b>' : /^notes\/research\/exp-/.test(f) ? '🧪 <b>自動實驗</b>' : /^notes\/research\//.test(f) ? '🔎 <b>短影音研究員週報</b>'
       : /^notes\/imitation\//.test(f) ? '🎯 <b>每週模仿檢討</b>' : '🤖 <b>值班助理回報</b>';
     const parts = chunks(esc(fs.readFileSync(f, 'utf8').trim()), 3600);
     for (let i = 0; i < parts.length; i++) await send(head + (parts.length > 1 ? '（' + (i + 1) + '/' + parts.length + '）' : '') + '\n' + parts[i]);

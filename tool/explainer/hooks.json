@@ -1,5 +1,5 @@
 {
- "_說明": "v6 開頭輪流試（使用者 2026-12-02：先專注短影音、提高曝光）。cover＝封面字卡蓋 1.35 秒、0.5 秒後開口；direct＝不放封面，第 0 秒就是第一段畫面和字幕、0.15 秒開口。from 起台北日期的「日」是雙數用 even、單數用 odd；之前一律 cover。tool/short_video.py（做影片）和 tool/learning.js（比較留存）都讀這裡。短版（clips）一律 direct",
+ "_說明": "v6 開頭輪流試（使用者 2026-12-02：先專注短影音、提高曝光）。cover＝封面字卡蓋 1.35 秒、0.5 秒後開口；direct＝不放封面，第 0 秒就是第一段畫面和字幕、0.15 秒開口。from 起台北日期的「日」是雙數用 even、單數用 odd；之前一律 cover。tool/short_video.py（做影片）和 tool/learning.js（比較留存）都讀這裡。短版（clips）一律 direct。2026-12-06 起改成自動實驗 E1（research/experiments.json）：同一天早上、傍晚兩支一支 cover 一支 direct，tool/experiments.js 每晚重算，有贏家就自動寫 fixed（fixed_from 起每一支都用它）；這裡的 even／odd 只用在實驗沒排到的日子",
  "from": "2026-12-03",
  "even": "direct",
  "odd": "cover"

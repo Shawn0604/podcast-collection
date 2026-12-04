@@ -1,0 +1,219 @@
+{
+ "_說明": "自動實驗（使用者 2026-12-05：「沒有感受到你有自動在研究、研究完自動改進」）。tool/experiments.js 每天晚上（reach.yml 學習紀錄之後）重算：running 的實驗夠了就自動決定、自動套用，queued 的接著自動開始。kind：visual＝影片做法（tool/short_video.py 照 days 做）、writing＝寫稿（routine 照 data/research/experiments-live.json 的 assign 寫，short.json 加 exp）、observe＝只觀察（前後比、星期比，不是隨機分組，只記結果、不自動改）。design pair＝同一天早上、傍晚兩支一支 A 一支 B，比同一天的差（新聞多寡、粉專成長抵掉）；pattern 1＝每天換、2＝每兩天換（兩個 pair 實驗同時跑時互相抵掉）。min_n、max_n：pair 是天數、group 是每組支數。決定：B 比 A 好的機率 ≥95% → B 勝出、套用 apply.B；≤5% → A 勝出；到 max_n 還分不出來 → 留原本（A），和 YouTube 標題縮圖測試一樣。days 是每天每一支實際排到哪一組（排了就不改）",
+ "items": [
+  {
+   "id": "E1",
+   "plan": "G-2026-12-02-3",
+   "title": "開頭：封面字卡對直接開始",
+   "kind": "visual",
+   "unit": "main",
+   "arms": {
+    "A": "封面字卡蓋 1.35 秒（原本）",
+    "B": "直接開始：第 0 秒就有畫面和字幕"
+   },
+   "set": {
+    "key": "hook",
+    "A": "cover",
+    "B": "direct"
+   },
+   "arm_by": {
+    "type": "days"
+   },
+   "design": "pair",
+   "pattern": 1,
+   "metric": "hold3",
+   "also": [
+    "views24"
+   ],
+   "min_n": 5,
+   "max_n": 10,
+   "why": "FB 中文短影音平均只看 6–7.5 秒、IG 77% 前 3 秒滑走；12/3–12/5 是單雙日輪流（同一天兩支同一組，會被當天新聞多寡混在一起），12/6 起改成同一天早上、傍晚各一組",
+   "apply": {
+    "B": [
+     {
+      "json": "tool/explainer/hooks.json",
+      "set": {
+       "fixed": "direct"
+      }
+     }
+    ],
+    "A": [
+     {
+      "json": "tool/explainer/hooks.json",
+      "set": {
+       "fixed": "cover"
+      }
+     }
+    ]
+   },
+   "status": "running",
+   "days": {
+    "2026-12-06": {
+     "a": "B",
+     "b": "A"
+    }
+   },
+   "started": "2026-12-05",
+   "from": "2026-12-06"
+  },
+  {
+   "id": "E2",
+   "plan": "G-2026-11-30-2",
+   "title": "名人當主角：刊頭用「人名：原話」",
+   "kind": "writing",
+   "unit": "main",
+   "arms": {
+    "A": "刊頭寫事件和數字（原本）",
+    "B": "刊頭第一行「人名：原話」，名人當主角"
+   },
+   "arm_by": {
+    "type": "tag"
+   },
+   "verify": {
+    "field": "head",
+    "re": "^[^：:，,。]{2,8}[：:]"
+   },
+   "design": "pair",
+   "pattern": 2,
+   "metric": "views24",
+   "also": [
+    "hold3"
+   ],
+   "min_n": 5,
+   "max_n": 12,
+   "why": "證據互相矛盾：YouTube 同類 224 支有名人的 ×2.0（區間 1.2–3.4，2026-12-05 基準）、Bloomberg 黃仁勳原話短片是平常的 141 倍；但我們自己 FB 3 支黃仁勳只帶來 0–1 個追蹤（R9）。用實驗決定",
+   "instruction": "在過三關（台灣、長輩、新鮮）的題材裡，挑有大家認得的名人（黃仁勳、川普、巴菲特、鮑爾、魏哲家這類）公開說了一句話的事。刊頭第一行（head）寫「人名：原話」（原話挑最短、最反直覺的那句，不能改意思，出處寫進 evidence；head 和 head_hl 合計 22 字寬內，例：「黃仁勳：中國不是敵人」），標題 title 也用「人名：原話」開頭；刊頭第二行（head_hl）照舊寫台灣角度的問題；第一句照出片邏輯，不從職稱、日期講起。找不到過三關又有名人原話的題材：照 A 寫，exp 寫 {\"id\":\"E2\",\"arm\":\"A\",\"skip\":\"原因\"}",
+   "instruction_a": "照原本的出片邏輯：刊頭第一行寫事件和關鍵數字，不要用「人名：」開頭",
+   "apply": {
+    "B": [
+     {
+      "logic": "刊頭第一行優先用「人名：原話」：過三關的題材裡有名人說了一句話，就讓他當主角（原話不改意思、附出處）"
+     }
+    ]
+   },
+   "status": "running",
+   "days": {
+    "2026-12-06": {
+     "a": "B",
+     "b": "A"
+    }
+   },
+   "started": "2026-12-05",
+   "from": "2026-12-06"
+  },
+  {
+   "id": "E3",
+   "title": "第一句直接叫到觀眾",
+   "kind": "writing",
+   "unit": "main",
+   "arms": {
+    "A": "第一句從大數字講起（原本）",
+    "B": "第一句直接叫到觀眾：「你如果超過 50 歲…」「你手上的 0050…」"
+   },
+   "arm_by": {
+    "type": "tag"
+   },
+   "verify": {
+    "field": "first_line",
+    "re": "^(你|如果你|您)"
+   },
+   "design": "pair",
+   "pattern": 2,
+   "metric": "hold3",
+   "also": [
+    "views24"
+   ],
+   "min_n": 5,
+   "max_n": 12,
+   "why": "財訊「你超過 50 歲以上」直接叫到觀眾、是該粉專中位數的 38 倍（12/04 研究，n=1）；我們的第一句幾乎都是數字開頭，沒有比較過",
+   "instruction": "第一場第一句直接叫到 55 歲以上的觀眾，用「你」開頭，接著馬上給大數字（例：「你如果手上有高股息 ETF，這個月少領 0.2 元」）；其他照出片邏輯",
+   "instruction_a": "照原本：第一句是陳述句，主詞是台灣或事件，加大數字，不用「你」開頭",
+   "apply": {
+    "B": [
+     {
+      "logic": "第一句用「你」直接叫到觀眾，接著馬上給大數字"
+     }
+    ]
+   },
+   "status": "queued",
+   "days": {}
+  },
+  {
+   "id": "O1",
+   "plan": "G-2026-12-03-4",
+   "title": "短版挑「第一格就有大數字」的段落（改版前後比）",
+   "kind": "observe",
+   "unit": "clip",
+   "arms": {
+    "A": "改版前（12/2–12/3）",
+    "B": "改版後（12/4 起）"
+   },
+   "arm_by": {
+    "type": "period",
+    "split": "2026-12-04"
+   },
+   "design": "group",
+   "metric": "views24",
+   "also": [
+    "hold3"
+   ],
+   "from": "2026-12-02",
+   "until": "2026-12-17",
+   "why": "前後比會受粉專成長、FB 推送的起伏影響，只當參考，不自動改",
+   "status": "running",
+   "started": "2026-12-04",
+   "days": {}
+  },
+  {
+   "id": "O2",
+   "plan": "G-2026-11-28-3",
+   "title": "週六做一週回顧（週六對平日）",
+   "kind": "observe",
+   "unit": "main",
+   "arms": {
+    "A": "平日",
+    "B": "週六一週回顧"
+   },
+   "arm_by": {
+    "type": "weekday",
+    "B": [
+     6
+    ]
+   },
+   "design": "group",
+   "metric": "views24",
+   "also": [
+    "follow_rate"
+   ],
+   "from": "2026-12-02",
+   "until": "2026-12-15",
+   "why": "一週只有一支週六，兩週後也只有 2 支，只當參考",
+   "status": "running",
+   "started": "2026-12-02",
+   "days": {}
+  },
+  {
+   "id": "O3",
+   "plan": "G-2026-12-03-1",
+   "title": "影片加追蹤提示（加之前對加之後）",
+   "kind": "observe",
+   "unit": "all",
+   "arms": {
+    "A": "加之前（11/26–12/3）",
+    "B": "加之後（12/4 起）"
+   },
+   "arm_by": {
+    "type": "period",
+    "split": "2026-12-04"
+   },
+   "design": "group",
+   "metric": "follow_rate",
+   "from": "2026-11-26",
+   "until": "2026-12-16",
+   "why": "每千位看到的人帶來幾個追蹤；前後比，只當參考",
+   "status": "running",
+   "started": "2026-12-04",
+   "days": {}
+  }
+ ]
+}

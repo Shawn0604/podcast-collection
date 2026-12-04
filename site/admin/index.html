@@ -485,6 +485,12 @@
   .rs-last { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:10px; font-size:13px; color:var(--muted); } .rs-warn { color:var(--amber); font-weight:600; }
   .rs-gate { display:grid; grid-template-columns:1fr 80px auto; gap:10px; align-items:center; margin-top:10px; font-size:13px; color:var(--muted); } .rs-gate b { color:var(--ink); font-variant-numeric:tabular-nums; }
   @media (max-width:560px) { .rs-gate { grid-template-columns:1fr auto; } .rs-gate span { grid-column:1 / -1; } }
+  .lab-hb { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 4px; } .lab-hb span { font-size:12px; background:var(--soft); border-radius:999px; padding:3px 10px; color:var(--ink2); } .lab-hb span.ok::before { content:'● '; color:var(--leaf); } .lab-hb span.old::before { content:'● '; color:var(--amber); }
+  .lab-ex { border-top:1px solid var(--hair); padding:12px 0 4px; } .lab-eh { display:flex; justify-content:space-between; gap:8px; align-items:baseline; flex-wrap:wrap; } .lab-eh b { font-size:15px; }
+  .lab-ab { display:grid; grid-template-columns:auto 1fr auto; gap:4px 10px; align-items:center; margin:8px 0 4px; font-size:13px; } .lab-ab em { font-style:normal; font-weight:700; width:22px; height:22px; border-radius:6px; display:grid; place-items:center; background:var(--soft); }
+  .lab-ab em.b { background:color-mix(in srgb, var(--leaf) 18%, var(--card)); color:var(--leaf); } .lab-ab span { color:var(--ink2); } .lab-ab b { font-variant-numeric:tabular-nums; white-space:nowrap; } .lab-ab b small { font-weight:400; color:var(--muted); margin-left:4px; }
+  .tag.win { background:color-mix(in srgb, var(--leaf) 16%, var(--card)); color:var(--leaf); } .tag.lose { background:color-mix(in srgb, var(--amber) 16%, var(--card)); color:var(--amber); }
+  .lab-tl .tag { margin-right:6px; }
   .rs-learned { list-style:none; margin:0; padding:0; font-size:14px; line-height:1.6; } .rs-learned li { display:flex; gap:8px; padding:6px 0; border-top:1px solid var(--hair); } .rs-learned li:first-child { border-top:0; } .rs-li { flex:none; }
   .rs-more { margin-top:8px; } .rs-more summary { cursor:pointer; font-size:13px; color:var(--muted); padding:4px 0; }
   .rs-stepsl { margin:6px 0 0; padding-left:20px; line-height:1.7; } .rs-state { color:var(--ink2); font-weight:600; }
@@ -1780,6 +1786,37 @@ async function renderResearch(useCached) {
     + '<div class="rs-last">' + (g ? '<span>上一次 ' + md(g.date) + '</span>' + (stale ? '<span class="rs-warn">超過一週沒有更新，上週一可能沒跑完</span>' : '') : '<span>還沒跑過</span>')
     + (auto && auto.msg && (auto.started || !/還在量/.test(auto.msg)) ? '<span>' + esc(auto.msg) + '</span>' : '') + '</div>'  // 還在量的進度看下面那條就好
     + (cov >= 5 ? '' : '<div class="rs-gate"><span>寫稿實驗要等 5 支短影音量到 24 小時才自動開始（' + ((bot.learning && bot.learning.coverage && bot.learning.coverage.baseline_from) ? md(bot.learning.coverage.baseline_from) + ' 改版後的才算' : '') + '）</span><div class="meter warm"><i style="width:' + Math.min(100, cov / 5 * 100) + '%"></i></div><b>' + cov + '／5</b></div>') + '</div>';  // 量夠了就不用顯示
+  // ---- AI 自動改進（使用者 2026-12-05：「沒有感受到你有自動在研究、研究完自動改進」）：每天兩支一支 A 一支 B、每晚自動決定、自動套用；
+  // 下面是 AI 這幾天自己做了什麼。資料：bot.lab（tool/admin_bundle.js lab()；實驗是 tool/experiments.js 每晚寫的）----
+  const lab = bot.lab || {}, lv = lab.live || null, hb = lab.heart || {};
+  const UNIT = { views24: ' 次', hold3: '%', follow_rate: ' 位' };
+  const tagOf = l => '<span class="tag' + (/^B 勝出/.test(l) ? ' win' : /^A 勝出/.test(l) ? ' lose' : '') + '">' + esc(l || '剛開始') + '</span>';
+  const mdd = d => d ? md(d).replace(/（.）/, '') : '—';
+  const daysAgo = d => d ? Math.floor((Date.parse(T + 'T12:00:00Z') - Date.parse(String(d).slice(0, 10) + 'T12:00:00Z')) / 864e5) : 99;
+  const atMs = lv && lv.at ? Date.parse(lv.at) : null;
+  const beat = (name, d, maxAge, when) => '<span class="' + (daysAgo(d) <= maxAge ? 'ok' : 'old') + '">' + name + '　' + (d ? when : '還沒跑過') + '</span>';
+  const exRow = x => { const e = x.eval || {}, A = e.A || {}, B = e.B || {}, u = UNIT[x.metric] || '';
+    return '<div class="lab-ex"><div class="lab-eh"><b>' + esc(x.title) + '</b>' + tagOf(e.label) + '</div>'
+      + '<div class="lab-ab"><em>A</em><span>' + esc(x.arms.A) + '</span><b>' + (A.show == null ? '—' : nfmt(A.show) + u) + '<small>' + (A.n || 0) + ' 支</small></b>'
+      + '<em class="b">B</em><span>' + esc(x.arms.B) + '</span><b>' + (B.show == null ? '—' : nfmt(B.show) + u) + '<small>' + (B.n || 0) + ' 支</small></b></div>'
+      + '<p class="note">' + [e.name ? esc(e.name) + (e.lift ? '：B 是 A 的 ' + esc(e.lift) + '（B 比較好的機率 ' + Math.round((e.p || 0) * 100) + '%' + (e.adjusted ? '，已扣掉同時在比的另一個' : '') + '）' : '') : '',
+          x.kind === 'observe' ? mdd(x.until) + ' 結案，前後比只當參考' : '量了 ' + (e.n || 0) + '／' + x.min_n + ' 天',
+          x.kind !== 'observe' && x.eta ? '最快 ' + mdd(x.eta.min) + '、最晚 ' + mdd(x.eta.max) + ' 自動決定' : '',
+          x.kind !== 'observe' && x.if_b ? 'B 勝出就自動：' + esc(x.if_b) : ''].filter(Boolean).join('・') + '</p>'
+      + (x.kind !== 'observe' && x.min_n ? '<div class="meter warm"><i style="width:' + Math.min(100, (e.n || 0) / x.min_n * 100) + '%"></i></div>' : '') + '</div>'; };
+  const runs = lv ? (lv.running || []) : [], ab = runs.filter(x => x.kind !== 'observe'), obs = runs.filter(x => x.kind === 'observe');
+  const TLI = { change: '✏️', keep: '➖', try: '🧪' };
+  const tl = lab.timeline || [];
+  const runAt = Date.parse(T + 'T15:30:00Z');  // 每天台北 23:30（reach.yml）
+  const labCard = '<div class="card hl"><div class="rs-ah"><h2>AI 自動改進</h2><span class="rs-nx">每天 <b>' + auHM(runAt) + '（台北 23:30）</b> 重算</span></div>'
+    + '<p class="note">每天兩支影片，一支用原本的做法（A）、一支用新做法（B），晚上用 FB 的成績算哪個好：有把握就自動改規則、寫進修改紀錄並私訊你；量到上限還分不出來就留原本（和 YouTube 標題、縮圖 A/B 測試同一套規則）</p>'
+    + '<div class="lab-hb">' + beat('每晚實驗', lv && lv.date, 1, atMs ? mdd(lv.date) + ' ' + auHM(atMs) + '（台北 ' + zHM(atMs, 'Asia/Taipei') + '）' : '') + beat('每週重算出片邏輯', hb.logic, 8, mdd(hb.logic)) + beat('每週模仿檢討', hb.imitation, 8, mdd(hb.imitation)) + '</div>'
+    + '<h3 class="rs-h3">正在比　<span class="note">' + ab.length + ' 個</span></h3>' + (ab.length ? ab.map(exRow).join('') : '<p class="empty">沒有正在比的；成長迭代每天會補排隊</p>')
+    + (lv && (lv.queue || []).length ? '<p class="note">排隊（上一個結束就自動開始）：' + lv.queue.map(x => esc(x.title)).join('、') + '</p>' : '')
+    + (obs.length ? more('只當參考的前後比（' + obs.length + ' 個）', obs.map(exRow).join('')) : '')
+    + '<h3 class="rs-h3">AI 最近自己做了什麼</h3>' + (tl.length ? '<ul class="rs-learned lab-tl">' + tl.slice(0, 6).map(x => '<li><span class="rs-li">' + (TLI[x.kind] || '•') + '</span><span><b>' + mdd(x.date) + '</b>　<span class="tag">' + esc(x.src) + '</span>' + esc(x.text) + '</span></li>').join('') + '</ul>'
+        + more('更早的 ' + Math.max(0, tl.length - 6) + ' 項', tl.length > 6 ? '<ul class="rs-learned lab-tl">' + tl.slice(6).map(x => '<li><span class="rs-li">' + (TLI[x.kind] || '•') + '</span><span><b>' + mdd(x.date) + '</b>　<span class="tag">' + esc(x.src) + '</span>' + esc(x.text) + '</span></li>').join('') + '</ul>' : '') : '<p class="empty">還沒有</p>')
+    + '</div>';
   // ---- 每週模仿檢討（使用者 2026-12-02：最重要的就是模仿；學習對象不限一個帳號）----
   const im = bot.imitation || {}, L = im.latest;
   const tz8 = Date.now() + 8 * 3600e3, d8 = new Date(tz8), w8 = d8.getUTCDay(), m8 = d8.getUTCHours() * 60 + d8.getUTCMinutes();
@@ -1807,7 +1844,7 @@ async function renderResearch(useCached) {
         + ((im.benchmarks || []).concat(im.candidates || []).length ? '<ul class="rs-learned">' + (im.benchmarks || []).map(b => '<li><span class="rs-li">★</span><span><b>' + esc(b.name) + '</b>　<span class="note">' + esc(b.why || '') + '</span></span></li>').join('')
             + (im.candidates || []).map(b => '<li><span class="rs-li">☆</span><span><b>' + esc(b.name) + '</b>　<span class="note">' + esc(b.why || '') + '</span></span></li>').join('') + '</ul><p class="note">★ 連續上榜的固定對象・☆ 候選</p>' : '')) : '')
     + '</div>';
-  main.innerHTML = head + autoCard + imCard + board + funnel + backlogCard + decideCard + tryCard + learnCard + refCard;
+  main.innerHTML = head + labCard + board + funnel + backlogCard + decideCard + tryCard + learnCard + imCard + autoCard + refCard;  // 2026-12-05：AI 自動改進放最上面；每週一自動執行、模仿檢討移到下面
   wireTips(main);
   main.querySelectorAll('[data-plan]').forEach(b => b.onclick = async () => {
     const a = b.dataset.a, it = plan.find(x => x.id === b.dataset.plan) || {};
