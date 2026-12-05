@@ -1055,7 +1055,10 @@ def main_v6(short, issue_dir, out):
     print(f'完成：{mp4.name}  {total:.1f} 秒  旁白 {model}  {n} 句（v6，開頭 {timing.get("hook", "cover")}）')
     if model == 'edge':
         print('注意：edge-tts 的聲音只供內部試聽，不可公開發布')
-    if short.get('lang', 'zh') == 'zh' and os.environ.get('SHORT_CLIPS', '1') != '0':
+    # 15 秒版（"length": "15s"，自動實驗 E5）：主影片本身就是一支精華的長度，再剪短版只會重複同一段，那支不做短版
+    if short.get('length') == '15s':
+        print('15 秒版：不另外做短版（主影片就是精華的長度）')
+    elif short.get('lang', 'zh') == 'zh' and os.environ.get('SHORT_CLIPS', '1') != '0':
         import clips
         try:
             clips.main(str(script), str(work), str(out))

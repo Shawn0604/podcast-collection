@@ -92,9 +92,10 @@ const fit5 = s => [
 // 一支 60–85 秒、5–8 場；每場 1–3 個畫面元素，跟著旁白第幾句（at）出現；至少一個「本節目換算」；每場要有出處。
 const TYPES6 = ['quote', 'chips', 'timeline', 'entity', 'bars', 'counter', 'formula', 'block', 'route', 'checks', 'note', 'split', 'datecard', 'question', 'map'];
 const LIMITS6 = { scenes: [5, 8], chars: [220, 260], line: 16, els: [1, 3] };  // 2026-12-02：290 字用第二個語音模型念成 92.2 秒、超過 88 秒上限，上限改 260（約 83 秒）
-// 30 秒版（"length": "short"，2026-12-05 使用者：「適不適真的 <15 秒的效果比較好」→ 自動實驗 E5 比 30 秒版和現在的長度）：
-//   3–4 場、100–125 字（12/5 傍晚放慢後的實測：254 字 6 場念成 65.2 秒，約每秒 4.2 字；加片頭片尾和場間停頓約 28–34 秒）；最後一場只要請留言＋固定結尾，不要求請收藏（放不下）
-const LIMITS6S = { scenes: [3, 4], chars: [100, 125] };
+// 15 秒版（"length": "15s"，2026-12-05 使用者：「適不適真的 <15 秒的效果比較好」「以每支影片來說 97/13 遠遠大於 38/10」→ 自動實驗 E5 比 15 秒以下和現在的長度）：
+//   2 場、38–50 字（12/5 傍晚放慢後的實測：254 字 6 場念成 65.2 秒，約每秒 4.2 字；加片頭 0.5、場間 0.6×2、片尾 1.2 秒，約 12–15 秒）；
+//   第一場大數字＋換算，最後一場只放固定結尾，不要求請留言、請收藏（放不下）
+const LIMITS6S = { scenes: [2, 2], chars: [38, 50] };
 // 畫面寬度：中文一個字算 1，英數字算 0.55（「Megaspeed」約 5 個字寬）
 const wid = s => [...String(s || '').replace(/[*\s]/g, '')].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? 0.55 : 1), 0);
 let COUNTRIES = null;
@@ -183,13 +184,13 @@ function checkV6(j, errors) {
   if (j.lang === 'en') errors.push('v6 is Chinese only for now');
   // 自動實驗 E4（共鳴句）：resonance 要是旁白裡的原句，實驗才算得準
   if (j.resonance != null && !sc.some(s => (s.lines || []).some(l => String(l).includes(String(j.resonance).trim())))) errors.push('resonance 要是旁白裡的原句（照抄那一句）');
-  if (j.length != null && j.length !== 'short') errors.push('length 只能是 "short"（30 秒版）或不寫（原本的長度）');
-  const short = j.length === 'short', LIM = short ? Object.assign({}, LIMITS6, LIMITS6S) : LIMITS6;
+  if (j.length != null && j.length !== '15s') errors.push('length 只能是 "15s"（15 秒版）或不寫（原本的長度）');
+  const short = j.length === '15s', LIM = short ? Object.assign({}, LIMITS6, LIMITS6S) : LIMITS6;
   if (j.head_dir != null && !['up', 'down'].includes(j.head_dir)) errors.push('head_dir 只能是 up（漲，紅）或 down（跌，綠）');
   if (!j.head || wid(j.head) + wid(j.head_hl) > 22) errors.push('v6 要寫 head（刊頭：事件）和 head_hl（台灣角度的問題），合計 22 字寬內');
   if (!Array.isArray(j.cover) || j.cover.length !== 2 || j.cover.some(x => !x || wid(x) > 7)) errors.push('cover 要 2 行（片頭大字），每行 7 字內');
   if (j.cover_num != null && (!String(j.cover_num).trim() || wid(j.cover_num) > 5.5)) errors.push('cover_num（封面的大數字，例：「2,404 億」）太寬：數字加單位大約 6 個數字＋1 個中文字以內');  // 封面字 168px，一行約 5.5 個中文字寬
-  if (sc.length < LIM.scenes[0] || sc.length > LIM.scenes[1]) errors.push('scenes 要 ' + LIM.scenes.join('–') + ' 場' + (short ? '（30 秒版）' : '') + '，現在 ' + sc.length);
+  if (sc.length < LIM.scenes[0] || sc.length > LIM.scenes[1]) errors.push('scenes 要 ' + LIM.scenes.join('–') + ' 場' + (short ? '（15 秒版）' : '') + '，現在 ' + sc.length);
   let chars = 0, formula = 0;
   sc.forEach((s, i) => {
     const at = '第 ' + (i + 1) + ' 場', last = i === sc.length - 1;
@@ -213,11 +214,11 @@ function checkV6(j, errors) {
     if (last && !els.some(e => e.type === 'question')) errors.push('最後一場要有 question 元素（結尾的問題）');
     if (last && ![BYE9, BYE8, BYE7, BYE6, BYE5].includes(lines.slice(-1)[0])) errors.push('最後一句固定是：' + BYE9);
     // 使用者 2026-12-02（學 Jay超人：結尾請留言、請收藏明天對照）：Facebook 推薦看留言、收藏、分享
-    if (last && !lines.slice(0, -1).some(l => /留言/.test(l))) errors.push('最後一場要有一句請留言：問一個好回答的二選一，例：「你猜電子業還是傳產？留言告訴我」');
+    if (last && !short && !lines.slice(0, -1).some(l => /留言/.test(l))) errors.push('最後一場要有一句請留言：問一個好回答的二選一，例：「你猜電子業還是傳產？留言告訴我」');
     if (last && !short && !lines.slice(0, -1).some(l => /收藏/.test(l))) errors.push('最後一場要有一句請收藏，給一個回來對照的日期，例：「先收藏，1 月 25 日拿出來對照」');
   });
   if (!formula) errors.push('至少要有一個 formula（本節目換算／估算，把算式寫出來）');
-  if (chars < LIM.chars[0] || chars > LIM.chars[1]) errors.push('旁白總共 ' + chars + ' 字，' + (short ? '30 秒版要 ' + LIM.chars.join('–') + ' 字（約 28–34 秒）' : 'v6 要 ' + LIM.chars.join('–') + ' 字（約 60–85 秒）'));
+  if (chars < LIM.chars[0] || chars > LIM.chars[1]) errors.push('旁白總共 ' + chars + ' 字，' + (short ? '15 秒版要 ' + LIM.chars.join('–') + ' 字（約 12–15 秒）' : 'v6 要 ' + LIM.chars.join('–') + ' 字（約 60–85 秒）'));
   (j.evidence || []).forEach((x, i) => { if (!x || !/^https?:\/\//.test(x.url || '') || !x.source || !x.fact) errors.push('evidence 第 ' + (i + 1) + ' 項要有 source、url（你打開過的網址）、fact（那一頁寫的事實與數字）'); });
   return chars;
 }

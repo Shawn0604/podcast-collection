@@ -29,7 +29,8 @@ const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toI
 const between = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
 const md = d => Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10));
 const BOOT = 2000;
-const METRIC = { views24: '24 小時觀看', hold3: '3 秒還在看', follow_rate: '每千位看到的人帶來的追蹤' };
+// follows（2026-12-05 使用者：「以每支影片來說 97/13 遠遠大於 38/10」）：每支影片帶來幾個追蹤。一天能發的支數固定，同一個時段發哪一種，看的就是每支帶來多少追蹤
+const METRIC = { views24: '24 小時觀看', hold3: '3 秒還在看', follow_rate: '每千位看到的人帶來的追蹤', follows: '每支影片帶來的追蹤' };
 
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const hash = s => [...String(s)].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
@@ -55,6 +56,7 @@ function value(metric, r) {
   if (metric === 'views24') return r.views_24h > 0 ? Math.log(r.views_24h) : null;
   if (metric === 'hold3') return r.age_h >= 20 ? hold3(r.watch) : null;
   if (metric === 'follow_rate') return r.fb && r.fb.reach > 0 && r.fb.follows != null ? { f: r.fb.follows, r: r.fb.reach } : null;
+  if (metric === 'follows') return r.age_h >= 72 && r.fb && r.fb.follows != null ? r.fb.follows : null;  // 追蹤要發片 72 小時才穩
   return null;
 }
 function inUnit(e, r) {
@@ -92,12 +94,14 @@ function show(metric, vals) {
   if (!vals.length) return null;
   if (metric === 'views24') return Math.round(Math.exp(median(vals)));
   if (metric === 'hold3') return Math.round(mean(vals));
+  if (metric === 'follows') return Math.round(mean(vals) * 10) / 10;
   const f = vals.reduce((s, v) => s + v.f, 0), r = vals.reduce((s, v) => s + v.r, 0);
   return r ? Math.round(f / r * 10000) / 10 : null;
 }
 function liftText(metric, d) {
   if (d == null) return '';
   if (metric === 'hold3') return (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(1) + ' 個百分點';
+  if (metric === 'follows') return (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(1) + ' 個追蹤';
   return '×' + Math.exp(d).toFixed(2);
 }
 // 兩個 pair 實驗同時跑時（一個每天換、一個每兩天換）：同一天 B − A 的差裡，另一個實驗的影響是 +（它的 B 也在這支）或 −（在另一支）。
@@ -388,7 +392,7 @@ function run(opts) {
       if (today > e.until) { winner = ev.p == null ? 'none' : ev.p >= 0.95 ? 'B' : ev.p <= 0.05 ? 'A' : 'none'; why = '觀察期結束'; }
     } else if (ev.n >= e.min_n && ev.p >= 0.95) {
       // 護欄：北極星是追蹤。B 的觀看或留存比較好、但每千位看到的人帶來的追蹤明顯比較差（B 比 A 好的機率 ≤10%）→ 不上線
-      guard = e.metric === 'follow_rate' ? null : evaluate(e, rows, 'follow_rate', db.items);
+      guard = e.metric === 'follow_rate' || e.metric === 'follows' ? null : evaluate(e, rows, 'follow_rate', db.items);  // 指標本身就是追蹤的不用再護
       const g = guard && guard.p != null && guard.A.n >= 3 && guard.B.n >= 3 ? guard : null;
       if (g && g.p <= 0.1) { winner = 'A'; why = '量了 ' + ev.n + ' 天，B 的' + METRIC[e.metric] + '比較好（' + Math.round(ev.p * 100) + '%），但每千位看到的人帶來的追蹤 A ' + g.A.show + '、B ' + g.B.show + '（B 比 A 好的機率只有 ' + Math.round(g.p * 100) + '%）；追蹤是北極星，不上線'; }
       else { winner = 'B'; why = '量了 ' + ev.n + ' 天，B 比 A 好的機率 ' + Math.round(ev.p * 100) + '%' + (g ? '；追蹤沒有變差（每千位看到的人 A ' + g.A.show + '、B ' + g.B.show + ' 位）' : ''); }
@@ -469,6 +473,9 @@ function run(opts) {
       kids: db.items.filter(x => x.parent === e.id).map(x => ({ id: x.id, status: x.status, winner: x.result ? x.result.winner : null })) })).sort((a, b) => a.decided < b.decided ? 1 : -1).slice(0, 12),
     queue: order.filter(e => e.status === 'queued').map(e => ({ id: e.id, title: e.title, arms: e.arms, why: e.why || '', source: e.source || 'daily', rule: e.source_rule || null, topic: e.source_topic || null, metric: e.metric, parent: e.parent || null, retest_of: e.retest_of || null })),
     refine: refineList(db.items),
+    // 後台〈自動迭代〉點 ① 提案看得到這 7 天提了哪些（含已經開始、拿掉的）
+    proposed: db.items.filter(e => e.kind !== 'observe' && e.design === 'pair' && (e.queued || e.started) && (e.queued || e.started) > addDays(today, -7) && (e.queued || e.started) <= today)
+      .map(e => ({ id: e.id, title: e.title, source: e.source || 'daily', date: e.queued || e.started, status: e.status, why: e.why || '', result: e.result ? e.result.text || '' : '' })),
     assign, events, idle_since: db.idle_since || null,
     kpi: kpi(db.items, rows, today, healths),
   };

@@ -270,10 +270,19 @@ assert.ok(/模仿/.test(R('experiments.json').items[0].result.text) && lq.events
 const rvr = X.reverseOf(Object.assign(dec('E57', 'B'), { source_rule: 'person', apply: { B: [{ logic: 'x' }] } }), [], '2026-12-20', 'w');
 assert.deepStrictEqual([rvr.source_rule, rvr.flip], ['person', true]);
 
-// 15. 片長實驗（E5，2026-12-05）：B 組的 short.json 要寫 "length": "short"（check_short 照 30 秒版的字數檢查）；A 組不能寫
-const vlen = { field: 'length', re: '^short$' };
-assert.deepStrictEqual([X.verifies(vlen, 'short'), X.verifies(vlen, ''), X.verifies(vlen, 'long')], [true, false, false]);
+// 15. 片長實驗（E5，2026-12-05）：B 組的 short.json 要寫 "length": "15s"（check_short 照 15 秒版的字數檢查）；A 組不能寫
+const vlen = { field: 'length', re: '^15s$' };
+assert.deepStrictEqual([X.verifies(vlen, '15s'), X.verifies(vlen, ''), X.verifies(vlen, 'short')], [true, false, false]);
 const realE5 = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'research', 'experiments.json'), 'utf8')).items.find(e => e.id === 'E5');
-assert.ok(realE5 && realE5.source === 'user' && realE5.metric === 'follow_rate' && realE5.verify.field === 'length', 'E5 排在待測試：使用者同意的、比追蹤、檢查 length');
+assert.ok(realE5 && realE5.source === 'user' && realE5.metric === 'follows' && realE5.verify.field === 'length', 'E5 排在待測試：使用者同意的、比每支帶來的追蹤、檢查 length');
+// 指標 follows（每支影片帶來的追蹤，2026-12-05 使用者：「以每支影片來說 97/13 遠遠大於 38/10」）：發片 72 小時後才算；同一天兩支相減
+assert.strictEqual(X.value('follows', { age_h: 80, fb: { reach: 100, follows: 4 } }), 4);
+assert.strictEqual(X.value('follows', { age_h: 48, fb: { reach: 100, follows: 4 } }), null, '72 小時前追蹤還沒穩，不算');
+const eF = { id: 'TF', design: 'pair', unit: 'main', from: '2026-12-06', pattern: 1, arm_by: { type: 'days' } };
+eF.days = days0(eF);
+const fr = rows(10, 1, eF).map((r, k) => Object.assign(r, { age_h: 90, fb: { reach: 500, follows: (eF.days[r.date][r.short.startsWith('b/') ? 'b' : 'a'] === 'B' ? 6 : 2) + (k % 3) } }));
+const evF = X.evaluate(eF, fr, 'follows');
+assert.ok(evF.p >= 0.95 && evF.B.show > evF.A.show && /^\+/.test(evF.lift) && /個追蹤$/.test(evF.lift), 'B 每支多 4 個追蹤：B 比較好的機率要很高：' + JSON.stringify(evF));
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('test_experiments 通過');

@@ -501,6 +501,13 @@
   .it-flow b { display:block; font-size:22px; font-weight:800; line-height:1.3; margin:4px 0 2px; font-variant-numeric:tabular-nums; }
   .it-flow span { display:block; font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
   .it-flow + .note { margin:10px 0 0; }
+  /* 五步每一步都可以點（2026-12-05 使用者：「這幾個每個應該都要可以點，我要看到」）：點了在下面展開那一步的清單，再點一次收起來 */
+  .it-flow li[data-k] { cursor:pointer; transition:box-shadow .15s; }
+  .it-flow li[data-k]:hover, .it-flow li[data-k]:focus-visible { box-shadow:0 0 0 2px color-mix(in srgb, var(--leaf) 55%, transparent); outline:none; }
+  .it-flow li.sel { box-shadow:0 0 0 2px var(--leaf); }
+  .it-flow li .it-go { display:block; margin-top:6px; font-size:11px; font-weight:700; color:var(--leaf); }
+  .it-pane { margin-top:14px; padding:14px 16px; border-radius:12px; background:var(--soft); }
+  .it-pane h3 { margin:0 0 8px; font-size:15px; }
   @media (max-width:720px) { .it-flow { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; } .it-flow li + li::before { display:none; } .it-flow b { font-size:19px; } }
   @media (max-width:400px) { .it-flow li { padding:10px 11px; } .it-flow b { font-size:17px; } }
   .it-days { display:grid; gap:14px; margin-top:10px; }
@@ -1752,7 +1759,7 @@ async function renderIterate(useCached) {
   // ---- 五步一圈 ----
   const sQ = queue.length >= G.queued ? 'ok' : ab.length < G.running ? 'bad' : 'warn';
   const sR = ab.length < G.running ? 'warn' : fpct != null && fpct < G.follow_pct ? 'bad' : 'ok';
-  const step = (c, n, label, val, txt, on) => '<li class="' + (c === 'bad' ? 'bad' : on ? 'on' : '') + '"><small><i class="it-d ' + c + '"></i>' + n + '　' + label + '</small><b>' + val + '</b><span>' + txt + '</span></li>';
+  const step = (c, n, label, val, txt, on) => '<li class="' + (c === 'bad' ? 'bad' : on ? 'on' : '') + '" data-k="' + ('①②③④⑤'.indexOf(n) + 1) + '" role="button" tabindex="0" aria-expanded="false"><small><i class="it-d ' + c + '"></i>' + n + '　' + label + '</small><b>' + val + '</b><span>' + txt + '</span><span class="it-go">看清單 ▾</span></li>';
   const flowCard = '<div class="card hl"><ol class="it-flow f5">'
     + step(wkOld ? 'warn' : 'ok', '①', '提案', K ? K.w7.proposed + ' 個' : '—', (K ? '這 7 天提的' : '每晚重算後就有') + '：每週一看同類頻道、每天成長迭代補')
     + step(sQ, '②', '待測試', queue.length + ' 個', queue.length ? '下一個：' + esc(queue[0].title) : lv && lv.idle_since ? mdd(lv.idle_since) + ' 起空著，已私訊' : '空了，成長迭代會補')
@@ -1760,7 +1767,7 @@ async function renderIterate(useCached) {
     + step(shipped.length ? 'ok' : '', '④', '上線', shipped.length + ' 個', shipped.length ? '最近：' + esc(shipped[0].title) : '有把握、追蹤沒變差才改隔天的出片邏輯')
     + step(flagged.length ? 'bad' : vfy.length ? 'ok' : '', '⑤', '驗收', vfy.length ? (vfy.length - flagged.length) + '／' + vfy.length + ' 通過' : toVerify.length ? mdd(toVerify[0]) : '—',
       flagged.length ? flagged.length + ' 個沒過，已排改回原本的測試' : toVerify.length ? '第一個驗收日：上線 14 天後看追蹤有沒有掉' : '上線 14 天後看追蹤有沒有掉')
-    + '</ol>'
+    + '</ol><div class="it-pane" id="itPane" hidden></div>'
     + '<p class="it-back">④ 上線的做法變成新的 A，接著提一個再往前一步的細修版（B1）來挑戰；⑤ 驗收沒過就回到 ②，排「要不要改回原本」的測試。一圈一圈轉，越修越好</p>'
     + '<div class="lab-hb">' + beat(!wkOld, '每週一提案：上次 ' + (wk ? mdd(wk.date) : '還沒跑') + '・下次 ' + mdd(nextMon) + ' ' + tw(nextMon, '00:00'))
     + beat(!dayOld, '每晚測試（週一也跑）：上次 ' + (atMs ? mdd(lv.date) + ' ' + auHM(atMs) + '（台北 ' + zHM(atMs, 'Asia/Taipei') + '）' : '還沒跑') + '・每晚 ' + tw(T, '23:30')) + '</div>'
@@ -1845,7 +1852,7 @@ async function renderIterate(useCached) {
     + '</div>';
 
   // ---- ②③ 待測試、測試（每晚，週一也跑）----
-  const UNIT = { views24: ' 次', hold3: '%', follow_rate: ' 位' };
+  const UNIT = { views24: ' 次', hold3: '%', follow_rate: ' 位', follows: ' 個' };
   const label = l => '<span class="tag' + (/^B 勝出/.test(l) ? ' win' : /^A 勝出/.test(l) ? ' lose' : '') + '">' + esc(l || '剛開始') + '</span>';
   const hLine = h => { if (!h || !h.due) return '';
     return '<p class="it-hl"><span class="it-dots">' + (h.list || []).map(x => '<i class="' + DOT[x.state] + '" title="' + mdd(x.date) + ' ' + SLOT[x.slot] + '：' + STATE[x.state] + '"></i>').join('') + '</span>'
@@ -1861,7 +1868,7 @@ async function renderIterate(useCached) {
           x.kind !== 'observe' && x.if_b ? 'B 勝出就自動：' + esc(x.if_b) : ''].filter(Boolean).join('・') + '</p>'
       + (x.kind !== 'observe' ? hLine(x.health) : '')
       + (x.kind !== 'observe' && x.min_n ? '<div class="meter warm"><i style="width:' + Math.min(100, (e.n || 0) / x.min_n * 100) + '%"></i></div>' : '') + '</div>'; };
-  const SRC = { weekly: '每週一提的', verify: '驗收沒過排的', daily: '成長迭代提的', user: '你同意要測的' };
+  const SRC = { weekly: '每週一提的', verify: '驗收沒過排的', daily: '成長迭代提的', user: '你同意要測的', imitate: '模仿成長最快的同類' };
   const src = x => '<span class="tag' + (x.source === 'verify' || x.retest_of ? ' pending' : x.source === 'refine' ? ' active' : '') + '">'
     + (x.source === 'refine' ? '細修 ' + esc(x.parent || '') + ' 的贏家' : x.retest_of ? '重新驗證 ' + esc(x.retest_of) : SRC[x.source] || SRC.daily) + '</span>';
   const dailyCard = '<div class="card"><div class="rs-ah"><h2>②③ 待測試、測試：每晚自動決定</h2><span class="rs-nx">每晚 <b>' + tw(T, '23:30') + '</b>，週一也跑</span></div>'
@@ -1897,7 +1904,36 @@ async function renderIterate(useCached) {
     + '<h3 class="rs-h3">AI 最近自己做了什麼</h3>' + (tl.length ? '<ul class="rs-learned lab-tl">' + tl.slice(0, 6).map(tlRow).join('') + '</ul>'
       + more('更早的 ' + Math.max(0, tl.length - 6) + ' 項', tl.length > 6 ? '<ul class="rs-learned lab-tl">' + tl.slice(6).map(tlRow).join('') + '</ul>' : '') : '<p class="empty">還沒有</p>')
     + '</div>';
+  // ---- 五步一圈：點哪一步，就在下面展開那一步的清單 ----
+  const PST = { queued: ['pending', '待測試'], running: ['active', '正在測'], decided: ['win', '測完'], dropped: ['lose', '拿掉了'] };
+  const props = lv ? lv.proposed : null;
+  const decLi = x => { const w = WIN[x.winner] || WIN.none;
+    return '<li><span class="rs-li">' + (x.winner === 'B' ? '✅' : '➖') + '</span><span><b>' + mdd(x.decided) + '</b>　<span class="tag ' + w[0] + '">' + w[1] + '</span>' + vTag(x) + ' ' + esc(x.text || x.title)
+      + (x.verified && x.verified.text ? '<br><span class="note">驗收：' + esc(x.verified.text) + '</span>' : '') + '</span></li>'; };
+  const qList = queue.length ? '<ol class="it-q">' + queue.map(x => '<li><b>' + esc(x.title) + '</b> ' + src(x) + '<br><span class="note">A：' + esc(x.arms.A) + '　B：' + esc(x.arms.B) + '</span>' + (x.why ? '<br><span class="note">' + esc(x.why) + '</span>' : '') + '</li>').join('') + '</ol>' : '';
+  const PANE = {
+    1: '<h3>① 提案：這 7 天提的</h3>' + (props == null ? '<p class="empty">每晚 ' + tw(T, '23:30') + ' 重算後就有清單</p>'
+      : props.length ? '<ul class="rs-learned">' + props.map(x => { const t = PST[x.status] || ['', esc(x.status)];
+          return '<li><span class="rs-li">💡</span><span><b>' + esc(x.id) + '　' + esc(x.title) + '</b> ' + src(x) + ' <span class="tag ' + t[0] + '">' + t[1] + '</span><br><span class="note">' + mdd(x.date) + ' 提・' + esc(x.result || x.why) + '</span></span></li>'; }).join('') + '</ul>'
+      : '<p class="empty">這 7 天沒有新的提案</p>'),
+    2: '<h3>② 待測試：' + queue.length + ' 個，照這個順序開始</h3>' + (qList || '<p class="empty">空了</p>') + '<p class="note">先後：驗收沒過的 → 你同意要測的 → 模仿成長最快的同類；測試的位子（' + G.running + ' 個）空出來的當晚自動開始</p>',
+    3: '<h3>③ 測試：正在測 ' + ab.length + '／' + G.running + ' 個</h3>' + (ab.length ? ab.map(exRow).join('') : '<p class="empty">沒有正在測的</p>'),
+    4: '<h3>④ 上線：測完的結果</h3>' + (decided.length ? '<ul class="rs-learned">' + decided.map(decLi).join('') + '</ul>' : '<p class="empty">還沒有測完的' + (eta ? '：最快 ' + mdd(eta) + ' 有結果' : '') + '。B 比 A 好的機率 ≥95%、而且追蹤沒有變差，才改隔天的出片邏輯</p>'),
+    5: '<h3>⑤ 驗收：上線 14 天後看追蹤有沒有掉</h3>' + (shipped.length ? '<ul class="rs-learned">' + shipped.map(decLi).join('') + '</ul>' : '<p class="empty">還沒有上線的做法，所以還沒有要驗收的</p>'),
+  };
   main.innerHTML = head + flowCard + kpiCard + dayCard + sopCard + weeklyCard + dailyCard + doneCard;
+  const pane = main.querySelector('#itPane');
+  main.querySelectorAll('.it-flow li[data-k]').forEach(li => {
+    const go = () => {
+      const was = li.classList.contains('sel');
+      main.querySelectorAll('.it-flow li[data-k]').forEach(x => { x.classList.remove('sel'); x.setAttribute('aria-expanded', 'false'); x.querySelector('.it-go').textContent = '看清單 ▾'; });
+      if (was) { pane.hidden = true; return; }
+      li.classList.add('sel'); li.setAttribute('aria-expanded', 'true'); li.querySelector('.it-go').textContent = '收起來 ▴';
+      pane.innerHTML = PANE[li.dataset.k]; pane.hidden = false;
+    };
+    li.addEventListener('click', go);
+    li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
 }
 async function renderResearch(useCached) {
   const head = '<h1>研究</h1><p class="sub">核心：FB 追蹤人數一週比一週多；曝光、訂閱一起看，而且讀者覺得有幫助</p>';
