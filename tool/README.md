@@ -94,6 +94,7 @@
 | [fetch_media.js](fetch_media.js) | [data.yml](../.github/workflows/data.yml) | 讀 `routine/sources.md` 的 Podcast RSS，抓最近的新集數 → `data/latest/media.json` |
 | [fetch_adr.js](fetch_adr.js) | data.yml | 台積電 ADR 溢價：證交所 2330 收盤（官方）、Yahoo Finance 的 TSM 收盤（抓不到改用 Nasdaq）與美元兌新台幣，三個都有的交易日算一筆 → `data/latest/adr-tsm.json`（最多 500 筆，最近幾天每次覆寫）。數字超出合理範圍就略過那一天；失敗不影響其他資料 |
 | [fetch_tw.js](fetch_tw.js) | data.yml | 新台幣匯率（Yahoo Finance：美元近 2 年日線，歐元、日圓、澳幣、加幣、英鎊、港幣、新加坡幣的最新、前一日與一年前）→ `data/latest/fx-twd.json`；臺灣證券交易所今年與明年的開休市日期（中英文）→ `data/latest/twse-holidays.json`。兩份各自獨立，抓不到的保留上一次的檔案 |
+| [twse_close.js](twse_close.js) | routine（傍晚那支，交易日） | `node tool/twse_close.js DATE [--out issues/DATE/b/twse.json]`（2026-12-05，「今日台股收盤」系列）：臺灣證券交易所官方 JSON 抓加權指數收盤、盤中最高最低（盤中反轉）、漲跌家數、類股漲跌最多、0050／0056／00878／台積電一張多或少多少元，印出可以直接貼進 short.json 的 evidence、derived；沒開盤 exit 2、抓不到 exit 1 |
 | [fetch_companies.js](fetch_companies.js) | data.yml | 看懂公司頁的數字：讀 SEC 的 submissions 找各公司最新 10-Q／10-K（跟上次同一份就跳過），從申報文件的 inline XBRL 讀這一期與去年同期的損益、期末資產負債、現金流與營收拆分，從 companyfacts 算最近 8 季營收與淨利，寫到 `data/latest/companies.json`。只處理 `content/companies.json` 裡 `source` 為 `sec` 的公司；抓不到的沿用上次資料；設定的拆分項目這期找不到會印 warning |
 | [indexnow.js](indexnow.js) | site.yml | 部署後通知 Bing、Yahoo 等搜尋引擎有網頁更新（IndexNow；Google 不參加）：最新 2 期、首頁與每天會變的長青頁。金鑰檔是 `site/<金鑰>.txt`（公開的，不是密碼）；失敗不影響部署 |
 | [fetch_follow.js](fetch_follow.js) | data.yml | 依 `site/menu.json` 抓讀者追蹤的 Podcast、YouTube 頻道、NBA 球隊的新東西 → `data/latest/follow.json`、`state/follow_seen.json` |
@@ -122,6 +123,7 @@
 | [test_logic_check.js](test_logic_check.js) | `node tool/test_logic_check.js`：每週重算出片邏輯的測試（存檔、同類篩選、迴歸找得回已知倍數、判斷與改規則的條件、同一週重跑、該改沒改的警告、被擋就停、翻頁解析），不連網路 |
 | [test_social_log.js](test_social_log.js) | `node tool/test_social_log.js`：社群紀錄連不上 Apps Script 時每次最多等設定的秒數、連續 2 次就跳過，用本機假伺服器 |
 | [test_learning.js](test_learning.js) | `node tool/test_learning.js`：學習紀錄的測試（內插、6 小時內不重複記、沒有發出時間的預設、對上短影音與標籤、中位數比較、60 天清掉），不連網路 |
+| [test_twse_close.js](test_twse_close.js) | `node tool/test_twse_close.js`：今日台股收盤的計算（用 `fixtures/twse-2026-12-04.json` 真實回應：收盤、盤中反轉、漲跌家數用股票欄、類股、一張 0050 少 2,800 元、週六回 null），不連網路 |
 | [test_plan.js](test_plan.js) | `node tool/test_plan.js`：成長計畫的測試（寫稿用現有規則、一次只試一個、停止改回去、新增規則、結束改成採用或不採用、自動開始的條件與排序、寫錯的跳過、網站、你做、不做、我做完了、規則不存在、編號與狀態不對），用暫存的計畫和 playbook，不連網路 |
 | [test_approve.js](test_approve.js) | `node tool/test_approve.js`：一鍵同意的測試（同意、不要、再按一次、狀態對不上、規則不存在、格式不對、測試中改走），用真的 playbook 複製一份，不連網路 |
 | [test_fix.js](test_fix.js) | `node tool/test_fix.js`：值班助理修法的測試：分類規則、按鈕資料，並在暫存資料夾建假的 GitHub 實際走一次自動上線、撤回、等你決定、不要、交給 Claude、不能用按鈕、檢查沒過，不連網路 |
