@@ -1,0 +1,75 @@
+{
+ "date": "2026-12-05",
+ "items": [
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "Reuters（Global News）",
+   "title": "U.S. saw surprise November job losses as economists still expect rate hike",
+   "url": "https://globalnews.ca/news/12179529/us-jobs-report-november-2026",
+   "length": "約 4 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美國 11 月就業報告",
+   "published": "2026-12-04",
+   "tier": "原始報導",
+   "confirm": "https://abcnews.com/Business/jobs-report-provide-snapshot-hiring-fed-weighs-interest/story?id=138596982",
+   "why": "就業意外轉弱，改變明年利率路徑，影響美元與房貸"
+  },
+  {
+   "section": "tw",
+   "type": "官方",
+   "source": "NVIDIA（SEC）",
+   "title": "NVIDIA Form NT 10-Q",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000095/q3fy27nt10-q.htm",
+   "length": "約 6 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "輝達季報延後申報",
+   "published": "2026-12-04",
+   "tier": "一手",
+   "confirm": "https://www.fool.com/investing/2026/12/04/nvidia-just-admitted-its-financial-controls-failed-and-delayed-its-10-q-here-s-what-investors-should-do/",
+   "why": "AI 晶片龍頭承認控管缺失並檢查台灣出貨，牽動台灣供應鏈"
+  },
+  {
+   "section": "ai",
+   "type": "新聞",
+   "source": "The Next Web",
+   "title": "OpenAI's revenue stalls 20% below its internal target, WSJ reports",
+   "url": "https://thenextweb.com/news/openai-revenue-target-wsj-ai-stocks-fall",
+   "length": "約 4 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "OpenAI 營收停滯",
+   "published": "2026-12-04",
+   "tier": "轉述",
+   "confirm": "https://news.cts.com.tw/cna/money/202612/202612043108426.html",
+   "why": "AI 投資熱潮的核心假設受質疑，台股與美股科技股同步大跌"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "NVIDIA（SEC）",
+   "title": "輝達補交季報",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000095/q3fy27nt10-q.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "輝達季報延後申報",
+   "published": "2026-12-04",
+   "tier": "一手",
+   "confirm": "",
+   "why": "補交內容可能影響輝達與台灣供應鏈"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed",
+   "title": "FOMC calendar",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch",
+   "event": "Fed 12 月會議",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": "Fed 決議影響美元與房貸利率"
+  }
+ ]
+}
