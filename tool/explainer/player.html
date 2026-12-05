@@ -7,7 +7,7 @@
 <style>
 :root{
   --bg:#07130E; --ink:#F2EFE6; --sub:#93A79C; --dim:#5F7368; --line:rgba(242,239,230,.13);
-  --acc:#C6F432; --red:#FF5B4F; --paper:#EFEBDF; --paperInk:#1C2420; --deep:#0F3D2E;
+  --acc:#C6F432; --red:#FF5B4F; --fall:#2ED47A; --paper:#EFEBDF; --paperInk:#1C2420; --deep:#0F3D2E;
   --serif:"Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","PMingLiU",serif;
   --sans:"Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
   --mono:"JetBrains Mono","DejaVu Sans Mono",Consolas,monospace;
@@ -115,6 +115,13 @@ body{font-family:var(--sans);color:var(--ink);position:relative}
 .question .sm{font:500 34px var(--sans);color:var(--sub)}
 .question .bg{margin-top:20px;font:700 80px/1.35 var(--serif)}
 .question .hl{color:var(--acc)}
+/* 漲紅跌綠（2026-12-05：台灣看盤的習慣，學豪享生活）：head_dir、counter／formula 的 dir、chips 的 tone、split 欄與 bars 列的第 3／5 欄寫 up＝紅、down＝綠。
+   台股、個股、指數的漲跌數字一律標；其他照原本配色（原本的紅色 warn 是「要小心」，跌的時候用它台灣人會看成漲） */
+#title .hl.up,.counter .num.up,.formula .res.up,.split .col.up .v,.chips.up .chip{color:var(--red)}
+#title .hl.down,.counter .num.down,.formula .res.down,.split .col.down .v,.chips.down .chip{color:var(--fall)}
+.chips.up .chip{border-color:rgba(255,91,79,.55)}.chips.down .chip{border-color:rgba(46,212,122,.55)}
+.bars .row.up .b{background:linear-gradient(90deg,rgba(255,91,79,.5),var(--red))}
+.bars .row.down .b{background:linear-gradient(90deg,rgba(46,212,122,.5),var(--fall))}
 /* 地圖 */
 .map{position:relative;border-radius:18px;overflow:hidden}
 .map svg{display:block}
@@ -176,6 +183,7 @@ body{font-family:var(--sans);color:var(--ink);position:relative}
 <div id="cover"></div>
 <script>
 const $ = (s, r = document) => r.querySelector(s);
+const dirc = d => (d === 'up' || d === 'down') ? d : '';  // 漲紅跌綠的 class
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clamp = x => Math.max(0, Math.min(1, x));
 const ease = x => 1 - Math.pow(1 - clamp(x), 3);
@@ -218,12 +226,12 @@ function buildEl(e, bi) {
     });
   } else if (e.type === 'counter') {
     d.classList.add('card');
-    d.innerHTML = `<div class="lab">${esc(e.label)}</div><div class="num"><span>0</span><small>${esc(e.suffix || '')}</small></div>${e.note ? `<div class="nt">${esc(e.note)}</div>` : ''}`;
+    d.innerHTML = `<div class="lab">${esc(e.label)}</div><div class="num ${dirc(e.dir)}"><span>0</span><small>${esc(e.suffix || '')}</small></div>${e.note ? `<div class="nt">${esc(e.note)}</div>` : ''}`;
     // count_at 'now'（短版用）：第 0 秒就是完整數字，第一眼就看得到
     anim.push({ node: d.querySelector('.num span'), kind: 'count', at: atOf(bi, e.count_at ?? e.at) + 0.1, value: e.value, dec: e.decimals || 0 });
   } else if (e.type === 'formula') {
     d.classList.add('card');
-    d.innerHTML = `<span class="lab">${esc(e.label)}</span><div class="ex">${esc(e.expr)}</div><div class="res">${esc(e.result)}</div>`;
+    d.innerHTML = `<span class="lab">${esc(e.label)}</span><div class="ex">${esc(e.expr)}</div><div class="res ${dirc(e.dir)}">${esc(e.result)}</div>`;
     anim.push({ node: d.querySelector('.res'), kind: 'pop', at: lineAt(bi, e.at) + 0.5 });
   } else if (e.type === 'block') {
     d.innerHTML = `<div class="box">${esc(e.from)}</div><div class="arr"></div><div class="x"></div><div class="box">${esc(e.to)}</div>`;
@@ -272,7 +280,7 @@ function init(script, timing) {
   $('#series').innerHTML = `<span class="brand">早上五分鐘</span><span style="color:var(--dim)">｜</span>${esc(S.series)}`;
   $('#date').textContent = S.date.slice(5).replace('-', '.');
   if (S.lang !== 'en') $('#date').style.display = 'none';  // 中文右上角換成「＋追蹤」（刊頭兩行大字後，原本放追蹤的位置會壓到內容）
-  $('#title').innerHTML = `<span class="l">${esc(S.head || S.title)}</span><span class="l hl">${esc(S.head_hl || S.title_hl || '')}</span>`;
+  $('#title').innerHTML = `<span class="l">${esc(S.head || S.title)}</span><span class="l hl ${dirc(S.head_dir)}">${esc(S.head_hl || S.title_hl || '')}</span>`;
   for (const l of $('#title').querySelectorAll('.l')) { let fs = 84; while (l.scrollWidth > 952 && fs > 52) { fs -= 2; l.style.fontSize = fs + 'px'; } }
   $('#cover').innerHTML = (S.cover_num ? `<div class="cn">${esc(S.cover_num)}</div>` : '') + `<div class="c1">${esc(S.cover[0])}</div><div class="c2">${esc(S.cover[1])}</div><div class="cb">${esc(S.head || S.title)}｜早上五分鐘</div>`;
   if (S.cover_num) $('#cover').classList.add('num');

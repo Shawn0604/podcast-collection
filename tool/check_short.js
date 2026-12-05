@@ -110,8 +110,11 @@ function fit6(e, nLines) {
   if (T === 'chips') { if (!(e.items || []).length || e.items.length > 4) bad('chips 要 1–4 個'); if ((e.items || []).some(x => W(x) > 8)) bad('chips 每個 8 字內'); if (W(e.label) > 16) bad('chips 的 label 16 字內'); }
   if (T === 'timeline') { const n = (e.nodes || []).length; if (n < 2 || n > 4) bad('timeline 要 2–4 個節點'); if ((e.nodes || []).some(([d, t]) => W(d) > 7 || W(t) > 6)) bad('timeline 日期 7 字寬內、說明 6 字內'); }
   if (T === 'entity') { if (W(e.name) > 14) bad('entity 的 name 14 字寬內'); if (W(e.sub) > 26) bad('entity 的 sub 26 字寬內'); }
+  // 漲紅跌綠（2026-12-05）：dir／tone／欄位只能寫 up（漲，紅）或 down（跌，綠）
+  if (e.dir != null && !['up', 'down'].includes(e.dir)) bad('dir 只能是 up（漲，紅）或 down（跌，綠）');
   if (T === 'bars') {
     const n = (e.items || []).length;
+    if ((e.items || []).some(x => x[4] != null && !['hl', 'dim', 'up', 'down'].includes(x[4]))) bad('bars 每列第 5 欄只能是 hl、dim、up（漲，紅）、down（跌，綠）');
     if (n < 2 || n > 6) bad('bars 要 2–6 列');
     if ((e.items || []).some(x => !(Number(x[1]) >= 0))) bad('bars 每列第 2 個值要是 0 以上的數字');
     if ((e.items || []).some(x => W(x[0]) > (n > 3 ? 9 : 5))) bad('bars 的名稱 ' + (n > 3 ? 9 : 5) + ' 字內');
@@ -165,12 +168,15 @@ function hintsV6(j) {
   // 今天這支排到「第一句」實驗的 B 組（例如第一句先講事情、數字放後面）：照實驗寫，不提醒第一句要有大數字
   const expFirst = (() => { try { const db = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'research', 'experiments.json'), 'utf8')); const d = j.exp && j.exp.arm === 'B' && (db.items || []).find(e => e.id === j.exp.id); return !!(d && d.verify && d.verify.field === 'first_line'); } catch (e) { return false; } })();
   if (sc.length && !expFirst && !BIG6.test(open(sc[0]))) out.push('第 1 場的第一句沒有大數字（金額、%、萬／億、倍）：「' + open(sc[0]) + '」。滑到的人前 3 秒沒看到跟錢有關的大數字就滑走（12/2–12/3 開頭就是金額的精華 1.1–3.6 萬次，從日期、人名講起的 368–815 次），把最大的台灣數字移到第一句');
+  // 台股收盤一定有漲跌數字：沒標 up／down 就是全片萊姆綠，漲的那天台灣人會看成跌
+  if (j.series === '台股收盤' && !j.head_dir && !JSON.stringify(sc).match(/"(up|down)"/)) out.push('台股收盤：漲跌數字要標顏色（漲紅跌綠）：head_dir、counter／formula 的 dir、bars 列第 5 欄、split 欄第 3 欄、chips 的 tone 寫 up 或 down');
   sc.slice(1, -1).forEach((s, i) => { const f = String(((s && s.lines) || [''])[0] || ''); if (CONNECTIVE6.test(f)) out.push('第 ' + (i + 2) + ' 場用「' + f.match(CONNECTIVE6)[1] + '」開頭：這場剪成精華單獨看會沒頭沒尾，第一句改成能自己成立的事實（最好帶數字）'); });
   return out;
 }
 function checkV6(j, errors) {
   const sc = Array.isArray(j.scenes) ? j.scenes : [];
   if (j.lang === 'en') errors.push('v6 is Chinese only for now');
+  if (j.head_dir != null && !['up', 'down'].includes(j.head_dir)) errors.push('head_dir 只能是 up（漲，紅）或 down（跌，綠）');
   if (!j.head || wid(j.head) + wid(j.head_hl) > 22) errors.push('v6 要寫 head（刊頭：事件）和 head_hl（台灣角度的問題），合計 22 字寬內');
   if (!Array.isArray(j.cover) || j.cover.length !== 2 || j.cover.some(x => !x || wid(x) > 7)) errors.push('cover 要 2 行（片頭大字），每行 7 字內');
   if (j.cover_num != null && (!String(j.cover_num).trim() || wid(j.cover_num) > 5.5)) errors.push('cover_num（封面的大數字，例：「2,404 億」）太寬：數字加單位大約 6 個數字＋1 個中文字以內');  // 封面字 168px，一行約 5.5 個中文字寬

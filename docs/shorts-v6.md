@@ -47,18 +47,20 @@
 | `quote` | `meta`（媒體｜日期）、`text`（原文）、`hl`（[[要標的原文, 第幾句], …]）、`zh`（翻譯） |
 | `timeline` | `nodes`（[[日期, 說明], …] 2–4 個）、`steps`（每個節點第幾句亮；全部一樣＝第一句內依序亮） |
 | `map` | `view`（[西經, 南緯, 東經, 北緯]）、`height`、`groups`（[{names, at, tone: red｜acc}]，國名見 [tool/explainer/countries.json](../tool/explainer/countries.json)）、`labels`（[{name, text, sub, at, big, dx, dy}]，big＝主角加圈）、`arc`（選用） |
-| `counter` | `label`、`value`（數字）、`decimals`、`suffix`、`count_at`（數字開始跳的句子） |
-| `bars` | `label`、`items`（[[名稱, 數值, 顯示文字, 第幾句, hl｜dim], …] 2–6 列） |
-| `formula` | `label`（「本節目換算」）、`expr`（算式）、`result` |
+| `counter` | `label`、`value`（數字）、`decimals`、`suffix`、`count_at`（數字開始跳的句子）、`dir`（up 漲＝紅、down 跌＝綠） |
+| `bars` | `label`、`items`（[[名稱, 數值, 顯示文字, 第幾句, hl｜dim｜up｜down], …] 2–6 列） |
+| `formula` | `label`（「本節目換算」）、`expr`（算式）、`result`、`dir`（up｜down） |
 | `checks` | `items`（[[標題, 說明, 第幾句], …] 1–3 項） |
 | `entity` | `name`、`sub`、`link`（接在上一個下面） |
-| `split` | `cols`（[[標籤, 數字, warn?, 第幾句], …] 2 欄） |
+| `split` | `cols`（[[標籤, 數字, warn｜up｜down, 第幾句], …] 2 欄） |
 | `block` | `from`、`to`、`stamp`（紅色印章字）、`stamp_at` |
 | `route` | `nodes`（2–3 站）、`steps` |
-| `chips` | `items`（1–4 個）、`label`、`tone: warn` |
+| `chips` | `items`（1–4 個）、`label`、`tone: warn｜up｜down` |
 | `note` | `label`、`text` |
 | `datecard` | `date`、`text` |
 | `question` | `small`、`big`、`hl`（最後一場一定要有） |
+
+**漲紅跌綠**（2026-12-05，台灣看盤的習慣，學豪享生活）：台股、個股、指數的漲跌數字標 `up`（紅）或 `down`（綠）：稿子最上層的 `head_dir`（head_hl 的顏色）、counter／formula 的 `dir`、bars 列第 5 欄、split 欄第 3 欄、chips 的 `tone`。原本的 `warn`（紅）是「要小心」，跌的時候用它台灣人會看成漲。check_short 擋錯的值，「台股收盤」系列一個都沒標會提醒
 
 ## 程式（tool/explainer）
 
