@@ -170,6 +170,10 @@ function hintsExp(j) {
 }
 function hintsV6(j) {
   const sc = Array.isArray(j.scenes) ? j.scenes : [], out = hintsExp(j);
+  // 後台〈選題〉（2026-12-06）：題目類型和寫之前想過的候選題
+  if (!j.kind) out.push('short.json 要寫 "kind"（題目類型：' + TOPIC_KINDS.join('、') + ' 擇一），後台〈選題〉照它算每一類的流量');
+  const tp = j.self_review && Array.isArray(j.self_review.topics) ? j.self_review.topics : [];
+  if (tp.length < 3) out.push('self_review.topics 要寫 3–5 個寫之前想過的候選題（選中的放第一個）：{"t":"題目","kind":"新聞事件","why":"選它或沒選的原因"}');
   const open = s => { const l = (s && s.lines) || ['']; return String(l[0] || '') + (l.length > 1 && String(l[0] || '').length <= 10 ? String(l[1]) : ''); };
   // 今天這支排到「第一句」實驗的 B 組（例如第一句先講事情、數字放後面）：照實驗寫，不提醒第一句要有大數字
   const expFirst = (() => { try { const db = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'research', 'experiments.json'), 'utf8')); const d = j.exp && j.exp.arm === 'B' && (db.items || []).find(e => e.id === j.exp.id); return !!(d && d.verify && d.verify.field === 'first_line'); } catch (e) { return false; } })();
@@ -179,7 +183,9 @@ function hintsV6(j) {
   sc.slice(1, -1).forEach((s, i) => { const f = String(((s && s.lines) || [''])[0] || ''); if (CONNECTIVE6.test(f)) out.push('第 ' + (i + 2) + ' 場用「' + f.match(CONNECTIVE6)[1] + '」開頭：這場剪成精華單獨看會沒頭沒尾，第一句改成能自己成立的事實（最好帶數字）'); });
   return out;
 }
+const TOPIC_KINDS = ['新聞事件', '錢包換算', '台股行情', '其他'];  // 和 tool/admin_bundle.js KINDS 一樣
 function checkV6(j, errors) {
+  if (j.kind != null && !TOPIC_KINDS.includes(j.kind)) errors.push('kind 只能是 ' + TOPIC_KINDS.join('、'));
   const sc = Array.isArray(j.scenes) ? j.scenes : [];
   if (j.lang === 'en') errors.push('v6 is Chinese only for now');
   // 自動實驗 E4（共鳴句）：resonance 要是旁白裡的原句，實驗才算得準

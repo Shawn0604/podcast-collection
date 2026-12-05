@@ -50,6 +50,20 @@
   .subtabs button { flex:none; white-space:nowrap; border:1px solid var(--hair); background:var(--card); color:var(--ink2); border-radius:999px; padding:6px 14px; font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
   .subtabs button.on { background:var(--ink); color:var(--card); border-color:var(--ink); }
   .subtabs:not([hidden]) + main { padding-top:14px; }
+  /* 選題（2026-12-06） */
+  .tp-k { background:color-mix(in srgb, var(--kc) 14%, var(--card)); color:var(--ink); }
+  .tp-k::before { content:''; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--kc); margin-right:5px; vertical-align:1px; }
+  .tp-slot { border:1px solid var(--hair); border-radius:12px; padding:14px 16px; min-width:0; }
+  .tp-top { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin-bottom:8px; }
+  .tp-when { font-weight:700; font-size:14px; }
+  .tp-gates { display:inline-flex; gap:6px; font-size:12px; } .tp-gates .ok { color:var(--good); } .tp-gates .no { color:var(--red); }
+  .tp-head { font-size:19px; font-weight:700; line-height:1.4; } .tp-head span { display:block; color:var(--ink2); font-size:16px; }
+  .tp-title { margin:6px 0 0; color:var(--ink2); font-size:14px; } .tp-fb { margin:8px 0 0; font-size:14px; }
+  .tp-slot h3 { font-size:13px; color:var(--muted); margin:14px 0 6px; }
+  .tp-cands { margin:0; padding-left:20px; font-size:14px; } .tp-cands li { margin:0 0 6px; } .tp-cands li.pick b { color:var(--good); }
+  .tp-cands small { display:block; color:var(--muted); font-size:12px; }
+  .tp-tbl td { vertical-align:top; } .tp-tbl td:nth-child(2) { min-width:220px; } .tp-m { display:none; }
+  @media (max-width:600px) { .tp-tbl th:nth-child(n+3), .tp-tbl td:nth-child(n+3) { display:none; } .tp-tbl td:nth-child(2) { min-width:0; } .tp-m { display:block; margin-top:4px; font-size:13px; color:var(--ink2); } }
   .sp { flex:1; }
   .who { font-size:13px; color:rgba(255,255,255,.7); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:220px; }
   .bar a.site { color:#fff; font-size:13px; white-space:nowrap; }
@@ -312,7 +326,8 @@
   }
   /* 左邊的選單（2026-12-04） */
   .shell { display:grid; grid-template-columns:236px minmax(0,1fr); max-width:1460px; margin:0 auto; }
-  .shell > main { width:100%; box-sizing:border-box; margin:0; max-width:1220px; padding:22px 24px 60px; }
+  .shell main { width:100%; box-sizing:border-box; margin:0; max-width:1220px; padding:22px 24px 60px; }
+  .shell .subtabs { max-width:1220px; margin:0; padding:18px 24px 0; }
   .side { position:sticky; top:var(--hh, 56px); align-self:start; height:calc(100vh - var(--hh, 56px)); box-sizing:border-box; overflow:auto; padding:14px 10px 30px; border-right:1px solid var(--hair); scrollbar-width:thin; }
   .side h3 { font-size:12px; color:var(--muted); font-weight:700; margin:16px 12px 4px; }
   .side button { display:flex; align-items:center; gap:12px; width:100%; border:0; background:transparent; color:var(--ink2); font:inherit; font-size:15px; font-weight:600; padding:9px 12px; border-radius:10px; cursor:pointer; text-align:left; }
@@ -324,7 +339,8 @@
   .menu:hover { background:rgba(255,255,255,.12); }
   @media (max-width:1000px) {
     .shell { display:block; }
-    .shell > main { max-width:1180px; margin:0 auto; padding:18px 16px 60px; }
+    .shell main { max-width:1180px; margin:0 auto; padding:18px 16px 60px; }
+    .shell .subtabs { max-width:1180px; margin:0 auto; padding:14px 16px 0; }
     .menu { display:inline-grid; }
     .side { position:fixed; top:0; left:0; bottom:0; height:auto; width:min(290px, 84vw); z-index:23; background:var(--bg); border-right:0; box-shadow:10px 0 40px rgba(0,0,0,.25); transform:translateX(-104%); transition:transform .18s ease; padding-top:18px; visibility:hidden; }
     body.side-open .side { transform:none; visibility:visible; }
@@ -573,7 +589,7 @@
   <span class="sp"></span><button type="button" class="fresh" id="fresh" title="重新讀取這一頁的資料（畫面開著時每 5 分鐘自動更新）" aria-live="polite"><svg class="fr-i" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-8-8c2.2 0 4.3.9 5.8 2.4L20 8.5"/><path d="M20 4v4.5h-4.5"/></svg><span class="fr-t">讀取中…</span></button><button type="button" class="thm" id="thm" title="切換深淺色"></button><span class="who" id="who"></span><a class="site" href="/" target="_blank">打開網站 ↗</a>
 </div></header>
 <div class="shell"><nav class="side" id="side" aria-label="後台頁面"></nav>
-<main id="main"><div class="card"><div class="sk" style="width:30%"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></main></div>
+<div class="col"><nav class="subtabs" id="subtabs" aria-label="同一項裡的頁面" hidden></nav><main id="main"><div class="card"><div class="sk" style="width:30%"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></main></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="/admin/rules.js"></script>
 <script>
@@ -1739,6 +1755,53 @@ function stepLine(f, T) {
 // → ④ 上線（有把握、追蹤沒變差才改隔天的出片邏輯）→ ⑤ 驗收（上線 14 天看追蹤有沒有掉，掉了回到 ② 排「要不要改回原本」）；每週一週報複盤
 // 資料：/admin/data/bot.json 的 lab（tool/admin_bundle.js lab()；live＝data/research/experiments-live.json，含 kpi 成績單）。標準見 docs/experiments.md〈閉環〉
 let ITER = null;
+// ===== 選題（2026-12-06，使用者：「選題在後台也需要一個分頁」「一天就兩個大的，怎麼選才有流量也是很重要」）=====
+// 資料：/admin/data/bot.json 的 topics（tool/admin_bundle.js topics()，部署網站時整理）。FB 數字是每晚的學習紀錄（data/learning/table.json）：
+// 主影片加上從它剪出來的精華；題目類型寫稿時寫在 short.json 的 kind，12/6 以前的補在 research/topic-kinds.json
+let TOPICS = null;
+const KIND_C = { '新聞事件': 'var(--s1)', '錢包換算': 'var(--s4)', '台股行情': 'var(--s2)', '其他': 'var(--muted)' };
+async function renderTopics(useCached) {
+  const head = '<h1>選題</h1><p class="sub">一天兩支影片，題目決定大部分的流量：今天選了什麼、哪一類有人看、接下來可以講什麼</p>';
+  if (!(useCached === true && TOPICS)) {
+    main.innerHTML = head + '<div class="card"><div class="sk"></div><div class="sk"></div></div>';
+    try { const bot = await fetch('/admin/data/bot.json', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : {}); TOPICS = bot.topics || {}; } catch (e) { return fail(e); }
+  }
+  if (CUR !== 'topics') return;
+  const t = TOPICS || {}, items = t.items || [];
+  if (!items.length) { main.innerHTML = head + '<div class="card"><p class="empty">還沒有選題資料（下一次部署網站以後就有）</p></div>'; return; }
+  const SLOT = { a: '早上那支', b: '傍晚那支' };
+  const kindTag = k => k ? '<span class="tag tp-k" style="--kc:' + (KIND_C[k] || 'var(--muted)') + '">' + esc(k) + '</span>' : '<span class="tag">沒標類型</span>';
+  const gates = g => Array.isArray(g) ? '<span class="tp-gates">' + ['台灣', '長輩', '新鮮'].map((n, i) => '<span class="' + (g[i] ? 'ok' : 'no') + '">' + n + (g[i] ? ' ✓' : ' ✗') + '</span>').join('') + '</span>' : '';
+  const nightly = auHM(Date.parse(t.today + 'T23:30:00+08:00')) + '（台北 23:30）';
+  const fbLine = x => x.fb ? '<b>' + nfmt(x.fb.views) + '</b> 次觀看・<b>' + nfmt(x.fb.follows) + '</b> 位新追蹤<span class="note">（FB 主影片' + (x.fb.clips ? '＋' + x.fb.clips + ' 支精華' : '') + '）</span>'
+    : '<span class="note">還沒有 FB 數字：每晚 ' + nightly + ' 記一次</span>';
+  // ① 今天兩支（今天還沒寫就看最近一天）
+  const day = (items.find(x => x.date <= t.today) || items[0]).date, todays = items.filter(x => x.date === day);
+  const slotCard = x => '<div class="tp-slot"><div class="tp-top"><span class="tp-when">' + SLOT[x.slot] + '</span>' + kindTag(x.kind) + gates(x.gates) + '</div>'
+    + '<div class="tp-head">' + esc(x.head) + (x.head_hl ? '<span>' + esc(x.head_hl) + '</span>' : '') + '</div><p class="tp-title">' + esc(x.title) + '</p><p class="tp-fb">' + fbLine(x) + '</p>'
+    + (x.candidates.length ? '<h3>寫之前想過的題目</h3><ol class="tp-cands">' + x.candidates.map((c, i) => '<li' + (i === 0 ? ' class="pick"' : '') + '><span>' + (i === 0 ? '<b>選這個</b>　' : '') + esc(c.t) + ' ' + (c.kind ? kindTag(c.kind) : '') + '</span>' + (c.why ? '<small>' + esc(c.why) + '</small>' : '') + '</li>').join('') + '</ol>'
+      : '<p class="note">這支寫的時候還沒有記候選題（12/6 起每支記 3–5 個，選中的和沒選的原因都會列在這裡）</p>')
+    + (x.peer ? '<p class="note">寫的時候參考的同類：' + esc(x.peer.name) + '「' + esc(x.peer.topic) + '」</p>' : '') + '</div>';
+  const slots = ['a', 'b'].map(s => todays.find(x => x.slot === s) || null);
+  const todayCard = '<div class="card"><h2>' + (day === t.today ? '今天' : '最近一天 ' + md(day)) + '的兩支　<span class="note">寫好推上來、網站部署完就會出現</span></h2>'
+    + '<p class="it-rule">現在的規則（12/6 起）：題目是剛發生的新聞，有一個意外的大數字、接得上「台灣會怎樣？」；錢的換算放在中間當一場；每天的收盤、匯率報價、理財教學不當題目</p>'
+    + '<div class="grid g2">' + slots.map((x, i) => x ? slotCard(x) : '<div class="tp-slot"><div class="tp-top"><span class="tp-when">' + SLOT[i ? 'b' : 'a'] + '</span></div><p class="empty">' + (day === t.today ? '還沒寫好' : '這天沒有') + '</p></div>').join('') + '</div></div>';
+  // ② 哪一類題目有流量
+  const ks = (t.byKind || []).filter(k => k.n);
+  const kindCard = '<div class="card"><h2>哪一類題目有流量　<span class="note">每支平均 FB 觀看（主影片＋精華）・只算 12/2 起現在的版型</span></h2>'
+    + (ks.length ? hbars(ks.map(k => ({ label: k.kind, value: k.views, c: KIND_C[k.kind], sub: k.n + ' 支・每支平均 ' + k.follows + ' 位新追蹤', tip: k.kind + (k.best ? '：最好的是 ' + md(k.best.date) + '「' + k.best.title + '」' + nfmt(k.best.views) + ' 次' : '') })), ' 次')
+      + '<p class="note">每一類還只有幾支，看方向就好；新的影片每晚記一次 FB 數字、網站下一次部署時更新</p>' : '<p class="empty">還沒有資料</p>') + '</div>';
+  // ③ 每一支影片
+  const rows = items.filter(x => x.date <= t.today).map(x => '<tr><td class="nw">' + md(x.date) + '<br><span class="note">' + SLOT[x.slot].slice(0, 2) + '</span></td><td>' + esc(x.title) + (x.style !== 'v6' ? ' <span class="note">舊版型</span>' : '') + '<span class="tp-m">' + kindTag(x.kind) + ' ' + (x.fb ? nfmt(x.fb.views) + ' 次・追蹤 ' + nfmt(x.fb.follows) : '還沒有 FB 數字') + '</span></td><td class="nw">' + kindTag(x.kind) + '</td>'
+    + '<td class="num">' + (x.fb ? nfmt(x.fb.views) : '—') + '</td><td class="num">' + (x.fb ? nfmt(x.fb.follows) : '—') + '</td></tr>').join('');
+  const listCard = '<div class="card"><h2>最近 3 週每一支　<span class="note">FB 觀看、新追蹤都是主影片＋精華</span></h2><div style="overflow:auto"><table class="tp-tbl"><tr><th>日期</th><th>題目</th><th>類型</th><th class="num">FB 觀看</th><th class="num">新追蹤</th></tr>' + rows + '</table></div></div>';
+  // ④ 接下來可以講的日子、⑤ 同類最近特別紅的
+  const up = t.upcoming || [], peers = t.peers || [];
+  const upCard = '<div class="card"><h2>接下來可以講的日子　<span class="note">之前的影片提過、還沒到的</span></h2>' + (up.length ? '<ul class="rs-list">' + up.map(u => '<li><b>' + md(u.date) + '</b>　' + esc(u.text) + '<br><span class="note">' + esc(u.from) + '</span></li>').join('') + '</ul>' : '<p class="empty">最近的影片沒有提到之後的日子</p>') + '</div>';
+  const peerCard = '<div class="card"><h2>同類最近特別紅的　<span class="note">比那個頻道平常多 1.5 倍以上' + (t.peers_at ? '・' + md(String(t.peers_at).slice(0, 10)) + ' 抓的' : '') + '</span></h2>' + (peers.length ? '<ul class="rs-list">' + peers.map(p => '<li><a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + '</a><br><span class="note">' + esc(p.channel) + '・' + nfmt(p.views) + ' 次・平常的 ' + p.ratio + ' 倍</span></li>').join('') + '</ul>' : '<p class="empty">這次沒有特別紅的</p>') + '</div>';
+  main.innerHTML = head + todayCard + kindCard + listCard + '<div class="grid g2">' + upCard + peerCard + '</div>';
+}
+
 async function renderIterate(useCached) {
   const head = '<h1>自動迭代</h1><p class="sub">AI 自己提出要試的做法，每天用兩支影片測試，有把握、追蹤也沒變差才上線，上線兩週後再驗收一次</p>';
   if (!(useCached === true && ITER)) {
@@ -2697,12 +2760,18 @@ function renderHow() {
 
 // ===== 分頁 =====
 // 上面 5 個大類，每一類裡的頁面（頁面的 id 不變，舊的書籤 #reach、#subs 照樣打得開）
-const NAV = [['home', '首頁', [['home', '首頁']]], ['auto', '自動迭代', [['iterate', '自動迭代']]], ['content', '內容', [['schedule', '發文時間表'], ['videos', '影片']]],
-  ['insights', '洞察報告', [['reach', '成果'], ['audience', '受眾'], ['growth', '訂閱人數'], ['research', '研究']]],
-  ['readers', '讀者', [['subs', '訂閱者'], ['feedback', '讀者意見'], ['menu', '主題熱度']]], ['ops', '運作', [['today', '今天的流程'], ['log', '每日紀錄']]],
-  ['ai', '助理', [['assist', '助理']]], ['set', '設定', [['team', '管理者'], ['how', '運作方式']]]];
-const PAGES = NAV.flatMap(g => g[2].map(p => p[0]));  // 左右滑的順序
-const TABS = { home: renderHome, schedule: renderSchedule, today: renderToday, audience: renderAudience, subs: renderSubs, growth: renderGrowth, videos: renderVideos, reach: renderReach, research: renderResearch, iterate: renderIterate, feedback: renderFeedback, menu: renderMenu, log: renderLog, assist: renderAssist, team: renderTeam, how: renderHow };
+// 2026-12-06 左邊 16 項合成 12 項（使用者：「分頁又很多」）：同一類的頁面放在同一項，頁面上方用小按鈕切換（頁面 id 不變，舊書籤照樣打得開）
+// NAV＝[類別, 小標題, [[選單上的名字, [頁面…]]]]
+const NAV = [['home', '首頁', [['首頁', ['home']]]], ['topics', '選題', [['選題', ['topics']]]], ['auto', '自動迭代', [['自動迭代', ['iterate', 'research']]]],
+  ['content', '內容', [['發文時間表', ['schedule']], ['影片', ['videos']]]], ['insights', '洞察報告', [['成果', ['reach']], ['受眾', ['audience']]]],
+  ['readers', '讀者', [['訂閱者', ['subs', 'growth']], ['讀者意見', ['feedback', 'menu']]]], ['ops', '運作', [['運作', ['today', 'log']]]],
+  ['ai', '助理', [['助理', ['assist']]]], ['set', '設定', [['設定', ['team', 'how']]]]];
+const PAGE_NAME = { home: '首頁', topics: '選題', iterate: '自動迭代', research: '研究', schedule: '發文時間表', videos: '影片', reach: '成果', audience: '受眾',
+  subs: '訂閱者', growth: '訂閱人數', feedback: '讀者意見', menu: '主題熱度', today: '今天的流程', log: '每日紀錄', assist: '助理', team: '管理者', how: '運作方式' };
+const ENTRIES = NAV.flatMap(g => g[2]);
+const entryOf = id => ENTRIES.find(e => e[1].includes(id));
+const PAGES = ENTRIES.flatMap(e => e[1]);  // 左右滑的順序
+const TABS = { home: renderHome, topics: renderTopics, schedule: renderSchedule, today: renderToday, audience: renderAudience, subs: renderSubs, growth: renderGrowth, videos: renderVideos, reach: renderReach, research: renderResearch, iterate: renderIterate, feedback: renderFeedback, menu: renderMenu, log: renderLog, assist: renderAssist, team: renderTeam, how: renderHow };
 let CUR = '';
 // 頁首高度（手機上分頁會換行），給黏在上面的篩選列用
 const setHH = () => document.documentElement.style.setProperty('--hh', ($('header') ? $('header').offsetHeight : 56) + 'px');
@@ -2713,7 +2782,11 @@ function show(tab) {
   if (!TABS[tab]) tab = 'home';
   if (tab !== CUR) TODAY_SEL = undefined;
   CUR = tab;
-  document.querySelectorAll('#side button[data-tab]').forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('#side button[data-tab]').forEach(b => { const on = b.dataset.pages.split(' ').includes(tab); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  // 同一項裡有幾個頁面：頁面上方的小按鈕
+  const ent = entryOf(tab), st = $('#subtabs');
+  if (ent && ent[1].length > 1) { st.innerHTML = ent[1].map(id => '<button type="button" data-sub="' + id + '"' + (id === tab ? ' class="on" aria-current="page"' : '') + '>' + PAGE_NAME[id] + '</button>').join(''); st.hidden = false; }
+  else { st.hidden = true; st.innerHTML = ''; }
   sideOpen(false);
   history.replaceState(null, '', tab === 'home' ? '#' : '#' + tab);
   clearTimeout(loadRuns.t);
@@ -2722,11 +2795,12 @@ function show(tab) {
 }
 // ===== 左邊的選單（2026-12-04，使用者：學 FB 整個後台）=====
 // 像 Facebook 商業套件：桌機固定在左邊，一類一個小標題；手機（1000px 以下）收起來，按左上角 ☰ 打開
-const ICON = { home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', iterate: 'M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2', schedule: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h3M8 17h6', videos: 'M4 5h16v14H4zM10 9l5 3-5 3z', reach: 'M4 19V5M4 19h16M7 15l4-4 3 3 5-6', audience: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .7 3 2.8 3 6',
+const ICON = { home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', topics: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z', iterate: 'M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2', schedule: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h3M8 17h6', videos: 'M4 5h16v14H4zM10 9l5 3-5 3z', reach: 'M4 19V5M4 19h16M7 15l4-4 3 3 5-6', audience: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .7 3 2.8 3 6',
   growth: 'M4 19h16M7 16V11M12 16V7M17 16V4', research: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3', subs: 'M4 6h16M4 12h16M4 18h10', feedback: 'M4 5h16v11H9l-5 4z', menu: 'M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 2 3 3 3 0-2 0-4 0-6z',
   today: 'M5 6h6v5H5zM13 13h6v5h-6zM8 11v4h5', log: 'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5', assist: 'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z', team: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', how: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5v.5' };
 const iconSVG = id => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' + (ICON[id] || ICON.how) + '"/></svg>';
-$('#side').innerHTML = NAV.map(g => (g[2].length > 1 || g[1] !== g[2][0][1] ? '<h3>' + g[1] + '</h3>' : '') + g[2].map(([id, t]) => '<button type="button" data-tab="' + id + '">' + iconSVG(id) + '<span>' + t + '</span></button>').join('')).join('');
+$('#side').innerHTML = NAV.map(g => (g[2].length > 1 || g[1] !== g[2][0][0] ? '<h3>' + g[1] + '</h3>' : '') + g[2].map(([t, ps]) => '<button type="button" data-tab="' + ps[0] + '" data-pages="' + ps.join(' ') + '">' + iconSVG(ps[0]) + '<span>' + t + '</span></button>').join('')).join('');
+$('#subtabs').addEventListener('click', e => { const b = e.target.closest('button[data-sub]'); if (b) show(b.dataset.sub); });
 const sideOpen = on => { document.body.classList.toggle('side-open', on); $('#menu').setAttribute('aria-expanded', String(on)); let s = $('#sidescrim');
   if (on && !s) { s = document.createElement('div'); s.id = 'sidescrim'; s.className = 'scrim side-scrim'; s.onclick = () => sideOpen(false); document.body.appendChild(s); }
   if (!on && s) s.remove(); };

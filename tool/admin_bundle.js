@@ -113,6 +113,61 @@ function lab() {
   return { live, timeline: ev.slice(0, 14), heart: { exp: live ? live.at : null, logic: logic ? logic.date : null, imitation: im ? im.date : null }, weekly, adopted };
 }
 
+// 後台〈選題〉分頁（2026-12-06，使用者：「選題在後台也需要一個分頁」「一天就兩個大的，怎麼選才有流量也是很重要」）：
+// 最近 21 天每一支中文影片（早上 a、傍晚 b）選了什麼題目、什麼類型、想過哪些候選題、FB 主影片加精華的觀看和追蹤；
+// 每一類題目平均多少（只算 v6 版型，12/2 起，版型不同不好比）；之前影片提過、還沒到的日子；同類最近特別紅的影片。
+// 精華沒有記是哪一支剪的：精華的標題就是那支影片的旁白，拿旁白比對（去掉標點、空白）
+const KINDS = ['新聞事件', '錢包換算', '台股行情', '其他'];
+const norm = s => String(s || '').replace(/[^0-9A-Za-z\u4e00-\u9fff]/g, '');
+const dayAdd = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') + k * 864e5).toISOString().slice(0, 10);
+function topics(now) {
+  const today = new Date((now || Date.now()) + 8 * 3600e3).toISOString().slice(0, 10);  // 台北的今天
+  const table = readJson('data/learning/table.json'), rows = (table && table.rows) || [];
+  const back = (readJson('research/topic-kinds.json') || {}).kinds || {};
+  const dir = path.join(root, 'issues');
+  const dates = (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter(n => /^\d{4}-\d{2}-\d{2}$/.test(n) && n >= dayAdd(today, -21) && n <= dayAdd(today, 1)).sort().reverse();
+  const items = [], upcoming = new Map();
+  for (const D of dates) for (const slot of ['a', 'b']) {
+    const j = readJson('issues/' + D + (slot === 'b' ? '/b' : '') + '/short.json');
+    if (!j || j.lang === 'en') continue;
+    const scenes = Array.isArray(j.scenes) ? j.scenes : [];
+    const text = norm(j.title + scenes.map(s => (s.lines || []).join('')).join(''));
+    const fb = rows.filter(r => r.platform === 'facebook' && r.lang === 'zh' && r.type === 'video' && r.date >= D && r.date <= dayAdd(D, 2));
+    const main = fb.find(r => !r.clip && (r.short === (slot === 'b' ? D + '/b' : D) || norm(r.title) === norm(j.title)));
+    const clips = fb.filter(r => r.clip && norm(r.title).length >= 6 && text.includes(norm(r.title)));
+    const all = (main ? [main] : []).concat(clips), sum = f => all.reduce((a, r) => a + (f(r) || 0), 0);
+    const sr = j.self_review || {};
+    items.push({
+      date: D, slot, title: j.title || '', head: j.head || '', head_hl: j.head_hl || '', series: j.series || '', style: j.style || '',
+      kind: KINDS.includes(j.kind) ? j.kind : back[D + '|' + slot] || null,
+      gates: Array.isArray(sr.gates) ? sr.gates : null, open: sr.open || null,
+      peer: sr.peer && sr.peer.topic ? { name: sr.peer.name || '', topic: sr.peer.topic } : null,
+      candidates: (Array.isArray(sr.topics) ? sr.topics : []).slice(0, 5).map(t => ({ t: String(t.t || ''), kind: t.kind || '', why: String(t.why || '') })).filter(t => t.t),
+      fb: all.length ? { views: sum(r => r.views_now), follows: sum(r => r.fb && r.fb.follows), reach: sum(r => r.fb && r.fb.reach), main: main ? main.views_now : null, clips: clips.length } : null,
+    });
+    // 影片裡提到、還沒到的日子（結尾 datecard：「12.14」「12.03 23:00」）
+    if (D >= dayAdd(today, -10)) for (const s of scenes) for (const e of (s.els || [])) {
+      const m = e && e.type === 'datecard' && String(e.date || '').match(/^(\d{1,2})\.(\d{1,2})/);
+      if (!m) continue;
+      let y = +D.slice(0, 4); if (+m[1] < +D.slice(5, 7)) y++;  // 12 月的影片講 1 月的事＝明年
+      const when = y + '-' + String(m[1]).padStart(2, '0') + '-' + String(m[2]).padStart(2, '0');
+      if (when >= today && !upcoming.has(when + e.text)) upcoming.set(when + e.text, { date: when, text: String(e.text || ''), from: j.title || '' });
+    }
+  }
+  const byKind = KINDS.map(k => {
+    const xs = items.filter(x => x.kind === k && x.style === 'v6' && x.fb && x.date < today);
+    return { kind: k, n: xs.length, views: xs.length ? Math.round(xs.reduce((a, x) => a + x.fb.views, 0) / xs.length) : null,
+      follows: xs.length ? Math.round(xs.reduce((a, x) => a + x.fb.follows, 0) / xs.length * 10) / 10 : null, best: xs.slice().sort((a, b) => b.fb.views - a.fb.views)[0] || null };
+  }).map(k => (k.best = k.best && { title: k.best.title, views: k.best.fb.views, date: k.best.date }, k));
+  // 同類（research/shorts-watchlist.json 標 peer 的）最近的影片裡，比該頻道中位數多 1.5 倍以上的
+  const shorts = readJson('data/research/shorts.json'), watch = readJson('research/shorts-watchlist.json') || { channels: [] };
+  const peerSet = new Set(watch.channels.filter(c => c.peer).map(c => c.handle));
+  const peers = shorts ? (shorts.channels || []).filter(c => peerSet.has(c.handle)).flatMap(c => (c.shorts || []).slice(0, 12).map(s => ({ channel: c.name, title: s.title, views: s.views, ratio: s.ratio, url: s.url })))
+    .filter(s => s.ratio >= 1.5).sort((a, b) => b.ratio - a.ratio).slice(0, 8) : [];
+  return { today, built_at: table ? table.built_at : null, kinds: KINDS, items, byKind, upcoming: [...upcoming.values()].sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 8),
+    peers, peers_at: shorts ? shorts.fetched_at : null };
+}
+
 function main() {
   const out = process.argv[2];
   if (!out) { console.error('用法：node tool/admin_bundle.js <輸出資料夾>'); process.exit(2); }
@@ -140,6 +195,7 @@ function main() {
     // 起號成長排行（2026-12-05）：research/growth-watch.json 每個帳號每天增加幾位追蹤，每週模仿檢討從前 3 名挑學習對象
     growthRank: require('./growth_rank').rank(readJson('research/growth-watch.json')),
     lab: lab(),
+    topics: topics(),  // 〈選題〉分頁
   };
   const dir = path.join(out, 'admin', 'data');
   fs.mkdirSync(dir, { recursive: true });
@@ -148,4 +204,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { latestWeekly, playbook, experiments, imitation, lab };
+module.exports = { latestWeekly, playbook, experiments, imitation, lab, topics };

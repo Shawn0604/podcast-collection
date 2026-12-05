@@ -1,6 +1,6 @@
 // 後台頁面檢查（使用者 2026-12-02 同意：後台壞了要有檢查抓得到）：用假資料打開 /admin 的每一個分頁，抓程式錯誤、「打不開」、空白頁。
 // 假資料在 tool/fixtures/admin-api.json（照 functions/admin/api 回傳的欄位，數字是假的）；bot.json 用 tool/admin_bundle.js 真的整理一份。
-// 用法：node tool/check_admin.js [網站資料夾，預設 site] [--shots 截圖資料夾]
+// 用法：node tool/check_admin.js [網站資料夾，預設 site] [--shots 截圖資料夾] [--dark]
 //   需要 playwright-core（tool/explainer 裡 npm install 過）和 Chrome（CHROME 環境變數，或系統的 Chrome）
 //   有問題時結束碼 1。site.yml 部署前跑。
 'use strict';
@@ -37,7 +37,7 @@ async function main() {
   const html = fs.readFileSync(path.join(SITE, 'admin', 'index.html'), 'utf8');
   const TABS = [...(html.match(/const TABS = \{([^}]*)\}/) || ['', ''])[1].matchAll(/([a-z]+)\s*:/g)].map(m => m[1]);
   for (const width of [1280, 390]) {
-    const page = await browser.newPage({ viewport: { width, height: 1800 } });
+    const page = await browser.newPage({ viewport: { width, height: 1800 }, colorScheme: process.argv.includes('--dark') ? 'dark' : 'light' });  // --dark：深色模式也看一次
     let errs = [];
     page.on('pageerror', e => errs.push('程式錯誤：' + e.message + (process.env.STACK ? '\n' + e.stack : '')));
     await page.route('**/*', async r => {

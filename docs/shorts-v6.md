@@ -64,6 +64,8 @@
 
 自我介紹片（2026-12-05，置頂用，不是每日稿子；稿子產生器和截圖在 [tool/explainer/intro/make.py](../tool/explainer/intro/make.py)；check_short 不收這兩種）另外有：`shots`（真實截圖，`items`：[{at, tag, sub, src, w, hl:{at, box}}]，換句時淡出換下一張；項目也可以是 `pile`：[[媒體, 標題, 顏色, 網址, left, top, 旋轉], …]，一張張標題卡疊上來）、`links`（`label`、`items`：[[來源, 在講什麼, 網址, 第幾句], …]）
 
+**題目類型與候選題**（2026-12-06，後台〈選題〉用）：`kind` 寫 `新聞事件`、`錢包換算`、`台股行情`、`其他` 擇一（照題目本身算）；`self_review.topics` 寫寫之前想過的 3–5 個候選題，選中的放第一個，每個 `{"t","kind","why"}`。沒寫 check_short 會提醒（不擋），`kind` 寫錯會擋。
+
 **漲紅跌綠**（2026-12-05，台灣看盤的習慣，學豪享生活）：台股、個股、指數的漲跌數字標 `up`（紅）或 `down`（綠）：稿子最上層的 `head_dir`（head_hl 的顏色）、counter／formula 的 `dir`、bars 列第 5 欄、split 欄第 3 欄、chips 的 `tone`。原本的 `warn`（紅）是「要小心」，跌的時候用它台灣人會看成漲。check_short 擋錯的值，「台股收盤」系列一個都沒標會提醒
 
 ## 程式（tool/explainer）
