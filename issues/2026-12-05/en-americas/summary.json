@@ -1,0 +1,35 @@
+{
+ "date": "2026-12-05",
+ "subject": "📬 Dec 5 | US hiring stalled, and AI stocks slid",
+ "headline": "US employers cut 6,000 jobs in November, and Nvidia led an AI stock slide on Friday",
+ "takeaways": [
+  "US employers cut 6,000 jobs in November. That eases pressure for a bigger Fed hike.",
+  "Nvidia fell almost 8% after delaying its quarterly filing. AI stocks dragged the S&P 500 down.",
+  "The Fed decides Wednesday at 2 PM ET. Watch for hints about hikes in 2027."
+ ],
+ "takeaway_events": [
+  "US November jobs report",
+  "Nvidia late filing",
+  "Fed December meeting"
+ ],
+ "items": 4,
+ "dropped": [
+  {
+   "title": "Ulta Beauty and Kroger rose after raising forecasts",
+   "why": "Single-company moves with limited reach"
+  },
+  {
+   "title": "Michigan survey: inflation expectations eased to 3.5%",
+   "why": "Preliminary survey; jobs report already covers the Fed angle"
+  },
+  {
+   "title": "TBPN on the jobs slip",
+   "why": "Show notes only; All-In ties more clearly to a story here"
+  },
+  {
+   "title": "Homebuilders rallied on lower yields",
+   "why": "Folded into the jobs item as the mortgage angle"
+  }
+ ],
+ "notes": "Saturday edition (Friday Dec 4 US data and close). markets_world.js could not reach Yahoo; used DATA_OFFLINE markets_table.js --en. Nvidia SEC filing, OpenAI/TNW and Fed calendar reused from today's Asia/Europe editions (verified there). Friday close from AP (Yahoo) and AP via Korea Times; Nvidia -7.81% close from Motley Fool. BLS release and Dec schedule fetched directly."
+}

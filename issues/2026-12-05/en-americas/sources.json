@@ -1,0 +1,103 @@
+{
+ "date": "2026-12-05",
+ "items": [
+  {
+   "section": "macro",
+   "type": "Official",
+   "source": "Bureau of Labor Statistics",
+   "title": "The Employment Situation — November 2026",
+   "url": "https://www.bls.gov/news.release/empsit.nr0.htm",
+   "length": "5-min read",
+   "verified": "webfetch",
+   "event": "US November jobs report",
+   "published": "2026-12-04",
+   "tier": "一手",
+   "confirm": "https://www.schwab.com/learn/story/stock-market-update-open",
+   "why": "First drop in US payrolls feeds straight into next week's Fed decision and US loan rates"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Associated Press (via The Korea Times)",
+   "title": "Nvidia and other AI stocks drag down Wall Street, even as majority of US stocks rise",
+   "url": "https://www.koreatimes.co.kr/world/20261205/nvidia-and-other-ai-stocks-drag-down-wall-street-even-as-majority-of-us-stocks-rise",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "Nvidia late filing",
+   "published": "2026-12-04",
+   "tier": "原始報導",
+   "confirm": "https://www.fool.com/coverage/stock-market-today/2026/12/04/stock-market-today-dec-4-nvidia-stock-sinks-8-as-sec-filing-fears-spark-a-semiconductor-sell-off/",
+   "why": "Nvidia is the biggest weight in many US funds; its late filing and slide hit index investors"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "The Next Web",
+   "title": "OpenAI revenue target WSJ AI stocks fall",
+   "url": "https://thenextweb.com/news/openai-revenue-target-wsj-ai-stocks-fall",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "OpenAI revenue stall",
+   "published": "2026-12-04",
+   "tier": "轉述",
+   "confirm": "",
+   "why": "Doubts about OpenAI sales test the whole AI spending story behind US tech stocks"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "All-In",
+   "title": "Jensen Grilled, Nvidia Under Fire, Encryption Panic, Warren Buffett's Legacy",
+   "url": "https://allinchamathjason.libsyn.com/jensen-grilled-nvidia-under-fire-encryption-panic-warren-buffetts-legacy",
+   "length": "87 min",
+   "verified": "media.json",
+   "event": "Nvidia late filing",
+   "published": "2026-12-05",
+   "tier": "",
+   "confirm": "",
+   "why": "Investors who know Washington debate what Nvidia's troubles mean for the stock"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Nvidia SEC filing",
+   "title": "Nvidia Form 12b-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000095/q3fy27nt10-q.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "Nvidia late filing",
+   "published": "2026-12-04",
+   "tier": "一手",
+   "confirm": "",
+   "why": ""
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Federal Reserve",
+   "title": "FOMC calendar",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch",
+   "event": "Fed December meeting",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": ""
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "December 2026 release schedule",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "US November CPI",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": ""
+  }
+ ]
+}
