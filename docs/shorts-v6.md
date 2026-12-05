@@ -17,7 +17,8 @@
 | 出現時機 | 元素在旁白念到那一句時出現，同一場裡往下疊，不整頁換 |
 | 自己的分析 | 標「本節目換算」，把算式寫出來（例：7,582.9 億 × 31.7% → 約 2,404 億美元） |
 | 出處 | 每場下方一行：媒體或機構＋日期 |
-| 字幕 | 一次一小句（16 字內），白色粗體，畫面 72% 高度 |
+| 字幕 | 一次一小句（16 字內），白色粗體，畫面 72% 高度；超過 16 字（例如自我介紹片）在最靠中間的逗號斷成兩行、兩行等寬 |
+| 進度條 | 畫面最上緣一條 10px 萊姆色（2026-12-05 使用者要放最上面或最下面；最下面會被 FB／YouTube 自己的按鈕和進度條蓋住，所以放最上面） |
 | 結尾 | 下一個要看的日期＋一個問題；最後三句：請留言（好回答的二選一）、請收藏（回來對照的日期）、固定的 LINE 道別（2026-12-02 學 Jay超人，check_short 會檢查） |
 
 ## 我們補的（缺點補齊）
@@ -60,15 +61,17 @@
 | `datecard` | `date`、`text` |
 | `question` | `small`、`big`、`hl`（最後一場一定要有） |
 
+自我介紹片（2026-12-05，置頂用，不是每日稿子；check_short 不收這兩種）另外有：`shots`（真實截圖，`items`：[{at, tag, sub, src, w, hl:{at, box}}]，換句時淡出換下一張；項目也可以是 `pile`：[[媒體, 標題, 顏色, 網址, left, top, 旋轉], …]，一張張標題卡疊上來）、`links`（`label`、`items`：[[來源, 在講什麼, 網址, 第幾句], …]）
+
 **漲紅跌綠**（2026-12-05，台灣看盤的習慣，學豪享生活）：台股、個股、指數的漲跌數字標 `up`（紅）或 `down`（綠）：稿子最上層的 `head_dir`（head_hl 的顏色）、counter／formula 的 `dir`、bars 列第 5 欄、split 欄第 3 欄、chips 的 `tone`。原本的 `warn`（紅）是「要小心」，跌的時候用它台灣人會看成漲。check_short 擋錯的值，「台股收盤」系列一個都沒標會提醒
 
 ## 程式（tool/explainer）
 
 short.yml 照原本的流程跑 `tool/short_video.py`；看到 `"style": "v6"` 就交給 tool/explainer（只有 v6 才在 tool/explainer `npm install`）：
 
-1. `voice.py`：每場念成一段（Gemini，沿用 short_video 的快取、每分鐘額度、整支換模型；語速用正常解說節奏），算出每句的開始時間
+1. `voice.py`：每場念成一段（Gemini，沿用 short_video 的快取、每分鐘額度、整支換模型；語速比平常慢一點、每句停一下、場間停 0.6 秒；2026-12-05 使用者聽了自我介紹片：「這個速度非常可以，聲音也有高低起伏，之後都用這個設定」），算出每句的開始時間
 2. `render.js`：用 playwright-core＋runner 內建的 Chrome，把 `player.html` 一格一格截圖（畫面只由秒數決定，每格都能重現），接上旁白做成 MP4；`maps.js` 預先算好地圖
-3. 超過 88 秒就不發（Facebook Reels 上限 90 秒）；內容太高的場會自動縮小並在紀錄裡提醒
+3. 超過 88 秒就不發（Facebook Reels 上限 90 秒）。語速改慢後，`voice.py` 先把關：旁白超過 86 秒就整支等比例加速到 86 秒（atempo，音高不變），紀錄會寫「整支加速 x 倍」；內容太高的場會自動縮小並在紀錄裡提醒
 
 本機試做：`cd tool/explainer && npm install`，再 `TTS_ENGINE=edge python3 tool/short_video.py issues/日期 輸出資料夾`（edge 的聲音只能自己聽）；只截幾格：`node tool/explainer/render.js 稿子.json 工作資料夾 x.mp4 --stills 1,5,12.5`。
 
