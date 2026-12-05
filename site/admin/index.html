@@ -2450,7 +2450,8 @@ async function openSub(id) {
     + (latest && can('full') ? '<a class="btn" target="_blank" href="/issues/' + esc(latest) + '/?v=' + esc(s.id) + '">看他 ' + md(latest) + ' 收到的 ↗</a>' : '')
     + (s.email && can('act:link') ? '<button class="btn" data-a="link">寄登入連結</button>' : '')
     + (s.status === 'active' && latest && can('mail:resend') ? '<button class="btn" id="rs">重寄 ' + md(latest) + ' 這期給他</button>' : '')
-    + (s.status === 'active' ? (can('act:stop') ? '<button class="btn" data-a="stop">停用</button>' : '') : (can('act:resume') ? '<button class="btn" data-a="resume">恢復訂閱</button>' : ''))
+    // 待確認的人沒有「恢復訂閱」：還沒按確認信，不能從後台直接開始寄（2026-12-05）
+    + (s.status === 'active' ? (can('act:stop') ? '<button class="btn" data-a="stop">停用</button>' : '') : s.status === 'pending' ? '' : (can('act:resume') ? '<button class="btn" data-a="resume">恢復訂閱</button>' : ''))
     + (can('act:delete') ? '<button class="btn danger" data-a="delete">刪除所有資料</button>' : '')
     + (can('full') ? '' : '<span class="note">你是' + ROLE[ME.role] + '，只能看</span>') + '</div><p class="note" style="margin:10px 0 0">「看他收到的」是他的個人版（只能看）。「重寄」只寄給這一位（Email，有綁 LINE 也推），今天收過也會再收到一次，要輸入「重寄」確認。刪除會連同評分、想追、個人版一起刪掉，不能復原。</p></div>'
     + (s.status === 'pending' ? confirmCard(s, d) : '')

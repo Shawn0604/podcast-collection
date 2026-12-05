@@ -448,7 +448,7 @@ Email 訂閱者傳「綁定 xxxxxxxx」：把 LINE 接到他的訂閱上。
 | 參數 | 必填 | 格式 | 說明 |
 |---|---|---|---|
 | `id` | 是 | 閱讀碼 | |
-| `act` | 是 | `link`／`stop`／`resume`／`delete` | 寄登入連結、停用、恢復、刪除所有資料 |
+| `act` | 是 | `link`／`stop`／`resume`／`delete` | 寄登入連結、停用、恢復、刪除所有資料；`resume` 不接受待確認（`pending`）的讀者，回 `{ ok: false, msg }` |
 | `who` | 是 | Email | 誰按的（寫進後台紀錄） |
 
 回應：`{ ok, msg, deleted? }`。

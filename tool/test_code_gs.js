@@ -515,5 +515,13 @@ console.log('all reach log tests passed');
   api.remindPending(now);
   const kept = JSON.parse(props.confirm_reminded); assert.ok(!kept.aaaa && kept.bbbb === '2026-12-01', 'old entries pruned');
   g.Utilities.formatDate = fmt;
+  // 後台「恢復訂閱」不能讓待確認的人直接開始收（2026-12-05）
+  const pid = post({ api: 'adminList', key: 'k' }).subscribers.find(x => x.email === 'rm2@example.com').id;
+  const rs = post({ api: 'adminAction', key: 'k', id: pid, act: 'resume', who: 'test' });
+  assert.ok(!rs.ok && /確認信/.test(rs.msg), 'resume refuses pending');
+  assert.strictEqual(data.find(r => r[0] === 'rm2@example.com')[3], 'pending', 'still pending');
+  const aid = post({ api: 'adminList', key: 'k' }).subscribers.find(x => x.email === 'rm4@example.com').id;
+  assert.ok(post({ api: 'adminAction', key: 'k', id: aid, act: 'stop', who: 'test' }).ok, 'stop active');
+  assert.ok(post({ api: 'adminAction', key: 'k', id: aid, act: 'resume', who: 'test' }).ok && data.find(r => r[0] === 'rm4@example.com')[3] === 'active', 'resume unsubscribed still works');
   console.log('all confirm reminder tests passed');
 }

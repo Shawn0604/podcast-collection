@@ -1333,6 +1333,8 @@ function adminAction(id, act, who) {
       audit(who, 'link', id); return { ok: true, msg: '登入連結寄出去了。' };
     }
     if (act === 'stop') { update(r, { status: 'unsubscribed' }); audit(who, 'stop', id); if (r.status === 'active') logActivity(r, 'stopped', '後台停用（' + who + '）'); return { ok: true, msg: '已停用，不會再寄。' }; }
+    // 待確認的人不能從後台恢復（2026-12-05）：他還沒按確認信，可能是別人打錯的信箱，要他自己按確認信（滿 24 小時會自動提醒一次）
+    if (act === 'resume' && r.status === 'pending') return { ok: false, msg: '這位還沒按確認信，不能從後台直接開始寄；要他自己按確認信（滿 24 小時會自動提醒一次）。' };
     if (act === 'resume') { update(r, { status: 'active' }); audit(who, 'resume', id); if (r.status !== 'active') logActivity(r, 'resumed', '後台恢復（' + who + '）'); return { ok: true, msg: '已恢復，下一期會寄。' }; }
     if (act === 'delete') {
       // 隱私權頁承諾的「完全刪除」：訂閱列、個人版、評分與意見、想追、寄送明細。後台紀錄只留代號，不留 Email
