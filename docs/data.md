@@ -48,6 +48,7 @@
 stateDiagram-v2
     [*] --> pending: 網站送出 Email（subscribe）
     [*] --> active: 加 LINE 好友、或訂閱框傳 6 位數號碼
+    pending --> pending: 滿 24 小時沒確認，自動寄一次提醒（remindPending）
     pending --> active: 點確認信連結（page + confirm）
     active --> active: 改設定、綁定或關掉 LINE、加上 Email
     active --> unsubscribed: 取消訂閱、封鎖 LINE、後台停用
@@ -89,6 +90,7 @@ stateDiagram-v2
 | 指令碼屬性 | `GITHUB_TOKEN` | 只能讀這個 repo（`issue`／`archive` 備援用） | 2027-11-07 到期 |
 | 指令碼屬性 | `NOTIFY_NEW` | 設成 `off` 就不寄訂閱、取消訂閱的通知信給任何人（`notifyAdmin`；訂閱動態照記）；沒設＝要寄 | |
 | 指令碼屬性 | `NOTIFY_OWNER` | 擁有者自己的「訂閱通知信」開關（後台「管理者」頁改，`off`＝不寄給擁有者）；其他人員的開關在「管理者」表的 `notify` 欄 | |
+| 指令碼屬性 | `confirm_reminded` | 確認信提醒寄過的：`{ 閱讀碼: 寄出日期 }`，`remindPending` 寫、後台讀（`adminRow` 的 `reminded`）；每個確認連結只提醒一次，重新訂閱換 token 就能再提醒（2026-12-05） | 30 天後清掉 |
 | 指令碼屬性 | `SHEET_ID`、`WEB_URL` | 程式自己寫入 | |
 | 指令碼屬性 | `wave_europe_<日期>`、`wave_americas_<日期>` | 今天這個時段已經觸發寄信的時間，避免同一天觸發兩次 | |
 

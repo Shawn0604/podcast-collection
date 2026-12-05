@@ -92,6 +92,7 @@ const MSG = {
     pickOne: '請至少選擇一個項目', pickOneSave: '請至少選擇一個項目；如不想再收到，請按「取消訂閱」',
     sent: '確認信已寄出，請至信箱點擊連結（也請檢查垃圾郵件）', expired: '連結已失效', expiredResub: '連結已失效，請重新訂閱',
     confirmSubj: '請確認訂閱早上五分鐘', confirmBody: '點擊下方按鈕即可完成訂閱；若非本人申請，請忽略此信', confirmBtn: '確認訂閱',
+    remindSubj: '還差一步：確認訂閱早上五分鐘', remindBody: '你用這個信箱訂閱了早上五分鐘，還差按一下確認就完成；如果這封信在垃圾郵件裡，請按「不是垃圾郵件」，之後每天的信才會進收件匣；若非本人申請，請忽略此信，我們不會再寄',
     linkSubj: '早上五分鐘：訂閱設定連結',
     linkChanged: '你已訂閱早上五分鐘，並在網站上選擇了不同的項目；點擊下方按鈕即可開啟剛才的選擇，確認後按「儲存」即會套用', linkChangedBtn: '套用新的選擇',
     linkLang: '你目前訂閱英文版（FiveMinute Daily），並在中文網站上再次訂閱；點擊下方按鈕並按「儲存」後，即改為中文版', linkLangBtn: '改為中文版',
@@ -113,6 +114,7 @@ const MSG = {
     pickOne: 'Please pick at least one section.', pickOneSave: 'Please pick at least one section. To stop the emails, use "Unsubscribe".',
     sent: 'Check your inbox and click the confirmation link (look in spam too).', expired: 'This link has expired.', expiredResub: 'This link has expired. Please subscribe again.',
     confirmSubj: 'Please confirm your ' + EN_NAME + ' subscription', confirmBody: 'Click the button below to finish subscribing. If this was not you, just ignore this email.', confirmBtn: 'Confirm subscription',
+    remindSubj: 'One step left: confirm your ' + EN_NAME + ' subscription', remindBody: 'You signed up with this email, but it is not confirmed yet. Tap the button to finish. Found this in spam? Mark it as not spam so the daily brief reaches your inbox. Not you? Ignore this and we will not email again.',
     linkSubj: EN_NAME + ': your preferences link',
     linkChanged: 'You are already subscribed to ' + EN_NAME + ', and you just picked different sections on the website. The button below opens your new picks; press "Save" to use them.', linkChangedBtn: 'Use my new picks',
     linkLang: 'You already get the Chinese edition (早上五分鐘). You just subscribed on the English site: open the link below and press "Save" to switch to the English edition.', linkLangBtn: 'Switch to English',
@@ -1189,8 +1191,9 @@ function audit(who, act, target, note) {
 }
 const channelOf = r => isLineOnly(r) ? 'line' : r.line ? 'both' : 'email';
 const dayOf = v => { if (!v) return ''; const d = v instanceof Date ? v : new Date(v); return isNaN(d) ? '' : Utilities.formatDate(d, TZ, 'yyyy-MM-dd'); };
-function adminRow(r) {
-  return { id: viewId(r.token), email: isLineOnly(r) ? '' : String(r.email), lineName: String(r.line_name || ''), linePic: String(r.line_pic || ''),
+// rm＝remindedMap()（確認信提醒寄過的）；待確認的人才有 reminded（寄出日期）
+function adminRow(r, rm) {
+  return { id: viewId(r.token), reminded: rm && r.status === 'pending' ? String(rm[viewId(r.token)] || '') : '', email: isLineOnly(r) ? '' : String(r.email), lineName: String(r.line_name || ''), linePic: String(r.line_pic || ''),
     channel: channelOf(r), status: String(r.status || ''), keys: r.keys, created: dayOf(r.created), updated: dayOf(r.updated),
     lastSent: r.last_sent ? cellDate(r.last_sent) : '', referredBy: String(r.referred_by || ''), ref: String(r.ref || ''), lang: langOf(r.lang), wave: waveOfRow(r), tz: String(r.tz || ''), source: String(r.source || '') };
 }
@@ -1301,7 +1304,7 @@ function adminOverview() {
     runs, ratings, social };
 }
 function adminList() {
-  return { ok: true, subscribers: rows().filter(r => r.token).map(adminRow).sort((a, b) => (b.created || '').localeCompare(a.created || '')), activity: activityList(30) };
+  return { ok: true, subscribers: (rm => rows().filter(r => r.token).map(r => adminRow(r, rm)))(remindedMap()).sort((a, b) => (b.created || '').localeCompare(a.created || '')), activity: activityList(30) };
 }
 function adminDetail(id) {
   const r = adminFind(id);
@@ -1314,7 +1317,7 @@ function adminDetail(id) {
   const wishes = ws && ws.getLastRow() > 1 ? ws.getRange(2, 1, ws.getLastRow() - 1, 3).getValues()
     .filter(v => String(v[1]).toLowerCase() === email).map(v => ({ date: dayOf(v[0]), text: String(v[2] || '') })).reverse() : [];
   const ref = String(r.ref || '');
-  return { ok: true, sub: adminRow(r), ratings, wishes, referrals: ref ? refCount(ref) : 0, deliveries: adminDeliveries(viewId(r.token)) };
+  return { ok: true, sub: adminRow(r, remindedMap()), ratings, wishes, referrals: ref ? refCount(ref) : 0, deliveries: adminDeliveries(viewId(r.token)) };
 }
 // 後台的動作。who＝Cloudflare Access 驗證過的管理者 Email
 function adminAction(id, act, who) {
@@ -1437,6 +1440,40 @@ function apiSent(p) {
   } finally { lock.releaseLock(); }
 }
 
+// ===== 確認信提醒（使用者 2026-12-05：「兩天了還沒點確認信，可以自動去提醒他們」）=====
+// 按了訂閱、超過 24 小時還沒按確認信（status＝pending）的人，自動再寄一封提醒，連結和確認信一樣（確認連結不會過期）。
+// 每個確認連結（token）只提醒一次；重新訂閱會換新 token，可以再提醒一次。超過 7 天的不寄（多半是打錯信箱或不想訂了）。
+// 只在讀者當地 8–21 點寄（沒有時區就用台北）。寄過的記在指令碼屬性 confirm_reminded：{ 閱讀碼: 寄出日期 }，30 天後清掉。
+// 由每小時的 waveTick 呼叫；後台讀者詳細頁顯示「提醒信已寄」（adminRow 的 reminded）
+const REMIND_KEY = 'confirm_reminded', REMIND_AFTER_H = 24, REMIND_MAX_D = 7, REMIND_FROM = 8, REMIND_TO = 21;
+function remindedMap() {
+  try { return JSON.parse(props().getProperty(REMIND_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+function remindPending(now) {
+  now = now || new Date();
+  const map = remindedMap(), old = Utilities.formatDate(new Date(now.getTime() - 30 * 864e5), TZ, 'yyyy-MM-dd');
+  let changed = false, n = 0;
+  Object.keys(map).forEach(k => { if (!(map[k] >= old)) { delete map[k]; changed = true; } });
+  rows().forEach(r => {
+    if (r.status !== 'pending' || !r.token || isLineOnly(r)) return;
+    const email = String(r.email || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+    const age = now.getTime() - new Date(r.updated).getTime();
+    if (!(age >= REMIND_AFTER_H * 3600e3 && age <= REMIND_MAX_D * 864e5)) return;
+    const id = viewId(r.token);
+    if (map[id]) return;
+    let h;
+    try { h = Number(Utilities.formatDate(now, String(r.tz || '') || TZ, 'H')); } catch (e) { h = Number(Utilities.formatDate(now, TZ, 'H')); }
+    if (!(h >= REMIND_FROM && h <= REMIND_TO)) return;
+    const T = M(r.lang);
+    try { mail(email, T.remindSubj, note(T.remindBody, T.confirmBtn, siteUrl(r.lang) + '?confirm=' + r.token, r.lang), r.lang); }
+    catch (e) { console.error('確認信提醒寄不出去：' + e); return; }
+    map[id] = Utilities.formatDate(now, TZ, 'yyyy-MM-dd'); changed = true; n++;
+  });
+  if (changed) props().setProperty(REMIND_KEY, JSON.stringify(map));
+  return n;
+}
+
 // ===== 分時段寄送：歐洲、美洲 =====
 // 每小時跑一次 waveTick：倫敦 8–10 點、紐約 7–10 點之間，今天的那一波還沒觸發，就請網站（functions/mail/wave.js）觸發寄信 Action。
 // 美洲那一波沒有讀者也照樣觸發：Telegram 英文頻道在那一次貼英文美洲版（使用者 2026-11-25）。
@@ -1494,6 +1531,8 @@ function waveTick() {
   const d = today();
   const P = props(), key = P.getProperty('SEND_API_KEY');
   if (!key) return;
+  // 確認信提醒（同一個每小時的觸發器）：出錯只記 log，不影響後面的分時段寄送
+  try { remindPending(); } catch (e) { console.error('確認信提醒：' + e); }
   // 只留今天的紀錄
   Object.keys(P.getProperties()).filter(k => k.indexOf('wave_') === 0 && k.slice(-10) !== d).forEach(k => P.deleteProperty(k));
   let all = null;

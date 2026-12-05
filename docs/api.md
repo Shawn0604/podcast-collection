@@ -433,7 +433,7 @@ Email 訂閱者傳「綁定 xxxxxxxx」：把 LINE 接到他的訂閱上。
 不用參數。回應：`{ ok, today, sources: [ { source, total, active, new30 } ], active, byChannel: { email, line, both }, new7, left7, pendingStuck, sentToday, days: [ { date, joined, left } ], runs, ratings, social, waves }`。`sources` 是訂閱來源統計（不含等待確認中的；`source` 空字串＝沒有紀錄）。`runs` 是寄送紀錄最近 80 筆（`{ time, date, mode, total, sent, line, personalFail, errors }`）。`social` 是社群紀錄最近 14 期（`{ days: [ { date, p: { 平台: { status, ok, time, note } } } ], token, events: [ { at, date, platform, status, note } ] }`；`events` 是每一筆原樣，`at` 是寫入時間 ISO（UTC），2026-12-04 起）。`waves` 的每個時段另外有 `unsent`：今天還沒收到的讀者 `[ { id, name } ]`（最多 30 位，後台點開寄信那一項時列出），和 `late`：今天這個時段寄出以後才訂閱的人數（不算在 `active`，確認時的歡迎信已附最新一期；寄出時間＝亞洲今天第一次 `live` 寄送、歐洲美洲 `dispatched`，`none` 時今天新訂閱的都算）。`waves` 是每個寄送時段的有效讀者數與今天已寄幾位：`{ asia: { active, sent }, europe: { active, sent, dispatched }, americas: { active, sent, dispatched } }`，`dispatched` 是 waveTick 今天觸發的時間（ISO）、`none`（那個時段沒有讀者）或空字串（還沒觸發）。
 
 #### `adminList`
-不用參數。回應：`{ ok, subscribers: [ … ], activity: [ { time, kind, id, how, active } ] }`，新訂閱的在前；`activity` 是最近 30 筆訂閱動態（新的在前，見 data.md「訂閱動態」）。subscribers 每筆 `{ id, email, lineName, linePic, channel, status, keys, created, updated, lastSent, referredBy, ref, lang, wave, tz, source }`：`lang` 是 `zh`／`en`，`wave` 是 `asia`／`europe`／`americas`，`tz` 是訂閱時網站偵測到的時區（空字串＝沒有偵測到）。
+不用參數。回應：`{ ok, subscribers: [ … ], activity: [ { time, kind, id, how, active } ] }`，新訂閱的在前；`activity` 是最近 30 筆訂閱動態（新的在前，見 data.md「訂閱動態」）。subscribers 每筆 `{ id, reminded, email, lineName, linePic, channel, status, keys, created, updated, lastSent, referredBy, ref, lang, wave, tz, source }`：`reminded` 是確認信提醒寄出的日期（只有待確認的人有，沒寄過是空字串；見 email.md〈確認信提醒〉），`lang` 是 `zh`／`en`，`wave` 是 `asia`／`europe`／`americas`，`tz` 是訂閱時網站偵測到的時區（空字串＝沒有偵測到）。
 
 #### `adminDetail`
 
@@ -608,7 +608,7 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 | `POST /admin/api/team` | `{ op, email?, role?, name?, notify? }` | `adminTeamSave` | `{ ok, msg }`；`notify` 以外只有擁有者能做 |
 | `GET /admin/api/overview` | 無 | `adminOverview`，加上 LINE 用量、最新一期、最新英文版 | 同 `adminOverview`，多 `who`、`lineQuota`、`latest: { date, subject, items }`、`en: { date, subject }`（讀不到是 `null`） |
 | `GET /admin/api/subscribers` | 無 | `adminList` | `{ ok, subscribers }` |
-| `GET /admin/api/subscriber?id=<閱讀碼>` | `id` | `adminDetail` | `{ ok, sub, ratings, wishes, referrals, deliveries, brevo }`；`brevo` 是 `{ byDate: { 日期: { delivered?, problem?, deferred? } } }`、`{ error }`，或沒有 Email／沒設 `BREVO_API_KEY` 時是 `null`（只看主旨以 📬 開頭的日報，不回傳開信與點擊） |
+| `GET /admin/api/subscriber?id=<閱讀碼>` | `id` | `adminDetail` | `{ ok, sub, ratings, wishes, referrals, deliveries, brevo }`；`brevo` 是 `{ byDate: { 日期: { delivered?, problem?, deferred? } } }`、`{ error }`，或沒有 Email／沒設 `BREVO_API_KEY` 時是 `null`（只看主旨以 📬 開頭的日報，不回傳開信與點擊）；`brevo.confirm` 是確認信與確認信提醒 `[ { at, kind: confirm／remind, delivered?, problem?, deferred? } ]`，新的在前，最多 5 封（2026-12-05） |
 | `GET /admin/api/feedback` | 無 | `adminFeedback` | `{ ok, ratings, wishes }` |
 | `GET /admin/api/menu` | 無 | `adminMenu` | `{ ok, today, active, counts, history }` |
 | `GET /admin/api/reach` | 無 | `adminReach` | 同 `adminReach`（只有數字，所有角色都能看） |

@@ -54,7 +54,7 @@ const g = {
 const harness = code + `
 function mail(to, subject, html) { __sent.push([to, subject, html || '']); }
 function sendWelcome(r) { __sent.push([r.email, 'welcome', langOf(r.lang)]); }
-return { doPost, rows, apiSubscribers, waveTick };`;
+return { doPost, rows, apiSubscribers, waveTick, remindPending };`;
 const api = new Function(...Object.keys(g), '__sent', harness)(...Object.values(g), sent);
 const post = b => api.doPost({ postData: { contents: JSON.stringify(b) } });
 
@@ -481,3 +481,39 @@ assert.deepStrictEqual([fbp.t, fbp.thumb, fbp.clip, fbp.slot], ['00:30', 'https:
 const igp = ar3.posts.find(x => x.item === 'I_1');
 assert.deepStrictEqual([igp.t, igp.thumb, igp.clip, igp.slot], ['', '', 0, 'b'], 'non-https thumb dropped; slot b');
 console.log('all reach log tests passed');
+
+// 確認信提醒（2026-12-05）：滿 24 小時、7 天內、當地 8–21 點、每個確認連結只寄一次；重新訂閱換 token 可以再提醒；後台看得到 reminded
+{
+  const fmt = g.Utilities.formatDate; let hour = 10;
+  g.Utilities.formatDate = (d, tz, f) => f === 'H' ? String(hour) : new Date(d).toISOString().slice(0, 10);
+  const now = new Date('2026-12-05T02:00:00Z'), H = 3600e3;
+  const row = (email, token, status, updatedAgoH, tz, lang) => data.push([email, 'markets', token, status, new Date(now - 30 * 24 * H), new Date(now - updatedAgoH * H), '', '', '', '', '', '', lang || '', tz || '', '', '']);
+  row('rm1@example.com', 'rmtoken1', 'pending', 25, 'Asia/Taipei');
+  row('rm2@example.com', 'rmtoken2', 'pending', 2);
+  row('rm3@example.com', 'rmtoken3', 'pending', 8 * 24);
+  row('rm4@example.com', 'rmtoken4', 'active', 48);
+  row('rm5@example.com', 'rmtoken5', 'pending', 30, 'Europe/London', 'en');
+  delete props.confirm_reminded;
+  hour = 23; sent.length = 0;
+  assert.strictEqual(api.remindPending(now), 0, 'no reminders at night');
+  hour = 10;
+  assert.strictEqual(api.remindPending(now), 2, 'reminds 25h zh + 30h en only');
+  const zh = sent.find(x => x[0] === 'rm1@example.com'), en = sent.find(x => x[0] === 'rm5@example.com');
+  assert.ok(zh && zh[1] === '還差一步：確認訂閱早上五分鐘' && zh[2].includes('?confirm=rmtoken1'), 'zh reminder subject + confirm link');
+  assert.ok(en && /^One step left/.test(en[1]) && en[2].includes('/en/?confirm=rmtoken5'), 'en reminder uses English site');
+  assert.ok(!sent.some(x => /rm[234]@/.test(x[0])), 'too new, too old, active: no reminder');
+  assert.strictEqual(api.remindPending(now), 0, 'only once per token');
+  const sr = post({ api: 'adminList', key: 'k' }).subscribers;
+  assert.strictEqual(sr.find(x => x.email === 'rm1@example.com').reminded, '2026-12-05', 'admin shows reminded date');
+  assert.strictEqual(sr.find(x => x.email === 'rm2@example.com').reminded, '', 'not reminded yet');
+  // 重新訂閱＝新 token：24 小時後可以再提醒一次
+  const i1 = data.findIndex(r => r[0] === 'rm1@example.com'); data[i1][2] = 'rmtoken1b'; data[i1][5] = new Date(now - 26 * H);
+  sent.length = 0;
+  assert.strictEqual(api.remindPending(now), 1, 'new token can be reminded again');
+  // 30 天前的紀錄會清掉
+  props.confirm_reminded = JSON.stringify({ aaaa: '2026-10-01', bbbb: '2026-12-01' });
+  api.remindPending(now);
+  const kept = JSON.parse(props.confirm_reminded); assert.ok(!kept.aaaa && kept.bbbb === '2026-12-01', 'old entries pruned');
+  g.Utilities.formatDate = fmt;
+  console.log('all confirm reminder tests passed');
+}

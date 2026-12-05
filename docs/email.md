@@ -27,6 +27,15 @@ flowchart LR
 - 只用 LINE 訂閱的人（試算表 `email` 是 `line:U…`）不寄信，只推 LINE 卡片；有綁 LINE 的 Email 訂閱者，寄信成功後再推一張卡片。見 [line.md](line.md)。
 - 碰到 Gmail 寄信上限就停，剩下的人下次重跑補寄。
 
+## 確認信提醒
+
+使用者 2026-12-05：「兩天了還沒點確認信，可以自動去提醒他們」。在網站用 Email 訂閱（或 LINE 讀者加 Email）會先收到確認信，按了才開始收；沒按的人（`status`＝`pending`）由 Apps Script 每小時的 `waveTick` 呼叫 `remindPending` 自動再寄一封提醒：
+
+- 時機：按訂閱（試算表 `updated`）滿 24 小時、7 天以內，而且是讀者當地 8–21 點（`tz`，沒有就用台北）
+- 次數：每個確認連結只提醒一次（記在指令碼屬性 `confirm_reminded`）；重新訂閱會換新連結，可以再提醒一次。超過 7 天不寄
+- 內容：主旨「還差一步：確認訂閱早上五分鐘」（英文「One step left: confirm your FiveMinute Daily subscription」），按鈕和確認信一樣（確認連結不會過期），請讀者在垃圾郵件找到時按「不是垃圾郵件」
+- 後台：讀者詳細頁的〈確認信〉卡片顯示提醒寄了沒、每封確認信與提醒信 Brevo 有沒有送達（進了垃圾郵件也算送達，Gmail 不會告訴寄件人；「被擋下」「退信」才是沒寄到）
+
 ## 一封信怎麼組成
 
 routine 只寫一次內容，按區塊存在 `sections.json`；`assemble()` 依每個人勾選的區塊組出不同的信。
