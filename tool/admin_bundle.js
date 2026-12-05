@@ -74,23 +74,23 @@ function lab() {
   const OUT = { worked: '有效', no_effect: '沒差', worse: '變差', adopted: '採用' };
   const ev = [];
   for (const e of exp) {
-    if (e.started && e.kind !== 'observe') ev.push({ date: e.started, src: '自動實驗', kind: 'try', text: '開始比「' + e.title + '」：每天兩支，一支 A「' + e.arms.A + '」、一支 B「' + e.arms.B + '」' });
-    if (e.result) ev.push({ date: e.result.decided, src: e.design === 'data' ? '用現有數據決定' : '自動實驗', kind: e.kind === 'observe' ? 'keep' : e.result.winner === 'B' ? 'change' : 'keep', text: e.result.text });
+    if (e.started && e.kind !== 'observe') ev.push({ date: e.started, src: '自動實驗', by: 'formula', kind: 'try', text: '開始比「' + e.title + '」：每天兩支，一支 A「' + e.arms.A + '」、一支 B「' + e.arms.B + '」' });
+    if (e.result) ev.push({ date: e.result.decided, src: e.result.by === 'user' ? '上線' : '自動實驗', by: e.result.by || 'formula', kind: e.kind === 'observe' ? 'keep' : e.result.winner === 'B' ? 'change' : 'keep', text: e.result.by === 'user' ? '「' + e.title + '」' + e.result.text : e.result.text });
     const vf = e.result && e.result.verified;
-    if (vf) ev.push({ date: vf.date, src: '上線後驗收', kind: vf.status === 'flag' ? 'try' : 'keep', text: '「' + e.title + '」' + (vf.text || '') });
+    if (vf) ev.push({ date: vf.date, src: '上線後驗收', by: 'formula', kind: vf.status === 'flag' ? 'try' : 'keep', text: '「' + e.title + '」' + (vf.text || '') });
   }
   let md = '';
   try { md = fs.readFileSync(path.join(root, 'routine', 'short-logic.md'), 'utf8').replace(/\r\n/g, '\n'); } catch (e) { /* 沒有出片邏輯 */ }
   const i = md.indexOf('## 修改紀錄');
-  if (i >= 0) md.slice(i).split('\n').forEach(l => { const m = l.match(/^- (\d{4}-\d{2}-\d{2}) (.+)$/); if (m && !/^(自動實驗|上線後驗收) E\d/.test(m[2])) ev.push({ date: m[1], src: '出片邏輯', kind: 'change', text: m[2] }); });
-  if (logic && logic.date) { const s = logic.summary || []; ev.push({ date: logic.date, src: '每週重算', kind: (logic.todo || []).length ? 'change' : (logic.queued || []).length ? 'try' : 'keep', text: [s[0], s[s.length - 1]].filter(Boolean).join('；') }); }
+  if (i >= 0) md.slice(i).split('\n').forEach(l => { const m = l.match(/^- (\d{4}-\d{2}-\d{2}) (.+)$/); if (m && !/^(自動實驗|上線後驗收) E\d/.test(m[2])) ev.push({ date: m[1], src: '出片邏輯', by: 'ai', kind: 'change', text: m[2] }); });
+  if (logic && logic.date) { const s = logic.summary || []; ev.push({ date: logic.date, src: '每週重算', by: 'formula', kind: (logic.todo || []).length ? 'change' : (logic.queued || []).length ? 'try' : 'keep', text: [s[0], s[s.length - 1]].filter(Boolean).join('；') }); }
   for (const it of plan) {
     if (inExp(it.id)) continue;
-    if (it.started_by === 'auto' && it.started) ev.push({ date: it.started, src: '成長清單', kind: 'change', text: '自己做了「' + it.title + '」' + (it.check_on ? '，' + it.check_on.slice(5).replace('-', '/') + ' 看效果' : '') });
-    if (it.closed && OUT[it.outcome]) ev.push({ date: it.closed, src: '成長清單', kind: it.outcome === 'worked' || it.outcome === 'adopted' ? 'change' : 'keep', text: '「' + it.title + '」' + OUT[it.outcome] + (it.result ? '：' + it.result : '') });
+    if (it.started_by === 'auto' && it.started) ev.push({ date: it.started, src: '成長清單', by: 'ai', kind: 'change', text: '自己做了「' + it.title + '」' + (it.check_on ? '，' + it.check_on.slice(5).replace('-', '/') + ' 看效果' : '') });
+    if (it.closed && OUT[it.outcome]) ev.push({ date: it.closed, src: '成長清單', by: 'ai', kind: it.outcome === 'worked' || it.outcome === 'adopted' ? 'change' : 'keep', text: '「' + it.title + '」' + OUT[it.outcome] + (it.result ? '：' + it.result : '') });
   }
   const im = imitation().latest;
-  if (im && im.date) ev.push({ date: im.date, src: '模仿檢討', kind: im.change && im.change.status === 'merged' ? 'change' : 'keep', text: im.summary || '' });
+  if (im && im.date) ev.push({ date: im.date, src: '模仿檢討', by: 'ai', kind: im.change && im.change.status === 'merged' ? 'change' : 'keep', text: im.summary || '' });
   ev.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
   // 每週一找題目（使用者 2026-12-05：「改成只排實驗」）：每條規則同類這週怎樣、我們自己的 FB 怎樣、結果（不用改／排 A/B／直接改）
   const t = logic && logic.triggers || {};

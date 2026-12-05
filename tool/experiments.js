@@ -304,6 +304,51 @@ function trackData(e, rows, today) {
   const waiting = fb.filter(r => r.age_h < 72 && r.date >= on).length;
   return { at: today, basis, before, after, added, others, waiting, first_stable: addDays(on, 3) };
 }
+// ① 開始前定好的判定規則（參考 Eppo／Datadog 的 protocol、GrowthBook／Statsig 的 decision framework，2026-12-05 使用者：「去參考其他別人的成熟產品」）：
+// 開始那一刻存進 e.protocol 鎖住，之後判定一律照它；開始後有人改 metric、天數，不算數（照開始前的判，並私訊）
+function protocolOf(e) {
+  if (e.kind === 'observe') return { metric: e.metric, until: e.until || null, auto: false };
+  if (e.design === 'data') return { by: 'user', verify: e.verify_metric || 'north_star', verify_days: 14, verify_ratio: TARGET.verify_ratio, reverse: 'ask' };
+  return { metric: e.metric, min_n: e.min_n, max_n: e.max_n, ship_p: 0.95, keep_p: 0.05, guard: e.metric === 'follow_rate' || e.metric === 'follows' ? null : 'follow_rate', guard_p: 0.1,
+    verify: 'north_star', verify_days: 14, verify_ratio: TARGET.verify_ratio, reverse: 'auto' };
+}
+// 規則寫成人看得懂的句子（後台、私訊都用這個，不另外手寫）
+function rulesText(p) {
+  if (!p) return [];
+  if (p.auto === false) return ['只觀察、不自動改：' + (p.until ? md(p.until) + ' 結案，' : '') + '前後比只當參考'];
+  if (p.by === 'user') return ['你決定上線（沒有 A/B）', '上線 ' + p.verify_days + ' 天後驗收：' + (p.verify === 'daily_follows' ? '每天帶來的追蹤' : '每千位看到的人帶來的追蹤') + '掉超過 ' + Math.round((1 - p.verify_ratio) * 100) + '% → 私訊你決定要不要改回'];
+  return ['比「' + (METRIC[p.metric] || p.metric) + '」：同一天早上、傍晚一支 A 一支 B',
+    '量滿 ' + p.min_n + ' 天後，B 比 A 好的機率 ≥' + Math.round(p.ship_p * 100) + '% → B 上線；≤' + Math.round(p.keep_p * 100) + '% → 留 A；量到 ' + p.max_n + ' 天還分不出來 → 留 A',
+    p.guard ? '護欄：每千位看到的人帶來的追蹤，B 比 A 好的機率 ≤' + Math.round(p.guard_p * 100) + '% → 不上線' : '指標本身就是追蹤，不另外設護欄',
+    '上線 ' + p.verify_days + ' 天後驗收：追蹤掉超過 ' + Math.round((1 - p.verify_ratio) * 100) + '% → 自動排「要不要改回原本」的測試'];
+}
+// ④ 你直接決定的（沒有 A/B，參考 Statsig「Make Decision」：一定要填原因、存一份當下結果的快照）：只能用這個寫，不能手寫 result
+// node tool/experiments.js --decide E5 --winner B --quote "主影片照舊、精華加量" [--ship 2026-12-07] [--date 2026-12-05]
+function decideByUser(db, rows, id, { winner, quote, ship, date }) {
+  const e = db.items.find(x => x.id === id);
+  if (!e) throw new Error('沒有 ' + id);
+  if (!quote || !String(quote).trim()) throw new Error('要附你的原話（--quote）');
+  if (!['A', 'B', 'none'].includes(winner)) throw new Error('--winner 只能是 A、B、none');
+  const today = date || taipei();
+  e.design = 'data'; e.status = 'decided'; e.protocol = Object.assign(protocolOf(e), { at: today });
+  e.result = { decided: today, winner, by: 'user', quote: String(quote).trim(), text: '你決定：「' + String(quote).trim() + '」' };
+  if (winner === 'B') { e.result.shipped = ship || addDays(today, 1); e.result.verify_on = addDays(today, 17); }
+  e.result.snapshot = trackData(e, rows, today);  // 決定那一刻程式算的數字（唯讀快照，之後每晚的 track 另外算）
+  return e;
+}
+// 結果只能由程式寫（check_experiments.js、test 都用這個檢查）：by＝formula（公式判定）、rule（規則自動拿掉）、user（你決定，要有原話和快照）
+function resultProblems(e) {
+  const R = e.result, out = [];
+  if (!R) return out;
+  if (!['formula', 'rule', 'user'].includes(R.by)) out.push(e.id + ' 的結果沒有標誰決定的（by 要是 formula、rule、user）：結果只能由 tool/experiments.js 寫');
+  if (R.by === 'user') {
+    if (!R.quote || R.text !== '你決定：「' + R.quote + '」') out.push(e.id + ' 是你決定的：text 只能是「你決定：「原話」」，數字由程式算，不能手寫');
+    if (!R.snapshot) out.push(e.id + ' 是你決定的：要有決定當下程式算的快照（用 --decide 寫）');
+  }
+  if (R.by === 'formula' && (!String(R.text || '').startsWith('「' + e.title + '」') || R.n == null)) out.push(e.id + ' 是公式判定的：text、n 要是程式產生的');
+  if (R.by === 'formula' && e.kind !== 'observe' && !e.protocol) out.push(e.id + ' 是公式判定的：要有開始前鎖住的規則（protocol）');
+  return out;
+}
 const nextId = items => 'E' + (Math.max(0, ...items.map(x => +((/^E(\d+)$/.exec(x.id) || [])[1] || 0))) + 1);
 const enqueueFront = (items, e) => { const i = items.findIndex(x => x.status === 'queued'); if (i < 0) items.push(e); else items.splice(i, 0, e); };
 // ⑤ 驗收沒過：排「要不要改回原本」的 A/B（A＝現在的做法、B＝改回原本；B 贏了才改回去，分不出來就留現在的）
@@ -380,7 +425,7 @@ function run(opts) {
   for (const e of db.items) {
     if (e.status !== 'queued' || e.kind === 'observe' || AB_SOURCES.has(e.source)) continue;
     e.status = 'dropped';
-    e.result = { decided: today, winner: 'none', text: '「' + e.title + '」還沒開始就拿掉：2026-12-05 起待測試只放從成長最快的同類模仿來的改動' };
+    e.result = { decided: today, winner: 'none', by: 'rule', text: '「' + e.title + '」還沒開始就拿掉：2026-12-05 起待測試只放從成長最快的同類模仿來的改動' };
     events.push('🗑 拿掉待測試「' + e.title + '」：不是模仿來的改動（2026-12-05 起 A/B 只測模仿來的、使用者同意的、驗收要改回原本的）');
   }
   // 用現有數據決定的：每晚重算依據和上線後到今天的數字（驗收完也繼續算，就是持續回測）
@@ -439,7 +484,15 @@ function run(opts) {
       if (x.state === 'not_followed' && !seen.has(e.id + x.date + x.slot)) { seen.add(e.id + x.date + x.slot); events.push('⚠️ ' + when + '沒照「' + e.title + '」的 ' + x.arm + ' 組做（' + e.arms[x.arm] + '），這一天不算進實驗'); }
       if (x.state === 'missing' && x.date <= addDays(today, -2) && !seen.has(x.date + x.slot)) { seen.add(x.date + x.slot); events.push('⚠️ ' + when + '在 FB 的數字裡找不到（沒發、或抓數字失敗），這一天不算進實驗'); }
     }
-    e.eval = evaluate(e, rows, e.metric, db.items);
+    // 照開始前鎖住的規則判（之前開始的沒有存，第一次跑到時補存，標 backfill）
+    if (!e.protocol) e.protocol = Object.assign(protocolOf(e), { at: today, backfill: true });
+    const PR = e.protocol;
+    if (e.kind !== 'observe' && (e.metric !== PR.metric || e.min_n !== PR.min_n || e.max_n !== PR.max_n) && !seen.has('drift' + e.id + e.metric + e.min_n + e.max_n)) {
+      seen.add('drift' + e.id + e.metric + e.min_n + e.max_n);
+      events.push('⚠️ 「' + e.title + '」開始後規則被改過（現在 ' + e.metric + ' ' + e.min_n + '–' + e.max_n + ' 天），照開始前鎖住的規則判（' + PR.metric + ' ' + PR.min_n + '–' + PR.max_n + ' 天）');
+    }
+    const metric = PR.metric || e.metric, minN = PR.min_n ?? e.min_n, maxN = PR.max_n ?? e.max_n;
+    e.eval = evaluate(e, rows, metric, db.items);
     e.eval.label = label(e.eval);
     e.eval.also = (e.also || []).map(m => { const x = evaluate(e, rows, m, db.items); x.label = label(x); return x; });
     e.eval.at = today;
@@ -447,16 +500,16 @@ function run(opts) {
     const ev = e.eval;
     if (e.kind === 'observe') {
       if (today > e.until) { winner = ev.p == null ? 'none' : ev.p >= 0.95 ? 'B' : ev.p <= 0.05 ? 'A' : 'none'; why = '觀察期結束'; }
-    } else if (ev.n >= e.min_n && ev.p >= 0.95) {
+    } else if (ev.n >= minN && ev.p >= PR.ship_p) {
       // 護欄：北極星是追蹤。B 的觀看或留存比較好、但每千位看到的人帶來的追蹤明顯比較差（B 比 A 好的機率 ≤10%）→ 不上線
-      guard = e.metric === 'follow_rate' || e.metric === 'follows' ? null : evaluate(e, rows, 'follow_rate', db.items);  // 指標本身就是追蹤的不用再護
+      guard = PR.guard ? evaluate(e, rows, PR.guard, db.items) : null;  // 指標本身就是追蹤的不用再護
       const g = guard && guard.p != null && guard.A.n >= 3 && guard.B.n >= 3 ? guard : null;
-      if (g && g.p <= 0.1) { winner = 'A'; why = '量了 ' + ev.n + ' 天，B 的' + METRIC[e.metric] + '比較好（' + Math.round(ev.p * 100) + '%），但每千位看到的人帶來的追蹤 A ' + g.A.show + '、B ' + g.B.show + '（B 比 A 好的機率只有 ' + Math.round(g.p * 100) + '%）；追蹤是北極星，不上線'; }
+      if (g && g.p <= PR.guard_p) { winner = 'A'; why = '量了 ' + ev.n + ' 天，B 的' + METRIC[e.metric] + '比較好（' + Math.round(ev.p * 100) + '%），但每千位看到的人帶來的追蹤 A ' + g.A.show + '、B ' + g.B.show + '（B 比 A 好的機率只有 ' + Math.round(g.p * 100) + '%）；追蹤是北極星，不上線'; }
       else { winner = 'B'; why = '量了 ' + ev.n + ' 天，B 比 A 好的機率 ' + Math.round(ev.p * 100) + '%' + (g ? '；追蹤沒有變差（每千位看到的人 A ' + g.A.show + '、B ' + g.B.show + ' 位）' : ''); }
     }
-    else if (ev.n >= e.min_n && ev.p != null && ev.p <= 0.05) { winner = 'A'; why = '量了 ' + ev.n + ' 天，B 比 A 好的機率只有 ' + Math.round(ev.p * 100) + '%'; }
-    else if (ev.n >= e.max_n) { winner = 'none'; why = '量到上限 ' + e.max_n + ' 天還分不出來，照規則留原本'; }
-    else if (e.from && between(e.from, today) > e.max_n * 2 + 7) { winner = 'none'; why = '排了 ' + between(e.from, today) + ' 天只量到 ' + ev.n + ' 天（有幾天沒照排的寫），先停，留原本'; }
+    else if (ev.n >= minN && ev.p != null && ev.p <= PR.keep_p) { winner = 'A'; why = '量了 ' + ev.n + ' 天，B 比 A 好的機率只有 ' + Math.round(ev.p * 100) + '%'; }
+    else if (ev.n >= maxN) { winner = 'none'; why = '量到上限 ' + maxN + ' 天還分不出來，照規則留原本'; }
+    else if (e.from && between(e.from, today) > maxN * 2 + 7) { winner = 'none'; why = '排了 ' + between(e.from, today) + ' 天只量到 ' + ev.n + ' 天（有幾天沒照排的寫），先停，留原本'; }
     if (!winner) continue;
     const res = e.metric && ev.p != null ? METRIC[e.metric] + ' A ' + (ev.A.show ?? '—') + '、B ' + (ev.B.show ?? '—') + '，B 是 A 的 ' + ev.lift + '（90% 區間 ' + ev.range + '）' : '樣本不夠，算不出來';
     const verdict = winner === 'B' ? 'B「' + e.arms.B + '」勝出' : winner === 'A' ? 'A「' + e.arms.A + '」比較好' : '分不出來';
@@ -464,7 +517,8 @@ function run(opts) {
     const done = e.kind === 'observe' ? [] : applyActions(e, winner, today, evidence, dry);
     const text = '「' + e.title + '」' + verdict + '：' + evidence + (e.kind === 'observe' ? '（前後比、只當參考，沒有自動改）' : done.length ? '。已自動套用：' + done.join('；') : '。留原本的做法');
     e.status = 'decided';
-    e.result = { decided: today, winner, text, n: ev.n, p: ev.p, lift: ev.lift || null, health: e.health || null };
+    e.result = { decided: today, winner, by: 'formula', text, n: ev.n, p: ev.p, lift: ev.lift || null, health: e.health || null,
+      snapshot: { metric, A: ev.A.show ?? null, B: ev.B.show ?? null, An: ev.A.n, Bn: ev.B.n, range: ev.range || null, rules: rulesText(PR) } };
     if (guard && guard.p != null) e.result.guard = { A: guard.A.show, B: guard.B.show, p: guard.p };
     if (winner === 'B' && e.kind !== 'observe') e.result.verify_on = addDays(today, 17);   // ⑤ 上線 14 天後驗收（追蹤再等 3 天才穩）
     if (e.kind !== 'observe') logicLog(today + ' 自動實驗 ' + e.id + text, dry);
@@ -488,6 +542,7 @@ function run(opts) {
     if (!p) continue;
     e.pattern = p; busy.add(p); touched.add(touch(e));
     e.status = 'running'; e.started = today; e.from = addDays(today, 1);
+    e.protocol = Object.assign(protocolOf(e), { at: today });   // 開始前定好的規則，從這裡鎖住
     const check = addDays(e.from, e.max_n + 1);
     if (!dry) planUpdate(e, it => {
       if (it.status === 'proposed' && it.type === 'content' && it.rule) { try { const r = P.playbookTest(it, today, 'auto'); it.rule_prev = r.prev; } catch (err) { /* playbook 沒這條：只改清單 */ } }
@@ -520,13 +575,16 @@ function run(opts) {
       }
     }
   }
+  // 結果只能由程式寫：有人手改 experiments.json 的結果，當晚私訊（同一筆只提醒一次）
+  for (const e of db.items) for (const x of resultProblems(e)) if (!seen.has('bad' + e.id)) { seen.add('bad' + e.id); events.push('⚠️ 實驗結果不是程式寫的：' + x); }
   const live = {
     at: new Date(opts.now || Date.now()).toISOString(), date: today,
     running: db.items.filter(e => e.status === 'running').map(e => ({ id: e.id, title: e.title, kind: e.kind, arms: e.arms, why: e.why || '', metric: e.metric, from: e.from || null, until: e.until || null,
+      rules: rulesText(e.protocol), rules_at: e.protocol ? e.protocol.at : null, rules_backfill: !!(e.protocol && e.protocol.backfill),
       min_n: e.min_n || null, max_n: e.max_n || null, eval: e.eval || null, health: e.health || null, source: e.source || 'daily',
       eta: e.kind === 'observe' ? e.until : e.from ? { min: addDays(e.from, (e.min_n || 0) + 1), max: addDays(e.from, (e.max_n || 0) + 1) } : null,
       if_b: e.kind === 'observe' ? '' : ((e.apply || {}).B || []).map(a => a.logic ? '出片邏輯加一條：' + a.logic : a.json ? (a.set && a.set.fixed ? '之後每一支都用 B' : a.json + ' 改掉') : '').filter(Boolean).join('；') })),
-    decided: db.items.filter(e => e.status === 'decided').map(e => ({ id: e.id, title: e.title, kind: e.kind, parent: e.parent || null, source: e.source || 'daily', design: e.design || null, verify_metric: e.verify_metric || null, ...e.result,
+    decided: db.items.filter(e => e.status === 'decided').map(e => ({ id: e.id, title: e.title, kind: e.kind, parent: e.parent || null, source: e.source || 'daily', design: e.design || null, verify_metric: e.verify_metric || null, rules: rulesText(e.protocol), ...e.result,
       kids: db.items.filter(x => x.parent === e.id).map(x => ({ id: x.id, status: x.status, winner: x.result ? x.result.winner : null })) })).sort((a, b) => a.decided < b.decided ? 1 : -1).slice(0, 12),
     queue: order.filter(e => e.status === 'queued').map(e => ({ id: e.id, title: e.title, arms: e.arms, why: e.why || '', source: e.source || 'daily', rule: e.source_rule || null, topic: e.source_topic || null, metric: e.metric, parent: e.parent || null, retest_of: e.retest_of || null })),
     refine: refineList(db.items),
@@ -554,9 +612,16 @@ function run(opts) {
 if (require.main === module) {
   const a = process.argv.slice(2), opt = { dry: a.includes('--dry') };
   const i = a.indexOf('--date'); if (i >= 0) opt.date = a[i + 1];
+  const arg = k => { const j = a.indexOf(k); return j >= 0 ? a[j + 1] : undefined; };
+  if (arg('--decide')) {   // 你直接決定的：寫結果＋快照，再重算一次 live（後台馬上看得到）
+    const db = readJson(F.exp(), { items: [] }), rows = (readJson(F.table(), { rows: [] }).rows) || [];
+    const e = decideByUser(db, rows, arg('--decide'), { winner: arg('--winner') || 'B', quote: arg('--quote'), ship: arg('--ship'), date: opt.date });
+    if (!opt.dry) writeJson(F.exp(), db);
+    console.log(e.id + ' ' + e.result.text + '（' + e.result.winner + '，' + (e.result.verify_on ? e.result.verify_on + ' 驗收' : '不驗收') + '）');
+  }
   const live = run(opt);
   for (const r of live.running) console.log(r.id + ' ' + r.title + '：' + (r.eval ? r.eval.label + '（' + r.eval.name + ' A ' + (r.eval.A.show ?? '—') + '／B ' + (r.eval.B.show ?? '—') + '，n=' + r.eval.n + (r.eval.lift ? '，' + r.eval.lift : '') + '）' : '剛開始'));
   for (const ev of live.events) console.log(ev);
   if (live.note) console.log('NOTE ' + live.note);
 }
-module.exports = { refineList, health, northStar, dailyFollows, trackData, kpi, reverseOf, verifies, run, evaluate, label, armsFor, armOf, hookFor, hold3, value, inUnit, taipei, addDays };
+module.exports = { refineList, health, northStar, dailyFollows, trackData, protocolOf, rulesText, decideByUser, resultProblems, kpi, reverseOf, verifies, run, evaluate, label, armsFor, armOf, hookFor, hold3, value, inUnit, taipei, addDays };

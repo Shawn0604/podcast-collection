@@ -322,5 +322,49 @@ assert.ok(evF.p >= 0.95 && evF.B.show > evF.A.show && /^\+/.test(evF.lift) && /�
   assert.ok(lt.decided[0].track && lt.decided[0].track.at === '2026-12-10' && R('experiments.json').items[0].result.track, '每晚 run 都重算、寫進 live.decided');
 }
 
+// 18. 參考成熟產品（使用者 2026-12-05「去參考其他別人的成熟產品」）：開始前鎖住規則、結果只能由程式寫、你決定的要附原話和快照
+{
+  // 開始那一刻鎖住規則；之後有人改 min_n，照開始前的判，並私訊
+  const q = { id: 'E80', title: '鎖規則', kind: 'visual', unit: 'main', arms: { A: 'a', B: 'b' }, arm_by: { type: 'days' }, design: 'pair', pattern: 1, metric: 'views24', min_n: 5, max_n: 10, status: 'queued', source: 'imitate',
+    set: { key: 'hook', A: 'cover', B: 'direct' }, apply: { B: [], A: [] } };
+  W('experiments.json', { items: [q] }); W('table.json', { rows: [] });
+  X.run({ date: '2026-12-05' });
+  const s1 = R('experiments.json').items[0];
+  assert.deepStrictEqual([s1.status, s1.protocol.at, s1.protocol.min_n, s1.protocol.ship_p, s1.protocol.guard], ['running', '2026-12-05', 5, 0.95, 'follow_rate'], '開始時鎖住規則');
+  s1.min_n = 2; s1.days = {}; for (const d of days(8)) s1.days[d] = X.armsFor(s1, d);
+  W('experiments.json', { items: [s1] }); W('table.json', { rows: rows(3, 2, s1) });
+  const d1 = X.run({ date: '2026-12-10' });
+  assert.strictEqual(R('experiments.json').items[0].status, 'running', '只量 3 天：改成 2 天也不算，照開始前的 5 天');
+  assert.ok(d1.events.some(t => /開始後規則被改過/.test(t)) && d1.running[0].rules.length === 4 && d1.running[0].rules_at === '2026-12-05', '私訊、後台看得到鎖住的規則');
+  const bad = JSON.parse(JSON.stringify(R('experiments.json')));
+  fs.writeFileSync(P('exp-bad.json'), JSON.stringify(bad));
+  // 公式判定：結果標 formula、附快照（數字、規則）
+  const s2 = R('experiments.json').items[0]; s2.min_n = 5; W('experiments.json', { items: [s2] }); W('table.json', { rows: rows(8, 2, s2) });
+  X.run({ date: '2026-12-14' });
+  const r2 = R('experiments.json').items[0].result;
+  assert.deepStrictEqual([r2.winner, r2.by, r2.snapshot.metric, r2.snapshot.rules.length], ['B', 'formula', 'views24', 4]);
+  assert.deepStrictEqual(X.resultProblems(R('experiments.json').items[0]), []);
+  // 你決定的：只能用 decideByUser 寫（原話＋快照），手寫的抓得到
+  const db2 = { items: [{ id: 'E81', title: '精華加量', kind: 'visual', unit: 'clip', arms: { A: '6', B: '8' }, verify_metric: 'daily_follows', status: 'queued' }] };
+  assert.throws(() => X.decideByUser(db2, [], 'E81', { winner: 'B', quote: '' }), /原話/);
+  const u = X.decideByUser(db2, [], 'E81', { winner: 'B', quote: '主影片照舊、精華加量', date: '2026-12-05' });
+  assert.deepStrictEqual([u.design, u.result.by, u.result.text, u.result.shipped, u.result.verify_on, !!u.result.snapshot, u.protocol.reverse], ['data', 'user', '你決定：「主影片照舊、精華加量」', '2026-12-06', '2026-12-22', true, 'ask']);
+  assert.deepStrictEqual(X.resultProblems(u), []);
+  const hand = JSON.parse(JSON.stringify(u)); hand.result.text = '精華每支 7.5 個追蹤，比主影片好，所以上線';
+  assert.ok(X.resultProblems(hand).length === 1, '手寫的說明被抓到');
+  assert.ok(X.resultProblems({ id: 'E82', title: 't', result: { decided: '2026-12-05', winner: 'B', text: 'x' } }).length === 1, '沒標誰決定的被抓到');
+  // check_experiments.js：手寫的擋下來（結束碼 1）
+  fs.writeFileSync(P('exp-hand.json'), JSON.stringify({ items: [hand] }));
+  const cp = require('child_process');
+  assert.throws(() => cp.execFileSync(process.execPath, [path.join(__dirname, 'check_experiments.js'), P('exp-hand.json')], { stdio: 'pipe' }));
+  assert.throws(() => cp.execFileSync(process.execPath, [path.join(__dirname, 'check_experiments.js'), P('exp-bad.json')], { stdio: 'pipe' }), '開始後改了規則也擋');
+  fs.writeFileSync(P('exp-ok.json'), JSON.stringify({ items: [u] }));
+  cp.execFileSync(process.execPath, [path.join(__dirname, 'check_experiments.js'), P('exp-ok.json')], { stdio: 'pipe' });
+  // 每晚重算時發現手寫的：私訊
+  W('experiments.json', { items: [hand] }); W('table.json', { rows: [] });
+  assert.ok(X.run({ date: '2026-12-06' }).events.some(t => /實驗結果不是程式寫的/.test(t)));
+  assert.deepStrictEqual(X.rulesText(X.protocolOf({ design: 'data', verify_metric: 'daily_follows' })), ['你決定上線（沒有 A/B）', '上線 14 天後驗收：每天帶來的追蹤掉超過 20% → 私訊你決定要不要改回']);
+}
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('test_experiments 通過');

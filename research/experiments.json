@@ -54,7 +54,22 @@
     }
    },
    "started": "2026-12-05",
-   "from": "2026-12-06"
+   "from": "2026-12-06",
+   "protocol": {
+    "metric": "hold3",
+    "min_n": 5,
+    "max_n": 10,
+    "ship_p": 0.95,
+    "keep_p": 0.05,
+    "guard": "follow_rate",
+    "guard_p": 0.1,
+    "verify": "north_star",
+    "verify_days": 14,
+    "verify_ratio": 0.8,
+    "reverse": "auto",
+    "at": "2026-12-05",
+    "backfill": true
+   }
   },
   {
    "id": "E2",
@@ -100,7 +115,22 @@
    },
    "started": "2026-12-05",
    "from": "2026-12-06",
-   "source_rule": "person"
+   "source_rule": "person",
+   "protocol": {
+    "metric": "views24",
+    "min_n": 5,
+    "max_n": 12,
+    "ship_p": 0.95,
+    "keep_p": 0.05,
+    "guard": "follow_rate",
+    "guard_p": 0.1,
+    "verify": "north_star",
+    "verify_days": 14,
+    "verify_ratio": 0.8,
+    "reverse": "auto",
+    "at": "2026-12-05",
+    "backfill": true
+   }
   },
   {
    "id": "E3",
@@ -157,14 +187,152 @@
    "verify_from": "2026-12-03",
    "status": "decided",
    "queued": "2026-12-05",
+   "basis_from": "2026-11-01",
+   "protocol": {
+    "by": "user",
+    "verify": "daily_follows",
+    "verify_days": 14,
+    "verify_ratio": 0.8,
+    "reverse": "ask",
+    "at": "2026-12-05"
+   },
    "result": {
     "decided": "2026-12-05",
-    "shipped": "2026-12-06",
     "winner": "B",
-    "text": "精華加量：12/6 起每支影片剪 4 段精華、一天 8 支，主影片長度照舊（使用者看了 FB 影片成效選「主影片照舊、精華加量」）",
-    "verify_on": "2026-12-22"
-   },
-   "basis_from": "2026-11-01"
+    "by": "user",
+    "quote": "主影片照舊、精華加量",
+    "text": "你決定：「主影片照舊、精華加量」",
+    "shipped": "2026-12-06",
+    "verify_on": "2026-12-22",
+    "snapshot": {
+     "at": "2026-12-05",
+     "basis": {
+      "from": "2026-11-01",
+      "to": "2026-12-05",
+      "clip": {
+       "n": 13,
+       "follows": 97,
+       "mean": 7.5,
+       "median": 0,
+       "top": 68,
+       "stable": 0
+      },
+      "main": {
+       "n": 14,
+       "follows": 53,
+       "mean": 3.8,
+       "median": 0,
+       "top": 34,
+       "stable": 9
+      },
+      "p": 72,
+      "without_top": {
+       "mean": 2.4,
+       "share": 70
+      }
+     },
+     "before": {
+      "n": 0,
+      "days": 0,
+      "follows": 0,
+      "per_day": null,
+      "per_video": null,
+      "from": "2026-12-03",
+      "to": "2026-12-05"
+     },
+     "after": {
+      "n": 0,
+      "days": 0,
+      "follows": 0,
+      "per_day": null,
+      "per_video": null,
+      "from": "2026-12-06",
+      "to": "2026-12-05"
+     },
+     "added": {
+      "n": 0,
+      "follows": 0,
+      "mean": null,
+      "median": null,
+      "top": null,
+      "stable": 0
+     },
+     "others": {
+      "n": 0,
+      "follows": 0,
+      "mean": null,
+      "median": null,
+      "top": null,
+      "stable": 0
+     },
+     "waiting": 0,
+     "first_stable": "2026-12-09"
+    },
+    "track": {
+     "at": "2026-12-05",
+     "basis": {
+      "from": "2026-11-01",
+      "to": "2026-12-05",
+      "clip": {
+       "n": 13,
+       "follows": 97,
+       "mean": 7.5,
+       "median": 0,
+       "top": 68,
+       "stable": 0
+      },
+      "main": {
+       "n": 14,
+       "follows": 53,
+       "mean": 3.8,
+       "median": 0,
+       "top": 34,
+       "stable": 9
+      },
+      "p": 72,
+      "without_top": {
+       "mean": 2.4,
+       "share": 70
+      }
+     },
+     "before": {
+      "n": 0,
+      "days": 0,
+      "follows": 0,
+      "per_day": null,
+      "per_video": null,
+      "from": "2026-12-03",
+      "to": "2026-12-05"
+     },
+     "after": {
+      "n": 0,
+      "days": 0,
+      "follows": 0,
+      "per_day": null,
+      "per_video": null,
+      "from": "2026-12-06",
+      "to": "2026-12-05"
+     },
+     "added": {
+      "n": 0,
+      "follows": 0,
+      "mean": null,
+      "median": null,
+      "top": null,
+      "stable": 0
+     },
+     "others": {
+      "n": 0,
+      "follows": 0,
+      "mean": null,
+      "median": null,
+      "top": null,
+      "stable": 0
+     },
+     "waiting": 0,
+     "first_stable": "2026-12-09"
+    }
+   }
   },
   {
    "id": "E4",
@@ -230,7 +398,14 @@
    "why": "前後比會受粉專成長、FB 推送的起伏影響，只當參考，不自動改",
    "status": "running",
    "started": "2026-12-04",
-   "days": {}
+   "days": {},
+   "protocol": {
+    "metric": "views24",
+    "until": "2026-12-17",
+    "auto": false,
+    "at": "2026-12-04",
+    "backfill": true
+   }
   },
   {
    "id": "O2",
@@ -258,7 +433,14 @@
    "why": "一週只有一支週六，兩週後也只有 2 支，只當參考",
    "status": "running",
    "started": "2026-12-02",
-   "days": {}
+   "days": {},
+   "protocol": {
+    "metric": "views24",
+    "until": "2026-12-15",
+    "auto": false,
+    "at": "2026-12-02",
+    "backfill": true
+   }
   },
   {
    "id": "O3",
@@ -281,7 +463,14 @@
    "why": "每千位看到的人帶來幾個追蹤；前後比，只當參考",
    "status": "running",
    "started": "2026-12-04",
-   "days": {}
+   "days": {},
+   "protocol": {
+    "metric": "follow_rate",
+    "until": "2026-12-16",
+    "auto": false,
+    "at": "2026-12-04",
+    "backfill": true
+   }
   }
  ],
  "alerted": []

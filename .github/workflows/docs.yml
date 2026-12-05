@@ -14,6 +14,7 @@ on:
       - site/index.html
       - site/admin/rules.js
       - tool/**
+      - research/experiments.json
       - .github/workflows/**
   schedule:
     - cron: '0 2 * * 1'   # 週一台北 10:00
@@ -32,6 +33,9 @@ jobs:
           node-version: 22
       - name: 文件對程式碼
         run: node tool/check_docs.js
+      # 自動實驗的結果只能由程式寫（公式判定、規則拿掉、你決定＋原話＋快照），手寫的擋下來
+      - name: 實驗結果
+        run: node tool/check_experiments.js
       # 語法錯的程式推上去會讓寄信或部署當天才壞，這裡先擋
       - name: 程式語法
         run: |

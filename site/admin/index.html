@@ -503,6 +503,11 @@
   .it-flow + .note { margin:10px 0 0; }
   /* 五步每一步都可以點（2026-12-05 使用者：「這幾個每個應該都要可以點，我要看到」）：點了在下面展開那一步的清單，再點一次收起來 */
   .it-flow li[data-k] { cursor:pointer; transition:box-shadow .15s; }
+  /* 誰決定的：公式／AI 判斷／你決定（2026-12-05 使用者：分得出哪裡是公式、哪裡是 AI） */
+  .by { display:inline-block; font-size:11px; line-height:1.5; padding:0 6px; border-radius:6px; border:1px solid currentColor; font-weight:600; vertical-align:1px; white-space:nowrap; }
+  .by-formula { color:var(--leaf); } .by-ai { color:#b4690e; } .by-user { color:var(--s2); }
+  .it-rule { background:var(--soft); border-radius:10px; padding:8px 12px; margin:0 0 10px; font-size:13px; line-height:1.7; }
+  .it-rule ul { margin:4px 0 0; padding-left:18px; }
   .it-flow li[data-k]:hover, .it-flow li[data-k]:focus-visible { box-shadow:0 0 0 2px color-mix(in srgb, var(--leaf) 55%, transparent); outline:none; }
   .it-flow li.sel { box-shadow:0 0 0 2px var(--leaf); }
   .it-flow li .it-go { display:block; margin-top:6px; font-size:11px; font-weight:700; color:var(--leaf); }
@@ -1765,7 +1770,9 @@ async function renderIterate(useCached) {
   // ---- 五步一圈 ----
   const sQ = queue.length >= G.queued ? 'ok' : ab.length < G.running ? 'bad' : 'warn';
   const sR = ab.length < G.running ? 'warn' : fpct != null && fpct < G.follow_pct ? 'bad' : 'ok';
-  const step = (c, n, label, val, txt, on) => '<li class="' + (c === 'bad' ? 'bad' : on ? 'on' : '') + '" data-k="' + ('①②③④⑤'.indexOf(n) + 1) + '" role="button" tabindex="0" aria-expanded="false"><small><i class="it-d ' + c + '"></i>' + n + '　' + label + '</small><b>' + val + '</b><span>' + txt + '</span><span class="it-go">看清單 ▾</span></li>';
+  const BYN = { formula: '公式', rule: '公式', ai: 'AI 判斷', user: '你決定' }, byChip = k => k ? ' <span class="by by-' + (k === 'rule' ? 'formula' : k) + '">' + BYN[k] + '</span>' : '';
+  const STEP_BY = ['ai', 'formula', 'formula', 'formula', 'formula'];
+  const step = (c, n, label, val, txt, on) => '<li class="' + (c === 'bad' ? 'bad' : on ? 'on' : '') + '" data-k="' + ('①②③④⑤'.indexOf(n) + 1) + '" role="button" tabindex="0" aria-expanded="false"><small><i class="it-d ' + c + '"></i>' + n + '　' + label + byChip(STEP_BY['①②③④⑤'.indexOf(n)]) + '</small><b>' + val + '</b><span>' + txt + '</span><span class="it-go">看清單 ▾</span></li>';
   const flowCard = '<div class="card hl"><ol class="it-flow f5">'
     + step(wkOld ? 'warn' : 'ok', '①', '提案', K ? K.w7.proposed + ' 個' : '—', (K ? '這 7 天提的' : '每晚重算後就有') + '：每週一看同類頻道、每天成長迭代補')
     + step(sQ, '②', '待測試', queue.length + ' 個', queue.length ? '下一個：' + esc(queue[0].title) : lv && lv.idle_since ? mdd(lv.idle_since) + ' 起空著，已私訊' : '空了，成長迭代會補')
@@ -1864,6 +1871,7 @@ async function renderIterate(useCached) {
     return '<p class="it-hl"><span class="it-dots">' + (h.list || []).map(x => '<i class="' + DOT[x.state] + '" title="' + mdd(x.date) + ' ' + SLOT[x.slot] + '：' + STATE[x.state] + '"></i>').join('') + '</span>'
       + '排了 ' + h.due + ' 支：照做 ' + (h.ok + h.waiting) + (h.not_followed ? '、沒照做 ' + h.not_followed : '') + (h.skipped ? '、做不到 ' + h.skipped : '') + (h.missing ? '、FB 沒數字 ' + h.missing : '')
       + (h.follow_pct != null ? '（照做率 ' + h.follow_pct + '%）' : '') + '</p>'; };
+  const rulesUl = (r, head) => r && r.length ? '<br><span class="note">' + head + '</span><ul class="note" style="margin:2px 0 0;padding-left:18px">' + r.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '';
   const exRow = x => { const e = x.eval || {}, A = e.A || {}, B = e.B || {}, u = UNIT[x.metric] || '';
     return '<div class="lab-ex"><div class="lab-eh"><b>' + esc(x.title) + '</b>' + label(e.label) + '</div>'
       + '<div class="lab-ab"><em>A</em><span>' + esc(x.arms.A) + '</span><b>' + (A.show == null ? '—' : nfmt(A.show) + u) + '<small>' + (A.n || 0) + ' 支</small></b>'
@@ -1872,6 +1880,7 @@ async function renderIterate(useCached) {
           x.kind === 'observe' ? mdd(x.until) + ' 結案，前後比只當參考' : '量了 ' + (e.n || 0) + '／' + x.min_n + ' 天',
           x.kind !== 'observe' && x.eta ? '最快 ' + mdd(x.eta.min) + '、最晚 ' + mdd(x.eta.max) + ' 自動決定' : '',
           x.kind !== 'observe' && x.if_b ? 'B 勝出就自動：' + esc(x.if_b) : ''].filter(Boolean).join('・') + '</p>'
+      + rulesUl(x.rules, '開始前定好的規則' + (x.rules_at ? '（' + mdd(x.rules_at) + ' 鎖住' + (x.rules_backfill ? '，12/5 補存' : '') + '）' : '') + byChip(x.kind === 'observe' ? null : 'formula'))
       + (x.kind !== 'observe' ? hLine(x.health) : '')
       + (x.kind !== 'observe' && x.min_n ? '<div class="meter warm"><i style="width:' + Math.min(100, (e.n || 0) / x.min_n * 100) + '%"></i></div>' : '') + '</div>'; };
   const SRC = { weekly: '每週一提的', verify: '驗收沒過排的', daily: '成長迭代提的', user: '你同意要測的', imitate: '模仿成長最快的同類' };
@@ -1899,7 +1908,7 @@ async function renderIterate(useCached) {
     if (!v) return x.verify_on ? ' <span class="tag">' + mdd(x.verify_on) + ' 驗收</span>' : '';
     return v.status === 'pass' ? ' <span class="tag win">驗收通過 ×' + v.ratio + '</span>' : v.status === 'flag' ? ' <span class="tag lose">驗收沒過' + (v.reverse ? '，已排 ' + esc(v.reverse) : '') + '</span>' : ' <span class="tag">資料不夠，沒驗收</span>'; };
   const tl = lab.timeline || [], TLI = { change: '✏️', keep: '➖', try: '🧪' };
-  const tlRow = x => '<li><span class="rs-li">' + (TLI[x.kind] || '•') + '</span><span><b>' + mdd(x.date) + '</b>　<span class="tag">' + esc(x.src) + '</span> ' + esc(x.text) + '</span></li>';
+  const tlRow = x => '<li><span class="rs-li">' + (TLI[x.kind] || '•') + '</span><span><b>' + mdd(x.date) + '</b>　<span class="tag">' + esc(x.src) + '</span>' + byChip(x.by) + ' ' + esc(x.text) + '</span></li>';
   const doneCard = '<div class="card"><div class="rs-ah"><h2>④⑤ 上線、驗收</h2></div>'
     + (adopted.length ? '<h3 class="rs-h3">出片邏輯裡自動加的做法</h3><ul class="rs-learned">' + adopted.map(a => { const x = decided.find(d => d.id === a.id);
         return '<li><span class="rs-li">✏️</span><span>' + esc(a.text) + '<br><span class="note">' + mdd(a.date) + '・' + esc(a.id) + '</span>' + (x ? vTag(x) : '') + '</span></li>'; }).join('') + '</ul>' : '')
@@ -1928,21 +1937,24 @@ async function renderIterate(useCached) {
     const ad = t.added || {}, ot = t.others || {};
     L.push('<b>新加的第 4 段</b>（精華 4、8）：' + (ad.n ? '每支 ' + ad.mean + ' 個追蹤（' + ad.n + ' 支），其他精華每支 ' + n1(ot.mean) + ' 個（' + (ot.n || 0) + ' 支）' : '還沒有滿 72 小時的'));
     return L.map(s => '<br><span class="note">' + s + '</span>').join('') + '<br><span class="note">每晚 ' + tw(T, '23:30') + ' 重算・最後 ' + mdd(t.at) + (t.waiting ? '・還有 ' + t.waiting + ' 支在等 72 小時' : '') + '</span>'; };
-  const decLi = x => { const w = x.design === 'data' ? ['win', '用現有數據決定，已上線'] : WIN[x.winner] || WIN.none;
+  // 決定當下程式算的數字（唯讀快照，Statsig 的 results snapshot）：你決定的才有；之後每晚的重算在 trk
+  const snapLi = x => { const b = x.snapshot && x.snapshot.basis; if (!b || !b.clip || !b.main) return '';
+    return '<br><span class="note"><b>決定當下的數字（快照）</b>：精華每支 ' + b.clip.mean + ' 個、主影片每支 ' + b.main.mean + ' 個追蹤' + (b.p != null ? '，精華比較好的機率 ' + b.p + '%' : '') + '</span>'; };
+  const decLi = x => { const w = x.by === 'user' ? ['active', '已上線'] : WIN[x.winner] || WIN.none;
     const weak = x.track && x.track.basis && x.track.basis.p != null && x.track.basis.p < 95 ? ' <span class="tag lose">依據還不夠穩</span>' : '';
-    return '<li><span class="rs-li">' + (x.winner === 'B' ? '✅' : '➖') + '</span><span><b>' + mdd(x.decided) + '</b>　<span class="tag ' + w[0] + '">' + w[1] + '</span>' + weak + vTag(x) + ' ' + esc(x.text || x.title) + trk(x)
+    return '<li><span class="rs-li">' + (x.winner === 'B' ? '✅' : '➖') + '</span><span><b>' + mdd(x.decided) + '</b>' + byChip(x.by) + '　<span class="tag ' + w[0] + '">' + w[1] + '</span>' + weak + vTag(x) + ' ' + (x.by === 'user' ? '<b>' + esc(x.title) + '</b>　' : '') + esc(x.text || x.title) + snapLi(x) + trk(x) + rulesUl(x.rules, '規則')
       + (x.winner === 'B' && !x.verified && x.verify_on ? '<br><span class="note">' + mdd(x.verify_on) + ' 驗收：' + (x.verify_metric === 'daily_follows' ? '每天帶來的追蹤（主影片＋精華），上線前對上線後 14 天；掉超過兩成會私訊你決定要不要改回' : '每千位看到的人帶來的追蹤，上線前後各 14 天；掉超過兩成自動排「要不要改回原本」的測試') + '</span>' : '')
       + (x.verified && x.verified.text ? '<br><span class="note">驗收：' + esc(x.verified.text) + '</span>' : '') + '</span></li>'; };
   const qList = queue.length ? '<ol class="it-q">' + queue.map(x => '<li><b>' + esc(x.title) + '</b> ' + src(x) + '<br><span class="note">A：' + esc(x.arms.A) + '　B：' + esc(x.arms.B) + '</span>' + (x.why ? '<br><span class="note">' + esc(x.why) + '</span>' : '') + '</li>').join('') + '</ol>' : '';
   const PANE = {
-    1: '<h3>① 提案：這 7 天提的</h3>' + (props == null ? '<p class="empty">每晚 ' + tw(T, '23:30') + ' 重算後就有清單</p>'
+    1: '<h3>① 提案：這 7 天提的</h3>' + '<p class="it-rule">' + byChip('ai') + ' 每週一模仿檢討：Claude 看成長最快的同類，決定要學什麼、寫成 A/B；你在對話裡同意的也會放進來</p>' + (props == null ? '<p class="empty">每晚 ' + tw(T, '23:30') + ' 重算後就有清單</p>'
       : props.length ? '<ul class="rs-learned">' + props.map(x => { const t = PST[x.status] || ['', esc(x.status)];
           return '<li><span class="rs-li">💡</span><span><b>' + esc(x.id) + '　' + esc(x.title) + '</b> ' + src(x) + ' <span class="tag ' + t[0] + '">' + t[1] + '</span><br><span class="note">' + mdd(x.date) + ' 提・' + esc(x.result || x.why) + '</span></span></li>'; }).join('') + '</ul>'
       : '<p class="empty">這 7 天沒有新的提案</p>'),
-    2: '<h3>② 待測試：' + queue.length + ' 個，照這個順序開始</h3>' + (qList || '<p class="empty">空了</p>') + '<p class="note">先後：驗收沒過的 → 你同意要測的 → 模仿成長最快的同類；測試的位子（' + G.running + ' 個）空出來的當晚自動開始</p>',
-    3: '<h3>③ 測試：正在測 ' + ab.length + '／' + G.running + ' 個</h3>' + (ab.length ? ab.map(exRow).join('') : '<p class="empty">沒有正在測的</p>'),
-    4: '<h3>④ 上線：測完的結果</h3>' + (decided.length ? '<ul class="rs-learned">' + decided.map(decLi).join('') + '</ul>' : '<p class="empty">還沒有測完的' + (eta ? '：最快 ' + mdd(eta) + ' 有結果' : '') + '。B 比 A 好的機率 ≥95%、而且追蹤沒有變差，才改隔天的出片邏輯</p>'),
-    5: '<h3>⑤ 驗收：上線 14 天後看追蹤有沒有掉</h3>' + (shipped.length ? '<ul class="rs-learned">' + shipped.map(decLi).join('') + '</ul>' : '<p class="empty">還沒有上線的做法，所以還沒有要驗收的</p>'),
+    2: '<h3>② 待測試：' + queue.length + ' 個，照這個順序開始</h3>' + '<p class="it-rule">' + byChip('formula') + ' 先後：驗收沒過的「要不要改回原本」→ 你同意要測的 → 模仿來的，同一類照放進來的先後；不是這三種的自動拿掉。測試的位子空出來，當晚自動開始，開始那一刻鎖住判定規則</p>' + (qList || '<p class="empty">空了</p>') + '<p class="note">先後：驗收沒過的 → 你同意要測的 → 模仿成長最快的同類；測試的位子（' + G.running + ' 個）空出來的當晚自動開始</p>',
+    3: '<h3>③ 測試：正在測 ' + ab.length + '／' + G.running + ' 個</h3>' + '<p class="it-rule">' + byChip('formula') + ' 每個實驗開始前鎖住自己的規則（點開下面每一個看）。共通：同一天早上、傍晚一支 A 一支 B；量滿最少天數後 B 比 A 好的機率 ≥95% → B 上線，≤5% → 留 A，量到上限分不出來 → 留 A；每千位看到的人帶來的追蹤變差（機率 ≤10%）不上線</p>' + (ab.length ? ab.map(exRow).join('') : '<p class="empty">沒有正在測的</p>'),
+    4: '<h3>④ 上線：測完的結果</h3>' + '<p class="it-rule">' + byChip('formula') + ' 公式判定的照規則自動上線；' + byChip('user') + ' 你直接決定的附你的原話和決定當下程式算的數字。結果只能由程式寫，手寫的推上去會被擋下來（tool/check_experiments.js）</p>' + (decided.length ? '<ul class="rs-learned">' + decided.map(decLi).join('') + '</ul>' : '<p class="empty">還沒有測完的' + (eta ? '：最快 ' + mdd(eta) + ' 有結果' : '') + '。B 比 A 好的機率 ≥95%、而且追蹤沒有變差，才改隔天的出片邏輯</p>'),
+    5: '<h3>⑤ 驗收：上線 14 天後看追蹤有沒有掉</h3>' + '<p class="it-rule">' + byChip('formula') + ' 上線 14 天後（再等 3 天讓追蹤穩）比上線前後：掉超過兩成 → 公式判定的自動排「要不要改回原本」的測試；你決定的私訊你決定</p>' + (shipped.length ? '<ul class="rs-learned">' + shipped.map(decLi).join('') + '</ul>' : '<p class="empty">還沒有上線的做法，所以還沒有要驗收的</p>'),
   };
   main.innerHTML = head + flowCard + kpiCard + dayCard + sopCard + weeklyCard + dailyCard + doneCard;
   const pane = main.querySelector('#itPane');
