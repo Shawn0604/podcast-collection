@@ -78,6 +78,8 @@ const BYE6 = '想每天免費收到，連結在下方，明天見。';
 const BYE7 = '覺得有用，按個追蹤，明天見。';
 // 同一天使用者選了人設名字「小五」（女聲 Despina）：結尾先自我介紹。BYE7 的稿子也算過
 const BYE8 = '我是小五，覺得有用，按個追蹤，明天見。';
+// 同一天稍晚使用者把名字改成「小午」（念起來一樣，字幕和片尾字卡顯示「小午」）。BYE8 的稿子也算過
+const BYE9 = '我是小午，覺得有用，按個追蹤，明天見。';
 const fit5 = s => [
   !(s.image && (s.image.q || s.image.wiki || s.image.file)) && '要寫 image（q 搜尋關鍵字、wiki 英文維基條目或 file 檔名，英文）',
   s.image && [s.image.q, s.image.wiki, ...(s.image.alt || [])].some(x => x && /[　-〿㐀-鿿＀-￯]/.test(x)) && 'image 的關鍵字要用英文',
@@ -204,7 +206,7 @@ function checkV6(j, errors) {
       fit6(e, lines.length).forEach(m => errors.push(at + '（' + e.type + '）：' + m));
     });
     if (last && !els.some(e => e.type === 'question')) errors.push('最後一場要有 question 元素（結尾的問題）');
-    if (last && ![BYE8, BYE7, BYE6, BYE5].includes(lines.slice(-1)[0])) errors.push('最後一句固定是：' + BYE8);
+    if (last && ![BYE9, BYE8, BYE7, BYE6, BYE5].includes(lines.slice(-1)[0])) errors.push('最後一句固定是：' + BYE9);
     // 使用者 2026-12-02（學 Jay超人：結尾請留言、請收藏明天對照）：Facebook 推薦看留言、收藏、分享
     if (last && !lines.slice(0, -1).some(l => /留言/.test(l))) errors.push('最後一場要有一句請留言：問一個好回答的二選一，例：「你猜電子業還是傳產？留言告訴我」');
     if (last && !lines.slice(0, -1).some(l => /收藏/.test(l))) errors.push('最後一場要有一句請收藏，給一個回來對照的日期，例：「先收藏，1 月 25 日拿出來對照」');
