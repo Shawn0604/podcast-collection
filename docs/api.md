@@ -525,7 +525,7 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 
 | 方法 | 內文 | 回應 |
 |---|---|---|
-| `POST` | `{ "key": SEND_API_KEY, "wave": "europe" \| "americas" \| "short-en" \| "short-b" \| "clip", "date": "YYYY-MM-DD", "n": 1–6 }`（`date` 只有 `short-en`、`short-b`、`clip` 要；`n` 只有 `clip` 要），`Content-Type: application/json` | `200 { ok: true, wave }`；`401 unauthorized`；`400 bad wave`／`bad date`／`bad n`／`bad json`；`502`（GitHub 拒絕） |
+| `POST` | `{ "key": SEND_API_KEY, "wave": "europe" \| "americas" \| "short-en" \| "short-b" \| "clip", "date": "YYYY-MM-DD", "n": 1–8 }`（`date` 只有 `short-en`、`short-b`、`clip` 要；`n` 只有 `clip` 要），`Content-Type: application/json` | `200 { ok: true, wave }`；`401 unauthorized`；`400 bad wave`／`bad date`／`bad n`／`bad json`；`502`（GitHub 拒絕） |
 | `GET` | 無 | `200`，一行字（確認端點存在） |
 
 ### `/ev`

@@ -273,8 +273,9 @@ assert.deepStrictEqual([rvr.source_rule, rvr.flip], ['person', true]);
 // 15. 片長實驗（E5，2026-12-05）：B 組的 short.json 要寫 "length": "15s"（check_short 照 15 秒版的字數檢查）；A 組不能寫
 const vlen = { field: 'length', re: '^15s$' };
 assert.deepStrictEqual([X.verifies(vlen, '15s'), X.verifies(vlen, ''), X.verifies(vlen, 'short')], [true, false, false]);
+// E5 後來改成直接上線（使用者 2026-12-05「主影片照舊、精華加量」）：用現有數據決定，12/22 看每天帶來的追蹤
 const realE5 = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'research', 'experiments.json'), 'utf8')).items.find(e => e.id === 'E5');
-assert.ok(realE5 && realE5.source === 'user' && realE5.metric === 'follows' && realE5.verify.field === 'length', 'E5 排在待測試：使用者同意的、比每支帶來的追蹤、檢查 length');
+assert.ok(realE5 && realE5.source === 'user' && realE5.design === 'data' && realE5.status === 'decided' && realE5.result.winner === 'B' && realE5.result.verify_on === '2026-12-22' && realE5.verify_metric === 'daily_follows', 'E5 精華加量：已上線、12/22 驗收每天的追蹤');
 // 指標 follows（每支影片帶來的追蹤，2026-12-05 使用者：「以每支影片來說 97/13 遠遠大於 38/10」）：發片 72 小時後才算；同一天兩支相減
 assert.strictEqual(X.value('follows', { age_h: 80, fb: { reach: 100, follows: 4 } }), 4);
 assert.strictEqual(X.value('follows', { age_h: 48, fb: { reach: 100, follows: 4 } }), null, '72 小時前追蹤還沒穩，不算');
@@ -283,6 +284,27 @@ eF.days = days0(eF);
 const fr = rows(10, 1, eF).map((r, k) => Object.assign(r, { age_h: 90, fb: { reach: 500, follows: (eF.days[r.date][r.short.startsWith('b/') ? 'b' : 'a'] === 'B' ? 6 : 2) + (k % 3) } }));
 const evF = X.evaluate(eF, fr, 'follows');
 assert.ok(evF.p >= 0.95 && evF.B.show > evF.A.show && /^\+/.test(evF.lift) && /個追蹤$/.test(evF.lift), 'B 每支多 4 個追蹤：B 比較好的機率要很高：' + JSON.stringify(evF));
+
+
+// 16. 上線後驗收看「每天帶來的追蹤」（E5 精華加量這種改一天發幾支的）：上線前 verify_from 起、上線後 14 天；掉超過兩成不自動排改回原本
+{
+  const ship = { id: 'E70', title: '精華加量', kind: 'visual', unit: 'clip', design: 'data', source: 'user', arms: { A: '6 支', B: '8 支' }, verify_metric: 'daily_follows', verify_from: '2026-12-03', status: 'decided',
+    result: { decided: '2026-12-05', shipped: '2026-12-06', winner: 'B', text: 't', verify_on: '2026-12-22' } };
+  const dr = (from, n, per, k) => Array.from({ length: n }, (_, i) => Array.from({ length: k }, () => ({ platform: 'facebook', lang: 'zh', type: 'video', date: X.addDays(from, i), age_h: 99, fb: { reach: 300, follows: per } }))).flat();
+  const mk = per => [...dr('2026-12-03', 3, 2, 8), ...dr('2026-12-06', 14, per, 10)];   // 上線前每天 8 支×2＝16 個；上線後每天 10 支×per
+  assert.deepStrictEqual([X.dailyFollows(mk(2), '2026-12-03', '2026-12-05').per_day, X.dailyFollows(mk(2), '2026-12-06', '2026-12-19').per_day], [16, 20]);
+  W('experiments.json', { items: [JSON.parse(JSON.stringify(ship))] }); W('table.json', { rows: mk(2) });
+  X.run({ date: '2026-12-21' });
+  assert.ok(!R('experiments.json').items[0].result.verified, '還沒到 12/22 不驗收');
+  const okRun = X.run({ date: '2026-12-22' }), v = R('experiments.json').items[0].result.verified;
+  assert.deepStrictEqual([v.status, v.before, v.after, v.ratio, v.per_video], ['pass', 16, 20, 1.25, [2, 2]]);
+  assert.ok(/每天帶來的追蹤 16 → 20 個/.test(v.text) && okRun.events.some(t => /^🔍✅/.test(t)), v.text);
+  W('experiments.json', { items: [JSON.parse(JSON.stringify(ship))] }); W('table.json', { rows: mk(1) });   // 上線後每天 10 個：×0.63
+  const bad = X.run({ date: '2026-12-22' }), items = R('experiments.json').items;
+  assert.deepStrictEqual([items.length, items[0].result.verified.status], [1, 'flag'], '掉超過兩成：標出來，但不自動排改回原本的 A/B');
+  assert.ok(/等你決定/.test(items[0].result.verified.text) && bad.events.some(t => /^🔍⚠️/.test(t)));
+  assert.ok(bad.decided.some(x => x.id === 'E70' && x.verified) && !bad.refine.length && !bad.proposed.length, '後台 ④⑤ 看得到，不進細修、不算提案');
+}
 
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('test_experiments 通過');

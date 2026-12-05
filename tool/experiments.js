@@ -268,6 +268,13 @@ function northStar(rows, from, to) {
   const reach = g.reduce((t, r) => t + r.fb.reach, 0), fo = g.reduce((t, r) => t + r.fb.follows, 0);
   return { n: g.length, reach, follows: fo, per1k: reach ? Math.round(fo / reach * 10000) / 10 : null, from, to };
 }
+// 每天帶來的追蹤（全部中文 FB 影片，主影片＋精華）：改「一天發幾支」的做法（例如 E5 精華加量）看每天總共帶來幾個追蹤，
+// 每千人會被支數稀釋，看不出來；每支平均也一起記，看精華多了會不會互相搶
+function dailyFollows(rows, from, to) {
+  const g = rows.filter(r => r.platform === 'facebook' && r.lang === 'zh' && r.type === 'video' && r.date >= from && r.date <= to && r.fb && r.fb.follows != null);
+  const fo = g.reduce((t, r) => t + r.fb.follows, 0), days = new Set(g.map(r => r.date)).size;
+  return { n: g.length, days, follows: fo, per_day: days ? Math.round(fo / days * 10) / 10 : null, per_video: g.length ? Math.round(fo / g.length * 10) / 10 : null, from, to };
+}
 const nextId = items => 'E' + (Math.max(0, ...items.map(x => +((/^E(\d+)$/.exec(x.id) || [])[1] || 0))) + 1);
 const enqueueFront = (items, e) => { const i = items.findIndex(x => x.status === 'queued'); if (i < 0) items.push(e); else items.splice(i, 0, e); };
 // ⑤ 驗收沒過：排「要不要改回原本」的 A/B（A＝現在的做法、B＝改回原本；B 贏了才改回去，分不出來就留現在的）
@@ -351,6 +358,25 @@ function run(opts) {
   for (const e of db.items) {
     const R = e.result;
     if (e.status !== 'decided' || !R || R.winner !== 'B' || !R.verify_on || R.verified || R.verify_on > today) continue;
+    if (e.verify_metric === 'daily_follows') {
+      // 上線前（verify_from 起，最多 14 天）對上線後 14 天，每天帶來的追蹤；掉超過兩成不自動排改回原本（一天發幾支沒辦法同一天 A/B），私訊等使用者決定
+      const on = R.shipped || addDays(R.decided, 1);
+      const db0 = dailyFollows(rows, e.verify_from && e.verify_from > addDays(on, -14) ? e.verify_from : addDays(on, -14), addDays(on, -1)), da = dailyFollows(rows, on, addDays(on, 13));
+      if (db0.days < 3 || da.days < 7 || !db0.per_day) {
+        R.verify_tries = (R.verify_tries || 0) + 1;
+        if (R.verify_tries < 3) { R.verify_on = addDays(today, 7); continue; }
+        R.verified = { date: today, status: 'no_data', text: '資料不夠，沒辦法驗收（上線前 ' + db0.days + ' 天、上線後 ' + da.days + ' 天有追蹤數字）' };
+        events.push('🔍 驗收「' + e.title + '」：' + R.verified.text); continue;
+      }
+      const ratio = Math.round(da.per_day / db0.per_day * 100) / 100, pass = ratio >= TARGET.verify_ratio;
+      R.verified = { date: today, status: pass ? 'pass' : 'flag', metric: 'daily_follows', before: db0.per_day, after: da.per_day, ratio, n: [db0.n, da.n], per_video: [db0.per_video, da.per_video] };
+      const txt = '上線 14 天，每天帶來的追蹤 ' + db0.per_day + ' → ' + da.per_day + ' 個（×' + ratio + '）；每支平均 ' + db0.per_video + ' → ' + da.per_video + ' 個'
+        + (pass ? '，通過' : '，掉超過兩成：要不要改回原本，等你決定（一天發幾支沒辦法同一天 A/B，不自動排）');
+      R.verified.text = txt;
+      logicLog(today + ' 上線後驗收 ' + e.id + '「' + e.title + '」：' + txt, dry);
+      events.push((pass ? '🔍✅ ' : '🔍⚠️ ') + '驗收「' + e.title + '」：' + txt);
+      continue;
+    }
     const nb = northStar(rows, addDays(R.decided, -13), R.decided), na = northStar(rows, addDays(R.decided, 1), addDays(R.decided, 14));
     if (nb.n < 5 || na.n < 5 || !nb.per1k) {
       R.verify_tries = (R.verify_tries || 0) + 1;
@@ -502,4 +528,4 @@ if (require.main === module) {
   for (const ev of live.events) console.log(ev);
   if (live.note) console.log('NOTE ' + live.note);
 }
-module.exports = { refineList, health, northStar, kpi, reverseOf, verifies, run, evaluate, label, armsFor, armOf, hookFor, hold3, value, inUnit, taipei, addDays };
+module.exports = { refineList, health, northStar, dailyFollows, kpi, reverseOf, verifies, run, evaluate, label, armsFor, armOf, hookFor, hold3, value, inUnit, taipei, addDays };

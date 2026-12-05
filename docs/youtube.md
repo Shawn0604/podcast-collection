@@ -10,7 +10,7 @@
 
 - YouTube 2020-07-28 起規定：沒通過稽核的程式用 API 上傳的影片一律鎖成私人
 - **2026-11-02 取消**（[revision history](https://developers.google.com/youtube/v3/revision_history)：「Videos uploaded through the videos.insert method from unverified API projects are no longer restricted to private viewing mode」）。[稽核說明](https://developers.google.com/youtube/data/guides/quota_and_compliance_audits)也寫明預設額度內上傳公開影片不用稽核
-- 預設額度：每個專案每天 **100 次上傳**（videos.insert 有自己的額度），其他讀取每天 10,000 單位。我們每天約 9 支上傳（中文完整版 2、精華 6、英文 1，2026-12-03 起）、幾次讀取，遠低於上限。要超過才需要送稽核表（[YouTube API Services 表單](https://support.google.com/youtube/contact/yt_api_form)）
+- 預設額度：每個專案每天 **100 次上傳**（videos.insert 有自己的額度），其他讀取每天 10,000 單位。我們每天約 10 支上傳（中文完整版 2、精華 8，2026-12-06 起；英文 12/4 起停做）、幾次讀取，遠低於上限。要超過才需要送稽核表（[YouTube API Services 表單](https://support.google.com/youtube/contact/yt_api_form)）
 
 ## 怎麼運作
 

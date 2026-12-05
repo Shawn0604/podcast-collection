@@ -75,7 +75,7 @@ function lab() {
   const ev = [];
   for (const e of exp) {
     if (e.started && e.kind !== 'observe') ev.push({ date: e.started, src: '自動實驗', kind: 'try', text: '開始比「' + e.title + '」：每天兩支，一支 A「' + e.arms.A + '」、一支 B「' + e.arms.B + '」' });
-    if (e.result) ev.push({ date: e.result.decided, src: '自動實驗', kind: e.kind === 'observe' ? 'keep' : e.result.winner === 'B' ? 'change' : 'keep', text: e.result.text });
+    if (e.result) ev.push({ date: e.result.decided, src: e.design === 'data' ? '用現有數據決定' : '自動實驗', kind: e.kind === 'observe' ? 'keep' : e.result.winner === 'B' ? 'change' : 'keep', text: e.result.text });
     const vf = e.result && e.result.verified;
     if (vf) ev.push({ date: vf.date, src: '上線後驗收', kind: vf.status === 'flag' ? 'try' : 'keep', text: '「' + e.title + '」' + (vf.text || '') });
   }

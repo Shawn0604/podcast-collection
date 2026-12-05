@@ -1,5 +1,5 @@
 # 短影音 v6 的「短版」（使用者 2026-12-02：先專注短影音、提高曝光）：從同一支影片挑三段數字最強的，各自做成 10–25 秒的短版，
-# 中午、傍晚、晚上另外發（tool/short_post.js clip 1|2|3，.github/workflows/clips.yml）。2026-12-03 起從兩支改三支
+# 中午、傍晚、晚上另外發（tool/short_post.js clip 1|2|3，.github/workflows/clips.yml）。2026-12-03 起從兩支改三支、2026-12-06 起四支（N）
 # （使用者：好，改成 3 支；12/2 第一支短版 FB 9,360 次觀看、主影片 12 次）
 # - 旁白直接拿主影片每一場的 wav（voice.py 的 timing.json 記了檔名），不多花語音額度
 # - 開頭一律 direct（不放封面，第 0 秒就有畫面和字幕），片尾多 1.8 秒字卡「完整解說在早上五分鐘」
@@ -7,8 +7,8 @@
 #   旁白 7–26 秒、句子裡的數字多、畫面有計數器／長條／公式的優先；開頭就有大數字加分、最後一句沒講完扣分（12/4），盡量不相鄰（不相鄰的湊不滿三段，才用相鄰的補；
 #   沒內容的段落不硬湊第三支，那天就只發兩支）
 # 用法（tool/short_video.py main_v6 會呼叫）：python3 tool/explainer/clips.py 稿子.json 主影片工作資料夾 輸出資料夾
-#   輸出：輸出資料夾/日期-c1.mp4、-c2.mp4、-c3.mp4、日期-clips.json（每支的場次、標題、長度）
-#   傍晚那支（"slot": "b"，2026-12-03）：日期-b-c1..3.mp4、日期-b-clips.json（發文時是當天的精華 4–6）
+#   輸出：輸出資料夾/日期-c1.mp4 … -c4.mp4、日期-clips.json（每支的場次、標題、長度）
+#   傍晚那支（"slot": "b"，2026-12-03）：日期-b-c1..4.mp4、日期-b-clips.json（發文時是當天的精華 5–8）
 import json, os, re, subprocess, sys
 from pathlib import Path
 
@@ -18,7 +18,7 @@ sys.path.insert(0, str(HERE.parent))
 import voice  # noqa: E402
 import short_video as sv  # noqa: E402
 
-N = 3
+N = 4  # 每支主影片剪幾段（2026-12-06 起 4 段，使用者 2026-12-05「主影片照舊、精華加量」：15 秒以下的精華每支帶來的追蹤是長片的兩倍）
 MIN_S, MAX_S = 7, 26      # 一段旁白幾秒內才剪（太短沒內容、太長就不短了）
 END_S = 1.8               # 片尾字卡
 STRONG = {'counter', 'bars', 'formula', 'split', 'block'}  # 有大數字、有對比的畫面
@@ -67,7 +67,7 @@ def pick(short, lens):
             if i not in out and (not apart or all(abs(i - j) > 1 for j in out)):
                 out.append(i)
     add(good, True, N)    # 先挑不相鄰的
-    add(good, False, N)   # 湊不滿三段：用分數高的相鄰段落補（內容不同，只是在主影片裡接在一起）
+    add(good, False, N)   # 湊不滿 N 段：用分數高的相鄰段落補（內容不同，只是在主影片裡接在一起）
     add(cand, True, 2)    # 好段落不到兩段：照原本（12/2 兩支版）的挑法補到兩段，弱的段落不硬湊第三支
     add(cand, False, 2)
     return sorted(out)

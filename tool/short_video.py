@@ -1025,8 +1025,8 @@ def hook_of(date, slot='a'):
 
 def main_v6(short, issue_dir, out):
     """v6 動畫解說（使用者 2026-12-02 核可，docs/shorts-v6.md）：tool/explainer 念旁白、逐格畫面，輸出同樣的 日期.mp4、日期.srt；
-    中文版另外做三支短版 日期-c1..3.mp4（tool/explainer/clips.py，2026-12-02；12-03 起三支）。
-    傍晚那支（"slot": "b"，2026-12-03）檔名多 -b：日期-b.mp4、日期-b-c1..3.mp4，工作資料夾分開（work/v6-b）"""
+    中文版另外做短版 日期-c1..4.mp4（tool/explainer/clips.py，2026-12-02；12-03 起三支、12-06 起四支）。
+    傍晚那支（"slot": "b"，2026-12-03）檔名多 -b：日期-b.mp4、日期-b-c1..4.mp4，工作資料夾分開（work/v6-b）"""
     sys.path.insert(0, str(ROOT / 'tool' / 'explainer'))
     import voice
     suf = '-b' if short.get('slot') == 'b' else ''

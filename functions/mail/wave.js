@@ -4,7 +4,7 @@
 // 不用再把 GitHub 權杖放進 Apps Script。用 SEND_API_KEY 驗證是 Apps Script 呼叫的。
 // wave=short-en：同一個 waveTick 在紐約早上 8 點呼叫，觸發 .github/workflows/short.yml 發今天的英文短影音（issues/日期/en，scheduled=yes）。
 // wave=short-b：台北 17–20 點（稿子推上來後）觸發 short.yml 發傍晚那支中文短影音（issues/日期/b，scheduled=yes；2026-12-03）。
-// wave=clip（n＝1–6）：台北一大早 3、4 點（昨天傍晚那支的精華 5、6）、9 點起（早上那支的精華 1），下午 3 點起：15 點精華 2、16 點精華 3、傍晚那支完整版發出後一小時精華 4觸發 .github/workflows/clips.yml 發當天的精華（1–3 早上那支、4–6 傍晚那支；2026-12-02 起）。
+// wave=clip（n＝1–8）：台北一大早 3、4、5 點（昨天傍晚那支的精華 6、7、8）、9 點起（早上那支的精華 1），下午 3 點起：15、16、17 點精華 2、3、4，傍晚那支完整版發出後一小時精華 5，觸發 .github/workflows/clips.yml 發當天的精華（1–4 早上那支、5–8 傍晚那支；2026-12-06 起每支 4 段）。
 // 需要的 Pages secrets（site.yml 寫入）：SEND_API_KEY、MAIL_DISPATCH_TOKEN
 const REPO = 'Shawn0604/podcast-collection';
 const json = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json' } });
@@ -16,7 +16,7 @@ export async function onRequestPost({ request, env }) {
   const short = b.wave === 'short-en' || b.wave === 'short-b', clip = b.wave === 'clip';
   if (b.wave !== 'europe' && b.wave !== 'americas' && !short && !clip) return json({ ok: false, error: 'bad wave' }, 400);
   if ((short || clip) && !/^\d{4}-\d{2}-\d{2}$/.test(String(b.date || ''))) return json({ ok: false, error: 'bad date' }, 400);
-  if (clip && ![1, 2, 3, 4, 5, 6].includes(b.n)) return json({ ok: false, error: 'bad n' }, 400);
+  if (clip && ![1, 2, 3, 4, 5, 6, 7, 8].includes(b.n)) return json({ ok: false, error: 'bad n' }, 400);
   if (!env.MAIL_DISPATCH_TOKEN) return json({ ok: false, error: 'no MAIL_DISPATCH_TOKEN' }, 500);
   const r = await fetch('https://api.github.com/repos/' + REPO + '/actions/workflows/' + (short ? 'short.yml' : clip ? 'clips.yml' : 'mail.yml') + '/dispatches', {
     method: 'POST',

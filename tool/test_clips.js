@@ -125,13 +125,23 @@ assert.ok(!S.commentOf(Object.assign({ landing: true }, short, { lang: 'en' })).
 assert.ok(S.commentOf(Object.assign({ landing: true }, short, { lang: 'en' })).includes('/en/v/2026-12-02/?src=facebook_comment_en'), '英文留言照舊連落地頁');
 // 影片結尾（v6）：新的一句通過、舊的一句（12/3 以前的稿子）也通過、其他不通過
 const lastIs = line => { const s2 = JSON.parse(JSON.stringify(short)); const q = s2.scenes[s2.scenes.length - 1]; q.lines[q.lines.length - 1] = line; put('2026-12-02', s2); return CS.check(path.join(tmpI, '2026-12-02'), { noRepeat: true }).errors.filter(e => /最後一句固定/.test(e)).length; };
-const capB = S.clipCaption(sb, { n: 2, title: 'x' }, 'facebook', 5);
-assert.ok(capB.endsWith('早上五分鐘・精華 5｜12/2（三）') && capB.includes('昨天傍晚的影片') && capB.includes('昨天的主題'), '傍晚那支的精華接著編號；隔天一大早發時寫「昨天傍晚」');
+const capB = S.clipCaption(sb, { n: 2, title: 'x' }, 'facebook', 6);
+assert.ok(capB.endsWith('早上五分鐘・精華 6｜12/2（三）') && capB.includes('昨天傍晚的影片') && capB.includes('昨天的主題'), '傍晚那支的精華接著編號；隔天一大早發時寫「昨天傍晚」');
 const todayTp = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
-assert.ok(S.clipCaption(Object.assign({}, sb, { date: todayTp }), { n: 1, title: 'x' }, 'facebook', 4).includes('今天傍晚的影片'), '當天發寫「今天傍晚」');
+assert.ok(S.clipCaption(Object.assign({}, sb, { date: todayTp }), { n: 1, title: 'x' }, 'facebook', 5).includes('今天傍晚的影片'), '當天發寫「今天傍晚」');
 assert.deepStrictEqual(S.PLATFORMS.b, { threads: 'threads-video-b', facebook: 'facebook-video-b', instagram: 'instagram-reels-b', youtube: 'youtube-shorts-b' }, '傍晚那支不發 Telegram');
 for (const k of Object.values(S.PLATFORMS.b)) assert.ok(gs.includes("'" + k + "'"), 'Code.gs SOCIAL_PLATFORMS has ' + k);
-assert.deepStrictEqual([R.slotOf(S.captionOf(sb, 'facebook')), R.slotOf(S.captionOf(short, 'facebook')), R.clipOf(capB)], ['b', null, 5]);
+assert.deepStrictEqual([R.slotOf(S.captionOf(sb, 'facebook')), R.slotOf(S.captionOf(short, 'facebook')), R.clipOf(capB)], ['b', null, 6]);
+// 每支主影片幾段精華（2026-12-06 起 4 段）：clips.py N、short_post.js、Code.gs、clips.yml、wave.js 要一致
+{
+  const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  assert.ok(/^N = 4 /m.test(rd('tool/explainer/clips.py')), 'clips.py N = 4');
+  assert.ok(/const CLIP_PER = 4;/.test(rd('tool/short_post.js')) && /const CLIP_PER = 4;/.test(gs), 'CLIP_PER = 4');
+  assert.ok(rd('.github/workflows/clips.yml').includes('[ "$n" -gt 4 ]') && rd('.github/workflows/clips.yml').includes("'8']"), 'clips.yml 5–8 = evening');
+  assert.ok(rd('functions/mail/wave.js').includes('[1, 2, 3, 4, 5, 6, 7, 8].includes(b.n)'), 'wave.js accepts 1–8');
+  const plan = (/const CLIP_PLAN = \[([\s\S]*?)\];/.exec(gs) || [])[1] || '';
+  assert.deepStrictEqual([...plan.matchAll(/n: (\d)/g)].map(m => +m[1]).sort(), [1, 2, 3, 4, 5, 6, 7, 8], 'CLIP_PLAN has clips 1–8');
+}
 // check_short：b 資料夾要寫 slot b；和今天早上那支同一件事要擋
 const CS = require('./check_short');
 const tmpI = fs.mkdtempSync(path.join(os.tmpdir(), 'issues-'));

@@ -16,11 +16,14 @@ const SHORT = [['threads-video', 'Threads'], ['facebook-video', 'Facebook'], ['i
 const SHORT_EN = [['threads-video-en', 'Threads'], ['facebook-video-en', 'Facebook'], ['instagram-reels-en', 'IG Reels'], ['telegram-en-video', 'TG 英文']];
 const SHORT_EN_TZ = 'America/New_York', SHORT_EN_HOUR = 8;
 // 中文短版（使用者 2026-12-02：先專注短影音、提高曝光）：tool/explainer/clips.py 從每支主影片剪三支（12/3 起），
-// clips.yml 台北一大早 3、4 點（昨天傍晚那支的精華 5、6）、9 點起（早上那支的精華 1），下午 3 點起：15 點精華 2、16 點精華 3、傍晚那支完整版發出後一小時精華 4（Apps Script waveTick 觸發；使用者：觀眾多是長輩，分一大早（3 點起）和下午 3 點起兩段發）。
-// 傍晚那支的精華 5、6 隔天一大早（3、4 點）才發，社群紀錄記在影片那一天
-// 六支寫同一個 key（社群紀錄看最新一次，備註寫精華 n）
+// clips.yml 台北一大早 3、4、5 點（昨天傍晚那支的精華 6、7、8）、9 點起（早上那支的精華 1），下午 3 點起：15、16、17 點精華 2、3、4，傍晚那支完整版發出後一小時精華 5（12/6 起；12/5 以前每支 3 段）（Apps Script waveTick 觸發；使用者：觀眾多是長輩，分一大早（3 點起）和下午 3 點起兩段發）。
+// 傍晚那支的精華 6、7、8 隔天一大早（3、4、5 點）才發，社群紀錄記在影片那一天
+// 八支寫同一個 key（社群紀錄看最新一次，備註寫精華 n）
 const CLIPS = [['facebook-clip', 'Facebook'], ['instagram-clip', 'IG Reels'], ['youtube-clip', 'YouTube']];
 const CLIPS_FROM = '2026-12-03';
+// 2026-12-06 起每支影片剪 4 段、一天 8 支（使用者 2026-12-05「主影片照舊、精華加量」）：1–4 早上那支、5–8 傍晚那支；
+// 12/5 傍晚那支還是 3 段（精華 4 已經在 12/5 發了，剩下兩段隔天一大早當精華 6、7 發）
+const CLIPS8_FROM = '2026-12-06';
 // 英文短影音暫停 FB、IG、Threads 兩週（使用者 2026-12-02「那就先停掉」；成長計畫 G-2026-12-02-1）：中文粉專上英文版每支平均只看 2 秒、看完 3–6%，
 // 試看停發後中文短影音有沒有變好。tool/short_post.js 照這裡跳過，後台〈今天〉這段期間英文短影音只列 TG 英文和 YouTube
 const SHORT_EN_PAUSE = { from: '2026-12-02', to: '2026-12-15', keys: ['threads-video-en', 'facebook-video-en', 'instagram-reels-en'] };
@@ -124,8 +127,8 @@ function dayItems(date, now, c) {
       jobFail: failed(zr), run: zr, why: failed(zr) ? '影片工作失敗' : '' }
       : { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: T(11, 30), na: true, short: '今天沒有排', why: '中文短影音今天沒有排', targets: [] },
     // 中文短版：主影片一個平台都還沒發出去時先等（短版是從主影片剪的，主影片的問題在上一列報，不重複報）
-    shortDay(date) ? { key: 'clips', node: '中文短版', label: date >= SHORT_B_FROM ? '中文短版（每天六支）' : '中文短版', group: 'social', kind: 'plat', date, start: T(date >= SHORT_B_FROM ? 9 : 12, date >= SHORT_B_FROM ? 0 : 30), deadline: T(date >= SHORT_B_FROM ? 21 : 23, 30), since: CLIPS_FROM,
-      waiting: !shortT.some(t => t.s === 'ok'), local: date >= SHORT_B_FROM ? '台北 9、15、16 點（早上那支）、傍晚那支發出後一小時與隔天 3、4 點（傍晚那支）' : '台北 12 點多起各發一支', targets: plat(CLIPS) }
+    shortDay(date) ? { key: 'clips', node: '中文短版', label: date >= CLIPS8_FROM ? '中文短版（每天八支）' : date >= SHORT_B_FROM ? '中文短版（每天六支）' : '中文短版', group: 'social', kind: 'plat', date, start: T(date >= SHORT_B_FROM ? 9 : 12, date >= SHORT_B_FROM ? 0 : 30), deadline: T(date >= SHORT_B_FROM ? 21 : 23, 30), since: CLIPS_FROM,
+      waiting: !shortT.some(t => t.s === 'ok'), local: date >= CLIPS8_FROM ? '台北 9、15、16、17 點（早上那支）、傍晚那支發出後一小時與隔天 3、4、5 點（傍晚那支）' : date >= SHORT_B_FROM ? '台北 9、15、16 點（早上那支）、傍晚那支發出後一小時與隔天 3、4 點（傍晚那支）' : '台北 12 點多起各發一支', targets: plat(CLIPS) }
       : { key: 'clips', node: '中文短版', label: '中文短版', group: 'social', kind: 'plat', date, start: T(9, 0), deadline: T(21, 30), na: true, short: '今天沒有排', why: '中文短影音今天沒有排', targets: [] },
     // 傍晚那支：稿子 14:00 那次寫，15 點起發（Apps Script 等網站有落地頁才觸發，到 20 點為止；使用者 2026-12-05 同意「收盤影片早點發」，學豪享生活新聞一出來就發）
     { key: 'shortB', node: '傍晚短影音', label: '中文短影音（傍晚那支）', group: 'social', kind: 'plat', date, start: T(15, 0), deadline: T(21, 0), since: SHORT_B_FROM,
@@ -163,5 +166,5 @@ function dayVerdict(items, now) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { SOCIAL, SHORT, SHORT_EN, SHORT_B, SHORT_B_FROM, isBRun, CLIPS, CLIPS_FROM, YOUTUBE_FROM, SHORT_EN_PAUSE, enPaused, SHORT_EN_STOP, enStopped, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, OWNER_TZ, ownerHm, readerErr, waveRuns, dayItems, judge, dayVerdict };
+  module.exports = { SOCIAL, SHORT, SHORT_EN, SHORT_B, SHORT_B_FROM, isBRun, CLIPS, CLIPS_FROM, CLIPS8_FROM, YOUTUBE_FROM, SHORT_EN_PAUSE, enPaused, SHORT_EN_STOP, enStopped, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, OWNER_TZ, ownerHm, readerErr, waveRuns, dayItems, judge, dayVerdict };
 }
