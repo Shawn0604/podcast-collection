@@ -1,6 +1,6 @@
 {
- "fetched_at": "2026-12-04T10:39:57.374Z",
- "date": "2026-12-04",
+ "fetched_at": "2026-12-05T00:56:37.344Z",
+ "date": "2026-12-05",
  "seed_run": false,
  "active": {
   "markets": 17,
@@ -38,6 +38,16 @@
     "minutes": 86,
     "published": "2026-12-03T17:02:31.000Z",
     "first_seen": "2026-12-04"
+   }
+  ],
+  "pod:allin": [
+   {
+    "id": "pod|pod:allin|Jensen Grilled, Nvidia Under Fire, Encryption Panic, Warren Buffett's Legacy",
+    "title": "Jensen Grilled, Nvidia Under Fire, Encryption Panic, Warren Buffett's Legacy",
+    "url": "https://allinchamathjason.libsyn.com/jensen-grilled-nvidia-under-fire-encryption-panic-warren-buffetts-legacy",
+    "minutes": 87,
+    "published": "2026-12-05T00:24:00.000Z",
+    "first_seen": "2026-12-05"
    }
   ],
   "pod:oddlots": [
@@ -110,6 +120,14 @@
   ],
   "pod:a16z": [
    {
+    "id": "pod|pod:a16z|The Missile Gap: Building the Arsenal for Modern Warfare",
+    "title": "The Missile Gap: Building the Arsenal for Modern Warfare",
+    "url": "https://a16z.simplecast.com/episodes/the-missile-gap-building-the-arsenal-for-modern-warfare-xH8tWF_c",
+    "minutes": 44,
+    "published": "2026-12-04T15:30:00.000Z",
+    "first_seen": "2026-12-05"
+   },
+   {
     "id": "pod|pod:a16z|Why It Still Matters to Know What’s AI | Pangram’s Max Spero",
     "title": "Why It Still Matters to Know What’s AI | Pangram’s Max Spero",
     "url": "https://a16z.simplecast.com/episodes/why-it-still-matters-to-know-whats-ai-pangrams-max-spero-HCxtfBPX",
@@ -132,17 +150,25 @@
     "minutes": 44,
     "published": "2026-12-01T11:00:00.000Z",
     "first_seen": "2026-12-02"
-   },
-   {
-    "id": "pod|pod:a16z|What Actually Makes a Startup Defensible? | Andrey Fradkin",
-    "title": "What Actually Makes a Startup Defensible? | Andrey Fradkin",
-    "url": "https://a16z.simplecast.com/episodes/what-actually-makes-a-startup-defensible-andrey-fradkin-jm3UQSDA",
-    "minutes": 50,
-    "published": "2026-11-30T11:00:00.000Z",
-    "first_seen": "2026-12-01"
    }
   ],
   "pod:tbpn": [
+   {
+    "id": "pod|pod:tbpn|US Sheds 6K Jobs, OpenAI Ads Hit $3B Run Rate, McLaren Sues Gordon Murray Automotive | Diet TBPN",
+    "title": "US Sheds 6K Jobs, OpenAI Ads Hit $3B Run Rate, McLaren Sues Gordon Murray Automotive | Diet TBPN",
+    "url": "https://share.transistor.fm/s/984e6be6",
+    "minutes": 33,
+    "published": "2026-12-05T00:13:09.000Z",
+    "first_seen": "2026-12-05"
+   },
+   {
+    "id": "pod|pod:tbpn|Jobs Slip, Oscars Pay Cut, McLaren Sues | Ofir Ehrlich, Feross Aboukhadijeh, Kash Nathan, Mert Mumtaz",
+    "title": "Jobs Slip, Oscars Pay Cut, McLaren Sues | Ofir Ehrlich, Feross Aboukhadijeh, Kash Nathan, Mert Mumtaz",
+    "url": "https://share.transistor.fm/s/1d355d92",
+    "minutes": 99,
+    "published": "2026-12-04T21:28:42.000Z",
+    "first_seen": "2026-12-05"
+   },
    {
     "id": "pod|pod:tbpn|Cryptography Code Red, Jensen’s Congressional Hearing | Diet TBPN",
     "title": "Cryptography Code Red, Jensen’s Congressional Hearing | Diet TBPN",
@@ -190,59 +216,61 @@
     "minutes": 146,
     "published": "2026-12-01T22:21:56.000Z",
     "first_seen": "2026-12-02"
-   },
-   {
-    "id": "pod|pod:tbpn|AI’s Threat to Encryption, Leopold’s New Letter, Black Friday Recap | Diet TBPN",
-    "title": "AI’s Threat to Encryption, Leopold’s New Letter, Black Friday Recap | Diet TBPN",
-    "url": "https://share.transistor.fm/s/10cc7a19",
-    "minutes": 34,
-    "published": "2026-12-01T00:12:11.000Z",
-    "first_seen": "2026-12-01"
-   },
-   {
-    "id": "pod|pod:tbpn|Cybersecurity Monday, Black Friday Recap, Leopold's Superintelligence Thesis | Jeetu Patel, George Kurtz, Alex Stamos, Evan Reiser, Joe Lin",
-    "title": "Cybersecurity Monday, Black Friday Recap, Leopold's Superintelligence Thesis | Jeetu Patel, George Kurtz, Alex Stamos, Evan Reiser, Joe Lin",
-    "url": "https://share.transistor.fm/s/bdf97263",
-    "minutes": 144,
-    "published": "2026-11-30T21:02:43.000Z",
-    "first_seen": "2026-12-01"
    }
   ]
  },
  "youtube": {
+  "yt:xiaolin": [
+   {
+    "id": "yt|p5bC9gIP3hQ",
+    "title": "全球怎么同时陷入国债危机了？",
+    "url": "https://www.youtube.com/watch?v=p5bC9gIP3hQ",
+    "views": "43萬",
+    "ago": "10 小時前",
+    "first_seen": "2026-12-05"
+   }
+  ],
   "yt:yutinghao": [
    {
     "id": "yt|Jv_EkLGVJos",
     "title": "【會員專屬 – 專題影片】老黃歸來後",
     "url": "https://www.youtube.com/watch?v=Jv_EkLGVJos",
     "views": "",
-    "ago": "4 天前",
+    "ago": "5 天前",
     "first_seen": "2026-11-30"
    }
   ],
   "yt:shasha77": [
    {
+    "id": "yt|KHyYqyk97jI",
+    "title": "關鐵籠、吃廚餘、睡地板 ⋯ 新北護理之家虐老案，到底發生什麼事？｜志祺七七",
+    "url": "https://www.youtube.com/watch?v=KHyYqyk97jI",
+    "views": "6.3萬",
+    "ago": "13 小時前",
+    "first_seen": "2026-12-05"
+   },
+   {
     "id": "yt|Qn7cap-yiXI",
     "title": "會 50 種語言的怪物來了！怎麼超高速學語言？「背單字」其實效率很差？多語怪物心法大公開！ft. 多語達人 Terry《強者我朋友》EP 280｜志祺七七",
     "url": "https://www.youtube.com/watch?v=Qn7cap-yiXI",
-    "views": "18萬",
-    "ago": "23 小時前",
+    "views": "28萬",
+    "ago": "1 天前",
     "first_seen": "2026-12-04"
    },
    {
     "id": "yt|GTk3DZhxN5I",
-    "title": "貪污定讞的大馬前首相納吉，獲元首特赦回豪宅服刑！罰款還被政黨繳清，這樣算是在坐牢嗎？｜志祺七七",
+    "title": "貪污定讞的大馬前首相納吉，為何能兩度獲得特赦？當年把他拉下台的現任首相，竟然主動幫他申請特赦！｜志祺七七",
     "url": "https://www.youtube.com/watch?v=GTk3DZhxN5I",
-    "views": "6萬",
-    "ago": "1 天前",
+    "views": "6.5萬",
+    "ago": "2 天前",
     "first_seen": "2026-12-02"
    },
    {
     "id": "yt|8mfD6wXemw0",
     "title": "普發現金政策從頭錯到底？到底有哪些利弊？對台灣財政又有什麼影響？ft. 政大財政系教授 陳國樑《強者我朋友》EP 279｜志祺七七",
     "url": "https://www.youtube.com/watch?v=8mfD6wXemw0",
-    "views": "43萬",
-    "ago": "2 天前",
+    "views": "45萬",
+    "ago": "3 天前",
     "first_seen": "2026-12-02"
    },
    {
@@ -250,7 +278,7 @@
     "title": "推動婦女保障，卻在表決前夕遇害⋯彭婉如命案為何破不了？30 年過去，台灣性別平權走到哪了？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=XejU6a30Vo0",
     "views": "33萬",
-    "ago": "3 天前",
+    "ago": "4 天前",
     "first_seen": "2026-12-01"
    },
    {
@@ -258,16 +286,8 @@
     "title": "半數以上屋齡超過30年！台灣房子老破小，還有救嗎？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=gQZg99XJM7g",
     "views": "16萬",
-    "ago": "6 天前",
-    "first_seen": "2026-11-28"
-   },
-   {
-    "id": "yt|C1J4qVndNTE",
-    "title": "每天刷牙 3 次比 2 次更容易蛀牙？刷完狂漱口、飲料喝整天 ⋯ 哪些習慣是在傷害牙齒？｜志祺七七",
-    "url": "https://www.youtube.com/watch?v=C1J4qVndNTE",
-    "views": "15萬",
     "ago": "7 天前",
-    "first_seen": "2026-11-27"
+    "first_seen": "2026-11-28"
    }
   ],
   "yt:chuchushoe": [
@@ -275,33 +295,41 @@
     "id": "yt|ZOK-6QlHUsI",
     "title": "這次不回宮了！女帝篇開局直走新世界線，我就想看不一樣的結局！｜女王的遊戲：盛世天下 女帝篇 EP1｜啾啾鞋",
     "url": "https://www.youtube.com/watch?v=ZOK-6QlHUsI",
-    "views": "13萬",
+    "views": "14萬",
     "ago": "2 天前",
     "first_seen": "2026-12-02"
    }
   ],
   "yt:joeman": [
    {
+    "id": "yt|tM1hqwCAa-0",
+    "title": "台灣第一台無人駕駛計程車！未來的我們都不需要開車了！特斯拉Cybercab開箱【Joeman】",
+    "url": "https://www.youtube.com/watch?v=tM1hqwCAa-0",
+    "views": "31萬",
+    "ago": "11 小時前",
+    "first_seen": "2026-12-05"
+   },
+   {
     "id": "yt|OHlA8MmDw5U",
     "title": "獨旅時買的各種戰利品！【Joeman會員專屬】",
     "url": "https://www.youtube.com/watch?v=OHlA8MmDw5U",
     "views": "",
-    "ago": "38 分鐘前",
+    "ago": "14 小時前",
     "first_seen": "2026-12-04"
    },
    {
     "id": "yt|cex8KM602aI",
     "title": "日本最後秘境！搭船才能到的神秘溫泉旅館！從立山黑部到合掌村的自駕獨旅【Joeman】",
     "url": "https://www.youtube.com/watch?v=cex8KM602aI",
-    "views": "7821",
-    "ago": "39 分鐘前",
+    "views": "27萬",
+    "ago": "14 小時前",
     "first_seen": "2026-12-04"
    },
    {
     "id": "yt|03csDHQBqS0",
     "title": "繁體中文Siri AI實測！落後安卓兩年後竟然反超？【Joeman】",
     "url": "https://www.youtube.com/watch?v=03csDHQBqS0",
-    "views": "72萬",
+    "views": "73萬",
     "ago": "5 天前",
     "first_seen": "2026-11-30"
    },
@@ -309,7 +337,7 @@
     "id": "yt|7UdewPtr87M",
     "title": "如何靠短影音年收破億？現在才拍短影音會不會太晚？ ft.陳修平 網紅觀察室【Joeman】",
     "url": "https://www.youtube.com/watch?v=7UdewPtr87M",
-    "views": "26萬",
+    "views": "27萬",
     "ago": "7 天前",
     "first_seen": "2026-11-28"
    }
@@ -317,10 +345,10 @@
   "yt:raydu": [
    {
     "id": "yt|DHmwI-l0jIA",
-    "title": "新加坡便利商店一日三餐挑戰! 現在後悔還來得及嗎？",
+    "title": "新加坡便利商店一日三餐挑戰! 現在後悔還來得及嗎? 🫣 feat. 建文",
     "url": "https://www.youtube.com/watch?v=DHmwI-l0jIA",
-    "views": "1320",
-    "ago": "9 分鐘前",
+    "views": "28萬",
+    "ago": "14 小時前",
     "first_seen": "2026-12-04"
    },
    {
@@ -337,7 +365,7 @@
     "id": "yt|xAhQdrnx7X8",
     "title": "與黃大謙約會，他還親了我（再見了四角戀）｜HOOK ft. 尊美醇 @DaChien",
     "url": "https://www.youtube.com/watch?v=xAhQdrnx7X8",
-    "views": "185萬",
+    "views": "194萬",
     "ago": "5 天前",
     "first_seen": "2026-11-30"
    }
