@@ -151,9 +151,11 @@ body{font-family:var(--sans);color:var(--ink);position:relative}
 #follow{position:absolute;right:64px;top:104px;font:700 30px var(--sans);color:var(--bg);background:var(--acc);border-radius:30px;padding:6px 22px;opacity:0}
 /* 片尾追蹤字卡（2026-12-05，使用者同意：結尾叫人按追蹤，學豪享生活片尾「按讚／分享／追蹤」＋點追蹤的手勢）：
    念最後一句「我是小午，覺得有用，按個追蹤，明天見。」時蓋在內容區上，不加長影片；短版（clips.py 的 endcard）不出現 */
-#outro{position:absolute;left:64px;right:64px;top:400px;height:860px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:34px;background:var(--bg);border:2px solid var(--line);border-radius:36px;opacity:0}
+#outro{position:absolute;left:64px;right:64px;top:400px;height:860px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:var(--bg);border:2px solid var(--line);border-radius:36px;opacity:0}
+/* 2026-12-05 使用者：小午只在片尾出現（「我認為片尾就好」，重點還是內容）：字卡最上面放她的頭像（xiaowu.jpg，使用者找人畫的主播插畫裁臉） */
+#outro .oav{width:180px;height:180px;border-radius:50%;border:5px solid var(--acc);object-fit:cover;background:#F2F5EF}
 #outro .ob{font:500 30px var(--sans);color:var(--sub);letter-spacing:2px}
-#outro .oh{font:900 92px/1.2 var(--serif);color:var(--ink);margin-bottom:14px}
+#outro .oh{font:900 92px/1.2 var(--serif);color:var(--ink);margin-bottom:4px}
 #outro .oh b{color:var(--acc)}
 #outro .pill{width:640px;height:118px;border-radius:59px;display:flex;align-items:center;justify-content:center;font:800 50px var(--sans);color:var(--ink);background:rgba(242,239,230,.08);border:2px solid var(--line);position:relative}
 #outro .pill.fol{background:var(--acc);color:var(--bg);border-color:var(--acc)}
@@ -177,7 +179,7 @@ body{font-family:var(--sans);color:var(--ink);position:relative}
 <div id="head"><div id="series"></div><div id="date"></div><div id="title"></div><div id="rule"><div id="prog"></div></div></div>
 <div id="stage"></div>
 <div id="follow"></div>
-<div id="outro"><div class="ob">小午｜早上五分鐘</div><div class="oh">覺得<b>有用</b>的話</div><div class="pill">按讚</div><div class="pill">分享給朋友</div><div class="pill fol"><span class="ft">＋ 追蹤</span><i class="tap"></i></div></div>
+<div id="outro"><img class="oav" src="xiaowu.jpg" alt=""><div class="ob">小午｜早上五分鐘</div><div class="oh">覺得<b>有用</b>的話</div><div class="pill">按讚</div><div class="pill">分享給朋友</div><div class="pill fol"><span class="ft">＋ 追蹤</span><i class="tap"></i></div></div>
 <div id="src"></div>
 <div id="cap"></div>
 <div id="cover"></div>
@@ -347,6 +349,7 @@ function render(t) {
   if (window.__outro != null) {
     const q = t - window.__outro, o = $('#outro'), on = q >= -0.1;
     o.style.display = on ? 'flex' : 'none'; o.style.opacity = ease((q + 0.1) / 0.35);
+    o.querySelector('.oav').style.transform = `scale(${(0.86 + 0.14 * ease((q + 0.1) / 0.45)).toFixed(3)})`;
     if (on) {
       const tap = o.querySelector('.tap'), fol = o.querySelector('.fol'), k = (q - 0.9) / 0.45;
       tap.style.opacity = k < 0 ? 0 : k < 1 ? 1 : Math.max(0, 1 - (k - 1) * 2);
