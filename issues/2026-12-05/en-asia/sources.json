@@ -1,0 +1,75 @@
+{
+ "date": "2026-12-05",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Reuters (Global News)",
+   "title": "U.S. saw surprise November job losses as economists still expect rate hike",
+   "url": "https://globalnews.ca/news/12179529/us-jobs-report-november-2026",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "US November jobs report",
+   "published": "2026-12-04",
+   "tier": "原始報導",
+   "confirm": "https://abcnews.com/Business/jobs-report-provide-snapshot-hiring-fed-weighs-interest/story?id=138596982",
+   "why": "Surprise job losses change the path for US rates and the dollar"
+  },
+  {
+   "section": "tw",
+   "type": "Official",
+   "source": "Nvidia (SEC)",
+   "title": "NVIDIA Form NT 10-Q",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000095/q3fy27nt10-q.htm",
+   "length": "6-min read",
+   "verified": "webfetch",
+   "event": "Nvidia late filing",
+   "published": "2026-12-04",
+   "tier": "一手",
+   "confirm": "https://www.fool.com/investing/2026/12/04/nvidia-just-admitted-its-financial-controls-failed-and-delayed-its-10-q-here-s-what-investors-should-do/",
+   "why": "Nvidia's control problems and Taiwan shipment review touch Asia's chip supply chain"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "The Next Web",
+   "title": "OpenAI's revenue stalls 20% below its internal target, WSJ reports",
+   "url": "https://thenextweb.com/news/openai-revenue-target-wsj-ai-stocks-fall",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "OpenAI revenue stall",
+   "published": "2026-12-04",
+   "tier": "轉述",
+   "confirm": "https://news.cts.com.tw/cna/money/202612/202612043108426.html",
+   "why": "Doubts about AI revenue hit Korea and Taiwan chip stocks"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Nvidia (SEC)",
+   "title": "Nvidia 10-Q due",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000095/q3fy27nt10-q.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "Nvidia late filing",
+   "published": "2026-12-04",
+   "tier": "一手",
+   "confirm": "",
+   "why": "The filing could move Taiwan suppliers"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Fed",
+   "title": "FOMC calendar",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch",
+   "event": "Fed December meeting",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": "Fed decision moves the dollar"
+  }
+ ]
+}
