@@ -73,13 +73,15 @@ function message(j, ps, prev) {
 }
 
 // 寫稿 routine 要照做的（印出來給 routine 讀）
-function routineAdvice(js) {
+function routineAdvice(js, ps) {
   const low = js.filter(j => j && j.low);
   if (!low.length) return '流量警示：沒有。' + js.filter(Boolean).map(j => md(j.day) + ' 最高 ' + nf(j.best.views) + ' 次').join('、') + '，照平常寫';
   const kinds = [...new Set(low.flatMap(j => shortsOf(j.day).map(s => s.kind)).filter(k => k && k !== '新聞事件'))];
   return ['流量警示：' + low.map(j => md(j.day) + ' 2+8 都沒起來（合計 ' + nf(j.total) + ' 次、最高 ' + nf(j.best.views) + ' 次）').join('；'),
-    '這支要這樣寫：題目只從新聞事件挑（最近 24 小時、有意外的大數字、接得上「台灣會怎樣？」），刊頭第一行和第一句就放那個數字' + (kinds.length ? '；不要用' + kinds.join('、') + '當題目' : ''),
-    'self_review 加 "alert"：一句話寫你因為這個警示改了什麼'].join('\n');
+    '沒起來的：' + low.flatMap(j => shortsOf(j.day).map(s => '「' + cut(s.title, 24) + '」' + (s.kind ? '（' + s.kind + '）' : ''))).join('、'),
+    (h => h ? '上一次起來的：' + md(h.date) + '「' + cut(h.title, 24) + '」' + nf(h.views) + ' 次' : '')(lastHit(ps || [], low[low.length - 1].day)),
+    '這支要換方向：照 routine/short-logic.md 第一節〈目前的方向〉（每天的成長迭代看到警示會改它）；題材和開頭方式不要跟上面沒起來的一樣，刊頭第一行和第一句就放意外的大數字' + (kinds.length ? '；不要用' + kinds.join('、') + '當題目' : ''),
+    'self_review 加 "alert"：一句話寫你因為這個警示換成什麼方向'].filter(Boolean).join('\n');
 }
 
 function main() {
@@ -100,7 +102,7 @@ function main() {
   }
   if (mode === 'routine') {
     const ps = posts((readJson('data/learning/table.json') || {}).rows, 'table');
-    console.log(routineAdvice([judge(ps, dayAdd(today, -1)), judge(ps, dayAdd(today, -2))]));
+    console.log(routineAdvice([judge(ps, dayAdd(today, -1)), judge(ps, dayAdd(today, -2))], ps));
     return;
   }
   console.error('用法：node tool/traffic_alert.js reach <REACH_OUT 檔> [--date YYYY-MM-DD]｜routine');

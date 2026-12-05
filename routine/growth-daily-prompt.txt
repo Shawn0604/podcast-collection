@@ -11,6 +11,18 @@ FB 追蹤＝FB 觸及 × 每千人觸及的追蹤：追蹤幾乎都來自少數�
 1. git fetch origin && git checkout -B main origin/main（舊的 clone 照 routine/prompt.txt 第 0 節）
 2. 讀：docs/growth-system.md、docs/quality.md 開頭「不能退步」清單、research/growth-plan.json、routine/playbook-shorts.md、data/learning/table.json（followers.facebook 每天的 FB 追蹤人數；rows：各平台每則貼文的觀看、24 小時觀看、watch 看完 %、fb.reach 看到的人、fb.follows 這支帶來的追蹤；follow_rate 每千人追蹤）、research/growth/summary.json（這週的瓶頸）、最近 3 天的 notes/assistant/、git log --since="3 days ago"（使用者最近決定了什麼、上線了什麼）
 
+〇之零、流量警示：自己換方向（使用者 2026-12-06：「如果兩篇影片的流量都很差，就應該要有警覺」「如果有警告我覺得你也需要自己去換方向」）
+- 先跑 node tool/traffic_alert.js routine。印「流量警示：沒有」就跳過這一節
+- routine/short-logic.md〈目前的方向〉的日期比沒起來的那幾天新（例：12/4、12/5 沒起來，12/6 已經換成新聞為主）＝已經換過了：等到它寫的回頭看那天再判斷，不要提早換
+- 有警示（昨天或前天 2 支影片＋8 支精華都沒起來，沒有一支破 3,000 次）：今天一定要換方向，自己決定、直接改，不用等使用者
+  1. 找沒起來那幾支的共同點：題目類型、題材、第一句、畫面，和警示印的原因（FB 幾乎沒推，還是推了但滑走）。對照上一次起來的那支（警示有印）和同類最近特別紅的（node -e "console.log(JSON.stringify(require('./tool/admin_bundle').topics().peers,null,1))"）
+  2. 選一個和沒起來那幾支不一樣的方向。使用者定的底線不變：新聞為主（2026-12-06）、只學同類（routine/short-logic.md〈同類是什麼〉）、docs/quality.md 不能退步。先在新聞裡換角度（例：外國和台灣比 → 國內政策 → 能源與航運 → 名人大事），同一類連兩次換角度還沒起來，才換題目類型
+  3. 改 routine/short-logic.md 第一節最上面那一行〈目前的方向〉（日期、換成什麼、為什麼、哪天回頭看＝3 天後），〈修改紀錄〉加一行。寫稿 routine 先讀 short-logic.md，今天傍晚那支就照新方向寫
+  4. 原因是「FB 幾乎沒推精華」時，回報也寫同一天的精華是不是題材太像、發太密；發文時段是使用者定的，不自己改，寫成建議
+  5. 回報第一行寫「📉 換方向：從……換成……（原因……；3 天後回頭看）」；回報有改東西就會私訊
+  6. 上次換方向滿 3 天：沒起來就再換一次，回報列出已經試過的方向；起來了就把那個方向寫成〈目前的方向〉的正式做法
+- 這一節不算〈三〉每天「做一項」的額度；推之前照〈三〉跑相關檢查
+
 〇、看 FB 追蹤（每天都做，兩分鐘）
 - followers.facebook 的 d1、d7；昨天和前天發的 FB 影片各帶來幾位追蹤（rows 的 fb.follows、fb.reach、watch.pct）
 - 帶來最多追蹤的那支和其他支差在哪（題材、開頭第一句、長度、看完 %、幾點發）：同樣的規律看到兩次以上，就寫成〈四〉的新點子或補進現有項目的 why_more；只出現一次的記在回報，不要急著改

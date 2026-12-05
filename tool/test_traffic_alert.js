@@ -30,7 +30,7 @@ const tr = { platform: 'facebook', type: 'video', lang: 'zh', date: P, title: '�
 assert.deepStrictEqual(T.posts([tr], 'table')[0], { date: P, title: '影片', views: 100, reach: 80, pct: 40, follows: 1, clip: true });
 // 寫稿 routine
 const adv = T.routineAdvice([T.judge(T.posts(low, 'reach'), D), null]);
-assert.match(adv, /^流量警示：1\/2（三） 2\+8 都沒起來/); assert.match(adv, /只從新聞事件挑/); assert.match(adv, /"alert"/);
+assert.match(adv, /^流量警示：1\/2（三） 2\+8 都沒起來/); assert.match(adv, /換方向/); assert.match(adv, /沒起來的：/); assert.match(adv, /"alert"/);
 assert.match(T.routineAdvice([{ day: D, low: false, best: { views: 9000 } }]), /^流量警示：沒有/);
 // 私訊稿
 const msg = T.message(T.judge(T.posts(low, 'reach'), D), T.posts(low, 'reach'), null);
