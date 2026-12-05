@@ -270,5 +270,10 @@ assert.ok(/模仿/.test(R('experiments.json').items[0].result.text) && lq.events
 const rvr = X.reverseOf(Object.assign(dec('E57', 'B'), { source_rule: 'person', apply: { B: [{ logic: 'x' }] } }), [], '2026-12-20', 'w');
 assert.deepStrictEqual([rvr.source_rule, rvr.flip], ['person', true]);
 
+// 15. 片長實驗（E5，2026-12-05）：B 組的 short.json 要寫 "length": "short"（check_short 照 30 秒版的字數檢查）；A 組不能寫
+const vlen = { field: 'length', re: '^short$' };
+assert.deepStrictEqual([X.verifies(vlen, 'short'), X.verifies(vlen, ''), X.verifies(vlen, 'long')], [true, false, false]);
+const realE5 = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'research', 'experiments.json'), 'utf8')).items.find(e => e.id === 'E5');
+assert.ok(realE5 && realE5.source === 'user' && realE5.metric === 'follow_rate' && realE5.verify.field === 'length', 'E5 排在待測試：使用者同意的、比追蹤、檢查 length');
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('test_experiments 通過');
