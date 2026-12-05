@@ -52,7 +52,7 @@
   "criteria": {
     "format": "Facebook Reels",
     "content": "台股、半導體、AI、總經、政策、匯率、ETF 等財經科技新聞解說（排除房仲、抽獎、業配、娛樂）",
-    "rank": "最近 14 天；觀看數（也看每小時觀看）、按讚、留言、分享；互動率＝(讚+留言+分享)÷觀看",
+    "rank": "2026-12-05 起學習對象從 research/growth-watch.json〈起號成長排行〉前 3 名挑（同類、起號不久、每天增加的追蹤最多）；這份清單的熱門影片（最近 14 天觀看、互動率）只當題材參考",
     "how": "https://www.facebook.com/search/videos/?q=關鍵字 → 左側篩選 Reel、發佈日期「本週」（常青題材加看「本月」）→ get_page_text 讀「頁名 · 時間 · N 次觀看」→ 前幾名點進影片頁讀讚、留言、分享"
   },
   "weekly": [

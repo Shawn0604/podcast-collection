@@ -24,8 +24,8 @@
 ## 怎麼運作
 
 ```
-成長迭代（週二到週日，Claude；週一由週報）── 補待測試：research/experiments.json status queued（A＝現在的做法、B＝要試的、證據、怎麼寫）
-每週重算（週一，tool/logic_check.js）── 同類和我們自己的 FB 不一致的規則、連兩週變熱的題材：放在待測試最前面（見下面〈每週出題、每天決定〉）
+每週模仿檢討（週一，使用者電腦上的 Claude）── 從〈起號成長排行〉成長最快的同類學來的寫稿做法：research/experiments.json status queued、source imitate（A＝現在的做法、B＝學來的、證據、怎麼寫）
+使用者在對話裡同意要測的 ── source user
 上線後驗收沒過（tool/experiments.js）── 「要不要改回原本」：也放在最前面（見〈閉環〉）
    ↓
 tool/experiments.js（reach.yml 每天台北 23:30，週一也跑，學習紀錄之後）
@@ -98,7 +98,9 @@ tool/experiments.js 每晚重算：同一天的兩支比（B − A），bootstra
 - `experiments-live.json` 的 `refine`（[tool/experiments.js](../tool/experiments.js) `refineList`）列出等著細修的冠軍；成長迭代〈四之一〉先補它
 - **什麼時候停**：同一個冠軍試了兩個細修版都沒贏、或已經細修 3 代，就不再列。一天一組只抓得到 1.5–2 倍的差，再細的差量不出來，這時換新的方向比較划算
 - 細修版的差別要大到量得出來，不要只換一兩個字；驗收沒過的冠軍不細修（正在排改回原本）
-- **待測試的先後**：驗收沒過的「要不要改回原本」→ 細修贏家的 → 每週一同類提的 → 成長迭代提的（同一種照放進來的順序）
+- **待測試的先後**：驗收沒過的「要不要改回原本」→ 使用者同意的 → 每週模仿檢討排的（同一種照放進來的順序）
+
+**待測試只放模仿來的改動**（使用者 2026-12-05：「應該找起號成長最好、類型跟我相似的來做模仿」，豪享生活、晶思都是「直接進行模仿後對影片有顯著的提升」）：我們一天只發兩支、觀看還小，A/B 只量得出大的差，細微的調整要很久才分得出來；模仿一次就是一大步。所以 A/B 只當裁判，確認模仿來的改動對我們真的加追蹤。待測試只收 `source` 是 `imitate`（每週模仿檢討，見 [shorts-v6.md](shorts-v6.md)〈每週模仿檢討〉）、`user`（使用者同意的）、`verify`（驗收沒過要不要改回原本）的；其他來源（成長迭代提的、細修 `refine`、每週重算 `weekly`）[tool/experiments.js](../tool/experiments.js)（`AB_SOURCES`）會在還沒開始時拿掉、寫原因，已經在跑的照常比完。上面〈贏了接著細修〉和〈每週出題、每天決定〉排實驗的部分 2026-12-05 起停用（tool/logic_check.js 要設 `LOGIC_QUEUE_AB=on` 才會再排）
 
 **和同類對照（證據排名）**：我們自己的 A/B（同一天一 A 一 B、隨機分組）＞ 我們 FB 的前後比 ＞ 同類頻道（YouTube、一般觀眾，只是相關）。所以 [tool/logic_check.js](../tool/logic_check.js) 對已經有我們自己 A/B 答案的規則（`rules[].own`）：
 

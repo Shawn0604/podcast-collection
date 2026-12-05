@@ -1,0 +1,66 @@
+{
+ "_說明": "起號觀察名單（使用者 2026-12-05：「是不是應該找起號成長最好、類型跟我相似的來做模仿比較好，因為像今天的豪享以及之前看過的，也都是直接進行模仿後對影片有顯著的提升」）。每週模仿檢討（docs/shorts-v6.md〈每週模仿檢討〉）從這份名單成長最快的同類帳號挑學習對象，不再挑熱門影片。每週一模仿檢討用已登入的 Chrome 打開每個帳號的粉專，記一次追蹤數（snapshots），新找到符合條件的帳號加進來。tool/growth_rank.js 算排行（後台〈研究〉的〈起號成長排行〉讀它）：同一帳號有兩次以上、相隔 5 天以上的紀錄，就用實測的每天增加；不然用「追蹤數 ÷ 開始發片到現在的天數」估計（假設從接近 0 開始）。只記看得到的數字，每一筆寫出處，不編造",
+ "criteria": {
+  "peer": "同類：中文、台灣財經（台股、半導體、AI、總經、政策、匯率、ETF）、90 秒內、靠畫面（圖卡、動畫、資料畫面）和配音講；真人主講、新聞台、談話節目片段不算（定義同 routine/short-logic.md〈同類是什麼〉）",
+  "young": "起號不久：開始發片（第一支 Reel 或第一篇貼文）在 180 天內，或追蹤不到 30,000",
+  "rank": "依每天增加的追蹤排（實測優先，沒有就估計）；不看觀看數",
+  "learn": "每週學排名前 2–3 個；同一個做法要在 2 個以上成長快的帳號看到才直接學，只有一個帳號這樣做的排 A/B（research/experiments.json 的 source imitate）用我們自己的追蹤驗證",
+  "how": "粉專首頁讀「N 位追蹤者」；開粉專日期在「粉絲專頁資訊公開」（關於 → 粉絲專頁資訊公開 → 建立日期）；開始發片看 Reels 分頁最舊的一支，沒登入只看得到 10 支時寫看得到的最舊日期並在 note 註明"
+ },
+ "accounts": [
+  {
+   "name": "豪享生活",
+   "fb": "https://www.facebook.com/profile.php?id=61590629760396",
+   "peer": true,
+   "created": "2026-06-04",
+   "started": "2026-11-26",
+   "why": "使用者 2026-12-05 指定：起號時間跟我們差不多，Reel 從 11/26 開始，10 天左右到 5,000 追蹤；爆發主要靠崩盤週的 AI 台股歌，每日台股收盤 Reel 是把人留下來的系列（research/benchmarks/2026-12-05-豪享生活.md）",
+   "added": "2026-12-05",
+   "snapshots": [
+    { "date": "2026-12-05", "followers": 5056, "source": "粉專首頁（research/benchmarks/2026-12-05-豪享生活.md）" }
+   ]
+  },
+  {
+   "name": "晶思 Chip Think",
+   "fb": "https://www.facebook.com/profile.php?id=61596066023456",
+   "yt": "@chipthink",
+   "peer": true,
+   "why": "v6 動畫解說照它做的（使用者 2026-11-27、12-02 指定）",
+   "added": "2026-12-05",
+   "note": "開粉專日期、開始發片日期還沒查（下次模仿檢討補）",
+   "snapshots": [
+    { "date": "2026-11-27", "followers": 2983, "source": "research/benchmarks/shorts-benchmarks.json" },
+    { "date": "2026-12-02", "followers": 6209, "source": "research/benchmarks/shorts-benchmarks.json" }
+   ]
+  },
+  {
+   "name": "Jay超人（ZhiJay Wen）",
+   "found": "https://www.facebook.com/watch/?v=4621969954748435",
+   "peer": true,
+   "why": "同題材（台股收盤）12 小時 10 萬次觀看、1,982 個讚；每天收盤做一支（2026-12-02 模仿檢討試做找到）",
+   "added": "2026-12-05",
+   "note": "還沒記追蹤數、開始發片日期；是不是同類（畫面＋配音、90 秒內）下次模仿檢討確認",
+   "snapshots": []
+  },
+  {
+   "name": "價值股雷達",
+   "peer": true,
+   "why": "盤後回顧用統計與資料來源撐論點（2026-12-02 模仿檢討試做找到）",
+   "added": "2026-12-05",
+   "note": "還沒有粉專網址、追蹤數；下次模仿檢討補",
+   "snapshots": []
+  },
+  {
+   "name": "早上五分鐘（我們）",
+   "fb": "https://www.facebook.com/profile.php?id=61596278114949",
+   "ours": true,
+   "peer": true,
+   "why": "對照用，不排名",
+   "added": "2026-12-05",
+   "snapshots": [
+    { "date": "2026-11-30", "followers": 36, "source": "research/benchmarks/2026-12-05-豪享生活.md" },
+    { "date": "2026-12-05", "followers": 152, "source": "research/benchmarks/2026-12-05-豪享生活.md" }
+   ]
+  }
+ ]
+}

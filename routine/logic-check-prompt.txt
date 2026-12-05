@@ -2,6 +2,7 @@
 
 使用者 2026-12-05：「每週真的去執行，依據大家的喜好有所調整，而不是在唬爛」「長的 Reels 就算熱度很高也不算同類，以我目前的資源也學不來」。
 所以每週一用同類影片重算 routine/short-logic.md 的每一條，不改也要寫出數字。
+2026-12-05 晚上更新（使用者同意）：A/B 的待測試只放每週模仿檢討從成長最快的同類學來的改動，tool/logic_check.js 不再排實驗（queued 會是空的）；兩邊不一致的規則、變熱的題材只寫進報告，給模仿檢討參考。
 2026-12-05 使用者：「改成只排實驗」。分工：每週只出題、每天的 A/B 決定（docs/experiments.md）——
 - 同類連兩週變了、我們自己的 FB 也相反（兩邊指向同一邊）：action soften／revise，你直接改
 - 兩邊不一致（同類變了、我們的資料沒跟著變；或同類沒變、我們的資料相反）、連兩週變熱的題材：action experiment，tool/logic_check.js 已經照 research/logic-rules.json 的 test／topic_test 排進 research/experiments.json，tool/experiments.js 每晚接著開始、決定、套用。你不改規則，只在週報寫排了什麼

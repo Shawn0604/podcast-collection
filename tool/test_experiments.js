@@ -77,8 +77,8 @@ const E1 = { id: 'E1', plan: 'G-2026-12-02-3', title: '開頭', kind: 'visual', 
   apply: { B: [{ json: 'tool/explainer/hooks.json', set: { fixed: 'direct' } }], A: [{ json: 'tool/explainer/hooks.json', set: { fixed: 'cover' } }] } };
 E1.days = {}; for (const d of days(8)) E1.days[d] = X.armsFor(E1, d);
 const E9 = { id: 'E9', plan: 'G-2026-11-30-2', title: '人名', kind: 'writing', unit: 'main', arms: { A: '原本', B: '人名' }, arm_by: { type: 'tag' }, verify: { field: 'head', re: '^[^：:]{2,8}[：:]' },
-  design: 'pair', pattern: 1, metric: 'views24', min_n: 5, max_n: 12, instruction: '用人名', instruction_a: '照原本', apply: { B: [{ logic: '刊頭用人名：原話' }] }, status: 'queued' };
-const E8 = { id: 'E8', title: '排隊', kind: 'writing', design: 'pair', pattern: 2, arms: { A: 'a', B: 'b' }, status: 'queued', min_n: 5, max_n: 12, metric: 'views24', arm_by: { type: 'tag' } };
+  design: 'pair', pattern: 1, metric: 'views24', min_n: 5, max_n: 12, instruction: '用人名', instruction_a: '照原本', apply: { B: [{ logic: '刊頭用人名：原話' }] }, status: 'queued', source: 'imitate' };
+const E8 = { id: 'E8', title: '排隊', kind: 'writing', design: 'pair', pattern: 2, arms: { A: 'a', B: 'b' }, status: 'queued', source: 'imitate', min_n: 5, max_n: 12, metric: 'views24', arm_by: { type: 'tag' } };
 W('experiments.json', { items: [E1, E9, E8] });
 W('table.json', { rows: rows(8, 2, E1) });
 const live = X.run({ date: '2026-12-14', now: Date.parse('2026-12-14T15:40:00Z') });
@@ -139,7 +139,7 @@ assert.strictEqual(R('hooks.json').fixed, undefined, '觀察型不改設定');
 
 // 8. 下一個自動開始：自己那一種輪法被占、另一種空著就用另一種；改同一個地方（同一個 verify.field）的不同時跑；
 //    verify 可以要 B 組「沒有」某些字（例：每週重算排的「不硬加台灣角度」）
-const wq = (id, status, pattern, verify) => ({ id, title: id, kind: 'writing', unit: 'main', design: 'pair', pattern, status, arms: { A: 'a', B: 'b' }, verify, arm_by: { type: 'tag' }, metric: 'hold3', min_n: 5, max_n: 12, days: {}, from: status === 'running' ? '2026-12-10' : undefined });
+const wq = (id, status, pattern, verify) => ({ id, title: id, kind: 'writing', unit: 'main', design: 'pair', pattern, status, arms: { A: 'a', B: 'b' }, verify, arm_by: { type: 'tag' }, metric: 'hold3', min_n: 5, max_n: 12, days: {}, source: 'imitate', from: status === 'running' ? '2026-12-10' : undefined });
 W('experiments.json', { items: [wq('E20', 'running', 2, { field: 'first_line', re: '^你' }), wq('E21', 'queued', 2, { field: 'first_line', re: '^\D{12}' }),
   wq('E22', 'queued', 2, { field: 'title', re: '台灣', not: true }), wq('E23', 'queued', 2, { field: 'head', re: '：' })] });
 W('table.json', { rows: [] });
@@ -197,7 +197,7 @@ const Ed = { id: 'E43', title: '人名', kind: 'writing', unit: 'main', arms: { 
   design: 'pair', pattern: 2, metric: 'views24', instruction: '寫人名', instruction_a: '寫事件', apply: { B: [{ logic: '刊頭用人名：原話' }] }, from: '2026-11-20', status: 'decided',
   result: { decided: '2026-12-01', winner: 'B', text: 'x', verify_on: '2026-12-18' } };
 const span = (from, n, follows) => Array.from({ length: n }, (_, i) => fbRow(X.addDays(from, i), 'a', { fb: { reach: 1000, follows } }));
-W('experiments.json', { items: [Ed, { id: 'E44', title: '待測試', kind: 'writing', design: 'pair', pattern: 2, status: 'queued', arms: { A: 'a', B: 'b' }, arm_by: { type: 'tag' }, metric: 'views24', min_n: 5, max_n: 12 }] });
+W('experiments.json', { items: [Ed, { id: 'E44', title: '待測試', kind: 'writing', design: 'pair', pattern: 2, status: 'queued', source: 'imitate', arms: { A: 'a', B: 'b' }, arm_by: { type: 'tag' }, metric: 'views24', min_n: 5, max_n: 12 }] });
 W('table.json', { rows: span('2026-11-18', 14, 4).concat(span('2026-12-02', 14, 1)) });
 const v1 = X.run({ date: '2026-12-18' });
 const dv = R('experiments.json').items;
@@ -245,7 +245,7 @@ assert.deepStrictEqual([K.follow_pct, K.data_pct, K.capacity.running, K.capacity
 assert.deepStrictEqual([K.ns.now.n, K.ns.now.per1k, K.ns.now.from, K.ns.now.to], [7, 2, '2026-12-01', '2026-12-07']);
 
 // 10. B 贏了接著細修（使用者 2026-12-05：「如果 B 比 A 好了，你會再將 B 做更細部的提案嗎」）：B 變新的 A，成長迭代提 B1 來挑戰
-assert.ok(live.events.some(t => /下一步：B 變成新的 A，成長迭代會在 B 上提一個細修版來挑戰$/.test(t)), JSON.stringify(live.events));
+assert.ok(live.events.some(t => /下一步：B 變成新的 A$/.test(t)), JSON.stringify(live.events));
 assert.ok(live.refine.some(x => x.id === 'E1'));
 const dec = (id, w, extra) => Object.assign({ id, title: id, kind: 'writing', design: 'pair', arms: { A: 'a-' + id, B: 'b-' + id }, status: 'decided', result: { decided: '2026-12-01', winner: w } }, extra || {});
 const RL = items => X.refineList(items).map(x => x.id);
@@ -258,13 +258,14 @@ assert.deepStrictEqual(RL([dec('E50', 'B'), dec('E53', 'B', { parent: 'E50' }), 
 assert.deepStrictEqual(RL([dec('E50', 'B', { result: { decided: '2026-12-01', winner: 'B', verified: { status: 'flag' } } }), dec('E56', 'B', { source: 'verify' })]), []);   // 驗收沒過、改回原本的不細修
 const tr = X.refineList([dec('E50', 'B'), dec('E53', 'none', { parent: 'E50' })])[0];
 assert.deepStrictEqual([tr.now, tr.was, tr.depth, tr.tried], ['b-E50', 'a-E50', 0, [{ id: 'E53', arm: 'b-E53', winner: 'none' }]]);
-// 待測試的先後：驗收沒過的「要不要改回原本」→ 細修 → 每週一 → 每天
+// 待測試只收模仿來的（2026-12-05）：沒有來源、每週重算、細修的還沒開始就拿掉；先後：驗收沒過的「要不要改回原本」→ 使用者同意的 → 模仿來的
 const qx = (id, source, pattern) => ({ id, title: id, kind: 'writing', unit: 'main', design: 'pair', pattern, status: 'queued', arms: { A: 'a', B: 'b' }, arm_by: { type: 'tag' }, metric: 'views24', min_n: 5, max_n: 12, source });
-W('experiments.json', { items: [qx('E60', undefined, 1), qx('E61', 'weekly', 1), qx('E62', 'refine', 2), qx('E63', 'verify', 1)] });
+W('experiments.json', { items: [qx('E60', undefined, 1), qx('E61', 'weekly', 1), qx('E62', 'refine', 2), qx('E64', 'imitate', 1), qx('E65', 'user', 2), qx('E63', 'verify', 1)] });
 W('table.json', { rows: [] });
 const lq = X.run({ date: '2026-12-20' });
-assert.deepStrictEqual(R('experiments.json').items.map(e => [e.id, e.status]), [['E60', 'queued'], ['E61', 'queued'], ['E62', 'running'], ['E63', 'running']]);
-assert.deepStrictEqual(lq.queue.map(x => x.id), ['E61', 'E60']);
+assert.deepStrictEqual(R('experiments.json').items.map(e => [e.id, e.status]), [['E60', 'dropped'], ['E61', 'dropped'], ['E62', 'dropped'], ['E64', 'queued'], ['E65', 'running'], ['E63', 'running']]);
+assert.deepStrictEqual(lq.queue.map(x => x.id), ['E64']);
+assert.ok(/模仿/.test(R('experiments.json').items[0].result.text) && lq.events.filter(t => /^🗑/.test(t)).length === 3, 'dropped with reason');
 // 改回原本的 A/B 帶著規則：每週重算才知道我們自己的答案（arms 和範本相反＝flip）
 const rvr = X.reverseOf(Object.assign(dec('E57', 'B'), { source_rule: 'person', apply: { B: [{ logic: 'x' }] } }), [], '2026-12-20', 'w');
 assert.deepStrictEqual([rvr.source_rule, rvr.flip], ['person', true]);

@@ -2039,10 +2039,20 @@ async function renderResearch(useCached) {
     + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title || '影片') + '</a>' : esc(x.title || ''))
     + '<span class="note">　' + [x.views != null ? num(x.views) + (typeof x.views === 'number' ? ' ' : '') + '次觀看' : '', x.reactions != null ? num(x.reactions) + ' 個讚' : '', x.shares != null ? num(x.shares) + ' 次分享' : '', x.age ? esc(x.age) + '前' : ''].filter(Boolean).join('・') + '</span>'
     + (x.note ? '<br><span class="note">' + esc(x.note) + '</span>' : '') + '</span></li>';
-  const STI = { awaiting: '⏳ 樣片在分支，等你說可以', merged: '✅ 已上線', dropped: '✗ 不採用', none: '這週沒有要改的' };
+  const STI = { awaiting: '⏳ 樣片在分支，等你說可以', ab: '🧪 已排 A/B，用我們的追蹤驗證', merged: '✅ 已上線', dropped: '✗ 不採用', none: '這週沒有要改的' };
   const studiedSet = new Set(((L && L.studied) || []).map(x => x.url || x.title));
+  // ---- 起號成長排行（使用者 2026-12-05：找起號成長最好、類型跟我們相似的來模仿）：tool/growth_rank.js 算的，模仿檢討從前 3 名（★）挑學習對象 ----
+  const GR = bot.growthRank || { rows: [] };
+  const grHow = r => r.basis === 'measured' ? '實測：' + md(r.from.date) + ' 起 ' + r.from.days + ' 天' : r.basis === 'estimated' ? '估計：開始發片 ' + r.from.days + ' 天' : '還沒有數字';
+  const grRow = r => '<tr' + (r.ours ? ' class="note"' : '') + '><td>' + (r.rank ? (r.learn ? '★ ' : '') + '#' + r.rank : r.ours ? '對照' : '—') + '</td><td><b>' + (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.name) + '</a>' : esc(r.name)) + '</b>'
+    + (r.note ? '<br><span class="note">' + esc(r.note) + '</span>' : !r.eligible && !r.ours && r.per_day != null ? '<br><span class="note">' + (!r.peer ? '不是同類' : '不算起號不久') + '，不排名</span>' : '') + '</td>'
+    + '<td class="num">' + (r.followers == null ? '—' : compact(r.followers)) + '</td><td class="num">' + (r.per_day == null ? '—' : '+' + compact(r.per_day)) + '</td><td class="note">' + grHow(r) + (r.as_of ? '・' + md(r.as_of) + ' 記' : '') + '</td></tr>';
+  const growCard = '<div class="card"><div class="rs-ah"><h2>起號成長排行</h2><span class="rs-nx">每週一模仿檢討更新</span></div>'
+    + '<p class="note">同類、起號不久（開始發片半年內或追蹤不到 3 萬）的帳號，依每天增加的追蹤排，不看觀看數。★ 前 3 名是這週的學習對象。兩次紀錄相隔 5 天以上就用實測，不然用「追蹤數 ÷ 開始發片天數」估計</p>'
+    + (GR.rows.length ? '<table class="tbl"><tr><th>排名</th><th>帳號</th><th class="num">追蹤</th><th class="num">每天</th><th>怎麼算</th></tr>' + GR.rows.map(grRow).join('') + '</table>' : '<p class="empty">名單還是空的</p>')
+    + ((GR.missing || []).length ? '<p class="note" style="margin:10px 0 0">下次模仿檢討要記追蹤數：' + GR.missing.map(esc).join('、') + '</p>' : '') + '</div>';
   const imCard = '<div class="card"><div class="rs-ah"><h2>每週模仿檢討</h2><span class="rs-nx">下一次 <b>' + md(nextIm) + ' 11:30</b></span></div>'
-    + '<p class="note">在你電腦上的 Claude 排程：每週用 Facebook 搜尋找同題材、觀看和互動最高的 Reels（不限哪個帳號），逐格拆解、和我們並排比，最大的差距做成樣片給你決定</p>'
+    + '<p class="note">在你電腦上的 Claude 排程：每週先記〈起號成長排行〉每個帳號的追蹤數，從成長最快的同類帳號挑學習對象，逐格拆解、和我們並排比。寫稿的差距排進 A/B 用我們的追蹤驗證，影片做法做成樣片給你決定。熱門影片只當題材參考（2026-12-05 起）</p>'
     + (L ? '<p class="rs-head">' + esc(L.summary || '') + '</p><p class="note">' + md(L.date) + (L.scope ? '・' + esc(L.scope) : '') + '</p>'
         + (L.ours ? '<p class="rs-aud"><b>我們這週</b>　' + esc(L.ours.text || '') + '</p>' : '')
         + ((L.top || []).length ? '<h3 class="rs-h3">這週最值得學　<span class="note">🔍＝逐格拆解過</span></h3><ul class="rs-learned">' + L.top.slice(0, 5).map(x => imRow(x, studiedSet.has(x.url || x.title))).join('') + '</ul>'
@@ -2057,7 +2067,7 @@ async function renderResearch(useCached) {
         + ((im.benchmarks || []).concat(im.candidates || []).length ? '<ul class="rs-learned">' + (im.benchmarks || []).map(b => '<li><span class="rs-li">★</span><span><b>' + esc(b.name) + '</b>　<span class="note">' + esc(b.why || '') + '</span></span></li>').join('')
             + (im.candidates || []).map(b => '<li><span class="rs-li">☆</span><span><b>' + esc(b.name) + '</b>　<span class="note">' + esc(b.why || '') + '</span></span></li>').join('') + '</ul><p class="note">★ 連續上榜的固定對象・☆ 候選</p>' : '')) : '')
     + '</div>';
-  main.innerHTML = head + labLink + board + funnel + backlogCard + decideCard + tryCard + learnCard + imCard + autoCard + refCard;  // 2026-12-05：AI 自動改進放最上面；每週一自動執行、模仿檢討移到下面
+  main.innerHTML = head + labLink + board + funnel + backlogCard + decideCard + tryCard + learnCard + growCard + imCard + autoCard + refCard;  // 2026-12-05：AI 自動改進放最上面；每週一自動執行、模仿檢討移到下面
   wireTips(main);
   main.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { show(b.dataset.go); window.scrollTo(0, 0); });
   main.querySelectorAll('[data-plan]').forEach(b => b.onclick = async () => {

@@ -143,6 +143,8 @@ short.yml 照原本的流程跑 `tool/short_video.py`；看到 `"style": "v6"` �
 
 **學習對象不限一個帳號**（使用者 2026-12-02：「晶思不會是唯一一個可以學習的」）。符合四點的都學：1 Facebook Reels、2 差不多的內容（財經、科技、政策的新聞解說）、3 觀看、按讚、分享最多、4 同類才學（使用者 2026-12-05：長的 Reels 就算熱度很高也不算同類，以目前的資源也學不來）：90 秒內、靠畫面（圖卡、動畫、資料畫面）和配音講，不是真人主講、新聞台或談話節目片段（定義同 [routine/short-logic.md](../routine/short-logic.md)〈同類是什麼〉）。標準、找法和每週找到的記在 [research/benchmarks/shorts-benchmarks.json](../research/benchmarks/shorts-benchmarks.json)。
 
+**學習對象＝起號成長最快的同類**（使用者 2026-12-05：「應該找起號成長最好、類型跟我相似的來做模仿」，因為豪享生活、晶思都是「直接進行模仿後對影片有顯著的提升」）：熱門影片多半靠大帳號原本的粉絲撐，我們學不來，而且我們的核心是追蹤不是觀看。所以每週先更新起號觀察名單 [research/growth-watch.json](../research/growth-watch.json)（每個帳號在粉專上記一次追蹤數；搜尋時遇到同類、開始發片 180 天內或追蹤不到 3 萬的新粉專就加進來），再用 [tool/growth_rank.js](../tool/growth_rank.js) 依每天增加的追蹤排名（兩次紀錄相隔 5 天以上用實測，不然用「追蹤數 ÷ 開始發片天數」估計），前 3 名是這週的學習對象，各拆解 2 支（最近觀看最高的、追蹤爆發那段時間的）。熱門但不是起號帳號的影片只列在報告的「題材參考」。差距變成改進：寫稿的做法排進 A/B（[research/experiments.json](../research/experiments.json) `source: imitate`，指標用每千人追蹤），2 個以上學習對象共同的排前面；影片做法照舊做成分支樣片等使用者決定。後台〈研究〉的〈起號成長排行〉顯示排行。下面的步驟 2 以排程的指示（`weekly-imitation-review` 的 SKILL.md）為準
+
 每次：
 
 1. 我們這週的成績：每支短影音的 24 小時／3 天觀看（`data/learning/table.json`），和前 4 週、改版前比；上次的改進有上線就比改進前後
@@ -155,6 +157,6 @@ short.yml 照原本的流程跑 `tool/short_video.py`；看到 `"style": "v6"` �
    - **程式改進留在分支** `imitate-日期`，不合併到 main，等使用者說可以；合併後把 json 的 `change.status` 改成 `merged`
    - 對照圖、樣片、報告也放在使用者電腦的 handoff/模仿檢討_日期/
 
-`research/imitation/日期.json` 的欄位：`date`、`summary`（一句結論）、`scope`（搜了哪些關鍵字、看了幾支）、`ours.text`、`top`（前 10 名：name、title、url、views、reactions、comments、shares、age、note）、`studied`（逐格拆解的：name、url）、`scores`（item、best、ours、note）、`gaps`（text、evidence）、`change`（status：awaiting／merged／dropped／none；branch；what）、`next`。第一份 2026-12-02.json 是手動試做（`trial: true`，只搜一個關鍵字）。
+`research/imitation/日期.json` 的欄位：`date`、`summary`（一句結論）、`scope`（記了幾個帳號的追蹤、搜了哪些關鍵字、看了幾個新粉專、拆解幾支）、`growth`（這週排行前 5：name、followers、per_day、basis，2026-12-05 起）、`topics`（題材參考，2026-12-05 起）、`ours.text`、`top`（前 10 名：name、title、url、views、reactions、comments、shares、age、note）、`studied`（逐格拆解的：name、url）、`scores`（item、best、ours、note）、`gaps`（text、evidence）、`change`（status：awaiting／ab（已排 A/B，exp＝實驗 id）／merged／dropped／none；branch；what）、`next`。第一份 2026-12-02.json 是手動試做（`trial: true`，只搜一個關鍵字）。
 
 只看不互動（不按讚、不留言、不追蹤、不下載別人的影片檔）。

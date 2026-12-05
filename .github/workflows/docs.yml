@@ -49,6 +49,8 @@ jobs:
         run: node tool/test_logic_check.js
       - name: 自動實驗的測試
         run: node tool/test_experiments.js
+      - name: 起號成長排行的測試
+        run: node tool/test_growth_rank.js
       - name: bot 選單測試
         run: node tool/test_bot_views.mjs
       - name: 一鍵同意測試

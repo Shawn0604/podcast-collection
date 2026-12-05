@@ -305,7 +305,12 @@ function kpi(items, rows, today, healths) {
     capacity: { running: ab.filter(e => e.status === 'running').length, max: 2 }, queued: items.filter(e => e.status === 'queued').length, target: TARGET };
 }
 
-// ④→① B 贏了：B 變成新的 A（冠軍），成長迭代接著提一個在 B 上再細修的版本（B1）來挑戰（source refine、parent）。
+// 待測試收哪些來源（使用者 2026-12-05 同意）：imitate＝每週模仿檢討從成長最快的同類學來的；user＝使用者在對話裡同意要測的；
+// verify＝上線後驗收沒過、要不要改回原本（程式自己排）。其他來源不再測（run 會把還沒開始的拿掉）
+const AB_SOURCES = new Set(['imitate', 'user', 'verify']);
+
+// ④→① B 贏了：B 變成新的 A（冠軍）。2026-12-05 起不再排細修版（A/B 只測模仿來的改動，見 AB_SOURCES），這份清單只給後台看哪些做法是現在的冠軍
+// 以前：成長迭代接著提一個在 B 上再細修的版本（B1）來挑戰（source refine、parent）。
 // 細修版贏了就換它當冠軍、再往下細修；同一個冠軍試了兩個細修版都沒贏、或已經細修 3 代，這條線先停（到了我們量得出來的極限：一天一組只抓得到 1.5–2 倍的差）
 // 驗收沒過的不細修（正在排改回原本）
 function refineList(items) {
@@ -330,6 +335,14 @@ function run(opts) {
   const events = [];
   const P = require('./plan_action');
   for (const e of db.items) if (e.status === 'queued' && !e.queued) e.queued = today;
+  // 待測試只收模仿來的改動（使用者 2026-12-05：「該起號成長最好、類型跟我相似的來做模仿」「直接進行模仿後對影片有顯著的提升」）：
+  // AB_SOURCES 以外的（每天成長迭代提的 daily、細修 refine、每週重算 weekly）還沒開始就拿掉、寫原因；已經在跑的照常比完
+  for (const e of db.items) {
+    if (e.status !== 'queued' || e.kind === 'observe' || AB_SOURCES.has(e.source)) continue;
+    e.status = 'dropped';
+    e.result = { decided: today, winner: 'none', text: '「' + e.title + '」還沒開始就拿掉：2026-12-05 起待測試只放從成長最快的同類模仿來的改動' };
+    events.push('🗑 拿掉待測試「' + e.title + '」：不是模仿來的改動（2026-12-05 起 A/B 只測模仿來的、使用者同意的、驗收要改回原本的）');
+  }
   // ⑤ 上線後驗收：B 上線 14 天（再等 3 天讓追蹤數字穩）看北極星前後 14 天；掉超過兩成 → 排「要不要改回原本」的 A/B 在待測試最前面
   for (const e of db.items) {
     const R = e.result;
@@ -396,7 +409,7 @@ function run(opts) {
     if (e.kind !== 'observe') logicLog(today + ' 自動實驗 ' + e.id + text, dry);
     const outcome = winner === 'B' ? 'worked' : winner === 'A' ? 'worse' : 'no_effect';
     if (e.plan && !dry) { try { planUpdate(e, it => { if (it.status !== 'measuring') it.status = 'measuring'; }); P.act(e.plan, 'close', Date.parse(today + 'T12:00:00Z'), { outcome, result: (e.kind === 'observe' ? '（自動結案、前後比只當參考）' : '（自動實驗）') + evidence }); } catch (err) { /* 成長清單那一項不在了：只記在實驗裡 */ } }
-    events.push((winner === 'B' ? '✅ ' : winner === 'A' ? '↩️ ' : '➖ ') + text + (winner === 'B' && e.kind !== 'observe' && e.source !== 'verify' && !e.flip ? '。下一步：B 變成新的 A，成長迭代會在 B 上提一個細修版來挑戰' : ''));
+    events.push((winner === 'B' ? '✅ ' : winner === 'A' ? '↩️ ' : '➖ ') + text + (winner === 'B' && e.kind !== 'observe' && e.source !== 'verify' && !e.flip ? '。下一步：B 變成新的 A' : ''));
   }
   // 下一個自動開始：pair 實驗同一種輪法一次一個（1＝每天換、2＝每兩天換，兩個同時跑會互相抵掉）；
   // 自己那一種被占了、另一種空著就用另一種（兩個 pattern 一起跑不會混在一起）。改同一個地方（同一個 verify.field 或 set.key）的不同時跑
@@ -405,7 +418,8 @@ function run(opts) {
   const busy = new Set(pairs.map(e => e.pattern || 1)), touched = new Set(pairs.map(touch));
   // 待測試的先後：驗收沒過的「要不要改回原本」→ B 贏了接著細修的 → 每週一同類提的 → 每天成長迭代提的（同一種照放進來的順序）
   // user＝使用者在對話裡同意要測的（2026-12-05 E4 起），排在驗收之後、其他之前
-  const PRI = { verify: 0, user: 0.5, refine: 1, weekly: 2 }, pri = e => PRI[e.source] ?? 3;
+  // 2026-12-05 起只剩三種：驗收沒過的「要不要改回原本」→ 使用者同意的 → 每週模仿檢討排的（imitate）
+  const PRI = { verify: 0, user: 0.5, imitate: 1 }, pri = e => PRI[e.source] ?? 3;
   const order = db.items.filter(e => e.status === 'queued').map((e, i) => [e, i]).sort((a, b) => pri(a[0]) - pri(b[0]) || a[1] - b[1]).map(x => x[0]);
   for (const e of order) {
     if (e.design !== 'pair' || touched.has(touch(e))) continue;

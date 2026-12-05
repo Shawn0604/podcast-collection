@@ -137,6 +137,8 @@ function main() {
       best: (c.shorts || []).slice().sort((a, b) => (b.ratio || 0) - (a.ratio || 0))[0] || null })).map(c => (c.best = c.best && { title: c.best.title, views: c.best.views, ratio: c.best.ratio, url: c.best.url }, c)) : [],
     ours: shorts ? (shorts.ours || []) : [],
     imitation: imitation(),
+    // 起號成長排行（2026-12-05）：research/growth-watch.json 每個帳號每天增加幾位追蹤，每週模仿檢討從前 3 名挑學習對象
+    growthRank: require('./growth_rank').rank(readJson('research/growth-watch.json')),
     lab: lab(),
   };
   const dir = path.join(out, 'admin', 'data');

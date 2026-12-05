@@ -569,13 +569,15 @@ async function main() {
     if (!dry) fs.writeFileSync(P.rules, JSON.stringify(cfg, null, 1) + '\n');
   }
   const md = fs.existsSync(P.logic) ? fs.readFileSync(P.logic, 'utf8').replace(/\r\n/g, '\n') : '';
-  const exps = readJSON(P.exps, { items: [] });
+  // 2026-12-05 起不排 A/B（待測試只放每週模仿檢討從成長最快的同類學來的改動，使用者同意）：只判斷規則、寫報告。
+  // 要恢復排實驗設 LOGIC_QUEUE_AB=on（tool/experiments.js 的 AB_SOURCES 也要加 weekly，不然會被拿掉）
+  const exps = process.env.LOGIC_QUEUE_AB === 'on' ? readJSON(P.exps, { items: [] }) : null;
   const { out } = run({ arch, cfg, peer, table: readJSON(P.table), md, prev: readJSON(P.out), date, snapshotAt: snap.fetched_at, fetchNote, exps });
   console.log(out.summary.join('\n'));
   if (dry) return;
   save();
   fs.writeFileSync(P.out, JSON.stringify(out, null, 1) + '\n');
-  if (out.queued.length || out.dropped.length || out.expired.length) fs.writeFileSync(P.exps, JSON.stringify(exps, null, 1) + '\n');
+  if (exps && (out.queued.length || out.dropped.length || out.expired.length)) fs.writeFileSync(P.exps, JSON.stringify(exps, null, 1) + '\n');
   if (out.expired.length && md) {
     let s = md;
     for (const d of out.expired) s = dropLogicLine(s, d.id);
