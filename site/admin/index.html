@@ -1667,6 +1667,14 @@ async function renderHome(force) {
   main.innerHTML = '<h1>首頁</h1><p class="sub">今天每個平台發了什麼、幾點發</p><div class="card"><div class="sk"></div><div class="sk"></div></div>';
   try { await loadToday(); } catch (e) { return fail(e); }
   draw();
+  // 流量警示放進待辦：資料在 bot.json（和〈選題〉同一份），背景抓完再畫一次
+  if (!TOPICS) fetch('/admin/data/bot.json', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : {}).then(bot => { TOPICS = bot.topics || {}; draw(); }).catch(() => {});
+}
+// 最近一天 2 支影片＋精華都沒起來（tool/traffic_alert.js 的判斷）→ 待辦一條，點了看〈選題〉
+function homeAlertTip(today) {
+  const al = ((TOPICS || {}).alerts || [])[0];
+  if (!al || !al.low || al.day < dayShift(today, -2)) return [];
+  return [{ lvl: 'bad', text: '<b>流量警示</b>：' + md(al.day) + ' ' + al.mains + ' 支影片＋' + al.clips + ' 支精華都沒起來（合計 ' + nfmt(al.total) + ' 次觀看）' + (al.why ? '・' + esc(al.why) : '') + '　<a data-go="topics">看選題</a>' }];
 }
 function paintHome() {
   const o = OV, today = o.today, now = Date.now(), wd = new Date(today + 'T12:00:00+08:00').getDay();
@@ -1690,6 +1698,7 @@ function paintHome() {
   const todo = items.map((x, i) => ({ x, s: st[i] })).filter(y => y.s === 'fail' || y.s === 'partial')
     .map(y => ({ lvl: y.s === 'fail' ? 'bad' : 'warn', text: '<b>' + y.x.label + '</b>：' + STATES[y.s].t + (y.x.why ? '・' + esc(y.x.why) : '') + '　<a data-go="today">看細節</a>' }))
     .concat(todayTips(o, JOBS, today, issueOk, wd))
+    .concat(homeAlertTip(today))
     .concat(vids.filter(v => v.miss.length && v.date >= dayShift(today, -6)).map(v => ({ lvl: 'warn', text: md(v.date) + ' ' + esc(kindName(v)) + '「' + esc(v.title.slice(0, 22)) + '」少發 ' + v.miss.map(pfName).join('、') })));
   const todoCard = '<div class="card hm-2"><h2>待辦事項' + (todo.length ? '　<span class="tag ' + (todo.some(t => t.lvl === 'bad') ? 'unsubscribed' : 'pending') + '">' + todo.length + '</span>' : '') + '</h2>'
     + (todo.length ? '<ul class="tips">' + todo.map(a => '<li class="' + a.lvl + '">' + a.text + '</li>').join('') + '</ul>' : '<p class="empty" style="margin:0">目前沒有要處理的事</p>') + '</div>';
