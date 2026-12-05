@@ -3,7 +3,7 @@
 #   輸出：輸出資料夾/voice.wav、timing.json（每場 t0/t1、每句 s/e，秒）
 #   語音：預設 Gemini（GEMINI_API_KEY；沿用 tool/short_video.py 的模型、額度用完整支換模型、旁白快取）；
 #         TTS_ENGINE=edge＝內部試聽用的聲音（不可公開發布）
-import json, os, sys
+import json, os, re, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -12,6 +12,9 @@ import short_video as sv  # noqa: E402
 LEAD_IN = 0.5    # 片頭封面先停一下再開口
 LEAD = {'cover': LEAD_IN, 'direct': 0.15}  # 開頭版本（tool/explainer/hooks.json）：direct 沒有封面，幾乎馬上開口
 BEAT_GAP = 0.35  # 場與場之間的停頓
+# 音量（2026-12-05）：成品原本約 -17 LUFS，比別人的短影音小聲；使用者聽試聽檔嫌「聲音很低」、選了最大聲的那個（-13.7）。
+#   主影片和短版都經過 assemble()，接好的旁白一律調到 -14 LUFS（短影音平台常見的音量）、峰值不超過 -1.5 dBTP，線性增益、不壓縮
+TARGET_LUFS = -14.0
 TAIL = 1.2       # 片尾多留
 # v6 一支約 60–80 秒、資訊密度高：語速用自然的解說節奏（v4／v5 的「稍慢」會拉到 90 秒以上）
 V6_STYLE = '用台灣口音的國語，像節目主持人在解說一則新聞：語氣清楚、自然、有重點，語速正常不拖長，句子之間短暫停頓，說：'
@@ -86,7 +89,25 @@ def assemble(scenes, wav_list, out, lead_in, tail, stem):
         parts.append(f"file '{pad.as_posix()}'")
     (out / f'{stem}_audio.txt').write_text('\n'.join(parts), encoding='utf-8')
     sv.run([sv.FFMPEG, '-y', '-f', 'concat', '-safe', '0', '-i', str(out / f'{stem}_audio.txt'), '-c', 'copy', str(out / f'{stem}.wav')])
+    loudnorm(out / f'{stem}.wav')
     return dict(total=total, beats=beats)
+
+
+def loudnorm(wav):
+    """兩段式 loudnorm：先量，再用線性增益調到 TARGET_LUFS（長度不變，時間軸照舊）。量不到就維持原音量，不讓影片失敗"""
+    af = f'loudnorm=I={TARGET_LUFS}:TP=-1.5:LRA=11'
+    r = sv.run([sv.FFMPEG, '-hide_banner', '-nostats', '-i', str(wav), '-af', af + ':print_format=json', '-f', 'null', '-'])
+    m = re.search(r'\{[^{}]*"input_i"[^{}]*\}', r.stderr)
+    if not m:
+        print('音量：量不到，維持原音量')
+        return
+    j = json.loads(m.group(0))
+    if float(j['input_i']) < -60:  # 幾乎沒聲音（不該發生），不放大雜訊
+        return
+    tmp = wav.with_name(wav.stem + '_ln.wav')
+    sv.run([sv.FFMPEG, '-y', '-i', str(wav), '-af', af + f":measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}"
+            f":measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true", '-ar', '48000', '-ac', '1', '-c:a', 'pcm_s16le', str(tmp)])
+    tmp.replace(wav)
 
 
 if __name__ == '__main__':

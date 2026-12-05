@@ -151,7 +151,7 @@ assert.ok(CS.check(path.join(tmpI, '2026-12-02', 'b'), { noRepeat: true }).error
 it = rules.dayItems('2026-12-03', at('21:30'), ctx({ 'threads-video-b': P('posted'), 'facebook-video-b': P('posted'), 'instagram-reels-b': P('posted'), 'youtube-shorts-b': P('posted') })).find(x => x.key === 'shortB');
 assert.ok(it && rules.judge(it, at('21:30')) === 'ok' && it.targets.length === 4, '傍晚那支四個平台都貼了就是 ok');
 assert.strictEqual(rules.judge(rules.dayItems('2026-12-02', at('21:30'), ctx({})).find(x => x.key === 'shortB'), at('21:30')), 'none', '12/3 之前沒有傍晚那支');
-assert.deepStrictEqual([lastIs('覺得有用，按個追蹤，明天見。'), lastIs('想每天免費收到，連結在下方，明天見。'), lastIs('想每天收到，加 LINE 好友，明天見。'), lastIs('明天見。')], [0, 0, 0, 1], '結尾句：新的（按追蹤）、舊的通過，其他擋');
+assert.deepStrictEqual([lastIs('我是小五，覺得有用，按個追蹤，明天見。'), lastIs('覺得有用，按個追蹤，明天見。'), lastIs('想每天免費收到，連結在下方，明天見。'), lastIs('想每天收到，加 LINE 好友，明天見。'), lastIs('明天見。')], [0, 0, 0, 0, 1], '結尾句：新的（小五＋按追蹤）、舊的通過，其他擋');
 // 吸引力提醒（2026-12-04）：第一句沒有大數字、中間某場用連接詞開頭 → 只提醒，不擋
 const hint = (scenes) => { put('2026-12-02', Object.assign({}, short, { scenes })); return CS.check(path.join(tmpI, '2026-12-02'), { noRepeat: true }).warns.filter(w => /大數字|沒頭沒尾/.test(w)); };
 const base = short.scenes;
