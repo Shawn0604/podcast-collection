@@ -1,0 +1,35 @@
+{
+ "date": "2026-12-05",
+ "subject": "📬 Dec 5 | US hiring went into reverse in November",
+ "headline": "US employers cut 6,000 jobs in November, while Europe's central banks still lean toward hikes",
+ "takeaways": [
+  "US employers cut 6,000 jobs in November. The dollar slipped, giving the euro and pound a small lift.",
+  "Germany's Nagel says ECB rates may need to rise further. Euro loans could stay pricier for longer.",
+  "UK firms now expect 3.5% inflation a year out. That could push the Bank of England to hike on Dec 17."
+ ],
+ "takeaway_events": [
+  "US November jobs report",
+  "ECB Nagel more hikes",
+  "UK firms inflation expectations"
+ ],
+ "items": 6,
+ "dropped": [
+  {
+   "title": "STOXX 600 rose 2% this week, beating the S&P 500",
+   "why": "Mostly a market move; no clear news driver beyond defence and industrials"
+  },
+  {
+   "title": "a16z podcast on mass-producing missiles (Covenant)",
+   "why": "Interesting, but not tied to a story in today's edition"
+  },
+  {
+   "title": "Dutch gas prices fell on a milder weather forecast",
+   "why": "Short-term weather swing"
+  },
+  {
+   "title": "Swiss Re fell 5.6% on a weak 2027 outlook",
+   "why": "Single-company move with limited reach"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used DATA_OFFLINE markets_table.js --en. Nvidia SEC filing, OpenAI/TNW and Fed calendar reused from today's Asia edition (verified there). Europe chip and sector moves on Friday from Reuters via AOL."
+}
