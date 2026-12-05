@@ -9,7 +9,7 @@
 | 狀態 | 啟用 | 平常停用 | 2026-11-06 起暫停 |
 | 指令 | [prompt.txt](prompt.txt)＋[sources.md](sources.md) | [test-prompt.txt](test-prompt.txt)（覆寫 prompt.txt 的部分規則） | [weekly-prompt.txt](weekly-prompt.txt) |
 | ID | `trig_01SWDjN5zW9Jxp8MiEWVJ7sr` | `trig_01KXuvUKsoAtjTr32Z9Cx1Sj` | `trig_01XcUUwtbjTuTw71mihKzngt` |
-| 時間 | 每天三次：台北 08:00（中文版＋英文亞洲版＋短影音）、14:00（英文歐洲版＋傍晚短影音；2026-12-05 起，原本 15:00，使用者 2026-12-05 同意「收盤影片早點發」，學豪享生活新聞一出來就發）、18:00（英文美洲版）；cron `CRON_TZ=Asia/Taipei 0 8,14,18 * * *`（2026-12-05 起用台北時區，英國、美國、雪梨換夏令時間都不用改：倫敦 8 點最早是台北 15:00、紐約 7 點最早是台北 19:00） | 手動執行 | 每週日台北 07:00（cron `0 23 * * 6` UTC） |
+| 時間 | 每天三次：台北 08:00（中文版＋英文亞洲版＋短影音）、14:00（英文歐洲版＋傍晚短影音；2026-12-05 起，原本 15:00，使用者 2026-12-05 同意「收盤影片早點發」，學豪享生活新聞一出來就發）、18:00（英文美洲版）；cron 應為 `CRON_TZ=Asia/Taipei 0 8,14,18 * * *`（＝UTC `0 0,6,10 * * *`；排程只有使用者能在 claude.ai/code/routines 改，agent 改不了。改好前仍是雪梨時區的 11、18、21 點＝台北 08、15、18 點，prompt 用時段判斷，兩種都能跑。用台北時區或 UTC，英國、美國、雪梨換夏令時間都不用改：倫敦 8 點最早是台北 15:00、紐約 7 點最早是台北 19:00） | 手動執行 | 每週日台北 07:00（cron `0 23 * * 6` UTC） |
 | 分支 | `main` | `v7-test` | `main` |
 | 產出 | `issues/DATE/` | `test/DATE-v7/`＋`RUN-NOTES.md` | `weekly/DATE/` |
 | 寄信 | 不寄（只有失敗時寄通知給 Shawn）；推上 main 時 GitHub Action（mail.yml）依訂閱者組信寄出 | 不寄 | Apps Script（已停） |
