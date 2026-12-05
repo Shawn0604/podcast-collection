@@ -404,7 +404,8 @@ function run(opts) {
   const pairs = db.items.filter(e => e.status === 'running' && e.design === 'pair');
   const busy = new Set(pairs.map(e => e.pattern || 1)), touched = new Set(pairs.map(touch));
   // 待測試的先後：驗收沒過的「要不要改回原本」→ B 贏了接著細修的 → 每週一同類提的 → 每天成長迭代提的（同一種照放進來的順序）
-  const PRI = { verify: 0, refine: 1, weekly: 2 }, pri = e => PRI[e.source] ?? 3;
+  // user＝使用者在對話裡同意要測的（2026-12-05 E4 起），排在驗收之後、其他之前
+  const PRI = { verify: 0, user: 0.5, refine: 1, weekly: 2 }, pri = e => PRI[e.source] ?? 3;
   const order = db.items.filter(e => e.status === 'queued').map((e, i) => [e, i]).sort((a, b) => pri(a[0]) - pri(b[0]) || a[1] - b[1]).map(x => x[0]);
   for (const e of order) {
     if (e.design !== 'pair' || touched.has(touch(e))) continue;

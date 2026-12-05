@@ -28,7 +28,8 @@ const SHORT_EN_ON = false;  // 英文短影音完全停掉（使用者 2026-12-0
 // 2026-12-03 起一天 2+6，分成「一大早」和「晚上」兩段發（使用者：觀眾多是長輩，「可以分為一大早跟晚上發」；
 // 同一天再改：「一大早應該要是臺灣時間 3 點開始，晚上的話就是臺灣時間下午 3 點開始」）：
 //   一大早：03 點、04 點發昨天傍晚那支剩下的精華 5、6 → 08 點多今天早上那支完整版（routine 寫好就發，沒辦法提前）→ 09 點起精華 1
-//   下午 3 點起：15 點精華 2 → 16 點精華 3 → 17 點起傍晚那支完整版（稿子推上來就發）→ 至少隔 45 分鐘後精華 4（傍晚那支）
+//   下午 3 點起：傍晚那支完整版一做好就發（2026-12-05 起 15 點開始等、原本 17 點；使用者 2026-12-05 同意「收盤影片早點發」，學豪享生活新聞一出來就發；交易日是今日台股收盤）
+//     精華 2、3 排 15、16 點，那一小時已經發了完整版就順延到下一小時 → 至少隔 45 分鐘後精華 4（傍晚那支）
 // 每一支有自己的時段（from–to），網址上有那支的短版（日期[-b]-clips.json 裡有這一段）才觸發；還沒有就下一小時再看，過了時段就放棄。
 // 一小時只觸發一支（同一個粉專不連發）。prev＝昨天那支（日期用昨天）。根據見 docs/shorts-v6.md〈一天兩支〉
 const SHORTS_URL = 'https://fiveminute-shorts.pages.dev';
@@ -36,9 +37,9 @@ const CLIP_PLAN = [
   { n: 5, from: 3, to: 5, prev: true }, { n: 6, from: 4, to: 6, prev: true }, { n: 1, from: 9, to: 12 },
   { n: 2, from: 15, to: 16 }, { n: 3, from: 16, to: 18 }, { n: 4, from: 18, to: 21, afterB: true },  // afterB：傍晚那支完整版發出 45 分鐘後才發
 ];
-// 傍晚那支中文（issues/日期/b，2026-12-03）：台北 17 點起發完整版（routine 15:00 那次寫，17:30 前推上）。網站上有落地頁 /v/日期/b/＝稿子推上來了才觸發，
+// 傍晚那支中文（issues/日期/b，2026-12-03）：台北 15 點起發完整版（2026-12-05 起 routine 14:00 那次寫，交易日約 15:30 前推上；原本 17 點起、15:00 那次寫）。網站上有落地頁 /v/日期/b/＝稿子推上來了才觸發，
 // 還沒有就下一小時再看，到 20 點為止（short.yml 發文時會自己產生影片，推上來時影片沒做成也補得回來）
-const SHORT_B_AT = { from: 17, to: 20 }, SHORT_B_KEY = 'wave_shortb_';
+const SHORT_B_AT = { from: 15, to: 20 }, SHORT_B_KEY = 'wave_shortb_';
 const SHORT_EN_KEY = 'wave_shorten_'; // 指令碼屬性：今天（台北日期）觸發英文短影音的時間；waveTick 只留今天的
 const cleanTz = tz => /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(String(tz || '')) ? String(tz) : '';
 function waveOf(tz) {
@@ -1519,7 +1520,8 @@ function waveTick() {
     if (res.getResponseCode() === 200) P.setProperty(ks, new Date().toISOString());
     else console.error('觸發英文短影音失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
   }
-  // 傍晚那支中文：台北 18–20 點，稿子推上來了（網站有 /v/日期/b/）才觸發
+  // 傍晚那支中文：台北 15–20 點，稿子推上來了（網站有 /v/日期/b/）才觸發；這一小時發了它，精華就等下一小時（同一個粉專不連發）
+  let bNow = false;
   const ht = Number(Utilities.formatDate(new Date(), 'Asia/Taipei', 'H'));
   const kb = SHORT_B_KEY + d;
   if (ht >= SHORT_B_AT.from && ht <= SHORT_B_AT.to && !P.getProperty(kb)) {
@@ -1527,13 +1529,13 @@ function waveTick() {
     if (page.getResponseCode() !== 200) console.log('傍晚那支的稿子還沒推上來（/v/' + d + '/b/ ' + page.getResponseCode() + '），下一小時再看');
     else {
       const res = UrlFetchApp.fetch(PUBLIC_URL + '/mail/wave', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, wave: 'short-b', date: d }), muteHttpExceptions: true });
-      if (res.getResponseCode() === 200) P.setProperty(kb, new Date().toISOString());
+      if (res.getResponseCode() === 200) { P.setProperty(kb, new Date().toISOString()); bNow = true; }
       else console.error('觸發傍晚那支失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
     }
   }
   // 中文短版：照 CLIP_PLAN 的順序，時段內、網址上已經有那一段的就觸發，一小時只觸發一支（已貼過的平台 short_post.js 會跳過）
   const yday = Utilities.formatDate(new Date(Date.now() - 864e5), TZ, 'yyyy-MM-dd');
-  for (const c of CLIP_PLAN) {
+  for (const c of (bNow ? [] : CLIP_PLAN)) {
     const kc = 'wave_clip' + c.n + '_' + d;  // 記在今天：今天哪一個時段發過了（prev 那兩支是昨天的影片）
     if (P.getProperty(kc) || ht < c.from) continue;
     if (ht > c.to) { P.setProperty(kc, 'missed'); continue; }

@@ -20,7 +20,7 @@
 - 網站（`tool/build_site.js`、`tool/en_edition.js`）：`/en/issues/DATE/` 放預設版（美洲 → en → 歐洲 → 亞洲），並依瀏覽者的時區轉到他那一區（抓不到時區就留在美洲版）；頁面上有 Asia · Europe · Americas 切換（帶 `?r=1` 不再自動轉）。英文 PDF、分享圖用預設版。
 - Telegram 英文頻道貼美洲版，在美洲時段那次寄信時貼（Apps Script 的 waveTick 美洲那一波沒有讀者也照樣觸發）。
 - 歡迎信（Apps Script `issueJson`）：英文讀者附他那一區最近一期，沒有就舊的 en/，再沒有就美洲版。
-- 寫稿規則：`routine/prompt.txt` 第 6.5 節。同一個 routine 每天跑三次（台北 08:00、15:00、18:00，見 [routine/README.md](../routine/README.md)），開頭依台北時間決定這次寫哪一版。
+- 寫稿規則：`routine/prompt.txt` 第 6.5 節。同一個 routine 每天跑三次（台北 08:00、14:00、18:00，見 [routine/README.md](../routine/README.md)），開頭依台北時間決定這次寫哪一版。
 
 ## 舊的單一英文版（還沒有地區版的日子）
 

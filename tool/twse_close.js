@@ -1,6 +1,7 @@
 // 今日台股收盤（2026-12-05，使用者同意「題目集中在台股、新聞一出來就發」，學豪享生活的每日收盤 Reel）：
 // 傍晚那支中文短影音（routine/prompt.txt 6.6b）在交易日講今天台股收盤，數字全部從臺灣證券交易所官方資料來。
-// 用法：node tool/twse_close.js 2026-12-04 [--out issues/2026-12-04/b/twse.json]
+// 用法：node tool/twse_close.js 2026-12-04 [--wait 25] [--out issues/2026-12-04/b/twse.json]
+//   --wait 分鐘：平日資料還沒齊（證交所約 14:30 更新完）就每 3 分鐘再抓，最多等這麼久（routine 14:00 那次用，2026-12-05 起）
 //   印出今天的重點數字，和可以直接貼進 short.json evidence 的條目（source、date、url、fact）。
 //   沒開盤（週末、國定假日、颱風假）或還沒收盤資料：印「今天沒有收盤資料」，exit 2。抓不到（網路）：exit 1。
 // 資料（都是證交所網站的 JSON，收盤後約 14:30 齊）：
@@ -114,9 +115,17 @@ function report(s) {
 async function main() {
   const args = process.argv.slice(2), date = args.find(a => /^\d{4}-\d{2}-\d{2}$/.test(a)), oi = args.indexOf('--out');
   if (!date) { console.error('用法：node tool/twse_close.js YYYY-MM-DD [--out 檔案]'); process.exit(1); }
+  const wi = args.indexOf('--wait'), waitMin = wi >= 0 ? Number(args[wi + 1]) || 0 : 0;
   let raw;
   try { raw = await fetchAll(date); } catch (e) { console.error('抓不到證交所資料：' + e.message); process.exit(1); }
-  const s = summarize(raw, date);
+  let s = summarize(raw, date);
+  // 齊了＝有收盤、有漲跌家數、有個股；週末不等
+  const full = x => x && x.breadth && x.stocks.length > 0, weekday = ![0, 6].includes(new Date(date + 'T12:00:00Z').getUTCDay()), t0 = Date.now();
+  while (!full(s) && weekday && Date.now() - t0 < waitMin * 60e3) {
+    console.log(date + ' 證交所資料還沒齊（' + (s ? '有收盤、缺漲跌家數或個股' : '還沒有收盤') + '），3 分鐘後再抓');
+    await new Promise(r => setTimeout(r, 180e3));
+    try { raw = await fetchAll(date); s = summarize(raw, date) || s; } catch (e) { console.error('這次沒抓到：' + e.message); }
+  }
   if (!s) { console.log(date + ' 今天沒有收盤資料（沒開盤，或證交所還沒更新）'); process.exit(2); }
   console.log(report(s));
   console.log('\nevidence（可以直接貼進 short.json）：\n' + JSON.stringify(s.evidence, null, 1));

@@ -176,6 +176,8 @@ function hintsV6(j) {
 function checkV6(j, errors) {
   const sc = Array.isArray(j.scenes) ? j.scenes : [];
   if (j.lang === 'en') errors.push('v6 is Chinese only for now');
+  // 自動實驗 E4（共鳴句）：resonance 要是旁白裡的原句，實驗才算得準
+  if (j.resonance != null && !sc.some(s => (s.lines || []).some(l => String(l).includes(String(j.resonance).trim())))) errors.push('resonance 要是旁白裡的原句（照抄那一句）');
   if (j.head_dir != null && !['up', 'down'].includes(j.head_dir)) errors.push('head_dir 只能是 up（漲，紅）或 down（跌，綠）');
   if (!j.head || wid(j.head) + wid(j.head_hl) > 22) errors.push('v6 要寫 head（刊頭：事件）和 head_hl（台灣角度的問題），合計 22 字寬內');
   if (!Array.isArray(j.cover) || j.cover.length !== 2 || j.cover.some(x => !x || wid(x) > 7)) errors.push('cover 要 2 行（片頭大字），每行 7 字內');
@@ -402,7 +404,7 @@ function postText(j, en, known) {
 const big = v => v.endsWith('%') || Number(v) >= 100;
 const headNums = s => [...new Set(numbersIn([s.title, ((s.scenes || [])[0] || {}).title].join(' ')).filter(big))];
 const bodyNums = s => new Set(numbersIn(JSON.stringify((s.scenes || []).filter(x => x.type !== 'cta').map(x => Object.assign({}, x, { source: '', kicker: '' }))) + ' ' + s.title).filter(big));
-// 傍晚那支（b，2026-12-03）：15:00 那次寫，比今天早上的中文版；英文版（18:00 那次寫）比今天早上和傍晚兩支中文
+// 傍晚那支（b，2026-12-03）：14:00 那次寫（2026-12-05 起，原本 15:00），比今天早上的中文版；英文版（18:00 那次寫）比今天早上和傍晚兩支中文
 function repeats(j, issues, folder, en, isB) {
   const out = [], mine = headNums(j), mineAll = [...bodyNums(j)];
   const read = p => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return null; } };

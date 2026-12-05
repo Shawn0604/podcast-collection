@@ -1861,7 +1861,7 @@ async function renderIterate(useCached) {
           x.kind !== 'observe' && x.if_b ? 'B 勝出就自動：' + esc(x.if_b) : ''].filter(Boolean).join('・') + '</p>'
       + (x.kind !== 'observe' ? hLine(x.health) : '')
       + (x.kind !== 'observe' && x.min_n ? '<div class="meter warm"><i style="width:' + Math.min(100, (e.n || 0) / x.min_n * 100) + '%"></i></div>' : '') + '</div>'; };
-  const SRC = { weekly: '每週一提的', verify: '驗收沒過排的', daily: '成長迭代提的' };
+  const SRC = { weekly: '每週一提的', verify: '驗收沒過排的', daily: '成長迭代提的', user: '你同意要測的' };
   const src = x => '<span class="tag' + (x.source === 'verify' || x.retest_of ? ' pending' : x.source === 'refine' ? ' active' : '') + '">'
     + (x.source === 'refine' ? '細修 ' + esc(x.parent || '') + ' 的贏家' : x.retest_of ? '重新驗證 ' + esc(x.retest_of) : SRC[x.source] || SRC.daily) + '</span>';
   const dailyCard = '<div class="card"><div class="rs-ah"><h2>②③ 待測試、測試：每晚自動決定</h2><span class="rs-nx">每晚 <b>' + tw(T, '23:30') + '</b>，週一也跑</span></div>'

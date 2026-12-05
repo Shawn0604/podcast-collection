@@ -11,7 +11,7 @@
 # 英文版（issues/日期/en/short.json，2026-11-23 起）：旁白用 Kokoro（開源，不花 Gemini 額度），影片是 日期-en.mp4。
 #   推上來時只產生影片、放上網址（早上就知道做不做得出來）；發文由 Apps Script waveTick 在紐約早上 8 點觸發
 #   （functions/mail/wave.js → 這裡，action=post、scheduled=yes），重新產生一次再發到同一組 Threads、Facebook、Instagram 和 Telegram 英文頻道。
-# 傍晚那支中文（issues/日期/b/short.json，"slot": "b"，2026-12-03 起，使用者：一天 2+6）：routine 15:00 那次寫。和英文版一樣，推上來時只產生影片
+# 傍晚那支中文（issues/日期/b/short.json，"slot": "b"，2026-12-03 起，使用者：一天 2+6）：routine 14:00 那次寫（2026-12-05 起，原本 15:00）。和英文版一樣，推上來時只產生影片
 #   （日期-b.mp4、精華 日期-b-c1..3.mp4，旁白從 Gemini 3.8 輕量版開始，不搶早上那支的 3.8 額度）；發文由 Apps Script waveTick 台北 17 點起（稿子推上來後）觸發
 #   （wave=short-b → action=post、issue=issues/日期/b、scheduled=yes），發到 Threads、Facebook、Instagram、YouTube（不發 Telegram）。
 #   定時發文時沿用推上來時做好的影片（網址上的 日期-b.sha 稿子指紋和 short.json 一樣就不重做，2026-12-04 起）。
