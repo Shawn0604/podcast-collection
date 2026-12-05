@@ -78,8 +78,7 @@ jobs:
         run: |
           out=$(node tool/traffic_alert.js reach /tmp/reach-rows.json)
           echo "$out"
-          note=$(printf '%s
-' "$out" | sed -n 's/^NOTE //p')
+          note=$(echo "$out" | sed -n 's/^NOTE //p')
           if [ -n "$note" ]; then ACTION=forward FILES="$note" node tool/health_notify.js; fi
       # 自動實驗（2026-12-05，docs/experiments.md）：學習紀錄更新後重算每個實驗，夠了就自動決定、自動套用，下一個自動開始，
       # 排好明天兩支各用哪一組。有開始或決定就直接私訊（GITHUB_TOKEN 推的不會觸發 health.yml）。和學習紀錄一樣只在 23:30 那次與手動跑

@@ -41,6 +41,9 @@ jobs:
         run: |
           for f in tool/*.js lib/*.mjs functions/*.js functions/*/*.js functions/*/*/*.js; do if [ -f "$f" ]; then node --check "$f"; fi; done
           cp apps-script/Code.gs /tmp/code.js && node --check /tmp/code.js
+          # 工作流程檔本身的格式（2026-12-06：reach.yml 一行斷掉，整個檔案不能跑，排程也跟著停）
+          python3 -c 'import yaml' 2>/dev/null || pip install -q pyyaml
+          python3 -c 'import yaml,glob,sys; [yaml.safe_load(open(f, encoding="utf-8")) for f in sorted(glob.glob(".github/workflows/*.yml"))]; print("工作流程格式沒問題")'
       - name: Apps Script 流程測試（假的試算表）
         run: node tool/test_code_gs.js
       - name: 值班助理情境測試（假的 GitHub、Telegram、Claude）
