@@ -1914,8 +1914,23 @@ async function renderIterate(useCached) {
   const PST = { queued: ['pending', '待測試'], running: ['active', '正在測'], decided: ['win', '測完'], dropped: ['lose', '拿掉了'] };
   const props = lv ? lv.proposed : null;
   // design data＝沒有跑 A/B、用現有數據直接上線（E5 精華加量，使用者決定）；verify_metric daily_follows＝驗收看每天帶來的追蹤
+  // 用現有數據決定的（tool/experiments.js trackData）：每晚重算的依據、上線後到今天、新加那一段的成績（不是寫死的）
+  const trk = x => { const t = x.track; if (!t) return '';
+    const b = t.basis || {}, c = b.clip || {}, m = b.main || {}, n1 = v => v == null ? '—' : v;
+    const L = [];
+    if (c.n && m.n) L.push('<b>依據重算</b>（' + mdd(b.from) + '–' + mdd(b.to) + '）：精華 ' + c.n + ' 支每支 ' + n1(c.mean) + ' 個追蹤、主影片 ' + m.n + ' 支每支 ' + n1(m.mean) + ' 個'
+      + (b.p != null ? '；精華比較好的機率 <b class="' + (b.p >= 95 ? 'ok' : 'bad') + '">' + b.p + '%</b>（上線標準 95%）' : '')
+      + (b.without_top ? '。最多的一支 ' + c.top + ' 個，佔精華追蹤的 ' + b.without_top.share + '%，拿掉它精華每支 ' + b.without_top.mean + ' 個' : '')
+      + (c.stable < c.n ? '；精華有 ' + (c.n - c.stable) + ' 支還不到 72 小時，追蹤還會再變' : ''));
+    const bf = t.before || {}, af = t.after || {};
+    L.push('<b>上線後到今天</b>：' + (af.days ? '每天帶來 ' + af.per_day + ' 個追蹤（' + af.days + ' 天、' + af.n + ' 支），上線前 ' + n1(bf.per_day) + ' 個（' + (bf.days || 0) + ' 天）' + (bf.per_day ? '，×' + Math.round(af.per_day / bf.per_day * 100) / 100 : '')
+      : '還沒有發片滿 72 小時的數字，' + mdd(t.first_stable) + ' 起每晚算得到'));
+    const ad = t.added || {}, ot = t.others || {};
+    L.push('<b>新加的第 4 段</b>（精華 4、8）：' + (ad.n ? '每支 ' + ad.mean + ' 個追蹤（' + ad.n + ' 支），其他精華每支 ' + n1(ot.mean) + ' 個（' + (ot.n || 0) + ' 支）' : '還沒有滿 72 小時的'));
+    return L.map(s => '<br><span class="note">' + s + '</span>').join('') + '<br><span class="note">每晚 ' + tw(T, '23:30') + ' 重算・最後 ' + mdd(t.at) + (t.waiting ? '・還有 ' + t.waiting + ' 支在等 72 小時' : '') + '</span>'; };
   const decLi = x => { const w = x.design === 'data' ? ['win', '用現有數據決定，已上線'] : WIN[x.winner] || WIN.none;
-    return '<li><span class="rs-li">' + (x.winner === 'B' ? '✅' : '➖') + '</span><span><b>' + mdd(x.decided) + '</b>　<span class="tag ' + w[0] + '">' + w[1] + '</span>' + vTag(x) + ' ' + esc(x.text || x.title)
+    const weak = x.track && x.track.basis && x.track.basis.p != null && x.track.basis.p < 95 ? ' <span class="tag lose">依據還不夠穩</span>' : '';
+    return '<li><span class="rs-li">' + (x.winner === 'B' ? '✅' : '➖') + '</span><span><b>' + mdd(x.decided) + '</b>　<span class="tag ' + w[0] + '">' + w[1] + '</span>' + weak + vTag(x) + ' ' + esc(x.text || x.title) + trk(x)
       + (x.winner === 'B' && !x.verified && x.verify_on ? '<br><span class="note">' + mdd(x.verify_on) + ' 驗收：' + (x.verify_metric === 'daily_follows' ? '每天帶來的追蹤（主影片＋精華），上線前對上線後 14 天；掉超過兩成會私訊你決定要不要改回' : '每千位看到的人帶來的追蹤，上線前後各 14 天；掉超過兩成自動排「要不要改回原本」的測試') + '</span>' : '')
       + (x.verified && x.verified.text ? '<br><span class="note">驗收：' + esc(x.verified.text) + '</span>' : '') + '</span></li>'; };
   const qList = queue.length ? '<ol class="it-q">' + queue.map(x => '<li><b>' + esc(x.title) + '</b> ' + src(x) + '<br><span class="note">A：' + esc(x.arms.A) + '　B：' + esc(x.arms.B) + '</span>' + (x.why ? '<br><span class="note">' + esc(x.why) + '</span>' : '') + '</li>').join('') + '</ol>' : '';

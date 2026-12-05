@@ -275,6 +275,35 @@ function dailyFollows(rows, from, to) {
   const fo = g.reduce((t, r) => t + r.fb.follows, 0), days = new Set(g.map(r => r.date)).size;
   return { n: g.length, days, follows: fo, per_day: days ? Math.round(fo / days * 10) / 10 : null, per_video: g.length ? Math.round(fo / g.length * 10) / 10 : null, from, to };
 }
+// ④⑤ 用現有數據決定的（design data，例如 E5 精華加量）：每晚重算，不是寫死的（使用者 2026-12-05：「很像是直接寫死的，而不是跑出結果然後還會去再進行回測」）
+// - basis：決定時的依據再算一次（上線前每支精華對每支主影片帶來的追蹤、精華比較好的機率、拿掉最多的那一支還成不成立）
+// - before／after：上線前對上線後到今天，每天帶來的追蹤（只算發片 72 小時以上、追蹤數字穩了的）
+// - added：新加的那一段（每支影片的第 CLIP_PER 段＝精華 4、8）每支帶來幾個，對上線後其他精華；精華加量有沒有用，最直接看這個
+const CLIP_PER = 4;
+function trackData(e, rows, today) {
+  const on = e.result.shipped || addDays(e.result.decided, 1);
+  const fb = rows.filter(r => r.platform === 'facebook' && r.lang === 'zh' && r.type === 'video' && r.fb && r.fb.follows != null);
+  const grp = a => { const v = a.map(r => r.fb.follows).sort((x, y) => x - y), s = v.reduce((t, x) => t + x, 0), n = v.length;
+    return { n, follows: s, mean: n ? Math.round(s / n * 10) / 10 : null, median: n ? (v[(n - 1) >> 1] + v[n >> 1]) / 2 : null, top: n ? v[n - 1] : null, stable: a.filter(r => r.age_h >= 72).length }; };
+  const inR = (r, a, b) => r.date >= a && r.date <= b;
+  const bFrom = e.basis_from || '2026-12-02', bTo = addDays(on, -1);
+  const bc = fb.filter(r => r.clip && inR(r, bFrom, bTo)), bm = fb.filter(r => !r.clip && inR(r, bFrom, bTo));
+  const basis = { from: bFrom, to: bTo, clip: grp(bc), main: grp(bm), p: null, without_top: null };
+  if (bc.length >= 3 && bm.length >= 3) {
+    const rnd = rng(hash(e.id + 'basis')), cv = bc.map(r => r.fb.follows), mv = bm.map(r => r.fb.follows);
+    const mean = v => v.reduce((t, x) => t + x, 0) / v.length, pick = v => Array.from({ length: v.length }, () => v[Math.floor(rnd() * v.length)]);
+    let win = 0; for (let i = 0; i < BOOT; i++) if (mean(pick(cv)) > mean(pick(mv))) win++;
+    basis.p = Math.round(win / BOOT * 100);
+    const rest = cv.slice().sort((x, y) => x - y).slice(0, -1);
+    basis.without_top = { mean: Math.round(mean(rest) * 10) / 10, share: basis.clip.follows ? Math.round(basis.clip.top / basis.clip.follows * 100) : 0 };
+  }
+  const st = fb.filter(r => r.age_h >= 72), end = addDays(on, 13) < today ? addDays(on, 13) : today;
+  const before = dailyFollows(st, e.verify_from || addDays(on, -14), addDays(on, -1)), after = dailyFollows(st, on, end);
+  const ac = st.filter(r => r.clip && inR(r, on, end));
+  const added = grp(ac.filter(r => r.clip === CLIP_PER || r.clip === 2 * CLIP_PER)), others = grp(ac.filter(r => r.clip !== CLIP_PER && r.clip !== 2 * CLIP_PER));
+  const waiting = fb.filter(r => r.age_h < 72 && r.date >= on).length;
+  return { at: today, basis, before, after, added, others, waiting, first_stable: addDays(on, 3) };
+}
 const nextId = items => 'E' + (Math.max(0, ...items.map(x => +((/^E(\d+)$/.exec(x.id) || [])[1] || 0))) + 1);
 const enqueueFront = (items, e) => { const i = items.findIndex(x => x.status === 'queued'); if (i < 0) items.push(e); else items.splice(i, 0, e); };
 // ⑤ 驗收沒過：排「要不要改回原本」的 A/B（A＝現在的做法、B＝改回原本；B 贏了才改回去，分不出來就留現在的）
@@ -354,6 +383,8 @@ function run(opts) {
     e.result = { decided: today, winner: 'none', text: '「' + e.title + '」還沒開始就拿掉：2026-12-05 起待測試只放從成長最快的同類模仿來的改動' };
     events.push('🗑 拿掉待測試「' + e.title + '」：不是模仿來的改動（2026-12-05 起 A/B 只測模仿來的、使用者同意的、驗收要改回原本的）');
   }
+  // 用現有數據決定的：每晚重算依據和上線後到今天的數字（驗收完也繼續算，就是持續回測）
+  for (const e of db.items) if (e.status === 'decided' && e.design === 'data' && e.result) e.result.track = trackData(e, rows, today);
   // ⑤ 上線後驗收：B 上線 14 天（再等 3 天讓追蹤數字穩）看北極星前後 14 天；掉超過兩成 → 排「要不要改回原本」的 A/B 在待測試最前面
   for (const e of db.items) {
     const R = e.result;
@@ -528,4 +559,4 @@ if (require.main === module) {
   for (const ev of live.events) console.log(ev);
   if (live.note) console.log('NOTE ' + live.note);
 }
-module.exports = { refineList, health, northStar, dailyFollows, kpi, reverseOf, verifies, run, evaluate, label, armsFor, armOf, hookFor, hold3, value, inUnit, taipei, addDays };
+module.exports = { refineList, health, northStar, dailyFollows, trackData, kpi, reverseOf, verifies, run, evaluate, label, armsFor, armOf, hookFor, hold3, value, inUnit, taipei, addDays };

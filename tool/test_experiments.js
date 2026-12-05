@@ -306,5 +306,21 @@ assert.ok(evF.p >= 0.95 && evF.B.show > evF.A.show && /^\+/.test(evF.lift) && /�
   assert.ok(bad.decided.some(x => x.id === 'E70' && x.verified) && !bad.refine.length && !bad.proposed.length, '後台 ④⑤ 看得到，不進細修、不算提案');
 }
 
+// 17. 用現有數據決定的每晚重算（使用者 2026-12-05：「很像是直接寫死的」）：依據、上線後到今天、新加的第 4 段
+{
+  const e = { id: 'E71', design: 'data', basis_from: '2026-11-01', verify_from: '2026-12-03', result: { decided: '2026-12-05', shipped: '2026-12-06', winner: 'B' } };
+  const v = (date, follows, clip, age) => ({ platform: 'facebook', lang: 'zh', type: 'video', date, age_h: age == null ? 99 : age, clip: clip || 0, fb: { reach: 300, follows } });
+  const rs = [v('2026-12-02', 68, 1), v('2026-12-02', 2, 2), v('2026-12-03', 1, 1), v('2026-12-03', 0, 2), v('2026-12-02', 4), v('2026-12-03', 3), v('2026-12-04', 5),
+    v('2026-12-06', 6, 4), v('2026-12-06', 1, 1), v('2026-12-06', 2), v('2026-12-07', 9, 8), v('2026-12-07', 1, 2), v('2026-12-09', 7, 4, 20)];
+  const t = X.trackData(e, rs, '2026-12-10');
+  assert.deepStrictEqual([t.basis.clip.n, t.basis.clip.mean, t.basis.main.n, t.basis.main.mean, t.basis.without_top.share, t.basis.without_top.mean], [4, 17.8, 3, 4, 96, 1]);
+  assert.ok(t.basis.p > 50 && t.basis.p < 95, '一支爆紅撐起來的平均：機率不到 95%：' + t.basis.p);
+  assert.deepStrictEqual([t.added.n, t.added.mean, t.others.n, t.others.mean, t.waiting], [2, 7.5, 2, 1, 1], '新加的第 4 段（精華 4、8）對其他精華；還不到 72 小時的不算');
+  assert.deepStrictEqual([t.after.days, t.after.per_day, t.before.days], [2, 9.5, 2]);
+  W('experiments.json', { items: [Object.assign({ title: 't', kind: 'visual', arms: { A: 'a', B: 'b' }, status: 'decided' }, JSON.parse(JSON.stringify(e)))] }); W('table.json', { rows: rs });
+  const lt = X.run({ date: '2026-12-10' });
+  assert.ok(lt.decided[0].track && lt.decided[0].track.at === '2026-12-10' && R('experiments.json').items[0].result.track, '每晚 run 都重算、寫進 live.decided');
+}
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('test_experiments 通過');
