@@ -18,7 +18,9 @@ LEAD = 0.12        # 畫面比聲音早一點換
 # 2026-12-02 使用者覺得聲音「有點難聽」，試聽後選了 3.8 模型的 Charon（男聲）。3.8 用 Interactions API、風格放在獨立欄位（tts_gemini38）；
 # 額度用完依序換下一個模型、整支重做（不混用聲音）。每個模型的免費額度各自計算，台北下午 4 點重置
 GEMINI_MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts']
-GEMINI_VOICE = 'Charon'
+# 2026-12-05 使用者：「我希望是女生的聲音，請參考豪享生活的女生聲音」→ 量了豪享 12/2 收盤 Reel 的旁白（音高中位數 220 Hz、10–90% 落在 153–304 Hz、
+#   語速和 Charon 差不多），試聽的女聲裡 Laomedeia（3.8：220 Hz、158–286 Hz、語速幾乎一樣）最接近。試聽檔 handoff/女聲試聽_2026-12-05
+GEMINI_VOICE = 'Laomedeia'
 # 3.8 的風格：一句話放在 speech_metadata.style（官方文件：把長篇指示塞進要念的文字，是聲音飄掉最常見的原因）
 GEMINI_STYLE_38 = '台灣口音的國語，像財經節目主持人在解說：自然、有精神、節奏明快，不拖長音'
 # 2026-11-28：FB 短影音觀眾 45 歲以上占八成 → 語速放慢、咬字清楚、句子之間停一下

@@ -34,7 +34,7 @@ routine 第 6.6 節 → issues/DATE/short.json（稿子＋每一場畫面的資�
 ## 旁白：Gemini 語音
 
 - Google AI Studio 的免費金鑰（不用綁信用卡），repo secret `GEMINI_API_KEY`。沒設定 short.yml 就跳過
-- **聲音 Charon（男聲）、模型 Gemini 3.8 Flash TTS**（2026-12-02 使用者覺得原本的 Leda「有點難聽、去參考別人的」，試聽 6 種聲線後選 E：Charon）。3.8 用 Interactions API（`tts_gemini38`）：要念的文字原封不動，風格一句話放在 `speech_metadata.style`（`GEMINI_STYLE_38`：台灣口音、像財經節目主持人、自然有精神、節奏明快）。官方文件說把長篇指示塞進要念的文字是聲音飄掉最常見的原因——舊模型的寫法正是這樣（`GEMINI_STYLE` 接在文字前面），只留給退回舊模型時用。試聽檔在 handoff/聲音試聽_2026-12-02、樣片在 handoff/新聲音樣片_Charon_2026-12-02
+- **聲音 Laomedeia（女聲）、模型 Gemini 3.8 Flash TTS**（2026-12-05 使用者：「我希望是女生的聲音，請參考豪享生活的女生聲音」。量豪享 12/2 收盤 Reel 旁白：音高中位數 220 Hz、10–90% 在 153–304 Hz、語速和 Charon 差不多；女聲裡 Laomedeia 220 Hz、158–286 Hz、語速幾乎一樣，最接近，其次 Sulafat 225 Hz、Autonoe 223 Hz。試聽檔在 handoff/女聲試聽_2026-12-05。之前是 Charon 男聲：2026-12-02 使用者覺得原本的 Leda「有點難聽、去參考別人的」，試聽 6 種聲線後選 E：Charon）。3.8 用 Interactions API（`tts_gemini38`）：要念的文字原封不動，風格一句話放在 `speech_metadata.style`（`GEMINI_STYLE_38`：台灣口音、像財經節目主持人、自然有精神、節奏明快）。官方文件說把長篇指示塞進要念的文字是聲音飄掉最常見的原因——舊模型的寫法正是這樣（`GEMINI_STYLE` 接在文字前面），只留給退回舊模型時用。試聽檔在 handoff/聲音試聽_2026-12-02、樣片在 handoff/新聲音樣片_Charon_2026-12-02
 - 免費額度（2026-11-19 實測）：**每分鐘 3 次、每個模型每天 10 次**，台灣時間下午 4 點重置。一支 7 場＝7 次請求，程式每次間隔 21 秒
 - 模型順序 `GEMINI_MODELS`：`gemini-3.8-flash-tts` → `gemini-3.8-flash-lite-tts` → `gemini-3.1-flash-tts-preview` → `gemini-2.5-flash-preview-tts`。當天額度用完（或免費方案沒有這個模型，403／404）就整支換下一個重做，一支影片不混用聲音；全部用完就失敗。每個模型的額度各自計算。本機試做可以用環境變數 `GEMINI_MODELS=gemini-3.8-flash-tts` 限定模型，**不要動到每天發片會用到的模型額度**（2026-12-02 補發就因為前一天本機試做用掉 3.1 額度而失敗過）。Charon 念得比 Leda 快：同一份 257 字的稿子 57.7 秒（Leda／3.1 是 73.5 秒）
 - 旁白存在 Actions 快取：同一期重跑不會再花額度
