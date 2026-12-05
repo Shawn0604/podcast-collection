@@ -495,7 +495,7 @@ function run(opts) {
       min_n: e.min_n || null, max_n: e.max_n || null, eval: e.eval || null, health: e.health || null, source: e.source || 'daily',
       eta: e.kind === 'observe' ? e.until : e.from ? { min: addDays(e.from, (e.min_n || 0) + 1), max: addDays(e.from, (e.max_n || 0) + 1) } : null,
       if_b: e.kind === 'observe' ? '' : ((e.apply || {}).B || []).map(a => a.logic ? '出片邏輯加一條：' + a.logic : a.json ? (a.set && a.set.fixed ? '之後每一支都用 B' : a.json + ' 改掉') : '').filter(Boolean).join('；') })),
-    decided: db.items.filter(e => e.status === 'decided').map(e => ({ id: e.id, title: e.title, kind: e.kind, parent: e.parent || null, source: e.source || 'daily', ...e.result,
+    decided: db.items.filter(e => e.status === 'decided').map(e => ({ id: e.id, title: e.title, kind: e.kind, parent: e.parent || null, source: e.source || 'daily', design: e.design || null, verify_metric: e.verify_metric || null, ...e.result,
       kids: db.items.filter(x => x.parent === e.id).map(x => ({ id: x.id, status: x.status, winner: x.result ? x.result.winner : null })) })).sort((a, b) => a.decided < b.decided ? 1 : -1).slice(0, 12),
     queue: order.filter(e => e.status === 'queued').map(e => ({ id: e.id, title: e.title, arms: e.arms, why: e.why || '', source: e.source || 'daily', rule: e.source_rule || null, topic: e.source_topic || null, metric: e.metric, parent: e.parent || null, retest_of: e.retest_of || null })),
     refine: refineList(db.items),
