@@ -164,7 +164,11 @@ function topics(now) {
   const peerSet = new Set(watch.channels.filter(c => c.peer).map(c => c.handle));
   const peers = shorts ? (shorts.channels || []).filter(c => peerSet.has(c.handle)).flatMap(c => (c.shorts || []).slice(0, 12).map(s => ({ channel: c.name, title: s.title, views: s.views, ratio: s.ratio, url: s.url })))
     .filter(s => s.ratio >= 1.5).sort((a, b) => b.ratio - a.ratio).slice(0, 8) : [];
-  return { today, built_at: table ? table.built_at : null, kinds: KINDS, items, byKind, upcoming: [...upcoming.values()].sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 8),
+  // 流量警示（tool/traffic_alert.js，2026-12-06）：最近 7 天每一天的 2+8 有沒有起來，今天還沒過完不算
+  const TA = require('./traffic_alert'), ps = TA.posts(rows, 'table');
+  const alerts = [...Array(7).keys()].map(k => TA.judge(ps, dayAdd(today, -1 - k))).filter(Boolean)
+    .map(j => ({ day: j.day, mains: j.mains, clips: j.clips, total: j.total, follows: j.follows, best: j.best, low: j.low, why: j.low ? TA.why(j) : '' }));
+  return { today, built_at: table ? table.built_at : null, kinds: KINDS, items, byKind, alerts, hit: TA.HIT, upcoming: [...upcoming.values()].sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 8),
     peers, peers_at: shorts ? shorts.fetched_at : null };
 }
 

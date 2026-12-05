@@ -67,6 +67,20 @@ jobs:
           if git diff --cached --quiet; then echo "沒有變化"; exit 0; fi
           git commit -q -m "learning snapshot $(TZ=Asia/Taipei date +%F)"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+      # 流量警示（2026-12-06，使用者：「2+8 的流量都很差的時候」要有警覺）：台北 12:07 那次（和手動）看昨天的 2 支影片＋8 支精華，
+      # 沒有一支破 3,000 次、合計不到 5,000 次就私訊（tool/traffic_alert.js；檔案只在這次的機器上，不推回 repo）
+      - name: 流量警示
+        if: ${{ !inputs.dry && (github.event_name != 'schedule' || github.event.schedule == '7 4 * * *') }}
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
+        run: |
+          out=$(node tool/traffic_alert.js reach /tmp/reach-rows.json)
+          echo "$out"
+          note=$(printf '%s
+' "$out" | sed -n 's/^NOTE //p')
+          if [ -n "$note" ]; then ACTION=forward FILES="$note" node tool/health_notify.js; fi
       # 自動實驗（2026-12-05，docs/experiments.md）：學習紀錄更新後重算每個實驗，夠了就自動決定、自動套用，下一個自動開始，
       # 排好明天兩支各用哪一組。有開始或決定就直接私訊（GITHUB_TOKEN 推的不會觸發 health.yml）。和學習紀錄一樣只在 23:30 那次與手動跑
       - name: 自動實驗

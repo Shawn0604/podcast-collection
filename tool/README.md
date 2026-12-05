@@ -40,6 +40,7 @@
 | [plan_action.js](plan_action.js) | [plan.yml](../.github/workflows/plan.yml)、週一週報 routine | 成長計畫的「開始執行」「不做／停止」「我做完了」，和成長研究用的 `close worked|no_effect|worse`（寫稿類一次只試一個；停止改回開始前的狀態；結束時改成採用或不採用）：改 `research/growth-plan.json` 那一項的狀態；寫稿類把規則寫進 `routine/playbook-shorts.md` 成測試中，網站類輸出要叫醒 Claude 的任務，你做類輸出步驟。見 [docs/growth-system.md](../docs/growth-system.md) |
 | [fix_branch.js](fix_branch.js) | [fix.yml](../.github/workflows/fix.yml) | 值班助理的修法（`assistant/` 分支）：照白名單分成自動上線、等使用者按合併、不能用按鈕三類；合併前在合併後的版本跑全部檢查；合併、放棄、撤回（只撤回自己做的合併）；GitHub 權杖推的不會觸發部署，所以合併後自己觸發 docs.yml、需要時 site.yml、apps-script.yml、line-richmenu.yml。見 [docs/admin.md](../docs/admin.md)〈值班助理〉 |
 | [approve_rule.js](approve_rule.js) | [approve.yml](../.github/workflows/approve.yml) | 一鍵同意：照 `data/learning/proposals.json` 的一條建議改 `routine/playbook-shorts.md` 那一條規則的狀態（和〈進行中的實驗〉），記進〈改動紀錄〉；狀態對不上、已處理過、找不到都不改。見 [docs/learning.md](../docs/learning.md)〈一鍵同意〉 |
+| [traffic_alert.js](traffic_alert.js) | [reach.yml](../.github/workflows/reach.yml)（台北 12:07）、寫稿 routine、admin_bundle.js | 流量警示（2026-12-06）：`reach <REACH_OUT>` 看昨天的 2+8 有沒有起來（沒有一支破 3,000 次、合計不到 5,000 次），沒起來寫 notes/research/traffic-日期.txt 給 health_notify 私訊；`routine` 印給寫稿看的結論。見 docs/reach.md〈流量警示〉 |
 | [admin_bundle.js](admin_bundle.js) | [site.yml](../.github/workflows/site.yml) | 值班助理 bot 選單的資料（2026-12-02 加 `imitation`：最新一份 `research/imitation/*.json`、之前幾次的結論、學習對象標準與清單，給後台〈研究〉的每週模仿檢討卡片）：部署時把最新的週一週報（切成四段）、研究的特別成功短片、學習紀錄的進度、`routine/playbook-shorts.md` 的規則整理成 `_site/admin/data/bot.json`（在 Cloudflare Access 後面，`functions/telegram/webhook.js` 用 `env.ASSETS` 讀） |
 | [../lib/line_card.mjs](../lib/line_card.mjs) | send_mail.js、LINE webhook | LINE 卡片版面（3 件事＋你追的更新數＋看我的全文＋下載 PDF） |
 | [line_richmenu.py](line_richmenu.py) | [line-richmenu.yml](../.github/workflows/line-richmenu.yml) | 畫 LINE 圖文選單（2500×1686），同時輸出每格的位置 `richmenu.json` |
@@ -129,6 +130,7 @@
 | [test_social_log.js](test_social_log.js) | `node tool/test_social_log.js`：社群紀錄連不上 Apps Script 時每次最多等設定的秒數、連續 2 次就跳過，用本機假伺服器 |
 | [test_learning.js](test_learning.js) | `node tool/test_learning.js`：學習紀錄的測試（內插、6 小時內不重複記、沒有發出時間的預設、對上短影音與標籤、中位數比較、60 天清掉），不連網路 |
 | [test_twse_close.js](test_twse_close.js) | `node tool/test_twse_close.js`：今日台股收盤的計算（用 `fixtures/twse-2026-12-04.json` 真實回應：收盤、盤中反轉、漲跌家數用股票欄、類股、一張 0050 少 2,800 元、週六回 null），不連網路 |
+| [test_traffic_alert.js](test_traffic_alert.js) | `node tool/test_traffic_alert.js`：流量警示的門檻、原因判斷、私訊稿和寫稿 routine 看到的字（docs.yml） |
 | [test_topics.js](test_topics.js) | `node tool/test_topics.js`：後台〈選題〉的資料（`admin_bundle.js` `topics()`）：補標的題目類型、只看最近 21 天、結尾 datecard 的日子（docs.yml） |
 | [test_plan.js](test_plan.js) | `node tool/test_plan.js`：成長計畫的測試（寫稿用現有規則、一次只試一個、停止改回去、新增規則、結束改成採用或不採用、自動開始的條件與排序、寫錯的跳過、網站、你做、不做、我做完了、規則不存在、編號與狀態不對），用暫存的計畫和 playbook，不連網路 |
 | [test_approve.js](test_approve.js) | `node tool/test_approve.js`：一鍵同意的測試（同意、不要、再按一次、狀態對不上、規則不存在、格式不對、測試中改走），用真的 playbook 複製一份，不連網路 |

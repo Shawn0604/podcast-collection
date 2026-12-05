@@ -123,3 +123,13 @@ Facebook、Instagram 的縮圖網址過幾天會失效，每晚只重抓最近 1
 
 1. Cloudflare → 我的設定檔 → API 權杖 → 建立權杖 → 自訂：權限只要「帳戶 → 帳戶分析 → 讀取」（Account Analytics: Read），存成 GitHub secret `CF_ANALYTICS_TOKEN`。
 2. 現有的 `CLOUDFLARE_API_TOKEN` 只有 Pages 編輯權限，不要拿它加權限（部署用的權杖權限越少越好）。
+
+## 流量警示（2026-12-06）
+
+使用者：「如果兩篇影片的流量都很差，就應該要有警覺才對」「就是 2+8 的流量都很差的時候」。`tool/traffic_alert.js`（測試 `tool/test_traffic_alert.js`）：
+
+- **沒起來＝**這天（台北的發文日）的 2 支主影片＋8 支精華，FB 沒有一支破 3,000 次，而且加起來不到 5,000 次。依據：12/2、12/3 起來的幾支 9,000–45,600 次；12/4、12/5 最高 1,032、1,186 次。置頂的自我介紹片這類不是那天稿子的影片不算
+- **私訊：**reach.yml 台北 12:07 那次（和手動跑）看昨天，沒起來就寫 `notes/research/traffic-日期.txt`（不推回 repo）、`health_notify.js` 私訊「📉 流量警示」：合計、最高那支、上一次起來是哪天、兩支的題目和類型、看起來的原因（精華每支看到的人大多不到 100 位＝FB 沒推；精華看完中位數不到 65%＝推了但滑走）、接下來怎麼做
+- **後台：**〈選題〉最上面紅框，連幾天沒起來也寫
+- **寫稿接住：**`routine/prompt.txt` 6.6〈選題〉要先跑 `node tool/traffic_alert.js routine`（讀 data/learning/table.json 的昨天、前天）；有警示就只挑新聞事件、開頭放意外的大數字、不用沒起來的那幾類，`self_review.alert` 寫改了什麼
+- 門檻寫在 traffic_alert.js 的 `HIT`、`LOW_TOTAL`；粉專變大以後要跟著調
