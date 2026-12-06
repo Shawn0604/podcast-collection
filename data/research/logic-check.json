@@ -1,18 +1,18 @@
 {
- "checked_at": "2026-12-04T19:17:36.564Z",
- "date": "2026-12-05",
- "snapshot_at": "2026-12-04T19:16:10.497Z",
+ "checked_at": "2026-12-06T22:32:55.776Z",
+ "date": "2026-12-07",
+ "snapshot_at": "2026-12-06T22:31:43.409Z",
  "fetch_note": null,
  "sample": {
-  "n": 207,
-  "channels": 4,
+  "n": 225,
+  "channels": 6,
   "peer_channels": 6,
   "max_seconds": 90,
   "min_age": 7,
   "max_age": 35,
   "enough": true,
   "min_n": 200,
-  "archive": 1631
+  "archive": 1787
  },
  "rules": [
   {
@@ -32,30 +32,30 @@
     "window": "7–90 天"
    },
    "now": {
-    "x": 1.83,
-    "lo": 0.92,
-    "hi": 3.33,
-    "n": 30,
+    "x": 1.54,
+    "lo": 0.83,
+    "hi": 2.79,
+    "n": 38,
     "top": 29,
-    "bottom": 10
+    "bottom": 11
    },
    "verdict": "成立",
    "streak": 0,
-   "ours": "樣本不足",
+   "ours": "同方向",
    "ours_detail": {
     "with": {
-     "n": 6,
-     "reach": 7940,
-     "follows": 35,
-     "per1k": 4.41,
-     "median_reach": 58
+     "n": 10,
+     "reach": 15628,
+     "follows": 51,
+     "per1k": 3.26,
+     "median_reach": 58.5
     },
     "without": {
-     "n": 3,
-     "reach": 765,
-     "follows": 1,
-     "per1k": 1.31,
-     "median_reach": 178
+     "n": 9,
+     "reach": 55556,
+     "follows": 102,
+     "per1k": 1.84,
+     "median_reach": 679
     }
    },
    "action": "keep",
@@ -63,17 +63,17 @@
     {
      "title": "黃仁勳：「有時我談到比較好的條件，有時比較差」跟台積電做生意快 30 年",
      "ch": "@AI時代說明書",
-     "ratio": 202.86
+     "ratio": 182.56
     },
     {
-     "title": "黃仁勳：「台灣真的應該得到肯定」他說在台積電亞利桑那廠致詞，台下三分之二是台灣人",
-     "ch": "@AI時代說明書",
-     "ratio": 44.53
+     "title": "川普12/4親赴台積電！魏哲家暗渡德州226億底牌",
+     "ch": "@SiliconPlaybook",
+     "ratio": 82.87
     },
     {
      "title": "黃仁勳：台積電去美國設廠，台灣出人又出錢｜黃仁勳 黄仁勋 Jensen Huang 台積電 TSMC 亞利桑那 Lex ",
      "ch": "@asiamoneydrama",
-     "ratio": 40.49
+     "ratio": 57.09
     }
    ]
   },
@@ -96,29 +96,29 @@
      "median_reach": 0
     },
     "without": {
-     "n": 9,
-     "reach": 8705,
-     "follows": 36,
-     "per1k": 4.14,
-     "median_reach": 101
+     "n": 19,
+     "reach": 71184,
+     "follows": 153,
+     "per1k": 2.15,
+     "median_reach": 408
     }
    },
    "action": "wait",
    "examples": [
     {
-     "title": "黃仁勳辭職十天後，溫哥華辦黃仁勳模仿大賽：冠軍是西雅圖退休族｜華特·林 Walter Lim 黃仁勳 黄仁勋 Jense",
-     "ch": "@asiamoneydrama",
-     "ratio": 1.38
-    },
-    {
      "title": "國安基金第十次進場：5,000 億，對上外資賣超將近 1.5 兆",
      "ch": "@chipthink",
-     "ratio": 0.68
+     "ratio": 0.62
     },
     {
      "title": "正新輪胎羅結的工廠開在彰化大村，羅家的遺產稅十億多元也進了大村鄉｜羅結 罗结 Maxxis",
      "ch": "@asiamoneydrama",
-     "ratio": 0.34
+     "ratio": 0.47
+    },
+    {
+     "title": "12 名警官，全部退休：Hillsborough 的咎責｜鯨魚觀點",
+     "ch": "@鯨魚觀點WhalesReview-q1l",
+     "ratio": 0.2
     }
    ]
   },
@@ -138,42 +138,49 @@
     "date": "2026-12-05",
     "window": "7–90 天"
    },
-   "now": null,
+   "now": {
+    "x": 0.79,
+    "lo": 0.42,
+    "hi": 1.33,
+    "n": 17,
+    "top": 2,
+    "bottom": 8
+   },
    "verdict": "樣本不足",
    "streak": 0,
    "ours": "樣本不足",
    "ours_detail": {
     "with": {
-     "n": 5,
-     "reach": 313,
-     "follows": 0,
-     "per1k": 0,
-     "median_reach": 15
+     "n": 7,
+     "reach": 10287,
+     "follows": 5,
+     "per1k": 0.49,
+     "median_reach": 101
     },
     "without": {
-     "n": 4,
-     "reach": 8392,
-     "follows": 36,
-     "per1k": 4.29,
-     "median_reach": 496
+     "n": 12,
+     "reach": 60897,
+     "follows": 148,
+     "per1k": 2.43,
+     "median_reach": 631.5
     }
    },
    "action": "wait",
    "examples": [
     {
-     "title": "市長出席率 7%？蔣萬安、沈伯洋辯論怎麼說｜鯨魚觀點",
+     "title": "台北市長計票數字：票差 11.7 萬、投票率 72.14%",
      "ch": "@鯨魚觀點WhalesReview-q1l",
-     "ratio": 2.93
+     "ratio": 10.02
     },
     {
-     "title": "黃仁勳：「100 億美元的營收，會讓任何人都緊張」AI 工廠晚三個月上線的代價",
-     "ch": "@AI時代說明書",
-     "ratio": 1.99
+     "title": "FCC剛放行！馬斯克要把100萬顆AI機房搬上太空",
+     "ch": "@SiliconPlaybook",
+     "ratio": 3.8
     },
     {
-     "title": "買兩顆 H200 要 87 萬，租十六顆 88 萬：輝達最用力擋的，就是這條規則",
+     "title": "貝森特：97% 的高階晶片在台灣做是「戰略弱點」；台積電接下來在台灣還要蓋 13 座廠",
      "ch": "@chipthink",
-     "ratio": 1.92
+     "ratio": 1.87
     }
    ]
   },
@@ -194,30 +201,30 @@
     "window": "7–90 天"
    },
    "now": {
-    "x": 0.61,
-    "lo": 0.36,
+    "x": 0.58,
+    "lo": 0.34,
     "hi": 1.02,
-    "n": 92,
-    "top": 26,
-    "bottom": 56
+    "n": 91,
+    "top": 20,
+    "bottom": 53
    },
    "verdict": "不明顯",
    "streak": 0,
    "ours": "樣本不足",
    "ours_detail": {
     "with": {
-     "n": 0,
-     "reach": 0,
-     "follows": 0,
-     "per1k": null,
-     "median_reach": 0
+     "n": 1,
+     "reach": 679,
+     "follows": 2,
+     "per1k": 2.95,
+     "median_reach": 679
     },
     "without": {
-     "n": 9,
-     "reach": 8705,
-     "follows": 36,
-     "per1k": 4.14,
-     "median_reach": 101
+     "n": 18,
+     "reach": 70505,
+     "follows": 151,
+     "per1k": 2.14,
+     "median_reach": 350
     }
    },
    "action": "keep",
@@ -225,17 +232,17 @@
     {
      "title": "陽帆從小沒離開過媽媽，每天陪她聊一小時｜陽帆 阳帆 Yang Fan",
      "ch": "@asiamoneydrama",
-     "ratio": 94.54
-    },
-    {
-     "title": "被反對的時候，他第一個字說「是」｜鯨魚觀點",
-     "ch": "@鯨魚觀點WhalesReview-q1l",
-     "ratio": 16.3
+     "ratio": 140.22
     },
     {
      "title": "胡瓜回苗栗老家，豬肉攤老闆說出他愛賭的爸爸的秘密｜胡瓜 Hu Gua",
      "ch": "@asiamoneydrama",
-     "ratio": 12.02
+     "ratio": 17.42
+    },
+    {
+     "title": "王彩樺年輕時跟爸爸睡在車上，朱玲蒂說：來住我們家；她住了七、八年，到現在過年還包紅包｜保庇天后王彩樺 王彩桦 Wang ",
+     "ch": "@asiamoneydrama",
+     "ratio": 16.89
     }
    ]
   },
@@ -256,48 +263,48 @@
     "window": "7–90 天"
    },
    "now": {
-    "x": 2.05,
-    "lo": 1.15,
-    "hi": 3.44,
-    "n": 79,
-    "top": 62,
-    "bottom": 26
+    "x": 2.45,
+    "lo": 1.42,
+    "hi": 4.25,
+    "n": 85,
+    "top": 64,
+    "bottom": 25
    },
    "verdict": "成立",
    "streak": 0,
    "ours": "樣本不足",
    "ours_detail": {
     "with": {
-     "n": 3,
-     "reach": 1007,
+     "n": 4,
+     "reach": 1501,
      "follows": 2,
-     "per1k": 1.99,
-     "median_reach": 408
+     "per1k": 1.33,
+     "median_reach": 450.5
     },
     "without": {
-     "n": 6,
-     "reach": 7698,
-     "follows": 34,
-     "per1k": 4.42,
-     "median_reach": 58
+     "n": 15,
+     "reach": 69683,
+     "follows": 151,
+     "per1k": 2.17,
+     "median_reach": 292
     }
    },
    "action": "keep",
    "examples": [
     {
-     "title": "黃仁勳：「有時我談到比較好的條件，有時比較差」跟台積電做生意快 30 年",
-     "ch": "@AI時代說明書",
-     "ratio": 202.86
-    },
-    {
      "title": "黃仁勳和太太跳舞，真的沒看她？一格一格數給你看｜黃仁勳",
      "ch": "@asiamoneydrama",
-     "ratio": 138.43
+     "ratio": 194.34
     },
     {
-     "title": "黃仁勳：「台灣真的應該得到肯定」他說在台積電亞利桑那廠致詞，台下三分之二是台灣人",
+     "title": "黃仁勳：「有時我談到比較好的條件，有時比較差」跟台積電做生意快 30 年",
      "ch": "@AI時代說明書",
-     "ratio": 44.53
+     "ratio": 182.56
+    },
+    {
+     "title": "川普12/4親赴台積電！魏哲家暗渡德州226億底牌",
+     "ch": "@SiliconPlaybook",
+     "ratio": 82.87
     }
    ]
   },
@@ -318,12 +325,12 @@
     "window": "7–90 天"
    },
    "now": {
-    "x": 1.22,
-    "lo": 0.85,
-    "hi": 1.69,
-    "n": 62,
-    "top": 29,
-    "bottom": 28
+    "x": 0.94,
+    "lo": 0.68,
+    "hi": 1.35,
+    "n": 72,
+    "top": 22,
+    "bottom": 35
    },
    "verdict": "成立",
    "streak": 0,
@@ -337,11 +344,11 @@
      "median_reach": 254.5
     },
     "without": {
-     "n": 3,
-     "reach": 208,
-     "follows": 0,
-     "per1k": 0,
-     "median_reach": 15
+     "n": 13,
+     "reach": 62687,
+     "follows": 117,
+     "per1k": 1.87,
+     "median_reach": 493
     }
    },
    "action": "keep",
@@ -349,17 +356,17 @@
     {
      "title": "黃仁勳和太太跳舞，真的沒看她？一格一格數給你看｜黃仁勳",
      "ch": "@asiamoneydrama",
-     "ratio": 138.43
+     "ratio": 194.34
     },
     {
      "title": "黃仁勳：「沒有台灣，哪來這麼多種電腦配置？」2023 年他說，台灣是電腦產業的基石",
      "ch": "@AI時代說明書",
-     "ratio": 22.5
+     "ratio": 19.06
     },
     {
      "title": "黃仁勳回來了！台股、台積電怎麼反應？台指期夜盤漲停｜黃仁勳 黄仁勋 Jensen Huang",
      "ch": "@asiamoneydrama",
-     "ratio": 11.5
+     "ratio": 16.13
     }
    ]
   },
@@ -369,8 +376,15 @@
    "name": "驚嘆號",
    "expect": "none",
    "baseline": null,
-   "now": null,
-   "verdict": "樣本不足",
+   "now": {
+    "x": 0.58,
+    "lo": 0.31,
+    "hi": 1.26,
+    "n": 21,
+    "top": 7,
+    "bottom": 8
+   },
+   "verdict": "成立",
    "streak": 0,
    "ours": "n/a",
    "ours_detail": {
@@ -382,29 +396,29 @@
      "median_reach": 0
     },
     "without": {
-     "n": 9,
-     "reach": 8705,
-     "follows": 36,
-     "per1k": 4.14,
-     "median_reach": 101
+     "n": 19,
+     "reach": 71184,
+     "follows": 153,
+     "per1k": 2.15,
+     "median_reach": 408
     }
    },
-   "action": "wait",
+   "action": "keep",
    "examples": [
+    {
+     "title": "川普12/4親赴台積電！魏哲家暗渡德州226億底牌",
+     "ch": "@SiliconPlaybook",
+     "ratio": 82.87
+    },
     {
      "title": "黃仁勳回來了！宣布前一晚，川普打電話要他答應一件事｜黃仁勳 黄仁勋 Jensen Huang",
      "ch": "@asiamoneydrama",
-     "ratio": 18.64
+     "ratio": 26.15
     },
     {
      "title": "黃仁勳回來了！台股、台積電怎麼反應？台指期夜盤漲停｜黃仁勳 黄仁勋 Jensen Huang",
      "ch": "@asiamoneydrama",
-     "ratio": 11.5
-    },
-    {
-     "title": "黃仁勳回來了！金融時報：是誰先去說服川普？｜黃仁勳 黄仁勋 Jensen Huang",
-     "ch": "@asiamoneydrama",
-     "ratio": 3.18
+     "ratio": 16.13
     }
    ]
   },
@@ -427,11 +441,11 @@
      "median_reach": 0
     },
     "without": {
-     "n": 9,
-     "reach": 8705,
-     "follows": 36,
-     "per1k": 4.14,
-     "median_reach": 101
+     "n": 19,
+     "reach": 71184,
+     "follows": 153,
+     "per1k": 2.15,
+     "median_reach": 408
     }
    },
    "action": "wait",
@@ -439,59 +453,58 @@
     {
      "title": "《台灣霹靂火》劉文聰的演員秦楊，爆紅以前跑龍套一整年只賺18萬，後來在大陸賠了上億｜秦楊 秦杨 Chin Yang",
      "ch": "@asiamoneydrama",
-     "ratio": 17.65
+     "ratio": 24.78
     },
     {
      "title": "黃仁勳：「插上電，錢就噴出來」那 1 天，他媽媽終於搞懂他在做什麼",
      "ch": "@AI時代說明書",
-     "ratio": 9.1
+     "ratio": 7.68
     },
     {
      "title": "黃仁勳：「也是台灣史上最高」1 兆美元的銷售，幾千億美元會流進台灣",
      "ch": "@AI時代說明書",
-     "ratio": 2.55
+     "ratio": 2.16
     }
    ]
   }
  ],
  "hot": [],
  "cooling": [],
- "add_trials": [],
- "trials": [],
+ "topic_tests": [],
  "ours": {
-  "n": 9,
-  "per1k_7d": 1.9,
+  "n": 19,
+  "per1k_7d": 1.8,
   "extra": {
    "date_open": {
     "with": {
-     "n": 0,
-     "reach": 0,
-     "follows": 0,
-     "per1k": null,
-     "median_reach": 0
+     "n": 2,
+     "reach": 971,
+     "follows": 2,
+     "per1k": 2.06,
+     "median_reach": 485.5
     },
     "without": {
-     "n": 9,
-     "reach": 8705,
-     "follows": 36,
-     "per1k": 4.14,
-     "median_reach": 101
+     "n": 17,
+     "reach": 70213,
+     "follows": 151,
+     "per1k": 2.15,
+     "median_reach": 408
     }
    },
    "num_big": {
     "with": {
-     "n": 7,
-     "reach": 1305,
-     "follows": 2,
-     "per1k": 1.53,
-     "median_reach": 101
+     "n": 13,
+     "reach": 54469,
+     "follows": 112,
+     "per1k": 2.06,
+     "median_reach": 408
     },
     "without": {
-     "n": 2,
-     "reach": 7400,
-     "follows": 34,
-     "per1k": 4.59,
-     "median_reach": 3700
+     "n": 6,
+     "reach": 16715,
+     "follows": 41,
+     "per1k": 2.45,
+     "median_reach": 485.5
     }
    }
   }
@@ -503,10 +516,13 @@
   "unapplied": []
  },
  "todo": [],
+ "queued": [],
+ "dropped": [],
+ "expired": [],
  "history": [
   {
-   "date": "2026-12-05",
-   "n": 207,
+   "date": "2026-12-07",
+   "n": 225,
    "verdicts": {
     "taiwan": "成立",
     "elder": "樣本不足",
@@ -514,7 +530,7 @@
     "abstract": "不明顯",
     "person": "成立",
     "question": "成立",
-    "exclaim": "樣本不足",
+    "exclaim": "成立",
     "shock": "樣本不足"
    },
    "actions": {
@@ -524,25 +540,26 @@
     "abstract": "keep",
     "person": "keep",
     "question": "keep",
-    "exclaim": "wait",
+    "exclaim": "keep",
     "shock": "wait"
    },
    "hot": [],
-   "per1k": 1.9
+   "per1k": 1.8,
+   "conflicts": {}
   }
  ],
  "summary": [
-  "同類（6 個同類頻道、90 秒內、發片 7–35 天） 207 支，來自 4 個頻道；成立 3 條、不明顯 1 條、樣本不足 4 條",
-  "台灣角度：基準 ×2.13（1.11–4.29） → 這週 ×1.83（0.92–3.33），成立；我們自己 樣本不足 → keep",
-  "退休、勞保、存股、ETF、買賣時機：基準 — → 這週 —，樣本不足；我們自己 樣本不足 → wait",
-  "前 12 字有大數字：基準 ×0.74（0.46–1.33） → 這週 —，樣本不足；我們自己 樣本不足 → wait",
-  "跟台灣、跟錢都沒關係：基準 ×0.84（0.56–1.35） → 這週 ×0.61（0.36–1.02），不明顯；我們自己 樣本不足 → keep",
-  "有名人：基準 ×2.01（1.18–3.36） → 這週 ×2.05（1.15–3.44），成立；我們自己 樣本不足 → keep",
-  "問句：基準 ×1.27（0.9–1.75） → 這週 ×1.22（0.85–1.69），成立；我們自己 n/a → keep",
-  "驚嘆號：基準 — → 這週 —，樣本不足；我們自己 n/a → wait",
-  "聳動字（崩、暴、竟、爆…）：基準 — → 這週 —，樣本不足；我們自己 n/a → wait",
-  "我們自己的 FB（第一句用日期、來源開頭）：有 0 支、每千人觸及 null 位追蹤；沒有 9 支、4.14 位",
-  "我們自己的 FB（有大數字）：有 7 支、每千人觸及 1.53 位追蹤；沒有 2 支、4.59 位",
-  "這週規則不用改"
+  "同類（6 個同類頻道、90 秒內、發片 7–35 天） 225 支，來自 6 個頻道；成立 4 條、不明顯 1 條、樣本不足 3 條",
+  "台灣角度：基準 ×2.13（1.11–4.29） → 這週 ×1.54（0.83–2.79），成立；我們自己 同方向 → 不用改",
+  "退休、勞保、存股、ETF、買賣時機：基準 — → 這週 —，樣本不足；我們自己 樣本不足 → 樣本不夠、不改",
+  "前 12 字有大數字：基準 ×0.74（0.46–1.33） → 這週 ×0.79（0.42–1.33），樣本不足；我們自己 樣本不足 → 樣本不夠、不改",
+  "跟台灣、跟錢都沒關係：基準 ×0.84（0.56–1.35） → 這週 ×0.58（0.34–1.02），不明顯；我們自己 樣本不足 → 不用改",
+  "有名人：基準 ×2.01（1.18–3.36） → 這週 ×2.45（1.42–4.25），成立；我們自己 樣本不足 → 不用改",
+  "問句：基準 ×1.27（0.9–1.75） → 這週 ×0.94（0.68–1.35），成立；我們自己 n/a → 不用改",
+  "驚嘆號：基準 — → 這週 ×0.58（0.31–1.26），成立；我們自己 n/a → 不用改",
+  "聳動字（崩、暴、竟、爆…）：基準 — → 這週 —，樣本不足；我們自己 n/a → 樣本不夠、不改",
+  "我們自己的 FB（第一句用日期、來源開頭）：有 2 支、每千人觸及 2.06 位追蹤；沒有 17 支、2.15 位",
+  "我們自己的 FB（有大數字）：有 13 支、每千人觸及 2.06 位追蹤；沒有 6 支、2.45 位",
+  "這週規則不用改，也沒有新的實驗要排"
  ]
 }
