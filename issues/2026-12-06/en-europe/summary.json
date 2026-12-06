@@ -1,0 +1,43 @@
+{
+ "date": "2026-12-06",
+ "subject": "📬 Week in review | Europe cools, but hikes still loom",
+ "headline": "Eurozone inflation cooled to 3.7%, but the ECB still leans toward a December hike",
+ "takeaways": [
+  "Eurozone inflation cooled to 3.7%, but ECB officials still back a hike. Euro loans may cost more.",
+  "Huang admitted Nvidia chips are reaching China. Tighter US rules could reach ASML too.",
+  "US employers cut 6,000 jobs in November. The dollar slipped, giving the euro a lift."
+ ],
+ "takeaway_events": [
+  "Eurozone November inflation",
+  "Huang in Congress",
+  "US November jobs report"
+ ],
+ "items": 7,
+ "dropped": [
+  {
+   "title": "Spain's right wins a majority",
+   "why": "Result came Nov 29, before this week; euro barely moved"
+  },
+  {
+   "title": "Clariant buys Ashland",
+   "why": "One deal with little wider market impact"
+  },
+  {
+   "title": "Oil climbs on Hormuz tanker attacks",
+   "why": "Space limit; no clear follow-through by Friday"
+  },
+  {
+   "title": "US yields top 5%",
+   "why": "Overtaken by Friday's weak jobs report"
+  },
+  {
+   "title": "OpenAI sales stall, per WSJ",
+   "why": "Only a secondhand report of the WSJ story"
+  },
+  {
+   "title": "Inditex strong start to peak season",
+   "why": "Space limit; less impact than Berkeley's warning"
+  }
+ ],
+ "notes": "Weekly review rebuilt from this week's en-europe issues; no new reporting. Markets table from DATA_OFFLINE markets_table.js --en --week (Yahoo unreachable); Action refreshes it."
+}
