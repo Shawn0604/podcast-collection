@@ -1,0 +1,130 @@
+{
+ "date": "2026-12-06",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Seoul Economic Daily",
+   "title": "Korea's November Exports Hit Record as Chips Top Half of Total",
+   "url": "https://en.sedaily.com/economy/2026/12/01/koreas-november-exports-hit-record-as-chips-top-half-of",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Korea November exports",
+   "published": "2026-12-01",
+   "tier": "原始報導",
+   "confirm": "https://www.ajupress.com/view/20261201100229277",
+   "why": "Record exports show the AI memory boom is still lifting Asia's chip economies"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Uanalyze (in Chinese)",
+   "title": "Taiwan jumps 4.6% as foreign money returns",
+   "url": "https://uanalyze.com.tw/articles/9633561949",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Taiwan stocks Nov 30 rally",
+   "published": "2026-11-30",
+   "tier": "原始報導",
+   "confirm": "https://www.ctee.com.tw/news/20261201700122-439901",
+   "why": "First big foreign buying after a record selling month"
+  },
+  {
+   "section": "tw",
+   "type": "Official",
+   "source": "Nvidia (SEC)",
+   "title": "NVIDIA Form NT 10-Q",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000095/q3fy27nt10-q.htm",
+   "length": "6-min read",
+   "verified": "webfetch",
+   "event": "Nvidia late filing",
+   "published": "2026-12-04",
+   "tier": "一手",
+   "confirm": "https://www.fool.com/investing/2026/12/04/nvidia-just-admitted-its-financial-controls-failed-and-delayed-its-10-q-here-s-what-investors-should-do/",
+   "why": "Nvidia's control problems and Taiwan shipment review touch Asia's chip supply chain"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "Al Jazeera",
+   "title": "Nvidia CEO Jensen Huang testifies before US Senate: Key takeaways",
+   "url": "https://www.aljazeera.com/news/2026/12/3/nvidia-ceo-jensen-huang-testifies-before-us-senate-key-takeaways",
+   "length": "5-min read",
+   "verified": "webfetch",
+   "event": "Huang in Congress",
+   "published": "2026-12-03",
+   "tier": "原始報導",
+   "confirm": "https://www.inc.com/melissa-angell/jensen-huang-admits-nvidia-chips-were-smuggled-into-china-at-senate-hearing/91446586",
+   "why": "Export rules could tighten for Nvidia and TSMC"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "The Next Web",
+   "title": "OpenAI's revenue stalls 20% below its internal target, WSJ reports",
+   "url": "https://thenextweb.com/news/openai-revenue-target-wsj-ai-stocks-fall",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "OpenAI revenue stall",
+   "published": "2026-12-04",
+   "tier": "轉述",
+   "confirm": "https://news.cts.com.tw/cna/money/202612/202612043108426.html",
+   "why": "Doubts about AI revenue hit Korea and Taiwan chip stocks"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "Louis-Vincent Gave on the New State of US-China Relations",
+   "url": "https://omny.fm/shows/odd-lots/louis-vincent-gave-on-the-new-state-of-us-china-relations",
+   "length": "53 min",
+   "verified": "media.json",
+   "event": "Huang House interview",
+   "published": "2026-11-30",
+   "tier": "",
+   "confirm": "",
+   "why": "Background on the US-China politics behind the Huang saga"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "a16z",
+   "title": "Is AI Breaking Cryptography? What the Latest Results Actually Mean | a16z Frontier",
+   "url": "https://a16z.simplecast.com/episodes/is-ai-breaking-cryptography-what-the-latest-results-actually-mean-a16z-frontier-7s0721qq",
+   "length": "57 min",
+   "verified": "media.json",
+   "event": "NSA encryption warning",
+   "published": "2026-12-02",
+   "tier": "",
+   "confirm": "",
+   "why": "Expert view that balances the panic"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Fed calendar",
+   "title": "Fed decision",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS calendar",
+   "title": "US November inflation",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BOJ calendar",
+   "title": "Bank of Japan meeting",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
