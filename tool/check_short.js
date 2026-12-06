@@ -181,6 +181,8 @@ function hintsV6(j) {
   const FROM = ['今日重點', '日報內文', '英文亞洲版'];
   if (!FROM.includes(sr0.from)) out.push('self_review.from 要寫題目從哪裡來：' + FROM.join('、') + ' 擇一');
   else if (sr0.from !== '今日重點' && !String(sr0.why_over_three || '').trim()) out.push('題目不是今日重點三件事：self_review.why_over_three 要寫一句話，為什麼它的共鳴和新知比三件事都強');
+  // 開頭先點出情緒（使用者 2026-12-07 同意）：三支爆款背後都有很強的情緒（台股暴跌＝怕、南韓出口翻倍＝比、中油凍漲＝錢包），沒有的題材觸及只有個位數到幾百
+  if (!EMOTIONS.includes(sr0.emotion)) out.push('self_review.emotion 要寫這件事讓他有感的是哪一種：' + EMOTIONS.join('、') + ' 擇一（怕＝損失或風險就在身邊、比＝台灣和別人比或今年和以前比、錢包＝他自己口袋多或少）；三種都沒有就換一件，第一句用事實把這個感覺和大數字一起講出來');
   if (tp.length < 3) out.push('self_review.topics 要寫 3–5 個寫之前想過的候選題（選中的放第一個）：{"t":"題目","kind":"新聞事件","why":"選它或沒選的原因"}');
   const open = s => { const l = (s && s.lines) || ['']; return String(l[0] || '') + (l.length > 1 && String(l[0] || '').length <= 10 ? String(l[1]) : ''); };
   // 今天這支排到「第一句」實驗的 B 組（例如第一句先講事情、數字放後面）：照實驗寫，不提醒第一句要有大數字
@@ -191,7 +193,8 @@ function hintsV6(j) {
   sc.slice(1, -1).forEach((s, i) => { const f = String(((s && s.lines) || [''])[0] || ''); if (CONNECTIVE6.test(f)) out.push('第 ' + (i + 2) + ' 場用「' + f.match(CONNECTIVE6)[1] + '」開頭：這場剪成精華單獨看會沒頭沒尾，第一句改成能自己成立的事實（最好帶數字）'); });
   return out;
 }
-const TOPIC_KINDS = ['新聞事件', '錢包換算', '台股行情', '其他'];  // 和 tool/admin_bundle.js KINDS 一樣
+const TOPIC_KINDS = ['新聞事件', '錢包換算', '台股行情', '其他'];
+const EMOTIONS = ['怕', '比', '錢包'];  // 和 tool/admin_bundle.js〈選題〉一樣  // 和 tool/admin_bundle.js KINDS 一樣
 function checkV6(j, errors) {
   if (j.kind != null && !TOPIC_KINDS.includes(j.kind)) errors.push('kind 只能是 ' + TOPIC_KINDS.join('、'));
   const sc = Array.isArray(j.scenes) ? j.scenes : [];
@@ -291,7 +294,7 @@ function check(dir, opts) {
   const sc = Array.isArray(j.scenes) ? j.scenes : [];
   const v6 = j.style === 'v6';
   let chars = 0;
-  if (v6) { chars = checkV6(j, errors); warns.push(...hintsV6(j)); }
+  if (v6) { chars = checkV6(j, errors); warns.push(...hintsV6(j)); if (!opts.noRepeat) warns.push(...hintsSequel(j, folder, isB)); }
   else {
   if (sc.length < LIMITS.scenes[0] || sc.length > LIMITS.scenes[1]) errors.push('scenes 要 ' + LIMITS.scenes.join('–') + ' 場，現在 ' + sc.length);
   const v5 = j.style === 'v5';
@@ -459,6 +462,22 @@ function repeats(j, issues, folder, en, isB) {
   return out;
 }
 
+// 爆款續集（使用者 2026-12-07：「4 做」，tool/sequel.js）：最近 2 天有一支 FB 觸及破 5,000、還沒做續集，傍晚那支就做它的續集
+// self_review.sequel {"of":"日期|a 或 b","new":"多了什麼"} 指到真的稿子，7 天不撞題就只提醒不擋（見 topicRepeats）；做不到寫 sequel_skip
+function hintsSequel(j, folder, isB) {
+  const out = [], sr = j.self_review || {}, sq = sr.sequel;
+  const S = require('./sequel');
+  if (sq) {
+    if (!S.validOf(sq.of, folder)) out.push('self_review.sequel.of 要指到最近幾天真的一支稿子（"日期|a" 是早上那支、"日期|b" 是傍晚那支，照 node tool/sequel.js routine 印的寫）');
+    if (!String(sq.new || '').trim()) out.push('self_review.sequel.new 要寫一句話：這支續集多了什麼上一支沒有的（新數字、新進展，或看完上一支最想問的那個問題的答案）');
+    return out;
+  }
+  if (!isB || String(sr.sequel_skip || '').trim()) return out;
+  const p = S.pending(folder)[0];
+  if (p) out.push('最近有一支起來了：' + (+p.posted.slice(5, 7)) + '/' + (+p.posted.slice(8, 10)) + '「' + String(p.hit).slice(0, 24) + '」FB 觸及 ' + p.reach.toLocaleString('en-US') + '，這支（傍晚）要做它的續集（6.6b〈續集〉）：self_review 加 "sequel": {"of":"' + p.key + '",…}；真的做不到在 self_review.sequel_skip 寫原因');
+  return out;
+}
+
 // 同一件事 7 天內不再講（使用者 2026-12-06 同意）：12/6 傍晚那支「油價連 12 週凍漲、已吸收 370.7 億」重講 12/3 的「中油連 11 週凍漲、已吸收 363.9 億」，
 // 數字都變了（上面的數字比對抓不到），Facebook 只給 12 次。改比用字：標題、topic、開場大標題、標籤裡的中文兩字詞，去掉「台灣」「為什麼」這種到處都有的。
 // 11/20–12/6 實測：同一件事共用 10 個詞、3 個標籤；不同的事最多 4 個詞、2 個標籤（「台積電」「台股」這種）。
@@ -473,7 +492,9 @@ const topicWords = s => {
 function topicRepeats(j, issues, folder, isB) {
   const out = [], mine = topicWords(j), tags = j.tags || [];
   const read = p => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return null; } };
-  const follow = String((j.self_review || {}).follow_up || '').trim();
+  const sr = j.self_review || {}, sq = sr.sequel;
+  // 爆款續集（2026-12-07）：sequel 指到真的稿子、寫了新在哪裡，和 follow_up 一樣只提醒
+  const follow = String(sr.follow_up || '').trim() || (sq && String(sq.new || '').trim() && require('./sequel').validOf(sq.of, folder) ? '續集：' + String(sq.new).trim() : '');
   for (let k = 0; k <= 7; k++) {
     const d = new Date(Date.parse(folder + 'T00:00:00Z') - k * 864e5).toISOString().slice(0, 10);
     for (const slot of ['', 'b']) {
@@ -484,7 +505,7 @@ function topicRepeats(j, issues, folder, isB) {
       if (words.length < 6 && tg.length < 3) continue;
       const what = '「' + String(o.title || '').slice(0, 24) + '」';
       out.push(follow
-        ? { soft: true, text: '和 ' + d + (slot ? ' 傍晚' : ' 早上') + '那支' + what + '是同一件事（共用 ' + words.slice(0, 6).join('、') + '）；self_review.follow_up 說有新進展，開場要先講新的那件事' }
+        ? { soft: true, text: '和 ' + d + (slot ? ' 傍晚' : ' 早上') + '那支' + what + '是同一件事（共用 ' + words.slice(0, 6).join('、') + '）；' + (follow.startsWith('續集：') ? '這支是續集' : 'self_review.follow_up 說有新進展') + '，開場要先講新的那件事' }
         : { soft: false, text: '和 ' + d + (slot ? ' 傍晚' : ' 早上') + '那支' + what + '是同一件事（共用 ' + words.slice(0, 6).join('、') + (tg.length ? '，標籤 ' + tg.join('、') : '') + '），7 天內不再講同一件事：換一件；真的有新進展就在 self_review.follow_up 寫新在哪裡' });
     }
   }

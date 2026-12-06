@@ -72,6 +72,8 @@ jobs:
         run: node tool/test_topics.js
       - name: 流量警示測試
         run: node tool/test_traffic_alert.js
+      - name: 爆款續集測試
+        run: node tool/test_sequel.js
       - name: Instagram 發文流程測試（假的接口）
         run: node tool/test_instagram.js
       - name: YouTube 上傳流程測試（假的接口）

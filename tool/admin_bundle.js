@@ -118,6 +118,7 @@ function lab() {
 // 每一類題目平均多少（只算 v6 版型，12/2 起，版型不同不好比）；之前影片提過、還沒到的日子；同類最近特別紅的影片。
 // 精華沒有記是哪一支剪的：精華的標題就是那支影片的旁白，拿旁白比對（去掉標點、空白）
 const KINDS = ['新聞事件', '錢包換算', '台股行情', '其他'];
+const EMOTIONS = ['怕', '比', '錢包'];  // 和 tool/check_short.js 一樣
 const norm = s => String(s || '').replace(/[^0-9A-Za-z\u4e00-\u9fff]/g, '');
 const dayAdd = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') + k * 864e5).toISOString().slice(0, 10);
 function topics(now) {
@@ -142,6 +143,8 @@ function topics(now) {
       kind: KINDS.includes(j.kind) ? j.kind : back[D + '|' + slot] || null,
       gates: Array.isArray(sr.gates) ? sr.gates : null, open: sr.open || null,
       resonance: String(sr.resonance || '') || null, learn: String(sr.learn || '') || null, from: sr.from || null, why_over: String(sr.why_over_three || '') || null,  // 共鳴、新知（2026-12-07 起每支寫）
+      emotion: EMOTIONS.includes(sr.emotion) ? sr.emotion : null,  // 開頭的情緒：怕、比、錢包（2026-12-07 起每支寫）
+      sequel: sr.sequel && sr.sequel.of ? { of: String(sr.sequel.of), hit: String(sr.sequel.hit || ''), reach: Number(sr.sequel.reach) || null, new: String(sr.sequel.new || '') } : null,  // 爆款續集（tool/sequel.js，2026-12-07）
       peer: sr.peer && sr.peer.topic ? { name: sr.peer.name || '', topic: sr.peer.topic } : null,
       candidates: (Array.isArray(sr.topics) ? sr.topics : []).slice(0, 5).map(t => ({ t: String(t.t || ''), kind: t.kind || '', why: String(t.why || '') })).filter(t => t.t),
       fb: all.length ? { views: sum(r => r.views_now), follows: sum(r => r.fb && r.fb.follows), reach: sum(r => r.fb && r.fb.reach), main: main ? main.views_now : null, clips: clips.length } : null,
