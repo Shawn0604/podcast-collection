@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-05T02:54:41.539Z",
+ "fetched_at": "2026-12-06T00:01:20.480Z",
  "window_hours": 96,
  "podcasts": [
   {
@@ -135,6 +135,28 @@
    "feed": "https://rss.libsyn.com/shows/61840/destinations/240976.xml",
    "items": [
     {
+     "title": "20VC: Why New Chip Companies are Uninvestable & World Models Are Overrated | Why Foundation Model Companies Are a Race to the Bottom | How I Lost Billions Missing Out on Investing in Cursor with Richard Socher @ Recursive",
+     "url": "https://thetwentyminutevc.libsyn.com/20vc-why-new-chip-companies-are-uninvestable-world-models-are-overrated-why-foundation-model-companies-are-a-race-to-the-bottom-how-i-lost-billions-missing-out-on-investing-in-cursor-with-rich-socher-recursive",
+     "published": "2026-12-05T15:24:00.000Z",
+     "minutes": 57,
+     "chapters": [
+      "00:00 How RSI Is Coming Next Year",
+      "04:00 Why OpenAI Might Lose the Race to Self-Improving AI",
+      "11:00 Is the Foundation Model Space a Race to the Bottom?",
+      "14:00 How China Took the Lead in Open-Source AI",
+      "19:00 Why We're Nowhere Near Having Enough Compute",
+      "23:00 Could AI Agents Kill Amazon's Golden Goose?",
+      "28:00 Is Proprietary Data Really the Moat Everyone Thinks It Is?",
+      "33:00 Claude Code vs Codex vs Cursor: Is Customer Loyalty Dead?",
+      "37:00 Why We Spend More on AI Agents Than People",
+      "40:00 Why I Won't Invest in Nvidia's Competitors",
+      "42:00 How I Lost Billions Not Investing in Cursor",
+      "48:00 Why World Models Are the Most Overhyped Category in AI",
+      "51:00 Why Curing Cancer With AI Isn't Bullshit"
+     ],
+     "description": "Richard Socher is the Co-Founder and CEO of Recursive Superintelligence, building AI that improves itself, with $650M raised from GV, NVIDIA and AMD. He previously co-founded You.com, which raised approximately $200M from Salesforce and NVIDIA, reaching a $1.5BN valuation. Before that, he served as Chief Scientist at Salesforce. Alongside building companies, he is an investor with standout early investments including Hugging Face and Perplexity.\n AGENDA:\n 00:00 How RSI Is Coming Next Year 04:00 Why OpenAI Might Lose the Race to Self-Improving AI 11:00 Is the Foundation Model Space a Race to the Bottom? 14:00 How China Took the Lead in Open-Source AI 19:00 Why We're Nowhere Near Having Enough Compute 23:00 Could AI Agents Kill Amazon's Golden Goose? 28:00 Is Proprietary Data Really the Moat Everyone Thinks It Is? 33:00 Claude Code vs Codex vs Cursor: Is Customer Loyalty Dead? 37:00 Why We Spend More on AI Agents Than People 40:00 Why I Won't Invest in Nvidia's Competitors 42:00 How I Lost Billions Not Investing in Cursor 48:00 Why World Models Are the Most Overhyped Category in AI 51:00 Why Curing Cancer With AI Isn't Bullshit\n 20VC:"
+    },
+    {
      "title": "20VC: Leopold's $1 Trillion AI Revenue Prediction | OpenAI Spends $45BN in a Year & Fundraise Hits a Wall | a16z Targets $20 Billion New Fund | Why YC is the Rolex of Startups",
      "url": "https://thetwentyminutevc.libsyn.com/20vc-leopolds-1-trillion-ai-revenue-prediction-openai-spends-45bn-in-a-year-fundraise-hits-a-wall-a16z-targets-20-billion-new-fund-why-yc-is-the-rolex-of-startups",
      "published": "2026-12-03T14:29:00.000Z",
@@ -159,6 +181,14 @@
    "source": "Monetary Matters",
    "feed": "https://feeds.megaphone.fm/EWWMN1909747317",
    "items": [
+    {
+     "title": "GPU Prices Continue To Rise, Despite Headwinds From Southeast Asia: The Real Data, with Carmen Li of Silicon Data",
+     "url": "",
+     "published": "2026-12-05T22:57:00.000Z",
+     "minutes": 53,
+     "chapters": [],
+     "description": "This episode is brought to you by Sarmaya Partners. Learn more about Sarmaya’s LENS ETF, their full data and comparison, including performance here:\n\nhttps://sarmayaetf.com/\n\nCarmen Li of Silicon Data and Compute Exchange joins Jack Farley to break down what's actually happening to the price of AI compute. She pushes back on headlines that GPU rental rates are collapsing. Her argument is that discounted deals in Southeast Asia are a regional story, while Silicon Data's global indices show prices holding firm or rising. Carmen shares results from Compute Exchange's double-sided GPU auction during Nvidia's GTC in Washington, D.C., where one-year B200 contracts starting April 2027 cleared at $5 per GPU-hour and B300s at $6.50. They discuss the compute term structure, why the curve is backwardated today, and how auctions, futures and hedging could turn compute into a true commodity market. On tokens, Carmen explains that the falling LLM Token Expenditure Index reflects users shifting to cheaper open models. Closed models still command a roughly 8x premium, which suggests pricing power at Anthropic and OpenAI is intact. They close on memory markets, including the DDR5 and GDDR6 indices and why a small dip in memory prices set off an outsized panic. Recorded December 3, 2026.\n\nFollow Monetary Matters on:\n\nApple Podcasts https://rb.gy/s5qfyh\n\nSpotify https://rb.gy/x56dx5\n\nYouTube https://rb.gy/dpwxez\n\nJack Farley on X https://x.com/JackFarley96Follow Silicon Data on X https://x.com/…"
+    },
     {
      "title": "The Generational Opportunity to Short Low-Quality US Stocks Isn’t Over | Claire Brown",
      "url": "",
@@ -196,6 +226,14 @@
    "feed": "https://feeds.simplecast.com/JGE3yC0V",
    "items": [
     {
+     "title": "Who Decides Which AI Model Is Best? | Arena",
+     "url": "https://a16z.simplecast.com/episodes/who-decides-which-ai-model-is-best-arena-sTiYg57c",
+     "published": "2026-12-05T11:00:00.000Z",
+     "minutes": 14,
+     "chapters": [],
+     "description": "OpenAI has ChatGPT, Anthropic has Claude, and Google has Gemini. But how do we actually know which model is best?\nFor The Method, Sophia Dew visits Arena, where co-founder and CEO Anastasios Angelopoulos explains why millions of blind, head-to-head comparisons from real users can reveal things static benchmarks miss. Users prompt two anonymous models, vote for the better result, and collectively shape a live picture of the AI frontier.\nThey also get into Arena’s unusual business model, why frontier labs test unreleased models on the platform, the importance of keeping access free, and why evaluating tomorrow’s long-running agents will require entirely new ways of measuring AI.\n\nResources:\nFollow Anastasios Angelopoulos on X: https://x.com/ml_angelopoulos\nArena: https://arena.ai/\nSophia Dew on X: https://x.com/sophiadew\n\nStay Updated:\nFind a16z on YouTube: YouTube\nFind a16z on X\nFind a16z on LinkedIn\nListen to the a16z Show on Spotify\nListen to the a16z Show on Apple Podcasts\nFollow our host: https://twitter.com/eriktorenberg\n\nPlease note that the content here is for informational purposes only; should NOT be taken as legal, business, tax, or investment advice or be used to evaluate any investment or security; and is not directed at any investors or potential investors in any a16z fund. a16z and its affiliates may maintain investments in the companies discussed. For more details please see a16z.com/disclosures.\n\n Hosted by Simplecast, an AdsWizz company. See pcm.adswizz.com fo…"
+    },
+    {
      "title": "The Missile Gap: Building the Arsenal for Modern Warfare",
      "url": "https://a16z.simplecast.com/episodes/the-missile-gap-building-the-arsenal-for-modern-warfare-xH8tWF_c",
      "published": "2026-12-04T15:30:00.000Z",
@@ -218,14 +256,6 @@
      "minutes": 57,
      "chapters": [],
      "description": "Is AI about to break the cryptography protecting everything from bank accounts and software updates to military communications? Despite recent fears, the latest results don’t show that. But they do suggest that the way we prepare for cryptographic attacks needs to change.\nIn this episode from the a16z Frontier Show, Robert Hackett sits down with Anne Neuberger, Justin Thaler, and Ian Miers to separate the signal from the noise around recent AI advances in cryptography.\nThey explain why Anthropic’s recent lattice result is far from a practical attack, where quantum computing fits, and why organizations should focus less on panic and more on crypto agility: knowing what cryptography they rely on, testing how quickly they can replace it, and preparing now for a world where AI can discover vulnerabilities much faster.\n\nResources:\nFollow the speakersAnne Neuberger — https://x.com/AnneNeuberger\nJustin Thaler — https://x.com/SuccinctJT\nhttps://people.cs.georgetown.edu/jthaler/\nIan Miers —\nRobert Hackett — https://x.com/rhackett\nhttps://www.linkedin.com/in/rhhackett\nMore from a16z FrontierSubscribe on YouTube — https://www.youtube.com/@a16zfrontier\nRead the newsletter — https://a16zfrontier.substack.com/\nVisit our website — https://a16zfrontier.com/\nFollow on X — https://x.com/a16zfrontier\n\nStay Updated:\nFind a16z on YouTube: YouTube\nFind a16z on X\nFind a16z on LinkedIn\nListen to the a16z Show on Spotify\nListen to the a16z Show on Apple Podcasts\nFollow our host: https://twitter.com/e…"
-    },
-    {
-     "title": "What Happens When Making the Game Becomes the Game? | Spawn",
-     "url": "https://a16z.simplecast.com/episodes/what-happens-when-making-the-game-becomes-the-game-spawn-ZB_dGw7H",
-     "published": "2026-12-01T11:00:00.000Z",
-     "minutes": 44,
-     "chapters": [],
-     "description": "What if making a game became part of playing it? a16z’s Anish Acharya and Josh Elman sit down with Spawn founder Jacob Sansbury and build a multiplayer game live, changing its world, rules, and mechanics simply by talking to an AI agent.\nJacob explains how Spawn collapses the gap between building and playing, letting creators experiment together and immediately react to what’s fun.\nThey also go inside Spawn’s agent-heavy company, where AI handles work across engineering, support, and operations, and discuss why humans still matter for deciding which problems are worth solving and pushing beyond what agents can do alone.\n\nResources:\nFollow Jacob Sansbury on X: https://x.com/jsnnsa\nSpawn: https://spawn.co/\nFollow Spawn on X: https://x.com/spawn\nFollow Anish Acharya on X: https://x.com/illscience\nFollow Josh Elman on X: https://x.com/joshelman\n\nStay Updated:\nFind a16z on YouTube: YouTube\nFind a16z on X\nFind a16z on LinkedIn\nListen to the a16z Show on Spotify\nListen to the a16z Show on Apple Podcasts\nFollow our host: https://twitter.com/eriktorenberg\n\nPlease note that the content here is for informational purposes only; should NOT be taken as legal, business, tax, or investment advice or be used to evaluate any investment or security; and is not directed at any investors or potential investors in any a16z fund. a16z and its affiliates may maintain investments in the companies discussed. For more details please see a16z.com/disclosures.\n\n Hosted by Simplecast, an AdsWizz company. …"
     }
    ]
   },
@@ -322,26 +352,6 @@
      "minutes": 32,
      "chapters": [],
      "description": "Diet TBPN delivers the best of today’s TBPN episode in 30 minutes. TBPN is a live tech talk show hosted by John Coogan and Jordi Hays, streaming weekdays 11–2 PT on X and YouTube, with each episode posted to podcast platforms right after.\nDescribed by The New York Times as “Silicon Valley’s newest obsession,” the show has recently featured Mark Zuckerberg, Sam Altman, Mark Cuban, and Satya Nadella.\nTBPN is made possible by:\nRamp - https://ramp.com\nPublic - https://public.com\nCisco - https://www.cisco.com\nConsole - https://www.console.com\nCrowdStrike - https://www.crowdstrike.com\nFigma - https://www.figma.com\nLambda - https://lambda.ai\nMongoDB - https://www.mongodb.com\nNYSE - https://www.nyse.com\nRailway - https://railway.com\nShopify - https://www.shopify.com/\nFollow TBPN: \nhttps://TBPN.com\nhttps://x.com/tbpn\nhttps://open.spotify.com/show/2L6WMqY3GUPCGBD0dX6p00?si=674252d53acf4231\nhttps://podcasts.apple.com/us/podcast/technology-brothers/id1772360235\nhttps://www.youtube.com/@TBPNLive"
-    },
-    {
-     "title": "Los Angeles Has Fallen, Agentic Commerce Debate, Meta Muse Charm | Ben Lamm, Brett Thomas, Noah Schochet, E Chi, John Gedmark, Oscar Küntzel, Matt Garman",
-     "url": "https://share.transistor.fm/s/9bf3428a",
-     "published": "2026-12-01T22:21:56.000Z",
-     "minutes": 146,
-     "chapters": [
-      "(00:26) - Los Angeles Has Fallen",
-      "(05:56) - Meta Muse Charm",
-      "(11:44) - Agentic Commerce Debate",
-      "(30:23) - Jensen Addresses Security Concerns",
-      "(39:43) - Ben Lamm, co-founder and CEO of Colossal Biosciences, discusses the company’s new dire wolf puppies, its de-extinction and species-preservation efforts, and plans for responsible reintroduction. He also explains how Colossal uses AI, genome engineering, cloning, and genetic diversity to recreate extinct species while advancing its global Biovault initiative.",
-      "(54:20) - Brett Thomas discusses how GLP-1 adoption is reshaping consumer behavior, from declining alcohol consumption to growing demand for protein-rich, functional foods. As founder of CAVU Consumer Partners and a former hedge-fund investor, he also shares insights on omnichannel strategy, emerging product formats, authentic branding, and effective celebrity partnerships.",
-      "(01:11:42) - Noah Schochet, co-founder and CEO of TerraFirma, discusses building a robotic construction company inspired by his experience at SpaceX. He explains how human pilots coordinate multiple construction robots, outlines the company’s rapid commercial growth, and announces a $290 million funding round at a $2.9 billion valuation.",
-      "(01:16:50) - E Chi, founder of Quadrillion, discusses building AI research agents that break complex, difficult-to-verify problems into measurable tasks and generate creative ideas. Drawing on his quantitative finance background, he highlights applications in finance, biotechnology, medicine, chemistry, and mathematics, as well as Quadrillion’s $18.5 million funding round and its Qualia research platform.",
-      "(01:25:42) - John Gedmark discusses Astranis’s satellite business, including sovereign communications networks designed for security, control, and resilience against radiation and cyber threats. The Astranis co-founder and CEO also examines the launch-capacity crunch, setbacks and progress at ULA and Blue Origin, Starship’s availability, and the intensifying U.S.–China space race.",
-      "(01:48:06) - Oscar Küntzel discusses leading Quartr, a B2B data and AI infrastructure company that structures investor-relations content for professional research. He explains Quartr’s focus on reliable first-party data, AI-powered products, institutional customers, and distinctive earnings-call posters that strengthen its brand.",
-      "(02:07:13) - Matt Garman, CEO of Amazon Web Services, discusses AWS’s latest advances in AI models, custom chips, data analytics, cybersecurity, and automated reasoning. He highlights the open-weight Ergo model, Trainium 3 technology, partnerships with OpenAI and Disney, and the growing role of autonomous agents in software development and security."
-     ],
-     "description": "(00:26) - Los Angeles Has Fallen\n\n(05:56) - Meta Muse Charm\n\n(11:44) - Agentic Commerce Debate\n\n(30:23) - Jensen Addresses Security Concerns\n\n(39:43) - Ben Lamm, co-founder and CEO of Colossal Biosciences, discusses the company’s new dire wolf puppies, its de-extinction and species-preservation efforts, and plans for responsible reintroduction. He also explains how Colossal uses AI, genome engineering, cloning, and genetic diversity to recreate extinct species while advancing its global Biovault initiative.\n\n(54:20) - Brett Thomas discusses how GLP-1 adoption is reshaping consumer behavior, from declining alcohol consumption to growing demand for protein-rich, functional foods. As founder of CAVU Consumer Partners and a former hedge-fund investor, he also shares insights on omnichannel strategy, emerging product formats, authentic branding, and effective celebrity partnerships.\n\n(01:11:42) - Noah Schochet, co-founder and CEO of TerraFirma, discusses building a robotic construction company inspired by his experience at SpaceX. He explains how human pilots coordinate multiple construction robots, outlines the company’s rapid commercial growth, and announces a $290 million funding round at a $2.9 billion valuation.\n\n(01:16:50) - E Chi, founder of Quadrillion, discusses building AI research agents that break complex, difficult-to-verify problems into measurable tasks and generate creative ideas. Drawing on his quantitative finance background, he highlights applications in finance…"
     }
    ]
   },
@@ -370,6 +380,14 @@
    "feed": "https://feeds.soundon.fm/podcasts/954689a5-3096-43a4-a80b-7810b219cef3.xml",
    "items": [
     {
+     "title": "EP720 | 🌰",
+     "url": "https://player.soundon.fm/p/954689a5-3096-43a4-a80b-7810b219cef3/episodes/34ad139f-8903-488a-9555-bc258aa8d6d6",
+     "published": "2026-12-05T07:47:13.000Z",
+     "minutes": 51,
+     "chapters": [],
+     "description": "我認得這些渣男\n\n股市投資大家都知道要做資產配置📈\n\nETF、債券、個股該怎麼搭配，大家都研究得很認真；但每天高強度工作、開會、出差，甚至還要兼顧家庭與生活，你有幫自己的健康狀態做好配置嗎？🤔\n\n其實健康跟投資很像。\n\n與其想到什麼補什麼，不如建立一套能長期執行的配置策略✅\n\n像我最近在吃的【善存 我的每日營養】就幫你一次配置每日需要的營養📦\n\n每日一包，每包3顆科學研發精準搭配營養\n\n🔹 善存綜合維他命\n\n 一天補充24種關鍵營養素，幫每日基礎營養打好底，就像投資組合裡的 ETF，是核心配置。\n\n🔹 專利益生菌\n\n專利益生菌搭配益生質成分，照顧日常順暢，有點像投資組合中的防守部位，平常不一定最顯眼，但長期很重要。\n\n🔹 男性版加碼正宗秘魯馬卡\n\n除了基礎營養之外，再針對男性需求做進一步配置，工作、生活兩頭燒的時候，也能幫自己維持續航力^💪\n\n而且全部直接幫你裝進隨身包🎒\n\n不用每天打開好幾罐瓶瓶罐罐研究怎麼搭配，一包就能完成每日營養配置，出差、旅遊、上班都方便攜帶。\n\n女生版本則搭配✨98%高純度穀胱甘肽✨，照顧女性的亮顏Q彈+好狀態！\n\n與其追求短線，不如從每天開始穩定累積，把自己的基本面顧好💯\n\n趁現在把握限時優惠，一起幫自己的健康做長期投資👇\n\nhttps://reurl.cc/jVL02y\n\n #善存我的每日營養\n\n #投資懂配置營養也要配置\n\n #24種關鍵營養素\n\n #每日營養配置\n\n #善存\n\n━━━━━━━━━━━━━━━\n\n✦此篇文章由善存品牌贊助。對於善存產品有任何疑問，請撥打消費者免費專線 0800-212-259。\n\n^增強體力，精神旺盛\n\n青春美麗，養顏美容，維生素E增進皮膚的健康\n\n【PM-TW-CNT-26-00127】\n\n股癌傳送門：https://linktr.ee/gooaye\n\n--\n\nHosting provided by SoundOn"
+    },
+    {
      "title": "EP719 | garmin run 21k 02:08:28",
      "url": "https://player.soundon.fm/p/954689a5-3096-43a4-a80b-7810b219cef3/episodes/e195a355-fec5-4ef8-a96d-f959a6277d93",
      "published": "2026-12-02T07:07:37.000Z",
@@ -382,7 +400,16 @@
   {
    "source": "財經M平方 After Meeting",
    "feed": "https://feeds.soundon.fm/podcasts/d2aab16c-3a70-4023-b52b-e50f07852ecd.xml",
-   "items": []
+   "items": [
+    {
+     "title": "After Meeting EP. 224｜大家都 AI，到底誰賺到錢？",
+     "url": "https://player.soundon.fm/p/d2aab16c-3a70-4023-b52b-e50f07852ecd/episodes/46e9752d-8a6c-43f2-91b5-761f4af4a102",
+     "published": "2026-12-05T23:00:00.000Z",
+     "minutes": 62,
+     "chapters": [],
+     "description": "本週市場緊盯黃仁勳與其戰場從華爾街延伸至國會聽證會，美國晶片出口管制持續升溫，加上科技股財報超預期卻不獲市場青睞，以及美國經濟數據強勁、10 年期美債殖利率重返 5%，市場也逐漸轉向下週聯準會利率決策與明年升息路徑。\n\n本集邀請研究經理 Jason 深入解析第三季美股財報，除了盤點科技巨頭以外的獲利黑馬，更透過 AI 判讀財報電話會議逐字稿，獨家揭密美國 500 大企業的 AI 應用與變現進程。當「賣鏟子」的企業已率先享受成長紅利，「挖金礦」的企業究竟有沒有賺到錢？下一波 AI 應用商機又將在哪些產業浮現？\n\n📌 科技股財報超標卻失寵？Q3 兩大黑馬揭密\n\n📌 企業都在談 AI，真正的財務效益有多少？\n\n📌 AI 從節流走向開源！誰能接棒下波應用？\n\n📌 如何驗證 AI 泡沫真的來了？下一輪財報的趨勢驗證\n\n📌 用戶 QA 回覆：用資金面指標確認緊縮已開始？股價金價同時下跌的因素？\n\n【✨Max 訂閱專屬】12/08 研究員共學會 2｜AI 泡沫又又又來了？活用工具形成判斷\n\nhttps://mmgo.me/654ey5\n\n✍️行情快報｜科技股失寵、非 AI 股翻身 ? 三大防禦配置策略一次看！\n\nhttps://mmgo.me/82apkk\n\n✍️MM獨家報告｜2026 年 12 月投資月報\n\nhttps://pse.is/73my73\n\n---\n\n🎧 錄音時間：12/3 10:30\n\n🎙 主持人：Roger\n\n💻 來賓：研究經理 Jason\n\n--\n\nHosting provided by SoundOn"
+    }
+   ]
   }
  ],
  "failed": []
