@@ -177,6 +177,10 @@ function hintsV6(j) {
   const sr0 = j.self_review || {};
   if (!String(sr0.resonance || '').trim()) out.push('self_review.resonance 要寫一句話：共鳴在哪（他為什麼會覺得跟自己有關，例：很多長輩有美元定存和美元保單）');
   if (!String(sr0.learn || '').trim()) out.push('self_review.learn 要寫一句話：看完他會多知道什麼（原本不知道、需要知道或好奇的事）；寫不出來就換一件');
+  // 題目來源（使用者 2026-12-06 同意放寬）：今日重點三件事為主，日報內文、英文亞洲版明顯更強也可以，要寫為什麼
+  const FROM = ['今日重點', '日報內文', '英文亞洲版'];
+  if (!FROM.includes(sr0.from)) out.push('self_review.from 要寫題目從哪裡來：' + FROM.join('、') + ' 擇一');
+  else if (sr0.from !== '今日重點' && !String(sr0.why_over_three || '').trim()) out.push('題目不是今日重點三件事：self_review.why_over_three 要寫一句話，為什麼它的共鳴和新知比三件事都強');
   if (tp.length < 3) out.push('self_review.topics 要寫 3–5 個寫之前想過的候選題（選中的放第一個）：{"t":"題目","kind":"新聞事件","why":"選它或沒選的原因"}');
   const open = s => { const l = (s && s.lines) || ['']; return String(l[0] || '') + (l.length > 1 && String(l[0] || '').length <= 10 ? String(l[1]) : ''); };
   // 今天這支排到「第一句」實驗的 B 組（例如第一句先講事情、數字放後面）：照實驗寫，不提醒第一句要有大數字

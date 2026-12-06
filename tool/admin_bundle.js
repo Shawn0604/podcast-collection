@@ -141,7 +141,7 @@ function topics(now) {
       date: D, slot, title: j.title || '', head: j.head || '', head_hl: j.head_hl || '', series: j.series || '', style: j.style || '',
       kind: KINDS.includes(j.kind) ? j.kind : back[D + '|' + slot] || null,
       gates: Array.isArray(sr.gates) ? sr.gates : null, open: sr.open || null,
-      resonance: String(sr.resonance || '') || null, learn: String(sr.learn || '') || null,  // 共鳴、新知（2026-12-07 起每支寫）
+      resonance: String(sr.resonance || '') || null, learn: String(sr.learn || '') || null, from: sr.from || null, why_over: String(sr.why_over_three || '') || null,  // 共鳴、新知（2026-12-07 起每支寫）
       peer: sr.peer && sr.peer.topic ? { name: sr.peer.name || '', topic: sr.peer.topic } : null,
       candidates: (Array.isArray(sr.topics) ? sr.topics : []).slice(0, 5).map(t => ({ t: String(t.t || ''), kind: t.kind || '', why: String(t.why || '') })).filter(t => t.t),
       fb: all.length ? { views: sum(r => r.views_now), follows: sum(r => r.fb && r.fb.follows), reach: sum(r => r.fb && r.fb.reach), main: main ? main.views_now : null, clips: clips.length } : null,

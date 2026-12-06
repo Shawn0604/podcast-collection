@@ -192,8 +192,13 @@ assert.ok(hint([base[0], ...base.slice(1, -1), Object.assign({}, base[base.lengt
   put('2026-12-02', Object.assign({}, short, { self_review: {} }));
   const w0 = CS.check(path.join(tmpI, '2026-12-02'), { noRepeat: true }).warns;
   assert.ok(w0.some(w => /self_review\.resonance/.test(w)) && w0.some(w => /self_review\.learn/.test(w)), '沒寫共鳴、新知要提醒');
-  put('2026-12-02', Object.assign({}, short, { self_review: { resonance: '很多長輩有美元保單', learn: '預估多 9 萬個，結果少 6,000 個' } }));
+  put('2026-12-02', Object.assign({}, short, { self_review: { resonance: '很多長輩有美元保單', learn: '預估多 9 萬個，結果少 6,000 個', from: '今日重點' } }));
   const w1 = CS.check(path.join(tmpI, '2026-12-02'), { noRepeat: true }).warns;
-  assert.ok(!w1.some(w => /resonance|self_review\.learn/.test(w)), '寫了就不提醒');
+  assert.ok(!w1.some(w => /resonance|self_review\.learn|self_review\.from|why_over_three/.test(w)), '寫了就不提醒');
+  // 題目來源：不是今日重點要寫為什麼更強
+  put('2026-12-02', Object.assign({}, short, { self_review: { resonance: 'x', learn: 'y', from: '英文亞洲版' } }));
+  assert.ok(CS.check(path.join(tmpI, '2026-12-02'), { noRepeat: true }).warns.some(w => /why_over_three/.test(w)), '英文亞洲版沒寫原因要提醒');
+  put('2026-12-02', Object.assign({}, short, { self_review: { resonance: 'x', learn: 'y', from: '英文亞洲版', why_over_three: '南韓出口翻倍，三件事都沒這麼意外' } }));
+  assert.ok(!CS.check(path.join(tmpI, '2026-12-02'), { noRepeat: true }).warns.some(w => /why_over_three|self_review\.from/.test(w)), '寫了原因就不提醒');
 }
 console.log('test_clips：全部通過');
