@@ -193,7 +193,7 @@ function checkV6(j, errors) {
   if (j.length != null && j.length !== '15s') errors.push('length 只能是 "15s"（15 秒版）或不寫（原本的長度）');
   const short = j.length === '15s', LIM = short ? Object.assign({}, LIMITS6, LIMITS6S) : LIMITS6;
   if (j.head_dir != null && !['up', 'down'].includes(j.head_dir)) errors.push('head_dir 只能是 up（漲，紅）或 down（跌，綠）');
-  if (!j.head || wid(j.head) + wid(j.head_hl) > 22) errors.push('v6 要寫 head（刊頭：事件）和 head_hl（台灣角度的問題），合計 22 字寬內');
+  if (!j.head || wid(j.head) + wid(j.head_hl) > 22) errors.push('v6 要寫 head（刊頭：事件）和 head_hl（第二行：可能影響什麼），合計 22 字寬內');
   if (!Array.isArray(j.cover) || j.cover.length !== 2 || j.cover.some(x => !x || wid(x) > 7)) errors.push('cover 要 2 行（片頭大字），每行 7 字內');
   if (j.cover_num != null && (!String(j.cover_num).trim() || wid(j.cover_num) > 5.5)) errors.push('cover_num（封面的大數字，例：「2,404 億」）太寬：數字加單位大約 6 個數字＋1 個中文字以內');  // 封面字 168px，一行約 5.5 個中文字寬
   if (sc.length < LIM.scenes[0] || sc.length > LIM.scenes[1]) errors.push('scenes 要 ' + LIM.scenes.join('–') + ' 場' + (short ? '（15 秒版）' : '') + '，現在 ' + sc.length);
@@ -223,7 +223,7 @@ function checkV6(j, errors) {
     if (last && !short && !lines.slice(0, -1).some(l => /留言/.test(l))) errors.push('最後一場要有一句請留言：問一個好回答的二選一，例：「你猜電子業還是傳產？留言告訴我」');
     if (last && !short && !lines.slice(0, -1).some(l => /收藏/.test(l))) errors.push('最後一場要有一句請收藏，給一個回來對照的日期，例：「先收藏，1 月 25 日拿出來對照」');
   });
-  if (!formula) errors.push('至少要有一個 formula（本節目換算／估算，把算式寫出來）');
+  // 2026-12-06 起換算不再每支都要（使用者：「不要著重在台灣」；硬換算成台幣的精華 FB 只有 8 次）
   if (chars < LIM.chars[0] || chars > LIM.chars[1]) errors.push('旁白總共 ' + chars + ' 字，' + (short ? '15 秒版要 ' + LIM.chars.join('–') + ' 字（約 12–15 秒）' : 'v6 要 ' + LIM.chars.join('–') + ' 字（約 60–85 秒）'));
   (j.evidence || []).forEach((x, i) => { if (!x || !/^https?:\/\//.test(x.url || '') || !x.source || !x.fact) errors.push('evidence 第 ' + (i + 1) + ' 項要有 source、url（你打開過的網址）、fact（那一頁寫的事實與數字）'); });
   return chars;
@@ -375,6 +375,7 @@ function check(dir, opts) {
   postText(j, en, known).forEach(([lvl, m]) => (lvl === 'warn' ? warns : errors).push(m));
   // 撞題只在寫稿時擋（routine）；short.yml 產生影片前的複查帶 --no-repeat，已經推上來的稿子照樣做成影片、照樣發（無論如何都要發文）
   if (!opts.noRepeat) repeats(j, issues, folder, en, isB).forEach(m => errors.push(m));
+  if (!opts.noRepeat && !en) topicRepeats(j, issues, folder, isB).forEach(m => (m.soft ? warns : errors).push(m.text));
   return { errors, warns, chars, en };
 }
 
@@ -450,7 +451,39 @@ function repeats(j, issues, folder, en, isB) {
   return out;
 }
 
-module.exports = { check, numbersIn };
+// 同一件事 7 天內不再講（使用者 2026-12-06 同意）：12/6 傍晚那支「油價連 12 週凍漲、已吸收 370.7 億」重講 12/3 的「中油連 11 週凍漲、已吸收 363.9 億」，
+// 數字都變了（上面的數字比對抓不到），Facebook 只給 12 次。改比用字：標題、topic、開場大標題、標籤裡的中文兩字詞，去掉「台灣」「為什麼」這種到處都有的。
+// 11/20–12/6 實測：同一件事共用 10 個詞、3 個標籤；不同的事最多 4 個詞、2 個標籤（「台積電」「台股」這種）。
+// 真的有新進展（例如 Fed 前一天預告、今天公布結果）在 self_review.follow_up 寫新在哪裡，就只提醒不擋
+const TOPIC_STOP = new Set(['台灣', '美國', '台股', '一天', '今天', '昨天', '億元', '萬元', '元的', '一張', '台幣', '為什', '什麼', '麼一', '漲了', '跌了', '天漲', '天跌', '股一', '大漲', '大跌', '還在', '還沒', '一個', '多少', '個月', '這週', '上週']);
+const topicWords = s => {
+  const out = new Set();
+  String([s.title, s.topic, ((s.scenes || [])[0] || {}).title, (s.tags || []).join(' ')].join(' ')).replace(/\*/g, '').replace(/[^一-鿿]+/g, ' ').split(' ').filter(Boolean)
+    .forEach(w => { for (let i = 0; i < w.length - 1; i++) { const b = w.slice(i, i + 2); if (!TOPIC_STOP.has(b)) out.add(b); } });
+  return out;
+};
+function topicRepeats(j, issues, folder, isB) {
+  const out = [], mine = topicWords(j), tags = j.tags || [];
+  const read = p => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return null; } };
+  const follow = String((j.self_review || {}).follow_up || '').trim();
+  for (let k = 0; k <= 7; k++) {
+    const d = new Date(Date.parse(folder + 'T00:00:00Z') - k * 864e5).toISOString().slice(0, 10);
+    for (const slot of ['', 'b']) {
+      if (k === 0 && (!isB || slot === 'b')) continue;  // 同一天：傍晚那支才比早上那支（同一天早上那支的撞題上面的數字比對也會抓）
+      const o = read(path.join(issues, d, slot, 'short.json'));
+      if (!o || !Array.isArray(o.scenes)) continue;
+      const theirs = topicWords(o), words = [...mine].filter(w => theirs.has(w)), tg = tags.filter(t => (o.tags || []).includes(t));
+      if (words.length < 6 && tg.length < 3) continue;
+      const what = '「' + String(o.title || '').slice(0, 24) + '」';
+      out.push(follow
+        ? { soft: true, text: '和 ' + d + (slot ? ' 傍晚' : ' 早上') + '那支' + what + '是同一件事（共用 ' + words.slice(0, 6).join('、') + '）；self_review.follow_up 說有新進展，開場要先講新的那件事' }
+        : { soft: false, text: '和 ' + d + (slot ? ' 傍晚' : ' 早上') + '那支' + what + '是同一件事（共用 ' + words.slice(0, 6).join('、') + (tg.length ? '，標籤 ' + tg.join('、') : '') + '），7 天內不再講同一件事：換一件；真的有新進展就在 self_review.follow_up 寫新在哪裡' });
+    }
+  }
+  return out;
+}
+
+module.exports = { check, numbersIn, topicWords };
 
 if (require.main === module) {
   const dir = process.argv[2];

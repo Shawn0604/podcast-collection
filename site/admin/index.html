@@ -1503,15 +1503,16 @@ const SLOTS = {
   mailAsia: { name: '每日報', kind: 'mail', mode: 'live', wave: 'asia', at: d => tzAt(d, 8, 0, TPE), hrs: 1.75, sub: '寄給亞洲讀者' },
   post: { name: '圖文', kind: 'post', at: d => tzAt(d, 8, 0, TPE), hrs: 2, from: '2026-11-18', keys: d => d >= EN_REGIONAL_FROM ? SOCIAL.filter(p => p[0] !== 'telegram-en') : SOCIAL, sub: '每日報圖卡' },
   shortA: { name: '早上影片', kind: 'video', at: d => tzAt(d, 8, 30, TPE), hrs: 3, from: '2026-11-24', keys: d => withYT(SHORT, 'youtube-shorts', d), ok: shortDay, sub: '中文短影音' },
-  clip1: { name: '精華 1', kind: 'clip', at: d => tzAt(d, 9, 0, TPE), hrs: 3, from: CLIPS_FROM, keys: () => CLIPS, sub: '早上那支的精華' },
+  // 精華 1：12/7 那支起改成隔天 6 點發（d＝影片那天；以前是當天 9 點，接在完整版後面 Facebook 幾乎不推）
+  clip1: { name: '精華 1', kind: 'clip', at: d => d >= SCHED7_FROM ? tzAt(dayShift(d, 1), 6, 0, TPE) : tzAt(d, 9, 0, TPE), hrs: 3, from: CLIPS_FROM, keys: () => CLIPS, sub: '早上那支的精華' },
   clip2: { name: '精華 2', kind: 'clip', at: d => tzAt(d, 15, 0, TPE), hrs: 1, from: CLIPS_FROM, keys: () => CLIPS, sub: '早上那支的精華' },
   mailEurope: { name: '每日報', kind: 'mail', mode: 'live-europe', wave: 'europe', at: d => tzAt(d, 8, 0, LDN), hrs: 2, sub: '寄給歐洲讀者' },
   clip3: { name: '精華 3', kind: 'clip', at: d => tzAt(d, 16, 0, TPE), hrs: 2, from: CLIPS_FROM, keys: () => CLIPS, sub: '早上那支的精華' },
   shortB: { name: '傍晚影片', kind: 'video', at: d => tzAt(d, 17, 0, TPE), hrs: 4, from: SHORT_B_FROM, keys: () => SHORT_B, sub: '中文短影音' },
   // 精華 5：12/4 以前是傍晚那支的第 2 段（隔天 3 點）；12/5 沒有；12/6 起是傍晚那支的第 1 段（完整版發出 45 分鐘後）
-  clip5: { name: '精華 5', kind: 'clip', at: d => d >= CLIPS8_FROM ? tzAt(d, 18, 0, TPE) : tzAt(dayShift(d, 1), 3, 0, TPE), hrs: 3, from: SHORT_B_FROM, ok: d => d !== '2026-12-05', keys: () => CLIPS, sub: '傍晚那支的精華' },
+  clip5: { name: '精華 5', kind: 'clip', at: d => d >= CLIPS8_FROM ? tzAt(d, d >= SCHED7_FROM ? 19 : 18, 0, TPE) : tzAt(dayShift(d, 1), 3, 0, TPE), hrs: 3, from: SHORT_B_FROM, ok: d => d !== '2026-12-05', keys: () => CLIPS, sub: '傍晚那支的精華' },
   // 精華 4：12/5 以前是傍晚那支的第 1 段（18 點起）；12/6 起是早上那支的第 4 段（17 點）
-  clip4: { name: '精華 4', kind: 'clip', at: d => tzAt(d, d >= CLIPS8_FROM ? 17 : 18, 0, TPE), hrs: 2, from: CLIPS_FROM, keys: () => CLIPS, sub: d => d >= CLIPS8_FROM ? '早上那支的精華' : '傍晚那支的精華' },
+  clip4: { name: '精華 4', kind: 'clip', at: d => tzAt(d, d >= CLIPS8_FROM && d < SCHED7_FROM ? 17 : 18, 0, TPE), hrs: 2, from: CLIPS_FROM, keys: () => CLIPS, sub: d => d >= CLIPS8_FROM ? '早上那支的精華' : '傍晚那支的精華' },
   mailAmericas: { name: '每日報', kind: 'mail', mode: 'live-americas', wave: 'americas', at: d => tzAt(d, 7, 0, NYC), hrs: 3, sub: '寄給美洲讀者' },
   tgEn: { name: '英文圖文', kind: 'post', at: d => tzAt(d, 7, 0, NYC), hrs: 3, from: EN_REGIONAL_FROM, keys: () => SOCIAL.filter(p => p[0] === 'telegram-en'), sub: 'Telegram 英文頻道' },
   shortEn: { name: '英文影片', kind: 'video', at: d => tzAt(d, 8, 0, NYC), hrs: 4, from: '2026-11-23', ok: d => !(typeof enStopped === 'function' && enStopped(d)), keys: d => withYT(SHORT_EN, 'youtube-shorts-en', d).filter(p => !enPaused(p[0], d)), sub: '英文短影音' },
@@ -1780,13 +1781,14 @@ async function renderTopics(useCached) {
   if (!items.length) { main.innerHTML = head + '<div class="card"><p class="empty">還沒有選題資料（下一次部署網站以後就有）</p></div>'; return; }
   const SLOT = { a: '早上那支', b: '傍晚那支' };
   const kindTag = k => k ? '<span class="tag tp-k" style="--kc:' + (KIND_C[k] || 'var(--muted)') + '">' + esc(k) + '</span>' : '<span class="tag">沒標類型</span>';
-  const gates = g => Array.isArray(g) ? '<span class="tp-gates">' + ['台灣', '長輩', '新鮮'].map((n, i) => '<span class="' + (g[i] ? 'ok' : 'no') + '">' + n + (g[i] ? ' ✓' : ' ✗') + '</span>').join('') + '</span>' : '';
+  // 選題三關：2026-12-07 起第一關從「台灣」改成「日報」（是今天日報三件事之一，使用者 2026-12-06）
+  const gates = (g, d) => Array.isArray(g) ? '<span class="tp-gates">' + [d >= SCHED7_FROM ? '日報' : '台灣', '長輩', '新鮮'].map((n, i) => '<span class="' + (g[i] ? 'ok' : 'no') + '">' + n + (g[i] ? ' ✓' : ' ✗') + '</span>').join('') + '</span>' : '';
   const nightly = auHM(Date.parse(t.today + 'T23:30:00+08:00')) + '（台北 23:30）';
   const fbLine = x => x.fb ? '<b>' + nfmt(x.fb.views) + '</b> 次觀看・<b>' + nfmt(x.fb.follows) + '</b> 位新追蹤<span class="note">（FB 主影片' + (x.fb.clips ? '＋' + x.fb.clips + ' 支精華' : '') + '）</span>'
     : '<span class="note">還沒有 FB 數字：每晚 ' + nightly + ' 記一次</span>';
   // ① 今天兩支（今天還沒寫就看最近一天）
   const day = (items.find(x => x.date <= t.today) || items[0]).date, todays = items.filter(x => x.date === day);
-  const slotCard = x => '<div class="tp-slot"><div class="tp-top"><span class="tp-when">' + SLOT[x.slot] + '</span>' + kindTag(x.kind) + gates(x.gates) + '</div>'
+  const slotCard = x => '<div class="tp-slot"><div class="tp-top"><span class="tp-when">' + SLOT[x.slot] + '</span>' + kindTag(x.kind) + gates(x.gates, x.date) + '</div>'
     + '<div class="tp-head">' + esc(x.head) + (x.head_hl ? '<span>' + esc(x.head_hl) + '</span>' : '') + '</div><p class="tp-title">' + esc(x.title) + '</p><p class="tp-fb">' + fbLine(x) + '</p>'
     + (x.candidates.length ? '<h3>寫之前想過的題目</h3><ol class="tp-cands">' + x.candidates.map((c, i) => '<li' + (i === 0 ? ' class="pick"' : '') + '><span>' + (i === 0 ? '<b>選這個</b>　' : '') + esc(c.t) + ' ' + (c.kind ? kindTag(c.kind) : '') + '</span>' + (c.why ? '<small>' + esc(c.why) + '</small>' : '') + '</li>').join('') + '</ol>'
       : '<p class="note">這支寫的時候還沒有記候選題（12/6 起每支記 3–5 個，選中的和沒選的原因都會列在這裡）</p>')

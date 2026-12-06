@@ -172,4 +172,19 @@ assert.deepStrictEqual(hint([Object.assign({}, base[0], { lines: ['南韓 11 月
 assert.ok(hint([Object.assign({}, base[0], { lines: ['日本央行總裁植田和男', '他說 12 月可能升息'] }), ...base.slice(1)]).some(w => /第 1 場的第一句沒有大數字/.test(w)), '從人名講起要提醒');
 assert.ok(hint([base[0], Object.assign({}, base[1], { lines: ['不過 1.25 元還是預估'] }), ...base.slice(2)]).some(w => /第 2 場用「不過」開頭/.test(w)), '連接詞開頭要提醒');
 assert.ok(hint([base[0], ...base.slice(1, -1), Object.assign({}, base[base.length - 1], { lines: ['所以你會怎麼做', ...base[base.length - 1].lines.slice(1)] })]).every(w => !/第 \d+ 場用/.test(w) || !new RegExp('第 ' + base.length + ' 場').test(w)), '最後一場不檢查連接詞');
+// 同一件事 7 天內不再講（2026-12-06）：12/6 傍晚那支重講 12/3 的中油凍漲要擋；寫了 follow_up 只提醒；不同的事不擋
+{
+  const oil3 = Object.assign({}, short, { date: '2026-12-03', title: '中油連 11 週凍漲、已吸收 363.9 億，荷莫茲海峽又有油輪觸雷', topic: '中油凍漲*吸收 363.9 億*', tags: ['油價', '中油', '荷莫茲海峽'] });
+  const oil6 = Object.assign({}, sb, { date: '2026-12-06', title: '油價連 12 週凍漲、已吸收 370.7 億，中油這週每公升扛 2.6 元', topic: '油價凍漲*已吸收 370.7 億*', tags: ['油價', '中油', '荷莫茲海峽'] });
+  put('2026-12-03', oil3); put('2026-12-06/b', oil6);
+  const rr = CS.check(path.join(tmpI, '2026-12-06', 'b'), {});
+  assert.ok(rr.errors.some(e => /2026-12-03 早上那支.*7 天內不再講同一件事/.test(e)), '3 天前講過的同一件事要擋：' + rr.errors.join('；'));
+  put('2026-12-06/b', Object.assign({}, oil6, { self_review: Object.assign({}, oil6.self_review, { follow_up: '中油宣布下週調漲，凍漲結束' }) }));
+  const rf = CS.check(path.join(tmpI, '2026-12-06', 'b'), {});
+  assert.ok(!rf.errors.some(e => /7 天內不再講/.test(e)) && rf.warns.some(w => /follow_up 說有新進展/.test(w)), '有新進展只提醒');
+  put('2026-12-06/b', Object.assign({}, oil6, { title: '美國 11 月工作不增反減 6,000 個', topic: '美國就業*轉弱*', tags: ['就業', 'Fed'] }));
+  assert.ok(!CS.check(path.join(tmpI, '2026-12-06', 'b'), {}).errors.some(e => /7 天內不再講/.test(e)), '不同的事不擋');
+  put('2026-12-11/b', oil6);
+  assert.ok(!CS.check(path.join(tmpI, '2026-12-11', 'b'), {}).errors.some(e => /2026-12-03.*7 天內不再講/.test(e)), '超過 7 天不擋');
+}
 console.log('test_clips：全部通過');

@@ -35,14 +35,15 @@ const SHORT_EN_ON = false;  // 英文短影音完全停掉（使用者 2026-12-0
 const SHORTS_URL = 'https://fiveminute-shorts.pages.dev';
 // 2026-12-06 起每支影片 4 段、一天 8 支（使用者 2026-12-05「主影片照舊、精華加量」）：1–4 早上那支、5–8 傍晚那支；
 // 一大早 3、4、5 點發昨天傍晚那支的精華 6、7、8，精華 4 排 17 點，精華 5 等傍晚那支完整版
+// 2026-12-07 起精華 1 改成隔天 6 點發（使用者 2026-12-06 同意）：09 點發的精華 1 是 45 分鐘前那支完整版的開頭，Facebook 連三天只給 10–25 次（同一支影片 IG 照常）
 const CLIP_PER = 4;
 const CLIP_PLAN = [
-  { n: 6, from: 3, to: 5, prev: true }, { n: 7, from: 4, to: 6, prev: true }, { n: 8, from: 5, to: 7, prev: true }, { n: 1, from: 9, to: 12 },
+  { n: 6, from: 3, to: 5, prev: true }, { n: 7, from: 4, to: 6, prev: true }, { n: 8, from: 5, to: 7, prev: true }, { n: 1, from: 6, to: 7, prev: true },
   { n: 2, from: 15, to: 16 }, { n: 3, from: 16, to: 18 }, { n: 4, from: 17, to: 19 }, { n: 5, from: 18, to: 21, afterB: true },  // afterB：傍晚那支完整版發出 45 分鐘後才發
 ];
-// 傍晚那支中文（issues/日期/b，2026-12-03）：台北 15 點起發完整版（2026-12-05 起 routine 14:00 那次寫，交易日約 15:30 前推上；原本 17 點起、15:00 那次寫）。網站上有落地頁 /v/日期/b/＝稿子推上來了才觸發，
+// 傍晚那支中文（issues/日期/b，2026-12-03）：台北 17 點起發完整版（routine 14:00 那次寫；12/5–12/6 試過 15 點起，Facebook 兩天各只給 10、12 次，17 點時 559、827 次，使用者 2026-12-06 同意改回 17 點）。網站上有落地頁 /v/日期/b/＝稿子推上來了才觸發，
 // 還沒有就下一小時再看，到 20 點為止（short.yml 發文時會自己產生影片，推上來時影片沒做成也補得回來）
-const SHORT_B_AT = { from: 15, to: 20 }, SHORT_B_KEY = 'wave_shortb_';
+const SHORT_B_AT = { from: 17, to: 20 }, SHORT_B_KEY = 'wave_shortb_';
 const SHORT_EN_KEY = 'wave_shorten_'; // 指令碼屬性：今天（台北日期）觸發英文短影音的時間；waveTick 只留今天的
 const cleanTz = tz => /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(String(tz || '')) ? String(tz) : '';
 function waveOf(tz) {
