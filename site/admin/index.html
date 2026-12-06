@@ -58,7 +58,8 @@
   .tp-when { font-weight:700; font-size:14px; }
   .tp-gates { display:inline-flex; gap:6px; font-size:12px; } .tp-gates .ok { color:var(--good); } .tp-gates .no { color:var(--red); }
   .tp-head { font-size:19px; font-weight:700; line-height:1.4; } .tp-head span { display:block; color:var(--ink2); font-size:16px; }
-  .tp-title { margin:6px 0 0; color:var(--ink2); font-size:14px; } .tp-fb { margin:8px 0 0; font-size:14px; }
+  .tp-title { margin:6px 0 0; color:var(--ink2); font-size:14px; }
+  .tp-why { display:grid; grid-template-columns:auto 1fr; gap:4px 10px; margin:10px 0 0; font-size:14px; } .tp-why dt { color:var(--muted); } .tp-why dd { margin:0; } .tp-fb { margin:8px 0 0; font-size:14px; }
   .tp-slot h3 { font-size:13px; color:var(--muted); margin:14px 0 6px; }
   .tp-cands { margin:0; padding-left:20px; font-size:14px; } .tp-cands li { margin:0 0 6px; } .tp-cands li.pick b { color:var(--good); }
   .tp-cands small { display:block; color:var(--muted); font-size:12px; }
@@ -1782,7 +1783,7 @@ async function renderTopics(useCached) {
   const SLOT = { a: '早上那支', b: '傍晚那支' };
   const kindTag = k => k ? '<span class="tag tp-k" style="--kc:' + (KIND_C[k] || 'var(--muted)') + '">' + esc(k) + '</span>' : '<span class="tag">沒標類型</span>';
   // 選題三關：2026-12-07 起第一關從「台灣」改成「日報」（是今天日報三件事之一，使用者 2026-12-06）
-  const gates = (g, d) => Array.isArray(g) ? '<span class="tp-gates">' + [d >= SCHED7_FROM ? '日報' : '台灣', '長輩', '新鮮'].map((n, i) => '<span class="' + (g[i] ? 'ok' : 'no') + '">' + n + (g[i] ? ' ✓' : ' ✗') + '</span>').join('') + '</span>' : '';
+  const gates = (g, d) => Array.isArray(g) ? '<span class="tp-gates">' + (d >= SCHED7_FROM ? ['日報', '共鳴', '新知'] : ['台灣', '長輩', '新鮮']).map((n, i) => '<span class="' + (g[i] ? 'ok' : 'no') + '">' + n + (g[i] ? ' ✓' : ' ✗') + '</span>').join('') + '</span>' : '';
   const nightly = auHM(Date.parse(t.today + 'T23:30:00+08:00')) + '（台北 23:30）';
   const fbLine = x => x.fb ? '<b>' + nfmt(x.fb.views) + '</b> 次觀看・<b>' + nfmt(x.fb.follows) + '</b> 位新追蹤<span class="note">（FB 主影片' + (x.fb.clips ? '＋' + x.fb.clips + ' 支精華' : '') + '）</span>'
     : '<span class="note">還沒有 FB 數字：每晚 ' + nightly + ' 記一次</span>';
@@ -1792,6 +1793,7 @@ async function renderTopics(useCached) {
     + '<div class="tp-head">' + esc(x.head) + (x.head_hl ? '<span>' + esc(x.head_hl) + '</span>' : '') + '</div><p class="tp-title">' + esc(x.title) + '</p><p class="tp-fb">' + fbLine(x) + '</p>'
     + (x.candidates.length ? '<h3>寫之前想過的題目</h3><ol class="tp-cands">' + x.candidates.map((c, i) => '<li' + (i === 0 ? ' class="pick"' : '') + '><span>' + (i === 0 ? '<b>選這個</b>　' : '') + esc(c.t) + ' ' + (c.kind ? kindTag(c.kind) : '') + '</span>' + (c.why ? '<small>' + esc(c.why) + '</small>' : '') + '</li>').join('') + '</ol>'
       : '<p class="note">這支寫的時候還沒有記候選題（12/6 起每支記 3–5 個，選中的和沒選的原因都會列在這裡）</p>')
+    + (x.resonance || x.learn ? '<dl class="tp-why">' + (x.resonance ? '<dt>共鳴</dt><dd>' + esc(x.resonance) + '</dd>' : '') + (x.learn ? '<dt>新知</dt><dd>' + esc(x.learn) + '</dd>' : '') + '</dl>' : '')
     + (x.peer ? '<p class="note">寫的時候參考的同類：' + esc(x.peer.name) + '「' + esc(x.peer.topic) + '」</p>' : '') + '</div>';
   const slots = ['a', 'b'].map(s => todays.find(x => x.slot === s) || null);
   const todayCard = '<div class="card"><h2>' + (day === t.today ? '今天' : '最近一天 ' + md(day)) + '的兩支　<span class="note">寫好推上來、網站部署完就會出現</span></h2>'

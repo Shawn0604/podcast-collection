@@ -173,6 +173,10 @@ function hintsV6(j) {
   // 後台〈選題〉（2026-12-06）：題目類型和寫之前想過的候選題
   if (!j.kind) out.push('short.json 要寫 "kind"（題目類型：' + TOPIC_KINDS.join('、') + ' 擇一），後台〈選題〉照它算每一類的流量');
   const tp = j.self_review && Array.isArray(j.self_review.topics) ? j.self_review.topics : [];
+  // 共鳴與新知（使用者 2026-12-06：「重點是 1 大家要有共鳴 2 影片真的有內容是大家不知道但需要知道或是好奇的」）
+  const sr0 = j.self_review || {};
+  if (!String(sr0.resonance || '').trim()) out.push('self_review.resonance 要寫一句話：共鳴在哪（他為什麼會覺得跟自己有關，例：很多長輩有美元定存和美元保單）');
+  if (!String(sr0.learn || '').trim()) out.push('self_review.learn 要寫一句話：看完他會多知道什麼（原本不知道、需要知道或好奇的事）；寫不出來就換一件');
   if (tp.length < 3) out.push('self_review.topics 要寫 3–5 個寫之前想過的候選題（選中的放第一個）：{"t":"題目","kind":"新聞事件","why":"選它或沒選的原因"}');
   const open = s => { const l = (s && s.lines) || ['']; return String(l[0] || '') + (l.length > 1 && String(l[0] || '').length <= 10 ? String(l[1]) : ''); };
   // 今天這支排到「第一句」實驗的 B 組（例如第一句先講事情、數字放後面）：照實驗寫，不提醒第一句要有大數字

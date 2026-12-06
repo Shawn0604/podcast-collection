@@ -187,4 +187,13 @@ assert.ok(hint([base[0], ...base.slice(1, -1), Object.assign({}, base[base.lengt
   put('2026-12-11/b', oil6);
   assert.ok(!CS.check(path.join(tmpI, '2026-12-11', 'b'), {}).errors.some(e => /2026-12-03.*7 天內不再講/.test(e)), '超過 7 天不擋');
 }
+// 共鳴、新知（2026-12-06）：沒寫要提醒，寫了不提醒
+{
+  put('2026-12-02', Object.assign({}, short, { self_review: {} }));
+  const w0 = CS.check(path.join(tmpI, '2026-12-02'), { noRepeat: true }).warns;
+  assert.ok(w0.some(w => /self_review\.resonance/.test(w)) && w0.some(w => /self_review\.learn/.test(w)), '沒寫共鳴、新知要提醒');
+  put('2026-12-02', Object.assign({}, short, { self_review: { resonance: '很多長輩有美元保單', learn: '預估多 9 萬個，結果少 6,000 個' } }));
+  const w1 = CS.check(path.join(tmpI, '2026-12-02'), { noRepeat: true }).warns;
+  assert.ok(!w1.some(w => /resonance|self_review\.learn/.test(w)), '寫了就不提醒');
+}
 console.log('test_clips：全部通過');
