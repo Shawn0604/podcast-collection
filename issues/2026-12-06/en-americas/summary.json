@@ -1,0 +1,43 @@
+{
+ "date": "2026-12-06",
+ "subject": "📬 Week in review | US hiring stalled, Nvidia slid",
+ "headline": "US employers cut 6,000 jobs in November as Nvidia had a rough week",
+ "takeaways": [
+  "US employers cut 6,000 jobs in November. That may keep next week's Fed hike small.",
+  "Nvidia fell almost 8% Friday after delaying its quarterly filing. AI giants now steer your index fund.",
+  "The Fed decides Wednesday at 2 PM ET. Its 2027 outlook could move loan rates."
+ ],
+ "takeaway_events": [
+  "US November jobs report",
+  "Nvidia late filing",
+  "Fed December meeting"
+ ],
+ "items": 6,
+ "dropped": [
+  {
+   "title": "US 10-year yield tops 5%",
+   "why": "Overtaken by Friday's weak jobs report, which pulled yields down"
+  },
+  {
+   "title": "Salesforce slides on soft forecast",
+   "why": "One company; Nvidia told the AI-revenue story better"
+  },
+  {
+   "title": "OpenAI sales stall, per WSJ",
+   "why": "Only a secondhand report of the WSJ story"
+  },
+  {
+   "title": "NSA warns on AI and encryption",
+   "why": "Space limit; no clear market follow-through"
+  },
+  {
+   "title": "Tesla and SpaceX merger talks",
+   "why": "Secondhand report; no deal by Friday"
+  },
+  {
+   "title": "Record Cyber Monday spending",
+   "why": "Forecast only; overtaken by jobs data"
+  }
+ ],
+ "notes": "Weekly review rebuilt from this week's en-americas issues; no new reporting. One search found no Nvidia 10-Q yet, so the Dec 9 deadline stands. Markets table from DATA_OFFLINE markets_table.js --en --week (Yahoo unreachable); Action refreshes it."
+}
