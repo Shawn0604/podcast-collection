@@ -273,9 +273,9 @@ assert.deepStrictEqual([rvr.source_rule, rvr.flip], ['person', true]);
 // 15. 片長實驗（E5，2026-12-05）：B 組的 short.json 要寫 "length": "15s"（check_short 照 15 秒版的字數檢查）；A 組不能寫
 const vlen = { field: 'length', re: '^15s$' };
 assert.deepStrictEqual([X.verifies(vlen, '15s'), X.verifies(vlen, ''), X.verifies(vlen, 'short')], [true, false, false]);
-// E5 後來改成直接上線（使用者 2026-12-05「主影片照舊、精華加量」）：用現有數據決定，12/22 看每天帶來的追蹤
+// E5 後來改成直接上線（使用者 2026-12-05「主影片照舊、精華加量」）：用現有數據決定，12/24 看每天帶來的追蹤（第 4、8 支 12-08 才真的發出去）
 const realE5 = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'research', 'experiments.json'), 'utf8')).items.find(e => e.id === 'E5');
-assert.ok(realE5 && realE5.source === 'user' && realE5.design === 'data' && realE5.status === 'decided' && realE5.result.winner === 'B' && realE5.result.verify_on === '2026-12-22' && realE5.verify_metric === 'daily_follows', 'E5 精華加量：已上線、12/22 驗收每天的追蹤');
+assert.ok(realE5 && realE5.source === 'user' && realE5.design === 'data' && realE5.status === 'decided' && realE5.result.winner === 'B' && realE5.result.verify_on === '2026-12-24' && realE5.verify_metric === 'daily_follows', 'E5 精華加量：12/08 才真的一天 8 支、12/24 驗收每天的追蹤');
 // 指標 follows（每支影片帶來的追蹤，2026-12-05 使用者：「以每支影片來說 97/13 遠遠大於 38/10」）：發片 72 小時後才算；同一天兩支相減
 assert.strictEqual(X.value('follows', { age_h: 80, fb: { reach: 100, follows: 4 } }), 4);
 assert.strictEqual(X.value('follows', { age_h: 48, fb: { reach: 100, follows: 4 } }), null, '72 小時前追蹤還沒穩，不算');

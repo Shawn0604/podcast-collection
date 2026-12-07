@@ -1,5 +1,5 @@
 # 中文短影音的短版（使用者 2026-12-02：先專注短影音、提高曝光）：早上 short.yml 做主影片時順便做四支 10–25 秒的短版
-# （tool/explainer/clips.py → fiveminute-shorts.pages.dev/日期-c1.mp4、-c2.mp4、-c3.mp4、-clips.json），這裡依 Apps Script 的時段發：
+# （tool/explainer/clips.py → fiveminute-shorts.pages.dev/日期-c1.mp4 … -c4.mp4、-clips.json），這裡依 Apps Script 的時段發：
 # 台北一大早 3、4、5 點（昨天傍晚那支的精華 6、7、8）、9 點起（早上那支的精華 1），下午 3 點起：15、16、17 點精華 2、3、4，傍晚那支完整版發出後一小時精華 5；
 # 精華 5–8 是傍晚那支（issues/日期/b，日期-b-c1..4.mp4；2026-12-06 起每支 4 段、一天 8 支，使用者 2026-12-05「主影片照舊、精華加量」）。使用者 2026-12-03：觀眾多是長輩，分一大早（3 點起）和下午 3 點起兩段發
 # （2026-12-03 起，使用者：一天 2+6），到 Facebook、Instagram Reels、YouTube Shorts（tool/short_post.js clip 1..8）。今天沒有短版就跳過，不算失敗。見 docs/shorts-v6.md〈短版〉。

@@ -204,17 +204,18 @@ jobs:
           cp "_shorts/$d.mp4" "_shorts/$d.srt" _site_shorts/
           # 稿子指紋：定時發文時和 short.json 比對，一樣就直接沿用這支影片
           sha1sum "${{ steps.d.outputs.dir }}/short.json" | cut -c1-40 > "_site_shorts/$d.sha"
-          # 中文 v6 的三支短版（tool/explainer/clips.py；clips.yml 依 Apps Script 的時段發；傍晚那支是 日期-b-c1..3）
-          for f in "_shorts/$d-c1.mp4" "_shorts/$d-c2.mp4" "_shorts/$d-c3.mp4" "_shorts/$d-clips.json"; do [ -f "$f" ] && cp "$f" _site_shorts/ || true; done
+          # 中文 v6 的四支短版（tool/explainer/clips.py N=4；clips.yml 依 Apps Script 的時段發；傍晚那支是 日期-b-c1..4）
+          # 2026-12-07 修：12-06 精華加到 4 段時這裡還只帶 c1–c3，第 4、8 支一直 404 沒發出去。改段數要一起改這裡
+          for f in "_shorts/$d-c1.mp4" "_shorts/$d-c2.mp4" "_shorts/$d-c3.mp4" "_shorts/$d-c4.mp4" "_shorts/$d-clips.json"; do [ -f "$f" ] && cp "$f" _site_shorts/ || true; done
           # 每次上傳會蓋掉整個網址專案：同一天的其他影片（英文版、傍晚那支）、短版還在網址上就一起帶著（要留到晚上發文、短版留到 22 點多）
           D="${{ steps.d.outputs.date }}"
           # 2026-12-03（LINE 每天附前一天最多人看的那支，使用者：三項都做）：前 6 天的中文影片、短版和縮圖也一起帶著，LINE 裡的影片一週內都點得開
           OLD=""
           for k in 1 2 3 4 5 6; do
             P=$(date -u -d "$D -$k day" +%F)
-            for s in "" "-b"; do OLD="$OLD $P$s.mp4 $P$s.jpg $P$s-c1.mp4 $P$s-c2.mp4 $P$s-c3.mp4 $P$s-c1.jpg $P$s-c2.jpg $P$s-c3.jpg $P$s-clips.json"; done
+            for s in "" "-b"; do OLD="$OLD $P$s.mp4 $P$s.jpg $P$s-c1.mp4 $P$s-c2.mp4 $P$s-c3.mp4 $P$s-c4.mp4 $P$s-c1.jpg $P$s-c2.jpg $P$s-c3.jpg $P$s-c4.jpg $P$s-clips.json"; done
           done
-          for f in "$D.mp4" "$D.srt" "$D.jpg" "$D-en.mp4" "$D-en.srt" "$D-c1.mp4" "$D-c2.mp4" "$D-c3.mp4" "$D-c1.jpg" "$D-c2.jpg" "$D-c3.jpg" "$D-clips.json" "$D-b.mp4" "$D-b.srt" "$D-b.jpg" "$D-b-c1.mp4" "$D-b-c2.mp4" "$D-b-c3.mp4" "$D-b-c1.jpg" "$D-b-c2.jpg" "$D-b-c3.jpg" "$D-b-clips.json" "$D.sha" "$D-b.sha" $OLD; do
+          for f in "$D.mp4" "$D.srt" "$D.jpg" "$D-en.mp4" "$D-en.srt" "$D-c1.mp4" "$D-c2.mp4" "$D-c3.mp4" "$D-c4.mp4" "$D-c1.jpg" "$D-c2.jpg" "$D-c3.jpg" "$D-c4.jpg" "$D-clips.json" "$D-b.mp4" "$D-b.srt" "$D-b.jpg" "$D-b-c1.mp4" "$D-b-c2.mp4" "$D-b-c3.mp4" "$D-b-c4.mp4" "$D-b-c1.jpg" "$D-b-c2.jpg" "$D-b-c3.jpg" "$D-b-c4.jpg" "$D-b-clips.json" "$D.sha" "$D-b.sha" $OLD; do
             [ -f "_site_shorts/$f" ] && continue
             curl -sfL "https://fiveminute-shorts.pages.dev/$f" -o "_site_shorts/$f" || { rm -f "_site_shorts/$f"; continue; }
             # 找不到的檔案以前會拿到首頁（200、約 200 bytes）被當成影片帶上去：字幕檔真的會有 1KB 以上、影片 100KB 以上，太小就丟掉
