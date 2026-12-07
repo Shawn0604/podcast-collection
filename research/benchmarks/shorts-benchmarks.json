@@ -1,6 +1,6 @@
 {
   "note": "每週模仿檢討（docs/shorts-v6.md〈每週模仿檢討〉）的學習對象。使用者 2026-12-02：不限晶思，符合這三點的都可以學：1 Facebook Reels、2 差不多的內容（台股、半導體、AI、總經、政策的新聞解說）、3 觀看、按讚、分享最多。2026-12-05 加第 4 點：同類才學（使用者 2026-12-05：長的 Reels 就算熱度很高也不算同類，以目前的資源也學不來）：90 秒內、靠畫面（圖卡、動畫、資料畫面）和配音講，不是真人主講、新聞台或談話節目片段。每週用 Facebook 影片搜尋（Reel、本週）重新找，benchmarks 只是起點；每週找到的寫進 weekly，連續上榜的升到 benchmarks",
-  "updated": "2026-12-02",
+  "updated": "2026-12-07",
   "ours": {
     "name": "早上五分鐘",
     "facebook_reels": "https://www.facebook.com/profile.php?id=61596278114949&sk=reels_tab"
@@ -90,6 +90,93 @@
           "age": "22 小時",
           "views": "2",
           "note": "同一個題材（外資回補），Jay超人 10 萬次"
+        }
+      ]
+    },
+    {
+      "week": "2026-12-07",
+      "found_by": "每週模仿檢討：學習對象由 research/growth-watch.json 的起號成長排行決定；搜尋 11 個關鍵字（台股、台積電、輝達、外資、關稅、半導體、AI、升息、美股、匯率、台股崩盤）找新粉專與題材",
+      "items": [
+        {
+          "name": "Jay超人（ZhiJay Wen）",
+          "role": "學習對象",
+          "title": "台股兩天漲了 2,232 點 是真的 還是假的 我不猜 直接看證據",
+          "url": "https://www.facebook.com/reel/4621969954748435/",
+          "age": "6 天（12/1）",
+          "views": "25 萬",
+          "reactions": 2129,
+          "comments": 10,
+          "shares": 84,
+          "note": "1 分 5 秒手繪白板；同一張板子一路累積：正三證據、反三證據、我的看法、接下來三個訊號"
+        },
+        {
+          "name": "Jay超人（ZhiJay Wen）",
+          "role": "學習對象",
+          "title": "這兩根 K 棒 哪一根代表要賣",
+          "url": "https://www.facebook.com/reel/1794890198276935/",
+          "age": "2 天（12/5）",
+          "views": "23 萬",
+          "reactions": 1227,
+          "comments": 543,
+          "note": "1 分 35 秒；開場考題、五種型態、置頂留言領免費講義（留言 543）"
+        },
+        {
+          "name": "晶思 Chip Think",
+          "role": "學習對象",
+          "title": "七成營收押在一個租戶，美國新規上路，柔佛的 DayOne 擱置上市",
+          "url": "https://www.facebook.com/reel/1792978441784571/",
+          "age": "10 天（11/27）",
+          "views": "7.1 萬",
+          "reactions": 500,
+          "comments": 13,
+          "shares": 85,
+          "note": "1 分 3 秒；衛星圖、69.2% 圓環、時間線、90 天倒數；結尾「如果你是老闆」"
+        },
+        {
+          "name": "韭等了",
+          "role": "學習對象（排行第 3，只發 2 支）",
+          "title": "下週四 12/10 這 24 小時，美股跟台股竟然要連爆四顆核彈",
+          "url": "https://www.facebook.com/reel/2098849290761403/",
+          "age": "1 天（12/6）",
+          "views": "4 萬",
+          "reactions": 268,
+          "comments": 3,
+          "note": "54 秒；「最危險 48 小時」事件清單一條一條加上去；導去 12 分鐘 YouTube"
+        },
+        {
+          "name": "豪享生活",
+          "role": "題材參考（這週排行第 4，畫面沒截到）",
+          "title": "12/2 加權指數開盤 1 分鐘最多漲 1,115.32 點…",
+          "url": "https://www.facebook.com/reel/1178996287967570/",
+          "age": "5 天",
+          "views": "5 萬",
+          "reactions": 515,
+          "comments": 2,
+          "note": "2 分 8 秒每日收盤，超過 90 秒"
+        },
+        {
+          "name": "露比爸-rubydaddy",
+          "role": "題材參考",
+          "title": "台股今天一開盤就崩，盤中重挫逾2000點",
+          "views": "13 萬",
+          "reactions": 1432,
+          "comments": 28,
+          "note": "12/7 台股大跌當天"
+        },
+        {
+          "name": "豪斯 House",
+          "role": "題材參考",
+          "title": "美股要改成全天交易啦",
+          "views": "10 萬",
+          "note": "27 秒，追蹤 4.2 萬，不是起號帳號"
+        },
+        {
+          "name": "早上五分鐘（我們）",
+          "role": "對照",
+          "title": "中油連 11 週凍漲、已吸收 363.9 億，荷莫茲海峽又有油輪觸雷",
+          "url": "https://www.facebook.com/reel/1965995208145279/",
+          "views": "6,844（24 小時）",
+          "note": "本週最好的主影片，15 個追蹤"
         }
       ]
     }
