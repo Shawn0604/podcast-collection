@@ -297,11 +297,11 @@
       "to": "2026-12-05",
       "clip": {
        "n": 17,
-       "follows": 105,
+       "follows": 106,
        "mean": 6.2,
        "median": 0,
-       "top": 74,
-       "stable": 7
+       "top": 75,
+       "stable": 11
       },
       "main": {
        "n": 17,
@@ -309,20 +309,20 @@
        "mean": 3.2,
        "median": 0,
        "top": 34,
-       "stable": 12
+       "stable": 14
       },
       "p": 70,
       "without_top": {
        "mean": 1.9,
-       "share": 70
+       "share": 71
       }
      },
      "before": {
-      "n": 7,
+      "n": 13,
       "days": 2,
-      "follows": 27,
-      "per_day": 13.5,
-      "per_video": 3.9,
+      "follows": 29,
+      "per_day": 14.5,
+      "per_video": 2.2,
       "from": "2026-12-03",
       "to": "2026-12-05"
      },
@@ -351,7 +351,7 @@
       "top": null,
       "stable": 0
      },
-     "waiting": 10,
+     "waiting": 14,
      "first_stable": "2026-12-09"
     }
    }
