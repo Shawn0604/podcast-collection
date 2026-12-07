@@ -183,7 +183,7 @@ function hintsV6(j) {
   if (!String(sr0.learn || '').trim()) out.push('self_review.learn 要寫一句話：看完他會多知道什麼（原本不知道、需要知道或好奇的事）；寫不出來就換一件');
   // 題目來源（使用者 2026-12-06 同意放寬）：今日重點三件事為主，日報內文、英文亞洲版明顯更強也可以，要寫為什麼
   const FROM = ['今日重點', '日報內文', '英文亞洲版'];
-  if (!FROM.includes(sr0.from)) out.push('self_review.from 要寫題目從哪裡來：' + FROM.join('、') + ' 擇一');
+  if (sr0.sequel) { /* 續集不用從三件事挑 */ } else if (!FROM.includes(sr0.from)) out.push('self_review.from 要寫題目從哪裡來：' + FROM.join('、') + ' 擇一');
   else if (sr0.from !== '今日重點' && !String(sr0.why_over_three || '').trim()) out.push('題目不是今日重點三件事：self_review.why_over_three 要寫一句話，為什麼它的共鳴和新知比三件事都強');
   // 開頭先點出情緒（使用者 2026-12-07 同意）：三支爆款背後都有很強的情緒（台股暴跌＝怕、南韓出口翻倍＝比、中油凍漲＝錢包），沒有的題材觸及只有個位數到幾百
   if (!EMOTIONS.includes(sr0.emotion)) out.push('self_review.emotion 要寫這件事讓他有感的是哪一種：' + EMOTIONS.join('、') + ' 擇一（怕＝損失或風險就在身邊、比＝台灣和別人比或今年和以前比、錢包＝他自己口袋多或少）；三種都沒有就換一件，第一句用事實把這個感覺和大數字一起講出來');
@@ -479,7 +479,8 @@ function repeats(j, issues, folder, en, isB) {
   return out;
 }
 
-// 爆款續集（使用者 2026-12-07：「4 做」，tool/sequel.js）：最近 2 天有一支 FB 觸及破 5,000、還沒做續集，傍晚那支就做它的續集
+// 爆款續集（使用者 2026-12-07：「4 做」，tool/sequel.js）：最近 2 天有一支 FB 觸及破 5,000、還沒做續集，就做它的續集。
+//   誰做（使用者 2026-12-07「放早上那支」）：週一到週五早上那支（傍晚固定是台股收盤），週六、週日傍晚那支
 // self_review.sequel {"of":"日期|a 或 b","new":"多了什麼"} 指到真的稿子，7 天不撞題就只提醒不擋（見 topicRepeats）；做不到寫 sequel_skip
 function hintsSequel(j, folder, isB) {
   const out = [], sr = j.self_review || {}, sq = sr.sequel;
@@ -489,9 +490,11 @@ function hintsSequel(j, folder, isB) {
     if (!String(sq.new || '').trim()) out.push('self_review.sequel.new 要寫一句話：這支續集多了什麼上一支沒有的（新數字、新進展，或看完上一支最想問的那個問題的答案）');
     return out;
   }
-  if (!isB || String(sr.sequel_skip || '').trim()) return out;
+  if (String(sr.sequel_skip || '').trim()) return out;
+  const dow = new Date((j.date || '') + 'T12:00:00Z').getUTCDay(), weekday = dow >= 1 && dow <= 5;
+  if (isB === weekday) return out;  // 平日傍晚＝收盤、週末早上＝三件事：不提醒
   const p = S.pending(folder)[0];
-  if (p) out.push('最近有一支起來了：' + (+p.posted.slice(5, 7)) + '/' + (+p.posted.slice(8, 10)) + '「' + String(p.hit).slice(0, 24) + '」FB 觸及 ' + p.reach.toLocaleString('en-US') + '，這支（傍晚）要做它的續集（6.6b〈續集〉）：self_review 加 "sequel": {"of":"' + p.key + '",…}；真的做不到在 self_review.sequel_skip 寫原因');
+  if (p) out.push('最近有一支起來了：' + (+p.posted.slice(5, 7)) + '/' + (+p.posted.slice(8, 10)) + '「' + String(p.hit).slice(0, 24) + '」FB 觸及 ' + p.reach.toLocaleString('en-US') + '，這支要做它的續集（' + (isB ? '6.6b〈續集〉' : '6.6〈平日續集〉') + '）：self_review 加 "sequel": {"of":"' + p.key + '",…}；真的做不到在 self_review.sequel_skip 寫原因');
   return out;
 }
 
