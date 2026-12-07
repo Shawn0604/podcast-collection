@@ -1,0 +1,60 @@
+{
+ "date": "2026-12-07",
+ "items": [
+  {
+   "section": "macro",
+   "type": "Article",
+   "source": "Fortune",
+   "title": "Fed hike may be a mistake, some warn",
+   "url": "https://fortune.com/2026/12/06/fed-rate-hike-economy-recession-inflation-ai-capex-boom-fomc-meeting/",
+   "length": "5-min read",
+   "verified": "webfetch",
+   "event": "Fed December meeting",
+   "published": "2026-12-06",
+   "tier": "原始報導",
+   "confirm": "https://www.cna.com.tw/news/aopl/202612073001.aspx",
+   "why": "The week's biggest rate decision, with a credible case against hiking"
+  },
+  {
+   "section": "tw",
+   "type": "Official",
+   "source": "Nasdaq",
+   "title": "US stocks now trade overnight in Asia",
+   "url": "https://www.nasdaq.com/23-5-trading",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "US 23-hour trading",
+   "published": "2026-12-06",
+   "tier": "一手",
+   "confirm": "https://www.cna.com.tw/news/afe/202612070008.aspx",
+   "why": "US trading now overlaps Asian hours, directly affecting readers who own US stocks"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Fed",
+   "title": "Fed decision. A pause could ease pressure on Asian currencies.",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US November inflation. A hot reading could mean more hikes.",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BOJ",
+   "title": "Bank of Japan meets. A hike could lift the yen.",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
