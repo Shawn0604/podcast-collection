@@ -998,7 +998,8 @@ def main(issue_dir, out_dir):
         raise SystemExit(f'影片 {total:.1f} 秒，超過 58 秒（稿子太長）')
 
 
-V6_MAX = 88  # 秒：Facebook Reels 上限 90 秒
+V6_MAX = 88  # 秒：一般 v6 的上限（原本照 FB Reels 90 秒；FB 用 /videos 上傳沒有這個限制）
+V6_MAX_SERIES = {'台股收盤': 130}  # 使用者 2026-12-07：收盤照豪享生活約 2 分鐘（他 105–128 秒），Reels／Shorts／IG 都放得下
 
 
 def hook_of(date, slot='a'):
@@ -1036,8 +1037,9 @@ def main_v6(short, issue_dir, out):
     script = work / 'script.json'
     script.write_text(json.dumps(dict(short, hook=short.get('hook') or hook_of(short['date'], 'b' if short.get('slot') == 'b' else 'a')), ensure_ascii=False), encoding='utf-8')
     total, model = voice.main(str(script), str(work))
-    if total > V6_MAX:
-        raise SystemExit(f'影片 {total:.1f} 秒，超過 {V6_MAX} 秒（稿子太長）')
+    cap = V6_MAX_SERIES.get(short.get('series'), V6_MAX) if short.get('length') != '15s' else V6_MAX
+    if total > cap:
+        raise SystemExit(f'影片 {total:.1f} 秒，超過 {cap} 秒（稿子太長）')
     mp4 = out / f"{short['date']}{suf}.mp4"
     env = dict(os.environ, FFMPEG=FFMPEG)
     r = subprocess.run(['node', str(ROOT / 'tool' / 'explainer' / 'render.js'), str(script), str(work), str(mp4)], env=env)

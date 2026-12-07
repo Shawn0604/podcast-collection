@@ -316,7 +316,7 @@ function buildEl(e, bi) {
 
 function init(script, timing) {
   S = script; T = timing; S.beats = S.scenes || S.beats;
-  $('#series').innerHTML = `<span class="brand">早上五分鐘</span><span style="color:var(--dim)">｜</span>${esc(S.series)}`;
+  $('#series').innerHTML = `<span class="brand">早上五分鐘</span><span style="color:var(--dim)">｜</span>${esc(S.series)}${S.series === '台股收盤' && S.lang !== 'en' ? `<span style="color:var(--dim)">｜</span>${esc(S.date.slice(5).replace('-', '.').replace(/^0/, '').replace(/\.0/, '.'))}` : ''}`;  // 收盤系列帶日期（2026-12-07 照豪享生活：每天一支，看日期就知道是哪天的）
   $('#date').textContent = S.date.slice(5).replace('-', '.');
   if (S.lang !== 'en') $('#date').style.display = 'none';  // 中文右上角換成「＋追蹤」（刊頭兩行大字後，原本放追蹤的位置會壓到內容）
   $('#title').innerHTML = `<span class="l">${esc(S.head || S.title)}</span><span class="l hl ${dirc(S.head_dir)}">${esc(S.head_hl || S.title_hl || '')}</span>`;

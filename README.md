@@ -28,7 +28,7 @@
 | [docs/operations.md](docs/operations.md) | **日常操作**：我想改 X 要動哪裡、帳號與金鑰、出錯時會怎樣、費用與上限、踩過的坑、**分時段寄送** |
 | [docs/api.md](docs/api.md) | **API 參考**：每個介面怎麼呼叫、參數怎麼給、會回什麼（Apps Script 40 個 API、Cloudflare 端點、後台 API、靜態 JSON），附呼叫範例與驗證方式 |
 | [docs/data.md](docs/data.md) | **資料**：試算表每個分頁與欄位、Apps Script 的暫存與屬性、repo 裡的資料檔格式、瀏覽器儲存、金鑰放在哪裡 |
-| [docs/quality.md](docs/quality.md) | **品質準則**：不退步清單（目前 47 條）與每次改動的流程。改任何東西前先讀 |
+| [docs/quality.md](docs/quality.md) | **品質準則**：不退步清單（目前 48 條）與每次改動的流程。改任何東西前先讀 |
 | [docs/admin.md](docs/admin.md) | **後台**：5 大類（今天、成長、讀者、助理、設定）每一頁的內容、寄信按鈕、值班助理、Cloudflare Access |
 | [routine/README.md](routine/README.md) | **內容產生**：Claude 雲端排程、每期產出的檔案、撰稿規則、推送前檢查 |
 | [docs/email.md](docs/email.md) | **信件**：一封信怎麼組成、外觀、寄信流程、測試信 |
@@ -709,6 +709,7 @@ podcast-collection/
 | 41 | 同一件事 7 天內不再講：寫稿 routine 被 `check_short` 擋下時有換題（或寫 `self_review.follow_up`），沒有因此整支沒發 | 遇到時 | short.yml、routine 紀錄 |
 | 42 | 開頭情緒（使用者 2026-12-07 同意）：12/7 起兩支 `short.json` 的 `self_review.emotion` 是怕、比、錢包其中一個，第一句有感覺也有大數字、沒有「崩盤」「竟然」這類字；後台〈選題〉每支有〈情緒〉；一週後（12/14）比三種的平均觸及和追蹤 | 12/7；12/14 | `issues/日期/short.json`、後台〈選題〉 |
 | 43 | 爆款續集（使用者 2026-12-07 同意）：下一次有一支 FB 觸及破 5,000，隔天傍晚那支是它的續集（`self_review.sequel`、開場是新的數字、第二句接上一支），check_short 沒有因為 7 天不撞題擋下；之後比續集和原本那支的追蹤 | 下一次爆款 | `node tool/sequel.js routine`、傍晚那支 `b/short.json`、後台〈選題〉 |
+| 44 | 每日台股收盤（使用者 2026-12-07：照豪享生活）：12/8 起每個交易日傍晚那支是收盤，約 105–120 秒、刊頭有日期、第 5 場猜一題、倒數第二場三件事，影片沒有因為超過 88 秒被擋；一週後（12/15）比收盤和之前傍晚那支的 FB 觀看、追蹤 | 12/8 起每個交易日 | `issues/DATE/b/short.json`、short.yml、後台〈選題〉 |
 
 已知但先不處理：`site/index.html`、`Code.gs` 檔案過大；區塊定義要三處同步（`site/menu.json`、`Code.gs` 的 `SECTIONS`、`routine/prompt.txt`）。增加曝光的後續項目見 [docs/growth.md](docs/growth.md)。
 
