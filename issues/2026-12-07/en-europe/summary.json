@@ -1,0 +1,35 @@
+{
+ "date": "2026-12-07",
+ "subject": "📬 Dec 7 | Fed week, and UK hiring cools again",
+ "headline": "The Fed is expected to hike this week, while UK hiring falls for a second month",
+ "takeaways": [
+  "The Fed is expected to hike on Wednesday. Some economists call it a mistake, and the dollar could stay strong.",
+  "UK hiring fell for a second month as costs bite. That could cool pay growth before the Bank of England meets.",
+  "Healthcare has overtaken chips in Europe's stock market. Roche and Novartis now rank behind only ASML."
+ ],
+ "takeaway_events": [
+  "Fed December meeting",
+  "UK November jobs report",
+  "Europe healthcare rotation"
+ ],
+ "items": 4,
+ "dropped": [
+  {
+   "title": "France may force its 2027 budget through without a vote",
+   "why": "Decision not made yet; latest verified report is from Dec 2"
+  },
+  {
+   "title": "Euro at its weakest since April 2025",
+   "why": "Mostly a currency move already covered by the Fed story"
+  },
+  {
+   "title": "All-In episode on Nvidia's Washington hearings",
+   "why": "Not tied to a story in today's Europe edition"
+  },
+  {
+   "title": "Eurozone Q3 GDP final estimate",
+   "why": "Not yet released when this edition was written"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used DATA_OFFLINE markets_table.js --en. Fed item and Fed calendar reused from today's Asia edition (verified there). EU AI Act story is a Bloomberg report seen via republications."
+}
