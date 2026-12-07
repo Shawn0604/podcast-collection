@@ -1,0 +1,298 @@
+{
+ "date": "2026-12-07",
+ "lang": "zh",
+ "style": "v6",
+ "kind": "新聞事件",
+ "exp": {
+  "id": "E2",
+  "arm": "B"
+ },
+ "title": "川普：我們需要大降息，市場押 Fed 這週升息的機率卻是 100%",
+ "series": "新聞解說｜美國利率",
+ "head": "川普：要大降息",
+ "head_hl": "Fed 這週卻要升息？",
+ "cover": [
+  "川普要大降息",
+  "市場押升息"
+ ],
+ "cover_num": "100%",
+ "scenes": [
+  {
+   "type": "beat",
+   "lines": [
+    "市場押美國升息，機率 100%",
+    "川普卻在週末喊，要大幅降息",
+    "他說利率太高，是 Fed 的錯"
+   ],
+   "source": "資料｜CME FedWatch（SBS 2026.12.07）",
+   "els": [
+    {
+     "type": "counter",
+     "at": 0,
+     "count_at": 0,
+     "label": "Fed 12 月升息機率",
+     "value": 100,
+     "decimals": 0,
+     "suffix": "%",
+     "dir": "up"
+    },
+    {
+     "type": "entity",
+     "at": 1,
+     "name": "川普",
+     "sub": "美國總統｜12 月 6 日發文"
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "川普這次發文全部用大寫",
+    "不要小降息，要大降息",
+    "Fed 必須快點動手",
+    "還說沒有真正的通膨"
+   ],
+   "source": "資料｜川普 Truth Social（NBC 2026.12.06）",
+   "els": [
+    {
+     "type": "quote",
+     "at": 0,
+     "meta": "Truth Social｜2026.12.06｜川普",
+     "text": "WE DON'T NEED A LITTLE RATE CUT, WE NEED A GIANT ONE.",
+     "hl": [
+      [
+       "WE NEED A GIANT ONE",
+       1
+      ]
+     ],
+     "zh": "我們不需要小降息，我們需要大降息"
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "美國物價一年漲了 3.8%",
+    "Fed 的目標只有 2%",
+    "批發物價更漲到 6.5%",
+    "是 2022 年以來最高"
+   ],
+   "source": "資料｜美國 PCE 物價（IBTimes 2026.12.06）；NBC 2026.12.06",
+   "els": [
+    {
+     "type": "bars",
+     "at": 0,
+     "label": "美國物價一年漲多少",
+     "items": [
+      [
+       "Fed目標",
+       2,
+       "2%",
+       1,
+       "dim"
+      ],
+      [
+       "PCE物價",
+       3.8,
+       "3.8%",
+       0,
+       "hl"
+      ],
+      [
+       "批發物價",
+       6.5,
+       "6.5%",
+       2,
+       "hl"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "路透調查 93 位經濟學家",
+    "全部預期 Fed 這週升息",
+    "利率會升到 4% 到 4.25%"
+   ],
+   "source": "資料｜路透調查（IBTimes 2026.12.06）",
+   "els": [
+    {
+     "type": "chips",
+     "at": 0,
+     "items": [
+      "93 位全押升息"
+     ],
+     "tone": "warn"
+    },
+    {
+     "type": "split",
+     "at": 2,
+     "cols": [
+      [
+       "現在",
+       "3.75–4%",
+       "",
+       2
+      ],
+      [
+       "升息後",
+       "4–4.25%",
+       "warn",
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "美國房貸利率已經到 7.21%",
+    "一年前才 6.19%",
+    "川普說房市已經死了",
+    "手上有美元定存的人",
+    "利息可能還不會降"
+   ],
+   "source": "資料｜30 年房貸平均利率（IBTimes 2026.12.06）",
+   "els": [
+    {
+     "type": "formula",
+     "at": 0,
+     "label": "小午幫你算",
+     "expr": "7.21% − 6.19%",
+     "result": "多 1.02 個百分點",
+     "dir": "up"
+    },
+    {
+     "type": "note",
+     "at": 3,
+     "label": "本節目判斷",
+     "text": "美國升息，美元定存利率可能不容易降"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "lines": [
+    "台灣時間 12 月 10 日凌晨 3 點",
+    "Fed 公布結果",
+    "升還是不升？留言告訴我",
+    "先收藏，12 月 10 日拿出來對照",
+    "我是小午，覺得有用，按個追蹤，明天見。"
+   ],
+   "source": "資料｜NBC 2026.12.06（美東 12 月 9 日下午 2 點）",
+   "els": [
+    {
+     "type": "datecard",
+     "at": 0,
+     "date": "12.10 凌晨 3 點",
+     "text": "Fed 公布升息結果"
+    },
+    {
+     "type": "question",
+     "at": 2,
+     "small": "12 月 10 日凌晨公布",
+     "big": "川普喊大降息",
+     "hl": "Fed 升還是不升？"
+    }
+   ]
+  }
+ ],
+ "caption": "川普 12/6 在 Truth Social 全大寫發文：「我們不需要小降息，我們需要大降息」，還說利率太高是 Fed 的錯（NBC）\n\n但市場押 Fed 這週升息的機率是 100%，路透調查的 93 位經濟學家也全部預期升 0.25 個百分點（SBS、IBTimes）\n\n原因是美國物價一年還漲 3.8%，比 Fed 的 2% 目標高很多；30 年房貸利率已到 7.21%，一年前是 6.19%（IBTimes）\n\nFed 台灣時間 12/10 凌晨 3 點公布。你覺得 Fed 會升息，還是聽川普的按兵不動？",
+ "tags": [
+  "美國升息",
+  "川普",
+  "Fed"
+ ],
+ "evidence": [
+  {
+   "source": "SBS",
+   "date": "2026-12-07",
+   "url": "https://news.sbs.co.kr/english/article.do?news_id=N1008880093",
+   "fact": "CME FedWatch：12 月 8–9 日會議升息機率 100%；升 0.25 個百分點 95.6%、升 0.5 個百分點 4.4%"
+  },
+  {
+   "source": "NBC News（Yahoo 轉載）",
+   "date": "2026-12-06",
+   "url": "https://finance.yahoo.com/economy/policy/articles/trump-demands-giant-fed-rate-180929416.html",
+   "fact": "川普全大寫發文：WE DON'T NEED A LITTLE RATE CUT, WE NEED A GIANT ONE；THE FED MUST ACT QUICKLY；THERE IS NO REAL INFLATION；決定週三美東下午 2 點公布；批發物價 10 月 6.5%，2022 年以來最高；升息機率超過 95%"
+  },
+  {
+   "source": "IBTimes UK",
+   "date": "2026-12-06",
+   "url": "https://www.ibtimes.co.uk/trump-demands-fed-giant-rate-cut-1836980",
+   "fact": "9 月升到 3.75% 到 4%；12 月 9 日若升 0.25 個百分點到 4% 到 4.25%；路透調查 93 位經濟學家全部預期升息；PCE 物價 10 月年增 3.8%，目標 2%；30 年房貸利率 12 月 3 日 7.21%，一年前 6.19%；川普說房市已經死了"
+  },
+  {
+   "source": "Fortune",
+   "date": "2026-12-06",
+   "url": "https://fortune.com/2026/12/06/fed-rate-hike-economy-recession-inflation-ai-capex-boom-fomc-meeting/",
+   "fact": "Apollo 首席經濟學家 Torsten Slok 說 FOMC is about to make a big mistake，通膨已經見頂"
+  },
+  {
+   "source": "中央社",
+   "date": "2026-12-07",
+   "url": "https://www.cna.com.tw/news/aopl/202612073001.aspx",
+   "fact": "川普要求大幅降息，市場普遍預期 Fed 本週升息，是今年第二次"
+  }
+ ],
+ "derived": [
+  {
+   "value": "3.75",
+   "how": "IBTimes：9 月升息後目標區間 3.75% 到 4%"
+  },
+  {
+   "value": "1.02",
+   "how": "7.21% − 6.19% = 1.02 個百分點"
+  },
+  {
+   "value": "3",
+   "how": "美東 12 月 9 日下午 2 點＝台灣時間 12 月 10 日凌晨 3 點（冬令時間差 13 小時）"
+  }
+ ],
+ "self_review": {
+  "openings": [
+   "市場押美國升息，機率 100%",
+   "93 位經濟學家，全押美國升息",
+   "美國房貸利率 7.21%，川普說太高"
+  ],
+  "picked": 0,
+  "scores": [
+   4,
+   4,
+   4,
+   5
+  ],
+  "gates": [
+   1,
+   1,
+   1
+  ],
+  "open": "數字",
+  "from": "今日重點",
+  "emotion": "錢包",
+  "resonance": "很多長輩有美元定存和美元保單，美國升不升息直接影響利息",
+  "learn": "川普說沒有通膨要大降息，但物價一年還漲 3.8%，市場押升息機率 100%",
+  "alert": "12/5 台股行情和錢包換算沒起來，改做名人原話加矛盾（川普喊降息、市場押升息），開頭放 100%",
+  "peer": "同類最紅的多是一個名人主角加一個意外數字（黃仁勳、川普），這支照這個結構：川普原話＋100% 升息機率；只學結構，不抄文字畫面",
+  "topics": [
+   {
+    "t": "川普喊大降息，市場押 Fed 升息機率 100%",
+    "kind": "新聞事件",
+    "why": "今日重點第一件，有名人原話和矛盾，符合 E2 B"
+   },
+   {
+    "t": "美股今天起一天交易 23 小時",
+    "kind": "新聞事件",
+    "why": "新知夠，但缺大數字和情緒"
+   },
+   {
+    "t": "美國 12/10 公布 11 月物價",
+    "kind": "新聞事件",
+    "why": "還沒發生，沒有新數字"
+   }
+  ]
+ }
+}
