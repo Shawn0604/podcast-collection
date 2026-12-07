@@ -1580,6 +1580,7 @@ function waveTick() {
   }
   // 中文短版：照 CLIP_PLAN 的順序，時段內、網址上已經有那一段的就觸發，一小時只觸發一支（已貼過的平台 short_post.js 會跳過）
   const yday = Utilities.formatDate(new Date(Date.now() - 864e5), TZ, 'yyyy-MM-dd');
+  let fired = false;
   for (const c of (bNow ? [] : CLIP_PLAN)) {
     const kc = 'wave_clip' + c.n + '_' + d;  // 記在今天：今天哪一個時段發過了（prev 那兩支是昨天的影片）
     if (P.getProperty(kc) || ht < c.from) continue;
@@ -1591,8 +1592,34 @@ function waveTick() {
     const res = UrlFetchApp.fetch(PUBLIC_URL + '/mail/wave', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, wave: 'clip', n: c.n, date: vd }), muteHttpExceptions: true });
     if (res.getResponseCode() === 200) P.setProperty(kc, new Date().toISOString());
     else console.error('觸發中文短版 ' + c.n + ' 失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
+    fired = true;
     break;
   }
+  // 照時段的那支優先；這一小時沒發任何一支，才補發之前沒真的跑的（一小時還是只發一支）
+  if (!bNow && !fired) retryClip(P, key, d, yday);
+}
+// 觸發了但 GitHub 沒真的跑（2026-12-08 使用者同意補）：12/7 精華 6 的 clips.yml 是 startup_failure，一個步驟都沒跑，
+// 觸發時 GitHub 回 200 就記成發過了，所以不會再試。現在：觸發 CLIP_RETRY_MIN 分鐘後，社群紀錄裡還沒有這支精華的任何一筆
+// （貼出、跳過、失敗都算＝有跑），就再觸發一次（wave.js 帶 retry，順便用 Telegram 告訴使用者）。每支只補一次；有紀錄就記 ok，之後不再讀紀錄
+const CLIP_RETRY_MIN = 60, CLIP_RETRY_KEY = 'wave_clipretry';
+function retryClip(P, key, d, yday) {
+  const atOf = c => Date.parse(P.getProperty('wave_clip' + c.n + '_' + d) || '');
+  const due = CLIP_PLAN.filter(c => atOf(c) && !P.getProperty(CLIP_RETRY_KEY + c.n + '_' + d) && Date.now() - atOf(c) >= CLIP_RETRY_MIN * 60e3);
+  if (!due.length) return false;
+  const s = sheet().getParent().getSheetByName(SOCIAL), last = s ? s.getLastRow() : 0;
+  const logs = last > 1 ? s.getRange(Math.max(2, last - 299), 1, Math.min(300, last - 1), 5).getValues() : [];
+  for (const c of due) {
+    const vd = c.prev ? yday : d, at = atOf(c), kr = CLIP_RETRY_KEY + c.n + '_' + d;
+    const ran = logs.some(v => v[0] instanceof Date && v[0].getTime() >= at && cellDate(v[1]) === vd && /-clip$/.test(String(v[2]))
+      && new RegExp('^精華 ' + c.n + '(\\D|$)').test(String(v[4] || '')));
+    if (ran) { P.setProperty(kr, 'ok'); continue; }
+    const res = UrlFetchApp.fetch(PUBLIC_URL + '/mail/wave', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, wave: 'clip', n: c.n, date: vd, retry: true }), muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) { console.error('補發精華 ' + c.n + ' 失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200)); return false; }
+    P.setProperty(kr, 'retried ' + new Date().toISOString());
+    console.log('精華 ' + c.n + '（' + vd + '）觸發 ' + CLIP_RETRY_MIN + ' 分鐘後社群紀錄還是空的，補發一次');
+    return true;
+  }
+  return false;
 }
 // 網址上有沒有這一段精華：日期-clips.json（1–4）或 日期-b-clips.json（5–8）裡有第 n 段
 function clipReady(date, n) {

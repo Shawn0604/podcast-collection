@@ -123,7 +123,7 @@ short.yml 照原本的流程跑 `tool/short_video.py`；看到 `"style": "v6"` �
 - 稿子：routine 15:00 那次寫完英文歐洲版接著寫（routine/prompt.txt 6.6b），17:30 前推上；不能和今天早上那支同一件事（check_short 會擋）
 - 影片：推上來時 short.yml 只產生影片（`日期-b.mp4`、精華 `日期-b-c1..4.mp4`、`日期-b-clips.json`）、不發文；旁白從 **Gemini 3.8 輕量版**開始（3.8 留給早上那支，兩支各用各的模型額度，每個模型每天 10 次、一支約 7 次）
 - 發文：Apps Script `waveTick` 台北 17–20 點，網站上有落地頁 `/v/日期/b/`（＝稿子推上來了）才觸發 `short.yml` post（wave=short-b）；發文時會再產生一次影片（旁白有快取，不多花額度），推上來時沒做成也補得回來
-- 精華：`waveTick` 每小時看一次，照 `CLIP_PLAN`（apps-script/Code.gs）的順序，時段內、網址上已經有那一段（`日期[-b]-clips.json`）的就發；還沒有就下一小時再看，過了時段就放棄（記成 missed）。一小時只發一支。隔天 3、4、5 點那三支用昨天的日期（影片還在網址上：早上那支 8 點多做好之前，網址專案不會被換掉）；精華 5（12/5 以前是精華 4）要等傍晚那支完整版發出 45 分鐘後
+- 精華：`waveTick` 每小時看一次，照 `CLIP_PLAN`（apps-script/Code.gs）的順序，時段內、網址上已經有那一段（`日期[-b]-clips.json`）的就發；還沒有就下一小時再看，過了時段就放棄（記成 missed）。一小時只發一支。隔天 3、4、5 點那三支用昨天的日期（影片還在網址上：早上那支 8 點多做好之前，網址專案不會被換掉）；精華 5（12/5 以前是精華 4）要等傍晚那支完整版發出 45 分鐘後。觸發了但 GitHub 沒真的跑（2026-12-07 精華 6 的 clips.yml 是 startup_failure，GitHub 回 200 就記成發過了）：`retryClip` 在觸發 60 分鐘後看社群紀錄，這支精華一筆都沒有（貼出、跳過、失敗都算有跑）就補觸發一次（wave.js 帶 `retry`，用值班助理的 Telegram 通知），每支只補一次，照時段的那支優先
 - 刊頭「早上五分鐘｜短影音 2｜M/D（週）」、精華「早上五分鐘・精華 5–8｜…」（12/5 以前 4–6），和早上那支互不包含，判斷貼過沒不會混；社群紀錄 `threads-video-b`、`facebook-video-b`、`instagram-reels-b`、`youtube-shorts-b`；落地頁 `/v/日期/b/`
 - 後台〈今天〉多一列「傍晚短影音」（17:00–21:00）；值班助理：只差 YouTube 時自己重發、影片工作失敗時用最新的稿子重做
 - 學習循環：reach.js 從刊頭認出傍晚那支（`extra.slot`），table.json 的 `short` 寫 `b/日期`，特徵讀 `issues/日期/b/short.json`

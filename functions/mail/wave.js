@@ -5,7 +5,7 @@
 // wave=short-en：同一個 waveTick 在紐約早上 8 點呼叫，觸發 .github/workflows/short.yml 發今天的英文短影音（issues/日期/en，scheduled=yes）。
 // wave=short-b：台北 17–20 點（稿子推上來後）觸發 short.yml 發傍晚那支中文短影音（issues/日期/b，scheduled=yes；2026-12-03）。
 // wave=clip（n＝1–8）：台北一大早 3、4、5 點（昨天傍晚那支的精華 6、7、8）、9 點起（早上那支的精華 1），下午 3 點起：15、16、17 點精華 2、3、4，傍晚那支完整版發出後一小時精華 5，觸發 .github/workflows/clips.yml 發當天的精華（1–4 早上那支、5–8 傍晚那支；2026-12-06 起每支 4 段）。
-// 需要的 Pages secrets（site.yml 寫入）：SEND_API_KEY、MAIL_DISPATCH_TOKEN
+// 需要的 Pages secrets（site.yml 寫入）：SEND_API_KEY、MAIL_DISPATCH_TOKEN；精華補發的通知用 TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT（沒有就只補發不通知）
 const REPO = 'Shawn0604/podcast-collection';
 const json = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json' } });
 
@@ -24,6 +24,13 @@ export async function onRequestPost({ request, env }) {
     body: JSON.stringify({ ref: 'main', inputs: short ? { action: 'post', issue: 'issues/' + b.date + (b.wave === 'short-b' ? '/b' : '/en'), scheduled: 'yes' } : clip ? { n: String(b.n), date: b.date } : { mode: 'live', wave: b.wave } }),
   });
   if (!r.ok) return json({ ok: false, error: 'GitHub ' + r.status + ' ' + (await r.text()).slice(0, 200) }, 502);
+  // retry（2026-12-08）：Apps Script 發現精華觸發了一小時，社群紀錄還是空的（GitHub 沒真的跑，例如 12/7 精華 6 的 startup_failure），補觸發一次；
+  // 用值班助理的 Telegram 告訴使用者。通知失敗不影響補發
+  if (clip && b.retry && env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_OWNER_CHAT) {
+    const text = '🔧 自己處理了\n• 精華 ' + b.n + '（' + Number(b.date.slice(5, 7)) + '/' + Number(b.date.slice(8, 10)) + ' 那期）觸發一小時後還沒有任何發文紀錄，GitHub 可能沒跑起來\n→ 已自動重發一次';
+    await fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: env.TELEGRAM_OWNER_CHAT, text, disable_web_page_preview: true }) }).catch(() => null);
+  }
   return json({ ok: true, wave: b.wave });
 }
 

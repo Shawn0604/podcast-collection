@@ -297,6 +297,22 @@ console.log('all wave tests passed');
   listN = 3; P.deleteProperty('wave_clip8_' + td); tick(5); tick(6); tick(8);
   assert.strictEqual(P.getProperty('wave_clip8_' + td), 'missed', 'a 3-segment evening video has no clip 8');
   assert.strictEqual(cl().filter(x => x === '8y').length, 1, 'no extra clip 8 from a 3-segment video');
+  // 觸發了但 GitHub 沒真的跑（12/7 精華 6 startup_failure）：一小時後社群紀錄沒有這支 → 補觸發一次（帶 retry），之後不再補；有紀錄就不補
+  const soc = named['社群紀錄'] = named['社群紀錄'] || fakeSheet([['time', 'date', 'platform', 'status', 'note', 'source']]);
+  const ago = m => new Date(Date.now() - m * 60e3).toISOString(), rt = () => calls.filter(c => c[1].wave === 'clip' && c[1].retry).map(c => c[1].n + (c[1].date === yd ? 'y' : ''));
+  for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) P.setProperty('wave_clip' + n + '_' + td, 'missed');
+  P.setProperty('wave_clip6_' + td, ago(30)); tick(22);
+  assert.deepStrictEqual(rt(), [], 'not before an hour has passed');
+  P.setProperty('wave_clip6_' + td, ago(70)); P.setProperty('wave_clip7_' + td, ago(65));
+  soc.vals.push([new Date(Date.now() - 64 * 60e3), yd, 'facebook-clip', 'posted', '精華 7', 'short']);
+  soc.vals.push([new Date(Date.now() - 69 * 60e3), yd, 'facebook-clip', 'posted', '精華 61', 'short']);  // 別支的紀錄不算
+  tick(22); tick(22); tick(23);
+  assert.deepStrictEqual(rt(), ['6y'], 'clip 6 with no log rows is re-triggered once, dated yesterday; clip 7 ran');
+  assert.strictEqual(P.getProperty('wave_clipretry7_' + td), 'ok', 'a clip that wrote a log row is marked ok');
+  P.setProperty('wave_clip2_' + td, ago(90));
+  soc.vals.push([new Date(Date.now() - 80 * 60e3), td, 'youtube-clip', 'failed', '精華 2：影片網址一直讀不到', 'short']);
+  tick(22);
+  assert.deepStrictEqual(rt(), ['6y'], 'a failed log row still means the run started: no retry');
   g.Utilities.formatDate = fmt; g.UrlFetchApp.fetch = fetch0;
   console.log('all clip trigger tests passed');
 }
