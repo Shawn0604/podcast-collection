@@ -1,0 +1,35 @@
+{
+ "date": "2026-12-07",
+ "subject": "📬 Dec 7 | Fed week, and US stocks now trade overnight",
+ "headline": "The Fed is expected to raise rates Wednesday, and US stocks now trade almost around the clock.",
+ "takeaways": [
+  "The Fed is expected to raise rates Wednesday. Loan rates could stay high, though some economists call it a mistake.",
+  "US stocks now trade almost around the clock. Night prices can jump more because fewer people trade.",
+  "Bitcoin fell about 23% last week on AI encryption fears. It's bouncing after AI labs said everyday encryption isn't broken."
+ ],
+ "takeaway_events": [
+  "Fed December meeting",
+  "US 23-hour trading",
+  "Bitcoin encryption selloff"
+ ],
+ "items": 3,
+ "dropped": [
+  {
+   "title": "Nvidia's delayed 10-Q",
+   "why": "Covered Dec 5-6; no new development over the weekend"
+  },
+  {
+   "title": "OpenAI revenue stall, per WSJ",
+   "why": "Friday's story, already reflected in Dec 5 coverage; no new facts"
+  },
+  {
+   "title": "Dec 11 government funding deadline",
+   "why": "Only a Dec 1 preview found; no new progress to report"
+  },
+  {
+   "title": "a16z: Sam Altman on the singularity",
+   "why": "Not tied to a verified news event today"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used markets_table.js --en offline. Fortune and Nasdaq records reused from en-asia (verified webfetch). No English podcast passed the bar."
+}
