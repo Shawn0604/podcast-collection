@@ -59,6 +59,10 @@
     "2026-12-08": {
      "a": "B",
      "b": "A"
+    },
+    "2026-12-09": {
+     "a": "A",
+     "b": "B"
     }
    },
    "started": "2026-12-05",
@@ -125,6 +129,10 @@
      "b": "A"
     },
     "2026-12-08": {
+     "a": "A",
+     "b": "B"
+    },
+    "2026-12-09": {
      "a": "A",
      "b": "B"
     }
@@ -292,40 +300,40 @@
      "first_stable": "2026-12-09"
     },
     "track": {
-     "at": "2026-12-07",
+     "at": "2026-12-08",
      "basis": {
       "from": "2026-11-01",
-      "to": "2026-12-05",
+      "to": "2026-12-07",
       "clip": {
-       "n": 17,
-       "follows": 106,
-       "mean": 6.2,
+       "n": 28,
+       "follows": 124,
+       "mean": 4.4,
        "median": 0,
        "top": 75,
-       "stable": 11
-      },
-      "main": {
-       "n": 17,
-       "follows": 55,
-       "mean": 3.2,
-       "median": 0,
-       "top": 34,
        "stable": 14
       },
-      "p": 70,
+      "main": {
+       "n": 21,
+       "follows": 60,
+       "mean": 2.9,
+       "median": 0,
+       "top": 34,
+       "stable": 15
+      },
+      "p": 67,
       "without_top": {
-       "mean": 1.9,
-       "share": 71
+       "mean": 1.8,
+       "share": 60
       }
      },
      "before": {
-      "n": 13,
-      "days": 2,
-      "follows": 29,
-      "per_day": 14.5,
-      "per_video": 2.2,
+      "n": 17,
+      "days": 3,
+      "follows": 32,
+      "per_day": 10.7,
+      "per_video": 1.9,
       "from": "2026-12-03",
-      "to": "2026-12-05"
+      "to": "2026-12-07"
      },
      "after": {
       "n": 0,
@@ -333,8 +341,8 @@
       "follows": 0,
       "per_day": null,
       "per_video": null,
-      "from": "2026-12-06",
-      "to": "2026-12-07"
+      "from": "2026-12-08",
+      "to": "2026-12-08"
      },
      "added": {
       "n": 0,
@@ -352,8 +360,8 @@
       "top": null,
       "stable": 0
      },
-     "waiting": 14,
-     "first_stable": "2026-12-09"
+     "waiting": 4,
+     "first_stable": "2026-12-11"
     }
    }
   },
