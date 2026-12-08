@@ -1,0 +1,60 @@
+{
+ "date": "2026-12-08",
+ "items": [
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Storm Media (in Chinese)",
+   "title": "Taiwan stocks drop 5%",
+   "url": "https://www.storm.mg/article/11188618",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "Taiwan stocks Dec 7 drop",
+   "published": "2026-12-07",
+   "tier": "原始報導",
+   "confirm": "https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E5%B4%A92-077%E9%BB%9E%E5%A4%B1%E5%AE%8839-000-%E5%A4%96%E8%B3%87%E8%B3%A3%E5%A3%93%E9%A9%9F%E6%B8%9B74-%E5%8F%8D%E5%8A%A0%E7%A2%BC%E5%A4%9A%E5%96%AE-085707230.html",
+   "why": "Taiwan's fourth-biggest point drop hits many readers' holdings"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "CBS News",
+   "title": "Tesla and SpaceX call it off",
+   "url": "https://www.cbsnews.com/news/tesla-spacex-call-off-merger-discussions/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Tesla SpaceX merger ends",
+   "published": "2026-12-07",
+   "tier": "原始報導",
+   "confirm": "https://electrek.co/2026/12/07/tesla-tsla-stock-crashes-spacex-merger-talks-end/",
+   "why": "A huge planned deal collapsed and Tesla shares reset"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "RBA",
+   "title": "RBA decision",
+   "url": "https://www.rba.gov.au/coming-up/",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "SEC",
+   "title": "Nvidia 10-Q due",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000095/q3fy27nt10-q.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Fed",
+   "title": "Fed decision",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
