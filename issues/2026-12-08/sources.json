@@ -1,0 +1,60 @@
+{
+ "date": "2026-12-08",
+ "items": [
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "風傳媒",
+   "title": "台股一天跌 2,077 點，史上第四大跌點",
+   "url": "https://www.storm.mg/article/11188618",
+   "length": "約 4 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "台股 12/7 重挫",
+   "published": "2026-12-07",
+   "tier": "原始報導",
+   "confirm": "https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E5%B4%A92-077%E9%BB%9E%E5%A4%B1%E5%AE%8839-000-%E5%A4%96%E8%B3%87%E8%B3%A3%E5%A3%93%E9%A9%9F%E6%B8%9B74-%E5%8F%8D%E5%8A%A0%E7%A2%BC%E5%A4%9A%E5%96%AE-085707230.html",
+   "why": "台股史上第四大跌點，直接影響大多數讀者的持股"
+  },
+  {
+   "section": "ai",
+   "type": "新聞",
+   "source": "CBS News",
+   "title": "特斯拉和 SpaceX 談不攏，合併喊停",
+   "url": "https://www.cbsnews.com/news/tesla-spacex-call-off-merger-discussions/",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "特斯拉 SpaceX 合併破局",
+   "published": "2026-12-07",
+   "tier": "原始報導",
+   "confirm": "https://electrek.co/2026/12/07/tesla-tsla-stock-crashes-spacex-merger-talks-end/",
+   "why": "馬斯克旗下兩大公司合併喊停，特斯拉股價重新定位"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "RBA",
+   "title": "澳洲央行公布利率",
+   "url": "https://www.rba.gov.au/coming-up/",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "SEC",
+   "title": "輝達補交季報",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000095/q3fy27nt10-q.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed",
+   "title": "Fed 公布開會結果",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
