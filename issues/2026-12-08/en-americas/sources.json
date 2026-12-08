@@ -1,0 +1,80 @@
+{
+ "date": "2026-12-08",
+ "items": [
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "The Motley Fool",
+   "title": "Nvidia slides on weak controls",
+   "url": "https://www.fool.com/coverage/stock-market-today/2026/12/07/stock-market-today-dec-7-nvidia-falls-after-delayed-10-q-filing-discloses-material-internal-control-weaknesses/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Nvidia control weaknesses selloff",
+   "published": "2026-12-07",
+   "tier": "原始報導",
+   "confirm": "https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-8-2026/",
+   "why": "The biggest stock in most US index funds fell hard on a trust problem, with a key filing due Wednesday"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "Yahoo Finance",
+   "title": "Tesla's record one-day loss",
+   "url": "https://finance.yahoo.com/markets/article/tesla-stock-sees-record-176b-wipeout-as-spacex-merger-talks-collapse-213853748.html",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "Tesla SpaceX merger ends",
+   "published": "2026-12-07",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/markets/live/stock-market-today-nasdaq-sp-500-and-dow-slide-as-chip-stocks-fall-bitcoin-stabilizes-163018137.html",
+   "why": "A record one-day loss for a stock many US investors hold, after the merger hope vanished"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "What the encryption scare is about",
+   "url": "https://omny.fm/shows/odd-lots/why-everyone-is-sounding-the-alarm-about-post-quantum-cryptography",
+   "length": "50 min",
+   "verified": "media.json",
+   "event": "AI encryption scare",
+   "published": "2026-12-07",
+   "tier": "",
+   "confirm": "",
+   "why": "Explains the encryption worry behind last week's crypto slide in plain terms"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Federal Reserve",
+   "title": "Fed decision",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch",
+   "event": "Fed December meeting",
+   "why": "Rate decision"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "SEC",
+   "title": "Nvidia 10-Q due",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000095/q3fy27nt10-q.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "Nvidia control weaknesses selloff",
+   "why": "Filing deadline"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "November CPI",
+   "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "US November CPI",
+   "why": "Inflation data"
+  }
+ ]
+}

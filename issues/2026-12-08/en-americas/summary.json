@@ -1,0 +1,31 @@
+{
+ "date": "2026-12-08",
+ "subject": "📬 Dec 8 | Nvidia and Tesla drag Wall Street down",
+ "headline": "Nvidia fell 5.7% on weak financial controls, and Tesla had its biggest one-day loss ever",
+ "takeaways": [
+  "Nvidia fell 5.7% after admitting weak financial controls. Its delayed report, due Wednesday, is the next test.",
+  "Tesla lost about $168 billion in a day after SpaceX talks ended. Its stock may now trade on cars alone.",
+  "The Fed decides Wednesday, and a hike is fully expected. Loan rates could stay high."
+ ],
+ "takeaway_events": [
+  "Nvidia control weaknesses selloff",
+  "Tesla SpaceX merger ends",
+  "Fed December meeting"
+ ],
+ "items": 3,
+ "dropped": [
+  {
+   "title": "Australia holds rates at 4.85%",
+   "why": "Covered for Asia readers; little direct effect in the US"
+  },
+  {
+   "title": "Fed week preview (hike fully priced)",
+   "why": "Covered in yesterday's edition with no new development; kept as a calendar item"
+  },
+  {
+   "title": "NY Fed consumer inflation expectations",
+   "why": "Could not find a December 2026 release to verify"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used DATA_OFFLINE markets_table.js --en. No US macro item today: no fresh US data on Dec 7. Calendar links reused from earlier verified editions (Fed, SEC NT 10-Q, BLS). Tesla close -10.36% per Yahoo Finance market page; summary uses Blikre's 'about 10%'."
+}
