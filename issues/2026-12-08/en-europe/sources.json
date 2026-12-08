@@ -1,0 +1,88 @@
+{
+ "date": "2026-12-08",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Euronews",
+   "title": "Europe's next central bank boss clears a hurdle",
+   "url": "https://www.euronews.com/2026/12/07/the-ground-on-which-we-operate-is-shifting-says-ecb-nominee-de-cos-at-hearing",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "ECB president nominee",
+   "published": "2026-12-07",
+   "tier": "原始報導",
+   "confirm": "https://www.eunews.it/en/2026/12/07/de-cos-president-of-the-ecb-yes-from-the-economic-affairs-committee/",
+   "why": "The next ECB chief and a likely hike shape euro borrowing costs"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "The Copenhagen Post",
+   "title": "Vestas sinks after a blade breaks at sea",
+   "url": "https://cphpost.dk/2026-12-07/news/round-up/vestas-shares-plunge-after-turbine-accident-in-holland/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Vestas blade failure",
+   "published": "2026-12-07",
+   "tier": "原始報導",
+   "confirm": "https://www.bairdmaritime.com/offshore/renewables/offshore-wind/vestas-shares-sink-after-second-turbine-blade-break-this-year",
+   "why": "A possible design flaw in Europe's top offshore turbine could hit a major European stock"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "CBS News",
+   "title": "Tesla and SpaceX call it off",
+   "url": "https://www.cbsnews.com/news/tesla-spacex-call-off-merger-discussions/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Tesla SpaceX merger ends",
+   "published": "2026-12-07",
+   "tier": "原始報導",
+   "confirm": "https://electrek.co/2026/12/07/tesla-tsla-stock-crashes-spacex-merger-talks-end/",
+   "why": "A huge planned deal collapsed and Tesla shares reset"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "TBPN",
+   "title": "SpaceXSITesla on Hold, Blue Origin Raise, Letterboxd to NYT | Molly Cantillon, Sir Peter Beck, Ari Morcos, David Tuttle, Alex Mashrabov",
+   "url": "https://share.transistor.fm/s/5519bdc9",
+   "length": "133 分鐘",
+   "verified": "media.json",
+   "event": "Tesla SpaceX merger ends",
+   "published": "2026-12-07",
+   "tier": "",
+   "confirm": "",
+   "why": "Tech insiders react to the merger ending on the day it happened"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "SEC",
+   "title": "Nvidia 10-Q due",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000095/q3fy27nt10-q.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Fed",
+   "title": "Fed decision",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB calendar",
+   "title": "ECB decision",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}

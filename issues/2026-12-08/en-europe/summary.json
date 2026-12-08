@@ -1,0 +1,35 @@
+{
+ "date": "2026-12-08",
+ "subject": "📬 Dec 8 | Vestas sinks after a blade breaks at sea",
+ "headline": "Vestas shares sank after a turbine blade broke at sea, and Tesla's SpaceX deal is off",
+ "takeaways": [
+  "Vestas fell more than 13% after a blade broke at sea. A design flaw could mean costly repairs across the fleet.",
+  "Pablo Hernández de Cos, picked to run the ECB, won a key EU vote. Markets expect a hike on Dec 17.",
+  "Tesla and SpaceX ended merger talks. Tesla's stock may now trade on cars alone."
+ ],
+ "takeaway_events": [
+  "Vestas blade failure",
+  "ECB president nominee",
+  "Tesla SpaceX merger ends"
+ ],
+ "items": 4,
+ "dropped": [
+  {
+   "title": "FTSE 100 record close on Dec 7",
+   "why": "Gain of under one point; no real change for readers"
+  },
+  {
+   "title": "Bank of England hike talk (Pill, UBS)",
+   "why": "Pill's comments date from mid-November; no fresh primary source today"
+  },
+  {
+   "title": "Eurozone Q3 GDP confirmed at 0.4%",
+   "why": "Confirmed the earlier estimate with no surprise; Eurostat page could not be opened"
+  },
+  {
+   "title": "Australia holds rates at 4.85%",
+   "why": "Covered for Asia readers; little direct effect in Europe"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used DATA_OFFLINE markets_table.js --en. Tesla item and Nvidia/Fed calendar reused from today's Asia edition (verified there). ECB calendar link reused from Dec 6 Europe edition. Vestas close per Saxo was -18.5%; used the conservative \"more than 13%\" seen in two sources."
+}
