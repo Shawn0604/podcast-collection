@@ -1,0 +1,60 @@
+{
+ "date": "2026-12-09",
+ "items": [
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "Yahoo Finance",
+   "title": "美國央行明天凌晨公布決議，市場認定會升息",
+   "url": "https://finance.yahoo.com/markets/live/stock-market-today-tuesday-dec-8-dow-sp-500-nasdaq-091431911.html",
+   "length": "約 5 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "Fed 12 月會議",
+   "published": "2026-12-08",
+   "tier": "原始報導",
+   "confirm": "https://english.news.cn/20261209/644ae0dfbd1b4bfca9d64672ea42c93d/c.html",
+   "why": "這次的決議直接影響美元、房貸利率和美股"
+  },
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "ABC News",
+   "title": "澳洲央行利率維持 4.85%，全體委員一致",
+   "url": "https://www.abc.net.au/news/2026-12-08/reserve-bank-december-interest-rates-on-hold/107474602",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "澳洲央行 12 月會議",
+   "published": "2026-12-08",
+   "tier": "原始報導",
+   "confirm": "https://rbaratewatch.com/rba-meeting/december-2026/",
+   "why": "住澳洲的讀者房貸與澳幣直接相關"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed",
+   "title": "Fed 12 月會議",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Broadcom",
+   "title": "博通財報",
+   "url": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announce-fourth-quarter-and-fiscal-year-2026",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "RBA",
+   "title": "澳洲央行下次會議",
+   "url": "https://www.rba.gov.au/coming-up/",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
