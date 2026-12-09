@@ -1,14 +1,14 @@
 {
- "fetched_at": "2026-12-08T07:06:56.721Z",
- "date": "2026-12-08",
+ "fetched_at": "2026-12-09T03:43:54.402Z",
+ "date": "2026-12-09",
  "seed_run": false,
  "active": {
-  "markets": 17,
-  "macro": 17,
-  "tw": 17,
-  "ai": 17,
-  "podcasts": 17,
-  "calendar": 17,
+  "markets": 19,
+  "macro": 19,
+  "tw": 19,
+  "ai": 19,
+  "podcasts": 19,
+  "calendar": 19,
   "pod:gooaye": 2,
   "yt:xiaolin": 1,
   "yt:yutinghao": 1,
@@ -42,22 +42,20 @@
   ],
   "pod:macromicro": [
    {
+    "id": "pod|pod:macromicro|好朋友特輯｜資訊過載，買方分析師會先做什麼判斷？",
+    "title": "好朋友特輯｜資訊過載，買方分析師會先做什麼判斷？",
+    "url": "https://player.soundon.fm/p/d2aab16c-3a70-4023-b52b-e50f07852ecd/episodes/c06b13cb-36b1-4c50-919b-e07615473cf6",
+    "minutes": 58,
+    "published": "2026-12-08T23:00:00.000Z",
+    "first_seen": "2026-12-09"
+   },
+   {
     "id": "pod|pod:macromicro|After Meeting EP. 224｜大家都 AI，到底誰賺到錢？",
     "title": "After Meeting EP. 224｜大家都 AI，到底誰賺到錢？",
     "url": "https://player.soundon.fm/p/d2aab16c-3a70-4023-b52b-e50f07852ecd/episodes/46e9752d-8a6c-43f2-91b5-761f4af4a102",
     "minutes": 62,
     "published": "2026-12-05T23:00:00.000Z",
     "first_seen": "2026-12-06"
-   }
-  ],
-  "pod:allin": [
-   {
-    "id": "pod|pod:allin|Jensen Grilled, Nvidia Under Fire, Encryption Panic, Warren Buffett's Legacy",
-    "title": "Jensen Grilled, Nvidia Under Fire, Encryption Panic, Warren Buffett's Legacy",
-    "url": "https://allinchamathjason.libsyn.com/jensen-grilled-nvidia-under-fire-encryption-panic-warren-buffetts-legacy",
-    "minutes": 87,
-    "published": "2026-12-05T00:24:00.000Z",
-    "first_seen": "2026-12-05"
    }
   ],
   "pod:oddlots": [
@@ -68,14 +66,6 @@
     "minutes": 50,
     "published": "2026-12-07T09:00:00.000Z",
     "first_seen": "2026-12-08"
-   },
-   {
-    "id": "pod|pod:oddlots|Bing Gordon on the Gamification of Everything",
-    "title": "Bing Gordon on the Gamification of Everything",
-    "url": "https://omny.fm/shows/odd-lots/bing-gordon-on-the-gamification-of-everything",
-    "minutes": 52,
-    "published": "2026-12-04T09:00:00.000Z",
-    "first_seen": "2026-12-04"
    }
   ],
   "pod:acquired": [
@@ -96,14 +86,6 @@
     "minutes": 52,
     "published": "2026-12-07T20:21:00.000Z",
     "first_seen": "2026-12-08"
-   },
-   {
-    "id": "pod|pod:bigtech|Is OpenAI Stuck?, Jensen's Washington Disaster, AI Cybersecurity Madness",
-    "title": "Is OpenAI Stuck?, Jensen's Washington Disaster, AI Cybersecurity Madness",
-    "url": "https://www.bigtechnology.com/",
-    "minutes": 63,
-    "published": "2026-12-05T01:44:00.000Z",
-    "first_seen": "2026-12-05"
    }
   ],
   "pod:20vc": [
@@ -136,6 +118,14 @@
   ],
   "pod:a16z": [
    {
+    "id": "pod|pod:a16z|AI Is Hollywood’s Next Pixar Moment | Jeffrey Katzenberg",
+    "title": "AI Is Hollywood’s Next Pixar Moment | Jeffrey Katzenberg",
+    "url": "https://a16z.simplecast.com/episodes/ai-is-hollywoods-next-pixar-moment-jeffrey-katzenberg-sM_jc_NS",
+    "minutes": 24,
+    "published": "2026-12-08T11:00:00.000Z",
+    "first_seen": "2026-12-09"
+   },
+   {
     "id": "pod|pod:a16z|Databricks CEO Ali Ghodsi: “AI Kind of Manages Me”",
     "title": "Databricks CEO Ali Ghodsi: “AI Kind of Manages Me”",
     "url": "https://a16z.simplecast.com/episodes/databricks-ceo-ali-ghodsi-ai-kind-of-manages-me-o5W5mP0W",
@@ -158,17 +148,25 @@
     "minutes": 14,
     "published": "2026-12-05T11:00:00.000Z",
     "first_seen": "2026-12-06"
-   },
-   {
-    "id": "pod|pod:a16z|The Missile Gap: Building the Arsenal for Modern Warfare",
-    "title": "The Missile Gap: Building the Arsenal for Modern Warfare",
-    "url": "https://a16z.simplecast.com/episodes/the-missile-gap-building-the-arsenal-for-modern-warfare-xH8tWF_c",
-    "minutes": 44,
-    "published": "2026-12-04T15:30:00.000Z",
-    "first_seen": "2026-12-05"
    }
   ],
   "pod:tbpn": [
+   {
+    "id": "pod|pod:tbpn|Frontier Labs Lock Down Encryption Research, Clav & Lil Pump on BTC, CA Eyes AI Audits | Diet TBPN",
+    "title": "Frontier Labs Lock Down Encryption Research, Clav & Lil Pump on BTC, CA Eyes AI Audits | Diet TBPN",
+    "url": "https://share.transistor.fm/s/97d012d3",
+    "minutes": 32,
+    "published": "2026-12-09T02:23:00.000Z",
+    "first_seen": "2026-12-09"
+   },
+   {
+    "id": "pod|pod:tbpn|Encryption Research Pause, California AI Safety Audit Force, TBPN in GQ | Martín Escobari, Allie Kline, Dev Ittycheria, TK Kong, Mokhtar Bacha",
+    "title": "Encryption Research Pause, California AI Safety Audit Force, TBPN in GQ | Martín Escobari, Allie Kline, Dev Ittycheria, TK Kong, Mokhtar Bacha",
+    "url": "https://share.transistor.fm/s/6a41d28c",
+    "minutes": 124,
+    "published": "2026-12-08T21:49:28.000Z",
+    "first_seen": "2026-12-09"
+   },
    {
     "id": "pod|pod:tbpn|SpaceX–Tesla Merger Talks End, Blue Origin Raises $10B+ at $140B, Meta’s New App: IRL | Diet TBPN",
     "title": "SpaceX–Tesla Merger Talks End, Blue Origin Raises $10B+ at $140B, Meta’s New App: IRL | Diet TBPN",
@@ -184,22 +182,6 @@
     "minutes": 133,
     "published": "2026-12-07T21:35:34.000Z",
     "first_seen": "2026-12-08"
-   },
-   {
-    "id": "pod|pod:tbpn|US Sheds 6K Jobs, OpenAI Ads Hit $3B Run Rate, McLaren Sues Gordon Murray Automotive | Diet TBPN",
-    "title": "US Sheds 6K Jobs, OpenAI Ads Hit $3B Run Rate, McLaren Sues Gordon Murray Automotive | Diet TBPN",
-    "url": "https://share.transistor.fm/s/984e6be6",
-    "minutes": 33,
-    "published": "2026-12-05T00:13:09.000Z",
-    "first_seen": "2026-12-05"
-   },
-   {
-    "id": "pod|pod:tbpn|Jobs Slip, Oscars Pay Cut, McLaren Sues | Ofir Ehrlich, Feross Aboukhadijeh, Kash Nathan, Mert Mumtaz",
-    "title": "Jobs Slip, Oscars Pay Cut, McLaren Sues | Ofir Ehrlich, Feross Aboukhadijeh, Kash Nathan, Mert Mumtaz",
-    "url": "https://share.transistor.fm/s/1d355d92",
-    "minutes": 99,
-    "published": "2026-12-04T21:28:42.000Z",
-    "first_seen": "2026-12-05"
    }
   ]
  },
@@ -209,8 +191,8 @@
     "id": "yt|p5bC9gIP3hQ",
     "title": "全球怎么同时陷入国债危机了？",
     "url": "https://www.youtube.com/watch?v=p5bC9gIP3hQ",
-    "views": "231萬",
-    "ago": "3 天前",
+    "views": "242萬",
+    "ago": "4 天前",
     "first_seen": "2026-12-05"
    }
   ],
@@ -220,66 +202,66 @@
     "title": "【會員專屬 – 專題影片】美國權力局",
     "url": "https://www.youtube.com/watch?v=881WnRXdMzc",
     "views": "",
-    "ago": "1 天前",
+    "ago": "2 天前",
     "first_seen": "2026-12-07"
    }
   ],
   "yt:shasha77": [
    {
+    "id": "yt|-P8ojBRYXdM",
+    "title": "【會員提案】數十萬人苦行也甘願！媽祖進香如何變成台灣人的文化運動？ft. 中研院民族學者 鍾秀雋《強者我朋友》EP 282｜志祺七七",
+    "url": "https://www.youtube.com/watch?v=-P8ojBRYXdM",
+    "views": "6.9萬",
+    "ago": "16 小時前",
+    "first_seen": "2026-12-09"
+   },
+   {
     "id": "yt|xh4ovD_MyMw",
-    "title": "好感度超過6成、53國邦交⋯非洲為什麼這麼挺中國？真的是被收買的嗎？｜志祺七七",
+    "title": "放貸款、蓋黨校、辦軍演⋯中國在非洲的影響力，到底有多大？大撒幣真的有用嗎？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=xh4ovD_MyMw",
-    "views": "16萬",
-    "ago": "20 小時前",
+    "views": "24萬",
+    "ago": "1 天前",
     "first_seen": "2026-12-08"
    },
    {
     "id": "yt|zCTqJS6X15g",
-    "title": "少吃澱粉就會瘦？生酮、168 有用嗎？健康說法滿天飛，到底怎麼吃才對？ft. 營養師 翁德志《強者我朋友》EP 281｜志祺七七",
+    "title": "台灣人真的缺蛋白質嗎？一天到底該吃多少？網路上的飲食知識，有多少迷思？ft. 營養師 翁德志《強者我朋友》EP 281｜志祺七七",
     "url": "https://www.youtube.com/watch?v=zCTqJS6X15g",
-    "views": "43萬",
-    "ago": "2 天前",
+    "views": "46萬",
+    "ago": "3 天前",
     "first_seen": "2026-12-06"
    },
    {
     "id": "yt|KHyYqyk97jI",
     "title": "關鐵籠、吃廚餘、睡地板 ⋯ 新北護理之家虐老案，到底發生什麼事？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=KHyYqyk97jI",
-    "views": "12萬",
-    "ago": "3 天前",
+    "views": "13萬",
+    "ago": "4 天前",
     "first_seen": "2026-12-05"
    },
    {
     "id": "yt|Qn7cap-yiXI",
     "title": "會 50 種語言的怪物來了！怎麼超高速學語言？「背單字」其實效率很差？多語怪物心法大公開！ft. 多語達人 Terry《強者我朋友》EP 280｜志祺七七",
     "url": "https://www.youtube.com/watch?v=Qn7cap-yiXI",
-    "views": "49萬",
-    "ago": "4 天前",
+    "views": "52萬",
+    "ago": "5 天前",
     "first_seen": "2026-12-04"
    },
    {
     "id": "yt|GTk3DZhxN5I",
-    "title": "一馬弊案貪污定讞，大馬前首相納吉卻能回家服刑！捲入全球最大貪腐案的他，憑什麼獲二度特赦？｜志祺七七",
+    "title": "貪污定讞的大馬前首相納吉，竟然兩度獲得特赦！一馬弊案涉案上千億，為何還有這麼多人挺他？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=GTk3DZhxN5I",
-    "views": "8萬",
-    "ago": "5 天前",
-    "first_seen": "2026-12-02"
-   },
-   {
-    "id": "yt|8mfD6wXemw0",
-    "title": "普發現金政策從頭錯到底？到底有哪些利弊？對台灣財政又有什麼影響？ft. 政大財政系教授 陳國樑《強者我朋友》EP 279｜志祺七七",
-    "url": "https://www.youtube.com/watch?v=8mfD6wXemw0",
-    "views": "50萬",
+    "views": "8.3萬",
     "ago": "6 天前",
     "first_seen": "2026-12-02"
    },
    {
-    "id": "yt|XejU6a30Vo0",
-    "title": "30年未解懸案⋯彭婉如命案有哪些謎團？她的死為何點燃全台女性怒火？｜志祺七七",
-    "url": "https://www.youtube.com/watch?v=XejU6a30Vo0",
-    "views": "36萬",
+    "id": "yt|8mfD6wXemw0",
+    "title": "普發現金可能弄垮台灣財政？那為何政治人物還越發越多？ft. 政大財政系教授 陳國樑《強者我朋友》EP 279｜志祺七七",
+    "url": "https://www.youtube.com/watch?v=8mfD6wXemw0",
+    "views": "50萬",
     "ago": "7 天前",
-    "first_seen": "2026-12-01"
+    "first_seen": "2026-12-02"
    }
   ],
   "yt:chuchushoe": [
@@ -288,7 +270,7 @@
     "title": "這次不回宮了！女帝篇開局直走新世界線，我就想看不一樣的結局！｜女王的遊戲：盛世天下 女帝篇 EP1｜啾啾鞋",
     "url": "https://www.youtube.com/watch?v=ZOK-6QlHUsI",
     "views": "18萬",
-    "ago": "5 天前",
+    "ago": "6 天前",
     "first_seen": "2026-12-02"
    }
   ],
@@ -298,23 +280,23 @@
     "title": "聊太多啦～更多不揪哥垃圾話 【Joeman會員專屬】",
     "url": "https://www.youtube.com/watch?v=l33ZjRNtCAE",
     "views": "",
-    "ago": "21 小時前",
+    "ago": "1 天前",
     "first_seen": "2026-12-08"
    },
    {
     "id": "yt|nZbBRUiLWCk",
     "title": "超荒謬！隨機邀那些亂私訊我的觀眾來吃飯！【Joeman】",
     "url": "https://www.youtube.com/watch?v=nZbBRUiLWCk",
-    "views": "99萬",
-    "ago": "21 小時前",
+    "views": "139萬",
+    "ago": "1 天前",
     "first_seen": "2026-12-08"
    },
    {
     "id": "yt|tM1hqwCAa-0",
     "title": "台灣第一台無人駕駛計程車！未來的我們都不需要開車了！特斯拉Cybercab開箱【Joeman】",
     "url": "https://www.youtube.com/watch?v=tM1hqwCAa-0",
-    "views": "120萬",
-    "ago": "3 天前",
+    "views": "128萬",
+    "ago": "4 天前",
     "first_seen": "2026-12-05"
    },
    {
@@ -322,15 +304,15 @@
     "title": "獨旅時買的各種戰利品！【Joeman會員專屬】",
     "url": "https://www.youtube.com/watch?v=OHlA8MmDw5U",
     "views": "",
-    "ago": "3 天前",
+    "ago": "4 天前",
     "first_seen": "2026-12-04"
    },
    {
     "id": "yt|cex8KM602aI",
     "title": "日本最後秘境！搭船才能到的神秘溫泉旅館！從立山黑部到合掌村的自駕獨旅【Joeman】",
     "url": "https://www.youtube.com/watch?v=cex8KM602aI",
-    "views": "74萬",
-    "ago": "3 天前",
+    "views": "78萬",
+    "ago": "4 天前",
     "first_seen": "2026-12-04"
    }
   ],
@@ -340,32 +322,24 @@
     "title": "沒放進正片的新加坡! 童年回憶+江振誠訪問+大表姐真心話【阿滴會員專屬】",
     "url": "https://www.youtube.com/watch?v=AuCYSWQu7tQ",
     "views": "",
-    "ago": "19 小時前",
+    "ago": "1 天前",
     "first_seen": "2026-12-08"
    },
    {
     "id": "yt|x2D_iCEND9s",
     "title": "在新加坡退休要準備多少錢? 其實這裡的物價比你想像的親民!🇸🇬",
     "url": "https://www.youtube.com/watch?v=x2D_iCEND9s",
-    "views": "41萬",
-    "ago": "19 小時前",
+    "views": "78萬",
+    "ago": "1 天前",
     "first_seen": "2026-12-08"
    },
    {
     "id": "yt|DHmwI-l0jIA",
     "title": "新加坡便利商店一日三餐挑戰! 現在後悔還來得及嗎? 🫣 feat. 建文",
     "url": "https://www.youtube.com/watch?v=DHmwI-l0jIA",
-    "views": "87萬",
-    "ago": "3 天前",
+    "views": "94萬",
+    "ago": "4 天前",
     "first_seen": "2026-12-04"
-   },
-   {
-    "id": "yt|dsFRWnIXMlY",
-    "title": "在拉美待超過10年，還是無法習慣這些事！feat. Kyle｜滴scussion EP41",
-    "url": "https://www.youtube.com/watch?v=dsFRWnIXMlY",
-    "views": "",
-    "ago": "7 天前",
-    "first_seen": "2026-12-01"
    }
   ],
   "yt:hook": [
@@ -373,8 +347,8 @@
     "id": "yt|WeY6bQwulTE",
     "title": "不知道該怎麼跟客戶交代的超烙賽仙台之旅=..=（各種天災人禍但莫名其妙看過的人都說讚）｜HOOK ft. 樂天旅遊",
     "url": "https://www.youtube.com/watch?v=WeY6bQwulTE",
-    "views": "85萬",
-    "ago": "1 天前",
+    "views": "106萬",
+    "ago": "2 天前",
     "first_seen": "2026-12-07"
    }
   ]
@@ -441,22 +415,22 @@
    }
   },
   "nba:bos": {
-   "record": "15-8",
+   "record": "16-8",
    "standing": "2nd in Atlantic Division",
    "last": {
-    "date": "2026-12-06T00:30Z",
-    "home": false,
-    "opp": "det",
-    "opp_name": "Detroit Pistons",
-    "us": "117",
-    "them": "103",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-09T00:00Z",
     "home": false,
     "opp": "atl",
     "opp_name": "Atlanta Hawks",
+    "us": "111",
+    "them": "97",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-13T20:00Z",
+    "home": false,
+    "opp": "bkn",
+    "opp_name": "Brooklyn Nets",
     "win": false
    }
   },
@@ -821,22 +795,22 @@
    }
   },
   "nba:atl": {
-   "record": "14-8",
-   "standing": "1st in Southeast Division",
+   "record": "14-9",
+   "standing": "2nd in Southeast Division",
    "last": {
-    "date": "2026-12-05T00:00Z",
-    "home": true,
-    "opp": "phi",
-    "opp_name": "Philadelphia 76ers",
-    "us": "107",
-    "them": "98",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-09T00:00Z",
     "home": true,
     "opp": "bos",
     "opp_name": "Boston Celtics",
+    "us": "97",
+    "them": "111",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-13T03:00Z",
+    "home": false,
+    "opp": "por",
+    "opp_name": "Portland Trail Blazers",
     "win": false
    }
   },
