@@ -1,0 +1,79 @@
+{
+ "date": "2026-12-09",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Yahoo Finance",
+   "title": "The Fed is expected to hike again",
+   "url": "https://finance.yahoo.com/markets/live/stock-market-today-tuesday-dec-8-dow-sp-500-nasdaq-091431911.html",
+   "length": "5-min read",
+   "verified": "webfetch",
+   "event": "Fed December meeting",
+   "published": "2026-12-08",
+   "tier": "原始報導",
+   "confirm": "https://english.news.cn/20261209/644ae0dfbd1b4bfca9d64672ea42c93d/c.html",
+   "why": "The decision moves the dollar and loan rates worldwide"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Investing.com",
+   "title": "Japan's economy shrank more than thought",
+   "url": "https://www.investing.com/news/economic-indicators/japan-q3-gdp-revised-lower-as-weak-spending-exports-weigh-5072195",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Japan Q3 GDP revision",
+   "published": "2026-12-07",
+   "tier": "原始報導",
+   "confirm": "https://jen.jiji.com/flash/2026120800215/",
+   "why": "Shapes the Bank of Japan's next move and the yen"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "ABC News (Australia)",
+   "title": "Australia holds rates at 4.85%",
+   "url": "https://www.abc.net.au/news/2026-12-08/reserve-bank-december-interest-rates-on-hold/107474602",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "RBA December meeting",
+   "published": "2026-12-08",
+   "tier": "原始報導",
+   "confirm": "https://rbaratewatch.com/rba-meeting/december-2026/",
+   "why": "Directly affects Australian mortgages"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Global Times",
+   "title": "China's imports grow faster than exports",
+   "url": "https://www.globaltimes.cn/page/202612/1375837.shtml",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "China November trade",
+   "published": "2026-12-08",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "China's demand matters for Asian exporters"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Fed",
+   "title": "Fed decision",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Broadcom",
+   "title": "Broadcom earnings",
+   "url": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announce-fourth-quarter-and-fiscal-year-2026",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
