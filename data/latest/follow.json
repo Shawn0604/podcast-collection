@@ -1,6 +1,6 @@
 {
- "fetched_at": "2026-12-09T05:42:29.909Z",
- "date": "2026-12-09",
+ "fetched_at": "2026-12-10T07:37:40.508Z",
+ "date": "2026-12-10",
  "seed_run": false,
  "active": {
   "markets": 19,
@@ -22,15 +22,23 @@
  "podcasts": {
   "pod:gooaye": [
    {
-    "id": "pod|pod:gooaye|EP720 | 🌰",
-    "title": "EP720 | 🌰",
-    "url": "https://player.soundon.fm/p/954689a5-3096-43a4-a80b-7810b219cef3/episodes/34ad139f-8903-488a-9555-bc258aa8d6d6",
+    "id": "pod|pod:gooaye|EP721 | 🌵",
+    "title": "EP721 | 🌵",
+    "url": "https://player.soundon.fm/p/954689a5-3096-43a4-a80b-7810b219cef3/episodes/840da0e7-17d5-4437-a7f4-fbd900c181a7",
     "minutes": 51,
-    "published": "2026-12-05T07:47:13.000Z",
-    "first_seen": "2026-12-06"
+    "published": "2026-12-09T07:40:50.000Z",
+    "first_seen": "2026-12-10"
    }
   ],
   "pod:mview": [
+   {
+    "id": "pod|pod:mview|激辯黃仁勳！到底 Jensen 聽證會表現如何？參議員真的是胡搞一通嗎？Feat. 美中台戰情室趙君朔 | 大題解剖 EP2",
+    "title": "激辯黃仁勳！到底 Jensen 聽證會表現如何？參議員真的是胡搞一通嗎？Feat. 美中台戰情室趙君朔 | 大題解剖 EP2",
+    "url": "https://player.soundon.fm/p/b8f5a471-f4f7-4763-9678-65887beda63a/episodes/86230e5d-81ef-48b6-914b-3cf2f0b128fa",
+    "minutes": 62,
+    "published": "2026-12-09T16:00:23.000Z",
+    "first_seen": "2026-12-10"
+   },
    {
     "id": "pod|pod:mview|EP360. 黃仁勳聽證會快評、加密貨幣的 AI 危機、如何成為 AI 高手 Ft. 海總理 | M觀點",
     "title": "EP360. 黃仁勳聽證會快評、加密貨幣的 AI 危機、如何成為 AI 高手 Ft. 海總理 | M觀點",
@@ -48,17 +56,17 @@
     "minutes": 58,
     "published": "2026-12-08T23:00:00.000Z",
     "first_seen": "2026-12-09"
-   },
-   {
-    "id": "pod|pod:macromicro|After Meeting EP. 224｜大家都 AI，到底誰賺到錢？",
-    "title": "After Meeting EP. 224｜大家都 AI，到底誰賺到錢？",
-    "url": "https://player.soundon.fm/p/d2aab16c-3a70-4023-b52b-e50f07852ecd/episodes/46e9752d-8a6c-43f2-91b5-761f4af4a102",
-    "minutes": 62,
-    "published": "2026-12-05T23:00:00.000Z",
-    "first_seen": "2026-12-06"
    }
   ],
   "pod:oddlots": [
+   {
+    "id": "pod|pod:oddlots|The 'Humongous' Ramifications of the Jensen Huang Hearings in DC",
+    "title": "The 'Humongous' Ramifications of the Jensen Huang Hearings in DC",
+    "url": "https://omny.fm/shows/odd-lots/the-humongous-ramifications-of-the-jensen-hearings-in-dc",
+    "minutes": 43,
+    "published": "2026-12-09T09:00:00.000Z",
+    "first_seen": "2026-12-10"
+   },
    {
     "id": "pod|pod:oddlots|Why Everyone Is Sounding the Alarm About Post-Quantum Cryptography",
     "title": "Why Everyone Is Sounding the Alarm About Post-Quantum Cryptography",
@@ -80,6 +88,14 @@
   ],
   "pod:bigtech": [
    {
+    "id": "pod|pod:bigtech|AWS CEO: Open-Source AI Debate, Competing With Nvidia, AI Boom's Sustainability",
+    "title": "AWS CEO: Open-Source AI Debate, Competing With Nvidia, AI Boom's Sustainability",
+    "url": "https://www.bigtechnology.com/",
+    "minutes": 51,
+    "published": "2026-12-09T15:46:00.000Z",
+    "first_seen": "2026-12-10"
+   },
+   {
     "id": "pod|pod:bigtech|Can Muse Replace The iPhone?, Google’s Back (Again), Tesla & SpaceX Fall Out",
     "title": "Can Muse Replace The iPhone?, Google’s Back (Again), Tesla & SpaceX Fall Out",
     "url": "https://www.bigtechnology.com/",
@@ -90,33 +106,31 @@
   ],
   "pod:20vc": [
    {
+    "id": "pod|pod:20vc|20VC: Jensen Huang Grilled By Senate: Can He Come Back? | OpenAI Spends $45BN with Flat Revenue | Cognition Raises $3BN at $78BN | Tesla–SpaceX Merger Reportedly Off | Cyber Chaos Causes Bitcoin Meltdown",
+    "title": "20VC: Jensen Huang Grilled By Senate: Can He Come Back? | OpenAI Spends $45BN with Flat Revenue | Cognition Raises $3BN at $78BN | Tesla–SpaceX Merger Reportedly Off | Cyber Chaos Causes Bitcoin Meltdown",
+    "url": "https://thetwentyminutevc.libsyn.com/20vc-jensen-huang-grilled-by-senate-can-he-come-back-openai-spends-45bn-with-flat-revenue-cognition-raises-3bn-at-78bn-teslaspacex-merger-reportedly-off-cyber-chaos-causes-bitcoin-meltdown",
+    "minutes": 82,
+    "published": "2026-12-10T07:07:00.000Z",
+    "first_seen": "2026-12-10"
+   },
+   {
     "id": "pod|pod:20vc|20VC: Why OpenAI May Not Survive | Why No Good Engineer Wants to Work at Meta | The Elon Musk No One Gets to See | Bull Case & Bear Case for Data Centres in Space | Tesla Underpriced or Waymo Over-Priced with Steve Jurvetson",
     "title": "20VC: Why OpenAI May Not Survive | Why No Good Engineer Wants to Work at Meta | The Elon Musk No One Gets to See | Bull Case & Bear Case for Data Centres in Space | Tesla Underpriced or Waymo Over-Priced with Steve Jurvetson",
     "url": "https://thetwentyminutevc.libsyn.com/20vc-why-openai-may-not-survive-why-no-good-engineer-wants-to-work-at-spacex-the-elon-musk-no-one-gets-to-see-bull-case-bear-case-for-data-centres-in-space-tesla-underpriced-or-waymo-over-priced-with-steve-jurvetson",
     "minutes": 86,
     "published": "2026-12-07T16:17:00.000Z",
     "first_seen": "2026-12-08"
-   },
-   {
-    "id": "pod|pod:20vc|20VC: Why New Chip Companies are Uninvestable & World Models Are Overrated | Why Foundation Model Companies Are a Race to the Bottom | How I Lost Billions Missing Out on Investing in Cursor with Richard Socher @ Recursive",
-    "title": "20VC: Why New Chip Companies are Uninvestable & World Models Are Overrated | Why Foundation Model Companies Are a Race to the Bottom | How I Lost Billions Missing Out on Investing in Cursor with Richard Socher @ Recursive",
-    "url": "https://thetwentyminutevc.libsyn.com/20vc-why-new-chip-companies-are-uninvestable-world-models-are-overrated-why-foundation-model-companies-are-a-race-to-the-bottom-how-i-lost-billions-missing-out-on-investing-in-cursor-with-rich-socher-recursive",
-    "minutes": 57,
-    "published": "2026-12-05T15:24:00.000Z",
-    "first_seen": "2026-12-06"
-   }
-  ],
-  "pod:monetary": [
-   {
-    "id": "pod|pod:monetary|GPU Prices Continue To Rise, Despite Headwinds From Southeast Asia: The Real Data, with Carmen Li of Silicon Data",
-    "title": "GPU Prices Continue To Rise, Despite Headwinds From Southeast Asia: The Real Data, with Carmen Li of Silicon Data",
-    "url": "",
-    "minutes": 53,
-    "published": "2026-12-05T22:57:00.000Z",
-    "first_seen": "2026-12-06"
    }
   ],
   "pod:a16z": [
+   {
+    "id": "pod|pod:a16z|The Parts Bottlenecking American Manufacturing | Amca",
+    "title": "The Parts Bottlenecking American Manufacturing | Amca",
+    "url": "https://a16z.simplecast.com/episodes/the-parts-bottlenecking-american-manufacturing-amca-R74YhN8Y",
+    "minutes": 43,
+    "published": "2026-12-09T16:00:00.000Z",
+    "first_seen": "2026-12-10"
+   },
    {
     "id": "pod|pod:a16z|AI Is Hollywood’s Next Pixar Moment | Jeffrey Katzenberg",
     "title": "AI Is Hollywood’s Next Pixar Moment | Jeffrey Katzenberg",
@@ -140,17 +154,25 @@
     "minutes": 47,
     "published": "2026-12-06T11:00:00.000Z",
     "first_seen": "2026-12-07"
-   },
-   {
-    "id": "pod|pod:a16z|Who Decides Which AI Model Is Best? | Arena",
-    "title": "Who Decides Which AI Model Is Best? | Arena",
-    "url": "https://a16z.simplecast.com/episodes/who-decides-which-ai-model-is-best-arena-sTiYg57c",
-    "minutes": 14,
-    "published": "2026-12-05T11:00:00.000Z",
-    "first_seen": "2026-12-06"
    }
   ],
   "pod:tbpn": [
+   {
+    "id": "pod|pod:tbpn|Cloudflare Denies Breach Rumors, Perfect Raises $70M, The Rise of AI-Generated Media | Diet TBPN",
+    "title": "Cloudflare Denies Breach Rumors, Perfect Raises $70M, The Rise of AI-Generated Media | Diet TBPN",
+    "url": "https://share.transistor.fm/s/4973fa38",
+    "minutes": 30,
+    "published": "2026-12-09T23:22:24.000Z",
+    "first_seen": "2026-12-10"
+   },
+   {
+    "id": "pod|pod:tbpn|War on Cloudflare, Apollo Elevates John Zito, Perfect Sparks AI Media Debate | RJ Scaringe & Dara Khosrowshahi, Rick Wilmer, Kristen Michal, Amir Sadeghian, Pejman Nozad",
+    "title": "War on Cloudflare, Apollo Elevates John Zito, Perfect Sparks AI Media Debate | RJ Scaringe & Dara Khosrowshahi, Rick Wilmer, Kristen Michal, Amir Sadeghian, Pejman Nozad",
+    "url": "https://share.transistor.fm/s/001b291a",
+    "minutes": 124,
+    "published": "2026-12-09T21:31:30.000Z",
+    "first_seen": "2026-12-10"
+   },
    {
     "id": "pod|pod:tbpn|Frontier Labs Lock Down Encryption Research, Clav & Lil Pump on BTC, CA Eyes AI Audits | Diet TBPN",
     "title": "Frontier Labs Lock Down Encryption Research, Clav & Lil Pump on BTC, CA Eyes AI Audits | Diet TBPN",
@@ -191,8 +213,8 @@
     "id": "yt|p5bC9gIP3hQ",
     "title": "全球怎么同时陷入国债危机了？",
     "url": "https://www.youtube.com/watch?v=p5bC9gIP3hQ",
-    "views": "243萬",
-    "ago": "4 天前",
+    "views": "252萬",
+    "ago": "5 天前",
     "first_seen": "2026-12-05"
    }
   ],
@@ -202,101 +224,99 @@
     "title": "【會員專屬 – 專題影片】美國權力局",
     "url": "https://www.youtube.com/watch?v=881WnRXdMzc",
     "views": "",
-    "ago": "2 天前",
+    "ago": "3 天前",
     "first_seen": "2026-12-07"
    }
   ],
   "yt:shasha77": [
    {
+    "id": "yt|FvPlrnh-BkE",
+    "title": "爭議事件狂上榜！黃仁勳只排第 9！Google 年度搜尋排行榜大公開！《今天不讀稿》EP 071｜志祺七七",
+    "url": "https://www.youtube.com/watch?v=FvPlrnh-BkE",
+    "views": "8.5萬",
+    "ago": "20 小時前",
+    "first_seen": "2026-12-10"
+   },
+   {
     "id": "yt|-P8ojBRYXdM",
-    "title": "【會員提案】地方兄弟為何爭當宮廟爐主？地方宮廟影響力有多大？ft. 民族學者鍾秀雋《強者我朋友》EP 282｜志祺七七",
+    "title": "【會員提案】數十萬人跟媽祖進香，但不一定信媽祖？為何越來越多年輕人開始走進宮廟？ft. 民族學者 鍾秀雋《強者我朋友》EP 282｜志祺七七",
     "url": "https://www.youtube.com/watch?v=-P8ojBRYXdM",
-    "views": "7.4萬",
-    "ago": "18 小時前",
+    "views": "12萬",
+    "ago": "1 天前",
     "first_seen": "2026-12-09"
    },
    {
     "id": "yt|xh4ovD_MyMw",
-    "title": "放貸款、蓋黨校、辦軍演⋯中國在非洲的影響力，到底有多大？大撒幣真的有用嗎？｜志祺七七",
+    "title": "欠錢的才是老大？欠中國近800億美元，非洲是怎麼一步步反逼中國讓步的？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=xh4ovD_MyMw",
-    "views": "25萬",
-    "ago": "1 天前",
+    "views": "29萬",
+    "ago": "2 天前",
     "first_seen": "2026-12-08"
    },
    {
     "id": "yt|zCTqJS6X15g",
-    "title": "台灣人真的缺蛋白質嗎？一天到底該吃多少？網路上的飲食知識，有多少迷思？ft. 營養師 翁德志《強者我朋友》EP 281｜志祺七七",
+    "title": "台灣人蛋白質普遍超標？蛋白質過量會傷腎？營養師破除網路飲食迷思！ft. 營養師 翁德志《強者我朋友》EP 281｜志祺七七",
     "url": "https://www.youtube.com/watch?v=zCTqJS6X15g",
-    "views": "46萬",
-    "ago": "3 天前",
+    "views": "47萬",
+    "ago": "4 天前",
     "first_seen": "2026-12-06"
    },
    {
     "id": "yt|KHyYqyk97jI",
-    "title": "政府補助一億，住民卻餓到剩40公斤？護理之家爆虐老案，稽查為何沒發現？｜志祺七七",
+    "title": "關鐵籠、吃廚餘、睡地板 ⋯ 新北護理之家虐老案，到底發生什麼事？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=KHyYqyk97jI",
-    "views": "13萬",
-    "ago": "4 天前",
+    "views": "14萬",
+    "ago": "5 天前",
     "first_seen": "2026-12-05"
    },
    {
     "id": "yt|Qn7cap-yiXI",
     "title": "會 50 種語言的怪物來了！怎麼超高速學語言？「背單字」其實效率很差？多語怪物心法大公開！ft. 多語達人 Terry《強者我朋友》EP 280｜志祺七七",
     "url": "https://www.youtube.com/watch?v=Qn7cap-yiXI",
-    "views": "52萬",
-    "ago": "5 天前",
+    "views": "55萬",
+    "ago": "6 天前",
     "first_seen": "2026-12-04"
-   },
-   {
-    "id": "yt|GTk3DZhxN5I",
-    "title": "貪污定讞的大馬前首相納吉，竟然兩度獲得特赦！一馬弊案涉案上千億，為何還有這麼多人挺他？｜志祺七七",
-    "url": "https://www.youtube.com/watch?v=GTk3DZhxN5I",
-    "views": "8.4萬",
-    "ago": "6 天前",
-    "first_seen": "2026-12-02"
-   },
-   {
-    "id": "yt|8mfD6wXemw0",
-    "title": "普發現金可能弄垮台灣財政？那為何政治人物還越發越多？ft. 政大財政系教授 陳國樑《強者我朋友》EP 279｜志祺七七",
-    "url": "https://www.youtube.com/watch?v=8mfD6wXemw0",
-    "views": "51萬",
-    "ago": "7 天前",
-    "first_seen": "2026-12-02"
-   }
-  ],
-  "yt:chuchushoe": [
-   {
-    "id": "yt|ZOK-6QlHUsI",
-    "title": "這次不回宮了！女帝篇開局直走新世界線，我就想看不一樣的結局！｜女王的遊戲：盛世天下 女帝篇 EP1｜啾啾鞋",
-    "url": "https://www.youtube.com/watch?v=ZOK-6QlHUsI",
-    "views": "18萬",
-    "ago": "6 天前",
-    "first_seen": "2026-12-02"
    }
   ],
   "yt:joeman": [
+   {
+    "id": "yt|aL0Cvs0EGSw",
+    "title": "花600億開發，AI一個月就破解！盜版GTA6事件會如何衝擊遊戲產業？【Joeman】",
+    "url": "https://www.youtube.com/watch?v=aL0Cvs0EGSw",
+    "views": "39萬",
+    "ago": "17 小時前",
+    "first_seen": "2026-12-10"
+   },
+   {
+    "id": "yt|bYLVbSc7HwA",
+    "title": "住在慶城街有多爽？為何台北老錢都選這！開箱我看過最誇張的樣品屋！慶城匯《Joe是要看房》 ep.64【Joeman】",
+    "url": "https://www.youtube.com/watch?v=bYLVbSc7HwA",
+    "views": "41萬",
+    "ago": "21 小時前",
+    "first_seen": "2026-12-10"
+   },
    {
     "id": "yt|l33ZjRNtCAE",
     "title": "聊太多啦～更多不揪哥垃圾話 【Joeman會員專屬】",
     "url": "https://www.youtube.com/watch?v=l33ZjRNtCAE",
     "views": "",
-    "ago": "1 天前",
+    "ago": "2 天前",
     "first_seen": "2026-12-08"
    },
    {
     "id": "yt|nZbBRUiLWCk",
     "title": "超荒謬！隨機邀那些亂私訊我的觀眾來吃飯！【Joeman】",
     "url": "https://www.youtube.com/watch?v=nZbBRUiLWCk",
-    "views": "141萬",
-    "ago": "1 天前",
+    "views": "157萬",
+    "ago": "2 天前",
     "first_seen": "2026-12-08"
    },
    {
     "id": "yt|tM1hqwCAa-0",
     "title": "台灣第一台無人駕駛計程車！未來的我們都不需要開車了！特斯拉Cybercab開箱【Joeman】",
     "url": "https://www.youtube.com/watch?v=tM1hqwCAa-0",
-    "views": "128萬",
-    "ago": "4 天前",
+    "views": "136萬",
+    "ago": "5 天前",
     "first_seen": "2026-12-05"
    },
    {
@@ -304,15 +324,15 @@
     "title": "獨旅時買的各種戰利品！【Joeman會員專屬】",
     "url": "https://www.youtube.com/watch?v=OHlA8MmDw5U",
     "views": "",
-    "ago": "4 天前",
+    "ago": "5 天前",
     "first_seen": "2026-12-04"
    },
    {
     "id": "yt|cex8KM602aI",
     "title": "日本最後秘境！搭船才能到的神秘溫泉旅館！從立山黑部到合掌村的自駕獨旅【Joeman】",
     "url": "https://www.youtube.com/watch?v=cex8KM602aI",
-    "views": "78萬",
-    "ago": "4 天前",
+    "views": "82萬",
+    "ago": "5 天前",
     "first_seen": "2026-12-04"
    }
   ],
@@ -322,23 +342,23 @@
     "title": "沒放進正片的新加坡! 童年回憶+江振誠訪問+大表姐真心話【阿滴會員專屬】",
     "url": "https://www.youtube.com/watch?v=AuCYSWQu7tQ",
     "views": "",
-    "ago": "1 天前",
+    "ago": "2 天前",
     "first_seen": "2026-12-08"
    },
    {
     "id": "yt|x2D_iCEND9s",
     "title": "在新加坡退休要準備多少錢? 其實這裡的物價比你想像的親民!🇸🇬",
     "url": "https://www.youtube.com/watch?v=x2D_iCEND9s",
-    "views": "80萬",
-    "ago": "1 天前",
+    "views": "99萬",
+    "ago": "2 天前",
     "first_seen": "2026-12-08"
    },
    {
     "id": "yt|DHmwI-l0jIA",
     "title": "新加坡便利商店一日三餐挑戰! 現在後悔還來得及嗎? 🫣 feat. 建文",
     "url": "https://www.youtube.com/watch?v=DHmwI-l0jIA",
-    "views": "94萬",
-    "ago": "4 天前",
+    "views": "103萬",
+    "ago": "5 天前",
     "first_seen": "2026-12-04"
    }
   ],
@@ -347,8 +367,8 @@
     "id": "yt|WeY6bQwulTE",
     "title": "不知道該怎麼跟客戶交代的超烙賽仙台之旅=..=（各種天災人禍但莫名其妙看過的人都說讚）｜HOOK ft. 樂天旅遊",
     "url": "https://www.youtube.com/watch?v=WeY6bQwulTE",
-    "views": "107萬",
-    "ago": "2 天前",
+    "views": "122萬",
+    "ago": "3 天前",
     "first_seen": "2026-12-07"
    }
   ]

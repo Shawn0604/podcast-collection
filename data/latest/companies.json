@@ -1,5 +1,5 @@
 {
- "fetched": "2026-11-23",
+ "fetched": "2026-12-10",
  "_說明": "由 tool/fetch_companies.js 產生，請勿手改；名單與說明在 content/companies.json",
  "source": {
   "name": "SEC EDGAR",
@@ -424,97 +424,92 @@
   },
   "nvidia": {
    "v": 2,
-   "acc": "0001045810-26-000075",
+   "acc": "0001045810-26-000101",
    "form": "10-Q",
-   "filed": "2026-08-26",
-   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.htm",
-   "doc": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/nvda-20260726.htm",
+   "filed": "2026-12-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/0001045810-26-000101-index.htm",
+   "doc": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
    "fy": "2027",
-   "fp": "Q2",
+   "fp": "Q3",
    "cur": "USD",
    "period": {
-    "start": "2026-04-27",
-    "end": "2026-07-26",
+    "start": "2026-07-27",
+    "end": "2026-10-25",
     "days": 90
    },
    "is": {
-    "revenue": 96221000000,
-    "cost": 24079000000,
-    "rnd": 7054000000,
-    "op": 63734000000,
-    "pretax": 71507000000,
-    "tax": 11819000000,
-    "net": 59688000000
+    "revenue": 115844000000,
+    "cost": 29168000000,
+    "rnd": 7454000000,
+    "op": 77520000000,
+    "pretax": 79017000000,
+    "tax": 13730000000,
+    "net": 65287000000
    },
    "is_prev": {
-    "revenue": 46743000000,
-    "cost": 12890000000,
-    "rnd": 4291000000,
-    "op": 28440000000,
-    "pretax": 31206000000,
-    "tax": 4784000000,
-    "net": 26422000000
+    "revenue": 57006000000,
+    "cost": 15157000000,
+    "rnd": 4705000000,
+    "op": 36010000000,
+    "pretax": 37936000000,
+    "tax": 6026000000,
+    "net": 31910000000
    },
    "bs": {
-    "date": "2026-07-26",
-    "assets": 320272000000,
-    "liabilities": 91288000000,
-    "equity": 228984000000,
-    "cash": 22443000000
+    "date": "2026-10-25",
+    "assets": 372188000000,
+    "liabilities": 105522000000,
+    "equity": 266666000000,
+    "cash": 29089000000
    },
    "cf": {
     "start": "2026-01-26",
-    "end": "2026-07-26",
-    "ocf": 74421000000,
-    "capex": 4434000000
+    "end": "2026-10-25",
+    "ocf": 122675000000,
+    "capex": 8856000000
    },
    "dims": {
     "us-gaap:StatementBusinessSegmentsAxis=nvda:ComputeAndNetworkingSegmentMember": {
-     "rev": 88299000000,
-     "op": 62696000000
+     "rev": 105970000000,
+     "op": 75336000000
     },
     "us-gaap:StatementBusinessSegmentsAxis=nvda:GraphicsSegmentMember": {
-     "rev": 7922000000,
-     "op": 3899000000
+     "rev": 9874000000,
+     "op": 5336000000
     },
     "srt:ConsolidationItemsAxis=us-gaap:OperatingSegmentsMember": {
-     "rev": 96221000000,
-     "op": 66595000000
+     "rev": 115844000000,
+     "op": 80672000000
     },
     "srt:ConsolidationItemsAxis=us-gaap:CorporateNonSegmentMember": {
-     "op": 66595000000
+     "op": 80672000000
     },
     "srt:StatementGeographicalAxis=country:US": {
-     "rev": 60074000000
+     "rev": 72899000000
     },
     "srt:StatementGeographicalAxis=country:TW": {
-     "rev": 26985000000
+     "rev": 30295000000
     },
     "srt:StatementGeographicalAxis=nvda:ChinaIncludingHongKongMember": {
-     "rev": 7880000000
+     "rev": 11050000000
     },
     "srt:StatementGeographicalAxis=nvda:OtherCountriesMember": {
-     "rev": 1282000000
+     "rev": 1600000000
     },
     "srt:ProductOrServiceAxis=nvda:DataCenterMember": {
-     "rev": 89023000000
+     "rev": 107610000000
     },
     "srt:ProductOrServiceAxis=nvda:HyperscaleMember": {
-     "rev": 48710000000
+     "rev": 60136000000
     },
     "srt:ProductOrServiceAxis=nvda:AICloudsIndustrialEnterpriseMember": {
-     "rev": 40313000000
+     "rev": 47474000000
     },
     "srt:ProductOrServiceAxis=nvda:EdgeComputingMember": {
-     "rev": 7198000000
+     "rev": 8234000000
     }
    },
    "quarters": [
-    [
-     "2024-10-27",
-     35082000000,
-     19309000000
-    ],
     [
      "2025-01-26",
      39331000000,
@@ -549,6 +544,11 @@
      "2026-07-26",
      96221000000,
      59688000000
+    ],
+    [
+     "2026-10-25",
+     115844000000,
+     65287000000
     ]
    ]
   },

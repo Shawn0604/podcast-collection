@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-09T05:42:00.457Z",
+ "fetched_at": "2026-12-10T07:37:08.595Z",
  "fred": [
   {
    "key": "fred-SP500",
@@ -7,8 +7,8 @@
    "name": "S&P 500 指數",
    "yoy": false,
    "latest": {
-    "date": "2026-12-07",
-    "value": 7222.54
+    "date": "2026-12-08",
+    "value": 7257.08
    },
    "page": "https://fred.stlouisfed.org/series/SP500"
   },
@@ -18,8 +18,8 @@
    "name": "Nasdaq 綜合指數",
    "yoy": false,
    "latest": {
-    "date": "2026-12-08",
-    "value": 24026.1
+    "date": "2026-12-09",
+    "value": 24063.38
    },
    "page": "https://fred.stlouisfed.org/series/NASDAQCOM"
   },
@@ -29,8 +29,8 @@
    "name": "VIX 波動率指數",
    "yoy": false,
    "latest": {
-    "date": "2026-12-07",
-    "value": 23.26
+    "date": "2026-12-08",
+    "value": 21.83
    },
    "page": "https://fred.stlouisfed.org/series/VIXCLS"
   },
@@ -40,7 +40,7 @@
    "name": "美國 10 年期公債殖利率",
    "yoy": false,
    "latest": {
-    "date": "2026-12-07",
+    "date": "2026-12-08",
     "value": 5.01
    },
    "page": "https://fred.stlouisfed.org/series/DGS10"
@@ -51,8 +51,8 @@
    "name": "美國 2 年期公債殖利率",
    "yoy": false,
    "latest": {
-    "date": "2026-12-07",
-    "value": 4.79
+    "date": "2026-12-08",
+    "value": 4.83
    },
    "page": "https://fred.stlouisfed.org/series/DGS2"
   },
@@ -62,8 +62,8 @@
    "name": "美債 10 年減 2 年利差",
    "yoy": false,
    "latest": {
-    "date": "2026-12-08",
-    "value": 0.18
+    "date": "2026-12-09",
+    "value": 0.14
    },
    "page": "https://fred.stlouisfed.org/series/T10Y2Y"
   },
@@ -73,8 +73,8 @@
    "name": "美國 30 年期公債殖利率",
    "yoy": false,
    "latest": {
-    "date": "2026-12-07",
-    "value": 5.37
+    "date": "2026-12-08",
+    "value": 5.38
    },
    "page": "https://fred.stlouisfed.org/series/DGS30"
   },
@@ -84,8 +84,8 @@
    "name": "美債 10 年減 3 個月利差",
    "yoy": false,
    "latest": {
-    "date": "2026-12-08",
-    "value": 0.64
+    "date": "2026-12-09",
+    "value": 0.54
    },
    "page": "https://fred.stlouisfed.org/series/T10Y3M"
   },
@@ -95,8 +95,8 @@
    "name": "美國 10 年期實質殖利率（TIPS）",
    "yoy": false,
    "latest": {
-    "date": "2026-12-07",
-    "value": 2.89
+    "date": "2026-12-08",
+    "value": 2.88
    },
    "page": "https://fred.stlouisfed.org/series/DFII10"
   },
@@ -106,8 +106,8 @@
    "name": "美國 10 年期損益兩平通膨",
    "yoy": false,
    "latest": {
-    "date": "2026-12-08",
-    "value": 2.13
+    "date": "2026-12-09",
+    "value": 2.11
    },
    "page": "https://fred.stlouisfed.org/series/T10YIE"
   },
@@ -117,8 +117,8 @@
    "name": "美國 10 年期期限溢價（Kim-Wright 模型）",
    "yoy": false,
    "latest": {
-    "date": "2026-11-27",
-    "value": 0.8733
+    "date": "2026-12-04",
+    "value": 0.9048
    },
    "page": "https://fred.stlouisfed.org/series/THREEFYTP10"
   },
@@ -128,7 +128,7 @@
    "name": "Fed 目標利率上限",
    "yoy": false,
    "latest": {
-    "date": "2026-12-08",
+    "date": "2026-12-09",
     "value": 4
    },
    "page": "https://fred.stlouisfed.org/series/DFEDTARU"
@@ -150,8 +150,8 @@
    "name": "美國高收益債利差",
    "yoy": false,
    "latest": {
-    "date": "2026-12-07",
-    "value": 3.63
+    "date": "2026-12-08",
+    "value": 3.6
    },
    "page": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"
   },
@@ -161,8 +161,8 @@
    "name": "美國投資等級公司債利差",
    "yoy": false,
    "latest": {
-    "date": "2026-12-07",
-    "value": 0.96
+    "date": "2026-12-08",
+    "value": 0.95
    },
    "page": "https://fred.stlouisfed.org/series/BAMLC0A0CM"
   },
@@ -172,8 +172,8 @@
    "name": "美國 BBB 級公司債利差",
    "yoy": false,
    "latest": {
-    "date": "2026-12-07",
-    "value": 1.21
+    "date": "2026-12-08",
+    "value": 1.2
    },
    "page": "https://fred.stlouisfed.org/series/BAMLC0A4CBBB"
   },
@@ -238,8 +238,8 @@
    "name": "Brent 原油現貨",
    "yoy": false,
    "latest": {
-    "date": "2026-12-01",
-    "value": 98.28
+    "date": "2026-12-08",
+    "value": 101.36
    },
    "page": "https://fred.stlouisfed.org/series/DCOILBRENTEU"
   },
@@ -249,8 +249,8 @@
    "name": "WTI 原油現貨",
    "yoy": false,
    "latest": {
-    "date": "2026-12-01",
-    "value": 86.72
+    "date": "2026-12-08",
+    "value": 84.21
    },
    "page": "https://fred.stlouisfed.org/series/DCOILWTICO"
   },
@@ -260,8 +260,8 @@
    "name": "Henry Hub 天然氣現貨",
    "yoy": false,
    "latest": {
-    "date": "2026-12-01",
-    "value": 3.14
+    "date": "2026-12-08",
+    "value": 3.09
    },
    "page": "https://fred.stlouisfed.org/series/DHHNGSP"
   },
@@ -658,72 +658,72 @@
    "ticker": "NVDA",
    "concept": "capex",
    "tag": "PaymentsToAcquireProductiveAssets",
-   "latest_quarter": "2026-07-26",
+   "latest_quarter": "2026-10-25",
    "ttm": {
-    "end": "2026-07-26",
-    "value": 7354000000
+    "end": "2026-10-25",
+    "value": 10140000000
    },
-   "filing_page": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/"
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/"
   },
   {
    "key": "sec-NVDA-NetCashProvidedByUsedInOperatingActivities",
    "ticker": "NVDA",
    "concept": "operating_cash_flow",
    "tag": "NetCashProvidedByUsedInOperatingActivities",
-   "latest_quarter": "2026-07-26",
+   "latest_quarter": "2026-10-25",
    "ttm": {
-    "end": "2026-07-26",
-    "value": 134360000000
+    "end": "2026-10-25",
+    "value": 158863000000
    },
-   "filing_page": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/"
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/"
   },
   {
    "key": "sec-NVDA-Revenues",
    "ticker": "NVDA",
    "concept": "revenue",
    "tag": "Revenues",
-   "latest_quarter": "2026-07-26",
+   "latest_quarter": "2026-10-25",
    "ttm": {
-    "end": "2026-07-26",
-    "value": 302969000000
+    "end": "2026-10-25",
+    "value": 361807000000
    },
-   "filing_page": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/"
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/"
   },
   {
    "key": "sec-NVDA-OperatingIncomeLoss",
    "ticker": "NVDA",
    "concept": "operating_income",
    "tag": "OperatingIncomeLoss",
-   "latest_quarter": "2026-07-26",
+   "latest_quarter": "2026-10-25",
    "ttm": {
-    "end": "2026-07-26",
-    "value": 197579000000
+    "end": "2026-10-25",
+    "value": 239089000000
    },
-   "filing_page": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/"
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/"
   },
   {
    "key": "sec-NVDA-NetIncomeLoss",
    "ticker": "NVDA",
    "concept": "net_income",
    "tag": "NetIncomeLoss",
-   "latest_quarter": "2026-07-26",
+   "latest_quarter": "2026-10-25",
    "ttm": {
-    "end": "2026-07-26",
-    "value": 192879000000
+    "end": "2026-10-25",
+    "value": 226256000000
    },
-   "filing_page": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/"
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/"
   },
   {
    "key": "sec-NVDA-ResearchAndDevelopmentExpense",
    "ticker": "NVDA",
    "concept": "rnd",
    "tag": "ResearchAndDevelopmentExpense",
-   "latest_quarter": "2026-07-26",
+   "latest_quarter": "2026-10-25",
    "ttm": {
-    "end": "2026-07-26",
-    "value": 23592000000
+    "end": "2026-10-25",
+    "value": 26341000000
    },
-   "filing_page": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/"
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/"
   },
   {
    "key": "sec-AAPL-PaymentsToAcquirePropertyPlantAndEquipment",
