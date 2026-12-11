@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 解說影片 v6 畫面：render.js 呼叫 init(script, timing) 一次，之後每一格呼叫 render(秒數)。
+<!-- 解說影片 v6 畫面（2026-12-12 起外觀是 v7 深藍數據卡，見 <style> 最後一段）：render.js 呼叫 init(script, timing) 一次，之後每一格呼叫 render(秒數)。
      畫面只由「現在幾秒」決定（不用 CSS 動畫），所以每一格都能重現。版面規格見 docs/shorts-v6.md -->
 <html lang="zh-Hant">
 <head>
@@ -196,6 +196,97 @@ body{font-family:var(--sans);color:var(--ink);position:relative}
 #cover .c2{font:900 118px/1.15 var(--serif);color:var(--acc)}
 #cover.num .c2{color:var(--ink)}
 #cover .cb{margin-top:40px;font:500 34px var(--sans);color:var(--sub)}
+/* ===== 2026-12-12 v7 深藍數據卡（使用者 2026-12-11：v6 進入瓶頸，看過樣片後選「C 豪享生活風」，早上、傍晚兩支都換） =====
+   只換外觀，稿子格式（short.json 的 scenes／els）、旁白、字幕時間、精華剪法都不變。
+   深藍漸層底＋半透明圓角卡片＋超大粗體數字（漲紅跌綠）＋黃色重點標籤；品牌留萊姆綠圓點。對照樣稿：handoff 數據卡風格樣稿_2026-12-11 */
+:root{--bg:#0e1d38;--ink:#FFFFFF;--sub:#A9B8CC;--dim:#7F90A8;--line:rgba(255,255,255,.14);--red:#FF4D4F;--fall:#2FD27A;--yel:#FFC93C;
+  --serif:"Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;--mono:"Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif}
+html,body{background:#0a1529}
+#bg{background:radial-gradient(120% 60% at 80% 0%,rgba(70,110,170,.35),rgba(0,0,0,0) 60%),linear-gradient(180deg,#16294a 0%,#0e1d38 45%,#0a1529 100%)}
+.cross{display:none}
+#head{top:64px}
+#series{justify-content:space-between;font:700 30px var(--sans);color:#9FB0C8;letter-spacing:0}
+#series:before{display:none}
+#series .brand{display:flex;align-items:center;gap:14px;color:#CFD8E6}
+#series .brand:before{content:"";width:16px;height:16px;border-radius:50%;background:var(--acc)}
+#series .rt b{color:var(--acc);font-weight:700}
+#title{margin-top:44px;font:900 88px/1.15 var(--sans);letter-spacing:1px}
+#title .hl{color:var(--yel)}
+#rule{display:none}
+#prog{height:8px}
+.beat{top:420px;justify-content:flex-start;gap:26px;padding-bottom:0}
+.card,.chip,.split .col,.block .box,.route .stop{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.05));border:2px solid rgba(255,255,255,.14);border-radius:30px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.card{padding:40px 48px}
+.bars .lab,.counter .lab,.formula .lab,.note .lab,.datecard .lab,.chips .lab,.links .lab{font:700 38px var(--sans);color:#C4CFDF}
+/* 大數字卡 */
+.counter .num{margin-top:18px;font:900 190px/1 var(--sans);color:var(--yel);letter-spacing:-4px}
+.counter .num small{font:800 70px var(--sans);color:inherit}
+.counter .nt{font:600 34px var(--sans);color:var(--sub)}
+/* 標籤：一個一個的圓角卡；warn＝黃色貼紙 */
+.chips{gap:20px}
+.chip{font:900 54px var(--sans);padding:26px 40px;border-radius:24px}
+.chips.warn .chip{background:var(--yel);color:#1B1B1B;border-color:var(--yel);transform:rotate(-3deg);box-shadow:0 10px 24px rgba(0,0,0,.3)}
+/* 兩欄對照 */
+.split .col{padding:40px 24px}
+.split .k{font:700 38px var(--sans);color:#C4CFDF}
+.split .v{font:900 104px var(--sans);color:var(--yel);letter-spacing:-2px}
+.split .col.warn .v{color:var(--yel)}
+/* 長條 */
+.bars .k{font:700 40px var(--sans);color:#DCE4EF}
+.bars .b{background:linear-gradient(90deg,rgba(255,201,60,.55),var(--yel));border-radius:14px}
+.bars .v{font:900 54px var(--sans)}
+/* 人物／公司 */
+.entity{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.05));border:2px solid rgba(255,255,255,.14);border-radius:30px;padding:30px 40px}
+.entity .ic{border:0;background:var(--yel);color:#1B1B1B;font:900 52px var(--sans)}
+.entity .nm{font:900 62px var(--sans)}
+.entity .sb{font:600 36px/1.4 var(--sans);color:var(--sub)}
+.entity.link{margin-left:0}.entity.link:before{display:none}
+/* 估算、看法、日期 */
+.formula{border-color:rgba(255,201,60,.5)}
+.formula .lab{background:var(--yel);color:#1B1B1B}
+.formula .ex{font:800 62px var(--sans)}
+.formula .res{font:900 130px var(--sans);color:var(--yel)}
+.note{border-style:solid;border-color:rgba(255,201,60,.45)}
+.note .lab{display:inline-block;background:var(--yel);color:#1B1B1B;font-weight:900;padding:6px 18px;border-radius:10px;transform:rotate(-2deg)}
+.note .tx{font:900 56px/1.35 var(--sans)}
+.datecard .dd{font:900 110px var(--sans);color:var(--yel)}
+.datecard .tx{font:800 50px var(--sans)}
+.checks .ck{background:var(--yel);color:#1B1B1B}
+.checks .a{font:900 52px var(--sans)}
+.timeline .d{font:900 50px var(--sans)}
+.timeline .n.on .dot{border-color:var(--yel);background:var(--yel);box-shadow:0 0 24px rgba(255,201,60,.6)}
+.timeline .n.on .d{color:var(--yel)}.timeline .fill{background:var(--yel)}
+.block .box{font:900 54px var(--sans)}
+.route .stop{font:800 44px var(--sans)}.route .stop.on{border-color:var(--yel);color:var(--yel)}.route .seg i{background:var(--yel)}
+.links .ic{background:rgba(255,201,60,.18);color:var(--yel)}.links .u{color:var(--yel)}
+.question{background:rgba(8,14,28,.85);border:2px solid rgba(255,255,255,.14);border-radius:30px}
+.question .bg{font:900 84px/1.3 var(--sans)}.question .hl{color:var(--yel)}
+/* 漲紅跌綠照舊（顏色換成數據卡的紅綠） */
+#title .hl.up,.counter .num.up,.formula .res.up,.split .col.up .v,.chips.up .chip{color:var(--red)}
+#title .hl.down,.counter .num.down,.formula .res.down,.split .col.down .v,.chips.down .chip{color:var(--fall)}
+.chips.up .chip{border-color:rgba(255,77,79,.5)}.chips.down .chip{border-color:rgba(47,210,122,.5)}
+.map .land{fill:rgba(255,255,255,.08);stroke:rgba(255,255,255,.25)}
+/* 字幕：深色圓角膠囊（數據卡風） */
+#cap{left:50%;right:auto;transform:translateX(-50%);max-width:1000px;width:max-content;top:1340px;background:rgba(8,14,28,.86);border:2px solid rgba(255,255,255,.12);border-radius:24px;padding:18px 36px;font:900 54px/1.3 var(--sans);text-shadow:none}
+#cap:empty{display:none}
+#src{top:1270px;font:500 25px var(--sans);color:var(--dim);border-left:0;padding-left:0}
+#follow{color:#0a1529}
+/* 封面：大數字卡 */
+#cover{background:linear-gradient(180deg,rgba(10,21,41,0) 0%,rgba(10,21,41,0) 28%,rgba(10,21,41,.9) 48%,rgba(10,21,41,.97) 100%)}
+#cover .cn{font:900 180px/1.05 var(--sans);color:var(--yel)}
+#cover .c1{font:900 120px/1.15 var(--sans);color:#fff}
+#cover .c2{font:900 120px/1.15 var(--sans);color:var(--yel)}
+#cover.num .c2{color:#fff}
+#cover .cb{font:600 34px var(--sans);color:var(--sub)}
+/* 片尾 */
+#outro{background:linear-gradient(180deg,#16294a,#0e1d38);border:2px solid rgba(255,255,255,.14)}
+#outro .oh{font:900 92px/1.2 var(--sans)}#outro .oh b{color:var(--yel)}
+#outro .pill{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.14)}
+#outro .pill.fol{background:var(--acc);color:#0a1529;border-color:var(--acc)}
+/* v7 版面微調：＋追蹤 移到刊頭下方右側（原位置會蓋到右上角的系列和日期）、封面字卡放在內容區、時間軸日期不折行 */
+#head{top:84px}#follow{top:18px;font:800 28px var(--sans);padding:4px 20px}
+#cover{justify-content:flex-start;padding:400px 70px 0}
+.timeline .d{font:900 40px var(--sans);white-space:nowrap}.timeline .t{font:600 30px var(--sans)}
 </style>
 </head>
 <body>
@@ -316,11 +407,12 @@ function buildEl(e, bi) {
 
 function init(script, timing) {
   S = script; T = timing; S.beats = S.scenes || S.beats;
-  $('#series').innerHTML = `<span class="brand">早上五分鐘</span><span style="color:var(--dim)">｜</span>${esc(S.series)}${S.series === '台股收盤' && S.lang !== 'en' ? `<span style="color:var(--dim)">｜</span>${esc(S.date.slice(5).replace('-', '.').replace(/^0/, '').replace(/\.0/, '.'))}` : ''}`;  // 收盤系列帶日期（2026-12-07 照豪享生活：每天一支，看日期就知道是哪天的）
+  const md = Number(S.date.slice(5, 7)) + '/' + Number(S.date.slice(8, 10)) + (S.lang === 'en' ? '' : '（' + '日一二三四五六'[new Date(S.date + 'T12:00:00+08:00').getUTCDay()] + '）');
+  $('#series').innerHTML = `<span class="brand">${S.lang === 'en' ? 'FiveMinute Daily' : '早上五分鐘'}</span><span class="rt">${esc(S.series)}｜<b>${esc(md)}</b></span>`;  // v7（2026-12-12）：左邊品牌、右邊系列＋日期（數據卡風）  // 收盤系列帶日期（2026-12-07 照豪享生活：每天一支，看日期就知道是哪天的）
   $('#date').textContent = S.date.slice(5).replace('-', '.');
   if (S.lang !== 'en') $('#date').style.display = 'none';  // 中文右上角換成「＋追蹤」（刊頭兩行大字後，原本放追蹤的位置會壓到內容）
   $('#title').innerHTML = `<span class="l">${esc(S.head || S.title)}</span><span class="l hl ${dirc(S.head_dir)}">${esc(S.head_hl || S.title_hl || '')}</span>`;
-  for (const l of $('#title').querySelectorAll('.l')) { let fs = 84; while (l.scrollWidth > 952 && fs > 52) { fs -= 2; l.style.fontSize = fs + 'px'; } }
+  for (const l of $('#title').querySelectorAll('.l')) { let fs = 88; while (l.scrollWidth > 952 && fs > 52) { fs -= 2; l.style.fontSize = fs + 'px'; } }
   $('#cover').innerHTML = (S.cover_num ? `<div class="cn">${esc(S.cover_num)}</div>` : '') + `<div class="c1">${esc(S.cover[0])}</div><div class="c2">${esc(S.cover[1])}</div><div class="cb">${esc(S.head || S.title)}｜早上五分鐘</div>`;
   if (S.cover_num) $('#cover').classList.add('num');
   if (S.lang !== 'en') $('#follow').textContent = '＋ 追蹤　每天看懂一件事';

@@ -45,7 +45,7 @@ async function main() {
     '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
     '-i', path.join(work, 'voice.wav'),
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', String(FPS),
-    '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-movflags', '+faststart', '-shortest', outMp4], { stdio: ['pipe', 'inherit', 'inherit'] });
+    '-c:a', 'aac', '-ac', '2', '-b:a', '160k', '-ar', '48000', '-movflags', '+faststart', '-shortest', outMp4], { stdio: ['pipe', 'inherit', 'inherit'] });  // -ac 2：立體聲（2026-12-11 單聲道在部分播放器沒聲音）
   const done = new Promise((ok, bad) => ff.on('close', c => c ? bad(new Error('ffmpeg ' + c)) : ok()));
   const t0 = Date.now();
   for (let i = 0; i < n; i++) {
