@@ -412,7 +412,8 @@ async function postClip(short, n, env) {
   const P = PLATFORMS.clip, jobs = [], failed = [];
   const page = fb.loadPage(env), acct = ig.loadAccount(env), ytAuth = yt.loadAuth(env);
   if (page) jobs.push([P.facebook, () => facebookVideo(short, url, page, c)]);
-  if (acct) jobs.push([P.instagram, () => instagramReel(short, url, acct, c)]);
+  if (acct && socialStopped(P.instagram, short.date)) console.log(P.instagram + '：已停發（rules.js SOCIAL_STOP），不貼');
+  else if (acct) jobs.push([P.instagram, () => instagramReel(short, url, acct, c)]);
   if (ytAuth) jobs.push([P.youtube, () => youtubeShort(short, url, ytAuth, c)]);
   for (const [name, fn] of jobs) {
     let r;

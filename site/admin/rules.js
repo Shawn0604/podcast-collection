@@ -10,9 +10,10 @@ const SOCIAL = [
   ['facebook', 'Facebook', 'https://www.facebook.com/profile.php?id=61596278114949'],
   ['instagram', 'Instagram', 'https://www.instagram.com/fiveminute.brief/'],
 ];
-// 停發的平台（使用者 2026-12-12：社群太多，只留 Email、LINE、Facebook、Instagram、YouTube）：這天起 Telegram 頻道（中英文）和 Threads 的圖文、短影音都不發，
+// 停發的平台（使用者 2026-12-12：社群太多，只留 Email、LINE、Facebook、YouTube；同一天再加 Instagram：「FB、YouTube 這種直接是短視頻的比較有機會成功」）：
+// 這天起 Telegram 頻道（中英文）、Threads、Instagram 的圖文、短影音、精華都不發，
 // 後台與值班助理也不再等它們。tool/send_mail.js、tool/short_post.js 照這裡跳過。值班助理私訊使用者的 Telegram 不受影響。要恢復就把 from 清成 ''
-const SOCIAL_STOP = { from: '2026-12-12', prefixes: ['telegram', 'threads'] };
+const SOCIAL_STOP = { from: '2026-12-12', prefixes: ['telegram', 'threads', 'instagram'] };
 const socialStopped = (key, date) => !!SOCIAL_STOP.from && String(date) >= SOCIAL_STOP.from && SOCIAL_STOP.prefixes.some(p => String(key).startsWith(p));
 const liveOn = (list, date) => list.filter(p => !socialStopped(p[0], date));
 // 短影音（tool/short_post.js 寫入同一張「社群紀錄」）

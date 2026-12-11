@@ -394,6 +394,7 @@ async function threadsPost(j, image) {
 // ===== Instagram（tool/instagram.js）=====
 // 沿用 Facebook 粉專的權杖；setup 時沒有連結 Instagram 就不發。一定要有圖：當期圖卡（social.jpg）等不到就用備用圖（/social-fallback.jpg）照發並寫進通知；兩個都沒有才不發。
 async function instagramPost(j) {
+  if (socialStopped('instagram', j.date)) { console.log('Instagram 已停發（rules.js SOCIAL_STOP），不貼'); return null; }
   try {
     const ig = require('./instagram');
     const acct = ig.loadAccount(env);
