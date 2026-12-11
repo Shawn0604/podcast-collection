@@ -24,7 +24,7 @@ const th = require('./threads');
 const fb = require('./facebook');
 const ig = require('./instagram');
 const yt = require('./youtube');
-const { enPaused } = require('../site/admin/rules.js');  // 英文短影音暫停哪些平台、哪幾天（2026-12-02 起兩週，見 rules.js SHORT_EN_PAUSE）
+const { enPaused, socialStopped } = require('../site/admin/rules.js');  // 英文短影音暫停哪些平台、哪幾天（2026-12-02 起兩週，見 rules.js SHORT_EN_PAUSE）
 const { logSocial, socialPosted } = require('./social_log');
 
 const SITE = 'https://fiveminute.today';
@@ -361,7 +361,7 @@ async function main() {
   short.landing = await landingReady(short, 10);
   console.log(short.landing ? '落地頁已上線：' + landingOf(short, 'check').replace(/\?.*/, '') : '注意：落地頁還沒上線，貼文改連當期網頁');
   const jobs = [];
-  const skip = k => { if (isEn(short) && enPaused(P[k], short.date)) { console.log(P[k] + '：英文短影音暫停發到這個平台（rules.js SHORT_EN_PAUSE），不貼'); return true; } return false; };
+  const skip = k => { if (socialStopped(P[k] || k, short.date)) { console.log((P[k] || k) + '：已停發（rules.js SOCIAL_STOP），不貼'); return true; } if (isEn(short) && enPaused(P[k], short.date)) { console.log(P[k] + '：英文短影音暫停發到這個平台（rules.js SHORT_EN_PAUSE），不貼'); return true; } return false; };
   const thToken = th.loadToken(env);
   if (skip('threads')) { /* 暫停 */ } else if (thToken) jobs.push([P.threads, () => threadsVideo(short, url, thToken)]); else console.log('沒有設定 Threads，不貼');
   const page = fb.loadPage(env);
@@ -369,6 +369,7 @@ async function main() {
   const acct = ig.loadAccount(env);
   if (skip('instagram')) { /* 暫停 */ } else if (acct) jobs.push([P.instagram, () => instagramReel(short, url, acct)]); else console.log('沒有設定 Instagram，不貼');
   if (isB(short)) console.log('傍晚那支不發 Telegram（訂閱的人一天只收一支）');
+  else if (skip('telegram')) { /* 停發 */ }
   else if (env.TELEGRAM_BOT_TOKEN && tgChat) jobs.push([P.telegram, async () => (await socialPosted(short.date, P.telegram)) ? 'skipped' : telegramVideo(short, url, env.TELEGRAM_BOT_TOKEN, tgChat)]);
   else console.log('沒有設定 Telegram ' + (isEn(short) ? '英文' : '中文') + '頻道，不貼');
   const ytAuth = yt.loadAuth(env);

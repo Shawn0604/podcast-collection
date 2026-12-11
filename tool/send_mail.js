@@ -344,6 +344,7 @@ async function linePush(to, j, r, pre, lang) {
 // 每期貼一則到公開頻道，跟訂閱者名單無關。live 貼正式頻道（置頂、不重貼）；test 只貼 TELEGRAM_TEST_CHAT。
 async function telegramPost(j, live, lang) {
   lang = lang === 'zh' ? 'zh' : 'en';
+  if (live && socialStopped('telegram-' + lang, j.date)) { console.log('Telegram 頻道已停發（rules.js SOCIAL_STOP），不貼'); return null; }
   const token = env.TELEGRAM_BOT_TOKEN;
   const chat = live ? (lang === 'zh' ? env.TELEGRAM_CHANNEL_ZH : env.TELEGRAM_CHANNEL) : env.TELEGRAM_TEST_CHAT;
   if (!token || !chat) { console.log('沒有設定 Telegram ' + (live ? (lang === 'zh' ? '中文頻道' : '英文頻道') : '測試頻道') + '，不貼'); return null; }
@@ -362,6 +363,7 @@ async function telegramPost(j, live, lang) {
 
 // 社群發文結果寫進「社群紀錄」（tool/social_log.js），後台「今天」的社群發文卡片讀它。只記正式寄送，測試模式不記
 const { logSocial } = require('./social_log');
+const { socialStopped } = require('../site/admin/rules.js');  // 停發的平台（使用者 2026-12-12）
 const socialStatus = r => r === 'posted-text' ? 'text' : r === 'posted-fallback' ? 'posted' : r === 'no-image' ? 'failed' : r;
 // 發文失敗（網路或平台一時出錯）：30 秒後再試一次。各平台發之前都會先查今天貼過沒有，所以重試不會重複貼
 const pause = ms => new Promise(r => setTimeout(r, ms));
@@ -373,6 +375,7 @@ async function twice(name, fn) {
 // ===== Threads（tool/threads.js）=====
 // 每期在 Threads 帳號發一則（只有中文版、只在正式寄送時）。沒設 THREADS_TOKEN 就不發；今天這期貼過就跳過。
 async function threadsPost(j, image) {
+  if (socialStopped('threads', j.date)) { console.log('Threads 已停發（rules.js SOCIAL_STOP），不貼'); return null; }
   try {
     const th = require('./threads');
     const token = th.loadToken(env);

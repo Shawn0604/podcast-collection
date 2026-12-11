@@ -1498,25 +1498,25 @@ function slotOfKey(key, note) {
 // 每一種內容：名稱、哪天的稿子、台北幾點發（d＝那一期的日期）、最晚幾小時內要發完、應該發到哪些平台
 const SLOTS = {
   // 傍晚那支剩下的精華隔天一大早發（d＝影片那天）。12/4 以前每支 3 段：精華 5、6 在 3、4 點；12/5 起精華 6、7、8 在 3、4、5 點（12/5 那支只有 3 段，沒有精華 8）
-  clip6: { name: '精華 6', kind: 'clip', at: d => tzAt(dayShift(d, 1), d >= '2026-12-05' ? 3 : 4, 0, TPE), hrs: 2, from: SHORT_B_FROM, keys: () => CLIPS, sub: '傍晚那支的精華' },
-  clip7: { name: '精華 7', kind: 'clip', at: d => tzAt(dayShift(d, 1), 4, 0, TPE), hrs: 2, from: '2026-12-05', keys: () => CLIPS, sub: '傍晚那支的精華' },
-  clip8: { name: '精華 8', kind: 'clip', at: d => tzAt(dayShift(d, 1), 5, 0, TPE), hrs: 2, from: CLIPS8_FROM, keys: () => CLIPS, sub: '傍晚那支的精華' },
+  clip6: { name: '精華 6', kind: 'clip', at: d => tzAt(dayShift(d, 1), d >= '2026-12-05' ? 3 : 4, 0, TPE), hrs: 2, from: SHORT_B_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '傍晚那支的精華' },
+  clip7: { name: '精華 7', kind: 'clip', at: d => tzAt(dayShift(d, 1), 4, 0, TPE), hrs: 2, from: '2026-12-05', keys: d => liveOn((() => CLIPS)(d), d), sub: '傍晚那支的精華' },
+  clip8: { name: '精華 8', kind: 'clip', at: d => tzAt(dayShift(d, 1), 5, 0, TPE), hrs: 2, from: CLIPS8_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '傍晚那支的精華' },
   mailAsia: { name: '每日報', kind: 'mail', mode: 'live', wave: 'asia', at: d => tzAt(d, 8, 0, TPE), hrs: 1.75, sub: '寄給亞洲讀者' },
-  post: { name: '圖文', kind: 'post', at: d => tzAt(d, 8, 0, TPE), hrs: 2, from: '2026-11-18', keys: d => d >= EN_REGIONAL_FROM ? SOCIAL.filter(p => p[0] !== 'telegram-en') : SOCIAL, sub: '每日報圖卡' },
-  shortA: { name: '早上影片', kind: 'video', at: d => tzAt(d, 8, 30, TPE), hrs: 3, from: '2026-11-24', keys: d => withYT(SHORT, 'youtube-shorts', d), ok: shortDay, sub: '中文短影音' },
+  post: { name: '圖文', kind: 'post', at: d => tzAt(d, 8, 0, TPE), hrs: 2, from: '2026-11-18', keys: d => liveOn((d => d >= EN_REGIONAL_FROM ? SOCIAL.filter(p => p[0] !== 'telegram-en') : SOCIAL)(d), d), sub: '每日報圖卡' },
+  shortA: { name: '早上影片', kind: 'video', at: d => tzAt(d, 8, 30, TPE), hrs: 3, from: '2026-11-24', keys: d => liveOn((d => withYT(SHORT, 'youtube-shorts', d))(d), d), ok: shortDay, sub: '中文短影音' },
   // 精華 1：12/7 那支起改成隔天 6 點發（d＝影片那天；以前是當天 9 點，接在完整版後面 Facebook 幾乎不推）
-  clip1: { name: '精華 1', kind: 'clip', at: d => d >= SCHED7_FROM ? tzAt(dayShift(d, 1), 6, 0, TPE) : tzAt(d, 9, 0, TPE), hrs: 3, from: CLIPS_FROM, keys: () => CLIPS, sub: '早上那支的精華' },
-  clip2: { name: '精華 2', kind: 'clip', at: d => tzAt(d, 15, 0, TPE), hrs: 1, from: CLIPS_FROM, keys: () => CLIPS, sub: '早上那支的精華' },
+  clip1: { name: '精華 1', kind: 'clip', at: d => d >= SCHED7_FROM ? tzAt(dayShift(d, 1), 6, 0, TPE) : tzAt(d, 9, 0, TPE), hrs: 3, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '早上那支的精華' },
+  clip2: { name: '精華 2', kind: 'clip', at: d => tzAt(d, 15, 0, TPE), hrs: 1, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '早上那支的精華' },
   mailEurope: { name: '每日報', kind: 'mail', mode: 'live-europe', wave: 'europe', at: d => tzAt(d, 8, 0, LDN), hrs: 2, sub: '寄給歐洲讀者' },
-  clip3: { name: '精華 3', kind: 'clip', at: d => tzAt(d, 16, 0, TPE), hrs: 2, from: CLIPS_FROM, keys: () => CLIPS, sub: '早上那支的精華' },
-  shortB: { name: '傍晚影片', kind: 'video', at: d => tzAt(d, 17, 0, TPE), hrs: 4, from: SHORT_B_FROM, keys: () => SHORT_B, sub: '中文短影音' },
+  clip3: { name: '精華 3', kind: 'clip', at: d => tzAt(d, 16, 0, TPE), hrs: 2, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '早上那支的精華' },
+  shortB: { name: '傍晚影片', kind: 'video', at: d => tzAt(d, 17, 0, TPE), hrs: 4, from: SHORT_B_FROM, keys: d => liveOn((() => SHORT_B)(d), d), sub: '中文短影音' },
   // 精華 5：12/4 以前是傍晚那支的第 2 段（隔天 3 點）；12/5 沒有；12/6 起是傍晚那支的第 1 段（完整版發出 45 分鐘後）
-  clip5: { name: '精華 5', kind: 'clip', at: d => d >= CLIPS8_FROM ? tzAt(d, d >= SCHED7_FROM ? 19 : 18, 0, TPE) : tzAt(dayShift(d, 1), 3, 0, TPE), hrs: 3, from: SHORT_B_FROM, ok: d => d !== '2026-12-05', keys: () => CLIPS, sub: '傍晚那支的精華' },
+  clip5: { name: '精華 5', kind: 'clip', at: d => d >= CLIPS8_FROM ? tzAt(d, d >= SCHED7_FROM ? 19 : 18, 0, TPE) : tzAt(dayShift(d, 1), 3, 0, TPE), hrs: 3, from: SHORT_B_FROM, ok: d => d !== '2026-12-05', keys: d => liveOn((() => CLIPS)(d), d), sub: '傍晚那支的精華' },
   // 精華 4：12/5 以前是傍晚那支的第 1 段（18 點起）；12/6 起是早上那支的第 4 段（17 點）
-  clip4: { name: '精華 4', kind: 'clip', at: d => tzAt(d, d >= CLIPS8_FROM && d < SCHED7_FROM ? 17 : 18, 0, TPE), hrs: 2, from: CLIPS_FROM, keys: () => CLIPS, sub: d => d >= CLIPS8_FROM ? '早上那支的精華' : '傍晚那支的精華' },
+  clip4: { name: '精華 4', kind: 'clip', at: d => tzAt(d, d >= CLIPS8_FROM && d < SCHED7_FROM ? 17 : 18, 0, TPE), hrs: 2, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: d => d >= CLIPS8_FROM ? '早上那支的精華' : '傍晚那支的精華' },
   mailAmericas: { name: '每日報', kind: 'mail', mode: 'live-americas', wave: 'americas', at: d => tzAt(d, 7, 0, NYC), hrs: 3, sub: '寄給美洲讀者' },
-  tgEn: { name: '英文圖文', kind: 'post', at: d => tzAt(d, 7, 0, NYC), hrs: 3, from: EN_REGIONAL_FROM, keys: () => SOCIAL.filter(p => p[0] === 'telegram-en'), sub: 'Telegram 英文頻道' },
-  shortEn: { name: '英文影片', kind: 'video', at: d => tzAt(d, 8, 0, NYC), hrs: 4, from: '2026-11-23', ok: d => !(typeof enStopped === 'function' && enStopped(d)), keys: d => withYT(SHORT_EN, 'youtube-shorts-en', d).filter(p => !enPaused(p[0], d)), sub: '英文短影音' },
+  tgEn: { name: '英文圖文', kind: 'post', at: d => tzAt(d, 7, 0, NYC), hrs: 3, from: EN_REGIONAL_FROM, ok: d => !socialStopped('telegram-en', d), keys: d => liveOn((() => SOCIAL.filter(p => p[0] === 'telegram-en'))(d), d), sub: 'Telegram 英文頻道' },
+  shortEn: { name: '英文影片', kind: 'video', at: d => tzAt(d, 8, 0, NYC), hrs: 4, from: '2026-11-23', ok: d => !(typeof enStopped === 'function' && enStopped(d)), keys: d => liveOn((d => withYT(SHORT_EN, 'youtube-shorts-en', d).filter(p => !enPaused(p[0], d)))(d), d), sub: '英文短影音' },
 };
 const SLOT_ORDER = Object.keys(SLOTS);
 const subOf = (S, d) => typeof S.sub === 'function' ? S.sub(d) : S.sub;

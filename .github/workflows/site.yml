@@ -120,7 +120,8 @@ jobs:
             cat _site/line.json || true
           fi
           # Telegram 頻道帳號（@xxx，公開資訊）：channel＝英文頻道、channel_zh＝中文頻道。訂閱方式多一個「Telegram」（各語言有頻道才顯示）
-          if [ -n "$TG_CHANNEL$TG_CHANNEL_ZH" ]; then
+          # 2026-12-12 起 Telegram 頻道停發（使用者：社群太多；site/admin/rules.js SOCIAL_STOP）：不寫 telegram.json，訂閱頁就不顯示 Telegram 選項。要恢復就拿掉 `node -e ...` 這個條件
+          if [ -n "$TG_CHANNEL$TG_CHANNEL_ZH" ] && ! node -e "process.exit(require('./site/admin/rules.js').socialStopped('telegram', new Date(Date.now()+8*3600e3).toISOString().slice(0,10)) ? 0 : 1)"; then
             jq -n --arg c "$TG_CHANNEL" --arg z "$TG_CHANNEL_ZH" '{channel: $c, channel_zh: $z}' > _site/telegram.json && cat _site/telegram.json
           fi
           # Google 用戶端 ID（公開資訊）：有設才寫 /google.json，網站才顯示「使用 Google 帳號訂閱／登入」。見 docs/google.md

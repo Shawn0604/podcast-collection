@@ -10,6 +10,11 @@ const SOCIAL = [
   ['facebook', 'Facebook', 'https://www.facebook.com/profile.php?id=61596278114949'],
   ['instagram', 'Instagram', 'https://www.instagram.com/fiveminute.brief/'],
 ];
+// 停發的平台（使用者 2026-12-12：社群太多，只留 Email、LINE、Facebook、Instagram、YouTube）：這天起 Telegram 頻道（中英文）和 Threads 的圖文、短影音都不發，
+// 後台與值班助理也不再等它們。tool/send_mail.js、tool/short_post.js 照這裡跳過。值班助理私訊使用者的 Telegram 不受影響。要恢復就把 from 清成 ''
+const SOCIAL_STOP = { from: '2026-12-12', prefixes: ['telegram', 'threads'] };
+const socialStopped = (key, date) => !!SOCIAL_STOP.from && String(date) >= SOCIAL_STOP.from && SOCIAL_STOP.prefixes.some(p => String(key).startsWith(p));
+const liveOn = (list, date) => list.filter(p => !socialStopped(p[0], date));
 // 短影音（tool/short_post.js 寫入同一張「社群紀錄」）
 const SHORT = [['threads-video', 'Threads'], ['facebook-video', 'Facebook'], ['instagram-reels', 'IG Reels'], ['telegram-zh-video', 'TG 中文']];
 // 英文短影音（同一組帳號，Telegram 是英文頻道；紐約早上 8 點由 Apps Script 觸發發文）
@@ -78,7 +83,7 @@ function dayItems(date, now, c) {
   const sd = ((o.social && o.social.days) || []).find(d => d.date === date), P = sd ? sd.p : {};
   const runs = isToday && J && J.jobs && Array.isArray(J.jobs['short.yml']) ? J.jobs['short.yml'].filter(x => tpDate(x.created) === date) : [];
   const T = (h, m) => tzAt(date, h, m, TPE);
-  const plat = list => list.map(([k, label, url]) => {
+  const plat = list => liveOn(list, date).map(([k, label, url]) => {
     const x = P[k];
     return { label, url, s: !x ? 'miss' : x.status === 'failed' ? 'fail' : 'ok',
       note: !x ? '' : x.status === 'failed' ? x.note : (x.status === 'text' ? '改發純文字・' : '') + '已貼 ' + x.time + (x.note && x.status !== 'text' ? '・' + x.note : '') };
@@ -135,6 +140,7 @@ function dayItems(date, now, c) {
     // 傍晚那支：稿子 14:00 那次寫；12/5–12/6 試過 15 點起發，Facebook 幾乎不推，12/7 起改回 17 點起（Apps Script 等網站有落地頁才觸發，到 20 點為止）
     { key: 'shortB', node: '傍晚短影音', label: '中文短影音（傍晚那支）', group: 'social', kind: 'plat', date, start: T(date >= SCHED7_FROM ? 17 : 15, 0), deadline: T(21, 0), since: SHORT_B_FROM,
       local: date >= SCHED7_FROM ? '台北 17 點起（14:00 那次寫稿）' : '台北 15 點起，稿子推上來就發（14:00 那次寫稿，交易日講今日台股收盤）', targets: plat(SHORT_B), jobFail: failed(br), run: br, why: failed(br) ? '影片工作失敗' : '' },
+    socialStopped('telegram-en', date) ? { key: 'tgEn', node: 'TG 英文', label: 'Telegram 英文頻道（美洲版）', group: 'social', kind: 'plat', date, start: tzAt(date, 7, 0, NYC), deadline: tzAt(date, 10, 0, NYC), na: true, short: '已停發', why: 'Telegram 頻道 12/12 起停發', targets: [] } :
     { key: 'tgEn', node: 'TG 英文', label: 'Telegram 英文頻道（美洲版）', group: 'social', kind: 'plat', date, start: tzAt(date, 7, 0, NYC), deadline: tzAt(date, 10, 0, NYC), since: EN_REGIONAL_FROM,
       local: '紐約早上 7 點，寄給美洲讀者時一起貼', targets: plat(SOCIAL.filter(p => p[0] === 'telegram-en')) },
     enStopped(date) ? { key: 'shortEn', node: '英文短影音', label: '英文短影音', group: 'social', kind: 'plat', date, start: tzAt(date, 8, 0, NYC), deadline: tzAt(date, 12, 0, NYC), na: true, short: '已停做', why: '英文短影音 12/4 起停做', targets: [] } :
@@ -168,5 +174,5 @@ function dayVerdict(items, now) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { SOCIAL, SHORT, SHORT_EN, SHORT_B, SHORT_B_FROM, SCHED7_FROM, isBRun, CLIPS, CLIPS_FROM, CLIPS8_FROM, YOUTUBE_FROM, SHORT_EN_PAUSE, enPaused, SHORT_EN_STOP, enStopped, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, OWNER_TZ, ownerHm, readerErr, waveRuns, dayItems, judge, dayVerdict };
+  module.exports = { SOCIAL, SOCIAL_STOP, socialStopped, liveOn, SHORT, SHORT_EN, SHORT_B, SHORT_B_FROM, SCHED7_FROM, isBRun, CLIPS, CLIPS_FROM, CLIPS8_FROM, YOUTUBE_FROM, SHORT_EN_PAUSE, enPaused, SHORT_EN_STOP, enStopped, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, OWNER_TZ, ownerHm, readerErr, waveRuns, dayItems, judge, dayVerdict };
 }
