@@ -38,6 +38,10 @@ const SHORT_EN_PAUSE = { from: '2026-12-02', to: '2026-12-15', keys: ['threads-v
 // 英文短影音完全停掉（使用者 2026-12-04：「英文影片現階段我認為可以完全不做了」）：這天起不寫稿、不做片、不發，後台與值班助理也不再等它。要恢復就清成 ''
 const SHORT_EN_STOP = '2026-12-04';
 const enStopped = date => !!SHORT_EN_STOP && date >= SHORT_EN_STOP;
+// 英文美洲版 2026-12-12 起停做（使用者 2026-12-11：省 Claude 額度，策展 routine 只留台北 08:00、14:00 兩次）。
+// 美洲時段的英文讀者由寄信程式自動改收歐洲版（tool/send_mail.js 的 enCandidates）；這一格標成「已停做」，值班助理就不會每天被叫醒。
+const EN_AMERICAS_STOP = '2026-12-12';
+const amStopped = date => !!EN_AMERICAS_STOP && date >= EN_AMERICAS_STOP;
 const enPaused = (key, date) => date >= SHORT_EN_PAUSE.from && date <= SHORT_EN_PAUSE.to && SHORT_EN_PAUSE.keys.includes(key);
 // YouTube Shorts（使用者 2026-12-02）：設定好授權、第一支發出去的那天才填日期，之前的日子不算 YouTube（空白＝還沒開始）
 const YOUTUBE_FROM = '2026-12-02';
@@ -124,6 +128,7 @@ function dayItems(date, now, c) {
         targets: [{ label: '英文版', s: enOut ? 'ok' : 'miss', note: enOut && isToday ? o.en.subject || '' : '' }],
         link: enOut ? ['/en/issues/' + date + '/', '看這期'] : null },
     enReg('europe', '英文歐洲版', tzAt(date, 7, 0, LDN), tzAt(date, 8, 0, LDN), '倫敦早上 8 點寄出前寫好'),
+    amStopped(date) ? { key: 'en-americas', node: '英文美洲版', label: '英文美洲版', group: 'content', date, start: tzAt(date, 5, 0, NYC), deadline: tzAt(date, 7, 0, NYC), na: true, short: '已停做', why: '英文美洲版 12/12 起停做，美洲讀者改收歐洲版', targets: [] } :
     enReg('americas', '英文美洲版', tzAt(date, 5, 0, NYC), tzAt(date, 7, 0, NYC), '紐約早上 7 點寄出前寫好'),
     mail('asia', '亞洲', 'asia', 'live', TPE, '台北早上，出刊就寄', 8, 9, 45),
     mail('europe', '歐洲', 'europe', 'live-europe', LDN, '倫敦早上 8–10 點', 8, 10),
@@ -175,5 +180,5 @@ function dayVerdict(items, now) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { SOCIAL, SOCIAL_STOP, socialStopped, liveOn, SHORT, SHORT_EN, SHORT_B, SHORT_B_FROM, SCHED7_FROM, isBRun, CLIPS, CLIPS_FROM, CLIPS8_FROM, YOUTUBE_FROM, SHORT_EN_PAUSE, enPaused, SHORT_EN_STOP, enStopped, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, OWNER_TZ, ownerHm, readerErr, waveRuns, dayItems, judge, dayVerdict };
+  module.exports = { SOCIAL, SOCIAL_STOP, socialStopped, liveOn, SHORT, SHORT_EN, SHORT_B, SHORT_B_FROM, SCHED7_FROM, isBRun, CLIPS, CLIPS_FROM, CLIPS8_FROM, YOUTUBE_FROM, SHORT_EN_PAUSE, enPaused, SHORT_EN_STOP, enStopped, EN_AMERICAS_STOP, amStopped, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, OWNER_TZ, ownerHm, readerErr, waveRuns, dayItems, judge, dayVerdict };
 }
