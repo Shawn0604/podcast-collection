@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-10T09:33:12.228Z",
+ "fetched_at": "2026-12-11T09:13:40.936Z",
  "fred": [
   {
    "key": "fred-SP500",
@@ -7,8 +7,8 @@
    "name": "S&P 500 指數",
    "yoy": false,
    "latest": {
-    "date": "2026-12-08",
-    "value": 7257.08
+    "date": "2026-12-09",
+    "value": 7258.07
    },
    "page": "https://fred.stlouisfed.org/series/SP500"
   },
@@ -18,8 +18,8 @@
    "name": "Nasdaq 綜合指數",
    "yoy": false,
    "latest": {
-    "date": "2026-12-09",
-    "value": 24063.38
+    "date": "2026-12-10",
+    "value": 23334.34
    },
    "page": "https://fred.stlouisfed.org/series/NASDAQCOM"
   },
@@ -29,8 +29,8 @@
    "name": "VIX 波動率指數",
    "yoy": false,
    "latest": {
-    "date": "2026-12-08",
-    "value": 21.83
+    "date": "2026-12-09",
+    "value": 20.73
    },
    "page": "https://fred.stlouisfed.org/series/VIXCLS"
   },
@@ -40,8 +40,8 @@
    "name": "美國 10 年期公債殖利率",
    "yoy": false,
    "latest": {
-    "date": "2026-12-08",
-    "value": 5.01
+    "date": "2026-12-09",
+    "value": 4.92
    },
    "page": "https://fred.stlouisfed.org/series/DGS10"
   },
@@ -51,8 +51,8 @@
    "name": "美國 2 年期公債殖利率",
    "yoy": false,
    "latest": {
-    "date": "2026-12-08",
-    "value": 4.83
+    "date": "2026-12-09",
+    "value": 4.78
    },
    "page": "https://fred.stlouisfed.org/series/DGS2"
   },
@@ -62,8 +62,8 @@
    "name": "美債 10 年減 2 年利差",
    "yoy": false,
    "latest": {
-    "date": "2026-12-09",
-    "value": 0.14
+    "date": "2026-12-10",
+    "value": 0.15
    },
    "page": "https://fred.stlouisfed.org/series/T10Y2Y"
   },
@@ -73,8 +73,8 @@
    "name": "美國 30 年期公債殖利率",
    "yoy": false,
    "latest": {
-    "date": "2026-12-08",
-    "value": 5.38
+    "date": "2026-12-09",
+    "value": 5.31
    },
    "page": "https://fred.stlouisfed.org/series/DGS30"
   },
@@ -84,8 +84,8 @@
    "name": "美債 10 年減 3 個月利差",
    "yoy": false,
    "latest": {
-    "date": "2026-12-09",
-    "value": 0.54
+    "date": "2026-12-10",
+    "value": 0.57
    },
    "page": "https://fred.stlouisfed.org/series/T10Y3M"
   },
@@ -95,8 +95,8 @@
    "name": "美國 10 年期實質殖利率（TIPS）",
    "yoy": false,
    "latest": {
-    "date": "2026-12-08",
-    "value": 2.88
+    "date": "2026-12-09",
+    "value": 2.81
    },
    "page": "https://fred.stlouisfed.org/series/DFII10"
   },
@@ -106,8 +106,8 @@
    "name": "美國 10 年期損益兩平通膨",
    "yoy": false,
    "latest": {
-    "date": "2026-12-09",
-    "value": 2.11
+    "date": "2026-12-10",
+    "value": 2.13
    },
    "page": "https://fred.stlouisfed.org/series/T10YIE"
   },
@@ -150,8 +150,8 @@
    "name": "美國高收益債利差",
    "yoy": false,
    "latest": {
-    "date": "2026-12-08",
-    "value": 3.6
+    "date": "2026-12-09",
+    "value": 3.65
    },
    "page": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"
   },
@@ -161,7 +161,7 @@
    "name": "美國投資等級公司債利差",
    "yoy": false,
    "latest": {
-    "date": "2026-12-08",
+    "date": "2026-12-09",
     "value": 0.95
    },
    "page": "https://fred.stlouisfed.org/series/BAMLC0A0CM"
@@ -172,7 +172,7 @@
    "name": "美國 BBB 級公司債利差",
    "yoy": false,
    "latest": {
-    "date": "2026-12-08",
+    "date": "2026-12-09",
     "value": 1.2
    },
    "page": "https://fred.stlouisfed.org/series/BAMLC0A4CBBB"
@@ -271,8 +271,8 @@
    "name": "美國 CPI 年增率",
    "yoy": true,
    "latest": {
-    "date": "2026-09-01",
-    "value": 3.72
+    "date": "2026-11-01",
+    "value": 3.73
    },
    "page": "https://fred.stlouisfed.org/series/CPIAUCSL"
   },
@@ -282,8 +282,8 @@
    "name": "美國核心 CPI 年增率",
    "yoy": true,
    "latest": {
-    "date": "2026-09-01",
-    "value": 2.57
+    "date": "2026-11-01",
+    "value": 2.93
    },
    "page": "https://fred.stlouisfed.org/series/CPILFESL"
   },
@@ -359,8 +359,8 @@
    "name": "美國 30 年期房貸利率",
    "yoy": false,
    "latest": {
-    "date": "2026-12-03",
-    "value": 7.21
+    "date": "2026-12-10",
+    "value": 7.23
    },
    "page": "https://fred.stlouisfed.org/series/MORTGAGE30US"
   },
@@ -370,8 +370,8 @@
    "name": "Fed 資產負債表規模",
    "yoy": false,
    "latest": {
-    "date": "2026-12-02",
-    "value": 6737773
+    "date": "2026-12-09",
+    "value": 6743107
    },
    "page": "https://fred.stlouisfed.org/series/WALCL"
   }
