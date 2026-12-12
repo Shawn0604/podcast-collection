@@ -38,6 +38,7 @@ on:
       - data/latest/twse-holidays.json
       - data/latest/companies.json
       - tool/company_pages.js
+      - tool/video_pages.js
       - tool/indexnow.js
       - tool/build_pdf.js
       - tool/pdf_layout.js

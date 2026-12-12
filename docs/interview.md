@@ -21,6 +21,7 @@
 | `thumbnail.jpg` | 縮圖 1280×720 |
 | `youtube.txt` | 第一行是標題，其餘是說明（章節時間、原片連結、版權說明） |
 | `facebook.txt` | 粉專貼文 |
+| `site.json` | 網站 /videos/ 的資料（n、duration、guest、title、title_en、desc、desc_en、source、chapters、words），發完自動加進 `content/interviews.json` |
 
 ## 發布
 
@@ -34,6 +35,10 @@
 ## 統計
 
 說明和貼文最後一定有「早上五分鐘｜深度訪談」。[tool/reach.js](../tool/reach.js) 靠它把這類影片記成 `type: interview`：不算進短影音的成績、流量警報、學習紀錄、自動實驗（那些都只看 `type: video`），後台「短影音和圖文比一比」也不算進圖文。
+
+## 網站
+
+刊頭的「影片」分頁 /videos/（英文 /en/videos/）由 [tool/video_pages.js](../tool/video_pages.js) 在部署時做：最新一集深度訪談當主打（16:9 縮圖、片長），下面是最近 30 支短影音（直式縮圖，讀 `data/learning/views.json`，精華片段不放）。不嵌入播放器，點了到 YouTube
 
 ## 紀錄
 

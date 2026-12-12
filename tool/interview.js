@@ -84,6 +84,16 @@ async function publish(dir) {
     try { await ytThumb(tok, rec.youtube, thumb); notes.push('縮圖已換'); }
     catch (e) { console.warn(e.message); notes.push('⚠️ 自訂縮圖沒換成功（頻道可能還沒驗證手機），請到 YouTube Studio 手動換：' + e.message.slice(0, 80)); }
   }
+  // 網站 /videos/ 的資料（tool/video_pages.js）：Release 有 site.json 就加進 content/interviews.json（同一集就更新）
+  const sj = path.join(dir, 'site.json');
+  if (rec.youtube && fs.existsSync(sj)) {
+    const CI = path.join(__dirname, '..', 'content', 'interviews.json');
+    const ci = JSON.parse(fs.readFileSync(CI, 'utf8'));
+    const e = Object.assign(JSON.parse(fs.readFileSync(sj, 'utf8')), { ep, youtube: rec.youtube, date: (rec.youtube_at || new Date().toISOString()).slice(0, 10) });
+    ci.episodes = ci.episodes.filter(x => x.ep !== ep).concat([e]);
+    fs.writeFileSync(CI, JSON.stringify(ci, null, 1) + '\n');
+    console.log('網站影片頁：content/interviews.json 加上 ' + ep);
+  }
   const fbMode = env.FB || 'skip';
   // 原本排程、改成立即發：先試著直接公開；Facebook 不收就刪掉重傳
   if (fbMode === 'now' && rec.facebook && Date.parse(rec.facebook_at || 0) > Date.now()) {

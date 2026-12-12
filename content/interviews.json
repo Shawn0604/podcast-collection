@@ -1,0 +1,22 @@
+{
+ "_note": "深度訪談的每一集（tool/video_pages.js 做 /videos/）。tool/interview.js publish 發完會用 Release 的 site.json 自動加一筆；youtube 是影片 id",
+ "episodes": [
+  {
+   "ep": "ep01-buffett",
+   "n": 1,
+   "youtube": "DHEnvPzJjQ4",
+   "date": "2026-12-12",
+   "duration": "23:40",
+   "guest": "巴菲特",
+   "guest_en": "Warren Buffett",
+   "title": "金融海嘯最恐慌的那一天，巴菲特說「別人恐懼時，就該貪婪」",
+   "title_en": "Warren Buffett on the most fearful day of the 2008 crisis: be greedy when others are fearful",
+   "desc": "2008 年 10 月，雷曼兄弟倒閉才兩週，巴菲特接受 Charlie Rose 專訪，談為什麼這時候敢買奇異和高盛、這場危機為什麼像經濟上的珍珠港、信心為什麼像氧氣",
+   "desc_en": "October 2008, two weeks after Lehman Brothers collapsed: Buffett tells Charlie Rose why he was buying GE and Goldman Sachs, why the crisis was an economic Pearl Harbor, and why confidence is like oxygen.",
+   "source": "Charlie Rose，2008 年 10 月",
+   "source_en": "Charlie Rose, October 2008",
+   "chapters": 10,
+   "words": 102
+  }
+ ]
+}

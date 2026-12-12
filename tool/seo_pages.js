@@ -4,6 +4,7 @@
 // - 台積電 ADR 溢價 /tsmc-adr/（英文 /en/tsmc-adr/）：資料在 data/latest/adr-tsm.json（tool/fetch_adr.js 每天抓），走勢圖、近 20 個交易日、常見問題。
 // - 新台幣匯率 /usd-twd/、台股休市日 /twse-holidays/（中英文）：資料在 data/latest/fx-twd.json、twse-holidays.json（tool/fetch_tw.js 每天抓）。
 // - 看懂公司 /companies/、/companies/<slug>/（中英文）：tool/company_pages.js，名單在 content/companies.json，數字在 data/latest/companies.json（tool/fetch_companies.js）。
+// - 影片 /videos/（中英文）：tool/video_pages.js，深度訪談在 content/interviews.json，短影音讀 data/learning/views.json。
 // - 節目頁 /podcasts/、/podcasts/<slug>/（英文 /en/podcasts/…）：節目簡介在 content/podcasts.json，
 //   集數從各期 sections.json 的 podcasts 區塊收集（同一集只留最早那次；摘要裡有沒查證說法的不放）。
 // 版面用 site/index.html 的樣式；畫面先寫進 <main>（沒跑 JS 也看得到），index.html 的 renderPage 再補上訂閱框與頁尾。
@@ -433,5 +434,7 @@ module.exports = function buildSeoPages(o) {
   }
   // ===== 看懂公司 /companies/（英文 /en/companies/）：tool/company_pages.js =====
   require('./company_pages')({ ROOT, write, head, esc, crumbs, SITE, today, corpus, hit, issueRow, dateText });
+  // ===== 影片 /videos/（英文 /en/videos/）：tool/video_pages.js =====
+  require('./video_pages')({ ROOT, write, head, esc, crumbs, SITE, dateText });
   return urls;
 };

@@ -124,6 +124,7 @@ for (const [lg, pre] of [['zh', '/'], ['en', '/en/']]) {
   add(lg + '-tsmc-adr', pre + 'tsmc-adr/');
   add(lg + '-usd-twd', pre + 'usd-twd/');
   add(lg + '-twse-holidays', pre + 'twse-holidays/');
+  add(lg + '-videos', pre + 'videos/');
   add(lg + '-companies', pre + 'companies/');
   add(lg + '-company-tsmc', pre + 'companies/tsmc/');
   add(lg + '-company-amazon', pre + 'companies/amazon/');
