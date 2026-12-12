@@ -32,19 +32,37 @@ async function ytThumb(tok, id, file) {
   if (!r.ok) throw new Error('YouTube 縮圖 ' + r.status + ' ' + (await r.text()).slice(0, 200));
 }
 
-// Facebook 粉專影片（長片，不是 Reels）：一次傳整支（上限 1GB）。when = null 立即發；否則是 Unix 秒，排程
+// Facebook 粉專影片（長片，不是 Reels）：分段上傳（start → transfer → finish；一次傳整支會 413）。when = null 立即發；否則是 Unix 秒，排程
 async function fbVideo(page, file, thumb, title, message, when) {
-  const form = new FormData();
-  form.append('access_token', page.token);
-  form.append('title', title);
-  form.append('description', message);
-  if (when) { form.append('published', 'false'); form.append('scheduled_publish_time', String(when)); }
-  form.append('source', new Blob([fs.readFileSync(file)], { type: 'video/mp4' }), 'episode.mp4');
-  if (thumb && fs.existsSync(thumb)) form.append('thumb', new Blob([fs.readFileSync(thumb)], { type: 'image/jpeg' }), 'thumb.jpg');
-  const r = await fetch('https://graph-video.facebook.com/v27.0/' + page.id + '/videos', { method: 'POST', body: form });
-  const j = await r.json().catch(() => null);
-  if (!r.ok || !j || j.error) throw new Error('Facebook 影片 ' + r.status + ' ' + ((j && j.error && j.error.message) || ''));
-  return j.id;
+  const G = 'https://graph-video.facebook.com/v27.0/' + page.id + '/videos';
+  const post = async (fields, blob) => {
+    const form = new FormData();
+    form.append('access_token', page.token);
+    for (const [k, v] of Object.entries(fields)) form.append(k, String(v));
+    if (blob) form.append('video_file_chunk', blob, 'chunk.mp4');
+    const r = await fetch(G, { method: 'POST', body: form });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j || j.error) throw new Error('Facebook 影片（' + fields.upload_phase + '）' + r.status + ' ' + ((j && j.error && j.error.message) || ''));
+    return j;
+  };
+  const buf = fs.readFileSync(file);
+  const st = await post({ upload_phase: 'start', file_size: buf.length });
+  let start = Number(st.start_offset), end = Number(st.end_offset);
+  while (start < end) {
+    const t = await post({ upload_phase: 'transfer', upload_session_id: st.upload_session_id, start_offset: start }, new Blob([buf.subarray(start, end)], { type: 'video/mp4' }));
+    start = Number(t.start_offset); end = Number(t.end_offset);
+  }
+  const fin = { upload_phase: 'finish', upload_session_id: st.upload_session_id, title, description: message };
+  if (when) Object.assign(fin, { published: 'false', scheduled_publish_time: when });
+  await post(fin);
+  if (thumb && fs.existsSync(thumb)) try {
+    const form = new FormData();
+    form.append('access_token', page.token); form.append('is_preferred', 'true');
+    form.append('source', new Blob([fs.readFileSync(thumb)], { type: 'image/jpeg' }), 'thumb.jpg');
+    const r = await fetch('https://graph.facebook.com/v27.0/' + st.video_id + '/thumbnails', { method: 'POST', body: form });
+    if (!r.ok) console.warn('Facebook 縮圖 ' + r.status + ' ' + (await r.text()).slice(0, 160));
+  } catch (e) { console.warn('Facebook 縮圖：' + e.message); }
+  return st.video_id;
 }
 
 async function publish(dir) {
