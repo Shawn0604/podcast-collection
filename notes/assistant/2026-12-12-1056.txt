@@ -1,0 +1,7 @@
+市場資料更新（data.yml）失敗：是建深度訪談 Release 誤觸發，main 的資料沒受影響，修法等你按合併
+發生什麼：10:54 建 interview-ep01 的 Release 推了 tag，data.yml 跟著在這個 tag 上跑，最後想把快照推回 tag 被拒絕
+原因：data.yml 的 push 觸發沒限定分支，推 tag 也會跑，路徑條件對 tag 不算；其他工作流程都有限定 main，只有它漏了
+影響：只有這次誤跑失敗，main 的 data/latest 和每天兩次的排程都正常（今天的排程 GitHub 還沒開跑，前幾天都延遲到下午才跑）
+我做了什麼：分支 assistant/2026-12-12-data-main-only，data.yml 的 push 觸發加上只限 main，工作流程說明補一句提醒
+檢查：文件、語法、工作流程格式和全部情境測試都通過；check_api 因沙箱連不到 Apps Script 沒跑成，和這次改動無關
+需要你做：改到工作流程檔，Telegram 會另外傳一則帶合併按鈕的訊息；之後發 interview-ep02 前合併，就不會再誤報
