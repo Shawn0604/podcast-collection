@@ -1,0 +1,93 @@
+{
+ "date": "2026-12-12",
+ "items": [
+  {
+   "section": "macro",
+   "type": "Official",
+   "source": "US Bureau of Labor Statistics",
+   "title": "US prices still 3.7% higher than a year ago",
+   "url": "https://www.bls.gov/news.release/cpi.htm?os=io..",
+   "length": "",
+   "verified": "webfetch",
+   "event": "US November inflation",
+   "published": "2026-12-10",
+   "tier": "一手",
+   "confirm": "https://federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+   "why": "Inflation plus a fresh Fed hike set the path for rates and the dollar"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Focus Taiwan",
+   "title": "Taiwan's stocks drop 5.3% in one day",
+   "url": "https://focustaiwan.tw/business/202612110012",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "Taiwan Dec 11 sell-off",
+   "published": "2026-12-11",
+   "tier": "原始報導",
+   "confirm": "https://www.cna.com.tw/news/afe/202612110129.aspx",
+   "why": "A huge one-day drop for a market many readers hold"
+  },
+  {
+   "section": "tw",
+   "type": "Official",
+   "source": "TSMC",
+   "title": "TSMC's November sales jump 63.5%",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001046179/000104617926000870/tsm-revenue20261210.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "TSMC November revenue",
+   "published": "2026-12-10",
+   "tier": "一手",
+   "confirm": "",
+   "why": "Hard numbers on chip demand during a sell-off"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "The Motley Fool",
+   "title": "Broadcom jumps after strong AI chip sales",
+   "url": "https://www.fool.com/coverage/stock-market-today/2026/12/11/stock-market-today-dec-11-broadcom-jumps-on-better-than-expected-fiscal-q4-results-and-raised-ai-guidance/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Broadcom earnings",
+   "published": "2026-12-11",
+   "tier": "原始報導",
+   "confirm": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-fourth-quarter-and-fiscal-year-2026",
+   "why": "A sign AI chip demand is holding up despite the sell-off"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "How Bloomberg Economics Built a Totally New Way to Track Inflation",
+   "url": "https://omny.fm/shows/odd-lots/how-bloomberg-economics-built-a-totally-new-way-to-track-inflation",
+   "length": "44 min",
+   "verified": "media.json",
+   "event": "US November inflation",
+   "published": "2026-12-10",
+   "tier": "",
+   "confirm": "",
+   "why": "A different way to measure inflation in a CPI week"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Bank of Japan",
+   "title": "BOJ December meeting",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Fed",
+   "title": "Fed January meeting",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
