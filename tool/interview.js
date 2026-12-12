@@ -161,6 +161,9 @@ async function status() {
   const j = await r.json();
   for (const v of j.items || []) console.log(v.id, JSON.stringify({ status: v.status, processing: v.processingDetails, duration: (v.contentDetails || {}).duration, region: (v.contentDetails || {}).regionRestriction, title: v.snippet.title }));
   if (!(j.items || []).length) console.log('查不到影片', JSON.stringify(j).slice(0, 300));
+  const up = await yt.recentUploads(tok, 8);
+  console.log('頻道', JSON.stringify(up.channel));
+  for (const v of up.items) console.log('最近上傳', v.id, v.published, String(v.title).slice(0, 40));
 }
 
 (async () => {
