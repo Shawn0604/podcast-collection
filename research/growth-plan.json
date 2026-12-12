@@ -28,7 +28,7 @@
    "id": "G-2026-11-28-2",
    "title": "社群個人檔案連結加來源標記",
    "why": "FB 帶來 210 次造訪，沒有一位訂閱記成 FB",
-   "action": "在三個平台的後台把個人檔案網址換成帶標記的版本",
+   "action": "在 Facebook 粉專後台把網站欄換成帶標記的版本",
    "type": "manual",
    "metric": "帶社群標記的新訂閱",
    "baseline": "0 位",
@@ -37,14 +37,12 @@
    "effort": "低",
    "steps": [
     "Facebook：打開粉專 →「編輯粉絲專頁資訊」→ 網站欄改成 https://fiveminute.today/?src=facebook_page",
-    "Instagram：個人檔案 →「編輯個人檔案」→ 連結改成 https://fiveminute.today/?src=instagram_bio",
-    "Threads：個人檔案 →「編輯個人檔案」→ 連結改成 https://fiveminute.today/?src=threads_bio",
     "用手機點一次每個連結，確認網址列有 ?src=",
     "回後台〈研究〉按「✓ 我做完了」"
    ],
    "status": "proposed",
    "created": "2026-11-28",
-   "why_more": "30 天 15 位新訂閱裡 6 位是 direct:home，Facebook 帶來 210 次造訪卻沒有一位被記成 facebook；docs/growth.md 已經定好 facebook_page、instagram_bio、threads_bio，但這週還沒有任何一位帶這些標記，可能還沒改；2026-12-04 依 FB 追蹤人數重打（使用者：以 FB 追蹤人數為核心）：2/6/9→1/6/9，只影響網站來源統計；2026-12-07 重打不變：這週 780 次造訪只有 2 位訂閱（0.26／100 次），但只影響網站訂閱，不影響 FB 追蹤",
+   "why_more": "30 天 15 位新訂閱裡 6 位是 direct:home，Facebook 帶來 210 次造訪卻沒有一位被記成 facebook；docs/growth.md 已經定好 facebook_page、instagram_bio、threads_bio，但這週還沒有任何一位帶這些標記，可能還沒改；2026-12-04 依 FB 追蹤人數重打（使用者：以 FB 追蹤人數為核心）：2/6/9→1/6/9，只影響網站來源統計；2026-12-07 重打不變：這週 780 次造訪只有 2 位訂閱（0.26／100 次），但只影響網站訂閱，不影響 FB 追蹤；2026-12-12 修正：Instagram、Threads 12/12 起停發（使用者），步驟只留 Facebook",
    "metric_note": "新訂閱中帶 facebook_page／instagram_bio／threads_bio／facebook_comment 的人數；direct:home 占新訂閱的比例；現在 0 位；direct:home 6/15（40%）；目標 至少 2 位帶社群標記，direct:home 降到 30% 以下",
    "stage": "subscribe",
    "ice": [
@@ -97,7 +95,7 @@
    "baseline": "+2 位",
    "target": "+6 位",
    "metric_note": "reach 曝光紀錄的 LINE 好友數，和前 7 天比；11/21–28 從 1 到 3（+2）；也看每 100 次造訪的訂閱（1.6 位）有沒有一起變好",
-   "status": "measuring",
+   "status": "done",
    "created": "2026-11-28",
    "started": "2026-11-28",
    "started_by": "user",
@@ -107,7 +105,11 @@
     3,
     5,
     9
-   ]
+   ],
+   "outcome": "no_effect",
+   "result": "LINE 好友 11/28 開始時 3 位、12/10 是 6 位：14 天 +3（每週約 +1.5），沒到開始前的每週 +2，更沒到目標 +6；n 很小、FB 追蹤同期 +157，看不出落地頁 LINE 優先有帶動，版面先維持不改回",
+   "closed": "2026-12-12",
+   "updated": "2026-12-12T03:14:32.103Z"
   },
   {
    "id": "G-2026-11-28-5",
@@ -423,8 +425,8 @@
     5
    ],
    "why": "爆款證明題目有人要看，大多數人第一次沒滑到",
-   "why_more": "12/2 精華一支 33,708 次觀看、其他多在幾千；新追蹤跟著爆款來。重發同一支可能被當重複內容壓低（Meta 2025–2026 原創內容規則），所以重發時換開頭字卡與說明文字，並且一週最多一支；2026-12-04 依 FB 追蹤人數重打（使用者：以 FB 追蹤人數為核心）：6/4/5→8/5/5，FB 追蹤集中在爆量影片：14 天 136 位裡 112 位來自 4 支觸及 7,000 以上的（南韓出口精華 22,859 人看到、59 位追蹤），讓好的內容多一次被推薦的機會最直接；2026-12-07 重打 8/5/5→8/6/5：這週 137 位追蹤裡 116 位來自 4 支爆量影片，好影片再曝光的依據更強",
-   "task": "clips.yml 每週六加一支：上週 FB 觀看最多的中文短版（views.json），換說明文字第一行與片尾字卡後重新上傳到 Facebook、Instagram；社群紀錄 key facebook-rerun；先看 Meta 對重發自己影片的最新說明，寫進 docs/shorts.md",
+   "why_more": "12/2 精華一支 33,708 次觀看、其他多在幾千；新追蹤跟著爆款來。重發同一支可能被當重複內容壓低（Meta 2025–2026 原創內容規則），所以重發時換開頭字卡與說明文字，並且一週最多一支；2026-12-04 依 FB 追蹤人數重打（使用者：以 FB 追蹤人數為核心）：6/4/5→8/5/5，FB 追蹤集中在爆量影片：14 天 136 位裡 112 位來自 4 支觸及 7,000 以上的（南韓出口精華 22,859 人看到、59 位追蹤），讓好的內容多一次被推薦的機會最直接；2026-12-07 重打 8/5/5→8/6/5：這週 137 位追蹤裡 116 位來自 4 支爆量影片，好影片再曝光的依據更強；2026-12-12 修正：Instagram 12/12 起停發（使用者），task 改成只重發 Facebook",
+   "task": "clips.yml 每週六加一支：上週 FB 觀看最多的中文短版（views.json），換說明文字第一行與片尾字卡後重新上傳到 Facebook；社群紀錄 key facebook-rerun；先看 Meta 對重發自己影片的最新說明，寫進 docs/shorts.md",
    "metric": "重發那支的觀看與追蹤",
    "baseline": "—",
    "target": "原本的 50%",
