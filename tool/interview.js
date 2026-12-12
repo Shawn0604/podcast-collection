@@ -85,6 +85,19 @@ async function publish(dir) {
     catch (e) { console.warn(e.message); notes.push('⚠️ 自訂縮圖沒換成功（頻道可能還沒驗證手機），請到 YouTube Studio 手動換：' + e.message.slice(0, 80)); }
   }
   const fbMode = env.FB || 'skip';
+  // 原本排程、改成立即發：先試著直接公開；Facebook 不收就刪掉重傳
+  if (fbMode === 'now' && rec.facebook && Date.parse(rec.facebook_at || 0) > Date.now()) {
+    const page = fb.loadPage(env); if (!page) throw new Error('沒有 Facebook 權杖');
+    const G = 'https://graph.facebook.com/v27.0/' + rec.facebook;
+    const r = await fetch(G, { method: 'POST', body: new URLSearchParams({ access_token: page.token, published: 'true' }) });
+    const j = await r.json().catch(() => null);
+    if (r.ok && j && !j.error) { rec.facebook_at = new Date().toISOString(); writeState(st); console.log('Facebook 影片 ' + rec.facebook + ' 改成立即公開'); }
+    else {
+      console.warn('Facebook 改立即公開失敗（' + ((j && j.error && j.error.message) || r.status) + '），刪掉重傳');
+      await fetch(G + '?access_token=' + encodeURIComponent(page.token), { method: 'DELETE' });
+      delete rec.facebook; delete rec.facebook_at; writeState(st);
+    }
+  }
   if (fbMode !== 'skip' && !rec.facebook) {
     const page = fb.loadPage(env); if (!page) throw new Error('沒有 Facebook 權杖');
     const when = fbMode === 'now' ? null : Math.floor(Date.parse(fbMode) / 1000);
