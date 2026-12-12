@@ -1,0 +1,35 @@
+{
+ "date": "2026-12-12",
+ "subject": "📬 Dec 12 | UK economy stalls before a big rate week",
+ "headline": "The UK economy stalled in October, and Europe's stocks lost 2% ahead of two big rate calls",
+ "takeaways": [
+  "The UK economy didn't grow in October. That makes Thursday's Bank of England call harder.",
+  "European stocks lost 2% this week as US rate fears spread. Your European funds may have slipped too.",
+  "The ECB and the Bank of England both decide on Thursday. Hikes would make euro and pound loans pricier."
+ ],
+ "takeaway_events": [
+  "UK October GDP",
+  "Europe stocks weekly loss",
+  "ECB and BoE Dec 17 decisions"
+ ],
+ "items": 6,
+ "dropped": [
+  {
+   "title": "SNB holds rates at zero (Dec 10)",
+   "why": "Widely expected with no change; little effect outside Switzerland"
+  },
+  {
+   "title": "Aker falls 7.5% as Nscale pauses a US data center",
+   "why": "Only found in a reprint; story already two days old"
+  },
+  {
+   "title": "Lufthansa and Ryanair rise as oil falls",
+   "why": "A one-day move; folded into the stocks item"
+  },
+  {
+   "title": "Reuters poll: Bank of England split on a hike",
+   "why": "Covered in the calendar instead of a separate item"
+  }
+ ],
+ "notes": "No Europe edition on Dec 9-11, so Dec 9-10 items (US CPI, Fed, ASML bill) are included. markets_world.js could not reach Yahoo; used DATA_OFFLINE markets_table.js --en. US CPI and Broadcom items reused from today's Asia edition (verified there). ECB calendar link reused from earlier Europe editions. ECB 2.75% expectation per Reuters poll (FXStreet, Dec 9); BoE split per Reuters poll (globalbankingandfinance, Dec 10). Note: today's Asia edition says Taiwan fell 'on Thursday' but Dec 11 was a Friday."
+}

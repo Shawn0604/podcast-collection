@@ -1,0 +1,107 @@
+{
+ "date": "2026-12-12",
+ "items": [
+  {
+   "section": "macro",
+   "type": "Official",
+   "source": "UK Office for National Statistics",
+   "title": "UK economy stalls in October",
+   "url": "https://www.ons.gov.uk/economy/grossdomesticproductgdp/bulletins/gdpmonthlyestimateuk/october2026",
+   "length": "",
+   "verified": "webfetch",
+   "event": "UK October GDP",
+   "published": "2026-12-11",
+   "tier": "一手",
+   "confirm": "https://www.investing.com/news/economy-news/european-shares-head-for-weekly-loss-as-hawkish-fed-outlook-ai-concerns-weigh-5081282",
+   "why": "Fresh UK growth data right before the Bank of England decides"
+  },
+  {
+   "section": "macro",
+   "type": "Official",
+   "source": "US Bureau of Labor Statistics",
+   "title": "US prices still 3.7% higher than a year ago",
+   "url": "https://www.bls.gov/news.release/cpi.htm?os=io..",
+   "length": "",
+   "verified": "webfetch",
+   "event": "US November inflation",
+   "published": "2026-12-10",
+   "tier": "一手",
+   "confirm": "https://federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+   "why": "Global rate story that moved European markets this week"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Reuters (via Investing.com)",
+   "title": "European stocks snap a winning streak",
+   "url": "https://www.investing.com/news/economy-news/european-shares-head-for-weekly-loss-as-hawkish-fed-outlook-ai-concerns-weigh-5081282",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Europe stocks weekly loss",
+   "published": "2026-12-11",
+   "tier": "原始報導",
+   "confirm": "https://www.brecorder.com/news/40453122/european-shares-slide-after-hawkish-fed",
+   "why": "Most readers hold European stocks through funds"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Reuters (via AJOT)",
+   "title": "ASML warns about a new US export bill",
+   "url": "https://www.ajot.com/news/asml-warns-on-us-bill-that-could-curb-its-china-sales",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "ASML US export bill",
+   "published": "2026-12-09",
+   "tier": "原始報導",
+   "confirm": "https://www.brecorder.com/news/40453122/european-shares-slide-after-hawkish-fed",
+   "why": "Europe's biggest tech company faces a hit to a fifth of its sales"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "The Motley Fool",
+   "title": "Broadcom jumps after strong AI chip sales",
+   "url": "https://www.fool.com/coverage/stock-market-today/2026/12/11/stock-market-today-dec-11-broadcom-jumps-on-better-than-expected-fiscal-q4-results-and-raised-ai-guidance/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Broadcom earnings",
+   "published": "2026-12-11",
+   "tier": "原始報導",
+   "confirm": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-fourth-quarter-and-fiscal-year-2026",
+   "why": "A read on AI chip demand that also drives ASML"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "How Expropriation Is Creating a New Age of State Capitalism",
+   "url": "https://omny.fm/shows/odd-lots/how-expropriation-is-creating-a-new-age-of-state-capitalism",
+   "length": "50 min",
+   "verified": "media.json",
+   "event": "ASML US export bill",
+   "published": "2026-12-11",
+   "tier": "",
+   "confirm": "",
+   "why": "Explains the Dutch Nexperia seizure, part of the same chip tug-of-war"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "ECB decision",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Bank of England",
+   "title": "Bank of England decision",
+   "url": "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
