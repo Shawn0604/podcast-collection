@@ -64,6 +64,24 @@ API 的網址與參數依 Meta 官方文件（2026-11-15 讀的版本）：[粉�
 
 沒驗證過：在上線模式、沒經過 App Review 的應用程式能不能用這個權限留言（自己的粉專、自己是管理員，發文權限是可以的）。
 
+## 短影音改用 Reels 上傳（2026-12-12）
+
+使用者：「FB 還是會無限分享」。查 Business Suite →〈內容〉→〈限時動態〉：用 `/videos` 上傳的每支影片（每天的主影片、精華、深度訪談），Facebook 都在同一分鐘自動多發一則「相片 · 6 秒」的限時動態（Reel 分享卡，0 人看）。粉專設定「一律將貼文分享到限時動態」是關的也一樣；帳號管理中心沒有連其他個人檔案；從 IG 同步過來的 Reel 沒有。
+
+所以 [tool/short_post.js](../tool/short_post.js) 的 Facebook 短影音改用官方 [Reels 發佈 API](https://developers.facebook.com/documentation/video-api/guides/reels-publishing)：
+
+1. `POST /v27.0/<粉專>/video_reels`，`upload_phase=start` → `video_id`
+2. `POST https://rupload.facebook.com/video-upload/v27.0/<video_id>`，header `Authorization: OAuth <權杖>`、`file_url: <影片網址>`
+3. 等 `GET /<video_id>?fields=status` 的 `uploading_phase` 變 `complete`
+4. `POST /v27.0/<粉專>/video_reels`，`upload_phase=finish`、`video_state=PUBLISHED`、`title`、`description`
+5. 等 `publishing_phase` 變 `complete`；明確失敗才算失敗，等太久還在處理就當作發了（不重複貼）
+
+任何一步失敗就再讀一次最近的影片（`/videos`＋`/video_reels`），沒貼出去才退回舊的 `/videos` 上傳，影片照發（[always post](shorts.md)）。訂閱留言、成效統計、留言通知（`functions/comments/tick.js` 也讀 `/video_reels`）不變。
+
+深度訪談的長片和直式切片還是 `/videos`（Reels 最長 90 秒；一週一次）。
+
+待驗證：改完後第一支 Facebook 短影音，到 Business Suite〈限時動態〉看同一分鐘還有沒有多一則；還有就加「發完刪掉同一分鐘的限時動態」。
+
 ## 手動操作
 
 ```bash

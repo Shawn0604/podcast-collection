@@ -575,7 +575,7 @@ Apps Script healthTick（每小時，準時）
 ```
 Apps Script commentTick（每 15 分鐘，準時）
   → functions/comments/tick.js（帶 SEND_API_KEY 和上次的記憶 comment_state）
-     讀粉專最近 7 天的貼文（/feed）和影片（/videos，短影音發在這裡）底下的留言
+     讀粉專最近 7 天的貼文（/feed）和影片（/videos、/video_reels，短影音發在這裡）底下的留言
      要通知的：粉專還沒回過、還沒通知過、有文字的留言；也包括觀眾回覆「我們自己的留言」（影片下面放訂閱連結那則）
      不通知的：含「訂閱」（Meta 會自動私訊）、粉專已經回過、只有貼圖或照片、第一次跑時超過 24 小時的
      每則請 Gemini（免費金鑰 GEMINI_API_KEY）寫建議：15–60 字、像編輯本人、不給投資建議、不編數字、比較國家或政治的留言保持中立、句尾不加句號；

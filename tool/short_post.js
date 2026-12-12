@@ -192,11 +192,51 @@ async function threadsVideo(short, url, token) {
 
 // c：短版（clip）時傳 { head, caption: platform => 文字, title }，沒有就是主影片
 const headIs = (text, short, c) => c ? String(text || '').includes(c.head) : posted(text, short);
+// 2026-12-12 起先用 Reels 專用上傳（/video_reels）：舊的 /videos 上傳，Facebook 每支都自動多發一則 0 人看的限時動態
+// （粉專的「一律將貼文分享到限時動態」是關的也一樣；從 IG 同步過來的 Reel 就沒有）。Reels 上傳失敗就退回 /videos，影片照發。
+async function facebookReel(page, url, title, description) {
+  const st = await call('POST', GRAPH + '/' + page.id + '/video_reels', { upload_phase: 'start', access_token: page.token }, 'Facebook Reels');
+  const r = await fetch('https://rupload.facebook.com/video-upload/v27.0/' + st.video_id, { method: 'POST', headers: { Authorization: 'OAuth ' + page.token, file_url: url } });
+  const up = await r.json().catch(() => null);
+  if (!r.ok || !up || !up.success) throw new Error('Facebook Reels 上傳 ' + r.status + ' ' + ((up && up.debug_info && up.debug_info.message) || (up && up.error && up.error.message) || ''));
+  // 等 Facebook 抓完檔案再發布（finish 太早會回「影片還在上傳」）
+  for (let i = 0; i < 20; i++) {
+    const s = await call('GET', GRAPH + '/' + st.video_id, { fields: 'status', access_token: page.token }, 'Facebook Reels').catch(() => null);
+    const u = s && s.status && s.status.uploading_phase;
+    if (u && u.status === 'error') throw new Error('Facebook Reels 抓不到影片檔');
+    if (u && u.status === 'complete') break;
+    await sleep(6000);
+  }
+  await call('POST', GRAPH + '/' + page.id + '/video_reels', { upload_phase: 'finish', video_id: st.video_id, video_state: 'PUBLISHED', title, description, access_token: page.token }, 'Facebook Reels');
+  // 發布是背景處理：明確失敗才丟錯（退回 /videos）；等太久還在處理就當作發了，不重複貼
+  for (let i = 0; i < 20; i++) {
+    await sleep(9000);
+    const s = await call('GET', GRAPH + '/' + st.video_id, { fields: 'status', access_token: page.token }, 'Facebook Reels').catch(() => null);
+    const v = s && s.status;
+    if (!v) continue;
+    if (v.video_status === 'error' || (v.processing_phase && v.processing_phase.status === 'error') || (v.publishing_phase && v.publishing_phase.status === 'error')) throw new Error('Facebook Reels 處理失敗：' + JSON.stringify(v).slice(0, 200));
+    if (v.publishing_phase && v.publishing_phase.status === 'complete') break;
+  }
+  return st.video_id;
+}
+
 async function facebookVideo(short, url, page, c) {
-  const recent = await call('GET', GRAPH + '/' + page.id + '/videos', { fields: 'id,description', limit: '15', access_token: page.token }, 'Facebook');
-  const old = (recent.data || []).find(v => headIs(v.description, short, c));
+  const title = c ? c.title : short.title, description = c ? c.caption('facebook') : captionOf(short, 'facebook');
+  // /videos 讀不到就丟錯（和以前一樣，寧可不貼也不要重複貼）；/video_reels 讀不到只少一道保險
+  const get = edge => call('GET', GRAPH + '/' + page.id + '/' + edge, { fields: 'id,description', limit: '15', access_token: page.token }, 'Facebook');
+  const list = async () => [...((await get('videos')).data || []), ...((await get('video_reels').catch(() => ({}))).data || [])];
+  const old = (await list()).find(v => headIs(v.description, short, c));
   if (old) { short.fbVideo = old.id; return 'skipped'; }
-  const v = await call('POST', GRAPH + '/' + page.id + '/videos', { file_url: url, title: c ? c.title : short.title, description: c ? c.caption('facebook') : captionOf(short, 'facebook'), access_token: page.token }, 'Facebook');
+  try {
+    short.fbVideo = await facebookReel(page, url, title, description);
+    return 'posted';
+  } catch (e) {
+    console.warn(e.message + '，改用一般影片上傳');
+    // 退回前再看一次：Reels 其實發出去了就不要再貼一支
+    const again = (await list()).find(v => headIs(v.description, short, c));
+    if (again) { short.fbVideo = again.id; return 'posted'; }
+  }
+  const v = await call('POST', GRAPH + '/' + page.id + '/videos', { file_url: url, title, description, access_token: page.token }, 'Facebook');
   short.fbVideo = v.id;
   return 'posted';
 }

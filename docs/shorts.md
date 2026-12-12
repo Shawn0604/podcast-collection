@@ -181,7 +181,7 @@ v1 太生硬（像一串新聞標題），v2 太像 AI（「不是 X 而是 Y」
 | 平台 | 方式 | 不重複貼 |
 |---|---|---|
 | Threads | 影片貼文（`media_type=VIDEO`），標記 AI 生成 | 讀最近貼文，開頭是「早上五分鐘｜短影音｜M/D」就跳過 |
-| Facebook 粉專 | 影片（`/videos`，`file_url`）；貼完由粉專在影片下面留言放訂閱連結（`/{video-id}/comments`，要 `pages_manage_engagement`；留過就不再留，失敗只寫進社群紀錄備註，不算發文失敗） | 讀最近的影片說明 |
+| Facebook 粉專 | Reels（`/video_reels` start → `rupload.facebook.com` 帶 `file_url` → finish `video_state=PUBLISHED`；失敗才退回 `/videos`，見 [facebook.md](facebook.md)〈短影音改用 Reels 上傳〉）；貼完由粉專在影片下面留言放訂閱連結（`/{video-id}/comments`，要 `pages_manage_engagement`；留過就不再留，失敗只寫進社群紀錄備註，不算發文失敗） | 讀最近的影片說明（`/videos`＋`/video_reels`） |
 | Instagram | Reels（`media_type=REELS`，同時出現在動態），標記 AI 生成 | 讀最近貼文說明 |
 | Telegram 中文頻道（英文版：英文頻道） | `sendVideo`，按鈕連到當期網頁；不置頂（置頂留給每天的日報） | 查不到舊訊息：改查後台社群紀錄，今天已貼成功就跳過（讀不到紀錄就照貼）。2026-11-23 起 |
 

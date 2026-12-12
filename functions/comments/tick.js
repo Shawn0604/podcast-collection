@@ -1,7 +1,7 @@
 // 留言回覆：https://fiveminute.today/comments/tick（Cloudflare Pages Function；使用者 2026-12-03）
 // Facebook 粉專有新留言 → Telegram 私訊使用者，附 AI 寫的建議回覆；按「✅ 送出」或直接回覆那則訊息才用粉專身分回覆（functions/telegram/webhook.js）。
 // 誰呼叫：Apps Script 的 commentTick（每 15 分鐘，帶 SEND_API_KEY 和上次的 state；這裡回傳新的 state，Apps Script 存回指令碼屬性 comment_state）。
-// 讀哪些：粉專最近 7 天的貼文（/feed）和影片（/videos，短影音發在這裡）底下的留言；粉專已經回過的、含「訂閱」的（Meta 自動私訊）、只有貼圖的不通知。
+// 讀哪些：粉專最近 7 天的貼文（/feed）和影片（/videos、/video_reels，短影音發在這裡）底下的留言；粉專已經回過的、含「訂閱」的（Meta 自動私訊）、只有貼圖的不通知。
 // 邏輯在 lib/comment_reply.mjs（tool/test_comments.mjs）。見 docs/admin.md〈留言回覆〉。
 // Pages secrets：SEND_API_KEY、TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT、GEMINI_API_KEY、FB_PAGE_TOKEN＋FB_PAGE_ID
 //   （site.yml 從 state/facebook_token.enc 解出來寫入，和發文用同一個粉專權杖）
@@ -44,6 +44,12 @@ export async function onRequestPost({ request, env }) {
     ]);
     got.forEach((g, i) => { if (g.status === 'fulfilled') posts = posts.concat(g.value.data || []); else errors.push((i ? 'videos：' : 'feed：') + g.reason.message); });
     if (got.every(g => g.status === 'rejected')) throw new Error(errors.join('；'));
+    // 2026-12-12 起短影音改用 Reels 專用上傳（tool/short_post.js）：再讀 /video_reels 當保險，同一支只算一次；讀不到不算錯
+    try {
+      const reels = await graph(env, '/' + pid + '/video_reels', { fields: 'id,description,title,created_time,permalink_url,' + SUB, limit: '20' });
+      const seen = new Set(posts.map(p => p.id));
+      posts = posts.concat((reels.data || []).filter(p => !seen.has(p.id) && Date.parse(p.created_time) >= Number(since) * 1000));
+    } catch (e) { /* 只是保險 */ }
   } catch (e) { return json({ ok: false, error: String(e.message || e), state: Object.assign({}, state, { err: String(e.message || e).slice(0, 200), errAt: now }) }); }
   const r = C.pickNew(posts, state, pid, now);
   if (b.dry) {
