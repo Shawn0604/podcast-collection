@@ -1172,7 +1172,7 @@ async function renderReach(useCached) {
   // ---- 短影音和圖文比一比（每則中位數；同一個平台兩條，淡的是圖文）----
   const base = r.posts.filter(x => inDays(x.date, -(N - 1), 0) && pfOn(x.platform) && (RF.lang === 'all' || langOf(x) === RF.lang));
   const cmpRows = shownPf.map(p => {
-    const v = base.filter(x => x.platform === p.id && x.type === 'video'), q = base.filter(x => x.platform === p.id && x.type !== 'video');
+    const v = base.filter(x => x.platform === p.id && x.type === 'video'), q = base.filter(x => x.platform === p.id && x.type === 'post');
     return { label: p.short, c: p.c, a: v.length ? [medianOf(v.map(x => x.views)), v.length + ' 則'] : null, b: q.length ? [medianOf(q.map(x => x.views)), q.length + ' 則'] : null };
   }).filter(r => r.a || r.b);
   const cmpCard = '<div class="card"><h2>短影音和圖文比一比　<span class="note">一則的中位數（不管「類型」篩選）</span></h2>'

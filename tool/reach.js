@@ -100,6 +100,8 @@ async function line(token, today) {
 // 標題：第一行是刊頭（日期、類型另外有欄位）就用第二行，和 Telegram 一樣
 const titleOf = text => { const lines = String(text || '').split('\n').map(s => s.trim()).filter(Boolean);
   const t = (/[｜|]/.test(lines[0] || '') && lines[1]) || lines[0] || ''; return t.length > 120 ? t.slice(0, 119) + '…' : t; };
+// 深度訪談（2026-12-12）：長片，說明／貼文帶這個標記，另外歸成 type interview，不算進短影音的成績、警報和學習
+const isInterview = text => /早上五分鐘｜深度訪談/.test(String(text || ''));
 const isShort = text => /^(早上五分鐘｜短影音|FiveMinute Daily \| Short)/.test(String(text || '').trim());
 // 中文短版（tool/short_post.js clip）：說明文字最後一行是「早上五分鐘・精華 1｜12/2（三）」→ 1
 const clipOf = text => { const m = String(text || '').match(/早上五分鐘・精華 (\d)｜/); return m ? Number(m[1]) : null; };
@@ -144,7 +146,7 @@ async function facebook(page, today) {
   const list = await getJson(G + '/' + page.id + '/published_posts?fields=id,message,created_time,permalink_url,status_type,attachments%7Btarget%7Bid%7D%7D&limit=50&since=' + sinceOf(today) + '&' + q, 'Facebook 貼文列表');
   const rows = [], aud = audAcc();
   for (const p of list.data || []) {
-    const type = /video/.test(p.status_type || '') || isShort(p.message) || /\/reel\//.test(p.permalink_url || '') ? 'video' : 'post';
+    const type = isInterview(p.message) ? 'interview' : /video/.test(p.status_type || '') || isShort(p.message) || /\/reel\//.test(p.permalink_url || '') ? 'video' : 'post';
     // 先一次拿觀看＋觸及＋互動（短影音再加觀眾輪廓）；拿不到就退回原本只拿觀看數的寫法
     const st = await fbPostStats(G, q, p.id, type === 'video');
     let views = st ? st.views : null, used = st ? 'post_media_view' : '', last = '';
@@ -286,7 +288,7 @@ async function instagram(acct, today) {
 // GraphQL rumPageloadEventsAdaptiveGroups：count＝瀏覽次數、sum.visits＝造訪次數（同一個人連續看幾頁算一次）。
 // 權杖 CF_ANALYTICS_TOKEN 只有「帳戶分析：讀取」；帳戶編號沿用部署用的 CLOUDFLARE_ACCOUNT_ID。
 // 每天的數字用小時分組再換成台北日期；頁面和來源是最近 DAYS 天的合計（每次重算、蓋掉舊的）
-// YouTube：上傳的都是短影音（type video）。訂閱人數設成隱藏時不寫 audience
+// YouTube：上傳的是短影音（type video）；說明有深度訪談標記的是長片（type interview）。訂閱人數設成隱藏時不寫 audience
 async function youtube(auth, today) {
   const yt = require('./youtube'), tok = await yt.accessToken(auth), since = sinceOf(today) * 1000;
   const { channel, items } = await yt.recentUploads(tok, 50);
@@ -296,8 +298,8 @@ async function youtube(auth, today) {
   try { w = await yt.watch(tok, recent.map(v => v.id), taipeiDate(since), today); }
   catch (e) { console.warn('YouTube 觀看秒數抓不到（權杖要有 yt-analytics.readonly，重跑 node tool/youtube.js setup）：' + e.message.slice(0, 160)); }
   const rows = recent.map(v => { const s = st[v.id] || {}, x = w[v.id];
-    return { kind: 'post', platform: 'youtube', item: v.id, date: taipeiDate(Date.parse(v.published)), published: v.published || '', title: titleOf(v.title), url: 'https://www.youtube.com/shorts/' + v.id,
-      type: 'video', value: s.views || 0, extra: Object.assign({ likes: s.likes || 0, comments: s.comments || 0, thumb: 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg' }, clipOf(v.description) ? { clip: clipOf(v.description) } : {}, slotOf(v.description) ? { slot: 'b' } : {}, x ? Object.assign(watchOf(x.avg_s, s.len), { pct: Math.round(x.pct) }) : (s.len ? { len_s: s.len } : {})) }; });
+    return { kind: 'post', platform: 'youtube', item: v.id, date: taipeiDate(Date.parse(v.published)), published: v.published || '', title: titleOf(v.title), url: 'https://www.youtube.com/' + (isInterview(v.description) ? 'watch?v=' : 'shorts/') + v.id,
+      type: isInterview(v.description) ? 'interview' : 'video', value: s.views || 0, extra: Object.assign({ likes: s.likes || 0, comments: s.comments || 0, thumb: 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg' }, clipOf(v.description) ? { clip: clipOf(v.description) } : {}, slotOf(v.description) ? { slot: 'b' } : {}, x ? Object.assign(watchOf(x.avg_s, s.len), { pct: Math.round(x.pct) }) : (s.len ? { len_s: s.len } : {})) }; });
   if (channel.subscribers !== null) rows.push({ kind: 'audience', platform: 'youtube', item: today, date: today, value: channel.subscribers });
   return rows;
 }

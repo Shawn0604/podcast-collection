@@ -1,0 +1,61 @@
+# 深度訪談（2026-12-12）：發一集長片。影片在使用者電腦做好後放到 GitHub Release（tag interview-epNN，附 episode.mp4、thumbnail.jpg、youtube.txt、facebook.txt），
+# 手動跑：Actions → interview → Run workflow。見 docs/interview.md。state/interview.json 的 paused 不是 null 時（停播規則）不會發。
+name: interview
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag（例如 interview-ep01）'
+        required: true
+      ep:
+        description: '集數代號（例如 ep01-buffett）'
+        required: true
+      yt:
+        description: 'YouTube：now 立即公開／skip 不發'
+        default: 'now'
+      fb:
+        description: 'Facebook：now／skip／排程時間（ISO，例如 2026-12-13T20:00:00+08:00）'
+        default: 'skip'
+
+permissions:
+  contents: write   # 下載 Release、把 state/interview.json 推回 main
+
+concurrency:
+  group: interview
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 下載影片
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "${{ inputs.tag }}" --dir /tmp/ep && ls -la /tmp/ep
+      - name: 發布
+        env:
+          EP: ${{ inputs.ep }}
+          YT: ${{ inputs.yt }}
+          FB: ${{ inputs.fb }}
+          THREADS_KEY: ${{ secrets.THREADS_KEY }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
+        run: node tool/interview.js publish /tmp/ep
+      - name: 記錄
+        if: always()
+        run: |
+          git diff --quiet state/interview.json && exit 0
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add state/interview.json
+          git commit -q -m "深度訪談 ${{ inputs.ep }}"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

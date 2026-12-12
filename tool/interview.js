@@ -1,0 +1,130 @@
+#!/usr/bin/env node
+// 深度訪談（2026-12-12）：每週一集的長片，拿別人的訪談精選、翻譯、單字解說（仿一句英文）。影片在使用者電腦做好，
+// 放到 GitHub Release（tag interview-epNN），.github/workflows/interview.yml 下載後跑這支。見 docs/interview.md。
+//   node tool/interview.js publish DIR   發布 DIR 裡的 episode.mp4、thumbnail.jpg、youtube.txt（第一行標題，其餘說明）、facebook.txt
+//        環境變數 YT=now|skip、FB=now|skip|ISO 時間（排程，10 分鐘到 30 天內）、EP=ep01-buffett
+//   node tool/interview.js check         版權監測：已發的每一集還在不在、有沒有被封鎖；有問題 → 暫停（state/interview.json paused）＋私訊
+// 停播規則（使用者 2026-12-12 確認）：第一次被版權申訴、下架或封鎖，就自動暫停，之後每一集都不發，直到使用者決定。
+// 說明和貼文最後一定帶「早上五分鐘｜深度訪談」：tool/reach.js 靠它把這類影片歸成 type interview，不算進短影音的成績、警報和學習。
+'use strict';
+const fs = require('fs'), path = require('path');
+const yt = require('./youtube'), fb = require('./facebook');
+const env = process.env;
+const STATE = path.join(__dirname, '..', 'state', 'interview.json');
+const MARK = '早上五分鐘｜深度訪談';
+
+const readState = () => { try { return JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { return { paused: null, episodes: [] }; } };
+const writeState = s => fs.writeFileSync(STATE, JSON.stringify(s, null, 1) + '\n');
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+async function dm(text) {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_OWNER_CHAT) { console.log('（沒有 Telegram 設定，不私訊）\n' + text); return; }
+  const r = await fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: env.TELEGRAM_OWNER_CHAT, text, parse_mode: 'HTML', disable_web_page_preview: true }) }).then(x => x.json());
+  if (!r.ok) console.warn('Telegram 私訊失敗：' + r.description);
+}
+
+function withMark(text, ep) { return text.trim() + '\n\n' + MARK + (ep ? '・' + ep : ''); }
+
+async function ytThumb(tok, id, file) {
+  const r = await fetch('https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=' + id, {
+    method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'image/jpeg' }, body: fs.readFileSync(file) });
+  if (!r.ok) throw new Error('YouTube 縮圖 ' + r.status + ' ' + (await r.text()).slice(0, 200));
+}
+
+// Facebook 粉專影片（長片，不是 Reels）：一次傳整支（上限 1GB）。when = null 立即發；否則是 Unix 秒，排程
+async function fbVideo(page, file, thumb, title, message, when) {
+  const form = new FormData();
+  form.append('access_token', page.token);
+  form.append('title', title);
+  form.append('description', message);
+  if (when) { form.append('published', 'false'); form.append('scheduled_publish_time', String(when)); }
+  form.append('source', new Blob([fs.readFileSync(file)], { type: 'video/mp4' }), 'episode.mp4');
+  if (thumb && fs.existsSync(thumb)) form.append('thumb', new Blob([fs.readFileSync(thumb)], { type: 'image/jpeg' }), 'thumb.jpg');
+  const r = await fetch('https://graph-video.facebook.com/v27.0/' + page.id + '/videos', { method: 'POST', body: form });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j || j.error) throw new Error('Facebook 影片 ' + r.status + ' ' + ((j && j.error && j.error.message) || ''));
+  return j.id;
+}
+
+async function publish(dir) {
+  const st = readState();
+  if (st.paused) throw new Error('深度訪談已暫停（' + st.paused + '），不發。要恢復請把 state/interview.json 的 paused 改成 null');
+  const ep = env.EP || path.basename(dir);
+  const [title, ...rest] = fs.readFileSync(path.join(dir, 'youtube.txt'), 'utf8').trim().split('\n');
+  const video = path.join(dir, 'episode.mp4'), thumb = path.join(dir, 'thumbnail.jpg');
+  const rec = st.episodes.find(e => e.ep === ep) || (st.episodes.push({ ep }), st.episodes[st.episodes.length - 1]);
+  const notes = [];
+  if ((env.YT || 'now') === 'now' && !rec.youtube) {
+    const auth = yt.loadAuth(env); if (!auth) throw new Error('沒有 YouTube 權杖');
+    const tok = await yt.accessToken(auth);
+    rec.youtube = await yt.upload(tok, fs.readFileSync(video), { title, description: withMark(rest.join('\n'), ep), lang: 'zh-TW', audioLang: 'en', categoryId: '27', synthetic: false,
+      tags: ['巴菲特', 'Warren Buffett', '學英文', '英文單字', '雙語字幕', '深度訪談'] });
+    rec.youtube_at = new Date().toISOString();
+    writeState(st);
+    console.log('YouTube：https://www.youtube.com/watch?v=' + rec.youtube);
+    try { await ytThumb(tok, rec.youtube, thumb); notes.push('縮圖已換'); }
+    catch (e) { console.warn(e.message); notes.push('⚠️ 自訂縮圖沒換成功（頻道可能還沒驗證手機），請到 YouTube Studio 手動換：' + e.message.slice(0, 80)); }
+  }
+  const fbMode = env.FB || 'skip';
+  if (fbMode !== 'skip' && !rec.facebook) {
+    const page = fb.loadPage(env); if (!page) throw new Error('沒有 Facebook 權杖');
+    const when = fbMode === 'now' ? null : Math.floor(Date.parse(fbMode) / 1000);
+    if (when !== null && !(when > Date.now() / 1000 + 600)) throw new Error('FB 排程時間要 10 分鐘以後：' + fbMode);
+    const msg = withMark(fs.readFileSync(path.join(dir, 'facebook.txt'), 'utf8'), ep);
+    rec.facebook = await fbVideo(page, video, thumb, title.split('｜').slice(0, 2).join('｜'), msg, when);
+    rec.facebook_at = when ? new Date(when * 1000).toISOString() : new Date().toISOString();
+    writeState(st);
+    console.log('Facebook 影片 ' + rec.facebook + (when ? '（排程 ' + fbMode + '）' : ''));
+  }
+  await dm('🎬 <b>深度訪談 ' + esc(ep) + '</b>\n'
+    + (rec.youtube ? 'YouTube：https://www.youtube.com/watch?v=' + rec.youtube + '\n' : '')
+    + (rec.facebook ? 'Facebook：' + (fbMode === 'now' || !fbMode.includes('T') ? '已發' : '排程 ' + esc(fbMode)) + '\n' : '')
+    + (notes.length ? notes.map(esc).join('\n') + '\n' : '')
+    + '別忘了在 YouTube Studio 加結束畫面（訂閱＋下一支影片，最後 20 秒）');
+}
+
+// 版權監測：YouTube 看 status（rejected／failed／deleted、被改成非公開）和 regionRestriction；Facebook 看影片還在不在、能不能看
+async function check() {
+  const st = readState(); const eps = st.episodes.filter(e => e.youtube || e.facebook);
+  if (!eps.length) { console.log('還沒有發過深度訪談'); return; }
+  const problems = [];
+  const auth = yt.loadAuth(env);
+  if (auth && eps.some(e => e.youtube)) {
+    const tok = await yt.accessToken(auth);
+    const ids = eps.filter(e => e.youtube).map(e => e.youtube);
+    const r = await fetch('https://www.googleapis.com/youtube/v3/videos?' + new URLSearchParams({ part: 'status,contentDetails', id: ids.join(',') }), { headers: { Authorization: 'Bearer ' + tok } });
+    const j = await r.json();
+    if (!r.ok) throw new Error('YouTube 查詢 ' + r.status + ' ' + JSON.stringify(j).slice(0, 200));
+    const got = Object.fromEntries((j.items || []).map(v => [v.id, v]));
+    for (const e of eps.filter(e => e.youtube)) {
+      const v = got[e.youtube];
+      if (!v) { problems.push(e.ep + ' YouTube 影片不見了（被下架或刪除）'); continue; }
+      const s = v.status || {}, rr = (v.contentDetails || {}).regionRestriction || {};
+      if (s.uploadStatus === 'rejected' || s.uploadStatus === 'failed' || s.uploadStatus === 'deleted') problems.push(e.ep + ' YouTube 狀態 ' + s.uploadStatus + (s.rejectionReason ? '（' + s.rejectionReason + '）' : ''));
+      else if (s.privacyStatus && s.privacyStatus !== 'public' && !s.publishAt) problems.push(e.ep + ' YouTube 被改成 ' + s.privacyStatus);
+      if (rr.blocked && rr.blocked.length) problems.push(e.ep + ' YouTube 在 ' + rr.blocked.length + ' 個地區被封鎖' + (rr.blocked.includes('TW') ? '（包含台灣）' : ''));
+    }
+  }
+  const page = fb.loadPage(env);
+  if (page) for (const e of eps.filter(e => e.facebook && Date.parse(e.facebook_at || 0) < Date.now())) {
+    const r = await fetch('https://graph.facebook.com/v27.0/' + e.facebook + '?fields=id,status&access_token=' + encodeURIComponent(page.token));
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error) problems.push(e.ep + ' Facebook 影片查不到（可能被移除）：' + ((j.error && j.error.message) || r.status));
+    else if (j.status && j.status.video_status && !/ready|published/.test(j.status.video_status)) problems.push(e.ep + ' Facebook 影片狀態 ' + j.status.video_status);
+  }
+  if (!problems.length) { console.log('深度訪談 ' + eps.length + ' 集都正常'); return; }
+  console.log(problems.join('\n'));
+  if (!st.paused) {
+    st.paused = new Date().toISOString().slice(0, 10) + ' ' + problems[0];
+    writeState(st);
+    await dm('⛔ <b>深度訪談已自動暫停</b>\n' + problems.map(esc).join('\n') + '\n\n照停播規則，之後的集數先不發，等你決定。也請看一下 YouTube Studio 和信箱有沒有版權通知。');
+  }
+}
+
+(async () => {
+  const [cmd, dir] = process.argv.slice(2);
+  if (cmd === 'publish') await publish(dir);
+  else if (cmd === 'check') await check();
+  else { console.log('用法：node tool/interview.js publish DIR | check'); process.exit(1); }
+})().catch(e => { console.error(e.message); process.exit(1); });
