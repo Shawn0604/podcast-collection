@@ -1,6 +1,6 @@
 {
- "fetched_at": "2026-12-11T10:54:57.236Z",
- "date": "2026-12-11",
+ "fetched_at": "2026-12-12T03:01:53.256Z",
+ "date": "2026-12-12",
  "seed_run": false,
  "active": {
   "markets": 21,
@@ -58,6 +58,16 @@
     "first_seen": "2026-12-09"
    }
   ],
+  "pod:allin": [
+   {
+    "id": "pod|pod:allin|Anthropic Captures Washington, Regulatory Panic, Open Source Targeted, Fed Hikes, Recession Risk",
+    "title": "Anthropic Captures Washington, Regulatory Panic, Open Source Targeted, Fed Hikes, Recession Risk",
+    "url": "https://allinchamathjason.libsyn.com/anthropic-captures-washington-regulatory-panic-open-source-targeted-fed-hikes-recession-risk",
+    "minutes": 84,
+    "published": "2026-12-12T01:49:00.000Z",
+    "first_seen": "2026-12-12"
+   }
+  ],
   "pod:oddlots": [
    {
     "id": "pod|pod:oddlots|How Expropriation Is Creating a New Age of State Capitalism",
@@ -96,20 +106,20 @@
   ],
   "pod:bigtech": [
    {
+    "id": "pod|pod:bigtech|AI Buildout in Trouble?, Sam Altman’s Future, Dario Unleashed",
+    "title": "AI Buildout in Trouble?, Sam Altman’s Future, Dario Unleashed",
+    "url": "https://www.bigtechnology.com/",
+    "minutes": 58,
+    "published": "2026-12-12T01:29:00.000Z",
+    "first_seen": "2026-12-12"
+   },
+   {
     "id": "pod|pod:bigtech|AWS CEO: Open-Source AI Debate, Competing With Nvidia, AI Boom's Sustainability",
     "title": "AWS CEO: Open-Source AI Debate, Competing With Nvidia, AI Boom's Sustainability",
     "url": "https://www.bigtechnology.com/",
     "minutes": 51,
     "published": "2026-12-09T15:46:00.000Z",
     "first_seen": "2026-12-10"
-   },
-   {
-    "id": "pod|pod:bigtech|Can Muse Replace The iPhone?, Google’s Back (Again), Tesla & SpaceX Fall Out",
-    "title": "Can Muse Replace The iPhone?, Google’s Back (Again), Tesla & SpaceX Fall Out",
-    "url": "https://www.bigtechnology.com/",
-    "minutes": 52,
-    "published": "2026-12-07T20:21:00.000Z",
-    "first_seen": "2026-12-08"
    }
   ],
   "pod:20vc": [
@@ -120,14 +130,6 @@
     "minutes": 82,
     "published": "2026-12-10T07:07:00.000Z",
     "first_seen": "2026-12-10"
-   },
-   {
-    "id": "pod|pod:20vc|20VC: Why OpenAI May Not Survive | Why No Good Engineer Wants to Work at Meta | The Elon Musk No One Gets to See | Bull Case & Bear Case for Data Centres in Space | Tesla Underpriced or Waymo Over-Priced with Steve Jurvetson",
-    "title": "20VC: Why OpenAI May Not Survive | Why No Good Engineer Wants to Work at Meta | The Elon Musk No One Gets to See | Bull Case & Bear Case for Data Centres in Space | Tesla Underpriced or Waymo Over-Priced with Steve Jurvetson",
-    "url": "https://thetwentyminutevc.libsyn.com/20vc-why-openai-may-not-survive-why-no-good-engineer-wants-to-work-at-spacex-the-elon-musk-no-one-gets-to-see-bull-case-bear-case-for-data-centres-in-space-tesla-underpriced-or-waymo-over-priced-with-steve-jurvetson",
-    "minutes": 86,
-    "published": "2026-12-07T16:17:00.000Z",
-    "first_seen": "2026-12-08"
    }
   ],
   "pod:monetary": [
@@ -141,6 +143,14 @@
    }
   ],
   "pod:a16z": [
+   {
+    "id": "pod|pod:a16z|The Missing Layer Between AI Models and Real Work | Benedict Evans & Steven Sinofsky",
+    "title": "The Missing Layer Between AI Models and Real Work | Benedict Evans & Steven Sinofsky",
+    "url": "https://a16z.simplecast.com/episodes/the-missing-layer-between-ai-models-and-real-work-benedict-evans-steven-sinofsky-2DRjhvSQ",
+    "minutes": 56,
+    "published": "2026-12-11T11:00:00.000Z",
+    "first_seen": "2026-12-12"
+   },
    {
     "id": "pod|pod:a16z|The Zero-Person Biotech | Tacit Labs’ Nicole Fitzgerald",
     "title": "The Zero-Person Biotech | Tacit Labs’ Nicole Fitzgerald",
@@ -164,17 +174,25 @@
     "minutes": 24,
     "published": "2026-12-08T11:00:00.000Z",
     "first_seen": "2026-12-09"
-   },
-   {
-    "id": "pod|pod:a16z|Databricks CEO Ali Ghodsi: “AI Kind of Manages Me”",
-    "title": "Databricks CEO Ali Ghodsi: “AI Kind of Manages Me”",
-    "url": "https://a16z.simplecast.com/episodes/databricks-ceo-ali-ghodsi-ai-kind-of-manages-me-o5W5mP0W",
-    "minutes": 23,
-    "published": "2026-12-07T11:15:54.000Z",
-    "first_seen": "2026-12-08"
    }
   ],
   "pod:tbpn": [
+   {
+    "id": "pod|pod:tbpn|Astra 6.3 Launch, Instinct vs Meta, Jared Sleeper's 2027 Outlook | Soren Monroe-Anderson & Jeff Miller, Jed Rosenzweig, Jared Sleeper, David Tearse, Michael Martocci",
+    "title": "Astra 6.3 Launch, Instinct vs Meta, Jared Sleeper's 2027 Outlook | Soren Monroe-Anderson & Jeff Miller, Jed Rosenzweig, Jared Sleeper, David Tearse, Michael Martocci",
+    "url": "https://share.transistor.fm/s/f3a21916",
+    "minutes": 129,
+    "published": "2026-12-11T22:18:19.000Z",
+    "first_seen": "2026-12-12"
+   },
+   {
+    "id": "pod|pod:tbpn|OpenAI Launches GPT-6.3 Astra, Instinct Expands Beyond iMessage | Diet TBPN",
+    "title": "OpenAI Launches GPT-6.3 Astra, Instinct Expands Beyond iMessage | Diet TBPN",
+    "url": "https://share.transistor.fm/s/4b896305",
+    "minutes": 29,
+    "published": "2026-12-11T21:57:15.000Z",
+    "first_seen": "2026-12-12"
+   },
    {
     "id": "pod|pod:tbpn|Dow Plunges Nearly 1,600 Points, Elon’s Path to a $1T Payday, Skydance’s Deal Spree | Diet TBPN",
     "title": "Dow Plunges Nearly 1,600 Points, Elon’s Path to a $1T Payday, Skydance’s Deal Spree | Diet TBPN",
@@ -222,22 +240,6 @@
     "minutes": 124,
     "published": "2026-12-08T21:49:28.000Z",
     "first_seen": "2026-12-09"
-   },
-   {
-    "id": "pod|pod:tbpn|SpaceX–Tesla Merger Talks End, Blue Origin Raises $10B+ at $140B, Meta’s New App: IRL | Diet TBPN",
-    "title": "SpaceX–Tesla Merger Talks End, Blue Origin Raises $10B+ at $140B, Meta’s New App: IRL | Diet TBPN",
-    "url": "https://share.transistor.fm/s/383e4afc",
-    "minutes": 31,
-    "published": "2026-12-08T01:58:31.000Z",
-    "first_seen": "2026-12-08"
-   },
-   {
-    "id": "pod|pod:tbpn|SpaceXSITesla on Hold, Blue Origin Raise, Letterboxd to NYT | Molly Cantillon, Sir Peter Beck, Ari Morcos, David Tuttle, Alex Mashrabov",
-    "title": "SpaceXSITesla on Hold, Blue Origin Raise, Letterboxd to NYT | Molly Cantillon, Sir Peter Beck, Ari Morcos, David Tuttle, Alex Mashrabov",
-    "url": "https://share.transistor.fm/s/5519bdc9",
-    "minutes": 133,
-    "published": "2026-12-07T21:35:34.000Z",
-    "first_seen": "2026-12-08"
    }
   ]
  },
@@ -247,8 +249,8 @@
     "id": "yt|p5bC9gIP3hQ",
     "title": "全球怎么同时陷入国债危机了？",
     "url": "https://www.youtube.com/watch?v=p5bC9gIP3hQ",
-    "views": "259萬",
-    "ago": "6 天前",
+    "views": "263萬",
+    "ago": "7 天前",
     "first_seen": "2026-12-05"
    }
   ],
@@ -258,25 +260,33 @@
     "title": "【會員專屬 – 專題影片】美國權力局",
     "url": "https://www.youtube.com/watch?v=881WnRXdMzc",
     "views": "",
-    "ago": "4 天前",
+    "ago": "5 天前",
     "first_seen": "2026-12-07"
    }
   ],
   "yt:shasha77": [
    {
+    "id": "yt|5ZcqDHLCAVs",
+    "title": "黃仁勳改口承認晶片被走私！婚外情、川普力挺也遭議員輪番追問，兩場美國國會聽證會有哪些重點？｜志祺七七",
+    "url": "https://www.youtube.com/watch?v=5ZcqDHLCAVs",
+    "views": "7.7萬",
+    "ago": "16 小時前",
+    "first_seen": "2026-12-12"
+   },
+   {
     "id": "yt|EigYz2UpgFs",
     "title": "單板比雙板危險？越會滑越容易出大事？滑雪前國手最驚險的一次經歷是什麼？ft. 滑雪教練 Perry 文彥博《強者我朋友》EP 283｜志祺七七",
     "url": "https://www.youtube.com/watch?v=EigYz2UpgFs",
-    "views": "8.6萬",
-    "ago": "23 小時前",
+    "views": "11萬",
+    "ago": "1 天前",
     "first_seen": "2026-12-11"
    },
    {
     "id": "yt|FvPlrnh-BkE",
     "title": "爭議事件狂上榜！黃仁勳只排第 9！Google 年度搜尋排行榜大公開！《今天不讀稿》EP 071｜志祺七七",
     "url": "https://www.youtube.com/watch?v=FvPlrnh-BkE",
-    "views": "12萬",
-    "ago": "1 天前",
+    "views": "13萬",
+    "ago": "2 天前",
     "first_seen": "2026-12-10"
    },
    {
@@ -284,40 +294,32 @@
     "title": "【會員提案】數十萬人跟媽祖進香，但不一定信媽祖？為何越來越多年輕人開始走進宮廟？ft. 民族學者 鍾秀雋《強者我朋友》EP 282｜志祺七七",
     "url": "https://www.youtube.com/watch?v=-P8ojBRYXdM",
     "views": "13萬",
-    "ago": "2 天前",
+    "ago": "3 天前",
     "first_seen": "2026-12-09"
    },
    {
     "id": "yt|xh4ovD_MyMw",
     "title": "欠錢的才是老大？欠中國近800億美元，非洲是怎麼一步步反逼中國讓步的？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=xh4ovD_MyMw",
-    "views": "31萬",
-    "ago": "3 天前",
+    "views": "32萬",
+    "ago": "4 天前",
     "first_seen": "2026-12-08"
    },
    {
     "id": "yt|zCTqJS6X15g",
     "title": "台灣人蛋白質普遍超標？蛋白質過量會傷腎？營養師破除網路飲食迷思！ft. 營養師 翁德志《強者我朋友》EP 281｜志祺七七",
     "url": "https://www.youtube.com/watch?v=zCTqJS6X15g",
-    "views": "48萬",
-    "ago": "5 天前",
+    "views": "49萬",
+    "ago": "6 天前",
     "first_seen": "2026-12-06"
    },
    {
     "id": "yt|KHyYqyk97jI",
     "title": "關鐵籠、吃廚餘、睡地板 ⋯ 新北護理之家虐老案，到底發生什麼事？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=KHyYqyk97jI",
-    "views": "14萬",
-    "ago": "6 天前",
-    "first_seen": "2026-12-05"
-   },
-   {
-    "id": "yt|Qn7cap-yiXI",
-    "title": "會 50 種語言的怪物來了！怎麼超高速學語言？「背單字」其實效率很差？多語怪物心法大公開！ft. 多語達人 Terry《強者我朋友》EP 280｜志祺七七",
-    "url": "https://www.youtube.com/watch?v=Qn7cap-yiXI",
-    "views": "58萬",
+    "views": "15萬",
     "ago": "7 天前",
-    "first_seen": "2026-12-04"
+    "first_seen": "2026-12-05"
    }
   ],
   "yt:chuchushoe": [
@@ -325,8 +327,8 @@
     "id": "yt|Y9JuGnjc8xg",
     "title": "新世界線兩個結局全跑完！我和李泰最後能走到一起嗎？｜女王的遊戲：盛世天下 女帝篇 EP2｜啾啾鞋",
     "url": "https://www.youtube.com/watch?v=Y9JuGnjc8xg",
-    "views": "5.9萬",
-    "ago": "22 小時前",
+    "views": "7.8萬",
+    "ago": "1 天前",
     "first_seen": "2026-12-11"
    }
   ],
@@ -335,15 +337,15 @@
     "id": "yt|aL0Cvs0EGSw",
     "title": "花600億開發，AI一個月就破解！盜版GTA6事件會如何衝擊遊戲產業？【Joeman】",
     "url": "https://www.youtube.com/watch?v=aL0Cvs0EGSw",
-    "views": "61萬",
-    "ago": "1 天前",
+    "views": "65萬",
+    "ago": "2 天前",
     "first_seen": "2026-12-10"
    },
    {
     "id": "yt|bYLVbSc7HwA",
     "title": "住在慶城街有多爽？為何台北老錢都選這！開箱我看過最誇張的樣品屋！慶城匯《Joe是要看房》 ep.64【Joeman】",
     "url": "https://www.youtube.com/watch?v=bYLVbSc7HwA",
-    "views": "53萬",
+    "views": "57萬",
     "ago": "2 天前",
     "first_seen": "2026-12-10"
    },
@@ -359,7 +361,7 @@
     "id": "yt|nZbBRUiLWCk",
     "title": "超荒謬！隨機邀那些亂私訊我的觀眾來吃飯！【Joeman】",
     "url": "https://www.youtube.com/watch?v=nZbBRUiLWCk",
-    "views": "166萬",
+    "views": "171萬",
     "ago": "4 天前",
     "first_seen": "2026-12-08"
    },
@@ -367,25 +369,9 @@
     "id": "yt|tM1hqwCAa-0",
     "title": "台灣第一台無人駕駛計程車！未來的我們都不需要開車了！特斯拉Cybercab開箱【Joeman】",
     "url": "https://www.youtube.com/watch?v=tM1hqwCAa-0",
-    "views": "142萬",
-    "ago": "6 天前",
+    "views": "145萬",
+    "ago": "7 天前",
     "first_seen": "2026-12-05"
-   },
-   {
-    "id": "yt|OHlA8MmDw5U",
-    "title": "獨旅時買的各種戰利品！【Joeman會員專屬】",
-    "url": "https://www.youtube.com/watch?v=OHlA8MmDw5U",
-    "views": "",
-    "ago": "7 天前",
-    "first_seen": "2026-12-04"
-   },
-   {
-    "id": "yt|cex8KM602aI",
-    "title": "日本最後秘境！搭船才能到的神秘溫泉旅館！從立山黑部到合掌村的自駕獨旅【Joeman】",
-    "url": "https://www.youtube.com/watch?v=cex8KM602aI",
-    "views": "85萬",
-    "ago": "7 天前",
-    "first_seen": "2026-12-04"
    }
   ],
   "yt:raydu": [
@@ -394,24 +380,16 @@
     "title": "沒放進正片的新加坡! 童年回憶+江振誠訪問+大表姐真心話【阿滴會員專屬】",
     "url": "https://www.youtube.com/watch?v=AuCYSWQu7tQ",
     "views": "",
-    "ago": "3 天前",
+    "ago": "4 天前",
     "first_seen": "2026-12-08"
    },
    {
     "id": "yt|x2D_iCEND9s",
     "title": "在新加坡退休要準備多少錢? 其實這裡的物價比你想像的親民!🇸🇬",
     "url": "https://www.youtube.com/watch?v=x2D_iCEND9s",
-    "views": "110萬",
-    "ago": "3 天前",
+    "views": "115萬",
+    "ago": "4 天前",
     "first_seen": "2026-12-08"
-   },
-   {
-    "id": "yt|DHmwI-l0jIA",
-    "title": "新加坡便利商店一日三餐挑戰! 現在後悔還來得及嗎? 🫣 feat. 建文",
-    "url": "https://www.youtube.com/watch?v=DHmwI-l0jIA",
-    "views": "110萬",
-    "ago": "7 天前",
-    "first_seen": "2026-12-04"
    }
   ],
   "yt:hook": [
@@ -419,7 +397,7 @@
     "id": "yt|WeY6bQwulTE",
     "title": "不知道該怎麼跟客戶交代的超烙賽仙台之旅=..=（各種天災人禍但莫名其妙看過的人都說讚）｜HOOK ft. 樂天旅遊",
     "url": "https://www.youtube.com/watch?v=WeY6bQwulTE",
-    "views": "133萬",
+    "views": "136萬",
     "ago": "5 天前",
     "first_seen": "2026-12-07"
    }
@@ -503,6 +481,8 @@
     "home": true,
     "opp": "sa",
     "opp_name": "San Antonio Spurs",
+    "us": "71",
+    "them": "59",
     "win": false
    }
   },
@@ -703,6 +683,8 @@
     "home": false,
     "opp": "bos",
     "opp_name": "Boston Celtics",
+    "us": "59",
+    "them": "71",
     "win": false
    }
   },
