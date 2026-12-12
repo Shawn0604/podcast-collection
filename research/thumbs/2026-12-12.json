@@ -1,0 +1,24 @@
+{
+  "_說明": "補換縮圖（tool/fb_thumb.js，.github/workflows/thumb.yml）：這天的稿子在 thumb 欄位上線前寫好，縮圖標題寫在這裡，不改已經推上去的 short.json",
+  "a": {
+    "thumb": ["營收多 63.5%", "股價為什麼跌？", "一張一天少 10 萬元"],
+    "thumb_dir": "down",
+    "scenes": {
+      "0": { "thumb": ["台積電一張", "一天少 10 萬元"], "thumb_dir": "down" },
+      "1": { "thumb": ["晶片股一晚跌", "AI 撐不撐得住？"], "thumb_dir": "down" },
+      "2": { "thumb": ["台積電營收", "多了 63.5%"], "thumb_dir": "up" },
+      "3": { "thumb": ["博通 AI 晶片", "一季賣 223 億美元"], "thumb_dir": "up" }
+    }
+  },
+  "b": {
+    "head_dir": "up",
+    "thumb": ["物價貴 3.7%", "川普說是通縮？", "汽油一個月跌 8.6%"],
+    "thumb_dir": "down",
+    "scenes": {
+      "0": { "thumb": ["美國物價", "比去年貴 3.7%"], "thumb_dir": "up" },
+      "2": { "thumb": ["單月物價跌 0.1%", "汽油跌 8.6%"], "thumb_dir": "down" },
+      "3": { "thumb": ["美國人買菜", "比去年貴 3.1%"], "thumb_dir": "up" },
+      "4": { "thumb": ["美國央行升息", "明年再升兩次？"] }
+    }
+  }
+}

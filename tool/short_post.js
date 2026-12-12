@@ -222,22 +222,29 @@ async function facebookReel(page, url, title, description) {
 
 // FB 縮圖（使用者 2026-12-12 核可，學價值股雷達）：影片網址旁邊的 日期[-b][-cN]-cover.jpg（tool/explainer/cover.js 出片時做的）
 // 上傳成這支影片的縮圖。沒有縮圖檔、或 Facebook 不收，都只寫一行提醒，不算發文失敗（影片照樣用 Facebook 自動選的畫面）
-async function facebookThumb(videoId, url, page) {
-  const img = url.replace(/\.mp4$/, '-cover.jpg');
-  const r = await fetch(img);
-  if (!r.ok) { console.log('Facebook 縮圖：沒有縮圖檔（' + img + ' ' + r.status + '），用自動縮圖'); return false; }
-  const buf = Buffer.from(await r.arrayBuffer());
+// 上傳一張 JPEG 當影片縮圖；成功回 true，失敗回錯誤訊息（剛發布的影片可能還在處理，最多試 3 次）。tool/fb_thumb.js 也用
+async function uploadThumb(videoId, buf, page) {
   let last = '';
   for (let i = 0; i < 3; i++) {
-    if (i) await sleep(20000);  // 剛發布的影片可能還在處理，等一下再試
+    if (i) await sleep(20000);
     const f = new FormData();
     f.append('access_token', page.token); f.append('is_preferred', 'true');
     f.append('source', new Blob([buf], { type: 'image/jpeg' }), 'cover.jpg');
     const res = await fetch(GRAPH + '/' + videoId + '/thumbnails', { method: 'POST', body: f });
     const j = await res.json().catch(() => ({}));
-    if (res.ok && !j.error) { console.log('Facebook 縮圖：已換成封面（' + img.split('/').pop() + '）'); return true; }
+    if (res.ok && !j.error) return true;
     last = res.status + ' ' + ((j.error && j.error.message) || '');
   }
+  return last;
+}
+
+async function facebookThumb(videoId, url, page) {
+  const img = url.replace(/\.mp4$/, '-cover.jpg');
+  const r = await fetch(img);
+  if (!r.ok) { console.log('Facebook 縮圖：沒有縮圖檔（' + img + ' ' + r.status + '），用自動縮圖'); return false; }
+  const ok = await uploadThumb(videoId, Buffer.from(await r.arrayBuffer()), page);
+  if (ok === true) { console.log('Facebook 縮圖：已換成封面（' + img.split('/').pop() + '）'); return true; }
+  const last = ok;
   console.log('注意：Facebook 縮圖沒換成（影片已發，用自動縮圖）：' + last.slice(0, 200));
   return false;
 }
@@ -498,6 +505,6 @@ async function postClip(short, n, env) {
   if (failed.length) throw new Error('短版 ' + n + ' 有 ' + failed.length + ' 個平台沒發出去：\n' + failed.join('\n'));
 }
 
-module.exports = { facebookThumb, FOLLOW, headOf, isB, sufOf, vPath, captionOf, commentOf, videoOf, clipHead, clipCaption, PLATFORMS };
+module.exports = { facebookThumb, uploadThumb, FOLLOW, headOf, isB, sufOf, vPath, captionOf, commentOf, videoOf, clipHead, clipCaption, PLATFORMS };
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });

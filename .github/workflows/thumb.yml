@@ -1,0 +1,38 @@
+# 補換 Facebook 縮圖（2026-12-12，使用者：「不能現在先發嗎」）：已經發出去的影片換成問題型封面（tool/fb_thumb.js）。只有手動跑。
+# 稿子沒有 thumb 的那天，縮圖標題寫在 research/thumbs/日期.json。重跑沒關係。
+name: thumb
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '日期（例如 2026-12-12），空白＝台北今天'
+        required: false
+        default: ''
+
+jobs:
+  thumb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Replace thumbnails
+        env:
+          THREADS_KEY: ${{ secrets.THREADS_KEY }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: |
+          sudo apt-get install -y -qq fonts-noto-cjk >/dev/null || true
+          (cd tool/explainer && npm install --no-audit --no-fund --silent)
+          d="${{ inputs.date }}"; [ -n "$d" ] || d=$(TZ=Asia/Taipei date +%F)
+          node tool/fb_thumb.js "$d" _thumbs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: thumbs
+          path: _thumbs/*.jpg
+          retention-days: 7
