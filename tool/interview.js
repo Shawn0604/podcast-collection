@@ -84,7 +84,7 @@ async function publish(dir) {
     rec.youtube_at = publishAt || new Date().toISOString();
     writeState(st);
     console.log('YouTube：https://www.youtube.com/watch?v=' + rec.youtube);
-    try { await ytThumb(tok, rec.youtube, thumb); notes.push('縮圖已換'); }
+    if (fs.existsSync(thumb)) try { await ytThumb(tok, rec.youtube, thumb); notes.push('縮圖已換'); }
     catch (e) { console.warn(e.message); notes.push('⚠️ 自訂縮圖沒換成功（頻道可能還沒驗證手機），請到 YouTube Studio 手動換：' + e.message.slice(0, 80)); }
   }
   // 網站 /videos/ 的資料（tool/video_pages.js）：Release 有 site.json 就加進 content/interviews.json（同一集就更新）
