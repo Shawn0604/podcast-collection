@@ -1,12 +1,12 @@
 {
- "built_at": "2026-12-11T07:45:37.060Z",
+ "built_at": "2026-12-12T07:48:35.697Z",
  "note": "24 小時／3 天觀看是在前後兩次快照之間內插；null＝還沒有足夠的快照",
  "coverage": {
-  "posts": 389,
+  "posts": 401,
   "with_24h": 289,
-  "with_72h": 266,
-  "videos": 262,
-  "videos_with_short": 133,
+  "with_72h": 304,
+  "videos": 267,
+  "videos_with_short": 135,
   "videos_labeled": 94,
   "baseline_from": "2026-12-02",
   "shorts_with_24h": 16,
@@ -22,7 +22,7 @@
  "followers": {
   "telegram-zh": {
    "latest": 2,
-   "date": "2026-12-11",
+   "date": "2026-12-12",
    "d1": 0,
    "d7": 0,
    "d28": null,
@@ -61,13 +61,17 @@
     ],
     [
      "2026-12-11",
+     2
+    ],
+    [
+     "2026-12-12",
      2
     ]
    ]
   },
   "telegram-en": {
    "latest": 2,
-   "date": "2026-12-11",
+   "date": "2026-12-12",
    "d1": 0,
    "d7": 0,
    "d28": null,
@@ -107,14 +111,18 @@
     [
      "2026-12-11",
      2
+    ],
+    [
+     "2026-12-12",
+     2
     ]
    ]
   },
   "threads": {
    "latest": 4,
-   "date": "2026-12-11",
+   "date": "2026-12-12",
    "d1": 0,
-   "d7": 2,
+   "d7": 1,
    "d28": null,
    "series": [
     [
@@ -152,14 +160,18 @@
     [
      "2026-12-11",
      4
+    ],
+    [
+     "2026-12-12",
+     4
     ]
    ]
   },
   "facebook": {
-   "latest": 193,
-   "date": "2026-12-11",
-   "d1": 2,
-   "d7": 157,
+   "latest": 194,
+   "date": "2026-12-12",
+   "d1": 1,
+   "d7": 42,
    "d28": null,
    "series": [
     [
@@ -197,14 +209,18 @@
     [
      "2026-12-11",
      193
+    ],
+    [
+     "2026-12-12",
+     194
     ]
    ]
   },
   "instagram": {
    "latest": 7,
-   "date": "2026-12-11",
+   "date": "2026-12-12",
    "d1": 0,
-   "d7": 4,
+   "d7": 3,
    "d28": null,
    "series": [
     [
@@ -242,13 +258,17 @@
     [
      "2026-12-11",
      7
+    ],
+    [
+     "2026-12-12",
+     7
     ]
    ]
   },
   "line": {
    "latest": 6,
-   "date": "2026-12-10",
-   "d1": 2,
+   "date": "2026-12-11",
+   "d1": 0,
    "d7": 3,
    "d28": null,
    "series": [
@@ -307,14 +327,18 @@
     [
      "2026-12-10",
      6
+    ],
+    [
+     "2026-12-11",
+     6
     ]
    ]
   },
   "youtube": {
-   "latest": 7,
-   "date": "2026-12-11",
-   "d1": 0,
-   "d7": null,
+   "latest": 9,
+   "date": "2026-12-12",
+   "d1": 2,
+   "d7": 5,
    "d28": null,
    "series": [
     [
@@ -344,56 +368,60 @@
     [
      "2026-12-11",
      7
+    ],
+    [
+     "2026-12-12",
+     9
     ]
    ]
   }
  },
  "follow_rate": {
   "7d|zh|all": {
-   "n": 42,
-   "reach": 20066,
-   "follows": 35,
+   "n": 35,
+   "reach": 18031,
+   "follows": 31,
    "per1k": 1.7
   },
   "7d|zh|main": {
-   "n": 10,
-   "reach": 3195,
-   "follows": 7,
-   "per1k": 2.2
+   "n": 8,
+   "reach": 3215,
+   "follows": 6,
+   "per1k": 1.9
   },
   "7d|zh|clip": {
-   "n": 32,
-   "reach": 16871,
-   "follows": 28,
+   "n": 27,
+   "reach": 14816,
+   "follows": 25,
    "per1k": 1.7
   },
   "14d|zh|all": {
-   "n": 61,
-   "reach": 85036,
-   "follows": 155,
+   "n": 62,
+   "reach": 85114,
+   "follows": 156,
    "per1k": 1.8
   },
   "14d|zh|main": {
    "n": 18,
-   "reach": 12029,
-   "follows": 24,
-   "per1k": 2
+   "reach": 12086,
+   "follows": 25,
+   "per1k": 2.1
   },
   "14d|zh|clip": {
-   "n": 43,
-   "reach": 73007,
+   "n": 44,
+   "reach": 73028,
    "follows": 131,
    "per1k": 1.8
   },
   "14d|en|all": {
-   "n": 4,
-   "reach": 627,
+   "n": 3,
+   "reach": 412,
    "follows": 0,
    "per1k": 0
   },
   "14d|en|main": {
-   "n": 4,
-   "reach": 627,
+   "n": 3,
+   "reach": 412,
    "follows": 0,
    "per1k": 0
   }
@@ -483,8 +511,8 @@
     "all": {
      "n": 57,
      "median_24h": 15,
-     "n_pct": 51,
-     "median_pct": 87,
+     "n_pct": 55,
+     "median_pct": 85,
      "n_per1k": 0,
      "median_per1k": null
     }
@@ -498,16 +526,16 @@
     "clip": {
      "n": 43,
      "median_24h": 15,
-     "n_pct": 39,
-     "median_pct": 101,
+     "n_pct": 42,
+     "median_pct": 97,
      "n_per1k": 0,
      "median_per1k": null
     },
     "main": {
      "n": 14,
      "median_24h": 8,
-     "n_pct": 12,
-     "median_pct": 54,
+     "n_pct": 13,
+     "median_pct": 53,
      "n_per1k": 0,
      "median_per1k": null
     }
@@ -885,8 +913,8 @@
     "false": {
      "n": 14,
      "median_24h": 8,
-     "n_pct": 12,
-     "median_pct": 54,
+     "n_pct": 13,
+     "median_pct": 53,
      "n_per1k": 0,
      "median_per1k": null
     }
@@ -900,8 +928,8 @@
     "true": {
      "n": 14,
      "median_24h": 8,
-     "n_pct": 12,
-     "median_pct": 54,
+     "n_pct": 13,
+     "median_pct": 53,
      "n_per1k": 0,
      "median_per1k": null
     }
@@ -915,8 +943,8 @@
     "false": {
      "n": 12,
      "median_24h": 8,
-     "n_pct": 10,
-     "median_pct": 57,
+     "n_pct": 11,
+     "median_pct": 55,
      "n_per1k": 0,
      "median_per1k": null
     },
@@ -938,8 +966,8 @@
     "cover": {
      "n": 9,
      "median_24h": 6,
-     "n_pct": 8,
-     "median_pct": 57,
+     "n_pct": 9,
+     "median_pct": 55,
      "n_per1k": 0,
      "median_per1k": null
     },
@@ -2610,6 +2638,322 @@
  "rows": [
   {
    "platform": "facebook",
+   "date": "2026-12-12",
+   "lang": "zh",
+   "type": "video",
+   "title": "美國晶片股指數前一晚跌 4.69%，台積電在美國的股票跌近 5%",
+   "url": "https://www.facebook.com/reel/1837704774041360/",
+   "weekday": 6,
+   "hour": 15,
+   "age_h": 0.6,
+   "views_now": 12,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 8.3,
+    "len_s": 13,
+    "pct": 64,
+    "h": 0.6,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     67,
+     33
+    ]
+   },
+   "fb": {
+    "reach": 0,
+    "follows": 0,
+    "per1k": null
+   },
+   "clip": 2
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-12",
+   "lang": "zh",
+   "type": "interview",
+   "title": "身價上百億的巴菲特說，他繳的稅率是這輩子最低，比辦公室裡的秘書還低，所以有錢人應該多繳一點",
+   "url": "https://www.facebook.com/reel/993234643645324/",
+   "weekday": 6,
+   "hour": 12,
+   "age_h": 3.3,
+   "views_now": 285,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "fb": {
+    "reach": 239,
+    "follows": null,
+    "per1k": null
+   }
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-12",
+   "lang": "zh",
+   "type": "interview",
+   "title": "2008 年金融海嘯最恐慌的時候，大家都說現金為王。巴菲特說：錢放著不動就不是王，別人恐懼的時候，正是該出手的時候",
+   "url": "https://www.facebook.com/reel/1158600773668743/",
+   "weekday": 6,
+   "hour": 12,
+   "age_h": 3.3,
+   "views_now": 5,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "fb": {
+    "reach": 3,
+    "follows": null,
+    "per1k": null
+   }
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-12",
+   "lang": "zh",
+   "type": "interview",
+   "title": "2008 年 10 月，金融海嘯最恐慌的時候，巴菲特說：「別人恐懼的時候，你要貪婪。」",
+   "url": "https://www.facebook.com/reel/2333807328015387/",
+   "weekday": 6,
+   "hour": 10,
+   "age_h": 5.8,
+   "views_now": 208,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "fb": {
+    "reach": 182,
+    "follows": null,
+    "per1k": null
+   }
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-12",
+   "lang": "zh",
+   "type": "video",
+   "title": "台積電一張一天少 10 萬元，11 月營收卻比去年多 63.5%",
+   "url": "https://www.facebook.com/reel/1948896956278334/",
+   "weekday": 6,
+   "hour": 8,
+   "age_h": 7.5,
+   "views_now": 268,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 10.5,
+    "len_s": 73.5,
+    "pct": 14,
+    "h": 7.5,
+    "ret": [
+     100,
+     100,
+     88,
+     72,
+     52,
+     47,
+     42,
+     39,
+     28,
+     25,
+     24,
+     22,
+     20,
+     19,
+     18,
+     17,
+     17,
+     16,
+     16,
+     16,
+     16,
+     15,
+     15,
+     15,
+     15,
+     15,
+     15,
+     15,
+     15,
+     15,
+     15,
+     13,
+     12,
+     12,
+     11,
+     11,
+     10,
+     7,
+     6,
+     5,
+     3
+    ]
+   },
+   "fb": {
+    "reach": 234,
+    "follows": 1,
+    "per1k": 4.3
+   },
+   "short": "2026-12-12",
+   "features": {
+    "title_len": 32,
+    "question": false,
+    "digits": true,
+    "quote": false,
+    "scenes": 6,
+    "narration": 292,
+    "style": "v6",
+    "hook": "台積電一張，一天少了 10 萬元",
+    "opening": "direct"
+   },
+   "labels": null
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-12",
+   "lang": "zh",
+   "type": "post",
+   "title": "美國物價仍高，Fed 預估明年再升息",
+   "url": "https://www.facebook.com/122112896613542603/posts/122118059199542603",
+   "weekday": 6,
+   "hour": 8,
+   "age_h": 7.7,
+   "views_now": 2,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "fb": {
+    "reach": 2,
+    "follows": null,
+    "per1k": null
+   }
+  },
+  {
+   "platform": "youtube",
+   "date": "2026-12-12",
+   "lang": "zh",
+   "type": "video",
+   "title": "美國晶片股指數前一晚跌 4.69%，台積電在美國的股票跌近 5%",
+   "url": "https://www.youtube.com/shorts/7K0jJ55HzkM",
+   "weekday": 6,
+   "hour": 15,
+   "age_h": 0.5,
+   "views_now": 12,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "fb": null,
+   "clip": 2
+  },
+  {
+   "platform": "youtube",
+   "date": "2026-12-12",
+   "lang": "zh",
+   "type": "interview",
+   "title": "巴菲特：我繳的稅率比我的秘書還低｜2008 Charlie Rose 專訪 #Shorts",
+   "url": "https://www.youtube.com/watch?v=p8B0Qp3XZJE",
+   "weekday": 6,
+   "hour": 12,
+   "age_h": 3.3,
+   "views_now": 314,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "fb": null
+  },
+  {
+   "platform": "youtube",
+   "date": "2026-12-12",
+   "lang": "zh",
+   "type": "interview",
+   "title": "現金為王？巴菲特說不一定｜2008 金融海嘯專訪 #Shorts",
+   "url": "https://www.youtube.com/watch?v=6Ka016IZBSc",
+   "weekday": 6,
+   "hour": 12,
+   "age_h": 3.3,
+   "views_now": 115,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "fb": null
+  },
+  {
+   "platform": "youtube",
+   "date": "2026-12-12",
+   "lang": "zh",
+   "type": "interview",
+   "title": "巴菲特辭世｜金融海嘯最恐慌的那一天，他說「別人恐懼時，就該貪婪」｜2008 Charlie Rose 專訪｜真實訪談、單字解釋、雙語字幕",
+   "url": "https://www.youtube.com/watch?v=DHEnvPzJjQ4",
+   "weekday": 6,
+   "hour": 10,
+   "age_h": 5.4,
+   "views_now": 5,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "fb": null
+  },
+  {
+   "platform": "youtube",
+   "date": "2026-12-12",
+   "lang": "en",
+   "type": "video",
+   "title": "Deleted video",
+   "url": "https://www.youtube.com/shorts/TekckTfBqlM",
+   "weekday": 6,
+   "hour": 9,
+   "age_h": 5.9,
+   "views_now": 0,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "fb": null
+  },
+  {
+   "platform": "youtube",
+   "date": "2026-12-12",
+   "lang": "zh",
+   "type": "video",
+   "title": "台積電一張一天少 10 萬元，11 月營收卻比去年多 63.5%",
+   "url": "https://www.youtube.com/shorts/dClLVlVfQjc",
+   "weekday": 6,
+   "hour": 8,
+   "age_h": 7.5,
+   "views_now": 0,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "fb": null,
+   "short": "2026-12-12",
+   "features": {
+    "title_len": 32,
+    "question": false,
+    "digits": true,
+    "quote": false,
+    "scenes": 6,
+    "narration": 292,
+    "style": "v6",
+    "hook": "台積電一張，一天少了 10 萬元",
+    "opening": "direct"
+   },
+   "labels": null
+  },
+  {
+   "platform": "facebook",
    "date": "2026-12-10",
    "lang": "zh",
    "type": "video",
@@ -2617,15 +2961,15 @@
    "url": "https://www.facebook.com/reel/1735138208207327/",
    "weekday": 4,
    "hour": 6,
-   "age_h": 33.5,
-   "views_now": 762,
+   "age_h": 57.6,
+   "views_now": 768,
    "views_24h": 617,
    "views_72h": null,
    "watch": {
-    "avg_s": 9.3,
+    "avg_s": 9.4,
     "len_s": 13.8,
-    "pct": 67,
-    "h": 33.5,
+    "pct": 68,
+    "h": 57.6,
     "ret": [
      100,
      100,
@@ -2647,7 +2991,7 @@
     ]
    },
    "fb": {
-    "reach": 565,
+    "reach": 569,
     "follows": 1,
     "per1k": 1.8
    },
@@ -2662,14 +3006,14 @@
    "url": "https://www.instagram.com/reel/DgvoMvFBWTe/",
    "weekday": 4,
    "hour": 6,
-   "age_h": 33.5,
+   "age_h": 57.6,
    "views_now": 147,
    "views_24h": 147,
    "views_72h": null,
    "watch": {
-    "avg_s": 5.7,
+    "avg_s": 5.6,
     "skip3": 61,
-    "h": 33.5
+    "h": 57.6
    },
    "fb": {
     "reach": 122,
@@ -2687,7 +3031,7 @@
    "url": "https://www.youtube.com/shorts/YkRwsyC8kl0",
    "weekday": 4,
    "hour": 6,
-   "age_h": 33.5,
+   "age_h": 57.5,
    "views_now": 2,
    "views_24h": 1,
    "views_72h": null,
@@ -2704,10 +3048,10 @@
    "url": "https://t.me/fiveminute_daily_zh/69",
    "weekday": 3,
    "hour": 8,
-   "age_h": 55.6,
+   "age_h": 79.6,
    "views_now": 1,
    "views_24h": 1,
-   "views_72h": null,
+   "views_72h": 1,
    "watch": null,
    "fb": null
   },
@@ -2720,10 +3064,10 @@
    "url": "https://t.me/fiveminute_daily_zh/71",
    "weekday": 3,
    "hour": 8,
-   "age_h": 55.3,
+   "age_h": 79.3,
    "views_now": 1,
    "views_24h": 1,
-   "views_72h": null,
+   "views_72h": 1,
    "watch": null,
    "fb": null,
    "short": "2026-12-09",
@@ -2749,10 +3093,10 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgtSQHXKY3n",
    "weekday": 3,
    "hour": 8,
-   "age_h": 55.3,
+   "age_h": 79.4,
    "views_now": 95,
    "views_24h": 95,
-   "views_72h": null,
+   "views_72h": 95,
    "watch": null,
    "fb": null,
    "short": "2026-12-09",
@@ -2778,10 +3122,10 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgtRKiBmdJe",
    "weekday": 3,
    "hour": 8,
-   "age_h": 55.5,
+   "age_h": 79.5,
    "views_now": 349,
    "views_24h": 344,
-   "views_72h": null,
+   "views_72h": 349,
    "watch": null,
    "fb": null
   },
@@ -2794,15 +3138,15 @@
    "url": "https://www.facebook.com/reel/2123002288360791/",
    "weekday": 3,
    "hour": 8,
-   "age_h": 55.3,
+   "age_h": 79.4,
    "views_now": 10,
    "views_24h": 8,
-   "views_72h": null,
+   "views_72h": 10,
    "watch": {
     "avg_s": 7.1,
     "len_s": 83.6,
     "pct": 8,
-    "h": 55.3,
+    "h": 79.4,
     "ret": [
      100,
      100,
@@ -2875,10 +3219,10 @@
    "url": "https://www.facebook.com/122112896613542603/posts/122117155629542603",
    "weekday": 3,
    "hour": 8,
-   "age_h": 55.5,
+   "age_h": 79.5,
    "views_now": 1,
    "views_24h": 1,
-   "views_72h": null,
+   "views_72h": 1,
    "watch": null,
    "fb": {
     "reach": 1,
@@ -2895,15 +3239,15 @@
    "url": "https://www.facebook.com/reel/1791323451949492/",
    "weekday": 3,
    "hour": 6,
-   "age_h": 57.5,
+   "age_h": 81.6,
    "views_now": 2,
    "views_24h": 1,
-   "views_72h": null,
+   "views_72h": 2,
    "watch": {
     "avg_s": 6.1,
     "len_s": 11.2,
     "pct": 54,
-    "h": 57.5,
+    "h": 81.6,
     "ret": [
      100,
      100,
@@ -2936,28 +3280,28 @@
    "url": "https://www.facebook.com/reel/1578630117356813/",
    "weekday": 3,
    "hour": 5,
-   "age_h": 58.5,
-   "views_now": 8,
+   "age_h": 82.6,
+   "views_now": 9,
    "views_24h": 5,
-   "views_72h": null,
+   "views_72h": 9,
    "watch": {
-    "avg_s": 2.2,
+    "avg_s": 2.5,
     "len_s": 19.2,
-    "pct": 11,
-    "h": 58.5,
+    "pct": 13,
+    "h": 82.6,
     "ret": [
-     50,
-     50,
-     50,
-     50,
-     50,
-     50,
-     50,
-     100,
-     50,
-     50,
-     50,
-     50,
+     67,
+     67,
+     67,
+     67,
+     67,
+     33,
+     33,
+     67,
+     33,
+     33,
+     33,
+     33,
      0,
      0,
      0,
@@ -2970,7 +3314,7 @@
     ]
    },
    "fb": {
-    "reach": 7,
+    "reach": 8,
     "follows": 0,
     "per1k": null
    },
@@ -2985,15 +3329,15 @@
    "url": "https://www.facebook.com/reel/1808194726904911/",
    "weekday": 3,
    "hour": 4,
-   "age_h": 59.5,
+   "age_h": 83.6,
    "views_now": 3,
    "views_24h": 2,
-   "views_72h": null,
+   "views_72h": 3,
    "watch": {
     "avg_s": 0.3,
     "len_s": 19.9,
     "pct": 2,
-    "h": 59.5,
+    "h": 83.6,
     "ret": []
    },
    "fb": {
@@ -3012,15 +3356,15 @@
    "url": "https://www.facebook.com/reel/4619828254920686/",
    "weekday": 3,
    "hour": 3,
-   "age_h": 60.5,
+   "age_h": 84.6,
    "views_now": 247,
    "views_24h": 238,
-   "views_72h": null,
+   "views_72h": 247,
    "watch": {
     "avg_s": 6.1,
     "len_s": 18.5,
     "pct": 33,
-    "h": 60.5,
+    "h": 84.6,
     "ret": [
      100,
      100,
@@ -3061,14 +3405,14 @@
    "url": "https://www.instagram.com/reel/DgtSbjyyY5a/",
    "weekday": 3,
    "hour": 8,
-   "age_h": 55.3,
+   "age_h": 79.4,
    "views_now": 131,
    "views_24h": 120,
-   "views_72h": null,
+   "views_72h": 131,
    "watch": {
     "avg_s": 10.3,
     "skip3": 64,
-    "h": 55.3
+    "h": 79.4
    },
    "fb": {
     "reach": 119,
@@ -3098,10 +3442,10 @@
    "url": "https://www.instagram.com/p/DgtRPXQlCeK/",
    "weekday": 3,
    "hour": 8,
-   "age_h": 55.5,
+   "age_h": 79.5,
    "views_now": 6,
    "views_24h": 5,
-   "views_72h": null,
+   "views_72h": 6,
    "watch": null,
    "fb": {
     "reach": 4,
@@ -3118,14 +3462,14 @@
    "url": "https://www.instagram.com/reel/DgtDfivhxZ7/",
    "weekday": 3,
    "hour": 6,
-   "age_h": 57.5,
+   "age_h": 81.5,
    "views_now": 37,
    "views_24h": 32,
-   "views_72h": null,
+   "views_72h": 37,
    "watch": {
     "avg_s": 3.7,
     "skip3": 77,
-    "h": 57.5
+    "h": 81.5
    },
    "fb": {
     "reach": 31,
@@ -3143,14 +3487,14 @@
    "url": "https://www.instagram.com/reel/Dgs8kFBq1OL/",
    "weekday": 3,
    "hour": 5,
-   "age_h": 58.5,
+   "age_h": 82.5,
    "views_now": 4,
    "views_24h": 3,
-   "views_72h": null,
+   "views_72h": 4,
    "watch": {
     "avg_s": 3.2,
     "skip3": 50,
-    "h": 58.5
+    "h": 82.5
    },
    "fb": {
     "reach": 4,
@@ -3168,14 +3512,14 @@
    "url": "https://www.instagram.com/reel/Dgs1vCqh6y0/",
    "weekday": 3,
    "hour": 4,
-   "age_h": 59.5,
+   "age_h": 83.5,
    "views_now": 6,
    "views_24h": 5,
-   "views_72h": null,
+   "views_72h": 6,
    "watch": {
     "avg_s": 4.6,
     "skip3": 50,
-    "h": 59.5
+    "h": 83.5
    },
    "fb": {
     "reach": 4,
@@ -3193,14 +3537,14 @@
    "url": "https://www.instagram.com/reel/Dgsuzu0qV9C/",
    "weekday": 3,
    "hour": 3,
-   "age_h": 60.5,
+   "age_h": 84.6,
    "views_now": 3,
    "views_24h": 2,
-   "views_72h": null,
+   "views_72h": 3,
    "watch": {
     "avg_s": 5.5,
     "skip3": 100,
-    "h": 60.5
+    "h": 84.6
    },
    "fb": {
     "reach": 2,
@@ -3218,11 +3562,16 @@
    "url": "https://www.youtube.com/shorts/ItJOuiy9kys",
    "weekday": 3,
    "hour": 8,
-   "age_h": 55.3,
-   "views_now": 4,
+   "age_h": 79.3,
+   "views_now": 7,
    "views_24h": 2,
-   "views_72h": null,
-   "watch": null,
+   "views_72h": 6,
+   "watch": {
+    "avg_s": 0,
+    "len_s": 84,
+    "pct": 0,
+    "h": 79.3
+   },
    "fb": null,
    "short": "2026-12-09",
    "features": {
@@ -3247,15 +3596,15 @@
    "url": "https://www.youtube.com/shorts/ehK6hbVCCBU",
    "weekday": 3,
    "hour": 6,
-   "age_h": 57.5,
+   "age_h": 81.5,
    "views_now": 8,
    "views_24h": 6,
-   "views_72h": null,
+   "views_72h": 8,
    "watch": {
     "avg_s": 5,
     "len_s": 12,
     "pct": 45,
-    "h": 57.5
+    "h": 81.5
    },
    "fb": null,
    "clip": 1
@@ -3269,15 +3618,15 @@
    "url": "https://www.youtube.com/shorts/Ba5zfKSYS_s",
    "weekday": 3,
    "hour": 5,
-   "age_h": 58.5,
-   "views_now": 218,
+   "age_h": 82.5,
+   "views_now": 219,
    "views_24h": 148,
-   "views_72h": null,
+   "views_72h": 219,
    "watch": {
-    "avg_s": 73,
+    "avg_s": 44,
     "len_s": 20,
-    "pct": 367,
-    "h": 58.5
+    "pct": 224,
+    "h": 82.5
    },
    "fb": null,
    "clip": 8
@@ -3291,15 +3640,15 @@
    "url": "https://www.youtube.com/shorts/o5AJ-rKuhbY",
    "weekday": 3,
    "hour": 4,
-   "age_h": 59.5,
+   "age_h": 83.5,
    "views_now": 13,
    "views_24h": 11,
-   "views_72h": null,
+   "views_72h": 13,
    "watch": {
     "avg_s": 7,
     "len_s": 20,
-    "pct": 39,
-    "h": 59.5
+    "pct": 37,
+    "h": 83.5
    },
    "fb": null,
    "clip": 7
@@ -3313,15 +3662,15 @@
    "url": "https://www.youtube.com/shorts/HNm5Hbo4yOc",
    "weekday": 3,
    "hour": 3,
-   "age_h": 60.5,
+   "age_h": 84.5,
    "views_now": 11,
    "views_24h": 8,
-   "views_72h": null,
+   "views_72h": 11,
    "watch": {
     "avg_s": 9,
     "len_s": 19,
     "pct": 52,
-    "h": 60.5
+    "h": 84.5
    },
    "fb": null,
    "clip": 6
@@ -3335,7 +3684,7 @@
    "url": "https://t.me/fiveminute_daily/64",
    "weekday": 3,
    "hour": 20,
-   "age_h": 43.5,
+   "age_h": 67.6,
    "views_now": 1,
    "views_24h": 1,
    "views_72h": null,
@@ -3351,7 +3700,7 @@
    "url": "https://www.facebook.com/reel/1156246727209614/",
    "weekday": 3,
    "hour": 17,
-   "age_h": 46.5,
+   "age_h": 70.6,
    "views_now": 313,
    "views_24h": 307,
    "views_72h": null,
@@ -3359,7 +3708,7 @@
     "avg_s": 5.3,
     "len_s": 10.9,
     "pct": 49,
-    "h": 46.5,
+    "h": 70.6,
     "ret": [
      100,
      100,
@@ -3392,7 +3741,7 @@
    "url": "https://www.facebook.com/reel/1164582889279446/",
    "weekday": 3,
    "hour": 16,
-   "age_h": 47.5,
+   "age_h": 71.6,
    "views_now": 2,
    "views_24h": 2,
    "views_72h": null,
@@ -3400,7 +3749,7 @@
     "avg_s": 2.7,
     "len_s": 14,
     "pct": 19,
-    "h": 47.5,
+    "h": 71.6,
     "ret": [
      100,
      100,
@@ -3437,15 +3786,15 @@
    "url": "https://www.facebook.com/reel/1747502020377578/",
    "weekday": 3,
    "hour": 15,
-   "age_h": 48.5,
+   "age_h": 72.6,
    "views_now": 13,
    "views_24h": 12,
-   "views_72h": null,
+   "views_72h": 13,
    "watch": {
     "avg_s": 4.7,
     "len_s": 11.7,
     "pct": 40,
-    "h": 48.5,
+    "h": 72.6,
     "ret": [
      100,
      100,
@@ -3478,14 +3827,14 @@
    "url": "https://www.instagram.com/reel/DguO_ZiBPbv/",
    "weekday": 3,
    "hour": 17,
-   "age_h": 46.5,
+   "age_h": 70.5,
    "views_now": 17,
    "views_24h": 16,
    "views_72h": null,
    "watch": {
     "avg_s": 2.7,
     "skip3": 75,
-    "h": 46.5
+    "h": 70.5
    },
    "fb": {
     "reach": 12,
@@ -3503,14 +3852,14 @@
    "url": "https://www.instagram.com/reel/DguIGHcBRFu/",
    "weekday": 3,
    "hour": 16,
-   "age_h": 47.5,
+   "age_h": 71.5,
    "views_now": 139,
    "views_24h": 139,
    "views_72h": null,
    "watch": {
     "avg_s": 4.8,
     "skip3": 60,
-    "h": 47.5
+    "h": 71.5
    },
    "fb": {
     "reach": 123,
@@ -3528,14 +3877,14 @@
    "url": "https://www.instagram.com/reel/DguBM6tJFb_/",
    "weekday": 3,
    "hour": 15,
-   "age_h": 48.5,
+   "age_h": 72.6,
    "views_now": 138,
    "views_24h": 138,
-   "views_72h": null,
+   "views_72h": 138,
    "watch": {
     "avg_s": 3.7,
     "skip3": 69,
-    "h": 48.5
+    "h": 72.6
    },
    "fb": {
     "reach": 126,
@@ -3553,11 +3902,16 @@
    "url": "https://www.youtube.com/shorts/3yFTwv-eBCQ",
    "weekday": 3,
    "hour": 17,
-   "age_h": 46.5,
+   "age_h": 70.5,
    "views_now": 2,
    "views_24h": 2,
    "views_72h": null,
-   "watch": null,
+   "watch": {
+    "avg_s": 8,
+    "len_s": 11,
+    "pct": 77,
+    "h": 70.5
+   },
    "fb": null,
    "clip": 4
   },
@@ -3570,11 +3924,16 @@
    "url": "https://www.youtube.com/shorts/HCQjiceFjoE",
    "weekday": 3,
    "hour": 16,
-   "age_h": 47.5,
+   "age_h": 71.5,
    "views_now": 1,
    "views_24h": 1,
    "views_72h": null,
-   "watch": null,
+   "watch": {
+    "avg_s": 0,
+    "len_s": 15,
+    "pct": 0,
+    "h": 71.5
+   },
    "fb": null,
    "clip": 3
   },
@@ -3587,11 +3946,16 @@
    "url": "https://www.youtube.com/shorts/2IbMJPsYBi0",
    "weekday": 3,
    "hour": 15,
-   "age_h": 48.5,
+   "age_h": 72.5,
    "views_now": 6,
    "views_24h": 4,
-   "views_72h": null,
-   "watch": null,
+   "views_72h": 6,
+   "watch": {
+    "avg_s": 11,
+    "len_s": 12,
+    "pct": 94,
+    "h": 72.5
+   },
    "fb": null,
    "clip": 2
   },
@@ -3604,7 +3968,7 @@
    "url": "https://t.me/fiveminute_daily_zh/66",
    "weekday": 2,
    "hour": 8,
-   "age_h": 79.6,
+   "age_h": 103.6,
    "views_now": 1,
    "views_24h": 1,
    "views_72h": 1,
@@ -3620,7 +3984,7 @@
    "url": "https://t.me/fiveminute_daily_zh/68",
    "weekday": 2,
    "hour": 8,
-   "age_h": 79.3,
+   "age_h": 103.4,
    "views_now": 1,
    "views_24h": 1,
    "views_72h": 1,
@@ -3649,7 +4013,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgqtUAAh_E8",
    "weekday": 2,
    "hour": 8,
-   "age_h": 79.4,
+   "age_h": 103.4,
    "views_now": 133,
    "views_24h": 133,
    "views_72h": 133,
@@ -3678,7 +4042,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgqsTEkoAnd",
    "weekday": 2,
    "hour": 8,
-   "age_h": 79.5,
+   "age_h": 103.6,
    "views_now": 105,
    "views_24h": 105,
    "views_72h": 105,
@@ -3694,7 +4058,7 @@
    "url": "https://www.facebook.com/reel/1744461727384572/",
    "weekday": 2,
    "hour": 8,
-   "age_h": 79.3,
+   "age_h": 103.4,
    "views_now": 3,
    "views_24h": 3,
    "views_72h": 3,
@@ -3702,7 +4066,7 @@
     "avg_s": 19.4,
     "len_s": 71.4,
     "pct": 27,
-    "h": 79.3,
+    "h": 103.4,
     "ret": [
      100,
      100,
@@ -3775,7 +4139,7 @@
    "url": "https://www.facebook.com/122112896613542603/posts/122116813329542603",
    "weekday": 2,
    "hour": 8,
-   "age_h": 79.5,
+   "age_h": 103.6,
    "views_now": 4,
    "views_24h": 4,
    "views_72h": 4,
@@ -3795,7 +4159,7 @@
    "url": "https://www.facebook.com/reel/1611619140718708/",
    "weekday": 2,
    "hour": 7,
-   "age_h": 80,
+   "age_h": 104.1,
    "views_now": 10,
    "views_24h": 10,
    "views_72h": 10,
@@ -3803,7 +4167,7 @@
     "avg_s": 2.5,
     "len_s": 12.1,
     "pct": 21,
-    "h": 80,
+    "h": 104.1,
     "ret": [
      50,
      50,
@@ -3840,21 +4204,21 @@
    "url": "https://www.facebook.com/reel/1164953399449855/",
    "weekday": 2,
    "hour": 6,
-   "age_h": 81.5,
-   "views_now": 2020,
+   "age_h": 105.6,
+   "views_now": 2021,
    "views_24h": 1810,
    "views_72h": 2012,
    "watch": {
     "avg_s": 8.1,
     "len_s": 13.1,
     "pct": 62,
-    "h": 81.5,
+    "h": 105.6,
     "ret": [
      100,
      100,
      100,
      100,
-     94,
+     95,
      84,
      76,
      69,
@@ -3870,7 +4234,7 @@
     ]
    },
    "fb": {
-    "reach": 1507,
+    "reach": 1510,
     "follows": 2,
     "per1k": 1.3
    },
@@ -3885,7 +4249,7 @@
    "url": "https://www.facebook.com/reel/1923095432027147/",
    "weekday": 2,
    "hour": 4,
-   "age_h": 83.5,
+   "age_h": 107.6,
    "views_now": 581,
    "views_24h": 523,
    "views_72h": 579,
@@ -3893,7 +4257,7 @@
     "avg_s": 8.5,
     "len_s": 12.8,
     "pct": 66,
-    "h": 83.5,
+    "h": 107.6,
     "ret": [
      100,
      100,
@@ -3930,14 +4294,14 @@
    "url": "https://www.instagram.com/reel/Dgqtl7uIXgh/",
    "weekday": 2,
    "hour": 8,
-   "age_h": 79.3,
+   "age_h": 103.4,
    "views_now": 20,
    "views_24h": 19,
    "views_72h": 20,
    "watch": {
-    "avg_s": 16.5,
+    "avg_s": 15.6,
     "skip3": 65,
-    "h": 79.3
+    "h": 103.4
    },
    "fb": {
     "reach": 17,
@@ -3967,7 +4331,7 @@
    "url": "https://www.instagram.com/p/DgqsX5aDAq7/",
    "weekday": 2,
    "hour": 8,
-   "age_h": 79.5,
+   "age_h": 103.6,
    "views_now": 6,
    "views_24h": 5,
    "views_72h": 6,
@@ -3987,14 +4351,14 @@
    "url": "https://www.instagram.com/reel/Dgqo-MKKx42/",
    "weekday": 2,
    "hour": 7,
-   "age_h": 80,
+   "age_h": 104,
    "views_now": 3,
    "views_24h": 3,
    "views_72h": 3,
    "watch": {
     "avg_s": 2.1,
     "skip3": 67,
-    "h": 80
+    "h": 104
    },
    "fb": {
     "reach": 3,
@@ -4012,14 +4376,14 @@
    "url": "https://www.instagram.com/reel/DgqenFiRAWE/",
    "weekday": 2,
    "hour": 6,
-   "age_h": 81.5,
+   "age_h": 105.6,
    "views_now": 11,
    "views_24h": 10,
    "views_72h": 11,
    "watch": {
     "avg_s": 4.4,
     "skip3": 60,
-    "h": 81.5
+    "h": 105.6
    },
    "fb": {
     "reach": 11,
@@ -4037,14 +4401,14 @@
    "url": "https://www.instagram.com/reel/DgqQ4v_SIGe/",
    "weekday": 2,
    "hour": 4,
-   "age_h": 83.5,
+   "age_h": 107.6,
    "views_now": 4,
    "views_24h": 3,
    "views_72h": 4,
    "watch": {
     "avg_s": 3.7,
     "skip3": 50,
-    "h": 83.5
+    "h": 107.6
    },
    "fb": {
     "reach": 4,
@@ -4062,7 +4426,7 @@
    "url": "https://www.youtube.com/shorts/BxE7Nz-EV0c",
    "weekday": 2,
    "hour": 8,
-   "age_h": 79.3,
+   "age_h": 103.4,
    "views_now": 0,
    "views_24h": 0,
    "views_72h": 0,
@@ -4091,15 +4455,15 @@
    "url": "https://www.youtube.com/shorts/y-xHd4yysvc",
    "weekday": 2,
    "hour": 7,
-   "age_h": 80,
+   "age_h": 104,
    "views_now": 28,
    "views_24h": 15,
    "views_72h": 28,
    "watch": {
-    "avg_s": 10,
+    "avg_s": 9,
     "len_s": 13,
-    "pct": 79,
-    "h": 80
+    "pct": 77,
+    "h": 104
    },
    "fb": null,
    "clip": 6
@@ -4113,7 +4477,7 @@
    "url": "https://www.youtube.com/shorts/ZOj6Rfcpyeo",
    "weekday": 2,
    "hour": 6,
-   "age_h": 81.5,
+   "age_h": 105.5,
    "views_now": 12,
    "views_24h": 8,
    "views_72h": 12,
@@ -4121,7 +4485,7 @@
     "avg_s": 20,
     "len_s": 14,
     "pct": 148,
-    "h": 81.5
+    "h": 105.5
    },
    "fb": null,
    "clip": 1
@@ -4135,7 +4499,7 @@
    "url": "https://www.youtube.com/shorts/18AaZ7WeXTo",
    "weekday": 2,
    "hour": 4,
-   "age_h": 83.5,
+   "age_h": 107.5,
    "views_now": 10,
    "views_24h": 8,
    "views_72h": 10,
@@ -4143,7 +4507,7 @@
     "avg_s": 9,
     "len_s": 13,
     "pct": 71,
-    "h": 83.5
+    "h": 107.5
    },
    "fb": null,
    "clip": 7
@@ -4157,10 +4521,10 @@
    "url": "https://t.me/fiveminute_daily/62",
    "weekday": 2,
    "hour": 20,
-   "age_h": 67.5,
+   "age_h": 91.6,
    "views_now": 1,
    "views_24h": 1,
-   "views_72h": null,
+   "views_72h": 1,
    "watch": null,
    "fb": null
   },
@@ -4173,10 +4537,10 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgrqHSjB5Ma",
    "weekday": 2,
    "hour": 17,
-   "age_h": 70.5,
+   "age_h": 94.6,
    "views_now": 4,
    "views_24h": 4,
-   "views_72h": null,
+   "views_72h": 4,
    "watch": null,
    "fb": null,
    "short": "b/2026-12-08",
@@ -4202,15 +4566,15 @@
    "url": "https://www.facebook.com/reel/975097105479723/",
    "weekday": 2,
    "hour": 19,
-   "age_h": 68.5,
-   "views_now": 382,
+   "age_h": 92.6,
+   "views_now": 383,
    "views_24h": 348,
-   "views_72h": null,
+   "views_72h": 382,
    "watch": {
     "avg_s": 6.9,
     "len_s": 19.2,
     "pct": 36,
-    "h": 68.5,
+    "h": 92.6,
     "ret": [
      100,
      100,
@@ -4218,17 +4582,17 @@
      100,
      86,
      73,
-     60,
+     61,
      54,
      49,
      46,
-     40,
+     39,
      38,
      36,
      33,
      32,
      32,
-     31,
+     30,
      28,
      28,
      26,
@@ -4236,7 +4600,7 @@
     ]
    },
    "fb": {
-    "reach": 309,
+    "reach": 310,
     "follows": 1,
     "per1k": 3.2
    },
@@ -4251,15 +4615,15 @@
    "url": "https://www.facebook.com/reel/29298097733219494/",
    "weekday": 2,
    "hour": 18,
-   "age_h": 69.5,
+   "age_h": 93.6,
    "views_now": 7,
    "views_24h": 6,
-   "views_72h": null,
+   "views_72h": 7,
    "watch": {
     "avg_s": 6.6,
     "len_s": 11.9,
     "pct": 55,
-    "h": 69.5,
+    "h": 93.6,
     "ret": [
      100,
      100,
@@ -4292,61 +4656,61 @@
    "url": "https://www.facebook.com/reel/1206855895243315/",
    "weekday": 2,
    "hour": 17,
-   "age_h": 70.5,
-   "views_now": 186,
+   "age_h": 94.5,
+   "views_now": 191,
    "views_24h": 180,
-   "views_72h": null,
+   "views_72h": 186,
    "watch": {
-    "avg_s": 14.7,
+    "avg_s": 18.9,
     "len_s": 125.7,
-    "pct": 12,
-    "h": 70.5,
+    "pct": 15,
+    "h": 94.5,
     "ret": [
      100,
      97,
-     71,
+     72,
      58,
-     53,
+     54,
      52,
-     42,
-     38,
-     29,
-     26,
+     43,
+     39,
+     30,
+     27,
+     25,
      24,
-     23,
+     22,
+     22,
+     22,
+     22,
+     22,
      21,
+     19,
      21,
-     21,
-     21,
-     21,
-     20,
      18,
-     20,
-     17,
-     17,
-     17,
-     17,
-     17,
-     17,
+     18,
+     18,
+     18,
+     18,
+     18,
+     16,
      15,
-     14,
-     12,
-     12,
-     12,
-     12,
-     12,
-     12,
-     12,
-     12,
-     12,
+     13,
+     13,
+     13,
+     13,
+     13,
+     13,
+     13,
+     13,
+     13,
+     10,
      9,
-     8,
-     6,
-     6
+     7,
+     7
     ]
    },
    "fb": {
-    "reach": 175,
+    "reach": 176,
     "follows": 0,
     "per1k": 0
    },
@@ -4373,15 +4737,15 @@
    "url": "https://www.facebook.com/reel/4466169670299729/",
    "weekday": 2,
    "hour": 16,
-   "age_h": 71.5,
+   "age_h": 95.6,
    "views_now": 222,
    "views_24h": 219,
-   "views_72h": null,
+   "views_72h": 222,
    "watch": {
     "avg_s": 5.5,
     "len_s": 15.6,
     "pct": 35,
-    "h": 71.5,
+    "h": 95.6,
     "ret": [
      100,
      100,
@@ -4418,7 +4782,7 @@
    "url": "https://www.facebook.com/reel/2121497462355969/",
    "weekday": 2,
    "hour": 15,
-   "age_h": 72.5,
+   "age_h": 96.6,
    "views_now": 11,
    "views_24h": 5,
    "views_72h": 11,
@@ -4426,7 +4790,7 @@
     "avg_s": 5.3,
     "len_s": 13.8,
     "pct": 38,
-    "h": 72.5,
+    "h": 96.6,
     "ret": [
      100,
      100,
@@ -4463,14 +4827,14 @@
    "url": "https://www.instagram.com/reel/Dgr39zkg4UZ/",
    "weekday": 2,
    "hour": 19,
-   "age_h": 68.5,
+   "age_h": 92.5,
    "views_now": 4,
    "views_24h": 3,
-   "views_72h": null,
+   "views_72h": 4,
    "watch": {
     "avg_s": 2.5,
     "skip3": 75,
-    "h": 68.5
+    "h": 92.5
    },
    "fb": {
     "reach": 4,
@@ -4488,14 +4852,14 @@
    "url": "https://www.instagram.com/reel/DgrxANGBZzH/",
    "weekday": 2,
    "hour": 18,
-   "age_h": 69.5,
+   "age_h": 93.6,
    "views_now": 5,
    "views_24h": 4,
-   "views_72h": null,
+   "views_72h": 5,
    "watch": {
     "avg_s": 2.1,
     "skip3": 80,
-    "h": 69.5
+    "h": 93.6
    },
    "fb": {
     "reach": 5,
@@ -4513,14 +4877,14 @@
    "url": "https://www.instagram.com/reel/DgrqQsBBfPJ/",
    "weekday": 2,
    "hour": 17,
-   "age_h": 70.5,
+   "age_h": 94.5,
    "views_now": 9,
    "views_24h": 9,
-   "views_72h": null,
+   "views_72h": 9,
    "watch": {
     "avg_s": 6.8,
     "skip3": 50,
-    "h": 70.5
+    "h": 94.5
    },
    "fb": {
     "reach": 8,
@@ -4550,14 +4914,14 @@
    "url": "https://www.instagram.com/reel/DgrjUjhBn-N/",
    "weekday": 2,
    "hour": 16,
-   "age_h": 71.5,
+   "age_h": 95.5,
    "views_now": 12,
    "views_24h": 8,
-   "views_72h": null,
+   "views_72h": 12,
    "watch": {
     "avg_s": 4.4,
     "skip3": 67,
-    "h": 71.5
+    "h": 95.5
    },
    "fb": {
     "reach": 8,
@@ -4575,14 +4939,14 @@
    "url": "https://www.instagram.com/reel/DgrcaBfvFz1/",
    "weekday": 2,
    "hour": 15,
-   "age_h": 72.5,
+   "age_h": 96.6,
    "views_now": 35,
    "views_24h": 26,
    "views_72h": 35,
    "watch": {
     "avg_s": 6.2,
     "skip3": 52,
-    "h": 72.5
+    "h": 96.6
    },
    "fb": {
     "reach": 31,
@@ -4600,15 +4964,15 @@
    "url": "https://www.youtube.com/shorts/JwVnke_c2p8",
    "weekday": 2,
    "hour": 19,
-   "age_h": 68.5,
+   "age_h": 92.5,
    "views_now": 20,
    "views_24h": 17,
-   "views_72h": null,
+   "views_72h": 20,
    "watch": {
     "avg_s": 17,
     "len_s": 20,
     "pct": 85,
-    "h": 68.5
+    "h": 92.5
    },
    "fb": null,
    "clip": 5
@@ -4622,15 +4986,15 @@
    "url": "https://www.youtube.com/shorts/rzgMfQfp8A4",
    "weekday": 2,
    "hour": 18,
-   "age_h": 69.5,
+   "age_h": 93.5,
    "views_now": 15,
    "views_24h": 14,
-   "views_72h": null,
+   "views_72h": 15,
    "watch": {
     "avg_s": 8,
     "len_s": 12,
     "pct": 70,
-    "h": 69.5
+    "h": 93.5
    },
    "fb": null,
    "clip": 4
@@ -4644,15 +5008,15 @@
    "url": "https://www.youtube.com/shorts/hlEDGiUSXW4",
    "weekday": 2,
    "hour": 17,
-   "age_h": 70.5,
+   "age_h": 94.5,
    "views_now": 2,
    "views_24h": 2,
-   "views_72h": null,
+   "views_72h": 2,
    "watch": {
     "avg_s": 0,
     "len_s": 126,
     "pct": 0,
-    "h": 70.5
+    "h": 94.5
    },
    "fb": null,
    "short": "b/2026-12-08",
@@ -4678,15 +5042,15 @@
    "url": "https://www.youtube.com/shorts/Hib7cRJDmC4",
    "weekday": 2,
    "hour": 16,
-   "age_h": 71.5,
+   "age_h": 95.5,
    "views_now": 5,
    "views_24h": 5,
-   "views_72h": null,
+   "views_72h": 5,
    "watch": {
     "avg_s": 5,
     "len_s": 16,
     "pct": 37,
-    "h": 71.5
+    "h": 95.5
    },
    "fb": null,
    "clip": 3
@@ -4700,7 +5064,7 @@
    "url": "https://www.youtube.com/shorts/aR6acuJPdCE",
    "weekday": 2,
    "hour": 15,
-   "age_h": 72.5,
+   "age_h": 96.5,
    "views_now": 9,
    "views_24h": 7,
    "views_72h": 9,
@@ -4708,7 +5072,7 @@
     "avg_s": 6,
     "len_s": 14,
     "pct": 49,
-    "h": 72.5
+    "h": 96.5
    },
    "fb": null,
    "clip": 2
@@ -4722,7 +5086,7 @@
    "url": "https://www.facebook.com/reel/1823749608847511/",
    "weekday": 1,
    "hour": 4,
-   "age_h": 107.5,
+   "age_h": 131.6,
    "views_now": 265,
    "views_24h": 260,
    "views_72h": 265,
@@ -4730,7 +5094,7 @@
     "avg_s": 6.4,
     "len_s": 14.2,
     "pct": 45,
-    "h": 107.5,
+    "h": 131.6,
     "ret": [
      100,
      100,
@@ -4767,7 +5131,7 @@
    "url": "https://www.facebook.com/reel/1909143333782989/",
    "weekday": 1,
    "hour": 3,
-   "age_h": 108.5,
+   "age_h": 132.6,
    "views_now": 670,
    "views_24h": 631,
    "views_72h": 669,
@@ -4775,7 +5139,7 @@
     "avg_s": 6.5,
     "len_s": 10.9,
     "pct": 60,
-    "h": 108.5,
+    "h": 132.6,
     "ret": [
      100,
      100,
@@ -4808,14 +5172,14 @@
    "url": "https://www.instagram.com/reel/DgnsFcahzOP/",
    "weekday": 1,
    "hour": 4,
-   "age_h": 107.5,
+   "age_h": 131.6,
    "views_now": 187,
    "views_24h": 187,
    "views_72h": 187,
    "watch": {
     "avg_s": 6.4,
     "skip3": 60,
-    "h": 107.5
+    "h": 131.6
    },
    "fb": {
     "reach": 158,
@@ -4833,14 +5197,14 @@
    "url": "https://www.instagram.com/reel/DgnlNlrR2sq/",
    "weekday": 1,
    "hour": 3,
-   "age_h": 108.5,
+   "age_h": 132.6,
    "views_now": 175,
    "views_24h": 175,
    "views_72h": 175,
    "watch": {
     "avg_s": 4.8,
     "skip3": 63,
-    "h": 108.5
+    "h": 132.6
    },
    "fb": {
     "reach": 147,
@@ -4858,7 +5222,7 @@
    "url": "https://www.youtube.com/shorts/fjvRRhlBVK8",
    "weekday": 1,
    "hour": 4,
-   "age_h": 107.5,
+   "age_h": 131.5,
    "views_now": 22,
    "views_24h": 14,
    "views_72h": 22,
@@ -4866,7 +5230,7 @@
     "avg_s": 9,
     "len_s": 15,
     "pct": 65,
-    "h": 107.5
+    "h": 131.5
    },
    "fb": null,
    "clip": 7
@@ -4880,7 +5244,7 @@
    "url": "https://www.youtube.com/shorts/L0lDf9rC3wY",
    "weekday": 1,
    "hour": 3,
-   "age_h": 108.5,
+   "age_h": 132.5,
    "views_now": 13,
    "views_24h": 9,
    "views_72h": 13,
@@ -4888,7 +5252,7 @@
     "avg_s": 14,
     "len_s": 11,
     "pct": 131,
-    "h": 108.5
+    "h": 132.5
    },
    "fb": null,
    "clip": 6
@@ -4902,7 +5266,7 @@
    "url": "https://t.me/fiveminute_daily_zh/63",
    "weekday": 1,
    "hour": 8,
-   "age_h": 103.5,
+   "age_h": 127.6,
    "views_now": 1,
    "views_24h": 1,
    "views_72h": 1,
@@ -4918,7 +5282,7 @@
    "url": "https://t.me/fiveminute_daily_zh/65",
    "weekday": 1,
    "hour": 8,
-   "age_h": 103.3,
+   "age_h": 127.4,
    "views_now": 1,
    "views_24h": 1,
    "views_72h": 1,
@@ -4947,7 +5311,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgpFUyfBZDn",
    "weekday": 1,
    "hour": 17,
-   "age_h": 94.5,
+   "age_h": 118.6,
    "views_now": 4,
    "views_24h": 4,
    "views_72h": 4,
@@ -4976,7 +5340,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgoIt2jsLcs",
    "weekday": 1,
    "hour": 8,
-   "age_h": 103.3,
+   "age_h": 127.4,
    "views_now": 126,
    "views_24h": 124,
    "views_72h": 126,
@@ -5005,7 +5369,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgoH5helDQN",
    "weekday": 1,
    "hour": 8,
-   "age_h": 103.5,
+   "age_h": 127.5,
    "views_now": 108,
    "views_24h": 105,
    "views_72h": 108,
@@ -5021,7 +5385,7 @@
    "url": "https://www.facebook.com/reel/1654383820054351/",
    "weekday": 1,
    "hour": 17,
-   "age_h": 94.5,
+   "age_h": 118.5,
    "views_now": 406,
    "views_24h": 383,
    "views_72h": 406,
@@ -5029,7 +5393,7 @@
     "avg_s": 15,
     "len_s": 78.3,
     "pct": 19,
-    "h": 94.5,
+    "h": 118.5,
     "ret": [
      100,
      100,
@@ -5102,7 +5466,7 @@
    "url": "https://www.facebook.com/reel/1183191364699083/",
    "weekday": 1,
    "hour": 16,
-   "age_h": 95.5,
+   "age_h": 119.6,
    "views_now": 36,
    "views_24h": 19,
    "views_72h": 36,
@@ -5110,7 +5474,7 @@
     "avg_s": 3.6,
     "len_s": 16.4,
     "pct": 22,
-    "h": 95.5,
+    "h": 119.6,
     "ret": [
      100,
      100,
@@ -5151,7 +5515,7 @@
    "url": "https://www.facebook.com/reel/1136102952665829/",
    "weekday": 1,
    "hour": 15,
-   "age_h": 96.5,
+   "age_h": 120.6,
    "views_now": 24,
    "views_24h": 19,
    "views_72h": 24,
@@ -5159,7 +5523,7 @@
     "avg_s": 6.6,
     "len_s": 13.5,
     "pct": 49,
-    "h": 96.5,
+    "h": 120.6,
     "ret": [
      100,
      100,
@@ -5196,7 +5560,7 @@
    "url": "https://www.facebook.com/reel/2313456372529567/",
    "weekday": 1,
    "hour": 8,
-   "age_h": 103.3,
+   "age_h": 127.4,
    "views_now": 1182,
    "views_24h": 1135,
    "views_72h": 1179,
@@ -5204,7 +5568,7 @@
     "avg_s": 12.6,
     "len_s": 76.9,
     "pct": 16,
-    "h": 103.3,
+    "h": 127.4,
     "ret": [
      100,
      100,
@@ -5277,7 +5641,7 @@
    "url": "https://www.facebook.com/122112896613542603/posts/122116488909542603",
    "weekday": 1,
    "hour": 8,
-   "age_h": 103.5,
+   "age_h": 127.5,
    "views_now": 4,
    "views_24h": 4,
    "views_72h": 4,
@@ -5297,14 +5661,14 @@
    "url": "https://www.instagram.com/reel/DgpFerdMAqT/",
    "weekday": 1,
    "hour": 17,
-   "age_h": 94.5,
+   "age_h": 118.5,
    "views_now": 32,
    "views_24h": 27,
    "views_72h": 32,
    "watch": {
     "avg_s": 12.7,
     "skip3": 52,
-    "h": 94.5
+    "h": 118.5
    },
    "fb": {
     "reach": 29,
@@ -5334,14 +5698,14 @@
    "url": "https://www.instagram.com/reel/Dgo-eKuOw9t/",
    "weekday": 1,
    "hour": 16,
-   "age_h": 95.5,
+   "age_h": 119.6,
    "views_now": 10,
    "views_24h": 9,
    "views_72h": 10,
    "watch": {
     "avg_s": 2.6,
     "skip3": 70,
-    "h": 95.5
+    "h": 119.6
    },
    "fb": {
     "reach": 10,
@@ -5359,14 +5723,14 @@
    "url": "https://www.instagram.com/reel/Dgo3ny3hicZ/",
    "weekday": 1,
    "hour": 15,
-   "age_h": 96.5,
+   "age_h": 120.6,
    "views_now": 158,
    "views_24h": 157,
    "views_72h": 158,
    "watch": {
     "avg_s": 4.4,
     "skip3": 64,
-    "h": 96.5
+    "h": 120.6
    },
    "fb": {
     "reach": 134,
@@ -5384,14 +5748,14 @@
    "url": "https://www.instagram.com/reel/DgoI3XDPsQ8/",
    "weekday": 1,
    "hour": 8,
-   "age_h": 103.3,
+   "age_h": 127.4,
    "views_now": 132,
    "views_24h": 131,
    "views_72h": 132,
    "watch": {
     "avg_s": 12.4,
     "skip3": 63,
-    "h": 103.3
+    "h": 127.4
    },
    "fb": {
     "reach": 127,
@@ -5421,7 +5785,7 @@
    "url": "https://www.instagram.com/p/DgoH94Smt7g/",
    "weekday": 1,
    "hour": 8,
-   "age_h": 103.4,
+   "age_h": 127.5,
    "views_now": 6,
    "views_24h": 3,
    "views_72h": 5,
@@ -5441,7 +5805,7 @@
    "url": "https://www.youtube.com/shorts/EVkTCTbsook",
    "weekday": 1,
    "hour": 17,
-   "age_h": 94.5,
+   "age_h": 118.5,
    "views_now": 1,
    "views_24h": 1,
    "views_72h": 1,
@@ -5449,7 +5813,7 @@
     "avg_s": 0,
     "len_s": 79,
     "pct": 0,
-    "h": 94.5
+    "h": 118.5
    },
    "fb": null,
    "short": "b/2026-12-07",
@@ -5475,7 +5839,7 @@
    "url": "https://www.youtube.com/shorts/Sl4NfP0hyNc",
    "weekday": 1,
    "hour": 16,
-   "age_h": 95.5,
+   "age_h": 119.5,
    "views_now": 18,
    "views_24h": 11,
    "views_72h": 18,
@@ -5483,7 +5847,7 @@
     "avg_s": 19,
     "len_s": 17,
     "pct": 114,
-    "h": 95.5
+    "h": 119.5
    },
    "fb": null,
    "clip": 3
@@ -5497,7 +5861,7 @@
    "url": "https://www.youtube.com/shorts/kkjvME1Jc8Q",
    "weekday": 1,
    "hour": 15,
-   "age_h": 96.5,
+   "age_h": 120.5,
    "views_now": 34,
    "views_24h": 14,
    "views_72h": 34,
@@ -5505,7 +5869,7 @@
     "avg_s": 12,
     "len_s": 14,
     "pct": 90,
-    "h": 96.5
+    "h": 120.5
    },
    "fb": null,
    "clip": 2
@@ -5519,7 +5883,7 @@
    "url": "https://www.youtube.com/shorts/fXJiCZObOSs",
    "weekday": 1,
    "hour": 8,
-   "age_h": 103.3,
+   "age_h": 127.3,
    "views_now": 3,
    "views_24h": 2,
    "views_72h": 3,
@@ -5527,7 +5891,7 @@
     "avg_s": 13,
     "len_s": 77,
     "pct": 17,
-    "h": 103.3
+    "h": 127.3
    },
    "fb": null,
    "short": "2026-12-07",
@@ -5553,7 +5917,7 @@
    "url": "https://t.me/fiveminute_daily/60",
    "weekday": 1,
    "hour": 20,
-   "age_h": 91.5,
+   "age_h": 115.6,
    "views_now": 1,
    "views_24h": 1,
    "views_72h": 1,
@@ -5569,7 +5933,7 @@
    "url": "https://www.facebook.com/reel/1452777243198466/",
    "weekday": 1,
    "hour": 19,
-   "age_h": 92.5,
+   "age_h": 116.6,
    "views_now": 237,
    "views_24h": 230,
    "views_72h": 237,
@@ -5577,7 +5941,7 @@
     "avg_s": 5.7,
     "len_s": 11.4,
     "pct": 50,
-    "h": 92.5,
+    "h": 116.6,
     "ret": [
      100,
      100,
@@ -5610,14 +5974,14 @@
    "url": "https://www.instagram.com/reel/DgpTE8vIw8A/",
    "weekday": 1,
    "hour": 19,
-   "age_h": 92.5,
+   "age_h": 116.6,
    "views_now": 4,
    "views_24h": 4,
    "views_72h": 4,
    "watch": {
     "avg_s": 1.7,
     "skip3": 100,
-    "h": 92.5
+    "h": 116.6
    },
    "fb": {
     "reach": 3,
@@ -5635,7 +5999,7 @@
    "url": "https://www.youtube.com/shorts/tu0ujUtNykQ",
    "weekday": 1,
    "hour": 19,
-   "age_h": 92.5,
+   "age_h": 116.5,
    "views_now": 28,
    "views_24h": 15,
    "views_72h": 28,
@@ -5643,7 +6007,7 @@
     "avg_s": 15,
     "len_s": 12,
     "pct": 132,
-    "h": 92.5
+    "h": 116.5
    },
    "fb": null,
    "clip": 5
@@ -5657,15 +6021,15 @@
    "url": "https://www.facebook.com/reel/1185370563996094/",
    "weekday": 0,
    "hour": 4,
-   "age_h": 131.5,
-   "views_now": 14946,
+   "age_h": 155.6,
+   "views_now": 14973,
    "views_24h": 11366,
    "views_72h": 14817,
    "watch": {
     "avg_s": 9.4,
     "len_s": 11.3,
     "pct": 83,
-    "h": 131.5,
+    "h": 155.6,
     "ret": [
      100,
      100,
@@ -5683,7 +6047,7 @@
     ]
    },
    "fb": {
-    "reach": 9723,
+    "reach": 9735,
     "follows": 17,
     "per1k": 1.7
    },
@@ -5698,7 +6062,7 @@
    "url": "https://www.facebook.com/reel/2367539000758332/",
    "weekday": 0,
    "hour": 3,
-   "age_h": 132.5,
+   "age_h": 156.6,
    "views_now": 543,
    "views_24h": 506,
    "views_72h": 543,
@@ -5706,7 +6070,7 @@
     "avg_s": 5.8,
     "len_s": 12.9,
     "pct": 45,
-    "h": 132.5,
+    "h": 156.6,
     "ret": [
      100,
      100,
@@ -5743,14 +6107,14 @@
    "url": "https://www.instagram.com/reel/DglHSeZBm_R/",
    "weekday": 0,
    "hour": 4,
-   "age_h": 131.5,
+   "age_h": 155.6,
    "views_now": 182,
    "views_24h": 182,
    "views_72h": 182,
    "watch": {
     "avg_s": 5.6,
     "skip3": 59,
-    "h": 131.5
+    "h": 155.6
    },
    "fb": {
     "reach": 141,
@@ -5768,14 +6132,14 @@
    "url": "https://www.instagram.com/reel/DglAahETmYR/",
    "weekday": 0,
    "hour": 3,
-   "age_h": 132.5,
+   "age_h": 156.6,
    "views_now": 11,
    "views_24h": 10,
    "views_72h": 11,
    "watch": {
     "avg_s": 1.8,
     "skip3": 91,
-    "h": 132.5
+    "h": 156.6
    },
    "fb": {
     "reach": 11,
@@ -5793,7 +6157,7 @@
    "url": "https://www.youtube.com/shorts/XK8iDcRZXi0",
    "weekday": 0,
    "hour": 4,
-   "age_h": 131.5,
+   "age_h": 155.5,
    "views_now": 321,
    "views_24h": 258,
    "views_72h": 320,
@@ -5801,7 +6165,7 @@
     "avg_s": 13,
     "len_s": 12,
     "pct": 111,
-    "h": 131.5
+    "h": 155.5
    },
    "fb": null,
    "clip": 7
@@ -5815,7 +6179,7 @@
    "url": "https://www.youtube.com/shorts/MpMf5ePG6Pk",
    "weekday": 0,
    "hour": 3,
-   "age_h": 132.5,
+   "age_h": 156.5,
    "views_now": 673,
    "views_24h": 579,
    "views_72h": 666,
@@ -5823,7 +6187,7 @@
     "avg_s": 12,
     "len_s": 13,
     "pct": 93,
-    "h": 132.5
+    "h": 156.5
    },
    "fb": null,
    "clip": 6
@@ -5837,7 +6201,7 @@
    "url": "https://t.me/fiveminute_daily_zh/60",
    "weekday": 0,
    "hour": 8,
-   "age_h": 127.6,
+   "age_h": 151.6,
    "views_now": 1,
    "views_24h": 1,
    "views_72h": 1,
@@ -5853,7 +6217,7 @@
    "url": "https://t.me/fiveminute_daily_zh/62",
    "weekday": 0,
    "hour": 8,
-   "age_h": 127.2,
+   "age_h": 151.3,
    "views_now": 1,
    "views_24h": 1,
    "views_72h": 1,
@@ -5888,7 +6252,7 @@
    "url": "https://t.me/fiveminute_daily/58",
    "weekday": 0,
    "hour": 20,
-   "age_h": 115.5,
+   "age_h": 139.6,
    "views_now": 1,
    "views_24h": 1,
    "views_72h": 1,
@@ -5904,7 +6268,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgmSyejB1tz",
    "weekday": 0,
    "hour": 15,
-   "age_h": 120.5,
+   "age_h": 144.6,
    "views_now": 62,
    "views_24h": 60,
    "views_72h": 62,
@@ -5933,7 +6297,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DglkedgyAbG",
    "weekday": 0,
    "hour": 8,
-   "age_h": 127.2,
+   "age_h": 151.3,
    "views_now": 7,
    "views_24h": 7,
    "views_72h": 7,
@@ -5968,7 +6332,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/Dglik2rDhoh",
    "weekday": 0,
    "hour": 8,
-   "age_h": 127.5,
+   "age_h": 151.6,
    "views_now": 487,
    "views_24h": 485,
    "views_72h": 487,
@@ -5984,7 +6348,7 @@
    "url": "https://www.facebook.com/reel/1687215906202434/",
    "weekday": 0,
    "hour": 19,
-   "age_h": 116.5,
+   "age_h": 140.6,
    "views_now": 9,
    "views_24h": 8,
    "views_72h": 8,
@@ -5992,7 +6356,7 @@
     "avg_s": 4.2,
     "len_s": 14.4,
     "pct": 29,
-    "h": 116.5,
+    "h": 140.6,
     "ret": [
      100,
      100,
@@ -6029,7 +6393,7 @@
    "url": "https://www.facebook.com/reel/1911060193406033/",
    "weekday": 0,
    "hour": 17,
-   "age_h": 118.5,
+   "age_h": 142.6,
    "views_now": 286,
    "views_24h": 284,
    "views_72h": 286,
@@ -6037,7 +6401,7 @@
     "avg_s": 7.5,
     "len_s": 10.7,
     "pct": 70,
-    "h": 118.5,
+    "h": 142.6,
     "ret": [
      100,
      100,
@@ -6070,7 +6434,7 @@
    "url": "https://www.facebook.com/reel/3308878855961886/",
    "weekday": 0,
    "hour": 16,
-   "age_h": 119.5,
+   "age_h": 143.6,
    "views_now": 16,
    "views_24h": 15,
    "views_72h": 16,
@@ -6078,7 +6442,7 @@
     "avg_s": 9.1,
     "len_s": 13.7,
     "pct": 66,
-    "h": 119.5,
+    "h": 143.6,
     "ret": [
      100,
      100,
@@ -6115,7 +6479,7 @@
    "url": "https://www.facebook.com/reel/1449637030573751/",
    "weekday": 0,
    "hour": 15,
-   "age_h": 120.5,
+   "age_h": 144.5,
    "views_now": 41,
    "views_24h": 32,
    "views_72h": 41,
@@ -6123,7 +6487,7 @@
     "avg_s": 8.9,
     "len_s": 79.4,
     "pct": 11,
-    "h": 120.5,
+    "h": 144.5,
     "ret": [
      100,
      100,
@@ -6196,7 +6560,7 @@
    "url": "https://www.facebook.com/reel/2450251339063150/",
    "weekday": 0,
    "hour": 9,
-   "age_h": 126.5,
+   "age_h": 150.6,
    "views_now": 14,
    "views_24h": 13,
    "views_72h": 14,
@@ -6204,7 +6568,7 @@
     "avg_s": 5.5,
     "len_s": 12,
     "pct": 46,
-    "h": 126.5,
+    "h": 150.6,
     "ret": [
      100,
      33,
@@ -6237,7 +6601,7 @@
    "url": "https://www.facebook.com/reel/1165918252600943/",
    "weekday": 0,
    "hour": 8,
-   "age_h": 127.2,
+   "age_h": 151.3,
    "views_now": 1393,
    "views_24h": 1373,
    "views_72h": 1392,
@@ -6245,7 +6609,7 @@
     "avg_s": 17.8,
     "len_s": 74.5,
     "pct": 24,
-    "h": 127.2,
+    "h": 151.3,
     "ret": [
      100,
      100,
@@ -6324,7 +6688,7 @@
    "url": "https://www.facebook.com/122112896613542603/posts/122116147545542603",
    "weekday": 0,
    "hour": 8,
-   "age_h": 127.5,
+   "age_h": 151.6,
    "views_now": 6,
    "views_24h": 5,
    "views_72h": 6,
@@ -6344,14 +6708,14 @@
    "url": "https://www.instagram.com/reel/DgmuSA5imbe/",
    "weekday": 0,
    "hour": 19,
-   "age_h": 116.5,
+   "age_h": 140.6,
    "views_now": 130,
    "views_24h": 130,
    "views_72h": 130,
    "watch": {
     "avg_s": 5.1,
     "skip3": 63,
-    "h": 116.5
+    "h": 140.6
    },
    "fb": {
     "reach": 110,
@@ -6369,14 +6733,14 @@
    "url": "https://www.instagram.com/reel/DgmgjeHSesL/",
    "weekday": 0,
    "hour": 17,
-   "age_h": 118.5,
+   "age_h": 142.6,
    "views_now": 28,
    "views_24h": 25,
    "views_72h": 28,
    "watch": {
     "avg_s": 4.2,
     "skip3": 78,
-    "h": 118.5
+    "h": 142.6
    },
    "fb": {
     "reach": 23,
@@ -6394,14 +6758,14 @@
    "url": "https://www.instagram.com/reel/DgmZr0YhmTy/",
    "weekday": 0,
    "hour": 16,
-   "age_h": 119.5,
+   "age_h": 143.6,
    "views_now": 46,
    "views_24h": 41,
    "views_72h": 46,
    "watch": {
     "avg_s": 6.7,
     "skip3": 53,
-    "h": 119.5
+    "h": 143.6
    },
    "fb": {
     "reach": 34,
@@ -6419,14 +6783,14 @@
    "url": "https://www.instagram.com/reel/DgmS7qjhudH/",
    "weekday": 0,
    "hour": 15,
-   "age_h": 120.5,
+   "age_h": 144.5,
    "views_now": 149,
    "views_24h": 145,
    "views_72h": 147,
    "watch": {
     "avg_s": 10.6,
     "skip3": 59,
-    "h": 120.5
+    "h": 144.5
    },
    "fb": {
     "reach": 134,
@@ -6456,14 +6820,14 @@
    "url": "https://www.instagram.com/reel/DglptPagoDj/",
    "weekday": 0,
    "hour": 9,
-   "age_h": 126.5,
+   "age_h": 150.5,
    "views_now": 20,
    "views_24h": 17,
    "views_72h": 20,
    "watch": {
     "avg_s": 3.6,
     "skip3": 78,
-    "h": 126.5
+    "h": 150.5
    },
    "fb": {
     "reach": 18,
@@ -6481,14 +6845,14 @@
    "url": "https://www.instagram.com/reel/Dglkte9I6Hw/",
    "weekday": 0,
    "hour": 8,
-   "age_h": 127.2,
+   "age_h": 151.3,
    "views_now": 154,
    "views_24h": 152,
    "views_72h": 154,
    "watch": {
     "avg_s": 16.4,
     "skip3": 46,
-    "h": 127.2
+    "h": 151.3
    },
    "fb": {
     "reach": 143,
@@ -6524,7 +6888,7 @@
    "url": "https://www.instagram.com/p/DglipinDJk2/",
    "weekday": 0,
    "hour": 8,
-   "age_h": 127.5,
+   "age_h": 151.6,
    "views_now": 4,
    "views_24h": 1,
    "views_72h": 3,
@@ -6544,7 +6908,7 @@
    "url": "https://www.youtube.com/shorts/yhMslIhjf08",
    "weekday": 0,
    "hour": 19,
-   "age_h": 116.5,
+   "age_h": 140.5,
    "views_now": 42,
    "views_24h": 28,
    "views_72h": 42,
@@ -6552,7 +6916,7 @@
     "avg_s": 9,
     "len_s": 15,
     "pct": 62,
-    "h": 116.5
+    "h": 140.5
    },
    "fb": null,
    "clip": 5
@@ -6566,7 +6930,7 @@
    "url": "https://www.youtube.com/shorts/tGRN7jVg0EE",
    "weekday": 0,
    "hour": 17,
-   "age_h": 118.5,
+   "age_h": 142.5,
    "views_now": 141,
    "views_24h": 66,
    "views_72h": 141,
@@ -6574,7 +6938,7 @@
     "avg_s": 11,
     "len_s": 11,
     "pct": 101,
-    "h": 118.5
+    "h": 142.5
    },
    "fb": null,
    "clip": 3
@@ -6588,7 +6952,7 @@
    "url": "https://www.youtube.com/shorts/_o7SaLtLfOA",
    "weekday": 0,
    "hour": 16,
-   "age_h": 119.5,
+   "age_h": 143.5,
    "views_now": 88,
    "views_24h": 61,
    "views_72h": 84,
@@ -6596,7 +6960,7 @@
     "avg_s": 12,
     "len_s": 14,
     "pct": 93,
-    "h": 119.5
+    "h": 143.5
    },
    "fb": null,
    "clip": 2
@@ -6610,15 +6974,15 @@
    "url": "https://www.youtube.com/shorts/obxVj3O8Pm4",
    "weekday": 0,
    "hour": 15,
-   "age_h": 120.5,
-   "views_now": 12,
+   "age_h": 144.5,
+   "views_now": 13,
    "views_24h": 6,
    "views_72h": 11,
    "watch": {
     "avg_s": 42,
     "len_s": 80,
     "pct": 53,
-    "h": 120.5
+    "h": 144.5
    },
    "fb": null,
    "short": "b/2026-12-06",
@@ -6644,15 +7008,15 @@
    "url": "https://www.youtube.com/shorts/i5n1xE9N1w4",
    "weekday": 0,
    "hour": 9,
-   "age_h": 126.5,
-   "views_now": 276,
+   "age_h": 150.5,
+   "views_now": 277,
    "views_24h": 215,
    "views_72h": 277,
    "watch": {
     "avg_s": 12,
     "len_s": 12,
     "pct": 107,
-    "h": 126.5
+    "h": 150.5
    },
    "fb": null,
    "clip": 1
@@ -6666,7 +7030,7 @@
    "url": "https://www.youtube.com/shorts/tuYTB5NBa0w",
    "weekday": 0,
    "hour": 8,
-   "age_h": 127.2,
+   "age_h": 151.2,
    "views_now": 15,
    "views_24h": 15,
    "views_72h": 15,
@@ -6674,7 +7038,7 @@
     "avg_s": 35,
     "len_s": 75,
     "pct": 48,
-    "h": 127.2
+    "h": 151.2
    },
    "fb": null,
    "short": "2026-12-06",
@@ -6796,14 +7160,14 @@
    "url": "https://www.instagram.com/reel/DgiifmJNtP8/",
    "weekday": 6,
    "hour": 4,
-   "age_h": 155.5,
+   "age_h": 179.6,
    "views_now": 144,
    "views_24h": 143,
    "views_72h": 143,
    "watch": {
     "avg_s": 5.1,
     "skip3": 60,
-    "h": 155.5
+    "h": 179.6
    },
    "fb": {
     "reach": 122,
@@ -6821,14 +7185,14 @@
    "url": "https://www.instagram.com/reel/DgiboCFqN44/",
    "weekday": 6,
    "hour": 3,
-   "age_h": 156.5,
+   "age_h": 180.6,
    "views_now": 6,
    "views_24h": 5,
    "views_72h": 6,
    "watch": {
     "avg_s": 2.9,
     "skip3": 67,
-    "h": 156.5
+    "h": 180.6
    },
    "fb": {
     "reach": 6,
@@ -6846,7 +7210,7 @@
    "url": "https://www.youtube.com/shorts/N0su7QpOtjk",
    "weekday": 6,
    "hour": 4,
-   "age_h": 155.5,
+   "age_h": 179.5,
    "views_now": 95,
    "views_24h": 50,
    "views_72h": 94,
@@ -6854,7 +7218,7 @@
     "avg_s": 10,
     "len_s": 14,
     "pct": 78,
-    "h": 155.5
+    "h": 179.5
    },
    "fb": null,
    "clip": 6
@@ -6868,7 +7232,7 @@
    "url": "https://www.youtube.com/shorts/nuGtFZ954HU",
    "weekday": 6,
    "hour": 3,
-   "age_h": 156.5,
+   "age_h": 180.5,
    "views_now": 103,
    "views_24h": 38,
    "views_72h": 103,
@@ -6876,7 +7240,7 @@
     "avg_s": 12,
     "len_s": 12,
     "pct": 103,
-    "h": 156.5
+    "h": 180.5
    },
    "fb": null,
    "clip": 5
@@ -6890,7 +7254,7 @@
    "url": "https://t.me/fiveminute_daily_zh/57",
    "weekday": 6,
    "hour": 8,
-   "age_h": 151.7,
+   "age_h": 175.7,
    "views_now": 1,
    "views_24h": 1,
    "views_72h": 1,
@@ -6906,7 +7270,7 @@
    "url": "https://t.me/fiveminute_daily_zh/59",
    "weekday": 6,
    "hour": 8,
-   "age_h": 151.5,
+   "age_h": 175.5,
    "views_now": 1,
    "views_24h": 1,
    "views_72h": 1,
@@ -6941,7 +7305,7 @@
    "url": "https://t.me/fiveminute_daily/56",
    "weekday": 6,
    "hour": 20,
-   "age_h": 139.5,
+   "age_h": 163.6,
    "views_now": 1,
    "views_24h": 1,
    "views_72h": 1,
@@ -6957,7 +7321,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/Dgjt_doAt5j",
    "weekday": 6,
    "hour": 15,
-   "age_h": 144.5,
+   "age_h": 168.6,
    "views_now": 57,
    "views_24h": 56,
    "views_72h": 57,
@@ -6986,7 +7350,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/Dgi98nLBypS",
    "weekday": 6,
    "hour": 8,
-   "age_h": 151.5,
+   "age_h": 175.6,
    "views_now": 12,
    "views_24h": 12,
    "views_72h": 12,
@@ -7021,7 +7385,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/Dgi9UOwHYhm",
    "weekday": 6,
    "hour": 8,
-   "age_h": 151.6,
+   "age_h": 175.6,
    "views_now": 262,
    "views_24h": 259,
    "views_72h": 262,
@@ -7037,7 +7401,7 @@
    "url": "https://www.facebook.com/reel/2632816823893487/",
    "weekday": 6,
    "hour": 18,
-   "age_h": 141.5,
+   "age_h": 165.6,
    "views_now": 583,
    "views_24h": 496,
    "views_72h": 582,
@@ -7045,7 +7409,7 @@
     "avg_s": 6.2,
     "len_s": 10.4,
     "pct": 60,
-    "h": 141.5,
+    "h": 165.6,
     "ret": [
      100,
      100,
@@ -7078,7 +7442,7 @@
    "url": "https://www.facebook.com/reel/973286312315320/",
    "weekday": 6,
    "hour": 17,
-   "age_h": 142.5,
+   "age_h": 166.6,
    "views_now": 256,
    "views_24h": 251,
    "views_72h": 256,
@@ -7086,7 +7450,7 @@
     "avg_s": 5.8,
     "len_s": 10.2,
     "pct": 57,
-    "h": 142.5,
+    "h": 166.6,
     "ret": [
      100,
      100,
@@ -7119,7 +7483,7 @@
    "url": "https://www.facebook.com/reel/2649973405466147/",
    "weekday": 6,
    "hour": 16,
-   "age_h": 143.5,
+   "age_h": 167.6,
    "views_now": 308,
    "views_24h": 300,
    "views_72h": 308,
@@ -7127,7 +7491,7 @@
     "avg_s": 6.8,
     "len_s": 12.3,
     "pct": 55,
-    "h": 143.5,
+    "h": 167.6,
     "ret": [
      100,
      100,
@@ -7164,7 +7528,7 @@
    "url": "https://www.facebook.com/reel/29523883207292382/",
    "weekday": 6,
    "hour": 15,
-   "age_h": 144.5,
+   "age_h": 168.5,
    "views_now": 13,
    "views_24h": 9,
    "views_72h": 13,
@@ -7172,7 +7536,7 @@
     "avg_s": 4.1,
     "len_s": 65.2,
     "pct": 6,
-    "h": 144.5,
+    "h": 168.5,
     "ret": [
      100,
      100,
@@ -7245,15 +7609,15 @@
    "url": "https://www.facebook.com/reel/3113473948990927/",
    "weekday": 6,
    "hour": 15,
-   "age_h": 144.7,
-   "views_now": 57,
+   "age_h": 168.8,
+   "views_now": 58,
    "views_24h": 36,
    "views_72h": 57,
    "watch": {
-    "avg_s": 9.7,
+    "avg_s": 9.5,
     "len_s": 34.8,
-    "pct": 28,
-    "h": 144.7,
+    "pct": 27,
+    "h": 168.8,
     "ret": [
      89,
      89,
@@ -7328,7 +7692,7 @@
    "url": "https://www.facebook.com/reel/1896284525049416/",
    "weekday": 6,
    "hour": 9,
-   "age_h": 150.5,
+   "age_h": 174.6,
    "views_now": 33,
    "views_24h": 22,
    "views_72h": 32,
@@ -7336,7 +7700,7 @@
     "avg_s": 13.4,
     "len_s": 11.3,
     "pct": 100,
-    "h": 150.5,
+    "h": 174.6,
     "ret": [
      100,
      100,
@@ -7369,7 +7733,7 @@
    "url": "https://www.facebook.com/reel/2382087859221557/",
    "weekday": 6,
    "hour": 8,
-   "age_h": 151.5,
+   "age_h": 175.5,
    "views_now": 211,
    "views_24h": 202,
    "views_72h": 210,
@@ -7377,7 +7741,7 @@
     "avg_s": 16,
     "len_s": 58.6,
     "pct": 27,
-    "h": 151.5,
+    "h": 175.5,
     "ret": [
      100,
      100,
@@ -7476,14 +7840,14 @@
    "url": "https://www.instagram.com/reel/DgkCnlTv9cj/",
    "weekday": 6,
    "hour": 18,
-   "age_h": 141.5,
+   "age_h": 165.6,
    "views_now": 18,
    "views_24h": 17,
    "views_72h": 18,
    "watch": {
     "avg_s": 3,
     "skip3": 77,
-    "h": 141.5
+    "h": 165.6
    },
    "fb": {
     "reach": 17,
@@ -7501,17 +7865,17 @@
    "url": "https://www.instagram.com/reel/Dgj7xB8qvQ6/",
    "weekday": 6,
    "hour": 17,
-   "age_h": 142.5,
-   "views_now": 53,
+   "age_h": 166.6,
+   "views_now": 56,
    "views_24h": 51,
    "views_72h": 53,
    "watch": {
-    "avg_s": 4.5,
-    "skip3": 50,
-    "h": 142.5
+    "avg_s": 4.4,
+    "skip3": 51,
+    "h": 166.6
    },
    "fb": {
-    "reach": 42,
+    "reach": 43,
     "follows": null,
     "per1k": null
    },
@@ -7526,14 +7890,14 @@
    "url": "https://www.instagram.com/reel/Dgj06grSzqx/",
    "weekday": 6,
    "hour": 16,
-   "age_h": 143.5,
+   "age_h": 167.6,
    "views_now": 4,
    "views_24h": 2,
    "views_72h": 4,
    "watch": {
     "avg_s": 2.5,
     "skip3": 75,
-    "h": 143.5
+    "h": 167.6
    },
    "fb": {
     "reach": 4,
@@ -7551,14 +7915,14 @@
    "url": "https://www.instagram.com/reel/DgjuGRLoFBB/",
    "weekday": 6,
    "hour": 15,
-   "age_h": 144.5,
+   "age_h": 168.5,
    "views_now": 28,
    "views_24h": 22,
    "views_72h": 28,
    "watch": {
     "avg_s": 5.4,
     "skip3": 60,
-    "h": 144.5
+    "h": 168.5
    },
    "fb": {
     "reach": 25,
@@ -7588,14 +7952,14 @@
    "url": "https://www.instagram.com/reel/DgjE0abB-sZ/",
    "weekday": 6,
    "hour": 9,
-   "age_h": 150.5,
+   "age_h": 174.6,
    "views_now": 23,
    "views_24h": 20,
    "views_72h": 23,
    "watch": {
     "avg_s": 4.3,
     "skip3": 55,
-    "h": 150.5
+    "h": 174.6
    },
    "fb": {
     "reach": 20,
@@ -7613,17 +7977,17 @@
    "url": "https://www.instagram.com/reel/Dgi-FYyu6z3/",
    "weekday": 6,
    "hour": 8,
-   "age_h": 151.5,
-   "views_now": 11,
+   "age_h": 175.5,
+   "views_now": 12,
    "views_24h": 10,
    "views_72h": 11,
    "watch": {
-    "avg_s": 6,
-    "skip3": 55,
-    "h": 151.5
+    "avg_s": 6.1,
+    "skip3": 50,
+    "h": 175.5
    },
    "fb": {
-    "reach": 12,
+    "reach": 13,
     "follows": null,
     "per1k": null
    },
@@ -7656,7 +8020,7 @@
    "url": "https://www.instagram.com/p/Dgi9Y6gmlYP/",
    "weekday": 6,
    "hour": 8,
-   "age_h": 151.6,
+   "age_h": 175.6,
    "views_now": 9,
    "views_24h": 5,
    "views_72h": 7,
@@ -7676,7 +8040,7 @@
    "url": "https://www.youtube.com/shorts/aAwcAJAbB9c",
    "weekday": 6,
    "hour": 18,
-   "age_h": 141.5,
+   "age_h": 165.5,
    "views_now": 395,
    "views_24h": 221,
    "views_72h": 391,
@@ -7684,7 +8048,7 @@
     "avg_s": 9,
     "len_s": 11,
     "pct": 90,
-    "h": 141.5
+    "h": 165.5
    },
    "fb": null,
    "clip": 4
@@ -7698,7 +8062,7 @@
    "url": "https://www.youtube.com/shorts/7m76srki-3A",
    "weekday": 6,
    "hour": 17,
-   "age_h": 142.5,
+   "age_h": 166.5,
    "views_now": 8,
    "views_24h": 5,
    "views_72h": 8,
@@ -7706,7 +8070,7 @@
     "avg_s": 12,
     "len_s": 11,
     "pct": 113,
-    "h": 142.5
+    "h": 166.5
    },
    "fb": null,
    "clip": 3
@@ -7720,7 +8084,7 @@
    "url": "https://www.youtube.com/shorts/MHvGTXb3R4U",
    "weekday": 6,
    "hour": 16,
-   "age_h": 143.5,
+   "age_h": 167.5,
    "views_now": 204,
    "views_24h": 117,
    "views_72h": 203,
@@ -7728,7 +8092,7 @@
     "avg_s": 13,
     "len_s": 13,
     "pct": 104,
-    "h": 143.5
+    "h": 167.5
    },
    "fb": null,
    "clip": 2
@@ -7742,7 +8106,7 @@
    "url": "https://www.youtube.com/shorts/jsjR0PAp_Ao",
    "weekday": 6,
    "hour": 15,
-   "age_h": 144.5,
+   "age_h": 168.5,
    "views_now": 62,
    "views_24h": 35,
    "views_72h": 61,
@@ -7750,7 +8114,7 @@
     "avg_s": 39,
     "len_s": 66,
     "pct": 60,
-    "h": 144.5
+    "h": 168.5
    },
    "fb": null,
    "short": "b/2026-12-05",
@@ -7776,7 +8140,7 @@
    "url": "https://www.youtube.com/shorts/h5EHihqiNEE",
    "weekday": 6,
    "hour": 9,
-   "age_h": 150.5,
+   "age_h": 174.5,
    "views_now": 627,
    "views_24h": 251,
    "views_72h": 627,
@@ -7784,7 +8148,7 @@
     "avg_s": 12,
     "len_s": 12,
     "pct": 102,
-    "h": 150.5
+    "h": 174.5
    },
    "fb": null,
    "clip": 1
@@ -7798,7 +8162,7 @@
    "url": "https://www.youtube.com/shorts/03Od8-xL45s",
    "weekday": 6,
    "hour": 8,
-   "age_h": 151.5,
+   "age_h": 175.5,
    "views_now": 221,
    "views_24h": 97,
    "views_72h": 221,
@@ -7806,7 +8170,7 @@
     "avg_s": 34,
     "len_s": 59,
     "pct": 58,
-    "h": 151.5
+    "h": 175.5
    },
    "fb": null,
    "short": "2026-12-05",
@@ -7838,7 +8202,7 @@
    "url": "https://t.me/fiveminute_daily_zh/54",
    "weekday": 5,
    "hour": 8,
-   "age_h": 175.5,
+   "age_h": 199.6,
    "views_now": 2,
    "views_24h": 1,
    "views_72h": 1,
@@ -7854,7 +8218,7 @@
    "url": "https://t.me/fiveminute_daily_zh/56",
    "weekday": 5,
    "hour": 8,
-   "age_h": 175.1,
+   "age_h": 199.1,
    "views_now": 1,
    "views_24h": 1,
    "views_72h": 1,
@@ -7889,7 +8253,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DghW7h-RymH",
    "weekday": 5,
    "hour": 17,
-   "age_h": 166.5,
+   "age_h": 190.6,
    "views_now": 70,
    "views_24h": 64,
    "views_72h": 69,
@@ -7918,7 +8282,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DggaN-Lx-n5",
    "weekday": 5,
    "hour": 8,
-   "age_h": 175.3,
+   "age_h": 199.4,
    "views_now": 260,
    "views_24h": 250,
    "views_72h": 256,
@@ -7953,7 +8317,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DggZu7ClN3n",
    "weekday": 5,
    "hour": 8,
-   "age_h": 175.4,
+   "age_h": 199.5,
    "views_now": 19,
    "views_24h": 12,
    "views_72h": 13,
@@ -8386,14 +8750,14 @@
    "url": "https://www.instagram.com/reel/Dghd1RxhZ4_/",
    "weekday": 5,
    "hour": 18,
-   "age_h": 165.5,
+   "age_h": 189.6,
    "views_now": 123,
    "views_24h": 116,
    "views_72h": 123,
    "watch": {
     "avg_s": 3.4,
     "skip3": 73,
-    "h": 165.5
+    "h": 189.6
    },
    "fb": {
     "reach": 101,
@@ -8411,14 +8775,14 @@
    "url": "https://www.instagram.com/reel/DghXG_CODaX/",
    "weekday": 5,
    "hour": 17,
-   "age_h": 166.5,
+   "age_h": 190.5,
    "views_now": 172,
    "views_24h": 158,
    "views_72h": 170,
    "watch": {
     "avg_s": 10.7,
     "skip3": 50,
-    "h": 166.5
+    "h": 190.5
    },
    "fb": {
     "reach": 153,
@@ -8448,14 +8812,14 @@
    "url": "https://www.instagram.com/reel/DghQNoZsCrO/",
    "weekday": 5,
    "hour": 16,
-   "age_h": 167.5,
+   "age_h": 191.5,
    "views_now": 166,
    "views_24h": 166,
    "views_72h": 166,
    "watch": {
     "avg_s": 4,
     "skip3": 66,
-    "h": 167.5
+    "h": 191.5
    },
    "fb": {
     "reach": 137,
@@ -8473,14 +8837,14 @@
    "url": "https://www.instagram.com/reel/DghJ3cHpTmI/",
    "weekday": 5,
    "hour": 15,
-   "age_h": 168.4,
+   "age_h": 192.5,
    "views_now": 149,
    "views_24h": 148,
    "views_72h": 148,
    "watch": {
     "avg_s": 4.8,
     "skip3": 65,
-    "h": 168.4
+    "h": 192.5
    },
    "fb": {
     "reach": 119,
@@ -8611,7 +8975,7 @@
    "url": "https://www.youtube.com/shorts/BjcltY0Nzv0",
    "weekday": 5,
    "hour": 18,
-   "age_h": 165.5,
+   "age_h": 189.5,
    "views_now": 141,
    "views_24h": 74,
    "views_72h": 143,
@@ -8619,7 +8983,7 @@
     "avg_s": 10,
     "len_s": 10,
     "pct": 104,
-    "h": 165.5
+    "h": 189.5
    },
    "fb": null,
    "clip": 4
@@ -8633,7 +8997,7 @@
    "url": "https://www.youtube.com/shorts/HF-zgmehu2Q",
    "weekday": 5,
    "hour": 17,
-   "age_h": 166.5,
+   "age_h": 190.5,
    "views_now": 52,
    "views_24h": 21,
    "views_72h": 50,
@@ -8641,7 +9005,7 @@
     "avg_s": 29,
     "len_s": 63,
     "pct": 46,
-    "h": 166.5
+    "h": 190.5
    },
    "fb": null,
    "short": "b/2026-12-04",
@@ -8667,7 +9031,7 @@
    "url": "https://www.youtube.com/shorts/wMJhH3a4Ne8",
    "weekday": 5,
    "hour": 16,
-   "age_h": 167.5,
+   "age_h": 191.5,
    "views_now": 88,
    "views_24h": 26,
    "views_72h": 86,
@@ -8675,7 +9039,7 @@
     "avg_s": 12,
     "len_s": 10,
     "pct": 123,
-    "h": 167.5
+    "h": 191.5
    },
    "fb": null,
    "clip": 3
@@ -8795,7 +9159,7 @@
    "url": "https://t.me/fiveminute_daily/54",
    "weekday": 5,
    "hour": 20,
-   "age_h": 163.5,
+   "age_h": 187.6,
    "views_now": 2,
    "views_24h": 2,
    "views_72h": 2,
@@ -8811,7 +9175,7 @@
    "url": "https://t.me/fiveminute_daily_zh/51",
    "weekday": 4,
    "hour": 8,
-   "age_h": 199.5,
+   "age_h": 223.6,
    "views_now": 2,
    "views_24h": 1,
    "views_72h": 1,
@@ -8827,7 +9191,7 @@
    "url": "https://t.me/fiveminute_daily_zh/53",
    "weekday": 4,
    "hour": 8,
-   "age_h": 199.3,
+   "age_h": 223.3,
    "views_now": 2,
    "views_24h": 1,
    "views_72h": 1,
@@ -8862,7 +9226,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/Dgd1ksFzagD",
    "weekday": 4,
    "hour": 8,
-   "age_h": 199.3,
+   "age_h": 223.4,
    "views_now": 27,
    "views_24h": 22,
    "views_72h": 26,
@@ -8897,7 +9261,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/Dgd077EkV2j",
    "weekday": 4,
    "hour": 8,
-   "age_h": 199.4,
+   "age_h": 223.5,
    "views_now": 218,
    "views_24h": 208,
    "views_72h": 212,
@@ -9391,7 +9755,7 @@
    "url": "https://t.me/fiveminute_daily/51",
    "weekday": 4,
    "hour": 20,
-   "age_h": 187.5,
+   "age_h": 211.6,
    "views_now": 2,
    "views_24h": 1,
    "views_72h": 2,
@@ -9407,7 +9771,7 @@
    "url": "https://t.me/fiveminute_daily/53",
    "weekday": 4,
    "hour": 21,
-   "age_h": 186.5,
+   "age_h": 210.5,
    "views_now": 2,
    "views_24h": 1,
    "views_72h": 2,
@@ -9442,7 +9806,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgeytojhgBd",
    "weekday": 4,
    "hour": 17,
-   "age_h": 190.4,
+   "age_h": 214.5,
    "views_now": 3,
    "views_24h": 3,
    "views_72h": 3,
@@ -9751,7 +10115,7 @@
    "url": "https://t.me/fiveminute_daily_zh/48",
    "weekday": 3,
    "hour": 8,
-   "age_h": 223.5,
+   "age_h": 247.6,
    "views_now": 2,
    "views_24h": 2,
    "views_72h": 2,
@@ -9767,7 +10131,7 @@
    "url": "https://t.me/fiveminute_daily_zh/50",
    "weekday": 3,
    "hour": 16,
-   "age_h": 215.3,
+   "age_h": 239.3,
    "views_now": 2,
    "views_24h": 2,
    "views_72h": 2,
@@ -9802,7 +10166,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgcH8nIujzn",
    "weekday": 3,
    "hour": 16,
-   "age_h": 215.3,
+   "age_h": 239.3,
    "views_now": 15,
    "views_24h": 14,
    "views_72h": 15,
@@ -9837,7 +10201,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgbQCn3iYcV",
    "weekday": 3,
    "hour": 8,
-   "age_h": 223.4,
+   "age_h": 247.5,
    "views_now": 94,
    "views_24h": 93,
    "views_72h": 94,
@@ -10063,7 +10427,7 @@
    "url": "https://t.me/fiveminute_daily/48",
    "weekday": 3,
    "hour": 20,
-   "age_h": 211.5,
+   "age_h": 235.6,
    "views_now": 2,
    "views_24h": 2,
    "views_72h": 2,
@@ -10171,7 +10535,7 @@
    "url": "https://t.me/fiveminute_daily/50",
    "weekday": 3,
    "hour": 21,
-   "age_h": 210.5,
+   "age_h": 234.5,
    "views_now": 2,
    "views_24h": 1,
    "views_72h": 2,
@@ -10334,7 +10698,7 @@
    "url": "https://t.me/fiveminute_daily_zh/45",
    "weekday": 2,
    "hour": 8,
-   "age_h": 247.5,
+   "age_h": 271.6,
    "views_now": 2,
    "views_24h": 2,
    "views_72h": 2,
@@ -10350,7 +10714,7 @@
    "url": "https://t.me/fiveminute_daily_zh/47",
    "weekday": 2,
    "hour": 8,
-   "age_h": 247.4,
+   "age_h": 271.5,
    "views_now": 2,
    "views_24h": 2,
    "views_72h": 2,
@@ -10385,7 +10749,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgYrQbJsOPX",
    "weekday": 2,
    "hour": 8,
-   "age_h": 247.4,
+   "age_h": 271.5,
    "views_now": 3,
    "views_24h": 3,
    "views_72h": 3,
@@ -10420,7 +10784,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgYrD--DdNk",
    "weekday": 2,
    "hour": 8,
-   "age_h": 247.5,
+   "age_h": 271.5,
    "views_now": 55,
    "views_24h": 55,
    "views_72h": 55,
@@ -10606,7 +10970,7 @@
    "url": "https://t.me/fiveminute_daily/45",
    "weekday": 2,
    "hour": 20,
-   "age_h": 235.5,
+   "age_h": 259.6,
    "views_now": 2,
    "views_24h": 1,
    "views_72h": 2,
@@ -10622,7 +10986,7 @@
    "url": "https://t.me/fiveminute_daily/47",
    "weekday": 2,
    "hour": 21,
-   "age_h": 234.4,
+   "age_h": 258.5,
    "views_now": 2,
    "views_24h": 1,
    "views_72h": 2,
@@ -10657,7 +11021,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgaEUg_xIoh",
    "weekday": 2,
    "hour": 21,
-   "age_h": 234.5,
+   "age_h": 258.5,
    "views_now": 12,
    "views_24h": 11,
    "views_72h": 12,
@@ -10822,7 +11186,7 @@
    "url": "https://t.me/fiveminute_daily_zh/43",
    "weekday": 1,
    "hour": 8,
-   "age_h": 271.6,
+   "age_h": 295.6,
    "views_now": 2,
    "views_24h": null,
    "views_72h": 2,
@@ -10838,7 +11202,7 @@
    "url": "https://t.me/fiveminute_daily/42",
    "weekday": 1,
    "hour": 20,
-   "age_h": 259.5,
+   "age_h": 283.6,
    "views_now": 2,
    "views_24h": 2,
    "views_72h": 2,
@@ -10854,7 +11218,7 @@
    "url": "https://t.me/fiveminute_daily/44",
    "weekday": 1,
    "hour": 21,
-   "age_h": 258.4,
+   "age_h": 282.5,
    "views_now": 2,
    "views_24h": 1,
    "views_72h": 2,
@@ -10889,7 +11253,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgXffAsK3-r",
    "weekday": 1,
    "hour": 21,
-   "age_h": 258.5,
+   "age_h": 282.5,
    "views_now": 4,
    "views_24h": 4,
    "views_72h": 4,
@@ -10924,7 +11288,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgWGDBxmuLr",
    "weekday": 1,
    "hour": 8,
-   "age_h": 271.5,
+   "age_h": 295.5,
    "views_now": 14,
    "views_24h": null,
    "views_72h": 14,
@@ -11130,7 +11494,7 @@
    "url": "https://t.me/fiveminute_daily_zh/40",
    "weekday": 0,
    "hour": 8,
-   "age_h": 295.6,
+   "age_h": 319.6,
    "views_now": 2,
    "views_24h": 1,
    "views_72h": 2,
@@ -11146,7 +11510,7 @@
    "url": "https://t.me/fiveminute_daily_zh/42",
    "weekday": 0,
    "hour": 8,
-   "age_h": 295.4,
+   "age_h": 319.5,
    "views_now": 2,
    "views_24h": 1,
    "views_72h": 2,
@@ -11181,7 +11545,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgThkschpRd",
    "weekday": 0,
    "hour": 8,
-   "age_h": 295.4,
+   "age_h": 319.5,
    "views_now": 36,
    "views_24h": 31,
    "views_72h": 36,
@@ -11216,7 +11580,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgThao2mQQZ",
    "weekday": 0,
    "hour": 8,
-   "age_h": 295.5,
+   "age_h": 319.5,
    "views_now": 155,
    "views_24h": 154,
    "views_72h": 155,
@@ -11402,7 +11766,7 @@
    "url": "https://t.me/fiveminute_daily/39",
    "weekday": 0,
    "hour": 20,
-   "age_h": 283.5,
+   "age_h": 307.6,
    "views_now": 2,
    "views_24h": 2,
    "views_72h": 2,
@@ -11418,7 +11782,7 @@
    "url": "https://t.me/fiveminute_daily/41",
    "weekday": 0,
    "hour": 21,
-   "age_h": 282.4,
+   "age_h": 306.5,
    "views_now": 2,
    "views_24h": 2,
    "views_72h": 2,
@@ -11453,7 +11817,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgU6qM-hu15",
    "weekday": 0,
    "hour": 21,
-   "age_h": 282.5,
+   "age_h": 306.5,
    "views_now": 11,
    "views_24h": 11,
    "views_72h": 11,
@@ -11618,7 +11982,7 @@
    "url": "https://t.me/fiveminute_daily_zh/37",
    "weekday": 6,
    "hour": 8,
-   "age_h": 319.5,
+   "age_h": 343.6,
    "views_now": 2,
    "views_24h": 1,
    "views_72h": 2,
@@ -11634,7 +11998,7 @@
    "url": "https://t.me/fiveminute_daily_zh/39",
    "weekday": 6,
    "hour": 8,
-   "age_h": 319.4,
+   "age_h": 343.5,
    "views_now": 2,
    "views_24h": 1,
    "views_72h": 2,
@@ -11669,7 +12033,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgQ87fKhr_n",
    "weekday": 6,
    "hour": 8,
-   "age_h": 319.4,
+   "age_h": 343.5,
    "views_now": 46,
    "views_24h": 46,
    "views_72h": 46,
@@ -11704,7 +12068,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgQ8vvroSdn",
    "weekday": 6,
    "hour": 8,
-   "age_h": 319.5,
+   "age_h": 343.5,
    "views_now": 136,
    "views_24h": 136,
    "views_72h": 136,
@@ -11890,7 +12254,7 @@
    "url": "https://t.me/fiveminute_daily/36",
    "weekday": 6,
    "hour": 20,
-   "age_h": 307.5,
+   "age_h": 331.6,
    "views_now": 2,
    "views_24h": 2,
    "views_72h": 2,
@@ -11906,7 +12270,7 @@
    "url": "https://t.me/fiveminute_daily/38",
    "weekday": 6,
    "hour": 21,
-   "age_h": 306.5,
+   "age_h": 330.5,
    "views_now": 2,
    "views_24h": 2,
    "views_72h": 2,
@@ -11941,7 +12305,7 @@
    "url": "https://www.threads.com/@fiveminute.brief/post/DgSVz8Khtmy",
    "weekday": 6,
    "hour": 21,
-   "age_h": 306.5,
+   "age_h": 330.5,
    "views_now": 1,
    "views_24h": 1,
    "views_72h": 1,
