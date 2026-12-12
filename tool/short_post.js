@@ -220,6 +220,28 @@ async function facebookReel(page, url, title, description) {
   return st.video_id;
 }
 
+// FB 縮圖（使用者 2026-12-12 核可，學價值股雷達）：影片網址旁邊的 日期[-b][-cN]-cover.jpg（tool/explainer/cover.js 出片時做的）
+// 上傳成這支影片的縮圖。沒有縮圖檔、或 Facebook 不收，都只寫一行提醒，不算發文失敗（影片照樣用 Facebook 自動選的畫面）
+async function facebookThumb(videoId, url, page) {
+  const img = url.replace(/\.mp4$/, '-cover.jpg');
+  const r = await fetch(img);
+  if (!r.ok) { console.log('Facebook 縮圖：沒有縮圖檔（' + img + ' ' + r.status + '），用自動縮圖'); return false; }
+  const buf = Buffer.from(await r.arrayBuffer());
+  let last = '';
+  for (let i = 0; i < 3; i++) {
+    if (i) await sleep(20000);  // 剛發布的影片可能還在處理，等一下再試
+    const f = new FormData();
+    f.append('access_token', page.token); f.append('is_preferred', 'true');
+    f.append('source', new Blob([buf], { type: 'image/jpeg' }), 'cover.jpg');
+    const res = await fetch(GRAPH + '/' + videoId + '/thumbnails', { method: 'POST', body: f });
+    const j = await res.json().catch(() => ({}));
+    if (res.ok && !j.error) { console.log('Facebook 縮圖：已換成封面（' + img.split('/').pop() + '）'); return true; }
+    last = res.status + ' ' + ((j.error && j.error.message) || '');
+  }
+  console.log('注意：Facebook 縮圖沒換成（影片已發，用自動縮圖）：' + last.slice(0, 200));
+  return false;
+}
+
 async function facebookVideo(short, url, page, c) {
   const title = c ? c.title : short.title, description = c ? c.caption('facebook') : captionOf(short, 'facebook');
   // /videos 讀不到就丟錯（和以前一樣，寧可不貼也不要重複貼）；/video_reels 讀不到只少一道保險
@@ -229,6 +251,7 @@ async function facebookVideo(short, url, page, c) {
   if (old) { short.fbVideo = old.id; return 'skipped'; }
   try {
     short.fbVideo = await facebookReel(page, url, title, description);
+    await facebookThumb(short.fbVideo, url, page).catch(e => console.log('注意：Facebook 縮圖沒換成：' + e.message));
     return 'posted';
   } catch (e) {
     console.warn(e.message + '，改用一般影片上傳');
@@ -238,6 +261,7 @@ async function facebookVideo(short, url, page, c) {
   }
   const v = await call('POST', GRAPH + '/' + page.id + '/videos', { file_url: url, title, description, access_token: page.token }, 'Facebook');
   short.fbVideo = v.id;
+  await facebookThumb(v.id, url, page).catch(e => console.log('注意：Facebook 縮圖沒換成：' + e.message));
   return 'posted';
 }
 
@@ -474,6 +498,6 @@ async function postClip(short, n, env) {
   if (failed.length) throw new Error('短版 ' + n + ' 有 ' + failed.length + ' 個平台沒發出去：\n' + failed.join('\n'));
 }
 
-module.exports = { FOLLOW, headOf, isB, sufOf, vPath, captionOf, commentOf, videoOf, clipHead, clipCaption, PLATFORMS };
+module.exports = { facebookThumb, FOLLOW, headOf, isB, sufOf, vPath, captionOf, commentOf, videoOf, clipHead, clipCaption, PLATFORMS };
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });

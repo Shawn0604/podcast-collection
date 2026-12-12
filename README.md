@@ -710,7 +710,8 @@ podcast-collection/
 | 42 | 開頭情緒（使用者 2026-12-07 同意）：12/7 起兩支 `short.json` 的 `self_review.emotion` 是怕、比、錢包其中一個，第一句有感覺也有大數字、沒有「崩盤」「竟然」這類字；後台〈選題〉每支有〈情緒〉；一週後（12/14）比三種的平均觸及和追蹤 | 12/7；12/14 | `issues/日期/short.json`、後台〈選題〉 |
 | 43 | 爆款續集（使用者 2026-12-07 同意）：下一次有一支 FB 觸及破 5,000，下一支該做的（週一到週五早上那支、週末傍晚那支）是它的續集（`self_review.sequel`、開場是新的數字、第二句接上一支），check_short 沒有因為 7 天不撞題擋下；之後比續集和原本那支的追蹤 | 下一次爆款 | `node tool/sequel.js routine`、傍晚那支 `b/short.json`、後台〈選題〉 |
 | 44 | 每日台股收盤（使用者 2026-12-07：照豪享生活）：12/8 起每個交易日傍晚那支是收盤，約 105–120 秒、刊頭有日期、第 5 場猜一題、倒數第二場三件事，影片沒有因為超過 88 秒被擋；一週後（12/15）比收盤和之前傍晚那支的 FB 觀看、追蹤 | 12/8 起每個交易日 | `issues/DATE/b/short.json`、short.yml、後台〈選題〉 |
-| 45 | FB 不再自動多一則限時動態（使用者 2026-12-12：「FB 還是會無限分享」）：短影音改用 Reels 專用上傳後，下一支 FB 短影音發出時 Business Suite〈限時動態〉同一分鐘沒有新的一則；short.yml／clips.yml 紀錄沒有「改用一般影片上傳」；還有就加發完刪限動 | 12/13 早上第一支 | Business Suite〈內容〉→〈限時動態〉、short.yml／clips.yml 紀錄 |
+| 45 | FB 不再自動多一則限時動態（使用者 2026-12-12：「FB 還是會無限分享」）：短影音改用 Reels 專用上傳後，下一支 FB 短影音發出時 Business Suite〈限時動態〉同一分鐘沒有新的一則；short.yml／clips.yml 紀錄沒有「改用一般影片上傳」；還有就加發完刪限動。12/12 晚上：改了沒用，改版後 4 支每支還是多一則（使用者截圖），刪限動要使用者同意 | 12/13 早上第一支 | Business Suite〈內容〉→〈限時動態〉、short.yml／clips.yml 紀錄 |
+| 46 | FB 縮圖換成問題型封面（使用者 2026-12-12 核可，學價值股雷達）：12/13 起兩支 `short.json` 有 `thumb`、每場 beat 有 `thumb`；short.yml 做出 `日期[-b]-cover.jpg`、`-cN-cover.jpg`；short.yml／clips.yml 紀錄有「Facebook 縮圖：已換成封面」（不是「沒換成」）；粉專〈Reels〉影片牆看到新封面。一週後（12/20）比換封面前後的 FB 平均觀看 | 12/13 早上第一支；12/20 | short.yml／clips.yml 紀錄、粉專 Reels 影片牆、`https://fiveminute-shorts.pages.dev/日期-cover.jpg` |
 
 已知但先不處理：`site/index.html`、`Code.gs` 檔案過大；區塊定義要三處同步（`site/menu.json`、`Code.gs` 的 `SECTIONS`、`routine/prompt.txt`）。增加曝光的後續項目見 [docs/growth.md](docs/growth.md)。
 

@@ -1066,6 +1066,11 @@ def main_v6(short, issue_dir, out):
             clips.main(str(script), str(work), str(out))
         except Exception as e:  # 短版做不出來不影響主影片
             print(f'短版沒做成（主影片照常）：{e}')
+    # FB 縮圖（使用者 2026-12-12 核可，tool/explainer/cover.js）：主影片和每支精華各一張 日期[-b]-cover.jpg、日期[-b]-cN-cover.jpg；做不出來不影響影片
+    if short.get('lang', 'zh') == 'zh':
+        r = subprocess.run(['node', str(ROOT / 'tool' / 'explainer' / 'cover.js'), str(script), str(out)], env=env)
+        if r.returncode:
+            print('縮圖沒做成（影片照常，Facebook 用自動縮圖）')
 
 
 if __name__ == '__main__':

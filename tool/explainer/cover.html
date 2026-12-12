@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<!-- FB 縮圖（使用者 2026-12-12 核可，學價值股雷達：封面是一個問題＋一個數字）。cover.js 呼叫 window.init(資料) 後截圖 1080×1920。
+     只當 Facebook 的影片縮圖，不放進影片裡（影片第 0 秒照舊直接進內容）。背景是裝飾，走勢線只表示漲跌方向，不是真的數據。 -->
+<style>
+:root{--f:"Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;--navy:#0A1529;--yel:#FFC93C;--red:#FF4D4F;--fall:#2FD27A;--sub:#AFC0D8;--lc:#FFC93C;--glow1:rgba(255,201,60,.2);--grid:rgba(255,220,140,.14)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--navy);font-family:var(--f)}
+#bg{position:absolute;inset:0;background:
+  radial-gradient(900px 700px at 80% 62%,var(--glow1),transparent 70%),
+  radial-gradient(700px 600px at 10% 30%,rgba(255,201,60,.16),transparent 70%),
+  linear-gradient(180deg,#071023 0%,#0A1529 45%,#050B18 100%)}
+#floor{position:absolute;left:-40%;right:-40%;top:1150px;height:900px;transform:perspective(600px) rotateX(62deg);transform-origin:top;
+  background-image:linear-gradient(var(--grid) 2px,transparent 2px),linear-gradient(90deg,var(--grid) 2px,transparent 2px);background-size:90px 90px;
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.9),transparent 80%)}
+svg{position:absolute;left:0;top:820px}
+#vig{position:absolute;inset:0;background:radial-gradient(1200px 1500px at 50% 45%,transparent 50%,rgba(0,0,0,.6))}
+#tag{position:absolute;left:70px;top:150px;display:flex;gap:16px;align-items:center;font:700 36px var(--f);color:var(--sub)}
+#tag .dot{width:20px;height:20px;border-radius:50%;background:var(--yel);box-shadow:0 0 18px var(--yel)}
+#tag b{color:#fff;font-weight:800}
+#t{position:absolute;left:66px;right:50px;top:300px}
+#t .l1,#t .l2{font:900 150px/1.12 var(--f);letter-spacing:-2px;text-shadow:0 8px 40px rgba(0,0,0,.75),0 2px 0 rgba(0,0,0,.4);white-space:nowrap}
+#t .l1{color:#fff}#t .l2{color:var(--yel)}
+#t .sub{margin-top:40px;display:inline-block;font:800 62px var(--f);padding:14px 30px;border-radius:18px;background:rgba(5,11,24,.72);border:2px solid rgba(255,255,255,.14);color:#fff}
+#t .sub:empty{display:none}
+.up{color:var(--red)!important}.down{color:var(--fall)!important}
+#foot{position:absolute;left:70px;right:70px;top:1500px;font:600 34px var(--f);color:var(--sub)}
+</style></head><body>
+<div id="bg"></div><div id="floor"></div>
+<svg width="1080" height="520" viewBox="0 0 1080 520"><defs>
+ <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--lc)" stop-opacity=".35"/><stop offset="1" stop-color="var(--lc)" stop-opacity="0"/></linearGradient>
+ <filter id="gl"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+ <path id="area" fill="url(#fill)"/><path id="line" fill="none" stroke-width="9" stroke-linejoin="round" filter="url(#gl)"/><circle id="end" r="16" filter="url(#gl)"/>
+</svg>
+<div id="vig"></div>
+<div id="tag"><span class="dot"></span><span><b>早上五分鐘</b>　<span id="tg"></span></span></div>
+<div id="t"><div class="l1"></div><div class="l2"></div><div class="sub"></div></div>
+<div id="foot"></div>
+<script>
+// S = {l1, l2, sub, dir: 'up'|'down'|'', subdir, tag, foot, seed}
+window.init = function (S) {
+  const q = s => document.querySelector(s), R = document.documentElement.style;
+  const dir = S.dir === 'up' || S.dir === 'down' ? S.dir : '';
+  const lc = dir === 'up' ? '#FF4D4F' : dir === 'down' ? '#2FD27A' : '#FFC93C';
+  R.setProperty('--lc', lc);
+  if (dir) {
+    R.setProperty('--glow1', dir === 'up' ? 'rgba(255,77,79,.28)' : 'rgba(47,210,122,.24)');
+    R.setProperty('--grid', dir === 'up' ? 'rgba(255,120,120,.16)' : 'rgba(80,220,160,.16)');
+  }
+  q('.l1').textContent = S.l1 || ''; q('.l2').textContent = S.l2 || '';
+  const sub = q('.sub'); sub.textContent = S.sub || '';
+  const sd = S.subdir || dir; if (sd) sub.classList.add(sd);
+  q('#tg').textContent = S.tag || ''; q('#foot').textContent = S.foot || '';
+  // 裝飾走勢線：方向跟著漲跌（沒有方向就平緩），形狀用 seed 固定，同一支每次畫出來一樣
+  let seed = (S.seed || 7) % 233280, y = dir === 'up' ? 380 : dir === 'down' ? 120 : 300; const pts = [];
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i <= 24; i++) {
+    const step = dir === 'up' ? -12 : dir === 'down' ? 12 : 0;
+    y += step + (rnd() - .5) * 70; if (i > 18 && dir) y += dir === 'up' ? -14 : 22;
+    y = Math.max(40, Math.min(470, y)); pts.push([i * 45, y]);
+  }
+  const d = 'M' + pts.map(p => p.join(',')).join(' L');
+  q('#line').setAttribute('d', d); q('#line').setAttribute('stroke', lc);
+  q('#area').setAttribute('d', d + ' L1080,520 L0,520 Z');
+  const e = pts[pts.length - 1], c = q('#end'); c.setAttribute('cx', e[0] - 8); c.setAttribute('cy', e[1]); c.setAttribute('fill', lc);
+  // 太寬就縮字；縮到 110px 還放不下（精華用旁白當標題時）就換行
+  document.querySelectorAll('#t .l1,#t .l2').forEach(el => {
+    let f = 150; while (el.scrollWidth > 960 && f > 110) { f -= 4; el.style.fontSize = f + 'px'; }
+    if (el.scrollWidth > 960) { el.style.whiteSpace = 'normal'; el.style.textWrap = 'balance'; }
+  });
+};
+</script></body></html>

@@ -209,6 +209,7 @@ function hintsV6(j) {
   sc.slice(1, -1).forEach((s, i) => { const f = String(((s && s.lines) || [''])[0] || ''); if (CONNECTIVE6.test(f)) out.push('第 ' + (i + 2) + ' 場用「' + f.match(CONNECTIVE6)[1] + '」開頭：這場剪成精華單獨看會沒頭沒尾，第一句改成能自己成立的事實（最好帶數字）'); });
   return out;
 }
+const THUMB_FROM = '2026-12-13', THUMB_W = 8.5;  // FB 縮圖字 150px、最小縮到 110px，一行約 8.5 個中文字寬
 const TOPIC_KINDS = ['新聞事件', '錢包換算', '台股行情', '其他'];
 const EMOTIONS = ['怕', '比', '錢包'];  // 和 tool/admin_bundle.js〈選題〉一樣  // 和 tool/admin_bundle.js KINDS 一樣
 function checkV6(j, errors) {
@@ -224,6 +225,25 @@ function checkV6(j, errors) {
   if (!j.head || wid(j.head) + wid(j.head_hl) > 22) errors.push('v6 要寫 head（刊頭：事件）和 head_hl（第二行：可能影響什麼），合計 22 字寬內');
   if (!Array.isArray(j.cover) || j.cover.length !== 2 || j.cover.some(x => !x || wid(x) > 7)) errors.push('cover 要 2 行（片頭大字），每行 7 字內');
   if (j.cover_num != null && (!String(j.cover_num).trim() || wid(j.cover_num) > 5.5)) errors.push('cover_num（封面的大數字，例：「2,404 億」）太寬：數字加單位大約 6 個數字＋1 個中文字以內');  // 封面字 168px，一行約 5.5 個中文字寬
+  // FB 縮圖（使用者 2026-12-12 核可，學價值股雷達；tool/explainer/cover.js）：thumb＝[第一行事實, 第二行問句, 數字那行]；
+  // 每場 beat 的 thumb＝[兩行短標題]（那一場剪成精華時的縮圖）。2026-12-13 起的稿子一定要寫
+  const needThumb = String(j.date || '') >= THUMB_FROM;
+  if (j.thumb != null || needThumb) {
+    const t = j.thumb;
+    if (!Array.isArray(t) || t.length !== 3 || t.some(x => !String(x || '').trim())) errors.push('thumb 要 3 項：[第一行事實, 第二行問句, 數字那行]（FB 縮圖，例：["營收多 63.5%","股價為什麼跌？","一張一天少 10 萬元"]）');
+    else {
+      if (wid(t[0]) > THUMB_W || wid(t[1]) > THUMB_W) errors.push('thumb 前兩行每行 ' + THUMB_W + ' 字寬內（數字、英文算半個字）：' + t[0] + '／' + t[1]);
+      if (!/？$/.test(String(t[1]).trim())) errors.push('thumb 第二行要是問句，用全形「？」結尾：' + t[1]);
+      if (wid(t[2]) > 13) errors.push('thumb 數字那行 13 字寬內：' + t[2]);
+    }
+  }
+  if (j.thumb_dir != null && !['up', 'down'].includes(j.thumb_dir)) errors.push('thumb_dir 只能是 up（漲，紅）或 down（跌，綠）');
+  sc.forEach((s, i) => {
+    if (s.type === 'question') return;
+    if (s.thumb == null && !needThumb) return;
+    if (!Array.isArray(s.thumb) || s.thumb.length !== 2 || s.thumb.some(x => !String(x || '').trim() || wid(x) > THUMB_W)) errors.push('第 ' + (i + 1) + ' 場：thumb 要 2 行（這場剪成精華時的 FB 縮圖），每行 ' + THUMB_W + ' 字寬內');
+    if (s.thumb_dir != null && !['up', 'down'].includes(s.thumb_dir)) errors.push('第 ' + (i + 1) + ' 場：thumb_dir 只能是 up 或 down');
+  });
   if (sc.length < LIM.scenes[0] || sc.length > LIM.scenes[1]) errors.push('scenes 要 ' + LIM.scenes.join('–') + ' 場' + (short ? '（15 秒版）' : '') + '，現在 ' + sc.length);
   let chars = 0, formula = 0;
   sc.forEach((s, i) => {
