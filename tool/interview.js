@@ -153,9 +153,20 @@ async function check() {
   }
 }
 
+// 印出每一集 YouTube 的處理狀態（除錯用）
+async function status() {
+  const st = readState(), ids = st.episodes.filter(e => e.youtube).map(e => e.youtube);
+  const tok = await yt.accessToken(yt.loadAuth(env));
+  const r = await fetch('https://www.googleapis.com/youtube/v3/videos?' + new URLSearchParams({ part: 'status,processingDetails,contentDetails,snippet', id: ids.join(',') }), { headers: { Authorization: 'Bearer ' + tok } });
+  const j = await r.json();
+  for (const v of j.items || []) console.log(v.id, JSON.stringify({ status: v.status, processing: v.processingDetails, duration: (v.contentDetails || {}).duration, region: (v.contentDetails || {}).regionRestriction, title: v.snippet.title }));
+  if (!(j.items || []).length) console.log('查不到影片', JSON.stringify(j).slice(0, 300));
+}
+
 (async () => {
   const [cmd, dir] = process.argv.slice(2);
   if (cmd === 'publish') await publish(dir);
   else if (cmd === 'check') await check();
+  else if (cmd === 'status') await status();
   else { console.log('用法：node tool/interview.js publish DIR | check'); process.exit(1); }
 })().catch(e => { console.error(e.message); process.exit(1); });
