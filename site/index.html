@@ -976,7 +976,9 @@ function bindLineConnect(p, info, onDone, mode) {
 // 訂閱方式：Email（輸入框）、LINE（加好友就訂閱）、Telegram（加入頻道），中英文網站都一樣。
 // LINE 要等 /line.json 讀到官方帳號、Telegram 要等 /telegram.json 讀到這個語言的頻道（site.yml 部署時寫）才顯示
 const LINEINFO = fetch('/line.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
-const TGINFO = fetch('/telegram.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+// 2026-12-12 使用者：訂閱框不放 Telegram、Google。直接關在這裡，不靠 /telegram.json、/google.json 存不存在（Cloudflare 會快取舊的 json，關了還看得到）。要恢復把 false 改成 true
+const SUB_TG = false, SUB_GOOGLE = false;
+const TGINFO = SUB_TG ? fetch('/telegram.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
 // Telegram 頻道：大家收到同一份（共用版），不照勾選，也不用留任何資料。進出頻道就是訂閱、退訂
 const tgPaneHTML = () => '<div class="linepane dglass" id="tgpane" hidden>'
   + '<p style="margin:0 0 12px;font-size:15px;line-height:1.6">' + L('加入「早上五分鐘」Telegram 頻道，每天早上收到今日重點與全文連結；不需留下 Email，退出頻道即可停止接收', 'Join the FiveMinute Daily channel on Telegram: every morning, the three things to know and a link to the full issue. No email needed; leave the channel any time.') + '</p>'
@@ -985,7 +987,7 @@ const tgPaneHTML = () => '<div class="linepane dglass" id="tgpane" hidden>'
 // ===== 使用 Google 帳號訂閱／登入 =====
 // /google.json（site.yml 部署時從 secret GOOGLE_CLIENT_ID 寫）不存在就不顯示。Google 已驗證信箱，所以不必再收確認信。
 // App 內建瀏覽器（LINE、Facebook、Instagram、Threads、微信等）Google 不允許登入，按了只會失敗，所以不顯示，讀者照舊輸入 Email。
-const GOOGLEINFO = fetch('/google.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+const GOOGLEINFO = SUB_GOOGLE ? fetch('/google.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
 const IN_APP = /\bLine\/|FBAN|FBAV|FB_IAB|Instagram|Barcelona|Threads|MicroMessenger|; wv\)/i.test(navigator.userAgent)
   || (/iPhone|iPad|iPod/.test(navigator.userAgent) && /AppleWebKit/.test(navigator.userAgent) && !/Safari\//.test(navigator.userAgent));
 let GSI_LOAD = null;
@@ -1195,16 +1197,16 @@ async function renderHome() {
         + faq('Why are some podcasts and YouTube channels in Chinese?', 'The menu is shared with the Chinese edition. Chinese-language shows are marked; tick only the ones you want.')
         + faq('Who writes it?', 'An AI (Anthropic\'s Claude) reads a fixed list of news sources, official data and podcasts every morning and writes the summaries under strict rules: plain language, a source for every number, no filler. Check the original for anything important.')
         + faq('Is this investment advice?', 'No. It is a summary of public information. Decisions are yours.')
-        + faq('How do I unsubscribe?', 'Every email has an unsubscribe link at the bottom. On LINE, send "stop" or block the account. On Telegram, just leave the channel.')
-        + faq('Email, LINE or Telegram?', 'Email and LINE follow your own picks (LINE sends the 3 things to know and a link to your full issue). Telegram is one channel where everyone gets the same daily picks.')
+        + faq('How do I unsubscribe?', 'Every email has an unsubscribe link at the bottom. On LINE, send "stop" or block the account.')
+        + faq('Email or LINE?', 'Both follow your own picks. Email has the full issue; LINE sends the 3 things to know and a link to your full issue.')
       : faq('需要付費嗎？', '完全免費，沒有付費方案')
         + faq('多久寄送一次？', '每天早上寄送一期，依你所在地區送達：亞洲為台北時間上午 9 點前，歐洲為當地上午 8 點左右，美洲為當地上午 7 點左右，可在設定頁調整；週日為一週回顧')
         + faq('內容來源是什麼？', '新聞報導、政府與央行公布的數據，以及你追蹤的 Podcast 與 YouTube 頻道；每則皆附原文連結')
         + faq('可以只收台股嗎？', '可以，訂閱後在設定頁關閉其他區塊即可，隨時可再開啟')
         + faq('訂閱後如何修改內容？', '點右上角「登入」：LINE 訂閱者請將畫面上的 6 位數號碼傳給「早上五分鐘」LINE 官方帳號，Email 訂閱者請輸入 Email 並點擊信中連結；登入一次後網站就會記住你，也可以直接點信件最下方的「修改訂閱設定」或 LINE 選單中的「我的設定」')
         + faq('這是投資建議嗎？', '不是，我們僅整理公開資訊，投資決策請自行判斷')
-        + faq('如何取消訂閱？', '點信件最下方的「取消訂閱」即可；LINE 訂閱者可傳送「取消」或封鎖官方帳號，Telegram 訂閱者退出頻道即可')
-        + faq('Email、LINE、Telegram 有什麼不同？', 'Email 與 LINE 會依你選擇的內容編排（LINE 傳送今日重點與你的全文連結），Telegram 為公開頻道，所有人收到相同的每日精選')
+        + faq('如何取消訂閱？', '點信件最下方的「取消訂閱」即可；LINE 訂閱者可傳送「取消」或封鎖官方帳號')
+        + faq('Email 和 LINE 有什麼不同？', '兩者都依你選擇的內容編排；Email 收到完整內容，LINE 傳送今日重點與你的全文連結')
         + faq('有英文版嗎？', '有，英文版名為 <a href="/en/" lang="en">FiveMinute Daily</a>，依地區分為亞洲、歐洲、美洲三版，各自以當地新聞為主，適合不閱讀中文的讀者；點右上角「EN」即可切換'))
     + '</div></div></section>' + FOOT;
 

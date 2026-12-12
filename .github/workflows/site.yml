@@ -126,6 +126,7 @@ jobs:
             jq -n --arg c "$TG_CHANNEL" --arg z "$TG_CHANNEL_ZH" '{channel: $c, channel_zh: $z}' > _site/telegram.json && cat _site/telegram.json
           fi
           # Google 用戶端 ID（公開資訊）：有設才寫 /google.json，網站才顯示「使用 Google 帳號訂閱／登入」。見 docs/google.md
+          # 2026-12-12 起網站不顯示 Google 訂閱／登入（使用者要求；site/index.html SUB_GOOGLE = false），google.json 照寫，要恢復只改那一行
           if [ -n "$GOOGLE_CLIENT_ID" ]; then
             jq -n --arg c "$GOOGLE_CLIENT_ID" '{client_id: $c}' > _site/google.json && cat _site/google.json
           fi

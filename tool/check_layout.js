@@ -100,7 +100,8 @@ const add = (name, url, o) => S.push(Object.assign({ name, url }, o || {}));
 for (const [lg, pre] of [['zh', '/'], ['en', '/en/']]) {
   add(lg + '-home', pre);
   add(lg + '-home-line', pre, { act: click('#seg [data-m=line]') });
-  add(lg + '-home-tg', pre, { act: click('#seg [data-m=tg]') });
+  // Telegram 分頁 2026-12-12 起關掉（site/index.html SUB_TG = false），不再測
+  // add(lg + '-home-tg', pre, { act: click('#seg [data-m=tg]') });
   add(lg + '-home-open', pre, { act: async p => { await p.evaluate(() => { document.querySelectorAll('details').forEach(d => d.open = true); const g = document.getElementById('gsi'); if (g) { g.hidden = false; g.style.cssText = ''; } }); await p.waitForTimeout(300); } });
   add(lg + '-home-bademail', pre, { act: async p => { await p.fill('#email', 'not-an-email'); await p.click('#go'); await p.waitForTimeout(900); }, viewport: true });
   add(lg + '-home-submitted', pre, { act: async p => { await p.fill('#email', 'someone.with.long.name@gmail.com'); await p.click('#go'); await p.waitForTimeout(1200); await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true)); } });

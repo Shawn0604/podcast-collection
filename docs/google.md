@@ -1,5 +1,7 @@
 # 使用 Google 帳號訂閱／登入
 
+> **2026-12-12 起暫停顯示**（使用者要求簡化訂閱框）：`site/index.html` 的 `SUB_GOOGLE = false`，訂閱框和登入頁都不顯示 Google 按鈕；用 Google 訂閱的讀者改用 Email 登入（輸入同一個 Email、點信中連結）。要恢復把它改成 `true`。Telegram 同樣由 `SUB_TG` 關掉
+
 ← 回到 [總覽](../README.md)
 
 讀者在訂閱框按「使用 Google 帳號繼續」，選好帳號就完成訂閱，不必輸入 Email，也不必去信箱點確認信（Google 已經驗證過那個信箱）。登入頁也有同一個按鈕。這是**多一個選項**，Email 輸入框永遠保留。
