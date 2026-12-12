@@ -1,0 +1,93 @@
+{
+ "date": "2026-12-12",
+ "items": [
+  {
+   "section": "macro",
+   "type": "官方",
+   "source": "美國勞工統計局（BLS）",
+   "title": "美國物價年增 3.7%，Fed 預估明年再升兩次",
+   "url": "https://www.bls.gov/news.release/cpi.htm?os=io..",
+   "length": "",
+   "verified": "webfetch",
+   "event": "美國 11 月物價",
+   "published": "2026-12-10",
+   "tier": "一手",
+   "confirm": "https://federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+   "why": "物價仍高，加上 Fed 剛升息，決定明年利率和美元方向"
+  },
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "中央社",
+   "title": "台股重挫 2,065 點，史上第 6 大跌點",
+   "url": "https://www.cna.com.tw/news/afe/202612110129.aspx",
+   "length": "約 2 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "台股 12/11 重挫",
+   "published": "2026-12-11",
+   "tier": "原始報導",
+   "confirm": "https://www.nownews.com/news/6900020",
+   "why": "一週內第二次單日跌超過 2,000 點，影響很多讀者的存股和 ETF"
+  },
+  {
+   "section": "tw",
+   "type": "官方",
+   "source": "台積電",
+   "title": "台積電 11 月營收比去年多 63.5%",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001046179/000104617926000870/tsm-revenue20261210.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "台積電 11 月營收",
+   "published": "2026-12-10",
+   "tier": "一手",
+   "confirm": "",
+   "why": "股價大跌時，營收提供訂單還強不強的實際數字"
+  },
+  {
+   "section": "ai",
+   "type": "新聞",
+   "source": "The Motley Fool",
+   "title": "博通財報亮眼，股價一天漲 8.7%",
+   "url": "https://www.fool.com/coverage/stock-market-today/2026/12/11/stock-market-today-dec-11-broadcom-jumps-on-better-than-expected-fiscal-q4-results-and-raised-ai-guidance/",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "博通財報",
+   "published": "2026-12-11",
+   "tier": "原始報導",
+   "confirm": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-fourth-quarter-and-fiscal-year-2026",
+   "why": "AI 股連跌時，最大客製 AI 晶片廠交出的成績與預估"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "How Bloomberg Economics Built a Totally New Way to Track Inflation",
+   "url": "https://omny.fm/shows/odd-lots/how-bloomberg-economics-built-a-totally-new-way-to-track-inflation",
+   "length": "44 分鐘",
+   "verified": "media.json",
+   "event": "美國 11 月物價",
+   "published": "2026-12-10",
+   "tier": "",
+   "confirm": "",
+   "why": "官方物價出爐這週，換個角度看通膨怎麼量"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "日本央行",
+   "title": "日本央行 12 月會議",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed",
+   "title": "Fed 1 月會議",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
