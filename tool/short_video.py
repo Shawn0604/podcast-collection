@@ -999,7 +999,7 @@ def main(issue_dir, out_dir):
 
 
 V6_MAX = 88  # 秒：一般 v6 的上限（原本照 FB Reels 90 秒；FB 用 /videos 上傳沒有這個限制）
-V6_MAX_SERIES = {'台股收盤': 130}  # 使用者 2026-12-07：收盤照豪享生活約 2 分鐘（他 105–128 秒），Reels／Shorts／IG 都放得下
+V6_MAX_SERIES = {'台股收盤': 130, '深度解說': 420}  # 深度解說（使用者 2026-12-12，學價值股雷達）約 4–6 分鐘，只發 Facebook  # 使用者 2026-12-07：收盤照豪享生活約 2 分鐘（他 105–128 秒），Reels／Shorts／IG 都放得下
 
 
 def hook_of(date, slot='a'):
@@ -1060,6 +1060,8 @@ def main_v6(short, issue_dir, out):
     # 15 秒版（"length": "15s"，自動實驗 E5）：主影片本身就是一支精華的長度，再剪短版只會重複同一段，那支不做短版
     if short.get('length') == '15s':
         print('15 秒版：不另外做短版（主影片就是精華的長度）')
+    elif short.get('series') == '深度解說':
+        print('深度解說：不剪精華')
     elif short.get('lang', 'zh') == 'zh' and os.environ.get('SHORT_CLIPS', '1') != '0':
         import clips
         try:

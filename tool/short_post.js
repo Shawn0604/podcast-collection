@@ -54,6 +54,8 @@ const vPath = short => (isEn(short) ? '/en' : '') + '/v/' + short.date + '/' + (
 function headOf(short) {
   const date = short.date, dow = new Date(date + 'T12:00:00+08:00').getUTCDay();
   if (isEn(short)) return 'FiveMinute Daily | Short | ' + MON[Number(date.slice(5, 7)) - 1] + ' ' + Number(date.slice(8, 10)) + ' (' + DOW_EN[dow] + ')';
+  // 深度解說（2026-12-12，tool/post_long.js）：刊頭不能包含「早上五分鐘｜短影音」，不然會跟同一天的短影音互相當成貼過
+  if (short.series === '深度解說') return '早上五分鐘｜深度解說｜' + Number(date.slice(5, 7)) + '/' + Number(date.slice(8, 10)) + '（' + WD[dow] + '）';
   return '早上五分鐘｜短影音' + (isB(short) ? ' 2' : '') + '｜' + Number(date.slice(5, 7)) + '/' + Number(date.slice(8, 10)) + '（' + WD[dow] + '）';
 }
 // 短版的刊頭：不能包含主影片的刊頭（「早上五分鐘｜短影音｜…」），不然主影片重跑時會以為貼過了
@@ -505,6 +507,6 @@ async function postClip(short, n, env) {
   if (failed.length) throw new Error('短版 ' + n + ' 有 ' + failed.length + ' 個平台沒發出去：\n' + failed.join('\n'));
 }
 
-module.exports = { facebookThumb, uploadThumb, FOLLOW, headOf, isB, sufOf, vPath, captionOf, commentOf, videoOf, clipHead, clipCaption, PLATFORMS };
+module.exports = { facebookThumb, uploadThumb, facebookComment, FOLLOW, headOf, isB, sufOf, vPath, captionOf, commentOf, videoOf, clipHead, clipCaption, PLATFORMS };
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });

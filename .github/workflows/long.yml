@@ -1,0 +1,35 @@
+# 深度解說（使用者 2026-12-12：學價值股雷達）發到 Facebook：影片在本機做好、上傳到 GitHub release（tag long-日期），這裡下載後發文（tool/post_long.js）。只有手動跑。
+name: long
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '日期（例如 2026-12-12）：讀 issues/日期/long/short.json，下載 release long-日期 的 日期-long.mp4、日期-long-cover.jpg'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download video
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "long-${{ inputs.date }}" -D _long
+      - name: Post to Facebook
+        env:
+          THREADS_KEY: ${{ secrets.THREADS_KEY }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: |
+          d="${{ inputs.date }}"
+          node tool/post_long.js "issues/$d/long" "_long/$d-long.mp4" "_long/$d-long-cover.jpg"

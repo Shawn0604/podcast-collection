@@ -100,6 +100,8 @@ const LIMITS6S = { scenes: [2, 2], chars: [38, 50] };
 //   7–8 場、400–480 字（每秒約 4.2 字＋場間停頓，約 102–121 秒）；上限 voice.py MAX_SERIES、short_video.py V6_MAX_SERIES
 const LIMITS6C = { scenes: [7, 8], chars: [400, 480] };
 const CLOSE_SERIES = '台股收盤';
+// 深度解說（使用者 2026-12-12：學價值股雷達，5 分鐘左右講透一個問題）：9–16 場、650–1,200 字，每場可以有 chapter（章節名）和 h／h_hl／h_dir（這一章的標題），不剪精華
+const LONG_SERIES = '深度解說', LIMITS6L = { scenes: [9, 16], chars: [650, 1200] };
 // 畫面寬度：中文一個字算 1，英數字算 0.55（「Megaspeed」約 5 個字寬）
 const wid = s => [...String(s || '').replace(/[*\s]/g, '')].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? 0.55 : 1), 0);
 let COUNTRIES = null;
@@ -219,8 +221,8 @@ function checkV6(j, errors) {
   // 自動實驗 E4（共鳴句）：resonance 要是旁白裡的原句，實驗才算得準
   if (j.resonance != null && !sc.some(s => (s.lines || []).some(l => String(l).includes(String(j.resonance).trim())))) errors.push('resonance 要是旁白裡的原句（照抄那一句）');
   if (j.length != null && j.length !== '15s') errors.push('length 只能是 "15s"（15 秒版）或不寫（原本的長度）');
-  const short = j.length === '15s', close = !short && j.series === CLOSE_SERIES;
-  const LIM = short ? Object.assign({}, LIMITS6, LIMITS6S) : close ? Object.assign({}, LIMITS6, LIMITS6C) : LIMITS6;
+  const short = j.length === '15s', close = !short && j.series === CLOSE_SERIES, long = !short && j.series === LONG_SERIES;
+  const LIM = short ? Object.assign({}, LIMITS6, LIMITS6S) : close ? Object.assign({}, LIMITS6, LIMITS6C) : long ? Object.assign({}, LIMITS6, LIMITS6L) : LIMITS6;
   if (j.head_dir != null && !['up', 'down'].includes(j.head_dir)) errors.push('head_dir 只能是 up（漲，紅）或 down（跌，綠）');
   if (!j.head || wid(j.head) + wid(j.head_hl) > 22) errors.push('v6 要寫 head（刊頭：事件）和 head_hl（第二行：可能影響什麼），合計 22 字寬內');
   if (!Array.isArray(j.cover) || j.cover.length !== 2 || j.cover.some(x => !x || wid(x) > 7)) errors.push('cover 要 2 行（片頭大字），每行 7 字內');
@@ -240,7 +242,7 @@ function checkV6(j, errors) {
   if (j.thumb_dir != null && !['up', 'down'].includes(j.thumb_dir)) errors.push('thumb_dir 只能是 up（漲，紅）或 down（跌，綠）');
   sc.forEach((s, i) => {
     if (s.type === 'question') return;
-    if (s.thumb == null && !needThumb) return;
+    if (s.thumb == null && (!needThumb || j.series === LONG_SERIES)) return;  // 深度解說不剪精華，不用每場縮圖
     if (!Array.isArray(s.thumb) || s.thumb.length !== 2 || s.thumb.some(x => !String(x || '').trim() || wid(x) > THUMB_W)) errors.push('第 ' + (i + 1) + ' 場：thumb 要 2 行（這場剪成精華時的 FB 縮圖），每行 ' + THUMB_W + ' 字寬內');
     if (s.thumb_dir != null && !['up', 'down'].includes(s.thumb_dir)) errors.push('第 ' + (i + 1) + ' 場：thumb_dir 只能是 up 或 down');
   });
@@ -319,7 +321,10 @@ function check(dir, opts) {
   if (inB !== isB) errors.push(isB ? '"slot": "b" 的稿子要放在 issues/日期/b/short.json' : 'issues/日期/b/short.json 要寫 "slot": "b"');
   if (j.slot != null && j.slot !== 'b') errors.push('slot 只能是 "b"（傍晚那支）或不寫');
   if (isB && (en || j.style !== 'v6')) errors.push('傍晚那支（slot b）只做中文 v6');
-  const sub = inEn || inB;
+  // 深度解說（2026-12-12）放 issues/日期/long/short.json，寫 "series": "深度解說"
+  const inLong = path.basename(path.resolve(dir)) === 'long';
+  if (inLong && j.series !== '深度解說') errors.push('issues/日期/long/short.json 要寫 "series": "深度解說"');
+  const sub = inEn || inB || inLong;
   const folder = path.basename(sub ? path.dirname(path.resolve(dir)) : path.resolve(dir));
   if (j.date !== folder) errors.push('date 是 ' + j.date + '，但資料夾是 ' + folder);
   if (en ? (!j.title || String(j.title).length > 90) : (!j.title || String(j.title).length > 40)) errors.push(en ? 'title is required, max 90 characters (post title)' : 'title 要有，40 字以內（貼文標題用）');
