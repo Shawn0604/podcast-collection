@@ -40,6 +40,7 @@
 ## 注意
 
 - **GitHub 的排程常延遲 3 小時以上**（整點附近更嚴重），所以準時的事都靠 push 觸發，排程只當備援。data.yml 排在 02:17、05:17 兩次也是這個原因。
+- 有 `push:` 觸發的工作流程都要寫 `branches`：沒寫的話推 tag（建 Release）也會觸發，而且 `paths` 對 tag 不算（2026-12-12 data.yml 因 interview-ep01 失敗）
 - **改了任何 `issues/*/sections.json` 並推上 main，就會觸發正式寄信**（只是今天已經寄過的人不會重複收到）。改舊期內容要特別小心。
 - data.yml 和 routine 都會推到 main，推之前要先 `git pull --rebase`。
 - 沒設 LINE secrets 時，site.yml 會跳過 LINE 的步驟，網站不顯示 LINE 選項；mail.yml 不推 LINE。

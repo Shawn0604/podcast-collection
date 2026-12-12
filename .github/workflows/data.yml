@@ -9,8 +9,10 @@ on:
     - cron: '17 18 * * *'   # 台北 02:17
     - cron: '17 21 * * *'   # 台北 05:17
   workflow_dispatch:
-  # 系列清單或抓取程式改了就立刻重抓一次
+  # 系列清單或抓取程式改了就立刻重抓一次。只限 main：沒寫 branches 時推 tag（例如深度訪談的 Release interview-epNN）也會觸發，
+  # 路徑條件對 tag 不算，接著會想把快照推到那個 tag 而失敗（2026-12-12）
   push:
+    branches: [main]
     paths:
       - tool/data-series.json
       - tool/fetch_data.js
