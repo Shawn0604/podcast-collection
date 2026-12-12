@@ -1,12 +1,14 @@
 {
- "paused": "2026-12-12 ep01-buffett YouTube 影片不見了（被下架或刪除）",
+ "paused": null,
  "episodes": [
   {
    "ep": "ep01-buffett",
-   "youtube": "TekckTfBqlM",
-   "youtube_at": "2026-12-12T01:55:00.343Z",
    "facebook": "2333807328015387",
-   "facebook_at": "2026-12-12T02:02:36.570Z"
+   "facebook_at": "2026-12-12T02:02:36.570Z",
+   "youtube_removed": {
+    "id": "TekckTfBqlM",
+    "reason": "影片長度過長（頻道未驗證，上限 15 分鐘）"
+   }
   }
  ]
 }

@@ -27,7 +27,7 @@
 1. 四個檔放到 GitHub Release：`gh release create interview-ep01 episode.mp4 thumbnail.jpg youtube.txt facebook.txt`（Release 附件不算儲存額度）
 2. Actions → interview → Run workflow，填 `tag`、`ep`、`yt`、`fb`。Facebook 可以排程（`fb` 填 ISO 時間，10 分鐘到 30 天內）
 3. 發完私訊連結。YouTube 結束畫面（訂閱＋下一支影片）API 不能設定，要在 YouTube Studio 手動加，片尾留了 20 秒
-4. 自訂縮圖要頻道驗證過手機；換不成功會在私訊裡說
+4. 頻道要先驗證手機（youtube.com/verify）：沒驗證的頻道影片上限 15 分鐘，超過會被 YouTube 直接移除（ep01 第一次上傳 2026-12-12 就是這樣），自訂縮圖也不能換
 
 一集大約用 5 分鐘 Actions。
 
