@@ -1,0 +1,5 @@
+已合併上線：data.yml 的 push 觸發只限 main
+改了什麼 → data.yml 加上只在 main 觸發，推 tag（例如深度訪談的 Release interview-ep01）不再誤觸發而失敗；工作流程說明補一條「有 push 觸發都要寫 branches」
+檢查 → 文件、語法、工作流程格式和全部情境測試都通過，已推上 main
+分支 assistant/2026-12-12-data-main-only 沒刪掉：刪除被拒（權限 403），內容已全部在 main，不影響上線
+需要你做的 → 到 GitHub 的 Branches 頁刪掉這個分支即可
