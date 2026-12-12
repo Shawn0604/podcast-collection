@@ -15,7 +15,7 @@ module.exports = function buildVideoPages(o) {
   const { ROOT, write, head, esc, crumbs, SITE, dateText } = o;
   let eps = [];
   try { eps = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'interviews.json'), 'utf8')).episodes || []; } catch (e) { eps = []; }
-  eps = eps.filter(e => ID.test(e.youtube || '')).sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n);
+  eps = eps.filter(e => ID.test(e.youtube || '') && !(e.at && Date.parse(e.at) > Date.now()))  // 排程還沒公開的集數先不放.sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n);
   let posts = [];
   try { posts = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'learning', 'views.json'), 'utf8')).posts || {}); } catch (e) { posts = []; }
   const cjk = s => /[㐀-鿿]/.test(s || '');

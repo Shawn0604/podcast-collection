@@ -2,7 +2,7 @@
 // 深度訪談（2026-12-12）：每週一集的長片，拿別人的訪談精選、翻譯、單字解說（仿一句英文）。影片在使用者電腦做好，
 // 放到 GitHub Release（tag interview-epNN），.github/workflows/interview.yml 下載後跑這支。見 docs/interview.md。
 //   node tool/interview.js publish DIR   發布 DIR 裡的 episode.mp4、thumbnail.jpg、youtube.txt（第一行標題，其餘說明）、facebook.txt
-//        環境變數 YT=now|skip、FB=now|skip|ISO 時間（排程，10 分鐘到 30 天內）、EP=ep01-buffett
+//        環境變數 YT=now|skip|ISO 時間（排程公開）、FB=now|skip|ISO 時間（排程，10 分鐘到 30 天內）、EP=ep01-buffett
 //   node tool/interview.js check         版權監測：已發的每一集還在不在、有沒有被封鎖；有問題 → 暫停（state/interview.json paused）＋私訊
 // 停播規則（使用者 2026-12-12 確認）：第一次被版權申訴、下架或封鎖，就自動暫停，之後每一集都不發，直到使用者決定。
 // 說明和貼文最後一定帶「早上五分鐘｜深度訪談」：tool/reach.js 靠它把這類影片歸成 type interview，不算進短影音的成績、警報和學習。
@@ -73,12 +73,15 @@ async function publish(dir) {
   const video = path.join(dir, 'episode.mp4'), thumb = path.join(dir, 'thumbnail.jpg');
   const rec = st.episodes.find(e => e.ep === ep) || (st.episodes.push({ ep }), st.episodes[st.episodes.length - 1]);
   const notes = [];
-  if ((env.YT || 'now') === 'now' && !rec.youtube) {
+  const ytMode = env.YT || 'now';  // now 立即公開；ISO 時間＝排程公開（先私人，到時間 YouTube 自己公開）；skip
+  if (ytMode !== 'skip' && !rec.youtube) {
+    const publishAt = ytMode === 'now' ? null : new Date(Date.parse(ytMode)).toISOString();
+    if (publishAt && !(Date.parse(publishAt) > Date.now() + 600e3)) throw new Error('YouTube 排程時間要 10 分鐘以後：' + ytMode);
     const auth = yt.loadAuth(env); if (!auth) throw new Error('沒有 YouTube 權杖');
     const tok = await yt.accessToken(auth);
-    rec.youtube = await yt.upload(tok, fs.readFileSync(video), { title, description: withMark(rest.join('\n'), ep), lang: 'zh-TW', audioLang: 'en', categoryId: '27', synthetic: false,
+    rec.youtube = await yt.upload(tok, fs.readFileSync(video), { title, description: withMark(rest.join('\n'), ep), lang: 'zh-TW', audioLang: 'en', categoryId: '27', synthetic: false, publishAt,
       tags: ['巴菲特', 'Warren Buffett', '學英文', '英文單字', '雙語字幕', '深度訪談'] });
-    rec.youtube_at = new Date().toISOString();
+    rec.youtube_at = publishAt || new Date().toISOString();
     writeState(st);
     console.log('YouTube：https://www.youtube.com/watch?v=' + rec.youtube);
     try { await ytThumb(tok, rec.youtube, thumb); notes.push('縮圖已換'); }
@@ -89,7 +92,7 @@ async function publish(dir) {
   if (rec.youtube && fs.existsSync(sj)) {
     const CI = path.join(__dirname, '..', 'content', 'interviews.json');
     const ci = JSON.parse(fs.readFileSync(CI, 'utf8'));
-    const e = Object.assign(JSON.parse(fs.readFileSync(sj, 'utf8')), { ep, youtube: rec.youtube, date: (rec.youtube_at || new Date().toISOString()).slice(0, 10) });
+    const e = Object.assign(JSON.parse(fs.readFileSync(sj, 'utf8')), { ep, youtube: rec.youtube, at: rec.youtube_at || new Date().toISOString(), date: new Date(Date.parse(rec.youtube_at || Date.now()) + 8 * 3600e3).toISOString().slice(0, 10) });
     ci.episodes = ci.episodes.filter(x => x.ep !== ep).concat([e]);
     fs.writeFileSync(CI, JSON.stringify(ci, null, 1) + '\n');
     console.log('網站影片頁：content/interviews.json 加上 ' + ep);

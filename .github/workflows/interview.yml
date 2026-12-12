@@ -12,7 +12,7 @@ on:
         description: '集數代號（例如 ep01-buffett）'
         required: true
       yt:
-        description: 'YouTube：now 立即公開／skip 不發'
+        description: 'YouTube：now 立即公開／skip 不發／排程時間（ISO，例如 2026-12-19T20:00:00+08:00）'
         default: 'now'
       action:
         description: 'publish 發布／check 版權監測／status 印出 YouTube 處理狀態'

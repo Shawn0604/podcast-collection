@@ -110,7 +110,7 @@ async function upload(tok, video, meta) {
     snippet: { title: cut(meta.title, 100), description: cutBytes(meta.description, 5000), tags: (meta.tags || []).map(clean).slice(0, 15),
       categoryId: meta.categoryId || '25', defaultLanguage: meta.lang, defaultAudioLanguage: meta.audioLang || meta.lang },
     // 旁白是 AI 語音（深度訪談是真人原音，傳 synthetic: false），和 Threads is_made_with_ai、Instagram is_ai_generated 一樣主動標示
-    status: { privacyStatus: meta.privacy || 'public', selfDeclaredMadeForKids: false, containsSyntheticMedia: meta.synthetic !== false, embeddable: true },
+    status: { privacyStatus: meta.publishAt ? 'private' : meta.privacy || 'public', ...(meta.publishAt ? { publishAt: meta.publishAt } : {}), selfDeclaredMadeForKids: false, containsSyntheticMedia: meta.synthetic !== false, embeddable: true },
   };
   const start = await fetch(UPLOAD + '?' + new URLSearchParams({ uploadType: 'resumable', part: 'snippet,status' }), {
     method: 'POST',
