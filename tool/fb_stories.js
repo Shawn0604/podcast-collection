@@ -75,6 +75,13 @@ async function main() {
     console.log('會刪：' + r.found + ' 則');
     return;
   }
+  if (mode === 'sched') {  // 粉專有沒有排程中的貼文／影片（Reddit：排程貼文會把「總是分享到限時動態」打開，12/13）
+    const tryGet = async (edge, params) => { try { return JSON.stringify((await api('GET', GRAPH + '/' + page.id + '/' + edge, { ...params, access_token: page.token })).data).slice(0, 1500); } catch (e) { return e.message.slice(0, 200); } };
+    console.log('scheduled_posts', await tryGet('scheduled_posts', { fields: 'id,message,scheduled_publish_time,created_time', limit: '50' }));
+    console.log('videos 未發布', await tryGet('videos', { fields: 'id,description,published,scheduled_publish_time,created_time', limit: '50', type: 'uploaded' }).then(x => x));
+    console.log('promotable 未發布', await tryGet('promotable_posts', { fields: 'id,message,is_published,scheduled_publish_time', is_published: 'false', limit: '50' }));
+    return;
+  }
   if (mode === 'vid') {  // 最近幾支影片看不看得到（no_story 試驗用）
     const j = await api('GET', GRAPH + '/' + page.id + '/videos', { fields: 'id,created_time,permalink_url,published,status,description', limit: '3', access_token: page.token });
     for (const v of j.data || []) console.log(JSON.stringify({ id: v.id, at: v.created_time, url: v.permalink_url, published: v.published, status: v.status && v.status.video_status, d: String(v.description || '').slice(0, 20) }));

@@ -8,7 +8,7 @@ on:
       mode:
         description: 'list＝只列出，clean＝刪掉跟著影片冒出來的限動'
         type: choice
-        options: ['list', 'clean', 'who', 'vid']
+        options: ['list', 'clean', 'who', 'vid', 'sched']
         default: 'list'
       hours:
         description: '看最近幾小時'
