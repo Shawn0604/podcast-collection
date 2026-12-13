@@ -46,9 +46,9 @@ const CLIP_PLAN = [
 // 還沒有就下一小時再看，到 20 點為止（short.yml 發文時會自己產生影片，推上來時影片沒做成也補得回來）
 // 2026-12-14 起 18 點（使用者 2026-12-13：「1 天兩隻，時間、內容都模仿他」：價值股雷達 FB 傍晚那支約 18 點發）
 const SHORT_B_AT = { from: 18, to: 21 }, SHORT_B_KEY = 'wave_shortb_';
-// 早上那支（2026-12-14 起，同上：價值股雷達早上那支約 10 點發）：推上來時 short.yml 只做影片，台北 10 點起網站有落地頁 /v/日期/ 才觸發發文（wave=short-a），到 15 點為止；
+// 早上那支（2026-12-14 使用者：「早上那隻我希望早一點發」）：short.yml 推上來做好就發（約 9 點）；這裡 9–15 點只當保險（推上來那次沒發成就補觸發，貼過的會跳過）。原本：推上來時 short.yml 只做影片，台北 10 點起網站有落地頁 /v/日期/ 才觸發發文（wave=short-a），到 15 點為止；
 // 10 點以後才推上來的稿子 short.yml 推上來就直接發，這裡再觸發一次也只會跳過（short_post.js 看過貼過沒）
-const SHORT_A_AT = { from: 10, to: 15 }, SHORT_A_KEY = 'wave_shorta_', SHORT_A_FROM = '2026-12-14';
+const SHORT_A_AT = { from: 9, to: 15 }, SHORT_A_KEY = 'wave_shorta_', SHORT_A_FROM = '2026-12-14';
 const SHORT_EN_KEY = 'wave_shorten_'; // 指令碼屬性：今天（台北日期）觸發英文短影音的時間；waveTick 只留今天的
 const cleanTz = tz => /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(String(tz || '')) ? String(tz) : '';
 function waveOf(tz) {

@@ -136,7 +136,7 @@ function dayItems(date, now, c) {
     { key: 'social', node: '圖文', label: '社群圖文', group: 'social', kind: 'plat', date, start: T(8, 0), deadline: T(10, 0), since: '2026-11-18', waiting: !zhOut, targets: plat(regional ? SOCIAL.filter(p => p[0] !== 'telegram-en') : SOCIAL) },
     // 2026-12-02 起改成 v6 動畫解說，每天一支（使用者 2026-12-02：額度夠就每天發）。v6 要查資料、逐格畫面，期限放寬到 11:30；
     // shortDay() 留著：以後要改成只有某幾天做，改 SHORT_DAYS 就好，其他天顯示「今天沒有排」
-    shortDay(date) ? { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: date >= CLIPS_STOP_FROM ? T(10, 0) : T(8, 30), deadline: date >= CLIPS_STOP_FROM ? T(12, 0) : date >= SHORT_V6_FROM ? T(11, 30) : T(10, 30), since: '2026-11-24', waiting: !zhOut, targets: shortT, local: date >= CLIPS_STOP_FROM ? '台北 10 點起（早上寫稿；12/14 起照價值股雷達）' : undefined,
+    shortDay(date) ? { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: date >= CLIPS_STOP_FROM ? T(12, 0) : date >= SHORT_V6_FROM ? T(11, 30) : T(10, 30), since: '2026-11-24', waiting: !zhOut, targets: shortT, local: date >= CLIPS_STOP_FROM ? '稿子推上來、影片做好就發（約台北 9 點）' : undefined,
       jobFail: failed(zr), run: zr, why: failed(zr) ? '影片工作失敗' : '' }
       : { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: T(11, 30), na: true, short: '今天沒有排', why: '中文短影音今天沒有排', targets: [] },
     // 中文短版：主影片一個平台都還沒發出去時先等（短版是從主影片剪的，主影片的問題在上一列報，不重複報）

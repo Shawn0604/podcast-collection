@@ -332,7 +332,7 @@ console.log('all wave tests passed');
 // 早上那支（2026-12-14 起，使用者 2026-12-13：時間照價值股雷達）：台北 10–15 點，網站有 /v/日期/ 才觸發 wave=short-a，只觸發一次
 {
   const fmt = g.Utilities.formatDate, fetch0 = g.UrlFetchApp.fetch, calls = [];
-  let tpHour = 9, pageA = 200;
+  let tpHour = 8, pageA = 200;
   const td = fmt(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
   g.Utilities.formatDate = (d, tz, f) => f === 'H' ? String(tz === 'Asia/Taipei' ? tpHour : 3) : fmt(d, tz, f);
   g.UrlFetchApp.fetch = (u, o) => {
@@ -342,14 +342,14 @@ console.log('all wave tests passed');
   const sa = () => calls.filter(c => c[1].wave === 'short-a').length;
   const tick = h => { tpHour = h; api.waveTick(); };
   g.PropertiesService.getScriptProperties().deleteProperty('wave_shorta_' + td);
-  tick(9);
-  assert.strictEqual(sa(), 0, 'morning video not before 10 AM Taipei');
-  pageA = 404; tick(10);
+  tick(8);
+  assert.strictEqual(sa(), 0, 'morning backup trigger not before 9 AM Taipei');
+  pageA = 404; tick(9);
   if (td >= '2026-12-14') {
     assert.strictEqual(sa(), 0, 'morning video waits for its landing page');
     assert.ok(calls.some(c => c[1].get && new RegExp('/v/' + td + '/$').test(c[0])), 'checks /v/date/');
     pageA = 200; tick(11); tick(12);
-    assert.strictEqual(sa(), 1, 'morning video triggered once at 10 AM or later');
+    assert.strictEqual(sa(), 1, 'morning backup trigger once at 9 AM or later');
     assert.ok(calls.some(c => c[1].wave === 'short-a' && c[1].date === td), 'short-a carries today');
   } else assert.strictEqual(sa(), 0, 'before 2026-12-14 the morning video is posted on push');
   g.Utilities.formatDate = fmt; g.UrlFetchApp.fetch = fetch0;

@@ -1503,7 +1503,7 @@ const SLOTS = {
   clip8: { name: '精華 8', kind: 'clip', until: '2026-12-13', at: d => tzAt(dayShift(d, 1), 5, 0, TPE), hrs: 2, from: CLIPS8_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '傍晚那支的精華' },
   mailAsia: { name: '每日報', kind: 'mail', mode: 'live', wave: 'asia', at: d => tzAt(d, 8, 0, TPE), hrs: 1.75, sub: '寄給亞洲讀者' },
   post: { name: '圖文', kind: 'post', at: d => tzAt(d, 8, 0, TPE), hrs: 2, from: '2026-11-18', keys: d => liveOn((d => d >= EN_REGIONAL_FROM ? SOCIAL.filter(p => p[0] !== 'telegram-en') : SOCIAL)(d), d), sub: '每日報圖卡' },
-  shortA: { name: '早上影片', kind: 'video', at: d => d >= '2026-12-14' ? tzAt(d, 10, 0, TPE) : tzAt(d, 8, 30, TPE), hrs: 3, from: '2026-11-24', keys: d => liveOn((d => withYT(SHORT, 'youtube-shorts', d))(d), d), ok: shortDay, sub: '中文短影音' },
+  shortA: { name: '早上影片', kind: 'video', at: d => tzAt(d, 8, 30, TPE), hrs: 3, from: '2026-11-24', keys: d => liveOn((d => withYT(SHORT, 'youtube-shorts', d))(d), d), ok: shortDay, sub: '中文短影音' },
   // 精華 1：12/7 那支起改成隔天 6 點發（d＝影片那天；以前是當天 9 點，接在完整版後面 Facebook 幾乎不推）
   clip1: { name: '精華 1', kind: 'clip', until: '2026-12-14', at: d => d >= SCHED7_FROM ? tzAt(dayShift(d, 1), 6, 0, TPE) : tzAt(d, 9, 0, TPE), hrs: 3, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '早上那支的精華' },
   clip2: { name: '精華 2', kind: 'clip', until: '2026-12-14', at: d => tzAt(d, 15, 0, TPE), hrs: 1, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '早上那支的精華' },
