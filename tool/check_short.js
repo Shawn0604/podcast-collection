@@ -196,6 +196,11 @@ function hintsV6(j) {
   if (!SCOPES.includes(sr0.scope)) out.push('self_review.scope 要寫題目範圍：' + SCOPES.join('、') + ' 擇一（台灣＝台股、台積電、新台幣、台灣出口；全球＝Fed、美股、AI、油價這類全世界都受影響的事；外國本地＝主要是那個國家自己的事，例：澳洲利率、特斯拉併購、日本央行）');
   else if (sr0.scope === '外國本地') out.push('題目是外國本地的事（使用者 2026-12-14：不選）：換今天日報裡台灣或全球的一件');
   else if (FOREIGN_LOCAL.test(String(j.title || '')) && !String(sr0.scope_why || '').trim()) out.push('標題提到外國本地的事（' + String(j.title).match(FOREIGN_LOCAL)[0] + '）：真的是全球或台灣的事，就在 self_review.scope_why 寫一句為什麼；不是就換題（使用者 2026-12-14：外國本地的題目不選）');
+  // 別人沒有的角度（使用者 2026-12-14 同意；同類帳號的爆款共同點是別人沒有的角度，不是第一個發）
+  const ag = sr0.angle && typeof sr0.angle === 'object' ? sr0.angle : null;
+  if (!ag || !String(ag.text || '').trim() || !String(ag.why_unique || '').trim()) out.push('self_review.angle 要寫 {"text":這支的角度,"why_unique":為什麼別人沒有,"searched":[搜過的字],"found":最接近的一則或「沒有」}：把選中的事和另一個事實接起來，變成別人沒講過的說法；只是把新聞換句話再講一遍就換角度');
+  else if (!Array.isArray(ag.searched) || ag.searched.filter(s => String(s).trim()).length < 2) out.push('self_review.angle.searched 要列至少 2 次實際搜過的字（先查這個角度過去 7 天有沒有人講過，有就換角度）');
+  else if (!String(ag.found || '').trim()) out.push('self_review.angle.found 要寫搜到最接近的一則（標題＋日期），沒有就寫「沒有」');
   if (tp.length < 3) out.push('self_review.topics 要寫 3–5 個寫之前想過的候選題（選中的放第一個）：{"t":"題目","kind":"新聞事件","why":"選它或沒選的原因"}');
   const open = s => { const l = (s && s.lines) || ['']; return String(l[0] || '') + (l.length > 1 && String(l[0] || '').length <= 10 ? String(l[1]) : ''); };
   // 今天這支排到「第一句」實驗的 B 組（例如第一句先講事情、數字放後面）：照實驗寫，不提醒第一句要有大數字
