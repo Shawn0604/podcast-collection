@@ -1,13 +1,14 @@
 // 刪掉 Facebook 自動跟著 Reel 冒出來的限時動態（2026-12-13，使用者：「請你盡全力解決會自動分享限動的問題」）
 // 現象：粉專每發一支 Reel（/videos 或 /video_reels 都一樣），Facebook 同一分鐘自動多發一則「相片 · 6秒」限時動態（Reel 分享卡），幾乎 0 人看；
 //   粉專「一律將貼文分享到限時動態」是關的，我們的程式也沒有發限動的呼叫。關不掉，就發完自己刪。
-// 只刪「跟我們某支影片同一時間（前後 15 分鐘內）出現」的限動，其他限動（例如使用者自己手動發的）不動。
 // 用法：node tool/fb_stories.js list [小時]｜clean [小時]（預設看最近 26 小時）
 //   short_post.js 發完 Facebook 影片後也會呼叫 clean（module.exports.cleanStories）
 'use strict';
 const fb = require('./facebook');
 const GRAPH = 'https://graph.facebook.com/v27.0';
-const NEAR = 15 * 60 * 1000;  // 限動和影片相差 15 分鐘內才算「跟著影片冒出來的」
+// 實測（12/13）：每支 Reel 發出後 20–55 秒，冒出一則 media_type=photo 的限動。只刪「相片限動、在某支影片發出後 0–5 分鐘內」的；
+// 影片限動（例如 12/13 20:18 那則，來源不明）不動
+const AFTER = 5 * 60 * 1000;
 
 async function api(method, url, params) {
   const q = new URLSearchParams(params);
@@ -34,12 +35,13 @@ async function cleanStories(page, hours, dry) {
   hours = hours || 26;
   const since = Date.now() - hours * 3600e3;
   const [ss, vs] = await Promise.all([stories(page), videos(page)]);
-  const times = vs.flatMap(v => [t(v.created_time), t(v.updated_time)]).filter(Boolean);
+  const times = vs.map(v => t(v.created_time)).filter(Boolean);
   const out = { found: 0, deleted: 0, failed: [] };
   for (const s of ss) {
     const at = t(s.creation_time);
     if (!at || at < since || String(s.status || '').toUpperCase() === 'ARCHIVED') continue;
-    if (!times.some(v => Math.abs(v - at) <= NEAR)) continue;
+    if (String(s.media_type || '').toLowerCase() !== 'photo') continue;
+    if (!times.some(v => at - v >= -30e3 && at - v <= AFTER)) continue;
     out.found++;
     if (dry) continue;
     const ids = [s.post_id, s.id].filter(Boolean);
