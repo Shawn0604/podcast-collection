@@ -196,8 +196,7 @@ async function threadsVideo(short, url, token) {
 const headIs = (text, short, c) => c ? String(text || '').includes(c.head) : posted(text, short);
 // 2026-12-12 起先用 Reels 專用上傳（/video_reels）：舊的 /videos 上傳，Facebook 每支都自動多發一則 0 人看的限時動態
 // （粉專的「一律將貼文分享到限時動態」是關的也一樣；從 IG 同步過來的 Reel 就沒有）。Reels 上傳失敗就退回 /videos，影片照發。
-// noStory（2026-12-13 試驗，使用者選的）：發布時帶 no_story=true，看 Facebook 還會不會自動多發限動。只用在精華（c），結果寫進社群紀錄備註
-async function facebookReel(page, url, title, description, noStory) {
+async function facebookReel(page, url, title, description) {
   const st = await call('POST', GRAPH + '/' + page.id + '/video_reels', { upload_phase: 'start', access_token: page.token }, 'Facebook Reels');
   const r = await fetch('https://rupload.facebook.com/video-upload/v27.0/' + st.video_id, { method: 'POST', headers: { Authorization: 'OAuth ' + page.token, file_url: url } });
   const up = await r.json().catch(() => null);
@@ -210,7 +209,7 @@ async function facebookReel(page, url, title, description, noStory) {
     if (u && u.status === 'complete') break;
     await sleep(6000);
   }
-  await call('POST', GRAPH + '/' + page.id + '/video_reels', { upload_phase: 'finish', video_id: st.video_id, video_state: 'PUBLISHED', title, description, ...(noStory ? { no_story: 'true' } : {}), access_token: page.token }, 'Facebook Reels');
+  await call('POST', GRAPH + '/' + page.id + '/video_reels', { upload_phase: 'finish', video_id: st.video_id, video_state: 'PUBLISHED', title, description, access_token: page.token }, 'Facebook Reels');
   // 發布是背景處理：明確失敗才丟錯（退回 /videos）；等太久還在處理就當作發了，不重複貼
   for (let i = 0; i < 20; i++) {
     await sleep(9000);
@@ -259,10 +258,10 @@ async function facebookVideo(short, url, page, c) {
   const list = async () => [...((await get('videos')).data || []), ...((await get('video_reels').catch(() => ({}))).data || [])];
   const old = (await list()).find(v => headIs(v.description, short, c));
   if (old) { short.fbVideo = old.id; return 'skipped'; }
-  // 12/13 實測：/video_reels 帶 no_story 沒用（精華 6 還是冒出限動）→ 精華改試 /videos＋no_story（官方文件寫在 /videos）
-  if (!c) try {
-    short.fbAt = Date.now();
-    short.fbVideo = await facebookReel(page, url, title, description, false);
+  // 12/13 no_story 實測（都不用了）：/video_reels 帶 no_story 沒用，照樣冒出限動（精華 6）；/videos 帶 no_story 限動沒了，
+  // 但影片變成一般影片、不進 Reels 也不上動態消息（精華 7，只剩粉專〈影片〉分頁看得到）→ 觸及等於沒有，改回原本發法
+  try {
+    short.fbVideo = await facebookReel(page, url, title, description);
     await facebookThumb(short.fbVideo, url, page).catch(e => console.log('注意：Facebook 縮圖沒換成：' + e.message));
     return 'posted';
   } catch (e) {
@@ -271,22 +270,10 @@ async function facebookVideo(short, url, page, c) {
     const again = (await list()).find(v => headIs(v.description, short, c));
     if (again) { short.fbVideo = again.id; return 'posted'; }
   }
-  short.fbAt = Date.now();
-  const v = await call('POST', GRAPH + '/' + page.id + '/videos', { file_url: url, title, description, ...(c ? { no_story: 'true' } : {}), access_token: page.token }, 'Facebook');
+  const v = await call('POST', GRAPH + '/' + page.id + '/videos', { file_url: url, title, description, access_token: page.token }, 'Facebook');
   short.fbVideo = v.id;
   await facebookThumb(v.id, url, page).catch(e => console.log('注意：Facebook 縮圖沒換成：' + e.message));
   return 'posted';
-}
-
-// no_story 試驗的結果（2026-12-13）：發出後等 90 秒，看有沒有冒出相片限動、粉專貼文列表裡有沒有這支（no_story 可能連動態消息的貼文一起拿掉）
-async function storyCheck(short, page) {
-  if (!short.fbAt) return '';
-  await sleep(90000);
-  const since = short.fbAt - 60000;
-  const tm = x => /^\d+$/.test(String(x)) ? Number(x) * 1000 : Date.parse(String(x).replace(/\+0000$/, 'Z'));
-  const st = await call('GET', GRAPH + '/' + page.id + '/stories', { fields: 'post_id,creation_time,media_type', limit: '10', access_token: page.token }, 'Facebook').then(j => (j.data || []).filter(x => x.media_type === 'photo' && tm(x.creation_time) >= since).length).catch(() => '?');
-  const po = await call('GET', GRAPH + '/' + page.id + '/posts', { fields: 'id,created_time', limit: '10', access_token: page.token }, 'Facebook').then(j => (j.data || []).filter(x => tm(x.created_time) >= since).length).catch(() => '?');
-  return 'no_story 試驗：限動 ' + st + ' 則、粉專貼文 ' + po + ' 則';
 }
 
 // 影片下面的訂閱留言：已經留過（留言裡有 /v/日期/ 或當期網址）就不再留。影片剛上傳可能還在處理，留不上去就隔 20 秒再試，最多 3 次。
@@ -511,7 +498,6 @@ async function postClip(short, n, env) {
       let note = '精華 ' + n;
       if (name === P.facebook) {
         try { await facebookComment(short, page, 'facebook_clip'); } catch (e) { note += '；訂閱留言沒放上：' + e.message; }
-        if (r === 'posted') { const k = await storyCheck(short, page).catch(e => 'no_story 試驗檢查失敗：' + e.message); if (k) { console.log(k); note += '；' + k; } }
       }
       await logSocial(short.date, name, r, note, 'short');
     } catch (e) {
