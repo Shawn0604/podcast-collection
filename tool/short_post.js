@@ -259,9 +259,10 @@ async function facebookVideo(short, url, page, c) {
   const list = async () => [...((await get('videos')).data || []), ...((await get('video_reels').catch(() => ({}))).data || [])];
   const old = (await list()).find(v => headIs(v.description, short, c));
   if (old) { short.fbVideo = old.id; return 'skipped'; }
-  try {
+  // 12/13 實測：/video_reels 帶 no_story 沒用（精華 6 還是冒出限動）→ 精華改試 /videos＋no_story（官方文件寫在 /videos）
+  if (!c) try {
     short.fbAt = Date.now();
-    short.fbVideo = await facebookReel(page, url, title, description, !!c);
+    short.fbVideo = await facebookReel(page, url, title, description, false);
     await facebookThumb(short.fbVideo, url, page).catch(e => console.log('注意：Facebook 縮圖沒換成：' + e.message));
     return 'posted';
   } catch (e) {
