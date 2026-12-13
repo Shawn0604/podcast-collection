@@ -44,10 +44,12 @@ async function cleanStories(page, hours, dry) {
     if (!times.some(v => at - v >= -30e3 && at - v <= AFTER)) continue;
     out.found++;
     if (dry) continue;
-    const ids = [s.post_id, s.id].filter(Boolean);
+    // post_id 直接刪會回「Unsupported delete request」（12/13 實測）；依序試 粉專_post_id、限動卡片編號（網址裡 base64 的 S:_ISC:編號）、相片 media_id
+    const card = (() => { try { const m = Buffer.from(decodeURIComponent((String(s.url).match(/stories\/\d+\/([^/]+)/) || [])[1] || ''), 'base64').toString().match(/(\d+)$/); return m && m[1]; } catch (e) { return null; } })();
+    const ids = [page.id + '_' + s.post_id, card, s.media_id].filter(Boolean);
     let ok = false, last = '';
     for (const id of ids) {
-      try { await api('DELETE', GRAPH + '/' + id, { access_token: page.token }); ok = true; break; } catch (e) { last = e.message; }
+      try { await api('DELETE', GRAPH + '/' + id, { access_token: page.token }); ok = true; console.log('刪掉限動 ' + s.post_id + '（用 ' + id + '）'); break; } catch (e) { last = e.message; console.log('試 ' + id + '：' + e.message.slice(0, 120)); }
     }
     if (ok) out.deleted++; else out.failed.push(last.slice(0, 200));
   }
