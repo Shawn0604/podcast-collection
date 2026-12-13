@@ -1,0 +1,113 @@
+{
+ "date": "2026-12-13",
+ "items": [
+  {
+   "type": "Official",
+   "source": "Federal Reserve",
+   "length": "",
+   "verified": "webfetch",
+   "event": "Fed December meeting",
+   "published": "2026-12-09",
+   "tier": "一手",
+   "confirm": "https://www.bls.gov/news.release/cpi.htm?os=io..",
+   "why": "The biggest rate move of the week for the dollar and Asian stocks",
+   "section": "macro",
+   "url": "https://federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+   "title": "The Fed hikes again"
+  },
+  {
+   "type": "News",
+   "source": "ABC News (Australia)",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "RBA December meeting",
+   "published": "2026-12-08",
+   "tier": "原始報導",
+   "confirm": "https://rbaratewatch.com/rba-meeting/december-2026/",
+   "why": "Sets mortgage costs for readers in Australia",
+   "section": "macro",
+   "url": "https://www.abc.net.au/news/2026-12-08/reserve-bank-december-interest-rates-on-hold/107474602",
+   "title": "Australia holds at 4.85%"
+  },
+  {
+   "type": "News",
+   "source": "Focus Taiwan",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "Taiwan Dec 11 sell-off",
+   "published": "2026-12-11",
+   "tier": "原始報導",
+   "confirm": "https://www.storm.mg/article/11188618",
+   "why": "Two of the biggest point drops ever in one week",
+   "section": "tw",
+   "url": "https://focustaiwan.tw/business/202612110012",
+   "title": "Taiwan had two huge drops"
+  },
+  {
+   "type": "Official",
+   "source": "TSMC",
+   "length": "",
+   "verified": "webfetch",
+   "event": "TSMC November revenue",
+   "published": "2026-12-10",
+   "tier": "一手",
+   "confirm": "",
+   "why": "Hard numbers on chip demand in a falling market",
+   "section": "tw",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001046179/000104617926000870/tsm-revenue20261210.htm",
+   "title": "TSMC's sales jump 63.5%"
+  },
+  {
+   "type": "News",
+   "source": "The Motley Fool",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Broadcom earnings",
+   "published": "2026-12-11",
+   "tier": "原始報導",
+   "confirm": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-fourth-quarter-and-fiscal-year-2026",
+   "why": "A rare bright spot for AI stocks this week",
+   "section": "ai",
+   "url": "https://www.fool.com/coverage/stock-market-today/2026/12/11/stock-market-today-dec-11-broadcom-jumps-on-better-than-expected-fiscal-q4-results-and-raised-ai-guidance/",
+   "title": "Broadcom lifts chip stocks"
+  },
+  {
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "length": "44 min",
+   "verified": "media.json",
+   "event": "Fed December meeting",
+   "published": "2026-12-10",
+   "tier": "",
+   "confirm": "",
+   "why": "A fresh way to see the inflation behind the Fed hike",
+   "section": "podcasts",
+   "url": "https://omny.fm/shows/odd-lots/how-bloomberg-economics-built-a-totally-new-way-to-track-inflation",
+   "title": "Bloomberg built its own inflation gauge"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BOJ",
+   "title": "Bank of Japan meeting. A hike could lift the yen.",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Fed",
+   "title": "Next Fed meeting. Hot prices could mean another hike.",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "RBA",
+   "title": "Next Australia rate call. Watch jobs and inflation.",
+   "url": "https://www.rba.gov.au/coming-up/",
+   "verified": "webfetch"
+  }
+ ]
+}
