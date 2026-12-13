@@ -1,0 +1,36 @@
+# 刪掉 Facebook 跟著 Reel 自動冒出來的限時動態（2026-12-13，tool/fb_stories.js）。
+# 每次發影片後 short_post.js 會自己清；這裡是手動補清／查看：list 只列出、clean 才刪。
+name: stories
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'list＝只列出，clean＝刪掉跟著影片冒出來的限動'
+        type: choice
+        options: ['list', 'clean']
+        default: 'list'
+      hours:
+        description: '看最近幾小時'
+        required: false
+        default: '26'
+
+permissions:
+  contents: read
+
+jobs:
+  stories:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Stories
+        env:
+          THREADS_KEY: ${{ secrets.THREADS_KEY }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: node tool/fb_stories.js "${{ inputs.mode }}" "${{ inputs.hours }}"

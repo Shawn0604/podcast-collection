@@ -1,0 +1,81 @@
+// 刪掉 Facebook 自動跟著 Reel 冒出來的限時動態（2026-12-13，使用者：「請你盡全力解決會自動分享限動的問題」）
+// 現象：粉專每發一支 Reel（/videos 或 /video_reels 都一樣），Facebook 同一分鐘自動多發一則「相片 · 6秒」限時動態（Reel 分享卡），幾乎 0 人看；
+//   粉專「一律將貼文分享到限時動態」是關的，我們的程式也沒有發限動的呼叫。關不掉，就發完自己刪。
+// 只刪「跟我們某支影片同一時間（前後 15 分鐘內）出現」的限動，其他限動（例如使用者自己手動發的）不動。
+// 用法：node tool/fb_stories.js list [小時]｜clean [小時]（預設看最近 26 小時）
+//   short_post.js 發完 Facebook 影片後也會呼叫 clean（module.exports.cleanStories）
+'use strict';
+const fb = require('./facebook');
+const GRAPH = 'https://graph.facebook.com/v27.0';
+const NEAR = 15 * 60 * 1000;  // 限動和影片相差 15 分鐘內才算「跟著影片冒出來的」
+
+async function api(method, url, params) {
+  const q = new URLSearchParams(params);
+  const res = method === 'GET' ? await fetch(url + '?' + q) : await fetch(url + (method === 'DELETE' ? '?' + q : ''), method === 'DELETE' ? { method } : { method, body: q });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || j.error) throw new Error(method + ' ' + url.replace(GRAPH, '') + '：' + res.status + ' ' + ((j.error && j.error.message) || ''));
+  return j;
+}
+
+const t = x => typeof x === 'number' ? x * (x < 1e12 ? 1000 : 1) : Date.parse(String(x).replace(/\+0000$/, 'Z'));
+
+async function stories(page) {
+  const j = await api('GET', GRAPH + '/' + page.id + '/stories', { fields: 'post_id,status,creation_time,media_type,media_id,url', limit: '50', access_token: page.token });
+  return j.data || [];
+}
+
+async function videos(page) {
+  const get = edge => api('GET', GRAPH + '/' + page.id + '/' + edge, { fields: 'id,created_time,updated_time,description', limit: '50', access_token: page.token }).then(j => j.data || []).catch(e => (console.log('讀不到 ' + edge + '：' + e.message), []));
+  return [...await get('video_reels'), ...await get('videos')];
+}
+
+// 回傳 { found, deleted, failed: [訊息] }
+async function cleanStories(page, hours, dry) {
+  hours = hours || 26;
+  const since = Date.now() - hours * 3600e3;
+  const [ss, vs] = await Promise.all([stories(page), videos(page)]);
+  const times = vs.flatMap(v => [t(v.created_time), t(v.updated_time)]).filter(Boolean);
+  const out = { found: 0, deleted: 0, failed: [] };
+  for (const s of ss) {
+    const at = t(s.creation_time);
+    if (!at || at < since || String(s.status || '').toUpperCase() === 'ARCHIVED') continue;
+    if (!times.some(v => Math.abs(v - at) <= NEAR)) continue;
+    out.found++;
+    if (dry) continue;
+    const ids = [s.post_id, s.id].filter(Boolean);
+    let ok = false, last = '';
+    for (const id of ids) {
+      try { await api('DELETE', GRAPH + '/' + id, { access_token: page.token }); ok = true; break; } catch (e) { last = e.message; }
+    }
+    if (ok) out.deleted++; else out.failed.push(last.slice(0, 200));
+  }
+  return out;
+}
+
+async function main() {
+  const [mode, h] = process.argv.slice(2);
+  const page = fb.loadPage(process.env);
+  if (!page) throw new Error('沒有設定 Facebook 粉專');
+  const hours = Number(h) || 26;
+  if (mode === 'list') {
+    const since = Date.now() - hours * 3600e3;
+    const [ss, vs] = await Promise.all([stories(page), videos(page)]);
+    console.log('限時動態（最近 ' + hours + ' 小時）：');
+    for (const s of ss.filter(s => t(s.creation_time) >= since)) console.log(JSON.stringify(s));
+    console.log('影片（最近 ' + hours + ' 小時）：');
+    for (const v of vs.filter(v => t(v.created_time) >= since)) console.log(v.id, v.created_time, String(v.description || '').slice(0, 30).replace(/\n/g, ' '));
+    const r = await cleanStories(page, hours, true);
+    console.log('會刪：' + r.found + ' 則');
+    return;
+  }
+  if (mode === 'clean') {
+    const r = await cleanStories(page, hours, false);
+    console.log('跟著影片冒出來的限動：' + r.found + ' 則，刪掉 ' + r.deleted + ' 則' + (r.failed.length ? '；刪不掉：' + r.failed.join('｜') : ''));
+    if (r.failed.length) process.exitCode = 1;
+    return;
+  }
+  throw new Error('用法：node tool/fb_stories.js list|clean [小時]');
+}
+
+module.exports = { cleanStories };
+if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
