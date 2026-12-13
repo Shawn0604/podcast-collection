@@ -32,6 +32,11 @@ const CLIPS_FROM = '2026-12-03';
 const CLIPS8_FROM = '2026-12-06';
 // 2026-12-07 起（使用者 2026-12-06 同意）：精華 1 改成隔天 6 點發、傍晚那支改回 17 點起（Facebook 對 09 點的精華 1 和 15 點的傍晚那支幾乎不推）
 const SCHED7_FROM = '2026-12-07';
+// 2026-12-13 台北 21 點起停發精華（使用者：「影片應該要重質不重量，我目前發的太頻繁了」「1 天兩隻，時間、內容都模仿他（價值股雷達）」）。
+// 一天 8 支精華後，每支 FB 中位數掉到幾十到兩百多、追蹤一天個位數。clips.yml 還是會被觸發，但 short_post.js postClip 直接跳過
+const CLIPS_STOP_AT = '2026-12-13T21:00:00+08:00';
+const clipsStopped = (now) => (now || Date.now()) >= Date.parse(CLIPS_STOP_AT);
+const CLIPS_STOP_FROM = '2026-12-14';
 // 英文短影音暫停 FB、IG、Threads 兩週（使用者 2026-12-02「那就先停掉」；成長計畫 G-2026-12-02-1）：中文粉專上英文版每支平均只看 2 秒、看完 3–6%，
 // 試看停發後中文短影音有沒有變好。tool/short_post.js 照這裡跳過，後台〈今天〉這段期間英文短影音只列 TG 英文和 YouTube
 const SHORT_EN_PAUSE = { from: '2026-12-02', to: '2026-12-15', keys: ['threads-video-en', 'facebook-video-en', 'instagram-reels-en'] };
@@ -135,9 +140,9 @@ function dayItems(date, now, c) {
       jobFail: failed(zr), run: zr, why: failed(zr) ? '影片工作失敗' : '' }
       : { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: T(11, 30), na: true, short: '今天沒有排', why: '中文短影音今天沒有排', targets: [] },
     // 中文短版：主影片一個平台都還沒發出去時先等（短版是從主影片剪的，主影片的問題在上一列報，不重複報）
-    shortDay(date) ? { key: 'clips', node: '中文短版', label: date >= CLIPS8_FROM ? '中文短版（每天八支）' : date >= SHORT_B_FROM ? '中文短版（每天六支）' : '中文短版', group: 'social', kind: 'plat', date, start: T(date >= SHORT_B_FROM ? 9 : 12, date >= SHORT_B_FROM ? 0 : 30), deadline: T(date >= SHORT_B_FROM ? 21 : 23, 30), since: CLIPS_FROM,
+    shortDay(date) && date < CLIPS_STOP_FROM ? { key: 'clips', node: '中文短版', label: date >= CLIPS8_FROM ? '中文短版（每天八支）' : date >= SHORT_B_FROM ? '中文短版（每天六支）' : '中文短版', group: 'social', kind: 'plat', date, start: T(date >= SHORT_B_FROM ? 9 : 12, date >= SHORT_B_FROM ? 0 : 30), deadline: T(date >= SHORT_B_FROM ? 21 : 23, 30), since: CLIPS_FROM,
       waiting: !shortT.some(t => t.s === 'ok'), local: date >= SCHED7_FROM ? '台北 15、16、17 點與隔天 6 點（早上那支）、傍晚那支發出後一小時與隔天 3、4、5 點（傍晚那支）' : date >= CLIPS8_FROM ? '台北 9、15、16、17 點（早上那支）、傍晚那支發出後一小時與隔天 3、4、5 點（傍晚那支）' : date >= SHORT_B_FROM ? '台北 9、15、16 點（早上那支）、傍晚那支發出後一小時與隔天 3、4 點（傍晚那支）' : '台北 12 點多起各發一支', targets: plat(CLIPS) }
-      : { key: 'clips', node: '中文短版', label: '中文短版', group: 'social', kind: 'plat', date, start: T(9, 0), deadline: T(21, 30), na: true, short: '今天沒有排', why: '中文短影音今天沒有排', targets: [] },
+      : { key: 'clips', node: '中文短版', label: '中文短版', group: 'social', kind: 'plat', date, start: T(9, 0), deadline: T(21, 30), na: true, short: '今天沒有排', why: date >= CLIPS_STOP_FROM ? '12/13 起停發精華（你：重質不重量，一天兩支）' : '中文短影音今天沒有排', targets: [] },
     // 傍晚那支：稿子 14:00 那次寫；12/5–12/6 試過 15 點起發，Facebook 幾乎不推，12/7 起改回 17 點起（Apps Script 等網站有落地頁才觸發，到 20 點為止）
     { key: 'shortB', node: '傍晚短影音', label: '中文短影音（傍晚那支）', group: 'social', kind: 'plat', date, start: T(date >= SCHED7_FROM ? 17 : 15, 0), deadline: T(21, 0), since: SHORT_B_FROM,
       local: date >= SCHED7_FROM ? '台北 17 點起（14:00 那次寫稿）' : '台北 15 點起，稿子推上來就發（14:00 那次寫稿，交易日講今日台股收盤）', targets: plat(SHORT_B), jobFail: failed(br), run: br, why: failed(br) ? '影片工作失敗' : '' },
@@ -175,5 +180,5 @@ function dayVerdict(items, now) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { SOCIAL, SOCIAL_STOP, socialStopped, liveOn, SHORT, SHORT_EN, SHORT_B, SHORT_B_FROM, SCHED7_FROM, isBRun, CLIPS, CLIPS_FROM, CLIPS8_FROM, YOUTUBE_FROM, SHORT_EN_PAUSE, enPaused, SHORT_EN_STOP, enStopped, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, OWNER_TZ, ownerHm, readerErr, waveRuns, dayItems, judge, dayVerdict };
+  module.exports = { SOCIAL, SOCIAL_STOP, socialStopped, liveOn, SHORT, SHORT_EN, SHORT_B, SHORT_B_FROM, SCHED7_FROM, isBRun, CLIPS, CLIPS_FROM, CLIPS8_FROM, CLIPS_STOP_AT, CLIPS_STOP_FROM, clipsStopped, YOUTUBE_FROM, SHORT_EN_PAUSE, enPaused, SHORT_EN_STOP, enStopped, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, OWNER_TZ, ownerHm, readerErr, waveRuns, dayItems, judge, dayVerdict };
 }

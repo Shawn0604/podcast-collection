@@ -24,7 +24,7 @@ const th = require('./threads');
 const fb = require('./facebook');
 const ig = require('./instagram');
 const yt = require('./youtube');
-const { enPaused, socialStopped } = require('../site/admin/rules.js');  // 英文短影音暫停哪些平台、哪幾天（2026-12-02 起兩週，見 rules.js SHORT_EN_PAUSE）
+const { enPaused, socialStopped, clipsStopped } = require('../site/admin/rules.js');  // 英文短影音暫停哪些平台、哪幾天（2026-12-02 起兩週，見 rules.js SHORT_EN_PAUSE）
 const { logSocial, socialPosted } = require('./social_log');
 
 const SITE = 'https://fiveminute.today';
@@ -473,6 +473,7 @@ async function main() {
 // 發第 n 支短版：讀網址上的 日期-clips.json（影片當天做的），沒有這一支就跳過（不算失敗：稿子是舊版、或短版沒做成）
 async function postClip(short, n, env) {
   if (isEn(short)) { console.log('短版只有中文版'); return; }
+  if (clipsStopped()) { console.log('精華已停發（2026-12-13 起，使用者：重質不重量，一天兩支；rules.js CLIPS_STOP_AT），不貼'); return; }
   // n 是當天的編號：1–4 是早上那支（issues/日期）的第 1–4 段，5–8 是傍晚那支（issues/日期/b，日期-b-clips.json）的第 1–4 段（2026-12-06 起每支 4 段）
   if ((n > CLIP_PER) !== isB(short)) throw new Error('精華 ' + n + ' 要用' + (n > CLIP_PER ? '傍晚那支 issues/日期/b' : '早上那支 issues/日期'));
   const listUrl = BASE + '/' + short.date + sufOf(short) + '-clips.json';
