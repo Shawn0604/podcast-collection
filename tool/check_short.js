@@ -193,6 +193,9 @@ function hintsV6(j) {
   else if (sr0.from !== '今日重點' && !String(sr0.why_over_three || '').trim()) out.push('題目不是今日重點三件事：self_review.why_over_three 要寫一句話，為什麼它的共鳴和新知比三件事都強');
   // 開頭先點出情緒（使用者 2026-12-07 同意）：三支爆款背後都有很強的情緒（台股暴跌＝怕、南韓出口翻倍＝比、中油凍漲＝錢包），沒有的題材觸及只有個位數到幾百
   if (!EMOTIONS.includes(sr0.emotion)) out.push('self_review.emotion 要寫這件事讓他有感的是哪一種：' + EMOTIONS.join('、') + ' 擇一（怕＝損失或風險就在身邊、比＝台灣和別人比或今年和以前比、錢包＝他自己口袋多或少）；三種都沒有就換一件，第一句用事實把這個感覺和大數字一起講出來');
+  if (!SCOPES.includes(sr0.scope)) out.push('self_review.scope 要寫題目範圍：' + SCOPES.join('、') + ' 擇一（台灣＝台股、台積電、新台幣、台灣出口；全球＝Fed、美股、AI、油價這類全世界都受影響的事；外國本地＝主要是那個國家自己的事，例：澳洲利率、特斯拉併購、日本央行）');
+  else if (sr0.scope === '外國本地') out.push('題目是外國本地的事（使用者 2026-12-14：不選）：換今天日報裡台灣或全球的一件');
+  else if (FOREIGN_LOCAL.test(String(j.title || '')) && !String(sr0.scope_why || '').trim()) out.push('標題提到外國本地的事（' + String(j.title).match(FOREIGN_LOCAL)[0] + '）：真的是全球或台灣的事，就在 self_review.scope_why 寫一句為什麼；不是就換題（使用者 2026-12-14：外國本地的題目不選）');
   if (tp.length < 3) out.push('self_review.topics 要寫 3–5 個寫之前想過的候選題（選中的放第一個）：{"t":"題目","kind":"新聞事件","why":"選它或沒選的原因"}');
   const open = s => { const l = (s && s.lines) || ['']; return String(l[0] || '') + (l.length > 1 && String(l[0] || '').length <= 10 ? String(l[1]) : ''); };
   // 今天這支排到「第一句」實驗的 B 組（例如第一句先講事情、數字放後面）：照實驗寫，不提醒第一句要有大數字
@@ -217,6 +220,9 @@ function hintsV6(j) {
 }
 const THUMB_FROM = '2026-12-13', THUMB_W = 8.5;  // FB 縮圖字 150px、最小縮到 110px，一行約 8.5 個中文字寬
 const TOPIC_KINDS = ['新聞事件', '錢包換算', '台股行情', '其他'];
+// 題目範圍（使用者 2026-12-14 同意）：只跟外國本地有關的題目不選。12/2–12/13 FB 中文影片裡，澳洲利率與就業、特斯拉和 SpaceX、日本、美國買菜這類 14 支觀看中位數 13 次、8 支不到 50 次、共 4 位追蹤；Fed、美股、油價這類全球大事照常
+const SCOPES = ['台灣', '全球', '外國本地'];
+const FOREIGN_LOCAL = /澳洲|澳幣|澳央|RBA|特斯拉|SpaceX|馬斯克|日本央行|植田|英國|英格蘭銀行|歐洲央行|加拿大|紐西蘭|美國人買/;
 const EMOTIONS = ['怕', '比', '錢包'];  // 和 tool/admin_bundle.js〈選題〉一樣  // 和 tool/admin_bundle.js KINDS 一樣
 function checkV6(j, errors) {
   if (j.kind != null && !TOPIC_KINDS.includes(j.kind)) errors.push('kind 只能是 ' + TOPIC_KINDS.join('、'));
