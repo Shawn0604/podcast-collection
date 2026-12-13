@@ -41,10 +41,88 @@ def scene_text(lines):
     return text if text.endswith(('？', '！')) else text + '。'
 
 
+# 一次念幾場（2026-12-13，使用者：「這兩隻的品質拉高，尤其配音」）：以前一場念一次，
+#   ① 場與場分開念，語氣、音量、速度每場都重新開始，接起來不連貫；② 一場用一次免費額度（每個模型一天 10 次），一天兩支 2–3 分鐘（各 7–9 場）不夠，
+#   傍晚那支只能用輕量版模型（12/3 起一直是 gemini-3.8-flash-lite-tts）。
+#   現在把相鄰幾場合成一段念（每段最多 CHUNK_CHARS 字、CHUNK_SCENES 場），念完照停頓切回每一場：一支約 3 次，兩支都用最好的模型，語氣也連貫。
+#   切點：照音節數估每場結束的位置，對到最近的停頓（場尾是句號，停頓比句中長）；對不到夠長的停頓就整段改回一場一場念（不讓影片失敗）
+CHUNK_CHARS = 230
+CHUNK_SCENES = 3
+CUT_GAP = 0.18     # 場與場之間至少要有這麼長的停頓才切
+CUT_NEAR = 1.2     # 估的位置和停頓最多差幾秒
+
+
+def chunks_of(scenes):
+    """相鄰的場分組：[[場號, ...], ...]"""
+    out, cur, n = [], [], 0
+    for i, b in enumerate(scenes):
+        t = len(scene_text(b['lines']))
+        if cur and (n + t > CHUNK_CHARS or len(cur) >= CHUNK_SCENES):
+            out.append(cur); cur, n = [], 0
+        cur.append(i); n += t
+    if cur:
+        out.append(cur)
+    return out
+
+
+def silences(wav, d=0.12):
+    r = sv.subprocess.run([sv.FFMPEG, '-i', str(wav), '-af', f'silencedetect=noise=-38dB:d={d}', '-f', 'null', '-'],
+                          capture_output=True, text=True, encoding='utf-8', errors='replace')
+    st = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', r.stderr)]
+    en = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', r.stderr)]
+    return list(zip(st, en))
+
+
+def split_chunk(wav, groups, out, tag):
+    """一段旁白（好幾場）照停頓切回每一場；groups＝[每場的 lines]。切不準回傳 None"""
+    if len(groups) == 1:
+        return [wav]
+    L = sv.wav_len(wav)
+    gaps = silences(wav)
+    s0 = next((b for a, b in gaps if a < 0.05), 0.0)
+    s1 = next((a for a, b in gaps if b > L - 0.05), L)
+    inner = [(a, b) for a, b in gaps if s0 + 0.1 < a and b < s1 - 0.1]
+    # 只算「講話的時間」來估位置（扣掉停頓），和 short_video.line_times 一樣
+    speech, t = [], s0
+    for a, b in inner:
+        speech.append((t, a)); t = b
+    speech.append((t, s1))
+    T = sum(b - a for a, b in speech)
+
+    def real_time(x):
+        for a, b in speech:
+            if x <= b - a:
+                return a + x
+            x -= b - a
+        return s1
+    w = [len(re.sub(r'[\s，。、？！：；「」]', '', ''.join(g))) for g in groups]
+    tot, acc, cuts = sum(w), 0, []
+    for k in range(len(groups) - 1):
+        acc += w[k]
+        guess = real_time(T * acc / tot)
+        cand = [(a, b) for a, b in inner if b - a >= CUT_GAP and (not cuts or a > cuts[-1] + 0.5) and min(abs(a - guess), abs(b - guess)) < CUT_NEAR]
+        if not cand:
+            print(f'旁白第 {tag} 段：第 {k + 1} 場結尾找不到停頓（估在 {guess:.1f} 秒），這段改回一場一場念')
+            return None
+        # 離估的位置近、停頓又長的優先（場尾是句號）
+        a, b = min(cand, key=lambda g: min(abs(g[0] - guess), abs(g[1] - guess)) - 0.5 * (g[1] - g[0]))
+        cuts.append((a + b) / 2)
+    edges = [0.0] + cuts + [L]
+    parts = []
+    for k in range(len(groups)):
+        pw = out / f'chunk{tag}_s{k}.wav'
+        sv.run([sv.FFMPEG, '-y', '-i', str(wav), '-ss', f'{edges[k]:.3f}', '-to', f'{edges[k + 1]:.3f}', '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse', '-ar', '48000', '-ac', '1', str(pw)])
+        if sv.wav_len(pw) < 0.3:
+            print(f'旁白第 {tag} 段：切出來的第 {k + 1} 場太短，這段改回一場一場念')
+            return None
+        parts.append(pw)
+    return parts
+
+
 def narrate(script, out):
     """回傳 ([每場的 wav], 用的模型)"""
     scenes = script.get('scenes') or script['beats']
-    if os.environ.get('TTS_ENGINE') == 'edge':
+    if os.environ.get('TTS_ENGINE') == 'edge' and os.environ.get('VOICE_CHUNK') != '1':
         wavs = []
         for i, b in enumerate(scenes):
             wav = out / f'edge_{i}.wav'
@@ -54,8 +132,43 @@ def narrate(script, out):
         return wavs, 'edge'
     # Gemini：交給 short_video.narrate（快取、每分鐘額度、整支換模型都在那裡）。每句後面補逗號，語調才會分句
     sv.GEMINI_STYLE = V6_STYLE
-    pseudo = {'voice': script.get('voice', sv.GEMINI_VOICE), 'slot': script.get('slot', ''), 'scenes': [{'lines': [scene_text(b['lines'])]} for b in scenes]}
-    return sv.narrate(pseudo, out)
+    groups = chunks_of(scenes) if os.environ.get('VOICE_CHUNK', '1') != '0' else [[i] for i in range(len(scenes))]
+    base = {'voice': script.get('voice', sv.GEMINI_VOICE), 'slot': script.get('slot', '')}
+    if os.environ.get('TTS_ENGINE') == 'edge':  # 本機試切點用（VOICE_CHUNK=1 TTS_ENGINE=edge）
+        cw = []
+        for j, g in enumerate(groups):
+            wav = out / f'edge_chunk{j}.wav'
+            if not wav.exists():
+                tts_edge(''.join(scene_text(scenes[i]['lines']) for i in g), wav)
+            cw.append(wav)
+        model = 'edge'
+    else:
+        # 兩支各用自己的模型（short_video.narrate：傍晚那支跳過第一個模型）。一次念幾場後兩支都夠用 3.8，傍晚那支也從 3.8 開始
+        if os.environ.get('VOICE_CHUNK', '1') != '0':
+            base['slot'] = ''
+        cw, model = sv.narrate(dict(base, scenes=[{'lines': [''.join(scene_text(scenes[i]['lines']) for i in g)]} for g in groups]), out)
+    wavs = []
+    for j, (g, w) in enumerate(zip(groups, cw)):
+        parts = split_chunk(w, [scenes[i]['lines'] for i in g], out, j)
+        if parts is None:  # 切不準：這幾場改成一場念一次（同一個模型，不混用聲音）
+            if model == 'edge':
+                parts = []
+                for i in g:
+                    wav = out / f'edge_{i}.wav'
+                    if not wav.exists():
+                        tts_edge(scene_text(scenes[i]['lines']), wav)
+                    parts.append(wav)
+            else:
+                prev = os.environ.get('GEMINI_MODELS')
+                os.environ['GEMINI_MODELS'] = model
+                try:
+                    parts, _ = sv.narrate(dict(base, scenes=[{'lines': [scene_text(scenes[i]['lines'])]} for i in g]), out)
+                finally:
+                    if prev is None: os.environ.pop('GEMINI_MODELS', None)
+                    else: os.environ['GEMINI_MODELS'] = prev
+        wavs.extend(parts)
+    print(f'旁白分 {len(groups)} 段念（{"、".join(str(len(g)) for g in groups)} 場），{model}')
+    return wavs, model
 
 
 def main(script_path, out_dir):
