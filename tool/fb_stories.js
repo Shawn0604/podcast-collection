@@ -17,7 +17,7 @@ async function api(method, url, params) {
   return j;
 }
 
-const t = x => typeof x === 'number' ? x * (x < 1e12 ? 1000 : 1) : Date.parse(String(x).replace(/\+0000$/, 'Z'));
+const t = x => /^\d+$/.test(String(x)) ? Number(x) * (Number(x) < 1e12 ? 1000 : 1) : Date.parse(String(x).replace(/\+0000$/, 'Z'));
 
 async function stories(page) {
   const j = await api('GET', GRAPH + '/' + page.id + '/stories', { fields: 'post_id,status,creation_time,media_type,media_id,url', limit: '50', access_token: page.token });
@@ -60,6 +60,7 @@ async function main() {
   if (mode === 'list') {
     const since = Date.now() - hours * 3600e3;
     const [ss, vs] = await Promise.all([stories(page), videos(page)]);
+    console.log('限時動態 API 回傳 ' + ss.length + ' 則，前 3 則原始：' + JSON.stringify(ss.slice(0, 3)));
     console.log('限時動態（最近 ' + hours + ' 小時）：');
     for (const s of ss.filter(s => t(s.creation_time) >= since)) console.log(JSON.stringify(s));
     console.log('影片（最近 ' + hours + ' 小時）：');
