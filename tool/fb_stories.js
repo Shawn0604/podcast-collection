@@ -1,6 +1,8 @@
 // 刪掉 Facebook 自動跟著 Reel 冒出來的限時動態（2026-12-13，使用者：「請你盡全力解決會自動分享限動的問題」）
 // 現象：粉專每發一支 Reel（/videos 或 /video_reels 都一樣），Facebook 同一分鐘自動多發一則「相片 · 6秒」限時動態（Reel 分享卡），幾乎 0 人看；
 //   粉專「一律將貼文分享到限時動態」是關的，我們的程式也沒有發限動的呼叫。關不掉，就發完自己刪。
+// 12/13 實測結果：刪不掉。限動的相片是 Facebook 自己做的（Reel 發出後約 16 秒），API 回「App can only delete photos created by the same app」，
+//   post_id／粉專_post_id／卡片編號都回 Unsupported delete request。所以 clean 目前只會報錯，留著 list／who 當查看工具。
 // 用法：node tool/fb_stories.js list [小時]｜clean [小時]（預設看最近 26 小時）
 //   short_post.js 發完 Facebook 影片後也會呼叫 clean（module.exports.cleanStories）
 'use strict';
