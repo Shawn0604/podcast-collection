@@ -273,11 +273,13 @@ console.log('all wave tests passed');
   tick(16);
   assert.deepStrictEqual(cl().slice(4), ['2', '3'], '4 PM: clip 3');
   page = 200; ready['today-b'] = true; tick(15); tick(16);
-  assert.strictEqual(sb(), 0, 'evening video not before 5 PM even if its page is up');
+  assert.strictEqual(sb(), 0, 'evening video not before 6 PM even if its page is up');
   page = 404; ready['today-b'] = false; tick(17);
+  assert.strictEqual(sb(), 0, 'evening video not at 5 PM (6 PM from 2026-12-14)');
+  assert.deepStrictEqual(cl().slice(4), ['2', '3', '4'], '5 PM: clip 4 (morning video)');
+  tick(18);
   assert.strictEqual(sb(), 0, 'evening video waits until its landing page exists');
   assert.ok(calls.some(c => c[1].get && /\/v\/\d{4}-\d{2}-\d{2}\/b\/$/.test(c[0])), 'checks /v/date/b/');
-  assert.deepStrictEqual(cl().slice(4), ['2', '3', '4'], '5 PM: clip 4 (morning video)');
   page = 200; ready['today-b'] = true; tick(18);
   assert.strictEqual(sb(), 1, 'evening video triggered once the script is up');
   assert.deepStrictEqual(cl().length, 7, 'clip 5 waits 45 minutes after the evening video');
@@ -315,6 +317,33 @@ console.log('all wave tests passed');
   assert.deepStrictEqual(rt(), ['6y'], 'a failed log row still means the run started: no retry');
   g.Utilities.formatDate = fmt; g.UrlFetchApp.fetch = fetch0;
   console.log('all clip trigger tests passed');
+}
+
+// 早上那支（2026-12-14 起，使用者 2026-12-13：時間照價值股雷達）：台北 10–15 點，網站有 /v/日期/ 才觸發 wave=short-a，只觸發一次
+{
+  const fmt = g.Utilities.formatDate, fetch0 = g.UrlFetchApp.fetch, calls = [];
+  let tpHour = 9, pageA = 200;
+  const td = fmt(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
+  g.Utilities.formatDate = (d, tz, f) => f === 'H' ? String(tz === 'Asia/Taipei' ? tpHour : 3) : fmt(d, tz, f);
+  g.UrlFetchApp.fetch = (u, o) => {
+    if (!o.payload) { calls.push([u, { get: true }]); return { getResponseCode: () => /\/v\/\d{4}-\d{2}-\d{2}\/$/.test(u) ? pageA : 404, getContentText: () => '' }; }
+    calls.push([u, JSON.parse(o.payload)]); return { getResponseCode: () => 200, getContentText: () => '{}' };
+  };
+  const sa = () => calls.filter(c => c[1].wave === 'short-a').length;
+  const tick = h => { tpHour = h; api.waveTick(); };
+  g.PropertiesService.getScriptProperties().deleteProperty('wave_shorta_' + td);
+  tick(9);
+  assert.strictEqual(sa(), 0, 'morning video not before 10 AM Taipei');
+  pageA = 404; tick(10);
+  if (td >= '2026-12-14') {
+    assert.strictEqual(sa(), 0, 'morning video waits for its landing page');
+    assert.ok(calls.some(c => c[1].get && new RegExp('/v/' + td + '/$').test(c[0])), 'checks /v/date/');
+    pageA = 200; tick(11); tick(12);
+    assert.strictEqual(sa(), 1, 'morning video triggered once at 10 AM or later');
+    assert.ok(calls.some(c => c[1].wave === 'short-a' && c[1].date === td), 'short-a carries today');
+  } else assert.strictEqual(sa(), 0, 'before 2026-12-14 the morning video is posted on push');
+  g.Utilities.formatDate = fmt; g.UrlFetchApp.fetch = fetch0;
+  console.log('all morning short trigger tests passed');
 }
 
 // 歐洲那一波 2026-11-25 起倫敦 8 點寄（英文歐洲版要等亞洲收盤才寫）：7 點不觸發、8 點觸發一次

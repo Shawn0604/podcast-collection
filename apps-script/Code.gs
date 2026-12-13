@@ -43,7 +43,11 @@ const CLIP_PLAN = [
 ];
 // 傍晚那支中文（issues/日期/b，2026-12-03）：台北 17 點起發完整版（routine 14:00 那次寫；12/5–12/6 試過 15 點起，Facebook 兩天各只給 10、12 次，17 點時 559、827 次，使用者 2026-12-06 同意改回 17 點）。網站上有落地頁 /v/日期/b/＝稿子推上來了才觸發，
 // 還沒有就下一小時再看，到 20 點為止（short.yml 發文時會自己產生影片，推上來時影片沒做成也補得回來）
-const SHORT_B_AT = { from: 17, to: 20 }, SHORT_B_KEY = 'wave_shortb_';
+// 2026-12-14 起 18 點（使用者 2026-12-13：「1 天兩隻，時間、內容都模仿他」：價值股雷達 FB 傍晚那支約 18 點發）
+const SHORT_B_AT = { from: 18, to: 21 }, SHORT_B_KEY = 'wave_shortb_';
+// 早上那支（2026-12-14 起，同上：價值股雷達早上那支約 10 點發）：推上來時 short.yml 只做影片，台北 10 點起網站有落地頁 /v/日期/ 才觸發發文（wave=short-a），到 15 點為止；
+// 10 點以後才推上來的稿子 short.yml 推上來就直接發，這裡再觸發一次也只會跳過（short_post.js 看過貼過沒）
+const SHORT_A_AT = { from: 10, to: 15 }, SHORT_A_KEY = 'wave_shorta_', SHORT_A_FROM = '2026-12-14';
 const SHORT_EN_KEY = 'wave_shorten_'; // 指令碼屬性：今天（台北日期）觸發英文短影音的時間；waveTick 只留今天的
 const cleanTz = tz => /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(String(tz || '')) ? String(tz) : '';
 function waveOf(tz) {
@@ -1565,7 +1569,18 @@ function waveTick() {
     if (res.getResponseCode() === 200) P.setProperty(ks, new Date().toISOString());
     else console.error('觸發英文短影音失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
   }
-  // 傍晚那支中文：台北 15–20 點，稿子推上來了（網站有 /v/日期/b/）才觸發；這一小時發了它，精華就等下一小時（同一個粉專不連發）
+  // 早上那支中文：台北 10–15 點，網站有 /v/日期/ 才觸發（2026-12-14 起）
+  const kA = SHORT_A_KEY + d, hA = Number(Utilities.formatDate(new Date(), 'Asia/Taipei', 'H'));
+  if (d >= SHORT_A_FROM && hA >= SHORT_A_AT.from && hA <= SHORT_A_AT.to && !P.getProperty(kA)) {
+    const pageA = UrlFetchApp.fetch(PUBLIC_URL + '/v/' + d + '/', { method: 'get', muteHttpExceptions: true, followRedirects: false });
+    if (pageA.getResponseCode() !== 200) console.log('早上那支的稿子還沒推上來（/v/' + d + '/ ' + pageA.getResponseCode() + '），下一小時再看');
+    else {
+      const res = UrlFetchApp.fetch(PUBLIC_URL + '/mail/wave', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, wave: 'short-a', date: d }), muteHttpExceptions: true });
+      if (res.getResponseCode() === 200) P.setProperty(kA, new Date().toISOString());
+      else console.error('觸發早上那支失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
+    }
+  }
+  // 傍晚那支中文：台北 18–21 點，稿子推上來了（網站有 /v/日期/b/）才觸發；這一小時發了它，精華就等下一小時（同一個粉專不連發）
   let bNow = false;
   const ht = Number(Utilities.formatDate(new Date(), 'Asia/Taipei', 'H'));
   const kb = SHORT_B_KEY + d;
@@ -1633,7 +1648,7 @@ function waveStatus() {
   rows().filter(r => r.status === 'active').forEach(r => { const w = waveOfRow(r); count[w] = (count[w] || 0) + 1; });
   return { ok: true, trigger: ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'waveTick'),
     today: d, europe: P.getProperty('wave_europe_' + d) || '', americas: P.getProperty('wave_americas_' + d) || '', shortEn: P.getProperty(SHORT_EN_KEY + d) || '',
-    shortB: P.getProperty(SHORT_B_KEY + d) || '', clips: [1, 2, 3, 4, 5, 6, 7, 8].map(n => P.getProperty('wave_clip' + n + '_' + d) || ''), readers: count };
+    shortA: P.getProperty(SHORT_A_KEY + d) || '', shortB: P.getProperty(SHORT_B_KEY + d) || '', clips: [1, 2, 3, 4, 5, 6, 7, 8].map(n => P.getProperty('wave_clip' + n + '_' + d) || ''), readers: count };
 }
 
 // ===== 每天寄信（手動備案；平常由 GitHub Actions 寄） =====

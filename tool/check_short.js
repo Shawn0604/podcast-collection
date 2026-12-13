@@ -101,6 +101,10 @@ const LIMITS6S = { scenes: [2, 2], chars: [38, 50] };
 const LIMITS6C = { scenes: [7, 8], chars: [400, 480] };
 const CLOSE_SERIES = '台股收盤';
 // 深度解說（使用者 2026-12-12：學價值股雷達，5 分鐘左右講透一個問題）：9–16 場、650–1,200 字，每場可以有 chapter（章節名）和 h／h_hl／h_dir（這一章的標題），不剪精華
+// 2026-12-14 起（使用者 2026-12-13：「影片應該要重質不重量」「1 天兩隻，時間、內容都模仿他（價值股雷達）」，選了「兩支都做 2–3 分鐘」）：
+//   一般和台股收盤都改成 7–9 場、460–640 字（每秒約 3.9 字含場間停頓，約 2–2 分 45 秒）。最多 9 場：Gemini 免費語音一場念一次、每個模型一天 10 次，
+//   早上那支和傍晚那支各用自己的模型，9 場留一次重試。上限 voice.py MAX_TOTAL 175 秒、short_video.py V6_MAX 178 秒（YouTube Shorts 180 秒內）
+const LIMITS6M = { scenes: [7, 9], chars: [460, 640] }, MID_FROM = '2026-12-14';
 const LONG_SERIES = '深度解說', LIMITS6L = { scenes: [9, 16], chars: [650, 1200] };
 // 畫面寬度：中文一個字算 1，英數字算 0.55（「Megaspeed」約 5 個字寬）
 const wid = s => [...String(s || '').replace(/[*\s]/g, '')].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? 0.55 : 1), 0);
@@ -197,7 +201,7 @@ function hintsV6(j) {
   // 台股收盤一定有漲跌數字：沒標 up／down 就是全片萊姆綠，漲的那天台灣人會看成跌
   if (j.series === '台股收盤' && !j.head_dir && !JSON.stringify(sc).match(/"(up|down)"/)) out.push('台股收盤：漲跌數字要標顏色（漲紅跌綠）：head_dir、counter／formula 的 dir、bars 列第 5 欄、split 欄第 3 欄、chips 的 tone 寫 up 或 down');
   // 台股收盤的段落順序（使用者 2026-12-07 照抄豪享生活的結構）：漲跌家數、中段猜一題＋下一場揭曉、接下來看三件事
-  if (j.series === CLOSE_SERIES && j.length !== '15s') {
+  if (j.series === CLOSE_SERIES && j.length !== '15s' && String(j.date || '') < MID_FROM) {  // 2026-12-14 起改照價值股雷達的做法，不再要求豪享生活的段落
     const els = s => (s && s.els) || [], txt = s => ((s && s.lines) || []).join('');
     if (!sc.some(s => els(s).some(e => e.type === 'bars'))) out.push('台股收盤：要有一場漲跌家數（bars：上漲、下跌、漲停或跌停），同一場點名兩檔個股');
     const qi = sc.findIndex((s, i) => i > 0 && i < sc.length - 1 && /猜/.test(txt(s)));
@@ -222,7 +226,8 @@ function checkV6(j, errors) {
   if (j.resonance != null && !sc.some(s => (s.lines || []).some(l => String(l).includes(String(j.resonance).trim())))) errors.push('resonance 要是旁白裡的原句（照抄那一句）');
   if (j.length != null && j.length !== '15s') errors.push('length 只能是 "15s"（15 秒版）或不寫（原本的長度）');
   const short = j.length === '15s', close = !short && j.series === CLOSE_SERIES, long = !short && j.series === LONG_SERIES;
-  const LIM = short ? Object.assign({}, LIMITS6, LIMITS6S) : close ? Object.assign({}, LIMITS6, LIMITS6C) : long ? Object.assign({}, LIMITS6, LIMITS6L) : LIMITS6;
+  const mid = !short && !long && String(j.date || '') >= MID_FROM;
+  const LIM = short ? Object.assign({}, LIMITS6, LIMITS6S) : long ? Object.assign({}, LIMITS6, LIMITS6L) : mid ? Object.assign({}, LIMITS6, LIMITS6M) : close ? Object.assign({}, LIMITS6, LIMITS6C) : LIMITS6;
   if (j.head_dir != null && !['up', 'down'].includes(j.head_dir)) errors.push('head_dir 只能是 up（漲，紅）或 down（跌，綠）');
   if (!j.head || wid(j.head) + wid(j.head_hl) > 22) errors.push('v6 要寫 head（刊頭：事件）和 head_hl（第二行：可能影響什麼），合計 22 字寬內');
   if (!Array.isArray(j.cover) || j.cover.length !== 2 || j.cover.some(x => !x || wid(x) > 7)) errors.push('cover 要 2 行（片頭大字），每行 7 字內');
@@ -242,7 +247,7 @@ function checkV6(j, errors) {
   if (j.thumb_dir != null && !['up', 'down'].includes(j.thumb_dir)) errors.push('thumb_dir 只能是 up（漲，紅）或 down（跌，綠）');
   sc.forEach((s, i) => {
     if (s.type === 'question') return;
-    if (s.thumb == null && (!needThumb || j.series === LONG_SERIES)) return;  // 深度解說不剪精華，不用每場縮圖
+    if (s.thumb == null && (!needThumb || j.series === LONG_SERIES || String(j.date || '') >= MID_FROM)) return;  // 12/14 起不剪精華，每場不用縮圖  // 深度解說不剪精華，不用每場縮圖
     if (!Array.isArray(s.thumb) || s.thumb.length !== 2 || s.thumb.some(x => !String(x || '').trim() || wid(x) > THUMB_W)) errors.push('第 ' + (i + 1) + ' 場：thumb 要 2 行（這場剪成精華時的 FB 縮圖），每行 ' + THUMB_W + ' 字寬內');
     if (s.thumb_dir != null && !['up', 'down'].includes(s.thumb_dir)) errors.push('第 ' + (i + 1) + ' 場：thumb_dir 只能是 up 或 down');
   });
@@ -274,7 +279,7 @@ function checkV6(j, errors) {
     if (last && !short && !lines.slice(0, -1).some(l => /收藏/.test(l))) errors.push('最後一場要有一句請收藏，給一個回來對照的日期，例：「先收藏，1 月 25 日拿出來對照」');
   });
   // 2026-12-06 起換算不再每支都要（使用者：「不要著重在台灣」；硬換算成台幣的精華 FB 只有 8 次）
-  if (chars < LIM.chars[0] || chars > LIM.chars[1]) errors.push('旁白總共 ' + chars + ' 字，' + (short ? '15 秒版要 ' + LIM.chars.join('–') + ' 字（約 12–15 秒）' : close ? '台股收盤要 ' + LIM.chars.join('–') + ' 字（約 102–121 秒，照豪享生活的 2 分鐘）' : 'v6 要 ' + LIM.chars.join('–') + ' 字（約 60–85 秒）'));
+  if (chars < LIM.chars[0] || chars > LIM.chars[1]) errors.push('旁白總共 ' + chars + ' 字，' + (short ? '15 秒版要 ' + LIM.chars.join('–') + ' 字（約 12–15 秒）' : mid ? '2026-12-14 起要 ' + LIM.chars.join('–') + ' 字（約 2 分到 2 分 45 秒）' : close ? '台股收盤要 ' + LIM.chars.join('–') + ' 字（約 102–121 秒，照豪享生活的 2 分鐘）' : 'v6 要 ' + LIM.chars.join('–') + ' 字（約 60–85 秒）'));
   (j.evidence || []).forEach((x, i) => { if (!x || !/^https?:\/\//.test(x.url || '') || !x.source || !x.fact) errors.push('evidence 第 ' + (i + 1) + ' 項要有 source、url（你打開過的網址）、fact（那一頁寫的事實與數字）'); });
   return chars;
 }

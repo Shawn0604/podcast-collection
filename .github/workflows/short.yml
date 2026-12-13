@@ -112,6 +112,8 @@ jobs:
             b=$(echo "$added" | grep '/b$' | tail -1 || true)
             if [ -n "$zh" ]; then
               dir="$zh"; post=$([ "$(basename "$dir")" = "$today" ] && echo yes || echo no)
+              # 2026-12-14 起早上那支台北 10 點才發（使用者 2026-12-13：時間照價值股雷達）：10 點前推上來只做影片，10 點起由 Apps Script（wave=short-a）觸發發文
+              if [ "$post" = "yes" ] && [ "$(TZ=Asia/Taipei date +%-H)" -lt 10 ]; then post=no; echo "台北 10 點前：只做影片，10 點起由 Apps Script 觸發發文"; fi
               [ -n "$en$b" ] && echo "同一次 push 也有英文稿或傍晚那支：這次只做早上那支；它們到定時發文時會重新產生"
             elif [ -n "$b" ]; then
               # 傍晚那支同上：推上來只產生影片，台北 17 點起由 Apps Script 觸發發文

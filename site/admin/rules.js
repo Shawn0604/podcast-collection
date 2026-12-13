@@ -136,7 +136,7 @@ function dayItems(date, now, c) {
     { key: 'social', node: '圖文', label: '社群圖文', group: 'social', kind: 'plat', date, start: T(8, 0), deadline: T(10, 0), since: '2026-11-18', waiting: !zhOut, targets: plat(regional ? SOCIAL.filter(p => p[0] !== 'telegram-en') : SOCIAL) },
     // 2026-12-02 起改成 v6 動畫解說，每天一支（使用者 2026-12-02：額度夠就每天發）。v6 要查資料、逐格畫面，期限放寬到 11:30；
     // shortDay() 留著：以後要改成只有某幾天做，改 SHORT_DAYS 就好，其他天顯示「今天沒有排」
-    shortDay(date) ? { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: date >= SHORT_V6_FROM ? T(11, 30) : T(10, 30), since: '2026-11-24', waiting: !zhOut, targets: shortT,
+    shortDay(date) ? { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: date >= CLIPS_STOP_FROM ? T(10, 0) : T(8, 30), deadline: date >= CLIPS_STOP_FROM ? T(12, 0) : date >= SHORT_V6_FROM ? T(11, 30) : T(10, 30), since: '2026-11-24', waiting: !zhOut, targets: shortT, local: date >= CLIPS_STOP_FROM ? '台北 10 點起（早上寫稿；12/14 起照價值股雷達）' : undefined,
       jobFail: failed(zr), run: zr, why: failed(zr) ? '影片工作失敗' : '' }
       : { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: T(11, 30), na: true, short: '今天沒有排', why: '中文短影音今天沒有排', targets: [] },
     // 中文短版：主影片一個平台都還沒發出去時先等（短版是從主影片剪的，主影片的問題在上一列報，不重複報）
@@ -144,8 +144,8 @@ function dayItems(date, now, c) {
       waiting: !shortT.some(t => t.s === 'ok'), local: date >= SCHED7_FROM ? '台北 15、16、17 點與隔天 6 點（早上那支）、傍晚那支發出後一小時與隔天 3、4、5 點（傍晚那支）' : date >= CLIPS8_FROM ? '台北 9、15、16、17 點（早上那支）、傍晚那支發出後一小時與隔天 3、4、5 點（傍晚那支）' : date >= SHORT_B_FROM ? '台北 9、15、16 點（早上那支）、傍晚那支發出後一小時與隔天 3、4 點（傍晚那支）' : '台北 12 點多起各發一支', targets: plat(CLIPS) }
       : { key: 'clips', node: '中文短版', label: '中文短版', group: 'social', kind: 'plat', date, start: T(9, 0), deadline: T(21, 30), na: true, short: '今天沒有排', why: date >= CLIPS_STOP_FROM ? '12/13 起停發精華（你：重質不重量，一天兩支）' : '中文短影音今天沒有排', targets: [] },
     // 傍晚那支：稿子 14:00 那次寫；12/5–12/6 試過 15 點起發，Facebook 幾乎不推，12/7 起改回 17 點起（Apps Script 等網站有落地頁才觸發，到 20 點為止）
-    { key: 'shortB', node: '傍晚短影音', label: '中文短影音（傍晚那支）', group: 'social', kind: 'plat', date, start: T(date >= SCHED7_FROM ? 17 : 15, 0), deadline: T(21, 0), since: SHORT_B_FROM,
-      local: date >= SCHED7_FROM ? '台北 17 點起（14:00 那次寫稿）' : '台北 15 點起，稿子推上來就發（14:00 那次寫稿，交易日講今日台股收盤）', targets: plat(SHORT_B), jobFail: failed(br), run: br, why: failed(br) ? '影片工作失敗' : '' },
+    { key: 'shortB', node: '傍晚短影音', label: '中文短影音（傍晚那支）', group: 'social', kind: 'plat', date, start: T(date >= CLIPS_STOP_FROM ? 18 : date >= SCHED7_FROM ? 17 : 15, 0), deadline: T(date >= CLIPS_STOP_FROM ? 22 : 21, 0), since: SHORT_B_FROM,
+      local: date >= CLIPS_STOP_FROM ? '台北 18 點起（14:00 那次寫稿；12/14 起照價值股雷達）' : date >= SCHED7_FROM ? '台北 17 點起（14:00 那次寫稿）' : '台北 15 點起，稿子推上來就發（14:00 那次寫稿，交易日講今日台股收盤）', targets: plat(SHORT_B), jobFail: failed(br), run: br, why: failed(br) ? '影片工作失敗' : '' },
     socialStopped('telegram-en', date) ? { key: 'tgEn', node: 'TG 英文', label: 'Telegram 英文頻道（美洲版）', group: 'social', kind: 'plat', date, start: tzAt(date, 7, 0, NYC), deadline: tzAt(date, 10, 0, NYC), na: true, short: '已停發', why: 'Telegram 頻道 12/12 起停發', targets: [] } :
     { key: 'tgEn', node: 'TG 英文', label: 'Telegram 英文頻道（美洲版）', group: 'social', kind: 'plat', date, start: tzAt(date, 7, 0, NYC), deadline: tzAt(date, 10, 0, NYC), since: EN_REGIONAL_FROM,
       local: '紐約早上 7 點，寄給美洲讀者時一起貼', targets: plat(SOCIAL.filter(p => p[0] === 'telegram-en')) },

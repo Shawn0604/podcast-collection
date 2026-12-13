@@ -998,8 +998,8 @@ def main(issue_dir, out_dir):
         raise SystemExit(f'影片 {total:.1f} 秒，超過 58 秒（稿子太長）')
 
 
-V6_MAX = 88  # 秒：一般 v6 的上限（原本照 FB Reels 90 秒；FB 用 /videos 上傳沒有這個限制）
-V6_MAX_SERIES = {'台股收盤': 130, '深度解說': 420}  # 深度解說（使用者 2026-12-12，學價值股雷達）約 4–6 分鐘，只發 Facebook  # 使用者 2026-12-07：收盤照豪享生活約 2 分鐘（他 105–128 秒），Reels／Shorts／IG 都放得下
+V6_MAX = 178  # 2026-12-14 起一支 2–3 分鐘（使用者 2026-12-13，學價值股雷達；YouTube Shorts 180 秒內）。原本 88 秒：一般 v6 的上限（原本照 FB Reels 90 秒；FB 用 /videos 上傳沒有這個限制）
+V6_MAX_SERIES = {'台股收盤': 178, '深度解說': 420}  # 深度解說（使用者 2026-12-12，學價值股雷達）約 4–6 分鐘，只發 Facebook  # 使用者 2026-12-07：收盤照豪享生活約 2 分鐘（他 105–128 秒），Reels／Shorts／IG 都放得下
 
 
 def hook_of(date, slot='a'):
@@ -1062,6 +1062,8 @@ def main_v6(short, issue_dir, out):
         print('15 秒版：不另外做短版（主影片就是精華的長度）')
     elif short.get('series') == '深度解說':
         print('深度解說：不剪精華')
+    elif str(short.get('date', '')) >= '2026-12-14':
+        print('2026-12-14 起不剪精華（使用者 2026-12-13：重質不重量，一天兩支；省做影片的時間）')
     elif short.get('lang', 'zh') == 'zh' and os.environ.get('SHORT_CLIPS', '1') != '0':
         import clips
         try:
