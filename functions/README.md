@@ -7,6 +7,7 @@
 | 檔案 | 網址 | 做什麼 |
 |---|---|---|
 | [line/webhook.js](line/webhook.js) | `https://fiveminute.today/line/webhook` | 接收 LINE 官方帳號的事件：驗證 `X-Line-Signature`，再呼叫 Apps Script 處理加好友、綁定、取消、設定、登入、換語言（English／中文），用讀者的語言回覆，並接上對應語言的圖文選單 |
+| [api.js](api.js) | `https://fiveminute.today/api` | 網站 API 轉送（2026-12-14）：網站的訂閱、設定、登入先呼叫這裡，原封不動轉給 Apps Script（大陸連不到 `script.google.com`）；這裡連不上時網站再直接呼叫 Apps Script |
 | [ev.js](ev.js) | `https://fiveminute.today/ev` | 訂閱每一步的匿名計數（2026-12-03）：網站的訂閱框送來「看到訂閱框、按 LINE／Email／Google／Telegram、訂閱成功」，檢查格式後用 `SEND_API_KEY` 轉給 Apps Script `evLog`；只記次數，不記 Email、不記是誰 |
 | [go/line.js](go/line.js) | `https://fiveminute.today/go/line?src=…` | 加 LINE 好友的短連結（2026-12-03）：FB 留言用它，點了直接打開 LINE 的加好友畫面（加好友就完成訂閱），中間記一次「點了加 LINE」（`evLog` 事件 `go_line`） |
 | [mail/wave.js](mail/wave.js) | `https://fiveminute.today/mail/wave` | 分時段寄送：Apps Script 每小時的 waveTick 在倫敦早上 8 點、紐約早上 7 點呼叫（帶 `SEND_API_KEY`），這裡觸發 `mail.yml`（wave=europe／americas）；紐約早上 8 點的 `wave=short-en` 觸發 `short.yml` 發英文短影音 |

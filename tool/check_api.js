@@ -99,6 +99,13 @@ const get = (u, init) => fetch(SITE + u, Object.assign({ redirect: 'manual' }, i
   ok('POST /telegram/webhook（沒帶驗證碼）→ 403', h.status === 403, h.status);
   h = await get('/telegram/webhook');
   ok('GET /telegram/webhook → 200（只回一行字）', h.status === 200, h.status);
+  h = await get('/api', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ api: 'page', t: '0'.repeat(32) }) });
+  r = h.status === 200 ? await h.json().catch(() => null) : null;
+  ok('POST /api（page，不存在的 token）→ 200，Apps Script 原樣回 mode invalid', !!r && r.ok === true && r.mode === 'invalid', [h.status, r]);
+  h = await get('/api', { method: 'POST', body: 'not json' });
+  ok('POST /api（內文不是 JSON）→ 400', h.status === 400, h.status);
+  h = await get('/api');
+  ok('GET /api → 200（只回一行字）', h.status === 200, h.status);
   h = await get('/u?t=' + '0'.repeat(32));
   ok('GET /u?t=… → 302 轉到設定頁 /?t=…', h.status === 302 && /\/\?t=0{32}$/.test(h.headers.get('location') || ''), [h.status, h.headers.get('location')]);
   h = await get('/u?t=bad', { method: 'POST' });

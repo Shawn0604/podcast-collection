@@ -7,7 +7,7 @@
 | 檢查 | 指令 | 檢查什麼 |
 |---|---|---|
 | 文件對程式碼 | `node tool/check_docs.js` | `apps-script/Code.gs` 的每個 `api`、每個參數、試算表每一欄、`functions/` 的每個檔案、後台的每個路徑，這裡都有寫；這裡寫的，程式裡也都有。文件之間的連結都點得到 |
-| 文件對線上 | `node tool/check_api.js` | 實際呼叫正式站 55 項：公開 API 的回應欄位、錯誤訊息、要 key 的 API 會被擋、各端點的狀態碼、靜態 JSON 的欄位。只做不改資料、不寄信的呼叫 |
+| 文件對線上 | `node tool/check_api.js` | 實際呼叫正式站 58 項：公開 API 的回應欄位、錯誤訊息、要 key 的 API 會被擋、各端點的狀態碼、靜態 JSON 的欄位。只做不改資料、不寄信的呼叫 |
 
 每個 API 標題後面的標記：
 **［線上驗證］** `check_api.js` 每次都會實際呼叫。**［本機測試］** `node tool/test_code_gs.js` 用假的試算表跑過。**［未自動驗證］** 會寄信、改資料或需要金鑰，只能照下面的說明手動試。
@@ -55,7 +55,7 @@ flowchart LR
 
 ### 呼叫方式
 
-- **網址**：寫在 [site/index.html](../site/index.html) 的 `const APP`（結尾是 `/exec`）。部署新版時網址不變。
+- **網址**：寫在 [site/index.html](../site/index.html) 的 `const APP`（結尾是 `/exec`）。部署新版時網址不變。網站本身先呼叫同網域的 [`/api`](#api網站-api-轉送) 轉送，連不上才直接呼叫這個網址（大陸連不到 `script.google.com`）。
 - **方法**：一律 `POST`。
 - **內文**：一個 JSON 物件，`api` 欄位決定做什麼，其他欄位是參數。
 - **標頭**：`Content-Type: text/plain`。不要用 `application/json`：瀏覽器會先送跨網域預檢，Apps Script 不回應預檢。
@@ -526,6 +526,16 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 | 方法 | 內文 | 回應 |
 |---|---|---|
 | `POST` | `{ "key": SEND_API_KEY, "wave": "europe" \| "americas" \| "short-en" \| "short-b" \| "clip", "date": "YYYY-MM-DD", "n": 1–8 }`（`date` 只有 `short-en`、`short-b`、`clip` 要；`n` 只有 `clip` 要），`Content-Type: application/json` | `200 { ok: true, wave }`；`401 unauthorized`；`400 bad wave`／`bad date`／`bad n`／`bad json`；`502`（GitHub 拒絕） |
+| `GET` | 無 | `200`，一行字（確認端點存在） |
+
+### `/api`（網站 API 轉送）
+[functions/api.js](../functions/api.js)　**［線上驗證：轉送 page、格式不對回 400、GET 回 200］**
+
+網站呼叫 Apps Script 的中繼站（2026-12-14）：大陸連不到 `script.google.com`，訂閱框、設定頁、登入原本都直接呼叫它，大陸讀者按了沒反應。`site/index.html` 的 `api()` 改成先呼叫這裡，這裡把內文原封不動轉給 Apps Script、回應原封不動傳回；這裡連不上或回非 200 時，網站再直接呼叫 Apps Script。不加任何金鑰，能做的事和直接呼叫 Apps Script 一樣。
+
+| 方法 | 內文 | 回應 |
+|---|---|---|
+| `POST` | 和〈一、Apps Script API〉完全一樣的 JSON（純文字），最多 64 KB | `200`，Apps Script 的 JSON 原樣；`400 { ok:false, msg:"bad json" }`；`413 too large`；`502 upstream`（Apps Script 連不上或回的不是 JSON） |
 | `GET` | 無 | `200`，一行字（確認端點存在） |
 
 ### `/ev`

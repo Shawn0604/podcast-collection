@@ -4,7 +4,7 @@
      不用 iframe 包 Apps Script：瀏覽器同時登入多個 Google 帳號時，Google 會顯示「很抱歉，目前無法開啟這個檔案」。
      fetch 跨網域預設不帶 Google 的 cookie，所以不受登入幾個帳號影響。
      首頁的「最新一期」讀 /latest.json（部署時從 issues/最新日期/summary.json 複製，不用等 Apps Script 冷啟動）。
-     SECTIONS 要和 Code.gs 的 SECTIONS 一致；APP 換部署網址時要一起改。
+     SECTIONS 要和 Code.gs 的 SECTIONS 一致；APP 換部署網址時要一起改（functions/api.js 也有一份）。
      品牌色：墨綠 #0F3D2E（文字、按鈕、深色區塊）；萊姆 #C6F432 只能放在墨綠或黑底上，淺色底上的強調色改用葉綠 #3F8F12。
      圖示在 icons/（原檔 fiveminute-icons）。外觀是 iOS 式玻璃（backdrop-filter），支援深色模式與「減少動態效果」。 -->
 <html lang="zh-Hant">
@@ -30,7 +30,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap">
+<!-- 字型不擋畫面：大陸連不到 Google Fonts，同步載入會讓整頁空白到逾時；載不到就用系統字型 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" media="print" onload="this.media='all'">
 <style>
   :root {
     --green:#0F3D2E; --lime:#C6F432; --leaf:#3F8F12;
@@ -789,7 +790,11 @@ async function api(body) {
     let b = EN && /^(subscribe|manageLink|loginStart|googleAuth)$/.test(body.api) ? Object.assign({ lang: 'en' }, body) : body;
     if (/^(subscribe|loginStart|googleAuth)$/.test(body.api) && MY_TZ) b = Object.assign({ tz: MY_TZ }, b);
     if (/^(subscribe|loginStart|googleAuth)$/.test(body.api) && SRC) b = Object.assign({ src: SRC }, b);
-    const res = await fetch(APP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) });
+    // 先走同網域的 /api（functions/api.js 轉給 Apps Script；大陸連不到 script.google.com），連不上才直接呼叫 Apps Script
+    const opt = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) };
+    let res = null;
+    try { res = await fetch('/api', opt); } catch (e) {}
+    if (!res || !res.ok) res = await fetch(APP, opt);
     const j = await res.json();
     if (j.ok && /^(subscribe|googleAuth)$/.test(body.api)) ev('ok');
     if (!j.ok && !j.msg) j.msg = OOPS;
