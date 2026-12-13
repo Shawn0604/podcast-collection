@@ -403,6 +403,176 @@
      "waiting": 11,
      "first_stable": "2026-12-11"
     }
+   },
+   "ended": {
+    "on": "2026-12-13",
+    "by": "user",
+    "quote": "影片應該要重質不重量，我目前發的太頻繁了",
+    "next": "E7"
+   }
+  },
+  {
+   "id": "E7",
+   "title": "一天兩支、每支 2–3 分鐘、不發精華（照價值股雷達）",
+   "kind": "visual",
+   "unit": "video",
+   "design": "data",
+   "source": "user",
+   "arms": {
+    "A": "一天 2 支主影片（約 75 秒）＋ 8 支精華",
+    "B": "一天 2 支、每支 2–3 分鐘，早上 10 點、傍晚 18 點，不發精華；寫法照價值股雷達（一個問題、講透為什麼、我的看法）"
+   },
+   "why": "使用者 2026-12-13：「影片應該要重質不重量，我目前發的太頻繁了」「1 天兩隻，時間、內容都模仿他」（他＝價值股雷達），長度選「兩支都做 2–3 分鐘」。12/2 一天 4 支 FB 57,195 次、91 位追蹤；12/4–12/9 一天 8–10 支，每天約 4,800 次、每支中位數 9–265 次、每天約 6 位追蹤；12/12 發 12 支 2,157 次、1 位追蹤。價值股雷達每支 5–10 分鐘、1–2 萬觀看",
+   "metric": "follows",
+   "verify_metric": "daily_follows",
+   "verify_from": "2026-12-04",
+   "status": "decided",
+   "queued": "2026-12-13",
+   "basis_from": "2026-12-04",
+   "protocol": {
+    "by": "user",
+    "verify": "daily_follows",
+    "verify_days": 14,
+    "verify_ratio": 0.8,
+    "reverse": "ask",
+    "at": "2026-12-13"
+   },
+   "result": {
+    "decided": "2026-12-13",
+    "winner": "B",
+    "by": "user",
+    "quote": "影片應該要重質不重量，我目前發的太頻繁了；1 天兩隻，時間、內容都模仿他；兩支 2–3 分鐘",
+    "text": "你決定：「影片應該要重質不重量，我目前發的太頻繁了；1 天兩隻，時間、內容都模仿他；兩支 2–3 分鐘」",
+    "shipped": "2026-12-14",
+    "verify_on": "2026-12-30",
+    "snapshot": {
+     "at": "2026-12-13",
+     "basis": {
+      "from": "2026-12-04",
+      "to": "2026-12-13",
+      "clip": {
+       "n": 45,
+       "follows": 29,
+       "mean": 0.6,
+       "median": 0,
+       "top": 17,
+       "stable": 37
+      },
+      "main": {
+       "n": 15,
+       "follows": 10,
+       "mean": 0.7,
+       "median": 0,
+       "top": 3,
+       "stable": 12
+      },
+      "p": 45,
+      "without_top": {
+       "mean": 0.3,
+       "share": 59
+      }
+     },
+     "before": {
+      "n": 49,
+      "days": 7,
+      "follows": 37,
+      "per_day": 5.3,
+      "per_video": 0.8,
+      "from": "2026-12-04",
+      "to": "2026-12-13"
+     },
+     "after": {
+      "n": 0,
+      "days": 0,
+      "follows": 0,
+      "per_day": null,
+      "per_video": null,
+      "from": "2026-12-14",
+      "to": "2026-12-13"
+     },
+     "added": {
+      "n": 0,
+      "follows": 0,
+      "mean": null,
+      "median": null,
+      "top": null,
+      "stable": 0
+     },
+     "others": {
+      "n": 0,
+      "follows": 0,
+      "mean": null,
+      "median": null,
+      "top": null,
+      "stable": 0
+     },
+     "waiting": 0,
+     "first_stable": "2026-12-17"
+    },
+    "track": {
+     "at": "2026-12-13",
+     "basis": {
+      "from": "2026-12-04",
+      "to": "2026-12-13",
+      "clip": {
+       "n": 45,
+       "follows": 29,
+       "mean": 0.6,
+       "median": 0,
+       "top": 17,
+       "stable": 37
+      },
+      "main": {
+       "n": 15,
+       "follows": 10,
+       "mean": 0.7,
+       "median": 0,
+       "top": 3,
+       "stable": 12
+      },
+      "p": 45,
+      "without_top": {
+       "mean": 0.3,
+       "share": 59
+      }
+     },
+     "before": {
+      "n": 49,
+      "days": 7,
+      "follows": 37,
+      "per_day": 5.3,
+      "per_video": 0.8,
+      "from": "2026-12-04",
+      "to": "2026-12-13"
+     },
+     "after": {
+      "n": 0,
+      "days": 0,
+      "follows": 0,
+      "per_day": null,
+      "per_video": null,
+      "from": "2026-12-14",
+      "to": "2026-12-13"
+     },
+     "added": {
+      "n": 0,
+      "follows": 0,
+      "mean": null,
+      "median": null,
+      "top": null,
+      "stable": 0
+     },
+     "others": {
+      "n": 0,
+      "follows": 0,
+      "mean": null,
+      "median": null,
+      "top": null,
+      "stable": 0
+     },
+     "waiting": 0,
+     "first_stable": "2026-12-17"
+    }
    }
   },
   {

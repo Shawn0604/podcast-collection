@@ -1,5 +1,5 @@
 {
- "at": "2026-12-13T06:03:16.308Z",
+ "at": "2026-12-13T13:26:17.067Z",
  "date": "2026-12-13",
  "running": [
   {
@@ -497,6 +497,156 @@
  ],
  "decided": [
   {
+   "id": "E7",
+   "title": "一天兩支、每支 2–3 分鐘、不發精華（照價值股雷達）",
+   "kind": "visual",
+   "parent": null,
+   "source": "user",
+   "design": "data",
+   "verify_metric": "daily_follows",
+   "ended": null,
+   "rules": [
+    "你決定上線（沒有 A/B）",
+    "上線 14 天後驗收：每天帶來的追蹤掉超過 20% → 私訊你決定要不要改回"
+   ],
+   "decided": "2026-12-13",
+   "winner": "B",
+   "by": "user",
+   "quote": "影片應該要重質不重量，我目前發的太頻繁了；1 天兩隻，時間、內容都模仿他；兩支 2–3 分鐘",
+   "text": "你決定：「影片應該要重質不重量，我目前發的太頻繁了；1 天兩隻，時間、內容都模仿他；兩支 2–3 分鐘」",
+   "shipped": "2026-12-14",
+   "verify_on": "2026-12-30",
+   "snapshot": {
+    "at": "2026-12-13",
+    "basis": {
+     "from": "2026-12-04",
+     "to": "2026-12-13",
+     "clip": {
+      "n": 45,
+      "follows": 29,
+      "mean": 0.6,
+      "median": 0,
+      "top": 17,
+      "stable": 37
+     },
+     "main": {
+      "n": 15,
+      "follows": 10,
+      "mean": 0.7,
+      "median": 0,
+      "top": 3,
+      "stable": 12
+     },
+     "p": 45,
+     "without_top": {
+      "mean": 0.3,
+      "share": 59
+     }
+    },
+    "before": {
+     "n": 49,
+     "days": 7,
+     "follows": 37,
+     "per_day": 5.3,
+     "per_video": 0.8,
+     "from": "2026-12-04",
+     "to": "2026-12-13"
+    },
+    "after": {
+     "n": 0,
+     "days": 0,
+     "follows": 0,
+     "per_day": null,
+     "per_video": null,
+     "from": "2026-12-14",
+     "to": "2026-12-13"
+    },
+    "added": {
+     "n": 0,
+     "follows": 0,
+     "mean": null,
+     "median": null,
+     "top": null,
+     "stable": 0
+    },
+    "others": {
+     "n": 0,
+     "follows": 0,
+     "mean": null,
+     "median": null,
+     "top": null,
+     "stable": 0
+    },
+    "waiting": 0,
+    "first_stable": "2026-12-17"
+   },
+   "track": {
+    "at": "2026-12-13",
+    "basis": {
+     "from": "2026-12-04",
+     "to": "2026-12-13",
+     "clip": {
+      "n": 45,
+      "follows": 29,
+      "mean": 0.6,
+      "median": 0,
+      "top": 17,
+      "stable": 37
+     },
+     "main": {
+      "n": 15,
+      "follows": 10,
+      "mean": 0.7,
+      "median": 0,
+      "top": 3,
+      "stable": 12
+     },
+     "p": 45,
+     "without_top": {
+      "mean": 0.3,
+      "share": 59
+     }
+    },
+    "before": {
+     "n": 49,
+     "days": 7,
+     "follows": 37,
+     "per_day": 5.3,
+     "per_video": 0.8,
+     "from": "2026-12-04",
+     "to": "2026-12-13"
+    },
+    "after": {
+     "n": 0,
+     "days": 0,
+     "follows": 0,
+     "per_day": null,
+     "per_video": null,
+     "from": "2026-12-14",
+     "to": "2026-12-13"
+    },
+    "added": {
+     "n": 0,
+     "follows": 0,
+     "mean": null,
+     "median": null,
+     "top": null,
+     "stable": 0
+    },
+    "others": {
+     "n": 0,
+     "follows": 0,
+     "mean": null,
+     "median": null,
+     "top": null,
+     "stable": 0
+    },
+    "waiting": 0,
+    "first_stable": "2026-12-17"
+   },
+   "kids": []
+  },
+  {
    "id": "E5",
    "title": "精華加量：每支影片剪 4 段、一天 8 支（主影片長度照舊）",
    "kind": "visual",
@@ -504,6 +654,12 @@
    "source": "user",
    "design": "data",
    "verify_metric": "daily_follows",
+   "ended": {
+    "on": "2026-12-13",
+    "by": "user",
+    "quote": "影片應該要重質不重量，我目前發的太頻繁了",
+    "next": "E7"
+   },
    "rules": [
     "你決定上線（沒有 A/B）",
     "上線 14 天後驗收：每天帶來的追蹤掉超過 20% → 私訊你決定要不要改回"
@@ -777,10 +933,7 @@
    ]
   }
  },
- "events": [
-  "⚠️ 12/11 早上那支在 FB 的數字裡找不到（沒發、或抓數字失敗），這一天不算進實驗",
-  "⚠️ 12/11 傍晚那支在 FB 的數字裡找不到（沒發、或抓數字失敗），這一天不算進實驗"
- ],
+ "events": [],
  "idle_since": null,
  "kpi": {
   "w7": {

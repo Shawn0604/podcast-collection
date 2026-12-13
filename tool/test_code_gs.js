@@ -253,6 +253,15 @@ console.log('all wave tests passed');
   const sb = () => calls.filter(c => c[1].wave === 'short-b').length;
   const tick = h => { tpHour = h; api.waveTick(); };
   const P = g.PropertiesService.getScriptProperties();
+  if (td >= '2026-12-14') {
+    // 2026-12-14 起不發精華（使用者 2026-12-13）：整天都不觸發精華、不補發；傍晚那支 18 點起照發
+    ready.today = ready['today-b'] = ready.yday = ready['yday-b'] = true; page = 200;
+    for (let h = 0; h < 24; h++) tick(h);
+    assert.deepStrictEqual(cl(), [], 'no clips from 2026-12-14');
+    assert.strictEqual(sb(), 1, 'evening video still triggered once');
+    g.Utilities.formatDate = fmt; g.UrlFetchApp.fetch = fetch0;
+    console.log('all clip trigger tests passed (clips off)');
+  } else {
   // 使用者 2026-12-03：一大早從台北 3 點開始、晚上從下午 3 點開始
   // 2026-12-06 起每支 4 段、一天 8 支（使用者 2026-12-05「主影片照舊、精華加量」）：1–4 早上那支、5–8 傍晚那支
   tick(2);
@@ -317,6 +326,7 @@ console.log('all wave tests passed');
   assert.deepStrictEqual(rt(), ['6y'], 'a failed log row still means the run started: no retry');
   g.Utilities.formatDate = fmt; g.UrlFetchApp.fetch = fetch0;
   console.log('all clip trigger tests passed');
+  }
 }
 
 // 早上那支（2026-12-14 起，使用者 2026-12-13：時間照價值股雷達）：台北 10–15 點，網站有 /v/日期/ 才觸發 wave=short-a，只觸發一次

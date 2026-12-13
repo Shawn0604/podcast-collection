@@ -63,7 +63,7 @@ function lastHit(ps, before) { return ps.filter(p => p.date < before && p.views 
 function message(j, ps, prev) {
   const sh = shortsOf(j.day), hit = lastHit(ps, j.day);
   return [
-    '⚠️ ' + md(j.day) + j.mains + ' 支影片＋' + j.clips + ' 支精華都沒起來' + (prev && prev.low ? '（' + md(prev.day) + '也是，連兩天）' : ''),
+    '⚠️ ' + md(j.day) + j.mains + ' 支影片' + (j.clips ? '＋' + j.clips + ' 支精華' : '') + '都沒起來' + (prev && prev.low ? '（' + md(prev.day) + '也是，連兩天）' : ''),
     'FB 合計 ' + nf(j.total) + ' 次、最高 ' + nf(j.best.views) + ' 次（「' + cut(j.best.title, 22) + '」），新追蹤 ' + j.follows + ' 位',
     '起來的標準：至少一支破 ' + nf(HIT) + ' 次。' + (hit ? '上一次是 ' + md(hit.date) + '「' + cut(hit.title, 18) + '」' + nf(hit.views) + ' 次' : '最近都還沒有'),
     sh.length ? '題目：' + sh.map(s => (s.slot === 'a' ? '早上' : '傍晚') + '「' + cut(s.title, 20) + '」' + (s.kind ? '（' + s.kind + '）' : '')).join('、') : '',

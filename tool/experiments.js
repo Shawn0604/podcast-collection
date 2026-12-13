@@ -433,7 +433,8 @@ function run(opts) {
   // ⑤ 上線後驗收：B 上線 14 天（再等 3 天讓追蹤數字穩）看北極星前後 14 天；掉超過兩成 → 排「要不要改回原本」的 A/B 在待測試最前面
   for (const e of db.items) {
     const R = e.result;
-    if (e.status !== 'decided' || !R || R.winner !== 'B' || !R.verify_on || R.verified || R.verify_on > today) continue;
+    // ended（2026-12-13）：使用者後來用另一個決定取代了這一項（例：E5 精華加量 → E7 停發精華），不再驗收
+    if (e.status !== 'decided' || !R || R.winner !== 'B' || !R.verify_on || R.verified || R.verify_on > today || e.ended) continue;
     if (e.verify_metric === 'daily_follows') {
       // 上線前（verify_from 起，最多 14 天）對上線後 14 天，每天帶來的追蹤；掉超過兩成不自動排改回原本（一天發幾支沒辦法同一天 A/B），私訊等使用者決定
       const on = R.shipped || addDays(R.decided, 1);
@@ -584,7 +585,7 @@ function run(opts) {
       min_n: e.min_n || null, max_n: e.max_n || null, eval: e.eval || null, health: e.health || null, source: e.source || 'daily',
       eta: e.kind === 'observe' ? e.until : e.from ? { min: addDays(e.from, (e.min_n || 0) + 1), max: addDays(e.from, (e.max_n || 0) + 1) } : null,
       if_b: e.kind === 'observe' ? '' : ((e.apply || {}).B || []).map(a => a.logic ? '出片邏輯加一條：' + a.logic : a.json ? (a.set && a.set.fixed ? '之後每一支都用 B' : a.json + ' 改掉') : '').filter(Boolean).join('；') })),
-    decided: db.items.filter(e => e.status === 'decided').map(e => ({ id: e.id, title: e.title, kind: e.kind, parent: e.parent || null, source: e.source || 'daily', design: e.design || null, verify_metric: e.verify_metric || null, rules: rulesText(e.protocol), ...e.result,
+    decided: db.items.filter(e => e.status === 'decided').map(e => ({ id: e.id, title: e.title, kind: e.kind, parent: e.parent || null, source: e.source || 'daily', design: e.design || null, verify_metric: e.verify_metric || null, ended: e.ended || null, rules: rulesText(e.protocol), ...e.result,
       kids: db.items.filter(x => x.parent === e.id).map(x => ({ id: x.id, status: x.status, winner: x.result ? x.result.winner : null })) })).sort((a, b) => a.decided < b.decided ? 1 : -1).slice(0, 12),
     queue: order.filter(e => e.status === 'queued').map(e => ({ id: e.id, title: e.title, arms: e.arms, why: e.why || '', source: e.source || 'daily', rule: e.source_rule || null, topic: e.source_topic || null, metric: e.metric, parent: e.parent || null, retest_of: e.retest_of || null })),
     refine: refineList(db.items),

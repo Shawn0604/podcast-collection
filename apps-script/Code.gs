@@ -37,6 +37,7 @@ const SHORTS_URL = 'https://fiveminute-shorts.pages.dev';
 // 一大早 3、4、5 點發昨天傍晚那支的精華 6、7、8，精華 4 排 17 點，精華 5 等傍晚那支完整版
 // 2026-12-07 起精華 1 改成隔天 6 點發（使用者 2026-12-06 同意）：09 點發的精華 1 是 45 分鐘前那支完整版的開頭，Facebook 連三天只給 10–25 次（同一支影片 IG 照常）
 const CLIP_PER = 4;
+const CLIPS_OFF_FROM = '2026-12-14';  // 這天起不觸發精華（site/admin/rules.js CLIPS_STOP_FROM 一樣）
 const CLIP_PLAN = [
   { n: 6, from: 3, to: 5, prev: true }, { n: 7, from: 4, to: 6, prev: true }, { n: 8, from: 5, to: 7, prev: true }, { n: 1, from: 6, to: 7, prev: true },
   { n: 2, from: 15, to: 16 }, { n: 3, from: 16, to: 18 }, { n: 4, from: 17, to: 19 }, { n: 5, from: 18, to: 21, afterB: true },  // afterB：傍晚那支完整版發出 45 分鐘後才發
@@ -1593,6 +1594,8 @@ function waveTick() {
       else console.error('觸發傍晚那支失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
     }
   }
+  // 2026-12-14 起不發精華（使用者 2026-12-13：「影片應該要重質不重量」，一天兩支 2–3 分鐘）：不觸發、也不補發（不然 retryClip 每天會誤補、誤傳 Telegram）
+  if (d >= CLIPS_OFF_FROM) return;
   // 中文短版：照 CLIP_PLAN 的順序，時段內、網址上已經有那一段的就觸發，一小時只觸發一支（已貼過的平台 short_post.js 會跳過）
   const yday = Utilities.formatDate(new Date(Date.now() - 864e5), TZ, 'yyyy-MM-dd');
   let fired = false;

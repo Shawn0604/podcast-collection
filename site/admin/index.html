@@ -1498,22 +1498,22 @@ function slotOfKey(key, note) {
 // 每一種內容：名稱、哪天的稿子、台北幾點發（d＝那一期的日期）、最晚幾小時內要發完、應該發到哪些平台
 const SLOTS = {
   // 傍晚那支剩下的精華隔天一大早發（d＝影片那天）。12/4 以前每支 3 段：精華 5、6 在 3、4 點；12/5 起精華 6、7、8 在 3、4、5 點（12/5 那支只有 3 段，沒有精華 8）
-  clip6: { name: '精華 6', kind: 'clip', at: d => tzAt(dayShift(d, 1), d >= '2026-12-05' ? 3 : 4, 0, TPE), hrs: 2, from: SHORT_B_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '傍晚那支的精華' },
-  clip7: { name: '精華 7', kind: 'clip', at: d => tzAt(dayShift(d, 1), 4, 0, TPE), hrs: 2, from: '2026-12-05', keys: d => liveOn((() => CLIPS)(d), d), sub: '傍晚那支的精華' },
-  clip8: { name: '精華 8', kind: 'clip', at: d => tzAt(dayShift(d, 1), 5, 0, TPE), hrs: 2, from: CLIPS8_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '傍晚那支的精華' },
+  clip6: { name: '精華 6', kind: 'clip', until: '2026-12-14', at: d => tzAt(dayShift(d, 1), d >= '2026-12-05' ? 3 : 4, 0, TPE), hrs: 2, from: SHORT_B_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '傍晚那支的精華' },
+  clip7: { name: '精華 7', kind: 'clip', until: '2026-12-14', at: d => tzAt(dayShift(d, 1), 4, 0, TPE), hrs: 2, from: '2026-12-05', keys: d => liveOn((() => CLIPS)(d), d), sub: '傍晚那支的精華' },
+  clip8: { name: '精華 8', kind: 'clip', until: '2026-12-13', at: d => tzAt(dayShift(d, 1), 5, 0, TPE), hrs: 2, from: CLIPS8_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '傍晚那支的精華' },
   mailAsia: { name: '每日報', kind: 'mail', mode: 'live', wave: 'asia', at: d => tzAt(d, 8, 0, TPE), hrs: 1.75, sub: '寄給亞洲讀者' },
   post: { name: '圖文', kind: 'post', at: d => tzAt(d, 8, 0, TPE), hrs: 2, from: '2026-11-18', keys: d => liveOn((d => d >= EN_REGIONAL_FROM ? SOCIAL.filter(p => p[0] !== 'telegram-en') : SOCIAL)(d), d), sub: '每日報圖卡' },
-  shortA: { name: '早上影片', kind: 'video', at: d => tzAt(d, 8, 30, TPE), hrs: 3, from: '2026-11-24', keys: d => liveOn((d => withYT(SHORT, 'youtube-shorts', d))(d), d), ok: shortDay, sub: '中文短影音' },
+  shortA: { name: '早上影片', kind: 'video', at: d => d >= '2026-12-14' ? tzAt(d, 10, 0, TPE) : tzAt(d, 8, 30, TPE), hrs: 3, from: '2026-11-24', keys: d => liveOn((d => withYT(SHORT, 'youtube-shorts', d))(d), d), ok: shortDay, sub: '中文短影音' },
   // 精華 1：12/7 那支起改成隔天 6 點發（d＝影片那天；以前是當天 9 點，接在完整版後面 Facebook 幾乎不推）
-  clip1: { name: '精華 1', kind: 'clip', at: d => d >= SCHED7_FROM ? tzAt(dayShift(d, 1), 6, 0, TPE) : tzAt(d, 9, 0, TPE), hrs: 3, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '早上那支的精華' },
-  clip2: { name: '精華 2', kind: 'clip', at: d => tzAt(d, 15, 0, TPE), hrs: 1, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '早上那支的精華' },
+  clip1: { name: '精華 1', kind: 'clip', until: '2026-12-14', at: d => d >= SCHED7_FROM ? tzAt(dayShift(d, 1), 6, 0, TPE) : tzAt(d, 9, 0, TPE), hrs: 3, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '早上那支的精華' },
+  clip2: { name: '精華 2', kind: 'clip', until: '2026-12-14', at: d => tzAt(d, 15, 0, TPE), hrs: 1, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '早上那支的精華' },
   mailEurope: { name: '每日報', kind: 'mail', mode: 'live-europe', wave: 'europe', at: d => tzAt(d, 8, 0, LDN), hrs: 2, sub: '寄給歐洲讀者' },
-  clip3: { name: '精華 3', kind: 'clip', at: d => tzAt(d, 16, 0, TPE), hrs: 2, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '早上那支的精華' },
-  shortB: { name: '傍晚影片', kind: 'video', at: d => tzAt(d, 17, 0, TPE), hrs: 4, from: SHORT_B_FROM, keys: d => liveOn((() => SHORT_B)(d), d), sub: '中文短影音' },
+  clip3: { name: '精華 3', kind: 'clip', until: '2026-12-14', at: d => tzAt(d, 16, 0, TPE), hrs: 2, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '早上那支的精華' },
+  shortB: { name: '傍晚影片', kind: 'video', at: d => tzAt(d, d >= '2026-12-14' ? 18 : 17, 0, TPE), hrs: 4, from: SHORT_B_FROM, keys: d => liveOn((() => SHORT_B)(d), d), sub: '中文短影音' },
   // 精華 5：12/4 以前是傍晚那支的第 2 段（隔天 3 點）；12/5 沒有；12/6 起是傍晚那支的第 1 段（完整版發出 45 分鐘後）
-  clip5: { name: '精華 5', kind: 'clip', at: d => d >= CLIPS8_FROM ? tzAt(d, d >= SCHED7_FROM ? 19 : 18, 0, TPE) : tzAt(dayShift(d, 1), 3, 0, TPE), hrs: 3, from: SHORT_B_FROM, ok: d => d !== '2026-12-05', keys: d => liveOn((() => CLIPS)(d), d), sub: '傍晚那支的精華' },
+  clip5: { name: '精華 5', kind: 'clip', until: '2026-12-14', at: d => d >= CLIPS8_FROM ? tzAt(d, d >= SCHED7_FROM ? 19 : 18, 0, TPE) : tzAt(dayShift(d, 1), 3, 0, TPE), hrs: 3, from: SHORT_B_FROM, ok: d => d !== '2026-12-05', keys: d => liveOn((() => CLIPS)(d), d), sub: '傍晚那支的精華' },
   // 精華 4：12/5 以前是傍晚那支的第 1 段（18 點起）；12/6 起是早上那支的第 4 段（17 點）
-  clip4: { name: '精華 4', kind: 'clip', at: d => tzAt(d, d >= CLIPS8_FROM && d < SCHED7_FROM ? 17 : 18, 0, TPE), hrs: 2, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: d => d >= CLIPS8_FROM ? '早上那支的精華' : '傍晚那支的精華' },
+  clip4: { name: '精華 4', kind: 'clip', until: '2026-12-14', at: d => tzAt(d, d >= CLIPS8_FROM && d < SCHED7_FROM ? 17 : 18, 0, TPE), hrs: 2, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: d => d >= CLIPS8_FROM ? '早上那支的精華' : '傍晚那支的精華' },
   mailAmericas: { name: '每日報', kind: 'mail', mode: 'live-americas', wave: 'americas', at: d => tzAt(d, 7, 0, NYC), hrs: 3, sub: '寄給美洲讀者' },
   tgEn: { name: '英文圖文', kind: 'post', at: d => tzAt(d, 7, 0, NYC), hrs: 3, from: EN_REGIONAL_FROM, ok: d => !socialStopped('telegram-en', d), keys: d => liveOn((() => SOCIAL.filter(p => p[0] === 'telegram-en'))(d), d), sub: 'Telegram 英文頻道' },
   shortEn: { name: '英文影片', kind: 'video', at: d => tzAt(d, 8, 0, NYC), hrs: 4, from: '2026-11-23', ok: d => !(typeof enStopped === 'function' && enStopped(d)), keys: d => liveOn((d => withYT(SHORT_EN, 'youtube-shorts-en', d).filter(p => !enPaused(p[0], d)))(d), d), sub: '英文短影音' },
@@ -1538,6 +1538,7 @@ function slotItems(d, o, r, now) {
   SLOT_ORDER.forEach(id => {
     const S = SLOTS[id];
     if (S.from && d < S.from) return;
+    if (S.until && d >= S.until) return;  // 精華 2026-12-13 起停發（使用者：重質不重量）
     if (S.ok && !S.ok(d)) return;
     const plan = S.at(d), deadline = plan + S.hrs * 3600e3;
     const it = { id, d, S, plan, deadline, at: null, pfs: [], title: '', views: null };
@@ -1676,7 +1677,7 @@ async function renderHome(force) {
 function homeAlertTip(today) {
   const al = ((TOPICS || {}).alerts || [])[0];
   if (!al || !al.low || al.day < dayShift(today, -2)) return [];
-  return [{ lvl: 'bad', text: '<b>流量警示</b>：' + md(al.day) + ' ' + al.mains + ' 支影片＋' + al.clips + ' 支精華都沒起來（合計 ' + nfmt(al.total) + ' 次觀看）' + (al.why ? '・' + esc(al.why) : '') + '　<a data-go="topics">看選題</a>' }];
+  return [{ lvl: 'bad', text: '<b>流量警示</b>：' + md(al.day) + ' ' + al.mains + ' 支影片' + (al.clips ? '＋' + al.clips + ' 支精華' : '') + '都沒起來（合計 ' + nfmt(al.total) + ' 次觀看）' + (al.why ? '・' + esc(al.why) : '') + '　<a data-go="topics">看選題</a>' }];
 }
 function paintHome() {
   const o = OV, today = o.today, now = Date.now(), wd = new Date(today + 'T12:00:00+08:00').getDay();
@@ -1814,7 +1815,7 @@ async function renderTopics(useCached) {
   const peerCard = '<div class="card"><h2>同類最近特別紅的　<span class="note">比那個頻道平常多 1.5 倍以上' + (t.peers_at ? '・' + md(String(t.peers_at).slice(0, 10)) + ' 抓的' : '') + '</span></h2>' + (peers.length ? '<ul class="rs-list">' + peers.map(p => '<li><a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + '</a><br><span class="note">' + esc(p.channel) + '・' + nfmt(p.views) + ' 次・平常的 ' + p.ratio + ' 倍</span></li>').join('') + '</ul>' : '<p class="empty">這次沒有特別紅的</p>') + '</div>';
   // 流量警示：最近一天的 2 支影片＋8 支精華都沒起來（沒有一支破 3,000 次）
   const al = (t.alerts || [])[0], streak = (t.alerts || []).findIndex(a => !a.low);
-  const alertCard = al && al.low ? '<div class="card alert"><h2>📉 ' + md(al.day) + ' ' + al.mains + ' 支影片＋' + al.clips + ' 支精華都沒起來' + ((streak < 0 ? (t.alerts || []).length : streak) > 1 ? '　<span class="note">連 ' + (streak < 0 ? t.alerts.length : streak) + ' 天</span>' : '') + '</h2>'
+  const alertCard = al && al.low ? '<div class="card alert"><h2>📉 ' + md(al.day) + ' ' + al.mains + ' 支影片' + (al.clips ? '＋' + al.clips + ' 支精華' : '') + '都沒起來' + ((streak < 0 ? (t.alerts || []).length : streak) > 1 ? '　<span class="note">連 ' + (streak < 0 ? t.alerts.length : streak) + ' 天</span>' : '') + '</h2>'
     + '<p>FB 合計 <b>' + nfmt(al.total) + '</b> 次、最高 <b>' + nfmt(al.best.views) + '</b> 次（「' + esc(al.best.title) + '」），新追蹤 ' + al.follows + ' 位。起來的標準：至少一支破 ' + nfmt(t.hit || 3000) + ' 次</p>'
     + '<p>看起來的原因：' + esc(al.why) + '</p><p class="note">這時候會私訊你；下一支寫稿會先看到這個警示，題目只挑新聞事件、開頭放意外的大數字</p></div>' : '';
   main.innerHTML = head + alertCard + todayCard + kindCard + listCard + '<div class="grid g2">' + upCard + peerCard + '</div>';
@@ -1985,7 +1986,7 @@ async function renderIterate(useCached) {
     if (live) return '<br><span class="note">下一步：細修版 ' + esc(live.id) + ' ' + KS[live.status] + '</span>';
     if (refine.some(r => r.id === x.id)) return '<br><span class="note">下一步：B 變成新的 A，等成長迭代提細修版' + (k.length ? '（試過 ' + k.map(c => esc(c.id)).join('、') + ' 沒贏）' : '') + '</span>';
     return k.length ? '<br><span class="note">試過的細修版 ' + k.map(c => esc(c.id)).join('、') + ' 沒贏，這條線先到這裡，換新的方向</span>' : ''; };
-  const vTag = x => { if (x.winner !== 'B') return ''; const v = x.verified;
+  const vTag = x => { if (x.ended) return ' <span class="tag">' + mdd(x.ended.on) + ' 你停掉了' + (x.ended.next ? '，改成 ' + esc(x.ended.next) : '') + '</span>'; if (x.winner !== 'B') return ''; const v = x.verified;
     if (!v) return x.verify_on ? ' <span class="tag">' + mdd(x.verify_on) + ' 驗收</span>' : '';
     return v.status === 'pass' ? ' <span class="tag win">驗收通過 ×' + v.ratio + '</span>' : v.status === 'flag' ? ' <span class="tag lose">驗收沒過' + (v.reverse ? '，已排 ' + esc(v.reverse) : '') + '</span>' : ' <span class="tag">資料不夠，沒驗收</span>'; };
   const tl = lab.timeline || [], TLI = { change: '✏️', keep: '➖', try: '🧪' };
