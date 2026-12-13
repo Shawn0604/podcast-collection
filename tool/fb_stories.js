@@ -75,6 +75,13 @@ async function main() {
     console.log('會刪：' + r.found + ' 則');
     return;
   }
+  if (mode === 'vid') {  // 最近幾支影片看不看得到（no_story 試驗用）
+    const j = await api('GET', GRAPH + '/' + page.id + '/videos', { fields: 'id,created_time,permalink_url,published,status,description', limit: '3', access_token: page.token });
+    for (const v of j.data || []) console.log(JSON.stringify({ id: v.id, at: v.created_time, url: v.permalink_url, published: v.published, status: v.status && v.status.video_status, d: String(v.description || '').slice(0, 20) }));
+    const r = await api('GET', GRAPH + '/' + page.id + '/video_reels', { fields: 'id,created_time', limit: '3', access_token: page.token }).catch(e => ({ data: [e.message] }));
+    console.log('video_reels', JSON.stringify(r.data));
+    return;
+  }
   if (mode === 'who') {  // 查限動是哪個應用程式發的（12/13 找原因用）
     const ss = (await stories(page)).slice(0, 3);
     const tryGet = async (id, fields) => { try { return await api('GET', GRAPH + '/' + id, { fields, access_token: page.token }); } catch (e) { return { error: e.message.slice(0, 160) }; } };
