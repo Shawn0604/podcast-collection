@@ -73,6 +73,21 @@ async function main() {
     console.log('會刪：' + r.found + ' 則');
     return;
   }
+  if (mode === 'who') {  // 查限動是哪個應用程式發的（12/13 找原因用）
+    const ss = (await stories(page)).slice(0, 3);
+    const tryGet = async (id, fields) => { try { return await api('GET', GRAPH + '/' + id, { fields, access_token: page.token }); } catch (e) { return { error: e.message.slice(0, 160) }; } };
+    for (const s of ss) {
+      console.log('限動', s.post_id, s.media_type);
+      console.log(' media', JSON.stringify(await tryGet(s.media_id, 'id,from,created_time,name,link,album,can_delete,page_story_id,images')).slice(0, 600));
+      console.log(' post', JSON.stringify(await tryGet(s.post_id, 'id,application,from,created_time,status_type,permalink_url')).slice(0, 600));
+      console.log(' page_post', JSON.stringify(await tryGet(page.id + '_' + s.post_id, 'id,application,from,created_time,status_type,permalink_url')).slice(0, 600));
+    }
+    const vs = (await videos(page)).slice(0, 2);
+    for (const v of vs) console.log('影片', v.id, JSON.stringify(await tryGet(v.id, 'id,application,from,created_time,post_id,permalink_url')).slice(0, 400));
+    console.log('subscribed_apps', JSON.stringify(await tryGet(page.id + '/subscribed_apps', 'id,name')).slice(0, 600));
+    console.log('me', JSON.stringify(await api('GET', GRAPH + '/debug_token', { input_token: page.token, access_token: page.token }).catch(e => ({ error: e.message }))).slice(0, 300));
+    return;
+  }
   if (mode === 'clean') {
     const r = await cleanStories(page, hours, false);
     console.log('跟著影片冒出來的限動：' + r.found + ' 則，刪掉 ' + r.deleted + ' 則' + (r.failed.length ? '；刪不掉：' + r.failed.join('｜') : ''));
