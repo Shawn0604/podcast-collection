@@ -120,7 +120,26 @@ def split_chunk(wav, groups, out, tag):
 
 
 def narrate(script, out):
-    """回傳 ([每場的 wav], 用的模型)"""
+    """回傳 ([每場的 wav], 用的模型)。
+    某個模型中途額度用完（例如切不準改一場一場念時），整支換下一個模型從頭念，不混用聲音、不放棄
+    （2026-12-14：只准同一模型重念，3.8 用完就整支不做，備用模型根本沒輪到）"""
+    if os.environ.get('TTS_ENGINE') == 'edge' or os.environ.get('GEMINI_MODELS'):
+        return _narrate_once(script, out)
+    models = list(sv.GEMINI_MODELS)
+    for m in models:
+        os.environ['GEMINI_MODELS'] = m
+        try:
+            return _narrate_once(script, out)
+        except SystemExit as e:
+            if '額度' not in str(e):
+                raise
+            print(f'{m} 額度不夠念完整支，換下一個模型從頭念')
+        finally:
+            os.environ.pop('GEMINI_MODELS', None)
+    raise SystemExit('Gemini 語音模型今天的免費額度都用完了（' + '、'.join(models) + '），今天不發影片')
+
+
+def _narrate_once(script, out):
     scenes = script.get('scenes') or script['beats']
     if os.environ.get('TTS_ENGINE') == 'edge' and os.environ.get('VOICE_CHUNK') != '1':
         wavs = []
