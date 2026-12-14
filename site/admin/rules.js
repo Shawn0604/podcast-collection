@@ -114,10 +114,12 @@ function dayItems(date, now, c) {
     if (!r.n) return wave === 'asia' ? { ...x, targets: [{ label: '寄信', s: 'miss' }] } : { ...x, none: true, short: '沒有寄送紀錄', why: '沒有寄送紀錄（那天這個時段可能沒有讀者）' };
     return { ...x, targets: [{ label: 'Email ' + r.sent + ' 封・LINE ' + r.line + ' 則', s: r.sent + r.line ? 'ok' : 'miss' }].concat(errT) };
   };
-  const zhRun = runs.filter(x => !isEnRun(x) && !isBRun(x)), zr = zhRun.find(x => x.event === 'push') || zhRun[0];
+  const failed = r => r && r.status === 'completed' && r.conclusion !== 'success';
+  // 推稿那一次失敗或被取消、之後手動重做（build／post）成功了，就看成功的那一次（2026-12-14：推稿那次被取消、08:30 重做已發完，還一直報「影片工作失敗」）
+  const zhRun = runs.filter(x => !isEnRun(x) && !isBRun(x)), zp = zhRun.find(x => x.event === 'push') || zhRun[0];
+  const zr = failed(zp) && zhRun.find(x => x.conclusion === 'success' && Date.parse(x.created) > Date.parse(zp.created)) || zp;
   const bRun = runs.filter(isBRun), br = bRun.find(x => x.event === 'workflow_dispatch') || bRun[0];  // 傍晚那支看發文那一次
   const enRun = runs.filter(isEnRun), eb = enRun.find(x => x.event === 'push'), ep = enRun.find(x => x.event === 'workflow_dispatch');
-  const failed = r => r && r.status === 'completed' && r.conclusion !== 'success';
   return [
     { key: 'zh', node: '中文版', label: '中文版', group: 'content', date, start: T(8, 0), deadline: T(9, 0),
       targets: [{ label: '中文版', s: zhOut ? 'ok' : 'miss', note: zhOut && isToday ? (o.latest.subject || '') + '・' + o.latest.items + ' 則' : '' }],
