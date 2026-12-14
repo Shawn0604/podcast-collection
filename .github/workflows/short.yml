@@ -230,7 +230,10 @@ jobs:
           for v in _site_shorts/*.mp4; do
             case "$v" in *-en.mp4) continue;; esac
             j="${v%.mp4}.jpg"; [ -f "$j" ] && continue
-            ffmpeg -loglevel error -y -ss 0.5 -i "$v" -frames:v 1 -vf scale=480:-2 -q:v 5 "$j" || rm -f "$j"
+            # 有 FB 縮圖（-cover.jpg）就用它：影片第 0.5 秒是封面淡出的那一格，12/13 那張兩層字疊在一起
+            c="${v%.mp4}-cover.jpg"
+            if [ -f "$c" ]; then ffmpeg -loglevel error -y -i "$c" -vf scale=480:-2 -q:v 5 "$j" || rm -f "$j"; else
+            ffmpeg -loglevel error -y -ss 0.5 -i "$v" -frames:v 1 -vf scale=480:-2 -q:v 5 "$j" || rm -f "$j"; fi
           done
           # 有 404.html，Cloudflare Pages 找不到檔案時就回 404，不再回首頁
           echo '<!doctype html><meta charset="utf-8"><title>找不到</title><p>這支短影音已經不在暫存區，完整內容在 <a href="https://fiveminute.today">fiveminute.today</a></p>' > _site_shorts/404.html

@@ -450,8 +450,9 @@ function render(t) {
   const cv = S.hook === 'direct' ? 0 : 1 - ease((t - 1.0) / 0.35); $('#cover').style.opacity = cv; $('#cover').style.display = cv <= 0 ? 'none' : 'flex';
   let cur = 0;
   BEATS.forEach((B, bi) => {
-    const inn = bi === 0 ? 1 : ease((t - B.t0 + 0.05) / 0.3), out = bi === BEATS.length - 1 ? 1 : 1 - ease((t - B.t1 + 0.25) / 0.25);
-    const vis = (bi === 0 ? t >= 0 : t >= B.t0 - 0.05) && t < B.t1;  // 第一場從第 0 秒就在（封面底下透出來）
+    // 第一場：封面還在時不透出來，封面淡出時才淡入（12/13 深藍數據卡的第一張卡在畫面上方，透出來會和封面大字疊在一起）
+    const inn = bi === 0 ? 1 - cv : ease((t - B.t0 + 0.05) / 0.3), out = bi === BEATS.length - 1 ? 1 : 1 - ease((t - B.t1 + 0.25) / 0.25);
+    const vis = (bi === 0 ? t >= 0 : t >= B.t0 - 0.05) && t < B.t1;
     B.box.style.opacity = vis ? Math.min(inn, out) : 0;
     B.box.style.display = vis ? 'flex' : 'none';
     if (vis) cur = bi;
