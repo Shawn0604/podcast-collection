@@ -109,6 +109,8 @@ const LIMITS6M = { scenes: [7, 9], chars: [460, 640] }, MID_FROM = '2026-12-14',
 //   92 支 FB 影片裡超過 80 秒的沒有一支破 1,000；破 5,000 的 7 支有 5 支 10–14 秒、2 支 49 和 69 秒。12/14 那支 2 分 15 秒只有 9 次。
 //   5–6 場、170–225 字（每秒約 3.9 字含場間停頓，約 45–58 秒）；台股收盤也一樣。每場又會被剪成精華（clips.py），第一句要能單獨成立、每場要有 thumb
 const LIMITS6S60 = { scenes: [5, 6], chars: [170, 225] }, S60_FROM = '2026-12-15';
+// 12/14 傍晚那支提早改成 60 秒版（使用者 2026-12-14：「你現在先發個看看是否真的比較有效果」；還沒發出，18 點照常發）
+const isS60 = j => String(j.date || '') >= S60_FROM || (String(j.date || '') === '2026-12-14' && j.slot === 'b');
 // 選題門檻（同一天，使用者同意）：一句話講出「這跟 55 歲以上台灣人的錢有什麼關係」；12/07 以後外國、全球題目 25 支中位數 11 次，台灣錢包題目 18 支中位數 247 次
 const WALLET = /台股|台積電|加權|0050|0056|00878|00919|ETF|存股|配息|股利|一張|中油|油價|汽油|柴油|加油|電價|電費|台幣|新台幣|美元|日圓|換匯|保單|定存|利率|房貸|房價|退休|勞保|勞退|健保|薪水|物價|台灣|台電/;
 const LONG_SERIES = '深度解說', LIMITS6L = { scenes: [9, 16], chars: [650, 1200] };
@@ -222,7 +224,7 @@ function hintsV6(j) {
     if (nums.size > 3) out.push('第 1 場有 ' + nums.size + ' 個數字（' + [...nums].join('、') + '）：最多 3 個，一次塞太多數字長輩記不住就滑走，留最意外的那個，其他放後面');
   }
   // 台灣錢包門檻與轉傳句（2026-12-15 起，使用者 2026-12-14「好，照 7 點改」）
-  if (String(j.date || '') >= S60_FROM) {
+  if (isS60(j)) {
     const sr = j.self_review || {}, L0 = ((sc[0] && sc[0].lines) || []).slice(0, 2).join('');
     if (!String(sr.wallet || '').trim()) out.push('self_review.wallet 要寫一句話：這跟 55 歲以上台灣人的錢有什麼關係（存股與 ETF、台積電、油電價、美元保單與定存、換日圓、退休金與勞保、房貸）；寫不出來就換題（使用者 2026-12-14 同意：國際大事可以做，但第一句就要講對他口袋的影響）');
     else if (!WALLET.test(L0)) out.push('第 1 場前兩句看不到跟台灣人的錢有關的字（台股、台積電、油價、台幣、美元保單、日圓、退休金……）：「' + L0 + '」。第一句就講對他口袋的影響，不從外國的事講起');
@@ -261,7 +263,7 @@ function checkV6(j, errors) {
   if (j.resonance != null && !sc.some(s => (s.lines || []).some(l => String(l).includes(String(j.resonance).trim())))) errors.push('resonance 要是旁白裡的原句（照抄那一句）');
   if (j.length != null && j.length !== '15s') errors.push('length 只能是 "15s"（15 秒版）或不寫（原本的長度）');
   const short = j.length === '15s', close = !short && j.series === CLOSE_SERIES, long = !short && j.series === LONG_SERIES;
-  const s60 = !short && !long && String(j.date || '') >= S60_FROM;
+  const s60 = !short && !long && isS60(j);
   const mid = !short && !long && !s60 && String(j.date || '') >= MID_FROM;
   const LIM = short ? Object.assign({}, LIMITS6, LIMITS6S) : long ? Object.assign({}, LIMITS6, LIMITS6L) : s60 ? Object.assign({}, LIMITS6, LIMITS6S60) : mid ? Object.assign({}, LIMITS6, LIMITS6M) : close ? Object.assign({}, LIMITS6, LIMITS6C) : LIMITS6;
   if (j.head_dir != null && !['up', 'down'].includes(j.head_dir)) errors.push('head_dir 只能是 up（漲，紅）或 down（跌，綠）');
@@ -283,7 +285,7 @@ function checkV6(j, errors) {
   if (j.thumb_dir != null && !['up', 'down'].includes(j.thumb_dir)) errors.push('thumb_dir 只能是 up（漲，紅）或 down（跌，綠）');
   sc.forEach((s, i) => {
     if (s.type === 'question') return;
-    if (s.thumb == null && (!needThumb || j.series === LONG_SERIES || (String(j.date || '') >= MID_FROM && String(j.date || '') < S60_FROM))) return;  // 12/15 起又剪精華，每場要縮圖  // 12/14 起不剪精華，每場不用縮圖  // 深度解說不剪精華，不用每場縮圖
+    if (s.thumb == null && (!needThumb || j.series === LONG_SERIES || (String(j.date || '') >= MID_FROM && !isS60(j)))) return;  // 12/15 起又剪精華，每場要縮圖  // 12/14 起不剪精華，每場不用縮圖  // 深度解說不剪精華，不用每場縮圖
     if (!Array.isArray(s.thumb) || s.thumb.length !== 2 || s.thumb.some(x => !String(x || '').trim() || wid(x) > THUMB_W)) errors.push('第 ' + (i + 1) + ' 場：thumb 要 2 行（這場剪成精華時的 FB 縮圖），每行 ' + THUMB_W + ' 字寬內');
     if (s.thumb_dir != null && !['up', 'down'].includes(s.thumb_dir)) errors.push('第 ' + (i + 1) + ' 場：thumb_dir 只能是 up 或 down');
   });

@@ -1062,7 +1062,7 @@ def main_v6(short, issue_dir, out):
         print('15 秒版：不另外做短版（主影片就是精華的長度）')
     elif short.get('series') == '深度解說':
         print('深度解說：不剪精華')
-    elif str(short.get('date', '')) == '2026-12-14':
+    elif str(short.get('date', '')) == '2026-12-14' and short.get('slot') != 'b':  # 12/14 傍晚那支提早改成 60 秒版，照新做法剪精華（隔天 6 點發）
         print('2026-12-14 不剪精華（那天試 2–3 分鐘、不發精華；12/15 起改回每支剪 2 段 10–15 秒，使用者 2026-12-14「好，照 7 點改」）')
     elif short.get('lang', 'zh') == 'zh' and os.environ.get('SHORT_CLIPS', '1') != '0':
         import clips
