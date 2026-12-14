@@ -1,0 +1,79 @@
+{
+ "date": "2026-12-14",
+ "items": [
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "FXStreet",
+   "title": "日本大企業信心比預期好，央行本週可能升息",
+   "url": "https://www.fxstreet.com/news/japans-tankan-large-manufacturing-index-rises-to-27-in-q4-vs-26-expected-202612132352",
+   "length": "約 2 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "日本短觀",
+   "published": "2026-12-13",
+   "tier": "原始報導",
+   "confirm": "https://www.tmgm.com/en/analysis/market-news/article/japans-tankan-large-manufacturing-index-rises-to-27-in-q4-vs-26-expected-202612132352",
+   "why": "日本央行本週開會前最後一份重要數據，影響日圓與換匯"
+  },
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "美聯社（AP）",
+   "title": "國際油價跌到 4 個月低點，航空股大漲",
+   "url": "https://www.lanacion.com.ar/usa/how-major-us-stock-indexes-fared-friday-12112026-nid11122026/",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "油價大跌",
+   "published": "2026-12-11",
+   "tier": "原始報導",
+   "confirm": "https://magica.com/news/wall-street-rebound-oil-ai-financing",
+   "why": "油價直接影響加油、機票與通膨，也牽動升息預期"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "財經M平方 After Meeting",
+   "title": "After Meeting EP. 225｜製造業天崩開局穿越整治鷹派聯準會",
+   "url": "https://player.soundon.fm/p/d2aab16c-3a70-4023-b52b-e50f07852ecd/episodes/322b0e80-97b9-4eb4-9f01-bbcc5e37fc23",
+   "length": "48 分鐘",
+   "verified": "media.json",
+   "event": "台灣製造業與 Fed 升息",
+   "published": "2026-12-12",
+   "tier": "",
+   "confirm": "",
+   "why": "中文節目把美國升息和台灣製造業循環放在一起講"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "All-In",
+   "title": "Anthropic Captures Washington, Regulatory Panic, Open Source Targeted, Fed Hikes, Recession Risk",
+   "url": "https://allinchamathjason.libsyn.com/anthropic-captures-washington-regulatory-panic-open-source-targeted-fed-hikes-recession-risk",
+   "length": "84 分鐘",
+   "verified": "media.json",
+   "event": "AI 管制與開源模型",
+   "published": "2026-12-12",
+   "tier": "",
+   "confirm": "",
+   "why": "矽谷投資人對 AI 管制與開源的不同看法"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "日本央行",
+   "title": "日本央行 12 月會議",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed",
+   "title": "Fed 1 月會議",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
