@@ -1,5 +1,5 @@
 {
- "built_at": "2026-12-13T06:03:12.638Z",
+ "built_at": "2026-12-14T02:10:15.522Z",
  "note": "24 小時／3 天觀看是在前後兩次快照之間內插；null＝還沒有足夠的快照",
  "coverage": {
   "posts": 417,
@@ -7,7 +7,7 @@
   "with_72h": 314,
   "videos": 280,
   "videos_with_short": 138,
-  "videos_labeled": 94,
+  "videos_labeled": 138,
   "baseline_from": "2026-12-02",
   "shorts_with_24h": 17,
   "shorts_with_24h_all": 25
@@ -406,22 +406,22 @@
  },
  "follow_rate": {
   "7d|zh|all": {
-   "n": 36,
-   "reach": 7852,
-   "follows": 13,
-   "per1k": 1.7
-  },
-  "7d|zh|main": {
-   "n": 8,
-   "reach": 2521,
-   "follows": 5,
-   "per1k": 2
-  },
-  "7d|zh|clip": {
-   "n": 28,
-   "reach": 5331,
+   "n": 29,
+   "reach": 5437,
    "follows": 8,
    "per1k": 1.5
+  },
+  "7d|zh|main": {
+   "n": 6,
+   "reach": 1048,
+   "follows": 1,
+   "per1k": 1
+  },
+  "7d|zh|clip": {
+   "n": 23,
+   "reach": 4389,
+   "follows": 7,
+   "per1k": 1.6
   },
   "14d|zh|all": {
    "n": 70,
@@ -442,16 +442,16 @@
    "per1k": 1.8
   },
   "14d|en|all": {
-   "n": 2,
-   "reach": 213,
+   "n": 1,
+   "reach": 16,
    "follows": 0,
-   "per1k": 0
+   "per1k": null
   },
   "14d|en|main": {
-   "n": 2,
-   "reach": 213,
+   "n": 1,
+   "reach": 16,
    "follows": 0,
-   "per1k": 0
+   "per1k": null
   }
  },
  "compare": [
@@ -570,6 +570,161 @@
    }
   },
   {
+   "platform": "facebook",
+   "lang": "zh",
+   "feature": "title_type",
+   "values": {
+    "具名陳述": {
+     "n": 11,
+     "median_24h": 36,
+     "n_pct": 11,
+     "median_pct": 19,
+     "n_per1k": 5,
+     "median_per1k": 2.3
+    },
+    "數字對比": {
+     "n": 6,
+     "median_24h": 195,
+     "n_pct": 6,
+     "median_pct": 17,
+     "n_per1k": 4,
+     "median_per1k": 1.1
+    },
+    "人名原話": {
+     "n": 2,
+     "median_24h": 1254,
+     "n_pct": 2,
+     "median_pct": 20,
+     "n_per1k": 2,
+     "median_per1k": 1.8
+    }
+   }
+  },
+  {
+   "platform": "facebook",
+   "lang": "zh",
+   "feature": "topic",
+   "values": {
+    "台股與市場": {
+     "n": 8,
+     "median_24h": 191,
+     "n_pct": 8,
+     "median_pct": 17,
+     "n_per1k": 5,
+     "median_per1k": 2.6
+    },
+    "利率與總經": {
+     "n": 5,
+     "median_24h": 20,
+     "n_pct": 5,
+     "median_pct": 16,
+     "n_per1k": 2,
+     "median_per1k": 1.4
+    },
+    "公司與產業": {
+     "n": 1,
+     "median_24h": 3,
+     "n_pct": 1,
+     "median_pct": 27,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "生活與價格": {
+     "n": 2,
+     "median_24h": 3438,
+     "n_pct": 2,
+     "median_pct": 15,
+     "n_per1k": 1,
+     "median_per1k": 2.3
+    },
+    "AI與半導體": {
+     "n": 3,
+     "median_24h": 555,
+     "n_pct": 3,
+     "median_pct": 20,
+     "n_per1k": 3,
+     "median_per1k": 0
+    }
+   }
+  },
+  {
+   "platform": "facebook",
+   "lang": "zh",
+   "feature": "named",
+   "values": {
+    "true": {
+     "n": 13,
+     "median_24h": 202,
+     "n_pct": 13,
+     "median_pct": 19,
+     "n_per1k": 7,
+     "median_per1k": 2.3
+    },
+    "false": {
+     "n": 6,
+     "median_24h": 195,
+     "n_pct": 6,
+     "median_pct": 17,
+     "n_per1k": 4,
+     "median_per1k": 1.1
+    }
+   }
+  },
+  {
+   "platform": "facebook",
+   "lang": "zh",
+   "feature": "taiwan",
+   "values": {
+    "true": {
+     "n": 15,
+     "median_24h": 202,
+     "n_pct": 15,
+     "median_pct": 19,
+     "n_per1k": 9,
+     "median_per1k": 2.2
+    },
+    "false": {
+     "n": 4,
+     "median_24h": 109,
+     "n_pct": 4,
+     "median_pct": 16,
+     "n_per1k": 2,
+     "median_per1k": 1.4
+    }
+   }
+  },
+  {
+   "platform": "facebook",
+   "lang": "zh",
+   "feature": "hook_type",
+   "values": {
+    "數字": {
+     "n": 13,
+     "median_24h": 180,
+     "n_pct": 13,
+     "median_pct": 19,
+     "n_per1k": 7,
+     "median_per1k": 2.6
+    },
+    "人名": {
+     "n": 1,
+     "median_24h": 605,
+     "n_pct": 1,
+     "median_pct": 20,
+     "n_per1k": 1,
+     "median_per1k": 0
+    },
+    "情境": {
+     "n": 5,
+     "median_24h": 210,
+     "n_pct": 5,
+     "median_pct": 15,
+     "n_per1k": 3,
+     "median_per1k": 0
+    }
+   }
+  },
+  {
    "platform": "youtube",
    "lang": "zh",
    "feature": "all",
@@ -678,6 +833,161 @@
      "median_24h": 6,
      "n_pct": 9,
      "median_pct": 55,
+     "n_per1k": 0,
+     "median_per1k": null
+    }
+   }
+  },
+  {
+   "platform": "youtube",
+   "lang": "zh",
+   "feature": "title_type",
+   "values": {
+    "具名陳述": {
+     "n": 8,
+     "median_24h": 14,
+     "n_pct": 6,
+     "median_pct": 57,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "數字對比": {
+     "n": 5,
+     "median_24h": 2,
+     "n_pct": 5,
+     "median_pct": 0,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "人名原話": {
+     "n": 2,
+     "median_24h": 9,
+     "n_pct": 2,
+     "median_pct": 33,
+     "n_per1k": 0,
+     "median_per1k": null
+    }
+   }
+  },
+  {
+   "platform": "youtube",
+   "lang": "zh",
+   "feature": "topic",
+   "values": {
+    "台股與市場": {
+     "n": 5,
+     "median_24h": 2,
+     "n_pct": 4,
+     "median_pct": 29,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "利率與總經": {
+     "n": 5,
+     "median_24h": 21,
+     "n_pct": 5,
+     "median_pct": 46,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "公司與產業": {
+     "n": 1,
+     "median_24h": 0,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "生活與價格": {
+     "n": 2,
+     "median_24h": 180,
+     "n_pct": 2,
+     "median_pct": 54,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "AI與半導體": {
+     "n": 2,
+     "median_24h": 8,
+     "n_pct": 2,
+     "median_pct": 56,
+     "n_per1k": 0,
+     "median_per1k": null
+    }
+   }
+  },
+  {
+   "platform": "youtube",
+   "lang": "zh",
+   "feature": "named",
+   "values": {
+    "true": {
+     "n": 10,
+     "median_24h": 11,
+     "n_pct": 8,
+     "median_pct": 54,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "false": {
+     "n": 5,
+     "median_24h": 2,
+     "n_pct": 5,
+     "median_pct": 0,
+     "n_per1k": 0,
+     "median_per1k": null
+    }
+   }
+  },
+  {
+   "platform": "youtube",
+   "lang": "zh",
+   "feature": "taiwan",
+   "values": {
+    "true": {
+     "n": 12,
+     "median_24h": 13,
+     "n_pct": 11,
+     "median_pct": 55,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "false": {
+     "n": 3,
+     "median_24h": 2,
+     "n_pct": 2,
+     "median_pct": 9,
+     "n_per1k": 0,
+     "median_per1k": null
+    }
+   }
+  },
+  {
+   "platform": "youtube",
+   "lang": "zh",
+   "feature": "hook_type",
+   "values": {
+    "數字": {
+     "n": 12,
+     "median_24h": 4,
+     "n_pct": 10,
+     "median_pct": 51,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "人名": {
+     "n": 1,
+     "median_24h": 21,
+     "n_pct": 1,
+     "median_pct": 46,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "情境": {
+     "n": 2,
+     "median_24h": 177,
+     "n_pct": 2,
+     "median_pct": 59,
      "n_per1k": 0,
      "median_per1k": null
     }
@@ -828,6 +1138,153 @@
    }
   },
   {
+   "platform": "telegram-zh",
+   "lang": "zh",
+   "feature": "title_type",
+   "values": {
+    "數字對比": {
+     "n": 4,
+     "median_24h": 1,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "具名陳述": {
+     "n": 5,
+     "median_24h": 1,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "人名原話": {
+     "n": 2,
+     "median_24h": 1,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    }
+   }
+  },
+  {
+   "platform": "telegram-zh",
+   "lang": "zh",
+   "feature": "topic",
+   "values": {
+    "利率與總經": {
+     "n": 3,
+     "median_24h": 1,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "公司與產業": {
+     "n": 1,
+     "median_24h": 1,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "AI與半導體": {
+     "n": 2,
+     "median_24h": 1,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "台股與市場": {
+     "n": 4,
+     "median_24h": 1,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "生活與價格": {
+     "n": 1,
+     "median_24h": 1,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    }
+   }
+  },
+  {
+   "platform": "telegram-zh",
+   "lang": "zh",
+   "feature": "named",
+   "values": {
+    "false": {
+     "n": 4,
+     "median_24h": 1,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "true": {
+     "n": 7,
+     "median_24h": 1,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    }
+   }
+  },
+  {
+   "platform": "telegram-zh",
+   "lang": "zh",
+   "feature": "taiwan",
+   "values": {
+    "false": {
+     "n": 4,
+     "median_24h": 1,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "true": {
+     "n": 7,
+     "median_24h": 1,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    }
+   }
+  },
+  {
+   "platform": "telegram-zh",
+   "lang": "zh",
+   "feature": "hook_type",
+   "values": {
+    "數字": {
+     "n": 7,
+     "median_24h": 1,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "情境": {
+     "n": 4,
+     "median_24h": 1,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    }
+   }
+  },
+  {
    "platform": "threads",
    "lang": "zh",
    "feature": "all",
@@ -934,6 +1391,161 @@
    }
   },
   {
+   "platform": "threads",
+   "lang": "zh",
+   "feature": "title_type",
+   "values": {
+    "數字對比": {
+     "n": 6,
+     "median_24h": 30,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "具名陳述": {
+     "n": 9,
+     "median_24h": 31,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "人名原話": {
+     "n": 2,
+     "median_24h": 66,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    }
+   }
+  },
+  {
+   "platform": "threads",
+   "lang": "zh",
+   "feature": "topic",
+   "values": {
+    "利率與總經": {
+     "n": 5,
+     "median_24h": 64,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "公司與產業": {
+     "n": 1,
+     "median_24h": 133,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "台股與市場": {
+     "n": 6,
+     "median_24h": 8,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "生活與價格": {
+     "n": 2,
+     "median_24h": 41,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "AI與半導體": {
+     "n": 3,
+     "median_24h": 7,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    }
+   }
+  },
+  {
+   "platform": "threads",
+   "lang": "zh",
+   "feature": "named",
+   "values": {
+    "false": {
+     "n": 6,
+     "median_24h": 30,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "true": {
+     "n": 11,
+     "median_24h": 31,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    }
+   }
+  },
+  {
+   "platform": "threads",
+   "lang": "zh",
+   "feature": "taiwan",
+   "values": {
+    "false": {
+     "n": 4,
+     "median_24h": 110,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "true": {
+     "n": 13,
+     "median_24h": 14,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    }
+   }
+  },
+  {
+   "platform": "threads",
+   "lang": "zh",
+   "feature": "hook_type",
+   "values": {
+    "數字": {
+     "n": 11,
+     "median_24h": 56,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "人名": {
+     "n": 1,
+     "median_24h": 64,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "情境": {
+     "n": 5,
+     "median_24h": 22,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    }
+   }
+  },
+  {
    "platform": "instagram",
    "lang": "zh",
    "feature": "question",
@@ -1010,446 +1622,29 @@
    }
   },
   {
-   "platform": "telegram-zh",
+   "platform": "instagram",
    "lang": "zh",
    "feature": "title_type",
    "values": {
-    "人名原話": {
-     "n": 1,
-     "median_24h": 1,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "具名陳述": {
-     "n": 4,
-     "median_24h": 1,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
     "數字對比": {
-     "n": 3,
-     "median_24h": 1,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    }
-   }
-  },
-  {
-   "platform": "telegram-zh",
-   "lang": "zh",
-   "feature": "topic",
-   "values": {
-    "AI與半導體": {
-     "n": 2,
-     "median_24h": 1,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "台股與市場": {
-     "n": 4,
-     "median_24h": 1,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "生活與價格": {
-     "n": 1,
-     "median_24h": 1,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "利率與總經": {
-     "n": 1,
-     "median_24h": 2,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    }
-   }
-  },
-  {
-   "platform": "telegram-zh",
-   "lang": "zh",
-   "feature": "named",
-   "values": {
-    "true": {
-     "n": 5,
-     "median_24h": 1,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "false": {
-     "n": 3,
-     "median_24h": 1,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    }
-   }
-  },
-  {
-   "platform": "telegram-zh",
-   "lang": "zh",
-   "feature": "taiwan",
-   "values": {
-    "true": {
-     "n": 7,
-     "median_24h": 1,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "false": {
-     "n": 1,
-     "median_24h": 1,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    }
-   }
-  },
-  {
-   "platform": "telegram-zh",
-   "lang": "zh",
-   "feature": "hook_type",
-   "values": {
-    "數字": {
-     "n": 4,
-     "median_24h": 1,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "情境": {
-     "n": 4,
-     "median_24h": 1,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    }
-   }
-  },
-  {
-   "platform": "threads",
-   "lang": "zh",
-   "feature": "title_type",
-   "values": {
-    "人名原話": {
-     "n": 1,
-     "median_24h": 7,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "具名陳述": {
-     "n": 4,
-     "median_24h": 17,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "數字對比": {
-     "n": 3,
-     "median_24h": 46,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    }
-   }
-  },
-  {
-   "platform": "threads",
-   "lang": "zh",
-   "feature": "topic",
-   "values": {
-    "AI與半導體": {
-     "n": 2,
-     "median_24h": 27,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "台股與市場": {
-     "n": 4,
-     "median_24h": 22,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "生活與價格": {
-     "n": 1,
-     "median_24h": 22,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "利率與總經": {
-     "n": 1,
-     "median_24h": 14,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    }
-   }
-  },
-  {
-   "platform": "threads",
-   "lang": "zh",
-   "feature": "named",
-   "values": {
-    "true": {
-     "n": 5,
-     "median_24h": 12,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "false": {
-     "n": 3,
-     "median_24h": 46,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    }
-   }
-  },
-  {
-   "platform": "threads",
-   "lang": "zh",
-   "feature": "taiwan",
-   "values": {
-    "true": {
-     "n": 7,
-     "median_24h": 14,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "false": {
-     "n": 1,
-     "median_24h": 46,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    }
-   }
-  },
-  {
-   "platform": "threads",
-   "lang": "zh",
-   "feature": "hook_type",
-   "values": {
-    "數字": {
-     "n": 4,
-     "median_24h": 13,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "情境": {
-     "n": 4,
-     "median_24h": 27,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    }
-   }
-  },
-  {
-   "platform": "facebook",
-   "lang": "zh",
-   "feature": "title_type",
-   "values": {
-    "人名原話": {
-     "n": 1,
-     "median_24h": 1373,
-     "n_pct": 1,
-     "median_pct": 24,
-     "n_per1k": 1,
-     "median_per1k": 0.8
-    },
-    "具名陳述": {
-     "n": 5,
-     "median_24h": 36,
-     "n_pct": 5,
-     "median_pct": 19,
-     "n_per1k": 2,
-     "median_per1k": 3.8
-    },
-    "數字對比": {
-     "n": 3,
-     "median_24h": 210,
-     "n_pct": 3,
-     "median_pct": 21,
-     "n_per1k": 2,
-     "median_per1k": 1.1
-    }
-   }
-  },
-  {
-   "platform": "facebook",
-   "lang": "zh",
-   "feature": "topic",
-   "values": {
-    "AI與半導體": {
-     "n": 2,
-     "median_24h": 792,
-     "n_pct": 2,
-     "median_pct": 20,
-     "n_per1k": 2,
-     "median_per1k": 0.4
-    },
-    "台股與市場": {
-     "n": 5,
-     "median_24h": 36,
-     "n_pct": 5,
-     "median_pct": 26,
-     "n_per1k": 2,
-     "median_per1k": 3.7
-    },
-    "生活與價格": {
-     "n": 1,
-     "median_24h": 6844,
-     "n_pct": 1,
-     "median_pct": 19,
-     "n_per1k": 1,
-     "median_per1k": 2.3
-    },
-    "利率與總經": {
-     "n": 1,
-     "median_24h": 20,
-     "n_pct": 1,
-     "median_pct": 21,
-     "n_per1k": 0,
-     "median_per1k": null
-    }
-   }
-  },
-  {
-   "platform": "facebook",
-   "lang": "zh",
-   "feature": "named",
-   "values": {
-    "true": {
      "n": 6,
-     "median_24h": 119,
-     "n_pct": 6,
-     "median_pct": 22,
-     "n_per1k": 3,
-     "median_per1k": 2.3
-    },
-    "false": {
-     "n": 3,
-     "median_24h": 210,
-     "n_pct": 3,
-     "median_pct": 21,
-     "n_per1k": 2,
-     "median_per1k": 1.1
-    }
-   }
-  },
-  {
-   "platform": "facebook",
-   "lang": "zh",
-   "feature": "taiwan",
-   "values": {
-    "true": {
-     "n": 8,
-     "median_24h": 119,
-     "n_pct": 8,
-     "median_pct": 23,
-     "n_per1k": 4,
-     "median_per1k": 2.3
-    },
-    "false": {
-     "n": 1,
-     "median_24h": 210,
-     "n_pct": 1,
-     "median_pct": 15,
-     "n_per1k": 1,
-     "median_per1k": 0
-    }
-   }
-  },
-  {
-   "platform": "facebook",
-   "lang": "zh",
-   "feature": "hook_type",
-   "values": {
-    "數字": {
-     "n": 5,
-     "median_24h": 202,
-     "n_pct": 5,
-     "median_pct": 26,
-     "n_per1k": 3,
-     "median_per1k": 2.2
-    },
-    "情境": {
-     "n": 4,
-     "median_24h": 117,
-     "n_pct": 4,
-     "median_pct": 14,
-     "n_per1k": 2,
-     "median_per1k": 1.2
-    }
-   }
-  },
-  {
-   "platform": "instagram",
-   "lang": "zh",
-   "feature": "title_type",
-   "values": {
-    "人名原話": {
-     "n": 1,
-     "median_24h": 152,
+     "median_24h": 14,
      "n_pct": 0,
      "median_pct": null,
      "n_per1k": 0,
      "median_per1k": null
     },
     "具名陳述": {
-     "n": 4,
-     "median_24h": 54,
+     "n": 9,
+     "median_24h": 98,
      "n_pct": 0,
      "median_pct": null,
      "n_per1k": 0,
      "median_per1k": null
     },
-    "數字對比": {
-     "n": 3,
-     "median_24h": 12,
+    "人名原話": {
+     "n": 2,
+     "median_24h": 142,
      "n_pct": 0,
      "median_pct": null,
      "n_per1k": 0,
@@ -1462,16 +1657,24 @@
    "lang": "zh",
    "feature": "topic",
    "values": {
-    "AI與半導體": {
-     "n": 2,
-     "median_24h": 80,
+    "利率與總經": {
+     "n": 5,
+     "median_24h": 120,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "公司與產業": {
+     "n": 1,
+     "median_24h": 19,
      "n_pct": 0,
      "median_pct": null,
      "n_per1k": 0,
      "median_per1k": null
     },
     "台股與市場": {
-     "n": 4,
+     "n": 6,
      "median_24h": 11,
      "n_pct": 0,
      "median_pct": null,
@@ -1479,16 +1682,16 @@
      "median_per1k": null
     },
     "生活與價格": {
-     "n": 1,
-     "median_24h": 98,
+     "n": 2,
+     "median_24h": 122,
      "n_pct": 0,
      "median_pct": null,
      "n_per1k": 0,
      "median_per1k": null
     },
-    "利率與總經": {
-     "n": 1,
-     "median_24h": 16,
+    "AI與半導體": {
+     "n": 3,
+     "median_24h": 110,
      "n_pct": 0,
      "median_pct": null,
      "n_per1k": 0,
@@ -1501,63 +1704,17 @@
    "lang": "zh",
    "feature": "named",
    "values": {
-    "true": {
-     "n": 5,
-     "median_24h": 98,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
     "false": {
-     "n": 3,
-     "median_24h": 12,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    }
-   }
-  },
-  {
-   "platform": "instagram",
-   "lang": "zh",
-   "feature": "taiwan",
-   "values": {
-    "true": {
-     "n": 7,
-     "median_24h": 16,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "false": {
-     "n": 1,
-     "median_24h": 7,
-     "n_pct": 0,
-     "median_pct": null,
-     "n_per1k": 0,
-     "median_per1k": null
-    }
-   }
-  },
-  {
-   "platform": "instagram",
-   "lang": "zh",
-   "feature": "hook_type",
-   "values": {
-    "數字": {
-     "n": 4,
+     "n": 6,
      "median_24h": 14,
      "n_pct": 0,
      "median_pct": null,
      "n_per1k": 0,
      "median_per1k": null
     },
-    "情境": {
-     "n": 4,
-     "median_24h": 53,
+    "true": {
+     "n": 11,
+     "median_24h": 110,
      "n_pct": 0,
      "median_pct": null,
      "n_per1k": 0,
@@ -1566,131 +1723,54 @@
    }
   },
   {
-   "platform": "youtube",
-   "lang": "zh",
-   "feature": "title_type",
-   "values": {
-    "人名原話": {
-     "n": 1,
-     "median_24h": 15,
-     "n_pct": 1,
-     "median_pct": 48,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "具名陳述": {
-     "n": 2,
-     "median_24h": 225,
-     "n_pct": 2,
-     "median_pct": 57,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "數字對比": {
-     "n": 2,
-     "median_24h": 722,
-     "n_pct": 2,
-     "median_pct": 68,
-     "n_per1k": 0,
-     "median_per1k": null
-    }
-   }
-  },
-  {
-   "platform": "youtube",
-   "lang": "zh",
-   "feature": "topic",
-   "values": {
-    "AI與半導體": {
-     "n": 1,
-     "median_24h": 15,
-     "n_pct": 1,
-     "median_pct": 48,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "台股與市場": {
-     "n": 2,
-     "median_24h": 54,
-     "n_pct": 2,
-     "median_pct": 67,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "生活與價格": {
-     "n": 1,
-     "median_24h": 353,
-     "n_pct": 1,
-     "median_pct": 55,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "利率與總經": {
-     "n": 1,
-     "median_24h": 1433,
-     "n_pct": 1,
-     "median_pct": 60,
-     "n_per1k": 0,
-     "median_per1k": null
-    }
-   }
-  },
-  {
-   "platform": "youtube",
-   "lang": "zh",
-   "feature": "named",
-   "values": {
-    "true": {
-     "n": 3,
-     "median_24h": 97,
-     "n_pct": 3,
-     "median_pct": 55,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "false": {
-     "n": 2,
-     "median_24h": 722,
-     "n_pct": 2,
-     "median_pct": 68,
-     "n_per1k": 0,
-     "median_per1k": null
-    }
-   }
-  },
-  {
-   "platform": "youtube",
+   "platform": "instagram",
    "lang": "zh",
    "feature": "taiwan",
    "values": {
+    "false": {
+     "n": 4,
+     "median_24h": 70,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
     "true": {
-     "n": 5,
-     "median_24h": 97,
-     "n_pct": 5,
-     "median_pct": 58,
+     "n": 13,
+     "median_24h": 27,
+     "n_pct": 0,
+     "median_pct": null,
      "n_per1k": 0,
      "median_per1k": null
     }
    }
   },
   {
-   "platform": "youtube",
+   "platform": "instagram",
    "lang": "zh",
    "feature": "hook_type",
    "values": {
     "數字": {
-     "n": 4,
-     "median_24h": 56,
-     "n_pct": 4,
-     "median_pct": 59,
+     "n": 11,
+     "median_24h": 22,
+     "n_pct": 0,
+     "median_pct": null,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
+    "人名": {
+     "n": 1,
+     "median_24h": 158,
+     "n_pct": 0,
+     "median_pct": null,
      "n_per1k": 0,
      "median_per1k": null
     },
     "情境": {
-     "n": 1,
-     "median_24h": 353,
-     "n_pct": 1,
-     "median_pct": 55,
+     "n": 5,
+     "median_24h": 98,
+     "n_pct": 0,
+     "median_pct": null,
      "n_per1k": 0,
      "median_per1k": null
     }
@@ -3064,7 +3144,13 @@
     "hook": "台積電一張，一天少了 10 萬元",
     "opening": "direct"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "台股與市場",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "facebook",
@@ -3194,7 +3280,13 @@
     "hook": "台積電一張，一天少了 10 萬元",
     "opening": "direct"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "台股與市場",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "facebook",
@@ -3295,7 +3387,13 @@
     "hook": "台積電一張，一天少了 10 萬元",
     "opening": "direct"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "台股與市場",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "facebook",
@@ -3466,7 +3564,13 @@
     "hook": "美國 11 月物價",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "人名原話",
+    "topic": "利率與總經",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "facebook",
@@ -3574,7 +3678,13 @@
     "hook": "美國 11 月物價",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "人名原話",
+    "topic": "利率與總經",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "youtube",
@@ -3728,7 +3838,13 @@
     "hook": "澳洲利率升到 4.85%",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": false,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "threads",
@@ -3757,7 +3873,13 @@
     "hook": "澳洲利率升到 4.85%",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": false,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "threads",
@@ -3854,7 +3976,13 @@
     "hook": "澳洲利率升到 4.85%",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": false,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "facebook",
@@ -4077,7 +4205,13 @@
     "hook": "澳洲利率升到 4.85%",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": false,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "instagram",
@@ -4231,7 +4365,13 @@
     "hook": "澳洲利率升到 4.85%",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": false,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "youtube",
@@ -4648,7 +4788,13 @@
     "hook": "特斯拉一早跌超過 1 成",
     "opening": "direct"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "公司與產業",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "threads",
@@ -4677,7 +4823,13 @@
     "hook": "特斯拉一早跌超過 1 成",
     "opening": "direct"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "公司與產業",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "threads",
@@ -4774,7 +4926,13 @@
     "hook": "特斯拉一早跌超過 1 成",
     "opening": "direct"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "公司與產業",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "facebook",
@@ -4966,7 +5124,13 @@
     "hook": "特斯拉一早跌超過 1 成",
     "opening": "direct"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "公司與產業",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "instagram",
@@ -5090,7 +5254,13 @@
     "hook": "特斯拉一早跌超過 1 成",
     "opening": "direct"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "公司與產業",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "youtube",
@@ -5201,7 +5371,13 @@
     "hook": "台股早上一度跌 642 點、1.7%",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "台股與市場",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "facebook",
@@ -5372,7 +5548,13 @@
     "hook": "台股早上一度跌 642 點、1.7%",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "台股與市場",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "facebook",
@@ -5549,7 +5731,13 @@
     "hook": "台股早上一度跌 642 點、1.7%",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "台股與市場",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "instagram",
@@ -5677,7 +5865,13 @@
     "hook": "台股早上一度跌 642 點、1.7%",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "台股與市場",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "youtube",
@@ -5946,7 +6140,13 @@
     "hook": "市場押美國升息，機率 100%",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "人名原話",
+    "topic": "利率與總經",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "threads",
@@ -5975,7 +6175,13 @@
     "hook": "台股今天一天跌了 2,077 點",
     "opening": "direct"
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "台股與市場",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "threads",
@@ -6004,7 +6210,13 @@
     "hook": "市場押美國升息，機率 100%",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "人名原話",
+    "topic": "利率與總經",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "threads",
@@ -6101,7 +6313,13 @@
     "hook": "台股今天一天跌了 2,077 點",
     "opening": "direct"
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "台股與市場",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "facebook",
@@ -6276,7 +6494,13 @@
     "hook": "市場押美國升息，機率 100%",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "人名原話",
+    "topic": "利率與總經",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "facebook",
@@ -6333,7 +6557,13 @@
     "hook": "台股今天一天跌了 2,077 點",
     "opening": "direct"
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "台股與市場",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "instagram",
@@ -6420,7 +6650,13 @@
     "hook": "市場押美國升息，機率 100%",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "人名原話",
+    "topic": "利率與總經",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "instagram",
@@ -6474,7 +6710,13 @@
     "hook": "台股今天一天跌了 2,077 點",
     "opening": "direct"
    },
-   "labels": null
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "台股與市場",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "youtube",
@@ -6552,7 +6794,13 @@
     "hook": "市場押美國升息，機率 100%",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "人名原話",
+    "topic": "利率與總經",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "telegram-en",
@@ -6932,7 +7180,13 @@
     "hook": "台灣油價已經扛了 370.7 億",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "生活與價格",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "threads",
@@ -7195,7 +7449,13 @@
     "hook": "台灣油價已經扛了 370.7 億",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "生活與價格",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "facebook",
@@ -7455,7 +7715,13 @@
     "hook": "台灣油價已經扛了 370.7 億",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "生活與價格",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "instagram",
@@ -7643,7 +7909,13 @@
     "hook": "台灣油價已經扛了 370.7 億",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "生活與價格",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "youtube",
@@ -7985,7 +8257,13 @@
     "hook": "新台幣週五一度跌破 33 元",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "利率與總經",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "threads",
@@ -8244,7 +8522,13 @@
     "hook": "新台幣週五一度跌破 33 元",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "利率與總經",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "facebook",
@@ -8587,7 +8871,13 @@
     "hook": "新台幣週五一度跌破 33 元",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "利率與總經",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "instagram",
@@ -8775,7 +9065,13 @@
     "hook": "新台幣週五一度跌破 33 元",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "利率與總經",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "數字"
+   }
   },
   {
    "platform": "youtube",
@@ -8917,7 +9213,13 @@
     "hook": "日本央行總裁植田和男",
     "opening": "direct"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "利率與總經",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "人名"
+   }
   },
   {
    "platform": "threads",
@@ -9090,7 +9392,13 @@
     "hook": "日本央行總裁植田和男",
     "opening": "direct"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "利率與總經",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "人名"
+   }
   },
   {
    "platform": "facebook",
@@ -9447,7 +9755,13 @@
     "hook": "日本央行總裁植田和男",
     "opening": "direct"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "利率與總經",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "人名"
+   }
   },
   {
    "platform": "instagram",
@@ -9666,7 +9980,13 @@
     "hook": "日本央行總裁植田和男",
     "opening": "direct"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "利率與總經",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "人名"
+   }
   },
   {
    "platform": "youtube",
@@ -10470,7 +10790,13 @@
     "hook": "黃仁勳台灣時間今晚 11 點",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "AI與半導體",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "facebook",
@@ -10592,7 +10918,13 @@
     "hook": "黃仁勳台灣時間今晚 11 點",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "AI與半導體",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "instagram",
@@ -10654,7 +10986,13 @@
     "hook": "黃仁勳台灣時間今晚 11 點",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "AI與半導體",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "youtube",
@@ -10750,7 +11088,13 @@
     "hook": "黃仁勳台灣時間今晚 11 點",
     "opening": "cover"
    },
-   "labels": null
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "AI與半導體",
+    "named": true,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
   },
   {
    "platform": "telegram-zh",

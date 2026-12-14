@@ -17,9 +17,20 @@
  "2026-12-01|zh": { "title_type": "具名陳述", "topic": "台股與市場", "named": true, "taiwan": true, "hook_type": "情境" },
  "2026-12-02|en": { "title_type": "具名陳述", "topic": "公司與產業", "named": true, "taiwan": false, "hook_type": "人名" },
  "2026-12-02|zh": { "title_type": "數字對比", "topic": "利率與總經", "named": false, "taiwan": true, "hook_type": "數字" },
+ "2026-12-03|b": { "title_type": "具名陳述", "topic": "AI與半導體", "named": true, "taiwan": true, "hook_type": "情境" },
  "2026-12-03|en": { "title_type": "具名陳述", "topic": "公司與產業", "named": true, "taiwan": false, "hook_type": "情境" },
  "2026-12-03|zh": { "title_type": "具名陳述", "topic": "生活與價格", "named": true, "taiwan": true, "hook_type": "情境" },
+ "2026-12-04|b": { "title_type": "具名陳述", "topic": "利率與總經", "named": true, "taiwan": true, "hook_type": "人名" },
  "2026-12-04|zh": { "title_type": "數字對比", "topic": "台股與市場", "named": false, "taiwan": true, "hook_type": "數字" },
+ "2026-12-05|b": { "title_type": "具名陳述", "topic": "利率與總經", "named": true, "taiwan": true, "hook_type": "數字" },
  "2026-12-05|zh": { "title_type": "具名陳述", "topic": "台股與市場", "named": true, "taiwan": true, "hook_type": "數字" },
- "2026-12-06|zh": { "title_type": "人名原話", "topic": "AI與半導體", "named": true, "taiwan": true, "hook_type": "數字" }
+ "2026-12-06|b": { "title_type": "具名陳述", "topic": "生活與價格", "named": true, "taiwan": true, "hook_type": "數字" },
+ "2026-12-06|zh": { "title_type": "人名原話", "topic": "AI與半導體", "named": true, "taiwan": true, "hook_type": "數字" },
+ "2026-12-07|b": { "title_type": "數字對比", "topic": "台股與市場", "named": false, "taiwan": true, "hook_type": "數字" },
+ "2026-12-07|zh": { "title_type": "人名原話", "topic": "利率與總經", "named": true, "taiwan": false, "hook_type": "數字" },
+ "2026-12-08|b": { "title_type": "數字對比", "topic": "台股與市場", "named": false, "taiwan": true, "hook_type": "數字" },
+ "2026-12-08|zh": { "title_type": "具名陳述", "topic": "公司與產業", "named": true, "taiwan": false, "hook_type": "數字" },
+ "2026-12-09|zh": { "title_type": "數字對比", "topic": "利率與總經", "named": false, "taiwan": false, "hook_type": "數字" },
+ "2026-12-12|b": { "title_type": "人名原話", "topic": "利率與總經", "named": true, "taiwan": false, "hook_type": "數字" },
+ "2026-12-12|zh": { "title_type": "具名陳述", "topic": "台股與市場", "named": true, "taiwan": true, "hook_type": "數字" }
 }
