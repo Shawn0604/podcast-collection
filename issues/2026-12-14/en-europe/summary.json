@@ -1,0 +1,35 @@
+{
+ "date": "2026-12-14",
+ "subject": "📬 Dec 14 | Bank of England likely to hike again Thursday",
+ "headline": "Most economists now expect the Bank of England to hike on Thursday",
+ "takeaways": [
+  "Most economists now expect the Bank of England to hike Thursday. UK mortgages and loans may get pricier.",
+  "Trump meets Xi at the G20 in Florida this week. A longer trade truce could ease tariff fears for European exporters.",
+  "Oil fell to a four-month low on Friday. That may ease price pressure before the ECB decides."
+ ],
+ "takeaway_events": [
+  "BoE December decision",
+  "US-China trade truce and G20",
+  "Oil slide"
+ ],
+ "items": 4,
+ "dropped": [
+  {
+   "title": "ECB hike preview (MUFG)",
+   "why": "Kept to the calendar; no new development beyond the expected hike"
+  },
+  {
+   "title": "Japan tankan and BOJ",
+   "why": "Asia story, covered in the Asia edition"
+  },
+  {
+   "title": "Odd Lots on Nexperia",
+   "why": "Already picked in the Dec 12 and 13 Europe editions"
+  },
+  {
+   "title": "Fresh AI news",
+   "why": "Nothing new and important over the weekend"
+  }
+ ],
+ "notes": "Written 06:30 London, before European markets open Monday. Market table is offline data (Yahoo unreachable); the Action refreshes it. Oil item reused from today's Asia edition record. The offline --en table printed a Chinese 'flat' label (markets_table.js line 60); replaced with 'flat'. The Reuters poll mentions a 3.7% CPI figure that is ambiguous, so it was left out."
+}

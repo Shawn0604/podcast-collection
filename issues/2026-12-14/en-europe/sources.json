@@ -1,0 +1,79 @@
+{
+ "date": "2026-12-14",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Reuters (via Investing.com)",
+   "title": "Bank of England likely to hike again",
+   "url": "https://www.investing.com/news/economy-news/boe-to-hike-rates-to-425-on-december-17-majority-view-flips-from-hold-reuters-poll-5081891",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "BoE December decision",
+   "published": "2026-12-11",
+   "tier": "原始報導",
+   "confirm": "https://talkmarkets.com/article/week-ahead-ecb-boe-and-boj-to-hike-while-g20-may-give-trump-and-xi-opportunity-t",
+   "why": "The view flipped from hold to hike days before the decision, which moves UK loan rates"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "AP (via ITV)",
+   "title": "Trump to meet Xi as truce nears its end",
+   "url": "https://www.itv.com/news/2026-12-10/trump-says-us-and-china-will-extend-trade-truce-set-to-expire-jan-10",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "US-China trade truce and G20",
+   "published": "2026-12-10",
+   "tier": "原始報導",
+   "confirm": "https://www.nationthailand.com/news/world/40074601",
+   "why": "The world's two biggest economies meet this week; tariffs and chip rules hit European firms too"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "AP (via La Nación)",
+   "title": "Oil drops to a four-month low",
+   "url": "https://www.lanacion.com.ar/usa/how-major-us-stock-indexes-fared-friday-12112026-nid11122026/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Oil slide",
+   "published": "2026-12-11",
+   "tier": "原始報導",
+   "confirm": "https://magica.com/news/wall-street-rebound-oil-ai-financing",
+   "why": "Oil drives fuel costs, inflation and rate bets"
+  },
+  {
+   "section": "tw",
+   "type": "Article",
+   "source": "Marc Chandler (TalkMarkets)",
+   "title": "The euro sits near a yearly low",
+   "url": "https://talkmarkets.com/article/week-ahead-ecb-boe-and-boj-to-hike-while-g20-may-give-trump-and-xi-opportunity-t",
+   "length": "6-min read",
+   "verified": "webfetch",
+   "event": "Euro yearly low",
+   "published": "2026-12-12",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "A weak euro raises import costs for European readers before the ECB decides"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "ECB decision. A hike to 2.75% is widely expected.",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BoE",
+   "title": "Bank of England decision. Most economists now expect a hike.",
+   "url": "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
