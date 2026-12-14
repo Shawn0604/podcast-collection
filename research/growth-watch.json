@@ -17,8 +17,21 @@
    "why": "使用者 2026-12-05 指定：起號時間跟我們差不多，Reel 從 11/26 開始，10 天左右到 5,000 追蹤；爆發主要靠崩盤週的 AI 台股歌，每日台股收盤 Reel 是把人留下來的系列（research/benchmarks/2026-12-05-豪享生活.md）",
    "added": "2026-12-05",
    "snapshots": [
-    { "date": "2026-12-05", "followers": 5056, "source": "粉專首頁（research/benchmarks/2026-12-05-豪享生活.md）" },
-    { "date": "2026-12-07", "followers": 5497, "source": "Facebook 粉專首頁（模仿檢討 2026-12-07）" }
+    {
+     "date": "2026-12-05",
+     "followers": 5056,
+     "source": "粉專首頁（research/benchmarks/2026-12-05-豪享生活.md）"
+    },
+    {
+     "date": "2026-12-07",
+     "followers": 5497,
+     "source": "Facebook 粉專首頁（模仿檢討 2026-12-07）"
+    },
+    {
+     "date": "2026-12-14",
+     "followers": 5850,
+     "source": "Facebook 粉專首頁（模仿檢討 2026-12-14）"
+    }
    ],
    "note": "2026-12-07 登入後看 Reels 分頁共 33 支，最舊一支 2026-11-04（1 分 46 秒、147 次觀看），原本記的 11-26 是沒登入只看得到 10 支時的最舊日期；11-16 崩盤日那支 14 萬次觀看，爆發是 11 月中下旬。估計值會被拉低：12-05→12-07 兩天實測 +220／天（相隔不到 5 天，排行不採用）。最近的收盤 Reel 多在 1 分 30 秒到 3 分鐘，超過 90 秒"
   },
@@ -31,9 +44,26 @@
    "added": "2026-12-05",
    "note": "開始發片＝Reels 分頁最舊一支（共 56 支）2026-10-26；「關於」只寫成立日期 2023-09-01（自填，不是開粉專日期），粉絲專頁資訊公開這次讀不到",
    "snapshots": [
-    { "date": "2026-11-27", "followers": 2983, "source": "research/benchmarks/shorts-benchmarks.json" },
-    { "date": "2026-12-02", "followers": 6209, "source": "research/benchmarks/shorts-benchmarks.json" },
-    { "date": "2026-12-07", "followers": 7250, "source": "Facebook 粉專首頁（模仿檢討 2026-12-07）" }
+    {
+     "date": "2026-11-27",
+     "followers": 2983,
+     "source": "research/benchmarks/shorts-benchmarks.json"
+    },
+    {
+     "date": "2026-12-02",
+     "followers": 6209,
+     "source": "research/benchmarks/shorts-benchmarks.json"
+    },
+    {
+     "date": "2026-12-07",
+     "followers": 7250,
+     "source": "Facebook 粉專首頁（模仿檢討 2026-12-07）"
+    },
+    {
+     "date": "2026-12-14",
+     "followers": 7839,
+     "source": "Facebook 粉專首頁（模仿檢討 2026-12-14）"
+    }
    ],
    "started": "2026-10-26"
   },
@@ -45,7 +75,16 @@
    "added": "2026-12-05",
    "note": "個人專業模式（數位創作者，簡介是交易課程）；Reels 分頁 162 支，最舊 2026-09-03 是真人主講，12 月起的收盤系列是手繪白板動畫＋配音、約 60–70 秒，算同類；追蹤數粉專只顯示到千位",
    "snapshots": [
-    { "date": "2026-12-07", "followers": 23000, "source": "Facebook 粉專首頁（模仿檢討 2026-12-07）：顯示「2.3 萬位追蹤者」（取到千位）" }
+    {
+     "date": "2026-12-07",
+     "followers": 23000,
+     "source": "Facebook 粉專首頁（模仿檢討 2026-12-07）：顯示「2.3 萬位追蹤者」（取到千位）"
+    },
+    {
+     "date": "2026-12-14",
+     "followers": 27000,
+     "source": "Facebook 粉專首頁（模仿檢討 2026-12-14）：顯示「2.7 萬位追蹤者」（取到千位）"
+    }
    ],
    "fb": "https://www.facebook.com/profile.php?id=61584298856234",
    "started": "2026-09-03"
@@ -55,8 +94,16 @@
    "peer": true,
    "why": "盤後回顧用統計與資料來源撐論點（2026-12-02 模仿檢討試做找到）",
    "added": "2026-12-05",
-   "note": "這次 11 個關鍵字都沒有再搜到，粉專網址、追蹤數仍缺；下次再找",
-   "snapshots": []
+   "note": "2026-12-14 補上粉專網址（數位創作者，粉絲專頁資訊公開讀不到建立日期）。Reels 分頁捲到底 70 支，最舊一支畫面上寫「台灣時間 11/23（一）晚上」，所以 started 記 2026-11-23；他 12-13 起每天 3–6 支，70 支大約就是 3 週，但他在 IG（valueradartw）、YouTube 可能早就有粉絲，FB 的 4.6 萬不一定是從 0 開始，估計值會偏高，下週有第二筆就能實測。長度 5–10 分鐘，超過 90 秒的同類定義；仍標 peer：使用者 2026-12-12「他的就做很好」、2026-12-13「1 天兩隻，時間、內容都模仿他」，我們的影片已改成 2–3 分鐘照他做",
+   "snapshots": [
+    {
+     "date": "2026-12-14",
+     "followers": 46000,
+     "source": "Facebook 粉專首頁（模仿檢討 2026-12-14）：顯示「4.6 萬位追蹤者」（取到千位）"
+    }
+   ],
+   "fb": "https://www.facebook.com/ValueRadarTWFB",
+   "started": "2026-11-23"
   },
   {
    "name": "韭等了",
@@ -67,7 +114,16 @@
    "added": "2026-12-07",
    "note": "Reels 分頁只有 2 支（最舊 2026-12-06），每天增加是用 1 天估的，下週實測才準",
    "snapshots": [
-    { "date": "2026-12-07", "followers": 212, "source": "Facebook 粉專首頁（模仿檢討 2026-12-07）" }
+    {
+     "date": "2026-12-07",
+     "followers": 212,
+     "source": "Facebook 粉專首頁（模仿檢討 2026-12-07）"
+    },
+    {
+     "date": "2026-12-14",
+     "followers": 527,
+     "source": "Facebook 粉專首頁（模仿檢討 2026-12-14）"
+    }
    ]
   },
   {
@@ -79,7 +135,16 @@
    "added": "2026-12-07",
    "note": "Reels 分頁 40 支，最舊 2026-11-26",
    "snapshots": [
-    { "date": "2026-12-07", "followers": 1684, "source": "Facebook 粉專首頁（模仿檢討 2026-12-07）" }
+    {
+     "date": "2026-12-07",
+     "followers": 1684,
+     "source": "Facebook 粉專首頁（模仿檢討 2026-12-07）"
+    },
+    {
+     "date": "2026-12-14",
+     "followers": 1735,
+     "source": "Facebook 粉專首頁（模仿檢討 2026-12-14）"
+    }
    ]
   },
   {
@@ -91,7 +156,48 @@
    "added": "2026-12-07",
    "note": "不算同類：大多 1 分 30 秒到 3 分 40 秒，超過 90 秒；Reels 分頁 128 支，最舊 2026-10-19",
    "snapshots": [
-    { "date": "2026-12-07", "followers": 4117, "source": "Facebook 粉專首頁（模仿檢討 2026-12-07）" }
+    {
+     "date": "2026-12-07",
+     "followers": 4117,
+     "source": "Facebook 粉專首頁（模仿檢討 2026-12-07）"
+    },
+    {
+     "date": "2026-12-14",
+     "followers": 5281,
+     "source": "Facebook 粉專首頁（模仿檢討 2026-12-14）"
+    }
+   ]
+  },
+  {
+   "name": "ToAlpha",
+   "fb": "https://www.facebook.com/ToAlpha.tw",
+   "peer": true,
+   "started": "2026-10-11",
+   "why": "「台股大跌」本月搜到：〈女同事：這禮拜，台股跌掉 4,149 點〉1 分 13 秒、7,473 次觀看；迷因漫畫人物（wojak）＋資料數字卡，是台股資料網站 toalpha.tw 的粉專",
+   "added": "2026-12-14",
+   "note": "Reels 分頁 55 支，最舊 2026-10-11（16 秒、57 次觀看，上櫃融資水位）；最近的大多 60–75 秒",
+   "snapshots": [
+    {
+     "date": "2026-12-14",
+     "followers": 8227,
+     "source": "Facebook 粉專首頁（模仿檢討 2026-12-14）"
+    }
+   ]
+  },
+  {
+   "name": "Xuan",
+   "fb": "https://www.facebook.com/profile.php?id=100085179323073",
+   "peer": true,
+   "started": "2023-11-29",
+   "why": "「台股大跌」本月搜到：〈台股今天跌 2,065 點，史上第 6 大跌點〉58 秒、7.3 萬次觀看、360 讚；K 線圖卡＋大字數字，結尾「下週一看三條線」＋「你覺得站得回 37,000 嗎？留言告訴我」",
+   "added": "2026-12-14",
+   "note": "Reel 創作者（簡介：12 年外匯 trader）；Reels 分頁 54 支，最舊 2023-11-29 是外匯教學，台股收盤是最近才做；用 2023 起算估計值很低，追蹤不到 3 萬所以仍算起號不久，下週實測",
+   "snapshots": [
+    {
+     "date": "2026-12-14",
+     "followers": 2771,
+     "source": "Facebook 粉專首頁（模仿檢討 2026-12-14）"
+    }
    ]
   },
   {
@@ -102,9 +208,26 @@
    "why": "對照用，不排名",
    "added": "2026-12-05",
    "snapshots": [
-    { "date": "2026-11-30", "followers": 36, "source": "research/benchmarks/2026-12-05-豪享生活.md" },
-    { "date": "2026-12-05", "followers": 152, "source": "research/benchmarks/2026-12-05-豪享生活.md" },
-    { "date": "2026-12-07", "followers": 182, "source": "Facebook 粉專首頁（模仿檢討 2026-12-07）" }
+    {
+     "date": "2026-11-30",
+     "followers": 36,
+     "source": "research/benchmarks/2026-12-05-豪享生活.md"
+    },
+    {
+     "date": "2026-12-05",
+     "followers": 152,
+     "source": "research/benchmarks/2026-12-05-豪享生活.md"
+    },
+    {
+     "date": "2026-12-07",
+     "followers": 182,
+     "source": "Facebook 粉專首頁（模仿檢討 2026-12-07）"
+    },
+    {
+     "date": "2026-12-14",
+     "followers": 197,
+     "source": "Facebook 粉專首頁（模仿檢討 2026-12-14）"
+    }
    ]
   }
  ]
