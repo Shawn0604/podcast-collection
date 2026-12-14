@@ -104,7 +104,7 @@ const CLOSE_SERIES = '台股收盤';
 // 2026-12-14 起（使用者 2026-12-13：「影片應該要重質不重量」「1 天兩隻，時間、內容都模仿他（價值股雷達）」，選了「兩支都做 2–3 分鐘」）：
 //   一般和台股收盤都改成 7–9 場、460–640 字（每秒約 3.9 字含場間停頓，約 2–2 分 45 秒）。最多 9 場：Gemini 免費語音一場念一次、每個模型一天 10 次，
 //   早上那支和傍晚那支各用自己的模型，9 場留一次重試。上限 voice.py MAX_TOTAL 175 秒、short_video.py V6_MAX 178 秒（YouTube Shorts 180 秒內）
-const LIMITS6M = { scenes: [7, 9], chars: [460, 640] }, MID_FROM = '2026-12-14';
+const LIMITS6M = { scenes: [7, 9], chars: [460, 640] }, MID_FROM = '2026-12-14', OPEN_FROM = '2026-12-15';
 const LONG_SERIES = '深度解說', LIMITS6L = { scenes: [9, 16], chars: [650, 1200] };
 // 畫面寬度：中文一個字算 1，英數字算 0.55（「Megaspeed」約 5 個字寬）
 const wid = s => [...String(s || '').replace(/[*\s]/g, '')].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? 0.55 : 1), 0);
@@ -206,6 +206,15 @@ function hintsV6(j) {
   // 今天這支排到「第一句」實驗的 B 組（例如第一句先講事情、數字放後面）：照實驗寫，不提醒第一句要有大數字
   const expFirst = (() => { try { const db = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'research', 'experiments.json'), 'utf8')); const d = j.exp && j.exp.arm === 'B' && (db.items || []).find(e => e.id === j.exp.id); return !!(d && d.verify && d.verify.field === 'first_line'); } catch (e) { return false; } })();
   if (sc.length && !expFirst && !BIG6.test(open(sc[0]))) out.push('第 1 場的第一句沒有大數字（金額、%、萬／億、倍）：「' + open(sc[0]) + '」。滑到的人前 3 秒沒看到跟錢有關的大數字就滑走（12/2–12/3 開頭就是金額的精華 1.1–3.6 萬次，從日期、人名講起的 368–815 次），把最大的台灣數字移到第一句');
+  // 開頭先丟問題、少數字（2026-12-15 起；使用者 2026-12-14「瀏覽數低的可憐」）：12/14 油價那支第 1 場念了 6 句、5 個數字，問題放在第 6 句，
+  // FB 觀看退出最多在 0:10，只拿到 9 次。價值股雷達每支第一句就是問題。第 1 場：最多 4 句、前兩句內要有問句、數字最多 3 個（日期不算）
+  if (sc.length && String(j.date || '') >= OPEN_FROM) {
+    const L = ((sc[0] && sc[0].lines) || []).map(String);
+    const nums = new Set(L.join('　').replace(/\d+\s*月\s*\d+\s*日/g, '').match(/\d[\d,.]*/g) || []);
+    if (L.length > 4) out.push('第 1 場有 ' + L.length + ' 句：最多 4 句。前 10 秒只講「最意外的數字＋要回答的問題＋答案的線索」，其他數字移到第 2 場以後（12/14 油價那支第 1 場 6 句，0:10 大量滑走，FB 只有 9 次）');
+    if (!L.slice(0, 2).some(l => /？|\?/.test(l))) out.push('第 1 場前兩句沒有問句：把這支要回答的問題放進第一或第二句（例：「國際油價一週跌 7.5%，加油怎麼沒便宜？」），不要留到最後一句');
+    if (nums.size > 3) out.push('第 1 場有 ' + nums.size + ' 個數字（' + [...nums].join('、') + '）：最多 3 個，一次塞太多數字長輩記不住就滑走，留最意外的那個，其他放後面');
+  }
   // 台股收盤一定有漲跌數字：沒標 up／down 就是全片萊姆綠，漲的那天台灣人會看成跌
   if (j.series === '台股收盤' && !j.head_dir && !JSON.stringify(sc).match(/"(up|down)"/)) out.push('台股收盤：漲跌數字要標顏色（漲紅跌綠）：head_dir、counter／formula 的 dir、bars 列第 5 欄、split 欄第 3 欄、chips 的 tone 寫 up 或 down');
   // 台股收盤的段落順序（使用者 2026-12-07 照抄豪享生活的結構）：漲跌家數、中段猜一題＋下一場揭曉、接下來看三件事

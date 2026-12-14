@@ -144,7 +144,7 @@ const FB_VIEW_METRICS = ['post_media_view', 'post_impressions'];
 async function facebook(page, today) {
   const G = 'https://graph.facebook.com/v27.0', q = 'access_token=' + encodeURIComponent(page.token);
   const list = await getJson(G + '/' + page.id + '/published_posts?fields=id,message,created_time,permalink_url,status_type,attachments%7Btarget%7Bid%7D%7D&limit=50&since=' + sinceOf(today) + '&' + q, 'Facebook 貼文列表');
-  const rows = [], aud = audAcc();
+  const rows = [], aud = audAcc(), skipped = [];
   for (const p of list.data || []) {
     const type = isInterview(p.message) ? 'interview' : /video/.test(p.status_type || '') || isShort(p.message) || /\/reel\//.test(p.permalink_url || '') ? 'video' : 'post';
     // 先一次拿觀看＋觸及＋互動（短影音再加觀眾輪廓）；拿不到就退回原本只拿觀看數的寫法
@@ -154,7 +154,8 @@ async function facebook(page, today) {
       try { const m = metricsOf(await getJson(G + '/' + p.id + '/insights?metric=' + metric + '&' + q, 'Facebook 洞察報告')); if (m[metric] !== undefined) { views = m[metric]; used = metric; break; } }
       catch (e) { last = e.message; }
     }
-    if (views === null) throw new Error(last || 'Facebook 洞察報告沒有觀看數');
+    // 2026-12-14：一支貼文抓不到（例：被 FB 轉成一般影片）只跳過那一支，不讓整個 Facebook 一起斷掉（12/13–14 斷了一天半）
+    if (views === null) { skipped.push(p.id + '（' + (last || '沒有觀看數').slice(0, 80) + '）'); continue; }
     const extra = Object.assign({ metric: used }, st ? st.extra : {});
     if (clipOf(p.message)) extra.clip = clipOf(p.message);
     if (slotOf(p.message)) extra.slot = 'b';
@@ -163,6 +164,8 @@ async function facebook(page, today) {
     rows.push({ kind: 'post', platform: 'facebook', item: p.id, date: taipeiDate(Date.parse(p.created_time)), published: p.created_time || '', title: titleOf(p.message), url: p.permalink_url || '',
       type, value: views, extra });
   }
+  if (skipped.length) console.warn('⚠ Facebook 有 ' + skipped.length + ' 支貼文抓不到觀看數，先跳過：' + skipped.join('、'));
+  if (!rows.length && skipped.length) throw new Error('Facebook 每一支都抓不到觀看數');
   const info = await getJson(G + '/' + page.id + '?fields=followers_count,fan_count&' + q, 'Facebook 粉專資料');
   const fans = info.followers_count !== undefined ? info.followers_count : info.fan_count;
   if (fans !== undefined) rows.push({ kind: 'audience', platform: 'facebook', item: today, date: today, value: fans });
