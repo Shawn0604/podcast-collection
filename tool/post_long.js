@@ -17,6 +17,8 @@ async function api(method, url, params) {
 }
 
 async function main() {
+  // 2026-12-15 起長片不發 Facebook（使用者 2026-12-14「好，照 7 點改」：FB 影片要 60 秒以內，2–3 分鐘以上只放 YouTube；rules.js FB_LONG_STOP）
+  if (require('../site/admin/rules').fbLongStopped(new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10))) { console.log('2026-12-15 起長片不發 Facebook（只放 YouTube），不貼'); return; }
   const [dir, mp4, jpg] = process.argv.slice(2);
   if (!mp4) throw new Error('用法：node tool/post_long.js issues/日期/long 影片.mp4 [縮圖.jpg]');
   const short = JSON.parse(fs.readFileSync(path.join(dir, 'short.json'), 'utf8'));

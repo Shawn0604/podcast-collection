@@ -97,7 +97,10 @@ async function publish(dir) {
     fs.writeFileSync(CI, JSON.stringify(ci, null, 1) + '\n');
     console.log('網站影片頁：content/interviews.json 加上 ' + ep);
   }
-  const fbMode = env.FB || 'skip';
+  const tpToday = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  const { fbLongStopped } = require('../site/admin/rules');
+  // 2026-12-15 起訪談不發 Facebook（使用者 2026-12-14「好，照 7 點改」：Meta 把拼接別人的片段列為非原創，可能害整個粉專不被推薦）；YouTube 照常
+  const fbMode = fbLongStopped(tpToday) && (env.FB || 'skip') !== 'skip' ? (console.log('Facebook：2026-12-15 起訪談不發 Facebook（rules.js FB_LONG_STOP），只發 YouTube'), 'skip') : env.FB || 'skip';
   // 原本排程、改成立即發：先試著直接公開；Facebook 不收就刪掉重傳
   if (fbMode === 'now' && rec.facebook && Date.parse(rec.facebook_at || 0) > Date.now()) {
     const page = fb.loadPage(env); if (!page) throw new Error('沒有 Facebook 權杖');

@@ -28,7 +28,7 @@
 | [docs/operations.md](docs/operations.md) | **日常操作**：我想改 X 要動哪裡、帳號與金鑰、出錯時會怎樣、費用與上限、踩過的坑、**分時段寄送** |
 | [docs/api.md](docs/api.md) | **API 參考**：每個介面怎麼呼叫、參數怎麼給、會回什麼（Apps Script 40 個 API、Cloudflare 端點、後台 API、靜態 JSON），附呼叫範例與驗證方式 |
 | [docs/data.md](docs/data.md) | **資料**：試算表每個分頁與欄位、Apps Script 的暫存與屬性、repo 裡的資料檔格式、瀏覽器儲存、金鑰放在哪裡 |
-| [docs/quality.md](docs/quality.md) | **品質準則**：不退步清單（目前 51 條）與每次改動的流程。改任何東西前先讀 |
+| [docs/quality.md](docs/quality.md) | **品質準則**：不退步清單（目前 52 條）與每次改動的流程。改任何東西前先讀 |
 | [docs/admin.md](docs/admin.md) | **後台**：5 大類（今天、成長、讀者、助理、設定）每一頁的內容、寄信按鈕、值班助理、Cloudflare Access |
 | [routine/README.md](routine/README.md) | **內容產生**：Claude 雲端排程、每期產出的檔案、撰稿規則、推送前檢查 |
 | [docs/email.md](docs/email.md) | **信件**：一封信怎麼組成、外觀、寄信流程、測試信 |
@@ -712,7 +712,8 @@ podcast-collection/
 | 44 | 每日台股收盤（使用者 2026-12-07：照豪享生活）：12/8 起每個交易日傍晚那支是收盤，約 105–120 秒、刊頭有日期、第 5 場猜一題、倒數第二場三件事，影片沒有因為超過 88 秒被擋；一週後（12/15）比收盤和之前傍晚那支的 FB 觀看、追蹤 | 12/8 起每個交易日 | `issues/DATE/b/short.json`、short.yml、後台〈選題〉 |
 | 45 | FB 不再自動多一則限時動態（使用者 2026-12-12：「FB 還是會無限分享」）：短影音改用 Reels 專用上傳後，下一支 FB 短影音發出時 Business Suite〈限時動態〉同一分鐘沒有新的一則；short.yml／clips.yml 紀錄沒有「改用一般影片上傳」；還有就加發完刪限動。12/12 晚上：改了沒用，改版後 4 支每支還是多一則（使用者截圖）。12/13：API 刪不掉（限動相片是 Facebook 自己做的，`tool/fb_stories.js`）；使用者選試 `no_story`，12/13 當場實測都不行：/video_reels 帶 no_story 照樣冒出限動（精華 6）；/videos 帶 no_story 限動沒了，但影片變成一般影片、不進 Reels 也不上動態消息（精華 7），已改回原本發法。下一步看使用者 IG 連動設定 | 使用者回覆 | Business Suite〈內容〉→〈限時動態〉、short.yml／clips.yml 紀錄 |
 | 46 | FB 縮圖換成問題型封面（使用者 2026-12-12 核可，學價值股雷達）：12/13 起兩支 `short.json` 有 `thumb`、每場 beat 有 `thumb`；short.yml 做出 `日期[-b]-cover.jpg`、`-cN-cover.jpg`；short.yml／clips.yml 紀錄有「Facebook 縮圖：已換成封面」（不是「沒換成」）；粉專〈Reels〉影片牆看到新封面。一週後（12/20）比換封面前後的 FB 平均觀看 | 12/13 早上第一支；12/20 | short.yml／clips.yml 紀錄、粉專 Reels 影片牆、`https://fiveminute-shorts.pages.dev/日期-cover.jpg` |
-| 47 | 一天兩支、每支 2–3 分鐘、照價值股雷達（使用者 2026-12-13：「影片應該要重質不重量」「1 天兩隻，時間、內容都模仿他」）：12/13 21 點後 clips.yml 紀錄是「精華已停發」、FB 沒有新精華；12/14 起早上那支做好就發（約 9 點；使用者 12/14 要早一點，取消等 10 點）、傍晚那支 18 點後；兩支旁白 460–640 字、片長 2–2 分 45 秒、Gemini 沒有因為場數變多用完額度；稿子有一個問題、「我的看法」那場。兩週後（12/28）比每支 FB 觀看、每天追蹤和 12/4–12/12 | 12/14；12/28 | short.yml／clips.yml 紀錄、後台〈今天的發文〉、FB 粉專 |
+| 47 | ~~（12/15 起由 48 取代）~~ 一天兩支、每支 2–3 分鐘、照價值股雷達（使用者 2026-12-13：「影片應該要重質不重量」「1 天兩隻，時間、內容都模仿他」）：12/13 21 點後 clips.yml 紀錄是「精華已停發」、FB 沒有新精華；12/14 起早上那支做好就發（約 9 點；使用者 12/14 要早一點，取消等 10 點）、傍晚那支 18 點後；兩支旁白 460–640 字、片長 2–2 分 45 秒、Gemini 沒有因為場數變多用完額度；稿子有一個問題、「我的看法」那場。兩週後（12/28）比每支 FB 觀看、每天追蹤和 12/4–12/12 | 12/14；12/28 | short.yml／clips.yml 紀錄、後台〈今天的發文〉、FB 粉專 |
+| 48 | 60 秒以內＋一天兩支精華、台灣錢包門檻（使用者 2026-12-14「好，照 7 點改」，實驗 E9）：12/15 起兩支 `short.json` 5–6 場、170–225 字（check_short S60_FROM），影片約 45–58 秒；每支剪 2 段（clips.py N = 2、MAX_S 14），FB 只發精華 1（當天 20–22 點）、精華 5（隔天 6–8 點，Code.gs CLIP_PLAN，第一支是 12/16 6 點）；self_review 有 wallet、forward；訪談、長片不發 FB（rules.js FB_LONG_STOP）。看 12/15 short.yml 影片長度、clips.json 有 1–2 段、20 點精華 1 發出；12/21 看 FB 7 天平均（目標每天 ≥1 萬次）、看完率、破 1,000 的比例 | 待驗證 |
 
 已知但先不處理：`site/index.html`、`Code.gs` 檔案過大；區塊定義要三處同步（`site/menu.json`、`Code.gs` 的 `SECTIONS`、`routine/prompt.txt`）。增加曝光的後續項目見 [docs/growth.md](docs/growth.md)。
 

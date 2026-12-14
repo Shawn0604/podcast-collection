@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14T06:36:16.061Z",
+ "at": "2026-12-14T07:16:38.085Z",
  "date": "2026-12-14",
  "running": [
   {
@@ -497,6 +497,156 @@
  ],
  "decided": [
   {
+   "id": "E9",
+   "title": "60 秒以內＋一天兩支精華、台灣錢包門檻（照 FB 推薦訊號改）",
+   "kind": "visual",
+   "parent": null,
+   "source": "user",
+   "design": "data",
+   "verify_metric": "daily_follows",
+   "ended": null,
+   "rules": [
+    "你決定上線（沒有 A/B）",
+    "上線 14 天後驗收：每天帶來的追蹤掉超過 20% → 私訊你決定要不要改回"
+   ],
+   "decided": "2026-12-14",
+   "winner": "B",
+   "by": "user",
+   "quote": "好，照 7 點改",
+   "text": "你決定：「好，照 7 點改」",
+   "shipped": "2026-12-15",
+   "verify_on": "2026-12-31",
+   "snapshot": {
+    "at": "2026-12-14",
+    "basis": {
+     "from": "2026-12-04",
+     "to": "2026-12-14",
+     "clip": {
+      "n": 47,
+      "follows": 28,
+      "mean": 0.6,
+      "median": 0,
+      "top": 17,
+      "stable": 36
+     },
+     "main": {
+      "n": 16,
+      "follows": 10,
+      "mean": 0.6,
+      "median": 0,
+      "top": 3,
+      "stable": 11
+     },
+     "p": 44,
+     "without_top": {
+      "mean": 0.2,
+      "share": 61
+     }
+    },
+    "before": {
+     "n": 47,
+     "days": 7,
+     "follows": 36,
+     "per_day": 5.1,
+     "per_video": 0.8,
+     "from": "2026-12-04",
+     "to": "2026-12-14"
+    },
+    "after": {
+     "n": 0,
+     "days": 0,
+     "follows": 0,
+     "per_day": null,
+     "per_video": null,
+     "from": "2026-12-15",
+     "to": "2026-12-14"
+    },
+    "added": {
+     "n": 0,
+     "follows": 0,
+     "mean": null,
+     "median": null,
+     "top": null,
+     "stable": 0
+    },
+    "others": {
+     "n": 0,
+     "follows": 0,
+     "mean": null,
+     "median": null,
+     "top": null,
+     "stable": 0
+    },
+    "waiting": 0,
+    "first_stable": "2026-12-18"
+   },
+   "track": {
+    "at": "2026-12-14",
+    "basis": {
+     "from": "2026-12-04",
+     "to": "2026-12-14",
+     "clip": {
+      "n": 47,
+      "follows": 28,
+      "mean": 0.6,
+      "median": 0,
+      "top": 17,
+      "stable": 36
+     },
+     "main": {
+      "n": 16,
+      "follows": 10,
+      "mean": 0.6,
+      "median": 0,
+      "top": 3,
+      "stable": 11
+     },
+     "p": 44,
+     "without_top": {
+      "mean": 0.2,
+      "share": 61
+     }
+    },
+    "before": {
+     "n": 47,
+     "days": 7,
+     "follows": 36,
+     "per_day": 5.1,
+     "per_video": 0.8,
+     "from": "2026-12-04",
+     "to": "2026-12-14"
+    },
+    "after": {
+     "n": 0,
+     "days": 0,
+     "follows": 0,
+     "per_day": null,
+     "per_video": null,
+     "from": "2026-12-15",
+     "to": "2026-12-14"
+    },
+    "added": {
+     "n": 0,
+     "follows": 0,
+     "mean": null,
+     "median": null,
+     "top": null,
+     "stable": 0
+    },
+    "others": {
+     "n": 0,
+     "follows": 0,
+     "mean": null,
+     "median": null,
+     "top": null,
+     "stable": 0
+    },
+    "waiting": 0,
+    "first_stable": "2026-12-18"
+   },
+   "kids": []
+  },
+  {
    "id": "E7",
    "title": "一天兩支、每支 2–3 分鐘、不發精華（照價值股雷達）",
    "kind": "visual",
@@ -504,7 +654,12 @@
    "source": "user",
    "design": "data",
    "verify_metric": "daily_follows",
-   "ended": null,
+   "ended": {
+    "on": "2026-12-14",
+    "by": "user",
+    "quote": "好，照 7 點改",
+    "next": "E9"
+   },
    "rules": [
     "你決定上線（沒有 A/B）",
     "上線 14 天後驗收：每天帶來的追蹤掉超過 20% → 私訊你決定要不要改回"
@@ -833,10 +988,35 @@
    "metric": "follow_rate",
    "parent": null,
    "retest_of": null
+  },
+  {
+   "id": "E8",
+   "title": "先講結論：第一句就給答案（不是只丟數字）",
+   "arms": {
+    "A": "照〈60 秒以內〉：第一句最意外的大數字、第一或第二句丟問題，答案留到後面（第 1 場最後一句只給線索）",
+    "B": "第一句就講這支的答案（大數字＋「其實／卻／是因為」把結論說出來），後面每一場是這個答案的證據"
+   },
+   "why": "每週模仿檢討 2026-12-14：起號成長前 3 名裡 2 個這樣做。價值股雷達（4.6 萬追蹤，估計每天 +2,190）〈輝達重查台灣出貨，哪家台廠最怕？〉12/5 15 萬次觀看、1,264 讚：第 15 秒就出現「我們的看法：最怕本來就壓著很多貨的公司／成本不是違規，是錢卡在路上」，之後 4 分鐘都是證據；〈壞消息昨天就有，今天才大跌〉12/11 11 萬次觀看，第一句「今天最受關注的那則壞消息，其實昨天就出來了」。晶思（實測每天 +286）〈中國握的不是技術，是時間〉12/8 3.1 萬次觀看，結論從第 0 秒就固定在畫面最上方。Jay超人刊頭是問題「升息了 為什麼反而漲？」，答案在中段，不算。我們 12/13、12/14 早上兩支的「我的看法」都在倒數第二場（12/14 那支 2 分 15 秒，約 1 分 45 秒才出現），前面只有數字；2–3 分鐘的片子大部分人看不到那裡。先給答案，滑到的人第一句就知道這支有觀點，想看理由的人會留下來，覺得說得對就會追蹤；用每千人追蹤驗證。E6（刊頭二選一）也還在等，改的地方不同（head_hl 對 first_line），可以同時跑",
+   "source": "imitate",
+   "rule": null,
+   "topic": null,
+   "metric": "follow_rate",
+   "parent": null,
+   "retest_of": null
   }
  ],
  "refine": [],
- "proposed": [],
+ "proposed": [
+  {
+   "id": "E8",
+   "title": "先講結論：第一句就給答案（不是只丟數字）",
+   "source": "imitate",
+   "date": "2026-12-14",
+   "status": "queued",
+   "why": "每週模仿檢討 2026-12-14：起號成長前 3 名裡 2 個這樣做。價值股雷達（4.6 萬追蹤，估計每天 +2,190）〈輝達重查台灣出貨，哪家台廠最怕？〉12/5 15 萬次觀看、1,264 讚：第 15 秒就出現「我們的看法：最怕本來就壓著很多貨的公司／成本不是違規，是錢卡在路上」，之後 4 分鐘都是證據；〈壞消息昨天就有，今天才大跌〉12/11 11 萬次觀看，第一句「今天最受關注的那則壞消息，其實昨天就出來了」。晶思（實測每天 +286）〈中國握的不是技術，是時間〉12/8 3.1 萬次觀看，結論從第 0 秒就固定在畫面最上方。Jay超人刊頭是問題「升息了 為什麼反而漲？」，答案在中段，不算。我們 12/13、12/14 早上兩支的「我的看法」都在倒數第二場（12/14 那支 2 分 15 秒，約 1 分 45 秒才出現），前面只有數字；2–3 分鐘的片子大部分人看不到那裡。先給答案，滑到的人第一句就知道這支有觀點，想看理由的人會留下來，覺得說得對就會追蹤；用每千人追蹤驗證。E6（刊頭二選一）也還在等，改的地方不同（head_hl 對 first_line），可以同時跑",
+   "result": ""
+  }
+ ],
  "assign": {
   "2026-12-14": {
    "a": [
@@ -927,7 +1107,7 @@
  "idle_since": null,
  "kpi": {
   "w7": {
-   "proposed": 0,
+   "proposed": 1,
    "started": 0,
    "decided": 0,
    "shipped": 0,
@@ -937,7 +1117,7 @@
    "cycle": null
   },
   "w28": {
-   "proposed": 5,
+   "proposed": 6,
    "started": 2,
    "decided": 0,
    "shipped": 0,
@@ -970,7 +1150,7 @@
    "running": 2,
    "max": 2
   },
-  "queued": 2,
+  "queued": 3,
   "target": {
    "follow_pct": 90,
    "data_pct": 90,

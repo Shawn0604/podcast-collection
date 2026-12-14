@@ -28,8 +28,8 @@ lens = [12, 13, 9, 11, 12, 10]
 out = {'auto': clips.pick(short, lens), 'tooLong': clips.pick(short, [12, 13, 9, 11, 40, 10]),
        'given': clips.pick(dict(short, clips=[1, 5, 2]), lens), 'title': clips.title_of(short['scenes'][3])}
 print(json.dumps(out, ensure_ascii=False))`));
-assert.deepStrictEqual(picked.auto, [0, 3, 4], '電子占比（公式＋長條）、開場不相鄰先挑；第三段用相鄰但數字多的台灣出口補，不挑只有問句的第 2 場、接續詞開頭的「其中晶片」');
-assert.deepStrictEqual(picked.tooLong, [0, 3], '旁白超過 26 秒的那段不挑；剩下沒內容的段落不硬湊第三支');
+assert.deepStrictEqual(picked.auto, [0, 4], '2026-12-15 起每支剪 2 段（N = 2）：電子占比（公式＋長條）、開場不相鄰先挑；不挑只有問句的第 2 場、接續詞開頭的「其中晶片」');
+assert.deepStrictEqual(picked.tooLong, [0, 3], '旁白超過上限（MAX_S）的那段不挑');
 assert.deepStrictEqual(picked.given, [1, 2], 'short.json 指定的照用，最後一場（問題）不剪');
 assert.strictEqual(picked.title, '台灣 10 月出口，年增 58.9%');
 // 1b. 開頭就有大數字加分、最後一句沒講完扣分（2026-12-04 成長清單 G-2026-12-03-4）
@@ -135,12 +135,12 @@ assert.deepStrictEqual([R.slotOf(S.captionOf(sb, 'facebook')), R.slotOf(S.captio
 // 每支主影片幾段精華（2026-12-06 起 4 段）：clips.py N、short_post.js、Code.gs、clips.yml、wave.js 要一致
 {
   const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-  assert.ok(/^N = 4 /m.test(rd('tool/explainer/clips.py')), 'clips.py N = 4');
+  assert.ok(/^N = 2 /m.test(rd('tool/explainer/clips.py')), 'clips.py N = 2（2026-12-15 起每支剪 2 段，CLIP_PER 4 只是編號：1–4 早上、5–8 傍晚）');
   assert.ok(/const CLIP_PER = 4;/.test(rd('tool/short_post.js')) && /const CLIP_PER = 4;/.test(gs), 'CLIP_PER = 4');
   assert.ok(rd('.github/workflows/clips.yml').includes('[ "$n" -gt 4 ]') && rd('.github/workflows/clips.yml').includes("'8']"), 'clips.yml 5–8 = evening');
   assert.ok(rd('functions/mail/wave.js').includes('[1, 2, 3, 4, 5, 6, 7, 8].includes(b.n)'), 'wave.js accepts 1–8');
   const plan = (/const CLIP_PLAN = \[([\s\S]*?)\];/.exec(gs) || [])[1] || '';
-  assert.deepStrictEqual([...plan.matchAll(/n: (\d)/g)].map(m => +m[1]).sort(), [1, 2, 3, 4, 5, 6, 7, 8], 'CLIP_PLAN has clips 1–8');
+  assert.deepStrictEqual([...plan.matchAll(/n: (\d)/g)].map(m => +m[1]).sort(), [1, 5], 'CLIP_PLAN（2026-12-15 起）：早上那支的精華 1、傍晚那支的精華 5');
 }
 // check_short：b 資料夾要寫 slot b；和今天早上那支同一件事要擋
 const CS = require('./check_short');
