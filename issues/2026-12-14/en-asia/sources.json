@@ -1,0 +1,65 @@
+{
+ "date": "2026-12-14",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "FXStreet",
+   "title": "Japan's business mood beats forecasts",
+   "url": "https://www.fxstreet.com/news/japans-tankan-large-manufacturing-index-rises-to-27-in-q4-vs-26-expected-202612132352",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "Japan tankan",
+   "published": "2026-12-13",
+   "tier": "原始報導",
+   "confirm": "https://www.tmgm.com/en/analysis/market-news/article/japans-tankan-large-manufacturing-index-rises-to-27-in-q4-vs-26-expected-202612132352",
+   "why": "Last big data point before the BOJ meets; moves the yen"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "AP",
+   "title": "Oil drops to a four-month low",
+   "url": "https://www.lanacion.com.ar/usa/how-major-us-stock-indexes-fared-friday-12112026-nid11122026/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Oil slide",
+   "published": "2026-12-11",
+   "tier": "原始報導",
+   "confirm": "https://magica.com/news/wall-street-rebound-oil-ai-financing",
+   "why": "Oil drives fuel costs, inflation and rate bets"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "All-In",
+   "title": "Anthropic Captures Washington, Regulatory Panic, Open Source Targeted, Fed Hikes, Recession Risk",
+   "url": "https://allinchamathjason.libsyn.com/anthropic-captures-washington-regulatory-panic-open-source-targeted-fed-hikes-recession-risk",
+   "length": "84 min",
+   "verified": "media.json",
+   "event": "AI regulation and open models",
+   "published": "2026-12-12",
+   "tier": "",
+   "confirm": "",
+   "why": "Investors debate AI rules and open models"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Bank of Japan",
+   "title": "BOJ December meeting",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Fed",
+   "title": "Fed January meeting",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
