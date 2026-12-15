@@ -230,7 +230,7 @@ console.log('all wave tests passed');
   console.log('all English short trigger tests passed');
 }
 
-// 中文短版與傍晚那支（2026-12-02 起；12-03 起一天 2+6，分一大早（3 點起）和下午 3 點起兩段發）：CLIP_PLAN 每一支有自己的時段，
+// 中文短版與傍晚那支（2026-12-02 起；12-16 起一天 3 支：精華 5 3–8 點、精華 6 6–8 點、精華 1 20–22 點）：CLIP_PLAN 每一支有自己的時段，
 // 網址上有那一段（日期[-b]-clips.json）才觸發，一小時只發一支，過了時段放棄；3、4 點發的是昨天傍晚那支（date＝昨天）。
 // 傍晚那支 17–20 點，網站有 /v/日期/b/（稿子推上來了）才觸發，觸發過就不再觸發
 {
@@ -262,32 +262,37 @@ console.log('all wave tests passed');
     g.Utilities.formatDate = fmt; g.UrlFetchApp.fetch = fetch0;
     console.log('all clip trigger tests passed (clips off)');
   } else {
-  // 2026-12-15 起一天 2 支（使用者 2026-12-14「好，照 7 點改」）：精華 5＝昨天傍晚那支，隔天 6–8 點；精華 1＝今天早上那支，20–22 點，
-  // 傍晚那支完整版發出未滿 45 分鐘先不發（gapB）
-  tick(2); tick(5);
-  assert.deepStrictEqual(cl(), [], 'nothing before 6 AM Taipei');
-  tick(6);
+  // 2026-12-16 起一天 3 支（使用者 2026-12-16）：精華 5＝昨天傍晚那支，隔天 3–8 點（3 點沒發到一路補到 8 點）；精華 6＝傍晚那支第 2 段，6–8 點；
+  // 精華 1＝今天早上那支，20–22 點，傍晚那支完整版發出未滿 45 分鐘先不發（gapB）；一小時只發一支，照 CLIP_PLAN 順序
+  tick(2);
+  assert.deepStrictEqual(cl(), [], 'nothing before 3 AM Taipei');
+  tick(3);
   assert.deepStrictEqual(cl(), [], "yesterday evening video's list not up: wait");
-  ready['yday-b'] = true; tick(7); tick(7);
-  assert.deepStrictEqual(cl(), ['5y'], '7 AM: clip 5 of yesterday evening video (dated yesterday), once');
+  ready['yday-b'] = true; tick(4); tick(4); tick(5);
+  assert.deepStrictEqual(cl(), ['5y'], '4 AM: clip 5 of yesterday evening video (dated yesterday), once; clip 6 waits for 6 AM');
   assert.ok(calls.some(c => c[1].get && new RegExp(yd + '-b-clips\.json$').test(c[0])), 'clip 5 checks the evening video list (-b-clips.json)');
+  tick(6); tick(6); tick(7);
+  assert.deepStrictEqual(cl(), ['5y', '6y'], '6 AM: clip 6 (second segment of yesterday evening video), once');
   ready.yday = ready.today = true; tick(8); tick(10); tick(15); tick(17);
-  assert.deepStrictEqual(cl(), ['5y'], 'no clips during the day (old 1y/2/3/4 slots gone)');
+  assert.deepStrictEqual(cl(), ['5y', '6y'], 'no clips during the day');
   page = 200; ready['today-b'] = true; tick(18);
   assert.strictEqual(sb(), 1, 'evening video triggered at 6 PM once the script is up');
-  assert.deepStrictEqual(cl(), ['5y'], 'no clip in the same hour as the evening video');
+  assert.deepStrictEqual(cl(), ['5y', '6y'], 'no clip in the same hour as the evening video');
   tick(20);
-  assert.deepStrictEqual(cl(), ['5y'], 'clip 1 waits 45 minutes after the evening video');
+  assert.deepStrictEqual(cl(), ['5y', '6y'], 'clip 1 waits 45 minutes after the evening video');
   P.setProperty('wave_shortb_' + td, new Date(Date.now() - 3600e3).toISOString()); tick(20); tick(21);
   assert.strictEqual(sb(), 1, 'evening video only once');
-  assert.deepStrictEqual(cl(), ['5y', '1'], '8 PM: clip 1 of this morning video, once');
+  assert.deepStrictEqual(cl(), ['5y', '6y', '1'], '8 PM: clip 1 of this morning video, once');
   assert.ok(calls.some(c => c[1].get && new RegExp(td + '-clips\.json$').test(c[0])), 'clip 1 checks the morning video list (-clips.json)');
   tick(22); tick(23);
-  assert.deepStrictEqual(cl().length, 2, 'two clips a day');
+  assert.deepStrictEqual(cl().length, 3, 'three clips a day');
+  // 3 點起沒發到：同一小時只發一支，精華 5 先、精華 6 下一小時
+  P.deleteProperty('wave_clip5_' + td); P.deleteProperty('wave_clip6_' + td); tick(6); tick(7);
+  assert.deepStrictEqual(cl().slice(3), ['5y', '6y'], 'late list: clip 5 at 6 AM, clip 6 the next hour');
   // 過了時段還沒做好：記成 missed，不再觸發
   P.deleteProperty('wave_clip5_' + td); ready['yday-b'] = false; tick(7); ready['yday-b'] = true; tick(9);
   assert.strictEqual(P.getProperty('wave_clip5_' + td), 'missed', 'past its window → missed');
-  assert.strictEqual(cl().filter(x => x === '5y').length, 1, 'a missed clip is not posted later');
+  assert.strictEqual(cl().filter(x => x === '5y').length, 2, 'a missed clip is not posted later');
   // 觸發了但 GitHub 沒真的跑：一小時後社群紀錄沒有這支 → 補觸發一次（帶 retry）；有紀錄就不補
   const soc = named['社群紀錄'] = named['社群紀錄'] || fakeSheet([['time', 'date', 'platform', 'status', 'note', 'source']]);
   const ago = m => new Date(Date.now() - m * 60e3).toISOString(), rt = () => calls.filter(c => c[1].wave === 'clip' && c[1].retry).map(c => c[1].n + (c[1].date === yd ? 'y' : ''));
@@ -301,7 +306,7 @@ console.log('all wave tests passed');
   assert.deepStrictEqual(rt(), ['5y'], 'a failed log row still means the run started: no retry');
   assert.strictEqual(P.getProperty('wave_clipretry1_' + td), 'ok', 'a clip that wrote a log row is marked ok');
   g.Utilities.formatDate = fmt; g.UrlFetchApp.fetch = fetch0;
-  console.log('all clip trigger tests passed (two a day)');
+  console.log('all clip trigger tests passed (three a day)');
   }
 }
 
