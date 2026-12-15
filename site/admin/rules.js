@@ -38,6 +38,7 @@ const CLIPS_STOP_AT = '2026-12-13T21:00:00+08:00';
 // 2026-12-15 起恢復，一天 2 支（使用者 2026-12-14「好，照 7 點改」：主影片 60 秒以內＋兩支 10–15 秒「一個數字」短片）：
 // 精華 1＝早上那支最好的一段（當天 20–22 點）、精華 5＝傍晚那支最好的一段（隔天 6–8 點）；Apps Script CLIP_PLAN 一樣
 const CLIPS_RESUME_AT = '2026-12-15T00:00:00+08:00', CLIPS2_FROM = '2026-12-15';
+const CLIPS3_FROM = '2026-12-16';  // 一天 3 支精華：精華 5 凌晨 3 點起、精華 6 6–8 點、精華 1 20–22 點（使用者 2026-12-16；Apps Script CLIP_PLAN 一樣）
 const clipsStopped = (now) => { const t = now || Date.now(); return t >= Date.parse(CLIPS_STOP_AT) && t < Date.parse(CLIPS_RESUME_AT); };
 const CLIPS_STOP_FROM = '2026-12-14';
 // 2026-12-15 起 Facebook 不發訪談剪輯和 2–3 分鐘以上的長片（使用者 2026-12-14「好，照 7 點改」）：Meta 2026-03 起把「拼接別人的片段、念畫面上已有的內容」列為非原創，
@@ -149,8 +150,8 @@ function dayItems(date, now, c) {
       jobFail: failed(zr), run: zr, why: failed(zr) ? '影片工作失敗' : '' }
       : { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: T(11, 30), na: true, short: '今天沒有排', why: '中文短影音今天沒有排', targets: [] },
     // 中文短版：主影片一個平台都還沒發出去時先等（短版是從主影片剪的，主影片的問題在上一列報，不重複報）
-    shortDay(date) && date >= CLIPS2_FROM ? { key: 'clips', node: '中文短版', label: '中文短版（每天兩支）', group: 'social', kind: 'plat', date, start: T(6, 0), deadline: T(22, 30), since: CLIPS_FROM,
-      waiting: !shortT.some(t => t.s === 'ok'), local: '台北 6–8 點（昨天傍晚那支的精華 5）、20–22 點（早上那支的精華 1）', targets: plat(CLIPS) }
+    shortDay(date) && date >= CLIPS2_FROM ? { key: 'clips', node: '中文短版', label: date >= CLIPS3_FROM ? '中文短版（每天三支）' : '中文短版（每天兩支）', group: 'social', kind: 'plat', date, start: T(date >= CLIPS3_FROM ? 3 : 6, 0), deadline: T(22, 30), since: CLIPS_FROM,
+      waiting: !shortT.some(t => t.s === 'ok'), local: date >= CLIPS3_FROM ? '台北 3 點起（昨天傍晚那支的精華 5）、6–8 點（精華 6）、20–22 點（早上那支的精華 1）' : '台北 6–8 點（昨天傍晚那支的精華 5）、20–22 點（早上那支的精華 1）', targets: plat(CLIPS) }
     : shortDay(date) && date < CLIPS_STOP_FROM ? { key: 'clips', node: '中文短版', label: date >= CLIPS8_FROM ? '中文短版（每天八支）' : date >= SHORT_B_FROM ? '中文短版（每天六支）' : '中文短版', group: 'social', kind: 'plat', date, start: T(date >= SHORT_B_FROM ? 9 : 12, date >= SHORT_B_FROM ? 0 : 30), deadline: T(date >= SHORT_B_FROM ? 21 : 23, 30), since: CLIPS_FROM,
       waiting: !shortT.some(t => t.s === 'ok'), local: date >= SCHED7_FROM ? '台北 15、16、17 點與隔天 6 點（早上那支）、傍晚那支發出後一小時與隔天 3、4、5 點（傍晚那支）' : date >= CLIPS8_FROM ? '台北 9、15、16、17 點（早上那支）、傍晚那支發出後一小時與隔天 3、4、5 點（傍晚那支）' : date >= SHORT_B_FROM ? '台北 9、15、16 點（早上那支）、傍晚那支發出後一小時與隔天 3、4 點（傍晚那支）' : '台北 12 點多起各發一支', targets: plat(CLIPS) }
       : { key: 'clips', node: '中文短版', label: '中文短版', group: 'social', kind: 'plat', date, start: T(9, 0), deadline: T(21, 30), na: true, short: '今天沒有排', why: date >= CLIPS_STOP_FROM ? '12/14 停發精華（試一天兩支 2–3 分鐘；12/15 起一天兩支精華）' : '中文短影音今天沒有排', targets: [] },
