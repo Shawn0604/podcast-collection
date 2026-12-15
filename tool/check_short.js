@@ -548,7 +548,7 @@ function repeats(j, issues, folder, en, isB) {
 }
 
 // 爆款續集（使用者 2026-12-07：「4 做」，tool/sequel.js）：最近 2 天有一支 FB 觸及破 5,000、還沒做續集，就做它的續集。
-//   誰做（使用者 2026-12-07「放早上那支」）：週一到週五早上那支（傍晚固定是台股收盤），週六、週日傍晚那支
+//   誰做（使用者 2026-12-07「放早上那支」）：週一到週五早上那支（12/16 起傍晚不再固定收盤，早上沒做時傍晚也可以做，不提醒），週六、週日傍晚那支
 // self_review.sequel {"of":"日期|a 或 b","new":"多了什麼"} 指到真的稿子，7 天不撞題就只提醒不擋（見 topicRepeats）；做不到寫 sequel_skip
 function hintsSequel(j, folder, isB) {
   const out = [], sr = j.self_review || {}, sq = sr.sequel;
@@ -560,7 +560,7 @@ function hintsSequel(j, folder, isB) {
   }
   if (String(sr.sequel_skip || '').trim()) return out;
   const dow = new Date((j.date || '') + 'T12:00:00Z').getUTCDay(), weekday = dow >= 1 && dow <= 5;
-  if (isB === weekday) return out;  // 平日傍晚＝收盤、週末早上＝三件事：不提醒
+  if (isB === weekday) return out;  // 平日傍晚（早上優先做續集）、週末早上：不提醒
   const p = S.pending(folder)[0];
   if (p) out.push('最近有一支起來了：' + (+p.posted.slice(5, 7)) + '/' + (+p.posted.slice(8, 10)) + '「' + String(p.hit).slice(0, 24) + '」FB 觸及 ' + p.reach.toLocaleString('en-US') + '，這支要做它的續集（' + (isB ? '6.6b〈續集〉' : '6.6〈平日續集〉') + '）：self_review 加 "sequel": {"of":"' + p.key + '",…}；真的做不到在 self_review.sequel_skip 寫原因');
   return out;

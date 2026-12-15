@@ -146,6 +146,7 @@ function topics(now) {
       emotion: EMOTIONS.includes(sr.emotion) ? sr.emotion : null,  // 開頭的情緒：怕、比、錢包（2026-12-07 起每支寫）
       sequel: sr.sequel && sr.sequel.of ? { of: String(sr.sequel.of), hit: String(sr.sequel.hit || ''), reach: Number(sr.sequel.reach) || null, new: String(sr.sequel.new || '') } : null,  // 爆款續集（tool/sequel.js，2026-12-07）
       peer: sr.peer && sr.peer.topic ? { name: sr.peer.name || '', topic: sr.peer.topic } : null,
+      close_skip: String(sr.close_skip || '') || null,  // 傍晚那支沒做收盤的原因（2026-12-16 起，routine 6.6b〈收盤門檻〉）
       candidates: (Array.isArray(sr.topics) ? sr.topics : []).slice(0, 5).map(t => ({ t: String(t.t || ''), kind: t.kind || '', why: String(t.why || '') })).filter(t => t.t),
       fb: all.length ? { views: sum(r => r.views_now), follows: sum(r => r.fb && r.fb.follows), reach: sum(r => r.fb && r.fb.reach), main: main ? main.views_now : null, clips: clips.length } : null,
     });

@@ -1793,13 +1793,16 @@ async function renderTopics(useCached) {
   const day = (items.find(x => x.date <= t.today) || items[0]).date, todays = items.filter(x => x.date === day);
   const slotCard = x => '<div class="tp-slot"><div class="tp-top"><span class="tp-when">' + SLOT[x.slot] + '</span>' + kindTag(x.kind) + gates(x.gates, x.date) + '</div>'
     + '<div class="tp-head">' + esc(x.head) + (x.head_hl ? '<span>' + esc(x.head_hl) + '</span>' : '') + '</div><p class="tp-title">' + esc(x.title) + '</p><p class="tp-fb">' + fbLine(x) + '</p>'
+    // 12/7–12/15 交易日傍晚那支固定做收盤（routine 6.6b），候選題只是記下來、沒有拿來比；12/16 起照選題，收盤要過門檻（使用者 2026-12-16）
+    + (x.slot === 'b' && x.series === '台股收盤' && x.date < '2026-12-16' ? '<p class="note">這支是規則指定：12/7–12/15 交易日傍晚一律做台股收盤，下面的候選題沒有拿來比（12/16 起取消）</p>' : '')
+    + (x.close_skip ? '<p class="note">沒做收盤：' + esc(x.close_skip) + '</p>' : '')
     + (x.candidates.length ? '<h3>寫之前想過的題目</h3><ol class="tp-cands">' + x.candidates.map((c, i) => '<li' + (i === 0 ? ' class="pick"' : '') + '><span>' + (i === 0 ? '<b>選這個</b>　' : '') + esc(c.t) + ' ' + (c.kind ? kindTag(c.kind) : '') + '</span>' + (c.why ? '<small>' + esc(c.why) + '</small>' : '') + '</li>').join('') + '</ol>'
       : '<p class="note">這支寫的時候還沒有記候選題（12/6 起每支記 3–5 個，選中的和沒選的原因都會列在這裡）</p>')
     + (x.resonance || x.learn || x.from || x.emotion || x.sequel ? '<dl class="tp-why">' + (x.sequel ? '<dt>續集</dt><dd>接 ' + esc(x.sequel.of.replace('|a', ' 早上').replace('|b', ' 傍晚')) + '那支' + (x.sequel.reach ? '（FB 觸及 ' + Number(x.sequel.reach).toLocaleString('en-US') + '）' : '') + (x.sequel.new ? '：' + esc(x.sequel.new) : '') + '</dd>' : '') + (x.from ? '<dt>來源</dt><dd>' + esc(x.from) + (x.why_over ? '：' + esc(x.why_over) : '') + '</dd>' : '') + (x.emotion ? '<dt>情緒</dt><dd>' + esc(x.emotion) + '</dd>' : '') + (x.resonance ? '<dt>共鳴</dt><dd>' + esc(x.resonance) + '</dd>' : '') + (x.learn ? '<dt>新知</dt><dd>' + esc(x.learn) + '</dd>' : '') + '</dl>' : '')
     + (x.peer ? '<p class="note">寫的時候參考的同類：' + esc(x.peer.name) + '「' + esc(x.peer.topic) + '」</p>' : '') + '</div>';
   const slots = ['a', 'b'].map(s => todays.find(x => x.slot === s) || null);
   const todayCard = '<div class="card"><h2>' + (day === t.today ? '今天' : '最近一天 ' + md(day)) + '的兩支　<span class="note">寫好推上來、網站部署完就會出現</span></h2>'
-    + '<p class="it-rule">現在的規則（12/6 起）：題目是剛發生的新聞，有一個意外的大數字、接得上「台灣會怎樣？」；錢的換算放在中間當一場；每天的收盤、匯率報價、理財教學不當題目</p>'
+    + '<p class="it-rule">現在的規則（12/16 起）：兩支都從日報三件事挑最有流量的，要過台灣錢包門檻、有別人沒有的角度；台股收盤只在單日漲跌 2% 以上或一週 5% 以上、講得出原因時才做（12/7–12/15 傍晚固定做收盤，流量太低取消）</p>'
     + '<div class="grid g2">' + slots.map((x, i) => x ? slotCard(x) : '<div class="tp-slot"><div class="tp-top"><span class="tp-when">' + SLOT[i ? 'b' : 'a'] + '</span></div><p class="empty">' + (day === t.today ? '還沒寫好' : '這天沒有') + '</p></div>').join('') + '</div></div>';
   // ② 哪一類題目有流量
   const ks = (t.byKind || []).filter(k => k.n);
