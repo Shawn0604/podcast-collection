@@ -1,0 +1,88 @@
+{
+ "date": "2026-12-15",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Share Talk",
+   "title": "The pound slips to a one-year low",
+   "url": "https://www.share-talk.com/ftse-100-falls-as-mining-shares-slide-and-pound-hits-one-year-low/",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "Pound one-year low",
+   "published": "2026-12-14",
+   "tier": "原始報導",
+   "confirm": "https://www.ad-hoc-news.de/boerse/news/marktberichte/ftse-100-closes-0-31-prozent-lower-as-miners-drag-on-monday/70671975",
+   "why": "A weaker pound changes what UK readers pay for anything priced in dollars"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Piq (Reuters summary)",
+   "title": "Trump and Xi meet as truce nears end",
+   "url": "https://piqmarkets.com/story/xi-and-trump-split-on-tariffs-as-g20-summit-opens-in-miami",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Trump-Xi G20 meeting",
+   "published": "2026-12-14",
+   "tier": "轉述",
+   "confirm": "https://www.internazionale.it/ultime-notizie-reuters/2026/12/12/trump-to-host-xi-for-dinner-at-end-of-g20-summit",
+   "why": "The truce expiry shapes tariffs for European exporters"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "City AM",
+   "title": "BP leaves the North Sea after 60 years",
+   "url": "https://www.cityam.com/bp-strikes-2-8bn-deal-to-exit-north-sea-after-60-years/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "BP North Sea sale",
+   "published": "2026-12-14",
+   "tier": "原始報導",
+   "confirm": "https://www.share-talk.com/ftse-100-falls-as-mining-shares-slide-and-pound-hits-one-year-low/",
+   "why": "One of Europe's biggest companies is quitting its home basin, reshaping a widely held UK stock"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "Reuters (via Business Recorder)",
+   "title": "AI worries hit Asia's chip stocks again",
+   "url": "https://www.brecorder.com/news/40453692/asia-stocks-near-3-week-low-as-oracle-offers-little-relief-to-ai-worries",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "AI chip sell-off",
+   "published": "2026-12-15",
+   "tier": "原始報導",
+   "confirm": "https://www.wsls.com/business/2026/12/15/asian-stocks-drop-after-wall-street-ends-lower-in-a-shaky-day-of-trading/",
+   "why": "Asia's chip slide sets the mood for ASML and Europe's tech stocks at the open"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ONS",
+   "title": "UK November inflation",
+   "url": "https://www.ons.gov.uk/releases/consumerpriceinflationuknovember2026timeseries",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Bank of England",
+   "title": "BoE December decision",
+   "url": "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates",
+   "length": "",
+   "verified": "earlier edition"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "ECB December decision",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+   "length": "",
+   "verified": "earlier edition"
+  }
+ ]
+}

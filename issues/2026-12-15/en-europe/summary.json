@@ -1,0 +1,39 @@
+{
+ "date": "2026-12-15",
+ "subject": "📬 Dec 15 | The pound slips to a one-year low",
+ "headline": "The pound fell to its lowest in over a year as a big UK data and rate week begins",
+ "takeaways": [
+  "The pound hit its lowest in over a year against the dollar. US trips and dollar goods cost you more.",
+  "AI worries pushed Asia's chip stocks lower again. Europe's tech shares may feel it today.",
+  "Trump and Xi meet Tuesday night as their truce nears its Jan 10 end. An extension could calm tariff fears."
+ ],
+ "takeaway_events": [
+  "Pound one-year low",
+  "AI chip sell-off",
+  "Trump-Xi G20 meeting"
+ ],
+ "items": 4,
+ "dropped": [
+  {
+   "title": "FTSE 100 slips as miners fall",
+   "why": "Only a price move; the pound angle covers the UK market"
+  },
+  {
+   "title": "Rightmove: asking prices fall in December",
+   "why": "Could only open last year's Rightmove report, not this month's"
+  },
+  {
+   "title": "UK jobs data (7 AM today)",
+   "why": "Not out when this edition was written"
+  },
+  {
+   "title": "20VC: inside Creandum, Europe's top early-stage fund",
+   "why": "Interesting, but not tied to anything in today's news"
+  },
+  {
+   "title": "Bank of England inflation attitudes survey",
+   "why": "Only a broker summary opened; skipped for a primary source"
+  }
+ ],
+ "notes": "Yahoo markets fetch failed; used markets_table.js --en (FRED, 1-4 days behind); refresh_markets.js swaps in Yahoo on push. Trump-Xi item reused from the Asia edition (same link). media.json fetched 2026-12-14. markets_table.js --en prints 持平 for flat rows; replaced with flat."
+}
