@@ -1,0 +1,27 @@
+{
+ "date": "2026-12-15",
+ "subject": "📬 Dec 15 | Oracle's AI cloud tops $10 billion",
+ "headline": "Oracle's AI cloud sales topped $10 billion, a sign AI demand is holding up",
+ "takeaways": [
+  "Oracle's AI cloud sales topped $10 billion. AI demand looks steady for Asia's chip suppliers.",
+  "The US-China truce ends Jan 10. Trump and Xi meet Wednesday morning Taipei time, and it may be extended.",
+  "US November retail sales come Wednesday night Taipei time. Strong spending could keep US rates high."
+ ],
+ "takeaway_events": [
+  "Oracle earnings",
+  "Trump-Xi G20 meeting",
+  "US November retail sales"
+ ],
+ "items": 3,
+ "dropped": [
+  {
+   "title": "Taiwan stocks gave back most of a 997-point rally on Dec 14",
+   "why": "Only a price move, no clear cause"
+  },
+  {
+   "title": "Anthropic shares fell on lockup worries",
+   "why": "Bloomberg original could not be opened"
+  }
+ ],
+ "notes": "Yahoo markets fetch failed; used markets_table --en. media.json fetched 2026-12-14. markets_table.js --en prints \"持平\" for unchanged rows (tool bug, line 60); replaced with \"flat\" in this edition."
+}

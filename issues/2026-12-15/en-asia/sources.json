@@ -1,0 +1,65 @@
+{
+ "date": "2026-12-15",
+ "items": [
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "Benzinga",
+   "title": "Oracle's AI cloud tops $10 billion",
+   "url": "https://www.benzinga.com/markets/earnings/26/12/64145572/oracle-tops-q2-estimates-as-cloud-revenue-jumps-80",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Oracle earnings",
+   "published": "2026-12-14",
+   "tier": "原始報導",
+   "confirm": "https://investinglive.com/stocks/four-things-oracle-s-results-tell-markets-about-a-bruised-ai-trade/",
+   "why": "Oracle is a top AI data center buyer, so its results show whether AI spending is cooling"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Piq (Reuters summary)",
+   "title": "Trump and Xi meet as truce nears end",
+   "url": "https://piqmarkets.com/story/xi-and-trump-split-on-tariffs-as-g20-summit-opens-in-miami",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Trump-Xi G20 meeting",
+   "published": "2026-12-14",
+   "tier": "轉述",
+   "confirm": "https://www.internazionale.it/ultime-notizie-reuters/2026/12/12/trump-to-host-xi-for-dinner-at-end-of-g20-summit",
+   "why": "The truce expiry shapes tariffs and chip rules for Asian exporters"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "Lina Khan on the Right Way to Regulate AI",
+   "url": "https://omny.fm/shows/odd-lots/lina-khan-on-the-right-way-to-regulate-ai",
+   "length": "26 min",
+   "verified": "media.json",
+   "event": "AI regulation",
+   "published": "2026-12-14",
+   "tier": "",
+   "confirm": "",
+   "why": "A former regulator explains how AI rules could take shape"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "US Census Bureau",
+   "title": "US November retail sales",
+   "url": "https://census.gov/retail/release_schedule.html",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Bank of Japan",
+   "title": "BOJ December meeting",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
