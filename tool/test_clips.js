@@ -140,7 +140,7 @@ assert.deepStrictEqual([R.slotOf(S.captionOf(sb, 'facebook')), R.slotOf(S.captio
   assert.ok(rd('.github/workflows/clips.yml').includes('[ "$n" -gt 4 ]') && rd('.github/workflows/clips.yml').includes("'8']"), 'clips.yml 5–8 = evening');
   assert.ok(rd('functions/mail/wave.js').includes('[1, 2, 3, 4, 5, 6, 7, 8].includes(b.n)'), 'wave.js accepts 1–8');
   const plan = (/const CLIP_PLAN = \[([\s\S]*?)\];/.exec(gs) || [])[1] || '';
-  assert.deepStrictEqual([...plan.matchAll(/n: (\d)/g)].map(m => +m[1]).sort(), [1, 5], 'CLIP_PLAN（2026-12-15 起）：早上那支的精華 1、傍晚那支的精華 5');
+  assert.deepStrictEqual([...plan.matchAll(/n: (\d)/g)].map(m => +m[1]).sort(), [1, 5, 6], 'CLIP_PLAN（2026-12-16 起）：早上那支的精華 1、傍晚那支的精華 5、6（clips.py N=2 的第 2 段）');
 }
 // check_short：b 資料夾要寫 slot b；和今天早上那支同一件事要擋
 const CS = require('./check_short');
