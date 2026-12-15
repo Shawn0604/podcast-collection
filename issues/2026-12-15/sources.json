@@ -1,0 +1,65 @@
+{
+ "date": "2026-12-15",
+ "items": [
+  {
+   "section": "ai",
+   "type": "新聞",
+   "source": "Benzinga",
+   "title": "甲骨文雲端租機器營收破百億美元，多了 1.5 倍",
+   "url": "https://www.benzinga.com/markets/earnings/26/12/64145572/oracle-tops-q2-estimates-as-cloud-revenue-jumps-80",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "甲骨文財報",
+   "published": "2026-12-14",
+   "tier": "原始報導",
+   "confirm": "https://investinglive.com/stocks/four-things-oracle-s-results-tell-markets-about-a-bruised-ai-trade/",
+   "why": "甲骨文是 AI 資料中心最大的買家之一，財報直接反映 AI 投資有沒有降溫"
+  },
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "Piq（整理路透報導）",
+   "title": "G20 開幕，川習將談延長美中貿易休戰",
+   "url": "https://piqmarkets.com/story/xi-and-trump-split-on-tariffs-as-g20-summit-opens-in-miami",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "川習 G20 會面",
+   "published": "2026-12-14",
+   "tier": "轉述",
+   "confirm": "https://www.internazionale.it/ultime-notizie-reuters/2026/12/12/trump-to-host-xi-for-dinner-at-end-of-g20-summit",
+   "why": "美中休戰 1/10 到期，延不延長影響關稅、晶片管制和台灣出口"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "Lina Khan on the Right Way to Regulate AI",
+   "url": "https://omny.fm/shows/odd-lots/lina-khan-on-the-right-way-to-regulate-ai",
+   "length": "26 分鐘",
+   "verified": "media.json",
+   "event": "AI 管制",
+   "published": "2026-12-14",
+   "tier": "",
+   "confirm": "",
+   "why": "當事的前監管首長親自講 AI 該怎麼管，新聞很少講得這麼完整"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "美國普查局",
+   "title": "美國 11 月零售銷售",
+   "url": "https://census.gov/retail/release_schedule.html",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "日本央行",
+   "title": "日本央行 12 月會議",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
