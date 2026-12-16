@@ -1,7 +1,7 @@
 // Telegram 頻道：每天一則貼文（今日重點，週日是本週重點＋「看全文」「下載 PDF」按鈕），由 tool/send_mail.js 呼叫。
 // - 兩個公開頻道：英文頻道（TELEGRAM_CHANNEL）貼英文版、中文頻道（TELEGRAM_CHANNEL_ZH）貼中文版。大家看到同一則，所以連到共用的網頁版（不是個人版）。
 // - 讀者自己加入、退出頻道，不用管理名單，也不經過 Apps Script。
-// - 不會重複貼：貼完把那則置頂；下次執行（09:30 備援、重跑）先看置頂的是不是今天這期，是就跳過。
+// - 不會重複貼：貼完把那則置頂；下次執行（補寄、重跑）先看置頂的是不是今天這期，是就跳過。
 //   所以 bot 在頻道裡要有「發佈訊息」和「編輯訊息」（置頂需要）兩個管理員權限。
 // 需要 GitHub secrets：TELEGRAM_BOT_TOKEN（@BotFather 給的）、TELEGRAM_CHANNEL（例如 @fiveminute_daily）。
 // 選用：TELEGRAM_TEST_CHAT（測試模式貼到這裡，不置頂；沒設就不貼）。

@@ -1,0 +1,4 @@
+#!/bin/sh
+# 推上去之前先跑 docs.yml 的檢查，沒過就不推。說明在 tool/pre_push.js。
+# 啟用（每個 clone 做一次）：git config core.hooksPath .githooks
+exec node "$(git rev-parse --show-toplevel)/tool/pre_push.js" "$@"

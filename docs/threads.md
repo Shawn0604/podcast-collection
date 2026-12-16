@@ -13,7 +13,7 @@
 [tool/send_mail.js](../tool/send_mail.js)（mail Action）在正式寄送、亞洲時段那一次，**寄完信之後**呼叫 [tool/threads.js](../tool/threads.js)。先等圖卡：每 15 秒看一次 `https://fiveminute.today/issues/<日期>/social.png`，最多 6 分鐘（網站部署通常 2 分鐘內完成）。然後：
 
 1. `GET /v1.0/me` 取得帳號編號。
-2. `GET /v1.0/<編號>/threads` 讀最近 10 則：有一則的開頭是今天這期的刊頭（例如「早上五分鐘｜11/15（日）」）就跳過，**不會重複貼**（09:30 備援、手動重跑都安全）。
+2. `GET /v1.0/<編號>/threads` 讀最近 10 則：有一則的開頭是今天這期的刊頭（例如「早上五分鐘｜11/15（日）」）就跳過，**不會重複貼**（補寄、手動重跑都安全）。
 3. `POST /v1.0/<編號>/threads` 建立貼文：有圖卡是 `media_type=IMAGE`、`image_url`、`text`；沒有是 `media_type=TEXT`、`text`、`link_attachment`＝當期網址。兩種都帶 `is_made_with_ai=true`。
 4. 等一下（圖片 20 秒、文字 5 秒）後 `POST /v1.0/<編號>/threads_publish` 發佈；還沒處理好就再等，最多試 4 次。
 
