@@ -1,0 +1,89 @@
+{
+ "date": "2026-12-16",
+ "items": [
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "Yahoo Finance",
+   "title": "美國批發物價核心漲 0.4%，是預期的兩倍",
+   "url": "https://finance.yahoo.com/economy/policy/article/ppi-hotter-than-expected-wholesale-inflation-keeps-fed-rate-hike-in-play-for-january-152942880.html",
+   "length": "約 4 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美國 11 月批發物價",
+   "published": "2026-12-15",
+   "tier": "原始報導",
+   "confirm": "https://qz.com/wholesale-prices-november-core-inflation-ppi-121526",
+   "why": "物價偏熱直接影響 Fed 1 月會不會再升息，也就是美元和房貸利率"
+  },
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "中央社",
+   "title": "台股昨天跌 926 點，台積電一股少 50 元",
+   "url": "https://www.cna.com.tw/news/afe/202612150145.aspx",
+   "length": "約 2 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "台股 12/15 重挫",
+   "published": "2026-12-15",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "台股一天跌 2.5%，大部分讀者的存股和 ETF 都受影響"
+  },
+  {
+   "section": "ai",
+   "type": "新聞",
+   "source": "Yahoo Finance",
+   "title": "輝達股價跌到 2025 年 5 月以來最低",
+   "url": "https://finance.yahoo.com/markets/article/nvidia-stock-falls-2-stock-hits-new-2026-low-as-headwinds-mount-162034358.html",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "輝達股價新低",
+   "published": "2026-12-15",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/markets/live/stock-market-today-tuesday-december-15-dow-sp-500-nasdaq-093033322.html",
+   "why": "AI 晶片龍頭市值少一半，牽動美股科技 ETF 與台灣供應鏈"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "a16z",
+   "title": "AI Needs a New Capital Playbook | Alan Waxman",
+   "url": "https://a16z.simplecast.com/episodes/ai-needs-a-new-capital-playbook-alan-waxman-XeHhP76J",
+   "length": "53 分鐘",
+   "verified": "media.json",
+   "event": "AI 資本需求",
+   "published": "2026-12-15",
+   "tier": "",
+   "confirm": "",
+   "why": "把台股這兩天怕的「AI 借錢卡關」從資金面講清楚"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "美國普查局",
+   "title": "美國 11 月零售銷售",
+   "url": "https://census.gov/retail/release_schedule.html",
+   "length": "",
+   "verified": "webfetch",
+   "event": "美國 11 月零售銷售",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": ""
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "日本央行",
+   "title": "日本央行 12 月會議",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "日本央行 12 月會議",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": ""
+  }
+ ]
+}
