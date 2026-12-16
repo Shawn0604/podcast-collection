@@ -88,6 +88,7 @@ const L = {
     share: (a) => '覺得實用？分享給朋友：' + a, refLink: '你的推薦連結',
     fwd: a => '朋友轉寄給你的？' + a + '，每天早上送達', fwdLink: '免費訂閱', textFwd: '朋友轉寄給你的？免費訂閱：',
     nets: ['line', 'whatsapp', 'facebook'],
+    fbFollow: a => '每天的 1 分鐘影片：' + a, fbFollowLink: '到 FB 追蹤',
     disclaimer: '本內容僅為資訊整理，不構成投資建議；摘要依各來源撰寫，細節請以原文為準',
     why: '你收到此信是因為訂閱了早上五分鐘　', manage: '修改訂閱設定或取消訂閱', archive: '往期內容',
     textHead: (d, n, m) => '早上五分鐘 ' + d + '（' + n + ' 則・約 ' + m + ' 分鐘）', textWeb: '網頁版：', textSec: t => '\n【' + t + '】\n', textManage: '修改訂閱設定或取消訂閱：',
@@ -114,6 +115,8 @@ const SHARE_NETS = {
   facebook: { name: 'Facebook', url: (u, t) => 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(u) },
   linkedin: { name: 'LinkedIn', url: (u, t) => 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(u) },
 };
+// FB 粉專（2026-12-16 使用者「都做」，FB 追蹤成長清單 7）：中文信尾放「到 FB 追蹤」；網址同 tool/video_pages.js FB
+const FB_PAGE = 'https://www.facebook.com/profile.php?id=61596278114949';
 const withParams = (u, ref, src) => u + '?' + (ref ? 'ref=' + ref + '&' : '') + 'src=' + src;
 // 一則＝一個 16px 粗體標題連結（舊期數的「值得點嗎」、新期數的「對你的影響」都一樣有標題）
 const ITEM_RE = /<a\s[^>]*font-size:16px[^>]*>/g;
@@ -190,7 +193,8 @@ function assemble(j, keys, token, opts) {
     + (F ? F.html : '')
     + picked.map(s => title(s) + S[s.key].html).join('')
     + (token ? '<div style="margin-top:28px;padding:12px 0;border-top:1px solid #E6D9CE"><div style="font-size:14px;font-weight:700;margin-bottom:8px">' + T_.rateQ + '</div>' + rateBtn('up', T_.up) + rateBtn('down', T_.down) + '</div>' : '')
-    + '<div style="font-size:13px;color:#66605C;margin-top:12px;line-height:1.9">' + T_.share(shareHtml) + '</div>'
+    + '<div style="font-size:13px;color:#66605C;margin-top:12px;line-height:1.9">' + T_.share(shareHtml)
+    + (T_.fbFollow ? '<br>' + T_.fbFollow('<a href="' + esc(FB_PAGE) + '" style="' + blue + ';white-space:nowrap">' + T_.fbFollowLink + '</a>') : '') + '</div>'
     + '<div style="font-size:11px;color:#66605C;margin-top:12px;border-top:1px solid #E6D9CE;padding-top:8px">' + T_.disclaimer
     + (url ? '<br>' + T_.why + '<a href="' + esc(url) + '" style="color:#66605C;text-decoration:underline">' + T_.manage + '</a>' : '')
     + '　<a href="' + esc(PUBLIC_URL + (lang === 'en' ? '/en/issues/' : '/?archive')) + '" style="color:#66605C;text-decoration:underline">' + T_.archive + '</a></div>'

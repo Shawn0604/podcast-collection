@@ -77,7 +77,7 @@ const head = S.clipHead(short, 2);
 assert.strictEqual(head, '早上五分鐘・精華 2｜12/2（三）');
 assert.ok(!head.includes(S.headOf(short)) && !S.headOf(short).includes(head), '短版和主影片的刊頭互不包含，判斷貼過沒才不會混');
 const cap = S.clipCaption(short, { n: 2, title: '台灣 10 月出口，年增 58.9%' }, 'facebook');
-assert.ok(cap.startsWith('台灣 10 月出口，年增 58.9%') && cap.endsWith(head) && !/https?:/.test(cap), 'Facebook 說明不放連結，最後一行是刊頭');
+assert.ok(cap.startsWith(S.FOLLOW + '\n\n台灣 10 月出口，年增 58.9%') && cap.endsWith(head) && !/https?:/.test(cap), 'Facebook 說明不放連結，最後一行是刊頭');
 assert.ok(/fiveminute\.today/.test(S.clipCaption(short, { n: 1, title: 'x' }, 'youtube')));
 assert.deepStrictEqual(S.PLATFORMS.clip, { facebook: 'facebook-clip', instagram: 'instagram-clip', youtube: 'youtube-clip' });
 const R = require('./reach');
@@ -108,9 +108,12 @@ assert.ok(cm.includes('https://fiveminute.today/go/line?src=facebook_comment&v=2
 assert.ok(/不報明牌.*不收費.*不拉群組/.test(cm) && !/v\/2026/.test(cm), '中文留言有信任說明、不再連落地頁');
 // 留言「訂閱」就私訊連結（2026-12-03）：中文 FB 留言、主影片與精華的 FB 說明文字都寫；說明文字仍然沒有網址；其他平台與英文不寫
 assert.ok(cm.includes('留言「訂閱」'), cm);
-for (const fbCap of [S.captionOf(Object.assign({ landing: true, caption: '短文\n\n你怎麼看？' }, short), 'facebook'), S.clipCaption(short, { n: 1, title: 'x' }, 'facebook')]) {
-  assert.ok(fbCap.includes('留言「訂閱」') && !/https?:\/\//.test(fbCap), fbCap);
-}
+const fbMain = S.captionOf(Object.assign({ landing: true, caption: '短文\n\n你怎麼看？' }, short), 'facebook'), fbClip = S.clipCaption(short, { n: 1, title: 'x' }, 'facebook');
+assert.ok(fbMain.includes('留言「訂閱」') && !/https?:\/\//.test(fbMain), fbMain);
+// 2026-12-16（FB 追蹤成長清單 1、3）：FB 說明文字第一行是追蹤；精華只留追蹤一個行動、不寫留言訂閱，留言連到主影片
+for (const c of [fbMain, fbClip]) assert.ok(c.startsWith(S.FOLLOW), c);
+assert.ok(!fbClip.includes('留言「訂閱」') && !/https?:\/\//.test(fbClip) && fbClip.includes('連結在留言'), fbClip);
+assert.ok(S.clipCommentOf('123').includes('https://www.facebook.com/reel/123') && S.clipCommentOf('123').includes(S.FOLLOW));
 for (const p of ['instagram', 'youtube', 'threads']) assert.ok(!S.clipCaption(short, { n: 1, title: 'x' }, p).includes('留言「訂閱」'), p);
 assert.ok(!S.captionOf(Object.assign({ landing: true, caption: 'Short.' }, short, { lang: 'en' }), 'facebook').includes('訂閱'), '英文說明文字不寫');
 // 追蹤提示（2026-12-03 成長清單 G-2026-12-03-1）：中文 Facebook、Instagram 的主影片與精華說明文字都有「按「追蹤」」；YouTube、Threads、英文沒有
@@ -202,3 +205,6 @@ assert.ok(hint([base[0], ...base.slice(1, -1), Object.assign({}, base[base.lengt
   assert.ok(!CS.check(path.join(tmpI, '2026-12-02'), { noRepeat: true }).warns.some(w => /why_over_three|self_review\.from/.test(w)), '寫了原因就不提醒');
 }
 console.log('test_clips：全部通過');
+// 2026-12-16：FB 說明文字第一行是追蹤句，後台標題（reach.js titleOf）要跳過它、拿到真正的標題
+assert.strictEqual(require('./reach').titleOf(S.clipCaption(short, { n: 2, title: '台灣 10 月出口，年增 58.9%' }, 'facebook')), '台灣 10 月出口，年增 58.9%');
+console.log('test_clips：追蹤句第一行也通過');

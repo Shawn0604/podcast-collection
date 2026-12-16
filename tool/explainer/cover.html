@@ -25,6 +25,9 @@ svg{position:absolute;left:0;top:820px}
 #t .sub:empty{display:none}
 .up{color:var(--red)!important}.down{color:var(--fall)!important}
 #foot{position:absolute;left:70px;right:70px;top:1500px;font:600 34px var(--f);color:var(--sub)}
+/* 固定節目標記（2026-12-16 使用者「都做」，FB 追蹤成長清單 5）：每張封面同一句，粉專影片牆看起來像同一個節目，點進來的人知道追蹤後每天會看到什麼 */
+#badge{position:absolute;left:70px;top:1620px;display:inline-flex;align-items:center;gap:18px;font:800 46px var(--f);color:var(--navy);background:var(--yel);border-radius:44px;padding:16px 38px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+#badge:empty{display:none}
 </style></head><body>
 <div id="bg"></div><div id="floor"></div>
 <svg width="1080" height="520" viewBox="0 0 1080 520"><defs>
@@ -36,6 +39,7 @@ svg{position:absolute;left:0;top:820px}
 <div id="tag"><span class="dot"></span><span><b>早上五分鐘</b>　<span id="tg"></span></span></div>
 <div id="t"><div class="l1"></div><div class="l2"></div><div class="sub"></div></div>
 <div id="foot"></div>
+<div id="badge">每天看懂一件跟錢有關的事</div>
 <script>
 // S = {l1, l2, sub, dir: 'up'|'down'|'', subdir, tag, foot, seed}
 window.init = function (S) {

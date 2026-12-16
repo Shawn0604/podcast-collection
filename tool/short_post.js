@@ -69,8 +69,10 @@ function clipCaption(short, clip, platform, n) {
   const tags = ['早上五分鐘'].concat(short.tags || []).map(t => '#' + String(t).replace(/^#/, '')).join(' ');
   // 傍晚那支的精華 6、7、8 隔天一大早（3、4、5 點）才發（2026-12-03）：那時要說「昨天傍晚」
   const day = short.date < new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) ? '昨天' : '今天';
-  const where = platform === 'facebook' ? '完整解說在粉專' + day + (isB(short) ? '傍晚' : '早上') + '的影片' : '完整解說與免費訂閱：' + SITE;
-  return [clip.title, day + '的主題：' + short.title, where, followOf(platform, false), platform === 'facebook' ? ASK_DM : '', tags, DISCLAIMER.zh + '\n' + clipHead(short, n || clip.n)].filter(Boolean).join('\n\n');
+  const where = platform === 'facebook' ? '完整解說在粉專' + day + (isB(short) ? '傍晚' : '早上') + '的影片，連結在留言' : '完整解說與免費訂閱：' + SITE;
+  // 2026-12-16 使用者「都做」（FB 追蹤成長清單 1）：追蹤放第一行（Reels 全螢幕只露出前一兩行）；精華的觀眾幾乎都是陌生人，
+  // 只給「追蹤」一個行動，不再寫「留言訂閱」（主影片照舊寫）
+  return [followOf(platform, false), clip.title, day + '的主題：' + short.title, where, tags, DISCLAIMER.zh + '\n' + clipHead(short, n || clip.n)].filter(Boolean).join('\n\n');
 }
 const linkOf = (short, src) => SITE + (isEn(short) ? '/en' : '') + '/issues/' + short.date + '/?src=' + src + (isEn(short) ? '_en' : '');
 // 短影音落地頁 /v/日期/（英文 /en/v/日期/，tool/short_pages.js 在部署網站時做）：影片的重點＋訂閱框，看完影片的人一點就能訂閱。
@@ -89,7 +91,8 @@ const DISCLAIMER = { zh: '資訊整理，不構成投資建議', en: 'For inform
 const ASK_DM = '想每天早上免費收到這樣的整理，在下面留言「訂閱」，Messenger 會收到訂閱連結';
 // 追蹤提示（2026-12-03 成長清單 G-2026-12-03-1，使用者：要自己列清單、不斷增加追蹤）：FB 的追蹤幾乎都來自短影音，
 // 陌生人看完不會自己按追蹤，要明確說一句「按追蹤會得到什麼」。只放中文 Facebook、Instagram（兩邊都叫「追蹤」）；不要求按讚、分享、留言（Meta 的互動誘餌規則）
-const FOLLOW = '按「追蹤」，每天陪你看懂一件事';
+// 2026-12-16 起放在 FB／IG 說明文字的第一行（Reels 全螢幕時說明文字收起來，只看得到第一行），並寫明是「跟錢有關」的事
+const FOLLOW = fb.FOLLOW;  // '按「追蹤」，每天陪你看懂一件跟錢有關的事'
 const followOf = (platform, en) => !en && (platform === 'facebook' || platform === 'instagram') ? FOLLOW : '';
 const THREADS_MAX = 500;
 function captionOf(short, platform) {
@@ -102,7 +105,7 @@ function captionOf(short, platform) {
   const extra = platform === 'threads' ? (en ? 'Get one story like this free every morning: ' : '免費訂閱，每天早上陪你看懂一件事：') + go
     : platform === 'instagram' || platform === 'youtube' ? (en ? 'Free daily brief: ' + SITE + '/en' : '完整內容與免費訂閱：' + SITE)
     : platform === 'facebook' && !en ? ASK_DM : '';
-  const build = withTags => [short.title, body, followOf(platform, en), extra, withTags ? tags : '', tail].filter(Boolean).join('\n\n');
+  const build = withTags => [followOf(platform, en), short.title, body, extra, withTags ? tags : '', tail].filter(Boolean).join('\n\n');
   if (platform !== 'threads' || build(true).length <= THREADS_MAX) return build(true);
   if (build(false).length <= THREADS_MAX) return build(false);
   // 還是太長：只留最後一段（問觀眾的那句），影片本身就是前面的內容
@@ -278,6 +281,31 @@ async function facebookVideo(short, url, page, c) {
 
 // 影片下面的訂閱留言：已經留過（留言裡有 /v/日期/ 或當期網址）就不再留。影片剛上傳可能還在處理，留不上去就隔 20 秒再試，最多 3 次。
 // 留言失敗不算發文失敗（影片已經貼出、說明文字也有連結），原因寫進後台社群紀錄的備註。需要權杖有 pages_manage_engagement（docs/facebook.md）
+// 精華下面的留言（2026-12-16 使用者「都做」，FB 追蹤成長清單 3）：連到同一天的主影片，讓陌生人多看一支我們的片（看兩支的人比較會按追蹤）。
+// 連到自己粉專的 Reel 不是外部連結。找不到主影片（還沒發、被刪）就退回原本的訂閱留言
+const reelOf = id => 'https://www.facebook.com/reel/' + id;
+const clipCommentOf = mainId => '完整解說在這支 👉 ' + reelOf(mainId) + '\n\n' + FOLLOW;
+async function mainReelId(short, page) {
+  const get = edge => call('GET', GRAPH + '/' + page.id + '/' + edge, { fields: 'id,description', limit: '25', access_token: page.token }, 'Facebook').catch(() => ({}));
+  const all = [...((await get('video_reels')).data || []), ...((await get('videos')).data || [])];
+  const v = all.find(x => posted(x.description, short));
+  return v ? v.id : null;
+}
+async function facebookClipComment(short, page) {
+  if (!short.fbVideo) return 'no video';
+  const mainId = await mainReelId(short, page);
+  if (!mainId) { console.log('精華留言：找不到主影片，改留訂閱留言'); return facebookComment(short, page, 'facebook_clip'); }
+  let got = null;
+  try { got = await call('GET', GRAPH + '/' + short.fbVideo + '/comments', { fields: 'message', filter: 'stream', limit: '50', access_token: page.token }, 'Facebook'); }
+  catch (e) { console.warn('讀不到影片留言（當作還沒留過）：' + e.message.slice(0, 160)); }
+  if (got && (got.data || []).some(c => String(c.message || '').includes(reelOf(mainId)))) return 'skipped';
+  let last = null;
+  for (let i = 0; i < 3; i++) {
+    try { await call('POST', GRAPH + '/' + short.fbVideo + '/comments', { message: clipCommentOf(mainId), access_token: page.token }, 'Facebook'); return 'posted'; }
+    catch (e) { last = e; if (i < 2) await sleep(20000); }
+  }
+  throw last;
+}
 async function facebookComment(short, page, src) {
   if (!short.fbVideo) return 'no video';
   src = src || 'facebook_comment';
@@ -498,7 +526,7 @@ async function postClip(short, n, env) {
       console.log(name + '：' + (r === 'skipped' ? '已貼過，跳過' : '已貼出'));
       let note = '精華 ' + n;
       if (name === P.facebook) {
-        try { await facebookComment(short, page, 'facebook_clip'); } catch (e) { note += '；訂閱留言沒放上：' + e.message; }
+        try { const r2 = await facebookClipComment(short, page); console.log('Facebook 精華留言：' + r2); } catch (e) { note += '；精華留言沒放上：' + e.message; }
       }
       await logSocial(short.date, name, r, note, 'short');
     } catch (e) {
@@ -510,6 +538,6 @@ async function postClip(short, n, env) {
   if (failed.length) throw new Error('短版 ' + n + ' 有 ' + failed.length + ' 個平台沒發出去：\n' + failed.join('\n'));
 }
 
-module.exports = { facebookThumb, uploadThumb, facebookComment, FOLLOW, headOf, isB, sufOf, vPath, captionOf, commentOf, videoOf, clipHead, clipCaption, PLATFORMS };
+module.exports = { facebookThumb, uploadThumb, facebookComment, facebookClipComment, clipCommentOf, FOLLOW, headOf, isB, sufOf, vPath, captionOf, commentOf, videoOf, clipHead, clipCaption, PLATFORMS };
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });

@@ -98,7 +98,8 @@ async function line(token, today) {
 // 權杖沿用發文的：Threads＝threads.js loadToken（state/threads_token.enc 或 secret THREADS_TOKEN，要有 threads_manage_insights）；
 // Facebook、Instagram＝facebook.js loadPage（state/facebook_token.enc 的粉專權杖，要有 read_insights、instagram_manage_insights）
 // 標題：第一行是刊頭（日期、類型另外有欄位）就用第二行，和 Telegram 一樣
-const titleOf = text => { const lines = String(text || '').split('\n').map(s => s.trim()).filter(Boolean);
+// 2026-12-16 起 FB 說明文字第一行是追蹤句（short_post.js FOLLOW），標題要跳過它
+const titleOf = text => { const lines = String(text || '').split('\n').map(s => s.trim()).filter(s => s && !/^按「追蹤」/.test(s));
   const t = (/[｜|]/.test(lines[0] || '') && lines[1]) || lines[0] || ''; return t.length > 120 ? t.slice(0, 119) + '…' : t; };
 // 深度訪談（2026-12-12）：長片，說明／貼文帶這個標記，另外歸成 type interview，不算進短影音的成績、警報和學習
 const isInterview = text => /早上五分鐘｜深度訪談/.test(String(text || ''));

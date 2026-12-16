@@ -13,6 +13,8 @@ const path = require('path');
 const th = require('./threads');
 
 const GRAPH = 'https://graph.facebook.com/v27.0';
+// 追蹤句（2026-12-16 使用者「都做」，FB 追蹤成長清單）：短影音說明文字第一行、每天圖文貼文最後一行共用（tool/short_post.js FOLLOW 讀這裡）
+const FOLLOW = '按「追蹤」，每天陪你看懂一件跟錢有關的事';
 const STORE = path.join(__dirname, '..', 'state', 'facebook_token.enc');
 
 // 回傳 { token, id }（id 是粉專編號；只有 secret 時用 me）。沒有就回傳 null
@@ -91,6 +93,7 @@ async function postIssue(issue, page, image) {
   const head = th.headOf(issue.date);
   if ((recent.data || []).some(p => String(p.message || '').indexOf(head) === 0)) return 'skipped';
   const p = th.threadsPost(issue, 'facebook');
+  p.text += '\n\n' + FOLLOW;  // 刊頭要留在第一行（上面判斷貼過沒用 indexOf === 0），追蹤句放最後
   if (image) {
     try { await call('POST', GRAPH + '/' + page.id + '/photos', { url: image, caption: p.text, access_token: page.token }); return 'posted'; }
     catch (e) { console.warn('Facebook 相片貼文發不出去，改發純文字：' + e.message); }
@@ -99,7 +102,7 @@ async function postIssue(issue, page, image) {
   return image ? 'posted-text' : 'posted';
 }
 
-module.exports = { loadPage, setup, postIssue };
+module.exports = { loadPage, setup, postIssue, FOLLOW };
 
 if (require.main === module) {
   (async () => {
@@ -130,7 +133,7 @@ if (require.main === module) {
     const all = fs.readdirSync(path.join(root, 'issues')).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(path.join(root, 'issues', d, 'sections.json'))).sort();
     const dir = dirArg || 'issues/' + all[all.length - 1];
     const issue = th.issueOf(require('./takeaways').withSummary(JSON.parse(fs.readFileSync(path.join(root, dir, 'sections.json'), 'utf8')), path.join(root, dir)));
-    if (cmd === 'preview') { const p = th.threadsPost(issue, 'facebook'); console.log(p.text + '\n\n（連結預覽：' + p.link + '）'); return; }
+    if (cmd === 'preview') { const p = th.threadsPost(issue, 'facebook'); console.log(p.text + '\n\n' + FOLLOW + '\n\n（連結預覽：' + p.link + '）'); return; }
     if (cmd === 'post') {
       const page = loadPage(process.env);
       if (!page) throw new Error('還沒有粉專權杖：先跑 setup，或設定 FB_PAGE_TOKEN');

@@ -29,7 +29,7 @@ module.exports = function buildVideoPages(o) {
     const en = lang === 'en', base = en ? '/en' : '';
     const T = en ? {
       h1: 'Videos', lead: 'A weekly long-form interview with full bilingual subtitles, plus a one-minute short on one story every day. All on YouTube.',
-      sub: 'Subscribe on YouTube', fb: 'Facebook page', iv: 'Deep-dive interviews', ivNote: 'One episode every weekend: the best parts of a landmark interview, translated line by line',
+      sub: 'Subscribe on YouTube', fb: 'Follow on Facebook', iv: 'Deep-dive interviews', ivNote: 'One episode every weekend: the best parts of a landmark interview, translated line by line',
       ep: n => 'Episode ' + n, meta: e => e.chapters + ' parts · ' + e.words + ' words explained · English audio, Chinese and English subtitles', watch: 'Watch on YouTube',
       sh: 'Daily shorts', shNote: 'One story from the morning brief in about a minute', shAll: 'See all shorts on YouTube', ivAll: 'See all on YouTube',
       none: 'The first episode is on its way.', endH: 'Never miss a video', endP: 'New interview every weekend, new shorts every day.',
@@ -38,7 +38,7 @@ module.exports = function buildVideoPages(o) {
       home: 'FiveMinute Daily', cta: ['Get the morning brief too', 'The written version arrives in your inbox every morning, free.'],
       lang: 'Chinese' } : {
       h1: '影片', lead: '每週一集深度訪談，逐句中英對照；每天 1 分鐘，看懂一則新聞。都在 YouTube 上',
-      sub: '在 YouTube 訂閱', fb: 'Facebook 粉專', iv: '深度訪談', ivNote: '每週末一集，精選經典訪談的關鍵段落，逐句翻譯、單字解說',
+      sub: '在 YouTube 訂閱', fb: '到 FB 追蹤每天的影片', iv: '深度訪談', ivNote: '每週末一集，精選經典訪談的關鍵段落，逐句翻譯、單字解說',
       ep: n => '第 ' + n + ' 集', meta: e => e.chapters + ' 段精選・' + e.words + ' 個單字・英文原音，中英字幕', watch: '到 YouTube 觀看',
       sh: '每日短影音', shNote: '從當天日報挑一則，1 分鐘講清楚', shAll: '在 YouTube 看全部短影音', ivAll: '在 YouTube 看全部',
       none: '第一集即將推出', endH: '不錯過每一支影片', endP: '每週末一集深度訪談，每天都有新的短影音',
