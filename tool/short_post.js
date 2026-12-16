@@ -72,6 +72,8 @@ function clipCaption(short, clip, platform, n) {
   const where = platform === 'facebook' ? '完整解說在粉專' + day + (isB(short) ? '傍晚' : '早上') + '的影片，連結在留言' : '完整解說與免費訂閱：' + SITE;
   // 2026-12-16 使用者「都做」（FB 追蹤成長清單 1）：追蹤放第一行（Reels 全螢幕只露出前一兩行）；精華的觀眾幾乎都是陌生人，
   // 只給「追蹤」一個行動，不再寫「留言訂閱」（主影片照舊寫）
+  // 2026-12-17 起回到 12/03 的寫法（使用者 2026-12-16：回到流量最好時的設定）：沒有追蹤句，「完整解說在粉專…的影片」
+  if (reverted(short)) return [clip.title, day + '的主題：' + short.title, '完整解說在粉專' + day + (isB(short) ? '傍晚' : '早上') + '的影片', tags, DISCLAIMER.zh + '\n' + clipHead(short, n || clip.n)].join('\n\n');
   return [followOf(platform, false), clip.title, day + '的主題：' + short.title, where, tags, DISCLAIMER.zh + '\n' + clipHead(short, n || clip.n)].filter(Boolean).join('\n\n');
 }
 const linkOf = (short, src) => SITE + (isEn(short) ? '/en' : '') + '/issues/' + short.date + '/?src=' + src + (isEn(short) ? '_en' : '');
@@ -94,6 +96,10 @@ const ASK_DM = '想每天早上免費收到這樣的整理，在下面留言「�
 // 2026-12-16 起放在 FB／IG 說明文字的第一行（Reels 全螢幕時說明文字收起來，只看得到第一行），並寫明是「跟錢有關」的事
 const FOLLOW = fb.FOLLOW;  // '按「追蹤」，每天陪你看懂一件跟錢有關的事'
 const followOf = (platform, en) => !en && (platform === 'facebook' || platform === 'instagram') ? FOLLOW : '';
+// 2026-12-17 起短影音回到 12/03 的設定（使用者 2026-12-16：「維持之前那個最好流量的 reels 設定，全部都維持一樣」；tool/check_short.js REVERT_FROM 同一天）：
+// 說明文字照 12/03 早上那時：標題 → 短文 → 標籤 → 免責聲明＋刊頭，沒有追蹤句、沒有「留言訂閱」；精華留言照舊放訂閱連結
+const REVERT_FROM = '2026-12-17';
+const reverted = short => !isEn(short) && String(short.date || '') >= REVERT_FROM;
 const THREADS_MAX = 500;
 function captionOf(short, platform) {
   if (!short.caption) return legacyCaption(short, platform);
@@ -104,8 +110,8 @@ function captionOf(short, platform) {
   let body = String(short.caption).trim();
   const extra = platform === 'threads' ? (en ? 'Get one story like this free every morning: ' : '免費訂閱，每天早上陪你看懂一件事：') + go
     : platform === 'instagram' || platform === 'youtube' ? (en ? 'Free daily brief: ' + SITE + '/en' : '完整內容與免費訂閱：' + SITE)
-    : platform === 'facebook' && !en ? ASK_DM : '';
-  const build = withTags => [followOf(platform, en), short.title, body, extra, withTags ? tags : '', tail].filter(Boolean).join('\n\n');
+    : platform === 'facebook' && !en && !reverted(short) ? ASK_DM : '';
+  const build = withTags => [reverted(short) ? '' : followOf(platform, en), short.title, body, extra, withTags ? tags : '', tail].filter(Boolean).join('\n\n');
   if (platform !== 'threads' || build(true).length <= THREADS_MAX) return build(true);
   if (build(false).length <= THREADS_MAX) return build(false);
   // 還是太長：只留最後一段（問觀眾的那句），影片本身就是前面的內容
@@ -263,7 +269,8 @@ async function facebookVideo(short, url, page, c) {
   if (old) { short.fbVideo = old.id; return 'skipped'; }
   // 12/13 no_story 實測（都不用了）：/video_reels 帶 no_story 沒用，照樣冒出限動（精華 6）；/videos 帶 no_story 限動沒了，
   // 但影片變成一般影片、不進 Reels 也不上動態消息（精華 7，只剩粉專〈影片〉分頁看得到）→ 觸及等於沒有，改回原本發法
-  try {
+  // 2026-12-17 起照 12/03 走一般 /videos 上傳（12/02 4.8 萬、12/03 1.2 萬那幾支都是這樣發的；/video_reels 是 12/12 起）。代價：FB 會自動多一則 0 人看的限動
+  if (!reverted(short)) try {
     short.fbVideo = await facebookReel(page, url, title, description);
     await facebookThumb(short.fbVideo, url, page).catch(e => console.log('注意：Facebook 縮圖沒換成：' + e.message));
     return 'posted';
@@ -526,7 +533,8 @@ async function postClip(short, n, env) {
       console.log(name + '：' + (r === 'skipped' ? '已貼過，跳過' : '已貼出'));
       let note = '精華 ' + n;
       if (name === P.facebook) {
-        try { const r2 = await facebookClipComment(short, page); console.log('Facebook 精華留言：' + r2); } catch (e) { note += '；精華留言沒放上：' + e.message; }
+        if (reverted(short)) { try { await facebookComment(short, page, 'facebook_clip'); } catch (e) { note += '；訂閱留言沒放上：' + e.message; } }  // 12/03 的做法
+        else try { const r2 = await facebookClipComment(short, page); console.log('Facebook 精華留言：' + r2); } catch (e) { note += '；精華留言沒放上：' + e.message; }
       }
       await logSocial(short.date, name, r, note, 'short');
     } catch (e) {

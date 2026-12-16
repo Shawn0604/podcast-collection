@@ -23,9 +23,12 @@ GEMINI_MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.
 # 同天使用者：「小五太老了、聽起來有點男生」→ 量了 Despina：中位數 210 Hz，但有些句子掉到 141 Hz，加上風格寫「財經節目主持人」，聽起來老成。
 #   做了 4 個年輕女聲試聽（handoff/年輕女聲試聽_2026-12-05，風格改「二十出頭的年輕女生」），使用者選 1：Leda（224 Hz、10% 也有 171 Hz，不掉到低音）
 GEMINI_VOICE = 'Leda'
+# 2026-12-16 使用者：「維持之前那個最好流量的 reels 設定，全部都維持一樣」→ 2026-12-17 起回到 12/02–12/03（FB 一天 5.7 萬、3 萬觀看）那時的 Charon 男聲和風格
+GEMINI_VOICE = 'Charon'
 # 3.8 的風格：一句話放在 speech_metadata.style（官方文件：把長篇指示塞進要念的文字，是聲音飄掉最常見的原因）
 # 2026-12-05 使用者：自我介紹片的速度「非常可以…之後都用這個設定」→ 「節奏明快，不拖長音」改成慢一點、每句停一下（和 explainer/voice.py 的 V6_STYLE 一致）
 GEMINI_STYLE_38 = '台灣口音的國語，二十出頭的年輕女生，聲音明亮、甜、帶著笑意，像晚輩幫家裡長輩算帳：自然、有高低起伏，語速比平常慢一點、從容不趕，每句講完稍微停一下'
+GEMINI_STYLE_38 = '台灣口音的國語，像財經節目主持人在解說：自然、有精神、節奏明快，不拖長音'  # 2026-12-17 起回到 12/03 的風格（見上面 GEMINI_VOICE）
 # 2026-11-28：FB 短影音觀眾 45 歲以上占八成 → 語速放慢、咬字清楚、句子之間停一下
 GEMINI_STYLE = '用台灣口音的國語，語氣溫暖、自然，語速比一般聊天稍慢、咬字清楚，每句之間稍微停頓，像在跟朋友聊今天看到的新聞，不要像新聞主播，說：'
 GEMINI_GAP = 21.0  # 免費額度每分鐘 3 次
@@ -998,8 +1001,11 @@ def main(issue_dir, out_dir):
         raise SystemExit(f'影片 {total:.1f} 秒，超過 58 秒（稿子太長）')
 
 
-V6_MAX = 178  # 2026-12-14 起一支 2–3 分鐘（使用者 2026-12-13，學價值股雷達；YouTube Shorts 180 秒內）。原本 88 秒：一般 v6 的上限（原本照 FB Reels 90 秒；FB 用 /videos 上傳沒有這個限制）
+V6_MAX = 88  # 2026-12-17 起回到 12/03 的 88 秒（使用者 2026-12-16：回到流量最好時的設定）。之前：178 # 2026-12-14 起一支 2–3 分鐘（使用者 2026-12-13，學價值股雷達；YouTube Shorts 180 秒內）。原本 88 秒：一般 v6 的上限（原本照 FB Reels 90 秒；FB 用 /videos 上傳沒有這個限制）
 V6_MAX_SERIES = {'台股收盤': 178, '深度解說': 420}  # 深度解說（使用者 2026-12-12，學價值股雷達）約 4–6 分鐘，只發 Facebook  # 使用者 2026-12-07：收盤照豪享生活約 2 分鐘（他 105–128 秒），Reels／Shorts／IG 都放得下
+
+
+REVERT_FROM = '2026-12-17'  # 使用者 2026-12-16：短影音回到 12/02–12/03 流量最好時的設定（tool/check_short.js 同一個日期）
 
 
 def hook_of(date, slot='a'):
@@ -1008,7 +1014,8 @@ def hook_of(date, slot='a'):
     2. 實驗決定後固定的（tool/explainer/hooks.json 的 fixed，fixed_from 起）
     3. 舊規則：from 起「日」雙數 even、單數 odd，之前一律 cover"""
     try:
-        db = json.loads((ROOT / 'research' / 'experiments.json').read_text(encoding='utf-8'))
+        # 2026-12-17 起不跟自動實驗（使用者 2026-12-16：回到 12/03 的設定、全部維持一樣），只用 hooks.json 的雙數 direct、單數 cover
+        db = {} if date >= REVERT_FROM else json.loads((ROOT / 'research' / 'experiments.json').read_text(encoding='utf-8'))
     except (OSError, ValueError):
         db = {}
     for e in db.get('items', []):
@@ -1017,7 +1024,7 @@ def hook_of(date, slot='a'):
         if arm:
             return st[arm]
     h = json.loads((ROOT / 'tool' / 'explainer' / 'hooks.json').read_text(encoding='utf-8'))
-    if h.get('fixed') and date >= h.get('fixed_from', '0000'):
+    if h.get('fixed') and h.get('fixed_from', '0000') <= date < REVERT_FROM:
         return h['fixed']
     if date < h['from']:
         return 'cover'
@@ -1071,7 +1078,8 @@ def main_v6(short, issue_dir, out):
         except Exception as e:  # 短版做不出來不影響主影片
             print(f'短版沒做成（主影片照常）：{e}')
     # FB 縮圖（使用者 2026-12-12 核可，tool/explainer/cover.js）：主影片和每支精華各一張 日期[-b]-cover.jpg、日期[-b]-cN-cover.jpg；做不出來不影響影片
-    if short.get('lang', 'zh') == 'zh':
+    # 2026-12-17 起不做（12/03 那時 FB 用自動縮圖；使用者 2026-12-16：回到流量最好時的設定）
+    if short.get('lang', 'zh') == 'zh' and str(short.get('date', '')) < REVERT_FROM:
         r = subprocess.run(['node', str(ROOT / 'tool' / 'explainer' / 'cover.js'), str(script), str(out)], env=env)
         if r.returncode:
             print('縮圖沒做成（影片照常，Facebook 用自動縮圖）')

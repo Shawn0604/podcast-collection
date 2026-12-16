@@ -28,31 +28,11 @@ lens = [12, 13, 9, 11, 12, 10]
 out = {'auto': clips.pick(short, lens), 'tooLong': clips.pick(short, [12, 13, 9, 11, 40, 10]),
        'given': clips.pick(dict(short, clips=[1, 5, 2]), lens), 'title': clips.title_of(short['scenes'][3])}
 print(json.dumps(out, ensure_ascii=False))`));
-assert.deepStrictEqual(picked.auto, [0, 4], '2026-12-15 起每支剪 2 段（N = 2）：電子占比（公式＋長條）、開場不相鄰先挑；不挑只有問句的第 2 場、接續詞開頭的「其中晶片」');
-assert.deepStrictEqual(picked.tooLong, [0, 3], '旁白超過上限（MAX_S）的那段不挑');
+assert.deepStrictEqual(picked.auto, [0, 3, 4], '2026-12-17 起回到 12/03 的 clips.py（N = 3）：電子占比（公式＋長條）、開場不相鄰先挑；第三段用相鄰但數字多的台灣出口補，不挑只有問句的第 2 場、接續詞開頭的「其中晶片」');
+assert.deepStrictEqual(picked.tooLong, [0, 3], '旁白超過 26 秒的那段不挑；剩下沒內容的段落不硬湊第三支');
 assert.deepStrictEqual(picked.given, [1, 2], 'short.json 指定的照用，最後一場（問題）不剪');
 assert.strictEqual(picked.title, '台灣 10 月出口，年增 58.9%');
-// 1b. 開頭就有大數字加分、最後一句沒講完扣分（2026-12-04 成長清單 G-2026-12-03-4）
-const sc2 = JSON.parse(runPy(`
-import sys, json
-sys.path.insert(0, 'tool/explainer'); sys.path.insert(0, 'tool')
-import clips
-sc = lambda *lines: {'lines': list(lines), 'els': []}
-s = {'money': sc('兩項加起來 5.5 元', '沒有補貼的話', '一公升 38.2 元'),
-     'background': sc('財政部昨天下午在記者會公布', '一公升 38.2 元', '多了 5.5 元'),
-     'shortLead': sc('台灣 10 月出口', '年增 58.9%', '連續 36 個月'),
-     'time': sc('黃仁勳台灣時間今晚 11 點', '到參議院作證', '第 2 次'),
-     'ticker': sc('高股息 ETF 00919', '每單位配 1.25 元', '多 0.15 元'),
-     'half': sc('一公升 38.2 元', '多 5.5 元', '可是整個 11 月加起來，'),
-     'turn': sc('一公升 38.2 元', '多 5.5 元', '不過這只是預估')}
-short = {'scenes': [s['background'], sc('過場'), s['money'], sc('過場'), sc('問題？')]}
-print(json.dumps({'score': {k: clips.score(v) for k, v in s.items()}, 'pick1': clips.pick(dict(short), [10, 10, 10, 10, 10])}, ensure_ascii=False))`));
-assert.ok(sc2.score.money > sc2.score.background, '一樣多數字：開頭就是金額的比從背景講起的高 ' + JSON.stringify(sc2.score));
-assert.strictEqual(sc2.score.shortLead - 3, 3, '第一句很短（台灣 10 月出口）就連第二句一起看：年增 58.9% 算開頭');
-assert.strictEqual(sc2.score.time, 2, '「今晚 11 點」是時間，不算大數字');
-assert.strictEqual(sc2.score.ticker, 3, '「00919」是代號，第一句 12 字不連第二句，不算大數字');
-assert.ok(sc2.score.half < sc2.score.money && sc2.score.turn < sc2.score.money, '最後一句沒講完、或用「不過」轉折留到下一場，要扣分');
-assert.strictEqual(sc2.pick1[0], 0, '兩段都夠好時都挑（扣分不會把有內容的段落擋掉）');
+// 1b.（12-04 的「開頭大數字加分、最後一句沒講完扣分」隨 12/03 的 clips.py 一起拿掉：使用者 2026-12-16 要回到流量最好時的設定）
 
 // 2. 開頭規則：Python（做影片）和 JS（學習循環）一樣
 // 2026-12-06 起自動實驗 E1（research/experiments.json days）：同一天早上 a、傍晚 b 一支一種
@@ -138,12 +118,12 @@ assert.deepStrictEqual([R.slotOf(S.captionOf(sb, 'facebook')), R.slotOf(S.captio
 // 每支主影片幾段精華（2026-12-06 起 4 段）：clips.py N、short_post.js、Code.gs、clips.yml、wave.js 要一致
 {
   const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-  assert.ok(/^N = 2 /m.test(rd('tool/explainer/clips.py')), 'clips.py N = 2（2026-12-15 起每支剪 2 段，CLIP_PER 4 只是編號：1–4 早上、5–8 傍晚）');
+  assert.ok(/^N = 3$/m.test(rd('tool/explainer/clips.py')), 'clips.py N = 3（2026-12-17 起回到 12/03 的每支 3 段，CLIP_PER 4 只是編號：1–4 早上、5–8 傍晚）');
   assert.ok(/const CLIP_PER = 4;/.test(rd('tool/short_post.js')) && /const CLIP_PER = 4;/.test(gs), 'CLIP_PER = 4');
   assert.ok(rd('.github/workflows/clips.yml').includes('[ "$n" -gt 4 ]') && rd('.github/workflows/clips.yml').includes("'8']"), 'clips.yml 5–8 = evening');
   assert.ok(rd('functions/mail/wave.js').includes('[1, 2, 3, 4, 5, 6, 7, 8].includes(b.n)'), 'wave.js accepts 1–8');
   const plan = (/const CLIP_PLAN = \[([\s\S]*?)\];/.exec(gs) || [])[1] || '';
-  assert.deepStrictEqual([...plan.matchAll(/n: (\d)/g)].map(m => +m[1]).sort(), [1, 5, 6], 'CLIP_PLAN（2026-12-16 起）：早上那支的精華 1、傍晚那支的精華 5、6（clips.py N=2 的第 2 段）');
+  assert.deepStrictEqual([...plan.matchAll(/n: (\d)/g)].map(m => +m[1]).sort(), [1, 2, 3, 5, 6, 7], 'CLIP_PLAN（2026-12-17 起回到 12/03）：早上那支的精華 1–3、傍晚那支的精華 5–7（clips.py N=3）');
 }
 // check_short：b 資料夾要寫 slot b；和今天早上那支同一件事要擋
 const CS = require('./check_short');

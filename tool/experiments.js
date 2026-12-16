@@ -167,15 +167,18 @@ function armsFor(e, date) {
   return { a, b: a === 'A' ? 'B' : 'A' };
 }
 // 影片開頭版本（tool/short_video.py hook_of、tool/learning.js openingOf 都照這個）：實驗排到的 → 決定後固定的 → 舊的單雙日
+// 2026-12-17 起短影音回到 12/03 的設定（使用者 2026-12-16：「維持之前那個最好流量的 reels 設定，全部都維持一樣」）：
+// 開頭不跟自動實驗、也不用實驗寫進 hooks.json 的 fixed，只照雙數 direct、單數 cover（tool/short_video.py REVERT_FROM 一樣）
+const REVERT_FROM = '2026-12-17';
 function hookFor(date, slot) {
-  const db = readJson(F.exp(), { items: [] });
+  const db = date >= REVERT_FROM ? { items: [] } : readJson(F.exp(), { items: [] });
   for (const e of db.items || []) {
     const arm = e.set && e.set.key === 'hook' && ((e.days || {})[date] || {})[slot || 'a'];
     if (arm) return e.set[arm];
   }
   const h = readJson(F.hooks(), null);
   if (!h) return 'cover';
-  if (h.fixed && date >= (h.fixed_from || '0000')) return h.fixed;
+  if (h.fixed && date >= (h.fixed_from || '0000') && date < REVERT_FROM) return h.fixed;
   if (date < h.from) return 'cover';
   return Number(date.slice(8, 10)) % 2 === 0 ? h.even : h.odd;
 }

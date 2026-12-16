@@ -41,15 +41,25 @@ const CLIPS_OFF_DAY = '2026-12-14';  // 只有這天不觸發精華（12/13 晚�
 // 2026-12-15 起一天 2 支精華（使用者 2026-12-14「好，照 7 點改」：主影片 60 秒以內＋兩支 10–15 秒「一個數字」短片，一天共 4 支）：
 //   精華 5＝昨天傍晚那支最好的一段，隔天 6–8 點（12/3 的 7、8 點兩支 1.2 萬、9,750 次）；精華 1＝今天早上那支最好的一段，20–22 點
 //   （12/2 19 點、12/5 20 點的兩支 4.8 萬、1.5 萬次）。gapB：傍晚那支完整版發出未滿 45 分鐘先不發（同一粉專連發，FB 幾乎不推第二支）
-const CLIP_PLAN = [
+const CLIP_PLAN_1216 = [
   // 2026-12-16 起一天 3 支（使用者 2026-12-16「當然是現在就改」）：精華 5 改 3 點起（12/2–12/15 FB 3–4 點的精華中位數約 550 次、最高 14,973；6 點 197），
   // 3 點沒發到就一路補到 8 點；精華 6＝傍晚那支第 2 段（clips.py N=2 原本備用）6–8 點；精華 1 照舊 20–22 點
   { n: 5, from: 3, to: 8, prev: true }, { n: 6, from: 6, to: 8, prev: true }, { n: 1, from: 20, to: 22, gapB: true },
 ];
+// 2026-12-17 起回到 12/03 的時段（使用者 2026-12-16：「維持之前那個最好流量的 reels 設定，全部都維持一樣」；12/02 FB 5.7 萬、12/03 3 萬觀看，之後每天 3,500 以下）。
+// 12/03 是 v8.22.2：每支影片 3 段（clips.py N=3）→ 早上那支 1、2、3，傍晚那支 5、6、7（編號照 CLIP_PER 4：5–8 是傍晚那支）。
+// 一大早 3、4 點＝昨天傍晚那支第 2、3 段；9 點起精華 1；15、16 點精華 2、3；傍晚那支完整版 17 點起、發出 45 分鐘後精華 5（12/03 的精華 4）
+const CLIP_PLAN = [
+  { n: 6, from: 3, to: 5, prev: true }, { n: 7, from: 4, to: 6, prev: true }, { n: 1, from: 9, to: 12 },
+  { n: 2, from: 15, to: 16 }, { n: 3, from: 16, to: 18 }, { n: 5, from: 18, to: 21, afterB: true },
+];
+const SHORTS_1203_FROM = '2026-12-17';  // tool/check_short.js、tool/short_video.py、tool/short_post.js 的 REVERT_FROM 同一天
+const clipPlanOf = d => d >= SHORTS_1203_FROM ? CLIP_PLAN : CLIP_PLAN_1216;
 // 傍晚那支中文（issues/日期/b，2026-12-03）：台北 17 點起發完整版（routine 14:00 那次寫；12/5–12/6 試過 15 點起，Facebook 兩天各只給 10、12 次，17 點時 559、827 次，使用者 2026-12-06 同意改回 17 點）。網站上有落地頁 /v/日期/b/＝稿子推上來了才觸發，
 // 還沒有就下一小時再看，到 20 點為止（short.yml 發文時會自己產生影片，推上來時影片沒做成也補得回來）
 // 2026-12-14 起 18 點（使用者 2026-12-13：「1 天兩隻，時間、內容都模仿他」：價值股雷達 FB 傍晚那支約 18 點發）
-const SHORT_B_AT = { from: 18, to: 21 }, SHORT_B_KEY = 'wave_shortb_';
+// 2026-12-17 起回到 12/03 的 17–20 點（使用者 2026-12-16：回到流量最好時的設定）
+const SHORT_B_AT = { from: 18, to: 21 }, SHORT_B_AT_1203 = { from: 17, to: 20 }, SHORT_B_KEY = 'wave_shortb_';
 // 早上那支（2026-12-14 使用者：「早上那隻我希望早一點發」）：short.yml 推上來做好就發（約 9 點）；這裡 9–15 點只當保險（推上來那次沒發成就補觸發，貼過的會跳過）。原本：推上來時 short.yml 只做影片，台北 10 點起網站有落地頁 /v/日期/ 才觸發發文（wave=short-a），到 15 點為止；
 // 10 點以後才推上來的稿子 short.yml 推上來就直接發，這裡再觸發一次也只會跳過（short_post.js 看過貼過沒）
 const SHORT_A_AT = { from: 9, to: 15 }, SHORT_A_KEY = 'wave_shorta_', SHORT_A_FROM = '2026-12-14';
@@ -1585,11 +1595,12 @@ function waveTick() {
       else console.error('觸發早上那支失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
     }
   }
-  // 傍晚那支中文：台北 18–21 點，稿子推上來了（網站有 /v/日期/b/）才觸發；這一小時發了它，精華就等下一小時（同一個粉專不連發）
+  // 傍晚那支中文：台北 17–20 點（2026-12-17 起；之前 18–21），稿子推上來了（網站有 /v/日期/b/）才觸發；這一小時發了它，精華就等下一小時（同一個粉專不連發）
   let bNow = false;
   const ht = Number(Utilities.formatDate(new Date(), 'Asia/Taipei', 'H'));
   const kb = SHORT_B_KEY + d;
-  if (ht >= SHORT_B_AT.from && ht <= SHORT_B_AT.to && !P.getProperty(kb)) {
+  const bAtOf = d >= SHORTS_1203_FROM ? SHORT_B_AT_1203 : SHORT_B_AT;
+  if (ht >= bAtOf.from && ht <= bAtOf.to && !P.getProperty(kb)) {
     const page = UrlFetchApp.fetch(PUBLIC_URL + '/v/' + d + '/b/', { method: 'get', muteHttpExceptions: true, followRedirects: false });
     if (page.getResponseCode() !== 200) console.log('傍晚那支的稿子還沒推上來（/v/' + d + '/b/ ' + page.getResponseCode() + '），下一小時再看');
     else {
@@ -1603,7 +1614,7 @@ function waveTick() {
   // 中文短版：照 CLIP_PLAN 的順序，時段內、網址上已經有那一段的就觸發，一小時只觸發一支（已貼過的平台 short_post.js 會跳過）
   const yday = Utilities.formatDate(new Date(Date.now() - 864e5), TZ, 'yyyy-MM-dd');
   let fired = false;
-  for (const c of (bNow ? [] : CLIP_PLAN)) {
+  for (const c of (bNow ? [] : clipPlanOf(d))) {
     const kc = 'wave_clip' + c.n + '_' + d;  // 記在今天：今天哪一個時段發過了（prev 那兩支是昨天的影片）
     if (P.getProperty(kc) || ht < c.from) continue;
     if (ht > c.to) { P.setProperty(kc, 'missed'); continue; }
@@ -1627,7 +1638,7 @@ function waveTick() {
 const CLIP_RETRY_MIN = 60, CLIP_RETRY_KEY = 'wave_clipretry';
 function retryClip(P, key, d, yday) {
   const atOf = c => Date.parse(P.getProperty('wave_clip' + c.n + '_' + d) || '');
-  const due = CLIP_PLAN.filter(c => atOf(c) && !P.getProperty(CLIP_RETRY_KEY + c.n + '_' + d) && Date.now() - atOf(c) >= CLIP_RETRY_MIN * 60e3);
+  const due = clipPlanOf(d).filter(c => atOf(c) && !P.getProperty(CLIP_RETRY_KEY + c.n + '_' + d) && Date.now() - atOf(c) >= CLIP_RETRY_MIN * 60e3);
   if (!due.length) return false;
   const s = sheet().getParent().getSheetByName(SOCIAL), last = s ? s.getLastRow() : 0;
   const logs = last > 1 ? s.getRange(Math.max(2, last - 299), 1, Math.min(300, last - 1), 5).getValues() : [];

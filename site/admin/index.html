@@ -1499,21 +1499,23 @@ function slotOfKey(key, note) {
 const SLOTS = {
   // 傍晚那支剩下的精華隔天一大早發（d＝影片那天）。12/4 以前每支 3 段：精華 5、6 在 3、4 點；12/5 起精華 6、7、8 在 3、4、5 點（12/5 那支只有 3 段，沒有精華 8）
   // 12/16 起（again，影片日期 12/15 起）：精華 6＝傍晚那支第 2 段，隔天 6 點；精華 5 改隔天 3 點（12/15 那支是 6 點）（使用者 2026-12-16）
-  clip6: { name: '精華 6', kind: 'clip', until: '2026-12-14', again: '2026-12-15', at: d => d >= '2026-12-15' ? tzAt(dayShift(d, 1), d >= '2026-12-16' ? 6 : 7, 0, TPE) : tzAt(dayShift(d, 1), d >= '2026-12-05' ? 3 : 4, 0, TPE), hrs: 2, from: SHORT_B_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '傍晚那支的精華' },
-  clip7: { name: '精華 7', kind: 'clip', until: '2026-12-14', at: d => tzAt(dayShift(d, 1), 4, 0, TPE), hrs: 2, from: '2026-12-05', keys: d => liveOn((() => CLIPS)(d), d), sub: '傍晚那支的精華' },
+  // 12/17 起回到 12/03 的時段（使用者 2026-12-16：回到流量最好時的設定；Apps Script CLIP_PLAN）：精華 6、7＝昨天傍晚那支第 2、3 段，隔天 3、4 點（12/16 那支起）
+  clip6: { name: '精華 6', kind: 'clip', until: '2026-12-14', again: '2026-12-15', at: d => d >= '2026-12-16' ? tzAt(dayShift(d, 1), 3, 0, TPE) : d >= '2026-12-15' ? tzAt(dayShift(d, 1), 7, 0, TPE) : tzAt(dayShift(d, 1), d >= '2026-12-05' ? 3 : 4, 0, TPE), hrs: 2, from: SHORT_B_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '傍晚那支的精華' },
+  clip7: { name: '精華 7', kind: 'clip', until: '2026-12-14', again: '2026-12-17', at: d => tzAt(dayShift(d, 1), 4, 0, TPE), hrs: 2, from: '2026-12-05', keys: d => liveOn((() => CLIPS)(d), d), sub: '傍晚那支的精華' },
   clip8: { name: '精華 8', kind: 'clip', until: '2026-12-13', at: d => tzAt(dayShift(d, 1), 5, 0, TPE), hrs: 2, from: CLIPS8_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '傍晚那支的精華' },
   mailAsia: { name: '每日報', kind: 'mail', mode: 'live', wave: 'asia', at: d => tzAt(d, 8, 0, TPE), hrs: 1.75, sub: '寄給亞洲讀者' },
   post: { name: '圖文', kind: 'post', at: d => tzAt(d, 8, 0, TPE), hrs: 2, from: '2026-11-18', keys: d => liveOn((d => d >= EN_REGIONAL_FROM ? SOCIAL.filter(p => p[0] !== 'telegram-en') : SOCIAL)(d), d), sub: '每日報圖卡' },
   shortA: { name: '早上影片', kind: 'video', at: d => tzAt(d, 8, 30, TPE), hrs: 3, from: '2026-11-24', keys: d => liveOn((d => withYT(SHORT, 'youtube-shorts', d))(d), d), ok: shortDay, sub: '中文短影音' },
   // 精華 1：12/7 那支起改成隔天 6 點發（d＝影片那天；以前是當天 9 點，接在完整版後面 Facebook 幾乎不推）
   // 12/15 起（again）：精華 1＝早上那支最好的一段，當天 20 點；精華 5＝傍晚那支最好的一段，隔天 6 點（使用者 2026-12-14「好，照 7 點改」）
-  clip1: { name: '精華 1', kind: 'clip', until: '2026-12-14', again: CLIPS2_FROM, at: d => d >= CLIPS2_FROM ? tzAt(d, 20, 0, TPE) : d >= SCHED7_FROM ? tzAt(dayShift(d, 1), 6, 0, TPE) : tzAt(d, 9, 0, TPE), hrs: 3, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '早上那支的精華' },
-  clip2: { name: '精華 2', kind: 'clip', until: '2026-12-14', at: d => tzAt(d, 15, 0, TPE), hrs: 1, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '早上那支的精華' },
+  clip1: { name: '精華 1', kind: 'clip', until: '2026-12-14', again: CLIPS2_FROM, at: d => d >= '2026-12-17' ? tzAt(d, 9, 0, TPE) : d >= CLIPS2_FROM ? tzAt(d, 20, 0, TPE) : d >= SCHED7_FROM ? tzAt(dayShift(d, 1), 6, 0, TPE) : tzAt(d, 9, 0, TPE), hrs: 3, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '早上那支的精華' },
+  clip2: { name: '精華 2', kind: 'clip', until: '2026-12-14', again: '2026-12-17', at: d => tzAt(d, 15, 0, TPE), hrs: 1, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '早上那支的精華' },
   mailEurope: { name: '每日報', kind: 'mail', mode: 'live-europe', wave: 'europe', at: d => tzAt(d, 8, 0, LDN), hrs: 2, sub: '寄給歐洲讀者' },
-  clip3: { name: '精華 3', kind: 'clip', until: '2026-12-14', at: d => tzAt(d, 16, 0, TPE), hrs: 2, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '早上那支的精華' },
-  shortB: { name: '傍晚影片', kind: 'video', at: d => tzAt(d, d >= '2026-12-14' ? 18 : 17, 0, TPE), hrs: 4, from: SHORT_B_FROM, keys: d => liveOn((() => SHORT_B)(d), d), sub: '中文短影音' },
+  clip3: { name: '精華 3', kind: 'clip', until: '2026-12-14', again: '2026-12-17', at: d => tzAt(d, 16, 0, TPE), hrs: 2, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: '早上那支的精華' },
+  shortB: { name: '傍晚影片', kind: 'video', at: d => tzAt(d, d >= '2026-12-14' && d < '2026-12-17' ? 18 : 17, 0, TPE), hrs: 4, from: SHORT_B_FROM, keys: d => liveOn((() => SHORT_B)(d), d), sub: '中文短影音' },
   // 精華 5：12/4 以前是傍晚那支的第 2 段（隔天 3 點）；12/5 沒有；12/6 起是傍晚那支的第 1 段（完整版發出 45 分鐘後）
-  clip5: { name: '精華 5', kind: 'clip', until: '2026-12-14', again: CLIPS2_FROM, at: d => d >= CLIPS2_FROM ? tzAt(dayShift(d, 1), d >= CLIPS3_FROM ? 3 : 6, 0, TPE) : d >= CLIPS8_FROM ? tzAt(d, d >= SCHED7_FROM ? 19 : 18, 0, TPE) : tzAt(dayShift(d, 1), 3, 0, TPE), hrs: 3, from: SHORT_B_FROM, ok: d => d !== '2026-12-05', keys: d => liveOn((() => CLIPS)(d), d), sub: '傍晚那支的精華' },
+  // 12/17 起：傍晚那支第 1 段，完整版發出 45 分鐘後（約 18 點）；12/16 那支的第 1 段沒有時段（12/17 換成 12/03 的排法，隔天一大早改發第 2、3 段）
+  clip5: { name: '精華 5', kind: 'clip', until: '2026-12-14', again: CLIPS2_FROM, at: d => d >= '2026-12-17' ? tzAt(d, 18, 0, TPE) : d >= CLIPS2_FROM ? tzAt(dayShift(d, 1), d >= CLIPS3_FROM ? 3 : 6, 0, TPE) : d >= CLIPS8_FROM ? tzAt(d, d >= SCHED7_FROM ? 19 : 18, 0, TPE) : tzAt(dayShift(d, 1), 3, 0, TPE), hrs: 3, from: SHORT_B_FROM, ok: d => d !== '2026-12-05' && d !== '2026-12-16', keys: d => liveOn((() => CLIPS)(d), d), sub: '傍晚那支的精華' },
   // 精華 4：12/5 以前是傍晚那支的第 1 段（18 點起）；12/6 起是早上那支的第 4 段（17 點）
   clip4: { name: '精華 4', kind: 'clip', until: '2026-12-14', at: d => tzAt(d, d >= CLIPS8_FROM && d < SCHED7_FROM ? 17 : 18, 0, TPE), hrs: 2, from: CLIPS_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: d => d >= CLIPS8_FROM ? '早上那支的精華' : '傍晚那支的精華' },
   mailAmericas: { name: '每日報', kind: 'mail', mode: 'live-americas', wave: 'americas', at: d => tzAt(d, 7, 0, NYC), hrs: 3, sub: '寄給美洲讀者' },

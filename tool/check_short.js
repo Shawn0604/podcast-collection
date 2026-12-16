@@ -110,7 +110,11 @@ const LIMITS6M = { scenes: [7, 9], chars: [460, 640] }, MID_FROM = '2026-12-14',
 //   5–6 場、130–175 字；台股收盤也一樣。實測 12/14 傍晚那支 223 字念成 73.6 秒（小午現在的語速＋片頭＋場間停頓，每秒約 3 字），175 字約 58 秒。每場又會被剪成精華（clips.py），第一句要能單獨成立、每場要有 thumb
 const LIMITS6S60 = { scenes: [5, 6], chars: [130, 175] }, S60_FROM = '2026-12-15';
 // 12/14 傍晚那支提早改成 60 秒版（使用者 2026-12-14：「你現在先發個看看是否真的比較有效果」；還沒發出，18 點照常發）
-const isS60 = j => String(j.date || '') >= S60_FROM || (String(j.date || '') === '2026-12-14' && j.slot === 'b');
+// 2026-12-17 起回到 12/03 的設定（使用者 2026-12-16：「維持之前那個最好流量的 reels 設定，全部都維持一樣」；tool/short_video.py REVERT_FROM 同一天）：
+// 長度回到 LIMITS6（5–8 場、220–260 字、60–85 秒），不要 thumb，不印 12/04 以後加的寫稿提醒，不撞題回到前兩天
+const REVERT_FROM = '2026-12-17';
+const reverted = j => String(j.date || '') >= REVERT_FROM;
+const isS60 = j => !reverted(j) && (String(j.date || '') >= S60_FROM || (String(j.date || '') === '2026-12-14' && j.slot === 'b'));
 // 選題門檻（同一天，使用者同意）：一句話講出「這跟 55 歲以上台灣人的錢有什麼關係」；12/07 以後外國、全球題目 25 支中位數 11 次，台灣錢包題目 18 支中位數 247 次
 const WALLET = /台股|台積電|加權|0050|0056|00878|00919|ETF|存股|配息|股利|一張|中油|油價|汽油|柴油|加油|電價|電費|台幣|新台幣|美元|日圓|換匯|保單|定存|利率|房貸|房價|退休|勞保|勞退|健保|薪水|物價|台灣|台電/;
 const LONG_SERIES = '深度解說', LIMITS6L = { scenes: [9, 16], chars: [650, 1200] };
@@ -264,7 +268,7 @@ function checkV6(j, errors) {
   if (j.length != null && j.length !== '15s') errors.push('length 只能是 "15s"（15 秒版）或不寫（原本的長度）');
   const short = j.length === '15s', close = !short && j.series === CLOSE_SERIES, long = !short && j.series === LONG_SERIES;
   const s60 = !short && !long && isS60(j);
-  const mid = !short && !long && !s60 && String(j.date || '') >= MID_FROM;
+  const mid = !short && !long && !s60 && !reverted(j) && String(j.date || '') >= MID_FROM;
   const LIM = short ? Object.assign({}, LIMITS6, LIMITS6S) : long ? Object.assign({}, LIMITS6, LIMITS6L) : s60 ? Object.assign({}, LIMITS6, LIMITS6S60) : mid ? Object.assign({}, LIMITS6, LIMITS6M) : close ? Object.assign({}, LIMITS6, LIMITS6C) : LIMITS6;
   if (j.head_dir != null && !['up', 'down'].includes(j.head_dir)) errors.push('head_dir 只能是 up（漲，紅）或 down（跌，綠）');
   if (!j.head || wid(j.head) + wid(j.head_hl) > 22) errors.push('v6 要寫 head（刊頭：事件）和 head_hl（第二行：可能影響什麼），合計 22 字寬內');
@@ -272,7 +276,7 @@ function checkV6(j, errors) {
   if (j.cover_num != null && (!String(j.cover_num).trim() || wid(j.cover_num) > 5.5)) errors.push('cover_num（封面的大數字，例：「2,404 億」）太寬：數字加單位大約 6 個數字＋1 個中文字以內');  // 封面字 168px，一行約 5.5 個中文字寬
   // FB 縮圖（使用者 2026-12-12 核可，學價值股雷達；tool/explainer/cover.js）：thumb＝[第一行事實, 第二行問句, 數字那行]；
   // 每場 beat 的 thumb＝[兩行短標題]（那一場剪成精華時的縮圖）。2026-12-13 起的稿子一定要寫
-  const needThumb = String(j.date || '') >= THUMB_FROM;
+  const needThumb = String(j.date || '') >= THUMB_FROM && !reverted(j);
   if (j.thumb != null || needThumb) {
     const t = j.thumb;
     if (!Array.isArray(t) || t.length !== 3 || t.some(x => !String(x || '').trim())) errors.push('thumb 要 3 項：[第一行事實, 第二行問句, 數字那行]（FB 縮圖，例：["營收多 63.5%","股價為什麼跌？","一張一天少 10 萬元"]）');
@@ -379,7 +383,7 @@ function check(dir, opts) {
   const sc = Array.isArray(j.scenes) ? j.scenes : [];
   const v6 = j.style === 'v6';
   let chars = 0;
-  if (v6) { chars = checkV6(j, errors); warns.push(...hintsV6(j)); if (!opts.noRepeat) warns.push(...hintsSequel(j, folder, isB)); }
+  if (v6) { chars = checkV6(j, errors); if (!reverted(j)) { warns.push(...hintsV6(j)); if (!opts.noRepeat) warns.push(...hintsSequel(j, folder, isB)); } }
   else {
   if (sc.length < LIMITS.scenes[0] || sc.length > LIMITS.scenes[1]) errors.push('scenes 要 ' + LIMITS.scenes.join('–') + ' 場，現在 ' + sc.length);
   const v5 = j.style === 'v5';
@@ -583,7 +587,7 @@ function topicRepeats(j, issues, folder, isB) {
   const sr = j.self_review || {}, sq = sr.sequel;
   // 爆款續集（2026-12-07）：sequel 指到真的稿子、寫了新在哪裡，和 follow_up 一樣只提醒
   const follow = String(sr.follow_up || '').trim() || (sq && String(sq.new || '').trim() && require('./sequel').validOf(sq.of, folder) ? '續集：' + String(sq.new).trim() : '');
-  for (let k = 0; k <= 7; k++) {
+  for (let k = 0; k <= (folder >= REVERT_FROM ? 2 : 7); k++) {  // 2026-12-17 起回到 12/03 的前兩天
     const d = new Date(Date.parse(folder + 'T00:00:00Z') - k * 864e5).toISOString().slice(0, 10);
     for (const slot of ['', 'b']) {
       if (k === 0 && (!isB || slot === 'b')) continue;  // 同一天：傍晚那支才比早上那支（同一天早上那支的撞題上面的數字比對也會抓）
@@ -594,7 +598,7 @@ function topicRepeats(j, issues, folder, isB) {
       const what = '「' + String(o.title || '').slice(0, 24) + '」';
       out.push(follow
         ? { soft: true, text: '和 ' + d + (slot ? ' 傍晚' : ' 早上') + '那支' + what + '是同一件事（共用 ' + words.slice(0, 6).join('、') + '）；' + (follow.startsWith('續集：') ? '這支是續集' : 'self_review.follow_up 說有新進展') + '，開場要先講新的那件事' }
-        : { soft: false, text: '和 ' + d + (slot ? ' 傍晚' : ' 早上') + '那支' + what + '是同一件事（共用 ' + words.slice(0, 6).join('、') + (tg.length ? '，標籤 ' + tg.join('、') : '') + '），7 天內不再講同一件事：換一件；真的有新進展就在 self_review.follow_up 寫新在哪裡' });
+        : { soft: false, text: '和 ' + d + (slot ? ' 傍晚' : ' 早上') + '那支' + what + '是同一件事（共用 ' + words.slice(0, 6).join('、') + (tg.length ? '，標籤 ' + tg.join('、') : '') + '），' + (folder >= REVERT_FROM ? '前兩天講過的不再講' : '7 天內不再講同一件事') + '：換一件；真的有新進展就在 self_review.follow_up 寫新在哪裡' });
     }
   }
   return out;
