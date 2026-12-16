@@ -33,7 +33,7 @@
 3. 英文版一推上 main：
    - `mail.yml` 再跑一次：寄給英文讀者（試算表 `lang` 欄是 `en`；中文讀者已寄過不會重複），並把英文版貼到 Telegram 頻道、置頂。
    - `site.yml` 部署：`/en/issues/DATE/` 網頁、英文 PDF（`fiveminute-DATE-en.pdf`）、英文分享圖。
-4. 09:30 備援排程時英文版還沒來、又有英文讀者在等 → 失敗通知信寄給 ADMIN。
+4. 英文亞洲版過了台北 09:30 還沒推上 → 值班助理（每小時檢查，[admin.md](admin.md)〈值班助理〉）交給 Claude 查、私訊使用者。
 5. 英文短影音（2026-11-23）：routine 第 6.7 節寫 `issues/DATE/en/short.json`，紐約早上 8 點貼到同一組 Threads、Facebook、Instagram 和 Telegram 英文頻道。見 [shorts.md](shorts.md)「英文版」。
 
 ## 翻譯規則（routine/prompt.txt 第 6.5 節）

@@ -1,5 +1,11 @@
 // 本機測試 apps-script/Code.gs：用假的試算表、不寄信，跑 LINE 訂閱、綁定、取消等流程。node tool/test_code_gs.js
 const fs = require('fs'), crypto = require('crypto'), assert = require('assert');
+// 固定的假時間（2026-12-16 起）：不用真實日期，同一份程式今天過、明天也過（12/15 曾因為換日而失敗）。
+// 測試裡的 new Date()、Date.now() 和 Code.gs 讀到的都是這個時間。Code.gs 依日期切換做法時（例如 CLIP_PLAN「某天起」），把這裡改到那天以後
+// 要看別的日期：FAKE_NOW=2026-12-20T01:00:00Z node tool/test_code_gs.js
+const FAKE_NOW = Date.parse(process.env.FAKE_NOW || '2026-12-16T01:00:00Z');  // 台北 09:00
+if (isNaN(FAKE_NOW)) throw new Error('FAKE_NOW 不是時間：' + process.env.FAKE_NOW);
+globalThis.Date = class extends Date { constructor(...a) { super(...(a.length ? a : [FAKE_NOW])); } static now() { return FAKE_NOW; } };
 const code = fs.readFileSync(process.argv[2] || require('path').join(__dirname, '..', 'apps-script', 'Code.gs'), 'utf8');
 
 const OLD = ['email', 'sections', 'token', 'status', 'created', 'updated', 'last_sent'];
@@ -253,15 +259,6 @@ console.log('all wave tests passed');
   const sb = () => calls.filter(c => c[1].wave === 'short-b').length;
   const tick = h => { tpHour = h; api.waveTick(); };
   const P = g.PropertiesService.getScriptProperties();
-  if (td === '2026-12-14') {
-    // 2026-12-14 那天不發精華（使用者 2026-12-13）：整天都不觸發精華、不補發；傍晚那支 18 點起照發
-    ready.today = ready['today-b'] = ready.yday = ready['yday-b'] = true; page = 200;
-    for (let h = 0; h < 24; h++) tick(h);
-    assert.deepStrictEqual(cl(), [], 'no clips on 2026-12-14');
-    assert.strictEqual(sb(), 1, 'evening video still triggered once');
-    g.Utilities.formatDate = fmt; g.UrlFetchApp.fetch = fetch0;
-    console.log('all clip trigger tests passed (clips off)');
-  } else {
   // 2026-12-16 起一天 3 支（使用者 2026-12-16）：精華 5＝昨天傍晚那支，隔天 3–8 點（3 點沒發到一路補到 8 點）；精華 6＝傍晚那支第 2 段，6–8 點；
   // 精華 1＝今天早上那支，20–22 點，傍晚那支完整版發出未滿 45 分鐘先不發（gapB）；一小時只發一支，照 CLIP_PLAN 順序
   tick(2);
@@ -307,7 +304,6 @@ console.log('all wave tests passed');
   assert.strictEqual(P.getProperty('wave_clipretry1_' + td), 'ok', 'a clip that wrote a log row is marked ok');
   g.Utilities.formatDate = fmt; g.UrlFetchApp.fetch = fetch0;
   console.log('all clip trigger tests passed (three a day)');
-  }
 }
 
 // 早上那支（2026-12-14 起，使用者 2026-12-13：時間照價值股雷達）：台北 10–15 點，網站有 /v/日期/ 才觸發 wave=short-a，只觸發一次
@@ -326,13 +322,11 @@ console.log('all wave tests passed');
   tick(8);
   assert.strictEqual(sa(), 0, 'morning backup trigger not before 9 AM Taipei');
   pageA = 404; tick(9);
-  if (td >= '2026-12-14') {
-    assert.strictEqual(sa(), 0, 'morning video waits for its landing page');
-    assert.ok(calls.some(c => c[1].get && new RegExp('/v/' + td + '/$').test(c[0])), 'checks /v/date/');
-    pageA = 200; tick(11); tick(12);
-    assert.strictEqual(sa(), 1, 'morning backup trigger once at 9 AM or later');
-    assert.ok(calls.some(c => c[1].wave === 'short-a' && c[1].date === td), 'short-a carries today');
-  } else assert.strictEqual(sa(), 0, 'before 2026-12-14 the morning video is posted on push');
+  assert.strictEqual(sa(), 0, 'morning video waits for its landing page');
+  assert.ok(calls.some(c => c[1].get && new RegExp('/v/' + td + '/$').test(c[0])), 'checks /v/date/');
+  pageA = 200; tick(11); tick(12);
+  assert.strictEqual(sa(), 1, 'morning backup trigger once at 9 AM or later');
+  assert.ok(calls.some(c => c[1].wave === 'short-a' && c[1].date === td), 'short-a carries today');
   g.Utilities.formatDate = fmt; g.UrlFetchApp.fetch = fetch0;
   console.log('all morning short trigger tests passed');
 }

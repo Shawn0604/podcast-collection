@@ -9,7 +9,7 @@
 ```mermaid
 flowchart LR
     R["routine 推<br/>issues/DATE/sections.json"] -->|"push 立刻觸發"| M["mail.yml（live）"]
-    C["台北 09:30 排程"] -->|"備援"| M
+    C["值班助理（每小時檢查）"] -->|"過了期限還沒寄到：補寄"| M
     H["手動 Run workflow"] -->|"預設 test"| M
     M --> S["send_mail.js"]
     S -->|"api: subscribers"| AS["Apps Script"]
@@ -19,7 +19,7 @@ flowchart LR
 
 | 模式 | 寄給誰 | 什麼時候 |
 |---|---|---|
-| **live** | 所有 `active` 而且今天還沒寄過（`last_sent` 不是今天）的訂閱者 | push 觸發、09:30 備援、手動選 live |
+| **live** | 所有 `active` 而且今天還沒寄過（`last_sent` 不是今天）的訂閱者 | push 觸發、值班助理補寄、手動選 live |
 | **test** | 只寄給 ADMIN（shawn901011@gmail.com），主旨前面加「[測試 HH:MM]」，不回寫 `last_sent` | 手動 Run workflow 的預設 |
 
 - live 只寄「今天」這一期（`sections.json` 的 `date` 要等於今天），避免手動重跑時把舊的一期寄出去。
