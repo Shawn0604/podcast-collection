@@ -1,6 +1,6 @@
 {
- "fetched_at": "2026-12-15T15:25:36.349Z",
- "date": "2026-12-15",
+ "fetched_at": "2026-12-16T08:31:41.568Z",
+ "date": "2026-12-16",
  "seed_run": false,
  "active": {
   "markets": 21,
@@ -22,12 +22,12 @@
  "podcasts": {
   "pod:gooaye": [
    {
-    "id": "pod|pod:gooaye|EP722 | 🦦",
-    "title": "EP722 | 🦦",
-    "url": "https://player.soundon.fm/p/954689a5-3096-43a4-a80b-7810b219cef3/episodes/8787d9d0-f781-4f17-8260-a4db2c62a89f",
-    "minutes": 52,
-    "published": "2026-12-12T06:32:25.000Z",
-    "first_seen": "2026-12-12"
+    "id": "pod|pod:gooaye|EP723 | 🦴",
+    "title": "EP723 | 🦴",
+    "url": "https://player.soundon.fm/p/954689a5-3096-43a4-a80b-7810b219cef3/episodes/513483f6-153d-487f-9f82-44dd31bfe0e0",
+    "minutes": 53,
+    "published": "2026-12-16T07:56:04.000Z",
+    "first_seen": "2026-12-16"
    }
   ],
   "pod:mview": [
@@ -50,16 +50,6 @@
     "first_seen": "2026-12-13"
    }
   ],
-  "pod:allin": [
-   {
-    "id": "pod|pod:allin|Anthropic Captures Washington, Regulatory Panic, Open Source Targeted, Fed Hikes, Recession Risk",
-    "title": "Anthropic Captures Washington, Regulatory Panic, Open Source Targeted, Fed Hikes, Recession Risk",
-    "url": "https://allinchamathjason.libsyn.com/anthropic-captures-washington-regulatory-panic-open-source-targeted-fed-hikes-recession-risk",
-    "minutes": 84,
-    "published": "2026-12-12T01:49:00.000Z",
-    "first_seen": "2026-12-12"
-   }
-  ],
   "pod:oddlots": [
    {
     "id": "pod|pod:oddlots|Lina Khan on the Right Way to Regulate AI",
@@ -80,16 +70,6 @@
     "first_seen": "2026-12-15"
    }
   ],
-  "pod:bigtech": [
-   {
-    "id": "pod|pod:bigtech|AI Buildout in Trouble?, Sam Altman’s Future, Dario Unleashed",
-    "title": "AI Buildout in Trouble?, Sam Altman’s Future, Dario Unleashed",
-    "url": "https://www.bigtechnology.com/",
-    "minutes": 55,
-    "published": "2026-12-12T01:29:00.000Z",
-    "first_seen": "2026-12-12"
-   }
-  ],
   "pod:20vc": [
    {
     "id": "pod|pod:20vc|20VC: Inside Creandum: The Inner Workings of Europe's Leading Fund | Why Tripling Revenue Is No Longer Enough | Why Tranched Rounds are a Ponzi Scheme | Are Moats Dead in AI & Is Kingmaking Real with Peter Specht",
@@ -98,14 +78,6 @@
     "minutes": 57,
     "published": "2026-12-14T07:07:00.000Z",
     "first_seen": "2026-12-14"
-   },
-   {
-    "id": "pod|pod:20vc|20VC: $100M ARR in Under 12 Months: Inside Factory's Enterprise Sales Playbook | How to Close Bigger Deals & Hire Elite Sales Reps | The Questions Sales Reps Are Too Scared to Ask But Crucial with Marcello Gallo, CRO @ Factory",
-    "title": "20VC: $100M ARR in Under 12 Months: Inside Factory's Enterprise Sales Playbook | How to Close Bigger Deals & Hire Elite Sales Reps | The Questions Sales Reps Are Too Scared to Ask But Crucial with Marcello Gallo, CRO @ Factory",
-    "url": "https://thetwentyminutevc.libsyn.com/20vc-100m-arr-in-under-12-months-inside-factorys-enterprise-sales-playbook-how-to-close-bigger-deals-hire-elite-sales-reps-the-questions-sales-reps-are-too-scared-to-ask-but-crucial-with-marcello-gallo-cro-factory",
-    "minutes": 62,
-    "published": "2026-12-12T07:07:00.000Z",
-    "first_seen": "2026-12-12"
    }
   ],
   "pod:monetary": [
@@ -162,6 +134,22 @@
   ],
   "pod:tbpn": [
    {
+    "id": "pod|pod:tbpn|Trump Hosts Tech Titans at Mar-a-Lago, Skydive Reactions, Warren Buffett’s Will | Diet TBPN",
+    "title": "Trump Hosts Tech Titans at Mar-a-Lago, Skydive Reactions, Warren Buffett’s Will | Diet TBPN",
+    "url": "https://share.transistor.fm/s/e7109eef",
+    "minutes": 34,
+    "published": "2026-12-15T23:45:54.000Z",
+    "first_seen": "2026-12-16"
+   },
+   {
+    "id": "pod|pod:tbpn|Skydiving into Mar-a-Lago, Warren Buffett's Will, Stolen Cows | Blake Scholl, Ronnie Chatterji, Dan Lahav, Kris Beevers, Tuhin Srivastava, Eric Ho, Philip Zhu",
+    "title": "Skydiving into Mar-a-Lago, Warren Buffett's Will, Stolen Cows | Blake Scholl, Ronnie Chatterji, Dan Lahav, Kris Beevers, Tuhin Srivastava, Eric Ho, Philip Zhu",
+    "url": "https://share.transistor.fm/s/934f5b5f",
+    "minutes": 139,
+    "published": "2026-12-15T22:32:55.000Z",
+    "first_seen": "2026-12-16"
+   },
+   {
     "id": "pod|pod:tbpn|OpenAI Launches Skydive, GPT-6.3 Astra Reactions, Blackwells in China | Diet TBPN",
     "title": "OpenAI Launches Skydive, GPT-6.3 Astra Reactions, Blackwells in China | Diet TBPN",
     "url": "https://share.transistor.fm/s/ca82bf15",
@@ -176,22 +164,6 @@
     "minutes": 111,
     "published": "2026-12-14T21:37:43.000Z",
     "first_seen": "2026-12-15"
-   },
-   {
-    "id": "pod|pod:tbpn|Astra 6.3 Launch, Instinct vs Meta, Jared Sleeper's 2027 Outlook | Soren Monroe-Anderson & Jeff Miller, Jed Rosenzweig, Jared Sleeper, David Tearse, Michael Martocci",
-    "title": "Astra 6.3 Launch, Instinct vs Meta, Jared Sleeper's 2027 Outlook | Soren Monroe-Anderson & Jeff Miller, Jed Rosenzweig, Jared Sleeper, David Tearse, Michael Martocci",
-    "url": "https://share.transistor.fm/s/f3a21916",
-    "minutes": 129,
-    "published": "2026-12-11T22:18:19.000Z",
-    "first_seen": "2026-12-12"
-   },
-   {
-    "id": "pod|pod:tbpn|OpenAI Launches GPT-6.3 Astra, Instinct Expands Beyond iMessage | Diet TBPN",
-    "title": "OpenAI Launches GPT-6.3 Astra, Instinct Expands Beyond iMessage | Diet TBPN",
-    "url": "https://share.transistor.fm/s/4b896305",
-    "minutes": 29,
-    "published": "2026-12-11T21:57:15.000Z",
-    "first_seen": "2026-12-12"
    }
   ]
  },
@@ -201,7 +173,7 @@
     "id": "yt|6YIsxfqqMiU",
     "title": "全球陷入国债危机，各国政府怎么救？",
     "url": "https://www.youtube.com/watch?v=6YIsxfqqMiU",
-    "views": "82萬",
+    "views": "94萬",
     "ago": "1 天前",
     "first_seen": "2026-12-15"
    }
@@ -212,24 +184,24 @@
     "title": "【會員專屬 – 專題影片】流動性問題",
     "url": "https://www.youtube.com/watch?v=X_64wFRHzw0",
     "views": "",
-    "ago": "1 天前",
+    "ago": "2 天前",
     "first_seen": "2026-12-14"
    }
   ],
   "yt:shasha77": [
    {
     "id": "yt|KveYK-y7BRI",
-    "title": "少年刑責、亞裔歧視、紐約治安 ⋯ 梁傑財命案有哪些爭議？為何讓美國亞裔集體恐慌？｜志祺七七",
+    "title": "萬人示威、全美80城上街 ⋯ 梁傑財遇害案，為何讓美國亞裔集體恐慌？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=KveYK-y7BRI",
-    "views": "4.4萬",
-    "ago": "4 小時前",
+    "views": "16萬",
+    "ago": "21 小時前",
     "first_seen": "2026-12-15"
    },
    {
     "id": "yt|KxfuKqzqPFQ",
     "title": "高考榜首自曝作弊、政府發動國家警報⋯AI作弊風暴如何席捲韓國？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=KxfuKqzqPFQ",
-    "views": "15萬",
+    "views": "18萬",
     "ago": "1 天前",
     "first_seen": "2026-12-15"
    },
@@ -261,7 +233,7 @@
     "id": "yt|EigYz2UpgFs",
     "title": "教滑雪太好賺？一堆台灣教練根本沒證照？受傷沒人負責、保險也不賠⋯台灣滑雪亂象有多嚴重？ft. 滑雪教練 Perry 文彥博《強者我朋友》EP 283｜志祺七七",
     "url": "https://www.youtube.com/watch?v=EigYz2UpgFs",
-    "views": "17萬",
+    "views": "18萬",
     "ago": "5 天前",
     "first_seen": "2026-12-11"
    },
@@ -277,7 +249,7 @@
     "id": "yt|-P8ojBRYXdM",
     "title": "【會員提案】數十萬人跟媽祖進香，但不一定信媽祖？為何越來越多年輕人開始走進宮廟？ft. 民族學者 鍾秀雋《強者我朋友》EP 282｜志祺七七",
     "url": "https://www.youtube.com/watch?v=-P8ojBRYXdM",
-    "views": "15萬",
+    "views": "16萬",
     "ago": "7 天前",
     "first_seen": "2026-12-09"
    }
@@ -297,15 +269,15 @@
     "id": "yt|-dx0ee-sBos",
     "title": "英國航空最終章！為了一杯酒、飛一萬公里【Joeman】",
     "url": "https://www.youtube.com/watch?v=-dx0ee-sBos",
-    "views": "13萬",
-    "ago": "5 小時前",
+    "views": "30萬",
+    "ago": "22 小時前",
     "first_seen": "2026-12-15"
    },
    {
     "id": "yt|aL0Cvs0EGSw",
     "title": "花600億開發，AI一個月就破解！盜版GTA6事件會如何衝擊遊戲產業？【Joeman】",
     "url": "https://www.youtube.com/watch?v=aL0Cvs0EGSw",
-    "views": "74萬",
+    "views": "75萬",
     "ago": "6 天前",
     "first_seen": "2026-12-10"
    },
@@ -313,25 +285,9 @@
     "id": "yt|bYLVbSc7HwA",
     "title": "住在慶城街有多爽？為何台北老錢都選這！開箱我看過最誇張的樣品屋！慶城匯《Joe是要看房》 ep.64【Joeman】",
     "url": "https://www.youtube.com/watch?v=bYLVbSc7HwA",
-    "views": "75萬",
+    "views": "77萬",
     "ago": "6 天前",
     "first_seen": "2026-12-10"
-   },
-   {
-    "id": "yt|l33ZjRNtCAE",
-    "title": "聊太多啦～更多不揪哥垃圾話 【Joeman會員專屬】",
-    "url": "https://www.youtube.com/watch?v=l33ZjRNtCAE",
-    "views": "",
-    "ago": "8 天前",
-    "first_seen": "2026-12-08"
-   },
-   {
-    "id": "yt|nZbBRUiLWCk",
-    "title": "超荒謬！隨機邀那些亂私訊我的觀眾來吃飯！【Joeman】",
-    "url": "https://www.youtube.com/watch?v=nZbBRUiLWCk",
-    "views": "188萬",
-    "ago": "8 天前",
-    "first_seen": "2026-12-08"
    }
   ],
   "yt:tsaiaga": [
@@ -357,25 +313,9 @@
     "id": "yt|ySdQkq6aHsE",
     "title": "年夜飯竟成爆料大會!? 滴家互相揭開不為人知的秘密!😂",
     "url": "https://www.youtube.com/watch?v=ySdQkq6aHsE",
-    "views": "21萬",
-    "ago": "3 天前",
+    "views": "22萬",
+    "ago": "4 天前",
     "first_seen": "2026-12-12"
-   },
-   {
-    "id": "yt|AuCYSWQu7tQ",
-    "title": "沒放進正片的新加坡! 童年回憶+江振誠訪問+大表姐真心話【阿滴會員專屬】",
-    "url": "https://www.youtube.com/watch?v=AuCYSWQu7tQ",
-    "views": "",
-    "ago": "8 天前",
-    "first_seen": "2026-12-08"
-   },
-   {
-    "id": "yt|x2D_iCEND9s",
-    "title": "在新加坡退休要準備多少錢? 其實這裡的物價比你想像的親民!🇸🇬",
-    "url": "https://www.youtube.com/watch?v=x2D_iCEND9s",
-    "views": "139萬",
-    "ago": "8 天前",
-    "first_seen": "2026-12-08"
    }
   ]
  },
@@ -501,22 +441,22 @@
    }
   },
   "nba:den": {
-   "record": "13-10",
-   "standing": "3rd in Northwest Division",
+   "record": "14-10",
+   "standing": "2nd in Northwest Division",
    "last": {
-    "date": "2026-12-13T02:30Z",
-    "home": false,
-    "opp": "utah",
-    "opp_name": "Utah Jazz",
-    "us": "137",
-    "them": "123",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-16T04:00Z",
     "home": false,
     "opp": "por",
     "opp_name": "Portland Trail Blazers",
+    "us": "120",
+    "them": "111",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-18T02:00Z",
+    "home": true,
+    "opp": "atl",
+    "opp_name": "Atlanta Hawks",
     "win": false
    }
   },
@@ -581,22 +521,22 @@
    }
   },
   "nba:cle": {
-   "record": "10-15",
-   "standing": "2nd in Central Division",
+   "record": "10-16",
+   "standing": "4th in Central Division",
    "last": {
-    "date": "2026-12-13T01:00Z",
-    "home": true,
-    "opp": "gs",
-    "opp_name": "Golden State Warriors",
-    "us": "106",
-    "them": "116",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-16T01:00Z",
     "home": true,
     "opp": "sa",
     "opp_name": "San Antonio Spurs",
+    "us": "113",
+    "them": "117",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-17T00:00Z",
+    "home": false,
+    "opp": "orl",
+    "opp_name": "Orlando Magic",
     "win": false
    }
   },
@@ -641,22 +581,22 @@
    }
   },
   "nba:sa": {
-   "record": "21-5",
+   "record": "22-5",
    "standing": "1st in Southwest Division",
    "last": {
-    "date": "2026-12-14T00:00Z",
-    "home": true,
-    "opp": "lac",
-    "opp_name": "LA Clippers",
-    "us": "111",
-    "them": "106",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-16T01:00Z",
     "home": false,
     "opp": "cle",
     "opp_name": "Cleveland Cavaliers",
+    "us": "117",
+    "them": "113",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-17T00:30Z",
+    "home": false,
+    "opp": "tor",
+    "opp_name": "Toronto Raptors",
     "win": false
    }
   },
@@ -921,22 +861,22 @@
    }
   },
   "nba:por": {
-   "record": "15-10",
+   "record": "15-11",
    "standing": "2nd in Northwest Division",
    "last": {
-    "date": "2026-12-13T03:00Z",
-    "home": true,
-    "opp": "atl",
-    "opp_name": "Atlanta Hawks",
-    "us": "114",
-    "them": "121",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-16T04:00Z",
     "home": true,
     "opp": "den",
     "opp_name": "Denver Nuggets",
+    "us": "111",
+    "them": "120",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-18T00:00Z",
+    "home": false,
+    "opp": "ind",
+    "opp_name": "Indiana Pacers",
     "win": false
    }
   },
