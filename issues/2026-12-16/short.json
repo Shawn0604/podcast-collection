@@ -1,0 +1,343 @@
+{
+ "date": "2026-12-16",
+ "lang": "zh",
+ "style": "v6",
+ "kind": "新聞事件",
+ "exp": {
+  "id": "E2",
+  "arm": "A"
+ },
+ "title": "10 萬美元保單今天值 330.6 萬台幣，美國批發物價又比預期熱一倍",
+ "series": "新聞解說｜美元",
+ "head": "美國批發物價熱一倍",
+ "head_hl": "美元還會更強嗎？",
+ "cover": [
+  "10 萬美元保單",
+  "值多少台幣？"
+ ],
+ "cover_num": "330.6 萬",
+ "thumb": [
+  "保單多了 18 萬",
+  "美元還會更強？",
+  "10 萬美元＝330.6 萬"
+ ],
+ "thumb_dir": "up",
+ "scenes": [
+  {
+   "type": "beat",
+   "lines": [
+    "10 萬美元保單換成台幣",
+    "330.6 萬，美元還會更強嗎？",
+    "答案在美國物價裡"
+   ],
+   "source": "資料｜FRED 美元兌台幣 2026.12.11（本節目換算）",
+   "els": [
+    {
+     "type": "counter",
+     "at": 0,
+     "count_at": 1,
+     "label": "10 萬美元換成台幣",
+     "value": 330.6,
+     "decimals": 1,
+     "suffix": " 萬",
+     "dir": "up"
+    },
+    {
+     "type": "formula",
+     "at": 2,
+     "label": "本節目換算",
+     "expr": "10 萬 ×（33.06 − 31.25）",
+     "result": "比一年前多約 18 萬",
+     "dir": "up"
+    }
+   ],
+   "thumb": [
+    "10 萬美元保單",
+    "值 330.6 萬台幣"
+   ],
+   "thumb_dir": "up"
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "美國批發物價扣掉食物能源",
+    "11 月漲了 0.4%",
+    "比預期多了一倍"
+   ],
+   "source": "資料｜Yahoo Finance 2026.12.15",
+   "els": [
+    {
+     "type": "split",
+     "at": 2,
+     "cols": [
+      [
+       "市場預期",
+       "0.2%",
+       "",
+       2
+      ],
+      [
+       "實際",
+       "0.4%",
+       "up",
+       1
+      ]
+     ]
+    },
+    {
+     "type": "quote",
+     "at": 2,
+     "meta": "Yahoo Finance｜2026.12.15",
+     "text": "Hotter-than-expected wholesale inflation keeps Fed rate hike in play for January",
+     "hl": [
+      [
+       "rate hike in play for January",
+       2
+      ]
+     ],
+     "zh": "批發物價比預期熱，Fed 1 月升息仍在桌上"
+    }
+   ],
+   "thumb": [
+    "批發物價漲 0.4%",
+    "比預期多一倍"
+   ],
+   "thumb_dir": "up"
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "Fed 1 月再升息的機率",
+    "交易員估大約八成五"
+   ],
+   "source": "資料｜Yahoo Finance 2026.12.15",
+   "els": [
+    {
+     "type": "counter",
+     "at": 0,
+     "count_at": 1,
+     "label": "Fed 1 月再升息的機率",
+     "value": 85,
+     "decimals": 0,
+     "suffix": "%",
+     "dir": "up"
+    },
+    {
+     "type": "chips",
+     "at": 1,
+     "items": [
+      "明年再升 2–3 次"
+     ],
+     "label": "Fed 官員預估",
+     "tone": "up"
+    }
+   ],
+   "thumb": [
+    "Fed 1 月升息",
+    "機率八成五"
+   ],
+   "thumb_dir": "up"
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "道瓊週二跌 786 點",
+    "今年漲幅全吐光"
+   ],
+   "source": "資料｜美聯社、Yahoo Finance 2026.12.15",
+   "els": [
+    {
+     "type": "counter",
+     "at": 0,
+     "count_at": 0,
+     "label": "道瓊 12 月 15 日",
+     "value": 786,
+     "decimals": 0,
+     "suffix": " 點",
+     "dir": "down"
+    },
+    {
+     "type": "note",
+     "at": 1,
+     "label": "本節目判斷",
+     "text": "美國利率越高，美元越容易偏強"
+    }
+   ],
+   "thumb": [
+    "道瓊一天跌 786 點",
+    "今年漲幅吐光"
+   ],
+   "thumb_dir": "down"
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "有美元保單和定存的",
+    "美元強，換回台幣比較多"
+   ],
+   "source": "資料｜美國普查局行事曆；本節目判斷",
+   "els": [
+    {
+     "type": "note",
+     "at": 0,
+     "label": "本節目判斷",
+     "text": "美元強對手上有美元的人比較有利，但不是買賣建議"
+    },
+    {
+     "type": "chips",
+     "at": 1,
+     "items": [
+      "美元強",
+      "換回台幣較多"
+     ],
+     "tone": "up"
+    }
+   ],
+   "thumb": [
+    "有美元保單的",
+    "換匯前看這個"
+   ]
+  },
+  {
+   "type": "question",
+   "lines": [
+    "今晚 9 點半看零售銷售",
+    "你會先換美元嗎？留言告訴我",
+    "先收藏，明天對照",
+    "我是小午，覺得有用，按個追蹤，明天見。"
+   ],
+   "source": "資料｜美國普查局 2026.12.16",
+   "els": [
+    {
+     "type": "datecard",
+     "at": 0,
+     "date": "12.16 21:30",
+     "text": "美國 11 月零售銷售"
+    },
+    {
+     "type": "question",
+     "at": 1,
+     "small": "12 月 16 日晚上公布零售銷售",
+     "big": "手上的美元",
+     "hl": "先換還是先放？"
+    }
+   ]
+  }
+ ],
+ "caption": "10 萬美元的保單，用美元兌台幣 33.06 算，大約是 330.6 萬台幣，比一年前多了約 18 萬（FRED 12/11 匯率，本節目換算）\n\n美國 11 月批發物價扣掉食物和能源漲 0.4%，市場只預期 0.2%。交易員押 Fed 1 月再升息的機率約八成五（Yahoo Finance）\n\n道瓊 12/15 跌 786 點，今年的漲幅全部吐回去。利率可能更高，美元也可能偏強（美聯社）\n\n今晚 9 點半美國公布 11 月零售銷售。你手上的美元，會先換回台幣還是繼續放？",
+ "tags": [
+  "美元",
+  "Fed",
+  "美元保單"
+ ],
+ "evidence": [
+  {
+   "source": "Yahoo Finance",
+   "date": "2026-12-15",
+   "url": "https://finance.yahoo.com/economy/policy/article/ppi-hotter-than-expected-wholesale-inflation-keeps-fed-rate-hike-in-play-for-january-152942880.html",
+   "fact": "11 月批發物價（PPI）扣掉食物、能源、貿易後月增 0.4%，預期 0.2%；交易員估 1 月再升息機率 85%；Fed 上週升息，官員預估明年再升 2 到 3 次"
+  },
+  {
+   "source": "美聯社（Yahoo Finance 轉載）",
+   "date": "2026-12-15",
+   "url": "https://finance.yahoo.com/markets/world-indices/articles/major-us-stock-indexes-fared-211621873.html",
+   "fact": "道瓊 12 月 15 日收 47,713.51 點，跌 786.04 點（1.6%）"
+  },
+  {
+   "source": "Yahoo Finance 直播",
+   "date": "2026-12-15",
+   "url": "https://finance.yahoo.com/markets/live/stock-market-today-tuesday-december-15-dow-sp-500-nasdaq-093033322.html",
+   "fact": "道瓊轉為 2026 年下跌（今年漲幅吐光）；美元走強"
+  },
+  {
+   "source": "美國普查局",
+   "date": "2026-12-16",
+   "url": "https://census.gov/retail/release_schedule.html",
+   "fact": "11 月零售銷售 12 月 16 日公布，台北時間 21:30"
+  },
+  {
+   "source": "FRED（早上五分鐘 12/16 市場數字）",
+   "date": "2026-12-11",
+   "url": "https://fred.stlouisfed.org/series/DEXTAUS",
+   "fact": "美元兌台幣 33.06，比一年前升 5.8%"
+  }
+ ],
+ "derived": [
+  {
+   "value": "330.6",
+   "how": "10 萬美元 × 33.06 = 330.6 萬台幣"
+  },
+  {
+   "value": "31.25",
+   "how": "33.06 ÷ 1.058 ≈ 31.25（一年前匯率）"
+  },
+  {
+   "value": "18",
+   "how": "10 萬 ×（33.06 − 31.25）= 18.1 萬台幣，取約 18 萬"
+  },
+  {
+   "value": "786",
+   "how": "美聯社：道瓊跌 786.04 點，取整數"
+  },
+  {
+   "value": "85",
+   "how": "Yahoo Finance：1 月升息機率 85%，旁白寫八成五"
+  }
+ ],
+ "self_review": {
+  "openings": [
+   "10 萬美元的保單，換成台幣大約 330.6 萬",
+   "美國批發物價漲 0.4%，比預期多了一倍",
+   "道瓊一天跌 786 點，今年的漲幅全部吐回去"
+  ],
+  "picked": 0,
+  "scores": [
+   4,
+   4,
+   5,
+   4,
+   4
+  ],
+  "gates": [
+   1,
+   1,
+   1
+  ],
+  "open": "數字",
+  "from": "今日重點",
+  "emotion": "錢包",
+  "scope": "全球",
+  "alert": "12/14–12/15 沒起來的是甲骨文、油價、台股收盤；這支不做台股行情，改用 12/6 起來過的美元保單當第一句，接今天的美國物價",
+  "angle": {
+   "text": "美國批發物價比預期熱一倍，接上長輩手上的美元保單今天值多少台幣",
+   "why_unique": "台灣媒體只報 PPI 數字和升息機率，沒有算給美元保單族看",
+   "searched": [
+    "美國 批發物價 PPI 美元保單 台幣 12月",
+    "美國生產者物價 升息 美元保單 site:facebook.com"
+   ],
+   "found": "沒有"
+  },
+  "resonance": "很多長輩有美元保單和美元定存，換匯時就會想到匯率",
+  "learn": "美國批發物價扣掉食物能源漲 0.4%，是預期的兩倍，Fed 1 月升息機率約八成五",
+  "wallet": "Fed 可能再升息、美元可能偏強，手上有美元保單、美元定存的人換回台幣會多一些",
+  "forward": "美元強，換回台幣比較多",
+  "peer": "學 12/6 自己的保單精華（14,973 次）：第一句就是他手上的保單值多少台幣，再講原因",
+  "topics": [
+   {
+    "t": "10 萬美元保單值 330.6 萬，美國批發物價熱一倍",
+    "kind": "新聞事件",
+    "why": "過錢包門檻，美元保單題材起來過，今天有新的物價數字"
+   },
+   {
+    "t": "輝達比 10 月高點少近一半、市值蒸發約 2.8 兆美元",
+    "kind": "新聞事件",
+    "why": "有怕的情緒，但跟 55 歲台灣長輩的口袋接得比較遠"
+   },
+   {
+    "t": "台股一天跌 926 點",
+    "kind": "台股行情",
+    "why": "昨天傍晚已做，流量警示也說不要做台股行情"
+   }
+  ]
+ }
+}
