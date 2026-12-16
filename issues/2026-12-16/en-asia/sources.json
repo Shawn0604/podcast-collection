@@ -1,0 +1,103 @@
+{
+ "date": "2026-12-16",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Yahoo Finance",
+   "title": "US prices run hot again",
+   "url": "https://finance.yahoo.com/economy/policy/article/ppi-hotter-than-expected-wholesale-inflation-keeps-fed-rate-hike-in-play-for-january-152942880.html",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "US November PPI",
+   "published": "2026-12-15",
+   "tier": "原始報導",
+   "confirm": "https://qz.com/wholesale-prices-november-core-inflation-ppi-121526",
+   "why": "Sets the odds of a January Fed hike, which moves the dollar and Asian stocks"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "The Taiwan Times",
+   "title": "Taiwan stocks drop 2.5%",
+   "url": "https://thetaiwantimes.com/en/finance/taiwan-stocks-plunge-over-900-points-as-tsmc-drops-and-36-00-989114",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Taiwan stocks Dec 15",
+   "published": "2026-12-15",
+   "tier": "原始報導",
+   "confirm": "https://www.cna.com.tw/news/afe/202612150145.aspx",
+   "why": "A 2.5% drop hits most Taiwan savers"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "TradingKey",
+   "title": "Korea slips below 5,000",
+   "url": "https://www.tradingkey.com/analysis/stocks/more/262349212-japan-south-korea-stocks-kospi-nikkei-softbank-sk-hynix-samsung-kioxia-tradingkey",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Korea stocks Dec 15",
+   "published": "2026-12-15",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "Korea and Taiwan chip stocks are moving together on AI worries"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "Yahoo Finance",
+   "title": "Nvidia hits a 2026 low",
+   "url": "https://finance.yahoo.com/markets/article/nvidia-stock-falls-2-stock-hits-new-2026-low-as-headwinds-mount-162034358.html",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Nvidia new low",
+   "published": "2026-12-15",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/markets/live/stock-market-today-tuesday-december-15-dow-sp-500-nasdaq-093033322.html",
+   "why": "Nvidia drives Asian chip suppliers and big tech funds"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "a16z",
+   "title": "AI Needs a New Capital Playbook | Alan Waxman",
+   "url": "https://a16z.simplecast.com/episodes/ai-needs-a-new-capital-playbook-alan-waxman-XeHhP76J",
+   "length": "53 min",
+   "verified": "media.json",
+   "event": "AI capital needs",
+   "published": "2026-12-15",
+   "tier": "",
+   "confirm": "",
+   "why": "Explains the AI funding worries behind the chip sell-off"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "US Census Bureau",
+   "title": "US November retail sales",
+   "url": "https://census.gov/retail/release_schedule.html",
+   "length": "",
+   "verified": "webfetch",
+   "event": "US November retail sales",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": ""
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Bank of Japan",
+   "title": "BOJ December meeting",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "BOJ December meeting",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": ""
+  }
+ ]
+}

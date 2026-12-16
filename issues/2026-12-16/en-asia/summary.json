@@ -1,0 +1,27 @@
+{
+ "date": "2026-12-16",
+ "subject": "📬 Dec 16 | Hot US prices put a January Fed hike in play",
+ "headline": "US core wholesale prices rose twice as fast as expected, putting a January Fed hike in play",
+ "takeaways": [
+  "US core wholesale prices rose twice as fast as expected. A January Fed hike now looks likely.",
+  "Nvidia closed at its lowest since May 2025. Asia's chip stocks are feeling it too.",
+  "Taiwan fell 2.5% on Tuesday, with Korea close behind. AI funding worries still weigh on chips."
+ ],
+ "takeaway_events": [
+  "US November PPI",
+  "Nvidia new low",
+  "Taiwan stocks Dec 15"
+ ],
+ "items": 5,
+ "dropped": [
+  {
+   "title": "Trump-Xi dinner and truce extension",
+   "why": "No reliable report of the outcome before push"
+  },
+  {
+   "title": "Nikkei down 0.8%",
+   "why": "Just a move, no clear new reason"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used markets_table.js --en. Its English output still had the Chinese label 持平 in one cell; replaced with 'flat' (tool bug, numbers unchanged)."
+}
