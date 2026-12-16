@@ -315,13 +315,16 @@
    "baseline": "每週 +80",
    "target": "每週 +120",
    "metric_note": "FB 粉專每週新追蹤（insights 的 follows，後台〈受眾〉）。12/3 前 7 天 +80；同時看每千人觸及的追蹤（learning.js follow_rate，reach 滿 100 的貼文）。和開頭實驗 G-2026-12-02-3 同時進行，兩組都有提示，不影響那個比較",
-   "status": "measuring",
+   "status": "done",
    "created": "2026-12-03",
    "started": "2026-12-03",
    "check_on": "2026-12-17",
    "started_by": "auto",
    "approved_by": "使用者 2026-12-03「你要自己列清單去讓整個專案不斷迭代」",
-   "updated": "2026-12-16T03:14:09.566Z"
+   "updated": "2026-12-17T12:00:00.000Z",
+   "outcome": "no_effect",
+   "result": "（自動結案、前後比只當參考）每千位看到的人帶來的追蹤 A 1.9、B 1.5，B 是 A 的 ×0.82（90% 區間 ×0.57～×1.75），觀察期結束",
+   "closed": "2026-12-17"
   },
   {
    "id": "G-2026-12-03-2",
