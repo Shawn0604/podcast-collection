@@ -1,0 +1,39 @@
+{
+ "date": "2026-12-16",
+ "subject": "📬 Dec 16 | UK inflation holds at 3.6% before the rate call",
+ "headline": "UK inflation held at 3.6% in November, a bit below forecasts, a day before the Bank of England decides",
+ "takeaways": [
+  "UK inflation held at 3.6% in November, a bit below forecasts. That may make Thursday's Bank of England hike less certain.",
+  "The UK dropped its car finance payout scheme. Drivers owed money must now claim from lenders directly.",
+  "US wholesale prices ran hot, so a January Fed hike looks likely. That could keep the dollar strong."
+ ],
+ "takeaway_events": [
+  "UK November CPI",
+  "UK car finance scheme dropped",
+  "US November PPI"
+ ],
+ "items": 4,
+ "dropped": [
+  {
+   "title": "UK jobs: unemployment 4.7%, pay growth slows to 3.4%",
+   "why": "Cut for length; the inflation item carries the Bank of England story"
+  },
+  {
+   "title": "Trump-Xi dinner in Doral",
+   "why": "No confirmed outcome yet; only reports that a truce extension is being studied"
+  },
+  {
+   "title": "US House defence bill with ASML export curbs",
+   "why": "Floor vote outcome not confirmed; covered the bill on Dec 13"
+  },
+  {
+   "title": "European stocks fall 1.2%, banks lead",
+   "why": "Only an aggregator source opened; the car finance item covers the UK bank angle"
+  },
+  {
+   "title": "20VC: inside Creandum",
+   "why": "Not tied to today's news"
+  }
+ ],
+ "notes": "Yahoo markets fetch failed; used markets_table.js --en (FRED, 1-4 days behind); refresh_markets.js swaps in Yahoo on push. US PPI and Nvidia items reused from the Asia edition (same links). Calendar Census link verified in the Asia edition. media.json fetched 2026-12-15. 持平 replaced with flat. UK CPI (7 AM London) from MoneyWeek's live blog at 07:00 UTC, confirmed by Trading Economics; consensus 3.7% per TIOmarkets preview (Dec 14). ONS bulletin itself not opened."
+}

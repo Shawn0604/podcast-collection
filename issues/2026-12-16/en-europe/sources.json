@@ -1,0 +1,103 @@
+{
+ "date": "2026-12-16",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "MoneyWeek",
+   "title": "UK inflation holds at 3.6%",
+   "url": "https://moneyweek.com/economy/news/live/inflation-cpi-november-2026-report",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "UK November CPI",
+   "published": "2026-12-16",
+   "tier": "原始報導",
+   "confirm": "https://tradingeconomics.com/united-kingdom/inflation-cpi",
+   "why": "The last big number before Thursday's Bank of England decision"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Yahoo Finance",
+   "title": "US prices run hot again",
+   "url": "https://finance.yahoo.com/economy/policy/article/ppi-hotter-than-expected-wholesale-inflation-keeps-fed-rate-hike-in-play-for-january-152942880.html",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "US November PPI",
+   "published": "2026-12-15",
+   "tier": "原始報導",
+   "confirm": "https://qz.com/wholesale-prices-november-core-inflation-ppi-121526",
+   "why": "Sets the odds of a January Fed hike, which moves the dollar against the euro and pound"
+  },
+  {
+   "section": "tw",
+   "type": "Official",
+   "source": "Financial Conduct Authority",
+   "title": "UK scraps its car finance payout plan",
+   "url": "https://www.fca.org.uk/news/statements/fca-not-defend-motor-finance-scheme-legal-challenges-sets-out-no-scheme-plans",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "UK car finance scheme dropped",
+   "published": "2026-12-15",
+   "tier": "一手",
+   "confirm": "https://finance.yahoo.com/economy/policy/articles/car-finance-compensation-changes-mean-163208263.html",
+   "why": "Millions of UK drivers were in line for payouts and now must claim on their own"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "Yahoo Finance",
+   "title": "Nvidia hits a 2026 low",
+   "url": "https://finance.yahoo.com/markets/article/nvidia-stock-falls-2-stock-hits-new-2026-low-as-headwinds-mount-162034358.html",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Nvidia new low",
+   "published": "2026-12-15",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/markets/live/stock-market-today-tuesday-december-15-dow-sp-500-nasdaq-093033322.html",
+   "why": "Nvidia sets the mood for tech stocks, including Europe’s chip names"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "US Census Bureau",
+   "title": "US November retail sales",
+   "url": "https://census.gov/retail/release_schedule.html",
+   "length": "",
+   "verified": "earlier edition",
+   "event": "US November retail sales",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": ""
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Bank of England",
+   "title": "BoE December decision",
+   "url": "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates",
+   "length": "",
+   "verified": "webfetch",
+   "event": "BoE December decision",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": ""
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "ECB December decision",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+   "length": "",
+   "verified": "webfetch",
+   "event": "ECB December decision",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": ""
+  }
+ ]
+}
