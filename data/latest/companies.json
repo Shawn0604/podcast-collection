@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-10",
+ "fetched": "2026-12-17",
  "_說明": "由 tool/fetch_companies.js 產生，請勿手改；名單與說明在 content/companies.json",
  "source": {
   "name": "SEC EDGAR",
@@ -783,99 +783,109 @@
   },
   "broadcom": {
    "v": 2,
-   "acc": "0001730168-26-000080",
-   "form": "10-Q",
-   "filed": "2026-09-10",
-   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/0001730168-26-000080-index.htm",
-   "doc": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/avgo-20260802.htm",
+   "acc": "0001730168-26-000094",
+   "form": "10-K",
+   "filed": "2026-12-16",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/0001730168-26-000094-index.htm",
+   "doc": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/avgo-20261101.htm",
    "fy": "2026",
-   "fp": "Q3",
+   "fp": "FY",
    "cur": "USD",
    "period": {
-    "start": "2026-05-04",
-    "end": "2026-08-02",
-    "days": 90
+    "start": "2025-11-03",
+    "end": "2026-11-01",
+    "days": 363
    },
    "is": {
-    "revenue": 29591000000,
-    "cost": 9135000000,
-    "rnd": 2895000000,
-    "op": 15955000000,
-    "pretax": 15275000000,
-    "tax": 2187000000,
-    "net": 13088000000
+    "revenue": 106531000000,
+    "cost": 33518000000,
+    "rnd": 11826000000,
+    "op": 54742000000,
+    "pretax": 52255000000,
+    "tax": 6789000000,
+    "net": 45466000000
    },
    "is_prev": {
-    "revenue": 15952000000,
-    "cost": 5249000000,
-    "rnd": 3050000000,
-    "op": 5887000000,
-    "pretax": 5285000000,
-    "tax": 1145000000,
-    "net": 4140000000
+    "revenue": 63887000000,
+    "cost": 20593000000,
+    "rnd": 10977000000,
+    "op": 25484000000,
+    "pretax": 22729000000,
+    "tax": -397000000,
+    "net": 23126000000
    },
    "bs": {
-    "date": "2026-08-02",
-    "assets": 188148000000,
-    "liabilities": 88458000000,
-    "equity": 99690000000,
-    "cash": 23975000000
+    "date": "2026-11-01",
+    "assets": 203203000000,
+    "liabilities": 90715000000,
+    "equity": 112488000000,
+    "cash": 28624000000
    },
    "cf": {
     "start": "2025-11-03",
-    "end": "2026-08-02",
-    "ocf": 32950000000,
-    "capex": 1013000000
+    "end": "2026-11-01",
+    "ocf": 47239000000,
+    "capex": 1958000000
    },
    "dims": {
     "srt:ProductOrServiceAxis=us-gaap:ProductMember": {
-     "rev": 24279000000
+     "rev": 85483000000
     },
     "srt:ProductOrServiceAxis=avgo:SubscriptionsandServicesMember": {
-     "rev": 5312000000
+     "rev": 21048000000
     },
     "srt:ProductOrServiceAxis=us-gaap:ProductMember|srt:StatementGeographicalAxis=srt:AmericasMember": {
-     "rev": 2642000000
+     "rev": 9310000000
     },
     "srt:ProductOrServiceAxis=us-gaap:ProductMember|srt:StatementGeographicalAxis=srt:AsiaPacificMember": {
-     "rev": 20199000000
+     "rev": 71124000000
     },
     "srt:ProductOrServiceAxis=us-gaap:ProductMember|srt:StatementGeographicalAxis=us-gaap:EMEAMember": {
-     "rev": 1438000000
+     "rev": 5049000000
     },
     "srt:ProductOrServiceAxis=avgo:SubscriptionsandServicesMember|srt:StatementGeographicalAxis=srt:AmericasMember": {
-     "rev": 2871000000
+     "rev": 11671000000
     },
     "srt:ProductOrServiceAxis=avgo:SubscriptionsandServicesMember|srt:StatementGeographicalAxis=srt:AsiaPacificMember": {
-     "rev": 745000000
+     "rev": 2671000000
     },
     "srt:ProductOrServiceAxis=avgo:SubscriptionsandServicesMember|srt:StatementGeographicalAxis=us-gaap:EMEAMember": {
-     "rev": 1696000000
+     "rev": 6706000000
     },
     "srt:StatementGeographicalAxis=srt:AmericasMember": {
-     "rev": 5513000000
+     "rev": 20981000000
     },
     "srt:StatementGeographicalAxis=srt:AsiaPacificMember": {
-     "rev": 20944000000
+     "rev": 73795000000
     },
     "srt:StatementGeographicalAxis=us-gaap:EMEAMember": {
-     "rev": 3134000000
+     "rev": 11755000000
     },
     "us-gaap:StatementBusinessSegmentsAxis=avgo:SemiconductorSolutionsMember": {
-     "rev": 20839000000,
-     "op": 12770000000
+     "rev": 74897000000,
+     "op": 45688000000
     },
     "us-gaap:StatementBusinessSegmentsAxis=avgo:InfrastructureSoftwareMember": {
-     "rev": 8752000000,
-     "op": 7325000000
+     "rev": 31634000000,
+     "op": 25712000000
+    },
+    "srt:StatementGeographicalAxis=country:TW": {
+     "rev": 25793000000
+    },
+    "srt:StatementGeographicalAxis=country:SG": {
+     "rev": 21895000000
+    },
+    "srt:StatementGeographicalAxis=country:US": {
+     "rev": 18449000000
+    },
+    "srt:StatementGeographicalAxis=avgo:ChinaincludingHongKongMember": {
+     "rev": 14470000000
+    },
+    "srt:StatementGeographicalAxis=avgo:AllOtherGeographiesMemberMember": {
+     "rev": 25924000000
     }
    },
    "quarters": [
-    [
-     "2024-11-03",
-     14054000000,
-     4324000000
-    ],
     [
      "2025-02-02",
      14916000000,
@@ -910,6 +920,11 @@
      "2026-08-02",
      29591000000,
      13088000000
+    ],
+    [
+     "2026-11-01",
+     35442000000,
+     15719000000
     ]
    ]
   },

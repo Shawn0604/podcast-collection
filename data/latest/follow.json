@@ -1,6 +1,6 @@
 {
- "fetched_at": "2026-12-16T09:30:21.246Z",
- "date": "2026-12-16",
+ "fetched_at": "2026-12-17T00:02:26.586Z",
+ "date": "2026-12-17",
  "seed_run": false,
  "active": {
   "markets": 21,
@@ -40,14 +40,14 @@
     "first_seen": "2026-12-14"
    }
   ],
-  "pod:macromicro": [
+  "pod:allin": [
    {
-    "id": "pod|pod:macromicro|After Meeting EP. 225｜製造業天崩開局穿越整治鷹派聯準會",
-    "title": "After Meeting EP. 225｜製造業天崩開局穿越整治鷹派聯準會",
-    "url": "https://player.soundon.fm/p/d2aab16c-3a70-4023-b52b-e50f07852ecd/episodes/322b0e80-97b9-4eb4-9f01-bbcc5e37fc23",
-    "minutes": 48,
-    "published": "2026-12-12T23:00:00.000Z",
-    "first_seen": "2026-12-13"
+    "id": "pod|pod:allin|Andy Jassy: Amazon's AI Buildout, $1T AWS, Open Source, NYC vs Amazon & the Data Center Fight",
+    "title": "Andy Jassy: Amazon's AI Buildout, $1T AWS, Open Source, NYC vs Amazon & the Data Center Fight",
+    "url": "https://allinchamathjason.libsyn.com/andy-jassy-amazons-ai-buildout-1t-aws-open-source-nyc-vs-amazon-the-data-center-fight",
+    "minutes": 67,
+    "published": "2026-12-16T17:00:00.000Z",
+    "first_seen": "2026-12-17"
    }
   ],
   "pod:oddlots": [
@@ -70,6 +70,16 @@
     "first_seen": "2026-12-15"
    }
   ],
+  "pod:bigtech": [
+   {
+    "id": "pod|pod:bigtech|The Case For Open Source AI — With Clem Delangue",
+    "title": "The Case For Open Source AI — With Clem Delangue",
+    "url": "https://www.bigtechnology.com/",
+    "minutes": 44,
+    "published": "2026-12-16T16:23:00.000Z",
+    "first_seen": "2026-12-17"
+   }
+  ],
   "pod:20vc": [
    {
     "id": "pod|pod:20vc|20VC: Inside Creandum: The Inner Workings of Europe's Leading Fund | Why Tripling Revenue Is No Longer Enough | Why Tranched Rounds are a Ponzi Scheme | Are Moats Dead in AI & Is Kingmaking Real with Peter Specht",
@@ -88,17 +98,17 @@
     "minutes": 95,
     "published": "2026-12-15T14:02:00.000Z",
     "first_seen": "2026-12-15"
-   },
-   {
-    "id": "pod|pod:monetary|George Robertson: AI Bankruptcies Risk Depression & a Bond Surge | Liability Bubble & Private Sector QE Unwind",
-    "title": "George Robertson: AI Bankruptcies Risk Depression & a Bond Surge | Liability Bubble & Private Sector QE Unwind",
-    "url": "",
-    "minutes": 90,
-    "published": "2026-12-12T23:32:00.000Z",
-    "first_seen": "2026-12-13"
    }
   ],
   "pod:a16z": [
+   {
+    "id": "pod|pod:a16z|The Big Ideas Shaping 2027",
+    "title": "The Big Ideas Shaping 2027",
+    "url": "https://a16z.simplecast.com/episodes/the-big-ideas-shaping-2027-_BxegxWB",
+    "minutes": 26,
+    "published": "2026-12-16T11:00:00.000Z",
+    "first_seen": "2026-12-17"
+   },
    {
     "id": "pod|pod:a16z|AI Needs a New Capital Playbook | Alan Waxman",
     "title": "AI Needs a New Capital Playbook | Alan Waxman",
@@ -122,14 +132,6 @@
     "minutes": 69,
     "published": "2026-12-13T11:00:00.000Z",
     "first_seen": "2026-12-14"
-   },
-   {
-    "id": "pod|pod:a16z|What If Superintelligence Belonged to Everyone? | Prime Intellect",
-    "title": "What If Superintelligence Belonged to Everyone? | Prime Intellect",
-    "url": "https://a16z.simplecast.com/episodes/what-if-superintelligence-belonged-to-everyone-prime-intellect-1R31CvIJ",
-    "minutes": 15,
-    "published": "2026-12-12T11:00:00.000Z",
-    "first_seen": "2026-12-12"
    }
   ],
   "pod:tbpn": [
@@ -173,8 +175,8 @@
     "id": "yt|6YIsxfqqMiU",
     "title": "全球陷入国债危机，各国政府怎么救？",
     "url": "https://www.youtube.com/watch?v=6YIsxfqqMiU",
-    "views": "94萬",
-    "ago": "1 天前",
+    "views": "101萬",
+    "ago": "2 天前",
     "first_seen": "2026-12-15"
    }
   ],
@@ -190,19 +192,27 @@
   ],
   "yt:shasha77": [
    {
+    "id": "yt|k_ojiRGjYHs",
+    "title": "普通人的帳號為何被盯上？假投票詐騙是如何運作的？揭秘LINE 盜號產業鍊！｜志祺七七",
+    "url": "https://www.youtube.com/watch?v=k_ojiRGjYHs",
+    "views": "6.1萬",
+    "ago": "13 小時前",
+    "first_seen": "2026-12-17"
+   },
+   {
     "id": "yt|KveYK-y7BRI",
-    "title": "半數亞裔曾遇仇恨行為，僅兩成多通報？梁傑財遇害案，為何讓亞裔不再沉默？｜志祺七七",
+    "title": "少年刑責、亞裔歧視、紐約治安 ⋯ 梁傑財命案有哪些爭議？為何讓美國亞裔集體恐慌？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=KveYK-y7BRI",
-    "views": "16萬",
-    "ago": "22 小時前",
+    "views": "20萬",
+    "ago": "1 天前",
     "first_seen": "2026-12-15"
    },
    {
     "id": "yt|KxfuKqzqPFQ",
-    "title": "被懷疑作弊後自殺身亡⋯韓國「滿分天才」為何跌落神壇？AI作弊風暴如何震撼韓國？｜志祺七七",
+    "title": "高考榜首自曝作弊、政府發動國家警報⋯AI作弊風暴如何席捲韓國？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=KxfuKqzqPFQ",
-    "views": "18萬",
-    "ago": "1 天前",
+    "views": "19萬",
+    "ago": "2 天前",
     "first_seen": "2026-12-15"
    },
    {
@@ -210,7 +220,7 @@
     "title": "【真心話 🗳️ 12月號】嘴上說討厭政治世襲，選舉還是投政二代？志祺怎麼看？",
     "url": "https://www.youtube.com/watch?v=UtuSCh3kGes",
     "views": "",
-    "ago": "3 天前",
+    "ago": "4 天前",
     "first_seen": "2026-12-12"
    },
    {
@@ -218,23 +228,23 @@
     "title": "縣市首長近一半來自政治家族！台灣政二代為何特別多？這是好是壞？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=rG-UFDq82Yk",
     "views": "20萬",
-    "ago": "3 天前",
+    "ago": "4 天前",
     "first_seen": "2026-12-12"
    },
    {
     "id": "yt|5ZcqDHLCAVs",
-    "title": "美國議員指控說謊、輝達法務長證詞也對不上！黃仁勳聽證會上堅稱不知情，為何沒人買單？｜志祺七七",
+    "title": "曾握有美國安全許可，黃仁勳卻沒申報與黃樂的關係！美國機密有外洩嗎？兩場聽證會說了什麼？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=5ZcqDHLCAVs",
     "views": "19萬",
-    "ago": "4 天前",
+    "ago": "5 天前",
     "first_seen": "2026-12-12"
    },
    {
     "id": "yt|EigYz2UpgFs",
     "title": "教滑雪太好賺？一堆台灣教練根本沒證照？受傷沒人負責、保險也不賠⋯台灣滑雪亂象有多嚴重？ft. 滑雪教練 Perry 文彥博《強者我朋友》EP 283｜志祺七七",
     "url": "https://www.youtube.com/watch?v=EigYz2UpgFs",
-    "views": "18萬",
-    "ago": "5 天前",
+    "views": "19萬",
+    "ago": "6 天前",
     "first_seen": "2026-12-11"
    },
    {
@@ -242,16 +252,8 @@
     "title": "爭議事件狂上榜！黃仁勳只排第 9！Google 年度搜尋排行榜大公開！《今天不讀稿》EP 071｜志祺七七",
     "url": "https://www.youtube.com/watch?v=FvPlrnh-BkE",
     "views": "15萬",
-    "ago": "6 天前",
-    "first_seen": "2026-12-10"
-   },
-   {
-    "id": "yt|-P8ojBRYXdM",
-    "title": "【會員提案】數十萬人跟媽祖進香，但不一定信媽祖？為何越來越多年輕人開始走進宮廟？ft. 民族學者 鍾秀雋《強者我朋友》EP 282｜志祺七七",
-    "url": "https://www.youtube.com/watch?v=-P8ojBRYXdM",
-    "views": "16萬",
     "ago": "7 天前",
-    "first_seen": "2026-12-09"
+    "first_seen": "2026-12-10"
    }
   ],
   "yt:chuchushoe": [
@@ -260,17 +262,33 @@
     "title": "新世界線兩個結局全跑完！我和李泰最後能走到一起嗎？｜女王的遊戲：盛世天下 女帝篇 EP2｜啾啾鞋",
     "url": "https://www.youtube.com/watch?v=Y9JuGnjc8xg",
     "views": "11萬",
-    "ago": "5 天前",
+    "ago": "6 天前",
     "first_seen": "2026-12-11"
    }
   ],
   "yt:joeman": [
    {
+    "id": "yt|CnYmMmFkFZU",
+    "title": "小朱幫我把電視錢賺回來了【Joeman會員專屬】",
+    "url": "https://www.youtube.com/watch?v=CnYmMmFkFZU",
+    "views": "",
+    "ago": "13 小時前",
+    "first_seen": "2026-12-17"
+   },
+   {
+    "id": "yt|VIiwumfjwak",
+    "title": "史上最忙！建文結婚前的一個月！【Joeman】",
+    "url": "https://www.youtube.com/watch?v=VIiwumfjwak",
+    "views": "55萬",
+    "ago": "14 小時前",
+    "first_seen": "2026-12-17"
+   },
+   {
     "id": "yt|-dx0ee-sBos",
     "title": "英國航空最終章！為了一杯酒、飛一萬公里【Joeman】",
     "url": "https://www.youtube.com/watch?v=-dx0ee-sBos",
-    "views": "30萬",
-    "ago": "23 小時前",
+    "views": "36萬",
+    "ago": "1 天前",
     "first_seen": "2026-12-15"
    },
    {
@@ -278,15 +296,15 @@
     "title": "花600億開發，AI一個月就破解！盜版GTA6事件會如何衝擊遊戲產業？【Joeman】",
     "url": "https://www.youtube.com/watch?v=aL0Cvs0EGSw",
     "views": "75萬",
-    "ago": "6 天前",
+    "ago": "7 天前",
     "first_seen": "2026-12-10"
    },
    {
     "id": "yt|bYLVbSc7HwA",
     "title": "住在慶城街有多爽？為何台北老錢都選這！開箱我看過最誇張的樣品屋！慶城匯《Joe是要看房》 ep.64【Joeman】",
     "url": "https://www.youtube.com/watch?v=bYLVbSc7HwA",
-    "views": "77萬",
-    "ago": "6 天前",
+    "views": "78萬",
+    "ago": "7 天前",
     "first_seen": "2026-12-10"
    }
   ],
@@ -295,8 +313,8 @@
     "id": "yt|Qwn0Q6S8pUs",
     "title": "【亞妮的離職畢業典禮】恭喜從大頭佛工作室畢業了！",
     "url": "https://www.youtube.com/watch?v=Qwn0Q6S8pUs",
-    "views": "",
-    "ago": "",
+    "views": "20萬",
+    "ago": "14 小時前",
     "first_seen": "2026-12-15"
    }
   ],
@@ -306,7 +324,7 @@
     "title": "滴妹消失的這一年，到底在幹嘛? feat. 滴妹｜滴scussion EP42",
     "url": "https://www.youtube.com/watch?v=c_fpT8eBNM4",
     "views": "",
-    "ago": "1 天前",
+    "ago": "2 天前",
     "first_seen": "2026-12-15"
    },
    {
