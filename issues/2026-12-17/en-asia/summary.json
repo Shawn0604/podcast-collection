@@ -1,0 +1,23 @@
+{
+ "date": "2026-12-17",
+ "subject": "📬 Dec 17 | US shoppers held up, keeping a Fed hike in play",
+ "headline": "US core spending beat forecasts, keeping a January Fed hike in play",
+ "takeaways": [
+  "US shoppers spent more than expected outside gas. A January Fed hike still looks likely.",
+  "Japan's central bank decides on Friday. A hike could make the yen pricier.",
+  "Micron reports early Friday, Taipei time. It's a key test for Asia's memory chip stocks."
+ ],
+ "takeaway_events": [
+  "US November retail sales",
+  "BOJ December meeting",
+  "Micron earnings"
+ ],
+ "items": 3,
+ "dropped": [
+  {
+   "title": "Asia markets close Dec 16",
+   "why": "Could not find a verified English report in time"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used markets_table.js --en."
+}
