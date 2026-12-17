@@ -1,0 +1,35 @@
+{
+ "date": "2026-12-17",
+ "subject": "📬 Dec 17 | Rate day for the UK and the eurozone",
+ "headline": "The Bank of England and the ECB both decide on rates today, and both are expected to hike",
+ "takeaways": [
+  "The Bank of England decides at noon. A hike to 4.25% would push UK borrowing costs higher.",
+  "The ECB also decides today. A third hike this year could lift euro mortgage rates.",
+  "US shoppers spent more than expected outside gas. That keeps a January Fed hike in play."
+ ],
+ "takeaway_events": [
+  "BoE December decision",
+  "ECB December decision",
+  "US November retail sales"
+ ],
+ "items": 4,
+ "dropped": [
+  {
+   "title": "Europe stocks close Dec 16",
+   "why": "Could not open a dated report for Wednesday's session"
+  },
+  {
+   "title": "Trump-Xi Miami meeting",
+   "why": "No confirmed outcome from a primary or original source"
+  },
+  {
+   "title": "Big Technology: Hugging Face CEO on open-source AI",
+   "why": "Not tied to today's news"
+  },
+  {
+   "title": "Puma profit warning",
+   "why": "Monday's news, no new development"
+  }
+ ],
+ "notes": "Yahoo markets fetch failed; used markets_table.js --en (持平 replaced with flat). US retail sales and All-In items reused from the Asia edition (same links). BoE preview from Express & Star (PA, Dec 13), confirmed by Morningstar UK preview; ECB preview from AFP via Malay Mail (Dec 14), confirmed by Morningstar. Decisions come out after this edition is sent. media.json fetched 2026-12-17."
+}
