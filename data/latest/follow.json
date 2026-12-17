@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-17T00:02:26.586Z",
+ "fetched_at": "2026-12-17T01:47:16.775Z",
  "date": "2026-12-17",
  "seed_run": false,
  "active": {
@@ -195,13 +195,13 @@
     "id": "yt|k_ojiRGjYHs",
     "title": "普通人的帳號為何被盯上？假投票詐騙是如何運作的？揭秘LINE 盜號產業鍊！｜志祺七七",
     "url": "https://www.youtube.com/watch?v=k_ojiRGjYHs",
-    "views": "6.1萬",
-    "ago": "13 小時前",
+    "views": "6.6萬",
+    "ago": "14 小時前",
     "first_seen": "2026-12-17"
    },
    {
     "id": "yt|KveYK-y7BRI",
-    "title": "少年刑責、亞裔歧視、紐約治安 ⋯ 梁傑財命案有哪些爭議？為何讓美國亞裔集體恐慌？｜志祺七七",
+    "title": "半數亞裔曾遇仇恨行為，僅兩成多通報？梁傑財遇害案，為何讓亞裔不再沉默？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=KveYK-y7BRI",
     "views": "20萬",
     "ago": "1 天前",
@@ -209,9 +209,9 @@
    },
    {
     "id": "yt|KxfuKqzqPFQ",
-    "title": "高考榜首自曝作弊、政府發動國家警報⋯AI作弊風暴如何席捲韓國？｜志祺七七",
+    "title": "被懷疑作弊後自殺身亡⋯韓國「滿分天才」為何跌落神壇？AI作弊風暴如何震撼韓國？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=KxfuKqzqPFQ",
-    "views": "19萬",
+    "views": "20萬",
     "ago": "2 天前",
     "first_seen": "2026-12-15"
    },
@@ -233,7 +233,7 @@
    },
    {
     "id": "yt|5ZcqDHLCAVs",
-    "title": "曾握有美國安全許可，黃仁勳卻沒申報與黃樂的關係！美國機密有外洩嗎？兩場聽證會說了什麼？｜志祺七七",
+    "title": "美國議員指控說謊、輝達法務長證詞也對不上！黃仁勳聽證會上堅稱不知情，為何沒人買單？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=5ZcqDHLCAVs",
     "views": "19萬",
     "ago": "5 天前",
@@ -272,15 +272,15 @@
     "title": "小朱幫我把電視錢賺回來了【Joeman會員專屬】",
     "url": "https://www.youtube.com/watch?v=CnYmMmFkFZU",
     "views": "",
-    "ago": "13 小時前",
+    "ago": "15 小時前",
     "first_seen": "2026-12-17"
    },
    {
     "id": "yt|VIiwumfjwak",
     "title": "史上最忙！建文結婚前的一個月！【Joeman】",
     "url": "https://www.youtube.com/watch?v=VIiwumfjwak",
-    "views": "55萬",
-    "ago": "14 小時前",
+    "views": "57萬",
+    "ago": "15 小時前",
     "first_seen": "2026-12-17"
    },
    {
@@ -295,7 +295,7 @@
     "id": "yt|aL0Cvs0EGSw",
     "title": "花600億開發，AI一個月就破解！盜版GTA6事件會如何衝擊遊戲產業？【Joeman】",
     "url": "https://www.youtube.com/watch?v=aL0Cvs0EGSw",
-    "views": "75萬",
+    "views": "76萬",
     "ago": "7 天前",
     "first_seen": "2026-12-10"
    },
@@ -313,8 +313,8 @@
     "id": "yt|Qwn0Q6S8pUs",
     "title": "【亞妮的離職畢業典禮】恭喜從大頭佛工作室畢業了！",
     "url": "https://www.youtube.com/watch?v=Qwn0Q6S8pUs",
-    "views": "20萬",
-    "ago": "14 小時前",
+    "views": "21萬",
+    "ago": "15 小時前",
     "first_seen": "2026-12-15"
    }
   ],
@@ -515,6 +515,8 @@
     "home": false,
     "opp": "bkn",
     "opp_name": "Brooklyn Nets",
+    "us": "58",
+    "them": "61",
     "win": false
    }
   },
@@ -558,26 +560,6 @@
     "win": false
    }
   },
-  "nba:hou": {
-   "record": "19-7",
-   "standing": "2nd in Southwest Division",
-   "last": {
-    "date": "2026-12-15T01:30Z",
-    "home": true,
-    "opp": "ny",
-    "opp_name": "New York Knicks",
-    "us": "107",
-    "them": "113",
-    "win": false
-   },
-   "next": {
-    "date": "2026-12-17T01:30Z",
-    "home": true,
-    "opp": "mil",
-    "opp_name": "Milwaukee Bucks",
-    "win": false
-   }
-  },
   "nba:min": {
    "record": "20-7",
    "standing": "1st in Northwest Division",
@@ -615,6 +597,8 @@
     "home": false,
     "opp": "tor",
     "opp_name": "Toronto Raptors",
+    "us": "56",
+    "them": "50",
     "win": false
    }
   },
@@ -655,6 +639,8 @@
     "home": false,
     "opp": "cha",
     "opp_name": "Charlotte Hornets",
+    "us": "63",
+    "them": "80",
     "win": false
    }
   },
@@ -835,6 +821,8 @@
     "home": true,
     "opp": "sa",
     "opp_name": "San Antonio Spurs",
+    "us": "50",
+    "them": "56",
     "win": false
    }
   },
@@ -855,6 +843,8 @@
     "home": true,
     "opp": "dal",
     "opp_name": "Dallas Mavericks",
+    "us": "61",
+    "them": "58",
     "win": false
    }
   },
@@ -875,6 +865,8 @@
     "home": true,
     "opp": "lac",
     "opp_name": "LA Clippers",
+    "us": "80",
+    "them": "63",
     "win": false
    }
   },
@@ -939,5 +931,10 @@
    }
   }
  },
- "failed": []
+ "failed": [
+  {
+   "key": "nba:hou",
+   "error": "Unexpected end of JSON input"
+  }
+ ]
 }
