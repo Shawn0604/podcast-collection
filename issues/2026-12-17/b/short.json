@@ -1,0 +1,341 @@
+{
+ "date": "2026-12-17",
+ "lang": "zh",
+ "style": "v6",
+ "slot": "b",
+ "title": "美中休戰 1 月 10 日到期晚宴沒談延長，台灣 153 億美元軍援還卡著",
+ "series": "新聞解說｜美中",
+ "head": "美中休戰沒談延長",
+ "head_hl": "台灣軍售成籌碼？",
+ "cover": [
+  "美中休戰",
+  "只剩 24 天"
+ ],
+ "cover_num": "US$153 億",
+ "scenes": [
+  {
+   "type": "beat",
+   "lines": [
+    "美中貿易休戰",
+    "1 月 10 日到期",
+    "只剩 24 天",
+    "邁阿密晚宴",
+    "沒有談出延長"
+   ],
+   "source": "資料｜美聯社 2026.12.13；Latin Times 2026.12.16",
+   "els": [
+    {
+     "type": "counter",
+     "at": 0,
+     "count_at": 2,
+     "label": "美中休戰到期倒數",
+     "value": 24,
+     "decimals": 0,
+     "suffix": " 天"
+    },
+    {
+     "type": "chips",
+     "at": 4,
+     "items": [
+      "沒有延長"
+     ],
+     "label": "G20 邁阿密晚宴",
+     "tone": "warn"
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "休戰從 2025 年 10 月開始",
+    "讓兩國避開三位數關稅",
+    "這次晚宴談了兩個半小時"
+   ],
+   "source": "資料｜雅虎財經 2026.12.14；美聯社 2026.12.13",
+   "els": [
+    {
+     "type": "timeline",
+     "at": 0,
+     "nodes": [
+      [
+       "2025.10",
+       "休戰開始"
+      ],
+      [
+       "2026.05",
+       "北京會面"
+      ],
+      [
+       "12.15",
+       "邁阿密晚宴"
+      ],
+      [
+       "01.10",
+       "休戰到期"
+      ]
+     ],
+     "steps": [
+      0,
+      0,
+      2,
+      2
+     ]
+    },
+    {
+     "type": "chips",
+     "at": 1,
+     "items": [
+      "三位數關稅"
+     ],
+     "label": "休戰讓兩國避開",
+     "tone": "warn"
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "川普上週說會延長",
+    "白宮卻說",
+    "晚宴不會有任何宣布",
+    "結果真的沒有"
+   ],
+   "source": "資料｜雅虎財經 2026.12.14；CEO Economy 2026.12.16",
+   "els": [
+    {
+     "type": "quote",
+     "at": 0,
+     "meta": "川普｜雅虎財經 2026.12.14",
+     "text": "We'll extend it, yeah.",
+     "hl": [
+      [
+       "extend it",
+       0
+      ]
+     ],
+     "zh": "我們會延長，對。"
+    },
+    {
+     "type": "quote",
+     "at": 1,
+     "meta": "白宮發言人｜2026.12.14",
+     "text": "We are not expecting any announcements from this event.",
+     "hl": [
+      [
+       "not expecting any announcements",
+       2
+      ]
+     ],
+     "zh": "我們不預期這場活動會有任何宣布。"
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "新華社說",
+    "兩國同意晶片合作",
+    "美國願意多賣晶片給中國",
+    "白宮還沒證實"
+   ],
+   "source": "資料｜新華社（Latin Times、Archyde 整理 2026.12.16）",
+   "els": [
+    {
+     "type": "entity",
+     "at": 0,
+     "name": "新華社",
+     "sub": "中國官方媒體"
+    },
+    {
+     "type": "checks",
+     "at": 1,
+     "items": [
+      [
+       "晶片合作",
+       "中方說法",
+       1
+      ],
+      [
+       "多賣晶片",
+       "白宮未證實",
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "台灣也在這盤棋裡",
+    "140 億美元對台軍售",
+    "5 月之後就擱著",
+    "川普說這是",
+    "很好的談判籌碼"
+   ],
+   "source": "資料｜美聯社 2026.12.13",
+   "els": [
+    {
+     "type": "counter",
+     "at": 1,
+     "count_at": 1,
+     "label": "對台軍售（美元）",
+     "value": 140,
+     "decimals": 0,
+     "suffix": " 億"
+    },
+    {
+     "type": "quote",
+     "at": 3,
+     "meta": "川普｜美聯社 2026.12.13",
+     "text": "a very good negotiating chip",
+     "hl": [
+      [
+       "negotiating chip",
+       4
+      ]
+     ],
+     "zh": "很好的談判籌碼"
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "本節目換算",
+    "軍售加安全援助",
+    "共 153 億美元",
+    "約 5,058 億台幣"
+   ],
+   "source": "資料｜美聯社 2026.12.13；匯率 FRED 2026.12.11",
+   "els": [
+    {
+     "type": "bars",
+     "at": 0,
+     "label": "卡住的對台援助（美元）",
+     "items": [
+      [
+       "軍售",
+       140,
+       "140 億",
+       1,
+       "hl"
+      ],
+      [
+       "安全援助",
+       13,
+       "13 億",
+       1,
+       "dim"
+      ]
+     ]
+    },
+    {
+     "type": "formula",
+     "at": 2,
+     "label": "本節目換算",
+     "expr": "(140 億 + 13 億) × 33.06",
+     "result": "約 5,058 億台幣"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "lines": [
+    "1 月 10 日到期",
+    "分析師估會延半年到一年",
+    "你猜延長還是破局？留言告訴我",
+    "先收藏，1 月 10 日拿出來對照",
+    "想每天免費收到，連結在下方，明天見。"
+   ],
+   "source": "資料｜美聯社 2026.12.13；Archyde 2026.12.16",
+   "els": [
+    {
+     "type": "datecard",
+     "at": 0,
+     "date": "01.10",
+     "text": "美中休戰到期"
+    },
+    {
+     "type": "question",
+     "at": 1,
+     "small": "接下來看",
+     "big": "休戰 1 月 10 日到期",
+     "hl": "延長還是破局？"
+    }
+   ]
+  }
+ ],
+ "caption": "美中貿易休戰 1/10 到期，只剩 24 天。12/15 川普和習近平在邁阿密 G20 晚宴談了約兩個半小時，沒有宣布延長，這是兩人今年第四次見面（美聯社、Latin Times）\n\n川普上週說「會延長」，白宮則說這場晚宴不會有任何宣布。新華社說兩國同意在晶片合作，白宮還沒證實；中方確認訂 200 架波音（雅虎財經、新華社）\n\n140 億美元的對台軍售加上 13 億美元安全援助還沒放行，川普曾說對台軍售是很好的談判籌碼。本節目換算約 5,058 億台幣（美聯社）\n\n你覺得 1/10 之前會延長休戰，還是重回關稅戰？",
+ "tags": [
+  "美中貿易",
+  "對台軍售",
+  "川習會"
+ ],
+ "evidence": [
+  {
+   "source": "美聯社（The Korea Times 轉載）",
+   "date": "2026-12-13",
+   "url": "https://www.koreatimes.co.kr/world/20261213/trump-xi-prepare-to-meet-again-as-nvidia-fallout-leaves-rockier-path-for-us-china-relations",
+   "fact": "休戰 1 月 10 日到期；第四次川習見面；140 億美元軍售、13 億美元安全援助等待放行；川普 2026 年 5 月北京會面後擱置軍售，稱對台軍售是 a very good negotiating chip"
+  },
+  {
+   "source": "雅虎財經",
+   "date": "2026-12-14",
+   "url": "https://finance.yahoo.com/markets/article/g20-summit-kicks-off-in-miami-with-a-vietnam-trade-deal-expected-and-another-trump-xi-meeting-100000131.html",
+   "fact": "休戰 2025 年 10 月宣布，讓美中避開三位數關稅，1 月 10 日到期；川普說 We'll extend it；白宮發言人 Anna Kelly：not expecting any announcements"
+  },
+  {
+   "source": "Latin Times",
+   "date": "2026-12-16",
+   "url": "https://www.latintimes.com/g20-summit-brazil-rejects-doral-declaration-trump-xi-truce-602874",
+   "fact": "12 月 15 日 Doral 晚宴約 2.5 小時，沒有宣布延長；新華社：美國願意多出口晶片、同意晶片合作，白宮週三晚間未證實；中方確認 200 架波音訂單；休戰 2027 年 1 月 10 日到期"
+  },
+  {
+   "source": "Archyde",
+   "date": "2026-12-16",
+   "url": "https://www.archyde.com/trump-xi-agree-on-chip-cooperation-on-g20-sidelines-trade-truce-unresolved/",
+   "fact": "新華社：雙方同意晶片合作；盤古智庫徐昕拓估休戰會延長 6 個月到 1 年"
+  },
+  {
+   "source": "CEO Economy",
+   "date": "2026-12-16",
+   "url": "https://ceoeconomy.com/article/g20-summit-closes-in-doral-without-us-china-tariff-truce-extension",
+   "fact": "G20 結束，沒有宣布美中關稅休戰延長"
+  }
+ ],
+ "derived": [
+  {
+   "value": "24",
+   "how": "2026-12-17 到 2027-01-10 相差 24 天"
+  },
+  {
+   "value": "153",
+   "how": "140 億 + 13 億 = 153 億美元"
+  },
+  {
+   "value": "5,058",
+   "how": "153 億美元 × 33.06（FRED 12/11 匯率，見 12/16 短影音）= 5,058.2 億台幣"
+  },
+  {
+   "value": "33.06",
+   "how": "FRED 12/11 美元兌台幣匯率（12/16 短影音已用）"
+  },
+  {
+   "value": "140",
+   "how": "14 billion 美元＝140 億美元"
+  },
+  {
+   "value": "13",
+   "how": "1.3 billion 美元＝13 億美元"
+  },
+  {
+   "value": "200",
+   "how": "Latin Times 2026-12-16：中方確認 200 架波音"
+  },
+  {
+   "value": "2025",
+   "how": "休戰 2025 年 10 月宣布（雅虎財經）"
+  }
+ ]
+}
