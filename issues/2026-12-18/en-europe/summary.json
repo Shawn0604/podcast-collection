@@ -1,0 +1,27 @@
+{
+ "date": "2026-12-18",
+ "subject": "📬 Dec 18 | The ECB hikes again while the UK holds",
+ "headline": "The ECB raised rates to 2.75% while the Bank of England held at 4%",
+ "takeaways": [
+  "The ECB raised rates to 2.75%, its third hike this year. Euro loans may stay pricey into spring.",
+  "The Bank of England held rates in a close vote. A February hike is still possible.",
+  "Japan raised rates to their highest since 1995. Cheap yen borrowing keeps getting less cheap."
+ ],
+ "takeaway_events": [
+  "ECB December decision",
+  "BoE December decision",
+  "BOJ December decision"
+ ],
+ "items": 5,
+ "dropped": [
+  {
+   "title": "Odd Lots: what a big AI compute buyer sees",
+   "why": "Already in the Asia edition and not tied to Europe"
+  },
+  {
+   "title": "UK November retail sales",
+   "why": "Comes out after this edition is sent; listed in What's next"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used markets_table.js --en offline (持平 replaced with flat). Nvidia item reused from the Asia edition (same link, verified there). ECB confirmed by Babypips, BoE by The UK Pulse, BOJ by Nippon.com (Jiji). European close from Reuters via AOL. media.json fetched 2026-12-18."
+}
