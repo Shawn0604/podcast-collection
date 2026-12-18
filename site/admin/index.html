@@ -1737,7 +1737,7 @@ async function renderQuality() {
   const gap = '<div class="card"><h2>還沒解開的一題：主影片看不完</h2><p class="note">主影片看完率 ' + g.main.watch + '%、3 秒還在看 ' + g.main.hold3 + '%；精華看完率 ' + g.clip.watch + '%、3 秒還在看 ' + g.clip.hold3 + '%。「封面 vs 直接開始」的實驗看不出差別，所以不是片頭封面；目前只知道主影片長、比較難看完</p>'
     + '<table class="tbl q-t"><tr><th>日期</th><th>主影片看完率</th><th>主影片 3 秒還在看</th><th>精華看完率</th></tr>' + tr.slice().reverse().map(d => '<tr><td>' + md(d.date) + '</td><td>' + cell(d.main.watch) + '</td><td>' + cell(d.main.hold3) + '</td><td>' + cell(d.clip.watch) + '</td></tr>').join('') + '</table></div>';
   const so = q.solo, sv = x => x && x.n ? '<b>' + nfmt(x.views) + '</b> 次・看完 ' + x.watch + '%・破 1,000 ' + x.k1 + ' 支（' + x.n + ' 支）' : '還沒有';
-  const soloCard = so ? '<div class="card"><h2>獨立短片 vs 剪出來的精華</h2><p class="note">' + md(so.since) + ' 起傍晚改發 6 支獨立短片（精華 5–10，每支照 10–13 秒、4–5 句、4 個以上數字寫）；早上那支照舊剪 3 段（精華 1–3）。同一段時間並排比觀看中位數</p>'
+  const soloCard = so ? '<div class="card"><h2>獨立短片 vs 剪出來的精華</h2><p class="note">' + md(so.since) + ' 起傍晚改發 6 支獨立短片（精華 5–10，每支照 10–13 秒、4–5 句、4 個以上數字寫；12-19 字數上限 52→42：實際 30 段精華每字 0.2–0.42 秒）；早上那支照舊剪 3 段（精華 1–3）。同一段時間並排比觀看中位數</p>'
     + '<div class="grid g2"><div class="q-big"><span class="note">獨立短片</span>' + sv(so.solo) + '</div><div class="q-big"><span class="note">剪出來的精華</span>' + sv(so.cut) + '</div></div></div>' : '';
   main.innerHTML = '<h1>影片品質</h1><p class="sub">只用我們自己的 FB 影片比，不看別人；每次部署更新（FB 數字每晚台北 23:30 抓）</p>' + yesterdayCard() + soloCard + parts + o1 + gap;
   main.querySelectorAll('[data-go]').forEach(a => { a.onclick = e => { e.stopPropagation(); show(a.dataset.go); }; });

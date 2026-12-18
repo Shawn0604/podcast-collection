@@ -124,8 +124,10 @@ const WALLET = /台股|台積電|加權|0050|0056|00878|00919|ETF|存股|配息|
 const OPEN1_FROM = '2026-12-19';
 // 傍晚改發 6 支獨立短片（使用者 2026-12-18：「為啥不要直接獨立做更短的影片」→「照這個方式做」。12/02–12/17 FB 精華占觀看 87%、追蹤 84%；破 1,000 的 7 支精華都是 10–13 秒、6 支是 4–5 句、4 個以上數字）：
 //   b/short.json 寫 "solo": true，6 場 beat 各是一支獨立短片（可以是不同的事）＋最後一場 question（只是流程需要，不發）。主影片不發，6 場各剪成一支、全部發
-const SOLO_FROM = '2026-12-19', LIMITS6SOLO = { scenes: [7, 7], chars: [200, 360] }, SOLO_BEAT = { lines: [4, 5], chars: [28, 52], nums: 4 };
-function soloCheck(j, errors) {
+const SOLO_FROM = '2026-12-19', LIMITS6SOLO = { scenes: [7, 7], chars: [200, 360] }, SOLO_BEAT = { lines: [4, 5], chars: [28, 42], nums: 4 };
+// 字數上限 42（2026-12-19 核對）：12/13–12/18 實際 30 段精華，Charon 每字 0.2–0.42 秒（中位數 0.32）＋片尾約 1 秒；範本 12/02 南韓那段約 42 字＝13.7 秒。
+//   52 字在慢的那天會到 15–17 秒（14 秒以上的精華中位數只有 12 次觀看）
+function soloCheck(j, errors, warns) {
   if (!j.solo) return;
   if (String(j.date || '') < SOLO_FROM) return errors.push('solo（獨立短片）' + SOLO_FROM + ' 起才有');
   if (j.slot !== 'b') return errors.push('solo（獨立短片）只用在傍晚那支（b/short.json，"slot": "b"）');
@@ -138,6 +140,7 @@ function soloCheck(j, errors) {
     const c = t.replace(/[\s，、。！？：；「」]/g, '').length;
     if (c < SOLO_BEAT.chars[0] || c > SOLO_BEAT.chars[1]) errors.push(at + '：旁白 ' + SOLO_BEAT.chars.join('–') + ' 字（約 10–13 秒；14 秒以上的精華中位數只有 12 次），現在 ' + c + ' 字');
     if (L[0] && (OPEN1_LEAD.test(L[0]) || /^.{1,3}也/.test(L[0]) || /什麼關係/.test(L[0]))) errors.push(at + '：第一句要單獨看得懂（「誰＋做了什麼」），不要接前一支：' + L[0]);
+    if (!OPEN1_RECORD.test(t)) warns.push(at + '：沒有紀錄級的字（第一次、翻倍、創紀錄、N 年來最高…）；破 1,000 的範本有，不擋');
     const hd = String(s.head || '').trim(), hh = String(s.head_hl || '').trim();
     if (!hd || hd.length > 12 || !hh || hh.length > 12) errors.push(at + '：要寫 head（這支的標題前半，12 字內）和 head_hl（亮綠色的後半，12 字內），畫面最上方兩行大字');
     if (!String(s.caption || '').trim() || String(s.caption).length > 160) errors.push(at + '：要寫 caption（這支的貼文說明，60–160 字，括號寫來源）');
@@ -426,7 +429,7 @@ function check(dir, opts) {
   const sc = Array.isArray(j.scenes) ? j.scenes : [];
   const v6 = j.style === 'v6';
   let chars = 0;
-  if (v6) { chars = checkV6(j, errors); if (j.solo) soloCheck(j, errors); else open1(j, errors, warns); if (!reverted(j)) { warns.push(...hintsV6(j)); if (!opts.noRepeat) warns.push(...hintsSequel(j, folder, isB)); } }
+  if (v6) { chars = checkV6(j, errors); if (j.solo) soloCheck(j, errors, warns); else open1(j, errors, warns); if (!reverted(j)) { warns.push(...hintsV6(j)); if (!opts.noRepeat) warns.push(...hintsSequel(j, folder, isB)); } }
   else {
   if (sc.length < LIMITS.scenes[0] || sc.length > LIMITS.scenes[1]) errors.push('scenes 要 ' + LIMITS.scenes.join('–') + ' 場，現在 ' + sc.length);
   const v5 = j.style === 'v5';
