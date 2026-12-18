@@ -1,0 +1,23 @@
+{
+ "date": "2026-12-18",
+ "subject": "📬 Dec 18 | Taiwan raises rates for the first time since 2024",
+ "headline": "Taiwan raised rates to 2.125%, its highest since 2008",
+ "takeaways": [
+  "Taiwan raised rates for the first time since 2024. Mortgages there may cost a bit more.",
+  "Micron posted record sales and sees more growth. Its shares still slipped after hours.",
+  "Nvidia jumped almost 12% and lifted Wall Street. Asian chip stocks may follow today."
+ ],
+ "takeaway_events": [
+  "Taiwan December rate hike",
+  "Micron earnings",
+  "US chip rally Dec 17"
+ ],
+ "items": 4,
+ "dropped": [
+  {
+   "title": "BOJ expected to hike to 1.5%",
+   "why": "Decision comes later today; only reported expectations so far"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used markets_table.js --en offline. Its --en output labels flat rows in Chinese (持平); replaced that word with flat, numbers untouched."
+}

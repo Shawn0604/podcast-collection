@@ -1,0 +1,75 @@
+{
+ "date": "2026-12-18",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Reuters",
+   "title": "Taiwan raises rates",
+   "url": "https://kfgo.com/2026/12/17/taiwan-hikes-benchmark-interest-rate-to-curb-inflation-for-first-time-in-three-years/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Taiwan December rate hike",
+   "published": "2026-12-17",
+   "tier": "原始報導",
+   "confirm": "https://www.cna.com.tw/news/afe/202612170233.aspx",
+   "why": "Taiwan's first hike since 2024 affects mortgages and the Taiwan dollar"
+  },
+  {
+   "section": "tw",
+   "type": "Official",
+   "source": "Micron IR",
+   "title": "Micron beats, then slips",
+   "url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "Micron earnings",
+   "published": "2026-12-17",
+   "tier": "一手",
+   "confirm": "https://www.benzinga.com/markets/earnings/26/12/64277691/micron-earnings-q1-fy2027",
+   "why": "Micron is the bellwether for Asian memory makers"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "The Motley Fool",
+   "title": "Nvidia leads a big rally",
+   "url": "https://www.fool.com/coverage/stock-market-today/2026/12/17/stock-market-today-dec-17-nvidia-jumps-on-renewed-ai-chip-demand-ahead-of-micron-earnings/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "US chip rally Dec 17",
+   "published": "2026-12-17",
+   "tier": "原始報導",
+   "confirm": "https://en.oninvest.com/article/u-s-stocks-posted-their-strongest-gain-in-nearly-a-month-since-huang-returned-to-nvidia",
+   "why": "AI chip demand worries have driven Asian tech stocks for weeks"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "What GPU renters are seeing",
+   "url": "https://omny.fm/shows/odd-lots/how-modal-is-building-cloud-infrastructure-for-ai-compute",
+   "length": "51 min",
+   "verified": "media.json",
+   "event": "AI compute rental market",
+   "published": "2026-12-17",
+   "why": "A buyer-side view of AI chip demand"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Bank of Japan",
+   "title": "BOJ December decision",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Bank of Japan",
+   "title": "BOJ January decision",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "verified": "webfetch"
+  }
+ ]
+}
