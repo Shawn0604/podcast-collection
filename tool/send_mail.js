@@ -366,7 +366,7 @@ async function telegramPost(j, live, lang) {
 
 // 社群發文結果寫進「社群紀錄」（tool/social_log.js），後台「今天」的社群發文卡片讀它。只記正式寄送，測試模式不記
 const { logSocial } = require('./social_log');
-const { socialStopped } = require('../site/admin/rules.js');  // 停發的平台（使用者 2026-12-12）
+const { socialStopped, amStopped } = require('../site/admin/rules.js');  // 停發的平台（使用者 2026-12-12）
 const socialStatus = r => r === 'posted-text' ? 'text' : r === 'posted-fallback' ? 'posted' : r === 'no-image' ? 'failed' : r;
 // 發文失敗（網路或平台一時出錯）：30 秒後再試一次。各平台發之前都會先查今天貼過沒有，所以重試不會重複貼
 const pause = ms => new Promise(r => setTimeout(r, ms));
@@ -455,7 +455,8 @@ async function main() {
   const enFile = path.join(dir, en.sub, 'sections.json');
   // 通知和後台用一般說法（使用者：後台名稱從使用者的角度寫）
   const ED = { 'en-asia': '英文亞洲版', 'en-europe': '英文歐洲版', 'en-americas': '英文美洲版', en: '舊的單一英文版' }, WV = { asia: '亞洲', europe: '歐洲', americas: '美洲' };
-  if (jEn && en.fallback) enErr = [enErr, ED[enCandidates(enWave)[0]] + '還沒推上來，' + WV[enWave] + '時段的英文讀者改收' + ED[en.sub]].filter(Boolean).join('；');
+  // 英文美洲版停做後（rules.js EN_AMERICAS_STOP），美洲時段改收歐洲版是正常情況，不算錯誤
+  if (jEn && en.fallback && !(enWave === 'americas' && amStopped(d))) enErr = [enErr, ED[enCandidates(enWave)[0]] + '還沒推上來，' + WV[enWave] + '時段的英文讀者改收' + ED[en.sub]].filter(Boolean).join('；');
   // summary.json 讀進來：三件事的備援（tool/takeaways.js），LINE 卡片、Telegram、Threads、Facebook、Instagram 都用
   const tkm = require('./takeaways');
   tkm.withSummary(j, dir);
