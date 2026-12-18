@@ -141,10 +141,12 @@ body{font-family:var(--sans);color:var(--ink);position:relative}
 #src{position:absolute;left:64px;right:64px;top:1290px;font:500 25px var(--mono);color:var(--sub);border-left:4px solid var(--dim);padding-left:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 傍晚獨立短片（"solo"，2026-12-19，使用者：畫面做得更精美）：一支只講一件事，所以
    標題是這一支自己的鉤子（兩行、大字）、數字卡放大置中、外框一圈亮綠光、字幕裡的數字上亮綠色。早上那支不受影響 */
-/* 使用者 2026-12-19：「同一行像那個億就不是同一個字體」→ 標題、標籤維持原本字體，只把「數字＋中文單位／中文」擠在同一行的地方
-   （大數字＋億、長條的「3 元」、雙欄「967.6 億」、算式、日期卡、資料來源）整行改成同一套黑體，數字用等寬數字對齊 */
-body.solo .counter .num,body.solo .split .v,body.solo .bars .v,body.solo .formula .ex,body.solo .datecard .dd,body.solo #src{font-family:var(--sans);font-variant-numeric:tabular-nums;letter-spacing:0}
-body.solo .counter .num,body.solo .split .v,body.solo .bars .v{font-weight:900}
+/* 使用者 2026-12-19：「同一行像那個億就不是同一個字體」→ 試過只改同一行，使用者：「算了 全部同一套黑體」
+   → 獨立短片的標題、數字、字幕、標籤、資料來源全部用同一套黑體（Noto Sans TC），數字用等寬數字對齊 */
+body.solo{--serif:var(--sans);--mono:var(--sans);font-variant-numeric:tabular-nums}
+body.solo .quote .en{font-family:var(--sans)}
+body.solo #title{font-weight:900}
+body.solo .counter .num,body.solo .split .v,body.solo .bars .v{font-weight:900;letter-spacing:0}
 body.solo #series{font-size:30px}
 body.solo #title{white-space:normal;font:800 74px/1.22 var(--serif);margin-top:22px}
 body.solo #title .hl{display:block;margin-left:0}
