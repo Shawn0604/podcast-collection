@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-18T00:32:01.737Z",
+ "fetched_at": "2026-12-18T21:57:05.306Z",
  "fred": [
   {
    "key": "fred-SP500",
@@ -7,8 +7,8 @@
    "name": "S&P 500 指數",
    "yoy": false,
    "latest": {
-    "date": "2026-12-16",
-    "value": 6974.08
+    "date": "2026-12-17",
+    "value": 7196.6
    },
    "page": "https://fred.stlouisfed.org/series/SP500"
   },
@@ -18,8 +18,8 @@
    "name": "Nasdaq 綜合指數",
    "yoy": false,
    "latest": {
-    "date": "2026-12-16",
-    "value": 23448.5
+    "date": "2026-12-17",
+    "value": 24420.18
    },
    "page": "https://fred.stlouisfed.org/series/NASDAQCOM"
   },
@@ -29,8 +29,8 @@
    "name": "VIX 波動率指數",
    "yoy": false,
    "latest": {
-    "date": "2026-12-16",
-    "value": 23.77
+    "date": "2026-12-17",
+    "value": 20.38
    },
    "page": "https://fred.stlouisfed.org/series/VIXCLS"
   },
@@ -40,8 +40,8 @@
    "name": "美國 10 年期公債殖利率",
    "yoy": false,
    "latest": {
-    "date": "2026-12-16",
-    "value": 4.9
+    "date": "2026-12-17",
+    "value": 4.99
    },
    "page": "https://fred.stlouisfed.org/series/DGS10"
   },
@@ -51,8 +51,8 @@
    "name": "美國 2 年期公債殖利率",
    "yoy": false,
    "latest": {
-    "date": "2026-12-16",
-    "value": 4.71
+    "date": "2026-12-17",
+    "value": 4.81
    },
    "page": "https://fred.stlouisfed.org/series/DGS2"
   },
@@ -73,8 +73,8 @@
    "name": "美國 30 年期公債殖利率",
    "yoy": false,
    "latest": {
-    "date": "2026-12-16",
-    "value": 5.3
+    "date": "2026-12-17",
+    "value": 5.38
    },
    "page": "https://fred.stlouisfed.org/series/DGS30"
   },
@@ -95,8 +95,8 @@
    "name": "美國 10 年期實質殖利率（TIPS）",
    "yoy": false,
    "latest": {
-    "date": "2026-12-16",
-    "value": 2.81
+    "date": "2026-12-17",
+    "value": 2.86
    },
    "page": "https://fred.stlouisfed.org/series/DFII10"
   },
@@ -128,7 +128,7 @@
    "name": "Fed 目標利率上限",
    "yoy": false,
    "latest": {
-    "date": "2026-12-17",
+    "date": "2026-12-18",
     "value": 4.25
    },
    "page": "https://fred.stlouisfed.org/series/DFEDTARU"
@@ -150,8 +150,8 @@
    "name": "美國高收益債利差",
    "yoy": false,
    "latest": {
-    "date": "2026-12-16",
-    "value": 3.89
+    "date": "2026-12-17",
+    "value": 3.71
    },
    "page": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"
   },
@@ -161,8 +161,8 @@
    "name": "美國投資等級公司債利差",
    "yoy": false,
    "latest": {
-    "date": "2026-12-16",
-    "value": 1.03
+    "date": "2026-12-17",
+    "value": 0.99
    },
    "page": "https://fred.stlouisfed.org/series/BAMLC0A0CM"
   },
@@ -172,8 +172,8 @@
    "name": "美國 BBB 級公司債利差",
    "yoy": false,
    "latest": {
-    "date": "2026-12-16",
-    "value": 1.29
+    "date": "2026-12-17",
+    "value": 1.25
    },
    "page": "https://fred.stlouisfed.org/series/BAMLC0A4CBBB"
   },
@@ -1162,72 +1162,72 @@
    "ticker": "MU",
    "concept": "capex",
    "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
-   "latest_quarter": "2026-09-03",
+   "latest_quarter": "2026-12-03",
    "ttm": {
-    "end": "2026-09-03",
-    "value": 30712000000
+    "end": "2026-12-03",
+    "value": 38533000000
    },
-   "filing_page": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/"
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/"
   },
   {
    "key": "sec-MU-NetCashProvidedByUsedInOperatingActivities",
    "ticker": "MU",
    "concept": "operating_cash_flow",
    "tag": "NetCashProvidedByUsedInOperatingActivities",
-   "latest_quarter": "2026-09-03",
+   "latest_quarter": "2026-12-03",
    "ttm": {
-    "end": "2026-09-03",
-    "value": 89675000000
+    "end": "2026-12-03",
+    "value": 129512000000
    },
-   "filing_page": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/"
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/"
   },
   {
    "key": "sec-MU-RevenueFromContractWithCustomerExcludingAssessedTax",
    "ticker": "MU",
    "concept": "revenue",
    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
-   "latest_quarter": "2026-09-03",
+   "latest_quarter": "2026-12-03",
    "ttm": {
-    "end": "2026-09-03",
-    "value": 133188000000
+    "end": "2026-12-03",
+    "value": 183158000000
    },
-   "filing_page": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/"
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/"
   },
   {
    "key": "sec-MU-OperatingIncomeLoss",
    "ticker": "MU",
    "concept": "operating_income",
    "tag": "OperatingIncomeLoss",
-   "latest_quarter": "2026-09-03",
+   "latest_quarter": "2026-12-03",
    "ttm": {
-    "end": "2026-09-03",
-    "value": 99340000000
+    "end": "2026-12-03",
+    "value": 145967000000
    },
-   "filing_page": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/"
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/"
   },
   {
    "key": "sec-MU-NetIncomeLoss",
    "ticker": "MU",
    "concept": "net_income",
    "tag": "NetIncomeLoss",
-   "latest_quarter": "2026-09-03",
+   "latest_quarter": "2026-12-03",
    "ttm": {
-    "end": "2026-09-03",
-    "value": 84969000000
+    "end": "2026-12-03",
+    "value": 126940000000
    },
-   "filing_page": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/"
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/"
   },
   {
    "key": "sec-MU-ResearchAndDevelopmentExpense",
    "ticker": "MU",
    "concept": "rnd",
    "tag": "ResearchAndDevelopmentExpense",
-   "latest_quarter": "2026-09-03",
+   "latest_quarter": "2026-12-03",
    "ttm": {
-    "end": "2026-09-03",
-    "value": 5650000000
+    "end": "2026-12-03",
+    "value": 6334000000
    },
-   "filing_page": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/"
+   "filing_page": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/"
   }
  ],
  "failed": [

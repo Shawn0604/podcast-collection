@@ -1,6 +1,6 @@
 {
- "fetched_at": "2026-12-18T00:32:42.315Z",
- "date": "2026-12-18",
+ "fetched_at": "2026-12-18T21:57:42.696Z",
+ "date": "2026-12-19",
  "seed_run": false,
  "active": {
   "markets": 21,
@@ -38,14 +38,6 @@
     "minutes": 70,
     "published": "2026-12-17T16:15:54.000Z",
     "first_seen": "2026-12-18"
-   },
-   {
-    "id": "pod|pod:mview|EP362. NeoCloud 危機啟動、OpenAI 的大反擊、多 Agent 的正確用法 | M觀點",
-    "title": "EP362. NeoCloud 危機啟動、OpenAI 的大反擊、多 Agent 的正確用法 | M觀點",
-    "url": "https://player.soundon.fm/p/b8f5a471-f4f7-4763-9678-65887beda63a/episodes/f5a75efe-460c-44cf-925f-5b3c25647c64",
-    "minutes": 73,
-    "published": "2026-12-14T06:08:16.000Z",
-    "first_seen": "2026-12-14"
    }
   ],
   "pod:allin": [
@@ -60,20 +52,20 @@
   ],
   "pod:oddlots": [
    {
+    "id": "pod|pod:oddlots|Goldman's Hatzius and Snider on What Stocks and the Economy Will Do in 2027",
+    "title": "Goldman's Hatzius and Snider on What Stocks and the Economy Will Do in 2027",
+    "url": "https://omny.fm/shows/odd-lots/goldmans-hatzius-and-snider-on-what-stocks-and-the-economy-will-do-in-2027",
+    "minutes": 56,
+    "published": "2026-12-18T09:00:00.000Z",
+    "first_seen": "2026-12-19"
+   },
+   {
     "id": "pod|pod:oddlots|What a Major Compute Buyer Is Seeing in the Market Right Now",
     "title": "What a Major Compute Buyer Is Seeing in the Market Right Now",
     "url": "https://omny.fm/shows/odd-lots/how-modal-is-building-cloud-infrastructure-for-ai-compute",
     "minutes": 51,
     "published": "2026-12-17T09:00:00.000Z",
     "first_seen": "2026-12-18"
-   },
-   {
-    "id": "pod|pod:oddlots|Lina Khan on the Right Way to Regulate AI",
-    "title": "Lina Khan on the Right Way to Regulate AI",
-    "url": "https://omny.fm/shows/odd-lots/lina-khan-on-the-right-way-to-regulate-ai",
-    "minutes": 26,
-    "published": "2026-12-14T09:00:00.000Z",
-    "first_seen": "2026-12-14"
    }
   ],
   "pod:iltb": [
@@ -104,14 +96,6 @@
     "minutes": 80,
     "published": "2026-12-17T07:07:00.000Z",
     "first_seen": "2026-12-18"
-   },
-   {
-    "id": "pod|pod:20vc|20VC: Inside Creandum: The Inner Workings of Europe's Leading Fund | Why Tripling Revenue Is No Longer Enough | Why Tranched Rounds are a Ponzi Scheme | Are Moats Dead in AI & Is Kingmaking Real with Peter Specht",
-    "title": "20VC: Inside Creandum: The Inner Workings of Europe's Leading Fund | Why Tripling Revenue Is No Longer Enough | Why Tranched Rounds are a Ponzi Scheme | Are Moats Dead in AI & Is Kingmaking Real with Peter Specht",
-    "url": "https://thetwentyminutevc.libsyn.com/20vc-inside-creandum-the-inner-workings-of-europes-leading-fund-why-tripling-revenue-is-no-longer-enough-why-tranched-rounds-are-a-ponzi-scheme-are-moats-dead-in-ai-is-kingmaking-real-with-peter-specht",
-    "minutes": 57,
-    "published": "2026-12-14T07:07:00.000Z",
-    "first_seen": "2026-12-14"
    }
   ],
   "pod:monetary": [
@@ -133,6 +117,14 @@
    }
   ],
   "pod:a16z": [
+   {
+    "id": "pod|pod:a16z|The Capital Behind the AI Buildout | Blue Owl’s Marc Lipschultz",
+    "title": "The Capital Behind the AI Buildout | Blue Owl’s Marc Lipschultz",
+    "url": "https://a16z.simplecast.com/episodes/the-capital-behind-the-ai-buildout-blue-owls-marc-lipschultz-f4aWKcXO",
+    "minutes": 51,
+    "published": "2026-12-18T11:00:00.000Z",
+    "first_seen": "2026-12-19"
+   },
    {
     "id": "pod|pod:a16z|Why Venture Is Still Undersized | StepStone’s Brian Borton",
     "title": "Why Venture Is Still Undersized | StepStone’s Brian Borton",
@@ -156,17 +148,17 @@
     "minutes": 53,
     "published": "2026-12-15T11:00:00.000Z",
     "first_seen": "2026-12-15"
-   },
-   {
-    "id": "pod|pod:a16z|The New Theory of the Game | Reid Hoffman on Building in the AI Era",
-    "title": "The New Theory of the Game | Reid Hoffman on Building in the AI Era",
-    "url": "https://a16z.simplecast.com/episodes/the-new-theory-of-the-game-reid-hoffman-on-building-in-the-ai-era-tZWswrYn",
-    "minutes": 61,
-    "published": "2026-12-14T11:00:00.000Z",
-    "first_seen": "2026-12-15"
    }
   ],
   "pod:tbpn": [
+   {
+    "id": "pod|pod:tbpn|Season Finale, Year in Review, The Business of Christmas | Adeeb Shihadeh, Delian Asparouhov, Andrew Steele, Kip Mock",
+    "title": "Season Finale, Year in Review, The Business of Christmas | Adeeb Shihadeh, Delian Asparouhov, Andrew Steele, Kip Mock",
+    "url": "https://share.transistor.fm/s/ddbb9869",
+    "minutes": 110,
+    "published": "2026-12-18T21:47:24.000Z",
+    "first_seen": "2026-12-19"
+   },
    {
     "id": "pod|pod:tbpn|Crazy Ways People Are Using GPT-6.3, Sergey Brin’s Return, Moderna’s Cancer Vaccine | Diet TBPN",
     "title": "Crazy Ways People Are Using GPT-6.3, Sergey Brin’s Return, Moderna’s Cancer Vaccine | Diet TBPN",
@@ -206,14 +198,6 @@
     "minutes": 33,
     "published": "2026-12-15T01:46:25.000Z",
     "first_seen": "2026-12-15"
-   },
-   {
-    "id": "pod|pod:tbpn|Astra Games, Skydive, Blackwells in China | Alex Atallah, Clara Sieg, Byron Boots",
-    "title": "Astra Games, Skydive, Blackwells in China | Alex Atallah, Clara Sieg, Byron Boots",
-    "url": "https://share.transistor.fm/s/3656e9a1",
-    "minutes": 111,
-    "published": "2026-12-14T21:37:43.000Z",
-    "first_seen": "2026-12-15"
    }
   ]
  },
@@ -223,8 +207,8 @@
     "id": "yt|6YIsxfqqMiU",
     "title": "全球陷入国债危机，各国政府怎么救？",
     "url": "https://www.youtube.com/watch?v=6YIsxfqqMiU",
-    "views": "109萬",
-    "ago": "3 天前",
+    "views": "114萬",
+    "ago": "4 天前",
     "first_seen": "2026-12-15"
    }
   ],
@@ -234,41 +218,49 @@
     "title": "【會員專屬 – 專題影片】流動性問題",
     "url": "https://www.youtube.com/watch?v=X_64wFRHzw0",
     "views": "",
-    "ago": "3 天前",
+    "ago": "4 天前",
     "first_seen": "2026-12-14"
    }
   ],
   "yt:shasha77": [
    {
+    "id": "yt|T4XWNrCFRJk",
+    "title": "單日 1.68 億人在看，比騰訊、愛奇藝等四大平台加起來還多！紅果短劇為什麼讓人一集接一集停不下來？｜志祺七七",
+    "url": "https://www.youtube.com/watch?v=T4XWNrCFRJk",
+    "views": "9.4萬",
+    "ago": "10 小時前",
+    "first_seen": "2026-12-19"
+   },
+   {
     "id": "yt|ZBN1CFyiLWc",
-    "title": "化學去勢沒有用？性犯罪者的大腦，跟一般人有什麼不同？了解他們，有什麼意義？ft. 犯罪防治學者 陳巧雲《強者我朋友》EP 284｜志祺七七",
+    "title": "性侵犯的大腦異於常人！性犯罪是天生的嗎？了解他們，到底有什麼意義？ft. 犯罪防治學者 陳巧雲《強者我朋友》EP 284｜志祺七七",
     "url": "https://www.youtube.com/watch?v=ZBN1CFyiLWc",
-    "views": "8.1萬",
-    "ago": "13 小時前",
+    "views": "19萬",
+    "ago": "1 天前",
     "first_seen": "2026-12-18"
    },
    {
     "id": "yt|k_ojiRGjYHs",
     "title": "普通人的帳號為何被盯上？假投票詐騙是如何運作的？揭秘LINE 盜號產業鍊！｜志祺七七",
     "url": "https://www.youtube.com/watch?v=k_ojiRGjYHs",
-    "views": "13萬",
-    "ago": "1 天前",
+    "views": "15萬",
+    "ago": "2 天前",
     "first_seen": "2026-12-17"
    },
    {
     "id": "yt|KveYK-y7BRI",
-    "title": "少年刑責、亞裔歧視、紐約治安 ⋯ 梁傑財命案有哪些爭議？為何讓美國亞裔集體恐慌？｜志祺七七",
+    "title": "萬人示威、全美80城上街 ⋯ 梁傑財遇害案，為何讓美國亞裔集體恐慌？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=KveYK-y7BRI",
-    "views": "22萬",
-    "ago": "2 天前",
+    "views": "23萬",
+    "ago": "3 天前",
     "first_seen": "2026-12-15"
    },
    {
     "id": "yt|KxfuKqzqPFQ",
-    "title": "高考榜首自曝作弊、政府發動國家警報⋯AI作弊風暴如何席捲韓國？｜志祺七七",
+    "title": "全國手機響災害警報，只為抓作弊！韓國AI作弊之亂有多瘋？為何昔考試達人都被懷疑？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=KxfuKqzqPFQ",
-    "views": "21萬",
-    "ago": "3 天前",
+    "views": "22萬",
+    "ago": "4 天前",
     "first_seen": "2026-12-15"
    },
    {
@@ -276,7 +268,7 @@
     "title": "【真心話 🗳️ 12月號】嘴上說討厭政治世襲，選舉還是投政二代？志祺怎麼看？",
     "url": "https://www.youtube.com/watch?v=UtuSCh3kGes",
     "views": "",
-    "ago": "5 天前",
+    "ago": "6 天前",
     "first_seen": "2026-12-12"
    },
    {
@@ -284,34 +276,16 @@
     "title": "縣市首長近一半來自政治家族！台灣政二代為何特別多？這是好是壞？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=rG-UFDq82Yk",
     "views": "21萬",
-    "ago": "5 天前",
-    "first_seen": "2026-12-12"
-   },
-   {
-    "id": "yt|5ZcqDHLCAVs",
-    "title": "曾握有美國安全許可，黃仁勳卻沒申報與黃樂的關係！美國機密有外洩嗎？兩場聽證會說了什麼？｜志祺七七",
-    "url": "https://www.youtube.com/watch?v=5ZcqDHLCAVs",
-    "views": "20萬",
     "ago": "6 天前",
     "first_seen": "2026-12-12"
    },
    {
-    "id": "yt|EigYz2UpgFs",
-    "title": "教滑雪太好賺？一堆台灣教練根本沒證照？受傷沒人負責、保險也不賠⋯台灣滑雪亂象有多嚴重？ft. 滑雪教練 Perry 文彥博《強者我朋友》EP 283｜志祺七七",
-    "url": "https://www.youtube.com/watch?v=EigYz2UpgFs",
+    "id": "yt|5ZcqDHLCAVs",
+    "title": "黃仁勳改口承認晶片被走私！婚外情、川普力挺也遭議員輪番追問，兩場美國國會聽證會有哪些重點？｜志祺七七",
+    "url": "https://www.youtube.com/watch?v=5ZcqDHLCAVs",
     "views": "20萬",
     "ago": "7 天前",
-    "first_seen": "2026-12-11"
-   }
-  ],
-  "yt:chuchushoe": [
-   {
-    "id": "yt|Y9JuGnjc8xg",
-    "title": "新世界線兩個結局全跑完！我和李泰最後能走到一起嗎？｜女王的遊戲：盛世天下 女帝篇 EP2｜啾啾鞋",
-    "url": "https://www.youtube.com/watch?v=Y9JuGnjc8xg",
-    "views": "12萬",
-    "ago": "7 天前",
-    "first_seen": "2026-12-11"
+    "first_seen": "2026-12-12"
    }
   ],
   "yt:joeman": [
@@ -320,23 +294,23 @@
     "title": "小朱幫我把電視錢賺回來了【Joeman會員專屬】",
     "url": "https://www.youtube.com/watch?v=CnYmMmFkFZU",
     "views": "",
-    "ago": "1 天前",
+    "ago": "2 天前",
     "first_seen": "2026-12-17"
    },
    {
     "id": "yt|VIiwumfjwak",
     "title": "史上最忙！建文結婚前的一個月！【Joeman】",
     "url": "https://www.youtube.com/watch?v=VIiwumfjwak",
-    "views": "89萬",
-    "ago": "1 天前",
+    "views": "103萬",
+    "ago": "2 天前",
     "first_seen": "2026-12-17"
    },
    {
     "id": "yt|-dx0ee-sBos",
     "title": "英國航空最終章！為了一杯酒、飛一萬公里【Joeman】",
     "url": "https://www.youtube.com/watch?v=-dx0ee-sBos",
-    "views": "40萬",
-    "ago": "2 天前",
+    "views": "43萬",
+    "ago": "3 天前",
     "first_seen": "2026-12-15"
    }
   ],
@@ -345,30 +319,48 @@
     "id": "yt|Qwn0Q6S8pUs",
     "title": "【亞妮的離職畢業典禮】恭喜從大頭佛工作室畢業了！",
     "url": "https://www.youtube.com/watch?v=Qwn0Q6S8pUs",
-    "views": "39萬",
-    "ago": "1 天前",
+    "views": "50萬",
+    "ago": "2 天前",
     "first_seen": "2026-12-15"
+   }
+  ],
+  "yt:raydu": [
+   {
+    "id": "yt|c_fpT8eBNM4",
+    "title": "滴妹消失的這一年，到底在幹嘛? feat. 滴妹｜滴scussion EP42",
+    "url": "https://www.youtube.com/watch?v=c_fpT8eBNM4",
+    "views": "",
+    "ago": "4 天前",
+    "first_seen": "2026-12-15"
+   },
+   {
+    "id": "yt|ySdQkq6aHsE",
+    "title": "年夜飯竟成爆料大會!? 滴家互相揭開不為人知的秘密!😂",
+    "url": "https://www.youtube.com/watch?v=ySdQkq6aHsE",
+    "views": "23萬",
+    "ago": "6 天前",
+    "first_seen": "2026-12-12"
    }
   ]
  },
  "nba": {
   "nba:phi": {
-   "record": "18-9",
+   "record": "19-9",
    "standing": "2nd in Atlantic Division",
    "last": {
-    "date": "2026-12-15T00:00Z",
-    "home": false,
-    "opp": "orl",
-    "opp_name": "Orlando Magic",
-    "us": "101",
-    "them": "133",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-18T00:00Z",
     "home": true,
     "opp": "dal",
     "opp_name": "Dallas Mavericks",
+    "us": "111",
+    "them": "108",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-22T00:00Z",
+    "home": false,
+    "opp": "cha",
+    "opp_name": "Charlotte Hornets",
     "win": false
    }
   },
@@ -473,22 +465,22 @@
    }
   },
   "nba:den": {
-   "record": "14-10",
-   "standing": "2nd in Northwest Division",
+   "record": "14-11",
+   "standing": "3rd in Northwest Division",
    "last": {
-    "date": "2026-12-16T04:00Z",
-    "home": false,
-    "opp": "por",
-    "opp_name": "Portland Trail Blazers",
-    "us": "120",
-    "them": "111",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-18T02:00Z",
     "home": true,
     "opp": "atl",
     "opp_name": "Atlanta Hawks",
+    "us": "115",
+    "them": "122",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-20T02:00Z",
+    "home": true,
+    "opp": "lal",
+    "opp_name": "Los Angeles Lakers",
     "win": false
    }
   },
@@ -513,22 +505,22 @@
    }
   },
   "nba:dal": {
-   "record": "15-10",
+   "record": "15-11",
    "standing": "4th in Southwest Division",
    "last": {
-    "date": "2026-12-17T00:30Z",
-    "home": false,
-    "opp": "bkn",
-    "opp_name": "Brooklyn Nets",
-    "us": "124",
-    "them": "118",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-18T00:00Z",
     "home": false,
     "opp": "phi",
     "opp_name": "Philadelphia 76ers",
+    "us": "108",
+    "them": "111",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-20T01:00Z",
+    "home": true,
+    "opp": "chi",
+    "opp_name": "Chicago Bulls",
     "win": false
    }
   },
@@ -554,7 +546,7 @@
   },
   "nba:cle": {
    "record": "11-16",
-   "standing": "4th in Central Division",
+   "standing": "3rd in Central Division",
    "last": {
     "date": "2026-12-17T00:00Z",
     "home": false,
@@ -693,22 +685,22 @@
    }
   },
   "nba:ind": {
-   "record": "11-15",
-   "standing": "2nd in Central Division",
+   "record": "11-16",
+   "standing": "3rd in Central Division",
    "last": {
-    "date": "2026-12-17T00:00Z",
-    "home": true,
-    "opp": "gs",
-    "opp_name": "Golden State Warriors",
-    "us": "129",
-    "them": "106",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-18T00:00Z",
     "home": true,
     "opp": "por",
     "opp_name": "Portland Trail Blazers",
+    "us": "100",
+    "them": "108",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-21T03:00Z",
+    "home": false,
+    "opp": "lac",
+    "opp_name": "LA Clippers",
     "win": false
    }
   },
@@ -793,22 +785,22 @@
    }
   },
   "nba:atl": {
-   "record": "15-10",
+   "record": "16-10",
    "standing": "2nd in Southeast Division",
    "last": {
-    "date": "2026-12-15T02:00Z",
-    "home": false,
-    "opp": "phx",
-    "opp_name": "Phoenix Suns",
-    "us": "106",
-    "them": "124",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-18T02:00Z",
     "home": false,
     "opp": "den",
     "opp_name": "Denver Nuggets",
+    "us": "122",
+    "them": "115",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-20T00:00Z",
+    "home": true,
+    "opp": "orl",
+    "opp_name": "Orlando Magic",
     "win": false
    }
   },
@@ -893,22 +885,22 @@
    }
   },
   "nba:por": {
-   "record": "15-11",
+   "record": "16-11",
    "standing": "2nd in Northwest Division",
    "last": {
-    "date": "2026-12-16T04:00Z",
-    "home": true,
-    "opp": "den",
-    "opp_name": "Denver Nuggets",
-    "us": "111",
-    "them": "120",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-18T00:00Z",
     "home": false,
     "opp": "ind",
     "opp_name": "Indiana Pacers",
+    "us": "108",
+    "them": "100",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-19T23:00Z",
+    "home": false,
+    "opp": "cha",
+    "opp_name": "Charlotte Hornets",
     "win": false
    }
   },
@@ -953,10 +945,5 @@
    }
   }
  },
- "failed": [
-  {
-   "key": "yt:raydu",
-   "error": "頁面裡沒有 ytInitialData（可能被擋）"
-  }
- ]
+ "failed": []
 }
