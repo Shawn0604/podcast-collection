@@ -131,7 +131,8 @@ function open1(j, errors, warns) {
   if (!L.length) return;
   const first = L[0], last = L[L.length - 1], all = L.join('');
   if (OPEN1_LEAD.test(first) || /^.{1,3}也/.test(first) || /什麼關係/.test(first)) errors.push('第 1 場第一句要讓沒看過前面的人也懂（會被剪成精華 1 單獨推給陌生人）：用「誰＋做了什麼」開頭，例：「南韓昨天公布」；不要用「跟…」「這」「其中」「另一邊」「台灣也…」接前文：' + first);
-  if (!/\d/.test(last) || OPEN1_WHY.test(last)) errors.push('第 1 場最後一句要停在數字，不解釋原因（例：「967.6 億美元」）：' + last);
+  // ④ 只提醒（2026-12-18 用 65 支精華重驗：停在數字的中位數 181、沒停在數字的 283，不成立，不擋）
+  if (!/\d/.test(last) || OPEN1_WHY.test(last)) warns.push('第 1 場最後一句要停在數字，不解釋原因（例：「967.6 億美元」）：' + last);
   if (!OPEN1_RECORD.test(all)) warns.push('第 1 場沒有紀錄級的字（第一次、翻倍、多一倍、連續 N 個月、N 年來最高或最低、史上、新高）：最好換一個有紀錄的事實當第 1 場，真的沒有就在 self_review.open1 第 2 項寫 0');
   if (L.length < 4 || L.length > 5) warns.push('第 1 場寫 4–5 句（約 10–14 秒，12/02 南韓那段 5 句 13.7 秒），現在 ' + L.length + ' 句');
   const o = (j.self_review || {}).open1;
