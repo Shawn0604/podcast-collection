@@ -1,0 +1,6 @@
+傍晚短影音發不出去：GitHub Actions 帳單問題還沒解除，要你到 GitHub 處理付款或用量上限
+發生什麼 → 台北 14:53 的傍晚短影音發文（Facebook、YouTube 都沒發）在 7 秒內失敗、一個步驟都沒跑；15:14 的精華 2 也一樣
+原因 → 和 12:53、14:53 回報相同，GitHub 寫「最近的付款失敗，或用量上限需要調高」，不是程式或稿子的問題，傍晚那支稿子已在 main 上
+我做了什麼 → 沒有改任何東西、沒有重跑（重跑一樣會被擋）；Telegram 私訊同樣跑不起來，所以另外用 Claude 通知你
+需要你做的 → GitHub 右上頭像 → Settings → Billing and plans：確認付款方式能扣款，或在 Spending limits 調高 Actions 上限；處理完到 Actions → deploy site → Run workflow，變綠就恢復
+恢復後 → 21:00 前到 Actions 手動跑 short.yml、選 post、issues/2026-12-18/b，已貼過的平台會跳過；歐洲、美洲時段寄信會由 Apps Script 補觸發
