@@ -205,6 +205,7 @@ function main() {
     growthRank: require('./growth_rank').rank(readJson('research/growth-watch.json')),
     lab: lab(),
     topics: topics(),  // 〈選題〉分頁
+    quota: (() => { try { return require('./quota').build(root); } catch (e) { console.warn('額度沒做成：' + e.message); return null; } })(),  // 〈設定 › 額度〉（2026-12-19）
     quality: (() => { try { return require('./quality').build(root); } catch (e) { console.warn('影片品質沒做成：' + e.message); return null; } })(),  // 〈影片品質〉、首頁〈昨天哪一支最好〉（2026-12-18）
   };
   const dir = path.join(out, 'admin', 'data');

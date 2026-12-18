@@ -584,6 +584,7 @@
 .q-part{padding:12px 0;border-top:1px solid var(--hair)}.q-part:first-of-type{border-top:0}.q-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.q-ev{margin:6px 0;font-size:14px}
 .q-t{margin-top:8px}.q-t td,.q-t th{font-size:13px}.q-l{max-width:420px}.q-clip{padding:10px 0;border-top:1px solid var(--hair)}.q-lines{margin:6px 0;font-size:14px;line-height:1.6}
 .q-o1 i{display:inline-block;width:18px;text-align:center;font-style:normal;font-weight:700}.q-o1 .ok{color:var(--good)}.q-o1 .no{color:var(--bad,#c0392b)}.q-big{display:flex;flex-direction:column;gap:4px}.q-big b{font-size:18px}
+.qt-r{display:grid;grid-template-columns:5.5em 1fr;gap:10px;padding:6px 0;border-top:1px solid var(--hair);font-size:14px;line-height:1.5}.qt-r:first-of-type{border-top:0}
 </style>
 </head>
 <body>
@@ -1685,6 +1686,27 @@ function yesterdayCard() {
   return '<div class="card q-y"><h2>' + md(y.date) + ' 哪一支最好</h2><p class="note">FB 精華 ' + y.n + ' 支' + (y.mainViews != null ? '・主影片中位數 ' + nfmt(y.mainViews) + ' 次' : '') + '</p>'
     + qClip(y.best, '最好') + (y.worst ? qClip(y.worst, '最差') : '') + '<a class="lnk" data-go="quality">看影片品質 →</a></div>';
 }
+// 〈設定 › 額度〉（使用者 2026-12-19）：每種額度每天用多少、上限、用完的備案、目前（tool/quota.js 部署時寫進 bot.json；GitHub 今天跑幾次直接問 GitHub）
+async function renderQuota() {
+  main.innerHTML = '<h1>額度</h1><p class="sub">每天會用到的免費／付費額度</p><div class="card"><div class="sk"></div><div class="sk"></div></div>';
+  let q = null;
+  try { const bot = await fetch('/admin/data/bot.json', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : {}); q = bot.quota || null; } catch (e) { /* 沒有 */ }
+  if (CUR !== 'quota') return;
+  if (!q) { main.innerHTML = '<h1>額度</h1><div class="card"><p>還沒有資料（下一次部署後會出現）</p></div>'; return; }
+  const R = { high: ['最要注意', 'bad'], mid: ['留意', 'warn'], low: ['很寬', 'ok'] };
+  const row = (k, v) => '<div class="qt-r"><span class="note">' + k + '</span><span>' + v + '</span></div>';
+  main.innerHTML = '<h1>額度</h1><p class="sub">每天會用到的額度：用多少、上限、用完怎麼辦（上限 12/19 查的，供應商會調整）</p>'
+    + q.items.map(it => '<div class="card"><h2>' + esc(it.name) + ' <span class="pill ' + R[it.risk][1] + '">' + R[it.risk][0] + '</span></h2>'
+      + row('用在哪', esc(it.use)) + row('每天預計', esc(it.daily)) + row('上限', esc(it.limit)) + row('用完的備案', esc(it.backup))
+      + row('目前', it.now === 'live' ? '<span id="qt-gh">讀取中…</span>' : esc(it.now)) + '</div>').join('');
+  const gh = document.getElementById('qt-gh');
+  if (gh) try {
+    const d = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+    const j = await fetch('https://api.github.com/repos/Shawn0604/podcast-collection/actions/runs?per_page=1&created=%3E%3D' + d + 'T00:00:00%2B08:00').then(x => x.json());
+    gh.textContent = '今天（台北）已經跑了 ' + j.total_count + ' 次，不限分鐘數';
+  } catch (e) { gh.textContent = '讀不到 GitHub（不影響額度）'; }
+}
+
 async function renderQuality() {
   main.innerHTML = '<h1>影片品質</h1><p class="sub">只用我們自己的 FB 影片比，不看別人</p><div class="card"><div class="sk"></div><div class="sk"></div></div>';
   if (!QUALITY) { try { const bot = await fetch('/admin/data/bot.json', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : {}); QUALITY = bot.quality || null; if (!TOPICS) TOPICS = bot.topics || {}; } catch (e) { return fail(e); } }
@@ -2837,13 +2859,13 @@ function renderHow() {
 // 2026-12-18 使用者：選題、自動迭代、讀者意見、運作、助理「沒有真的很有幫助」→ 從選單拿掉（頁面程式留著，#topics 這類網址照樣打得開）；加〈影片品質〉
 const NAV = [['home', '首頁', [['首頁', ['home']]]], ['quality', '影片品質', [['影片品質', ['quality']]]],
   ['content', '內容', [['發文時間表', ['schedule']], ['影片', ['videos']]]], ['insights', '洞察報告', [['成果', ['reach']], ['受眾', ['audience']]]],
-  ['readers', '讀者', [['訂閱者', ['subs', 'growth']]]], ['set', '設定', [['設定', ['team', 'how']]]]];
-const PAGE_NAME = { home: '首頁', quality: '影片品質', topics: '選題', iterate: '自動迭代', research: '研究', schedule: '發文時間表', videos: '影片', reach: '成果', audience: '受眾',
+  ['readers', '讀者', [['訂閱者', ['subs', 'growth']]]], ['set', '設定', [['設定', ['team', 'how']], ['額度', ['quota']]]]];
+const PAGE_NAME = { home: '首頁', quality: '影片品質', quota: '額度', topics: '選題', iterate: '自動迭代', research: '研究', schedule: '發文時間表', videos: '影片', reach: '成果', audience: '受眾',
   subs: '訂閱者', growth: '訂閱人數', feedback: '讀者意見', menu: '主題熱度', today: '今天的流程', log: '每日紀錄', assist: '助理', team: '管理者', how: '運作方式' };
 const ENTRIES = NAV.flatMap(g => g[2]);
 const entryOf = id => ENTRIES.find(e => e[1].includes(id));
 const PAGES = ENTRIES.flatMap(e => e[1]);  // 左右滑的順序
-const TABS = { home: renderHome, quality: renderQuality, topics: renderTopics, schedule: renderSchedule, today: renderToday, audience: renderAudience, subs: renderSubs, growth: renderGrowth, videos: renderVideos, reach: renderReach, research: renderResearch, iterate: renderIterate, feedback: renderFeedback, menu: renderMenu, log: renderLog, assist: renderAssist, team: renderTeam, how: renderHow };
+const TABS = { home: renderHome, quality: renderQuality, quota: renderQuota, topics: renderTopics, schedule: renderSchedule, today: renderToday, audience: renderAudience, subs: renderSubs, growth: renderGrowth, videos: renderVideos, reach: renderReach, research: renderResearch, iterate: renderIterate, feedback: renderFeedback, menu: renderMenu, log: renderLog, assist: renderAssist, team: renderTeam, how: renderHow };
 let CUR = '';
 // 頁首高度（手機上分頁會換行），給黏在上面的篩選列用
 const setHH = () => document.documentElement.style.setProperty('--hh', ($('header') ? $('header').offsetHeight : 56) + 'px');

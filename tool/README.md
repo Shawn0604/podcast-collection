@@ -50,6 +50,7 @@
 | [sequel.js](sequel.js) | 寫稿 routine（6.6b）、check_short.js | 爆款續集（2026-12-07）：`routine` 印最近 2 天 FB 觸及破 5,000、還沒做續集的那支（原稿路徑、`self_review.sequel` 要寫的 of）；`validOf` 給 check_short 判斷 sequel 有沒有指到真的稿子。見 docs/reach.md〈爆款續集〉 |
 | [admin_bundle.js](admin_bundle.js) | [site.yml](../.github/workflows/site.yml) | 值班助理 bot 選單的資料（2026-12-02 加 `imitation`：最新一份 `research/imitation/*.json`、之前幾次的結論、學習對象標準與清單，給後台〈研究〉的每週模仿檢討卡片）：部署時把最新的週一週報（切成四段）、研究的特別成功短片、學習紀錄的進度、`routine/playbook-shorts.md` 的規則整理成 `_site/admin/data/bot.json`（在 Cloudflare Access 後面，`functions/telegram/webhook.js` 用 `env.ASSETS` 讀） |
 | [quality.js](quality.js) | [admin_bundle.js](admin_bundle.js) | 後台〈影片品質〉、首頁〈昨天哪一支最好〉（2026-12-18）：只用 `data/learning/table.json` 我們自己的 FB 影片（12/02 起），算 5 個大部分（選題、第 1 場、聲音、畫面、發布時段）各組的精華觀看中位數、看完率、破 1,000 支數；12/19 起每支稿子第 1 場的 `self_review.open1` 對上它的精華 1；主影片和精華每天的看完率。`node tool/quality.js` 印摘要 |
+| [quota.js](quota.js) | [admin_bundle.js](admin_bundle.js) | 後台〈設定 › 額度〉（2026-12-19）：Claude、Gemini 語音／文字、YouTube、Facebook、GitHub Actions、Gmail、Cloudflare、Apps Script 每天用多少、上限、用完的備案、目前；上限是 12/19 查的，變了改這個檔 |
 | [../lib/line_card.mjs](../lib/line_card.mjs) | send_mail.js、LINE webhook | LINE 卡片版面（3 件事＋你追的更新數＋看我的全文＋下載 PDF） |
 | [line_richmenu.py](line_richmenu.py) | [line-richmenu.yml](../.github/workflows/line-richmenu.yml) | 畫 LINE 圖文選單（2500×1686），同時輸出每格的位置 `richmenu.json` |
 | [line_richmenu.js](line_richmenu.js) | line-richmenu.yml | 上傳圖文選單到 LINE、設成預設、刪掉舊的；每格按下去做什麼寫在 `ACTIONS`。見 [docs/line.md](../docs/line.md) |
