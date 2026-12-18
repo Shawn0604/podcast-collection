@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-17T22:02:53.408Z",
+ "fetched_at": "2026-12-18T00:32:42.315Z",
  "date": "2026-12-18",
  "seed_run": false,
  "active": {
@@ -168,6 +168,22 @@
   ],
   "pod:tbpn": [
    {
+    "id": "pod|pod:tbpn|Crazy Ways People Are Using GPT-6.3, Sergey Brin’s Return, Moderna’s Cancer Vaccine | Diet TBPN",
+    "title": "Crazy Ways People Are Using GPT-6.3, Sergey Brin’s Return, Moderna’s Cancer Vaccine | Diet TBPN",
+    "url": "https://share.transistor.fm/s/c2610d99",
+    "minutes": 32,
+    "published": "2026-12-17T23:56:04.000Z",
+    "first_seen": "2026-12-18"
+   },
+   {
+    "id": "pod|pod:tbpn|GPT 6.3 Magic Tricks, 2026 Self-Driving War, Moderna Ripping | Peter Dolan, Lee Jacobs, John Stankey & Adam Silver, Eric Berger, Jacob Sansbury",
+    "title": "GPT 6.3 Magic Tricks, 2026 Self-Driving War, Moderna Ripping | Peter Dolan, Lee Jacobs, John Stankey & Adam Silver, Eric Berger, Jacob Sansbury",
+    "url": "https://share.transistor.fm/s/5727bf04",
+    "minutes": 153,
+    "published": "2026-12-17T22:10:11.000Z",
+    "first_seen": "2026-12-18"
+   },
+   {
     "id": "pod|pod:tbpn|Trump Hosts Tech Titans at Mar-a-Lago, Skydive Reactions, Warren Buffett’s Will | Diet TBPN",
     "title": "Trump Hosts Tech Titans at Mar-a-Lago, Skydive Reactions, Warren Buffett’s Will | Diet TBPN",
     "url": "https://share.transistor.fm/s/e7109eef",
@@ -207,7 +223,7 @@
     "id": "yt|6YIsxfqqMiU",
     "title": "全球陷入国债危机，各国政府怎么救？",
     "url": "https://www.youtube.com/watch?v=6YIsxfqqMiU",
-    "views": "108萬",
+    "views": "109萬",
     "ago": "3 天前",
     "first_seen": "2026-12-15"
    }
@@ -227,8 +243,8 @@
     "id": "yt|ZBN1CFyiLWc",
     "title": "化學去勢沒有用？性犯罪者的大腦，跟一般人有什麼不同？了解他們，有什麼意義？ft. 犯罪防治學者 陳巧雲《強者我朋友》EP 284｜志祺七七",
     "url": "https://www.youtube.com/watch?v=ZBN1CFyiLWc",
-    "views": "7.7萬",
-    "ago": "11 小時前",
+    "views": "8.1萬",
+    "ago": "13 小時前",
     "first_seen": "2026-12-18"
    },
    {
@@ -241,7 +257,7 @@
    },
    {
     "id": "yt|KveYK-y7BRI",
-    "title": "萬人示威、全美80城上街 ⋯ 梁傑財遇害案，為何讓美國亞裔集體恐慌？｜志祺七七",
+    "title": "少年刑責、亞裔歧視、紐約治安 ⋯ 梁傑財命案有哪些爭議？為何讓美國亞裔集體恐慌？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=KveYK-y7BRI",
     "views": "22萬",
     "ago": "2 天前",
@@ -273,7 +289,7 @@
    },
    {
     "id": "yt|5ZcqDHLCAVs",
-    "title": "黃仁勳改口承認晶片被走私！婚外情、川普力挺也遭議員輪番追問，兩場美國國會聽證會有哪些重點？｜志祺七七",
+    "title": "曾握有美國安全許可，黃仁勳卻沒申報與黃樂的關係！美國機密有外洩嗎？兩場聽證會說了什麼？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=5ZcqDHLCAVs",
     "views": "20萬",
     "ago": "6 天前",
@@ -332,24 +348,6 @@
     "views": "39萬",
     "ago": "1 天前",
     "first_seen": "2026-12-15"
-   }
-  ],
-  "yt:raydu": [
-   {
-    "id": "yt|c_fpT8eBNM4",
-    "title": "滴妹消失的這一年，到底在幹嘛? feat. 滴妹｜滴scussion EP42",
-    "url": "https://www.youtube.com/watch?v=c_fpT8eBNM4",
-    "views": "",
-    "ago": "3 天前",
-    "first_seen": "2026-12-15"
-   },
-   {
-    "id": "yt|ySdQkq6aHsE",
-    "title": "年夜飯竟成爆料大會!? 滴家互相揭開不為人知的秘密!😂",
-    "url": "https://www.youtube.com/watch?v=ySdQkq6aHsE",
-    "views": "22萬",
-    "ago": "5 天前",
-    "first_seen": "2026-12-12"
    }
   ]
  },
@@ -955,5 +953,10 @@
    }
   }
  },
- "failed": []
+ "failed": [
+  {
+   "key": "yt:raydu",
+   "error": "頁面裡沒有 ytInitialData（可能被擋）"
+  }
+ ]
 }
