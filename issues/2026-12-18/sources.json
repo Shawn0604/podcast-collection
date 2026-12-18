@@ -1,0 +1,87 @@
+{
+ "date": "2026-12-18",
+ "items": [
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "中央社",
+   "title": "台灣央行升息半碼，結束連 10 次不動",
+   "url": "https://www.cna.com.tw/news/afe/202612170233.aspx",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "台灣央行 12 月升息",
+   "published": "2026-12-17",
+   "tier": "原始報導",
+   "confirm": "https://udn.com/news/story/7239/9946684",
+   "why": "台灣 10 季來首次升息，直接影響房貸族和新台幣"
+  },
+  {
+   "section": "tw",
+   "type": "官方",
+   "source": "美光投資人關係",
+   "title": "美光上季營收 636 億美元創新高，盤後股價反跌",
+   "url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx",
+   "length": "約 4 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美光財報",
+   "published": "2026-12-17",
+   "tier": "一手",
+   "confirm": "https://www.benzinga.com/markets/earnings/26/12/64277691/micron-earnings-q1-fy2027",
+   "why": "美光是 AI 記憶體指標，財報牽動台股記憶體與晶片股"
+  },
+  {
+   "section": "ai",
+   "type": "新聞",
+   "source": "The Motley Fool",
+   "title": "輝達一天漲近 12%，美股大漲 3.2%",
+   "url": "https://www.fool.com/coverage/stock-market-today/2026/12/17/stock-market-today-dec-17-nvidia-jumps-on-renewed-ai-chip-demand-ahead-of-micron-earnings/",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美股 12/17 晶片股大漲",
+   "published": "2026-12-17",
+   "tier": "原始報導",
+   "confirm": "https://en.oninvest.com/article/u-s-stocks-posted-their-strongest-gain-in-nearly-a-month-since-huang-returned-to-nvidia",
+   "why": "輝達修正近一半後單日大漲，AI 需求疑慮是近期台美股最大變數"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "M觀點",
+   "title": "輝達股價修正近一半，M觀點聊問題在哪",
+   "url": "https://player.soundon.fm/p/b8f5a471-f4f7-4763-9678-65887beda63a/episodes/4ebcb3be-1a2e-4060-b091-9dc2f299ac4c",
+   "length": "70 分鐘",
+   "verified": "media.json",
+   "event": "美股 12/17 晶片股大漲",
+   "published": "2026-12-17",
+   "why": "中文節目把輝達修正的原因講清楚，和新聞互補"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "AI 算力買家怎麼看租 GPU 的市場",
+   "url": "https://omny.fm/shows/odd-lots/how-modal-is-building-cloud-infrastructure-for-ai-compute",
+   "length": "51 分鐘",
+   "verified": "media.json",
+   "event": "AI 算力租賃市場",
+   "published": "2026-12-17",
+   "why": "從算力買家角度看 AI 晶片需求，是財報看不到的一層"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "日本央行",
+   "title": "日本央行 12 月會議",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BEA",
+   "title": "美國第四季 GDP 初值",
+   "url": "https://www.bea.gov/news/schedule/next-year",
+   "verified": "webfetch"
+  }
+ ]
+}
