@@ -629,6 +629,7 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 | `POST /admin/api/rules` | `{ id: 建議編號, decision: 'approve' \| 'reject' }` | GitHub：觸發 `approve.yml`（要 `rules` 權限＝擁有者、管理員；和 Telegram 的同意按鈕同一條路） | `{ ok, msg }` |
 | `GET /admin/api/runs` | 無 | GitHub：最近 8 次 `mail.yml` | `{ ok, ready, runs: [ { id, event, status, conclusion, created, url, title } ] }` |
 | `GET /admin/api/jobs` | 無 | GitHub：`mail.yml`、`short.yml`、`markets.yml`、`data.yml`、`threads.yml`、`reach.yml`、`docs.yml`、`site.yml` 各最近 5 次（同一個 `MAIL_DISPATCH_TOKEN`，只讀） | `{ ok, ready, jobs: { 檔名: [ { id, event, status, conclusion, created, url, title } ] 或 { error } } }`；沒設權杖時 `ready: false`、`jobs: {}` |
+| `GET /admin/api/quota` | 無 | `lib/quota_live.mjs`（2026-12-19）：GitHub 今天的執行次數（`MAIL_DISPATCH_TOKEN`，只讀）、Facebook API 用量 %（`FB_PAGE_TOKEN` 查粉專 id，讀回應標頭）、Apps Script `adminOverview`（發文紀錄、Email 訂閱數）、`fiveminute-shorts.pages.dev/日期[-b]-tts.json`（語音用量） | `{ at, items: { tts: { used, limit, unit, pct, videos, since, models: [{ m, used, limit }] }, actions: { used, limit: null }, facebook: { used, limit: 100, pct }, youtube, fbPosts: { used }, gmail } }`；查不到的項目是 `{ err }` |
 | `POST /admin/api/action` | `{ id, act }`，`act` 是 `link`／`stop`／`resume`／`delete` | `adminAction` | `{ ok, msg }` |
 | `POST /admin/api/mail` | `{ mode: "test" \| "live" \| "resend", issue?, id?, confirm? }` | 先 `adminLog`，再觸發 `mail.yml` | `{ ok, msg }` |
 

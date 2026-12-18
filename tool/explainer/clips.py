@@ -98,6 +98,8 @@ def main(script_path, work_dir, out_dir):
         # 計數器第 0 秒就是完整數字（停在 0.0 的第一格最沒吸引力）；第一場的元素本來就從第 0 秒出現
         sc['els'] = [dict(e, count_at='now') if e.get('type') == 'counter' else first_now(e) for e in sc.get('els', [])]
         script = {k: short[k] for k in ('date', 'lang', 'slot', 'series', 'head', 'head_hl', 'cover', 'cover_num') if k in short}
+        if short.get('solo'):  # 傍晚獨立短片（2026-12-19）：刊頭用這一支自己的標題，不是整支的
+            script.update(solo=True, head=sc.get('head') or title_of(sc), head_hl=sc.get('head_hl', ''), series='新聞解說' + ('｜' + sc['tags'][0] if sc.get('tags') else ''))
         script.update(hook='direct', endcard=ENDCARD['solo' if short.get('solo') else 'en' if lang == 'en' else 'zh'], scenes=[sc])
         t = voice.assemble([sc], [wavs[i]], cdir, voice.LEAD['direct'], END_S, 'voice')
         t['endcard_at'] = t['beats'][-1]['lines'][-1]['e'] + 0.4

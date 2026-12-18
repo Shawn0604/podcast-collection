@@ -584,7 +584,7 @@
 .q-part{padding:12px 0;border-top:1px solid var(--hair)}.q-part:first-of-type{border-top:0}.q-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.q-ev{margin:6px 0;font-size:14px}
 .q-t{margin-top:8px}.q-t td,.q-t th{font-size:13px}.q-l{max-width:420px}.q-clip{padding:10px 0;border-top:1px solid var(--hair)}.q-lines{margin:6px 0;font-size:14px;line-height:1.6}
 .q-o1 i{display:inline-block;width:18px;text-align:center;font-style:normal;font-weight:700}.q-o1 .ok{color:var(--good)}.q-o1 .no{color:var(--bad,#c0392b)}.q-big{display:flex;flex-direction:column;gap:4px}.q-big b{font-size:18px}
-.qt-r{display:grid;grid-template-columns:5.5em 1fr;gap:10px;padding:6px 0;border-top:1px solid var(--hair);font-size:14px;line-height:1.5}.qt-r:first-of-type{border-top:0}
+.qt-now{font-size:15px;margin:4px 0 8px}.qt-big{font:800 30px var(--sans);margin-right:6px}.qt-bar{position:relative;height:12px;border-radius:99px;background:var(--soft);overflow:visible;margin:4px 0 10px}.qt-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--leaf)}.qt-bar i.warn{background:var(--amber)}.qt-bar i.bad{background:var(--red)}.qt-bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}.qt-models>div{display:grid;grid-template-columns:8.5em 1fr 3em;gap:10px;align-items:center;font-size:13px}.qt-models .qt-bar{margin:0}.qt-d summary{cursor:pointer;font-size:14px;color:var(--muted);margin-top:6px}.qt-r{display:grid;grid-template-columns:5.5em 1fr;gap:10px;padding:6px 0;border-top:1px solid var(--hair);font-size:14px;line-height:1.5}.qt-r:first-of-type{border-top:0}
 </style>
 </head>
 <body>
@@ -1688,23 +1688,32 @@ function yesterdayCard() {
 }
 // 〈設定 › 額度〉（使用者 2026-12-19）：每種額度每天用多少、上限、用完的備案、目前（tool/quota.js 部署時寫進 bot.json；GitHub 今天跑幾次直接問 GitHub）
 async function renderQuota() {
-  main.innerHTML = '<h1>額度</h1><p class="sub">每天會用到的免費／付費額度</p><div class="card"><div class="sk"></div><div class="sk"></div></div>';
-  let q = null;
-  try { const bot = await fetch('/admin/data/bot.json', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : {}); q = bot.quota || null; } catch (e) { /* 沒有 */ }
+  main.innerHTML = '<h1>額度</h1><p class="sub">每打開一次就即時查一次</p><div class="card"><div class="sk"></div><div class="sk"></div></div>';
+  const get = u => fetch(u, { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : null).catch(() => null);
+  const [bot, live] = await Promise.all([get('/admin/data/bot.json'), get('/admin/api/quota')]);
   if (CUR !== 'quota') return;
+  const q = bot && bot.quota;
   if (!q) { main.innerHTML = '<h1>額度</h1><div class="card"><p>還沒有資料（下一次部署後會出現）</p></div>'; return; }
-  const R = { high: ['最要注意', 'bad'], mid: ['留意', 'warn'], low: ['很寬', 'ok'] };
-  const row = (k, v) => '<div class="qt-r"><span class="note">' + k + '</span><span>' + v + '</span></div>';
-  main.innerHTML = '<h1>額度</h1><p class="sub">每天會用到的額度：用多少、上限、用完怎麼辦（上限 12/19 查的，供應商會調整）</p>'
-    + q.items.map(it => '<div class="card"><h2>' + esc(it.name) + ' <span class="pill ' + R[it.risk][1] + '">' + R[it.risk][0] + '</span></h2>'
-      + row('用在哪', esc(it.use)) + row('每天預計', esc(it.daily)) + row('上限', esc(it.limit)) + row('用完的備案', esc(it.backup))
-      + row('目前', it.now === 'live' ? '<span id="qt-gh">讀取中…</span>' : esc(it.now)) + '</div>').join('');
-  const gh = document.getElementById('qt-gh');
-  if (gh) try {
-    const d = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
-    const j = await fetch('https://api.github.com/repos/Shawn0604/podcast-collection/actions/runs?per_page=1&created=%3E%3D' + d + 'T00:00:00%2B08:00').then(x => x.json());
-    gh.textContent = '今天（台北）已經跑了 ' + j.total_count + ' 次，不限分鐘數';
-  } catch (e) { gh.textContent = '讀不到 GitHub（不影響額度）'; }
+  const L = (live && live.items) || {};
+  const bar = (p, warn) => '<div class="qt-bar"><i style="width:' + Math.min(100, p) + '%" class="' + (warn != null && p >= warn ? (p >= 100 ? 'bad' : 'warn') : 'ok') + '"></i>' + (warn != null ? '<b style="left:' + warn + '%" title="警戒線 ' + warn + '%"></b>' : '') + '</div>';
+  const state = (p, warn) => warn == null || p == null ? '' : p >= 100 ? '<span class="pill bad">用完了</span>' : p >= warn ? '<span class="pill warn">不建議再多用</span>' : '<span class="pill ok">安全</span>';
+  const card = it => {
+    const x = it.static || L[it.live] || null, err = x && x.err;
+    const p = x && !err ? (x.pct != null ? x.pct : null) : null;
+    let head;
+    if (!x) head = '<div class="qt-now note">這一項查不到即時用量（見下方說明）</div>';
+    else if (err) head = '<div class="qt-now note">現在讀不到：' + esc(err) + '</div>';
+    else if (x.limit == null) head = '<div class="qt-now"><span class="qt-big">' + nfmt(x.used) + ' ' + esc(x.unit || '') + '</span> 今天（台北）・不限</div>';
+    else head = '<div class="qt-now"><span class="qt-big">' + p + '%</span> ' + (x.unit === '%' ? '' : '用了 ' + nfmt(x.used) + ' / ' + nfmt(x.limit) + ' ' + esc(x.unit)) + (it.warn != null ? '　警戒線 ' + it.warn + '%' : '') + '</div>' + bar(p, it.warn);
+    let more = '';
+    if (x && x.models) more = '<div class="qt-models">' + x.models.map(m => '<div><span class="note">' + esc(m.m.replace('gemini-', '').replace('-tts', '').replace('-preview', ' 預覽')) + '</span>' + bar(m.used * 10, 70) + '<span>' + m.used + '/10</span></div>').join('') + '</div><p class="note">這一輪從台北 ' + esc(x.since) + ' 起，做了 ' + x.videos + ' 支影片</p>';
+    if (x && x.extra) more += '<p class="note">' + esc(x.extra) + (x.at ? '・讀取時間 ' + esc(String(x.at).slice(5, 16).replace('T', ' ')) + '（Claude 不讓外部讀用量，每次我在 Claude Code 工作時更新）' : '') + '</p>';
+    if (it.key === 'facebook' && L.fbPosts) more += '<p class="note">今天 Facebook 已發 ' + L.fbPosts.used + ' 支</p>';
+    const row = (k, v) => '<div class="qt-r"><span class="note">' + k + '</span><span>' + v + '</span></div>';
+    return '<div class="card"><h2>' + esc(it.name) + ' ' + state(p, it.warn) + '</h2>' + head + more
+      + '<details class="qt-d"><summary>說明：每天預計、上限、超過怎麼辦</summary>' + row('用在哪', esc(it.use)) + row('每天預計', esc(it.daily)) + row('上限', esc(it.limit)) + row('重置', esc(it.reset)) + row('超過警戒線', esc(it.over)) + row('用完的備案', esc(it.backup)) + '</details></div>';
+  };
+  main.innerHTML = '<h1>額度</h1><p class="sub">打開時即時查（' + (live ? new Date(live.at).toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit' }) + ' 台北' : '即時用量讀不到') + '）；直線是警戒線，超過就不建議再多用</p>' + q.items.map(card).join('');
 }
 
 async function renderQuality() {

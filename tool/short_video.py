@@ -6,7 +6,7 @@
 #   本機預覽可設 TTS_ENGINE=edge（需要 pip install edge-tts；聲音只供內部試聽，不可公開發布）。
 # 畫面：每一場是一種版型（hook、chart、bignumber、cards、chain、takeaway、cta），內容全部來自 short.json，
 #   用 Chrome 截圖成 PNG，FFmpeg 交叉淡入合成。格式與寫稿規則見 docs/shorts.md；上線前用 node tool/check_short.js 檢查。
-import base64, hashlib, html, json, os, re, shutil, subprocess, sys, time, wave
+import base64, datetime, hashlib, html, json, os, re, shutil, subprocess, sys, time, wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -871,6 +871,11 @@ def narrate(short, work):
     # 傍晚那支（"slot": "b"，2026-12-03）：不用 3.8，從 3.8 輕量版開始——早上那支用 3.8 的 7 次，兩支各用各的模型額度，不互搶
     if short.get('slot') == 'b' and engine == 'gemini' and not os.environ.get('GEMINI_MODELS'):
         models = [m for m in models if m != GEMINI_MODELS[0]]
+    # 後台〈額度〉（2026-12-19）：記下這一支實際呼叫了幾次語音（快取的不算）、哪個模型用完，寫 work/tts-usage.json，main_v6 帶到 日期[-b]-tts.json
+    usage = {'at': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'), 'calls': {}, 'exhausted': []}
+    def note_usage(model_used=None):
+        usage['model'] = model_used
+        (work / 'tts-usage.json').write_text(json.dumps(usage, ensure_ascii=False), encoding='utf-8')
     for model in models:
         out = []
         new = model.startswith('gemini-3.8')
@@ -883,13 +888,18 @@ def narrate(short, work):
                     if model == 'edge':
                         tts_edge(text, wv)
                     elif new:
+                        usage['calls'][model] = usage['calls'].get(model, 0) + 1
                         tts_gemini38(text, voice, style, wv, model)
                     else:
+                        usage['calls'][model] = usage['calls'].get(model, 0) + 1
                         tts_gemini(text, voice, style, wv, model)
                 out.append(wv)
             (work / 'model.txt').write_text(model, encoding='utf-8')
+            note_usage(model)
             return out, model
         except DailyQuota:
+            usage['exhausted'].append(model)
+            note_usage()
             print(f'{model} 今天的免費額度用完，整支改用下一個模型重做（不混用聲音）')
     raise SystemExit('Gemini 語音模型今天的免費額度都用完了（' + '、'.join(models) + '），今天不發影片')
 
@@ -1044,6 +1054,10 @@ def main_v6(short, issue_dir, out):
     script = work / 'script.json'
     script.write_text(json.dumps(dict(short, hook=short.get('hook') or hook_of(short['date'], 'b' if short.get('slot') == 'b' else 'a')), ensure_ascii=False), encoding='utf-8')
     total, model = voice.main(str(script), str(work))
+    try:  # 後台〈額度〉：這一支用了幾次語音
+        shutil.copy(work / 'tts-usage.json', out / f"{short['date']}{suf}-tts.json")
+    except OSError:
+        pass
     cap = V6_MAX_SERIES.get(short.get('series'), V6_MAX) if short.get('length') != '15s' else V6_MAX
     if short.get('solo'):  # 傍晚 6 支獨立短片（2026-12-19）：完整版不發，只用來剪 6 支，放寬到 150 秒
         cap = 150

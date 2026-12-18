@@ -138,6 +138,8 @@ function soloCheck(j, errors) {
     const c = t.replace(/[\s，、。！？：；「」]/g, '').length;
     if (c < SOLO_BEAT.chars[0] || c > SOLO_BEAT.chars[1]) errors.push(at + '：旁白 ' + SOLO_BEAT.chars.join('–') + ' 字（約 10–13 秒；14 秒以上的精華中位數只有 12 次），現在 ' + c + ' 字');
     if (L[0] && (OPEN1_LEAD.test(L[0]) || /^.{1,3}也/.test(L[0]) || /什麼關係/.test(L[0]))) errors.push(at + '：第一句要單獨看得懂（「誰＋做了什麼」），不要接前一支：' + L[0]);
+    const hd = String(s.head || '').trim(), hh = String(s.head_hl || '').trim();
+    if (!hd || hd.length > 12 || !hh || hh.length > 12) errors.push(at + '：要寫 head（這支的標題前半，12 字內）和 head_hl（亮綠色的後半，12 字內），畫面最上方兩行大字');
     if (!String(s.caption || '').trim() || String(s.caption).length > 160) errors.push(at + '：要寫 caption（這支的貼文說明，60–160 字，括號寫來源）');
   });
 }

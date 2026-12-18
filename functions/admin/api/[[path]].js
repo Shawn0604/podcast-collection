@@ -12,6 +12,7 @@
 //   MAIL_DISPATCH_TOKEN（GitHub fine-grained 權杖，只對這個 repo 有 Actions: Read and write；後台的「寄測試信」「補寄」按鈕用。沒設就不能按）
 // Apps Script、GitHub 的讀取放在 lib/admin_data.mjs，和值班助理（functions/health/tick.js）共用
 import { app, gh, mailRuns, jobRuns, overviewData } from '../../../lib/admin_data.mjs';
+import { quotaLive } from '../../../lib/quota_live.mjs';
 const DEFAULT_ADMINS = 'shawn901011@gmail.com';
 
 const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
@@ -232,6 +233,7 @@ export async function onRequest({ request, env, params }) {
     if (path === 'funnel') return json(await app(env, { api: 'adminFunnel' }));  // 訂閱每一步的匿名次數（2026-12-03）：沒有讀者資料
     if (path === 'runs') return json(await mailRuns(env));
     if (path === 'jobs') return json(await jobRuns(env));
+    if (path === 'quota') return json(await quotaLive(env));  // 〈設定 › 額度〉即時用量（2026-12-19）：只有數字，沒有讀者資料
     if (path === 'health') return json(await app(env, { api: 'healthState' }));  // 值班助理的記憶（〈助理〉分頁）；沒有讀者資料
     return json({ ok: false, msg: 'not found' }, 404);
   }
