@@ -613,8 +613,20 @@ function run(opts) {
   return live;
 }
 
+// 暫停（使用者 2026-12-18 同意）：短影音 12/16 起凍結回 12/03 的設定（README 待驗證 51），寫稿不照實驗做，
+// 繼續分組、自動決定、自動套用 B 會破壞凍結、數據也沒有意義。暫停期間每晚只把 experiments-live.json 標成暫停、清掉分組；要恢復就清成 ''
+const EXP_PAUSE = '2026-12-18';
 if (require.main === module) {
   const a = process.argv.slice(2), opt = { dry: a.includes('--dry') };
+  if (EXP_PAUSE && !a.includes('--force')) {
+    const live = readJson(F.live(), {});
+    if (!(live.paused && live.paused.since === EXP_PAUSE) || Object.keys(live.assign || {}).length) {
+      Object.assign(live, { at: new Date().toISOString(), assign: {}, paused: { since: EXP_PAUSE, why: '短影音凍結回 12/03 的設定，自動實驗暫停（不分組、不自動決定、不改設定）' } });
+      if (!opt.dry) writeJson(F.live(), live);
+    }
+    console.log('自動實驗暫停中（' + EXP_PAUSE + ' 起，tool/experiments.js EXP_PAUSE）');
+    process.exit(0);
+  }
   const i = a.indexOf('--date'); if (i >= 0) opt.date = a[i + 1];
   const arg = k => { const j = a.indexOf(k); return j >= 0 ? a[j + 1] : undefined; };
   if (arg('--decide')) {   // 你直接決定的：寫結果＋快照，再重算一次 live（後台馬上看得到）
