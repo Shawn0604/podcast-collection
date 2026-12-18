@@ -117,6 +117,26 @@ const reverted = j => String(j.date || '') >= REVERT_FROM;
 const isS60 = j => !reverted(j) && (String(j.date || '') >= S60_FROM || (String(j.date || '') === '2026-12-14' && j.slot === 'b'));
 // 選題門檻（同一天，使用者同意）：一句話講出「這跟 55 歲以上台灣人的錢有什麼關係」；12/07 以後外國、全球題目 25 支中位數 11 次，台灣錢包題目 18 支中位數 247 次
 const WALLET = /台股|台積電|加權|0050|0056|00878|00919|ETF|存股|配息|股利|一張|中油|油價|汽油|柴油|加油|電價|電費|台幣|新台幣|美元|日圓|換匯|保單|定存|利率|房貸|房價|退休|勞保|勞退|健保|薪水|物價|台灣|台電/;
+// 第 1 場的 4 條（使用者 2026-12-18：「加進去」）：66 支 FB 精華裡最好的是 12/02 第 1 場「南韓昨天公布／11 月出口 1,216 億美元／比去年多一倍／台灣 10 月也創紀錄／967.6 億美元」
+//   （13.7 秒、看完 92%、48,110 次；同一題材 73.5 秒的主影片只有 22 次）；最差的是開頭接著主影片上一句的（「跟台灣有什麼關係」8 次、「台灣也在這盤棋裡」3 次）。
+//   第 1 場固定剪成精華 1，要能單獨被陌生人看懂。① 第一句不用前情提要 ② 有紀錄級的字 ③ 第 3–4 句帶出第二個主角 ④ 停在數字、不解釋原因
+//   ①④ 一定做得到，不過就擋；②③ 看題材，只提醒，self_review.open1 照實寫 [①,②,③,④]（1 過、0 沒過），給 12/24 以後對照成績
+const OPEN1_FROM = '2026-12-19';
+const OPEN1_LEAD = /^(跟|和|與|這|那|其中|另一邊|另外|也|而|但|可是|不過|所以|因為|還有|接著|然後|同時|至於)/;
+const OPEN1_RECORD = /第一次|首次|翻倍|多一倍|兩倍|三倍|連續\s*\d|\d+\s*(年|個月|週|季)來|新高|新低|最高|最低|史上|紀錄/;
+const OPEN1_WHY = /^(因為|所以|可能|如果|但|不過|代表|也就是|這表示|意思是)/;
+function open1(j, errors, warns) {
+  if (String(j.date || '') < OPEN1_FROM || j.series === LONG_SERIES || j.lang === 'en') return;
+  const sc = (Array.isArray(j.scenes) ? j.scenes : [])[0] || {}, L = (sc.lines || []).map(x => String(x).trim()).filter(Boolean);
+  if (!L.length) return;
+  const first = L[0], last = L[L.length - 1], all = L.join('');
+  if (OPEN1_LEAD.test(first) || /^.{1,3}也/.test(first) || /什麼關係/.test(first)) errors.push('第 1 場第一句要讓沒看過前面的人也懂（會被剪成精華 1 單獨推給陌生人）：用「誰＋做了什麼」開頭，例：「南韓昨天公布」；不要用「跟…」「這」「其中」「另一邊」「台灣也…」接前文：' + first);
+  if (!/\d/.test(last) || OPEN1_WHY.test(last)) errors.push('第 1 場最後一句要停在數字，不解釋原因（例：「967.6 億美元」）：' + last);
+  if (!OPEN1_RECORD.test(all)) warns.push('第 1 場沒有紀錄級的字（第一次、翻倍、多一倍、連續 N 個月、N 年來最高或最低、史上、新高）：最好換一個有紀錄的事實當第 1 場，真的沒有就在 self_review.open1 第 2 項寫 0');
+  if (L.length < 4 || L.length > 5) warns.push('第 1 場寫 4–5 句（約 10–14 秒，12/02 南韓那段 5 句 13.7 秒），現在 ' + L.length + ' 句');
+  const o = (j.self_review || {}).open1;
+  if (!Array.isArray(o) || o.length !== 4 || o.some(x => x !== 0 && x !== 1)) errors.push('self_review.open1 要寫 4 個 0 或 1：[第一句不用前情提要, 有紀錄級的字, 第 3–4 句有第二個主角, 停在數字]，照實寫，例 [1,1,1,1]');
+}
 const LONG_SERIES = '深度解說', LIMITS6L = { scenes: [9, 16], chars: [650, 1200] };
 // 畫面寬度：中文一個字算 1，英數字算 0.55（「Megaspeed」約 5 個字寬）
 const wid = s => [...String(s || '').replace(/[*\s]/g, '')].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? 0.55 : 1), 0);
@@ -383,7 +403,7 @@ function check(dir, opts) {
   const sc = Array.isArray(j.scenes) ? j.scenes : [];
   const v6 = j.style === 'v6';
   let chars = 0;
-  if (v6) { chars = checkV6(j, errors); if (!reverted(j)) { warns.push(...hintsV6(j)); if (!opts.noRepeat) warns.push(...hintsSequel(j, folder, isB)); } }
+  if (v6) { chars = checkV6(j, errors); open1(j, errors, warns); if (!reverted(j)) { warns.push(...hintsV6(j)); if (!opts.noRepeat) warns.push(...hintsSequel(j, folder, isB)); } }
   else {
   if (sc.length < LIMITS.scenes[0] || sc.length > LIMITS.scenes[1]) errors.push('scenes 要 ' + LIMITS.scenes.join('–') + ' 場，現在 ' + sc.length);
   const v5 = j.style === 'v5';
