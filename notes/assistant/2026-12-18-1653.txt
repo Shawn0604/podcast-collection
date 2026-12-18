@@ -1,0 +1,7 @@
+英文歐洲版其實已推上，警示是網站沒部署造成的；真正的問題仍是 GitHub Actions 帳單，歐洲時段寄信已失敗
+發生什麼 → 檢查顯示英文歐洲版過了台北 16:00 還沒推上，但它台北 14:10 就在 main 上（issues/2026-12-18/en-europe）
+原因 → 後台是看已部署的網站判斷，14:10 之後的網站部署都被 GitHub 擋下（「最近的付款失敗，或用量上限需要調高」），所以看起來像沒推
+影響 → 台北 16:14 歐洲時段寄信的 mail.yml 也一樣一步都沒跑，歐洲讀者今天還沒收到；16:14 精華 3 也沒發
+我做了什麼 → 沒有補寫、沒有改任何東西、沒有重跑（重跑一樣會被擋）
+需要你做的 → GitHub 右上頭像 → Settings → Billing and plans：確認付款方式能扣款，或在 Spending limits 調高 Actions 上限；處理完到 Actions → deploy site → Run workflow，變綠就恢復
+恢復後 → 倫敦 10:00（台北 18:00）前 Apps Script 會補觸發歐洲寄信，過了就要到 Actions 手動跑 mail.yml、wave 選 europe；傍晚短影音照 15:53 那則的步驟補發
