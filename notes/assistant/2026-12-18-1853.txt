@@ -1,0 +1,7 @@
+曝光數字沒抓到：同樣是 GitHub Actions 帳單問題，還沒解除，要你到 GitHub 處理付款或用量上限
+發生什麼 → 台北 18:27 的 reach（白天第二次抓曝光數字）在 7 秒內失敗、一個步驟都沒跑；18:53 Apps Script 補觸發的寄信 mail.yml 也一樣
+原因 → GitHub 寫「最近的付款失敗，或用量上限需要調高」，和 12:53 起的每則回報相同，不是程式或權杖問題
+影響 → 曝光數字只是晚抓，恢復後下一次會重抓最近 14 天，不會缺；但歐洲時段寄信已過倫敦 10:00 補觸發時限，傍晚短影音、精華、美洲時段寄信也還卡著
+我做了什麼 → 沒有改任何東西、沒有重跑（重跑一樣會被擋）；Telegram 私訊同樣跑不起來，所以另外用 Claude 通知你
+需要你做的 → GitHub 右上頭像 → Settings → Billing and plans：確認付款方式能扣款，或在 Spending limits 調高 Actions 上限；處理完到 Actions → deploy site → Run workflow，變綠就恢復
+恢復後 → 到 Actions 手動跑 mail.yml（wave 選 europe）補歐洲讀者；21:00 前手動跑 short.yml、選 post、issues/2026-12-18/b；reach 可以手動跑一次，不跑也會在 23:30 自動抓
