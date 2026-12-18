@@ -110,7 +110,12 @@ function build(root, opts) {
   const yesterday = dayClips.length ? { date: day, best: withScript(dayClips[0]), worst: dayClips.length > 1 ? withScript(dayClips[dayClips.length - 1]) : null,
     n: dayClips.length, mainViews: median(rows.filter(r => r.date === day && !isClip(r)).map(r => r.views_now)) } : null;
 
-  return { at: new Date().toISOString(), last, total: { videos: rows.length, clips: clips.length, mains: mains.length }, parts, open1, open1Sum, trend, gap, yesterday };
+  // ⑤ 傍晚獨立短片（2026-12-19 起，精華 5–10）對剪出來的精華（精華 1–3）：同一段時間並排比。精華 6、7 隔天一大早發，12/19 一大早那兩支還是 12/18 剪的
+  const SOLO_FROM = '2026-12-19';
+  const isSolo = r => r.clip >= 5 && (([6, 7].includes(r.clip)) ? r.date > SOLO_FROM : r.date >= SOLO_FROM);
+  const since = clips.filter(r => r.date >= SOLO_FROM && r.date < tpToday);
+  const solo = { since: SOLO_FROM, solo: stat(since.filter(isSolo)), cut: stat(since.filter(r => !isSolo(r))) };
+  return { at: new Date().toISOString(), last, solo, total: { videos: rows.length, clips: clips.length, mains: mains.length }, parts, open1, open1Sum, trend, gap, yesterday };
 }
 
 if (require.main === module) {

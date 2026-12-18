@@ -120,8 +120,11 @@ assert.deepStrictEqual([R.slotOf(S.captionOf(sb, 'facebook')), R.slotOf(S.captio
   const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   assert.ok(/^N = 3$/m.test(rd('tool/explainer/clips.py')), 'clips.py N = 3（2026-12-17 起回到 12/03 的每支 3 段，CLIP_PER 4 只是編號：1–4 早上、5–8 傍晚）');
   assert.ok(/const CLIP_PER = 4;/.test(rd('tool/short_post.js')) && /const CLIP_PER = 4;/.test(gs), 'CLIP_PER = 4');
-  assert.ok(rd('.github/workflows/clips.yml').includes('[ "$n" -gt 4 ]') && rd('.github/workflows/clips.yml').includes("'8']"), 'clips.yml 5–8 = evening');
-  assert.ok(rd('functions/mail/wave.js').includes('[1, 2, 3, 4, 5, 6, 7, 8].includes(b.n)'), 'wave.js accepts 1–8');
+  assert.ok(rd('.github/workflows/clips.yml').includes('[ "$n" -gt 4 ]') && rd('.github/workflows/clips.yml').includes("'10']"), 'clips.yml 5–10 = evening（2026-12-19 起傍晚 6 支獨立短片）');
+  // 傍晚獨立短片（2026-12-19）：Code.gs 的時段要排到精華 10、wave.js 收得下 9、10
+  assert.ok(/CLIP_PLAN_SOLO = \[[\s\S]*n: 10, from: 21/.test(gs) && /d >= SOLO_FROM \? CLIP_PLAN_SOLO/.test(gs), 'Code.gs CLIP_PLAN_SOLO 精華 5–10');
+  assert.ok(rd('functions/mail/wave.js').includes('7, 8, 9, 10]'), 'wave.js 收精華 9、10');
+  assert.ok(rd('functions/mail/wave.js').includes('[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(b.n)'), 'wave.js accepts 1–10');
   const plan = (/const CLIP_PLAN = \[([\s\S]*?)\];/.exec(gs) || [])[1] || '';
   assert.deepStrictEqual([...plan.matchAll(/n: (\d)/g)].map(m => +m[1]).sort(), [1, 2, 3, 5, 6, 7], 'CLIP_PLAN（2026-12-17 起回到 12/03）：早上那支的精華 1–3、傍晚那支的精華 5–7（clips.py N=3）');
 }

@@ -17,7 +17,7 @@ export async function onRequestPost({ request, env }) {
   const short = b.wave === 'short-en' || b.wave === 'short-b' || b.wave === 'short-a', clip = b.wave === 'clip';
   if (b.wave !== 'europe' && b.wave !== 'americas' && !short && !clip) return json({ ok: false, error: 'bad wave' }, 400);
   if ((short || clip) && !/^\d{4}-\d{2}-\d{2}$/.test(String(b.date || ''))) return json({ ok: false, error: 'bad date' }, 400);
-  if (clip && ![1, 2, 3, 4, 5, 6, 7, 8].includes(b.n)) return json({ ok: false, error: 'bad n' }, 400);
+  if (clip && ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(b.n))  // 9、10：傍晚 6 支獨立短片（2026-12-19） return json({ ok: false, error: 'bad n' }, 400);
   if (!env.MAIL_DISPATCH_TOKEN) return json({ ok: false, error: 'no MAIL_DISPATCH_TOKEN' }, 500);
   const r = await fetch('https://api.github.com/repos/' + REPO + '/actions/workflows/' + (short ? 'short.yml' : clip ? 'clips.yml' : 'mail.yml') + '/dispatches', {
     method: 'POST',

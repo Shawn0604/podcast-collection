@@ -122,6 +122,26 @@ const WALLET = /台股|台積電|加權|0050|0056|00878|00919|ETF|存股|配息|
 //   第 1 場固定剪成精華 1，要能單獨被陌生人看懂。① 第一句不用前情提要 ② 有紀錄級的字 ③ 第 3–4 句帶出第二個主角 ④ 停在數字、不解釋原因
 //   ①④ 一定做得到，不過就擋；②③ 看題材，只提醒，self_review.open1 照實寫 [①,②,③,④]（1 過、0 沒過），給 12/24 以後對照成績
 const OPEN1_FROM = '2026-12-19';
+// 傍晚改發 6 支獨立短片（使用者 2026-12-18：「為啥不要直接獨立做更短的影片」→「照這個方式做」。12/02–12/17 FB 精華占觀看 87%、追蹤 84%；破 1,000 的 7 支精華都是 10–13 秒、6 支是 4–5 句、4 個以上數字）：
+//   b/short.json 寫 "solo": true，6 場 beat 各是一支獨立短片（可以是不同的事）＋最後一場 question（只是流程需要，不發）。主影片不發，6 場各剪成一支、全部發
+const SOLO_FROM = '2026-12-19', LIMITS6SOLO = { scenes: [7, 7], chars: [200, 360] }, SOLO_BEAT = { lines: [4, 5], chars: [28, 52], nums: 4 };
+function soloCheck(j, errors) {
+  if (!j.solo) return;
+  if (String(j.date || '') < SOLO_FROM) return errors.push('solo（獨立短片）' + SOLO_FROM + ' 起才有');
+  if (j.slot !== 'b') return errors.push('solo（獨立短片）只用在傍晚那支（b/short.json，"slot": "b"）');
+  const sc = Array.isArray(j.scenes) ? j.scenes : [];
+  sc.slice(0, -1).forEach((s, i) => {
+    const L = (s.lines || []).map(x => String(x).trim()).filter(Boolean), t = L.join(''), at = '第 ' + (i + 1) + ' 支短片';
+    if (L.length < SOLO_BEAT.lines[0] || L.length > SOLO_BEAT.lines[1]) errors.push(at + '：要 4–5 句（約 10–13 秒），現在 ' + L.length + ' 句');
+    const n = (t.match(/\d[\d,.]*/g) || []).length;
+    if (n < SOLO_BEAT.nums) errors.push(at + '：要 4 個以上數字（破 1,000 的精華 7 支有 6 支是這樣），現在 ' + n + ' 個');
+    const c = t.replace(/[\s，、。！？：；「」]/g, '').length;
+    if (c < SOLO_BEAT.chars[0] || c > SOLO_BEAT.chars[1]) errors.push(at + '：旁白 ' + SOLO_BEAT.chars.join('–') + ' 字（約 10–13 秒；14 秒以上的精華中位數只有 12 次），現在 ' + c + ' 字');
+    if (L[0] && (OPEN1_LEAD.test(L[0]) || /^.{1,3}也/.test(L[0]) || /什麼關係/.test(L[0]))) errors.push(at + '：第一句要單獨看得懂（「誰＋做了什麼」），不要接前一支：' + L[0]);
+    if (!String(s.caption || '').trim() || String(s.caption).length > 160) errors.push(at + '：要寫 caption（這支的貼文說明，60–160 字，括號寫來源）');
+  });
+}
+
 const OPEN1_LEAD = /^(跟|和|與|這|那|其中|另一邊|另外|也|而|但|可是|不過|所以|因為|還有|接著|然後|同時|至於)/;
 const OPEN1_RECORD = /第一次|首次|翻倍|多一倍|兩倍|三倍|連續\s*\d|\d+\s*(年|個月|週|季)來|新高|新低|最高|最低|史上|紀錄/;
 const OPEN1_WHY = /^(因為|所以|可能|如果|但|不過|代表|也就是|這表示|意思是)/;
@@ -290,7 +310,7 @@ function checkV6(j, errors) {
   const short = j.length === '15s', close = !short && j.series === CLOSE_SERIES, long = !short && j.series === LONG_SERIES;
   const s60 = !short && !long && isS60(j);
   const mid = !short && !long && !s60 && !reverted(j) && String(j.date || '') >= MID_FROM;
-  const LIM = short ? Object.assign({}, LIMITS6, LIMITS6S) : long ? Object.assign({}, LIMITS6, LIMITS6L) : s60 ? Object.assign({}, LIMITS6, LIMITS6S60) : mid ? Object.assign({}, LIMITS6, LIMITS6M) : close ? Object.assign({}, LIMITS6, LIMITS6C) : LIMITS6;
+  const LIM = j.solo ? Object.assign({}, LIMITS6, LIMITS6SOLO) : short ? Object.assign({}, LIMITS6, LIMITS6S) : long ? Object.assign({}, LIMITS6, LIMITS6L) : s60 ? Object.assign({}, LIMITS6, LIMITS6S60) : mid ? Object.assign({}, LIMITS6, LIMITS6M) : close ? Object.assign({}, LIMITS6, LIMITS6C) : LIMITS6;
   if (j.head_dir != null && !['up', 'down'].includes(j.head_dir)) errors.push('head_dir 只能是 up（漲，紅）或 down（跌，綠）');
   if (!j.head || wid(j.head) + wid(j.head_hl) > 22) errors.push('v6 要寫 head（刊頭：事件）和 head_hl（第二行：可能影響什麼），合計 22 字寬內');
   if (!Array.isArray(j.cover) || j.cover.length !== 2 || j.cover.some(x => !x || wid(x) > 7)) errors.push('cover 要 2 行（片頭大字），每行 7 字內');
@@ -404,7 +424,7 @@ function check(dir, opts) {
   const sc = Array.isArray(j.scenes) ? j.scenes : [];
   const v6 = j.style === 'v6';
   let chars = 0;
-  if (v6) { chars = checkV6(j, errors); open1(j, errors, warns); if (!reverted(j)) { warns.push(...hintsV6(j)); if (!opts.noRepeat) warns.push(...hintsSequel(j, folder, isB)); } }
+  if (v6) { chars = checkV6(j, errors); if (j.solo) soloCheck(j, errors); else open1(j, errors, warns); if (!reverted(j)) { warns.push(...hintsV6(j)); if (!opts.noRepeat) warns.push(...hintsSequel(j, folder, isB)); } }
   else {
   if (sc.length < LIMITS.scenes[0] || sc.length > LIMITS.scenes[1]) errors.push('scenes 要 ' + LIMITS.scenes.join('–') + ' 場，現在 ' + sc.length);
   const v5 = j.style === 'v5';

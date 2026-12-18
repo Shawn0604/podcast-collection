@@ -54,7 +54,14 @@ const CLIP_PLAN = [
   { n: 2, from: 15, to: 16 }, { n: 3, from: 16, to: 18 }, { n: 5, from: 18, to: 21, afterB: true },
 ];
 const SHORTS_1203_FROM = '2026-12-17';  // tool/check_short.js、tool/short_video.py、tool/short_post.js 的 REVERT_FROM 同一天
-const clipPlanOf = d => d >= SHORTS_1203_FROM ? CLIP_PLAN : CLIP_PLAN_1216;
+// 2026-12-19 起傍晚改發 6 支獨立短片（使用者 2026-12-18：「為啥不要直接獨立做更短的影片」→「照這個方式做」。12/02–12/17 FB 精華占觀看 87%、追蹤 84%；破 1,000 的 7 支精華都是 10–13 秒、6 支是 4–5 句、4 個以上數字）：傍晚那支完整版不發（short_post.js 跳過），
+//   6 支＝精華 5、8、9、10（當天 18–21 點，一小時一支）＋精華 6、7（隔天 3、4 點，和原本一樣）。早上那支照 12/03（精華 1、2、3）
+const SOLO_FROM = '2026-12-19';
+const CLIP_PLAN_SOLO = [
+  { n: 6, from: 3, to: 5, prev: true }, { n: 7, from: 4, to: 6, prev: true }, { n: 1, from: 9, to: 12 },
+  { n: 2, from: 15, to: 16 }, { n: 3, from: 16, to: 17 }, { n: 5, from: 18, to: 19 }, { n: 8, from: 19, to: 20 }, { n: 9, from: 20, to: 21 }, { n: 10, from: 21, to: 23 },
+];
+const clipPlanOf = d => d >= SOLO_FROM ? CLIP_PLAN_SOLO : d >= SHORTS_1203_FROM ? CLIP_PLAN : CLIP_PLAN_1216;
 // 傍晚那支中文（issues/日期/b，2026-12-03）：台北 17 點起發完整版（routine 14:00 那次寫；12/5–12/6 試過 15 點起，Facebook 兩天各只給 10、12 次，17 點時 559、827 次，使用者 2026-12-06 同意改回 17 點）。網站上有落地頁 /v/日期/b/＝稿子推上來了才觸發，
 // 還沒有就下一小時再看，到 20 點為止（short.yml 發文時會自己產生影片，推上來時影片沒做成也補得回來）
 // 2026-12-14 起 18 點（使用者 2026-12-13：「1 天兩隻，時間、內容都模仿他」：價值股雷達 FB 傍晚那支約 18 點發）
@@ -1667,7 +1674,7 @@ function waveStatus() {
   rows().filter(r => r.status === 'active').forEach(r => { const w = waveOfRow(r); count[w] = (count[w] || 0) + 1; });
   return { ok: true, trigger: ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'waveTick'),
     today: d, europe: P.getProperty('wave_europe_' + d) || '', americas: P.getProperty('wave_americas_' + d) || '', shortEn: P.getProperty(SHORT_EN_KEY + d) || '',
-    shortA: P.getProperty(SHORT_A_KEY + d) || '', shortB: P.getProperty(SHORT_B_KEY + d) || '', clips: [1, 2, 3, 4, 5, 6, 7, 8].map(n => P.getProperty('wave_clip' + n + '_' + d) || ''), readers: count };
+    shortA: P.getProperty(SHORT_A_KEY + d) || '', shortB: P.getProperty(SHORT_B_KEY + d) || '', clips: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => P.getProperty('wave_clip' + n + '_' + d) || ''), readers: count };
 }
 
 // ===== 每天寄信（手動備案；平常由 GitHub Actions 寄） =====

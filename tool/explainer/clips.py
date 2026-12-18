@@ -19,10 +19,11 @@ import voice  # noqa: E402
 import short_video as sv  # noqa: E402
 
 N = 3
+SOLO_N = 6  # 傍晚獨立短片一天 6 支（apps-script/Code.gs CLIP_PLAN_SOLO 精華 5–10）
 MIN_S, MAX_S = 7, 26      # 一段旁白幾秒內才剪（太短沒內容、太長就不短了）
 END_S = 1.8               # 片尾字卡
 STRONG = {'counter', 'bars', 'formula', 'split', 'block'}  # 有大數字、有對比的畫面
-ENDCARD = {'zh': '完整版在「早上五分鐘」', 'en': 'Full story: FiveMinute Daily'}  # 字幕一行放得下（16 字內）
+ENDCARD = {'zh': '完整版在「早上五分鐘」', 'en': 'Full story: FiveMinute Daily', 'solo': '每天更多在「早上五分鐘」'}  # 字幕一行放得下（16 字內）
 # 單獨看時沒頭沒尾的開頭（「其中晶片…」）：這種段落分數打折，盡量不挑
 CONNECTIVE = re.compile(r'^(其中|而且|而|但是|但|所以|另外|還有|那|這|也|兩邊|因為|不過|接著|然後)')
 
@@ -38,6 +39,8 @@ def score(scene):
 def pick(short, lens):
     """回傳要剪的場次（從 0 算），最多 N 段"""
     scenes = short['scenes']
+    if short.get('solo'):  # 傍晚 6 支獨立短片（2026-12-19）：最後一場（問題）以外每一場都是一支，全剪
+        return list(range(len(scenes) - 1))[:SOLO_N]
     if short.get('clips'):
         return [i for i in short['clips'] if 0 <= i < len(scenes) - 1][:N]
     cand = [i for i in range(len(scenes) - 1) if MIN_S <= lens[i] <= MAX_S]
@@ -95,7 +98,7 @@ def main(script_path, work_dir, out_dir):
         # 計數器第 0 秒就是完整數字（停在 0.0 的第一格最沒吸引力）；第一場的元素本來就從第 0 秒出現
         sc['els'] = [dict(e, count_at='now') if e.get('type') == 'counter' else first_now(e) for e in sc.get('els', [])]
         script = {k: short[k] for k in ('date', 'lang', 'slot', 'series', 'head', 'head_hl', 'cover', 'cover_num') if k in short}
-        script.update(hook='direct', endcard=ENDCARD['en' if lang == 'en' else 'zh'], scenes=[sc])
+        script.update(hook='direct', endcard=ENDCARD['solo' if short.get('solo') else 'en' if lang == 'en' else 'zh'], scenes=[sc])
         t = voice.assemble([sc], [wavs[i]], cdir, voice.LEAD['direct'], END_S, 'voice')
         t['endcard_at'] = t['beats'][-1]['lines'][-1]['e'] + 0.4
         (cdir / 'timing.json').write_text(json.dumps(t, ensure_ascii=False, indent=1), encoding='utf-8')
@@ -106,7 +109,8 @@ def main(script_path, work_dir, out_dir):
         if r.returncode:
             print(f'短版 {n} 畫面產生失敗，跳過')
             continue
-        made.append(dict(n=n, scene=i, title=title_of(sc), seconds=round(t['total'], 1), file=mp4.name, lines=sc['lines']))
+        made.append(dict(n=n, scene=i, title=title_of(sc), seconds=round(t['total'], 1), file=mp4.name, lines=sc['lines'],
+                         **({'solo': True, 'caption': sc.get('caption', ''), 'source': sc.get('source', ''), 'tags': sc.get('tags', [])} if short.get('solo') else {})))
         print(f'短版 {n}：第 {i + 1} 場「{title_of(sc)}」{t["total"]:.1f} 秒 → {mp4.name}')
     (out / f"{short['date']}{suf}-clips.json").write_text(json.dumps(dict(date=short['date'], lang=lang, slot=short.get('slot', ''), clips=made), ensure_ascii=False, indent=1), encoding='utf-8')
     return made

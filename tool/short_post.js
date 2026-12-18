@@ -66,13 +66,14 @@ function clipHead(short, n) {
 // 短版的說明文字：這一段的重點（標題）→ 主影片的標題當背景 → 去哪裡看完整版 → 標籤 → 免責聲明＋刊頭
 // n＝當天的精華編號（早上那支 1–4、傍晚那支 5–8）；沒給就用 clip.n
 function clipCaption(short, clip, platform, n) {
-  const tags = ['早上五分鐘'].concat(short.tags || []).map(t => '#' + String(t).replace(/^#/, '')).join(' ');
+  const tags = ['早上五分鐘'].concat((clip.solo ? clip.tags : short.tags) || [])  // 獨立短片用自己那一支的 tags.map(t => '#' + String(t).replace(/^#/, '')).join(' ');
   // 傍晚那支的精華 6、7、8 隔天一大早（3、4、5 點）才發（2026-12-03）：那時要說「昨天傍晚」
   const day = short.date < new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) ? '昨天' : '今天';
   const where = platform === 'facebook' ? '完整解說在粉專' + day + (isB(short) ? '傍晚' : '早上') + '的影片，連結在留言' : '完整解說與免費訂閱：' + SITE;
   // 2026-12-16 使用者「都做」（FB 追蹤成長清單 1）：追蹤放第一行（Reels 全螢幕只露出前一兩行）；精華的觀眾幾乎都是陌生人，
   // 只給「追蹤」一個行動，不再寫「留言訂閱」（主影片照舊寫）
   // 2026-12-17 起回到 12/03 的寫法（使用者 2026-12-16：回到流量最好時的設定）：沒有追蹤句，「完整解說在粉專…的影片」
+  if (clip.solo) return [clip.title, clip.caption, '每天早上的完整解說在「早上五分鐘」粉專', tags, DISCLAIMER.zh + '\n' + clipHead(short, n || clip.n)].filter(Boolean).join('\n\n');  // 傍晚獨立短片（2026-12-19）：沒有完整版
   if (reverted(short)) return [clip.title, day + '的主題：' + short.title, '完整解說在粉專' + day + (isB(short) ? '傍晚' : '早上') + '的影片', tags, DISCLAIMER.zh + '\n' + clipHead(short, n || clip.n)].join('\n\n');
   return [followOf(platform, false), clip.title, day + '的主題：' + short.title, where, tags, DISCLAIMER.zh + '\n' + clipHead(short, n || clip.n)].filter(Boolean).join('\n\n');
 }
@@ -464,6 +465,7 @@ async function main() {
     console.log('全部通過（沒有發布任何東西）');
     return;
   }
+  if (short.solo) { console.log('傍晚改發 6 支獨立短片（2026-12-19 起），完整版不發；6 支照 Apps Script 的時段由 clips.yml 發'); return; }
   const url = await waitVideo(videoOf(short), 24, 15000);
   const P = PLATFORMS[isEn(short) ? 'en' : isB(short) ? 'b' : 'zh'];
   const tgChat = isB(short) ? '' : isEn(short) ? env.TELEGRAM_CHANNEL : env.TELEGRAM_CHANNEL_ZH;  // 傍晚那支不發 Telegram

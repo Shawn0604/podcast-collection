@@ -1045,6 +1045,8 @@ def main_v6(short, issue_dir, out):
     script.write_text(json.dumps(dict(short, hook=short.get('hook') or hook_of(short['date'], 'b' if short.get('slot') == 'b' else 'a')), ensure_ascii=False), encoding='utf-8')
     total, model = voice.main(str(script), str(work))
     cap = V6_MAX_SERIES.get(short.get('series'), V6_MAX) if short.get('length') != '15s' else V6_MAX
+    if short.get('solo'):  # 傍晚 6 支獨立短片（2026-12-19）：完整版不發，只用來剪 6 支，放寬到 150 秒
+        cap = 150
     if total > cap:
         raise SystemExit(f'影片 {total:.1f} 秒，超過 {cap} 秒（稿子太長）')
     mp4 = out / f"{short['date']}{suf}.mp4"
