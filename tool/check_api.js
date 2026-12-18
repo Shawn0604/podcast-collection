@@ -19,7 +19,7 @@ let fail = 0, n = 0;
 const ok = (name, cond, got) => {
   n++;
   if (!cond) fail++;
-  console.log((cond ? 'OK    ' : 'FAIL  ') + name + (cond && !verbose ? '' : '  → ' + JSON.stringify(got).slice(0, 300)));
+  console.log((cond ? 'OK    ' : 'FAIL  ') + name + (cond && !verbose ? '' : '  → ' + String(JSON.stringify(got)).slice(0, 300)));
 };
 const has = (o, keys) => o && keys.every(k => k in o);
 // Apps Script：POST、內文是 JSON、Content-Type 用 text/plain；它會回 302，fetch 預設會跟過去
@@ -40,7 +40,8 @@ const get = (u, init) => fetch(SITE + u, Object.assign({ redirect: 'manual' }, i
   ok('page（不存在的 token）→ mode invalid', r.ok === true && r.mode === 'invalid', r);
   ok('page 的回應欄位和文件一致', has(r, ['ok', 'mode', 'token', 'email', 'keys', 'status', 'rating', 'date', 'ref', 'refCount', 'line', 'lineCode', 'lineOnly', 'lineName', 'linePic', 'view', 'lang', 'wave', 'tz']), Object.keys(r));
   r = await api({ api: 'archive' });
-  ok('archive → items 是 { date, title } 的陣列', r.ok === true && Array.isArray(r.items) && r.items.length > 0 && has(r.items[0], ['date', 'title']), r.items && r.items.slice(0, 1));
+  // 失敗時印整個回應（例如 { ok:false, error } 或 __notJson），不要只印 undefined
+  ok('archive → items 是 { date, title } 的陣列', r.ok === true && Array.isArray(r.items) && r.items.length > 0 && has(r.items[0], ['date', 'title']), r.items ? r.items.slice(0, 1) : r);
   const someDate = r.items && r.items[0] && r.items[0].date;
   r = await api({ api: 'issue', date: someDate });
   ok('issue（' + someDate + '）→ date、title、html', r.ok === true && r.date === someDate && typeof r.html === 'string' && r.html.length > 500, { ok: r.ok, date: r.date, title: r.title, html: (r.html || '').length + ' 字' });
