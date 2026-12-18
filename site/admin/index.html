@@ -581,6 +581,9 @@
   .it-yd { margin:12px 0 0; font-size:13px; color:var(--ink2); }
   .rs-more { margin-top:8px; } .rs-more summary { cursor:pointer; font-size:13px; color:var(--muted); padding:4px 0; }
   .rs-stepsl { margin:6px 0 0; padding-left:20px; line-height:1.7; } .rs-state { color:var(--ink2); font-weight:600; }
+.q-part{padding:12px 0;border-top:1px solid var(--hair)}.q-part:first-of-type{border-top:0}.q-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.q-ev{margin:6px 0;font-size:14px}
+.q-t{margin-top:8px}.q-t td,.q-t th{font-size:13px}.q-l{max-width:420px}.q-clip{padding:10px 0;border-top:1px solid var(--hair)}.q-lines{margin:6px 0;font-size:14px;line-height:1.6}
+.q-o1 i{display:inline-block;width:18px;text-align:center;font-style:normal;font-weight:700}.q-o1 .ok{color:var(--good)}.q-o1 .no{color:var(--bad,#c0392b)}.q-big{display:flex;flex-direction:column;gap:4px}.q-big b{font-size:18px}
 </style>
 </head>
 <body>
@@ -1667,6 +1670,44 @@ async function renderSchedule(force) {
 
 // ===== 首頁（2026-12-04，使用者：學 FB 整個後台；「影片成績這種才更值得放首頁」「現在的後台還是很亂」）=====
 // 像 Facebook 商業套件的首頁：左邊今天的狀況、最近 7 天的成績、最近的影片；右邊待辦事項、讀者。手機上照重要順序排成一欄
+// ===== 影片品質（2026-12-18，使用者：「可以把這個因素放在後台嗎」）=====
+// 資料：tool/quality.js（部署時寫進 bot.json 的 quality），只用我們自己的 FB 影片。5 個大部分照我們的數據影響大小排
+let QUALITY = null;
+const O1 = ['第一句不用前情提要', '有紀錄級的字', '第 3–4 句有第二個主角', '停在數字'];
+const o1Dots = o => Array.isArray(o) ? '<span class="q-o1">' + o.map((v, i) => '<i class="' + (v === 1 ? 'ok' : 'no') + '" title="' + O1[i] + '：' + (v === 1 ? '做到' : '沒做到') + '">' + (v === 1 ? '✓' : '✗') + '</i>').join('') + '</span>' : '';
+const qClip = (c, tag) => !c ? '' : '<div class="q-clip"><div class="q-h"><span class="tag ' + (tag === '最好' ? 'win' : 'lose') + '">' + tag + '</span><b>' + nfmt(c.views) + '</b> 次・看完 ' + c.watch + '%・' + Math.round(c.len) + ' 秒'
+  + (c.scene ? '・' + (c.slot === 'b' ? '傍晚' : '早上') + '那支第 ' + c.scene + ' 場' : '') + (c.url ? '　<a href="' + esc(c.url) + '" target="_blank" rel="noopener">看影片 →</a>' : '') + '</div>'
+  + (c.lines ? '<div class="q-lines">' + c.lines.map(esc).join('／') + '</div>' : '<div class="q-lines">' + esc(c.title) + '</div>')
+  + (c.open1 ? '<div class="note">第 1 場的 4 條 ' + o1Dots(c.open1) + '</div>' : '') + '</div>';
+function yesterdayCard() {
+  const y = QUALITY && QUALITY.yesterday;
+  if (!y || !y.best) return '';
+  return '<div class="card q-y"><h2>' + md(y.date) + ' 哪一支最好</h2><p class="note">FB 精華 ' + y.n + ' 支' + (y.mainViews != null ? '・主影片中位數 ' + nfmt(y.mainViews) + ' 次' : '') + '</p>'
+    + qClip(y.best, '最好') + (y.worst ? qClip(y.worst, '最差') : '') + '<a class="lnk" data-go="quality">看影片品質 →</a></div>';
+}
+async function renderQuality() {
+  main.innerHTML = '<h1>影片品質</h1><p class="sub">只用我們自己的 FB 影片比，不看別人</p><div class="card"><div class="sk"></div><div class="sk"></div></div>';
+  if (!QUALITY) { try { const bot = await fetch('/admin/data/bot.json', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : {}); QUALITY = bot.quality || null; if (!TOPICS) TOPICS = bot.topics || {}; } catch (e) { return fail(e); } }
+  if (CUR !== 'quality') return;
+  const q = QUALITY;
+  if (!q) { main.innerHTML = '<h1>影片品質</h1><div class="card"><p>還沒有資料（下一次部署後會出現）</p></div>'; return; }
+  const V = { keep: ['維持', 'win'], watch: ['觀察中', 'pending'], fix: ['要改', 'lose'] };
+  const tbl = rows => '<table class="tbl q-t"><tr><th></th><th>精華</th><th>觀看中位數</th><th>看完率</th><th>破 1,000</th></tr>'
+    + rows.map(r => '<tr><td>' + esc(r.label) + '</td><td>' + r.n + ' 支</td><td><b>' + nfmt(r.views) + '</b></td><td>' + (r.watch == null ? '—' : r.watch + '%') + '</td><td>' + r.k1 + ' 支</td></tr>').join('') + '</table>';
+  const parts = '<div class="card"><h2>5 個大部分</h2><p class="note">依我們的數據影響大小排；共 ' + q.total.videos + ' 支（' + q.total.mains + ' 支主影片、' + q.total.clips + ' 支精華），12/02 v6 起、資料到 ' + md(q.last) + '</p>'
+    + q.parts.map((p, i) => '<div class="q-part"><div class="q-h"><b>' + (i + 1) + '. ' + esc(p.name) + '</b><span class="note">影響：' + p.weight + '</span><span class="tag ' + V[p.verdict][1] + '">' + V[p.verdict][0] + '</span></div>'
+      + '<div class="note">現在：' + esc(p.now) + '</div>' + (p.evidence ? '<div class="q-ev">' + esc(p.evidence) + '</div>' : '') + (p.rows ? tbl(p.rows) : '') + '</div>').join('') + '</div>';
+  const s = q.open1Sum, cmp = x => x.n ? nfmt(x.views) + ' 次・看完 ' + x.watch + '%（' + x.n + ' 支）' : '還沒有';
+  const o1 = '<div class="card"><h2>第 1 場的 4 條</h2><p class="note">' + md(s.since) + ' 起每支稿子自己勾；第 1 場會剪成精華 1，看 4 條全做到的是不是比較好</p>'
+    + '<div class="grid g2"><div class="q-big"><span class="note">4 條全做到</span><b>' + cmp(s.all) + '</b></div><div class="q-big"><span class="note">沒全做到</span><b>' + cmp(s.not) + '</b></div></div>'
+    + (q.open1.length ? '<table class="tbl q-t"><tr><th>日期</th><th>4 條</th><th>第 1 場旁白</th><th>精華 1</th></tr>' + q.open1.slice().reverse().map(x => '<tr><td>' + md(x.date) + (x.slot === 'b' ? ' 傍晚' : ' 早上') + '</td><td>' + (o1Dots(x.open1) || '沒寫') + '</td><td class="q-l">' + x.lines.map(esc).join('／') + '</td><td>' + (x.clip ? '<a href="' + esc(x.clip.url) + '" target="_blank" rel="noopener">' + nfmt(x.clip.views) + ' 次</a>・' + x.clip.watch + '%' : '還沒有數字') + '</td></tr>').join('') + '</table>'
+      : '<p class="note">' + md(s.since) + ' 第一支發出、隔天有數字後開始累積</p>') + '</div>';
+  const g = q.gap, tr = q.trend.slice(-14), cell = v => v == null ? '—' : v + '%';
+  const gap = '<div class="card"><h2>還沒解開的一題：主影片看不完</h2><p class="note">主影片看完率 ' + g.main.watch + '%、3 秒還在看 ' + g.main.hold3 + '%；精華看完率 ' + g.clip.watch + '%、3 秒還在看 ' + g.clip.hold3 + '%。「封面 vs 直接開始」的實驗看不出差別，所以不是片頭封面；目前只知道主影片長、比較難看完</p>'
+    + '<table class="tbl q-t"><tr><th>日期</th><th>主影片看完率</th><th>主影片 3 秒還在看</th><th>精華看完率</th></tr>' + tr.slice().reverse().map(d => '<tr><td>' + md(d.date) + '</td><td>' + cell(d.main.watch) + '</td><td>' + cell(d.main.hold3) + '</td><td>' + cell(d.clip.watch) + '</td></tr>').join('') + '</table></div>';
+  main.innerHTML = '<h1>影片品質</h1><p class="sub">只用我們自己的 FB 影片比，不看別人；每次部署更新（FB 數字每晚台北 23:30 抓）</p>' + yesterdayCard() + parts + o1 + gap;
+  main.querySelectorAll('[data-go]').forEach(a => { a.onclick = e => { e.stopPropagation(); show(a.dataset.go); }; });
+}
 // 資料和〈今天的流程〉同一份（loadToday：overview、GitHub、過去各期、曝光數字），讀過就先畫，超過 30 秒在背景更新
 async function renderHome(force) {
   const draw = () => { if (CUR === 'home') paintHome(); };
@@ -1675,7 +1716,7 @@ async function renderHome(force) {
   try { await loadToday(); } catch (e) { return fail(e); }
   draw();
   // 流量警示放進待辦：資料在 bot.json（和〈選題〉同一份），背景抓完再畫一次
-  if (!TOPICS) fetch('/admin/data/bot.json', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : {}).then(bot => { TOPICS = bot.topics || {}; draw(); }).catch(() => {});
+  if (!TOPICS) fetch('/admin/data/bot.json', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : {}).then(bot => { TOPICS = bot.topics || {}; QUALITY = bot.quality || null; draw(); }).catch(() => {});
 }
 // 最近一天 2 支影片＋精華都沒起來（tool/traffic_alert.js 的判斷）→ 待辦一條，點了看〈選題〉
 function homeAlertTip(today) {
@@ -1741,7 +1782,7 @@ function paintHome() {
     + '<dt>收信管道</dt><dd>Email ' + o.byChannel.email + '・LINE ' + o.byChannel.line + (o.byChannel.both ? '・兩個都收 ' + o.byChannel.both : '') + '</dd>'
     + '<dt>最近評分</dt><dd>' + (r0d ? '👍 ' + r0d.up + '・👎 ' + r0d.down + ' <small>' + md(r0d.date) + ' 那期</small>' : '還沒有人評分') + '</dd></dl></div>';
   main.innerHTML = '<h1>首頁</h1><p class="sub">今天每個平台發了什麼、幾點發；時間是' + auCity() + '時間，括號是台北時間</p>' + topCard
-    + '<div class="hm"><div class="hm-main">' + tlCard + resCard + '</div><div class="hm-side">' + todoCard + readCard + '</div></div>';
+    + '<div class="hm"><div class="hm-main">' + tlCard + resCard + '</div><div class="hm-side">' + yesterdayCard() + todoCard + readCard + '</div></div>';
   wireTips(main); wireTz(main, paintHome); wireTimeline(main, r);
   main.querySelectorAll('[data-go]').forEach(a => { a.onclick = e => { e.stopPropagation(); show(a.dataset.go); }; if (a.getAttribute('role') === 'link') a.onkeydown = e => { if (e.key === 'Enter') show(a.dataset.go); }; });
 }
@@ -2790,16 +2831,16 @@ function renderHow() {
 // 上面 5 個大類，每一類裡的頁面（頁面的 id 不變，舊的書籤 #reach、#subs 照樣打得開）
 // 2026-12-06 左邊 16 項合成 12 項（使用者：「分頁又很多」）：同一類的頁面放在同一項，頁面上方用小按鈕切換（頁面 id 不變，舊書籤照樣打得開）
 // NAV＝[類別, 小標題, [[選單上的名字, [頁面…]]]]
-const NAV = [['home', '首頁', [['首頁', ['home']]]], ['topics', '選題', [['選題', ['topics']]]], ['auto', '自動迭代', [['自動迭代', ['iterate', 'research']]]],
+// 2026-12-18 使用者：選題、自動迭代、讀者意見、運作、助理「沒有真的很有幫助」→ 從選單拿掉（頁面程式留著，#topics 這類網址照樣打得開）；加〈影片品質〉
+const NAV = [['home', '首頁', [['首頁', ['home']]]], ['quality', '影片品質', [['影片品質', ['quality']]]],
   ['content', '內容', [['發文時間表', ['schedule']], ['影片', ['videos']]]], ['insights', '洞察報告', [['成果', ['reach']], ['受眾', ['audience']]]],
-  ['readers', '讀者', [['訂閱者', ['subs', 'growth']], ['讀者意見', ['feedback', 'menu']]]], ['ops', '運作', [['運作', ['today', 'log']]]],
-  ['ai', '助理', [['助理', ['assist']]]], ['set', '設定', [['設定', ['team', 'how']]]]];
-const PAGE_NAME = { home: '首頁', topics: '選題', iterate: '自動迭代', research: '研究', schedule: '發文時間表', videos: '影片', reach: '成果', audience: '受眾',
+  ['readers', '讀者', [['訂閱者', ['subs', 'growth']]]], ['set', '設定', [['設定', ['team', 'how']]]]];
+const PAGE_NAME = { home: '首頁', quality: '影片品質', topics: '選題', iterate: '自動迭代', research: '研究', schedule: '發文時間表', videos: '影片', reach: '成果', audience: '受眾',
   subs: '訂閱者', growth: '訂閱人數', feedback: '讀者意見', menu: '主題熱度', today: '今天的流程', log: '每日紀錄', assist: '助理', team: '管理者', how: '運作方式' };
 const ENTRIES = NAV.flatMap(g => g[2]);
 const entryOf = id => ENTRIES.find(e => e[1].includes(id));
 const PAGES = ENTRIES.flatMap(e => e[1]);  // 左右滑的順序
-const TABS = { home: renderHome, topics: renderTopics, schedule: renderSchedule, today: renderToday, audience: renderAudience, subs: renderSubs, growth: renderGrowth, videos: renderVideos, reach: renderReach, research: renderResearch, iterate: renderIterate, feedback: renderFeedback, menu: renderMenu, log: renderLog, assist: renderAssist, team: renderTeam, how: renderHow };
+const TABS = { home: renderHome, quality: renderQuality, topics: renderTopics, schedule: renderSchedule, today: renderToday, audience: renderAudience, subs: renderSubs, growth: renderGrowth, videos: renderVideos, reach: renderReach, research: renderResearch, iterate: renderIterate, feedback: renderFeedback, menu: renderMenu, log: renderLog, assist: renderAssist, team: renderTeam, how: renderHow };
 let CUR = '';
 // 頁首高度（手機上分頁會換行），給黏在上面的篩選列用
 const setHH = () => document.documentElement.style.setProperty('--hh', ($('header') ? $('header').offsetHeight : 56) + 'px');
@@ -2823,7 +2864,7 @@ function show(tab) {
 }
 // ===== 左邊的選單（2026-12-04，使用者：學 FB 整個後台）=====
 // 像 Facebook 商業套件：桌機固定在左邊，一類一個小標題；手機（1000px 以下）收起來，按左上角 ☰ 打開
-const ICON = { home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', topics: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z', iterate: 'M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2', schedule: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h3M8 17h6', videos: 'M4 5h16v14H4zM10 9l5 3-5 3z', reach: 'M4 19V5M4 19h16M7 15l4-4 3 3 5-6', audience: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .7 3 2.8 3 6',
+const ICON = { home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', quality: 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z', topics: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z', iterate: 'M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2', schedule: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h3M8 17h6', videos: 'M4 5h16v14H4zM10 9l5 3-5 3z', reach: 'M4 19V5M4 19h16M7 15l4-4 3 3 5-6', audience: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .7 3 2.8 3 6',
   growth: 'M4 19h16M7 16V11M12 16V7M17 16V4', research: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3', subs: 'M4 6h16M4 12h16M4 18h10', feedback: 'M4 5h16v11H9l-5 4z', menu: 'M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 2 3 3 3 0-2 0-4 0-6z',
   today: 'M5 6h6v5H5zM13 13h6v5h-6zM8 11v4h5', log: 'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5', assist: 'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z', team: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', how: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5v.5' };
 const iconSVG = id => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' + (ICON[id] || ICON.how) + '"/></svg>';
