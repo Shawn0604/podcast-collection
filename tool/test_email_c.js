@@ -1,0 +1,26 @@
+// 信件 C 版（2026-12-19）：今天一句話、三張卡片、每則重排（對你的影響＋接下來看）、市場數字移到新聞後面、按鈕拿掉；解析不出來的區塊照原樣放
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const m = require('./send_mail.js'), tk = require('./takeaways'), layout = require('./pdf_layout');
+const dir = path.join(__dirname, '..', 'issues', '2026-12-19');
+const j = JSON.parse(fs.readFileSync(path.join(dir, 'sections.json'), 'utf8'));
+tk.withSummary(j, dir);
+// 在第一則「對你的影響」後面加一行「接下來看」
+j.sections.macro.html = j.sections.macro.html.replace(/(對你的影響：<\/b>[\s\S]*?<\/div>)/, '$1<div style="font-size:13px;color:#444444"><b style="color:#3F8F12">接下來看：</b>日圓會不會止跌</div>');
+const its = layout.parseItems(j.sections.macro.html);
+assert.strictEqual(its[0].next, '日圓會不會止跌');
+assert.strictEqual(its[0].label, '對你的影響');
+assert.strictEqual(its[1].next, '');
+const h = m.assemble(j, m.KEYS, 'tok', {}).html;
+assert(h.includes('今天一句話'), '有今天一句話');
+assert(h.includes('接下來看</b>　日圓會不會止跌'), '接下來看排進灰框');
+assert(!/閱讀原文 →|收聽 →/.test(h), '每則的按鈕拿掉');
+assert(h.indexOf('>市場數字<') > h.indexOf('>Podcast 精選<'), '市場數字在新聞後面');
+assert(h.indexOf('>市場數字<') < h.indexOf('>接下來要看<'), '市場數字在接下來要看前面');
+assert.strictEqual((h.match(/font-size:26px;font-weight:800/g) || []).length, 3, '三張卡片');
+// 解析不出來就照原樣放
+const j2 = JSON.parse(JSON.stringify(j)); j2.sections.tw.html = '<div style="margin:6px 0">怪格式<a href="https://x.test" style="font-size:16px">x</a></div>';
+assert(m.assemble(j2, m.KEYS, '', {}).html.includes('怪格式'), '解析失敗照原樣');
+// 沒有 headline 就不放深色框
+const j3 = JSON.parse(JSON.stringify(j)); delete j3.__headline;
+assert(!m.assemble(j3, m.KEYS, '', {}).html.includes('今天一句話'));
+console.log('email C tests passed');

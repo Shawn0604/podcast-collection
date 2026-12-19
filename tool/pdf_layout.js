@@ -33,6 +33,7 @@ const T = {
   },
 };
 
+const NEXT_RE = /^(接下來看|What's next|Next)$/i;
 const strip = h => String(h || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const host = u => { try { return new URL(u.replace(/&amp;/g, '&')).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -43,9 +44,11 @@ function parseItems(html) {
     const meta = (b.match(/<div style="font-size:12px;color:#666666">([\s\S]*?)<\/div>/) || [])[1];
     const a = b.match(/<a\s[^>]*href="([^"]+)"[^>]*font-size:16px[^>]*>([\s\S]*?)<\/a>/);
     const sum = (b.match(/<div style="margin:4px 0">([\s\S]*?)<\/div>/) || [])[1];
-    const tip = b.match(/<b style="color:#3F8F12">([\s\S]*?)<\/b>([\s\S]*?)<\/div>/);
+    // 標籤行：第一個是「對你的影響」或「建議收聽」；2026-12-19 起新聞可以多一行「接下來看」（C 版）
+    const tips = [...b.matchAll(/<b style="color:#3F8F12">([\s\S]*?)<\/b>([\s\S]*?)<\/div>/g)].map(m => ({ label: strip(m[1]).replace(/[：:?]\s*$/, ''), text: strip(m[2]) }));
+    const nx = tips.find(t => NEXT_RE.test(t.label)), tip = tips.find(t => !NEXT_RE.test(t.label));
     if (!a) return null;
-    return { meta: strip(meta).split('｜').map(s => s.trim()).filter(Boolean), url: a[1], title: strip(a[2]), sum: strip(sum), label: tip ? strip(tip[1]).replace(/[：:?]\s*$/, '') : '', tip: tip ? strip(tip[2]) : '' };
+    return { meta: strip(meta).split('｜').map(s => s.trim()).filter(Boolean), url: a[1], title: strip(a[2]), sum: strip(sum), label: tip ? tip.label : '', tip: tip ? tip.text : '', next: nx ? nx.text : '', nextLabel: nx ? nx.label : '' };
   });
 }
 function parseTakeaways(html) {
@@ -219,7 +222,7 @@ function render(j, opts) {
   const item = (it, pod) => '<div class="item">' + metaLine(it)
     + '<a class="ti" href="' + it.url + '">' + it.title + badge(it) + '</a>'
     + '<div class="su">' + it.sum + '</div>'
-    + (it.tip ? '<div class="tip"><b>' + it.label + '</b>　' + it.tip + '</div>' : '')
+    + (it.tip ? '<div class="tip"><b>' + it.label + '</b>　' + it.tip + (it.next ? '<br><b>' + it.nextLabel + '</b>　' + it.next : '') + '</div>' : '')
     + '<a class="lnk" href="' + it.url + '">' + (pod ? L.listen : L.read) + ' ↗　' + host(it.url) + '</a>'
     + (attached.has(it.url) ? also(attached.get(it.url)) : '') + '</div>';
 

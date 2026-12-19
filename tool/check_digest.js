@@ -46,6 +46,13 @@ for (const k of ITEMS) {
   const want = k === 'podcasts' ? '建議收聽：' : '對你的影響：';
   const m2 = (h.match(new RegExp(want, 'g')) || []).length;
   if (m2 !== n) err(`${k} 有 ${n} 則，但「${want}」有 ${m2} 行（每則都要一行）`);
+  // 接下來看（2026-12-19 起，C 版）：新聞類每則最多一行、25 字內；沒寫只提醒
+  if (k !== 'podcasts' && n) {
+    const nx = [...h.matchAll(/接下來看：<\/b>([\s\S]*?)<\/div>/g)].map(m => m[1].replace(/<[^>]+>/g, '').trim());
+    if (nx.length > n) err(`${k} 有 ${n} 則，但「接下來看：」有 ${nx.length} 行（每則最多一行）`);
+    else if (nx.length < n) warn(`${k} 有 ${n - nx.length} 則沒有「接下來看：」：推得出下一個日期或數據就寫上（信件 C 版會顯示）`);
+    for (const t of nx) if (t.length > 30) warn(`${k} 的「接下來看」${t.length} 字，太長（25 字內）：${t}`);
+  }
   if (/值得點嗎/.test(h)) err(`${k} 還有「值得點嗎」，已改成「${want}」`);
   total += n;
   const [lo, hi] = RANGE[k];
@@ -163,6 +170,12 @@ const overlap = (a, b) => { const A = bigrams(a), B = bigrams(b); let n = 0; for
     const hl = String(read('summary.json').headline || '');
     if (/(尚未|還沒|未經|未能|無法)(查證|證實|確認)|未證實|謠傳|網傳/.test(hl)) err('summary.json 的 headline 有沒查證到的說法：這一句會放上網站首頁，備註寫在 notes');
     else if (hl.length > 60) warn(`summary.json 的 headline ${hl.length} 字，太長（40 字內）：這一句會放上網站首頁`);
+    // 頭條對照（2026-12-19 起）：至少 3 家一線媒體的首頁頭條，記在 leads
+    if (date >= '2026-12-20' && !weekly) {
+      const leads = read('summary.json').leads;
+      const got = Array.isArray(leads) ? leads.filter(x => x && Array.isArray(x.top) && x.top.length) : [];
+      if (got.length < 3) warn(`summary.json 的 leads 只有 ${got.length} 家：要對照至少 3 家一線媒體（路透、FT、華爾街日報、日經亞洲、中央社）的首頁頭條，確定沒漏掉大家都在報的事`);
+    }
   } catch (e) {}
   let ev = null;
   try { ev = read('summary.json').takeaway_events; } catch (e) {}

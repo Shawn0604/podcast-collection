@@ -25,6 +25,7 @@ const path = require('path');
 // tool/build_site.js 也會 require 這個檔來組網頁版（不寄信，所以不載入 nodemailer）
 const nodemailer = require.main === module ? require('nodemailer') : null;
 const follow = require('./follow_block');
+const layout = require('./pdf_layout');  // 解析 routine 寫的每一則（C 版重新排版用）
 
 const REPO = 'Shawn0604/podcast-collection';
 const ADMIN = 'shawn901011@gmail.com';
@@ -90,6 +91,7 @@ const L = {
     fbFollow: a => '每天的 1 分鐘影片：' + a, fbFollowLink: '到 FB 追蹤',
     disclaimer: '本內容僅為資訊整理，不構成投資建議；摘要依各來源撰寫，細節請以原文為準',
     why: '你收到此信是因為訂閱了早上五分鐘　', manage: '修改訂閱設定或取消訂閱', archive: '往期內容',
+    oneLine: '今天一句話', srcLink: '來源 →', readTime: '分鐘',
     textHead: (d, n, m) => '早上五分鐘 ' + d + '（' + n + ' 則・約 ' + m + ' 分鐘）', textWeb: '網頁版：', textSec: t => '\n【' + t + '】\n', textManage: '修改訂閱設定或取消訂閱：',
   },
   en: {
@@ -101,6 +103,7 @@ const L = {
     nets: ['whatsapp', 'linkedin', 'facebook'],
     disclaimer: 'For information only, not investment advice. Summaries are based on each source; check the original for details.',
     why: 'You are receiving this because you subscribed to ' + EN_NAME + '.', manage: 'Change preferences or unsubscribe', archive: 'Past issues',
+    oneLine: 'Today in one line', srcLink: 'Source →', readTime: 'min',
     textHead: (d, n, m) => EN_NAME + ' ' + d + ' (' + n + ' items, about ' + m + ' min)', textWeb: 'Read on the web: ', textSec: t => '\n[' + t + ']\n', textManage: 'Change preferences or unsubscribe: ',
   },
 };
@@ -117,6 +120,50 @@ const SHARE_NETS = {
 // FB 粉專（2026-12-16 使用者「都做」，FB 追蹤成長清單 7）：中文信尾放「到 FB 追蹤」；網址同 tool/video_pages.js FB
 const FB_PAGE = 'https://www.facebook.com/profile.php?id=61596278114949';
 const withParams = (u, ref, src) => u + '?' + (ref ? 'ref=' + ref + '&' : '') + 'src=' + src;
+// ===== C 版（卡片晨報式，使用者 2026-12-19 選「簡單直接」） =====
+// 今天一句話（深色框）→ 今日重點三張編號卡片（事實＋所以呢）→ 各區塊（小標籤）：標題、摘要、灰底框「對你的影響／接下來看」、來源小字
+// → 市場數字 → 接下來要看。內容全部來自 routine 寫的 sections.json，這裡只重排；哪一區解析不出來就照原本的 HTML 放，不會漏。
+// 這些 HTML 最後還是會過 neutral()，所以只用 FT 那套顏色（暖黑、酒紅、鮭魚、淺灰）
+const C_INK = '#33302E', C_SUB = '#66605C', C_LINE = '#E6D9CE', C_SOFT = '#F7F4F1', C_SALMON = '#FFF1E5';
+const cChip = t => '<div style="margin-top:24px"><span style="display:inline-block;background:' + C_SALMON + ';color:' + C_INK + ';font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px">' + esc(t) + '</span></div>';
+const cSafe = s => String(s || '').trim();
+function cOneLine(j, T_) {
+  const h = cSafe(j.__headline);
+  if (!h || h.length > 80 || /(還沒|尚未|未經|未能|無法)(查證|證實)|未證實|unverified/i.test(h)) return '';
+  return '<div style="background:' + C_INK + ';border-radius:10px;padding:14px 16px 13px;margin:14px 0 12px"><div style="font-size:12px;color:#D9D3CE">' + T_.oneLine + '</div>'
+    + '<div style="font-size:18px;font-weight:700;line-height:1.45;color:#FFFFFF;margin-top:3px">' + esc(h) + '</div></div>';
+}
+function cTakeaways(html, T_) {
+  const p = layout.parseTakeaways(html);
+  if (p.items.length < 3) return null;
+  const cards = p.items.map(it => {
+    // 事實和「所以呢」：先找分號，沒有就找第一個句號（英文版常寫成兩句）
+    const t = it.text.replace(/[。.]\s*$/, '');
+    const cut = (t.match(/^(.{8,}?)[；;]\s*(.+)$/) || t.match(/^(.{8,}?)(?:。|\.\s)\s*(.+)$/) || [null, t, '']);
+    const fact = cut[1].trim(), so = cut[2].trim();
+    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid ' + C_LINE + ';border-radius:10px;margin-bottom:10px"><tr>'
+      + '<td valign="top" style="width:40px;padding:13px 0 12px 14px;font-size:26px;font-weight:800;color:' + RED + ';line-height:1">' + it.n + '</td>'
+      + '<td style="padding:11px 14px 11px 4px"><div style="font-weight:700;color:' + C_INK + '">' + esc(fact) + '</div>'
+      + (so || it.url ? '<div style="font-size:14px;color:' + C_SUB + ';margin-top:2px">' + esc(so)
+        + (it.url ? (so ? '　' : '') + '<a href="' + esc(it.url) + '" style="color:' + RED + ';text-decoration:underline;white-space:nowrap">' + T_.srcLink + '</a>' : '') + '</div>' : '')
+      + '</td></tr></table>';
+  }).join('');
+  return '<div style="margin:4px 0 6px">' + cards + p.notes.map(n => '<div style="font-size:13px;color:' + C_SUB + ';margin:6px 2px">' + n + '</div>').join('') + '</div>';
+}
+function cItems(html) {
+  const n = (String(html || '').match(ITEM_RE) || []).length;
+  const its = layout.parseItems(html);
+  if (!n || its.length !== n || its.some(x => !x)) return null;
+  return its.map((it, k) => {
+    const meta = it.meta.filter(m => !/^(依節目介紹|By show notes)$/i.test(m)).join('・');
+    const box = it.tip ? '<div style="margin-top:6px;background:' + C_SOFT + ';border-radius:6px;padding:8px 10px;font-size:14px;color:' + C_INK + '"><b>' + esc(it.label) + '</b>　' + esc(it.tip)
+      + (it.next ? '<br><span style="color:' + C_SUB + '"><b>' + esc(it.nextLabel) + '</b>　' + esc(it.next) + '</span>' : '') + '</div>' : '';
+    return '<div style="margin:10px 0 14px;padding-bottom:14px' + (k < its.length - 1 ? ';border-bottom:1px solid ' + C_LINE : '') + '">'
+      + '<a href="' + it.url + '" style="font-size:16px;font-weight:700;color:' + C_INK + ';text-decoration:underline;text-decoration-color:' + RED + ';text-underline-offset:3px">' + esc(it.title) + '<span style="color:' + RED + ';text-decoration:none">&nbsp;→</span></a>'
+      + (it.sum ? '<div style="margin-top:4px">' + esc(it.sum) + '</div>' : '') + box
+      + (meta ? '<div style="font-size:12px;color:' + C_SUB + ';margin-top:6px">' + esc(meta) + '</div>' : '') + '</div>';
+  }).join('');
+}
 // 一則＝一個 16px 粗體標題連結（舊期數的「值得點嗎」、新期數的「對你的影響」都一樣有標題）
 const ITEM_RE = /<a\s[^>]*font-size:16px[^>]*>/g;
 // 閱讀碼：和 Apps Script viewId() 同一個算法。個人版網頁 /issues/日期/?v=閱讀碼（只能看，不能改設定）
@@ -170,7 +217,9 @@ function assemble(j, keys, token, opts) {
   const url = token ? manageUrl(token, lang) : '';
   const secName = s => S[s.key].title || (lang === 'en' ? s.en : '') || s.label;
   const blue = 'color:' + RED + ';text-decoration:underline';
-  const title = s => '<div style="font-size:13px;font-weight:700;color:#33302E;border-bottom:2px solid #1F2328;padding-bottom:4px;margin-top:24px">' + esc(secName(s)) + '</div>';
+  const title = s => cChip(secName(s));
+  const order = picked.filter(s => s.key !== 'markets' && s.key !== 'calendar').concat(picked.filter(s => s.key === 'markets'), picked.filter(s => s.key === 'calendar'));
+  const body = s => (s.key === 'markets' || s.key === 'calendar' ? null : cItems(S[s.key].html)) || S[s.key].html;
   // 轉寄與分享：ref＝這位讀者的推薦碼（沒有就不帶）
   const ref = /^[0-9a-f]{8}$/.test(opts.ref || '') ? opts.ref : '';
   const fwdUrl = withParams(siteUrl(lang), ref, 'forward');
@@ -187,10 +236,11 @@ function assemble(j, keys, token, opts) {
     + '<div style="font-size:12px;color:#66605C;letter-spacing:.5px">' + T_.meta(items, minutes)
     + (F ? T_.follow(F.count) : '')
     + (opts.web ? '' : '　<a href="' + esc(issueUrl) + '" style="' + blue + ';white-space:nowrap">' + T_.web + '</a>') + '</div>'
-    + '<div style="font-size:12px;color:#66605C;margin-top:2px">' + picked.map(s => esc(secName(s))).join(T_.sep) + '</div>'
-    + S.takeaways.html
+    + '<div style="font-size:12px;color:#66605C;margin-top:2px">' + order.map(s => esc(secName(s))).join(T_.sep) + '</div>'
+    + cOneLine(j, T_)
+    + (cTakeaways(S.takeaways.html, T_) || S.takeaways.html)
     + (F ? F.html : '')
-    + picked.map(s => title(s) + S[s.key].html).join('')
+    + order.map(s => title(s) + body(s)).join('')
     + (token ? '<div style="margin-top:28px;padding:12px 0;border-top:1px solid #E6D9CE"><div style="font-size:14px;font-weight:700;margin-bottom:8px">' + T_.rateQ + '</div>' + rateBtn('up', T_.up) + rateBtn('down', T_.down) + '</div>' : '')
     + '<div style="font-size:13px;color:#66605C;margin-top:12px;line-height:1.9">' + T_.share(shareHtml)
     + (T_.fbFollow ? '<br>' + T_.fbFollow('<a href="' + esc(FB_PAGE) + '" style="' + blue + ';white-space:nowrap">' + T_.fbFollowLink + '</a>') : '') + '</div>'

@@ -15,6 +15,7 @@
 | [test_takeaways.js](test_takeaways.js) | 手動 | 測 `takeaways.js` 的解析（標準格式、2026-11-19 的格式、英文標題、更正行）、四層備援與說明，以及 `send_mail.js` LINE 卡片用備援；不連網路 |
 | [test_instagram.js](test_instagram.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 用假的接口測 `instagram.js` 的發文流程與 `facebook.js setup` 的 Instagram 部分；不連網路、不發文 |
 | [test_clips.js](test_clips.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 短版與開頭輪流試：clips.py 挑段（Python）、hook_of 和 learning.js openingOf 一樣、短版刊頭與說明文字、reach.js 認得短版、後台「中文短版」那一列；不連網路、不做影片 |
+| [test_email_c.js](test_email_c.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 信件 C 版（2026-12-19）：今天一句話、三張卡片、每則重排（對你的影響＋接下來看）、市場數字移到新聞後面、按鈕拿掉；解析不出來照原樣放；用 issues/2026-12-19，不連網路 |
 | [test_line_video.js](test_line_video.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 用假的網址和檔案測 `line_video.js` 怎麼挑影片、打不開就跳下一支、推送的兩個對話框；不連網路 |
 | [test_youtube.js](test_youtube.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 用假的接口測 `youtube.js` 的換權杖、讀上傳、上傳送出的資料，和 short_post.js 的 YouTube 說明文字；不連網路、不上傳 |
 | [threads.js](threads.js) | send_mail.js、[threads.yml](../.github/workflows/threads.yml) | 每期在 Threads 發一則（3 件事＋當期連結，只有中文版，標記 AI 生成）；貼過就跳過。`refresh` 更新 60 天的長期權杖並加密存到 `state/threads_token.enc`。`preview` 只印出貼文。見 [docs/threads.md](../docs/threads.md) |
