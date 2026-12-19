@@ -3,13 +3,44 @@
   "settings": {
     "post_hour": 7,
     "per_day": 1,
-    "words": [350, 550],
+    "words": [
+      350,
+      550
+    ],
     "check_every_hours": 3,
     "max_age_days": 7,
-    "min_minutes": 3
+    "min_minutes": 3,
+    "backlog_after_hour": 18
   },
   "channels": [
-    { "key": "valley101", "name": "硅谷101", "channel_id": "UCKV2yWPB3wn0RTZh3cTD8YA" },
-    { "key": "yingjie", "name": "滢洁投資圈", "channel_id": "UCVdMnZbA6FtWYQAmnM48Y7Q" }
+    {
+      "key": "valley101",
+      "name": "硅谷101",
+      "channel_id": "UCKV2yWPB3wn0RTZh3cTD8YA"
+    },
+    {
+      "key": "yingjie",
+      "name": "滢洁投資圈",
+      "channel_id": "UCVdMnZbA6FtWYQAmnM48Y7Q"
+    }
+  ],
+  "_補舊片": "backlog：開始追蹤前的舊片（使用者 2026-12-20：「如果沒事，可以分析滢洁投資圈之前的」）。只在沒有新片、明天早上還空著、台北 18 點以後才補一支（不和早上五分鐘白天的 Gemini 用量搶），新片永遠優先。先挑 AI、科技題目，信託稅務這類和粉專定位不合的不補",
+  "backlog": [
+    {
+      "channel": "yingjie",
+      "id": "EVyV18hhp7s"
+    },
+    {
+      "channel": "yingjie",
+      "id": "OPQIzSeJleQ"
+    },
+    {
+      "channel": "yingjie",
+      "id": "AFfAk4Anu34"
+    },
+    {
+      "channel": "yingjie",
+      "id": "1QiV84Ax_6U"
+    }
   ]
 }

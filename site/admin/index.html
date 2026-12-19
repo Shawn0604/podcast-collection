@@ -2890,7 +2890,7 @@ async function loadMorning(force) {
 }
 const mWhen = iso => { const ms = Date.parse(iso); return md(zDay(ms, AUZ)) + ' ' + dualTxt(ms); };
 const mDayTxt = iso => md(zDay(Date.parse(iso), AUZ));
-const M_STATE = { scheduled: ['active', '已排程'], draft: ['pending', '只有草稿'], waiting: ['pending', '等下次檢查'], retry: ['pending', '重試中'], failed: ['unsubscribed', '失敗'], skip: ['', '跳過'], short: ['', 'Shorts 不整理'], before: ['', '開始追蹤前'], done: ['active', '已整理'] };
+const M_STATE = { scheduled: ['active', '已排程'], draft: ['pending', '只有草稿'], waiting: ['pending', '等下次檢查'], retry: ['pending', '重試中'], failed: ['unsubscribed', '失敗'], skip: ['', '跳過'], short: ['', 'Shorts 不整理'], before: ['', '開始追蹤前'], backlog: ['pending', '排隊補發'], done: ['active', '已整理'] };
 const mTag = s => { const t = M_STATE[s] || ['', s]; return '<span class="tag ' + t[0] + '">' + t[1] + '</span>'; };
 const mPostLink = p => p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">看貼文 ↗</a>' : '';
 const mPlanner = id => 'https://business.facebook.com/latest/content_calendar' + (id ? '?asset_id=' + encodeURIComponent(id) : '');
@@ -3001,7 +3001,7 @@ async function renderMSrc(force) {
   const runCard = '<div class="card"><h2>最近幾次找新片　<span class="note">每 ' + (set.check_every_hours || 3) + ' 小時一次（GitHub 有時會晚一點）</span></h2>' + (runs.length
     ? '<ul class="tips">' + runs.map(r => '<li class="' + (r.conclusion === 'failure' ? 'bad' : r.status !== 'completed' ? 'warn' : '') + '">' + mWhen(r.at) + '・' + (r.status !== 'completed' ? '進行中' : r.conclusion === 'success' ? '完成' : r.conclusion === 'failure' ? '失敗' : esc(r.conclusion || '')) + (r.event === 'workflow_dispatch' ? '（手動）' : '') + '　<a href="' + esc(r.url) + '" target="_blank" rel="noopener">紀錄 ↗</a></li>').join('') + '</ul>'
     : '<p class="empty" style="margin:0">讀不到執行紀錄</p>') + '</div>';
-  const legend = '<p class="note">狀態：' + ['scheduled', 'waiting', 'retry', 'failed', 'skip', 'short', 'before'].map(mTag).join(' ') + '　「開始追蹤前」是 12/20 開始追蹤之前就有的影片，不補發</p>';
+  const legend = '<p class="note">狀態：' + ['scheduled', 'backlog', 'waiting', 'retry', 'failed', 'skip', 'short', 'before'].map(mTag).join(' ') + '　「排隊補發」是開始追蹤前的舊片，沒有新片的晚上一次補一支；「開始追蹤前」的其他舊片不補</p>';
   main.innerHTML = '<h1>追蹤頻道</h1><p class="sub">新片從哪裡來、每一支處理到哪裡</p>' + legend + cards + runCard
     + '<div class="card"><h2>想加或換頻道</h2><p style="margin:0">跟 Claude 說頻道名稱就好。新頻道會從加入那天之後的新片開始整理，不會一次補發舊片</p></div>';
 }

@@ -273,7 +273,22 @@ async function main() {
   fresh.sort((a, b) => a.published.localeCompare(b.published));  // 先整理比較早發的
   console.log('新片 ' + fresh.length + ' 支' + (fresh.length > 1 ? '，這次整理 1 支，其他下次' : ''));
   if (fresh.length) await handle(fresh[0], st);
+  else await backlog(channels, st);
   save();
+}
+
+// 補舊片（使用者 2026-12-20：「如果沒事，可以分析滢洁投資圈之前的」）：channels.json 的 backlog 照順序，一次一支。
+// 只在這次沒有新片、下一個空的發文日是明天（或今天）、台北 backlog_after_hour 點以後才補，新片永遠優先、也不和白天的 Gemini 用量搶
+async function backlog(channels, st, now = Date.now()) {
+  const list = (readJSON(CH_FILE, {}).backlog || []).filter(b => !(st.seen[b.id] && (st.seen[b.id].file || st.seen[b.id].failed)));
+  if (!list.length) return;
+  const tpHour = new Date(now + 8 * 3600e3).getUTCHours(), tomorrow = taipei(now + 864e5);
+  const slot = nextSlot(st, now);
+  if (tpHour < (SET.backlog_after_hour || 18) || !slot || slot.iso > tomorrow) { console.log('舊片還有 ' + list.length + ' 支，等沒事時再補'); return; }
+  const b = list[0], ch = channels.find(c => c.key === b.channel);
+  const v = ch && (await feed(ch).catch(() => [])).find(x => x.id === b.id);
+  console.log('補舊片（還有 ' + list.length + ' 支）');
+  await handle(v || { id: b.id, title: b.id, channel: ch ? ch.name : 'YouTube', published: new Date(now).toISOString() }, st);
 }
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
