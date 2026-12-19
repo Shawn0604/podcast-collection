@@ -1,6 +1,6 @@
 # Facebook 粉絲專頁與 Instagram：第一次設定權杖，或手動補貼一期。Instagram 沿用粉專的權杖（docs/instagram.md）。
 # 平常不用跑：每天的 mail Action 會自動貼當天那一期。見 docs/facebook.md。
-# - action=setup-morning：同 setup，但取的是「早晨日報」粉專（61597616767658）的權杖，存到 state/morning_token.enc（tool/watch.js 用）
+# - action=setup-morning：同 setup，但取的是「早晨日報」粉專（API 編號 1570946662749111）的權杖，存到 state/morning_token.enc（tool/watch.js 用）
 # - action=setup：把 FB_USER_TOKEN（短期用戶權杖）換成不會到期的粉專權杖，加密後存到 state/facebook_token.enc 並推上 main。
 # - action=post：補貼一期（那一期貼過就跳過）。action=preview：只印出貼文內容，不發。
 # setup 需要 repo secrets：FB_APP_ID、FB_APP_SECRET、FB_USER_TOKEN、THREADS_KEY；可選 FB_PAGE_ID（帳號管理多個粉專時）。

@@ -19,7 +19,7 @@ const FOLLOW = '按「追蹤」，每天陪你看懂一件跟錢有關的事';
 const STORE = path.join(__dirname, '..', 'state', 'facebook_token.enc');
 // 第二個粉專「早晨日報」（2026-12-20，tool/watch.js 發純文字新聞）：權杖分開存，setup-morning 設定
 const MORNING_STORE = path.join(__dirname, '..', 'state', 'morning_token.enc');
-const MORNING_PAGE_ID = '61597616767658';
+const MORNING_PAGE_ID = '1570946662749111';  // API 用的粉專編號（網址上的 profile.php?id=61597616767658 是新版粉專的個人檔案編號，API 不認）
 
 // 回傳 { token, id }（id 是粉專編號；只有 secret 時用 me）。沒有就回傳 null
 function loadPage(env, file) {
