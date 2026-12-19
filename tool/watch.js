@@ -210,6 +210,7 @@ async function write(v, notes, len, tokens, url) {
 // 「一張圖看懂」邏輯圖（使用者 2026-12-20：改成圖文貼文）：再叫一次 Gemini 抽因果鏈 → 畫成 1080×1350 PNG
 // 畫不出來（額度、格式、沒有瀏覽器）就回 null，貼文照樣發純文字（使用者：貼文不擋）
 async function drawMap(v, notes) {
+  if (SET.image === false) return null;  // 使用者 2026-12-20：邏輯圖「還是很 AI、一眼看得出來」→ 先關掉，只發文字，等決定配圖方向
   try {
     const map = require('./watch_map');
     const r = await gemini([{ text: map.MAP_PROMPT(v, notes.join('\n\n')) }], { json: true });

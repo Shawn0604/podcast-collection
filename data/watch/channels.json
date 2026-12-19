@@ -10,7 +10,8 @@
     "check_every_hours": 3,
     "max_age_days": 7,
     "min_minutes": 3,
-    "backlog_after_hour": 18
+    "backlog_after_hour": 18,
+    "image": false
   },
   "channels": [
     {
