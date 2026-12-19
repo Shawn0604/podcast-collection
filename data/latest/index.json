@@ -1,28 +1,6 @@
 {
- "fetched_at": "2026-12-19T00:28:24.794Z",
+ "fetched_at": "2026-12-19T21:14:49.313Z",
  "fred": [
-  {
-   "key": "fred-SP500",
-   "id": "SP500",
-   "name": "S&P 500 指數",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-17",
-    "value": 7196.6
-   },
-   "page": "https://fred.stlouisfed.org/series/SP500"
-  },
-  {
-   "key": "fred-VIXCLS",
-   "id": "VIXCLS",
-   "name": "VIX 波動率指數",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-17",
-    "value": 20.38
-   },
-   "page": "https://fred.stlouisfed.org/series/VIXCLS"
-  },
   {
    "key": "fred-DGS2",
    "id": "DGS2",
@@ -33,17 +11,6 @@
     "value": 4.81
    },
    "page": "https://fred.stlouisfed.org/series/DGS2"
-  },
-  {
-   "key": "fred-DGS30",
-   "id": "DGS30",
-   "name": "美國 30 年期公債殖利率",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-17",
-    "value": 5.38
-   },
-   "page": "https://fred.stlouisfed.org/series/DGS30"
   },
   {
    "key": "fred-BAMLH0A0HYM2",
@@ -57,50 +24,6 @@
    "page": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"
   },
   {
-   "key": "fred-DTWEXBGS",
-   "id": "DTWEXBGS",
-   "name": "美元廣義貿易加權指數",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-11",
-    "value": 125.1602
-   },
-   "page": "https://fred.stlouisfed.org/series/DTWEXBGS"
-  },
-  {
-   "key": "fred-DEXJPUS",
-   "id": "DEXJPUS",
-   "name": "美元兌日圓",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-11",
-    "value": 161.33
-   },
-   "page": "https://fred.stlouisfed.org/series/DEXJPUS"
-  },
-  {
-   "key": "fred-DCOILBRENTEU",
-   "id": "DCOILBRENTEU",
-   "name": "Brent 原油現貨",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-15",
-    "value": 83.33
-   },
-   "page": "https://fred.stlouisfed.org/series/DCOILBRENTEU"
-  },
-  {
-   "key": "fred-DCOILWTICO",
-   "id": "DCOILWTICO",
-   "name": "WTI 原油現貨",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-15",
-    "value": 77.73
-   },
-   "page": "https://fred.stlouisfed.org/series/DCOILWTICO"
-  },
-  {
    "key": "fred-UNRATE",
    "id": "UNRATE",
    "name": "美國失業率",
@@ -112,26 +35,15 @@
    "page": "https://fred.stlouisfed.org/series/UNRATE"
   },
   {
-   "key": "fred-PAYEMS",
-   "id": "PAYEMS",
-   "name": "美國非農就業人數",
+   "key": "fred-MORTGAGE30US",
+   "id": "MORTGAGE30US",
+   "name": "美國 30 年期房貸利率",
    "yoy": false,
    "latest": {
-    "date": "2026-11-01",
-    "value": 159209
+    "date": "2026-12-17",
+    "value": 7.15
    },
-   "page": "https://fred.stlouisfed.org/series/PAYEMS"
-  },
-  {
-   "key": "fred-WALCL",
-   "id": "WALCL",
-   "name": "Fed 資產負債表規模",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-16",
-    "value": 6749679
-   },
-   "page": "https://fred.stlouisfed.org/series/WALCL"
+   "page": "https://fred.stlouisfed.org/series/MORTGAGE30US"
   }
  ],
  "sec": [
@@ -990,8 +902,16 @@
  ],
  "failed": [
   {
+   "fred": "SP500",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500"
+  },
+  {
    "fred": "NASDAQCOM",
    "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQCOM"
+  },
+  {
+   "fred": "VIXCLS",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS"
   },
   {
    "fred": "DGS10",
@@ -1000,6 +920,10 @@
   {
    "fred": "T10Y2Y",
    "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=T10Y2Y"
+  },
+  {
+   "fred": "DGS30",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS30"
   },
   {
    "fred": "T10Y3M",
@@ -1034,6 +958,10 @@
    "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLC0A4CBBB"
   },
   {
+   "fred": "DTWEXBGS",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTWEXBGS"
+  },
+  {
    "fred": "DEXTAUS",
    "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXTAUS"
   },
@@ -1042,8 +970,20 @@
    "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXUSAL"
   },
   {
+   "fred": "DEXJPUS",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXJPUS"
+  },
+  {
    "fred": "DEXCHUS",
    "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXCHUS"
+  },
+  {
+   "fred": "DCOILBRENTEU",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU"
+  },
+  {
+   "fred": "DCOILWTICO",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILWTICO"
   },
   {
    "fred": "DHHNGSP",
@@ -1062,6 +1002,10 @@
    "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPILFE"
   },
   {
+   "fred": "PAYEMS",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=PAYEMS"
+  },
+  {
    "fred": "GDPC1",
    "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=GDPC1"
   },
@@ -1074,8 +1018,8 @@
    "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=RSAFS"
   },
   {
-   "fred": "MORTGAGE30US",
-   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=MORTGAGE30US"
+   "fred": "WALCL",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=WALCL"
   },
   {
    "sec": "AMZN",

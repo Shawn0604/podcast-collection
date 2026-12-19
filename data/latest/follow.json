@@ -1,6 +1,6 @@
 {
- "fetched_at": "2026-12-19T00:28:57.823Z",
- "date": "2026-12-19",
+ "fetched_at": "2026-12-19T21:15:24.991Z",
+ "date": "2026-12-20",
  "seed_run": false,
  "active": {
   "markets": 21,
@@ -22,6 +22,14 @@
  "podcasts": {
   "pod:gooaye": [
    {
+    "id": "pod|pod:gooaye|EP724 | 🌧️",
+    "title": "EP724 | 🌧️",
+    "url": "https://player.soundon.fm/p/954689a5-3096-43a4-a80b-7810b219cef3/episodes/4c0e562f-4f8b-4e2b-8e19-6f77f53a613d",
+    "minutes": 53,
+    "published": "2026-12-19T06:43:36.000Z",
+    "first_seen": "2026-12-20"
+   },
+   {
     "id": "pod|pod:gooaye|EP723 | 🦴",
     "title": "EP723 | 🦴",
     "url": "https://player.soundon.fm/p/954689a5-3096-43a4-a80b-7810b219cef3/episodes/513483f6-153d-487f-9f82-44dd31bfe0e0",
@@ -41,6 +49,14 @@
    }
   ],
   "pod:allin": [
+   {
+    "id": "pod|pod:allin|Lutnick Testifies, Market Rallies, RSI Potential, Buffett's Leaked Will",
+    "title": "Lutnick Testifies, Market Rallies, RSI Potential, Buffett's Leaked Will",
+    "url": "https://allinchamathjason.libsyn.com/lutnick-testifies-market-rallies-rsi-potential-buffetts-leaked-will",
+    "minutes": 78,
+    "published": "2026-12-19T00:45:00.000Z",
+    "first_seen": "2026-12-20"
+   },
    {
     "id": "pod|pod:allin|Andy Jassy: Amazon's AI Buildout, $1T AWS, Open Source, NYC vs Amazon & the Data Center Fight",
     "title": "Andy Jassy: Amazon's AI Buildout, $1T AWS, Open Source, NYC vs Amazon & the Data Center Fight",
@@ -68,16 +84,6 @@
     "first_seen": "2026-12-18"
    }
   ],
-  "pod:iltb": [
-   {
-    "id": "pod|pod:iltb|Todd Combs on Learning From Buffett, Backing Anthropic, and Rebuilding What America Outsourced - [Invest Like the Best, EP.505]",
-    "title": "Todd Combs on Learning From Buffett, Backing Anthropic, and Rebuilding What America Outsourced - [Invest Like the Best, EP.505]",
-    "url": "https://colossus.com/episode/the-price-of-certainty/",
-    "minutes": 121,
-    "published": "2026-12-15T13:00:00.000Z",
-    "first_seen": "2026-12-15"
-   }
-  ],
   "pod:bigtech": [
    {
     "id": "pod|pod:bigtech|OpenAI’s Stunning New Voice AI, Meta’s 2027 Ambitions, Microsoft’s Copilot Woes",
@@ -98,6 +104,14 @@
   ],
   "pod:20vc": [
    {
+    "id": "pod|pod:20vc|20VC: 10 Investing Lessons from 1,000 Angel Investments | Why Pre-Seed Funds Do Not Make Sense and Are BS | Missing Etched and Hugging Face and How it Changed Me as an Investor with Ed Lando",
+    "title": "20VC: 10 Investing Lessons from 1,000 Angel Investments | Why Pre-Seed Funds Do Not Make Sense and Are BS | Missing Etched and Hugging Face and How it Changed Me as an Investor with Ed Lando",
+    "url": "https://thetwentyminutevc.libsyn.com/20vc-10-investing-lessons-from-1000-angel-investments-why-pre-seed-funds-do-not-make-sense-and-are-bs-missing-etched-and-hugging-face-and-how-it-changed-me-as-an-investor-with-ed-lando",
+    "minutes": 76,
+    "published": "2026-12-19T07:07:00.000Z",
+    "first_seen": "2026-12-20"
+   },
+   {
     "id": "pod|pod:20vc|20VC: Will OpenAI Be Acquired by Microsoft or IPO in 2027? | Meta Blocks Instinct: Who Wins the Agent Wars | Investment Committee; ClickHouse at $25B, Rogo at $3.75B or Exa at $7B? | Bitcoin Collapse and Cyber Stocks Surge: Too Late To Buy Cyber?",
     "title": "20VC: Will OpenAI Be Acquired by Microsoft or IPO in 2027? | Meta Blocks Instinct: Who Wins the Agent Wars | Investment Committee; ClickHouse at $25B, Rogo at $3.75B or Exa at $7B? | Bitcoin Collapse and Cyber Stocks Surge: Too Late To Buy Cyber?",
     "url": "https://thetwentyminutevc.libsyn.com/20vc-will-openai-be-acquired-by-microsoft-or-ipo-in-2027-meta-blocks-instinct-who-wins-the-agent-wars-investment-committee-clickhouse-at-25b-rogo-at-375b-or-exa-at-7b-bitcoin-collapse-and-cyber-stocks-surge-too-late-to-buy-cyber",
@@ -114,17 +128,17 @@
     "minutes": 37,
     "published": "2026-12-17T15:05:00.000Z",
     "first_seen": "2026-12-18"
-   },
-   {
-    "id": "pod|pod:monetary|AI Credit Isn’t Distressed (Yet) Why Spreads Are Going Wider | Andrew West | Oaktree",
-    "title": "AI Credit Isn’t Distressed (Yet) Why Spreads Are Going Wider | Andrew West | Oaktree",
-    "url": "",
-    "minutes": 95,
-    "published": "2026-12-15T14:02:00.000Z",
-    "first_seen": "2026-12-15"
    }
   ],
   "pod:a16z": [
+   {
+    "id": "pod|pod:a16z|Martin Casado: Go Find the Frontier | Dialectic",
+    "title": "Martin Casado: Go Find the Frontier | Dialectic",
+    "url": "https://a16z.simplecast.com/episodes/martin-casado-go-find-the-frontier-dialectic-kUNKUC1g",
+    "minutes": 119,
+    "published": "2026-12-19T11:00:00.000Z",
+    "first_seen": "2026-12-20"
+   },
    {
     "id": "pod|pod:a16z|The Capital Behind the AI Buildout | Blue Owl’s Marc Lipschultz",
     "title": "The Capital Behind the AI Buildout | Blue Owl’s Marc Lipschultz",
@@ -148,14 +162,6 @@
     "minutes": 26,
     "published": "2026-12-16T11:00:00.000Z",
     "first_seen": "2026-12-17"
-   },
-   {
-    "id": "pod|pod:a16z|AI Needs a New Capital Playbook | Alan Waxman",
-    "title": "AI Needs a New Capital Playbook | Alan Waxman",
-    "url": "https://a16z.simplecast.com/episodes/ai-needs-a-new-capital-playbook-alan-waxman-XeHhP76J",
-    "minutes": 53,
-    "published": "2026-12-15T11:00:00.000Z",
-    "first_seen": "2026-12-15"
    }
   ],
   "pod:tbpn": [
@@ -206,14 +212,6 @@
     "minutes": 139,
     "published": "2026-12-15T22:32:55.000Z",
     "first_seen": "2026-12-16"
-   },
-   {
-    "id": "pod|pod:tbpn|OpenAI Launches Skydive, GPT-6.3 Astra Reactions, Blackwells in China | Diet TBPN",
-    "title": "OpenAI Launches Skydive, GPT-6.3 Astra Reactions, Blackwells in China | Diet TBPN",
-    "url": "https://share.transistor.fm/s/ca82bf15",
-    "minutes": 33,
-    "published": "2026-12-15T01:46:25.000Z",
-    "first_seen": "2026-12-15"
    }
   ]
  },
@@ -223,8 +221,8 @@
     "id": "yt|6YIsxfqqMiU",
     "title": "全球陷入国债危机，各国政府怎么救？",
     "url": "https://www.youtube.com/watch?v=6YIsxfqqMiU",
-    "views": "114萬",
-    "ago": "4 天前",
+    "views": "118萬",
+    "ago": "5 天前",
     "first_seen": "2026-12-15"
    }
   ],
@@ -234,7 +232,7 @@
     "title": "【會員專屬 – 專題影片】流動性問題",
     "url": "https://www.youtube.com/watch?v=X_64wFRHzw0",
     "views": "",
-    "ago": "4 天前",
+    "ago": "5 天前",
     "first_seen": "2026-12-14"
    }
   ],
@@ -243,90 +241,74 @@
     "id": "yt|T4XWNrCFRJk",
     "title": "單日 1.68 億人在看，比騰訊、愛奇藝等四大平台加起來還多！紅果短劇為什麼讓人一集接一集停不下來？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=T4XWNrCFRJk",
-    "views": "9.7萬",
-    "ago": "13 小時前",
+    "views": "18萬",
+    "ago": "1 天前",
     "first_seen": "2026-12-19"
    },
    {
     "id": "yt|ZBN1CFyiLWc",
     "title": "性侵犯的大腦異於常人！性犯罪是天生的嗎？了解他們，到底有什麼意義？ft. 犯罪防治學者 陳巧雲《強者我朋友》EP 284｜志祺七七",
     "url": "https://www.youtube.com/watch?v=ZBN1CFyiLWc",
-    "views": "19萬",
-    "ago": "1 天前",
+    "views": "25萬",
+    "ago": "2 天前",
     "first_seen": "2026-12-18"
    },
    {
     "id": "yt|k_ojiRGjYHs",
     "title": "普通人的帳號為何被盯上？假投票詐騙是如何運作的？揭秘LINE 盜號產業鍊！｜志祺七七",
     "url": "https://www.youtube.com/watch?v=k_ojiRGjYHs",
-    "views": "15萬",
-    "ago": "2 天前",
+    "views": "16萬",
+    "ago": "3 天前",
     "first_seen": "2026-12-17"
    },
    {
     "id": "yt|KveYK-y7BRI",
     "title": "萬人示威、全美80城上街 ⋯ 梁傑財遇害案，為何讓美國亞裔集體恐慌？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=KveYK-y7BRI",
-    "views": "23萬",
-    "ago": "3 天前",
-    "first_seen": "2026-12-15"
-   },
-   {
-    "id": "yt|KxfuKqzqPFQ",
-    "title": "全國手機響災害警報，只為抓作弊！韓國AI作弊之亂有多瘋？為何昔考試達人都被懷疑？｜志祺七七",
-    "url": "https://www.youtube.com/watch?v=KxfuKqzqPFQ",
-    "views": "22萬",
+    "views": "24萬",
     "ago": "4 天前",
     "first_seen": "2026-12-15"
    },
    {
-    "id": "yt|UtuSCh3kGes",
-    "title": "【真心話 🗳️ 12月號】嘴上說討厭政治世襲，選舉還是投政二代？志祺怎麼看？",
-    "url": "https://www.youtube.com/watch?v=UtuSCh3kGes",
-    "views": "",
-    "ago": "6 天前",
-    "first_seen": "2026-12-12"
-   },
-   {
-    "id": "yt|rG-UFDq82Yk",
-    "title": "縣市首長近一半來自政治家族！台灣政二代為何特別多？這是好是壞？｜志祺七七",
-    "url": "https://www.youtube.com/watch?v=rG-UFDq82Yk",
-    "views": "21萬",
-    "ago": "6 天前",
-    "first_seen": "2026-12-12"
-   },
-   {
-    "id": "yt|5ZcqDHLCAVs",
-    "title": "黃仁勳改口承認晶片被走私！婚外情、川普力挺也遭議員輪番追問，兩場美國國會聽證會有哪些重點？｜志祺七七",
-    "url": "https://www.youtube.com/watch?v=5ZcqDHLCAVs",
-    "views": "20萬",
-    "ago": "7 天前",
-    "first_seen": "2026-12-12"
+    "id": "yt|KxfuKqzqPFQ",
+    "title": "被懷疑作弊後自殺身亡⋯韓國「滿分天才」為何跌落神壇？AI作弊風暴如何震撼韓國？｜志祺七七",
+    "url": "https://www.youtube.com/watch?v=KxfuKqzqPFQ",
+    "views": "23萬",
+    "ago": "5 天前",
+    "first_seen": "2026-12-15"
    }
   ],
   "yt:joeman": [
+   {
+    "id": "yt|bL6ukreiiEc",
+    "title": "我去參加了傳說中的買菜團！兩天一夜都在逛街！ft.九媽《Joe是要跟團》ep6【Joeman】",
+    "url": "https://www.youtube.com/watch?v=bL6ukreiiEc",
+    "views": "60萬",
+    "ago": "17 小時前",
+    "first_seen": "2026-12-20"
+   },
    {
     "id": "yt|CnYmMmFkFZU",
     "title": "小朱幫我把電視錢賺回來了【Joeman會員專屬】",
     "url": "https://www.youtube.com/watch?v=CnYmMmFkFZU",
     "views": "",
-    "ago": "2 天前",
+    "ago": "3 天前",
     "first_seen": "2026-12-17"
    },
    {
     "id": "yt|VIiwumfjwak",
     "title": "史上最忙！建文結婚前的一個月！【Joeman】",
     "url": "https://www.youtube.com/watch?v=VIiwumfjwak",
-    "views": "103萬",
-    "ago": "2 天前",
+    "views": "112萬",
+    "ago": "3 天前",
     "first_seen": "2026-12-17"
    },
    {
     "id": "yt|-dx0ee-sBos",
     "title": "英國航空最終章！為了一杯酒、飛一萬公里【Joeman】",
     "url": "https://www.youtube.com/watch?v=-dx0ee-sBos",
-    "views": "43萬",
-    "ago": "3 天前",
+    "views": "45萬",
+    "ago": "4 天前",
     "first_seen": "2026-12-15"
    }
   ],
@@ -335,8 +317,8 @@
     "id": "yt|Qwn0Q6S8pUs",
     "title": "【亞妮的離職畢業典禮】恭喜從大頭佛工作室畢業了！",
     "url": "https://www.youtube.com/watch?v=Qwn0Q6S8pUs",
-    "views": "50萬",
-    "ago": "2 天前",
+    "views": "62萬",
+    "ago": "3 天前",
     "first_seen": "2026-12-15"
    }
   ],
@@ -346,16 +328,18 @@
     "title": "滴妹消失的這一年，到底在幹嘛? feat. 滴妹｜滴scussion EP42",
     "url": "https://www.youtube.com/watch?v=c_fpT8eBNM4",
     "views": "",
-    "ago": "4 天前",
+    "ago": "5 天前",
     "first_seen": "2026-12-15"
-   },
+   }
+  ],
+  "yt:hook": [
    {
-    "id": "yt|ySdQkq6aHsE",
-    "title": "年夜飯竟成爆料大會!? 滴家互相揭開不為人知的秘密!😂",
-    "url": "https://www.youtube.com/watch?v=ySdQkq6aHsE",
-    "views": "23萬",
-    "ago": "6 天前",
-    "first_seen": "2026-12-12"
+    "id": "yt|rM_IG4-Iwjw",
+    "title": "【真正的人】課本沒說的的霧社事件，活下來的人最痛苦（莫那魯道本人更是痛苦交響樂）【行萬里路#27】｜HOOK ft. Surfshark",
+    "url": "https://www.youtube.com/watch?v=rM_IG4-Iwjw",
+    "views": "34萬",
+    "ago": "10 小時前",
+    "first_seen": "2026-12-20"
    }
   ]
  },
@@ -381,102 +365,102 @@
    }
   },
   "nba:gs": {
-   "record": "14-12",
+   "record": "14-13",
    "standing": "2nd in Pacific Division",
    "last": {
-    "date": "2026-12-17T00:00Z",
-    "home": false,
-    "opp": "ind",
-    "opp_name": "Indiana Pacers",
-    "us": "106",
-    "them": "129",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-19T00:00Z",
     "home": false,
     "opp": "tor",
     "opp_name": "Toronto Raptors",
+    "us": "112",
+    "them": "115",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-21T01:00Z",
+    "home": false,
+    "opp": "mil",
+    "opp_name": "Milwaukee Bucks",
     "win": false
    }
   },
   "nba:lal": {
-   "record": "20-6",
+   "record": "21-6",
    "standing": "1st in Pacific Division",
    "last": {
-    "date": "2026-12-17T02:47Z",
-    "home": false,
-    "opp": "min",
-    "opp_name": "Minnesota Timberwolves",
-    "us": "121",
-    "them": "118",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-19T01:00Z",
     "home": false,
     "opp": "min",
     "opp_name": "Minnesota Timberwolves",
+    "us": "131",
+    "them": "116",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-20T02:00Z",
+    "home": false,
+    "opp": "den",
+    "opp_name": "Denver Nuggets",
     "win": false
    }
   },
   "nba:bos": {
-   "record": "19-8",
+   "record": "20-8",
    "standing": "1st in Atlantic Division",
    "last": {
-    "date": "2026-12-17T00:00Z",
-    "home": true,
-    "opp": "wsh",
-    "opp_name": "Washington Wizards",
-    "us": "119",
-    "them": "114",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-19T00:30Z",
     "home": true,
     "opp": "utah",
     "opp_name": "Utah Jazz",
+    "us": "144",
+    "them": "129",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-21T01:00Z",
+    "home": true,
+    "opp": "det",
+    "opp_name": "Detroit Pistons",
     "win": false
    }
   },
   "nba:ny": {
-   "record": "15-12",
+   "record": "15-13",
    "standing": "3rd in Atlantic Division",
    "last": {
-    "date": "2026-12-17T01:00Z",
-    "home": false,
-    "opp": "no",
-    "opp_name": "New Orleans Pelicans",
-    "us": "114",
-    "them": "113",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-19T00:00Z",
     "home": false,
     "opp": "wsh",
     "opp_name": "Washington Wizards",
+    "us": "105",
+    "them": "108",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-22T00:00Z",
+    "home": false,
+    "opp": "cle",
+    "opp_name": "Cleveland Cavaliers",
     "win": false
    }
   },
   "nba:okc": {
-   "record": "14-12",
+   "record": "14-13",
    "standing": "4th in Northwest Division",
    "last": {
-    "date": "2026-12-17T01:00Z",
-    "home": true,
-    "opp": "sac",
-    "opp_name": "Sacramento Kings",
-    "us": "113",
-    "them": "102",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-19T00:00Z",
     "home": false,
     "opp": "cha",
     "opp_name": "Charlotte Hornets",
+    "us": "109",
+    "them": "121",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-21T00:00Z",
+    "home": false,
+    "opp": "atl",
+    "opp_name": "Atlanta Hawks",
     "win": false
    }
   },
@@ -501,22 +485,22 @@
    }
   },
   "nba:mil": {
-   "record": "5-23",
+   "record": "5-24",
    "standing": "5th in Central Division",
    "last": {
-    "date": "2026-12-17T01:30Z",
-    "home": false,
-    "opp": "hou",
-    "opp_name": "Houston Rockets",
-    "us": "111",
-    "them": "122",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-19T01:00Z",
     "home": true,
     "opp": "phx",
     "opp_name": "Phoenix Suns",
+    "us": "113",
+    "them": "119",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-21T01:00Z",
+    "home": true,
+    "opp": "gs",
+    "opp_name": "Golden State Warriors",
     "win": false
    }
   },
@@ -541,162 +525,162 @@
    }
   },
   "nba:mia": {
-   "record": "17-9",
+   "record": "18-9",
    "standing": "1st in Southeast Division",
    "last": {
-    "date": "2026-12-17T01:00Z",
-    "home": false,
-    "opp": "mem",
-    "opp_name": "Memphis Grizzlies",
-    "us": "106",
-    "them": "113",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-19T01:00Z",
     "home": true,
     "opp": "lac",
     "opp_name": "LA Clippers",
+    "us": "117",
+    "them": "106",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-20T23:00Z",
+    "home": true,
+    "opp": "sac",
+    "opp_name": "Sacramento Kings",
     "win": false
    }
   },
   "nba:cle": {
-   "record": "11-16",
-   "standing": "3rd in Central Division",
+   "record": "11-17",
+   "standing": "4th in Central Division",
    "last": {
-    "date": "2026-12-17T00:00Z",
-    "home": false,
-    "opp": "orl",
-    "opp_name": "Orlando Magic",
-    "us": "130",
-    "them": "112",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-19T00:30Z",
     "home": false,
     "opp": "det",
     "opp_name": "Detroit Pistons",
+    "us": "109",
+    "them": "118",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-20T23:00Z",
+    "home": true,
+    "opp": "utah",
+    "opp_name": "Utah Jazz",
     "win": false
    }
   },
   "nba:hou": {
-   "record": "20-7",
+   "record": "21-7",
    "standing": "2nd in Southwest Division",
    "last": {
-    "date": "2026-12-17T01:30Z",
-    "home": true,
-    "opp": "mil",
-    "opp_name": "Milwaukee Bucks",
-    "us": "122",
-    "them": "111",
+    "date": "2026-12-19T01:00Z",
+    "home": false,
+    "opp": "mem",
+    "opp_name": "Memphis Grizzlies",
+    "us": "131",
+    "them": "104",
     "win": true
    },
    "next": {
+    "date": "2026-12-20T20:30Z",
+    "home": false,
+    "opp": "tor",
+    "opp_name": "Toronto Raptors",
+    "win": false
+   }
+  },
+  "nba:min": {
+   "record": "20-9",
+   "standing": "1st in Northwest Division",
+   "last": {
     "date": "2026-12-19T01:00Z",
+    "home": true,
+    "opp": "lal",
+    "opp_name": "Los Angeles Lakers",
+    "us": "116",
+    "them": "131",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-22T01:00Z",
+    "home": true,
+    "opp": "phx",
+    "opp_name": "Phoenix Suns",
+    "win": false
+   }
+  },
+  "nba:sa": {
+   "record": "23-6",
+   "standing": "1st in Southwest Division",
+   "last": {
+    "date": "2026-12-19T01:00Z",
+    "home": true,
+    "opp": "chi",
+    "opp_name": "Chicago Bulls",
+    "us": "107",
+    "them": "111",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-21T00:00Z",
+    "home": false,
+    "opp": "no",
+    "opp_name": "New Orleans Pelicans",
+    "win": false
+   }
+  },
+  "nba:phx": {
+   "record": "13-14",
+   "standing": "3rd in Pacific Division",
+   "last": {
+    "date": "2026-12-19T01:00Z",
+    "home": false,
+    "opp": "mil",
+    "opp_name": "Milwaukee Bucks",
+    "us": "119",
+    "them": "113",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-20T21:00Z",
     "home": false,
     "opp": "mem",
     "opp_name": "Memphis Grizzlies",
     "win": false
    }
   },
-  "nba:min": {
-   "record": "20-8",
-   "standing": "1st in Northwest Division",
-   "last": {
-    "date": "2026-12-17T02:47Z",
-    "home": true,
-    "opp": "lal",
-    "opp_name": "Los Angeles Lakers",
-    "us": "118",
-    "them": "121",
-    "win": false
-   },
-   "next": {
-    "date": "2026-12-19T01:00Z",
-    "home": true,
-    "opp": "lal",
-    "opp_name": "Los Angeles Lakers",
-    "win": false
-   }
-  },
-  "nba:sa": {
-   "record": "23-5",
-   "standing": "1st in Southwest Division",
-   "last": {
-    "date": "2026-12-17T00:30Z",
-    "home": false,
-    "opp": "tor",
-    "opp_name": "Toronto Raptors",
-    "us": "106",
-    "them": "93",
-    "win": true
-   },
-   "next": {
-    "date": "2026-12-19T01:00Z",
-    "home": true,
-    "opp": "chi",
-    "opp_name": "Chicago Bulls",
-    "win": false
-   }
-  },
-  "nba:phx": {
-   "record": "12-14",
-   "standing": "3rd in Pacific Division",
-   "last": {
-    "date": "2026-12-17T00:00Z",
-    "home": false,
-    "opp": "det",
-    "opp_name": "Detroit Pistons",
-    "us": "120",
-    "them": "108",
-    "win": true
-   },
-   "next": {
-    "date": "2026-12-19T01:00Z",
-    "home": false,
-    "opp": "mil",
-    "opp_name": "Milwaukee Bucks",
-    "win": false
-   }
-  },
   "nba:lac": {
-   "record": "5-20",
+   "record": "5-21",
    "standing": "4th in Pacific Division",
    "last": {
-    "date": "2026-12-17T00:00Z",
-    "home": false,
-    "opp": "cha",
-    "opp_name": "Charlotte Hornets",
-    "us": "86",
-    "them": "109",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-19T01:00Z",
     "home": false,
     "opp": "mia",
     "opp_name": "Miami Heat",
+    "us": "106",
+    "them": "117",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-21T03:00Z",
+    "home": true,
+    "opp": "ind",
+    "opp_name": "Indiana Pacers",
     "win": false
    }
   },
   "nba:chi": {
-   "record": "11-15",
+   "record": "12-15",
    "standing": "2nd in Central Division",
    "last": {
-    "date": "2026-12-17T01:00Z",
-    "home": true,
-    "opp": "utah",
-    "opp_name": "Utah Jazz",
-    "us": "131",
-    "them": "96",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-19T01:00Z",
     "home": false,
     "opp": "sa",
     "opp_name": "San Antonio Spurs",
+    "us": "111",
+    "them": "107",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-20T01:00Z",
+    "home": false,
+    "opp": "dal",
+    "opp_name": "Dallas Mavericks",
     "win": false
    }
   },
@@ -721,82 +705,82 @@
    }
   },
   "nba:orl": {
-   "record": "13-12",
+   "record": "14-12",
    "standing": "3rd in Southeast Division",
    "last": {
-    "date": "2026-12-17T00:00Z",
-    "home": true,
-    "opp": "cle",
-    "opp_name": "Cleveland Cavaliers",
-    "us": "112",
-    "them": "130",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-19T00:30Z",
     "home": false,
     "opp": "bkn",
     "opp_name": "Brooklyn Nets",
+    "us": "101",
+    "them": "97",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-20T00:00Z",
+    "home": false,
+    "opp": "atl",
+    "opp_name": "Atlanta Hawks",
     "win": false
    }
   },
   "nba:mem": {
-   "record": "19-9",
+   "record": "19-10",
    "standing": "3rd in Southwest Division",
    "last": {
-    "date": "2026-12-17T01:00Z",
-    "home": true,
-    "opp": "mia",
-    "opp_name": "Miami Heat",
-    "us": "113",
-    "them": "106",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-19T01:00Z",
     "home": true,
     "opp": "hou",
     "opp_name": "Houston Rockets",
+    "us": "104",
+    "them": "131",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-20T21:00Z",
+    "home": true,
+    "opp": "phx",
+    "opp_name": "Phoenix Suns",
     "win": false
    }
   },
   "nba:sac": {
-   "record": "3-22",
+   "record": "4-22",
    "standing": "5th in Pacific Division",
    "last": {
-    "date": "2026-12-17T01:00Z",
-    "home": false,
-    "opp": "okc",
-    "opp_name": "Oklahoma City Thunder",
-    "us": "102",
-    "them": "113",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-19T01:00Z",
     "home": false,
     "opp": "no",
     "opp_name": "New Orleans Pelicans",
+    "us": "123",
+    "them": "112",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-20T23:00Z",
+    "home": false,
+    "opp": "mia",
+    "opp_name": "Miami Heat",
     "win": false
    }
   },
   "nba:no": {
-   "record": "8-20",
+   "record": "8-21",
    "standing": "5th in Southwest Division",
    "last": {
-    "date": "2026-12-17T01:00Z",
-    "home": true,
-    "opp": "ny",
-    "opp_name": "New York Knicks",
-    "us": "113",
-    "them": "114",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-19T01:00Z",
     "home": true,
     "opp": "sac",
     "opp_name": "Sacramento Kings",
+    "us": "112",
+    "them": "123",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-21T00:00Z",
+    "home": true,
+    "opp": "sa",
+    "opp_name": "San Antonio Spurs",
     "win": false
    }
   },
@@ -821,82 +805,82 @@
    }
   },
   "nba:det": {
-   "record": "15-11",
+   "record": "16-11",
    "standing": "1st in Central Division",
    "last": {
-    "date": "2026-12-17T00:00Z",
-    "home": true,
-    "opp": "phx",
-    "opp_name": "Phoenix Suns",
-    "us": "108",
-    "them": "120",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-19T00:30Z",
     "home": true,
     "opp": "cle",
     "opp_name": "Cleveland Cavaliers",
+    "us": "118",
+    "them": "109",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-21T01:00Z",
+    "home": false,
+    "opp": "bos",
+    "opp_name": "Boston Celtics",
     "win": false
    }
   },
   "nba:tor": {
-   "record": "10-16",
+   "record": "11-16",
    "standing": "4th in Atlantic Division",
    "last": {
-    "date": "2026-12-17T00:30Z",
-    "home": true,
-    "opp": "sa",
-    "opp_name": "San Antonio Spurs",
-    "us": "93",
-    "them": "106",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-19T00:00Z",
     "home": true,
     "opp": "gs",
     "opp_name": "Golden State Warriors",
+    "us": "115",
+    "them": "112",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-20T20:30Z",
+    "home": true,
+    "opp": "hou",
+    "opp_name": "Houston Rockets",
     "win": false
    }
   },
   "nba:bkn": {
-   "record": "9-17",
+   "record": "9-18",
    "standing": "5th in Atlantic Division",
    "last": {
-    "date": "2026-12-17T00:30Z",
-    "home": true,
-    "opp": "dal",
-    "opp_name": "Dallas Mavericks",
-    "us": "118",
-    "them": "124",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-19T00:30Z",
     "home": true,
     "opp": "orl",
     "opp_name": "Orlando Magic",
+    "us": "97",
+    "them": "101",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-20T20:00Z",
+    "home": true,
+    "opp": "wsh",
+    "opp_name": "Washington Wizards",
     "win": false
    }
   },
   "nba:cha": {
-   "record": "8-17",
+   "record": "9-17",
    "standing": "4th in Southeast Division",
    "last": {
-    "date": "2026-12-17T00:00Z",
-    "home": true,
-    "opp": "lac",
-    "opp_name": "LA Clippers",
-    "us": "109",
-    "them": "86",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-19T00:00Z",
     "home": true,
     "opp": "okc",
     "opp_name": "Oklahoma City Thunder",
+    "us": "121",
+    "them": "109",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-19T23:00Z",
+    "home": true,
+    "opp": "por",
+    "opp_name": "Portland Trail Blazers",
     "win": false
    }
   },
@@ -921,42 +905,42 @@
    }
   },
   "nba:utah": {
-   "record": "7-21",
+   "record": "7-22",
    "standing": "5th in Northwest Division",
    "last": {
-    "date": "2026-12-17T01:00Z",
-    "home": false,
-    "opp": "chi",
-    "opp_name": "Chicago Bulls",
-    "us": "96",
-    "them": "131",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-19T00:30Z",
     "home": false,
     "opp": "bos",
     "opp_name": "Boston Celtics",
+    "us": "129",
+    "them": "144",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-20T23:00Z",
+    "home": false,
+    "opp": "cle",
+    "opp_name": "Cleveland Cavaliers",
     "win": false
    }
   },
   "nba:wsh": {
-   "record": "9-18",
+   "record": "10-18",
    "standing": "4th in Southeast Division",
    "last": {
-    "date": "2026-12-17T00:00Z",
-    "home": false,
-    "opp": "bos",
-    "opp_name": "Boston Celtics",
-    "us": "114",
-    "them": "119",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-19T00:00Z",
     "home": true,
     "opp": "ny",
     "opp_name": "New York Knicks",
+    "us": "108",
+    "them": "105",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-20T20:00Z",
+    "home": false,
+    "opp": "bkn",
+    "opp_name": "Brooklyn Nets",
     "win": false
    }
   }
