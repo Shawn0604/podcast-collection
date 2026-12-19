@@ -1,0 +1,53 @@
+# 追蹤頻道的新片整理（使用者 2026-12-20）：硅谷101、滢洁投資圈發新片 → Gemini 看完 → FB 圖文草稿私訊到 Telegram
+# 頻道清單在 data/watch/channels.json；程式 tool/watch.js；記錄 state/watch.json、草稿 notes/watch/
+# 目前只私訊草稿，不發 FB（新粉專還沒建）
+name: watch
+
+on:
+  schedule:
+    - cron: '23 */3 * * *'   # 每 3 小時（GitHub 常晚，不準時沒關係）
+  workflow_dispatch:
+    inputs:
+      video:
+        description: '指定一支 YouTube 影片 ID 重做（留空＝找新片）'
+        default: ''
+      dry:
+        description: 'yes＝只印草稿，不私訊、不存檔'
+        type: choice
+        options: ['no', 'yes']
+        default: 'no'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 整理新片
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
+          DRY: ${{ inputs.dry == 'yes' && '1' || '' }}
+          VIDEO: ${{ inputs.video }}
+        run: |
+          if [ -n "$VIDEO" ]; then node tool/watch.js video "$VIDEO"; else node tool/watch.js; fi
+      - name: 推回 main
+        if: always()
+        run: |
+          git add state/watch.json notes/watch || true
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "新片整理 $(TZ=Asia/Taipei date '+%F %H:%M')"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

@@ -1,0 +1,216 @@
+#!/usr/bin/env node
+// 追蹤頻道的新片整理（使用者 2026-12-20：硅谷101、滢洁投資圈一發片就整理成 FB 貼文）
+// 流程：data/watch/channels.json 的頻道 → YouTube RSS 找新片（跳過 Shorts、太短的）→ Gemini 直接看影片（每 20 分鐘一段做筆記）
+//   → 用筆記寫一篇繁中 FB 圖文草稿 → 存 notes/watch/日期-影片ID.md → 私訊到 Telegram（TELEGRAM_OWNER_CHAT）給使用者看
+// 目前只產生草稿、不發 FB（新粉專還沒建）。記錄在 state/watch.json（seen：處理過的影片；tries：失敗次數）。
+// 用法：
+//   node tool/watch.js            找新片，一次最多整理 1 支（省 Gemini 額度，排程每 3 小時一次）
+//   node tool/watch.js seed       第一次用：把每個頻道現有的影片都記成看過，之後只整理新的
+//   node tool/watch.js video ID   指定一支影片重做（不管看過沒有）
+//   DRY=1                          不私訊、不寫檔，只印出草稿
+// 需要：GEMINI_API_KEY；私訊另需 TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT（沒設就只存檔）
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const noPeriod = require('./no_period');
+
+const ROOT = path.join(__dirname, '..');
+const CH_FILE = path.join(ROOT, 'data/watch/channels.json');
+const STATE = path.join(ROOT, 'state/watch.json');
+const OUT = path.join(ROOT, 'notes/watch');
+const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash'];
+const CHUNK = 20 * 60;          // 每段 20 分鐘（低解析度約 11 萬 token）
+const MAX_CHUNKS = 6;           // 最多看 2 小時
+const MIN_LEN = 180;            // 3 分鐘以下當作短片，不整理
+const MAX_AGE_DAYS = 7;         // 超過 7 天的舊片不補
+const MAX_TRIES = 3;            // 同一支失敗 3 次就放棄並私訊
+const DRY = !!process.env.DRY;
+const sleep = ms => new Promise(ok => setTimeout(ok, ms));
+
+const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
+const unesc = s => String(s || '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+const taipei = t => new Date(new Date(t).getTime() + 8 * 3600e3).toISOString().slice(0, 10);
+
+// ===== 找新片 =====
+async function feed(ch) {
+  const r = await fetch('https://www.youtube.com/feeds/videos.xml?channel_id=' + ch.channel_id);
+  if (!r.ok) throw new Error(ch.name + ' RSS ' + r.status);
+  const x = await r.text();
+  return [...x.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(m => {
+    const e = m[1], g = re => ((e.match(re) || [])[1] || '');
+    return { id: g(/<yt:videoId>(.*?)<\/yt:videoId>/), title: unesc(g(/<title>(.*?)<\/title>/)), published: g(/<published>(.*?)<\/published>/),
+      link: g(/<link rel="alternate" href="(.*?)"/), channel: ch.name, key: ch.key };
+  }).filter(v => v.id);
+}
+const isShort = v => /\/shorts\//.test(v.link) || /#shorts/i.test(v.title);
+
+// 影片長度（秒）：從觀看頁讀；讀不到回 0（之後一段一段看到沒有為止）
+async function length(id) {
+  try {
+    const r = await fetch('https://www.youtube.com/watch?v=' + id, { headers: { 'Accept-Language': 'en', 'User-Agent': 'Mozilla/5.0' } });
+    const m = (await r.text()).match(/"lengthSeconds":"(\d+)"/);
+    return m ? Number(m[1]) : 0;
+  } catch (e) { return 0; }
+}
+
+// ===== Gemini =====
+async function gemini(parts, opts = {}) {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) throw new Error('沒有 GEMINI_API_KEY');
+  const errs = [];
+  for (const model of MODELS) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+        method: 'POST', headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ role: 'user', parts }],
+          generationConfig: Object.assign({ thinkingConfig: { thinkingLevel: 'low' } }, opts.video ? { mediaResolution: 'MEDIA_RESOLUTION_LOW' } : {}, opts.json ? { responseMimeType: 'application/json' } : {}) }),
+      }).catch(e => ({ ok: false, status: 0, json: async () => ({ error: { message: e.message } }) }));
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) {
+        const txt = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('').trim();
+        if (txt) return { text: txt, model, tokens: (j.usageMetadata || {}).promptTokenCount || 0 };
+        errs.push(model + ' 沒有回答'); break;
+      }
+      const msg = model + ' ' + r.status + ' ' + String((j.error || {}).message || '').slice(0, 120);
+      errs.push(msg);
+      if (r.status === 400 && opts.video) { const e = new Error(msg); e.badRange = true; throw e; }  // 超過影片長度
+      if (r.status === 429) { await sleep(65e3); continue; }      // 太頻繁：等一分鐘再試一次
+      if (r.status === 503) { await sleep(5e3); continue; }
+      break;
+    }
+  }
+  throw new Error(errs.join('；'));
+}
+
+const NOTE_PROMPT = (v, from, to) => `這是 YouTube 頻道「${v.channel}」的影片〈${v.title}〉第 ${Math.floor(from / 60)}–${Math.floor(to / 60)} 分鐘
+請用繁體中文（台灣用語）把這一段的內容整理成詳細筆記：
+- 依序列出講者的每個論點，以及支持它的具體數字、公司、人名、例子、比喻
+- 如果有受訪者，寫出是誰、什麼身分
+- 只整理影片裡講到的內容，不要加入你自己的評論或影片沒說的資訊
+- 這一段如果沒有實質內容（片頭、廣告、片尾），就寫「無實質內容」`;
+
+const POST_PROMPT = (v, notes) => `你是一位在台灣寫 AI 與科技產業評論的作者，每天看完好的影片後整理成 Facebook 貼文，讓讀者五分鐘內看懂重點
+下面是 YouTube 頻道「${v.channel}」的影片〈${v.title}〉的完整筆記
+請寫一篇 Facebook 圖文貼文，規則：
+1. 繁體中文、台灣用語（晶片不是芯片、影片不是視頻、軟體不是軟件、網路不是網絡、品質不是質量）
+2. 全文不要出現「。」：句尾直接結束，句子中間用「，」
+3. 開頭一行是最關鍵、最讓人想看下去的「一個」發現，40 字以內，要具體（有數字更好），不要寫「今天來聊聊」「這支影片」這種開場
+4. 接著 3–4 個重點，每個重點用「▍」開頭的小標（15 字以內），下面 2–4 句說明，保留具體數字、公司、人名
+5. 每一行是一個完整的句子（15–35 字），不要把一句話從中間切成兩行，也不要用很多逗號把好幾件事接成一長句；人名用台灣常見譯名（馬斯克、黃仁勳）
+6. 最後一段「▍這跟我們有什麼關係」：2–3 句講對台灣讀者（工作、產業、看新聞的角度）的意義，要有判斷、不要空泛；不要建議讀者買賣或「佈局」任何股票、產業
+7. 全文 400–700 字，口吻專業、自然、像真人寫的，不要用 emoji、不要用「首先、其次、總之」、不要寫 hashtag
+8. 不要逐字翻譯或大段照抄講者原話，用自己的話重新整理；只用筆記裡有的事實，筆記沒寫的數字不要自己補
+9. 不要寫來源那一行（程式會自己加）
+只輸出貼文本身
+
+筆記：
+${notes}`;
+
+async function summarize(v) {
+  const url = 'https://www.youtube.com/watch?v=' + v.id;
+  const cache = process.env.NOTES_FILE;  // 本機調寫法用：筆記存檔，重跑只重寫貼文、不再看影片
+  if (cache && fs.existsSync(cache)) { const c = readJSON(cache, {}); return write(v, c.notes, c.len, c.tokens, url); }
+  const len = await length(v.id);
+  if (len && len < MIN_LEN) return { skip: '太短（' + len + ' 秒）' };
+  const n = len ? Math.min(MAX_CHUNKS, Math.ceil(len / CHUNK)) : MAX_CHUNKS;
+  const notes = []; let tokens = 0;
+  for (let i = 0; i < n; i++) {
+    const from = i * CHUNK, to = len ? Math.min(len, (i + 1) * CHUNK) : (i + 1) * CHUNK;
+    if (i) await sleep(20e3);
+    try {
+      const r = await gemini([{ fileData: { fileUri: url }, videoMetadata: { startOffset: from + 's', endOffset: to + 's' } }, { text: NOTE_PROMPT(v, from, to) }], { video: true });
+      tokens += r.tokens;
+      if (!/^無實質內容/.test(r.text)) notes.push('【第 ' + Math.floor(from / 60) + '–' + Math.floor(to / 60) + ' 分鐘】\n' + r.text);
+      if (!len && r.tokens < 20000) break;  // 不知道長度時：這段明顯不滿 20 分鐘，表示看到最後了
+    } catch (e) {
+      if (e.badRange && i > 0) break;      // 不知道長度、已經看完
+      throw e;
+    }
+  }
+  if (!notes.length) throw new Error('Gemini 沒有整理出內容');
+  if (cache) fs.writeFileSync(cache, JSON.stringify({ notes, len: len || n * CHUNK, tokens }));
+  return write(v, notes, len || n * CHUNK, tokens, url);
+}
+
+// 標題：中文標題後面接的整段英文翻譯拿掉（滢洁投資圈的標題是中英並列）
+const shortTitle = t => /[\u4e00-\u9fff]/.test(t) ? t.replace(/\s*[A-Za-z][^\u4e00-\u9fff]*$/, m => (m.match(/ /g) || []).length >= 3 ? '' : m).trim() || t : t;  // 至少 3 個空格才算整段英文（re:Invent 2026 這種保留）
+
+async function write(v, notes, len, tokens, url) {
+  const post = await gemini([{ text: POST_PROMPT(v, notes.join('\n\n')) }]);
+  const body = noPeriod.text(post.text.replace(/^```\w*\n?|```$/g, '').trim());
+  const source = '整理自 ' + v.channel + '〈' + shortTitle(v.title) + '〉\n' + url;
+  return { text: body + '\n\n' + source, minutes: Math.round(len / 60), tokens: tokens + post.tokens, model: post.model };
+}
+
+// ===== 私訊 =====
+async function dm(text) {
+  const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_OWNER_CHAT;
+  if (!token || !chat) { console.log('（沒設 TELEGRAM_BOT_TOKEN／TELEGRAM_OWNER_CHAT，不私訊）'); return; }
+  for (let i = 0; i < text.length; i += 4000) {
+    const r = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chat, text: text.slice(i, i + 4000), disable_web_page_preview: true }) }).then(r => r.json());
+    if (!r.ok) throw new Error('Telegram：' + r.description);
+  }
+}
+
+async function handle(v, st) {
+  console.log('整理：' + v.channel + '〈' + v.title + '〉' + v.id);
+  try {
+    const r = await summarize(v);
+    if (r.skip) { console.log('跳過：' + r.skip); st.seen[v.id] = { at: new Date().toISOString(), skip: r.skip }; return; }
+    const date = taipei(v.published || Date.now());
+    console.log('\n' + r.text + '\n\n（影片約 ' + r.minutes + ' 分鐘，Gemini 讀了 ' + r.tokens + ' token，' + r.model + '）');
+    if (DRY) return;
+    fs.mkdirSync(OUT, { recursive: true });
+    const file = path.join(OUT, date + '-' + v.id + '.md');
+    fs.writeFileSync(file, '<!-- ' + JSON.stringify({ channel: v.channel, title: v.title, id: v.id, published: v.published, minutes: r.minutes, model: r.model }) + ' -->\n' + r.text + '\n');
+    st.seen[v.id] = { at: new Date().toISOString(), file: path.relative(ROOT, file).replace(/\\/g, '/') };
+    delete st.tries[v.id];
+    await dm('📝 新片整理草稿（' + v.channel + '，約 ' + r.minutes + ' 分鐘）\n還沒發到 FB，複製下面這段就能貼\n\n' + r.text);
+  } catch (e) {
+    console.log('失敗：' + e.message);
+    if (DRY) return;
+    st.tries[v.id] = (st.tries[v.id] || 0) + 1;
+    if (st.tries[v.id] >= MAX_TRIES) {
+      st.seen[v.id] = { at: new Date().toISOString(), failed: e.message.slice(0, 200) };
+      delete st.tries[v.id];
+      await dm('⚠️ 新片整理失敗 ' + MAX_TRIES + ' 次，先跳過\n' + v.channel + '〈' + v.title + '〉\nhttps://www.youtube.com/watch?v=' + v.id + '\n原因：' + e.message.slice(0, 300)).catch(() => {});
+    }
+    process.exitCode = 1;
+  }
+}
+
+async function main() {
+  const [cmd, arg] = process.argv.slice(2);
+  const channels = readJSON(CH_FILE, { channels: [] }).channels;
+  const st = Object.assign({ seen: {}, tries: {} }, readJSON(STATE, {}));
+  const save = () => { if (!DRY) { fs.mkdirSync(path.dirname(STATE), { recursive: true }); fs.writeFileSync(STATE, JSON.stringify(st, null, 1) + '\n'); } };
+
+  if (cmd === 'seed') {
+    for (const ch of channels) for (const v of await feed(ch)) if (!st.seen[v.id]) st.seen[v.id] = { at: new Date().toISOString(), seed: true };
+    save(); console.log('已記下 ' + Object.keys(st.seen).length + ' 支影片'); return;
+  }
+  if (cmd === 'video') {
+    if (!arg) throw new Error('用法：node tool/watch.js video 影片ID');
+    let v = null;
+    for (const ch of channels) v = v || (await feed(ch)).find(x => x.id === arg);
+    await handle(v || { id: arg, title: arg, channel: 'YouTube', published: new Date().toISOString() }, st);
+    save(); return;
+  }
+  const now = Date.now(), fresh = [];
+  for (const ch of channels) {
+    try {
+      for (const v of await feed(ch)) {
+        if (st.seen[v.id] || now - new Date(v.published).getTime() > MAX_AGE_DAYS * 864e5) continue;
+        if (isShort(v)) { st.seen[v.id] = { at: new Date().toISOString(), skip: 'Shorts' }; continue; }
+        fresh.push(v);
+      }
+    } catch (e) { console.log(e.message); }
+  }
+  fresh.sort((a, b) => a.published.localeCompare(b.published));  // 先整理比較早發的
+  console.log('新片 ' + fresh.length + ' 支' + (fresh.length > 1 ? '，這次整理 1 支，其他下次' : ''));
+  if (fresh.length) await handle(fresh[0], st);
+  save();
+}
+
+main().catch(e => { console.error(e.message); process.exit(1); });
