@@ -2,7 +2,8 @@
 // 追蹤頻道的新片整理（使用者 2026-12-20：硅谷101、滢洁投資圈一發片就整理成 FB 貼文）
 // 流程：data/watch/channels.json 的頻道 → YouTube RSS 找新片（跳過 Shorts、太短的）→ Gemini 直接看影片（每 20 分鐘一段做筆記）
 //   → 用筆記寫一篇繁中 FB 圖文草稿 → 存 notes/watch/日期-影片ID.md → 私訊到 Telegram（TELEGRAM_OWNER_CHAT）給使用者看
-// 目前只產生草稿、不發 FB（新粉專還沒建）。記錄在 state/watch.json（seen：處理過的影片；tries：失敗次數）。
+//   → 排程到「早晨日報」粉專下一個空的早上 07:00（台北，FB 自己的排程發文）。記錄在 state/watch.json（seen：處理過的影片；tries：失敗次數）。
+// 發文時間、字數這些設定在 data/watch/channels.json 的 settings（後台〈早晨日報 › 設定〉讀同一份）
 // 用法：
 //   node tool/watch.js            找新片，一次最多整理 1 支（省 Gemini 額度，排程每 3 小時一次）
 //   node tool/watch.js seed       第一次用：把每個頻道現有的影片都記成看過，之後只整理新的
@@ -23,13 +24,14 @@ const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-flash-latest', '
 const CHUNK = 20 * 60;          // 每段 20 分鐘（低解析度約 11 萬 token）
 const MAX_CHUNKS = 6;           // 最多看 2 小時
 const TOK_PER_SEC = 92;         // 低解析度每秒影片約 92 token（實測 10 分鐘 5.5 萬）
-const MIN_LEN = 180;            // 3 分鐘以下當作短片，不整理
-const MAX_AGE_DAYS = 7;         // 超過 7 天的舊片不補
+const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
+const SET = Object.assign({ post_hour: 7, words: [350, 550], max_age_days: 7, min_minutes: 3 }, (readJSON(CH_FILE, {}) || {}).settings);
+const MIN_LEN = SET.min_minutes * 60;  // 太短當作短片，不整理
+const MAX_AGE_DAYS = SET.max_age_days;  // 太舊的不補
 const MAX_TRIES = 3;            // 同一支失敗 3 次就放棄並私訊
 const DRY = !!process.env.DRY;
 const sleep = ms => new Promise(ok => setTimeout(ok, ms));
 
-const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
 const unesc = s => String(s || '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 const taipei = t => new Date(new Date(t).getTime() + 8 * 3600e3).toISOString().slice(0, 10);
 
@@ -120,7 +122,7 @@ const POST_PROMPT = (v, notes) => `你是台灣財經媒體的科技線記者，
 ・2–3 點，用「業界」「市場」的新聞口吻寫對台灣產業或市場的影響，有判斷但不誇張，不要建議讀者買賣任何股票
 
 6. 小標 3–4 個（不含市場觀察），每點保留具體數字、公司、人名；每點是完整的一句，不要把一句拆成兩點
-7. 全文 350–550 字；第三人稱新聞口吻，不要用「我」「我們」「你」；不要用 emoji、hashtag；除了 ◆ 和 ・ 不要用別的符號當列點
+7. 全文 ${SET.words[0]}–${SET.words[1]} 字；第三人稱新聞口吻，不要用「我」「我們」「你」；不要用 emoji、hashtag；除了 ◆ 和 ・ 不要用別的符號當列點
 8. 不要逐字翻譯或大段照抄講者原話，用自己的話重新寫；只用筆記裡有的事實，筆記沒寫的數字不要自己補
 9. 不要寫資料來源（程式會自己加）
 只輸出貼文本身
@@ -177,7 +179,7 @@ async function write(v, notes, len, tokens, url) {
 // ===== 排程發到「早晨日報」=====
 // 每天早上 07:00（台北）最多一篇：找下一個還沒排的早上（至少 20 分鐘後），用 FB 的排程發文（published=false + scheduled_publish_time），
 // 時間由 FB 控制，不靠 GitHub 排程。純文字（使用者 2026-12-20：只打文字）；內文最後的影片連結 FB 會自己做成預覽
-const SLOT_HOUR = 7;
+const SLOT_HOUR = SET.post_hour;
 function nextSlot(st, now = Date.now()) {
   const taken = new Set(Object.values(st.seen).map(x => x.slot).filter(Boolean));
   const tp = new Date(now + 8 * 3600e3);  // 台北的日期
@@ -190,7 +192,7 @@ function nextSlot(st, now = Date.now()) {
   return null;
 }
 async function schedule(text, st) {
-  const page = fb.loadPage(process.env, fb.MORNING_STORE);
+  const page = fb.loadStored(process.env, fb.MORNING_STORE);  // 只用早晨日報自己的權杖：解不開就不排程，絕不退回早上五分鐘的 FB_PAGE_TOKEN
   if (!page) return null;  // 還沒設定早晨日報的權杖：只私訊草稿
   const slot = nextSlot(st);
   if (!slot) throw new Error('30 天內的早上都排滿了');
@@ -220,7 +222,7 @@ async function handle(v, st) {
     fs.mkdirSync(OUT, { recursive: true });
     const file = path.join(OUT, date + '-' + v.id + '.md');
     fs.writeFileSync(file, '<!-- ' + JSON.stringify({ channel: v.channel, title: v.title, id: v.id, published: v.published, minutes: r.minutes, model: r.model }) + ' -->\n' + r.text + '\n');
-    st.seen[v.id] = { at: new Date().toISOString(), file: path.relative(ROOT, file).replace(/\\/g, '/') };
+    st.seen[v.id] = { at: new Date().toISOString(), file: path.relative(ROOT, file).replace(/\\/g, '/'), channel: v.channel, title: v.title, head: (r.text.split('\n').find(l => l.trim()) || '').slice(0, 60) };  // 標題給後台看
     delete st.tries[v.id];
     let sch = null, err = '';
     try { sch = await schedule(r.text, st); } catch (e) { err = e.message; }  // 排程失敗也照樣私訊草稿（使用者：貼文不擋）
@@ -274,4 +276,5 @@ async function main() {
   save();
 }
 
-main().catch(e => { console.error(e.message); process.exit(1); });
+if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
+module.exports = { SET, nextSlot };

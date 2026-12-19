@@ -106,7 +106,7 @@ async function postIssue(issue, page, image) {
   return image ? 'posted-text' : 'posted';
 }
 
-module.exports = { loadPage, setup, postIssue, FOLLOW, MORNING_STORE, MORNING_PAGE_ID, call, GRAPH };
+module.exports = { loadPage, loadStored, setup, postIssue, FOLLOW, MORNING_STORE, MORNING_PAGE_ID, call, GRAPH };
 
 if (require.main === module) {
   (async () => {

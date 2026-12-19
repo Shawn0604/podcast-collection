@@ -28,3 +28,7 @@
 
 - GitHub → Actions → **watch** → Run workflow：`video` 填影片 ID 重做那一支；`dry`＝yes 只印草稿
 - 本機：`DRY=1 node tool/watch.js video 影片ID`
+
+## 設定與後台（2026-12-20）
+
+發文時間、一天幾篇、字數、多久找一次新片都在 data/watch/channels.json 的 `settings`，tool/watch.js 讀這一份；後台頁首切到「早晨日報」看排程、貼文、追蹤頻道和設定（見 docs/admin.md〈早晨日報〉）。排程只用 state/morning_token.enc 的權杖（`loadStored`），解不開就只私訊草稿，不會退回早上五分鐘的權杖。

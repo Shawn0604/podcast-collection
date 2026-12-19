@@ -1282,5 +1282,138 @@
     "pct": 8
    }
   }
+ },
+ "morning": {
+  "tokenReady": true,
+  "pageId": "1570946662749111",
+  "errors": [],
+  "page": {
+   "name": "早晨日報",
+   "followers": 12,
+   "fans": 9,
+   "link": "https://www.facebook.com/61597616767658"
+  },
+  "settings": {
+   "post_hour": 7,
+   "per_day": 1,
+   "words": [
+    350,
+    550
+   ],
+   "check_every_hours": 3,
+   "max_age_days": 7,
+   "min_minutes": 3
+  },
+  "scheduled": [
+   {
+    "id": "s1",
+    "at": "2099-01-01T23:00:00.000Z",
+    "head": "亞馬遜雲端押注自研晶片與開放模型，再戰辦公軟體市場",
+    "message": "【亞馬遜雲端押注自研晶片與開放模型，再戰辦公軟體市場】\n亞馬遜雲端在年度大會上一次推出三條 AI 產品線\n\n◆ 自研晶片\n・Trainium 3 效能比上一代高 4 倍\n・價格比同級 GPU 低約 40%\n\n◆ 市場觀察\n・雲端三強的 AI 價格戰進入第二階段\n\n資料來源：硅谷101〈卖芯片、开放模型、再战Office〉\nhttps://www.youtube.com/watch?v=q1nro25M6wI"
+   }
+  ],
+  "posts": [
+   {
+    "id": "p1",
+    "at": "D-1@07:00",
+    "url": "https://www.facebook.com/",
+    "head": "從 Agent 到物理世界：AI 下一步走向機器人",
+    "message": "x",
+    "auto": false,
+    "reactions": 14,
+    "comments": 3,
+    "shares": 2
+   },
+   {
+    "id": "p2",
+    "at": "D-2@07:00",
+    "url": "https://www.facebook.com/",
+    "head": "輝達財報後的三個訊號",
+    "message": "x",
+    "auto": false,
+    "reactions": 8,
+    "comments": 1,
+    "shares": 0
+   },
+   {
+    "id": "p3",
+    "at": "D-3@01:55",
+    "url": "",
+    "head": "",
+    "message": "",
+    "auto": true,
+    "reactions": 3,
+    "comments": 0,
+    "shares": 0
+   }
+  ],
+  "channels": [
+   {
+    "key": "valley101",
+    "name": "硅谷101",
+    "url": "https://www.youtube.com/channel/x",
+    "videos": [
+     {
+      "id": "q1nro25M6wI",
+      "title": "卖芯片、开放模型、再战Office：亚马逊云科技的AI新生意｜探展re:Invent 2026",
+      "published": "2026-12-19T02:00:00Z",
+      "state": "scheduled",
+      "slot": "D1",
+      "why": null,
+      "tries": 0
+     },
+     {
+      "id": "a2",
+      "title": "Shorts 範例 #shorts",
+      "published": "2026-12-18T02:00:00Z",
+      "state": "short",
+      "slot": null,
+      "why": null,
+      "tries": 0
+     },
+     {
+      "id": "a3",
+      "title": "更早的影片",
+      "published": "2026-12-14T02:00:00Z",
+      "state": "before",
+      "slot": null,
+      "why": null,
+      "tries": 0
+     }
+    ]
+   },
+   {
+    "key": "yingjie",
+    "name": "滢洁投資圈",
+    "url": "https://www.youtube.com/channel/y",
+    "videos": [
+     {
+      "id": "GmpebdsP0iI",
+      "title": "从Agent到物理世界：AI的下一步",
+      "published": "2026-12-17T02:00:00Z",
+      "state": "retry",
+      "slot": null,
+      "why": null,
+      "tries": 1
+     }
+    ]
+   }
+  ],
+  "runs": [
+   {
+    "at": "TODAY@10:23",
+    "status": "completed",
+    "conclusion": "success",
+    "event": "schedule",
+    "url": "https://github.com/"
+   },
+   {
+    "at": "TODAY@07:23",
+    "status": "completed",
+    "conclusion": "success",
+    "event": "workflow_dispatch",
+    "url": "https://github.com/"
+   }
+  ]
  }
 }

@@ -1,5 +1,13 @@
 {
-  "_說明": "追蹤的 YouTube 頻道：一發新片（不含 Shorts）就由 tool/watch.js 請 Gemini 看完、寫成 FB 圖文草稿，私訊到 Telegram（使用者 2026-12-20：先做硅谷101 和滢洁投資圈，這兩位最喜歡）",
+  "_說明": "早晨日報（FB 粉專）的設定與追蹤的 YouTube 頻道。tool/watch.js 照這裡跑，後台〈早晨日報 › 設定〉也讀這一份（使用者 2026-12-20：先做硅谷101 和滢洁投資圈，這兩位最喜歡）",
+  "settings": {
+    "post_hour": 7,
+    "per_day": 1,
+    "words": [350, 550],
+    "check_every_hours": 3,
+    "max_age_days": 7,
+    "min_minutes": 3
+  },
   "channels": [
     { "key": "valley101", "name": "硅谷101", "channel_id": "UCKV2yWPB3wn0RTZh3cTD8YA" },
     { "key": "yingjie", "name": "滢洁投資圈", "channel_id": "UCVdMnZbA6FtWYQAmnM48Y7Q" }

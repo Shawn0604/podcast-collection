@@ -165,11 +165,12 @@ jobs:
           TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
           CLAUDE_ASSISTANT_TOKEN: ${{ secrets.CLAUDE_ASSISTANT_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # 早晨日報（後台〈早晨日報〉）：state/morning_token.enc 解出 MORNING_PAGE_TOKEN，只用它自己的，解不開就不帶
           # 留言回覆（functions/comments/tick.js、webhook 送出回覆）：粉專權杖和發文用同一個，從 state/facebook_token.enc 解出來（THREADS_KEY），沒有才用 FB_PAGE_TOKEN
           THREADS_KEY: ${{ secrets.THREADS_KEY }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
         run: |
-          node -e 'const e=process.env,o={LINE_CHANNEL_SECRET:e.LINE_CHANNEL_SECRET,LINE_CHANNEL_ACCESS_TOKEN:e.LINE_CHANNEL_ACCESS_TOKEN,SEND_API_KEY:e.SEND_API_KEY};for(const k of ["ACCESS_TEAM","ACCESS_AUD","ADMIN_EMAILS","MAIL_DISPATCH_TOKEN","BREVO_API_KEY","TELEGRAM_BOT_TOKEN","TELEGRAM_OWNER_CHAT","CLAUDE_ASSISTANT_TOKEN","GEMINI_API_KEY"])if(e[k])o[k]=e[k];let p=null;try{p=require("./tool/facebook.js").loadPage(e)}catch(x){console.log("粉專權杖讀不到："+x.message)}if(p&&p.token){o.FB_PAGE_TOKEN=p.token;o.FB_PAGE_ID=String(p.id||"me");console.log("留言回覆：粉專權杖已帶上")}else console.log("留言回覆：沒有粉專權杖，跳過");require("fs").writeFileSync("/tmp/line-secrets.json",JSON.stringify(o))'
+          node -e 'const e=process.env,o={LINE_CHANNEL_SECRET:e.LINE_CHANNEL_SECRET,LINE_CHANNEL_ACCESS_TOKEN:e.LINE_CHANNEL_ACCESS_TOKEN,SEND_API_KEY:e.SEND_API_KEY};for(const k of ["ACCESS_TEAM","ACCESS_AUD","ADMIN_EMAILS","MAIL_DISPATCH_TOKEN","BREVO_API_KEY","TELEGRAM_BOT_TOKEN","TELEGRAM_OWNER_CHAT","CLAUDE_ASSISTANT_TOKEN","GEMINI_API_KEY"])if(e[k])o[k]=e[k];let p=null;try{p=require("./tool/facebook.js").loadPage(e)}catch(x){console.log("粉專權杖讀不到："+x.message)}if(p&&p.token){o.FB_PAGE_TOKEN=p.token;o.FB_PAGE_ID=String(p.id||"me");console.log("留言回覆：粉專權杖已帶上")}else console.log("留言回覆：沒有粉專權杖，跳過");let m=null;try{const f=require("./tool/facebook.js");m=f.loadStored(e,f.MORNING_STORE)}catch(x){}if(m&&m.token){o.MORNING_PAGE_TOKEN=m.token;o.MORNING_PAGE_ID=String(m.id);console.log("早晨日報：粉專權杖已帶上")}else console.log("早晨日報：沒有粉專權杖，後台只顯示頻道");require("fs").writeFileSync("/tmp/line-secrets.json",JSON.stringify(o))'
           npx -y wrangler@3 pages secret bulk /tmp/line-secrets.json --project-name=fiveminute
           rm -f /tmp/line-secrets.json
       - name: Deploy to Cloudflare Pages

@@ -9,10 +9,12 @@
 // Pages secrets（.github/workflows/site.yml 從 GitHub secrets 寫入）：
 //   SEND_API_KEY、LINE_CHANNEL_ACCESS_TOKEN、ACCESS_TEAM（xxx.cloudflareaccess.com）、ACCESS_AUD、ADMIN_EMAILS（逗號分隔，可不設）
 //   BREVO_API_KEY（可不設）：讀者詳細資料的「每天收到的內容」顯示信有沒有送達（Brevo 的寄送紀錄；只看送達與退信，不看開信）
+//   MORNING_PAGE_TOKEN、MORNING_PAGE_ID（早晨日報粉專的權杖，site.yml 從 state/morning_token.enc 解出來；〈早晨日報〉各頁用）
 //   MAIL_DISPATCH_TOKEN（GitHub fine-grained 權杖，只對這個 repo 有 Actions: Read and write；後台的「寄測試信」「補寄」按鈕用。沒設就不能按）
 // Apps Script、GitHub 的讀取放在 lib/admin_data.mjs，和值班助理（functions/health/tick.js）共用
 import { app, gh, mailRuns, jobRuns, overviewData } from '../../../lib/admin_data.mjs';
 import { quotaLive } from '../../../lib/quota_live.mjs';
+import { morningData } from '../../../lib/morning_data.mjs';
 const DEFAULT_ADMINS = 'shawn901011@gmail.com';
 
 const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
@@ -234,6 +236,7 @@ export async function onRequest({ request, env, params }) {
     if (path === 'runs') return json(await mailRuns(env));
     if (path === 'jobs') return json(await jobRuns(env));
     if (path === 'quota') return json(await quotaLive(env));  // 〈設定 › 額度〉即時用量（2026-12-19）：只有數字，沒有讀者資料
+    if (path === 'morning') return json(await morningData(env));  // 〈早晨日報〉粉專（2026-12-20）：粉專數字、排程、貼文、追蹤頻道；沒有讀者資料
     if (path === 'health') return json(await app(env, { api: 'healthState' }));  // 值班助理的記憶（〈助理〉分頁）；沒有讀者資料
     return json({ ok: false, msg: 'not found' }, 404);
   }
