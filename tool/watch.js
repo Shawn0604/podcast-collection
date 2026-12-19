@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 追蹤頻道的新片整理（使用者 2026-12-20：硅谷101、滢洁投資圈一發片就整理成 FB 貼文）
 // 流程：data/watch/channels.json 的頻道 → YouTube RSS 找新片（跳過 Shorts、太短的）→ Gemini 直接看影片（每 20 分鐘一段做筆記）
-//   → 用筆記寫一篇繁中 FB 圖文草稿 → 存 notes/watch/日期-影片ID.md → 私訊到 Telegram（TELEGRAM_OWNER_CHAT）給使用者看
+//   → 用筆記寫一篇有故事性的繁中貼文＋畫一張「一張圖看懂」邏輯圖（tool/watch_map.js） → 存 notes/watch/日期-影片ID.md → 私訊到 Telegram（TELEGRAM_OWNER_CHAT）給使用者看
 //   → 排程到「早晨日報」粉專下一個空的早上 07:00（台北，FB 自己的排程發文）。記錄在 state/watch.json（seen：處理過的影片；tries：失敗次數）。
 // 發文時間、字數這些設定在 data/watch/channels.json 的 settings（後台〈早晨日報 › 設定〉讀同一份）
 // 用法：
@@ -93,37 +93,46 @@ const NOTE_PROMPT = (v, from, to) => `這是 YouTube 頻道「${v.channel}」的
 - 只整理影片裡講到的內容，不要加入你自己的評論或影片沒說的資訊
 - 這一段如果沒有實質內容（片頭、廣告、片尾），就寫「無實質內容」`;
 
-// 「早晨日報」粉專的寫法（使用者 2026-12-20）：純文字、像一般財經新聞粉專，和「早上五分鐘」的白話口吻要有區隔
-const POST_PROMPT = (v, notes) => `你是台灣財經媒體的科技線記者，替 Facebook 粉專「早晨日報」寫純文字新聞貼文
-寫法要和一般台灣財經新聞粉專一樣：客觀、第三人稱、像新聞稿，不是個人心得
-下面是 YouTube 頻道「${v.channel}」的影片〈${v.title}〉的完整筆記，請改寫成一則新聞
+// 「早晨日報」粉專的寫法：純文字、和「早上五分鐘」的白話口吻要有區隔
+// 使用者 2026-12-20：列點版「還不錯，但缺少故事性」→ 改寫成故事：要有溫度，同時邏輯要嚴密
+const POST_PROMPT = (v, notes) => `你是台灣財經媒體的資深科技記者，替 Facebook 粉專「早晨日報」寫一篇純文字的財經故事
+讀者是早上滑手機的上班族：要讓他願意一路讀完，讀完能清楚講出「發生了什麼、為什麼、接下來會怎樣」
+下面是 YouTube 頻道「${v.channel}」的影片〈${v.title}〉的完整筆記，請把它寫成一個故事，不是條列摘要
+
+怎麼寫成故事：
+A. 動筆前先在心裡想好（不要輸出）：整支影片其實在回答哪一個問題？答案要經過哪 3–4 步推論才走得到？每一步各用哪個證據？全文只追這一條線，和主線無關的內容大膽捨棄，不要什麼都放
+B. 開頭從一個具體的畫面、人物或反差數字切入（例：一個 Agent 有 80% 的時間在等人類按確認），讓人想知道「為什麼會這樣」，不要用「近年來」「隨著科技發展」這種空泛開場
+C. 中段一步一步推：一段只講一件事，每一段的第一句都要接住上一段留下的疑問，讀者不需要猜段落之間的關係；轉折詞要用對：「原因在於」後面必須是上一段那個現象的原因，「也就是說」後面必須是同一件事換句話說，「但」後面必須真的相反，用不對就不要用
+D. 每個論點都要有證據：具體數字、公司、研究、受訪者的經驗；講者的推測要寫成推測（「他認為」「預估」），不能寫成事實
+E. 溫度來自具體和人：用一個生活化的比喻解釋最難懂的概念（全文最多 2 個比喻），寫出受訪者的親身例子；不要煽情、不要誇飾、不要說教
+F. 結尾回到開頭的那個畫面或問題，收在「接下來值得看什麼」：一兩句清楚的判斷，讓人有餘韻，不要喊口號、不要建議讀者買賣任何股票
+G. 寫完自己檢查一遍：把每段第一句連起來讀，應該就是一條說得通的因果鏈；有跳步就補一句，有和主線不相干的段落就刪掉
+
 規則：
 1. 繁體中文、台灣用語（晶片不是芯片、影片不是視頻、軟體不是軟件、網路不是網絡、品質不是質量）；人名用台灣常見譯名（馬斯克、黃仁勳）
-2. 全文不要出現「。」：句尾直接結束
+2. 全文不要出現「。」：句子中間用「，」，段落最後一句直接結束
 3. 數字一律用阿拉伯數字（2026 年、493 家、30%～40%、6 倍），不要寫成國字
 4. 人名、機構名只在筆記清楚寫出時才用，不確定就寫「受訪者」「節目」
-5. 版面固定如下（Facebook 不能調字體大小和粗體，所以靠符號、留白讓版面清楚好看），每個區塊之間空一行：
+5. 版面（Facebook 不能調字體大小和粗體，所以靠段落和留白讓版面好讀），每個區塊之間空一行：
 
-【（標題寫在括號裡）】20–28 字，點出最有新聞性的一個事實，有數字更好，不要問句、不要驚嘆號、不要聳動用語
+【（標題寫在括號裡）】18–28 字，像故事的標題：用一句直述句點出一個反差，同時說清楚主題（例：AI 跑得飛快 企業卻卡在等人按確認），不要用「為什麼」「如何」「怎麼」這種問句、不要驚嘆號、不要聳動用語
 
-一句導言，40 字以內，交代誰、說了什麼
+開場段：2–3 句、80 字以內，具體畫面或反差數字
 
-◆ 小標一（10 字以內）
-・一個重點，一行講一件事，15–30 字
-・……（每個小標下 2–3 點）
+◆ 第一個小標（10 字以內，讀起來像故事的下一章，例：卡住的不是 AI，是人）
+1–2 段，每段 2–4 句
 
-◆ 小標二
-・……
+◆ 第二個小標
+……
 
-◆ 小標三
-・……
+◆ 第三個小標
+……
 
-◆ 市場觀察
-・2–3 點，用「業界」「市場」的新聞口吻寫對台灣產業或市場的影響，有判斷但不誇張，不要建議讀者買賣任何股票
+結尾段：1–2 句，不加小標
 
-6. 小標 3–4 個（不含市場觀察），每點保留具體數字、公司、人名；每點是完整的一句，不要把一句拆成兩點
-7. 全文 ${SET.words[0]}–${SET.words[1]} 字；第三人稱新聞口吻，不要用「我」「我們」「你」；不要用 emoji、hashtag；除了 ◆ 和 ・ 不要用別的符號當列點
-8. 不要逐字翻譯或大段照抄講者原話，用自己的話重新寫；只用筆記裡有的事實，筆記沒寫的數字不要自己補
+6. 小標 3–4 個；每段最多 4 句、80 字以內（手機上一段不超過 5 行）；不要用 ・ 或任何列點
+7. 全文 ${SET.words[0]}–${SET.words[1]} 字；用第三人稱敘事，不要用「我」「你」，「我們」全文最多 1 次；不要用 emoji、hashtag，不要用「竟然」「驚人」「震撼」這類誇張字眼
+8. 不要逐字翻譯或大段照抄講者原話，用自己的話重新寫；只用筆記裡有的事實，筆記沒寫的數字、公司、對台灣的影響都不要自己補
 9. 不要寫資料來源（程式會自己加）
 只輸出貼文本身
 
@@ -161,24 +170,62 @@ async function summarize(v) {
 const shortTitle = t => /[\u4e00-\u9fff]/.test(t) ? t.replace(/\s*[A-Za-z][^\u4e00-\u9fff]*$/, m => (m.match(/ /g) || []).length >= 3 ? '' : m).trim() || t : t;  // 至少 3 個空格才算整段英文（re:Invent 2026 這種保留）
 
 // 發出前的最後一道：大陸用語換台灣用語、拿掉模型照抄的版面說明字、標題不要驚嘆號
-const TW = [['智能', '智慧'], ['網絡', '網路'], ['視頻', '影片'], ['芯片', '晶片'], ['質量', '品質'], ['軟件', '軟體'], ['硬件', '硬體'], ['信息', '資訊'], ['數據中心', '資料中心'], ['算法', '演算法'], ['用戶', '使用者'], ['默認', '預設'], ['優化', '最佳化']];
+const TW = [['智能', '智慧'], ['網絡', '網路'], ['視頻', '影片'], ['芯片', '晶片'], ['質量', '品質'], ['軟件', '軟體'], ['硬件', '硬體'], ['信息', '資訊'], ['數據中心', '資料中心'], ['算法', '演算法'], ['用戶', '使用者'], ['在于', '在於'], ['由于', '由於'], ['對于', '對於'], ['關于', '關於'], ['至于', '至於'], ['屬于', '屬於'], ['等于', '等於'], ['位于', '位於'], ['默認', '預設'], ['優化', '最佳化']];
 function polish(t) {
   for (const [a, b] of TW) t = t.replace(new RegExp('(?<!' + b[0] + ')' + a, 'g'), b);  // 已經是台灣用語的不再換（演算法不會變成演演算法）
   t = t.replace(/【\s*(?:標題|（標題寫在括號裡）)\s*】\s*/g, '【').replace(/^【([^】\n]*)$/m, '【$1】');
   t = t.replace(/^【[^】\n]*】/m, h => h.replace(/[！!]/g, ' ').replace(/\s+】/, '】'));
   return t.replace(/\n{3,}/g, '\n\n');
 }
+// 故事版：每段之間空一行（模型常只換行不空行，手機上整區黏成一塊）；◆ 小標緊貼它的第一段
+const spaceParas = t => t.split('\n').map(l => l.trim()).filter(Boolean).map((l, i, a) => l + (i === a.length - 1 ? '' : /^◆/.test(l) ? '\n' : '\n\n')).join('');
+
+// 故事版的版面檢查（模型常忘記小標、把段落寫太長、標題寫成問句）：不合格就把問題列給它重寫一次
+function storyIssues(t) {
+  const out = [], paras = t.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+  const heads = paras.filter(p => /^◆/.test(p)).length;
+  if (heads < 3 || heads > 4) out.push('小標要 3–4 個（現在 ' + heads + ' 個），每個小標單獨一行、以 ◆ 開頭');
+  const long = paras.filter(p => !/^[◆【]/.test(p) && p.replace(/\s/g, '').length > 90).length;
+  if (long) out.push('有 ' + long + ' 段超過 80 字，請拆成兩段或刪掉次要內容');
+  if (/^・/m.test(t)) out.push('不要用 ・ 列點，寫成段落');
+  if (/^【[^】\n]*(為什麼|如何|怎麼|？|\?)[^】\n]*】/m.test(t)) out.push('標題不要用問句，改成直述句');
+  return out;
+}
 
 async function write(v, notes, len, tokens, url) {
-  const post = await gemini([{ text: POST_PROMPT(v, notes.join('\n\n')) }]);
-  const body = polish(noPeriod.text(post.text.replace(/^```\w*\n?|```$/g, '').trim()));
+  const prompt = POST_PROMPT(v, notes.join('\n\n'));
+  let post = await gemini([{ text: prompt }]);
+  const issues = storyIssues(post.text);
+  if (issues.length) {
+    console.log('版面不合格，重寫一次：' + issues.join('；'));
+    const again = await gemini([{ text: prompt + '\n\n你上一次寫的草稿如下，內容方向可以保留，但有這些問題要改：\n- ' + issues.join('\n- ') + '\n\n上一次的草稿：\n' + post.text }]).catch(() => null);
+    if (again && storyIssues(again.text).length < issues.length) post = { ...again, tokens: post.tokens + again.tokens };
+  }
+  const body = spaceParas(polish(noPeriod.text(post.text.replace(/^```\w*\n?|```$/g, '').trim())));
   const source = '資料來源：' + v.channel + '〈' + shortTitle(v.title) + '〉\n' + url;
-  return { text: body + '\n\n' + source, minutes: Math.round(len / 60), tokens: tokens + post.tokens, model: post.model };
+  const image = await drawMap(v, notes);
+  return { text: body + '\n\n' + source, image, minutes: Math.round(len / 60), tokens: tokens + post.tokens + (image ? image.tokens : 0), model: post.model };
+}
+
+// 「一張圖看懂」邏輯圖（使用者 2026-12-20：改成圖文貼文）：再叫一次 Gemini 抽因果鏈 → 畫成 1080×1350 PNG
+// 畫不出來（額度、格式、沒有瀏覽器）就回 null，貼文照樣發純文字（使用者：貼文不擋）
+async function drawMap(v, notes) {
+  try {
+    const map = require('./watch_map');
+    const r = await gemini([{ text: map.MAP_PROMPT(v, notes.join('\n\n')) }], { json: true });
+    const m = map.parse(r.text);
+    const dir = DRY ? require('os').tmpdir() : OUT;
+    fs.mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, taipei(v.published || Date.now()) + '-' + v.id + '.png');
+    await map.render(m, v.channel + '〈' + shortTitle(v.title) + '〉', file);
+    console.log('邏輯圖：' + file + '（' + r.model + '）\n' + m.steps.map((s, i) => (i ? '  ↓ ' + ((m.link || [])[i - 1] || '') + '\n' : '') + (i + 1) + ' ' + s.head + '｜' + s.fact).join('\n'));
+    return { file, tokens: r.tokens };
+  } catch (e) { console.log('邏輯圖沒畫成，改發純文字：' + e.message); return null; }
 }
 
 // ===== 排程發到「早晨日報」=====
 // 每天早上 07:00（台北）最多一篇：找下一個還沒排的早上（至少 20 分鐘後），用 FB 的排程發文（published=false + scheduled_publish_time），
-// 時間由 FB 控制，不靠 GitHub 排程。純文字（使用者 2026-12-20：只打文字）；內文最後的影片連結 FB 會自己做成預覽
+// 時間由 FB 控制，不靠 GitHub 排程。使用者 2026-12-20 晚：改成圖文貼文（一張圖看懂＋故事文字），圖沒畫成就發純文字
 const SLOT_HOUR = SET.post_hour;
 function nextSlot(st, now = Date.now()) {
   const taken = new Set(Object.values(st.seen).map(x => x.slot).filter(Boolean));
@@ -191,13 +238,30 @@ function nextSlot(st, now = Date.now()) {
   }
   return null;
 }
-async function schedule(text, st) {
+// 有邏輯圖：/photos 圖文貼文（圖直接上傳，不用公開網址）；圖上傳失敗就退回 /feed 純文字
+async function schedule(text, st, image) {
   const page = fb.loadStored(process.env, fb.MORNING_STORE);  // 只用早晨日報自己的權杖：解不開就不排程，絕不退回早上五分鐘的 FB_PAGE_TOKEN
   if (!page) return null;  // 還沒設定早晨日報的權杖：只私訊草稿
   const slot = nextSlot(st);
   if (!slot) throw new Error('30 天內的早上都排滿了');
-  const r = await fb.call('POST', fb.GRAPH + '/' + page.id + '/feed', { message: text, published: 'false', scheduled_publish_time: String(Math.floor(slot.t / 1000)), access_token: page.token });
+  const when = { published: 'false', scheduled_publish_time: String(Math.floor(slot.t / 1000)), access_token: page.token };
+  if (image) {
+    try {
+      const r = await upload(fb.GRAPH + '/' + page.id + '/photos', Object.assign({ caption: text }, when), image.file);
+      return { slot: slot.iso, post: r.post_id || r.id, image: true };
+    } catch (e) { console.log('圖文排程失敗，改排純文字：' + e.message); }
+  }
+  const r = await fb.call('POST', fb.GRAPH + '/' + page.id + '/feed', Object.assign({ message: text }, when));
   return { slot: slot.iso, post: r.id };
+}
+async function upload(url, params, file) {
+  const form = new FormData();
+  for (const [k, v] of Object.entries(params)) form.append(k, v);
+  form.append('source', new Blob([fs.readFileSync(file)], { type: 'image/png' }), path.basename(file));
+  const res = await fetch(url, { method: 'POST', body: form });
+  const j = await res.json().catch(() => null);
+  if (!res.ok || !j || j.error) throw new Error('Facebook ' + new URL(url).pathname + ' ' + res.status + ' ' + ((j && j.error && j.error.message) || ''));
+  return j;
 }
 
 // ===== 私訊 =====
@@ -209,6 +273,16 @@ async function dm(text) {
       body: JSON.stringify({ chat_id: chat, text: text.slice(i, i + 4000), disable_web_page_preview: true }) }).then(r => r.json());
     if (!r.ok) throw new Error('Telegram：' + r.description);
   }
+}
+
+async function dmPhoto(file, caption) {
+  const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_OWNER_CHAT;
+  if (!token || !chat) return;
+  const form = new FormData();
+  form.append('chat_id', chat); form.append('caption', caption);
+  form.append('photo', new Blob([fs.readFileSync(file)], { type: 'image/png' }), path.basename(file));
+  const r = await fetch('https://api.telegram.org/bot' + token + '/sendPhoto', { method: 'POST', body: form }).then(r => r.json());
+  if (!r.ok) throw new Error('Telegram：' + r.description);
 }
 
 async function handle(v, st) {
@@ -225,10 +299,12 @@ async function handle(v, st) {
     st.seen[v.id] = { at: new Date().toISOString(), file: path.relative(ROOT, file).replace(/\\/g, '/'), channel: v.channel, title: v.title, head: (r.text.split('\n').find(l => l.trim()) || '').slice(0, 60) };  // 標題給後台看
     delete st.tries[v.id];
     let sch = null, err = '';
-    try { sch = await schedule(r.text, st); } catch (e) { err = e.message; }  // 排程失敗也照樣私訊草稿（使用者：貼文不擋）
+    try { sch = await schedule(r.text, st, r.image); } catch (e) { err = e.message; }  // 排程失敗也照樣私訊草稿（使用者：貼文不擋）
     if (sch) Object.assign(st.seen[v.id], sch);
+    if (r.image) st.seen[v.id].map = path.relative(ROOT, r.image.file).replace(/\\/g, '/');
     const head = sch ? '🗞 早晨日報已排程：' + sch.slot.slice(5).replace('-', '/') + ' 早上 07:00（台北）發出\n不滿意可以到粉專的「規劃工具」改或刪'
       : err ? '⚠️ 早晨日報排程失敗（' + err.slice(0, 200) + '），草稿在下面，可以自己貼' : '📝 早晨日報草稿（還沒設定粉專權杖，不會自動發）';
+    if (r.image) await dmPhoto(r.image.file, '一張圖看懂（' + (sch && sch.image ? '和下面的文字一起排程' : '這次沒排上圖，只排了文字') + '）').catch(e => console.log('邏輯圖私訊失敗：' + e.message));
     await dm(head + '\n' + v.channel + '，影片約 ' + r.minutes + ' 分鐘\n\n' + r.text);
   } catch (e) {
     console.log('失敗：' + e.message);
@@ -292,4 +368,4 @@ async function backlog(channels, st, now = Date.now()) {
 }
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
-module.exports = { SET, nextSlot };
+module.exports = { SET, nextSlot, gemini, polish, shortTitle };

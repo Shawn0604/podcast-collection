@@ -1,6 +1,6 @@
 # 追蹤頻道的新片整理（使用者 2026-12-20）：硅谷101、滢洁投資圈發新片 → Gemini 看完 → FB 圖文草稿私訊到 Telegram
 # 頻道清單在 data/watch/channels.json；程式 tool/watch.js；記錄 state/watch.json、草稿 notes/watch/
-# 目前只私訊草稿，不發 FB（新粉專還沒建）
+# 排程到「早晨日報」粉專早上 07:00；2026-12-20 起是圖文貼文：一張圖看懂（tool/watch_map.js，Chrome 截圖）＋故事文字
 name: watch
 
 on:
@@ -33,6 +33,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: 畫圖要的字型和套件
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk >/dev/null || true
+          (cd tool/explainer && npm install --no-audit --no-fund --silent) || echo "套件沒裝成，這次只發純文字"
       - name: 整理新片
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
