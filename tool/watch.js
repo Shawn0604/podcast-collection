@@ -287,6 +287,8 @@ async function dmPhoto(file, caption) {
 
 async function handle(v, st) {
   console.log('整理：' + v.channel + '〈' + v.title + '〉' + v.id);
+  const prev = st.seen[v.id];  // 重做的這支已經排了、還沒發出 → 換掉舊的那篇
+  const old = prev && prev.post && prev.slot && Date.parse(prev.slot + 'T' + String(SLOT_HOUR).padStart(2, '0') + ':00:00+08:00') > Date.now() + 30 * 60e3 ? { post: prev.post, slot: prev.slot } : null;
   try {
     const r = await summarize(v);
     if (r.skip) { console.log('跳過：' + r.skip); st.seen[v.id] = { at: new Date().toISOString(), skip: r.skip }; return; }
@@ -299,6 +301,10 @@ async function handle(v, st) {
     st.seen[v.id] = { at: new Date().toISOString(), file: path.relative(ROOT, file).replace(/\\/g, '/'), channel: v.channel, title: v.title, head: (r.text.split('\n').find(l => l.trim()) || '').slice(0, 60) };  // 標題給後台看
     delete st.tries[v.id];
     let sch = null, err = '';
+    if (old && !DRY) {  // 重做一支還沒發出的：新稿寫好了才刪舊排程，排回原本那天（新稿失敗就保留舊的）
+      try { const page = fb.loadStored(process.env, fb.MORNING_STORE); if (page) { await fb.call('POST', fb.GRAPH + '/' + old.post, { method: 'delete', access_token: page.token }); console.log('刪掉舊排程 ' + old.slot); } }
+      catch (e) { console.log('舊排程刪不掉（' + e.message + '），新稿排到下一個空的早上'); st.seen['_old_' + v.id] = { slot: old.slot, post: old.post }; }
+    }
     try { sch = await schedule(r.text, st, r.image); } catch (e) { err = e.message; }  // 排程失敗也照樣私訊草稿（使用者：貼文不擋）
     if (sch) Object.assign(st.seen[v.id], sch);
     if (r.image) st.seen[v.id].map = path.relative(ROOT, r.image.file).replace(/\\/g, '/');

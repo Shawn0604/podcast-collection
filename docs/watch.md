@@ -27,7 +27,7 @@
 
 ## 手動
 
-- GitHub → Actions → **watch** → Run workflow：`video` 填影片 ID 重做那一支；`dry`＝yes 只印草稿
+- GitHub → Actions → **watch** → Run workflow：`video` 填影片 ID 重做那一支（那支已排程、還沒發出的話，新稿寫好後刪掉舊排程、排回原本那天；新稿失敗就保留舊的）；`dry`＝yes 只印草稿
 - 本機：`DRY=1 node tool/watch.js video 影片ID`
 
 ## 設定與後台（2026-12-20）
