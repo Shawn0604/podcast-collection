@@ -11,12 +11,13 @@
 3. 一次只整理 1 支（省 Gemini 額度），其他等下次
 4. Gemini（`gemini-3.8-flash`，忙線依序換 `gemini-3.5-flash`、`gemini-flash-latest`、`gemini-3.5-flash-lite`，每個重試 3 次）直接看 YouTube 影片，低解析度、每 20 分鐘一段做筆記（10 分鐘約 5.5 萬 token），最多看 2 小時
 5. 用筆記寫一則「早晨日報」純文字新聞貼文（使用者 2026-12-20：粉專叫早晨日報，風格像一般財經新聞粉專、和早上五分鐘有區隔、只打文字）：【】標題、一句導言、3–4 個 ◆ 小標＋・列點（使用者同一天：盡量列點、提高美感；FB 不能調字體大小，靠符號和留白），最後「◆ 市場觀察」講對台灣產業的影響；第三人稱、阿拉伯數字、不用 emoji／hashtag，發出前把大陸用語換成台灣用語，經 `tool/no_period.js` 拿掉句號，最後加「資料來源：頻道〈標題〉＋連結」
-6. 存成 `notes/watch/日期-影片ID.md`，私訊到使用者的 Telegram；記錄在 `state/watch.json`
+6. 存成 `notes/watch/日期-影片ID.md`；有早晨日報的粉專權杖（`state/morning_token.enc`）就用 FB 的排程發文排到**下一個還沒排的早上 07:00（台北）**，一天最多一篇（`published=false`＋`scheduled_publish_time`，時間由 FB 控制，不靠 GitHub 排程）；私訊 Telegram 告訴使用者排在哪天、附全文；記錄在 `state/watch.json`（`slot`、`post`）
 7. 同一支失敗 3 次就跳過並私訊原因
 
 ## 現在的狀態
 
-- 只產生草稿、不發 FB：使用者要先建新粉專「早晨日報」（不放主粉專，主題不同會打亂主粉專的受眾），授權給現在的權杖後再接自動發文（純文字貼文）
+- 粉專「早晨日報」<https://www.facebook.com/profile.php?id=61597616767658>（2026-12-20 建立；頭像、封面、簡介同一天設定，設計在 handoff 的 `早晨日報_品牌設計_2026-12-20/定稿/`）
+- 權杖：GitHub secret `FB_USER_TOKEN` 換成授權時有勾早晨日報的短期用戶權杖 → Actions **facebook** 跑 `setup-morning` → 加密存到 `state/morning_token.enc`。沒有這個檔時只私訊草稿
 - 抖音沒有 RSS，所以追的是滢洁投資圈的 YouTube 頻道（內容和抖音相同）
 
 ## 加一個頻道

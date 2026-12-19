@@ -13,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const noPeriod = require('./no_period');
+const fb = require('./facebook');
 
 const ROOT = path.join(__dirname, '..');
 const CH_FILE = path.join(ROOT, 'data/watch/channels.json');
@@ -173,6 +174,30 @@ async function write(v, notes, len, tokens, url) {
   return { text: body + '\n\n' + source, minutes: Math.round(len / 60), tokens: tokens + post.tokens, model: post.model };
 }
 
+// ===== 排程發到「早晨日報」=====
+// 每天早上 07:00（台北）最多一篇：找下一個還沒排的早上（至少 20 分鐘後），用 FB 的排程發文（published=false + scheduled_publish_time），
+// 時間由 FB 控制，不靠 GitHub 排程。純文字（使用者 2026-12-20：只打文字）；內文最後的影片連結 FB 會自己做成預覽
+const SLOT_HOUR = 7;
+function nextSlot(st, now = Date.now()) {
+  const taken = new Set(Object.values(st.seen).map(x => x.slot).filter(Boolean));
+  const tp = new Date(now + 8 * 3600e3);  // 台北的日期
+  for (let d = 0; d < 30; d++) {
+    const day = new Date(Date.UTC(tp.getUTCFullYear(), tp.getUTCMonth(), tp.getUTCDate() + d));
+    const iso = day.toISOString().slice(0, 10);
+    const t = day.getTime() + (SLOT_HOUR - 8) * 3600e3;  // 台北 07:00 = UTC 前一天 23:00
+    if (t > now + 20 * 60e3 && !taken.has(iso)) return { iso, t };
+  }
+  return null;
+}
+async function schedule(text, st) {
+  const page = fb.loadPage(process.env, fb.MORNING_STORE);
+  if (!page) return null;  // 還沒設定早晨日報的權杖：只私訊草稿
+  const slot = nextSlot(st);
+  if (!slot) throw new Error('30 天內的早上都排滿了');
+  const r = await fb.call('POST', fb.GRAPH + '/' + page.id + '/feed', { message: text, published: 'false', scheduled_publish_time: String(Math.floor(slot.t / 1000)), access_token: page.token });
+  return { slot: slot.iso, post: r.id };
+}
+
 // ===== 私訊 =====
 async function dm(text) {
   const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_OWNER_CHAT;
@@ -197,7 +222,12 @@ async function handle(v, st) {
     fs.writeFileSync(file, '<!-- ' + JSON.stringify({ channel: v.channel, title: v.title, id: v.id, published: v.published, minutes: r.minutes, model: r.model }) + ' -->\n' + r.text + '\n');
     st.seen[v.id] = { at: new Date().toISOString(), file: path.relative(ROOT, file).replace(/\\/g, '/') };
     delete st.tries[v.id];
-    await dm('📝 早晨日報草稿（' + v.channel + '，影片約 ' + r.minutes + ' 分鐘）\n還沒發到 FB，複製下面這段就能貼\n\n' + r.text);
+    let sch = null, err = '';
+    try { sch = await schedule(r.text, st); } catch (e) { err = e.message; }  // 排程失敗也照樣私訊草稿（使用者：貼文不擋）
+    if (sch) Object.assign(st.seen[v.id], sch);
+    const head = sch ? '🗞 早晨日報已排程：' + sch.slot.slice(5).replace('-', '/') + ' 早上 07:00（台北）發出\n不滿意可以到粉專的「規劃工具」改或刪'
+      : err ? '⚠️ 早晨日報排程失敗（' + err.slice(0, 200) + '），草稿在下面，可以自己貼' : '📝 早晨日報草稿（還沒設定粉專權杖，不會自動發）';
+    await dm(head + '\n' + v.channel + '，影片約 ' + r.minutes + ' 分鐘\n\n' + r.text);
   } catch (e) {
     console.log('失敗：' + e.message);
     if (DRY) return;

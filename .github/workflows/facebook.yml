@@ -1,5 +1,6 @@
 # Facebook 粉絲專頁與 Instagram：第一次設定權杖，或手動補貼一期。Instagram 沿用粉專的權杖（docs/instagram.md）。
 # 平常不用跑：每天的 mail Action 會自動貼當天那一期。見 docs/facebook.md。
+# - action=setup-morning：同 setup，但取的是「早晨日報」粉專（61597616767658）的權杖，存到 state/morning_token.enc（tool/watch.js 用）
 # - action=setup：把 FB_USER_TOKEN（短期用戶權杖）換成不會到期的粉專權杖，加密後存到 state/facebook_token.enc 並推上 main。
 # - action=post：補貼一期（那一期貼過就跳過）。action=preview：只印出貼文內容，不發。
 # setup 需要 repo secrets：FB_APP_ID、FB_APP_SECRET、FB_USER_TOKEN、THREADS_KEY；可選 FB_PAGE_ID（帳號管理多個粉專時）。
@@ -10,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'setup＝第一次設定權杖（含 Instagram）；post＝補貼一期；preview＝只看貼文內容；check＝檢查權杖的權限（不發文）；ig-＊ 是 Instagram 的同一個動作'
+        description: 'setup＝第一次設定權杖（含 Instagram）；setup-morning＝設定早晨日報粉專的權杖；post＝補貼一期；preview＝只看貼文內容；check＝檢查權杖的權限（不發文）；ig-＊ 是 Instagram 的同一個動作'
         type: choice
-        options: [preview, post, setup, check, ig-preview, ig-post, ig-check]
+        options: [preview, post, setup, setup-morning, check, ig-preview, ig-post, ig-check]
         default: preview
       issue:
         description: '期數資料夾（例如 issues/2026-11-15），空白＝最新一期'
@@ -42,22 +43,22 @@ jobs:
         with:
           node-version: '22'
       - name: Setup token
-        if: ${{ inputs.action == 'setup' }}
+        if: ${{ inputs.action == 'setup' || inputs.action == 'setup-morning' }}
         env:
           FB_APP_ID: ${{ secrets.FB_APP_ID }}
           FB_APP_SECRET: ${{ secrets.FB_APP_SECRET }}
           FB_USER_TOKEN: ${{ secrets.FB_USER_TOKEN }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
         run: |
-          node tool/facebook.js setup
+          node tool/facebook.js "$ACTION"
           git config user.name "facebook-token[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state/facebook_token.enc
+          for f in state/facebook_token.enc state/morning_token.enc; do [ -e "$f" ] && git add "$f"; done
           git commit -m "facebook page token $(TZ=Asia/Taipei date +%F)"
           for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin HEAD:"${GITHUB_REF_NAME}" && exit 0; sleep 5; done
           exit 1
       - name: Run
-        if: ${{ inputs.action != 'setup' }}
+        if: ${{ inputs.action != 'setup' && inputs.action != 'setup-morning' }}
         env:
           FB_APP_ID: ${{ secrets.FB_APP_ID }}
           FB_APP_SECRET: ${{ secrets.FB_APP_SECRET }}

@@ -36,6 +36,7 @@ jobs:
       - name: 整理新片
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          THREADS_KEY: ${{ secrets.THREADS_KEY }}  # 解開 state/morning_token.enc（早晨日報粉專權杖）
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
           DRY: ${{ inputs.dry == 'yes' && '1' || '' }}

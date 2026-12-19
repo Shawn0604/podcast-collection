@@ -6,7 +6,7 @@
 //   讀權杖時先用這個檔案，沒有才用 secret FB_PAGE_TOKEN（想自己貼粉專權杖時用）。
 // - 應用程式要切到「上線模式」，貼文才會公開（開發模式發的貼文只有應用程式的角色用戶看得到）。
 // 沒有權杖就不發。見 docs/facebook.md。
-// 手動：node tool/facebook.js preview [issues/日期]｜post [issues/日期]｜setup
+// 手動：node tool/facebook.js preview [issues/日期]｜post [issues/日期]｜setup｜setup-morning（早晨日報粉專，存 state/morning_token.enc）
 'use strict';
 const np = require('./no_period');  // 中文句尾不放句號（使用者 2026-12-19）
 const fs = require('fs');
@@ -17,6 +17,9 @@ const GRAPH = 'https://graph.facebook.com/v27.0';
 // 追蹤句（2026-12-16 使用者「都做」，FB 追蹤成長清單）：短影音說明文字第一行、每天圖文貼文最後一行共用（tool/short_post.js FOLLOW 讀這裡）
 const FOLLOW = '按「追蹤」，每天陪你看懂一件跟錢有關的事';
 const STORE = path.join(__dirname, '..', 'state', 'facebook_token.enc');
+// 第二個粉專「早晨日報」（2026-12-20，tool/watch.js 發純文字新聞）：權杖分開存，setup-morning 設定
+const MORNING_STORE = path.join(__dirname, '..', 'state', 'morning_token.enc');
+const MORNING_PAGE_ID = '61597616767658';
 
 // 回傳 { token, id }（id 是粉專編號；只有 secret 時用 me）。沒有就回傳 null
 function loadPage(env, file) {
@@ -103,7 +106,7 @@ async function postIssue(issue, page, image) {
   return image ? 'posted-text' : 'posted';
 }
 
-module.exports = { loadPage, setup, postIssue, FOLLOW };
+module.exports = { loadPage, setup, postIssue, FOLLOW, MORNING_STORE, MORNING_PAGE_ID, call, GRAPH };
 
 if (require.main === module) {
   (async () => {
@@ -130,6 +133,7 @@ if (require.main === module) {
       }
       return;
     }
+    if (cmd === 'setup-morning') { const r = await setup(Object.assign({}, process.env, { FB_PAGE_ID: MORNING_PAGE_ID }), MORNING_STORE); console.log('早晨日報粉專權杖已存好：' + r.name + '（' + r.id + '）'); return; }
     if (cmd === 'setup') { const r = await setup(process.env); console.log('Facebook 粉專權杖已存好：' + r.name + '（' + r.id + '）' + (r.ig ? '；Instagram @' + r.ig.username + ' 也設定好了' : '')); return; }
     const all = fs.readdirSync(path.join(root, 'issues')).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(path.join(root, 'issues', d, 'sections.json'))).sort();
     const dir = dirArg || 'issues/' + all[all.length - 1];
@@ -147,6 +151,6 @@ if (require.main === module) {
       await logSocial(issue.date, 'facebook', r === 'posted-text' ? 'text' : r, '手動補貼', 'facebook');
       return;
     }
-    console.error('用法：node tool/facebook.js preview|post [issues/日期] ｜ setup'); process.exit(2);
+    console.error('用法：node tool/facebook.js preview|post [issues/日期] ｜ setup ｜ setup-morning'); process.exit(2);
   })().catch(e => { console.error(e.message); process.exit(1); });
 }
