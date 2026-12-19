@@ -7,6 +7,7 @@ const weekly = process.argv.includes('--weekly');
 if (!dir) { console.error('usage: node tool/check_digest.js issues/DATE [--weekly]'); process.exit(2); }
 
 const errors = [], warns = [];
+const LOW_SRC = /\/\/([^/]*\.)?(babypips\.com|fxstreet\.com|forexlive\.com|cmoney\.tw)\/|\/\/([^/]*\.)?pocket\.tw\/school\//i;  // 不能當來源的網站（quality.md #53）
 const err = m => errors.push(m), warn = m => warns.push(m);
 const read = f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
 
@@ -240,6 +241,8 @@ try {
         else if (/新聞|官方/.test(it.type || '') && age > max) err(`${name} 是 ${age} 天前（${it.published}）的${it.type}，太舊了：只放過去 24 小時的事，或改找這件事的新進展`);
         else if (age > 7) warn(`${name} 是 ${age} 天前發布的，確定到今天還成立嗎`);
       }
+      // 不能當來源的網站（使用者 2026-12-19：有水準的國際財經）：散戶教學站、券商投顧的教學或行銷文
+      if (LOW_SRC.test(String(it.url || ''))) err(`${name} 的來源（${String(it.url).replace(/^https?:\/\//, '').split('/')[0]}）是散戶教學或券商行銷網站，不能當來源：改找一手（官方、公司）或原始報導（路透、彭博、FT、華爾街日報、日經、中央社等）`);
       if (!['一手', '原始報導', '轉述'].includes(it.tier)) err(`${name} 在 sources.json 的 tier 要是「一手」「原始報導」或「轉述」`);
       else if (it.tier === '轉述') {
         // 轉述來源：那一則的內文要寫「據 X 報導」，而且沒有第二個來源就不能當 3 件事的來源
