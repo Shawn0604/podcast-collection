@@ -8,6 +8,7 @@
 // 單期網頁（tool/build_site.js）用同一套版面：webIssue() 回傳 <style>＋內容，樣式都限定在 .fmx 裡，不會影響網站其他地方。
 // 手機尺寸（120mm × 213mm）不變：這份 PDF 主要是用 LINE 傳給家人，在手機上打開不用放大。
 'use strict';
+const np = require('./no_period');  // 中文句尾不放句號（使用者 2026-12-19）
 
 const C = { ink: '#1F1B18', sub: '#6B625C', line: '#E6D9CE', claret: '#990F3D', salmon: '#FFF1E5', soft: '#F7F3EF' };
 const T = {
@@ -269,13 +270,13 @@ function render(j, opts) {
 }
 
 function pdfPage(j, opts) {
-  const r = render(j, opts);
+  const r = render(j, opts); r.body = np.html(r.body);
   return '<!doctype html><html lang="' + (r.lang === 'en' ? 'en' : 'zh-Hant') + '"><head><meta charset="utf-8"><title>' + r.L.name + ' ' + j.date + '</title><style>'
     + PAGE_CSS.replace('FOOT', r.L.foot(j.date)) + '\n' + BODY_CSS + '</style></head><body>' + r.body + '</body></html>';
 }
 // 單期網頁：放進網站的白色紙卡（.paper）裡
 function webIssue(j, opts) {
-  return '<style>' + toPx(BODY_CSS) + '\n.fmx h1 { font-size: 26px; }\n.fmx h1, .fmx .ti { text-wrap: balance; }\n.fmx .bar { width: 44px; }\n.fmx .cal .w { flex: 0 0 auto; max-width: 104px; }\n@media (max-width:360px) { .fmx .cal .lnk { white-space: normal; } }\n@media (max-width:520px) { .fmx .mk { font-size: 12.5px; } .fmx .mk td:nth-child(3) { display: none; } .fmx .mk td { padding-left: 4px; } }</style>' + render(j, opts).body;
+  return '<style>' + toPx(BODY_CSS) + '\n.fmx h1 { font-size: 26px; }\n.fmx h1, .fmx .ti { text-wrap: balance; }\n.fmx .bar { width: 44px; }\n.fmx .cal .w { flex: 0 0 auto; max-width: 104px; }\n@media (max-width:360px) { .fmx .cal .lnk { white-space: normal; } }\n@media (max-width:520px) { .fmx .mk { font-size: 12.5px; } .fmx .mk td:nth-child(3) { display: none; } .fmx .mk td { padding-left: 4px; } }</style>' + np.html(render(j, opts).body);
 }
 
 // 單期版面用到的 class 名稱：tool/build_site.js 用來檢查網站外框（site/index.html）有沒有同名的樣式

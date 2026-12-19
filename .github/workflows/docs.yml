@@ -82,6 +82,8 @@ jobs:
         run: node tool/test_clips.js
       - name: 信件 C 版排版測試
         run: node tool/test_email_c.js
+      - name: 中文句尾不放句號
+        run: node tool/test_no_period.js
       - name: 訂閱每一步的端點（/ev、/go/line）
         run: node tool/test_ev.mjs
       - name: LINE 每天附的短影音（tool/line_video.js）

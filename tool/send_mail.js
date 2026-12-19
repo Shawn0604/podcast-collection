@@ -25,7 +25,8 @@ const path = require('path');
 // tool/build_site.js 也會 require 這個檔來組網頁版（不寄信，所以不載入 nodemailer）
 const nodemailer = require.main === module ? require('nodemailer') : null;
 const follow = require('./follow_block');
-const layout = require('./pdf_layout');  // 解析 routine 寫的每一則（C 版重新排版用）
+const layout = require('./pdf_layout');
+const np = require('./no_period');  // 中文句尾不放句號（使用者 2026-12-19）  // 解析 routine 寫的每一則（C 版重新排版用）
 
 const REPO = 'Shawn0604/podcast-collection';
 const ADMIN = 'shawn901011@gmail.com';
@@ -256,7 +257,7 @@ function assemble(j, keys, token, opts) {
     .concat(F ? [F.text] : [])
     .concat(picked.map(s => T_.textSec(secName(s)) + (T[s.key] || '')))
     .concat(url ? ['', T_.textManage + url] : []).join('\n');
-  return { html, text, count: F ? F.count : 0 };
+  return { html: np.html(html), text: np.text(text), count: F ? F.count : 0 };
 }
 
 // ===== Apps Script 訂閱者 API =====

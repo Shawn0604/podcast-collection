@@ -548,6 +548,9 @@ async function postClip(short, n, env) {
   if (failed.length) throw new Error('短版 ' + n + ' 有 ' + failed.length + ' 個平台沒發出去：\n' + failed.join('\n'));
 }
 
+// 中文句尾不放句號（使用者 2026-12-19）：所有說明文字、留言發出去前都過 no_period
+{ const np = require('./no_period'); const w = f => (...a) => { const r = f(...a); return typeof r === 'string' ? np.text(r) : r; };
+  captionOf = w(captionOf); clipCaption = w(clipCaption); commentOf = w(commentOf); }
 module.exports = { facebookThumb, uploadThumb, facebookComment, facebookClipComment, clipCommentOf, FOLLOW, headOf, isB, sufOf, vPath, captionOf, commentOf, videoOf, clipHead, clipCaption, PLATFORMS };
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });

@@ -6,6 +6,7 @@
 // 需要 GitHub secrets：TELEGRAM_BOT_TOKEN（@BotFather 給的）、TELEGRAM_CHANNEL（例如 @fiveminute_daily）。
 // 選用：TELEGRAM_TEST_CHAT（測試模式貼到這裡，不置頂；沒設就不貼）。
 'use strict';
+const np = require('./no_period');  // 中文句尾不放句號（使用者 2026-12-19）
 const SITE = 'https://fiveminute.today';
 const WD = '日一二三四五六';
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -26,10 +27,11 @@ function telegramPost(issue) {
   const head = en
     ? MARK.en + ' | ' + WD_EN[dow] + ', ' + MON[Number(d.slice(5, 7)) - 1] + ' ' + Number(d.slice(8, 10))
     : MARK.zh + '｜' + Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)) + '（' + WD[dow] + '）';
-  const text = '<b>' + esc(head) + '</b>\n'
+  const text0 = '<b>' + esc(head) + '</b>\n'
     + (title ? esc(title) + '\n' : '')
     + '\n<b>' + (en ? '3 things to know today' : /本週精選/.test(String(issue.subject || '')) ? '本週重點' : '今日重點') + '</b>\n'
     + items.map((t, i) => (i + 1) + '. ' + esc(t)).join('\n');
+  const text = np.text(text0);
   return {
     text,
     parse_mode: 'HTML',

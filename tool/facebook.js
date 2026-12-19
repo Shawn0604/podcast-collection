@@ -8,6 +8,7 @@
 // 沒有權杖就不發。見 docs/facebook.md。
 // 手動：node tool/facebook.js preview [issues/日期]｜post [issues/日期]｜setup
 'use strict';
+const np = require('./no_period');  // 中文句尾不放句號（使用者 2026-12-19）
 const fs = require('fs');
 const path = require('path');
 const th = require('./threads');
@@ -98,7 +99,7 @@ async function postIssue(issue, page, image) {
     try { await call('POST', GRAPH + '/' + page.id + '/photos', { url: image, caption: p.text, access_token: page.token }); return 'posted'; }
     catch (e) { console.warn('Facebook 相片貼文發不出去，改發純文字：' + e.message); }
   }
-  await call('POST', base, { message: p.text, link: p.link, access_token: page.token });
+  await call('POST', base, { message: np.text(p.text), link: p.link, access_token: page.token });
   return image ? 'posted-text' : 'posted';
 }
 
