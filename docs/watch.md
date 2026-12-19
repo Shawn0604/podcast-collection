@@ -9,7 +9,7 @@
 1. [watch.yml](../.github/workflows/watch.yml) 每 3 小時跑 [tool/watch.js](../tool/watch.js)
 2. 讀 [data/watch/channels.json](../data/watch/channels.json) 每個頻道的 YouTube RSS，找 7 天內、還沒處理過的新片；Shorts 和 3 分鐘以下的跳過
 3. 一次只整理 1 支（省 Gemini 額度），其他等下次
-4. Gemini（`gemini-3.8-flash`，忙線換 `gemini-3.5-flash`）直接看 YouTube 影片，低解析度、每 20 分鐘一段做筆記（10 分鐘約 5.5 萬 token），最多看 2 小時
+4. Gemini（`gemini-3.8-flash`，忙線依序換 `gemini-3.5-flash`、`gemini-flash-latest`、`gemini-3.5-flash-lite`，每個重試 3 次）直接看 YouTube 影片，低解析度、每 20 分鐘一段做筆記（10 分鐘約 5.5 萬 token），最多看 2 小時
 5. 用筆記寫一篇 450–800 字的繁中圖文：開頭一個關鍵發現、3–5 個「▍」小標重點、最後「▍這跟我們有什麼關係」（我們自己的觀點，避免被 FB 當成搬運），經 `tool/no_period.js` 拿掉句號，最後加「整理自 頻道〈標題〉＋連結」
 6. 存成 `notes/watch/日期-影片ID.md`，私訊到使用者的 Telegram；記錄在 `state/watch.json`
 7. 同一支失敗 3 次就跳過並私訊原因

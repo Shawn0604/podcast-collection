@@ -18,7 +18,7 @@ const ROOT = path.join(__dirname, '..');
 const CH_FILE = path.join(ROOT, 'data/watch/channels.json');
 const STATE = path.join(ROOT, 'state/watch.json');
 const OUT = path.join(ROOT, 'notes/watch');
-const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash'];
+const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'];  // 免費版常 503 忙線：一個一個換
 const CHUNK = 20 * 60;          // 每段 20 分鐘（低解析度約 11 萬 token）
 const MAX_CHUNKS = 6;           // 最多看 2 小時
 const MIN_LEN = 180;            // 3 分鐘以下當作短片，不整理
@@ -59,7 +59,7 @@ async function gemini(parts, opts = {}) {
   if (!key) throw new Error('沒有 GEMINI_API_KEY');
   const errs = [];
   for (const model of MODELS) {
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < 3; attempt++) {
       const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
         method: 'POST', headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ role: 'user', parts }],
@@ -75,7 +75,7 @@ async function gemini(parts, opts = {}) {
       errs.push(msg);
       if (r.status === 400 && opts.video) { const e = new Error(msg); e.badRange = true; throw e; }  // 超過影片長度
       if (r.status === 429) { await sleep(65e3); continue; }      // 太頻繁：等一分鐘再試一次
-      if (r.status === 503) { await sleep(5e3); continue; }
+      if (r.status === 503 || r.status === 500) { await sleep(15e3 * (attempt + 1)); continue; }
       break;
     }
   }
