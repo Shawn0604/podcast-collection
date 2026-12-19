@@ -1,0 +1,417 @@
+{
+  "date": "2026-12-19",
+  "lang": "zh",
+  "style": "v6",
+  "slot": "b",
+  "solo": true,
+  "title": "諾和諾德減重新藥每月 299 美元，比禮來便宜 150 美元",
+  "series": "新聞解說｜今日數字",
+  "head": "諾和諾德新減重針",
+  "head_hl": "比禮來便宜？",
+  "cover": [
+    "減重針價格戰",
+    "每月 299 美元"
+  ],
+  "cover_num": "US$299",
+  "scenes": [
+    {
+      "type": "beat",
+      "head": "諾和諾德新減重針",
+      "head_hl": "比禮來便宜 150 美元",
+      "lines": [
+        "美國 12 月 17 日",
+        "首次核准這種藥",
+        "諾和諾德 68 週瘦 2 成",
+        "每月 299 美元",
+        "比禮來少 150 美元"
+      ],
+      "source": "資料｜路透（Euronext 2026.12.18）",
+      "els": [
+        {
+          "type": "counter",
+          "at": 0,
+          "count_at": 2,
+          "label": "68 週試驗平均減重",
+          "value": 20,
+          "decimals": 0,
+          "suffix": "%"
+        },
+        {
+          "type": "split",
+          "at": 3,
+          "cols": [
+            [
+              "諾和諾德 Glemway",
+              "299 美元",
+              "",
+              3
+            ],
+            [
+              "禮來 Zepbound",
+              "449 美元",
+              "warn",
+              4
+            ]
+          ]
+        }
+      ],
+      "caption": "美國食品藥物管理局 12/17 核准諾和諾德新一代減重針 Glemway，是第一個獲准的胰淀素類減重藥，68 週試驗平均減重約 2 成，1 月上市\n\n自費每月 299 美元，比禮來的 Zepbound 449 美元少 150 美元，兩家的減重藥價格戰開打（路透）",
+      "tags": [
+        "諾和諾德",
+        "減重藥",
+        "禮來"
+      ]
+    },
+    {
+      "type": "beat",
+      "head": "台股盤中漲千點",
+      "head_hl": "收盤只剩 170 點",
+      "lines": [
+        "台股 12 月 18 日",
+        "盤中大漲 1,141 點",
+        "收盤只漲 170 點",
+        "漲幅吐回 8 成 5",
+        "記憶體股跌最兇"
+      ],
+      "source": "資料｜口袋證券 2026.12.18",
+      "els": [
+        {
+          "type": "bars",
+          "at": 0,
+          "label": "台股 12 月 18 日漲幅（點）",
+          "items": [
+            [
+              "盤中最多",
+              1141,
+              "1,141 點",
+              1,
+              "dim"
+            ],
+            [
+              "收盤",
+              170,
+              "170 點",
+              2,
+              "hl"
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "at": 3,
+          "label": "本節目換算",
+          "expr": "(1,141 − 170) ÷ 1,141",
+          "result": "約 85%，吐回 8 成 5"
+        }
+      ],
+      "caption": "台股 12/18 盤中一度大漲 1,141 點，收盤只漲 170 點，漲幅吐回 8 成 5，華邦電跌停（口袋證券）\n\n美光財報創新高，但下一季成長比這一季慢，記憶體股跟著轉弱",
+      "tags": [
+        "台股",
+        "記憶體",
+        "美光"
+      ]
+    },
+    {
+      "type": "beat",
+      "head": "德國明年通膨 3.2%",
+      "head_hl": "成長預測也翻倍",
+      "lines": [
+        "德國央行 12 月 18 日預測",
+        "明年通膨 3.2%",
+        "半年前只估 2.7%",
+        "今年成長預測翻倍",
+        "到 1.0%"
+      ],
+      "source": "資料｜德國央行（路透、德新社 2026.12.18）",
+      "els": [
+        {
+          "type": "bars",
+          "at": 0,
+          "label": "德國 2027 年通膨預測",
+          "items": [
+            [
+              "6 月預測",
+              2.7,
+              "2.7%",
+              2,
+              "dim"
+            ],
+            [
+              "12 月預測",
+              3.2,
+              "3.2%",
+              1,
+              "hl"
+            ]
+          ]
+        },
+        {
+          "type": "chips",
+          "at": 3,
+          "items": [
+            "2026 成長 1.0%",
+            "預測翻倍"
+          ],
+          "tone": "warn"
+        }
+      ],
+      "caption": "德國央行 12/18 把明年通膨預測調高到 3.2%，半年前只估 2.7%，能源變貴、薪水漲得快是主因（路透）\n\n今年成長預測同時翻倍到 1.0%，政府支出和出口回溫撐住經濟（德新社）",
+      "tags": [
+        "德國",
+        "通膨",
+        "歐洲經濟"
+      ]
+    },
+    {
+      "type": "beat",
+      "head": "輝達一天漲 11.8%",
+      "head_hl": "美股跟著大漲",
+      "lines": [
+        "輝達 12 月 17 日",
+        "一天大漲 11.8%",
+        "那斯達克漲 4.1%",
+        "標普 500 漲 3.2%"
+      ],
+      "source": "資料｜The Motley Fool 2026.12.17",
+      "els": [
+        {
+          "type": "counter",
+          "at": 0,
+          "count_at": 1,
+          "label": "輝達單日漲幅",
+          "value": 11.8,
+          "decimals": 1,
+          "suffix": "%"
+        },
+        {
+          "type": "bars",
+          "at": 2,
+          "label": "美股 12 月 17 日",
+          "items": [
+            [
+              "那斯達克",
+              4.1,
+              "4.1%",
+              2,
+              "hl"
+            ],
+            [
+              "標普 500",
+              3.2,
+              "3.2%",
+              3,
+              "dim"
+            ]
+          ]
+        }
+      ],
+      "caption": "輝達 12/17 一天大漲 11.8%，帶著美股晶片股反彈，那斯達克漲 4.1%、標普 500 漲 3.2%（The Motley Fool）\n\n市場對 AI 晶片需求的疑慮暫時降溫",
+      "tags": [
+        "輝達",
+        "美股",
+        "AI"
+      ]
+    },
+    {
+      "type": "beat",
+      "head": "美國 11 月零售持平",
+      "head_hl": "扣掉車和油多 0.7%",
+      "lines": [
+        "美國 11 月零售銷售",
+        "7,487 億美元",
+        "和上月持平",
+        "比去年多 6.2%",
+        "扣掉車和油多 0.7%"
+      ],
+      "source": "資料｜美國商務部（FXStreet 2026.12.16）",
+      "els": [
+        {
+          "type": "counter",
+          "at": 0,
+          "count_at": 1,
+          "label": "美國 11 月零售銷售（美元）",
+          "value": 7487,
+          "decimals": 0,
+          "suffix": " 億"
+        },
+        {
+          "type": "split",
+          "at": 2,
+          "cols": [
+            [
+              "和上月比",
+              "持平",
+              "",
+              2
+            ],
+            [
+              "扣掉車和油",
+              "+0.7%",
+              "warn",
+              4
+            ]
+          ]
+        }
+      ],
+      "caption": "美國 11 月零售銷售 7,487 億美元，和 10 月持平，比去年多 6.2%（美國商務部）\n\n持平主要是油價跌，扣掉汽車和加油站其實多 0.7%，美國人花錢還是很兇",
+      "tags": [
+        "美國經濟",
+        "零售",
+        "消費"
+      ]
+    },
+    {
+      "type": "beat",
+      "head": "英國黑五買氣強",
+      "head_hl": "零售優於預期",
+      "lines": [
+        "英國 11 月零售量",
+        "比上月成長 0.3%",
+        "市場原本猜減少 0.3%",
+        "網購比去年多 11.6%"
+      ],
+      "source": "資料｜英國國家統計局（FashionNetwork、Newsquawk 2026.12.18）",
+      "els": [
+        {
+          "type": "split",
+          "at": 1,
+          "cols": [
+            [
+              "市場預估",
+              "−0.3%",
+              "warn",
+              2
+            ],
+            [
+              "實際",
+              "+0.3%",
+              "",
+              1
+            ]
+          ]
+        },
+        {
+          "type": "counter",
+          "at": 3,
+          "count_at": 3,
+          "label": "英國網購金額年增",
+          "value": 11.6,
+          "decimals": 1,
+          "suffix": "%"
+        }
+      ],
+      "caption": "英國 11 月零售量比上月成長 0.3%，市場原本預估會減少 0.3%（英國國家統計局、Newsquawk）\n\n黑色星期五促銷和新遊戲機帶動買氣，網購金額比去年多 11.6%",
+      "tags": [
+        "英國",
+        "零售",
+        "黑色星期五"
+      ]
+    },
+    {
+      "type": "question",
+      "lines": [
+        "1 月 8 日美國公布就業",
+        "美國還會再升息嗎？",
+        "你猜會升還是不升？留言告訴我",
+        "先收藏，1 月 8 日拿出來對照",
+        "想每天免費收到，連結在下方，明天見。"
+      ],
+      "source": "資料｜美國勞工統計局行事曆",
+      "els": [
+        {
+          "type": "datecard",
+          "at": 0,
+          "date": "01.08",
+          "text": "美國 12 月就業報告"
+        },
+        {
+          "type": "question",
+          "at": 1,
+          "small": "接下來看",
+          "big": "美國就業報告",
+          "hl": "還會升息嗎？"
+        }
+      ]
+    }
+  ],
+  "caption": "美國 12/17 核准諾和諾德新一代減重針，68 週試驗平均減重約 2 成，自費每月 299 美元，比禮來 Zepbound 少 150 美元（路透）\n\n德國央行 12/18 把明年通膨預測調高到 3.2%（路透）\n\n台股 12/18 盤中漲 1,141 點、收盤只漲 170 點，記憶體股跌最兇（口袋證券）\n\n美國 11 月零售銷售和上月持平，扣掉汽車和汽油其實多 0.7%（美國商務部）\n\n你覺得減重藥會越來越便宜，還是會一直貴下去？",
+  "tags": [
+    "減重藥",
+    "德國",
+    "台股"
+  ],
+  "evidence": [
+    {
+      "source": "路透（Euronext）",
+      "date": "2026-12-18",
+      "url": "https://live.euronext.com/en/financial-news/novo-gets-us-approval-next-gen-obesity-drug-race-lilly",
+      "fact": "FDA 12 月 17 日核准 Glemway（CagriSema）；68 週試驗減重約 20%，安慰劑 3%；自費每月 299 美元，Wegovy 349 美元，禮來 Zepbound 449 美元；1 月上市；禮來今年漲 23%，諾和諾德跌 14%"
+    },
+    {
+      "source": "GuruFocus（Yahoo Finance）",
+      "date": "2026-12-18",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/novo-nordisk-stocks-fall-3-180022399.html",
+      "fact": "諾和諾德美股 12 月 18 日跌 3.95%，哥本哈根跌 2.85%"
+    },
+    {
+      "source": "路透（KFGO）",
+      "date": "2026-12-18",
+      "url": "https://kfgo.com/2026/12/18/bundesbank-sees-sharply-higher-german-inflation/",
+      "fact": "德國央行預測 2027 年通膨 3.2%，6 月預測 2.7%；2026 年 2.7%、2028 年 2.6%、2029 年 2.1%；2027 年成長 1.1%"
+    },
+    {
+      "source": "德新社（Yahoo Finance）",
+      "date": "2026-12-18",
+      "url": "https://finance.yahoo.com/economy/policy/articles/german-central-bank-forecasts-lasting-131829383.html",
+      "fact": "德國央行 2026 年成長預測 1.0%，是先前預估的兩倍（翻倍）；2027 年 1.1%"
+    },
+    {
+      "source": "FXStreet",
+      "date": "2026-12-16",
+      "url": "https://www.fxstreet.com/news/united-states-retail-sales-virtually-unchanged-at-7487-billion-in-november-202612161336",
+      "fact": "美國 11 月零售銷售 7,487 億美元（748.7 billion），和 10 月幾乎持平；年增 6.2%；扣掉汽車經銷商和加油站多 0.7%"
+    },
+    {
+      "source": "FashionNetwork",
+      "date": "2026-12-18",
+      "url": "https://uk.fashionnetwork.com/news/Uk-november-retail-sales-get-black-friday-boost-as-promotions-loosen-purse-strings,1894452.html",
+      "fact": "英國 11 月零售量月增 0.3%；網購金額年增 11.6%；黑色星期五 11 月 27 日"
+    },
+    {
+      "source": "Newsquawk",
+      "date": "2026-12-18",
+      "url": "https://www.newsquawk.com/headlines/newsquawk-european-market-wrap---18th-december-2026",
+      "fact": "英國 11 月零售月增 0.3%，預估 -0.3%"
+    },
+    {
+      "source": "The Motley Fool",
+      "date": "2026-12-18",
+      "url": "https://fool.com/coverage/stock-market-today/2026/12/18/stock-market-today-dec-18-micron-stock-finds-its-footing-after-post-earnings-plunge-despite-record-results",
+      "fact": "12 月 18 日標普 500 漲 1.50%，那斯達克漲 1.92%；美光跌約 6.2%"
+    }
+  ],
+  "derived": [
+    {
+      "value": "150",
+      "how": "禮來 Zepbound 449 美元 − Glemway 299 美元 = 150 美元"
+    },
+    {
+      "value": "2 成",
+      "how": "68 週試驗平均減重約 20%，約 2 成"
+    },
+    {
+      "value": "8 成 5",
+      "how": "(1,141 − 170) ÷ 1,141 = 85.1%，約 8 成 5"
+    },
+    {
+      "value": "85%",
+      "how": "(1,141 − 170) ÷ 1,141 = 85.1%"
+    }
+  ],
+  "self_review": {
+    "resonance": "減重藥、台股、美國花錢這些都是長輩聊天會碰到的事",
+    "learn": "六個數字各講一件這兩天的大事：減重藥價格戰、台股漲多吐多、德國物價、美國和英國的消費",
+    "from": "今日重點",
+    "follow_up": "今天早上那支講四個央行升息、12/18 傍晚講美光財報；這六支避開央行決議和美光財報本身"
+  }
+}
