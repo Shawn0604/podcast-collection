@@ -209,8 +209,27 @@ async function write(v, notes, len, tokens, url) {
 
 // 「一張圖看懂」邏輯圖（使用者 2026-12-20：改成圖文貼文）：再叫一次 Gemini 抽因果鏈 → 畫成 1080×1350 PNG
 // 畫不出來（額度、格式、沒有瀏覽器）就回 null，貼文照樣發純文字（使用者：貼文不擋）
+async function thumbnail(v) {
+  try {
+    for (const q of ['maxresdefault', 'sddefault', 'hqdefault']) {
+      const r = await fetch('https://i.ytimg.com/vi/' + v.id + '/' + q + '.jpg');
+      const buf = r.ok ? Buffer.from(await r.arrayBuffer()) : null;
+      if (!buf || buf.length < 5000) continue;  // 沒有這個尺寸時 YouTube 會回 120×90 的灰色小圖
+      const dir = DRY ? require('os').tmpdir() : OUT;
+      fs.mkdirSync(dir, { recursive: true });
+      const file = path.join(dir, taipei(v.published || Date.now()) + '-' + v.id + '.jpg');
+      fs.writeFileSync(file, buf);
+      console.log('配圖：影片封面 ' + q + '（' + Math.round(buf.length / 1024) + ' KB）');
+      return { file, tokens: 0 };
+    }
+    throw new Error('抓不到影片封面');
+  } catch (e) { console.log('配圖沒抓到，改發純文字：' + e.message); return null; }
+}
+
 async function drawMap(v, notes) {
-  if (SET.image === false) return null;  // 使用者 2026-12-20：邏輯圖「還是很 AI、一眼看得出來」→ 先關掉，只發文字，等決定配圖方向
+  // 使用者 2026-12-20：邏輯圖「還是很 AI、一眼看得出來」→ 改配原影片的 YouTube 封面（settings.image = 'thumbnail'）；false＝不配圖；'map'＝邏輯圖
+  if (SET.image === false) return null;
+  if (SET.image !== 'map') return thumbnail(v);
   try {
     const map = require('./watch_map');
     const r = await gemini([{ text: map.MAP_PROMPT(v, notes.join('\n\n')) }], { json: true });
@@ -258,7 +277,7 @@ async function schedule(text, st, image) {
 async function upload(url, params, file) {
   const form = new FormData();
   for (const [k, v] of Object.entries(params)) form.append(k, v);
-  form.append('source', new Blob([fs.readFileSync(file)], { type: 'image/png' }), path.basename(file));
+  form.append('source', new Blob([fs.readFileSync(file)], { type: /\.jpe?g$/i.test(file) ? 'image/jpeg' : 'image/png' }), path.basename(file));
   const res = await fetch(url, { method: 'POST', body: form });
   const j = await res.json().catch(() => null);
   if (!res.ok || !j || j.error) throw new Error('Facebook ' + new URL(url).pathname + ' ' + res.status + ' ' + ((j && j.error && j.error.message) || ''));
@@ -281,7 +300,7 @@ async function dmPhoto(file, caption) {
   if (!token || !chat) return;
   const form = new FormData();
   form.append('chat_id', chat); form.append('caption', caption);
-  form.append('photo', new Blob([fs.readFileSync(file)], { type: 'image/png' }), path.basename(file));
+  form.append('photo', new Blob([fs.readFileSync(file)], { type: /\.jpe?g$/i.test(file) ? 'image/jpeg' : 'image/png' }), path.basename(file));
   const r = await fetch('https://api.telegram.org/bot' + token + '/sendPhoto', { method: 'POST', body: form }).then(r => r.json());
   if (!r.ok) throw new Error('Telegram：' + r.description);
 }
@@ -308,10 +327,10 @@ async function handle(v, st) {
     }
     try { sch = await schedule(r.text, st, r.image); } catch (e) { err = e.message; }  // 排程失敗也照樣私訊草稿（使用者：貼文不擋）
     if (sch) Object.assign(st.seen[v.id], sch);
-    if (r.image) st.seen[v.id].map = path.relative(ROOT, r.image.file).replace(/\\/g, '/');
+    if (r.image) st.seen[v.id].pic = path.relative(ROOT, r.image.file).replace(/\\/g, '/');
     const head = sch ? '🗞 早晨日報已排程：' + sch.slot.slice(5).replace('-', '/') + ' 早上 07:00（台北）發出\n不滿意可以到粉專的「規劃工具」改或刪'
       : err ? '⚠️ 早晨日報排程失敗（' + err.slice(0, 200) + '），草稿在下面，可以自己貼' : '📝 早晨日報草稿（還沒設定粉專權杖，不會自動發）';
-    if (r.image) await dmPhoto(r.image.file, '一張圖看懂（' + (sch && sch.image ? '和下面的文字一起排程' : '這次沒排上圖，只排了文字') + '）').catch(e => console.log('邏輯圖私訊失敗：' + e.message));
+    if (r.image) await dmPhoto(r.image.file, (SET.image === 'map' ? '一張圖看懂' : '配圖：影片封面') + '（' + (sch && sch.image ? '和下面的文字一起排程' : '這次沒排上圖，只排了文字') + '）').catch(e => console.log('邏輯圖私訊失敗：' + e.message));
     await dm(head + '\n' + v.channel + '，影片約 ' + r.minutes + ' 分鐘\n\n' + r.text);
   } catch (e) {
     console.log('失敗：' + e.message);
