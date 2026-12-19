@@ -1417,8 +1417,7 @@ function openVideo(v, r) {
     + (f ? '<div class="card"><h2>Facebook　<span class="note">數字晚 1–2 天</span></h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px 10px">'
       + stat(nfmt(f.reach), '看到的人') + stat('+' + nfmt(f.follows || 0), '新追蹤') + stat(per1k(f.follows || 0, f.reach || 0), '每千人追蹤') + stat(nfmt(f.link || 0), '連結點擊')
       + stat(nfmt(f.likes || 0), '讚') + stat(nfmt(f.cm || 0), '留言') + stat(nfmt(f.sh || 0), '分享') + (w && w.pct != null ? stat(w.pct + '%', '平均看完') : '')
-      + (f.o55 != null ? stat(f.o55 + '%', '55 歲以上') : '') + (f.male != null ? stat(f.male + '%', '男性') : '') + '</div>'
-      + '<p class="note" style="margin-top:8px">55 歲以上、男性是以觀看時間算的比例</p></div>' : '');
+      + '</div></div>' : '');
   document.body.append(scrim, dr);
   wireThumbs(dr);
   dr.querySelector('#vx').onclick = close; dr.querySelector('#vx').focus();
@@ -1863,7 +1862,7 @@ async function renderTopics(useCached) {
   const SLOT = { a: '早上那支', b: '傍晚那支' };
   const kindTag = k => k ? '<span class="tag tp-k" style="--kc:' + (KIND_C[k] || 'var(--muted)') + '">' + esc(k) + '</span>' : '<span class="tag">沒標類型</span>';
   // 選題三關：2026-12-07 起第一關從「台灣」改成「日報」（是今天日報三件事之一，使用者 2026-12-06）
-  const gates = (g, d) => Array.isArray(g) ? '<span class="tp-gates">' + (d >= SCHED7_FROM ? ['日報', '共鳴', '新知'] : ['台灣', '長輩', '新鮮']).map((n, i) => '<span class="' + (g[i] ? 'ok' : 'no') + '">' + n + (g[i] ? ' ✓' : ' ✗') + '</span>').join('') + '</span>' : '';
+  const gates = (g, d) => Array.isArray(g) ? '<span class="tp-gates">' + (d >= SCHED7_FROM ? ['日報', '共鳴', '新知'] : ['台灣', '受眾', '新鮮']).map((n, i) => '<span class="' + (g[i] ? 'ok' : 'no') + '">' + n + (g[i] ? ' ✓' : ' ✗') + '</span>').join('') + '</span>' : '';
   const nightly = auHM(Date.parse(t.today + 'T23:30:00+08:00')) + '（台北 23:30）';
   const fbLine = x => x.fb ? '<b>' + nfmt(x.fb.views) + '</b> 次觀看・<b>' + nfmt(x.fb.follows) + '</b> 位新追蹤<span class="note">（FB 主影片' + (x.fb.clips ? '＋' + x.fb.clips + ' 支精華' : '') + '）</span>'
     : '<span class="note">還沒有 FB 數字：每晚 ' + nightly + ' 記一次</span>';
@@ -1882,7 +1881,7 @@ async function renderTopics(useCached) {
   const todayCard = '<div class="card"><h2>' + (day === t.today ? '今天' : '最近一天 ' + md(day)) + '的兩支　<span class="note">寫好推上來、網站部署完就會出現</span></h2>'
     // 今天的還沒寫時，講清楚下面是哪天、照哪套規則做的（使用者 2026-12-16 看到 12/15 的收盤以為後台沒改）
     + (day !== t.today ? '<p class="note"><b>' + md(t.today) + ' 的兩支還沒寫</b>：早上那支台北 08:00 寫、傍晚那支 14:00 寫，寫好推上來就換成今天的。下面是 ' + md(day) + (day < '2026-12-16' ? ' 的，那時還是舊規則（傍晚固定做收盤）' : ' 的') + '</p>' : '')
-    + '<p class="it-rule">現在的規則（12/16 起）：兩支都從日報三件事挑最有流量的，要過台灣錢包門檻、有別人沒有的角度；台股收盤只在單日漲跌 2% 以上或一週 5% 以上、講得出原因時才做（12/7–12/15 傍晚固定做收盤，流量太低取消）</p>'
+    + '<p class="it-rule">現在的規則（12/17 起）：照 12/02–12/03 的做法，從最近 3 天日報挑一件有格局的事，不限台灣或錢包題；傍晚那支 12/19 起改成 6 支各約 12 秒的獨立短片</p>'
     + '<div class="grid g2">' + slots.map((x, i) => x ? slotCard(x) : '<div class="tp-slot"><div class="tp-top"><span class="tp-when">' + SLOT[i ? 'b' : 'a'] + '</span></div><p class="empty">' + (day === t.today ? '還沒寫好' : '這天沒有') + '</p></div>').join('') + '</div></div>';
   // ② 哪一類題目有流量
   const ks = (t.byKind || []).filter(k => k.n);

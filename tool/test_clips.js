@@ -82,7 +82,7 @@ const sb = Object.assign({}, short, { slot: 'b' });
 assert.strictEqual(S.headOf(sb), '早上五分鐘｜短影音 2｜12/2（三）');
 assert.ok(!S.headOf(sb).includes(S.headOf(short)) && !S.headOf(short).includes(S.headOf(sb)), '兩支的刊頭互不包含，判斷貼過沒不會混');
 assert.ok(S.videoOf(sb).endsWith('/2026-12-02-b.mp4') && S.vPath(sb) === '/v/2026-12-02/b/');
-// FB 留言（2026-12-03）：直接開 LINE 的短連結（帶來源、哪一支影片），而且先講清楚不做什麼（長輩被教「加 LINE 談投資＝詐騙」）
+// FB 留言（2026-12-03）：直接開 LINE 的短連結（帶來源、哪一支影片），而且先講清楚不做什麼（大家被教「加 LINE 談投資＝詐騙」）
 const cm = S.commentOf(Object.assign({ landing: true }, sb));
 assert.ok(cm.includes('https://fiveminute.today/go/line?src=facebook_comment&v=2026-12-02b'), cm);
 assert.ok(/不報明牌.*不收費.*不拉群組/.test(cm) && !/v\/2026/.test(cm), '中文留言有信任說明、不再連落地頁');
@@ -178,7 +178,7 @@ assert.ok(hint([base[0], ...base.slice(1, -1), Object.assign({}, base[base.lengt
   put('2026-12-02', Object.assign({}, short, { self_review: {} }));
   const w0 = CS.check(path.join(tmpI, '2026-12-02'), { noRepeat: true }).warns;
   assert.ok(w0.some(w => /self_review\.resonance/.test(w)) && w0.some(w => /self_review\.learn/.test(w)), '沒寫共鳴、新知要提醒');
-  put('2026-12-02', Object.assign({}, short, { self_review: { resonance: '很多長輩有美元保單', learn: '預估多 9 萬個，結果少 6,000 個', from: '今日重點' } }));
+  put('2026-12-02', Object.assign({}, short, { self_review: { resonance: '很多人有美元保單', learn: '預估多 9 萬個，結果少 6,000 個', from: '今日重點' } }));
   const w1 = CS.check(path.join(tmpI, '2026-12-02'), { noRepeat: true }).warns;
   assert.ok(!w1.some(w => /resonance|self_review\.learn|self_review\.from|why_over_three/.test(w)), '寫了就不提醒');
   // 題目來源：不是今日重點要寫為什麼更強

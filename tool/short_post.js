@@ -90,7 +90,7 @@ const videoOf = short => BASE + '/' + short.date + sufOf(short) + '.mp4';
 // 稿子沒有 caption（舊稿子）就用下面 legacyCaption 的舊格式
 const DISCLAIMER = { zh: '資訊整理，不構成投資建議', en: 'For information only, not investment advice.' };
 // 留言「訂閱」就私訊連結（2026-12-03，使用者在 Meta 商業套件設好「留言以傳送訊息」：關鍵字 訂閱／我要訂閱，私訊 /go/line?src=fb_dm）
-// 長輩看完影片習慣留言、不習慣點留言裡的連結，所以 FB 的說明文字與訂閱留言都寫這一句；說明文字仍然不放連結（第 44 條）
+// 看完影片的人習慣留言、不習慣點留言裡的連結，所以 FB 的說明文字與訂閱留言都寫這一句；說明文字仍然不放連結（第 44 條）
 const ASK_DM = '想每天早上免費收到這樣的整理，在下面留言「訂閱」，Messenger 會收到訂閱連結';
 // 追蹤提示（2026-12-03 成長清單 G-2026-12-03-1，使用者：要自己列清單、不斷增加追蹤）：FB 的追蹤幾乎都來自短影音，
 // 陌生人看完不會自己按追蹤，要明確說一句「按追蹤會得到什麼」。只放中文 Facebook、Instagram（兩邊都叫「追蹤」）；不要求按讚、分享、留言（Meta 的互動誘餌規則）
@@ -135,7 +135,7 @@ function legacyCaption(short, platform) {
   return head + (short.landing === false ? '當天完整內容：' : '用 LINE 或 Email 免費訂閱，每天早上陪你看懂一件事：') + go;
 }
 // Facebook 影片下面由粉專自己留言放訂閱連結（Reels 全螢幕播放時說明文字會收起來，留言區比較容易看到）
-// 中文（2026-12-03，使用者同意「先做 A、B1、C」）：觀眾多是長輩，從影片到訂閱原本要 5 步，而且「加 LINE＋投資」正是警方說的詐騙樣子。
+// 中文（2026-12-03，使用者同意「先做 A、B1、C」）：從影片到訂閱原本要 5 步，而且「加 LINE＋投資」正是警方說的詐騙樣子。
 // 連結改成 /go/line（functions/go/line.js）：點了直接打開 LINE 加好友（加好友就完成訂閱），並先講清楚我們不做什麼
 const goLineOf = (short, src) => SITE + '/go/line?src=' + src + '&v=' + short.date + (isB(short) ? 'b' : '');
 function commentOf(short, src) {

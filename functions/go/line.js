@@ -1,5 +1,5 @@
 // 加 LINE 好友的短連結：https://fiveminute.today/go/line?src=facebook_comment&v=2026-12-03（Cloudflare Pages Function；2026-12-03）
-// 使用者：觀眾多是長輩，從 FB 影片到訂閱要走 5 步。FB 留言的連結改成這個：點了直接打開 LINE 的加好友畫面（加好友就完成訂閱，
+// 使用者：從 FB 影片到訂閱要走 5 步。FB 留言的連結改成這個：點了直接打開 LINE 的加好友畫面（加好友就完成訂閱，
 // functions/line/webhook.js），中間先記一次「點了加 LINE」（Apps Script evLog，事件 go_line、頁面 go、來源 src），後台〈研究〉看得到。
 // v：哪一支影片（日期，傍晚那支多 b），只給 tool/short_post.js 判斷這則留言貼過沒，不記
 // 讀不到 LINE 帳號（/line.json）就退回首頁的訂閱框
