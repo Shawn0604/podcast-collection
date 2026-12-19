@@ -45,7 +45,7 @@ jobs:
       - name: 推回 main
         if: always()
         run: |
-          git add state/watch.json notes/watch || true
+          for p in state/watch.json notes/watch; do [ -e "$p" ] && git add "$p"; done
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -21,6 +21,7 @@ const OUT = path.join(ROOT, 'notes/watch');
 const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'];  // 免費版常 503 忙線：一個一個換
 const CHUNK = 20 * 60;          // 每段 20 分鐘（低解析度約 11 萬 token）
 const MAX_CHUNKS = 6;           // 最多看 2 小時
+const TOK_PER_SEC = 92;         // 低解析度每秒影片約 92 token（實測 10 分鐘 5.5 萬）
 const MIN_LEN = 180;            // 3 分鐘以下當作短片，不整理
 const MAX_AGE_DAYS = 7;         // 超過 7 天的舊片不補
 const MAX_TRIES = 3;            // 同一支失敗 3 次就放棄並私訊
@@ -89,18 +90,23 @@ const NOTE_PROMPT = (v, from, to) => `這是 YouTube 頻道「${v.channel}」的
 - 只整理影片裡講到的內容，不要加入你自己的評論或影片沒說的資訊
 - 這一段如果沒有實質內容（片頭、廣告、片尾），就寫「無實質內容」`;
 
-const POST_PROMPT = (v, notes) => `你是一位在台灣寫 AI 與科技產業評論的作者，每天看完好的影片後整理成 Facebook 貼文，讓讀者五分鐘內看懂重點
-下面是 YouTube 頻道「${v.channel}」的影片〈${v.title}〉的完整筆記
-請寫一篇 Facebook 圖文貼文，規則：
-1. 繁體中文、台灣用語（晶片不是芯片、影片不是視頻、軟體不是軟件、網路不是網絡、品質不是質量）
+// 「早晨日報」粉專的寫法（使用者 2026-12-20）：純文字、像一般財經新聞粉專，和「早上五分鐘」的白話口吻要有區隔
+const POST_PROMPT = (v, notes) => `你是台灣財經媒體的科技線記者，替 Facebook 粉專「早晨日報」寫純文字新聞貼文
+寫法要和一般台灣財經新聞粉專一樣：客觀、第三人稱、像新聞稿，不是個人心得
+下面是 YouTube 頻道「${v.channel}」的影片〈${v.title}〉的完整筆記，請改寫成一則新聞
+規則：
+1. 繁體中文、台灣用語（晶片不是芯片、影片不是視頻、軟體不是軟件、網路不是網絡、品質不是質量）；人名用台灣常見譯名（馬斯克、黃仁勳）
 2. 全文不要出現「。」：句尾直接結束，句子中間用「，」
-3. 開頭一行是最關鍵、最讓人想看下去的「一個」發現，40 字以內，要具體（有數字更好），不要寫「今天來聊聊」「這支影片」這種開場
-4. 接著 3–4 個重點，每個重點用「▍」開頭的小標（15 字以內），下面 2–4 句說明，保留具體數字、公司、人名
-5. 每一行是一個完整的句子（15–35 字），不要把一句話從中間切成兩行，也不要用很多逗號把好幾件事接成一長句；人名用台灣常見譯名（馬斯克、黃仁勳）
-6. 最後一段「▍這跟我們有什麼關係」：2–3 句講對台灣讀者（工作、產業、看新聞的角度）的意義，要有判斷、不要空泛；不要建議讀者買賣或「佈局」任何股票、產業
-7. 全文 400–700 字，口吻專業、自然、像真人寫的，不要用 emoji、不要用「首先、其次、總之」、不要寫 hashtag
-8. 不要逐字翻譯或大段照抄講者原話，用自己的話重新整理；只用筆記裡有的事實，筆記沒寫的數字不要自己補
-9. 不要寫來源那一行（程式會自己加）
+2b. 數字一律用阿拉伯數字（2026 年、493 家、30% 至 40%、6 倍），不要寫成國字
+2c. 人名、機構名只在筆記清楚寫出時才用，不確定就寫「受訪者」「節目」
+3. 第一行是新聞標題，用【】括起來，20–30 字，點出最有新聞性的一個事實（有數字更好），不要問句、不要聳動用語
+4. 空一行後是導言：2–3 句交代誰、說了什麼、關鍵數字
+5. 接著 3–4 段內文，每段只講一件事、最多 3 句、不超過 90 字（太長就拆成兩段），保留具體數字、公司、人名；引述講者觀點時寫成「某某指出」「某某認為」，講者身分不清楚時寫「節目指出」
+6. 最後一段寫這件事對台灣產業或市場的影響，用「市場人士」「業界」的新聞口吻，有判斷但不要誇張；不要建議讀者買賣任何股票
+7. 段落之間空一行；全文 400–650 字
+8. 不要用 emoji、不要用 hashtag、不要用「▍」或條列符號、不要用「我」「我們」「你」、不要用「首先、其次、總之」
+9. 不要逐字翻譯或大段照抄講者原話，用自己的話重新寫；只用筆記裡有的事實，筆記沒寫的數字不要自己補
+10. 不要寫資料來源（程式會自己加）
 只輸出貼文本身
 
 筆記：
@@ -113,7 +119,7 @@ async function summarize(v) {
   const len = await length(v.id);
   if (len && len < MIN_LEN) return { skip: '太短（' + len + ' 秒）' };
   const n = len ? Math.min(MAX_CHUNKS, Math.ceil(len / CHUNK)) : MAX_CHUNKS;
-  const notes = []; let tokens = 0;
+  const notes = []; let tokens = 0, seen = 0;
   for (let i = 0; i < n; i++) {
     const from = i * CHUNK, to = len ? Math.min(len, (i + 1) * CHUNK) : (i + 1) * CHUNK;
     if (i) await sleep(20e3);
@@ -121,15 +127,16 @@ async function summarize(v) {
       const r = await gemini([{ fileData: { fileUri: url }, videoMetadata: { startOffset: from + 's', endOffset: to + 's' } }, { text: NOTE_PROMPT(v, from, to) }], { video: true });
       tokens += r.tokens;
       if (!/^無實質內容/.test(r.text)) notes.push('【第 ' + Math.floor(from / 60) + '–' + Math.floor(to / 60) + ' 分鐘】\n' + r.text);
-      if (!len && r.tokens < 20000) break;  // 不知道長度時：這段明顯不滿 20 分鐘，表示看到最後了
+      if (!len && r.tokens < TOK_PER_SEC * CHUNK * 0.9) { seen = from + Math.round(r.tokens / TOK_PER_SEC); break; }  // 不知道長度時：這段不滿 20 分鐘，表示看到最後了
+      seen = to;
     } catch (e) {
-      if (e.badRange && i > 0) break;      // 不知道長度、已經看完
+      if (!len && e.badRange && i > 0) break;      // 不知道長度、已經看完
       throw e;
     }
   }
   if (!notes.length) throw new Error('Gemini 沒有整理出內容');
-  if (cache) fs.writeFileSync(cache, JSON.stringify({ notes, len: len || n * CHUNK, tokens }));
-  return write(v, notes, len || n * CHUNK, tokens, url);
+  if (cache) fs.writeFileSync(cache, JSON.stringify({ notes, len: len || seen, tokens }));
+  return write(v, notes, len || seen, tokens, url);
 }
 
 // 標題：中文標題後面接的整段英文翻譯拿掉（滢洁投資圈的標題是中英並列）
@@ -138,7 +145,7 @@ const shortTitle = t => /[\u4e00-\u9fff]/.test(t) ? t.replace(/\s*[A-Za-z][^\u4e
 async function write(v, notes, len, tokens, url) {
   const post = await gemini([{ text: POST_PROMPT(v, notes.join('\n\n')) }]);
   const body = noPeriod.text(post.text.replace(/^```\w*\n?|```$/g, '').trim());
-  const source = '整理自 ' + v.channel + '〈' + shortTitle(v.title) + '〉\n' + url;
+  const source = '資料來源：' + v.channel + '〈' + shortTitle(v.title) + '〉\n' + url;
   return { text: body + '\n\n' + source, minutes: Math.round(len / 60), tokens: tokens + post.tokens, model: post.model };
 }
 
@@ -166,7 +173,7 @@ async function handle(v, st) {
     fs.writeFileSync(file, '<!-- ' + JSON.stringify({ channel: v.channel, title: v.title, id: v.id, published: v.published, minutes: r.minutes, model: r.model }) + ' -->\n' + r.text + '\n');
     st.seen[v.id] = { at: new Date().toISOString(), file: path.relative(ROOT, file).replace(/\\/g, '/') };
     delete st.tries[v.id];
-    await dm('📝 新片整理草稿（' + v.channel + '，約 ' + r.minutes + ' 分鐘）\n還沒發到 FB，複製下面這段就能貼\n\n' + r.text);
+    await dm('📝 早晨日報草稿（' + v.channel + '，影片約 ' + r.minutes + ' 分鐘）\n還沒發到 FB，複製下面這段就能貼\n\n' + r.text);
   } catch (e) {
     console.log('失敗：' + e.message);
     if (DRY) return;
