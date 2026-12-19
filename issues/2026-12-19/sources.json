@@ -1,0 +1,77 @@
+{
+ "date": "2026-12-19",
+ "items": [
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "Babypips",
+   "title": "日本央行升息到 1.5%，今年第三次",
+   "url": "https://www.babypips.com/news/headline-boj-hiked-150-ueda-mum-future-tightening-2026-12-18",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "日本央行 12 月升息",
+   "published": "2026-12-18",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/markets/live/stock-market-today-friday-december-18-dow-sp-500-nasdaq-micron-141321197.html",
+   "why": "日本央行升息影響日圓與全球資金流向，海外讀者換匯直接相關"
+  },
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "路透（Euronext 轉載）",
+   "title": "歐洲央行升息到 2.75%，通膨預測再上調",
+   "url": "https://live.euronext.com/en/financial-news/ecb-hike-rates-again-investors-look-ahead-2027",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "歐洲央行 12 月升息",
+   "published": "2026-12-17",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/markets/live/stock-market-today-friday-december-18-dow-sp-500-nasdaq-micron-141321197.html",
+   "why": "歐洲央行續升息並上調通膨預測，歐洲讀者房貸與歐元走勢相關"
+  },
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "口袋學堂",
+   "title": "台股漲千點後吐回八成五，記憶體股重挫",
+   "url": "https://www.pocket.tw/school/articles/article-mxsnqvlx/",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美光財報後記憶體股下跌",
+   "published": "2026-12-18",
+   "tier": "原始報導",
+   "confirm": "https://finance.ettoday.net/news/3291047",
+   "why": "記憶體與 PCB 股前一天漲停隔天重挫，說明美光財報對台股的實際影響"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "Goldman's Hatzius and Snider on What Stocks and the Economy Will Do in 2027",
+   "url": "https://omny.fm/shows/odd-lots/goldmans-hatzius-and-snider-on-what-stocks-and-the-economy-will-do-in-2027",
+   "length": "56 分鐘",
+   "verified": "media.json",
+   "event": "2027 經濟展望",
+   "published": "2026-12-18",
+   "tier": "",
+   "confirm": "",
+   "why": "高盛年度展望，幫讀者把央行升息放進明年的大局"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BLS",
+   "title": "美國 12 月就業報告",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BLS",
+   "title": "美國 12 月物價（CPI）",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "verified": "webfetch"
+  }
+ ]
+}
