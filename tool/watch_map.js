@@ -12,10 +12,11 @@ const MAP_PROMPT = (v, notes) => `下面是 YouTube 頻道「${v.channel}」的�
 
 只輸出 JSON，不要其他文字，格式：
 {
-  "title": "圖的標題，14 字以內，直述句點出反差或結論，不要問句",
-  "question": "這張圖回答的問題，20 字以內，問句",
+  "kicker": "主題，6 字以內（例：AI 與企業、晶片供應鏈）",
+  "title": "圖的標題，16 字以內，直述句點出反差或結論，不要問句；分成前後兩半時中間放一個空格（例：AI 跑得飛快 企業卻卡在人）",
+  "question": "一句導言，36 字以內，交代這張圖要回答的問題（例：AI Agent 已經能自己把工作做完，多數企業卻沒有因此變快，問題出在哪）",
   "steps": [
-    { "head": "這一步的結論，12 字以內", "fact": "支撐它的證據，28 字以內，保留具體數字和公司", "num": "fact 裡最關鍵的那個數字（例：80%、493 家、2 年），沒有就空字串" }
+    { "head": "這一步的結論，12 字以內", "fact": "支撐它的證據，26 字以內，保留具體公司和研究", "num": "這一步最關鍵的數字，只寫數字和符號，6 字以內（例：80%、493、6 倍、2 年），沒有就空字串", "num_note": "num 代表什麼，12 字以內（例：的時間在等人檢查與授權），num 空白就空字串", "tag": "num 空白時用的 2 字關鍵詞（例：能力、協作）" }
   ],
   "link": ["第 1 步到第 2 步的關係，4 字以內，例：原因是、所以、但是、結果"],
   "answer": "最後的結論，30 字以內",
@@ -26,6 +27,7 @@ const MAP_PROMPT = (v, notes) => `下面是 YouTube 頻道「${v.channel}」的�
 - steps 3–4 個，一步推到下一步，連起來是一條說得通的因果鏈；title 和 answer 要直接回答 question
 - 每一步的 fact 必須直接證明同一步的 head（讀者看到 fact 會點頭說「難怪」）；證明不了就換證據或換 head
 - link 的數量＝steps 數量減 1，對應每兩步之間的關係，要用對：「原因是」＝下一步是上一步的原因，「所以」「結果」＝下一步是上一步造成的，「但是」＝下一步和上一步相反
+- 至少 2 步要有 num，num 的意思寫在 num_note，fact 不用再重複同一個數字
 - 畫好後自己檢查：只讀 4 個 head 和 link，應該就能講出完整的故事
 - 繁體中文、台灣用語（晶片、軟體、網路、資料中心）；數字用阿拉伯數字；不要用「。」
 - 只用筆記裡有的事實，筆記沒寫的不要補；講者的推測要寫成「預估」「他認為」
@@ -35,43 +37,55 @@ const MAP_PROMPT = (v, notes) => `下面是 YouTube 頻道「${v.channel}」的�
 ${notes}`;
 
 const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-// fact 裡的關鍵數字用硃砂色
-const mark = (fact, num) => num && fact.includes(num) ? esc(fact).replace(esc(num), '<b>' + esc(num) + '</b>') : esc(fact);
 
+// 樣式：報紙圖解（使用者 2026-12-20：圖不要這麼像 AI → 不用卡片、編號方塊、黑底結論條；
+// 改成報紙圖表版面：刊頭細線、大標、左欄硃砂大數字、右欄結論與證據、細線分隔）
+// 標題在最接近中間的空格斷成兩行（「AI 跑得飛快 企業卻卡在人」不能斷在 AI 後面）
+function splitTitle(t) {
+  t = String(t || '').trim();
+  const sp = [...t.matchAll(/\s+/g)];
+  if (!sp.length) return [t];
+  const best = sp.reduce((a, b) => Math.abs(b.index - t.length / 2) < Math.abs(a.index - t.length / 2) ? b : a);
+  return [t.slice(0, best.index), t.slice(best.index + best[0].length)];
+}
 function html(m, source) {
-  const steps = m.steps.map((s, i) => `
-    ${i ? `<div class="link"><span>${esc((m.link || [])[i - 1] || '所以')}</span></div>` : ''}
-    <div class="step"><div class="no">${i + 1}</div><div><h3>${esc(s.head)}</h3><p>${mark(s.fact, s.num)}</p></div></div>`).join('');
+  const title = splitTitle(m.title).map(esc).join('<br>');
+  const rows = m.steps.map((s, i) => `
+    <div class="row"><div class="big${s.num ? '' : ' none'}">${s.num ? esc(s.num) + (s.num_note ? '<small>' + esc(s.num_note) + '</small>' : '') : esc(s.tag || '')}</div>
+    <div><h3>${i && (m.link || [])[i - 1] ? '<i>' + esc(m.link[i - 1]) + '</i>' : ''}${esc(s.head)}</h3><p>${esc(s.fact)}</p></div></div>`).join('');
+  const end = [m.answer, m.watch].filter(Boolean).map(esc).join('；');
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
   *{margin:0;padding:0;box-sizing:border-box}
-  body{width:1080px;height:1350px;background:#f6f1e7;color:#1c1a17;font-family:"Noto Serif TC","Noto Serif CJK TC","PMingLiU",serif;padding:64px 80px 56px;display:flex;flex-direction:column}
-  .top{display:flex;justify-content:space-between;align-items:center;font-size:24px;letter-spacing:.3em;color:#5b554c;padding-bottom:16px;border-bottom:1.5px solid #1c1a17}
-  .seal{width:64px;height:64px;background:#8f2318;color:#f6f1e7;border:3px double #f6f1e7;outline:3px solid #8f2318;display:grid;grid-template-columns:1fr 1fr;font-size:24px;font-weight:900;line-height:1;place-items:center;letter-spacing:0;padding:4px;direction:rtl}
-  h1{font-size:68px;font-weight:900;line-height:1.25;margin:40px 0 14px;letter-spacing:.02em}
-  .q{font-size:30px;color:#5b554c;padding-bottom:32px;border-bottom:4px double #1c1a17;margin-bottom:34px}
+  body{width:1080px;height:1350px;background:#f4efe4;color:#1d1b18;font-family:"Noto Serif TC","Noto Serif CJK TC","PMingLiU",serif;padding:66px 84px 54px;display:flex;flex-direction:column}
   body>*{flex:none}
-  .steps{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
-  .step{display:flex;gap:28px;align-items:flex-start;background:#fffdf8;border:1.5px solid #d9cfbd;padding:24px 30px}
-  .no{flex:none;width:52px;height:52px;border:2px solid #8f2318;color:#8f2318;font-size:30px;font-weight:900;display:grid;place-items:center;margin-top:2px}
-  h3{font-size:38px;font-weight:900;line-height:1.3;margin-bottom:6px}
-  p{font-size:28px;line-height:1.5;color:#3d3832}
-  p b{color:#8f2318;font-weight:900}
-  .link{height:58px;display:flex;align-items:center;padding-left:56px;position:relative}
-  .link:before{content:"";position:absolute;left:56px;top:6px;bottom:6px;border-left:2px solid #8f2318}
-  .link:after{content:"";position:absolute;left:50px;bottom:4px;border:7px solid transparent;border-top:9px solid #8f2318;border-bottom:0}
-  .link span{margin-left:30px;font-size:24px;color:#8f2318;letter-spacing:.15em}
-  .ans{margin-top:34px;background:#1c1a17;color:#f6f1e7;padding:26px 32px;font-size:34px;font-weight:900;line-height:1.45}
-  .watch{margin-top:18px;font-size:27px;color:#3d3832;line-height:1.5}
-  .watch em{font-style:normal;color:#8f2318;font-weight:900;margin-right:12px}
-  .src{margin-top:auto;padding-top:22px;font-size:21px;color:#8a8275;border-top:1.5px solid #1c1a17;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mast{display:flex;justify-content:space-between;align-items:baseline;font-size:22px;color:#5d574d;letter-spacing:.12em;border-bottom:1px solid #1d1b18;padding-bottom:12px}
+  .mast b{font-weight:900;color:#1d1b18;letter-spacing:.3em;font-size:24px}
+  .kicker{margin-top:38px;font-size:24px;color:#8f2318;letter-spacing:.2em}
+  h1{font-size:62px;font-weight:900;line-height:1.22;margin-top:8px}
+  .dek{font-size:28px;line-height:1.55;color:#4a453d;margin-top:16px}
+  .rule{border-top:3px solid #1d1b18;border-bottom:1px solid #1d1b18;height:6px;margin:30px 0 4px}
+  .rows{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+  .row{display:grid;grid-template-columns:260px 1fr;gap:32px;padding:22px 0;border-bottom:1px solid #cfc5b3}
+  .big{font-size:74px;font-weight:900;color:#8f2318;line-height:1;white-space:nowrap}
+  .big small{display:block;font-size:20px;color:#7a7266;font-weight:400;margin-top:10px;letter-spacing:.05em;line-height:1.4;white-space:normal}
+  .big.none{font-size:34px;color:#1d1b18;padding-top:6px}
+  h3{font-size:33px;font-weight:900;line-height:1.35}
+  h3 i{font-style:normal;font-size:22px;color:#8f2318;font-weight:700;margin-right:12px;letter-spacing:.1em}
+  p{font-size:26px;line-height:1.5;color:#4a453d;margin-top:6px}
+  .end{margin-top:24px;font-size:29px;line-height:1.5;font-weight:700}
+  .end:before{content:"■ ";color:#8f2318}
+  .src{margin-top:22px;font-size:20px;color:#8a8275;display:flex;justify-content:space-between;gap:30px}
+  .src span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .src span:last-child{flex:none}
   </style></head><body>
-  <div class="top"><span>一 張 圖 看 懂</span><div class="seal"><span>早</span><span>日</span><span>晨</span><span>報</span></div></div>
-  <h1>${esc(m.title)}</h1>
-  <div class="q">${esc(m.question)}</div>
-  <div class="steps">${steps}</div>
-  <div class="ans">${esc(m.answer)}</div>
-  <div class="watch"><em>接下來看</em>${esc(m.watch)}</div>
-  <div class="src">資料來源：${esc(source)}</div>
+  <div class="mast"><b>早晨日報</b><span>圖解</span></div>
+  ${m.kicker ? '<div class="kicker">' + esc(m.kicker) + '</div>' : ''}
+  <h1>${title}</h1>
+  <div class="dek">${esc(m.question)}</div>
+  <div class="rule"></div>
+  <div class="rows">${rows}</div>
+  <div class="end">${end}</div>
+  <div class="src"><span>資料來源：${esc(source)}</span><span>早晨日報整理</span></div>
   </body></html>`;
 }
 
@@ -86,7 +100,7 @@ async function render(m, source, out) {
     await p.evaluate(() => document.fonts.ready);
     // 內容太多擠出畫面就縮字，不要切掉
     for (let i = 0; i < 6 && await p.evaluate(() => document.body.scrollHeight > 1350); i++)
-      await p.evaluate(k => { document.querySelectorAll('h3,p,h1,.ans,.watch').forEach(e => e.style.fontSize = parseFloat(getComputedStyle(e).fontSize) * k + 'px'); }, 0.94);
+      await p.evaluate(k => { document.querySelectorAll('h3,p,h1,.dek,.end,.big').forEach(e => e.style.fontSize = parseFloat(getComputedStyle(e).fontSize) * k + 'px'); }, 0.94);
     await p.screenshot({ path: out });
   } finally { await b.close(); }
 }
@@ -100,7 +114,8 @@ function parse(text) {
   for (const s of m.steps) if (!s.head || !s.fact) throw new Error('邏輯圖步驟缺內容');
   const { polish } = require('./watch');  // 大陸用語換台灣用語（智能→智慧、數據中心→資料中心）
   const strip = s => polish(String(s || '').replace(/。/g, '')).trim();
-  m.question = strip(m.question);
+  m.question = strip(m.question); m.kicker = strip(m.kicker);
+  m.steps.forEach(s => { s.num = strip(s.num).slice(0, 8); s.num_note = strip(s.num_note); s.tag = strip(s.tag).slice(0, 4); });
   m.title = strip(m.title).replace(/[？?！!]/g, ''); m.answer = strip(m.answer); m.watch = strip(m.watch);
   m.steps.forEach(s => { s.head = strip(s.head); s.fact = strip(s.fact); });
   return m;

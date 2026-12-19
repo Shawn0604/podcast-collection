@@ -11,7 +11,7 @@
 3. 一次只整理 1 支（省 Gemini 額度），其他等下次
 4. Gemini（`gemini-3.8-flash`，忙線依序換 `gemini-3.5-flash`、`gemini-flash-latest`、`gemini-3.5-flash-lite`，每個重試 3 次）直接看 YouTube 影片，低解析度、每 20 分鐘一段做筆記（10 分鐘約 5.5 萬 token），最多看 2 小時
 5. 用筆記寫一篇有故事性的貼文（使用者 2026-12-20：列點版「還不錯，但缺少故事性」，要有溫度、邏輯嚴密）：先抓整支影片在回答的一個問題，【】直述句標題（不用問句）、反差畫面開場、3–4 個 ◆ 小標像章節、每段第一句接住上一段的疑問、結尾回到開頭的問題；每段 80 字內、段落間空一行，只用筆記裡的事實（不自己補對台灣的影響）。`storyIssues` 檢查小標數、段落長度、列點、問句標題，不合格就把問題丟回去重寫一次。第三人稱、阿拉伯數字、不用 emoji／hashtag，大陸用語換台灣用語，經 `tool/no_period.js` 拿掉句號，最後加「資料來源：頻道〈標題〉＋連結」
-5b. 再叫一次 Gemini（JSON）從筆記抽一條 3–4 步的因果鏈，`tool/watch_map.js` 畫成「一張圖看懂」1080×1350 PNG（早晨日報米白／墨黑／硃砂，關鍵數字硃砂色，Chrome＋`tool/explainer` 的 playwright-core 截圖），存 `notes/watch/日期-影片ID.png`（使用者同一天：「筆記不一定只能寫字，換成邏輯圖，讓大家真的能快速理解」→ 選了圖文貼文）。畫不出來就只發文字
+5b. 再叫一次 Gemini（JSON）從筆記抽一條 3–4 步的因果鏈，`tool/watch_map.js` 畫成 1080×1350 PNG，樣式是報紙圖解（使用者同一天：「圖不要這麼像 AI」→ 不用卡片、編號方塊、黑底條；刊頭細線、大標、左欄硃砂大數字、右欄結論與證據、細線分隔），早晨日報米白／墨黑／硃砂，Chrome＋`tool/explainer` 的 playwright-core 截圖），存 `notes/watch/日期-影片ID.png`（使用者同一天：「筆記不一定只能寫字，換成邏輯圖，讓大家真的能快速理解」→ 選了圖文貼文）。畫不出來就只發文字
 6. 存成 `notes/watch/日期-影片ID.md`；有早晨日報的粉專權杖（`state/morning_token.enc`）就用 FB 的排程發文排到**下一個還沒排的早上 07:00（台北）**，一天最多一篇；有圖就用 `/photos` 上傳圖、文字當說明（圖上傳失敗自動退回 `/feed` 純文字）（`published=false`＋`scheduled_publish_time`，時間由 FB 控制，不靠 GitHub 排程）；私訊 Telegram 告訴使用者排在哪天、先傳邏輯圖再附全文；記錄在 `state/watch.json`（`slot`、`post`、`image`、`map`）
 7. 同一支失敗 3 次就跳過並私訊原因
 
