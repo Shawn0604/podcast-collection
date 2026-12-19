@@ -1,0 +1,35 @@
+{
+ "date": "2026-12-19",
+ "subject": "📬 Dec 19 | Germany sees inflation at 3.2% next year",
+ "headline": "Germany's central bank now expects 3.2% inflation next year",
+ "takeaways": [
+  "Germany's central bank now sees 3.2% inflation next year. That may keep the ECB leaning toward more hikes.",
+  "UK shoppers spent more in November, helped by Black Friday. That may add to the case for a February hike.",
+  "Novo's new weight-loss shot won US approval, yet its shares slipped. The fight with Lilly may come down to price."
+ ],
+ "takeaway_events": [
+  "Bundesbank December forecast",
+  "UK November retail sales",
+  "Novo Glemway approval"
+ ],
+ "items": 5,
+ "dropped": [
+  {
+   "title": "Ukraine opens its last EU negotiating clusters",
+   "why": "Symbolic step with no near-term effect on prices or rates"
+  },
+  {
+   "title": "Europe stocks end the week higher",
+   "why": "Just price moves"
+  },
+  {
+   "title": "German GfK consumer mood for January",
+   "why": "Only from an intraday wire; less important than the Bundesbank forecast"
+  },
+  {
+   "title": "France braces for weekend protests",
+   "why": "Not happened yet; no market impact to report"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used markets_table.js --en offline (持平 replaced with flat). Podcast and BLS calendar link reused from the Asia edition; BoE and ECB calendar links reused from the Dec 18 Europe edition. Bundesbank confirmed by dpa via Yahoo Finance; UK retail 0.3% confirmed by Newsquawk wrap; Novo share slip confirmed by GuruFocus via Yahoo Finance. media.json fetched 2026-12-19T00:28Z."
+}

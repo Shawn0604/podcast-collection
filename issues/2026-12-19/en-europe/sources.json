@@ -1,0 +1,99 @@
+{
+ "date": "2026-12-19",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "KFGO (Reuters)",
+   "title": "Germany sees prices staying high",
+   "url": "https://kfgo.com/2026/12/18/bundesbank-sees-sharply-higher-german-inflation/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Bundesbank December forecast",
+   "published": "2026-12-18",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/economy/policy/articles/german-central-bank-forecasts-lasting-131829383.html",
+   "why": "Germany drives ECB thinking, and higher inflation means rates stay up"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "FashionNetwork",
+   "title": "Black Friday lifts UK shopping",
+   "url": "https://uk.fashionnetwork.com/news/Uk-november-retail-sales-get-black-friday-boost-as-promotions-loosen-purse-strings,1894452.html",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "UK November retail sales",
+   "published": "2026-12-18",
+   "tier": "原始報導",
+   "confirm": "https://www.newsquawk.com/headlines/newsquawk-european-market-wrap---18th-december-2026",
+   "why": "UK spending feeds into the Bank of England February decision"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Euronext (Reuters)",
+   "title": "Novo's new weight-loss shot approved",
+   "url": "https://live.euronext.com/en/financial-news/novo-gets-us-approval-next-gen-obesity-drug-race-lilly",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "Novo Glemway approval",
+   "published": "2026-12-18",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/markets/stocks/articles/novo-nordisk-stocks-fall-3-180022399.html",
+   "why": "Novo is one of Europe's biggest companies and its comeback plan rests on this drug"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "The Motley Fool",
+   "title": "Micron slips despite record sales",
+   "url": "https://fool.com/coverage/stock-market-today/2026/12/18/stock-market-today-dec-18-micron-stock-finds-its-footing-after-post-earnings-plunge-despite-record-results",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Micron outlook selloff",
+   "published": "2026-12-18",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "Shows how much AI chip stocks now hinge on growth slowing or not"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "Goldman's Hatzius and Snider on What Stocks and the Economy Will Do in 2027",
+   "url": "https://omny.fm/shows/odd-lots/goldmans-hatzius-and-snider-on-what-stocks-and-the-economy-will-do-in-2027",
+   "length": "56 min",
+   "verified": "media.json",
+   "event": "2027 outlook",
+   "published": "2026-12-18",
+   "tier": "",
+   "confirm": "",
+   "why": "A big-picture view of 2027 as central banks tighten together"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US jobs report",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Bank of England",
+   "title": "BoE February decision",
+   "url": "https://www.bankofengland.co.uk/news/2026/september/monetary-policy-committee-dates-for-2027",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "ECB February decision",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+   "verified": "webfetch"
+  }
+ ]
+}
