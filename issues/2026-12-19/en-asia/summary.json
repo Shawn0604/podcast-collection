@@ -1,0 +1,27 @@
+{
+ "date": "2026-12-19",
+ "subject": "📬 Dec 19 | Japan raises rates to 1.5%",
+ "headline": "Japan raised rates to 1.5%, its third hike this year",
+ "takeaways": [
+  "Japan raised rates to 1.5%, its third hike this year. Borrowing costs may stay high longer.",
+  "Micron warned of softer storage chip demand. Memory stocks in Korea and Taiwan may stay shaky.",
+  "US jobs data lands Jan 8. A strong number could keep the Fed hiking."
+ ],
+ "takeaway_events": [
+  "BOJ December hike",
+  "Memory stocks after Micron",
+  "US jobs report"
+ ],
+ "items": 3,
+ "dropped": [
+  {
+   "title": "ECB hikes to 2.75%",
+   "why": "Europe-focused; left for the Europe edition"
+  },
+  {
+   "title": "Wall Street up three days",
+   "why": "Just price moves"
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used offline table. markets_table.js --en printed \"持平\" for unchanged rows; replaced with \"flat\"."
+}

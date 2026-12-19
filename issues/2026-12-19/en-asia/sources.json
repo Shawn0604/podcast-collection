@@ -1,0 +1,63 @@
+{
+ "date": "2026-12-19",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Babypips",
+   "title": "Japan hikes to 1.5%",
+   "url": "https://www.babypips.com/news/headline-boj-hiked-150-ueda-mum-future-tightening-2026-12-18",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "BOJ December hike",
+   "published": "2026-12-18",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/markets/live/stock-market-today-friday-december-18-dow-sp-500-nasdaq-micron-141321197.html",
+   "why": "Japan rate moves drive the yen and Asian funding costs"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Korea JoongAng Daily",
+   "title": "Memory stocks slip on Micron",
+   "url": "https://www.koreajoongangdaily.com/business/samsung-sk-hynix-stocks-dip-as-micron-signals-cracks-in-nand-demand/13029336",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Memory stocks after Micron",
+   "published": "2026-12-18",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "Explains why Asian memory stocks fell despite record Micron results"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "Goldman's Hatzius and Snider on What Stocks and the Economy Will Do in 2027",
+   "url": "https://omny.fm/shows/odd-lots/goldmans-hatzius-and-snider-on-what-stocks-and-the-economy-will-do-in-2027",
+   "length": "56 min",
+   "verified": "media.json",
+   "event": "2027 outlook",
+   "published": "2026-12-18",
+   "tier": "",
+   "confirm": "",
+   "why": "A big-picture view of 2027 as central banks tighten together"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US jobs report",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US CPI",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "verified": "webfetch"
+  }
+ ]
+}
