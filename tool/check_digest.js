@@ -38,8 +38,8 @@ for (const [, href] of all.matchAll(/<a\s[^>]*href="([^"]*)"/g)) if (!/^https?:\
 
 // 每則：葉綠色標題連結＋葉綠框按鈕，兩者連到同一個網址
 // 中文句尾不放句號（使用者 2026-12-19）：發信時 no_period 會拿掉，這裡提醒 routine 從寫的時候就不放
-{ const ends = Object.values(j.sections || {}).map(v => String((v && v.html) || '')).join('').match(/。[」』）)]*\s*(?:<\/(?:div|p|td|li|b)>|<br\s*\/?>)/g) || [];
-  if (ends.length) warn(`有 ${ends.length} 處段落最後是句號：中文每段最後不放「。」（使用者 2026-12-19：每段都有句號很明顯就是 AI）`); }
+{ const ends = Object.values(j.sections || {}).map(v => String((v && v.html) || '')).join('').match(/。/g) || [];
+  if (ends.length) warn(`有 ${ends.length} 個句號：中文不用「。」，句尾不加標點、中間分句用「，」或「；」（使用者 2026-12-19）`); }
 const itemUrls = [];
 let total = 0;
 for (const k of ITEMS) {
