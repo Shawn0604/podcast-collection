@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-18T21:57:05.306Z",
+ "fetched_at": "2026-12-19T00:28:24.794Z",
  "fred": [
   {
    "key": "fred-SP500",
@@ -13,17 +13,6 @@
    "page": "https://fred.stlouisfed.org/series/SP500"
   },
   {
-   "key": "fred-NASDAQCOM",
-   "id": "NASDAQCOM",
-   "name": "Nasdaq 綜合指數",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-17",
-    "value": 24420.18
-   },
-   "page": "https://fred.stlouisfed.org/series/NASDAQCOM"
-  },
-  {
    "key": "fred-VIXCLS",
    "id": "VIXCLS",
    "name": "VIX 波動率指數",
@@ -33,17 +22,6 @@
     "value": 20.38
    },
    "page": "https://fred.stlouisfed.org/series/VIXCLS"
-  },
-  {
-   "key": "fred-DGS10",
-   "id": "DGS10",
-   "name": "美國 10 年期公債殖利率",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-17",
-    "value": 4.99
-   },
-   "page": "https://fred.stlouisfed.org/series/DGS10"
   },
   {
    "key": "fred-DGS2",
@@ -57,17 +35,6 @@
    "page": "https://fred.stlouisfed.org/series/DGS2"
   },
   {
-   "key": "fred-T10Y2Y",
-   "id": "T10Y2Y",
-   "name": "美債 10 年減 2 年利差",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-17",
-    "value": 0.18
-   },
-   "page": "https://fred.stlouisfed.org/series/T10Y2Y"
-  },
-  {
    "key": "fred-DGS30",
    "id": "DGS30",
    "name": "美國 30 年期公債殖利率",
@@ -77,72 +44,6 @@
     "value": 5.38
    },
    "page": "https://fred.stlouisfed.org/series/DGS30"
-  },
-  {
-   "key": "fred-T10Y3M",
-   "id": "T10Y3M",
-   "name": "美債 10 年減 3 個月利差",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-17",
-    "value": 0.59
-   },
-   "page": "https://fred.stlouisfed.org/series/T10Y3M"
-  },
-  {
-   "key": "fred-DFII10",
-   "id": "DFII10",
-   "name": "美國 10 年期實質殖利率（TIPS）",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-17",
-    "value": 2.86
-   },
-   "page": "https://fred.stlouisfed.org/series/DFII10"
-  },
-  {
-   "key": "fred-T10YIE",
-   "id": "T10YIE",
-   "name": "美國 10 年期損益兩平通膨",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-17",
-    "value": 2.13
-   },
-   "page": "https://fred.stlouisfed.org/series/T10YIE"
-  },
-  {
-   "key": "fred-THREEFYTP10",
-   "id": "THREEFYTP10",
-   "name": "美國 10 年期期限溢價（Kim-Wright 模型）",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-11",
-    "value": 0.8474
-   },
-   "page": "https://fred.stlouisfed.org/series/THREEFYTP10"
-  },
-  {
-   "key": "fred-DFEDTARU",
-   "id": "DFEDTARU",
-   "name": "Fed 目標利率上限",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-18",
-    "value": 4.25
-   },
-   "page": "https://fred.stlouisfed.org/series/DFEDTARU"
-  },
-  {
-   "key": "fred-DFEDTAR",
-   "id": "DFEDTAR",
-   "name": "Fed 目標利率（2008-12 以前）",
-   "yoy": false,
-   "latest": {
-    "date": "2008-12-15",
-    "value": 1
-   },
-   "page": "https://fred.stlouisfed.org/series/DFEDTAR"
   },
   {
    "key": "fred-BAMLH0A0HYM2",
@@ -156,28 +57,6 @@
    "page": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"
   },
   {
-   "key": "fred-BAMLC0A0CM",
-   "id": "BAMLC0A0CM",
-   "name": "美國投資等級公司債利差",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-17",
-    "value": 0.99
-   },
-   "page": "https://fred.stlouisfed.org/series/BAMLC0A0CM"
-  },
-  {
-   "key": "fred-BAMLC0A4CBBB",
-   "id": "BAMLC0A4CBBB",
-   "name": "美國 BBB 級公司債利差",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-17",
-    "value": 1.25
-   },
-   "page": "https://fred.stlouisfed.org/series/BAMLC0A4CBBB"
-  },
-  {
    "key": "fred-DTWEXBGS",
    "id": "DTWEXBGS",
    "name": "美元廣義貿易加權指數",
@@ -189,28 +68,6 @@
    "page": "https://fred.stlouisfed.org/series/DTWEXBGS"
   },
   {
-   "key": "fred-DEXTAUS",
-   "id": "DEXTAUS",
-   "name": "美元兌新台幣",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-11",
-    "value": 33.06
-   },
-   "page": "https://fred.stlouisfed.org/series/DEXTAUS"
-  },
-  {
-   "key": "fred-DEXUSAL",
-   "id": "DEXUSAL",
-   "name": "澳幣兌美元",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-11",
-    "value": 0.6528
-   },
-   "page": "https://fred.stlouisfed.org/series/DEXUSAL"
-  },
-  {
    "key": "fred-DEXJPUS",
    "id": "DEXJPUS",
    "name": "美元兌日圓",
@@ -220,17 +77,6 @@
     "value": 161.33
    },
    "page": "https://fred.stlouisfed.org/series/DEXJPUS"
-  },
-  {
-   "key": "fred-DEXCHUS",
-   "id": "DEXCHUS",
-   "name": "美元兌人民幣",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-11",
-    "value": 6.6808
-   },
-   "page": "https://fred.stlouisfed.org/series/DEXCHUS"
   },
   {
    "key": "fred-DCOILBRENTEU",
@@ -255,50 +101,6 @@
    "page": "https://fred.stlouisfed.org/series/DCOILWTICO"
   },
   {
-   "key": "fred-DHHNGSP",
-   "id": "DHHNGSP",
-   "name": "Henry Hub 天然氣現貨",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-15",
-    "value": 3.29
-   },
-   "page": "https://fred.stlouisfed.org/series/DHHNGSP"
-  },
-  {
-   "key": "fred-CPIAUCSL-yoy",
-   "id": "CPIAUCSL",
-   "name": "美國 CPI 年增率",
-   "yoy": true,
-   "latest": {
-    "date": "2026-11-01",
-    "value": 3.73
-   },
-   "page": "https://fred.stlouisfed.org/series/CPIAUCSL"
-  },
-  {
-   "key": "fred-CPILFESL-yoy",
-   "id": "CPILFESL",
-   "name": "美國核心 CPI 年增率",
-   "yoy": true,
-   "latest": {
-    "date": "2026-11-01",
-    "value": 2.93
-   },
-   "page": "https://fred.stlouisfed.org/series/CPILFESL"
-  },
-  {
-   "key": "fred-PCEPILFE-yoy",
-   "id": "PCEPILFE",
-   "name": "美國核心 PCE 年增率",
-   "yoy": true,
-   "latest": {
-    "date": "2026-10-01",
-    "value": 3.26
-   },
-   "page": "https://fred.stlouisfed.org/series/PCEPILFE"
-  },
-  {
    "key": "fred-UNRATE",
    "id": "UNRATE",
    "name": "美國失業率",
@@ -319,50 +121,6 @@
     "value": 159209
    },
    "page": "https://fred.stlouisfed.org/series/PAYEMS"
-  },
-  {
-   "key": "fred-GDPC1-yoy",
-   "id": "GDPC1",
-   "name": "美國實質 GDP 年增率",
-   "yoy": true,
-   "latest": {
-    "date": "2026-07-01",
-    "value": 2.29
-   },
-   "page": "https://fred.stlouisfed.org/series/GDPC1"
-  },
-  {
-   "key": "fred-INDPRO",
-   "id": "INDPRO",
-   "name": "美國工業生產指數",
-   "yoy": false,
-   "latest": {
-    "date": "2026-11-01",
-    "value": 102.2902
-   },
-   "page": "https://fred.stlouisfed.org/series/INDPRO"
-  },
-  {
-   "key": "fred-RSAFS",
-   "id": "RSAFS",
-   "name": "美國零售銷售",
-   "yoy": false,
-   "latest": {
-    "date": "2026-11-01",
-    "value": 748738
-   },
-   "page": "https://fred.stlouisfed.org/series/RSAFS"
-  },
-  {
-   "key": "fred-MORTGAGE30US",
-   "id": "MORTGAGE30US",
-   "name": "美國 30 年期房貸利率",
-   "yoy": false,
-   "latest": {
-    "date": "2026-12-17",
-    "value": 7.15
-   },
-   "page": "https://fred.stlouisfed.org/series/MORTGAGE30US"
   },
   {
    "key": "fred-WALCL",
@@ -1231,6 +989,94 @@
   }
  ],
  "failed": [
+  {
+   "fred": "NASDAQCOM",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQCOM"
+  },
+  {
+   "fred": "DGS10",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10"
+  },
+  {
+   "fred": "T10Y2Y",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=T10Y2Y"
+  },
+  {
+   "fred": "T10Y3M",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=T10Y3M"
+  },
+  {
+   "fred": "DFII10",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFII10"
+  },
+  {
+   "fred": "T10YIE",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=T10YIE"
+  },
+  {
+   "fred": "THREEFYTP10",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=THREEFYTP10"
+  },
+  {
+   "fred": "DFEDTARU",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU"
+  },
+  {
+   "fred": "DFEDTAR",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTAR"
+  },
+  {
+   "fred": "BAMLC0A0CM",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLC0A0CM"
+  },
+  {
+   "fred": "BAMLC0A4CBBB",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLC0A4CBBB"
+  },
+  {
+   "fred": "DEXTAUS",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXTAUS"
+  },
+  {
+   "fred": "DEXUSAL",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXUSAL"
+  },
+  {
+   "fred": "DEXCHUS",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXCHUS"
+  },
+  {
+   "fred": "DHHNGSP",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=DHHNGSP"
+  },
+  {
+   "fred": "CPIAUCSL",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL"
+  },
+  {
+   "fred": "CPILFESL",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPILFESL"
+  },
+  {
+   "fred": "PCEPILFE",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPILFE"
+  },
+  {
+   "fred": "GDPC1",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=GDPC1"
+  },
+  {
+   "fred": "INDPRO",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=INDPRO"
+  },
+  {
+   "fred": "RSAFS",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=RSAFS"
+  },
+  {
+   "fred": "MORTGAGE30US",
+   "error": "HTTP 403 https://fred.stlouisfed.org/graph/fredgraph.csv?id=MORTGAGE30US"
+  },
   {
    "sec": "AMZN",
    "concept": "rnd"
