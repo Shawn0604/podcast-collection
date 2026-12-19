@@ -12,11 +12,13 @@ assert.strictEqual(its[0].label, '對你的影響');
 assert.strictEqual(its[1].next, '');
 const h = m.assemble(j, m.KEYS, 'tok', {}).html;
 assert(h.includes('今天一句話'), '有今天一句話');
-assert(h.includes('接下來看</b>　日圓會不會止跌'), '接下來看排進灰框');
-assert(!/閱讀原文 →|收聽 →/.test(h), '每則的按鈕拿掉');
+assert(/接下來看<\/b>　<span[^>]*>日圓會不會止跌/.test(h), '接下來看排在對你的影響下面');
+assert(!/border:1\.5px solid|閱讀原文 →/.test(h), '每則的框線按鈕拿掉（改成小字「閱讀全文 →」）');
+assert(h.includes('閱讀全文 →') && h.includes('收聽 →'), '來源小字後面有閱讀全文／收聽');
+assert(h.includes('#FFF9F3') && h.includes('Noto Serif TC'), 'A 報紙精品：米白底、明體標題');
 assert(h.indexOf('>市場數字<') > h.indexOf('>Podcast 精選<'), '市場數字在新聞後面');
 assert(h.indexOf('>市場數字<') < h.indexOf('>接下來要看<'), '市場數字在接下來要看前面');
-assert.strictEqual((h.match(/font-size:26px;font-weight:800/g) || []).length, 3, '三張卡片');
+assert.strictEqual((h.match(/font-size:28px;font-weight:700;line-height:1;color:#990F3D/g) || []).length, 3, '今日重點三列');
 // 解析不出來就照原樣放
 const j2 = JSON.parse(JSON.stringify(j)); j2.sections.tw.html = '<div style="margin:6px 0">怪格式<a href="https://x.test" style="font-size:16px">x</a></div>';
 assert(m.assemble(j2, m.KEYS, '', {}).html.includes('怪格式'), '解析失敗照原樣');
