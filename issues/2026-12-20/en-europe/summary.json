@@ -1,0 +1,48 @@
+{
+ "date": "2026-12-20",
+ "subject": "📬 Week in review | The ECB hikes, the UK holds",
+ "headline": "The ECB hiked and the UK held, while the US-China truce looks set to roll on",
+ "takeaways": [
+  "The ECB hiked for the third time this year. Euro loans may stay pricey into spring.",
+  "The Bank of England held at 4% in a tight vote. February could still bring a hike.",
+  "China says it'll work to extend its US trade truce. That may spare exporters a January tariff shock."
+ ],
+ "takeaway_events": [
+  "ECB December decision",
+  "BoE December decision",
+  "US-China trade truce and G20"
+ ],
+ "items": 6,
+ "dropped": [
+  {
+   "title": "Bundesbank sees 3.2% German inflation next year",
+   "why": "A forecast that backs the ECB story; one ECB item is enough for the week"
+  },
+  {
+   "title": "UK inflation holds at 3.6%",
+   "why": "Folded into the week's Bank of England decision"
+  },
+  {
+   "title": "UK scraps its car finance payout plan",
+   "why": "UK-only consumer issue, smaller than the rate calls"
+  },
+  {
+   "title": "BP leaves the North Sea",
+   "why": "Monday deal with little follow-up; cut to stay under the word limit"
+  },
+  {
+   "title": "Andy Jassy on All-In",
+   "why": "Cut to stay under the word limit"
+  },
+  {
+   "title": "Micron slips despite record sales",
+   "why": "Same chip-swing story as Nvidia; one item is enough"
+  },
+  {
+   "title": "Japan hikes to a 31-year high",
+   "why": "Covered in the Asia edition; Europe readers got the ECB and BoE"
+  }
+ ],
+ "leads": [],
+ "notes": "Weekly review built from this week's en-europe issues; links reused from those (already webfetch-verified). New: AP (via Inquirer) Dec 17 on China extending the trade truce, fetched today. markets_world.js could not reach Yahoo; used markets_table.js --en --week offline. Removed babypips as ECB confirm source."
+}

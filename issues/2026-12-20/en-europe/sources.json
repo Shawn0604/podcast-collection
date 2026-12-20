@@ -1,0 +1,116 @@
+{
+ "date": "2026-12-20",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Euronews",
+   "title": "The ECB hikes a third time",
+   "url": "https://www.euronews.com/2026/12/17/lagarde-defends-ecb-rate-hike-but-warns-of-cloud-of-uncertainty",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "ECB December decision",
+   "published": "2026-12-17",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "Sets borrowing costs for eurozone mortgages and savings"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "GazeWire",
+   "title": "The UK holds, just barely",
+   "url": "https://gazewire.com/economy/macroeconomics/bank-of-england-holds-bank-rate-at-4-and-keeps-a-february-hike-in-play",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "BoE December decision",
+   "published": "2026-12-17",
+   "tier": "原始報導",
+   "confirm": "https://www.theukpulse.co.uk/business/world-of-business/bank-of-england-holds-rates-at-4-in-tight-vote-as-february-increase-looms",
+   "why": "A 5-4 split shows UK rates are near a turning point"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "AP (via Inquirer)",
+   "title": "China says the truce will roll on",
+   "url": "https://www.inquirer.com/news/nation-world/china-extending-trade-truce-united-states-20261217.html",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "US-China trade truce and G20",
+   "published": "2026-12-17",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "A lapse would bring back the highest US tariffs on China and shake global trade"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Euronext (Reuters)",
+   "title": "Novo's new weight-loss shot approved",
+   "url": "https://live.euronext.com/en/financial-news/novo-gets-us-approval-next-gen-obesity-drug-race-lilly",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "Novo Glemway approval",
+   "published": "2026-12-18",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/markets/stocks/articles/novo-nordisk-stocks-fall-3-180022399.html",
+   "why": "Novo is one of Europe's biggest companies and its comeback plan rests on this drug"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "Goldman's Hatzius and Snider on What Stocks and the Economy Will Do in 2027",
+   "url": "https://omny.fm/shows/odd-lots/goldmans-hatzius-and-snider-on-what-stocks-and-the-economy-will-do-in-2027",
+   "length": "56 min",
+   "verified": "media.json",
+   "event": "2027 outlook",
+   "published": "2026-12-18",
+   "tier": "",
+   "confirm": "",
+   "why": "A big-picture view of 2027 as central banks tighten together"
+  },
+  {
+   "section": "ai",
+   "title": "Nvidia's wild week",
+   "url": "https://www.fool.com/coverage/stock-market-today/2026/12/17/stock-market-today-dec-17-nvidia-jumps-on-renewed-ai-chip-demand-ahead-of-micron-earnings/",
+   "verified": "webfetch",
+   "type": "News",
+   "source": "The Motley Fool",
+   "length": "3-min read",
+   "event": "Nvidia swings",
+   "published": "2026-12-17",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/markets/article/nvidia-stock-falls-2-stock-hits-new-2026-low-as-headwinds-mount-162034358.html",
+   "why": "Nvidia's moves drive TSMC and Asia's chip supply chain"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US jobs report",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BoE",
+   "title": "Bank of England decision",
+   "url": "https://www.bankofengland.co.uk/news/2026/september/monetary-policy-committee-dates-for-2027",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "ECB decision",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
