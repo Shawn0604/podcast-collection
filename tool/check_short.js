@@ -122,6 +122,9 @@ const isS60 = j => !reverted(j) && (String(j.date || '') >= S60_FROM || (String(
 const OPEN1_FROM = '2026-12-19';
 // 傍晚改發 6 支獨立短片（使用者 2026-12-18：「為啥不要直接獨立做更短的影片」→「照這個方式做」。12/02–12/17 FB 精華占觀看 87%、追蹤 84%；破 1,000 的 7 支精華都是 10–13 秒、6 支是 4–5 句、4 個以上數字）：
 //   b/short.json 寫 "solo": true，6 場 beat 各是一支獨立短片（可以是不同的事）＋最後一場 question（只是流程需要，不發）。主影片不發，6 場各剪成一支、全部發
+// 2026-12-21 起每支要寫 field（領域），6 支各不相同，標籤也不能重疊（使用者 2026-12-21「照這個改」：12/20 六支有三支講央行利率，英國央行只有 1 次觀看；
+//   FB 洞察看得到同主題的第二支幾乎不推，Meta Reels 系統卡把「與其他 Reels 的相似度」列為依據）
+const SOLO_FIELD_FROM = '2026-12-21', SOLO_FIELDS = ['台股', '台灣經濟', '匯率', '央行利率', '美國經濟', '國際政經', '科技產業', '個別公司', '能源原物料', '房市', '消費生活', '其他'];
 const SOLO_FROM = '2026-12-19', LIMITS6SOLO = { scenes: [7, 7], chars: [200, 360] }, SOLO_BEAT = { lines: [4, 5], chars: [28, 42], nums: 4 };
 // 字數上限 42（2026-12-19 核對）：12/13–12/18 實際 30 段精華，Charon 每字 0.2–0.42 秒（中位數 0.32）＋片尾約 1 秒；範本 12/02 南韓那段約 42 字＝13.7 秒。
 //   52 字在慢的那天會到 15–17 秒（14 秒以上的精華中位數只有 12 次觀看）
@@ -143,6 +146,19 @@ function soloCheck(j, errors, warns) {
     if (!hd || hd.length > 12 || !hh || hh.length > 12) errors.push(at + '：要寫 head（這支的標題前半，12 字內）和 head_hl（亮綠色的後半，12 字內），畫面最上方兩行大字');
     if (!String(s.caption || '').trim() || String(s.caption).length > 160) errors.push(at + '：要寫 caption（這支的貼文說明，60–160 字，括號寫來源）');
   });
+  if (String(j.date) < SOLO_FIELD_FROM) return;
+  const beats = sc.slice(0, -1), seen = {};
+  beats.forEach((s, i) => {
+    const at = '第 ' + (i + 1) + ' 支短片', f = String(s.field || '');
+    if (!SOLO_FIELDS.includes(f)) return errors.push(at + '：要寫 field（領域），只能是 ' + SOLO_FIELDS.join('、') + '，現在「' + f + '」');
+    if (seen[f] != null) errors.push(at + '：領域「' + f + '」和第 ' + (seen[f] + 1) + ' 支一樣，6 支要 6 個不同領域（同主題 FB 只推一支）');
+    else seen[f] = i;
+  });
+  const tg = beats.map(s => (Array.isArray(s.tags) ? s.tags : []).map(x => String(x).trim()).filter(x => x.length >= 2));
+  for (let a = 0; a < tg.length; a++) for (let b = a + 1; b < tg.length; b++) {
+    const hit = tg[a].find(x => tg[b].some(y => x.includes(y) || y.includes(x)));
+    if (hit) errors.push('第 ' + (a + 1) + ' 支和第 ' + (b + 1) + ' 支的標籤重疊（' + hit + '）：同一個機構或同一件事只能出現在一支');
+  }
 }
 
 const OPEN1_LEAD = /^(跟|和|與|這|那|其中|另一邊|另外|也|而|但|可是|不過|所以|因為|還有|接著|然後|同時|至於)/;

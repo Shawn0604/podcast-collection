@@ -130,6 +130,7 @@ assert.deepStrictEqual([R.slotOf(S.captionOf(sb, 'facebook')), R.slotOf(S.captio
   const hrs = [...sp.matchAll(/from: (\d+)/g)].map(m => +m[1]).concat([9]).sort((x, y) => x - y);
   assert.deepStrictEqual(hrs, [3, 6, 9, 12, 16, 20], 'CLIP_PLAN_SPACED 時段 3、6、（9 完整版）、12、16、20');
   assert.ok(hrs.every((h, i) => !i || h - hrs[i - 1] >= 3) && 24 + hrs[0] - hrs[hrs.length - 1] >= 3, '每支至少隔 3 小時');
+  assert.ok(!/n: [1-4],/.test(sp) && /n: 9, from: 16, to: 18, prev: true/.test(sp), '12/21 起不發早上那支剪的精華（同主題第二支 FB 不推），16 點是昨天的精華 9');
   assert.ok(/d >= SPACED_FROM \? CLIP_PLAN_SPACED/.test(gs), 'clipPlanOf 12/21 起用 CLIP_PLAN_SPACED');
   assert.ok(/sorted\(range\(len\(scenes\) - 1\), key=lambda i: \(-score/.test(rd('tool/explainer/clips.py')), 'clips.py 獨立短片照分數排（精華 5 最好）');
   const plan = (/const CLIP_PLAN = \[([\s\S]*?)\];/.exec(gs) || [])[1] || '';

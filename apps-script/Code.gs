@@ -68,8 +68,10 @@ const CLIP_PLAN_SOLO = [
 const SPACED_FROM = '2026-12-21';
 const CLIP_PLAN_SPACED = [
   { n: 6, from: 3, to: 5, prev: true }, { n: 7, from: 6, to: 8, prev: true }, { n: 8, from: 12, to: 14, prev: true },
-  { n: 1, from: 16, to: 18 }, { n: 5, from: 20, to: 22 },
+  { n: 9, from: 16, to: 18, prev: true }, { n: 5, from: 20, to: 22 },
 ];
+// 2026-12-21 起 16 點改發昨天傍晚第 5 好的獨立短片（精華 9），不再發早上那支剪的精華 1（使用者 2026-12-21「照這個改」）：FB 洞察 12/18 完整版「台灣央行升息」1,096 次（99% 非追蹤者），
+//   同一件事剪的精華 1、2 只有 3、7 次，沒有任何限制提示＝FB 推過一支就不太推同主題第二支（Meta Reels 系統卡列「與其他 Reels 的相似度」）。同一主題一天最多 2 支
 const clipPlanOf = d => d >= SPACED_FROM ? CLIP_PLAN_SPACED : d >= SOLO_FROM ? CLIP_PLAN_SOLO : d >= SHORTS_1203_FROM ? CLIP_PLAN : CLIP_PLAN_1216;
 // 傍晚那支中文（issues/日期/b，2026-12-03）：台北 17 點起發完整版（routine 14:00 那次寫；12/5–12/6 試過 15 點起，Facebook 兩天各只給 10、12 次，17 點時 559、827 次，使用者 2026-12-06 同意改回 17 點）。網站上有落地頁 /v/日期/b/＝稿子推上來了才觸發，
 // 還沒有就下一小時再看，到 20 點為止（short.yml 發文時會自己產生影片，推上來時影片沒做成也補得回來）
