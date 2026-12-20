@@ -1,10 +1,10 @@
 {
- "checked_at": "2026-12-14T05:59:59.127Z",
- "date": "2026-12-14",
- "snapshot_at": "2026-12-14T05:58:42.855Z",
+ "checked_at": "2026-12-20T19:42:41.420Z",
+ "date": "2026-12-21",
+ "snapshot_at": "2026-12-20T19:41:26.512Z",
  "fetch_note": null,
  "sample": {
-  "n": 282,
+  "n": 288,
   "channels": 6,
   "peer_channels": 6,
   "max_seconds": 90,
@@ -12,7 +12,7 @@
   "max_age": 35,
   "enough": true,
   "min_n": 200,
-  "archive": 1955
+  "archive": 2043
  },
  "rules": [
   {
@@ -32,33 +32,33 @@
     "window": "7–90 天"
    },
    "now": {
-    "x": 1.24,
+    "x": 1.14,
     "lo": 0.72,
-    "hi": 2,
-    "n": 44,
-    "top": 18,
-    "bottom": 12
+    "hi": 1.74,
+    "n": 60,
+    "top": 22,
+    "bottom": 17
    },
    "verdict": "減弱",
-   "streak": 1,
+   "streak": 2,
    "ours": "同方向",
    "ours_detail": {
     "with": {
-     "n": 24,
-     "reach": 27683,
-     "follows": 75,
-     "per1k": 2.71,
-     "median_reach": 176.5
+     "n": 37,
+     "reach": 29745,
+     "follows": 76,
+     "per1k": 2.56,
+     "median_reach": 168
     },
     "without": {
-     "n": 43,
-     "reach": 65879,
-     "follows": 116,
-     "per1k": 1.76,
-     "median_reach": 195
+     "n": 53,
+     "reach": 67503,
+     "follows": 117,
+     "per1k": 1.73,
+     "median_reach": 193
     }
    },
-   "action": "watch",
+   "action": "keep",
    "examples": [
     {
      "title": "黃仁勳：「有時我談到比較好的條件，有時比較差」跟台積電做生意快 30 年",
@@ -68,63 +68,18 @@
     {
      "title": "台灣唯一的頭等艙，台北飛洛杉磯來回一張46萬｜張國煒 张国炜 Chang Kuo-wei 星宇航空 STARLUX",
      "ch": "@asiamoneydrama",
-     "ratio": 35.16
+     "ratio": 35.74
     },
     {
      "title": "黃仁勳：「台灣真的應該得到肯定」他說在台積電亞利桑那廠致詞，台下三分之二是台灣人",
      "ch": "@AI時代說明書",
-     "ratio": 23.86
-    }
-   ]
-  },
-  {
-   "id": "elder",
-   "section": "一之 2 長輩關",
-   "name": "退休、勞保、存股、ETF、買賣時機",
-   "expect": "up",
-   "baseline": null,
-   "now": null,
-   "verdict": "樣本不足",
-   "streak": 0,
-   "ours": "樣本不足",
-   "ours_detail": {
-    "with": {
-     "n": 3,
-     "reach": 941,
-     "follows": 2,
-     "per1k": 2.13,
-     "median_reach": 15
-    },
-    "without": {
-     "n": 64,
-     "reach": 92621,
-     "follows": 189,
-     "per1k": 2.04,
-     "median_reach": 192.5
-    }
-   },
-   "action": "wait",
-   "examples": [
-    {
-     "title": "一票 30 元，六都市長補貼 2.6 億誰領多少？",
-     "ch": "@鯨魚觀點WhalesReview-q1l",
-     "ratio": 49.61
-    },
-    {
-     "title": "司馬玉嬌780萬買的透天厝，為什麼710萬就賣掉？｜司馬玉嬌 司马玉娇 Sima Yu-chiao",
-     "ch": "@asiamoneydrama",
-     "ratio": 33.21
-    },
-    {
-     "title": "前監察院長王建煊辦的養老院「天使居」，高檔照顧不收錢；他說，有人把房子捐給他們：「我的房子不要了，我老了，捐給你」，一千",
-     "ch": "@asiamoneydrama",
-     "ratio": 9.14
+     "ratio": 24.26
     }
    ]
   },
   {
    "id": "fresh_number",
-   "section": "一之 3 新鮮關、二 第一句",
+   "section": "一之 2 新鮮關、二 第一句",
    "name": "前 12 字有大數字",
    "expect": "up",
    "baseline": {
@@ -139,30 +94,30 @@
     "window": "7–90 天"
    },
    "now": {
-    "x": 0.74,
-    "lo": 0.45,
-    "hi": 1.31,
-    "n": 38,
-    "top": 11,
-    "bottom": 16
+    "x": 0.87,
+    "lo": 0.55,
+    "hi": 1.56,
+    "n": 36,
+    "top": 10,
+    "bottom": 15
    },
    "verdict": "不明顯",
    "streak": 0,
    "ours": "相反",
    "ours_detail": {
     "with": {
-     "n": 38,
-     "reach": 29019,
-     "follows": 37,
-     "per1k": 1.28,
-     "median_reach": 192.5
+     "n": 58,
+     "reach": 32363,
+     "follows": 40,
+     "per1k": 1.24,
+     "median_reach": 176.5
     },
     "without": {
-     "n": 29,
-     "reach": 64543,
-     "follows": 154,
-     "per1k": 2.39,
-     "median_reach": 30
+     "n": 32,
+     "reach": 64885,
+     "follows": 153,
+     "per1k": 2.36,
+     "median_reach": 28
     }
    },
    "action": "experiment",
@@ -170,17 +125,17 @@
     {
      "title": "一票 30 元，六都市長補貼 2.6 億誰領多少？",
      "ch": "@鯨魚觀點WhalesReview-q1l",
-     "ratio": 49.61
+     "ratio": 72.25
     },
     {
      "title": "司馬玉嬌780萬買的透天厝，為什麼710萬就賣掉？｜司馬玉嬌 司马玉娇 Sima Yu-chiao",
      "ch": "@asiamoneydrama",
-     "ratio": 33.21
+     "ratio": 36.72
     },
     {
      "title": "八年前第三名，這次贏 5 萬票：新竹縣長鄭朝方",
      "ch": "@鯨魚觀點WhalesReview-q1l",
-     "ratio": 16.35
+     "ratio": 23.81
     }
    ],
    "test": null
@@ -202,50 +157,51 @@
     "window": "7–90 天"
    },
    "now": {
-    "x": 0.84,
-    "lo": 0.53,
-    "hi": 1.37,
-    "n": 99,
-    "top": 25,
-    "bottom": 37
+    "x": 1.09,
+    "lo": 0.69,
+    "hi": 1.72,
+    "n": 95,
+    "top": 31,
+    "bottom": 33
    },
    "verdict": "不明顯",
    "streak": 0,
-   "ours": "樣本不足",
+   "ours": "相反",
    "ours_detail": {
     "with": {
-     "n": 7,
-     "reach": 1217,
+     "n": 10,
+     "reach": 1237,
      "follows": 3,
-     "per1k": 2.47,
-     "median_reach": 30
+     "per1k": 2.43,
+     "median_reach": 10
     },
     "without": {
-     "n": 60,
-     "reach": 92345,
-     "follows": 188,
-     "per1k": 2.04,
-     "median_reach": 192.5
+     "n": 80,
+     "reach": 96011,
+     "follows": 190,
+     "per1k": 1.98,
+     "median_reach": 177.5
     }
    },
-   "action": "keep",
+   "action": "experiment",
    "examples": [
     {
      "title": "吳宗憲給媽媽的紅包很薄，媽媽為什麼馬上打電話問他是不是過得不好？｜吳宗憲 憲哥",
      "ch": "@asiamoneydrama",
-     "ratio": 202.89
+     "ratio": 234.76
     },
     {
      "title": "陽帆從小沒離開過媽媽，每天陪她聊一小時｜陽帆 阳帆 Yang Fan",
      "ch": "@asiamoneydrama",
-     "ratio": 134.91
+     "ratio": 145.15
     },
     {
-     "title": "8律師死磕12小時！兩黨議員集體破防：週四公開直播烤架",
-     "ch": "@SiliconPlaybook",
-     "ratio": 28.56
+     "title": "張忠謀：「他是不太懂半導體業」奧特曼找上門，一年要幾個晶圓廠",
+     "ch": "@AI時代說明書",
+     "ratio": 19.84
     }
-   ]
+   ],
+   "test": null
   },
   {
    "id": "person",
@@ -264,48 +220,48 @@
     "window": "7–90 天"
    },
    "now": {
-    "x": 1.95,
-    "lo": 1.23,
-    "hi": 3.01,
-    "n": 112,
-    "top": 53,
-    "bottom": 35
+    "x": 1.21,
+    "lo": 0.86,
+    "hi": 1.73,
+    "n": 120,
+    "top": 45,
+    "bottom": 39
    },
-   "verdict": "成立",
-   "streak": 0,
+   "verdict": "減弱",
+   "streak": 1,
    "ours": "相反",
    "ours_detail": {
     "with": {
-     "n": 8,
-     "reach": 5618,
+     "n": 9,
+     "reach": 5957,
      "follows": 8,
-     "per1k": 1.42,
-     "median_reach": 538.5
+     "per1k": 1.34,
+     "median_reach": 493
     },
     "without": {
-     "n": 59,
-     "reach": 87944,
-     "follows": 183,
-     "per1k": 2.08,
-     "median_reach": 176
+     "n": 81,
+     "reach": 91291,
+     "follows": 185,
+     "per1k": 2.03,
+     "median_reach": 156
     }
    },
    "action": "experiment",
    "examples": [
-    {
-     "title": "黃仁勳和太太跳舞，真的沒看她？一格一格數給你看｜黃仁勳",
-     "ch": "@asiamoneydrama",
-     "ratio": 167.26
-    },
     {
      "title": "黃仁勳：「有時我談到比較好的條件，有時比較差」跟台積電做生意快 30 年",
      "ch": "@AI時代說明書",
      "ratio": 92.19
     },
     {
-     "title": "全場都在逼他，只有一人替他說公道話！黃仁勳當場剖白",
+     "title": "黃仁勳連說三次「I disagree, sir」：參議員說他主張最好的晶片賣中國不設限｜黃仁勳 黄仁勋 Jensen H",
+     "ch": "@asiamoneydrama",
+     "ratio": 68.55
+    },
+    {
+     "title": "晶片卡死就贏？黃仁勳拿稀土反殺國會",
      "ch": "@SiliconPlaybook",
-     "ratio": 76.94
+     "ratio": 54.68
     }
    ],
    "test": null
@@ -327,48 +283,48 @@
     "window": "7–90 天"
    },
    "now": {
-    "x": 0.63,
-    "lo": 0.42,
-    "hi": 0.94,
-    "n": 87,
-    "top": 23,
-    "bottom": 35
+    "x": 0.72,
+    "lo": 0.53,
+    "hi": 1,
+    "n": 97,
+    "top": 22,
+    "bottom": 40
    },
-   "verdict": "改變",
-   "streak": 1,
+   "verdict": "成立",
+   "streak": 0,
    "ours": "n/a",
    "ours_detail": {
     "with": {
-     "n": 6,
-     "reach": 8497,
-     "follows": 36,
-     "per1k": 4.24,
-     "median_reach": 254.5
+     "n": 8,
+     "reach": 8839,
+     "follows": 37,
+     "per1k": 4.19,
+     "median_reach": 171
     },
     "without": {
-     "n": 61,
-     "reach": 85065,
-     "follows": 155,
-     "per1k": 1.82,
-     "median_reach": 192
+     "n": 82,
+     "reach": 88409,
+     "follows": 156,
+     "per1k": 1.76,
+     "median_reach": 172
     }
    },
-   "action": "watch",
+   "action": "keep",
    "examples": [
     {
      "title": "吳宗憲給媽媽的紅包很薄，媽媽為什麼馬上打電話問他是不是過得不好？｜吳宗憲 憲哥",
      "ch": "@asiamoneydrama",
-     "ratio": 202.89
-    },
-    {
-     "title": "黃仁勳和太太跳舞，真的沒看她？一格一格數給你看｜黃仁勳",
-     "ch": "@asiamoneydrama",
-     "ratio": 167.26
+     "ratio": 234.76
     },
     {
      "title": "一票 30 元，六都市長補貼 2.6 億誰領多少？",
      "ch": "@鯨魚觀點WhalesReview-q1l",
-     "ratio": 49.61
+     "ratio": 72.25
+    },
+    {
+     "title": "王彩樺在餐廳巧遇小禎、佩甄就說她請客，一頓被點到三萬多，她為什麼每次都先把信用卡交給服務生？｜王彩樺",
+     "ch": "@asiamoneydrama",
+     "ratio": 56.54
     }
    ]
   },
@@ -379,12 +335,12 @@
    "expect": "none",
    "baseline": null,
    "now": {
-    "x": 0.69,
-    "lo": 0.44,
-    "hi": 1.03,
-    "n": 58,
-    "top": 16,
-    "bottom": 22
+    "x": 0.7,
+    "lo": 0.48,
+    "hi": 1.07,
+    "n": 48,
+    "top": 14,
+    "bottom": 18
    },
    "verdict": "成立",
    "streak": 0,
@@ -398,11 +354,11 @@
      "median_reach": 0
     },
     "without": {
-     "n": 67,
-     "reach": 93562,
-     "follows": 191,
-     "per1k": 2.04,
-     "median_reach": 192
+     "n": 90,
+     "reach": 97248,
+     "follows": 193,
+     "per1k": 1.98,
+     "median_reach": 172
     }
    },
    "action": "keep",
@@ -410,17 +366,17 @@
     {
      "title": "全場都在逼他，只有一人替他說公道話！黃仁勳當場剖白",
      "ch": "@SiliconPlaybook",
-     "ratio": 76.94
+     "ratio": 36.76
     },
     {
-     "title": "脫皮衣坐邁巴赫進國會！黃仁勳像走進《教父》片場",
-     "ch": "@SiliconPlaybook",
-     "ratio": 30.18
+     "title": "黃仁勳回來了！宣布前一晚，川普打電話要他答應一件事｜黃仁勳 黄仁勋 Jensen Huang",
+     "ch": "@asiamoneydrama",
+     "ratio": 22.84
     },
     {
-     "title": "8律師死磕12小時！兩黨議員集體破防：週四公開直播烤架",
+     "title": "台積電總裁太敢講！亞利桑那現場點名ASML與應材，一句話看懂明年科技股底氣",
      "ch": "@SiliconPlaybook",
-     "ratio": 28.56
+     "ratio": 16.51
     }
    ]
   },
@@ -431,88 +387,114 @@
    "expect": "none",
    "baseline": null,
    "now": {
-    "x": 0.57,
-    "lo": 0.31,
-    "hi": 1.06,
-    "n": 23,
-    "top": 9,
-    "bottom": 10
+    "x": 0.75,
+    "lo": 0.36,
+    "hi": 1.58,
+    "n": 18,
+    "top": 5,
+    "bottom": 8
    },
-   "verdict": "成立",
+   "verdict": "樣本不足",
    "streak": 0,
    "ours": "n/a",
    "ours_detail": {
     "with": {
      "n": 2,
-     "reach": 377,
+     "reach": 378,
      "follows": 1,
      "per1k": 2.65,
-     "median_reach": 188.5
+     "median_reach": 189
     },
     "without": {
-     "n": 65,
-     "reach": 93185,
-     "follows": 190,
-     "per1k": 2.04,
-     "median_reach": 192
+     "n": 88,
+     "reach": 96870,
+     "follows": 192,
+     "per1k": 1.98,
+     "median_reach": 172
     }
    },
-   "action": "keep",
+   "action": "wait",
    "examples": [
     {
      "title": "《台灣霹靂火》劉文聰的演員秦楊，爆紅以前跑龍套一整年只賺18萬，後來在大陸賠了上億｜秦楊 秦杨 Chin Yang",
      "ch": "@asiamoneydrama",
-     "ratio": 21.39
-    },
-    {
-     "title": "總法務進小黑屋，證詞竟跟黃仁勳打架！輝達隔夜收跌 3%",
-     "ch": "@SiliconPlaybook",
-     "ratio": 9.98
+     "ratio": 21.77
     },
     {
      "title": "張忠謀：「我嚇了一大跳」蘋果把第一批 16 奈米訂單給三星，台積電隔年就拿回獨家",
      "ch": "@AI時代說明書",
-     "ratio": 9.75
+     "ratio": 9.8
+    },
+    {
+     "title": "總法務進小黑屋，證詞竟跟黃仁勳打架！輝達隔夜收跌 3%",
+     "ch": "@SiliconPlaybook",
+     "ratio": 4.77
     }
    ]
   }
  ],
- "hot": [],
+ "hot": [
+  {
+   "name": "台積電",
+   "x": 2.34,
+   "lo": 1.4,
+   "hi": 4.66,
+   "n": 23,
+   "channels": 5,
+   "examples": [
+    {
+     "title": "黃仁勳：「有時我談到比較好的條件，有時比較差」跟台積電做生意快 30 年",
+     "ch": "@AI時代說明書",
+     "ratio": 92.19
+    },
+    {
+     "title": "黃仁勳：「台灣真的應該得到肯定」他說在台積電亞利桑那廠致詞，台下三分之二是台灣人",
+     "ch": "@AI時代說明書",
+     "ratio": 24.26
+    },
+    {
+     "title": "台積電總裁太敢講！亞利桑那現場點名ASML與應材，一句話看懂明年科技股底氣",
+     "ch": "@SiliconPlaybook",
+     "ratio": 16.51
+    }
+   ]
+  }
+ ],
  "cooling": [],
  "topic_tests": [],
  "ours": {
-  "n": 67,
-  "per1k_7d": 1.5,
+  "n": 90,
+  "per1k_7d": 1.2,
   "extra": {
    "date_open": {
     "with": {
-     "n": 3,
-     "reach": 1004,
-     "follows": 2,
-     "per1k": 1.99,
-     "median_reach": 293
+     "n": 4,
+     "reach": 1768,
+     "follows": 3,
+     "per1k": 1.7,
+     "median_reach": 487
     },
     "without": {
-     "n": 64,
-     "reach": 92558,
-     "follows": 189,
-     "per1k": 2.04,
-     "median_reach": 185
+     "n": 86,
+     "reach": 95480,
+     "follows": 190,
+     "per1k": 1.99,
+     "median_reach": 168
     }
    },
    "num_big": {
     "with": {
-     "n": 51,
-     "reach": 75686,
-     "follows": 148,
-     "per1k": 1.96,
-     "median_reach": 193
+     "n": 74,
+     "reach": 79371,
+     "follows": 151,
+     "per1k": 1.9,
+     "median_reach": 176.5
     },
     "without": {
      "n": 16,
-     "reach": 17876,
-     "follows": 43,
-     "per1k": 2.41,
+     "reach": 17877,
+     "follows": 42,
+     "per1k": 2.35,
      "median_reach": 21
     }
    }
@@ -529,6 +511,33 @@
  "dropped": [],
  "expired": [],
  "history": [
+  {
+   "date": "2026-12-21",
+   "n": 288,
+   "verdicts": {
+    "taiwan": "減弱",
+    "fresh_number": "不明顯",
+    "abstract": "不明顯",
+    "person": "減弱",
+    "question": "成立",
+    "exclaim": "成立",
+    "shock": "樣本不足"
+   },
+   "actions": {
+    "taiwan": "keep",
+    "fresh_number": "experiment",
+    "abstract": "experiment",
+    "person": "experiment",
+    "question": "keep",
+    "exclaim": "keep",
+    "shock": "wait"
+   },
+   "hot": [
+    "台積電"
+   ],
+   "per1k": 1.2,
+   "conflicts": {}
+  },
   {
    "date": "2026-12-14",
    "n": 282,
@@ -585,17 +594,17 @@
   }
  ],
  "summary": [
-  "同類（6 個同類頻道、90 秒內、發片 7–35 天） 282 支，來自 6 個頻道；成立 3 條、不明顯 2 條、減弱 1 條、改變 1 條、樣本不足 1 條",
-  "台灣角度：基準 ×2.13（1.11–4.29） → 這週 ×1.24（0.72–2），減弱；我們自己 同方向 → 先看下週",
-  "退休、勞保、存股、ETF、買賣時機：基準 — → 這週 —，樣本不足；我們自己 樣本不足 → 樣本不夠、不改",
-  "前 12 字有大數字：基準 ×0.74（0.46–1.33） → 這週 ×0.74（0.45–1.31），不明顯；我們自己 相反 → 要排 A/B，一週只排一個，下週再排",
-  "跟台灣、跟錢都沒關係：基準 ×0.84（0.56–1.35） → 這週 ×0.84（0.53–1.37），不明顯；我們自己 樣本不足 → 不用改",
-  "有名人：基準 ×2.01（1.18–3.36） → 這週 ×1.95（1.23–3.01），成立；我們自己 相反 → 要排 A/B，一週只排一個，下週再排",
-  "問句：基準 ×1.27（0.9–1.75） → 這週 ×0.63（0.42–0.94），改變；我們自己 n/a → 先看下週",
-  "驚嘆號：基準 — → 這週 ×0.69（0.44–1.03），成立；我們自己 n/a → 不用改",
-  "聳動字（崩、暴、竟、爆…）：基準 — → 這週 ×0.57（0.31–1.06），成立；我們自己 n/a → 不用改",
-  "我們自己的 FB（第一句用日期、來源開頭）：有 3 支、每千人觸及 1.99 位追蹤；沒有 64 支、2.04 位",
-  "我們自己的 FB（有大數字）：有 51 支、每千人觸及 1.96 位追蹤；沒有 16 支、2.41 位",
+  "同類（6 個同類頻道、90 秒內、發片 7–35 天） 288 支，來自 6 個頻道；成立 2 條、不明顯 2 條、減弱 2 條、樣本不足 1 條",
+  "台灣角度：基準 ×2.13（1.11–4.29） → 這週 ×1.14（0.72–1.74），減弱（連 2 週）；我們自己 同方向 → 不用改",
+  "前 12 字有大數字：基準 ×0.74（0.46–1.33） → 這週 ×0.87（0.55–1.56），不明顯；我們自己 相反 → 要排 A/B，一週只排一個，下週再排",
+  "跟台灣、跟錢都沒關係：基準 ×0.84（0.56–1.35） → 這週 ×1.09（0.69–1.72），不明顯；我們自己 相反 → 要排 A/B，一週只排一個，下週再排",
+  "有名人：基準 ×2.01（1.18–3.36） → 這週 ×1.21（0.86–1.73），減弱；我們自己 相反 → 要排 A/B，一週只排一個，下週再排",
+  "問句：基準 ×1.27（0.9–1.75） → 這週 ×0.72（0.53–1），成立；我們自己 n/a → 不用改",
+  "驚嘆號：基準 — → 這週 ×0.7（0.48–1.07），成立；我們自己 n/a → 不用改",
+  "聳動字（崩、暴、竟、爆…）：基準 — → 這週 ×0.75（0.36–1.58），樣本不足；我們自己 n/a → 樣本不夠、不改",
+  "我們自己的 FB（第一句用日期、來源開頭）：有 4 支、每千人觸及 1.7 位追蹤；沒有 86 支、1.99 位",
+  "我們自己的 FB（有大數字）：有 74 支、每千人觸及 1.9 位追蹤；沒有 16 支、2.35 位",
+  "正在變熱：台積電 ×2.34（1.4–4.66），5 個頻道",
   "這週規則不用改，也沒有新的實驗要排"
  ]
 }
