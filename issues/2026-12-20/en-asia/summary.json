@@ -1,0 +1,32 @@
+{
+ "date": "2026-12-20",
+ "subject": "📬 Week in review | Japan and Taiwan raise rates",
+ "headline": "Japan and Taiwan raised rates in the same week, and chip stocks swung hard",
+ "takeaways": [
+  "Japan and Taiwan both raised rates this week. Borrowing may stay pricey longer.",
+  "Nvidia hit a 19-month low, then bounced hard. Asian chip stocks are swinging hard.",
+  "Micron's sales hit a record, but memory stocks fell. Good results aren't lifting shares."
+ ],
+ "takeaway_events": [
+  "BOJ December decision",
+  "Nvidia swings",
+  "Memory stocks after Micron"
+ ],
+ "items": 6,
+ "dropped": [
+  {
+   "title": "ECB hike to 2.75%",
+   "why": "Europe-focused; covered in the Europe edition"
+  },
+  {
+   "title": "Taiwan stocks fell 2.5% on Dec 15",
+   "why": "A one-day move that later reversed"
+  },
+  {
+   "title": "Trump-Xi truce talks",
+   "why": "Only a secondhand source and no official outcome yet"
+  }
+ ],
+ "leads": [],
+ "notes": "Sunday week in review, rebuilt from this week's en-asia and Chinese editions. Yahoo markets fetch failed, used markets_table --en --week. BOJ item uses Business Standard instead of Babypips (no longer allowed as a source)."
+}

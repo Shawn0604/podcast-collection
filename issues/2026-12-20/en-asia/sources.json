@@ -1,0 +1,112 @@
+{
+ "date": "2026-12-20",
+ "items": [
+  {
+   "section": "macro",
+   "title": "Japan hikes to a 31-year high",
+   "url": "https://www.business-standard.com/world-news/bank-of-japan-raises-interest-rates-to-31-year-high-signals-more-hikes-126121800203_1.html",
+   "verified": "webfetch",
+   "type": "News",
+   "source": "Business Standard",
+   "length": "3-min read",
+   "event": "BOJ December decision",
+   "published": "2026-12-18",
+   "tier": "原始報導",
+   "confirm": "https://www.nippon.com/en/articles/-/59168",
+   "why": "Japan ending cheap money moves the yen and Asian bond yields"
+  },
+  {
+   "section": "macro",
+   "title": "Taiwan raises rates, finally",
+   "url": "https://kfgo.com/2026/12/17/taiwan-hikes-benchmark-interest-rate-to-curb-inflation-for-first-time-in-three-years/",
+   "verified": "webfetch",
+   "type": "News",
+   "source": "Reuters (via KFGO)",
+   "length": "3-min read",
+   "event": "Taiwan December rate hike",
+   "published": "2026-12-17",
+   "tier": "原始報導",
+   "confirm": "https://www.cna.com.tw/news/afe/202612170233.aspx",
+   "why": "Directly changes borrowing costs for Taiwan households"
+  },
+  {
+   "section": "tw",
+   "title": "Micron's record spooks memory stocks",
+   "url": "https://www.koreajoongangdaily.com/business/samsung-sk-hynix-stocks-dip-as-micron-signals-cracks-in-nand-demand/13029336",
+   "verified": "webfetch",
+   "type": "News",
+   "source": "Korea JoongAng Daily",
+   "length": "3-min read",
+   "event": "Memory stocks after Micron",
+   "published": "2026-12-18",
+   "tier": "原始報導",
+   "confirm": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx",
+   "why": "Memory makers are a big slice of Korea and Taiwan markets"
+  },
+  {
+   "section": "ai",
+   "title": "Nvidia's wild week",
+   "url": "https://www.fool.com/coverage/stock-market-today/2026/12/17/stock-market-today-dec-17-nvidia-jumps-on-renewed-ai-chip-demand-ahead-of-micron-earnings/",
+   "verified": "webfetch",
+   "type": "News",
+   "source": "The Motley Fool",
+   "length": "3-min read",
+   "event": "Nvidia swings",
+   "published": "2026-12-17",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/markets/article/nvidia-stock-falls-2-stock-hits-new-2026-low-as-headwinds-mount-162034358.html",
+   "why": "Nvidia's moves drive TSMC and Asia's chip supply chain"
+  },
+  {
+   "section": "podcasts",
+   "title": "Goldman's 2027 outlook",
+   "url": "https://omny.fm/shows/odd-lots/goldmans-hatzius-and-snider-on-what-stocks-and-the-economy-will-do-in-2027",
+   "verified": "media.json",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "length": "56 min",
+   "event": "2027 outlook",
+   "published": "2026-12-18",
+   "why": "A clear Wall Street view of rates and stocks next year"
+  },
+  {
+   "section": "podcasts",
+   "title": "Amazon's CEO on AI spending",
+   "url": "https://allinchamathjason.libsyn.com/andy-jassy-amazons-ai-buildout-1t-aws-open-source-nyc-vs-amazon-the-data-center-fight",
+   "verified": "media.json",
+   "type": "Podcast",
+   "source": "All-In",
+   "length": "67 min",
+   "event": "Amazon AI build-out",
+   "published": "2026-12-16",
+   "why": "Straight from the CEO on where AI money is going"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US December jobs",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US December CPI",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Fed",
+   "title": "Fed January meeting",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
