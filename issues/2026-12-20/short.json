@@ -1,0 +1,292 @@
+{
+ "date": "2026-12-20",
+ "lang": "zh",
+ "style": "v6",
+ "title": "Anthropic 據報借 170 億美元買晶片，輝達平台只用掉 3.4%",
+ "series": "新聞解說｜AI 晶片",
+ "head": "輝達借錢給客戶買晶片",
+ "head_hl": "AI 靠借錢撐？",
+ "cover": [
+  "客戶借錢",
+  "買輝達晶片"
+ ],
+ "cover_num": "US$170 億",
+ "scenes": [
+  {
+   "type": "beat",
+   "lines": [
+    "Anthropic 傳出要借 170 億美元",
+    "全拿去買輝達晶片",
+    "這是輝達平台首次大交易",
+    "台灣的台積電幫輝達代工",
+    "平台總額度 5,000 億美元"
+   ],
+   "source": "資料｜彭博（Bloomberg Government 2026.12.16）",
+   "els": [
+    {
+     "type": "counter",
+     "at": 0,
+     "count_at": 0,
+     "label": "Anthropic 據報借款（美元）",
+     "value": 170,
+     "decimals": 0,
+     "suffix": " 億"
+    },
+    {
+     "type": "chips",
+     "at": 2,
+     "items": [
+      "平台首次大交易"
+     ],
+     "tone": "warn"
+    },
+    {
+     "type": "counter",
+     "at": 4,
+     "count_at": 4,
+     "label": "輝達融資平台總額度（美元）",
+     "value": 5000,
+     "decimals": 0,
+     "suffix": " 億"
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "輝達 8 月推出平台",
+    "投資人出錢買下晶片",
+    "再租給 AI 公司",
+    "晶片就是抵押品"
+   ],
+   "source": "資料｜Disruption Banking 2026.12.17",
+   "els": [
+    {
+     "type": "route",
+     "at": 1,
+     "nodes": [
+      "投資人出錢",
+      "買下輝達晶片",
+      "租給 AI 公司"
+     ],
+     "steps": [
+      1,
+      1,
+      2
+     ]
+    },
+    {
+     "type": "chips",
+     "at": 3,
+     "items": [
+      "晶片＝抵押品"
+     ],
+     "tone": "warn"
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "萬一還不出錢",
+    "輝達最多補 25% 虧損",
+    "博通相關交易常到 70% 以上",
+    "風險多在出錢的人"
+   ],
+   "source": "資料｜Disruption Banking 2026.12.17",
+   "els": [
+    {
+     "type": "quote",
+     "at": 0,
+     "meta": "Disruption Banking｜2026.12.17",
+     "text": "Nvidia has the option to provide residual-value support covering up to 25% of any shortfall",
+     "hl": [
+      [
+       "up to 25% of any shortfall",
+       1
+      ]
+     ],
+     "zh": "輝達可以選擇補貼，最多補到虧損的 25%"
+    },
+    {
+     "type": "split",
+     "at": 1,
+     "cols": [
+      [
+       "輝達平台",
+       "最多 25%",
+       "warn",
+       1
+      ],
+      [
+       "博通相關交易",
+       "70–85%",
+       "",
+       2
+      ]
+     ]
+    },
+    {
+     "type": "note",
+     "at": 3,
+     "label": "本節目判斷",
+     "text": "違約風險多半在出資方身上"
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "輝達 12 月 15 日",
+    "比 10 月高點少 49%",
+    "消息傳出後",
+    "12 月 17 日大漲 11.8%"
+   ],
+   "source": "資料｜Yahoo Finance 2026.12.15；The Motley Fool 2026.12.17",
+   "els": [
+    {
+     "type": "timeline",
+     "at": 0,
+     "nodes": [
+      [
+       "12.15",
+       "比高點少 49%"
+      ],
+      [
+       "12.16",
+       "傳出借款"
+      ],
+      [
+       "12.17",
+       "一天漲 11.8%"
+      ]
+     ],
+     "steps": [
+      0,
+      2,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "170 億除以 5,000 億",
+    "只用掉平台 3.4%",
+    "剩下的額度用多少",
+    "也牽動台積電的訂單"
+   ],
+   "source": "資料｜彭博 2026.12.16；本節目換算",
+   "els": [
+    {
+     "type": "formula",
+     "at": 0,
+     "label": "本節目換算",
+     "expr": "170 億 ÷ 5,000 億",
+     "result": "約 3.4%"
+    },
+    {
+     "type": "note",
+     "at": 2,
+     "label": "本節目判斷",
+     "text": "平台用得越多，代工訂單可能越穩"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "lines": [
+    "預計明年定案",
+    "AI 借錢買晶片",
+    "會越借越多嗎？",
+    "加速還是踩煞車？留言告訴我",
+    "先收藏，明年定案時拿出來對照",
+    "想每天免費收到，連結在下方，明天見。"
+   ],
+   "source": "資料｜Disruption Banking 2026.12.17（引述路透）",
+   "els": [
+    {
+     "type": "timeline",
+     "at": 0,
+     "nodes": [
+      [
+       "2026.08",
+       "平台推出"
+      ],
+      [
+       "12.16",
+       "傳出借款"
+      ],
+      [
+       "2027 初",
+       "預計定案"
+      ]
+     ],
+     "steps": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "type": "question",
+     "at": 1,
+     "small": "接下來看",
+     "big": "AI 借錢買晶片",
+     "hl": "會越借越多嗎？"
+    }
+   ]
+  }
+ ],
+ "caption": "據彭博 12/16 報導，Anthropic 正在談借約 170 億美元，全部拿來買輝達晶片，這是輝達 5,000 億美元融資平台推出後的首次大交易（彭博）\n\n平台的做法是找投資人出錢買晶片、再租給 AI 公司，晶片就是抵押品；萬一還不出錢，輝達最多補 25% 的虧損，過去博通相關交易的擔保常在 70% 到 85%（Disruption Banking）\n\n輝達 12/15 股價比 10 月高點少了 49%，消息傳出後 12/17 一天大漲 11.8%（Yahoo Finance、The Motley Fool）\n\nAI 公司借錢買晶片，你覺得接下來會加速還是踩煞車？",
+ "tags": [
+  "輝達",
+  "AI",
+  "台積電"
+ ],
+ "evidence": [
+  {
+   "source": "Bloomberg Government（彭博）",
+   "date": "2026-12-16",
+   "url": "https://news.bgov.com/delaware-brief/anthropic-seeks-17-billion-debt-deal-to-buy-nvidia-chips-1",
+   "fact": "Anthropic 洽談約 170 億美元債務融資買輝達晶片；Apollo、黑石、高盛洽談安排；是 Anthropic 與輝達 5,000 億美元合作的第一筆這類交易；仍在早期"
+  },
+  {
+   "source": "Disruption Banking",
+   "date": "2026-12-17",
+   "url": "https://www.disruptionbanking.com/2026/12/17/anthropic-in-early-talks-for-17-billion-nvidia-chip-financing-under-500-billion-platform/",
+   "fact": "170 億美元；輝達 2026 年 8 月推出 5,000 億美元融資平台，特殊目的公司買晶片再租給用戶，晶片為抵押；輝達可補最多 25% 虧損；博通相關交易擔保常在 70% 到 85%；路透消息人士說可能明年定案"
+  },
+  {
+   "source": "Yahoo Finance",
+   "date": "2026-12-15",
+   "url": "https://finance.yahoo.com/markets/article/nvidia-stock-falls-2-stock-hits-new-2026-low-as-headwinds-mount-162034358.html",
+   "fact": "輝達跌破 120 美元，比 10 月高點最多少 49%，2025 年 5 月以來最低"
+  },
+  {
+   "source": "The Motley Fool",
+   "date": "2026-12-17",
+   "url": "https://www.fool.com/coverage/stock-market-today/2026/12/17/stock-market-today-dec-17-nvidia-jumps-on-renewed-ai-chip-demand-ahead-of-micron-earnings/",
+   "fact": "12 月 17 日輝達漲 11.8%，據報 Anthropic 和銀行談借 170 億美元買輝達晶片"
+  }
+ ],
+ "derived": [
+  {
+   "value": "3.4%",
+   "how": "170 億 ÷ 5,000 億 = 3.4%"
+  },
+  {
+   "value": "3.4",
+   "how": "170 ÷ 5,000 × 100"
+  }
+ ],
+ "self_review": {
+  "open1": [
+   1,
+   1,
+   1,
+   1
+  ]
+ }
+}
