@@ -40,7 +40,8 @@ def pick(short, lens):
     """回傳要剪的場次（從 0 算），最多 N 段"""
     scenes = short['scenes']
     if short.get('solo'):  # 傍晚 6 支獨立短片（2026-12-19）：最後一場（問題）以外每一場都是一支，全剪
-        return list(range(len(scenes) - 1))[:SOLO_N]
+        # 2026-12-21 起照分數排（數字、強畫面多的在前）：精華 5＝最好的一支（當天 20 點），6、7、8＝隔天 3、6、12 點，9、10 不發（Code.gs CLIP_PLAN_SPACED）
+        return sorted(range(len(scenes) - 1), key=lambda i: (-score(scenes[i]), i))[:SOLO_N]
     if short.get('clips'):
         return [i for i in short['clips'] if 0 <= i < len(scenes) - 1][:N]
     cand = [i for i in range(len(scenes) - 1) if MIN_S <= lens[i] <= MAX_S]

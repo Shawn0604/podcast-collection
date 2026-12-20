@@ -61,7 +61,16 @@ const CLIP_PLAN_SOLO = [
   { n: 6, from: 3, to: 5, prev: true }, { n: 7, from: 4, to: 6, prev: true }, { n: 1, from: 9, to: 12 },
   { n: 2, from: 15, to: 16 }, { n: 3, from: 16, to: 17 }, { n: 5, from: 18, to: 19 }, { n: 8, from: 19, to: 20 }, { n: 9, from: 20, to: 21 }, { n: 10, from: 21, to: 23 },
 ];
-const clipPlanOf = d => d >= SOLO_FROM ? CLIP_PLAN_SOLO : d >= SHORTS_1203_FROM ? CLIP_PLAN : CLIP_PLAN_1216;
+// 2026-12-21 起一天 6 支、每支隔 3–4 小時（使用者 2026-12-20「照這個改」）：12/02–12/18 FB 97 支 Reel，跟上一支隔 1 小時以內的 41% 幾乎沒被推（觀看 <30），
+//   隔 3–4 小時的 0%；一天 8–10 支的日子死片 50%，2–7 支的日子 5%。12/20 一天 9 支（傍晚每小時一支）一半只有個位數觀看
+//   3 點、6 點、12 點＝昨天傍晚獨立短片第 2、3、4 好的（clips.py 獨立短片照分數排，精華 5 最好）；9 點早上那支完整版（SHORT_A）；16 點早上那支精華 1；20 點今天傍晚最好的一支（精華 5）。
+//   拿掉：完整版後面緊接的精華 1（9–12 點）、精華 2、3（15、16 點）、獨立短片 9、10。12/26 比死片比例與每天總觀看
+const SPACED_FROM = '2026-12-21';
+const CLIP_PLAN_SPACED = [
+  { n: 6, from: 3, to: 5, prev: true }, { n: 7, from: 6, to: 8, prev: true }, { n: 8, from: 12, to: 14, prev: true },
+  { n: 1, from: 16, to: 18 }, { n: 5, from: 20, to: 22 },
+];
+const clipPlanOf = d => d >= SPACED_FROM ? CLIP_PLAN_SPACED : d >= SOLO_FROM ? CLIP_PLAN_SOLO : d >= SHORTS_1203_FROM ? CLIP_PLAN : CLIP_PLAN_1216;
 // 傍晚那支中文（issues/日期/b，2026-12-03）：台北 17 點起發完整版（routine 14:00 那次寫；12/5–12/6 試過 15 點起，Facebook 兩天各只給 10、12 次，17 點時 559、827 次，使用者 2026-12-06 同意改回 17 點）。網站上有落地頁 /v/日期/b/＝稿子推上來了才觸發，
 // 還沒有就下一小時再看，到 20 點為止（short.yml 發文時會自己產生影片，推上來時影片沒做成也補得回來）
 // 2026-12-14 起 18 點（使用者 2026-12-13：「1 天兩隻，時間、內容都模仿他」：價值股雷達 FB 傍晚那支約 18 點發）

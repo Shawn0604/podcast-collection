@@ -125,6 +125,13 @@ assert.deepStrictEqual([R.slotOf(S.captionOf(sb, 'facebook')), R.slotOf(S.captio
   assert.ok(/CLIP_PLAN_SOLO = \[[\s\S]*n: 10, from: 21/.test(gs) && /d >= SOLO_FROM \? CLIP_PLAN_SOLO/.test(gs), 'Code.gs CLIP_PLAN_SOLO 精華 5–10');
   assert.ok(rd('functions/mail/wave.js').includes('7, 8, 9, 10]'), 'wave.js 收精華 9、10');
   assert.ok(rd('functions/mail/wave.js').includes('[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(b.n)'), 'wave.js accepts 1–10');
+  // 2026-12-21 起一天 6 支（含 9 點完整版）、每支至少隔 3 小時（使用者 2026-12-20；隔 1 小時以內的 41% 沒被推）
+  const sp = (/const CLIP_PLAN_SPACED = \[([\s\S]*?)\];/.exec(gs) || [])[1] || '';
+  const hrs = [...sp.matchAll(/from: (\d+)/g)].map(m => +m[1]).concat([9]).sort((x, y) => x - y);
+  assert.deepStrictEqual(hrs, [3, 6, 9, 12, 16, 20], 'CLIP_PLAN_SPACED 時段 3、6、（9 完整版）、12、16、20');
+  assert.ok(hrs.every((h, i) => !i || h - hrs[i - 1] >= 3) && 24 + hrs[0] - hrs[hrs.length - 1] >= 3, '每支至少隔 3 小時');
+  assert.ok(/d >= SPACED_FROM \? CLIP_PLAN_SPACED/.test(gs), 'clipPlanOf 12/21 起用 CLIP_PLAN_SPACED');
+  assert.ok(/sorted\(range\(len\(scenes\) - 1\), key=lambda i: \(-score/.test(rd('tool/explainer/clips.py')), 'clips.py 獨立短片照分數排（精華 5 最好）');
   const plan = (/const CLIP_PLAN = \[([\s\S]*?)\];/.exec(gs) || [])[1] || '';
   assert.deepStrictEqual([...plan.matchAll(/n: (\d)/g)].map(m => +m[1]).sort(), [1, 2, 3, 5, 6, 7], 'CLIP_PLAN（2026-12-17 起回到 12/03）：早上那支的精華 1–3、傍晚那支的精華 5–7（clips.py N=3）');
 }
