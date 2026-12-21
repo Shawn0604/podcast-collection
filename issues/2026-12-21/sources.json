@@ -1,0 +1,81 @@
+{
+ "date": "2026-12-21",
+ "items": [
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "路透（BOE Report 轉載）",
+   "title": "伊朗一天攻擊 8 艘油輪，國際油價本週大漲",
+   "url": "https://boereport.com/2026/12/18/oil-heads-for-5-weekly-gain-as-middle-east-tanker-attacks-reboot-risk-premium/amp/",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "伊朗攻擊中東油輪",
+   "published": "2026-12-18",
+   "tier": "原始報導",
+   "confirm": "https://journalarta.com/en/2026/12/18/iran-hits-eight-oil-tankers-brent/",
+   "why": "中東斷油風險升高，牽動油價和台灣凍漲補貼"
+  },
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "中央社",
+   "title": "美國出口黑名單新增 47 家，台灣 10 家入列",
+   "url": "https://www.cna.com.tw/news/afe/202612190024.aspx",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美國 AI 晶片轉運黑名單",
+   "published": "2026-12-19",
+   "tier": "原始報導",
+   "confirm": "https://virginiabusiness.com/us-adds-47-entities-including-megaspeed-indonesia-to-trade-blacklist/",
+   "why": "美國管制直接點名 10 家台灣企業，台灣伺服器供應鏈接單規則變嚴"
+  },
+  {
+   "section": "ai",
+   "type": "新聞",
+   "source": "Data Center Dynamics（據彭博）",
+   "title": "據報輝達對海外雲端業者改成只租不賣",
+   "url": "https://datacenterdynamics.com/en/news/nvidia-begins-to-lay-out-terms-for-regional-cloud-providers",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "輝達只租不賣",
+   "published": "2026-12-18",
+   "tier": "轉述",
+   "confirm": "https://www.khaleejtimes.com/business/nvidia-trades-chip-sales-for-rentals-taking-on-risks-of-aging-hardware",
+   "why": "AI 晶片龍頭改變賣法，影響海外資料中心與台灣伺服器出貨"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "a16z",
+   "title": "The Path to AGI Runs Through the Enterprise | OpenAI’s Ronnie Chatterji",
+   "url": "https://a16z.simplecast.com/episodes/the-path-to-agi-runs-through-the-enterprise-openais-ronnie-chatterji-ZBb0ha0m",
+   "length": "79 分鐘",
+   "verified": "media.json",
+   "event": "企業導入 AI",
+   "published": "2026-12-20",
+   "tier": "",
+   "confirm": "",
+   "why": "OpenAI 首席經濟學家用數據談 AI 對企業的實際回報"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BEA",
+   "title": "美國 11 月 PCE 與第三季 GDP",
+   "url": "https://www.bea.gov/news/schedule/full",
+   "length": "",
+   "verified": "webfetch",
+   "event": "美國 11 月 PCE 物價"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BLS",
+   "title": "美國 12 月就業與 CPI",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "美國 12 月就業與物價"
+  }
+ ]
+}
