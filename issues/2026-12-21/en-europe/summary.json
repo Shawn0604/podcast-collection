@@ -1,0 +1,36 @@
+{
+ "date": "2026-12-21",
+ "subject": "📬 Dec 21 | France passes its 2027 budget",
+ "headline": "France settles its budget while Gulf tanker attacks push oil higher",
+ "takeaways": [
+  "France passed its 2027 budget after beating four no-confidence votes. That may calm bond investors until the spring election.",
+  "Iran hit eight oil tankers in one day. Europe's fuel and heating bills could creep up.",
+  "US inflation data lands Dec 23. A hot number gives the Fed more reason to hike."
+ ],
+ "takeaway_events": [
+  "France 2027 budget",
+  "Iran tanker attacks",
+  "US November PCE"
+ ],
+ "items": 5,
+ "dropped": [
+  {
+   "title": "EU leaders punt the 2028-34 budget to Jan 21",
+   "why": "Dec 16 summit, no new development since"
+  },
+  {
+   "title": "Nvidia may lease, not sell, chips abroad",
+   "why": "Only a secondhand Bloomberg report; one chip-control item is enough"
+  },
+  {
+   "title": "German consumer confidence weakens to -31.2",
+   "why": "Small move in a survey; only an intraday wire summary"
+  },
+  {
+   "title": "Pablo Hernandez de Cos confirmed as next ECB president",
+   "why": "Dec 17, already old news"
+  }
+ ],
+ "leads": [],
+ "notes": "markets_world.js could not reach Yahoo; used DATA_OFFLINE markets_table.js --en (its output had a Chinese word 持平, replaced with flat). Oil, blacklist, BEA/BLS links reused from today's en-asia (already webfetch-verified); ECB calendar reused from Dec 20 en-europe. France via Reuters copy on The Star; UK retail via ONS."
+}

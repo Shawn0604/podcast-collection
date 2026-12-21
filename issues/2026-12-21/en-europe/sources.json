@@ -1,0 +1,105 @@
+{
+ "date": "2026-12-21",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Reuters",
+   "title": "Tanker attacks lift oil",
+   "url": "https://boereport.com/2026/12/18/oil-heads-for-5-weekly-gain-as-middle-east-tanker-attacks-reboot-risk-premium/amp/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Iran tanker attacks",
+   "published": "2026-12-18",
+   "tier": "原始報導",
+   "confirm": "https://finviz.com/news/435352/dow-adds-600-points-as-stocks-secure-weekly-wins",
+   "why": "Gulf attacks raise fuel costs for oil-importing Europe"
+  },
+  {
+   "section": "macro",
+   "type": "Official",
+   "source": "ONS",
+   "title": "UK shoppers beat forecasts",
+   "url": "https://www.ons.gov.uk/businessindustryandtrade/retailindustry/bulletins/retailsales/november2026",
+   "length": "",
+   "verified": "webfetch",
+   "event": "UK November retail sales",
+   "published": "2026-12-18",
+   "tier": "一手",
+   "confirm": "https://www.newsquawk.com/headlines/newsquawk-european-market-wrap---18th-december-2026",
+   "why": "Spending data shapes the Bank of England's next move"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Reuters (via The Star)",
+   "title": "France gets its budget through",
+   "url": "https://www.thestar.com.my/news/world/2026/12/19/french-government-passes-budget-after-surviving-all-no-confidence-votes",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "France 2027 budget",
+   "published": "2026-12-18",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "Ends months of French budget risk for bond markets before the 2027 election"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "Anadolu Agency",
+   "title": "US widens its chip blacklist",
+   "url": "https://aa.com.tr/en/economy/us-adds-47-entities-individuals-to-export-blacklist/4164195",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "US AI chip diversion blacklist",
+   "published": "2026-12-18",
+   "tier": "原始報導",
+   "confirm": "https://www.cna.com.tw/news/afe/202612190024.aspx",
+   "why": "US chip controls now reach traders and logistics firms"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "a16z",
+   "title": "The Capital Behind the AI Buildout | Blue Owl’s Marc Lipschultz",
+   "url": "https://a16z.simplecast.com/episodes/the-capital-behind-the-ai-buildout-blue-owls-marc-lipschultz-f4aWKcXO",
+   "length": "51 min",
+   "verified": "media.json",
+   "event": "AI buildout financing",
+   "published": "2026-12-18",
+   "tier": "",
+   "confirm": "",
+   "why": "Explains who funds data centers and the risks if AI spending slows"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BEA",
+   "title": "US PCE and Q3 GDP",
+   "url": "https://www.bea.gov/news/schedule/full",
+   "length": "",
+   "verified": "webfetch",
+   "event": "US November PCE"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US jobs report",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "US December jobs"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "ECB decision",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+   "length": "",
+   "verified": "webfetch",
+   "event": "ECB February decision"
+  }
+ ]
+}
