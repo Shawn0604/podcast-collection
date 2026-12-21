@@ -1,0 +1,81 @@
+{
+ "date": "2026-12-21",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Reuters",
+   "title": "Tanker attacks lift oil",
+   "url": "https://boereport.com/2026/12/18/oil-heads-for-5-weekly-gain-as-middle-east-tanker-attacks-reboot-risk-premium/amp/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Iran tanker attacks",
+   "published": "2026-12-18",
+   "tier": "原始報導",
+   "confirm": "https://finviz.com/news/435352/dow-adds-600-points-as-stocks-secure-weekly-wins",
+   "why": "Gulf attacks raise fuel costs for oil-importing Asia"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Anadolu Agency",
+   "title": "US blacklist hits Taiwan firms",
+   "url": "https://aa.com.tr/en/economy/us-adds-47-entities-individuals-to-export-blacklist/4164195",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "US AI chip diversion blacklist",
+   "published": "2026-12-18",
+   "tier": "原始報導",
+   "confirm": "https://www.cna.com.tw/news/afe/202612190024.aspx",
+   "why": "US controls now name Taiwan logistics and trading firms directly"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "Data Center Dynamics (citing Bloomberg)",
+   "title": "Nvidia may rent, not sell",
+   "url": "https://datacenterdynamics.com/en/news/nvidia-begins-to-lay-out-terms-for-regional-cloud-providers",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Nvidia leasing model",
+   "published": "2026-12-18",
+   "tier": "轉述",
+   "confirm": "https://www.khaleejtimes.com/business/nvidia-trades-chip-sales-for-rentals-taking-on-risks-of-aging-hardware",
+   "why": "The top AI chipmaker changes how Asia data centers get chips"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "a16z",
+   "title": "The Path to AGI Runs Through the Enterprise | OpenAI’s Ronnie Chatterji",
+   "url": "https://a16z.simplecast.com/episodes/the-path-to-agi-runs-through-the-enterprise-openais-ronnie-chatterji-ZBb0ha0m",
+   "length": "79 min",
+   "verified": "media.json",
+   "event": "Enterprise AI adoption",
+   "published": "2026-12-20",
+   "tier": "",
+   "confirm": "",
+   "why": "Data on whether AI spending pays off for companies"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BEA",
+   "title": "US PCE and Q3 GDP",
+   "url": "https://www.bea.gov/news/schedule/full",
+   "length": "",
+   "verified": "webfetch",
+   "event": "US November PCE"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US jobs report",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "US December jobs"
+  }
+ ]
+}
