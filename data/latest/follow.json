@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-20T21:34:54.567Z",
+ "fetched_at": "2026-12-21T00:23:37.857Z",
  "date": "2026-12-21",
  "seed_run": false,
  "active": {
@@ -219,7 +219,7 @@
     "id": "yt|T4XWNrCFRJk",
     "title": "單日 1.68 億人在看，比騰訊、愛奇藝等四大平台加起來還多！紅果短劇為什麼讓人一集接一集停不下來？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=T4XWNrCFRJk",
-    "views": "23萬",
+    "views": "24萬",
     "ago": "2 天前",
     "first_seen": "2026-12-19"
    },
@@ -315,15 +315,15 @@
     "id": "yt|LrR6sdqXVpM",
     "title": "24小時只吃「顧肝料理」挑戰，我的人生罪不至此⋯（已經開始尋找諮商心理師）｜HOOK ft.  CASETiFY",
     "url": "https://www.youtube.com/watch?v=LrR6sdqXVpM",
-    "views": "37萬",
-    "ago": "11 小時前",
+    "views": "38萬",
+    "ago": "13 小時前",
     "first_seen": "2026-12-21"
    },
    {
     "id": "yt|rM_IG4-Iwjw",
     "title": "【真正的人】課本沒說的的霧社事件，活下來的人最痛苦（莫那魯道本人更是痛苦交響樂）【行萬里路#27】｜HOOK ft. Surfshark",
     "url": "https://www.youtube.com/watch?v=rM_IG4-Iwjw",
-    "views": "121萬",
+    "views": "123萬",
     "ago": "1 天前",
     "first_seen": "2026-12-20"
    }
@@ -551,22 +551,22 @@
    }
   },
   "nba:hou": {
-   "record": "21-7",
+   "record": "21-8",
    "standing": "2nd in Southwest Division",
    "last": {
-    "date": "2026-12-19T01:00Z",
-    "home": false,
-    "opp": "mem",
-    "opp_name": "Memphis Grizzlies",
-    "us": "131",
-    "them": "104",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-20T20:30Z",
     "home": false,
     "opp": "tor",
     "opp_name": "Toronto Raptors",
+    "us": "106",
+    "them": "108",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-24T00:30Z",
+    "home": false,
+    "opp": "phi",
+    "opp_name": "Philadelphia 76ers",
     "win": false
    }
   },
@@ -611,22 +611,22 @@
    }
   },
   "nba:phx": {
-   "record": "13-14",
+   "record": "14-14",
    "standing": "3rd in Pacific Division",
    "last": {
-    "date": "2026-12-19T01:00Z",
-    "home": false,
-    "opp": "mil",
-    "opp_name": "Milwaukee Bucks",
-    "us": "119",
-    "them": "113",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-20T21:00Z",
     "home": false,
     "opp": "mem",
     "opp_name": "Memphis Grizzlies",
+    "us": "105",
+    "them": "96",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-22T01:00Z",
+    "home": false,
+    "opp": "min",
+    "opp_name": "Minnesota Timberwolves",
     "win": false
    }
   },
@@ -711,22 +711,22 @@
    }
   },
   "nba:mem": {
-   "record": "19-10",
+   "record": "19-11",
    "standing": "3rd in Southwest Division",
    "last": {
-    "date": "2026-12-19T01:00Z",
-    "home": true,
-    "opp": "hou",
-    "opp_name": "Houston Rockets",
-    "us": "104",
-    "them": "131",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-20T21:00Z",
     "home": true,
     "opp": "phx",
     "opp_name": "Phoenix Suns",
+    "us": "96",
+    "them": "105",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-22T01:00Z",
+    "home": false,
+    "opp": "no",
+    "opp_name": "New Orleans Pelicans",
     "win": false
    }
   },
@@ -811,48 +811,48 @@
    }
   },
   "nba:tor": {
-   "record": "11-16",
+   "record": "12-16",
    "standing": "4th in Atlantic Division",
    "last": {
-    "date": "2026-12-19T00:00Z",
-    "home": true,
-    "opp": "gs",
-    "opp_name": "Golden State Warriors",
-    "us": "115",
-    "them": "112",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-20T20:30Z",
     "home": true,
     "opp": "hou",
     "opp_name": "Houston Rockets",
-    "win": false
-   }
-  },
-  "nba:bkn": {
-   "record": "9-18",
-   "standing": "5th in Atlantic Division",
-   "last": {
-    "date": "2026-12-19T00:30Z",
-    "home": true,
-    "opp": "orl",
-    "opp_name": "Orlando Magic",
-    "us": "97",
-    "them": "101",
-    "win": false
+    "us": "108",
+    "them": "106",
+    "win": true
    },
    "next": {
-    "date": "2026-12-20T20:00Z",
-    "home": true,
+    "date": "2026-12-23T00:00Z",
+    "home": false,
     "opp": "wsh",
     "opp_name": "Washington Wizards",
     "win": false
    }
   },
+  "nba:bkn": {
+   "record": "10-18",
+   "standing": "5th in Atlantic Division",
+   "last": {
+    "date": "2026-12-20T20:00Z",
+    "home": true,
+    "opp": "wsh",
+    "opp_name": "Washington Wizards",
+    "us": "105",
+    "them": "102",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-22T00:30Z",
+    "home": true,
+    "opp": "por",
+    "opp_name": "Portland Trail Blazers",
+    "win": false
+   }
+  },
   "nba:cha": {
    "record": "9-18",
-   "standing": "5th in Southeast Division",
+   "standing": "4th in Southeast Division",
    "last": {
     "date": "2026-12-19T23:00Z",
     "home": true,
@@ -911,22 +911,22 @@
    }
   },
   "nba:wsh": {
-   "record": "10-18",
+   "record": "10-19",
    "standing": "4th in Southeast Division",
    "last": {
-    "date": "2026-12-19T00:00Z",
-    "home": true,
-    "opp": "ny",
-    "opp_name": "New York Knicks",
-    "us": "108",
-    "them": "105",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-20T20:00Z",
     "home": false,
     "opp": "bkn",
     "opp_name": "Brooklyn Nets",
+    "us": "102",
+    "them": "105",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-23T00:00Z",
+    "home": true,
+    "opp": "tor",
+    "opp_name": "Toronto Raptors",
     "win": false
    }
   }
