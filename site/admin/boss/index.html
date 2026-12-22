@@ -196,7 +196,7 @@ function todayItems(now) {
     const p = (m.posts || []).find(near), q = (m.scheduled || []).find(near);
     out.push(p ? { t: parseT(p.at), name: '供應鏈分析', sub: (p.head || '圖文貼文') + '・' + (p.reactions + p.comments + p.shares) + ' 互動', st: 'ok' }
       : q ? { t: slot, name: '供應鏈分析', sub: q.head || '圖文貼文', st: now < slot ? 'wait' : 'going' }
-      : { t: slot, name: '供應鏈分析', sub: now < slot ? '還沒排到稿子，有新片會自動排' : '今天沒有排到貼文', st: now < slot ? 'wait' : 'skip' });
+      : { t: slot, name: '供應鏈分析', sub: !m.tokenReady ? '後台沒有粉專權杖，讀不到貼文' : (m.errors || []).length ? '讀不到：' + m.errors.join('；') : now < slot ? '還沒排到稿子，有新片會自動排' : '粉專上找不到今天的貼文（共讀到 ' + (m.posts || []).length + ' 篇）', st: now < slot ? 'wait' : 'skip' });
   } else if (ERR.morning) out.push({ t: tzAt(day, 7, 0, TPE), name: '供應鏈分析', sub: '讀不到：' + ERR.morning, st: 'skip' });
   return out.sort((a, b) => a.t - b.t);
 }
