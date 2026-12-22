@@ -26,22 +26,32 @@
 <link rel="apple-touch-icon" href="/admin/boss/icon-180.png?v=3">
 <link rel="icon" href="/admin/boss/icon-180.png?v=3">
 <title>今天</title>
+<script>try{var b=localStorage.getItem('boss_bg');if(b)document.documentElement.setAttribute('data-bg',b)}catch(e){}</script>
 <style>
   :root { color-scheme:light dark;
     --bg:#F2F2F7; --card:#FFFFFF; --ink:#000000; --ink2:#3C3C43; --muted:#8A8A8E; --hair:#E5E5EA; --fill:rgba(118,118,128,.12); --seg-on:#FFFFFF;
     --acc:#007AFF; --acc-bg:rgba(0,122,255,.08); --ok:#248A3D; --ok-bg:rgba(52,199,89,.14); --warn:#C93400; --warn-bg:rgba(255,149,0,.14); --bad:#D70015; --bad-bg:rgba(255,59,48,.1);
     --bar:rgba(0,122,255,.22); --bar-hi:#007AFF; --pri:#000000; --on-pri:#FFFFFF; --ring:#34C759; --ring-bg:rgba(120,120,128,.18); --tab:rgba(255,255,255,.55);
-    --bg:#EDF0F6; --glass:rgba(255,255,255,.58); --glass-line:rgba(255,255,255,.75); --glass-sh:0 10px 30px rgba(40,50,90,.08); --b1:rgba(90,140,255,.45); --b2:rgba(255,120,190,.32); --b3:rgba(60,210,190,.30); }
+    --bg:#EDF0F6; --glass:rgba(255,255,255,.58); --glass-line:rgba(255,255,255,.75); --glass-sh:0 10px 30px rgba(40,50,90,.08); --tint:#0A84FF; --ta:60%; --tb:34%; }
   @media (prefers-color-scheme: dark) { :root {
     --bg:#000000; --card:#1C1C1E; --ink:#FFFFFF; --ink2:#EBEBF5; --muted:#8E8E93; --hair:#38383A; --fill:rgba(118,118,128,.24); --seg-on:#636366;
     --acc:#0A84FF; --acc-bg:rgba(10,132,255,.16); --ok:#30D158; --ok-bg:rgba(48,209,88,.16); --warn:#FF9F0A; --warn-bg:rgba(255,159,10,.16); --bad:#FF453A; --bad-bg:rgba(255,69,58,.16);
     --bar:rgba(10,132,255,.32); --bar-hi:#0A84FF; --pri:#FFFFFF; --on-pri:#000000; --ring:#30D158; --ring-bg:rgba(255,255,255,.12); --tab:rgba(20,20,26,.55);
-    --bg:#06070C; --glass:rgba(38,40,52,.50); --glass-line:rgba(255,255,255,.09); --glass-sh:0 10px 30px rgba(0,0,0,.35); --b1:rgba(40,90,230,.42); --b2:rgba(150,60,200,.34); --b3:rgba(20,150,140,.30); } }
+    --bg:#06070C; --glass:rgba(38,40,52,.50); --glass-line:rgba(255,255,255,.09); --glass-sh:0 10px 30px rgba(0,0,0,.35); --ta:48%; --tb:26%; } }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html { background:var(--bg); } body { margin:0; background:transparent; color:var(--ink); }
-  body::before { content:""; position:fixed; inset:-20%; z-index:-1; pointer-events:none;
-    background:radial-gradient(38% 30% at 18% 12%, var(--b1), transparent 70%), radial-gradient(34% 28% at 88% 30%, var(--b2), transparent 70%), radial-gradient(40% 32% at 30% 78%, var(--b3), transparent 70%), radial-gradient(30% 26% at 85% 88%, var(--b1), transparent 70%);
-    filter:blur(20px); }
+  /* 背景：單一顏色的光暈（使用者 12-22：顏色純一點；右上角齒輪可以換色，存在 localStorage 的 boss_bg） */
+  body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:radial-gradient(80% 50% at 15% -5%, color-mix(in srgb, var(--tint) var(--ta), transparent), transparent 72%), radial-gradient(70% 45% at 105% 75%, color-mix(in srgb, var(--tint) var(--tb), transparent), transparent 72%); }
+  html[data-bg="purple"] { --tint:#AF52DE; } html[data-bg="green"] { --tint:#30D158; } html[data-bg="orange"] { --tint:#FF9F0A; } html[data-bg="pink"] { --tint:#FF375F; } html[data-bg="teal"] { --tint:#30B0C7; }
+  html[data-bg="none"] body::before { display:none; }
+  .tools { display:flex; gap:8px; align-items:center; margin-bottom:3px; }
+  .fresh.icon { padding:6px 8px; margin:0; }
+  .bgset { padding:14px 16px; margin-bottom:10px; } .bgset .k { font-size:13px; color:var(--muted); margin-bottom:10px; }
+  .sw { display:flex; justify-content:space-between; }
+  .sw button { width:40px; height:40px; border-radius:50%; border:0; cursor:pointer; position:relative; padding:0; }
+  .sw button.on::after { content:""; position:absolute; inset:-4px; border-radius:50%; border:2px solid var(--ink); }
+  .sw small { display:block; text-align:center; font-size:11px; color:var(--muted); margin-top:6px; }
   .glass, .card, .kpi, .mini { background:var(--glass); -webkit-backdrop-filter:blur(26px) saturate(180%); backdrop-filter:blur(26px) saturate(180%); border:0.5px solid var(--glass-line); box-shadow:var(--glass-sh); }
   body { font-family:-apple-system,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; font-size:15px; line-height:1.35; -webkit-font-smoothing:antialiased; }
   main { max-width:560px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 92px); }
@@ -384,8 +394,14 @@ const PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path 
 function pageHead(title, sub) {
   const t = busy ? '更新中' : updatedAt ? hhmm(updatedAt) : '更新';
   return (DEMO ? '<div class="demo">示意資料（在電腦上預覽），正式版讀真實資料</div>' : '')
-    + '<div class="top"><div><div class="date">' + sub + '</div><h1>' + esc(title) + '</h1></div><button class="fresh' + (busy ? ' busy' : '') + '" id="fresh">' + icon() + esc(t) + '</button></div>';
+    + '<div class="top"><div><div class="date">' + sub + '</div><h1>' + esc(title) + '</h1></div><div class="tools"><button class="fresh icon" id="bgbtn" aria-label="換背景">' + GEAR + '</button><button class="fresh' + (busy ? ' busy' : '') + '" id="fresh">' + icon() + esc(t) + '</button></div></div>'
+    + (SHOW_BG ? '<div class="card bgset"><div class="k">背景顏色</div><div class="sw">' + BGS.map(([k, n, c]) => '<div><button data-bg="' + k + '" aria-label="' + n + '" class="' + (k === curBg() ? 'on' : '') + '" style="background:' + c + '"></button><small>' + n + '</small></div>').join('') + '</div></div>' : '');
 }
+// 背景顏色（存在這支手機）
+const BGS = [['blue', '藍', '#0A84FF'], ['purple', '紫', '#AF52DE'], ['teal', '青', '#30B0C7'], ['green', '綠', '#30D158'], ['orange', '橘', '#FF9F0A'], ['pink', '粉', '#FF375F'], ['none', '無', 'var(--fill)']];
+let SHOW_BG = false;
+const curBg = () => document.documentElement.getAttribute('data-bg') || 'blue';
+const GEAR = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/><path d="M12 21a9 9 0 1 1 9-9c0 1.7-1.3 3-3 3"/></svg>';
 function route() { return (location.hash || '').replace(/^#/, ''); }
 function render() {
   const r = route();
@@ -393,6 +409,8 @@ function render() {
   const tab = ['data', 'job', 'en'].includes(r.split('/')[0]) ? r.split('/')[0] : 'today';
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
   const f = document.getElementById('fresh'); if (f) f.onclick = load;
+  const bb = document.getElementById('bgbtn'); if (bb) bb.onclick = () => { SHOW_BG = !SHOW_BG; render(); };
+  document.querySelectorAll('button[data-bg]').forEach(b => b.onclick = () => { const k = b.dataset.bg; document.documentElement.setAttribute('data-bg', k); try { localStorage.setItem('boss_bg', k); } catch (e) { } render(); });
   document.querySelectorAll('[data-fb]').forEach(b => b.onclick = () => sendFb(b));
   const cm = document.getElementById('cmore'); if (cm) cm.onclick = () => { CN += 25; render(); };
   document.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { CF = b.dataset.cf; CN = 25; render(); });
