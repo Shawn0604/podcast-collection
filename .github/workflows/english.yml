@@ -1,0 +1,45 @@
+# 老闆 App〈英文〉每日推薦（使用者 2026-12-22：「給我一些我喜歡看的深度英文對談，但關鍵是我要很喜歡」）
+# 頻道清單在 data/english/channels.json；程式 tool/english.js；結果 state/english.json（後台 GET /admin/api/english 讀它）
+# 老闆 App 按「喜歡／不對味」→ POST /admin/api/english → 這裡帶 fb 跑一次（不對味的是今天這段就重挑）
+name: english
+
+on:
+  schedule:
+    - cron: '41 18 * * *'   # 每天 UTC 18:41＝墨爾本早上 5:41（夏令時間；台北 2:41），起床前挑好
+  workflow_dispatch:
+    inputs:
+      fb:
+        description: '回饋：影片ID:1（喜歡）、影片ID:-1（不對味）、影片ID:0（取消）；留空＝重新挑'
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: english
+  cancel-in-progress: false
+
+jobs:
+  english:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 挑今天的英文對談
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FB: ${{ inputs.fb }}
+        run: |
+          if [ -n "$FB" ]; then node tool/english.js fb "${FB%%:*}" "${FB##*:}"; else node tool/english.js; fi
+      - name: 推回 main
+        if: always()
+        run: |
+          [ -e state/english.json ] && git add state/english.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "英文推薦 $(TZ=Australia/Melbourne date '+%F %H:%M')"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

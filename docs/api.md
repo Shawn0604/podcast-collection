@@ -628,6 +628,8 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 | `GET /admin/api/career` | — | 「求職投遞紀錄」試算表的 Apps Script（只有擁有者；帶 Pages secret `CAREER_KEY` 才有每一筆紀錄 `rows`，沒設只有數字）；老闆 App〈求職〉 | `{ ok, total, week, lastWeek, month, lastDate, byStatus, byChannel, daily, rows? }` |
 | `POST /admin/api/plan` | `{ id: 計畫編號（G-日期-序號）, action: 'start' \| 'drop' \| 'done' }` | GitHub：觸發 `plan.yml`（要 `rules` 權限；〈研究〉的開始執行、不做、我做完了；見 docs/growth-system.md） | `{ ok, msg }` |
 | `POST /admin/api/rerun` | `{ wf: 排程檔名（例如 short.yml）}` | GitHub：那個排程最近一次失敗的工作重跑（`rerun-failed-jobs`；只有擁有者；文件檢查、核准、計畫不接受；正在跑或沒失敗就不動）；老闆 App〈待決定〉的「重跑」 | `{ ok, msg }` |
+| `GET /admin/api/english` | — | GitHub 上的 `state/english.json`（`tool/english.js` 每天產生）：老闆 App〈英文〉的每日英文對談推薦，公開 YouTube 影片，沒有讀者資料 | `{ ok, updated, date, picks: [{ id, channel, tag, title, zh, why, start, seg, minutes, published }], feedback: { 影片ID: { v, at, channel, title, tag } } }` |
+| `POST /admin/api/english` | `{ id: YouTube 影片 ID, v: 1（喜歡）／-1（不對味）／0（取消）}` | GitHub：觸發 english.yml 記下回饋（只有擁有者；不對味的是今天這段就重挑）；老闆 App〈英文〉 | `{ ok, msg }` |
 | `POST /admin/api/rules` | `{ id: 建議編號, decision: 'approve' \| 'reject' }` | GitHub：觸發 `approve.yml`（要 `rules` 權限＝擁有者、管理員；和 Telegram 的同意按鈕同一條路） | `{ ok, msg }` |
 | `GET /admin/api/runs` | 無 | GitHub：最近 8 次 `mail.yml` | `{ ok, ready, runs: [ { id, event, status, conclusion, created, url, title } ] }` |
 | `GET /admin/api/jobs` | 無 | GitHub：`mail.yml`、`short.yml`、`markets.yml`、`data.yml`、`threads.yml`、`reach.yml`、`docs.yml`、`site.yml` 各最近 5 次（同一個 `MAIL_DISPATCH_TOKEN`，只讀） | `{ ok, ready, jobs: { 檔名: [ { id, event, status, conclusion, created, url, title } ] 或 { error } } }`；沒設權杖時 `ready: false`、`jobs: {}` |

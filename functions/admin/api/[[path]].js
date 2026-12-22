@@ -13,7 +13,7 @@
 //   CAREER_KEY（可不設）：老闆 App〈求職〉讀試算表每一筆紀錄的金鑰，和 Apps Script 那邊的 CAREER_KEY 一樣
 //   MAIL_DISPATCH_TOKEN（GitHub fine-grained 權杖，只對這個 repo 有 Actions: Read and write；後台的「寄測試信」「補寄」按鈕用。沒設就不能按）
 // Apps Script、GitHub 的讀取放在 lib/admin_data.mjs，和值班助理（functions/health/tick.js）共用
-import { app, gh, mailRuns, jobRuns, overviewData, JOBS } from '../../../lib/admin_data.mjs';
+import { app, gh, mailRuns, jobRuns, overviewData, JOBS, REPO } from '../../../lib/admin_data.mjs';
 import { quotaLive } from '../../../lib/quota_live.mjs';
 import { morningData } from '../../../lib/morning_data.mjs';
 const DEFAULT_ADMINS = 'shawn901011@gmail.com';
@@ -207,6 +207,23 @@ async function dispatchPlan(env, b) {
 }
 
 // 老闆 App〈待決定〉的「重跑」（2026-12-22）：只重跑那一個排程最近一次失敗的工作（GitHub 的 rerun-failed-jobs），不改程式、不改設定。
+// 老闆 App〈英文〉：推薦清單直接讀 GitHub 上的 state/english.json（english.yml 每天更新）
+async function englishData() {
+  const r = await fetch('https://raw.githubusercontent.com/' + REPO + '/main/state/english.json?t=' + Date.now(), { cf: { cacheTtl: 0 } }).catch(() => null);
+  if (!r || !r.ok) return { ok: true, picks: [], feedback: {}, msg: '還沒有推薦，第一次會在 english.yml 跑完後出現' };
+  const j = await r.json().catch(() => ({}));
+  return { ok: true, updated: j.updated || '', date: j.date || '', picks: j.picks || [], feedback: j.feedback || {} };
+}
+// 「喜歡／不對味」：觸發 english.yml 記下來（不對味的是今天這段就重挑，約 1–2 分鐘）
+async function englishFeedback(env, b) {
+  const id = String(b.id || ''), v = Number(b.v);
+  if (!/^[\w-]{6,20}$/.test(id) || ![1, -1, 0].includes(v)) return json({ ok: false, msg: '不認得的影片或回饋。' }, 400);
+  if (!env.MAIL_DISPATCH_TOKEN) return json({ ok: false, msg: '還沒設定 MAIL_DISPATCH_TOKEN，見 docs/admin.md。' }, 400);
+  const r = await gh(env, '/actions/workflows/english.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { fb: id + ':' + v } }) });
+  if (r.status !== 204) return json({ ok: false, msg: 'GitHub 拒絕了（' + r.status + '）。權杖可能過期或權限不對。' }, 502);
+  return json({ ok: true, msg: v < 0 ? '記下了，約 1–2 分鐘換一支' : '記下了' });
+}
+
 // 只接受 JOBS 裡的排程；文件檢查、核准、計畫這三個重跑沒有意義，不接受
 const NO_RERUN = ['docs.yml', 'approve.yml', 'plan.yml'];
 async function rerunJob(env, b) {
@@ -267,10 +284,11 @@ export async function onRequest({ request, env, params }) {
     if (path === 'quota') return json(await quotaLive(env));  // 〈設定 › 額度〉即時用量（2026-12-19）：只有數字，沒有讀者資料
     if (path === 'morning') return json(await morningData(env));  // 〈早晨日報〉粉專（2026-12-20）：粉專數字、排程、貼文、追蹤頻道；沒有讀者資料
     if (path === 'health') return json(await app(env, { api: 'healthState' }));
+    if (path === 'english') return json(await englishData());  // 老闆 App〈英文〉每日推薦（state/english.json，tool/english.js 產生）；公開 YouTube 影片，沒有讀者資料
     if (path === 'career') return full ? json(await careerData(env)) : json({ ok: false, msg: '只有擁有者看得到求職紀錄。' }, 403);  // 老闆 App〈求職〉  // 值班助理的記憶（〈助理〉分頁）；沒有讀者資料
     return json({ ok: false, msg: 'not found' }, 404);
   }
-  if (request.method === 'POST' && (path === 'action' || path === 'mail' || path === 'team' || path === 'reach' || path === 'rules' || path === 'plan' || path === 'rerun')) {
+  if (request.method === 'POST' && (path === 'action' || path === 'mail' || path === 'team' || path === 'reach' || path === 'rules' || path === 'plan' || path === 'rerun' || path === 'english')) {
     // 自訂標頭：別的網站沒辦法替你送出（瀏覽器會先問，這裡不允許跨站）
     if (request.headers.get('X-Admin') !== '1') return json({ ok: false, msg: 'bad request' }, 400);
     let b = {};
@@ -287,6 +305,7 @@ export async function onRequest({ request, env, params }) {
     if (path === 'rules') return can('rules') ? dispatchRule(env, b) : deny();
     if (path === 'plan') return can('rules') ? dispatchPlan(env, b) : deny();
     if (path === 'rerun') return full ? rerunJob(env, b) : deny();
+    if (path === 'english') return full ? englishFeedback(env, b) : deny();
     if (path === 'mail') return can('mail:' + (b.mode === 'live' ? 'live' : b.mode === 'resend' ? 'resend' : 'test')) ? dispatchMail(env, who, b) : deny();
     if (!['link', 'stop', 'resume', 'delete'].includes(b.act)) return json({ ok: false, msg: '不認得的動作。' }, 400);
     if (!can('act:' + b.act)) return deny();

@@ -8,7 +8,7 @@
   - 時間表：/admin/timeline.js 的 dayTimeline（和後台〈發文時間表〉同一份排程與判斷），資料是 /admin/api/overview（社群紀錄、寄送紀錄）＋ reach（標題、觀看）。
     供應鏈分析（早晨日報粉專）的貼文讀 /admin/api/morning。排程失敗的工作（/admin/api/jobs）列在最上面，可以直接重跑（POST /admin/api/rerun）。
   - 求職：/admin/api/career（後台代讀「求職投遞紀錄」試算表，帶 CAREER_KEY 才有每一筆紀錄）。
-  - 英文：今天練了沒，存在這支手機（localStorage 的 boss_en）。
+  - 英文：每天推一段英文深度對談（/admin/api/english，tool/english.js 挑），喜歡／不對味 POST 回去調口味。
   - 手機上存的快取（boss_cache）不含讀者 Email：總覽只留時間表要的欄位，各時段只留人數。
   - iPhone 用 Safari 打開 → 分享 → 加入主畫面。在電腦上打開（localhost）會用示意資料。
 -->
@@ -92,6 +92,17 @@
   .note a { color:var(--acc); text-decoration:none; }
   .empty { text-align:center; color:var(--muted); padding:40px 20px; }
   .demo { background:var(--warn-bg); color:var(--warn); font-size:12px; text-align:center; padding:6px; border-radius:10px; margin-bottom:12px; }
+  .yt { display:block; position:relative; aspect-ratio:16/9; background:#000; }
+  .yt img { width:100%; height:100%; object-fit:cover; display:block; }
+  .yt .play { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:52px; height:52px; border-radius:50%; background:rgba(0,0,0,.55); display:grid; place-items:center; }
+  .yt .from { position:absolute; right:10px; bottom:10px; font-size:12px; color:#fff; background:rgba(0,0,0,.65); padding:3px 8px; border-radius:6px; }
+  .en-t { font-size:17px; font-weight:600; margin:2px 0 6px; line-height:1.3; }
+  .en-w { font-size:15px; color:var(--ink2); line-height:1.5; }
+  .en-o { white-space:normal; margin-top:8px; font-size:12px; }
+  .tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+  .fb { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .fb button { font:inherit; font-size:15px; padding:10px; border-radius:10px; border:0; background:var(--fill); color:var(--ink); cursor:pointer; }
+  .fb button.on { background:var(--ok-bg); color:var(--ok); font-weight:600; }
   .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
   .cal div { aspect-ratio:1; border-radius:7px; background:var(--fill); }
   .cal div.on { background:var(--ring); } .cal div.td { outline:2px solid var(--acc); outline-offset:1px; }
@@ -138,7 +149,7 @@ const WD = ['日', '一', '二', '三', '四', '五', '六'];
 const icon = () => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>';
 
 // ===== 資料 =====
-const KEYS = ['overview', 'reach', 'morning', 'jobs', 'career'];
+const KEYS = ['overview', 'reach', 'morning', 'jobs', 'career', 'english'];
 let D = {}, ERR = {}, busy = 0, updatedAt = 0, NOTE = {}, SENT = {};
 try { const c = JSON.parse(localStorage.getItem('boss_cache') || 'null'); if (c && !DEMO && c.v === 3) { D = c.d || {}; updatedAt = c.at || 0; } } catch (e) { }
 
@@ -311,26 +322,43 @@ function pageJob() {
   return h;
 }
 
-// ===== 英文 =====
-const EN_KEY = 'boss_en';
-const enDays = () => { try { return JSON.parse(localStorage.getItem(EN_KEY) || '[]'); } catch (e) { return []; } };
+// ===== 英文：每天推一段英文深度對談（tool/english.js 挑，state/english.json）=====
+// 使用者 12-22：「給我一些我喜歡看的深度英文對談，但關鍵是我要很喜歡」「不需要有今天聽完了，我只需要你推薦給我」
+let FB = {};
+try { FB = JSON.parse(localStorage.getItem('boss_en_fb') || '{}'); } catch (e) { }
+const mmss = t => Math.floor(t / 60) + ':' + pad(t % 60);
+const ytUrl = p => 'https://www.youtube.com/watch?v=' + encodeURIComponent(p.id) + (p.start ? '&t=' + p.start + 's' : '');
+const fbOf = (e, id) => FB[id] != null ? FB[id] : ((e.feedback || {})[id] || {}).v || 0;
 function pageEn() {
-  const days = enDays(), today = ymd(new Date()), done = days.includes(today);
-  let streak = 0; for (let i = done ? 0 : 1; days.includes(ago(i)); i++) streak++;
-  let h = pageHead('英文', '每天練一點');
-  h += '<button class="btn ' + (done ? '' : 'pri') + ' full" id="enb" style="margin:0 0 10px;padding:14px;font-size:17px">' + (done ? '今天練過了 ✓' : '今天練完了，打勾') + '</button>';
-  h += '<div class="grid3"><div class="mini"><div class="v">' + streak + '</div><div class="l">連續天數</div></div><div class="mini"><div class="v">' + days.filter(d => d > ago(7)).length + '</div><div class="l">近 7 天</div></div><div class="mini"><div class="v">' + days.length + '</div><div class="l">總共</div></div></div>';
-  let cal = ''; for (let i = 27; i >= 0; i--) { const d = ago(i); cal += '<div class="' + (days.includes(d) ? 'on' : '') + (i === 0 ? ' td' : '') + '" title="' + d + '"></div>'; }
-  h += '<h2>近 4 週</h2><div class="card pad"><div class="cal">' + cal + '</div></div>';
-  h += '<p class="note">' + (done ? '再按一次可以取消・' : '') + '打勾紀錄存在這支手機上</p>';
+  let h = pageHead('英文', '每天一段你會喜歡的英文對談');
+  const e = D.english;
+  if (!e) return h + '<div class="card"><div class="empty">' + (ERR.english ? esc(ERR.english) : '讀取中…') + '</div></div>';
+  const ps = (e.picks || []).filter(p => fbOf(e, p.id) >= 0);
+  if (!ps.length) return h + '<div class="card"><div class="empty">' + esc(e.msg || '正在挑下一支，約 1–2 分鐘後重新整理') + '</div></div>';
+  const p = ps[0], v = fbOf(e, p.id);
+  h += '<div class="card"><a href="' + ytUrl(p) + '" target="_blank" rel="noopener" class="yt"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(p.id) + '/hqdefault.jpg" alt="" loading="lazy"><span class="play">' + PLAY + '</span>'
+    + (p.start ? '<span class="from">從 ' + mmss(p.start) + ' 開始</span>' : '') + '</a><div class="pad">'
+    + '<div class="s" style="margin:0">' + esc(p.channel) + '</div><div class="en-t">' + esc(p.zh || p.title) + '</div><div class="en-w">' + esc(p.why) + '</div>'
+    + '<div class="tags"><span class="pill">' + esc(p.tag) + '</span><span class="pill">聽 ' + p.seg + ' 分鐘</span>' + (p.minutes ? '<span class="pill">整集 ' + p.minutes + ' 分鐘</span>' : '') + '</div>'
+    + '<div class="s en-o">' + esc(p.title) + '</div>'
+    + '<div class="fb"><button data-fb="1" data-id="' + esc(p.id) + '" class="' + (v > 0 ? 'on' : '') + '">' + (v > 0 ? '喜歡 ✓' : '喜歡') + '</button><button data-fb="-1" data-id="' + esc(p.id) + '">不對味，換一支</button></div>'
+    + (NOTE.en ? '<div class="s" style="margin-top:8px;white-space:normal">' + esc(NOTE.en) + '</div>' : '') + '</div></div>';
+  if (ps.length > 1) h += '<h2>接下來幾天</h2><div class="card">' + ps.slice(1).map(q => '<a class="row" href="' + ytUrl(q) + '" target="_blank" rel="noopener"><div class="g"><div class="t">' + esc(q.zh || q.title) + '</div><div class="s">' + esc(q.channel) + '・' + esc(q.tag) + (q.minutes ? '・' + q.minutes + ' 分鐘' : '') + '</div></div>' + (fbOf(e, q.id) > 0 ? '<span class="st ok">喜歡</span>' : '') + '</a>').join('') + '</div>';
+  const liked = Object.entries(e.feedback || {}).filter(([id, f]) => fbOf(e, id) > 0 && f.title).sort((a, b) => a[1].at < b[1].at ? 1 : -1).slice(0, 5);
+  if (liked.length) h += '<h2>你喜歡過的</h2><div class="card">' + liked.map(([id, f]) => '<a class="row" href="https://www.youtube.com/watch?v=' + encodeURIComponent(id) + '" target="_blank" rel="noopener"><div class="g"><div class="t" style="font-weight:400">' + esc(f.title) + '</div><div class="s">' + esc(f.channel) + '</div></div></a>').join('') + '</div>';
+  h += '<p class="note">每天早上挑好，按喜歡或不對味，之後的推薦會照你的口味調</p>';
   return h;
 }
-function toggleEn() {
-  const days = enDays(), today = ymd(new Date());
-  const next = days.includes(today) ? days.filter(d => d !== today) : days.concat(today);
-  localStorage.setItem(EN_KEY, JSON.stringify(next.filter(d => d > ago(120))));
+async function sendFb(btn) {
+  const id = btn.dataset.id, cur = fbOf(D.english || {}, id), v = Number(btn.dataset.fb) === cur ? 0 : Number(btn.dataset.fb);
+  FB[id] = v; try { localStorage.setItem('boss_en_fb', JSON.stringify(FB)); } catch (e) { }
+  NOTE.en = v < 0 ? '記下了，正在換一支，約 1–2 分鐘後重新整理' : '';
   render();
+  const r = DEMO ? { ok: true } : await fetch('/admin/api/english', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify({ id, v }) })
+    .then(x => x.json()).catch(() => ({ ok: false, msg: '送不出去，可能登入過期了' }));
+  if (!r.ok) { NOTE.en = r.msg || '沒有送出'; render(); }
 }
+const PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l11-6.5z"/></svg>';
 
 // ===== 外框 =====
 function pageHead(title, sub) {
@@ -345,7 +373,7 @@ function render() {
   const tab = ['data', 'job', 'en'].includes(r.split('/')[0]) ? r.split('/')[0] : 'today';
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
   const f = document.getElementById('fresh'); if (f) f.onclick = load;
-  const en = document.getElementById('enb'); if (en) en.onclick = toggleEn;
+  document.querySelectorAll('[data-fb]').forEach(b => b.onclick = () => sendFb(b));
   const cm = document.getElementById('cmore'); if (cm) cm.onclick = () => { CN += 25; render(); };
   document.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { CF = b.dataset.cf; CN = 25; render(); });
   document.querySelectorAll('[data-rerun]').forEach(b => b.onclick = () => rerun(b));
@@ -378,6 +406,11 @@ function demo(k) {
       posts: [{ at: t.toISOString(), head: '台積電法說會重點整理', reactions: 34, comments: 5, shares: 3 }, { at: new Date(t.getTime() - 864e5).toISOString(), head: '矽谷 AI 新創的估值泡沫', reactions: 21, comments: 2, shares: 1 }],
       channels: [{ name: '硅谷101', videos: [{ state: 'scheduled' }, { state: 'scheduled' }, { state: 'waiting' }] }, { name: '滢洁投資圈', videos: [{ state: 'scheduled' }, { state: 'backlog' }] }] };
   }
+  if (k === 'english') return { ok: true, date: tp, feedback: {}, picks: [
+    { id: 'demo0000001', channel: 'Acquired', tag: '公司故事', title: 'TSMC (Remastered)', zh: '台積電怎麼讓全世界離不開它', why: '從張忠謀 1987 年的賭注講到晶圓代工為什麼只有一家贏，跟你愛看的公司崛起故事同一型', start: 1930, seg: 26, minutes: 190 },
+    { id: 'aaaaaaaaaaa', channel: 'Ringer NBA', tag: 'NBA', title: 'Sixers check-in', zh: '76 人這一季到底卡在哪', why: '聊恩比德的傷和陣容怎麼補，球迷視角但數據講得很清楚', start: 0, seg: 30, minutes: 64 },
+    { id: 'bbbbbbbbbbb', channel: 'Bg2 Pod', tag: '財經', title: 'AI capex', zh: '科技巨頭砸錢蓋機房會不會變泡沫', why: '兩位投資人用財報數字吵 AI 投資回不回得來，很像股癌在聊的題目', start: 610, seg: 30, minutes: 95 },
+    { id: 'ccccccccccc', channel: 'Dwarkesh Patel', tag: '科技', title: 'Energy', zh: '晶片之後，下一個卡脖子的是電力', why: '講資料中心缺電的真實數字，你做過機房會特別有感', start: 0, seg: 30, minutes: 120 }] };
   if (k === 'career') {
     const T = ['IT Support Officer', 'Service Desk Analyst', 'IT Technician', 'L1 Desktop Support', 'Junior Systems Administrator'], CO = ['Monash University', '（信中沒寫公司）', 'Bupa', 'RMIT', 'Private Advertiser'], STS = ['已投遞', '已投遞', '未錄取', '已投遞', '未錄取'];
     const rows = []; for (let i = 0; i < 32; i++) rows.push({ date: d(Math.floor(i / 2)), company: CO[i % 5], title: T[i % 5], channel: ['SEEK', 'Indeed', 'LinkedIn'][i % 3], status: STS[i % 5] });
