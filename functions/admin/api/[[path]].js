@@ -12,7 +12,7 @@
 //   MORNING_PAGE_TOKEN、MORNING_PAGE_ID（早晨日報粉專的權杖，site.yml 從 state/morning_token.enc 解出來；〈早晨日報〉各頁用）
 //   MAIL_DISPATCH_TOKEN（GitHub fine-grained 權杖，只對這個 repo 有 Actions: Read and write；後台的「寄測試信」「補寄」按鈕用。沒設就不能按）
 // Apps Script、GitHub 的讀取放在 lib/admin_data.mjs，和值班助理（functions/health/tick.js）共用
-import { app, gh, mailRuns, jobRuns, overviewData } from '../../../lib/admin_data.mjs';
+import { app, gh, mailRuns, jobRuns, overviewData, JOBS } from '../../../lib/admin_data.mjs';
 import { quotaLive } from '../../../lib/quota_live.mjs';
 import { morningData } from '../../../lib/morning_data.mjs';
 const DEFAULT_ADMINS = 'shawn901011@gmail.com';
@@ -205,6 +205,24 @@ async function dispatchPlan(env, b) {
   return json({ ok: true, msg: action === 'start' ? '開始執行了，約 3 分鐘這一頁會更新，Telegram 會通知下一步' : action === 'drop' ? '收到，約 3 分鐘這一頁會更新（寫稿實驗會改回原本的規則）' : '收到，開始看效果' });
 }
 
+// 老闆 App〈待決定〉的「重跑」（2026-12-22）：只重跑那一個排程最近一次失敗的工作（GitHub 的 rerun-failed-jobs），不改程式、不改設定。
+// 只接受 JOBS 裡的排程；文件檢查、核准、計畫這三個重跑沒有意義，不接受
+const NO_RERUN = ['docs.yml', 'approve.yml', 'plan.yml'];
+async function rerunJob(env, b) {
+  const wf = String(b.wf || '');
+  if (!JOBS.includes(wf) || NO_RERUN.includes(wf)) return json({ ok: false, msg: '這個排程不能從這裡重跑。' }, 400);
+  if (!env.MAIL_DISPATCH_TOKEN) return json({ ok: false, msg: '還沒設定 MAIL_DISPATCH_TOKEN。' }, 400);
+  const l = await gh(env, '/actions/workflows/' + wf + '/runs?per_page=5');
+  if (!l.ok) return json({ ok: false, msg: 'GitHub 讀不到（' + l.status + '）。' }, 502);
+  const runs = (await l.json()).workflow_runs || [];
+  const last = runs.find(x => x.status === 'completed');
+  if (runs[0] && runs[0].status !== 'completed') return json({ ok: false, msg: '正在跑，等它跑完再看。' }, 409);
+  if (!last || last.conclusion !== 'failure') return json({ ok: false, msg: '最近一次沒有失敗，不用重跑。' }, 409);
+  const r = await gh(env, '/actions/runs/' + last.id + '/rerun-failed-jobs', { method: 'POST' });
+  if (r.status !== 201 && r.status !== 204) return json({ ok: false, msg: 'GitHub 拒絕了（' + r.status + '）。' }, 502);
+  return json({ ok: true, msg: '開始重跑了，幾分鐘後這裡會更新' });
+}
+
 const json = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
 export async function onRequest({ request, env, params }) {
@@ -240,7 +258,7 @@ export async function onRequest({ request, env, params }) {
     if (path === 'health') return json(await app(env, { api: 'healthState' }));  // 值班助理的記憶（〈助理〉分頁）；沒有讀者資料
     return json({ ok: false, msg: 'not found' }, 404);
   }
-  if (request.method === 'POST' && (path === 'action' || path === 'mail' || path === 'team' || path === 'reach' || path === 'rules' || path === 'plan')) {
+  if (request.method === 'POST' && (path === 'action' || path === 'mail' || path === 'team' || path === 'reach' || path === 'rules' || path === 'plan' || path === 'rerun')) {
     // 自訂標頭：別的網站沒辦法替你送出（瀏覽器會先問，這裡不允許跨站）
     if (request.headers.get('X-Admin') !== '1') return json({ ok: false, msg: 'bad request' }, 400);
     let b = {};
@@ -256,6 +274,7 @@ export async function onRequest({ request, env, params }) {
     if (path === 'reach') return full ? dispatchReach(env) : deny();
     if (path === 'rules') return can('rules') ? dispatchRule(env, b) : deny();
     if (path === 'plan') return can('rules') ? dispatchPlan(env, b) : deny();
+    if (path === 'rerun') return full ? rerunJob(env, b) : deny();
     if (path === 'mail') return can('mail:' + (b.mode === 'live' ? 'live' : b.mode === 'resend' ? 'resend' : 'test')) ? dispatchMail(env, who, b) : deny();
     if (!['link', 'stop', 'resume', 'delete'].includes(b.act)) return json({ ok: false, msg: '不認得的動作。' }, 400);
     if (!can('act:' + b.act)) return deny();
