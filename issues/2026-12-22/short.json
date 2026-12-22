@@ -1,0 +1,378 @@
+{
+ "date": "2026-12-22",
+ "lang": "zh",
+ "style": "v6",
+ "title": "美國眾議院 331 比 0 通過 AI 晶片管制，上週黑名單台灣占 10 家",
+ "series": "新聞解說｜科技戰",
+ "head": "美國晶片禁令變法律",
+ "head_hl": "台灣供應鏈怎麼辦？",
+ "cover": [
+  "331 比 0",
+  "晶片禁令成法律"
+ ],
+ "cover_num": "331 比 0",
+ "scenes": [
+  {
+   "type": "beat",
+   "lines": [
+    "美國眾議院昨天表決",
+    "AI 晶片出口管制",
+    "331 比 0 通過",
+    "台灣廠商也被點名",
+    "黑名單上有 10 家"
+   ],
+   "source": "資料｜CNBC（MLQ、AiLookout 整理）2026.12.21；中央社 2026.12.19",
+   "els": [
+    {
+     "type": "split",
+     "at": 0,
+     "cols": [
+      [
+       "贊成",
+       "331",
+       "",
+       2
+      ],
+      [
+       "反對",
+       "0",
+       "warn",
+       2
+      ]
+     ]
+    },
+    {
+     "type": "map",
+     "at": 1,
+     "view": [
+      40,
+      -5,
+      150,
+      50
+     ],
+     "height": 460,
+     "groups": [
+      {
+       "names": [
+        "China",
+        "Iran",
+        "North Korea"
+       ],
+       "at": 1,
+       "tone": "red"
+      },
+      {
+       "names": [
+        "Taiwan"
+       ],
+       "at": 3,
+       "tone": "acc"
+      }
+     ],
+     "labels": [
+      {
+       "name": "China",
+       "text": "中國",
+       "sub": "禁售",
+       "at": 1,
+       "dx": -40,
+       "dy": 20
+      },
+      {
+       "name": "Iran",
+       "text": "伊朗",
+       "sub": "禁售",
+       "at": 1
+      },
+      {
+       "name": "Taiwan",
+       "text": "台灣",
+       "sub": "黑名單 10 家",
+       "at": 3,
+       "big": true,
+       "dx": 110,
+       "dy": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "參議院前一天先通過",
+    "從卡關的國防法案拆出來",
+    "兩天就過了兩院"
+   ],
+   "source": "資料｜彭博 2026.12.04、12.20；參議員 Banks 辦公室 2026.12.21",
+   "els": [
+    {
+     "type": "timeline",
+     "at": 0,
+     "nodes": [
+      [
+       "12.04",
+       "併入國防法案"
+      ],
+      [
+       "12.20",
+       "參議院通過"
+      ],
+      [
+       "12.21",
+       "眾議院 331:0"
+      ],
+      [
+       "下一步",
+       "川普簽署"
+      ]
+     ],
+     "steps": [
+      1,
+      0,
+      2,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "最強的 AI 晶片",
+    "不准賣中國等四國",
+    "艾司摩爾的機器也管",
+    "海外晶片要能查位置"
+   ],
+   "source": "資料｜彭博 2026.12.20；The Next Web 2026.12.20",
+   "els": [
+    {
+     "type": "checks",
+     "at": 0,
+     "items": [
+      [
+       "AI 晶片",
+       "中國、伊朗、古巴、北韓禁售",
+       1
+      ],
+      [
+       "晶片設備",
+       "艾司摩爾、東京威力科創",
+       2
+      ],
+      [
+       "位置查核",
+       "海外晶片要能追蹤",
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "每次違規的罰款上限",
+    "從 30 萬美元",
+    "提高到 120 萬美元",
+    "本節目換算，4 倍"
+   ],
+   "source": "資料｜AiLookout 整理 2026.12.21",
+   "els": [
+    {
+     "type": "split",
+     "at": 1,
+     "cols": [
+      [
+       "原本",
+       "30 萬美元",
+       "",
+       1
+      ],
+      [
+       "新法",
+       "120 萬美元",
+       "warn",
+       2
+      ]
+     ]
+    },
+    {
+     "type": "formula",
+     "at": 3,
+     "label": "本節目換算",
+     "expr": "120 萬 ÷ 30 萬",
+     "result": "4 倍"
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "提案參議員說",
+    "這是跟中共的軍備競賽",
+    "荷蘭總理則說很糟"
+   ],
+   "source": "資料｜參議員 Banks 辦公室 2026.12.21；The Next Web 2026.12.20",
+   "els": [
+    {
+     "type": "quote",
+     "at": 0,
+     "meta": "Sen. Jim Banks｜2026.12.21｜新聞稿",
+     "text": "We are in a Super Intelligence arms race with the Chinese Communist Party",
+     "hl": [
+      [
+       "arms race",
+       1
+      ]
+     ],
+     "zh": "我們正在跟中共打一場超級智慧軍備競賽"
+    },
+    {
+     "type": "entity",
+     "at": 2,
+     "name": "Rob Jetten",
+     "sub": "荷蘭總理｜a bad, bad bill"
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "黑名單一共 47 家",
+    "本節目換算，台灣約 2 成",
+    "輝達同時出資在台灣",
+    "鎖住晶片載板產能"
+   ],
+   "source": "資料｜中央社 2026.12.19、12.21",
+   "els": [
+    {
+     "type": "formula",
+     "at": 1,
+     "label": "本節目換算",
+     "expr": "10 ÷ 47",
+     "result": "約 21%"
+    },
+    {
+     "type": "chips",
+     "at": 3,
+     "items": [
+      "景碩",
+      "輝達逾 10 億美元"
+     ],
+     "label": "同一週"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "lines": [
+    "川普還沒說會不會簽",
+    "1 月 3 日新國會上任",
+    "你猜川普會簽還是否決？留言告訴我",
+    "先收藏，1 月 3 日拿出來對照",
+    "想每天免費收到，連結在下方，明天見。"
+   ],
+   "source": "資料｜AiLookout、TLDR Daily 整理 2026.12.21",
+   "els": [
+    {
+     "type": "datecard",
+     "at": 1,
+     "date": "01.03",
+     "text": "新國會上任"
+    },
+    {
+     "type": "question",
+     "at": 2,
+     "small": "接下來看",
+     "big": "川普會簽嗎",
+     "hl": "還是否決？"
+    }
+   ]
+  }
+ ],
+ "caption": "美國眾議院 12/21 以 331 比 0 通過 AI 晶片出口管制，參議院前一天已一致通過，最強的 AI 晶片不准賣中國、伊朗、古巴和北韓，賣晶片設備給中國也受限（彭博、CNBC）\n\n新法把每次違規的罰款上限從 30 萬美元提高到 120 萬美元，海外的先進晶片還要能查位置（AiLookout 整理）\n\n上週美國出口黑名單 47 家裡台灣占 10 家，輝達同一週也出資超過 10 億美元在台灣鎖住載板產能（中央社）\n\n川普還沒說會不會簽，你覺得他會簽，還是否決？",
+ "tags": [
+  "晶片管制",
+  "輝達",
+  "美中科技戰"
+ ],
+ "evidence": [
+  {
+   "source": "CNBC（MLQ 整理）",
+   "date": "2026-12-21",
+   "url": "https://mlq.ai/news/house-approves-331-0-overwatch-and-match-semiconductor-restrictions-for-trumps-desk/",
+   "fact": "眾議院 12/21 以 331 比 0 通過，參議院前一天一致通過；三部法案 AI Overwatch、MATCH、Chip Security"
+  },
+  {
+   "source": "TLDR Daily",
+   "date": "2026-12-21",
+   "url": "https://tldrdailynews.com/news/top-news/politics/us-house-passes-ai-chip-export-controls-331-0-amid-nvidia-scandal-sfuzfrm4",
+   "fact": "眾議院 331-0 通過，需三分之二；新國會 1 月 3 日上任；禁止最強 AI 晶片出口到中國、伊朗、古巴、北韓"
+  },
+  {
+   "source": "AiLookout",
+   "date": "2026-12-21",
+   "url": "https://ailookout.news/blog/house-passes-chip-export-control-bills",
+   "fact": "眾議院 331-0；每次違規罰款上限從 30 萬美元提高到 120 萬美元；川普還沒說會不會簽"
+  },
+  {
+   "source": "參議員 Jim Banks 辦公室",
+   "date": "2026-12-21",
+   "url": "https://banks.senate.gov/news/press-releases/sen-banks-overwatch-act-heads-to-president-trumps-desk",
+   "fact": "參議院 12/20 一致同意通過，眾議院 12/21 通過，送川普簽署；禁令至少延長 18 個月"
+  },
+  {
+   "source": "彭博（Spokesman-Review 轉載）",
+   "date": "2026-12-20",
+   "url": "https://www.spokesman.com/stories/2026/dec/20/ai-chip-export-controls-pass-us-senate-in-measure-/",
+   "fact": "MATCH Act 限制艾司摩爾、東京威力科創賣設備給中國；Chip Security Act 要求海外晶片位置追蹤"
+  },
+  {
+   "source": "The Next Web",
+   "date": "2026-12-20",
+   "url": "https://thenextweb.com/news/senate-passes-chip-export-controls-overwatch-match-chip-security-act",
+   "fact": "荷蘭總理 Rob Jetten 說 MATCH Act 是 a bad, bad bill；禁售中國、伊朗、古巴、北韓"
+  },
+  {
+   "source": "彭博稅務",
+   "date": "2026-12-04",
+   "url": "https://news.bloombergtax.com/tech-and-telecom-law/congress-moves-closer-to-adopting-tougher-china-ai-chip-curbs",
+   "fact": "12/04 三部法案併入國防法案"
+  },
+  {
+   "source": "中央社",
+   "date": "2026-12-19",
+   "url": "https://www.cna.com.tw/news/afe/202612190024.aspx",
+   "fact": "美國出口黑名單新增 47 家，台灣 10 家"
+  },
+  {
+   "source": "中央社",
+   "date": "2026-12-21",
+   "url": "https://www.cna.com.tw/news/afe/202612210270.aspx",
+   "fact": "景碩再加碼 146.5 億元；輝達出資逾 10 億美元，產能鎖到 2030 年"
+  }
+ ],
+ "derived": [
+  {
+   "value": "4",
+   "how": "120 萬美元 ÷ 30 萬美元 = 4 倍"
+  },
+  {
+   "value": "21%",
+   "how": "10 ÷ 47 = 21.3%，約 2 成"
+  },
+  {
+   "value": "2",
+   "how": "10 ÷ 47 約 2 成"
+  }
+ ],
+ "self_review": {
+  "open1": [
+   1,
+   0,
+   1,
+   1
+  ]
+ }
+}
