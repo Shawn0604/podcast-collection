@@ -1,0 +1,32 @@
+{
+ "date": "2026-12-22",
+ "subject": "📬 Dec 22 | US Congress turns AI chip curbs into law",
+ "headline": "The US wrote its AI chip curbs into law as Nvidia locked in Taiwan supply",
+ "takeaways": [
+  "Congress sent AI chip export curbs to Trump. Asian chip suppliers may face tighter checks.",
+  "Nvidia is backing a Taiwan substrate maker through 2030. The AI build-out keeps spreading.",
+  "US inflation data lands Dec 23. A hot number gives the Fed more reason to hike."
+ ],
+ "takeaway_events": [
+  "美國國會通過 AI 晶片出口管制",
+  "景碩擴充 AI 載板產能",
+  "美國 11 月 PCE 物價"
+ ],
+ "items": 2,
+ "dropped": [
+  {
+   "title": "Taiwan stocks jump 1,083 points",
+   "why": "A rebound with no clear new cause; no solid English source found"
+  },
+  {
+   "title": "US 100% tariff on anthracite coal",
+   "why": "Small impact for Asian readers; only a secondhand report"
+  },
+  {
+   "title": "Oil edges up on Gulf shipping attacks",
+   "why": "Covered Dec 21; only a small move today"
+  }
+ ],
+ "leads": [],
+ "notes": "markets_world.js could not reach Yahoo; used markets_table.js --en. No new English podcast episodes in media.json (fetched 2026-12-21). Chip-law item reuses sources checked for the Chinese edition today."
+}

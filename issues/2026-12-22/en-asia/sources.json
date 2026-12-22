@@ -1,0 +1,53 @@
+{
+ "date": "2026-12-22",
+ "items": [
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Bloomberg",
+   "title": "US chip curbs become law",
+   "url": "https://www.spokesman.com/stories/2026/dec/20/ai-chip-export-controls-pass-us-senate-in-measure-/",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "美國國會通過 AI 晶片出口管制",
+   "published": "2026-12-20",
+   "tier": "原始報導",
+   "confirm": "https://banks.senate.gov/news/press-releases/sen-banks-overwatch-act-heads-to-president-trumps-desk",
+   "why": "US-China tech rules now in law, hitting Nvidia and Asian chip-tool suppliers"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "CNA (in Chinese)",
+   "title": "Nvidia locks in Taiwan supply",
+   "url": "https://www.cna.com.tw/news/afe/202612210270.aspx",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "景碩擴充 AI 載板產能",
+   "published": "2026-12-21",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "Shows Nvidia securing Taiwan supply chain capacity through 2030"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BEA",
+   "title": "US November PCE",
+   "url": "https://www.bea.gov/news/schedule/full",
+   "length": "",
+   "verified": "webfetch",
+   "event": "美國 11 月 PCE 物價"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US December jobs",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "美國 12 月就業"
+  }
+ ]
+}
