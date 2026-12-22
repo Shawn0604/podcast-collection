@@ -125,10 +125,12 @@ const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.get
 const ago = n => ymd(new Date(Date.now() - n * 864e5));
 const md = s => s ? Number(s.slice(5, 7)) + '/' + Number(s.slice(8, 10)) : '';
 const hhmm = iso => { const d = new Date(iso); return isNaN(d) ? '' : pad(d.getHours()) + ':' + pad(d.getMinutes()); };
-const when = iso => { const d = new Date(iso); if (isNaN(d)) return ''; const t = ymd(d); return (t === ymd(new Date()) ? '今天 ' : t === ago(-1) ? '明天 ' : t === ago(1) ? '昨天 ' : md(t) + ' ') + hhmm(iso); };
+const when = iso => { const d = new Date(parseT(iso)); if (isNaN(d)) return ''; const t = ymd(d); return (t === ymd(new Date()) ? '今天 ' : t === ago(-1) ? '明天 ' : t === ago(1) ? '昨天 ' : md(t) + ' ') + hhmm(iso); };
 const num = n => n == null ? '—' : n >= 10000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, '') + 'k' : Number(n).toLocaleString('en-US');
 const pct = (a, b) => b ? Math.round((a - b) / b * 100) : null;
 const delta = p => p == null ? '' : '<span class="' + (p >= 0 ? 'up' : 'down') + '">' + (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p) + '%</span>';
+// FB 的時間是 2026-12-21T23:00:00+0000，iPhone Safari 讀不懂 +0000，補成 +00:00
+const parseT = s => Date.parse(String(s || '').replace(/([+-]\d\d)(\d\d)$/, '$1:$2'));
 const melHM = ms => zHM(ms, MEL);
 const melDay = ms => zDay(ms, MEL);
 const tpeHM = ms => { const a = melDay(ms), t = zDay(ms, TPE); return (t < a ? '前一天 ' : '') + zHM(ms, TPE); };
@@ -172,7 +174,7 @@ function load() {
 }
 
 // ===== 今天：時間表 =====
-const ST = { ok: ['已發', 'ok'], going: ['發送中', 'warn'], wait: ['稍後', 'wait'], part: ['部分沒發', 'warn'], miss: ['沒發出去', 'bad'], none: ['沒有讀者', 'wait'] };
+const ST = { ok: ['已發', 'ok'], going: ['發送中', 'warn'], wait: ['稍後', 'wait'], part: ['部分沒發', 'warn'], miss: ['沒發出去', 'bad'], none: ['沒有讀者', 'wait'], skip: ['沒排到', 'warn'] };
 function todayItems(now) {
   const o = D.overview, day = melDay(now), out = [];
   if (o && o.today) {
@@ -187,12 +189,15 @@ function todayItems(now) {
       out.push({ t: it.t, name: S.kind === 'clip' ? '短片' : S.name, sub, st: it.st });
     });
   }
-  // 供應鏈分析（早晨日報粉專）：已發的貼文＋排程中的
+  // 供應鏈分析（早晨日報粉專）：每天台北 07:00 一篇（data/watch/channels.json 的 post_hour、per_day），有排程或已發就帶標題
   const m = D.morning;
   if (m) {
-    (m.posts || []).filter(p => melDay(Date.parse(p.at)) === day).forEach(p => out.push({ t: Date.parse(p.at), name: '供應鏈分析', sub: (p.head || '圖文貼文') + '・' + (p.reactions + p.comments + p.shares) + ' 互動', st: 'ok' }));
-    (m.scheduled || []).filter(p => melDay(Date.parse(p.at)) === day).forEach(p => out.push({ t: Date.parse(p.at), name: '供應鏈分析', sub: p.head || '圖文貼文', st: 'wait' }));
-  }
+    const slot = tzAt(day, 7, 0, TPE), near = p => Math.abs(parseT(p.at) - slot) < 3 * 3600e3;
+    const p = (m.posts || []).find(near), q = (m.scheduled || []).find(near);
+    out.push(p ? { t: parseT(p.at), name: '供應鏈分析', sub: (p.head || '圖文貼文') + '・' + (p.reactions + p.comments + p.shares) + ' 互動', st: 'ok' }
+      : q ? { t: slot, name: '供應鏈分析', sub: q.head || '圖文貼文', st: now < slot ? 'wait' : 'going' }
+      : { t: slot, name: '供應鏈分析', sub: now < slot ? '還沒排到稿子，有新片會自動排' : '今天沒有排到貼文', st: now < slot ? 'wait' : 'skip' });
+  } else if (ERR.morning) out.push({ t: tzAt(day, 7, 0, TPE), name: '供應鏈分析', sub: '讀不到：' + ERR.morning, st: 'skip' });
   return out.sort((a, b) => a.t - b.t);
 }
 const WF = { 'mail.yml': '寄日報', 'short.yml': '短影音', 'markets.yml': '行情資料', 'data.yml': '每日資料', 'threads.yml': '社群發文', 'reach.yml': '曝光統計',
@@ -220,7 +225,7 @@ function pageToday() {
   const deg = Math.round(done / list.length * 360);
   h += '<div class="card nx"><div class="ring" style="background:conic-gradient(var(--ring) 0 ' + deg + 'deg, var(--ring-bg) ' + deg + 'deg 360deg)"><b>' + done + '/' + list.length + '</b></div><div class="g">'
     + (next ? '<div class="k">下一個・' + esc(until(next.t - now)) + '</div><div class="big">' + esc(next.name) + '</div><div class="s" style="margin:0">' + melHM(next.t) + '（台北 ' + tpeHM(next.t) + '）</div>'
-      : '<div class="k">今天的內容</div><div class="big">全部跑完了</div><div class="s" style="margin:0">' + (list.some(x => ['miss', 'part'].includes(x.st)) ? '有幾項沒發完整，看下面' : '每一項都發出去了') + '</div>') + '</div></div>';
+      : '<div class="k">今天的內容</div><div class="big">全部跑完了</div><div class="s" style="margin:0">' + (list.some(x => ['miss', 'part', 'skip'].includes(x.st)) ? '有幾項沒發完整，看下面' : '每一項都發出去了') + '</div>') + '</div></div>';
   h += '<h2>時間表</h2><div class="card">' + list.map(x => {
     const [lab, cls] = ST[x.st] || ST.wait;
     return '<div class="row ind' + (x === next ? ' now' : x.st !== 'wait' ? ' past' : '') + '"><div class="tm">' + melHM(x.t) + '<small>台北 ' + tpeHM(x.t) + '</small></div><div class="g"><div class="t">' + esc(x.name) + '</div><div class="s">' + esc(x.sub) + '</div></div><div class="st ' + cls + '">' + lab + '</div></div>';
