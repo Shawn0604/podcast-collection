@@ -1,15 +1,16 @@
 <!doctype html>
 <!--
-  老闆 App：https://fiveminute.today/admin/boss/（2026-12-22 第 1 階段：總覽＋各部門詳情；同日第 2 階段：〈待決定〉＋玻璃小字風格）
-  - 在 /admin 底下，所以和後台一樣由 Cloudflare Access 擋住，只有擁有者進得來。
-  - 資料：後台現成的 API（/admin/api/reach、overview、morning、jobs）和 /admin/data/bot.json（週報建議、成長計畫）。
-  - 〈待決定〉的按鈕走後台同一條路：同意／不要＝POST /admin/api/rules，開始／不做／我做完了＝/admin/api/plan，重跑＝/admin/api/rerun。
-    「跳過」和「最近決定的」只記在這支手機（localStorage 的 boss_skip、boss_done）。
-  - 求職：/admin/api/career（後台代讀「求職投遞紀錄」試算表的 Apps Script，帶 CAREER_KEY 才有每一筆紀錄；不用跳到 Google 試算表）。
-  - 早晨日報（12-22 使用者：放進早上五分鐘）：早上五分鐘頁裡的〈供應鏈分析〉分頁，資料一樣是 /admin/api/morning。
-  - 英文：今天練了沒，存在這支手機的 localStorage（boss_en）。
-  - iPhone 用 Safari 打開 → 分享 → 加入主畫面，就是全螢幕的 App。
-  - 在電腦上直接打開這個檔案（或 localhost）會用示意資料，方便看版面。
+  老闆 App：https://fiveminute.today/admin/boss/
+  2026-12-22 第 3 版（使用者：字太小、不直覺、待決定像亂給，寧願知道一天有哪些內容、啥時執行啥）
+  → 參考 iOS 行事曆與內建 App：白底卡片、iOS 標準字級（標題 28、內文 15、次要 13），首頁改成〈今天〉的時間表。
+  - 四個分頁：今天（時間表）、數據（早上五分鐘＋供應鏈分析）、求職、英文。
+  - 在 /admin 底下，和後台一樣由 Cloudflare Access 擋住，只有擁有者進得來。
+  - 時間表：/admin/timeline.js 的 dayTimeline（和後台〈發文時間表〉同一份排程與判斷），資料是 /admin/api/overview（社群紀錄、寄送紀錄）＋ reach（標題、觀看）。
+    供應鏈分析（早晨日報粉專）的貼文讀 /admin/api/morning。排程失敗的工作（/admin/api/jobs）列在最上面，可以直接重跑（POST /admin/api/rerun）。
+  - 求職：/admin/api/career（後台代讀「求職投遞紀錄」試算表，帶 CAREER_KEY 才有每一筆紀錄）。
+  - 英文：今天練了沒，存在這支手機（localStorage 的 boss_en）。
+  - 手機上存的快取（boss_cache）不含讀者 Email：總覽只留時間表要的欄位，各時段只留人數。
+  - iPhone 用 Safari 打開 → 分享 → 加入主畫面。在電腦上打開（localhost）會用示意資料。
 -->
 <html lang="zh-Hant">
 <head>
@@ -19,119 +20,102 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="老闆">
-<meta name="theme-color" content="#F4F3F0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E0F12" media="(prefers-color-scheme: dark)">
-<link rel="apple-touch-icon" href="/admin/boss/icon-180.png">
-<link rel="icon" href="/admin/boss/icon-180.png">
-<title>老闆</title>
+<meta name="apple-mobile-web-app-title" content="今天">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="/admin/boss/icon-180.png?v=3">
+<link rel="icon" href="/admin/boss/icon-180.png?v=3">
+<title>今天</title>
 <style>
-  /* 2026-12-22 第 2 階段：iOS 玻璃、小字。層次靠深淺和留白，不靠大字粗字（使用者：字體小一點、要有美感） */
   :root { color-scheme:light dark;
-    --bg:#F4F3F0; --glass:rgba(255,255,255,.62); --glass-b:rgba(255,255,255,.9); --ink:#1C1C1E; --ink2:#3A3A3C; --muted:#8A8A8E; --hair:rgba(60,60,67,.1); --soft:rgba(120,120,128,.1);
-    --acc:#0A84FF; --acc-bg:rgba(10,132,255,.1); --ok:#248A3D; --ok-bg:rgba(52,199,89,.12); --warn:#B25000; --warn-bg:rgba(255,149,0,.13); --bad:#D70015; --bad-bg:rgba(255,59,48,.1); --off:#AEAEB2;
-    --bar:rgba(10,132,255,.22); --bar-hi:#0A84FF; --b1:#C9DDFF; --b2:#FFE0CC; --pri:#1C1C1E; --on-pri:#FFFFFF; --seg-on:#FFFFFF; }
+    --bg:#F2F2F7; --card:#FFFFFF; --ink:#000000; --ink2:#3C3C43; --muted:#8A8A8E; --hair:#E5E5EA; --fill:rgba(118,118,128,.12); --seg-on:#FFFFFF;
+    --acc:#007AFF; --acc-bg:rgba(0,122,255,.08); --ok:#248A3D; --ok-bg:rgba(52,199,89,.14); --warn:#C93400; --warn-bg:rgba(255,149,0,.14); --bad:#D70015; --bad-bg:rgba(255,59,48,.1);
+    --bar:rgba(0,122,255,.22); --bar-hi:#007AFF; --pri:#000000; --on-pri:#FFFFFF; --ring:#34C759; --ring-bg:#E5E5EA; --tab:rgba(249,249,249,.94); }
   @media (prefers-color-scheme: dark) { :root {
-    --bg:#0E0F12; --glass:rgba(44,44,48,.52); --glass-b:rgba(255,255,255,.07); --ink:#F2F2F7; --ink2:#D1D1D6; --muted:#8E8E93; --hair:rgba(255,255,255,.08); --soft:rgba(120,120,128,.18);
-    --acc:#409CFF; --acc-bg:rgba(64,156,255,.16); --ok:#30D158; --ok-bg:rgba(48,209,88,.14); --warn:#FFB340; --warn-bg:rgba(255,159,10,.15); --bad:#FF6961; --bad-bg:rgba(255,69,58,.15); --off:#636366;
-    --bar:rgba(64,156,255,.3); --bar-hi:#409CFF; --b1:#1C2D57; --b2:#1D4A37; --pri:#F2F2F7; --on-pri:#1C1C1E; --seg-on:rgba(255,255,255,.16); } }
+    --bg:#000000; --card:#1C1C1E; --ink:#FFFFFF; --ink2:#EBEBF5; --muted:#8E8E93; --hair:#38383A; --fill:rgba(118,118,128,.24); --seg-on:#636366;
+    --acc:#0A84FF; --acc-bg:rgba(10,132,255,.16); --ok:#30D158; --ok-bg:rgba(48,209,88,.16); --warn:#FF9F0A; --warn-bg:rgba(255,159,10,.16); --bad:#FF453A; --bad-bg:rgba(255,69,58,.16);
+    --bar:rgba(10,132,255,.32); --bar-hi:#0A84FF; --pri:#FFFFFF; --on-pri:#000000; --ring:#30D158; --ring-bg:#38383A; --tab:rgba(22,22,22,.94); } }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html { background:var(--bg); } body { margin:0; background:transparent; color:var(--ink); }
-  body { font-family:-apple-system,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; font-size:13px; line-height:1.5; letter-spacing:.1px; -webkit-font-smoothing:antialiased; }
-  body::before, body::after { content:""; position:fixed; z-index:-1; border-radius:50%; filter:blur(70px); pointer-events:none; }
-  body::before { width:320px; height:320px; background:var(--b1); top:-90px; right:-110px; }
-  body::after { width:300px; height:300px; background:var(--b2); top:46vh; left:-140px; opacity:.85; }
-  main { max-width:520px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 90px); }
-  h1 { font-size:20px; font-weight:600; margin:0; letter-spacing:-.4px; }
-  h2 { font-size:11px; font-weight:500; color:var(--muted); margin:22px 4px 8px; letter-spacing:.2px; }
-  .glass, .kpi, .list, .card, .fresh, .btn:not(.pri) { background:var(--glass); -webkit-backdrop-filter:blur(20px) saturate(1.6); backdrop-filter:blur(20px) saturate(1.6); border:0.5px solid var(--glass-b); }
-  .top { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:2px 2px 16px; }
-  .sub { font-size:11px; color:var(--muted); margin-bottom:1px; }
-  .fresh { color:var(--ink2); font:inherit; font-size:11px; padding:5px 10px; border-radius:999px; display:inline-flex; gap:5px; align-items:center; cursor:pointer; white-space:nowrap; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); }
+  body { font-family:-apple-system,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; font-size:15px; line-height:1.35; -webkit-font-smoothing:antialiased; }
+  main { max-width:560px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 92px); }
+  .top { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:0 4px 14px; }
+  .date { font-size:13px; color:var(--muted); font-weight:500; }
+  h1 { font-size:28px; font-weight:700; letter-spacing:-.4px; margin:1px 0 0; }
+  h2 { font-size:13px; font-weight:400; color:var(--muted); margin:22px 16px 7px; }
+  .fresh { border:0; background:var(--fill); color:var(--ink2); font:inherit; font-size:13px; padding:6px 11px; border-radius:999px; display:inline-flex; gap:5px; align-items:center; cursor:pointer; white-space:nowrap; margin-bottom:3px; }
   .fresh.busy svg { animation:spin .9s linear infinite; } @keyframes spin { to { transform:rotate(360deg); } }
-  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .kpi { border-radius:16px; padding:11px 13px; }
-  .kpi .l { font-size:10.5px; color:var(--muted); }
-  .kpi .v { font-size:20px; font-weight:600; letter-spacing:-.4px; line-height:1.25; margin-top:3px; font-variant-numeric:tabular-nums; }
-  .kpi .d { font-size:10.5px; margin-top:1px; color:var(--muted); }
+  .card { background:var(--card); border-radius:12px; overflow:hidden; }
+  .card + .card { margin-top:10px; }
+  .pad { padding:13px 16px; }
+  .row { display:flex; gap:12px; align-items:center; padding:11px 16px; position:relative; text-decoration:none; color:inherit; }
+  .row + .row::before { content:""; position:absolute; top:0; left:16px; right:0; border-top:0.5px solid var(--hair); }
+  .row.ind + .row.ind::before { left:74px; }
+  .g { flex:1; min-width:0; }
+  .t { font-size:15px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .s { font-size:13px; color:var(--muted); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tm { width:46px; flex:none; font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; align-self:flex-start; }
+  .tm small { display:block; font-size:11px; font-weight:400; color:var(--muted); margin-top:1px; white-space:nowrap; }
+  .st { flex:none; font-size:13px; font-weight:500; text-align:right; }
+  .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); } .wait { color:var(--muted); } .acc { color:var(--acc); }
+  .row.now { background:var(--acc-bg); }
+  .row.past .t { font-weight:400; }
+  .nx { display:flex; gap:14px; align-items:center; padding:14px 16px; }
+  .ring { width:52px; height:52px; border-radius:50%; flex:none; display:grid; place-items:center; }
+  .ring b { width:42px; height:42px; border-radius:50%; background:var(--card); display:grid; place-items:center; font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .nx .k { font-size:13px; color:var(--muted); } .nx .big { font-size:17px; font-weight:600; margin:1px 0; }
+  .btn { display:inline-block; text-align:center; text-decoration:none; font:inherit; font-size:15px; font-weight:500; padding:11px 14px; border-radius:12px; border:0; background:var(--card); color:var(--acc); cursor:pointer; }
+  .btn.pri { background:var(--pri); color:var(--on-pri); }
+  .btn.sm { font-size:13px; padding:6px 12px; border-radius:999px; background:var(--fill); color:var(--acc); font-weight:600; flex:none; }
+  .btn.full { display:block; width:100%; margin-top:10px; }
+  .btn:disabled { opacity:.5; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .kpi { background:var(--card); border-radius:12px; padding:12px 14px; }
+  .kpi .l { font-size:13px; color:var(--muted); } .kpi .v { font-size:26px; font-weight:700; letter-spacing:-.4px; margin-top:2px; font-variant-numeric:tabular-nums; } .kpi .d { font-size:13px; color:var(--muted); margin-top:1px; }
   .up { color:var(--ok); } .down { color:var(--bad); }
-  .alert { border-radius:14px; padding:10px 13px; margin-top:8px; font-size:12px; display:flex; gap:9px; align-items:flex-start; }
-  .alert.bad { background:var(--bad-bg); color:var(--bad); } .alert.ok { background:var(--ok-bg); color:var(--ok); } .alert.warn { background:var(--warn-bg); color:var(--warn); }
-  .alert b { font-weight:500; }
-  .list { border-radius:16px; overflow:hidden; }
-  .row { display:flex; align-items:center; gap:11px; padding:11px 13px; border-top:0.5px solid var(--hair); text-decoration:none; color:inherit; cursor:pointer; }
-  .row:first-child { border-top:0; } .row:active { background:var(--soft); }
-  .ic { flex:none; width:30px; height:30px; border-radius:9px; display:grid; place-items:center; background:var(--soft); color:var(--ink2); }
-  .row .t { font-weight:500; font-size:13px; display:flex; align-items:center; gap:6px; }
-  .row .s { font-size:11px; color:var(--muted); margin-top:1px; }
-  .row .grow { flex:1; min-width:0; } .row .s, .row .t { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .row .chev { color:var(--off); flex:none; }
-  .dot { flex:none; width:6px; height:6px; border-radius:50%; background:var(--off); }
-  .dot.ok { background:var(--ok); } .dot.warn { background:#FF9F0A; } .dot.bad { background:#FF453A; } .dot.acc { background:var(--acc); } .dot.new { background:#30A46C; }
-  .card { border-radius:16px; padding:12px 13px; margin-top:8px; }
-  .card .ct { font-size:11px; color:var(--muted); margin-bottom:8px; display:flex; justify-content:space-between; gap:8px; }
-  .bars { display:flex; align-items:flex-end; gap:5px; height:100px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .mini { background:var(--card); border-radius:12px; padding:10px 6px; text-align:center; }
+  .mini .v { font-size:22px; font-weight:600; letter-spacing:-.3px; font-variant-numeric:tabular-nums; } .mini .l { font-size:12px; color:var(--muted); margin-top:1px; }
+  .bars { display:flex; align-items:flex-end; gap:6px; height:118px; }
   .bars div { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; height:100%; min-width:0; }
-  .bars i { display:block; width:100%; border-radius:4px 4px 2px 2px; background:var(--bar); min-height:3px; }
+  .bars i { display:block; width:100%; border-radius:5px 5px 2px 2px; background:var(--bar); min-height:3px; }
   .bars div.hi i { background:var(--bar-hi); }
-  .bars span { font-size:9.5px; color:var(--muted); } .bars em { font-style:normal; font-size:9.5px; color:var(--ink2); font-variant-numeric:tabular-nums; }
-  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
-  .mini { background:var(--soft); border-radius:12px; padding:8px 6px; text-align:center; }
-  .mini .l { font-size:10px; color:var(--muted); } .mini .v { font-size:15px; font-weight:600; letter-spacing:-.2px; font-variant-numeric:tabular-nums; }
-  .li { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-top:0.5px solid var(--hair); font-size:12px; }
-  .li:first-of-type { border-top:0; } .li .r { flex:none; color:var(--muted); font-size:11px; text-align:right; }
-  .li .lt { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .pill { display:inline-block; font-size:10px; padding:1px 7px; border-radius:999px; background:var(--soft); color:var(--ink2); }
-  .pill.ok { background:var(--ok-bg); color:var(--ok); } .pill.bad { background:var(--bad-bg); color:var(--bad); } .pill.warn { background:var(--warn-bg); color:var(--warn); }
-  .back { display:inline-flex; align-items:center; gap:2px; color:var(--acc); text-decoration:none; font-size:12.5px; margin:0 0 12px -4px; }
-  .btns { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:12px; }
-  .btn { display:block; text-align:center; text-decoration:none; font:inherit; font-size:12px; font-weight:500; padding:9px; border-radius:999px; color:var(--ink); cursor:pointer; }
-  .btn.pri { border:0; background:var(--pri); color:var(--on-pri); }
-  .btn.sm { padding:6px 0; font-size:11.5px; } .btn:disabled { opacity:.45; }
-  .btn.q { background:var(--soft); border:0; -webkit-backdrop-filter:none; backdrop-filter:none; color:var(--ink2); }
-  .big { width:100%; padding:12px; font-size:13px; }
-  .empty { text-align:center; color:var(--muted); padding:36px 20px; font-size:12px; }
-  .empty .ic { margin:0 auto 10px; width:44px; height:44px; border-radius:50%; }
-  .note { font-size:10.5px; color:var(--muted); margin:12px 4px 0; line-height:1.6; }
-  .demo { background:var(--warn-bg); color:var(--warn); font-size:10.5px; text-align:center; padding:5px; border-radius:10px; margin-bottom:12px; }
-  .skel { color:transparent !important; background:var(--soft); border-radius:6px; }
-  .dc { border-radius:16px; padding:11px 12px; margin-top:8px; display:block; text-decoration:none; color:inherit; }
-  .dc .hd { display:flex; align-items:center; gap:6px; font-size:10px; color:var(--muted); }
-  .dc .tt { font-size:12.5px; font-weight:500; letter-spacing:-.1px; margin:5px 0 1px; }
-  .dc .ds { font-size:10.5px; color:var(--muted); }
-  .dc .btns { margin-top:9px; gap:6px; }
-  .toast { margin-top:8px; font-size:11px; color:var(--ok); } .toast.err { color:var(--bad); }
-  .sec { border-radius:16px; padding:11px 12px; margin-top:8px; } .sec .k { font-size:10.5px; color:var(--muted); } .sec .v2 { margin-top:2px; font-size:12px; white-space:pre-line; }
-  .cmp { display:flex; gap:12px; } .cmp > div { flex:1; } .cmp b { display:block; font-size:18px; font-weight:600; letter-spacing:-.3px; } .cmp i { display:block; height:4px; border-radius:9px; margin-top:3px; }
-  .done-ic { width:44px; height:44px; border-radius:50%; background:var(--ok-bg); color:var(--ok); display:grid; place-items:center; margin:0 auto 8px; }
-  nav { position:fixed; left:0; right:0; bottom:0; background:var(--glass); -webkit-backdrop-filter:blur(22px) saturate(1.6); backdrop-filter:blur(22px) saturate(1.6); border-top:0.5px solid var(--hair); padding:6px 0 calc(env(safe-area-inset-bottom) + 4px); }
-  nav .in { max-width:520px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); }
-  nav a { position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:9.5px; color:var(--muted); text-decoration:none; padding:3px 0; }
-  nav a.on { color:var(--ink); }
-  nav .badge { position:absolute; top:-1px; left:calc(50% + 6px); background:#FF3B30; color:#fff; border-radius:999px; font-size:9px; line-height:14px; min-width:14px; padding:0 4px; text-align:center; }
-  .seg { display:flex; background:var(--soft); border-radius:10px; padding:2px; margin:0 0 6px; }
-  .seg a, .seg button { flex:1; text-align:center; font:inherit; font-size:11.5px; padding:5px 0; border-radius:8px; color:var(--ink2); text-decoration:none; border:0; background:none; cursor:pointer; white-space:nowrap; }
-  .seg .on { background:var(--seg-on); color:var(--ink); font-weight:500; box-shadow:0 1px 3px rgba(0,0,0,.08); }
-  .jr { display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-top:0.5px solid var(--hair); }
-  .jr:first-of-type { border-top:0; } .jr .g { flex:1; min-width:0; }
-  .jr .a { font-size:12.5px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .jr .b { font-size:10.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:1px; }
-  .jr .c { flex:none; text-align:right; font-size:10.5px; color:var(--muted); } .jr .c .pill { margin-bottom:3px; }
-  .more { width:100%; margin-top:8px; }
+  .bars span { font-size:11px; color:var(--muted); } .bars em { font-style:normal; font-size:11px; color:var(--ink2); font-variant-numeric:tabular-nums; }
+  .seg { display:flex; background:var(--fill); border-radius:9px; padding:2px; margin:0 0 12px; }
+  .seg a, .seg button { flex:1; text-align:center; font:inherit; font-size:13px; padding:6px 0; border-radius:7px; color:var(--ink); text-decoration:none; border:0; background:none; cursor:pointer; white-space:nowrap; }
+  .seg .on { background:var(--seg-on); font-weight:600; box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .pill { display:inline-block; flex:none; font-size:12px; font-weight:500; padding:2px 8px; border-radius:999px; background:var(--fill); color:var(--ink2); }
+  .pill.ok { background:var(--ok-bg); color:var(--ok); } .pill.warn { background:var(--warn-bg); color:var(--warn); } .pill.bad { background:var(--bad-bg); color:var(--bad); }
+  .alert { border-radius:12px; padding:12px 16px; margin-bottom:10px; font-size:15px; }
+  .alert.warn { background:var(--warn-bg); color:var(--warn); }
+  .note { font-size:13px; color:var(--muted); margin:10px 16px 0; line-height:1.5; }
+  .note a { color:var(--acc); text-decoration:none; }
+  .empty { text-align:center; color:var(--muted); padding:40px 20px; }
+  .demo { background:var(--warn-bg); color:var(--warn); font-size:12px; text-align:center; padding:6px; border-radius:10px; margin-bottom:12px; }
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+  .cal div { aspect-ratio:1; border-radius:7px; background:var(--fill); }
+  .cal div.on { background:var(--ring); } .cal div.td { outline:2px solid var(--acc); outline-offset:1px; }
+  nav { position:fixed; left:0; right:0; bottom:0; background:var(--tab); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); border-top:0.5px solid var(--hair); padding:6px 0 calc(env(safe-area-inset-bottom) + 4px); }
+  nav .in { max-width:560px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); }
+  nav a { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; font-weight:500; color:var(--muted); text-decoration:none; padding:2px 0; }
+  nav a.on { color:var(--acc); }
   svg { display:block; }
 </style>
 </head>
 <body>
 <main id="app"></main>
 <nav><div class="in">
-  <a href="#" data-tab="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>總覽</a>
-  <a href="#todo" data-tab="todo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/></svg><span class="badge" id="nb" hidden></span>待決定</a>
-  <a href="#report" data-tab="report"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 3.5 3.5L20 8"/><path d="M15 8h5v5"/></svg>報表</a>
-  <a href="#ask" data-tab="ask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6z"/><path d="M18 15l.7 1.8 1.8.7-1.8.7L18 20l-.7-1.8-1.8-.7 1.8-.7z"/></svg>下指令</a>
+  <a href="#" data-tab="today"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3"/></svg>今天</a>
+  <a href="#data" data-tab="data"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M10 20V5M15 20v-6M20 20V9"/></svg>數據</a>
+  <a href="#job" data-tab="job"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="17" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 13h17"/></svg>求職</a>
+  <a href="#en" data-tab="en"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8M8 4v2M5.5 6c.8 3 3 5.5 6 7"/><path d="M11 6c-.6 3-3 6-6.5 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/></svg>英文</a>
 </div></nav>
+<script src="/admin/rules.js"></script>
+<script src="/admin/timeline.js"></script>
 <script>
 'use strict';
 const DEMO = !/fiveminute\.today$|pages\.dev$/.test(location.hostname);
+const MEL = 'Australia/Melbourne';
 
 // ===== 小工具 =====
 const $app = document.getElementById('app');
@@ -140,39 +124,24 @@ const pad = n => ('0' + n).slice(-2);
 const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const ago = n => ymd(new Date(Date.now() - n * 864e5));
 const md = s => s ? Number(s.slice(5, 7)) + '/' + Number(s.slice(8, 10)) : '';
-const hm = iso => { const d = new Date(iso); return isNaN(d) ? '' : pad(d.getHours()) + ':' + pad(d.getMinutes()); };
-const when = iso => { const d = new Date(iso); if (isNaN(d)) return ''; const t = ymd(d); return (t === ymd(new Date()) ? '今天 ' : t === ago(-1) ? '明天 ' : t === ago(1) ? '昨天 ' : md(t) + ' ') + hm(iso); };
+const hhmm = iso => { const d = new Date(iso); return isNaN(d) ? '' : pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const when = iso => { const d = new Date(iso); if (isNaN(d)) return ''; const t = ymd(d); return (t === ymd(new Date()) ? '今天 ' : t === ago(-1) ? '明天 ' : t === ago(1) ? '昨天 ' : md(t) + ' ') + hhmm(iso); };
 const num = n => n == null ? '—' : n >= 10000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, '') + 'k' : Number(n).toLocaleString('en-US');
 const pct = (a, b) => b ? Math.round((a - b) / b * 100) : null;
 const delta = p => p == null ? '' : '<span class="' + (p >= 0 ? 'up' : 'down') + '">' + (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p) + '%</span>';
-const I = {
-  five: '<path d="M4 19V9M9 19V5M14 19v-6M19 19v-9"/>',
-  morning: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 16h4"/>',
-  career: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',
-  english: '<path d="M4 6h8M8 4v2M5.5 6c.8 3 3 5.5 6 7"/><path d="M11 6c-.6 3-3 6-6.5 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/>',
-  fatal: '<circle cx="12" cy="12" r="8"/><path d="M10 9v6M14 9v6"/>',
-  chev: '<path d="M9 6l6 6-6 6"/>', back: '<path d="M15 6l-6 6 6 6"/>', refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/>',
-  inbox: '<path d="M4 13h4l2 3h4l2-3h4"/><path d="M4 13l2.5-7h11L20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/>',
-  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>', bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
-  chart: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>', chat: '<path d="M5 18l-1 3 3.5-1.5A9 9 0 1 0 5 18z"/>',
-};
-const icon = (k, s) => '<svg width="' + (s || 17) + '" height="' + (s || 17) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + I[k] + '</svg>';
+const melHM = ms => zHM(ms, MEL);
+const melDay = ms => zDay(ms, MEL);
+const tpeHM = ms => { const a = melDay(ms), t = zDay(ms, TPE); return (t < a ? '前一天 ' : '') + zHM(ms, TPE); };
+const WD = ['日', '一', '二', '三', '四', '五', '六'];
+const icon = () => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>';
 
 // ===== 資料 =====
-// 每份資料各自讀，先讀到的先畫；上一次讀到的存在 localStorage，打開時先顯示舊的再更新
-const KEYS = ['reach', 'overview', 'morning', 'jobs', 'career', 'bot'];
-let D = {}, ERR = {}, busy = 0, updatedAt = 0;
-try { const c = JSON.parse(localStorage.getItem('boss_cache') || 'null'); if (c && !DEMO) { D = c.d || {}; updatedAt = c.at || 0; } } catch (e) { }
+const KEYS = ['overview', 'reach', 'morning', 'jobs', 'career'];
+let D = {}, ERR = {}, busy = 0, updatedAt = 0, NOTE = {}, SENT = {};
+try { const c = JSON.parse(localStorage.getItem('boss_cache') || 'null'); if (c && !DEMO && c.v === 3) { D = c.d || {}; updatedAt = c.at || 0; } } catch (e) { }
 
 async function api(k) {
-  if (DEMO) { await new Promise(r => setTimeout(r, 150)); return demo(k); }
-  if (k === 'bot') {
-    // 部署時整理好的靜態檔（tool/admin_bundle.js），和 /admin 一樣在 Access 後面
-    let r;
-    try { r = await fetch('/admin/data/bot.json', { credentials: 'same-origin', cache: 'no-store' }); } catch (e) { throw new Error('登入過期'); }
-    if (!r.ok) throw new Error('讀不到（' + r.status + '）');
-    return slim(k, await r.json().catch(() => { throw new Error('登入過期'); }));
-  }
+  if (DEMO) { await new Promise(r => setTimeout(r, 120)); return demo(k); }
   let r;
   // Access 登入過期時會轉到 cloudflareaccess.com 的登入頁（跨網域），fetch 直接失敗
   try { r = await fetch('/admin/api/' + k, { credentials: 'same-origin' }); } catch (e) { throw new Error('登入過期'); }
@@ -181,11 +150,15 @@ async function api(k) {
   if (j && j.ok === false) throw new Error(j.msg || j.error || '讀不到');
   return slim(k, j);
 }
-// 只留這頁用得到的欄位（總覽裡有讀者 Email，不存到手機上）
+// 只留這頁用得到的欄位：讀者 Email、名字不存到手機上
 function slim(k, j) {
-  if (k === 'overview') return { ok: true, active: j.active };
-  if (k === 'bot') return { ok: true, proposals: j.proposals || [], plan: (j.plan || []).filter(x => ['proposed', 'running', 'measuring'].includes(x.status)) };
-  if (k === 'reach') return { ok: true, posts: (j.posts || []).map(p => ({ date: p.date, platform: p.platform, item: p.item, title: p.title, views: p.views })), audience: j.audience || [] };
+  if (k === 'overview') {
+    const w = {}; Object.entries(j.waves || {}).forEach(([n, x]) => { w[n] = { active: x.active || 0, sent: x.sent || 0 }; });
+    return { ok: true, active: j.active, today: j.today, latest: j.latest ? { date: j.latest.date, subject: j.latest.subject } : null,
+      social: { events: ((j.social && j.social.events) || []).map(e => ({ at: e.at, date: e.date, platform: e.platform, status: e.status, note: String(e.note || '').slice(0, 40) })) },
+      runs: (j.runs || []).map(x => ({ date: x.date, mode: x.mode, sent: x.sent, line: x.line, time: x.time })), waves: w };
+  }
+  if (k === 'reach') return { ok: true, posts: (j.posts || []).map(p => ({ date: p.date, platform: p.platform, item: p.item, title: p.title, views: p.views, type: p.type, clip: p.clip, slot: p.slot, url: p.url })), audience: j.audience || [] };
   return j;
 }
 function load() {
@@ -193,371 +166,218 @@ function load() {
   busy = KEYS.length; ERR = {}; render();
   KEYS.forEach(k => api(k).then(j => { D[k] = j; }).catch(e => { ERR[k] = String(e.message || e); }).finally(() => {
     busy--;
-    if (!busy) { updatedAt = Date.now(); if (!DEMO) try { localStorage.setItem('boss_cache', JSON.stringify({ at: updatedAt, d: D })); } catch (e) { } }
+    if (!busy) { updatedAt = Date.now(); if (!DEMO) try { localStorage.setItem('boss_cache', JSON.stringify({ v: 3, at: updatedAt, d: D })); } catch (e) { } }
     render();
   }));
 }
 
-// ===== 各部門的數字 =====
-const WF = { 'mail.yml': '寄日報', 'short.yml': '短影音', 'markets.yml': '行情資料', 'data.yml': '每日資料', 'threads.yml': '社群發文', 'reach.yml': '曝光統計',
-  'docs.yml': '文件檢查', 'site.yml': '網站部署', 'research.yml': '成長研究', 'approve.yml': '核准', 'health.yml': '值班助理', 'plan.yml': '發文排程' };
-const PF = { facebook: 'FB', youtube: 'YouTube', instagram: 'IG', threads: 'Threads', line: 'LINE' };
-
-function five() {
-  const r = D.reach, o = D.overview, j = D.jobs;
-  const out = { ready: !!r, views7: null, prev7: null, days: [], fans: {}, subs: o ? o.active : null, failed: [], jobs: [], ran: !!(j && j.ready) };
-  if (r) {
-    const posts = r.posts || [];
-    const sum = (a, b) => posts.filter(p => p.date > a && p.date <= b).reduce((s, p) => s + (p.views || 0), 0);
-    out.views7 = sum(ago(7), ago(0)); out.prev7 = sum(ago(14), ago(7));
-    for (let i = 6; i >= 0; i--) { const d = ago(i); out.days.push({ d, v: posts.filter(p => p.date === d).reduce((s, p) => s + (p.views || 0), 0) }); }
-    (r.audience || []).forEach(a => { if (PF[a.platform] && (!out.fans[a.platform] || a.date > out.fans[a.platform].date)) out.fans[a.platform] = a; });
-    out.top = posts.filter(p => p.date > ago(7)).sort((a, b) => b.views - a.views).slice(0, 5);
+// ===== 今天：時間表 =====
+const ST = { ok: ['已發', 'ok'], going: ['發送中', 'warn'], wait: ['稍後', 'wait'], part: ['部分沒發', 'warn'], miss: ['沒發出去', 'bad'], none: ['沒有讀者', 'wait'] };
+function todayItems(now) {
+  const o = D.overview, day = melDay(now), out = [];
+  if (o && o.today) {
+    dayTimeline(day, o, D.reach || { posts: [] }, now, MEL).forEach(it => {
+      if (it.st === 'none' && it.S.kind === 'mail') return;  // 這個時段沒有讀者：不列，免得一堆灰字
+      const S = it.S, okP = it.pfs.filter(p => p.st === 'ok').map(p => p.label);
+      let sub = it.title || (typeof S.sub === 'function' ? S.sub(it.d) : S.sub) || '';
+      if (S.kind === 'mail') sub = (it.mail && (it.mail.sent || it.mail.line) ? '寄出 ' + (it.mail.sent + it.mail.line) + ' 封・' : '') + (S.sub || '');
+      else if (it.views != null) sub += '・' + num(it.views) + ' 觀看';
+      else if (okP.length) sub += '・' + okP.join('・');
+      else if (it.pfs.length) sub += '・' + it.pfs.map(p => p.label).join('・');
+      out.push({ t: it.t, name: S.kind === 'clip' ? '短片' : S.name, sub, st: it.st });
+    });
   }
-  if (j && j.jobs) Object.keys(WF).forEach(f => {
+  // 供應鏈分析（早晨日報粉專）：已發的貼文＋排程中的
+  const m = D.morning;
+  if (m) {
+    (m.posts || []).filter(p => melDay(Date.parse(p.at)) === day).forEach(p => out.push({ t: Date.parse(p.at), name: '供應鏈分析', sub: (p.head || '圖文貼文') + '・' + (p.reactions + p.comments + p.shares) + ' 互動', st: 'ok' }));
+    (m.scheduled || []).filter(p => melDay(Date.parse(p.at)) === day).forEach(p => out.push({ t: Date.parse(p.at), name: '供應鏈分析', sub: p.head || '圖文貼文', st: 'wait' }));
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+const WF = { 'mail.yml': '寄日報', 'short.yml': '短影音', 'markets.yml': '行情資料', 'data.yml': '每日資料', 'threads.yml': '社群發文', 'reach.yml': '曝光統計',
+  'site.yml': '網站部署', 'research.yml': '每週研究', 'health.yml': '值班助理' };
+function failedJobs() {
+  const j = D.jobs, out = [];
+  if (!j || !j.jobs) return out;
+  Object.keys(WF).forEach(f => {
     const runs = Array.isArray(j.jobs[f]) ? j.jobs[f] : [];
-    const last = runs.find(x => x.status === 'completed') || runs[0];
-    if (!last) return;
-    const row = { f, name: WF[f], last, running: runs[0] && runs[0].status !== 'completed' };
-    out.jobs.push(row);
-    if (last.conclusion === 'failure') out.failed.push(row);
+    const last = runs.find(x => x.status === 'completed');
+    if (last && last.conclusion === 'failure' && !(runs[0] && runs[0].status !== 'completed')) out.push({ f, name: WF[f], last });
   });
-  const M = morning();
-  out.state = !r ? 'off' : out.failed.length || M.state === 'bad' ? 'bad' : 'ok';
   return out;
 }
-function morning() {
+const until = ms => ms <= 60e3 ? '現在' : ms < 3600e3 ? Math.round(ms / 60e3) + ' 分鐘後' : Math.floor(ms / 3600e3) + ' 小時' + (Math.round(ms % 3600e3 / 60e3) ? ' ' + Math.round(ms % 3600e3 / 60e3) + ' 分' : '') + '後';
+function pageToday() {
+  const now = Date.now(), d = new Date(), list = todayItems(now);
+  let h = pageHead('今天', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・墨爾本');
+  if (Object.values(ERR).some(e => /登入/.test(e))) h += '<div class="alert warn">登入過期了，<a href="" style="color:inherit">點這裡重新登入</a></div>';
+  // 排程失敗：最上面、可以直接重跑
+  const fj = failedJobs();
+  if (fj.length) h += '<div class="card" style="margin-bottom:10px">' + fj.map(x => '<div class="row"><div class="g"><div class="t bad">「' + esc(x.name) + '」沒有跑成功</div><div class="s">' + esc(NOTE[x.f] || when(x.last.created) + ' 那次') + '</div></div>' + (SENT[x.f] ? '<span class="st wait">已送出</span>' : '<button class="btn sm" data-rerun="' + esc(x.f) + '">重跑</button>') + '</div>').join('') + '</div>';
+  if (!list.length) return h + '<div class="card"><div class="empty">' + (busy ? '讀取中…' : ERR.overview ? esc(ERR.overview) : '今天沒有排內容') + '</div></div>';
+  const done = list.filter(x => x.st !== 'wait').length, next = list.find(x => x.st === 'wait');
+  const deg = Math.round(done / list.length * 360);
+  h += '<div class="card nx"><div class="ring" style="background:conic-gradient(var(--ring) 0 ' + deg + 'deg, var(--ring-bg) ' + deg + 'deg 360deg)"><b>' + done + '/' + list.length + '</b></div><div class="g">'
+    + (next ? '<div class="k">下一個・' + esc(until(next.t - now)) + '</div><div class="big">' + esc(next.name) + '</div><div class="s" style="margin:0">' + melHM(next.t) + '（台北 ' + tpeHM(next.t) + '）</div>'
+      : '<div class="k">今天的內容</div><div class="big">全部跑完了</div><div class="s" style="margin:0">' + (list.some(x => ['miss', 'part'].includes(x.st)) ? '有幾項沒發完整，看下面' : '每一項都發出去了') + '</div>') + '</div></div>';
+  h += '<h2>時間表</h2><div class="card">' + list.map(x => {
+    const [lab, cls] = ST[x.st] || ST.wait;
+    return '<div class="row ind' + (x === next ? ' now' : x.st !== 'wait' ? ' past' : '') + '"><div class="tm">' + melHM(x.t) + '<small>台北 ' + tpeHM(x.t) + '</small></div><div class="g"><div class="t">' + esc(x.name) + '</div><div class="s">' + esc(x.sub) + '</div></div><div class="st ' + cls + '">' + lab + '</div></div>';
+  }).join('') + '</div>';
+  h += '<p class="note">墨爾本時間，下面一行是台北。排程和後台〈發文時間表〉同一份</p>';
+  return h;
+}
+async function rerun(btn) {
+  const f = btn.dataset.rerun;
+  btn.disabled = true; btn.textContent = '送出中';
+  const r = DEMO ? { ok: true, msg: '示意：開始重跑了' } : await fetch('/admin/api/rerun', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify({ wf: f }) })
+    .then(x => x.json()).catch(() => ({ ok: false, msg: '送不出去，可能登入過期了' }));
+  NOTE[f] = r.msg || (r.ok ? '開始重跑了' : '沒有送出');
+  if (r.ok) SENT[f] = 1;
+  render();
+}
+
+// ===== 數據 =====
+const PF = { facebook: 'FB', youtube: 'YouTube', instagram: 'IG', threads: 'Threads', line: 'LINE' };
+function bars(days, fmt) {
+  const max = Math.max(1, ...days.map(x => x.v));
+  return '<div class="bars">' + days.map((x, i) => '<div class="' + (i === days.length - 1 ? 'hi' : '') + '"><em>' + (x.v ? fmt(x.v) : '') + '</em><i style="height:' + Math.max(3, Math.round(x.v / max * 90)) + 'px"></i><span>' + (days.length <= 7 || (days.length - 1 - i) % 2 === 0 ? md(x.d) : '&nbsp;') + '</span></div>').join('') + '</div>';
+}
+function dataTabs(on) {
+  return '<div class="seg">' + [['data', '日報與短影音'], ['data/supply', '供應鏈分析']].map(([k, t]) => '<a href="#' + k + '"' + (k === on ? ' class="on"' : '') + '>' + t + '</a>').join('') + '</div>';
+}
+function pageData() {
+  let h = pageHead('數據', '早上五分鐘・fiveminute.today') + dataTabs('data');
+  const r = D.reach;
+  if (!r) return h + '<div class="card"><div class="empty">' + (ERR.reach ? esc(ERR.reach) : '讀取中…') + '</div></div>';
+  const posts = r.posts || [];
+  const sum = (a, b) => posts.filter(p => p.date > a && p.date <= b).reduce((s, p) => s + (p.views || 0), 0);
+  const v7 = sum(ago(7), ago(0)), p7 = sum(ago(14), ago(7)), days = [];
+  for (let i = 6; i >= 0; i--) { const d = ago(i); days.push({ d, v: posts.filter(p => p.date === d).reduce((s, p) => s + (p.views || 0), 0) }); }
+  const fans = {}; (r.audience || []).forEach(a => { if (PF[a.platform] && (!fans[a.platform] || a.date > fans[a.platform].date)) fans[a.platform] = a; });
+  h += '<div class="kpis"><div class="kpi"><div class="l">觀看・近 7 天</div><div class="v">' + num(v7) + '</div><div class="d">' + delta(pct(v7, p7)) + ' 比前 7 天</div></div>'
+    + '<div class="kpi"><div class="l">FB 粉絲</div><div class="v">' + num(fans.facebook && fans.facebook.value) + '</div><div class="d">Email 訂閱 ' + num(D.overview && D.overview.active) + '</div></div></div>';
+  h += '<h2>每天的觀看</h2><div class="card pad">' + bars(days, num) + '</div>';
+  h += '<h2>其他平台</h2><div class="grid3">' + ['youtube', 'instagram', 'threads'].map(k => '<div class="mini"><div class="v">' + num(fans[k] && fans[k].value) + '</div><div class="l">' + PF[k] + '</div></div>').join('') + '</div>';
+  const topP = posts.filter(p => p.date > ago(7)).sort((a, b) => b.views - a.views).slice(0, 5);
+  if (topP.length) h += '<h2>這週最多人看</h2><div class="card">' + topP.map(p => '<div class="row"><div class="g"><div class="t" style="font-weight:400">' + esc(p.title || p.item) + '</div><div class="s">' + md(p.date) + '・' + (PF[p.platform] || esc(p.platform)) + '</div></div><div class="st">' + num(p.views) + '</div></div>').join('') + '</div>';
+  h += '<a class="btn full" href="/admin/">打開完整後台</a>';
+  return h;
+}
+function pageSupply() {
+  let h = pageHead('數據', '早上五分鐘・fiveminute.today') + dataTabs('data/supply');
   const m = D.morning;
-  if (!m) return { ready: false, state: 'off' };
-  const today = ymd(new Date());
-  const postsToday = (m.posts || []).filter(p => ymd(new Date(p.at)) === today);
-  const next = (m.scheduled || [])[0] || null;
-  const run = (m.runs || [])[0] || null;
-  const bad = (run && run.conclusion === 'failure') || (m.errors || []).length > 0;
-  return { ready: true, m, postsToday, next, run, followers: m.page ? m.page.followers : null,
-    state: bad ? 'bad' : (postsToday.length || next) ? 'ok' : 'warn' };
+  if (!m) return h + '<div class="card"><div class="empty">' + (ERR.morning ? esc(ERR.morning) : '讀取中…') + '</div></div>';
+  const posts = m.posts || [], react = posts.slice(0, 7).reduce((s, p) => s + p.reactions + p.comments + p.shares, 0);
+  h += '<div class="grid3"><div class="mini"><div class="v">' + num(m.page ? m.page.followers : null) + '</div><div class="l">追蹤</div></div><div class="mini"><div class="v">' + (m.scheduled || []).length + '</div><div class="l">排程中</div></div><div class="mini"><div class="v">' + num(react) + '</div><div class="l">近 7 篇互動</div></div></div>';
+  h += '<p class="note">追蹤的頻道一出新片就整理成圖文，發在「早晨日報」粉專</p>';
+  h += '<h2>排程中</h2><div class="card">' + ((m.scheduled || []).length ? m.scheduled.slice(0, 5).map(p => '<div class="row"><div class="g"><div class="t" style="font-weight:400">' + esc(p.head || '圖文貼文') + '</div><div class="s">' + esc(when(p.at)) + '</div></div></div>').join('') : '<div class="row"><div class="g s">目前沒有排好的貼文</div></div>') + '</div>';
+  h += '<h2>最近發出</h2><div class="card">' + (posts.length ? posts.slice(0, 6).map(p => '<div class="row"><div class="g"><div class="t" style="font-weight:400">' + esc(p.head || '圖文貼文') + '</div><div class="s">' + esc(when(p.at)) + '</div></div><div class="st wait">' + (p.reactions + p.comments + p.shares) + ' 互動</div></div>').join('') : '<div class="row"><div class="g s">還沒有貼文</div></div>') + '</div>';
+  const chs = m.channels || [];
+  if (chs.length) h += '<h2>追蹤的頻道</h2><div class="card">' + chs.map(c => { const v = c.videos || [], done = v.filter(x => x.state === 'scheduled').length; return '<div class="row"><div class="g"><div class="t" style="font-weight:400">' + esc(c.name) + '</div></div><div class="st wait">' + done + ' / ' + v.length + ' 支已整理</div></div>'; }).join('') + '</div>';
+  if ((m.errors || []).length) h += '<div class="alert warn" style="margin-top:10px">' + m.errors.map(esc).join('<br>') + '</div>';
+  h += '<a class="btn full" href="' + esc(m.page && m.page.link || 'https://www.facebook.com/') + '">打開粉專</a>';
+  return h;
 }
-function career() {
+
+// ===== 求職 =====
+let CF = '全部', CN = 25;
+const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1XIvTKCYCsEGJ0SPF0Fu315Hfp5SNzqpamENhE_N4Heo/edit';
+const stPill = t => '<span class="pill ' + (/未|拒/.test(t) ? '' : /面試|回覆|錄取|offer/i.test(t) ? 'ok' : 'warn') + '">' + esc(t) + '</span>';
+function pageJob() {
+  let h = pageHead('求職', '墨爾本 IT 兼職・自動投遞');
   const c = D.career;
-  if (!c || c.notReady) return { ready: false, notReady: !!(c && c.notReady), state: 'off' };
+  if (!c) return h + '<div class="card"><div class="empty">' + (ERR.career ? esc(ERR.career) : '讀取中…') + '</div></div>';
   const s = c.byStatus || {};
-  const replied = Object.keys(s).filter(k => /回覆|面試|offer|錄取(?!.*未)/i.test(k) && !/未/.test(k)).reduce((n, k) => n + s[k], 0);
-  return { ready: true, c, replied, rejected: s['未錄取'] || 0, state: c.week > 0 ? 'ok' : 'warn' };
+  const replied = Object.keys(s).filter(k => /回覆|面試|offer|錄取/i.test(k) && !/未/.test(k)).reduce((n, k) => n + s[k], 0);
+  h += '<div class="grid3"><div class="mini"><div class="v">' + c.week + '</div><div class="l">近 7 天</div></div><div class="mini"><div class="v ok">' + replied + '</div><div class="l">有回覆</div></div><div class="mini"><div class="v">' + c.total + '</div><div class="l">總共</div></div></div>';
+  const days = []; for (let i = 13; i >= 0; i--) { const d = ago(i); days.push({ d, v: (c.daily || {})[d] || 0 }); }
+  h += '<h2>每天投幾封・近 14 天　' + delta(pct(c.week, c.lastWeek)) + ' 比上週</h2><div class="card pad">' + bars(days, String) + '</div>';
+  h += '<h2>投遞紀錄</h2>';
+  if (!c.rows) return h + '<div class="card"><div class="row"><div class="g s">明細還沒連上，目前只看得到數字</div></div></div>';
+  const st = ['全部'].concat(Object.entries(s).sort((a, b) => b[1] - a[1]).map(x => x[0]));
+  if (!st.includes(CF)) CF = '全部';
+  const rows = c.rows.filter(r => CF === '全部' || r.status === CF);
+  h += '<div class="seg">' + st.map(k => '<button data-cf="' + esc(k) + '"' + (k === CF ? ' class="on"' : '') + '>' + esc(k) + '</button>').join('') + '</div>';
+  h += '<div class="card">' + (rows.length ? rows.slice(0, CN).map(r => '<div class="row"><div class="g"><div class="t">' + esc(r.title || '（沒有職位名稱）') + '</div><div class="s">' + esc(/信中沒寫|^$/.test(r.company) ? '公司沒寫' : r.company) + '・' + esc(r.channel) + '・' + esc(md(r.date)) + '</div></div>' + stPill(r.status) + '</div>').join('') : '<div class="row"><div class="g s">沒有這個狀態的紀錄</div></div>') + '</div>';
+  if (rows.length > CN) h += '<button class="btn full" id="cmore">再看 ' + Math.min(25, rows.length - CN) + ' 筆</button>';
+  h += '<p class="note">每小時從 Gmail 自動更新・' + esc(c.updated || '') + '（墨爾本）・要改內容才需要<a href="' + SHEET_URL + '">打開試算表</a></p>';
+  return h;
 }
+
+// ===== 英文 =====
 const EN_KEY = 'boss_en';
 const enDays = () => { try { return JSON.parse(localStorage.getItem(EN_KEY) || '[]'); } catch (e) { return []; } };
-function english() {
+function pageEn() {
   const days = enDays(), today = ymd(new Date()), done = days.includes(today);
   let streak = 0; for (let i = done ? 0 : 1; days.includes(ago(i)); i++) streak++;
-  const week = days.filter(d => d > ago(7)).length;
-  return { done, streak, week, state: done ? 'ok' : 'warn' };
+  let h = pageHead('英文', '每天練一點');
+  h += '<button class="btn ' + (done ? '' : 'pri') + ' full" id="enb" style="margin:0 0 10px;padding:14px;font-size:17px">' + (done ? '今天練過了 ✓' : '今天練完了，打勾') + '</button>';
+  h += '<div class="grid3"><div class="mini"><div class="v">' + streak + '</div><div class="l">連續天數</div></div><div class="mini"><div class="v">' + days.filter(d => d > ago(7)).length + '</div><div class="l">近 7 天</div></div><div class="mini"><div class="v">' + days.length + '</div><div class="l">總共</div></div></div>';
+  let cal = ''; for (let i = 27; i >= 0; i--) { const d = ago(i); cal += '<div class="' + (days.includes(d) ? 'on' : '') + (i === 0 ? ' td' : '') + '" title="' + d + '"></div>'; }
+  h += '<h2>近 4 週</h2><div class="card pad"><div class="cal">' + cal + '</div></div>';
+  h += '<p class="note">' + (done ? '再按一次可以取消・' : '') + '打勾紀錄存在這支手機上</p>';
+  return h;
 }
-function toggleEnglish() {
+function toggleEn() {
   const days = enDays(), today = ymd(new Date());
   const next = days.includes(today) ? days.filter(d => d !== today) : days.concat(today);
   localStorage.setItem(EN_KEY, JSON.stringify(next.filter(d => d > ago(120))));
   render();
 }
 
-// ===== 待決定（第 2 階段）=====
-// 三種來源：排程失敗（jobs）、週報的規則建議（bot.proposals）、成長計畫裡要你點頭的（bot.plan：網站程式要你合併的、你要做的）
-// 寫稿類的計畫是自動輪流試，不用你決定，所以不列
-const SKIP_KEY = 'boss_skip', DONE_KEY = 'boss_done';
-const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } };
-const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
-const NO_RERUN = ['docs.yml', 'approve.yml', 'plan.yml'];
-const RES = { rerun: '已重跑', approve: '已同意', reject: '已退回', start: '已開始', drop: '不做', done: '已回報做完', skip: '已跳過' };
-let NOTE = {}, LAST = null;
-function decisions() {
-  const out = [], skip = lsGet(SKIP_KEY, []), F = five(), b = D.bot;
-  F.failed.forEach(x => {
-    const id = 'run-' + (x.last.id || x.f);
-    if (skip.includes(id)) return;
-    const can = !NO_RERUN.includes(x.f);
-    out.push({ id, kind: 'bad', dept: '早上五分鐘', label: '要處理', title: '「' + x.name + '」沒有跑成功', sub: when(x.last.created) + ' 那次失敗' + (can ? '，可以直接重跑' : ''),
-      why: 'GitHub 上「' + x.name + '」最近一次執行的結果是失敗', change: can ? '只重跑失敗的那一段，不改程式、不改設定' : '這個工作重跑沒有用，要看紀錄找原因',
-      check: can ? '重跑後幾分鐘，這裡和總覽會自動更新' : '', url: x.last.url,
-      acts: can ? [['rerun', x.f, '重跑', 1], ['skip', '', '跳過']] : (x.last.url ? [['open', x.last.url, '看紀錄', 1]] : []).concat([['skip', '', '跳過']]) });
-  });
-  if (b) {
-    (b.proposals || []).forEach(p => out.push({ id: 'rule-' + p.id, kind: 'acc', dept: '早上五分鐘', label: '改進建議', title: p.title || ('規則 ' + p.rule), sub: (p.from || '') + ' → ' + (p.to || ''),
-      why: p.reason || '', change: '規則 ' + (p.rule || '') + '：' + (p.from || '') + ' → ' + (p.to || ''), check: p.experiment || '', sync: 1,
-      acts: [['rules', p.id + '|approve', '同意', 1], ['rules', p.id + '|reject', '不要']] }));
-    const plan = b.plan || [];
-    plan.forEach(x => {
-      const blocked = x.after && plan.some(y => y.id === x.after);
-      const metric = x.metric ? x.metric + '：現在 ' + (x.baseline || '—') + '，目標 ' + (x.target || '—') : '';
-      const steps = (x.steps || []).map((t, i) => (i + 1) + '. ' + t).join('\n');
-      if (x.status === 'proposed' && !blocked && (x.type === 'manual' || (x.type === 'build' && !x.auto)))
-        out.push({ id: 'plan-' + x.id + '-p', kind: x.type === 'manual' ? 'warn' : 'acc', dept: '早上五分鐘', label: x.type === 'manual' ? '成長計畫・你要做的' : '成長計畫・改網站', title: x.title, sub: x.why || '',
-          why: (x.why || '') + (x.why_more ? '\n' + x.why_more : ''), change: x.type === 'manual' ? (steps || x.action || '') : (x.action || ''), check: metric, sync: 1, cmp: [x.baseline, x.target],
-          acts: [['plan', x.id + '|start', x.type === 'manual' ? '開始' : '開始做', 1], ['plan', x.id + '|drop', '不做']] });
-      else if (x.status === 'running' && x.type === 'manual')
-        out.push({ id: 'plan-' + x.id + '-r', kind: 'warn', dept: '早上五分鐘', label: '等你回報', title: x.title, sub: '做完按一下，開始看效果', why: x.why || '', change: steps || x.action || '', check: metric, sync: 1,
-          acts: [['plan', x.id + '|done', '我做完了', 1]] });
-    });
-  }
-  // 剛按過的先藏起來（後台資料約 3 分鐘後才更新），6 小時後還在就再出現
-  const done = lsGet(DONE_KEY, []);
-  return out.filter(d => !done.some(z => z.id === d.id && Date.now() - z.at < 6 * 36e5));
+// ===== 外框 =====
+function pageHead(title, sub) {
+  const t = busy ? '更新中' : updatedAt ? hhmm(updatedAt) : '更新';
+  return (DEMO ? '<div class="demo">示意資料（在電腦上預覽），正式版讀真實資料</div>' : '')
+    + '<div class="top"><div><div class="date">' + sub + '</div><h1>' + esc(title) + '</h1></div><button class="fresh' + (busy ? ' busy' : '') + '" id="fresh">' + icon() + esc(t) + '</button></div>';
 }
-function remember(d, res) {
-  const done = lsGet(DONE_KEY, []);
-  done.unshift({ id: d.id, title: d.title, res, at: Date.now() });
-  lsSet(DONE_KEY, done.slice(0, 20));
-}
-async function act(btn) {
-  const d = decisions().find(x => x.id === btn.dataset.id), a = btn.dataset.a, v = btn.dataset.v || '';
-  if (!d) return;
-  if (a === 'open') { location.href = v; return; }
-  const [id, op] = v.split('|');
-  const res = a === 'skip' ? 'skip' : a === 'rerun' ? 'rerun' : op;
-  if (a === 'skip') { lsSet(SKIP_KEY, lsGet(SKIP_KEY, []).concat(d.id).slice(-50)); remember(d, RES.skip); LAST = { title: d.title, msg: '已跳過' }; location.hash = 'todo'; render(); return; }
-  btn.disabled = true; btn.textContent = '送出中';
-  let r;
-  if (DEMO) { await new Promise(x => setTimeout(x, 400)); r = { ok: true, msg: '示意：已送出' }; }
-  else {
-    const body = a === 'rules' ? { id, decision: op } : a === 'plan' ? { id, action: op } : { wf: v };
-    r = await fetch('/admin/api/' + a, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify(body) })
-      .then(x => x.json()).catch(() => ({ ok: false, msg: '送不出去，可能登入過期了，重新打開 App 再試一次' }));
-  }
-  if (r.ok) { remember(d, RES[res] || '已送出'); delete NOTE[d.id]; LAST = { title: d.title, msg: r.msg || RES[res] }; location.hash = 'todo'; }
-  else NOTE[d.id] = r.msg || '沒有送出';
-  render();
-}
-const KIND_LABEL = d => '<div class="hd"><span class="dot ' + d.kind + '"></span>' + esc(d.dept) + '・' + esc(d.label) + '</div>';
-const actBtns = (d, big) => d.acts.length ? '<div class="btns"' + (d.acts.length === 1 ? ' style="grid-template-columns:1fr"' : '') + '>' + d.acts.map(([a, v, t, pri]) => '<button class="btn ' + (pri ? 'pri' : 'q') + (big ? '' : ' sm') + '" data-act data-id="' + esc(d.id) + '" data-a="' + a + '" data-v="' + esc(v) + '">' + esc(t) + '</button>').join('') + '</div>' : '';
-function pageTodo() {
-  const list = decisions(), now = new Date(), b = D.bot;
-  let h = (DEMO ? '<div class="demo">示意資料（在電腦上預覽）。正式版在 fiveminute.today/admin/boss/ 讀真實資料</div>' : '')
-    + '<div class="top"><div><div class="sub">' + (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日 星期' + WD[now.getDay()] + '</div><h1>待決定' + (list.length ? ' <span style="font-size:12px;color:var(--muted);font-weight:500">' + list.length + '</span>' : '') + '</h1></div>' + freshBtn() + '</div>';
-  if (LAST) h += '<div class="alert ok"><span>' + icon('check', 14) + '</span><div><b>' + esc(LAST.title) + '</b><br>' + esc(LAST.msg) + '</div></div>';
-  if (!b && !D.jobs) return h + '<div class="empty">' + (ERR.bot ? esc(ERR.bot) : '讀取中…') + '</div>';
-  if (list.length) h += list.map(d => '<div class="dc glass" data-go="' + esc(d.id) + '">' + KIND_LABEL(d) + '<div class="tt">' + esc(d.title) + '</div><div class="ds">' + esc(d.sub) + '</div>'
-    + (NOTE[d.id] ? '<div class="toast err">' + esc(NOTE[d.id]) + '</div>' : '') + actBtns(d) + '</div>').join('');
-  else h += '<div class="empty" style="padding:56px 20px 40px"><div class="done-ic">' + icon('check', 22) + '</div><div style="font-size:13px;font-weight:500;color:var(--ink)">都處理完了</div><div style="margin-top:2px">有新的事要你決定，會出現在這裡</div></div>';
-  if (ERR.bot) h += '<div class="alert warn"><span>!</span><div>週報建議和成長計畫這次沒讀到：' + esc(ERR.bot) + '</div></div>';
-  const done = lsGet(DONE_KEY, []).filter(z => Date.now() - z.at < 7 * 864e5).slice(0, 5);
-  if (done.length) h += '<h2>最近決定的</h2><div class="list">' + done.map(z => '<div class="row" style="cursor:default"><div class="grow"><div class="t" style="font-weight:400">' + esc(z.title) + '</div><div class="s">' + when(new Date(z.at).toISOString()) + '</div></div><span style="font-size:11px;color:' + (/重跑|同意|開始|回報/.test(z.res) ? 'var(--ok)' : 'var(--muted)') + '">' + esc(z.res) + '</span></div>').join('') + '</div>';
-  return h;
-}
-function pageDecision(id) {
-  const d = decisions().find(x => x.id === id);
-  if (!d) return backLink('todo', '待決定') + '<div class="empty">這件事已經處理好了</div>';
-  const num2 = s => { const m = String(s || '').match(/[\d.]+/); return m ? Number(m[0]) : null; };
-  const [a, b] = (d.cmp || []).map(num2);
-  let h = backLink('todo', '待決定') + KIND_LABEL(d).replace('class="hd"', 'class="hd" style="display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted)"')
-    + '<div style="font-size:16px;font-weight:600;letter-spacing:-.3px;margin:5px 2px 12px">' + esc(d.title) + '</div>';
-  if (a != null && b != null && a !== b) {
-    const m = Math.max(a, b) || 1;
-    h += '<div class="sec glass cmp"><div><span class="k">現在</span><b style="color:var(--muted)">' + esc(d.cmp[0]) + '</b><i style="background:var(--off);width:' + Math.round(a / m * 100) + '%"></i></div><div><span class="k">目標</span><b style="color:var(--acc)">' + esc(d.cmp[1]) + '</b><i style="background:var(--acc);width:' + Math.round(b / m * 100) + '%"></i></div></div>';
-  }
-  const sec = (k, v) => v ? '<div class="sec glass"><div class="k">' + k + '</div><div class="v2">' + esc(v) + '</div></div>' : '';
-  h += sec('為什麼', d.why) + sec(d.label.includes('你要做') || d.label === '等你回報' ? '要做什麼' : '會改什麼', d.change) + sec(d.kind === 'bad' ? '之後' : '怎麼看效果', d.check);
-  if (NOTE[d.id]) h += '<div class="toast err">' + esc(NOTE[d.id]) + '</div>';
-  h += '<div style="margin-top:18px">' + actBtns(d, 1) + '</div>';
-  if (d.sync) h += '<p class="note" style="text-align:center">後台和 Telegram 也能按，三邊同步</p>';
-  return h;
-}
-
-// ===== 畫面 =====
-const greet = () => { const h = new Date().getHours(); return h < 5 ? '夜深了，Shawn' : h < 11 ? '早安，Shawn' : h < 18 ? '午安，Shawn' : '晚安，Shawn'; };
-const WD = ['日', '一', '二', '三', '四', '五', '六'];
-const skel = (s, ready) => ready ? s : '<span class="skel">' + s + '</span>';
-function freshBtn() {
-  const t = busy ? '更新中' : updatedAt ? '更新於 ' + hm(updatedAt) : '更新';
-  return '<button class="fresh' + (busy ? ' busy' : '') + '" id="fresh">' + icon('refresh', 14) + esc(t) + '</button>';
-}
-function header(title, sub) {
-  return (DEMO ? '<div class="demo">示意資料（在電腦上預覽）。正式版在 fiveminute.today/admin/boss/ 讀真實數字</div>' : '')
-    + '<div class="top"><div><div class="sub">' + sub + '</div><h1>' + esc(title) + '</h1></div>' + freshBtn() + '</div>';
-}
-function deptRow(id, ic, title, line, state) {
-  return '<a class="row" href="#d/' + id + '"><div class="ic">' + icon(ic) + '</div><div class="grow"><div class="t"><span class="dot ' + state + '"></span>' + esc(title) + '</div><div class="s">' + line + '</div></div><span class="chev">' + icon('chev', 15) + '</span></a>';
-}
-
-function home() {
-  const F = five(), M = morning(), C = career(), E = english();
-  const now = new Date();
-  const doneN = [F.state === 'ok', C.state === 'ok', E.done].filter(Boolean).length;
-  let h = header(greet(), (now.getMonth() + 1) + '/' + now.getDate() + '（' + WD[now.getDay()] + '）・今天 ' + doneN + ' / 3 個部門正常');
-  h += '<div class="kpis">'
-    + '<div class="kpi"><div class="l">影片觀看・近 7 天</div><div class="v">' + skel(num(F.views7), F.ready) + '</div><div class="d">' + (F.ready ? delta(pct(F.views7, F.prev7)) + ' 比前 7 天' : '早上五分鐘') + '</div></div>'
-    + '<div class="kpi"><div class="l">履歷・近 7 天</div><div class="v">' + (C.ready ? num(C.c.week) : C.notReady ? '—' : skel('00', false)) + '</div><div class="d">' + (C.ready ? (C.replied ? '<span class="up">' + C.replied + ' 間有回覆</span>' : '總共 ' + C.c.total + ' 封') : C.notReady ? '還沒連上試算表' : '求職') + '</div></div>'
-    + '</div>';
-  const dl = decisions();
-  if (dl.length) h += '<a class="dc glass" href="#todo" style="margin-top:8px"><div class="hd"><span class="dot ' + dl[0].kind + '"></span>待決定・' + dl.length + ' 件</div><div class="tt">' + esc(dl[0].title) + (dl.length > 1 ? '<span style="color:var(--muted);font-weight:400"> 等 ' + dl.length + ' 件</span>' : '') + '</div><div class="ds">點進去看依據，按一下就好</div></a>';
-  const bads = [];
-  // 排程失敗放在〈待決定〉（可以直接重跑），這裡不重複
-  if (M.state === 'bad') bads.push('供應鏈分析（早晨日報粉專）' + (M.run && M.run.conclusion === 'failure' ? '的整理工作上次執行失敗' : '有資料讀不到'));
-  if (bads.length) h += '<div class="alert bad"><span>' + icon('alert', 14) + '</span><div><b>有 ' + bads.length + ' 件事需要注意</b><br>' + bads.map(esc).join('<br>') + '</div></div>';
-  else if (!busy && F.ready && !F.failed.length) h += '<div class="alert ok"><span>' + icon('check', 14) + '</span><div>所有自動工作都正常</div></div>';
-  const errs = Object.keys(ERR).filter(k => k !== 'career');
-  if (errs.length) h += '<div class="alert warn"><span>!</span><div>' + (errs.some(k => /登入/.test(ERR[k])) ? '登入過期了，<a href="" style="color:inherit">點這裡重新登入</a>' : '有 ' + errs.length + ' 份資料這次沒讀到，顯示的是上一次的數字') + '</div></div>';
-
-  h += '<h2>各部門</h2><div class="list">';
-  h += deptRow('five', 'five', '早上五分鐘', F.ready ? '近 7 天 ' + num(F.views7) + ' 觀看・FB ' + num(F.fans.facebook && F.fans.facebook.value) + ' 粉絲' : (ERR.reach ? '讀不到' : '讀取中'), F.state);
-  h += deptRow('career', 'career', '求職', C.ready ? '近 7 天投 ' + C.c.week + ' 封・總共 ' + C.c.total + ' 封' : C.notReady ? '還沒連上求職試算表' : (ERR.career ? '讀不到' : '讀取中'), C.state);
-  h += deptRow('english', 'english', '英文', E.done ? '今天練過了' + (E.streak > 1 ? '・連續 ' + E.streak + ' 天' : '') : '今天還沒練' + (E.streak ? '・已連續 ' + E.streak + ' 天' : ''), E.state);
-  h += deptRow('fatal', 'fatal', '致命細節', '暫停中', 'off');
-  h += '</div>';
-  return h;
-}
-
-function backLink(to, label) { return '<a class="back" href="#' + (to || '') + '">' + icon('back', 16) + (label || '總覽') + '</a>'; }
-function bars(days, fmt) {
-  const max = Math.max(1, ...days.map(x => x.v));
-  return '<div class="bars">' + days.map((x, i) => '<div class="' + (i === days.length - 1 ? 'hi' : '') + '"><em>' + (x.v ? fmt(x.v) : '') + '</em><i style="height:' + Math.max(3, Math.round(x.v / max * 84)) + 'px"></i><span>' + (days.length <= 7 || (days.length - 1 - i) % 2 === 0 ? md(x.d) : '&nbsp;') + '</span></div>').join('') + '</div>';
-}
-function runPill(r) {
-  if (!r) return '<span class="pill">沒有紀錄</span>';
-  if (r.status && r.status !== 'completed') return '<span class="pill warn">執行中</span>';
-  return r.conclusion === 'success' ? '<span class="pill ok">成功</span>' : r.conclusion === 'failure' ? '<span class="pill bad">失敗</span>' : '<span class="pill">' + esc(r.conclusion || '略過') + '</span>';
-}
-
-function pageFive() {
-  const F = five();
-  let h = backLink() + header('早上五分鐘', 'fiveminute.today') + fiveTabs('d/five');
-  if (!F.ready) return h + '<div class="empty">' + (ERR.reach ? esc(ERR.reach) : '讀取中…') + '</div>';
-  h += '<div class="card"><div class="ct"><span>每天發的影片觀看</span><span>近 7 天 ' + num(F.views7) + ' ' + delta(pct(F.views7, F.prev7)) + '</span></div>' + bars(F.days, num) + '</div>';
-  h += '<div class="card"><div class="ct"><span>觀眾</span></div><div class="grid3">'
-    + ['facebook', 'youtube', 'line'].map(k => '<div class="mini"><div class="l">' + PF[k] + '</div><div class="v">' + num(F.fans[k] && F.fans[k].value) + '</div></div>').join('')
-    + '</div><div class="grid3" style="margin-top:8px"><div class="mini"><div class="l">Email 訂閱</div><div class="v">' + num(F.subs) + '</div></div>'
-    + ['instagram', 'threads'].map(k => '<div class="mini"><div class="l">' + PF[k] + '</div><div class="v">' + num(F.fans[k] && F.fans[k].value) + '</div></div>').join('') + '</div></div>';
-  if (F.top && F.top.length) h += '<div class="card"><div class="ct"><span>這週最多人看</span></div>' + F.top.map(p => '<div class="li"><span class="lt">' + esc(p.title || p.item) + '</span><span class="r">' + num(p.views) + '・' + (PF[p.platform] || esc(p.platform)) + '</span></div>').join('') + '</div>';
-  if (F.ran) h += '<div class="card"><div class="ct"><span>自動工作</span><span>' + (F.failed.length ? '<span class="down">' + F.failed.length + ' 個失敗</span>' : '全部正常') + '</span></div>'
-    + F.jobs.map(x => '<div class="li"><span class="lt">' + esc(x.name) + '</span><span class="r">' + when(x.last.created) + ' ' + runPill(x.running ? { status: 'in_progress' } : x.last) + '</span></div>').join('') + '</div>';
-  h += '<div class="btns"><a class="btn" href="/admin/#reach">看曝光細節</a><a class="btn pri" href="/admin/">開後台</a></div>';
-  return h;
-}
-
-function fiveTabs(on) {
-  return '<div class="seg">' + [['d/five', '日報與短影音'], ['d/five/supply', '供應鏈分析']].map(([k, t]) => '<a href="#' + k + '"' + (k === on ? ' class="on"' : '') + '>' + t + '</a>').join('') + '</div>';
-}
-function pageMorning() {
-  const M = morning();
-  let h = backLink() + header('早上五分鐘', 'fiveminute.today') + fiveTabs('d/five/supply')
-    + '<p class="note" style="margin:6px 4px 10px">追蹤的頻道一出新片就整理成圖文，發在「早晨日報」粉專，每天 07:00</p>';
-  if (!M.ready) return h + '<div class="empty">' + (ERR.morning ? esc(ERR.morning) : '讀取中…') + '</div>';
-  const m = M.m, posts = m.posts || [];
-  const react = posts.slice(0, 7).reduce((s, p) => s + p.reactions + p.comments + p.shares, 0);
-  h += '<div class="grid3" style="margin-top:4px"><div class="mini"><div class="l">追蹤</div><div class="v">' + num(M.followers) + '</div></div><div class="mini"><div class="l">排程中</div><div class="v">' + (m.scheduled || []).length + '</div></div><div class="mini"><div class="l">近 7 篇互動</div><div class="v">' + num(react) + '</div></div></div>';
-  h += '<div class="card"><div class="ct"><span>排程中的貼文</span></div>' + ((m.scheduled || []).length ? m.scheduled.slice(0, 5).map(p => '<div class="li"><span class="lt">' + esc(p.head || '（沒有標題）') + '</span><span class="r">' + when(p.at) + '</span></div>').join('') : '<div class="li"><span class="lt" style="color:var(--muted)">目前沒有排好的貼文</span></div>') + '</div>';
-  h += '<div class="card"><div class="ct"><span>最近發出</span></div>' + (posts.length ? posts.slice(0, 6).map(p => '<div class="li"><span class="lt">' + esc(p.head || '（自動貼文）') + '</span><span class="r">' + when(p.at) + '・' + (p.reactions + p.comments + p.shares) + ' 互動</span></div>').join('') : '<div class="li"><span class="lt" style="color:var(--muted)">還沒有貼文</span></div>') + '</div>';
-  const chs = m.channels || [];
-  if (chs.length) h += '<div class="card"><div class="ct"><span>追蹤的頻道</span><span>整理工作 ' + runPill(M.run) + '</span></div>' + chs.map(c => { const v = c.videos || [], done = v.filter(x => x.state === 'scheduled').length; return '<div class="li"><span class="lt">' + esc(c.name) + '</span><span class="r">最近 ' + v.length + ' 支，' + done + ' 支已整理</span></div>'; }).join('') + '</div>';
-  if ((m.errors || []).length) h += '<div class="alert warn"><span>!</span><div>' + m.errors.map(esc).join('<br>') + '</div></div>';
-  h += '<div class="btns"><a class="btn" href="' + esc(m.page && m.page.link || 'https://www.facebook.com/') + '">打開粉專</a><a class="btn pri" href="/admin/#morning">開後台</a></div>';
-  return h;
-}
-
-let CF = '全部', CN = 25;
-const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1XIvTKCYCsEGJ0SPF0Fu315Hfp5SNzqpamENhE_N4Heo/edit';
-const stPill = t => '<span class="pill ' + (/未|拒/.test(t) ? '' : /面試|回覆|錄取|offer/i.test(t) ? 'ok' : 'warn') + '">' + esc(t) + '</span>';
-function pageCareer() {
-  const C = career();
-  let h = backLink() + header('求職', '墨爾本 IT 兼職・自動投遞');
-  if (!C.ready) return h + '<div class="empty">' + (ERR.career ? esc(ERR.career) : '讀取中…') + '</div>';
-  const c = C.c, days = [];
-  for (let i = 13; i >= 0; i--) { const d = ago(i); days.push({ d, v: (c.daily || {})[d] || 0 }); }
-  h += '<div class="grid3" style="margin-top:4px"><div class="mini"><div class="l">近 7 天</div><div class="v">' + c.week + '</div></div><div class="mini"><div class="l">有回覆</div><div class="v" style="color:var(--ok)">' + C.replied + '</div></div><div class="mini"><div class="l">總共</div><div class="v">' + c.total + '</div></div></div>';
-  h += '<div class="card"><div class="ct"><span>每天投幾封・近 14 天</span><span>' + delta(pct(c.week, c.lastWeek)) + ' 比上週</span></div>' + bars(days, String) + '</div>';
-  const chn = Object.entries(c.byChannel || {}).sort((a, b) => b[1] - a[1]);
-  h += '<div class="card"><div class="ct"><span>投遞管道</span></div><div class="grid3">' + chn.slice(0, 3).map(([k, v]) => '<div class="mini"><div class="l">' + esc(k) + '</div><div class="v">' + v + '</div></div>').join('') + '</div></div>';
-  // 投遞紀錄：試算表的每一筆，直接在這裡看
-  h += '<h2>投遞紀錄</h2>';
-  if (!c.rows) return h + '<div class="card"><div class="li"><span class="lt" style="color:var(--muted)">明細還沒連上，目前只看得到數字</span></div></div><p class="note">最後一筆投遞：' + esc(md(c.lastDate)) + '・試算表更新於 ' + esc(c.updated || '') + '（墨爾本時間）</p>';
-  const st = ['全部'].concat(Object.entries(c.byStatus || {}).sort((a, b) => b[1] - a[1]).map(x => x[0]));
-  if (!st.includes(CF)) CF = '全部';
-  const rows = c.rows.filter(r => CF === '全部' || r.status === CF);
-  h += '<div class="seg">' + st.map(k => '<button data-cf="' + esc(k) + '"' + (k === CF ? ' class="on"' : '') + '>' + esc(k) + ' ' + (k === '全部' ? c.rows.length : (c.byStatus[k] || 0)) + '</button>').join('') + '</div>';
-  h += '<div class="card" style="padding-top:4px;padding-bottom:4px">' + (rows.length ? rows.slice(0, CN).map(r => '<div class="jr"><div class="g"><div class="a">' + esc(r.title || '（沒有職位名稱）') + '</div><div class="b">' + esc(/信中沒寫|^$/.test(r.company) ? '公司沒寫' : r.company) + '・' + esc(r.channel) + (r.note ? '・' + esc(r.note) : '') + '</div></div><div class="c">' + stPill(r.status) + '<br>' + esc(md(r.date)) + (r.result ? ' → ' + esc(md(r.result)) : '') + '</div></div>').join('') : '<div class="li"><span class="lt" style="color:var(--muted)">沒有這個狀態的紀錄</span></div>') + '</div>';
-  if (rows.length > CN) h += '<button class="btn more" id="cmore">再看 ' + Math.min(25, rows.length - CN) + ' 筆（還有 ' + (rows.length - CN) + ' 筆）</button>';
-  h += '<p class="note">試算表每小時從 Gmail 自動更新・更新於 ' + esc(c.updated || '') + '（墨爾本時間）<br>要改內容時才需要 <a href="' + SHEET_URL + '" style="color:var(--acc)">打開試算表</a></p>';
-  return h;
-}
-
-function pageEnglish() {
-  const E = english(), days = enDays();
-  let h = backLink() + header('英文', '每天練一點');
-  h += '<button class="btn ' + (E.done ? '' : 'pri') + ' big" id="en">' + (E.done ? '✓ 今天練過了（點一下取消）' : '今天練完了，打勾') + '</button>';
-  h += '<div class="grid3" style="margin-top:10px"><div class="mini"><div class="l">連續天數</div><div class="v">' + E.streak + '</div></div><div class="mini"><div class="l">近 7 天</div><div class="v">' + E.week + ' 天</div></div><div class="mini"><div class="l">總共</div><div class="v">' + days.length + ' 天</div></div></div>';
-  let cal = ''; for (let i = 27; i >= 0; i--) { const d = ago(i), on = days.includes(d); cal += '<div title="' + d + '" style="aspect-ratio:1;border-radius:6px;background:' + (on ? 'var(--ok)' : 'var(--soft)') + (i === 0 ? ';outline:2px solid var(--acc);outline-offset:1px' : '') + '"></div>'; }
-  h += '<div class="card"><div class="ct"><span>近 4 週</span></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">' + cal + '</div></div>';
-  h += '<p class="note">打勾紀錄存在這支手機上。第 3 階段會改成每天自動給你一題，練完直接在這裡交。</p>';
-  return h;
-}
-function pageFatal() {
-  return backLink() + header('致命細節', '不露臉的短影音頻道')
-    + '<div class="card"><div class="li"><span class="lt">狀態</span><span class="r"><span class="pill">暫停中</span></span></div><div class="li"><span class="lt">進度</span><span class="r">#001 稿子和旁白完成，畫面還沒做</span></div><div class="li"><span class="lt">上次動工</span><span class="r">12/3</span></div></div>'
-    + '<p class="note">暫停中的專案放在這裡，不會算進每天的部門數。想重新開工時，跟 Claude 說一聲就好。</p>';
-}
-function soon(title, ic, text, phase) {
-  return header(title, '第 ' + phase + ' 階段') + '<div class="empty"><div class="ic">' + icon(ic, 24) + '</div>' + text + '</div>';
-}
-
 function route() { return (location.hash || '').replace(/^#/, ''); }
 function render() {
   const r = route();
-  let html;
-  if (r === 'd/five') html = pageFive();
-  else if (r === 'd/five/supply' || r === 'd/morning') html = pageMorning();
-  else if (r === 'd/career') html = pageCareer();
-  else if (r === 'd/english') html = pageEnglish();
-  else if (r === 'd/fatal') html = pageFatal();
-  else if (r === 'todo') html = pageTodo();
-  else if (r.startsWith('todo/')) html = pageDecision(decodeURIComponent(r.slice(5)));
-  else if (r === 'report') html = soon('報表', 'chart', '每週各部門的成績單：哪裡在進步、哪裡該停。<br>第 2 階段上線', 2);
-  else if (r === 'ask') html = soon('下指令', 'chat', '打字或講一句話，交代下屬去做事。<br>第 3 階段上線', 3);
-  else html = home();
-  $app.innerHTML = html;
-  const tab = r.startsWith('d/') || !r ? 'home' : r.split('/')[0];
+  $app.innerHTML = r === 'data' ? pageData() : r === 'data/supply' ? pageSupply() : r === 'job' ? pageJob() : r === 'en' ? pageEn() : pageToday();
+  const tab = ['data', 'job', 'en'].includes(r.split('/')[0]) ? r.split('/')[0] : 'today';
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
   const f = document.getElementById('fresh'); if (f) f.onclick = load;
-  const en = document.getElementById('en'); if (en) en.onclick = toggleEnglish;
-  document.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { CF = b.dataset.cf; CN = 25; render(); });
+  const en = document.getElementById('enb'); if (en) en.onclick = toggleEn;
   const cm = document.getElementById('cmore'); if (cm) cm.onclick = () => { CN += 25; render(); };
-  document.querySelectorAll('[data-act]').forEach(b => b.onclick = e => { e.stopPropagation(); act(b); });
-  document.querySelectorAll('[data-go]').forEach(c => c.onclick = () => { location.hash = 'todo/' + encodeURIComponent(c.dataset.go); });
-  const n = decisions().length, nb = document.getElementById('nb');
-  if (nb) { nb.hidden = !n; nb.textContent = n; }
-  if (r !== 'todo') LAST = null;
+  document.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { CF = b.dataset.cf; CN = 25; render(); });
+  document.querySelectorAll('[data-rerun]').forEach(b => b.onclick = () => rerun(b));
 }
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
-// 從背景回到 App 時，超過 10 分鐘就重新讀
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - updatedAt > 600e3) load(); });
+setInterval(() => { if (!document.hidden && !route()) render(); }, 60e3);  // 〈今天〉的「下一個・幾分鐘後」每分鐘更新
 
 // ===== 示意資料（只在電腦上預覽時用）=====
 function demo(k) {
-  const d = i => ago(i);
+  const d = i => ago(i), now = Date.now(), tp = zDay(now, TPE);
+  if (k === 'overview') {
+    // 依今天的排程，現在以前的時段當作已發
+    const tl = dayTimeline(melDay(now), { today: tp, runs: [], social: { events: [] } }, { posts: [] }, now, MEL), events = [], runs = [];
+    tl.filter(it => it.plan < now).forEach(it => {
+      if (it.S.kind === 'mail') runs.push({ date: it.d, mode: it.S.mode, sent: 120, line: 30, time: it.d + ' ' + zHM(it.plan + 5 * 60e3, TPE) });
+      else it.pfs.forEach(p => events.push({ at: new Date(it.plan + 4 * 60e3).toISOString(), date: it.d, platform: p.key, status: 'ok', note: it.S.kind === 'clip' ? '精華 ' + it.id.slice(4) : '' }));
+    });
+    return { ok: true, active: 286, today: tp, latest: { date: tp, subject: '南韓出口創新高，台灣呢' }, social: { events }, runs, waves: { asia: { active: 150, sent: 150 }, europe: { active: 0, sent: 0 }, americas: { active: 0, sent: 0 } } };
+  }
   if (k === 'reach') {
-    const posts = []; const v = [2100, 2900, 1800, 2600, 3400, 3000, 3700, 1900, 2400, 2200, 2800, 2500, 2300, 2700];
-    v.forEach((x, i) => { posts.push({ date: d(i), platform: 'facebook', item: 'a' + i, title: ['南韓出口創新高，台灣呢', '輝達財報三個重點', '台股收盤：電子股回神', '美債殖利率為什麼又漲', '日圓貶到哪裡才停'][i % 5], views: Math.round(x * 0.8) });
-      posts.push({ date: d(i), platform: 'youtube', item: 'b' + i, title: '台股收盤 ' + md(d(i)), views: Math.round(x * 0.2) }); });
-    return { ok: true, posts, audience: [{ date: d(0), platform: 'facebook', value: 5312 }, { date: d(0), platform: 'youtube', value: 486 }, { date: d(0), platform: 'line', value: 41 }, { date: d(0), platform: 'instagram', value: 212 }, { date: d(0), platform: 'threads', value: 95 }] };
+    const posts = [], v = [2100, 2900, 1800, 2600, 3400, 3000, 3700, 1900, 2400, 2200, 2800, 2500, 2300, 2700];
+    v.forEach((x, i) => { posts.push({ date: d(i), platform: 'facebook', item: 'a' + i, type: 'video', title: ['南韓出口創新高，台灣呢', '輝達財報三個重點', '台股收盤：電子股回神', '美債殖利率為什麼又漲', '日圓貶到哪裡才停'][i % 5], views: Math.round(x * 0.8) }); });
+    return { ok: true, posts, audience: [{ date: d(0), platform: 'facebook', value: 5312 }, { date: d(0), platform: 'youtube', value: 486 }, { date: d(0), platform: 'instagram', value: 212 }, { date: d(0), platform: 'threads', value: 95 }] };
   }
-  if (k === 'overview') return { ok: true, o: null, active: 286 };
-  if (k === 'jobs') {
-    const at = h => new Date(Date.now() - h * 36e5).toISOString();
-    const j = {}; Object.keys(WF).forEach((f, i) => j[f] = [{ id: 1000 + i, status: 'completed', conclusion: f === 'short.yml' ? 'failure' : 'success', created: at(i + 1), url: 'https://github.com/' }]);
-    return { ok: true, ready: true, jobs: j };
-  }
+  if (k === 'jobs') { const j = {}; Object.keys(WF).forEach((f, i) => j[f] = [{ id: i, status: 'completed', conclusion: 'success', created: new Date(now - i * 36e5).toISOString() }]); return { ok: true, ready: true, jobs: j }; }
   if (k === 'morning') {
-    const t = new Date(); t.setHours(7, 0, 0, 0); const tm = new Date(t.getTime() + 864e5);
-    return { ok: true, page: { name: '早晨日報', followers: 128, link: '' }, errors: [],
-      scheduled: [{ at: tm.toISOString(), head: '輝達財報：AI 晶片需求還在加速' }],
+    const t = new Date(tzAt(tp, 7, 0, TPE));
+    return { ok: true, page: { followers: 128, link: '' }, errors: [], scheduled: [{ at: new Date(t.getTime() + 864e5).toISOString(), head: '硅谷101：Robotaxi 的成本' }],
       posts: [{ at: t.toISOString(), head: '台積電法說會重點整理', reactions: 34, comments: 5, shares: 3 }, { at: new Date(t.getTime() - 864e5).toISOString(), head: '矽谷 AI 新創的估值泡沫', reactions: 21, comments: 2, shares: 1 }],
-      channels: [{ name: '硅谷101', videos: [{ state: 'scheduled' }, { state: 'scheduled' }, { state: 'waiting' }] }, { name: '滢洁投資圈', videos: [{ state: 'scheduled' }, { state: 'backlog' }] }],
-      runs: [{ at: new Date().toISOString(), status: 'completed', conclusion: 'success' }] };
+      channels: [{ name: '硅谷101', videos: [{ state: 'scheduled' }, { state: 'scheduled' }, { state: 'waiting' }] }, { name: '滢洁投資圈', videos: [{ state: 'scheduled' }, { state: 'backlog' }] }] };
   }
-  if (k === 'bot') return { ok: true, proposals: [{ id: '2026-12-22-1', rule: 'R7', title: '開頭 3 秒先講數字', from: '觀察中', to: '測試中', reason: '開頭先講具體數字的 7 支，完看率平均 41%，其他只有 23%', experiment: '一週後自動比較，變差就改回來' }],
-    plan: [{ id: 'G-2026-12-07-2', status: 'proposed', type: 'build', title: '追蹤最多的影片置頂粉專', why: '點進粉專的人先看到最能帶追蹤的那支', action: '每週一把上週帶最多追蹤的影片置頂', metric: '每 1000 觀看追蹤', baseline: '1.2 位', target: '2 位' },
-      { id: 'G-2026-12-03-7', status: 'proposed', type: 'manual', title: '粉專簡介與封面寫清楚追蹤得到什麼', why: '被短影音吸引點進粉專的人，要一眼知道追蹤有什麼', steps: ['打開粉專 › 編輯簡介', '貼上新的簡介（Telegram 會傳給你）', '換上新封面'] }] };
   if (k === 'career') {
-    const daily = {}; [3, 2, 0, 4, 1, 3, 1, 0, 2, 2, 0, 1, 3, 2].forEach((n, i) => { if (n) daily[d(i)] = n; });
-    const T = ['IT Support Officer', 'Service Desk Analyst', 'IT Technician', 'L1 Desktop Support', 'Junior Systems Administrator'], CO = ['Monash University', '（信中沒寫公司）', 'Bupa', 'RMIT', 'Private Advertiser'], ST = ['已投遞', '已投遞', '未錄取', '已投遞', '已回覆'];
-    const rows = []; for (let i = 0; i < 38; i++) rows.push({ date: d(Math.floor(i / 2.5)), company: CO[i % 5], title: T[i % 5], channel: ['SEEK', 'Indeed', 'LinkedIn'][i % 3], status: ST[i % 5], result: ST[i % 5] === '未錄取' ? d(0) : '', note: '' });
-    return { ok: true, rows, today: d(0), updated: '12/22 09:00', total: 38, week: 14, lastWeek: 10, month: 31, lastDate: d(0), byStatus: { '已投遞': 30, '未錄取': 6, '已回覆': 2 }, byChannel: { SEEK: 21, Indeed: 11, LinkedIn: 6 }, daily };
+    const T = ['IT Support Officer', 'Service Desk Analyst', 'IT Technician', 'L1 Desktop Support', 'Junior Systems Administrator'], CO = ['Monash University', '（信中沒寫公司）', 'Bupa', 'RMIT', 'Private Advertiser'], STS = ['已投遞', '已投遞', '未錄取', '已投遞', '未錄取'];
+    const rows = []; for (let i = 0; i < 32; i++) rows.push({ date: d(Math.floor(i / 2)), company: CO[i % 5], title: T[i % 5], channel: ['SEEK', 'Indeed', 'LinkedIn'][i % 3], status: STS[i % 5] });
+    const daily = {}; rows.forEach(r => { daily[r.date] = (daily[r.date] || 0) + 1; });
+    return { ok: true, rows, updated: '12/22 15:50', total: 32, week: 14, lastWeek: 12, byStatus: { '已投遞': 19, '未錄取': 13 }, byChannel: { SEEK: 24, Indeed: 4, LinkedIn: 4 }, daily };
   }
 }
 
