@@ -5,7 +5,8 @@
   - 資料：後台現成的 API（/admin/api/reach、overview、morning、jobs）和 /admin/data/bot.json（週報建議、成長計畫）。
   - 〈待決定〉的按鈕走後台同一條路：同意／不要＝POST /admin/api/rules，開始／不做／我做完了＝/admin/api/plan，重跑＝/admin/api/rerun。
     「跳過」和「最近決定的」只記在這支手機（localStorage 的 boss_skip、boss_done）。
-  - 求職：讀「求職投遞紀錄」試算表的 Apps Script 網頁應用程式（CAREER_URL），那邊只回傳數字，沒有公司名稱。
+  - 求職：/admin/api/career（後台代讀「求職投遞紀錄」試算表的 Apps Script，帶 CAREER_KEY 才有每一筆紀錄；不用跳到 Google 試算表）。
+  - 早晨日報（12-22 使用者：放進早上五分鐘）：早上五分鐘頁裡的〈供應鏈分析〉分頁，資料一樣是 /admin/api/morning。
   - 英文：今天練了沒，存在這支手機的 localStorage（boss_en）。
   - iPhone 用 Safari 打開 → 分享 → 加入主畫面，就是全螢幕的 App。
   - 在電腦上直接打開這個檔案（或 localhost）會用示意資料，方便看版面。
@@ -29,11 +30,11 @@
   :root { color-scheme:light dark;
     --bg:#F4F3F0; --glass:rgba(255,255,255,.62); --glass-b:rgba(255,255,255,.9); --ink:#1C1C1E; --ink2:#3A3A3C; --muted:#8A8A8E; --hair:rgba(60,60,67,.1); --soft:rgba(120,120,128,.1);
     --acc:#0A84FF; --acc-bg:rgba(10,132,255,.1); --ok:#248A3D; --ok-bg:rgba(52,199,89,.12); --warn:#B25000; --warn-bg:rgba(255,149,0,.13); --bad:#D70015; --bad-bg:rgba(255,59,48,.1); --off:#AEAEB2;
-    --bar:rgba(10,132,255,.22); --bar-hi:#0A84FF; --b1:#C9DDFF; --b2:#FFE0CC; --pri:#1C1C1E; --on-pri:#FFFFFF; }
+    --bar:rgba(10,132,255,.22); --bar-hi:#0A84FF; --b1:#C9DDFF; --b2:#FFE0CC; --pri:#1C1C1E; --on-pri:#FFFFFF; --seg-on:#FFFFFF; }
   @media (prefers-color-scheme: dark) { :root {
     --bg:#0E0F12; --glass:rgba(44,44,48,.52); --glass-b:rgba(255,255,255,.07); --ink:#F2F2F7; --ink2:#D1D1D6; --muted:#8E8E93; --hair:rgba(255,255,255,.08); --soft:rgba(120,120,128,.18);
     --acc:#409CFF; --acc-bg:rgba(64,156,255,.16); --ok:#30D158; --ok-bg:rgba(48,209,88,.14); --warn:#FFB340; --warn-bg:rgba(255,159,10,.15); --bad:#FF6961; --bad-bg:rgba(255,69,58,.15); --off:#636366;
-    --bar:rgba(64,156,255,.3); --bar-hi:#409CFF; --b1:#1C2D57; --b2:#1D4A37; --pri:#F2F2F7; --on-pri:#1C1C1E; } }
+    --bar:rgba(64,156,255,.3); --bar-hi:#409CFF; --b1:#1C2D57; --b2:#1D4A37; --pri:#F2F2F7; --on-pri:#1C1C1E; --seg-on:rgba(255,255,255,.16); } }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html { background:var(--bg); } body { margin:0; background:transparent; color:var(--ink); }
   body { font-family:-apple-system,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; font-size:13px; line-height:1.5; letter-spacing:.1px; -webkit-font-smoothing:antialiased; }
@@ -108,6 +109,15 @@
   nav a { position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:9.5px; color:var(--muted); text-decoration:none; padding:3px 0; }
   nav a.on { color:var(--ink); }
   nav .badge { position:absolute; top:-1px; left:calc(50% + 6px); background:#FF3B30; color:#fff; border-radius:999px; font-size:9px; line-height:14px; min-width:14px; padding:0 4px; text-align:center; }
+  .seg { display:flex; background:var(--soft); border-radius:10px; padding:2px; margin:0 0 6px; }
+  .seg a, .seg button { flex:1; text-align:center; font:inherit; font-size:11.5px; padding:5px 0; border-radius:8px; color:var(--ink2); text-decoration:none; border:0; background:none; cursor:pointer; white-space:nowrap; }
+  .seg .on { background:var(--seg-on); color:var(--ink); font-weight:500; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .jr { display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-top:0.5px solid var(--hair); }
+  .jr:first-of-type { border-top:0; } .jr .g { flex:1; min-width:0; }
+  .jr .a { font-size:12.5px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .jr .b { font-size:10.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:1px; }
+  .jr .c { flex:none; text-align:right; font-size:10.5px; color:var(--muted); } .jr .c .pill { margin-bottom:3px; }
+  .more { width:100%; margin-top:8px; }
   svg { display:block; }
 </style>
 </head>
@@ -121,8 +131,6 @@
 </div></nav>
 <script>
 'use strict';
-// 求職試算表的 Apps Script 網頁應用程式網址（只回傳數字）。空白＝還沒連上
-const CAREER_URL = 'https://script.google.com/macros/s/AKfycbxadTra9KiIcIa5WcOpEsWAzgMIsV6HiVU4rqSgnqJZfCDOo_dziT952w0jbNX17_RWCg/exec';
 const DEMO = !/fiveminute\.today$|pages\.dev$/.test(location.hostname);
 
 // ===== 小工具 =====
@@ -158,12 +166,6 @@ try { const c = JSON.parse(localStorage.getItem('boss_cache') || 'null'); if (c 
 
 async function api(k) {
   if (DEMO) { await new Promise(r => setTimeout(r, 150)); return demo(k); }
-  if (k === 'career') {
-    if (!CAREER_URL) return { notReady: true };
-    const r = await fetch(CAREER_URL, { redirect: 'follow' });
-    if (!r.ok) throw new Error('求職試算表 ' + r.status);
-    return r.json();
-  }
   if (k === 'bot') {
     // 部署時整理好的靜態檔（tool/admin_bundle.js），和 /admin 一樣在 Access 後面
     let r;
@@ -220,7 +222,8 @@ function five() {
     out.jobs.push(row);
     if (last.conclusion === 'failure') out.failed.push(row);
   });
-  out.state = !r ? 'off' : out.failed.length ? 'bad' : 'ok';
+  const M = morning();
+  out.state = !r ? 'off' : out.failed.length || M.state === 'bad' ? 'bad' : 'ok';
   return out;
 }
 function morning() {
@@ -376,8 +379,8 @@ function deptRow(id, ic, title, line, state) {
 function home() {
   const F = five(), M = morning(), C = career(), E = english();
   const now = new Date();
-  const doneN = [F.state === 'ok', M.state === 'ok', C.state === 'ok', E.done].filter(Boolean).length;
-  let h = header(greet(), (now.getMonth() + 1) + '/' + now.getDate() + '（' + WD[now.getDay()] + '）・今天 ' + doneN + ' / 4 個部門正常');
+  const doneN = [F.state === 'ok', C.state === 'ok', E.done].filter(Boolean).length;
+  let h = header(greet(), (now.getMonth() + 1) + '/' + now.getDate() + '（' + WD[now.getDay()] + '）・今天 ' + doneN + ' / 3 個部門正常');
   h += '<div class="kpis">'
     + '<div class="kpi"><div class="l">影片觀看・近 7 天</div><div class="v">' + skel(num(F.views7), F.ready) + '</div><div class="d">' + (F.ready ? delta(pct(F.views7, F.prev7)) + ' 比前 7 天' : '早上五分鐘') + '</div></div>'
     + '<div class="kpi"><div class="l">履歷・近 7 天</div><div class="v">' + (C.ready ? num(C.c.week) : C.notReady ? '—' : skel('00', false)) + '</div><div class="d">' + (C.ready ? (C.replied ? '<span class="up">' + C.replied + ' 間有回覆</span>' : '總共 ' + C.c.total + ' 封') : C.notReady ? '還沒連上試算表' : '求職') + '</div></div>'
@@ -386,7 +389,7 @@ function home() {
   if (dl.length) h += '<a class="dc glass" href="#todo" style="margin-top:8px"><div class="hd"><span class="dot ' + dl[0].kind + '"></span>待決定・' + dl.length + ' 件</div><div class="tt">' + esc(dl[0].title) + (dl.length > 1 ? '<span style="color:var(--muted);font-weight:400"> 等 ' + dl.length + ' 件</span>' : '') + '</div><div class="ds">點進去看依據，按一下就好</div></a>';
   const bads = [];
   // 排程失敗放在〈待決定〉（可以直接重跑），這裡不重複
-  if (M.state === 'bad') bads.push('早晨日報' + (M.run && M.run.conclusion === 'failure' ? '的整理工作上次執行失敗' : '有資料讀不到'));
+  if (M.state === 'bad') bads.push('供應鏈分析（早晨日報粉專）' + (M.run && M.run.conclusion === 'failure' ? '的整理工作上次執行失敗' : '有資料讀不到'));
   if (bads.length) h += '<div class="alert bad"><span>' + icon('alert', 14) + '</span><div><b>有 ' + bads.length + ' 件事需要注意</b><br>' + bads.map(esc).join('<br>') + '</div></div>';
   else if (!busy && F.ready && !F.failed.length) h += '<div class="alert ok"><span>' + icon('check', 14) + '</span><div>所有自動工作都正常</div></div>';
   const errs = Object.keys(ERR).filter(k => k !== 'career');
@@ -394,7 +397,6 @@ function home() {
 
   h += '<h2>各部門</h2><div class="list">';
   h += deptRow('five', 'five', '早上五分鐘', F.ready ? '近 7 天 ' + num(F.views7) + ' 觀看・FB ' + num(F.fans.facebook && F.fans.facebook.value) + ' 粉絲' : (ERR.reach ? '讀不到' : '讀取中'), F.state);
-  h += deptRow('morning', 'morning', '早晨日報', M.ready ? (M.postsToday.length ? '今天已發 ' + M.postsToday.length + ' 篇' : M.next ? '下一篇 ' + when(M.next.at) : '今天還沒有貼文') + (M.followers != null ? '・' + num(M.followers) + ' 追蹤' : '') : (ERR.morning ? '讀不到' : '讀取中'), M.state);
   h += deptRow('career', 'career', '求職', C.ready ? '近 7 天投 ' + C.c.week + ' 封・總共 ' + C.c.total + ' 封' : C.notReady ? '還沒連上求職試算表' : (ERR.career ? '讀不到' : '讀取中'), C.state);
   h += deptRow('english', 'english', '英文', E.done ? '今天練過了' + (E.streak > 1 ? '・連續 ' + E.streak + ' 天' : '') : '今天還沒練' + (E.streak ? '・已連續 ' + E.streak + ' 天' : ''), E.state);
   h += deptRow('fatal', 'fatal', '致命細節', '暫停中', 'off');
@@ -415,7 +417,7 @@ function runPill(r) {
 
 function pageFive() {
   const F = five();
-  let h = backLink() + header('早上五分鐘', 'fiveminute.today・財經日報與短影音');
+  let h = backLink() + header('早上五分鐘', 'fiveminute.today') + fiveTabs('d/five');
   if (!F.ready) return h + '<div class="empty">' + (ERR.reach ? esc(ERR.reach) : '讀取中…') + '</div>';
   h += '<div class="card"><div class="ct"><span>每天發的影片觀看</span><span>近 7 天 ' + num(F.views7) + ' ' + delta(pct(F.views7, F.prev7)) + '</span></div>' + bars(F.days, num) + '</div>';
   h += '<div class="card"><div class="ct"><span>觀眾</span></div><div class="grid3">'
@@ -429,9 +431,13 @@ function pageFive() {
   return h;
 }
 
+function fiveTabs(on) {
+  return '<div class="seg">' + [['d/five', '日報與短影音'], ['d/five/supply', '供應鏈分析']].map(([k, t]) => '<a href="#' + k + '"' + (k === on ? ' class="on"' : '') + '>' + t + '</a>').join('') + '</div>';
+}
 function pageMorning() {
   const M = morning();
-  let h = backLink() + header('早晨日報', 'FB 粉專・每天 07:00 自動發');
+  let h = backLink() + header('早上五分鐘', 'fiveminute.today') + fiveTabs('d/five/supply')
+    + '<p class="note" style="margin:6px 4px 10px">追蹤的頻道一出新片就整理成圖文，發在「早晨日報」粉專，每天 07:00</p>';
   if (!M.ready) return h + '<div class="empty">' + (ERR.morning ? esc(ERR.morning) : '讀取中…') + '</div>';
   const m = M.m, posts = m.posts || [];
   const react = posts.slice(0, 7).reduce((s, p) => s + p.reactions + p.comments + p.shares, 0);
@@ -445,24 +451,29 @@ function pageMorning() {
   return h;
 }
 
+let CF = '全部', CN = 25;
+const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1XIvTKCYCsEGJ0SPF0Fu315Hfp5SNzqpamENhE_N4Heo/edit';
+const stPill = t => '<span class="pill ' + (/未|拒/.test(t) ? '' : /面試|回覆|錄取|offer/i.test(t) ? 'ok' : 'warn') + '">' + esc(t) + '</span>';
 function pageCareer() {
   const C = career();
   let h = backLink() + header('求職', '墨爾本 IT 兼職・自動投遞');
-  if (!C.ready) {
-    if (C.notReady || DEMO && !D.career) return h + '<div class="empty"><div class="ic">' + icon('career', 24) + '</div>還沒連上「求職投遞紀錄」試算表<br><span style="font-size:13px">在試算表的 Apps Script 貼上一小段程式、部署成網頁應用程式，這裡就會出現數字</span></div>'
-      + '<div class="btns"><a class="btn pri" href="https://docs.google.com/spreadsheets/d/1XIvTKCYCsEGJ0SPF0Fu315Hfp5SNzqpamENhE_N4Heo/edit" style="grid-column:1/-1">打開試算表</a></div>';
-    return h + '<div class="empty">' + (ERR.career ? esc(ERR.career) : '讀取中…') + '</div>';
-  }
+  if (!C.ready) return h + '<div class="empty">' + (ERR.career ? esc(ERR.career) : '讀取中…') + '</div>';
   const c = C.c, days = [];
   for (let i = 13; i >= 0; i--) { const d = ago(i); days.push({ d, v: (c.daily || {})[d] || 0 }); }
   h += '<div class="grid3" style="margin-top:4px"><div class="mini"><div class="l">近 7 天</div><div class="v">' + c.week + '</div></div><div class="mini"><div class="l">有回覆</div><div class="v" style="color:var(--ok)">' + C.replied + '</div></div><div class="mini"><div class="l">總共</div><div class="v">' + c.total + '</div></div></div>';
   h += '<div class="card"><div class="ct"><span>每天投幾封・近 14 天</span><span>' + delta(pct(c.week, c.lastWeek)) + ' 比上週</span></div>' + bars(days, String) + '</div>';
-  const st = Object.entries(c.byStatus || {}).sort((a, b) => b[1] - a[1]);
-  h += '<div class="card"><div class="ct"><span>目前狀態</span></div>' + st.map(([k, v]) => '<div class="li"><span class="lt">' + esc(k) + '</span><span class="r">' + v + ' 封</span></div>').join('') + '</div>';
   const chn = Object.entries(c.byChannel || {}).sort((a, b) => b[1] - a[1]);
-  h += '<div class="card"><div class="ct"><span>投遞管道</span></div>' + chn.map(([k, v]) => '<div class="li"><span class="lt">' + esc(k) + '</span><span class="r">' + v + ' 封</span></div>').join('') + '</div>';
-  h += '<p class="note">最後一筆投遞：' + esc(md(c.lastDate)) + '・試算表更新於 ' + esc(c.updated || '') + '（墨爾本時間）</p>';
-  h += '<div class="btns"><a class="btn pri" href="https://docs.google.com/spreadsheets/d/1XIvTKCYCsEGJ0SPF0Fu315Hfp5SNzqpamENhE_N4Heo/edit" style="grid-column:1/-1">打開試算表</a></div>';
+  h += '<div class="card"><div class="ct"><span>投遞管道</span></div><div class="grid3">' + chn.slice(0, 3).map(([k, v]) => '<div class="mini"><div class="l">' + esc(k) + '</div><div class="v">' + v + '</div></div>').join('') + '</div></div>';
+  // 投遞紀錄：試算表的每一筆，直接在這裡看
+  h += '<h2>投遞紀錄</h2>';
+  if (!c.rows) return h + '<div class="card"><div class="li"><span class="lt" style="color:var(--muted)">明細還沒連上，目前只看得到數字</span></div></div><p class="note">最後一筆投遞：' + esc(md(c.lastDate)) + '・試算表更新於 ' + esc(c.updated || '') + '（墨爾本時間）</p>';
+  const st = ['全部'].concat(Object.entries(c.byStatus || {}).sort((a, b) => b[1] - a[1]).map(x => x[0]));
+  if (!st.includes(CF)) CF = '全部';
+  const rows = c.rows.filter(r => CF === '全部' || r.status === CF);
+  h += '<div class="seg">' + st.map(k => '<button data-cf="' + esc(k) + '"' + (k === CF ? ' class="on"' : '') + '>' + esc(k) + ' ' + (k === '全部' ? c.rows.length : (c.byStatus[k] || 0)) + '</button>').join('') + '</div>';
+  h += '<div class="card" style="padding-top:4px;padding-bottom:4px">' + (rows.length ? rows.slice(0, CN).map(r => '<div class="jr"><div class="g"><div class="a">' + esc(r.title || '（沒有職位名稱）') + '</div><div class="b">' + esc(/信中沒寫|^$/.test(r.company) ? '公司沒寫' : r.company) + '・' + esc(r.channel) + (r.note ? '・' + esc(r.note) : '') + '</div></div><div class="c">' + stPill(r.status) + '<br>' + esc(md(r.date)) + (r.result ? ' → ' + esc(md(r.result)) : '') + '</div></div>').join('') : '<div class="li"><span class="lt" style="color:var(--muted)">沒有這個狀態的紀錄</span></div>') + '</div>';
+  if (rows.length > CN) h += '<button class="btn more" id="cmore">再看 ' + Math.min(25, rows.length - CN) + ' 筆（還有 ' + (rows.length - CN) + ' 筆）</button>';
+  h += '<p class="note">試算表每小時從 Gmail 自動更新・更新於 ' + esc(c.updated || '') + '（墨爾本時間）<br>要改內容時才需要 <a href="' + SHEET_URL + '" style="color:var(--acc)">打開試算表</a></p>';
   return h;
 }
 
@@ -490,7 +501,7 @@ function render() {
   const r = route();
   let html;
   if (r === 'd/five') html = pageFive();
-  else if (r === 'd/morning') html = pageMorning();
+  else if (r === 'd/five/supply' || r === 'd/morning') html = pageMorning();
   else if (r === 'd/career') html = pageCareer();
   else if (r === 'd/english') html = pageEnglish();
   else if (r === 'd/fatal') html = pageFatal();
@@ -504,6 +515,8 @@ function render() {
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
   const f = document.getElementById('fresh'); if (f) f.onclick = load;
   const en = document.getElementById('en'); if (en) en.onclick = toggleEnglish;
+  document.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { CF = b.dataset.cf; CN = 25; render(); });
+  const cm = document.getElementById('cmore'); if (cm) cm.onclick = () => { CN += 25; render(); };
   document.querySelectorAll('[data-act]').forEach(b => b.onclick = e => { e.stopPropagation(); act(b); });
   document.querySelectorAll('[data-go]').forEach(c => c.onclick = () => { location.hash = 'todo/' + encodeURIComponent(c.dataset.go); });
   const n = decisions().length, nb = document.getElementById('nb');
@@ -542,7 +555,9 @@ function demo(k) {
       { id: 'G-2026-12-03-7', status: 'proposed', type: 'manual', title: '粉專簡介與封面寫清楚追蹤得到什麼', why: '被短影音吸引點進粉專的人，要一眼知道追蹤有什麼', steps: ['打開粉專 › 編輯簡介', '貼上新的簡介（Telegram 會傳給你）', '換上新封面'] }] };
   if (k === 'career') {
     const daily = {}; [3, 2, 0, 4, 1, 3, 1, 0, 2, 2, 0, 1, 3, 2].forEach((n, i) => { if (n) daily[d(i)] = n; });
-    return { ok: true, today: d(0), updated: '12/22 09:00', total: 38, week: 14, lastWeek: 10, month: 31, lastDate: d(0), byStatus: { '已投遞': 30, '未錄取': 6, '已回覆': 2 }, byChannel: { SEEK: 21, Indeed: 11, LinkedIn: 6 }, daily };
+    const T = ['IT Support Officer', 'Service Desk Analyst', 'IT Technician', 'L1 Desktop Support', 'Junior Systems Administrator'], CO = ['Monash University', '（信中沒寫公司）', 'Bupa', 'RMIT', 'Private Advertiser'], ST = ['已投遞', '已投遞', '未錄取', '已投遞', '已回覆'];
+    const rows = []; for (let i = 0; i < 38; i++) rows.push({ date: d(Math.floor(i / 2.5)), company: CO[i % 5], title: T[i % 5], channel: ['SEEK', 'Indeed', 'LinkedIn'][i % 3], status: ST[i % 5], result: ST[i % 5] === '未錄取' ? d(0) : '', note: '' });
+    return { ok: true, rows, today: d(0), updated: '12/22 09:00', total: 38, week: 14, lastWeek: 10, month: 31, lastDate: d(0), byStatus: { '已投遞': 30, '未錄取': 6, '已回覆': 2 }, byChannel: { SEEK: 21, Indeed: 11, LinkedIn: 6 }, daily };
   }
 }
 

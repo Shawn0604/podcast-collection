@@ -625,6 +625,7 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 | `GET /admin/api/funnel` | 無 | `adminFunnel` | 同 `adminFunnel`（訂閱每一步的匿名次數，所有角色都能看） |
 | `POST /admin/api/reach` | `{}` | GitHub：觸發 `reach.yml`（要 `full` 權限；最近一次還沒跑完就不再觸發） | `{ ok, msg, running? }` |
 | `GET /admin/api/health` | 無 | `healthState` | 值班助理的記憶 `{ ok, state, paused }`（〈助理〉分頁；沒有讀者資料，所有角色都能看） |
+| `GET /admin/api/career` | — | 「求職投遞紀錄」試算表的 Apps Script（只有擁有者；帶 Pages secret `CAREER_KEY` 才有每一筆紀錄 `rows`，沒設只有數字）；老闆 App〈求職〉 | `{ ok, total, week, lastWeek, month, lastDate, byStatus, byChannel, daily, rows? }` |
 | `POST /admin/api/plan` | `{ id: 計畫編號（G-日期-序號）, action: 'start' \| 'drop' \| 'done' }` | GitHub：觸發 `plan.yml`（要 `rules` 權限；〈研究〉的開始執行、不做、我做完了；見 docs/growth-system.md） | `{ ok, msg }` |
 | `POST /admin/api/rerun` | `{ wf: 排程檔名（例如 short.yml）}` | GitHub：那個排程最近一次失敗的工作重跑（`rerun-failed-jobs`；只有擁有者；文件檢查、核准、計畫不接受；正在跑或沒失敗就不動）；老闆 App〈待決定〉的「重跑」 | `{ ok, msg }` |
 | `POST /admin/api/rules` | `{ id: 建議編號, decision: 'approve' \| 'reject' }` | GitHub：觸發 `approve.yml`（要 `rules` 權限＝擁有者、管理員；和 Telegram 的同意按鈕同一條路） | `{ ok, msg }` |
