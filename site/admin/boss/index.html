@@ -29,19 +29,19 @@
 <script>try{var t=localStorage.getItem('boss_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>
   /* 單一色調（使用者 12-22：彩色超幼稚，要成熟、莊重、顏色單一、有水準）：全部用中性灰＋一個主色 --tone，
-     12-23 使用者：不需要這麼多顏色，但還是要有主題色 → 固定酒紅（他自己選過的），不給選；右上角改成深色／淺色切換（存在 localStorage 的 boss_theme，沒選就跟系統）；只有失敗用紅色 */
-  :root { color-scheme:light dark; --tone:#7A2E3D; --tone-d:#D98C9A;
+     12-23 使用者：不需要這麼多顏色，但還是要有主題色 → 固定純紅（iOS 系統紅，12-23 使用者：要純色、不要要紅不紅的），不給選；右上角改成深色／淺色切換（存在 localStorage 的 boss_theme，沒選就跟系統）；只有失敗用紅色 */
+  :root { color-scheme:light dark; --tone:#FF3B30; --tone-d:#FF453A;
     --bg:#F4F4F2; --card:#FFFFFF; --ink:#1C1C1E; --ink2:#3A3A3C; --muted:#8A8A8E; --hair:#E3E3E0; --fill:rgba(60,60,67,.07); --seg-on:#FFFFFF;
     --acc:var(--tone); --acc-bg:color-mix(in srgb, var(--tone) 9%, transparent); --ok:var(--tone); --ok-bg:color-mix(in srgb, var(--tone) 10%, transparent);
     --warn:#8A5A2B; --warn-bg:rgba(138,90,43,.1); --bad:#A8322D; --bad-bg:rgba(168,50,45,.09);
     --bar:color-mix(in srgb, var(--tone) 22%, transparent); --bar-hi:var(--tone); --pri:var(--tone); --on-pri:#FFFFFF; --ring:var(--tone); --ring-bg:rgba(60,60,67,.12); --tab:rgba(250,250,248,.6);
-    --glass:rgba(255,255,255,.62); --glass-line:rgba(255,255,255,.8); --glass-sh:0 8px 28px rgba(20,20,30,.06); --tint:var(--tone); --ta:16%; --tb:9%; }
+    --glass:rgba(255,255,255,.62); --glass-line:rgba(255,255,255,.8); --glass-sh:0 8px 28px rgba(20,20,30,.06); --tint:var(--tone); --ta:11%; --tb:6%; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
     --bg:#0B0B0C; --card:#1C1C1E; --ink:#F2F2F2; --ink2:#D8D8DC; --muted:#8E8E93; --hair:#2C2C2E; --fill:rgba(235,235,245,.08); --seg-on:#3A3A3C;
     --acc:var(--tone-d); --acc-bg:color-mix(in srgb, var(--tone-d) 12%, transparent); --ok:var(--tone-d); --ok-bg:color-mix(in srgb, var(--tone-d) 13%, transparent);
     --warn:#C9A27A; --warn-bg:rgba(201,162,122,.12); --bad:#E0726B; --bad-bg:rgba(224,114,107,.12);
     --bar:color-mix(in srgb, var(--tone-d) 26%, transparent); --bar-hi:var(--tone-d); --pri:var(--tone-d); --on-pri:#0B0B0C; --ring:var(--tone-d); --ring-bg:rgba(255,255,255,.1); --tab:rgba(18,18,20,.6);
-    --glass:rgba(36,36,40,.55); --glass-line:rgba(255,255,255,.07); --glass-sh:0 8px 28px rgba(0,0,0,.4); --tint:var(--tone); --ta:38%; --tb:20%; } }
+    --glass:rgba(36,36,40,.55); --glass-line:rgba(255,255,255,.07); --glass-sh:0 8px 28px rgba(0,0,0,.4); --tint:var(--tone); --ta:22%; --tb:12%; } }
   :root[data-theme="dark"] { color-scheme:dark;
     --bg:#0B0B0C; --card:#1C1C1E; --ink:#F2F2F2; --ink2:#D8D8DC; --muted:#8E8E93; --hair:#2C2C2E; --fill:rgba(235,235,245,.08); --seg-on:#3A3A3C;
     --acc:var(--tone-d); --acc-bg:color-mix(in srgb, var(--tone-d) 12%, transparent); --ok:var(--tone-d); --ok-bg:color-mix(in srgb, var(--tone-d) 13%, transparent);
