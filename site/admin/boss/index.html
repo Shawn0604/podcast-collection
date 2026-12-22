@@ -26,30 +26,34 @@
 <link rel="apple-touch-icon" href="/admin/boss/icon-180.png?v=3">
 <link rel="icon" href="/admin/boss/icon-180.png?v=3">
 <title>今天</title>
-<script>try{var b=localStorage.getItem('boss_bg');if(b)document.documentElement.setAttribute('data-bg',b)}catch(e){}</script>
+<script>try{var b=localStorage.getItem('boss_bg');if(/^(graphite|navy|forest|wine|bronze|none)$/.test(b||''))document.documentElement.setAttribute('data-bg',b)}catch(e){}</script>
 <style>
-  :root { color-scheme:light dark;
-    --bg:#F2F2F7; --card:#FFFFFF; --ink:#000000; --ink2:#3C3C43; --muted:#8A8A8E; --hair:#E5E5EA; --fill:rgba(118,118,128,.12); --seg-on:#FFFFFF;
-    --acc:#007AFF; --acc-bg:rgba(0,122,255,.08); --ok:#248A3D; --ok-bg:rgba(52,199,89,.14); --warn:#C93400; --warn-bg:rgba(255,149,0,.14); --bad:#D70015; --bad-bg:rgba(255,59,48,.1);
-    --bar:rgba(0,122,255,.22); --bar-hi:#007AFF; --pri:#000000; --on-pri:#FFFFFF; --ring:#34C759; --ring-bg:rgba(120,120,128,.18); --tab:rgba(255,255,255,.55);
-    --bg:#EDF0F6; --glass:rgba(255,255,255,.58); --glass-line:rgba(255,255,255,.75); --glass-sh:0 10px 30px rgba(40,50,90,.08); --tint:#0A84FF; --ta:60%; --tb:34%; }
+  /* 單一色調（使用者 12-22：彩色超幼稚，要成熟、莊重、顏色單一、有水準）：全部用中性灰＋一個主色 --tone，
+     主色由右上角選（石墨、深藍、墨綠、酒紅、古銅），存在 localStorage 的 boss_bg；只有失敗用紅色 */
+  :root { color-scheme:light dark; --tone:#3A3A3C; --tone-d:#C7C7CC;
+    --bg:#F4F4F2; --card:#FFFFFF; --ink:#1C1C1E; --ink2:#3A3A3C; --muted:#8A8A8E; --hair:#E3E3E0; --fill:rgba(60,60,67,.07); --seg-on:#FFFFFF;
+    --acc:var(--tone); --acc-bg:color-mix(in srgb, var(--tone) 9%, transparent); --ok:var(--tone); --ok-bg:color-mix(in srgb, var(--tone) 10%, transparent);
+    --warn:#8A5A2B; --warn-bg:rgba(138,90,43,.1); --bad:#A8322D; --bad-bg:rgba(168,50,45,.09);
+    --bar:color-mix(in srgb, var(--tone) 22%, transparent); --bar-hi:var(--tone); --pri:var(--tone); --on-pri:#FFFFFF; --ring:var(--tone); --ring-bg:rgba(60,60,67,.12); --tab:rgba(250,250,248,.6);
+    --glass:rgba(255,255,255,.62); --glass-line:rgba(255,255,255,.8); --glass-sh:0 8px 28px rgba(20,20,30,.06); --tint:var(--tone); --ta:16%; --tb:9%; }
   @media (prefers-color-scheme: dark) { :root {
-    --bg:#000000; --card:#1C1C1E; --ink:#FFFFFF; --ink2:#EBEBF5; --muted:#8E8E93; --hair:#38383A; --fill:rgba(118,118,128,.24); --seg-on:#636366;
-    --acc:#0A84FF; --acc-bg:rgba(10,132,255,.16); --ok:#30D158; --ok-bg:rgba(48,209,88,.16); --warn:#FF9F0A; --warn-bg:rgba(255,159,10,.16); --bad:#FF453A; --bad-bg:rgba(255,69,58,.16);
-    --bar:rgba(10,132,255,.32); --bar-hi:#0A84FF; --pri:#FFFFFF; --on-pri:#000000; --ring:#30D158; --ring-bg:rgba(255,255,255,.12); --tab:rgba(20,20,26,.55);
-    --bg:#06070C; --glass:rgba(38,40,52,.50); --glass-line:rgba(255,255,255,.09); --glass-sh:0 10px 30px rgba(0,0,0,.35); --ta:48%; --tb:26%; } }
+    --bg:#0B0B0C; --card:#1C1C1E; --ink:#F2F2F2; --ink2:#D8D8DC; --muted:#8E8E93; --hair:#2C2C2E; --fill:rgba(235,235,245,.08); --seg-on:#3A3A3C;
+    --acc:var(--tone-d); --acc-bg:color-mix(in srgb, var(--tone-d) 12%, transparent); --ok:var(--tone-d); --ok-bg:color-mix(in srgb, var(--tone-d) 13%, transparent);
+    --warn:#C9A27A; --warn-bg:rgba(201,162,122,.12); --bad:#E0726B; --bad-bg:rgba(224,114,107,.12);
+    --bar:color-mix(in srgb, var(--tone-d) 26%, transparent); --bar-hi:var(--tone-d); --pri:var(--tone-d); --on-pri:#0B0B0C; --ring:var(--tone-d); --ring-bg:rgba(255,255,255,.1); --tab:rgba(18,18,20,.6);
+    --glass:rgba(36,36,40,.55); --glass-line:rgba(255,255,255,.07); --glass-sh:0 8px 28px rgba(0,0,0,.4); --tint:var(--tone); --ta:38%; --tb:20%; } }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html { background:var(--bg); } body { margin:0; background:transparent; color:var(--ink); }
   /* 背景：單一顏色的光暈（使用者 12-22：顏色純一點；右上角齒輪可以換色，存在 localStorage 的 boss_bg） */
   body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
     background:radial-gradient(80% 50% at 15% -5%, color-mix(in srgb, var(--tint) var(--ta), transparent), transparent 72%), radial-gradient(70% 45% at 105% 75%, color-mix(in srgb, var(--tint) var(--tb), transparent), transparent 72%); }
-  html[data-bg="purple"] { --tint:#AF52DE; } html[data-bg="green"] { --tint:#30D158; } html[data-bg="orange"] { --tint:#FF9F0A; } html[data-bg="pink"] { --tint:#FF375F; } html[data-bg="teal"] { --tint:#30B0C7; }
+  html[data-bg="navy"] { --tone:#1F3A5F; --tone-d:#9DB2CE; } html[data-bg="forest"] { --tone:#2F4A3C; --tone-d:#A3BBA9; } html[data-bg="wine"] { --tone:#6A2E3A; --tone-d:#CFA0A8; } html[data-bg="bronze"] { --tone:#6E5636; --tone-d:#CDB58F; }
   html[data-bg="none"] body::before { display:none; }
   .tools { display:flex; gap:8px; align-items:center; margin-bottom:3px; }
   .fresh.icon { padding:6px 8px; margin:0; }
   .bgset { padding:14px 16px; margin-bottom:10px; } .bgset .k { font-size:13px; color:var(--muted); margin-bottom:10px; }
   .sw { display:flex; justify-content:space-between; }
-  .sw button { width:40px; height:40px; border-radius:50%; border:0; cursor:pointer; position:relative; padding:0; }
+  .sw button { width:34px; height:34px; border-radius:50%; border:0; cursor:pointer; position:relative; padding:0; }
   .sw button.on::after { content:""; position:absolute; inset:-4px; border-radius:50%; border:2px solid var(--ink); }
   .sw small { display:block; text-align:center; font-size:11px; color:var(--muted); margin-top:6px; }
   .glass, .card, .kpi, .mini { background:var(--glass); -webkit-backdrop-filter:blur(26px) saturate(180%); backdrop-filter:blur(26px) saturate(180%); border:0.5px solid var(--glass-line); box-shadow:var(--glass-sh); }
@@ -115,7 +119,7 @@
   .note { font-size:13px; color:var(--muted); margin:10px 16px 0; line-height:1.5; }
   .note a { color:var(--acc); text-decoration:none; }
   .empty { text-align:center; color:var(--muted); padding:40px 20px; }
-  .demo { background:var(--warn-bg); color:var(--warn); font-size:12px; text-align:center; padding:6px; border-radius:10px; margin-bottom:12px; }
+  .demo { background:var(--fill); color:var(--muted); font-size:12px; text-align:center; padding:6px; border-radius:10px; margin-bottom:12px; }
   .yt { display:block; position:relative; aspect-ratio:16/9; background:#000; }
   .yt img { width:100%; height:100%; object-fit:cover; display:block; }
   .yt .play { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:52px; height:52px; border-radius:50%; background:rgba(0,0,0,.55); display:grid; place-items:center; }
@@ -247,9 +251,8 @@ function failedJobs() {
   });
   return out;
 }
-// 每一種內容一個顏色（像行事曆的分類色條）
-const TYPE_C = { '短片': '#AF52DE', '早上影片': '#FF3B30', '傍晚影片': '#FF3B30', '圖文': '#FF9500', '每日報': '#007AFF', '供應鏈分析': '#30B0C7', '英文圖文': '#5856D6', '英文影片': '#5856D6' };
-const typeColor = n => TYPE_C[n] || '#8E8E93';
+// 時間表左邊的細線：一律中性灰，下一個用主色
+const typeColor = () => 'var(--hair)';  // 改成單一色調：分類色條不再用彩色（使用者 12-22）
 const CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const until = ms => ms <= 60e3 ? '現在' : ms < 3600e3 ? Math.round(ms / 60e3) + ' 分鐘後' : Math.floor(ms / 3600e3) + ' 小時' + (Math.round(ms % 3600e3 / 60e3) ? ' ' + Math.round(ms % 3600e3 / 60e3) + ' 分' : '') + '後';
 function pageToday() {
@@ -269,7 +272,7 @@ function pageToday() {
     const [lab, cls] = ST[x.st] || ST.wait;
     const right = x.st === 'ok' ? '<span class="ico ok" title="' + lab + '">' + CHECK + '</span>' : x === next ? '<span class="chip next">' + esc(until(x.t - now)) + '</span>'
       : x.st === 'wait' ? '<span class="chip">稍後</span>' : '<span class="st ' + cls + '">' + lab + '</span>';
-    return '<div class="row ind' + (x === next ? ' now' : x.st === 'ok' ? ' past' : '') + '"><div class="tm">' + melHM(x.t) + '<small>台北 ' + tpeHM(x.t) + '</small></div><span class="tbar" style="background:' + typeColor(x.name) + '"></span><div class="g"><div class="t">' + esc(x.name) + '</div><div class="s">' + esc(x.sub) + '</div></div>' + right + '</div>';
+    return '<div class="row ind' + (x === next ? ' now' : x.st === 'ok' ? ' past' : '') + '"><div class="tm">' + melHM(x.t) + '<small>台北 ' + tpeHM(x.t) + '</small></div><span class="tbar" style="background:' + (x === next ? 'var(--acc)' : typeColor(x.name)) + '"></span><div class="g"><div class="t">' + esc(x.name) + '</div><div class="s">' + esc(x.sub) + '</div></div>' + right + '</div>';
   }).join('') + '</div>';
   h += '<p class="note">墨爾本時間，下面一行是台北。排程和後台〈發文時間表〉同一份</p>';
   return h;
@@ -394,13 +397,13 @@ const PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path 
 function pageHead(title, sub) {
   const t = busy ? '更新中' : updatedAt ? hhmm(updatedAt) : '更新';
   return (DEMO ? '<div class="demo">示意資料（在電腦上預覽），正式版讀真實資料</div>' : '')
-    + '<div class="top"><div><div class="date">' + sub + '</div><h1>' + esc(title) + '</h1></div><div class="tools"><button class="fresh icon" id="bgbtn" aria-label="換背景">' + GEAR + '</button><button class="fresh' + (busy ? ' busy' : '') + '" id="fresh">' + icon() + esc(t) + '</button></div></div>'
-    + (SHOW_BG ? '<div class="card bgset"><div class="k">背景顏色</div><div class="sw">' + BGS.map(([k, n, c]) => '<div><button data-bg="' + k + '" aria-label="' + n + '" class="' + (k === curBg() ? 'on' : '') + '" style="background:' + c + '"></button><small>' + n + '</small></div>').join('') + '</div></div>' : '');
+    + '<div class="top"><div><div class="date">' + sub + '</div><h1>' + esc(title) + '</h1></div><div class="tools"><button class="fresh icon" id="bgbtn" aria-label="換主色">' + GEAR + '</button><button class="fresh' + (busy ? ' busy' : '') + '" id="fresh">' + icon() + esc(t) + '</button></div></div>'
+    + (SHOW_BG ? '<div class="card bgset"><div class="k">主色</div><div class="sw">' + BGS.map(([k, n, c]) => '<div><button data-bg="' + k + '" aria-label="' + n + '" class="' + (k === curBg() ? 'on' : '') + '" style="background:' + c + '"></button><small>' + n + '</small></div>').join('') + '</div></div>' : '');
 }
 // 背景顏色（存在這支手機）
-const BGS = [['blue', '藍', '#0A84FF'], ['purple', '紫', '#AF52DE'], ['teal', '青', '#30B0C7'], ['green', '綠', '#30D158'], ['orange', '橘', '#FF9F0A'], ['pink', '粉', '#FF375F'], ['none', '無', 'var(--fill)']];
+const BGS = [['graphite', '石墨', '#3A3A3C'], ['navy', '深藍', '#1F3A5F'], ['forest', '墨綠', '#2F4A3C'], ['wine', '酒紅', '#6A2E3A'], ['bronze', '古銅', '#6E5636'], ['none', '無光暈', 'var(--fill)']];
 let SHOW_BG = false;
-const curBg = () => document.documentElement.getAttribute('data-bg') || 'blue';
+const curBg = () => document.documentElement.getAttribute('data-bg') || 'graphite';
 const GEAR = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/><path d="M12 21a9 9 0 1 1 9-9c0 1.7-1.3 3-3 3"/></svg>';
 function route() { return (location.hash || '').replace(/^#/, ''); }
 function render() {
