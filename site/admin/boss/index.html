@@ -29,8 +29,8 @@
 <script>try{var t=localStorage.getItem('boss_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>
   /* 單一色調（使用者 12-22：彩色超幼稚，要成熟、莊重、顏色單一、有水準）：全部用中性灰＋一個主色 --tone，
-     12-23 使用者：不需要這麼多顏色 → 主色固定石墨，拿掉選色；右上角改成深色／淺色切換（存在 localStorage 的 boss_theme，沒選就跟系統）；只有失敗用紅色 */
-  :root { color-scheme:light dark; --tone:#3A3A3C; --tone-d:#C7C7CC;
+     12-23 使用者：不需要這麼多顏色，但還是要有主題色 → 固定酒紅（他自己選過的），不給選；右上角改成深色／淺色切換（存在 localStorage 的 boss_theme，沒選就跟系統）；只有失敗用紅色 */
+  :root { color-scheme:light dark; --tone:#7A2E3D; --tone-d:#D98C9A;
     --bg:#F4F4F2; --card:#FFFFFF; --ink:#1C1C1E; --ink2:#3A3A3C; --muted:#8A8A8E; --hair:#E3E3E0; --fill:rgba(60,60,67,.07); --seg-on:#FFFFFF;
     --acc:var(--tone); --acc-bg:color-mix(in srgb, var(--tone) 9%, transparent); --ok:var(--tone); --ok-bg:color-mix(in srgb, var(--tone) 10%, transparent);
     --warn:#8A5A2B; --warn-bg:rgba(138,90,43,.1); --bad:#A8322D; --bad-bg:rgba(168,50,45,.09);
@@ -138,6 +138,7 @@
   nav .in { max-width:560px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); }
   nav a { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; font-weight:500; color:var(--muted); text-decoration:none; padding:2px 0; }
   nav a.on { color:var(--acc); }
+  a, button { outline:none; } a:focus-visible, button:focus-visible { outline:2px solid var(--acc); outline-offset:2px; border-radius:8px; }
   svg { display:block; }
 </style>
 </head>
