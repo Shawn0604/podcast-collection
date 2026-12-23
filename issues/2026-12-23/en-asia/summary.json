@@ -1,0 +1,50 @@
+{
+ "date": "2026-12-23",
+ "subject": "📬 Dec 23 | US chip curbs hit Asian chip stocks",
+ "headline": "Taiwan's AI orders hit a record just as chip curbs and Gulf attacks heat up.",
+ "takeaways": [
+  "US chip curbs hit Asian chip stocks. Taiwan and Korea may stay shaky while Beijing weighs a response.",
+  "Taiwan's export orders hit a monthly record. AI server demand is still growing fast.",
+  "Tanker attacks spread to Iraq, and oil jumped. Fuel and shipping costs may climb again."
+ ],
+ "takeaway_events": [
+  "美中晶片戰市場反應",
+  "台灣 11 月外銷訂單",
+  "中東油輪遇襲擴大油價大漲"
+ ],
+ "items": 3,
+ "dropped": [
+  {
+   "title": "S&P cuts Nvidia credit rating",
+   "why": "Only saw a sidebar headline; no original report found in time"
+  },
+  {
+   "title": "Taiwan jobless rate at 26-year November low",
+   "why": "Small, local change"
+  }
+ ],
+ "leads": [
+  {
+   "outlet": "CNA",
+   "top": [
+    "TSMC ADR down 3%, Taiwan futures fall overnight",
+    "White House yet to respond to chip control bill",
+    "US stocks fall as chip-war fears return",
+    "Oil up over 3% on more tanker attacks near Hormuz"
+   ]
+  },
+  {
+   "outlet": "Nikkei Asia",
+   "top": [
+    "打不開"
+   ]
+  },
+  {
+   "outlet": "Reuters",
+   "top": [
+    "打不開"
+   ]
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used offline FRED table (Action refreshes). No English source found for export orders; used CNA (in Chinese). AP Asia closes may be near-close levels. No podcasts tied to today's news."
+}

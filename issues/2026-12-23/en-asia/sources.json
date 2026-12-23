@@ -1,0 +1,67 @@
+{
+ "date": "2026-12-23",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "CNA (in Chinese)",
+   "title": "Taiwan orders hit a record",
+   "url": "https://www.cna.com.tw/news/ahel/202612235001.aspx",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "台灣 11 月外銷訂單",
+   "published": "2026-12-23",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "Taiwan's best lead on exports hit a record on AI demand"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "The National",
+   "title": "Oil jumps on tanker attacks",
+   "url": "https://www.thenationalnews.com/business/energy/2026/12/22/brent-tops-93-as-tanker-attacks-spread-to-iraqs-basra/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "中東油輪遇襲擴大油價大漲",
+   "published": "2026-12-22",
+   "tier": "原始報導",
+   "confirm": "https://www.cna.com.tw/news/afe/202612230009.aspx",
+   "why": "Gulf shipping risk is spreading and pushing up oil, which Asia imports"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "AP",
+   "title": "Asia chip stocks slide",
+   "url": "https://baynews9.com/fl/tampa/ap-top-news/2026/12/22/asian-shares-mostly-fall-after-us-approves-chip-exports-controls-on-china",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "美中晶片戰市場反應",
+   "published": "2026-12-22",
+   "tier": "原始報導",
+   "confirm": "https://www.cna.com.tw/news/afe/202612230010.aspx",
+   "why": "First market reaction in Asia to the new US chip law"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BEA",
+   "title": "US PCE inflation",
+   "url": "https://www.bea.gov/news/schedule/full",
+   "length": "",
+   "verified": "webfetch",
+   "event": "美國 11 月 PCE 物價"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US jobs report",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "美國 12 月就業報告"
+  }
+ ]
+}
