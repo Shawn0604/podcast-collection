@@ -227,6 +227,38 @@
   .wempty { padding:28px 20px; text-align:center; color:var(--muted); font-size:15px; }
   .wnote { font-size:13px; color:var(--muted); margin:14px 2px 0; } .wnote a { color:var(--acc); text-decoration:none; }
   .wmore { display:block; width:100%; font:inherit; font-size:15px; color:var(--acc); background:none; border:0; border-top:1px solid var(--hair); padding:12px; cursor:pointer; }
+  /* ===== 指揮台 ===== */
+  .cm-h1 { font-size:26px; font-weight:700; letter-spacing:-.4px; line-height:1.25; margin:4px 4px 0; }
+  .cm-sub { font-size:15px; color:var(--muted); margin:6px 4px 18px; line-height:1.5; }
+  .cm-xs { display:grid; gap:8px; margin-bottom:6px; }
+  .cm-x { display:flex; gap:12px; align-items:center; padding:12px 16px; border-left:3px solid var(--acc) !important; border-radius:0 14px 14px 0 !important; }
+  .cm-x .g { flex:1; min-width:0; } .cm-x .t { font-size:15px; font-weight:600; white-space:normal; } .cm-x .s { white-space:normal; }
+  .cm-lab { font-size:13px; color:var(--muted); margin:22px 4px 8px; }
+  .cm-l { display:grid; grid-template-columns:1fr auto; gap:6px 12px; padding:13px 16px; text-decoration:none; color:inherit; position:relative; }
+  .cm-l + .cm-l { border-top:0.5px solid var(--hair); }
+  .cm-l .nm { font-size:15px; font-weight:600; }
+  .cm-l .st { grid-column:2; grid-row:1; text-align:right; font-size:13px; color:var(--ink2); white-space:nowrap; }
+  .cm-l .mt { grid-column:1 / -1; min-width:0; }
+  .cm-l .tx { display:block; font-size:13px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cm-l .tx2 { display:block; font-size:12px; color:var(--muted); margin-top:5px; }
+  .cm-l .br { display:block; height:4px; border-radius:2px; background:var(--fill); margin-top:7px; overflow:hidden; } .cm-l .br i { display:block; height:100%; background:var(--ink); border-radius:2px; }
+  .cm-l .cm-sp { display:none; color:var(--muted); }
+  .cm-tl { position:relative; height:14px; margin:6px 10px 0; }
+  .cm-tl .ln { position:absolute; left:0; right:0; top:6px; height:2px; background:var(--hair); border-radius:1px; }
+  .cm-tl .dn { position:absolute; left:0; top:6px; height:2px; background:var(--ink); border-radius:1px; }
+  .cm-tl i { position:absolute; top:3px; width:8px; height:8px; margin-left:-4px; border-radius:50%; background:var(--card); border:1.5px solid var(--muted); box-sizing:border-box; }
+  .cm-tl i.ok { background:var(--ink); border-color:var(--ink); } .cm-tl i.bd { background:var(--acc); border-color:var(--acc); }
+  .cm-tl i.nw { top:0; width:14px; height:14px; margin-left:-7px; border:3px solid var(--acc); background:var(--card); }
+  .cm-tll { display:flex; justify-content:space-between; gap:10px; font-size:12px; color:var(--muted); margin:10px 4px 0; font-variant-numeric:tabular-nums; }
+  .cm-tll .c { color:var(--ink2); text-align:center; } .cm-tll b { color:var(--ink); font-weight:600; } .cm-tll a { color:var(--acc); text-decoration:none; }
+  body.w .cm-w { max-width:880px; margin:0 auto; padding-top:12px; }
+  body.w .cm-h1 { font-size:34px; margin:0; } body.w .cm-sub { font-size:16px; margin:8px 0 24px; }
+  body.w .cm-x { padding:14px 20px; } body.w .cm-lab { margin:30px 0 10px; }
+  body.w .cm-l { grid-template-columns:150px minmax(0,1fr) 120px 96px; align-items:center; gap:20px; padding:16px 20px; }
+  body.w .cm-l + .cm-l { border-top:1px solid var(--hair); }
+  body.w .cm-l .st { grid-column:4; } body.w .cm-l .mt { grid-column:2; grid-row:1; } body.w .cm-l .cm-sp { display:block; grid-column:3; grid-row:1; }
+  body.w .cm-l .tx { font-size:15px; color:var(--ink2); } body.w a.cm-l:hover { background:var(--fill); }
+  body.w .cm-tll { font-size:13px; }
   .mo-c { font-size:13px; color:var(--acc); font-weight:600; }
   .mo-t { font-size:20px; font-weight:600; line-height:1.4; margin:6px 0 4px; }
   .mo-go { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:14px; padding:11px; border-radius:10px; background:var(--acc); color:#fff; text-decoration:none; font-size:15px; font-weight:600; }
@@ -240,7 +272,7 @@
 <body>
 <main id="app"></main>
 <nav><div class="in">
-  <a href="#" data-tab="today"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3"/></svg>今天</a>
+  <a href="#" data-tab="today"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3"/></svg>指揮台</a>
   <a href="#data" data-tab="data"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M10 20V5M15 20v-6M20 20V9"/></svg>數據</a>
   <a href="#job" data-tab="job"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="17" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 13h17"/></svg>求職</a>
   <a href="#en" data-tab="en"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8M8 4v2M5.5 6c.8 3 3 5.5 6 7"/><path d="M11 6c-.6 3-3 6-6.5 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/></svg>英文</a>
@@ -354,7 +386,7 @@ const CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" strok
 const until = ms => ms <= 60e3 ? '現在' : ms < 3600e3 ? Math.round(ms / 60e3) + ' 分鐘後' : Math.floor(ms / 3600e3) + ' 小時' + (Math.round(ms % 3600e3 / 60e3) ? ' ' + Math.round(ms % 3600e3 / 60e3) + ' 分' : '') + '後';
 function pageToday() {
   const now = Date.now(), d = new Date(), list = todayItems(now);
-  let h = pageHead('今天', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・墨爾本');
+  let h = pageHead('時間表', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・墨爾本');
   h += C1;
   if (Object.values(ERR).some(e => /登入/.test(e))) h += '<div class="alert warn">登入過期了，<a href="" style="color:inherit">點這裡重新登入</a></div>';
   // 排程失敗：最上面、可以直接重跑
@@ -534,11 +566,87 @@ function pageMo() {
   return h;
 }
 
+// ===== 指揮台（首頁）=====
+// 12-23 使用者：「能不能做到極致，如果你的老闆是馬斯克、黃仁勳，你會怎麼設計」→ 照建議做
+// 三個原則：只顯示例外（正常的事不佔版面）、每條線對目標、一個畫面看完五條線；完整時間表移到 #today
+const GOALS = { views: 20000, supply: 7, jobs: 20 };  // 每週目標（使用者 12-23 同意的建議值）
+function spark(vals, w = 120, h = 28) {
+  if (!vals.length) return '';
+  const max = Math.max(1, ...vals), min = Math.min(...vals), rg = Math.max(1, max - min), st = w / Math.max(1, vals.length - 1);
+  const pts = vals.map((v, i) => (i * st).toFixed(1) + ',' + (h - 3 - (v - min) / rg * (h - 6)).toFixed(1)).join(' ');
+  return '<svg class="cm-sp" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+}
+const goalWord = r => r >= 1 ? '達標' : r >= 0.7 ? '接近目標' : '落後';
+function cmdModel(now) {
+  const X = [], L = [], list = todayItems(now);
+  if (Object.values(ERR).some(e => /登入/.test(e))) X.push({ t: '登入過期了', s: '重新整理後再登入一次', btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="">重新登入</a>' });
+  failedJobs().forEach(x => X.push({ t: '「' + x.name + '」沒有跑成功', s: NOTE[x.f] || when(x.last.created) + ' 那次', btn: SENT[x.f] ? '<span class="st wait">已送出</span>' : '<button class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" data-rerun="' + esc(x.f) + '">重跑</button>' }));
+  list.filter(x => ['miss', 'part', 'skip'].includes(x.st)).forEach(x => X.push({ t: x.name + '：' + (ST[x.st] || ST.wait)[0], s: melHM(x.t) + '（台北 ' + tpeHM(x.t) + '）・' + x.sub, btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="#today">看時間表</a>' }));
+  // 早上五分鐘：近 7 天觀看對每週目標
+  const r = D.reach;
+  if (r) {
+    const posts = r.posts || [], day = d => posts.filter(p => p.date === d).reduce((s, p) => s + (p.views || 0), 0);
+    const vals = []; for (let i = 6; i >= 0; i--) vals.push(day(ago(i)));
+    const v7 = vals.reduce((a, b) => a + b, 0); let p7 = 0; for (let i = 13; i >= 7; i--) p7 += day(ago(i));
+    const ch = pct(v7, p7);
+    if (ch != null && ch <= -30) X.push({ t: '早上五分鐘的觀看比上週少 ' + Math.abs(ch) + '%', s: '近 7 天 ' + num(v7) + '，前 7 天 ' + num(p7), btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="#data">看數據</a>' });
+    L.push({ k: 'data', n: '早上五分鐘', m: '觀看 ' + num(v7) + ' / 目標 ' + num(GOALS.views), r: v7 / GOALS.views, sp: vals, st: ch == null ? goalWord(v7 / GOALS.views) : (ch >= 0 ? '+' : '') + ch + '%' });
+  } else L.push({ k: 'data', n: '早上五分鐘', m: ERR.reach ? '讀不到：' + ERR.reach : '讀取中…' });
+  // 供應鏈分析：近 7 天發了幾篇
+  const m = D.morning;
+  if (m) {
+    const ps = m.posts || [], vals = [];
+    for (let i = 6; i >= 0; i--) { const d = ago(i); vals.push(ps.filter(p => ymd(new Date(parseT(p.at))) === d).length); }
+    const n7 = vals.reduce((a, b) => a + b, 0);
+    L.push({ k: 'data/supply', n: '供應鏈分析', m: n7 + ' 篇 / 目標 ' + GOALS.supply + ' 篇・排程中 ' + (m.scheduled || []).length, r: n7 / GOALS.supply, sp: vals, st: goalWord(n7 / GOALS.supply) });
+  } else L.push({ k: 'data/supply', n: '供應鏈分析', m: ERR.morning ? '讀不到：' + ERR.morning : '讀取中…' });
+  // 求職：近 7 天投遞對目標；近 7 天有回覆的放到「要你處理」
+  const c = D.career;
+  if (c) {
+    const vals = []; for (let i = 6; i >= 0; i--) vals.push((c.daily || {})[ago(i)] || 0);
+    const rep = (c.rows || []).filter(x => /回覆|面試|錄取|offer/i.test(x.status) && !/未/.test(x.status) && x.date > ago(7));
+    rep.slice(0, 3).forEach(x => X.push({ t: '求職：' + (/信中沒寫|^$/.test(x.company) ? '有公司' : x.company) + ' ' + x.status, s: (x.title || '') + '・' + md(x.date), btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="https://mail.google.com/" target="_blank" rel="noopener">打開信箱</a>' }));
+    L.push({ k: 'job', n: '求職', m: '投遞 ' + c.week + ' / 目標 ' + GOALS.jobs + (rep.length ? '・回覆 ' + rep.length : ''), r: c.week / GOALS.jobs, sp: vals, st: rep.length ? '有回覆' : goalWord(c.week / GOALS.jobs), hot: rep.length > 0 });
+  } else L.push({ k: 'job', n: '求職', m: ERR.career ? '讀不到：' + ERR.career : '讀取中…' });
+  // 英文：今天這一集準備好沒
+  const e = D.english;
+  if (e) {
+    const p = (e.picks || []).find(q => fbOf(e, q.id) >= 0), liked = Object.keys(e.feedback || {}).filter(id => fbOf(e, id) > 0).length;
+    L.push({ k: 'en', n: '英文', m: p ? '今天：' + (p.zh || p.title) : (e.msg || '正在挑下一支'), st: p ? '聽 ' + p.seg + ' 分鐘' : '還沒挑好', sub: '喜歡過 ' + liked + ' 支' });
+  } else L.push({ k: 'en', n: '英文', m: ERR.english ? '讀不到：' + ERR.english : '讀取中…' });
+  // 勵志：看過幾支
+  if (MO) { const p = moToday(), s = Object.keys(MS.seen).length; L.push({ k: 'mo', n: '勵志', m: '看過 ' + s + ' / ' + MO.items.length + '・今天：' + p.t, r: s / MO.items.length, st: MS.seen[p.id] ? '今天看過了' : '今天還沒看' }); }
+  else L.push({ k: 'mo', n: '勵志', m: MOERR ? '讀不到：' + MOERR : '讀取中…' });
+  return { X, L, list };
+}
+function cmdStrip(list, now) {
+  if (!list.length) return '';
+  const t0 = list[0].t - 1800e3, t1 = list[list.length - 1].t + 1800e3, at = t => Math.max(0, Math.min(100, (t - t0) / (t1 - t0) * 100));
+  const next = list.find(x => x.st === 'wait'), done = list.filter(x => x.st !== 'wait').length;
+  return '<div class="cm-tl"><div class="ln"></div><div class="dn" style="width:' + at(now).toFixed(1) + '%"></div>'
+    + list.map(x => '<i class="' + (x === next ? 'nw' : ['miss', 'part', 'skip'].includes(x.st) ? 'bd' : x.st === 'ok' ? 'ok' : '') + '" style="left:' + at(x.t).toFixed(1) + '%" title="' + melHM(x.t) + ' ' + esc(x.name) + '"></i>').join('')
+    + '</div><div class="cm-tll"><span>' + melHM(list[0].t) + '</span><span class="c">' + (next ? '<b>' + melHM(next.t) + ' ' + esc(next.name) + '</b>・' + esc(until(next.t - now)) : '今天的內容都發完了') + '</span><span>' + done + ' / ' + list.length + ' 已發・<a href="#today">完整時間表</a></span></div>';
+}
+function cmdHTML() {
+  const now = Date.now(), { X, L, list } = cmdModel(now), next = list.find(x => x.st === 'wait'), card = WIDE ? 'wc' : 'card';
+  const behind = L.filter(l => l.r != null && l.r < 0.7).map(l => l.n);
+  let h = '<h1 class="cm-h1">' + (X.length ? '今天有 <span class="acc">' + X.length + ' 件事</span>要你處理' : busy && !L.some(l => l.r != null) ? '讀取中…' : '今天一切正常') + '</h1>'
+    + '<p class="cm-sub">' + (next ? '下一個是 ' + melHM(next.t) + ' 的' + esc(next.name) + '，' + esc(until(next.t - now)) : list.length ? '今天排的內容都處理完了' : '今天沒有排內容') + (X.length ? '' : '・' + (behind.length ? behind.join('、') + '落後目標' : '五條線都在目標附近')) + '</p>';
+  if (X.length) h += '<div class="cm-xs">' + X.map(x => '<div class="' + card + ' cm-x"><div class="g"><div class="t">' + esc(x.t) + '</div><div class="s">' + esc(x.s) + '</div></div>' + x.btn + '</div>').join('') + '</div>';
+  h += '<div class="cm-lab">五條線・近 7 天</div><div class="' + card + ' cm-ls">' + L.map(l => '<a class="cm-l" href="#' + l.k + '"><span class="nm">' + esc(l.n) + '</span><span class="mt"><span class="tx">' + esc(l.m) + '</span>'
+    + (l.r != null ? '<span class="br"><i style="width:' + Math.min(100, Math.round(l.r * 100)) + '%"></i></span>' : l.sub ? '<span class="tx2">' + esc(l.sub) + '</span>' : '') + '</span>'
+    + (l.sp ? spark(l.sp) : '<span class="cm-sp"></span>') + '<span class="st' + (l.hot ? ' acc' : '') + '">' + esc(l.st || '') + '</span></a>').join('') + '</div>';
+  if (list.length) h += '<div class="cm-lab">今天的節奏・墨爾本時間</div>' + cmdStrip(list, now);
+  return h;
+}
+function pageCmd() { const d = new Date(); return pageHead('指揮台', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・墨爾本') + cmdHTML(); }
+function deskCmd() { return (DEMO ? '<div class="demo">示意資料（在電腦上預覽），正式版讀真實資料</div>' : '') + '<div class="cm-w">' + cmdHTML() + '</div>'; }
+
 // ===== 桌機版（視窗 ≥ 960px）=====
 // 12-23 使用者：桌機版很難看，參考早上五分鐘後台，但要更莊重、有水準 → 上方頁首＋分頁、數字列、卡片網格、表格；手機版不動
 const isWide = () => window.innerWidth >= 960;
 let WIDE = false;
-const TABS = [['', '今天'], ['data', '數據'], ['job', '求職'], ['en', '英文'], ['mo', '勵志']];
+const TABS = [['', '指揮台'], ['data', '數據'], ['job', '求職'], ['en', '英文'], ['mo', '勵志']];
 const wEmpty = t => '<div class="wc"><div class="wempty">' + t + '</div></div>';
 const wKpi = (l, v, d, cls) => '<div class="wc wk"><div class="l">' + l + '</div><div class="v' + (cls ? ' ' + cls : '') + '">' + v + '</div>' + (d ? '<div class="d">' + d + '</div>' : '') + '</div>';
 const wCard = (title, right, body) => '<div class="wc"><div class="wc-h"><h2>' + title + '</h2>' + (right ? '<span>' + right + '</span>' : '') + '</div>' + body + '</div>';
@@ -551,12 +659,12 @@ function deskHead(tab) {
 const deskTitle = (title, sub, right) => (DEMO ? '<div class="demo">示意資料（在電腦上預覽），正式版讀真實資料</div>' : '')
   + '<div class="wp-h"><div><h1>' + esc(title) + '</h1><p>' + sub + '</p></div>' + (right || '') + '</div>';
 function deskPage(r) {
-  const tab = r.split('/')[0], f = { data: r === 'data/supply' ? deskSupply : deskData, job: deskJob, en: deskEn, mo: deskMo }[tab] || deskToday;
+  const tab = r.split('/')[0], f = { today: deskToday, data: r === 'data/supply' ? deskSupply : deskData, job: deskJob, en: deskEn, mo: deskMo }[tab] || deskCmd;
   return deskHead(TABS.some(x => x[0] === tab) ? tab : '') + '<div class="wp">' + f() + '</div>';
 }
 function deskToday() {
   const now = Date.now(), d = new Date(), list = todayItems(now);
-  let h = deskTitle('今天', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・時間都是墨爾本，旁邊是台北');
+  let h = deskTitle('時間表', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・時間都是墨爾本，旁邊是台北');
   if (Object.values(ERR).some(e => /登入/.test(e))) h += '<div class="alert warn">登入過期了，<a href="" style="color:inherit">點這裡重新登入</a></div>';
   if (!list.length) return h + wEmpty(busy ? '讀取中…' : ERR.overview ? esc(ERR.overview) : '今天沒有排內容');
   const fj = failedJobs(), done = list.filter(x => x.st !== 'wait').length, next = list.find(x => x.st === 'wait');
@@ -675,7 +783,7 @@ function route() { return (location.hash || '').replace(/^#/, ''); }
 function render() {
   const r = route();
   WIDE = isWide(); document.body.classList.toggle('w', WIDE);
-  $app.innerHTML = WIDE ? deskPage(r) : r === 'data' ? pageData() : r === 'data/supply' ? pageSupply() : r === 'job' ? pageJob() : r === 'en' ? pageEn() : r === 'mo' ? pageMo() : pageToday();
+  $app.innerHTML = WIDE ? deskPage(r) : r === 'data' ? pageData() : r === 'data/supply' ? pageSupply() : r === 'job' ? pageJob() : r === 'en' ? pageEn() : r === 'mo' ? pageMo() : r === 'today' ? pageToday() : pageCmd();
   const tab = ['data', 'job', 'en', 'mo'].includes(r.split('/')[0]) ? r.split('/')[0] : 'today';
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
   const f = document.getElementById('fresh'); if (f) f.onclick = load;
@@ -692,7 +800,7 @@ function render() {
 window.addEventListener('resize', () => { if (isWide() !== WIDE) render(); });
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - updatedAt > 600e3) load(); });
-setInterval(() => { if (!document.hidden && !route()) render(); }, 60e3);  // 〈今天〉的「下一個・幾分鐘後」每分鐘更新
+setInterval(() => { if (!document.hidden && (!route() || route() === 'today')) render(); }, 60e3);  // 〈今天〉的「下一個・幾分鐘後」每分鐘更新
 
 // ===== 示意資料（只在電腦上預覽時用）=====
 function demo(k) {
