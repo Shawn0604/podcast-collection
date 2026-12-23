@@ -358,14 +358,18 @@ const KEYS = ['overview', 'reach', 'morning', 'jobs', 'career', 'english'];
 let D = {}, ERR = {}, busy = 0, updatedAt = 0, NOTE = {}, SENT = {};
 try { const c = JSON.parse(localStorage.getItem('boss_cache') || 'null'); if (c && !DEMO && c.v === 3) { D = c.d || {}; updatedAt = c.at || 0; } } catch (e) { }
 
-async function api(k) {
+// 讀到的完整資料也交給頂條存一份（bar.js keep），切到早上五分鐘、供應鏈分析就不用等
+async function api(k, fresh) {
   if (DEMO) { await new Promise(r => setTimeout(r, 120)); return demo(k); }
   let r;
   // Access 登入過期時會轉到 cloudflareaccess.com 的登入頁（跨網域），fetch 直接失敗
-  try { r = await fetch('/admin/api/' + k, { credentials: 'same-origin' }); } catch (e) { throw new Error('登入過期'); }
+  try { r = await fetch('/admin/api/' + k + (fresh && k === 'reach' ? '?fresh=1' : ''), { credentials: 'same-origin' }); } catch (e) { throw new Error('登入過期'); }
   if (!r.ok) throw new Error(r.status === 403 ? '登入過期' : '讀不到（' + r.status + '）');
   const j = await r.json().catch(() => { throw new Error('登入過期'); });
   if (j && j.ok === false) throw new Error(j.msg || j.error || '讀不到');
+  const at = j._at || Date.now(); delete j._at;
+  if (BAR.keep) ME_P.then(m => m && BAR.keep(k, j, m.who, at));
+  AT[k] = at;
   return slim(k, j);
 }
 // 只留這頁用得到的欄位：讀者 Email、名字不存到手機上
@@ -379,10 +383,12 @@ function slim(k, j) {
   if (k === 'reach') return { ok: true, posts: (j.posts || []).map(p => ({ date: p.date, platform: p.platform, item: p.item, title: p.title, views: p.views, type: p.type, clip: p.clip, slot: p.slot, url: p.url })), audience: j.audience || [] };
   return j;
 }
-function load() {
+// AT＝手上每一份資料什麼時候讀的（沒有就是整批存的時間）。先畫舊資料時用那個時間判斷有沒有發，不然會把還沒讀到的說成沒發
+const AT = {}, asOf = (k, now) => { const t = AT[k] || updatedAt; return !DEMO && t && now - t > 600e3 ? t : now; };
+function load(fresh) {
   if (busy) return;
   busy = KEYS.length; ERR = {}; render();
-  KEYS.forEach(k => api(k).then(j => { D[k] = j; }).catch(e => { ERR[k] = String(e.message || e); }).finally(() => {
+  KEYS.forEach(k => api(k, fresh).then(j => { D[k] = j; }).catch(e => { ERR[k] = String(e.message || e); }).finally(() => {
     busy--;
     if (!busy) { updatedAt = Date.now(); if (!DEMO) try { localStorage.setItem('boss_cache', JSON.stringify({ v: 3, at: updatedAt, d: D })); } catch (e) { } }
     render();
@@ -394,7 +400,7 @@ const ST = { ok: ['已發', 'ok'], going: ['發送中', 'warn'], wait: ['稍後'
 function todayItems(now) {
   const o = D.overview, day = melDay(now), out = [];
   if (o && o.today) {
-    dayTimeline(day, o, D.reach || { posts: [] }, now, MEL).forEach(it => {
+    dayTimeline(day, o, D.reach || { posts: [] }, asOf('overview', now), MEL).forEach(it => {
       if (it.st === 'none' && it.S.kind === 'mail') return;  // 這個時段沒有讀者：不列，免得一堆灰字
       const S = it.S, okP = it.pfs.filter(p => p.st === 'ok').map(p => p.label);
       let sub = it.title || (typeof S.sub === 'function' ? S.sub(it.d) : S.sub) || '';
@@ -408,6 +414,7 @@ function todayItems(now) {
   // 供應鏈分析：每天台北 07:00 一篇，放在網站 /supply/；posts＝網站上真的有的，scheduled＝排好還沒上線的
   // 時間到了網站通常 07:00–08:30 之間更新（當天日報部署會一起帶上），10:00 還沒有才算沒上線
   const m = D.morning;
+  now = asOf('morning', now);
   if (m) {
     const slot = tzAt(day, 7, 0, TPE), near = p => Math.abs(parseT(p.at) - slot) < 3 * 3600e3;
     const p = (m.posts || []).find(near), q = (m.scheduled || []).find(near), late = now > slot + 3 * 3600e3;
@@ -835,9 +842,9 @@ const pageHead = (title, sub) => (DEMO ? '<div class="demo">示意資料（在�
   + '<div class="top"><div><div class="date">' + sub + '</div><h1>' + esc(title) + '</h1></div></div>';
 // 頂條（/admin/bar.js）：切換平台、更新、深淺色。早上五分鐘和供應鏈分析在 /admin/
 const BAR = window.FMBar || { mount() { }, fresh() { }, role() { } };
-BAR.mount({ pf: 'all', demo: DEMO, onSwitch: pf => { if (pf !== 'all') return false; if (route()) location.hash = ''; window.scrollTo(0, 0); return true; }, onRefresh: () => { if (!MO) { MOERR = ''; loadMo(); } load(); }, onTheme: () => render() });
+BAR.mount({ pf: 'all', demo: DEMO, onSwitch: pf => { if (pf !== 'all') return false; if (route()) location.hash = ''; window.scrollTo(0, 0); return true; }, onRefresh: () => { if (!MO) { MOERR = ''; loadMo(); } load(true); }, onTheme: () => render() });
 // 求職紀錄只有擁有者看得到：其他角色直接到早上五分鐘
-if (!DEMO) fetch('/admin/api/me', { credentials: 'same-origin' }).then(r => r.json()).then(m => { if (!m.ok) return; BAR.role(m.role, false, m.who); if (m.role !== 'owner') location.replace('/admin/#home'); }).catch(() => { });
+const ME_P = DEMO ? Promise.resolve(null) : fetch('/admin/api/me', { credentials: 'same-origin' }).then(r => r.json()).then(m => { if (!m.ok) return null; BAR.role(m.role, false, m.who); if (m.role !== 'owner') location.replace('/admin/#home'); return m; }).catch(() => null);
 const lineHref = k => ({ data: '/admin/#reach', 'data/supply': '/admin/#mhome' })[k] || '#' + k;
 function route() { return (location.hash || '').replace(/^#/, ''); }
 function render() {
