@@ -1352,11 +1352,14 @@ function adminOverview() {
   const asiaRun = runs.filter(x => x.date === today && x.mode === 'live').map(x => Date.parse(String(x.time).replace(' ', 'T') + ':00+08:00')).filter(t => t > 0).sort()[0];
   const sentAt = w => w === 'asia' ? asiaRun || Infinity : waves[w].dispatched === 'none' ? 0 : Date.parse(waves[w].dispatched) || Infinity;
   const ms = v => v instanceof Date ? v.getTime() : Date.parse(v) || 0;
+  // 很早就填了 Email、今天才開通的人（startPending）：開始收的時間看訂閱動態，不是加入日期（2026-12-23：自動開通的人被算成「沒收到」）
+  const began = {};
+  activityList(200).forEach(a => { if (/^(new|back|email)$/.test(a.kind) && a.time.slice(0, 10) === today && !began[a.id]) began[a.id] = Date.parse(a.time.replace(' ', 'T') + ':59+08:00'); });
   act.forEach(r => {
     const w = waveOfRow(r), x = waves[w];
     if (r.last_sent && cellDate(r.last_sent) === today) { x.active++; x.sent++; return; }
     // 今天才訂閱的：確認時間大約是 updated（訂閱後還沒改過設定）
-    if (dayOf(r.created) === today && Math.max(ms(r.created), ms(r.updated)) > sentAt(w)) { x.late++; return; }
+    if ((dayOf(r.created) === today && Math.max(ms(r.created), ms(r.updated)) > sentAt(w)) || began[viewId(r.token)] > sentAt(w)) { x.late++; return; }
     x.active++;
     if (x.unsent.length < 30) x.unsent.push({ id: viewId(r.token), name: isLineOnly(r) ? (String(r.line_name || '') || 'LINE 讀者') : String(r.email) });
   });

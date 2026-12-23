@@ -563,6 +563,20 @@ console.log('all reach log tests passed');
   row('p5@example.com', 'ptoken5', 'pending');
   const id5 = post({ api: 'adminList', key: 'k' }).subscribers.find(x => x.email === 'p5@example.com').id;
   assert.ok(post({ api: 'adminAction', key: 'k', id: id5, act: 'resume', who: 'test' }).ok && find('p5@example.com').status === 'active', 'admin can start a pending reader');
+  // 三天前填的、今天這個時段寄完才自動開通：不算今天沒收到（2026-12-23）；寄出以前就開通的還是要算
+  {
+    g.Utilities.formatDate = (d, tz, f) => f === 'H' ? '10' : new Date(new Date(d).getTime() + 8 * 3600e3).toISOString().replace('T', ' ').slice(0, /HH:mm$/.test(f) ? 16 : 10);
+    const ov = () => post({ api: 'adminOverview', key: 'k' }), T = ov().today, base = ov().waves.americas, key = 'wave_americas_' + T;
+    data.push(['p6@example.com', 'markets', 'ptoken6', 'pending', new Date(Date.now() - 3 * 864e5), new Date(Date.now() - 3 * 864e5), '', '', '', '', '', '', 'en', 'America/New_York', 'americas', '']);
+    named['訂閱動態'] = fakeSheet([['time', 'kind', 'id', 'how', 'active']]);
+    assert.strictEqual(api.startPending(), 1, 'starts the old pending reader');
+    props[key] = new Date(Date.now() - 3600e3).toISOString();
+    const isUn = () => ov().waves.americas.unsent.some(x => x.name === 'p6@example.com');
+    assert.ok(!isUn(), 'started after the wave was sent -> not missed');
+    props[key] = new Date(Date.now() + 3600e3).toISOString();
+    assert.ok(isUn() && ov().waves.americas.active === base.active + 1, 'started before the wave -> still expected');
+    delete props[key]; delete named['訂閱動態'];
+  }
   g.Utilities.formatDate = fmt;
   // 打錯的網域
   sent.length = 0;
