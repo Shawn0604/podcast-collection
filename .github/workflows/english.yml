@@ -12,7 +12,7 @@ on:
         description: '回饋：影片ID:1（喜歡）、影片ID:-1（不對味）、影片ID:0（取消）；留空＝重新挑'
         default: ''
       only:
-        description: '填 notes＝不重挑，只替今天這段整理背景和句子'
+        description: '填 notes＝不重挑，只整理今天和下一支；填 notes 影片ID＝只整理片單裡那一支'
         default: ''
 
 permissions:
@@ -35,17 +35,20 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FB: ${{ inputs.fb }}
-        if: inputs.only != 'notes'
+        if: ${{ !startsWith(inputs.only, 'notes') }}
         run: |
           if [ -n "$FB" ]; then node tool/english.js fb "${FB%%:*}" "${FB##*:}"; else node tool/english.js; fi
-      - name: 整理今天這段的背景和 5 句用得到的說法（失敗不影響推薦）
+      - name: 還沒整理的就聽過一遍，整理背景、題目和說法（失敗不影響推薦）
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: node tool/english_notes.js
+          ONLY: ${{ inputs.only }}
+        run: |
+          ID="${ONLY#notes}"; ID="${ID# }"
+          if [ -n "$ID" ]; then node tool/english_notes.js "$ID"; else node tool/english_notes.js; fi
       - name: 推回 main
         if: always()
         run: |
-          [ -e state/english.json ] && git add state/english.json
+          git add state/english.json data/english/listen.json
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

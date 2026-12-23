@@ -1,0 +1,2113 @@
+{
+ "_說明": "〈英文〉每天一支短聽力的片單（使用者 2026-12-24：練聽力，5 分鐘左右、有深度、依我的喜好，勵志和名人訪談）。照順序一天一支，按過的喜歡和不對味會調整類別的先後。有 notes 的是先整理好的，題目和說法都對過英文字幕；沒有的當天由 tool/english_notes.js 聽過再整理。要加影片：確認能公開嵌入，加在最後面",
+ "talks": [
+  {
+   "id": "gkFkIP2gKgY",
+   "channel": "Lex Clips",
+   "tag": "科技",
+   "title": "Jensen Huang explains why Taiwan is so good at semiconductor engineering | Lex Fridman",
+   "sec": 420,
+   "zh": "黃仁勳：台灣為什麼做得出全世界的晶片",
+   "why": "逛夜市之前的閒聊，他從 1950 年代的一個台灣官員講起，一路講到麥可戴爾怎麼靠台灣主機板起家",
+   "notes": {
+    "who": "Lex Fridman 在台灣街頭訪問 NVIDIA 創辦人黃仁勳",
+    "before": [
+     "re-industrialize 是把製造業重新蓋回來，他一直用這個字講美國",
+     "飛利浦是荷蘭家電公司，台積電和艾司摩爾早期都和它有關",
+     "晶片組 chipset 是主機板上負責溝通的晶片，1980 年代台灣靠它起家"
+    ],
+    "quiz": [
+     {
+      "q": "Why does he say now is a good time to build factories in the US?",
+      "o": [
+       "Labor is cheaper than before",
+       "Demand for AI is so strong that companies can afford it",
+       "The government pays for everything"
+      ],
+      "a": 1,
+      "t": 115,
+      "x": "AI 需求大到在哪裡蓋都負擔得起"
+     },
+     {
+      "q": "What was missing when Taiwan helped set up chip factories in the US?",
+      "o": [
+       "Enough skilled people",
+       "Enough land",
+       "Enough electricity"
+      ],
+      "a": 0,
+      "t": 173,
+      "x": "人才不夠，所以台灣派一批工程師過去教"
+     },
+     {
+      "q": "How did Michael Dell get started, according to Jensen?",
+      "o": [
+       "He designed his own chips",
+       "He bought a factory in Taiwan",
+       "He bought motherboards from Taiwan and put PCs together"
+      ],
+      "a": 2,
+      "t": 329,
+      "x": "買台灣主機板來組裝，加上微軟的系統就能賣電腦"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e1rjo2ze",
+      "en": "plant the seed",
+      "zh": "種下種子、打下最初的基礎",
+      "t": 276,
+      "ex": "That first IT job planted the seed for my career",
+      "exzh": "第一份 IT 工作替我的職涯打下基礎"
+     },
+     {
+      "k": "e0kms3jo",
+      "en": "take the opportunity",
+      "zh": "把握機會",
+      "t": 137,
+      "ex": "I took the opportunity to learn how the network was set up",
+      "exzh": "我趁機學會網路是怎麼架的"
+     },
+     {
+      "k": "e1uani51",
+      "en": "in the early days",
+      "zh": "在早期",
+      "t": 265,
+      "ex": "In the early days, I fixed every laptop myself",
+      "exzh": "早期每台筆電都是我自己修"
+     },
+     {
+      "k": "e1iqpr63",
+      "en": "go way back",
+      "zh": "認識很久、淵源很深",
+      "t": 355,
+      "ex": "My manager and I go way back",
+      "exzh": "我和我主管認識很久了"
+     }
+    ],
+    "hear": [
+     "他認為 AI 帶來的需求，是美國把製造業找回來最好的時機",
+     "台灣的起點是一位官員在 1950 年代就想把科技製造帶進來，後來才有飛利浦和台積電",
+     "IBM 公開規格，台灣工程師照著做晶片組，才讓戴爾這種小公司也能做電腦"
+    ]
+   }
+  },
+  {
+   "id": "tn3OdH4LqIY",
+   "channel": "60 Minutes",
+   "tag": "NBA",
+   "title": "The game that changed Charles Barkley's life | 60 Minutes",
+   "sec": 306,
+   "zh": "巴克利：我高中只有一雙鞋，還要還給媽媽",
+   "why": "前 76 人球星回到老家，從每場比賽後媽媽來敲門收鞋，講到為什麼他說自己只是抽到好籤",
+   "notes": {
+    "who": "60 Minutes 的記者聊他們訪問巴克利的過程，中間穿插巴克利本人",
+    "before": [
+     "巴克利生涯前 8 年在 76 人，退休後成為電視上最敢講的球評",
+     "projects 在這裡指政府蓋的平價住宅，不是專案",
+     "junior college 是兩年制學院，球探比較少注意"
+    ],
+    "quiz": [
+     {
+      "q": "When did big colleges start to notice him?",
+      "o": [
+       "After a Christmas tournament in his last year",
+       "After he won a national title",
+       "After his coach called them"
+      ],
+      "a": 0,
+      "t": 113,
+      "x": "高三那年的聖誕節比賽，對上全國最好的高中球員"
+     },
+     {
+      "q": "Why did his mom come to the door after each game?",
+      "o": [
+       "To drive him home",
+       "To take the basketball shoes back",
+       "To talk to the coach"
+      ],
+      "a": 1,
+      "t": 163,
+      "x": "全家湊錢只買得起一雙，要穿一整季"
+     },
+     {
+      "q": "How does he explain his success?",
+      "o": [
+       "He worked harder than anyone",
+       "His family had connections",
+       "He was lucky"
+      ],
+      "a": 2,
+      "t": 238,
+      "x": "他說打掃旅館的人比他辛苦三倍"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e0n3o1l9",
+      "en": "get past",
+      "zh": "跨過、不再放在心上",
+      "t": 224,
+      "ex": "It took me a while to get past that mistake",
+      "exzh": "那次失誤我花了一段時間才放下"
+     },
+     {
+      "k": "e1m0fod7",
+      "en": "to be honest with you",
+      "zh": "老實跟你說",
+      "t": 76,
+      "ex": "To be honest with you, I have not used that tool before",
+      "exzh": "老實說，我沒用過那個工具"
+     },
+     {
+      "k": "e0jijy8j",
+      "en": "never gets old",
+      "zh": "永遠不膩",
+      "t": 108,
+      "ex": "Helping someone fix a problem never gets old",
+      "exzh": "幫人解決問題，永遠不會膩"
+     },
+     {
+      "k": "e0mxhywx",
+      "en": "make your parents proud",
+      "zh": "讓爸媽驕傲",
+      "t": 268,
+      "ex": "I moved here to study and make my parents proud",
+      "exzh": "我搬來讀書，想讓爸媽驕傲"
+     }
+    ],
+    "hear": [
+     "他到高三的聖誕節都沒有收過大學校的信，一場比賽改變了一切",
+     "從一雙鞋要穿一季，到 Nike 說寄給你的大概只夠穿一週",
+     "他把成功歸給運氣，希望走的時候有人說會想念他"
+    ]
+   }
+  },
+  {
+   "id": "MwixREUJOI0",
+   "channel": "South China Morning Post",
+   "tag": "人生建議",
+   "title": "Jack Ma career advice: You don��t have to be smart to be successful",
+   "sec": 239,
+   "zh": "馬雲：20 歲到 60 歲，每十年該做什麼",
+   "why": "他說自己不懂技術也不懂管理，只做對一件事，然後把一輩子拆成五段來講",
+   "notes": {
+    "who": "阿里巴巴創辦人馬雲，在論壇上回答提問",
+    "before": [
+     "他講的是台灣人很熟的中式英文，節奏慢，適合暖身",
+     "globalization 是全球化，他中段一直在講這個",
+     "他創業前是英文老師，最後那段講的是老師教他的事"
+    ],
+    "quiz": [
+     {
+      "q": "What does he say his job is?",
+      "o": [
+       "To know more than everyone",
+       "To make smart people work together",
+       "To write the technology plan"
+      ],
+      "a": 1,
+      "t": 31,
+      "x": "找比自己聰明的人，讓他們能合作"
+     },
+     {
+      "q": "What should you do between 20 and 30?",
+      "o": [
+       "Start your own company",
+       "Travel as much as you can",
+       "Follow a good boss and learn"
+      ],
+      "a": 2,
+      "t": 58,
+      "x": "先跟一個好老闆，學會把事情做對"
+     },
+     {
+      "q": "What should schools teach children?",
+      "o": [
+       "Things machines cannot catch up with",
+       "More facts and knowledge",
+       "How to repair machines"
+      ],
+      "a": 0,
+      "t": 178,
+      "x": "教知識會輸給機器，要教機器學不來的"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e0m8dd81",
+      "en": "afford to lose",
+      "zh": "輸得起",
+      "t": 75,
+      "ex": "At this stage, I can still afford to lose a few months",
+      "exzh": "這個階段，花幾個月去試我還輸得起"
+     },
+     {
+      "k": "e1bg83nx",
+      "en": "good at",
+      "zh": "擅長",
+      "t": 86,
+      "ex": "I am good at explaining technical problems in plain words",
+      "exzh": "我擅長用白話解釋技術問題"
+     },
+     {
+      "k": "e1e60j3l",
+      "en": "in trouble",
+      "zh": "有麻煩了",
+      "t": 177,
+      "ex": "If the backup fails, we are in trouble",
+      "exzh": "如果備份失敗，我們就麻煩了"
+     },
+     {
+      "k": "e161nx0z",
+      "en": "catch up with",
+      "zh": "追上",
+      "t": 198,
+      "ex": "I need a day to catch up with the new system",
+      "exzh": "我需要一天跟上新系統"
+     }
+    ],
+    "hear": [
+     "領導者不用最懂，要會找比自己聰明的人，讓他們一起做事",
+     "20 多歲學、30 多歲試、40 多歲做擅長的、50 多歲帶年輕人",
+     "好老師會期待學生比自己更好，他說這讓他後來成為執行長"
+    ]
+   }
+  },
+  {
+   "id": "8_zk2DpgLCs",
+   "channel": "TED",
+   "tag": "勵志",
+   "title": "3 things I learned while my plane crashed | Ric Elias",
+   "sec": 303,
+   "zh": "飛機要墜河那兩分鐘，我學到三件事",
+   "why": "2009 年迫降哈德遜河的班機，他坐在第一排，機長只說了三個字，之後他的人生排序全變了",
+   "notes": {
+    "who": "創業家 Ric Elias，那班飛機上的乘客",
+    "before": [
+     "2009 年全美航空班機起飛後撞上鳥群，兩個引擎停掉，最後降在紐約的河面上，全員生還",
+     "bucket list 是死前想完成的清單",
+     "他說的 1D 是座位，就在空服員對面"
+    ],
+    "quiz": [
+     {
+      "q": "What did the pilot tell the passengers?",
+      "o": [
+       "Everything will be fine",
+       "Look out of the window",
+       "Get ready to hit"
+      ],
+      "a": 2,
+      "t": 64,
+      "x": "原本的說法只有三個字，叫大家準備承受撞擊"
+     },
+     {
+      "q": "What did he regret most?",
+      "o": [
+       "Wasting time on unimportant things with people he loved",
+       "Not making more money",
+       "Never learning to fly"
+      ],
+      "a": 0,
+      "t": 135,
+      "x": "他說是自尊心作祟"
+     },
+     {
+      "q": "What does he now see as his only goal?",
+      "o": [
+       "Running a bigger company",
+       "Being a good dad",
+       "Flying again"
+      ],
+      "a": 1,
+      "t": 233,
+      "x": "看女兒表演時哭了，把兩件事連了起來"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e1rdvkmf",
+      "en": "brace for impact",
+      "zh": "準備承受衝擊",
+      "t": 73,
+      "ex": "The update is tonight, so brace for impact",
+      "exzh": "今晚要更新，大家做好準備"
+     },
+     {
+      "k": "e0k49cu4",
+      "en": "in an instant",
+      "zh": "一瞬間",
+      "t": 92,
+      "ex": "The whole network went down in an instant",
+      "exzh": "整個網路一瞬間斷掉"
+     },
+     {
+      "k": "e15t1uel",
+      "en": "reach out to",
+      "zh": "主動聯絡",
+      "t": 101,
+      "ex": "Please reach out to me if anything is unclear",
+      "exzh": "有不清楚的地方，請直接找我"
+     },
+     {
+      "k": "e1coqkmm",
+      "en": "get in",
+      "zh": "跑進來、介入",
+      "t": 147,
+      "ex": "I try not to let my ego get in when I ask for help",
+      "exzh": "請教別人的時候，我盡量不讓自尊心作祟"
+     }
+    ],
+    "hear": [
+     "一切會在一瞬間改變，所以想做的事不再往後延",
+     "他不再爭誰對，選擇開心，兩年沒跟太太吵架",
+     "最後只剩一個願望，看著孩子長大"
+    ]
+   }
+  },
+  {
+   "id": "lHT5MRky9SA",
+   "channel": "CNN Business",
+   "tag": "公司故事",
+   "title": "She brought AMD back from the brink of bankruptcy | Risk Takers",
+   "sec": 203,
+   "zh": "蘇姿豐怎麼把快倒的 AMD 救回來",
+   "why": "股價剩 2 美元、欠一堆債的時候她接手，第一個決定是「不做什麼」",
+   "notes": {
+    "who": "CNN 的短片，旁白加上 AMD 執行長蘇姿豐的訪談，2020 年拍的",
+    "before": [
+     "turnaround 是把快倒的公司救回來",
+     "2014 年手機晶片最熱門，大家都想做",
+     "晶片從設計到上市要好幾年，所以每個決定都像在賭未來"
+    ],
+    "quiz": [
+     {
+      "q": "How did she choose what to work on?",
+      "o": [
+       "She asked what the company was good at",
+       "She copied Intel",
+       "She followed the mobile trend"
+      ],
+      "a": 0,
+      "t": 50,
+      "x": "先問自己擅長什麼：高效能處理器"
+     },
+     {
+      "q": "What did AMD decide not to chase?",
+      "o": [
+       "Game consoles",
+       "Data centers",
+       "Mobile"
+      ],
+      "a": 2,
+      "t": 60,
+      "x": "手機很熱門，但不是他們的本事"
+     },
+     {
+      "q": "How far ahead does the company have to look?",
+      "o": [
+       "One year",
+       "Five years",
+       "Twenty years"
+      ],
+      "a": 1,
+      "t": 130,
+      "x": "產品設計週期長，要先猜五年後世界需要什麼"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e1lm7gnc",
+      "en": "pay off",
+      "zh": "得到回報",
+      "t": 167,
+      "ex": "The extra study is starting to pay off",
+      "exzh": "多花的時間開始有回報了"
+     },
+     {
+      "k": "e0t9ktl6",
+      "en": "hit the mark",
+      "zh": "達到目標、命中",
+      "t": 150,
+      "ex": "The new guide really hit the mark",
+      "exzh": "新的說明文件寫得正中需求"
+     },
+     {
+      "k": "e1u0wkkc",
+      "en": "down the road",
+      "zh": "以後、將來",
+      "t": 90,
+      "ex": "It costs more now, but it saves time down the road",
+      "exzh": "現在比較貴，但以後會省時間"
+     },
+     {
+      "k": "e1yib6qp",
+      "en": "ready for the challenge",
+      "zh": "準備好接受挑戰",
+      "t": 41,
+      "ex": "It is a big role, and I am ready for the challenge",
+      "exzh": "這個職位責任很大，我準備好了"
+     }
+    ],
+    "hear": [
+     "接手時 AMD 有破產風險，她承認自己興奮也害怕",
+     "她選擇專注本業，放棄最熱門的手機",
+     "押對資料中心和遊戲，五年後開始搶回 Intel 的市占"
+    ]
+   }
+  },
+  {
+   "id": "18EIUrLW7C0",
+   "channel": "Model Strangers",
+   "tag": "人生",
+   "title": "Extraordinary Encounter With 90 Year Old Stranger: The One Regret That Haunts Him",
+   "sec": 329,
+   "zh": "90 歲倫敦老先生：我這輩子只後悔一件事",
+   "why": "街頭攝影師遇到一位穿得很體面的老先生，三分鐘的閒聊講到戰爭、母親和沒念完的書",
+   "notes": {
+    "who": "攝影師 Chris 在倫敦街頭，和 1935 年出生的 Joseph 聊天",
+    "before": [
+     "二戰時倫敦被轟炸，很多孩子被送到鄉下，他是其中一個",
+     "那時候大家晚上躲進地鐵站，睡在月台上",
+     "他有倫敦口音，句子短、會停頓，和節目裡的英文很不一樣"
+    ],
+    "quiz": [
+     {
+      "q": "What does he regret?",
+      "o": [
+       "Joining the army",
+       "Leaving London",
+       "Not getting an education"
+      ],
+      "a": 2,
+      "t": 74,
+      "x": "戰爭讓他離開學校，他說想學藝術"
+     },
+     {
+      "q": "Was he scared as a child during the war?",
+      "o": [
+       "Not really, the parents were more afraid",
+       "Yes, every night",
+       "He does not remember"
+      ],
+      "a": 0,
+      "t": 181,
+      "x": "小孩不太知道怕，怕的是爸媽"
+     },
+     {
+      "q": "How have people changed, in his view?",
+      "o": [
+       "They work harder now",
+       "Neighbors hardly talk to each other",
+       "They are more polite"
+      ],
+      "a": 1,
+      "t": 257,
+      "x": "以前鑰匙掛在信箱裡，現在說早安人家會以為你有所求"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e18yntf6",
+      "en": "miss out on",
+      "zh": "錯過",
+      "t": 91,
+      "ex": "I do not want to miss out on this chance",
+      "exzh": "我不想錯過這個機會"
+     },
+     {
+      "k": "e0ppj8u4",
+      "en": "make the most of",
+      "zh": "好好把握、充分利用",
+      "t": 285,
+      "ex": "I want to make the most of my time in Melbourne",
+      "exzh": "我想好好把握在墨爾本的時間"
+     },
+     {
+      "k": "e0ju0osg",
+      "en": "around the corner",
+      "zh": "就在前面、快要發生",
+      "t": 274,
+      "ex": "The busy season is just around the corner",
+      "exzh": "旺季就快到了"
+     },
+     {
+      "k": "e1rfh0xy",
+      "en": "not a rehearsal",
+      "zh": "不是彩排",
+      "t": 286,
+      "ex": "Speak up in the interview, it is not a rehearsal",
+      "exzh": "面試就大方講，那不是彩排"
+     }
+    ],
+    "hear": [
+     "他 14 歲就去做工養家，一輩子覺得自己缺了教育",
+     "他最難過的事是失去母親",
+     "他說不知道還剩一年還是兩年，能享受就享受"
+    ]
+   }
+  },
+  {
+   "id": "4r-u7YAGLoA",
+   "channel": "Bloomberg Originals",
+   "tag": "NBA",
+   "title": "Kobe Bryant's Best Advice: Be You With No Gimmicks",
+   "sec": 411,
+   "zh": "Kobe：我會直接打電話給不認識的厲害人",
+   "why": "他講怎麼打給蘋果的設計師請教，又怎麼把設計產品的方法拿來練球",
+   "notes": {
+    "who": "Bloomberg 2014 年訪問 Kobe Bryant，當時他正在開自己的公司",
+    "before": [
+     "cold call 是直接打電話給不認識的人，業務常用",
+     "Johnny 是蘋果當時的設計主管 Jony Ive",
+     "他的公司叫 Kobe Inc，剛投資了一個運動飲料品牌"
+    ],
+    "quiz": [
+     {
+      "q": "Why does he call leaders he does not know?",
+      "o": [
+       "To sell them shoes",
+       "To ask for money",
+       "To learn how they think and work"
+      ],
+      "a": 2,
+      "t": 29,
+      "x": "想知道他們怎麼做生意、怎麼看世界"
+     },
+     {
+      "q": "How does he feel about asking simple questions?",
+      "o": [
+       "He is fine with it",
+       "He avoids them",
+       "He asks someone else to do it"
+      ],
+      "a": 0,
+      "t": 38,
+      "x": "問題可能很笨，但不知道就要問"
+     },
+     {
+      "q": "How did he build his basketball game?",
+      "o": [
+       "He copied one player",
+       "He pictured the end result and worked backwards",
+       "He practiced everything at once"
+      ],
+      "a": 1,
+      "t": 193,
+      "x": "先想要變成什麼樣子，再倒推，一次練一招"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e187foag",
+      "en": "pick their brain",
+      "zh": "向某人請教",
+      "t": 35,
+      "ex": "Could I pick your brain about this ticket",
+      "exzh": "這張單我可以請教你一下嗎"
+     },
+     {
+      "k": "e1vvlaj2",
+      "en": "work backwards from",
+      "zh": "從結果倒推",
+      "t": 210,
+      "ex": "I work backwards from the deadline",
+      "exzh": "我從截止日倒推"
+     },
+     {
+      "k": "e06eeme9",
+      "en": "get too far ahead",
+      "zh": "想得太遠、太急",
+      "t": 265,
+      "ex": "Let us test one laptop first and not get too far ahead",
+      "exzh": "先測一台，不要衝太快"
+     },
+     {
+      "k": "e04wgcvs",
+      "en": "one step at a time",
+      "zh": "一步一步來",
+      "t": 277,
+      "ex": "We moved the data one step at a time",
+      "exzh": "我們一步一步把資料搬過去"
+     }
+    ],
+    "hear": [
+     "他主動打給各行各業最厲害的人，問看起來很基本的問題",
+     "練球和做產品一樣：先想好最後的樣子，再一塊一塊做",
+     "別人問他怎麼經營自己，他只有一個建議：做你自己"
+    ]
+   }
+  },
+  {
+   "id": "kAuNmtZ5A5Y",
+   "channel": "CNBC Make It",
+   "tag": "決策",
+   "title": "Here's The Future Jeff Bezos Saw For Himself At 80, If He Didn't Found Amazon At 30 | CNBC Make It.",
+   "sec": 139,
+   "zh": "貝佐斯：先想像自己 80 歲，再決定要不要辭職",
+   "why": "他當年有一份好工作，老闆勸他別走，他用一個問題就想通了",
+   "notes": {
+    "who": "亞馬遜創辦人貝佐斯，回想 30 歲那年的決定",
+    "before": [
+     "他當時在紐約的金融公司上班，想辭職開網路書店",
+     "omission 是「沒去做」，和「做錯」相對，是這段的關鍵字",
+     "metric 是衡量的標準"
+    ],
+    "quiz": [
+     {
+      "q": "What did his boss say about the idea?",
+      "o": [
+       "It was better for someone without a good job",
+       "It would never work",
+       "He wanted to invest"
+      ],
+      "a": 0,
+      "t": 9,
+      "x": "點子不錯，但比較適合沒有好工作的人"
+     },
+     {
+      "q": "What are most big regrets about, he says?",
+      "o": [
+       "Things we did wrong",
+       "Things we never tried",
+       "Money we lost"
+      ],
+      "a": 1,
+      "t": 59,
+      "x": "多半是沒走的那條路"
+     },
+     {
+      "q": "Why was the choice easy in the end?",
+      "o": [
+       "He had enough savings",
+       "His wife decided for him",
+       "He knew he would not regret trying, even if it failed"
+      ],
+      "a": 2,
+      "t": 88,
+      "x": "試了失敗不會後悔，沒試一定會"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e0f6iinw",
+      "en": "get my head around",
+      "zh": "想通、理解",
+      "t": 26,
+      "ex": "It took me a day to get my head around the new system",
+      "exzh": "新系統我花了一天才弄懂"
+     },
+     {
+      "k": "e0ske7rm",
+      "en": "turn out",
+      "zh": "結果是",
+      "t": 69,
+      "ex": "It turned out the cable was loose",
+      "exzh": "結果是線沒接好"
+     },
+     {
+      "k": "e0gdf29x",
+      "en": "frame of mind",
+      "zh": "心態",
+      "t": 84,
+      "ex": "I try to start each shift in a calm frame of mind",
+      "exzh": "每次上班我都盡量保持平靜的心態"
+     },
+     {
+      "k": "e1f58zlr",
+      "en": "super excited about",
+      "zh": "對某事非常期待",
+      "t": 96,
+      "ex": "I am super excited about this role",
+      "exzh": "我非常期待這份工作"
+     }
+    ],
+    "hear": [
+     "他說這種決定不能靠數據，要問自己心裡怎麼想",
+     "把自己放到 80 歲往回看，讓後悔的事越少越好",
+     "最常纏著人的後悔，是當初沒去做的事"
+    ]
+   }
+  },
+  {
+   "id": "nisSeC81u2M",
+   "channel": "TED",
+   "tag": "決策",
+   "title": "3 lessons on decision-making from a poker champion | Liv Boeree",
+   "sec": 367,
+   "zh": "撲克冠軍教你：一次贏不代表你厲害",
+   "why": "她拿下歐洲大賽冠軍後開始輸，才發現自己把運氣當成實力，投資也是同一個道理",
+   "notes": {
+    "who": "職業撲克選手 Liv Boeree 的短講",
+    "before": [
+     "gut feeling 是直覺，她後面一直在講 gut",
+     "bluff 是虛張聲勢",
+     "2017 年加密貨幣大漲，她拿來當例子"
+    ],
+    "quiz": [
+     {
+      "q": "What happened after she won a big tournament?",
+      "o": [
+       "She stopped playing",
+       "She became a coach",
+       "She got lazy and started losing"
+      ],
+      "a": 2,
+      "t": 68,
+      "x": "以為自己很行，少練習又挑更難的比賽"
+     },
+     {
+      "q": "What does she suggest instead of saying \"probably\"?",
+      "o": [
+       "Saying nothing",
+       "Giving a number",
+       "Asking a friend"
+      ],
+      "a": 1,
+      "t": 190,
+      "x": "每個人心中的「大概」差很多，講數字才清楚"
+     },
+     {
+      "q": "When is intuition useful?",
+      "o": [
+       "For everyday things we have done many times",
+       "For choosing a career",
+       "For picking investments"
+      ],
+      "a": 0,
+      "t": 297,
+      "x": "有很多經驗的日常小事才可靠"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e16d1ct3",
+      "en": "get my act together",
+      "zh": "振作起來、把自己整頓好",
+      "t": 100,
+      "ex": "I missed two deadlines, so I got my act together",
+      "exzh": "我漏了兩次期限，所以趕快振作"
+     },
+     {
+      "k": "e0omgdyd",
+      "en": "get away with",
+      "zh": "僥倖過關",
+      "t": 148,
+      "ex": "You cannot get away with skipping the backup",
+      "exzh": "跳過備份是不會每次都沒事的"
+     },
+     {
+      "k": "e0gp43eu",
+      "en": "down to us",
+      "zh": "取決於我們、是我們造成的",
+      "t": 134,
+      "ex": "The delay was down to us, so we fixed it first",
+      "exzh": "延誤是我們造成的，所以我們先處理"
+     },
+     {
+      "k": "e1mtew0q",
+      "en": "in a tough spot",
+      "zh": "處境困難",
+      "t": 280,
+      "ex": "She helped me when I was in a tough spot",
+      "exzh": "我有困難的時候她幫了我"
+     }
+    ],
+    "hear": [
+     "成功的時候更要問，有多少是運氣",
+     "用數字說話，別人才知道你的意思",
+     "大事不要只靠直覺，慢慢分析比較可靠"
+    ]
+   }
+  },
+  {
+   "id": "cSe-qR4f1Ng",
+   "channel": "Good Morning America",
+   "tag": "公司故事",
+   "title": "Phil Knight Discusses His New Book 'Shoe Dog'",
+   "sec": 331,
+   "zh": "Nike 創辦人：我們被銀行踢出去兩次",
+   "why": "史丹佛畢業卻去賣日本球鞋，身邊的人都覺得他瘋了，他說就算倒了也會再來一次",
+   "notes": {
+    "who": "Nike 共同創辦人 Phil Knight，2016 年上早安美國聊他的自傳",
+    "before": [
+     "他的自傳叫 Shoe Dog，台灣譯作《跑出全世界的人》",
+     "Bowerman 是他的大學田徑教練，後來成為合夥人",
+     "misfits 是和別人格格不入的人，他這樣叫早期的團隊"
+    ],
+    "quiz": [
+     {
+      "q": "Where did the idea come from?",
+      "o": [
+       "A trip to Italy",
+       "The running track and a business class",
+       "His father"
+      ],
+      "a": 1,
+      "t": 41,
+      "x": "大學田徑隊加上商學院的一堂創業課"
+     },
+     {
+      "q": "What was the scariest moment?",
+      "o": [
+       "When the bank dropped them a second time",
+       "When a shoe did not sell",
+       "When he left school"
+      ],
+      "a": 0,
+      "t": 136,
+      "x": "銀行還說要通報 FBI"
+     },
+     {
+      "q": "What was his best business decision?",
+      "o": [
+       "Moving to New York",
+       "Buying a factory",
+       "Saying yes to his coach as a partner"
+      ],
+      "a": 2,
+      "t": 193,
+      "x": "教練說想合夥，他握手就答應了"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e0uiemrt",
+      "en": "just go for it",
+      "zh": "放手去做",
+      "t": 80,
+      "ex": "If you like the job, just go for it",
+      "exzh": "喜歡那份工作就去投"
+     },
+     {
+      "k": "e0r6iq4o",
+      "en": "on the edge",
+      "zh": "在懸崖邊、快撐不住",
+      "t": 135,
+      "ex": "We were on the edge before the new server arrived",
+      "exzh": "新伺服器來之前，我們快撐不住了"
+     },
+     {
+      "k": "e1ikaoka",
+      "en": "be prepared for",
+      "zh": "做好準備",
+      "t": 256,
+      "ex": "I am prepared for late shifts",
+      "exzh": "我可以上晚班"
+     },
+     {
+      "k": "e1s6vg4q",
+      "en": "stay involved in",
+      "zh": "繼續參與",
+      "t": 116,
+      "ex": "I want to stay involved in the project after the handover",
+      "exzh": "交接之後我還想繼續參與"
+     }
+    ],
+    "hear": [
+     "他當不成職業選手，所以找一個能留在運動圈的方法",
+     "公司好幾次差點倒，他說失敗了也會再試一次",
+     "他說創業要有熱情也要有利基，還要準備好面對黑暗的時刻"
+    ]
+   }
+  },
+  {
+   "id": "Rk5C149J9C0",
+   "channel": "TED",
+   "tag": "自律",
+   "title": "Why you procrastinate -- and how to still get things done | Tim Urban",
+   "sec": 231,
+   "zh": "拖延的人腦袋裡，住了一隻猴子",
+   "why": "很好笑的三分多鐘，前半講為什麼會拖，後半講最危險的是沒有期限的那些事",
+   "notes": {
+    "who": "部落格 Wait But Why 的作者 Tim Urban",
+    "before": [
+     "procrastinator 是愛拖延的人，全片一直出現",
+     "instant gratification 是馬上得到的快樂",
+     "講話很順、連音多，第二遍再放慢聽"
+    ],
+    "quiz": [
+     {
+      "q": "What does the Monkey care about?",
+      "o": [
+       "Easy and fun things",
+       "Money",
+       "The future"
+      ],
+      "a": 0,
+      "t": 77,
+      "x": "只活在當下，只要輕鬆和好玩"
+     },
+     {
+      "q": "When does the Panic Monster wake up?",
+      "o": [
+       "Every morning",
+       "When we feel happy",
+       "When a deadline is close"
+      ],
+      "a": 2,
+      "t": 114,
+      "x": "快到期限或快丟臉的時候"
+     },
+     {
+      "q": "Why is putting off things without deadlines worse?",
+      "o": [
+       "It costs more money",
+       "Nothing wakes us up, so it can last for years",
+       "Other people get angry"
+      ],
+      "a": 1,
+      "t": 154,
+      "x": "沒有期限就沒有人叫醒你，像健康和家人"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e0ubgsti",
+      "en": "spread the work out",
+      "zh": "把工作分散開來做",
+      "t": 5,
+      "ex": "I spread the work out over the week",
+      "exzh": "我把工作分散在一週做"
+     },
+     {
+      "k": "e1oeustu",
+      "en": "take the wheel",
+      "zh": "接手主導",
+      "t": 71,
+      "ex": "My manager took the wheel when the server crashed",
+      "exzh": "伺服器當掉時，主管接手指揮"
+     },
+     {
+      "k": "e1b0hnnw",
+      "en": "the big picture",
+      "zh": "大局、長遠來看",
+      "t": 103,
+      "ex": "I try to keep the big picture in mind",
+      "exzh": "我會盡量看大局"
+     },
+     {
+      "k": "e0jpta0p",
+      "en": "show up",
+      "zh": "出現",
+      "t": 170,
+      "ex": "The error only shows up after a restart",
+      "exzh": "那個錯誤重開機之後才會出現"
+     }
+    ],
+    "hear": [
+     "會拖不是懶，是只想要輕鬆好玩的那一面搶走方向盤",
+     "期限會嚇醒我們，但人生最重要的事多半沒有期限",
+     "他最後說，其實每個人都在拖延某件事"
+    ]
+   }
+  },
+  {
+   "id": "LnA7n9qSB7E",
+   "channel": "Bloomberg Originals",
+   "tag": "公司故事",
+   "title": "The Man Behind Starbucks Reveals How He Changed the World",
+   "sec": 311,
+   "zh": "星巴克不是他創的，他怎麼買下它",
+   "why": "在布魯克林國宅長大，去了一趟義大利就看懂了生意，老闆不聽，他離職自己開",
+   "notes": {
+    "who": "星巴克前執行長 Howard Schultz，在西雅圖第一家店受訪",
+    "before": [
+     "1982 年的星巴克只有三家店，賣的是咖啡豆，不是咖啡",
+     "projects 是政府蓋的平價住宅，他在那裡長大",
+     "他本來在一家瑞典公司上班，星巴克是他的客戶"
+    ],
+    "quiz": [
+     {
+      "q": "What did he see in Italy?",
+      "o": [
+       "Cheaper coffee beans",
+       "Coffee bars where people gather",
+       "A bigger factory"
+      ],
+      "a": 1,
+      "t": 182,
+      "x": "咖啡館是大家聚在一起的地方"
+     },
+     {
+      "q": "What did the founders say to his idea?",
+      "o": [
+       "No",
+       "Yes, right away",
+       "Only in Italy"
+      ],
+      "a": 0,
+      "t": 224,
+      "x": "拒絕他，兩年後他離開自己開店"
+     },
+     {
+      "q": "How did he end up owning Starbucks?",
+      "o": [
+       "He inherited it",
+       "He won a contest",
+       "The founder offered it to him when it was in trouble"
+      ],
+      "a": 2,
+      "t": 244,
+      "x": "創辦人給他時間去籌錢，用 380 萬美元買下"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e1cxn8wz",
+      "en": "the other side of the tracks",
+      "zh": "比較窮的那一區",
+      "t": 117,
+      "ex": "He grew up on the other side of the tracks",
+      "exzh": "他在比較窮的那一區長大"
+     },
+     {
+      "k": "e0rwwan4",
+      "en": "run into",
+      "zh": "碰到",
+      "t": 192,
+      "ex": "I ran into the same problem last week",
+      "exzh": "我上週也碰到同樣的問題"
+     },
+     {
+      "k": "e1daapcs",
+      "en": "prove itself",
+      "zh": "證明自己夠好",
+      "t": 285,
+      "ex": "The new tool has to prove itself first",
+      "exzh": "新工具要先證明自己好用"
+     },
+     {
+      "k": "e1caph36",
+      "en": "in better hands",
+      "zh": "交給更可靠的人",
+      "t": 253,
+      "ex": "Your laptop could not be in better hands",
+      "exzh": "你的筆電交給我們，最放心不過"
+     }
+    ],
+    "hear": [
+     "他看出星巴克做錯了那一段生意，重點是現做的飲料和聚會的地方",
+     "點子被拒絕兩年，他離職開自己的咖啡館",
+     "後來星巴克出問題，創辦人反過來找他接手"
+    ]
+   }
+  },
+  {
+   "id": "crjU5hu2fag",
+   "channel": "TED",
+   "tag": "勵志",
+   "title": "William Kamkwamba: How I harnessed the wind",
+   "sec": 356,
+   "zh": "付不起學費的少年，用廢鐵蓋出風車",
+   "why": "他的英文很簡單，卻是這份片單裡最有力量的五分鐘",
+   "notes": {
+    "who": "馬拉威的 William Kamkwamba，他的故事後來拍成電影《馭風男孩》",
+    "before": [
+     "馬拉威在非洲東南部，2001 年發生嚴重飢荒",
+     "maize 是玉米，nsima 是當地用玉米粉做的主食",
+     "他有非洲口音，句子短、速度慢，很適合一句一句聽"
+    ],
+    "quiz": [
+     {
+      "q": "Why did he leave school?",
+      "o": [
+       "His family could not pay because of the hunger",
+       "He did not like it",
+       "He moved to another country"
+      ],
+      "a": 0,
+      "t": 125,
+      "x": "飢荒讓家裡付不出學費"
+     },
+     {
+      "q": "How did he learn from books he could hardly read?",
+      "o": [
+       "His father helped him",
+       "He took a class",
+       "He used the pictures and diagrams"
+      ],
+      "a": 2,
+      "t": 157,
+      "x": "看圖去猜旁邊的英文字"
+     },
+     {
+      "q": "Where did he find his materials?",
+      "o": [
+       "In a shop",
+       "In a scrap yard",
+       "At school"
+      ],
+      "a": 1,
+      "t": 198,
+      "x": "廢鐵場，用了牽引機風扇和腳踏車"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e1ncbwnd",
+      "en": "drop out of",
+      "zh": "中途退出、輟學",
+      "t": 138,
+      "ex": "I almost dropped out of the course, but I stayed",
+      "exzh": "我差點退掉那門課，最後還是留下來"
+     },
+     {
+      "k": "e1ekn4pt",
+      "en": "get rid of",
+      "zh": "擺脫、清掉",
+      "t": 261,
+      "ex": "We got rid of the old printers",
+      "exzh": "我們把舊印表機清掉了"
+     },
+     {
+      "k": "e0ps28gw",
+      "en": "line up",
+      "zh": "排隊",
+      "t": 250,
+      "ex": "People lined up at my desk after the update",
+      "exzh": "更新之後，大家在我桌前排隊"
+     },
+     {
+      "k": "e15jpz6h",
+      "en": "give up",
+      "zh": "放棄",
+      "t": 317,
+      "ex": "I did not give up until the network was back",
+      "exzh": "網路恢復之前我沒有放棄"
+     }
+    ],
+    "hear": [
+     "家裡一天只吃一餐，他被迫輟學，跑去圖書館自己讀物理",
+     "媽媽和鄰居都說他瘋了，他還是用廢料做出來",
+     "從一盞燈到抽水灌溉，最後鄰居排隊來充手機"
+    ]
+   }
+  },
+  {
+   "id": "gWLbLv54hbU",
+   "channel": "LinkedIn News",
+   "tag": "職場",
+   "title": "Jamie Dimon's Career Advice",
+   "sec": 210,
+   "zh": "摩根大通的戴蒙給新鮮人的建議",
+   "why": "沒有客套話，講努力、學習和怎麼安排人生，面試前聽一次很有用",
+   "notes": {
+    "who": "帶領摩根大通多年的 Jamie Dimon，2018 年 LinkedIn 的訪問",
+    "before": [
+     "他語速快、常常一句沒講完就接下一句，是真實職場的英文",
+     "get-rich-quick 是想快速致富",
+     "bureaucracy 是官僚、繁瑣的流程"
+    ],
+    "quiz": [
+     {
+      "q": "What does he do every morning?",
+      "o": [
+       "He reads several newspapers",
+       "He plays golf",
+       "He calls his clients"
+      ],
+      "a": 0,
+      "t": 22,
+      "x": "每天早上看四五份報紙"
+     },
+     {
+      "q": "What does he say about taking a job with less money?",
+      "o": [
+       "Never do it",
+       "Only when you are young",
+       "Sometimes it is the right choice"
+      ],
+      "a": 2,
+      "t": 68,
+      "x": "喜歡那群人，薪水少一點有時候才是對的"
+     },
+     {
+      "q": "Who is responsible for your health and family time?",
+      "o": [
+       "Your company",
+       "You",
+       "Your manager"
+      ],
+      "a": 1,
+      "t": 105,
+      "x": "公司能給機會，但不能替你做"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e1719b17",
+      "en": "cut back on",
+      "zh": "減少",
+      "t": 132,
+      "ex": "I cut back on games before the exam",
+      "exzh": "考前我少打一點電動"
+     },
+     {
+      "k": "e0yivfsq",
+      "en": "take the credit",
+      "zh": "搶功勞",
+      "t": 180,
+      "ex": "I never take the credit for my team",
+      "exzh": "我不會搶團隊的功勞"
+     },
+     {
+      "k": "e05a1ptp",
+      "en": "follow up",
+      "zh": "後續追蹤",
+      "t": 152,
+      "ex": "I will follow up with the user tomorrow",
+      "exzh": "我明天會再跟使用者確認"
+     },
+     {
+      "k": "e111y3yo",
+      "en": "get it done",
+      "zh": "把事情做完",
+      "t": 117,
+      "ex": "Give me an hour and I will get it done",
+      "exzh": "給我一小時，我會做完"
+     }
+    ],
+    "hear": [
+     "沒有不努力的成功，他從沒看過快速致富",
+     "一輩子都在學，跟客戶、對手、出差時都能學",
+     "別人願意跟你工作，是因為信任，不是因為你最聰明"
+    ]
+   }
+  },
+  {
+   "id": "BzVmRVKvKa0",
+   "channel": "TED",
+   "tag": "心態",
+   "title": "My secret to staying focused under pressure | Russell Wilson",
+   "sec": 372,
+   "zh": "四分衛的秘訣：不要正面，要「中性」",
+   "why": "前一天被職棒選中，隔天父親過世，他說正面思考不一定有用，負面一定有害，那就打到空檔",
+   "notes": {
+    "who": "美式足球四分衛 Russell Wilson，2020 年在家錄的短講",
+    "before": [
+     "neutral 有兩個意思：中性，也是開車的空檔，他用這個當比喻",
+     "超級盃最後一刻，他在門前一碼的傳球被抄截，輸掉冠軍",
+     "mental conditioning 是心理訓練"
+    ],
+    "quiz": [
+     {
+      "q": "What happened the day after he was drafted?",
+      "o": [
+       "He got injured",
+       "His father died",
+       "He got married"
+      ],
+      "a": 1,
+      "t": 23,
+      "x": "最高點隔天就跌到最低點"
+     },
+     {
+      "q": "What does he compare his mind to?",
+      "o": [
+       "A car",
+       "A computer",
+       "A river"
+      ],
+      "a": 0,
+      "t": 150,
+      "x": "像開手排車，要會打到空檔"
+     },
+     {
+      "q": "What do the best free throw shooters think about?",
+      "o": [
+       "The shot they missed",
+       "The crowd",
+       "Only the next shot"
+      ],
+      "a": 2,
+      "t": 208,
+      "x": "不想剛剛沒進的那一球"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e0l5ivmn",
+      "en": "by nature",
+      "zh": "天生、本性",
+      "t": 114,
+      "ex": "I am a calm person by nature",
+      "exzh": "我本來就是個冷靜的人"
+     },
+     {
+      "k": "e0zk4krl",
+      "en": "deal with",
+      "zh": "處理、面對",
+      "t": 131,
+      "ex": "I deal with angry users almost every day",
+      "exzh": "我幾乎每天要面對生氣的使用者"
+     },
+     {
+      "k": "e0via6ox",
+      "en": "in the midst of",
+      "zh": "在某事當中",
+      "t": 135,
+      "ex": "I stayed calm in the midst of the outage",
+      "exzh": "系統當掉的時候我保持冷靜"
+     },
+     {
+      "k": "e1q40lsw",
+      "en": "come through",
+      "zh": "撐過來",
+      "t": 306,
+      "ex": "We came through a hard month together",
+      "exzh": "我們一起撐過很辛苦的一個月"
+     }
+    ],
+    "hear": [
+     "正面思考不一定有用，負面思考一定有害，所以他選擇中性",
+     "心態是可以練的，他和教練練了十年",
+     "可以有情緒，但不要被情緒帶著走，只問下一步是什麼"
+    ]
+   }
+  },
+  {
+   "id": "PZFS0kewLRQ",
+   "channel": "60 Minutes",
+   "tag": "人物",
+   "title": "A chess prodigy explains how his mind works",
+   "sec": 271,
+   "zh": "腦袋裡同時下十盤棋的人",
+   "why": "背對棋盤一次對十個人，他說大部分時間早就知道要下哪，坐著只是在確認",
+   "notes": {
+    "who": "60 Minutes 記者 Bob Simon 聊西洋棋冠軍 Magnus Carlsen，當時 21 歲",
+    "before": [
+     "Magnus Carlsen 是挪威人，多年世界排名第一",
+     "unfathomable 是難以理解、深不可測",
+     "記者年紀較大、語速慢，Carlsen 有北歐口音"
+    ],
+    "quiz": [
+     {
+      "q": "How does he usually find the right move?",
+      "o": [
+       "He calculates for an hour",
+       "He asks his coach",
+       "He just feels it right away"
+      ],
+      "a": 2,
+      "t": 27,
+      "x": "多半一看就知道"
+     },
+     {
+      "q": "So why does he sit there for half an hour?",
+      "o": [
+       "To check he has not missed anything",
+       "To make the other player nervous",
+       "To rest"
+      ],
+      "a": 0,
+      "t": 46,
+      "x": "確認自己的判斷"
+     },
+     {
+      "q": "What was he doing on the London Eye?",
+      "o": [
+       "Taking photos",
+       "Thinking about his next game",
+       "Sleeping"
+      ],
+      "a": 1,
+      "t": 207,
+      "x": "沒看風景，在想隔天的棋"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e1r22gra",
+      "en": "figure it out",
+      "zh": "想出來、弄清楚",
+      "t": 29,
+      "ex": "Give me ten minutes and I will figure it out",
+      "exzh": "給我十分鐘，我會弄清楚"
+     },
+     {
+      "k": "e16rff2o",
+      "en": "lose track of",
+      "zh": "沒注意到、跟丟",
+      "t": 108,
+      "ex": "I use a list so I do not lose track of tickets",
+      "exzh": "我用清單，才不會漏掉案件"
+     },
+     {
+      "k": "e07ilz0e",
+      "en": "come up with",
+      "zh": "想出（辦法）",
+      "t": 127,
+      "ex": "We came up with a quick fix",
+      "exzh": "我們想出一個快速的解法"
+     },
+     {
+      "k": "e104ddqk",
+      "en": "from time to time",
+      "zh": "偶爾",
+      "t": 125,
+      "ex": "I still check the logs from time to time",
+      "exzh": "我偶爾還是會看一下紀錄"
+     }
+    ],
+    "hear": [
+     "他多半立刻知道答案，剩下的時間是在驗證",
+     "他能記住上萬盤棋，13 歲就和前世界冠軍下過",
+     "休假也停不下來，坐在摩天輪上還在想棋"
+    ]
+   }
+  },
+  {
+   "id": "fohCkaIhnBc",
+   "channel": "Stanford GSB",
+   "tag": "人物",
+   "title": "Oprah Winfrey: The Secret of My Success",
+   "sec": 324,
+   "zh": "歐普拉：節目紅 25 年，只因為一件事",
+   "why": "她面試高階主管會問一個怪問題，有人當場哭出來，她說答案就是徵兆",
+   "notes": {
+    "who": "歐普拉在史丹佛商學院，2014 年",
+    "before": [
+     "grounded 是踏實、站得穩，她一直用鞋子和腳來比喻",
+     "她的脫口秀播了 25 年",
+     "stakeholders 是和公司有關的所有人，不只股東"
+    ],
+    "quiz": [
+     {
+      "q": "Why did people love the show, she says?",
+      "o": [
+       "The prizes were good",
+       "They could see themselves in her",
+       "It was on every day"
+      ],
+      "a": 1,
+      "t": 29,
+      "x": "全世界的人都在她身上看見自己"
+     },
+     {
+      "q": "What did she ask people in job interviews?",
+      "o": [
+       "How they take care of their inner life",
+       "What salary they want",
+       "What their religion is"
+      ],
+      "a": 0,
+      "t": 109,
+      "x": "問的是怎麼照顧自己，不是宗教"
+     },
+     {
+      "q": "What is everybody looking for?",
+      "o": [
+       "A famous job",
+       "A safe life",
+       "To become the fullest version of themselves"
+      ],
+      "a": 2,
+      "t": 254,
+      "x": "每個人都想活出最真實的自己"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e1v2gyun",
+      "en": "throw people off",
+      "zh": "讓人搞糊塗",
+      "t": 109,
+      "ex": "The new menu threw people off at first",
+      "exzh": "新選單一開始讓大家搞不清楚"
+     },
+     {
+      "k": "e12g8rbm",
+      "en": "at the core",
+      "zh": "在核心、本質上",
+      "t": 242,
+      "ex": "At the core, support is about listening",
+      "exzh": "客服的本質是傾聽"
+     },
+     {
+      "k": "e01oc3eh",
+      "en": "take care of yourself",
+      "zh": "照顧自己",
+      "t": 129,
+      "ex": "Take care of yourself during exam week",
+      "exzh": "考試週要照顧自己"
+     },
+     {
+      "k": "e07s6zix",
+      "en": "no difference between",
+      "zh": "沒有差別",
+      "t": 237,
+      "ex": "There is no difference between the two cables",
+      "exzh": "這兩條線沒有差別"
+     }
+    ],
+    "hear": [
+     "觀眾在她身上看見自己，她也一直覺得自己和觀眾一樣",
+     "賺得再多，她說鞋子變好了，腳還是要踩在地上",
+     "烤麵包也好、做節目也好，每個人都有自己的舞台"
+    ]
+   }
+  },
+  {
+   "id": "sctMPouTWiQ",
+   "channel": "Joe Rogan",
+   "tag": "人生",
+   "title": "What's the Meaning of Life? | Joe Rogan and Naval Ravikant",
+   "sec": 275,
+   "zh": "人生的意義是什麼？他說：沒有才自由",
+   "why": "矽谷投資人把「為什麼」一路問到底，發現只有三種結局，然後笑著說這是好消息",
+   "notes": {
+    "who": "投資人 Naval Ravikant 上 Joe Rogan 的節目，2019 年",
+    "before": [
+     "axiom 是公理，不用證明、直接接受的起點",
+     "trite 是老套，他一開頭就先自嘲",
+     "這段比較抽象，先抓「三種結局」和「單人遊戲」兩個重點"
+    ],
+    "quiz": [
+     {
+      "q": "What happens when you keep asking why?",
+      "o": [
+       "You always reach a dead end",
+       "You find one true answer",
+       "You become happier at once"
+      ],
+      "a": 0,
+      "t": 75,
+      "x": "不是無限問下去、繞圈圈，就是停在一個假設"
+     },
+     {
+      "q": "Why is it good that there is no single answer?",
+      "o": [
+       "It saves time",
+       "It is easier to teach",
+       "We are free to make our own"
+      ],
+      "a": 2,
+      "t": 131,
+      "x": "如果只有一個答案，大家都被困住"
+     },
+     {
+      "q": "Do we matter? What is his answer?",
+      "o": [
+       "No, not at all",
+       "We are nothing and everything",
+       "Only if we are famous"
+      ],
+      "a": 1,
+      "t": 247,
+      "x": "好問題的答案常常自相矛盾"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e06ija4z",
+      "en": "make up your own",
+      "zh": "自己編、自己決定",
+      "t": 137,
+      "ex": "There is no script, so I make up my own",
+      "exzh": "沒有固定講法，所以我自己想"
+     },
+     {
+      "k": "e06o2dv7",
+      "en": "end up",
+      "zh": "最後變成",
+      "t": 75,
+      "ex": "We ended up replacing the whole router",
+      "exzh": "我們最後把整台路由器換掉"
+     },
+     {
+      "k": "e1gjv6qj",
+      "en": "dead ends",
+      "zh": "死路",
+      "t": 126,
+      "ex": "After two dead ends, I found the cause",
+      "exzh": "試了兩條死路後，我找到原因"
+     },
+     {
+      "k": "e0bq6gl6",
+      "en": "on the other hand",
+      "zh": "另一方面",
+      "t": 224,
+      "ex": "It is slow. On the other hand, it never breaks",
+      "exzh": "它很慢，但另一方面從來不會壞"
+     }
+    ],
+    "hear": [
+     "一直問為什麼，只會走到三種死路，所以沒有標準答案",
+     "沒有標準答案，你才能自己決定，這就是自由",
+     "答案不重要，去想的過程會讓你比較平靜"
+    ]
+   }
+  },
+  {
+   "id": "tlY0PkWxCW8",
+   "channel": "Goalcast",
+   "tag": "勵志",
+   "title": "Don't Be Afraid to Fail Big, To Dream Big - Denzel Washington | Goalcast",
+   "sec": 270,
+   "zh": "丹佐華盛頓：不要把很忙當成有進步",
+   "why": "他大學成績 1.7 快被退學，媽媽的美容院裡一位陌生人說了一句話，他記了一輩子",
+   "notes": {
+    "who": "演員丹佐華盛頓的畢業典禮演講精華",
+    "before": [
+     "GPA 滿分是 4，他只有 1.7",
+     "prophecy 是預言，發音要注意",
+     "中間有背景音樂和掌聲，算是真實場合的難度"
+    ],
+    "quiz": [
+     {
+      "q": "What did the woman in the beauty shop say?",
+      "o": [
+       "He should join the army",
+       "He should study harder",
+       "He would speak to millions of people"
+      ],
+      "a": 2,
+      "t": 35,
+      "x": "說他會走遍世界，對幾百萬人說話"
+     },
+     {
+      "q": "What are dreams without goals?",
+      "o": [
+       "Just dreams that lead to disappointment",
+       "The best kind",
+       "Something for children"
+      ],
+      "a": 0,
+      "t": 123,
+      "x": "有夢想也要有目標，還要每天做"
+     },
+     {
+      "q": "What should you not confuse?",
+      "o": [
+       "Money and time",
+       "Moving and making progress",
+       "Work and family"
+      ],
+      "a": 1,
+      "t": 192,
+      "x": "做很多事，不代表有前進"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e0ifu5qi",
+      "en": "outside the box",
+      "zh": "跳出框架",
+      "t": 105,
+      "ex": "We had no spare parts, so I thought outside the box",
+      "exzh": "沒有備品，所以我換個方法想"
+     },
+     {
+      "k": "e0xu79ao",
+      "en": "confuse movement with progress",
+      "zh": "把有在動當成有進步",
+      "t": 205,
+      "ex": "I plan first, so I do not confuse movement with progress",
+      "exzh": "我先計畫，才不會白忙一場"
+     },
+     {
+      "k": "e0db3983",
+      "en": "reach back",
+      "zh": "回頭幫後面的人",
+      "t": 234,
+      "ex": "When I get a job, I want to reach back and help others",
+      "exzh": "等我找到工作，我想回頭幫別人"
+     },
+     {
+      "k": "e0c6097b",
+      "en": "make a difference",
+      "zh": "帶來改變",
+      "t": 249,
+      "ex": "Small fixes make a difference for users",
+      "exzh": "小小的修正，對使用者差很多"
+     }
+    ],
+    "hear": [
+     "快被退學的他，被一句話點醒",
+     "夢想要有目標，目標要有每天的紀律",
+     "成功之後要回頭拉別人一把"
+    ]
+   }
+  },
+  {
+   "id": "vVnDE8wSrVo",
+   "channel": "Y Combinator",
+   "tag": "科技",
+   "title": "What Would Elon Musk Work On If He Were 22?",
+   "sec": 175,
+   "zh": "馬斯克：如果我現在 22 歲，會做哪三件事",
+   "why": "問題是「怎麼改變世界」，他先說不用改變世界，做一個小東西也很好",
+   "notes": {
+    "who": "Y Combinator 訪問馬斯克，2016 年的內容",
+    "before": [
+     "他講話會停頓、重來，這就是真實對話，不用每個字都聽懂",
+     "genetics 是遺傳學，bandwidth 是頻寬",
+     "這是 AI 熱潮之前的訪問，可以拿來對照現在"
+    ],
+    "quiz": [
+     {
+      "q": "Does your work have to change the world?",
+      "o": [
+       "Yes, or it is a waste",
+       "No, being useful is enough",
+       "Only if you are young"
+      ],
+      "a": 1,
+      "t": 10,
+      "x": "對別人有用就好，小遊戲、改善照片分享都算"
+     },
+     {
+      "q": "Which area does he put first?",
+      "o": [
+       "AI",
+       "Space",
+       "Electric cars"
+      ],
+      "a": 0,
+      "t": 48,
+      "x": "他說短期內最影響人類的是 AI"
+     },
+     {
+      "q": "What limits us when we use computers?",
+      "o": [
+       "The price",
+       "The battery",
+       "The slow link between brain and machine"
+      ],
+      "a": 2,
+      "t": 118,
+      "x": "我們和電腦之間的頻寬太小"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e0599qru",
+      "en": "go wrong",
+      "zh": "出錯",
+      "t": 79,
+      "ex": "I always plan for what could go wrong",
+      "exzh": "我會先想好哪裡可能出錯"
+     },
+     {
+      "k": "e0dsdgx9",
+      "en": "in the near term",
+      "zh": "短期內",
+      "t": 57,
+      "ex": "In the near term, I want to find a support role",
+      "exzh": "短期內我想找一份支援工作"
+     },
+     {
+      "k": "e0z7cjpm",
+      "en": "think about working on",
+      "zh": "考慮做",
+      "t": 8,
+      "ex": "What would you think about working on next",
+      "exzh": "你接下來會想做什麼"
+     },
+     {
+      "k": "e01998w3",
+      "en": "have to do with",
+      "zh": "和某事有關",
+      "t": 101,
+      "ex": "The error has to do with the time setting",
+      "exzh": "那個錯誤和時間設定有關"
+     }
+    ],
+    "hear": [
+     "不一定要改變世界，對很多人有一點用也很好",
+     "他選的三件事：AI、基因、大腦和電腦的連接",
+     "他當時就說，最重要的是讓 AI 往好的方向走"
+    ]
+   }
+  },
+  {
+   "id": "mH11ImPJeDc",
+   "channel": "Y Combinator",
+   "tag": "公司故事",
+   "title": "Mark Zuckerberg On Yahoo's Billion Dollar Offer",
+   "sec": 258,
+   "zh": "祖克柏：當年為什麼拒絕 10 億美元"
+  },
+  {
+   "id": "epwwGp2AA8k",
+   "channel": "Charlie Rose",
+   "tag": "人物",
+   "title": "Jerry Weintraub: Elvis, a Million-Dollar Check, and Me (Nov. 10, 1998) | Charlie Rose",
+   "sec": 313,
+   "zh": "他靠一張百萬美元支票，簽下貓王"
+  },
+  {
+   "id": "uCRBLKGaHtY",
+   "channel": "Y Combinator",
+   "tag": "自律",
+   "title": "Consume Information That Encourages You To Do More - Dalton Caldwell",
+   "sec": 312,
+   "zh": "少看讓你焦慮的，多看讓你想動手的"
+  },
+  {
+   "id": "a7BSGdyjAL4",
+   "channel": "The Tonight Show",
+   "tag": "人物",
+   "title": "How an Interview DISASTER Became a HUGE Success for Diary of a CEO's Steven Bartlett (Extended)",
+   "sec": 508,
+   "zh": "一場搞砸的訪談，怎麼變成最紅的節目"
+  },
+  {
+   "id": "bNpx7gpSqbY",
+   "channel": "TED",
+   "tag": "公司故事",
+   "title": "The single biggest reason why start-ups succeed | Bill Gross",
+   "sec": 401,
+   "zh": "新創會成功，最大的原因是什麼"
+  },
+  {
+   "id": "sibESmao22A",
+   "channel": "CNBC Make It",
+   "tag": "公司故事",
+   "title": "How I Built KIND Into A Multibillion-Dollar Business",
+   "sec": 399,
+   "zh": "KIND 能量棒怎麼做到幾十億美元"
+  },
+  {
+   "id": "NmEyx9TEkRw",
+   "channel": "Y Combinator",
+   "tag": "人生建議",
+   "title": "How to Create Luck - Dalton Caldwell, Y Combinator Partner",
+   "sec": 363,
+   "zh": "運氣可以自己創造嗎"
+  },
+  {
+   "id": "guXxy8LH2QM",
+   "channel": "TED",
+   "tag": "職場",
+   "title": "Looking for a job? Highlight your ability, not your experience | Jason Shen",
+   "sec": 390,
+   "zh": "找工作：讓人看見能力，不是經歷"
+  },
+  {
+   "id": "slW-vTxM374",
+   "channel": "60 Minutes",
+   "tag": "人物",
+   "title": "How Timothe Chalamet's drama teacher helped him change his life",
+   "sec": 320,
+   "zh": "改變提摩西夏勒梅一生的戲劇老師"
+  },
+  {
+   "id": "xAMde6OjqSU",
+   "channel": "Big Think",
+   "tag": "心態",
+   "title": "Your life needs more ��existential grit.�� Here��s how to find it | Kate Bowler",
+   "sec": 390,
+   "zh": "日子很難的時候，靠什麼撐下去"
+  },
+  {
+   "id": "l2AbxWr6I4s",
+   "channel": "Joe Rogan",
+   "tag": "財經",
+   "title": "Everyone Can Be Rich | Joe Rogan and Naval Ravikant",
+   "sec": 367,
+   "zh": "每個人都能變有錢嗎"
+  },
+  {
+   "id": "VAUt2j6juHU",
+   "channel": "Y Combinator",
+   "tag": "公司故事",
+   "title": "Mark Zuckerberg on Taking Risks and Finding Talented People",
+   "sec": 309,
+   "zh": "祖克柏談冒險和找人"
+  },
+  {
+   "id": "H14bBuluwB8",
+   "channel": "TED",
+   "tag": "自律",
+   "title": "Grit: The Power of Passion and Perseverance | Angela Lee Duckworth",
+   "sec": 373,
+   "zh": "恆毅力：比聰明更能預測成功的事"
+  },
+  {
+   "id": "Ydd2pdvdYG8",
+   "channel": "CNBC Make It",
+   "tag": "公司故事",
+   "title": "Justin's: How I Built A Peanut Butter Company And Sold It For $281 Million",
+   "sec": 396,
+   "zh": "花生醬公司怎麼賣到 2.81 億美元"
+  },
+  {
+   "id": "sAQfzHBpRsc",
+   "channel": "TED",
+   "tag": "勵志",
+   "title": "Mark Bezos: A life lesson from a volunteer firefighter",
+   "sec": 281,
+   "zh": "義工消防員學到的一課"
+  },
+  {
+   "id": "bwizqCZpSaA",
+   "channel": "Big Think",
+   "tag": "心態",
+   "title": "Let go of labels. Transform your life. | Ryan Holiday",
+   "sec": 313,
+   "zh": "放下你給自己的標籤"
+  },
+  {
+   "id": "CRoJGiQjbGQ",
+   "channel": "Joe Rogan",
+   "tag": "財經",
+   "title": "The Principles of Wealth Creation | Joe Rogan",
+   "sec": 232,
+   "zh": "創造財富的幾個原則"
+  },
+  {
+   "id": "0ITHly-bhJE",
+   "channel": "TED",
+   "tag": "勵志",
+   "title": "Drew Dudley: Everyday leadership",
+   "sec": 375,
+   "zh": "你可能早就改變過別人的人生"
+  },
+  {
+   "id": "Nol60DqEGNE",
+   "channel": "The Diary Of A CEO",
+   "tag": "自律",
+   "title": "How To Build A ROUTINE You��ll ACTUALLY Stick To! | Navy Seal Jocko Willink",
+   "sec": 463,
+   "zh": "海豹部隊教官：怎麼建立撐得住的作息"
+  },
+  {
+   "id": "XNbaR54Gpj4",
+   "channel": "TED",
+   "tag": "人生",
+   "title": "The psychology of your future self | Dan Gilbert",
+   "sec": 410,
+   "zh": "我們為什麼總是猜錯未來的自己"
+  },
+  {
+   "id": "VEIrQUXm_hY",
+   "channel": "Charlie Rose",
+   "tag": "人物",
+   "title": "George Lucas on the \"downside\" of Star Wars (Dec. 25, 2015) | Charlie Rose",
+   "sec": 187,
+   "zh": "盧卡斯談星際大戰的代價"
+  },
+  {
+   "id": "xJM_CQN8-ns",
+   "channel": "TED",
+   "tag": "職場",
+   "title": "3 ways to measure your adaptability -- and how to improve it | Natalie Fratto",
+   "sec": 391,
+   "zh": "怎麼看一個人適不適應得了改變"
+  },
+  {
+   "id": "e-or_D-qNqM",
+   "channel": "Big Think",
+   "tag": "心態",
+   "title": "Don��t chase happiness. Become antifragile | Tal Ben-Shahar | Big Think",
+   "sec": 434,
+   "zh": "不要追快樂，要越挫越強"
+  },
+  {
+   "id": "Ogce5D2XMZ0",
+   "channel": "TED",
+   "tag": "公司故事",
+   "title": "How I became an entrepreneur at 66 | Paul Tasner",
+   "sec": 418,
+   "zh": "66 歲才第一次創業"
+  },
+  {
+   "id": "6amgO4dIotk",
+   "channel": "Y Combinator",
+   "tag": "職場",
+   "title": "Working at Big Tech Companies Can Be a Trap - Michael Seibel",
+   "sec": 215,
+   "zh": "大公司的工作，為什麼可能是陷阱"
+  },
+  {
+   "id": "V74AxCqOTvg",
+   "channel": "TED",
+   "tag": "人物",
+   "title": "How to start a movement | Derek Sivers",
+   "sec": 342,
+   "zh": "一支舞講完，運動是怎麼開始的"
+  },
+  {
+   "id": "v32ZtHUEqYQ",
+   "channel": "Big Think",
+   "tag": "自律",
+   "title": "Why successful people set habits, not just goals | Wendy Wood",
+   "sec": 221,
+   "zh": "成功的人靠習慣，不只靠目標"
+  },
+  {
+   "id": "JlbwchclCBo",
+   "channel": "TED",
+   "tag": "人生",
+   "title": "What I learned from 2,000 obituaries | Lux Narayan",
+   "sec": 368,
+   "zh": "讀完 2,000 篇訃聞之後"
+  },
+  {
+   "id": "apf28jyKMmg",
+   "channel": "The Diary Of A CEO",
+   "tag": "人物",
+   "title": "Bear Grylls Reveals What Climbing Mount Everest Is Really Like",
+   "sec": 190,
+   "zh": "貝爾吉羅斯：爬聖母峰到底是什麼感覺"
+  },
+  {
+   "id": "pUmTQ-86-YI",
+   "channel": "Simon Sinek",
+   "tag": "心態",
+   "title": "Navigate and Embrace Change | Simon Sinek",
+   "sec": 273,
+   "zh": "Simon Sinek 談怎麼面對改變"
+  },
+  {
+   "id": "ZmNpeXTj2c4",
+   "channel": "TED",
+   "tag": "職場",
+   "title": "The Secret to Telling a Great Story �X in Less Than 60 Seconds | Jenny Hoyos",
+   "sec": 240,
+   "zh": "60 秒把一個故事講好"
+  },
+  {
+   "id": "SwdJnc94uQY",
+   "channel": "Charlie Rose",
+   "tag": "人物",
+   "title": "��I was born to be a warrior.�� Maria Sharapova on adversity (Oct 4, 2016) | Charlie Rose",
+   "sec": 175,
+   "zh": "莎拉波娃：我天生就是戰士"
+  },
+  {
+   "id": "JnfBXjWm7hc",
+   "channel": "TED",
+   "tag": "自律",
+   "title": "Try something new for 30 days | Matt Cutts",
+   "sec": 207,
+   "zh": "試一件新的事，30 天就好"
+  },
+  {
+   "id": "6SuFGpYQt0E",
+   "channel": "World Economic Forum",
+   "tag": "勵志",
+   "title": "Alibaba Founder Jack Ma: 'Harvard Rejected Me 10 Times'",
+   "sec": 180,
+   "zh": "馬雲：哈佛拒絕了我 10 次"
+  },
+  {
+   "id": "NHopJHSlVo4",
+   "channel": "TED",
+   "tag": "自律",
+   "title": "Keep your goals to yourself | Derek Sivers",
+   "sec": 226,
+   "zh": "目標不要先說出去"
+  },
+  {
+   "id": "APCWOBUZNjc",
+   "channel": "Big Think",
+   "tag": "人生",
+   "title": "How to live an intellectual life | Zena Hitz | Big Think",
+   "sec": 312,
+   "zh": "怎麼過有思考的生活"
+  }
+ ]
+}

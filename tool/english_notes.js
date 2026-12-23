@@ -1,13 +1,16 @@
-// 〈統整〉的〈英文〉：替今天這段整理「聽之前先知道」和 5 句用得到的說法（2026-12-24）
-// 使用者：「其他東西都不能再更好了嗎」→ 原本只給一個 YouTube 連結，聽完什麼都沒留下；現在句子會進〈三分鐘〉隔幾天考
-//   node tool/english_notes.js        替 state/english.json 的第一支整理（整理過就跳過），english.yml 挑完之後跑
-// 為什麼要重聽：AI 聽長片會把句子記錯或編出來。每一句都再切出前後幾十秒請它重新逐字寫一次，兩次對得上才留，對不上就丟掉
+// 〈統整〉的〈英文〉：替短聽力整理「聽之前先知道」、三題聽力和 4 個用得到的說法（2026-12-24）
+// 使用者：「我是想要學習聽力」→ 先聽、答題、再一句一句聽；說法會進〈三分鐘〉隔幾天考
+//   node tool/english_notes.js        今天和下一支還沒整理的就整理，存回 data/english/listen.json；english.yml 挑完之後跑
+//   node tool/english_notes.js ID     只整理片單裡的那一支
+// 片單前 20 支是先整理好的（對過英文字幕），不會再跑
+// 為什麼要重聽：AI 會把句子記錯或編出來。每個說法都再切出前後幾十秒請它重新逐字寫一次，對得上才留；題目不給答案請它重新作答，答案一樣才留
+// 只存片語和秒數，不存原句：要聽原句就回到影片那一秒
 // 整理不出來不影響推薦：頁面就跟以前一樣只有影片
 const fs = require('fs');
 const path = require('path');
-const STATE = path.join(__dirname, '..', 'state/english.json');
+const STATE = path.join(__dirname, '..', 'state/english.json'), LISTEN = path.join(__dirname, '..', 'data/english/listen.json');
 const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'];  // 和 tool/english.js 同一組
-const KEEP = 5, MAX_SEG = 40 * 60, ARCHIVE = 150;
+const KEEP = 4, ARCHIVE = 200;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function gemini(parts, json) {
@@ -30,15 +33,19 @@ async function gemini(parts, json) {
 }
 const clip = (id, from, to) => ({ fileData: { fileUri: 'https://www.youtube.com/watch?v=' + id }, videoMetadata: { startOffset: Math.max(0, from) + 's', endOffset: to + 's' } });
 
-const PROMPT = p => `這是英文節目 ${p.channel}〈${p.title}〉的其中一段。聽眾是台灣人，住墨爾本，做過 IT 工程師，英文中上，正在找 IT 支援的工作，明年讀資訊碩士。請幫他聽得懂、也留下用得到的英文
+const PROMPT = p => `這是英文影片 ${p.channel}〈${p.title}〉。聽眾是台灣人，住墨爾本，做過 IT 工程師，英文中上，正在找 IT 支援的工作，明年讀資訊碩士。請幫他聽得懂、也留下用得到的英文
 
 輸出 JSON：
-{"who":"這段在講話的人是誰、什麼身分，20–40 字","before":["三件聽之前先知道會更好懂的背景，每條 20–45 字"],"hear":["這段真的講到的三個重點，照出現順序，每條 20–45 字，要有具體的人、數字或轉折"],"phrases":[{"en":"","quote":"","at":"mm:ss","zh":"","ex":"","exzh":""}]}
+{"why":"一句話說他為什麼會想聽，25–45 字，要具體講會聽到什麼，不要誇飾","who":"在講話的人是誰、什麼身分，15–35 字","before":["三件聽之前先知道會更好懂的背景，每條 20–45 字"],"hear":["這段真的講到的三個重點，照出現順序，每條 20–45 字，要有具體的人、數字或轉折"],"quiz":[{"q":"","o":["","",""],"a":0,"at":"mm:ss","x":""}],"phrases":[{"en":"","quote":"","at":"mm:ss","zh":"","ex":"","exzh":""}]}
 
-phrases 給 9 個，挑選原則：
+quiz 給 4 題聽力理解題，照出現順序：
+- q 和 o：簡單的英文，題目 6–14 個字，三個選項各 2–10 個字、長短差不多，只有一個對；要聽懂內容才答得出來，不能靠常識猜到，也不要直接照抄講者的句子
+- a：正確選項的編號，從 0 開始，四題要分散；at：答案出現的時間；x：一句中文說明，10–25 字
+
+phrases 給 8 個，挑選原則：
 - en：2–6 個字的片語或說法，工作、面試、日常對話都用得到；不要專有名詞、不要太簡單（例如 a lot of）、不要罕見俚語、不要粗話
 - quote：講者說出這個片語的原句，逐字照抄，5–14 個字，太長就截取包含片語的那一小段；一定要真的有講，不確定就不要放
-- at：那一句出現的時間，從這段影片的開頭算起
+- at：那一句出現的時間
 - zh：這個片語的意思，4–14 字
 - ex：一句他在面試或 IT 支援工作會說的完整英文，用到同一個片語，8–16 個字，自然的口語
 - exzh：ex 的中文
@@ -67,9 +74,15 @@ function usable(x) {
   return e.length >= 2 && e.length <= 7 && q.length >= 4 && q.length <= 15 && secs(x.at) != null && /[\u4e00-\u9fff]/.test(x.zh || '') && words(x.ex).length >= 5 && /[\u4e00-\u9fff]/.test(x.exzh || '') && ratio(x.en, x.quote) >= 0.75;
 }
 
-async function verify(p, x, end) {
-  const s = secs(x.at), tries = [p.start + s].concat(s >= p.start && p.start ? [s] : []).filter(t => t < end + 30);  // 有時候會回整支影片的時間
-  for (const t of tries) {
+// 不給答案重新作答，答案一樣的才留
+async function answer(p, qs) {
+  const j = JSON.parse(await gemini([clip(p.id, 0, p.sec), { text: 'Answer these listening questions using only this video. If none or more than one option is right, answer -1.\n' + JSON.stringify(qs.map(q => ({ q: q.q, options: q.o }))) + '\nReturn JSON only: {"a":[index, ...]}' }], true));
+  const a = (Array.isArray(j) ? j : j.a) || []; return qs.filter((q, i) => Number(a[i]) === q.a);
+}
+const okQuiz = (q, sec) => q && words(q.q).length >= 4 && Array.isArray(q.o) && q.o.length === 3 && q.o.every(o => words(o).length) && new Set(q.o.map(o => words(o).join(' '))).size === 3 && [0, 1, 2].includes(q.a) && secs(q.at) != null && secs(q.at) < sec && /[\u4e00-\u9fff]/.test(q.x || '');
+
+async function verify(p, x) {
+  for (const t of [secs(x.at)].filter(t => t < p.sec)) {
     const text = await gemini([clip(p.id, t - 15, t + 25), { text: 'Transcribe every word spoken in this clip, verbatim, in English. Output only the transcript.' }]).catch(() => '');
     await sleep(7000);
     if (ratio(x.quote, text) >= 0.85 && ratio(x.en, text) >= 0.99) return t;
@@ -78,29 +91,42 @@ async function verify(p, x, end) {
 }
 
 async function notes(p) {
-  const end = p.start + Math.min(MAX_SEG, (p.seg || 30) * 60), j = JSON.parse(await gemini([clip(p.id, p.start, end), { text: PROMPT(p) }], true));
+  const j = JSON.parse(await gemini([clip(p.id, 0, p.sec), { text: PROMPT(p) }], true));
   const list = (Array.isArray(j) ? j[0] : j) || {}, cand = (list.phrases || []).filter(usable), ph = [], seen = {};
+  await sleep(7000);
+  const quiz = (await answer(p, (list.quiz || []).filter(q => okQuiz(q, p.sec)))).slice(0, 3).map(q => ({ q: en(q.q, 120), o: q.o.map(o => en(o, 80)), a: q.a, t: Math.max(0, secs(q.at) - 2), x: zh(q.x, 50) }));
+  if (quiz.length < 2) throw new Error(p.id + ' 題目重新作答對不上');
   await sleep(7000);
   for (const x of cand) {
     if (ph.length >= KEEP) break;
     const k = words(x.en).join(' '); if (seen[k]) continue; seen[k] = 1;
-    const t = await verify(p, x, end);
-    if (t != null) ph.push({ k: 'e' + fnv(k), en: en(x.en, 50), q: en(x.quote, 110), t, zh: zh(x.zh, 24), ex: en(x.ex, 130), exzh: zh(x.exzh, 60) });
+    const t = await verify(p, x);
+    if (t != null) ph.push({ k: 'e' + fnv(k), en: en(x.en, 50), t, zh: zh(x.zh, 24), ex: en(x.ex, 130), exzh: zh(x.exzh, 60) });
   }
-  console.log('片語 ' + (list.phrases || []).length + ' 個，格式對 ' + cand.length + ' 個，重聽對得上 ' + ph.length + ' 個');
+  console.log(p.zh + '：題目 ' + quiz.length + ' 題，片語 ' + (list.phrases || []).length + ' 個，格式對 ' + cand.length + ' 個，重聽對得上 ' + ph.length + ' 個');
   const pts = a => (Array.isArray(a) ? a : []).map(s => zh(s, 80)).filter(Boolean).slice(0, 3);
-  return { who: zh(list.who, 70), before: pts(list.before), hear: pts(list.hear), ph };
+  return { why: zh(list.why, 80), notes: { who: zh(list.who, 70), before: pts(list.before), quiz, ph, hear: pts(list.hear) } };
+}
+// 句子要等真的輪到那天才進〈三分鐘〉
+function archive(st) {
+  const p = (st.picks || [])[0]; if (!p || p.long || !p.notes) return;
+  const have = new Set((st.phrases || []).map(x => x.k));
+  st.phrases = p.notes.ph.filter(x => !have.has(x.k)).map(x => Object.assign({ id: p.id, ch: p.channel, d: st.date }, x)).concat(st.phrases || []).slice(0, ARCHIVE);
 }
 
 async function main() {
-  const st = JSON.parse(fs.readFileSync(STATE, 'utf8')), p = (st.picks || [])[0];
-  if (!p) return console.log('今天沒有推薦，不用整理');
-  if (p.notes) return console.log('整理過了');
-  p.notes = await notes(p);
-  if (!p.notes.hear.length && !p.notes.ph.length) throw new Error('沒有整理出東西');
-  const have = new Set((st.phrases || []).map(x => x.k));
-  st.phrases = p.notes.ph.filter(x => !have.has(x.k)).map(x => Object.assign({ id: p.id, ch: p.channel, d: st.date }, x)).concat(st.phrases || []).slice(0, ARCHIVE);  // 〈三分鐘〉考的句子
+  const st = JSON.parse(fs.readFileSync(STATE, 'utf8')), f = JSON.parse(fs.readFileSync(LISTEN, 'utf8')), only = process.argv[2];
+  const todo = (only ? [only] : (st.picks || []).filter(p => !p.long).slice(0, 2).map(p => p.id)).map(id => f.talks.find(t => t.id === id)).filter(t => t && !t.notes);
+  for (const t of todo) {
+    const r = await notes(t).catch(e => { console.log('::warning::' + t.id + ' 沒有整理出來：' + e.message.slice(0, 300)); return null; });
+    if (!r) continue;
+    t.notes = r.notes; if (!t.why) t.why = r.why;
+    const p = (st.picks || []).find(p => p.id === t.id); if (p) { p.notes = t.notes; p.why = p.why || t.why; }
+    fs.writeFileSync(LISTEN, JSON.stringify(f, null, 1) + '\n');
+  }
+  if (!todo.length) console.log('都整理過了');
+  archive(st);
   fs.writeFileSync(STATE, JSON.stringify(st, null, 1) + '\n');
 }
-module.exports = { ratio, usable, secs, words, zh };
-if (require.main === module) main().catch(e => { console.log('::warning::英文重點沒有整理出來：' + e.message.slice(0, 300)); });
+module.exports = { ratio, usable, okQuiz, archive, secs, words, zh };
+if (require.main === module) main().catch(e => { console.log('::warning::英文沒有整理出來：' + e.message.slice(0, 300)); });
