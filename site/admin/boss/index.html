@@ -315,6 +315,28 @@
   nav a.on { color:var(--acc); }
   a, button { outline:none; } a:focus-visible, button:focus-visible { outline:2px solid var(--acc); outline-offset:2px; border-radius:8px; }
   svg { display:block; }
+
+  /* ===== 求職（12-24）：先講結果，再給一個建議；電腦和手機共用同一段 ===== */
+  body:not(.w) .jtop h1 { font-size:23px; line-height:32px; } @media (max-width:359px) { body:not(.w) .jtop h1 { font-size:20px; } }
+  .jsub { margin:4px 0 0; font-size:15px; line-height:23px; color:var(--muted); }
+  .jx { display:grid; gap:12px; } .jx > *, .jcol > * { min-width:0; margin:0 !important; } .jx .jc { padding:18px 16px; overflow:visible; }
+  .jcol { display:grid; gap:12px; align-content:stretch; }
+  .jh { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:12px; } .jh h2 { margin:0; padding:0; font-size:17px; line-height:24px; font-weight:700; color:var(--ink); letter-spacing:0; text-transform:none; }
+  .jh > span, .jm { font-size:13px; line-height:20px; color:var(--muted); } .jh > button { font:inherit; font-size:13px; line-height:20px; color:var(--acc-t); background:none; border:0; padding:6px 0; margin:-6px 0; cursor:pointer; white-space:nowrap; }
+  .jk { display:grid; grid-template-columns:1fr 1fr; gap:16px 12px; } .jk .v { font-size:26px; line-height:34px; font-weight:700; font-variant-numeric:tabular-nums; } .jk > div:first-child .v { color:var(--acc); }
+  .jadv .t { white-space:normal; overflow:visible; font-size:19px; line-height:29px; font-weight:700; margin:4px 0 12px; } .jadv li { font-size:15px; line-height:23px; padding:10px 0; border-top:1px solid var(--warm-l); } .jadv ul { margin:0; padding:0; list-style:none; } .jadv li:last-child { padding-bottom:0; }
+  .jr { display:grid; grid-template-columns:78px minmax(0,1fr) auto; gap:12px; align-items:center; padding:10px 0; font-size:15px; line-height:22px; } .jr .jm { min-width:76px; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .jb { display:flex; gap:2px; height:10px; } .jb i { display:block; border-radius:3px; background:var(--bar-hi); min-width:3px; } .jb i.n, .jl i.n { background:var(--jn); } .jb i.y, .jl i.y { background:#7FAF1E; }
+  :root { --jn:#C9D2CC; } :root[data-theme="dark"] { --jn:#454E49; } @media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) { --jn:#454E49; } }
+  .jl { display:flex; gap:16px; margin-top:8px; font-size:13px; line-height:20px; color:var(--muted); } .jl i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; background:var(--bar-hi); }
+  .ja { display:grid; grid-template-columns:repeat(3,1fr); } .ja > div { padding-left:16px; border-left:1px solid var(--hair); } .ja > div:first-child { padding-left:0; border-left:0; } .ja .v { font-size:24px; line-height:32px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .jft { margin:14px 0 0; padding-top:12px; border-top:1px solid var(--hair); font-size:13px; line-height:20px; color:var(--muted); }
+  .jf { display:flex; gap:8px 14px; align-items:center; padding:12px 0; border-top:1px solid var(--hair); } .jf .g { flex:1; min-width:0; } .jf b { display:block; font-size:15px; line-height:22px; font-weight:600; overflow-wrap:anywhere; } .jf .jm { white-space:nowrap; font-variant-numeric:tabular-nums; } .jf .g .jm { display:block; white-space:normal; } .jf:last-child { padding-bottom:0; }
+  .jrec .jf > .jm:last-child { min-width:42px; text-align:right; }
+  body.w .jx, body.w .jcol { gap:20px; } body.w .jx .jc { padding:20px 24px 22px; } body.w .jx { grid-template-columns:repeat(12,minmax(0,1fr)); margin-top:20px; } body.w .jx > * { grid-column:span 12; }
+  body.w .jr { grid-template-columns:96px minmax(0,1fr) auto; gap:16px; } body.w .jcat { display:flex; flex-direction:column; } body.w .jcat .rs { flex:1; display:flex; flex-direction:column; justify-content:space-between; }
+  @media (min-width:1181px) { body.w .jx > .j5 { grid-column:span 5; } body.w .jx > .j7 { grid-column:span 7; } }
+  @media (max-width:1180px) { body.w .jcol { grid-template-columns:1fr 1fr; } }
 </style>
 </head>
 <body>
@@ -327,6 +349,7 @@
   <a href="#en" data-tab="en"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8M8 4v2M5.5 6c.8 3 3 5.5 6 7"/><path d="M11 6c-.6 3-3 6-6.5 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/></svg>英文</a>
   <a href="#mo" data-tab="mo"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-2.7-7-6.6 0-3 2-5 3.5-6.4.3 1.7 1.2 2.9 2.4 3.4C10.6 8 12 5.3 14.5 3c.4 3.2 4.5 5.7 4.5 11.1C19 18.2 16 21 12 21z"/><path d="M12 21c-1.7 0-3-1.2-3-2.9 0-1.6 1.3-2.6 2.2-3.6.4 1.1 1.1 1.6 1.8 1.8.3-.9.8-1.7 1.4-2.2.4 1.2 1.6 2.2 1.6 4 0 1.7-1.3 2.9-4 2.9z"/></svg>勵志</a>
 </div></nav>
+<script src="job.js"></script>
 <script src="/admin/rules.js"></script>
 <script src="/admin/timeline.js"></script>
 <script>
@@ -491,25 +514,41 @@ const supplyWhen = p => p.late ? '等網站更新' : when(p.at);
 let CF = '全部', CN = 25;
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1XIvTKCYCsEGJ0SPF0Fu315Hfp5SNzqpamENhE_N4Heo/edit';
 const stPill = t => '<span class="pill ' + (/未|拒/.test(t) ? '' : /面試|回覆|錄取|offer/i.test(t) ? 'ok' : 'warn') + '">' + esc(t) + '</span>';
+let JA = false;  // 全部紀錄打開了沒
+const jm = () => window.FMJob && D.career ? FMJob.jobModel(D.career, ago(0)) : null;
+const jCo = r => FMJob.blank(r.company) ? '信裡沒寫公司' : r.company, jTi = r => FMJob.blank(r.title) ? '信裡沒寫職位' : r.title, jSt = r => r.yes || r.no ? r.status : '等待中';
+function jobBody(m, c) {
+  if (!m.total) return WIDE ? wEmpty('投出第一封之後，這裡會開始算哪一類有人回') : '<div class="card"><div class="empty">投出第一封之後，這裡會開始算哪一類有人回</div></div>';
+  const K = WIDE ? 'wc' : 'card', max = Math.max(1, ...m.cats.map(x => x.n)), W = n => 'style="width:' + (n / max * 100).toFixed(1) + '%"', A = m.advice, old = Math.max(0, ...m.wait.map(r => r.age));
+  const kp = [['有回覆', m.rep.length, '面試、回覆、錄取'], ['等待中', m.wait.length, m.ages[2] ? m.ages[2] + ' 封超過 14 天' : '都在 14 天內'], ['未錄取', m.rej.length, m.took ? '最慢 ' + m.took[1] + ' 天回' : '還沒有拒絕信'], ['近 7 天投遞', m.week, '上週 ' + m.lastWeek]];
+  let h = WIDE ? wKpis(kp) : '<div class="card slab jc" style="padding:16px;margin-bottom:12px"><div class="jk">' + kp.map(x => '<div><div class="jm">' + x[0] + '</div><div class="v">' + x[1] + '</div><div class="jm">' + x[2] + '</div></div>').join('') + '</div></div>';
+  h += '<div class="jx"><div class="jcol j5"><div class="' + K + ' jc warm jadv"><div class="jm">這週只改一件事</div><div class="t">' + esc(A.title) + '</div><ul>' + A.why.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>'
+    + '<div class="' + K + ' jc"><div class="jh"><h2>等多久了</h2><span>' + m.wait.length + ' 封</span></div><div class="ja">' + ['7 天內', '8–14 天', '超過 14 天'].map((t, i) => '<div><div class="jm">' + t + '</div><div class="v">' + m.ages[i] + '</div></div>').join('') + '</div>'
+    + (m.wait.length ? '<p class="jft">' + (FMJob.holiday(ago(0)) ? '聖誕到新年很多公司放假，追蹤信 1/5 後再寄' : '等最久的一封已經 ' + old + ' 天') + '</p>' : '') + '</div></div>';
+  h += '<div class="' + K + ' jc j7 jcat"><div class="jh"><h2>投到哪一類</h2><span>全部 ' + m.total + ' 封</span></div><div class="rs">' + m.cats.map(x => { const w = x.n - x.no - x.yes; return '<div class="jr"><span>' + esc(x.name) + '</span><div class="jb">' + (x.yes ? '<i class="y" ' + W(x.yes) + '></i>' : '') + (w ? '<i ' + W(w) + '></i>' : '') + (x.no ? '<i class="n" ' + W(x.no) + '></i>' : '') + '</div><span class="jm">' + x.n + ' 封' + (x.yes ? '・回 ' + x.yes : '・拒 ' + x.no) + '</span></div>'; }).join('')
+    + '</div><div class="jl">' + (m.rep.length ? '<span><i class="y"></i>有回覆</span>' : '') + '<span><i></i>等待中</span><span><i class="n"></i>未錄取</span></div></div>';
+  const st = m.stale, sh = JO ? st : st.slice(0, 6), lost = m.lost, ch = [...new Set(lost.map(r => r.channel))].join('、');
+  h += '<div class="' + K + ' jc j7"><div class="jh"><h2>超過 14 天沒消息</h2><span>' + (st.length + lost.length) + ' 封</span></div>'
+    + (st.length + lost.length ? sh.map(r => '<div class="jf"><div class="g"><b>' + esc(jTi(r)) + '</b><span class="jm">' + esc(jCo(r)) + '</span></div><span class="jm">' + md(r.date) + ' 投・' + r.age + ' 天</span></div>').join('')
+      + (st.length > sh.length ? '<div class="jf"><button class="' + (WIDE ? 'wbtn' : 'btn full') + '" id="jold">再看 ' + (st.length - sh.length) + ' 封</button></div>' : '')
+      + (lost.length ? '<div class="jf"><div class="g"><b>另外 ' + lost.length + ' 封' + (ch ? '（' + esc(ch) + '）' : '') + '</b><span class="jm">信裡沒寫公司，沒辦法追</span></div><span class="jm">最久 ' + Math.max(...lost.map(r => r.age)) + ' 天</span></div>' : '') : '<div class="jm">目前沒有拖太久的</div>') + '</div>';
+  h += '<div class="' + K + ' jc j5 jrec"><div class="jh"><h2>最近投遞</h2><button id="jall">' + (JA ? '收起全部紀錄' : '看全部 ' + m.total + ' 封') + '</button></div>' + (m.rows.length ? m.rows.slice(0, Math.max(5, Math.min(7, sh.length + (lost.length ? 1 : 0)))).map(r => '<div class="jf"><div class="g"><b>' + esc(jTi(r)) + '</b><span class="jm">' + esc(jCo(r)) + '</span></div><span class="jm">' + md(r.date) + '</span><span class="jm">' + esc(jSt(r)) + '</span></div>').join('') : '<div class="jm">還沒有投遞紀錄</div>') + '</div>';
+  return h + '</div>' + (JA ? '<div id="jlist" style="scroll-margin-top:76px;margin-top:' + (WIDE ? 20 : 12) + 'px">' + jobAll(m) + '</div>' : '') + (c.updated ? '<p class="' + (WIDE ? 'wnote' : 'note') + '">' + esc(c.updated) + '（墨爾本）從 Gmail 更新，每小時一次' + (WIDE ? '' : '・<a href="' + SHEET_URL + '">打開試算表</a>') + '</p>' : '');
+}
+let JO = false;  // 超過 14 天的全部打開了沒
+function jobAll(m) {
+  const s = {}; m.rows.forEach(r => { s[jSt(r)] = (s[jSt(r)] || 0) + 1; });
+  const st = ['全部'].concat(Object.entries(s).sort((a, b) => b[1] - a[1]).map(x => x[0])); if (!st.includes(CF)) CF = '全部';
+  const rows = m.rows.filter(r => CF === '全部' || jSt(r) === CF), show = rows.slice(0, CN), left = rows.length - show.length;
+  const seg = '<div class="' + (WIDE ? 'wseg' : 'seg') + '">' + st.map(k => '<button data-cf="' + esc(k) + '"' + (k === CF ? ' class="on"' : '') + '>' + esc(k) + (k === '全部' ? '' : ' ' + s[k]) + '</button>').join('') + '</div>';
+  if (WIDE) return '<div class="wc"><div class="wc-h" style="padding-bottom:14px"><h2>全部投遞紀錄</h2>' + seg + '</div><table class="wt"><thead><tr><th>職位</th><th>公司</th><th style="width:150px">類型</th><th style="width:100px">管道</th><th style="width:72px">日期</th><th style="width:110px">狀態</th></tr></thead><tbody>'
+    + show.map(r => '<tr><td>' + esc(jTi(r)) + '</td><td class="q">' + esc(jCo(r)) + '</td><td class="m">' + esc(FMJob.NAME[r.cat]) + '</td><td class="m">' + esc(r.channel) + '</td><td class="m">' + md(r.date) + '</td><td>' + jobDot(jSt(r)) + '</td></tr>').join('') + '</tbody></table>' + (left > 0 ? '<button class="wmore" id="cmore">再看 ' + Math.min(25, left) + ' 筆，共 ' + rows.length + ' 筆</button>' : '') + '</div>';
+  return seg + '<div class="card">' + show.map(r => '<div class="row"><div class="g"><div class="t">' + esc(jTi(r)) + '</div><div class="s">' + esc(jCo(r)) + '・' + esc(r.channel) + '・' + md(r.date) + '</div></div>' + stPill(jSt(r)) + '</div>').join('') + '</div>' + (left > 0 ? '<button class="btn full" id="cmore">再看 ' + Math.min(25, left) + ' 筆</button>' : '');
+}
 function pageJob() {
-  let h = pageHead('求職', '墨爾本 IT 兼職・自動投遞');
-  const c = D.career;
-  if (!c) return h + '<div class="card"><div class="empty">' + (ERR.career ? esc(ERR.career) : '讀取中…') + '</div></div>';
-  const s = c.byStatus || {};
-  const replied = Object.keys(s).filter(k => /回覆|面試|offer|錄取/i.test(k) && !/未/.test(k)).reduce((n, k) => n + s[k], 0);
-  h += C1 + '<div class="grid3"><div class="mini hl"><div class="v">' + c.week + '</div><div class="l">近 7 天</div></div><div class="mini"><div class="v' + (replied ? ' ok' : '') + '">' + replied + '</div><div class="l">有回覆</div></div><div class="mini"><div class="v">' + c.total + '</div><div class="l">總共</div></div></div>';
-  const days = []; for (let i = 13; i >= 0; i--) { const d = ago(i); days.push({ d, v: (c.daily || {})[d] || 0 }); }
-  h += '<h2>每天投幾封・近 14 天　' + delta(pct(c.week, c.lastWeek)) + ' 比上週</h2><div class="card pad">' + bars(days, String) + '</div>';
-  h += C2 + '<h2>投遞紀錄</h2>';
-  if (!c.rows) return h + '<div class="card"><div class="row"><div class="g s">明細還沒連上，目前只看得到數字</div></div></div>';
-  const st = ['全部'].concat(Object.entries(s).sort((a, b) => b[1] - a[1]).map(x => x[0]));
-  if (!st.includes(CF)) CF = '全部';
-  const rows = c.rows.filter(r => CF === '全部' || r.status === CF);
-  h += '<div class="seg">' + st.map(k => '<button data-cf="' + esc(k) + '"' + (k === CF ? ' class="on"' : '') + '>' + esc(k) + '</button>').join('') + '</div>';
-  h += '<div class="card">' + (rows.length ? rows.slice(0, CN).map(r => '<div class="row"><div class="g"><div class="t">' + esc(r.title || '（沒有職位名稱）') + '</div><div class="s">' + esc(/信中沒寫|^$/.test(r.company) ? '公司沒寫' : r.company) + '・' + esc(r.channel) + '・' + esc(md(r.date)) + '</div></div>' + stPill(r.status) + '</div>').join('') : '<div class="row"><div class="g s">沒有這個狀態的紀錄</div></div>') + '</div>';
-  if (rows.length > CN) h += '<button class="btn full" id="cmore">再看 ' + Math.min(25, rows.length - CN) + ' 筆</button>';
-  h += '<p class="note">每小時從 Gmail 自動更新・' + esc(c.updated || '') + '（墨爾本）・要改內容才需要<a href="' + SHEET_URL + '">打開試算表</a></p>';
-  return h;
+  const c = D.career, m = jm();
+  if (!m) return pageHead('求職', '墨爾本 IT 兼職') + '<div class="card"><div class="empty">' + (ERR.career ? esc(ERR.career) : c ? '明細還沒連上，目前只知道投了 ' + num(c.total) + ' 封' : '讀取中…') + '</div></div>';
+  return (DEMO ? '<div class="demo">示意資料（在電腦上預覽），正式版讀真實資料</div>' : '') + '<div class="top jtop"><div><h1>' + esc(m.title) + '</h1><p class="jsub">' + esc(m.sub) + '</p></div></div>' + jobBody(m, c);
 }
 
 // ===== 英文：每天推一段英文深度對談（tool/english.js 挑，state/english.json）=====
@@ -597,7 +636,7 @@ function pageMo() {
 // ===== 指揮台（首頁）=====
 // 12-23 使用者：「能不能做到極致，如果你的老闆是馬斯克、黃仁勳，你會怎麼設計」→ 照建議做
 // 三個原則：只顯示例外（正常的事不佔版面）、每條線對目標、一個畫面看完五條線；完整時間表移到 #today
-const GOALS = { views: 20000, supply: 7, jobs: 20 };  // 每週目標（使用者 12-23 同意的建議值）
+const GOALS = { views: 20000, supply: 7 };  // 每週目標（使用者 12-23 同意的建議值）；求職 12-24 起不看投幾封，看有沒有回覆
 function spark(vals, w = 120, h = 28) {
   if (!vals.length) return '';
   const max = Math.max(1, ...vals), min = Math.min(...vals), rg = Math.max(1, max - min), st = w / Math.max(1, vals.length - 1);
@@ -629,13 +668,14 @@ function cmdModel(now) {
     const n7 = vals.reduce((a, b) => a + b, 0);
     L.push({ k: 'data/supply', n: '供應鏈分析', m: n7 + ' 篇 / 目標 ' + GOALS.supply + ' 篇・排程中 ' + (m.scheduled || []).length, r: n7 / GOALS.supply, sp: vals, st: goalWord(n7 / GOALS.supply), gap: n7 < GOALS.supply ? '供應鏈還差 ' + (GOALS.supply - n7) + ' 篇' : '' });
   } else L.push({ k: 'data/supply', n: '供應鏈分析', m: ERR.morning ? '讀不到：' + ERR.morning : '讀取中…' });
-  // 求職：近 7 天投遞對目標；近 7 天有回覆的放到「要你處理」
+  // 求職：看有沒有回覆，不催投遞數（12-24）；近 7 天有回覆的放到「要你處理」
   const c = D.career;
   if (c) {
-    const vals = []; for (let i = 6; i >= 0; i--) vals.push((c.daily || {})[ago(i)] || 0);
     const rep = (c.rows || []).filter(x => /回覆|面試|錄取|offer/i.test(x.status) && !/未/.test(x.status) && x.date > ago(7));
     rep.slice(0, 3).forEach(x => X.push({ t: '求職：' + (/信中沒寫|^$/.test(x.company) ? '有公司' : x.company) + ' ' + x.status, s: (x.title || '') + '・' + md(x.date), btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="https://mail.google.com/" target="_blank" rel="noopener">打開信箱</a>' }));
-    L.push({ k: 'job', n: '求職', m: '投遞 ' + c.week + ' / 目標 ' + GOALS.jobs + (rep.length ? '・回覆 ' + rep.length : ''), r: c.week / GOALS.jobs, sp: vals, st: rep.length ? '有回覆' : goalWord(c.week / GOALS.jobs), hot: rep.length > 0, gap: c.week < GOALS.jobs ? '求職還差 ' + (GOALS.jobs - c.week) + ' 封' : '' });
+    const m = jm();
+    if (m) L.push({ k: 'job', n: '求職', m: '回覆 ' + m.rep.length + '・等待 ' + m.wait.length + (WIDE ? '・這週：' + m.advice.title : ''), sub: m.advice.title, st: m.rep.length ? m.rep.length + ' 家回覆' : '還沒有回覆', hot: rep.length > 0, hint: m.rep.length ? '' : m.total ? '求職還在等第一個回覆' : '' });
+    else L.push({ k: 'job', n: '求職', m: '投了 ' + num(c.total) + ' 封', st: '' });
   } else L.push({ k: 'job', n: '求職', m: ERR.career ? '讀不到：' + ERR.career : '讀取中…' });
   // 英文：今天這一集準備好沒
   const e = D.english;
@@ -661,7 +701,7 @@ function cmdStrip(list, now) {
 function cmdHead(X, L, list, now) {
   const next = list.find(x => x.st === 'wait'), v = L.find(l => l.k === 'data'), G = L.filter(l => l.gap != null), sent = list.filter(x => x.st === 'ok').length;
   const a = list.length && !next ? '今天的內容都發完了' : v && v.ch != null && Math.abs(v.ch) >= 5 ? '觀看比前 7 天' + (v.ch > 0 ? '多 ' : '少 ') + Math.abs(v.ch) + '%' : v && v.r != null ? (v.r >= 1 ? '觀看達標了' : '觀看離目標還差 ' + num(v.left)) : '';
-  const far = G.filter(l => l.gap).sort((x, y) => x.r - y.r)[0], b = far ? far.gap : G.length === 2 ? '供應鏈和求職都達標' : '';
+  const far = G.filter(l => l.gap).sort((x, y) => x.r - y.r)[0], job = L.find(l => l.k === 'job'), b = far ? far.gap : (job && job.hint) || (G.length ? '供應鏈達標了' : '');
   const title = X.length ? '今天有 <span class="bad">' + X.length + ' 件事</span>要你處理' : [a, b].filter(Boolean).map((t, i, A) => '<span style="display:inline-block">' + t + (i < A.length - 1 ? '，' : '') + '</span>').join('') || '讀取中…';
   const sub = [];
   if (list.length) sub.push((sent ? '今天發了 ' + sent + ' 個' : '今天還沒開始發') + (next ? '，下一個是 ' + melHM(next.t) + ' 的' + esc(next.name) + '，' + esc(until(next.t - now)) : ''));
@@ -745,9 +785,9 @@ function cardSupply(cls) {
   return h + (rows.join('') || '<div class="wempty">還沒有上線的文章</div>') + '</div>';
 }
 function cardJob(cls) {
-  const c = D.career, h = '<div class="wc ' + cls + '"><div class="wc-h"><h2>最近投遞</h2><a href="#job">全部</a></div>';
-  if (!c || !(c.rows || []).length) return h + wFill('career', c && (c.rows ? '還沒有投遞紀錄' : '明細還沒連上，目前只看得到數字')) + '</div>';
-  return h + c.rows.slice(0, 5).map(x => '<div class="wl"><div class="g one">' + esc(x.title || '沒有職位名稱') + '<span class="s">　' + esc(/信中沒寫|^$/.test(x.company) ? '公司沒寫' : x.company) + '</span></div>' + jobDot(x.status) + '</div>').join('') + '</div>';
+  const c = D.career, m = jm(), h = '<div class="wc ' + cls + '"><div class="wc-h"><h2>求職這週只改一件事</h2><a href="#job">打開</a></div>';
+  if (!m || !m.total) return h + wFill('career', c && (m ? '還沒有投遞紀錄' : '明細還沒連上，目前只看得到數字')) + '</div>';
+  return h + '<div class="wl"><div class="g" style="font-size:15px;line-height:23px;font-weight:700">' + esc(m.advice.title) + '</div></div>' + m.rows.slice(0, 4).map(x => '<div class="wl"><div class="g one">' + esc(jTi(x)) + '<span class="s">　' + esc(jCo(x)) + '</span></div>' + jobDot(jSt(x)) + '</div>').join('') + '</div>';
 }
 const weekTop = n => ((D.reach && D.reach.posts) || []).filter(p => p.date > ago(7)).sort((a, b) => b.views - a.views).slice(0, n);
 function cardTop(cls) {
@@ -787,25 +827,11 @@ function deskToday() {
     + list.map(x => '<tr' + (x === next ? ' class="now"' : x.st === 'ok' ? ' class="past"' : '') + '><td style="font-variant-numeric:tabular-nums">' + melHM(x.t) + '</td><td class="m">' + tpeHM(x.t) + '</td><td style="white-space:nowrap">' + esc(x.name) + '</td><td class="q">' + esc(x.sub) + '</td><td>' + stDot(x, next, now) + '</td></tr>').join('') + '</tbody></table></div>';
   return h + (BIG() ? '<div class="wst x4">' + cardEn('') + cardMo('') + '</div>' : cardEn('c6') + cardMo('c6')) + '</div>';
 }
-const jobDot = t => '<span class="dot' + (/未|拒/.test(t) ? ' off' : /面試|回覆|錄取|offer/i.test(t) ? ' hot' : '') + '">' + esc(t) + '</span>';
+const jobDot = t => '<span class="dot' + (/未|拒|等待/.test(t) ? ' off' : /面試|回覆|錄取|offer/i.test(t) ? ' hot' : '') + '">' + esc(t) + '</span>';
 function deskJob() {
-  let h = deskTitle('求職', '墨爾本 IT 兼職・自動投遞，每小時從 Gmail 更新', '<a class="wbtn" href="' + SHEET_URL + '" target="_blank" rel="noopener">打開試算表</a>');
-  const c = D.career;
-  if (!c) return h + wEmpty(ERR.career ? esc(ERR.career) : '讀取中…');
-  const s = c.byStatus || {}, replied = Object.keys(s).filter(k => /回覆|面試|offer|錄取/i.test(k) && !/未/.test(k)).reduce((n, k) => n + s[k], 0), ch = pct(c.week, c.lastWeek);
-  h += wKpis([['近 7 天投遞', c.week, '目標 ' + GOALS.jobs + (ch == null ? '' : '，比上週' + (ch >= 0 ? '多 ' : '少 ') + Math.abs(ch) + '%')], ['上週', c.lastWeek, '前 8 到 14 天'], ['有回覆', replied, '面試、回覆、錄取'], ['總共', c.total, '從開始到現在']]);
-  const days = []; for (let i = 13; i >= 0; i--) { const d = ago(i); days.push({ d, v: (c.daily || {})[d] || 0 }); }
-  const chn = Object.entries(c.byChannel || {}).sort((x, y) => y[1] - x[1]).slice(0, 6);
-  const side = '<div class="wst c12 x4">' + '<div class="wc"><div class="wc-h"><h2>每天投幾封</h2><span>近 14 天</span></div><div class="wbars">' + bars(days, String, 100) + '</div></div>' + (chn.length ? wCard('從哪裡投', '全部', wBars(chn)) : '') + (Object.keys(s).length ? wCard('目前狀態', '全部', wBars(Object.entries(s).sort((x, y) => y[1] - x[1]))) : '') + '</div>';
-  if (!c.rows) return h + '<div class="wx"><div class="wc c12 x8"><div class="wc-h"><h2>投遞紀錄</h2></div><div class="wempty">明細還沒連上，目前只看得到數字</div></div>' + side + '</div>';
-  const st = ['全部'].concat(Object.entries(s).sort((a, b) => b[1] - a[1]).map(x => x[0]));
-  if (!st.includes(CF)) CF = '全部';
-  const rows = c.rows.filter(r => CF === '全部' || r.status === CF);
-  h += '<div class="wx">' + (BIG() ? '' : side) + '<div class="wc c12 x8"><div class="wc-h" style="padding-bottom:14px"><h2>投遞紀錄</h2><div class="wseg">' + st.map(k => '<button data-cf="' + esc(k) + '"' + (k === CF ? ' class="on"' : '') + '>' + esc(k) + (k === '全部' ? '' : ' ' + s[k]) + '</button>').join('') + '</div></div>'
-    + (rows.length ? '<table class="wt"><thead><tr><th>職位</th><th>公司</th><th style="width:110px">管道</th><th style="width:80px">日期</th><th style="width:120px">狀態</th></tr></thead><tbody>' + rows.slice(0, CN).map(r => '<tr><td>' + esc(r.title || '沒有職位名稱') + '</td><td class="q">' + esc(/信中沒寫|^$/.test(r.company) ? '公司沒寫' : r.company) + '</td><td class="m">' + esc(r.channel) + '</td><td class="m">' + esc(md(r.date)) + '</td><td>' + jobDot(r.status) + '</td></tr>').join('') + '</tbody></table>' : '<div class="wempty">沒有這個狀態的紀錄</div>')
-    + (rows.length > CN ? '<button class="wmore" id="cmore">再看 ' + Math.min(25, rows.length - CN) + ' 筆，共 ' + rows.length + ' 筆</button>' : '') + '</div>';
-  h += (BIG() ? side : '') + '</div>';
-  return h + (c.updated ? '<p class="wnote">' + esc(c.updated) + '（墨爾本）更新</p>' : '');
+  const c = D.career, m = jm(), b = '<a class="wbtn" href="' + SHEET_URL + '" target="_blank" rel="noopener">打開試算表</a>';
+  if (!m) return deskTitle('求職', '墨爾本 IT 兼職・自動投遞，每小時從 Gmail 更新', b) + wEmpty(ERR.career ? esc(ERR.career) : c ? '明細還沒連上，目前只知道投了 ' + num(c.total) + ' 封' : '讀取中…');
+  return deskTitle(esc(m.title), esc(m.sub), b) + jobBody(m, c);
 }
 function deskEn() {
   let h = deskTitle('英文', '每天一段你會喜歡的英文深度對談');
@@ -858,6 +884,8 @@ function render() {
   document.querySelectorAll('body > nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
   document.querySelectorAll('[data-fb]').forEach(b => b.onclick = () => sendFb(b));
   const cm = document.getElementById('cmore'); if (cm) cm.onclick = () => { CN += 25; render(); };
+  const ja = document.getElementById('jall'); if (ja) ja.onclick = () => { JA = !JA; CN = 25; render(); const l = document.getElementById('jlist'); if (l) l.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  const jo = document.getElementById('jold'); if (jo) jo.onclick = () => { JO = true; render(); };
   document.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { CF = b.dataset.cf; CN = 25; render(); });
   document.querySelectorAll('[data-rerun]').forEach(b => b.onclick = () => rerun(b));
   document.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { MF = b.dataset.mf; MN = 25; MSCROLL = 0; if (WIDE && MO) { const l = moList(); if (l.length && !l.some(x => x.id === MS.id)) { MS.id = l[0].id; saveMS(); } } render(); });
@@ -909,10 +937,11 @@ function demo(k) {
     { id: 'bbbbbbbbbbb', channel: 'Bg2 Pod', tag: '財經', title: 'AI capex', zh: '科技巨頭砸錢蓋機房會不會變泡沫', why: '兩位投資人用財報數字吵 AI 投資回不回得來，很像股癌在聊的題目', start: 610, seg: 30, minutes: 95 },
     { id: 'ccccccccccc', channel: 'Dwarkesh Patel', tag: '科技', title: 'Energy', zh: '晶片之後，下一個卡脖子的是電力', why: '講資料中心缺電的真實數字，你做過機房會特別有感', start: 0, seg: 30, minutes: 120 }] };
   if (k === 'career') {
-    const T = ['IT Support Officer', 'Service Desk Analyst', 'IT Technician', 'L1 Desktop Support', 'Junior Systems Administrator'], CO = ['Monash University', '（信中沒寫公司）', 'Bupa', 'RMIT', 'Private Advertiser'], STS = ['已投遞', '已投遞', '未錄取', '已投遞', '未錄取'];
-    const rows = []; for (let i = 0; i < 32; i++) rows.push({ date: d(Math.floor(i / 2)), company: CO[i % 5], title: T[i % 5], channel: ['SEEK', 'Indeed', 'LinkedIn'][i % 3], status: STS[i % 5] });
-    const daily = {}; rows.forEach(r => { daily[r.date] = (daily[r.date] || 0) + 1; });
-    return { ok: true, rows, updated: '12/22 15:50', total: 32, week: 14, lastWeek: 12, byStatus: { '已投遞': 19, '未錄取': 13 }, byChannel: { SEEK: 24, Indeed: 4, LinkedIn: 4 }, daily };
+    // 都是假的公司；?job=reply 看有回覆的樣子、?job=empty 看沒有紀錄的樣子
+    const S = (location.search.match(/job=(\w+)/) || [])[1], none = '（信中沒寫公司）', nt = '（信中沒寫職位）';
+    const Q = [[1, 'Desktop Support'], [1, 'Retail Sales Associate - Part Time'], [1, nt], [2, 'Applications Analyst'], [2, 'Application Admin'], [5, 'System Engineer', 2], [5, 'Incident Data Analyst'], [5, 'Business Analyst'], [5, 'Test Analyst - Data Migration'], [10, nt], [12, 'Business Analyst', 2], [12, 'IT Support Officer L1 & IT Services Officer L2', 2], [12, 'IT Support Engineer'], [12, 'System Administrator - 8-week Contract'], [12, 'Software Tester'], [12, 'Automation Test Analyst'], [12, 'Cyber Security Specialist'], [12, 'Data Engineer'], [17, 'Design Assistant (0.6FTE)', 2], [17, 'Junior Software Developer (PHP)'], [17, 'IT Support Technician (Casual)', 3], [18, 'Customer Support Consultant, Level 1 Tech Support'], [18, 'Field Service Technician'], [18, nt], [20, 'IT Technician', 0, none], [22, 'L1 Network and Desktop Support', 0, none], [46, 'IT Support Technician', 0, none]];
+    const rows = S === 'empty' ? [] : Q.map((q, i) => ({ date: d(q[0]), company: q[3] || '示意公司 ' + String.fromCharCode(65 + i % 26), title: q[1], channel: q[3] ? 'Indeed' : q[1] === nt ? 'LinkedIn' : 'SEEK', status: S === 'reply' && i === 0 ? '面試' : q[2] ? '未錄取' : '已投遞', result: q[2] ? d(q[0] - q[2]) : '', note: '' }));
+    return { ok: true, rows, updated: '12/24 09:50', total: rows.length };
   }
 }
 
