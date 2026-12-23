@@ -6,6 +6,8 @@
   function make(store, send) {
     let s = { seen: {}, drop: {}, ask: {}, q: [], ok: false }, going = null;
     try { s = Object.assign(s, JSON.parse(store.getItem(KEY) || '{}')); } catch (e) { }
+    const good = o => o && T.includes(o.t) && /^[0-9a-z]{4,12}$/.test(o.k);  // 後台只收這種編號，壞的一筆不能卡住後面的
+    s.q = (s.q || []).filter(good);
     const save = () => { try { store.setItem(KEY, JSON.stringify(s)); } catch (e) { } };
     const put = (t, k, v) => { if (v) s[t][k] = 1; else delete s[t][k]; };
     const add = (t, k, v) => { s.q = s.q.filter(o => o.t !== t || o.k !== k); s.q.push({ t, k, v: v ? 1 : 0 }); };
@@ -17,7 +19,7 @@
     };
     return {
       has: (t, k) => !!s[t][k], all: t => s[t], waiting: () => s.q.length, flush,
-      set(t, ks, v) { [].concat(ks).forEach(k => { put(t, k, v); add(t, k, v); }); save(); return flush(); },
+      set(t, ks, v) { [].concat(ks).filter(k => good({ t, k })).forEach(k => { put(t, k, v); add(t, k, v); }); save(); return flush(); },
       // 後台的為準，還沒送出去的蓋上去；第一次同步先把這台以前讀過的補上去
       merge(app) {
         if (!app) return false;
