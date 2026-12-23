@@ -35,23 +35,23 @@
   /* 單一色調（使用者 12-22：彩色超幼稚，要成熟、莊重、顏色單一、有水準）：全部用中性灰＋一個主色 --tone，
      12-23 使用者：不需要這麼多顏色，但還是要有主題色 → 試過純紅，最後定案跟早上五分鐘一樣的深綠（12-23：「跟早上五分鐘一樣的深綠色好了」），色碼和 site/index.html 相同，不給選；右上角改成深色／淺色切換（存在 localStorage 的 boss_theme，沒選就跟系統）；紅色只留給失敗與需要處理 */
   :root { color-scheme:light dark; --tone:#0F3D2E; --tone-m:#2F7A4E; --tone-d:#8FD4A8;
-    --bg:#F2F5EF; --card:#FFFFFF; --ink:#0F2A20; --ink2:#3E5A4F; --muted:#5E7268; --hair:#DFE7E1; --fill:rgba(15,61,46,.07); --seg-on:#FFFFFF;
+    --bg:#F4F4F1; --card:#FFFFFF; --ink:#1B1D1C; --ink2:#454846; --muted:#6E726F; --hair:#E4E4E0; --fill:rgba(40,44,42,.07); --seg-on:#FFFFFF;
     --acc:var(--tone); --acc-bg:color-mix(in srgb, var(--tone) 9%, transparent); --ok:var(--tone); --ok-bg:color-mix(in srgb, var(--tone) 10%, transparent);
     --warn:var(--ink2); --warn-bg:var(--fill); --bad:#D70015; --bad-s:#FF3B30; --bad-bg:rgba(255,59,48,.1); --solid:var(--tone);
     --bar:#B9DCCB; --bar-hi:var(--tone); --pri:var(--tone); --on-pri:#FFFFFF; --ring:var(--tone); --ring-bg:rgba(15,61,46,.12); --tab:rgba(250,252,249,.6);
-    --glass:rgba(255,255,255,.62); --glass-line:rgba(255,255,255,.8); --glass-sh:0 8px 28px rgba(20,20,30,.06); --glow:var(--tone-m); --ta:26%; --tb:17%; }
+    --glass:rgba(255,255,255,.62); --glass-line:rgba(255,255,255,.8); --glass-sh:0 8px 28px rgba(20,20,30,.06); --glow:var(--tone-m); --ta:11%; --tb:7%; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-    --bg:#07130E; --card:#13201B; --ink:#EAF2EC; --ink2:#B9CAC0; --muted:#97AAA0; --hair:#22332B; --fill:rgba(234,242,236,.08); --seg-on:#2A3F35;
+    --bg:#0E0F0F; --card:#1A1C1B; --ink:#F0F1F0; --ink2:#C6C9C7; --muted:#969A98; --hair:#2B2E2C; --fill:rgba(240,241,240,.08); --seg-on:#3A3D3B;
     --acc:var(--tone-d); --acc-bg:color-mix(in srgb, var(--tone-d) 12%, transparent); --ok:var(--tone-d); --ok-bg:color-mix(in srgb, var(--tone-d) 13%, transparent);
     --warn:var(--ink2); --warn-bg:var(--fill); --bad:#FF6961; --bad-s:#FF453A; --bad-bg:rgba(255,69,58,.16); --solid:var(--tone-m);
-    --bar:color-mix(in srgb, var(--tone-d) 26%, transparent); --bar-hi:var(--tone-d); --pri:var(--tone-m); --on-pri:#FFFFFF; --ring:var(--tone-d); --ring-bg:rgba(255,255,255,.1); --tab:rgba(10,24,18,.6);
-    --glass:rgba(28,46,38,.55); --glass-line:rgba(255,255,255,.07); --glass-sh:0 8px 28px rgba(0,0,0,.4); --glow:var(--tone-m); --ta:34%; --tb:20%; } }
+    --bar:color-mix(in srgb, var(--tone-d) 26%, transparent); --bar-hi:var(--tone-d); --pri:var(--tone-m); --on-pri:#FFFFFF; --ring:var(--tone-d); --ring-bg:rgba(255,255,255,.1); --tab:rgba(18,19,19,.6);
+    --glass:rgba(34,37,35,.6); --glass-line:rgba(255,255,255,.07); --glass-sh:0 8px 28px rgba(0,0,0,.4); --glow:var(--tone-m); --ta:16%; --tb:9%; } }
   :root[data-theme="dark"] { color-scheme:dark;
-    --bg:#07130E; --card:#13201B; --ink:#EAF2EC; --ink2:#B9CAC0; --muted:#97AAA0; --hair:#22332B; --fill:rgba(234,242,236,.08); --seg-on:#2A3F35;
+    --bg:#0E0F0F; --card:#1A1C1B; --ink:#F0F1F0; --ink2:#C6C9C7; --muted:#969A98; --hair:#2B2E2C; --fill:rgba(240,241,240,.08); --seg-on:#3A3D3B;
     --acc:var(--tone-d); --acc-bg:color-mix(in srgb, var(--tone-d) 12%, transparent); --ok:var(--tone-d); --ok-bg:color-mix(in srgb, var(--tone-d) 13%, transparent);
     --warn:var(--ink2); --warn-bg:var(--fill); --bad:#FF6961; --bad-s:#FF453A; --bad-bg:rgba(255,69,58,.16); --solid:var(--tone-m);
-    --bar:color-mix(in srgb, var(--tone-d) 26%, transparent); --bar-hi:var(--tone-d); --pri:var(--tone-m); --on-pri:#FFFFFF; --ring:var(--tone-d); --ring-bg:rgba(255,255,255,.1); --tab:rgba(10,24,18,.6);
-    --glass:rgba(28,46,38,.55); --glass-line:rgba(255,255,255,.07); --glass-sh:0 8px 28px rgba(0,0,0,.4); --glow:var(--tone-m); --ta:34%; --tb:20%; }
+    --bar:color-mix(in srgb, var(--tone-d) 26%, transparent); --bar-hi:var(--tone-d); --pri:var(--tone-m); --on-pri:#FFFFFF; --ring:var(--tone-d); --ring-bg:rgba(255,255,255,.1); --tab:rgba(18,19,19,.6);
+    --glass:rgba(34,37,35,.6); --glass-line:rgba(255,255,255,.07); --glass-sh:0 8px 28px rgba(0,0,0,.4); --glow:var(--tone-m); --ta:16%; --tb:9%; }
   :root[data-theme="light"] { color-scheme:light; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html { background:var(--bg); } body { margin:0; background:transparent; color:var(--ink); }
@@ -62,9 +62,9 @@
   .fresh.icon { padding:6px 8px; margin:0; }
   .glass, .card, .kpi, .mini { background:var(--glass); -webkit-backdrop-filter:blur(26px) saturate(180%); backdrop-filter:blur(26px) saturate(180%); border:0.5px solid var(--glass-line); box-shadow:var(--glass-sh); }
   /* 主題綠的層次：--acc 線條與重點數字、--solid 實心底（配白字）、--acc-t 小字、--tint 淺底、--tint2 深一階的淺底（12-23 使用者：「可以有點顏色嗎，現在沒啥顏色」） */
-  :root { --acc-t:var(--tone); --tint:#E1EFE6; --tint2:#B9DCCB; --track:#DCE9E1; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --acc-t:var(--tone-d); --tint:#1B3A2C; --tint2:#2B5741; --track:#22382E; } }
-  :root[data-theme="dark"] { --acc-t:var(--tone-d); --tint:#1B3A2C; --tint2:#2B5741; --track:#22382E; }
+  :root { --acc-t:var(--tone); --tint:#E1EFE6; --tint2:#B9DCCB; --track:#E3E6E3; --key:#E8F1EB; --key-l:#D3E3D9; --warm:#F6F2E9; --warm-l:#E9E2D3; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --acc-t:var(--tone-d); --tint:#1B3A2C; --tint2:#2B5741; --track:#303432; --key:#1B2B23; --key-l:#2B4035; --warm:#24221D; --warm-l:#38342B; } }
+  :root[data-theme="dark"] { --acc-t:var(--tone-d); --tint:#1B3A2C; --tint2:#2B5741; --track:#303432; --key:#1B2B23; --key-l:#2B4035; --warm:#24221D; --warm-l:#38342B; }
   body { font-family:-apple-system,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; font-size:15px; line-height:1.35; -webkit-font-smoothing:antialiased; }
   main { max-width:560px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 92px); }
   .top { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:0 4px 14px; }
@@ -166,10 +166,10 @@
        3. 線越少越好：同一組數字放在一張卡、用細線隔開，不要一格一框
        4. 一個主題色：深綠給圖表、進度、選中、重點數字和主要按鈕；紅色只給失敗與需要處理
        5. 字級 28／15／13，數字一律等寬 */
-  body.w { --bg:#FBFCFA; --side:#F2F5EF; --card:#FFFFFF; --ink:#0F2A20; --ink2:#3E5A4F; --muted:#5E7268; --hair:#E2E9E4; --fill:#EEF3EF; --press:#E1E9E3;
+  body.w { --bg:#F6F6F4; --side:#0F3D2E; --card:#FFFFFF; --ink:#1B1D1C; --ink2:#454846; --muted:#6E726F; --hair:#E7E7E3; --fill:#F2F2EF; --press:#E8E8E4;
     font-family:"Inter","Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif; font-size:15px; line-height:24px; font-feature-settings:"cv11","ss03"; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.w { --bg:#0C1512; --side:#07130E; --card:#13201B; --ink:#E8F0EB; --ink2:#B8C9C0; --muted:#8FA59A; --hair:#22332B; --fill:#1A2A23; --press:#24382F; } }
-  :root[data-theme="dark"] body.w { --bg:#0C1512; --side:#07130E; --card:#13201B; --ink:#E8F0EB; --ink2:#B8C9C0; --muted:#8FA59A; --hair:#22332B; --fill:#1A2A23; --press:#24382F; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.w { --bg:#111212; --side:#0F3D2E; --card:#1A1C1B; --ink:#EEF0EF; --ink2:#C2C6C4; --muted:#929694; --hair:#2A2D2B; --fill:#232625; --press:#2E3230; } }
+  :root[data-theme="dark"] body.w { --bg:#111212; --side:#0F3D2E; --card:#1A1C1B; --ink:#EEF0EF; --ink2:#C2C6C4; --muted:#929694; --hair:#2A2D2B; --fill:#232625; --press:#2E3230; }
   body.w { background:var(--bg); }
   body.w::before { display:none; }
   body.w > nav { display:none; }
@@ -224,7 +224,8 @@
   .wbtn { display:inline-flex; align-items:center; justify-content:center; gap:7px; font:inherit; font-size:14px; line-height:20px; font-weight:400; padding:8px 16px; border-radius:999px; border:0; background:var(--fill); color:var(--ink); text-decoration:none; cursor:pointer; white-space:nowrap; transition:background .12s; }
   .wbtn:hover { background:var(--press); }
   .wbtn.pri { background:var(--solid); color:#fff; font-weight:500; } .wbtn.pri:hover { background:color-mix(in srgb, var(--solid) 88%, #fff); }
-  .wbtn.on, a.wbtn:not(.pri), .wbtn[data-rerun] { color:var(--acc-t); background:var(--tint); } a.wbtn:not(.pri):hover, .wbtn[data-rerun]:hover { background:var(--tint2); } .wbtn.sm { font-size:13px; padding:5px 13px; }
+  .wbtn.on { color:var(--acc-t); background:var(--tint); } .warm .wbtn:not(.pri):not(.on) { background:var(--warm-l); } .wbtn.sm { font-size:13px; padding:5px 13px; }
+  .wp-h .wbtn { background:var(--card); box-shadow:inset 0 0 0 1px var(--hair); } .wp-h .wbtn:hover { background:var(--fill); }
   .wbtns { display:flex; gap:8px; flex-wrap:wrap; }
   .wempty { padding:36px 24px; text-align:center; color:var(--muted); font-size:14px; }
   .wnote { font-size:13px; color:var(--muted); margin:16px 2px 0; } .wnote a { color:var(--ink2); }
@@ -255,11 +256,12 @@
   .rd-r h2 { font-size:24px; line-height:35px; font-weight:500; color:var(--ink); margin:6px 0 26px; max-width:30em; text-wrap:balance; }
   .rd-r .wbtns { margin-top:32px; padding-top:24px; border-top:1px solid var(--hair); max-width:42em; }
   @media (max-width:1180px) { .rd { grid-template-columns:270px minmax(0,1fr); } .rd-r { padding:28px 32px; } .wp { padding-left:28px; padding-right:28px; } }
-  /* 深綠實心塊（12-23 使用者：「深色再多一點」）：側欄、每頁最重要的那塊數字；裡面的字和線全部換成淺色 */
-  .slab, .sd, .mini.hl, .kpi.hl { --card:#0F3D2E; --ink:#FFFFFF; --ink2:#D5E6DB; --muted:#A6C6B5; --hair:rgba(255,255,255,.13); --fill:rgba(255,255,255,.09); --press:rgba(255,255,255,.16); --tint:rgba(255,255,255,.15); --tint2:rgba(255,255,255,.24); --track:rgba(255,255,255,.18); --acc:#A9E3BE; --acc-t:#FFFFFF; --ok:#A9E3BE; --tone-m:#8FD4A8; --bad:#FFB3AC; --solid:#FFFFFF; color:var(--ink); }
-  .slab, .mini.hl, .kpi.hl { background:#0F3D2E; border-color:transparent; } .slab .wbtn.pri { color:#0F3D2E; } .slab .wbtn.pri:hover { background:#DDF1E4; }
+  /* 側欄是唯一的深綠實心塊；大框一律淺色，靠底色分層（12-23 使用者：「大框框用深色不好看，希望淺色但要有差別」「不用所有都用綠色」）：
+     白＝一般內容、--key 淺綠＝這頁最重要的數字、--warm 米白＝自己的時間（英文、勵志） */
+  .sd { --card:#0F3D2E; --ink:#FFFFFF; --ink2:#D5E6DB; --muted:#A6C6B5; --hair:rgba(255,255,255,.13); --fill:rgba(255,255,255,.09); --press:rgba(255,255,255,.16); --tint:rgba(255,255,255,.15); --tint2:rgba(255,255,255,.24); --track:rgba(255,255,255,.18); --acc:#A9E3BE; --acc-t:#FFFFFF; --ok:#A9E3BE; --tone-m:#8FD4A8; --bad:#FFB3AC; --solid:#FFFFFF; color:var(--ink); }
+  .slab, .mini.hl, .kpi.hl { background:var(--key); border-color:var(--key-l); --card:var(--key); --hair:var(--key-l); --track:var(--key-l); }
+  .warm { background:var(--warm); border-color:var(--warm-l); --hair:var(--warm-l); --track:var(--warm-l); --fill:color-mix(in srgb, var(--warm-l) 60%, transparent); --press:var(--warm-l); }
   .sd { background:#0F3D2E !important; border-right:0 !important; } .sd-b img { flex:none; width:32px; height:32px; border-radius:8px; box-shadow:0 0 0 1px rgba(255,255,255,.16); }
-  .slab .wa .pt { background:#C6F432; }
   /* 寬螢幕：12 欄，空的地方放每天真的會看的內容（12-23 使用者：「右畫面不要這麼空」） */
   .wx { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:20px; align-items:stretch; } .wx > * { min-width:0; margin:0 !important; }
   .c12 { grid-column:span 12; } .c7 { grid-column:span 7; } .c5 { grid-column:span 5; } .c6 { grid-column:span 6; } .wst { display:grid; gap:20px; align-content:start; } .wst > * { margin:0 !important; min-width:0; }
@@ -271,7 +273,7 @@
   .en-c .c { padding:14px 24px 18px; } .en-c .k { font-size:13px; line-height:20px; color:var(--muted); } .en-c b { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:16px; line-height:25px; font-weight:500; margin-top:3px; } .en-c b a { color:inherit; text-decoration:none; } .en-c .w { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:14px; line-height:22px; color:var(--ink2); margin-top:4px; }
   .mo-d { display:flex; flex-direction:column; } .mo-d .c { padding:0 24px; } .mo-d b { display:block; font-size:16px; line-height:25px; font-weight:500; } .mo-d ol { list-style:none; margin:8px 0 0; padding:0; } .mo-d li { display:grid; grid-template-columns:22px 1fr; font-size:14px; line-height:22px; padding:7px 0; border-top:1px solid var(--hair); color:var(--ink2); } .mo-d li:first-child { border-top:0; } .mo-d li i { font-style:normal; font-weight:600; font-size:13px; color:var(--acc-t); } .mo-d li span { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; } .mo-d .f { margin-top:auto; padding:8px 24px 18px; }
   .bl { display:grid; grid-template-columns:92px minmax(0,1fr) 56px; gap:14px; align-items:center; padding:11px 24px; font-size:14px; line-height:20px; } .bl .br { height:6px; border-radius:3px; background:var(--track); overflow:hidden; } .bl .br i { display:block; height:100%; border-radius:3px; background:var(--acc); } .bl .r { text-align:right; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; } .bl:last-child { padding-bottom:20px; }
-  .rd-s { display:none; } .ga { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-content:start; } .ga .yt { background:#0F3D2E; } .ga .wth:hover b { text-decoration:underline; text-underline-offset:3px; }
+  .rd-s { display:none; border-left:1px solid var(--warm-l); } .ga { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-content:start; } .ga .yt { background:#0F3D2E; } .ga .wth:hover b { text-decoration:underline; text-underline-offset:3px; }
   @media (min-width:1500px) {
     .wp { max-width:1760px; padding:36px 44px 56px; }
     .x3 { grid-column:span 3; } .x4 { grid-column:span 4; } .x5 { grid-column:span 5; } .x8 { grid-column:span 8; } .x9 { grid-column:span 9; }
@@ -759,13 +761,13 @@ const wBars = rows => { const max = Math.max(1, ...rows.map(x => x[1])); return 
 function cardEn(cls) {
   const e = D.english, p = e && (e.picks || []).filter(x => fbOf(e, x.id) >= 0)[0];
   if (!p) return '<div class="wc ' + cls + '"><div class="wc-h"><h2>今天的英文</h2></div>' + wFill('english', e && esc(e.msg || '正在挑下一支')) + '</div>';
-  return '<div class="wc en-c ' + cls + '"><a href="' + ytUrl(p) + '" target="_blank" rel="noopener" class="yt" aria-label="在 YouTube 打開今天的英文"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(p.id) + '/maxresdefault.jpg" onerror="this.onerror=null;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')" alt="" loading="lazy"><span class="play">' + PLAY + '</span>' + (p.start ? '<span class="from">從 ' + mmss(p.start) + ' 開始</span>' : '') + '</a>'
+  return '<div class="wc warm en-c ' + cls + '"><a href="' + ytUrl(p) + '" target="_blank" rel="noopener" class="yt" aria-label="在 YouTube 打開今天的英文"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(p.id) + '/maxresdefault.jpg" onerror="this.onerror=null;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')" alt="" loading="lazy"><span class="play">' + PLAY + '</span>' + (p.start ? '<span class="from">從 ' + mmss(p.start) + ' 開始</span>' : '') + '</a>'
     + '<div class="c"><div class="k one">今天的英文・' + esc(p.channel) + '・聽 ' + p.seg + ' 分鐘</div><b><a href="#en">' + esc(p.zh || p.title) + '</a></b><div class="w">' + esc(p.why) + '</div></div></div>';
 }
 function cardMo(cls) {
   if (!MO) return '<div class="wc ' + cls + '"><div class="wc-h"><h2>今天的勵志</h2></div><div class="wempty">' + (MOERR ? esc(MOERR) : '讀取中…') + '</div></div>';
   const p = moToday(), n = 3;
-  return '<div class="wc mo-d ' + cls + '"><div class="wc-h"><h2>今天的勵志</h2><span>' + esc(MSHORT[p.c] || p.c) + '</span></div><div class="c"><b>' + esc(p.t) + '</b><ol>' + p.p.slice(0, n).map((t, i) => '<li><i>' + (i + 1) + '</i><span>' + esc(t) + '</span></li>').join('') + '</ol></div>'
+  return '<div class="wc warm mo-d ' + cls + '"><div class="wc-h"><h2>今天的勵志</h2><span>' + esc(MSHORT[p.c] || p.c) + '</span></div><div class="c"><b>' + esc(p.t) + '</b><ol>' + p.p.slice(0, n).map((t, i) => '<li><i>' + (i + 1) + '</i><span>' + esc(t) + '</span></li>').join('') + '</ol></div>'
     + '<div class="f"><a class="wbtn sm" href="#mo">' + (p.p.length > n ? '讀完另外 ' + (p.p.length - n) + ' 條' : '看全部重點') + '</a></div></div>';
 }
 function cardSupply(cls) {
@@ -878,7 +880,7 @@ function deskEn() {
   if (!ps.length) return h + wEmpty(esc(e.msg || '正在挑下一支，約 1–2 分鐘後重新整理'));
   const p = ps[0], v = fbOf(e, p.id);
   h += '<div class="wc whero"><a href="' + ytUrl(p) + '" target="_blank" rel="noopener" class="yt"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(p.id) + '/maxresdefault.jpg" onerror="this.onerror=null;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')" alt="" loading="lazy"><span class="play">' + PLAY + '</span>' + (p.start ? '<span class="from">從 ' + mmss(p.start) + ' 開始</span>' : '') + '</a>'
-    + '<div class="tx slab"><div class="k">' + esc(p.channel) + '・' + esc(p.tag) + '・聽 ' + p.seg + ' 分鐘' + (p.minutes ? '（整集 ' + p.minutes + '）' : '') + '</div><h3>' + esc(p.zh || p.title) + '</h3><div class="w">' + esc(p.why) + '</div><div class="o">' + esc(p.title) + '</div>'
+    + '<div class="tx warm"><div class="k">' + esc(p.channel) + '・' + esc(p.tag) + '・聽 ' + p.seg + ' 分鐘' + (p.minutes ? '（整集 ' + p.minutes + '）' : '') + '</div><h3>' + esc(p.zh || p.title) + '</h3><div class="w">' + esc(p.why) + '</div><div class="o">' + esc(p.title) + '</div>'
     + '<div class="wbtns" style="margin-top:auto;padding-top:24px"><a class="wbtn pri" href="' + ytUrl(p) + '" target="_blank" rel="noopener">在 YouTube 打開</a><button class="wbtn' + (v > 0 ? ' on' : '') + '" data-fb="1" data-id="' + esc(p.id) + '">' + (v > 0 ? '喜歡 ✓' : '喜歡') + '</button><button class="wbtn" data-fb="-1" data-id="' + esc(p.id) + '">換一支</button></div>'
     + (NOTE.en ? '<div class="o">' + esc(NOTE.en) + '</div>' : '') + '</div></div>';
   if (ps.length > 1) h += '<div class="wc-h" style="padding:20px 2px 0"><h2>接下來幾天</h2></div><div class="wg wg3" style="margin-top:8px">' + ps.slice(1, 4).map(q => '<div class="wc"><a class="wth" href="' + ytUrl(q) + '" target="_blank" rel="noopener"><div class="yt"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(q.id) + '/hqdefault.jpg" alt="" loading="lazy"><span class="play">' + PLAY + '</span></div><div class="c"><b>' + esc(q.zh || q.title) + '</b><span>' + esc(q.channel) + '・' + esc(q.tag) + (q.minutes ? '・' + q.minutes + ' 分鐘' : '') + '</span></div></a></div>').join('') + '</div>';
@@ -897,7 +899,7 @@ function deskMo() {
   return h + '<div class="rd"><div class="rd-l"><div class="rd-f"><input id="moq" type="search" placeholder="搜尋重點" aria-label="搜尋重點" value="' + esc(MQ) + '"><div class="wseg">' + ['全部'].concat(MO.cats).map(k => '<button data-mf="' + esc(k) + '"' + (k === MF ? ' class="on"' : '') + '>' + esc(MSHORT[k] || k) + '</button>').join('') + '</div></div><div class="rd-i" id="molist">' + moRows() + '</div></div>'
     + '<article class="rd-r" id="moread"><div class="k">' + esc(p.c) + (p.likes ? '・' + esc(p.likes) + (/萬$/.test(p.likes) ? '' : ' ') + '人按讚' : '') + '</div><h2>' + esc(p.t) + '</h2>' + moPts(p)
     + '<div class="wbtns"><button class="wbtn pri" id="monext">讀完，下一支</button><a class="wbtn" href="' + dyUrl(p) + '" target="_blank" rel="noopener">看原片</a>' + (seen ? '<button class="wbtn on" id="moseen">讀過 ✓</button>' : '') + '</div></article>'
-    + '<aside class="rd-s slab"><h3>讀過</h3><div class="big">' + MO.items.filter(x => MS.seen[x.id]).length + ' <small>/ ' + MO.items.length + ' 支</small></div>' + MO.cats.map(k => { const a = MO.items.filter(x => x.c === k), n = a.filter(x => MS.seen[x.id]).length; return '<div class="bl"><span>' + esc(MSHORT[k] || k) + '</span><span class="br"><i style="width:' + Math.round(n / Math.max(1, a.length) * 100) + '%"></i></span><span class="r">' + n + ' / ' + a.length + '</span></div>'; }).join('')
+    + '<aside class="rd-s warm"><h3>讀過</h3><div class="big">' + MO.items.filter(x => MS.seen[x.id]).length + ' <small>/ ' + MO.items.length + ' 支</small></div>' + MO.cats.map(k => { const a = MO.items.filter(x => x.c === k), n = a.filter(x => MS.seen[x.id]).length; return '<div class="bl"><span>' + esc(MSHORT[k] || k) + '</span><span class="br"><i style="width:' + Math.round(n / Math.max(1, a.length) * 100) + '%"></i></span><span class="r">' + n + ' / ' + a.length + '</span></div>'; }).join('')
     + '<h3 style="padding-top:16px;padding-bottom:10px">同一類的還有</h3>' + MO.items.filter(x => x.c === p.c && x.id !== p.id && !MS.seen[x.id]).slice(0, 5).map(x => '<button class="nx" data-mo="' + x.id + '">' + esc(x.t) + '</button>').join('') + '</aside></div>';
 }
 
