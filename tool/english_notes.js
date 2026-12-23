@@ -10,15 +10,16 @@ const fs = require('fs');
 const path = require('path');
 const STATE = path.join(__dirname, '..', 'state/english.json'), LISTEN = path.join(__dirname, '..', 'data/english/listen.json');
 const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'];  // 和 tool/english.js 同一組
+const CHECK = [MODELS[3], MODELS[2], MODELS[1], MODELS[0]];  // 對答案和重聽先用輕量的：免費額度一個模型一份，主力留給供應鏈分析（tool/watch.js）
 const KEEP = 4, ARCHIVE = 200;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function gemini(parts, json) {
+async function gemini(parts, json, models) {
   const key = process.env.GEMINI_API_KEY, errs = [];
   if (!key) throw new Error('沒有 GEMINI_API_KEY');
   for (let round = 0; round < 2; round++) {  // 忙線就直接換下一個模型，全部都忙才等一分鐘再一輪
     if (round) await sleep(65e3);
-    for (const model of MODELS) {
+    for (const model of models || MODELS) {
       const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', { method: 'POST', headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: Object.assign({ thinkingConfig: { thinkingLevel: 'low' }, mediaResolution: 'MEDIA_RESOLUTION_LOW' }, json ? { responseMimeType: 'application/json' } : {}) }), signal: AbortSignal.timeout(150e3),
       }).catch(e => ({ ok: false, status: 0, json: async () => ({ error: { message: e.message } }) }));
@@ -34,7 +35,7 @@ const clip = (id, from, to) => ({ fileData: { fileUri: 'https://www.youtube.com/
 const PROMPT = p => `這是英文影片 ${p.channel}〈${p.title}〉。聽眾是台灣人，住墨爾本，做過 IT 工程師，英文中上，正在找 IT 支援的工作，明年讀資訊碩士。請幫他聽得懂、也留下用得到的英文
 
 輸出 JSON：
-{"why":"一句話說他為什麼會想聽，25–45 字，要具體講會聽到什麼，不要誇飾","who":"在講話的人是誰、什麼身分，15–35 字","before":["三件聽之前先知道會更好懂的背景，每條 20–45 字"],"hear":["這段真的講到的三個重點，照出現順序，每條 20–45 字，要有具體的人、數字或轉折"],"quiz":[{"q":"","o":["","",""],"a":0,"at":"mm:ss","x":""}],"phrases":[{"en":"","quote":"","at":"mm:ss","zh":"","ex":"","exzh":""}]}
+{"why":"一句話說他為什麼會想聽，25–45 字，要具體講會聽到什麼，不要誇飾，不要寫能學到什麼","who":"在講話的人是誰、什麼身分，15–35 字","before":["三件聽之前先知道會更好懂的背景，每條 20–45 字"],"hear":["這段真的講到的三個重點，照出現順序，每條 20–45 字，要有具體的人、數字或轉折"],"quiz":[{"q":"","o":["","",""],"a":0,"at":"mm:ss","x":""}],"phrases":[{"en":"","quote":"","at":"mm:ss","zh":"","ex":"","exzh":""}]}
 
 quiz 給 4 題聽力理解題，照出現順序：
 - q 和 o：簡單的英文，題目 6–14 個字，三個選項各 2–10 個字、長短差不多，只有一個對；要聽懂內容才答得出來，不能靠常識猜到，也不要直接照抄講者的句子
@@ -74,14 +75,14 @@ function usable(x) {
 
 // 不給答案重新作答，答案一樣的才留
 async function answer(p, qs) {
-  const j = JSON.parse(await gemini([clip(p.id, 0, p.sec), { text: 'Answer these listening questions using only this video. If none or more than one option is right, answer -1.\n' + JSON.stringify(qs.map(q => ({ q: q.q, options: q.o }))) + '\nReturn JSON only: {"a":[index, ...]}' }], true));
+  const j = JSON.parse(await gemini([clip(p.id, 0, p.sec), { text: 'Answer these listening questions using only this video. If none or more than one option is right, answer -1.\n' + JSON.stringify(qs.map(q => ({ q: q.q, options: q.o }))) + '\nReturn JSON only: {"a":[index, ...]}' }], true, CHECK));
   const a = (Array.isArray(j) ? j : j.a) || []; return qs.filter((q, i) => Number(a[i]) === q.a);
 }
 const okQuiz = (q, sec) => q && words(q.q).length >= 4 && Array.isArray(q.o) && q.o.length === 3 && q.o.every(o => words(o).length) && new Set(q.o.map(o => words(o).join(' '))).size === 3 && [0, 1, 2].includes(q.a) && secs(q.at) != null && secs(q.at) < sec && /[\u4e00-\u9fff]/.test(q.x || '');
 
 async function verify(p, x) {
   for (const t of [secs(x.at)].filter(t => t < p.sec)) {
-    const text = await gemini([clip(p.id, t - 15, t + 25), { text: 'Transcribe every word spoken in this clip, verbatim, in English. Output only the transcript.' }]).catch(() => '');
+    const text = await gemini([clip(p.id, t - 15, t + 25), { text: 'Transcribe every word spoken in this clip, verbatim, in English. Output only the transcript.' }], false, CHECK).catch(() => '');
     await sleep(7000);
     if (ratio(x.quote, text) >= 0.85 && ratio(x.en, text) >= 0.99) return t;
   }
@@ -93,6 +94,7 @@ async function notes(p) {
   const list = (Array.isArray(j) ? j[0] : j) || {}, cand = (list.phrases || []).filter(usable), ph = [], seen = {};
   await sleep(7000);
   const quiz = (await answer(p, (list.quiz || []).filter(q => okQuiz(q, p.sec)))).slice(0, 3).map(q => ({ q: en(q.q, 120), o: q.o.map(o => en(o, 80)), a: q.a, t: Math.max(0, secs(q.at) - 2), x: zh(q.x, 50) }));
+  quiz.sort((x, y) => x.t - y.t);
   if (quiz.length < 2) throw new Error(p.id + ' 題目重新作答對不上');
   await sleep(7000);
   for (const x of cand) {
@@ -126,5 +128,5 @@ async function main() {
   archive(st);
   fs.writeFileSync(STATE, JSON.stringify(st, null, 1) + '\n');
 }
-module.exports = { ratio, usable, okQuiz, archive, secs, words, zh };
+module.exports = { notes, ratio, usable, okQuiz, archive, secs, words, zh };
 if (require.main === module) main().catch(e => { console.log('::warning::英文沒有整理出來：' + e.message.slice(0, 300)); });
