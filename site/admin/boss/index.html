@@ -255,9 +255,35 @@
   .rd-r h2 { font-size:24px; line-height:35px; font-weight:500; color:var(--ink); margin:6px 0 26px; max-width:30em; text-wrap:balance; }
   .rd-r .wbtns { margin-top:32px; padding-top:24px; border-top:1px solid var(--hair); max-width:42em; }
   @media (max-width:1180px) { .rd { grid-template-columns:270px minmax(0,1fr); } .rd-r { padding:28px 32px; } .wp { padding-left:28px; padding-right:28px; } }
+  /* 深綠實心塊（12-23 使用者：「深色再多一點」）：側欄、每頁最重要的那塊數字；裡面的字和線全部換成淺色 */
+  .slab, .sd, .mini.hl, .kpi.hl { --card:#0F3D2E; --ink:#FFFFFF; --ink2:#D5E6DB; --muted:#A6C6B5; --hair:rgba(255,255,255,.13); --fill:rgba(255,255,255,.09); --press:rgba(255,255,255,.16); --tint:rgba(255,255,255,.15); --tint2:rgba(255,255,255,.24); --track:rgba(255,255,255,.18); --acc:#A9E3BE; --acc-t:#FFFFFF; --ok:#A9E3BE; --tone-m:#8FD4A8; --bad:#FFB3AC; --solid:#FFFFFF; color:var(--ink); }
+  .slab, .mini.hl, .kpi.hl { background:#0F3D2E; border-color:transparent; } .slab .wbtn.pri { color:#0F3D2E; } .slab .wbtn.pri:hover { background:#DDF1E4; }
+  .sd { background:#0F3D2E !important; border-right:0 !important; } .sd-b img { flex:none; width:32px; height:32px; border-radius:8px; box-shadow:0 0 0 1px rgba(255,255,255,.16); }
+  .slab .wa .pt { background:#C6F432; }
+  /* 寬螢幕：12 欄，空的地方放每天真的會看的內容（12-23 使用者：「右畫面不要這麼空」） */
+  .wx { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:20px; align-items:stretch; } .wx > * { min-width:0; margin:0 !important; }
+  .c12 { grid-column:span 12; } .c7 { grid-column:span 7; } .c5 { grid-column:span 5; } .c6 { grid-column:span 6; } .wst { display:grid; gap:20px; align-content:start; } .wst > * { margin:0 !important; min-width:0; }
+  .wp > * + .wx { margin-top:20px; }
+  @media (max-width:1499px) { .wst.c12 { grid-template-columns:repeat(2,minmax(0,1fr)); align-content:stretch; } .wst.c12 > :first-child:nth-last-child(odd) { grid-column:span 2; } }
+  .vw { display:flex; flex-direction:column; } .vw .wa { margin-top:auto; }
+  .one { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .en-c { display:flex; flex-direction:column; } .en-c .yt { aspect-ratio:auto; height:168px; flex:none; border-radius:0; } .en-c .yt .play { width:44px; height:44px; }
+  .en-c .c { padding:14px 24px 18px; } .en-c .k { font-size:13px; line-height:20px; color:var(--muted); } .en-c b { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:16px; line-height:25px; font-weight:500; margin-top:3px; } .en-c b a { color:inherit; text-decoration:none; } .en-c .w { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:14px; line-height:22px; color:var(--ink2); margin-top:4px; }
+  .mo-d { display:flex; flex-direction:column; } .mo-d .c { padding:0 24px; } .mo-d b { display:block; font-size:16px; line-height:25px; font-weight:500; } .mo-d ol { list-style:none; margin:8px 0 0; padding:0; } .mo-d li { display:grid; grid-template-columns:22px 1fr; font-size:14px; line-height:22px; padding:7px 0; border-top:1px solid var(--hair); color:var(--ink2); } .mo-d li:first-child { border-top:0; } .mo-d li i { font-style:normal; font-weight:600; font-size:13px; color:var(--acc-t); } .mo-d li span { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; } .mo-d .f { margin-top:auto; padding:8px 24px 18px; }
+  .bl { display:grid; grid-template-columns:92px minmax(0,1fr) 56px; gap:14px; align-items:center; padding:11px 24px; font-size:14px; line-height:20px; } .bl .br { height:6px; border-radius:3px; background:var(--track); overflow:hidden; } .bl .br i { display:block; height:100%; border-radius:3px; background:var(--acc); } .bl .r { text-align:right; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; } .bl:last-child { padding-bottom:20px; }
+  .rd-s { display:none; } .ga { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-content:start; } .ga .yt { background:#0F3D2E; } .ga .wth:hover b { text-decoration:underline; text-underline-offset:3px; }
+  @media (min-width:1500px) {
+    .wp { max-width:1760px; padding:36px 44px 56px; }
+    .x3 { grid-column:span 3; } .x4 { grid-column:span 4; } .x5 { grid-column:span 5; } .x8 { grid-column:span 8; } .x9 { grid-column:span 9; }
+    .rd { grid-template-columns:380px minmax(0,1fr) 340px; } .rd-r { padding:40px 56px; } .rd-r h2, .rd-r .pts, .rd-r .wbtns { max-width:46em; }
+    .rd-s { display:block; overflow-y:auto; border-radius:0; padding:28px 0 20px; } .rd-s h3 { margin:0; padding:0 24px; font-size:13px; line-height:20px; font-weight:400; color:var(--muted); } .rd-s .big { padding:2px 24px 16px; font-size:34px; line-height:44px; font-weight:500; letter-spacing:-.8px; font-variant-numeric:tabular-nums; } .rd-s .big small { font-size:15px; font-weight:400; color:var(--muted); letter-spacing:0; }
+    .rd-s .nx { display:block; width:100%; text-align:left; font:inherit; font-size:14px; line-height:21px; color:var(--ink); background:none; border:0; border-top:1px solid var(--hair); padding:12px 24px; cursor:pointer; } .rd-s .nx:hover { background:var(--fill); }
+    .whero h3 { font-size:28px; line-height:40px; } .whero .tx { padding:40px 48px; } .whero .w { font-size:16px; line-height:28px; }
+  }
   /* ===== 指揮台 ===== */
   .cm-h1 { font-size:26px; font-weight:700; letter-spacing:-.4px; line-height:1.25; margin:4px 4px 0; }
   .cm-sub { font-size:15px; color:var(--muted); margin:6px 4px 18px; line-height:1.5; }
+  .cm-top { padding:16px 14px; margin-bottom:12px; } .cm-top .cm-h1 { margin-top:0; font-size:24px; } .cm-top .cm-sub { margin-bottom:0; }
   .cm-xs { display:grid; gap:8px; margin-bottom:6px; }
   .cm-x { display:flex; gap:12px; align-items:center; padding:12px 16px; }
   .cm-x .g { flex:1; min-width:0; } .cm-x .t { font-size:15px; font-weight:600; white-space:normal; } .cm-x .s { white-space:normal; }
@@ -467,7 +493,7 @@ function pageData() {
   const v7 = sum(ago(7), ago(0)), p7 = sum(ago(14), ago(7)), days = [];
   for (let i = 6; i >= 0; i--) { const d = ago(i); days.push({ d, v: posts.filter(p => p.date === d).reduce((s, p) => s + (p.views || 0), 0) }); }
   const fans = {}; (r.audience || []).forEach(a => { if (PF[a.platform] && (!fans[a.platform] || a.date > fans[a.platform].date)) fans[a.platform] = a; });
-  h += C1 + '<div class="kpis"><div class="kpi"><div class="l">觀看・近 7 天</div><div class="v">' + num(v7) + '</div><div class="d">' + delta(pct(v7, p7)) + ' 比前 7 天</div></div>'
+  h += C1 + '<div class="kpis"><div class="kpi hl"><div class="l">觀看・近 7 天</div><div class="v">' + num(v7) + '</div><div class="d">' + delta(pct(v7, p7)) + ' 比前 7 天</div></div>'
     + '<div class="kpi"><div class="l">FB 粉絲</div><div class="v">' + num(fans.facebook && fans.facebook.value) + '</div><div class="d">Email 訂閱 ' + num(D.overview && D.overview.active) + '</div></div></div>';
   h += '<h2>每天的觀看</h2><div class="card pad">' + bars(days, num) + '</div>';
   h += C2 + '<h2>其他平台</h2><div class="grid3">' + ['youtube', 'instagram', 'threads'].map(k => '<div class="mini"><div class="v">' + num(fans[k] && fans[k].value) + '</div><div class="l">' + PF[k] + '</div></div>').join('') + '</div>';
@@ -575,7 +601,7 @@ const MSHORT = { '人生與心態': '心態', '認知與思維': '認知', '自�
 const dyUrl = x => 'https://www.douyin.com/' + (x.k === 'n' ? 'note/' : 'video/') + x.id;
 function loadMo() {
   fetch('motivation.json', { credentials: 'same-origin' }).then(r => { if (!r.ok) throw new Error('讀不到（' + r.status + '）'); return r.json(); })
-    .then(j => { j.items = j.items.filter(x => x.p && x.p.length); MO = j; }).catch(e => { MOERR = String(e.message || e); }).finally(() => { if (route() === 'mo' || !route()) render(); });
+    .then(j => { j.items = j.items.filter(x => x.p && x.p.length); MO = j; }).catch(e => { MOERR = String(e.message || e); }).finally(() => { if (['mo', 'today', ''].includes(route())) render(); });
 }
 function moToday() {
   const day = melDay(Date.now()), it = MO.items;
@@ -672,8 +698,8 @@ function cmdStrip(list, now) {
 function cmdHTML() {
   const now = Date.now(), { X, L, list } = cmdModel(now), next = list.find(x => x.st === 'wait'), card = WIDE ? 'wc' : 'card';
   const behind = L.filter(l => l.r != null && l.r < 0.7).map(l => l.n);
-  let h = '<h1 class="cm-h1">' + (X.length ? '今天有 <span class="bad">' + X.length + ' 件事</span>要你處理' : !D.overview ? '讀取中…' : '今天一切正常') + '</h1>'
-    + '<p class="cm-sub">' + (next ? '下一個是 ' + melHM(next.t) + ' 的' + esc(next.name) + '，' + esc(until(next.t - now)) : !D.overview ? '今天的進度還沒讀到' : list.length ? '今天排的內容都處理完了' : '今天沒有排內容') + (X.length ? '' : '・' + (behind.length ? behind.join('、') + '落後目標' : '五條線都在目標附近')) + '</p>';
+  let h = '<div class="card slab cm-top"><h1 class="cm-h1">' + (X.length ? '今天有 <span class="bad">' + X.length + ' 件事</span>要你處理' : !D.overview ? '讀取中…' : '今天一切正常') + '</h1>'
+    + '<p class="cm-sub">' + (next ? '下一個是 ' + melHM(next.t) + ' 的' + esc(next.name) + '，' + esc(until(next.t - now)) : !D.overview ? '今天的進度還沒讀到' : list.length ? '今天排的內容都處理完了' : '今天沒有排內容') + (X.length ? '' : '・' + (behind.length ? behind.join('、') + '落後目標' : '五條線都在目標附近')) + '</p></div>';
   if (X.length) h += '<div class="cm-xs">' + X.map(x => '<div class="' + card + ' cm-x"><div class="g"><div class="t">' + esc(x.t) + '</div><div class="s">' + esc(x.s) + '</div></div>' + x.btn + '</div>').join('') + '</div>';
   h += '<div class="cm-lab">五條線・近 7 天</div><div class="' + card + ' cm-ls">' + L.map(l => '<a class="cm-l" href="#' + l.k + '"><span class="nm">' + esc(l.n) + '</span><span class="mt"><span class="tx">' + esc(l.m) + '</span>'
     + (l.r != null ? '<span class="br"><i style="width:' + Math.min(100, Math.round(l.r * 100)) + '%"></i></span>' : l.sub ? '<span class="tx2">' + esc(l.sub) + '</span>' : '') + '</span>'
@@ -687,6 +713,7 @@ function pageCmd() { const d = new Date(); return pageHead('指揮台', (d.getMo
 // 12-23 使用者：研究市面上成熟的後台，美感可以更好 → 參考 Mercury／Linear／Vercel：左側導覽、輕字重、一組數字一張卡、線圖、顏色只給狀態；手機版另外一套
 const isWide = () => window.innerWidth >= 960;
 let WIDE = false;
+const BIG = () => matchMedia('(min-width:1500px)').matches;
 const ic = d => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 const SIDE = [
   ['', [['', '指揮台', ic('<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>')], ['today', '時間表', ic('<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>')]]],
@@ -694,7 +721,7 @@ const SIDE = [
   ['自己', [['en', '英文', ic('<path d="M5 6h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/>')], ['mo', '勵志', ic('<path d="M6 4.5h12V20l-6-4-6 4z"/>')]]]
 ];
 const wEmpty = t => '<div class="wc"><div class="wempty">' + t + '</div></div>';
-const wKpis = a => '<div class="wks">' + a.map(([l, v, d, cls]) => '<div class="wk"><div class="l">' + l + '</div><div class="v' + (cls ? ' ' + cls : '') + '">' + v + '</div>' + (d ? '<div class="d">' + d + '</div>' : '') + '</div>').join('') + '</div>';
+const wKpis = a => '<div class="wks slab">' + a.map(([l, v, d, cls]) => '<div class="wk"><div class="l">' + l + '</div><div class="v' + (cls ? ' ' + cls : '') + '">' + v + '</div>' + (d ? '<div class="d">' + d + '</div>' : '') + '</div>').join('') + '</div>';
 const wCard = (title, right, body) => '<div class="wc"><div class="wc-h"><h2>' + title + '</h2>' + (right ? '<span>' + right + '</span>' : '') + '</div>' + body + '</div>';
 // 線圖：從 0 開始畫；滑鼠移過去看那一天的數字（wire 在下面的 pointermove）
 function area(days, fmt, unit, H = 190) {
@@ -716,7 +743,7 @@ document.addEventListener('pointermove', e => {
 function viewDays(n) { const posts = (D.reach && D.reach.posts) || [], out = []; for (let i = n - 1; i >= 0; i--) { const d = ago(i); out.push({ d, v: posts.filter(p => p.date === d).reduce((s, p) => s + (p.views || 0), 0) }); } return out; }
 function deskSide(r) {
   const now = Date.now(), t = busy ? '更新中' : updatedAt ? hhmm(updatedAt) + ' 更新' : '更新', n = cmdModel(now).X.length;
-  return '<aside class="sd"><div class="sd-b"><i>尚</i><div><b>Shawn</b><small>墨爾本 ' + melHM(now) + '・台北 ' + tpeHM(now) + '</small></div></div>'
+  return '<aside class="sd"><div class="sd-b"><img src="icon-180.png?v=5" alt=""><div><b>Shawn</b><small>墨爾本 ' + melHM(now) + '・台北 ' + tpeHM(now) + '</small></div></div>'
     + SIDE.map(([g, its]) => (g ? '<div class="sd-g">' + g + '</div>' : '') + its.map(([k, name, svg]) => '<a class="it' + (k === r ? ' on' : '') + '" href="#' + k + '"' + (k === r ? ' aria-current="page"' : '') + '>' + svg + name + (k === '' && n ? '<em class="hot">' + n + '</em>' : '') + '</a>').join('')).join('')
     + '<div class="sp"></div><div class="sd-f"><button class="fresh' + (busy ? ' busy' : '') + '" id="fresh">' + icon() + esc(t) + '</button><button class="fresh icon" id="thbtn" aria-label="切換深色或淺色">' + (isDark() ? SUN : MOON) + '</button></div></aside>';
 }
@@ -726,6 +753,38 @@ function deskPage(r) {
   const F = { today: deskToday, data: deskData, 'data/supply': deskSupply, job: deskJob, en: deskEn, mo: deskMo }, k = F[r] ? r : '';
   return deskSide(k) + '<div class="wp">' + (F[k] || deskCmd)() + '</div>';
 }
+// 寬螢幕的內容卡：指揮台和時間表共用
+const wFill = (k, on) => '<div class="wempty">' + (ERR[k] ? esc(ERR[k]) : on || '讀取中…') + '</div>';
+const wBars = rows => { const max = Math.max(1, ...rows.map(x => x[1])); return rows.map(([n, v, t]) => '<div class="bl"><span class="one">' + esc(n) + '</span><span class="br"><i style="width:' + Math.round(v / max * 100) + '%"></i></span><span class="r">' + (t == null ? num(v) : t) + '</span></div>').join(''); };
+function cardEn(cls) {
+  const e = D.english, p = e && (e.picks || []).filter(x => fbOf(e, x.id) >= 0)[0];
+  if (!p) return '<div class="wc ' + cls + '"><div class="wc-h"><h2>今天的英文</h2></div>' + wFill('english', e && esc(e.msg || '正在挑下一支')) + '</div>';
+  return '<div class="wc en-c ' + cls + '"><a href="' + ytUrl(p) + '" target="_blank" rel="noopener" class="yt" aria-label="在 YouTube 打開今天的英文"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(p.id) + '/maxresdefault.jpg" onerror="this.onerror=null;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')" alt="" loading="lazy"><span class="play">' + PLAY + '</span>' + (p.start ? '<span class="from">從 ' + mmss(p.start) + ' 開始</span>' : '') + '</a>'
+    + '<div class="c"><div class="k one">今天的英文・' + esc(p.channel) + '・聽 ' + p.seg + ' 分鐘</div><b><a href="#en">' + esc(p.zh || p.title) + '</a></b><div class="w">' + esc(p.why) + '</div></div></div>';
+}
+function cardMo(cls) {
+  if (!MO) return '<div class="wc ' + cls + '"><div class="wc-h"><h2>今天的勵志</h2></div><div class="wempty">' + (MOERR ? esc(MOERR) : '讀取中…') + '</div></div>';
+  const p = moToday(), n = 3;
+  return '<div class="wc mo-d ' + cls + '"><div class="wc-h"><h2>今天的勵志</h2><span>' + esc(MSHORT[p.c] || p.c) + '</span></div><div class="c"><b>' + esc(p.t) + '</b><ol>' + p.p.slice(0, n).map((t, i) => '<li><i>' + (i + 1) + '</i><span>' + esc(t) + '</span></li>').join('') + '</ol></div>'
+    + '<div class="f"><a class="wbtn sm" href="#mo">' + (p.p.length > n ? '讀完另外 ' + (p.p.length - n) + ' 條' : '看全部重點') + '</a></div></div>';
+}
+function cardSupply(cls) {
+  const m = D.morning, h = '<div class="wc ' + cls + '"><div class="wc-h"><h2>供應鏈新文章</h2><a href="#data/supply">全部</a></div>';
+  if (!m) return h + wFill('morning') + '</div>';
+  const S = supplyStat(m), nx = S.sc[0];
+  const rows = (nx ? ['<div class="wl"><div class="g one">' + esc(nx.head) + '</div><span class="dot nx">' + esc(supplyWhen(nx)) + '</span></div>'] : []).concat(S.posts.slice(0, nx ? 4 : 5).map(p => '<a class="wl" href="' + esc(p.url) + '" target="_blank" rel="noopener"><div class="g one">' + esc(p.head) + '</div><span class="r">' + md(ymd(new Date(parseT(p.at)))) + '</span></a>'));
+  return h + (rows.join('') || '<div class="wempty">還沒有上線的文章</div>') + '</div>';
+}
+function cardJob(cls) {
+  const c = D.career, h = '<div class="wc ' + cls + '"><div class="wc-h"><h2>最近投遞</h2><a href="#job">全部</a></div>';
+  if (!c || !(c.rows || []).length) return h + wFill('career', c && (c.rows ? '還沒有投遞紀錄' : '明細還沒連上，目前只看得到數字')) + '</div>';
+  return h + c.rows.slice(0, 5).map(x => '<div class="wl"><div class="g one">' + esc(x.title || '沒有職位名稱') + '<span class="s">　' + esc(/信中沒寫|^$/.test(x.company) ? '公司沒寫' : x.company) + '</span></div>' + jobDot(x.status) + '</div>').join('') + '</div>';
+}
+const weekTop = n => ((D.reach && D.reach.posts) || []).filter(p => p.date > ago(7)).sort((a, b) => b.views - a.views).slice(0, n);
+function cardTop(cls) {
+  const t = weekTop(5);
+  return '<div class="wc ' + cls + '"><div class="wc-h"><h2>這週最多人看</h2><a href="#data">全部</a></div>' + (t.length ? t.map(p => '<' + (p.url ? 'a href="' + esc(p.url) + '" target="_blank" rel="noopener"' : 'div') + ' class="wl"><div class="g one">' + esc(p.title || p.item) + '<span class="s">　' + (PF[p.platform] || esc(p.platform)) + '</span></div><span class="r">' + Number(p.views || 0).toLocaleString('en-US') + '</span></' + (p.url ? 'a' : 'div') + '>').join('') : wFill('reach', D.reach && '這週還沒有資料')) + '</div>';
+}
 function deskCmd() {
   const now = Date.now(), { X, L, list } = cmdModel(now), next = list.find(x => x.st === 'wait'), d = new Date();
   let h = deskTitle(X.length ? '今天有 ' + X.length + ' 件事要你處理' : !D.overview ? '讀取中…' : '今天一切正常',
@@ -734,15 +793,15 @@ function deskCmd() {
   let a = '';
   if (D.reach) {
     const ds = viewDays(14), v7 = ds.slice(7).reduce((s, x) => s + x.v, 0), p7 = ds.slice(0, 7).reduce((s, x) => s + x.v, 0), ch = pct(v7, p7);
-    a = '<div class="wc"><div class="wc-h"><h2>早上五分鐘的觀看</h2><a href="#data">看數據</a></div><div style="padding:0 24px 8px;display:flex;align-items:baseline;gap:12px"><div class="wbig" style="margin:0">' + num(v7) + '</div><span class="wnote" style="margin:0">近 7 天' + (ch == null ? '' : '，比前 7 天' + (ch >= 0 ? '多 ' : '少 ') + Math.abs(ch) + '%') + '・目標 ' + num(GOALS.views) + '</span></div>' + area(ds, num, ' 次', 170) + '</div>';
-  } else a = wCard('早上五分鐘的觀看', '', '<div class="wempty">' + (ERR.reach ? esc(ERR.reach) : '讀取中…') + '</div>');
+    a = '<div class="wc slab vw c7 x5"><div class="wc-h"><h2>早上五分鐘的觀看</h2><a href="#data">看數據</a></div><div style="padding:0 24px 8px;display:flex;align-items:baseline;gap:12px"><div class="wbig" style="margin:0">' + num(v7) + '</div><span class="wnote" style="margin:0">近 7 天' + (ch == null ? '' : '，比前 7 天' + (ch >= 0 ? '多 ' : '少 ') + Math.abs(ch) + '%') + '・目標 ' + num(GOALS.views) + '</span></div>' + area(ds, num, ' 次', 170) + '</div>';
+  } else a = '<div class="wc slab c7 x5"><div class="wc-h"><h2>早上五分鐘的觀看</h2></div>' + wFill('reach') + '</div>';
   const up = list.filter(x => x.st === 'wait'), dn = list.length - up.length, show = up.length >= 6 ? up.slice(0, 6) : list.slice(-6);
-  const b = '<div class="wc"><div class="wc-h"><h2>今天的內容</h2><a href="#today">' + (list.length ? dn + ' / ' + list.length + ' 已處理' : '時間表') + '</a></div>'
+  const b = '<div class="wc c5 x3"><div class="wc-h"><h2>今天的內容</h2><a href="#today">' + (list.length ? dn + ' / ' + list.length + ' 已處理' : '時間表') + '</a></div>'
     + (show.length ? show.map(x => '<div class="wl"><span class="h">' + melHM(x.t) + '</span><div class="g">' + esc(x.name) + '</div>' + stDot(x, next, now) + '</div>').join('') : '<div class="wempty">' + (ERR.overview ? esc(ERR.overview) : !D.overview ? '讀取中…' : '今天沒有排內容') + '</div>') + '</div>';
-  h += '<div class="wg wg21">' + a + b + '</div>';
-  h += '<div class="wc"><div class="wc-h"><h2>五條線</h2><span>近 7 天對每週目標</span></div>' + L.map(l => '<a class="cm-l" href="#' + l.k + '"><span class="nm">' + esc(l.n) + '</span><span class="tx">' + esc(l.m) + '</span>'
+  h += '<div class="wx">' + a + b + (BIG() ? cardEn('x4') : '');
+  h += '<div class="wc c12 x8"><div class="wc-h"><h2>五條線</h2><span>近 7 天對每週目標</span></div>' + L.map(l => '<a class="cm-l" href="#' + l.k + '"><span class="nm">' + esc(l.n) + '</span><span class="tx">' + esc(l.m) + '</span>'
     + (l.r != null ? '<span class="br"><i style="width:' + Math.min(100, Math.round(l.r * 100)) + '%"></i></span>' : '<span></span>') + '<span class="st">' + '<span class="dot' + (l.hot ? ' hot' : l.r == null ? ' off' : l.r >= 1 ? ' ok' : '') + '">' + esc(l.st || '—') + '</span></span></a>').join('') + '</div>';
-  return h;
+  return h + (BIG() ? cardMo('x4') : cardEn('c6') + cardMo('c6')) + cardSupply('c6 x4') + cardJob('c6 x4') + cardTop('c12 x4') + '</div>';
 }
 const stDot = (x, next, now) => x.st === 'ok' ? '<span class="dot ok">已發</span>' : x === next ? '<span class="dot nx">' + esc(until(x.t - now)) + '</span>' : x.st === 'wait' ? '<span class="dot off">稍後</span>' : '<span class="dot bad">' + (ST[x.st] || ST.wait)[0] + '</span>';
 function deskToday() {
@@ -755,10 +814,11 @@ function deskToday() {
     ['排程工作', fj.length ? fj.length + ' 個失敗' : '正常', fj.length ? '下面可以直接重跑' : '最近一次都跑成功', 'sm'],
     ['Email 讀者', num(D.overview && D.overview.active), '早上五分鐘訂閱人數']]);
   if (fj.length) h += wCard('需要處理', '', fj.map(x => '<div class="wl"><div class="g"><div>「' + esc(x.name) + '」沒有跑成功</div><div class="s">' + esc(NOTE[x.f] || when(x.last.created) + ' 那次') + '</div></div>' + (SENT[x.f] ? '<span class="dot">已送出</span>' : '<button class="wbtn sm" data-rerun="' + esc(x.f) + '">重跑</button>') + '</div>').join(''));
-  h += '<div class="wc" style="padding-top:14px"><table class="wt"><thead><tr><th style="width:92px">墨爾本</th><th style="width:92px">台北</th><th style="width:150px">項目</th><th>內容</th><th style="width:150px">狀態</th></tr></thead><tbody>'
+  h += '<div class="wx"><div class="wc c12 x8" style="padding-top:14px"><table class="wt"><thead><tr><th style="width:92px">墨爾本</th><th style="width:92px">台北</th><th style="width:150px">項目</th><th>內容</th><th style="width:150px">狀態</th></tr></thead><tbody>'
     + list.map(x => '<tr' + (x === next ? ' class="now"' : x.st === 'ok' ? ' class="past"' : '') + '><td style="font-variant-numeric:tabular-nums">' + melHM(x.t) + '</td><td class="m">' + tpeHM(x.t) + '</td><td style="white-space:nowrap">' + esc(x.name) + '</td><td class="q">' + esc(x.sub) + '</td><td>' + stDot(x, next, now) + '</td></tr>').join('') + '</tbody></table></div>';
-  return h;
+  return h + (BIG() ? '<div class="wst x4">' + cardEn('') + cardMo('') + '</div>' : cardEn('c6') + cardMo('c6')) + '</div>';
 }
+const pageName = t => { if (t === '/') return '首頁'; if (/^\/supply\/?$/.test(t)) return '供應鏈分析'; const m = /^\/supply\/([^/]+)/.exec(t || ''), a = m && ((D.morning || {}).posts || []).find(p => p.slot === m[1]); return a ? a.head : t; };
 function deskData() {
   let h = deskTitle('早上五分鐘', 'fiveminute.today・財經日報和短影音', '<a class="wbtn" href="/admin/">完整後台</a>');
   const r = D.reach;
@@ -766,12 +826,15 @@ function deskData() {
   const posts = r.posts || [], ds = viewDays(28), v7 = ds.slice(21).reduce((s, x) => s + x.v, 0), p7 = ds.slice(14, 21).reduce((s, x) => s + x.v, 0), ch = pct(v7, p7);
   const fans = {}; (r.audience || []).forEach(a => { if (PF[a.platform] && (!fans[a.platform] || a.date > fans[a.platform].date)) fans[a.platform] = a; });
   const has28 = posts.some(p => p.date <= ago(14)), dd = has28 ? ds : ds.slice(14);
-  h += '<div class="wg wg21"><div class="wc"><div class="wc-h"><h2>觀看</h2><span>近 ' + dd.length + ' 天，所有平台加總</span></div><div style="padding:0 24px 8px;display:flex;align-items:baseline;gap:12px"><div class="wbig" style="margin:0">' + num(v7) + '</div><span class="wnote" style="margin:0">近 7 天' + (ch == null ? '' : '，比前 7 天' + (ch >= 0 ? '多 ' : '少 ') + Math.abs(ch) + '%') + '</span></div>' + area(dd, num, ' 次') + '</div>'
-    + wCard('受眾', '', [['Email 訂閱', D.overview && D.overview.active], ['FB 粉絲', fans.facebook && fans.facebook.value], ['YouTube 訂閱', fans.youtube && fans.youtube.value], ['Instagram', fans.instagram && fans.instagram.value], ['Threads', fans.threads && fans.threads.value]].map(([k, v]) => '<div class="wcat">' + k + '<span>' + num(v) + '</span></div>').join('')) + '</div>';
+  h += '<div class="wx"><div class="wc slab vw c7 x8"><div class="wc-h"><h2>觀看</h2><span>近 ' + dd.length + ' 天，所有平台加總</span></div><div style="padding:0 24px 8px;display:flex;align-items:baseline;gap:12px"><div class="wbig" style="margin:0">' + num(v7) + '</div><span class="wnote" style="margin:0">近 7 天' + (ch == null ? '' : '，比前 7 天' + (ch >= 0 ? '多 ' : '少 ') + Math.abs(ch) + '%') + '</span></div>' + area(dd, num, ' 次') + '</div>'
+    + '<div class="wc c5 x4"><div class="wc-h"><h2>受眾</h2></div>' + [['Email 訂閱', D.overview && D.overview.active], ['FB 粉絲', fans.facebook && fans.facebook.value], ['YouTube 訂閱', fans.youtube && fans.youtube.value], ['Instagram', fans.instagram && fans.instagram.value], ['Threads', fans.threads && fans.threads.value]].map(([k, v]) => '<div class="wcat">' + k + '<span>' + num(v) + '</span></div>').join('') + '</div>';
   const topP = posts.filter(p => p.date > ago(7)).sort((a, b) => b.views - a.views).slice(0, 10);
-  h += '<div class="wc"><div class="wc-h"><h2>這週最多人看</h2></div>' + (topP.length ? '<table class="wt"><thead><tr><th>標題</th><th style="width:110px">平台</th><th style="width:90px">日期</th><th class="n" style="width:110px">觀看</th></tr></thead><tbody>'
+  h += '<div class="wc c12 x8"><div class="wc-h"><h2>這週最多人看</h2></div>' + (topP.length ? '<table class="wt"><thead><tr><th>標題</th><th style="width:110px">平台</th><th style="width:90px">日期</th><th class="n" style="width:110px">觀看</th></tr></thead><tbody>'
     + topP.map(p => '<tr><td>' + (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title || p.item) + '</a>' : esc(p.title || p.item)) + '</td><td class="m">' + (PF[p.platform] || esc(p.platform)) + '</td><td class="m">' + md(p.date) + '</td><td class="n">' + Number(p.views || 0).toLocaleString('en-US') + '</td></tr>').join('') + '</tbody></table>' : '<div class="wempty">這週還沒有資料</div>') + '</div>';
-  return h;
+  const by = {}; posts.filter(p => p.date > ago(7)).forEach(p => by[p.platform] = (by[p.platform] || 0) + (p.views || 0));
+  const pf = Object.entries(by).sort((x, y) => y[1] - x[1]).map(([k, v]) => [PF[k] || k, v]), pg = (r.pages || []).slice(0, 6).map(p => [pageName(p.title), p.value]);
+  const c1 = pf.length ? wCard('各平台', '近 7 天觀看', wBars(pf)) : '', c2 = pg.length ? wCard('網站頁面', '近 14 天瀏覽', pg.map(([n, v]) => '<div class="wcat"><div class="one">' + esc(n) + '</div><span>' + num(v) + '</span></div>').join('')) : '';
+  return h + '<div class="wst c12 x4">' + c1 + c2 + '</div></div>';
 }
 function deskSupply() {
   const m = D.morning;
@@ -780,11 +843,12 @@ function deskSupply() {
   const S = supplyStat(m);
   h += wKpis([['近 7 天上線', S.n7, '目標 ' + GOALS.supply + ' 篇'], ['排程中', S.sc.length, S.sc[0] ? '下一篇 ' + esc(supplyWhen(S.sc[0])) : '目前沒有排好的文章'], ['網站瀏覽', num(S.views), S.views == null ? '還沒進全站前 30 名' : '近 14 天，抽樣估計'], ['追蹤的頻道', S.chs.length, S.chs.map(c => esc(c.name)).join('、')]]);
   if ((m.errors || []).length) h += '<div class="wc"><div class="wl"><span class="dot need"></span><div class="g">' + m.errors.map(esc).join('<br>') + '</div></div></div>';
-  h += '<div class="wc"><div class="wc-h"><h2>網站上的文章</h2><span>共 ' + num(m.total == null ? S.posts.length : m.total) + ' 篇</span></div>' + (S.posts.length ? '<table class="wt"><thead><tr><th>標題</th><th style="width:130px">整理自</th><th style="width:90px">上線</th><th class="n" style="width:90px">瀏覽</th></tr></thead><tbody>'
+  if (BIG() && S.posts.length) h += '<div class="wx"><div class="x8 ga">' + S.posts.slice(0, 12).map(p => '<div class="wc"><a class="wth" href="' + esc(p.url) + '" target="_blank" rel="noopener"><div class="yt"><img src="' + SUPPLY_URL + encodeURIComponent(p.slot || '') + '.jpg" onerror="this.remove()" alt="" loading="lazy"></div><div class="c"><b>' + esc(p.head) + '</b><span>' + esc(p.channel) + '・' + md(ymd(new Date(parseT(p.at)))) + (S.of(p) == null ? '' : '・' + num(S.of(p)) + ' 次瀏覽') + '</span></div></a></div>').join('') + '</div>';
+  else h += '<div class="wx"><div class="wc c12 x8"><div class="wc-h"><h2>網站上的文章</h2><span>共 ' + num(m.total == null ? S.posts.length : m.total) + ' 篇</span></div>' + (S.posts.length ? '<table class="wt"><thead><tr><th>標題</th><th style="width:130px">整理自</th><th style="width:90px">上線</th><th class="n" style="width:90px">瀏覽</th></tr></thead><tbody>'
     + S.posts.slice(0, 12).map(p => '<tr><td><a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.head) + '</a></td><td class="m">' + esc(p.channel) + '</td><td class="m">' + md(ymd(new Date(parseT(p.at)))) + '</td><td class="n">' + num(S.of(p)) + '</td></tr>').join('') + '</tbody></table>' : '<div class="wempty">還沒有上線的文章</div>') + '</div>';
-  h += '<div class="wg wg2">' + wCard('排程中', '', S.sc.length ? S.sc.slice(0, 8).map(p => '<div class="wl"><div class="g"><div>' + esc(p.head) + '</div><div class="s">' + esc(p.channel) + '</div></div><span class="r">' + esc(supplyWhen(p)) + '</span></div>').join('') : '<div class="wempty">目前沒有排好的文章</div>')
+  h += '<div class="wst c12 x4">' + wCard('排程中', '', S.sc.length ? S.sc.slice(0, 8).map(p => '<div class="wl"><div class="g"><div>' + esc(p.head) + '</div><div class="s">' + esc(p.channel) + '</div></div><span class="r">' + esc(supplyWhen(p)) + '</span></div>').join('') : '<div class="wempty">目前沒有排好的文章</div>')
     + wCard('追蹤的頻道', '最近的影片已整理', S.chs.map(c => '<div class="wl"><div class="g">' + esc(c.name) + '</div><span class="r">' + chDone(c) + '</span></div>').join('')) + '</div>';
-  return h;
+  return h + '</div>';
 }
 const jobDot = t => '<span class="dot' + (/未|拒/.test(t) ? ' off' : /面試|回覆|錄取|offer/i.test(t) ? ' hot' : '') + '">' + esc(t) + '</span>';
 function deskJob() {
@@ -794,14 +858,16 @@ function deskJob() {
   const s = c.byStatus || {}, replied = Object.keys(s).filter(k => /回覆|面試|offer|錄取/i.test(k) && !/未/.test(k)).reduce((n, k) => n + s[k], 0), ch = pct(c.week, c.lastWeek);
   h += wKpis([['近 7 天投遞', c.week, '目標 ' + GOALS.jobs + (ch == null ? '' : '，比上週' + (ch >= 0 ? '多 ' : '少 ') + Math.abs(ch) + '%')], ['上週', c.lastWeek, '前 8 到 14 天'], ['有回覆', replied, '面試、回覆、錄取'], ['總共', c.total, '從開始到現在']]);
   const days = []; for (let i = 13; i >= 0; i--) { const d = ago(i); days.push({ d, v: (c.daily || {})[d] || 0 }); }
-  h += '<div class="wc"><div class="wc-h"><h2>每天投幾封</h2><span>近 14 天</span></div><div class="wbars">' + bars(days, String, 100) + '</div></div>';
-  if (!c.rows) return h + wCard('投遞紀錄', '', '<div class="wempty">明細還沒連上，目前只看得到數字</div>');
+  const chn = Object.entries(c.byChannel || {}).sort((x, y) => y[1] - x[1]).slice(0, 6);
+  const side = '<div class="wst c12 x4">' + '<div class="wc"><div class="wc-h"><h2>每天投幾封</h2><span>近 14 天</span></div><div class="wbars">' + bars(days, String, 100) + '</div></div>' + (chn.length ? wCard('從哪裡投', '全部', wBars(chn)) : '') + (Object.keys(s).length ? wCard('目前狀態', '全部', wBars(Object.entries(s).sort((x, y) => y[1] - x[1]))) : '') + '</div>';
+  if (!c.rows) return h + '<div class="wx"><div class="wc c12 x8"><div class="wc-h"><h2>投遞紀錄</h2></div><div class="wempty">明細還沒連上，目前只看得到數字</div></div>' + side + '</div>';
   const st = ['全部'].concat(Object.entries(s).sort((a, b) => b[1] - a[1]).map(x => x[0]));
   if (!st.includes(CF)) CF = '全部';
   const rows = c.rows.filter(r => CF === '全部' || r.status === CF);
-  h += '<div class="wc"><div class="wc-h" style="padding-bottom:14px"><h2>投遞紀錄</h2><div class="wseg">' + st.map(k => '<button data-cf="' + esc(k) + '"' + (k === CF ? ' class="on"' : '') + '>' + esc(k) + (k === '全部' ? '' : ' ' + s[k]) + '</button>').join('') + '</div></div>'
+  h += '<div class="wx">' + (BIG() ? '' : side) + '<div class="wc c12 x8"><div class="wc-h" style="padding-bottom:14px"><h2>投遞紀錄</h2><div class="wseg">' + st.map(k => '<button data-cf="' + esc(k) + '"' + (k === CF ? ' class="on"' : '') + '>' + esc(k) + (k === '全部' ? '' : ' ' + s[k]) + '</button>').join('') + '</div></div>'
     + (rows.length ? '<table class="wt"><thead><tr><th>職位</th><th>公司</th><th style="width:110px">管道</th><th style="width:80px">日期</th><th style="width:120px">狀態</th></tr></thead><tbody>' + rows.slice(0, CN).map(r => '<tr><td>' + esc(r.title || '沒有職位名稱') + '</td><td class="q">' + esc(/信中沒寫|^$/.test(r.company) ? '公司沒寫' : r.company) + '</td><td class="m">' + esc(r.channel) + '</td><td class="m">' + esc(md(r.date)) + '</td><td>' + jobDot(r.status) + '</td></tr>').join('') + '</tbody></table>' : '<div class="wempty">沒有這個狀態的紀錄</div>')
     + (rows.length > CN ? '<button class="wmore" id="cmore">再看 ' + Math.min(25, rows.length - CN) + ' 筆，共 ' + rows.length + ' 筆</button>' : '') + '</div>';
+  h += (BIG() ? side : '') + '</div>';
   return h + (c.updated ? '<p class="wnote">' + esc(c.updated) + '（墨爾本）更新</p>' : '');
 }
 function deskEn() {
@@ -812,7 +878,7 @@ function deskEn() {
   if (!ps.length) return h + wEmpty(esc(e.msg || '正在挑下一支，約 1–2 分鐘後重新整理'));
   const p = ps[0], v = fbOf(e, p.id);
   h += '<div class="wc whero"><a href="' + ytUrl(p) + '" target="_blank" rel="noopener" class="yt"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(p.id) + '/maxresdefault.jpg" onerror="this.onerror=null;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')" alt="" loading="lazy"><span class="play">' + PLAY + '</span>' + (p.start ? '<span class="from">從 ' + mmss(p.start) + ' 開始</span>' : '') + '</a>'
-    + '<div class="tx"><div class="k">' + esc(p.channel) + '・' + esc(p.tag) + '・聽 ' + p.seg + ' 分鐘' + (p.minutes ? '（整集 ' + p.minutes + '）' : '') + '</div><h3>' + esc(p.zh || p.title) + '</h3><div class="w">' + esc(p.why) + '</div><div class="o">' + esc(p.title) + '</div>'
+    + '<div class="tx slab"><div class="k">' + esc(p.channel) + '・' + esc(p.tag) + '・聽 ' + p.seg + ' 分鐘' + (p.minutes ? '（整集 ' + p.minutes + '）' : '') + '</div><h3>' + esc(p.zh || p.title) + '</h3><div class="w">' + esc(p.why) + '</div><div class="o">' + esc(p.title) + '</div>'
     + '<div class="wbtns" style="margin-top:auto;padding-top:24px"><a class="wbtn pri" href="' + ytUrl(p) + '" target="_blank" rel="noopener">在 YouTube 打開</a><button class="wbtn' + (v > 0 ? ' on' : '') + '" data-fb="1" data-id="' + esc(p.id) + '">' + (v > 0 ? '喜歡 ✓' : '喜歡') + '</button><button class="wbtn" data-fb="-1" data-id="' + esc(p.id) + '">換一支</button></div>'
     + (NOTE.en ? '<div class="o">' + esc(NOTE.en) + '</div>' : '') + '</div></div>';
   if (ps.length > 1) h += '<div class="wc-h" style="padding:20px 2px 0"><h2>接下來幾天</h2></div><div class="wg wg3" style="margin-top:8px">' + ps.slice(1, 4).map(q => '<div class="wc"><a class="wth" href="' + ytUrl(q) + '" target="_blank" rel="noopener"><div class="yt"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(q.id) + '/hqdefault.jpg" alt="" loading="lazy"><span class="play">' + PLAY + '</span></div><div class="c"><b>' + esc(q.zh || q.title) + '</b><span>' + esc(q.channel) + '・' + esc(q.tag) + (q.minutes ? '・' + q.minutes + ' 分鐘' : '') + '</span></div></a></div>').join('') + '</div>';
@@ -825,12 +891,14 @@ let MQ = '', MSCROLL = 0;
 const moList = () => MO.items.filter(x => (MF === '全部' || x.c === MF) && (!MQ || (x.t + x.p.join('')).toLowerCase().includes(MQ.toLowerCase())));
 const moRows = () => { const l = moList(); return l.length ? l.map(x => '<button data-mo="' + x.id + '" class="' + (x.id === MS.id ? 'on ' : '') + (MS.seen[x.id] ? 'sn' : '') + '"><b>' + esc(x.t) + '</b><small>' + esc(MSHORT[x.c]) + '・' + x.p.length + ' 條' + (MS.seen[x.id] ? '・讀過' : '') + '</small></button>').join('') : '<div class="wempty">找不到，換個字試試</div>'; };
 function deskMo() {
-  let h = deskTitle('勵志', MO ? MO.items.length + ' 支影片的重點，不用打開抖音就能讀完' : '從你的抖音收藏整理的重點', MO ? '<span class="wnote" style="margin:8px 0 0">讀過 ' + MO.items.filter(x => MS.seen[x.id]).length + ' / ' + MO.items.length + '</span>' : '');
+  let h = deskTitle('勵志', MO ? MO.items.length + ' 支影片的重點，不用打開抖音就能讀完' : '從你的抖音收藏整理的重點', MO && !BIG() ? '<span class="wnote" style="margin:8px 0 0">讀過 ' + MO.items.filter(x => MS.seen[x.id]).length + ' / ' + MO.items.length + '</span>' : '');
   if (!MO) return h + wEmpty(MOERR ? esc(MOERR) : '讀取中…');
   const p = moToday(), seen = !!MS.seen[p.id];
   return h + '<div class="rd"><div class="rd-l"><div class="rd-f"><input id="moq" type="search" placeholder="搜尋重點" aria-label="搜尋重點" value="' + esc(MQ) + '"><div class="wseg">' + ['全部'].concat(MO.cats).map(k => '<button data-mf="' + esc(k) + '"' + (k === MF ? ' class="on"' : '') + '>' + esc(MSHORT[k] || k) + '</button>').join('') + '</div></div><div class="rd-i" id="molist">' + moRows() + '</div></div>'
     + '<article class="rd-r" id="moread"><div class="k">' + esc(p.c) + (p.likes ? '・' + esc(p.likes) + (/萬$/.test(p.likes) ? '' : ' ') + '人按讚' : '') + '</div><h2>' + esc(p.t) + '</h2>' + moPts(p)
-    + '<div class="wbtns"><button class="wbtn pri" id="monext">讀完，下一支</button><a class="wbtn" href="' + dyUrl(p) + '" target="_blank" rel="noopener">看原片</a>' + (seen ? '<button class="wbtn on" id="moseen">讀過 ✓</button>' : '') + '</div></article></div>';
+    + '<div class="wbtns"><button class="wbtn pri" id="monext">讀完，下一支</button><a class="wbtn" href="' + dyUrl(p) + '" target="_blank" rel="noopener">看原片</a>' + (seen ? '<button class="wbtn on" id="moseen">讀過 ✓</button>' : '') + '</div></article>'
+    + '<aside class="rd-s slab"><h3>讀過</h3><div class="big">' + MO.items.filter(x => MS.seen[x.id]).length + ' <small>/ ' + MO.items.length + ' 支</small></div>' + MO.cats.map(k => { const a = MO.items.filter(x => x.c === k), n = a.filter(x => MS.seen[x.id]).length; return '<div class="bl"><span>' + esc(MSHORT[k] || k) + '</span><span class="br"><i style="width:' + Math.round(n / Math.max(1, a.length) * 100) + '%"></i></span><span class="r">' + n + ' / ' + a.length + '</span></div>'; }).join('')
+    + '<h3 style="padding-top:16px;padding-bottom:10px">同一類的還有</h3>' + MO.items.filter(x => x.c === p.c && x.id !== p.id && !MS.seen[x.id]).slice(0, 5).map(x => '<button class="nx" data-mo="' + x.id + '">' + esc(x.t) + '</button>').join('') + '</aside></div>';
 }
 
 // ===== 外框 =====
@@ -864,11 +932,13 @@ function render() {
   const ml = document.getElementById('molist');
   if (ml) {
     ml.scrollTop = MSCROLL; ml.onscroll = () => { MSCROLL = ml.scrollTop; };
+    document.querySelectorAll('.rd-s .nx').forEach(b => b.onclick = () => { MS.id = b.dataset.mo; saveMS(); render(); });
     ml.onclick = e => { const b = e.target.closest('[data-mo]'); if (!b) return; MS.id = b.dataset.mo; saveMS(); render(); };
     const q = document.getElementById('moq'); q.oninput = () => { MQ = q.value.trim(); ml.innerHTML = moRows(); ml.scrollTop = 0; };
   }
 }
-window.addEventListener('resize', () => { if (isWide() !== WIDE) render(); });
+let wasBig = BIG();
+window.addEventListener('resize', () => { if (isWide() !== WIDE || BIG() !== wasBig) { wasBig = BIG(); render(); } });
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - updatedAt > 600e3) load(); });
 setInterval(() => { if (!document.hidden && (!route() || route() === 'today')) render(); }, 60e3);  // 〈今天〉的「下一個・幾分鐘後」每分鐘更新
