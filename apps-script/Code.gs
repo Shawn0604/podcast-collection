@@ -131,9 +131,7 @@ const MSG = {
     name: '早上五分鐘',
     badEmail: 'Email 格式不正確', googleBad: 'Google 帳號驗證失敗，請再試一次，或改用 Email 訂閱', googleNone: '這個 Google 帳號的信箱尚未訂閱，請先回首頁訂閱',
     pickOne: '請至少選擇一個項目', pickOneSave: '請至少選擇一個項目；如不想再收到，請按「取消訂閱」',
-    sent: '確認信已寄出，請至信箱點擊連結（也請檢查垃圾郵件）', expired: '連結已失效', expiredResub: '連結已失效，請重新訂閱',
-    confirmSubj: '請確認訂閱早上五分鐘', confirmBody: '點擊下方按鈕即可完成訂閱；若非本人申請，請忽略此信', confirmBtn: '確認訂閱',
-    remindSubj: '還差一步：確認訂閱早上五分鐘', remindBody: '你用這個信箱訂閱了早上五分鐘，還差按一下確認就完成；如果這封信在垃圾郵件裡，請按「不是垃圾郵件」，之後每天的信才會進收件匣；若非本人申請，請忽略此信，我們不會再寄',
+    sent: '訂閱完成，信件已寄至你的信箱（也請檢查垃圾郵件）', typo: d => 'Email 好像打錯了，@ 後面是不是 ' + d + '？請改好再送出一次', expired: '連結已失效', expiredResub: '連結已失效，請重新訂閱',
     linkSubj: '早上五分鐘：訂閱設定連結',
     linkChanged: '你已訂閱早上五分鐘，並在網站上選擇了不同的項目；點擊下方按鈕即可開啟剛才的選擇，確認後按「儲存」即會套用', linkChangedBtn: '套用新的選擇',
     linkLang: '你目前訂閱英文版（FiveMinute Daily），並在中文網站上再次訂閱；點擊下方按鈕並按「儲存」後，即改為中文版', linkLangBtn: '改為中文版',
@@ -145,17 +143,15 @@ const MSG = {
     unsub: '已取消訂閱，之後不會再寄信給你；如想恢復，在此頁重新勾選並儲存即可',
     noComment: '請先填寫內容', thanks: '已收到，謝謝你的回饋',
     welcomeSubj: '歡迎訂閱早上五分鐘', welcomeSubjIssue: '歡迎訂閱早上五分鐘｜最新一期',
-    welcome: '歡迎訂閱！每天於{when}送達，週日為一週回顧；以下是依你的選擇編排的最新一期',
-    welcomeNoIssue: '歡迎訂閱！每天於{when}送達，週日為一週回顧；明天早上就會收到第一期', manageBtn: '訂閱設定',
+    welcome: '歡迎訂閱！每天於{when}送達，週日為一週回顧；以下是依你的選擇編排的最新一期；若非本人訂閱，可從信末的「修改訂閱設定或取消訂閱」取消',
+    welcomeNoIssue: '歡迎訂閱！每天於{when}送達，週日為一週回顧；明天早上就會收到第一期；若非本人訂閱，可點下方按鈕取消', manageBtn: '訂閱設定',
     copyLink: '若按鈕無法開啟，請複製此網址：',
   },
   en: {
     name: EN_NAME,
     badEmail: 'That email address does not look right.', googleBad: 'Google sign-in could not be verified. Please try again, or use your email instead.', googleNone: 'This Google account is not subscribed yet. Subscribe from the home page first.',
     pickOne: 'Please pick at least one section.', pickOneSave: 'Please pick at least one section. To stop the emails, use "Unsubscribe".',
-    sent: 'Check your inbox and click the confirmation link (look in spam too).', expired: 'This link has expired.', expiredResub: 'This link has expired. Please subscribe again.',
-    confirmSubj: 'Please confirm your ' + EN_NAME + ' subscription', confirmBody: 'Click the button below to finish subscribing. If this was not you, just ignore this email.', confirmBtn: 'Confirm subscription',
-    remindSubj: 'One step left: confirm your ' + EN_NAME + ' subscription', remindBody: 'You signed up with this email, but it is not confirmed yet. Tap the button to finish. Found this in spam? Mark it as not spam so the daily brief reaches your inbox. Not you? Ignore this and we will not email again.',
+    sent: 'You are subscribed. Check your inbox for our email (look in spam too).', typo: d => 'That email looks mistyped. Did you mean ' + d + '? Please fix it and try again.', expired: 'This link has expired.', expiredResub: 'This link has expired. Please subscribe again.',
     linkSubj: EN_NAME + ': your preferences link',
     linkChanged: 'You are already subscribed to ' + EN_NAME + ', and you just picked different sections on the website. The button below opens your new picks; press "Save" to use them.', linkChangedBtn: 'Use my new picks',
     linkLang: 'You already get the Chinese edition (早上五分鐘). You just subscribed on the English site: open the link below and press "Save" to switch to the English edition.', linkLangBtn: 'Switch to English',
@@ -167,8 +163,8 @@ const MSG = {
     unsub: 'You are unsubscribed and will not get any more emails. To come back, pick your sections on this page and press "Save".',
     noComment: 'Please write something first.', thanks: 'Got it, thank you!',
     welcomeSubj: 'Welcome to ' + EN_NAME, welcomeSubjIssue: 'Welcome to ' + EN_NAME + ' | here is the latest issue',
-    welcome: 'Welcome! ' + EN_NAME + ' arrives every day {when}; Sunday is a week in review. Below is the latest issue with the sections you picked.',
-    welcomeNoIssue: 'Welcome! ' + EN_NAME + ' arrives every day {when}; Sunday is a week in review. Your first issue comes with the next edition.', manageBtn: 'Change preferences',
+    welcome: 'Welcome! ' + EN_NAME + ' arrives every day {when}; Sunday is a week in review. Below is the latest issue with the sections you picked. Not you? Use the link at the end of this email to unsubscribe.',
+    welcomeNoIssue: 'Welcome! ' + EN_NAME + ' arrives every day {when}; Sunday is a week in review. Your first issue comes with the next edition. Not you? Use the button below to unsubscribe.', manageBtn: 'Change preferences',
     copyLink: 'If the button does not work, copy this link:',
   },
 };
@@ -315,8 +311,7 @@ const LMSG = {
     expiredPoll: '號碼已過期，請重新取得', linkGone: '連結已失效', lineOffOnly: '已取消訂閱', lineOff: '已關閉 LINE 通知，Email 仍照常寄送',
     lang: '已切換為中文，之後 LINE 與 Email 都以中文版（早上五分鐘）寄送', relinkSubj: '早上五分鐘：將 LINE 綁定至此 Email',
     relink: '有人（應該是你）想將 LINE 綁定至此 Email；此信箱已有訂閱，請點擊下方按鈕，在「LINE 通知」點選「用 LINE 綁定」即可完成，之後 LINE 只會收到一份', relinkBtn: '開啟訂閱設定',
-    addLinkGone: '連結已失效，請在 LINE 傳送「設定」取得新連結', addDone: e => '確認信已寄至 ' + e + '，點擊信中的「確認」即可完成；之後 Email 依你的選擇寄送，LINE 也照常接收',
-    addConfirm: '點擊下方按鈕即可完成訂閱，你的 LINE 也會同步綁定；若非本人申請，請忽略此信',
+    addLinkGone: '連結已失效，請在 LINE 傳送「設定」取得新連結', addDone: e => '已加入 ' + e + '，之後 Email 依你的選擇寄送，LINE 也照常接收', addSent: e => e + ' 已經訂閱，綁定連結已寄過去，請到信箱點開並按「用 LINE 綁定」',
   },
   en: {
     badCode: 'That link code is not valid.', noCode: 'Could not find that link code. Open your subscription page and press "Link LINE" again.',
@@ -333,8 +328,7 @@ const LMSG = {
     expiredPoll: 'The code expired. Please get a new one.', linkGone: 'This link has expired.', lineOffOnly: 'You are unsubscribed.', lineOff: 'LINE notifications are off; your email continues.',
     lang: 'Done. From now on LINE and email are in English (FiveMinute Daily).', relinkSubj: EN_NAME + ': link LINE to this email',
     relink: 'Someone (probably you) wants to link LINE to this email. This address is already subscribed: open the link below and press "Link LINE" under LINE notifications, so LINE gets just one copy.', relinkBtn: 'Open my settings',
-    addLinkGone: 'This link has expired. Send "settings" on LINE to get a new one.', addDone: e => 'We sent a confirmation email to ' + e + '. Click "Confirm" in it and you are done. Email follows your picks, and LINE continues as usual.',
-    addConfirm: 'Click the button below to finish subscribing; your LINE will be linked too. If this was not you, just ignore this email.',
+    addLinkGone: 'This link has expired. Send "settings" on LINE to get a new one.', addDone: e => 'Added ' + e + '. Email follows your picks, and LINE continues as usual.', addSent: e => e + ' is already subscribed. We sent it a link: open it and connect LINE there.',
   },
 };
 const LM = lang => LMSG[langOf(lang)];
@@ -416,7 +410,7 @@ function lineFollow(userId, lang, tz, src) {
   } finally { lock.releaseLock(); }
 }
 // 只用 LINE 訂閱的人，在「你的訂閱」頁加上 Email（才能照勾選收、追 Podcast／YouTube／球隊）。
-// token 證明他是這個 LINE 帳號（連結是 LINE 回給他的）；Email 還是要按確認信，確認後才把 LINE 接到這個 Email、停掉 LINE 那筆（pageState）。
+// token 證明他是這個 LINE 帳號（連結是 LINE 回給他的）；填了就直接生效（2026-12-23 起不寄確認信）：LINE 接到這個 Email、停掉 LINE 那筆（started）；回新的 token，網站換成合併後的設定頁。
 function lineAddEmail(token, email, keys) {
   const lr = findRow('token', token);
   const lang = lr ? langOf(lr.lang) : 'zh', T = LM(lang), G = M(lang);
@@ -425,7 +419,9 @@ function lineAddEmail(token, email, keys) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, msg: G.badEmail };
   keys = cleanKeys(keys);
   if (!keys.length) return { ok: false, msg: G.pickOne };
-  const done = { ok: true, msg: T.addDone(email) };
+  const fix = typoOf(email);
+  if (fix) return { ok: false, msg: G.typo(fix) };
+  const t = newToken();
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -434,16 +430,14 @@ function lineAddEmail(token, email, keys) {
     if (r && r.status === 'active') {
       // 這個 Email 已經在收：不能只憑 LINE 就改別人的 Email 訂閱，寄修改連結給信箱本人，在那頁按「用 LINE 綁定」
       mail(email, LM(r.lang).relinkSubj, note(LM(r.lang).relink, LM(r.lang).relinkBtn, manageUrl(r.token, r.lang), r.lang), r.lang);
-      return done;
+      return { ok: true, msg: T.addSent(email) };
     }
-    if (r && r.status === 'pending' && r.line === lr.line && new Date() - new Date(r.updated) < 10 * 60e3) return done;
-    const t = newToken();
     const lg = lang === 'en' ? 'en' : '';
-    if (r) update(r, { sections: keys.join(','), token: t, status: 'pending', line: lr.line, line_name: lr.line_name || '', line_pic: lr.line_pic || '', lang: lg });
-    else { const now = new Date(); sheet().appendRow(newRow({ email, sections: keys.join(','), token: t, status: 'pending', created: now, updated: now, ref: newRef(), line: lr.line, line_name: lr.line_name || '', line_pic: lr.line_pic || '', lang: lg })); }
-    mail(email, G.confirmSubj, note(T.addConfirm, G.confirmBtn, siteUrl(lang) + '?confirm=' + t, lang), lang);
+    if (r) update(r, { sections: keys.join(','), token: t, status: 'active', line: lr.line, line_name: lr.line_name || '', line_pic: lr.line_pic || '', lang: lg });
+    else { const now = new Date(); sheet().appendRow(newRow({ email, sections: keys.join(','), token: t, status: 'active', created: now, updated: now, ref: newRef(), line: lr.line, line_name: lr.line_name || '', line_pic: lr.line_pic || '', lang: lg })); }
   } finally { lock.releaseLock(); }
-  return done;
+  started(t, 'email', '設定頁（LINE 讀者加 Email）');
+  return { ok: true, token: t, msg: T.addDone(email) };
 }
 
 // ===== 用 LINE 登入網站（6 位數號碼）=====
@@ -528,7 +522,7 @@ function update(r, fields) {
 }
 
 // ===== 網頁 =====
-// 信裡的連結（確認訂閱、修改喜好）用 PUBLIC_URL：Cloudflare Pages 的短網址，用 iframe 包著這個網頁應用程式。
+// 信裡的連結（修改喜好）用 PUBLIC_URL：Cloudflare Pages 的短網址，用 iframe 包著這個網頁應用程式。
 // 留空就直接用 Apps Script 的 /exec 網址。
 const PUBLIC_URL = 'https://fiveminute.today';
 function webUrl() { return PUBLIC_URL || props().getProperty('WEB_URL') || ScriptApp.getService().getUrl(); }
@@ -561,11 +555,9 @@ function pageState(p) {
   const r = findRow('token', token);
   if (!r) { st.mode = 'invalid'; return st; }
   if (p.confirm && r.status === 'pending') {
+    // 2026-12-23 以前寄出去的確認信還可以按
     update(r, { status: 'active' }); r.status = 'active'; st.mode = 'confirmed';
-    // 從 LINE 加 Email 來的：Email 確認了，停掉同一個 LINE 的 LINE 訂閱那筆，免得每天收到兩次
-    if (r.line && !isLineOnly(r)) rows().filter(x => isLineOnly(x) && x.line === r.line && x.status === 'active').forEach(x => update(x, { status: 'unsubscribed' }));
-    try { sendWelcome(r); } catch (err) { console.error('歡迎信失敗：' + err); }
-    notifyAdmin(r, r.line && !isLineOnly(r) ? 'email' : r.last_sent ? 'back' : 'new', 'Email（按了確認信）');
+    started(r.token, r.line && !isLineOnly(r) ? 'email' : r.last_sent ? 'back' : 'new', 'Email（按了確認信）');
   } else if (p.rate && /^(up|down)$/.test(p.rate) && /^\d{4}-\d{2}-\d{2}$/.test(p.d || '')) {
     rate(r, p.d, p.rate); st.mode = 'rated'; st.rating = p.rate; st.date = p.d;
   } else st.mode = 'manage';
@@ -682,7 +674,7 @@ function saveComment(token, d, text) {
   return { ok: true, msg: T.thanks };
 }
 
-// ===== 歡迎信：確認訂閱後馬上寄，附最近一期（英文讀者附最近的英文版）=====
+// ===== 歡迎信：訂閱後馬上寄，附最近一期（英文讀者附最近的英文版）=====
 function sendWelcome(r) {
   const lang = langOf(r.lang), T = M(lang);
   let j = null;
@@ -696,6 +688,20 @@ function sendWelcome(r) {
   send(r.email, T.welcomeSubjIssue, m.text, m.html, manageUrl(r.token, lang), lang);
 }
 
+// 剛開始收的人：停掉同一個 LINE 的「只用 LINE」那筆（免得每天收到兩次）、寄歡迎信、通知後台人員
+function started(token, kind, how) {
+  const r = findRow('token', token);
+  if (!r) return;
+  if (r.line && !isLineOnly(r)) rows().filter(x => isLineOnly(x) && x.line === r.line && x.status === 'active').forEach(x => update(x, { status: 'unsubscribed' }));
+  try { sendWelcome(r); } catch (err) { console.error('歡迎信失敗：' + err); }
+  notifyAdmin(r, kind, how);
+}
+// 常見的網域打錯（不寄確認信以後，打錯的信箱只能在這裡擋）：回正確的網域，看起來沒錯就回空字串。只列確定是打錯的
+const TYPO = { 'gmail.com': /^(gmaii|gmaiil|gmial|gmal|gmai|gamil|gnail|gmil|gmaill|gmali|gmeil|ggmail)\.com$|^gmail\.(con|cmo|comm|cm|om|c0m|coom)$/,
+  'hotmail.com': /^(hotmial|hotmai|hotmal|hotmil|hitmail|hotmaii)\.com$|^hotmail\.(con|cmo|cm)$/, 'outlook.com': /^(outlok|outloo|outlool|oulook)\.com$|^outlook\.(con|cmo|cm)$/,
+  'yahoo.com': /^(yaho|yahooo|yhaoo|yaoo)\.com$|^yahoo\.(con|cmo|cm)$/, 'icloud.com': /^(iclod|icoud|iclould)\.com$|^icloud\.(con|cmo|cm)$/ };
+const typoOf = email => { const d = String(email).split('@')[1] || ''; return Object.keys(TYPO).find(k => TYPO[k].test(d)) || ''; };
+
 // 以下由網站（site/index.html、site/en/index.html）呼叫。lang：讀者在哪個語言的網站上按的
 function subscribe(email, keys, wish, ref, lang, tz, src) {
   src = cleanSrc(src);
@@ -707,16 +713,21 @@ function subscribe(email, keys, wish, ref, lang, tz, src) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, msg: T.badEmail };
   keys = cleanKeys(keys);
   if (!keys.length) return { ok: false, msg: T.pickOne };
+  const fix = typoOf(email);
+  if (fix) return { ok: false, msg: T.typo(fix) };
   saveWish(email, wish);
+  // 同一個信箱 10 分鐘內送出一樣的內容不重寄，避免被拿來洗信
+  const cache = CacheService.getScriptCache(), ck = 'sub_' + Utilities.base64EncodeWebSafe(email).slice(0, 200), what = lang + '|' + keys.slice().sort().join(',');
+  let joined = null;
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
     ensureHeader();
     const r = findRow('email', email);
+    if (r && r.status === 'active' && cache.get(ck) === what) return { ok: true, msg: T.sent };
     // 推薦碼要存在、而且不是自己的
     const by = REF.test(String(ref || '')) ? findRow('ref', ref) : null;
     const referredBy = by && String(by.email).toLowerCase() !== email ? by.ref : '';
-    const confirm = token => mail(email, T.confirmSubj, note(T.confirmBody, T.confirmBtn, siteUrl(lang) + '?confirm=' + token, lang), lang);
     if (r && r.status === 'active') {
       // 已訂閱的人在首頁又填了一次：不透露是否已訂閱，只把管理連結寄到那個信箱（用他這次按的網站的語言）。
       // 連結帶上他剛剛勾的（&k=），打開會先套好，按儲存才生效；換了語言的帶 &l=，按儲存就改語言。都一樣就只給一般連結。
@@ -726,18 +737,16 @@ function subscribe(email, keys, wish, ref, lang, tz, src) {
       mail(email, T.linkSubj, langChanged ? note(T.linkLang, T.linkLangBtn, link, lang)
         : changed ? note(T.linkChanged, T.linkChangedBtn, link, lang)
         : note(T.linkSame, T.linkSameBtn, link, lang), lang);
-    } else if (r) {
-      // 同一個信箱 10 分鐘內不重寄確認信，避免被拿來洗信
-      if (r.status === 'pending' && langOf(r.lang) === lang && new Date() - new Date(r.updated) < 10 * 60e3) return { ok: true, msg: T.sent };
-      const token = newToken();
-      update(r, Object.assign({ sections: keys.join(','), token: token, status: 'pending', lang: lang === 'en' ? 'en' : '', tz, wave: wv === 'asia' ? '' : wv }, referredBy && !r.referred_by ? { referred_by: referredBy } : {}, src && !r.source ? { source: src } : {}));
-      confirm(token);
     } else {
+      // 填了就直接訂閱，不寄確認信（使用者 2026-12-23）。不能把 token 回給網頁：填的人不一定是信箱本人，設定連結只放在寄去信箱的歡迎信裡
       const token = newToken(), now = new Date();
-      sheet().appendRow(newRow({ email, sections: keys.join(','), token, status: 'pending', created: now, updated: now, ref: newRef(), referred_by: referredBy, lang: lang === 'en' ? 'en' : '', tz, wave: wv === 'asia' ? '' : wv, source: src }));
-      confirm(token);
+      if (r) update(r, Object.assign({ sections: keys.join(','), token: token, status: 'active', lang: lang === 'en' ? 'en' : '', tz, wave: wv === 'asia' ? '' : wv }, referredBy && !r.referred_by ? { referred_by: referredBy } : {}, src && !r.source ? { source: src } : {}));
+      else sheet().appendRow(newRow({ email, sections: keys.join(','), token, status: 'active', created: now, updated: now, ref: newRef(), referred_by: referredBy, lang: lang === 'en' ? 'en' : '', tz, wave: wv === 'asia' ? '' : wv, source: src }));
+      joined = { token, kind: r && (r.last_sent || r.status === 'unsubscribed') ? 'back' : 'new' };
     }
+    cache.put(ck, what, 600);
   } finally { lock.releaseLock(); }
+  if (joined) started(joined.token, joined.kind, 'Email（網站）');
   return { ok: true, msg: T.sent };
 }
 
@@ -759,7 +768,7 @@ function googleIdentity(credential) {
   const email = String(t.email || '').trim().toLowerCase();
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? { email: email } : null;
 }
-// mode 'subscribe'：Google 已驗證信箱，不寄確認信，直接生效並寄歡迎信；已訂閱的人等於登入。
+// mode 'subscribe'：直接生效並寄歡迎信；已訂閱的人等於登入。
 // 其他（登入）：只認已經訂閱過的信箱，不會替人訂閱。成功都回 token，網站記下來就是登入。
 function googleAuth(credential, mode, keys, wish, ref, lang, tz, src) {
   src = cleanSrc(src);
@@ -1232,16 +1241,15 @@ function audit(who, act, target, note) {
 }
 const channelOf = r => isLineOnly(r) ? 'line' : r.line ? 'both' : 'email';
 const dayOf = v => { if (!v) return ''; const d = v instanceof Date ? v : new Date(v); return isNaN(d) ? '' : Utilities.formatDate(d, TZ, 'yyyy-MM-dd'); };
-// rm＝remindedMap()（確認信提醒寄過的）；待確認的人才有 reminded（寄出日期）
-function adminRow(r, rm) {
-  return { id: viewId(r.token), reminded: rm && r.status === 'pending' ? String(rm[viewId(r.token)] || '') : '', email: isLineOnly(r) ? '' : String(r.email), lineName: String(r.line_name || ''), linePic: String(r.line_pic || ''),
+function adminRow(r) {
+  return { id: viewId(r.token), email: isLineOnly(r) ? '' : String(r.email), lineName: String(r.line_name || ''), linePic: String(r.line_pic || ''),
     channel: channelOf(r), status: String(r.status || ''), keys: r.keys, created: dayOf(r.created), updated: dayOf(r.updated),
     lastSent: r.last_sent ? cellDate(r.last_sent) : '', referredBy: String(r.referred_by || ''), ref: String(r.ref || ''), lang: langOf(r.lang), wave: waveOfRow(r), tz: String(r.tz || ''), source: String(r.source || '') };
 }
 // 有人開始收或不再收：記一筆「訂閱動態」（後台看得到），再寄通知信給打開通知的後台人員（使用者 2026-11-25：「有訂閱就通知」，再加上取消也通知）。
 // 收信的人：擁有者（指令碼屬性 NOTIFY_OWNER 不是 off）＋「管理者」表上 notify＝on 的管理員、客服（檢視者看不到 Email，不寄）。
 // 寄給擁有者用 Gmail，寄給其他人走 Brevo；出錯只記 log，不能影響讀者的操作。指令碼屬性 NOTIFY_NEW＝off 全部不寄（動態照記）
-// kind：new（第一次）／back（取消過又回來）／email（LINE 讀者加了 Email）／left（取消訂閱）；how：在哪裡做的（Email 確認信、Google、LINE、設定頁）
+// kind：new（第一次）／back（取消過又回來）／email（LINE 讀者加了 Email）／left（取消訂閱）；how：在哪裡做的（網站填 Email、Google、LINE、設定頁）
 // 不通知：管理者在後台按停用（自己做的，後台紀錄有）、LINE 讀者改用 Email 時停掉的那筆 LINE 訂閱（人還在收）、有 Email 的人只關掉 LINE
 function notifyAdmin(r, kind, how) {
   try {
@@ -1310,7 +1318,7 @@ function adminOverview() {
     const n = Math.min(600, ss.getLastRow() - 1);
     return socialSummary(ss.getRange(ss.getLastRow() - n + 1, 1, n, 6).getValues(), 14);
   })();
-  // 訂閱來源（docs/growth.md）：還在等確認信的不算；空白＝2026-11-16 以前訂閱的
+  // 訂閱來源（docs/growth.md）：還停在待確認的不算；空白＝2026-11-16 以前訂閱的
   const src = {};
   all.filter(r => r.status !== 'pending').forEach(r => {
     const k = String(r.source || ''), x = src[k] = src[k] || { source: k, total: 0, active: 0, new30: 0 };
@@ -1339,13 +1347,12 @@ function adminOverview() {
     active: act.length, byChannel: { email: by.email || 0, line: by.line || 0, both: by.both || 0 },
     new7: all.filter(r => r.status !== 'pending' && dayOf(r.created) >= ago(6)).length,
     left7: all.filter(r => r.status === 'unsubscribed' && dayOf(r.updated) >= ago(6)).length,
-    pendingStuck: all.filter(r => r.status === 'pending' && dayOf(r.updated) < ago(0)).length,
     sentToday: act.filter(r => r.last_sent && cellDate(r.last_sent) === today).length,
     days: days.map(d => ({ date: d, joined: joined[d] || 0, left: left[d] || 0 })),
     runs, ratings, social };
 }
 function adminList() {
-  return { ok: true, subscribers: (rm => rows().filter(r => r.token).map(r => adminRow(r, rm)))(remindedMap()).sort((a, b) => (b.created || '').localeCompare(a.created || '')), activity: activityList(30) };
+  return { ok: true, subscribers: rows().filter(r => r.token).map(r => adminRow(r)).sort((a, b) => (b.created || '').localeCompare(a.created || '')), activity: activityList(30) };
 }
 function adminDetail(id) {
   const r = adminFind(id);
@@ -1358,7 +1365,7 @@ function adminDetail(id) {
   const wishes = ws && ws.getLastRow() > 1 ? ws.getRange(2, 1, ws.getLastRow() - 1, 3).getValues()
     .filter(v => String(v[1]).toLowerCase() === email).map(v => ({ date: dayOf(v[0]), text: String(v[2] || '') })).reverse() : [];
   const ref = String(r.ref || '');
-  return { ok: true, sub: adminRow(r, remindedMap()), ratings, wishes, referrals: ref ? refCount(ref) : 0, deliveries: adminDeliveries(viewId(r.token)) };
+  return { ok: true, sub: adminRow(r), ratings, wishes, referrals: ref ? refCount(ref) : 0, deliveries: adminDeliveries(viewId(r.token)) };
 }
 // 後台的動作。who＝Cloudflare Access 驗證過的管理者 Email
 function adminAction(id, act, who) {
@@ -1374,8 +1381,6 @@ function adminAction(id, act, who) {
       audit(who, 'link', id); return { ok: true, msg: '登入連結寄出去了。' };
     }
     if (act === 'stop') { update(r, { status: 'unsubscribed' }); audit(who, 'stop', id); if (r.status === 'active') logActivity(r, 'stopped', '後台停用（' + who + '）'); return { ok: true, msg: '已停用，不會再寄。' }; }
-    // 待確認的人不能從後台恢復（2026-12-05）：他還沒按確認信，可能是別人打錯的信箱，要他自己按確認信（滿 24 小時會自動提醒一次）
-    if (act === 'resume' && r.status === 'pending') return { ok: false, msg: '這位還沒按確認信，不能從後台直接開始寄；要他自己按確認信（滿 24 小時會自動提醒一次）。' };
     if (act === 'resume') { update(r, { status: 'active' }); audit(who, 'resume', id); if (r.status !== 'active') logActivity(r, 'resumed', '後台恢復（' + who + '）'); return { ok: true, msg: '已恢復，下一期會寄。' }; }
     if (act === 'delete') {
       // 隱私權頁承諾的「完全刪除」：訂閱列、個人版、評分與意見、想追、寄送明細。後台紀錄只留代號，不留 Email
@@ -1483,38 +1488,27 @@ function apiSent(p) {
   } finally { lock.releaseLock(); }
 }
 
-// ===== 確認信提醒（使用者 2026-12-05：「兩天了還沒點確認信，可以自動去提醒他們」）=====
-// 按了訂閱、超過 24 小時還沒按確認信（status＝pending）的人，自動再寄一封提醒，連結和確認信一樣（確認連結不會過期）。
-// 每個確認連結（token）只提醒一次；重新訂閱會換新 token，可以再提醒一次。超過 7 天的不寄（多半是打錯信箱或不想訂了）。
-// 只在讀者當地 8–21 點寄（沒有時區就用台北）。寄過的記在指令碼屬性 confirm_reminded：{ 閱讀碼: 寄出日期 }，30 天後清掉。
-// 由每小時的 waveTick 呼叫；後台讀者詳細頁顯示「提醒信已寄」（adminRow 的 reminded）
-const REMIND_KEY = 'confirm_reminded', REMIND_AFTER_H = 24, REMIND_MAX_D = 7, REMIND_FROM = 8, REMIND_TO = 21;
-function remindedMap() {
-  try { return JSON.parse(props().getProperty(REMIND_KEY) || '{}') || {}; } catch (e) { return {}; }
-}
-function remindPending(now) {
+// ===== 待確認的人直接開通（使用者 2026-12-23：「這個訂閱不要驗證好了，現在沒驗證都直接幫他們訂閱」）=====
+// 以前要按確認信才開始收，沒按的停在 status＝pending。現在每小時的 waveTick 把還是 pending 的人改成 active、寄歡迎信（附最新一期）。
+// 只在讀者當地 8–21 點做（沒有時區就用台北），一次最多 30 位，其他的下一個小時再做
+const START_FROM = 8, START_TO = 21, START_MAX = 30;
+function startPending(now) {
   now = now || new Date();
-  const map = remindedMap(), old = Utilities.formatDate(new Date(now.getTime() - 30 * 864e5), TZ, 'yyyy-MM-dd');
-  let changed = false, n = 0;
-  Object.keys(map).forEach(k => { if (!(map[k] >= old)) { delete map[k]; changed = true; } });
-  rows().forEach(r => {
-    if (r.status !== 'pending' || !r.token || isLineOnly(r)) return;
-    const email = String(r.email || '').trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
-    const age = now.getTime() - new Date(r.updated).getTime();
-    if (!(age >= REMIND_AFTER_H * 3600e3 && age <= REMIND_MAX_D * 864e5)) return;
-    const id = viewId(r.token);
-    if (map[id]) return;
-    let h;
-    try { h = Number(Utilities.formatDate(now, String(r.tz || '') || TZ, 'H')); } catch (e) { h = Number(Utilities.formatDate(now, TZ, 'H')); }
-    if (!(h >= REMIND_FROM && h <= REMIND_TO)) return;
-    const T = M(r.lang);
-    try { mail(email, T.remindSubj, note(T.remindBody, T.confirmBtn, siteUrl(r.lang) + '?confirm=' + r.token, r.lang), r.lang); }
-    catch (e) { console.error('確認信提醒寄不出去：' + e); return; }
-    map[id] = Utilities.formatDate(now, TZ, 'yyyy-MM-dd'); changed = true; n++;
-  });
-  if (changed) props().setProperty(REMIND_KEY, JSON.stringify(map));
-  return n;
+  const list = [], lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    rows().forEach(r => {
+      if (list.length >= START_MAX || r.status !== 'pending' || !r.token || isLineOnly(r)) return;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(r.email || '').trim())) return;
+      let h;
+      try { h = Number(Utilities.formatDate(now, String(r.tz || '') || TZ, 'H')); } catch (e) { h = Number(Utilities.formatDate(now, TZ, 'H')); }
+      if (!(h >= START_FROM && h <= START_TO)) return;
+      update(r, { status: 'active' });
+      list.push({ token: r.token, kind: r.line ? 'email' : r.last_sent ? 'back' : 'new' });
+    });
+  } finally { lock.releaseLock(); }
+  list.forEach(x => started(x.token, x.kind, 'Email（取消驗證，自動開通）'));
+  return list.length;
 }
 
 // ===== 分時段寄送：歐洲、美洲 =====
@@ -1574,8 +1568,9 @@ function waveTick() {
   const d = today();
   const P = props(), key = P.getProperty('SEND_API_KEY');
   if (!key) return;
-  // 確認信提醒（同一個每小時的觸發器）：出錯只記 log，不影響後面的分時段寄送
-  try { remindPending(); } catch (e) { console.error('確認信提醒：' + e); }
+  // 還停在待確認的人直接開通（同一個每小時的觸發器）：出錯只記 log，不影響後面的分時段寄送
+  try { startPending(); } catch (e) { console.error('待確認開通：' + e); }
+  if (P.getProperty('confirm_reminded')) P.deleteProperty('confirm_reminded');  // 以前確認信提醒的紀錄，用不到了
   // 只留今天的紀錄
   Object.keys(P.getProperties()).filter(k => k.indexOf('wave_') === 0 && k.slice(-10) !== d).forEach(k => P.deleteProperty(k));
   let all = null;
@@ -1847,7 +1842,7 @@ function assemble(j, keys, token, opts) {
   return { html: html, text: text };
 }
 
-// 確認信、管理連結信的內文
+// 管理連結信的內文
 // 刊頭和每日信相同：logo＋刊名、細線
 function note(msg, button, link, lang) {
   return '<div style="font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#1F2328;max-width:480px;font-size:15px;line-height:1.7">'
@@ -1877,7 +1872,7 @@ function gh(path, ref) {
 }
 
 // 用 Gmail API 寄 UTF-8 信，主旨與寄件人名稱用 RFC 2047 編碼；有 unsubUrl 就加 List-Unsubscribe
-// 確認信、歡迎信、登入連結：有 Brevo API 金鑰（指令碼屬性 BREVO_API_KEY，部署時從 GitHub secret 帶進來）就用 Brevo，
+// 歡迎信、登入連結：有 Brevo API 金鑰（指令碼屬性 BREVO_API_KEY，部署時從 GitHub secret 帶進來）就用 Brevo，
 // 寄件人和每天的日報一樣是 brief@fiveminute.today；Brevo 出錯就改用 Gmail（這個 Apps Script 帳號），信一定寄得出去。
 // 失敗通知（寄給 ADMIN）不經過 Brevo，直接用 Gmail。
 const MAIL_FROM = 'brief@fiveminute.today';

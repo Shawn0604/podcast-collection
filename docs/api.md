@@ -92,7 +92,7 @@ const data = await r.json();   // { ok: true, items: [ { date, title }, … ] }
 | 參數 | 必填 | 格式 | 說明 |
 |---|---|---|---|
 | `t` | 三選一 | token | 讀者的 token。只帶這個是**唯讀**的 |
-| `confirm` | 三選一 | token | 確認信裡的連結。會把 `pending` 改成 `active` 並寄歡迎信 |
+| `confirm` | 三選一 | token | 2026-12-23 以前寄出的確認信裡的連結（現在不寄了）。還是 `pending` 就改成 `active` 並寄歡迎信，已經開通的直接打開設定頁 |
 | `rate` | 否 | `up`／`down` | 評分，要同時帶 `d` 和 `t` |
 | `d` | 評分時必填 | 日期 | 評的是哪一期 |
 
@@ -129,7 +129,7 @@ curl -sL -H 'Content-Type: text/plain' -d '{"api":"page","t":"000000000000000000
 | `tz` | 否 | 時區 | 例如 `America/New_York`，用來決定寄送時段 |
 | `src` | 否 | `來源:落地頁` | 訂閱來源，網站算好帶上（見 [growth.md](growth.md)）；只在第一次訂閱時寫進 `source` 欄，格式不對就忽略 |
 
-回應：`{ ok, msg }`。新信箱建立 `pending` 並寄確認信；**已訂閱的信箱回應完全一樣**（不透露有沒有訂閱），只是寄的是設定連結。同一信箱 10 分鐘內不重寄。
+回應：`{ ok, msg }`。填了就直接訂閱（`active`）並寄歡迎信，不用確認（2026-12-23 起）；**已訂閱的信箱回應完全一樣**（不透露有沒有訂閱，也不回 token），只是寄的是設定連結。同一信箱 10 分鐘內送出一樣的內容不重寄。網域明顯打錯（例如 `gmaii.com`、`gmail.con`，見 `Code.gs` 的 `TYPO`）回 `{ ok: false, msg }` 請他改。
 
 #### `manageLink`
 **［線上驗證：只驗 Email 格式錯誤］［本機測試］** 網站「登入」頁用 Email 登入。**會寄信**。
@@ -155,7 +155,7 @@ curl -sL -H 'Content-Type: text/plain' -d '{"api":"page","t":"000000000000000000
 | `tz` | 否 | 時區 | 用來決定寄送時段 |
 | `src` | 否 | `來源:落地頁` | 訂閱來源，網站算好帶上（見 [growth.md](growth.md)）；只在第一次訂閱時寫進 `source` 欄，格式不對就忽略 |
 
-回應：成功 `{ ok, token }`，另有 `joined: true`（這次才訂閱或重新訂閱）或 `already: true`（本來就訂閱，等於登入）；網站把 `token` 記下來就是登入。查驗不過 `{ ok: false, msg }`；登入模式找不到訂閱 `{ ok: false, none: true, msg }`。Google 已驗證信箱，所以**不寄確認信**：新信箱與等待確認中的信箱直接變 `active`（換新 token，舊確認連結失效），取消過的信箱恢復並沿用原本勾的。只取 Email，不存姓名與大頭貼。
+回應：成功 `{ ok, token }`，另有 `joined: true`（這次才訂閱或重新訂閱）或 `already: true`（本來就訂閱，等於登入）；網站把 `token` 記下來就是登入。查驗不過 `{ ok: false, msg }`；登入模式找不到訂閱 `{ ok: false, none: true, msg }`。**不寄確認信**：新信箱與等待確認中的信箱直接變 `active`（換新 token，舊確認連結失效），取消過的信箱恢復並沿用原本勾的。只取 Email，不存姓名與大頭貼。
 
 #### `savePrefs`
 **［線上驗證：只驗 token 不存在］［本機測試］** 儲存設定。**會改資料**。
@@ -198,7 +198,7 @@ curl -sL -H 'Content-Type: text/plain' -d '{"api":"page","t":"000000000000000000
 | `email` | 是 | Email | |
 | `keys` | 是 | 字串陣列 | |
 
-回應：`{ ok, msg }`。建立帶著同一個 LINE 帳號的 `pending` 列並寄確認信；確認後，原本「只用 LINE」那筆會停掉，免得每天收到兩次。
+回應：`{ ok, msg, token }`。直接建立（或恢復）帶著同一個 LINE 帳號的 `active` 列並寄歡迎信，原本「只用 LINE」那筆停掉，免得每天收到兩次；`token` 是合併後那筆的，網站換成它的設定頁。這個 Email 本來就在訂閱中時不改它、不回 `token`，寄綁定連結給信箱本人。
 
 #### `myIssue`
 **［線上驗證：閱讀碼不存在、格式不對］** 這位讀者這一期的個人版。
@@ -430,10 +430,10 @@ Email 訂閱者傳「綁定 xxxxxxxx」：把 LINE 接到他的訂閱上。
 **後台用的**（由 [後台 API](#後台-apiadminapi) 轉呼叫，讀者一律用閱讀碼代表，不回傳 token）：
 
 #### `adminOverview`
-不用參數。回應：`{ ok, today, sources: [ { source, total, active, new30 } ], active, byChannel: { email, line, both }, new7, left7, pendingStuck, sentToday, days: [ { date, joined, left } ], runs, ratings, social, waves }`。`sources` 是訂閱來源統計（不含等待確認中的；`source` 空字串＝沒有紀錄）。`runs` 是寄送紀錄最近 80 筆（`{ time, date, mode, total, sent, line, personalFail, errors }`）。`social` 是社群紀錄最近 14 期（`{ days: [ { date, p: { 平台: { status, ok, time, note } } } ], token, events: [ { at, date, platform, status, note } ] }`；`events` 是每一筆原樣，`at` 是寫入時間 ISO（UTC），2026-12-04 起）。`waves` 的每個時段另外有 `unsent`：今天還沒收到的讀者 `[ { id, name } ]`（最多 30 位，後台點開寄信那一項時列出），和 `late`：今天這個時段寄出以後才訂閱的人數（不算在 `active`，確認時的歡迎信已附最新一期；寄出時間＝亞洲今天第一次 `live` 寄送、歐洲美洲 `dispatched`，`none` 時今天新訂閱的都算）。`waves` 是每個寄送時段的有效讀者數與今天已寄幾位：`{ asia: { active, sent }, europe: { active, sent, dispatched }, americas: { active, sent, dispatched } }`，`dispatched` 是 waveTick 今天觸發的時間（ISO）、`none`（那個時段沒有讀者）或空字串（還沒觸發）。
+不用參數。回應：`{ ok, today, sources: [ { source, total, active, new30 } ], active, byChannel: { email, line, both }, new7, left7, sentToday, days: [ { date, joined, left } ], runs, ratings, social, waves }`。`sources` 是訂閱來源統計（不含還停在待確認的；`source` 空字串＝沒有紀錄）。`runs` 是寄送紀錄最近 80 筆（`{ time, date, mode, total, sent, line, personalFail, errors }`）。`social` 是社群紀錄最近 14 期（`{ days: [ { date, p: { 平台: { status, ok, time, note } } } ], token, events: [ { at, date, platform, status, note } ] }`；`events` 是每一筆原樣，`at` 是寫入時間 ISO（UTC），2026-12-04 起）。`waves` 的每個時段另外有 `unsent`：今天還沒收到的讀者 `[ { id, name } ]`（最多 30 位，後台點開寄信那一項時列出），和 `late`：今天這個時段寄出以後才訂閱的人數（不算在 `active`，確認時的歡迎信已附最新一期；寄出時間＝亞洲今天第一次 `live` 寄送、歐洲美洲 `dispatched`，`none` 時今天新訂閱的都算）。`waves` 是每個寄送時段的有效讀者數與今天已寄幾位：`{ asia: { active, sent }, europe: { active, sent, dispatched }, americas: { active, sent, dispatched } }`，`dispatched` 是 waveTick 今天觸發的時間（ISO）、`none`（那個時段沒有讀者）或空字串（還沒觸發）。
 
 #### `adminList`
-不用參數。回應：`{ ok, subscribers: [ … ], activity: [ { time, kind, id, how, active } ] }`，新訂閱的在前；`activity` 是最近 30 筆訂閱動態（新的在前，見 data.md「訂閱動態」）。subscribers 每筆 `{ id, reminded, email, lineName, linePic, channel, status, keys, created, updated, lastSent, referredBy, ref, lang, wave, tz, source }`：`reminded` 是確認信提醒寄出的日期（只有待確認的人有，沒寄過是空字串；見 email.md〈確認信提醒〉），`lang` 是 `zh`／`en`，`wave` 是 `asia`／`europe`／`americas`，`tz` 是訂閱時網站偵測到的時區（空字串＝沒有偵測到）。
+不用參數。回應：`{ ok, subscribers: [ … ], activity: [ { time, kind, id, how, active } ] }`，新訂閱的在前；`activity` 是最近 30 筆訂閱動態（新的在前，見 data.md「訂閱動態」）。subscribers 每筆 `{ id, email, lineName, linePic, channel, status, keys, created, updated, lastSent, referredBy, ref, lang, wave, tz, source }`：`lang` 是 `zh`／`en`，`wave` 是 `asia`／`europe`／`americas`，`tz` 是訂閱時網站偵測到的時區（空字串＝沒有偵測到）。
 
 #### `adminDetail`
 
@@ -448,7 +448,7 @@ Email 訂閱者傳「綁定 xxxxxxxx」：把 LINE 接到他的訂閱上。
 | 參數 | 必填 | 格式 | 說明 |
 |---|---|---|---|
 | `id` | 是 | 閱讀碼 | |
-| `act` | 是 | `link`／`stop`／`resume`／`delete` | 寄登入連結、停用、恢復、刪除所有資料；`resume` 不接受待確認（`pending`）的讀者，回 `{ ok: false, msg }` |
+| `act` | 是 | `link`／`stop`／`resume`／`delete` | 寄登入連結、停用、恢復、刪除所有資料；待確認（`pending`）的讀者按 `resume` 就是直接開通 |
 | `who` | 是 | Email | 誰按的（寫進後台紀錄） |
 
 回應：`{ ok, msg, deleted? }`。
@@ -618,7 +618,7 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 | `POST /admin/api/team` | `{ op, email?, role?, name?, notify? }` | `adminTeamSave` | `{ ok, msg }`；`notify` 以外只有擁有者能做 |
 | `GET /admin/api/overview` | 無 | `adminOverview`，加上 LINE 用量、最新一期、最新英文版 | 同 `adminOverview`，多 `who`、`lineQuota`、`latest: { date, subject, items }`、`en: { date, subject }`（讀不到是 `null`） |
 | `GET /admin/api/subscribers` | 無 | `adminList` | `{ ok, subscribers }` |
-| `GET /admin/api/subscriber?id=<閱讀碼>` | `id` | `adminDetail` | `{ ok, sub, ratings, wishes, referrals, deliveries, brevo }`；`brevo` 是 `{ byDate: { 日期: { delivered?, problem?, deferred? } } }`、`{ error }`，或沒有 Email／沒設 `BREVO_API_KEY` 時是 `null`（只看主旨以 📬 開頭的日報，不回傳開信與點擊）；`brevo.confirm` 是確認信與確認信提醒 `[ { at, kind: confirm／remind, delivered?, problem?, deferred? } ]`，新的在前，最多 5 封（2026-12-05） |
+| `GET /admin/api/subscriber?id=<閱讀碼>` | `id` | `adminDetail` | `{ ok, sub, ratings, wishes, referrals, deliveries, brevo }`；`brevo` 是 `{ byDate: { 日期: { delivered?, problem?, deferred? } } }`、`{ error }`，或沒有 Email／沒設 `BREVO_API_KEY` 時是 `null`（只看主旨以 📬 開頭的日報，不回傳開信與點擊） |
 | `GET /admin/api/feedback` | 無 | `adminFeedback` | `{ ok, ratings, wishes }` |
 | `GET /admin/api/menu` | 無 | `adminMenu` | `{ ok, today, active, counts, history }` |
 | `GET /admin/api/reach` | 無 | `adminReach` | 同 `adminReach`（只有數字，所有角色都能看） |

@@ -1095,7 +1095,7 @@ const MODE_NOTE = {
 const choiceHTML = (label) => '<div class="seg dglass" id="seg" hidden><button class="on" data-m="email">' + L('Email 訂閱', 'Email') + '</button><button data-m="line" hidden>' + L('LINE 訂閱', 'LINE') + '</button><button data-m="tg" hidden>Telegram</button></div>'
   + '<p class="segnote" id="segnote">' + MODE_NOTE.email + '</p>'
   + captureHTML('', label)
-  + gsiHTML('', L('按一下即完成訂閱，不需收確認信；我們只取得你的 Email', 'One tap and you are subscribed, with no confirmation email. We only receive your email address.'))
+  + gsiHTML('', L('按一下即完成訂閱並登入；我們只取得你的 Email', 'One tap and you are subscribed and signed in. We only receive your email address.'))
   + '<div class="linepane dglass" id="linepane" hidden>'
   + lineConnectHTML('sub', L('加入好友即完成訂閱；傳送號碼後網站也會記住你，並開啟設定頁讓你選擇內容', 'Adding us subscribes you; sending this code lets the website recognize you, and your settings page opens so you can pick what you get.'))
   + '</div>'
@@ -1186,14 +1186,14 @@ async function renderHome() {
 
     + L('<section id="how"><div class="sec-h"><h2>訂閱方式</h2><p>不需下載 App，也不需註冊帳號</p></div>'
       + '<div class="steps">'
-      + '<div class="glass step"><div class="ic">' + ICON.mail + '</div><span class="n">01</span><b>訂閱</b><span>輸入 Email 並至信箱確認，或加入「早上五分鐘」LINE 好友，無需設定密碼</span></div>'
-      + '<div class="glass step"><div class="ic">' + ICON.check + '</div><span class="n">02</span><b>選擇內容（可略過）</b><span>完成訂閱後會開啟設定頁：「每日精選」預設全選，可增減區塊，或追蹤 ' + nFollow + ' 個節目、頻道、球隊與主題，之後隨時可以修改</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.mail + '</div><span class="n">01</span><b>訂閱</b><span>輸入 Email 即完成訂閱，或加入「早上五分鐘」LINE 好友，無需設定密碼</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.check + '</div><span class="n">02</span><b>選擇內容（可略過）</b><span>從歡迎信或 LINE 開啟設定頁：「每日精選」預設全選，可增減區塊，或追蹤 ' + nFollow + ' 個節目、頻道、球隊與主題，之後隨時可以修改</span></div>'
       + '<div class="glass step"><div class="ic">' + ICON.clock + '</div><span class="n">03</span><b>隔天早上開始接收</b><span>依你所在地區在當地早上送達：亞洲為台北時間上午 9 點前，歐洲為當地上午 8 點左右，美洲為當地上午 7 點左右；週日為一週回顧</span></div>'
       + '</div></section>',
       '<section id="how"><div class="sec-h"><h2>How it works</h2><p>No app, no password.</p></div>'
       + '<div class="steps">'
-      + '<div class="glass step"><div class="ic">' + ICON.mail + '</div><span class="n">01</span><b>Subscribe</b><span>Enter your email and click the link in the confirmation email.</span></div>'
-      + '<div class="glass step"><div class="ic">' + ICON.check + '</div><span class="n">02</span><b>Pick what you want (optional)</b><span>Your settings page opens right after: all daily picks are on, and you can drop sections or follow ' + nFollow + ' shows, channels, teams and topics. Change it any time.</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.mail + '</div><span class="n">01</span><b>Subscribe</b><span>Enter your email and you are in. The latest issue arrives right away.</span></div>'
+      + '<div class="glass step"><div class="ic">' + ICON.check + '</div><span class="n">02</span><b>Pick what you want (optional)</b><span>Open your settings from the welcome email: all daily picks are on, and you can drop sections or follow ' + nFollow + ' shows, channels, teams and topics. Change it any time.</span></div>'
       + '<div class="glass step"><div class="ic">' + ICON.clock + '</div><span class="n">03</span><b>Read it every morning</b><span>Timed to your region: around 8 AM in Europe, around 7 AM in the Americas, by 9:30 AM in Asia. You can change it in your settings.</span></div>'
       + '</div></section>')
 
@@ -1316,6 +1316,7 @@ async function renderManage(st) {
   view.innerHTML = '<div class="narrow"><div class="page-h rise">'
     + (st.mode === 'confirmed' ? '<div class="banner">' + L('訂閱完成！歡迎信已寄出並附上最新一期；如需增減內容或追蹤 Podcast、球隊，請在下方勾選後按「儲存」', 'You are subscribed! We sent a welcome email with the latest issue. To change what you get or follow podcasts and teams, tick below and press "Save".') + '</div>' : '')
     + (q.get('joined') === 'g' ? '<div class="banner">' + L('訂閱完成！下一期起將寄送至你的信箱；如需增減內容或追蹤 Podcast、球隊，請在下方勾選後按「儲存」', 'You are subscribed! The next issue arrives in your inbox. To change what you get or follow podcasts and teams, tick below and press "Save".') + '</div>'
+      : q.get('joined') === 'e' ? '<div class="banner">' + L('Email 已加入，之後 Email 和 LINE 都會收到；如需增減內容，請在下方勾選後按「儲存」', 'Your email is added. You now get both email and LINE. To change what you get, tick below and press "Save".') + '</div>'
       : q.get('joined') ? '<div class="banner">' + L('訂閱完成！明天早上將透過 LINE 送達；如需增減內容或追蹤 Podcast、球隊，請在下方勾選後按「儲存」', 'You are subscribed! The next issue arrives on LINE. To change what you get or follow podcasts and teams, tick below and press "Save".') + '</div>' : '')
     + (proposed.length && st.mode !== 'confirmed' ? '<div class="banner">' + L('下方已套用你剛才在網站上的選擇，尚未儲存，確認後請按「儲存」', 'These are the picks you just made on the website. They are not saved yet: press "Save" to use them.') + '</div>' : '')
     + (want !== cur ? '<div class="banner">' + (want === 'zh' ? L('你目前訂閱英文版（FiveMinute Daily），按「儲存」後將改為中文版', 'Press "Save" to switch to the Chinese edition (早上五分鐘).') : L('按「儲存」後將改為英文版（FiveMinute Daily）', 'You currently get the Chinese edition (早上五分鐘). Press "Save" to switch to English.')) + '</div>' : '')
@@ -1400,7 +1401,7 @@ function langCard(want) {
 }
 
 // 只用 LINE 訂閱的人：內容和 Email 一樣都照上面的勾選，這張卡片讓他「也用 Email 收」（不是必要）。
-// 用上面勾好的區塊送出；確認信按下去之後，LINE 接到這個 Email，原本的 LINE 訂閱那筆自動停掉，不會收兩份。
+// 用上面勾好的區塊送出；送出後 LINE 直接接到這個 Email（2026-12-23 起不寄確認信），原本的 LINE 訂閱那筆自動停掉，不會收兩份；回來的新 token 是合併後的那筆，要換成它的設定頁。
 function emailCard(st) {
   if (!st.lineOnly || st.status === 'unsubscribed') return '';
   return '<div class="glass picker rise d2" style="margin-top:16px;padding:22px"><h3 style="margin:0 0 6px;font-size:19px">' + L('也想透過 Email 接收？（選填）', 'Want it by email too? (optional)') + '</h3>'
@@ -1411,10 +1412,11 @@ function emailCard(st) {
 function bindEmailCard(st) {
   const go = document.getElementById('go3'), input = document.getElementById('email3');
   if (!go) return;
-  const add = () => {
+  const add = async () => {
     if (!okEmail(input.value)) return shake(document.getElementById('cap3'), input);
     if (!picked().length) return toast(pickOne(), false);
-    run({ api: 'lineAddEmail', token: st.token, email: input.value.trim(), keys: picked() }, go, document.getElementById('msg3'));
+    const r = await run({ api: 'lineAddEmail', token: st.token, email: input.value.trim(), keys: picked() }, go, document.getElementById('msg3'));
+    if (r.ok && r.token) { ME.set(r.token); location.href = U.manage(r.token) + '&joined=e'; }
   };
   go.onclick = add;
   input.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
@@ -1703,10 +1705,10 @@ async function showArchive() {
   bindCta();
 }
 
-// ===== 訂閱後：去信箱按確認 =====
+// ===== 訂閱後：訂閱好了，去信箱看歡迎信（2026-12-23 起不用確認）=====
 function mailHome(email) {
   const dom = String(email).split('@')[1] || '';
-  if (/^(gmail|googlemail)\.com$/.test(dom)) return { name: 'Gmail', url: 'https://mail.google.com/mail/u/0/#search/from%3Afiveminute.brief%40gmail.com+in%3Aanywhere' };
+  if (/^(gmail|googlemail)\.com$/.test(dom)) return { name: 'Gmail', url: 'https://mail.google.com/mail/u/0/#search/from%3Abrief%40fiveminute.today+in%3Aanywhere' };
   if (/^(outlook|hotmail|live|msn)\./.test(dom)) return { name: 'Outlook', url: 'https://outlook.live.com/mail/0/' };
   if (/^yahoo\./.test(dom)) return { name: L('Yahoo 信箱', 'Yahoo Mail'), url: 'https://mail.yahoo.com/' };
   if (/^(icloud|me|mac)\.com$/.test(dom)) return { name: L('iCloud 郵件', 'iCloud Mail'), url: 'https://www.icloud.com/mail' };
@@ -1714,18 +1716,18 @@ function mailHome(email) {
 }
 function renderCheckEmail(email, keys) {
   const h = mailHome(email), gmail = h && h.name === 'Gmail';
-  document.title = L('請至信箱確認｜早上五分鐘', 'Check your inbox | FiveMinute Daily');
+  document.title = L('訂閱完成｜早上五分鐘', 'You are subscribed | FiveMinute Daily');
   document.querySelectorAll('.dock').forEach(x => x.remove());
   view.innerHTML = '<div class="narrow"><div class="slab cta rise" style="margin-top:28px;padding:44px 24px">'
     + '<div class="step"><div class="ic" style="margin:0 auto 16px;width:56px;height:56px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)">' + ICON.mail + '</div></div>'
-    + '<h3 style="font-size:30px">' + L('請至信箱確認', 'Check your inbox') + '</h3>'
-    + '<p>' + L('確認信已寄至 <b style="color:#fff">' + esc(email) + '</b>，點擊信中的「確認訂閱」即可完成，並會立即收到最新一期', 'We sent a confirmation email to <b style="color:#fff">' + esc(email) + '</b>. Click "Confirm subscription" in it and you are done; the latest issue arrives right away.') + '</p>'
-    + '<p style="font-size:14px;opacity:.8">' + L('確認後會開啟設定頁，可選擇區塊、追蹤 Podcast 與球隊（也可略過，預設全部接收）；若此信箱已訂閱，不會重複訂閱，我們會寄送設定頁連結給你', 'Confirming opens your settings page, where you can pick sections and follow podcasts and teams (or skip it and get everything). If this address is already subscribed, you will not be signed up twice; we send you a link to your settings instead.') + '</p>'
+    + '<h3 style="font-size:30px">' + L('訂閱完成', 'You are subscribed') + '</h3>'
+    + '<p>' + L('最新一期已寄至 <b style="color:#fff">' + esc(email) + '</b>，之後每天早上都會收到', 'The latest issue is on its way to <b style="color:#fff">' + esc(email) + '</b>. From now on it arrives every morning.') + '</p>'
+    + '<p style="font-size:14px;opacity:.8">' + L('信末有設定頁的連結，可選擇區塊、追蹤 Podcast 與球隊（也可略過，預設全部接收）；若此信箱已訂閱，不會重複訂閱，我們會寄送設定頁連結給你', 'The email ends with a link to your settings, where you can pick sections and follow podcasts and teams (or skip it and get everything). If this address is already subscribed, you will not be signed up twice; we send you a link to your settings instead.') + '</p>'
     + (h ? '<a class="btn lime" href="' + h.url + '" target="_blank" rel="noopener">' + L('開啟 ' + h.name + ' →', 'Open ' + h.name + ' →') + '</a>' : '')
     + '</div>'
     + '<div class="glass faq rise d1" style="margin-top:16px">'
-    + '<details open><summary>' + L('找不到確認信？', 'Cannot find it?') + '</summary><p>' + L((gmail ? '請檢查「促銷內容」分頁與垃圾郵件，' : '請檢查垃圾郵件，') + '寄件人為 brief@fiveminute.today，主旨為「請確認訂閱早上五分鐘」',
-      (gmail ? 'Look in the Promotions tab and in spam. ' : 'Look in your spam folder. ') + 'It comes from brief@fiveminute.today with the subject "Please confirm your FiveMinute Daily subscription".') + '</p></details>'
+    + '<details open><summary>' + L('找不到信？', 'Cannot find it?') + '</summary><p>' + L((gmail ? '請檢查「促銷內容」分頁與垃圾郵件，' : '請檢查垃圾郵件，') + '寄件人為 brief@fiveminute.today，主旨開頭為「歡迎訂閱早上五分鐘」',
+      (gmail ? 'Look in the Promotions tab and in spam. ' : 'Look in your spam folder. ') + 'It comes from brief@fiveminute.today with a subject starting "Welcome to FiveMinute Daily".') + '</p></details>'
     + '<details><summary>' + L('如何避免信件被歸為垃圾郵件？', 'How do I keep it out of spam?') + '</summary><p>' + L('將 brief@fiveminute.today 加入聯絡人' + (gmail ? '；若信件出現在「促銷內容」，將它拖曳到「主要」分頁，Gmail 會記住' : ''), 'Add brief@fiveminute.today to your contacts.' + (gmail ? ' If it lands in Promotions, drag it to Primary and Gmail will remember.' : '')) + '</p></details>'
     + '<details><summary>' + L('仍未收到？', 'Still nothing?') + '</summary><p>' + L('可以重新寄送（10 分鐘內僅寄送一次），或回首頁確認 Email 是否正確', 'Send it again (at most one email every 10 minutes), or go back and check the address.') + '</p>'
     + '<div class="row" style="margin:0 0 16px"><button class="btn primary small" id="resend">' + L('重新寄送', 'Send again') + '</button><a class="btn ghost small" href="' + HOME + '">' + L('重新填寫', 'Start over') + '</a></div><div class="msg" id="msg"></div></details>'
@@ -1784,7 +1786,7 @@ function renderPrivacy() {
     ? prose('Privacy', 'Last updated November 15, 2026', [
       ['What we keep', 'Your email address, the sections you pick, your language, when you subscribed, any suggestions you send, and your ratings and comments. If you came through a friend\'s referral link, we note which link (only to count referrals). Once you sign in, your browser keeps a code so the site recognizes you; "Sign out" clears it.'],
       ['If you use LINE', 'We keep the user ID LINE gives us (a code) and your LINE display name and picture URL (only to show "this is your account" on the website). We cannot see your phone number or chats.'],
-      ['Where it is stored', 'In a Google Sheet. Daily emails are sent by Brevo from brief@fiveminute.today (confirmation emails too; if Brevo fails they go out through Gmail instead), LINE messages by our LINE official account, and the website runs on Cloudflare. These services handle data under their own terms. Brevo counts clicks on links in the email; we use this only to learn which stories are useful, never for ads, and never share it.'],
+      ['Where it is stored', 'In a Google Sheet. Daily emails are sent by Brevo from brief@fiveminute.today (welcome emails too; if Brevo fails they go out through Gmail instead), LINE messages by our LINE official account, and the website runs on Cloudflare. These services handle data under their own terms. Brevo counts clicks on links in the email; we use this only to learn which stories are useful, never for ads, and never share it.'],
       ['Signing in with Google', 'If you choose "Continue with Google", Google confirms your email address to us and we use it exactly like one you typed in. We do not receive your password, contacts or anything else in your Google account, and we do not store your name or profile picture. The button is loaded from Google only on pages that offer it.'],
       ['How you found us', 'When you subscribe we note the kind of place you came from (for example a search engine, Threads, or a friend\'s link) and the type of page you landed on. We keep only that category, not the full address, and use it to see which channels are worth our effort.'],
       ['Website statistics', 'We use Cloudflare Web Analytics to count visits: which pages are opened, where visitors came from, and the type of browser and country. It sets no cookies, does not identify you or follow you across sites, and is not linked to your email or LINE account. We use it only to see which pages work and which do not. We also count, without knowing who you are, how many times the signup box is seen and each signup button is pressed, so we can see which step people stop at; the count holds only the step, the type of page and the channel you came from, never your email.'],
@@ -1792,7 +1794,7 @@ function renderPrivacy() {
       ['Unsubscribe or delete', 'Every email has an unsubscribe link. To have your data deleted completely, write to ' + MAILTO + '; we delete it within 7 days and reply to confirm.']])
     : prose('隱私權', '最後更新：2026 年 11 月 15 日', [
       ['我們保存的資料', '你的 Email、選擇的區塊、訂閱語言、訂閱狀態與時間、你填寫的內容建議，以及評分與意見；若透過朋友的推薦連結訂閱，也會記錄推薦來源（僅用於計算推薦人數）<br><br>使用 LINE 時，我們會保存 LINE 提供的使用者 ID，以及你的 LINE 顯示名稱與大頭貼網址（僅用於在網站上顯示你的帳號），無法取得你的電話或聊天內容<br><br>登入後，瀏覽器會保存一組代碼讓網站記住你，按「登出」即會清除'],
-      ['資料存放位置', '資料存放於 Google 試算表，每日信件由 Brevo 以 brief@fiveminute.today 寄出（確認信也是；Brevo 無法寄出時改由 Gmail 寄送），LINE 通知由 LINE 官方帳號傳送，網站架設於 Cloudflare，上述服務依其各自的規範處理資料；Brevo 會統計信中連結的點擊次數，我們只用來了解哪些內容對讀者有用，不用於廣告，也不提供給他人'],
+      ['資料存放位置', '資料存放於 Google 試算表，每日信件由 Brevo 以 brief@fiveminute.today 寄出（歡迎信也是；Brevo 無法寄出時改由 Gmail 寄送），LINE 通知由 LINE 官方帳號傳送，網站架設於 Cloudflare，上述服務依其各自的規範處理資料；Brevo 會統計信中連結的點擊次數，我們只用來了解哪些內容對讀者有用，不用於廣告，也不提供給他人'],
       ['使用 Google 帳號', '選擇「使用 Google 帳號繼續」時，Google 會向我們確認你的 Email，用途與自行輸入的 Email 完全相同；我們不會取得你的密碼、聯絡人或 Google 帳號中的其他資料，也不儲存姓名與大頭貼。該按鈕只在提供此功能的頁面由 Google 載入'],
       ['訂閱來源', '訂閱時我們會記下你是從哪一類管道來的（例如搜尋引擎、Threads 或朋友的連結），以及第一次看到的是哪一種頁面；只記類別，不記完整網址，用途是了解哪些管道值得投入'],
       ['網站流量統計', '網站使用 Cloudflare Web Analytics 統計瀏覽次數：哪些頁面被開啟、訪客從哪裡連過來、瀏覽器類型與所在國家；它不使用 Cookie，不會辨識你是誰，也不會跨網站追蹤，統計結果不會與你的 Email 或 LINE 帳號連結，僅用於了解哪些頁面需要改善。另外我們會匿名計算訂閱框被看到、各個訂閱按鈕被按下的次數，用來了解大家停在哪一步；只記是哪一步、哪一種頁面、從哪個管道來，不記 Email，也不知道是誰'],

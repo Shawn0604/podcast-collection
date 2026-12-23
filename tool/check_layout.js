@@ -83,7 +83,7 @@ function mockApi(body) {
   }
   if (b.api === 'loginStart') return { ok: true, code: '482913', session: 'f'.repeat(32) };
   if (b.api === 'loginPoll') return { ok: true };
-  if (b.api === 'subscribe') return { ok: true, msg: b.lang === 'en' ? 'Confirmation email sent. Please check your inbox.' : '確認信已寄出，請至信箱點擊確認' };
+  if (b.api === 'subscribe') return { ok: true, msg: b.lang === 'en' ? 'You are subscribed. Check your inbox for our email (look in spam too).' : '訂閱完成，信件已寄至你的信箱（也請檢查垃圾郵件）' };
   if (b.api === 'manageLink') return { ok: true, msg: b.lang === 'en' ? 'If this address is subscribed, a sign-in link is on its way.' : '若此 Email 已訂閱，登入連結已寄出，請至信箱查看' };
   if (b.api === 'savePrefs') return { ok: true, msg: '已儲存，下一期起生效' };
   if (b.api === 'myIssue') return b.v === '0123456789abcdef' && b.d === LAST && mineZh ? { ok: true, html: mineZh } : b.v === 'eeeeeeeeeeeeeeee' && mineEn ? { ok: true, html: mineEn } : { ok: false };

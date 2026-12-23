@@ -687,7 +687,7 @@ function dayRuns(runs, date) {
 //   失敗：過了期限一個都沒完成，或工作本身失敗
 //   不適用：這一天本來就不用做（例如那個時段沒有讀者）
 //   沒有紀錄：這一項開始記錄之前的日子（since）
-// 一天的狀態＝8 項裡最差的那個。內容提醒（則數少、沒按確認信、LINE 額度）不影響狀態，另外列在「需要留意」。見 docs/admin.md
+// 一天的狀態＝8 項裡最差的那個。內容提醒（則數少、LINE 額度）不影響狀態，另外列在「需要留意」。見 docs/admin.md
 // 8 項分三組（使用者 2026-11-23：要像 n8n 那樣一眼看懂流程）：今天這期 → 寄給讀者（三個時段）、貼到社群（圖文、中英短影音）
 const STATES = {
   fail: { t: '失敗', c: 'bad', i: '✗' },
@@ -877,7 +877,6 @@ function todayTips(o, jobs, today, issueOk, wd) {
   [...new Set(other)].forEach(e => tips.push({ lvl: 'warn', text: '寄信時的訊息：' + esc(e) }));
   const pf = dayRuns(o.runs, today).pf;
   if (pf) tips.push({ lvl: 'warn', text: pf + ' 位的個人版沒存成功，他們的 LINE 改連共用版' });
-  if (o.pendingStuck) tips.push({ lvl: 'warn', text: o.pendingStuck + ' 個人按了訂閱、超過一天還沒按確認信，可能信進了垃圾郵件（滿 24 小時會自動寄一次提醒，點讀者看確認信有沒有送達）' });
   const q = o.lineQuota, perMonth = (o.byChannel.line + o.byChannel.both) * 30;
   if (q && q.limit && perMonth > q.limit) tips.push({ lvl: 'warn', text: 'LINE 讀者每月大約要 ' + perMonth + ' 則推播，超過免費上限 ' + q.limit + ' 則' });
   else if (q && q.limit && q.used >= q.limit * 0.9) tips.push({ lvl: 'warn', text: 'LINE 本月推播已用 ' + q.used + '／' + q.limit + ' 則' });
@@ -1000,7 +999,7 @@ async function renderGrowth() {
   const kpi = (n, t) => '<div class="card kpi"><b>' + n + '</b><span>' + t + '</span></div>';
   const kpis = '<div class="grid g4">' + kpi(o.active, '有效訂閱') + kpi('+' + o.new7 + '／−' + o.left7, '最近 7 天加入／退訂')
     + kpi('Email ' + o.byChannel.email + '・LINE ' + o.byChannel.line, '收信管道' + (o.byChannel.both ? '（兩個都收 ' + o.byChannel.both + '）' : ''))
-    + kpi(o.pendingStuck || 0, '超過一天沒按確認信') + '</div>';
+    + kpi('+' + ((o.days.slice(-1)[0] || {}).joined || 0), '今天加入') + '</div>';
   const max = Math.max(1, ...o.days.map(d => Math.max(d.joined, d.left)));
   const W = 900, H = 140, bw = W / o.days.length;
   const bars = o.days.map((d, i) => {
@@ -1012,7 +1011,7 @@ async function renderGrowth() {
   const chart = '<div class="card"><h2>最近 30 天　<span class="note"><span style="color:#3F8F12">■</span> 加入　<span style="color:#B42318">■</span> 退訂</span></h2>'
     + '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="最近 30 天加入與退訂">' + bars + '</svg></div>';
   // 訂閱來源（docs/growth.md）：「來源:落地頁」，空白是 2026-11-16 以前訂閱的
-  const srcs = '<div class="card"><h2>訂閱來源　<span class="note">第一次看到的頁面；還在等確認信的不算</span></h2>' + ((o.sources || []).length
+  const srcs = '<div class="card"><h2>訂閱來源　<span class="note">第一次看到的頁面；還停在待確認的不算</span></h2>' + ((o.sources || []).length
     ? '<div style="overflow:auto"><table><tr><th>來源</th><th class="num">全部</th><th class="num">有效</th><th class="num">最近 30 天</th></tr>'
       + o.sources.map(x => '<tr><td>' + (x.source ? esc(x.source) : '<span class="note">（未記錄）</span>') + '</td><td class="num">' + x.total + '</td><td class="num">' + x.active + '</td><td class="num">' + x.new30 + '</td></tr>').join('') + '</table></div>'
     : '<p class="empty">還沒有資料</p>') + '</div>';
@@ -2337,7 +2336,7 @@ async function renderLog() {
       + '<div class="note">' + lineReaders + ' 位讀者收 LINE，每月大約要 ' + perMonth + ' 則' + (q.limit && perMonth > q.limit ? '，<b style="color:var(--red)">超過上限，需要升級方案</b>' : '') + '・回覆訊息不算</div>'
       : '<div class="note">讀不到 LINE 用量（LINE 權杖沒設好？）</div>') + '</div>'
     + '<div class="card"><h2>Gmail 今天寄出</h2><b style="font-size:22px">' + gmail + '</b> / 約 500 封' + meter(gmail, 500)
-      + '<div class="note">每日報＋測試信・確認信、歡迎信另外由 Apps Script 寄，也算在同一個帳號</div></div></div>';
+      + '<div class="note">每日報＋測試信・歡迎信、登入連結另外由 Apps Script 寄，也算在同一個帳號</div></div></div>';
   main.innerHTML = '<h1>每日紀錄</h1><p class="sub">過去每天的 10 項做得怎麼樣：今天這期、寄給讀者、貼到社群</p>' + issues + schedCard(JOBS, o, ARCH.zh.has(o.today) || (o.latest && o.latest.date === o.today))
     + '<div class="card"><h2>寄送紀錄　<label class="note" style="font-weight:400"><input type="checkbox" id="all0"> 也顯示沒寄出任何信的（空跑）</label></h2><div style="overflow:auto" id="rl"></div></div>' + quota;
   const drawRuns = () => {
@@ -2555,19 +2554,6 @@ function deliveryCard(s, d) {
   return '<div class="card dv"><h2>每天收到的內容</h2>' + (rows ? '<table><tr><th>日期</th><th>寄出</th><th>送達</th><th class="num">內容</th></tr>' + rows + '</table>' : '<p class="empty">還沒有</p>')
     + '<p class="note" style="margin:10px 0 0">' + note + '</p></div>';
 }
-// 待確認的人：確認信和提醒信有沒有送達（Brevo；Gmail 收下但放進垃圾郵件也算送達，Gmail 不會告訴寄件人）。提醒信由 Apps Script 每小時的 remindPending 寄（滿 24 小時、只寄一次）
-function confirmCard(s, d) {
-  const BAD = { hardBounces: '退信（地址無效）', softBounces: '暫時退信', bounces: '退信', blocked: '被擋下', spam: '被標成垃圾信', invalid: '地址無效', error: '寄送錯誤' };
-  const why = p => String(p).split(', ').map(k => BAD[k] || k).join('、');
-  const at = t => { const x = new Date(Date.parse(t) + 8 * 3600e3).toISOString(); return md(x.slice(0, 10)) + ' ' + x.slice(11, 16); };
-  const list = (d.brevo && d.brevo.confirm) || [];
-  const rows = list.map(c => '<tr><td>' + (c.kind === 'remind' ? '提醒信' : '確認信') + '</td><td>' + esc(at(c.at)) + '</td><td>'
-    + (c.problem ? '<span class="bad">✗ ' + esc(why(c.problem)) + '</span>' : c.delivered ? '<span class="ok">✓ 已送達</span>' : c.deferred ? '延遲中' : '<span class="muted">還沒有回報</span>') + '</td></tr>').join('');
-  const rem = s.reminded ? '提醒信 ' + esc(md(s.reminded)) + ' 已寄出（每個確認連結只提醒一次）' : '還沒寄提醒：按訂閱滿 24 小時、在他當地 8–21 點自動寄一次（超過 7 天不寄）';
-  return '<div class="card"><h2>確認信</h2><p style="margin:0 0 10px">' + rem + '</p>'
-    + (rows ? '<table><tr><th>哪一封</th><th>寄出（台北）</th><th>送達</th></tr>' + rows + '</table>' : '<p class="empty">' + (d.brevo && d.brevo.error ? esc(d.brevo.error) : '看不到 Brevo 的紀錄（可能是用 Gmail 備援寄的，或後台還沒設定 Brevo 金鑰）') + '</p>')
-    + '<p class="note" style="margin:10px 0 0">送達：收件的郵件伺服器已收下。進了垃圾郵件也算送達，Gmail 不會告訴寄件人；「被擋下」「退信」才是真的沒寄到</p></div>';
-}
 // 單獨重寄：真的信，要輸入「重寄」（API 和 Apps Script 會再檢查一次）
 function resendModal(s, latest) {
   const got = (s.lastSent || '') === latest;
@@ -2605,11 +2591,10 @@ async function openSub(id) {
     + (latest && can('full') ? '<a class="btn" target="_blank" href="/issues/' + esc(latest) + '/?v=' + esc(s.id) + '">看他 ' + md(latest) + ' 收到的 ↗</a>' : '')
     + (s.email && can('act:link') ? '<button class="btn" data-a="link">寄登入連結</button>' : '')
     + (s.status === 'active' && latest && can('mail:resend') ? '<button class="btn" id="rs">重寄 ' + md(latest) + ' 這期給他</button>' : '')
-    // 待確認的人沒有「恢復訂閱」：還沒按確認信，不能從後台直接開始寄（2026-12-05）
-    + (s.status === 'active' ? (can('act:stop') ? '<button class="btn" data-a="stop">停用</button>' : '') : s.status === 'pending' ? '' : (can('act:resume') ? '<button class="btn" data-a="resume">恢復訂閱</button>' : ''))
+    // 待確認：2026-12-23 起訂閱不用驗證，每小時自動開通；等不及可以在這裡按
+    + (s.status === 'active' ? (can('act:stop') ? '<button class="btn" data-a="stop">停用</button>' : '') : (can('act:resume') ? '<button class="btn" data-a="resume">' + (s.status === 'pending' ? '直接開通' : '恢復訂閱') + '</button>' : ''))
     + (can('act:delete') ? '<button class="btn danger" data-a="delete">刪除所有資料</button>' : '')
     + (can('full') ? '' : '<span class="note">你是' + ROLE[ME.role] + '，只能看</span>') + '</div><p class="note" style="margin:10px 0 0">「看他收到的」是他的個人版（只能看）。「重寄」只寄給這一位（Email，有綁 LINE 也推），今天收過也會再收到一次，要輸入「重寄」確認。刪除會連同評分、想追、個人版一起刪掉，不能復原。</p></div>'
-    + (s.status === 'pending' ? confirmCard(s, d) : '')
     + deliveryCard(s, d)
     + '<div class="card"><h2>評分與意見</h2>' + (d.ratings.length ? d.ratings.map(r => '<p style="margin:0 0 8px"><b>' + md(r.date) + '</b> ' + (r.v === 'up' ? '👍' : r.v === 'down' ? '👎' : '') + ' ' + esc(r.text) + '</p>').join('') : '<p class="empty">沒有</p>') + '</div>'
     + '<div class="card"><h2>想追</h2>' + (d.wishes.length ? d.wishes.map(w => '<p style="margin:0 0 8px"><b>' + esc(w.date) + '</b> ' + esc(w.text) + '</p>').join('') : '<p class="empty">沒有</p>') + '</div>';
@@ -2713,7 +2698,7 @@ function renderHow() {
     + box('ai', '學習循環', '每天記每則貼文的觀看變化 → 每週比較哪種寫法好 → 建議改規則 → 你在 Telegram 或〈助理〉按同意 → 隔天寫稿照新規則')
     + '</div>'
     + '<div class="hw-svc">'
-    + box('', 'Google 試算表＋Apps Script', '訂閱者名單、確認信與歡迎信、每小時檢查歐美該不該寄、這個後台的資料')
+    + box('', 'Google 試算表＋Apps Script', '訂閱者名單、歡迎信、每小時檢查歐美該不該寄、這個後台的資料')
     + box('', 'Cloudflare', '網站與網域、LINE 機器人、這個後台的登入保護、讀者回信轉到 Gmail')
     + box('', 'Brevo', '用 brief@fiveminute.today 寄信；超過免費額度自動改用 Gmail')
     + '</div>';

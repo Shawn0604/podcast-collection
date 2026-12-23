@@ -41,14 +41,14 @@
 | [docs/experiments.md](docs/experiments.md) | **自動實驗**（2026-12-05）：每天兩支一支 A 一支 B、每晚自動決定、自動套用、下一個自動開始；參考 YouTube 標題縮圖 A/B、Google Ads 自動套用、OPRO |
 | [docs/learning.md](docs/learning.md) | **學習紀錄**：每天的觀看快照、發出後 24 小時／3 天觀看、playbook 規則的證據、調整週期 |
 | [docs/reach.md](docs/reach.md) | **曝光數字**：每天抓各平台的觀看數與追蹤人數，後台〈成果〉與〈受眾〉（原「曝光」分頁）；還沒接上的平台要開什麼權限 |
-| [docs/google.md](docs/google.md) | **Google 帳號訂閱／登入**：按一下完成訂閱、不寄確認信；第一次設定、哪些瀏覽器不顯示 |
+| [docs/google.md](docs/google.md) | **Google 帳號訂閱／登入**：按一下完成訂閱並登入；第一次設定、哪些瀏覽器不顯示 |
 | [docs/instagram.md](docs/instagram.md) | **Instagram**：每期自動發一則圖片貼文、沿用粉專權杖、第一次設定 |
 | [docs/shorts-v6.md](docs/shorts-v6.md) | **短影音 v6（2026-12-02 起，中文每天）**：仿晶思的動畫解說做法、元素欄位、發布前自我檢查 |
 | [docs/shorts.md](docs/shorts.md) | **每日短影音**：稿子格式與寫稿原則、Gemini 語音與額度、自動發到 Threads／Facebook／Instagram Reels／Telegram |
 | [docs/telegram.md](docs/telegram.md) | **Telegram**：中英文兩個頻道、每期貼一則並置頂、bot 設定 |
 | [docs/english.md](docs/english.md) | **英文版**：三個地區版（亞洲、歐洲、美洲）怎麼寫、怎麼寄、網站怎麼顯示；舊的翻譯版；英文網站（和中文同一份程式）、換語言 |
 | [site/README.md](site/README.md) | **網站**：各頁面、網站怎麼認得讀者、個人版、每期靜態頁、PDF、推薦朋友、品牌配色 |
-| [apps-script/README.md](apps-script/README.md) | **訂閱者資料**：Apps Script API、試算表欄位與分頁、確認信 |
+| [apps-script/README.md](apps-script/README.md) | **訂閱者資料**：Apps Script API、試算表欄位與分頁、歡迎信 |
 | [functions/README.md](functions/README.md) | **Cloudflare Pages Functions**：LINE webhook、後台 API、分時段寄送、一鍵退訂、舊網址轉址 |
 | [tool/README.md](tool/README.md) | **工具程式**：`tool/` 每支程式在做什麼、誰執行 |
 | [.github/workflows/README.md](.github/workflows/README.md) | **自動化**：每個 GitHub Action 的觸發條件、參數、需要的金鑰 |
@@ -132,9 +132,9 @@ flowchart LR
 |---|---|---|
 | **GitHub Actions** | 凌晨抓資料；寄信、推 LINE、貼 Telegram、存個人版；部署網站、Apps Script、LINE 選單 | 免費；push 觸發幾乎不延遲 |
 | **Claude 雲端排程（routine）** | 搜尋新聞、挑選、寫摘要與「對你的影響」：一天三次，08:00 寫中文版和英文亞洲版、14:00 寫英文歐洲版和傍晚短影音、18:00 寫英文美洲版。另外兩個 routine：值班助理（異常時叫醒）、週一週報（每週一 10:00，含成長研究；見「AI 助理團隊」） | 只有它能上網研究、判斷、寫作 |
-| **Google Apps Script** | 試算表 API（訂閱者、個人版、登入號碼、後台資料）、確認信／歡迎信、每小時觸發歐美時段 | 免費、能存試算表；觸發器準時（GitHub 排程常晚 3 小時） |
+| **Google Apps Script** | 試算表 API（訂閱者、個人版、登入號碼、後台資料）、歡迎信、每小時觸發歐美時段 | 免費、能存試算表；觸發器準時（GitHub 排程常晚 3 小時） |
 | **Cloudflare** | 網站與網域 fiveminute.today、Functions、後台登入保護（Access）、收信轉寄（Email Routing）、網站流量統計（Web Analytics，不放 Cookie） | 免費、快；網域也在這裡 |
-| **Brevo** | 用 `brief@fiveminute.today` 寄所有讀者信（SMTP 寄日報、API 寄確認信） | 自己的網域、寄件驗證（DKIM／SPF／DMARC 通過）；免費每天 300 封，超過自動改用 Gmail |
+| **Brevo** | 用 `brief@fiveminute.today` 寄所有讀者信（SMTP 寄日報、API 寄歡迎信） | 自己的網域、寄件驗證（DKIM／SPF／DMARC 通過）；免費每天 300 封，超過自動改用 Gmail |
 | **LINE Messaging API** | LINE 讀者每天的卡片、中英文圖文選單、6 位數登入 | 很多讀者不太看 Email |
 | **Telegram Bot API** | 中英文頻道每天貼一則並置頂 | 海外讀者常用，不需要留任何資料 |
 | **Threads API、Facebook Graph API** | 每期在 Threads、Facebook 粉專、Instagram 各發一則圖卡貼文和一支短影音（短影音中英文都有）；每天讀回每則貼文的觀看數（後台「曝光」） | 讓還沒訂閱的人看到；自己的程式發自己的帳號，不用送審；全自動、不需要經營互動 |
@@ -393,7 +393,7 @@ sequenceDiagram
 
 | 方式 | 流程 | 收到什麼 |
 |---|---|---|
-| **Email** | 輸入 Email → 收確認信 → 點連結 → 打開設定頁，並收到歡迎信（附最新一期） | 每天一封信，照勾選與語言編排；可以 👍／👎 評分；一鍵退訂 |
+| **Email** | 輸入 Email 就完成，馬上收到歡迎信（附最新一期），信末有設定頁連結 | 每天一封信，照勾選與語言編排；可以 👍／👎 評分；一鍵退訂 |
 | **LINE** | 1 加好友（電腦掃 QR code，手機按按鈕）→ 2 傳畫面上的 6 位數號碼 → 打開設定頁。英文網站拿的號碼＝英文版 | 每天一張卡片：今日重點（3 件事）＋「閱讀我的全文」（和 Email 一樣）＋PDF |
 | **Telegram** | 加入頻道（中文或英文） | 大家同一份每日精選，不能自選 |
 
@@ -608,7 +608,7 @@ podcast-collection/
 |---|---|
 | `SEND_API_KEY` | Apps Script、GitHub、Cloudflare Functions 互相呼叫的共用金鑰 |
 | `BREVO_SMTP_USER`、`BREVO_SMTP_KEY` | 每天的日報經 Brevo 寄出（SMTP 金鑰 2027-11-14 到期，連續 90 天沒用也會失效） |
-| `BREVO_API_KEY` | 確認信、歡迎信、登入連結經 Brevo 寄出（權限只有交易信；部署時存進 Apps Script） |
+| `BREVO_API_KEY` | 歡迎信、登入連結經 Brevo 寄出（權限只有交易信；部署時存進 Apps Script） |
 | `GOOGLE_CLIENT_ID` | 「使用 Google 帳號訂閱／登入」的用戶端 ID（不是機密）；有設網站才顯示 Google 按鈕，見 [docs/google.md](docs/google.md) |
 | `GMAIL_USER`、`GMAIL_APP_PASSWORD` | 備用寄信（Brevo 出錯或超過每天 300 封）、失敗通知 |
 | `LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN` | LINE webhook、推播、圖文選單 |
@@ -639,7 +639,7 @@ podcast-collection/
 | 首頁出刊資訊 | ✅ 第一屏寫明出刊頻率與送達時間（2026-11-16，中英文、登入前後都有） |
 | 訂閱來源紀錄 | ✅ 上線（2026-11-16）：試算表 `source` 欄、後台「訂閱來源」表；Threads、Facebook、Telegram 的連結帶 `?src=`。2026-12-05 查：11/22 起每位新訂閱者的 `source` 都有值（`direct:home`、`line`、`facebook_clip:short`、`inboxreads.co:home` 等），後台「訂閱來源」表照常顯示。見 [docs/growth.md](docs/growth.md) |
 | Google 帳號訂閱／登入 | ✅ 上線並實測成功（2026-11-16）：按一下完成訂閱、不寄確認信；App 內建瀏覽器不顯示。同意畫面是正式版（Google Cloud「目標對象」發布狀態＝實際運作中、使用者類型＝外部，使用者 2026-12-05 截圖確認），別人的帳號也能用。見 [docs/google.md](docs/google.md) |
-| 確認信提醒 | 🆕 2026-12-05（v8.33）：按了訂閱、滿 24 小時沒按確認信的人，在他當地 8–21 點自動再寄一次提醒（每個確認連結只寄一次，超過 7 天不寄）；後台讀者詳細頁〈確認信〉看提醒寄了沒、確認信有沒有送達。見 [docs/email.md](docs/email.md)〈確認信提醒〉、待驗證 33 |
+| 訂閱不用確認 | 🆕 2026-12-23（v8.58）：填 Email 就直接訂閱並寄歡迎信，不寄確認信；以前待確認的人每小時自動開通；網域明顯打錯的請他改。見 [docs/email.md](docs/email.md)〈訂閱不用確認〉 |
 
 | 起號成長排行 | 🆕 2026-12-05（v8.34）：每週模仿檢討的學習對象改成〈起號成長排行〉前 3 名（同類、起號不久、每天增加的追蹤最多），熱門影片只當題材參考；A/B 待測試只收模仿來的（imitate）、使用者同意的、驗收要改回原本的。名單 [research/growth-watch.json](research/growth-watch.json)、排行 `tool/growth_rank.js`、後台〈研究〉。見 [docs/shorts-v6.md](docs/shorts-v6.md)〈每週模仿檢討〉、[docs/experiments.md](docs/experiments.md)、待驗證 34 |
 | 開頭情緒、爆款續集 | 🆕 2026-12-07（v8.44）：每支短影音選題先問「怕、比、錢包」哪一種有感，第一句用事實把感覺和大數字一起講（台韓可以直接比就做「台韓比一比」）；最近 2 天有一支 FB 觸及破 5,000，傍晚那支就做它的續集（`tool/sequel.js`）。後台〈選題〉多〈情緒〉〈續集〉。見 [docs/reach.md](docs/reach.md)〈爆款續集〉、待驗證 42、43 |
@@ -693,7 +693,6 @@ podcast-collection/
 | 23 | 第一個網站類計畫：按「開始執行」→ 收到「🔍 預覽好了」私訊、預覽網址打得開 → 說「合併」後上線、計畫變「看效果中」；後台約 3 分鐘更新 | 第一次按網站類的開始執行 | Telegram、預覽網址、後台〈研究〉 |
 | 24 | 值班助理修法的上線方式（使用者 2026-12-01）：（低風險修法自動上線已驗證：12/01 測試、12/02 旁白字數上限的修法自動合併）第一次在 Telegram 按「✅ 合併」上線；第一次按「↩️ 撤回」；第一個含工作流程檔的修法交給 Claude 合併。見 [docs/admin.md](docs/admin.md)〈修法怎麼上線〉 |
 | 28 | 留言回覆（使用者 2026-12-03 要求，新功能）：第一張真的卡片（建議回覆像編輯、沒有句號、不給投資建議）；第一次按「✅ 送出」，Facebook 那則留言底下出現粉專的回覆、後台紀錄有 fb-reply；第一次直接回覆卡片用自己的字送出；「🔄 換一個」換得出不同說法 | 部署後第一則新留言（15 分鐘內） | Telegram、Facebook 粉專、後台操作紀錄；health.yml `comments` 看會通知哪些 |
-| 33 | 確認信提醒（使用者 2026-12-05：「兩天了還沒點確認信，可以自動去提醒他們」）：已驗證 2026-12-05 台北 16:14 兩位待確認讀者各寄出一封、Brevo 都回報已送達、17:14 沒有重寄、後台〈確認信〉顯示正常。還要看：有人因提醒按了確認（狀態變訂閱中） | 之後幾天 | 後台讀者詳細頁〈確認信〉、「訂閱人數」頁 |
 | 36 | 選題回到日報三件事＋候選題（使用者 2026-12-06：「請不要著重在台灣，而是要回到我本來做的，就像我日報的那三大項一樣」）：12/7 起兩支的題目都是當天日報「今日重點」裡的事、刊頭第二行不再硬寫台灣、沒有硬換算成台幣；`short.json` 有 `kind` 和 `self_review.topics` 3–5 個候選題；後台〈選題〉第一關顯示「日報」；12/10 回頭比 FB 觀看與追蹤 | 12/7 早上、12/10 | 後台〈選題〉、`short.json` |
 | 37 | 流量警示第一次真的跑（使用者 2026-12-06：「2+8 的流量都很差的時候」就要警覺）：台北 12:07 那次 reach.yml 判斷前一天，沒起來才私訊「📉 流量警示」，有起來就不發；後台首頁待辦和〈選題〉最上面同時出現；cron 常晚幾小時，晚到也算 | 12/7 中午起 | reach.yml 紀錄的〈流量警示〉步驟、Telegram |
 | 38 | 警示時自己換方向（使用者 2026-12-06：「如果有警告我覺得你也需要自己去換方向」）：連續沒起來時，成長迭代改 `routine/short-logic.md`〈目前的方向〉和修改紀錄、私訊「📉 換方向：從……換成……」；〈目前的方向〉比沒起來的日子新就等到回頭看那天（12/9）才換；換的是角度，新聞為主的底線不動 | 有警示的隔天 11:00 起 | `short-logic.md` 修改紀錄、`notes/research/growth-*.txt` |
@@ -749,6 +748,7 @@ podcast-collection/
 | v8.54 | 2026-12-19 | **傍晚改發 6 支獨立短片**（使用者 2026-12-18：「為啥不要直接獨立做更短的影片」→「照這個方式做」；12/02–12/17 FB 精華占觀看 87%、追蹤 84%，破 1,000 的 7 支精華都是 10–13 秒）：早上那支照 12/03（對照組）；傍晚 `b/short.json` 寫 `"solo": true`，6 場 beat 各是一支獨立短片（4–5 句、28–52 字、4 個以上數字、第一句單獨看得懂、自己的 caption、tags；`tool/check_short.js` `soloCheck`）＋最後一場 question（不發）。完整版不發（`tool/short_post.js`），`tool/explainer/clips.py` 6 場全剪（片尾「每天更多在早上五分鐘」），當精華 5、8、9、10（當天 18–21 點）與 6、7（隔天 3、4 點）發（`apps-script/Code.gs` `CLIP_PLAN_SOLO`；`functions/mail/wave.js`、`clips.yml` 收到 10）。後台〈影片品質〉加〈獨立短片 vs 剪出來的精華〉；監控把傍晚完整版標「改發獨立短片」 |
 | v8.56 | 2026-12-20 | **FB 一天 6 支、每支隔 3–4 小時**（使用者 2026-12-20「照這個改」，12/21 起）：12/02–12/18 FB 97 支 Reel，跟上一支隔 1 小時以內的 41% 觀看不到 30（FB 沒推），隔 3–4 小時的 0%；一天 8–10 支的日子死片 50%、2–7 支 5%；12/20 一天 9 支一半個位數。台北 3、6、12 點＝昨天傍晚第 2–4 好的獨立短片（精華 6、7、8），9 點早上完整版，16 點精華 1，20 點今天傍晚最好的獨立短片（精華 5）。拿掉精華 2、3、9、10 與完整版後緊接的精華 1。`tool/explainer/clips.py` 獨立短片照分數排；`apps-script/Code.gs` `CLIP_PLAN_SPACED`；後台時間表同步。12/26 比死片比例與每天總觀看 |
 | v8.57 | 2026-12-21 | **同一主題一天最多 2 支**（使用者 2026-12-21「照這個改」）：FB 洞察 12/18 完整版「台灣央行升息」1,096 次（99% 非追蹤者），同一件事剪的精華 1、2 只有 3、7 次，三支死片都沒有任何限制提示；Meta Reels 系統卡把「與其他 Reels 的相似度」列為依據（研究報告 handoff/reports/FB Reels 推薦演算法研究.md）。早上那支不再剪精華發，16 點改發昨天傍晚第 5 好的獨立短片（精華 9）；`b/short.json` 每支多寫 `field`（12 個領域之一），6 支各不相同、tags 不能重疊（`tool/check_short.js` `soloCheck`，routine 6.6b） |
+| v8.58 | 2026-12-23 | **訂閱不用確認**（使用者：「這個訂閱不要驗證好了，現在沒驗證都直接幫他們訂閱」）：`subscribe`、`lineAddEmail` 填了就 `active` 並寄歡迎信，拿掉確認信和提醒（`remindPending`）；以前的 `pending` 由 `startPending` 每小時自動開通；`TYPO` 擋下打錯的網域（例：`gmaii.com`）；後台待確認的人多了「直接開通」 |
 | v8.53 | 2026-12-18 | **後台精簡＋〈影片品質〉**（使用者：「選題、迭代、讀者意見、運作、助理沒有真的很有幫助」「要是我真的會常使用的」「可以把這個因素放在後台嗎」）：左邊選單拿掉這 5 項（頁面程式留著，網址照樣打得開），從 9 項剩 6 項；新增〈影片品質〉（`tool/quality.js`，部署時寫進 bot.json 的 `quality`，只用我們自己的 FB 影片）：5 個大部分（選題、第 1 場、聲音、畫面、發布時段）的設定、數據和結論，第 1 場的 4 條逐支對精華 1 成績，主影片看完率趨勢；首頁右欄最上面〈昨天哪一支最好〉：最好、最差的精華各一支附旁白 |
 | v8.52 | 2026-12-18 | **短影音第 1 場的 4 條**（使用者：「依據目前的影片風格、不抄襲別人，如何提升品質」→ 看了 66 支 FB 精華，使用者指定學 12/02 南韓出口那段，「加進去」）：第 1 場會被剪成精華 1 單獨推給陌生人，① 第一句不用前情提要 ② 有紀錄級的字 ③ 第 3–4 句帶出第二個主角 ④ 停在數字。`routine/prompt.txt` 6.6、`tool/check_short.js` `open1`（①④ 擋、②③ 與 4–5 句提醒、`self_review.open1` 必填），2026-12-19 起；畫面、聲音、時段不動。`routine/short-logic.md` 標成停用（12/17 起只照 6.6） |
 | v8.51.1 | 2026-12-18 | **英文美洲版停做補齊、repo 公開、深度訪談取消**：① 英文美洲版 12/12 起停做（routine 只跑台北 08:00、14:00），但監控與寄信還在等它，美洲時段寄信每天亮紅燈、值班助理重複開了 5 個修法分支；`site/admin/rules.js` 加 `EN_AMERICAS_STOP`（後台標「已停做」），`tool/send_mail.js` 美洲時段改收歐洲版不再算錯誤，`routine/prompt.txt` 註明停做（dcec4a2b，取代 PR #1）。② GitHub Actions 這個月的額度 12/18 用完、所有工作停擺，使用者決定把 repo 改成公開（公開 repo 的 Actions 免費）；外部 PR 一律要核准，沒有 workflow 由 PR 觸發。**repo 已公開：不要再把讀者 email 等個資寫進 repo**。③ 使用者取消每週六深度訪談（本機排程已刪；ep01 留在頻道上） |

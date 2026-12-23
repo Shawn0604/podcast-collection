@@ -77,7 +77,7 @@
 - Telegram 中文頻道：要先建好頻道、把 bot 加成管理員（發佈、編輯訊息），再設 GitHub secret `TELEGRAM_CHANNEL_ZH`（例如 `@fiveminute_daily_zh`）。沒設之前中文網站不顯示 Telegram 選項。
 - 英文網站和中文網站是**同一份** `site/index.html`（外觀、流程永遠一樣，改一邊兩邊都變）：`/en/` 首頁、`/en/issues/` 過去各期、`/en/issues/日期/` 每期、`/en/?t=` 設定、`/en/?rate=` 評分、`/en/?me` 登入、`/en/?about`、`/en/?privacy`。英文只提供 Email＋Telegram，中文 Email＋LINE。加新畫面或新字時兩種語言都要寫（`L('…', '…')`）。
 - 試算表多一欄 `lang`（第 13 欄）：空白＝中文，`en`＝英文。只用 LINE 的讀者永遠是中文。
-- Apps Script：`subscribe(…, lang)` 記下語言；確認信、歡迎信（附最近的英文版）、登入連結、各種回覆都照語言（`MSG`）。英文信寄件人名稱是 FiveMinute Daily，連結都到 `/en/`。
+- Apps Script：`subscribe(…, lang)` 記下語言；歡迎信（附最近的英文版）、登入連結、各種回覆都照語言（`MSG`）。英文信寄件人名稱是 FiveMinute Daily，連結都到 `/en/`。
 - 寄信（`tool/send_mail.js`）：`lang=en` 的讀者收英文版；有綁 LINE 的英文讀者，LINE 卡片照樣是中文、連到共用的中文版（個人版那格存的是他的英文版）。
 
 ### 換語言

@@ -7,7 +7,7 @@
 - **訂閱者名單**：存在同帳號雲端硬碟的試算表「早上五分鐘 訂閱者」
 - **JSON API**（`doPost`）：給網站、寄信的 GitHub Action、LINE webhook、後台讀寫資料
 - **個人版、登入號碼、寄送紀錄、後台資料**：見下面的 API 表
-- **確認信、歡迎信、登入連結信**：有 `BREVO_API_KEY` 就經 Brevo 以 `brief@fiveminute.today` 寄出，出錯改用 Gmail API（每天的信不在這裡寄，見 [docs/email.md](../docs/email.md)）
+- **歡迎信、登入連結信**：有 `BREVO_API_KEY` 就經 Brevo 以 `brief@fiveminute.today` 寄出，出錯改用 Gmail API（每天的信不在這裡寄，見 [docs/email.md](../docs/email.md)）
 
 畫面全部由網站（[site/index.html](../site/index.html)）自己畫，這裡只回傳資料。
 
@@ -20,7 +20,7 @@ flowchart LR
     L["LINE webhook<br/>（Cloudflare）"] -->|"key＋lineFollow、lineBind、lineUnbind、<br/>lineManage、lineLogin（附名稱、大頭貼）"| D
     A["後台 API<br/>（Cloudflare）"] -->|"key＋adminOverview、adminList、<br/>adminDetail、adminAction、<br/>adminFeedback、adminMenu、adminLog"| D
     D <--> SH[("訂閱者試算表")]
-    D -->|"確認信、歡迎信"| GM["Gmail API"]
+    D -->|"歡迎信、登入連結"| GM["Gmail API"]
 ```
 
 ## API（`doPost`）
@@ -56,7 +56,7 @@ flowchart LR
 | `setup()` | 第一次建立試算表、把 `ADMIN` 加成訂閱者、刪掉所有觸發器。在編輯器手動執行一次 |
 | `daily()` | 備案：GitHub 寄信壞掉時，可以在編輯器手動執行，寄給今天還沒寄過的人 |
 | `testToMe()` | 把 `v7-test` 分支的測試期寄給 `ADMIN` |
-| `assemble()`、`note()` | 歡迎信（附最近一期）、確認信的版面，配色和每天的信相同（`neutral()`、`masthead()`） |
+| `assemble()`、`note()` | 歡迎信（附最近一期）、登入連結信的版面，配色和每天的信相同（`neutral()`、`masthead()`） |
 
 ## 本機測試
 
@@ -68,7 +68,7 @@ flowchart LR
 |---|---|---|
 | apps-script.yml 出現 `invalid_grant` | clasp 授權失效 | 照 workflow 檔開頭：重新 `npx @google/clasp@2.4.2 login`（選 fiveminute.brief），再更新 secret `CLASPRC_JSON` |
 | 寄信 Action 說 `unauthorized` | GitHub 和 Apps Script 的 `SEND_API_KEY` 不一樣 | 兩邊設成同一個值 |
-| 新帳號寄出的確認信對方沒收到 | Google 暫時扣住新帳號的大量寄信 | 等幾小時；用網頁版 Gmail 手動寄幾封普通信建立正常紀錄 |
+| 新帳號寄出的信對方沒收到 | Google 暫時扣住新帳號的大量寄信 | 等幾小時；用網頁版 Gmail 手動寄幾封普通信建立正常紀錄 |
 | 用無痕視窗登入 fiveminute.brief 被擋 | Google 的安全檢查 | 用平常已經登入的瀏覽器 |
 
 

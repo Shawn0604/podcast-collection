@@ -2,7 +2,7 @@
 
 ← 回到 [總覽](../README.md)
 
-每天的信由 GitHub Actions 寄（[.github/workflows/mail.yml](../.github/workflows/mail.yml) 執行 [tool/send_mail.js](../tool/send_mail.js)），用 fiveminute.brief 的 Gmail 應用程式密碼走 SMTP。確認信、歡迎信、登入連結信（含已訂閱者重新訂閱時的修改連結）由 Apps Script 寄（見 [apps-script/README.md](../apps-script/README.md)）。
+每天的信由 GitHub Actions 寄（[.github/workflows/mail.yml](../.github/workflows/mail.yml) 執行 [tool/send_mail.js](../tool/send_mail.js)），用 fiveminute.brief 的 Gmail 應用程式密碼走 SMTP。歡迎信、登入連結信（含已訂閱者重新訂閱時的修改連結）由 Apps Script 寄（見 [apps-script/README.md](../apps-script/README.md)）。
 
 ## 什麼時候寄
 
@@ -27,14 +27,14 @@ flowchart LR
 - 只用 LINE 訂閱的人（試算表 `email` 是 `line:U…`）不寄信，只推 LINE 卡片；有綁 LINE 的 Email 訂閱者，寄信成功後再推一張卡片。見 [line.md](line.md)。
 - 碰到 Gmail 寄信上限就停，剩下的人下次重跑補寄。
 
-## 確認信提醒
+## 訂閱不用確認
 
-使用者 2026-12-05：「兩天了還沒點確認信，可以自動去提醒他們」。在網站用 Email 訂閱（或 LINE 讀者加 Email）會先收到確認信，按了才開始收；沒按的人（`status`＝`pending`）由 Apps Script 每小時的 `waveTick` 呼叫 `remindPending` 自動再寄一封提醒：
+使用者 2026-12-23：「這個訂閱不要驗證好了，現在沒驗證都直接幫他們訂閱」。在網站填 Email（或 LINE 讀者加 Email）就直接訂閱，馬上寄歡迎信（附最新一期），不再寄確認信，也沒有確認信提醒了：
 
-- 時機：按訂閱（試算表 `updated`）滿 24 小時、7 天以內，而且是讀者當地 8–21 點（`tz`，沒有就用台北）
-- 次數：每個確認連結只提醒一次（記在指令碼屬性 `confirm_reminded`）；重新訂閱會換新連結，可以再提醒一次。超過 7 天不寄
-- 內容：主旨「還差一步：確認訂閱早上五分鐘」（英文「One step left: confirm your FiveMinute Daily subscription」），按鈕和確認信一樣（確認連結不會過期），請讀者在垃圾郵件找到時按「不是垃圾郵件」
-- 後台：讀者詳細頁的〈確認信〉卡片顯示提醒寄了沒、每封確認信與提醒信 Brevo 有沒有送達（進了垃圾郵件也算送達，Gmail 不會告訴寄件人；「被擋下」「退信」才是沒寄到）
+- 以前留下來、還沒按確認信的人（`status`＝`pending`）：Apps Script 每小時的 `waveTick` 呼叫 `startPending` 改成 `active` 並寄歡迎信。只在讀者當地 8–21 點做（`tz`，沒有就用台北），一次最多 30 位
+- 以前寄出去的確認信連結還能按，會打開設定頁
+- 打錯信箱：網域明顯打錯的（`gmaii.com`、`gmail.con` 這類，`Code.gs` 的 `TYPO`）送出時就請他改；其他打錯的會退信，後台讀者詳細頁〈每天收到的內容〉的「送達」看得到
+- 別人亂填：歡迎信寫了「若非本人訂閱」怎麼取消；設定連結只放在寄去信箱的信裡，網頁拿不到
 
 ## 一封信怎麼組成
 

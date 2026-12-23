@@ -58,7 +58,7 @@ async function main() {
   const out = {
     fetched_at: new Date().toISOString(),
     growth: {
-      active: o.active, by_channel: o.byChannel, new7: o.new7, left7: o.left7, pending_stuck: o.pendingStuck,
+      active: o.active, by_channel: o.byChannel, new7: o.new7, left7: o.left7,
       days: (o.days || []).filter(x => x.date >= d30),
       sources: o.sources || [],
       posts: posts.map(p => ({ date: p.date, platform: p.platform, type: p.type, title: p.title, views: p.views, url: p.url })),

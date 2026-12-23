@@ -86,7 +86,7 @@ sequenceDiagram
 
 ### LINE 訂閱者加上 Email
 
-設定頁的「也想用 Email 收？（可以不用）」填 Email → 收確認信 → 按確認。確認後 Email 那筆接上這個 LINE、原本的 LINE 訂閱自動停掉，**合成一份**（Apps Script `lineAddEmail`，確認時在 `pageState` 處理）。那個 Email 如果本來就在訂閱中，不會直接改它，而是寄設定連結給信箱本人，讓他自己按「用 LINE 綁定」。
+設定頁的「也想用 Email 收？（可以不用）」填 Email 就完成（2026-12-23 起不寄確認信）：Email 那筆接上這個 LINE、原本的 LINE 訂閱自動停掉，**合成一份**（Apps Script `lineAddEmail`）。那個 Email 如果本來就在訂閱中，不會直接改它，而是寄設定連結給信箱本人，讓他自己按「用 LINE 綁定」。
 
 ### 停止
 

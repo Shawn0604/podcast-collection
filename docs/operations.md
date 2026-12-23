@@ -11,7 +11,7 @@
 | **加讀者可以勾的 Podcast／YouTube／球隊／主題** | 只改 [site/menu.json](../site/menu.json)（格式見 [site/README.md](../site/README.md)） |
 | **新增或改名「每天精選」的區塊** | 三個地方一起改：`site/menu.json` 的 core（`tool/send_mail.js` 直接讀這裡）、`apps-script/Code.gs` 的 `SECTIONS`、`routine/prompt.txt` 第 3 節。區塊的 key 一旦有人訂閱就不要改 |
 | **改網站的文字或樣式** | 改 `site/index.html`，推上去自動部署 |
-| **改信件外觀** | 改 `tool/send_mail.js`（`assemble`、`NEUTRAL`、`masthead`）；確認信等在 `apps-script/Code.gs` 的 `note()`。見 [email.md](email.md) |
+| **改信件外觀** | 改 `tool/send_mail.js`（`assemble`、`NEUTRAL`、`masthead`）；登入連結信等在 `apps-script/Code.gs` 的 `note()`。見 [email.md](email.md) |
 | **改 LINE 卡片** | 改 `lib/line_card.mjs` |
 | **改 LINE 圖文選單** | 改 `tool/line_richmenu.py`（畫圖）和 `tool/line_richmenu.js`（按鈕動作），推上去自動上傳 |
 | **寄一封測試信給自己** | GitHub → Actions → **mail** → Run workflow（`mode` 留 test，`issue` 可填 `issues/2026-11-10`）。有綁 LINE 的話也會推一張卡片 |

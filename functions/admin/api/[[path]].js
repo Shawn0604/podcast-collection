@@ -91,26 +91,16 @@ async function lineQuota(env) {
 }
 // Brevo 的寄送紀錄：這個 Email 最近 60 天每天的日報有沒有送達、有沒有退信。
 // 只看每天的日報（主旨以 📬 開頭；登入信不算）；同一封信的事件用 messageId 串起來，日期＝寄出時的台北日期。
-// 確認信和確認信提醒另外放在 confirm（2026-12-05）：[{ at: 寄出時間, kind: confirm／remind, delivered?, problem?, deferred? }]，新的在前，最多 5 封
 // 不回傳開信、點擊（隱私權頁沒有寫要看個人的開信紀錄）
 const BAD = ['hardBounces', 'softBounces', 'blocked', 'invalid', 'spam', 'error', 'bounces'];
-// 確認信（請確認訂閱／Please confirm your）與提醒（還差一步：確認訂閱／One step left: confirm your）的主旨，和 apps-script/Code.gs 的 MSG 一致
-const CONFIRM_SUBJ = /確認訂閱|confirm your/i, REMIND_SUBJ = /還差一步|One step left/i;
 async function brevoDelivery(env, email) {
   if (!env.BREVO_API_KEY || !email) return null;
   try {
     const r = await fetch('https://api.brevo.com/v3/smtp/statistics/events?limit=500&days=60&sort=desc&email=' + encodeURIComponent(email),
       { headers: { 'api-key': env.BREVO_API_KEY, accept: 'application/json' } });
     if (!r.ok) return { error: 'Brevo ' + r.status };
-    const j = await r.json(), msgs = {}, conf = {};
+    const j = await r.json(), msgs = {};
     for (const e of j.events || []) {
-      const subj = String(e.subject || '');
-      if (CONFIRM_SUBJ.test(subj)) {
-        const c = conf[e.messageId || e.date] = conf[e.messageId || e.date] || { ev: new Set(), first: e.date, kind: REMIND_SUBJ.test(subj) ? 'remind' : 'confirm' };
-        c.ev.add(e.event);
-        if (Date.parse(e.date) < Date.parse(c.first)) c.first = e.date;
-        continue;
-      }
       if (!/^📬/.test(String(e.subject || ''))) continue;
       const m = msgs[e.messageId || e.date] = msgs[e.messageId || e.date] || { ev: new Set(), first: e.date };
       m.ev.add(e.event);
@@ -124,14 +114,7 @@ async function brevoDelivery(env, email) {
       if (bad.length) x.problem = bad.join(', ');
       if (m.ev.has('deferred') && !x.delivered) x.deferred = true;
     }
-    const confirm = Object.values(conf).sort((a, b) => Date.parse(b.first) - Date.parse(a.first)).slice(0, 5).map(c => {
-      const x = { at: c.first, kind: c.kind }, bad = BAD.filter(k => c.ev.has(k));
-      if (c.ev.has('delivered')) x.delivered = true;
-      if (bad.length) x.problem = bad.join(', ');
-      if (c.ev.has('deferred') && !x.delivered) x.deferred = true;
-      return x;
-    });
-    return { byDate, confirm };
+    return { byDate };
   } catch (e) { return { error: 'Brevo 連不上' }; }
 }
 // ===== 寄信按鈕：觸發 .github/workflows/mail.yml（workflow_dispatch）=====

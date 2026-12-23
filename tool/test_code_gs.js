@@ -60,7 +60,7 @@ const g = {
 const harness = code + `
 function mail(to, subject, html) { __sent.push([to, subject, html || '']); }
 function sendWelcome(r) { __sent.push([r.email, 'welcome', langOf(r.lang)]); }
-return { doPost, rows, apiSubscribers, waveTick, remindPending };`;
+return { doPost, rows, apiSubscribers, waveTick, startPending };`;
 const api = new Function(...Object.keys(g), '__sent', harness)(...Object.values(g), sent);
 const post = b => api.doPost({ postData: { contents: JSON.stringify(b) } });
 
@@ -137,13 +137,15 @@ console.log('all admin v2 tests passed');
 const last = () => sent[sent.length - 1];
 let x = post({ api: 'subscribe', email: 'Ann@Example.com', keys: ['markets', 'ai'], lang: 'en' });
 assert.ok(x.ok && /inbox/.test(x.msg), 'en subscribe reply in English');
-assert.ok(/confirm/i.test(last()[1]) && /\/en\/\?confirm=/.test(last()[2]), 'en confirm mail links to /en/');
+assert.ok(!x.token, 'token never goes back to the page');
+assert.deepStrictEqual(last(), ['ann@example.com', 'welcome', 'en'], 'subscribed at once: english welcome, no confirmation mail');
 let row = api.rows().find(r => r.email === 'ann@example.com');
-assert.strictEqual(row.lang, 'en', 'lang stored');
-const ctok = last()[2].match(/confirm=([0-9a-f]+)/)[1];
-let pg2 = post({ api: 'page', confirm: ctok });
-assert.ok(pg2.mode === 'confirmed' && pg2.lang === 'en', 'confirmed en');
-assert.deepStrictEqual(last(), ['ann@example.com', 'welcome', 'en'], 'english welcome');
+assert.ok(row.lang === 'en' && row.status === 'active', 'lang stored, active at once');
+const nAnn = sent.length;
+post({ api: 'subscribe', email: 'ann@example.com', keys: ['ai', 'markets'], lang: 'en' });
+assert.strictEqual(sent.length, nAnn, 'same request within 10 minutes sends nothing');
+let pg2 = post({ api: 'page', confirm: row.token });
+assert.ok(pg2.mode === 'manage' && pg2.lang === 'en', 'active reader: old confirm link just opens settings');
 assert.strictEqual(api.apiSubscribers().subscribers.find(r => r.email === 'ann@example.com').lang, 'en', 'mailer sees lang');
 // 已訂閱英文版的人到中文網站又訂閱一次：寄中文的連結，按儲存才改中文
 post({ api: 'subscribe', email: 'ann@example.com', keys: ['markets', 'ai'] });
@@ -395,6 +397,7 @@ const g3 = post({ api: 'googleAuth', credential: gtok('nobody', { email: 'nobody
 assert.ok(g3.ok === false && g3.none && !api.rows().some(r => r.email === 'nobody@example.com'), 'login never subscribes');
 // 還在等確認信的人改用 Google：直接生效，舊的確認連結失效
 post({ api: 'subscribe', email: 'pat@example.com', keys: ['markets'] });
+data.find(r => r[0] === 'pat@example.com')[3] = 'pending';  // 2026-12-23 以前留下來的
 const oldTok = api.rows().find(r => r.email === 'pat@example.com').token;
 const g4 = post({ api: 'googleAuth', credential: gtok('pend', { email: 'pat@example.com' }), mode: 'subscribe', keys: ['ai'] });
 assert.ok(g4.ok && g4.joined && g4.token !== oldTok, 'pending -> active with a new token');
@@ -418,10 +421,14 @@ post({ api: 'subscribe', email: 'src3@example.com', keys: ['markets'] });
 assert.strictEqual(srcOf('src3@example.com'), '', 'no source is fine');
 // 第一次的來源不會被後來的蓋掉；原本空白的可以補上
 __cache.clear();
-post({ api: 'subscribe', email: 'src1@example.com', keys: ['ai'], src: 'google:learn', lang: 'en' }); // 換語言才會重寄確認信（同語言 10 分鐘內不重寄）
+post({ api: 'subscribe', email: 'src1@example.com', keys: ['ai'], src: 'google:learn', lang: 'en' });
 assert.strictEqual(srcOf('src1@example.com'), 'threads:issue', 'first source is kept');
 post({ api: 'subscribe', email: 'src3@example.com', keys: ['ai'], src: 'facebook:home', lang: 'en' });
+assert.strictEqual(srcOf('src3@example.com'), '', 'active reader: nothing changes until they press save');
+post({ api: 'unsubscribe', token: api.rows().find(r => r.email === 'src3@example.com').token });
+post({ api: 'subscribe', email: 'src3@example.com', keys: ['ai'], src: 'facebook:home', lang: 'en' });
 assert.strictEqual(srcOf('src3@example.com'), 'facebook:home', 'empty source filled on resubscribe');
+data.push(['pend@example.com', 'markets', 'pendtoken1', 'pending', new Date(), new Date(), '', '', '', '', '', '', '', '', '', 'only:pending']);
 // Google 帳號
 post({ api: 'googleAuth', credential: gtok('src', { email: 'src4@example.com' }), mode: 'subscribe', src: 'google:learn' });
 assert.strictEqual(srcOf('src4@example.com'), 'google:learn', 'google subscribe stores source');
@@ -436,7 +443,7 @@ assert.strictEqual(srcOf('line:' + S2), 'line', 'direct LINE follow -> line');
 const ov = post({ api: 'adminOverview', key: 'k' });
 const pick = k => ov.sources.find(x => x.source === k);
 assert.ok(Array.isArray(ov.sources) && pick('line').total >= 1 && pick('google:learn').active === 1, 'overview lists sources');
-assert.ok(!pick('threads:issue'), 'pending rows are not counted');
+assert.ok(!pick('only:pending') && pick('threads:issue').active === 1, 'pending rows are not counted');
 assert.ok(pick('').total >= 1, 'older rows show as blank source');
 assert.ok(ov.waves && ['asia', 'europe', 'americas'].every(w => ov.waves[w].active >= 0 && ov.waves[w].sent <= ov.waves[w].active), 'overview has per-wave counts');
 assert.strictEqual(['asia', 'europe', 'americas'].reduce((n, w) => n + ov.waves[w].active + ov.waves[w].late, 0), ov.active, 'waves (+ late joiners) add up to active');
@@ -527,46 +534,59 @@ const igp = ar3.posts.find(x => x.item === 'I_1');
 assert.deepStrictEqual([igp.t, igp.thumb, igp.clip, igp.slot], ['', '', 0, 'b'], 'non-https thumb dropped; slot b');
 console.log('all reach log tests passed');
 
-// 確認信提醒（2026-12-05）：滿 24 小時、7 天內、當地 8–21 點、每個確認連結只寄一次；重新訂閱換 token 可以再提醒；後台看得到 reminded
+// 訂閱不用驗證（使用者 2026-12-23）：填了就生效；以前待確認的每小時自動開通；打錯的網域先擋；LINE 讀者加 Email 直接合併
 {
-  const fmt = g.Utilities.formatDate; let hour = 10;
+  const fmt = g.Utilities.formatDate; let hour = 23;
   g.Utilities.formatDate = (d, tz, f) => f === 'H' ? String(hour) : new Date(d).toISOString().slice(0, 10);
-  const now = new Date('2026-12-05T02:00:00Z'), H = 3600e3;
-  const row = (email, token, status, updatedAgoH, tz, lang) => data.push([email, 'markets', token, status, new Date(now - 30 * 24 * H), new Date(now - updatedAgoH * H), '', '', '', '', '', '', lang || '', tz || '', '', '']);
-  row('rm1@example.com', 'rmtoken1', 'pending', 25, 'Asia/Taipei');
-  row('rm2@example.com', 'rmtoken2', 'pending', 2);
-  row('rm3@example.com', 'rmtoken3', 'pending', 8 * 24);
-  row('rm4@example.com', 'rmtoken4', 'active', 48);
-  row('rm5@example.com', 'rmtoken5', 'pending', 30, 'Europe/London', 'en');
-  delete props.confirm_reminded;
-  hour = 23; sent.length = 0;
-  assert.strictEqual(api.remindPending(now), 0, 'no reminders at night');
-  hour = 10;
-  assert.strictEqual(api.remindPending(now), 2, 'reminds 25h zh + 30h en only');
-  const zh = sent.find(x => x[0] === 'rm1@example.com'), en = sent.find(x => x[0] === 'rm5@example.com');
-  assert.ok(zh && zh[1] === '還差一步：確認訂閱早上五分鐘' && zh[2].includes('?confirm=rmtoken1'), 'zh reminder subject + confirm link');
-  assert.ok(en && /^One step left/.test(en[1]) && en[2].includes('/en/?confirm=rmtoken5'), 'en reminder uses English site');
-  assert.ok(!sent.some(x => /rm[234]@/.test(x[0])), 'too new, too old, active: no reminder');
-  assert.strictEqual(api.remindPending(now), 0, 'only once per token');
-  const sr = post({ api: 'adminList', key: 'k' }).subscribers;
-  assert.strictEqual(sr.find(x => x.email === 'rm1@example.com').reminded, '2026-12-05', 'admin shows reminded date');
-  assert.strictEqual(sr.find(x => x.email === 'rm2@example.com').reminded, '', 'not reminded yet');
-  // 重新訂閱＝新 token：24 小時後可以再提醒一次
-  const i1 = data.findIndex(r => r[0] === 'rm1@example.com'); data[i1][2] = 'rmtoken1b'; data[i1][5] = new Date(now - 26 * H);
+  const find = e => api.rows().find(r => r.email === e), to = e => sent.filter(x => x[0] === e);
+  data.filter(r => r[3] === 'pending').forEach(r => { r[3] = 'unsubscribed'; });
+  const row = (email, token, status, lang, tz) => data.push([email, 'markets', token, status, new Date(), new Date(), '', '', '', '', '', '', lang || '', tz || '', '', '']);
+  row('p1@example.com', 'ptoken1', 'pending', '', 'Asia/Taipei');
+  row('p2@example.com', 'ptoken2', 'pending', 'en', 'Europe/London');
+  row('p3@example.com', 'ptoken3', 'unsubscribed');
+  row('p4@example.com', 'ptoken4', 'pending');
   sent.length = 0;
-  assert.strictEqual(api.remindPending(now), 1, 'new token can be reminded again');
-  // 30 天前的紀錄會清掉
-  props.confirm_reminded = JSON.stringify({ aaaa: '2026-10-01', bbbb: '2026-12-01' });
-  api.remindPending(now);
-  const kept = JSON.parse(props.confirm_reminded); assert.ok(!kept.aaaa && kept.bbbb === '2026-12-01', 'old entries pruned');
+  // 舊的確認信還可以按，歡迎信只寄一次
+  assert.strictEqual(post({ api: 'page', confirm: 'ptoken4' }).mode, 'confirmed', 'old confirmation link still works');
+  assert.ok(find('p4@example.com').status === 'active' && to('p4@example.com').length === 1, 'confirmed once');
+  assert.strictEqual(api.startPending(), 0, 'nobody is started at night');
+  hour = 10;
+  assert.strictEqual(api.startPending(), 2, 'starts every pending reader');
+  assert.ok(['p1', 'p2'].every(x => find(x + '@example.com').status === 'active'), 'pending -> active');
+  assert.deepStrictEqual(to('p2@example.com'), [['p2@example.com', 'welcome', 'en']], 'welcome in their language, once');
+  assert.strictEqual(find('p3@example.com').status, 'unsubscribed', 'people who left stay out');
+  assert.strictEqual(find('p1@example.com').token, 'ptoken1', 'links in old mails keep working');
+  assert.strictEqual(api.startPending(), 0, 'nothing left');
+  for (let i = 0; i < 35; i++) row('many' + i + '@example.com', 'manytoken' + i, 'pending');
+  assert.deepStrictEqual([api.startPending(), api.startPending()], [30, 5], '30 per run, the rest next hour');
+  // 後台可以直接開通
+  row('p5@example.com', 'ptoken5', 'pending');
+  const id5 = post({ api: 'adminList', key: 'k' }).subscribers.find(x => x.email === 'p5@example.com').id;
+  assert.ok(post({ api: 'adminAction', key: 'k', id: id5, act: 'resume', who: 'test' }).ok && find('p5@example.com').status === 'active', 'admin can start a pending reader');
   g.Utilities.formatDate = fmt;
-  // 後台「恢復訂閱」不能讓待確認的人直接開始收（2026-12-05）
-  const pid = post({ api: 'adminList', key: 'k' }).subscribers.find(x => x.email === 'rm2@example.com').id;
-  const rs = post({ api: 'adminAction', key: 'k', id: pid, act: 'resume', who: 'test' });
-  assert.ok(!rs.ok && /確認信/.test(rs.msg), 'resume refuses pending');
-  assert.strictEqual(data.find(r => r[0] === 'rm2@example.com')[3], 'pending', 'still pending');
-  const aid = post({ api: 'adminList', key: 'k' }).subscribers.find(x => x.email === 'rm4@example.com').id;
-  assert.ok(post({ api: 'adminAction', key: 'k', id: aid, act: 'stop', who: 'test' }).ok, 'stop active');
-  assert.ok(post({ api: 'adminAction', key: 'k', id: aid, act: 'resume', who: 'test' }).ok && data.find(r => r[0] === 'rm4@example.com')[3] === 'active', 'resume unsubscribed still works');
-  console.log('all confirm reminder tests passed');
+  // 打錯的網域
+  sent.length = 0;
+  for (const [bad, good] of [['a@gmaii.com', 'gmail.com'], ['a@gmail.con', 'gmail.com'], ['a@hotmial.com', 'hotmail.com'], ['a@yahooo.com', 'yahoo.com']]) {
+    const b = post({ api: 'subscribe', email: bad, keys: ['markets'] });
+    assert.ok(!b.ok && b.msg.includes(good) && !find(bad), 'typo is stopped: ' + bad);
+  }
+  for (const ok of ['a@gmail.com', 'a@hotmail.co.uk', 'a@yahoo.com.tw', 'a@mail.com', 'a@gmx.com']) assert.ok(post({ api: 'subscribe', email: ok, keys: ['markets'] }).ok, 'fine: ' + ok);
+  // 取消後又填一次：重新開始，舊連結失效
+  const old = find('a@gmx.com').token;
+  post({ api: 'unsubscribe', token: old }); sent.length = 0;
+  post({ api: 'subscribe', email: 'a@gmx.com', keys: ['ai'] });
+  assert.ok(find('a@gmx.com').status === 'active' && find('a@gmx.com').token !== old && to('a@gmx.com').length === 1, 'comes back at once');
+  // LINE 讀者加 Email：合成一份，LINE 那筆停掉，回新的 token
+  const L9 = 'U' + '9'.repeat(32);
+  post({ api: 'lineFollow', key: 'k', userId: L9 });
+  const lt = find('line:' + L9).token; sent.length = 0;
+  const la = post({ api: 'lineAddEmail', token: lt, email: 'both@example.com', keys: ['markets'] });
+  assert.ok(la.ok && la.token === find('both@example.com').token && find('both@example.com').status === 'active' && find('both@example.com').line === L9, 'email added at once');
+  assert.ok(find('line:' + L9).status === 'unsubscribed' && to('both@example.com').length === 1, 'line-only row stopped, one welcome');
+  // Email 已經有人在用：不改它、不給 token，寄連結給信箱本人
+  const L8 = 'U' + '8'.repeat(32);
+  post({ api: 'lineFollow', key: 'k', userId: L8 });
+  const lb = post({ api: 'lineAddEmail', token: find('line:' + L8).token, email: 'both@example.com', keys: ['ai'] });
+  assert.ok(lb.ok && !lb.token && find('both@example.com').line === L9 && find('line:' + L8).status === 'active', 'someone else cannot take over an email');
+  console.log('all no-confirmation tests passed');
 }

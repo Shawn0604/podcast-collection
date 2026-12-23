@@ -28,7 +28,7 @@
 | `email` | 文字 | 小寫 Email。只用 LINE 訂閱的人是 `line:<LINE userId>` |
 | `sections` | 文字 | 勾選的項目 key，逗號分隔（key 的清單見 [site/menu.json](../site/menu.json)） |
 | `token` | 32 位十六進位 | 讀者的密碼等級代號：設定頁連結 `/?t=`、網站登入後存在瀏覽器 |
-| `status` | 文字 | `pending`（還沒點確認信）、`active`、`unsubscribed` |
+| `status` | 文字 | `pending`（2026-12-23 以前還沒點確認信的人，每小時自動改成 active）、`active`、`unsubscribed` |
 | `created` | 時間 | 建立時間 |
 | `updated` | 時間 | 讀者最後一次改設定或狀態的時間（寄信不會動它） |
 | `last_sent` | 日期 | 最後寄出的那一期（`YYYY-MM-DD`），用來避免重複寄 |
@@ -46,10 +46,9 @@
 
 ```mermaid
 stateDiagram-v2
-    [*] --> pending: 網站送出 Email（subscribe）
+    [*] --> active: 網站送出 Email（subscribe，不用確認）
     [*] --> active: 加 LINE 好友、或訂閱框傳 6 位數號碼
-    pending --> pending: 滿 24 小時沒確認，自動寄一次提醒（remindPending）
-    pending --> active: 點確認信連結（page + confirm）
+    pending --> active: 以前留下來的，每小時自動開通（startPending）
     active --> active: 改設定、綁定或關掉 LINE、加上 Email
     active --> unsubscribed: 取消訂閱、封鎖 LINE、後台停用
     unsubscribed --> active: 重新儲存設定、重新加好友、後台恢復
@@ -85,12 +84,11 @@ stateDiagram-v2
 | CacheService | session → `pending` 或 token | `loginPoll` 讀；token 讀一次就清掉 | 10 分鐘 |
 | CacheService | 同一信箱的寄信限制 | `subscribe`、`manageLink` 用 | 10 分鐘 |
 | 指令碼屬性 | `SEND_API_KEY` | 內部 API 的金鑰，和 GitHub、Cloudflare 的同名 secret 一樣 | |
-| 指令碼屬性 | `BREVO_API_KEY` | 寄確認信、歡迎信、登入連結用；部署時由 `setSecret` 寫入 | |
+| 指令碼屬性 | `BREVO_API_KEY` | 寄歡迎信、登入連結用；部署時由 `setSecret` 寫入 | |
 | 指令碼屬性 | `GOOGLE_CLIENT_ID` | `googleAuth` 查驗 Google 憑證是不是發給我們的；部署時由 `setSecret` 寫入，沒有就一律拒絕 | |
 | 指令碼屬性 | `GITHUB_TOKEN` | 只能讀這個 repo（`issue`／`archive` 備援用） | 2027-11-07 到期 |
 | 指令碼屬性 | `NOTIFY_NEW` | 設成 `off` 就不寄訂閱、取消訂閱的通知信給任何人（`notifyAdmin`；訂閱動態照記）；沒設＝要寄 | |
 | 指令碼屬性 | `NOTIFY_OWNER` | 擁有者自己的「訂閱通知信」開關（後台「管理者」頁改，`off`＝不寄給擁有者）；其他人員的開關在「管理者」表的 `notify` 欄 | |
-| 指令碼屬性 | `confirm_reminded` | 確認信提醒寄過的：`{ 閱讀碼: 寄出日期 }`，`remindPending` 寫、後台讀（`adminRow` 的 `reminded`）；每個確認連結只提醒一次，重新訂閱換 token 就能再提醒（2026-12-05） | 30 天後清掉 |
 | 指令碼屬性 | `SHEET_ID`、`WEB_URL` | 程式自己寫入 | |
 | 指令碼屬性 | `wave_europe_<日期>`、`wave_americas_<日期>` | 今天這個時段已經觸發寄信的時間，避免同一天觸發兩次 | |
 
