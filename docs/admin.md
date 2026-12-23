@@ -313,6 +313,8 @@ flowchart LR
 - `POST /admin/api/assistant`：`{ text, history, view }` 問一題；`{ act }` 按了確認按鈕；`{ claude, text }` 交給 Claude，約 3–6 分鐘後在 Telegram 回覆
 - 會改變東西的（補寄、重發、重新部署）只放按鈕，按了才做，做之前先寫後台紀錄
 - 送給 Google 的資料先遮掉 Email、LINE 名稱；求職只給數字，不給公司和職位
+- 建議的問題（`bar.js` 的 `TRY`、`MORE`）：每格先放 5 題，〈常問〉分 7 類；照使用者在 Telegram 真的問過的整理，加新題之前先確認有資料能答
+- `lib/assistant_data.mjs`（Telegram 也用）：發文時間表（和〈發文時間表〉同一份 timeline.js）、額度與重置時間、今天的日報、勵志重點、墨爾本天氣（Open-Meteo，免費、不用金鑰）
 - 每週目標（`goals_progress`）和〈統整〉同一個算法：墨爾本今天往回 7 天。模型先用 flash-lite，三個都忙線會自己再試一次
 - 「今天」照墨爾本的日期：台北還沒過午夜時，進度資料會註明是昨天的（`todayView`），也不寫「一切正常」這種話
 - 墨爾本和台北的時差由程式算，答案裡的「甲（台北 乙）」會再校正一次（`fixTimes`，Telegram 也用）

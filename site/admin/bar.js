@@ -32,16 +32,26 @@
       + '<path d="M22 53C31 60 45 60 54 53L55.4 58.4C45 65.2 31 65.2 20.6 58.4Z" fill="url(#' + i + 'r)"/><circle cx="38" cy="63.4" r="5.6" fill="url(#' + i + 'g)" stroke="#B9760C" stroke-width="1"/><path d="M32.8 62.4H43.2" stroke="#B9760C" stroke-width="1.1"/><circle cx="38" cy="65.4" r="1.2" fill="#7E4D06"/></g></g></svg>'; };
   // 問題送 POST /admin/api/assistant（lib/admin_assistant.mjs，和 Telegram 的 AI 助理同一個）；對話只留在這個分頁（sessionStorage），關掉就沒了
   const SS = { get: () => { try { return JSON.parse(sessionStorage.getItem('fm_ask') || '{}'); } catch (e) { return {}; } }, set: v => { try { sessionStorage.setItem('fm_ask', JSON.stringify(v)); } catch (e) { /* 無痕視窗 */ } } };
-  const TRY = { all: ['今天有什麼要我處理的', '這週哪條線落後，先做哪個', '最近投了幾封，有沒有回覆'], five: ['今天的內容都發出去了嗎', '這週哪支影片最好，為什麼', '最近的訂閱從哪裡來'], morning: ['接下來要上線哪幾篇', '最近的文章在講什麼', '有沒有整理失敗的影片'] };
+  // 先放這一格最常問的，其他按〈常問〉分類看。2026-12-24 照使用者在 Telegram 真的問過的整理（最常按的是狀況、數據）；每一題都要有資料能答（lib/assistant_data.mjs）
+  const TRY = { all: ['現在狀況怎麼樣，有沒有要我處理的', '這週哪條線落後，先做哪個', '下一支影片幾點發', '今天的日報重點是什麼', '墨爾本明天天氣'],
+    five: ['今天的都發出去了嗎', '失敗的可以補發嗎', '這週數據和上週比怎麼樣', '這週哪支影片最好，為什麼', '最近的訂閱從哪裡來'],
+    morning: ['接下來要上線哪幾篇', '最近的文章在講什麼', '有沒有整理失敗的影片', '這週還差幾篇到目標', '追蹤的頻道最近有什麼新片'] };
+  const MORE = [['狀況', ['現在狀況怎麼樣，有沒有要我處理的', '今天的都發出去了嗎', '下一支影片幾點發', '失敗的可以補發嗎', '有沒有在等我決定的']],
+    ['數據', ['這週數據和上週比怎麼樣', '最近的訂閱從哪裡來', '這週哪支影片最好，為什麼', '哪個平台的觀看最多', '讀者最近說了什麼']],
+    ['先做什麼', ['這週哪條線落後，先做哪個', '最近投了幾封，有沒有回覆', '研究最近有什麼新發現']],
+    ['供應鏈分析', ['接下來要上線哪幾篇', '最近的文章在講什麼', '有沒有整理失敗的影片']],
+    ['今天看什麼', ['今天的日報重點是什麼', '今天推薦我聽哪一支英文，為什麼', '給我一個關於自律的重點', '給我一個關於財富的重點']],
+    ['額度', ['Claude 額度滿了會影響什麼', '影片配音的額度什麼時候重置', '現在哪些額度快滿了']],
+    ['生活', ['墨爾本明天天氣']]];
   const post = b => { const ac = new AbortController(), t = setTimeout(() => ac.abort(), 45e3);
     return fetch('/admin/api/assistant', { method: 'POST', credentials: 'same-origin', signal: ac.signal, headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify(b) })
       .then(r => r.json().catch(() => ({ ok: false, msg: '登入可能過期了，重新整理再問一次' }))).catch(e => ({ ok: false, msg: e.name === 'AbortError' ? '等太久沒有回覆，再問一次看看' : '連不上，檢查網路再問一次' })).finally(() => clearTimeout(t)); };
   const Ask = {
-    st: null, busy: false, box: null, btn: null,
+    st: null, busy: false, menu: false, box: null, btn: null,
     init() {
       this.st = Object.assign({ open: false, msgs: [] }, SS.get());
       const p = this.box = document.createElement('aside'); p.className = 'fa'; p.id = 'fa'; p.hidden = true; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', '助手');
-      p.innerHTML = '<div class="fa-h">' + buddy(36) + '<b>助手</b><button type="button" class="fa-n">新對話</button><button type="button" class="fa-x" aria-label="關閉助手">' + S('<path d="M6 6l12 12M18 6L6 18"/>', 20) + '</button></div>'
+      p.innerHTML = '<div class="fa-h">' + buddy(36) + '<b>助手</b><button type="button" class="fa-n fa-q" aria-pressed="false">常問</button><button type="button" class="fa-n fa-new">新對話</button><button type="button" class="fa-x" aria-label="關閉助手">' + S('<path d="M6 6l12 12M18 6L6 18"/>', 20) + '</button></div>'
         + '<div class="fa-l" role="log" aria-live="polite"></div>'
         + '<form class="fa-f"><textarea rows="1" maxlength="1000" placeholder="問後台裡的任何事" aria-label="問助手"></textarea><button type="submit" aria-label="送出">' + S('<path d="M12 19V5M5 12l7-7 7 7"/>', 20) + '</button></form>';
       document.body.appendChild(p);
@@ -53,7 +63,8 @@
       ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); p.querySelector('form').requestSubmit(); } };
       p.querySelector('form').onsubmit = e => { e.preventDefault(); const t = ta.value.trim(); if (!t || this.busy) return; ta.value = ''; grow(); this.send(t); };
       p.querySelector('.fa-x').onclick = () => this.toggle(false);
-      p.querySelector('.fa-n').onclick = () => { this.st.msgs = []; this.busy = false; this.run = null; this.save(); this.draw(); ta.focus(); };
+      p.querySelector('.fa-q').onclick = () => { this.menu = !this.menu; this.draw(); };
+      p.querySelector('.fa-new').onclick = () => { this.menu = false; this.st.msgs = []; this.busy = false; this.run = null; this.save(); this.draw(); ta.focus(); };
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !p.hidden && p.contains(document.activeElement)) this.toggle(false); });
       k.onclick = () => this.toggle(p.hidden);
     },
@@ -64,7 +75,10 @@
     draw() {
       const l = this.box.querySelector('.fa-l'), M = this.st.msgs, add = (c, t, to) => { const d = document.createElement('div'); d.className = c; if (t) d.textContent = t; (to || l).appendChild(d); return d; };
       l.textContent = ''; [this.box, this.btn].forEach(x => x.classList.toggle('busy', this.busy));
-      if (!M.length) { add('fa-e', '看得到這個後台的資料，問了才去查'); const w = add('fa-t'); TRY[PF].forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => this.busy || this.send(t); w.appendChild(b); }); }
+      const list = (qs, w) => qs.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => this.busy || this.send(t); w.appendChild(b); }), mb = this.box.querySelector('.fa-q');
+      mb.setAttribute('aria-pressed', String(!!this.menu)); mb.textContent = this.menu ? '返回' : '常問';
+      if (this.menu) { MORE.forEach(g => { const w = add('fa-g'); add('fa-gh', g[0], w); list(g[1], add('fa-t', '', w)); }); l.scrollTop = 0; return; }
+      if (!M.length) { add('fa-e', '看得到這個後台的資料，問了才去查'); list(TRY[PF], add('fa-t')); const x = document.createElement('button'); x.type = 'button'; x.className = 'fa-more'; x.textContent = '更多問題'; x.onclick = () => { this.menu = true; this.draw(); }; l.appendChild(x); }
       M.forEach(m => {
         const d = add('fa-m ' + (m.role === 'user' ? 'me' : m.bad ? 'bad' : 'ai'), m.text);
         (m.btn || []).forEach(b => { const x = document.createElement('button'); x.type = 'button'; x.className = 'fa-b'; x.textContent = b.done || b.text; x.disabled = !!b.done; x.onclick = () => this.act(m, b); d.appendChild(x); });
@@ -76,6 +90,7 @@
       l.scrollTop = l.scrollHeight;
     },
     async send(t) {
+      this.menu = false;
       const history = this.st.msgs.filter((m, i, a) => !m.bad && !m.sys && !(a[i + 1] && a[i + 1].retry)).slice(-10).map(m => ({ role: m.role, text: m.text })), run = this.run = {};
       this.st.msgs.push({ role: 'user', text: t }); this.busy = true; this.save(); this.draw();
       const r = await post({ text: t, history, view: PF });

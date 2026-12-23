@@ -92,6 +92,8 @@ jobs:
         run: node tool/test_admin_cache.mjs
       - name: 後台的助手（假的 Gemini）
         run: node tool/test_admin_assistant.mjs
+      - name: 助理另外要的資料（時間表、額度、日報、勵志、天氣）
+        run: node tool/test_assistant_data.mjs
       - name: LINE 每天附的短影音（tool/line_video.js）
         run: node tool/test_line_video.js
       - name: 留言回覆（假的 Facebook、Telegram、Gemini）

@@ -22,6 +22,9 @@ import * as V from '../../lib/bot_views.mjs';
 import * as AI from '../../lib/assistant_chat.mjs';
 import * as CM from '../../lib/comment_reply.mjs';
 import { graph, pageId } from '../comments/tick.js';
+import * as AD from '../../lib/assistant_data.mjs';
+import { quotaLive } from '../../lib/quota_live.mjs';
+import { morningData } from '../../lib/morning_data.mjs';
 
 export const KEYBOARD = V.KEYBOARD;
 const H = 3600e3;
@@ -63,7 +66,14 @@ export function readers(env, origin) {
   const C = once(() => load(env, origin)), MEM = once(() => memory(env)), BOT = once(() => botData(env, origin));
   const REACH = once(() => app(env, { api: 'adminReach' }).catch(() => null)), FB = once(() => app(env, { api: 'adminFeedback' }).catch(() => null));
   const now = Date.now();
+  const pub = p => env.ASSETS ? env.ASSETS.fetch(new Request(origin + p)).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
+  const counts = async () => ({ ask: [await chatCount(false, '__ask-count'), 80], claude: [await chatCount(false), CHAT_LIMIT] });
   return {
+    next_posts: async () => { const [c, reach, m] = await Promise.all([C(), REACH(), morningData(env).catch(() => null)]); return AD.planView(c.OV, reach, m, now); },
+    quota_usage: async () => { const [bot, live] = await Promise.all([BOT(), counts().then(n => quotaLive(env, n)).catch(() => null)]); return AD.quotaView(bot.quota, live, now); },
+    daily_issue: async () => AD.issueView(await pub('/latest.json')),
+    motivation: async a => AD.motivationView(await pub('/admin/boss/motivation.json'), a && a.topic, now),
+    weather: AD.weather,
     today_status: async () => { const [c, mem] = await Promise.all([C(), MEM()]); return { summary: statusText(c, now, mem, {}), detail: snapshot(c, now, mem) }; },
     yesterday_report: async () => { const [c, mem, reach] = await Promise.all([C(), MEM(), REACH()]); return dailyReport(c, prevDay(c.OV.today), now, mem, reach); },
     growth_stats: async () => { const [c, reach] = await Promise.all([C(), REACH()]); return V.stats(c.OV, reach, c.OV.today); },

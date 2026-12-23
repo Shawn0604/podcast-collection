@@ -1,6 +1,8 @@
 // 發文時間表的共用邏輯（2026-12-22 從 site/admin/index.html 搬出來）：後台〈發文時間表〉和老闆 App〈今天〉讀同一份，
 // 排程改了兩邊一起變。要先載入 /admin/rules.js（tzAt、TPE、SOCIAL、CLIPS…都在那裡）。
 // 排程時間跟著 rules.js 與 Apps Script（CLIP_SLOTS、SHORT_B_AT、SHORT_EN_AT）；那邊改時間，這裡的 SLOTS 也要改。
+// 助手（lib/assistant_data.mjs）在伺服器也用這一份：那邊沒有網頁的全域變數，先把 rules.js 的放好
+if (typeof module === 'object' && module.exports) Object.assign(globalThis, require('./rules.js'));
 const dayShift =(d, n) => new Date(Date.parse(d + 'T12:00:00+08:00') + n * 86400e3 + 8 * 3600e3).toISOString().slice(0, 10);
 const langOf = x => /[㐀-鿿]/.test(x.title || '') ? 'zh' : 'en';
 const zHM = (ms, tz) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms));
@@ -117,3 +119,4 @@ function dayTimeline(day, o, r, now, tz) {
   const a = tzAt(day, 0, 0, tz), b = tzAt(dayShift(day, 1), 0, 0, tz);
   return [-2, -1, 0, 1].flatMap(k => slotItems(dayShift(day, k), o, r, now)).filter(it => it.t >= a && it.t < b).sort((x, y) => x.t - y.t);
 }
+if (typeof module === 'object' && module.exports) module.exports = { dayTimeline, dayShift, subOf };
