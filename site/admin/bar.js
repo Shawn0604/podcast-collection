@@ -33,7 +33,7 @@
         + '<div class="fa-l" role="log" aria-live="polite"></div>'
         + '<form class="fa-f"><textarea rows="1" maxlength="1000" placeholder="問後台裡的任何事" aria-label="問助手"></textarea><button type="submit" aria-label="送出">' + S('<path d="M12 19V5M5 12l7-7 7 7"/>', 20) + '</button></form>';
       document.body.appendChild(p);
-      const ta = p.querySelector('textarea'), grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; };
+      const ta = p.querySelector('textarea'), grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 140) + 'px'; ta.style.overflowY = ta.scrollHeight > 138 ? 'auto' : 'hidden'; };
       ta.oninput = grow;
       // 選字中的 Enter 不送出（注音、拼音）
       ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); p.querySelector('form').requestSubmit(); } };
@@ -62,7 +62,7 @@
       l.scrollTop = l.scrollHeight;
     },
     async send(t) {
-      const history = this.st.msgs.filter(m => !m.bad && !m.retry && !m.sys).slice(-10).map(m => ({ role: m.role, text: m.text })), run = this.run = {};
+      const history = this.st.msgs.filter((m, i, a) => !m.bad && !m.sys && !(a[i + 1] && a[i + 1].retry)).slice(-10).map(m => ({ role: m.role, text: m.text })), run = this.run = {};
       this.st.msgs.push({ role: 'user', text: t }); this.busy = true; this.save(); this.draw();
       const r = await post({ text: t, history, view: PF });
       if (this.run !== run) return;  // 等的時候按了新對話

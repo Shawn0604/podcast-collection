@@ -237,7 +237,7 @@ async function careerData(env) {
 }
 
 // 右上角的助手：{ text, history, view } 問一題；{ act } 按了確認按鈕；{ claude, text } 交給 Claude
-async function assistant(env, origin, b) {
+async function assistant(env, origin, b, waitUntil) {
   if (b.act) {
     const a = parseAction(b.act);
     if (!a) return { ok: false, msg: '不認得的動作' };
@@ -249,7 +249,10 @@ async function assistant(env, origin, b) {
     return r.url ? { ok: true, msg: '已交給 Claude，約 3–6 分鐘後在 Telegram 回你', url: r.url } : { ok: false, msg: r.limit ? '今天已經請 Claude 查了 ' + r.limit + ' 次，明天再交給它' : '現在叫不醒 Claude，過幾分鐘再按一次' };
   }
   if (await chatCount(false, '__ask-count') >= AA.DAY_LIMIT) return { ok: false, msg: '今天問了 ' + AA.DAY_LIMIT + ' 次，為了留額度給影片整理，明天再問' };
-  const read = Object.assign(readers(env, origin), { supply_status: async () => AA.supplyView(await morningData(env)), job_stats: async () => AA.jobView(await careerData(env)), english_pick: async () => AA.englishView(await englishData()) });
+  const none = () => null;
+  const read = Object.assign(readers(env, origin), {
+    goals_progress: async () => AA.goalsView(...await Promise.all([reachData(env, false, p => waitUntil(p)).catch(none), morningData(env).catch(none), careerData(env).catch(none)])),
+    supply_status: async () => AA.supplyView(await morningData(env)), job_stats: async () => AA.jobView(await careerData(env)), english_pick: async () => AA.englishView(await englishData()) });
   const r = await AA.ask({ text: b.text, history: b.history, view: b.view, key: env.GEMINI_API_KEY, read });
   if (r.ok) await chatCount(true, '__ask-count');
   return r;
@@ -310,7 +313,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === 'plan') return can('rules') ? dispatchPlan(env, b) : deny();
     if (path === 'rerun') return full ? rerunJob(env, b) : deny();
     if (path === 'english') return full ? englishFeedback(env, b) : deny();
-    if (path === 'assistant') return me.role === 'owner' ? json(await assistant(env, url.origin, b)) : deny();  // 看得到求職數字，只給擁有者
+    if (path === 'assistant') return me.role === 'owner' ? json(await assistant(env, url.origin, b, waitUntil)) : deny();  // 看得到求職數字，只給擁有者
     if (path === 'mail') return can('mail:' + (b.mode === 'live' ? 'live' : b.mode === 'resend' ? 'resend' : 'test')) ? dispatchMail(env, who, b) : deny();
     if (!['link', 'stop', 'resume', 'delete'].includes(b.act)) return json({ ok: false, msg: '不認得的動作。' }, 400);
     if (!can('act:' + b.act)) return deny();

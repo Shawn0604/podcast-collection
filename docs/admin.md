@@ -313,6 +313,7 @@ flowchart LR
 - `POST /admin/api/assistant`：`{ text, history, view }` 問一題；`{ act }` 按了確認按鈕；`{ claude, text }` 交給 Claude，約 3–6 分鐘後在 Telegram 回覆
 - 會改變東西的（補寄、重發、重新部署）只放按鈕，按了才做，做之前先寫後台紀錄
 - 送給 Google 的資料先遮掉 Email、LINE 名稱；求職只給數字，不給公司和職位
+- 每週目標（`goals_progress`）和〈統整〉同一個算法：墨爾本今天往回 7 天。模型先用 flash-lite，三個都忙線會自己再試一次
 - 一天最多 80 題，留額度給影片整理和留言建議；對話只留在這個瀏覽器分頁，關掉就沒了
 
 ## 讀者意見

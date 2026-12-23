@@ -27,8 +27,14 @@ assert.ok(/按了才會開始/.test(JSON.stringify(f.calls[1])));
 // 失敗的說法、空白、沒金鑰
 const bad = (status, message) => ({ ok: false, status, json: async () => ({ error: { message } }) });
 assert.match((await AA.ask({ text: 'a', key: 'k', read, fetch: fake([bad(429, 'quota')]), models: ['m'] })).msg, /額度用完/);
-assert.match((await AA.ask({ text: 'a', key: 'k', read, fetch: fake([bad(503, 'busy')]), models: ['m'] })).msg, /忙不過來/);
+assert.match((await AA.ask({ text: 'a', key: 'k', read, fetch: fake([bad(503, 'busy'), bad(503, 'busy')]), models: ['m'], wait: 0 })).msg, /忙不過來/);
+// 忙線自己再試一次
+assert.equal((await AA.ask({ text: 'a', key: 'k', read, fetch: fake([bad(503, 'busy'), ok([{ text: '好了' }])]), models: ['m'], wait: 0 })).text, '好了');
 assert.equal((await AA.ask({ text: '  ', key: 'k' })).ok, false);
 assert.equal((await AA.ask({ text: 'a' })).ok, false);
 assert.deepEqual(AA.englishView({ picks: [{ id: 'a', zh: '甲' }, { id: 'b', zh: '乙', channel: 'c' }], feedback: { a: -1 } }).title, '乙');
+// 每週目標：墨爾本剛過午夜時照墨爾本的日子算（台北還是前一天）
+const g = AA.goalsView({ posts: [{ date: '2026-12-17', views: 5000 }, { date: '2026-12-18', views: 100 }, { date: '2026-12-23', views: 200 }] }, { posts: [{ at: '2026-12-22T23:00:00.000Z' }, { at: '2026-12-16T23:00:00.000Z' }] }, { week: 10 }, Date.parse('2026-12-23T13:26:00Z'));
+assert.deepEqual(g.lines.map(l => [l.name, l.done, l.left]), [['早上五分鐘觀看', 300, 19700], ['供應鏈分析', 1, 6], ['求職投遞', 10, 10]]);
+assert.equal(g.lines[0].previous7days, 5000);
 console.log('admin assistant tests passed');
