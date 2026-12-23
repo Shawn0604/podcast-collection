@@ -600,11 +600,12 @@ const mmss = t => Math.floor(t / 60) + ':' + pad(t % 60);
 const ytUrl = p => 'https://www.youtube.com/watch?v=' + encodeURIComponent(p.id) + (p.start ? '&t=' + p.start + 's' : '');
 const fbOf = (e, id) => FB[id] != null ? FB[id] : ((e.feedback || {})[id] || {}).v || 0;
 // 同一頁播放：第一次開播才載入 YouTube，之後點題目或說法只跳秒數，不重新載入；stop 是聽到哪一秒自己停
-const YTN = 'https://www.youtube-nocookie.com';
+// 開字幕要用 youtube.com：自動產生的字幕在 nocookie 上不會自己打開（12-24 實測）
+const YTO = ['https://www.youtube-nocookie.com', 'https://www.youtube.com'], ytn = () => YTO[ENP && ENP.cc ? 1 : 0];
 let ENP = null, ENR = 1;  // { id, t, stop, cc }，正在播的那支；ENR 播放速度
 const ytf = () => document.querySelector('#enyt iframe');
-const ytCmd = (f, a) => { const x = ytf(); if (x) x.contentWindow.postMessage(JSON.stringify({ event: 'command', func: f, args: a || [] }), YTN); };
-const enFrame = () => '<iframe src="' + YTN + '/embed/' + encodeURIComponent(ENP.id) + '?autoplay=1&playsinline=1&rel=0&enablejsapi=1' + (ENP.cc ? '&cc_load_policy=1&cc_lang_pref=en' : '') + '&hl=zh-TW&start=' + Math.floor(ENP.t) + '&origin=' + encodeURIComponent(location.origin) + '" title="今天的英文" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+const ytCmd = (f, a) => { const x = ytf(); if (x) x.contentWindow.postMessage(JSON.stringify({ event: 'command', func: f, args: a || [] }), ytn()); };
+const enFrame = () => '<iframe src="' + ytn() + '/embed/' + encodeURIComponent(ENP.id) + '?autoplay=1&playsinline=1&rel=0&enablejsapi=1' + (ENP.cc ? '&cc_load_policy=1&cc_lang_pref=en&hl=en' : '&hl=zh-TW') + '&start=' + Math.floor(ENP.t) + '&origin=' + encodeURIComponent(location.origin) + '" title="今天的英文" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
 const enVideo = (p, img) => ENP && ENP.id === p.id ? '<div class="yt" id="enyt">' + enFrame() + '</div>'
   : '<div class="yt" id="enyt"><button class="yt-b" data-play="0" aria-label="播放"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(p.id) + '/' + img + '.jpg" onerror="this.onerror=null;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')" alt=""><span class="play">' + PLAY + '</span><span class="from">' + mmss(p.sec || p.seg * 60) + '</span></button></div>';
 function enPlay(id, t, stop, cc) {
@@ -612,13 +613,13 @@ function enPlay(id, t, stop, cc) {
   if (ytf() && ENP && ENP.id === id && cc == null) { ENP.t = t; ENP.stop = stop || 0; ENP.ok = 0; ytCmd('seekTo', [t, true]); ytCmd('playVideo'); }
   else {
     ENP = { id, t, stop: stop || 0, cc: !!cc, ok: 0 }; y.innerHTML = enFrame();
-    ytf().onload = () => { const x = ytf(); if (x) x.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), YTN); if (ENR !== 1) ytCmd('setPlaybackRate', [ENR]); };
+    ytf().onload = () => { const x = ytf(); if (x) x.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), ytn()); if (ENR !== 1) ytCmd('setPlaybackRate', [ENR]); };
   }
   const b = y.getBoundingClientRect(), top = 64;
   if (b.top < top || b.bottom > innerHeight) y.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 addEventListener('message', ev => {
-  if (ev.origin !== YTN || !ENP || !ENP.stop) return;
+  if (!YTO.includes(ev.origin) || !ENP || !ENP.stop) return;
   let j; try { j = JSON.parse(ev.data); } catch (e) { return; }
   const s = j && j.info && j.info.currentTime; if (typeof s !== 'number') return;
   if (s < ENP.stop) ENP.ok = 1; else if (ENP.ok) { ENP.stop = 0; ytCmd('pauseVideo'); }  // 先看到跳過去了，才開始等停
