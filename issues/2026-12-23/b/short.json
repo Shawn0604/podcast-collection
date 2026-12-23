@@ -1,0 +1,392 @@
+{
+ "date": "2026-12-23",
+ "lang": "zh",
+ "style": "v6",
+ "slot": "b",
+ "solo": true,
+ "title": "晶片管制過關美國晶片股跌 4.6%，布蘭特油價站上 93 美元",
+ "series": "新聞解說｜今日數字",
+ "head": "晶片管制過關",
+ "head_hl": "歐美晶片股齊跌",
+ "cover": [
+  "晶片管制過關",
+  "歐美晶片股齊跌"
+ ],
+ "cover_num": "-4.6%",
+ "caption": "美國國會通過 AI 晶片出口管制，美國晶片股指數 12/22 跌 4.6%，歐洲的 Soitec 跌 5.4%（美聯社、Investing）\n\n中東油輪遇襲擴大到伊拉克，布蘭特油價站上每桶 93 美元（The National）\n\n英國 7 到 9 月經濟成長下修到 0.6%，每人實質所得零成長（英國國家統計局）\n\n日本央行 12/18 升息到 1.5%，1 美元還能換約 161.5 日圓（日本銀行）\n\n你覺得晶片股這波會先反彈，還是繼續跌？",
+ "tags": [
+  "晶片管制",
+  "油價",
+  "英國經濟",
+  "日本央行"
+ ],
+ "scenes": [
+  {
+   "type": "beat",
+   "field": "科技產業",
+   "head": "晶片管制過關",
+   "head_hl": "歐美晶片股齊跌",
+   "lines": [
+    "晶片管制過關",
+    "美國晶片股 22 日跌 4.6%",
+    "法國晶圓廠跌 5.4%",
+    "德國設備廠跌 4.5%"
+   ],
+   "source": "資料｜美聯社、Investing 2026.12.22",
+   "els": [
+    {
+     "type": "bars",
+     "at": 1,
+     "label": "12.22 晶片股跌幅",
+     "items": [
+      [
+       "Soitec",
+       5.4,
+       "-5.4%",
+       2,
+       "hl"
+      ],
+      [
+       "美國晶片股",
+       4.6,
+       "-4.6%",
+       1,
+       "dim"
+      ],
+      [
+       "Aixtron",
+       4.5,
+       "-4.5%",
+       3,
+       "dim"
+      ]
+     ]
+    }
+   ],
+   "caption": "美國國會通過 AI 晶片出口管制後，美國晶片股指數 12/22 收跌 4.6%（美聯社）\n\n歐洲晶片股也跟著跌，法國 Soitec 跌 5.4%、德國 Aixtron 跌 4.5%、荷蘭 ASM 國際跌 3.6%（Investing）",
+   "tags": [
+    "晶片管制",
+    "半導體"
+   ]
+  },
+  {
+   "type": "beat",
+   "field": "能源原物料",
+   "head": "油輪遇襲擴大",
+   "head_hl": "油價站上 93 美元",
+   "lines": [
+    "布蘭特油價 12 月 22 日",
+    "漲超過 3%",
+    "站上 93 美元",
+    "油輪遇襲擴大到伊拉克"
+   ],
+   "source": "資料｜The National 2026.12.22、BOE Report 2026.12.18",
+   "els": [
+    {
+     "type": "counter",
+     "at": 1,
+     "count_at": 2,
+     "label": "布蘭特油價（美元／桶）",
+     "value": 93,
+     "decimals": 0,
+     "suffix": ""
+    },
+    {
+     "type": "timeline",
+     "at": 3,
+     "nodes": [
+      [
+       "12.17",
+       "一天 8 艘遇襲"
+      ],
+      [
+       "12.22",
+       "擴大到伊拉克"
+      ]
+     ],
+     "steps": [
+      2,
+      3
+     ]
+    }
+   ],
+   "caption": "中東油輪遇襲從荷莫茲海峽擴大到伊拉克和沙烏地的油港，布蘭特油價 12/22 漲超過 3%、站上每桶 93 美元（The National）\n\n上週美國油價已經漲了 4.5%（BOE Report）",
+   "tags": [
+    "油價",
+    "中東"
+   ]
+  },
+  {
+   "type": "beat",
+   "field": "消費生活",
+   "head": "英國成長下修",
+   "head_hl": "收入原地踏步",
+   "lines": [
+    "英國 12 月 22 日公布",
+    "經濟成長下修到 0.6%",
+    "每人實質所得零成長",
+    "儲蓄率降到 7.9%"
+   ],
+   "source": "資料｜英國國家統計局 2026.12.22",
+   "els": [
+    {
+     "type": "split",
+     "at": 1,
+     "cols": [
+      [
+       "第一次估",
+       0.7,
+       false,
+       1
+      ],
+      [
+       "下修後",
+       0.6,
+       true,
+       1
+      ]
+     ]
+    },
+    {
+     "type": "counter",
+     "at": 3,
+     "count_at": 3,
+     "label": "英國家庭儲蓄率",
+     "value": 7.9,
+     "decimals": 1,
+     "suffix": "%"
+    }
+   ],
+   "caption": "英國國家統計局 12/22 把 7 到 9 月的經濟成長從 0.7% 下修到 0.6%（英國國家統計局）\n\n每人實質可支配所得零成長，儲蓄率從 8.1% 降到 7.9%，營建業縮了 1.3%",
+   "tags": [
+    "英國經濟",
+    "所得"
+   ]
+  },
+  {
+   "type": "beat",
+   "field": "央行利率",
+   "head": "日本央行升息",
+   "head_hl": "日圓還是很弱",
+   "lines": [
+    "日本央行 12 月 18 日升息",
+    "利率升到 1.5%",
+    "九位委員 7 比 2 通過",
+    "1 美元還能換 161.5 日圓"
+   ],
+   "source": "資料｜日本銀行 2026.12.18、Yahoo Finance 2026.12.23",
+   "els": [
+    {
+     "type": "counter",
+     "at": 1,
+     "count_at": 1,
+     "label": "日本央行政策利率",
+     "value": 1.5,
+     "decimals": 1,
+     "suffix": "%"
+    },
+    {
+     "type": "bars",
+     "at": 2,
+     "label": "投票",
+     "items": [
+      [
+       "贊成",
+       7,
+       "7 票",
+       2,
+       "hl"
+      ],
+      [
+       "反對",
+       2,
+       "2 票",
+       2,
+       "dim"
+      ]
+     ]
+    }
+   ],
+   "caption": "日本央行 12/18 升息，政策利率升到 1.5%，九位委員 7 比 2 通過，2 位委員主張先不動（日本銀行）\n\n升息後日圓還是弱，12/23 早上 1 美元換約 161.5 日圓（Yahoo Finance）",
+   "tags": [
+    "日本央行",
+    "日圓"
+   ]
+  },
+  {
+   "type": "beat",
+   "field": "國際政經",
+   "head": "歐盟對俄再制裁",
+   "head_hl": "735 艘船禁進港",
+   "lines": [
+    "歐盟 12 月 17 日通過",
+    "第 22 輪對俄制裁",
+    "再封鎖 74 艘影子船隊",
+    "禁止進港的船超過 735 艘"
+   ],
+   "source": "資料｜歐盟執委會 2026.12.17",
+   "els": [
+    {
+     "type": "counter",
+     "at": 3,
+     "count_at": 3,
+     "label": "禁止進歐盟港口的船",
+     "value": 735,
+     "decimals": 0,
+     "suffix": " 艘"
+    }
+   ],
+   "caption": "歐盟 12/17 通過第 22 輪對俄制裁，再封鎖 74 艘幫俄國偷運石油的影子船隊，禁止進港的船超過 735 艘（歐盟執委會）\n\n64 家俄國金融機構也被禁止往來",
+   "tags": [
+    "歐盟",
+    "俄羅斯制裁"
+   ]
+  },
+  {
+   "type": "beat",
+   "field": "房市",
+   "head": "美國房市更冷",
+   "head_hl": "比去年少近 2 成",
+   "lines": [
+    "美國房仲協會公布",
+    "11 月待成交房屋少 0.6%",
+    "比去年少 18.8%",
+    "西部少 25.4%"
+   ],
+   "source": "資料｜美國房地產經紀人協會 2026.12.17",
+   "els": [
+    {
+     "type": "bars",
+     "at": 2,
+     "label": "待成交房屋比去年",
+     "items": [
+      [
+       "西部",
+       25.4,
+       "-25.4%",
+       3,
+       "hl"
+      ],
+      [
+       "南部",
+       20.5,
+       "-20.5%",
+       3,
+       "dim"
+      ],
+      [
+       "全美",
+       18.8,
+       "-18.8%",
+       2,
+       "dim"
+      ]
+     ]
+    }
+   ],
+   "caption": "美國房地產經紀人協會 12/17 公布，11 月簽約還沒過戶的房屋比上月少 0.6%，比去年少了 18.8%（美國房地產經紀人協會）\n\n西部少了 25.4%，房貸利率高，買房的人還在觀望",
+   "tags": [
+    "美國房市",
+    "房貸"
+   ]
+  },
+  {
+   "type": "question",
+   "lines": [
+    "1 月 8 日美國公布就業",
+    "美國央行還會升息嗎？",
+    "你猜會升還是不升？留言告訴我",
+    "先收藏，1 月 8 日拿出來對照",
+    "想每天免費收到，連結在下方，明天見。"
+   ],
+   "source": "資料｜美國勞工統計局發布日程",
+   "els": [
+    {
+     "type": "datecard",
+     "at": 0,
+     "date": "1.8",
+     "text": "美國 12 月就業報告"
+    },
+    {
+     "type": "question",
+     "at": 1,
+     "small": "接下來看",
+     "big": "美國央行",
+     "hl": "還會升息嗎？"
+    }
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "source": "Investing.com（Yahoo Finance 轉載）",
+   "date": "2026-12-22",
+   "url": "https://finance.yahoo.com/technology/articles/european-chip-stocks-slide-u-092730837.html",
+   "fact": "美國眾議院 331 比 0 通過晶片出口管制後，12 月 22 日歐洲晶片股下跌：Soitec 跌 5.4%、Aixtron 跌 4.5%、ASM 國際跌 3.6%，ASML 等跌 2% 到 3%"
+  },
+  {
+   "source": "美聯社",
+   "date": "2026-12-22",
+   "url": "https://baynews9.com/fl/tampa/ap-top-news/2026/12/22/asian-shares-mostly-fall-after-us-approves-chip-exports-controls-on-china",
+   "fact": "美國通過對中國晶片出口管制後，晶片股拖累美股下跌；費城半導體指數 12/22 收跌 4.6%（中文日報 12/23）"
+  },
+  {
+   "source": "The National",
+   "date": "2026-12-22",
+   "url": "https://www.thenationalnews.com/business/energy/2026/12/22/brent-tops-93-as-tanker-attacks-spread-to-iraqs-basra/",
+   "fact": "布蘭特油價 12 月 22 日漲超過 3%，站上每桶 93 美元；油輪遇襲從荷莫茲海峽擴大到伊拉克和沙烏地油港"
+  },
+  {
+   "source": "BOE Report（彭博）",
+   "date": "2026-12-18",
+   "url": "https://boereport.com/2026/12/18/oil-heads-for-5-weekly-gain-as-middle-east-tanker-attacks-reboot-risk-premium/amp/",
+   "fact": "伊朗 12/17 一天攻擊 8 艘油輪；美國油價一週漲 4.5%"
+  },
+  {
+   "source": "英國國家統計局",
+   "date": "2026-12-22",
+   "url": "https://www.ons.gov.uk/economy/grossdomesticproductgdp/bulletins/quarterlynationalaccounts/latest",
+   "fact": "2026 年 7 到 9 月 GDP 成長 0.6%，從第一次估計的 0.7% 下修；每人實質可支配所得 0.0%；儲蓄率從 8.1% 降到 7.9%；營建業產出跌 1.3%；企業投資增 2.4%"
+  },
+  {
+   "source": "日本銀行",
+   "date": "2026-12-18",
+   "url": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf",
+   "fact": "日本央行 12 月 18 日決定把隔夜拆款利率引導到約 1.5%，12 月 21 日生效；7 比 2 通過，Asada、Sato 兩位委員反對"
+  },
+  {
+   "source": "歐盟執委會（Lovguiden 轉載）",
+   "date": "2026-12-17",
+   "url": "https://www.lovguiden.dk/en/det-offentlige/europa-kommissionen-press-corner/2026-12-17-eu-adopts-22nd-sanctions-package-against-russia-extends-sanctions-to-three-years",
+   "fact": "歐盟 12 月 17 日通過第 22 輪對俄制裁：再列 74 艘影子船隊，禁止進歐盟港口的船超過 735 艘；64 家俄國金融機構禁止往來；經濟制裁改成每 36 個月延長一次"
+  },
+  {
+   "source": "美國房地產經紀人協會",
+   "date": "2026-12-17",
+   "url": "https://nar.realtor/newsroom/pending-home-sales-decreased-0-6-percent-in-november-2026/",
+   "fact": "11 月待成交房屋指數 62.7，月減 0.6%，年減 18.8%；西部年減 25.4%、南部年減 20.5%、中西部年減 16.1%、東北部年減 10.5%"
+  },
+  {
+   "source": "美國勞工統計局",
+   "date": "2026-12-23",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "fact": "美國 12 月就業報告 2027 年 1 月 8 日公布"
+  }
+ ],
+ "derived": [
+  {
+   "value": "161.5",
+   "how": "英文亞洲版 12/23 市場表：1 美元換 161.53 日圓，四捨五入到小數一位"
+  },
+  {
+   "value": "2 成",
+   "how": "年減 18.8%，接近 2 成"
+  }
+ ],
+ "self_review": {
+  "resonance": "美中晶片戰、中東油價、英國所得、日本升息、歐盟制裁、美國房市，六個領域的大事",
+  "learn": "六個不同領域各一個關鍵數字",
+  "from": "今天的中文日報與英文亞洲版、歐洲版，加上日本銀行、歐盟執委會、美國房地產經紀人協會的公告",
+  "follow_up": "今天早上講台灣外銷訂單；前兩天講過伊朗一天攻擊 8 艘油輪、三星、法國預算、美國黑名單、美元、國會 331 比 0、景碩、歐中逆差、歐洲央行、英國房價；這次油價只講 12/22 擴大到伊拉克的新進展"
+ }
+}
