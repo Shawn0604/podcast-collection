@@ -7,7 +7,7 @@
   - 五個分頁：今天（時間表）、數據（早上五分鐘＋供應鏈分析）、求職、英文、勵志。
   - 在 /admin 底下，和後台一樣由 Cloudflare Access 擋住，只有擁有者進得來。
   - 時間表：/admin/timeline.js 的 dayTimeline（和後台〈發文時間表〉同一份排程與判斷），資料是 /admin/api/overview（社群紀錄、寄送紀錄）＋ reach（標題、觀看）。
-    供應鏈分析（早晨日報粉專）的貼文讀 /admin/api/morning。排程失敗的工作（/admin/api/jobs）列在最上面，可以直接重跑（POST /admin/api/rerun）。
+    供應鏈分析（網站 /supply/ 的文章，12-23 起不發粉專）讀 /admin/api/morning。排程失敗的工作（/admin/api/jobs）列在最上面，可以直接重跑（POST /admin/api/rerun）。
   - 求職：/admin/api/career（後台代讀「求職投遞紀錄」試算表，帶 CAREER_KEY 才有每一筆紀錄）。
   - 英文：每天推一段英文深度對談（/admin/api/english，tool/english.js 挑），喜歡／不對味 POST 回去調口味。
   - 勵志：2026-12-23 從使用者 3849 支抖音收藏裡挑的 220 支（motivation.json，靜態檔，一樣在 Access 後面），每天推一支，看過／換一支記在這支手機（boss_mot）。
@@ -383,14 +383,15 @@ function todayItems(now) {
       out.push({ t: it.t, name: S.kind === 'clip' ? '短片' : S.name, sub, st: it.st });
     });
   }
-  // 供應鏈分析（早晨日報粉專）：每天台北 07:00 一篇（data/watch/channels.json 的 post_hour、per_day），有排程或已發就帶標題
+  // 供應鏈分析：每天台北 07:00 一篇，放在網站 /supply/；posts＝網站上真的有的，scheduled＝排好還沒上線的
+  // 時間到了網站通常 07:00–08:30 之間更新（當天日報部署會一起帶上），10:00 還沒有才算沒上線
   const m = D.morning;
   if (m) {
     const slot = tzAt(day, 7, 0, TPE), near = p => Math.abs(parseT(p.at) - slot) < 3 * 3600e3;
-    const p = (m.posts || []).find(near), q = (m.scheduled || []).find(near);
-    out.push(p ? { t: parseT(p.at), name: '供應鏈分析', sub: (p.head || '圖文貼文') + '・' + (p.reactions + p.comments + p.shares) + ' 互動', st: 'ok' }
-      : q ? { t: slot, name: '供應鏈分析', sub: q.head || '圖文貼文', st: now < slot ? 'wait' : 'going' }
-      : { t: slot, name: '供應鏈分析', sub: !m.tokenReady ? '後台沒有粉專權杖，讀不到貼文' : (m.errors || []).length ? '讀不到：' + m.errors.join('；') : now < slot ? '還沒排到稿子，有新片會自動排' : '粉專上找不到今天的貼文（共讀到 ' + (m.posts || []).length + ' 篇）', st: now < slot ? 'wait' : 'skip' });
+    const p = (m.posts || []).find(near), q = (m.scheduled || []).find(near), late = now > slot + 3 * 3600e3;
+    if (p) out.push({ t: slot, name: '供應鏈分析', sub: p.head, st: 'ok' });
+    else if (q) out.push({ t: slot, name: '供應鏈分析', sub: q.head + (now < slot ? '' : late ? '・網站上還沒有' : '・等網站更新'), st: now < slot ? 'wait' : late ? 'miss' : 'going' });
+    else if (now < slot) out.push({ t: slot, name: '供應鏈分析', sub: '還沒有稿子，追蹤的頻道有新片會自動排', st: 'wait' });
   } else if (ERR.morning) out.push({ t: tzAt(day, 7, 0, TPE), name: '供應鏈分析', sub: '讀不到：' + ERR.morning, st: 'skip' });
   return out.sort((a, b) => a.t - b.t);
 }
@@ -470,19 +471,27 @@ function pageData() {
   h += '<a class="btn full" href="/admin/">打開完整後台</a>';
   return h;
 }
+const SUPPLY_URL = 'https://fiveminute.today/supply/';
+// 供應鏈分析的共用數字：近 7 天上線幾篇、瀏覽（Cloudflare 最近 14 天，只有全站前 30 名的頁面）
+function supplyStat(m) {
+  const posts = m.posts || [], pv = ((D.reach || {}).pages || []).filter(p => /^\/supply(\/|$)/.test(p.title || ''));
+  const of = p => { const x = pv.find(v => v.title.includes(p.slot)); return x ? x.value : null; };
+  return { posts, sc: m.scheduled || [], chs: m.channels || [], n7: posts.filter(p => parseT(p.at) > Date.now() - 7 * 864e5).length, views: pv.length ? pv.reduce((s, p) => s + p.value, 0) : null, of };
+}
+const chDone = c => { const v = c.videos || []; return v.filter(x => x.state === 'published' || x.state === 'scheduled').length + ' / ' + v.length + ' 支'; };
+const supplyWhen = p => p.late ? '等網站更新' : when(p.at);
 function pageSupply() {
   let h = pageHead('數據', '早上五分鐘・fiveminute.today') + dataTabs('data/supply');
   const m = D.morning;
   if (!m) return h + '<div class="card"><div class="empty">' + (ERR.morning ? esc(ERR.morning) : '讀取中…') + '</div></div>';
-  const posts = m.posts || [], react = posts.slice(0, 7).reduce((s, p) => s + p.reactions + p.comments + p.shares, 0);
-  h += C1 + '<div class="grid3"><div class="mini"><div class="v">' + num(m.page ? m.page.followers : null) + '</div><div class="l">追蹤</div></div><div class="mini"><div class="v">' + (m.scheduled || []).length + '</div><div class="l">排程中</div></div><div class="mini"><div class="v">' + num(react) + '</div><div class="l">近 7 篇互動</div></div></div>';
-  h += '<p class="note">追蹤的頻道一出新片就整理成圖文，發在「早晨日報」粉專</p>';
-  h += '<h2>排程中</h2><div class="card">' + ((m.scheduled || []).length ? m.scheduled.slice(0, 5).map(p => '<div class="row"><div class="g"><div class="t" style="font-weight:400">' + esc(p.head || '圖文貼文') + '</div><div class="s">' + esc(when(p.at)) + '</div></div></div>').join('') : '<div class="row"><div class="g s">目前沒有排好的貼文</div></div>') + '</div>';
-  h += C2 + '<h2>最近發出</h2><div class="card">' + (posts.length ? posts.slice(0, 6).map(p => '<div class="row"><div class="g"><div class="t" style="font-weight:400">' + esc(p.head || '圖文貼文') + '</div><div class="s">' + esc(when(p.at)) + '</div></div><div class="st wait">' + (p.reactions + p.comments + p.shares) + ' 互動</div></div>').join('') : '<div class="row"><div class="g s">還沒有貼文</div></div>') + '</div>';
-  const chs = m.channels || [];
-  if (chs.length) h += '<h2>追蹤的頻道</h2><div class="card">' + chs.map(c => { const v = c.videos || [], done = v.filter(x => x.state === 'scheduled').length; return '<div class="row"><div class="g"><div class="t" style="font-weight:400">' + esc(c.name) + '</div></div><div class="st wait">' + done + ' / ' + v.length + ' 支已整理</div></div>'; }).join('') + '</div>';
+  const S = supplyStat(m);
+  h += C1 + '<div class="grid3"><div class="mini"><div class="v">' + S.n7 + '</div><div class="l">近 7 天上線</div></div><div class="mini"><div class="v">' + S.sc.length + '</div><div class="l">排程中</div></div><div class="mini"><div class="v">' + num(S.views) + '</div><div class="l">14 天瀏覽</div></div></div>';
+  h += '<p class="note">新片整理成文章，每天早上放上網站</p>';
+  h += '<h2>排程中</h2><div class="card">' + (S.sc.length ? S.sc.slice(0, 5).map(p => '<div class="row"><div class="g"><div class="t" style="font-weight:400;white-space:normal">' + esc(p.head) + '</div><div class="s">' + esc(supplyWhen(p)) + '</div></div></div>').join('') : '<div class="row"><div class="g s">目前沒有排好的文章</div></div>') + '</div>';
+  h += C2 + '<h2>網站上的文章</h2><div class="card">' + (S.posts.length ? S.posts.slice(0, 8).map(p => '<a class="row" href="' + esc(p.url) + '" target="_blank" rel="noopener"><div class="g"><div class="t" style="font-weight:400;white-space:normal">' + esc(p.head) + '</div><div class="s">' + esc(when(p.at)) + '・' + esc(p.channel) + '</div></div></a>').join('') : '<div class="row"><div class="g s">還沒有上線的文章</div></div>') + '</div>';
+  if (S.chs.length) h += '<h2>追蹤的頻道</h2><div class="card">' + S.chs.map(c => '<div class="row"><div class="g"><div class="t" style="font-weight:400">' + esc(c.name) + '</div></div><div class="st wait">' + chDone(c) + '已整理</div></div>').join('') + '</div>';
   if ((m.errors || []).length) h += '<div class="alert warn" style="margin-top:10px">' + m.errors.map(esc).join('<br>') + '</div>';
-  h += '<a class="btn full" href="' + esc(m.page && m.page.link || 'https://www.facebook.com/') + '">打開粉專</a>';
+  h += '<a class="btn full" href="' + SUPPLY_URL + '" target="_blank" rel="noopener">打開網站的供應鏈分析</a>';
   return h;
 }
 
@@ -620,7 +629,7 @@ function cmdModel(now) {
     if (ch != null && ch <= -30) X.push({ t: '早上五分鐘的觀看比上週少 ' + Math.abs(ch) + '%', s: '近 7 天 ' + num(v7) + '，前 7 天 ' + num(p7), btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="#data">看數據</a>' });
     L.push({ k: 'data', n: '早上五分鐘', m: '觀看 ' + num(v7) + ' / 目標 ' + num(GOALS.views), r: v7 / GOALS.views, sp: vals, st: goalWord(v7 / GOALS.views) });
   } else L.push({ k: 'data', n: '早上五分鐘', m: ERR.reach ? '讀不到：' + ERR.reach : '讀取中…' });
-  // 供應鏈分析：近 7 天發了幾篇
+  // 供應鏈分析：近 7 天網站上線幾篇
   const m = D.morning;
   if (m) {
     const ps = m.posts || [], vals = [];
@@ -761,14 +770,15 @@ function deskData() {
 }
 function deskSupply() {
   const m = D.morning;
-  let h = deskTitle('供應鏈分析', '早晨日報粉專・追蹤的頻道一出新片就整理成圖文', m && m.page && m.page.link ? '<a class="wbtn" href="' + esc(m.page.link) + '" target="_blank" rel="noopener">打開粉專</a>' : '');
+  let h = deskTitle('供應鏈分析', '追蹤的頻道一出新片就整理成文章，每天早上放上網站', '<a class="wbtn" href="' + SUPPLY_URL + '" target="_blank" rel="noopener">打開網站</a>');
   if (!m) return h + wEmpty(ERR.morning ? esc(ERR.morning) : '讀取中…');
-  const posts = m.posts || [], sc = m.scheduled || [], chs = m.channels || [], react = posts.slice(0, 7).reduce((s, p) => s + p.reactions + p.comments + p.shares, 0);
-  h += wKpis([['粉專追蹤', num(m.page ? m.page.followers : null), '早晨日報'], ['排程中', sc.length, sc[0] ? '下一篇 ' + esc(when(sc[0].at)) : '目前沒有排好的貼文'], ['近 7 篇互動', num(react), '按讚、留言、分享加總'], ['追蹤的頻道', chs.length, chs.map(c => esc(c.name)).join('、')]]);
+  const S = supplyStat(m);
+  h += wKpis([['近 7 天上線', S.n7, '目標 ' + GOALS.supply + ' 篇'], ['排程中', S.sc.length, S.sc[0] ? '下一篇 ' + esc(supplyWhen(S.sc[0])) : '目前沒有排好的文章'], ['網站瀏覽', num(S.views), S.views == null ? '還沒進全站前 30 名' : '近 14 天，抽樣估計'], ['追蹤的頻道', S.chs.length, S.chs.map(c => esc(c.name)).join('、')]]);
   if ((m.errors || []).length) h += '<div class="wc"><div class="wl"><span class="dot hot"></span><div class="g">' + m.errors.map(esc).join('<br>') + '</div></div></div>';
-  h += '<div class="wg wg2">' + wCard('排程中', '', sc.length ? sc.slice(0, 8).map(p => '<div class="wl"><div class="g">' + esc(p.head || '圖文貼文') + '</div><span class="r">' + esc(when(p.at)) + '</span></div>').join('') : '<div class="wempty">目前沒有排好的貼文</div>')
-    + wCard('最近發出', '互動', posts.length ? posts.slice(0, 8).map(p => '<div class="wl"><div class="g"><div>' + esc(p.head || '圖文貼文') + '</div><div class="s">' + esc(when(p.at)) + '</div></div><span class="r">' + (p.reactions + p.comments + p.shares) + '</span></div>').join('') : '<div class="wempty">還沒有貼文</div>') + '</div>';
-  if (chs.length) h += wCard('追蹤的頻道', '已整理', chs.map(c => { const v = c.videos || []; return '<div class="wl"><div class="g">' + esc(c.name) + '</div><span class="r">' + v.filter(x => x.state === 'scheduled').length + ' / ' + v.length + ' 支</span></div>'; }).join(''));
+  h += '<div class="wc"><div class="wc-h"><h2>網站上的文章</h2><span>共 ' + num(m.total == null ? S.posts.length : m.total) + ' 篇</span></div>' + (S.posts.length ? '<table class="wt"><thead><tr><th>標題</th><th style="width:130px">整理自</th><th style="width:90px">上線</th><th class="n" style="width:90px">瀏覽</th></tr></thead><tbody>'
+    + S.posts.slice(0, 12).map(p => '<tr><td><a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.head) + '</a></td><td class="m">' + esc(p.channel) + '</td><td class="m">' + md(ymd(new Date(parseT(p.at)))) + '</td><td class="n">' + num(S.of(p)) + '</td></tr>').join('') + '</tbody></table>' : '<div class="wempty">還沒有上線的文章</div>') + '</div>';
+  h += '<div class="wg wg2">' + wCard('排程中', '', S.sc.length ? S.sc.slice(0, 8).map(p => '<div class="wl"><div class="g"><div>' + esc(p.head) + '</div><div class="s">' + esc(p.channel) + '</div></div><span class="r">' + esc(supplyWhen(p)) + '</span></div>').join('') : '<div class="wempty">目前沒有排好的文章</div>')
+    + wCard('追蹤的頻道', '最近的影片已整理', S.chs.map(c => '<div class="wl"><div class="g">' + esc(c.name) + '</div><span class="r">' + chDone(c) + '</span></div>').join('')) + '</div>';
   return h;
 }
 const jobDot = t => '<span class="dot' + (/未|拒/.test(t) ? ' off' : /面試|回覆|錄取|offer/i.test(t) ? ' hot' : '') + '">' + esc(t) + '</span>';
@@ -873,14 +883,14 @@ function demo(k) {
   if (k === 'reach') {
     const posts = [], v = [2100, 2900, 1800, 2600, 3400, 3000, 3700, 1900, 2400, 2200, 2800, 2500, 2300, 2700];
     v.forEach((x, i) => { posts.push({ date: d(i), platform: 'facebook', item: 'a' + i, type: 'video', title: ['南韓出口創新高，台灣呢', '輝達財報三個重點', '台股收盤：電子股回神', '美債殖利率為什麼又漲', '日圓貶到哪裡才停'][i % 5], views: Math.round(x * 0.8) }); });
-    return { ok: true, posts, audience: [{ date: d(0), platform: 'facebook', value: 5312 }, { date: d(0), platform: 'youtube', value: 486 }, { date: d(0), platform: 'instagram', value: 212 }, { date: d(0), platform: 'threads', value: 95 }] };
+    return { ok: true, posts, audience: [{ date: d(0), platform: 'facebook', value: 5312 }, { date: d(0), platform: 'youtube', value: 486 }, { date: d(0), platform: 'instagram', value: 212 }, { date: d(0), platform: 'threads', value: 95 }], pages: [{ title: '/', value: 2600 }, { title: '/supply/', value: 60 }, { title: '/supply/' + ago(1) + '/', value: 20 }] };
   }
   if (k === 'jobs') { const j = {}; Object.keys(WF).forEach((f, i) => j[f] = [{ id: i, status: 'completed', conclusion: 'success', created: new Date(now - i * 36e5).toISOString() }]); return { ok: true, ready: true, jobs: j }; }
   if (k === 'morning') {
-    const t = new Date(tzAt(tp, 7, 0, TPE));
-    return { ok: true, page: { followers: 128, link: '' }, errors: [], scheduled: [{ at: new Date(t.getTime() + 864e5).toISOString(), head: '硅谷101：Robotaxi 的成本' }],
-      posts: [{ at: t.toISOString(), head: '台積電法說會重點整理', reactions: 34, comments: 5, shares: 3 }, { at: new Date(t.getTime() - 864e5).toISOString(), head: '矽谷 AI 新創的估值泡沫', reactions: 21, comments: 2, shares: 1 }],
-      channels: [{ name: '硅谷101', videos: [{ state: 'scheduled' }, { state: 'scheduled' }, { state: 'waiting' }] }, { name: '滢洁投資圈', videos: [{ state: 'scheduled' }, { state: 'backlog' }] }] };
+    const t = tzAt(tp, 7, 0, TPE), on = t <= now, P = (i, head, channel) => { const at = t - i * 864e5, slot = zDay(at, TPE); return { slot, at: new Date(at).toISOString(), url: 'https://fiveminute.today/supply/' + slot + '/', head, channel }; };
+    const all = [P(-1, '不碰一般消費者的 Anthropic 靠企業市場搶先賺錢', '滢洁投資圈'), P(0, '科技巨頭砸錢補貼算力 創投租卡成本卻暴漲逾一倍', '滢洁投資圈'), P(1, '工程師有九成程式碼交給 AI 軟體業中間層正悄悄瓦解', '滢洁投資圈'), P(2, 'AWS重磅轉型晶片外售與開源模型搶攻企業AI市場', '硅谷101'), P(3, 'AI進軍物理世界碰壁 專家指手部材料與企業導入成關鍵', '滢洁投資圈')];
+    return { ok: true, site: 'https://fiveminute.today/supply/', errors: [], scheduled: all.slice(0, on ? 1 : 2).reverse(), posts: all.slice(on ? 1 : 2), total: on ? 4 : 3,
+      channels: [{ name: '硅谷101', videos: [{ state: 'published' }, { state: 'published' }, { state: 'waiting' }] }, { name: '滢洁投資圈', videos: [{ state: 'scheduled' }, { state: 'published' }, { state: 'backlog' }] }] };
   }
   if (k === 'english') return { ok: true, date: tp, feedback: {}, picks: [
     { id: 'demo0000001', channel: 'Acquired', tag: '公司故事', title: 'TSMC (Remastered)', zh: '台積電怎麼讓全世界離不開它', why: '從張忠謀 1987 年的賭注講到晶圓代工為什麼只有一家贏，跟你愛看的公司崛起故事同一型', start: 1930, seg: 26, minutes: 190 },
