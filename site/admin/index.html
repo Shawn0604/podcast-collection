@@ -1649,7 +1649,7 @@ async function renderQuota() {
     if (x && x.extra) more += '<p class="note">' + esc(x.extra) + (x.at ? '・讀取時間 ' + esc(String(x.at).slice(5, 16).replace('T', ' ')) + '（Claude 不讓外部讀用量，每次我在 Claude Code 工作時更新）' : '') + '</p>';
     if (it.key === 'facebook' && L.fbPosts) more += '<p class="note">今天 Facebook 已發 ' + L.fbPosts.used + ' 支</p>';
     const row = (k, v) => '<div class="qt-r"><span class="note">' + k + '</span><span>' + v + '</span></div>';
-    return '<div class="card"><h2>' + esc(it.name) + ' ' + state(p, it.warn) + '</h2>' + head + more
+    return '<div class="card"><h2>' + esc(it.name) + ' ' + (it.static && x && x.at && Date.now() - Date.parse(x.at) > 12 * 3600e3 ? '<span class="pill warn">數字是舊的</span>' : state(p, it.warn)) + '</h2>' + head + more
       + '<details class="qt-d"><summary>說明：每天預計、上限、超過怎麼辦</summary>' + row('用在哪', esc(it.use)) + row('每天預計', esc(it.daily)) + row('上限', esc(it.limit)) + row('重置', esc(it.reset)) + row('超過警戒線', esc(it.over)) + row('用完的備案', esc(it.backup)) + '</details></div>';
   };
   main.innerHTML = '<h1>額度</h1><p class="sub">打開時即時查（' + (live ? new Date(live.at).toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit' }) + ' 台北' : '即時用量讀不到') + '）；直線是警戒線，超過就不建議再多用</p>' + q.items.map(card).join('');

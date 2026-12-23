@@ -16,6 +16,10 @@ assert.ok(AD.planView(null).error);
 // 額度：配音額度下一次重置、Claude 滿了會怎樣
 const q = AD.quotaView(quota.build(), { items: { tts: { used: 14, limit: 40, unit: '次' }, youtube: { err: '讀不到' } } }, Date.parse('2026-12-13T05:26:00Z'));
 assert.match(q.aiVoiceResetNext, /^12\/13 19:00（台北 16:00），2 小時 34 分後$/); assert.match(q.claudeFull, /收不到當天的內容/);
+assert.match(q.claudeFull, /11:00（台北 08:00）、17:00（台北 14:00）/);
+const qc = AD.quotaView({ items: [{ name: 'C', static: { used: 3, limit: 100, unit: '%', at: '2026-12-19T04:00:00+08:00' } }] }, null, now); assert.match(qc.items[0].readAt, /舊數字/);
+assert.doesNotMatch(AD.quotaView({ items: [{ name: 'C', static: { used: 3, limit: 100, unit: '%', at: '2026-12-23T22:00:00+08:00' } }] }, null, now).items[0].readAt, /舊/);
+assert.match(AD.issueView({ date: '2026-12-23' }, now).note, /12\/24 這期還沒出/);
 assert.equal(q.items.find(i => /語音/.test(i.name)).used, '14 / 40 次'); assert.equal(q.items.find(i => /YouTube/.test(i.name)).used, undefined);
 // 勵志：找得到主題、找不到就說
 const M = { items: [{ t: '自律的三個方法', c: '自律', p: ['早起'] }, { t: '財富', c: '財富與賺錢', p: ['先存錢'] }, { t: '沒重點', c: '自律', p: [] }] };

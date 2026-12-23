@@ -65,7 +65,7 @@ export function readers(env, origin) {
   const once = f => { let p; return () => (p = p || f()); };
   const C = once(() => load(env, origin)), MEM = once(() => memory(env)), BOT = once(() => botData(env, origin));
   const REACH = once(() => app(env, { api: 'adminReach' }).catch(() => null)), FB = once(() => app(env, { api: 'adminFeedback' }).catch(() => null));
-  const now = Date.now();
+  const now = Date.now(), mel = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Australia/Melbourne' }).format(new Date(now));  // 近 7 天照墨爾本的日期算，和〈統整〉的數字一樣
   const pub = p => env.ASSETS ? env.ASSETS.fetch(new Request(origin + p)).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
   const counts = async () => ({ ask: [await chatCount(false, '__ask-count'), 80], claude: [await chatCount(false), CHAT_LIMIT] });
   return {
@@ -76,10 +76,10 @@ export function readers(env, origin) {
     weather: AD.weather,
     today_status: async () => { const [c, mem] = await Promise.all([C(), MEM()]); return { summary: statusText(c, now, mem, {}), detail: snapshot(c, now, mem) }; },
     yesterday_report: async () => { const [c, mem, reach] = await Promise.all([C(), MEM(), REACH()]); return dailyReport(c, prevDay(c.OV.today), now, mem, reach); },
-    growth_stats: async () => { const [c, reach] = await Promise.all([C(), REACH()]); return V.stats(c.OV, reach, c.OV.today); },
+    growth_stats: async () => { const [c, reach] = await Promise.all([C(), REACH()]); return V.stats(c.OV, reach, mel); },
     subscribers: async () => { const o = (await C()).OV; const out = { active: o.active, new7: o.new7, left7: o.left7, waves: o.waves };
       for (const k of Object.keys(o)) if (/join|leave|recent|unsub|lang|source/i.test(k)) out[k] = o[k]; return out; },
-    shorts_performance: async () => { const [reach, bot] = await Promise.all([REACH(), BOT()]); return V.shorts(reach, bot, taipeiToday()); },
+    shorts_performance: async () => { const [reach, bot] = await Promise.all([REACH(), BOT()]); return V.shorts(reach, bot, mel); },
     reader_feedback: async () => { const [fb, bot] = await Promise.all([FB(), BOT()]); return V.readers(fb, bot, taipeiToday()); },
     research: async () => V.research(await BOT()),
     learning: async () => V.learning(await BOT()),
