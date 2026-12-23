@@ -17,7 +17,7 @@ import { quotaLive } from '../../../lib/quota_live.mjs';
 import { morningData } from '../../../lib/morning_data.mjs';
 import * as AA from '../../../lib/admin_assistant.mjs';
 import { parseAction } from '../../../lib/assistant_chat.mjs';
-import { readers, runAction, handToClaude, chatCount } from '../../telegram/webhook.js';
+import { readers, runAction, handToClaude, chatCount, CHAT_LIMIT } from '../../telegram/webhook.js';
 const DEFAULT_ADMINS = 'shawn901011@gmail.com';
 
 const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
@@ -288,7 +288,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === 'funnel') return json(await app(env, { api: 'adminFunnel' }));  // 訂閱每一步的匿名次數（2026-12-03）：沒有讀者資料
     if (path === 'runs') return json(await mailRuns(env));
     if (path === 'jobs') return json(await jobRuns(env));
-    if (path === 'quota') return json(await quotaLive(env));  // 〈設定 › 額度〉即時用量（2026-12-19）：只有數字，沒有讀者資料
+    if (path === 'quota') return json(await quotaLive(env, { ask: [await chatCount(false, '__ask-count'), AA.DAY_LIMIT], claude: [await chatCount(false), CHAT_LIMIT] }));  // 〈設定 › 額度〉即時用量（2026-12-19）：只有數字，沒有讀者資料
     if (path === 'morning') return json(await morningData(env));  // 〈供應鏈分析〉：網站 /supply/ 的文章、排程、追蹤頻道；沒有讀者資料
     if (path === 'health') return json(await app(env, { api: 'healthState' }));
     if (path === 'english') return json(await englishData());  // 老闆 App〈英文〉每日推薦（state/english.json，tool/english.js 產生）；公開 YouTube 影片，沒有讀者資料

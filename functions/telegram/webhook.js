@@ -32,7 +32,7 @@ const api = (env, method, body) => fetch('https://api.telegram.org/bot' + env.TE
   method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
 }).then(r => r.json()).catch(() => ({}));
 const adminLink = { inline_keyboard: [[{ text: '📊 打開後台', url: ADMIN }]] };
-const CHAT_LIMIT = 30;
+export const CHAT_LIMIT = 30;
 
 // 今天問了幾次（Cloudflare 的快取當計數器；不同機房各算各的，只是防止一直狂按，不用精準）
 export async function chatCount(add, name = '__chat-count') {

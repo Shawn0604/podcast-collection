@@ -1,6 +1,7 @@
 // 後台右上角的助手（lib/admin_assistant.mjs）：node tool/test_admin_assistant.mjs，假的 Gemini，不連網路
 import assert from 'node:assert';
 import * as AA from '../lib/admin_assistant.mjs';
+import { askItem } from '../lib/quota_live.mjs';
 const ok = parts => ({ ok: true, status: 200, json: async () => ({ candidates: [{ content: { role: 'model', parts } }] }) });
 const fake = script => { const calls = []; const f = async (u, i) => { calls.push(JSON.parse(i.body)); return script.shift(); }; f.calls = calls; return f; };
 const career = { ok: true, week: 10, total: 32, daily: { '2026-12-23': 2 }, rows: [{ company: '某某公司', title: 'IT Support', status: '已投遞' }, { company: '乙公司', title: 'Help Desk', status: '未錄取' }, { company: '丙', title: 'x', status: '已投遞' }] };
@@ -37,4 +38,6 @@ assert.deepEqual(AA.englishView({ picks: [{ id: 'a', zh: '甲' }, { id: 'b', zh:
 const g = AA.goalsView({ posts: [{ date: '2026-12-17', views: 5000 }, { date: '2026-12-18', views: 100 }, { date: '2026-12-23', views: 200 }] }, { posts: [{ at: '2026-12-22T23:00:00.000Z' }, { at: '2026-12-16T23:00:00.000Z' }] }, { week: 10 }, Date.parse('2026-12-23T13:26:00Z'));
 assert.deepEqual(g.lines.map(l => [l.name, l.done, l.left]), [['早上五分鐘觀看', 300, 19700], ['供應鏈分析', 1, 6], ['求職投遞', 10, 10]]);
 assert.equal(g.lines[0].previous7days, 5000);
+// 額度頁：今天問了幾題
+assert.deepEqual(askItem({ ask: [3, 80], claude: [1, 30] }), { used: 3, limit: 80, unit: '題', rows: [{ name: '交給 Claude', used: 1, limit: 30, unit: '次' }] });
 console.log('admin assistant tests passed');

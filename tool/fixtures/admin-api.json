@@ -1275,6 +1275,20 @@
    "fbPosts": {
     "used": 9
    },
+   "ask": {
+    "used": 12,
+    "limit": 80,
+    "unit": "題",
+    "pct": 15,
+    "rows": [
+     {
+      "name": "交給 Claude",
+      "used": 1,
+      "limit": 30,
+      "unit": "次"
+     }
+    ]
+   },
    "gmail": {
     "used": 41,
     "limit": 500,
