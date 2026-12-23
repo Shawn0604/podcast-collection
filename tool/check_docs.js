@@ -76,6 +76,8 @@ for (const f of walk('functions').filter(f => f.endsWith('.js'))) {
 }
 const admin = read('functions/admin/api/[[path]].js');
 const adminPaths = [...new Set([...admin.matchAll(/path === '([a-z]+)'/g)].map(m => m[1]))];
+// 獨立一檔的後台 API（例如 boss.js）：檔名就是路徑
+adminPaths.push(...fs.readdirSync(path.join(ROOT, 'functions/admin/api')).filter(f => /^[a-z]+\.js$/.test(f)).map(f => f.slice(0, -3)));
 for (const p of adminPaths) check(api.includes('/admin/api/' + p), `docs/api.md 沒有寫後台路徑 /admin/api/${p}`);
 for (const m of api.matchAll(/`(?:GET|POST) \/admin\/api\/([a-z]+)/g)) check(adminPaths.includes(m[1]), `docs/api.md 寫了 /admin/api/${m[1]}，但程式裡沒有`);
 for (const a of [...admin.matchAll(/api: '([A-Za-z]+)'/g)].map(m => m[1])) check(actions.includes(a), `後台 API 呼叫了不存在的 api「${a}」`);
