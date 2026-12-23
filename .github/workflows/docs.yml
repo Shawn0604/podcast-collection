@@ -94,6 +94,8 @@ jobs:
         run: node tool/test_admin_assistant.mjs
       - name: 統整同步用的 API（讀過、放掉）
         run: node tool/test_boss_state.mjs
+      - name: 英文句子對不對得上的檢查
+        run: node tool/test_english_notes.js
       - name: 助理另外要的資料（時間表、額度、日報、勵志、天氣）
         run: node tool/test_assistant_data.mjs
       - name: LINE 每天附的短影音（tool/line_video.js）
