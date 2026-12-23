@@ -17,15 +17,19 @@
     return JSON.parse(JSON.stringify(o).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '讀者')); };
   let el, O = {}, PF = 'all';
 
-  // ===== 助手（右下角的小山，三格共用，只有擁有者看得到）=====
-  // 小山：和 App 圖示同一座山（使用者 2026-12-24：「助手直接放在右下角，一個小卡通之類的」）；平常偶爾眨眼，查資料時往上看、旗子飄（樣式在 bar.css 的 .fk-*）
+  // ===== 助手（右下角的招財貓，三格共用，只有擁有者看得到）=====
+  // 招財貓：白色圓框、紅項圈金鈴鐺（使用者 2026-12-24：「一個小卡通」「再喜氣一點」「要有白色圓形框住」「不要用山」，四選一選了招財貓）
+  // 平常笑著，查資料時張開眼、舉著的手招一招（樣式在 bar.css 的 .fk-*）
   let fkN = 0;
-  const HILL = 'M9 62C5.5 62 3.6 58.6 5.2 55.4L25.2 20.6C28.4 15.2 35.6 15.2 38.8 20.6L58.8 55.4C60.4 58.6 58.5 62 55 62Z';
-  const buddy = n => { const i = 'fk' + (++fkN), g = (k, at, st) => '<linearGradient id="' + i + k + '" ' + at + '>' + st.map(x => '<stop offset="' + x[0] + '" stop-color="' + x[1] + '"/>').join('') + '</linearGradient>';
-    return '<svg class="fk-i" width="' + n + '" height="' + n + '" viewBox="0 0 64 64" aria-hidden="true"><defs>' + g('b', 'x1=".25" y1="0" x2=".7" y2="1"', [[0, '#4FA57A'], [.55, '#2A7653'], [1, '#15503A']]) + g('s', 'x1="0" y1="0" x2="0" y2="1"', [[0, '#fff'], [1, '#D6EDDF']]) + g('f', 'x1="0" x2="1"', [[0, '#B6E61F'], [.45, '#D6FA55'], [1, '#B4E522']]) + '<clipPath id="' + i + 'c"><path d="' + HILL + '"/></clipPath></defs>'
-      + '<rect x="31" y="3" width="2.2" height="16" rx="1.1" fill="#6F9C86"/><path class="fk-f" d="M33 4C37 2 41 6 47 3.6C46 6.4 46 8.6 47 11.4C41 13.6 37 9.6 33 11.6Z" fill="url(#' + i + 'f)"/>'
-      + '<path d="' + HILL + '" fill="url(#' + i + 'b)"/><g clip-path="url(#' + i + 'c)"><path d="M44 14L64 66H40C46 50 44 34 36 16Z" fill="#0C3626" opacity=".28"/><path d="M10 10H54V33C51 37 48 37 45.5 33.5C43 30 40 30.5 38 34C35.6 38.6 31 38.6 28.6 34.4C26.6 31 23.6 31 21.4 34C19 37 15 37 10 33Z" fill="url(#' + i + 's)"/></g>'
-      + '<g class="fk-l"><g class="fk-e" fill="#fff"><ellipse cx="25" cy="46.6" rx="3.1" ry="4"/><ellipse cx="39" cy="46.6" rx="3.1" ry="4"/></g><path d="M29.2 52.8C30.7 54.6 33.3 54.6 34.8 52.8" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/></g></svg>'; };
+  const buddy = n => { const i = 'fk' + (++fkN), g = (k, a, b) => '<linearGradient id="' + i + k + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient>', L = '#BFA27A', K = '#3A2A22', W = 'fill="url(#' + i + 'w)" stroke="' + L + '" stroke-width="1.3" stroke-linejoin="round"';
+    return '<svg class="fk-i" width="' + n + '" height="' + n + '" viewBox="0 0 80 80" aria-hidden="true"><defs>' + g('w', '#FFFBF2', '#F6E6CB') + g('r', '#EC3B2F', '#C21B18') + g('g', '#FFD85A', '#F0A91B') + '<clipPath id="' + i + 'c"><circle cx="40" cy="40" r="38.8"/></clipPath></defs><circle cx="40" cy="40" r="39.4" fill="#fff" stroke="#14281E" stroke-opacity=".12" stroke-width=".8"/>'
+      + '<g clip-path="url(#' + i + 'c)"><g transform="translate(2.4 1.2) scale(.95)"><path d="M18 88C16 66 25 56 39 56S62 66 60 88Z" ' + W + '/>'
+      + '<g class="fk-p"><path d="M57 67C64 63 65.4 53 63.6 43" stroke="' + L + '" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M57 67C64 63 65.4 53 63.6 43" stroke="#FFF4E0" stroke-width="10.4" stroke-linecap="round" fill="none"/><path d="M60.7 39.8V42.8M63.7 39V42.2M66.6 40V42.8" stroke="#E08A78" stroke-width="1.6" stroke-linecap="round"/></g>'
+      + '<path d="M18.6 31L18.4 14.6C18.4 12.6 20.4 11.8 22 13L32 20.4Z" ' + W + '/><path d="M57.4 31L57.6 14.6C57.6 12.6 55.6 11.8 54 13L44 20.4Z" ' + W + '/><path d="M21.4 25L21.2 17.6L27.4 22Z" fill="#EC5A4B"/><path d="M54.6 25L54.8 17.6L48.6 22Z" fill="#EC5A4B"/>'
+      + '<ellipse cx="38" cy="37.4" rx="22.4" ry="19.4" ' + W + '/><path d="M30.6 19C34 17.9 42 17.9 45.4 19C44 25.4 41 28 38 28S32 25.4 30.6 19Z" fill="url(#' + i + 'g)"/>'
+      + '<g class="fk-s" fill="none" stroke="' + K + '" stroke-width="2.8" stroke-linecap="round"><path d="M24.8 37C26.2 33 31 33 32.4 37"/><path d="M43.6 37C45 33 49.8 33 51.2 37"/></g><g class="fk-o"><g fill="' + K + '"><ellipse cx="28.6" cy="35.4" rx="3" ry="3.7"/><ellipse cx="47.4" cy="35.4" rx="3" ry="3.7"/></g><g fill="#fff"><circle cx="29.7" cy="34" r="1.1"/><circle cx="48.5" cy="34" r="1.1"/></g></g>'
+      + '<g fill="#FF8F7C" opacity=".85"><ellipse cx="22.8" cy="42" rx="3.7" ry="2.4"/><ellipse cx="53.2" cy="42" rx="3.7" ry="2.4"/></g><path d="M36.3 39.4H39.7L38 41.4Z" fill="#E2503F" stroke="#E2503F" stroke-width="1" stroke-linejoin="round"/><path d="M33.4 42.8C34.2 45.6 37.4 45.6 38 42.8C38.6 45.6 41.8 45.6 42.6 42.8" stroke="' + K + '" stroke-width="2" stroke-linecap="round" fill="none"/>'
+      + '<path d="M22 53C31 60 45 60 54 53L55.4 58.4C45 65.2 31 65.2 20.6 58.4Z" fill="url(#' + i + 'r)"/><circle cx="38" cy="63.4" r="5.6" fill="url(#' + i + 'g)" stroke="#B9760C" stroke-width="1"/><path d="M32.8 62.4H43.2" stroke="#B9760C" stroke-width="1.1"/><circle cx="38" cy="65.4" r="1.2" fill="#7E4D06"/></g></g></svg>'; };
   // 問題送 POST /admin/api/assistant（lib/admin_assistant.mjs，和 Telegram 的 AI 助理同一個）；對話只留在這個分頁（sessionStorage），關掉就沒了
   const SS = { get: () => { try { return JSON.parse(sessionStorage.getItem('fm_ask') || '{}'); } catch (e) { return {}; } }, set: v => { try { sessionStorage.setItem('fm_ask', JSON.stringify(v)); } catch (e) { /* 無痕視窗 */ } } };
   const TRY = { all: ['今天有什麼要我處理的', '這週哪條線落後，先做哪個', '最近投了幾封，有沒有回覆'], five: ['今天的內容都發出去了嗎', '這週哪支影片最好，為什麼', '最近的訂閱從哪裡來'], morning: ['接下來要上線哪幾篇', '最近的文章在講什麼', '有沒有整理失敗的影片'] };
@@ -37,11 +41,11 @@
     init() {
       this.st = Object.assign({ open: false, msgs: [] }, SS.get());
       const p = this.box = document.createElement('aside'); p.className = 'fa'; p.id = 'fa'; p.hidden = true; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', '助手');
-      p.innerHTML = '<div class="fa-h">' + buddy(30) + '<b>助手</b><button type="button" class="fa-n">新對話</button><button type="button" class="fa-x" aria-label="關閉助手">' + S('<path d="M6 6l12 12M18 6L6 18"/>', 20) + '</button></div>'
+      p.innerHTML = '<div class="fa-h">' + buddy(36) + '<b>助手</b><button type="button" class="fa-n">新對話</button><button type="button" class="fa-x" aria-label="關閉助手">' + S('<path d="M6 6l12 12M18 6L6 18"/>', 20) + '</button></div>'
         + '<div class="fa-l" role="log" aria-live="polite"></div>'
         + '<form class="fa-f"><textarea rows="1" maxlength="1000" placeholder="問後台裡的任何事" aria-label="問助手"></textarea><button type="submit" aria-label="送出">' + S('<path d="M12 19V5M5 12l7-7 7 7"/>', 20) + '</button></form>';
       document.body.appendChild(p);
-      const k = this.btn = document.createElement('button'); k.type = 'button'; k.id = 'ask'; k.className = 'fk'; k.hidden = true; k.title = '問助手'; k.setAttribute('aria-label', '助手'); k.setAttribute('aria-expanded', 'false'); k.setAttribute('aria-controls', 'fa'); k.innerHTML = buddy(64);
+      const k = this.btn = document.createElement('button'); k.type = 'button'; k.id = 'ask'; k.className = 'fk'; k.hidden = true; k.title = '問助手'; k.setAttribute('aria-label', '助手'); k.setAttribute('aria-expanded', 'false'); k.setAttribute('aria-controls', 'fa'); k.innerHTML = buddy(72);
       document.body.appendChild(k);
       const ta = p.querySelector('textarea'), grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 140) + 'px'; ta.style.overflowY = ta.scrollHeight > 138 ? 'auto' : 'hidden'; };
       ta.oninput = grow;
