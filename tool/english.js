@@ -5,7 +5,8 @@
 // 長的流程：data/english/channels.json 的頻道 → YouTube RSS 近 30 天的影片（跳過 Shorts、太短的）
 //       → Gemini 照使用者口味＋按過的「喜歡／不對味」挑 4 支，寫中文標題、一句為什麼會喜歡、從哪一段開始聽
 //       → state/english.json 的 picks：前三支是短的（第一支是今天），後面 long: true 是長的（後台 GET /admin/api/english 讀它）
-//   node tool/english.js                每天挑一次（english.yml 排程）
+//   node tool/english.js                換今天的短聽力（english.yml 排程）
+//   node tool/english.js long           挑「想聽久一點」的 3 支
 //   node tool/english.js fb VIDEO 1|-1|0   記下喜歡（1）、不對味（-1）、取消（0）；不對味就重挑今天這段
 // 需要：GEMINI_API_KEY。沒有讀者資料，只有公開的 YouTube 影片
 const fs = require('fs');
@@ -63,8 +64,9 @@ async function gemini(prompt) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error('沒有 GEMINI_API_KEY');
   const errs = [];
-  for (const model of MODELS) {
-    for (let attempt = 0; attempt < 3; attempt++) {
+  for (let round = 0; round < 2; round++) {  // 忙線就直接換下一個模型，全部都忙才等一分鐘再一輪
+    if (round) await sleep(65e3);
+    for (const model of MODELS) {
       const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
         method: 'POST', headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { thinkingConfig: { thinkingLevel: 'low' }, responseMimeType: 'application/json' } }),
@@ -73,12 +75,9 @@ async function gemini(prompt) {
       if (r.ok) {
         const txt = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('').trim();
         if (txt) return txt;
-        errs.push(model + ' 沒有回答'); break;
+        errs.push(model + ' 沒有回答'); continue;
       }
       errs.push(model + ' ' + r.status + ' ' + String((j.error || {}).message || '').slice(0, 120));
-      if (r.status === 429) { await sleep(65e3); continue; }
-      if (r.status === 503 || r.status === 500) { await sleep(15e3 * (attempt + 1)); continue; }
-      break;
     }
   }
   throw new Error(errs.join('；'));
@@ -199,11 +198,12 @@ async function main() {
     save(st);
     return;
   }
+  // 長的要等 Gemini，另外跑，不要拖到今天這支
+  if (cmd === 'long') { await pickLong(st).catch(e => console.log('::warning::長的沒有挑出來，沿用昨天的：' + e.message.slice(0, 200))); return save(st); }
   let left = setShort(st);
   save(st);  // 今天這支先存好，後面失敗也不影響
   if (left < REFILL) { await refill(st).catch(e => console.log('::warning::片單沒有補到：' + e.message.slice(0, 200))); left = left || setShort(st); }
   if (!left) throw new Error('片單用完了，也補不到');
-  await pickLong(st).catch(e => console.log('::warning::長的沒有挑出來，沿用昨天的：' + e.message.slice(0, 200)));
   save(st);
 }
 

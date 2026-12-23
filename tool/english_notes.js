@@ -16,20 +16,18 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function gemini(parts, json) {
   const key = process.env.GEMINI_API_KEY, errs = [];
   if (!key) throw new Error('沒有 GEMINI_API_KEY');
-  for (const model of MODELS) {
-    for (let i = 0; i < 2; i++) {
+  for (let round = 0; round < 2; round++) {  // 忙線就直接換下一個模型，全部都忙才等一分鐘再一輪
+    if (round) await sleep(65e3);
+    for (const model of MODELS) {
       const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', { method: 'POST', headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: Object.assign({ thinkingConfig: { thinkingLevel: 'low' }, mediaResolution: 'MEDIA_RESOLUTION_LOW' }, json ? { responseMimeType: 'application/json' } : {}) }),
+        body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: Object.assign({ thinkingConfig: { thinkingLevel: 'low' }, mediaResolution: 'MEDIA_RESOLUTION_LOW' }, json ? { responseMimeType: 'application/json' } : {}) }), signal: AbortSignal.timeout(150e3),
       }).catch(e => ({ ok: false, status: 0, json: async () => ({ error: { message: e.message } }) }));
       const j = await r.json().catch(() => ({}));
-      if (r.ok) { const t = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('').trim(); if (t) return t; errs.push(model + ' 沒有回答'); break; }
-      errs.push(model + ' ' + r.status + ' ' + String((j.error || {}).message || '').slice(0, 100));
-      if (r.status === 429) { await sleep(65e3); continue; }
-      if (r.status >= 500) { await sleep(15e3); continue; }
-      break;
+      if (r.ok) { const t = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('').trim(); if (t) return t; errs.push(model + ' 沒有回答'); continue; }
+      errs.push(model + ' ' + r.status + ' ' + String((j.error || {}).message || '').slice(0, 100)); console.log('　' + errs[errs.length - 1]);
     }
   }
-  throw new Error(errs.join('；'));
+  throw new Error(errs.slice(-4).join('；'));
 }
 const clip = (id, from, to) => ({ fileData: { fileUri: 'https://www.youtube.com/watch?v=' + id }, videoMetadata: { startOffset: Math.max(0, from) + 's', endOffset: to + 's' } });
 

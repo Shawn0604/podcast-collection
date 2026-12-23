@@ -31,13 +31,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: 挑今天的英文對談
+      - name: 換今天的短聽力，馬上推回去
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FB: ${{ inputs.fb }}
         if: ${{ !startsWith(inputs.only, 'notes') }}
         run: |
           if [ -n "$FB" ]; then node tool/english.js fb "${FB%%:*}" "${FB##*:}"; else node tool/english.js; fi
+          bash tool/push_english.sh
       - name: 還沒整理的就聽過一遍，整理背景、題目和說法（失敗不影響推薦）
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -45,12 +46,11 @@ jobs:
         run: |
           ID="${ONLY#notes}"; ID="${ID# }"
           if [ -n "$ID" ]; then node tool/english_notes.js "$ID"; else node tool/english_notes.js; fi
-      - name: 推回 main
-        if: always()
+          bash tool/push_english.sh
+      - name: 想聽久一點的 3 支（失敗沿用昨天的）
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        if: ${{ !startsWith(inputs.only, 'notes') && inputs.fb == '' }}
         run: |
-          git add state/english.json data/english/listen.json
-          git diff --cached --quiet && exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -q -m "英文推薦 $(TZ=Australia/Melbourne date '+%F %H:%M')"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          node tool/english.js long
+          bash tool/push_english.sh
