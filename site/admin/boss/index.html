@@ -332,6 +332,8 @@
   .ja { display:grid; grid-template-columns:repeat(3,1fr); } .ja > div { padding-left:16px; border-left:1px solid var(--hair); } .ja > div:first-child { padding-left:0; border-left:0; } .ja .v { font-size:24px; line-height:32px; font-weight:700; font-variant-numeric:tabular-nums; }
   .jft { margin:14px 0 0; padding-top:12px; border-top:1px solid var(--hair); font-size:13px; line-height:20px; color:var(--muted); }
   .jf { display:flex; gap:8px 14px; align-items:center; padding:12px 0; border-top:1px solid var(--hair); } .jf .g { flex:1; min-width:0; } .jf b { display:block; font-size:15px; line-height:22px; font-weight:600; overflow-wrap:anywhere; } .jf .jm { white-space:nowrap; font-variant-numeric:tabular-nums; } .jf .g .jm { display:block; white-space:normal; } .jf:last-child { padding-bottom:0; }
+  .jbs { display:flex; gap:8px; align-items:center; } .jf { flex-wrap:wrap; } .jbs .pri { background:var(--pri); color:var(--on-pri); } body:not(.w) .jbs { width:100%; } body:not(.w) .jbs > button, body:not(.w) .jbs > a { flex:1; font-size:14px; line-height:20px; padding:9px 10px; border-radius:11px; text-align:center; white-space:nowrap; } body:not(.w) .jbs > .jm { flex:1; }
+  .jw { width:100%; } .jw textarea { width:100%; box-sizing:border-box; font:inherit; font-size:15px; line-height:23px; color:var(--ink); background:var(--fill); border:0; border-radius:12px; padding:14px; resize:vertical; } .jw textarea:focus-visible { outline:2px solid var(--ring); outline-offset:1px; } .jw .jbs { margin:10px 0; flex-wrap:wrap; } .jf .jw p { margin:0; white-space:normal; }
   .jrec .jf > .jm:last-child { min-width:42px; text-align:right; }
   body.w .jx, body.w .jcol { gap:20px; } body.w .jx .jc { padding:20px 24px 22px; } body.w .jx { grid-template-columns:repeat(12,minmax(0,1fr)); margin-top:20px; } body.w .jx > * { grid-column:span 12; }
   body.w .jr { grid-template-columns:96px minmax(0,1fr) auto; gap:16px; } body.w .jcat { display:flex; flex-direction:column; } body.w .jcat .rs { flex:1; display:flex; flex-direction:column; justify-content:space-between; }
@@ -350,6 +352,7 @@
   <a href="#mo" data-tab="mo"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-2.7-7-6.6 0-3 2-5 3.5-6.4.3 1.7 1.2 2.9 2.4 3.4C10.6 8 12 5.3 14.5 3c.4 3.2 4.5 5.7 4.5 11.1C19 18.2 16 21 12 21z"/><path d="M12 21c-1.7 0-3-1.2-3-2.9 0-1.6 1.3-2.6 2.2-3.6.4 1.1 1.1 1.6 1.8 1.8.3-.9.8-1.7 1.4-2.2.4 1.2 1.6 2.2 1.6 4 0 1.7-1.3 2.9-4 2.9z"/></svg>勵志</a>
 </div></nav>
 <script src="job.js"></script>
+<script src="state.js"></script>
 <script src="/admin/rules.js"></script>
 <script src="/admin/timeline.js"></script>
 <script>
@@ -412,7 +415,7 @@ const AT = {}, asOf = (k, now) => { const t = AT[k] || updatedAt; return !DEMO &
 function load(fresh) {
   if (busy) return;
   busy = KEYS.length; ERR = {}; render();
-  KEYS.forEach(k => api(k, fresh).then(j => { D[k] = j; }).catch(e => { ERR[k] = String(e.message || e); }).finally(() => {
+  KEYS.forEach(k => api(k, fresh).then(j => { D[k] = j; if (k === 'career' && ST_.merge(j.app)) pullSeen(); }).catch(e => { ERR[k] = String(e.message || e); }).finally(() => {
     busy--;
     if (!busy) { updatedAt = Date.now(); if (!DEMO) try { localStorage.setItem('boss_cache', JSON.stringify({ v: 3, at: updatedAt, d: D })); } catch (e) { } }
     render();
@@ -515,8 +518,11 @@ let CF = '全部', CN = 25;
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1XIvTKCYCsEGJ0SPF0Fu315Hfp5SNzqpamENhE_N4Heo/edit';
 const stPill = t => '<span class="pill ' + (/未|拒/.test(t) ? '' : /面試|回覆|錄取|offer/i.test(t) ? 'ok' : 'warn') + '">' + esc(t) + '</span>';
 let JA = false;  // 全部紀錄打開了沒
-const jm = () => window.FMJob && D.career ? FMJob.jobModel(D.career, ago(0)) : null;
-const jCo = r => FMJob.blank(r.company) ? '信裡沒寫公司' : r.company, jTi = r => FMJob.blank(r.title) ? '信裡沒寫職位' : r.title, jSt = r => r.yes || r.no ? r.status : '等待中';
+const jm = () => window.FMJob && D.career ? FMJob.jobModel(D.career, ago(0), ST_.all('drop')) : null;
+const jCo = r => FMJob.blank(r.company) ? '信裡沒寫公司' : r.company, jTi = r => FMJob.blank(r.title) ? '信裡沒寫職位' : r.title, jSt = r => r.yes || r.no ? r.status : ST_.has('drop', r.key) ? '放掉了' : ST_.has('ask', r.key) ? '追過了' : '等待中';
+let JW = '', JG = false;  // 正在寫哪一封追蹤信、放掉的打開了沒
+const jBtn = (cls, attr, t) => '<button class="' + (WIDE ? 'wbtn sm' : 'btn sm') + cls + '" ' + attr + '>' + t + '</button>';
+const jLetter = r => '<div class="jw"><textarea id="jtx" rows="11" lang="en" spellcheck="false" aria-label="追蹤信草稿">' + esc(FMJob.letter(r)) + '</textarea><div class="jbs">' + jBtn(' pri', 'id="jcopy"', '複製') + '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="https://mail.google.com/mail/#search/' + encodeURIComponent('"' + r.company + '"') + '" target="_blank" rel="noopener">找這家公司的信</a>' + jBtn('', 'data-ask="' + r.key + '"', '寄出了') + '</div><p class="jm">直接回公司寄給你的那封信，求職網站自動寄的確認信回不到公司，找不到就放掉' + (FMJob.holiday(ago(0)) ? '<br>現在很多公司放假，1/5 後再寄' : '') + '</p></div>';
 function jobBody(m, c) {
   if (!m.total) return WIDE ? wEmpty('投出第一封之後，這裡會開始算哪一類有人回') : '<div class="card"><div class="empty">投出第一封之後，這裡會開始算哪一類有人回</div></div>';
   const K = WIDE ? 'wc' : 'card', max = Math.max(1, ...m.cats.map(x => x.n)), W = n => 'style="width:' + (n / max * 100).toFixed(1) + '%"', A = m.advice, old = Math.max(0, ...m.wait.map(r => r.age));
@@ -528,10 +534,11 @@ function jobBody(m, c) {
   h += '<div class="' + K + ' jc j7 jcat"><div class="jh"><h2>投到哪一類</h2><span>全部 ' + m.total + ' 封</span></div><div class="rs">' + m.cats.map(x => { const w = x.n - x.no - x.yes; return '<div class="jr"><span>' + esc(x.name) + '</span><div class="jb">' + (x.yes ? '<i class="y" ' + W(x.yes) + '></i>' : '') + (w ? '<i ' + W(w) + '></i>' : '') + (x.no ? '<i class="n" ' + W(x.no) + '></i>' : '') + '</div><span class="jm">' + x.n + ' 封' + (x.yes ? '・回 ' + x.yes : '・拒 ' + x.no) + '</span></div>'; }).join('')
     + '</div><div class="jl">' + (m.rep.length ? '<span><i class="y"></i>有回覆</span>' : '') + '<span><i></i>等待中</span><span><i class="n"></i>未錄取</span></div></div>';
   const st = m.stale, sh = JO ? st : st.slice(0, 6), lost = m.lost, ch = [...new Set(lost.map(r => r.channel))].join('、');
-  h += '<div class="' + K + ' jc j7"><div class="jh"><h2>超過 14 天沒消息</h2><span>' + (st.length + lost.length) + ' 封</span></div>'
-    + (st.length + lost.length ? sh.map(r => '<div class="jf"><div class="g"><b>' + esc(jTi(r)) + '</b><span class="jm">' + esc(jCo(r)) + '</span></div><span class="jm">' + md(r.date) + ' 投・' + r.age + ' 天</span></div>').join('')
-      + (st.length > sh.length ? '<div class="jf"><button class="' + (WIDE ? 'wbtn' : 'btn full') + '" id="jold">再看 ' + (st.length - sh.length) + ' 封</button></div>' : '')
-      + (lost.length ? '<div class="jf"><div class="g"><b>另外 ' + lost.length + ' 封' + (ch ? '（' + esc(ch) + '）' : '') + '</b><span class="jm">信裡沒寫公司，沒辦法追</span></div><span class="jm">最久 ' + Math.max(...lost.map(r => r.age)) + ' 天</span></div>' : '') : '<div class="jm">目前沒有拖太久的</div>') + '</div>';
+  h += '<div class="' + K + ' jc j7"><div class="jh"><h2>超過 14 天沒消息，追還是放掉</h2><span>' + (st.length + lost.length) + ' 封</span></div>'
+    + (st.length + lost.length ? sh.map(r => '<div class="jf"><div class="g"><b>' + esc(jTi(r)) + '</b><span class="jm">' + esc(jCo(r)) + '</span></div><span class="jm">' + md(r.date) + ' 投・' + r.age + ' 天</span><div class="jbs">' + (ST_.has('ask', r.key) ? '<span class="jm">追過了</span>' : jBtn(JW === r.key ? '' : ' pri', 'data-write="' + r.key + '" aria-expanded="' + (JW === r.key) + '"', JW === r.key ? '收起' : '寫追蹤信')) + jBtn('', 'data-drop="' + r.key + '"', '放掉') + '</div>' + (JW === r.key ? jLetter(r) : '') + '</div>').join('')
+      + (st.length > sh.length ? '<div class="jf"><button class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" id="jold">再看 ' + (st.length - sh.length) + ' 封</button></div>' : '')
+      + (lost.length ? '<div class="jf"><div class="g"><b>另外 ' + lost.length + ' 封' + (ch ? '（' + esc(ch) + '）' : '') + '</b><span class="jm">信裡沒寫公司，沒辦法追</span></div><span class="jm">最久 ' + Math.max(...lost.map(r => r.age)) + ' 天</span><div class="jbs">' + jBtn('', 'data-drop="' + lost.map(r => r.key).join(',') + '"', '一次放掉') + '</div></div>' : '') : '<div class="jm">目前沒有拖太久的</div>')
+    + (m.gone.length ? '<div class="jf"><span class="jm" style="flex:1">放掉了 ' + m.gone.length + ' 封</span>' + jBtn('', 'id="jgone" aria-expanded="' + JG + '"', JG ? '收起' : '看一下') + '</div>' + (JG ? m.gone.map(r => '<div class="jf"><div class="g"><b>' + esc(jTi(r)) + '</b><span class="jm">' + esc(jCo(r)) + '・' + md(r.date) + '</span></div>' + jBtn('', 'data-undrop="' + r.key + '"', '復原') + '</div>').join('') : '') : '') + '</div>';
   h += '<div class="' + K + ' jc j5 jrec"><div class="jh"><h2>最近投遞</h2><button id="jall">' + (JA ? '收起全部紀錄' : '看全部 ' + m.total + ' 封') + '</button></div>' + (m.rows.length ? m.rows.slice(0, Math.max(5, Math.min(7, sh.length + (lost.length ? 1 : 0)))).map(r => '<div class="jf"><div class="g"><b>' + esc(jTi(r)) + '</b><span class="jm">' + esc(jCo(r)) + '</span></div><span class="jm">' + md(r.date) + '</span><span class="jm">' + esc(jSt(r)) + '</span></div>').join('') : '<div class="jm">還沒有投遞紀錄</div>') + '</div>';
   return h + '</div>' + (JA ? '<div id="jlist" style="scroll-margin-top:76px;margin-top:' + (WIDE ? 20 : 12) + 'px">' + jobAll(m) + '</div>' : '') + (c.updated ? '<p class="' + (WIDE ? 'wnote' : 'note') + '">' + esc(c.updated) + '（墨爾本）從 Gmail 更新，每小時一次' + (WIDE ? '' : '・<a href="' + SHEET_URL + '">打開試算表</a>') + '</p>' : '');
 }
@@ -596,12 +603,17 @@ const PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path 
 // 使用者 12-23：「我想做勵志影片統整，但我大部分都收藏在抖音」「不是所有收藏都是勵志影片，你要自己判斷」
 let MO = null, MOERR = '', MF = '全部', MN = 25, MS = { seen: {}, skip: {}, day: '', id: '' };
 try { MS = Object.assign(MS, JSON.parse(localStorage.getItem('boss_mot') || '{}')); } catch (e) { }
+// 讀過、放掉、追過了：手機電腦同步（state.js）
+const ST_ = FMState.make(localStorage, ops => DEMO ? Promise.resolve(true) : fetch('/admin/api/boss', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify({ ops }) }).then(r => r.ok ? r.json() : null).then(j => !!(j && j.ok)));
+const sk = id => String(id).slice(-6);
+ST_.seed('seen', Object.keys(MS.seen).map(sk));
+const pullSeen = () => { if (!MO) return; const a = MS.seen; MS.seen = {}; MO.items.forEach(x => { if (ST_.has('seen', sk(x.id))) MS.seen[x.id] = a[x.id] || 1; }); saveMS(); };
 const saveMS = () => { try { localStorage.setItem('boss_mot', JSON.stringify(MS)); } catch (e) { } };
 const MSHORT = { '人生與心態': '心態', '認知與思維': '認知', '自律與行動': '自律', '創業與財富': '財富', '人物與演講': '人物' };
 const dyUrl = x => 'https://www.douyin.com/' + (x.k === 'n' ? 'note/' : 'video/') + x.id;
 function loadMo() {
   fetch('motivation.json', { credentials: 'same-origin' }).then(r => { if (!r.ok) throw new Error('讀不到（' + r.status + '）'); return r.json(); })
-    .then(j => { j.items = j.items.filter(x => x.p && x.p.length); MO = j; }).catch(e => { MOERR = String(e.message || e); }).finally(() => { if (['mo', 'today', ''].includes(route())) render(); });
+    .then(j => { j.items = j.items.filter(x => x.p && x.p.length); MO = j; pullSeen(); }).catch(e => { MOERR = String(e.message || e); }).finally(() => { if (['mo', 'today', ''].includes(route())) render(); });
 }
 function moToday() {
   const day = melDay(Date.now()), it = MO.items;
@@ -610,7 +622,7 @@ function moToday() {
   MS.day = day; MS.id = p.id; saveMS(); return p;
 }
 function moNext() {
-  MS.seen[MS.id] = melDay(Date.now());
+  MS.seen[MS.id] = melDay(Date.now()); ST_.set('seen', sk(MS.id), 1);
   const l = MO.items.filter(x => MF === '全部' || x.c === MF), i = l.findIndex(x => x.id === MS.id), rest = l.slice(i + 1).concat(l.slice(0, Math.max(0, i)));
   const p = rest.find(x => !MS.seen[x.id]) || rest[0];
   if (p) MS.id = p.id; saveMS(); render(); window.scrollTo(0, 0);
@@ -885,12 +897,18 @@ function render() {
   document.querySelectorAll('[data-fb]').forEach(b => b.onclick = () => sendFb(b));
   const cm = document.getElementById('cmore'); if (cm) cm.onclick = () => { CN += 25; render(); };
   const ja = document.getElementById('jall'); if (ja) ja.onclick = () => { JA = !JA; CN = 25; render(); const l = document.getElementById('jlist'); if (l) l.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  document.querySelectorAll('[data-write]').forEach(b => b.onclick = () => { JW = JW === b.dataset.write ? '' : b.dataset.write; render(); });
+  document.querySelectorAll('[data-drop]').forEach(b => b.onclick = () => { JW = ''; ST_.set('drop', b.dataset.drop.split(','), 1); render(); });
+  document.querySelectorAll('[data-undrop]').forEach(b => b.onclick = () => { ST_.set('drop', b.dataset.undrop, 0); render(); });
+  document.querySelectorAll('[data-ask]').forEach(b => b.onclick = () => { JW = ''; ST_.set('ask', b.dataset.ask, 1); render(); });
+  const jg = document.getElementById('jgone'); if (jg) jg.onclick = () => { JG = !JG; render(); };
+  const jc = document.getElementById('jcopy'); if (jc) jc.onclick = () => { const t = document.getElementById('jtx'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).catch(() => document.execCommand('copy')).then(() => { jc.textContent = '複製了'; }); };
   const jo = document.getElementById('jold'); if (jo) jo.onclick = () => { JO = true; render(); };
   document.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { CF = b.dataset.cf; CN = 25; render(); });
   document.querySelectorAll('[data-rerun]').forEach(b => b.onclick = () => rerun(b));
   document.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { MF = b.dataset.mf; MN = 25; MSCROLL = 0; if (WIDE && MO) { const l = moList(); if (l.length && !l.some(x => x.id === MS.id)) { MS.id = l[0].id; saveMS(); } } render(); });
   const mm = document.getElementById('momore'); if (mm) mm.onclick = () => { MN += 25; render(); };
-  const ms = document.getElementById('moseen'); if (ms) ms.onclick = () => { delete MS.seen[MS.id]; saveMS(); render(); };
+  const ms = document.getElementById('moseen'); if (ms) ms.onclick = () => { delete MS.seen[MS.id]; ST_.set('seen', sk(MS.id), 0); saveMS(); render(); };
   const mx = document.getElementById('monext'); if (mx) mx.onclick = moNext;
   document.querySelectorAll('[data-mopen]').forEach(b => b.onclick = () => { MOPEN = MOPEN === b.dataset.mopen ? '' : b.dataset.mopen; render(); });
   const ml = document.getElementById('molist');

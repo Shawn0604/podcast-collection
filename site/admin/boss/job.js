@@ -49,9 +49,14 @@
     m.advice = advice(m);
     return m;
   }
-  const keyOf = r => [r.date, r.company || '', r.title || ''].join('|');
+  // 只存編號，不存公司名稱
+  const keyOf = r => { let h = 2166136261; for (const c of [r.date, r.company || '', r.title || ''].join('|')) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return 'j' + h.toString(36).padStart(7, '0'); };
+  // 追蹤信：短、禮貌、只問一件事；不寫沒把握的內容
+  const MON = 'January February March April May June July August September October November December'.split(' ');
+  const letter = r => 'Hi ' + (blank(r.company) || /private advertiser/i.test(r.company) ? 'there' : r.company.replace(/[\s,]+(pty\.?\s*)?(ltd|limited)\.?$/i, '') + ' team') + ',\n\nI applied for ' + (blank(r.title) ? 'a role with you' : 'the ' + r.title.split('|')[0].trim() + ' role') + ' on ' + Number(r.date.slice(8)) + ' ' + MON[Number(r.date.slice(5, 7)) - 1] + (r.channel && r.channel !== '其他' ? ' through ' + r.channel : '')
+    + ' and wanted to check whether it is still open.\n\nI am still very interested, and happy to send anything else you need. If it has been filled, I would be glad to be considered for similar roles.\n\nKind regards,\nShawn Tsai';
   // 公司放假的時候不要叫人寄信：12/20 到 1/4
   const holiday = today => { const d = today.slice(5); return d >= '12-20' || d <= '01-04'; };
-  root.FMJob = { jobModel, catOf, part, blank, keyOf, holiday, NAME };
+  root.FMJob = { letter, jobModel, catOf, part, blank, keyOf, holiday, NAME };
   if (typeof module !== 'undefined') module.exports = root.FMJob;
 })(typeof window !== 'undefined' ? window : globalThis);
