@@ -660,7 +660,7 @@ function cmdModel(now) {
     const v7 = vals.reduce((a, b) => a + b, 0); let p7 = 0; for (let i = 13; i >= 7; i--) p7 += day(ago(i));
     const ch = pct(v7, p7);
     if (ch != null && ch <= -30) X.push({ t: '早上五分鐘的觀看比上週少 ' + Math.abs(ch) + '%', s: '近 7 天 ' + num(v7) + '，前 7 天 ' + num(p7), btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="#data">看數據</a>' });
-    L.push({ k: 'data', n: '早上五分鐘', m: '觀看 ' + num(v7) + ' / 目標 ' + num(GOALS.views), r: v7 / GOALS.views, sp: vals, st: goalWord(v7 / GOALS.views) });
+    L.push({ k: 'data', n: '早上五分鐘', m: '觀看 ' + num(v7) + ' / 目標 ' + num(GOALS.views), r: v7 / GOALS.views, sp: vals, st: goalWord(v7 / GOALS.views), ch, left: GOALS.views - v7 });
   } else L.push({ k: 'data', n: '早上五分鐘', m: ERR.reach ? '讀不到：' + ERR.reach : '讀取中…' });
   // 供應鏈分析：近 7 天網站上線幾篇
   const m = D.morning;
@@ -668,7 +668,7 @@ function cmdModel(now) {
     const ps = m.posts || [], vals = [];
     for (let i = 6; i >= 0; i--) { const d = ago(i); vals.push(ps.filter(p => ymd(new Date(parseT(p.at))) === d).length); }
     const n7 = vals.reduce((a, b) => a + b, 0);
-    L.push({ k: 'data/supply', n: '供應鏈分析', m: n7 + ' 篇 / 目標 ' + GOALS.supply + ' 篇・排程中 ' + (m.scheduled || []).length, r: n7 / GOALS.supply, sp: vals, st: goalWord(n7 / GOALS.supply) });
+    L.push({ k: 'data/supply', n: '供應鏈分析', m: n7 + ' 篇 / 目標 ' + GOALS.supply + ' 篇・排程中 ' + (m.scheduled || []).length, r: n7 / GOALS.supply, sp: vals, st: goalWord(n7 / GOALS.supply), gap: n7 < GOALS.supply ? '供應鏈還差 ' + (GOALS.supply - n7) + ' 篇' : '' });
   } else L.push({ k: 'data/supply', n: '供應鏈分析', m: ERR.morning ? '讀不到：' + ERR.morning : '讀取中…' });
   // 求職：近 7 天投遞對目標；近 7 天有回覆的放到「要你處理」
   const c = D.career;
@@ -676,7 +676,7 @@ function cmdModel(now) {
     const vals = []; for (let i = 6; i >= 0; i--) vals.push((c.daily || {})[ago(i)] || 0);
     const rep = (c.rows || []).filter(x => /回覆|面試|錄取|offer/i.test(x.status) && !/未/.test(x.status) && x.date > ago(7));
     rep.slice(0, 3).forEach(x => X.push({ t: '求職：' + (/信中沒寫|^$/.test(x.company) ? '有公司' : x.company) + ' ' + x.status, s: (x.title || '') + '・' + md(x.date), btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="https://mail.google.com/" target="_blank" rel="noopener">打開信箱</a>' }));
-    L.push({ k: 'job', n: '求職', m: '投遞 ' + c.week + ' / 目標 ' + GOALS.jobs + (rep.length ? '・回覆 ' + rep.length : ''), r: c.week / GOALS.jobs, sp: vals, st: rep.length ? '有回覆' : goalWord(c.week / GOALS.jobs), hot: rep.length > 0 });
+    L.push({ k: 'job', n: '求職', m: '投遞 ' + c.week + ' / 目標 ' + GOALS.jobs + (rep.length ? '・回覆 ' + rep.length : ''), r: c.week / GOALS.jobs, sp: vals, st: rep.length ? '有回覆' : goalWord(c.week / GOALS.jobs), hot: rep.length > 0, gap: c.week < GOALS.jobs ? '求職還差 ' + (GOALS.jobs - c.week) + ' 封' : '' });
   } else L.push({ k: 'job', n: '求職', m: ERR.career ? '讀不到：' + ERR.career : '讀取中…' });
   // 英文：今天這一集準備好沒
   const e = D.english;
@@ -697,11 +697,22 @@ function cmdStrip(list, now) {
     + list.map(x => '<i class="' + (x === next ? 'nw' : ['miss', 'part', 'skip'].includes(x.st) ? 'bd' : x.st === 'ok' ? 'ok' : '') + '" style="left:' + at(x.t).toFixed(1) + '%" title="' + melHM(x.t) + ' ' + esc(x.name) + '"></i>').join('')
     + '</div><div class="cm-tll"><span>' + melHM(list[0].t) + '</span><span class="c">' + (next ? '<b>' + melHM(next.t) + ' ' + esc(next.name) + '</b>・' + esc(until(next.t - now)) : '今天的內容都發完了') + '</span><span>' + done + ' / ' + list.length + ' 已發・<a href="#today">完整時間表</a></span></div>';
 }
+// 標題：用當天的真實數字說話，不講「一切正常」（12-23 使用者：「很像寫死的」）
+// 前半句＝今天最值得知道的事（發完了、觀看漲跌、離目標多遠），後半句＝離每週目標最遠的那條線
+function cmdHead(X, L, list, now) {
+  const next = list.find(x => x.st === 'wait'), v = L.find(l => l.k === 'data'), G = L.filter(l => l.gap != null), sent = list.filter(x => x.st === 'ok').length;
+  const a = list.length && !next ? '今天的內容都發完了' : v && v.ch != null && Math.abs(v.ch) >= 5 ? '觀看比前 7 天' + (v.ch > 0 ? '多 ' : '少 ') + Math.abs(v.ch) + '%' : v && v.r != null ? (v.r >= 1 ? '觀看達標了' : '觀看離目標還差 ' + num(v.left)) : '';
+  const far = G.filter(l => l.gap).sort((x, y) => x.r - y.r)[0], b = far ? far.gap : G.length === 2 ? '供應鏈和求職都達標' : '';
+  const title = X.length ? '今天有 <span class="bad">' + X.length + ' 件事</span>要你處理' : [a, b].filter(Boolean).map((t, i, A) => '<span style="display:inline-block">' + t + (i < A.length - 1 ? '，' : '') + '</span>').join('') || '讀取中…';
+  const sub = [];
+  if (list.length) sub.push((sent ? '今天發了 ' + sent + ' 個' : '今天還沒開始發') + (next ? '，下一個是 ' + melHM(next.t) + ' 的' + esc(next.name) + '，' + esc(until(next.t - now)) : ''));
+  else sub.push(D.overview ? '今天沒有排內容' : '今天的進度還沒讀到');
+  if (updatedAt && !busy) sub.push(hhmm(updatedAt) + ' 檢查過' + (D.jobs && D.overview && !Object.keys(ERR).length && !failedJobs().length && !list.some(x => ['miss', 'part', 'skip'].includes(x.st)) ? '，排程都正常' : ''));
+  return { title, sub };
+}
 function cmdHTML() {
-  const now = Date.now(), { X, L, list } = cmdModel(now), next = list.find(x => x.st === 'wait'), card = WIDE ? 'wc' : 'card';
-  const behind = L.filter(l => l.r != null && l.r < 0.7).map(l => l.n);
-  let h = '<div class="card slab cm-top"><h1 class="cm-h1">' + (X.length ? '今天有 <span class="bad">' + X.length + ' 件事</span>要你處理' : !D.overview ? '讀取中…' : '今天一切正常') + '</h1>'
-    + '<p class="cm-sub">' + (next ? '下一個是 ' + melHM(next.t) + ' 的' + esc(next.name) + '，' + esc(until(next.t - now)) : !D.overview ? '今天的進度還沒讀到' : list.length ? '今天排的內容都處理完了' : '今天沒有排內容') + (X.length ? '' : '・' + (behind.length ? behind.join('、') + '落後目標' : '五條線都在目標附近')) + '</p></div>';
+  const now = Date.now(), { X, L, list } = cmdModel(now), card = WIDE ? 'wc' : 'card', H = cmdHead(X, L, list, now);
+  let h = '<div class="card slab cm-top"><h1 class="cm-h1">' + H.title + '</h1><p class="cm-sub">' + H.sub.join('<br>') + '</p></div>';
   if (X.length) h += '<div class="cm-xs">' + X.map(x => '<div class="' + card + ' cm-x"><div class="g"><div class="t">' + esc(x.t) + '</div><div class="s">' + esc(x.s) + '</div></div>' + x.btn + '</div>').join('') + '</div>';
   h += '<div class="cm-lab">五條線・近 7 天</div><div class="' + card + ' cm-ls">' + L.map(l => '<a class="cm-l" href="#' + l.k + '"><span class="nm">' + esc(l.n) + '</span><span class="mt"><span class="tx">' + esc(l.m) + '</span>'
     + (l.r != null ? '<span class="br"><i style="width:' + Math.min(100, Math.round(l.r * 100)) + '%"></i></span>' : l.sub ? '<span class="tx2">' + esc(l.sub) + '</span>' : '') + '</span>'
@@ -789,8 +800,8 @@ function cardTop(cls) {
 }
 function deskCmd() {
   const now = Date.now(), { X, L, list } = cmdModel(now), next = list.find(x => x.st === 'wait'), d = new Date();
-  let h = deskTitle(X.length ? '今天有 ' + X.length + ' 件事要你處理' : !D.overview ? '讀取中…' : '今天一切正常',
-    (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + (next ? '・下一個是 ' + melHM(next.t) + ' 的' + esc(next.name) + '，' + esc(until(next.t - now)) : D.overview && list.length ? '・今天排的內容都處理完了' : ''));
+  const H = cmdHead(X, L, list, now);
+  let h = deskTitle(H.title, [(d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()]].concat(H.sub).join('・'));
   if (X.length) h += '<div class="wc">' + X.map(x => '<div class="wl" style="padding:14px 24px"><span class="dot need" aria-hidden="true"></span><div class="g"><div>' + esc(x.t) + '</div><div class="s">' + esc(x.s) + '</div></div>' + x.btn + '</div>').join('') + '</div>';
   let a = '';
   if (D.reach) {
@@ -943,7 +954,7 @@ let wasBig = BIG();
 window.addEventListener('resize', () => { if (isWide() !== WIDE || BIG() !== wasBig) { wasBig = BIG(); render(); } });
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - updatedAt > 600e3) load(); });
-setInterval(() => { if (!document.hidden && (!route() || route() === 'today')) render(); }, 60e3);  // 〈今天〉的「下一個・幾分鐘後」每分鐘更新
+setInterval(() => { if (document.hidden || (route() && route() !== 'today')) return; if (!DEMO && !busy && Date.now() - updatedAt > 600e3) load(); else render(); }, 60e3);  // 「下一個・幾分鐘後」每分鐘更新；頁面一直開著也每 10 分鐘重抓資料
 
 // ===== 示意資料（只在電腦上預覽時用）=====
 function demo(k) {
