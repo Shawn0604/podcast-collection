@@ -596,23 +596,69 @@ const CH = { email: 'Email', line: 'LINE', both: 'Email＋LINE' };
 const ST = { active: '訂閱中', unsubscribed: '已取消', pending: '待確認' };
 let MENU = {}, OV = null, SUBS = null, SUBS_AT = 0, ACT = [];
 // 每個後台 API 最後一次讀成功的時間、正在讀幾個（頂端「更新於」用，freshLabel）；要在第一次 get('me') 之前宣告
-const GOT = {};
+const GOT = {}, STORE = {}, FLY = {};  // STORE：手上最新的一份 { at, d }；FLY：正在讀的
+let CHANGED = false, WARNED = false;
 let PENDING = 0;
 // 後台人員的角色與權限（GET /admin/api/me；伺服器每個動作都會再擋一次，這裡只決定按鈕要不要出現）
 let ME = { role: '', perms: [] };
 const can = k => ME.perms.includes(k);
 const ROLE = { owner: '擁有者', admin: '管理員', support: '客服', viewer: '檢視者' };
-const meReady = get('me').then(m => { ME = m; document.body.dataset.role = m.role; FMBar.role(m.role, false, m.who); if (window.FM_ALL && m.role === 'owner') location.replace('/admin/boss/'); }).catch(() => {});
+const meReady = get('me').then(m => { ME = m; hydrate(); document.body.dataset.role = m.role; FMBar.role(m.role, false, m.who); if (window.FM_ALL && m.role === 'owner') location.replace('/admin/boss/'); }).catch(() => {});
 fetch('/menu.json').then(r => r.json()).then(m => m.groups.forEach(g => g.items.forEach(i => MENU[i.key] = i.label))).catch(() => {});
 
 function toast(t, ok) { const el = $('#toast'); el.textContent = t; el.className = 'toast' + (ok ? '' : ' err'); el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 3500); }
-async function get(path) {
-  PENDING++; freshLabel();
-  try { const j = await getRaw(path); GOT[path.split('?')[0]] = Date.now(); return j; }
-  finally { PENDING--; freshLabel(); }
+// 切換不用等（使用者 2026-12-23：「改快載入速度」）：overview、jobs、reach、morning 讀過就先用上次的（這台裝置也存一份，bar.js 的 keep），
+// 超過 30 秒在背景讀新的，讀好直接換上，畫面不清空。fresh＝一定要新的（按「更新於」、等重抓的結果）
+var hydrate = () => FMBar.KEEP.forEach(k => { const c = FMBar.kept(k, ME.who); if (c && !STORE[k]) { STORE[k] = c; GOT[k] = c.at; } });
+async function get(path, fresh) {
+  const c = STORE[path];
+  if (!c || fresh) return pull(path, fresh);
+  if (Date.now() - c.at > 30e3) inBack(path);
+  return c.d;
 }
+function pull(path, fresh) {
+  if (FLY[path] && !fresh) return FLY[path];
+  const keep = FMBar.KEEP.includes(path);
+  PENDING++; freshLabel();
+  const p = getRaw(path + (fresh && path === 'reach' ? '?fresh=1' : '')).then(j => {
+    const at = j._at || Date.now(), c = STORE[path]; delete j._at;
+    if (!keep) { GOT[path.split('?')[0]] = at; return j; }
+    if (c && c.at > at) return c.d;  // Cloudflare 那份比手上的舊：用手上的
+    STORE[path] = { at, d: j }; GOT[path] = at; FMBar.keep(path, j, ME.who, at);
+    return j;
+  }).finally(() => { PENDING--; if (FLY[path] === p) delete FLY[path]; freshLabel(); });
+  if (keep) FLY[path] = p;
+  return p;
+}
+// 背景更新：這一頁用到的都讀好了再一起換上，不會一塊一塊跳
+function inBack(path) {
+  if (FLY[path]) return;
+  const old = STORE[path];
+  pull(path).then(j => { if (STORE[path] !== old && (Date.now() - old.at > 10 * 60e3 || JSON.stringify(j) !== JSON.stringify(old.d))) CHANGED = true; })
+    .catch(() => staleWarn())
+    .finally(() => { if (CHANGED && !Object.keys(FLY).length) { CHANGED = false; adopt(); if (isQuiet()) redraw(); } });
+}
+const staleWarn = () => { if (WARNED) return; WARNED = true; toast('新資料讀不到，先顯示上次的，重新整理再試一次', false); };
+// 把讀好的資料交給各頁
+function adopt() {
+  const v = k => STORE[k] && STORE[k].d;
+  if (v('overview') && OV) { OV = v('overview'); OV_AT = Date.now(); }
+  if (v('jobs') && JOBS) JOBS = v('jobs');
+  if (v('reach')) REACH = v('reach');
+  if (v('morning') && MORN) { MORN = v('morning'); MORN_AT = Date.now(); }
+}
+const isQuiet = () => !document.querySelector('.drawer, .modal') && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+async function redraw() {
+  if (!TABS[CUR] || !(TAB_SRC[CUR] || []).length) return;
+  const y = scrollY;
+  try { await TABS[CUR](); } catch (e) { /* 各頁自己顯示錯誤 */ }
+  freshLabel(); scrollTo(0, y);
+}
+// 判斷「到了時間有沒有發」用的現在：先畫舊資料時，用那份資料讀到的時間，不然會把還沒讀到的說成沒發
+const asOf = () => GOT.overview && Date.now() - GOT.overview > 10 * 60e3 ? GOT.overview : Date.now();
 async function getRaw(path) {
   const r = await fetch('/admin/api/' + path, { credentials: 'same-origin' });
+  if (r.status === 403) { FMBar.drop(); Object.keys(STORE).forEach(k => delete STORE[k]); }
   if (r.status === 403) throw new Error('沒有權限。請用管理者的 Google 帳號登入（Cloudflare Access）。');
   const j = await r.json().catch(() => ({ ok: false, msg: '伺服器回傳的不是 JSON' }));
   if (!j.ok) throw new Error(j.msg || j.error || '讀不到資料');
@@ -788,14 +834,16 @@ async function renderToday(force) {
 }
 function paintToday() {
   const o = OV, jobs = JOBS;
-  const today = o.today, now = Date.now(), wd = new Date(today + 'T12:00:00+08:00').getDay();
+  const today = o.today, now = asOf(), wd = new Date(today + 'T12:00:00+08:00').getDay();
   const issueOk = o.latest && o.latest.date === today;
-  const items = dayItems(today, now), { st, verdict } = dayVerdict(items, now);
+  const items = dayItems(today, now), { st, verdict: v0 } = dayVerdict(items, now), stale = today !== tpNow().toISOString().slice(0, 10);
+  const verdict = stale ? ['wait', '正在讀今天的進度'] : v0;
 
   // 結論：一句話＋下一步
   const next = items.map((x, i) => ({ x, s: st[i] })).filter(y => y.s === 'running' || y.s === 'pending').sort((a, b) => a.x.start - b.x.start)[0];
-  const nextTxt = next ? (next.s === 'running' ? '正在進行：' + next.x.label + '（' + due(next.x) + ' 前）' : '下一步：' + dualTxt(next.x.start) + ' ' + next.x.label + (next.x.local ? '（' + next.x.local + '）' : ''))
+  let nextTxt = next ? (next.s === 'running' ? '正在進行：' + next.x.label + '（' + due(next.x) + ' 前）' : '下一步：' + dualTxt(next.x.start) + ' ' + next.x.label + (next.x.local ? '（' + next.x.local + '）' : ''))
     : '今天的工作都做完了';
+  if (stale) nextTxt = '下面先放 ' + md(today) + ' ' + auHM(now) + ' 的資料';
   const head = '<div class="banner ' + verdict[0] + '"><b>' + verdict[1] + '</b><span>' + esc(nextTxt) + '</span></div>';
   // 預設打開最需要看的那一項：失敗 → 部分成功 → 進行中；都沒有就不打開
   // 背景更新重畫時，保留使用者自己點開的那一項
@@ -1231,7 +1279,7 @@ async function renderReach(useCached) {
     const before = r.updated, until = Date.now() + 5 * 60e3;
     const poll = async () => {
       if (CUR !== 'reach') return;
-      const n = await get('reach').catch(() => null);
+      const n = await get('reach', true).catch(() => null);
       if (n && n.updated && n.updated !== before) { REACH = n; toast('各平台的數字已更新', true); return renderReach(true); }
       if (Date.now() < until) setTimeout(poll, 20e3);
       else { rb.disabled = false; rb.textContent = '現在重新抓'; $('#rcwhen').textContent = '超過 5 分鐘還沒抓完，到〈每日紀錄〉的「曝光數字」看執行紀錄'; }
@@ -1516,7 +1564,7 @@ async function renderSchedule(force) {
     try { await loadToday(); } catch (e) { return fail(e); }
   }
   if (CUR !== 'schedule') return;
-  const o = OV, r = REACH, now = Date.now(), today = auToday();
+  const o = OV, r = REACH, now = asOf(), today = auToday();
   const day = SCHED_DAY && SCHED_DAY <= dayShift(today, 1) && SCHED_DAY >= dayShift(today, -13) ? SCHED_DAY : today;
   const vmap = new Set(r ? videosOf(r).map(v => v.title) : []);
   const list = dayTimeline(day, o, r, now), c = tlCount(list);
@@ -1635,11 +1683,13 @@ function homeAlertTip(today) {
   return [{ lvl: 'bad', text: '<b>流量警示</b>：' + md(al.day) + ' ' + al.mains + ' 支影片' + (al.clips ? '＋' + al.clips + ' 支精華' : '') + '都沒起來（合計 ' + nfmt(al.total) + ' 次觀看）' + (al.why ? '・' + esc(al.why) : '') + '　<a data-go="topics">看選題</a>' }];
 }
 function paintHome() {
-  const o = OV, today = o.today, now = Date.now(), wd = new Date(today + 'T12:00:00+08:00').getDay();
+  const o = OV, today = o.today, now = asOf(), wd = new Date(today + 'T12:00:00+08:00').getDay();
   const issueOk = o.latest && o.latest.date === today;
-  const items = dayItems(today, now), { st, verdict } = dayVerdict(items, now);
+  const items = dayItems(today, now), { st, verdict: v0 } = dayVerdict(items, now), stale = today !== tpNow().toISOString().slice(0, 10);
+  const verdict = stale ? ['wait', '正在讀今天的進度'] : v0;
   const next = items.map((x, i) => ({ x, s: st[i] })).filter(y => y.s === 'running' || y.s === 'pending').sort((a, b) => a.x.start - b.x.start)[0];
-  const nextTxt = next ? (next.s === 'running' ? '正在進行：' + next.x.label + '（' + due(next.x) + ' 前）' : '下一步：' + dualTxt(next.x.start) + ' ' + next.x.label) : '今天的工作都做完了';
+  let nextTxt = next ? (next.s === 'running' ? '正在進行：' + next.x.label + '（' + due(next.x) + ' 前）' : '下一步：' + dualTxt(next.x.start) + ' ' + next.x.label) : '今天的工作都做完了';
+  if (stale) nextTxt = '先放上次的資料，讀好會自動換上';
   const lnk = (go, t) => '<a class="lnk" data-go="' + go + '">' + t + ' →</a>';
   const r = REACH, vids = r ? videosOf(r) : [];
   // 頁首（像 FB 首頁最上面：粉專名稱＋各平台追蹤人數）。數字和〈受眾〉同一份，每天台北 23:30 抓
@@ -1647,16 +1697,16 @@ function paintHome() {
     const ago = a.find(x => x.date <= dayShift(a[0].date, -7)); return { v: a[0].value, d: ago ? a[0].value - ago.value : null }; };
   const fol = [['facebook', 'Facebook 追蹤者', 'var(--s4)'], ['instagram', 'Instagram', 'var(--s5)'], ['threads', 'Threads', 'var(--s3)'], ['youtube', 'YouTube 訂閱', 'var(--s6)'],
     ['telegram-zh', 'TG 中文', 'var(--s1)'], ['telegram-en', 'TG 英文', 'var(--s2)'], ['line', 'LINE 好友', 'var(--line)']].map(([id, t, c]) => { const a = audNow(id); return a ? { t, c, v: a.v, d: a.d } : null; }).filter(Boolean);
-  const topCard = '<div class="card hm-0"><div class="hm-top"><div class="hm-id"><h2>早上五分鐘</h2><span class="note">' + md(auToday()) + '・' + auCity() + ' ' + auHM(now) + '（台北 ' + tpRel(now) + '）</span></div>'
+  const topCard = '<div class="card hm-0"><div class="hm-top"><div class="hm-id"><h2>早上五分鐘</h2><span class="note">' + md(auToday()) + '・' + auCity() + ' ' + auHM(Date.now()) + '（台北 ' + tpRel(Date.now()) + '）</span></div>'
     + '<div class="hm-fl">' + fol.map(f => '<div class="hm-f" role="link" tabindex="0" data-go="audience"><span><i style="background:' + f.c + '"></i>' + f.t + '</span><b>' + nfmt(f.v) + '</b>' + (f.d ? '<small class="' + (f.d > 0 ? 'up' : 'down') + '">' + (f.d > 0 ? '+' : '') + f.d + '</small>' : '') + '</div>').join('')
     + '<div class="hm-f" role="link" tabindex="0" data-go="subs"><span><i style="background:var(--leaf)"></i>訂閱讀者</span><b>' + o.active + '</b>' + (o.new7 ? '<small class="up">+' + o.new7 + '</small>' : '') + '</div></div></div>'
     + '<p class="note" style="margin:8px 0 0">括號裡的 + 是比 7 天前多幾位・點數字看細節</p></div>';
   // 待辦事項：今天失敗或部分成功的、需要留意的（和〈今天的流程〉同一套）、最近 7 天有平台沒發出去的影片
   const pfName = p => (REACH_PF.find(q => q.id === p) || {}).short || p;
-  const todo = items.map((x, i) => ({ x, s: st[i] })).filter(y => y.s === 'fail' || y.s === 'partial')
+  const todo = (stale ? [] : items).map((x, i) => ({ x, s: st[i] })).filter(y => y.s === 'fail' || y.s === 'partial')
     .map(y => ({ lvl: y.s === 'fail' ? 'bad' : 'warn', text: '<b>' + y.x.label + '</b>：' + STATES[y.s].t + (y.x.why ? '・' + esc(y.x.why) : '') + '　<a data-go="today">看細節</a>' }))
-    .concat(todayTips(o, JOBS, today, issueOk, wd))
-    .concat(homeAlertTip(today))
+    .concat(stale ? [] : todayTips(o, JOBS, today, issueOk, wd))
+    .concat(stale ? [] : homeAlertTip(today))
     .concat(vids.filter(v => v.miss.length && v.date >= dayShift(today, -6)).map(v => ({ lvl: 'warn', text: md(v.date) + ' ' + esc(kindName(v)) + '「' + esc(v.title.slice(0, 22)) + '」少發 ' + v.miss.map(pfName).join('、') })));
   const todoCard = '<div class="card hm-2"><h2>待辦事項' + (todo.length ? '　<span class="tag ' + (todo.some(t => t.lvl === 'bad') ? 'unsubscribed' : 'pending') + '">' + todo.length + '</span>' : '') + '</h2>'
     + (todo.length ? '<ul class="tips">' + todo.map(a => '<li class="' + a.lvl + '">' + a.text + '</li>').join('') + '</ul>' : '<p class="empty" style="margin:0">目前沒有要處理的事</p>') + '</div>';
@@ -2270,7 +2320,7 @@ async function renderLog() {
   try { if (!OV) OV = await get('overview'); } catch (e) { return fail(e); }
   const o = OV, sdays = (o.social && o.social.days) || [];
   try { await loadArch(); if (!JOBS) JOBS = await getJobs(); } catch (e) { return fail(e); }
-  const now = Date.now();
+  const now = asOf();
   // 寄送紀錄只讀最近 80 筆：比最舊那筆還早的日子沒有完整資料，不列（不然會被誤判成沒寄）
   const oldest = o.runs.map(r => r.date).filter(Boolean).sort()[0] || o.today;
   const dates = [...new Set([...ARCH.zh].concat(sdays.map(d => d.date), o.runs.map(r => r.date)))].filter(d => d && d <= o.today && d >= oldest).sort().reverse().slice(0, 14);
@@ -2738,7 +2788,9 @@ function mTodo(m) {
   return t;
 }
 
-const mViews = async () => { try { const r = await get('reach'); return (r.pages || []).filter(p => /^\/supply(\/|$)/.test(p.title)); } catch (e) { return null; } };  // 瀏覽數：Cloudflare 最近 14 天前 30 名的頁面，排不進去就沒有
+// 瀏覽數：Cloudflare 最近 14 天前 30 名的頁面，排不進去就沒有。第一次還沒讀到就先不等，讀好再補上
+const mViews = async () => { if (!STORE.reach) { pull('reach').then(() => { if (/^m(home|posts)$/.test(CUR) && isQuiet()) redraw(); }).catch(() => {}); return null; }
+  return ((await get('reach')).pages || []).filter(p => /^\/supply(\/|$)/.test(p.title)); };
 async function renderMHome(force) {
   main.innerHTML = '<h1>首頁</h1><p class="sub">供應鏈分析接下來要上線什麼、最近的文章</p><div class="card"><div class="sk"></div><div class="sk"></div></div>';
   let m, v; try { [m, v] = await Promise.all([loadMorning(force), mViews()]); } catch (e) { return fail(e); }
@@ -2947,23 +2999,28 @@ function freshLabel() {
   if (!FRESH_READY) return;  // 第一次 get('me') 時下面這些還沒宣告
   const src = TAB_SRC[CUR] || [], got = src.filter(p => GOT[p]);  // 讀失敗的來源（例如沒設 GitHub 權杖）不算
   if (!src.length) return FMBar.fresh(null);
-  const t = got.length ? Math.min(...got.map(p => GOT[p])) : 0, busy = PENDING > 0 || REFRESHING, at = t ? auHM(t) : '';
-  FMBar.fresh(at, busy || !t);
+  const t = got.length ? Math.min(...got.map(p => GOT[p])) : 0, busy = PENDING > 0 || REFRESHING, at = t ? (zDay(t, AUZ) === auToday() ? '' : md(zDay(t, AUZ)) + ' ') + auHM(t) : '';
+  FMBar.fresh(at, busy || !t, t && Date.now() - t > 10 * 60e3);
 }
+// 全部重讀：畫面留著，新的讀好再換上
 async function refreshAll(auto) {
-  if (REFRESHING || !(TAB_SRC[CUR] || []).length) return;
+  const tab = CUR, src = TAB_SRC[tab] || [];
+  if (REFRESHING || !src.length) return;
   REFRESHING = true; freshLabel();
-  const y = scrollY;
-  OV = null; OV_AT = 0; MORN = null; JOBS = null; SUBS = null; SUBS_AT = 0; REACH = null; FB = null; ARCH = null;
-  try { await (CUR === 'today' ? renderToday(true) : CUR === 'home' ? renderHome(true) : TABS[CUR]()); } catch (e) { /* 各頁自己顯示錯誤 */ }
+  const keep = src.filter(k => FMBar.KEEP.includes(k)), res = await Promise.allSettled(keep.map(k => pull(k, true)));
+  const bad = keep.some((k, i) => res[i].status === 'rejected' && k !== 'jobs' && STORE[k]);  // jobs：沒設 GitHub 權杖就讀不到，本來就有自己的說明
+  if (keep.length) { ARCH = null; await loadArch().catch(() => {}); }
+  adopt();
+  if (src.includes('subscribers')) { SUBS = null; SUBS_AT = 0; }
+  if (src.includes('feedback')) FB = null;
+  if (CUR === tab && (!auto || isQuiet())) await redraw();
   REFRESHING = false; freshLabel();
-  scrollTo(0, y);
-  if (!auto) toast('已重新讀取', true);
+  if (bad) { WARNED = WARNED && auto; staleWarn(); } else { WARNED = false; if (!auto) toast('已重新讀取', true); }
 }
 setInterval(() => {
   freshLabel();
   const t = Math.min(Date.now(), ...(TAB_SRC[CUR] || []).map(p => GOT[p] || Date.now()));
-  const quiet = document.visibilityState === 'visible' && !document.querySelector('.drawer, .modal') && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+  const quiet = document.visibilityState === 'visible' && isQuiet();
   if (AUTO_TABS.includes(CUR) && quiet && Date.now() - t > 5 * 60e3) refreshAll(true);
 }, 30e3);
 // 切回這個分頁（瀏覽器分頁）時，超過 5 分鐘就馬上重讀
@@ -2973,6 +3030,7 @@ const first = location.hash.slice(1);
 meReady.then(() => show(first || (PF === 'morning' ? 'mhome' : 'home')));  // 沒指定頁面：回到上次看的平台
 // 先在背景把「今天」和「訂閱者」讀好，切過去就不用等；別的分頁也要知道今天這期（訂閱者的「看他收到的」）和登入的人
 (first && first !== 'today' && first !== 'home' ? loadToday() : Promise.resolve()).catch(() => {})
+  .then(() => get('morning').catch(() => {}))  // 另一個平台也先讀好
   .then(() => SUBS ? null : get('subscribers').then(j => { SUBS = j.subscribers; ACT = j.activity || []; SUBS_AT = Date.now(); }).catch(() => {}));
 </script>
 </body>

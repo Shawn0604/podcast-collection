@@ -1,0 +1,25 @@
+// 後台曝光數字的快取（lib/admin_data.mjs reachData）：node tool/test_admin_cache.mjs，不連網路
+import assert from 'node:assert';
+import { reachData } from '../lib/admin_data.mjs';
+let calls = 0, reply = { ok: true, posts: [1] };
+const box = new Map();
+globalThis.fetch = async () => { calls++; return { json: async () => ({ ...reply, n: calls }) }; };
+globalThis.caches = { default: { match: async k => box.has(k.url) ? new Response(box.get(k.url)) : undefined, put: async (k, r) => { box.set(k.url, await r.text()); } } };
+const later = [], get = fresh => reachData({ SEND_API_KEY: 'k' }, fresh, p => later.push(p));
+const age = min => { const [k, v] = [...box][0], d = JSON.parse(v); d._at -= min * 60e3; box.set(k, JSON.stringify(d)); };
+assert.equal((await get()).n, 1);
+assert.equal((await get()).n, 1, '5 分鐘內用存好的');
+assert.ok(calls === 1 && !later.length);
+age(6);
+const old = await get();
+assert.ok(old.n === 1 && old._at < Date.now() - 5 * 60e3, '舊的先回，附上是什麼時候讀的');
+await Promise.all(later);
+assert.equal((await get()).n, 2, '背景換成新的');
+assert.equal((await get(true)).n, 3, 'fresh 一定讀新的');
+assert.equal((await get()).n, 3, 'fresh 讀到的也存起來');
+reply = { ok: false, msg: '壞了' };
+assert.equal((await get(true)).ok, false);
+assert.equal((await get()).n, 3, '讀失敗不蓋掉好的');
+globalThis.caches = undefined; reply = { ok: true };
+assert.ok((await get()).ok, '沒有快取也能用');
+console.log('admin cache tests passed');

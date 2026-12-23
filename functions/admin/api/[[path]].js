@@ -12,7 +12,7 @@
 //   CAREER_KEY（可不設）：老闆 App〈求職〉讀試算表每一筆紀錄的金鑰，和 Apps Script 那邊的 CAREER_KEY 一樣
 //   MAIL_DISPATCH_TOKEN（GitHub fine-grained 權杖，只對這個 repo 有 Actions: Read and write；後台的「寄測試信」「補寄」按鈕用。沒設就不能按）
 // Apps Script、GitHub 的讀取放在 lib/admin_data.mjs，和值班助理（functions/health/tick.js）共用
-import { app, gh, mailRuns, jobRuns, overviewData, JOBS, REPO } from '../../../lib/admin_data.mjs';
+import { app, gh, mailRuns, jobRuns, overviewData, reachData, JOBS, REPO } from '../../../lib/admin_data.mjs';
 import { quotaLive } from '../../../lib/quota_live.mjs';
 import { morningData } from '../../../lib/morning_data.mjs';
 const DEFAULT_ADMINS = 'shawn901011@gmail.com';
@@ -235,7 +235,7 @@ async function careerData(env) {
 
 const json = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
-export async function onRequest({ request, env, params }) {
+export async function onRequest({ request, env, params, waitUntil }) {
   const who = await accessEmail(request, env).catch(() => null);
   if (!who) return json({ ok: false, msg: '沒有權限。' }, 403);
   const path = [].concat(params.path || []).join('/');
@@ -259,7 +259,7 @@ export async function onRequest({ request, env, params }) {
     }
     if (path === 'feedback') { const d = await app(env, { api: 'adminFeedback' }); return json(full ? d : maskOut(path, d)); }
     if (path === 'menu') return json(await app(env, { api: 'adminMenu' }));
-    if (path === 'reach') return json(await app(env, { api: 'adminReach' }));  // 曝光：只有數字，沒有讀者資料，檢視者也能看
+    if (path === 'reach') return json(await reachData(env, url.searchParams.get('fresh') === '1', p => waitUntil(p)));  // 曝光：只有數字，沒有讀者資料，檢視者也能看
     if (path === 'funnel') return json(await app(env, { api: 'adminFunnel' }));  // 訂閱每一步的匿名次數（2026-12-03）：沒有讀者資料
     if (path === 'runs') return json(await mailRuns(env));
     if (path === 'jobs') return json(await jobRuns(env));

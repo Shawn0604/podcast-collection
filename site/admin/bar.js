@@ -10,11 +10,19 @@
   const TABS = [['all', '統整', '統整', '/admin/boss/'], ['five', '早上五分鐘', '五分鐘', '/admin/#home'], ['morning', '供應鏈分析', '供應鏈', '/admin/#mhome']];
   const MODE = { auto: ['◐', '自動'], light: ['☀', '淺色'], dark: ['☾', '深色'] }, mode = () => root.getAttribute('data-theme') || 'auto';
   const isDark = () => { const t = root.getAttribute('data-theme'); return t ? t === 'dark' : sys.matches; };
+  // 上次讀到的資料（三格共用，存在這台裝置）：切過去先畫，新的在背景讀。跟著登入的信箱走，換人就丟掉；讀者的 Email、名字不存
+  const KEEP = ['overview', 'jobs', 'reach', 'morning'], KEY = k => 'fm_c_' + k;
+  const noNames = j => { const o = Object.assign({}, j, { waves: {} }); delete o.who;
+    Object.keys(j.waves || {}).forEach(w => { o.waves[w] = Object.assign({}, j.waves[w], { unsent: (j.waves[w].unsent || []).map(u => ({ id: u.id, name: '讀者' })) }); });
+    return JSON.parse(JSON.stringify(o).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '讀者')); };
   let el, O = {};
   const $ = s => el.querySelector(s);
   function paintTheme() { const b = $('#thm'), m = MODE[mode()]; b.innerHTML = m[0] + '<span class="th-n">' + m[1] + '</span>'; b.setAttribute('aria-label', '深淺色：' + m[1] + '（按一下切換）'); }
   const FMBar = window.FMBar = {
-    isDark,
+    isDark, KEEP,
+    keep(k, d, who, at) { if (!who || !KEEP.includes(k)) return; LS.set(KEY(k), null); LS.set(KEY(k), JSON.stringify({ v: 1, who, at, d: k === 'overview' ? noNames(d) : d })); },
+    kept(k, who) { try { const c = JSON.parse(LS.get(KEY(k)) || 'null'); if (c && c.v === 1 && c.who === who && c.at <= Date.now() && c.d) return c; } catch (e) { /* 壞掉的就當沒有 */ } LS.set(KEY(k), null); return null; },
+    drop() { KEEP.forEach(k => LS.set(KEY(k), null)); },
     mount(o) {
       O = o; el = document.querySelector('header.tb'); el.classList.toggle('has-menu', !!o.menu);
       el.innerHTML = '<div class="tb-in"><button type="button" class="tb-i" id="menu" aria-label="打開選單" aria-expanded="false" aria-controls="side">' + S('<path d="M4 7h16M4 12h16M4 17h16"/>', 22) + '</button>'
@@ -35,8 +43,8 @@
       el.querySelectorAll('[data-bar]').forEach(a => { const on = a.dataset.bar === pf; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
       $('.tb-site').href = pf === 'morning' ? '/supply/' : '/';
     },
-    // at＝資料的時間（HH:MM）；busy＝讀取中；at 是 null 就不顯示
-    fresh(at, busy) { const b = $('#fresh'); b.hidden = at === null; b.classList.toggle('busy', !!busy); $('.fr-t').innerHTML = busy ? '更新中' : at ? '<span class="fr-w">更新於 </span>' + at : '更新'; b.setAttribute('aria-label', busy ? '資料更新中' : at ? '更新於 ' + at + '，按一下重新讀取' : '重新讀取'); },
+    // at＝資料的時間（HH:MM）；busy＝讀取中（old＝先畫的是比較舊的資料，寫出是幾點的）；at 是 null 就不顯示
+    fresh(at, busy, old) { const b = $('#fresh'); b.hidden = at === null; b.classList.toggle('busy', !!busy); $('.fr-t').innerHTML = busy ? '更新中' + (at && old ? '<span class="fr-w">，先看 ' + at + ' 的</span>' : '') : at ? '<span class="fr-w">更新於 </span>' + at : '更新'; b.setAttribute('aria-label', busy ? '資料更新中' : at ? '更新於 ' + at + '，按一下重新讀取' : '重新讀取'); },
     role(r, cached, who) { el.dataset.owner = r === 'owner' ? '1' : '0'; if (!cached) LS.set('fm_role', r || null); if (who) $('.tb-w').textContent = who; }
   };
 })();
