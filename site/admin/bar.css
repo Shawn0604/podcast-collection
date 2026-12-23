@@ -1,0 +1,33 @@
+/* 後台共用的頂條（使用者 2026-12-23：「我希望我只看一個後台」「喜歡早上五分鐘後台最上面那個切換的感覺」）
+   統整（/admin/boss/，原始碼在 Integration repo）、早上五分鐘、供應鏈分析（/admin/）三邊都用這一份，要改只改這裡 */
+.tb { position:sticky; top:0; z-index:10; background:#0F3D2E; color:#fff; padding-top:env(safe-area-inset-top); view-transition-name:tb; }
+.tb *, .tb { box-sizing:border-box; }
+.tb-in { display:flex; align-items:center; gap:12px; height:60px; padding:0 24px 0 20px; font:400 14px/20px "Inter","Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif; }
+.tb-b { display:flex; align-items:center; gap:12px; width:190px; flex:none; color:#fff; text-decoration:none; font-size:15px; font-weight:500; }
+.tb-b img { width:32px; height:32px; border-radius:8px; box-shadow:0 0 0 1px rgba(255,255,255,.16); }
+.tb-s { display:flex; flex:none; gap:2px; padding:3px; border-radius:999px; background:rgba(255,255,255,.12); }
+.tb-s a { display:block; padding:6px 18px; border-radius:999px; color:#D5E5DB; text-decoration:none; white-space:nowrap; }
+.tb-s a:hover { color:#fff; background:rgba(255,255,255,.08); }
+.tb-s a.on { background:#fff; color:#0F3D2E; font-weight:500; }
+.tb:not([data-owner="1"]) .tb-all { display:none; }  /* 統整有求職紀錄：只有擁有者看得到這一格 */
+.tb-sh { display:none; }
+.tb-sp { flex:1; min-width:0; }
+.tb-t { color:#B9D2C4; font-size:13px; white-space:nowrap; font-variant-numeric:tabular-nums; margin-right:6px; }
+.tb-i { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-width:34px; height:34px; padding:0 9px; border:0; border-radius:8px; background:none; color:#D5E5DB; font:inherit; font-size:13px; text-decoration:none; cursor:pointer; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.tb-i:hover { background:rgba(255,255,255,.1); color:#fff; } .tb-i[hidden] { display:none; } .tb-i svg { flex:none; }
+.tb-i.busy svg { animation:tbspin .9s linear infinite; } @keyframes tbspin { to { transform:rotate(360deg); } }
+.tb a:focus-visible, .tb button:focus-visible { outline:2px solid #A9E3BE; outline-offset:2px; }
+.tb #menu { display:none; padding:0; width:38px; margin-left:-8px; color:#fff; }
+@media (max-width:1240px) { .tb-t { display:none; } }
+@media (max-width:1000px) { .tb-in { padding:0 16px; } .tb-b { width:auto; } .tb-b span { display:none; } .tb.has-menu #menu { display:inline-flex; } .tb.has-menu .tb-b { display:none; } }
+@media (max-width:600px) {
+  .tb-in { height:56px; padding:0 10px 0 14px; gap:8px; } .tb-b img { width:28px; height:28px; }
+  .tb-s a { padding:5px 11px; } .tb-lg { display:none; } .tb-sh { display:inline; }
+  .tb-i { padding:0; } .tb-i .fr-t, .tb-site { display:none; }
+}
+@media (max-width:359px) { .tb-s a { padding:5px 8px; font-size:13px; } #thm { display:none; } }
+@media (prefers-reduced-motion: reduce) { .tb-i.busy svg { animation:none; } }
+/* 切換時整頁淡入，頂條不動，看起來是同一個後台 */
+@view-transition { navigation:auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration:.14s; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation:none !important; } }

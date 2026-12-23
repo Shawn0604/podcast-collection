@@ -267,7 +267,7 @@ export async function onRequest({ request, env, params }) {
     if (path === 'morning') return json(await morningData(env));  // 〈供應鏈分析〉：網站 /supply/ 的文章、排程、追蹤頻道；沒有讀者資料
     if (path === 'health') return json(await app(env, { api: 'healthState' }));
     if (path === 'english') return json(await englishData());  // 老闆 App〈英文〉每日推薦（state/english.json，tool/english.js 產生）；公開 YouTube 影片，沒有讀者資料
-    if (path === 'career') return full ? json(await careerData(env)) : json({ ok: false, msg: '只有擁有者看得到求職紀錄。' }, 403);  // 老闆 App〈求職〉  // 值班助理的記憶（〈助理〉分頁）；沒有讀者資料
+    if (path === 'career') return me.role === 'owner' ? json(await careerData(env)) : json({ ok: false, msg: '只有擁有者看得到求職紀錄。' }, 403);  // 老闆 App〈求職〉  // 值班助理的記憶（〈助理〉分頁）；沒有讀者資料
     return json({ ok: false, msg: 'not found' }, 404);
   }
   if (request.method === 'POST' && (path === 'action' || path === 'mail' || path === 'team' || path === 'reach' || path === 'rules' || path === 'plan' || path === 'rerun' || path === 'english')) {
