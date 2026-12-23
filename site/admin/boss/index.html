@@ -11,7 +11,7 @@
   - 時間表：/admin/timeline.js 的 dayTimeline（和後台〈發文時間表〉同一份排程與判斷），資料是 /admin/api/overview（社群紀錄、寄送紀錄）＋ reach（標題、觀看）。
     供應鏈分析（網站 /supply/ 的文章，12-23 起不發粉專）讀 /admin/api/morning。排程失敗的工作（/admin/api/jobs）列在最上面，可以直接重跑（POST /admin/api/rerun）。
   - 求職：/admin/api/career（後台代讀「求職投遞紀錄」試算表，帶 CAREER_KEY 才有每一筆紀錄）。
-  - 英文：每天推一段英文深度對談（/admin/api/english，tool/english.js 挑），喜歡／不對味 POST 回去調口味。
+  - 英文：每天一支短聽力（/admin/api/english，tool/english.js 換），喜歡／不對味 POST 回去調口味。
   - 勵志：2026-12-23 從使用者 3849 支抖音收藏裡挑的 220 支（motivation.json，靜態檔，一樣在 Access 後面），每天推一支，看過／換一支記在這支手機（boss_mot）。
   - 手機上存的快取（boss_cache）不含讀者 Email：總覽只留時間表要的欄位，各時段只留人數。
   - iPhone 用 Safari 打開 → 分享 → 加入主畫面。在電腦上打開（localhost）會用示意資料。
@@ -361,11 +361,14 @@
   mark { background:var(--tint2); color:inherit; border-radius:3px; } .fd-e { padding:4px; } .fd-e p { margin:0; font-size:13px; color:var(--muted); } .fd-e .bt { margin-top:10px; }
   /* 英文：同一頁播放和句子（12-24） */
   .yt iframe { position:absolute; inset:0; width:100%; height:100%; border:0; } .yt-b { display:block; width:100%; height:100%; padding:0; border:0; background:none; cursor:pointer; position:relative; } .whero { background:var(--warm); } .whero .yt { width:100%; height:auto; min-height:0; align-self:center; } @media (max-width:1180px) { body.w .whero { grid-template-columns:minmax(0,1fr); } }
-  .en-g { display:grid; gap:10px; margin-top:10px; } .en-g > div { display:grid; gap:10px; align-content:start; min-width:0; } body.w .en-g { grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:20px; margin-top:20px; align-items:start; } body.w .en-g > div { gap:20px; }
+  .en-g { display:grid; gap:10px; margin-top:10px; align-items:start; } .en-g > section { min-width:0; } body.w .en-g { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); grid-template-rows:auto 1fr; gap:20px; margin-top:20px; } body.w #enqz { grid-column:1; grid-row:1 / span 2; } body.w #enbf { grid-column:2; grid-row:1; } body.w #enph { grid-column:2; grid-row:2; }
   .en-n { padding:16px; } body.w .en-n { padding:20px 24px 24px; } .en-n .pts { max-width:none; } .en-n .who { margin:0 0 12px; font-size:15px; line-height:24px; color:var(--ink2); }
-  .ph { padding:14px 0; border-top:1px solid var(--hair); } .go-hd + .ph { border-top:0; padding-top:4px; } .ph:last-child { padding-bottom:0; } .ph .a { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; } .ph .a b { font-size:17px; line-height:26px; font-weight:700; } .ph .a span { font-size:15px; line-height:24px; color:var(--acc-t); }
-  .ph .qt { display:flex; align-items:flex-start; gap:10px; width:100%; text-align:left; font:inherit; font-size:15px; line-height:23px; color:var(--ink); background:var(--fill); border:0; border-radius:10px; padding:10px 12px; margin:8px 0; cursor:pointer; } .ph .qt:hover { background:var(--press, var(--fill)); } .ph .qt span { flex:1; min-width:0; } .ph .qt small { flex:none; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; } .ph .qt i { flex:none; width:0; height:0; margin:6px 0 0 2px; border-left:9px solid var(--acc); border-top:6px solid transparent; border-bottom:6px solid transparent; }
-  .ph p { margin:0; font-size:15px; line-height:23px; color:var(--ink2); } .ph .z { font-size:13px; line-height:20px; color:var(--muted); }
+  .ph { padding:14px 0; border-top:1px solid var(--hair); } .who + .ph { border-top:0; padding-top:0; } .ph:last-child { padding-bottom:0; } .ph .a b { font-size:17px; line-height:26px; font-weight:700; } .ph .bt { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .ls { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 16px; border:0; border-radius:999px; background:var(--fill); color:var(--ink); font:inherit; font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; cursor:pointer; white-space:nowrap; } .ls:hover { filter:brightness(.97); } .ls.rv { color:var(--acc-t); } .ls i { width:0; height:0; border-left:9px solid var(--acc); border-top:6px solid transparent; border-bottom:6px solid transparent; }
+  .ph .an { margin-top:12px; padding:12px 16px; border-radius:12px; background:var(--key); } .ph .an b { font-size:20px; line-height:28px; font-weight:700; } .ph p { margin:4px 0 0; font-size:15px; line-height:23px; color:var(--ink2); } .ph .z, .go .ans .z { font-size:13px; line-height:20px; color:var(--muted); }
+  .qz { padding:16px 0; border-top:1px solid var(--hair); } .go-hd + .qz { border-top:0; padding-top:4px; } .qz:last-child { padding-bottom:0; } .qz p { margin:0 0 10px; font-size:17px; line-height:25px; font-weight:600; } .op { display:grid; gap:8px; }
+  .op button { display:flex; align-items:center; gap:12px; min-height:44px; padding:10px 14px; border:1px solid var(--hair); border-radius:12px; background:none; color:var(--ink); font:inherit; font-size:15px; line-height:22px; text-align:left; cursor:pointer; } .op button:not(:disabled):hover { background:var(--fill); } .op button:disabled { cursor:default; color:var(--muted); opacity:1; } .op .ok { background:var(--key); border-color:transparent; color:var(--ink) !important; font-weight:600; } .op .no { background:var(--fill); border-color:transparent; } .op em { margin-left:auto; flex:none; font-style:normal; font-size:13px; font-weight:600; color:var(--acc-t); } .op .no em { color:var(--muted); }
+  .qz .ex { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin-top:12px; font-size:15px; line-height:23px; color:var(--ink2); } .qz .ex span { flex:1 1 200px; } .hr { padding-top:16px; border-top:1px solid var(--hair); } .hr h4 { margin:0 0 8px; font-size:15px; line-height:24px; font-weight:700; } .hr .pts { margin-bottom:14px; }
   .go .ans .eq { color:var(--ink2); margin-top:4px; } .go .ans b[lang] { font-size:20px; line-height:30px; }
 </style>
 </head>
@@ -382,7 +385,7 @@
 </div></nav>
 <script src="job.js?v=937ff321"></script>
 <script src="state.js?v=44749a23"></script>
-<script src="learn.js?v=144d299d"></script>
+<script src="learn.js?v=b3012d53"></script>
 <script src="/admin/rules.js"></script>
 <script src="/admin/timeline.js"></script>
 <script>
@@ -588,57 +591,88 @@ function pageJob() {
   return (DEMO ? '<div class="demo">示意資料（在電腦上預覽），正式版讀真實資料</div>' : '') + '<div class="top jtop"><div><h1>' + esc(m.title) + '</h1><p class="jsub">' + esc(m.sub) + '</p></div></div>' + jobBody(m, c);
 }
 
-// ===== 英文：每天推一段英文深度對談（tool/english.js 挑，state/english.json）=====
-// 使用者 12-22：「給我一些我喜歡看的深度英文對談，但關鍵是我要很喜歡」「不需要有今天聽完了，我只需要你推薦給我」
+// ===== 英文：每天一支短聽力（片單 data/english/listen.json，tool/english.js 換，state/english.json）=====
+// 使用者 12-24：「我是想要學習聽力，尤其是 5 分鐘左右」「勵志影片跟一些名人訪談」「依據我的喜好，讓我願意去聽有深度的英文聽力」
+// 使用者 12-22：「關鍵是我要很喜歡」「不需要有今天聽完了，我只需要你推薦給我」
 let FB = {};
 try { FB = JSON.parse(localStorage.getItem('boss_en_fb') || '{}'); } catch (e) { }
 const mmss = t => Math.floor(t / 60) + ':' + pad(t % 60);
 const ytUrl = p => 'https://www.youtube.com/watch?v=' + encodeURIComponent(p.id) + (p.start ? '&t=' + p.start + 's' : '');
 const fbOf = (e, id) => FB[id] != null ? FB[id] : ((e.feedback || {})[id] || {}).v || 0;
-// 同一頁播放：點縮圖或句子就在原地播，跳到那一秒；不能嵌入的影片還有「在 YouTube 打開」（12-24）
-let ENP = null;  // { id, t }，正在播的那支
-const enFrame = () => '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(ENP.id) + '?autoplay=1&playsinline=1&rel=0&cc_load_policy=1&cc_lang_pref=en&hl=zh-TW&start=' + ENP.t + '" title="今天的英文" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+// 同一頁播放：第一次開播才載入 YouTube，之後點題目或說法只跳秒數，不重新載入；stop 是聽到哪一秒自己停
+const YTN = 'https://www.youtube-nocookie.com';
+let ENP = null, ENR = 1;  // { id, t, stop, cc }，正在播的那支；ENR 播放速度
+const ytf = () => document.querySelector('#enyt iframe');
+const ytCmd = (f, a) => { const x = ytf(); if (x) x.contentWindow.postMessage(JSON.stringify({ event: 'command', func: f, args: a || [] }), YTN); };
+const enFrame = () => '<iframe src="' + YTN + '/embed/' + encodeURIComponent(ENP.id) + '?autoplay=1&playsinline=1&rel=0&enablejsapi=1' + (ENP.cc ? '&cc_load_policy=1&cc_lang_pref=en' : '') + '&hl=zh-TW&start=' + Math.floor(ENP.t) + '&origin=' + encodeURIComponent(location.origin) + '" title="今天的英文" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
 const enVideo = (p, img) => ENP && ENP.id === p.id ? '<div class="yt" id="enyt">' + enFrame() + '</div>'
-  : '<div class="yt" id="enyt"><button class="yt-b" data-play="' + p.start + '" aria-label="播放，從 ' + mmss(p.start) + ' 開始"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(p.id) + '/' + img + '.jpg" onerror="this.onerror=null;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')" alt=""><span class="play">' + PLAY + '</span>' + (p.start ? '<span class="from">從 ' + mmss(p.start) + ' 開始</span>' : '') + '</button></div>';
-function enPlay(id, t) {
-  ENP = { id, t }; const y = document.getElementById('enyt'); if (!y) return;
-  y.innerHTML = enFrame(); const b = y.getBoundingClientRect();
-  if (b.top < 60 || b.top > innerHeight * .5) y.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  : '<div class="yt" id="enyt"><button class="yt-b" data-play="0" aria-label="播放"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(p.id) + '/' + img + '.jpg" onerror="this.onerror=null;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')" alt=""><span class="play">' + PLAY + '</span><span class="from">' + mmss(p.sec || p.seg * 60) + '</span></button></div>';
+function enPlay(id, t, stop, cc) {
+  const y = document.getElementById('enyt'); if (!y) return;
+  if (ytf() && ENP && ENP.id === id && cc == null) { ENP.t = t; ENP.stop = stop || 0; ENP.ok = 0; ytCmd('seekTo', [t, true]); ytCmd('playVideo'); }
+  else {
+    ENP = { id, t, stop: stop || 0, cc: !!cc, ok: 0 }; y.innerHTML = enFrame();
+    ytf().onload = () => { const x = ytf(); if (x) x.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), YTN); if (ENR !== 1) ytCmd('setPlaybackRate', [ENR]); };
+  }
+  const b = y.getBoundingClientRect(), top = 64;
+  if (b.top < top || b.bottom > innerHeight) y.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
-// 聽之前先知道、聽到這三件事、五句用得到的說法（tool/english_notes.js 每天整理，每一句都重聽對過）
+addEventListener('message', ev => {
+  if (ev.origin !== YTN || !ENP || !ENP.stop) return;
+  let j; try { j = JSON.parse(ev.data); } catch (e) { return; }
+  const s = j && j.info && j.info.currentTime; if (typeof s !== 'number') return;
+  if (s < ENP.stop) ENP.ok = 1; else if (ENP.ok) { ENP.stop = 0; ytCmd('pauseVideo'); }  // 先看到跳過去了，才開始等停
+});
+// 答過的題、翻開的說法：只留今天這支
+let ENA = { id: '', a: {}, r: {} };
+try { ENA = Object.assign(ENA, JSON.parse(localStorage.getItem('boss_en_a') || '{}')); } catch (e) { }
+const enA = p => { if (ENA.id !== p.id) ENA = { id: p.id, a: {}, r: {} }; return ENA; };
+const enSave = () => { try { localStorage.setItem('boss_en_a', JSON.stringify(ENA)); } catch (e) { } };
+const lsn = (t, s, n) => '<button class="ls" data-play="' + Math.max(0, t) + '" data-stop="' + s + '"><i aria-hidden="true"></i>' + n + ' ' + mmss(Math.max(0, t)) + '</button>';
+const ol = a => '<ol class="pts">' + a.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>';
+function enQuiz(p) {
+  const a = enA(p).a, Q = p.notes.quiz, n = Q.filter((q, i) => a[i] != null).length;
+  return '<div class="go-hd"><h3>聽完答 ' + Q.length + ' 題</h3><span>' + (n === Q.length ? '對 ' + Q.filter((q, i) => a[i] === q.a).length + ' 題' : n ? n + ' / ' + Q.length : '先不看字幕聽一遍') + '</span></div>'
+    + Q.map((q, i) => { const d = a[i] != null; return '<div class="qz"><p lang="en">' + (i + 1) + '. ' + esc(q.q) + '</p><div class="op">' + q.o.map((o, k) => '<button lang="en" data-qa="' + i + '" data-k="' + k + '"' + (d ? ' disabled class="' + (k === q.a ? 'ok' : k === a[i] ? 'no' : '') + '"' : '') + '>' + esc(o) + (d && k === q.a ? '<em>正解</em>' : d && k === a[i] ? '<em>你選的</em>' : '') + '</button>').join('') + '</div>' + (d ? '<div class="ex"><span>' + esc(q.x) + '</span>' + lsn(q.t, q.t + 25, '重聽') + '</div>' : '') + '</div>'; }).join('')
+    + (n === Q.length && p.notes.hear.length ? '<div class="hr"><h4>這段講了三件事</h4>' + ol(p.notes.hear) + '<button class="' + (WIDE ? 'wbtn' : 'btn sm') + '" data-cc="1">開英文字幕，再聽一遍</button></div>' : '');
+}
+const enPh = p => '<div class="go-hd"><h3>這句怎麼說</h3><span>明天起在三分鐘考你</span></div><p class="who">看中文，聽那一句，猜他用了哪幾個字</p>' + p.notes.ph.map((x, i) => '<div class="ph"><div class="a"><b>' + esc(x.zh) + '</b></div><div class="bt">' + lsn(x.t - 3, x.t + 5, '聽這句') + (enA(p).r[x.k] ? '' : '<button class="ls rv" data-rv="' + i + '">看英文</button>') + '</div>' + (ENA.r[x.k] ? '<div class="an"><b lang="en">' + esc(x.en) + '</b><p lang="en">' + esc(x.ex) + '</p><p class="z">' + esc(x.exzh) + '</p></div>' : '') + '</div>').join('');
 function enNotes(p, card) {
-  const n = p.notes; if (!n) return ['', ''];
-  const ol = a => '<ol class="pts">' + a.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>', sec = (t, r, b) => '<section class="' + card + ' en-n"><div class="go-hd"><h3>' + t + '</h3>' + (r ? '<span>' + r + '</span>' : '') + '</div>' + b + '</section>';
-  return [(n.before && n.before.length ? sec('聽之前先知道', '', (n.who ? '<p class="who">' + esc(n.who) + '</p>' : '') + ol(n.before)) : '') + (n.hear && n.hear.length ? sec('這段在講什麼', '', (ENH ? ol(n.hear) : '<p class="who">先聽，聽完再對自己抓到幾個重點</p><button class="' + (WIDE ? 'wbtn' : 'btn sm') + '" id="enhear">看三個重點</button>')) : ''),
-    n.ph && n.ph.length ? sec(n.ph.length + ' 句用得到的說法', '會進三分鐘考你', n.ph.map(x => '<div class="ph"><div class="a"><b lang="en">' + esc(x.en) + '</b><span>' + esc(x.zh) + '</span></div><button class="qt" data-play="' + Math.max(0, x.t - 3) + '" aria-label="播放這一句"><i aria-hidden="true"></i><span lang="en">' + esc(x.q) + '</span><small>' + mmss(Math.max(0, x.t)) + '</small></button><p lang="en">' + esc(x.ex) + '</p><p class="z">' + esc(x.exzh) + '</p></div>').join('')) : ''];
+  const n = p.notes; if (!n || !n.quiz) return '';
+  const sec = (id, b) => '<section class="' + card + ' en-n"' + (id ? ' id="' + id + '"' : '') + '>' + b + '</section>';
+  return '<div class="en-g">' + sec('enbf', '<div class="go-hd"><h3>聽之前先知道</h3></div><p class="who">' + esc(n.who) + '</p>' + ol(n.before)) + sec('enqz', enQuiz(p)) + sec('enph', enPh(p)) + '</div>';
 }
-let ENH = false;
+const enSpeed = () => '<button class="' + (WIDE ? 'wbtn' : '') + (ENR < 1 ? ' on' : '') + '" data-rate="1" aria-pressed="' + (ENR < 1) + '">' + (WIDE ? '放慢 0.75 倍' : '放慢') + '</button>';
+function enWire(p) {
+  const Q = (s, f) => document.querySelectorAll(s).forEach(b => b.onclick = () => f(b)), put = (id, h) => { document.getElementById(id).innerHTML = h; enWire(p); };
+  Q('[data-play]', b => enPlay(p.id, Number(b.dataset.play), Number(b.dataset.stop || 0)));
+  Q('[data-cc]', () => enPlay(p.id, 0, 0, true));
+  Q('[data-qa]', b => { const a = enA(p).a; if (a[b.dataset.qa] != null) return; a[b.dataset.qa] = Number(b.dataset.k); enSave(); put('enqz', enQuiz(p)); });
+  Q('[data-rv]', b => { enA(p).r[p.notes.ph[b.dataset.rv].k] = 1; enSave(); put('enph', enPh(p)); });
+  Q('[data-rate]', b => { ENR = ENR < 1 ? 1 : .75; b.classList.toggle('on', ENR < 1); b.setAttribute('aria-pressed', ENR < 1); if (ytf()) ytCmd('setPlaybackRate', [ENR]); else enPlay(p.id, 0); });
+}
+const enTomorrow = (ps, w) => { const s = ps.slice(1).filter(q => !q.long), l = ps.slice(1).filter(q => q.long); return [['接下來', s, 1], ['想聽久一點', l, 0]].filter(x => x[1].length).map(([t, a, sh]) => w(t, a, q => sh ? esc(q.channel) + '・' + esc(q.tag) + '・' + q.seg + ' 分鐘' : esc(q.channel) + '・' + esc(q.tag) + (q.minutes ? '・' + q.minutes + ' 分鐘' : ''))).join(''); };
 function pageEn() {
-  let h = pageHead('英文', '每天一段你會喜歡的英文對談');
+  let h = pageHead('英文', '每天一支你會想聽的短聽力');
   const e = D.english;
   if (!e) return h + '<div class="card"><div class="empty">' + (ERR.english ? esc(ERR.english) : '讀取中…') + '</div></div>';
   const ps = (e.picks || []).filter(p => fbOf(e, p.id) >= 0);
   if (!ps.length) return h + '<div class="card"><div class="empty">' + esc(e.msg || '正在挑下一支，約 1–2 分鐘後重新整理') + '</div></div>';
   const p = ps[0], v = fbOf(e, p.id);
-  const N = enNotes(p, 'card');
-  h += C1 + '<div class="card">' + enVideo(p, 'hqdefault') + '<div class="pad">'
-    + '<div class="s" style="margin:0">' + esc(p.channel) + '</div><div class="en-t">' + esc(p.zh || p.title) + '</div><div class="en-w">' + esc(p.why) + '</div>'
-    + '<div class="tags"><span class="pill">' + esc(p.tag) + '</span><span class="pill">聽 ' + p.seg + ' 分鐘</span>' + (p.minutes ? '<span class="pill">整集 ' + p.minutes + ' 分鐘</span>' : '') + '</div>'
-    + '<div class="s en-o">' + esc(p.title) + '・<a href="' + ytUrl(p) + '" target="_blank" rel="noopener" style="color:var(--acc)">在 YouTube 打開</a></div>'
-    + '<div class="fb"><button data-fb="1" data-id="' + esc(p.id) + '" class="' + (v > 0 ? 'on' : '') + '">' + (v > 0 ? '喜歡 ✓' : '喜歡') + '</button><button data-fb="-1" data-id="' + esc(p.id) + '">不對味，換一支</button></div>'
-    + (NOTE.en ? '<div class="s" style="margin-top:8px;white-space:normal">' + esc(NOTE.en) + '</div>' : '') + '</div></div>';
-  if (N[0] || N[1]) h += '<div class="en-g"><div>' + N[0] + '</div><div>' + N[1] + '</div></div>';
-  h += C2;
-  if (ps.length > 1) h += '<h2>接下來幾天</h2><div class="card">' + ps.slice(1).map(q => '<a class="row" href="' + ytUrl(q) + '" target="_blank" rel="noopener"><div class="g"><div class="t">' + esc(q.zh || q.title) + '</div><div class="s">' + esc(q.channel) + '・' + esc(q.tag) + (q.minutes ? '・' + q.minutes + ' 分鐘' : '') + '</div></div>' + (fbOf(e, q.id) > 0 ? '<span class="st ok">喜歡</span>' : '') + '</a>').join('') + '</div>';
+  h += '<div class="card">' + enVideo(p, 'hqdefault') + '<div class="pad">'
+    + '<div class="s" style="margin:0">' + esc(p.channel) + '・' + esc(p.tag) + '・' + p.seg + ' 分鐘</div><div class="en-t">' + esc(p.zh || p.title) + '</div>' + (p.why ? '<div class="en-w">' + esc(p.why) + '</div>' : '')
+    + '<div class="fb" style="grid-template-columns:repeat(3,1fr)">' + enSpeed() + '<button data-fb="1" data-id="' + esc(p.id) + '" class="' + (v > 0 ? 'on' : '') + '">' + (v > 0 ? '喜歡 ✓' : '喜歡') + '</button><button data-fb="-1" data-id="' + esc(p.id) + '">換一支</button></div>'
+    + '<div class="s en-o"><a href="' + ytUrl(p) + '" target="_blank" rel="noopener" style="color:var(--acc)">在 YouTube 打開</a></div>'
+    + (NOTE.en ? '<div class="s" style="margin-top:8px;white-space:normal">' + esc(NOTE.en) + '</div>' : '') + '</div></div>' + enNotes(p, 'card');
+  h += enTomorrow(ps, (t, a, m) => '<h2>' + t + '</h2><div class="card">' + a.map(q => '<a class="row" href="' + ytUrl(q) + '" target="_blank" rel="noopener"><div class="g"><div class="t">' + esc(q.zh || q.title) + '</div><div class="s">' + m(q) + '</div></div></a>').join('') + '</div>');
   const liked = Object.entries(e.feedback || {}).filter(([id, f]) => fbOf(e, id) > 0 && f.title).sort((a, b) => a[1].at < b[1].at ? 1 : -1).slice(0, 5);
   if (liked.length) h += '<h2>你喜歡過的</h2><div class="card">' + liked.map(([id, f]) => '<a class="row" href="https://www.youtube.com/watch?v=' + encodeURIComponent(id) + '" target="_blank" rel="noopener"><div class="g"><div class="t" style="font-weight:400">' + esc(f.title) + '</div><div class="s">' + esc(f.channel) + '</div></div></a>').join('') + '</div>';
-  h += '<p class="note">每天早上挑好，按喜歡或不對味，之後的推薦會照你的口味調</p>';
-  return h;
+  return h + '<p class="note">按喜歡或換一支，之後會多排你愛聽的類型</p>';
 }
 async function sendFb(btn) {
   const id = btn.dataset.id, cur = fbOf(D.english || {}, id), v = Number(btn.dataset.fb) === cur ? 0 : Number(btn.dataset.fb);
   FB[id] = v; try { localStorage.setItem('boss_en_fb', JSON.stringify(FB)); } catch (e) { }
-  NOTE.en = v < 0 ? '記下了，正在換一支，約 3 分鐘後重新整理' : '';
+  NOTE.en = v < 0 ? '換好了，這一類之後會少排' : '';
   if (v < 0) ENP = null;
   if (ENP) { btn.classList.toggle('on', v > 0); btn.textContent = v > 0 ? '喜歡 ✓' : '喜歡'; } else render();
   const r = DEMO ? { ok: true } : await fetch('/admin/api/english', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify({ id, v }) })
@@ -830,8 +864,8 @@ const wBars = rows => { const max = Math.max(1, ...rows.map(x => x[1])); return 
 function cardEn(cls) {
   const e = D.english, p = e && (e.picks || []).filter(x => fbOf(e, x.id) >= 0)[0];
   if (!p) return '<div class="wc ' + cls + '"><div class="wc-h"><h2>今天的英文</h2></div>' + wFill('english', e && esc(e.msg || '正在挑下一支')) + '</div>';
-  return '<div class="wc warm en-c ' + cls + '"><a href="' + ytUrl(p) + '" target="_blank" rel="noopener" class="yt" aria-label="在 YouTube 打開今天的英文"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(p.id) + '/maxresdefault.jpg" onerror="this.onerror=null;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')" alt="" loading="lazy"><span class="play">' + PLAY + '</span>' + (p.start ? '<span class="from">從 ' + mmss(p.start) + ' 開始</span>' : '') + '</a>'
-    + '<div class="c"><div class="k one">今天的英文・' + esc(p.channel) + '・聽 ' + p.seg + ' 分鐘</div><b><a href="#en">' + esc(p.zh || p.title) + '</a></b><div class="w">' + esc(p.why) + '</div></div></div>';
+  return '<div class="wc warm en-c ' + cls + '"><a href="#en" class="yt" aria-label="聽今天的英文"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(p.id) + '/maxresdefault.jpg" onerror="this.onerror=null;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')" alt="" loading="lazy"><span class="play">' + PLAY + '</span>' + '<span class="from">' + mmss(p.sec || p.seg * 60) + '</span></a>'
+    + '<div class="c"><div class="k one">今天的英文・' + esc(p.channel) + '・' + p.seg + ' 分鐘</div><b><a href="#en">' + esc(p.zh || p.title) + '</a></b><div class="w">' + esc(p.why) + '</div></div></div>';
 }
 function cardMo(cls) {
   if (!MO) return '<div class="wc ' + cls + '"><div class="wc-h"><h2>今天的勵志</h2></div><div class="wempty">' + (MOERR ? esc(MOERR) : '讀取中…') + '</div></div>';
@@ -897,19 +931,17 @@ function deskJob() {
   return deskTitle(esc(m.title), esc(m.sub), b) + jobBody(m, c);
 }
 function deskEn() {
-  let h = deskTitle('英文', '每天一段你會喜歡的英文深度對談');
+  let h = deskTitle('英文', '每天一支你會想聽的短聽力');
   const e = D.english;
   if (!e) return h + wEmpty(ERR.english ? esc(ERR.english) : '讀取中…');
   const ps = (e.picks || []).filter(p => fbOf(e, p.id) >= 0);
   if (!ps.length) return h + wEmpty(esc(e.msg || '正在挑下一支，約 1–2 分鐘後重新整理'));
   const p = ps[0], v = fbOf(e, p.id);
-  const N = enNotes(p, 'wc');
   h += '<div class="wc whero">' + enVideo(p, 'maxresdefault')
-    + '<div class="tx warm"><div class="k">' + esc(p.channel) + '・' + esc(p.tag) + '・聽 ' + p.seg + ' 分鐘' + (p.minutes ? '（整集 ' + p.minutes + '）' : '') + '</div><h3>' + esc(p.zh || p.title) + '</h3><div class="w">' + esc(p.why) + '</div><div class="o">' + esc(p.title) + '</div>'
-    + '<div class="wbtns" style="margin-top:auto;padding-top:24px"><button class="wbtn pri" data-play="' + p.start + '">從 ' + mmss(p.start) + ' 開始聽</button><a class="wbtn" href="' + ytUrl(p) + '" target="_blank" rel="noopener">在 YouTube 打開</a><button class="wbtn' + (v > 0 ? ' on' : '') + '" data-fb="1" data-id="' + esc(p.id) + '">' + (v > 0 ? '喜歡 ✓' : '喜歡') + '</button><button class="wbtn" data-fb="-1" data-id="' + esc(p.id) + '">換一支</button></div>'
-    + (NOTE.en ? '<div class="o">' + esc(NOTE.en) + '</div>' : '') + '</div></div>';
-  if (N[0] || N[1]) h += '<div class="en-g"><div>' + N[0] + '</div><div>' + N[1] + '</div></div>';
-  if (ps.length > 1) h += '<div class="wc-h" style="padding:20px 2px 0"><h2>接下來幾天</h2></div><div class="wg wg3" style="margin-top:8px">' + ps.slice(1, 4).map(q => '<div class="wc"><a class="wth" href="' + ytUrl(q) + '" target="_blank" rel="noopener"><div class="yt"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(q.id) + '/hqdefault.jpg" alt="" loading="lazy"><span class="play">' + PLAY + '</span></div><div class="c"><b>' + esc(q.zh || q.title) + '</b><span>' + esc(q.channel) + '・' + esc(q.tag) + (q.minutes ? '・' + q.minutes + ' 分鐘' : '') + '</span></div></a></div>').join('') + '</div>';
+    + '<div class="tx warm"><div class="k">' + esc(p.channel) + '・' + esc(p.tag) + '・' + p.seg + ' 分鐘</div><h3>' + esc(p.zh || p.title) + '</h3><div class="w">' + esc(p.why) + '</div><div class="o">' + esc(p.title) + '</div>'
+    + '<div class="wbtns" style="margin-top:auto;padding-top:24px"><button class="wbtn pri" data-play="0">從頭聽</button>' + enSpeed() + '<button class="wbtn' + (v > 0 ? ' on' : '') + '" data-fb="1" data-id="' + esc(p.id) + '">' + (v > 0 ? '喜歡 ✓' : '喜歡') + '</button><button class="wbtn" data-fb="-1" data-id="' + esc(p.id) + '">換一支</button><a class="wbtn" href="' + ytUrl(p) + '" target="_blank" rel="noopener">在 YouTube 打開</a></div>'
+    + (NOTE.en ? '<div class="o">' + esc(NOTE.en) + '</div>' : '') + '</div></div>' + enNotes(p, 'wc');
+  h += enTomorrow(ps, (t, a, m) => '<div class="wc-h" style="padding:20px 2px 0"><h2>' + t + '</h2></div><div class="wg wg3" style="margin-top:8px">' + a.slice(0, 3).map(q => '<div class="wc"><a class="wth" href="' + ytUrl(q) + '" target="_blank" rel="noopener"><div class="yt"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(q.id) + '/hqdefault.jpg" alt="" loading="lazy"><span class="play">' + PLAY + '</span></div><div class="c"><b>' + esc(q.zh || q.title) + '</b><span>' + m(q) + '</span></div></a></div>').join('') + '</div>');
   const liked = Object.entries(e.feedback || {}).filter(([id, f]) => fbOf(e, id) > 0 && f.title).sort((a, b) => a[1].at < b[1].at ? 1 : -1).slice(0, 8);
   if (liked.length) h += wCard('你喜歡過的', '', liked.map(([id, f]) => '<a class="wl" href="https://www.youtube.com/watch?v=' + encodeURIComponent(id) + '" target="_blank" rel="noopener"><div class="g">' + esc(f.title) + '</div><span class="r">' + esc(f.channel) + '</span></a>').join(''));
   return h;
@@ -957,7 +989,7 @@ function goQuiz(card, btn) {
   if (!c) { const t = FMLearn.dayNo(toDay()), r = Object.values(ST_.all('card')).map(FMLearn.parse).filter(x => x && x.last === t), bad = r.filter(x => !x.g).length; return h + '<p class="q">今天的題目答完了</p><p class="ask">' + (r.length ? (bad ? '記得 ' + (r.length - bad) + ' 題，忘記的 ' + bad + ' 題明天再考一次' : '都記得，下次隔久一點再考') : '明天再來') + '</p></section>'; }
   const open = GA === c.k;
   return h + '<p class="from">' + esc(c.from) + '</p><p class="q">' + esc(c.q) + '</p><p class="ask">' + esc(c.ask) + '，先在心裡講一遍</p>'
-    + (open ? '<div class="ans">' + (c.kind === '英文' ? '<b lang="en">' + esc(c.a[0]) + '</b><p class="eq" lang="en">' + esc(c.a[1]) + '</p><p class="eq" lang="en">' + esc(c.a[2]) + '</p>' : c.a.length > 1 ? '<ol class="pts">' + c.a.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' : '<p>' + esc(c.a[0]) + '</p>') + (c.kind === '勵志' ? '' : aTo(c.u, c.kind === '日報' ? '看那天的日報' : c.kind === '英文' ? '聽原句' : '看完整說明')) + '</div><div class="bt"><button class="' + btn + ' pri" data-gr="1">記得</button><button class="' + btn + '" data-gr="0">忘了</button></div>'
+    + (open ? '<div class="ans">' + (c.kind === '英文' ? '<b lang="en">' + esc(c.a[0]) + '</b><p class="eq" lang="en">' + esc(c.a[1]) + '</p><p class="eq z">' + esc(c.a[2]) + '</p>' : c.a.length > 1 ? '<ol class="pts">' + c.a.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' : '<p>' + esc(c.a[0]) + '</p>') + (c.kind === '勵志' ? '' : aTo(c.u, c.kind === '日報' ? '看那天的日報' : c.kind === '英文' ? '聽原句' : '看完整說明')) + '</div><div class="bt"><button class="' + btn + ' pri" data-gr="1">記得</button><button class="' + btn + '" data-gr="0">忘了</button></div>'
       : '<div class="bt"><button class="' + btn + ' pri" id="goans">看答案</button></div>') + '</section>';
 }
 function goNews(card) {
@@ -1067,8 +1099,8 @@ function render(auto) {
   const cat = document.getElementById('ask'), need = cmdModel(Date.now()).X.length;
   if (cat) { cat.classList.toggle('need', need > 0); cat.setAttribute('aria-label', need ? '助手，有 ' + need + ' 件事要你處理' : '助手'); }
   document.querySelectorAll('[data-fb]').forEach(b => b.onclick = () => sendFb(b));
-  const ep = r === 'en' && ((D.english || {}).picks || []).find(p => fbOf(D.english, p.id) >= 0); if (ep) document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => enPlay(ep.id, Number(b.dataset.play)));
-  const eh = document.getElementById('enhear'); if (eh) eh.onclick = () => { ENH = true; const o = eh.parentElement; o.querySelector('.who').remove(); eh.outerHTML = '<ol class="pts">' + ep.notes.hear.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>'; };
+  const ep = r === 'en' && ((D.english || {}).picks || []).find(p => fbOf(D.english, p.id) >= 0); if (ep) enWire(ep);
+
   const cm = document.getElementById('cmore'); if (cm) cm.onclick = () => { CN += 25; render(); };
   const ja = document.getElementById('jall'); if (ja) ja.onclick = () => { JA = !JA; CN = 25; render(); const l = document.getElementById('jlist'); if (l) l.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
   document.querySelectorAll('[data-write]').forEach(b => b.onclick = () => { JW = JW === b.dataset.write ? '' : b.dataset.write; render(); });
@@ -1124,11 +1156,10 @@ function demo(k) {
       channels: [{ name: '硅谷101', videos: [{ state: 'published' }, { state: 'published' }, { state: 'waiting' }] }, { name: '滢洁投資圈', videos: [{ state: 'scheduled' }, { state: 'published' }, { state: 'backlog' }] }] };
   }
   if (k === 'english') return { ok: true, date: tp, feedback: {}, picks: [
-    { id: 'demo0000001', channel: 'Acquired', tag: '公司故事', title: 'TSMC (Remastered)', zh: '台積電怎麼讓全世界離不開它', why: '從張忠謀 1987 年的賭注講到晶圓代工為什麼只有一家贏，跟你愛看的公司崛起故事同一型', start: 1930, seg: 26, minutes: 190, notes: { who: '兩位主持人是做創投的朋友，專門講大公司的歷史', before: ['晶圓代工是只幫別人做晶片，自己不設計、不賣自己的品牌', '1987 年的時候，大家都認為晶片公司一定要有自己的工廠', '張忠謀創業時已經 56 歲，之前在德州儀器做了 25 年'], hear: ['示意：第一個重點，講到為什麼沒有人看好這個模式', '示意：第二個重點，講到第一批客戶是怎麼來的', '示意：第三個重點，講到哪一個決定把對手甩開'],
-      ph: [['pull the plug', '喊停、終止計畫', 'nobody wanted to pull the plug on it', 'We had to pull the plug on the old server last night', '我們昨晚得把舊伺服器停掉'], ['get up to speed', '快速進入狀況', 'it took me months to get up to speed', 'I can get up to speed on a new system in about a week', '新系統我大概一週就能上手'], ['at the end of the day', '說到底', 'at the end of the day it is a people business', 'At the end of the day, users just want it to work', '說到底，使用者只希望東西能用'], ['make a call', '做決定', 'I had to make a call that night', 'My manager was away, so I had to make a call myself', '主管不在，所以我得自己決定'], ['on the same page', '想法一致', 'we were never on the same page about pricing', 'I sent a quick summary so everyone was on the same page', '我寄了一份摘要，讓大家的認知一致']].map((x, i) => ({ k: 'edemo00' + i, en: x[0], zh: x[1], q: x[2], ex: x[3], exzh: x[4], t: 1960 + i * 210 })) } },
-    { id: 'aaaaaaaaaaa', channel: 'Ringer NBA', tag: 'NBA', title: 'Sixers check-in', zh: '76 人這一季到底卡在哪', why: '聊恩比德的傷和陣容怎麼補，球迷視角但數據講得很清楚', start: 0, seg: 30, minutes: 64 },
-    { id: 'bbbbbbbbbbb', channel: 'Bg2 Pod', tag: '財經', title: 'AI capex', zh: '科技巨頭砸錢蓋機房會不會變泡沫', why: '兩位投資人用財報數字吵 AI 投資回不回得來，很像股癌在聊的題目', start: 610, seg: 30, minutes: 95 },
-    { id: 'ccccccccccc', channel: 'Dwarkesh Patel', tag: '科技', title: 'Energy', zh: '晶片之後，下一個卡脖子的是電力', why: '講資料中心缺電的真實數字，你做過機房會特別有感', start: 0, seg: 30, minutes: 120 }] };
+    ...[{"id":"gkFkIP2gKgY","channel":"Lex Clips","tag":"科技","title":"Jensen Huang explains why Taiwan is so good at semiconductor engineering | Lex Fridman","minutes":null,"zh":"黃仁勳：台灣為什麼做得出全世界的晶片","why":"逛夜市之前的閒聊，他從 1950 年代的一個台灣官員講起，一路講到麥可戴爾怎麼靠台灣主機板起家","start":0,"seg":7,"sec":420,"notes":{"who":"Lex Fridman 在台灣街頭訪問 NVIDIA 創辦人黃仁勳","before":["re-industrialize 是把製造業重新蓋回來，他一直用這個字講美國","飛利浦是荷蘭家電公司，台積電和艾司摩爾早期都和它有關","晶片組 chipset 是主機板上負責溝通的晶片，1980 年代台灣靠它起家"],"quiz":[{"q":"Why does he say now is a good time to build factories in the US?","o":["Labor is cheaper than before","Demand for AI is so strong that companies can afford it","The government pays for everything"],"a":1,"t":115,"x":"AI 需求大到在哪裡蓋都負擔得起"},{"q":"What was missing when Taiwan helped set up chip factories in the US?","o":["Enough skilled people","Enough land","Enough electricity"],"a":0,"t":173,"x":"人才不夠，所以台灣派一批工程師過去教"},{"q":"How did Michael Dell get started, according to Jensen?","o":["He designed his own chips","He bought a factory in Taiwan","He bought motherboards from Taiwan and put PCs together"],"a":2,"t":329,"x":"買台灣主機板來組裝，加上微軟的系統就能賣電腦"}],"ph":[{"k":"e1rjo2ze","en":"plant the seed","zh":"種下種子、打下最初的基礎","t":276,"ex":"That first IT job planted the seed for my career","exzh":"第一份 IT 工作替我的職涯打下基礎"},{"k":"e0kms3jo","en":"take the opportunity","zh":"把握機會","t":137,"ex":"I took the opportunity to learn how the network was set up","exzh":"我趁機學會網路是怎麼架的"},{"k":"e1uani51","en":"in the early days","zh":"在早期","t":265,"ex":"In the early days, I fixed every laptop myself","exzh":"早期每台筆電都是我自己修"},{"k":"e1iqpr63","en":"go way back","zh":"認識很久、淵源很深","t":355,"ex":"My manager and I go way back","exzh":"我和我主管認識很久了"}],"hear":["他認為 AI 帶來的需求，是美國把製造業找回來最好的時機","台灣的起點是一位官員在 1950 年代就想把科技製造帶進來，後來才有飛利浦和台積電","IBM 公開規格，台灣工程師照著做晶片組，才讓戴爾這種小公司也能做電腦"]}},{"id":"tn3OdH4LqIY","channel":"60 Minutes","tag":"NBA","title":"The game that changed Charles Barkley's life | 60 Minutes","minutes":null,"zh":"巴克利：我高中只有一雙鞋，還要還給媽媽","why":"前 76 人球星回到老家，從每場比賽後媽媽來敲門收鞋，講到為什麼他說自己只是抽到好籤","start":0,"seg":5,"sec":306,"notes":{"who":"60 Minutes 的記者聊他們訪問巴克利的過程，中間穿插巴克利本人","before":["巴克利生涯前 8 年在 76 人，退休後成為電視上最敢講的球評","projects 在這裡指政府蓋的平價住宅，不是專案","junior college 是兩年制學院，球探比較少注意"],"quiz":[{"q":"When did big colleges start to notice him?","o":["After a Christmas tournament in his last year","After he won a national title","After his coach called them"],"a":0,"t":113,"x":"高三那年的聖誕節比賽，對上全國最好的高中球員"},{"q":"Why did his mom come to the door after each game?","o":["To drive him home","To take the basketball shoes back","To talk to the coach"],"a":1,"t":163,"x":"全家湊錢只買得起一雙，要穿一整季"},{"q":"How does he explain his success?","o":["He worked harder than anyone","His family had connections","He was lucky"],"a":2,"t":238,"x":"他說打掃旅館的人比他辛苦三倍"}],"ph":[{"k":"e0n3o1l9","en":"get past","zh":"跨過、不再放在心上","t":224,"ex":"It took me a while to get past that mistake","exzh":"那次失誤我花了一段時間才放下"},{"k":"e1m0fod7","en":"to be honest with you","zh":"老實跟你說","t":76,"ex":"To be honest with you, I have not used that tool before","exzh":"老實說，我沒用過那個工具"},{"k":"e0jijy8j","en":"never gets old","zh":"永遠不膩","t":108,"ex":"Helping someone fix a problem never gets old","exzh":"幫人解決問題，永遠不會膩"},{"k":"e0mxhywx","en":"make your parents proud","zh":"讓爸媽驕傲","t":268,"ex":"I moved here to study and make my parents proud","exzh":"我搬來讀書，想讓爸媽驕傲"}],"hear":["他到高三的聖誕節都沒有收過大學校的信，一場比賽改變了一切","從一雙鞋要穿一季，到 Nike 說寄給你的大概只夠穿一週","他把成功歸給運氣，希望走的時候有人說會想念他"]}},{"id":"MwixREUJOI0","channel":"South China Morning Post","tag":"人生建議","title":"Jack Ma career advice: You don��t have to be smart to be successful","minutes":null,"zh":"馬雲：20 歲到 60 歲，每十年該做什麼","why":"他說自己不懂技術也不懂管理，只做對一件事，然後把一輩子拆成五段來講","start":0,"seg":4,"sec":239,"notes":{"who":"阿里巴巴創辦人馬雲，在論壇上回答提問","before":["他講的是台灣人很熟的中式英文，節奏慢，適合暖身","globalization 是全球化，他中段一直在講這個","他創業前是英文老師，最後那段講的是老師教他的事"],"quiz":[{"q":"What does he say his job is?","o":["To know more than everyone","To make smart people work together","To write the technology plan"],"a":1,"t":31,"x":"找比自己聰明的人，讓他們能合作"},{"q":"What should you do between 20 and 30?","o":["Start your own company","Travel as much as you can","Follow a good boss and learn"],"a":2,"t":58,"x":"先跟一個好老闆，學會把事情做對"},{"q":"What should schools teach children?","o":["Things machines cannot catch up with","More facts and knowledge","How to repair machines"],"a":0,"t":178,"x":"教知識會輸給機器，要教機器學不來的"}],"ph":[{"k":"e0m8dd81","en":"afford to lose","zh":"輸得起","t":75,"ex":"At this stage, I can still afford to lose a few months","exzh":"這個階段，花幾個月去試我還輸得起"},{"k":"e1bg83nx","en":"good at","zh":"擅長","t":86,"ex":"I am good at explaining technical problems in plain words","exzh":"我擅長用白話解釋技術問題"},{"k":"e1e60j3l","en":"in trouble","zh":"有麻煩了","t":177,"ex":"If the backup fails, we are in trouble","exzh":"如果備份失敗，我們就麻煩了"},{"k":"e161nx0z","en":"catch up with","zh":"追上","t":198,"ex":"I need a day to catch up with the new system","exzh":"我需要一天跟上新系統"}],"hear":["領導者不用最懂，要會找比自己聰明的人，讓他們一起做事","20 多歲學、30 多歲試、40 多歲做擅長的、50 多歲帶年輕人","好老師會期待學生比自己更好，他說這讓他後來成為執行長"]}}],
+    { long: true, id: 'aaaaaaaaaaa', channel: 'Ringer NBA', tag: 'NBA', title: 'Sixers check-in', zh: '76 人這一季到底卡在哪', why: '聊恩比德的傷和陣容怎麼補，球迷視角但數據講得很清楚', start: 0, seg: 30, minutes: 64 },
+    { long: true, id: 'bbbbbbbbbbb', channel: 'Bg2 Pod', tag: '財經', title: 'AI capex', zh: '科技巨頭砸錢蓋機房會不會變泡沫', why: '兩位投資人用財報數字吵 AI 投資回不回得來，很像股癌在聊的題目', start: 610, seg: 30, minutes: 95 },
+    { long: true, id: 'ccccccccccc', channel: 'Dwarkesh Patel', tag: '科技', title: 'Energy', zh: '晶片之後，下一個卡脖子的是電力', why: '講資料中心缺電的真實數字，你做過機房會特別有感', start: 0, seg: 30, minutes: 120 }] };
   if (k === 'career') {
     // 都是假的公司；?job=reply 看有回覆的樣子、?job=empty 看沒有紀錄的樣子
     const S = (location.search.match(/job=(\w+)/) || [])[1], none = '（信中沒寫公司）', nt = '（信中沒寫職位）';

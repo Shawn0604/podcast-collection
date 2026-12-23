@@ -21,7 +21,7 @@
     ((L && L.news) || []).forEach(x => (x.e || []).forEach((e, i) => { const k = 'n' + x.d.replace(/-/g, '') + i; C[k] = { k, kind: '日報', from: md(x.d) + ' 日報', d: x.d, i, q: e, ask: '發生什麼事，會影響什麼', a: [x.t[i]], u: '/issues/' + x.d + '/' }; }));
     ((L && L.terms) || []).forEach(x => { C[x.k] = { k: x.k, kind: '名詞', from: '名詞', q: x.q, ask: '用一句話說給不懂的人聽', a: [x.a], en: x.en, u: x.u, m: x.m }; });
     ((L && L.topics) || []).forEach(x => { C[x.k] = { k: x.k, kind: '主題', from: '主題研究', q: x.q, ask: '重點是什麼', a: [x.a], u: x.u, m: x.m }; });
-    ((L && L.eng) || []).forEach(x => { C[x.k] = { k: x.k, kind: '英文', from: '英文，' + x.ch, q: x.zh, ask: '用英文怎麼說', a: [x.en, x.q, x.ex], u: 'https://www.youtube.com/watch?v=' + x.id + '&t=' + Math.max(0, x.t - 3) + 's', day: x.d }; });
+    ((L && L.eng) || []).forEach(x => { C[x.k] = { k: x.k, kind: '英文', from: '英文，' + x.ch, q: x.zh, ask: '用英文怎麼說', a: [x.en, x.ex, x.exzh], u: 'https://www.youtube.com/watch?v=' + x.id + '&t=' + Math.max(0, x.t - 3) + 's', day: x.d }; });
     (mo || []).forEach(x => { const s = String(x.id).slice(-6); if (has(s)) C['m' + s] = { k: 'm' + s, kind: '勵志', from: '勵志，你讀過', q: x.t, ask: '還記得哪幾點', a: x.p, u: '#mo' }; });
     return C;
   }
@@ -63,7 +63,7 @@
     (L.news || []).forEach(x => add('日報', x.s || x.h, [x.h].concat(x.t, x.en ? x.en.t : []), '/issues/' + x.d + '/', x.d));
     (L.supply || []).forEach(x => add('供應鏈分析', x.t, [x.l], x.u, x.d));
     (mo || []).forEach(x => add('勵志', x.t, x.p, '#mo', '', { mo: x.id }));
-    (L.eng || []).forEach(x => add('英文', x.en + '，' + x.zh, [x.q, x.ex], 'https://www.youtube.com/watch?v=' + x.id + '&t=' + Math.max(0, x.t - 3) + 's', x.d));
+    (L.eng || []).forEach(x => add('英文', x.en + '，' + x.zh, [x.ex, x.exzh], 'https://www.youtube.com/watch?v=' + x.id + '&t=' + Math.max(0, x.t - 3) + 's', x.d));
     (en || []).forEach(x => add('英文', x.zh || x.title, [x.title, x.why, x.channel], '#en'));
     const G = ['你寫的', '名詞和主題', '日報', '供應鏈分析', '勵志', '英文'];
     return G.map(g => ({ g, l: out.filter(x => x.g === g).sort((a, b) => b.r - a.r || (a.d < b.d ? 1 : a.d > b.d ? -1 : 0)) })).filter(x => x.l.length);
