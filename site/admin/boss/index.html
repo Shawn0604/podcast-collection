@@ -3,12 +3,13 @@
   老闆 App：https://fiveminute.today/admin/boss/
   2026-12-22 第 3 版（使用者：字太小、不直覺、待決定像亂給，寧願知道一天有哪些內容、啥時執行啥）
   → 參考 iOS 行事曆與內建 App：白底卡片、iOS 標準字級（標題 28、內文 15、次要 13），首頁改成〈今天〉的時間表。
-  - 四個分頁：今天（時間表）、數據（早上五分鐘＋供應鏈分析）、求職、英文。
+  - 五個分頁：今天（時間表）、數據（早上五分鐘＋供應鏈分析）、求職、英文、勵志。
   - 在 /admin 底下，和後台一樣由 Cloudflare Access 擋住，只有擁有者進得來。
   - 時間表：/admin/timeline.js 的 dayTimeline（和後台〈發文時間表〉同一份排程與判斷），資料是 /admin/api/overview（社群紀錄、寄送紀錄）＋ reach（標題、觀看）。
     供應鏈分析（早晨日報粉專）的貼文讀 /admin/api/morning。排程失敗的工作（/admin/api/jobs）列在最上面，可以直接重跑（POST /admin/api/rerun）。
   - 求職：/admin/api/career（後台代讀「求職投遞紀錄」試算表，帶 CAREER_KEY 才有每一筆紀錄）。
   - 英文：每天推一段英文深度對談（/admin/api/english，tool/english.js 挑），喜歡／不對味 POST 回去調口味。
+  - 勵志：2026-12-23 從使用者 3849 支抖音收藏裡挑的 220 支（motivation.json，靜態檔，一樣在 Access 後面），每天推一支，看過／換一支記在這支手機（boss_mot）。
   - 手機上存的快取（boss_cache）不含讀者 Email：總覽只留時間表要的欄位，各時段只留人數。
   - iPhone 用 Safari 打開 → 分享 → 加入主畫面。在電腦上打開（localhost）會用示意資料。
 -->
@@ -135,7 +136,11 @@
   .cal div { aspect-ratio:1; border-radius:7px; background:var(--fill); }
   .cal div.on { background:var(--ring); } .cal div.td { outline:2px solid var(--acc); outline-offset:1px; }
   nav { position:fixed; left:0; right:0; bottom:0; background:var(--tab); -webkit-backdrop-filter:blur(26px) saturate(180%); backdrop-filter:blur(26px) saturate(180%); border-top:0.5px solid var(--glass-line); padding:6px 0 calc(env(safe-area-inset-bottom) + 4px); }
-  nav .in { max-width:560px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); }
+  nav .in { max-width:560px; margin:0 auto; display:grid; grid-template-columns:repeat(5,1fr); }
+  .mo-c { font-size:13px; color:var(--acc); font-weight:600; }
+  .mo-t { font-size:20px; font-weight:600; line-height:1.4; margin:6px 0 4px; }
+  .mo-go { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:14px; padding:11px; border-radius:10px; background:var(--acc); color:#fff; text-decoration:none; font-size:15px; font-weight:600; }
+  .more { display:block; width:100%; font:inherit; font-size:15px; color:var(--acc); background:none; border:0; padding:12px; cursor:pointer; }
   nav a { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; font-weight:500; color:var(--muted); text-decoration:none; padding:2px 0; }
   nav a.on { color:var(--acc); }
   a, button { outline:none; } a:focus-visible, button:focus-visible { outline:2px solid var(--acc); outline-offset:2px; border-radius:8px; }
@@ -149,6 +154,7 @@
   <a href="#data" data-tab="data"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M10 20V5M15 20v-6M20 20V9"/></svg>數據</a>
   <a href="#job" data-tab="job"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="17" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 13h17"/></svg>求職</a>
   <a href="#en" data-tab="en"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8M8 4v2M5.5 6c.8 3 3 5.5 6 7"/><path d="M11 6c-.6 3-3 6-6.5 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/></svg>英文</a>
+  <a href="#mo" data-tab="mo"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-2.7-7-6.6 0-3 2-5 3.5-6.4.3 1.7 1.2 2.9 2.4 3.4C10.6 8 12 5.3 14.5 3c.4 3.2 4.5 5.7 4.5 11.1C19 18.2 16 21 12 21z"/><path d="M12 21c-1.7 0-3-1.2-3-2.9 0-1.6 1.3-2.6 2.2-3.6.4 1.1 1.1 1.6 1.8 1.8.3-.9.8-1.7 1.4-2.2.4 1.2 1.6 2.2 1.6 4 0 1.7-1.3 2.9-4 2.9z"/></svg>勵志</a>
 </div></nav>
 <script src="/admin/rules.js"></script>
 <script src="/admin/timeline.js"></script>
@@ -394,6 +400,47 @@ async function sendFb(btn) {
 }
 const PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l11-6.5z"/></svg>';
 
+// ===== 勵志：從抖音收藏挑出來的 220 支（motivation.json）=====
+// 使用者 12-23：「我想做勵志影片統整，但我大部分都收藏在抖音」「不是所有收藏都是勵志影片，你要自己判斷」
+let MO = null, MOERR = '', MF = '全部', MN = 25, MS = { seen: {}, skip: {}, day: '', id: '' };
+try { MS = Object.assign(MS, JSON.parse(localStorage.getItem('boss_mot') || '{}')); } catch (e) { }
+const saveMS = () => { try { localStorage.setItem('boss_mot', JSON.stringify(MS)); } catch (e) { } };
+const MSHORT = { '人生與心態': '心態', '認知與思維': '認知', '自律與行動': '自律', '創業與財富': '財富', '人物與演講': '人物' };
+const dyUrl = x => 'https://www.douyin.com/' + (x.k === 'n' ? 'note/' : 'video/') + x.id;
+function loadMo() {
+  fetch('motivation.json', { credentials: 'same-origin' }).then(r => { if (!r.ok) throw new Error('讀不到（' + r.status + '）'); return r.json(); })
+    .then(j => { MO = j; }).catch(e => { MOERR = String(e.message || e); }).finally(() => { if (route() === 'mo') render(); });
+}
+function moToday() {
+  const day = melDay(Date.now()), it = MO.items;
+  if (MS.day === day && it.some(x => x.id === MS.id)) return it.find(x => x.id === MS.id);
+  const p = it.find(x => !MS.seen[x.id] && !MS.skip[x.id]) || it[0];
+  MS.day = day; MS.id = p.id; saveMS(); return p;
+}
+function moNext(mark) {
+  const cur = MS.id; mark[cur] = melDay(Date.now());
+  const it = MO.items, i = it.findIndex(x => x.id === cur);
+  const p = it.slice(i + 1).concat(it.slice(0, i)).find(x => !MS.seen[x.id] && !MS.skip[x.id]);
+  if (p) MS.id = p.id; saveMS(); render(); window.scrollTo(0, 0);
+}
+function pageMo() {
+  let h = pageHead('勵志', '每天一支，從你的抖音收藏挑的');
+  if (!MO) return h + '<div class="card"><div class="empty">' + (MOERR ? esc(MOERR) : '讀取中…') + '</div></div>';
+  const p = moToday(), seen = !!MS.seen[p.id];
+  h += '<div class="card"><div class="pad"><div class="mo-c">' + esc(p.c) + '</div><div class="mo-t">' + esc(p.t) + '</div>'
+    + (p.likes ? '<div class="s" style="margin:0">' + esc(p.likes) + ' 人按讚</div>' : '')
+    + '<a class="mo-go" href="' + dyUrl(p) + '" target="_blank" rel="noopener">' + PLAY.replace('width="22" height="22"', 'width="16" height="16"') + '在抖音打開</a>'
+    + '<div class="fb"><button id="moseen"' + (seen ? ' class="on"' : '') + '>' + (seen ? '看過了 ✓' : '看過了') + '</button><button id="moskip">換一支</button></div></div></div>';
+  const cats = ['全部'].concat(MO.cats);
+  const list = MO.items.filter(x => MF === '全部' || x.c === MF);
+  h += '<h2>全部精選 ' + MO.items.length + ' 支・看過 ' + Object.keys(MS.seen).length + ' 支</h2>';
+  h += '<div class="seg">' + cats.map(k => '<button data-mf="' + esc(k) + '"' + (k === MF ? ' class="on"' : '') + '>' + esc(MSHORT[k] || k) + '</button>').join('') + '</div>';
+  h += '<div class="card">' + list.slice(0, MN).map(x => '<a class="row" href="' + dyUrl(x) + '" target="_blank" rel="noopener"><div class="g"><div class="t" style="font-weight:400;white-space:normal">' + esc(x.t) + '</div><div class="s">' + esc(MSHORT[x.c]) + (x.likes ? '・' + esc(x.likes) + ' 讚' : '') + '</div></div>' + (MS.seen[x.id] ? '<span class="pill">看過</span>' : '') + '</a>').join('')
+    + (list.length > MN ? '<button class="more" id="momore">再顯示 ' + Math.min(25, list.length - MN) + ' 支（共 ' + list.length + ' 支）</button>' : '') + '</div>';
+  h += '<p class="note">從 ' + esc(MO.source || '抖音收藏') + ' 裡挑出來的，雅思、健身、程式這些不算在內</p>';
+  return h;
+}
+
 // ===== 外框 =====
 function pageHead(title, sub) {
   const t = busy ? '更新中' : updatedAt ? hhmm(updatedAt) : '更新';
@@ -407,8 +454,8 @@ const SUN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke=
 function route() { return (location.hash || '').replace(/^#/, ''); }
 function render() {
   const r = route();
-  $app.innerHTML = r === 'data' ? pageData() : r === 'data/supply' ? pageSupply() : r === 'job' ? pageJob() : r === 'en' ? pageEn() : pageToday();
-  const tab = ['data', 'job', 'en'].includes(r.split('/')[0]) ? r.split('/')[0] : 'today';
+  $app.innerHTML = r === 'data' ? pageData() : r === 'data/supply' ? pageSupply() : r === 'job' ? pageJob() : r === 'en' ? pageEn() : r === 'mo' ? pageMo() : pageToday();
+  const tab = ['data', 'job', 'en', 'mo'].includes(r.split('/')[0]) ? r.split('/')[0] : 'today';
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
   const f = document.getElementById('fresh'); if (f) f.onclick = load;
   const th = document.getElementById('thbtn'); if (th) th.onclick = () => { const t = isDark() ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('boss_theme', t); } catch (e) { } render(); };
@@ -416,6 +463,10 @@ function render() {
   const cm = document.getElementById('cmore'); if (cm) cm.onclick = () => { CN += 25; render(); };
   document.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { CF = b.dataset.cf; CN = 25; render(); });
   document.querySelectorAll('[data-rerun]').forEach(b => b.onclick = () => rerun(b));
+  document.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { MF = b.dataset.mf; MN = 25; render(); });
+  const mm = document.getElementById('momore'); if (mm) mm.onclick = () => { MN += 25; render(); };
+  const ms = document.getElementById('moseen'); if (ms) ms.onclick = () => { if (MS.seen[MS.id]) delete MS.seen[MS.id]; else MS.seen[MS.id] = melDay(Date.now()); saveMS(); render(); };
+  const mk = document.getElementById('moskip'); if (mk) mk.onclick = () => moNext(MS.skip);
 }
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - updatedAt > 600e3) load(); });
@@ -460,6 +511,7 @@ function demo(k) {
 
 render();
 load();
+loadMo();
 </script>
 </body>
 </html>
