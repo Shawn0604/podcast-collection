@@ -23,49 +23,48 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="今天">
-<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="apple-touch-icon" href="/admin/boss/icon-180.png?v=3">
-<link rel="icon" href="/admin/boss/icon-180.png?v=3">
+<meta name="theme-color" content="#F2F5EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07130E" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="/admin/boss/icon-180.png?v=4">
+<link rel="icon" href="/admin/boss/icon-180.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com" media="(min-width:960px)"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin media="(min-width:960px)">
 <link rel="stylesheet" media="(min-width:960px)" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&display=swap">
 <title>老闆 App</title>
 <script>try{var t=localStorage.getItem('boss_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>
   /* 單一色調（使用者 12-22：彩色超幼稚，要成熟、莊重、顏色單一、有水準）：全部用中性灰＋一個主色 --tone，
-     12-23 使用者：不需要這麼多顏色，但還是要有主題色 → 固定純紅（iOS 系統紅，12-23 使用者：要純色、不要要紅不紅的），不給選；右上角改成深色／淺色切換（存在 localStorage 的 boss_theme，沒選就跟系統）；只有失敗用紅色 */
-  :root { color-scheme:light dark; --tone:#FF3B30; --tone-d:#FF453A;
-    --bg:#F4F4F2; --card:#FFFFFF; --ink:#1C1C1E; --ink2:#3A3A3C; --muted:#8A8A8E; --hair:#E3E3E0; --fill:rgba(60,60,67,.07); --seg-on:#FFFFFF;
+     12-23 使用者：不需要這麼多顏色，但還是要有主題色 → 試過純紅，最後定案跟早上五分鐘一樣的深綠（12-23：「跟早上五分鐘一樣的深綠色好了」），色碼和 site/index.html 相同，不給選；右上角改成深色／淺色切換（存在 localStorage 的 boss_theme，沒選就跟系統）；紅色只留給失敗與需要處理 */
+  :root { color-scheme:light dark; --tone:#0F3D2E; --tone-m:#2F7A4E; --tone-d:#8FD4A8;
+    --bg:#F2F5EF; --card:#FFFFFF; --ink:#0F2A20; --ink2:#3E5A4F; --muted:#5E7268; --hair:#DFE7E1; --fill:rgba(15,61,46,.07); --seg-on:#FFFFFF;
     --acc:var(--tone); --acc-bg:color-mix(in srgb, var(--tone) 9%, transparent); --ok:var(--tone); --ok-bg:color-mix(in srgb, var(--tone) 10%, transparent);
-    --warn:var(--ink2); --warn-bg:var(--fill); --bad:#D70015; --bad-bg:var(--acc-bg);
-    --bar:color-mix(in srgb, var(--tone) 22%, transparent); --bar-hi:var(--tone); --pri:var(--tone); --on-pri:#FFFFFF; --ring:var(--tone); --ring-bg:rgba(60,60,67,.12); --tab:rgba(250,250,248,.6);
-    --glass:rgba(255,255,255,.62); --glass-line:rgba(255,255,255,.8); --glass-sh:0 8px 28px rgba(20,20,30,.06); --tint:var(--tone); --ta:11%; --tb:6%; }
+    --warn:var(--ink2); --warn-bg:var(--fill); --bad:#D70015; --bad-s:#FF3B30; --bad-bg:rgba(255,59,48,.1); --solid:var(--tone);
+    --bar:#B9DCCB; --bar-hi:var(--tone); --pri:var(--tone); --on-pri:#FFFFFF; --ring:var(--tone); --ring-bg:rgba(15,61,46,.12); --tab:rgba(250,252,249,.6);
+    --glass:rgba(255,255,255,.62); --glass-line:rgba(255,255,255,.8); --glass-sh:0 8px 28px rgba(20,20,30,.06); --glow:var(--tone-m); --ta:26%; --tb:17%; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-    --bg:#0B0B0C; --card:#1C1C1E; --ink:#F2F2F2; --ink2:#D8D8DC; --muted:#8E8E93; --hair:#2C2C2E; --fill:rgba(235,235,245,.08); --seg-on:#3A3A3C;
+    --bg:#07130E; --card:#13201B; --ink:#EAF2EC; --ink2:#B9CAC0; --muted:#97AAA0; --hair:#22332B; --fill:rgba(234,242,236,.08); --seg-on:#2A3F35;
     --acc:var(--tone-d); --acc-bg:color-mix(in srgb, var(--tone-d) 12%, transparent); --ok:var(--tone-d); --ok-bg:color-mix(in srgb, var(--tone-d) 13%, transparent);
-    --warn:var(--ink2); --warn-bg:var(--fill); --bad:var(--tone-d); --bad-bg:var(--acc-bg);
-    --bar:color-mix(in srgb, var(--tone-d) 26%, transparent); --bar-hi:var(--tone-d); --pri:var(--tone-d); --on-pri:#0B0B0C; --ring:var(--tone-d); --ring-bg:rgba(255,255,255,.1); --tab:rgba(18,18,20,.6);
-    --glass:rgba(36,36,40,.55); --glass-line:rgba(255,255,255,.07); --glass-sh:0 8px 28px rgba(0,0,0,.4); --tint:var(--tone); --ta:22%; --tb:12%; } }
+    --warn:var(--ink2); --warn-bg:var(--fill); --bad:#FF6961; --bad-s:#FF453A; --bad-bg:rgba(255,69,58,.16); --solid:var(--tone-m);
+    --bar:color-mix(in srgb, var(--tone-d) 26%, transparent); --bar-hi:var(--tone-d); --pri:var(--tone-m); --on-pri:#FFFFFF; --ring:var(--tone-d); --ring-bg:rgba(255,255,255,.1); --tab:rgba(10,24,18,.6);
+    --glass:rgba(28,46,38,.55); --glass-line:rgba(255,255,255,.07); --glass-sh:0 8px 28px rgba(0,0,0,.4); --glow:var(--tone-m); --ta:34%; --tb:20%; } }
   :root[data-theme="dark"] { color-scheme:dark;
-    --bg:#0B0B0C; --card:#1C1C1E; --ink:#F2F2F2; --ink2:#D8D8DC; --muted:#8E8E93; --hair:#2C2C2E; --fill:rgba(235,235,245,.08); --seg-on:#3A3A3C;
+    --bg:#07130E; --card:#13201B; --ink:#EAF2EC; --ink2:#B9CAC0; --muted:#97AAA0; --hair:#22332B; --fill:rgba(234,242,236,.08); --seg-on:#2A3F35;
     --acc:var(--tone-d); --acc-bg:color-mix(in srgb, var(--tone-d) 12%, transparent); --ok:var(--tone-d); --ok-bg:color-mix(in srgb, var(--tone-d) 13%, transparent);
-    --warn:var(--ink2); --warn-bg:var(--fill); --bad:var(--tone-d); --bad-bg:var(--acc-bg);
-    --bar:color-mix(in srgb, var(--tone-d) 26%, transparent); --bar-hi:var(--tone-d); --pri:var(--tone-d); --on-pri:#0B0B0C; --ring:var(--tone-d); --ring-bg:rgba(255,255,255,.1); --tab:rgba(18,18,20,.6);
-    --glass:rgba(36,36,40,.55); --glass-line:rgba(255,255,255,.07); --glass-sh:0 8px 28px rgba(0,0,0,.4); --tint:var(--tone); --ta:38%; --tb:20%; }
+    --warn:var(--ink2); --warn-bg:var(--fill); --bad:#FF6961; --bad-s:#FF453A; --bad-bg:rgba(255,69,58,.16); --solid:var(--tone-m);
+    --bar:color-mix(in srgb, var(--tone-d) 26%, transparent); --bar-hi:var(--tone-d); --pri:var(--tone-m); --on-pri:#FFFFFF; --ring:var(--tone-d); --ring-bg:rgba(255,255,255,.1); --tab:rgba(10,24,18,.6);
+    --glass:rgba(28,46,38,.55); --glass-line:rgba(255,255,255,.07); --glass-sh:0 8px 28px rgba(0,0,0,.4); --glow:var(--tone-m); --ta:34%; --tb:20%; }
   :root[data-theme="light"] { color-scheme:light; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html { background:var(--bg); } body { margin:0; background:transparent; color:var(--ink); }
   /* 背景：單一顏色的光暈（很淡，只留質感） */
   body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
-    background:radial-gradient(80% 50% at 15% -5%, color-mix(in srgb, var(--tint) var(--ta), transparent), transparent 72%), radial-gradient(70% 45% at 105% 75%, color-mix(in srgb, var(--tint) var(--tb), transparent), transparent 72%); }
+    background:radial-gradient(80% 50% at 15% -5%, color-mix(in srgb, var(--glow) var(--ta), transparent), transparent 72%), radial-gradient(70% 45% at 105% 75%, color-mix(in srgb, var(--glow) var(--tb), transparent), transparent 72%); }
   .tools { display:flex; gap:8px; align-items:center; margin-bottom:3px; }
   .fresh.icon { padding:6px 8px; margin:0; }
   .glass, .card, .kpi, .mini { background:var(--glass); -webkit-backdrop-filter:blur(26px) saturate(180%); backdrop-filter:blur(26px) saturate(180%); border:0.5px solid var(--glass-line); box-shadow:var(--glass-sh); }
-  /* 主題紅的層次：--acc 圖表與實心、--acc-t 小字、--tint 淺底、--tint2 深一階的淺底（12-23 使用者：「可以有點顏色嗎，現在沒啥顏色」） */
-  :root { --acc-t:#D70015; --tint:color-mix(in srgb, var(--acc) 9%, var(--card)); --tint2:color-mix(in srgb, var(--acc) 26%, var(--card)); }
-  body.w { --tint:color-mix(in srgb, var(--acc) 9%, var(--card)); --tint2:color-mix(in srgb, var(--acc) 26%, var(--card)); }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --acc-t:var(--tone-d); } :root:not([data-theme="light"]) body.w { --tint:color-mix(in srgb, var(--acc) 17%, var(--card)); --tint2:color-mix(in srgb, var(--acc) 38%, var(--card)); } }
-  :root[data-theme="dark"] { --acc-t:var(--tone-d); } :root[data-theme="dark"] body.w { --tint:color-mix(in srgb, var(--acc) 17%, var(--card)); --tint2:color-mix(in srgb, var(--acc) 38%, var(--card)); }
+  /* 主題綠的層次：--acc 線條與重點數字、--solid 實心底（配白字）、--acc-t 小字、--tint 淺底、--tint2 深一階的淺底（12-23 使用者：「可以有點顏色嗎，現在沒啥顏色」） */
+  :root { --acc-t:var(--tone); --tint:#E1EFE6; --tint2:#B9DCCB; --track:#DCE9E1; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --acc-t:var(--tone-d); --tint:#1B3A2C; --tint2:#2B5741; --track:#22382E; } }
+  :root[data-theme="dark"] { --acc-t:var(--tone-d); --tint:#1B3A2C; --tint2:#2B5741; --track:#22382E; }
   body { font-family:-apple-system,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; font-size:15px; line-height:1.35; -webkit-font-smoothing:antialiased; }
   main { max-width:560px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 92px); }
   .top { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:0 4px 14px; }
@@ -165,25 +164,25 @@
        1. 導覽在左側而且退後（比內容淡），內容才是主角；每條線一個入口，不用再切子分頁
        2. 字重輕：標題 500、內文 400、大數字 400，層次靠大小和深淺，不靠粗體
        3. 線越少越好：同一組數字放在一張卡、用細線隔開，不要一格一框
-       4. 顏色只給狀態：全部中性灰，紅色只有主要按鈕、需要處理、圖表最後一點
+       4. 一個主題色：深綠給圖表、進度、選中、重點數字和主要按鈕；紅色只給失敗與需要處理
        5. 字級 28／15／13，數字一律等寬 */
-  body.w { --bg:#FFFFFF; --side:#F9F9F8; --card:#FFFFFF; --ink:#1B1B1F; --ink2:#4B4B53; --muted:#73737C; --hair:#ECECEA; --fill:#F3F3F1; --press:#EAEAE7;
+  body.w { --bg:#FBFCFA; --side:#F2F5EF; --card:#FFFFFF; --ink:#0F2A20; --ink2:#3E5A4F; --muted:#5E7268; --hair:#E2E9E4; --fill:#EEF3EF; --press:#E1E9E3;
     font-family:"Inter","Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif; font-size:15px; line-height:24px; font-feature-settings:"cv11","ss03"; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.w { --bg:#121213; --side:#0C0C0D; --card:#18181A; --ink:#EDEDEF; --ink2:#B4B4BB; --muted:#8B8B94; --hair:#262629; --fill:#1F1F22; --press:#29292D; } }
-  :root[data-theme="dark"] body.w { --bg:#121213; --side:#0C0C0D; --card:#18181A; --ink:#EDEDEF; --ink2:#B4B4BB; --muted:#8B8B94; --hair:#262629; --fill:#1F1F22; --press:#29292D; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.w { --bg:#0C1512; --side:#07130E; --card:#13201B; --ink:#E8F0EB; --ink2:#B8C9C0; --muted:#8FA59A; --hair:#22332B; --fill:#1A2A23; --press:#24382F; } }
+  :root[data-theme="dark"] body.w { --bg:#0C1512; --side:#07130E; --card:#13201B; --ink:#E8F0EB; --ink2:#B8C9C0; --muted:#8FA59A; --hair:#22332B; --fill:#1A2A23; --press:#24382F; }
   body.w { background:var(--bg); }
   body.w::before { display:none; }
   body.w > nav { display:none; }
   body.w main { max-width:none; padding:0; margin:0; container-type:normal; display:grid; grid-template-columns:232px minmax(0,1fr); min-height:100vh; }
   .sd { position:sticky; top:0; height:100vh; overflow-y:auto; background:var(--side); border-right:1px solid var(--hair); padding:16px 12px 14px; display:flex; flex-direction:column; }
   .sd-b { display:flex; align-items:center; gap:10px; padding:2px 8px 18px; }
-  .sd-b i { flex:none; width:30px; height:30px; border-radius:8px; background:var(--acc); color:#fff; display:grid; place-items:center; font-style:normal; font-size:14px; font-weight:500; }
+  .sd-b i { flex:none; width:30px; height:30px; border-radius:8px; background:var(--solid); color:#fff; display:grid; place-items:center; font-style:normal; font-size:14px; font-weight:500; }
   .sd-b b { display:block; font-size:14px; font-weight:500; line-height:18px; } .sd-b small { display:block; font-size:12px; line-height:16px; color:var(--muted); font-variant-numeric:tabular-nums; }
   .sd-g { font-size:12px; line-height:16px; color:var(--muted); padding:16px 10px 6px; }
   .sd a.it { display:flex; align-items:center; gap:10px; height:34px; padding:0 10px; border-radius:8px; color:var(--ink2); text-decoration:none; font-size:14px; }
   .sd a.it svg { flex:none; color:var(--muted); } .sd a.it + a.it { margin-top:1px; }
   .sd a.it:hover { background:var(--fill); } .sd a.it.on { background:var(--tint); color:var(--acc-t); font-weight:500; } .sd a.it.on svg { color:var(--acc); }
-  .sd a.it em { margin-left:auto; font-style:normal; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; } .sd a.it em.hot { color:#fff; background:var(--acc); border-radius:999px; min-width:18px; padding:0 5px; line-height:18px; text-align:center; font-weight:500; }
+  .sd a.it em { margin-left:auto; font-style:normal; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; } .sd a.it em.hot { color:#fff; background:var(--bad-s); border-radius:999px; min-width:18px; padding:0 5px; line-height:18px; text-align:center; font-weight:500; }
   .sd .sp { flex:1; min-height:16px; }
   .sd-f { display:flex; gap:4px; padding:0 2px; }
   .sd .fresh { background:none; margin:0; height:32px; padding:0 8px; border-radius:8px; font-size:13px; color:var(--muted); gap:7px; } .sd .fresh:hover { background:var(--fill); color:var(--ink); } .sd-f #fresh { flex:1; justify-content:flex-start; }
@@ -207,7 +206,7 @@
   .wk .v, .wbig { font-size:30px; line-height:38px; font-weight:400; letter-spacing:-.8px; margin-top:4px; font-variant-numeric:tabular-nums; color:var(--ink); }
   .wk:first-child .v, .wbig { color:var(--acc); font-weight:500; }
   .wk .v.sm { font-size:20px; letter-spacing:-.2px; font-weight:500; } .wk .d { font-size:13px; line-height:20px; color:var(--muted); margin-top:4px; overflow:hidden; text-overflow:ellipsis; }
-  body.w .up { color:var(--ink); } body.w .down { color:var(--acc); }
+  body.w .up { color:var(--acc); } body.w .down { color:var(--bad); }
   .wt { width:100%; border-collapse:collapse; font-size:14px; line-height:20px; }
   .wt th { text-align:left; font-size:12px; font-weight:400; color:var(--muted); padding:4px 12px 10px; border-bottom:1px solid var(--hair); white-space:nowrap; }
   .wt td { padding:13px 12px; border-bottom:1px solid var(--hair); vertical-align:middle; }
@@ -216,15 +215,15 @@
   .wt .n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .wt .m { color:var(--muted); font-size:13px; white-space:nowrap; font-variant-numeric:tabular-nums; } .wt .q { color:var(--ink2); }
   .wt .ts { display:block; font-size:13px; color:var(--muted); margin-top:2px; }
-  .wt tr.past td { color:var(--muted); } .wt tr.now td { color:var(--ink); font-weight:500; background:color-mix(in srgb, var(--acc) 4%, var(--card)); }
+  .wt tr.past td { color:var(--muted); } .wt tr.now td { color:var(--ink); font-weight:500; background:color-mix(in srgb, var(--tint) 45%, var(--card)); }
   .wt a { color:inherit; text-decoration:none; } .wt a:hover { color:var(--acc-t); text-decoration:underline; text-underline-offset:3px; }
-  .dot { display:inline-flex; align-items:center; gap:7px; font-size:13px; color:var(--ink2); white-space:nowrap; } .dot::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--muted); opacity:.55; } .dot.ok::before { background:var(--ink); opacity:1; } .dot.hot { color:var(--acc); } .dot.hot::before { background:var(--acc); opacity:1; } .dot.nx { color:var(--acc-t); background:var(--tint); border-radius:999px; padding:2px 10px; margin:-2px 0; } .dot.nx::before { display:none; } .dot.bad { color:#fff; background:var(--acc); border-radius:999px; padding:2px 10px; margin:-2px 0; font-weight:500; } .dot.bad::before { display:none; } .dot.off::before { background:none; box-shadow:inset 0 0 0 1.5px var(--muted); }
+  .dot { display:inline-flex; align-items:center; gap:7px; font-size:13px; color:var(--ink2); white-space:nowrap; } .dot::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--muted); opacity:.55; } .dot.ok::before { background:var(--acc); opacity:1; } .dot.need::before { background:var(--bad-s); opacity:1; } .dot.hot { color:var(--acc); } .dot.hot::before { background:var(--acc); opacity:1; } .dot.nx { color:var(--acc-t); background:var(--tint); border-radius:999px; padding:2px 10px; margin:-2px 0; } .dot.nx::before { display:none; } .dot.bad { color:#fff; background:var(--bad-s); border-radius:999px; padding:2px 10px; margin:-2px 0; font-weight:500; } .dot.bad::before { display:none; } .dot.off::before { background:none; box-shadow:inset 0 0 0 1.5px var(--muted); }
   .wl { display:flex; gap:14px; align-items:center; padding:12px 24px; border-top:1px solid var(--hair); text-decoration:none; color:inherit; font-size:14px; line-height:20px; }
   .wl:first-child, .wc-h + .wl { border-top:0; } .wl .dot { white-space:nowrap; } @media (max-width:1180px) { .wl { gap:10px; padding:12px 18px; } } .wl .g { flex:1; min-width:0; } .wl .h { flex:none; width:44px; color:var(--muted); font-variant-numeric:tabular-nums; } .wl .r { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; } .wl .s { font-size:13px; color:var(--muted); }
   a.wl:hover { background:var(--fill); }
   .wbtn { display:inline-flex; align-items:center; justify-content:center; gap:7px; font:inherit; font-size:14px; line-height:20px; font-weight:400; padding:8px 16px; border-radius:999px; border:0; background:var(--fill); color:var(--ink); text-decoration:none; cursor:pointer; white-space:nowrap; transition:background .12s; }
   .wbtn:hover { background:var(--press); }
-  .wbtn.pri { background:var(--acc); color:#fff; font-weight:500; } .wbtn.pri:hover { background:color-mix(in srgb, var(--acc) 90%, #000); }
+  .wbtn.pri { background:var(--solid); color:#fff; font-weight:500; } .wbtn.pri:hover { background:color-mix(in srgb, var(--solid) 88%, #fff); }
   .wbtn.on, a.wbtn:not(.pri), .wbtn[data-rerun] { color:var(--acc-t); background:var(--tint); } a.wbtn:not(.pri):hover, .wbtn[data-rerun]:hover { background:var(--tint2); } .wbtn.sm { font-size:13px; padding:5px 13px; }
   .wbtns { display:flex; gap:8px; flex-wrap:wrap; }
   .wempty { padding:36px 24px; text-align:center; color:var(--muted); font-size:14px; }
@@ -270,20 +269,20 @@
   .cm-l .mt { grid-column:1 / -1; min-width:0; }
   .cm-l .tx { display:block; font-size:13px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .cm-l .tx2 { display:block; font-size:12px; color:var(--muted); margin-top:5px; }
-  .cm-l .br { display:block; height:4px; border-radius:2px; background:color-mix(in srgb, var(--acc) 14%, transparent); margin-top:7px; overflow:hidden; } .cm-l .br i { display:block; height:100%; background:var(--acc); border-radius:2px; }
+  .cm-l .br { display:block; height:4px; border-radius:2px; background:var(--track); margin-top:7px; overflow:hidden; } .cm-l .br i { display:block; height:100%; background:var(--acc); border-radius:2px; }
   .cm-l .cm-sp { display:none; color:var(--muted); }
   .cm-tl { position:relative; height:14px; margin:6px 10px 0; }
   .cm-tl .ln { position:absolute; left:0; right:0; top:6px; height:2px; background:var(--hair); border-radius:1px; }
   .cm-tl .dn { position:absolute; left:0; top:6px; height:2px; background:var(--acc); border-radius:1px; }
   .cm-tl i { position:absolute; top:3px; width:8px; height:8px; margin-left:-4px; border-radius:50%; background:var(--card); border:1.5px solid var(--muted); box-sizing:border-box; }
-  .cm-tl i.ok { background:var(--acc); border-color:var(--acc); } .cm-tl i.bd { background:var(--ink); border-color:var(--ink); }
+  .cm-tl i.ok { background:var(--acc); border-color:var(--acc); } .cm-tl i.bd { background:var(--bad-s); border-color:var(--bad-s); }
   .cm-tl i.nw { top:0; width:14px; height:14px; margin-left:-7px; border:3px solid var(--acc); background:var(--card); }
   .cm-tll { display:flex; justify-content:space-between; gap:10px; font-size:12px; color:var(--muted); margin:10px 4px 0; font-variant-numeric:tabular-nums; }
   .cm-tll .c { color:var(--ink2); text-align:center; } .cm-tll b { color:var(--ink); font-weight:600; } .cm-tll a { color:var(--acc); text-decoration:none; }
   body.w .cm-l { grid-template-columns:120px minmax(0,1fr) 180px 104px; align-items:center; gap:24px; padding:15px 24px; border-top:1px solid var(--hair); }
   body.w .wc-h + .cm-l { border-top:0; } body.w a.cm-l:hover { background:var(--fill); }
   body.w .cm-l .nm { font-size:14px; font-weight:500; } body.w .cm-l .tx { font-size:14px; color:var(--ink2); }
-  body.w .cm-l .br { margin:0; height:4px; background:color-mix(in srgb, var(--acc) 14%, var(--card)); } body.w .cm-l .st { grid-column:auto; grid-row:auto; text-align:left; line-height:20px; } body.w .cm-l .dot { display:flex; line-height:20px; }
+  body.w .cm-l .br { margin:0; height:4px; background:var(--track); } body.w .cm-l .st { grid-column:auto; grid-row:auto; text-align:left; line-height:20px; } body.w .cm-l .dot { display:flex; line-height:20px; }
   /* 勵志重點清單（手機、桌機共用） */
   .pts { list-style:none; margin:0; padding:0; counter-reset:p; max-width:42em; }
   .pts li { counter-increment:p; display:grid; grid-template-columns:26px 1fr; font-size:16px; line-height:1.7; color:var(--ink); text-wrap:pretty; padding:11px 0; border-top:0.5px solid var(--hair); } .pts li:first-child { border-top:0; padding-top:0; }
@@ -293,7 +292,7 @@
   .mo-a { display:inline-block; margin-top:12px; font-size:15px; color:var(--acc); text-decoration:none; }
   .mo-c { font-size:13px; color:var(--acc); font-weight:600; }
   .mo-t { font-size:20px; font-weight:600; line-height:1.4; margin:6px 0 4px; }
-  .mo-go { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:14px; padding:11px; border-radius:10px; background:var(--acc); color:#fff; text-decoration:none; font-size:15px; font-weight:600; }
+  .mo-go { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:14px; padding:11px; border-radius:10px; background:var(--solid); color:#fff; text-decoration:none; font-size:15px; font-weight:600; }
   .more { display:block; width:100%; font:inherit; font-size:15px; color:var(--acc); background:none; border:0; padding:12px; cursor:pointer; }
   nav a { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; font-weight:500; color:var(--muted); text-decoration:none; padding:2px 0; }
   nav a.on { color:var(--acc); }
@@ -374,7 +373,7 @@ function load() {
 }
 
 // ===== 今天：時間表 =====
-const ST = { ok: ['已發', 'ok'], going: ['發送中', 'warn'], wait: ['稍後', 'wait'], part: ['部分沒發', 'warn'], miss: ['沒發出去', 'bad'], none: ['沒有讀者', 'wait'], skip: ['沒排到', 'warn'] };
+const ST = { ok: ['已發', 'ok'], going: ['發送中', 'warn'], wait: ['稍後', 'wait'], part: ['部分沒發', 'bad'], miss: ['沒發出去', 'bad'], none: ['沒有讀者', 'wait'], skip: ['沒排到', 'bad'] };
 function todayItems(now) {
   const o = D.overview, day = melDay(now), out = [];
   if (o && o.today) {
@@ -673,7 +672,7 @@ function cmdStrip(list, now) {
 function cmdHTML() {
   const now = Date.now(), { X, L, list } = cmdModel(now), next = list.find(x => x.st === 'wait'), card = WIDE ? 'wc' : 'card';
   const behind = L.filter(l => l.r != null && l.r < 0.7).map(l => l.n);
-  let h = '<h1 class="cm-h1">' + (X.length ? '今天有 <span class="acc">' + X.length + ' 件事</span>要你處理' : !D.overview ? '讀取中…' : '今天一切正常') + '</h1>'
+  let h = '<h1 class="cm-h1">' + (X.length ? '今天有 <span class="bad">' + X.length + ' 件事</span>要你處理' : !D.overview ? '讀取中…' : '今天一切正常') + '</h1>'
     + '<p class="cm-sub">' + (next ? '下一個是 ' + melHM(next.t) + ' 的' + esc(next.name) + '，' + esc(until(next.t - now)) : !D.overview ? '今天的進度還沒讀到' : list.length ? '今天排的內容都處理完了' : '今天沒有排內容') + (X.length ? '' : '・' + (behind.length ? behind.join('、') + '落後目標' : '五條線都在目標附近')) + '</p>';
   if (X.length) h += '<div class="cm-xs">' + X.map(x => '<div class="' + card + ' cm-x"><div class="g"><div class="t">' + esc(x.t) + '</div><div class="s">' + esc(x.s) + '</div></div>' + x.btn + '</div>').join('') + '</div>';
   h += '<div class="cm-lab">五條線・近 7 天</div><div class="' + card + ' cm-ls">' + L.map(l => '<a class="cm-l" href="#' + l.k + '"><span class="nm">' + esc(l.n) + '</span><span class="mt"><span class="tx">' + esc(l.m) + '</span>'
@@ -701,7 +700,7 @@ const wCard = (title, right, body) => '<div class="wc"><div class="wc-h"><h2>' +
 function area(days, fmt, unit, H = 190) {
   const max = Math.max(1, ...days.map(x => x.v)) * 1.12, n = days.length, X = i => i / (n - 1) * 1000, Y = v => H - v / max * H;
   const pts = days.map((x, i) => X(i).toFixed(1) + ',' + Y(x.v).toFixed(1)), last = days[n - 1];
-  return '<div class="wa" data-area="' + esc(JSON.stringify(days.map(x => [md(x.d), fmt(x.v) + unit, Y(x.v)]))) + '"><svg height="' + H + '" viewBox="0 0 1000 ' + H + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".2"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>'
+  return '<div class="wa" data-area="' + esc(JSON.stringify(days.map(x => [md(x.d), fmt(x.v) + unit, Y(x.v)]))) + '"><svg height="' + H + '" viewBox="0 0 1000 ' + H + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--tone-m)" stop-opacity=".3"/><stop offset="1" stop-color="var(--tone-m)" stop-opacity="0"/></linearGradient></defs>'
     + '<path d="M0,' + H + ' L' + pts.join(' L') + ' L1000,' + H + ' Z" fill="url(#ag)"/><path d="M' + pts.join(' L') + '" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'
     + '<div class="vl"></div><div class="pt" style="left:calc(100% - 5px);top:' + (8 + Y(last.v)).toFixed(1) + 'px"></div><div class="tip"></div><div class="ax">' + [0, Math.round((n - 1) / 3), Math.round((n - 1) * 2 / 3), n - 1].map(i => '<span>' + (i === n - 1 ? '今天' : md(days[i].d)) + '</span>').join('') + '</div></div>';
 }
@@ -731,7 +730,7 @@ function deskCmd() {
   const now = Date.now(), { X, L, list } = cmdModel(now), next = list.find(x => x.st === 'wait'), d = new Date();
   let h = deskTitle(X.length ? '今天有 ' + X.length + ' 件事要你處理' : !D.overview ? '讀取中…' : '今天一切正常',
     (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + (next ? '・下一個是 ' + melHM(next.t) + ' 的' + esc(next.name) + '，' + esc(until(next.t - now)) : D.overview && list.length ? '・今天排的內容都處理完了' : ''));
-  if (X.length) h += '<div class="wc">' + X.map(x => '<div class="wl" style="padding:14px 24px"><span class="dot hot" aria-hidden="true"></span><div class="g"><div>' + esc(x.t) + '</div><div class="s">' + esc(x.s) + '</div></div>' + x.btn + '</div>').join('') + '</div>';
+  if (X.length) h += '<div class="wc">' + X.map(x => '<div class="wl" style="padding:14px 24px"><span class="dot need" aria-hidden="true"></span><div class="g"><div>' + esc(x.t) + '</div><div class="s">' + esc(x.s) + '</div></div>' + x.btn + '</div>').join('') + '</div>';
   let a = '';
   if (D.reach) {
     const ds = viewDays(14), v7 = ds.slice(7).reduce((s, x) => s + x.v, 0), p7 = ds.slice(0, 7).reduce((s, x) => s + x.v, 0), ch = pct(v7, p7);
@@ -780,7 +779,7 @@ function deskSupply() {
   if (!m) return h + wEmpty(ERR.morning ? esc(ERR.morning) : '讀取中…');
   const S = supplyStat(m);
   h += wKpis([['近 7 天上線', S.n7, '目標 ' + GOALS.supply + ' 篇'], ['排程中', S.sc.length, S.sc[0] ? '下一篇 ' + esc(supplyWhen(S.sc[0])) : '目前沒有排好的文章'], ['網站瀏覽', num(S.views), S.views == null ? '還沒進全站前 30 名' : '近 14 天，抽樣估計'], ['追蹤的頻道', S.chs.length, S.chs.map(c => esc(c.name)).join('、')]]);
-  if ((m.errors || []).length) h += '<div class="wc"><div class="wl"><span class="dot hot"></span><div class="g">' + m.errors.map(esc).join('<br>') + '</div></div></div>';
+  if ((m.errors || []).length) h += '<div class="wc"><div class="wl"><span class="dot need"></span><div class="g">' + m.errors.map(esc).join('<br>') + '</div></div></div>';
   h += '<div class="wc"><div class="wc-h"><h2>網站上的文章</h2><span>共 ' + num(m.total == null ? S.posts.length : m.total) + ' 篇</span></div>' + (S.posts.length ? '<table class="wt"><thead><tr><th>標題</th><th style="width:130px">整理自</th><th style="width:90px">上線</th><th class="n" style="width:90px">瀏覽</th></tr></thead><tbody>'
     + S.posts.slice(0, 12).map(p => '<tr><td><a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.head) + '</a></td><td class="m">' + esc(p.channel) + '</td><td class="m">' + md(ymd(new Date(parseT(p.at)))) + '</td><td class="n">' + num(S.of(p)) + '</td></tr>').join('') + '</tbody></table>' : '<div class="wempty">還沒有上線的文章</div>') + '</div>';
   h += '<div class="wg wg2">' + wCard('排程中', '', S.sc.length ? S.sc.slice(0, 8).map(p => '<div class="wl"><div class="g"><div>' + esc(p.head) + '</div><div class="s">' + esc(p.channel) + '</div></div><span class="r">' + esc(supplyWhen(p)) + '</span></div>').join('') : '<div class="wempty">目前沒有排好的文章</div>')
