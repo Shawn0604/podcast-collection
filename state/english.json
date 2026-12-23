@@ -1,52 +1,286 @@
 {
  "picks": [
   {
-   "id": "xa0OmgH-8ok",
-   "channel": "How I Built This",
-   "tag": "公司故事",
-   "title": "How I Built Zynga: Turning Free Games Like FarmVille Into $13B with Mark Pincus",
-   "published": "2026-12-14T11:00:11+00:00",
-   "minutes": null,
-   "zh": "Zynga創辦人親述FarmVille與臉書的百億商業大戰",
-   "why": "身為IT與商業迷會喜歡這段社交遊戲帝國對抗演算法改版與臉書壟斷的關鍵攻防",
-   "start": 2974,
-   "seg": 30
-  },
-  {
-   "id": "fWtz2rP38vs",
-   "channel": "Lenny's Podcast",
+   "id": "gkFkIP2gKgY",
+   "channel": "Lex Clips",
    "tag": "科技",
-   "title": "How Google overcame innovators dilemma | Inside Google's successful new AI strategy",
-   "published": "2026-12-15T13:30:30+00:00",
+   "title": "Jensen Huang explains why Taiwan is so good at semiconductor engineering | Lex Fridman",
    "minutes": null,
-   "zh": "Google DeepMind工程師拆解Gemini逆襲與AI後訓練技術",
-   "why": "極度適合資訊背景的他了解前沿模型研發細節與Google翻轉創新者困境的實戰經驗",
+   "zh": "黃仁勳：台灣為什麼做得出全世界的晶片",
+   "why": "逛夜市之前的閒聊，他從 1950 年代的一個台灣官員講起，一路講到麥可戴爾怎麼靠台灣主機板起家",
    "start": 0,
-   "seg": 30
+   "seg": 7,
+   "sec": 420,
+   "notes": {
+    "who": "Lex Fridman 在台灣街頭訪問 NVIDIA 創辦人黃仁勳",
+    "before": [
+     "re-industrialize 是把製造業重新蓋回來，他一直用這個字講美國",
+     "飛利浦是荷蘭家電公司，台積電和艾司摩爾早期都和它有關",
+     "晶片組 chipset 是主機板上負責溝通的晶片，1980 年代台灣靠它起家"
+    ],
+    "quiz": [
+     {
+      "q": "Why does he say now is a good time to build factories in the US?",
+      "o": [
+       "Labor is cheaper than before",
+       "Demand for AI is so strong that companies can afford it",
+       "The government pays for everything"
+      ],
+      "a": 1,
+      "t": 115,
+      "x": "AI 需求大到在哪裡蓋都負擔得起"
+     },
+     {
+      "q": "What was missing when Taiwan helped set up chip factories in the US?",
+      "o": [
+       "Enough skilled people",
+       "Enough land",
+       "Enough electricity"
+      ],
+      "a": 0,
+      "t": 173,
+      "x": "人才不夠，所以台灣派一批工程師過去教"
+     },
+     {
+      "q": "How did Michael Dell get started, according to Jensen?",
+      "o": [
+       "He designed his own chips",
+       "He bought a factory in Taiwan",
+       "He bought motherboards from Taiwan and put PCs together"
+      ],
+      "a": 2,
+      "t": 329,
+      "x": "買台灣主機板來組裝，加上微軟的系統就能賣電腦"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e1rjo2ze",
+      "en": "plant the seed",
+      "zh": "種下種子、打下最初的基礎",
+      "t": 276,
+      "ex": "That first IT job planted the seed for my career",
+      "exzh": "第一份 IT 工作替我的職涯打下基礎"
+     },
+     {
+      "k": "e0kms3jo",
+      "en": "take the opportunity",
+      "zh": "把握機會",
+      "t": 137,
+      "ex": "I took the opportunity to learn how the network was set up",
+      "exzh": "我趁機學會網路是怎麼架的"
+     },
+     {
+      "k": "e1uani51",
+      "en": "in the early days",
+      "zh": "在早期",
+      "t": 265,
+      "ex": "In the early days, I fixed every laptop myself",
+      "exzh": "早期每台筆電都是我自己修"
+     },
+     {
+      "k": "e1iqpr63",
+      "en": "go way back",
+      "zh": "認識很久、淵源很深",
+      "t": 355,
+      "ex": "My manager and I go way back",
+      "exzh": "我和我主管認識很久了"
+     }
+    ],
+    "hear": [
+     "他認為 AI 帶來的需求，是美國把製造業找回來最好的時機",
+     "台灣的起點是一位官員在 1950 年代就想把科技製造帶進來，後來才有飛利浦和台積電",
+     "IBM 公開規格，台灣工程師照著做晶片組，才讓戴爾這種小公司也能做電腦"
+    ]
+   }
   },
   {
-   "id": "mqET4BpK7-A",
-   "channel": "How I Built This",
-   "tag": "公司故事",
-   "title": "Darn Tough: The Hail Mary That Built a $150 Million/Year SOCK Brand",
-   "published": "2026-12-07T11:00:00+00:00",
+   "id": "tn3OdH4LqIY",
+   "channel": "60 Minutes",
+   "tag": "NBA",
+   "title": "The game that changed Charles Barkley's life | 60 Minutes",
    "minutes": null,
-   "zh": "美國襪子品牌Darn Tough瀕臨破產到年營收破億的絕地反擊",
-   "why": "充滿戲劇性與經營邏輯的高品質公司創立故事能滿足他對商業決策與品牌建立的好奇",
-   "start": 1095,
-   "seg": 25
+   "zh": "巴克利：我高中只有一雙鞋，還要還給媽媽",
+   "why": "前 76 人球星回到老家，從每場比賽後媽媽來敲門收鞋，講到為什麼他說自己只是抽到好籤",
+   "start": 0,
+   "seg": 5,
+   "sec": 306,
+   "notes": {
+    "who": "60 Minutes 的記者聊他們訪問巴克利的過程，中間穿插巴克利本人",
+    "before": [
+     "巴克利生涯前 8 年在 76 人，退休後成為電視上最敢講的球評",
+     "projects 在這裡指政府蓋的平價住宅，不是專案",
+     "junior college 是兩年制學院，球探比較少注意"
+    ],
+    "quiz": [
+     {
+      "q": "When did big colleges start to notice him?",
+      "o": [
+       "After a Christmas tournament in his last year",
+       "After he won a national title",
+       "After his coach called them"
+      ],
+      "a": 0,
+      "t": 113,
+      "x": "高三那年的聖誕節比賽，對上全國最好的高中球員"
+     },
+     {
+      "q": "Why did his mom come to the door after each game?",
+      "o": [
+       "To drive him home",
+       "To take the basketball shoes back",
+       "To talk to the coach"
+      ],
+      "a": 1,
+      "t": 163,
+      "x": "全家湊錢只買得起一雙，要穿一整季"
+     },
+     {
+      "q": "How does he explain his success?",
+      "o": [
+       "He worked harder than anyone",
+       "His family had connections",
+       "He was lucky"
+      ],
+      "a": 2,
+      "t": 238,
+      "x": "他說打掃旅館的人比他辛苦三倍"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e0n3o1l9",
+      "en": "get past",
+      "zh": "跨過、不再放在心上",
+      "t": 224,
+      "ex": "It took me a while to get past that mistake",
+      "exzh": "那次失誤我花了一段時間才放下"
+     },
+     {
+      "k": "e1m0fod7",
+      "en": "to be honest with you",
+      "zh": "老實跟你說",
+      "t": 76,
+      "ex": "To be honest with you, I have not used that tool before",
+      "exzh": "老實說，我沒用過那個工具"
+     },
+     {
+      "k": "e0jijy8j",
+      "en": "never gets old",
+      "zh": "永遠不膩",
+      "t": 108,
+      "ex": "Helping someone fix a problem never gets old",
+      "exzh": "幫人解決問題，永遠不會膩"
+     },
+     {
+      "k": "e0mxhywx",
+      "en": "make your parents proud",
+      "zh": "讓爸媽驕傲",
+      "t": 268,
+      "ex": "I moved here to study and make my parents proud",
+      "exzh": "我搬來讀書，想讓爸媽驕傲"
+     }
+    ],
+    "hear": [
+     "他到高三的聖誕節都沒有收過大學校的信，一場比賽改變了一切",
+     "從一雙鞋要穿一季，到 Nike 說寄給你的大概只夠穿一週",
+     "他把成功歸給運氣，希望走的時候有人說會想念他"
+    ]
+   }
   },
   {
-   "id": "ZEheHVY89Iw",
-   "channel": "Dwarkesh Patel",
-   "tag": "科技",
-   "title": "Are the big labs about to eat robotics? – Sergey Levine",
-   "published": "2026-12-22T17:45:41+00:00",
+   "id": "MwixREUJOI0",
+   "channel": "South China Morning Post",
+   "tag": "人生建議",
+   "title": "Jack Ma career advice: You don��t have to be smart to be successful",
    "minutes": null,
-   "zh": "專訪RL專家Sergey Levine談大模型與實體機器人的發展未來",
-   "why": "給未來碩士的邏輯嚴密深度對談探討強化學習與現實世界機器人訓練數據的瓶頸與機遇",
+   "zh": "馬雲：20 歲到 60 歲，每十年該做什麼",
+   "why": "他說自己不懂技術也不懂管理，只做對一件事，然後把一輩子拆成五段來講",
    "start": 0,
-   "seg": 30
+   "seg": 4,
+   "sec": 239,
+   "notes": {
+    "who": "阿里巴巴創辦人馬雲，在論壇上回答提問",
+    "before": [
+     "他講的是台灣人很熟的中式英文，節奏慢，適合暖身",
+     "globalization 是全球化，他中段一直在講這個",
+     "他創業前是英文老師，最後那段講的是老師教他的事"
+    ],
+    "quiz": [
+     {
+      "q": "What does he say his job is?",
+      "o": [
+       "To know more than everyone",
+       "To make smart people work together",
+       "To write the technology plan"
+      ],
+      "a": 1,
+      "t": 31,
+      "x": "找比自己聰明的人，讓他們能合作"
+     },
+     {
+      "q": "What should you do between 20 and 30?",
+      "o": [
+       "Start your own company",
+       "Travel as much as you can",
+       "Follow a good boss and learn"
+      ],
+      "a": 2,
+      "t": 58,
+      "x": "先跟一個好老闆，學會把事情做對"
+     },
+     {
+      "q": "What should schools teach children?",
+      "o": [
+       "Things machines cannot catch up with",
+       "More facts and knowledge",
+       "How to repair machines"
+      ],
+      "a": 0,
+      "t": 178,
+      "x": "教知識會輸給機器，要教機器學不來的"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e0m8dd81",
+      "en": "afford to lose",
+      "zh": "輸得起",
+      "t": 75,
+      "ex": "At this stage, I can still afford to lose a few months",
+      "exzh": "這個階段，花幾個月去試我還輸得起"
+     },
+     {
+      "k": "e1bg83nx",
+      "en": "good at",
+      "zh": "擅長",
+      "t": 86,
+      "ex": "I am good at explaining technical problems in plain words",
+      "exzh": "我擅長用白話解釋技術問題"
+     },
+     {
+      "k": "e1e60j3l",
+      "en": "in trouble",
+      "zh": "有麻煩了",
+      "t": 177,
+      "ex": "If the backup fails, we are in trouble",
+      "exzh": "如果備份失敗，我們就麻煩了"
+     },
+     {
+      "k": "e161nx0z",
+      "en": "catch up with",
+      "zh": "追上",
+      "t": 198,
+      "ex": "I need a day to catch up with the new system",
+      "exzh": "我需要一天跟上新系統"
+     }
+    ],
+    "hear": [
+     "領導者不用最懂，要會找比自己聰明的人，讓他們一起做事",
+     "20 多歲學、30 多歲試、40 多歲做擅長的、50 多歲帶年輕人",
+     "好老師會期待學生比自己更好，他說這讓他後來成為執行長"
+    ]
+   }
   }
  ],
  "shown": [
@@ -57,9 +291,13 @@
   {
    "id": "xa0OmgH-8ok",
    "date": "2026-12-23"
+  },
+  {
+   "id": "gkFkIP2gKgY",
+   "date": "2026-12-24"
   }
  ],
  "feedback": {},
- "date": "2026-12-23",
- "updated": "2026-12-22T23:39:13.709Z"
+ "date": "2026-12-24",
+ "updated": "2026-12-23T16:30:51.138Z"
 }
