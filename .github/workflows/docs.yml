@@ -90,6 +90,8 @@ jobs:
         run: node tool/test_ev.mjs
       - name: 後台曝光數字的快取
         run: node tool/test_admin_cache.mjs
+      - name: 後台的助手（假的 Gemini）
+        run: node tool/test_admin_assistant.mjs
       - name: LINE 每天附的短影音（tool/line_video.js）
         run: node tool/test_line_video.js
       - name: 留言回覆（假的 Facebook、Telegram、Gemini）

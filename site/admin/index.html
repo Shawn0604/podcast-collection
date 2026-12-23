@@ -568,6 +568,20 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&(!l||l==
 .qt-now{font-size:15px;margin:4px 0 8px}.qt-big{font:800 30px var(--sans);margin-right:6px}.qt-bar{position:relative;height:12px;border-radius:99px;background:var(--soft);overflow:visible;margin:4px 0 10px}.qt-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--leaf)}.qt-bar i.warn{background:var(--amber)}.qt-bar i.bad{background:var(--red)}.qt-bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}.qt-models>div{display:grid;grid-template-columns:8.5em 1fr 3em;gap:10px;align-items:center;font-size:13px}.qt-models .qt-bar{margin:0}.qt-d summary{cursor:pointer;font-size:14px;color:var(--muted);margin-top:6px}.qt-r{display:grid;grid-template-columns:5.5em 1fr;gap:10px;padding:6px 0;border-top:1px solid var(--hair);font-size:14px;line-height:1.5}.qt-r:first-of-type{border-top:0}
 :root { --mo-red:#8F2318; --mo-ink:#141210; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mo-red:#D0654F; --mo-ink:#D8D2C6; } } :root[data-theme="dark"] { --mo-red:#D0654F; --mo-ink:#D8D2C6; }
 .mo-t td.nw, .mo-t .nw { white-space:nowrap; } .mo-t th[scope], .mo-t tr > th:first-child { color:var(--ink2); }
+.sp-hero { display:grid; grid-template-columns:minmax(0,500px) minmax(0,1fr); gap:24px; align-items:center; padding:16px; cursor:pointer; }
+.sp-c { display:block; width:100%; padding:0; border:0; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; } .sp-c + .sp-c { margin:0; }
+.sp-pic { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; border-radius:12px; background:var(--hair); }
+.sp-k { display:block; color:var(--ink2); font-size:13px; line-height:20px; } .sp-c b { display:block; color:var(--ink); font-size:16px; line-height:24px; font-weight:700; margin-top:2px; text-wrap:pretty; } .sp-c .sp-k { margin-top:10px; }
+.sp-hero b.sp-h { display:block; color:var(--ink); font-size:22px; line-height:32px; font-weight:700; margin:4px 0 8px; text-wrap:pretty; } .sp-hero p { margin:0 0 8px; color:var(--ink2); font-size:15px; line-height:25px; max-width:46em; } .sp-hero .btn { margin-top:12px; }
+.sp-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; margin-bottom:16px; } .sp-c:hover b, .sp-hero:hover b.sp-h { text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; }
+.sp-c:focus-visible { outline:2px solid var(--green); outline-offset:4px; border-radius:12px; }
+.sp-sec { display:flex; align-items:baseline; gap:12px; font-size:18px; margin:24px 0 12px; }
+.sp-art { max-width:720px; margin:0 auto; } .sp-art h1 { margin:12px 0 6px; text-wrap:balance; } .sp-art .sp-pic { margin:16px 0 20px; border-radius:14px; } .sp-art h2 { font-size:18px; line-height:28px; margin:28px 0 8px; } .sp-art p, .sp-art li { font-size:16px; line-height:28px; margin:0 0 14px; } .sp-art .sp-lead { font-weight:600; }
+.sp-back { border:0; background:none; padding:6px 0; font:inherit; font-size:14px; font-weight:700; color:var(--leaf); cursor:pointer; }
+@media (min-width:1500px) { .sp-hero { grid-template-columns:minmax(0,560px) minmax(0,1fr); gap:32px; } }
+@media (max-width:900px) { .sp-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:700px) { .sp-hero { grid-template-columns:minmax(0,1fr); gap:14px; } .sp-hero b.sp-h { font-size:19px; line-height:28px; } .sp-grid { grid-template-columns:minmax(0,1fr); gap:16px; }
+  .sp-c { display:grid; grid-template-columns:132px minmax(0,1fr); gap:12px; align-items:start; } .sp-c .sp-pic { border-radius:10px; } .sp-c .sp-k { margin-top:0; } .sp-c b { font-size:15px; line-height:22px; } }
 .mo-src1 { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:8px 0; border-top:1px solid var(--hair); } .mo-src1:first-of-type { border-top:0; } .mo-src1 span:not(.tag) { flex:1 1 200px; color:var(--ink2); font-size:14px; min-width:0; overflow-wrap:anywhere; }
 .mo-post { margin-top:10px; padding:14px 16px; border:1px solid var(--hair); border-radius:12px; background:var(--bg); font-size:15px; line-height:1.7; overflow-wrap:anywhere; }
 .mo-post .mo-h { font-weight:800; font-size:16px; } .mo-post .mo-s { font-weight:700; margin-top:2px; } .mo-post .mo-src { color:var(--muted); font-size:13px; }
@@ -2811,16 +2825,46 @@ async function renderMHome(force) {
     ? '<div class="banner ok"><b>下一篇：' + mWhen(next.at) + '</b><span>' + esc(next.head) + '</span><a class="lnk" data-go="mqueue">看排程 →</a></div>'
     : '<div class="banner wait"><b>目前沒有排好的文章</b><span>追蹤的頻道一發新片，每 ' + (set.check_every_hours || 3) + ' 小時檢查時就會整理好，排到下一個早上 ' + mSlotTxt(set.post_hour || 7) + '</span><a class="lnk" data-go="msrc">看追蹤頻道 →</a></div>';
   const todo = mTodo(m);
-  const todoCard = '<div class="card"><h2>待辦事項' + (todo.length ? '　<span class="tag ' + (todo.some(t => t.lvl === 'bad') ? 'unsubscribed' : 'pending') + '">' + todo.length + '</span>' : '') + '</h2>'
-    + (todo.length ? '<ul class="tips">' + todo.map(a => '<li class="' + a.lvl + '">' + a.text + '</li>').join('') + '</ul>' : '<p class="empty" style="margin:0">目前沒有要處理的事</p>') + '</div>';
-  const recent = '<div class="card"><h2>最近的文章　<a class="lnk" data-go="mposts">全部 →</a></h2>' + (posts.length ? mTable(posts.slice(0, 5)) : '<p class="empty" style="margin:0">還沒有上線的文章</p>') + '</div>';
+  // 沒有要處理的事就不放這一張
+  const todoCard = todo.length ? '<div class="card"><h2>待辦事項　<span class="tag ' + (todo.some(t => t.lvl === 'bad') ? 'unsubscribed' : 'pending') + '">' + todo.length + '</span></h2>'
+    + '<ul class="tips">' + todo.map(a => '<li class="' + a.lvl + '">' + a.text + '</li>').join('') + '</ul></div>' : '';
+  // 照網站 /supply/ 的版面（使用者 2026-12-24：「同步也放到後台好了，我也想要在這邊看」）
+  const recent = posts.length ? spHero(posts[0]) + (posts.length > 1 ? '<h2 class="sp-sec">之前的文章' + (posts.length > 4 ? '<a class="lnk" data-go="mposts">全部 →</a>' : '') + '</h2>' + spGrid(posts.slice(1, 4)) : '')
+    : '<div class="card"><p class="empty" style="margin:0">還沒有上線的文章</p></div>';
   const src = '<div class="card"><h2>追蹤頻道的最新影片　<a class="lnk" data-go="msrc">全部 →</a></h2>' + (m.channels || []).map(c => { const v = c.videos.find(x => x.state !== 'short');
     return '<div class="mo-src1"><b>' + esc(c.name) + '</b>' + (v ? '<span>' + mDayTxt(v.published) + '・' + esc(v.title.slice(0, 40)) + '</span>' + mTag(v.state) : '<span class="note">讀不到影片</span>') + '</div>'; }).join('') + '</div>';
-  main.innerHTML = '<h1>首頁</h1><p class="sub">供應鏈分析接下來要上線什麼、最近的文章</p>' + top + banner + todoCard + '<div class="grid g2">' + recent + src + '</div>';
+  main.innerHTML = '<h1>首頁</h1><p class="sub">供應鏈分析接下來要上線什麼、最近的文章</p>' + top + banner + todoCard + recent + src;
+  spWire();
   main.querySelectorAll('[data-go]').forEach(a => { a.onclick = e => { e.stopPropagation(); show(a.dataset.go); }; if (a.getAttribute('role') === 'link') a.onkeydown = e => { if (e.key === 'Enter') show(a.dataset.go); }; });
 }
-const mTable = rows => '<div style="overflow:auto"><table class="mo-t"><tr><th>上線</th><th>標題</th><th>整理自</th></tr>'
-  + rows.map(x => '<tr><td class="nw">' + mDayTxt(x.at) + '</td><td><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.head) + '</a></td><td class="nw">' + esc(x.channel) + '</td></tr>').join('') + '</table></div>';
+// 文章卡片：最新一篇大張，其他三張一排；點了在後台裡直接讀全文
+const spKick = x => '<span class="sp-k">' + mDayTxt(x.at) + '・整理自' + esc(x.channel) + '</span>';
+const spPic = (x, big) => '<img class="sp-pic" src="' + esc(x.pic || 'https://i.ytimg.com/vi/' + x.id + '/hqdefault.jpg') + '" alt="" width="1280" height="720"' + (big ? '' : ' loading="lazy"') + '>';
+const spHero = x => '<div class="card sp-hero" data-read="' + esc(x.slot) + '">' + spPic(x, true) + '<div>' + spKick(x) + '<b class="sp-h">' + esc(x.head) + '</b>' + (x.lead ? '<p>' + esc(x.lead) + '</p>' : '')
+  + (x.mins ? '<span class="sp-k">閱讀約 ' + x.mins + ' 分鐘</span>' : '') + '<button type="button" class="btn pri">閱讀全文</button></div></div>';
+const spGrid = rows => '<div class="sp-grid">' + rows.map(x => '<button type="button" class="sp-c" data-read="' + esc(x.slot) + '">' + spPic(x) + '<span>' + spKick(x) + '<b>' + esc(x.head) + '</b></span></button>').join('') + '</div>';
+let READ = '', READ_FROM = '';  // 正在讀哪一篇（上線日）、從哪一頁點進來的
+const ARTS = {};
+function spWire() { main.querySelectorAll('[data-read]').forEach(a => a.onclick = () => { const from = CUR; show('mposts'); READ = a.dataset.read; READ_FROM = from; renderMRead(); window.scrollTo(0, 0); }); }
+// 全文拿網站上那一頁（同一個網址），只取標題、段落、列點的文字
+async function loadArt(x) {
+  if (ARTS[x.slot]) return ARTS[x.slot];
+  const r = await fetch('/supply/' + x.slot + '/'); if (!r.ok) throw new Error('網站回 ' + r.status);
+  const d = new DOMParser().parseFromString(await r.text(), 'text/html'), b = d.querySelector('article.sa .sa-b'), s = d.querySelector('.sa-src');
+  if (!b) throw new Error('網站上還沒有這一篇');
+  return ARTS[x.slot] = { blocks: [...b.children].map(n => n.tagName === 'UL' ? ['ul', [...n.children].map(l => l.textContent)] : [n.tagName === 'H2' ? 'h2' : 'p', n.textContent]), src: s ? s.querySelector('b').textContent : '' };
+}
+async function renderMRead() {
+  const slot = READ, x = ((MORN || {}).posts || []).find(p => p.slot === slot); if (!x) { READ = ''; return renderMPosts(); }
+  const page = body => { main.innerHTML = '<article class="sp-art"><button type="button" class="sp-back">← 回' + (READ_FROM === 'mhome' ? '首頁' : '文章') + '</button><h1>' + esc(x.head) + '</h1><p class="sub" style="margin:0">' + mDayTxt(x.at) + '・整理自' + esc(x.channel) + (x.mins ? '・閱讀約 ' + x.mins + ' 分鐘' : '') + '</p>' + spPic(x, true) + body + '</article>';
+    main.querySelector('.sp-back').onclick = () => { const to = READ_FROM || 'mposts'; READ = ''; show(to); window.scrollTo(0, 0); }; };
+  const links = src => '<p class="note"><a href="/supply/' + esc(slot) + '/" target="_blank" rel="noopener">在網站打開 ↗</a>　<a href="https://www.youtube.com/watch?v=' + esc(x.id) + '" target="_blank" rel="noopener">原影片' + (src ? '〈' + esc(src) + '〉' : '') + ' ↗</a></p>';
+  if (!ARTS[slot]) page('<div class="sk"></div><div class="sk"></div><div class="sk"></div>');
+  let a; try { a = await loadArt(x); } catch (e) { if (CUR === 'mposts' && READ === slot) page('<p>全文讀不到：' + esc(e.message) + '</p>' + links('')); return; }
+  if (CUR !== 'mposts' || READ !== slot) return;
+  let first = true;
+  page(a.blocks.map(([t, v]) => { if (t === 'ul') return '<ul>' + v.map(l => '<li>' + esc(l) + '</li>').join('') + '</ul>'; const c = t === 'p' && first ? ' class="sp-lead"' : ''; if (t === 'p') first = false; return '<' + t + c + '>' + esc(v) + '</' + t + '>'; }).join('') + links(a.src));
+}
 
 function mPostPreview(text) {
   // 第一行標題粗體，◆ 小標粗一點，其餘照原本換行
@@ -2848,15 +2892,17 @@ async function renderMQueue(force) {
 }
 
 async function renderMPosts(force) {
+  if (READ) return renderMRead();
   main.innerHTML = '<h1>文章</h1><p class="sub">網站〈供應鏈分析〉上的文章</p><div class="card"><div class="sk"></div></div>';
   let m, v; try { [m, v] = await Promise.all([loadMorning(force), mViews()]); } catch (e) { return fail(e); }
-  if (CUR !== 'mposts') return;
+  if (CUR !== 'mposts' || READ) return;
   const posts = m.posts || [];
-  const table = '<div class="card"><h2>每一篇　<span class="note">共 ' + nfmt(m.total == null ? posts.length : m.total) + ' 篇</span></h2>' + (posts.length ? mTable(posts) : '<p class="empty" style="margin:0">還沒有上線的文章</p>') + '</div>';
+  const table = posts.length ? spHero(posts[0]) + spGrid(posts.slice(1)) : '<div class="card"><p class="empty" style="margin:0">還沒有上線的文章</p></div>';
   const vw = '<div class="card"><h2>瀏覽　<span class="note">最近 14 天</span></h2>' + (v && v.length
     ? '<div style="overflow:auto"><table class="mo-t"><tr><th>頁面</th><th>瀏覽</th></tr>' + v.map(p => { const x = posts.find(a => p.title.includes(a.slot)); return '<tr><td>' + esc(x ? x.head : /^\/supply\/?$/.test(p.title) ? '列表頁' : p.title) + '</td><td>' + nfmt(p.value) + '</td></tr>'; }).join('') + '</table></div>'
     : '<p class="empty" style="margin:0">' + (v ? '還沒有進到網站前 30 名的頁面' : '讀不到瀏覽數') + '</p>') + '<p class="note" style="margin:8px 0 0">Cloudflare 的抽樣估計，每天更新一次，只列全站前 30 名的頁面</p></div>';
-  main.innerHTML = '<h1>文章</h1><p class="sub">網站〈供應鏈分析〉上的文章</p>' + table + vw;
+  main.innerHTML = '<h1>文章</h1><p class="sub">網站〈供應鏈分析〉上的文章，共 ' + nfmt(m.total == null ? posts.length : m.total) + ' 篇，點開直接讀全文</p>' + table + vw;
+  spWire();
 }
 
 async function renderMSrc(force) {
@@ -2926,6 +2972,7 @@ function show(tab) {
   const pf = MORNING_TABS.includes(tab) ? 'morning' : 'five';  // 網址是另一個平台的頁面：跟著切過去
   if (pf !== PF) setPF(pf);
   if (tab !== CUR) TODAY_SEL = undefined;
+  READ = '';
   CUR = tab;
   document.querySelectorAll('#side button[data-tab]').forEach(b => { const on = b.dataset.pages.split(' ').includes(tab); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   // 同一項裡有幾個頁面：頁面上方的小按鈕

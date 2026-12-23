@@ -82,6 +82,8 @@ flowchart LR
 | 追蹤頻道 | `#msrc` | 每個頻道最近 6 支影片和處理狀態、watch.yml 最近幾次執行 |
 | 設定 | `#mset` | 上線設定（讀 data/watch/channels.json 的 settings，tool/watch.js 照同一份跑）、文章格式、寫作規範 |
 
+首頁和〈文章〉照網站 `/supply/` 的版面：最新一篇大張封面，其他一排三張，點開直接在後台讀全文（2026-12-24，使用者：「同步也放到後台好了，我也想要在這邊看」）。封面、開頭、閱讀時間來自網站的 `/supply/index.json`（`tool/supply_pages.js` 的 `pic`、`lead`、`mins`），全文讀網站上那一頁。待辦事項有事才出現。
+
 資料：`GET /admin/api/morning`（[lib/morning_data.mjs](../lib/morning_data.mjs)）。「已上線」照網站的 `/supply/index.json` 判斷，不是用時間猜；設定和處理紀錄直接讀 GitHub 上的 data/watch/channels.json、state/watch.json（repo 公開），所以 Actions 一推上去後台就看得到。網址打開另一個平台的頁面（例如 `#mqueue`）會自動切過去。
 
 ### 時間顯示：澳洲時間（台北時間）（2026-12-04）
@@ -303,7 +305,17 @@ flowchart LR
 
 後台裡代表讀者的都是**閱讀碼**（`viewId`，由 token 算出、反推不回 token），API 從不回傳 token。就算後台畫面被別人看到，也拿不到任何人的設定權限。
 
-### 讀者意見
+### 後台的助手
+
+右上角〈助手〉，三格共用，只有擁有者看得到（2026-12-24，使用者：「這個後臺可以配一個助手嗎」）
+
+- 大腦和 Telegram 的 AI 助理同一個（`lib/assistant_chat.mjs`，Gemini 免費金鑰），多了供應鏈分析、求職、今天的英文三份資料（`lib/admin_assistant.mjs`），畫面在 `site/admin/bar.js`、`bar.css`
+- `POST /admin/api/assistant`：`{ text, history, view }` 問一題；`{ act }` 按了確認按鈕；`{ claude, text }` 交給 Claude，約 3–6 分鐘後在 Telegram 回覆
+- 會改變東西的（補寄、重發、重新部署）只放按鈕，按了才做，做之前先寫後台紀錄
+- 送給 Google 的資料先遮掉 Email、LINE 名稱；求職只給數字，不給公司和職位
+- 一天最多 80 題，留額度給影片整理和留言建議；對話只留在這個瀏覽器分頁，關掉就沒了
+
+## 讀者意見
 
 - 篩選：期數、日期範圍（從／到）、只看 👍／只看 👎／只看有留言。
 - **每期評分**：每期 👍、👎、喜歡的比例（👍÷(👍+👎)）、留言數，有合計。點一列就只看那一期。

@@ -50,12 +50,13 @@ function build(o) {
   const dir = path.join(OUT, 'supply');
   fs.mkdirSync(dir, { recursive: true });
   list.forEach(a => { if (a.pic) fs.copyFileSync(path.join(ROOT, a.pic), path.join(dir, a.slot + '.jpg')); });
-  fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify({ items: list.map(a => ({ slot: a.slot, id: a.id, title: a.title, channel: a.channel, url: PATH + a.slot + '/', v: a.v })) }));
 
   const url = a => PATH + a.slot + '/', yt = a => 'https://www.youtube.com/watch?v=' + a.id;
   const img = a => a.pic ? PATH + a.slot + '.jpg' : 'https://i.ytimg.com/vi/' + a.id + '/hqdefault.jpg';
   const chars = a => a.blocks.reduce((n, b) => n + (b.h || b.p || (b.ul || []).join('')).length, 0);
   const mins = a => Math.max(1, Math.round(chars(a) / 350));
+  // pic、lead、mins：後台〈供應鏈分析〉照網站的版面顯示（2026-12-24）
+  fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify({ items: list.map(a => ({ slot: a.slot, id: a.id, title: a.title, channel: a.channel, url: PATH + a.slot + '/', v: a.v, pic: img(a), lead: a.lead, mins: mins(a) })) }));
   const short = t => t.length > 110 ? t.slice(0, 108) + '…' : t;
   // 標題裡中文和中文之間的空格是停頓：在那裡換行，不要切在詞中間
   const ttl = t => { const p = esc(t).split(/(?<=[\u4e00-\u9fff]) (?=[\u4e00-\u9fff])/); return p.length > 1 ? p.map(x => '<span class="sa-t">' + x + '</span>').join(' ') : p[0]; };

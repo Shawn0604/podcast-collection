@@ -1297,7 +1297,7 @@
    "max_age_days": 7,
    "min_minutes": 3
   },
-  "total": 2,
+  "total": 4,
   "scheduled": [
    {
     "id": "q1nro25M6wI",
@@ -1313,22 +1313,52 @@
   ],
   "posts": [
    {
-    "id": "p1",
-    "slot": "D1",
+    "id": "OPQIzSeJleQ",
+    "slot": "2026-12-23",
     "at": "D-1@07:00",
-    "url": "https://fiveminute.today/supply/",
-    "head": "從 Agent 到物理世界：AI 下一步走向機器人",
+    "url": "https://fiveminute.today/supply/2026-12-23/",
+    "head": "科技巨頭砸錢補貼算力 創投租卡成本卻暴漲逾一倍",
     "channel": "滢洁投資圈",
-    "live": true
+    "live": true,
+    "pic": "/supply/2026-12-23.jpg",
+    "lead": "灣區的 GPU 算力租金近期上漲了 160% 到 170%，就連舊款晶片也在跟著漲價，科技巨頭甚至不惜燒光現金投入這場競賽",
+    "mins": 2
    },
    {
-    "id": "p2",
-    "slot": "D2",
+    "id": "EVyV18hhp7s",
+    "slot": "2026-12-22",
     "at": "D-2@07:00",
-    "url": "https://fiveminute.today/supply/",
-    "head": "輝達財報後的三個訊號",
+    "url": "https://fiveminute.today/supply/2026-12-22/",
+    "head": "工程師有九成程式碼交給 AI 軟體業中間層正悄悄瓦解",
+    "channel": "滢洁投資圈",
+    "live": true,
+    "pic": "/supply/2026-12-22.jpg",
+    "lead": "示意開頭",
+    "mins": 2
+   },
+   {
+    "id": "q1nro25M6wI",
+    "slot": "2026-12-21",
+    "at": "D-3@07:00",
+    "url": "https://fiveminute.today/supply/2026-12-21/",
+    "head": "AWS重磅轉型晶片外售與開源模型搶攻企業AI市場",
     "channel": "硅谷101",
-    "live": true
+    "live": true,
+    "pic": "/supply/2026-12-21.jpg",
+    "lead": "示意開頭",
+    "mins": 2
+   },
+   {
+    "id": "GmpebdsP0iI",
+    "slot": "2026-12-20",
+    "at": "D-4@07:00",
+    "url": "https://fiveminute.today/supply/2026-12-20/",
+    "head": "AI進軍物理世界碰壁 專家指手部材料與企業導入成關鍵",
+    "channel": "滢洁投資圈",
+    "live": true,
+    "pic": "/supply/2026-12-20.jpg",
+    "lead": "示意開頭",
+    "mins": 2
    }
   ],
   "channels": [

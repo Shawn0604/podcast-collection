@@ -15,7 +15,68 @@
   const noNames = j => { const o = Object.assign({}, j, { waves: {} }); delete o.who;
     Object.keys(j.waves || {}).forEach(w => { o.waves[w] = Object.assign({}, j.waves[w], { unsent: (j.waves[w].unsent || []).map(u => ({ id: u.id, name: '讀者' })) }); });
     return JSON.parse(JSON.stringify(o).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '讀者')); };
-  let el, O = {};
+  let el, O = {}, PF = 'all';
+
+  // ===== 助手（右上角，三格共用，只有擁有者看得到）=====
+  // 問題送 POST /admin/api/assistant（lib/admin_assistant.mjs，和 Telegram 的 AI 助理同一個）；對話只留在這個分頁（sessionStorage），關掉就沒了
+  const SS = { get: () => { try { return JSON.parse(sessionStorage.getItem('fm_ask') || '{}'); } catch (e) { return {}; } }, set: v => { try { sessionStorage.setItem('fm_ask', JSON.stringify(v)); } catch (e) { /* 無痕視窗 */ } } };
+  const TRY = { all: ['今天有什麼要我處理的', '這週哪條線落後，先做哪個', '最近投了幾封，有沒有回覆'], five: ['今天的內容都發出去了嗎', '這週哪支影片最好，為什麼', '最近的訂閱從哪裡來'], morning: ['接下來要上線哪幾篇', '最近的文章在講什麼', '有沒有整理失敗的影片'] };
+  const post = b => { const ac = new AbortController(), t = setTimeout(() => ac.abort(), 45e3);
+    return fetch('/admin/api/assistant', { method: 'POST', credentials: 'same-origin', signal: ac.signal, headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify(b) })
+      .then(r => r.json().catch(() => ({ ok: false, msg: '登入可能過期了，重新整理再問一次' }))).catch(e => ({ ok: false, msg: e.name === 'AbortError' ? '等太久沒有回覆，再問一次看看' : '連不上，檢查網路再問一次' })).finally(() => clearTimeout(t)); };
+  const Ask = {
+    st: null, busy: false, box: null,
+    init() {
+      this.st = Object.assign({ open: false, msgs: [] }, SS.get());
+      const p = this.box = document.createElement('aside'); p.className = 'fa'; p.id = 'fa'; p.hidden = true; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', '助手');
+      p.innerHTML = '<div class="fa-h"><b>助手</b><button type="button" class="fa-n">新對話</button><button type="button" class="fa-x" aria-label="關閉助手">' + S('<path d="M6 6l12 12M18 6L6 18"/>', 20) + '</button></div>'
+        + '<div class="fa-l" role="log" aria-live="polite"></div>'
+        + '<form class="fa-f"><textarea rows="1" maxlength="1000" placeholder="問後台裡的任何事" aria-label="問助手"></textarea><button type="submit" aria-label="送出">' + S('<path d="M12 19V5M5 12l7-7 7 7"/>', 20) + '</button></form>';
+      document.body.appendChild(p);
+      const ta = p.querySelector('textarea'), grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; };
+      ta.oninput = grow;
+      // 選字中的 Enter 不送出（注音、拼音）
+      ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); p.querySelector('form').requestSubmit(); } };
+      p.querySelector('form').onsubmit = e => { e.preventDefault(); const t = ta.value.trim(); if (!t || this.busy) return; ta.value = ''; grow(); this.send(t); };
+      p.querySelector('.fa-x').onclick = () => this.toggle(false);
+      p.querySelector('.fa-n').onclick = () => { this.st.msgs = []; this.busy = false; this.run = null; this.save(); this.draw(); ta.focus(); };
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !p.hidden && p.contains(document.activeElement)) this.toggle(false); });
+      $('#ask').onclick = () => this.toggle(p.hidden);
+    },
+    save() { SS.set({ open: this.st.open, msgs: this.st.msgs.slice(-30) }); },
+    // quiet：換頁後照原本的狀態打開，不搶焦點
+    toggle(on, quiet) { const p = this.box; p.hidden = !on; p.classList.toggle('in', on && !quiet); this.st.open = on; this.save(); $('#ask').setAttribute('aria-expanded', String(on)); document.documentElement.classList.toggle('fa-on', on);
+      if (on) { this.draw(); if (!quiet) p.querySelector('textarea').focus(); } else if (!quiet) $('#ask').focus(); },
+    draw() {
+      const l = this.box.querySelector('.fa-l'), M = this.st.msgs, add = (c, t, to) => { const d = document.createElement('div'); d.className = c; if (t) d.textContent = t; (to || l).appendChild(d); return d; };
+      l.textContent = '';
+      if (!M.length) { add('fa-e', '看得到這個後台的資料，問了才去查'); const w = add('fa-t'); TRY[PF].forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => this.busy || this.send(t); w.appendChild(b); }); }
+      M.forEach(m => {
+        const d = add('fa-m ' + (m.role === 'user' ? 'me' : m.bad ? 'bad' : 'ai'), m.text);
+        (m.btn || []).forEach(b => { const x = document.createElement('button'); x.type = 'button'; x.className = 'fa-b'; x.textContent = b.done || b.text; x.disabled = !!b.done; x.onclick = () => this.act(m, b); d.appendChild(x); });
+        if (m.url) { const a = document.createElement('a'); a.href = m.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '看過程 ↗'; d.appendChild(a); }
+        if ((m.used || []).length) add('fa-u', '查了' + m.used.join('、'), d);
+        if (m.retry) { const x = document.createElement('button'); x.type = 'button'; x.className = 'fa-b'; x.textContent = '再問一次'; x.onclick = () => { if (this.busy) return; M.splice(M.indexOf(m) - 1, 2); this.send(m.retry); }; d.appendChild(x); }
+      });
+      if (this.busy) add('fa-m ai wait', '查資料中');
+      l.scrollTop = l.scrollHeight;
+    },
+    async send(t) {
+      const history = this.st.msgs.filter(m => !m.bad && !m.retry && !m.sys).slice(-10).map(m => ({ role: m.role, text: m.text })), run = this.run = {};
+      this.st.msgs.push({ role: 'user', text: t }); this.busy = true; this.save(); this.draw();
+      const r = await post({ text: t, history, view: PF });
+      if (this.run !== run) return;  // 等的時候按了新對話
+      this.busy = false;
+      this.st.msgs.push(r.ok ? { role: 'model', text: r.text, used: r.used, btn: (r.buttons || []).concat(r.claude ? [{ text: '交給 Claude', claude: r.claude, q: t }] : []) } : { role: 'model', bad: true, text: r.msg || '沒有回覆', retry: t });
+      this.save(); this.draw();
+    },
+    async act(m, b) {
+      if (this.busy) return; this.busy = true; b.done = '處理中'; this.draw();
+      const r = await post(b.claude ? { claude: b.claude, text: b.q } : { act: b.act });
+      this.busy = false; if (r.ok) b.done = '已按確認'; else delete b.done;
+      this.st.msgs.push({ role: 'model', sys: true, bad: !r.ok, text: r.msg, url: /^https:\/\/claude\.ai\//.test(r.url || '') ? r.url : '' }); this.save(); this.draw();
+    }
+  };
   const $ = s => el.querySelector(s);
   function paintTheme() { const b = $('#thm'), m = MODE[mode()]; b.innerHTML = m[0] + '<span class="th-n">' + m[1] + '</span>'; b.setAttribute('aria-label', '深淺色：' + m[1] + '（按一下切換）'); }
   const FMBar = window.FMBar = {
@@ -28,8 +89,9 @@
       el.innerHTML = '<div class="tb-in"><button type="button" class="tb-i" id="menu" aria-label="打開選單" aria-expanded="false" aria-controls="side">' + S('<path d="M4 7h16M4 12h16M4 17h16"/>', 22) + '</button>'
         + '<a class="tb-b" href="/admin/"><img src="/icons/favicon.svg" alt="">後台</a>'
         + '<div class="tb-s" role="navigation" aria-label="切換後台">' + TABS.map(t => '<a href="' + t[3] + '" data-bar="' + t[0] + '" class="tb-' + t[0] + '" aria-label="' + t[1] + '"><span class="tb-lg">' + t[1] + '</span><span class="tb-sh">' + t[2] + '</span></a>').join('') + '</div>'
-        + '<span class="tb-sp"></span><button type="button" class="tb-i" id="fresh" title="重新讀取這一頁的資料">' + REF + '<span class="fr-t">更新</span></button><button type="button" class="tb-i" id="thm"></button>'
+        + '<span class="tb-sp"></span><button type="button" class="tb-i" id="ask" aria-label="助手" aria-expanded="false" aria-controls="fa">' + S('<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4.5 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>') + '<span class="ask-t">助手</span></button><button type="button" class="tb-i" id="fresh" title="重新讀取這一頁的資料">' + REF + '<span class="fr-t">更新</span></button><button type="button" class="tb-i" id="thm"></button>'
         + '<span class="tb-w"></span><a class="tb-site" target="_blank" rel="noopener">打開網站 ↗</a></div>';
+      Ask.init();
       this.role(LS.get('fm_role') || (o.demo ? 'owner' : ''), true);
       this.set(o.pf, o.keep); paintTheme();
       $('.tb-s').addEventListener('click', e => { const a = e.target.closest('a[data-bar]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; if (O.onSwitch && O.onSwitch(a.dataset.bar)) e.preventDefault(); });
@@ -40,11 +102,13 @@
     },
     set(pf, keep) {  // keep：只畫，不改記住的
       if (!keep) LS.set('fm_admin_last', pf);
+      PF = TRY[pf] ? pf : 'all'; if (Ask.box && !Ask.box.hidden && !Ask.st.msgs.length) Ask.draw();
       el.querySelectorAll('[data-bar]').forEach(a => { const on = a.dataset.bar === pf; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
       $('.tb-site').href = pf === 'morning' ? '/supply/' : '/';
     },
     // at＝資料的時間（HH:MM）；busy＝讀取中（old＝先畫的是比較舊的資料，寫出是幾點的）；at 是 null 就不顯示
     fresh(at, busy, old) { const b = $('#fresh'); b.hidden = at === null; b.classList.toggle('busy', !!busy); $('.fr-t').innerHTML = busy ? '更新中' + (at && old ? '<span class="fr-w">，先看 ' + at + ' 的</span>' : '') : at ? '<span class="fr-w">更新於 </span>' + at : '更新'; b.setAttribute('aria-label', busy ? '資料更新中' : at ? '更新於 ' + at + '，按一下重新讀取' : '重新讀取'); },
-    role(r, cached, who) { el.dataset.owner = r === 'owner' ? '1' : '0'; if (!cached) LS.set('fm_role', r || null); if (who) $('.tb-w').textContent = who; }
+    role(r, cached, who) { el.dataset.owner = r === 'owner' ? '1' : '0'; if (!cached) LS.set('fm_role', r || null); if (who) $('.tb-w').textContent = who; 
+      if (r === 'owner' ? Ask.st.open && Ask.box.hidden : !cached && !Ask.box.hidden) Ask.toggle(r === 'owner', true); }
   };
 })();

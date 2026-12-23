@@ -15,6 +15,9 @@
 import { app, gh, mailRuns, jobRuns, overviewData, reachData, JOBS, REPO } from '../../../lib/admin_data.mjs';
 import { quotaLive } from '../../../lib/quota_live.mjs';
 import { morningData } from '../../../lib/morning_data.mjs';
+import * as AA from '../../../lib/admin_assistant.mjs';
+import { parseAction } from '../../../lib/assistant_chat.mjs';
+import { readers, runAction, handToClaude, chatCount } from '../../telegram/webhook.js';
 const DEFAULT_ADMINS = 'shawn901011@gmail.com';
 
 const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
@@ -233,6 +236,25 @@ async function careerData(env) {
   return d || { ok: false, msg: '求職試算表回傳的不是資料' };
 }
 
+// 右上角的助手：{ text, history, view } 問一題；{ act } 按了確認按鈕；{ claude, text } 交給 Claude
+async function assistant(env, origin, b) {
+  if (b.act) {
+    const a = parseAction(b.act);
+    if (!a) return { ok: false, msg: '不認得的動作' };
+    const r = await runAction(env, a, '後台');
+    return r.ok ? { ok: true, msg: '已開始：' + a.label + '，約 2–5 分鐘完成' } : { ok: false, msg: r.log ? '沒送出去（GitHub ' + r.status + '），過幾分鐘再按一次' : '後台紀錄寫不進去，為了安全先不做，過幾分鐘再試' };
+  }
+  if (b.claude) {
+    const r = await handToClaude(env, origin, { task: String(b.claude).slice(0, 2000), original: String(b.text || '').slice(0, 1000), recent: [] });
+    return r.url ? { ok: true, msg: '已交給 Claude，約 3–6 分鐘後在 Telegram 回你', url: r.url } : { ok: false, msg: r.limit ? '今天已經請 Claude 查了 ' + r.limit + ' 次，明天再交給它' : '現在叫不醒 Claude，過幾分鐘再按一次' };
+  }
+  if (await chatCount(false, '__ask-count') >= AA.DAY_LIMIT) return { ok: false, msg: '今天問了 ' + AA.DAY_LIMIT + ' 次，為了留額度給影片整理，明天再問' };
+  const read = Object.assign(readers(env, origin), { supply_status: async () => AA.supplyView(await morningData(env)), job_stats: async () => AA.jobView(await careerData(env)), english_pick: async () => AA.englishView(await englishData()) });
+  const r = await AA.ask({ text: b.text, history: b.history, view: b.view, key: env.GEMINI_API_KEY, read });
+  if (r.ok) await chatCount(true, '__ask-count');
+  return r;
+}
+
 const json = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
 export async function onRequest({ request, env, params, waitUntil }) {
@@ -270,7 +292,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === 'career') return me.role === 'owner' ? json(await careerData(env)) : json({ ok: false, msg: '只有擁有者看得到求職紀錄。' }, 403);  // 老闆 App〈求職〉  // 值班助理的記憶（〈助理〉分頁）；沒有讀者資料
     return json({ ok: false, msg: 'not found' }, 404);
   }
-  if (request.method === 'POST' && (path === 'action' || path === 'mail' || path === 'team' || path === 'reach' || path === 'rules' || path === 'plan' || path === 'rerun' || path === 'english')) {
+  if (request.method === 'POST' && (path === 'action' || path === 'mail' || path === 'team' || path === 'reach' || path === 'rules' || path === 'plan' || path === 'rerun' || path === 'english' || path === 'assistant')) {
     // 自訂標頭：別的網站沒辦法替你送出（瀏覽器會先問，這裡不允許跨站）
     if (request.headers.get('X-Admin') !== '1') return json({ ok: false, msg: 'bad request' }, 400);
     let b = {};
@@ -288,6 +310,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === 'plan') return can('rules') ? dispatchPlan(env, b) : deny();
     if (path === 'rerun') return full ? rerunJob(env, b) : deny();
     if (path === 'english') return full ? englishFeedback(env, b) : deny();
+    if (path === 'assistant') return me.role === 'owner' ? json(await assistant(env, url.origin, b)) : deny();  // 看得到求職數字，只給擁有者
     if (path === 'mail') return can('mail:' + (b.mode === 'live' ? 'live' : b.mode === 'resend' ? 'resend' : 'test')) ? dispatchMail(env, who, b) : deny();
     if (!['link', 'stop', 'resume', 'delete'].includes(b.act)) return json({ ok: false, msg: '不認得的動作。' }, 400);
     if (!can('act:' + b.act)) return deny();

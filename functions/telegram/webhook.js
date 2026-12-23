@@ -35,9 +35,9 @@ const adminLink = { inline_keyboard: [[{ text: '📊 打開後台', url: ADMIN }
 const CHAT_LIMIT = 30;
 
 // 今天問了幾次（Cloudflare 的快取當計數器；不同機房各算各的，只是防止一直狂按，不用精準）
-async function chatCount(add) {
+export async function chatCount(add, name = '__chat-count') {
   try {
-    const key = new Request('https://fiveminute.today/__chat-count/' + taipeiToday()), cache = caches.default;
+    const key = new Request('https://fiveminute.today/' + name + '/' + taipeiToday()), cache = caches.default;
     const r = await cache.match(key), n = r ? Number(await r.text()) || 0 : 0;
     if (add) await cache.put(key, new Response(String(n + 1), { headers: { 'Cache-Control': 'max-age=172800' } }));
     return n;
@@ -58,7 +58,7 @@ async function history(add) {
 }
 
 // AI 助理要的資料：和按鈕、後台同一份，用到才讀（同一次問題只讀一次）
-function readers(env, origin) {
+export function readers(env, origin) {
   const once = f => { let p; return () => (p = p || f()); };
   const C = once(() => load(env, origin)), MEM = once(() => memory(env)), BOT = once(() => botData(env, origin));
   const REACH = once(() => app(env, { api: 'adminReach' }).catch(() => null)), FB = once(() => app(env, { api: 'adminFeedback' }).catch(() => null));
@@ -79,6 +79,16 @@ function readers(env, origin) {
   };
 }
 
+// 交給 Claude 值班助理（查完把回答私訊到 Telegram）。回傳 { url }、{ error } 或 { limit: true }；後台的助手也用
+export async function handToClaude(env, origin, { task, original, recent, messageId }) {
+  if (await chatCount(false) >= CHAT_LIMIT) return { limit: CHAT_LIMIT };
+  let snap = null;
+  try { const [c, mem] = await Promise.all([load(env, origin), memory(env)]); snap = snapshot(c, Date.now(), mem); } catch (e) { snap = { error: '讀不到即時資料：' + (e.message || e) }; }
+  const woke = await wakeClaude(env, { mode: 'chat', message: task, original, recent, at: new Date().toISOString(), messageId, snapshot: snap });
+  if (woke.url) await chatCount(true);
+  return woke;
+}
+
 // 直接打字：Gemini 先回答（幾秒）；要改程式或深入查的才交給 Claude
 async function aiChat(env, origin, msg) {
   const text = String(msg.text || msg.caption || '').trim().slice(0, 2000);
@@ -95,12 +105,10 @@ async function aiChat(env, origin, msg) {
   let reply = r.text || (r.buttons.length ? '按下面的按鈕就會開始' : '');
   let woke = null;
   if (r.claudeTask) {
-    if (await chatCount(false) >= CHAT_LIMIT) reply += '\n\n今天已經請 Claude 查了 ' + CHAT_LIMIT + ' 次，為了不吃掉寫日報的額度，這件明天再交給它，或打開 Claude App 的值班助理對話';
+    woke = await handToClaude(env, origin, { task: r.claudeTask, original: text, recent: hist.slice(-6), messageId: msg.message_id });
+    if (woke.limit) reply += '\n\n今天已經請 Claude 查了 ' + CHAT_LIMIT + ' 次，為了不吃掉寫日報的額度，這件明天再交給它，或打開 Claude App 的值班助理對話';
     else {
-      let snap = null;
-      try { const [c, mem] = await Promise.all([load(env, origin), memory(env)]); snap = snapshot(c, Date.now(), mem); } catch (e) { snap = { error: '讀不到即時資料：' + (e.message || e) }; }
-      woke = await wakeClaude(env, { mode: 'chat', message: r.claudeTask, original: text, recent: hist.slice(-6), at: new Date().toISOString(), messageId: msg.message_id, snapshot: snap });
-      if (woke.url) { await chatCount(true); reply += '\n\n🤔 已交給 Claude 處理，約 3–6 分鐘在這裡回你\n過程 👉 <a href="' + V.esc(woke.url) + '">打開對話</a>'; }
+      if (woke.url) reply += '\n\n🤔 已交給 Claude 處理，約 3–6 分鐘在這裡回你\n過程 👉 <a href="' + V.esc(woke.url) + '">打開對話</a>';
       else reply += '\n\n⚠️ 現在叫不醒 Claude（' + V.esc(woke.error || '不知道原因') + '），過幾分鐘再說一次';
     }
   }
@@ -112,16 +120,23 @@ async function aiChat(env, origin, msg) {
   return { via: 'gemini', model: r.model, used: r.used, buttons: r.buttons.map(b => b.callback_data), claude: !!(woke && woke.url), text: r.text };
 }
 
-// 按了 AI 助理提議的「✅ 確認」：先寫後台紀錄（和值班助理自己修一樣），再觸發 GitHub Action
+// 做 AI 助理提議、使用者確認過的事：先寫後台紀錄（和值班助理自己修一樣），再觸發 GitHub Action。後台的助手也用
+export async function runAction(env, a, where) {
+  const log = await app(env, { api: 'adminLog', who: 'AI 助理', act: 'chat-action', note: taipeiToday() + ' ' + a.label + '（使用者在' + where + '按確認）' }).catch(() => null);
+  if (!log || log.ok === false) return { ok: false, log: false };
+  const r = env.MAIL_DISPATCH_TOKEN ? await gh(env, '/actions/workflows/' + a.wf + '/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: a.inputs }) }) : null;
+  return { ok: !!r && r.status === 204, log: true, status: r ? r.status : '沒有權杖' };
+}
+
+// 按了 AI 助理提議的「✅ 確認」
 async function aiAction(env, cb) {
   const a = AI.parseAction(cb.data);
   await api(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: a ? '收到，開始處理' : '看不懂這個按鈕' });
   if (!a) return;
   await api(env, 'editMessageReplyMarkup', { chat_id: env.TELEGRAM_OWNER_CHAT, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [[{ text: '⏳ 已按確認：' + a.label, callback_data: 'noop' }]] } });
-  const log = await app(env, { api: 'adminLog', who: 'AI 助理', act: 'chat-action', note: taipeiToday() + ' ' + a.label + '（使用者在 Telegram 按確認）' }).catch(() => null);
-  if (!log || log.ok === false) return tg(env, '⚠️ 後台紀錄寫不進去，為了安全先不做：' + V.esc(a.label) + '；過幾分鐘再問我一次');
-  const r = env.MAIL_DISPATCH_TOKEN ? await gh(env, '/actions/workflows/' + a.wf + '/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: a.inputs }) }) : null;
-  if (!r || r.status !== 204) return tg(env, '⚠️ 沒送出去（GitHub ' + (r ? r.status : '沒有權杖') + '）：' + V.esc(a.label) + '；過幾分鐘再按一次', false, { inline_keyboard: [[{ text: '✅ 再試一次', callback_data: cb.data }]] });
+  const r = await runAction(env, a, ' Telegram ');
+  if (!r.log) return tg(env, '⚠️ 後台紀錄寫不進去，為了安全先不做：' + V.esc(a.label) + '；過幾分鐘再問我一次');
+  if (!r.ok) return tg(env, '⚠️ 沒送出去（GitHub ' + r.status + '）：' + V.esc(a.label) + '；過幾分鐘再按一次', false, { inline_keyboard: [[{ text: '✅ 再試一次', callback_data: cb.data }]] });
   await history([{ role: 'model', text: '使用者按了確認，已開始：' + a.label }]);
   return tg(env, '▶️ 已開始：' + V.esc(a.label) + '\n約 2–5 分鐘完成；做完沒有成功的話，每小時的檢查會再告訴你');
 }
