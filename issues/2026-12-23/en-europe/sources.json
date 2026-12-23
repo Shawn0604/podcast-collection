@@ -1,0 +1,77 @@
+{
+ "date": "2026-12-23",
+ "items": [
+  {
+   "section": "macro",
+   "type": "Official",
+   "source": "ONS",
+   "title": "UK growth trimmed to 0.6%",
+   "url": "https://www.ons.gov.uk/economy/grossdomesticproductgdp/bulletins/quarterlynationalaccounts/latest",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "UK Q3 GDP revision",
+   "published": "2026-12-22",
+   "tier": "一手",
+   "confirm": "",
+   "why": "Official revision shows UK living standards stalled over the summer"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "The National",
+   "title": "Oil jumps on tanker attacks",
+   "url": "https://www.thenationalnews.com/business/energy/2026/12/22/brent-tops-93-as-tanker-attacks-spread-to-iraqs-basra/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "中東油輪遇襲擴大油價大漲",
+   "published": "2026-12-22",
+   "tier": "原始報導",
+   "confirm": "https://www.cna.com.tw/news/afe/202612230009.aspx",
+   "why": "Gulf shipping risk is spreading and pushing up oil, which Europe imports"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Investing.com",
+   "title": "Europe's chip stocks slip",
+   "url": "https://finance.yahoo.com/technology/articles/european-chip-stocks-slide-u-092730837.html",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "美中晶片戰市場反應",
+   "published": "2026-12-22",
+   "tier": "原始報導",
+   "confirm": "https://abcnews.com/Politics/trump-noncommittal-signing-chip-export-control-bill-congress/story?id=139132170",
+   "why": "First European market reaction to the US chip bill that targets ASML's China sales"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BEA",
+   "title": "US PCE inflation",
+   "url": "https://www.bea.gov/news/schedule/full",
+   "length": "",
+   "verified": "webfetch",
+   "event": "美國 11 月 PCE 物價"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US jobs report",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "美國 12 月就業報告"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "ECB decision",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+   "length": "",
+   "verified": "webfetch",
+   "event": "ECB February decision"
+  }
+ ]
+}

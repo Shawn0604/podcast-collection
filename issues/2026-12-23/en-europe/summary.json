@@ -1,0 +1,43 @@
+{
+ "date": "2026-12-23",
+ "subject": "📬 Dec 23 | Europe's chip stocks slip as curbs reach Trump",
+ "headline": "Chip curbs, costlier oil and flat UK incomes all point to a harder start to 2027 for Europe",
+ "takeaways": [
+  "Europe's chip stocks fell as US curbs head to Trump. ASML's China sales could shrink if he signs.",
+  "UK summer growth was cut to 0.6%. Income per person didn't grow, so budgets stay tight.",
+  "Tanker attacks spread to Iraq, and oil jumped. Fuel and heating bills could creep up again."
+ ],
+ "takeaway_events": [
+  "美中晶片戰市場反應",
+  "UK Q3 GDP revision",
+  "中東油輪遇襲擴大油價大漲"
+ ],
+ "items": 3,
+ "dropped": [
+  {
+   "title": "Trump says \"we'll see\" on signing the chip bill",
+   "why": "Same event as the chip stock item; folded into it"
+  },
+  {
+   "title": "European stocks rose about 0.5% on Tuesday",
+   "why": "Just a market move, no clear cause beyond holiday trading"
+  },
+  {
+   "title": "EU 22nd Russia sanctions package",
+   "why": "Adopted Dec 17, no new development today"
+  },
+  {
+   "title": "Bank of England held at 4% with a 5-4 vote",
+   "why": "Dec 17 decision, already old news"
+  }
+ ],
+ "leads": [
+  {
+   "outlet": "Reuters",
+   "top": [
+    "not opened this run"
+   ]
+  }
+ ],
+ "notes": "Yahoo Finance and Nikkei-style market feeds unreachable; markets table from FRED offline (tool/markets_table.js --en), GitHub Action will refresh. ONS bulletin dated URL failed to load, so the /latest URL (fetched, release of 22 Dec 2026) is used. Oil item reused from en-asia (no new development). CNBC and Japan Times pages failed to load. No English podcast tied to today's news."
+}
