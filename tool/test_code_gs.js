@@ -60,7 +60,7 @@ const g = {
 const harness = code + `
 function mail(to, subject, html) { __sent.push([to, subject, html || '']); }
 function sendWelcome(r) { __sent.push([r.email, 'welcome', langOf(r.lang)]); }
-return { doPost, rows, apiSubscribers, waveTick, startPending };`;
+return { doPost, rows, apiSubscribers, waveTick, startPending, mergeSame, mailbox };`;
 const api = new Function(...Object.keys(g), '__sent', harness)(...Object.values(g), sent);
 const post = b => api.doPost({ postData: { contents: JSON.stringify(b) } });
 
@@ -589,4 +589,35 @@ console.log('all reach log tests passed');
   const lb = post({ api: 'lineAddEmail', token: find('line:' + L8).token, email: 'both@example.com', keys: ['ai'] });
   assert.ok(lb.ok && !lb.token && find('both@example.com').line === L9 && find('line:' + L8).status === 'active', 'someone else cannot take over an email');
   console.log('all no-confirmation tests passed');
+}
+
+// 重複的信箱只留一個（使用者 2026-12-23）
+{
+  const at = e => api.rows().find(r => r.email === e), st = e => at(e).status, D = h => new Date(Date.UTC(2026, 11, 23, h));
+  data.splice(1);
+  const row = (email, token, o) => { o = o || {}; data.push([email, 'markets', token, o.status || 'active', o.created || D(1), o.created || D(1), o.last || '', '', '', o.line || '', '', '', '', o.tz === undefined ? 'Asia/Hong_Kong' : o.tz, '', '']); };
+  assert.deepStrictEqual(['A.b+x@Gmail.com', 'ab@googlemail.com', 'ab@gmaii.com', 'a.b@outlook.com'].map(api.mailbox), ['ab@gmail.com', 'ab@gmail.com', 'ab@gmail.com', 'a.b@outlook.com'], 'mailbox');
+  // 網域打錯又重填：留收得到信的
+  row('readertesttwoo@gmaii.com', 'd1'); row('readertesltwo@gmail.com', 'd2', { created: D(2) });
+  // 差太多、隔太久、不同時區、名字太短：不是同一個人，不動
+  row('somebodyelse1@gmaii.com', 'd3'); row('longnamereader@gmaii.com', 'd4', { created: new Date(Date.UTC(2026, 11, 1)) }); row('longnamereaderr@gmail.com', 'd5');
+  row('zonedreader99@gmaii.com', 'd6', { tz: 'Europe/London' }); row('zonedreader98@gmail.com', 'd7'); row('amy1@gmaii.com', 'd8'); row('amy2@gmail.com', 'd9');
+  // 兩個正確的網域，名字很像也不動
+  row('twinreader01@gmail.com', 'e1'); row('twinreader02@gmail.com', 'e2');
+  // 同一個 Gmail 的不同寫法：留有綁 LINE 的；取消過的不動
+  row('dot.reader@gmail.com', 'f1', { last: '2026-12-22' }); row('dotreader+news@gmail.com', 'f2', { line: 'U' + '7'.repeat(32), created: D(3) }); row('d.otreader@gmail.com', 'f3', { status: 'unsubscribed' });
+  sent.length = 0;
+  assert.strictEqual(api.mergeSame(), 2, 'two duplicates');
+  assert.deepStrictEqual([st('readertesttwoo@gmaii.com'), st('readertesltwo@gmail.com'), st('dot.reader@gmail.com'), st('dotreader+news@gmail.com'), st('d.otreader@gmail.com')], ['merged', 'active', 'merged', 'active', 'unsubscribed'], 'keeps one');
+  assert.ok(['d3', 'd4', 'd5', 'd6', 'd7', 'd8', 'd9', 'e1', 'e2'].every(t => api.rows().find(r => r.token === t).status === 'active'), 'different people stay');
+  assert.strictEqual(api.mergeSame(), 0, 'nothing left'); assert.strictEqual(sent.length, 0, 'no mail');
+  const shown = post({ api: 'adminList', key: 'k' }).subscribers.map(x => x.email);
+  assert.ok(!shown.includes('readertesttwoo@gmaii.com') && shown.includes('readertesltwo@gmail.com'), 'admin lists one');
+  assert.ok(!api.apiSubscribers().subscribers.some(x => x.email === 'dot.reader@gmail.com'), 'merged gets no mail');
+  // 舊信裡的取消連結：停掉留下來的那一筆
+  post({ api: 'unsubscribe', token: 'f1' }); assert.strictEqual(st('dotreader+news@gmail.com'), 'unsubscribed', 'old unsubscribe link still works');
+  // 用另一種寫法再訂：不會多一筆
+  const n = data.length; post({ api: 'subscribe', email: 'twin.reader01@gmail.com', keys: ['markets'] });
+  assert.ok(data.length === n && st('twinreader01@gmail.com') === 'active', 'same mailbox, no second row');
+  console.log('all duplicate mailbox tests passed');
 }

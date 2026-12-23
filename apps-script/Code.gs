@@ -214,7 +214,24 @@ function rows() {
 function findRow(col, val) {
   if (!val) return null;
   const v = String(val).trim().toLowerCase();
-  return rows().find(r => String(r[col]).trim().toLowerCase() === v) || null;
+  const hit = rows().find(r => String(r[col]).trim().toLowerCase() === v) || null;
+  // 收起來的重複信箱：舊信裡的連結（設定、取消）要作用在留下來的那一筆，不然按了取消還是會收到
+  return hit && col === 'token' && hit.status === 'merged' ? findMail(hit.email) : hit;
+}
+// 同一個信箱的不同寫法：Gmail 不分點、+ 後面不算（a.b+x@gmail.com 就是 ab@gmail.com），打錯的網域當成對的那個
+function mailbox(email) {
+  const p = String(email || '').trim().toLowerCase().split('@');
+  if (p.length !== 2) return p.join('@');
+  const d = p[1] === 'googlemail.com' ? 'gmail.com' : typoOf(p.join('@')) || p[1];
+  return (d === 'gmail.com' ? p[0].split('+')[0].replace(/\./g, '') || p[0] : p[0]) + '@' + d;
+}
+// 用 Email 找讀者：先找一模一樣的，再找同一個信箱的另一種寫法，免得同一個人訂兩次
+function findMail(email) {
+  if (!email) return null;
+  const v = String(email).trim().toLowerCase(), all = rows(), hit = all.find(r => String(r.email).trim().toLowerCase() === v);
+  if (hit && hit.status !== 'merged') return hit;
+  const k = mailbox(v), same = all.filter(r => r.status !== 'merged' && !isLineOnly(r) && !typoOf(String(r.email).trim().toLowerCase()) && mailbox(r.email) === k);
+  return same.find(r => r.status === 'active') || same[0] || hit || null;
 }
 function refOf(r) {
   if (REF.test(String(r.ref || ''))) return r.ref;
@@ -426,7 +443,7 @@ function lineAddEmail(token, email, keys) {
   lock.waitLock(10000);
   try {
     ensureHeader();
-    const r = findRow('email', email);
+    const r = findMail(email);
     if (r && r.status === 'active') {
       // 這個 Email 已經在收：不能只憑 LINE 就改別人的 Email 訂閱，寄修改連結給信箱本人，在那頁按「用 LINE 綁定」
       mail(email, LM(r.lang).relinkSubj, note(LM(r.lang).relink, LM(r.lang).relinkBtn, manageUrl(r.token, r.lang), r.lang), r.lang);
@@ -723,7 +740,7 @@ function subscribe(email, keys, wish, ref, lang, tz, src) {
   lock.waitLock(10000);
   try {
     ensureHeader();
-    const r = findRow('email', email);
+    const r = findMail(email);
     if (r && r.status === 'active' && cache.get(ck) === what) return { ok: true, msg: T.sent };
     // 推薦碼要存在、而且不是自己的
     const by = REF.test(String(ref || '')) ? findRow('ref', ref) : null;
@@ -781,7 +798,7 @@ function googleAuth(credential, mode, keys, wish, ref, lang, tz, src) {
   lock.waitLock(10000);
   try {
     ensureHeader();
-    const r = findRow('email', email);
+    const r = findMail(email);
     if (mode !== 'subscribe') {
       if (r && r.token && r.status !== 'pending') return { ok: true, token: r.token };
       return { ok: false, none: true, msg: T.googleNone };
@@ -822,7 +839,7 @@ function sendManageLink(email, pageLang) {
   const done = { ok: true, msg: P.loginDone };
   const cache = CacheService.getScriptCache(), ck = 'mlink_' + Utilities.base64EncodeWebSafe(email).slice(0, 200);
   if (cache.get(ck)) return done;
-  const r = findRow('email', email);
+  const r = findMail(email);
   if (r && r.token && r.status !== 'pending') {
     cache.put(ck, '1', 600);
     const lang = langOf(r.lang), T = M(lang);
@@ -1281,7 +1298,7 @@ function adminFind(id) {
   return rows().find(r => r.token && viewId(r.token) === id) || null;
 }
 function adminOverview() {
-  const all = rows().filter(r => r.token), today = dayOf(new Date());
+  const all = rows().filter(r => r.token && r.status !== 'merged'), today = dayOf(new Date());
   const ago = n => dayOf(new Date(Date.now() - n * 86400e3));
   const act = all.filter(r => r.status === 'active');
   const by = {}; act.forEach(r => { const c = channelOf(r); by[c] = (by[c] || 0) + 1; });
@@ -1352,7 +1369,7 @@ function adminOverview() {
     runs, ratings, social };
 }
 function adminList() {
-  return { ok: true, subscribers: rows().filter(r => r.token).map(r => adminRow(r)).sort((a, b) => (b.created || '').localeCompare(a.created || '')), activity: activityList(30) };
+  return { ok: true, subscribers: rows().filter(r => r.token && r.status !== 'merged').map(r => adminRow(r)).sort((a, b) => (b.created || '').localeCompare(a.created || '')), activity: activityList(30) };
 }
 function adminDetail(id) {
   const r = adminFind(id);
@@ -1492,6 +1509,37 @@ function apiSent(p) {
 // 以前要按確認信才開始收，沒按的停在 status＝pending。現在每小時的 waveTick 把還是 pending 的人改成 active、寄歡迎信（附最新一期）。
 // 只在讀者當地 8–21 點做（沒有時區就用台北），一次最多 30 位，其他的下一個小時再做
 const START_FROM = 8, START_TO = 21, START_MAX = 30;
+// 重複的信箱只留一個（使用者 2026-12-23）：每小時檢查，在寄信之前做。收起來的列 status＝merged：不寄、後台不列，資料還在試算表
+// 1. 同一個信箱的不同寫法（mailbox 一樣）：留有綁 LINE 的，再來是收過信的、最早加入的
+// 2. 網域打錯又重填一次（abc@gmaii.com → abd@gmail.com）：名字差兩個字以內、同一個時區、一天內加入，留網域正確的那個
+function mergeSame() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const list = rows().filter(r => r.token && r.status === 'active' && !isLineOnly(r) && String(r.email || '').indexOf('@') > 0);
+    const at = r => { const t = new Date(r.created).getTime(); return isNaN(t) ? 0 : t; }, low = r => String(r.email).trim().toLowerCase();
+    const gone = {}, drop = (r, keep) => { if (gone[r.row] || gone[keep.row] || (r.line && r.line !== keep.line)) return; gone[r.row] = 1; update(r, { status: 'merged' }); audit('系統', 'merge', viewId(r.token), '重複，留 ' + viewId(keep.token)); };
+    const box = {};
+    list.filter(r => !typoOf(low(r))).forEach(r => { const k = mailbox(r.email); (box[k] = box[k] || []).push(r); });
+    Object.keys(box).filter(k => box[k].length > 1).forEach(k => {
+      const g = box[k].sort((a, b) => (b.line ? 1 : 0) - (a.line ? 1 : 0) || (b.last_sent ? 1 : 0) - (a.last_sent ? 1 : 0) || at(a) - at(b));
+      g.slice(1).forEach(r => drop(r, g[0]));
+    });
+    list.filter(r => typoOf(low(r))).forEach(r => {
+      const p = mailbox(r.email).split('@');
+      const keep = list.find(x => { if (typoOf(low(x))) return false; const q = mailbox(x.email).split('@');
+        return q[1] === p[1] && (q[0] === p[0] || (Math.min(p[0].length, q[0].length) >= 8 && letterDiff(p[0], q[0]) <= 2 && String(x.tz || '') === String(r.tz || '') && Math.abs(at(x) - at(r)) <= 864e5)); });
+      if (keep) drop(r, keep);
+    });
+    return Object.keys(gone).length;
+  } finally { lock.releaseLock(); }
+}
+// 兩個字串差幾個字（多一個、少一個、換一個都算一）
+function letterDiff(a, b) {
+  let p = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+  return p[b.length];
+}
 function startPending(now) {
   now = now || new Date();
   const list = [], lock = LockService.getScriptLock();
@@ -1570,6 +1618,7 @@ function waveTick() {
   if (!key) return;
   // 還停在待確認的人直接開通（同一個每小時的觸發器）：出錯只記 log，不影響後面的分時段寄送
   try { startPending(); } catch (e) { console.error('待確認開通：' + e); }
+  try { mergeSame(); } catch (e) { console.error('重複的信箱：' + e); }
   if (P.getProperty('confirm_reminded')) P.deleteProperty('confirm_reminded');  // 以前確認信提醒的紀錄，用不到了
   // 只留今天的紀錄
   Object.keys(P.getProperties()).filter(k => k.indexOf('wave_') === 0 && k.slice(-10) !== d).forEach(k => P.deleteProperty(k));

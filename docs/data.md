@@ -28,7 +28,7 @@
 | `email` | 文字 | 小寫 Email。只用 LINE 訂閱的人是 `line:<LINE userId>` |
 | `sections` | 文字 | 勾選的項目 key，逗號分隔（key 的清單見 [site/menu.json](../site/menu.json)） |
 | `token` | 32 位十六進位 | 讀者的密碼等級代號：設定頁連結 `/?t=`、網站登入後存在瀏覽器 |
-| `status` | 文字 | `pending`（2026-12-23 以前還沒點確認信的人，每小時自動改成 active）、`active`、`unsubscribed` |
+| `status` | 文字 | `pending`（2026-12-23 以前還沒點確認信的人，每小時自動改成 active）、`active`、`unsubscribed`、`merged`（重複的信箱，收起來不寄） |
 | `created` | 時間 | 建立時間 |
 | `updated` | 時間 | 讀者最後一次改設定或狀態的時間（寄信不會動它） |
 | `last_sent` | 日期 | 最後寄出的那一期（`YYYY-MM-DD`），用來避免重複寄 |
@@ -51,6 +51,7 @@ stateDiagram-v2
     pending --> active: 以前留下來的，每小時自動開通（startPending）
     active --> active: 改設定、綁定或關掉 LINE、加上 Email
     active --> unsubscribed: 取消訂閱、封鎖 LINE、後台停用
+    active --> merged: 重複的信箱，每小時收起來（mergeSame）
     unsubscribed --> active: 重新儲存設定、重新加好友、後台恢復
     active --> [*]: 後台「刪除所有資料」
     unsubscribed --> [*]: 後台「刪除所有資料」
