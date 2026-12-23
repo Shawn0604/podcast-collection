@@ -607,8 +607,9 @@ const goalWord = r => r >= 1 ? '達標' : r >= 0.7 ? '接近目標' : '落後';
 function cmdModel(now) {
   const X = [], L = [], list = todayItems(now);
   if (Object.values(ERR).some(e => /登入/.test(e))) X.push({ t: '登入過期了', s: '重新整理後再登入一次', btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="">重新登入</a>' });
+  else if (Object.keys(ERR).length) X.push({ t: '有 ' + Object.keys(ERR).length + ' 項資料讀不到', s: Object.values(ERR)[0], btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="">重新整理</a>' });
   failedJobs().forEach(x => X.push({ t: '「' + x.name + '」沒有跑成功', s: NOTE[x.f] || when(x.last.created) + ' 那次', btn: SENT[x.f] ? '<span class="st wait">已送出</span>' : '<button class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" data-rerun="' + esc(x.f) + '">重跑</button>' }));
-  list.filter(x => ['miss', 'part', 'skip'].includes(x.st)).forEach(x => X.push({ t: x.name + '：' + (ST[x.st] || ST.wait)[0], s: melHM(x.t) + '（台北 ' + tpeHM(x.t) + '）・' + x.sub, btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="#today">看時間表</a>' }));
+  list.filter(x => ['miss', 'part', 'skip'].includes(x.st) && !(x.name === '供應鏈分析' && ERR.morning)).forEach(x => X.push({ t: x.name + '：' + (ST[x.st] || ST.wait)[0], s: melHM(x.t) + '（台北 ' + tpeHM(x.t) + '）・' + x.sub, btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="#today">看時間表</a>' }));
   // 早上五分鐘：近 7 天觀看對每週目標
   const r = D.reach;
   if (r) {
@@ -657,8 +658,8 @@ function cmdStrip(list, now) {
 function cmdHTML() {
   const now = Date.now(), { X, L, list } = cmdModel(now), next = list.find(x => x.st === 'wait'), card = WIDE ? 'wc' : 'card';
   const behind = L.filter(l => l.r != null && l.r < 0.7).map(l => l.n);
-  let h = '<h1 class="cm-h1">' + (X.length ? '今天有 <span class="acc">' + X.length + ' 件事</span>要你處理' : busy && !L.some(l => l.r != null) ? '讀取中…' : '今天一切正常') + '</h1>'
-    + '<p class="cm-sub">' + (next ? '下一個是 ' + melHM(next.t) + ' 的' + esc(next.name) + '，' + esc(until(next.t - now)) : list.length ? '今天排的內容都處理完了' : '今天沒有排內容') + (X.length ? '' : '・' + (behind.length ? behind.join('、') + '落後目標' : '五條線都在目標附近')) + '</p>';
+  let h = '<h1 class="cm-h1">' + (X.length ? '今天有 <span class="acc">' + X.length + ' 件事</span>要你處理' : !D.overview ? '讀取中…' : '今天一切正常') + '</h1>'
+    + '<p class="cm-sub">' + (next ? '下一個是 ' + melHM(next.t) + ' 的' + esc(next.name) + '，' + esc(until(next.t - now)) : !D.overview ? '今天的進度還沒讀到' : list.length ? '今天排的內容都處理完了' : '今天沒有排內容') + (X.length ? '' : '・' + (behind.length ? behind.join('、') + '落後目標' : '五條線都在目標附近')) + '</p>';
   if (X.length) h += '<div class="cm-xs">' + X.map(x => '<div class="' + card + ' cm-x"><div class="g"><div class="t">' + esc(x.t) + '</div><div class="s">' + esc(x.s) + '</div></div>' + x.btn + '</div>').join('') + '</div>';
   h += '<div class="cm-lab">五條線・近 7 天</div><div class="' + card + ' cm-ls">' + L.map(l => '<a class="cm-l" href="#' + l.k + '"><span class="nm">' + esc(l.n) + '</span><span class="mt"><span class="tx">' + esc(l.m) + '</span>'
     + (l.r != null ? '<span class="br"><i style="width:' + Math.min(100, Math.round(l.r * 100)) + '%"></i></span>' : l.sub ? '<span class="tx2">' + esc(l.sub) + '</span>' : '') + '</span>'
@@ -713,8 +714,8 @@ function deskPage(r) {
 }
 function deskCmd() {
   const now = Date.now(), { X, L, list } = cmdModel(now), next = list.find(x => x.st === 'wait'), d = new Date();
-  let h = deskTitle(X.length ? '今天有 ' + X.length + ' 件事要你處理' : busy && !L.some(l => l.r != null) ? '讀取中…' : '今天一切正常',
-    (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + (next ? '・下一個是 ' + melHM(next.t) + ' 的' + esc(next.name) + '，' + esc(until(next.t - now)) : list.length ? '・今天排的內容都處理完了' : ''));
+  let h = deskTitle(X.length ? '今天有 ' + X.length + ' 件事要你處理' : !D.overview ? '讀取中…' : '今天一切正常',
+    (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + (next ? '・下一個是 ' + melHM(next.t) + ' 的' + esc(next.name) + '，' + esc(until(next.t - now)) : D.overview && list.length ? '・今天排的內容都處理完了' : ''));
   if (X.length) h += '<div class="wc">' + X.map(x => '<div class="wl" style="padding:14px 24px"><span class="dot hot" aria-hidden="true"></span><div class="g"><div>' + esc(x.t) + '</div><div class="s">' + esc(x.s) + '</div></div>' + x.btn + '</div>').join('') + '</div>';
   let a = '';
   if (D.reach) {
@@ -723,7 +724,7 @@ function deskCmd() {
   } else a = wCard('早上五分鐘的觀看', '', '<div class="wempty">' + (ERR.reach ? esc(ERR.reach) : '讀取中…') + '</div>');
   const up = list.filter(x => x.st === 'wait'), dn = list.length - up.length, show = up.length >= 6 ? up.slice(0, 6) : list.slice(-6);
   const b = '<div class="wc"><div class="wc-h"><h2>今天的內容</h2><a href="#today">' + (list.length ? dn + ' / ' + list.length + ' 已處理' : '時間表') + '</a></div>'
-    + (show.length ? show.map(x => '<div class="wl"><span class="h">' + melHM(x.t) + '</span><div class="g">' + esc(x.name) + '</div>' + stDot(x, next, now) + '</div>').join('') : '<div class="wempty">' + (busy ? '讀取中…' : '今天沒有排內容') + '</div>') + '</div>';
+    + (show.length ? show.map(x => '<div class="wl"><span class="h">' + melHM(x.t) + '</span><div class="g">' + esc(x.name) + '</div>' + stDot(x, next, now) + '</div>').join('') : '<div class="wempty">' + (ERR.overview ? esc(ERR.overview) : !D.overview ? '讀取中…' : '今天沒有排內容') + '</div>') + '</div>';
   h += '<div class="wg wg21">' + a + b + '</div>';
   h += '<div class="wc"><div class="wc-h"><h2>五條線</h2><span>近 7 天對每週目標</span></div>' + L.map(l => '<a class="cm-l" href="#' + l.k + '"><span class="nm">' + esc(l.n) + '</span><span class="tx">' + esc(l.m) + '</span>'
     + (l.r != null ? '<span class="br"><i style="width:' + Math.min(100, Math.round(l.r * 100)) + '%"></i></span>' : '<span></span>') + '<span class="st">' + '<span class="dot' + (l.hot ? ' hot' : l.r == null ? ' off' : l.r >= 1 ? ' ok' : '') + '">' + esc(l.st || '—') + '</span></span></a>').join('') + '</div>';
@@ -834,13 +835,13 @@ function render() {
   $app.innerHTML = WIDE ? deskPage(r) : r === 'data' ? pageData() : r === 'data/supply' ? pageSupply() : r === 'job' ? pageJob() : r === 'en' ? pageEn() : r === 'mo' ? pageMo() : r === 'today' ? pageToday() : pageCmd();
   const tab = ['data', 'job', 'en', 'mo'].includes(r.split('/')[0]) ? r.split('/')[0] : 'today';
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
-  const f = document.getElementById('fresh'); if (f) f.onclick = load;
+  const f = document.getElementById('fresh'); if (f) f.onclick = () => { if (!MO) { MOERR = ''; loadMo(); } load(); };
   const th = document.getElementById('thbtn'); if (th) th.onclick = () => { const t = isDark() ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('boss_theme', t); } catch (e) { } render(); };
   document.querySelectorAll('[data-fb]').forEach(b => b.onclick = () => sendFb(b));
   const cm = document.getElementById('cmore'); if (cm) cm.onclick = () => { CN += 25; render(); };
   document.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { CF = b.dataset.cf; CN = 25; render(); });
   document.querySelectorAll('[data-rerun]').forEach(b => b.onclick = () => rerun(b));
-  document.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { MF = b.dataset.mf; MN = 25; MSCROLL = 0; render(); });
+  document.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { MF = b.dataset.mf; MN = 25; MSCROLL = 0; if (WIDE && MO) { const l = moList(); if (l.length && !l.some(x => x.id === MS.id)) { MS.id = l[0].id; saveMS(); } } render(); });
   const mm = document.getElementById('momore'); if (mm) mm.onclick = () => { MN += 25; render(); };
   const ms = document.getElementById('moseen'); if (ms) ms.onclick = () => { delete MS.seen[MS.id]; saveMS(); render(); };
   const mx = document.getElementById('monext'); if (mx) mx.onclick = moNext;
