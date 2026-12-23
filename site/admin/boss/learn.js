@@ -15,24 +15,25 @@
   }
   // 第一次看新概念：不算今天答過的題，所以上次那天記成昨天
   const learn = (k, ok, today) => { const c = grade(k, '', ok, today).split('.'); c[2] = dayNo(today) - 1; return c.join('.'); };
-  // 所有能考的內容 → 一張卡一個編號：n 日報、g 名詞、k 主題、m 勵志（讀過的才考）
+  // 所有能考的內容 → 一張卡一個編號：n 日報、g 名詞、k 主題、m 勵志（讀過的才考）、e 英文說法
   function deck(L, mo, seen) {
     const C = {}, has = Array.isArray(seen) ? k => seen.includes(k) : k => !!(seen || {})[k];
     ((L && L.news) || []).forEach(x => (x.e || []).forEach((e, i) => { const k = 'n' + x.d.replace(/-/g, '') + i; C[k] = { k, kind: '日報', from: md(x.d) + ' 日報', d: x.d, i, q: e, ask: '發生什麼事，會影響什麼', a: [x.t[i]], u: '/issues/' + x.d + '/' }; }));
     ((L && L.terms) || []).forEach(x => { C[x.k] = { k: x.k, kind: '名詞', from: '名詞', q: x.q, ask: '用一句話說給不懂的人聽', a: [x.a], en: x.en, u: x.u, m: x.m }; });
     ((L && L.topics) || []).forEach(x => { C[x.k] = { k: x.k, kind: '主題', from: '主題研究', q: x.q, ask: '重點是什麼', a: [x.a], u: x.u, m: x.m }; });
+    ((L && L.eng) || []).forEach(x => { C[x.k] = { k: x.k, kind: '英文', from: '英文，' + x.ch, q: x.zh, ask: '用英文怎麼說', a: [x.en, x.q, x.ex], u: 'https://www.youtube.com/watch?v=' + x.id + '&t=' + Math.max(0, x.t - 3) + 's', day: x.d }; });
     (mo || []).forEach(x => { const s = String(x.id).slice(-6); if (has(s)) C['m' + s] = { k: 'm' + s, kind: '勵志', from: '勵志，你讀過', q: x.t, ask: '還記得哪幾點', a: x.p, u: '#mo' }; });
     return C;
   }
-  // 今天要考的：到期的先考，不夠 3 題用 2 到 10 天前的日報和讀過的勵志補；今天答過的算在 3 題裡，換一台裝置也接得下去
+  // 今天要考的：到期的先考，不夠 3 題用 2 到 10 天前的日報、昨天以前的英文說法、讀過的勵志補；今天答過的算在 3 題裡，換一台裝置也接得下去
   function quiz(L, mo, S, today) {
     const t = dayNo(today), C = deck(L, mo, S.seen), card = S.card || {}, all = Object.keys(card).filter(k => C[k]).map(k => Object.assign({ k }, parse(card[k]))).filter(x => x.due);
     const done = all.filter(x => x.last === t).length, left = Math.max(0, MAX - done);
     const due = all.filter(x => x.due <= t && x.last !== t).sort((a, b) => a.due - b.due || (a.k < b.k ? -1 : 1)).map(x => C[x.k]);
-    const fresh = Object.values(C).filter(c => !card[c.k]), news = fresh.filter(c => c.d && dayNo(c.d) <= t - 2 && dayNo(c.d) >= t - 10).sort((a, b) => a.i - b.i || (a.d < b.d ? 1 : -1)), read = fresh.filter(c => c.kind === '勵志');
+    const fresh = Object.values(C).filter(c => !card[c.k]), news = fresh.filter(c => c.d && dayNo(c.d) <= t - 2 && dayNo(c.d) >= t - 10).sort((a, b) => a.i - b.i || (a.d < b.d ? 1 : -1)), read = fresh.filter(c => c.kind === '勵志'), eng = fresh.filter(c => c.kind === '英文' && c.day < today).sort((a, b) => a.day < b.day ? 1 : -1);
     const pick = [], one = {};
     news.forEach(c => { if (!one[c.d]) { one[c.d] = 1; pick.push(c); } });  // 一天最多一題，不要三題都同一天
-    const fill = [pick[0], read.length ? read[t % read.length] : null, pick[1], pick[2]].filter(Boolean);
+    const fill = [pick[0], eng[0], read.length ? read[t % read.length] : null, pick[1], pick[2]].filter(Boolean);
     return { done, left, list: due.concat(fill).slice(0, left), due: due.length };
   }
   // 今天的新概念：還沒學過的裡面，挑最近的日報提到的，看新聞時馬上用得到
@@ -62,6 +63,7 @@
     (L.news || []).forEach(x => add('日報', x.s || x.h, [x.h].concat(x.t, x.en ? x.en.t : []), '/issues/' + x.d + '/', x.d));
     (L.supply || []).forEach(x => add('供應鏈分析', x.t, [x.l], x.u, x.d));
     (mo || []).forEach(x => add('勵志', x.t, x.p, '#mo', '', { mo: x.id }));
+    (L.eng || []).forEach(x => add('英文', x.en + '，' + x.zh, [x.q, x.ex], 'https://www.youtube.com/watch?v=' + x.id + '&t=' + Math.max(0, x.t - 3) + 's', x.d));
     (en || []).forEach(x => add('英文', x.zh || x.title, [x.title, x.why, x.channel], '#en'));
     const G = ['你寫的', '名詞和主題', '日報', '供應鏈分析', '勵志', '英文'];
     return G.map(g => ({ g, l: out.filter(x => x.g === g).sort((a, b) => b.r - a.r || (a.d < b.d ? 1 : a.d > b.d ? -1 : 0)) })).filter(x => x.l.length);
