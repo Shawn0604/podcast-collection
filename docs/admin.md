@@ -307,7 +307,7 @@ flowchart LR
 
 ### 後台的助手
 
-右上角〈助手〉，三格共用，只有擁有者看得到（2026-12-24，使用者：「這個後臺可以配一個助手嗎」）
+右下角一隻小山（和 App 圖示同一座山），按了開對話，三格共用，只有擁有者看得到（2026-12-24，使用者：「這個後臺可以配一個助手嗎」「直接放在右下角，一個小卡通之類的」）。電腦是小視窗，手機蓋滿；查資料時小山往上看、旗子會飄
 
 - 大腦和 Telegram 的 AI 助理同一個（`lib/assistant_chat.mjs`，Gemini 免費金鑰），多了供應鏈分析、求職、今天的英文三份資料（`lib/admin_assistant.mjs`），畫面在 `site/admin/bar.js`、`bar.css`
 - `POST /admin/api/assistant`：`{ text, history, view }` 問一題；`{ act }` 按了確認按鈕；`{ claude, text }` 交給 Claude，約 3–6 分鐘後在 Telegram 回覆

@@ -15,7 +15,7 @@ function build(root = path.join(__dirname, '..')) {
       daily: '每天 3–4 次排程，一週約 25 次；用量大多來自 Claude Code 對話裡的大工程', limit: '每週一個額度、每 5 小時一個額度',
       warn: 70, over: '超過 70%：不做大工程（新功能、長影片、大量重跑），留給每天的寫稿排程；到 100% 排程會停，當天沒有日報（12/09 發生過）',
       backup: '沒有自動備案', static: claude && { used: claude.weekly, limit: 100, unit: '%', pct: claude.weekly, at: claude.at, extra: '5 小時額度 ' + claude.fiveHour + '%' } },
-    { key: 'ask', live: 'ask', name: '助手（後台右上角）', reset: '每天台北 00:00（墨爾本 03:00，冬天 02:00）',
+    { key: 'ask', live: 'ask', name: '助手（後台右下角）', reset: '每天台北 00:00（墨爾本 03:00，冬天 02:00）',
       use: '在後台問助手；「交給 Claude」是你按了按鈕才算，和 Telegram 助理共用', daily: '看你問幾題', limit: '自己訂的：一天 80 題、交給 Claude 30 次；不花錢，用完只會停下來',
       warn: 80, over: '超過 80%（64 題）：留給影片整理和留言建議，它們用同一把 Google 免費金鑰', backup: '用完當天先不能問，隔天恢復；急的話開 Claude Code' },
     { key: 'tts', live: 'tts', name: 'Gemini 語音（短影音配音）', reset: '每天台北 16:00',

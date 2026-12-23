@@ -51,7 +51,7 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&(!l||l==
   .tp-tbl td { vertical-align:top; } .tp-tbl td:nth-child(2) { min-width:220px; } .tp-m { display:none; }
   @media (max-width:600px) { .tp-tbl th:nth-child(n+3), .tp-tbl td:nth-child(n+3) { display:none; } .tp-tbl td:nth-child(2) { min-width:0; } .tp-m { display:block; margin-top:4px; font-size:13px; color:var(--ink2); } }
   .sp { flex:1; }
-  main { max-width:1180px; margin:0 auto; padding:22px 16px 60px; }
+  main { max-width:1180px; margin:0 auto; padding:22px 16px 100px; }  /* 底部留給右下角的助手 */
   h1 { font-size:26px; line-height:38px; margin:0 0 4px; }
   h2 { font-size:17px; margin:0 0 12px; }
   .sub { color:var(--muted); margin:0 0 20px; }
@@ -309,8 +309,8 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&(!l||l==
   }
   /* 左邊的選單（2026-12-04） */
   .shell { display:grid; grid-template-columns:236px minmax(0,1fr); }
-  .shell main { width:100%; box-sizing:border-box; margin:0 auto; max-width:1760px; padding:36px 44px 72px; }
-  @media (max-width:1300px) { .shell main { padding:28px 28px 60px; } .shell .subtabs { padding:24px 28px 0; } }
+  .shell main { width:100%; box-sizing:border-box; margin:0 auto; max-width:1760px; padding:36px 44px 100px; }
+  @media (max-width:1300px) { .shell main { padding:28px 28px 100px; } .shell .subtabs { padding:24px 28px 0; } }
   .shell .subtabs { width:100%; box-sizing:border-box; max-width:1760px; margin:0 auto; padding:28px 44px 0; }
   .side { position:sticky; top:var(--hh, 56px); align-self:start; height:calc(100vh - var(--hh, 56px)); box-sizing:border-box; overflow:auto; padding:14px 10px 30px; border-right:1px solid var(--hair); scrollbar-width:thin; }
   .side h3 { font-size:12px; line-height:19px; color:var(--muted); font-weight:700; margin:16px 12px 4px; }
@@ -321,7 +321,7 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&(!l||l==
   .side svg { width:19px; height:19px; flex:none; }
   @media (max-width:1000px) {
     .shell { display:block; }
-    .shell main { max-width:1180px; margin:0 auto; padding:18px 16px 60px; }
+    .shell main { max-width:1180px; margin:0 auto; padding:18px 16px 100px; }
     .shell .subtabs { max-width:1180px; margin:0 auto; padding:14px 16px 0; }
     .side { position:fixed; top:0; left:0; bottom:0; height:auto; width:min(290px, 84vw); z-index:23; background:var(--bg); border-right:0; box-shadow:10px 0 40px rgba(0,0,0,.25); transform:translateX(-104%); transition:transform .18s ease; padding-top:18px; visibility:hidden; }
     body.side-open .side { transform:none; visibility:visible; }
