@@ -27,7 +27,9 @@
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="/admin/boss/icon-180.png?v=3">
 <link rel="icon" href="/admin/boss/icon-180.png?v=3">
-<title>今天</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" media="(min-width:960px)"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin media="(min-width:960px)">
+<link rel="stylesheet" media="(min-width:960px)" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&display=swap">
+<title>老闆 App</title>
 <script>try{var t=localStorage.getItem('boss_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>
   /* 單一色調（使用者 12-22：彩色超幼稚，要成熟、莊重、顏色單一、有水準）：全部用中性灰＋一個主色 --tone，
@@ -152,86 +154,107 @@
   }
   @container (min-width: 1000px) { .cols { grid-template-columns:minmax(0,4fr) minmax(0,6fr); gap:28px; } }
   nav a:focus-visible { outline:none; }
-  /* ===== 桌機版（視窗 ≥ 960px，body.w）=====
-     12-23 使用者：桌機版很難看，參考早上五分鐘後台的排版，但要比它更莊重、有水準
-     → 學後台的骨架（上方頁首＋分頁、1200 寬、卡片網格、數字列、表格），去掉手機的玻璃和紅色光暈：
-       實心卡片、細線分隔、黑白灰為主，紅色只留在目前分頁的底線、下一個、主要按鈕 */
+  /* ===== 桌機版（視窗 ≥ 960px，body.w）第 4 版 =====
+     12-23 使用者：研究市面上成熟的後台，美感可以更好，用公司最高標準
+     → 實際量過 Mercury（demo.mercury.com）、Linear、Vercel Geist 之後照這些原則做：
+       1. 導覽在左側而且退後（比內容淡），內容才是主角；每條線一個入口，不用再切子分頁
+       2. 字重輕：標題 500、內文 400、大數字 400，層次靠大小和深淺，不靠粗體
+       3. 線越少越好：同一組數字放在一張卡、用細線隔開，不要一格一框
+       4. 顏色只給狀態：全部中性灰，紅色只有主要按鈕、需要處理、圖表最後一點
+       5. 字級 28／15／13，數字一律等寬 */
+  body.w { --bg:#FFFFFF; --side:#F9F9F8; --card:#FFFFFF; --ink:#1B1B1F; --ink2:#4B4B53; --muted:#73737C; --hair:#ECECEA; --fill:#F3F3F1; --press:#EAEAE7;
+    font-family:"Inter","Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif; font-size:15px; line-height:24px; font-feature-settings:"cv11","ss03"; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.w { --bg:#121213; --side:#0C0C0D; --card:#18181A; --ink:#EDEDEF; --ink2:#B4B4BB; --muted:#8B8B94; --hair:#262629; --fill:#1F1F22; --press:#29292D; } }
+  :root[data-theme="dark"] body.w { --bg:#121213; --side:#0C0C0D; --card:#18181A; --ink:#EDEDEF; --ink2:#B4B4BB; --muted:#8B8B94; --hair:#262629; --fill:#1F1F22; --press:#29292D; }
+  body.w { background:var(--bg); }
   body.w::before { display:none; }
-  body.w nav { display:none; }
-  body.w main { max-width:none; padding:0 0 56px; container-type:normal; }
-  .wh { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--hair); }
-  .wh-in { max-width:1200px; margin:0 auto; padding:0 32px; height:60px; display:flex; align-items:center; gap:28px; }
-  .wh-b { display:flex; align-items:center; gap:10px; flex:none; }
-  .wh-b img { width:28px; height:28px; border-radius:7px; }
-  .wh-b b { font-size:15px; font-weight:600; letter-spacing:.2px; } .wh-b small { display:block; font-size:12px; color:var(--muted); font-weight:400; font-variant-numeric:tabular-nums; }
-  .wh-t { display:flex; gap:4px; height:100%; }
-  .wh-t a { display:flex; align-items:center; padding:0 14px; font-size:15px; color:var(--ink2); text-decoration:none; border-bottom:2px solid transparent; margin-bottom:-1px; }
-  .wh-t a:hover { color:var(--ink); } .wh-t a.on { color:var(--ink); font-weight:600; border-bottom-color:var(--acc); }
-  .wh .sp { flex:1; }
-  .wh .fresh { margin:0; }
-  .wp { max-width:1200px; margin:0 auto; padding:28px 32px 0; }
-  .wp-h { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:20px; }
-  .wp-h h1 { font-size:26px; font-weight:700; margin:0; letter-spacing:-.3px; }
+  body.w > nav { display:none; }
+  body.w main { max-width:none; padding:0; margin:0; container-type:normal; display:grid; grid-template-columns:232px minmax(0,1fr); min-height:100vh; }
+  .sd { position:sticky; top:0; height:100vh; overflow-y:auto; background:var(--side); border-right:1px solid var(--hair); padding:16px 12px 14px; display:flex; flex-direction:column; }
+  .sd-b { display:flex; align-items:center; gap:10px; padding:2px 8px 18px; }
+  .sd-b i { flex:none; width:30px; height:30px; border-radius:8px; background:var(--ink); color:var(--bg); display:grid; place-items:center; font-style:normal; font-size:14px; font-weight:500; }
+  .sd-b b { display:block; font-size:14px; font-weight:500; line-height:18px; } .sd-b small { display:block; font-size:12px; line-height:16px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .sd-g { font-size:12px; line-height:16px; color:var(--muted); padding:16px 10px 6px; }
+  .sd a.it { display:flex; align-items:center; gap:10px; height:34px; padding:0 10px; border-radius:8px; color:var(--ink2); text-decoration:none; font-size:14px; }
+  .sd a.it svg { flex:none; color:var(--muted); } .sd a.it + a.it { margin-top:1px; }
+  .sd a.it:hover { background:var(--fill); } .sd a.it.on { background:var(--press); color:var(--ink); font-weight:500; } .sd a.it.on svg { color:var(--ink); }
+  .sd a.it em { margin-left:auto; font-style:normal; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; } .sd a.it em.hot { color:#fff; background:var(--acc); border-radius:999px; min-width:18px; padding:0 5px; line-height:18px; text-align:center; font-weight:500; }
+  .sd .sp { flex:1; min-height:16px; }
+  .sd-f { display:flex; gap:4px; padding:0 2px; }
+  .sd .fresh { background:none; margin:0; height:32px; padding:0 8px; border-radius:8px; font-size:13px; color:var(--muted); gap:7px; } .sd .fresh:hover { background:var(--fill); color:var(--ink); } .sd-f #fresh { flex:1; justify-content:flex-start; }
+  .wp { width:100%; max-width:1144px; margin:0 auto; padding:40px 40px 72px; min-width:0; }
+  body.w .demo { margin:0 0 24px; background:var(--fill); border-radius:8px; }
+  .wp-h { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; margin-bottom:28px; }
+  .wp-h h1 { font-size:28px; line-height:36px; font-weight:500; margin:0; letter-spacing:-.3px; }
   .wp-h p { margin:4px 0 0; font-size:15px; color:var(--muted); }
-  .wseg { display:flex; gap:6px; }
-  .wseg a, .wseg button { font:inherit; font-size:13px; padding:6px 14px; border-radius:999px; border:1px solid var(--hair); background:var(--card); color:var(--ink2); text-decoration:none; cursor:pointer; }
-  .wseg .on { background:var(--ink); border-color:var(--ink); color:var(--card); font-weight:600; }
-  .wg { display:grid; gap:16px; } .wg > * { min-width:0; }
-  .wg + .wg, .wg + .wc, .wc + .wg, .wc + .wc { margin-top:16px; }
-  .wg > .wc, .wg > .wg { margin-top:0; }
-  .wg4 { grid-template-columns:repeat(4,1fr); } .wg3 { grid-template-columns:repeat(3,1fr); } .wg2 { grid-template-columns:1fr 1fr; } .wg21 { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
-  .wc { background:var(--card); border:1px solid var(--hair); border-radius:14px; overflow:hidden; }
-  .wc-h { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:16px 20px 12px; }
-  .wc-h h2 { margin:0; font-size:15px; font-weight:600; color:var(--ink); } .wc-h span { font-size:13px; color:var(--muted); }
-  .wc-b { padding:0 20px 18px; }
-  .wk { padding:16px 20px 18px; }
-  .wk .l { font-size:13px; color:var(--muted); } .wk .v { font-size:30px; font-weight:700; letter-spacing:-.5px; margin-top:4px; font-variant-numeric:tabular-nums; line-height:1.15; }
-  .wk .v.sm { font-size:20px; letter-spacing:-.2px; margin-top:8px; } .wk .d { font-size:13px; color:var(--muted); margin-top:6px; }
-  .wk .meter { height:4px; border-radius:2px; background:var(--fill); margin-top:12px; overflow:hidden; } .wk .meter i { display:block; height:100%; background:var(--acc); }
-  .wt { width:100%; border-collapse:collapse; font-size:15px; }
-  .wt th { text-align:left; font-size:12px; font-weight:500; color:var(--muted); padding:0 12px 8px; border-bottom:1px solid var(--hair); white-space:nowrap; }
-  .wt td { padding:12px; border-bottom:1px solid var(--hair); vertical-align:middle; }
-  .wt tr:last-child td { border-bottom:0; }
-  .wt th:first-child, .wt td:first-child { padding-left:20px; } .wt th:last-child, .wt td:last-child { padding-right:20px; }
+  .wseg { display:flex; gap:2px; background:var(--fill); padding:3px; border-radius:10px; }
+  .wseg button { font:inherit; font-size:13px; line-height:20px; padding:4px 12px; border-radius:7px; border:0; background:none; color:var(--ink2); cursor:pointer; white-space:nowrap; }
+  .wseg button:hover { color:var(--ink); } .wseg .on { background:var(--card); color:var(--ink); font-weight:500; box-shadow:0 0 0 .5px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.07); }
+  .wg { display:grid; gap:20px; } .wg > * { min-width:0; }
+  .wp > * + .wg, .wp > * + .wc, .wp > * + .wks { margin-top:20px; } .wp-h + * { margin-top:0 !important; }
+  .wg3 { grid-template-columns:repeat(3,1fr); } .wg2 { grid-template-columns:1fr 1fr; } .wg21 { grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); }
+  .wc { background:var(--card); border:1px solid var(--hair); border-radius:12px; overflow:hidden; }
+  .wc-h { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 24px 10px; min-height:52px; }
+  .wc-h h2 { margin:0; font-size:15px; line-height:24px; font-weight:500; color:var(--ink); } .wc-h > span, .wc-h > a { font-size:13px; color:var(--muted); text-decoration:none; } .wc-h a { color:inherit; text-decoration:none; } .wc-h a:hover { color:var(--ink); }
+  .wks { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); background:var(--card); border:1px solid var(--hair); border-radius:12px; padding:22px 0; }
+  .wk { padding:0 24px; border-left:1px solid var(--hair); min-width:0; } .wk:first-child { border-left:0; }
+  .wk .l { font-size:13px; line-height:20px; color:var(--muted); }
+  .wk .v, .wbig { font-size:30px; line-height:38px; font-weight:400; letter-spacing:-.8px; margin-top:4px; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .wk .v.sm { font-size:20px; letter-spacing:-.2px; font-weight:500; } .wk .d { font-size:13px; line-height:20px; color:var(--muted); margin-top:4px; overflow:hidden; text-overflow:ellipsis; }
+  body.w .up { color:var(--ink); } body.w .down { color:var(--acc); }
+  .wt { width:100%; border-collapse:collapse; font-size:14px; line-height:20px; }
+  .wt th { text-align:left; font-size:12px; font-weight:400; color:var(--muted); padding:4px 12px 10px; border-bottom:1px solid var(--hair); white-space:nowrap; }
+  .wt td { padding:13px 12px; border-bottom:1px solid var(--hair); vertical-align:middle; }
+  .wt tr:last-child td { border-bottom:0; } .wt tbody tr:hover td { background:var(--fill); }
+  .wt th:first-child, .wt td:first-child { padding-left:24px; } .wt th:last-child, .wt td:last-child { padding-right:24px; }
   .wt .n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .wt .m { color:var(--muted); font-size:13px; white-space:nowrap; font-variant-numeric:tabular-nums; }
-  .wt .tt { font-weight:500; } .wt .ts { display:block; font-size:13px; color:var(--muted); margin-top:2px; }
-  .wt tr.now td { background:var(--acc-bg); } .wt tr.now td:first-child { box-shadow:inset 3px 0 0 var(--acc); }
-  .wt tr.past td { color:var(--ink2); }
-  .wt a { color:inherit; text-decoration:none; } .wt a:hover { text-decoration:underline; }
-  .wl { display:flex; gap:12px; align-items:center; padding:12px 20px; border-top:1px solid var(--hair); text-decoration:none; color:inherit; }
-  .wl:first-child { border-top:0; } .wl .g { flex:1; min-width:0; }
+  .wt .m { color:var(--muted); font-size:13px; white-space:nowrap; font-variant-numeric:tabular-nums; } .wt .q { color:var(--ink2); }
+  .wt .ts { display:block; font-size:13px; color:var(--muted); margin-top:2px; }
+  .wt tr.past td { color:var(--muted); } .wt tr.now td { color:var(--ink); font-weight:500; }
+  .wt a { color:inherit; text-decoration:none; } .wt a:hover { text-decoration:underline; text-underline-offset:3px; }
+  .dot { display:inline-flex; align-items:center; gap:7px; font-size:13px; color:var(--ink2); white-space:nowrap; } .dot::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--muted); opacity:.55; } .dot.ok::before { background:var(--ink); opacity:1; } .dot.hot { color:var(--acc); } .dot.hot::before { background:var(--acc); opacity:1; } .dot.off::before { background:none; box-shadow:inset 0 0 0 1.5px var(--muted); }
+  .wl { display:flex; gap:14px; align-items:center; padding:12px 24px; border-top:1px solid var(--hair); text-decoration:none; color:inherit; font-size:14px; line-height:20px; }
+  .wl:first-child, .wc-h + .wl { border-top:0; } .wl .dot { white-space:nowrap; } @media (max-width:1180px) { .wl { gap:10px; padding:12px 18px; } } .wl .g { flex:1; min-width:0; } .wl .h { flex:none; width:44px; color:var(--muted); font-variant-numeric:tabular-nums; } .wl .r { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; } .wl .s { font-size:13px; color:var(--muted); }
   a.wl:hover { background:var(--fill); }
-  .wt tr.click { cursor:pointer; } .wt tr.click:hover td { background:var(--fill); }
-  .wbtn { display:inline-flex; align-items:center; justify-content:center; gap:6px; font:inherit; font-size:15px; font-weight:500; padding:9px 18px; border-radius:10px; border:1px solid var(--hair); background:var(--card); color:var(--ink); text-decoration:none; cursor:pointer; white-space:nowrap; }
-  .wbtn:hover { background:var(--fill); }
-  .wbtn.pri { background:var(--acc); border-color:var(--acc); color:#fff; } .wbtn.pri:hover { filter:brightness(1.06); }
-  .wbtn.on { color:var(--acc); border-color:color-mix(in srgb, var(--acc) 45%, var(--hair)); font-weight:600; }
-  .wbtn.sm { font-size:13px; padding:5px 12px; border-radius:8px; }
-  .wbtns { display:flex; gap:10px; flex-wrap:wrap; margin-top:20px; }
-  .whero { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); }
-  .whero .yt { aspect-ratio:16/9; height:100%; }
-  .whero .tx { padding:24px 28px; display:flex; flex-direction:column; }
-  .whero .k { font-size:13px; color:var(--muted); } .whero .k.acc { color:var(--acc); font-weight:600; }
-  .whero h3 { font-size:24px; font-weight:700; line-height:1.35; margin:8px 0 10px; letter-spacing:-.2px; }
-  .whero .w { font-size:15px; color:var(--ink2); line-height:1.6; }
-  .whero .o { font-size:13px; color:var(--muted); margin-top:12px; }
-  .wth { display:block; text-decoration:none; color:inherit; }
-  .wth .yt { aspect-ratio:16/9; border-radius:0; } .wth .yt .play { width:40px; height:40px; }
-  .wth .c { padding:14px 16px 16px; } .wth .c b { display:block; font-size:15px; font-weight:600; line-height:1.4; } .wth .c span { display:block; font-size:13px; color:var(--muted); margin-top:6px; }
-  .wth:hover b { text-decoration:underline; }
-  .wbars .bars { height:200px; gap:10px; } .wbars .bars i { max-width:44px; background:color-mix(in srgb, var(--ink) 14%, transparent); } .wbars .bars div.hi i { background:var(--acc); } .wbars { padding:4px 20px 18px; }
-  .wcat { display:flex; justify-content:space-between; align-items:center; padding:11px 20px; border-top:1px solid var(--hair); font-size:15px; }
-  .wcat:first-child { border-top:0; } .wcat span { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
-  .wcat .bar2 { flex:1; height:4px; background:var(--fill); border-radius:2px; margin:0 16px; overflow:hidden; } .wcat .bar2 i { display:block; height:100%; background:var(--ink2); }
-  .wempty { padding:28px 20px; text-align:center; color:var(--muted); font-size:15px; }
-  .wnote { font-size:13px; color:var(--muted); margin:14px 2px 0; } .wnote a { color:var(--acc); text-decoration:none; }
-  .wmore { display:block; width:100%; font:inherit; font-size:15px; color:var(--acc); background:none; border:0; border-top:1px solid var(--hair); padding:12px; cursor:pointer; }
+  .wbtn { display:inline-flex; align-items:center; justify-content:center; gap:7px; font:inherit; font-size:14px; line-height:20px; font-weight:400; padding:8px 16px; border-radius:999px; border:0; background:var(--fill); color:var(--ink); text-decoration:none; cursor:pointer; white-space:nowrap; transition:background .12s; }
+  .wbtn:hover { background:var(--press); }
+  .wbtn.pri { background:var(--acc); color:#fff; font-weight:500; } .wbtn.pri:hover { background:color-mix(in srgb, var(--acc) 90%, #000); }
+  .wbtn.on { color:var(--acc); } .wbtn.sm { font-size:13px; padding:5px 13px; }
+  .wbtns { display:flex; gap:8px; flex-wrap:wrap; }
+  .wempty { padding:36px 24px; text-align:center; color:var(--muted); font-size:14px; }
+  .wnote { font-size:13px; color:var(--muted); margin:16px 2px 0; } .wnote a { color:var(--ink2); }
+  .wmore { display:block; width:100%; font:inherit; font-size:14px; color:var(--ink2); background:none; border:0; border-top:1px solid var(--hair); padding:13px; cursor:pointer; } .wmore:hover { background:var(--fill); }
+  /* 圖表：一條線加很淡的面，只標最後一點，滑過去才看每天的數字 */
+  .wa { position:relative; padding:8px 0 0; } .wa svg { width:100%; display:block; overflow:visible; } .wa .ax { display:flex; justify-content:space-between; padding:10px 24px 18px; font-size:12px; line-height:16px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .wa .pt { position:absolute; width:9px; height:9px; margin:-4.5px 0 0 -4.5px; border-radius:50%; background:var(--acc); box-shadow:0 0 0 3px var(--card); pointer-events:none; }
+  .wa .vl { position:absolute; top:0; bottom:44px; width:1px; background:var(--hair); pointer-events:none; opacity:0; } .wa .tip { position:absolute; top:-6px; transform:translateX(-50%); background:var(--ink); color:var(--bg); font-size:12px; line-height:16px; padding:5px 9px; border-radius:7px; white-space:nowrap; pointer-events:none; opacity:0; font-variant-numeric:tabular-nums; } .wa.hv .vl, .wa.hv .tip { opacity:1; }
+  .wbars { padding:8px 24px 20px; } .wbars .bars { height:150px; gap:14px; } .wbars .bars i { max-width:26px; border-radius:4px; background:var(--press); min-height:2px; } .wbars .bars div.hi i { background:var(--ink); } .wbars .bars span { font-size:12px; } .wbars .bars em { font-size:12px; color:var(--muted); }
+  .wcat { display:flex; justify-content:space-between; align-items:center; padding:12px 24px; border-top:1px solid var(--hair); font-size:14px; } .wc-h + .wcat { border-top:0; } .wcat span { color:var(--ink2); font-variant-numeric:tabular-nums; }
+  /* 英文 */
+  .whero { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); }
+  .whero .yt { aspect-ratio:16/9; height:100%; border-radius:0; }
+  .whero .tx { padding:28px 32px; display:flex; flex-direction:column; }
+  .whero .k { font-size:13px; line-height:20px; color:var(--muted); }
+  .whero h3 { font-size:22px; font-weight:500; line-height:32px; margin:6px 0 10px; } .whero .w { font-size:15px; color:var(--ink2); line-height:26px; } .whero .o { font-size:13px; color:var(--muted); margin-top:12px; }
+  .wth { display:block; text-decoration:none; color:inherit; } .wth .yt { aspect-ratio:16/9; border-radius:0; } .wth .yt .play { width:40px; height:40px; }
+  .wth .c { padding:14px 18px 18px; } .wth .c b { display:block; font-size:15px; font-weight:500; line-height:22px; } .wth .c span { display:block; font-size:13px; line-height:20px; color:var(--muted); margin-top:4px; }
+  /* 勵志：左邊清單、右邊一條一條的重點 */
+  .rd { display:grid; grid-template-columns:320px minmax(0,1fr); border:1px solid var(--hair); border-radius:12px; overflow:hidden; background:var(--card); height:calc(100vh - 176px); min-height:520px; } .wp:has(.rd) { padding-bottom:40px; }
+  .rd-l { border-right:1px solid var(--hair); display:flex; flex-direction:column; min-height:0; }
+  .rd-f { padding:12px; border-bottom:1px solid var(--hair); display:grid; gap:10px; } .rd-f input { font:inherit; font-size:14px; width:100%; height:36px; border:0; border-radius:8px; background:var(--fill); color:var(--ink); padding:0 12px; outline:none; } .rd-f input:focus { box-shadow:0 0 0 1.5px var(--muted); } .rd-f input::placeholder { color:var(--muted); }
+  .rd-f .wseg button { flex:1; padding:4px 0; }
+  .rd-i { overflow-y:auto; flex:1; padding:6px; scrollbar-width:thin; }
+  .rd-i button { display:block; width:100%; text-align:left; font:inherit; border:0; background:none; color:var(--ink); padding:10px 12px; border-radius:8px; cursor:pointer; } .rd-i button:hover { background:var(--fill); } .rd-i button.on { background:var(--press); }
+  .rd-i b { display:block; font-size:14px; line-height:21px; font-weight:400; } .rd-i .on b { font-weight:500; } .rd-i small { display:block; font-size:12px; line-height:18px; color:var(--muted); margin-top:2px; } .rd-i .sn b { color:var(--muted); }
+  .rd-r { overflow-y:auto; padding:36px 48px 40px; scrollbar-width:thin; } .rd-r .k { font-size:13px; line-height:20px; color:var(--muted); }
+  .rd-r h2 { font-size:24px; line-height:35px; font-weight:500; color:var(--ink); margin:6px 0 26px; max-width:30em; text-wrap:balance; }
+  .rd-r .wbtns { margin-top:32px; padding-top:24px; border-top:1px solid var(--hair); max-width:42em; }
+  @media (max-width:1180px) { .rd { grid-template-columns:270px minmax(0,1fr); } .rd-r { padding:28px 32px; } .wp { padding-left:28px; padding-right:28px; } }
   /* ===== 指揮台 ===== */
   .cm-h1 { font-size:26px; font-weight:700; letter-spacing:-.4px; line-height:1.25; margin:4px 4px 0; }
   .cm-sub { font-size:15px; color:var(--muted); margin:6px 4px 18px; line-height:1.5; }
   .cm-xs { display:grid; gap:8px; margin-bottom:6px; }
-  .cm-x { display:flex; gap:12px; align-items:center; padding:12px 16px; border-left:3px solid var(--acc) !important; border-radius:0 14px 14px 0 !important; }
+  .cm-x { display:flex; gap:12px; align-items:center; padding:12px 16px; }
   .cm-x .g { flex:1; min-width:0; } .cm-x .t { font-size:15px; font-weight:600; white-space:normal; } .cm-x .s { white-space:normal; }
   .cm-lab { font-size:13px; color:var(--muted); margin:22px 4px 8px; }
   .cm-l { display:grid; grid-template-columns:1fr auto; gap:6px 12px; padding:13px 16px; text-decoration:none; color:inherit; position:relative; }
@@ -251,14 +274,17 @@
   .cm-tl i.nw { top:0; width:14px; height:14px; margin-left:-7px; border:3px solid var(--acc); background:var(--card); }
   .cm-tll { display:flex; justify-content:space-between; gap:10px; font-size:12px; color:var(--muted); margin:10px 4px 0; font-variant-numeric:tabular-nums; }
   .cm-tll .c { color:var(--ink2); text-align:center; } .cm-tll b { color:var(--ink); font-weight:600; } .cm-tll a { color:var(--acc); text-decoration:none; }
-  body.w .cm-w { max-width:880px; margin:0 auto; padding-top:12px; }
-  body.w .cm-h1 { font-size:34px; margin:0; } body.w .cm-sub { font-size:16px; margin:8px 0 24px; }
-  body.w .cm-x { padding:14px 20px; } body.w .cm-lab { margin:30px 0 10px; }
-  body.w .cm-l { grid-template-columns:150px minmax(0,1fr) 120px 96px; align-items:center; gap:20px; padding:16px 20px; }
-  body.w .cm-l + .cm-l { border-top:1px solid var(--hair); }
-  body.w .cm-l .st { grid-column:4; } body.w .cm-l .mt { grid-column:2; grid-row:1; } body.w .cm-l .cm-sp { display:block; grid-column:3; grid-row:1; }
-  body.w .cm-l .tx { font-size:15px; color:var(--ink2); } body.w a.cm-l:hover { background:var(--fill); }
-  body.w .cm-tll { font-size:13px; }
+  body.w .cm-l { grid-template-columns:120px minmax(0,1fr) 180px 104px; align-items:center; gap:24px; padding:15px 24px; border-top:1px solid var(--hair); }
+  body.w .wc-h + .cm-l { border-top:0; } body.w a.cm-l:hover { background:var(--fill); }
+  body.w .cm-l .nm { font-size:14px; font-weight:500; } body.w .cm-l .tx { font-size:14px; color:var(--ink2); }
+  body.w .cm-l .br { margin:0; height:3px; background:var(--press); } body.w .cm-l .st { grid-column:auto; grid-row:auto; text-align:left; line-height:20px; } body.w .cm-l .dot { display:flex; line-height:20px; }
+  /* 勵志重點清單（手機、桌機共用） */
+  .pts { list-style:none; margin:0; padding:0; counter-reset:p; max-width:42em; }
+  .pts li { counter-increment:p; display:grid; grid-template-columns:26px 1fr; font-size:16px; line-height:1.7; color:var(--ink); text-wrap:pretty; padding:11px 0; border-top:0.5px solid var(--hair); } .pts li:first-child { border-top:0; padding-top:0; }
+  .pts li::before { content:counter(p); font-size:13px; line-height:27px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  body.w .pts li { font-size:16px; line-height:28px; grid-template-columns:32px 1fr; padding:13px 0; border-top-width:1px; } body.w .pts li:first-child { padding-top:0; } body.w .pts li::before { line-height:28px; }
+  .mo-r { display:block; width:100%; text-align:left; font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:0; } .mo-r + .mo-x { padding:2px 16px 16px; } .mo-x .pts li { font-size:15px; padding:9px 0; } .mo-x .pts li::before { line-height:25px; }
+  .mo-a { display:inline-block; margin-top:12px; font-size:15px; color:var(--acc); text-decoration:none; }
   .mo-c { font-size:13px; color:var(--acc); font-weight:600; }
   .mo-t { font-size:20px; font-weight:600; line-height:1.4; margin:6px 0 4px; }
   .mo-go { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:14px; padding:11px; border-radius:10px; background:var(--acc); color:#fff; text-decoration:none; font-size:15px; font-weight:600; }
@@ -525,7 +551,8 @@ async function sendFb(btn) {
 const C1 = '<div class="cols"><div class="c1">', C2 = '</div><div class="c2">';
 const PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l11-6.5z"/></svg>';
 
-// ===== 勵志：從抖音收藏挑出來的 220 支（motivation.json）=====
+// ===== 勵志：從抖音收藏挑出來的影片（motivation.json），每支有一條一條的重點（p），從影片字幕和抖音章節整理，沒有重點的不顯示=====
+// 使用者 12-23：「我不是要你做那些有主旨，而是我需要幫我總結裡面的內容，一條一條跟我說」
 // 使用者 12-23：「我想做勵志影片統整，但我大部分都收藏在抖音」「不是所有收藏都是勵志影片，你要自己判斷」
 let MO = null, MOERR = '', MF = '全部', MN = 25, MS = { seen: {}, skip: {}, day: '', id: '' };
 try { MS = Object.assign(MS, JSON.parse(localStorage.getItem('boss_mot') || '{}')); } catch (e) { }
@@ -534,7 +561,7 @@ const MSHORT = { '人生與心態': '心態', '認知與思維': '認知', '自�
 const dyUrl = x => 'https://www.douyin.com/' + (x.k === 'n' ? 'note/' : 'video/') + x.id;
 function loadMo() {
   fetch('motivation.json', { credentials: 'same-origin' }).then(r => { if (!r.ok) throw new Error('讀不到（' + r.status + '）'); return r.json(); })
-    .then(j => { MO = j; }).catch(e => { MOERR = String(e.message || e); }).finally(() => { if (route() === 'mo') render(); });
+    .then(j => { j.items = j.items.filter(x => x.p && x.p.length); MO = j; }).catch(e => { MOERR = String(e.message || e); }).finally(() => { if (route() === 'mo' || !route()) render(); });
 }
 function moToday() {
   const day = melDay(Date.now()), it = MO.items;
@@ -542,27 +569,27 @@ function moToday() {
   const p = it.find(x => !MS.seen[x.id] && !MS.skip[x.id]) || it[0];
   MS.day = day; MS.id = p.id; saveMS(); return p;
 }
-function moNext(mark) {
-  const cur = MS.id; mark[cur] = melDay(Date.now());
-  const it = MO.items, i = it.findIndex(x => x.id === cur);
-  const p = it.slice(i + 1).concat(it.slice(0, i)).find(x => !MS.seen[x.id] && !MS.skip[x.id]);
+function moNext() {
+  MS.seen[MS.id] = melDay(Date.now());
+  const l = MO.items.filter(x => MF === '全部' || x.c === MF), i = l.findIndex(x => x.id === MS.id), rest = l.slice(i + 1).concat(l.slice(0, Math.max(0, i)));
+  const p = rest.find(x => !MS.seen[x.id]) || rest[0];
   if (p) MS.id = p.id; saveMS(); render(); window.scrollTo(0, 0);
+  const on = document.querySelector('#molist .on'); if (on) on.scrollIntoView({ block: 'nearest' });
 }
+const moPts = x => '<ol class="pts">' + x.p.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>';
+let MOPEN = '';
 function pageMo() {
-  let h = pageHead('勵志', '每天一支，從你的抖音收藏挑的');
+  let h = pageHead('勵志', MO ? MO.items.length + ' 支影片的重點，一條一條讀' : '從你的抖音收藏整理的重點');
   if (!MO) return h + '<div class="card"><div class="empty">' + (MOERR ? esc(MOERR) : '讀取中…') + '</div></div>';
   const p = moToday(), seen = !!MS.seen[p.id];
-  h += C1 + '<div class="card"><div class="pad"><div class="mo-c">' + esc(p.c) + '</div><div class="mo-t">' + esc(p.t) + '</div>'
-    + (p.likes ? '<div class="s" style="margin:0">' + esc(p.likes) + ' 人按讚</div>' : '')
-    + '<a class="mo-go" href="' + dyUrl(p) + '" target="_blank" rel="noopener">' + PLAY.replace('width="22" height="22"', 'width="16" height="16"') + '在抖音打開</a>'
-    + '<div class="fb"><button id="moseen"' + (seen ? ' class="on"' : '') + '>' + (seen ? '看過了 ✓' : '看過了') + '</button><button id="moskip">換一支</button></div></div></div>';
-  const cats = ['全部'].concat(MO.cats);
+  h += C1 + '<div class="card"><div class="pad" style="padding:16px"><div class="s" style="margin:0">' + esc(p.c) + (p.likes ? '・' + esc(p.likes) + (/萬$/.test(p.likes) ? '' : ' ') + '人按讚' : '') + '</div><div class="mo-t" style="margin:4px 0 16px">' + esc(p.t) + '</div>' + moPts(p)
+    + '<div class="fb" style="margin-top:16px"><button id="monext" class="on">' + '讀完，下一支' + '</button></div><a class="mo-a" href="' + dyUrl(p) + '" target="_blank" rel="noopener">在抖音看原片</a>' + (seen ? '<span class="s" style="margin-left:12px">讀過了</span>' : '') + '</div></div>';
   const list = MO.items.filter(x => MF === '全部' || x.c === MF);
-  h += C2 + '<h2>全部精選 ' + MO.items.length + ' 支・看過 ' + Object.keys(MS.seen).length + ' 支</h2>';
-  h += '<div class="seg">' + cats.map(k => '<button data-mf="' + esc(k) + '"' + (k === MF ? ' class="on"' : '') + '>' + esc(MSHORT[k] || k) + '</button>').join('') + '</div>';
-  h += '<div class="card">' + list.slice(0, MN).map(x => '<a class="row" href="' + dyUrl(x) + '" target="_blank" rel="noopener"><div class="g"><div class="t" style="font-weight:400;white-space:normal">' + esc(x.t) + '</div><div class="s">' + esc(MSHORT[x.c]) + (x.likes ? '・' + esc(x.likes) + ' 讚' : '') + '</div></div>' + (MS.seen[x.id] ? '<span class="pill">看過</span>' : '') + '</a>').join('')
-    + (list.length > MN ? '<button class="more" id="momore">再顯示 ' + Math.min(25, list.length - MN) + ' 支（共 ' + list.length + ' 支）</button>' : '') + '</div>';
-  h += '<p class="note">從 ' + esc(MO.source || '抖音收藏') + ' 裡挑出來的，雅思、健身、程式這些不算在內</p>';
+  h += C2 + '<h2>全部重點・讀過 ' + MO.items.filter(x => MS.seen[x.id]).length + ' / ' + MO.items.length + '</h2>';
+  h += '<div class="seg">' + ['全部'].concat(MO.cats).map(k => '<button data-mf="' + esc(k) + '"' + (k === MF ? ' class="on"' : '') + '>' + esc(MSHORT[k] || k) + '</button>').join('') + '</div>';
+  h += '<div class="card">' + list.slice(0, MN).map(x => '<button class="mo-r" data-mopen="' + x.id + '" aria-expanded="' + (MOPEN === x.id) + '"><div class="row"><div class="g"><div class="t" style="font-weight:' + (MOPEN === x.id ? 600 : 400) + ';white-space:normal">' + esc(x.t) + '</div><div class="s">' + esc(MSHORT[x.c]) + '・' + x.p.length + ' 條' + (MS.seen[x.id] ? '・讀過' : '') + '</div></div><span class="s" style="margin:0">' + (MOPEN === x.id ? '收起' : '展開') + '</span></div></button>'
+    + (MOPEN === x.id ? '<div class="mo-x">' + moPts(x) + '<a class="mo-a" href="' + dyUrl(x) + '" target="_blank" rel="noopener">在抖音看原片</a></div>' : '')).join('')
+    + (list.length > MN ? '<button class="more" id="momore">再顯示 ' + Math.min(25, list.length - MN) + ' 支，共 ' + list.length + ' 支</button>' : '') + '</div>';
   return h;
 }
 
@@ -590,7 +617,7 @@ function cmdModel(now) {
     const v7 = vals.reduce((a, b) => a + b, 0); let p7 = 0; for (let i = 13; i >= 7; i--) p7 += day(ago(i));
     const ch = pct(v7, p7);
     if (ch != null && ch <= -30) X.push({ t: '早上五分鐘的觀看比上週少 ' + Math.abs(ch) + '%', s: '近 7 天 ' + num(v7) + '，前 7 天 ' + num(p7), btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="#data">看數據</a>' });
-    L.push({ k: 'data', n: '早上五分鐘', m: '觀看 ' + num(v7) + ' / 目標 ' + num(GOALS.views), r: v7 / GOALS.views, sp: vals, st: ch == null ? goalWord(v7 / GOALS.views) : (ch >= 0 ? '+' : '') + ch + '%' });
+    L.push({ k: 'data', n: '早上五分鐘', m: '觀看 ' + num(v7) + ' / 目標 ' + num(GOALS.views), r: v7 / GOALS.views, sp: vals, st: goalWord(v7 / GOALS.views) });
   } else L.push({ k: 'data', n: '早上五分鐘', m: ERR.reach ? '讀不到：' + ERR.reach : '讀取中…' });
   // 供應鏈分析：近 7 天發了幾篇
   const m = D.morning;
@@ -615,7 +642,7 @@ function cmdModel(now) {
     L.push({ k: 'en', n: '英文', m: p ? '今天：' + (p.zh || p.title) : (e.msg || '正在挑下一支'), st: p ? '聽 ' + p.seg + ' 分鐘' : '還沒挑好', sub: '喜歡過 ' + liked + ' 支' });
   } else L.push({ k: 'en', n: '英文', m: ERR.english ? '讀不到：' + ERR.english : '讀取中…' });
   // 勵志：看過幾支
-  if (MO) { const p = moToday(), s = Object.keys(MS.seen).length; L.push({ k: 'mo', n: '勵志', m: '看過 ' + s + ' / ' + MO.items.length + '・今天：' + p.t, r: s / MO.items.length, st: MS.seen[p.id] ? '今天看過了' : '今天還沒看' }); }
+  if (MO) { const p = moToday(), s = MO.items.filter(x => MS.seen[x.id]).length; L.push({ k: 'mo', n: '勵志', m: '讀過 ' + s + ' / ' + MO.items.length + '・今天：' + p.t, r: s / MO.items.length, st: MS.seen[p.id] ? '今天讀過了' : '今天還沒讀' }); }
   else L.push({ k: 'mo', n: '勵志', m: MOERR ? '讀不到：' + MOERR : '讀取中…' });
   return { X, L, list };
 }
@@ -640,101 +667,126 @@ function cmdHTML() {
   return h;
 }
 function pageCmd() { const d = new Date(); return pageHead('指揮台', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・墨爾本') + cmdHTML(); }
-function deskCmd() { return (DEMO ? '<div class="demo">示意資料（在電腦上預覽），正式版讀真實資料</div>' : '') + '<div class="cm-w">' + cmdHTML() + '</div>'; }
 
-// ===== 桌機版（視窗 ≥ 960px）=====
-// 12-23 使用者：桌機版很難看，參考早上五分鐘後台，但要更莊重、有水準 → 上方頁首＋分頁、數字列、卡片網格、表格；手機版不動
+// ===== 桌機版（視窗 ≥ 960px）第 4 版 =====
+// 12-23 使用者：研究市面上成熟的後台，美感可以更好 → 參考 Mercury／Linear／Vercel：左側導覽、輕字重、一組數字一張卡、線圖、顏色只給狀態；手機版另外一套
 const isWide = () => window.innerWidth >= 960;
 let WIDE = false;
-const TABS = [['', '指揮台'], ['data', '數據'], ['job', '求職'], ['en', '英文'], ['mo', '勵志']];
+const ic = d => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const SIDE = [
+  ['', [['', '指揮台', ic('<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>')], ['today', '時間表', ic('<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>')]]],
+  ['事業', [['data', '早上五分鐘', ic('<path d="M4 19h16M6.5 15.5l3.5-4 3 2.5 4.5-6"/>')], ['data/supply', '供應鏈分析', ic('<circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6.5" r="2.2"/><circle cx="18" cy="17.5" r="2.2"/><path d="M8 11l8-3.6M8 13l8 3.6"/>')], ['job', '求職', ic('<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8M4 12.5h16"/>')]]],
+  ['自己', [['en', '英文', ic('<path d="M5 6h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/>')], ['mo', '勵志', ic('<path d="M6 4.5h12V20l-6-4-6 4z"/>')]]]
+];
 const wEmpty = t => '<div class="wc"><div class="wempty">' + t + '</div></div>';
-const wKpi = (l, v, d, cls) => '<div class="wc wk"><div class="l">' + l + '</div><div class="v' + (cls ? ' ' + cls : '') + '">' + v + '</div>' + (d ? '<div class="d">' + d + '</div>' : '') + '</div>';
+const wKpis = a => '<div class="wks">' + a.map(([l, v, d, cls]) => '<div class="wk"><div class="l">' + l + '</div><div class="v' + (cls ? ' ' + cls : '') + '">' + v + '</div>' + (d ? '<div class="d">' + d + '</div>' : '') + '</div>').join('') + '</div>';
 const wCard = (title, right, body) => '<div class="wc"><div class="wc-h"><h2>' + title + '</h2>' + (right ? '<span>' + right + '</span>' : '') + '</div>' + body + '</div>';
-function deskHead(tab) {
-  const now = Date.now(), t = busy ? '更新中' : updatedAt ? hhmm(updatedAt) : '更新';
-  return '<header class="wh"><div class="wh-in"><div class="wh-b"><div><b>' + melHM(now) + ' 墨爾本</b><small>台北 ' + tpeHM(now) + '</small></div></div>'
-    + '<div class="wh-t">' + TABS.map(([k, n]) => '<a href="#' + k + '"' + (k === tab ? ' class="on"' : '') + '>' + n + '</a>').join('') + '</div><div class="sp"></div>'
-    + '<button class="fresh icon" id="thbtn" aria-label="切換深色或淺色">' + (isDark() ? SUN : MOON) + '</button><button class="fresh' + (busy ? ' busy' : '') + '" id="fresh">' + icon() + esc(t) + '</button></div></header>';
+// 線圖：從 0 開始畫；滑鼠移過去看那一天的數字（wire 在下面的 pointermove）
+function area(days, fmt, unit, H = 190) {
+  const max = Math.max(1, ...days.map(x => x.v)) * 1.12, n = days.length, X = i => i / (n - 1) * 1000, Y = v => H - v / max * H;
+  const pts = days.map((x, i) => X(i).toFixed(1) + ',' + Y(x.v).toFixed(1)), last = days[n - 1];
+  return '<div class="wa" data-area="' + esc(JSON.stringify(days.map(x => [md(x.d), fmt(x.v) + unit, Y(x.v)]))) + '"><svg height="' + H + '" viewBox="0 0 1000 ' + H + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ink)" stop-opacity=".075"/><stop offset="1" stop-color="var(--ink)" stop-opacity="0"/></linearGradient></defs>'
+    + '<path d="M0,' + H + ' L' + pts.join(' L') + ' L1000,' + H + ' Z" fill="url(#ag)"/><path d="M' + pts.join(' L') + '" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'
+    + '<div class="vl"></div><div class="pt" style="left:calc(100% - 5px);top:' + (8 + Y(last.v)).toFixed(1) + 'px"></div><div class="tip"></div><div class="ax">' + [0, Math.round((n - 1) / 3), Math.round((n - 1) * 2 / 3), n - 1].map(i => '<span>' + (i === n - 1 ? '今天' : md(days[i].d)) + '</span>').join('') + '</div></div>';
+}
+document.addEventListener('pointermove', e => {
+  const w = e.target.closest && e.target.closest('.wa');
+  document.querySelectorAll('.wa.hv').forEach(x => { if (x !== w) { x.classList.remove('hv'); const p = x.querySelector('.pt'); p.style.left = p.dataset.l; p.style.top = p.dataset.t; } });
+  if (!w) return;
+  const a = JSON.parse(w.dataset.area), b = w.getBoundingClientRect(), i = Math.max(0, Math.min(a.length - 1, Math.round((e.clientX - b.left) / b.width * (a.length - 1)))), x = i / (a.length - 1) * b.width;
+  const p = w.querySelector('.pt'), t = w.querySelector('.tip'); if (!p.dataset.l) { p.dataset.l = p.style.left; p.dataset.t = p.style.top; }
+  w.classList.add('hv'); p.style.left = Math.min(b.width - 5, Math.max(5, x)) + 'px'; p.style.top = (8 + a[i][2]) + 'px'; w.querySelector('.vl').style.left = x + 'px';
+  t.textContent = a[i][0] + '　' + a[i][1]; t.style.left = Math.max(60, Math.min(b.width - 60, x)) + 'px';
+});
+function viewDays(n) { const posts = (D.reach && D.reach.posts) || [], out = []; for (let i = n - 1; i >= 0; i--) { const d = ago(i); out.push({ d, v: posts.filter(p => p.date === d).reduce((s, p) => s + (p.views || 0), 0) }); } return out; }
+function deskSide(r) {
+  const now = Date.now(), t = busy ? '更新中' : updatedAt ? hhmm(updatedAt) + ' 更新' : '更新', n = cmdModel(now).X.length;
+  return '<aside class="sd"><div class="sd-b"><i>尚</i><div><b>Shawn</b><small>墨爾本 ' + melHM(now) + '・台北 ' + tpeHM(now) + '</small></div></div>'
+    + SIDE.map(([g, its]) => (g ? '<div class="sd-g">' + g + '</div>' : '') + its.map(([k, name, svg]) => '<a class="it' + (k === r ? ' on' : '') + '" href="#' + k + '"' + (k === r ? ' aria-current="page"' : '') + '>' + svg + name + (k === '' && n ? '<em class="hot">' + n + '</em>' : '') + '</a>').join('')).join('')
+    + '<div class="sp"></div><div class="sd-f"><button class="fresh' + (busy ? ' busy' : '') + '" id="fresh">' + icon() + esc(t) + '</button><button class="fresh icon" id="thbtn" aria-label="切換深色或淺色">' + (isDark() ? SUN : MOON) + '</button></div></aside>';
 }
 const deskTitle = (title, sub, right) => (DEMO ? '<div class="demo">示意資料（在電腦上預覽），正式版讀真實資料</div>' : '')
-  + '<div class="wp-h"><div><h1>' + esc(title) + '</h1><p>' + sub + '</p></div>' + (right || '') + '</div>';
+  + '<div class="wp-h"><div><h1>' + title + '</h1><p>' + sub + '</p></div>' + (right || '') + '</div>';
 function deskPage(r) {
-  const tab = r.split('/')[0], f = { today: deskToday, data: r === 'data/supply' ? deskSupply : deskData, job: deskJob, en: deskEn, mo: deskMo }[tab] || deskCmd;
-  return deskHead(TABS.some(x => x[0] === tab) ? tab : '') + '<div class="wp">' + f() + '</div>';
+  const F = { today: deskToday, data: deskData, 'data/supply': deskSupply, job: deskJob, en: deskEn, mo: deskMo }, k = F[r] ? r : '';
+  return deskSide(k) + '<div class="wp">' + (F[k] || deskCmd)() + '</div>';
 }
-function deskToday() {
-  const now = Date.now(), d = new Date(), list = todayItems(now);
-  let h = deskTitle('時間表', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・時間都是墨爾本，旁邊是台北');
-  if (Object.values(ERR).some(e => /登入/.test(e))) h += '<div class="alert warn">登入過期了，<a href="" style="color:inherit">點這裡重新登入</a></div>';
-  if (!list.length) return h + wEmpty(busy ? '讀取中…' : ERR.overview ? esc(ERR.overview) : '今天沒有排內容');
-  const fj = failedJobs(), done = list.filter(x => x.st !== 'wait').length, next = list.find(x => x.st === 'wait');
-  const bad = list.filter(x => ['miss', 'part', 'skip'].includes(x.st)).length;
-  h += '<div class="wg wg4">'
-    + wKpi('今天的進度', done + ' / ' + list.length, (bad ? '<span class="bad">' + bad + ' 項沒發完整</span>' : '都照排程進行') + '<div class="meter"><i style="width:' + Math.round(done / list.length * 100) + '%"></i></div>')
-    + wKpi('下一個', next ? esc(next.name) : '全部跑完了', next ? '<span class="acc">' + esc(until(next.t - now)) + '</span>・' + melHM(next.t) + '（台北 ' + tpeHM(next.t) + '）' : '今天的內容都處理完了', 'sm')
-    + wKpi('排程工作', fj.length ? '<span class="bad">' + fj.length + ' 個失敗</span>' : '正常', fj.length ? '在右邊可以直接重跑' : '最近一次都跑成功', 'sm')
-    + wKpi('Email 讀者', num(D.overview && D.overview.active), '早上五分鐘的訂閱人數') + '</div>';
-  const rows = list.map(x => {
-    const [lab, cls] = ST[x.st] || ST.wait;
-    const right = x.st === 'ok' ? '<span style="color:var(--muted)">已發</span>' : x === next ? '<span class="chip next">' + esc(until(x.t - now)) + '</span>' : x.st === 'wait' ? '<span class="wait">稍後</span>' : '<span class="' + cls + '">' + lab + '</span>';
-    return '<tr class="' + (x === next ? 'now' : x.st === 'ok' ? 'past' : '') + '"><td class="n" style="text-align:left;font-weight:600">' + melHM(x.t) + '</td><td class="m">' + tpeHM(x.t) + '</td><td class="tt" style="white-space:nowrap">' + esc(x.name) + '</td><td style="color:var(--ink2)">' + esc(x.sub) + '</td><td class="n">' + right + '</td></tr>';
-  }).join('');
-  let side = '';
-  if (fj.length) side += wCard('需要處理', fj.length + ' 項', fj.map(x => '<div class="wl"><div class="g"><div class="t bad">「' + esc(x.name) + '」沒有跑成功</div><div class="s">' + esc(NOTE[x.f] || when(x.last.created) + ' 那次') + '</div></div>' + (SENT[x.f] ? '<span class="st wait">已送出</span>' : '<button class="wbtn sm" data-rerun="' + esc(x.f) + '">重跑</button>') + '</div>').join(''));
-  const e = D.english, ep = e && (e.picks || []).find(p => fbOf(e, p.id) >= 0);
-  if (ep) side += '<div class="wc"><div class="wc-h"><h2>今天的英文</h2><span><a href="#en" style="color:inherit">全部</a></span></div><a class="wth" href="' + ytUrl(ep) + '" target="_blank" rel="noopener"><div class="yt"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(ep.id) + '/hqdefault.jpg" alt="" loading="lazy"><span class="play">' + PLAY + '</span></div><div class="c"><b>' + esc(ep.zh || ep.title) + '</b><span>' + esc(ep.channel) + '・聽 ' + ep.seg + ' 分鐘</span></div></a></div>';
-  if (MO) { const p = moToday(); side += '<div class="wc"><div class="wc-h"><h2>今天的勵志</h2><span><a href="#mo" style="color:inherit">全部</a></span></div><div class="wc-b"><div class="mo-c">' + esc(p.c) + '</div><div style="font-size:17px;font-weight:600;line-height:1.45;margin:6px 0 14px">' + esc(p.t) + '</div><a class="wbtn" href="' + dyUrl(p) + '" target="_blank" rel="noopener">在抖音打開</a></div></div>'; }
-  h += '<div class="wg wg21" style="margin-top:16px"><div class="wc"><div class="wc-h"><h2>時間表</h2><span>和後台〈發文時間表〉同一份排程</span></div><table class="wt"><thead><tr><th>墨爾本</th><th>台北</th><th>項目</th><th>內容</th><th class="n">狀態</th></tr></thead><tbody>' + rows + '</tbody></table></div><div class="wg" style="align-content:start">' + side + '</div></div>';
+function deskCmd() {
+  const now = Date.now(), { X, L, list } = cmdModel(now), next = list.find(x => x.st === 'wait'), d = new Date();
+  let h = deskTitle(X.length ? '今天有 ' + X.length + ' 件事要你處理' : busy && !L.some(l => l.r != null) ? '讀取中…' : '今天一切正常',
+    (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + (next ? '・下一個是 ' + melHM(next.t) + ' 的' + esc(next.name) + '，' + esc(until(next.t - now)) : list.length ? '・今天排的內容都處理完了' : ''));
+  if (X.length) h += '<div class="wc">' + X.map(x => '<div class="wl" style="padding:14px 24px"><span class="dot hot" aria-hidden="true"></span><div class="g"><div>' + esc(x.t) + '</div><div class="s">' + esc(x.s) + '</div></div>' + x.btn + '</div>').join('') + '</div>';
+  let a = '';
+  if (D.reach) {
+    const ds = viewDays(14), v7 = ds.slice(7).reduce((s, x) => s + x.v, 0), p7 = ds.slice(0, 7).reduce((s, x) => s + x.v, 0), ch = pct(v7, p7);
+    a = '<div class="wc"><div class="wc-h"><h2>早上五分鐘的觀看</h2><a href="#data">看數據</a></div><div style="padding:0 24px 8px;display:flex;align-items:baseline;gap:12px"><div class="wbig" style="margin:0">' + num(v7) + '</div><span class="wnote" style="margin:0">近 7 天' + (ch == null ? '' : '，比前 7 天' + (ch >= 0 ? '多 ' : '少 ') + Math.abs(ch) + '%') + '・目標 ' + num(GOALS.views) + '</span></div>' + area(ds, num, ' 次', 170) + '</div>';
+  } else a = wCard('早上五分鐘的觀看', '', '<div class="wempty">' + (ERR.reach ? esc(ERR.reach) : '讀取中…') + '</div>');
+  const up = list.filter(x => x.st === 'wait'), dn = list.length - up.length, show = up.length >= 6 ? up.slice(0, 6) : list.slice(-6);
+  const b = '<div class="wc"><div class="wc-h"><h2>今天的內容</h2><a href="#today">' + (list.length ? dn + ' / ' + list.length + ' 已處理' : '時間表') + '</a></div>'
+    + (show.length ? show.map(x => '<div class="wl"><span class="h">' + melHM(x.t) + '</span><div class="g">' + esc(x.name) + '</div>' + stDot(x, next, now) + '</div>').join('') : '<div class="wempty">' + (busy ? '讀取中…' : '今天沒有排內容') + '</div>') + '</div>';
+  h += '<div class="wg wg21">' + a + b + '</div>';
+  h += '<div class="wc"><div class="wc-h"><h2>五條線</h2><span>近 7 天對每週目標</span></div>' + L.map(l => '<a class="cm-l" href="#' + l.k + '"><span class="nm">' + esc(l.n) + '</span><span class="tx">' + esc(l.m) + '</span>'
+    + (l.r != null ? '<span class="br"><i style="width:' + Math.min(100, Math.round(l.r * 100)) + '%"></i></span>' : '<span></span>') + '<span class="st">' + '<span class="dot' + (l.hot ? ' hot' : l.r == null ? ' off' : l.r >= 1 ? ' ok' : '') + '">' + esc(l.st || '—') + '</span></span></a>').join('') + '</div>';
   return h;
 }
-const deskDataTabs = on => '<div class="wseg">' + [['data', '日報與短影音'], ['data/supply', '供應鏈分析']].map(([k, t]) => '<a href="#' + k + '"' + (k === on ? ' class="on"' : '') + '>' + t + '</a>').join('') + '</div>';
+const stDot = (x, next, now) => x.st === 'ok' ? '<span class="dot ok">已發</span>' : x === next ? '<span class="dot hot">' + esc(until(x.t - now)) + '</span>' : x.st === 'wait' ? '<span class="dot off">稍後</span>' : '<span class="dot hot">' + (ST[x.st] || ST.wait)[0] + '</span>';
+function deskToday() {
+  const now = Date.now(), d = new Date(), list = todayItems(now);
+  let h = deskTitle('時間表', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・先寫墨爾本時間，旁邊是台北');
+  if (!list.length) return h + wEmpty(busy ? '讀取中…' : ERR.overview ? esc(ERR.overview) : '今天沒有排內容');
+  const fj = failedJobs(), done = list.filter(x => x.st !== 'wait').length, next = list.find(x => x.st === 'wait'), bad = list.filter(x => ['miss', 'part', 'skip'].includes(x.st)).length;
+  h += wKpis([['今天的進度', done + ' / ' + list.length, bad ? '<span class="down">' + bad + ' 項沒發完整</span>' : '都照排程進行'],
+    ['下一個', next ? melHM(next.t) : '—', next ? esc(next.name) + '，' + esc(until(next.t - now)) : '今天都跑完了'],
+    ['排程工作', fj.length ? fj.length + ' 個失敗' : '正常', fj.length ? '下面可以直接重跑' : '最近一次都跑成功', 'sm'],
+    ['Email 讀者', num(D.overview && D.overview.active), '早上五分鐘訂閱人數']]);
+  if (fj.length) h += wCard('需要處理', '', fj.map(x => '<div class="wl"><div class="g"><div>「' + esc(x.name) + '」沒有跑成功</div><div class="s">' + esc(NOTE[x.f] || when(x.last.created) + ' 那次') + '</div></div>' + (SENT[x.f] ? '<span class="dot">已送出</span>' : '<button class="wbtn sm" data-rerun="' + esc(x.f) + '">重跑</button>') + '</div>').join(''));
+  h += '<div class="wc" style="padding-top:14px"><table class="wt"><thead><tr><th style="width:92px">墨爾本</th><th style="width:92px">台北</th><th style="width:150px">項目</th><th>內容</th><th style="width:150px">狀態</th></tr></thead><tbody>'
+    + list.map(x => '<tr' + (x === next ? ' class="now"' : x.st === 'ok' ? ' class="past"' : '') + '><td style="font-variant-numeric:tabular-nums">' + melHM(x.t) + '</td><td class="m">' + tpeHM(x.t) + '</td><td style="white-space:nowrap">' + esc(x.name) + '</td><td class="q">' + esc(x.sub) + '</td><td>' + stDot(x, next, now) + '</td></tr>').join('') + '</tbody></table></div>';
+  return h;
+}
 function deskData() {
-  let h = deskTitle('數據', '早上五分鐘・fiveminute.today', deskDataTabs('data'));
+  let h = deskTitle('早上五分鐘', 'fiveminute.today・財經日報和短影音', '<a class="wbtn" href="/admin/">完整後台</a>');
   const r = D.reach;
   if (!r) return h + wEmpty(ERR.reach ? esc(ERR.reach) : '讀取中…');
-  const posts = r.posts || [], sum = (a, b) => posts.filter(p => p.date > a && p.date <= b).reduce((s, p) => s + (p.views || 0), 0);
-  const v7 = sum(ago(7), ago(0)), p7 = sum(ago(14), ago(7)), days = [];
-  for (let i = 13; i >= 0; i--) { const d = ago(i); days.push({ d, v: posts.filter(p => p.date === d).reduce((s, p) => s + (p.views || 0), 0) }); }
+  const posts = r.posts || [], ds = viewDays(28), v7 = ds.slice(21).reduce((s, x) => s + x.v, 0), p7 = ds.slice(14, 21).reduce((s, x) => s + x.v, 0), ch = pct(v7, p7);
   const fans = {}; (r.audience || []).forEach(a => { if (PF[a.platform] && (!fans[a.platform] || a.date > fans[a.platform].date)) fans[a.platform] = a; });
-  h += '<div class="wg wg4">' + wKpi('觀看・近 7 天', num(v7), delta(pct(v7, p7)) + ' 比前 7 天') + wKpi('FB 粉絲', num(fans.facebook && fans.facebook.value), '主要的影片平台')
-    + wKpi('Email 訂閱', num(D.overview && D.overview.active), '每天早上寄出') + wKpi('YouTube 訂閱', num(fans.youtube && fans.youtube.value), 'IG ' + num(fans.instagram && fans.instagram.value) + '・Threads ' + num(fans.threads && fans.threads.value)) + '</div>';
-  const topP = posts.filter(p => p.date > ago(7)).sort((a, b) => b.views - a.views).slice(0, 8);
-  h += '<div class="wg wg21"><div class="wc"><div class="wc-h"><h2>每天的觀看</h2><span>近 14 天，所有平台加總</span></div><div class="wbars">' + bars(days, num, 160) + '</div></div>'
-    + wCard('各平台追蹤', '', ['facebook', 'youtube', 'instagram', 'threads'].map(k => '<div class="wcat">' + PF[k] + '<span>' + num(fans[k] && fans[k].value) + '</span></div>').join('')) + '</div>';
-  h += '<div class="wc" style="margin-top:16px"><div class="wc-h"><h2>這週最多人看</h2><span><a href="/admin/" style="color:inherit">打開完整後台</a></span></div>' + (topP.length ? '<table class="wt"><thead><tr><th>標題</th><th>日期</th><th>平台</th><th class="n">觀看</th></tr></thead><tbody>'
-    + topP.map(p => '<tr><td class="tt">' + (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title || p.item) + '</a>' : esc(p.title || p.item)) + '</td><td class="m">' + md(p.date) + '</td><td class="m">' + (PF[p.platform] || esc(p.platform)) + '</td><td class="n">' + num(p.views) + '</td></tr>').join('') + '</tbody></table>' : '<div class="wempty">這週還沒有資料</div>') + '</div>';
+  const has28 = posts.some(p => p.date <= ago(14)), dd = has28 ? ds : ds.slice(14);
+  h += '<div class="wg wg21"><div class="wc"><div class="wc-h"><h2>觀看</h2><span>近 ' + dd.length + ' 天，所有平台加總</span></div><div style="padding:0 24px 8px;display:flex;align-items:baseline;gap:12px"><div class="wbig" style="margin:0">' + num(v7) + '</div><span class="wnote" style="margin:0">近 7 天' + (ch == null ? '' : '，比前 7 天' + (ch >= 0 ? '多 ' : '少 ') + Math.abs(ch) + '%') + '</span></div>' + area(dd, num, ' 次') + '</div>'
+    + wCard('受眾', '', [['Email 訂閱', D.overview && D.overview.active], ['FB 粉絲', fans.facebook && fans.facebook.value], ['YouTube 訂閱', fans.youtube && fans.youtube.value], ['Instagram', fans.instagram && fans.instagram.value], ['Threads', fans.threads && fans.threads.value]].map(([k, v]) => '<div class="wcat">' + k + '<span>' + num(v) + '</span></div>').join('')) + '</div>';
+  const topP = posts.filter(p => p.date > ago(7)).sort((a, b) => b.views - a.views).slice(0, 10);
+  h += '<div class="wc"><div class="wc-h"><h2>這週最多人看</h2></div>' + (topP.length ? '<table class="wt"><thead><tr><th>標題</th><th style="width:110px">平台</th><th style="width:90px">日期</th><th class="n" style="width:110px">觀看</th></tr></thead><tbody>'
+    + topP.map(p => '<tr><td>' + (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title || p.item) + '</a>' : esc(p.title || p.item)) + '</td><td class="m">' + (PF[p.platform] || esc(p.platform)) + '</td><td class="m">' + md(p.date) + '</td><td class="n">' + Number(p.views || 0).toLocaleString('en-US') + '</td></tr>').join('') + '</tbody></table>' : '<div class="wempty">這週還沒有資料</div>') + '</div>';
   return h;
 }
 function deskSupply() {
-  let h = deskTitle('數據', '供應鏈分析・早晨日報粉專，追蹤的頻道一出新片就整理成圖文', deskDataTabs('data/supply'));
   const m = D.morning;
+  let h = deskTitle('供應鏈分析', '早晨日報粉專・追蹤的頻道一出新片就整理成圖文', m && m.page && m.page.link ? '<a class="wbtn" href="' + esc(m.page.link) + '" target="_blank" rel="noopener">打開粉專</a>' : '');
   if (!m) return h + wEmpty(ERR.morning ? esc(ERR.morning) : '讀取中…');
   const posts = m.posts || [], sc = m.scheduled || [], chs = m.channels || [], react = posts.slice(0, 7).reduce((s, p) => s + p.reactions + p.comments + p.shares, 0);
-  h += '<div class="wg wg4">' + wKpi('粉專追蹤', num(m.page ? m.page.followers : null), '') + wKpi('排程中', sc.length, sc[0] ? '下一篇 ' + esc(when(sc[0].at)) : '目前沒有排好的貼文')
-    + wKpi('近 7 篇互動', num(react), '按讚、留言、分享加總') + wKpi('追蹤的頻道', chs.length, chs.map(c => esc(c.name)).join('・')) + '</div>';
-  if ((m.errors || []).length) h += '<div class="alert warn" style="margin-top:16px">' + m.errors.map(esc).join('<br>') + '</div>';
-  h += '<div class="wg wg2" style="margin-top:16px">' + wCard('排程中', sc.length + ' 篇', sc.length ? '<table class="wt"><tbody>' + sc.slice(0, 8).map(p => '<tr><td class="tt">' + esc(p.head || '圖文貼文') + '</td><td class="m n">' + esc(when(p.at)) + '</td></tr>').join('') + '</tbody></table>' : '<div class="wempty">目前沒有排好的貼文</div>')
-    + wCard('最近發出', '<a href="' + esc(m.page && m.page.link || 'https://www.facebook.com/') + '" style="color:inherit">打開粉專</a>', posts.length ? '<table class="wt"><tbody>' + posts.slice(0, 8).map(p => '<tr><td class="tt">' + esc(p.head || '圖文貼文') + '<span class="ts">' + esc(when(p.at)) + '</span></td><td class="n">' + (p.reactions + p.comments + p.shares) + ' 互動</td></tr>').join('') + '</tbody></table>' : '<div class="wempty">還沒有貼文</div>') + '</div>';
-  if (chs.length) h += wCard('追蹤的頻道', '', '<table class="wt"><thead><tr><th>頻道</th><th class="n">已整理</th></tr></thead><tbody>' + chs.map(c => { const v = c.videos || []; return '<tr><td class="tt">' + esc(c.name) + '</td><td class="n">' + v.filter(x => x.state === 'scheduled').length + ' / ' + v.length + ' 支</td></tr>'; }).join('') + '</tbody></table>');
+  h += wKpis([['粉專追蹤', num(m.page ? m.page.followers : null), '早晨日報'], ['排程中', sc.length, sc[0] ? '下一篇 ' + esc(when(sc[0].at)) : '目前沒有排好的貼文'], ['近 7 篇互動', num(react), '按讚、留言、分享加總'], ['追蹤的頻道', chs.length, chs.map(c => esc(c.name)).join('、')]]);
+  if ((m.errors || []).length) h += '<div class="wc"><div class="wl"><span class="dot hot"></span><div class="g">' + m.errors.map(esc).join('<br>') + '</div></div></div>';
+  h += '<div class="wg wg2">' + wCard('排程中', '', sc.length ? sc.slice(0, 8).map(p => '<div class="wl"><div class="g">' + esc(p.head || '圖文貼文') + '</div><span class="r">' + esc(when(p.at)) + '</span></div>').join('') : '<div class="wempty">目前沒有排好的貼文</div>')
+    + wCard('最近發出', '互動', posts.length ? posts.slice(0, 8).map(p => '<div class="wl"><div class="g"><div>' + esc(p.head || '圖文貼文') + '</div><div class="s">' + esc(when(p.at)) + '</div></div><span class="r">' + (p.reactions + p.comments + p.shares) + '</span></div>').join('') : '<div class="wempty">還沒有貼文</div>') + '</div>';
+  if (chs.length) h += wCard('追蹤的頻道', '已整理', chs.map(c => { const v = c.videos || []; return '<div class="wl"><div class="g">' + esc(c.name) + '</div><span class="r">' + v.filter(x => x.state === 'scheduled').length + ' / ' + v.length + ' 支</span></div>'; }).join(''));
   return h;
 }
+const jobDot = t => '<span class="dot' + (/未|拒/.test(t) ? ' off' : /面試|回覆|錄取|offer/i.test(t) ? ' hot' : '') + '">' + esc(t) + '</span>';
 function deskJob() {
-  let h = deskTitle('求職', '墨爾本 IT 兼職・自動投遞，每小時從 Gmail 更新');
+  let h = deskTitle('求職', '墨爾本 IT 兼職・自動投遞，每小時從 Gmail 更新', '<a class="wbtn" href="' + SHEET_URL + '" target="_blank" rel="noopener">打開試算表</a>');
   const c = D.career;
   if (!c) return h + wEmpty(ERR.career ? esc(ERR.career) : '讀取中…');
-  const s = c.byStatus || {}, replied = Object.keys(s).filter(k => /回覆|面試|offer|錄取/i.test(k) && !/未/.test(k)).reduce((n, k) => n + s[k], 0);
-  h += '<div class="wg wg4">' + wKpi('近 7 天投遞', c.week, delta(pct(c.week, c.lastWeek)) + ' 比上週') + wKpi('上週', c.lastWeek, '前 7 到 14 天') + wKpi('有回覆', '<span class="' + (replied ? 'ok' : '') + '">' + replied + '</span>', '面試、回覆、錄取') + wKpi('總共', c.total, Object.entries(s).map(([k, n]) => esc(k) + ' ' + n).join('・')) + '</div>';
+  const s = c.byStatus || {}, replied = Object.keys(s).filter(k => /回覆|面試|offer|錄取/i.test(k) && !/未/.test(k)).reduce((n, k) => n + s[k], 0), ch = pct(c.week, c.lastWeek);
+  h += wKpis([['近 7 天投遞', c.week, '目標 ' + GOALS.jobs + (ch == null ? '' : '，比上週' + (ch >= 0 ? '多 ' : '少 ') + Math.abs(ch) + '%')], ['上週', c.lastWeek, '前 8 到 14 天'], ['有回覆', replied, '面試、回覆、錄取'], ['總共', c.total, '從開始到現在']]);
   const days = []; for (let i = 13; i >= 0; i--) { const d = ago(i); days.push({ d, v: (c.daily || {})[d] || 0 }); }
-  h += '<div class="wc" style="margin-top:16px"><div class="wc-h"><h2>每天投幾封</h2><span>近 14 天</span></div><div class="wbars">' + bars(days, String, 140) + '</div></div>';
+  h += '<div class="wc"><div class="wc-h"><h2>每天投幾封</h2><span>近 14 天</span></div><div class="wbars">' + bars(days, String, 100) + '</div></div>';
   if (!c.rows) return h + wCard('投遞紀錄', '', '<div class="wempty">明細還沒連上，目前只看得到數字</div>');
   const st = ['全部'].concat(Object.entries(s).sort((a, b) => b[1] - a[1]).map(x => x[0]));
   if (!st.includes(CF)) CF = '全部';
   const rows = c.rows.filter(r => CF === '全部' || r.status === CF);
-  h += '<div class="wc" style="margin-top:16px"><div class="wc-h"><h2>投遞紀錄</h2><div class="wseg">' + st.map(k => '<button data-cf="' + esc(k) + '"' + (k === CF ? ' class="on"' : '') + '>' + esc(k) + '</button>').join('') + '</div></div>'
-    + (rows.length ? '<table class="wt"><thead><tr><th>日期</th><th>職位</th><th>公司</th><th>管道</th><th class="n">狀態</th></tr></thead><tbody>' + rows.slice(0, CN).map(r => '<tr><td class="m">' + esc(md(r.date)) + '</td><td class="tt">' + esc(r.title || '（沒有職位名稱）') + '</td><td style="color:var(--ink2)">' + esc(/信中沒寫|^$/.test(r.company) ? '公司沒寫' : r.company) + '</td><td class="m">' + esc(r.channel) + '</td><td class="n">' + stPill(r.status) + '</td></tr>').join('') + '</tbody></table>' : '<div class="wempty">沒有這個狀態的紀錄</div>')
-    + (rows.length > CN ? '<button class="wmore" id="cmore">再看 ' + Math.min(25, rows.length - CN) + ' 筆（共 ' + rows.length + ' 筆）</button>' : '') + '</div>';
-  h += '<p class="wnote">' + esc(c.updated || '') + '（墨爾本）更新・要改內容才需要<a href="' + SHEET_URL + '">打開試算表</a></p>';
-  return h;
+  h += '<div class="wc"><div class="wc-h" style="padding-bottom:14px"><h2>投遞紀錄</h2><div class="wseg">' + st.map(k => '<button data-cf="' + esc(k) + '"' + (k === CF ? ' class="on"' : '') + '>' + esc(k) + (k === '全部' ? '' : ' ' + s[k]) + '</button>').join('') + '</div></div>'
+    + (rows.length ? '<table class="wt"><thead><tr><th>職位</th><th>公司</th><th style="width:110px">管道</th><th style="width:80px">日期</th><th style="width:120px">狀態</th></tr></thead><tbody>' + rows.slice(0, CN).map(r => '<tr><td>' + esc(r.title || '沒有職位名稱') + '</td><td class="q">' + esc(/信中沒寫|^$/.test(r.company) ? '公司沒寫' : r.company) + '</td><td class="m">' + esc(r.channel) + '</td><td class="m">' + esc(md(r.date)) + '</td><td>' + jobDot(r.status) + '</td></tr>').join('') + '</tbody></table>' : '<div class="wempty">沒有這個狀態的紀錄</div>')
+    + (rows.length > CN ? '<button class="wmore" id="cmore">再看 ' + Math.min(25, rows.length - CN) + ' 筆，共 ' + rows.length + ' 筆</button>' : '') + '</div>';
+  return h + (c.updated ? '<p class="wnote">' + esc(c.updated) + '（墨爾本）更新</p>' : '');
 }
 function deskEn() {
   let h = deskTitle('英文', '每天一段你會喜歡的英文深度對談');
@@ -744,29 +796,25 @@ function deskEn() {
   if (!ps.length) return h + wEmpty(esc(e.msg || '正在挑下一支，約 1–2 分鐘後重新整理'));
   const p = ps[0], v = fbOf(e, p.id);
   h += '<div class="wc whero"><a href="' + ytUrl(p) + '" target="_blank" rel="noopener" class="yt"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(p.id) + '/maxresdefault.jpg" onerror="this.onerror=null;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')" alt="" loading="lazy"><span class="play">' + PLAY + '</span>' + (p.start ? '<span class="from">從 ' + mmss(p.start) + ' 開始</span>' : '') + '</a>'
-    + '<div class="tx"><div class="k">今天・' + esc(p.channel) + '</div><h3>' + esc(p.zh || p.title) + '</h3><div class="w">' + esc(p.why) + '</div>'
-    + '<div class="tags"><span class="pill">' + esc(p.tag) + '</span><span class="pill">聽 ' + p.seg + ' 分鐘</span>' + (p.minutes ? '<span class="pill">整集 ' + p.minutes + ' 分鐘</span>' : '') + '</div><div class="o">' + esc(p.title) + '</div>'
-    + '<div class="wbtns" style="margin-top:auto;padding-top:20px"><a class="wbtn pri" href="' + ytUrl(p) + '" target="_blank" rel="noopener">在 YouTube 打開</a><button class="wbtn' + (v > 0 ? ' on' : '') + '" data-fb="1" data-id="' + esc(p.id) + '">' + (v > 0 ? '喜歡 ✓' : '喜歡') + '</button><button class="wbtn" data-fb="-1" data-id="' + esc(p.id) + '">不對味，換一支</button></div>'
-    + (NOTE.en ? '<div class="s" style="margin-top:10px;white-space:normal">' + esc(NOTE.en) + '</div>' : '') + '</div></div>';
-  if (ps.length > 1) h += '<div class="wc-h" style="padding:28px 2px 12px"><h2>接下來幾天</h2><span>每天早上挑好，按喜歡或不對味會照你的口味調</span></div><div class="wg wg3">' + ps.slice(1, 4).map(q => '<div class="wc"><a class="wth" href="' + ytUrl(q) + '" target="_blank" rel="noopener"><div class="yt"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(q.id) + '/hqdefault.jpg" alt="" loading="lazy"><span class="play">' + PLAY + '</span></div><div class="c"><b>' + esc(q.zh || q.title) + '</b><span>' + esc(q.channel) + '・' + esc(q.tag) + (q.minutes ? '・' + q.minutes + ' 分鐘' : '') + '</span></div></a></div>').join('') + '</div>';
+    + '<div class="tx"><div class="k">' + esc(p.channel) + '・' + esc(p.tag) + '・聽 ' + p.seg + ' 分鐘' + (p.minutes ? '（整集 ' + p.minutes + '）' : '') + '</div><h3>' + esc(p.zh || p.title) + '</h3><div class="w">' + esc(p.why) + '</div><div class="o">' + esc(p.title) + '</div>'
+    + '<div class="wbtns" style="margin-top:auto;padding-top:24px"><a class="wbtn pri" href="' + ytUrl(p) + '" target="_blank" rel="noopener">在 YouTube 打開</a><button class="wbtn' + (v > 0 ? ' on' : '') + '" data-fb="1" data-id="' + esc(p.id) + '">' + (v > 0 ? '喜歡 ✓' : '喜歡') + '</button><button class="wbtn" data-fb="-1" data-id="' + esc(p.id) + '">換一支</button></div>'
+    + (NOTE.en ? '<div class="o">' + esc(NOTE.en) + '</div>' : '') + '</div></div>';
+  if (ps.length > 1) h += '<div class="wc-h" style="padding:20px 2px 0"><h2>接下來幾天</h2></div><div class="wg wg3" style="margin-top:8px">' + ps.slice(1, 4).map(q => '<div class="wc"><a class="wth" href="' + ytUrl(q) + '" target="_blank" rel="noopener"><div class="yt"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(q.id) + '/hqdefault.jpg" alt="" loading="lazy"><span class="play">' + PLAY + '</span></div><div class="c"><b>' + esc(q.zh || q.title) + '</b><span>' + esc(q.channel) + '・' + esc(q.tag) + (q.minutes ? '・' + q.minutes + ' 分鐘' : '') + '</span></div></a></div>').join('') + '</div>';
   const liked = Object.entries(e.feedback || {}).filter(([id, f]) => fbOf(e, id) > 0 && f.title).sort((a, b) => a[1].at < b[1].at ? 1 : -1).slice(0, 8);
-  if (liked.length) h += '<div style="margin-top:16px">' + wCard('你喜歡過的', '', liked.map(([id, f]) => '<a class="wl" href="https://www.youtube.com/watch?v=' + encodeURIComponent(id) + '" target="_blank" rel="noopener"><div class="g"><div class="t" style="font-weight:400">' + esc(f.title) + '</div></div><span class="s" style="margin:0">' + esc(f.channel) + '</span></a>').join('')) + '</div>';
+  if (liked.length) h += wCard('你喜歡過的', '', liked.map(([id, f]) => '<a class="wl" href="https://www.youtube.com/watch?v=' + encodeURIComponent(id) + '" target="_blank" rel="noopener"><div class="g">' + esc(f.title) + '</div><span class="r">' + esc(f.channel) + '</span></a>').join(''));
   return h;
 }
+// 勵志（桌機）：左邊挑、右邊讀，重點一條一條列出來
+let MQ = '', MSCROLL = 0;
+const moList = () => MO.items.filter(x => (MF === '全部' || x.c === MF) && (!MQ || (x.t + x.p.join('')).toLowerCase().includes(MQ.toLowerCase())));
+const moRows = () => { const l = moList(); return l.length ? l.map(x => '<button data-mo="' + x.id + '" class="' + (x.id === MS.id ? 'on ' : '') + (MS.seen[x.id] ? 'sn' : '') + '"><b>' + esc(x.t) + '</b><small>' + esc(MSHORT[x.c]) + '・' + x.p.length + ' 條' + (MS.seen[x.id] ? '・讀過' : '') + '</small></button>').join('') : '<div class="wempty">找不到，換個字試試</div>'; };
 function deskMo() {
-  let h = deskTitle('勵志', '每天一支，從你的抖音收藏挑出來的');
+  let h = deskTitle('勵志', MO ? MO.items.length + ' 支影片的重點，不用打開抖音就能讀完' : '從你的抖音收藏整理的重點', MO ? '<span class="wnote" style="margin:8px 0 0">讀過 ' + MO.items.filter(x => MS.seen[x.id]).length + ' / ' + MO.items.length + '</span>' : '');
   if (!MO) return h + wEmpty(MOERR ? esc(MOERR) : '讀取中…');
-  const p = moToday(), seen = !!MS.seen[p.id], all = MO.items;
-  const cats = MO.cats.map(c => { const it = all.filter(x => x.c === c); return { c, n: it.length, s: it.filter(x => MS.seen[x.id]).length }; });
-  h += '<div class="wg wg21"><div class="wc whero" style="grid-template-columns:1fr"><div class="tx" style="padding:28px 32px"><div class="k acc">今天・' + esc(p.c) + '</div><h3 style="font-size:28px">' + esc(p.t) + '</h3><div class="w" style="color:var(--muted)">' + (p.likes ? esc(p.likes) + ' 人按讚・' : '') + (p.k === 'n' ? '圖文' : '影片') + '</div>'
-    + '<div class="wbtns" style="margin-top:28px"><a class="wbtn pri" href="' + dyUrl(p) + '" target="_blank" rel="noopener">在抖音打開</a><button class="wbtn' + (seen ? ' on' : '') + '" id="moseen">' + (seen ? '看過了 ✓' : '看過了') + '</button><button class="wbtn" id="moskip">換一支</button></div></div></div>'
-    + wCard('五個類別', '看過 ' + Object.keys(MS.seen).length + ' / ' + all.length, cats.map(x => '<div class="wcat">' + esc(x.c) + '<div class="bar2"><i style="width:' + Math.round(x.s / x.n * 100) + '%"></i></div><span>' + x.s + ' / ' + x.n + '</span></div>').join('')) + '</div>';
-  const list = all.filter(x => MF === '全部' || x.c === MF);
-  h += '<div class="wc" style="margin-top:16px"><div class="wc-h"><h2>全部精選</h2><div class="wseg">' + ['全部'].concat(MO.cats).map(k => '<button data-mf="' + esc(k) + '"' + (k === MF ? ' class="on"' : '') + '>' + esc(MSHORT[k] || k) + '</button>').join('') + '</div></div>'
-    + '<table class="wt"><thead><tr><th>內容</th><th>類別</th><th class="n">讚</th><th class="n">看過</th></tr></thead><tbody>' + list.slice(0, MN).map(x => '<tr><td class="tt"><a href="' + dyUrl(x) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a></td><td class="m">' + esc(x.c) + '</td><td class="n m">' + esc(x.likes || '') + '</td><td class="n">' + (MS.seen[x.id] ? '<span class="ok">✓</span>' : '') + '</td></tr>').join('') + '</tbody></table>'
-    + (list.length > MN ? '<button class="wmore" id="momore">再顯示 ' + Math.min(25, list.length - MN) + ' 支（共 ' + list.length + ' 支）</button>' : '') + '</div>';
-  h += '<p class="wnote">從 ' + esc(MO.source || '抖音收藏') + ' 裡挑出來的，雅思、健身、程式這些不算在內</p>';
-  return h;
+  const p = moToday(), seen = !!MS.seen[p.id];
+  return h + '<div class="rd"><div class="rd-l"><div class="rd-f"><input id="moq" type="search" placeholder="搜尋重點" aria-label="搜尋重點" value="' + esc(MQ) + '"><div class="wseg">' + ['全部'].concat(MO.cats).map(k => '<button data-mf="' + esc(k) + '"' + (k === MF ? ' class="on"' : '') + '>' + esc(MSHORT[k] || k) + '</button>').join('') + '</div></div><div class="rd-i" id="molist">' + moRows() + '</div></div>'
+    + '<article class="rd-r" id="moread"><div class="k">' + esc(p.c) + (p.likes ? '・' + esc(p.likes) + (/萬$/.test(p.likes) ? '' : ' ') + '人按讚' : '') + '</div><h2>' + esc(p.t) + '</h2>' + moPts(p)
+    + '<div class="wbtns"><button class="wbtn pri" id="monext">讀完，下一支</button><a class="wbtn" href="' + dyUrl(p) + '" target="_blank" rel="noopener">看原片</a>' + (seen ? '<button class="wbtn on" id="moseen">讀過 ✓</button>' : '') + '</div></article></div>';
 }
 
 // ===== 外框 =====
@@ -792,10 +840,17 @@ function render() {
   const cm = document.getElementById('cmore'); if (cm) cm.onclick = () => { CN += 25; render(); };
   document.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { CF = b.dataset.cf; CN = 25; render(); });
   document.querySelectorAll('[data-rerun]').forEach(b => b.onclick = () => rerun(b));
-  document.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { MF = b.dataset.mf; MN = 25; render(); });
+  document.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { MF = b.dataset.mf; MN = 25; MSCROLL = 0; render(); });
   const mm = document.getElementById('momore'); if (mm) mm.onclick = () => { MN += 25; render(); };
-  const ms = document.getElementById('moseen'); if (ms) ms.onclick = () => { if (MS.seen[MS.id]) delete MS.seen[MS.id]; else MS.seen[MS.id] = melDay(Date.now()); saveMS(); render(); };
-  const mk = document.getElementById('moskip'); if (mk) mk.onclick = () => moNext(MS.skip);
+  const ms = document.getElementById('moseen'); if (ms) ms.onclick = () => { delete MS.seen[MS.id]; saveMS(); render(); };
+  const mx = document.getElementById('monext'); if (mx) mx.onclick = moNext;
+  document.querySelectorAll('[data-mopen]').forEach(b => b.onclick = () => { MOPEN = MOPEN === b.dataset.mopen ? '' : b.dataset.mopen; render(); });
+  const ml = document.getElementById('molist');
+  if (ml) {
+    ml.scrollTop = MSCROLL; ml.onscroll = () => { MSCROLL = ml.scrollTop; };
+    ml.onclick = e => { const b = e.target.closest('[data-mo]'); if (!b) return; MS.id = b.dataset.mo; saveMS(); render(); };
+    const q = document.getElementById('moq'); q.oninput = () => { MQ = q.value.trim(); ml.innerHTML = moRows(); ml.scrollTop = 0; };
+  }
 }
 window.addEventListener('resize', () => { if (isWide() !== WIDE) render(); });
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
