@@ -38,6 +38,10 @@ assert.deepEqual(AA.englishView({ picks: [{ id: 'a', zh: '甲' }, { id: 'b', zh:
 const g = AA.goalsView({ posts: [{ date: '2026-12-17', views: 5000 }, { date: '2026-12-18', views: 100 }, { date: '2026-12-23', views: 200 }] }, { posts: [{ at: '2026-12-22T23:00:00.000Z' }, { at: '2026-12-16T23:00:00.000Z' }] }, { week: 10 }, Date.parse('2026-12-23T13:26:00Z'));
 assert.deepEqual(g.lines.map(l => [l.name, l.done, l.left]), [['早上五分鐘觀看', 300, 19700], ['供應鏈分析', 1, 6], ['求職投遞', 10, 10]]);
 assert.equal(g.lines[0].previous7days, 5000);
+// 墨爾本過了午夜、台北還沒過：講清楚那份是昨天的
+const tv = AA.todayView({ summary: 'x' }, Date.parse('2026-12-23T13:58:00Z'));
+assert.equal(tv.date, '12/23'); assert.match(tv.note, /12\/24 還沒開始/); assert.equal(tv.summary, 'x');
+assert.equal(AA.todayView({}, Date.parse('2026-12-23T23:00:00Z')).note, '這是今天 12/24 的進度');
 // 額度頁：今天問了幾題
 assert.deepEqual(askItem({ ask: [3, 80], claude: [1, 30] }), { used: 3, limit: 80, unit: '題', rows: [{ name: '交給 Claude', used: 1, limit: 30, unit: '次' }] });
 console.log('admin assistant tests passed');

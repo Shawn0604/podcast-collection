@@ -250,7 +250,8 @@ async function assistant(env, origin, b, waitUntil) {
   }
   if (await chatCount(false, '__ask-count') >= AA.DAY_LIMIT) return { ok: false, msg: '今天問了 ' + AA.DAY_LIMIT + ' 次，為了留額度給影片整理，明天再問' };
   const none = () => null;
-  const read = Object.assign(readers(env, origin), {
+  const base = readers(env, origin), read = Object.assign({}, base, {
+    today_status: async () => AA.todayView(await base.today_status()),
     goals_progress: async () => AA.goalsView(...await Promise.all([reachData(env, false, p => waitUntil(p)).catch(none), morningData(env).catch(none), careerData(env).catch(none)])),
     supply_status: async () => AA.supplyView(await morningData(env)), job_stats: async () => AA.jobView(await careerData(env)), english_pick: async () => AA.englishView(await englishData()) });
   const r = await AA.ask({ text: b.text, history: b.history, view: b.view, key: env.GEMINI_API_KEY, read });
