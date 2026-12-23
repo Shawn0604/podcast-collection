@@ -62,19 +62,19 @@ flowchart LR
 
 數字怎麼來：FB 觀看、新追蹤讀 `data/learning/table.json`（每晚台北 23:30 的學習紀錄）；精華沒有記是哪一支剪的，用精華的標題（就是那支影片的旁白）比對稿子的旁白（去掉標點、空白），發出後 3 天內的才算。題目類型讀 `short.json` 的 `kind`（2026-12-06 起寫稿時寫），之前的補在 `research/topic-kinds.json`；候選題讀 `self_review.topics`。
 
-### 早晨日報（2026-12-20）
+### 供應鏈分析（2026-12-20；2026-12-23 改放網站）
 
-使用者：「後台也加上，但就分成兩個平台可以做切換；新的粉絲團設定不一樣，後台可以先有幾個你參考其他人的預設內容」。頁首的「早上五分鐘／早晨日報」切換平台（記在 localStorage `fm_admin_pf`），早晨日報的頁首、選單換成墨黑＋硃砂（品牌 B 莊重版），左邊選單換成自己的頁面：
+一開始叫「早晨日報」，排到自己的粉專。使用者 2026-12-23：「我覺得不需要有排程的粉絲團了，排程放在早上五分鐘的網站裡面就好」→ 文章改放 <https://fiveminute.today/supply/>，粉專停發，這一組頁面跟著改。頁首的「早上五分鐘／供應鏈分析」切換平台（記在 localStorage `fm_admin_pf`，值沿用 `morning`），左邊選單換成自己的頁面：
 
 | 頁面 | 網址 | 內容 |
 |---|---|---|
-| 首頁 | `#mhome` | 追蹤者、按讚、已排程、最近 7 天發出；下一篇什麼時候發；待辦（權杖、整理失敗、只有草稿）；最近貼文、追蹤頻道最新影片 |
-| 排程 | `#mqueue` | FB 裡排好還沒發的貼文（照 FB 的樣子預覽全文）、排程規則、規劃工具連結 |
-| 貼文 | `#mposts` | 最近 20 篇的心情、留言、分享（FB 自動產生的大頭貼、封面貼文不算） |
+| 首頁 | `#mhome` | 網站上的文章數、已排程、最近 7 天上線、最近 14 天瀏覽；下一篇什麼時候上線；待辦（該上線還沒上、整理失敗）；最近文章、追蹤頻道最新影片 |
+| 排程 | `#mqueue` | 排好還沒上線的文章（預覽全文）、排程規則 |
+| 文章 | `#mposts` | 網站上的每一篇；瀏覽數（Cloudflare 最近 14 天，只有全站前 30 名的頁面） |
 | 追蹤頻道 | `#msrc` | 每個頻道最近 6 支影片和處理狀態、watch.yml 最近幾次執行 |
-| 設定 | `#mset` | 發文設定（讀 data/watch/channels.json 的 settings，tool/watch.js 照同一份跑）、貼文格式、寫作規範、和早上五分鐘的差別、參考其他財經新聞的預設（`M_REF`）、固定欄目範本（`M_COLUMNS`，只有「每日要聞」啟用） |
+| 設定 | `#mset` | 上線設定（讀 data/watch/channels.json 的 settings，tool/watch.js 照同一份跑）、文章格式、寫作規範 |
 
-資料：`GET /admin/api/morning`（[lib/morning_data.mjs](../lib/morning_data.mjs)）。粉專數字、排程、貼文用早晨日報自己的權杖 `MORNING_PAGE_TOKEN`（site.yml 從 state/morning_token.enc 解出來，解不開就不帶，絕不用早上五分鐘的權杖）；設定和處理紀錄直接讀 GitHub 上的 data/watch/channels.json、state/watch.json（repo 公開），所以 Actions 一推上去後台就看得到。網址打開另一個平台的頁面（例如 `#mqueue`）會自動切過去。
+資料：`GET /admin/api/morning`（[lib/morning_data.mjs](../lib/morning_data.mjs)）。「已上線」照網站的 `/supply/index.json` 判斷，不是用時間猜；設定和處理紀錄直接讀 GitHub 上的 data/watch/channels.json、state/watch.json（repo 公開），所以 Actions 一推上去後台就看得到。網址打開另一個平台的頁面（例如 `#mqueue`）會自動切過去。
 
 ### 時間顯示：澳洲時間（台北時間）（2026-12-04）
 

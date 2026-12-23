@@ -1,20 +1,23 @@
 #!/usr/bin/env node
-// 追蹤頻道的新片整理（使用者 2026-12-20：硅谷101、滢洁投資圈一發片就整理成 FB 貼文）
+// 追蹤頻道的新片整理（使用者 2026-12-20：硅谷101、滢洁投資圈一發片就整理）
 // 流程：data/watch/channels.json 的頻道 → YouTube RSS 找新片（跳過 Shorts、太短的）→ Gemini 直接看影片（每 20 分鐘一段做筆記）
-//   → 用筆記寫一篇有故事性的繁中貼文＋畫一張「一張圖看懂」邏輯圖（tool/watch_map.js） → 存 notes/watch/日期-影片ID.md → 私訊到 Telegram（TELEGRAM_OWNER_CHAT）給使用者看
-//   → 排程到「早晨日報」粉專下一個空的早上 07:00（台北，FB 自己的排程發文）。記錄在 state/watch.json（seen：處理過的影片；tries：失敗次數）。
-// 發文時間、字數這些設定在 data/watch/channels.json 的 settings（後台〈早晨日報 › 設定〉讀同一份）
+//   → 用筆記寫一篇有故事性的繁中文章＋存影片封面 → 存 notes/watch/日期-影片ID.md → 私訊到 Telegram（TELEGRAM_OWNER_CHAT）給使用者看
+//   → 排到網站〈供應鏈分析〉/supply/ 下一個空的早上 07:00（台北）上線（tool/supply_pages.js 部署時做成網頁）。記錄在 state/watch.json（seen：處理過的影片，slot＝上線日；tries：失敗次數）。
+// 2026-12-23 起不再發到粉專「早晨日報」（使用者：「不需要有排程的粉絲團了，排程放在早上五分鐘的網站裡面就好」）
+// 上線時間、字數這些設定在 data/watch/channels.json 的 settings（後台〈供應鏈分析 › 設定〉讀同一份）
 // 用法：
 //   node tool/watch.js            找新片，一次最多整理 1 支（省 Gemini 額度，排程每 3 小時一次）
 //   node tool/watch.js seed       第一次用：把每個頻道現有的影片都記成看過，之後只整理新的
 //   node tool/watch.js video ID   指定一支影片重做（不管看過沒有）
+//   node tool/watch.js due        該上線的文章網站上有沒有：有缺就印 deploy=1（watch.yml 接著部署網站）
 //   DRY=1                          不私訊、不寫檔，只印出草稿
 // 需要：GEMINI_API_KEY；私訊另需 TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT（沒設就只存檔）
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const noPeriod = require('./no_period');
-const fb = require('./facebook');
+const supply = require('./supply_pages');
+const { ownerHm } = require('../site/admin/rules.js');
 
 const ROOT = path.join(__dirname, '..');
 const CH_FILE = path.join(ROOT, 'data/watch/channels.json');
@@ -24,6 +27,7 @@ const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-flash-latest', '
 const CHUNK = 20 * 60;          // 每段 20 分鐘（低解析度約 11 萬 token）
 const MAX_CHUNKS = 6;           // 最多看 2 小時
 const TOK_PER_SEC = 92;         // 低解析度每秒影片約 92 token（實測 10 分鐘 5.5 萬）
+const SITE = 'https://fiveminute.today';
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
 const SET = Object.assign({ post_hour: 7, words: [350, 550], max_age_days: 7, min_minutes: 3 }, (readJSON(CH_FILE, {}) || {}).settings);
 const MIN_LEN = SET.min_minutes * 60;  // 太短當作短片，不整理
@@ -93,10 +97,10 @@ const NOTE_PROMPT = (v, from, to) => `這是 YouTube 頻道「${v.channel}」的
 - 只整理影片裡講到的內容，不要加入你自己的評論或影片沒說的資訊
 - 這一段如果沒有實質內容（片頭、廣告、片尾），就寫「無實質內容」`;
 
-// 「早晨日報」粉專的寫法：純文字、和「早上五分鐘」的白話口吻要有區隔
+// 〈供應鏈分析〉的寫法：深度文章，和每天日報的白話短句要有區隔
 // 使用者 2026-12-20：列點版「還不錯，但缺少故事性」→ 改寫成故事：要有溫度，同時邏輯要嚴密
-const POST_PROMPT = (v, notes) => `你是台灣財經媒體的資深科技記者，替 Facebook 粉專「早晨日報」寫一篇純文字的財經故事
-讀者是早上滑手機的上班族：要讓他願意一路讀完，讀完能清楚講出「發生了什麼、為什麼、接下來會怎樣」
+const POST_PROMPT = (v, notes) => `你是台灣財經媒體的資深科技記者，替財經網站「早上五分鐘」的〈供應鏈分析〉專欄寫一篇財經故事
+讀者是早上用手機看網站的上班族：要讓他願意一路讀完，讀完能清楚講出「發生了什麼、為什麼、接下來會怎樣」
 下面是 YouTube 頻道「${v.channel}」的影片〈${v.title}〉的完整筆記，請把它寫成一個故事，不是條列摘要
 
 怎麼寫成故事：
@@ -113,7 +117,7 @@ G. 寫完自己檢查一遍：把每段第一句連起來讀，應該就是一�
 2. 全文不要出現「。」：句子中間用「，」，段落最後一句直接結束
 3. 數字一律用阿拉伯數字（2026 年、493 家、30%～40%、6 倍），不要寫成國字
 4. 人名、機構名只在筆記清楚寫出時才用，不確定就寫「受訪者」「節目」
-5. 版面（Facebook 不能調字體大小和粗體，所以靠段落和留白讓版面好讀），每個區塊之間空一行：
+5. 版面照下面的格式，每個區塊之間空一行：
 
 【（標題寫在括號裡）】18–28 字，像故事的標題：用一句直述句點出一個反差，同時說清楚主題（例：AI 跑得飛快 企業卻卡在等人按確認），不要用「為什麼」「如何」「怎麼」這種問句、不要驚嘆號、不要聳動用語
 
@@ -134,7 +138,7 @@ G. 寫完自己檢查一遍：把每段第一句連起來讀，應該就是一�
 7. 全文 ${SET.words[0]}–${SET.words[1]} 字；用第三人稱敘事，不要用「我」「你」，「我們」全文最多 1 次；不要用 emoji、hashtag，不要用「竟然」「驚人」「震撼」這類誇張字眼
 8. 不要逐字翻譯或大段照抄講者原話，用自己的話重新寫；只用筆記裡有的事實，筆記沒寫的數字、公司、對台灣的影響都不要自己補
 9. 不要寫資料來源（程式會自己加）
-只輸出貼文本身
+只輸出文章本身
 
 筆記：
 ${notes}`;
@@ -223,7 +227,7 @@ async function thumbnail(v) {
       return { file, tokens: 0 };
     }
     throw new Error('抓不到影片封面');
-  } catch (e) { console.log('配圖沒抓到，改發純文字：' + e.message); return null; }
+  } catch (e) { console.log('配圖沒抓到，文章頁改用 YouTube 的縮圖：' + e.message); return null; }
 }
 
 async function drawMap(v, notes) {
@@ -240,12 +244,12 @@ async function drawMap(v, notes) {
     await map.render(m, v.channel + '〈' + shortTitle(v.title) + '〉', file);
     console.log('邏輯圖：' + file + '（' + r.model + '）\n' + m.steps.map((s, i) => (i ? '  ↓ ' + ((m.link || [])[i - 1] || '') + '\n' : '') + (i + 1) + ' ' + s.head + '｜' + s.fact).join('\n'));
     return { file, tokens: r.tokens };
-  } catch (e) { console.log('邏輯圖沒畫成，改發純文字：' + e.message); return null; }
+  } catch (e) { console.log('邏輯圖沒畫成：' + e.message); return null; }
 }
 
-// ===== 排程發到「早晨日報」=====
-// 每天早上 07:00（台北）最多一篇：找下一個還沒排的早上（至少 20 分鐘後），用 FB 的排程發文（published=false + scheduled_publish_time），
-// 時間由 FB 控制，不靠 GitHub 排程。使用者 2026-12-20 晚：改成圖文貼文（一張圖看懂＋故事文字），圖沒畫成就發純文字
+// ===== 排到網站〈供應鏈分析〉=====
+// 每天早上 07:00（台北）最多一篇：找下一個還沒排的早上（至少 20 分鐘後）。時間到了之後，下一次部署網站就會出現：
+// watch.yml 台北 07:05 和每 3 小時跑一次 due，網站上還沒有就觸發部署；每天 08:15 左右日報部署也會一起帶上（保底）
 const SLOT_HOUR = SET.post_hour;
 function nextSlot(st, now = Date.now()) {
   const taken = new Set(Object.values(st.seen).map(x => x.slot).filter(Boolean));
@@ -258,30 +262,12 @@ function nextSlot(st, now = Date.now()) {
   }
   return null;
 }
-// 有邏輯圖：/photos 圖文貼文（圖直接上傳，不用公開網址）；圖上傳失敗就退回 /feed 純文字
-async function schedule(text, st, image) {
-  const page = fb.loadStored(process.env, fb.MORNING_STORE);  // 只用早晨日報自己的權杖：解不開就不排程，絕不退回早上五分鐘的 FB_PAGE_TOKEN
-  if (!page) return null;  // 還沒設定早晨日報的權杖：只私訊草稿
-  const slot = nextSlot(st);
-  if (!slot) throw new Error('30 天內的早上都排滿了');
-  const when = { published: 'false', scheduled_publish_time: String(Math.floor(slot.t / 1000)), access_token: page.token };
-  if (image) {
-    try {
-      const r = await upload(fb.GRAPH + '/' + page.id + '/photos', Object.assign({ caption: text }, when), image.file);
-      return { slot: slot.iso, post: r.post_id || r.id, image: true };
-    } catch (e) { console.log('圖文排程失敗，改排純文字：' + e.message); }
-  }
-  const r = await fb.call('POST', fb.GRAPH + '/' + page.id + '/feed', Object.assign({ message: text }, when));
-  return { slot: slot.iso, post: r.id };
-}
-async function upload(url, params, file) {
-  const form = new FormData();
-  for (const [k, v] of Object.entries(params)) form.append(k, v);
-  form.append('source', new Blob([fs.readFileSync(file)], { type: /\.jpe?g$/i.test(file) ? 'image/jpeg' : 'image/png' }), path.basename(file));
-  const res = await fetch(url, { method: 'POST', body: form });
-  const j = await res.json().catch(() => null);
-  if (!res.ok || !j || j.error) throw new Error('Facebook ' + new URL(url).pathname + ' ' + res.status + ' ' + ((j && j.error && j.error.message) || ''));
-  return j;
+// 該上線的文章，網站上有沒有（比 /supply/index.json 的上線日和內容指紋；重寫過的也算缺）
+async function due(now = Date.now()) {
+  const want = supply.articles(ROOT, now);
+  const r = await fetch(SITE + '/supply/index.json?t=' + now).catch(() => null);
+  const live = r && r.ok ? ((await r.json().catch(() => ({}))).items || []) : [];
+  return want.filter(a => !live.some(x => x.slot === a.slot && x.v === a.v));
 }
 
 // ===== 私訊 =====
@@ -295,49 +281,34 @@ async function dm(text) {
   }
 }
 
-async function dmPhoto(file, caption) {
-  const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_OWNER_CHAT;
-  if (!token || !chat) return;
-  const form = new FormData();
-  form.append('chat_id', chat); form.append('caption', caption);
-  form.append('photo', new Blob([fs.readFileSync(file)], { type: /\.jpe?g$/i.test(file) ? 'image/jpeg' : 'image/png' }), path.basename(file));
-  const r = await fetch('https://api.telegram.org/bot' + token + '/sendPhoto', { method: 'POST', body: form }).then(r => r.json());
-  if (!r.ok) throw new Error('Telegram：' + r.description);
-}
-
 async function handle(v, st) {
   console.log('整理：' + v.channel + '〈' + v.title + '〉' + v.id);
-  const prev = st.seen[v.id];  // 重做的這支已經排了、還沒發出 → 換掉舊的那篇
-  const old = prev && prev.post && prev.slot && Date.parse(prev.slot + 'T' + String(SLOT_HOUR).padStart(2, '0') + ':00:00+08:00') > Date.now() + 30 * 60e3 ? { post: prev.post, slot: prev.slot } : null;
+  const prev = st.seen[v.id];  // 重做的這支排過了 → 留在原本那天，網址不變
   try {
     const r = await summarize(v);
-    if (r.skip) { console.log('跳過：' + r.skip); st.seen[v.id] = { at: new Date().toISOString(), skip: r.skip }; return; }
+    if (r.skip) { console.log('跳過：' + r.skip); if (!(prev && prev.file)) st.seen[v.id] = { at: new Date().toISOString(), skip: r.skip }; return; }
     const date = taipei(v.published || Date.now());
     console.log('\n' + r.text + '\n\n（影片約 ' + r.minutes + ' 分鐘，Gemini 讀了 ' + r.tokens + ' token，' + r.model + '）');
+    if (!supply.parse(r.text).title) throw new Error('文章沒有【標題】，網站上放不出來');
     if (DRY) return;
+    const slot = prev && prev.slot ? prev.slot : (nextSlot(st) || {}).iso;
+    if (!slot) throw new Error('30 天內的早上都排滿了');
     fs.mkdirSync(OUT, { recursive: true });
     const file = path.join(OUT, date + '-' + v.id + '.md');
     fs.writeFileSync(file, '<!-- ' + JSON.stringify({ channel: v.channel, title: v.title, id: v.id, published: v.published, minutes: r.minutes, model: r.model }) + ' -->\n' + r.text + '\n');
     st.seen[v.id] = { at: new Date().toISOString(), file: path.relative(ROOT, file).replace(/\\/g, '/'), channel: v.channel, title: v.title, head: (r.text.split('\n').find(l => l.trim()) || '').slice(0, 60) };  // 標題給後台看
     delete st.tries[v.id];
-    let sch = null, err = '';
-    if (old && !DRY) {  // 重做一支還沒發出的：新稿寫好了才刪舊排程，排回原本那天（新稿失敗就保留舊的）
-      try { const page = fb.loadStored(process.env, fb.MORNING_STORE); if (page) { await fb.call('POST', fb.GRAPH + '/' + old.post, { method: 'delete', access_token: page.token }); console.log('刪掉舊排程 ' + old.slot); } }
-      catch (e) { console.log('舊排程刪不掉（' + e.message + '），新稿排到下一個空的早上'); st.seen['_old_' + v.id] = { slot: old.slot, post: old.post }; }
-    }
-    try { sch = await schedule(r.text, st, r.image); } catch (e) { err = e.message; }  // 排程失敗也照樣私訊草稿（使用者：貼文不擋）
-    if (sch) Object.assign(st.seen[v.id], sch);
+    st.seen[v.id].slot = slot;
     if (r.image) st.seen[v.id].pic = path.relative(ROOT, r.image.file).replace(/\\/g, '/');
-    const head = sch ? '🗞 早晨日報已排程：' + sch.slot.slice(5).replace('-', '/') + ' 早上 07:00（台北）發出\n不滿意可以到粉專的「規劃工具」改或刪'
-      : err ? '⚠️ 早晨日報排程失敗（' + err.slice(0, 200) + '），草稿在下面，可以自己貼' : '📝 早晨日報草稿（還沒設定粉專權杖，不會自動發）';
-    if (r.image) await dmPhoto(r.image.file, (SET.image === 'map' ? '一張圖看懂' : '配圖：影片封面') + '（' + (sch && sch.image ? '和下面的文字一起排程' : '這次沒排上圖，只排了文字') + '）').catch(e => console.log('邏輯圖私訊失敗：' + e.message));
-    await dm(head + '\n' + v.channel + '，影片約 ' + r.minutes + ' 分鐘\n\n' + r.text);
+    const t = supply.slotTime(slot, SLOT_HOUR), live = t <= Date.now();
+    await dm('🗞 供應鏈分析' + (live ? '已改寫，幾分鐘後網站更新' : '已排好：' + slot.slice(5).replace('-', '/') + ' ' + ownerHm(t) + ' 在網站上線') + '\n' + SITE + '/supply/' + slot + '/\n' + v.channel + '，影片約 ' + r.minutes + ' 分鐘\n\n' + r.text)
+      .catch(e => console.log('私訊失敗：' + e.message));  // 私訊不通不影響上線
   } catch (e) {
     console.log('失敗：' + e.message);
     if (DRY) return;
     st.tries[v.id] = (st.tries[v.id] || 0) + 1;
     if (st.tries[v.id] >= MAX_TRIES) {
-      st.seen[v.id] = { at: new Date().toISOString(), failed: e.message.slice(0, 200) };
+      if (!(prev && prev.file)) st.seen[v.id] = { at: new Date().toISOString(), failed: e.message.slice(0, 200) };
       delete st.tries[v.id];
       await dm('⚠️ 新片整理失敗 ' + MAX_TRIES + ' 次，先跳過\n' + v.channel + '〈' + v.title + '〉\nhttps://www.youtube.com/watch?v=' + v.id + '\n原因：' + e.message.slice(0, 300)).catch(() => {});
     }
@@ -359,8 +330,14 @@ async function main() {
     if (!arg) throw new Error('用法：node tool/watch.js video 影片ID');
     let v = null;
     for (const ch of channels) v = v || (await feed(ch)).find(x => x.id === arg);
-    await handle(v || { id: arg, title: arg, channel: 'YouTube', published: new Date().toISOString() }, st);
+    const old = st.seen[arg] && st.seen[arg].file && fs.existsSync(path.join(ROOT, st.seen[arg].file)) ? supply.parse(fs.readFileSync(path.join(ROOT, st.seen[arg].file), 'utf8').replace(/\r\n/g, '\n')).meta : null;  // RSS 只有最近 15 支，更早的用上次記的標題
+    await handle(v || (old && old.id ? old : { id: arg, title: arg, channel: 'YouTube', published: new Date().toISOString() }), st);
     save(); return;
+  }
+  if (cmd === 'due') {
+    const miss = await due();
+    miss.forEach(a => console.error('網站上還沒有：' + a.slot + ' ' + a.title));
+    console.log('deploy=' + (miss.length ? 1 : 0)); return;
   }
   const now = Date.now(), fresh = [];
   for (const ch of channels) {
@@ -394,4 +371,4 @@ async function backlog(channels, st, now = Date.now()) {
 }
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
-module.exports = { SET, nextSlot, gemini, polish, shortTitle };
+module.exports = { SET, nextSlot, gemini, polish, shortTitle, handle, due };

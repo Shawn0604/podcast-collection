@@ -1,11 +1,13 @@
-# 追蹤頻道的新片整理（使用者 2026-12-20）：硅谷101、滢洁投資圈發新片 → Gemini 看完 → FB 圖文草稿私訊到 Telegram
+# 追蹤頻道的新片整理（使用者 2026-12-20）：硅谷101、滢洁投資圈發新片 → Gemini 看完 → 寫成文章，全文私訊到 Telegram
 # 頻道清單在 data/watch/channels.json；程式 tool/watch.js；記錄 state/watch.json、草稿 notes/watch/
-# 排程到「早晨日報」粉專早上 07:00；2026-12-20 起是圖文貼文：一張圖看懂（tool/watch_map.js，Chrome 截圖）＋故事文字
+# 2026-12-23 起排到網站〈供應鏈分析〉/supply/ 早上 07:00（台北）上線，不再發到粉專「早晨日報」；網頁是 tool/supply_pages.js 部署時做的
+# 最後一步檢查「該上線的上了沒」，網站上還沒有就觸發 site.yml（用 GITHUB_TOKEN 推的 commit 不會自動觸發部署）
 name: watch
 
 on:
   schedule:
     - cron: '23 */3 * * *'   # 每 3 小時（GitHub 常晚，不準時沒關係）
+    - cron: '5 23 * * *'     # 台北 07:05：把當天那篇放上網站（晚了也沒關係，08:15 左右的日報部署會一起帶上）
   workflow_dispatch:
     inputs:
       video:
@@ -19,6 +21,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # 觸發 site.yml 部署
 
 concurrency:
   group: watch
@@ -33,14 +36,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: 畫圖要的字型和套件
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk >/dev/null || true
-          (cd tool/explainer && npm install --no-audit --no-fund --silent) || echo "套件沒裝成，這次只發純文字"
       - name: 整理新片
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          THREADS_KEY: ${{ secrets.THREADS_KEY }}  # 解開 state/morning_token.enc（早晨日報粉專權杖）
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
           DRY: ${{ inputs.dry == 'yes' && '1' || '' }}
@@ -56,3 +54,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -q -m "新片整理 $(TZ=Asia/Taipei date '+%F %H:%M')"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+      - name: 該上線的放上網站
+        if: ${{ always() && inputs.dry != 'yes' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node tool/watch.js due | tee /tmp/due
+          if grep -q '^deploy=1' /tmp/due; then gh workflow run site.yml --ref main -R "$GITHUB_REPOSITORY"; fi

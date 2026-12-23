@@ -2,7 +2,7 @@
 
 每期日報寄出時，在 Facebook 粉絲專頁「早上五分鐘」自動發一則貼文：和 [Threads](threads.md) 同一段文字（當期標題、「今日重點」的 3 件事），加上當期網頁的連結預覽。
 
-- 第二個粉專「早晨日報」（2026-12-20）由 [tool/watch.js](../tool/watch.js) 排程發純文字新聞，權杖另存 `state/morning_token.enc`（facebook.yml 的 `setup-morning`；API 粉專編號 1570946662749111，和網址上的 61597616767658 不同），見 [watch.md](watch.md)
+- 第二個粉專「早晨日報」（2026-12-20 開，2026-12-23 起停發，文章改放網站 /supply/）：權杖存 `state/morning_token.enc`（facebook.yml 的 `setup-morning`；API 粉專編號 1570946662749111，和網址上的 61597616767658 不同）；`cancel-morning` 取消還沒發出的排程，已發出的貼文不動。見 [watch.md](watch.md)
 - 粉專：<https://www.facebook.com/profile.php?id=61596278114949>（2026-11-15 建立，用 fiveminute.brief 的帳號管理）。
 - 有社群圖卡（`/issues/<日期>/social.png`）就發**相片貼文**，文字當說明；沒有就發文字貼文加連結預覽。圖卡的等待方式和 [Threads](threads.md) 共用。
 - 只發**中文版**（一個通路一種語言，見 [quality.md](quality.md) 第 16 條）。

@@ -9,7 +9,6 @@
 // Pages secrets（.github/workflows/site.yml 從 GitHub secrets 寫入）：
 //   SEND_API_KEY、LINE_CHANNEL_ACCESS_TOKEN、ACCESS_TEAM（xxx.cloudflareaccess.com）、ACCESS_AUD、ADMIN_EMAILS（逗號分隔，可不設）
 //   BREVO_API_KEY（可不設）：讀者詳細資料的「每天收到的內容」顯示信有沒有送達（Brevo 的寄送紀錄；只看送達與退信，不看開信）
-//   MORNING_PAGE_TOKEN、MORNING_PAGE_ID（早晨日報粉專的權杖，site.yml 從 state/morning_token.enc 解出來；〈早晨日報〉各頁用）
 //   CAREER_KEY（可不設）：老闆 App〈求職〉讀試算表每一筆紀錄的金鑰，和 Apps Script 那邊的 CAREER_KEY 一樣
 //   MAIL_DISPATCH_TOKEN（GitHub fine-grained 權杖，只對這個 repo 有 Actions: Read and write；後台的「寄測試信」「補寄」按鈕用。沒設就不能按）
 // Apps Script、GitHub 的讀取放在 lib/admin_data.mjs，和值班助理（functions/health/tick.js）共用
@@ -282,7 +281,7 @@ export async function onRequest({ request, env, params }) {
     if (path === 'runs') return json(await mailRuns(env));
     if (path === 'jobs') return json(await jobRuns(env));
     if (path === 'quota') return json(await quotaLive(env));  // 〈設定 › 額度〉即時用量（2026-12-19）：只有數字，沒有讀者資料
-    if (path === 'morning') return json(await morningData(env));  // 〈早晨日報〉粉專（2026-12-20）：粉專數字、排程、貼文、追蹤頻道；沒有讀者資料
+    if (path === 'morning') return json(await morningData(env));  // 〈供應鏈分析〉：網站 /supply/ 的文章、排程、追蹤頻道；沒有讀者資料
     if (path === 'health') return json(await app(env, { api: 'healthState' }));
     if (path === 'english') return json(await englishData());  // 老闆 App〈英文〉每日推薦（state/english.json，tool/english.js 產生）；公開 YouTube 影片，沒有讀者資料
     if (path === 'career') return full ? json(await careerData(env)) : json({ ok: false, msg: '只有擁有者看得到求職紀錄。' }, 403);  // 老闆 App〈求職〉  // 值班助理的記憶（〈助理〉分頁）；沒有讀者資料

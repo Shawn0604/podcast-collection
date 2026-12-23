@@ -5,6 +5,7 @@
 // - 新台幣匯率 /usd-twd/、台股休市日 /twse-holidays/（中英文）：資料在 data/latest/fx-twd.json、twse-holidays.json（tool/fetch_tw.js 每天抓）。
 // - 看懂公司 /companies/、/companies/<slug>/（中英文）：tool/company_pages.js，名單在 content/companies.json，數字在 data/latest/companies.json（tool/fetch_companies.js）。
 // - 影片 /videos/（中英文）：tool/video_pages.js，深度訪談在 content/interviews.json，短影音讀 data/learning/views.json。
+// - 供應鏈分析 /supply/、/supply/<上線日>/（只有中文）：tool/supply_pages.js，文章在 notes/watch/，上線日在 state/watch.json。
 // - 節目頁 /podcasts/、/podcasts/<slug>/（英文 /en/podcasts/…）：節目簡介在 content/podcasts.json，
 //   集數從各期 sections.json 的 podcasts 區塊收集（同一集只留最早那次；摘要裡有沒查證說法的不放）。
 // 版面用 site/index.html 的樣式；畫面先寫進 <main>（沒跑 JS 也看得到），index.html 的 renderPage 再補上訂閱框與頁尾。
@@ -64,7 +65,7 @@ module.exports = function buildSeoPages(o) {
     const en = lang === 'en', base = en ? '/en' : '';
     const url = SITE + base + p.path, other = (en ? '' : '/en') + p.path;
     const page = { other: p.both ? other : (en ? '/' : '/en/'), cta: p.cta };
-    const opt = { url, title: p.title, desc: p.desc, html: p.html, page, ld: p.ld,
+    const opt = { url, title: p.title, desc: p.desc, html: p.html, page, ld: p.ld, og: p.og,
       zhUrl: p.both ? SITE + p.path : '', enUrl: p.both ? SITE + '/en' + p.path : '' };
     const out = path.join(OUT, (base + p.path).replace(/^\//, ''));
     fs.mkdirSync(out, { recursive: true });
@@ -436,5 +437,7 @@ module.exports = function buildSeoPages(o) {
   require('./company_pages')({ ROOT, write, head, esc, crumbs, SITE, today, corpus, hit, issueRow, dateText });
   // ===== 影片 /videos/（英文 /en/videos/）：tool/video_pages.js =====
   require('./video_pages')({ ROOT, write, head, esc, crumbs, SITE, dateText });
+  // ===== 供應鏈分析 /supply/（只有中文）：tool/supply_pages.js =====
+  require('./supply_pages')({ OUT, ROOT, SITE, write, head, esc, crumbs, dateText });
   return urls;
 };

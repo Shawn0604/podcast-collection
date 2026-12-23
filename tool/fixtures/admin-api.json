@@ -1284,15 +1284,8 @@
   }
  },
  "morning": {
-  "tokenReady": true,
-  "pageId": "1570946662749111",
+  "site": "https://fiveminute.today/supply/",
   "errors": [],
-  "page": {
-   "name": "早晨日報",
-   "followers": 12,
-   "fans": 9,
-   "link": "https://www.facebook.com/61597616767658"
-  },
   "settings": {
    "post_hour": 7,
    "per_day": 1,
@@ -1304,47 +1297,38 @@
    "max_age_days": 7,
    "min_minutes": 3
   },
+  "total": 2,
   "scheduled": [
    {
-    "id": "s1",
+    "id": "q1nro25M6wI",
+    "slot": "2099-01-02",
     "at": "2099-01-01T23:00:00.000Z",
+    "url": "https://fiveminute.today/supply/2099-01-02/",
     "head": "亞馬遜雲端押注自研晶片與開放模型，再戰辦公軟體市場",
+    "channel": "硅谷101",
+    "live": false,
+    "late": false,
     "message": "【亞馬遜雲端押注自研晶片與開放模型，再戰辦公軟體市場】\n亞馬遜雲端在年度大會上一次推出三條 AI 產品線\n\n◆ 自研晶片\n・Trainium 3 效能比上一代高 4 倍\n・價格比同級 GPU 低約 40%\n\n◆ 市場觀察\n・雲端三強的 AI 價格戰進入第二階段\n\n資料來源：硅谷101〈卖芯片、开放模型、再战Office〉\nhttps://www.youtube.com/watch?v=q1nro25M6wI"
    }
   ],
   "posts": [
    {
     "id": "p1",
+    "slot": "D1",
     "at": "D-1@07:00",
-    "url": "https://www.facebook.com/",
+    "url": "https://fiveminute.today/supply/",
     "head": "從 Agent 到物理世界：AI 下一步走向機器人",
-    "message": "x",
-    "auto": false,
-    "reactions": 14,
-    "comments": 3,
-    "shares": 2
+    "channel": "滢洁投資圈",
+    "live": true
    },
    {
     "id": "p2",
+    "slot": "D2",
     "at": "D-2@07:00",
-    "url": "https://www.facebook.com/",
+    "url": "https://fiveminute.today/supply/",
     "head": "輝達財報後的三個訊號",
-    "message": "x",
-    "auto": false,
-    "reactions": 8,
-    "comments": 1,
-    "shares": 0
-   },
-   {
-    "id": "p3",
-    "at": "D-3@01:55",
-    "url": "",
-    "head": "",
-    "message": "",
-    "auto": true,
-    "reactions": 3,
-    "comments": 0,
-    "shares": 0
+    "channel": "硅谷101",
+    "live": true
    }
   ],
   "channels": [

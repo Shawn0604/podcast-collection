@@ -6,7 +6,7 @@
 //   讀權杖時先用這個檔案，沒有才用 secret FB_PAGE_TOKEN（想自己貼粉專權杖時用）。
 // - 應用程式要切到「上線模式」，貼文才會公開（開發模式發的貼文只有應用程式的角色用戶看得到）。
 // 沒有權杖就不發。見 docs/facebook.md。
-// 手動：node tool/facebook.js preview [issues/日期]｜post [issues/日期]｜setup｜setup-morning（早晨日報粉專，存 state/morning_token.enc）
+// 手動：node tool/facebook.js preview [issues/日期]｜post [issues/日期]｜setup｜setup-morning（早晨日報粉專，存 state/morning_token.enc）｜cancel-morning（取消早晨日報還沒發出的排程）
 'use strict';
 const np = require('./no_period');  // 中文句尾不放句號（使用者 2026-12-19）
 const fs = require('fs');
@@ -17,7 +17,7 @@ const GRAPH = 'https://graph.facebook.com/v27.0';
 // 追蹤句（2026-12-16 使用者「都做」，FB 追蹤成長清單）：短影音說明文字第一行、每天圖文貼文最後一行共用（tool/short_post.js FOLLOW 讀這裡）
 const FOLLOW = '按「追蹤」，每天陪你看懂一件跟錢有關的事';
 const STORE = path.join(__dirname, '..', 'state', 'facebook_token.enc');
-// 第二個粉專「早晨日報」（2026-12-20，tool/watch.js 發純文字新聞）：權杖分開存，setup-morning 設定
+// 第二個粉專「早晨日報」（2026-12-20 開，2026-12-23 起停發，文章改放網站 /supply/）：權杖分開存，setup-morning 設定，現在只有 cancel-morning 用
 const MORNING_STORE = path.join(__dirname, '..', 'state', 'morning_token.enc');
 const MORNING_PAGE_ID = '1570946662749111';  // API 用的粉專編號（網址上的 profile.php?id=61597616767658 是新版粉專的個人檔案編號，API 不認）
 
@@ -134,6 +134,14 @@ if (require.main === module) {
       return;
     }
     if (cmd === 'setup-morning') { const r = await setup(Object.assign({}, process.env, { FB_PAGE_ID: MORNING_PAGE_ID }), MORNING_STORE); console.log('早晨日報粉專權杖已存好：' + r.name + '（' + r.id + '）'); return; }
+    if (cmd === 'cancel-morning') {  // 使用者 2026-12-23：粉專不再排程。只刪還沒發出的，已發出的貼文不動
+      const page = loadStored(process.env, MORNING_STORE);
+      if (!page) throw new Error('早晨日報的權杖解不開');
+      const list = async () => (await call('GET', GRAPH + '/' + page.id + '/scheduled_posts', { fields: 'message,scheduled_publish_time', limit: '50', access_token: page.token })).data || [];
+      const q = await list();
+      for (const p of q) { await call('POST', GRAPH + '/' + p.id, { method: 'delete', access_token: page.token }); console.log('取消：' + new Date(p.scheduled_publish_time * 1000).toISOString() + ' ' + String(p.message || '').split('\n')[0]); }
+      console.log('原本排了 ' + q.length + ' 篇，現在剩 ' + (await list()).length + ' 篇'); return;
+    }
     if (cmd === 'setup') { const r = await setup(process.env); console.log('Facebook 粉專權杖已存好：' + r.name + '（' + r.id + '）' + (r.ig ? '；Instagram @' + r.ig.username + ' 也設定好了' : '')); return; }
     const all = fs.readdirSync(path.join(root, 'issues')).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(path.join(root, 'issues', d, 'sections.json'))).sort();
     const dir = dirArg || 'issues/' + all[all.length - 1];
@@ -151,6 +159,6 @@ if (require.main === module) {
       await logSocial(issue.date, 'facebook', r === 'posted-text' ? 'text' : r, '手動補貼', 'facebook');
       return;
     }
-    console.error('用法：node tool/facebook.js preview|post [issues/日期] ｜ setup ｜ setup-morning'); process.exit(2);
+    console.error('用法：node tool/facebook.js preview|post [issues/日期] ｜ setup ｜ setup-morning ｜ cancel-morning'); process.exit(2);
   })().catch(e => { console.error(e.message); process.exit(1); });
 }
