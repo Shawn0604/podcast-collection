@@ -7,6 +7,12 @@ const s = AI.scrub({ email: 'jlhslr62@gmail.com', label: '寄給 tuya.ielts@yaho
 assert.deepStrictEqual(s, { label: '寄給 t***@yahoo.com.tw 失敗', n: 3, list: ['LINE 讀者', 'ok'] });
 // Markdown 轉純文字、句尾不加句號
 assert.strictEqual(AI.tidy('**結論**：都正常。\n* 亞洲 15 位\n- 歐洲 1 位。\n\n\n# 下一步'), '結論：都正常\n・亞洲 15 位\n・歐洲 1 位\n\n下一步');
+// 時差由程式算：夏令時間快 3 小時、冬天快 2 小時，寫錯的改掉、寫對的不動
+const SUM = Date.parse('2026-12-23T13:32:00Z'), WIN = Date.parse('2026-07-01T02:00:00Z');
+assert.strictEqual(AI.fixTimes('今天 04:00（台北 07:00）上線', SUM), '今天 10:00（台北 07:00）上線');
+assert.strictEqual(AI.fixTimes('11:25（台北 08:25）、00:30（台北 前一天 21:30）', SUM), '11:25（台北 08:25）、00:30（台北 前一天 21:30）');
+assert.strictEqual(AI.fixTimes('10:00 (台北 07:00)，共 3 篇', WIN), '09:00 (台北 07:00)，共 3 篇');
+assert.ok(/快 3 小時（台北 07:00＝墨爾本 10:00）/.test(AI.systemPrompt(SUM)) && /快 2 小時/.test(AI.systemPrompt(WIN)));
 // 確認按鈕
 assert.deepStrictEqual(AI.actionButton('propose_resend', { wave: 'europe' }), { text: '✅ 確認補寄歐洲時段', callback_data: 'ai:m:europe' });
 assert.strictEqual(AI.actionButton('propose_resend', { wave: 'mars' }), null);

@@ -12,7 +12,7 @@ let r = await AA.ask({ text: 'reader@example.com 是誰', history: [{ role: 'use
 assert.deepEqual([r.ok, r.text, r.used], [true, '求職還差 10 封', ['求職', '供應鏈分析']]);
 const all = JSON.stringify(f.calls);
 assert.ok(!/某某公司|IT Support|reader@/.test(all), '個資不送出去');
-assert.ok(/標題甲/.test(all) && /2026-12-23 07:00（台北）/.test(all) && /沒有字幕/.test(all) && !/短的/.test(all));
+assert.ok(/標題甲/.test(all) && /墨爾本 2026-12-23 10:00（台北 2026-12-23 07:00）/.test(all) && /沒有字幕/.test(all) && !/短的/.test(all));
 const sys = f.calls[0].systemInstruction.parts[0].text;
 assert.ok(/網站後台裡/.test(sys) && /使用者現在看的是「供應鏈分析/.test(sys) && /投遞 20 封/.test(sys));
 assert.ok(f.calls[0].tools[0].functionDeclarations.some(t => t.name === 'supply_status'));
