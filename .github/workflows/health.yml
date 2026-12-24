@@ -32,8 +32,8 @@ on:
       avatar:
         description: 'action=avatar 時用哪一張（assets/assistant-avatar/）'
         type: choice
-        options: [f-long, f-bob, f-bun, a-check, b-pulse, c-clock]
-        default: f-long
+        options: [cat, f-long, f-bob, f-bun, a-check, b-pulse, c-clock]
+        default: cat
 
 permissions:
   contents: read
