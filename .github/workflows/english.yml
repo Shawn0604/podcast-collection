@@ -54,6 +54,12 @@ jobs:
           ID="${ONLY#notes}"; ID="${ID# }"
           if [ -n "$ID" ]; then node tool/english_notes.js "$ID"; else node tool/english_notes.js; fi
           bash tool/push_english.sh
+      - name: 不得不知道：供應鏈文章和短聽力各濃縮成幾句話（失敗明天再試）
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          node tool/must_know.js
+          bash tool/push_english.sh
       - name: 想聽久一點的 3 支（失敗沿用昨天的）
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

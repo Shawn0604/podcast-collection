@@ -130,5 +130,5 @@ async function main() {
   archive(st);
   fs.writeFileSync(STATE, JSON.stringify(st, null, 1) + '\n');
 }
-module.exports = { notes, ratio, usable, okQuiz, archive, secs, words, zh };
+module.exports = { gemini, CHECK, notes, ratio, usable, okQuiz, archive, secs, words, zh };
 if (require.main === module) main().catch(e => { console.log('::warning::英文沒有整理出來：' + e.message.slice(0, 300)); });
