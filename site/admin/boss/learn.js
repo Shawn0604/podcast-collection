@@ -1,44 +1,56 @@
-// 〈三分鐘〉（12-24）：每天三題回想、一個新概念、寫一句怎麼用；還有搜尋。純計算，不連網路
+// 〈英文〉的複習和進度、〈三分鐘〉每天整理好的內容、搜尋。純計算，不連網路
+// 12-24 使用者：「我目前的重點是英文聽力」「如果要選項 應該是英文才對」→ 只考英文聽力，日報、供應鏈、勵志只整理不考
 // 頁面和早晨信（podcast-collection 的 tool/boss_mail.mjs）共用，不要改名或搬走。測試：node tools/test_learn.js
 // 依據：先回想再看答案、隔幾天再考，是 10 種學習方法裡最有用的兩種，重看和畫線幾乎沒用（Dunlosky 2013）；要記越久、間隔拉越長（Cepeda 2008）
+// 今天那支答對幾題也存成卡片：v20261224 → 答對幾題.99990 加總題數.哪一天
 // 卡片存「第幾關.下次哪天.上次哪天」，天數是 1970 年起算；筆記存 { x 內容, s 看到什麼, d 日期, r 0 還沒 1 做了 2 不做了, n 下次問 }
 (function (root) {
-  const GAP = [1, 3, 7, 21, 60], TOP = { n: 3 }, DONE = 99999, MAX = 3;
+  const GAP = [1, 3, 7, 21, 60], TOP = 4, DONE = 99999, MAX = 3;
   const dayNo = s => Math.floor(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5);
   const dayStr = n => new Date(n * 864e5).toISOString().slice(0, 10);
   const parse = v => { const m = /^(\d)\.(\d{5})\.(\d{5})$/.exec(v || ''); return m ? { g: +m[1], due: +m[2], last: +m[3] } : null; };
   const md = s => Number(s.slice(5, 7)) + '/' + Number(s.slice(8, 10));
-  // 按下記得或忘了之後，這張卡要存成什麼。新聞考 3 次就好，會過期；名詞和觀念考 4 次
+  // 聽對或聽錯之後，這張卡要存成什麼；聽對 4 次就不再考
   function grade(k, v, ok, today) {
-    const t = dayNo(today), c = parse(v), g = ok ? (c ? c.g : 0) + 1 : 0, top = TOP[k[0]] || 4;
-    return g + '.' + (g > top ? DONE : t + GAP[g]) + '.' + t;
+    const t = dayNo(today), c = parse(v), g = ok ? (c ? c.g : 0) + 1 : 0;
+    return g + '.' + (g > TOP ? DONE : t + GAP[g]) + '.' + t;
   }
-  // 第一次看新概念：不算今天答過的題，所以上次那天記成昨天
+  // 第一次看新概念、今天那支的句子聽錯：不算今天的複習，所以上次那天記成昨天
   const learn = (k, ok, today) => { const c = grade(k, '', ok, today).split('.'); c[2] = dayNo(today) - 1; return c.join('.'); };
-  // 所有能考的內容 → 一張卡一個編號：n 日報、g 名詞、k 主題、m 勵志（讀過的才考）、e 英文說法
-  function deck(L, mo, seen) {
-    const C = {}, has = Array.isArray(seen) ? k => seen.includes(k) : k => !!(seen || {})[k];
-    ((L && L.news) || []).forEach(x => (x.e || []).forEach((e, i) => { const k = 'n' + x.d.replace(/-/g, '') + i; C[k] = { k, kind: '日報', from: md(x.d) + ' 日報', d: x.d, i, q: e, ask: '發生什麼事，會影響什麼', a: [x.t[i]], u: '/issues/' + x.d + '/' }; }));
-    ((L && L.terms) || []).forEach(x => { C[x.k] = { k: x.k, kind: '名詞', from: '名詞', q: x.q, ask: '用一句話說給不懂的人聽', a: [x.a], en: x.en, u: x.u, m: x.m }; });
-    ((L && L.topics) || []).forEach(x => { C[x.k] = { k: x.k, kind: '主題', from: '主題研究', q: x.q, ask: '重點是什麼', a: [x.a], u: x.u, m: x.m }; });
-    ((L && L.eng) || []).forEach(x => { C[x.k] = { k: x.k, kind: '英文', from: '英文，' + x.ch, q: x.zh, ask: '用英文怎麼說', a: [x.en, x.ex, x.exzh], u: 'https://www.youtube.com/watch?v=' + x.id + '&t=' + Math.max(0, x.t - 3) + 's', day: x.d }; });
-    (mo || []).forEach(x => { const s = String(x.id).slice(-6); if (has(s)) C['m' + s] = { k: 'm' + s, kind: '勵志', from: '勵志，你讀過', q: x.t, ask: '還記得哪幾點', a: x.p, u: '#mo' }; });
+  // 名詞和主題 → 一個編號：g 名詞、k 主題
+  function deck(L) {
+    const C = {};
+    ((L && L.terms) || []).forEach(x => { C[x.k] = { k: x.k, q: x.q, a: [x.a], en: x.en, u: x.u, m: x.m }; });
+    ((L && L.topics) || []).forEach(x => { C[x.k] = { k: x.k, q: x.q, a: [x.a], u: x.u, m: x.m }; });
     return C;
   }
-  // 今天要考的：到期的先考，不夠 3 題用 2 到 10 天前的日報、昨天以前的英文說法、讀過的勵志補；今天答過的算在 3 題裡，換一台裝置也接得下去
-  function quiz(L, mo, S, today) {
-    const t = dayNo(today), C = deck(L, mo, S.seen), card = S.card || {}, all = Object.keys(card).filter(k => C[k]).map(k => Object.assign({ k }, parse(card[k]))).filter(x => x.due);
-    const done = all.filter(x => x.last === t).length, left = Math.max(0, MAX - done);
-    const due = all.filter(x => x.due <= t && x.last !== t).sort((a, b) => a.due - b.due || (a.k < b.k ? -1 : 1)).map(x => C[x.k]);
-    const fresh = Object.values(C).filter(c => !card[c.k]), news = fresh.filter(c => c.d && dayNo(c.d) <= t - 2 && dayNo(c.d) >= t - 10).sort((a, b) => a.i - b.i || (a.d < b.d ? 1 : -1)), read = fresh.filter(c => c.kind === '勵志'), eng = fresh.filter(c => c.kind === '英文' && c.day < today).sort((a, b) => a.day < b.day ? 1 : -1);
-    const pick = [], one = {};
-    news.forEach(c => { if (!one[c.d]) { one[c.d] = 1; pick.push(c); } });  // 一天最多一題，不要三題都同一天
-    const fill = [pick[0], eng[0], read.length ? read[t % read.length] : null, pick[1], pick[2]].filter(Boolean);
-    return { done, left, list: due.concat(fill).slice(0, left), due: due.length };
+  // 今天要複習的句子：到期的先，不夠 3 句用前幾天聽過、還沒考過的補；今天答過的算在 3 句裡，換一台裝置也接得下去
+  function quiz(L, S, today) {
+    const t = dayNo(today), card = S.card || {}, E = ((L && L.eng) || []).filter(x => x.d < today).map(x => ({ x, c: parse(card[x.k]) }));
+    const done = E.filter(e => e.c && e.c.last === t).length, left = Math.max(0, MAX - done);
+    const due = E.filter(e => e.c && e.c.due <= t && e.c.last !== t).sort((a, b) => a.c.due - b.c.due || (a.x.k < b.x.k ? -1 : 1));
+    const fresh = E.filter(e => !e.c).sort((a, b) => a.x.d < b.x.d ? 1 : a.x.d > b.x.d ? -1 : a.x.k < b.x.k ? -1 : 1);
+    return { done, left, list: due.concat(fresh).slice(0, left).map(e => e.x), due: due.length };
   }
+  // 聽原句三選一：錯的選項用別句真的說法，長短差不多；同一支影片前後 15 秒內的不放，可能剛好也聽得到
+  const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h; };
+  function options(x, pool) {
+    const wd = s => s.toLowerCase().split(/\s+/), n = wd(x.en).length, seen = { [x.en.toLowerCase()]: 1 }, near = y => y.id === x.id && Math.abs(y.t - x.t) < 15;
+    const L = pool.filter(y => { const l = y.en.toLowerCase(); if (seen[l] || near(y) || l.includes(x.en.toLowerCase()) || x.en.toLowerCase().includes(l)) return false; seen[l] = 1; return true; })
+      .map(y => ({ y: y.en, d: Math.abs(wd(y.en).length - n), h: hash(x.k + y.en) })).sort((a, b) => a.d - b.d || a.h - b.h).slice(0, 2).map(v => v.y);
+    return [x.en].concat(L).sort((a, b) => hash(a + x.k) - hash(b + x.k));
+  }
+  // 今天那支答對幾題，和近 7 天的成績
+  const vkey = today => 'v' + today.replace(/-/g, ''), heard = (n, all, today) => n + '.' + (99990 + all) + '.' + dayNo(today);
+  function ear(S, today) {
+    const t = dayNo(today), V = Object.keys(S.card || {}).filter(k => /^v\d{8}$/.test(k)).map(k => parse(S.card[k])).filter(Boolean).map(c => ({ n: c.g, all: c.due - 99990, d: c.last })), w = V.filter(v => v.d > t - 7 && v.d <= t);
+    return { now: V.find(v => v.d === t) || null, days: V.length, n: w.reduce((s, v) => s + v.n, 0), all: w.reduce((s, v) => s + v.all, 0) };
+  }
+  // 今天的勵志：沒讀過的裡面一天換一支，沒按讀過明天也會換；手機、電腦、早晨信同一支
+  function daily(items, seen, today) { const l = (items || []).filter(x => !seen(x)), a = l.length ? l : items || []; return a.length ? a[dayNo(today) % a.length] : null; }
   // 今天的新概念：還沒學過的裡面，挑最近的日報提到的，看新聞時馬上用得到
   function concept(L, S, today) {
-    const card = S.card || {}, t = dayNo(today), C = deck(L, [], []), all = Object.values(C).filter(c => c.m);
+    const card = S.card || {}, t = dayNo(today), all = Object.values(deck(L));
     const now = all.find(c => { const p = parse(card[c.k]); return p && p.last === t - 1 && p.g === 1 && S.con === c.k; }); if (now) return Object.assign({ done: true }, now);
     const hit = c => { const x = ((L && L.news) || []).find(n => { const s = [n.h].concat(n.t).join(' ').toLowerCase(); return (c.m || []).some(w => s.includes(w.toLowerCase())); }); return x ? { d: x.d, t: x.t.find(v => c.m.some(w => v.toLowerCase().includes(w.toLowerCase()))) || x.h } : null; };
     return all.filter(c => !card[c.k]).map(c => Object.assign({ hit: hit(c) }, c)).sort((a, b) => (a.hit ? a.hit.d : '') < (b.hit ? b.hit.d : '') ? 1 : -1)[0] || null;
@@ -61,13 +73,13 @@
     L = L || {};
     (L.terms || []).forEach(x => add('名詞和主題', x.q, [x.a, x.en], x.u)); (L.topics || []).forEach(x => add('名詞和主題', x.q, [x.a], x.u)); (L.firms || []).forEach(x => add('名詞和主題', x.q, [x.a].concat(x.p), x.u));
     (L.news || []).forEach(x => add('日報', x.s || x.h, [x.h].concat(x.t, x.en ? x.en.t : []), '/issues/' + x.d + '/', x.d));
-    (L.supply || []).forEach(x => add('供應鏈分析', x.t, [x.l], x.u, x.d));
+    (L.supply || []).forEach(x => add('供應鏈分析', x.t, [x.l].concat(x.p || []), x.u, x.d));
     (mo || []).forEach(x => add('勵志', x.t, x.p, '#mo', '', { mo: x.id }));
     (L.eng || []).forEach(x => add('英文', x.en + '，' + x.zh, [x.ex, x.exzh], 'https://www.youtube.com/watch?v=' + x.id + '&t=' + Math.max(0, x.t - 3) + 's', x.d));
     (en || []).forEach(x => add('英文', x.zh || x.title, [x.title, x.why, x.channel], '#en'));
     const G = ['你寫的', '名詞和主題', '日報', '供應鏈分析', '勵志', '英文'];
     return G.map(g => ({ g, l: out.filter(x => x.g === g).sort((a, b) => b.r - a.r || (a.d < b.d ? 1 : a.d > b.d ? -1 : 0)) })).filter(x => x.l.length);
   }
-  root.FMLearn = { dayNo, dayStr, parse, grade, learn, deck, quiz, concept, noteList, noteDue, newNote, week, find, MAX };
+  root.FMLearn = { dayNo, dayStr, parse, grade, learn, quiz, options, vkey, heard, ear, daily, concept, noteList, noteDue, newNote, week, find, MAX };
   if (typeof module !== 'undefined') module.exports = root.FMLearn;
 })(typeof window !== 'undefined' ? window : globalThis);
