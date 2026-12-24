@@ -1,8 +1,8 @@
 <!doctype html>
 <!--
   後台的〈統整〉：https://fiveminute.today/admin/boss/
-  2026-12-23 起和早上五分鐘、供應鏈分析是同一個後台：最上面共用 podcast-collection 的 /admin/bar.css、/admin/bar.js 切換，早上五分鐘和供應鏈分析的數字都在那邊看，這裡只留 指揮台、時間表、求職、英文、勵志
-  〈三分鐘〉（#go）是每天整理好的內容，看就好；要作答的只有〈英文〉（#en）。複習、成績和搜尋（#find）的算法在 learn.js，資料是 Integration 的 data 分支 learn.json（tools/learn.py 整理），考過的卡片和寫的一句話存在求職試算表那支程式
+  2026-12-23 起和早上五分鐘、供應鏈分析是同一個後台：最上面共用 podcast-collection 的 /admin/bar.css、/admin/bar.js 切換，早上五分鐘和供應鏈分析的數字都在那邊看，這裡只留 首頁、時間表、求職、英文、勵志
+  〈今日重點〉（#go）是每天整理好的內容，看就好；要作答的只有〈英文〉（#en）。複習、成績和搜尋（#find）的算法在 learn.js，資料是 Integration 的 data 分支 learn.json（tools/learn.py 整理），考過的卡片和寫的一句話存在求職試算表那支程式
   原始碼在 github.com/Shawn0604/Integration 的 boss/（12-23 搬過去），推上 main 後 GitHub Actions 會同步到 podcast-collection 的 site/admin/boss/ 再部署，不要直接改 podcast-collection 那份
   2026-12-22 第 3 版（使用者：字太小、不直覺、待決定像亂給，寧願知道一天有哪些內容、啥時執行啥）
   → 參考 iOS 行事曆與內建 App：白底卡片、iOS 標準字級（標題 28、內文 15、次要 13），首頁改成〈今天〉的時間表。
@@ -174,7 +174,7 @@
   body.w > nav { display:none; }
   body.w main { max-width:none; padding:0; margin:0; container-type:normal; display:grid; grid-template-columns:236px minmax(0,1fr); min-height:calc(100vh - 56px); }
   .sd { position:sticky; top:56px; height:calc(100vh - 56px); box-sizing:border-box; overflow-y:auto; border-right:1px solid var(--hair); padding:14px 10px 30px; scrollbar-width:thin; }
-  .sd-g { font-size:12px; line-height:19px; font-weight:700; color:var(--muted); margin:16px 12px 4px; }
+  .sd hr { border:0; border-top:1px solid var(--hair); margin:10px 12px; }
   .sd a.it { display:flex; align-items:center; gap:12px; padding:9px 12px; border-radius:10px; color:var(--ink2); text-decoration:none; font-size:15px; font-weight:600; line-height:23px; }
   .sd a.it svg { flex:none; width:19px; height:19px; } .sd a.it:hover { background:var(--fill); color:var(--ink); } .sd a.it.on { background:#0F3D2E; color:#fff; }
   .sd a.it em { margin-left:auto; font-style:normal; font-size:12px; font-variant-numeric:tabular-nums; } .sd a.it em.hot { color:#fff; background:var(--bad-s); border-radius:999px; min-width:20px; padding:0 6px; box-sizing:border-box; line-height:20px; text-align:center; font-weight:700; }
@@ -283,7 +283,7 @@
     .rd-s .nx { display:block; width:100%; text-align:left; font:inherit; font-size:14px; line-height:21px; color:var(--ink); background:none; border:0; border-top:1px solid var(--hair); padding:12px 24px; cursor:pointer; } .rd-s .nx:hover { background:var(--fill); }
     .whero h3 { font-size:28px; line-height:40px; } .whero .tx { padding:40px 48px; } .whero .w { font-size:16px; line-height:28px; }
   }
-  /* ===== 指揮台 ===== */
+  /* ===== 首頁 ===== */
   .cm-h1 { font-size:26px; font-weight:700; letter-spacing:-.4px; line-height:1.25; margin:4px 4px 0; }
   .cm-sub { font-size:15px; color:var(--muted); margin:6px 4px 18px; line-height:1.5; }
   .cm-top { padding:16px 14px; margin-bottom:12px; } .cm-top .cm-h1 { margin-top:0; font-size:24px; } .cm-top .cm-sub { margin-bottom:0; }
@@ -352,7 +352,7 @@
   body.w .jr { grid-template-columns:96px minmax(0,1fr) auto; gap:16px; } body.w .jcat { display:flex; flex-direction:column; } body.w .jcat .rs { flex:1; display:flex; flex-direction:column; justify-content:space-between; }
   @media (min-width:1181px) { body.w .jx > .j5 { grid-column:span 5; } body.w .jx > .j7 { grid-column:span 7; } }
   @media (max-width:1180px) { body.w .jcol { grid-template-columns:1fr 1fr; } }
-  /* 三分鐘和搜尋（12-24）：左邊照順序做，右邊寫一句 */
+  /* 今日重點和搜尋（12-24）：左邊照順序做，右邊寫一句 */
   .btn.sm.pri { background:var(--pri); color:var(--on-pri); }
   body.w .go { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr); gap:20px; align-items:start; } body.w .go > div { display:grid; gap:20px; }
   .go section { padding:16px; } body.w .go section { padding:20px 24px 24px; } body:not(.w) .go .c2 > section:first-child { margin-top:10px; }
@@ -404,15 +404,15 @@
 <aside class="sd drw" id="side" aria-label="選單"></aside>
 <main id="app"></main>
 <nav><div class="in">
-  <a href="#" data-tab="today"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3"/></svg>指揮台</a>
-  <a href="#go" data-tab="go"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.2l2.6 1.6M9.5 2.8h5"/></svg>三分鐘</a>
-  <a href="#job" data-tab="job"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="17" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 13h17"/></svg>求職</a>
-  <a href="#en" data-tab="en"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8M8 4v2M5.5 6c.8 3 3 5.5 6 7"/><path d="M11 6c-.6 3-3 6-6.5 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/></svg>英文</a>
-  <a href="#mo" data-tab="mo"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-2.7-7-6.6 0-3 2-5 3.5-6.4.3 1.7 1.2 2.9 2.4 3.4C10.6 8 12 5.3 14.5 3c.4 3.2 4.5 5.7 4.5 11.1C19 18.2 16 21 12 21z"/><path d="M12 21c-1.7 0-3-1.2-3-2.9 0-1.6 1.3-2.6 2.2-3.6.4 1.1 1.1 1.6 1.8 1.8.3-.9.8-1.7 1.4-2.2.4 1.2 1.6 2.2 1.6 4 0 1.7-1.3 2.9-4 2.9z"/></svg>勵志</a>
+  <a href="#" data-tab="today"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3"/></svg>首頁</a>
+  <a href="#job" data-tab="job"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="17" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 13h17"/></svg>求職進度</a>
+  <a href="#en" data-tab="en"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8M8 4v2M5.5 6c.8 3 3 5.5 6 7"/><path d="M11 6c-.6 3-3 6-6.5 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/></svg>英文聽力</a>
+  <a href="#mo" data-tab="mo"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-2.7-7-6.6 0-3 2-5 3.5-6.4.3 1.7 1.2 2.9 2.4 3.4C10.6 8 12 5.3 14.5 3c.4 3.2 4.5 5.7 4.5 11.1C19 18.2 16 21 12 21z"/><path d="M12 21c-1.7 0-3-1.2-3-2.9 0-1.6 1.3-2.6 2.2-3.6.4 1.1 1.1 1.6 1.8 1.8.3-.9.8-1.7 1.4-2.2.4 1.2 1.6 2.2 1.6 4 0 1.7-1.3 2.9-4 2.9z"/></svg>勵志影片</a>
+  <a href="#go" data-tab="go"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.2l2.6 1.6M9.5 2.8h5"/></svg>今日重點</a>
 </div></nav>
 <script src="job.js?v=0cef8a6f"></script>
-<script src="state.js?v=44749a23"></script>
-<script src="learn.js?v=38158858"></script>
+<script src="state.js?v=b7c5c0e2"></script>
+<script src="learn.js?v=58bfeb18"></script>
 <script src="/admin/rules.js"></script>
 <script src="/admin/timeline.js"></script>
 <script>
@@ -540,7 +540,7 @@ const CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" strok
 const until = ms => ms <= 60e3 ? '現在' : ms < 3600e3 ? Math.round(ms / 60e3) + ' 分鐘後' : Math.floor(ms / 3600e3) + ' 小時' + (Math.round(ms % 3600e3 / 60e3) ? ' ' + Math.round(ms % 3600e3 / 60e3) + ' 分' : '') + '後';
 function pageToday() {
   const now = Date.now(), d = new Date(), list = todayItems(now);
-  let h = pageHead('時間表', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・墨爾本');
+  let h = pageHead('今日排程', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・墨爾本');
   h += C1;
   if (Object.values(ERR).some(e => /登入/.test(e))) h += '<div class="alert warn">登入過期了，<a href="" style="color:inherit">點這裡重新登入</a></div>';
   // 排程失敗：最上面、可以直接重跑
@@ -747,7 +747,7 @@ function enWire(p) {
 }
 const enTomorrow = (ps, w) => { const s = ps.slice(1).filter(q => !q.long), l = ps.slice(1).filter(q => q.long); return [['接下來', s, 1], ['想聽久一點', l, 0]].filter(x => x[1].length).map(([t, a, sh]) => w(t, a, q => sh ? esc(q.channel) + '・' + esc(q.tag) + '・' + q.seg + ' 分鐘' : esc(q.channel) + '・' + esc(q.tag) + (q.minutes ? '・' + q.minutes + ' 分鐘' : ''))).join(''); };
 function pageEn() {
-  let h = pageHead('英文', '每天一支你會想聽的短聽力');
+  let h = pageHead('英文聽力', '每天一支你會想聽的短聽力');
   const e = D.english;
   if (!e) return h + '<div class="card"><div class="empty">' + (ERR.english ? esc(ERR.english) : '讀取中…') + '</div></div>';
   const ps = (e.picks || []).filter(p => fbOf(e, p.id) >= 0);
@@ -809,7 +809,7 @@ function moNext() {
 const moPts = x => '<ol class="pts">' + x.p.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>';
 let MOPEN = '';
 function pageMo() {
-  let h = pageHead('勵志', MO ? MO.items.length + ' 支影片的重點，一條一條讀' : '從你的抖音收藏整理的重點');
+  let h = pageHead('勵志影片', MO ? MO.items.length + ' 支影片的重點，一條一條讀' : '從你的抖音收藏整理的重點');
   if (!MO) return h + '<div class="card"><div class="empty">' + (MOERR ? esc(MOERR) : '讀取中…') + '</div></div>';
   const p = moToday(), seen = !!MS.seen[p.id];
   h += C1 + '<div class="card"><div class="pad" style="padding:16px"><div class="s" style="margin:0">' + esc(p.c) + (p.likes ? '・' + esc(p.likes) + (/萬$/.test(p.likes) ? '' : ' ') + '人按讚' : '') + '</div><div class="mo-t" style="margin:4px 0 16px">' + esc(p.t) + '</div>' + moPts(p)
@@ -823,7 +823,7 @@ function pageMo() {
   return h;
 }
 
-// ===== 指揮台（首頁）=====
+// ===== 首頁=====
 // 12-23 使用者：「能不能做到極致，如果你的老闆是馬斯克、黃仁勳，你會怎麼設計」→ 照建議做
 // 三個原則：只顯示例外（正常的事不佔版面）、每條線對目標、一個畫面看完五條線；完整時間表移到 #today
 const GOALS = { views: 20000, supply: 7 };  // 每週目標（使用者 12-23 同意的建議值）；求職 12-24 起不看投幾封，看有沒有回覆
@@ -910,7 +910,7 @@ function cmdHTML() {
   if (list.length) h += '<div class="cm-lab">今天的節奏・墨爾本時間</div>' + cmdStrip(list, now);
   return h;
 }
-function pageCmd() { const d = new Date(); return pageHead('指揮台', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・墨爾本', FINDBTN) + cmdHTML(); }
+function pageCmd() { const d = new Date(); return pageHead('首頁', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・墨爾本', FINDBTN) + cmdHTML(); }
 
 // ===== 桌機版（視窗 >640px）第 4 版 =====
 // 12-23 使用者：研究市面上成熟的後台，美感可以更好 → 參考 Mercury／Linear／Vercel：左側導覽、輕字重、一組數字一張卡、線圖、顏色只給狀態；手機版另外一套
@@ -918,9 +918,10 @@ const isWide = () => window.innerWidth > 640;
 let WIDE = false;
 const BIG = () => matchMedia('(min-width:1500px)').matches;
 const ic = d => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+// 順序和名字 12-25 使用者：「求職 英文 勵志 應該是要放上面」「命名可以再更好」→ 自己要顧的在上面，每天自動整理好、拿來看的在線下面；下面 nav（手機）同一套名字
 const SIDE = [
-  ['', [['', '指揮台', ic('<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>')], ['go', '三分鐘', ic('<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.2 1.4M9.8 3h4.4"/>')], ['find', '搜尋', ic('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>')], ['today', '時間表', ic('<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>')]]],
-  ['自己', [['job', '求職', ic('<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8M4 12.5h16"/>')], ['en', '英文', ic('<path d="M5 6h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/>')], ['mo', '勵志', ic('<path d="M6 4.5h12V20l-6-4-6 4z"/>')]]]
+  [['', '首頁', ic('<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>')], ['job', '求職進度', ic('<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8M4 12.5h16"/>')], ['en', '英文聽力', ic('<path d="M5 6h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/>')], ['mo', '勵志影片', ic('<path d="M6 4.5h12V20l-6-4-6 4z"/>')]],
+  [['go', '今日重點', ic('<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.2 1.4M9.8 3h4.4"/>')], ['today', '今日排程', ic('<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>')], ['find', '搜尋', ic('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>')]]
 ];
 const wEmpty = t => '<div class="wc"><div class="wempty">' + t + '</div></div>';
 const wKpis = a => '<div class="wks slab">' + a.map(([l, v, d, cls]) => '<div class="wk"><div class="l">' + l + '</div><div class="v' + (cls ? ' ' + cls : '') + '">' + v + '</div>' + (d ? '<div class="d">' + d + '</div>' : '') + '</div>').join('') + '</div>';
@@ -945,7 +946,7 @@ document.addEventListener('pointermove', e => {
 function viewDays(n) { const posts = (D.reach && D.reach.posts) || [], out = []; for (let i = n - 1; i >= 0; i--) { const d = ago(i); out.push({ d, v: posts.filter(p => p.date === d).reduce((s, p) => s + (p.views || 0), 0) }); } return out; }
 function sideIn(r) {
   const n = cmdModel(Date.now()).X.length;
-  return SIDE.map(([g, its]) => (g ? '<div class="sd-g">' + g + '</div>' : '') + its.map(([k, name, svg]) => '<a class="it' + (k === r ? ' on' : '') + '" href="#' + k + '"' + (k === r ? ' aria-current="page"' : '') + '>' + svg + name + (k === '' && n ? '<em class="hot">' + n + '</em>' : '') + '</a>').join('')).join('');
+  return SIDE.map((its, i) => (i ? '<hr>' : '') + its.map(([k, name, svg]) => '<a class="it' + (k === r ? ' on' : '') + '" href="#' + k + '"' + (k === r ? ' aria-current="page"' : '') + '>' + svg + name + (k === '' && n ? '<em class="hot">' + n + '</em>' : '') + '</a>').join('')).join('');
 }
 const deskKey = r => ['go', 'today', 'job', 'en', 'mo'].includes(r) ? r : isFind(r) ? 'find' : '';
 const sideOpen = on => { document.body.classList.toggle('side-open', on); const m = document.getElementById('menu'); if (m) m.setAttribute('aria-expanded', String(on)); let c = document.getElementById('sidescrim');
@@ -956,7 +957,7 @@ function deskPage(r) {
   const F = { go: deskGo, find: deskFind, today: deskToday, job: deskJob, en: deskEn, mo: deskMo }, k = F[r] ? r : isFind(r) ? 'find' : '';
   return '<aside class="sd">' + sideIn(k) + '</aside><div class="wp">' + (F[k] || deskCmd)() + '</div>';
 }
-// 寬螢幕的內容卡：指揮台和時間表共用
+// 寬螢幕的內容卡：首頁和時間表共用
 const wFill = (k, on) => '<div class="wempty">' + (ERR[k] ? esc(ERR[k]) : on || '讀取中…') + '</div>';
 const wBars = rows => { const max = Math.max(1, ...rows.map(x => x[1])); return rows.map(([n, v, t]) => '<div class="bl"><span class="one">' + esc(n) + '</span><span class="br"><i style="width:' + Math.round(v / max * 100) + '%"></i></span><span class="r">' + (t == null ? num(v) : t) + '</span></div>').join(''); };
 function cardEn(cls) {
@@ -1000,7 +1001,7 @@ function deskCmd() {
     a = '<div class="wc slab vw c7 x5"><div class="wc-h"><h2>早上五分鐘的觀看</h2><a href="/admin/#reach">看數據</a></div><div style="padding:0 24px 8px;display:flex;align-items:baseline;gap:12px"><div class="wbig" style="margin:0">' + num(v7) + '</div><span class="wnote" style="margin:0">近 7 天' + (ch == null ? '' : '，比前 7 天' + (ch >= 0 ? '多 ' : '少 ') + Math.abs(ch) + '%') + '・目標 ' + num(GOALS.views) + '</span></div>' + area(ds, num, ' 次', 170) + '</div>';
   } else a = '<div class="wc slab c7 x5"><div class="wc-h"><h2>早上五分鐘的觀看</h2></div>' + wFill('reach') + '</div>';
   const up = list.filter(x => x.st === 'wait'), dn = list.length - up.length, show = up.length >= 6 ? up.slice(0, 6) : list.slice(-6);
-  const b = '<div class="wc c5 x3"><div class="wc-h"><h2>今天的內容</h2><a href="#today">' + (list.length ? dn + ' / ' + list.length + ' 已處理' : '時間表') + '</a></div>'
+  const b = '<div class="wc c5 x3"><div class="wc-h"><h2>今天的內容</h2><a href="#today">' + (list.length ? dn + ' / ' + list.length + ' 已處理' : '今日排程') + '</a></div>'
     + (show.length ? show.map(x => '<div class="wl"><span class="h">' + melHM(x.t) + '</span><div class="g">' + esc(x.name) + '</div>' + stDot(x, next, now) + '</div>').join('') : '<div class="wempty">' + (ERR.overview ? esc(ERR.overview) : !D.overview ? '讀取中…' : '今天沒有排內容') + '</div>') + '</div>';
   h += '<div class="wx">' + a + b + (BIG() ? cardSupply('x4') : '');
   h += '<div class="wc c12 x8"><div class="wc-h"><h2>五條線</h2><span>近 7 天對每週目標</span></div>' + L.map(l => '<a class="cm-l" href="' + lineHref(l.k) + '"><span class="nm">' + esc(l.n) + '</span><span class="tx">' + esc(l.m) + '</span>'
@@ -1010,7 +1011,7 @@ function deskCmd() {
 const stDot = (x, next, now) => x.st === 'ok' ? '<span class="dot ok">' + esc(x.lab || '已發') + '</span>' : x === next ? '<span class="dot nx">' + esc(until(x.t - now)) + '</span>' : x.st === 'wait' ? '<span class="dot off">稍後</span>' : '<span class="dot' + (x.st === 'going' && x.own ? '' : ' bad') + '">' + esc(x.lab || (ST[x.st] || ST.wait)[0]) + '</span>';
 function deskToday() {
   const now = Date.now(), d = new Date(), list = todayItems(now);
-  let h = deskTitle('時間表', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・先寫墨爾本時間，旁邊是台北');
+  let h = deskTitle('今日排程', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・先寫墨爾本時間，旁邊是台北');
   if (!list.length) return h + wEmpty(busy ? '讀取中…' : ERR.overview ? esc(ERR.overview) : '今天沒有排內容');
   const fj = failedJobs(), done = list.filter(x => x.st !== 'wait').length, next = list.find(x => x.st === 'wait'), bad = list.filter(x => ['miss', 'part', 'skip'].includes(x.st)).length;
   h += wKpis([['今天的進度', done + ' / ' + list.length, bad ? '<span class="down">' + bad + ' 項沒完成</span>' : '都照排程進行'],
@@ -1029,7 +1030,7 @@ function deskJob() {
   return deskTitle(esc(m.title), esc(m.sub), b) + jobBody(m, c);
 }
 function deskEn() {
-  let h = deskTitle('英文', '每天一支你會想聽的短聽力');
+  let h = deskTitle('英文聽力', '每天一支你會想聽的短聽力');
   const e = D.english;
   if (!e) return h + wEmpty(ERR.english ? esc(ERR.english) : '讀取中…');
   const ps = (e.picks || []).filter(p => fbOf(e, p.id) >= 0);
@@ -1049,7 +1050,7 @@ let MQ = '', MSCROLL = 0;
 const moList = () => MO.items.filter(x => (MF === '全部' || x.c === MF) && (!MQ || (x.t + x.p.join('')).toLowerCase().includes(MQ.toLowerCase())));
 const moRows = () => { const l = moList(); return l.length ? l.map(x => '<button data-mo="' + x.id + '" class="' + (x.id === MS.id ? 'on ' : '') + (MS.seen[x.id] ? 'sn' : '') + '"><b>' + esc(x.t) + '</b><small>' + esc(MSHORT[x.c]) + '・' + x.p.length + ' 條' + (MS.seen[x.id] ? '・讀過' : '') + '</small></button>').join('') : '<div class="wempty">找不到，換個字試試</div>'; };
 function deskMo() {
-  let h = deskTitle('勵志', MO ? MO.items.length + ' 支影片的重點，不用打開抖音就能讀完' : '從你的抖音收藏整理的重點', MO && !BIG() ? '<span class="wnote" style="margin:8px 0 0">讀過 ' + MO.items.filter(x => MS.seen[x.id]).length + ' / ' + MO.items.length + '</span>' : '');
+  let h = deskTitle('勵志影片', MO ? MO.items.length + ' 支影片的重點，不用打開抖音就能讀完' : '從你的抖音收藏整理的重點', MO && !BIG() ? '<span class="wnote" style="margin:8px 0 0">讀過 ' + MO.items.filter(x => MS.seen[x.id]).length + ' / ' + MO.items.length + '</span>' : '');
   if (!MO) return h + wEmpty(MOERR ? esc(MOERR) : '讀取中…');
   const p = moToday(), seen = !!MS.seen[p.id];
   return h + '<div class="rd"><div class="rd-l"><div class="rd-f"><input id="moq" type="search" placeholder="搜尋重點" aria-label="搜尋重點" value="' + esc(MQ) + '"><div class="wseg">' + ['全部'].concat(MO.cats).map(k => '<button data-mf="' + esc(k) + '"' + (k === MF ? ' class="on"' : '') + '>' + esc(MSHORT[k] || k) + '</button>').join('') + '</div></div><div class="rd-i" id="molist">' + moRows() + '</div></div>'
@@ -1059,7 +1060,7 @@ function deskMo() {
     + '<h3 style="padding-top:16px;padding-bottom:10px">同一類的還有</h3>' + MO.items.filter(x => x.c === p.c && x.id !== p.id && !MS.seen[x.id]).slice(0, 5).map(x => '<button class="nx" data-mo="' + x.id + '">' + esc(x.t) + '</button>').join('') + '</aside></div>';
 }
 
-// ===== 三分鐘（#go）和搜尋（#find）=====
+// ===== 今日重點（#go）和搜尋（#find）=====
 // 12-24 使用者：「我目前的重點是英文聽力」「激勵跟供應鏈分析 幫我排程做整理」→ 要考的只有英文（在 #en），這頁是每天自動整理好的：供應鏈、勵志、日報，看就好
 // 資料 learn.json 由 tools/learn.py 每天自動整理，放在 data 分支
 let LN = null, LNERR = '', MKO = '', GEN = false, NTX = '', NOK = '', NALL = false, FQ = '', FMORE = {}, CON = '';
@@ -1129,12 +1130,12 @@ function goNotes(card) {
 const goSub = () => { const d = new Date(); return (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・每天自動整理好，看就好'; };
 const goWait = () => LNERR ? esc(LNERR) : '讀取中…';
 function deskGo() {
-  if (!LN) return deskTitle('三分鐘', goSub()) + wEmpty(goWait());
-  return deskTitle('三分鐘', goSub()) + '<div class="go"><div>' + goSupply('wc') + goNews('wc') + goNotes('wc') + '</div><div>' + goMo('wc') + goCon('wc', 'wbtn') + goWrite('wc', 'wbtn') + '</div></div>';
+  if (!LN) return deskTitle('今日重點', goSub()) + wEmpty(goWait());
+  return deskTitle('今日重點', goSub()) + '<div class="go"><div>' + goSupply('wc') + goNews('wc') + goNotes('wc') + '</div><div>' + goMo('wc') + goCon('wc', 'wbtn') + goWrite('wc', 'wbtn') + '</div></div>';
 }
 function pageGo() {
-  if (!LN) return pageHead('三分鐘', goSub(), FINDBTN) + '<div class="card"><div class="empty">' + goWait() + '</div></div>';
-  return pageHead('三分鐘', goSub(), FINDBTN) + '<div class="go">' + C1 + goSupply('card') + goNews('card') + C2 + goMo('card') + goCon('card', 'btn') + goWrite('card', 'btn') + goNotes('card') + '</div></div></div>';
+  if (!LN) return pageHead('今日重點', goSub(), FINDBTN) + '<div class="card"><div class="empty">' + goWait() + '</div></div>';
+  return pageHead('今日重點', goSub(), FINDBTN) + '<div class="go">' + C1 + goSupply('card') + goNews('card') + C2 + goMo('card') + goCon('card', 'btn') + goWrite('card', 'btn') + goNotes('card') + '</div></div></div>';
 }
 // 搜尋：日報、名詞、供應鏈、勵志、英文、你寫的，一次找完（在這台裝置上找，不送出去）
 const mark = t => { const W = FQ.toLowerCase().split(/\s+/).filter(Boolean); let o = '', i = 0; t = String(t || ''); const l = t.toLowerCase(); while (i < t.length) { const w = W.filter(x => l.startsWith(x, i)).sort((a, b) => b.length - a.length)[0]; if (w) { o += '<mark>' + esc(t.slice(i, i + w.length)) + '</mark>'; i += w.length; } else o += esc(t[i++]); } return o; };

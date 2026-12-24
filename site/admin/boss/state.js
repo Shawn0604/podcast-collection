@@ -1,4 +1,4 @@
-// 自己按過的選擇（12-24）：勵志讀過 seen、求職放掉 drop、追過了 ask、三分鐘做完的日子 day；有內容的兩種：考過的卡片 card、寫的一句話 note（格式在 learn.js）。手機和電腦同步
+// 自己按過的選擇（12-24）：勵志讀過 seen、求職放掉 drop、追過了 ask、今日重點做完的日子 day；有內容的兩種：考過的卡片 card、寫的一句話 note（格式在 learn.js）。手機和電腦同步
 // 先記在這台裝置、畫面馬上變，再送到後台（POST /admin/api/boss，存在求職試算表那支 Apps Script，不進公開 repo）
 // 沒網路或登入過期就留在佇列，下次打開再送；別台裝置改的，讀到 career 時一起拿到。測試：node tools/test_job.js
 (function (root) {
