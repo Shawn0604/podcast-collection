@@ -20,6 +20,9 @@ import short_video as sv  # noqa: E402
 
 N = 3
 SOLO_N = 6  # 傍晚獨立短片一天 6 支（apps-script/Code.gs CLIP_PLAN_SOLO 精華 5–10）
+# 獨立短片的畫面加強（使用者 2026-12-24：流量好、製片邏輯不改，提高影片水準）：第 0 秒就有畫面、講到哪張卡哪張亮、最後的數字放大
+# （player.html body.polish）。要退回原本的畫面，把日期改成 9999-12-31；試做時 SOLO_POLISH=1／0 強制開關
+POLISH_FROM = '2026-12-25'
 MIN_S, MAX_S = 7, 26      # 一段旁白幾秒內才剪（太短沒內容、太長就不短了）
 END_S = 1.8               # 片尾字卡
 STRONG = {'counter', 'bars', 'formula', 'split', 'block'}  # 有大數字、有對比的畫面
@@ -101,6 +104,8 @@ def main(script_path, work_dir, out_dir):
         script = {k: short[k] for k in ('date', 'lang', 'slot', 'series', 'head', 'head_hl', 'cover', 'cover_num') if k in short}
         if short.get('solo'):  # 傍晚獨立短片（2026-12-19）：刊頭用這一支自己的標題，不是整支的
             script.update(solo=True, head=sc.get('head') or title_of(sc), head_hl=sc.get('head_hl', ''), series='新聞解說' + ('｜' + sc['tags'][0] if sc.get('tags') else ''))
+            if os.environ.get('SOLO_POLISH', '1' if short['date'] >= POLISH_FROM else '0') == '1':
+                script['polish'] = True
         script.update(hook='direct', endcard=ENDCARD['solo' if short.get('solo') else 'en' if lang == 'en' else 'zh'], scenes=[sc])
         t = voice.assemble([sc], [wavs[i]], cdir, voice.LEAD['direct'], END_S, 'voice')
         t['endcard_at'] = t['beats'][-1]['lines'][-1]['e'] + 0.4

@@ -203,3 +203,17 @@ console.log('test_clips：全部通過');
 // 2026-12-16：FB 說明文字第一行是追蹤句，後台標題（reach.js titleOf）要跳過它、拿到真正的標題
 assert.strictEqual(require('./reach').titleOf(S.clipCaption(short, { n: 2, title: '台灣 10 月出口，年增 58.9%' }, 'facebook')), '台灣 10 月出口，年增 58.9%');
 console.log('test_clips：追蹤句第一行也通過');
+// 2026-12-25 獨立短片的畫面加強（player.html polish）：收尾放大的數字只取旁白裡拆開也不會看錯的；開頭第 0 秒一定有一張卡
+{
+  const html = fs.readFileSync(path.join(__dirname, 'explainer', 'player.html'), 'utf8').replace(/\r\n/g, '\n');
+  const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
+  const { openNow, punchOf } = new Function(cut('function openNow(', '// 最後一句的數字') + cut('const UNIT =', 'const t0Of') + 'return { openNow, punchOf };')();
+  const p = (l, els) => { const r = punchOf({ lines: ['a', l], els: els || [] }); return r && [r.label, r.value, r.dec, r.unit].join('|'); };
+  assert.deepStrictEqual(['外資卻買超 103 億', '1 美元還能換 161.5 日圓', '消費加投資成長 5.5%', '1 月 10 日就到期', '九位委員 7 比 2 通過', '漲幅吐回 8 成 5', '回升到負 16.1 點', '把產能鎖到 2030 年', '中國傳出要禁出口稀土'].map(l => p(l)),
+    ['外資卻買超|103|0|億', '1 美元還能換|161.5|1|日圓', '消費加投資成長|5.5|1|%', null, null, null, null, null, null], '收尾放大：日期、比數、幾成幾、負數不做');
+  assert.strictEqual(p('總價約 1,302 億', [{ type: 'counter', value: 1302 }]), null, '畫面上已經有的數字不再放大一次');
+  const o = openNow([{ type: 'split', at: 2, cols: [['a', 1, '', 1], ['b', 2, '', 2]] }, { type: 'counter', at: 2, count_at: 2 }]);
+  assert.deepStrictEqual([o[0].at, o[1].at, o[1].count_at], [2, 'now', 'now'], '同一句有兩張卡：大數字先出現，只提前一張');
+  assert.ok(/^POLISH_FROM = '\d{4}-\d\d-\d\d'$/m.test(fs.readFileSync(path.join(__dirname, 'explainer', 'clips.py'), 'utf8')), 'clips.py POLISH_FROM');
+}
+console.log('test_clips：獨立短片畫面加強也通過');

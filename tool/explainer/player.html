@@ -158,6 +158,46 @@ body.solo .counter .num small{font-size:70px}
 body.solo .split .v{font-size:92px;white-space:nowrap}
 body.solo #cap{font-size:66px;top:1350px}
 body.solo #cap .n{color:var(--acc)}
+/* 獨立短片的畫面加強（"polish"，clips.py POLISH_FROM 起；使用者 2026-12-24：流量好、製片邏輯不改，提高影片水準）：
+   第 0 秒就有畫面、講到哪張卡哪張亮、最後一句的數字放大、字放大。稿子、旁白、長度、標題與配色都不變 */
+body.polish #bg{inset:-60px}
+body.polish #date{color:var(--sub)}
+body.polish .beat>*{flex-shrink:0}
+body.polish .card{padding:30px 40px}
+body.polish .counter{padding:32px 40px 34px}
+body.polish .counter .num{margin-top:4px}
+body.polish .bars .row{margin-top:26px}
+body.polish .bars.many .row{margin-top:14px}
+body.polish .bars.many .track{height:54px}
+body.polish .datecard .dd{margin-top:0}
+body.polish .card{position:relative;overflow:hidden}
+body.polish .chips{justify-content:center;text-align:center}
+body.polish .chip{font-size:60px;padding:26px 40px}
+body.polish .datecard,body.polish .note{text-align:center}
+body.polish .formula .res{white-space:nowrap}
+body.polish .sweep{position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(100deg,transparent,rgba(242,239,230,.11),transparent);pointer-events:none;opacity:0}
+body.polish .bars .lab,body.polish .counter .lab,body.polish .formula .lab,body.polish .note .lab,body.polish .datecard .lab,body.polish .chips .lab{font-size:38px}
+body.polish .split .k{font-size:40px}
+body.polish .bars .k{width:200px;font-size:39px;white-space:nowrap}
+body.polish .bars.many .k{width:300px;font-size:36px}
+body.polish .bars .b.neg{background:repeating-linear-gradient(120deg,rgba(242,239,230,.5) 0 8px,rgba(242,239,230,.16) 8px 16px)}
+body.polish .bars .zero{position:absolute;top:-10px;bottom:-10px;width:3px;background:rgba(242,239,230,.4)}
+body.polish .timeline .d{font-size:54px}
+body.polish .timeline .t{font-size:38px;white-space:nowrap}
+body.polish .timeline .n{width:260px}
+body.polish .timeline.card{padding:44px 10px 46px}
+body.polish .timeline .tl{position:relative;padding-top:10px}
+body.polish .timeline .tl.four .t{font-size:34px}
+body.polish .timeline .tl.four .d{font-size:48px}
+body.polish .checks .b2,body.polish .entity .sb{font-size:36px}
+body.polish #src{font-size:28px}
+body.polish #cap{white-space:nowrap}
+body.polish #cap{line-height:86px}
+body.polish #cap .n{font-size:1.16em;line-height:0}
+.punch{position:absolute;left:0;right:0;text-align:center;opacity:0}
+.punch .pl{font:700 64px/1.3 var(--sans);color:var(--ink)}
+.punch .pn{margin-top:6px;font:900 280px/1.1 var(--sans);color:var(--acc);white-space:nowrap;text-shadow:0 0 80px rgba(198,244,50,.4)}
+.punch .pn small{font:800 .42em var(--sans);color:var(--ink);margin-left:16px}
 #cap{position:absolute;left:40px;right:40px;top:1360px;text-align:center;font:900 58px/1.3 var(--sans);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 24px rgba(0,0,0,.6)}
 /* 封面 */
 /* 封面（使用者 2026-12-02：學晶思，大數字直接蓋在第一個畫面上；粉專影片牆一眼看得到）：上半部透出第一場的地圖或證據 */
@@ -184,9 +224,106 @@ const clamp = x => Math.max(0, Math.min(1, x));
 const ease = x => 1 - Math.pow(1 - clamp(x), 3);
 let S, T, BEATS = [];
 
-function lineAt(bi, k) { const L = T.beats[bi].lines; return L[Math.min(k, L.length - 1)].s; }
+function lineAt(bi, k) { if (k === 'now') return -5; const L = T.beats[bi].lines; return L[Math.min(k, L.length - 1)].s; }
 // 'now'（短版用）：第 0 秒前就完成，第一格就看得到
 const atOf = (bi, k) => k === 'now' ? -5 : lineAt(bi, k);
+
+// ===== 獨立短片的畫面加強（S.polish）=====
+// 這個元素在第幾句會被講到（那幾句時把它打亮）
+function linesOf(e) {
+  const m = e.svg || {};
+  return [e.at, e.count_at, e.stamp_at, ...(e.steps || []), ...(e.type === 'bars' ? e.items.map(x => x[3]) : []), ...(e.type === 'checks' ? e.items.map(x => x[2]) : []),
+    ...(e.cols || []).map(x => x[3]), ...(e.type === 'quote' ? e.hl || [] : []).map(x => x[1]), ...(m.groups || []).map(x => x.at), ...(m.labels || []).map(x => x.at), m.arc && m.arc.at].filter(Number.isInteger);
+}
+// 最早出現的那張卡提前到第 0 秒（只有一張；同一句有好幾張時大數字優先），以前要等第 2、3 句，開頭 2–6 秒是空的
+function openNow(els) {
+  const d = Math.min(...els.map(e => e.at)), same = els.filter(e => e.at === d), first = same.find(e => e.type === 'counter') || same[0];
+  return els.map(e => {
+    if (e !== first) return e;
+    const o = Object.assign({}, e, { at: 'now', spoken: e.at });
+    const early = (rows, k) => { const at = rows.map(r => r[k] ?? e.at), i = at.indexOf(Math.min(...at)); return rows.map((r, j) => { if (j !== i) return r; const c = r.slice(); while (c.length < k) c.push(''); c[k] = 'now'; return c; }); };
+    if (e.type === 'counter') o.count_at = 'now';
+    if (e.type === 'bars') o.items = early(e.items, 3);
+    if (e.type === 'checks') o.items = early(e.items, 2);
+    if (e.type === 'split') o.cols = early(e.cols.map(c => [c[0], c[1], c[2], c[3] ?? e.at]), 3);
+    if (e.type === 'route') o.steps = e.steps.map((x, i) => i ? x : 'now');
+    return o;
+  });
+}
+// 最後一句的數字畫面上沒有時（「外資卻買超 103 億」），放大成收尾畫面。字和數字都直接取自旁白，不新增事實；
+// 日期、「7 比 2」「8 成 5」「負 16.1」「第 22 輪」這種拆開會看錯的不做
+const UNIT = /^(兆|億|萬|千)?(美元|日圓|歐元|英鎊|人民幣|澳幣|韓元|元|點|家|艘|倍|人|戶|輛|台|支|噸|桶|座|票|碼|件|個百分點|個基點|%|％)?$/;
+function punchOf(b) {
+  const s = b.lines[b.lines.length - 1].replace(/[，。；：、！？]+$/, ''), all = [...s.matchAll(/\d[\d,]*(?:\.\d+)?/g)], m = all[all.length - 1];
+  if (!m) return null;
+  const pre = s.slice(0, m.index).trim(), unit = s.slice(m.index + m[0].length).trim(), v = parseFloat(m[0].replace(/,/g, ''));
+  if (!pre || !unit || !UNIT.test(unit) || /(負|第|零下|百分之)$/.test(pre) || /\d\s*\D{0,2}$/.test(pre) || /[，、]$/.test(pre)) return null;
+  const shown = (JSON.stringify(b.els.map(e => Object.assign({}, e, { svg: 0 }))).match(/\d[\d,]*(?:\.\d+)?/g) || []).map(x => parseFloat(x.replace(/,/g, '')));
+  if (shown.includes(v)) return null;
+  return { label: pre, value: v, dec: (m[0].split('.')[1] || '').length, unit };
+}
+const t0Of = e => Number.isInteger(e.at) ? e.at : 0;
+function polishInit(box, B, raw, bi) {
+  const lines = T.beats[bi].lines, kids = [];
+  B.els.forEach((x, i) => {
+    kids.push({ node: x.node, at: x.at, i });
+    if (x.node._after) kids.push({ node: x.node._after, at: x.anim.find(a => a.extra).at, i, extra: true });
+    if (x.node.classList.contains('card')) { x.sweep = document.createElement('i'); x.sweep.className = 'sweep'; x.node.appendChild(x.sweep); }
+  });
+  kids.forEach(k => { k.y = k.node.offsetTop; k.h = k.node.offsetHeight; });
+  const cy = (kids[0].y + kids[kids.length - 1].y + kids[kids.length - 1].h) / 2;
+  // 每一句的主角：講到誰就亮誰，沒講到新的就維持上一個
+  const open = Math.max(0, B.els.findIndex(x => x.at < 0)); let cur = open;
+  const numsIn = x => (String(x).match(/\d[\d,]*(?:\.\d+)?(?!\s*[\d年月日])/g) || []).map(n => parseFloat(n.replace(/,/g, '')));
+  const has = raw.map(e => numsIn(JSON.stringify(Object.assign({}, e, { svg: 0, at: 0, count_at: 0 })))), said = S.beats[bi].lines.map(numsIn);
+  const focus = lines.map((l, k) => {
+    const born = raw.map((e, i) => linesOf(e).includes(k) ? i : -1).filter(i => i >= 0), hit = has.map((h, i) => (said[k] || []).some(n => h.includes(n)) && t0Of(raw[i]) <= k ? i : -1).filter(i => i >= 0);
+    const both = born.filter(i => hit.includes(i)), pick = both.length ? both : born.length ? born : hit;
+    if (pick.length) cur = pick[pick.length - 1];
+    return { t: l.s, i: cur };
+  });
+  const P = { kids, cy, focus, gap: 34, end: lines[lines.length - 1].e + 0.3 };
+  const pu = punchOf({ lines: S.beats[bi].lines, els: raw });
+  if (pu) {
+    const d = document.createElement('div'); d.className = 'punch';
+    d.innerHTML = `<div class="pl">${esc(pu.label)}</div><div class="pn"><span>${fmt(pu.value, pu.dec)}</span><small>${esc(pu.unit)}</small></div>`;
+    box.appendChild(d);
+    const pn = d.querySelector('.pn'), sp = d.querySelector('.pn span'); let f = 280; while (sp.offsetWidth + d.querySelector('small').offsetWidth + 16 > 930 && f > 120) { f -= 10; pn.style.fontSize = f + 'px'; }
+    d.style.top = (cy - d.offsetHeight / 2) + 'px';
+    P.punch = { node: d, num: sp, at: lines[lines.length - 1].s + 0.05, value: pu.value, dec: pu.dec };
+  }
+  return P;
+}
+// 長條：還沒講到的那一列，名稱先淡淡地在那裡等（原本整列看不見，卡片空一塊）
+function barIn(row, q) {
+  const o = clamp(q / 0.25);
+  if (!S.polish) { row.style.opacity = o; return; }
+  row.querySelector('.k').style.opacity = 0.4 + 0.6 * o; row.querySelector('.track').style.opacity = o;
+}
+const inOut = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const bump = (q, d = 0.5) => q > 0 && q < d ? Math.sin(Math.PI * q / d) : 0;
+function polishRender(B, t) {
+  const P = B.P, out = P.punch ? inOut((t - P.punch.at + 0.12) / 0.2) : 0;
+  // 卡片的位置：只有一張時在正中間，下一張進來時平順讓位
+  const w = P.kids.map(k => inOut((t - k.at + 0.12) / 0.45)), H = P.kids.reduce((s, k, i) => s + w[i] * (k.h + P.gap), -P.gap); let y = P.cy - H / 2;
+  const seen = B.els.filter(x => t >= x.at).length;
+  let f = 0; while (f + 1 < P.focus.length && t >= P.focus[f + 1].t) f++;
+  const now = P.focus[f], was = P.focus[Math.max(0, f - 1)], mix = inOut((t - now.t) / 0.3);
+  P.kids.forEach((k, j) => {
+    const x = B.els[k.i], lit = now.i === was.i ? (k.i === now.i ? 1 : 0) : k.i === now.i ? mix : k.i === was.i ? 1 - mix : 0;
+    const dim = seen > 1 ? 1 - 0.38 * (1 - lit) * (1 - inOut((t - P.end) / 0.4)) : 1, dy = y - k.y - out * 70; y += w[j] * (k.h + P.gap);
+    if (k.extra) { k.node.style.opacity *= dim * (1 - out); k.node.style.translate = `0 ${dy}px`; return; }
+    const p = ease((t - x.at) / 0.4), hit = k.i === now.i ? bump(t - now.t) : 0;
+    k.node.style.opacity = p * dim * (1 - out);
+    k.node.style.transform = `translateY(${dy + (1 - p) * 30}px) scale(${(0.96 + 0.04 * p) * (1 + 0.028 * hit) * (1 - 0.06 * out)})`;
+    if (x.sweep) { const q = clamp((t - (k.i === now.i ? now.t : -9)) / 0.9); x.sweep.style.opacity = q > 0 && q < 1 ? 1 : 0; x.sweep.style.transform = `translateX(${-110 + 340 * q}%)`; }
+  });
+  if (P.punch) {
+    const q = t - P.punch.at, s = ease(q / 0.4);
+    P.punch.node.style.opacity = s; P.punch.node.style.transform = `translateY(${(1 - s) * 60}px) scale(${1 + 0.05 * bump(q - 0.55, 0.4)})`;
+    P.punch.num.textContent = fmt(P.punch.value * ease(q / 0.6), P.punch.dec);
+  }
+}
 
 function buildEl(e, bi) {
   const d = document.createElement('div');
@@ -203,9 +340,11 @@ function buildEl(e, bi) {
     d.querySelectorAll('.chip').forEach((c, i) => anim.push({ node: c, kind: 'pop', at: lineAt(bi, e.at) + 0.18 * i }));
   } else if (e.type === 'timeline') {
     d.innerHTML = `<div class="bar"></div><div class="fill"></div><div class="nodes">${e.nodes.map(([a, b]) => `<div class="n"><div class="dot"></div><div class="d">${esc(a)}</div><div class="t">${esc(b)}</div></div>`).join('')}</div>`;
-    const t0 = lineAt(bi, e.at), dur = Math.max(1.2, (T.beats[bi].lines[0].e - t0) * 0.9);
+    if (S.polish) { d.classList.add('card'); d.innerHTML = `<div class="tl ${e.nodes.length > 3 ? 'four' : ''}">${d.innerHTML}</div>`; }
+    const t0 = lineAt(bi, e.at === 'now' ? e.spoken : e.at), dur = Math.max(1.2, (T.beats[bi].lines[0].e - t0) * 0.9);
     const st = e.steps || [], spread = !st.length || st.every(x => x === st[0]);
     const ats = e.nodes.map((_, i) => spread ? t0 + 0.2 + i * dur / e.nodes.length : lineAt(bi, st[i]) + 0.1);
+    if (e.at === 'now') ats[0] = -5;
     d.querySelectorAll('.n').forEach((n, i) => anim.push({ node: n, kind: 'node', at: ats[i] }));
     anim.push({ node: d.querySelector('.fill'), kind: 'fillsteps', ats });
   } else if (e.type === 'entity') {
@@ -215,8 +354,15 @@ function buildEl(e, bi) {
     const max = Math.max(...e.items.map(x => x[1]));
     d.classList.add('card'); if (e.items.length > 3) d.classList.add('many');
     d.innerHTML = `<div class="lab">${esc(e.label)}</div>` + e.items.map(([k, v, txt, , tag]) => `<div class="row ${tag || ''}"><div class="k">${esc(k)}</div><div class="track"><div class="b"></div><div class="v">${esc(txt)}</div></div></div>`).join('');
+    const neg = e.items.map(x => /^[-−－]/.test(String(x[2]))), top = f => Math.max(0, ...e.items.filter((_, i) => neg[i] === f).map(x => x[1]));
+    const zero = S.polish && neg.includes(true) && neg.includes(false) ? Math.max(0.03, top(true) / (top(true) + top(false))) : null;
     d.querySelectorAll('.row').forEach((r, i) => {
       const [, v, , k] = e.items[i];
+      if (zero != null) {
+        const z = document.createElement('div'); z.className = 'zero'; z.style.left = (100 * zero) + '%'; r.querySelector('.track').appendChild(z);
+        if (neg[i]) r.querySelector('.b').classList.add('neg');
+        anim.push({ node: r, kind: 'bar2', at: lineAt(bi, k), zero, neg: neg[i], pct: Math.max(0.012, v * Math.min((1 - zero) / top(false), zero / top(true))) }); return;
+      }
       anim.push({ node: r, kind: 'bar', at: lineAt(bi, k), pct: Math.max(0.012, v / max) });
     });
   } else if (e.type === 'counter') {
@@ -227,7 +373,7 @@ function buildEl(e, bi) {
   } else if (e.type === 'formula') {
     d.classList.add('card');
     d.innerHTML = `<span class="lab">${esc(e.label)}</span><div class="ex">${esc(e.expr)}</div><div class="res">${esc(e.result)}</div>`;
-    anim.push({ node: d.querySelector('.res'), kind: 'pop', at: lineAt(bi, e.at) + 0.5 });
+    anim.push({ node: d.querySelector('.res'), kind: 'pop', at: lineAt(bi, e.spoken ?? e.at) + 0.5 });
   } else if (e.type === 'block') {
     d.innerHTML = `<div class="box">${esc(e.from)}</div><div class="arr"></div><div class="x"></div><div class="box">${esc(e.to)}</div>`;
     anim.push({ node: d.querySelector('.x'), kind: 'stampin', at: lineAt(bi, e.stamp_at) });
@@ -242,10 +388,10 @@ function buildEl(e, bi) {
   } else if (e.type === 'checks') {
     d.classList.add('card');
     d.innerHTML = e.items.map(([a, b]) => `<div class="it"><div class="ck">✓</div><div><div class="a">${esc(a)}</div><div class="b2">${esc(b)}</div></div></div>`).join('');
-    d.querySelectorAll('.it').forEach((it, i) => anim.push({ node: it, kind: 'pop', at: lineAt(bi, e.items[i][2]) }));
+    d.querySelectorAll('.it').forEach((it, i) => anim.push({ node: it, kind: 'pop', min: S.polish ? 0.22 : 0, at: lineAt(bi, e.items[i][2]) }));
   } else if (e.type === 'note') {
     d.classList.add('card');
-    d.innerHTML = `<div class="lab">${esc(e.label)}</div><div class="tx">${esc(e.text)}</div>`;
+    d.innerHTML = (e.label ? `<div class="lab">${esc(e.label)}</div>` : '') + `<div class="tx">${esc(e.text)}</div>`;  // 稿子沒寫 label 時不要印出 undefined（12/21 美債那支）
   } else if (e.type === 'datecard') {
     d.classList.add('card');
     d.innerHTML = `<div class="lab">台灣時間</div><div class="dd">${esc(e.date)}</div><div class="tx">${esc(e.text)}</div>`;
@@ -263,7 +409,8 @@ function buildEl(e, bi) {
     if (m.arc) { anim.push({ node: d.querySelector('.arc'), kind: 'draw', at: lineAt(bi, m.arc.at) }); anim.push({ node: d.querySelector('.lbl.end'), kind: 'pop', at: lineAt(bi, m.arc.at) + 0.7 }); }
   } else if (e.type === 'split') {
     d.innerHTML = `<div class="cols">${e.cols.map(([k, v, tone]) => `<div class="col card ${tone || ''}"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join('')}</div>` + (e.note ? `<div class="split-note" style="margin-top:22px">${esc(e.note)}</div>` : '');
-    d.querySelectorAll('.col').forEach((c, i) => anim.push({ node: c, kind: 'pop', at: lineAt(bi, e.cols[i][3] ?? e.at) }));
+    // 畫面加強：兩欄的外框和名稱先在，數字講到才出來（只亮一邊時畫面會歪一邊）
+    d.querySelectorAll('.col').forEach((c, i) => anim.push({ node: S.polish ? c.querySelector('.v') : c, kind: 'pop', at: lineAt(bi, e.cols[i][3] ?? e.at) }));
   } else if (e.type === 'question') {
     d.innerHTML = `<div class="sm">${esc(e.small)}</div><div class="bg">${esc(e.big)}<br><span class="hl">${esc(e.hl)}</span></div>`;
   }
@@ -273,6 +420,7 @@ function buildEl(e, bi) {
 function init(script, timing) {
   S = script; T = timing; S.beats = S.scenes || S.beats;
   if (S.solo) document.body.classList.add('solo');
+  if (S.polish) document.body.classList.add('polish');
   $('#series').innerHTML = `<span class="brand">早上五分鐘</span><span style="color:var(--dim)">｜</span>${esc(S.series)}`;
   $('#date').textContent = S.date.slice(5).replace('-', '.');
   $('#title').innerHTML = `${esc(S.head || S.title)}<span class="hl">${esc(S.head_hl || S.title_hl || '')}</span>`;
@@ -282,14 +430,17 @@ function init(script, timing) {
   const cn = $('#cover .cn'); if (cn) { let f = 168; while (cn.scrollWidth > 940 && f > 90) { f -= 6; cn.style.fontSize = f + 'px'; } }
   S.beats.forEach((b, bi) => {
     const box = document.createElement('div'); box.className = 'beat'; $('#stage').appendChild(box);
-    const els = b.els.map(e => buildEl(e, bi));
+    const els = (S.polish ? openNow(b.els) : b.els).map(e => buildEl(e, bi));
     if (bi === 0) els.forEach((x, i) => { if (b.els[i].at === 0) x.at = -1; });  // 封面底下就看得到
     els.forEach(x => { box.appendChild(x.node); if (x.node._after) box.appendChild(x.node._after); });
     BEATS.push({ box, els, t0: T.beats[bi].t0, t1: T.beats[bi].t1, src: b.source });
     // 內容太高時整段等比縮小，避免壓到刊頭或字幕（檢查時會印出縮了多少，超過 15% 就該刪內容）
-    const need = [...box.children].reduce((h, c) => h + c.offsetHeight, 0) + 40 * (box.children.length - 1), room = 860 - 70;
+    if (S.polish) box.querySelectorAll('.formula .res,.formula .ex,.counter .num').forEach(n => { let f = parseFloat(getComputedStyle(n).fontSize); while (n.scrollWidth > n.clientWidth && f > 44) { f -= 4; n.style.fontSize = f + 'px'; } });
+    const need = [...box.children].reduce((h, c) => h + (c.className === 'punch' ? 0 : c.offsetHeight), 0) + (S.polish ? 34 * (b.els.length + b.els.filter(e => e.type === 'block').length - 1) : 40 * (box.children.length - 1)), room = S.polish ? 820 - 70 : 860 - 70;
+    if (S.polish) BEATS[bi].P = polishInit(box, BEATS[bi], b.els, bi);
     if (need > room) { const z = room / need; box.style.transform = `scale(${z})`; box.style.transformOrigin = '50% 50%'; window.__fit = (window.__fit || []).concat([[bi, +z.toFixed(2)]]); }
   });
+  if (S.polish) { const sr = $('#src'); let f = 28; sr.textContent = S.beats[0].source; while (sr.scrollWidth > sr.clientWidth && f > 22) sr.style.fontSize = --f + 'px'; }
   return true;
 }
 
@@ -314,13 +465,18 @@ function render(t) {
       x.anim.forEach(a => {
         const q = (t - a.at);
         if (a.kind === 'mark') a.node.style.backgroundSize = `${100 * ease(q / 0.6)}% 100%`;
-        else if (a.kind === 'pop') { const s = ease(q / 0.35); a.node.style.opacity = s; a.node.style.transform = `scale(${0.85 + 0.15 * s})`; }
+        else if (a.kind === 'pop') { const s = ease(q / 0.35); a.node.style.opacity = a.min ? a.min + (1 - a.min) * s : s; a.node.style.transform = `scale(${a.min ? 1 : 0.85 + 0.15 * s})`; }
         else if (a.kind === 'node') a.node.classList.toggle('on', q >= 0);
         else if (a.kind === 'fillsteps') { const n = a.ats.length; let w = 0; a.ats.forEach((x, i) => { if (i) w = Math.max(w, ((i - 1) + ease((t - x + 0.5) / 0.5)) / (n - 1) * (t >= x - 0.5 ? 1 : 0)); }); a.node.style.width = `calc((100% - 80px) * ${Math.min(1, w)})`; }
         else if (a.kind === 'bar') {
-          const s = ease(q / 0.8); a.node.style.opacity = clamp(q / 0.25);
+          const s = ease(q / 0.8); barIn(a.node, q);
           a.node.querySelector('.b').style.width = (100 * a.pct * s) + '%';
           const v = a.node.querySelector('.v'); if (a.pct > 0.7) { v.style.left = 'auto'; v.style.right = `calc(${100 - 100 * a.pct * s}% + 20px)`; v.style.color = a.node.classList.contains('dim') ? 'var(--ink)' : '#0B1A12'; } else v.style.left = `calc(${100 * a.pct * s}% + 18px)`;
+        }
+        else if (a.kind === 'bar2') {
+          const s = ease(q / 0.8), len = 100 * a.pct * s, b = a.node.querySelector('.b'), v = a.node.querySelector('.v'); barIn(a.node, q);
+          b.style.left = (100 * a.zero - (a.neg ? len : 0)) + '%'; b.style.right = 'auto'; b.style.width = len + '%';
+          if (!a.neg && a.pct > 0.6) { v.style.left = 'auto'; v.style.right = `calc(${100 - 100 * a.zero - len}% + 20px)`; v.style.color = a.node.classList.contains('dim') ? 'var(--ink)' : '#0B1A12'; } else v.style.left = `calc(${100 * a.zero + (a.neg ? 0 : len)}% + 18px)`;
         }
         else if (a.kind === 'count') a.node.textContent = fmt(a.value * ease(q / 1.1), a.dec);
         else if (a.kind === 'stampin') { const s = ease(q / 0.25); a.node.style.opacity = s; a.node.style.transform = (a.node.classList.contains('x') ? 'translate(-50%,-50%) ' : '') + `scale(${1.8 - 0.8 * s}) rotate(${a.extra ? -6 : 0}deg)`; }
@@ -332,19 +488,28 @@ function render(t) {
       });
     });
   });
+  if (S.polish) {
+    BEATS.forEach(B => { if (B.box.style.display !== 'none') polishRender(B, t); });
+    $('#stage').style.transformOrigin = '540px 845px'; $('#stage').style.transform = `scale(${1 + 0.022 * clamp(t / total)})`;  // 很慢的推近：講完以後畫面也不會完全停住
+    $('#bg').style.transform = `translate(${-(t * 4) % 60}px, ${-(t * 4) % 60}px)`;
+  }
   // 出處：跟著段落
   $('#src').textContent = BEATS[cur].src; $('#src').style.opacity = Number(BEATS[cur].box.style.opacity) * (1 - (Number($('#cover').style.opacity) || 0));
   // 字幕：現在這一句
-  let cap = '';
+  let cap = '', capAt = 0;
   T.beats.forEach((b, bi) => b.lines.forEach((l, k) => {
     const nx = k + 1 < b.lines.length ? b.lines[k + 1].s : b.t1 - 0.2;
     const s0 = S.hook === 'direct' && bi === 0 && k === 0 ? 0 : l.s;  // direct：第一句字幕第 0 秒就出現
-    if (t >= s0 && t < Math.min(nx, l.e + 0.35)) cap = S.beats[bi].lines[k];
+    if (t >= s0 && t < Math.min(nx, l.e + 0.35)) { cap = S.beats[bi].lines[k]; capAt = s0; }
   }));
   // 短版的片尾字卡（clips.py 的 endcard）：最後一句念完後，字幕位置改成「完整解說在…」
-  if (!cap && S.endcard && t >= T.endcard_at) cap = S.endcard;
+  if (!cap && S.endcard && t >= T.endcard_at) { cap = S.endcard; capAt = T.endcard_at; }
   const capT = cap.replace(/[，。；：、]$/, '').replace(/。/g, '，');
-  if (S.solo) $('#cap').innerHTML = esc(capT).replace(/(\d[\d,.]*\s?%?)/g, '<span class="n">$1</span>'); else $('#cap').textContent = capT;
+  if (S.solo) $('#cap').innerHTML = esc(capT).replace(S.polish ? /(\d[\d,.]*(?:\s?%)?)/g : /(\d[\d,.]*\s?%?)/g, '<span class="n">$1</span>'); else $('#cap').textContent = capT;
+  if (S.polish && cap) {  // 字幕：一行放得下為止，換句時輕輕跳出來
+    const c = $('#cap'), key = capT; if (c.dataset.k !== key) { c.dataset.k = key; let f = 66; c.style.fontSize = f + 'px'; while (c.scrollWidth > c.clientWidth && f > 44) { f -= 2; c.style.fontSize = f + 'px'; } }
+    const s = capAt <= 0 ? 1 : ease((t - capAt) / 0.2); c.style.transform = `translateY(${(1 - s) * 16}px) scale(${0.94 + 0.06 * s})`;
+  }
   $('#cap').style.opacity = 1 - (Number($('#cover').style.opacity) || 0);  // 封面還在時字幕先不出來，免得疊在封面字上
   return true;
 }
