@@ -1,5 +1,6 @@
 // 後台頁面檢查（使用者 2026-12-02 同意：後台壞了要有檢查抓得到）：用假資料打開 /admin 的每一個分頁，抓程式錯誤、「打不開」、空白頁。
 // 假資料在 tool/fixtures/admin-api.json（照 functions/admin/api 回傳的欄位，數字是假的）；bot.json 用 tool/admin_bundle.js 真的整理一份。
+// 版面也檢查（使用者 2026-12-24：側邊選單只畫一半、字疊在一起都是使用者自己發現的）：字超出格子、表格超出卡片、直排的字、選單沒有蓋滿整個高度、停發平台被當成少發。
 // 用法：node tool/check_admin.js [網站資料夾，預設 site] [--shots 截圖資料夾] [--dark]
 //   需要 playwright-core（tool/explainer 裡 npm install 過）和 Chrome（CHROME 環境變數，或系統的 Chrome）
 //   有問題時結束碼 1。site.yml 部署前跑。
@@ -36,7 +37,8 @@ async function main() {
   // 分頁＝index.html 裡 const TABS = { 名稱: render… } 的每一個名稱
   const html = fs.readFileSync(path.join(SITE, 'admin', 'index.html'), 'utf8');
   const TABS = [...(html.match(/const TABS = \{([^}]*)\}/) || ['', ''])[1].matchAll(/([a-z]+)\s*:/g)].map(m => m[1]);
-  for (const width of [1280, 390]) {
+  const WIDTHS = [1280, 1100, 923, 390];  // 1001–1200 選單收不收的交界、923＝使用者的電腦視窗
+  await Promise.all(WIDTHS.map(async width => {
     const page = await browser.newPage({ viewport: { width, height: 1800 }, colorScheme: process.argv.includes('--dark') ? 'dark' : 'light' });  // --dark：深色模式也看一次
     let errs = [];
     page.on('pageerror', e => errs.push('程式錯誤：' + e.message + (process.env.STACK ? '\n' + e.stack : '')));
@@ -61,20 +63,43 @@ async function main() {
         const m = document.querySelector('main') || document.body;
         const alert = [...m.querySelectorAll('.card.alert h2')].map(h => h.textContent + '：' + (h.parentElement.querySelector('p') || {}).textContent);
         const bad = (m.innerText.match(/[^\n]{0,20}(undefined|NaN|\[object Object\])[^\n]{0,20}/g) || []).slice(0, 3);
-        return { alert, bad, len: m.innerText.trim().length, over: document.documentElement.scrollWidth > window.innerWidth + 2 };
+        // 版面：放在可以捲動的框裡、或刻意用「…」截斷的不算
+        const lay = [], seen = new Set(), add = (t, el) => { const s = t + '：「' + (el.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 24) + '」'; if (!seen.has(s) && lay.length < 6) { seen.add(s); lay.push(s); } };
+        m.querySelectorAll('*').forEach(el => {
+          const r = el.getBoundingClientRect(); if (!r.width || !r.height || el.closest('svg')) return;
+          const cs = getComputedStyle(el), txt = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+          if (txt && cs.display !== 'inline' && cs.textOverflow !== 'ellipsis' && !/auto|scroll/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 3) add('字超出格子', el);
+          if (txt && el.innerText.trim().length > 3 && cs.display !== 'inline' && r.width < 28 && r.height > 90) add('字變成直的一條', el);
+          if (el.tagName === 'TABLE') { let q = el.parentElement, scroll = false; for (; q && !q.classList.contains('card'); q = q.parentElement) if (/auto|scroll/.test(getComputedStyle(q).overflowX)) scroll = true;
+            if (q && !scroll && !/auto|scroll/.test(getComputedStyle(q).overflowX) && r.right > q.getBoundingClientRect().right + 1) add('表格超出卡片', el); }
+        });
+        // 停發的平台不能被說成少發、沒發出去
+        const stopped = (['Instagram', 'IG', 'Threads', 'Telegram', 'TG']), missed = [...m.querySelectorAll('.miss, .bad, .pc.bad')].map(x => (x.title || '') + x.textContent).filter(t => stopped.some(s => t.includes(s)) && /沒發|沒有這則|少發|✗/.test(t));
+        if (missed.length) lay.push('停發的平台被當成少發：「' + missed[0].slice(0, 30) + '」');
+        return { lay, alert, bad, len: m.innerText.trim().length, over: document.documentElement.scrollWidth > window.innerWidth + 2 };
       });
       const tag = tab + '（' + width + 'px）';
       errs.forEach(e => problems.push(tag + ' ' + e));
       st.alert.filter(a => /打不開/.test(a)).forEach(a => problems.push(tag + ' 顯示「' + a + '」'));
       if (st.len < 40) problems.push(tag + ' 幾乎是空白頁');
       st.bad.forEach(b => problems.push(tag + ' 畫面上出現程式的字：「' + b.trim() + '」'));
+      st.lay.forEach(x => problems.push(tag + ' ' + x));
       if (st.over) problems.push(tag + ' 內容超出畫面寬度（左右可以捲動）');
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, tab + '-' + width + '.png'), fullPage: true }); }
     }
+    // 收合的選單（寬度 1000 以下）：打開後要蓋滿整個高度，每一項都點得到
+    if (width <= 1000) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.click('#menu');
+      await page.waitForTimeout(400);
+      const m = await page.evaluate(() => { const s = document.querySelector('.side').getBoundingClientRect(); return { top: s.top, h: s.height, H: innerHeight, left: s.left }; });
+      if (m.left < -1 || m.top > 1 || m.top + m.h < m.H - 1) problems.push('側邊選單（' + width + 'px）沒有蓋滿整個高度：高 ' + Math.round(m.h) + '，視窗 ' + m.H);
+    }
     await page.close();
-  }
+  }));
   await browser.close();
   if (problems.length) { console.error('後台檢查沒通過（' + problems.length + ' 項）：\n- ' + problems.join('\n- ')); process.exit(1); }
-  console.log('後台檢查通過（' + TABS.length + ' 個分頁 × 電腦、手機寬度）');
+  console.log('後台檢查通過（' + TABS.length + ' 個分頁 × 寬度 1280、1100、923、390）');
 }
 main().catch(e => { console.error(e); process.exit(1); });

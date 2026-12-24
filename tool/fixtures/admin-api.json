@@ -98,102 +98,214 @@
    "token": null,
    "events": [
     {
-     "at": "D-1@08:00",
-     "date": "D-1",
-     "platform": "telegram-zh",
+     "at": "D-2@03:08",
+     "date": "D-3",
+     "platform": "facebook-clip",
+     "status": "posted",
+     "note": "精華 6"
+    },
+    {
+     "at": "D-2@03:08",
+     "date": "D-3",
+     "platform": "youtube-clip",
+     "status": "posted",
+     "note": "精華 6"
+    },
+    {
+     "at": "D-2@06:03",
+     "date": "D-3",
+     "platform": "facebook-clip",
+     "status": "posted",
+     "note": "精華 7"
+    },
+    {
+     "at": "D-2@06:03",
+     "date": "D-3",
+     "platform": "youtube-clip",
+     "status": "posted",
+     "note": "精華 7"
+    },
+    {
+     "at": "D-2@08:05",
+     "date": "D-2",
+     "platform": "facebook",
      "status": "posted",
      "note": ""
     },
     {
-     "at": "D-1@08:01",
-     "date": "D-1",
-     "platform": "threads",
+     "at": "D-2@08:35",
+     "date": "D-2",
+     "platform": "facebook-video",
      "status": "posted",
      "note": ""
     },
     {
-     "at": "D-1@08:02",
+     "at": "D-2@08:35",
+     "date": "D-2",
+     "platform": "youtube-shorts",
+     "status": "posted",
+     "note": ""
+    },
+    {
+     "at": "D-2@12:07",
+     "date": "D-3",
+     "platform": "facebook-clip",
+     "status": "posted",
+     "note": "精華 8"
+    },
+    {
+     "at": "D-2@12:07",
+     "date": "D-3",
+     "platform": "youtube-clip",
+     "status": "posted",
+     "note": "精華 8"
+    },
+    {
+     "at": "D-2@16:02",
+     "date": "D-3",
+     "platform": "facebook-clip",
+     "status": "posted",
+     "note": "精華 9"
+    },
+    {
+     "at": "D-2@16:02",
+     "date": "D-3",
+     "platform": "youtube-clip",
+     "status": "posted",
+     "note": "精華 9"
+    },
+    {
+     "at": "D-2@20:04",
+     "date": "D-2",
+     "platform": "facebook-clip",
+     "status": "posted",
+     "note": "精華 5"
+    },
+    {
+     "at": "D-2@20:04",
+     "date": "D-2",
+     "platform": "youtube-clip",
+     "status": "posted",
+     "note": "精華 5"
+    },
+    {
+     "at": "D-1@03:08",
+     "date": "D-2",
+     "platform": "facebook-clip",
+     "status": "posted",
+     "note": "精華 6"
+    },
+    {
+     "at": "D-1@03:08",
+     "date": "D-2",
+     "platform": "youtube-clip",
+     "status": "posted",
+     "note": "精華 6"
+    },
+    {
+     "at": "D-1@06:03",
+     "date": "D-2",
+     "platform": "facebook-clip",
+     "status": "posted",
+     "note": "精華 7"
+    },
+    {
+     "at": "D-1@06:03",
+     "date": "D-2",
+     "platform": "youtube-clip",
+     "status": "posted",
+     "note": "精華 7"
+    },
+    {
+     "at": "D-1@08:05",
      "date": "D-1",
      "platform": "facebook",
      "status": "posted",
      "note": ""
     },
     {
-     "at": "D-1@08:03",
-     "date": "D-1",
-     "platform": "instagram",
-     "status": "posted",
-     "note": ""
-    },
-    {
-     "at": "D-1@08:25",
-     "date": "D-1",
-     "platform": "threads-video",
-     "status": "posted",
-     "note": ""
-    },
-    {
-     "at": "D-1@08:25",
+     "at": "D-1@08:35",
      "date": "D-1",
      "platform": "facebook-video",
      "status": "posted",
      "note": ""
     },
     {
-     "at": "D-1@08:25",
-     "date": "D-1",
-     "platform": "instagram-reels",
-     "status": "posted",
-     "note": ""
-    },
-    {
-     "at": "D-1@08:25",
-     "date": "D-1",
-     "platform": "telegram-zh-video",
-     "status": "posted",
-     "note": ""
-    },
-    {
-     "at": "D-1@08:25",
+     "at": "D-1@08:35",
      "date": "D-1",
      "platform": "youtube-shorts",
      "status": "posted",
      "note": ""
     },
     {
-     "at": "D-1@09:02",
+     "at": "D-1@12:07",
+     "date": "D-2",
+     "platform": "facebook-clip",
+     "status": "posted",
+     "note": "精華 8"
+    },
+    {
+     "at": "D-1@12:07",
+     "date": "D-2",
+     "platform": "youtube-clip",
+     "status": "failed",
+     "note": "精華 8：測試用的錯誤"
+    },
+    {
+     "at": "D-1@16:02",
+     "date": "D-2",
+     "platform": "facebook-clip",
+     "status": "posted",
+     "note": "精華 9"
+    },
+    {
+     "at": "D-1@16:02",
+     "date": "D-2",
+     "platform": "youtube-clip",
+     "status": "posted",
+     "note": "精華 9"
+    },
+    {
+     "at": "D-1@20:04",
      "date": "D-1",
      "platform": "facebook-clip",
      "status": "posted",
-     "note": "精華 1"
+     "note": "精華 5"
     },
     {
-     "at": "D-1@09:02",
-     "date": "D-1",
-     "platform": "instagram-clip",
-     "status": "posted",
-     "note": "精華 1"
-    },
-    {
-     "at": "D-1@09:02",
+     "at": "D-1@20:04",
      "date": "D-1",
      "platform": "youtube-clip",
      "status": "posted",
-     "note": "精華 1"
+     "note": "精華 5"
     },
     {
-     "at": "TODAY@08:03",
-     "date": "TODAY",
-     "platform": "telegram-zh",
+     "at": "TODAY@03:08",
+     "date": "D-1",
+     "platform": "facebook-clip",
      "status": "posted",
-     "note": ""
+     "note": "精華 6"
     },
     {
-     "at": "TODAY@08:04",
-     "date": "TODAY",
-     "platform": "threads",
+     "at": "TODAY@03:08",
+     "date": "D-1",
+     "platform": "youtube-clip",
      "status": "posted",
-     "note": ""
+     "note": "精華 6"
+    },
+    {
+     "at": "TODAY@06:03",
+     "date": "D-1",
+     "platform": "facebook-clip",
+     "status": "posted",
+     "note": "精華 7"
+    },
+    {
+     "at": "TODAY@06:03",
+     "date": "D-1",
+     "platform": "youtube-clip",
+     "status": "posted",
+     "note": "精華 7"
     },
     {
      "at": "TODAY@08:05",
@@ -203,148 +315,57 @@
      "note": ""
     },
     {
-     "at": "TODAY@08:06",
-     "date": "TODAY",
-     "platform": "instagram",
-     "status": "posted",
-     "note": ""
-    },
-    {
-     "at": "TODAY@08:25",
-     "date": "TODAY",
-     "platform": "threads-video",
-     "status": "posted",
-     "note": ""
-    },
-    {
-     "at": "TODAY@08:25",
+     "at": "TODAY@08:35",
      "date": "TODAY",
      "platform": "facebook-video",
      "status": "posted",
      "note": ""
     },
     {
-     "at": "TODAY@08:25",
-     "date": "TODAY",
-     "platform": "instagram-reels",
-     "status": "posted",
-     "note": ""
-    },
-    {
-     "at": "TODAY@08:25",
-     "date": "TODAY",
-     "platform": "telegram-zh-video",
-     "status": "posted",
-     "note": ""
-    },
-    {
-     "at": "TODAY@08:25",
+     "at": "TODAY@08:35",
      "date": "TODAY",
      "platform": "youtube-shorts",
      "status": "posted",
      "note": ""
     },
     {
-     "at": "TODAY@09:02",
-     "date": "TODAY",
+     "at": "TODAY@12:07",
+     "date": "D-1",
      "platform": "facebook-clip",
      "status": "posted",
-     "note": "精華 1"
+     "note": "精華 8"
     },
     {
-     "at": "TODAY@09:02",
-     "date": "TODAY",
-     "platform": "instagram-clip",
-     "status": "posted",
-     "note": "精華 1"
-    },
-    {
-     "at": "TODAY@09:02",
-     "date": "TODAY",
+     "at": "TODAY@12:07",
+     "date": "D-1",
      "platform": "youtube-clip",
      "status": "posted",
-     "note": "精華 1"
+     "note": "精華 8"
     },
     {
-     "at": "D-1@15:01",
+     "at": "TODAY@16:02",
      "date": "D-1",
      "platform": "facebook-clip",
      "status": "posted",
-     "note": "精華 2"
+     "note": "精華 9"
     },
     {
-     "at": "D-1@15:01",
+     "at": "TODAY@16:02",
      "date": "D-1",
-     "platform": "instagram-clip",
-     "status": "failed",
-     "note": "精華 2：測試用的錯誤"
-    },
-    {
-     "at": "D-1@17:10",
-     "date": "D-1",
-     "platform": "threads-video-b",
+     "platform": "youtube-clip",
      "status": "posted",
-     "note": ""
+     "note": "精華 9"
     },
     {
-     "at": "D-1@17:10",
-     "date": "D-1",
-     "platform": "facebook-video-b",
-     "status": "posted",
-     "note": ""
-    },
-    {
-     "at": "D-1@17:10",
-     "date": "D-1",
-     "platform": "instagram-reels-b",
-     "status": "posted",
-     "note": ""
-    },
-    {
-     "at": "D-1@17:10",
-     "date": "D-1",
-     "platform": "youtube-shorts-b",
-     "status": "posted",
-     "note": ""
-    },
-    {
-     "at": "D-1@20:02",
-     "date": "D-1",
-     "platform": "telegram-en",
-     "status": "posted",
-     "note": ""
-    },
-    {
-     "at": "D-1@21:00",
-     "date": "D-1",
-     "platform": "telegram-en-video",
-     "status": "posted",
-     "note": ""
-    },
-    {
-     "at": "D-1@21:01",
-     "date": "D-1",
-     "platform": "youtube-shorts-en",
-     "status": "posted",
-     "note": ""
-    },
-    {
-     "at": "TODAY@03:05",
-     "date": "D-1",
+     "at": "TODAY@20:04",
+     "date": "TODAY",
      "platform": "facebook-clip",
      "status": "posted",
      "note": "精華 5"
     },
     {
-     "at": "TODAY@03:05",
-     "date": "D-1",
-     "platform": "instagram-clip",
-     "status": "posted",
-     "note": "精華 5"
-    },
-    {
-     "at": "TODAY@03:05",
-     "date": "D-1",
+     "at": "TODAY@20:04",
+     "date": "TODAY",
      "platform": "youtube-clip",
      "status": "posted",
      "note": "精華 5"
@@ -421,18 +442,7 @@
     },
     "t": "09:00",
     "thumb": "",
-    "clip": 1,
-    "slot": ""
-   },
-   {
-    "date": "D-1",
-    "platform": "threads",
-    "type": "post",
-    "views": 120,
-    "title": "測試圖文",
-    "t": "11:20",
-    "thumb": "",
-    "clip": 0,
+    "clip": 5,
     "slot": ""
    },
    {
@@ -468,53 +478,11 @@
    },
    {
     "date": "TODAY",
-    "platform": "instagram",
-    "type": "video",
-    "views": 18,
-    "title": "中油連 11 週凍漲、已吸收 363.9 億",
-    "url": "https://example.com/instagram/1",
-    "t": "08:25",
-    "thumb": "",
-    "clip": 0,
-    "slot": "",
-    "watch": null,
-    "fb": null
-   },
-   {
-    "date": "TODAY",
     "platform": "youtube",
     "type": "video",
     "views": 159,
     "title": "中油連 11 週凍漲、已吸收 363.9 億",
     "url": "https://example.com/youtube/2",
-    "t": "08:25",
-    "thumb": "",
-    "clip": 0,
-    "slot": "",
-    "watch": null,
-    "fb": null
-   },
-   {
-    "date": "TODAY",
-    "platform": "threads",
-    "type": "video",
-    "views": 18,
-    "title": "中油連 11 週凍漲、已吸收 363.9 億",
-    "url": "https://example.com/threads/3",
-    "t": "08:25",
-    "thumb": "",
-    "clip": 0,
-    "slot": "",
-    "watch": null,
-    "fb": null
-   },
-   {
-    "date": "TODAY",
-    "platform": "telegram-zh",
-    "type": "video",
-    "views": 1,
-    "title": "中油連 11 週凍漲、已吸收 363.9 億",
-    "url": "https://example.com/telegram-zh/4",
     "t": "08:25",
     "thumb": "",
     "clip": 0,
@@ -531,7 +499,7 @@
     "url": "https://example.com/facebook/5",
     "t": "09:05",
     "thumb": "/social-fallback.jpg",
-    "clip": 1,
+    "clip": 5,
     "slot": "",
     "watch": {
      "avg_s": 9.1,
@@ -555,20 +523,6 @@
    },
    {
     "date": "TODAY",
-    "platform": "instagram",
-    "type": "video",
-    "views": 150,
-    "title": "12 月 1 日晚上，荷莫茲海峽兩艘油輪觸雷",
-    "url": "https://example.com/instagram/6",
-    "t": "09:05",
-    "thumb": "",
-    "clip": 1,
-    "slot": "",
-    "watch": null,
-    "fb": null
-   },
-   {
-    "date": "TODAY",
     "platform": "youtube",
     "type": "video",
     "views": 384,
@@ -576,7 +530,7 @@
     "url": "https://example.com/youtube/7",
     "t": "09:05",
     "thumb": "",
-    "clip": 1,
+    "clip": 5,
     "slot": "",
     "watch": null,
     "fb": null
@@ -614,53 +568,11 @@
    },
    {
     "date": "D-2",
-    "platform": "instagram",
-    "type": "video",
-    "views": 16,
-    "title": "南韓 11 月出口翻倍，台灣 10 月也衝到 967.6 億美元",
-    "url": "https://example.com/instagram/9",
-    "t": "08:22",
-    "thumb": "",
-    "clip": 0,
-    "slot": "",
-    "watch": null,
-    "fb": null
-   },
-   {
-    "date": "D-2",
     "platform": "youtube",
     "type": "video",
     "views": 1427,
     "title": "南韓 11 月出口翻倍，台灣 10 月也衝到 967.6 億美元",
     "url": "https://example.com/youtube/10",
-    "t": "08:22",
-    "thumb": "",
-    "clip": 0,
-    "slot": "",
-    "watch": null,
-    "fb": null
-   },
-   {
-    "date": "D-2",
-    "platform": "threads",
-    "type": "video",
-    "views": 14,
-    "title": "南韓 11 月出口翻倍，台灣 10 月也衝到 967.6 億美元",
-    "url": "https://example.com/threads/11",
-    "t": "08:22",
-    "thumb": "",
-    "clip": 0,
-    "slot": "",
-    "watch": null,
-    "fb": null
-   },
-   {
-    "date": "D-2",
-    "platform": "telegram-zh",
-    "type": "video",
-    "views": 2,
-    "title": "南韓 11 月出口翻倍，台灣 10 月也衝到 967.6 億美元",
-    "url": "https://example.com/telegram-zh/12",
     "t": "08:22",
     "thumb": "",
     "clip": 0,
@@ -677,7 +589,7 @@
     "url": "https://example.com/facebook/13",
     "t": "12:30",
     "thumb": "/social-fallback.jpg",
-    "clip": 2,
+    "clip": 6,
     "slot": "",
     "watch": {
      "avg_s": 9.1,
@@ -701,20 +613,6 @@
    },
    {
     "date": "D-2",
-    "platform": "instagram",
-    "type": "video",
-    "views": 1,
-    "title": "台灣 10 月出口，年增 58.9%",
-    "url": "https://example.com/instagram/14",
-    "t": "12:30",
-    "thumb": "",
-    "clip": 2,
-    "slot": "",
-    "watch": null,
-    "fb": null
-   },
-   {
-    "date": "D-2",
     "platform": "youtube",
     "type": "video",
     "views": 1,
@@ -722,7 +620,7 @@
     "url": "https://example.com/youtube/15",
     "t": "12:30",
     "thumb": "",
-    "clip": 2,
+    "clip": 6,
     "slot": "",
     "watch": null,
     "fb": null
@@ -760,48 +658,6 @@
    },
    {
     "date": "D-3",
-    "platform": "instagram",
-    "type": "video",
-    "views": 9,
-    "title": "台積電一天漲 100 元，外資 11 月卻賣了台股一兆多",
-    "url": "https://example.com/instagram/17",
-    "t": "08:20",
-    "thumb": "",
-    "clip": 0,
-    "slot": "",
-    "watch": null,
-    "fb": null
-   },
-   {
-    "date": "D-3",
-    "platform": "threads",
-    "type": "video",
-    "views": 3,
-    "title": "台積電一天漲 100 元，外資 11 月卻賣了台股一兆多",
-    "url": "https://example.com/threads/18",
-    "t": "08:20",
-    "thumb": "",
-    "clip": 0,
-    "slot": "",
-    "watch": null,
-    "fb": null
-   },
-   {
-    "date": "D-3",
-    "platform": "telegram-zh",
-    "type": "video",
-    "views": 2,
-    "title": "台積電一天漲 100 元，外資 11 月卻賣了台股一兆多",
-    "url": "https://example.com/telegram-zh/19",
-    "t": "08:20",
-    "thumb": "",
-    "clip": 0,
-    "slot": "",
-    "watch": null,
-    "fb": null
-   },
-   {
-    "date": "D-3",
     "platform": "facebook",
     "type": "video",
     "views": 3100,
@@ -833,39 +689,11 @@
    },
    {
     "date": "D-3",
-    "platform": "instagram",
-    "type": "video",
-    "views": 220,
-    "title": "傍晚：油價下週可能漲 1.2 元",
-    "url": "https://example.com/instagram/21",
-    "t": "17:10",
-    "thumb": "",
-    "clip": 0,
-    "slot": "b",
-    "watch": null,
-    "fb": null
-   },
-   {
-    "date": "D-3",
     "platform": "youtube",
     "type": "video",
     "views": 640,
     "title": "傍晚：油價下週可能漲 1.2 元",
     "url": "https://example.com/youtube/22",
-    "t": "17:10",
-    "thumb": "",
-    "clip": 0,
-    "slot": "b",
-    "watch": null,
-    "fb": null
-   },
-   {
-    "date": "D-3",
-    "platform": "threads",
-    "type": "video",
-    "views": 40,
-    "title": "傍晚：油價下週可能漲 1.2 元",
-    "url": "https://example.com/threads/23",
     "t": "17:10",
     "thumb": "",
     "clip": 0,
@@ -906,53 +734,11 @@
    },
    {
     "date": "D-4",
-    "platform": "instagram",
-    "type": "video",
-    "views": 310,
-    "title": "台股一週跌了快兩成，發生什麼事？",
-    "url": "https://example.com/instagram/25",
-    "t": "08:21",
-    "thumb": "",
-    "clip": 0,
-    "slot": "",
-    "watch": null,
-    "fb": null
-   },
-   {
-    "date": "D-4",
     "platform": "youtube",
     "type": "video",
     "views": 0,
     "title": "台股一週跌了快兩成，發生什麼事？",
     "url": "https://example.com/youtube/26",
-    "t": "08:21",
-    "thumb": "",
-    "clip": 0,
-    "slot": "",
-    "watch": null,
-    "fb": null
-   },
-   {
-    "date": "D-4",
-    "platform": "threads",
-    "type": "video",
-    "views": 88,
-    "title": "台股一週跌了快兩成，發生什麼事？",
-    "url": "https://example.com/threads/27",
-    "t": "08:21",
-    "thumb": "",
-    "clip": 0,
-    "slot": "",
-    "watch": null,
-    "fb": null
-   },
-   {
-    "date": "D-4",
-    "platform": "telegram-zh",
-    "type": "video",
-    "views": 3,
-    "title": "台股一週跌了快兩成，發生什麼事？",
-    "url": "https://example.com/telegram-zh/28",
     "t": "08:21",
     "thumb": "",
     "clip": 0,
@@ -993,53 +779,11 @@
    },
    {
     "date": "D-5",
-    "platform": "instagram",
-    "type": "video",
-    "views": 40,
-    "title": "黃仁勳回來了，輝達一天漲 31%",
-    "url": "https://example.com/instagram/30",
-    "t": "08:24",
-    "thumb": "",
-    "clip": 0,
-    "slot": "",
-    "watch": null,
-    "fb": null
-   },
-   {
-    "date": "D-5",
     "platform": "youtube",
     "type": "video",
     "views": 0,
     "title": "黃仁勳回來了，輝達一天漲 31%",
     "url": "https://example.com/youtube/31",
-    "t": "08:24",
-    "thumb": "",
-    "clip": 0,
-    "slot": "",
-    "watch": null,
-    "fb": null
-   },
-   {
-    "date": "D-5",
-    "platform": "threads",
-    "type": "video",
-    "views": 30,
-    "title": "黃仁勳回來了，輝達一天漲 31%",
-    "url": "https://example.com/threads/32",
-    "t": "08:24",
-    "thumb": "",
-    "clip": 0,
-    "slot": "",
-    "watch": null,
-    "fb": null
-   },
-   {
-    "date": "D-5",
-    "platform": "telegram-zh",
-    "type": "video",
-    "views": 2,
-    "title": "黃仁勳回來了，輝達一天漲 31%",
-    "url": "https://example.com/telegram-zh/33",
     "t": "08:24",
     "thumb": "",
     "clip": 0,

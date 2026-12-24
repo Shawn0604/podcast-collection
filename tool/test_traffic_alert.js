@@ -21,7 +21,7 @@ ps = T.posts([...Array(10).keys()].map(i => row(D, '影片 ' + i, 600, { clip: i
 assert.ok(!T.judge(ps, D).low, '合計 6,000');
 // 精華幾乎沒被推（看到的人中位數 < 100）→ 原因寫 FB 沒推
 ps = T.posts([row(D, '主影片', 1000, { reach: 900 })].concat([...Array(5).keys()].map(i => row(D, '精華 ' + i, 10, { clip: i + 1, reach: 6, pct: 80 }))), 'reach');
-assert.match(T.why(T.judge(ps, D)), /沒推精華/);
+assert.match(T.why(T.judge(ps, D)), /沒推短片/);
 // 英文、圖文、IG 不算
 ps = T.posts([row(D, 'The S&P 500 fell', 50000), Object.assign(row(D, '圖文', 50000), { type: 'post' }), Object.assign(row(D, '別的平台', 50000), { platform: 'instagram' })], 'reach');
 assert.strictEqual(T.judge(ps, D), null, '只算 FB 中文短影音');
@@ -30,9 +30,9 @@ const tr = { platform: 'facebook', type: 'video', lang: 'zh', date: P, title: '�
 assert.deepStrictEqual(T.posts([tr], 'table')[0], { date: P, title: '影片', views: 100, reach: 80, pct: 40, follows: 1, clip: true });
 // 寫稿 routine
 const adv = T.routineAdvice([T.judge(T.posts(low, 'reach'), D), null]);
-assert.match(adv, /^流量警示：1\/2（三） 2\+8 都沒起來/); assert.match(adv, /換方向/); assert.match(adv, /沒起來的：/); assert.match(adv, /"alert"/);
+assert.match(adv, /^流量警示：1\/2（三）的影片都沒起來/); assert.match(adv, /換方向/); assert.match(adv, /沒起來的：/); assert.match(adv, /"alert"/);
 assert.match(T.routineAdvice([{ day: D, low: false, best: { views: 9000 } }]), /^流量警示：沒有/);
 // 私訊稿
 const msg = T.message(T.judge(T.posts(low, 'reach'), D), T.posts(low, 'reach'), null);
-assert.match(msg, /^⚠️ 1\/2（三）2 支影片＋8 支精華都沒起來/); assert.match(msg, /至少一支破 3,000 次/);
+assert.match(msg, /^⚠️ 1\/2（三）2 支影片＋8 支短片都沒起來/); assert.match(msg, /至少一支破 3,000 次/);
 console.log('test_traffic_alert 通過');

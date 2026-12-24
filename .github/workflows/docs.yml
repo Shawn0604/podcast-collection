@@ -72,6 +72,8 @@ jobs:
         run: node tool/test_plan.js
       - name: 後台〈選題〉資料測試
         run: node tool/test_topics.js
+      - name: 〈出片流程〉頁的數字對程式碼
+        run: node tool/test_flow_page.js
       - name: 流量警示測試
         run: node tool/test_traffic_alert.js
       - name: 爆款續集測試

@@ -66,6 +66,13 @@ const isEnRun = x => /(\/en\b|\ben$)/m.test(String(x.title || ''));  // m：comm
 // 傍晚那支中文（2026-12-03，使用者：一天 2+6）：issues/日期/b，routine 14:00 那次寫（2026-12-05 起，原本 15:00），台北 15 點起發（原本 17 點）；不發 Telegram（訂閱的人一天只收一支）
 // 2026-12-19 起傍晚改發 6 支獨立短片（使用者 2026-12-18）：完整版不發，6 支當精華 5–10 發（Code.gs CLIP_PLAN_SOLO）
 const SOLO_FROM = '2026-12-19';
+// 短片的名字（使用者 2026-12-24：「這應該不是精華了吧，不是每個都獨立的嗎」）：12/19 起傍晚那批每支自己寫稿，叫「獨立短片 1–6」（1＝分數最高）；
+// 從主影片剪的才叫「精華 1–8」。編號 n 是發文程式用的（1–4 早上、5–10 傍晚）。社群紀錄的備註和貼文刊頭照舊寫「精華 n」：
+// Code.gs 的 retryClip、tool/reach.js 的 clipOf 靠它認是哪一支，不要改。
+// soloClip：看稿子日期；soloPosted：只知道發出日期時用（6、7 隔天才發，12/19 一大早那兩支還是 12/18 剪的）
+const soloClip = (n, issue) => Number(n) >= 5 && String(issue) >= SOLO_FROM;
+const soloPosted = (n, date) => Number(n) >= 5 && (Number(n) === 6 || Number(n) === 7 ? String(date) > SOLO_FROM : String(date) >= SOLO_FROM);
+const clipName = (n, solo) => solo ? '獨立短片 ' + (n - 4) : '精華 ' + n;
 const SHORT_B = [['threads-video-b', 'Threads'], ['facebook-video-b', 'Facebook'], ['instagram-reels-b', 'IG Reels'], ['youtube-shorts-b', 'YouTube']];
 const SHORT_B_FROM = '2026-12-03';
 const isBRun = x => /(\/b\b|\bb$)/m.test(String(x.title || ''));  // short.yml 的執行標題：「short post issues/日期/b」或 commit「short 日期 b」
@@ -159,13 +166,13 @@ function dayItems(date, now, c) {
       jobFail: failed(zr), run: zr, why: failed(zr) ? '影片工作失敗' : '' }
       : { key: 'short', node: '中文短影音', label: '中文短影音', group: 'social', kind: 'plat', date, start: T(8, 30), deadline: T(11, 30), na: true, short: '今天沒有排', why: '中文短影音今天沒有排', targets: [] },
     // 中文短版：主影片一個平台都還沒發出去時先等（短版是從主影片剪的，主影片的問題在上一列報，不重複報）
-    shortDay(date) && date >= CLIPS2_FROM ? { key: 'clips', node: '中文短版', label: date >= '2026-12-21' ? '中文短版（每天五支）' : date >= SHORTS1203_FROM ? '中文短版（每天六支）' : date >= CLIPS3_FROM ? '中文短版（每天三支）' : '中文短版（每天兩支）', group: 'social', kind: 'plat', date, start: T(date >= CLIPS3_FROM ? 3 : 6, 0), deadline: T(date >= '2026-12-21' ? 22 : date >= SHORTS1203_FROM ? 21 : 22, 30), since: CLIPS_FROM,
+    shortDay(date) && date >= CLIPS2_FROM ? { key: 'clips', node: date >= '2026-12-21' ? '獨立短片' : '中文短版', label: date >= '2026-12-21' ? '獨立短片（每天五支）' : date >= SHORTS1203_FROM ? '中文短版（每天六支）' : date >= CLIPS3_FROM ? '中文短版（每天三支）' : '中文短版（每天兩支）', group: 'social', kind: 'plat', date, start: T(date >= CLIPS3_FROM ? 3 : 6, 0), deadline: T(date >= '2026-12-21' ? 22 : date >= SHORTS1203_FROM ? 21 : 22, 30), since: CLIPS_FROM,
       waiting: !shortT.some(t => t.s === 'ok'), local: date >= '2026-12-21' ? '台北 3、6、12、16 點（昨天傍晚第 2–5 好的獨立短片）、20 點（今天傍晚最好的獨立短片）；每支隔 3–4 小時，早上那支不再剪精華發（同主題 FB 只推一支）' : date >= SHORTS1203_FROM ? '台北 3、4 點（昨天傍晚那支的精華 6、7）、9 點（精華 1）、15、16 點（精華 2、3）、傍晚那支發出 45 分鐘後（精華 5）；12/03 的排法' : date >= CLIPS3_FROM ? '台北 3 點起（昨天傍晚那支的精華 5）、6–8 點（精華 6）、20–22 點（早上那支的精華 1）' : '台北 6–8 點（昨天傍晚那支的精華 5）、20–22 點（早上那支的精華 1）', targets: plat(CLIPS) }
     : shortDay(date) && date < CLIPS_STOP_FROM ? { key: 'clips', node: '中文短版', label: date >= CLIPS8_FROM ? '中文短版（每天八支）' : date >= SHORT_B_FROM ? '中文短版（每天六支）' : '中文短版', group: 'social', kind: 'plat', date, start: T(date >= SHORT_B_FROM ? 9 : 12, date >= SHORT_B_FROM ? 0 : 30), deadline: T(date >= SHORT_B_FROM ? 21 : 23, 30), since: CLIPS_FROM,
       waiting: !shortT.some(t => t.s === 'ok'), local: date >= SCHED7_FROM ? '台北 15、16、17 點與隔天 6 點（早上那支）、傍晚那支發出後一小時與隔天 3、4、5 點（傍晚那支）' : date >= CLIPS8_FROM ? '台北 9、15、16、17 點（早上那支）、傍晚那支發出後一小時與隔天 3、4、5 點（傍晚那支）' : date >= SHORT_B_FROM ? '台北 9、15、16 點（早上那支）、傍晚那支發出後一小時與隔天 3、4 點（傍晚那支）' : '台北 12 點多起各發一支', targets: plat(CLIPS) }
       : { key: 'clips', node: '中文短版', label: '中文短版', group: 'social', kind: 'plat', date, start: T(9, 0), deadline: T(21, 30), na: true, short: '今天沒有排', why: date >= CLIPS_STOP_FROM ? '12/14 停發精華（試一天兩支 2–3 分鐘；12/15 起一天兩支精華）' : '中文短影音今天沒有排', targets: [] },
     // 傍晚那支：稿子 14:00 那次寫；12/5–12/6 試過 15 點起發，Facebook 幾乎不推，12/7 起改回 17 點起（Apps Script 等網站有落地頁才觸發，到 20 點為止）
-    date >= SOLO_FROM ? { key: 'shortB', node: '傍晚短影音', label: '中文短影音（傍晚那支）', group: 'social', kind: 'plat', date, start: T(17, 0), deadline: T(21, 0), na: true, short: '改發獨立短片', why: '12/19 起傍晚不發完整版，改成 6 支獨立短片（精華 5–10）', targets: [] } :
+    date >= SOLO_FROM ? { key: 'shortB', node: '傍晚短影音', label: '中文短影音（傍晚那支）', group: 'social', kind: 'plat', date, start: T(17, 0), deadline: T(21, 0), na: true, short: '改發獨立短片', why: '12/19 起傍晚不發完整版，改做 6 支獨立短片（發 5 支，看「獨立短片」那一格）', targets: [] } :
     { key: 'shortB', node: '傍晚短影音', label: '中文短影音（傍晚那支）', group: 'social', kind: 'plat', date, start: T(date >= SHORTS1203_FROM ? 17 : date >= CLIPS_STOP_FROM ? 18 : date >= SCHED7_FROM ? 17 : 15, 0), deadline: T(date >= SHORTS1203_FROM ? 21 : date >= CLIPS_STOP_FROM ? 22 : 21, 0), since: SHORT_B_FROM,
       local: date >= SHORTS1203_FROM ? '台北 17 點起（14:00 那次寫稿；12/17 起回到 12/03 的做法）' : date >= CLIPS2_FROM ? '台北 18 點起（14:00 那次寫稿；12/15 起 60 秒以內）' : date >= CLIPS_STOP_FROM ? '台北 18 點起（14:00 那次寫稿；12/14 照價值股雷達）' : date >= SCHED7_FROM ? '台北 17 點起（14:00 那次寫稿）' : '台北 15 點起，稿子推上來就發（14:00 那次寫稿，交易日講今日台股收盤）', targets: plat(SHORT_B), jobFail: failed(br), run: br, why: failed(br) ? '影片工作失敗' : '' },
     socialStopped('telegram-en', date) ? { key: 'tgEn', node: 'TG 英文', label: 'Telegram 英文頻道（美洲版）', group: 'social', kind: 'plat', date, start: tzAt(date, 7, 0, NYC), deadline: tzAt(date, 10, 0, NYC), na: true, short: '已停發', why: 'Telegram 頻道 12/12 起停發', targets: [] } :
@@ -202,5 +209,5 @@ function dayVerdict(items, now) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { withYT, SOLO_FROM, SHORTS1203_FROM, SOCIAL, SOCIAL_STOP, socialStopped, liveOn, SHORT, SHORT_EN, SHORT_B, SHORT_B_FROM, SCHED7_FROM, isBRun, CLIPS, CLIPS_FROM, CLIPS8_FROM, CLIPS_STOP_AT, CLIPS_STOP_FROM, CLIPS_RESUME_AT, CLIPS2_FROM, FB_LONG_STOP, fbLongStopped, clipsStopped, YOUTUBE_FROM, SHORT_EN_PAUSE, enPaused, SHORT_EN_STOP, enStopped, EN_AMERICAS_STOP, amStopped, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, OWNER_TZ, ownerHm, readerErr, waveRuns, dayItems, judge, dayVerdict };
+  module.exports = { withYT, SOLO_FROM, soloClip, soloPosted, clipName, SHORTS1203_FROM, SOCIAL, SOCIAL_STOP, socialStopped, liveOn, SHORT, SHORT_EN, SHORT_B, SHORT_B_FROM, SCHED7_FROM, isBRun, CLIPS, CLIPS_FROM, CLIPS8_FROM, CLIPS_STOP_AT, CLIPS_STOP_FROM, CLIPS_RESUME_AT, CLIPS2_FROM, CLIPS3_FROM, FB_LONG_STOP, fbLongStopped, clipsStopped, YOUTUBE_FROM, SHORT_EN_PAUSE, enPaused, SHORT_EN_STOP, enStopped, EN_AMERICAS_STOP, amStopped, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, OWNER_TZ, ownerHm, readerErr, waveRuns, dayItems, judge, dayVerdict };
 }

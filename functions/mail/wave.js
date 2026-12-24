@@ -5,8 +5,9 @@
 // wave=short-en：同一個 waveTick 在紐約早上 8 點呼叫，觸發 .github/workflows/short.yml 發今天的英文短影音（issues/日期/en，scheduled=yes）。
 // wave=short-a：台北 10–15 點（2026-12-14 起）觸發 short.yml 發早上那支中文短影音（issues/日期，scheduled=yes；推上來時只做影片）。
 // wave=short-b：台北 18–21 點（2026-12-14 起，原本 17–20）（稿子推上來後）觸發 short.yml 發傍晚那支中文短影音（issues/日期/b，scheduled=yes；2026-12-03）。
-// wave=clip（n＝1–8）：台北一大早 3、4、5 點（昨天傍晚那支的精華 6、7、8）、9 點起（早上那支的精華 1），下午 3 點起：15、16、17 點精華 2、3、4，傍晚那支完整版發出後一小時精華 5，觸發 .github/workflows/clips.yml 發當天的精華（1–4 早上那支、5–8 傍晚那支；2026-12-06 起每支 4 段）。
-// 需要的 Pages secrets（site.yml 寫入）：SEND_API_KEY、MAIL_DISPATCH_TOKEN；精華補發的通知用 TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT（沒有就只補發不通知）
+// wave=clip（n＝1–10）：觸發 .github/workflows/clips.yml 發一支短片（1–4 早上那支剪的精華、5–10 傍晚那批獨立短片；幾點發哪一支看 apps-script/Code.gs 的 clipPlanOf）。
+// 需要的 Pages secrets（site.yml 寫入）：SEND_API_KEY、MAIL_DISPATCH_TOKEN；短片補發的通知用 TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT（沒有就只補發不通知）
+import rules from '../../site/admin/rules.js';
 const REPO = 'Shawn0604/podcast-collection';
 const json = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json' } });
 
@@ -17,7 +18,8 @@ export async function onRequestPost({ request, env }) {
   const short = b.wave === 'short-en' || b.wave === 'short-b' || b.wave === 'short-a', clip = b.wave === 'clip';
   if (b.wave !== 'europe' && b.wave !== 'americas' && !short && !clip) return json({ ok: false, error: 'bad wave' }, 400);
   if ((short || clip) && !/^\d{4}-\d{2}-\d{2}$/.test(String(b.date || ''))) return json({ ok: false, error: 'bad date' }, 400);
-  if (clip && ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(b.n))  // 9、10：傍晚 6 支獨立短片（2026-12-19） return json({ ok: false, error: 'bad n' }, 400);
+  // 5–10：傍晚 6 支獨立短片（2026-12-19）
+  if (clip && ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(b.n)) return json({ ok: false, error: 'bad n' }, 400);
   if (!env.MAIL_DISPATCH_TOKEN) return json({ ok: false, error: 'no MAIL_DISPATCH_TOKEN' }, 500);
   const r = await fetch('https://api.github.com/repos/' + REPO + '/actions/workflows/' + (short ? 'short.yml' : clip ? 'clips.yml' : 'mail.yml') + '/dispatches', {
     method: 'POST',
@@ -28,7 +30,7 @@ export async function onRequestPost({ request, env }) {
   // retry（2026-12-08）：Apps Script 發現精華觸發了一小時，社群紀錄還是空的（GitHub 沒真的跑，例如 12/7 精華 6 的 startup_failure），補觸發一次；
   // 用值班助理的 Telegram 告訴使用者。通知失敗不影響補發
   if (clip && b.retry && env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_OWNER_CHAT) {
-    const text = '🔧 自己處理了\n• 精華 ' + b.n + '（' + Number(b.date.slice(5, 7)) + '/' + Number(b.date.slice(8, 10)) + ' 那期）觸發一小時後還沒有任何發文紀錄，GitHub 可能沒跑起來\n→ 已自動重發一次';
+    const text = '🔧 自己處理了\n• ' + rules.clipName(b.n, rules.soloClip(b.n, b.date)) + '（' + Number(b.date.slice(5, 7)) + '/' + Number(b.date.slice(8, 10)) + ' 那期）觸發一小時後還沒有任何發文紀錄，GitHub 可能沒跑起來\n→ 已自動重發一次';
     await fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: env.TELEGRAM_OWNER_CHAT, text, disable_web_page_preview: true }) }).catch(() => null);
   }

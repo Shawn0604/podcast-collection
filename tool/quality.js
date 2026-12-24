@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 // 後台〈影片品質〉（使用者 2026-12-18：「可以把這個因素放在後台嗎」）：只用我們自己的 FB 影片（data/learning/table.json），不看別人。
-// 影片品質分 5 個大部分，依我們的數據影響大小排：選題、第 1 場（精華 1）、聲音、畫面、發布。
+// 影片品質分 5 個大部分，依我們的數據影響大小排：選題、開頭（第 1 場）、聲音、畫面、發布。
+// 短片（30 秒以內）有兩種：12/18 以前從主影片剪的「精華」、12/19 起傍晚自己寫稿的「獨立短片」（site/admin/rules.js 的 soloPosted）
 // tool/admin_bundle.js 部署時呼叫 build()，寫進 /admin/data/bot.json 的 quality；首頁〈昨天哪一支最好〉也用這份。
 //   node tool/quality.js        印出結果（檢查用）
 'use strict';
 const fs = require('fs');
 const path = require('path');
+
+const { soloPosted, SOLO_FROM } = require('../site/admin/rules.js');
 
 const FROM = '2026-12-02';            // v6 動畫第一天，之前的版本不比
 const OPEN1_FROM = '2026-12-19';      // 第 1 場的 4 條（v8.52）
@@ -45,11 +48,10 @@ function scripts(root, dates) {
   }
   return out;
 }
-const findClip = (rows, sc) => {
-  const k = (sc.lines[0] || '').replace(/\s/g, '').slice(0, 6);
-  if (!k) return null;
-  return rows.filter(r => isClip(r) && r.date >= sc.date && r.date <= addDays(sc.date, 1) && String(r.title).replace(/\s/g, '').startsWith(k))
-    .sort((a, b) => b.views_now - a.views_now)[0] || null;
+// 早上那支的完整版：標題對得上，沒有就拿當天第一支完整版
+const findMain = (rows, sc) => {
+  const ms = rows.filter(r => !isClip(r) && r.date === sc.date).sort((a, b) => a.hour - b.hour), k = sc.title.replace(/\s/g, '').slice(0, 8);
+  return ms.find(r => k && String(r.title).replace(/\s/g, '').startsWith(k)) || ms[0] || null;
 };
 const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const brief = r => r && { date: r.date, hour: r.hour, title: r.title, url: r.url, views: r.views_now, watch: r.watch.pct, len: r.watch.len_s };
@@ -69,24 +71,24 @@ function build(root, opts) {
   const parts = [
     { key: 'topic', name: '選題', weight: '最大', now: '最近 3 天日報裡有格局的事（國與國、產業版圖、總體大轉折），不用跟錢包有關（使用者 12/16）',
       evidence: '同樣的畫面和聲音，題目不同，觀看從個位數到幾萬', verdict: 'keep' },
-    { key: 'open1', name: '第 1 場（精華 1）', weight: '最大', now: '4 條：第一句不用前情提要、有紀錄級的字、第 3–4 句有第二個主角、停在數字（12/19 起）',
-      evidence: '12/02 同一個題目：14 秒的精華 48,110 次、看完 92%；73 秒的主影片 22 次', verdict: 'watch' },
+    { key: 'open1', name: '開頭（第 1 場）', weight: '最大', now: '早上那支照 4 條寫：第一句不用前情提要、有紀錄級的字、第 3–4 句有第二個主角、停在數字（12/19 起）；獨立短片每支第一句要單獨看得懂',
+      evidence: '12/02 同一個題目：14 秒的短片 48,110 次、看完 92%；73 秒的完整版 22 次', verdict: 'watch' },
     { key: 'voice', name: '聲音', weight: '中', now: 'Charon 男聲（12/17 起）', rows: voice, verdict: 'keep' },
     { key: 'visual', name: '畫面', weight: '中', now: 'v6 動畫（12/17 起）', rows: visual, verdict: 'keep' },
-    { key: 'publish', name: '發布時段', weight: '小', now: '12/03 的時段（精華 1 9 點、2 15 點、3 16 點、傍晚那支 17 點起）', rows: slot,
+    { key: 'publish', name: '發布時段', weight: '小', now: '台北 9 點早上那支；獨立短片當天 20 點、隔天 3、6、12、16 點（12/21 起，每支隔 3–4 小時）', rows: slot,
       evidence: '同一個時段有爆有冷：12/03 15、16 點 11,657、9,750 次，12/04 同時段 11、19 次', verdict: 'keep' },
   ];
 
-  // ② 第 1 場的 4 條：12/19 起每支稿子，對上它的精華 1
+  // ② 開頭的 4 條：12/19 起早上那支的稿子，對上它的完整版（12/21 起早上那支不再剪精華發，所以看完整版）。傍晚的獨立短片沒有勾這 4 條，不列
   const dates = [...new Set(rows.map(r => r.date))].filter(d => d >= OPEN1_FROM).sort();
-  const open1 = scripts(root, dates.concat(dates.length ? [] : [])).map(sc => {
-    const c = findClip(rows, sc), pass = Array.isArray(sc.open1) ? sc.open1.filter(x => x === 1).length : null;
-    return { date: sc.date, slot: sc.slot, lines: sc.lines, open1: sc.open1, pass, clip: brief(c) };
+  const open1 = scripts(root, dates).filter(sc => sc.slot === 'a').map(sc => {
+    const c = findMain(rows, sc), pass = Array.isArray(sc.open1) ? sc.open1.filter(x => x === 1).length : null;
+    return { date: sc.date, slot: sc.slot, lines: sc.lines, open1: sc.open1, pass, main: brief(c) };
   });
-  const allPass = open1.filter(x => x.pass === 4 && x.clip), notAll = open1.filter(x => x.pass != null && x.pass < 4 && x.clip);
+  const allPass = open1.filter(x => x.pass === 4 && x.main && x.date < tpToday), notAll = open1.filter(x => x.pass != null && x.pass < 4 && x.main && x.date < tpToday);
   const open1Sum = { since: OPEN1_FROM, names: OPEN1_NAMES,
-    all: { n: allPass.length, views: median(allPass.map(x => x.clip.views)), watch: median(allPass.map(x => x.clip.watch)) },
-    not: { n: notAll.length, views: median(notAll.map(x => x.clip.views)), watch: median(notAll.map(x => x.clip.watch)) } };
+    all: { n: allPass.length, views: median(allPass.map(x => x.main.views)), watch: median(allPass.map(x => x.main.watch)) },
+    not: { n: notAll.length, views: median(notAll.map(x => x.main.views)), watch: median(notAll.map(x => x.main.watch)) } };
 
   // ③ 還沒解開的一題：主影片和精華每天的看完率、3 秒還在看
   const byDay = {};
@@ -110,11 +112,9 @@ function build(root, opts) {
   const yesterday = dayClips.length ? { date: day, best: withScript(dayClips[0]), worst: dayClips.length > 1 ? withScript(dayClips[dayClips.length - 1]) : null,
     n: dayClips.length, mainViews: median(rows.filter(r => r.date === day && !isClip(r)).map(r => r.views_now)) } : null;
 
-  // ⑤ 傍晚獨立短片（2026-12-19 起，精華 5–10）對剪出來的精華（精華 1–3）：同一段時間並排比。精華 6、7 隔天一大早發，12/19 一大早那兩支還是 12/18 剪的
-  const SOLO_FROM = '2026-12-19';
-  const isSolo = r => r.clip >= 5 && (([6, 7].includes(r.clip)) ? r.date > SOLO_FROM : r.date >= SOLO_FROM);
-  const since = clips.filter(r => r.date >= SOLO_FROM && r.date < tpToday);
-  const solo = { since: SOLO_FROM, solo: stat(since.filter(isSolo)), cut: stat(since.filter(r => !isSolo(r))) };
+  // ⑤ 獨立短片（2026-12-19 起）對之前從主影片剪的精華（12/02–12/20 發的，12/21 起不發了）：都只算滿一天的
+  const isSolo = r => soloPosted(r.clip, r.date), full = clips.filter(r => r.date < tpToday), cuts = full.filter(r => !isSolo(r));
+  const solo = { since: SOLO_FROM, solo: stat(full.filter(isSolo)), cut: stat(cuts), cutTo: cuts.map(r => r.date).sort().pop() || null };
   return { at: new Date().toISOString(), last, solo, total: { videos: rows.length, clips: clips.length, mains: mains.length }, parts, open1, open1Sum, trend, gap, yesterday };
 }
 

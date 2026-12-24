@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 流量警示（2026-12-06，使用者：「如果兩篇影片的流量都很差，就應該要有警覺才對」「就是 2+8 的流量都很差的時候」）：
-// 一天的 2 支主影片＋8 支精華（FB 中文短影音，照台北的發文日）都沒有起來，就私訊、後台〈選題〉標出來、隔天寫稿接住。
+// 一天的主影片和短片（FB 中文短影音，照台北的發文日）都沒有起來，就私訊、後台〈選題〉標出來、隔天寫稿接住。
 //   沒起來＝這天沒有一支 FB 觀看破 3,000 次，而且加起來不到 5,000 次。
 //   依據：12/2、12/3 起來的幾支 9,000–45,600 次（一天合計 3 萬–5.5 萬）；12/4、12/5 最高 1,032、1,186 次（合計 1,922、2,709）
 // 用法：
@@ -50,11 +50,11 @@ function shortsOf(day) {
 function why(j) {
   const mid = a => a.length ? a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)] : null;
   const clipReach = mid(j.xs.filter(p => p.clip && p.reach != null).map(p => p.reach));
-  if (clipReach != null && clipReach < 100) return 'FB 幾乎沒推精華：精華每支看到的人大多只有 ' + clipReach + ' 位左右（起來的日子是幾千位），跟內容好壞比較沒關係，先看是不是一天發太多、題目太像';
+  if (clipReach != null && clipReach < 100) return 'FB 幾乎沒推短片：每支看到的人大多只有 ' + clipReach + ' 位左右（起來的日子是幾千位），跟內容好壞比較沒關係，先看是不是一天發太多、題目太像';
   const reached = j.xs.map(p => p.reach).filter(x => x != null), clipsPct = j.xs.filter(p => p.clip && p.pct != null).map(p => p.pct).sort((a, b) => a - b);
   const maxReach = reached.length ? Math.max(...reached) : null, midPct = clipsPct.length ? clipsPct[Math.floor(clipsPct.length / 2)] : null;
   if (maxReach != null && maxReach < 500) return 'FB 幾乎沒推：每一支看到的人都不到 500 位，跟內容好壞比較沒關係，先看是不是發太密、題目太像';
-  if (midPct != null && midPct < 65) return 'FB 有推一些，但很多人滑走：精華平均看完 ' + midPct + '%（起來的那支 12/2 南韓出口是 91%），題目和開頭沒讓人停下來';
+  if (midPct != null && midPct < 65) return 'FB 有推一些，但很多人滑走：短片平均看完 ' + midPct + '%（起來的那支 12/2 南韓出口是 91%），題目和開頭沒讓人停下來';
   return '看完的比例不差，但推得不夠廣：題目本身不夠讓人想分享';
 }
 
@@ -63,7 +63,7 @@ function lastHit(ps, before) { return ps.filter(p => p.date < before && p.views 
 function message(j, ps, prev) {
   const sh = shortsOf(j.day), hit = lastHit(ps, j.day);
   return [
-    '⚠️ ' + md(j.day) + j.mains + ' 支影片' + (j.clips ? '＋' + j.clips + ' 支精華' : '') + '都沒起來' + (prev && prev.low ? '（' + md(prev.day) + '也是，連兩天）' : ''),
+    '⚠️ ' + md(j.day) + j.mains + ' 支影片' + (j.clips ? '＋' + j.clips + ' 支短片' : '') + '都沒起來' + (prev && prev.low ? '（' + md(prev.day) + '也是，連兩天）' : ''),
     'FB 合計 ' + nf(j.total) + ' 次、最高 ' + nf(j.best.views) + ' 次（「' + cut(j.best.title, 22) + '」），新追蹤 ' + j.follows + ' 位',
     '起來的標準：至少一支破 ' + nf(HIT) + ' 次。' + (hit ? '上一次是 ' + md(hit.date) + '「' + cut(hit.title, 18) + '」' + nf(hit.views) + ' 次' : '最近都還沒有'),
     sh.length ? '題目：' + sh.map(s => (s.slot === 'a' ? '早上' : '傍晚') + '「' + cut(s.title, 20) + '」' + (s.kind ? '（' + s.kind + '）' : '')).join('、') : '',
@@ -77,7 +77,7 @@ function routineAdvice(js, ps) {
   const low = js.filter(j => j && j.low);
   if (!low.length) return '流量警示：沒有。' + js.filter(Boolean).map(j => md(j.day) + ' 最高 ' + nf(j.best.views) + ' 次').join('、') + '，照平常寫';
   const kinds = [...new Set(low.flatMap(j => shortsOf(j.day).map(s => s.kind)).filter(k => k && k !== '新聞事件'))];
-  return ['流量警示：' + low.map(j => md(j.day) + ' 2+8 都沒起來（合計 ' + nf(j.total) + ' 次、最高 ' + nf(j.best.views) + ' 次）').join('；'),
+  return ['流量警示：' + low.map(j => md(j.day) + '的影片都沒起來（合計 ' + nf(j.total) + ' 次、最高 ' + nf(j.best.views) + ' 次）').join('；'),
     '沒起來的：' + low.flatMap(j => shortsOf(j.day).map(s => '「' + cut(s.title, 24) + '」' + (s.kind ? '（' + s.kind + '）' : ''))).join('、'),
     (h => h ? '上一次起來的：' + md(h.date) + '「' + cut(h.title, 24) + '」' + nf(h.views) + ' 次' : '')(lastHit(ps || [], low[low.length - 1].day)),
     '這支要換方向：照 routine/short-logic.md 第一節〈目前的方向〉（每天的成長迭代看到警示會改它）；題材和開頭方式不要跟上面沒起來的一樣，刊頭第一行和第一句就放意外的大數字' + (kinds.length ? '；不要用' + kinds.join('、') + '當題目' : ''),

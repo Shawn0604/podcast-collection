@@ -153,6 +153,7 @@
 | [test_learning.js](test_learning.js) | `node tool/test_learning.js`：學習紀錄的測試（內插、6 小時內不重複記、沒有發出時間的預設、對上短影音與標籤、中位數比較、60 天清掉），不連網路 |
 | [test_twse_close.js](test_twse_close.js) | `node tool/test_twse_close.js`：今日台股收盤的計算（用 `fixtures/twse-2026-12-04.json` 真實回應：收盤、盤中反轉、漲跌家數用股票欄、類股、一張 0050 少 2,800 元、週六回 null），不連網路 |
 | [test_traffic_alert.js](test_traffic_alert.js) | `node tool/test_traffic_alert.js`：流量警示的門檻、原因判斷、私訊稿和寫稿 routine 看到的字（docs.yml） |
+| [test_flow_page.js](test_flow_page.js) | 後台〈出片流程〉頁的數字（`FLOW_N`）和 `check_short.js`、`short_video.py`、`Code.gs` 一樣；獨立短片的叫法、停發平台判斷 |
 | [test_sequel.js](test_sequel.js) | `node tool/test_sequel.js`：續集的門檻、同一支稿子只算一次、做過不再做、sequel 要指到真的稿子（docs.yml） |
 | [test_topics.js](test_topics.js) | `node tool/test_topics.js`：後台〈選題〉的資料（`admin_bundle.js` `topics()`）：補標的題目類型、只看最近 21 天、結尾 datecard 的日子（docs.yml） |
 | [test_plan.js](test_plan.js) | `node tool/test_plan.js`：成長計畫的測試（寫稿用現有規則、一次只試一個、停止改回去、新增規則、結束改成採用或不採用、自動開始的條件與排序、寫錯的跳過、網站、你做、不做、我做完了、規則不存在、編號與狀態不對），用暫存的計畫和 playbook，不連網路 |
