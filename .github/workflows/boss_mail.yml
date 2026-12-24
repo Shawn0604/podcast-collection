@@ -4,7 +4,9 @@ name: boss mail
 
 on:
   schedule:
-    - cron: '37 19 * * *'   # 每天 UTC 19:37＝墨爾本早上 6:37（夏令時間；台北 3:37），在英文推薦挑好之後
+    # GitHub 的排程半夜常晚 4 小時以上（12-24 排 06:37，10:50 才寄），所以從半夜開始每小時叫一次：
+    # 墨爾本 04:00 前叫到的直接結束，04:00–06:30 叫到的等到 06:30 再寄，之後叫到的馬上寄；一天只寄一封（用快取記今天寄過了）
+    - cron: '7 13-21 * * *'
   workflow_dispatch:
 
 permissions:
@@ -17,16 +19,56 @@ concurrency:
 jobs:
   send:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 170
     steps:
+      - name: 今天幾號、要不要等
+        id: t
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          export TZ=Australia/Melbourne
+          now=$(( 10#$(date +%H) * 60 + 10#$(date +%M) )); wait=0; go=yes
+          if [ "$EVENT" = schedule ]; then
+            if [ $now -lt 240 ]; then go=no; elif [ $now -lt 390 ]; then wait=$(( 390 - now )); fi
+          fi
+          echo "墨爾本 $(date '+%F %H:%M')，go=$go，等 $wait 分鐘"
+          { echo "day=$(date +%F)"; echo "go=$go"; echo "wait=$wait"; } >> "$GITHUB_OUTPUT"
+      - name: 今天寄過了沒
+        id: sent
+        if: steps.t.outputs.go == 'yes' && github.event_name == 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .boss-mail-sent
+          key: boss-mail-${{ steps.t.outputs.day }}
+          lookup-only: true
+      - name: 決定
+        id: go
+        env:
+          GO: ${{ steps.t.outputs.go }}
+          HIT: ${{ steps.sent.outputs.cache-hit }}
+          WAIT: ${{ steps.t.outputs.wait }}
+        run: |
+          if [ "$GO" != yes ] || [ "$HIT" = true ]; then echo "這次不用寄"; exit 0; fi
+          sleep $(( WAIT * 60 ))
+          echo "send=yes" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
+        if: steps.go.outputs.send == 'yes'
       - uses: actions/setup-node@v4
+        if: steps.go.outputs.send == 'yes'
         with:
           node-version: '22'
-      - run: npm install --no-save --no-package-lock nodemailer@6.9.16
+      - if: steps.go.outputs.send == 'yes'
+        run: npm install --no-save --no-package-lock nodemailer@6.9.16
       - name: 寄給自己
+        if: steps.go.outputs.send == 'yes'
         env:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           CAREER_KEY: ${{ secrets.CAREER_KEY }}
-        run: node tool/boss_mail.mjs
+        run: node tool/boss_mail.mjs && date > .boss-mail-sent
+      - name: 記下今天寄過了
+        if: steps.go.outputs.send == 'yes'
+        uses: actions/cache/save@v4
+        with:
+          path: .boss-mail-sent
+          key: boss-mail-${{ steps.t.outputs.day }}

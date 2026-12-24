@@ -5,7 +5,9 @@ name: english
 
 on:
   schedule:
-    - cron: '41 18 * * *'   # 每天 UTC 18:41＝墨爾本早上 5:41（夏令時間；台北 2:41），起床前挑好
+    # 墨爾本 00:23、02:23、04:23（夏令時間）：GitHub 的排程半夜常晚 4 小時以上（12-24 排 05:41，10:29 才跑），所以提早排、排三次
+    # 今天換過了就跳過，只補還沒整理好的題目
+    - cron: '23 13,15,17 * * *'
   workflow_dispatch:
     inputs:
       fb:
@@ -31,11 +33,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: 今天換過了沒
+        id: d
+        if: github.event_name == 'schedule'
+        run: |
+          if [ "$(node -p "require('./state/english.json').date")" = "$(TZ=Australia/Melbourne date +%F)" ]; then echo "今天換過了"; echo "done=yes" >> "$GITHUB_OUTPUT"; fi
       - name: 換今天的短聽力，馬上推回去
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FB: ${{ inputs.fb }}
-        if: ${{ !startsWith(inputs.only, 'notes') }}
+        if: ${{ !startsWith(inputs.only, 'notes') && steps.d.outputs.done != 'yes' }}
         run: |
           if [ -n "$FB" ]; then node tool/english.js fb "${FB%%:*}" "${FB##*:}"; else node tool/english.js; fi
           bash tool/push_english.sh
@@ -50,7 +57,7 @@ jobs:
       - name: 想聽久一點的 3 支（失敗沿用昨天的）
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        if: ${{ !startsWith(inputs.only, 'notes') && inputs.fb == '' }}
+        if: ${{ !startsWith(inputs.only, 'notes') && inputs.fb == '' && steps.d.outputs.done != 'yes' }}
         run: |
           node tool/english.js long
           bash tool/push_english.sh
