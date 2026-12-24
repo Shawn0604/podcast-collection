@@ -1,9 +1,9 @@
 // 〈統整〉的〈英文〉：替短聽力整理「聽之前先知道」、三題聽力和 4 個用得到的說法（2026-12-24）
-// 使用者：「我是想要學習聽力」→ 先聽、答題、再一句一句聽；說法會進〈三分鐘〉隔幾天考
+// 使用者：「我是想要學習聽力」→ 先聽、答題、再一句一句聽；說法聽原句三選一，隔幾天在〈英文〉再考
 //   node tool/english_notes.js        今天和下一支還沒整理的就整理，存回 data/english/listen.json；english.yml 挑完之後跑
 //   node tool/english_notes.js ID     只整理片單裡的那一支
 // 片單前 20 支是先整理好的（對過英文字幕），不會再跑
-// 為什麼要重聽：AI 會把句子記錯或編出來。每個說法都再切出前後幾十秒請它重新逐字寫一次，對得上才留；題目不給答案請它重新作答，答案一樣才留
+// 為什麼要重聽：AI 會把句子記錯或編出來。每個說法都只切出頁面會播的那 8 秒，請它重新逐字寫一次，對得上才留；題目不給答案請它重新作答，答案一樣才留
 // 只存片語和秒數，不存原句：要聽原句就回到影片那一秒
 // 整理不出來不影響推薦：頁面就跟以前一樣只有影片
 const fs = require('fs');
@@ -80,11 +80,13 @@ async function answer(p, qs) {
 }
 const okQuiz = (q, sec) => q && words(q.q).length >= 4 && Array.isArray(q.o) && q.o.length === 3 && q.o.every(o => words(o).length) && new Set(q.o.map(o => words(o).join(' '))).size === 3 && [0, 1, 2].includes(q.a) && secs(q.at) != null && secs(q.at) < sec && /[\u4e00-\u9fff]/.test(q.x || '');
 
+// 頁面只播這一秒的前 3 秒到後 5 秒，再問「他說了哪一個」，所以只聽這 8 秒，片語真的在裡面才留；時間抓偏了就前後挪 5 秒再聽
 async function verify(p, x) {
-  for (const t of [secs(x.at)].filter(t => t < p.sec)) {
-    const text = await gemini([clip(p.id, t - 15, t + 25), { text: 'Transcribe every word spoken in this clip, verbatim, in English. Output only the transcript.' }], false, CHECK).catch(() => '');
+  const at = secs(x.at);
+  for (const t of [at, at + 5, at - 5].filter(t => t >= 0 && t < p.sec)) {
+    const text = await gemini([clip(p.id, t - 3, t + 5), { text: 'Transcribe every word spoken in this clip, verbatim, in English. Output only the transcript.' }], false, CHECK).catch(() => '');
     await sleep(7000);
-    if (ratio(x.quote, text) >= 0.85 && ratio(x.en, text) >= 0.99) return t;
+    if (ratio(x.en, text) >= 0.99 && ratio(x.quote, text) >= 0.6) return t;
   }
   return null;
 }
@@ -107,7 +109,7 @@ async function notes(p) {
   const pts = a => (Array.isArray(a) ? a : []).map(s => zh(s, 80)).filter(Boolean).slice(0, 3);
   return { why: zh(list.why, 80), notes: { who: zh(list.who, 70), before: pts(list.before), quiz, ph, hear: pts(list.hear) } };
 }
-// 句子要等真的輪到那天才進〈三分鐘〉
+// 句子要等真的輪到那天才進複習
 function archive(st) {
   const p = (st.picks || [])[0]; if (!p || p.long || !p.notes) return;
   const have = new Set((st.phrases || []).map(x => x.k));
