@@ -68,7 +68,7 @@
   // 搜尋：空白隔開的字都要出現；標題有的排前面，再比日期新的
   function find(q, L, mo, S, en) {
     const W = String(q || '').toLowerCase().split(/\s+/).filter(Boolean); if (!W.length) return [];
-    const out = [], add = (g, t, b, u, d, x) => { const T = String(t || '').toLowerCase(), B = [].concat(b).join(' ').toLowerCase(); if (!W.every(w => T.includes(w) || B.includes(w))) return; out.push(Object.assign({ g, t, b: [].concat(b).filter(v => String(v) !== String(t) && W.some(w => String(v).toLowerCase().includes(w))).slice(0, 2), u, d: d || '', r: W.every(w => T.includes(w)) ? 1 : 0 }, x)); };
+    const out = [], add = (g, t, b, u, d, x) => { const T = String(t || '').toLowerCase(), B = [].concat(b, d || '', d ? Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)) : '').join(' ').toLowerCase(); if (!W.every(w => T.includes(w) || B.includes(w))) return; out.push(Object.assign({ g, t, b: [].concat(b).filter(v => String(v) !== String(t) && W.some(w => String(v).toLowerCase().includes(w))).slice(0, 2), u, d: d || '', r: W.every(w => T.includes(w)) ? 1 : 0 }, x)); };
     noteList(S).forEach(x => add('你寫的', x.x, [x.s], '', x.d));
     L = L || {};
     (L.terms || []).forEach(x => add('名詞和主題', x.q, [x.a, x.en], x.u)); (L.topics || []).forEach(x => add('名詞和主題', x.q, [x.a], x.u)); (L.firms || []).forEach(x => add('名詞和主題', x.q, [x.a].concat(x.p), x.u));

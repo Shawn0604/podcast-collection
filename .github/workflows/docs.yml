@@ -98,6 +98,8 @@ jobs:
         run: node tool/test_home_todo.mjs
       - name: 後台選單（每一頁都點得到）
         run: node tool/test_admin_nav.js
+      - name: 後台搜尋（三格共用）
+        run: node tool/test_admin_find.js
       - name: 後台的助手（假的 Gemini）
         run: node tool/test_admin_assistant.mjs
       - name: 統整同步用的 API（讀過、放掉）

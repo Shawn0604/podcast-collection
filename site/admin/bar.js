@@ -1,5 +1,5 @@
 // 後台共用的頂條：統整／早上五分鐘／供應鏈分析（樣式在 bar.css）
-// FMBar.mount({ pf:'all'|'five'|'morning', menu, onSwitch(pf)→true 表示自己處理, onRefresh, onTheme })；FMBar.set(pf)、FMBar.fresh(時間, 讀取中)、FMBar.role(角色, 是不是記住的, 登入的信箱)
+// FMBar.mount({ pf:'all'|'five'|'morning', menu, onSwitch(pf)→true 表示自己處理, onRefresh, onTheme, get(資料) 和 onOpen(種類, 編號)＝搜尋用（find.js） })；FMBar.set(pf)、FMBar.fresh(時間, 讀取中)、FMBar.role(角色, 是不是記住的, 登入的信箱)
 // 記在這台裝置：fm_admin_last＝上次看哪一個（/admin/ 打開時回到那裡，第一次是統整）、fm_role＝角色（擁有者才有「統整」）、fm_admin_theme＝深淺色（三邊共用）
 (() => {
   'use strict';
@@ -110,7 +110,7 @@
   const $ = s => el.querySelector(s);
   function paintTheme() { const b = $('#thm'), m = MODE[mode()]; b.innerHTML = m[0] + '<span class="th-n">' + m[1] + '</span>'; b.setAttribute('aria-label', '深淺色：' + m[1] + '（按一下切換）'); }
   const FMBar = window.FMBar = {
-    isDark, KEEP,
+    isDark, KEEP, opt: () => O, now: () => PF, owner: () => el.dataset.owner === '1',
     keep(k, d, who, at) { if (!who || !KEEP.includes(k)) return; LS.set(KEY(k), null); LS.set(KEY(k), JSON.stringify({ v: 1, who, at, d: k === 'overview' ? noNames(d) : d })); },
     kept(k, who) { try { const c = JSON.parse(LS.get(KEY(k)) || 'null'); if (c && c.v === 1 && c.who === who && c.at <= Date.now() && c.d) return c; } catch (e) { /* 壞掉的就當沒有 */ } LS.set(KEY(k), null); return null; },
     drop() { KEEP.forEach(k => LS.set(KEY(k), null)); },
@@ -119,7 +119,7 @@
       el.innerHTML = '<div class="tb-in"><button type="button" class="tb-i" id="menu" aria-label="打開選單" aria-expanded="false" aria-controls="side">' + S('<path d="M4 7h16M4 12h16M4 17h16"/>', 22) + '</button>'
         + '<a class="tb-b" href="/admin/"><img src="/icons/favicon.svg" alt="">後台</a>'
         + '<div class="tb-s" role="navigation" aria-label="切換後台">' + TABS.map(t => '<a href="' + t[3] + '" data-bar="' + t[0] + '" class="tb-' + t[0] + '" aria-label="' + t[1] + '"><span class="tb-lg">' + t[1] + '</span><span class="tb-sh">' + t[2] + '</span></a>').join('') + '</div>'
-        + '<span class="tb-sp"></span><button type="button" class="tb-i" id="fresh" title="重新讀取這一頁的資料">' + REF + '<span class="fr-t">更新</span></button><button type="button" class="tb-i" id="thm"></button>'
+        + '<span class="tb-sp"></span><button type="button" class="tb-i" id="find" aria-label="搜尋" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">' + S('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>') + '<span class="tb-fl">搜尋</span><kbd>' + (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K') + '</kbd></button><button type="button" class="tb-i" id="fresh" title="重新讀取這一頁的資料">' + REF + '<span class="fr-t">更新</span></button><button type="button" class="tb-i" id="thm"></button>'
         + '<a class="tb-site" target="_blank" rel="noopener">打開網站 ↗</a>'
         // 帳號：先看到身分，按開才是信箱（使用者 2026-12-24：「登入應該是要顯示管理者 之後才是我的帳號」；成熟後台都放右上角，登出也在這裡）
         + '<div class="tb-a"><button type="button" class="tb-i" id="acct" aria-haspopup="true" aria-expanded="false" aria-controls="acctm" hidden><i class="tb-av" aria-hidden="true">' + S('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.6-4 3.6-6.2 7.5-6.2s6.9 2.2 7.5 6.2"/>', 15) + '</i><span class="tb-r"></span></button>'
@@ -135,6 +135,7 @@
       this.role(LS.get('fm_role') || (o.demo ? 'owner' : ''), true);
       this.set(o.pf, o.keep); paintTheme();
       $('.tb-s').addEventListener('click', e => { const a = e.target.closest('a[data-bar]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; if (O.onSwitch && O.onSwitch(a.dataset.bar)) e.preventDefault(); });
+      $('#find').onclick = () => window.FMFind && window.FMFind.open();
       $('#fresh').onclick = () => O.onRefresh && O.onRefresh();
       // 只有淺色、深色，預設淺色，不跟系統（使用者 2026-12-24：「這個自動也很奇怪 直接預設為淺 另外一個模式為深 就好」）
       $('#thm').onclick = () => { const t = isDark() ? 'light' : 'dark'; root.setAttribute('data-theme', t); LS.set('fm_admin_theme', t); paintTheme(); if (O.onTheme) O.onTheme(); };

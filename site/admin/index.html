@@ -619,6 +619,7 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&(!l||l==
 <body>
 <header class="tb"></header>
 <script src="/admin/bar.js"></script>
+<script src="/admin/find.js"></script>
 <div class="shell"><nav class="side" id="side" aria-label="後台頁面"></nav>
 <div class="col"><nav class="subtabs" id="subtabs" aria-label="同一項裡的頁面" hidden></nav><main id="main"><div class="card"><div class="sk" style="width:30%"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></main></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -626,7 +627,13 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&(!l||l==
 <script src="/admin/timeline.js"></script>
 <script>
 FMBar.mount({ pf: localStorage.getItem('fm_admin_last') === 'morning' ? 'morning' : 'five', keep: true, menu: true, onRefresh: () => refreshAll(false), onTheme: () => { if (typeof drawEdges === 'function') drawEdges(); },
-  onSwitch: pf => { if (pf === 'all') return false; if (pf !== PF) setPF(pf); show(pf === 'morning' ? 'mhome' : 'home'); window.scrollTo(0, 0); return true; } });
+  onSwitch: pf => { if (pf === 'all') return false; if (pf !== PF) setPF(pf); show(pf === 'morning' ? 'mhome' : 'home'); window.scrollTo(0, 0); return true; },
+  // 搜尋（find.js）：資料用這頁讀過的；點影片、讀者就到那一頁，再打開側欄
+  get: k => k === 'subscribers' && SUBS ? { subscribers: SUBS } : get(k), onOpen: (k, id) => { if (k !== 'video' && k !== 'sub') return false; const t = k === 'video' ? 'videos' : 'subs'; if (CUR !== t) { show(t); window.scrollTo(0, 0); } openFound(k, id); return true; } });
+async function openFound(k, id) {
+  if (k === 'sub') return openSub(id);
+  try { const r = await get('reach'), v = videosOf(r).find(x => x.title === id); if (v) openVideo(v, r); else toast('這支影片已經不在最近 30 天的紀錄裡', false); } catch (e) { toast('影片讀不到，重新整理再試一次', false); }
+}
 const $ = s => document.querySelector(s);
 const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const main = $('#main');
@@ -3233,7 +3240,7 @@ setInterval(() => {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && AUTO_TABS.includes(CUR) && !document.querySelector('.drawer, .modal')
   && Date.now() - Math.min(Date.now(), ...(TAB_SRC[CUR] || []).map(p => GOT[p] || Date.now())) > 5 * 60e3) refreshAll(true); });
 const first = location.hash.slice(1);
-meReady.then(() => show(first || (PF === 'morning' ? 'mhome' : 'home')));  // 沒指定頁面：回到上次看的平台
+meReady.then(() => { show(first || (PF === 'morning' ? 'mhome' : 'home')); const o = window.FMFind && FMFind.take(); if (o && (o[0] === 'video' || o[0] === 'sub')) openFound(o[0], o[1]); });  // 沒指定頁面：回到上次看的平台
 // 先在背景把「今天」和「訂閱者」讀好，切過去就不用等；別的分頁也要知道今天這期（訂閱者的「看他收到的」）和登入的人
 (first && first !== 'today' && first !== 'home' ? loadToday() : Promise.resolve()).catch(() => {})
   .then(() => get('morning').catch(() => {}))  // 另一個平台也先讀好
