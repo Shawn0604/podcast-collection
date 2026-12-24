@@ -5,6 +5,7 @@
 //   ACTION=test      送一則測試私訊給 TELEGRAM_OWNER_CHAT
 //   ACTION=dry       請 https://fiveminute.today/health/tick 用現在的資料判斷一次（dry：不修、不私訊、不叫 Claude），印出結果。要 SEND_API_KEY
 //   ACTION=comments  請 /comments/tick 看現在會通知哪些 Facebook 留言（dry：不私訊、不改記憶）。要 SEND_API_KEY
+//   ACTION=voice FILES=_shorts/日期-tts.json  短影音旁白的數字重配後還是念錯、或沒辦法核對時私訊（short.yml；tool/voice_check.py），都對就不吵
 //   ACTION=report    請 /health/tick 現在私訊一份昨天的日報。要 SEND_API_KEY
 //   ACTION=webhook   設定選單：setWebhook 到 functions/telegram/webhook.js（驗證碼由 SEND_API_KEY 算）、送出 9 個按鈕（lib/bot_views.mjs；改了選單要再跑）；
 //                    不登記指令清單（左下「選單」鍵跳出的清單和按鈕重複、會擋畫面，使用者 2026-11-28），打 /status 這類指令照樣可以用
@@ -31,6 +32,16 @@ async function send(text) {
 
 async function main() {
   const action = env.ACTION || 'forward';
+  if (action === 'voice') {
+    const f = String(env.FILES || '').trim(), v = (fs.existsSync(f) && JSON.parse(fs.readFileSync(f, 'utf8')).voice) || {};
+    const left = (v.scenes || []).filter(x => (x.left || []).length);
+    if (!left.length && !v.skipped) { console.log('旁白數字都對' + ((v.scenes || []).length ? '（重配過 ' + v.scenes.length + ' 場）' : '') + '，不用私訊'); return; }
+    await send('🔊 <b>短影音旁白的數字請聽一下</b>　' + esc(f.replace(/^.*\//, '').replace(/-tts\.json$/, '')) + '\n'
+      + left.map(x => '• 可能念錯 <b>' + esc(x.left.join('、')) + '</b>（重配 ' + x.tries + ' 次' + (x.quota ? '，額度用完或服務出錯' : '') + '）\n稿子：' + esc(x.text) + '\n聽到：' + esc(x.heard)).join('\n')
+      + (v.skipped ? '• 這支沒有核對到：' + esc(v.skipped) : '') + '\n影片照常發');
+    console.log('已私訊旁白數字');
+    return;
+  }
   if (action === 'report') {
     const r = await fetch('https://fiveminute.today/health/tick', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: env.SEND_API_KEY, test: 'report' }) });
     const j = await r.json().catch(() => ({}));

@@ -41,7 +41,9 @@ def narrate(script, out):
         for i, b in enumerate(scenes):
             wav = out / f'edge_{i}.wav'
             if not wav.exists():
+                wav.with_suffix('.ok').unlink(missing_ok=True)
                 tts_edge(scene_text(b['lines']), wav)
+            sv.check_voice(scene_text(b['lines']), wav, tts_edge, {'scenes': []}, [sv.VOICE_RETRY_ALL])  # 數字核對和正式聲音走同一段程式，試做時也驗得到
             wavs.append(wav)
         return wavs, 'edge'
     # Gemini：交給 short_video.narrate（快取、每分鐘額度、整支換模型都在那裡）。每句後面補逗號，語調才會分句

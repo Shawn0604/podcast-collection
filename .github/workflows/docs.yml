@@ -82,6 +82,8 @@ jobs:
         run: node tool/test_youtube.js
       - name: 短版與開頭輪流試測試（不做影片）
         run: node tool/test_clips.js
+      - name: 短影音旁白數字核對的測試（不裝語音辨識）
+        run: node tool/test_voice_check.js
       - name: 信件 C 版排版測試
         run: node tool/test_email_c.js
       - name: 中文句尾不放句號

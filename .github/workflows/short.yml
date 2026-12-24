@@ -185,10 +185,26 @@ jobs:
           path: _shorts/work
           key: short-${{ hashFiles(format('{0}/short.json', steps.d.outputs.dir)) }}
           restore-keys: short-
+      # 旁白數字核對（tool/voice_check.py，2026-12-24）：語音辨識 faster-whisper small（開源，在 runner 上跑，不花 Gemini 額度）。
+      # 模型約 460MB，快取起來；裝不起來就不核對、影片照做，並私訊使用者
+      - uses: actions/cache@v4
+        if: steps.d.outputs.go == 'yes' && steps.d.outputs.lang == 'zh'
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-small-1
+      - name: Install voice check
+        if: steps.d.outputs.go == 'yes' && steps.d.outputs.lang == 'zh'
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          P="faster-whisper==1.2.1 pypinyin==0.56.0"
+          python3 -m pip install -q $P || python3 -m pip install -q --break-system-packages $P
+          python3 -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8')"
       - name: Build video
         if: steps.d.outputs.go == 'yes'
         env:
           TTS_ENGINE: ${{ steps.d.outputs.tts }}   # 空白＝Gemini；edge＝試聽聲音（不放網址、不發文）
+          HF_HUB_OFFLINE: '1'   # 辨識模型上一步已經下載好；沒下載到就直接不核對，不在這裡等
         run: |
           which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
           sudo apt-get install -y -qq fonts-noto-cjk >/dev/null || true
@@ -258,6 +274,16 @@ jobs:
         run: |
           npx -y wrangler@3 pages project create fiveminute-shorts --production-branch=main 2>/dev/null || echo "專案已存在"
           npx -y wrangler@3 pages deploy _site_shorts --project-name=fiveminute-shorts --branch=main --commit-dirty=true
+      # 重配後還是念錯、或沒核對到才私訊；不擋發文（傍晚那支離第一次發文還有幾小時，來得及處理）
+      - name: Voice check notice
+        if: steps.d.outputs.go == 'yes' && steps.d.outputs.lang == 'zh' && steps.d.outputs.example != 'yes' && steps.d.outputs.tts != 'edge'
+        continue-on-error: true
+        run: node tool/health_notify.js
+        env:
+          ACTION: voice
+          FILES: _shorts/${{ steps.d.outputs.date }}${{ steps.d.outputs.suf }}-tts.json
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
       - name: Post
         if: (steps.d.outputs.go == 'yes' || steps.d.outputs.go == 'reuse') && steps.d.outputs.post == 'yes'
         run: node tool/short_post.js "${{ steps.d.outputs.dir }}"
