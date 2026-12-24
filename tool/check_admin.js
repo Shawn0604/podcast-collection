@@ -88,6 +88,11 @@ async function main() {
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, tab + '-' + width + '.png'), fullPage: true }); }
     }
     // 收合的選單（寬度 1000 以下）：打開後要蓋滿整個高度，每一項都點得到
+    if (width === 1280) {  // 頂條六格：每一種寬度都放得下（2026-12-25 六格剛加上時 923 溢出，使用者的視窗就是 923）
+      const bad = [];
+      for (let w = 320; w <= 1400; w += 9) { await page.setViewportSize({ width: w, height: 800 }); if (await page.evaluate(() => [...document.querySelectorAll('.tb-in, .tb-s')].some(e => e.scrollWidth > e.clientWidth + 1) || document.querySelector('.tb').scrollWidth > innerWidth)) bad.push(w); }
+      if (bad.length) problems.push('頂條放不下：寬度 ' + bad.join('、'));
+    }
     if (width <= 1000) {
       await page.setViewportSize({ width, height: 800 });
       await page.evaluate(() => window.scrollTo(0, 0));
