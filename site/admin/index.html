@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="/admin/bar.css">
 <script>try{document.documentElement.setAttribute('data-theme','light');if(localStorage.getItem('fm_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');
 /* 網址沒指定頁面、上次看的是統整（或第一次打開）：擁有者直接到〈統整〉；第一次還不知道角色，等 get('me') 回來再轉 */
-var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&(!l||l==='all')){if(localStorage.getItem('fm_role')==='owner')location.replace('/admin/boss/');else window.FM_ALL=true}}catch(e){}</script>
+var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&l!=='five'&&l!=='morning'){if(localStorage.getItem('fm_role')==='owner')location.replace('/admin/boss/'+(/^(job|en|mo)$/.test(l)?'#'+l:''));else window.FM_ALL=true}}catch(e){}</script>
 <link rel="icon" href="/admin/boss/icon-180.png?v=5"><link rel="apple-touch-icon" href="/admin/boss/icon-180.png?v=5">
 <style>
   :root {
@@ -120,8 +120,6 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&(!l||l==
   dl { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:0; font-size:14px; }
   dt { color:var(--muted); }
   .sk { height:14px; border-radius:6px; background:var(--soft); margin:8px 0; }
-  .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--green); color:#fff; padding:10px 16px; border-radius:12px; font-weight:700; z-index:30; display:none; }
-  .toast.err { background:var(--red); }
   svg text { fill:var(--muted); font-size:10px; }
   .empty { color:var(--muted); text-align:center; padding:18px; }
   /* v2：回饋、菜單熱度、寄信 */
@@ -143,8 +141,6 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&(!l||l==
   .c-email { background:var(--ink2); } .c-both { background:var(--leaf); } .c-line { background:var(--line); }
   .d { font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; } .d.up { color:var(--leaf); } .d.down { color:var(--red); } .d.zero { color:var(--muted); }
   .mi.zero .top b { color:var(--muted); }
-  .modal { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:min(440px, calc(100% - 32px)); background:var(--card); border-radius:16px; padding:20px; z-index:21; box-shadow:0 20px 60px rgba(0,0,0,.3); }
-  .modal input[type=text] { font:inherit; width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--hair); background:var(--bg); color:var(--ink); margin:6px 0 14px; }
   .runs { margin:12px 0 0; padding:0; list-style:none; font-size:14px; }
   .runs li { display:flex; gap:8px; align-items:center; padding:6px 0; border-top:1px solid var(--hair); flex-wrap:wrap; }
   .runs li span.t { color:var(--muted); font-variant-numeric:tabular-nums; }
@@ -620,14 +616,14 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&(!l||l==
 <header class="tb"></header>
 <script src="/admin/bar.js"></script>
 <script src="/admin/find.js"></script>
+<script src="/admin/sure.js"></script>
 <div class="shell"><nav class="side" id="side" aria-label="後台頁面"></nav>
 <div class="col"><nav class="subtabs" id="subtabs" aria-label="同一項裡的頁面" hidden></nav><main id="main"><div class="card"><div class="sk" style="width:30%"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div></main></div></div>
-<div class="toast" id="toast" role="status"></div>
 <script src="/admin/rules.js"></script>
 <script src="/admin/timeline.js"></script>
 <script>
 FMBar.mount({ pf: localStorage.getItem('fm_admin_last') === 'morning' ? 'morning' : 'five', keep: true, menu: true, onRefresh: () => refreshAll(false), onTheme: () => { if (typeof drawEdges === 'function') drawEdges(); },
-  onSwitch: pf => { if (pf === 'all') return false; if (pf !== PF) setPF(pf); show(pf === 'morning' ? 'mhome' : 'home'); window.scrollTo(0, 0); return true; },
+  onSwitch: pf => { if (pf !== 'five' && pf !== 'morning') return false; if (pf !== PF) setPF(pf); show(pf === 'morning' ? 'mhome' : 'home'); window.scrollTo(0, 0); return true; },
   // 搜尋（find.js）：資料用這頁讀過的；點影片、讀者就到那一頁，再打開側欄
   get: k => k === 'subscribers' && SUBS ? { subscribers: SUBS } : get(k), onOpen: (k, id) => { if (k !== 'video' && k !== 'sub') return false; const t = k === 'video' ? 'videos' : 'subs'; if (CUR !== t) { show(t); window.scrollTo(0, 0); } openFound(k, id); return true; } });
 async function openFound(k, id) {
@@ -653,7 +649,8 @@ const ROLE = { owner: '擁有者', admin: '管理員', support: '客服', viewer
 const meReady = get('me').then(m => { ME = m; hydrate(); document.body.dataset.role = m.role; FMBar.role(m.role, false, m.who); if (window.FM_ALL && m.role === 'owner') location.replace('/admin/boss/'); }).catch(() => {});
 fetch('/menu.json').then(r => r.json()).then(m => m.groups.forEach(g => g.items.forEach(i => MENU[i.key] = i.label))).catch(() => {});
 
-function toast(t, ok) { const el = $('#toast'); el.textContent = t; el.className = 'toast' + (ok ? '' : ' err'); el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 3500); }
+// 會改資料的按鈕都走 FMSure（sure.js）：go＝確認後倒數 8 秒才送，did＝直接做、可以復原
+const toast = (t, ok) => FMSure.tell(t, !!ok);
 // 切換不用等（使用者 2026-12-23：「改快載入速度」）：overview、jobs、reach、morning 讀過就先用上次的（這台裝置也存一份，bar.js 的 keep），
 // 超過 30 秒在背景讀新的，讀好直接換上，畫面不清空。fresh＝一定要新的（按「更新於」、等重抓的結果）
 var hydrate = () => FMBar.KEEP.forEach(k => { const c = FMBar.kept(k, ME.who); if (c && !STORE[k]) { STORE[k] = c; GOT[k] = c.at; } });
@@ -694,7 +691,7 @@ function adopt() {
   if (v('reach')) REACH = v('reach');
   if (v('morning') && MORN) { MORN = v('morning'); MORN_AT = Date.now(); }
 }
-const isQuiet = () => !document.querySelector('.drawer, .modal') && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+const isQuiet = () => !document.querySelector('.drawer, dialog[open]') && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
 async function redraw() {
   if (!TABS[CUR] || !(TAB_SRC[CUR] || []).length) return;
   const y = scrollY;
@@ -711,10 +708,7 @@ async function getRaw(path) {
   if (!j.ok) throw new Error(j.msg || j.error || '讀不到資料');
   return j;
 }
-async function act(id, a) {
-  const r = await fetch('/admin/api/action', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify({ id, act: a }) });
-  return r.json().catch(() => ({ ok: false, msg: '出了點問題' }));
-}
+const act = (id, a) => FMSure.post('action', { id, act: a });
 const fail = e => { main.innerHTML = '<div class="card alert"><h2>打不開</h2><p>' + esc(e.message) + '</p><button class="btn" onclick="location.reload()">重新整理</button></div>'; };
 const avatar = s => s.linePic ? '<img class="av" src="' + esc(s.linePic) + '" alt="" referrerpolicy="no-referrer">' : '<span class="av">' + esc((s.lineName || s.email || '?').trim().charAt(0).toUpperCase()) + '</span>';
 const nameOf = s => s.email || s.lineName || 'LINE 讀者';
@@ -1018,10 +1012,7 @@ async function loadRuns() {
     : '<li><span class="t">最近沒有寄信工作</span></li>';
   if (j.runs.some(r => r.status !== 'completed')) { clearTimeout(loadRuns.t); loadRuns.t = setTimeout(loadRuns, 15000); }
 }
-async function sendMail(body) {
-  const r = await fetch('/admin/api/mail', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify(body) });
-  return r.json().catch(() => ({ ok: false, msg: '出了點問題' }));
-}
+const sendMail = body => FMSure.post('mail', body);
 // 寄送紀錄的 mode：live／live-europe／live-americas（各時段正式寄送）、resend（後台單獨重寄）、test
 const shortDT = s => String(s || '').replace(/^\d{4}-(\d{2})-(\d{2})/, (_, m, d) => +m + '/' + +d);  // 2026-11-14 16:27 → 11/14 16:27
 const runMode = m => m === 'live' ? '正式' : m === 'live-europe' ? '正式・歐洲' : m === 'live-americas' ? '正式・美洲' : m === 'resend' ? '單獨重寄' : '測試';
@@ -1039,22 +1030,10 @@ function wireMail(o, left) {
     if (r.ok) setTimeout(loadRuns, 4000);
   };
   const ml = $('#ml'); if (!ml) return;
-  ml.onclick = () => {
-    const scrim = document.createElement('div'); scrim.className = 'scrim';
-    const m = document.createElement('div'); m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
-    m.innerHTML = '<h2>正式補寄 ' + md(o.today) + '</h2><p>會寄今天這期給<b>亞洲時段今天還沒收到的有效訂閱者</b>（' + left + ' 位，Email 和 LINE 都會送），已經收到的人不會重複收到。這是真的信，寄出去就收不回來</p>'
-      + '<label class="note" for="cf">確定的話請輸入「補寄」</label><input type="text" id="cf" autocomplete="off"><div class="row" style="justify-content:flex-end"><button class="btn" id="cx">取消</button><button class="btn pri" id="go" disabled>寄出</button></div>';
-    document.body.append(scrim, m);
-    const close = () => { scrim.remove(); m.remove(); };
-    scrim.onclick = close; m.querySelector('#cx').onclick = close;
-    const cf = m.querySelector('#cf'), go = m.querySelector('#go');
-    cf.focus(); cf.oninput = () => go.disabled = cf.value.trim() !== '補寄';
-    go.onclick = async () => {
-      go.disabled = true;
-      const r = await sendMail({ mode: 'live', confirm: cf.value.trim() });
-      toast(r.msg || (r.ok ? '好了' : '失敗'), r.ok); close();
-      if (r.ok) setTimeout(loadRuns, 4000);
-    };
+  ml.onclick = async () => {
+    const r = await FMSure.go({ key: 'mail', title: '正式補寄 ' + md(o.today), lines: ['會寄今天這期給亞洲時段今天還沒收到的有效訂閱者（' + left + ' 位，Email 和 LINE 都會送），已經收到的人不會重複收到', '這是真的信，寄出去就收不回來'],
+      type: '補寄', yes: '寄出', doing: '寄出', run: () => sendMail({ mode: 'live', confirm: '補寄' }) });
+    if (r && r.ok) setTimeout(loadRuns, 4000);
   };
 }
 
@@ -1319,7 +1298,7 @@ async function renderReach(useCached) {
   const rb = $('#refetch');
   if (rb) rb.onclick = async () => {
     rb.disabled = true; rb.textContent = '抓取中…';
-    const res = await fetch('/admin/api/reach', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: '{}' }).then(x => x.json()).catch(() => ({ ok: false, msg: '出了點問題' }));
+    const res = await FMSure.post('reach');
     toast(res.msg || (res.ok ? '開始抓了' : '失敗'), res.ok);
     if (!res.ok) { rb.disabled = false; rb.textContent = '現在重新抓'; return; }
     $('#rcwhen').textContent = '正在抓各平台的數字，約 1–2 分鐘，好了會自動換上';
@@ -1751,7 +1730,7 @@ const lsJ = (k, v) => { try { if (v === undefined) return JSON.parse(localStorag
 let HIDE = lsJ('fm_home_hide'), SENT = lsJ('fm_home_sent'), HREC = {}, HREC_AT = 0, HIDE_AT = 0, HIDE_OPEN = false;
 const loadHealth = draw => { if (Date.now() - HREC_AT < 60e3) return; const at = HREC_AT = Date.now();
   get('health').then(h => { HREC = (h.state && h.state.items) || {}; if (h.hide && HIDE_AT < at) { HIDE = h.hide; lsJ('fm_home_hide', HIDE); } draw(); }).catch(() => { HREC_AT = 0; }); };
-const postHome = b => fetch('/admin/api/' + (b.wf ? 'rerun' : 'home'), { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify(b) }).then(x => x.json()).catch(() => ({ ok: false, msg: '送不出去，可能登入過期了，重新整理再試' }));
+const postHome = b => FMSure.post(b.wf ? 'rerun' : 'home', b);
 // 今天失敗、部分成功的一項 → 一條待辦（what＝哪裡沒好）
 function itemTip(x, s, now) {
   const late = now >= x.deadline, miss = (x.targets || []).filter(t => t.s === 'fail' || (t.s === 'miss' && late)).map(t => t.label);
@@ -1775,30 +1754,22 @@ function todoHTML(todo, today, now) {
     + (fixed.length ? h3('今天已自動修好', fixed.length) + fixed.map(f => row({ text: esc(fname(f)) }, (f.by === 'claude' ? '交給 Claude 處理' : esc(f.label.replace(/（.*）$/, '')) || '值班助理處理') + (f.ok ? '，' + auHM(f.ok) + ' 恢復' : '，已恢復'))).join('') : '')
     + (hid.length ? '<details' + (HIDE_OPEN ? ' open' : '') + '><summary>收起來的 ' + hid.length + ' 件</summary>' + hid.map(t => row(t, '', act ? '<button type="button" class="td-x" data-show="' + esc(t.k) + '">放回</button>' : '')).join('') + '</details>' : '');
 }
-// 重跑會真的寄信、發文，先講清楚會做什麼再做；資料類的排程直接重跑
-function askFix(f) {
-  return new Promise(done => {
-    const back = document.activeElement, scrim = document.createElement('div'), m = document.createElement('div'); scrim.className = 'scrim'; m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', '重跑' + f.name);
-    m.innerHTML = '<h2>重跑「' + esc(f.name) + '」</h2><p>會做：' + esc(f.label) + '</p><div class="row" style="justify-content:flex-end"><button type="button" class="btn">取消</button><button type="button" class="btn pri">重跑</button></div>';
-    const end = v => { document.removeEventListener('keydown', key); scrim.remove(); m.remove(); if (back && back.isConnected) back.focus(); done(v); }, key = e => { if (e.key === 'Escape') end(false); };
-    document.body.append(scrim, m); document.addEventListener('keydown', key); scrim.onclick = () => end(false);
-    const [no, yes] = m.querySelectorAll('button'); no.onclick = () => end(false); yes.onclick = () => end(true); yes.focus();
-  });
-}
 function wireTodo(todo) {
   const by = k => todo.find(t => t.k === k), box = main.querySelector('.hm-2'), again = () => { if (CUR === 'home') paintHome(); };
   box.querySelectorAll('[data-fix]').forEach(b => b.onclick = async () => {
-    const t = by(b.dataset.fix); if (!t || (!t.fix.wf && !await askFix(t.fix))) return;
-    b.disabled = true; b.textContent = '送出中';
-    const r = await postHome(t.fix.wf ? { wf: t.fix.wf } : { op: 'fix', key: t.fix.key });
-    toast(r.msg || (r.ok ? '開始重跑了' : '沒有送出'), r.ok);
-    if (r.ok) { Object.keys(SENT).forEach(k => { if (Date.now() - SENT[k] > 864e5) delete SENT[k]; }); SENT[t.rec || t.k] = Date.now(); lsJ('fm_home_sent', SENT); again(); }
-    else if (b.isConnected) { b.disabled = false; b.textContent = '重跑'; }
+    const t = by(b.dataset.fix); if (!t) return;
+    const x = t.fix, name = x.wf ? (SCHED.find(s => s.wf === x.wf) || { name: x.wf }).name : x.name, live = () => box.querySelector('[data-fix="' + b.dataset.fix + '"]') || b;
+    const r = await FMSure.go({ key: 'fix:' + t.k, title: '重跑「' + name + '」', lines: x.wf ? '重跑這個排程最近一次失敗的工作' : '會做：' + x.label, yes: '重跑', doing: '重跑',
+      start: () => { const y = live(); y.disabled = true; y.textContent = '送出中'; }, run: () => postHome(x.wf ? { wf: x.wf } : { op: 'fix', key: x.key }) });
+    if (!r) return;
+    if (r.ok) { Object.keys(SENT).forEach(k => { if (Date.now() - SENT[k] > 864e5) delete SENT[k]; }); SENT[t.rec || t.k] = Date.now(); lsJ('fm_home_sent', SENT); }
+    again();
   });
-  const flip = async (k, on) => {
+  const flip = async (k, on, back) => {
     const put = v => { HIDE_AT = Date.now(); if (v) HIDE[k] = OV.today; else delete HIDE[k]; lsJ('fm_home_hide', HIDE); again(); };
     put(on); const r = await postHome({ op: 'hide', k, on });
-    if (r.ok) { toast(on ? '收起來了，在這一塊最下面可以放回' : '放回來了', true); if (r.hide) { HIDE = r.hide; lsJ('fm_home_hide', HIDE); } } else { put(!on); toast(r.msg || '沒存進去', false); }
+    if (r.ok) { if (!back) FMSure.did(on ? '收起來了' : '放回來了', () => flip(k, !on, true)); if (r.hide) { HIDE = r.hide; lsJ('fm_home_hide', HIDE); } } else { put(!on); if (!back) toast(r.msg || '沒存進去', false); }
+    return r;
   };
   box.querySelectorAll('[data-hide]').forEach(b => b.onclick = () => flip(b.dataset.hide, true));
   box.querySelectorAll('[data-show]').forEach(b => b.onclick = () => flip(b.dataset.show, false));
@@ -2369,13 +2340,12 @@ async function renderResearch(useCached) {
   main.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { show(b.dataset.go); window.scrollTo(0, 0); });
   main.querySelectorAll('[data-plan]').forEach(b => b.onclick = async () => {
     const a = b.dataset.a, it = plan.find(x => x.id === b.dataset.plan) || {};
-    const ask = a === 'start' ? '開始執行「' + it.title + '」？\n按下去：' + ((PLAN_TYPE[it.type] || [])[1] || '')
-      : a === 'drop' ? (it.status === 'measuring' ? '停止「' + it.title + '」？規則會改回開始前，明天起照舊寫' : it.status === 'running' ? '取消「' + it.title + '」？' : '「' + it.title + '」不要試？之後不會再提')
-      : '「' + it.title + '」做完了？之後 14 天看效果';
-    if (!confirm(ask)) return;
-    main.querySelectorAll('[data-plan="' + b.dataset.plan + '"]').forEach(x => x.disabled = true);
-    const res = await fetch('/admin/api/plan', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify({ id: b.dataset.plan, action: a }) }).then(x => x.json()).catch(() => ({ ok: false, msg: '出了點問題' }));
-    toast(res.msg || (res.ok ? '已送出' : '失敗'), res.ok);
+    const w = a === 'start' ? ['開始執行「' + it.title + '」', (PLAN_TYPE[it.type] || [])[1] || '', '開始執行', '開始']
+      : a === 'drop' ? (it.status === 'measuring' ? ['停止「' + it.title + '」', '規則會改回開始前，明天起照舊寫', '停止', '停止'] : it.status === 'running' ? ['取消「' + it.title + '」', '會記成不做，之後不會再提同一個', '取消執行', '取消'] : ['不試「' + it.title + '」', '之後不會再提', '不要試', '送出'])
+      : ['「' + it.title + '」做完了', '之後 14 天看效果', '做完了', '送出'];
+    const lock = on => main.querySelectorAll('[data-plan="' + b.dataset.plan + '"]').forEach(x => x.disabled = on);
+    const res = await FMSure.go({ key: 'plan:' + b.dataset.plan, title: w[0], lines: w[1], yes: w[2], doing: w[3], start: () => lock(true), run: () => FMSure.post('plan', { id: b.dataset.plan, action: a }) });
+    if (!res) return;
     if (!res.ok) main.querySelectorAll('[data-plan="' + b.dataset.plan + '"]').forEach(x => x.disabled = false);
     else b.closest('.rs-item').insertAdjacentHTML('beforeend', '<p class="rs-state">已送出，約 3 分鐘後這一頁會更新，Telegram 也會通知</p>');
   });
@@ -2440,10 +2410,9 @@ async function renderAssist(useCached) {
   wireTips(main);
   main.querySelectorAll('[data-rule]').forEach(b => b.onclick = async () => {
     const approve = b.dataset.d === 'approve';
-    if (!confirm(approve ? '同意這條建議？規則會改好，明天寫稿就照新的' : '不要這條建議？維持現狀，之後不會再提')) return;
-    main.querySelectorAll('[data-rule="' + b.dataset.rule + '"]').forEach(x => x.disabled = true);
-    const res = await fetch('/admin/api/rules', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify({ id: b.dataset.rule, decision: b.dataset.d }) }).then(x => x.json()).catch(() => ({ ok: false, msg: '出了點問題' }));
-    toast(res.msg || (res.ok ? '已送出' : '失敗'), res.ok);
+    const res = await FMSure.go({ key: 'rule:' + b.dataset.rule, title: approve ? '同意這條建議' : '不要這條建議', lines: approve ? '規則會改好，明天寫稿就照新的' : '維持現狀，之後不會再提', yes: approve ? '同意' : '不要', doing: '送出',
+      start: () => main.querySelectorAll('[data-rule="' + b.dataset.rule + '"]').forEach(x => x.disabled = true), run: () => FMSure.post('rules', { id: b.dataset.rule, decision: b.dataset.d }) });
+    if (!res) return;
     if (!res.ok) main.querySelectorAll('[data-rule="' + b.dataset.rule + '"]').forEach(x => x.disabled = false);
   });
 }
@@ -2708,24 +2677,9 @@ function deliveryCard(s, d) {
     + '<p class="note" style="margin:10px 0 0">' + note + '</p></div>';
 }
 // 單獨重寄：真的信，要輸入「重寄」（API 和 Apps Script 會再檢查一次）
-function resendModal(s, latest) {
-  const got = (s.lastSent || '') === latest;
-  const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.style.zIndex = 60;
-  const m = document.createElement('div'); m.className = 'modal'; m.style.zIndex = 61; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
-  m.innerHTML = '<h2>重寄 ' + md(latest) + ' 給 ' + esc(nameOf(s)) + '</h2><p>只寄給<b>這一位</b>' + (s.channel === 'line' ? '（LINE）' : s.channel === 'both' ? '（Email，並推 LINE）' : '（Email）') + '，其他人不受影響。'
-    + (got ? '他今天<b>已經寄過</b>，會再收到一封一樣的。' : '他今天還沒收到；寄出後，晚一點的時段不會再寄一次。') + '這是真的信，寄出去就收不回來。</p>'
-    + '<label class="note" for="rf">確定的話請輸入「重寄」</label><input type="text" id="rf" autocomplete="off"><div class="row" style="justify-content:flex-end"><button class="btn" id="rx">取消</button><button class="btn pri" id="rgo" disabled>寄出</button></div>';
-  document.body.append(scrim, m);
-  const close = () => { scrim.remove(); m.remove(); };
-  scrim.onclick = close; m.querySelector('#rx').onclick = close;
-  const rf = m.querySelector('#rf'), go = m.querySelector('#rgo');
-  rf.focus(); rf.oninput = () => go.disabled = rf.value.trim() !== '重寄';
-  go.onclick = async () => {
-    go.disabled = true;
-    const r = await sendMail({ mode: 'resend', id: s.id, confirm: rf.value.trim() });
-    toast(r.msg || (r.ok ? '好了' : '失敗'), r.ok); close();
-  };
-}
+const resendModal = (s, latest) => FMSure.go({ key: 'resend:' + s.id, title: '重寄 ' + md(latest) + ' 給 ' + nameOf(s),
+  lines: ['只寄給這一位' + (s.channel === 'line' ? '（LINE）' : s.channel === 'both' ? '（Email，並推 LINE）' : '（Email）') + '，其他人不受影響，' + ((s.lastSent || '') === latest ? '他今天已經寄過，會再收到一封一樣的' : '他今天還沒收到，寄出後晚一點的時段不會再寄一次'), '這是真的信，寄出去就收不回來'],
+  type: '重寄', yes: '寄出', doing: '寄出', run: () => sendMail({ mode: 'resend', id: s.id, confirm: '重寄' }) });
 async function openSub(id) {
   const close = () => { scrim.remove(); dr.remove(); };
   const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.onclick = close;
@@ -2747,7 +2701,7 @@ async function openSub(id) {
     // 待確認：2026-12-23 起訂閱不用驗證，每小時自動開通；等不及可以在這裡按
     + (s.status === 'active' ? (can('act:stop') ? '<button class="btn" data-a="stop">停用</button>' : '') : (can('act:resume') ? '<button class="btn" data-a="resume">' + (s.status === 'pending' ? '直接開通' : '恢復訂閱') + '</button>' : ''))
     + (can('act:delete') ? '<button class="btn danger" data-a="delete">刪除所有資料</button>' : '')
-    + (can('full') ? '' : '<span class="note">你是' + ROLE[ME.role] + '，只能看</span>') + '</div><p class="note" style="margin:10px 0 0">「看他收到的」是他的個人版（只能看）。「重寄」只寄給這一位（Email，有綁 LINE 也推），今天收過也會再收到一次，要輸入「重寄」確認。刪除會連同評分、想追、個人版一起刪掉，不能復原。</p></div>'
+    + (can('full') ? '' : '<span class="note">你是' + ROLE[ME.role] + '，只能看</span>') + '</div><p class="note" style="margin:10px 0 0">「看他收到的」是他的個人版（只能看）。「重寄」只寄給這一位（Email，有綁 LINE 也推），今天收過也會再收到一次。每個動作按確定之後有 8 秒可以復原，刪除過了 8 秒就救不回來</p></div>'
     + deliveryCard(s, d)
     + '<div class="card"><h2>評分與意見</h2>' + (d.ratings.length ? d.ratings.map(r => '<p style="margin:0 0 8px"><b>' + md(r.date) + '</b> ' + (r.v === 'up' ? '👍' : r.v === 'down' ? '👎' : '') + ' ' + esc(r.text) + '</p>').join('') : '<p class="empty">沒有</p>') + '</div>'
     + '<div class="card"><h2>想追</h2>' + (d.wishes.length ? d.wishes.map(w => '<p style="margin:0 0 8px"><b>' + esc(w.date) + '</b> ' + esc(w.text) + '</p>').join('') : '<p class="empty">沒有</p>') + '</div>';
@@ -2756,13 +2710,13 @@ async function openSub(id) {
   if (rs) rs.onclick = () => resendModal(s, latest);
   dr.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
     const a = b.dataset.a;
-    if (a === 'delete' && prompt('會刪除 ' + nameOf(s) + ' 的訂閱和所有相關紀錄，不能復原。確定的話請輸入「刪除」') !== '刪除') return;
-    if (a === 'stop' && !confirm('停用 ' + nameOf(s) + ' 的訂閱？')) return;
-    b.disabled = true;
-    const r = await act(s.id, a);
-    toast(r.msg || (r.ok ? '好了' : '失敗'), r.ok);
+    const w = { link: ['寄登入連結給 ' + nameOf(s), '他會收到一封可以登入設定頁的信', '寄出', '寄出'], stop: ['停用 ' + nameOf(s) + ' 的訂閱', '他不會再收到日報，之後可以在這裡恢復', '停用', '停用'],
+      resume: [(s.status === 'pending' ? '開通 ' : '恢復 ') + nameOf(s) + ' 的訂閱', '下一期開始寄給他', s.status === 'pending' ? '開通' : '恢復訂閱', s.status === 'pending' ? '開通' : '恢復'],
+      delete: ['刪除 ' + nameOf(s) + ' 的所有資料', '訂閱、評分、想追、個人版都會一起刪掉，刪掉之後救不回來', '刪除', '刪除'] }[a];
+    const r = await FMSure.go({ key: 'sub:' + s.id, title: w[0], lines: w[1], yes: w[2], doing: w[3], danger: a === 'delete', type: a === 'delete' ? '刪除' : '', start: () => { b.disabled = true; }, run: () => act(s.id, a) });
+    if (!r) return;
     b.disabled = false;
-    if (r.ok && a !== 'link') { SUBS = null; close(); renderSubs(); }
+    if (r.ok && a !== 'link') { SUBS = null; close(); if (CUR === 'subs') renderSubs(); }
   });
 }
 
@@ -2807,17 +2761,17 @@ async function renderTeam() {
       + (t ? '<a data-sub="' + esc(a.target) + '" style="cursor:pointer">' + esc(nameOf(t)) + '</a>' : esc(a.target === 'owner' ? '擁有者' : a.target || '—')) + '</td><td class="note">' + esc(/^team-/.test(a.act) ? a.note.replace(/\b(admin|support|viewer|owner)\b/g, r => ROLE[r]).replace(/^on$/, '打開').replace(/^off$/, '關掉') : a.note) + '</td></tr>'; }).join('') + '</table></div>'
     : '<p class="empty">還沒有紀錄</p>') + '</div>' : '';
   $('#tbody').innerHTML = team + mine + perm + log;  // 先看有哪些管理者，再看自己的帳號（使用者 2026-12-24）
-  const save = async body => {
-    const r = await fetch('/admin/api/team', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify(body) }).then(x => x.json()).catch(() => ({ ok: false, msg: '出了點問題' }));
-    toast(r.msg || (r.ok ? '好了' : '失敗'), r.ok); return r;
-  };
-  const nf = $('#mynf'); if (nf) nf.onchange = async () => { nf.disabled = true; const r = await save({ op: 'notify', notify: nf.checked }); if (!r.ok) nf.checked = !nf.checked; nf.disabled = false; };
-  document.querySelectorAll('[data-role]').forEach(sel => sel.onchange = async () => { const r = await save({ op: 'update', email: sel.dataset.role, role: sel.value }); if (r.ok) renderTeam(); });
-  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { if (!confirm('把 ' + b.dataset.rm + ' 移出後台？之後他打不開後台的任何資料')) return; const r = await save({ op: 'remove', email: b.dataset.rm }); if (r.ok) renderTeam(); });
+  const save = body => FMSure.post('team', body), team_ = o => FMSure.go(o).then(r => { if (r && r.ok && CUR === 'team') renderTeam(); return r; });
+  const nf = $('#mynf'); if (nf) nf.onchange = async () => { nf.disabled = true; const on = nf.checked, r = await save({ op: 'notify', notify: on }); nf.disabled = false;
+    if (!r.ok) { nf.checked = !on; return toast(r.msg || '沒存進去', false); }
+    FMSure.did(on ? '之後會寄通知信給你' : '不再寄通知信', () => save({ op: 'notify', notify: !on }).then(x => { if (x.ok) nf.checked = !on; return x; })); };
+  document.querySelectorAll('[data-role]').forEach(sel => { const was = sel.value; sel.onchange = async () => { const to = sel.value, back = () => { sel.value = was; };
+    const r = await team_({ key: 'team:' + sel.dataset.role, title: '把 ' + sel.dataset.role + ' 改成' + ROLE[to], lines: '原本是' + ROLE[was] + '，改了最多 1 分鐘後生效', yes: '改成' + ROLE[to], doing: '更改', back, run: () => save({ op: 'update', email: sel.dataset.role, role: to }) }); if (r && !r.ok) back(); }; });
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => team_({ key: 'team:' + b.dataset.rm, title: '把 ' + b.dataset.rm + ' 移出後台', lines: '之後他打不開後台的任何資料', yes: '移除', doing: '移除', danger: true, run: () => save({ op: 'remove', email: b.dataset.rm }) }));
   const add = $('#nadd'); if (add) add.onclick = async () => {
     const email = $('#ne').value.trim(); if (!email) return $('#ne').focus();
-    add.disabled = true; const r = await save({ op: 'add', email, name: $('#nn').value.trim(), role: $('#nr').value, notify: false }); add.disabled = false;
-    if (r.ok) renderTeam();
+    const role = $('#nr').value, name = $('#nn').value.trim();
+    team_({ key: 'team:' + email, title: '讓 ' + email + ' 進後台', lines: '角色是' + ROLE[role] + '，' + { admin: '讀者和寄信的事都能做', support: '能處理單一讀者', viewer: '只能看數字' }[role], yes: '加入', doing: '加入', run: () => save({ op: 'add', email, name, role, notify: false }) });
   };
   document.querySelectorAll('#tbody [data-sub]').forEach(a => a.onclick = () => openSub(a.dataset.sub));
 }
@@ -3183,12 +3137,12 @@ $('#side').addEventListener('click', e => { const b = e.target.closest('button[d
 (() => {
   let sx = 0, sy = 0, st = 0, ok = false;
   const scrollsX = el => { for (; el && el !== document.body; el = el.parentElement) {
-    if (el.matches && el.matches('input, textarea, select, .drawer, .modal, .side')) return true;
+    if (el.matches && el.matches('input, textarea, select, .drawer, dialog, .side')) return true;
     if (el.scrollWidth > el.clientWidth + 4 && /(auto|scroll)/.test(getComputedStyle(el).overflowX)) return true; } return false; };
   document.addEventListener('touchstart', e => {
     if (e.touches.length !== 1) { ok = false; return; }
     const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now();
-    ok = main.contains(e.target) && sx > 24 && sx < window.innerWidth - 24 && !document.querySelector('.drawer, .modal') && !scrollsX(e.target);
+    ok = main.contains(e.target) && sx > 24 && sx < window.innerWidth - 24 && !document.querySelector('.drawer, dialog[open]') && !scrollsX(e.target);
   }, { passive: true });
   document.addEventListener('touchend', e => {
     if (!ok) return; ok = false;
@@ -3237,7 +3191,7 @@ setInterval(() => {
   if (AUTO_TABS.includes(CUR) && quiet && Date.now() - t > 5 * 60e3) refreshAll(true);
 }, 30e3);
 // 切回這個分頁（瀏覽器分頁）時，超過 5 分鐘就馬上重讀
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && AUTO_TABS.includes(CUR) && !document.querySelector('.drawer, .modal')
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && AUTO_TABS.includes(CUR) && !document.querySelector('.drawer, dialog[open]')
   && Date.now() - Math.min(Date.now(), ...(TAB_SRC[CUR] || []).map(p => GOT[p] || Date.now())) > 5 * 60e3) refreshAll(true); });
 const first = location.hash.slice(1);
 meReady.then(() => { show(first || (PF === 'morning' ? 'mhome' : 'home')); const o = window.FMFind && FMFind.take(); if (o && (o[0] === 'video' || o[0] === 'sub')) openFound(o[0], o[1]); });  // 沒指定頁面：回到上次看的平台

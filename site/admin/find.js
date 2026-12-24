@@ -6,17 +6,19 @@
   'use strict';
   // 每一頁：平台、id、名字、別的叫法。名字要和 index.html 的 PAGE_NAME 一樣（test_admin_find.js 會比對，新增頁面沒加進來會擋）
   const PAGES = [
-    ['all', '', '首頁', '待辦 目標 總覽'], ['all', 'job', '求職進度', '投履歷 應徵 面試 公司 SEEK LinkedIn'], ['all', 'en', '英文聽力', '單字 聽力 複習 english'], ['all', 'mo', '勵志影片', '自律 財富 重點'],
-    ['all', 'go', '今日重點', '新概念 寫一句 筆記 不得不知道'], ['all', 'today', '今日排程', '時間表 幾點 重跑'],
+    ['all', '', '首頁', '待辦 目標 總覽'], ['all', 'go', '今日重點', '新概念 寫一句 筆記 不得不知道'], ['all', 'today', '今日排程', '時間表 幾點 重跑'],
+    ['job', 'job', '總覽', '求職進度 投履歷 應徵 seek linkedin'], ['job', 'job/wait', '等回覆', '求職進度 追蹤信 放掉 面試'], ['job', 'job/all', '投遞紀錄', '求職進度 公司 職位 應徵'],
+    ['en', 'en', '今天這支', '英文聽力 english 單字'], ['en', 'en/rv', '複習', '英文聽力 句子'], ['en', 'en/more', '更多可以聽的', '英文聽力 長對談 喜歡過的'],
+    ['mo', 'mo', '全部', '勵志影片 重點'], ['mo', 'mo/mind', '心態', '勵志影片'], ['mo', 'mo/know', '認知', '勵志影片'], ['mo', 'mo/self', '自律', '勵志影片'], ['mo', 'mo/money', '財富', '勵志影片'], ['mo', 'mo/people', '人物', '勵志影片'],
     ['five', 'home', '首頁', '待辦 目標 總覽'], ['five', 'schedule', '發文時間表', '排程 幾點 日曆 社群'], ['five', 'videos', '影片', '短影音 觀看 成績 reels shorts'], ['five', 'subs', '訂閱者', '讀者 名單 email line'],
     ['five', 'growth', '訂閱人數', '成長 走勢 來源'], ['five', 'reach', '成果', '觀看 曝光 追蹤 facebook instagram youtube threads'], ['five', 'audience', '受眾', '年齡 性別 地區 觀眾'], ['five', 'quality', '影片品質', '檢查 分數'],
     ['five', 'topics', '選題', '題目 主題'], ['five', 'research', '研究', '等你決定 提案 實驗'], ['five', 'iterate', '自動迭代', '調整 改版'], ['five', 'feedback', '讀者意見', '回饋 評分 留言'], ['five', 'menu', '主題熱度', '勾選 主題'],
     ['five', 'flow', '出片流程', '運作流程 步驟'], ['five', 'today', '今天的流程', '運作流程 進度'], ['five', 'log', '每日紀錄', '紀錄 寄送'], ['five', 'how', '整個專案', '運作方式 說明'], ['five', 'assist', '助理', '值班 自動修復'],
     ['five', 'team', '管理者', '人員 權限 帳號 設定'], ['five', 'quota', '額度', '用量 gemini claude 設定'],
     ['morning', 'mhome', '首頁', '待辦 總覽'], ['morning', 'mqueue', '排程', '待上線 幾點'], ['morning', 'mposts', '文章', '上線 全文'], ['morning', 'msrc', '追蹤頻道', '來源 youtube 頻道'], ['morning', 'mset', '設定', '篇數 字數']];
-  const PFN = { all: '統整', five: '早上五分鐘', morning: '供應鏈分析' }, PFS = { facebook: 'FB', instagram: 'IG', youtube: 'YouTube', threads: 'Threads', 'telegram-zh': 'Telegram', 'telegram-en': 'Telegram' };
+  const PFN = { all: '統整', five: '早上五分鐘', morning: '供應鏈分析', job: '求職', en: '聽力', mo: '勵志' }, MINE = p => p === 'five' || p === 'morning', PFS = { facebook: 'FB', instagram: 'IG', youtube: 'YouTube', threads: 'Threads', 'telegram-zh': 'Telegram', 'telegram-en': 'Telegram' };
   const CHN = { email: 'Email', line: 'LINE', both: 'Email、LINE' }, STN = { active: '訂閱中', unsubscribed: '已取消', pending: '待確認' };
-  const pageUrl = p => p[0] === 'all' ? '/admin/boss/#' + p[1] : '/admin/#' + p[1];
+  const pageUrl = p => (MINE(p[0]) ? '/admin/#' : '/admin/boss/#') + p[1];
   const words = q => String(q || '').toLowerCase().replace(/臺/g, '台').split(/\s+/).filter(Boolean), low = s => String(s == null ? '' : s).toLowerCase().replace(/臺/g, '台');
   const day = d => /^\d{4}-\d\d-\d\d/.test(d || '') ? Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)) : '';
   // 同一個標題貼到各平台的幾則算一支（和 index.html 的 videosOf 同一個分法，標題就是編號）
@@ -34,7 +36,7 @@
     const W = words(q); if (!W.length) return [];
     const hit = (t, more) => { const T = low(t), B = low(more); return W.every(w => T.includes(w) || B.includes(w)) ? (W.every(w => T.includes(w)) ? 2 : 1) : 0; };
     const by = (a, b) => b.r - a.r || (a.d < b.d ? 1 : a.d > b.d ? -1 : 0), G = [], put = (g, l, note) => { if (l.length) G.push({ g, l: l.sort(by), note: note || '' }); };
-    put('頁面', PAGES.filter(p => D.owner || p[0] !== 'all').map(p => ({ t: p[2], s: PFN[p[0]], u: pageUrl(p), d: '', r: hit(p[2], p[3] + ' ' + PFN[p[0]]) })).filter(x => x.r));
+    put('頁面', PAGES.filter(p => D.owner || MINE(p[0])).map(p => ({ t: p[2], s: PFN[p[0]], u: pageUrl(p), d: '', r: hit(p[2], p[3] + ' ' + PFN[p[0]]) })).filter(x => x.r));
     put('影片', videos(D.reach && D.reach.posts).map(v => ({ t: v.t, s: [day(v.d), v.n.toLocaleString('en-US') + ' 次', v.pf.join('、')].join('・'), u: '/admin/#videos', open: ['video', v.t], d: v.d, r: hit(v.t, v.d + ' ' + day(v.d)) })).filter(x => x.r), '最近 30 天');
     const L = F && D.learn ? F.find(q, D.learn, D.owner ? D.mo : [], D.owner ? D.S : {}, D.owner ? D.en : []) : [], of = g => (L.find(x => x.g === g) || { l: [] }).l;
     const row = (x, s) => ({ t: x.t, s, b: x.b[0] || '', u: !x.u ? '/admin/boss/#go' : x.u[0] === '#' ? '/admin/boss/' + x.u : x.u, open: x.mo ? ['mo', x.mo] : null, d: x.d, r: x.r + 1 });

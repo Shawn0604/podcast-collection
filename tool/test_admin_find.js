@@ -6,9 +6,12 @@ const at = p => path.join(__dirname, '..', 'site', 'admin', p), html = fs.readFi
 const F = require(at('find.js')), learn = fs.existsSync(at('boss/learn.js')) ? require(at('boss/learn.js')) : null;
 const grab = (name, end) => { const a = html.indexOf('const ' + name + ' = '); assert.ok(a > 0, '找不到 ' + name); return html.slice(a + name.length + 9, html.indexOf(end, a) + end.length - 1); };
 const names = eval('(' + grab('PAGE_NAME', '};') + ')'), morning = eval(grab('NAV_MORNING', ']]]];')).flatMap(g => g[2]).flatMap(e => e[1]);
-const mine = F.PAGES.filter(p => p[0] !== 'all');
+const mine = F.PAGES.filter(p => p[0] === 'five' || p[0] === 'morning');
 assert.deepEqual(mine.map(p => p[1]).sort(), Object.keys(names).sort(), '後台多了或少了頁面，find.js 的 PAGES 要跟著改');
 mine.forEach(p => { assert.equal(p[2], names[p[1]], p[1] + ' 的名字和選單不一樣'); assert.equal(p[0], morning.includes(p[1]) ? 'morning' : 'five', p[1] + ' 放錯平台'); });
+// 統整、求職、聽力、勵志的選單在 boss/index.html 的 SECT
+if (fs.existsSync(at('boss/index.html'))) { const b = fs.readFileSync(at('boss/index.html'), 'utf8'), i = b.indexOf('const SECT = {'), S = b.slice(i, b.indexOf('};', i));
+  const theirs = [...S.matchAll(/\['([a-z\/]*)', '([^']+)', I\./g)].map(m => m[1] + ' ' + m[2]).sort(); assert.deepEqual(F.PAGES.filter(p => !mine.includes(p)).map(p => p[1] + ' ' + p[2]).sort(), theirs, '和〈統整〉那邊的選單對不上'); }
 
 const D = { owner: true, reach: { posts: [
     { type: 'video', title: '台積電漲價', date: '2026-12-24', platform: 'facebook', views: 100 }, { type: 'video', title: '台積電漲價', date: '2026-12-23', platform: 'youtube', views: 20 }, { type: 'post', title: '台積電圖文', date: '2026-12-24', platform: 'threads', views: 5 }] },

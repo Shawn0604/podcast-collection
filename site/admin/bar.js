@@ -1,5 +1,5 @@
 // 後台共用的頂條：統整／早上五分鐘／供應鏈分析（樣式在 bar.css）
-// FMBar.mount({ pf:'all'|'five'|'morning', menu, onSwitch(pf)→true 表示自己處理, onRefresh, onTheme, get(資料) 和 onOpen(種類, 編號)＝搜尋用（find.js） })；FMBar.set(pf)、FMBar.fresh(時間, 讀取中)、FMBar.role(角色, 是不是記住的, 登入的信箱)
+// FMBar.mount({ pf:'all'|'five'|'morning'|'job'|'en'|'mo', menu, onSwitch(pf)→true 表示自己處理, onRefresh, onTheme, get(資料) 和 onOpen(種類, 編號)＝搜尋用（find.js） })；FMBar.set(pf)、FMBar.fresh(時間, 讀取中)、FMBar.role(角色, 是不是記住的, 登入的信箱)
 // 記在這台裝置：fm_admin_last＝上次看哪一個（/admin/ 打開時回到那裡，第一次是統整）、fm_role＝角色（擁有者才有「統整」）、fm_admin_theme＝深淺色（三邊共用）
 (() => {
   'use strict';
@@ -7,7 +7,8 @@
   const root = document.documentElement;
   const S = (d, n) => '<svg width="' + (n || 16) + '" height="' + (n || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const REF = S('<path d="M20 12a8 8 0 1 1-8-8c2.2 0 4.3.9 5.8 2.4L20 8.5"/><path d="M20 4v4.5h-4.5"/>');
-  const TABS = [['all', '統整', '統整', '/admin/boss/'], ['five', '早上五分鐘', '五分鐘', '/admin/#home'], ['morning', '供應鏈分析', '供應鏈', '/admin/#mhome']];
+  const TABS = [['all', '統整', '統整', '/admin/boss/'], ['five', '早上五分鐘', '五分鐘', '/admin/#home'], ['morning', '供應鏈分析', '供應鏈', '/admin/#mhome'],
+    ['job', '求職', '求職', '/admin/boss/#job'], ['en', '聽力', '聽力', '/admin/boss/#en'], ['mo', '勵志', '勵志', '/admin/boss/#mo']];  // 後三格 2026-12-25 使用者：「應該要跟早上五分鐘 供應鏈分析一樣有分頁」，和統整一樣只有擁有者看得到
   const MODE = { light: ['☀', '淺色'], dark: ['☾', '深色'] }, mode = () => root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   const ROLE = { owner: ['管理者', '擁有者，全部都能做'], admin: ['管理員', '除了管人員，其他都能做'], support: ['客服', '處理單一讀者'], viewer: ['檢視者', '只能看數字'] };
   const isDark = () => mode() === 'dark';
@@ -45,7 +46,7 @@
     ['額度', ['Claude 額度滿了會影響什麼', '影片配音的額度什麼時候重置', '現在哪些額度快滿了']],
     ['生活', ['墨爾本明天天氣']]];
   const post = b => { const ac = new AbortController(), t = setTimeout(() => ac.abort(), 45e3);
-    return fetch('/admin/api/assistant', { method: 'POST', credentials: 'same-origin', signal: ac.signal, headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify(b) })
+    return fetch('/admin/api/assistant', { method: 'POST', credentials: 'same-origin', keepalive: true, signal: ac.signal, headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify(b) })
       .then(r => r.json().catch(() => ({ ok: false, msg: '登入可能過期了，重新整理再問一次' }))).catch(e => ({ ok: false, msg: e.name === 'AbortError' ? '等太久沒有回覆，再問一次看看' : '連不上，檢查網路再問一次' })).finally(() => clearTimeout(t)); };
   const Ask = {
     st: null, busy: false, menu: false, box: null, btn: null,
@@ -79,7 +80,7 @@
       const list = (qs, w) => qs.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => this.busy || this.send(t); w.appendChild(b); }), mb = this.box.querySelector('.fa-q');
       mb.setAttribute('aria-pressed', String(!!this.menu)); mb.textContent = this.menu ? '返回' : '常問';
       if (this.menu) { MORE.forEach(g => { const w = add('fa-g'); add('fa-gh', g[0], w); list(g[1], add('fa-t', '', w)); }); l.scrollTop = 0; return; }
-      if (!M.length) { add('fa-e', '看得到這個後台的資料，問了才去查'); list(TRY[PF], add('fa-t')); const x = document.createElement('button'); x.type = 'button'; x.className = 'fa-more'; x.textContent = '更多問題'; x.onclick = () => { this.menu = true; this.draw(); }; l.appendChild(x); }
+      if (!M.length) { add('fa-e', '看得到這個後台的資料，問了才去查'); list(TRY[PF] || TRY.all, add('fa-t')); const x = document.createElement('button'); x.type = 'button'; x.className = 'fa-more'; x.textContent = '更多問題'; x.onclick = () => { this.menu = true; this.draw(); }; l.appendChild(x); }
       M.forEach(m => {
         const d = add('fa-m ' + (m.role === 'user' ? 'me' : m.bad ? 'bad' : 'ai'), m.text);
         (m.btn || []).forEach(b => { const x = document.createElement('button'); x.type = 'button'; x.className = 'fa-b'; x.textContent = b.done || b.text; x.disabled = !!b.done; x.onclick = () => this.act(m, b); d.appendChild(x); });
@@ -101,8 +102,10 @@
       this.save(); this.draw();
     },
     async act(m, b) {
-      if (this.busy) return; this.busy = true; b.done = '處理中'; this.draw();
-      const r = await post(b.claude ? { claude: b.claude, text: b.q } : { act: b.act });
+      if (this.busy || !window.FMSure) return;
+      const r = await window.FMSure.go({ key: 'ask:' + (b.act || b.claude), title: b.claude ? '把這件事交給 Claude' : b.text.replace(/^確認\s*/, ''), lines: b.claude ? '約 3–6 分鐘後在 Telegram 回你，一天有次數上限' : b.act === 'ai:s' ? '網站重新部署一次，約 3 分鐘' : '會真的寄出或發出去，送出後收不回來',
+        yes: b.claude ? '交給 Claude' : '確定', doing: '送出', quiet: true, start: () => { this.busy = true; b.done = '處理中'; this.draw(); }, run: () => post(b.claude ? { claude: b.claude, text: b.q } : { act: b.act }) });
+      if (!r) return;
       this.busy = false; if (r.ok) b.done = '已按確認'; else delete b.done;
       this.st.msgs.push({ role: 'model', sys: true, bad: !r.ok, text: r.msg, url: /^https:\/\/claude\.ai\//.test(r.url || '') ? r.url : '' }); this.save(); this.draw();
     }
@@ -142,7 +145,7 @@
     },
     set(pf, keep) {  // keep：只畫，不改記住的
       if (!keep) LS.set('fm_admin_last', pf);
-      PF = TRY[pf] ? pf : 'all'; if (Ask.box && !Ask.box.hidden && !Ask.st.msgs.length) Ask.draw();
+      PF = TABS.some(t => t[0] === pf) ? pf : 'all'; if (Ask.box && !Ask.box.hidden && !Ask.st.msgs.length) Ask.draw();
       el.querySelectorAll('[data-bar]').forEach(a => { const on = a.dataset.bar === pf; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
       $('.tb-site').href = $('.tb-m2').href = pf === 'morning' ? '/supply/' : '/';
     },
