@@ -232,7 +232,7 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&(!l||l==
   .per tr.dd td { background:var(--soft); white-space:normal; } .per tr.dd td:first-child { position:static; }
   .ddi { padding:6px 0; } .ddi + .ddi { border-top:1px solid var(--hair); } .ddi .it-d { padding:6px 0 0 0; }
   @media (max-width:560px) { .fl { grid-template-columns:48px 24px 1fr; gap:8px; } .fl .dot { width:24px; height:24px; font-size:12px; } .h1row h1 { font-size:22px; } }
-  /* ===== 運作方式（hw-）：整個系統怎麼跑 ===== */
+  /* ===== 整個專案（hw-）：整個系統怎麼跑 ===== */
   .hw-pipe { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:0 34px; position:relative; }
   .hw-col { display:flex; flex-direction:column; gap:8px; position:relative; }
   .hw-col + .hw-col::before { content:''; position:absolute; left:-27px; top:50%; width:20px; height:2px; background:var(--leaf); }
@@ -2773,8 +2773,8 @@ function renderFlow() {
   main.querySelectorAll('[data-go]').forEach(a => { a.onclick = () => show(a.dataset.go); });
 }
 
-// ===== 運作方式：整個專案怎麼跑（使用者 2026-11-25：在後台寫一下整個專案大概怎麼跑，要有流程圖）=====
-// 靜態說明，不讀任何資料；系統改了這裡要一起改（docs/admin.md〈運作方式〉、README「系統總覽」）。影片怎麼做在〈出片流程〉，這裡只帶過
+// ===== 整個專案怎麼跑（原〈運作方式〉，2026-12-24 從設定搬到〈運作流程〉，和〈出片流程〉放一起。使用者 2026-11-25：在後台寫一下整個專案大概怎麼跑，要有流程圖）=====
+// 靜態說明，不讀任何資料；系統改了這裡要一起改（docs/admin.md〈整個專案〉、README「系統總覽」）。影片怎麼做在〈出片流程〉，這裡只帶過
 function renderHow() {
   const box = (cls, t, d) => '<div class="hw-b ' + cls + '"><b>' + t + '</b><span>' + d + '</span></div>';
   const col = (h, items) => '<div class="hw-col"><p class="hw-h">' + h + '</p>' + items.join('') + '</div>';
@@ -2834,7 +2834,7 @@ function renderHow() {
     ['市場數字不是當天的', go('log', '每日紀錄') + '最下面「所有自動工作」的「市場表換成當天數字」'],
     ['想知道每個人收到什麼', go('subs', '訂閱者') + '點一個人，看他每天收到的內容'],
   ].map(([a, b]) => '<tr><td><b>' + a + '</b></td><td>' + b + '</td></tr>').join('');
-  main.innerHTML = '<h1>運作方式</h1><p class="sub">整個專案每天怎麼從找新聞、寫稿，一路送到讀者手上</p>'
+  main.innerHTML = '<h1>整個專案怎麼跑</h1><p class="sub">整個專案每天怎麼從找新聞、寫稿，一路送到讀者手上</p>'
     + '<div class="card"><h2>整體流程　<span class="note">由左到右（手機由上到下）</span></h2>' + pipe + '</div>'
     + '<div class="card"><h2>一天的時間表　<span class="note">' + auCity() + '時間，下面小字是台北時間；歐美那幾項照當地時間換算，夏令時間自動對</span></h2><ul class="hw-tl">' + tl + '</ul>' + key + '</div>'
     + '<div class="card"><h2>出問題時看哪裡</h2><table>' + where + '</table></div>'
@@ -3018,11 +3018,11 @@ async function renderMSet(force) {
 // NAV＝[類別, 小標題, [[選單上的名字, [頁面…]]]]
 // 2026-12-18 使用者：選題、自動迭代、讀者意見、運作、助理「沒有真的很有幫助」→ 從選單拿掉（頁面程式留著，#topics 這類網址照樣打得開）；加〈影片品質〉
 const NAV_FIVE = [['home', '首頁', [['首頁', ['home']]]], ['quality', '影片品質', [['影片品質', ['quality']]]],
-  ['content', '內容', [['發文時間表', ['schedule']], ['影片', ['videos']], ['出片流程', ['flow']]]], ['insights', '洞察報告', [['成果', ['reach']], ['受眾', ['audience']]]],
-  ['readers', '讀者', [['訂閱者', ['subs', 'growth']]]], ['set', '設定', [['設定', ['team', 'how']], ['額度', ['quota']]]]];
+  ['content', '內容', [['發文時間表', ['schedule']], ['影片', ['videos']], ['運作流程', ['flow', 'how']]]], ['insights', '洞察報告', [['成果', ['reach']], ['受眾', ['audience']]]],
+  ['readers', '讀者', [['訂閱者', ['subs', 'growth']]]], ['set', '設定', [['管理者', ['team']], ['額度', ['quota']]]]];
 const PAGE_NAME = { home: '首頁', quality: '影片品質', quota: '額度', flow: '出片流程', topics: '選題', iterate: '自動迭代', research: '研究', schedule: '發文時間表', videos: '影片', reach: '成果', audience: '受眾',
   mhome: '首頁', mqueue: '排程', mposts: '文章', msrc: '追蹤頻道', mset: '設定',
-  subs: '訂閱者', growth: '訂閱人數', feedback: '讀者意見', menu: '主題熱度', today: '今天的流程', log: '每日紀錄', assist: '助理', team: '管理者', how: '運作方式' };
+  subs: '訂閱者', growth: '訂閱人數', feedback: '讀者意見', menu: '主題熱度', today: '今天的流程', log: '每日紀錄', assist: '助理', team: '管理者', how: '整個專案' };
 // 供應鏈分析：頂條切換平台，左邊選單換成這一組
 const NAV_MORNING = [['mhome', '首頁', [['首頁', ['mhome']]]], ['mcontent', '內容', [['排程', ['mqueue']], ['文章', ['mposts']]]], ['msrc', '來源', [['追蹤頻道', ['msrc']]]], ['mset', '設定', [['設定', ['mset']]]]];
 const MORNING_TABS = NAV_MORNING.flatMap(g => g[2]).flatMap(e => e[1]);
