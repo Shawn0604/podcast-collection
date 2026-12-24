@@ -7,3 +7,6 @@ tool/explainer/intro/intro.json
 tool/explainer/pin/pin.json
 _intro/
 _pin/
+
+# Python 跑測試、做影片時產生的暫存檔
+__pycache__/
