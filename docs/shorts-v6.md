@@ -92,7 +92,7 @@
 | `datecard` | `date`、`text` |
 | `question` | `small`、`big`、`hl`（最後一場一定要有） |
 
-置頂說明片「謝謝你點進來」（2026-12-24 重做，約 23 秒，語氣溫和有禮貌：先道謝、用「歡迎」不用命令句，使用者說「第一次來？」太衝，和傍晚獨立短片同一套立體字卡，一張版面講完：觀看最多的三支 → 附資料來源 → 不收費、不報明牌 → 歡迎追蹤；[tool/explainer/pin/make.py](../tool/explainer/pin/make.py) 一個指令做完，整段一次念，只用備用模型 1 次語音額度；稿子加 `no_date: true` 刊頭就不放日期；`checks` 項目第 4 欄寫 `hl` 那一列用亮綠）。置頂由使用者在 FB 手動換。自我介紹片（2026-12-05，置頂用，不是每日稿子；稿子產生器和截圖在 [tool/explainer/intro/make.py](../tool/explainer/intro/make.py)；check_short 不收這兩種）另外有：`shots`（真實截圖，`items`：[{at, tag, sub, src, w, hl:{at, box}}]，換句時淡出換下一張；項目也可以是 `pile`：[[媒體, 標題, 顏色, 網址, left, top, 旋轉], …]，一張張標題卡疊上來）、`links`（`label`、`items`：[[來源, 在講什麼, 網址, 第幾句], …]）
+置頂說明片「謝謝你點進來」（2026-12-24 重做，約 23 秒，語氣溫和有禮貌：先道謝、用「歡迎」不用命令句，使用者說「第一次來？」太衝，和傍晚獨立短片同一套立體字卡，一張版面講完：觀看最多的三支 → 附資料來源 → 不收費、不報明牌 → 歡迎追蹤；[tool/explainer/pin/make.py](../tool/explainer/pin/make.py) 一個指令做完，整段一次念，只用備用模型 1 次語音額度；稿子加 `no_date: true` 刊頭就不放日期；`checks` 項目第 4 欄寫 `hl` 那一列用亮綠）。2026-12-24 已在 FB 粉專發成 Reel 並置頂，之後要換在 FB 手動換，程式不發這支。自我介紹片（2026-12-05，置頂用，不是每日稿子；稿子產生器和截圖在 [tool/explainer/intro/make.py](../tool/explainer/intro/make.py)；check_short 不收這兩種）另外有：`shots`（真實截圖，`items`：[{at, tag, sub, src, w, hl:{at, box}}]，換句時淡出換下一張；項目也可以是 `pile`：[[媒體, 標題, 顏色, 網址, left, top, 旋轉], …]，一張張標題卡疊上來）、`links`（`label`、`items`：[[來源, 在講什麼, 網址, 第幾句], …]）
 
 **題目類型與候選題**（2026-12-06，後台〈選題〉用）：`kind` 寫 `新聞事件`、`錢包換算`、`台股行情`、`其他` 擇一（照題目本身算）；`self_review.topics` 寫寫之前想過的 3–5 個候選題，選中的放第一個，每個 `{"t","kind","why"}`。沒寫 check_short 會提醒（不擋），`kind` 寫錯會擋。
 
