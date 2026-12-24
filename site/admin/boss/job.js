@@ -11,7 +11,7 @@
   const NAME = Object.assign({ other: '其他', none: '沒寫職位' }, Object.fromEntries(CATS.map(c => [c[0], c[1]])));
   const part = t => /part[- ]?time|casual|\d?\.\d+ ?fte/i.test(t || '');
   const gap = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
-  const WANT = 'support', RECENT = 20, OLD = 14;  // 要找的是 IT 支援兼職；建議看最近 20 封，才會跟著你的調整變
+  const WANT = 'support', RECENT = 20, OLD = 14, END = 30;  // 要找的是 IT 支援兼職；建議看最近 20 封，才會跟著你的調整變
 
   function advice(m) {
     const last = m.rows.slice(0, RECENT), n = last.length, k = c => last.filter(r => r.cat === c).length, want = k(WANT), pt = last.filter(r => part(r.title)).length;
@@ -32,15 +32,17 @@
     if (!c || !c.rows) return null;
     drop = drop || {};
     const rows = c.rows.map(r => Object.assign({}, r, { cat: catOf(r.title), age: gap(r.date, today), yes: yes(r.status), no: no(r.status), key: keyOf(r) })).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
-    const wait = rows.filter(r => !r.yes && !r.no && !drop[r.key]), rej = rows.filter(r => r.no), rep = rows.filter(r => r.yes), gone = rows.filter(r => !r.yes && !r.no && drop[r.key]);
+    // 自動收起（12-24）：信裡沒寫公司的過 14 天沒辦法追，其他的過 30 天不用再等；只是不列出來，之後 Gmail 收到回覆狀態一變就會回來
+    const done = r => blank(r.company) ? r.age > OLD : r.age > END;
+    rows.forEach(r => { r.auto = !r.yes && !r.no && !drop[r.key] && done(r); });
+    const wait = rows.filter(r => !r.yes && !r.no && !drop[r.key] && !r.auto), rej = rows.filter(r => r.no), rep = rows.filter(r => r.yes), gone = rows.filter(r => !r.yes && !r.no && drop[r.key]);
     const took = rej.filter(r => r.result).map(r => gap(r.date, r.result)).filter(x => x >= 0);
-    const m = { rows, total: rows.length, wait, rej, rep, gone, week: rows.filter(r => r.age < 7).length, lastWeek: rows.filter(r => r.age >= 7 && r.age < 14).length };
+    const m = { rows, total: rows.length, wait, rej, rep, gone, auto: rows.filter(r => r.auto), week: rows.filter(r => r.age < 7).length, lastWeek: rows.filter(r => r.age >= 7 && r.age < 14).length };
     m.took = took.length ? [Math.min(...took), Math.max(...took)] : null;
     m.cats = ['support', 'system', 'dev', 'other', 'none'].map(k => { const a = rows.filter(r => r.cat === k); return { k, name: NAME[k], n: a.length, no: a.filter(r => r.no).length, yes: a.filter(r => r.yes).length }; }).filter(x => x.n);
     m.ages = [wait.filter(r => r.age <= 7).length, wait.filter(r => r.age > 7 && r.age <= OLD).length, wait.filter(r => r.age > OLD).length];
     const old = wait.filter(r => r.age > OLD);
-    m.stale = old.filter(r => !blank(r.company));
-    m.lost = old.filter(r => blank(r.company));
+    m.stale = old;
     m.title = !rows.length ? '還沒有投遞紀錄' : rep.length ? '投了 ' + rows.length + ' 封，有 ' + rep.length + ' 家回覆你' : '投了 ' + rows.length + ' 封，還沒有人找你面試';
     const t = m.took, late = t && t[1];
     m.sub = !rep.length && took.length >= 5 && late <= 7 && wait.some(r => r.age > late)
@@ -57,6 +59,14 @@
     + ' and wanted to check whether it is still open.\n\nI am still very interested, and happy to send anything else you need. If it has been filled, I would be glad to be considered for similar roles.\n\nKind regards,\nShawn Tsai';
   // 公司放假的時候不要叫人寄信：12/20 到 1/4
   const holiday = today => { const d = today.slice(5); return d >= '12-20' || d <= '01-04'; };
-  root.FMJob = { letter, jobModel, catOf, part, blank, keyOf, holiday, NAME };
+  // 自動投遞跑了沒（12-24 使用者：「今天好像還沒投履歷」）：平日 10:00、週六 20:00（墨爾本），排程在 Shawn 的電腦上
+  // 只看今天有沒有投遞紀錄，分不出是沒連上還是沒有合適的職缺，所以不猜原因；紀錄每小時從 Gmail 更新，過 2 小時才算沒投
+  const AUTO = d => { const w = new Date(d + 'T12:00:00Z').getUTCDay(); return w === 0 ? null : w === 6 ? 20 : 10; };
+  function autoRun(rows, today, hour) {
+    const h = AUTO(today); if (h == null) return null;
+    const n = (rows || []).filter(r => r.date === today).length;
+    return { h, n, st: n ? 'ok' : hour < h ? 'wait' : hour < h + 2 ? 'going' : 'miss' };
+  }
+  root.FMJob = { autoRun, letter, jobModel, catOf, part, blank, keyOf, holiday, NAME };
   if (typeof module !== 'undefined') module.exports = root.FMJob;
 })(typeof window !== 'undefined' ? window : globalThis);
