@@ -372,6 +372,10 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&(!l||l==
   .wk-x.bad { background:color-mix(in srgb, var(--red) 12%, var(--card)); color:var(--red); }
   @media (max-width:560px) { .hm-1 .hm-h h2 { flex:1 1 100%; } }
   .hm-0 { margin-bottom:14px; } .hm-top { display:flex; flex-wrap:wrap; align-items:center; gap:12px 28px; } .hm-id h2 { margin:0; font-size:20px; } .hm-id .note { display:block; margin-top:2px; }
+  .gp { margin-top:16px; padding-top:14px; border-top:1px solid var(--hair); cursor:pointer; } .gp:focus-visible { outline:2px solid var(--leaf); outline-offset:4px; border-radius:4px; }
+  .gp-h { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 14px; font-size:15px; line-height:24px; } .gp-h span { font-variant-numeric:tabular-nums; } .gp-h b { font-weight:700; }
+  .gp-b { height:8px; margin:8px 0 10px; border-radius:4px; background:var(--key-l); overflow:hidden; } .gp-b i { display:block; height:100%; min-width:8px; border-radius:4px; background:var(--leaf); }
+  .gp p { margin:0; font-size:15px; line-height:24px; } .gp p + p { font-size:13px; line-height:20px; color:var(--muted); }
   .hm-fl { display:flex; flex-wrap:wrap; gap:10px 22px; flex:1; }
   .hm-f { cursor:pointer; min-width:0; } .hm-f span { display:block; font-size:12px; color:var(--muted); white-space:nowrap; } .hm-f span i { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:5px; vertical-align:0; }
   .hm-f b { font-size:18px; font-variant-numeric:tabular-nums; } .hm-f small { font-size:12px; margin-left:4px; } .hm-f small.up { color:var(--leaf); } .hm-f small.down { color:var(--red); }
@@ -1792,6 +1796,18 @@ function wireTodo(todo) {
   box.querySelectorAll('[data-show]').forEach(b => b.onclick = () => flip(b.dataset.show, false));
   const d = box.querySelector('details'); if (d) d.ontoggle = () => { HIDE_OPEN = d.open; };
 }
+// 目標進度：現在多少、照最近 7 天的速度哪天到；28 天平均差超過兩週就一起寫（爆款那幾天會讓 7 天太樂觀）
+function goalHTML(g, today) {
+  if (!g) return '';
+  const D = d => +d.slice(0, 4) + '/' + +d.slice(5, 7) + '/' + +d.slice(8), per = p => '<span class="nb">（一天約 ' + (p.rate >= 10 ? Math.round(p.rate) : Math.round(p.rate * 10) / 10) + ' 位）</span>';
+  const when = p => p.eta ? '約 ' + D(p.eta) + ' 到' : '要兩年以上才會到', w = g.week, m = g.month, up = p => p && p.rate > 0;
+  const far = up(w) && up(m) && (w.eta || m.eta) && (!w.eta || !m.eta || Math.abs(Date.parse(w.eta) - Date.parse(m.eta)) > 14 * 864e5);
+  const main_ = g.done ? '已經到 ' + nfmt(g.goal) + ' 了' : up(w) ? '照最近 7 天的速度，<b class="nb">' + when(w) + '</b>' + per(w) : w ? '最近 7 天沒有增加，算不出哪天到' : '資料還不到 7 天，先不估哪天到';
+  const sub = g.done ? '' : (up(m) && (far || !up(w)) ? '照最近 28 天平均，' + when(m) + per(m) : '') ;
+  const old = g.date < dayShift(today, -2) ? '人數停在 ' + md(g.date) + '，之後沒抓到' : '';
+  return '<div class="gp" role="link" tabindex="0" data-go="audience"><div class="gp-h"><b>目標：Facebook 追蹤 ' + nfmt(g.goal) + '</b><span><b>' + nfmt(g.now) + '</b>／' + nfmt(g.goal) + '・' + (g.pct < 10 ? Math.floor(g.pct * 10) / 10 : Math.floor(g.pct)) + '%</span></div>'
+    + '<div class="gp-b" role="progressbar" aria-label="Facebook 追蹤目標" aria-valuemin="0" aria-valuemax="' + g.goal + '" aria-valuenow="' + Math.min(g.now, g.goal) + '"><i style="width:' + g.pct.toFixed(1) + '%"></i></div><p>' + main_ + '</p>' + (sub || old ? '<p>' + [sub, old].filter(Boolean).join('・') + '</p>' : '') + '</div>';
+}
 function paintHome() {
   const o = OV, today = o.today, now = asOf(), wd = new Date(today + 'T12:00:00+08:00').getDay();
   const issueOk = o.latest && o.latest.date === today;
@@ -1807,10 +1823,11 @@ function paintHome() {
     const ago = a.find(x => x.date <= dayShift(a[0].date, -7)); return { v: a[0].value, d: ago ? a[0].value - ago.value : null }; };
   const fol = [['facebook', 'Facebook 追蹤者', 'var(--s4)'], ['instagram', 'Instagram', 'var(--s5)'], ['threads', 'Threads', 'var(--s3)'], ['youtube', 'YouTube 訂閱', 'var(--s6)'],
     ['telegram-zh', 'TG 中文', 'var(--s1)'], ['telegram-en', 'TG 英文', 'var(--s2)'], ['line', 'LINE 好友', 'var(--line)']].filter(([id]) => !socialStopped(id, today)).map(([id, t, c]) => { const a = audNow(id); return a ? { t, c, v: a.v, d: a.d } : null; }).filter(Boolean);
+  const goalBar = goalHTML(r && r.audience ? goalPace(r.audience.filter(x => x.platform === 'facebook'), FOLLOW_GOAL) : null, today);
   const topCard = '<div class="card hm-0"><div class="hm-top"><div class="hm-id"><h2>早上五分鐘</h2><span class="note">' + md(auToday()) + '・' + auCity() + ' ' + auHM(Date.now()) + '（台北 ' + tpRel(Date.now()) + '）</span></div>'
     + '<div class="hm-fl">' + fol.map(f => '<div class="hm-f" role="link" tabindex="0" data-go="audience"><span><i style="background:' + f.c + '"></i>' + f.t + '</span><b>' + nfmt(f.v) + '</b>' + (f.d ? '<small class="' + (f.d > 0 ? 'up' : 'down') + '">' + (f.d > 0 ? '+' : '') + f.d + '</small>' : '') + '</div>').join('')
     + '<div class="hm-f" role="link" tabindex="0" data-go="subs"><span><i style="background:var(--leaf)"></i>訂閱讀者</span><b>' + o.active + '</b>' + (o.new7 ? '<small class="up">+' + o.new7 + '</small>' : '') + '</div></div></div>'
-    + '<p class="note" style="margin:8px 0 0">括號裡的 + 是比 7 天前多幾位・點數字看細節</p></div>';
+    + '<p class="note" style="margin:8px 0 0">括號裡的 + 是比 7 天前多幾位・點數字看細節</p>' + goalBar + '</div>';
   // 待辦事項：今天失敗或部分成功的、需要留意的（和〈今天的流程〉同一套）、最近 7 天有平台沒發出去的影片
   const pfName = p => (REACH_PF.find(q => q.id === p) || {}).short || p;
   const todo = (stale ? [] : items).map((x, i) => ({ x, s: st[i] })).filter(y => y.s === 'fail' || y.s === 'partial')
@@ -2217,7 +2234,7 @@ async function renderResearch(useCached) {
   const board = '<div class="card"><h2>成績單　<span class="note">最近 7 天和前 7 天比</span></h2>'
     + (g && g.headline ? '<p class="rs-head">' + esc(g.headline) + '</p>' : '')
     + '<div class="rs-board">'
-    + score('FB 追蹤', now.fbf == null ? '—' : nfmt(now.fbf), (delta(now.fbf, prev.fbf) ? delta(now.fbf, prev.fbf) + '・比上週' : '粉專追蹤人數') + '・目標 5,000', spark('fbf', nfmt, 'FB 追蹤'))
+    + score('FB 追蹤', now.fbf == null ? '—' : nfmt(now.fbf), (delta(now.fbf, prev.fbf) ? delta(now.fbf, prev.fbf) + '・比上週' : '粉專追蹤人數') + '・目標 ' + nfmt(FOLLOW_GOAL), spark('fbf', nfmt, 'FB 追蹤'))
     + score('曝光', compact(now.views), '上週 ' + compact(prev.views), spark('views', compact, '社群觀看'))
     + score('訂閱', nfmt(o.active), '+' + now.joined + '／−' + now.left + '・上週 +' + (prev.joined ?? '—'), spark('joined', v => '+' + v, '新訂閱'))
     + score('有幫助', good14 == null ? '—' : good14 + '%', (good14 == null ? '還沒有評分' : '好評（' + rt14.length + ' 則）') + '・退訂 ' + now.left, spark('good', v => v + '%', '好評'), good14 != null && good14 < 70 || now.left > Math.max(1, (o.active || 0) * 0.05))

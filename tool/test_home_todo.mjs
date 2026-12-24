@@ -65,4 +65,14 @@ reset(); r = await go('site.yml'); assert.equal(r.s, 400); assert.ok(!r.sent.len
 // 沒登入、跨站的請求
 const req = h => onRequest({ request: new Request('https://x.test/admin/api/home', { method: 'POST', headers: h, body: '{"op":"fix","key":"asia"}' }), env, params: {} });
 calls = []; assert.equal((await req({})).status, 400); assert.equal((await req({ 'X-Admin': '1' })).status, 403); assert.ok(!calls.some(c => /dispatches/.test(c.url)));
+// 目標進度（2026-12-25）：數字是 12/24 的真實走勢，中間缺 12/20–12/23
+const fb = [['11-26', 35], ['11-29', 36], ['12-03', 119], ['12-16', 201], ['12-17', 202], ['12-19', 206], ['12-24', 454]].map(([d, value]) => ({ date: '2026-' + d, value }));
+let g = rules.goalPace(fb, 5000);
+assert.deepEqual([g.now, g.done, g.week.rate, g.week.left, g.week.eta], [454, false, 36, 127, '2027-04-30']);
+assert.deepEqual([g.month.rate, g.month.eta], [(454 - 35) / 28, '2027-10-24']);
+assert.equal(rules.goalPace([], 5000), null);
+g = rules.goalPace([fb[6]], 5000); assert.deepEqual([g.week, g.month], [null, null], '只有一天，不估');
+g = rules.goalPace([{ date: '2026-12-10', value: 460 }, fb[6]], 5000); assert.ok(g.week.rate < 0 && g.week.eta === '', '變少就沒有日期');
+g = rules.goalPace([{ date: '2026-12-17', value: 453 }, fb[6]], 5000); assert.ok(g.week.rate > 0 && g.week.eta === '', '兩年以上不寫日期');
+g = rules.goalPace([...fb, { date: '2026-12-25', value: 5001 }], 5000); assert.ok(g.done && g.pct === 100);
 console.log('home todo tests passed');

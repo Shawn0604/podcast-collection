@@ -282,6 +282,22 @@ function todoFixed(recs, jobs, today, bad) {
   }).filter(Boolean).sort((a, b) => (b.ok || b.at) - (a.ok || a.at));
 }
 
+// ===== 首頁的目標進度（使用者 2026-12-25：「現在多少、照這速度哪天到」）=====
+// 目標是 FB 粉專追蹤 5,000（使用者 2026-12-04，docs/growth-system.md 北極星）。rows＝那個平台每天的 { date, value }，順序不拘，中間可以缺幾天
+// 速度＝最新一筆和 n 天前那筆的差÷實際隔幾天。追蹤常集中在爆款那一兩天，只看 7 天會太樂觀，所以同時算 28 天
+const FOLLOW_GOAL = 5000;
+function goalPace(rows, goal) {
+  const a = (rows || []).filter(x => x && x.date && x.value != null).sort((x, y) => x.date < y.date ? 1 : -1), last = a[0];
+  if (!last) return null;
+  const T = d => Date.parse(d + 'T00:00:00Z'), day = ms => new Date(ms).toISOString().slice(0, 10);
+  const pace = n => {
+    const b = a.find(x => T(x.date) <= T(last.date) - n * 864e5); if (!b) return null;
+    const rate = (last.value - b.value) / ((T(last.date) - T(b.date)) / 864e5), left = rate > 0 ? Math.ceil((goal - last.value) / rate) : Infinity;
+    return { rate, left, eta: left <= 730 ? day(T(last.date) + left * 864e5) : '' };  // 兩年以上就不寫日期
+  };
+  return { now: last.value, date: last.date, goal, pct: Math.min(100, last.value / goal * 100), done: last.value >= goal, week: pace(7), month: pace(28) };
+}
+
 if (typeof module === 'object' && module.exports) {
-  module.exports = { planFix, fixFor, todoBusy, todoFixed, withYT, SOLO_FROM, soloClip, soloPosted, clipName, SHORTS1203_FROM, SOCIAL, SOCIAL_STOP, socialStopped, liveOn, SHORT, SHORT_EN, SHORT_B, SHORT_B_FROM, SCHED7_FROM, isBRun, CLIPS, CLIPS_FROM, CLIPS8_FROM, CLIPS_STOP_AT, CLIPS_STOP_FROM, CLIPS_RESUME_AT, CLIPS2_FROM, CLIPS3_FROM, FB_LONG_STOP, fbLongStopped, clipsStopped, YOUTUBE_FROM, SHORT_EN_PAUSE, enPaused, SHORT_EN_STOP, enStopped, EN_AMERICAS_STOP, amStopped, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, OWNER_TZ, ownerHm, readerErr, waveRuns, dayItems, judge, dayVerdict };
+  module.exports = { FOLLOW_GOAL, goalPace, planFix, fixFor, todoBusy, todoFixed, withYT, SOLO_FROM, soloClip, soloPosted, clipName, SHORTS1203_FROM, SOCIAL, SOCIAL_STOP, socialStopped, liveOn, SHORT, SHORT_EN, SHORT_B, SHORT_B_FROM, SCHED7_FROM, isBRun, CLIPS, CLIPS_FROM, CLIPS8_FROM, CLIPS_STOP_AT, CLIPS_STOP_FROM, CLIPS_RESUME_AT, CLIPS2_FROM, CLIPS3_FROM, FB_LONG_STOP, fbLongStopped, clipsStopped, YOUTUBE_FROM, SHORT_EN_PAUSE, enPaused, SHORT_EN_STOP, enStopped, EN_AMERICAS_STOP, amStopped, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, OWNER_TZ, ownerHm, readerErr, waveRuns, dayItems, judge, dayVerdict };
 }
