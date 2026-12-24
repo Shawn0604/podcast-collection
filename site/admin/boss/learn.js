@@ -73,7 +73,7 @@
     L = L || {};
     (L.terms || []).forEach(x => add('名詞和主題', x.q, [x.a, x.en], x.u)); (L.topics || []).forEach(x => add('名詞和主題', x.q, [x.a], x.u)); (L.firms || []).forEach(x => add('名詞和主題', x.q, [x.a].concat(x.p), x.u));
     (L.news || []).forEach(x => add('日報', x.s || x.h, [x.h].concat(x.t, x.en ? x.en.t : []), '/issues/' + x.d + '/', x.d));
-    (L.supply || []).forEach(x => add('供應鏈分析', x.t, [x.l].concat(x.p || []), x.u, x.d));
+    (L.supply || []).forEach(x => add('供應鏈分析', x.t, [x.l].concat(x.p || [], x.k ? [x.k.one].concat(['who', 'num', 'idea'].map(f => x.k[f]).filter(Boolean).map(v => v.n + '，' + v.t)) : []), x.u, x.d));
     (mo || []).forEach(x => add('勵志', x.t, x.p, '#mo', '', { mo: x.id }));
     (L.eng || []).forEach(x => add('英文', x.en + '，' + x.zh, [x.ex, x.exzh], 'https://www.youtube.com/watch?v=' + x.id + '&t=' + Math.max(0, x.t - 3) + 's', x.d));
     (en || []).forEach(x => add('英文', x.zh || x.title, [x.title, x.why, x.channel], '#en'));

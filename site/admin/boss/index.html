@@ -30,10 +30,10 @@
 <link rel="icon" href="/admin/boss/icon-180.png?v=5">
 <title>統整</title>
 <link rel="stylesheet" href="/admin/bar.css">
-<script>try{var t=localStorage.getItem('fm_admin_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script>try{document.documentElement.setAttribute('data-theme','light');if(localStorage.getItem('fm_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <style>
   /* 單一色調（使用者 12-22：彩色超幼稚，要成熟、莊重、顏色單一、有水準）：全部用中性灰＋一個主色 --tone，
-     12-23 使用者：不需要這麼多顏色，但還是要有主題色 → 試過純紅，最後定案跟早上五分鐘一樣的深綠（12-23：「跟早上五分鐘一樣的深綠色好了」），色碼和 site/index.html 相同，不給選；右上角改成深色／淺色切換（bar.js，存在 localStorage 的 fm_admin_theme，沒選就跟系統）；紅色只留給失敗與需要處理 */
+     12-23 使用者：不需要這麼多顏色，但還是要有主題色 → 試過純紅，最後定案跟早上五分鐘一樣的深綠（12-23：「跟早上五分鐘一樣的深綠色好了」），色碼和 site/index.html 相同，不給選；右上角改成深色／淺色切換（bar.js，存在 localStorage 的 fm_admin_theme，只有淺色、深色，預設淺色）；紅色只留給失敗與需要處理 */
   :root { color-scheme:light dark; --tone:#0F3D2E; --tone-m:#2F7A4E; --tone-d:#8FD4A8;
     --bg:#F4F4F1; --card:#FFFFFF; --ink:#1B1D1C; --ink2:#454846; --muted:#6E726F; --hair:#E4E4E0; --fill:rgba(40,44,42,.07); --seg-on:#FFFFFF;
     --acc:var(--tone); --acc-bg:color-mix(in srgb, var(--tone) 9%, transparent); --ok:var(--tone); --ok-bg:color-mix(in srgb, var(--tone) 10%, transparent);
@@ -66,13 +66,13 @@
   body { font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; font-size:15px; line-height:1.35; -webkit-font-smoothing:antialiased; }
   main { max-width:560px; margin:0 auto; padding:16px 16px calc(env(safe-area-inset-bottom) + 136px); }
   body:not(.w) { --fk-b:66px; }  /* 助手（招財貓）放在分頁列上面（樣式在 podcast-collection 的 bar.css） */
-  .top { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:0 4px 14px; }
+  .top { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:0 0 14px; }
   .date { font-size:13px; color:var(--muted); font-weight:600; }
-  h1 { font-size:28px; font-weight:700; letter-spacing:-.4px; margin:1px 0 0; }
+  h1 { font-size:26px; line-height:38px; font-weight:700; margin:0; }
   h2 { font-size:13px; font-weight:400; color:var(--muted); margin:22px 16px 7px; }
   .fresh { border:0; background:var(--fill); color:var(--ink2); font:inherit; font-size:13px; padding:6px 11px; border-radius:999px; display:inline-flex; gap:5px; align-items:center; cursor:pointer; white-space:nowrap; margin-bottom:3px; }
   .fresh.busy svg { animation:spin .9s linear infinite; } @keyframes spin { to { transform:rotate(360deg); } }
-  .card { border-radius:18px; overflow:hidden; }
+  .card { border-radius:12px; overflow:hidden; }
   .card + .card { margin-top:10px; }
   .pad { padding:13px 16px; }
   .row { display:flex; gap:12px; align-items:center; padding:11px 16px; position:relative; text-decoration:none; color:inherit; }
@@ -105,11 +105,11 @@
   .btn.full { display:block; width:100%; margin-top:10px; }
   .btn:disabled { opacity:.5; }
   .kpis { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .kpi { border-radius:18px; padding:12px 14px; }
+  .kpi { border-radius:12px; padding:12px 14px; }
   .kpi .l { font-size:13px; color:var(--muted); } .kpi .v { font-size:26px; font-weight:700; letter-spacing:-.4px; margin-top:2px; font-variant-numeric:tabular-nums; } .kpi .d { font-size:13px; color:var(--muted); margin-top:1px; }
   .up { color:var(--ok); } .down { color:var(--bad); }
   .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-  .mini { border-radius:16px; padding:10px 6px; text-align:center; }
+  .mini { border-radius:12px; padding:10px 6px; text-align:center; }
   .mini .v { font-size:22px; font-weight:700; letter-spacing:-.3px; font-variant-numeric:tabular-nums; } .mini.hl .v { color:var(--acc); } .mini .l { font-size:12px; color:var(--muted); margin-top:1px; }
   .bars { display:flex; align-items:flex-end; gap:6px; height:118px; }
   .bars div { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; height:100%; min-width:0; }
@@ -157,7 +157,7 @@
   }
   @container (min-width: 1000px) { .cols { grid-template-columns:minmax(0,4fr) minmax(0,6fr); gap:28px; } }
   nav a:focus-visible { outline:none; }
-  /* ===== 桌機版（視窗 ≥ 960px，body.w）第 4 版 =====
+  /* ===== 桌機版（視窗 >640px，body.w）第 4 版 =====
      12-23 使用者：研究市面上成熟的後台，美感可以更好，用公司最高標準
      → 實際量過 Mercury（demo.mercury.com）、Linear、Vercel Geist 之後照這些原則做：
        1. 導覽在左側而且退後（比內容淡），內容才是主角；每條線一個入口，不用再切子分頁
@@ -165,12 +165,12 @@
        3. 線越少越好：同一組數字放在一張卡、用細線隔開，不要一格一框
        4. 一個主題色：深綠給圖表、進度、選中、重點數字和主要按鈕；紅色只給失敗與需要處理
        5. 字級 28／15／13，數字一律等寬 */
-  body.w { --bg:#F6F6F4; --side:#FBFBF9; --card:#FFFFFF; --ink:#1B1D1C; --ink2:#454846; --muted:#6E726F; --hair:#E7E7E3; --fill:#F2F2EF; --press:#E8E8E4;
-    font-size:15px; line-height:24px; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.w { --bg:#111212; --side:#161817; --card:#1A1C1B; --ink:#EEF0EF; --ink2:#C2C6C4; --muted:#929694; --hair:#2A2D2B; --fill:#232625; --press:#2E3230; } }
-  :root[data-theme="dark"] body.w { --bg:#111212; --side:#161817; --card:#1A1C1B; --ink:#EEF0EF; --ink2:#C2C6C4; --muted:#929694; --hair:#2A2D2B; --fill:#232625; --press:#2E3230; }
-  body.w { background:var(--bg); }
-  body.w::before { display:none; }
+  body { --bg:#F6F6F4; --side:#FBFBF9; --card:#FFFFFF; --ink:#1B1D1C; --ink2:#454846; --muted:#6E726F; --hair:#E7E7E3; --fill:#F2F2EF; --press:#E8E8E4; }
+  body.w { font-size:15px; line-height:24px; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body { --bg:#111212; --side:#161817; --card:#1A1C1B; --ink:#EEF0EF; --ink2:#C2C6C4; --muted:#929694; --hair:#2A2D2B; --fill:#232625; --press:#2E3230; } }
+  :root[data-theme="dark"] body { --bg:#111212; --side:#161817; --card:#1A1C1B; --ink:#EEF0EF; --ink2:#C2C6C4; --muted:#929694; --hair:#2A2D2B; --fill:#232625; --press:#2E3230; }
+  body { background:var(--bg); min-height:100vh; } body::before { display:none !important; }
+  body:not(.w) :is(.card, .kpi, .mini) { border:1px solid var(--hair); box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; } body:not(.w) :is(.card, .kpi, .mini):not(.slab, .warm, .hl) { background:var(--card); }
   body.w > nav { display:none; }
   body.w main { max-width:none; padding:0; margin:0; container-type:normal; display:grid; grid-template-columns:236px minmax(0,1fr); min-height:calc(100vh - 56px); }
   .sd { position:sticky; top:56px; height:calc(100vh - 56px); box-sizing:border-box; overflow-y:auto; border-right:1px solid var(--hair); padding:14px 10px 30px; scrollbar-width:thin; }
@@ -178,7 +178,7 @@
   .sd a.it { display:flex; align-items:center; gap:12px; padding:9px 12px; border-radius:10px; color:var(--ink2); text-decoration:none; font-size:15px; font-weight:600; line-height:23px; }
   .sd a.it svg { flex:none; width:19px; height:19px; } .sd a.it:hover { background:var(--fill); color:var(--ink); } .sd a.it.on { background:#0F3D2E; color:#fff; }
   .sd a.it em { margin-left:auto; font-style:normal; font-size:12px; font-variant-numeric:tabular-nums; } .sd a.it em.hot { color:#fff; background:var(--bad-s); border-radius:999px; min-width:20px; padding:0 6px; box-sizing:border-box; line-height:20px; text-align:center; font-weight:700; }
-  .wp { width:100%; max-width:1144px; margin:0 auto; padding:40px 40px 112px; min-width:0; }
+  .wp { width:100%; box-sizing:border-box; max-width:1760px; margin:0 auto; padding:36px 44px 112px; min-width:0; }
   body.w .demo { margin:0 0 24px; background:var(--fill); border-radius:8px; }
   .wp-h { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; margin-bottom:28px; }
   .wp-h h1 { font-size:26px; line-height:38px; font-weight:700; margin:0; }
@@ -247,7 +247,19 @@
   .rd-r { overflow-y:auto; padding:36px 48px 96px; scrollbar-width:thin; } .rd-r .k { font-size:13px; line-height:20px; color:var(--acc-t); }
   .rd-r h2 { font-size:24px; line-height:35px; font-weight:700; color:var(--ink); margin:6px 0 26px; max-width:30em; text-wrap:balance; }
   .rd-r .wbtns { margin-top:32px; padding-top:24px; border-top:1px solid var(--hair); max-width:42em; }
-  @media (max-width:1180px) { .rd { grid-template-columns:270px minmax(0,1fr); } .rd-r { padding:28px 32px 96px; } .wp { padding-left:28px; padding-right:28px; } }
+  @media (max-width:1180px) { .rd { grid-template-columns:270px minmax(0,1fr); } .rd-r { padding:28px 32px 96px; } }
+  @media (max-width:1300px) { .wp { padding:28px 28px 112px; } }
+  /* 縮窄時和早上五分鐘同一種做法（12-24 使用者：「手機跟電腦的切換 尺寸有點怪 早上五分鐘的好很多」）：同一套版面一路縮，
+     ≤1000 左邊選單收進 ☰、≤900 兩欄疊成一欄，到手機寬度（<641）才換成手機版；以前 960 以下就放大手機版，中間那段很怪 */
+  .drw { display:none; }
+  @media (max-width:1000px) {
+    body.w main { display:block; } body.w main > .sd { display:none; }
+    .wp { max-width:1180px; padding:18px 16px 100px; } .wp-h { margin-bottom:18px; flex-wrap:wrap; }
+    .drw { display:block; position:fixed; top:0; left:0; height:100vh; height:100dvh; width:min(290px, 84vw); z-index:23; background:var(--bg); border-right:0; box-shadow:10px 0 40px rgba(0,0,0,.25); transform:translateX(-104%); transition:transform .18s ease, visibility 0s .18s; padding-top:18px; visibility:hidden; }
+    body.side-open .drw { transform:none; visibility:visible; transition:transform .18s ease; }
+    .scrim { position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:22; }
+  }
+  @media (prefers-reduced-motion: reduce) { .drw { transition:none !important; } }
   /* 頂條是唯一的深綠實心塊（合併成一個後台後側欄改淺色，不然上面和左邊都深綠太重）；大框一律淺色，靠底色分層（12-23 使用者：「大框框用深色不好看，希望淺色但要有差別」「不用所有都用綠色」）：
      白＝一般內容、--key 淺綠＝這頁最重要的數字、--warm 米白＝自己的時間（英文、勵志） */
   .slab, .mini.hl, .kpi.hl { background:var(--key); border-color:var(--key-l); --card:var(--key); --hair:var(--key-l); --track:var(--key-l); }
@@ -265,7 +277,6 @@
   .bl { display:grid; grid-template-columns:92px minmax(0,1fr) 56px; gap:14px; align-items:center; padding:11px 24px; font-size:14px; line-height:20px; } .bl .br { height:6px; border-radius:3px; background:var(--track); overflow:hidden; } .bl .br i { display:block; height:100%; border-radius:3px; background:var(--acc); } .bl .r { text-align:right; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; } .bl:last-child { padding-bottom:20px; }
   .rd-s { display:none; border-left:1px solid var(--warm-l); } .ga { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-content:start; } .ga .yt { background:#0F3D2E; } .ga .wth:hover b { text-decoration:underline; text-underline-offset:3px; }
   @media (min-width:1500px) {
-    .wp { max-width:1760px; padding:36px 44px 112px; }
     .x3 { grid-column:span 3; } .x4 { grid-column:span 4; } .x5 { grid-column:span 5; } .x8 { grid-column:span 8; } .x9 { grid-column:span 9; }
     .rd { grid-template-columns:380px minmax(0,1fr) 340px; } .rd-r { padding:40px 56px 96px; } .rd-r h2, .rd-r .pts, .rd-r .wbtns { max-width:46em; }
     .rd-s { display:block; overflow-y:auto; border-radius:0; padding:28px 0 20px; } .rd-s h3 { margin:0; padding:0 24px; font-size:13px; line-height:20px; font-weight:400; color:var(--muted); } .rd-s .big { padding:2px 24px 16px; font-size:34px; line-height:44px; font-weight:700; letter-spacing:-.8px; font-variant-numeric:tabular-nums; } .rd-s .big small { font-size:15px; font-weight:400; color:var(--muted); letter-spacing:0; }
@@ -279,7 +290,7 @@
   .cm-xs { display:grid; gap:8px; margin-bottom:6px; }
   .cm-x { display:flex; gap:12px; align-items:center; padding:12px 16px; }
   .cm-x .g { flex:1; min-width:0; } .cm-x .t { font-size:15px; font-weight:700; white-space:normal; } .cm-x .s { white-space:normal; }
-  .cm-lab { font-size:13px; color:var(--muted); margin:22px 4px 8px; }
+  .cm-lab { font-size:13px; color:var(--muted); margin:22px 0 8px; }
   .cm-l { display:grid; grid-template-columns:1fr auto; gap:6px 12px; padding:13px 16px; text-decoration:none; color:inherit; position:relative; }
   .cm-l + .cm-l { border-top:0.5px solid var(--hair); }
   .cm-l .nm { font-size:15px; font-weight:700; }
@@ -364,6 +375,10 @@
   .en-g { display:grid; gap:10px; margin-top:10px; align-items:start; } .en-g > * { min-width:0; } body.w .en-g { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:20px; margin-top:20px; } body.w .en-g > div { display:grid; gap:20px; align-content:start; }
   .en-s { border-radius:12px; overflow:hidden; margin:4px 0 12px; } #enphb .bt, #enrvb .bt { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; } #enphb .bt .pri, #enrvb .bt .pri { min-height:40px; padding:0 20px; }
   .an { margin-top:12px; padding:12px 16px; border-radius:12px; background:var(--key); } .an b { font-size:17px; line-height:26px; font-weight:700; } .an p { margin:4px 0 0; font-size:15px; line-height:23px; color:var(--ink2); } .an .z { font-size:13px; line-height:20px; color:var(--muted); }
+  .mk-1 { margin:0; font-size:19px; line-height:29px; font-weight:700; text-wrap:pretty; } body.w .mk-1 { font-size:21px; line-height:32px; }
+  .mk { margin:12px 0 0; } .mk > div { display:grid; grid-template-columns:40px minmax(0,1fr); gap:8px; padding:11px 0; border-top:1px solid var(--hair); } .slab .mk > div { border-top-color:var(--key-l); } .mk > div:last-child { padding-bottom:0; } .mk dt { font-size:13px; line-height:24px; color:var(--acc-t); font-weight:600; } .mk dd { margin:0; font-size:15px; line-height:24px; color:var(--ink2); } .mk dd b { display:block; font-weight:700; color:var(--ink); }
+  .mk-c { padding:16px; margin-top:10px; } body.w .mk-c { padding:20px 24px 22px; margin:0 0 20px; } body.w .mk-c .mk { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:28px; border-top:1px solid var(--hair); padding-top:14px; } body.w .mk-c .mk > div { display:block; padding:0; border:0; } .mk-c .ft { display:flex; gap:20px; margin-top:14px; }
+  .mk-p details { border-top:1px solid var(--hair); } .mk-p .go-hd + details { border-top:0; } .mk-p summary { list-style:none; cursor:pointer; padding:12px 0; font-size:15px; line-height:24px; font-weight:600; text-wrap:pretty; } .mk-p summary::-webkit-details-marker { display:none; } .mk-p summary span { display:block; } .mk-p small { display:block; font-size:13px; line-height:20px; font-weight:400; color:var(--muted); } .mk-p details[open] { padding-bottom:14px; } .mk-p .mk { margin-top:0; }
   .hm-e { margin-top:10px; overflow:hidden; } .hm-e .g { padding:14px 16px 0; } .hm-e .k { font-size:13px; line-height:20px; color:var(--acc-t); font-weight:600; } .hm-e b { display:block; font-size:17px; line-height:26px; font-weight:700; text-wrap:pretty; } .hm-e p { margin:4px 0 0; font-size:15px; line-height:23px; color:var(--ink2); } .hm-e > .btn { display:grid; place-items:center; min-height:44px; margin:14px 16px 16px; font-size:15px; }
   body.w .hm-e { display:flex; align-items:center; gap:24px; margin:0 0 20px; padding-right:24px; } body.w .hm-e .yt { flex:none; width:240px; } body.w .hm-e .g { flex:1; min-width:0; padding:16px 0; } body.w .hm-e b { font-size:19px; line-height:28px; } body.w .hm-e > .wbtn { flex:none; }
   .en-n { padding:16px; } body.w .en-n { padding:20px 24px 24px; } .en-n .pts { max-width:none; } .en-n .who { margin:0 0 12px; font-size:15px; line-height:24px; color:var(--ink2); }
@@ -374,11 +389,19 @@
   .op button { display:flex; align-items:center; gap:12px; min-height:44px; padding:10px 14px; border:1px solid var(--hair); border-radius:12px; background:none; color:var(--ink); font:inherit; font-size:15px; line-height:22px; text-align:left; cursor:pointer; } .op button:not(:disabled):hover { background:var(--fill); } .op button:disabled { cursor:default; color:var(--muted); opacity:1; } .op .ok { background:var(--key); border-color:transparent; color:var(--ink) !important; font-weight:600; } .op .no { background:var(--fill); border-color:transparent; } .op em { margin-left:auto; flex:none; font-style:normal; font-size:13px; font-weight:600; color:var(--acc-t); } .op .no em { color:var(--muted); }
   .qz .ex { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin-top:12px; font-size:15px; line-height:23px; color:var(--ink2); } .qz .ex span { flex:1 1 200px; } .hr { padding-top:16px; border-top:1px solid var(--hair); } .hr h4 { margin:0 0 8px; font-size:15px; line-height:24px; font-weight:700; } .hr .pts { margin-bottom:14px; }
   .go .ans .eq { color:var(--ink2); margin-top:4px; } .go .ans b[lang] { font-size:20px; line-height:30px; }
+  @media (max-width:900px) {
+    .wg2, .wg3, .wg21, body.w .go, body.w .en-g, .wst.c12 { grid-template-columns:minmax(0,1fr); } .wst.c12 > :first-child:nth-last-child(odd) { grid-column:auto; }
+    .wx > :is(.c5, .c6, .c7) { grid-column:span 12; } .wx, .wg, body.w .go, body.w .en-g, body.w .go > div, body.w .en-g > div { gap:14px; }
+    .wk { padding:0 16px; } .rd { grid-template-columns:230px minmax(0,1fr); } .rd-r { padding:24px 24px 80px; }
+    body.w .cm-l { grid-template-columns:92px minmax(0,1fr) 110px 96px; gap:14px; padding:14px 18px; }
+    body.w .hm-e { gap:18px; margin-bottom:14px; } body.w .hm-e .yt { width:200px; } body.w .mk-c { margin-bottom:14px; } body.w .mk-c .mk { gap:20px; }
+  }
 </style>
 </head>
 <body>
 <header class="tb"></header>
 <script src="/admin/bar.js"></script>
+<aside class="sd drw" id="side" aria-label="選單"></aside>
 <main id="app"></main>
 <nav><div class="in">
   <a href="#" data-tab="today"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3"/></svg>指揮台</a>
@@ -389,7 +412,7 @@
 </div></nav>
 <script src="job.js?v=0cef8a6f"></script>
 <script src="state.js?v=44749a23"></script>
-<script src="learn.js?v=d34e0e91"></script>
+<script src="learn.js?v=38158858"></script>
 <script src="/admin/rules.js"></script>
 <script src="/admin/timeline.js"></script>
 <script>
@@ -687,14 +710,20 @@ function enRv() {
   const s = LN && enRvAt(); if (!s || (!s.x && !s.q.done)) return '';
   return '<div class="go-hd"><h3>前幾天聽過的，還聽得出來嗎</h3><span id="enrvs">' + enRvSub(s) + '</span></div>' + (s.x ? enShot(s.x, 'enrvv') + '<div id="enrvb">' + enRvBody(s) + '</div>' : '<p class="who" style="margin:0">聽錯的明天再考，聽對的隔幾天再出現</p>');
 }
+let MKE = '';  // 還沒答完就先看重點的那支
+function enMk(p) {
+  const k = LN && LN.must && LN.must[p.id]; if (!k) return '';
+  const Z = (p.notes || {}).quiz || [], a = enA(p).a, on = MKE === p.id || Z.every((q, i) => a[i] != null);
+  return '<div class="go-hd"><h3>不得不知道</h3></div>' + (on ? mkBody(k) : '<p class="who">今天懶得聽，至少帶走這幾句，會先看到答案</p><button class="ls" data-mke="1">直接看重點</button>');
+}
 function enWeek() {
   const w = FMLearn.week(goS(), toDay()), e = FMLearn.ear(goS(), toDay());
   return '<div class="go-hd"><h3>這週</h3><span>聽了 ' + w.n + ' 天' + (e.all ? '，近 7 天聽懂 ' + e.n + ' / ' + e.all + ' 題' : '') + '</span></div><div class="wk7">' + w.w.map((x, i) => '<div class="' + (x.on ? 'on' : '') + (x.today ? ' td' : '') + '"><i>' + (x.on ? CHECK.replace('var(--ok)', 'currentColor') : '') + '</i>' + '一二三四五六日'[i] + '</div>').join('') + '</div>';
 }
 function enNotes(p, card) {
   const n = p.notes, ok = n && n.quiz, sec = (id, b) => b ? '<section class="' + card + ' en-n" id="' + id + '">' + b + '</section>' : '';
-  const bf = ok ? sec('enbf', '<div class="go-hd"><h3>聽之前先知道</h3></div><p class="who">' + esc(n.who) + '</p>' + ol(n.before)) : '', qz = ok ? sec('enqz', enQuiz(p)) : '', ph = ok && n.ph.length ? sec('enph', enPh(p)) : '', rv = sec('enrv', enRv()), wk = sec('enwk', enWeek());
-  return '<div class="en-g">' + (WIDE ? '<div>' + (qz || rv) + (qz ? rv : '') + '</div><div>' + bf + ph + wk + '</div>' : bf + qz + ph + rv + wk) + '</div>';
+  const bf = ok ? sec('enbf', '<div class="go-hd"><h3>聽之前先知道</h3></div><p class="who">' + esc(n.who) + '</p>' + ol(n.before)) : '', qz = ok ? sec('enqz', enQuiz(p)) : '', ph = ok && n.ph.length ? sec('enph', enPh(p)) : '', rv = sec('enrv', enRv()), mk = sec('enmk', enMk(p)), wk = sec('enwk', enWeek());
+  return '<div class="en-g">' + (WIDE ? '<div>' + (qz || rv) + (qz ? rv : '') + '</div><div>' + bf + mk + ph + wk + '</div>' : bf + qz + mk + ph + rv + wk) + '</div>';
 }
 const enSpeed = () => '<button class="' + (WIDE ? 'wbtn' : '') + (ENR < 1 ? ' on' : '') + '" data-rate="1" aria-pressed="' + (ENR < 1) + '">' + (WIDE ? '放慢 0.75 倍' : '放慢') + '</button>';
 function enWire(p) {
@@ -702,7 +731,8 @@ function enWire(p) {
   Q('[data-play]', b => enPlay(b.dataset.vid || p.id, Number(b.dataset.play), Number(b.dataset.stop || 0), null, b.dataset.slot));
   Q('[data-cc]', () => enPlay(p.id, 0, 0, true));
   Q('[data-qa]', b => { const a = enA(p).a; if (a[b.dataset.qa] != null) return; a[b.dataset.qa] = Number(b.dataset.k); enSave(); put('enqz', enQuiz(p));
-    const Z = p.notes.quiz; if (Z.every((q, i) => a[i] != null)) { ST_.set('card', FMLearn.vkey(toDay()), FMLearn.heard(Z.filter((q, i) => a[i] === q.a).length, Z.length, toDay())); ST_.set('day', toDay().replace(/-/g, ''), 1); put('enwk', enWeek()); } });
+    const Z = p.notes.quiz; if (Z.every((q, i) => a[i] != null)) { ST_.set('card', FMLearn.vkey(toDay()), FMLearn.heard(Z.filter((q, i) => a[i] === q.a).length, Z.length, toDay())); ST_.set('day', toDay().replace(/-/g, ''), 1); put('enwk', enWeek()); if (document.getElementById('enmk')) put('enmk', enMk(p)); } });
+  Q('[data-mke]', () => { MKE = p.id; put('enmk', enMk(p)); });
   // 答完只換下面那塊，播放器留著可以再聽
   const upd = s => { const v = s === 'enphv', a = v ? enPhAt(p) : enRvAt(); document.getElementById(v ? 'enphs' : 'enrvs').textContent = v ? enPhSub(a) : enRvSub(a); put(v ? 'enphb' : 'enrvb', v ? enPhBody(a) : enRvBody(a)); return a.x; };
   Q('[data-hw]', b => { const k = b.dataset.hk, w = b.dataset.hw, s = b.dataset.hs;
@@ -874,7 +904,7 @@ function cmdHTML() {
   const now = Date.now(), { X, L, list } = cmdModel(now), card = WIDE ? 'wc' : 'card', H = cmdHead(X, L, list, now);
   let h = '<div class="card slab cm-top"><h1 class="cm-h1">' + H.title + '</h1><p class="cm-sub">' + H.sub.join('<br>') + '</p></div>';
   if (X.length) h += '<div class="cm-xs">' + X.map(x => '<div class="' + card + ' cm-x"><div class="g"><div class="t">' + esc(x.t) + '</div><div class="s">' + esc(x.s) + '</div></div>' + x.btn + '</div>').join('') + '</div>';
-  h += goHome() + '<div class="cm-lab">五條線・近 7 天</div><div class="' + card + ' cm-ls">' + L.map(l => '<a class="cm-l" href="' + lineHref(l.k) + '"><span class="nm">' + esc(l.n) + '</span><span class="mt"><span class="tx">' + esc(l.m) + '</span>'
+  h += goHome() + mkHome() + '<div class="cm-lab">五條線・近 7 天</div><div class="' + card + ' cm-ls">' + L.map(l => '<a class="cm-l" href="' + lineHref(l.k) + '"><span class="nm">' + esc(l.n) + '</span><span class="mt"><span class="tx">' + esc(l.m) + '</span>'
     + (l.r != null ? '<span class="br"><i style="width:' + Math.min(100, Math.round(l.r * 100)) + '%"></i></span>' : l.sub ? '<span class="tx2">' + esc(l.sub) + '</span>' : '') + '</span>'
     + (l.sp ? spark(l.sp) : '<span class="cm-sp"></span>') + '<span class="st' + (l.hot ? ' acc' : '') + '">' + esc(l.st || '') + '</span></a>').join('') + '</div>';
   if (list.length) h += '<div class="cm-lab">今天的節奏・墨爾本時間</div>' + cmdStrip(list, now);
@@ -882,9 +912,9 @@ function cmdHTML() {
 }
 function pageCmd() { const d = new Date(); return pageHead('指揮台', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・墨爾本', FINDBTN) + cmdHTML(); }
 
-// ===== 桌機版（視窗 ≥ 960px）第 4 版 =====
+// ===== 桌機版（視窗 >640px）第 4 版 =====
 // 12-23 使用者：研究市面上成熟的後台，美感可以更好 → 參考 Mercury／Linear／Vercel：左側導覽、輕字重、一組數字一張卡、線圖、顏色只給狀態；手機版另外一套
-const isWide = () => window.innerWidth >= 960;
+const isWide = () => window.innerWidth > 640;
 let WIDE = false;
 const BIG = () => matchMedia('(min-width:1500px)').matches;
 const ic = d => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
@@ -913,15 +943,18 @@ document.addEventListener('pointermove', e => {
   t.textContent = a[i][0] + '　' + a[i][1]; t.style.left = Math.max(60, Math.min(b.width - 60, x)) + 'px';
 });
 function viewDays(n) { const posts = (D.reach && D.reach.posts) || [], out = []; for (let i = n - 1; i >= 0; i--) { const d = ago(i); out.push({ d, v: posts.filter(p => p.date === d).reduce((s, p) => s + (p.views || 0), 0) }); } return out; }
-function deskSide(r) {
+function sideIn(r) {
   const n = cmdModel(Date.now()).X.length;
-  return '<aside class="sd">' + SIDE.map(([g, its]) => (g ? '<div class="sd-g">' + g + '</div>' : '') + its.map(([k, name, svg]) => '<a class="it' + (k === r ? ' on' : '') + '" href="#' + k + '"' + (k === r ? ' aria-current="page"' : '') + '>' + svg + name + (k === '' && n ? '<em class="hot">' + n + '</em>' : '') + '</a>').join('')).join('') + '</aside>';
+  return SIDE.map(([g, its]) => (g ? '<div class="sd-g">' + g + '</div>' : '') + its.map(([k, name, svg]) => '<a class="it' + (k === r ? ' on' : '') + '" href="#' + k + '"' + (k === r ? ' aria-current="page"' : '') + '>' + svg + name + (k === '' && n ? '<em class="hot">' + n + '</em>' : '') + '</a>').join('')).join('');
 }
+const deskKey = r => ['go', 'today', 'job', 'en', 'mo'].includes(r) ? r : isFind(r) ? 'find' : '';
+const sideOpen = on => { document.body.classList.toggle('side-open', on); const m = document.getElementById('menu'); if (m) m.setAttribute('aria-expanded', String(on)); let c = document.getElementById('sidescrim');
+  if (on && !c) { c = document.createElement('div'); c.id = 'sidescrim'; c.className = 'scrim'; c.onclick = () => sideOpen(false); document.body.appendChild(c); } if (!on && c) c.remove(); };
 const deskTitle = (title, sub, right) => (DEMO ? '<div class="demo">示意資料（在電腦上預覽），正式版讀真實資料</div>' : '')
   + '<div class="wp-h"><div><h1>' + title + '</h1><p>' + sub + '</p></div>' + (right || '') + '</div>';
 function deskPage(r) {
   const F = { go: deskGo, find: deskFind, today: deskToday, job: deskJob, en: deskEn, mo: deskMo }, k = F[r] ? r : isFind(r) ? 'find' : '';
-  return deskSide(k) + '<div class="wp">' + (F[k] || deskCmd)() + '</div>';
+  return '<aside class="sd">' + sideIn(k) + '</aside><div class="wp">' + (F[k] || deskCmd)() + '</div>';
 }
 // 寬螢幕的內容卡：指揮台和時間表共用
 const wFill = (k, on) => '<div class="wempty">' + (ERR[k] ? esc(ERR[k]) : on || '讀取中…') + '</div>';
@@ -960,7 +993,7 @@ function deskCmd() {
   const H = cmdHead(X, L, list, now);
   let h = deskTitle(H.title, [(d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()]].concat(H.sub).join('・'));
   if (X.length) h += '<div class="wc">' + X.map(x => '<div class="wl" style="padding:14px 24px"><span class="dot need" aria-hidden="true"></span><div class="g"><div>' + esc(x.t) + '</div><div class="s">' + esc(x.s) + '</div></div>' + x.btn + '</div>').join('') + '</div>';
-  h += goHome();
+  h += goHome() + mkHome();
   let a = '';
   if (D.reach) {
     const ds = viewDays(14), v7 = ds.slice(7).reduce((s, x) => s + x.v, 0), p7 = ds.slice(0, 7).reduce((s, x) => s + x.v, 0), ch = pct(v7, p7);
@@ -1029,7 +1062,7 @@ function deskMo() {
 // ===== 三分鐘（#go）和搜尋（#find）=====
 // 12-24 使用者：「我目前的重點是英文聽力」「激勵跟供應鏈分析 幫我排程做整理」→ 要考的只有英文（在 #en），這頁是每天自動整理好的：供應鏈、勵志、日報，看就好
 // 資料 learn.json 由 tools/learn.py 每天自動整理，放在 data 分支
-let LN = null, LNERR = '', GEN = false, NTX = '', NOK = '', NALL = false, FQ = '', FMORE = {}, CON = '';
+let LN = null, LNERR = '', MKO = '', GEN = false, NTX = '', NOK = '', NALL = false, FQ = '', FMORE = {}, CON = '';
 try { LN = JSON.parse(localStorage.getItem('boss_learn') || 'null'); CON = localStorage.getItem('boss_con') || ''; } catch (e) { }
 const isFind = r => r === 'find' || r.indexOf('find/') === 0;
 const SITEU = u => u[0] === '#' ? u : /^https?:/.test(u) ? u : 'https://fiveminute.today' + u;
@@ -1050,8 +1083,20 @@ function goHome() {
   const [k, t, s, b] = !v ? ['今天的英文・' + esc(p.channel) + '・' + p.seg + ' 分鐘', esc(p.zh || p.title), esc(p.why), '去聽'] : n ? ['今天的英文・對 ' + v.n + ' / ' + v.all, '還有 ' + n + ' 句複習', '前幾天聽過的，還聽得出來嗎', '複習'] : ['今天的英文・做完了', '今天聽懂 ' + v.n + ' / ' + v.all + ' 題', nx ? '明天：' + esc(nx.zh || nx.title) : '', '再聽一次'];
   return '<div class="' + (WIDE ? 'wc' : 'card') + ' hm-e"><a class="yt" href="#en" aria-label="' + b + '"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(p.id) + '/hqdefault.jpg" alt=""><span class="play">' + PLAY + '</span></a><div class="g"><div class="k">' + k + '</div><b>' + t + '</b>' + (s ? '<p>' + s + '</p>' : '') + '</div><a class="' + btn + (v && !n ? '' : ' pri') + '" href="#en">' + b + '</a></div>';
 }
+// 不得不知道（12-24 使用者：「我有時候很懶得看 需要很簡短 但我不得不知道的重點 包含 關鍵人物 關鍵數字 關鍵觀念」）：一句結論加三行，沒有的那一行就不放
+const MK = [['who', '人物'], ['num', '數字'], ['idea', '觀念']];
+const mkBody = k => '<p class="mk-1">' + esc(k.one) + '</p><dl class="mk">' + MK.filter(([f]) => k[f]).map(([f, n]) => '<div><dt>' + n + '</dt><dd><b>' + esc(k[f].n) + '</b><span>' + esc(k[f].t) + '</span></dd></div>').join('') + '</dl>';
+function mkHome() {
+  const x = LN && LN.supply[0]; if (!x || !x.k) return '';
+  return '<section class="' + (WIDE ? 'wc' : 'card') + ' mk-c"><div class="go-hd"><h3>不得不知道</h3><span>供應鏈分析・' + md(x.d) + '</span></div>' + mkBody(x.k) + '<div class="ft">' + aTo('#go', '前幾支的重點') + aTo(x.u, '讀全文') + '</div></section>';
+}
+function goPast(card) {
+  const l = LN.supply.slice(1, 7).filter(x => x.k); if (!l.length) return '';
+  return '<section class="' + card + ' mk-p"><div class="go-hd"><h3>前幾支影片，各記一句</h3></div>' + l.map(x => '<details' + (MKO === x.u ? ' open' : '') + ' data-mk="' + esc(x.u) + '"><summary><span>' + esc(x.k.one) + '</span><small>' + md(x.d) + '・' + esc(x.c) + '</small></summary>' + mkBody(x.k).replace(/^<p.*?<\/p>/, '') + '<div class="ft">' + aTo(x.u, '讀全文') + '</div></details>').join('') + '</section>';
+}
 function goSupply(card) {
   const x = LN.supply[0]; if (!x) return '';
+  if (x.k) return '<section class="' + card + ' slab"><div class="go-hd"><h3>不得不知道</h3><span>供應鏈分析・' + md(x.d) + '・' + esc(x.c) + '</span></div>' + mkBody(x.k) + '<div class="ft">' + aTo(x.u, '讀全文' + (x.m ? '，' + x.m + ' 分鐘' : '')) + '</div></section>' + goPast(card);
   return '<section class="' + card + ' slab"><div class="go-hd"><h3>供應鏈分析</h3><span>' + md(x.d) + '・' + esc(x.c) + '</span></div><p class="q">' + esc(x.t) + '</p><p class="body">' + esc(x.l) + '</p>' + (x.p && x.p.length ? ol(x.p) : '') + '<div class="ft">' + aTo(x.u, '讀全文' + (x.m ? '，' + x.m + ' 分鐘' : '')) + '</div></section>';
 }
 function goMo(card) {
@@ -1116,6 +1161,7 @@ function wireGo() {
     all('[data-gen]', b => { GEN = b.dataset.gen === '1'; render(); });
     const con = (k, ok) => { ST_.set('card', k, FMLearn.learn(k, ok, toDay())); if (ok) { CON = k; try { localStorage.setItem('boss_con', k); } catch (e) { } } render(); };
     all('[data-con]', b => con(b.dataset.con, 1));
+    document.querySelectorAll('[data-mk]').forEach(d => d.ontoggle = () => { if (d.open) MKO = d.dataset.mk; else if (MKO === d.dataset.mk) MKO = ''; });  // 背景更新重畫時留著打開的那支
     const t = $('gont'); if (t) t.oninput = () => { NTX = t.value; };
     const sv = $('gosv'); if (sv) sv.onclick = () => { if (!NTX.trim()) { t.focus(); return; } ST_.set('note', 'w' + Date.now().toString(36), FMLearn.newNote(NTX, '', toDay())); NTX = ''; NOK = '記下來了，' + md(ago(-7)) + ' 問你做了沒'; render(); };
     all('[data-nr]', b => { const k = b.dataset.k, v = Object.assign({}, ST_.get('note', k)), x = Number(b.dataset.nr); if (x) v.r = x; else v.n = FMLearn.dayNo(toDay()) + 7; ST_.set('note', k, v); render(); });
@@ -1136,7 +1182,7 @@ const pageHead = (title, sub, right) => (DEMO ? '<div class="demo">示意資料�
   + '<div class="top"><div><div class="date">' + sub + '</div><h1>' + esc(title) + '</h1></div>' + (right || '') + '</div>';
 // 頂條（/admin/bar.js）：切換平台、更新、深淺色。早上五分鐘和供應鏈分析在 /admin/
 const BAR = window.FMBar || { mount() { }, fresh() { }, role() { } };
-BAR.mount({ pf: 'all', demo: DEMO, onSwitch: pf => { if (pf !== 'all') return false; if (route()) location.hash = ''; window.scrollTo(0, 0); return true; }, onRefresh: () => { if (!MO) { MOERR = ''; loadMo(); } loadLearn(); load(true); }, onTheme: () => render(1) });
+BAR.mount({ pf: 'all', menu: true, demo: DEMO, onSwitch: pf => { if (pf !== 'all') return false; if (route()) location.hash = ''; window.scrollTo(0, 0); return true; }, onRefresh: () => { if (!MO) { MOERR = ''; loadMo(); } loadLearn(); load(true); }, onTheme: () => render(1) });
 // 求職紀錄只有擁有者看得到：其他角色直接到早上五分鐘
 const ME_P = DEMO ? Promise.resolve(null) : fetch('/admin/api/me', { credentials: 'same-origin' }).then(r => r.json()).then(m => { if (!m.ok) return null; BAR.role(m.role, false, m.who); if (m.role !== 'owner') location.replace('/admin/#home'); return m; }).catch(() => null);
 const lineHref = k => ({ data: '/admin/#reach', 'data/supply': '/admin/#mhome' })[k] || '#' + k;
@@ -1149,6 +1195,7 @@ function render(auto) {
   WIDE = isWide(); document.body.classList.toggle('w', WIDE);
   const fo = document.activeElement, keep = fo && ['gont', 'fdq', 'jtx'].includes(fo.id) ? [fo.id, fo.selectionStart, fo.selectionEnd, fo.value] : null;  // 資料讀完重畫時，不打斷正在打的字
   $app.innerHTML = WIDE ? deskPage(r) : r === 'job' ? pageJob() : r === 'en' ? pageEn() : r === 'mo' ? pageMo() : r === 'today' ? pageToday() : r === 'go' ? pageGo() : isFind(r) ? pageFind() : pageCmd();
+  document.getElementById('side').innerHTML = sideIn(deskKey(r));
   wireGo();
   if (keep) { const x = document.getElementById(keep[0]); if (x) { x.value = keep[3]; x.focus({ preventScroll: true }); try { x.setSelectionRange(keep[1], keep[2]); } catch (e) { } } }
   const tab = isFind(r) ? 'go' : ['go', 'job', 'en', 'mo'].includes(r) ? r : 'today';
@@ -1185,7 +1232,10 @@ function render(auto) {
 }
 let wasBig = BIG();
 window.addEventListener('resize', () => { if (isWide() !== WIDE || BIG() !== wasBig) { wasBig = BIG(); render(1); } });
-window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { sideOpen(false); render(); window.scrollTo(0, 0); });
+document.getElementById('menu').onclick = () => sideOpen(!document.body.classList.contains('side-open'));
+document.getElementById('side').addEventListener('click', e => { if (e.target.closest('a')) sideOpen(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('side-open')) { sideOpen(false); document.getElementById('menu').focus(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - updatedAt > 600e3) load(); });
 setInterval(() => { if (document.hidden || (route() && route() !== 'today')) return; if (!DEMO && !busy && Date.now() - updatedAt > 600e3) load(); else render(); }, 60e3);  // 「下一個・幾分鐘後」每分鐘更新；頁面一直開著也每 10 分鐘重抓資料
 
