@@ -436,8 +436,11 @@
    "target": "+10%",
    "after": "G-2026-12-03-1",
    "metric_note": "等 G-2026-12-03-1 結束再上，避免同時兩個追蹤改動分不出來",
-   "status": "proposed",
-   "created": "2026-12-03"
+   "status": "dropped",
+   "created": "2026-12-03",
+   "dropped": "2026-12-24",
+   "updated": "2026-12-24T13:34:45.654Z",
+   "result": "你 12/25 決定不做：集號要加在早上那支，12/17 起早上和完整版 13 支只帶來 2 位追蹤，帶追蹤的是短片；短影音設定也維持不變"
   },
   {
    "id": "G-2026-12-03-6",
@@ -489,8 +492,11 @@
    "baseline": "待量",
    "target": "+20%",
    "metric_note": "FB insights 的頁面瀏覽與 follows（後台〈受眾〉），前後 14 天",
-   "status": "proposed",
-   "created": "2026-12-03"
+   "status": "dropped",
+   "created": "2026-12-03",
+   "dropped": "2026-12-24",
+   "updated": "2026-12-24T13:34:45.722Z",
+   "result": "你 12/25 決定不做：簡介已經寫了每天早上 5 分鐘看懂新聞和網址，不收費、不報明牌由 12/24 的置頂說明片講"
   },
   {
    "id": "G-2026-12-03-8",
@@ -622,9 +628,11 @@
    "baseline": "137",
    "target": "+15%",
    "metric_note": "data/learning/table.json followers.facebook 的 d7，置頂前後各 7 天；同時看 FB 每千人觸及的追蹤（follow_rate 7d|zh|all，現在 1.8）",
-   "status": "proposed",
+   "status": "dropped",
    "created": "2026-12-07",
-   "updated": "2026-12-21T02:13:11.523Z"
+   "updated": "2026-12-24T13:34:45.792Z",
+   "dropped": "2026-12-24",
+   "result": "你 12/25 決定不做：12/24 剛置頂新的說明片，不換掉"
   },
   {
    "id": "G-2026-12-14-1",
@@ -645,9 +653,11 @@
     3,
     5
    ],
-   "status": "proposed",
+   "status": "dropped",
    "created": "2026-12-14",
-   "updated": "2026-12-24T03:08:59.566Z"
+   "updated": "2026-12-24T13:34:45.864Z",
+   "dropped": "2026-12-24",
+   "result": "你 12/25 決定不做：拉開發文間隔（v8.56）後，看到的人不到 50 的從 39 支有 12 支（12/16–12/20）變成 18 支有 2 支（12/22–12/24）；天數還少，死片又變多再提"
   },
   {
    "id": "G-2026-12-14-2",
@@ -704,9 +714,11 @@
    "metric_note": "data/learning/table.json followers.facebook 的 d7；邀請前一週 +12（12/12–12/19），看邀請後 7 天",
    "baseline": "12",
    "target": "30",
-   "status": "proposed",
+   "status": "dropped",
    "created": "2026-12-21",
-   "updated": "2026-12-21T02:13:11.523Z"
+   "updated": "2026-12-24T13:34:45.934Z",
+   "dropped": "2026-12-24",
+   "result": "你 12/25 決定不做：目標是一週 +30，現在一週已經 +250 左右；朋友不一定看財經"
   },
   {
    "id": "G-2026-12-21-2",
@@ -727,9 +739,11 @@
    "metric_note": "learning table follow_rate 7d|zh|all 的 reach，分享前後各 7 天；另外看被分享那幾支的 fb.reach",
    "baseline": "6,835",
    "target": "10,000",
-   "status": "proposed",
+   "status": "dropped",
    "created": "2026-12-21",
-   "updated": "2026-12-21T02:13:11.523Z"
+   "updated": "2026-12-24T13:34:46.005Z",
+   "dropped": "2026-12-24",
+   "result": "你 12/25 決定不做：早晨日報粉專 12/23 起停發"
   }
  ]
 }
