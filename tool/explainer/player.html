@@ -158,57 +158,68 @@ body.solo .counter .num small{font-size:70px}
 body.solo .split .v{font-size:92px;white-space:nowrap}
 body.solo #cap{font-size:66px;top:1350px}
 body.solo #cap .n{color:var(--acc)}
-/* 獨立短片的版面（"polish"，clips.py POLISH_FROM 起；使用者 2026-12-24：「字卡不要有每隔幾秒就刷新的那種感覺」「數字顏色 ok 但沒有必要螢光」「有水準 有規格 有檔次」）
-   一張固定的資料圖：第 0 秒整張排好，位置從頭到尾不動，數字講到才填進去。沒有框、光暈、格線、彈跳；層次只靠字級、深淺、細線和留白。
-   全部靠左對齊同一條線（64px）；字級只有五種：主數字 220、次數字 84、標題 74、字幕 60、說明 40。規格見 docs/shorts-v6.md */
-body.polish #bg{background:var(--bg)}
+/* 獨立短片的版面（"polish"，clips.py POLISH_FROM 起；使用者 2026-12-24：「字卡不要有每隔幾秒就刷新的那種感覺」「數字沒有必要螢光」
+   「可以有特效 但要是高級的特效 可以改回之前的規格 但不要螢光 不要刷新」）
+   字卡第 0 秒就全部排好，之後不換、不閃、不變暗。特效四種，每個只發生一次或整支連續：開場立體落定、慢速運鏡（景深）、數字滾到定位、長條長出來。
+   亮綠是平塗的顏色，不加光暈。規格見 docs/shorts-v6.md */
+body.polish #bg{inset:-120px;background:
+  radial-gradient(1000px 900px at 72% 30%, #12352a 0%, rgba(18,53,42,0) 70%),
+  radial-gradient(900px 900px at 18% 78%, #0d2a2c 0%, rgba(13,42,44,0) 70%),
+  linear-gradient(rgba(242,239,230,.028) 1px, transparent 1px) 0 0/60px 60px,
+  linear-gradient(90deg, rgba(242,239,230,.028) 1px, transparent 1px) 0 0/60px 60px, #07130E}
+body.polish #grain{position:absolute;inset:0;opacity:.055;mix-blend-mode:overlay;pointer-events:none}
 body.polish .cross{display:none}
-body.polish #series{color:var(--sub);font-size:30px;letter-spacing:1px}
-body.polish #series:before{display:none}
-body.polish #date{color:var(--sub);font:500 30px var(--sans)}
-body.polish #title{font-weight:700;letter-spacing:.5px}
-body.polish .beat{--d:1;top:424px;height:836px;padding:0;gap:0;justify-content:flex-start}
-.pb{border-bottom:2px solid var(--line);display:flex;flex-direction:column;justify-content:center;flex:1 0 auto}
-.pb:last-child{border-bottom:0}
-.pb .pl{font:500 40px/1.35 var(--sans);color:var(--sub)}
-.pb .pv{font:700 84px/1.1 var(--sans);color:var(--ink);white-space:nowrap}
-.pb .pv small{font:500 .56em var(--sans);color:var(--sub);margin-left:12px}
-.pb.hero{padding:calc(30px*var(--d)) 0 max(26px,calc(34px*var(--d)));max-height:430px}
-.pb.hero .pv{font-size:calc(100px + 120px*var(--d));line-height:1.2;color:var(--acc);letter-spacing:-3px;margin-left:-8px}
-.pb.hero .pv small{font-size:72px;letter-spacing:0;color:var(--ink);margin-left:20px}
-.pb.line{flex-direction:row;align-items:center;justify-content:space-between;gap:30px;padding:calc(26px*var(--d)) 0;max-height:190px}
-.pb.line.calc{flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;max-height:260px}
-.pb.line .ex{margin-left:24px;color:var(--ink)}
+body.polish #date{color:var(--sub)}
+body.polish #title{font-weight:800}
+body.polish #stage{position:absolute;inset:0;perspective:1900px;perspective-origin:540px 850px}
+body.polish .beat{--d:1;top:430px;height:826px;padding:0;gap:calc(24px*var(--d));justify-content:center;transform-style:preserve-3d}
+.pb{position:relative;flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;border-radius:26px;padding:calc(38px*var(--d)) 44px;
+  background:linear-gradient(165deg,rgba(58,92,76,.62) 0%,rgba(24,48,39,.72) 42%,rgba(15,33,27,.82) 100%);
+  border:1.5px solid rgba(242,239,230,.13);border-top-color:rgba(242,239,230,.34);border-left-color:rgba(242,239,230,.2);
+  box-shadow:0 40px 70px -18px rgba(0,0,0,.62),0 10px 22px rgba(0,0,0,.28)}
+.pb .pl{font:500 38px/1.35 var(--sans);color:#A9BBB1}
+.pb .pv{font:900 84px/1.14 var(--sans);color:var(--ink);white-space:nowrap}
+.pb .pv small{font:700 .5em var(--sans);color:var(--ink);margin-left:12px}
+.pb.hero{text-align:center;padding:calc(48px*var(--d)) 40px calc(52px*var(--d))}
+.pb.hero .pv{font-size:calc(90px + 126px*var(--d));color:var(--acc);letter-spacing:-2px;margin-top:calc(10px*var(--d))}
+.pb.hero .pv small{font-size:70px;letter-spacing:0;margin-left:16px}
+.pb.line{flex-direction:row;align-items:center;justify-content:space-between;gap:30px;padding-top:calc(30px*var(--d));padding-bottom:calc(30px*var(--d))}
 .pb.line.key .pv{color:var(--acc)}
-.pb.line .pt{font:500 46px/1.3 var(--sans);color:var(--ink);text-align:right}
-.pb.text{padding:30px 0;max-height:400px}
-.pb.text .pt{font:700 104px/1.3 var(--sans);color:var(--acc);white-space:nowrap}
-.pb.text.sub{max-height:200px}.pb.text.sub .pt{font-size:52px;font-weight:500;color:var(--ink);white-space:normal}
-.pb.pair{flex-direction:row;padding:44px 0;max-height:430px;align-items:center}
-.pb.pair>div{flex:1;min-width:0}.pb.pair>div+div{border-left:2px solid var(--line);padding-left:44px}
-.pb.pair .pv{font-size:150px;margin-top:12px}.pb.pair .key .pv{color:var(--acc)}
-.pb.barsb{padding:calc(30px*var(--d)) 0 calc(38px*var(--d));gap:calc(26px*var(--d));max-height:700px;justify-content:space-evenly}
+.pb.line.calc{flex-direction:column;align-items:center;gap:8px}
+.pb.line .ex{margin-left:24px;color:var(--ink)}
+.pb.line .pt{font:700 46px/1.3 var(--sans);color:var(--ink);text-align:right}
+.pb.text{text-align:center}
+.pb.text .pt{font:900 100px/1.32 var(--sans);color:var(--acc);white-space:nowrap}
+.pb.text.sub .pt{font-size:48px;font-weight:700;color:var(--ink);white-space:normal}
+.pb.pair{flex-direction:row;text-align:center;align-items:center;padding-top:calc(48px*var(--d));padding-bottom:calc(48px*var(--d))}
+.pb.pair>div{flex:1;min-width:0}.pb.pair>div+div{border-left:1.5px solid rgba(242,239,230,.16);padding-left:36px}.pb.pair>div:first-child{padding-right:36px}
+.pb.pair .pv{font-size:136px;margin-top:10px}.pb.pair .key .pv{color:var(--acc)}
+.pb.barsb{gap:calc(26px*var(--d))}
 .pb.barsb .r .top{display:flex;justify-content:space-between;align-items:baseline}
-.pb.barsb .r .k{font:500 44px var(--sans);color:var(--ink)}
+.pb.barsb .r .k{font:700 44px var(--sans);color:var(--ink)}
 .pb.barsb .r .pv{font-size:64px}
-.pb.barsb .r.hl .pv{color:var(--acc)}
-.pb.barsb.big .r .pv{font-size:92px}
-.pb.barsb .tr{position:relative;height:14px;margin-top:12px;background:rgba(242,239,230,.07)}
-.pb.barsb .tr i{position:absolute;top:0;bottom:0;background:rgba(242,239,230,.42)}
-.pb.barsb .r.hl .tr i{background:var(--acc)}
-.pb.barsb .tr b{position:absolute;top:-8px;bottom:-8px;width:2px;background:var(--sub)}
-.pb.tl{padding:calc(48px*var(--d)) 0 calc(44px*var(--d));max-height:360px}
+.pb.barsb .r.hl .pv,.pb.barsb .r.hl .k{color:var(--acc)}
+.pb.barsb.big{gap:44px;padding-top:50px;padding-bottom:58px}.pb.barsb.big .r .pv{font-size:88px}
+.pb.barsb .tr{position:relative;height:24px;margin-top:12px;border-radius:12px;background:rgba(0,0,0,.3)}
+.pb.barsb .tr i{position:absolute;top:0;bottom:0;border-radius:12px;background:linear-gradient(90deg,#5d7268,#a9b8b0)}
+.pb.barsb .r.hl .tr i{background:linear-gradient(90deg,#6f9a1f,var(--acc))}
+.pb.barsb .tr b{position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--ink);opacity:.55}
+.pb.tl{padding:calc(52px*var(--d)) 30px calc(46px*var(--d))}
 .pb.tl .nodes{display:flex;position:relative}
-.pb.tl .n{flex:1;position:relative;padding-top:44px}
-.pb.tl .n .dot{position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:var(--dim)}
-.pb.tl .n .seg{position:absolute;left:16px;right:0;top:7px;height:2px;background:var(--line)}
+.pb.tl .n{flex:1;position:relative;padding-top:50px;text-align:center;min-width:0}
+.pb.tl .n .dot{position:absolute;left:50%;top:0;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--dim)}
+.pb.tl .n .seg{position:absolute;left:calc(50% + 12px);width:calc(100% - 24px);top:10px;height:4px;background:rgba(242,239,230,.16)}
 .pb.tl .n:last-child .seg{display:none}
 .pb.tl .n .seg i{position:absolute;left:0;top:0;bottom:0;background:var(--acc)}
-.pb.tl .d{font:700 60px/1.2 var(--sans);color:var(--ink)}
-.pb.tl .t{font:500 36px/1.35 var(--sans);color:var(--sub);margin-top:8px;white-space:nowrap}
-.pb.tl.four .d{font-size:48px}.pb.tl.four .t{font-size:32px}
-body.polish #src{font:400 28px var(--sans);border-left:0;padding-left:0;top:1286px;color:var(--dim);color:#7C9086}
-body.polish #cap{left:64px;right:64px;top:1346px;text-align:left;font:700 60px/1.35 var(--sans);text-shadow:none;white-space:nowrap}
+.pb.tl .d{font:900 58px/1.2 var(--sans);color:var(--ink)}
+.pb.tl .t{font:500 36px/1.35 var(--sans);color:#A9BBB1;margin-top:8px;white-space:nowrap}
+.pb.tl.four .d{font-size:46px}.pb.tl.four .t{font-size:32px}
+/* 數字滾輪：每一位數是一條直的數字帶，從下往上滾到定位；上下緣用遮罩淡掉 */
+.rl{display:inline-block;height:1.14em;overflow:hidden;vertical-align:bottom;-webkit-mask-image:linear-gradient(transparent 0,#000 16%,#000 84%,transparent);mask-image:linear-gradient(transparent 0,#000 16%,#000 84%,transparent)}
+.rl.done{-webkit-mask-image:none;mask-image:none}
+.rl u{display:block;text-decoration:none}.rl u em{display:block;font-style:normal;height:1.14em;line-height:1.14em}
+body.polish #src{font:500 28px var(--sans);border-left-width:3px;top:1290px;color:#8FA398}
+body.polish #cap{left:40px;right:40px;top:1352px;font:900 64px/1.35 var(--sans);text-shadow:0 2px 10px rgba(0,0,0,.45);white-space:nowrap}
 #cap{position:absolute;left:40px;right:40px;top:1360px;text-align:center;font:900 58px/1.3 var(--sans);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 24px rgba(0,0,0,.6)}
 /* 封面 */
 /* 封面（使用者 2026-12-02：學晶思，大數字直接蓋在第一個畫面上；粉專影片牆一眼看得到）：上半部透出第一場的地圖或證據 */
@@ -288,11 +299,13 @@ function polishBlocks(b) {
 function polishBuild(b, bi) {
   const L = T.beats[bi].lines, blocks = polishBlocks(b), els = [];
   const when = (k, first) => first ? -5 : L[Math.min(k, L.length - 1)].s;
-  const minus = t => esc(t).replace(/^-(?=\d)/, '−');  // 真正的負號，和正號一樣寬
+  const minus = t => esc(t).replace(/^-(?=\d)/, '−').replace(/\d/g, c => `<span class="rl"><u>${[7, 6, 5, 4, 3, 2, 1, 0].map(k => `<em>${(Number(c) + 10 - k) % 10}</em>`).join('')}</u></span>`);  // 滾輪停在最後一格＝正確的數字
+  const roll = (node, at) => node.querySelectorAll('.rl').forEach((r, i) => anim0.push({ node: r, u: r.firstChild, kind: 'roll', at: at + i * 0.07 }));
+  let anim0 = [];  // 真正的負號，和正號一樣寬
   const val = x => `<div class="pv"><span>${minus(x.text)}</span>${x.unit === '%' || x.unit === '％' ? '%' : x.unit ? `<small>${esc(x.unit)}</small>` : ''}</div>`;
   blocks.forEach((x, n) => {
     if (x.k === 'raw') { const r = buildEl(x.e, bi); if (!n) r.at = -5; els.push(r); return; }
-    const d = document.createElement('div'), anim = [], show = (node, at, lo = 0) => anim.push({ node, kind: 'show', at, lo }); d.className = 'pb';
+    const d = document.createElement('div'), anim = anim0 = [], show = (node, at, lo = 0) => { anim.push({ node, kind: 'show', at, lo }); if (node.classList.contains('pv')) roll(node, at); }; d.className = 'pb';
     if (x.k === 'num') {
       d.classList.add(x.hero ? 'hero' : 'line'); if (x.key) d.classList.add('key'); if (x.ex) d.classList.add('calc');
       d.innerHTML = `<div class="pl">${esc(x.label || '')}${x.ex ? `<span class="ex">${esc(x.ex)}</span>` : ''}</div>${val(x)}`;
@@ -326,14 +339,31 @@ function polishBuild(b, bi) {
       const ats = N.map((_, i) => !n && !i ? -5 : spread ? t0 + i * Math.max(0.5, (end - t0) / N.length) : when(st[i]));
       d.querySelectorAll('.n').forEach((q, i) => {
         show(q.querySelector('.d'), ats[i], 0.4); show(q.querySelector('.t'), ats[i], 0.55); anim.push({ node: q.querySelector('.dot'), kind: 'dot', at: ats[i] });
-        if (i + 1 < N.length) anim.push({ node: q.querySelector('.seg i'), kind: 'grow', at: ats[i + 1] - 0.6 });
+        if (i + 1 < N.length) anim.push({ node: q.querySelector('.seg i'), kind: 'grow2', at: ats[i + 1] - 0.7 });
       });
     }
-    els.push({ node: d, at: -5, anim });
+    els.push({ node: d, at: -5, anim, card: n });
   });
   return els;
 }
 // 放不下時只縮字，不整張縮（左右對齊線不能跑掉）
+// 高級感來自減速：起步快、收尾很長
+const glide = x => { x = clamp(x); return x >= 1 ? 1 : (1 - Math.pow(2, -9 * x)) / (1 - Math.pow(2, -9)); };
+// 整支連續的慢速運鏡：字卡微微轉過來、背景走得比字卡慢，做出景深。不循環、不回頭
+function polishCamera(t, total) {
+  const k = clamp(t / total), e = k * k * (3 - 2 * k);
+  BEATS.forEach(B => {
+    if (B.box.style.display === 'none') return;
+    B.box.style.transform = `rotateY(${(-5 + 5.6 * e).toFixed(3)}deg) rotateX(${(2.4 - 2.4 * e).toFixed(3)}deg) scale(${(0.955 + 0.04 * e).toFixed(4)})`;
+    B.els.forEach(x => {
+      if (x.card == null) return;
+      const p = x.card ? glide((t - 0.05 - x.card * 0.14) / 1.2) : 0.72 + 0.28 * glide(t / 1.1), r = 1 - p;  // 第一張卡第 0 秒就看得清楚，其他依序落定
+      x.node.style.opacity = x.card ? clamp(p * 1.6) : 1;
+      x.node.style.transform = `translate3d(0,${(r * 150).toFixed(2)}px,${(-r * 420).toFixed(2)}px) rotateX(${(-r * 34).toFixed(3)}deg)`;
+    });
+  });
+  $('#bg').style.transform = `translate(${(46 - 92 * e).toFixed(2)}px,${(26 - 52 * e).toFixed(2)}px) scale(${(1.02 + 0.05 * e).toFixed(4)})`;
+}
 function polishFit(box) {
   for (let d = 1; box.scrollHeight > box.clientHeight + 1 && d > 0.45; d -= 0.05) box.style.setProperty('--d', d);
   const shrink = (n, w, min) => { let f = parseFloat(getComputedStyle(n).fontSize); while (n.scrollWidth > w() + 1 && f > min) { f -= 2; n.style.fontSize = f + 'px'; } };
@@ -427,7 +457,7 @@ function buildEl(e, bi) {
 function init(script, timing) {
   S = script; T = timing; S.beats = S.scenes || S.beats;
   if (S.solo) document.body.classList.add('solo');
-  if (S.polish) document.body.classList.add('polish');
+  if (S.polish) { document.body.classList.add('polish'); $('#bg').insertAdjacentHTML('afterend', '<svg id="grain" width="1080" height="1920"><filter id="gn"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix type="saturate" values="0"/></filter><rect width="1080" height="1920" filter="url(#gn)"/></svg>'); }  // 底片顆粒：深色漸層壓縮後不會出現色帶
   $('#series').innerHTML = `<span class="brand">早上五分鐘</span><span style="color:var(--dim)">｜</span>${esc(S.series)}`;
   $('#date').textContent = S.date.slice(5).replace('-', '.');
   $('#title').innerHTML = `${esc(S.head || S.title)}<span class="hl">${esc(S.head_hl || S.title_hl || '')}</span>`;
@@ -472,9 +502,11 @@ function render(t) {
         const q = (t - a.at);
         if (a.kind === 'mark') a.node.style.backgroundSize = `${100 * ease(q / 0.6)}% 100%`;
         else if (a.kind === 'pop') { const s = ease(q / 0.35); a.node.style.opacity = s; a.node.style.transform = `scale(${0.85 + 0.15 * s})`; }
-        else if (a.kind === 'show') a.node.style.opacity = a.lo + (1 - a.lo) * ease(q / 0.5);  // 獨立短片：只淡入一次，不移動
-        else if (a.kind === 'len') { const w = a.len * ease(q / 0.9); a.node.style.left = (a.zero - (a.neg ? w : 0)) + '%'; a.node.style.width = w + '%'; }
+        else if (a.kind === 'show') a.node.style.opacity = a.lo + (1 - a.lo) * ease(q / 0.45);  // 獨立短片：只出現一次，之後不變
+        else if (a.kind === 'len') { const w = a.len * glide(q / 1.3); a.node.style.left = (a.zero - (a.neg ? w : 0)) + '%'; a.node.style.width = w + '%'; }
         else if (a.kind === 'dot') a.node.style.background = q >= 0 ? 'var(--acc)' : 'var(--dim)';
+        else if (a.kind === 'grow2') a.node.style.width = (100 * glide(q / 0.9)) + '%';
+        else if (a.kind === 'roll') { const s = glide(q / 1.05); a.u.style.transform = `translateY(${-(700 / 8) * s}%)`; a.node.classList.toggle('done', q >= 1.05); }
         else if (a.kind === 'node') a.node.classList.toggle('on', q >= 0);
         else if (a.kind === 'fillsteps') { const n = a.ats.length; let w = 0; a.ats.forEach((x, i) => { if (i) w = Math.max(w, ((i - 1) + ease((t - x + 0.5) / 0.5)) / (n - 1) * (t >= x - 0.5 ? 1 : 0)); }); a.node.style.width = `calc((100% - 80px) * ${Math.min(1, w)})`; }
         else if (a.kind === 'bar') {
@@ -492,6 +524,7 @@ function render(t) {
       });
     });
   });
+  if (S.polish) polishCamera(t, total);
   // 出處：跟著段落
   $('#src').textContent = BEATS[cur].src; $('#src').style.opacity = Number(BEATS[cur].box.style.opacity) * (1 - (Number($('#cover').style.opacity) || 0));
   // 字幕：現在這一句
@@ -504,8 +537,8 @@ function render(t) {
   // 短版的片尾字卡（clips.py 的 endcard）：最後一句念完後，字幕位置改成「完整解說在…」
   if (!cap && S.endcard && t >= T.endcard_at) cap = S.endcard;
   const capT = cap.replace(/[，。；：、]$/, '').replace(/。/g, '，');
-  if (S.solo && !S.polish) $('#cap').innerHTML = esc(capT).replace(/(\d[\d,.]*\s?%?)/g, '<span class="n">$1</span>'); else $('#cap').textContent = capT;
-  if (S.polish && cap && $('#cap').dataset.k !== capT) { const c = $('#cap'); c.dataset.k = capT; let f = 60; c.style.fontSize = f + 'px'; while (c.scrollWidth > c.clientWidth && f > 44) { f -= 2; c.style.fontSize = f + 'px'; } }
+  if (S.solo) $('#cap').innerHTML = esc(capT).replace(S.polish ? /(\d[\d,.]*(?:\s?%)?)/g : /(\d[\d,.]*\s?%?)/g, '<span class="n">$1</span>'); else $('#cap').textContent = capT;
+  if (S.polish && cap && $('#cap').dataset.k !== capT) { const c = $('#cap'); c.dataset.k = capT; let f = 64; c.style.fontSize = f + 'px'; while (c.scrollWidth > c.clientWidth && f > 44) { f -= 2; c.style.fontSize = f + 'px'; } }
   $('#cap').style.opacity = 1 - (Number($('#cover').style.opacity) || 0);  // 封面還在時字幕先不出來，免得疊在封面字上
   return true;
 }

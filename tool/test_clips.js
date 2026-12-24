@@ -213,7 +213,8 @@ console.log('test_clips：追蹤句第一行也通過');
   assert.strictEqual(p('總價約 1,302 億', [{ type: 'counter', value: 1302 }]), null, '畫面上已經有的數字不再排一次');
   const oil = polishBlocks({ lines: ['布蘭特油價 12 月 23 日', '一天跌了 3.5%', '收在每桶 90.65 美元', '前一天還有 93.9 美元'], els: [{ type: 'split', at: 2, cols: [['前一天', 93.9, false, 1], ['跌後', 90.65, true, 2]] }, { type: 'counter', at: 2, count_at: 2, label: '布蘭特油價', value: 90.65, decimals: 2, suffix: '' }] });
   assert.deepStrictEqual(oil.map(x => [x.label, x.text, !!x.hero]), [['布蘭特油價', '90.65', true], ['前一天', '93.9', false]], '主數字在最前面、90.65 只出現一次');
-  assert.ok(!/body\.polish[^{]*\{[^}]*(text-shadow:0|box-shadow:0)/.test(html) && !/\.pb[^{]*\{[^}]*(text|box)-shadow/.test(html), '獨立短片不發光');
+  const css = html.slice(html.indexOf('body.polish #bg'), html.indexOf('.rl{'));
+  assert.ok(css.length > 3000 && !/\.pb[^{]*\{[^}]*text-shadow/.test(css) && !/shadow:[^;}]*(var\(--acc|198,244)/.test(css), '獨立短片不發光（陰影只能是黑色）');
   assert.ok(/^POLISH_FROM = '\d{4}-\d\d-\d\d'$/m.test(fs.readFileSync(path.join(__dirname, 'explainer', 'clips.py'), 'utf8')), 'clips.py POLISH_FROM');
 }
 console.log('test_clips：獨立短片的版面也通過');
