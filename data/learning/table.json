@@ -1,16 +1,16 @@
 {
- "built_at": "2026-12-23T20:49:48.690Z",
+ "built_at": "2026-12-24T07:05:31.580Z",
  "note": "24 小時／3 天觀看是在前後兩次快照之間內插；null＝還沒有足夠的快照",
  "coverage": {
-  "posts": 524,
-  "with_24h": 404,
-  "with_72h": 408,
-  "videos": 382,
-  "videos_with_short": 169,
-  "videos_labeled": 166,
+  "posts": 571,
+  "with_24h": 407,
+  "with_72h": 410,
+  "videos": 423,
+  "videos_with_short": 178,
+  "videos_labeled": 170,
   "baseline_from": "2026-12-02",
-  "shorts_with_24h": 33,
-  "shorts_with_24h_all": 41
+  "shorts_with_24h": 34,
+  "shorts_with_24h_all": 42
  },
  "image_posts_median_24h": {
   "facebook": 4,
@@ -312,11 +312,11 @@
    ]
   },
   "facebook": {
-   "latest": 206,
-   "date": "2026-12-19",
-   "d1": 4,
-   "d7": 12,
-   "d28": null,
+   "latest": 421,
+   "date": "2026-12-24",
+   "d1": null,
+   "d7": 220,
+   "d28": 386,
    "series": [
     [
      "2026-11-26",
@@ -385,15 +385,19 @@
     [
      "2026-12-19",
      206
+    ],
+    [
+     "2026-12-24",
+     421
     ]
    ]
   },
   "instagram": {
    "latest": 7,
-   "date": "2026-12-19",
-   "d1": 0,
+   "date": "2026-12-24",
+   "d1": null,
    "d7": 0,
-   "d28": null,
+   "d28": 4,
    "series": [
     [
      "2026-11-26",
@@ -461,6 +465,10 @@
     ],
     [
      "2026-12-19",
+     7
+    ],
+    [
+     "2026-12-24",
      7
     ]
    ]
@@ -674,40 +682,40 @@
  },
  "follow_rate": {
   "7d|zh|all": {
-   "n": 9,
-   "reach": 2553,
-   "follows": 5,
-   "per1k": 2
+   "n": 47,
+   "reach": 58912,
+   "follows": 216,
+   "per1k": 3.7
   },
   "7d|zh|main": {
-   "n": 2,
-   "reach": 1172,
+   "n": 10,
+   "reach": 2912,
    "follows": 2,
-   "per1k": 1.7
+   "per1k": 0.7
   },
   "7d|zh|clip": {
-   "n": 7,
-   "reach": 1381,
-   "follows": 3,
-   "per1k": 2.2
+   "n": 37,
+   "reach": 56000,
+   "follows": 214,
+   "per1k": 3.8
   },
   "14d|zh|all": {
-   "n": 44,
-   "reach": 9736,
-   "follows": 10,
-   "per1k": 1
+   "n": 82,
+   "reach": 66095,
+   "follows": 221,
+   "per1k": 3.3
   },
   "14d|zh|main": {
-   "n": 15,
-   "reach": 4262,
+   "n": 23,
+   "reach": 6002,
    "follows": 4,
-   "per1k": 0.9
+   "per1k": 0.7
   },
   "14d|zh|clip": {
-   "n": 29,
-   "reach": 5474,
-   "follows": 6,
-   "per1k": 1.1
+   "n": 59,
+   "reach": 60093,
+   "follows": 217,
+   "per1k": 3.6
   }
  },
  "compare": [
@@ -717,8 +725,8 @@
    "feature": "all",
    "values": {
     "all": {
-     "n": 123,
-     "median_24h": 91,
+     "n": 126,
+     "median_24h": 96,
      "n_pct": 118,
      "median_pct": 90,
      "n_per1k": 0,
@@ -732,7 +740,7 @@
    "feature": "clip",
    "values": {
     "clip": {
-     "n": 90,
+     "n": 92,
      "median_24h": 102,
      "n_pct": 86,
      "median_pct": 104,
@@ -740,8 +748,8 @@
      "median_per1k": null
     },
     "main": {
-     "n": 33,
-     "median_24h": 31,
+     "n": 34,
+     "median_24h": 33,
      "n_pct": 32,
      "median_pct": 54,
      "n_per1k": 0,
@@ -755,8 +763,8 @@
    "feature": "question",
    "values": {
     "false": {
-     "n": 33,
-     "median_24h": 31,
+     "n": 34,
+     "median_24h": 33,
      "n_pct": 32,
      "median_pct": 54,
      "n_per1k": 0,
@@ -770,8 +778,8 @@
    "feature": "digits",
    "values": {
     "true": {
-     "n": 33,
-     "median_24h": 31,
+     "n": 34,
+     "median_24h": 33,
      "n_pct": 32,
      "median_pct": 54,
      "n_per1k": 0,
@@ -785,8 +793,8 @@
    "feature": "quote",
    "values": {
     "false": {
-     "n": 30,
-     "median_24h": 33,
+     "n": 31,
+     "median_24h": 35,
      "n_pct": 29,
      "median_pct": 55,
      "n_per1k": 0,
@@ -807,19 +815,19 @@
    "lang": "zh",
    "feature": "opening",
    "values": {
+    "cover": {
+     "n": 19,
+     "median_24h": 43,
+     "n_pct": 18,
+     "median_pct": 55,
+     "n_per1k": 0,
+     "median_per1k": null
+    },
     "direct": {
      "n": 15,
      "median_24h": 15,
      "n_pct": 14,
      "median_pct": 51,
-     "n_per1k": 0,
-     "median_per1k": null
-    },
-    "cover": {
-     "n": 18,
-     "median_24h": 39,
-     "n_pct": 18,
-     "median_pct": 55,
      "n_per1k": 0,
      "median_per1k": null
     }
@@ -3025,13 +3033,308 @@
    "url": "https://www.youtube.com/shorts/z5npAfbWPSc",
    "weekday": 4,
    "hour": 3,
-   "age_h": 1.6,
-   "views_now": 2,
+   "age_h": 11.8,
+   "views_now": 111,
    "views_24h": null,
    "views_72h": null,
    "watch": null,
    "fb": null,
    "clip": 6
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-24",
+   "lang": "zh",
+   "type": "video",
+   "title": "晶片管制過關，美國晶片股 22 日跌 4.6%",
+   "url": "https://www.facebook.com/reel/1747257070364132/",
+   "weekday": 4,
+   "hour": 12,
+   "age_h": 2.8,
+   "views_now": 319,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 6.5,
+    "len_s": 12.3,
+    "pct": 53,
+    "h": 2.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     98,
+     87,
+     79,
+     69,
+     66,
+     60,
+     52,
+     50,
+     46,
+     44,
+     42,
+     42,
+     31
+    ]
+   },
+   "fb": {
+    "reach": 235,
+    "follows": 2,
+    "per1k": 8.5
+   },
+   "clip": 8
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-24",
+   "lang": "zh",
+   "type": "video",
+   "title": "美國 11 月物價漲 3.8%，台灣青安房貸利率也升到 1.9%",
+   "url": "https://www.facebook.com/reel/1235831808768389/",
+   "weekday": 4,
+   "hour": 8,
+   "age_h": 6.7,
+   "views_now": 281,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 7.7,
+    "len_s": 54,
+    "pct": 14,
+    "h": 6.7,
+    "ret": [
+     99,
+     99,
+     99,
+     88,
+     76,
+     67,
+     58,
+     56,
+     55,
+     50,
+     49,
+     44,
+     38,
+     37,
+     37,
+     36,
+     36,
+     36,
+     33,
+     33,
+     30,
+     30,
+     29,
+     29,
+     29,
+     29,
+     29,
+     28,
+     28,
+     26,
+     24,
+     22,
+     21,
+     19,
+     17,
+     12,
+     5,
+     5,
+     5,
+     3,
+     2
+    ]
+   },
+   "fb": {
+    "reach": 259,
+    "follows": 0,
+    "per1k": 0
+   },
+   "short": "2026-12-24",
+   "features": {
+    "title_len": 32,
+    "question": false,
+    "digits": true,
+    "quote": false,
+    "scenes": 6,
+    "narration": 304,
+    "style": "v6",
+    "hook": "美國經濟分析局 12 月 23 日公布",
+    "opening": "direct"
+   },
+   "labels": null
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-24",
+   "lang": "zh",
+   "type": "post",
+   "title": "美國 11 月物價年漲 3.8%",
+   "url": "https://www.facebook.com/122112896613542603/posts/122121287853542603",
+   "weekday": 4,
+   "hour": 8,
+   "age_h": 6.8,
+   "views_now": 3,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "fb": {
+    "reach": 2,
+    "follows": null,
+    "per1k": null
+   }
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-24",
+   "lang": "zh",
+   "type": "video",
+   "title": "歐盟 12 月 17 日通過，第 22 輪對俄制裁",
+   "url": "https://www.facebook.com/reel/1222342023478997/",
+   "weekday": 4,
+   "hour": 6,
+   "age_h": 8.8,
+   "views_now": 475,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 7,
+    "len_s": 11.8,
+    "pct": 59,
+    "h": 8.8,
+    "ret": [
+     99,
+     99,
+     99,
+     99,
+     87,
+     74,
+     61,
+     56,
+     52,
+     48,
+     44,
+     41,
+     35
+    ]
+   },
+   "fb": {
+    "reach": 348,
+    "follows": 0,
+    "per1k": 0
+   },
+   "clip": 7
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-24",
+   "lang": "zh",
+   "type": "video",
+   "title": "英國 12 月 22 日公布，經濟成長下修到 0.6%",
+   "url": "https://www.facebook.com/reel/1850005432971032/",
+   "weekday": 4,
+   "hour": 3,
+   "age_h": 11.8,
+   "views_now": 440,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 6.1,
+    "len_s": 12.3,
+    "pct": 50,
+    "h": 11.8,
+    "ret": [
+     99,
+     99,
+     99,
+     99,
+     99,
+     83,
+     73,
+     64,
+     56,
+     51,
+     46,
+     43,
+     39,
+     35,
+     33,
+     32,
+     25
+    ]
+   },
+   "fb": {
+    "reach": 344,
+    "follows": 1,
+    "per1k": 2.9
+   },
+   "clip": 6
+  },
+  {
+   "platform": "youtube",
+   "date": "2026-12-24",
+   "lang": "zh",
+   "type": "video",
+   "title": "晶片管制過關，美國晶片股 22 日跌 4.6%",
+   "url": "https://www.youtube.com/shorts/K2HsqryW3C0",
+   "weekday": 4,
+   "hour": 12,
+   "age_h": 2.8,
+   "views_now": 40,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "fb": null,
+   "clip": 8
+  },
+  {
+   "platform": "youtube",
+   "date": "2026-12-24",
+   "lang": "zh",
+   "type": "video",
+   "title": "美國 11 月物價漲 3.8%，台灣青安房貸利率也升到 1.9%",
+   "url": "https://www.youtube.com/shorts/X52jeZTrxG4",
+   "weekday": 4,
+   "hour": 8,
+   "age_h": 6.6,
+   "views_now": 30,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "fb": null,
+   "short": "2026-12-24",
+   "features": {
+    "title_len": 32,
+    "question": false,
+    "digits": true,
+    "quote": false,
+    "scenes": 6,
+    "narration": 304,
+    "style": "v6",
+    "hook": "美國經濟分析局 12 月 23 日公布",
+    "opening": "direct"
+   },
+   "labels": null
+  },
+  {
+   "platform": "youtube",
+   "date": "2026-12-24",
+   "lang": "zh",
+   "type": "video",
+   "title": "歐盟 12 月 17 日通過，第 22 輪對俄制裁",
+   "url": "https://www.youtube.com/shorts/wFP2cKnmcOQ",
+   "weekday": 4,
+   "hour": 6,
+   "age_h": 8.8,
+   "views_now": 479,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "fb": null,
+   "clip": 7
   },
   {
    "platform": "youtube",
@@ -3042,8 +3345,8 @@
    "url": "https://www.youtube.com/shorts/Twoj3XrmpO8",
    "weekday": 3,
    "hour": 3,
-   "age_h": 25.6,
-   "views_now": 16,
+   "age_h": 35.8,
+   "views_now": 22,
    "views_24h": 15,
    "views_72h": null,
    "watch": null,
@@ -3059,8 +3362,8 @@
    "url": "https://www.youtube.com/shorts/64Cj5LPmeb8",
    "weekday": 3,
    "hour": 20,
-   "age_h": 8.6,
-   "views_now": 188,
+   "age_h": 18.8,
+   "views_now": 283,
    "views_24h": null,
    "views_72h": null,
    "watch": null,
@@ -3076,8 +3379,8 @@
    "url": "https://www.youtube.com/shorts/oqPo5MG2TYc",
    "weekday": 3,
    "hour": 16,
-   "age_h": 12.6,
-   "views_now": 909,
+   "age_h": 22.8,
+   "views_now": 1139,
    "views_24h": null,
    "views_72h": null,
    "watch": null,
@@ -3093,9 +3396,9 @@
    "url": "https://www.youtube.com/shorts/0R8s3vy1lNs",
    "weekday": 3,
    "hour": 12,
-   "age_h": 16.6,
-   "views_now": 64,
-   "views_24h": null,
+   "age_h": 26.8,
+   "views_now": 109,
+   "views_24h": 97,
    "views_72h": null,
    "watch": null,
    "fb": null,
@@ -3110,9 +3413,9 @@
    "url": "https://www.youtube.com/shorts/MPA5uPVqriE",
    "weekday": 3,
    "hour": 8,
-   "age_h": 20.3,
-   "views_now": 271,
-   "views_24h": null,
+   "age_h": 30.6,
+   "views_now": 362,
+   "views_24h": 304,
    "views_72h": null,
    "watch": null,
    "fb": null,
@@ -3139,13 +3442,331 @@
    "url": "https://www.youtube.com/shorts/STO_x8qVVEs",
    "weekday": 3,
    "hour": 6,
-   "age_h": 22.6,
-   "views_now": 514,
-   "views_24h": null,
+   "age_h": 32.8,
+   "views_now": 631,
+   "views_24h": 530,
    "views_72h": null,
    "watch": null,
    "fb": null,
    "clip": 7
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-23",
+   "lang": "zh",
+   "type": "video",
+   "title": "日本央行 12 月 18 日升息，利率升到 1.5%",
+   "url": "https://www.facebook.com/reel/2407414896695331/",
+   "weekday": 3,
+   "hour": 20,
+   "age_h": 18.8,
+   "views_now": 823,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 6.5,
+    "len_s": 11.9,
+    "pct": 55,
+    "h": 18.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     81,
+     75,
+     70,
+     70,
+     64,
+     58,
+     55,
+     55,
+     52,
+     51,
+     44
+    ]
+   },
+   "fb": {
+    "reach": 617,
+    "follows": 0,
+    "per1k": 0
+   },
+   "clip": 5
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-23",
+   "lang": "zh",
+   "type": "video",
+   "title": "歐盟對中國逆差創紀錄，每天約 10 億歐元",
+   "url": "https://www.facebook.com/reel/1203207842283031/",
+   "weekday": 3,
+   "hour": 16,
+   "age_h": 22.8,
+   "views_now": 870,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 9.5,
+    "len_s": 12.1,
+    "pct": 79,
+    "h": 22.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     100,
+     89,
+     84,
+     78,
+     72,
+     68,
+     66,
+     64,
+     61,
+     58,
+     54,
+     52,
+     45
+    ]
+   },
+   "fb": {
+    "reach": 678,
+    "follows": 0,
+    "per1k": 0
+   },
+   "clip": 9
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-23",
+   "lang": "zh",
+   "type": "video",
+   "title": "景碩 12 月 21 日宣布，再砸 146.5 億元擴產",
+   "url": "https://www.facebook.com/reel/1844921153443859/",
+   "weekday": 3,
+   "hour": 12,
+   "age_h": 26.8,
+   "views_now": 38375,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 10.4,
+    "len_s": 12.5,
+    "pct": 83,
+    "h": 26.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     99,
+     93,
+     85,
+     80,
+     74,
+     70,
+     64,
+     61,
+     58,
+     55,
+     52,
+     51,
+     46
+    ]
+   },
+   "fb": {
+    "reach": 25064,
+    "follows": 87,
+    "per1k": 3.5
+   },
+   "clip": 8
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-23",
+   "lang": "zh",
+   "type": "video",
+   "title": "台灣 11 月外銷訂單創新高，美國的單是中國加香港的 3.6 倍",
+   "url": "https://www.facebook.com/reel/1586711683279221/",
+   "weekday": 3,
+   "hour": 8,
+   "age_h": 30.6,
+   "views_now": 294,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 12,
+    "len_s": 52,
+    "pct": 23,
+    "h": 30.6,
+    "ret": [
+     100,
+     100,
+     100,
+     90,
+     72,
+     64,
+     61,
+     56,
+     55,
+     52,
+     47,
+     43,
+     41,
+     39,
+     39,
+     38,
+     37,
+     36,
+     36,
+     35,
+     35,
+     35,
+     35,
+     35,
+     33,
+     32,
+     30,
+     29,
+     29,
+     29,
+     29,
+     29,
+     26,
+     26,
+     24,
+     21,
+     16,
+     16,
+     16,
+     12,
+     11
+    ]
+   },
+   "fb": {
+    "reach": 260,
+    "follows": 0,
+    "per1k": 0
+   },
+   "short": "2026-12-23",
+   "features": {
+    "title_len": 32,
+    "question": false,
+    "digits": true,
+    "quote": false,
+    "scenes": 6,
+    "narration": 263,
+    "style": "v6",
+    "hook": "台灣經濟部 12 月 22 日公布",
+    "opening": "cover"
+   },
+   "labels": null
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-23",
+   "lang": "zh",
+   "type": "post",
+   "title": "台灣外銷訂單創單月新高",
+   "url": "https://www.facebook.com/122112896613542603/posts/122121023595542603",
+   "weekday": 3,
+   "hour": 8,
+   "age_h": 30.7,
+   "views_now": 8,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "fb": {
+    "reach": 6,
+    "follows": null,
+    "per1k": null
+   }
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-23",
+   "lang": "zh",
+   "type": "video",
+   "title": "美國 12 月 23 日公布物價，10 月年漲 3.8%",
+   "url": "https://www.facebook.com/reel/1517121063892569/",
+   "weekday": 3,
+   "hour": 6,
+   "age_h": 32.8,
+   "views_now": 38,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 10,
+    "len_s": 11.5,
+    "pct": 87,
+    "h": 32.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     100,
+     81,
+     75,
+     75,
+     63,
+     63,
+     63,
+     63,
+     50
+    ]
+   },
+   "fb": {
+    "reach": 27,
+    "follows": 0,
+    "per1k": null
+   },
+   "clip": 7
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-23",
+   "lang": "zh",
+   "type": "video",
+   "title": "英國 12 月房屋開價，比上月跌 2.9%",
+   "url": "https://www.facebook.com/reel/2802412786926166/",
+   "weekday": 3,
+   "hour": 3,
+   "age_h": 35.8,
+   "views_now": 373,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 5.6,
+    "len_s": 11.9,
+    "pct": 47,
+    "h": 35.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     74,
+     64,
+     54,
+     51,
+     49,
+     46,
+     42,
+     40,
+     31
+    ]
+   },
+   "fb": {
+    "reach": 300,
+    "follows": 0,
+    "per1k": 0
+   },
+   "clip": 6
   },
   {
    "platform": "youtube",
@@ -3156,15 +3777,15 @@
    "url": "https://www.youtube.com/shorts/1La-9llaZ84",
    "weekday": 2,
    "hour": 6,
-   "age_h": 46.6,
-   "views_now": 158,
+   "age_h": 56.8,
+   "views_now": 172,
    "views_24h": 115,
    "views_72h": null,
    "watch": {
     "avg_s": 23,
     "len_s": 11,
     "pct": 215,
-    "h": 46.6
+    "h": 56.8
    },
    "fb": null,
    "clip": 7
@@ -3178,15 +3799,15 @@
    "url": "https://www.youtube.com/shorts/gwW9tKVcbnY",
    "weekday": 2,
    "hour": 3,
-   "age_h": 49.6,
-   "views_now": 406,
+   "age_h": 59.8,
+   "views_now": 408,
    "views_24h": 317,
    "views_72h": null,
    "watch": {
     "avg_s": 10,
     "len_s": 11,
     "pct": 97,
-    "h": 49.6
+    "h": 59.8
    },
    "fb": null,
    "clip": 6
@@ -3200,8 +3821,8 @@
    "url": "https://www.youtube.com/shorts/XnA0g8r2Siw",
    "weekday": 2,
    "hour": 20,
-   "age_h": 32.6,
-   "views_now": 120,
+   "age_h": 42.8,
+   "views_now": 127,
    "views_24h": 97,
    "views_72h": null,
    "watch": null,
@@ -3217,8 +3838,8 @@
    "url": "https://www.youtube.com/shorts/YsD_L0ZXlQQ",
    "weekday": 2,
    "hour": 16,
-   "age_h": 36.6,
-   "views_now": 979,
+   "age_h": 46.8,
+   "views_now": 1015,
    "views_24h": 733,
    "views_72h": null,
    "watch": null,
@@ -3234,15 +3855,15 @@
    "url": "https://www.youtube.com/shorts/5tHjoInFheI",
    "weekday": 2,
    "hour": 12,
-   "age_h": 40.6,
-   "views_now": 71,
+   "age_h": 50.8,
+   "views_now": 86,
    "views_24h": 52,
    "views_72h": null,
    "watch": {
     "avg_s": 15,
     "len_s": 13,
     "pct": 117,
-    "h": 40.6
+    "h": 50.8
    },
    "fb": null,
    "clip": 8
@@ -3256,15 +3877,15 @@
    "url": "https://www.youtube.com/shorts/KzzdvrVjva8",
    "weekday": 2,
    "hour": 8,
-   "age_h": 44.4,
-   "views_now": 871,
+   "age_h": 54.7,
+   "views_now": 904,
    "views_24h": 577,
    "views_72h": null,
    "watch": {
     "avg_s": 50,
     "len_s": 53,
     "pct": 95,
-    "h": 44.4
+    "h": 54.7
    },
    "fb": null,
    "short": "2026-12-22",
@@ -3282,6 +3903,316 @@
    "labels": null
   },
   {
+   "platform": "facebook",
+   "date": "2026-12-22",
+   "lang": "zh",
+   "type": "video",
+   "title": "歐洲央行 12 月 17 日升息，利率升到 2.75%",
+   "url": "https://www.facebook.com/reel/1066101876565728/",
+   "weekday": 2,
+   "hour": 20,
+   "age_h": 42.8,
+   "views_now": 331,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 4.9,
+    "len_s": 11.3,
+    "pct": 43,
+    "h": 42.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     88,
+     67,
+     64,
+     58,
+     57,
+     49,
+     44,
+     44,
+     37
+    ]
+   },
+   "fb": {
+    "reach": 268,
+    "follows": 1,
+    "per1k": 3.7
+   },
+   "clip": 5
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-22",
+   "lang": "zh",
+   "type": "video",
+   "title": "美元今年可能是，11 年來最強的一年",
+   "url": "https://www.facebook.com/reel/2612375949226626/",
+   "weekday": 2,
+   "hour": 16,
+   "age_h": 46.8,
+   "views_now": 32423,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 10,
+    "len_s": 11.3,
+    "pct": 88,
+    "h": 46.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     94,
+     88,
+     82,
+     77,
+     74,
+     70,
+     68,
+     66,
+     59
+    ]
+   },
+   "fb": {
+    "reach": 21401,
+    "follows": 117,
+    "per1k": 5.5
+   },
+   "clip": 9
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-22",
+   "lang": "zh",
+   "type": "video",
+   "title": "全球股市 12 月，到目前跌超過 2%",
+   "url": "https://www.facebook.com/reel/1560722899437657/",
+   "weekday": 2,
+   "hour": 12,
+   "age_h": 50.8,
+   "views_now": 968,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 8.1,
+    "len_s": 12.1,
+    "pct": 67,
+    "h": 50.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     100,
+     90,
+     82,
+     76,
+     69,
+     65,
+     62,
+     58,
+     56,
+     52,
+     50,
+     47,
+     41
+    ]
+   },
+   "fb": {
+    "reach": 723,
+    "follows": 0,
+    "per1k": 0
+   },
+   "clip": 8
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-22",
+   "lang": "zh",
+   "type": "video",
+   "title": "美國眾議院 331 比 0 通過 AI 晶片管制，上週黑名單台灣占 10 家",
+   "url": "https://www.facebook.com/reel/2358455598061742/",
+   "weekday": 2,
+   "hour": 8,
+   "age_h": 54.7,
+   "views_now": 1109,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 20.1,
+    "len_s": 52.4,
+    "pct": 38,
+    "h": 54.7,
+    "ret": [
+     100,
+     100,
+     100,
+     91,
+     85,
+     83,
+     78,
+     73,
+     67,
+     61,
+     58,
+     56,
+     55,
+     55,
+     54,
+     53,
+     53,
+     52,
+     51,
+     50,
+     49,
+     48,
+     47,
+     45,
+     44,
+     44,
+     43,
+     43,
+     42,
+     42,
+     42,
+     41,
+     41,
+     40,
+     40,
+     34,
+     25,
+     20,
+     16,
+     13,
+     10
+    ]
+   },
+   "fb": {
+    "reach": 934,
+    "follows": 0,
+    "per1k": 0
+   },
+   "short": "2026-12-22",
+   "features": {
+    "title_len": 38,
+    "question": false,
+    "digits": true,
+    "quote": false,
+    "scenes": 7,
+    "narration": 280,
+    "style": "v6",
+    "hook": "美國眾議院昨天表決",
+    "opening": "direct"
+   },
+   "labels": null
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-22",
+   "lang": "zh",
+   "type": "post",
+   "title": "美國國會通過 AI 晶片出口管制",
+   "url": "https://www.facebook.com/122112896613542603/posts/122120765175542603",
+   "weekday": 2,
+   "hour": 8,
+   "age_h": 54.8,
+   "views_now": 1,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "fb": {
+    "reach": 1,
+    "follows": null,
+    "per1k": null
+   }
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-22",
+   "lang": "zh",
+   "type": "video",
+   "title": "美國 12 月 18 日，出口黑名單新增 47 家",
+   "url": "https://www.facebook.com/reel/1174760332085845/",
+   "weekday": 2,
+   "hour": 6,
+   "age_h": 56.8,
+   "views_now": 1220,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 7.4,
+    "len_s": 10.2,
+    "pct": 73,
+    "h": 56.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     91,
+     81,
+     75,
+     73,
+     70,
+     67,
+     61,
+     57,
+     49
+    ]
+   },
+   "fb": {
+    "reach": 886,
+    "follows": 1,
+    "per1k": 1.1
+   },
+   "clip": 7
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-22",
+   "lang": "zh",
+   "type": "video",
+   "title": "法國 12 月 18 日，撐過最後 4 次不信任投票",
+   "url": "https://www.facebook.com/reel/1655367128975981/",
+   "weekday": 2,
+   "hour": 3,
+   "age_h": 59.8,
+   "views_now": 11,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 5.4,
+    "len_s": 10.9,
+    "pct": 50,
+    "h": 59.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     83,
+     83,
+     50,
+     17,
+     17,
+     17,
+     17,
+     17,
+     17
+    ]
+   },
+   "fb": {
+    "reach": 10,
+    "follows": 0,
+    "per1k": null
+   },
+   "clip": 6
+  },
+  {
    "platform": "youtube",
    "date": "2026-12-21",
    "lang": "zh",
@@ -3290,15 +4221,15 @@
    "url": "https://www.youtube.com/shorts/HiadcGeKrKc",
    "weekday": 1,
    "hour": 3,
-   "age_h": 73.6,
-   "views_now": 704,
+   "age_h": 83.8,
+   "views_now": 705,
    "views_24h": 424,
    "views_72h": 704,
    "watch": {
     "avg_s": 18,
     "len_s": 11,
     "pct": 167,
-    "h": 73.6
+    "h": 83.8
    },
    "fb": null,
    "clip": 6
@@ -3312,15 +4243,15 @@
    "url": "https://www.youtube.com/shorts/FeEepyMvdXQ",
    "weekday": 1,
    "hour": 20,
-   "age_h": 56.6,
-   "views_now": 952,
+   "age_h": 66.8,
+   "views_now": 964,
    "views_24h": 603,
    "views_72h": null,
    "watch": {
     "avg_s": 13,
     "len_s": 13,
     "pct": 105,
-    "h": 56.6
+    "h": 66.8
    },
    "fb": null,
    "clip": 5
@@ -3334,15 +4265,15 @@
    "url": "https://www.youtube.com/shorts/p9TLgbBK0XY",
    "weekday": 1,
    "hour": 8,
-   "age_h": 68.3,
-   "views_now": 484,
+   "age_h": 78.6,
+   "views_now": 485,
    "views_24h": 396,
-   "views_72h": null,
+   "views_72h": 484,
    "watch": {
     "avg_s": 30,
     "len_s": 58,
     "pct": 53,
-    "h": 68.3
+    "h": 78.6
    },
    "fb": null,
    "short": "2026-12-21",
@@ -3368,18 +4299,250 @@
    "url": "https://www.youtube.com/shorts/LMPj_5GQtjw",
    "weekday": 1,
    "hour": 6,
-   "age_h": 70.6,
+   "age_h": 80.8,
    "views_now": 50,
    "views_24h": null,
-   "views_72h": null,
+   "views_72h": 50,
    "watch": {
     "avg_s": 11,
     "len_s": 13,
     "pct": 85,
-    "h": 70.6
+    "h": 80.8
    },
    "fb": null,
    "clip": 7
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-21",
+   "lang": "zh",
+   "type": "video",
+   "title": "三星 12 月 17 日宣布，德州投資加到 1,330 億美元",
+   "url": "https://www.facebook.com/reel/1139150132425441/",
+   "weekday": 1,
+   "hour": 20,
+   "age_h": 66.8,
+   "views_now": 54,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 8.8,
+    "len_s": 13,
+    "pct": 68,
+    "h": 66.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     89,
+     67,
+     56,
+     44,
+     44,
+     44,
+     44,
+     44,
+     44,
+     44,
+     44,
+     44,
+     39
+    ]
+   },
+   "fb": {
+    "reach": 34,
+    "follows": 0,
+    "per1k": null
+   },
+   "clip": 5
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-21",
+   "lang": "zh",
+   "type": "video",
+   "title": "伊朗一天攻擊 8 艘油輪創開戰以來新高，中油已吸收 383.2 億元",
+   "url": "https://www.facebook.com/reel/1487251322950126/",
+   "weekday": 1,
+   "hour": 8,
+   "age_h": 78.6,
+   "views_now": 19,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 14.8,
+    "len_s": 57.3,
+    "pct": 26,
+    "h": 78.6,
+    "ret": [
+     100,
+     100,
+     100,
+     82,
+     64,
+     55,
+     55,
+     55,
+     55,
+     55,
+     45,
+     45,
+     45,
+     45,
+     45,
+     45,
+     45,
+     36,
+     36,
+     36,
+     36,
+     36,
+     36,
+     27,
+     27,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     0
+    ]
+   },
+   "fb": {
+    "reach": 14,
+    "follows": 0,
+    "per1k": null
+   },
+   "short": "2026-12-21",
+   "features": {
+    "title_len": 34,
+    "question": false,
+    "digits": true,
+    "quote": false,
+    "scenes": 6,
+    "narration": 300,
+    "style": "v6",
+    "hook": "伊朗一天攻擊 8 艘油輪",
+    "opening": "cover"
+   },
+   "labels": null
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-21",
+   "lang": "zh",
+   "type": "post",
+   "title": "美國出口黑名單，台灣 10 家入列",
+   "url": "https://www.facebook.com/122112896613542603/posts/122120508537542603",
+   "weekday": 1,
+   "hour": 8,
+   "age_h": 78.7,
+   "views_now": 1,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "fb": {
+    "reach": 1,
+    "follows": null,
+    "per1k": null
+   }
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-21",
+   "lang": "zh",
+   "type": "video",
+   "title": "甲骨文一季營收，220.9 億美元，多 38%",
+   "url": "https://www.facebook.com/reel/1696460628611894/",
+   "weekday": 1,
+   "hour": 6,
+   "age_h": 80.8,
+   "views_now": 14,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 3.9,
+    "len_s": 12.3,
+    "pct": 32,
+    "h": 80.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     67,
+     67,
+     67,
+     33,
+     33,
+     33,
+     33
+    ]
+   },
+   "fb": {
+    "reach": 12,
+    "follows": 0,
+    "per1k": null
+   },
+   "clip": 7
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-21",
+   "lang": "zh",
+   "type": "video",
+   "title": "中國 12 月 17 日表態，美中休戰要延長",
+   "url": "https://www.facebook.com/reel/2746362955825157/",
+   "weekday": 1,
+   "hour": 3,
+   "age_h": 83.8,
+   "views_now": 10,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 7.3,
+    "len_s": 10.7,
+    "pct": 68,
+    "h": 83.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     25
+    ]
+   },
+   "fb": {
+    "reach": 6,
+    "follows": 0,
+    "per1k": null
+   },
+   "clip": 6
   },
   {
    "platform": "youtube",
@@ -3390,15 +4553,15 @@
    "url": "https://www.youtube.com/shorts/T9oSE6ovRGk",
    "weekday": 0,
    "hour": 21,
-   "age_h": 79.6,
-   "views_now": 364,
+   "age_h": 89.8,
+   "views_now": 367,
    "views_24h": 279,
    "views_72h": 364,
    "watch": {
     "avg_s": 10,
     "len_s": 12,
     "pct": 89,
-    "h": 79.6
+    "h": 89.8
    },
    "fb": null,
    "short": "2026-12-20",
@@ -3430,7 +4593,7 @@
    "url": "https://www.youtube.com/shorts/mBfpu5JTlhs",
    "weekday": 0,
    "hour": 20,
-   "age_h": 80.6,
+   "age_h": 90.8,
    "views_now": 614,
    "views_24h": 387,
    "views_72h": 614,
@@ -3438,7 +4601,7 @@
     "avg_s": 47,
     "len_s": 11,
     "pct": 432,
-    "h": 80.6
+    "h": 90.8
    },
    "fb": null,
    "clip": 9
@@ -3452,15 +4615,15 @@
    "url": "https://www.youtube.com/shorts/g8wWc48416s",
    "weekday": 0,
    "hour": 19,
-   "age_h": 81.6,
-   "views_now": 310,
+   "age_h": 91.8,
+   "views_now": 307,
    "views_24h": 236,
    "views_72h": 310,
    "watch": {
     "avg_s": 13,
     "len_s": 12,
     "pct": 112,
-    "h": 81.6
+    "h": 91.8
    },
    "fb": null,
    "clip": 8
@@ -3474,7 +4637,7 @@
    "url": "https://www.youtube.com/shorts/7ushws4zxKk",
    "weekday": 0,
    "hour": 18,
-   "age_h": 82.6,
+   "age_h": 92.8,
    "views_now": 329,
    "views_24h": 257,
    "views_72h": 330,
@@ -3482,7 +4645,7 @@
     "avg_s": 10,
     "len_s": 11,
     "pct": 96,
-    "h": 82.6
+    "h": 92.8
    },
    "fb": null,
    "clip": 5
@@ -3496,15 +4659,15 @@
    "url": "https://www.youtube.com/shorts/ufD6O8TR4Ns",
    "weekday": 0,
    "hour": 16,
-   "age_h": 84.6,
-   "views_now": 421,
+   "age_h": 94.8,
+   "views_now": 418,
    "views_24h": 310,
    "views_72h": 420,
    "watch": {
     "avg_s": 14,
     "len_s": 10,
     "pct": 140,
-    "h": 84.6
+    "h": 94.8
    },
    "fb": null,
    "clip": 3
@@ -3518,7 +4681,7 @@
    "url": "https://www.youtube.com/shorts/KwLx57nTSeE",
    "weekday": 0,
    "hour": 15,
-   "age_h": 85.6,
+   "age_h": 95.8,
    "views_now": 11,
    "views_24h": 7,
    "views_72h": 11,
@@ -3526,7 +4689,7 @@
     "avg_s": 14,
     "len_s": 11,
     "pct": 130,
-    "h": 85.6
+    "h": 95.8
    },
    "fb": null,
    "clip": 2
@@ -3540,7 +4703,7 @@
    "url": "https://www.youtube.com/shorts/PIAUzR1dzdo",
    "weekday": 0,
    "hour": 9,
-   "age_h": 91.5,
+   "age_h": 101.8,
    "views_now": 686,
    "views_24h": 407,
    "views_72h": 684,
@@ -3548,7 +4711,7 @@
     "avg_s": 15,
     "len_s": 13,
     "pct": 119,
-    "h": 91.5
+    "h": 101.8
    },
    "fb": null,
    "clip": 1
@@ -3562,15 +4725,15 @@
    "url": "https://www.youtube.com/shorts/gdSJrRgxycM",
    "weekday": 0,
    "hour": 8,
-   "age_h": 92.5,
-   "views_now": 230,
+   "age_h": 102.7,
+   "views_now": 229,
    "views_24h": 173,
    "views_72h": 230,
    "watch": {
     "avg_s": 30,
     "len_s": 55,
     "pct": 56,
-    "h": 92.5
+    "h": 102.7
    },
    "fb": null,
    "short": "2026-12-20",
@@ -3602,7 +4765,7 @@
    "url": "https://www.youtube.com/shorts/squvlYi4vEA",
    "weekday": 0,
    "hour": 4,
-   "age_h": 96.6,
+   "age_h": 106.8,
    "views_now": 205,
    "views_24h": 176,
    "views_72h": 205,
@@ -3610,7 +4773,7 @@
     "avg_s": 11,
     "len_s": 13,
     "pct": 85,
-    "h": 96.6
+    "h": 106.8
    },
    "fb": null,
    "clip": 7
@@ -3624,7 +4787,7 @@
    "url": "https://www.youtube.com/shorts/LiK6S9Gwc-U",
    "weekday": 0,
    "hour": 3,
-   "age_h": 97.6,
+   "age_h": 107.8,
    "views_now": 681,
    "views_24h": null,
    "views_72h": 681,
@@ -3632,9 +4795,497 @@
     "avg_s": 15,
     "len_s": 13,
     "pct": 118,
-    "h": 97.6
+    "h": 107.8
    },
    "fb": null,
+   "clip": 6
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-20",
+   "lang": "zh",
+   "type": "video",
+   "title": "全球手機明年出貨，預估 9.53 億支",
+   "url": "https://www.facebook.com/reel/1723274692757651/",
+   "weekday": 0,
+   "hour": 21,
+   "age_h": 89.8,
+   "views_now": 269,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 4.1,
+    "len_s": 11.3,
+    "pct": 36,
+    "h": 89.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     82,
+     69,
+     64,
+     51,
+     41,
+     41,
+     32,
+     31,
+     27
+    ]
+   },
+   "fb": {
+    "reach": 226,
+    "follows": 0,
+    "per1k": 0
+   },
+   "short": "2026-12-20",
+   "features": {
+    "title_len": 37,
+    "question": false,
+    "digits": true,
+    "quote": false,
+    "scenes": 6,
+    "narration": 298,
+    "style": "v6",
+    "hook": "Anthropic 傳出要借 170 億美元",
+    "opening": "direct"
+   },
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "AI與半導體",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "數字"
+   }
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-20",
+   "lang": "zh",
+   "type": "video",
+   "title": "台灣央行 12 月 17 日，取消第 2 戶成數上限",
+   "url": "https://www.facebook.com/reel/1184710540673635/",
+   "weekday": 0,
+   "hour": 20,
+   "age_h": 90.8,
+   "views_now": 424,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 9,
+    "len_s": 10.8,
+    "pct": 83,
+    "h": 90.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     86,
+     73,
+     67,
+     56,
+     54,
+     51,
+     47,
+     44,
+     36
+    ]
+   },
+   "fb": {
+    "reach": 316,
+    "follows": 1,
+    "per1k": 3.2
+   },
+   "clip": 9
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-20",
+   "lang": "zh",
+   "type": "video",
+   "title": "美國 11 月批發物價，扣掉食物能源漲 0.4%",
+   "url": "https://www.facebook.com/reel/1154413797423554/",
+   "weekday": 0,
+   "hour": 19,
+   "age_h": 91.8,
+   "views_now": 270,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 4.1,
+    "len_s": 11.7,
+    "pct": 35,
+    "h": 91.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     67,
+     58,
+     51,
+     45,
+     43,
+     37,
+     36,
+     31,
+     20
+    ]
+   },
+   "fb": {
+    "reach": 233,
+    "follows": 0,
+    "per1k": 0
+   },
+   "clip": 8
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-20",
+   "lang": "zh",
+   "type": "video",
+   "title": "英國央行 12 月 17 日，5 比 4 不升息",
+   "url": "https://www.facebook.com/reel/28707848612221199/",
+   "weekday": 0,
+   "hour": 18,
+   "age_h": 92.8,
+   "views_now": 8,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 2.2,
+    "len_s": 10.9,
+    "pct": 20,
+    "h": 92.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "fb": {
+    "reach": 7,
+    "follows": 0,
+    "per1k": null
+   },
+   "clip": 5
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-20",
+   "lang": "zh",
+   "type": "video",
+   "title": "170 億除以 5,000 億，只用掉平台 3.4%",
+   "url": "https://www.facebook.com/reel/3083461925335803/",
+   "weekday": 0,
+   "hour": 16,
+   "age_h": 94.8,
+   "views_now": 358,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 5.2,
+    "len_s": 9.5,
+    "pct": 55,
+    "h": 94.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     97,
+     83,
+     78,
+     64,
+     56,
+     44,
+     43,
+     39,
+     35
+    ]
+   },
+   "fb": {
+    "reach": 283,
+    "follows": 0,
+    "per1k": 0
+   },
+   "clip": 3
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-20",
+   "lang": "zh",
+   "type": "video",
+   "title": "輝達 12 月 15 日，比 10 月高點少 49%",
+   "url": "https://www.facebook.com/reel/1475803391303764/",
+   "weekday": 0,
+   "hour": 15,
+   "age_h": 95.8,
+   "views_now": 22,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 2.9,
+    "len_s": 10.4,
+    "pct": 28,
+    "h": 95.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     100,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50
+    ]
+   },
+   "fb": {
+    "reach": 19,
+    "follows": 0,
+    "per1k": null
+   },
+   "clip": 2
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-20",
+   "lang": "zh",
+   "type": "video",
+   "title": "Anthropic 傳出要借 170 億美元，全拿去買輝達晶片",
+   "url": "https://www.facebook.com/reel/1177746241443068/",
+   "weekday": 0,
+   "hour": 9,
+   "age_h": 101.8,
+   "views_now": 12,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 0.9,
+    "len_s": 12.8,
+    "pct": 7,
+    "h": 101.8,
+    "ret": []
+   },
+   "fb": {
+    "reach": 11,
+    "follows": 0,
+    "per1k": null
+   },
+   "clip": 1
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-20",
+   "lang": "zh",
+   "type": "video",
+   "title": "Anthropic 據報借 170 億美元買晶片，輝達平台只用掉 3.4%",
+   "url": "https://www.facebook.com/reel/1043286772166019/",
+   "weekday": 0,
+   "hour": 8,
+   "age_h": 102.7,
+   "views_now": 40,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 5.3,
+    "len_s": 54.3,
+    "pct": 10,
+    "h": 102.7,
+    "ret": [
+     100,
+     100,
+     100,
+     64,
+     64,
+     64,
+     64,
+     45,
+     45,
+     45,
+     45,
+     45,
+     27,
+     27,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     9,
+     9,
+     9,
+     9,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "fb": {
+    "reach": 35,
+    "follows": 0,
+    "per1k": null
+   },
+   "short": "2026-12-20",
+   "features": {
+    "title_len": 37,
+    "question": false,
+    "digits": true,
+    "quote": false,
+    "scenes": 6,
+    "narration": 298,
+    "style": "v6",
+    "hook": "Anthropic 傳出要借 170 億美元",
+    "opening": "direct"
+   },
+   "labels": {
+    "title_type": "具名陳述",
+    "topic": "AI與半導體",
+    "named": true,
+    "taiwan": false,
+    "hook_type": "數字"
+   }
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-20",
+   "lang": "zh",
+   "type": "post",
+   "title": "日本央行升息到 31 年來最高",
+   "url": "https://www.facebook.com/122112896613542603/posts/122120257563542603",
+   "weekday": 0,
+   "hour": 8,
+   "age_h": 102.9,
+   "views_now": 3,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "fb": {
+    "reach": 2,
+    "follows": null,
+    "per1k": null
+   }
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-20",
+   "lang": "zh",
+   "type": "video",
+   "title": "德國央行 12 月 18 日預測，明年通膨 3.2%",
+   "url": "https://www.facebook.com/reel/2114327269225673/",
+   "weekday": 0,
+   "hour": 4,
+   "age_h": 106.8,
+   "views_now": 10,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 3.5,
+    "len_s": 12.3,
+    "pct": 28,
+    "h": 106.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     50
+    ]
+   },
+   "fb": {
+    "reach": 9,
+    "follows": 0,
+    "per1k": null
+   },
+   "clip": 7
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-20",
+   "lang": "zh",
+   "type": "video",
+   "title": "台股 12 月 18 日，盤中大漲 1,141 點",
+   "url": "https://www.facebook.com/reel/1500296412202450/",
+   "weekday": 0,
+   "hour": 3,
+   "age_h": 107.8,
+   "views_now": 1493,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 7,
+    "len_s": 12.6,
+    "pct": 56,
+    "h": 107.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     97,
+     83,
+     74,
+     68,
+     63,
+     59,
+     57,
+     54,
+     52,
+     50,
+     48,
+     44,
+     40
+    ]
+   },
+   "fb": {
+    "reach": 1143,
+    "follows": 1,
+    "per1k": 0.9
+   },
    "clip": 6
   },
   {
@@ -3646,21 +5297,35 @@
    "url": "https://www.facebook.com/reel/2402252507183101/",
    "weekday": 6,
    "hour": 3,
-   "age_h": 0.7,
-   "views_now": 1,
+   "age_h": 131.8,
+   "views_now": 513,
    "views_24h": null,
    "views_72h": null,
    "watch": {
-    "avg_s": 0,
+    "avg_s": 6.8,
     "len_s": 11.4,
-    "pct": 0,
-    "h": 0.7,
-    "ret": []
+    "pct": 60,
+    "h": 131.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     86,
+     73,
+     64,
+     57,
+     51,
+     48,
+     44,
+     43,
+     36
+    ]
    },
    "fb": {
-    "reach": 0,
+    "reach": 400,
     "follows": 0,
-    "per1k": null
+    "per1k": 0
    },
    "clip": 6
   },
@@ -3673,15 +5338,15 @@
    "url": "https://www.youtube.com/shorts/bMFeT-TQ7S0",
    "weekday": 6,
    "hour": 3,
-   "age_h": 121.6,
-   "views_now": 1033,
+   "age_h": 131.8,
+   "views_now": 1034,
    "views_24h": 778,
    "views_72h": 1021,
    "watch": {
     "avg_s": 12,
     "len_s": 12,
     "pct": 108,
-    "h": 121.6
+    "h": 131.8
    },
    "fb": null,
    "clip": 6
@@ -3695,7 +5360,7 @@
    "url": "https://www.youtube.com/shorts/BYUUagIPW1U",
    "weekday": 6,
    "hour": 21,
-   "age_h": 103.6,
+   "age_h": 113.8,
    "views_now": 11,
    "views_24h": 7,
    "views_72h": 11,
@@ -3703,7 +5368,7 @@
     "avg_s": 6,
     "len_s": 12,
     "pct": 54,
-    "h": 103.6
+    "h": 113.8
    },
    "fb": null,
    "short": "2026-12-19",
@@ -3735,7 +5400,7 @@
    "url": "https://www.youtube.com/shorts/turozIIVfWI",
    "weekday": 6,
    "hour": 20,
-   "age_h": 104.6,
+   "age_h": 114.8,
    "views_now": 668,
    "views_24h": 524,
    "views_72h": 666,
@@ -3743,7 +5408,7 @@
     "avg_s": 15,
     "len_s": 12,
     "pct": 127,
-    "h": 104.6
+    "h": 114.8
    },
    "fb": null,
    "clip": 9
@@ -3757,15 +5422,15 @@
    "url": "https://www.youtube.com/shorts/f1HyoQXWDoo",
    "weekday": 6,
    "hour": 19,
-   "age_h": 105.6,
-   "views_now": 690,
+   "age_h": 115.8,
+   "views_now": 688,
    "views_24h": 520,
    "views_72h": 685,
    "watch": {
     "avg_s": 11,
     "len_s": 11,
     "pct": 109,
-    "h": 105.6
+    "h": 115.8
    },
    "fb": null,
    "clip": 8
@@ -3779,7 +5444,7 @@
    "url": "https://www.youtube.com/shorts/Gl-K5W3f2mY",
    "weekday": 6,
    "hour": 18,
-   "age_h": 106.6,
+   "age_h": 116.8,
    "views_now": 320,
    "views_24h": 274,
    "views_72h": 320,
@@ -3787,7 +5452,7 @@
     "avg_s": 9,
     "len_s": 13,
     "pct": 74,
-    "h": 106.6
+    "h": 116.8
    },
    "fb": null,
    "clip": 5
@@ -3801,15 +5466,15 @@
    "url": "https://www.youtube.com/shorts/niLn6xKgEiU",
    "weekday": 6,
    "hour": 15,
-   "age_h": 109.6,
-   "views_now": 174,
+   "age_h": 119.8,
+   "views_now": 173,
    "views_24h": 107,
    "views_72h": 172,
    "watch": {
     "avg_s": 12,
     "len_s": 12,
     "pct": 107,
-    "h": 109.6
+    "h": 119.8
    },
    "fb": null,
    "clip": 2
@@ -3823,7 +5488,7 @@
    "url": "https://www.youtube.com/shorts/AqNZqVL59tY",
    "weekday": 6,
    "hour": 9,
-   "age_h": 115.6,
+   "age_h": 125.8,
    "views_now": 1135,
    "views_24h": 918,
    "views_72h": 1123,
@@ -3831,7 +5496,7 @@
     "avg_s": 18,
     "len_s": 13,
     "pct": 144,
-    "h": 115.6
+    "h": 125.8
    },
    "fb": null,
    "clip": 1
@@ -3845,7 +5510,7 @@
    "url": "https://www.youtube.com/shorts/UB0PzeExOf8",
    "weekday": 6,
    "hour": 8,
-   "age_h": 116.5,
+   "age_h": 126.7,
    "views_now": 663,
    "views_24h": 367,
    "views_72h": 657,
@@ -3853,7 +5518,7 @@
     "avg_s": 45,
     "len_s": 56,
     "pct": 81,
-    "h": 116.5
+    "h": 126.7
    },
    "fb": null,
    "short": "2026-12-19",
@@ -3885,17 +5550,385 @@
    "url": "https://www.youtube.com/shorts/wMA0qRUcM8A",
    "weekday": 6,
    "hour": 4,
-   "age_h": 120.6,
-   "views_now": 379,
+   "age_h": 130.8,
+   "views_now": 377,
    "views_24h": 278,
    "views_72h": 376,
    "watch": {
     "avg_s": 11,
     "len_s": 13,
     "pct": 90,
-    "h": 120.6
+    "h": 130.8
    },
    "fb": null,
+   "clip": 7
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-19",
+   "lang": "zh",
+   "type": "video",
+   "title": "英國 11 月零售量，比上月成長 0.3%",
+   "url": "https://www.facebook.com/reel/1078594964639369/",
+   "weekday": 6,
+   "hour": 21,
+   "age_h": 113.8,
+   "views_now": 5,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 3.6,
+    "len_s": 11.4,
+    "pct": 32,
+    "h": 113.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     0,
+     0,
+     0
+    ]
+   },
+   "fb": {
+    "reach": 3,
+    "follows": 0,
+    "per1k": null
+   },
+   "short": "2026-12-19",
+   "features": {
+    "title_len": 36,
+    "question": false,
+    "digits": true,
+    "quote": false,
+    "scenes": 7,
+    "narration": 303,
+    "style": "v6",
+    "hook": "日本央行 12 月 18 日宣布",
+    "opening": "cover"
+   },
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-19",
+   "lang": "zh",
+   "type": "video",
+   "title": "美國 11 月零售銷售，7,487 億美元",
+   "url": "https://www.facebook.com/reel/1724916812397970/",
+   "weekday": 6,
+   "hour": 20,
+   "age_h": 114.8,
+   "views_now": 340,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 4.6,
+    "len_s": 11.7,
+    "pct": 39,
+    "h": 114.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     86,
+     69,
+     55,
+     48,
+     44,
+     38,
+     33,
+     31,
+     25
+    ]
+   },
+   "fb": {
+    "reach": 283,
+    "follows": 0,
+    "per1k": 0
+   },
+   "clip": 9
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-19",
+   "lang": "zh",
+   "type": "video",
+   "title": "輝達 12 月 17 日，一天大漲 11.8%",
+   "url": "https://www.facebook.com/reel/1850816736125291/",
+   "weekday": 6,
+   "hour": 19,
+   "age_h": 115.8,
+   "views_now": 8,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 2.9,
+    "len_s": 10.4,
+    "pct": 28,
+    "h": 115.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     67,
+     67,
+     67,
+     33,
+     33,
+     33,
+     33,
+     33,
+     0
+    ]
+   },
+   "fb": {
+    "reach": 7,
+    "follows": 0,
+    "per1k": null
+   },
+   "clip": 8
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-19",
+   "lang": "zh",
+   "type": "video",
+   "title": "美國 12 月 17 日，首次核准這種藥",
+   "url": "https://www.facebook.com/reel/1125784797177709/",
+   "weekday": 6,
+   "hour": 18,
+   "age_h": 116.8,
+   "views_now": 6,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 5.7,
+    "len_s": 12.2,
+    "pct": 47,
+    "h": 116.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     100,
+     33,
+     33,
+     33,
+     33,
+     33,
+     33,
+     33,
+     33,
+     33,
+     33,
+     33,
+     0
+    ]
+   },
+   "fb": {
+    "reach": 4,
+    "follows": 0,
+    "per1k": null
+   },
+   "clip": 5
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-19",
+   "lang": "zh",
+   "type": "video",
+   "title": "但日圓還是沒變強，美國利率上限 4.25%",
+   "url": "https://www.facebook.com/reel/1065810246534376/",
+   "weekday": 6,
+   "hour": 15,
+   "age_h": 119.8,
+   "views_now": 1,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 1.7,
+    "len_s": 11.5,
+    "pct": 15,
+    "h": 119.8,
+    "ret": []
+   },
+   "fb": {
+    "reach": 1,
+    "follows": 0,
+    "per1k": null
+   },
+   "clip": 2
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-19",
+   "lang": "zh",
+   "type": "video",
+   "title": "日本央行 12 月 18 日宣布，利率升到 1.5%",
+   "url": "https://www.facebook.com/reel/30373553692229081/",
+   "weekday": 6,
+   "hour": 9,
+   "age_h": 125.8,
+   "views_now": 156,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 9.9,
+    "len_s": 12.8,
+    "pct": 77,
+    "h": 125.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     97,
+     85,
+     80,
+     71,
+     68,
+     65,
+     59,
+     55,
+     55,
+     53,
+     53,
+     52,
+     50
+    ]
+   },
+   "fb": {
+    "reach": 106,
+    "follows": 0,
+    "per1k": 0
+   },
+   "clip": 1
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-19",
+   "lang": "zh",
+   "type": "video",
+   "title": "10 天內美歐台日四個央行都升息，日本和美國利率還差 2.75 個百分點",
+   "url": "https://www.facebook.com/reel/1250901977505859/",
+   "weekday": 6,
+   "hour": 8,
+   "age_h": 126.7,
+   "views_now": 1,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 1.8,
+    "len_s": 55.5,
+    "pct": 3,
+    "h": 126.7,
+    "ret": []
+   },
+   "fb": {
+    "reach": 1,
+    "follows": 0,
+    "per1k": null
+   },
+   "short": "2026-12-19",
+   "features": {
+    "title_len": 36,
+    "question": false,
+    "digits": true,
+    "quote": false,
+    "scenes": 7,
+    "narration": 303,
+    "style": "v6",
+    "hook": "日本央行 12 月 18 日宣布",
+    "opening": "cover"
+   },
+   "labels": {
+    "title_type": "數字對比",
+    "topic": "利率與總經",
+    "named": false,
+    "taiwan": true,
+    "hook_type": "情境"
+   }
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-19",
+   "lang": "zh",
+   "type": "post",
+   "title": "日本央行升息到 1.5%",
+   "url": "https://www.facebook.com/122112896613542603/posts/122120030469542603",
+   "weekday": 6,
+   "hour": 8,
+   "age_h": 126.9,
+   "views_now": 2,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": null,
+   "fb": {
+    "reach": 2,
+    "follows": null,
+    "per1k": null
+   }
+  },
+  {
+   "platform": "facebook",
+   "date": "2026-12-19",
+   "lang": "zh",
+   "type": "video",
+   "title": "隔天台灣記憶體股跟著跌，華邦電盤中跌 5.8%",
+   "url": "https://www.facebook.com/reel/1016649714402625/",
+   "weekday": 6,
+   "hour": 4,
+   "age_h": 130.8,
+   "views_now": 695,
+   "views_24h": null,
+   "views_72h": null,
+   "watch": {
+    "avg_s": 6,
+    "len_s": 12.7,
+    "pct": 47,
+    "h": 130.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     96,
+     84,
+     73,
+     65,
+     60,
+     57,
+     55,
+     53,
+     49,
+     47,
+     45,
+     43,
+     37
+    ]
+   },
+   "fb": {
+    "reach": 550,
+    "follows": 0,
+    "per1k": 0
+   },
    "clip": 7
   },
   {
@@ -3948,7 +5981,7 @@
    "url": "https://www.youtube.com/shorts/EoeW9fKwoFk",
    "weekday": 5,
    "hour": 3,
-   "age_h": 145.6,
+   "age_h": 155.8,
    "views_now": 1426,
    "views_24h": 1217,
    "views_72h": 1410,
@@ -3956,7 +5989,7 @@
     "avg_s": 13,
     "len_s": 12,
     "pct": 111,
-    "h": 145.6
+    "h": 155.8
    },
    "fb": null,
    "clip": 6
@@ -3970,33 +6003,33 @@
    "url": "https://www.facebook.com/reel/2386183071920389/",
    "weekday": 5,
    "hour": 21,
-   "age_h": 6.7,
-   "views_now": 252,
+   "age_h": 137.8,
+   "views_now": 267,
    "views_24h": null,
    "views_72h": null,
    "watch": {
     "avg_s": 5,
     "len_s": 10.8,
     "pct": 46,
-    "h": 6.7,
+    "h": 137.8,
     "ret": [
      100,
      100,
      100,
      100,
-     90,
+     91,
      75,
-     65,
-     61,
-     56,
+     64,
+     60,
+     55,
      54,
      51,
      49,
-     44
+     45
     ]
    },
    "fb": {
-    "reach": 188,
+    "reach": 203,
     "follows": 0,
     "per1k": 0
    },
@@ -4011,33 +6044,33 @@
    "url": "https://www.facebook.com/reel/1175500405230635/",
    "weekday": 5,
    "hour": 21,
-   "age_h": 6.9,
-   "views_now": 309,
+   "age_h": 138,
+   "views_now": 698,
    "views_24h": null,
    "views_72h": null,
    "watch": {
-    "avg_s": 10.4,
+    "avg_s": 7.8,
     "len_s": 9.6,
-    "pct": 100,
-    "h": 6.9,
+    "pct": 81,
+    "h": 138,
     "ret": [
      100,
      100,
      100,
      100,
-     98,
-     89,
-     84,
+     99,
+     90,
+     85,
      79,
-     77,
-     70,
-     66,
-     60,
+     73,
+     68,
+     64,
+     58,
      43
     ]
    },
    "fb": {
-    "reach": 227,
+    "reach": 503,
     "follows": 0,
     "per1k": 0
    },
@@ -4052,19 +6085,33 @@
    "url": "https://www.facebook.com/reel/1144443545026293/",
    "weekday": 5,
    "hour": 20,
-   "age_h": 7.6,
-   "views_now": 3,
+   "age_h": 138.7,
+   "views_now": 10,
    "views_24h": null,
    "views_72h": null,
    "watch": {
-    "avg_s": 1.6,
+    "avg_s": 9,
     "len_s": 10,
-    "pct": 16,
-    "h": 7.6,
-    "ret": []
+    "pct": 90,
+    "h": 138.7,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     67,
+     67,
+     67
+    ]
    },
    "fb": {
-    "reach": 3,
+    "reach": 5,
     "follows": 0,
     "per1k": null
    },
@@ -4079,52 +6126,52 @@
    "url": "https://www.facebook.com/reel/1496290392632533/",
    "weekday": 5,
    "hour": 19,
-   "age_h": 8.2,
-   "views_now": 247,
+   "age_h": 139.3,
+   "views_now": 264,
    "views_24h": null,
    "views_72h": null,
    "watch": {
-    "avg_s": 7.9,
+    "avg_s": 7.7,
     "len_s": 70.8,
     "pct": 11,
-    "h": 8.2,
+    "h": 139.3,
     "ret": [
      100,
      100,
-     94,
-     72,
-     60,
-     53,
-     47,
-     44,
+     90,
+     67,
+     57,
+     49,
+     45,
      41,
-     38,
-     37,
-     37,
-     31,
+     39,
+     36,
+     35,
+     35,
      29,
      28,
-     28,
      27,
-     26,
-     24,
+     27,
+     25,
      24,
      23,
+     23,
      22,
-     21,
-     21,
-     21,
+     20,
      19,
-     17,
-     15,
+     19,
+     19,
+     18,
+     16,
      14,
-     14,
-     14,
      13,
      13,
      13,
-     13,
-     9,
+     12,
+     12,
+     12,
+     12,
+     8,
      6,
      5,
      5,
@@ -4133,7 +6180,7 @@
     ]
    },
    "fb": {
-    "reach": 236,
+    "reach": 244,
     "follows": 0,
     "per1k": 0
    },
@@ -4166,19 +6213,33 @@
    "url": "https://www.facebook.com/reel/1163458439865023/",
    "weekday": 5,
    "hour": 9,
-   "age_h": 18.7,
-   "views_now": 3,
+   "age_h": 149.8,
+   "views_now": 5,
    "views_24h": null,
    "views_72h": null,
    "watch": {
-    "avg_s": 2,
+    "avg_s": 3.1,
     "len_s": 10.6,
-    "pct": 19,
-    "h": 18.7,
-    "ret": []
+    "pct": 29,
+    "h": 149.8,
+    "ret": [
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     0,
+     0,
+     0
+    ]
    },
    "fb": {
-    "reach": 3,
+    "reach": 4,
     "follows": 0,
     "per1k": null
    },
@@ -4341,7 +6402,7 @@
    "url": "https://www.youtube.com/shorts/65ZpML7haSQ",
    "weekday": 5,
    "hour": 21,
-   "age_h": 127.6,
+   "age_h": 137.8,
    "views_now": 387,
    "views_24h": 235,
    "views_72h": 385,
@@ -4349,7 +6410,7 @@
     "avg_s": 16,
     "len_s": 11,
     "pct": 151,
-    "h": 127.6
+    "h": 137.8
    },
    "fb": null,
    "clip": 5
@@ -4363,7 +6424,7 @@
    "url": "https://www.youtube.com/shorts/LCysJepxH6w",
    "weekday": 5,
    "hour": 21,
-   "age_h": 127.8,
+   "age_h": 138,
    "views_now": 1040,
    "views_24h": 750,
    "views_72h": 1024,
@@ -4371,7 +6432,7 @@
     "avg_s": 14,
     "len_s": 10,
     "pct": 148,
-    "h": 127.8
+    "h": 138
    },
    "fb": null,
    "clip": 3
@@ -4385,15 +6446,15 @@
    "url": "https://www.youtube.com/shorts/QVwkGKgeCO0",
    "weekday": 5,
    "hour": 20,
-   "age_h": 128.4,
+   "age_h": 138.7,
    "views_now": 319,
    "views_24h": 218,
    "views_72h": 318,
    "watch": {
     "avg_s": 14,
     "len_s": 11,
-    "pct": 128,
-    "h": 128.4
+    "pct": 127,
+    "h": 138.7
    },
    "fb": null,
    "clip": 2
@@ -4407,7 +6468,7 @@
    "url": "https://www.youtube.com/shorts/7NVFzpPd4I4",
    "weekday": 5,
    "hour": 19,
-   "age_h": 129,
+   "age_h": 139.3,
    "views_now": 192,
    "views_24h": 146,
    "views_72h": 192,
@@ -4415,7 +6476,7 @@
     "avg_s": 50,
     "len_s": 71,
     "pct": 71,
-    "h": 129
+    "h": 139.3
    },
    "fb": null,
    "short": "b/2026-12-18",
@@ -4447,7 +6508,7 @@
    "url": "https://www.youtube.com/shorts/Rh91yyb9SAc",
    "weekday": 5,
    "hour": 9,
-   "age_h": 139.6,
+   "age_h": 149.8,
    "views_now": 620,
    "views_24h": 388,
    "views_72h": 608,
@@ -4455,7 +6516,7 @@
     "avg_s": 12,
     "len_s": 11,
     "pct": 109,
-    "h": 139.6
+    "h": 149.8
    },
    "fb": null,
    "clip": 1
@@ -4469,7 +6530,7 @@
    "url": "https://www.youtube.com/shorts/OBgqn_UnRO4",
    "weekday": 5,
    "hour": 8,
-   "age_h": 140.5,
+   "age_h": 150.7,
    "views_now": 362,
    "views_24h": 261,
    "views_72h": 362,
@@ -4477,7 +6538,7 @@
     "avg_s": 36,
     "len_s": 56,
     "pct": 65,
-    "h": 140.5
+    "h": 150.7
    },
    "fb": null,
    "short": "2026-12-18",
@@ -4509,7 +6570,7 @@
    "url": "https://www.youtube.com/shorts/EbENPAN2C9s",
    "weekday": 5,
    "hour": 4,
-   "age_h": 144.6,
+   "age_h": 154.8,
    "views_now": 431,
    "views_24h": 274,
    "views_72h": 428,
@@ -4517,7 +6578,7 @@
     "avg_s": 12,
     "len_s": 12,
     "pct": 106,
-    "h": 144.6
+    "h": 154.8
    },
    "fb": null,
    "clip": 7
@@ -4956,7 +7017,7 @@
    "url": "https://www.youtube.com/shorts/jLE3gBBFZPQ",
    "weekday": 4,
    "hour": 18,
-   "age_h": 154.6,
+   "age_h": 164.8,
    "views_now": 513,
    "views_24h": 401,
    "views_72h": 508,
@@ -4964,7 +7025,7 @@
     "avg_s": 10,
     "len_s": 12,
     "pct": 91,
-    "h": 154.6
+    "h": 164.8
    },
    "fb": null,
    "clip": 5
@@ -4978,7 +7039,7 @@
    "url": "https://www.youtube.com/shorts/BW7fg-JTy-U",
    "weekday": 4,
    "hour": 17,
-   "age_h": 155.6,
+   "age_h": 165.8,
    "views_now": 388,
    "views_24h": 310,
    "views_72h": 387,
@@ -4986,7 +7047,7 @@
     "avg_s": 77,
     "len_s": 66,
     "pct": 117,
-    "h": 155.6
+    "h": 165.8
    },
    "fb": null,
    "short": "b/2026-12-17",
@@ -5018,7 +7079,7 @@
    "url": "https://www.youtube.com/shorts/p70me8kMp4g",
    "weekday": 4,
    "hour": 16,
-   "age_h": 156.6,
+   "age_h": 166.8,
    "views_now": 300,
    "views_24h": 190,
    "views_72h": 297,
@@ -5026,7 +7087,7 @@
     "avg_s": 14,
     "len_s": 12,
     "pct": 118,
-    "h": 156.6
+    "h": 166.8
    },
    "fb": null,
    "clip": 3
@@ -7849,14 +9910,14 @@
    "url": "https://www.instagram.com/reel/DgvoMvFBWTe/",
    "weekday": 4,
    "hour": 6,
-   "age_h": 213.7,
+   "age_h": 344.8,
    "views_now": 149,
    "views_24h": 147,
    "views_72h": 148,
    "watch": {
     "avg_s": 0,
     "skip3": 0,
-    "h": 213.7
+    "h": 344.8
    },
    "fb": {
     "reach": 0,
