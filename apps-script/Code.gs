@@ -943,6 +943,7 @@ function doPost(e) {
       case 'evLog':
       case 'adminFunnel':
       case 'healthState':
+      case 'homeHide':
       case 'adminReach': {
         const key = props().getProperty('SEND_API_KEY');
         if (!key || p.key !== key) return out({ ok: false, error: 'unauthorized' });
@@ -956,6 +957,7 @@ function doPost(e) {
           if (p.api === 'socialLog') return socialLog(p);
           if (p.api === 'reachLog') return reachLog(p);
           if (p.api === 'healthState') return healthState();
+          if (p.api === 'homeHide') return homeHide(p.k, p.on);
           if (p.api === 'adminReach') return adminReach();
           if (p.api === 'adminOverview') return adminOverview();
           if (p.api === 'adminList') return adminList();
@@ -1475,8 +1477,8 @@ function adminMenu() {
 // 後台的寄信按鈕（測試信、補寄）由 Pages Function 觸發 GitHub；觸發前先記在這裡，記不進去就不寄
 // auto-fix：值班助理（functions/health/tick.js）自己修之前先記一筆，who＝「值班助理」
 function adminLog(who, act, note, id) {
-  // chat-action＝Telegram AI 助理的「✅ 確認」；fb-reply＝Telegram 留言卡片送出 Facebook 回覆（2026-12-03）
-  if (['mail-test', 'mail-live', 'mail-resend', 'auto-fix', 'chat-action', 'fb-reply'].indexOf(String(act)) < 0) return { ok: false, msg: '不認得的紀錄。' };
+  // home-fix＝後台首頁待辦按的「重跑」（2026-12-25）；chat-action＝Telegram AI 助理的「✅ 確認」；fb-reply＝Telegram 留言卡片送出 Facebook 回覆（2026-12-03）
+  if (['mail-test', 'mail-live', 'mail-resend', 'auto-fix', 'chat-action', 'fb-reply', 'home-fix'].indexOf(String(act)) < 0) return { ok: false, msg: '不認得的紀錄。' };
   // 單獨重寄：target 是閱讀碼（不存 Email），而且要是有效訂閱者
   if (act === 'mail-resend') { const r = adminFind(id); if (!r || r.status !== 'active') return { ok: false, msg: '這位不是有效訂閱者。' }; }
   audit(who, String(act), act === 'mail-resend' ? String(id) : '', String(note || '').slice(0, 300));
@@ -1597,7 +1599,25 @@ function commentTick() {
 function healthState() {
   let state = {};
   try { state = JSON.parse(props().getProperty('health_state') || '{}'); } catch (e) { state = {}; }
-  return { ok: true, state, paused: props().getProperty('HEALTH') === 'off' };
+  return { ok: true, state, hide: homeHidden(), paused: props().getProperty('HEALTH') === 'off' };
+}
+// 後台首頁〈待辦事項〉收起來的（2026-12-25）：{ 編號: 收起來的日期 }，存在指令碼屬性 home_hide，手機電腦看到的一樣；35 天前的自動丟掉，最多留 120 個（一個值最多 9KB）
+function homeHidden() {
+  try { return JSON.parse(props().getProperty('home_hide') || '{}') || {}; } catch (e) { return {}; }
+}
+function homeHide(k, on) {
+  k = String(k || '');
+  if (!/^[\w:.-]{3,60}$/.test(k)) return { ok: false, msg: '不認得的編號。' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const all = homeHidden(), old = Utilities.formatDate(new Date(Date.now() - 35 * 864e5), 'Asia/Taipei', 'yyyy-MM-dd'), m = {};
+    delete all[k];
+    Object.keys(all).filter(x => all[x] >= old).slice(-119).forEach(x => { m[x] = all[x]; });
+    if (on) m[k] = today();
+    props().setProperty('home_hide', JSON.stringify(m));
+    return { ok: true, hide: m };
+  } finally { lock.releaseLock(); }
 }
 // 值班助理：每小時請網站（functions/health/tick.js）檢查今天的每一項，有異常就自己修或私訊使用者（Telegram）。
 // 這裡只負責準時呼叫和保存它的記憶（health_state：哪些問題通知過、修過，避免重複），判斷和處理都在網站那邊。

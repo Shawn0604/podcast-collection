@@ -131,6 +131,16 @@ assert.strictEqual(named['後台紀錄'].vals.slice(-1)[0][2], 'mail-live', 'aud
 assert.ok(post({ api: 'adminLog', key: 'k', who: '值班助理', act: 'auto-fix', note: '2026-11-27 寄給亞洲讀者：補寄' }).ok, 'health assistant can log auto-fix');
 assert.strictEqual(post({ api: 'healthState', key: 'bad' }).error, 'unauthorized', 'healthState needs key');
 assert.deepStrictEqual(post({ api: 'healthState', key: 'k' }).state, {}, 'healthState empty at first');
+// 首頁待辦收起來、放回（2026-12-25）
+assert.strictEqual(post({ api: 'homeHide', key: 'bad', k: 'miss:abc', on: true }).error, 'unauthorized', 'homeHide needs key');
+assert.strictEqual(post({ api: 'homeHide', key: 'k', k: '<b>', on: true }).ok, false, 'homeHide bad key');
+assert.ok(post({ api: 'homeHide', key: 'k', k: 'miss:abc', on: true }).hide['miss:abc'], 'hidden');
+post({ api: 'homeHide', key: 'k', k: '2026-12-25:short:fail', on: true });
+assert.deepStrictEqual(Object.keys(post({ api: 'healthState', key: 'k' }).hide), ['miss:abc', '2026-12-25:short:fail'], 'healthState 帶收起來的');
+assert.deepStrictEqual(Object.keys(post({ api: 'homeHide', key: 'k', k: 'miss:abc', on: false }).hide), ['2026-12-25:short:fail'], '放回');
+for (let i = 0; i < 130; i++) post({ api: 'homeHide', key: 'k', k: 'miss:x' + i, on: true });
+assert.strictEqual(Object.keys(post({ api: 'healthState', key: 'k' }).hide).length, 120, '最多 120 個');
+assert.ok(post({ api: 'adminLog', key: 'k', who: 'a@b', act: 'home-fix', note: 'x' }).ok, 'adminLog 認得 home-fix');
 console.log('all admin v2 tests passed');
 
 // ===== 英文版訂閱（lang 欄）=====

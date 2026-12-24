@@ -321,7 +321,10 @@ curl -sL -H 'Content-Type: text/plain' -d "{\"key\":\"$SEND_API_KEY\",\"api\":\"
 回應：`{ ok: true }`；參數不對 `{ ok: false, error: "bad socialLog" }`。
 
 #### `healthState`
-值班助理的記憶（2026-11-28）。不用參數。回應：`{ ok, state, paused }`：`state` 是 healthTick 存的 `health_state`（`last` 最後一次檢查的時間戳、`items` 今天和昨天處理過的問題、`sum` 最後一次日報的日期），`paused`＝指令碼屬性 `HEALTH` 是 `off`。Telegram「📊 助理狀況」按鈕（[functions/telegram/webhook.js](../functions/telegram/webhook.js)）用。
+值班助理的記憶（2026-11-28）。不用參數。回應：`{ ok, state, hide, paused }`：`hide` 是後台首頁待辦收起來的（`homeHide`），`state` 是 healthTick 存的 `health_state`（`last` 最後一次檢查的時間戳、`items` 今天和昨天處理過的問題、`sum` 最後一次日報的日期），`paused`＝指令碼屬性 `HEALTH` 是 `off`。Telegram「📊 助理狀況」按鈕（[functions/telegram/webhook.js](../functions/telegram/webhook.js)）用。
+
+#### `homeHide`
+後台首頁〈待辦事項〉收起來、放回（2026-12-25）。參數：`k` 編號（英數字、`.`、`:`、`-`，3–60 字）、`on`（true 收起來、false 放回）。存在指令碼屬性 `home_hide`，35 天後自動丟掉、最多 120 個。回應：`{ ok, hide }`。
 
 #### `reachLog`
 寫各平台的曝光數字（後台「曝光」分頁）。[tool/reach.js](../tool/reach.js)（reach Action）每天呼叫一次。見 [reach.md](reach.md)。
@@ -624,7 +627,8 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 | `GET /admin/api/reach` | 無 | `adminReach` | 同 `adminReach`（只有數字，所有角色都能看） |
 | `GET /admin/api/funnel` | 無 | `adminFunnel` | 同 `adminFunnel`（訂閱每一步的匿名次數，所有角色都能看） |
 | `POST /admin/api/reach` | `{}` | GitHub：觸發 `reach.yml`（要 `full` 權限；最近一次還沒跑完就不再觸發） | `{ ok, msg, running? }` |
-| `GET /admin/api/health` | 無 | `healthState` | 值班助理的記憶 `{ ok, state, paused }`（〈助理〉分頁；沒有讀者資料，所有角色都能看） |
+| `GET /admin/api/health` | 無 | `healthState` | 值班助理的記憶 `{ ok, state, hide, paused }`（〈助理〉分頁、首頁待辦；沒有讀者資料，所有角色都能看） |
+| `POST /admin/api/home` | `{ op: 'fix', key: 今天的哪一項（例如 short）}`、`{ op: 'hide', k: 編號, on }` | 首頁待辦的重跑（要 `full` 權限，寄信那幾項還要 `mail:live`；重新看一次狀態，好了或正在跑就不動，先寫後台紀錄 `home-fix` 再觸發 GitHub）、收起來（Apps Script `homeHide`）；[functions/admin/api/home.js](../functions/admin/api/home.js) | `{ ok, msg }`、`{ ok, hide }` |
 | `GET /admin/api/career` | — | 「求職投遞紀錄」試算表的 Apps Script（只有擁有者；帶 Pages secret `CAREER_KEY` 才有每一筆紀錄 `rows`，沒設只有數字）；老闆 App〈求職〉 | `{ ok, total, week, lastWeek, month, lastDate, byStatus, byChannel, daily, rows?, app? }` |
 | `POST /admin/api/boss` | `{ ops: [{ t: 'seen' \| 'drop' \| 'ask' \| 'day' \| 'card' \| 'note', k: 編號, v: 1 \| 0，card 和 note 是內容 }] }`（最多 300 筆） | 求職試算表的 Apps Script（只有擁有者）；〈統整〉勵志讀過、求職放掉、追過了、英文考過的卡片和寫的一句話，手機電腦同步，讀的時候在 `career` 的 `app`。獨立一檔 [functions/admin/api/boss.js](../functions/admin/api/boss.js) | `{ ok, msg? }` |
 | `POST /admin/api/plan` | `{ id: 計畫編號（G-日期-序號）, action: 'start' \| 'drop' \| 'done' }` | GitHub：觸發 `plan.yml`（要 `rules` 權限；〈研究〉的開始執行、不做、我做完了；見 docs/growth-system.md） | `{ ok, msg }` |

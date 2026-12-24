@@ -1,14 +1,8 @@
 {
  "me": {
   "role": "owner",
-  "perms": [
-   "rules",
-   "mail",
-   "subs",
-   "team",
-   "settings"
-  ],
-  "email": "owner@example.com"
+  "perms": ["full", "act:link", "act:stop", "act:resume", "act:delete", "mail:test", "mail:live", "mail:resend", "team", "rules"],
+  "who": "owner@example.com"
  },
  "overview": {
   "today": "TODAY",

@@ -385,6 +385,12 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&(!l||l==
   .hm-k b { font-size:24px; } .hm-k span em { font-style:normal; font-size:12px; color:var(--muted); margin-left:6px; }
   .hm-dl { display:grid; grid-template-columns:auto 1fr; gap:8px 14px; margin:0; } .hm-dl dt { color:var(--muted); font-size:14px; } .hm-dl dd { margin:0; } .hm-dl b { font-size:20px; }
   .hm .tips { margin:0; }
+  .td { padding:12px 0; border-top:1px solid var(--hair); font-size:15px; line-height:23px; overflow-wrap:anywhere; } .hm-2 h2 + .td { border-top:0; padding-top:0; } .td:last-child { padding-bottom:0; }
+  .td small { display:block; font-size:13px; line-height:20px; color:var(--muted); } .td-b { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:8px; }
+  .td.one { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 14px; align-items:end; } .td.one .td-b { margin:0; } .td.one .td-x { padding:0; }
+  .td-x { font:inherit; font-size:14px; margin-left:auto; border:0; background:none; color:var(--ink2); padding:6px 0; cursor:pointer; } .td-x:hover { text-decoration:underline; } .td-x:focus-visible { outline:2px solid var(--leaf); outline-offset:2px; }
+  .hm-2 h3 { font-size:15px; font-weight:700; margin:18px 0 4px; } .hm-2 h3 + .td { border-top:0; padding-top:4px; } .hm-2 h3 span { color:var(--muted); font-weight:400; }
+  .hm-2 details { margin-top:14px; border-top:1px solid var(--hair); padding-top:12px; } .hm-2 summary { font-size:14px; color:var(--ink2); cursor:pointer; } .hm-2 details .td { color:var(--ink2); }
   @media (max-width:1100px) { .hm-kp { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media (max-width:900px) {
     .hm { display:flex; flex-direction:column; align-items:stretch; } .hm-main, .hm-side { display:contents; }
@@ -919,19 +925,19 @@ function paintToday() {
 const cutTxt = (t, n) => { t = String(t || '（沒有文字）'); return t.length > n ? t.slice(0, n) + '…' : t; };
 function todayTips(o, jobs, today, issueOk, wd) {
   const tips = [];
-  if (issueOk && wd !== 0 && o.latest.items != null && Number(o.latest.items) <= 1) tips.push({ lvl: 'warn', text: '今天這期只有 ' + o.latest.items + ' 則新聞，平常是 3–4 則，確認一下內容　<a href="/issues/' + esc(today) + '/" target="_blank" rel="noopener">看這期 ↗</a>' });
+  if (issueOk && wd !== 0 && o.latest.items != null && Number(o.latest.items) <= 1) tips.push({ k: 'few:' + today, lvl: 'warn', text: '今天這期只有 ' + o.latest.items + ' 則新聞，平常是 3–4 則，確認一下內容　<a href="/issues/' + esc(today) + '/" target="_blank" rel="noopener">看這期 ↗</a>' });
   const other = ['live', 'live-europe', 'live-americas'].flatMap(m => waveRuns(o.runs, today, m).otherErrs);
-  [...new Set(other)].forEach(e => tips.push({ lvl: 'warn', text: '寄信時的訊息：' + esc(e) }));
+  [...new Set(other)].forEach(e => tips.push({ k: 'mailmsg:' + today + tipId(e), lvl: 'warn', text: '寄信時的訊息：' + esc(e) }));
   const pf = dayRuns(o.runs, today).pf;
-  if (pf) tips.push({ lvl: 'warn', text: pf + ' 位的個人版沒存成功，他們的 LINE 改連共用版' });
+  if (pf) tips.push({ k: 'pf:' + today, lvl: 'warn', text: pf + ' 位的個人版沒存成功，他們的 LINE 改連共用版' });
   const q = o.lineQuota, perMonth = (o.byChannel.line + o.byChannel.both) * 30;
-  if (q && q.limit && perMonth > q.limit) tips.push({ lvl: 'warn', text: 'LINE 讀者每月大約要 ' + perMonth + ' 則推播，超過免費上限 ' + q.limit + ' 則' });
-  else if (q && q.limit && q.used >= q.limit * 0.9) tips.push({ lvl: 'warn', text: 'LINE 本月推播已用 ' + q.used + '／' + q.limit + ' 則' });
+  if (q && q.limit && perMonth > q.limit) tips.push({ k: 'line:' + today.slice(0, 7), lvl: 'warn', text: 'LINE 讀者每月大約要 ' + perMonth + ' 則推播，超過免費上限 ' + q.limit + ' 則' });
+  else if (q && q.limit && q.used >= q.limit * 0.9) tips.push({ k: 'lineused:' + today.slice(0, 7), lvl: 'warn', text: 'LINE 本月推播已用 ' + q.used + '／' + q.limit + ' 則' });
   const weak = weakShorts(REACH, -3);  // 好幾支合成一條，原因只寫一次
-  if (weak.length) tips.push({ lvl: 'warn', text: 'Facebook 幾乎沒推的影片 ' + weak.length + ' 支：<br>' + weak.slice(0, 3).map(x => md(x.date) + '「' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(cutTxt(x.title, 18)) + '</a>' : esc(cutTxt(x.title, 18))) + '」<span class="nb">' + x.views + ' 次</span>').join('<br>') + (weak.length > 3 ? '<br>還有 ' + (weak.length - 3) + ' 支' : '') + '<br><span class="note">' + WEAK_WHY + '；到<a data-go="reach">成果</a>看全部</span>' });
+  if (weak.length) tips.push({ k: 'weak:' + tipId(weak.map(x => x.url || x.title).sort().join()), lvl: 'warn', text: 'Facebook 幾乎沒推的影片 ' + weak.length + ' 支：<br>' + weak.slice(0, 3).map(x => md(x.date) + '「' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(cutTxt(x.title, 18)) + '</a>' : esc(cutTxt(x.title, 18))) + '」<span class="nb">' + x.views + ' 次</span>').join('<br>') + (weak.length > 3 ? '<br>還有 ' + (weak.length - 3) + ' 支' : '') + '<br><span class="note">' + WEAK_WHY + '；到<a data-go="reach">成果</a>看全部</span>' });
   const tk = o.social && o.social.token;
-  if (tk && tk.status === 'failed') tips.push({ lvl: 'bad', text: 'Threads 權杖更新失敗（' + esc(tk.time) + '）：' + esc(tk.note.slice(0, 100)) });
-  SCHED.forEach(s => { const r = lastDone(jobs, s.wf); if (s.wf && s.wf !== 'mail.yml' && s.wf !== 'short.yml' && r && r.conclusion !== 'success' && r.conclusion !== 'skipped') tips.push({ lvl: 'bad', text: s.name + '最近一次失敗（' + tpWhen(r.created) + '）　<a href="' + esc(r.url) + '" target="_blank" rel="noopener">記錄 ↗</a>' }); });
+  if (tk && tk.status === 'failed') tips.push({ k: 'token:' + tipId(tk.time), lvl: 'bad', text: 'Threads 權杖更新失敗（' + esc(tk.time) + '）：' + esc(tk.note.slice(0, 100)) });
+  SCHED.forEach(s => { const r = lastDone(jobs, s.wf); if (s.wf && s.wf !== 'mail.yml' && s.wf !== 'short.yml' && r && r.conclusion !== 'success' && r.conclusion !== 'skipped') tips.push({ k: 'job:' + s.wf + ':' + r.id, fix: r.conclusion === 'failure' && !['docs.yml', 'approve.yml', 'plan.yml'].includes(s.wf) ? { wf: s.wf, name: s.name } : null, lvl: 'bad', text: '<b>' + s.name + '</b>最近一次失敗，' + (tpDate(r.created) === today ? '' : md(tpDate(r.created)) + ' ') + dualTxt(Date.parse(r.created)) + '　<a href="' + esc(r.url) + '" target="_blank" rel="noopener">記錄 ↗</a>' }); });
   return tips;
 }
 
@@ -1703,7 +1709,8 @@ async function renderQuality() {
 }
 // 資料和〈今天的流程〉同一份（loadToday：overview、GitHub、過去各期、曝光數字），讀過就先畫，超過 30 秒在背景更新
 async function renderHome(force) {
-  const draw = () => { if (CUR === 'home') paintHome(); };
+  const draw = () => { if (CUR === 'home' && OV && JOBS && ARCH) paintHome(); };
+  loadHealth(draw);  // 值班助理修了什麼、收起來的：背景讀，好了再畫一次
   if (OV && JOBS && ARCH && !force) { draw(); if (Date.now() - OV_AT > 30e3) loadToday().then(draw).catch(draw); return; }
   main.innerHTML = '<h1>首頁</h1><p class="sub">今天每個平台發了什麼、幾點發</p><div class="card"><div class="sk"></div><div class="sk"></div></div>';
   try { await loadToday(); } catch (e) { return fail(e); }
@@ -1715,13 +1722,75 @@ async function renderHome(force) {
 function homeAlertTip(today) {
   const al = ((TOPICS || {}).alerts || [])[0];
   if (!al || !al.low || al.day < dayShift(today, -2)) return [];
-  return [{ lvl: 'bad', text: '<b>流量警示</b>：' + md(al.day) + ' ' + al.mains + ' 支影片' + (al.clips ? '＋' + al.clips + ' 支短片' : '') + '都沒起來（合計 ' + nfmt(al.total) + ' 次觀看）' + (al.why ? '・' + esc(al.why) : '') + '　<a data-go="topics">看選題</a>' }];
+  return [{ k: 'traffic:' + al.day, lvl: 'bad', text: '<b>流量警示</b>：' + md(al.day) + ' ' + al.mains + ' 支影片' + (al.clips ? '＋' + al.clips + ' 支短片' : '') + '都沒起來（合計 ' + nfmt(al.total) + ' 次觀看）' + (al.why ? '・' + esc(al.why) : '') + '　<a data-go="topics">看選題</a>' }];
 }
 // 有平台沒發出去的影片：最多列 3 支，其他到〈影片〉看
 function missTips(vs, pfName) {
-  const out = vs.slice(0, 3).map(v => ({ lvl: 'warn', text: md(v.date) + ' ' + esc(kindName(v)) + '「' + esc(v.title.slice(0, 22)) + '」少發 ' + v.miss.map(pfName).join('、') }));
+  const all = vs.map(v => ({ k: 'miss:' + tipId(v.date + v.title + v.miss), lvl: 'warn', text: md(v.date) + ' ' + esc(kindName(v)) + '「' + esc(v.title.slice(0, 22)) + '」少發 ' + v.miss.map(pfName).join('、'), sub: '發出超過一天，不會再補發' }));
+  const hid = all.filter(t => HIDE[t.k]), out = all.filter(t => !HIDE[t.k]);
+  vs = out.slice(); out.length = Math.min(3, out.length);
   if (vs.length > 3) out.push({ lvl: 'warn', text: '還有 ' + (vs.length - 3) + ' 支有平台沒發出去　<a data-go="videos">看影片</a>' });
-  return out;
+  return out.concat(hid);
+}
+// ===== 待辦事項：要你處理（重跑、收起來）、正在處理、已自動修好（使用者 2026-12-25）=====
+// 每一條有編號 k：收起來的存在 HIDE（後台的為準，這台裝置也記一份，打開時不會先閃一下），狀態變了（部分成功變失敗、又一支沒發）編號就不同，會再出現
+const tipId = s => { let h = 5381; for (const c of String(s)) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
+const lsJ = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || '{}') || {}; localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 無痕視窗 */ } return {}; };
+let HIDE = lsJ('fm_home_hide'), SENT = lsJ('fm_home_sent'), HREC = {}, HREC_AT = 0, HIDE_AT = 0, HIDE_OPEN = false;
+const loadHealth = draw => { if (Date.now() - HREC_AT < 60e3) return; const at = HREC_AT = Date.now();
+  get('health').then(h => { HREC = (h.state && h.state.items) || {}; if (h.hide && HIDE_AT < at) { HIDE = h.hide; lsJ('fm_home_hide', HIDE); } draw(); }).catch(() => { HREC_AT = 0; }); };
+const postHome = b => fetch('/admin/api/' + (b.wf ? 'rerun' : 'home'), { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify(b) }).then(x => x.json()).catch(() => ({ ok: false, msg: '送不出去，可能登入過期了，重新整理再試' }));
+// 今天失敗、部分成功的一項 → 一條待辦（what＝哪裡沒好）
+function itemTip(x, s, now) {
+  const late = now >= x.deadline, miss = (x.targets || []).filter(t => t.s === 'fail' || (t.s === 'miss' && late)).map(t => t.label);
+  const what = x.kind === 'mail' ? (x.readers ? (x.readers[1] - x.readers[0]) + ' 位還沒收到' : '還沒有寄送紀錄') : x.kind === 'plat' ? (miss.length ? '沒發出去：' + miss.map(esc).join('、') : esc(x.why || '')) : '過了時間還沒推上';
+  const f = fixFor(x, { OV, JOBS, ARCH }, now, OV.today), ok = f && can(x.kind === 'mail' ? 'mail:live' : 'full');
+  return { k: x.date + ':' + x.key + ':' + s, rec: x.date + ':' + x.key, lvl: s === 'fail' ? 'bad' : 'warn', text: '<b>' + x.label + '</b>' + (s === 'partial' ? '只完成一部分' : '沒有成功'), sub: what, go: 'today', fix: ok ? { key: x.key, name: x.label, label: f.label } : null };
+}
+function todoHTML(todo, today, now) {
+  const act = can('full'), busy = [], need = [], hid = [];
+  todo.forEach(t => { const b = todoBusy(t.rec || t.k, HREC, SENT, now); if (HIDE[t.k]) hid.push(t); else if (b) busy.push([t, b]); else need.push(t); });
+  const rank = t => act && t.fix ? 0 : t.lvl === 'bad' ? 1 : 2; need.sort((a, b) => rank(a) - rank(b));  // 按得動的排前面
+  const fixed = todoFixed(HREC, JOBS, today, todo.map(t => t.rec || t.k));
+  const more = t => t.go ? '<a class="lnk" data-go="' + t.go + '">看細節</a>' : '';
+  const row = (t, sub, btns) => '<div class="td' + (btns && !/<a|pri/.test(btns) ? ' one' : '') + '"><div>' + t.text + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + (btns ? '<div class="td-b">' + btns + '</div>' : '') + '</div>';
+  const how = b => b.how === 'sent' ? auHM(b.at) + ' 已送出重跑，等結果' : b.how === 'claude' ? auHM(b.at) + ' 已交給 Claude 查原因' : auHM(b.at) + ' 值班助理已重試' + (b.label ? '：' + esc(b.label) : '');
+  const fname = f => f.wf ? (SCHED.find(s => s.wf === f.wf) || { name: f.wf }).name : (ITEM_NAME[f.key] || f.key) + (f.date !== today ? '（' + md(f.date) + '）' : '');
+  const h3 = (t, n) => '<h3>' + t + ' <span>' + n + '</span></h3>';
+  return '<h2>要你處理' + (need.length ? '　<span class="tag ' + (need.some(t => t.lvl === 'bad') ? 'unsubscribed' : 'pending') + '">' + need.length + '</span>' : '') + '</h2>'
+    + (need.length ? need.map(t => row(t, t.sub, (act && t.fix ? '<button type="button" class="btn sm pri" data-fix="' + esc(t.k) + '">重跑</button>' : '') + more(t) + (act && t.k ? '<button type="button" class="td-x" data-hide="' + esc(t.k) + '">收起來</button>' : ''))).join('') : '<p class="empty" style="margin:0">目前沒有要你處理的事</p>')
+    + (busy.length ? h3('正在處理', busy.length) + busy.map(([t, b]) => row(t, how(b), more(t))).join('') : '')
+    + (fixed.length ? h3('今天已自動修好', fixed.length) + fixed.map(f => row({ text: esc(fname(f)) }, (f.by === 'claude' ? '交給 Claude 處理' : esc(f.label.replace(/（.*）$/, '')) || '值班助理處理') + (f.ok ? '，' + auHM(f.ok) + ' 恢復' : '，已恢復'))).join('') : '')
+    + (hid.length ? '<details' + (HIDE_OPEN ? ' open' : '') + '><summary>收起來的 ' + hid.length + ' 件</summary>' + hid.map(t => row(t, '', act ? '<button type="button" class="td-x" data-show="' + esc(t.k) + '">放回</button>' : '')).join('') + '</details>' : '');
+}
+// 重跑會真的寄信、發文，先講清楚會做什麼再做；資料類的排程直接重跑
+function askFix(f) {
+  return new Promise(done => {
+    const back = document.activeElement, scrim = document.createElement('div'), m = document.createElement('div'); scrim.className = 'scrim'; m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', '重跑' + f.name);
+    m.innerHTML = '<h2>重跑「' + esc(f.name) + '」</h2><p>會做：' + esc(f.label) + '</p><div class="row" style="justify-content:flex-end"><button type="button" class="btn">取消</button><button type="button" class="btn pri">重跑</button></div>';
+    const end = v => { document.removeEventListener('keydown', key); scrim.remove(); m.remove(); if (back && back.isConnected) back.focus(); done(v); }, key = e => { if (e.key === 'Escape') end(false); };
+    document.body.append(scrim, m); document.addEventListener('keydown', key); scrim.onclick = () => end(false);
+    const [no, yes] = m.querySelectorAll('button'); no.onclick = () => end(false); yes.onclick = () => end(true); yes.focus();
+  });
+}
+function wireTodo(todo) {
+  const by = k => todo.find(t => t.k === k), box = main.querySelector('.hm-2'), again = () => { if (CUR === 'home') paintHome(); };
+  box.querySelectorAll('[data-fix]').forEach(b => b.onclick = async () => {
+    const t = by(b.dataset.fix); if (!t || (!t.fix.wf && !await askFix(t.fix))) return;
+    b.disabled = true; b.textContent = '送出中';
+    const r = await postHome(t.fix.wf ? { wf: t.fix.wf } : { op: 'fix', key: t.fix.key });
+    toast(r.msg || (r.ok ? '開始重跑了' : '沒有送出'), r.ok);
+    if (r.ok) { Object.keys(SENT).forEach(k => { if (Date.now() - SENT[k] > 864e5) delete SENT[k]; }); SENT[t.rec || t.k] = Date.now(); lsJ('fm_home_sent', SENT); again(); }
+    else if (b.isConnected) { b.disabled = false; b.textContent = '重跑'; }
+  });
+  const flip = async (k, on) => {
+    const put = v => { HIDE_AT = Date.now(); if (v) HIDE[k] = OV.today; else delete HIDE[k]; lsJ('fm_home_hide', HIDE); again(); };
+    put(on); const r = await postHome({ op: 'hide', k, on });
+    if (r.ok) { toast(on ? '收起來了，在這一塊最下面可以放回' : '放回來了', true); if (r.hide) { HIDE = r.hide; lsJ('fm_home_hide', HIDE); } } else { put(!on); toast(r.msg || '沒存進去', false); }
+  };
+  box.querySelectorAll('[data-hide]').forEach(b => b.onclick = () => flip(b.dataset.hide, true));
+  box.querySelectorAll('[data-show]').forEach(b => b.onclick = () => flip(b.dataset.show, false));
+  const d = box.querySelector('details'); if (d) d.ontoggle = () => { HIDE_OPEN = d.open; };
 }
 function paintHome() {
   const o = OV, today = o.today, now = asOf(), wd = new Date(today + 'T12:00:00+08:00').getDay();
@@ -1745,12 +1814,11 @@ function paintHome() {
   // 待辦事項：今天失敗或部分成功的、需要留意的（和〈今天的流程〉同一套）、最近 7 天有平台沒發出去的影片
   const pfName = p => (REACH_PF.find(q => q.id === p) || {}).short || p;
   const todo = (stale ? [] : items).map((x, i) => ({ x, s: st[i] })).filter(y => y.s === 'fail' || y.s === 'partial')
-    .map(y => ({ lvl: y.s === 'fail' ? 'bad' : 'warn', text: '<b>' + y.x.label + '</b>：' + STATES[y.s].t + (y.x.why ? '・' + esc(y.x.why) : '') + '　<a data-go="today">看細節</a>' }))
+    .map(y => itemTip(y.x, y.s, now))
     .concat(stale ? [] : todayTips(o, JOBS, today, issueOk, wd))
     .concat(stale ? [] : homeAlertTip(today))
     .concat(missTips(vids.filter(v => v.miss.length && v.date >= dayShift(today, -6)), pfName));
-  const todoCard = '<div class="card hm-2"><h2>待辦事項' + (todo.length ? '　<span class="tag ' + (todo.some(t => t.lvl === 'bad') ? 'unsubscribed' : 'pending') + '">' + todo.length + '</span>' : '') + '</h2>'
-    + (todo.length ? '<ul class="tips">' + todo.map(a => '<li class="' + a.lvl + '">' + a.text + '</li>').join('') + '</ul>' : '<p class="empty" style="margin:0">目前沒有要處理的事</p>') + '</div>';
+  const todoCard = '<div class="card hm-2">' + todoHTML(todo, today, now) + '</div>';
   // 發文時間表（今天，澳洲日期）：所有平台、所有內容照時間排（使用者 2026-12-04：最重要的是看到所有平台的發文時間序）
   const day = auToday(), list = dayTimeline(day, o, r, now), c = tlCount(list);
   const vmap = new Set(vids.map(v => v.title));
@@ -1784,7 +1852,7 @@ function paintHome() {
     + '<dt>最近評分</dt><dd>' + (r0d ? '👍 ' + r0d.up + '・👎 ' + r0d.down + ' <small>' + md(r0d.date) + ' 那期</small>' : '還沒有人評分') + '</dd></dl></div>';
   main.innerHTML = '<h1>首頁</h1><p class="sub">今天每個平台發了什麼、幾點發；時間是' + auCity() + '時間，括號是台北時間</p>' + topCard
     + '<div class="hm"><div class="hm-main">' + tlCard + resCard + '</div><div class="hm-side">' + yesterdayCard() + todoCard + readCard + '</div></div>';
-  wireTips(main); wireTz(main, paintHome); wireTimeline(main, r);
+  wireTips(main); wireTz(main, paintHome); wireTimeline(main, r); wireTodo(todo);
   main.querySelectorAll('[data-go]').forEach(a => { a.onclick = e => { e.stopPropagation(); show(a.dataset.go); }; if (a.getAttribute('role') === 'link') a.onkeydown = e => { if (e.key === 'Enter') show(a.dataset.go); }; });
 }
 
@@ -2685,7 +2753,7 @@ const PERM_ROWS = [
   ['收訂閱通知信', 1, 1, 1, 0],
   ['新增、移除後台人員，看操作紀錄', 1, 0, 0, 0],
 ];
-const AUDIT_ACT = { link: '寄登入連結', stop: '停用讀者', resume: '恢復讀者', delete: '刪除讀者資料', 'mail-test': '寄測試信', 'mail-live': '補寄', 'mail-resend': '重寄給單一讀者',
+const AUDIT_ACT = { link: '寄登入連結', stop: '停用讀者', resume: '恢復讀者', delete: '刪除讀者資料', 'mail-test': '寄測試信', 'mail-live': '補寄', 'home-fix': '首頁重跑', 'mail-resend': '重寄給單一讀者',
   'team-add': '新增後台人員', 'team-update': '修改角色', 'team-remove': '移除後台人員', 'team-notify': '通知信開關' };
 async function renderTeam() {
   main.innerHTML = '<h1>管理者</h1><p class="sub">誰能進後台、各自能做什麼。擁有者只有一位，能新增或移除其他人</p><div id="tbody"><div class="card"><div class="sk"></div><div class="sk"></div></div></div>';

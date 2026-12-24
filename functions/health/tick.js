@@ -23,7 +23,7 @@
 import rules from '../../site/admin/rules.js';
 import { app, gh, jobRuns, overviewData } from '../../lib/admin_data.mjs';
 
-const { dayItems, judge, hm, ownerHm, tzAt, SOCIAL } = rules;  // 訊息裡的時間用 ownerHm：墨爾本（台北）
+const { dayItems, judge, hm, ownerHm, tzAt, planFix } = rules;  // 訊息裡的時間用 ownerHm：墨爾本（台北）
 const ROUTINE = 'trig_01GEgQ6qALM1MsurYRZZUJKs';  // Claude 的「值班助理」routine（claude.ai/code/routines）
 const ADMIN_URL = 'https://fiveminute.today/admin/';
 const H = 3600e3, RETRY_AFTER = 40 * 60e3;
@@ -33,14 +33,6 @@ const prevDay = d => new Date(Date.parse(d + 'T12:00:00Z') - 24 * H).toISOString
 const md = d => +d.slice(5, 7) + '/' + +d.slice(8, 10);
 const tpHour = now => new Date(now + 8 * H).getUTCHours();
 
-// 社群圖文各平台怎麼重發（.github/workflows 的手動執行；工具本身會跳過今天已貼過的）
-const REPOST = {
-  threads: ['threads.yml', { action: 'post' }],
-  facebook: ['facebook.yml', { action: 'post' }],
-  instagram: ['facebook.yml', { action: 'ig-post' }],
-  'telegram-zh': ['telegram.yml', { lang: 'zh' }],
-};
-const platKey = label => (SOCIAL.find(p => p[1] === label) || [])[0];
 const late = (x, now) => now >= x.deadline;
 
 // ===== 讀資料 =====
@@ -64,42 +56,10 @@ function what(x, s, now) {
   return s === 'fail' ? '過了 ' + ownerHm(x.deadline) + ' 還沒推上' : ok + '／' + T.length;
 }
 
-// ===== 能自己修的：回傳要做的事（或 null）=====
-function planFix(x, c, now, today) {
-  const jobs = (c.JOBS && c.JOBS.jobs) || {};
-  const running = wf => Array.isArray(jobs[wf]) && jobs[wf].some(r => r.status !== 'completed');
-  if (x.kind === 'mail' && x.date === today && late(x, now) && !x.waiting) {
-    const w = c.OV.waves && c.OV.waves[x.key];
-    const left = w ? w.active - w.sent : 0;
-    if (!left || running('mail.yml')) return null;
-    return { label: '補寄給這 ' + left + ' 位（今天收過的人不會重複收到）', acts: [{ wf: 'mail.yml', inputs: x.key === 'asia' ? { mode: 'live' } : { mode: 'live', wave: x.key } }] };
-  }
-  if (x.key === 'social' && x.date === today) {
-    const ps = (x.targets || []).filter(t => t.s === 'fail' || (t.s === 'miss' && late(x, now))).map(t => platKey(t.label)).filter(k => REPOST[k]);
-    if (!ps.length) return null;
-    return { label: ps.map(k => SOCIAL.find(p => p[0] === k)[1]).join('、') + ' 重發一次（已貼過的會自動跳過）',
-      acts: ps.map(k => ({ wf: REPOST[k][0], inputs: { ...REPOST[k][1], issue: 'issues/' + x.date } })) };
-  }
-  if ((x.key === 'short' || x.key === 'shortB') && x.jobFail && x.run && x.run.id && !(x.targets || []).some(t => t.s === 'ok')) {
-    // 用 main 上最新的稿子重新做一次並發文（不是重跑那一次：重跑會用當時的舊稿，稿子改短後還是失敗；2026-12-02）。傍晚那支（2026-12-03）一樣
-    if (running('short.yml')) return null;
-    const b = x.key === 'shortB';
-    return { label: (b ? '傍晚那支' : '中文') + '短影音用最新的稿子重做一次並發文（已貼過的平台會跳過）', acts: [{ wf: 'short.yml', inputs: { action: 'post', issue: 'issues/' + x.date + (b ? '/b' : '') } }] };
-  }
-  // 只差 YouTube：其他平台都 ok，YouTube 失敗或過了期限沒紀錄 → 同一期再 post 一次（Threads、FB、IG 讀最近貼文、Telegram 查社群紀錄，都會跳過；YouTube 讀最近上傳也會跳過）
-  if ((x.key === 'short' || x.key === 'shortEn' || x.key === 'shortB') && x.date === today && !x.na) {
-    const T = x.targets || [], yt = T.find(t => t.label === 'YouTube');
-    if (yt && (yt.s === 'fail' || (yt.s === 'miss' && late(x, now))) && T.every(t => t === yt || t.s === 'ok')) {
-      if (running('short.yml')) return null;
-      return { label: ({ short: '中文', shortEn: '英文', shortB: '傍晚那支' })[x.key] + '短影音 YouTube 重發一次（其他平台已貼過會跳過）',
-        acts: [{ wf: 'short.yml', inputs: { action: 'post', issue: 'issues/' + x.date + ({ short: '', shortEn: '/en', shortB: '/b' })[x.key] } }] };
-    }
-  }
-  return null;
-}
+// 能自己修的（planFix）放在 site/admin/rules.js：後台首頁的「重跑」也用同一套
 export { planFix };  // tool/test_health.mjs 直接測規則
 
-async function doActs(env, acts) {
+export async function doActs(env, acts) {
   for (const a of acts) {
     const r = a.rerun ? await gh(env, '/actions/runs/' + a.rerun + '/rerun-failed-jobs', { method: 'POST' })
       : await gh(env, '/actions/workflows/' + a.wf + '/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: a.inputs || {} }) });
