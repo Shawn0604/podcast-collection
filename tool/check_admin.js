@@ -93,6 +93,15 @@ async function main() {
       for (let w = 320; w <= 1400; w += 9) { await page.setViewportSize({ width: w, height: 800 }); if (await page.evaluate(() => [...document.querySelectorAll('.tb-in, .tb-s')].some(e => e.scrollWidth > e.clientWidth + 1) || document.querySelector('.tb').scrollWidth > innerWidth)) bad.push(w); }
       if (bad.length) problems.push('頂條放不下：寬度 ' + bad.join('、'));
     }
+    if (width === 1280) {  // 助手開著時重新整理：頁面照樣畫得出來，打開先講的狀況也要有（2026-12-25 差點上線：問狀況時資料還沒準備好，整頁停住）
+      await page.setViewportSize({ width, height: 800 });
+      await page.evaluate(() => { sessionStorage.setItem('fm_ask', JSON.stringify({ open: true, msgs: [] })); localStorage.setItem('fm_role', 'owner'); });
+      for (const tab of ['home', 'mhome']) {
+        errs = []; await page.goto('about:blank'); await page.goto('http://admin.test/admin/#' + tab); await page.waitForTimeout(1500);
+        const a = await page.evaluate(() => ({ n: document.querySelector('main').innerText.trim().length, w: (document.querySelector('.fa-w') || {}).innerText || '', t: document.querySelectorAll('.fa-t button').length }));
+        if (errs.length || a.n < 40) problems.push('助手開著時打開 ' + tab + ' 會壞掉：' + (errs[0] || '空白頁')); if (!a.w || !a.t || /undefined|NaN/.test(a.w)) problems.push('助手在 ' + tab + ' 沒有先講狀況：「' + a.w + '」');
+      }
+    }
     if (width <= 1000) {
       await page.setViewportSize({ width, height: 800 });
       await page.evaluate(() => window.scrollTo(0, 0));

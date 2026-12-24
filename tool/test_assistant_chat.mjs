@@ -11,6 +11,10 @@ assert.strictEqual(AI.tidy('**結論**：都正常。\n* 亞洲 15 位\n- 歐洲
 const SUM = Date.parse('2026-12-23T13:32:00Z'), WIN = Date.parse('2026-07-01T02:00:00Z');
 assert.strictEqual(AI.fixTimes('今天 04:00（台北 07:00）上線', SUM), '今天 10:00（台北 07:00）上線');
 assert.strictEqual(AI.fixTimes('11:25（台北 08:25）、00:30（台北 前一天 21:30）', SUM), '11:25（台北 08:25）、00:30（台北 前一天 21:30）');
+{ const N = Date.parse('2026-12-24T14:25:00Z'), D = s => AI.fixDays(s, N);  // 星期幾重算；沒寫星期的不動，跨年取近的
+  const same = ['12/24（四）', '12/25 一封', '3/4（一半）', '12/25 週一到週五', '1/2 的影片'];
+  assert.deepStrictEqual(same.map(D), same);
+  assert.deepStrictEqual(['12/25（四）的還沒開始', '12 月 25 日 星期四', '1/2 (日)', '12/25 週四'].map(D), ['12/25（五）的還沒開始', '12 月 25 日 星期五', '1/2 (六)', '12/25 週五']); }
 assert.strictEqual(AI.fixTimes('10:00 (台北 07:00)，共 3 篇', WIN), '09:00 (台北 07:00)，共 3 篇');
 assert.ok(/快 3 小時（台北 07:00＝墨爾本 10:00）/.test(AI.systemPrompt(SUM)) && /快 2 小時/.test(AI.systemPrompt(WIN)));
 // 確認按鈕

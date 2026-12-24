@@ -1,5 +1,5 @@
 // 後台共用的頂條：統整／早上五分鐘／供應鏈分析（樣式在 bar.css）
-// FMBar.mount({ pf:'all'|'five'|'morning'|'job'|'en'|'mo', menu, onSwitch(pf)→true 表示自己處理, onRefresh, onTheme, get(資料) 和 onOpen(種類, 編號)＝搜尋用（find.js） })；FMBar.set(pf)、FMBar.fresh(時間, 讀取中)、FMBar.role(角色, 是不是記住的, 登入的信箱)
+// FMBar.mount({ pf:'all'|'five'|'morning'|'job'|'en'|'mo', menu, onSwitch(pf)→true 表示自己處理, onRefresh, onTheme, brief()＝助手打開時先講的狀況 { t, s, todo:[] }, get(資料) 和 onOpen(種類, 編號)＝搜尋用（find.js） })；FMBar.set(pf)、FMBar.fresh(時間, 讀取中)、FMBar.role(角色, 是不是記住的, 登入的信箱)
 // 記在這台裝置：fm_admin_last＝上次看哪一個（/admin/ 打開時回到那裡，第一次是統整）、fm_role＝角色（擁有者才有「統整」）、fm_admin_theme＝深淺色（三邊共用）
 (() => {
   'use strict';
@@ -38,23 +38,25 @@
   const TRY = { all: ['現在狀況怎麼樣，有沒有要我處理的', '這週哪條線落後，先做哪個', '下一支影片幾點發', '今天的日報重點是什麼', '墨爾本明天天氣'],
     five: ['今天的都發出去了嗎', '失敗的可以補發嗎', '這週數據和上週比怎麼樣', '這週哪支影片最好，為什麼', '最近的訂閱從哪裡來'],
     morning: ['接下來要上線哪幾篇', '最近的文章在講什麼', '有沒有整理失敗的影片', '這週還差幾篇到目標', '追蹤的頻道最近有什麼新片'] };
+  // 主題排在輸入框上面，隨時能按（銀行客服的快速選單；2026-12-25 使用者：「問完下面還會有一些選單讓我選」）
   const MORE = [['狀況', ['現在狀況怎麼樣，有沒有要我處理的', '今天的都發出去了嗎', '下一支影片幾點發', '失敗的可以補發嗎', '有沒有在等我決定的']],
     ['數據', ['這週數據和上週比怎麼樣', '最近的訂閱從哪裡來', '這週哪支影片最好，為什麼', '哪個平台的觀看最多', '讀者最近說了什麼']],
     ['先做什麼', ['這週哪條線落後，先做哪個', '最近投了幾封，有沒有回覆', '研究最近有什麼新發現']],
-    ['供應鏈分析', ['接下來要上線哪幾篇', '最近的文章在講什麼', '有沒有整理失敗的影片']],
-    ['今天看什麼', ['今天的日報重點是什麼', '今天推薦我聽哪一支英文，為什麼', '給我一個關於自律的重點', '給我一個關於財富的重點']],
-    ['額度', ['Claude 額度滿了會影響什麼', '影片配音的額度什麼時候重置', '現在哪些額度快滿了']],
-    ['生活', ['墨爾本明天天氣']]];
+    ['供應鏈', ['接下來要上線哪幾篇', '最近的文章在講什麼', '有沒有整理失敗的影片']],
+    ['今天', ['墨爾本明天天氣', '今天的日報重點是什麼', '今天推薦我聽哪一支英文，為什麼', '給我一個關於自律的重點', '給我一個關於財富的重點']],
+    ['額度', ['Claude 額度滿了會影響什麼', '影片配音的額度什麼時候重置', '現在哪些額度快滿了']]];
+  const HM = t => { const d = new Date(t || Date.now()); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
   const post = b => { const ac = new AbortController(), t = setTimeout(() => ac.abort(), 45e3);
     return fetch('/admin/api/assistant', { method: 'POST', credentials: 'same-origin', keepalive: true, signal: ac.signal, headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify(b) })
       .then(r => r.json().catch(() => ({ ok: false, msg: '登入可能過期了，重新整理再問一次' }))).catch(e => ({ ok: false, msg: e.name === 'AbortError' ? '等太久沒有回覆，再問一次看看' : '連不上，檢查網路再問一次' })).finally(() => clearTimeout(t)); };
   const Ask = {
-    st: null, busy: false, menu: false, box: null, btn: null,
+    st: null, busy: false, menu: '', fix: false, box: null, btn: null,
     init() {
       this.st = Object.assign({ open: false, msgs: [] }, SS.get());
       const p = this.box = document.createElement('aside'); p.className = 'fa'; p.id = 'fa'; p.hidden = true; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', '助手');
-      p.innerHTML = '<div class="fa-h">' + buddy(36) + '<b>助手</b><button type="button" class="fa-n fa-q" aria-pressed="false">常問</button><button type="button" class="fa-n fa-new">新對話</button><button type="button" class="fa-x" aria-label="關閉助手">' + S('<path d="M6 6l12 12M18 6L6 18"/>', 20) + '</button></div>'
+      p.innerHTML = '<div class="fa-h">' + buddy(36) + '<b>助手</b><button type="button" class="fa-n fa-new">新對話</button><button type="button" class="fa-x" aria-label="關閉助手">' + S('<path d="M6 6l12 12M18 6L6 18"/>', 20) + '</button></div>'
         + '<div class="fa-l" role="log" aria-live="polite"></div>'
+        + '<div class="fa-k" role="group" aria-label="常問的主題">' + MORE.map(g => '<button type="button" aria-pressed="false">' + g[0] + '</button>').join('') + '</div>'
         + '<form class="fa-f"><textarea rows="1" maxlength="1000" placeholder="問後台裡的任何事" aria-label="問助手"></textarea><button type="submit" aria-label="送出">' + S('<path d="M12 19V5M5 12l7-7 7 7"/>', 20) + '</button></form>';
       document.body.appendChild(p);
       const k = this.btn = document.createElement('button'); k.type = 'button'; k.id = 'ask'; k.className = 'fk'; k.hidden = true; k.title = '問助手'; k.setAttribute('aria-label', '助手'); k.setAttribute('aria-expanded', 'false'); k.setAttribute('aria-controls', 'fa'); k.innerHTML = buddy(72);
@@ -65,8 +67,8 @@
       ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); p.querySelector('form').requestSubmit(); } };
       p.querySelector('form').onsubmit = e => { e.preventDefault(); const t = ta.value.trim(); if (!t || this.busy) return; ta.value = ''; grow(); this.send(t); };
       p.querySelector('.fa-x').onclick = () => this.toggle(false);
-      p.querySelector('.fa-q').onclick = () => { this.menu = !this.menu; this.draw(); };
-      p.querySelector('.fa-new').onclick = () => { this.menu = false; this.st.msgs = []; this.busy = false; this.run = null; this.save(); this.draw(); ta.focus(); };
+      p.querySelectorAll('.fa-k button').forEach(b => { b.onclick = () => { this.menu = this.menu === b.textContent ? '' : b.textContent; this.draw(); }; });
+      p.querySelector('.fa-new').onclick = () => { this.menu = ''; this.fix = false; this.st.msgs = []; this.busy = false; this.run = null; this.save(); this.draw(); ta.focus(); };
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !p.hidden && p.contains(document.activeElement)) this.toggle(false); });
       k.onclick = () => this.toggle(p.hidden);
     },
@@ -77,28 +79,47 @@
     draw() {
       const l = this.box.querySelector('.fa-l'), M = this.st.msgs, add = (c, t, to) => { const d = document.createElement('div'); d.className = c; if (t) d.textContent = t; (to || l).appendChild(d); return d; };
       l.textContent = ''; [this.box, this.btn].forEach(x => x.classList.toggle('busy', this.busy));
-      const list = (qs, w) => qs.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => this.busy || this.send(t); w.appendChild(b); }), mb = this.box.querySelector('.fa-q');
-      mb.setAttribute('aria-pressed', String(!!this.menu)); mb.textContent = this.menu ? '返回' : '常問';
-      if (this.menu) { MORE.forEach(g => { const w = add('fa-g'); add('fa-gh', g[0], w); list(g[1], add('fa-t', '', w)); }); l.scrollTop = 0; return; }
-      if (!M.length) { add('fa-e', '看得到這個後台的資料，問了才去查'); list(TRY[PF] || TRY.all, add('fa-t')); const x = document.createElement('button'); x.type = 'button'; x.className = 'fa-more'; x.textContent = '更多問題'; x.onclick = () => { this.menu = true; this.draw(); }; l.appendChild(x); }
+      const btn = (c, x, go, to) => { const b = document.createElement('button'); b.type = 'button'; if (c) b.className = c; b.textContent = x; b.onclick = go; (to || l).appendChild(b); return b; };
+      const list = (qs, w) => qs.forEach(t => btn('', t, () => this.busy || this.send(t), w));
+      this.box.querySelectorAll('.fa-k button').forEach(b => { b.setAttribute('aria-pressed', String(b.textContent === this.menu)); b.disabled = this.busy; });
+      const g = MORE.find(x => x[0] === this.menu);
+      if (g) { const h = add('fa-gh', ''); add('', g[0], h); btn('', '返回', () => { this.menu = ''; this.draw(); }, h); list(g[1], add('fa-t')); l.scrollTop = 0; return; }
+      if (!M.length) {
+        // 打開先講現在的狀況，不等他問（Erica 的主動提醒）；這一頁的資料還沒讀到就只放問題
+        // 換頁時助手是開著的：頂條先畫、那一頁的資料還沒準備好，問了會出錯讓整頁停住，先不放，讀好再補（fresh 會重畫）
+        let w = null; try { w = O.brief && O.brief(); } catch (e) { /* 還沒準備好 */ }
+        if (w) { const c = add('fa-w'); add('fa-wt', w.t, c); if (w.s) add('fa-ws', w.s, c); (w.todo || []).slice(0, 3).forEach(x => btn('', x, () => this.busy || this.send(x + '，怎麼回事'), c)); }
+        add('fa-e', w ? '想問什麼' : '看得到這個後台的資料，問了才去查'); list((TRY[PF] || TRY.all).slice(w ? 1 : 0, 4), add('fa-t')); l.scrollTop = 0; if (!this.busy) return;
+      }
+      const last = M[M.length - 1]; let q;
       M.forEach(m => {
-        const d = add('fa-m ' + (m.role === 'user' ? 'me' : m.bad ? 'bad' : 'ai'), m.text);
-        (m.btn || []).forEach(b => { const x = document.createElement('button'); x.type = 'button'; x.className = 'fa-b'; x.textContent = b.done || b.text; x.disabled = !!b.done; x.onclick = () => this.act(m, b); d.appendChild(x); });
+        const ai = m.role !== 'user' && !m.bad && !m.sys, d = add('fa-m ' + (m.role === 'user' ? 'me' : m.bad ? 'bad' : 'ai'), ai ? '' : m.text); if (m.role === 'user') q = d;
+        // 第一行是結論，粗一點；「・」開頭的縮排對齊
+        if (ai) { const L = String(m.text || '').split('\n').filter(x => x.trim()); L.forEach((x, i) => { const li = /^\s*・/.test(x); add(li ? 'fa-li' : L.length > 1 && !i ? 'fa-p1' : '', x.replace(/^\s*・\s*/, ''), d); }); }
+        (m.btn || []).forEach(b => { btn('fa-b', b.done || b.text, () => this.act(m, b), d).disabled = !!b.done; });
         if (m.url) { const a = document.createElement('a'); a.href = m.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '看過程 ↗'; d.appendChild(a); }
-        if ((m.used || []).length) add('fa-u', '查了' + m.used.join('、'), d);
-        if (m.retry) { const x = document.createElement('button'); x.type = 'button'; x.className = 'fa-b'; x.textContent = '再問一次'; x.onclick = () => { if (this.busy) return; M.splice(M.indexOf(m) - 1, 2); this.send(m.retry); }; d.appendChild(x); }
+        (m.go || []).forEach(x => { if (!/^\/admin\//.test(x.u)) return; const a = document.createElement('a'); a.className = 'fa-go'; a.href = x.u; a.textContent = '打開〈' + x.t + '〉'; a.onclick = () => { if (matchMedia('(max-width:720px)').matches) this.toggle(false, true); }; d.appendChild(a); });
+        if (ai) { const u = add('fa-u', '', d); add('', [(m.used || []).length ? '查了' + m.used.join('、') : '', m.at ? HM(m.at) : ''].filter(Boolean).join('・'), u);
+          if (m === last && m.q && !this.busy) { const b = btn('', '沒答到', () => { this.fix = !this.fix; this.draw(); }, u); b.setAttribute('aria-expanded', String(this.fix)); } }
+        if (m.retry) btn('fa-b', '再問一次', () => { if (this.busy) return; M.splice(M.indexOf(m) - 1, 2); this.send(m.retry); }, d);
+        if (m !== last || this.busy || !ai) return;
+        // 沒答到：先給三條路，最後一條是交給 Claude（銀行的轉真人，留在同一個視窗）
+        if (this.fix && m.q) { const f = add('fa-t fa-fx'); btn('', '重新查一次', () => this.send('重新查一次：' + m.q), f); btn('', '講短一點', () => this.send('剛剛的回答縮成一句話'), f);
+          btn('', '交給 Claude 查，在 Telegram 回我', () => this.act(m, { text: '交給 Claude', q: m.q, claude: '後台助手的回答使用者說沒答到，查清楚再回答。問題：' + m.q + '\n助手的回答：' + String(m.text || '').slice(0, 800) }), f); return; }
+        if ((m.next || []).length) { const n = add('fa-nx'); add('fa-nh', '接著問', n); list(m.next, n); }
       });
       if (this.busy) add('fa-m ai wait', '查資料中');
-      l.scrollTop = l.scrollHeight;
+      // 答案長的時候從問題那句開始看，不用往回捲
+      l.scrollTop = !this.busy && q ? Math.min(q.offsetTop - l.offsetTop - 16, l.scrollHeight) : l.scrollHeight;
     },
     async send(t) {
-      this.menu = false;
+      this.menu = ''; this.fix = false;
       const history = this.st.msgs.filter((m, i, a) => !m.bad && !m.sys && !(a[i + 1] && a[i + 1].retry)).slice(-10).map(m => ({ role: m.role, text: m.text })), run = this.run = {};
       this.st.msgs.push({ role: 'user', text: t }); this.busy = true; this.save(); this.draw();
       const r = await post({ text: t, history, view: PF });
       if (this.run !== run) return;  // 等的時候按了新對話
       this.busy = false;
-      this.st.msgs.push(r.ok ? { role: 'model', text: r.text, used: r.used, btn: (r.buttons || []).concat(r.claude ? [{ text: '交給 Claude', claude: r.claude, q: t }] : []) } : { role: 'model', bad: true, text: r.msg || '沒有回覆', retry: t });
+      this.st.msgs.push(r.ok ? { role: 'model', text: r.text, used: r.used, next: r.next, go: r.go, at: Date.now(), q: t, btn: (r.buttons || []).concat(r.claude ? [{ text: '交給 Claude', claude: r.claude, q: t }] : []) } : { role: 'model', bad: true, text: r.msg || '沒有回覆', retry: t });
       this.save(); this.draw();
     },
     async act(m, b) {
@@ -148,7 +169,7 @@
       el.querySelectorAll('[data-bar]').forEach(a => { const on = a.dataset.bar === pf; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
     },
     // at＝資料的時間（HH:MM）；busy＝讀取中（old＝先畫的是比較舊的資料，寫出是幾點的）；at 是 null 就不顯示
-    fresh(at, busy, old) { const b = $('#fresh'); b.hidden = at === null; b.classList.toggle('busy', !!busy); $('.fr-t').innerHTML = busy ? '更新中' + (at && old ? '<span class="fr-w">，先看 ' + at + ' 的</span>' : '') : at ? '<span class="fr-w">更新於 </span>' + at : '更新'; b.setAttribute('aria-label', busy ? '資料更新中' : at ? '更新於 ' + at + '，按一下重新讀取' : '重新讀取'); },
+    fresh(at, busy, old) { const b = $('#fresh'); b.hidden = at === null; b.classList.toggle('busy', !!busy); $('.fr-t').innerHTML = busy ? '更新中' + (at && old ? '<span class="fr-w">，先看 ' + at + ' 的</span>' : '') : at ? '<span class="fr-w">更新於 </span>' + at : '更新'; if (!busy && Ask.box && !Ask.box.hidden && !Ask.st.msgs.length && !Ask.menu) Ask.draw(); b.setAttribute('aria-label', busy ? '資料更新中' : at ? '更新於 ' + at + '，按一下重新讀取' : '重新讀取'); },
     role(r, cached, who) { el.dataset.owner = r === 'owner' ? '1' : '0'; if (!cached) LS.set('fm_role', r || null); if (who) $('.tb-w').textContent = who; const R = ROLE[r]; $('#acct').hidden = !R; if (R) { el.querySelectorAll('.tb-r').forEach(x => { x.textContent = R[0]; }); $('.tb-mh small').textContent = R[1]; $('#acct').setAttribute('aria-label', '帳號：' + R[0]); }
       Ask.btn.hidden = r !== 'owner';
       if (r === 'owner' ? Ask.st.open && Ask.box.hidden : !cached && !Ask.box.hidden) Ask.toggle(r === 'owner', true); }

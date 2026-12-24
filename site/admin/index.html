@@ -622,7 +622,20 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&l!=='fiv
 <script src="/admin/rules.js"></script>
 <script src="/admin/timeline.js"></script>
 <script>
-FMBar.mount({ pf: localStorage.getItem('fm_admin_last') === 'morning' ? 'morning' : 'five', keep: true, menu: true, onRefresh: () => refreshAll(false), onTheme: () => { if (typeof drawEdges === 'function') drawEdges(); },
+// 助手打開時先講的狀況：早上五分鐘今天發到哪（和首頁同一份時間表）
+function askBrief() {
+  if (PF === 'morning') {
+    const m = STORE.morning && STORE.morning.d; if (!m) return null;
+    const q = (m.scheduled || [])[0], bad = (m.channels || []).flatMap(c => (c.videos || []).filter(v => v.state === 'failed').map(v => '〈' + cutTxt(v.title, 18) + '〉整理失敗')), s = '近 7 天上線 ' + weekPosts(m.posts) + ' 篇，' + (q ? '下一篇是 ' + mWhen(q.at) : '還沒有排好的');
+    return bad.length ? { t: '有 ' + bad.length + ' 支影片整理失敗', s, todo: bad } : { t: s, s: q ? q.head : '追蹤的頻道有新片會自動排' };
+  }
+  if (PF !== 'five' || !OV || !JOBS) return null;
+  const now = asOf(), l = dayTimeline(auToday(), OV, REACH, now), c = tlCount(l), n = l.find(x => x.t > now && x.st === 'wait'), td = OV.today, D = td === auToday() ? '今天' : '昨天';
+  const items = td === tpNow().toISOString().slice(0, 10) ? dayItems(td, now) : [], { st } = dayVerdict(items, now), bad = items.filter((x, i) => st[i] === 'fail' || st[i] === 'partial').map(x => D + x.label + (st[items.indexOf(x)] === 'partial' ? '只完成一部分' : '沒有成功'));
+  const s = (c.done ? '今天發了 ' + c.done + ' 個' : '今天還沒開始發') + (n ? '，下一個是 ' + dualTxt(n.t) + '的' + slotName(n.id, n.d) : l.length ? '，排的都過了' : '');
+  return bad.length ? { t: D + '有 ' + bad.length + ' 項沒完成', s, todo: bad } : { t: s, s: '沒有要你處理的' };
+}
+FMBar.mount({ pf: localStorage.getItem('fm_admin_last') === 'morning' ? 'morning' : 'five', keep: true, menu: true, brief: askBrief, onRefresh: () => refreshAll(false), onTheme: () => { if (typeof drawEdges === 'function') drawEdges(); },
   onSwitch: pf => { if (pf !== 'five' && pf !== 'morning') return false; if (pf !== PF) setPF(pf); show(pf === 'morning' ? 'mhome' : 'home'); window.scrollTo(0, 0); return true; },
   // 搜尋（find.js）：資料用這頁讀過的；點影片、讀者就到那一頁，再打開側欄
   get: k => k === 'subscribers' && SUBS ? { subscribers: SUBS } : get(k), onOpen: (k, id) => { if (k !== 'video' && k !== 'sub') return false; const t = k === 'video' ? 'videos' : 'subs'; if (CUR !== t) { show(t); window.scrollTo(0, 0); } openFound(k, id); return true; } });

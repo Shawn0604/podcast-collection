@@ -1175,7 +1175,13 @@ const pageHead = (title, sub, right) => (DEMO ? '<div class="demo">示意資料�
   + '<div class="top"><div><div class="date">' + sub + '</div><h1>' + esc(title) + '</h1></div>' + (right || '') + '</div>';
 // 頂條（/admin/bar.js）：切換平台、更新、深淺色。早上五分鐘和供應鏈分析在 /admin/
 const BAR = window.FMBar || { mount() { }, fresh() { }, role() { } };
-BAR.mount({ pf: secOf(location.hash.slice(1))[0], menu: true, demo: DEMO, onSwitch: pf => { if (!SECT[pf]) return false; const h = pf === 'all' ? '' : pf; if (route() !== h) location.hash = h; window.scrollTo(0, 0); return true; }, onRefresh: () => { if (!MO) { MOERR = ''; loadMo(); } loadLearn(); load(true); }, onTheme: () => render(1),
+// 助手打開時先講的狀況：和首頁同一份算法
+function askBrief() {
+  if (!D.overview) return null;
+  const now = Date.now(), { X, L, list } = cmdModel(now), H = cmdHead(X, L, list, now), n = X.length;
+  return { t: n ? '有 ' + n + ' 件事要你處理' : H.sub[0], s: n ? H.sub[0] : '沒有要你處理的', todo: X.map(x => x.t) };
+}
+BAR.mount({ pf: secOf(location.hash.slice(1))[0], menu: true, demo: DEMO, brief: askBrief, onSwitch: pf => { if (!SECT[pf]) return false; const h = pf === 'all' ? '' : pf; if (route() !== h) location.hash = h; window.scrollTo(0, 0); return true; }, onRefresh: () => { if (!MO) { MOERR = ''; loadMo(); } loadLearn(); load(true); }, onTheme: () => render(1),
   // 三格共用的搜尋（/admin/find.js）：用這頁讀過的影片、文章；點到勵志就翻到那一支
   get: k => DEMO ? null : k === 'reach' || k === 'morning' || k === 'english' ? D[k] : null, onOpen: (k, id) => { if (k !== 'mo') return false; openMo(id); if (route() === 'mo') { render(); window.scrollTo(0, 0); } else location.hash = 'mo'; return true; } });
 function openMo(id) { MS.id = id; MS.day = toDay(); saveMS(); }

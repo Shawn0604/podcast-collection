@@ -34,6 +34,13 @@ assert.equal((await AA.ask({ text: 'a', key: 'k', read, fetch: fake([bad(503, 'b
 assert.equal((await AA.ask({ text: '  ', key: 'k' })).ok, false);
 assert.equal((await AA.ask({ text: 'a' })).ok, false);
 assert.deepEqual(AA.englishView({ picks: [{ id: 'a', zh: '甲' }, { id: 'b', zh: '乙', channel: 'c' }], feedback: { a: -1 } }).title, '乙');
+// 答完的下一步：跟著查了什麼變、問過的不再放、有失敗的才提補發、每一份資料都有
+{ const n = AA.nextSteps(['today_status'], '12/24 都發出去了', ['下一支影片幾點發']); assert.deepEqual([n.next, n.go], [['昨天的成績怎麼樣', '這週哪條線落後，先做哪個'], [{ t: '今天的流程', u: '/admin/#today' }]]);
+  assert.equal(AA.nextSteps(['today_status'], 'Facebook 沒發出去', []).next[0], '失敗的可以補發嗎'); assert.ok(!AA.nextSteps(['today_status'], '沒有失敗的工作', []).next.includes('失敗的可以補發嗎'));
+  assert.equal(AA.nextSteps([], '早安', []).next.length, 3); assert.deepEqual(Object.keys(AA.TOOL_NAME).filter(k => !AA.NEXT[k]), []);
+  const { PAGES } = await import('../site/admin/find.js').then(m => m.default || m), ok = new Set(PAGES.map(p => (p[0] === 'five' || p[0] === 'morning' ? '/admin/#' : '/admin/boss/#') + p[1]).concat('/admin/boss/'));
+  assert.deepEqual(Object.values(AA.NEXT).map(x => x[1]).filter(u => u && !ok.has(u)), [], '連到的頁面要真的有');
+  assert.equal(AA.plain('昨天修了 1 件，目前一切正常\n・01:25（台北 22:25） ，沒有要你處理的'), '昨天修了 1 件\n・01:25（台北 22:25），沒有要你處理的'); }
 // 每週目標：墨爾本剛過午夜時照墨爾本的日子算（台北還是前一天）
 const g = AA.goalsView({ today: '2026-12-24', posts: [{ date: '2026-12-17', views: 5000 }, { date: '2026-12-18', views: 100 }, { date: '2026-12-23', views: 200 }] }, { posts: [{ at: '2026-12-22T23:00:00.000Z' }, { at: '2026-12-16T23:00:00.000Z' }] }, { week: 10 }, Date.parse('2026-12-23T13:26:00Z'));
 assert.deepEqual(g.lines.map(l => [l.name, l.done, l.left]), [['早上五分鐘觀看', 300, 19700], ['供應鏈分析', 1, 6]]);
