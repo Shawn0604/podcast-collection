@@ -59,13 +59,16 @@
     + ' and wanted to check whether it is still open.\n\nI am still very interested, and happy to send anything else you need. If it has been filled, I would be glad to be considered for similar roles.\n\nKind regards,\nShawn Tsai';
   // 公司放假的時候不要叫人寄信：12/20 到 1/4
   const holiday = today => { const d = today.slice(5); return d >= '12-20' || d <= '01-04'; };
-  // 今天的求職（12-24 使用者：不要用我的電腦當排程）：平日 09:00（墨爾本）雲端從信箱挑職缺寄給 Shawn，他用手機自己投
-  // App 看不到信寄了沒，只知道今天投了幾封，所以沒投不算錯，也不提醒；週末沒有信，有投才顯示
-  function picks(rows, today, hour) {
-    const w = new Date(today + 'T12:00:00Z').getUTCDay(), n = (rows || []).filter(r => r.date === today).length;
-    if (!n && (w === 0 || w === 6)) return null;
-    return { h: 9, n, st: n ? 'ok' : hour < 9 ? 'wait' : 'going' };
+  // 每週投履歷（12-24 使用者：一週找一天投，多投一點，主動提醒我）：週六 15:00（墨爾本），排程在 Shawn 的電腦上，晚開機會補投
+  // 從週六算起一封都沒投，週日、週一還會提醒；只看有沒有投遞紀錄，不猜原因
+  function weekly(rows, today, hour) {
+    const d = new Date(today + 'T12:00:00Z'), w = d.getUTCDay(), late = w === 0 || w === 1;
+    const sat = new Date(d - (w + 1) % 7 * 864e5).toISOString().slice(0, 10);
+    const n = (rows || []).filter(r => r.date === today).length, since = (rows || []).filter(r => r.date >= sat && r.date <= today).length;
+    if (n) return { h: 15, n, st: 'ok' };
+    if (w === 6) return { h: 15, n, st: hour < 15 ? 'wait' : 'going' };
+    return late && !since ? { h: 15, n, st: 'miss' } : null;
   }
-  root.FMJob = { picks, letter, jobModel, catOf, part, blank, keyOf, holiday, NAME };
+  root.FMJob = { weekly, letter, jobModel, catOf, part, blank, keyOf, holiday, NAME };
   if (typeof module !== 'undefined') module.exports = root.FMJob;
 })(typeof window !== 'undefined' ? window : globalThis);
