@@ -167,6 +167,8 @@ def sounds_right(before, num, after, heard):
 def wrong(script, heard):
     """真的念錯的數字（數值對不上、音也對不上）"""
     script, heard = norm(script), norm(heard)
+    for a, b in re.findall(r'(\d+)\s*比\s*(\d+)', script):  # 「331 比 0」辨識常寫成「331.0」
+        heard = re.sub(rf'(?<![\d.]){a}\.{b}(?!\d)', f'{a}比{b}', heard)
     out = []
     for raw, _, i, j in missing(script, heard):
         if script[j:j + 1] in ('%', '％'):
@@ -179,15 +181,18 @@ def wrong(script, heard):
 _model = [None]
 
 
-def listen(wav, ffmpeg='ffmpeg'):
-    """聲音檔 → 文字。不給模型看稿子（給了提示它會照稿子猜，就聽不出念錯）"""
+def listen(wav, ffmpeg='ffmpeg', pad=False):
+    """聲音檔 → 文字。pad＝前後加一點靜音再聽（切的位置不同，偶發的聽錯會不一樣）。不給模型看稿子（給了提示它會照稿子猜，就聽不出念錯）"""
     import subprocess
     import numpy as np
     if _model[0] is None:
         from faster_whisper import WhisperModel
         _model[0] = WhisperModel(MODEL, device='cpu', compute_type='int8')
     raw = subprocess.run([ffmpeg, '-v', 'error', '-i', str(wav), '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True, check=True).stdout
-    segs, _ = _model[0].transcribe(np.frombuffer(raw, '<i2').astype('float32') / 32768, language='zh', beam_size=5, condition_on_previous_text=False)
+    x = np.frombuffer(raw, '<i2').astype('float32') / 32768
+    if pad:
+        x = np.concatenate([np.zeros(12800, 'float32'), x, np.zeros(8000, 'float32')])
+    segs, _ = _model[0].transcribe(x, language='zh', beam_size=5, condition_on_previous_text=False)
     return ''.join(x.text for x in segs)
 
 
@@ -202,7 +207,13 @@ def check(script, wav, ffmpeg='ffmpeg'):
         return [], ''
     try:
         heard = listen(wav, ffmpeg)
-        return wrong(script, heard), heard
+        bad = wrong(script, heard)
+        if bad:  # 再聽一次，兩次都不對才算念錯（重配要花 Gemini 額度）
+            h2 = listen(wav, ffmpeg, pad=True)
+            b2 = wrong(script, h2)
+            if len(b2) < len(bad):
+                bad, heard = b2, h2
+        return bad, heard
     except Exception as e:  # 沒裝套件、模型下載失敗、辨識出錯：檢查壞掉不能擋發文
         _off[0] = True
         print(f'旁白數字檢查沒辦法跑（影片照常）：{type(e).__name__} {e}')

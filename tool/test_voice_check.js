@@ -30,6 +30,8 @@ const cases = [
   ['9 位委員，1 美元還能換 161.5 日圓', '9位委員以美元還能換161.5日圓', [], '一寫成「以」'],
   ['雲端租機器 100 億，一年多了 146%', '雲端租機器100億一年多了146%', [], '100億後面的「一年」不是同一個數字'],
   ['一年約 3,600 億，再砸 146.5 億元', '一年約3千600億再砸一百四十六點五億元', [], '國字、混寫都認得'],
+  ['國會 331 比 0 剛通過', '國會331.0剛通過', [], '331 比 0 寫成 331.0'],
+  ['11 月批發業年增 47%，零售只多 0.4%', '11月批發業年增4.7%,零售只多0.4%', ['47%'], '12/24 傍晚第 5 支：四十七念成四點七'],
   ['2030 年，2 個月', '二零三零年兩個月', [], '年份逐字念、兩'],
 ];
 const got = run(`print(json.dumps([V.wrong(a, b) for a, b in json.loads(${JSON.stringify(JSON.stringify(cases.map(c => c.slice(0, 2))))})], ensure_ascii=False))`);
@@ -41,7 +43,7 @@ assert.deepStrictEqual(run(`print(json.dumps([V.spell(t) for t in json.loads(${J
 
 // 3. 重配流程（假的語音和辨識：聲音檔的內容就是「聽到的文字」）
 const flow = `
-V.listen = lambda w, f='ffmpeg': Path(w).read_text(encoding='utf-8')
+V.listen = lambda w, f='ffmpeg', pad=False: Path(w).read_text(encoding='utf-8').split('|')[-1 if pad else 0]  # 有 | ＝第二次聽到的不一樣
 def go(first, takes, budget=4, script='出資逾 10 億美元', pre=None):
     V._off[0] = False
     d = Path(tempfile.mkdtemp()); w = d / 'a.wav'; w.write_text(first, encoding='utf-8'); asked = []; rep = {'scenes': []}; b = [budget]
@@ -53,13 +55,14 @@ def go(first, takes, budget=4, script='出資逾 10 億美元', pre=None):
     sv.check_voice(script, w, redo, rep, b)
     if pre: V.listen = keep
     return dict(final=w.read_text(encoding='utf-8'), asked=asked, rep=rep, left=b[0], ok=w.with_suffix('.ok').exists(), files=len(list(d.iterdir())))
-def boom(*a): raise RuntimeError('沒有模型')
+def boom(*a, **k): raise RuntimeError('沒有模型')
 bad, good = '出資逾1億美元', '出資逾10億美元'
 print(json.dumps(dict(
-  right=go(good, []), fixed=go(bad, [good]), second=go(bad, [bad, good]), never=go(bad, [bad, bad, good]),
+  right=go(good, []), twice=go(bad + '|' + good, []), fixed=go(bad, [good]), second=go(bad, [bad, good]), never=go(bad, [bad, bad, good]),
   quota=go(bad, [sv.DailyQuota('m')]), net=go(bad, [OSError('timeout')]), exit=go(bad, [SystemExit('x')]), none=go(bad, [good], 0), broken=go(bad, [], pre=boom)), ensure_ascii=False))`;
 const f = run(flow);
 assert.deepStrictEqual([f.right.asked.length, f.right.ok, f.right.rep.scenes.length], [0, true, 0], '念對：不重配');
+assert.deepStrictEqual([f.twice.asked.length, f.twice.ok], [0, true], '第一次聽錯、再聽一次是對的：不重配');
 assert.deepStrictEqual([f.fixed.final, f.fixed.asked, f.fixed.left, f.fixed.ok, f.fixed.rep.scenes[0].left], ['出資逾10億美元', ['出資逾十億美元'], 3, true, []], '念錯：用國字重配，換成對的那次');
 assert.deepStrictEqual([f.second.final, f.second.asked.length, f.second.ok], ['出資逾10億美元', 2, true], '第二次才對');
 assert.deepStrictEqual([f.never.asked.length, f.never.ok, f.never.rep.scenes[0].left, f.never.files], [2, false, ['10億'], 1], '最多重配 2 次；還是錯就記下來、不當成檢查過，也不留暫存檔');
