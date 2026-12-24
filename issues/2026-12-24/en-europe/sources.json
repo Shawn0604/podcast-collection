@@ -1,0 +1,81 @@
+{
+ "date": "2026-12-24",
+ "items": [
+  {
+   "section": "macro",
+   "type": "Official",
+   "source": "US Bureau of Economic Analysis",
+   "title": "US inflation stays sticky",
+   "url": "https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "US November PCE",
+   "published": "2026-12-23",
+   "tier": "一手",
+   "confirm": "",
+   "why": "The Fed's key inflation gauge shapes next year's rate path and the dollar"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "CNA (in Chinese)",
+   "title": "Oil slips on Iran hopes",
+   "url": "https://www.cna.com.tw/news/afe/202612240013.aspx",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "Oil falls on Trump Iran signal",
+   "published": "2026-12-24",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "Oil reversed after days of tanker-attack gains"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Tobacco Reporter",
+   "title": "Final £40 bid for Imperial Brands",
+   "url": "https://tobaccoreporter.com/2026/12/23/altria-jt-make-best-and-final-offer-in-imperial-bid/",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "Imperial Brands takeover",
+   "published": "2026-12-23",
+   "tier": "原始報導",
+   "confirm": "https://qz.com/altria-japan-tobacco-imperial-brands-final-bid-122326",
+   "why": "One of Britain's largest listed firms may be sold to foreign rivals"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "Forbes",
+   "title": "Trump wavers on chip curbs",
+   "url": "https://www.forbes.com/sites/siladityaray/2026/12/23/china-reportedly-weighs-rare-earth-export-ban-as-trump-expresses-doubts-about-ai-chip-bill/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Trump chip bill veto hint",
+   "published": "2026-12-23",
+   "tier": "轉述",
+   "confirm": "https://www.axios.com/2026/12/23/trump-china-chips-veto",
+   "why": "A veto or a rare earth ban would reshape the chip fight Europe is caught in"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US December jobs report",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "US December jobs"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "ECB decision",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+   "length": "",
+   "verified": "webfetch",
+   "event": "ECB February decision"
+  }
+ ]
+}
