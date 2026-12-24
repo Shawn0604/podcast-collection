@@ -4,12 +4,12 @@
 (() => {
   'use strict';
   const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { /* 無痕視窗 */ } } };
-  const root = document.documentElement, sys = matchMedia('(prefers-color-scheme: dark)');
+  const root = document.documentElement;
   const S = (d, n) => '<svg width="' + (n || 16) + '" height="' + (n || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const REF = S('<path d="M20 12a8 8 0 1 1-8-8c2.2 0 4.3.9 5.8 2.4L20 8.5"/><path d="M20 4v4.5h-4.5"/>');
   const TABS = [['all', '統整', '統整', '/admin/boss/'], ['five', '早上五分鐘', '五分鐘', '/admin/#home'], ['morning', '供應鏈分析', '供應鏈', '/admin/#mhome']];
-  const MODE = { auto: ['◐', '自動'], light: ['☀', '淺色'], dark: ['☾', '深色'] }, mode = () => root.getAttribute('data-theme') || 'auto';
-  const isDark = () => { const t = root.getAttribute('data-theme'); return t ? t === 'dark' : sys.matches; };
+  const MODE = { light: ['☀', '淺色'], dark: ['☾', '深色'] }, mode = () => root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  const isDark = () => mode() === 'dark';
   // 上次讀到的資料（三格共用，存在這台裝置）：切過去先畫，新的在背景讀。跟著登入的信箱走，換人就丟掉；讀者的 Email、名字不存
   const KEEP = ['overview', 'jobs', 'reach', 'morning'], KEY = k => 'fm_c_' + k;
   const noNames = j => { const o = Object.assign({}, j, { waves: {} }); delete o.who;
@@ -125,9 +125,8 @@
       this.set(o.pf, o.keep); paintTheme();
       $('.tb-s').addEventListener('click', e => { const a = e.target.closest('a[data-bar]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; if (O.onSwitch && O.onSwitch(a.dataset.bar)) e.preventDefault(); });
       $('#fresh').onclick = () => O.onRefresh && O.onRefresh();
-      // 自動（跟手機或電腦的設定）→ 淺色 → 深色
-      $('#thm').onclick = () => { const L = ['auto', 'light', 'dark'], t = L[(L.indexOf(mode()) + 1) % 3]; if (t === 'auto') { root.removeAttribute('data-theme'); LS.set('fm_admin_theme', null); } else { root.setAttribute('data-theme', t); LS.set('fm_admin_theme', t); } paintTheme(); if (O.onTheme) O.onTheme(); };
-      sys.addEventListener('change', () => { paintTheme(); if (O.onTheme) O.onTheme(); });
+      // 只有淺色、深色，預設淺色，不跟系統（使用者 2026-12-24：「這個自動也很奇怪 直接預設為淺 另外一個模式為深 就好」）
+      $('#thm').onclick = () => { const t = isDark() ? 'light' : 'dark'; root.setAttribute('data-theme', t); LS.set('fm_admin_theme', t); paintTheme(); if (O.onTheme) O.onTheme(); };
     },
     set(pf, keep) {  // keep：只畫，不改記住的
       if (!keep) LS.set('fm_admin_last', pf);

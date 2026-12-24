@@ -26,14 +26,15 @@ export function build(L, mo, app, rows, picks, today) {
   if (rep.length) h += box(H('有公司回覆你') + num(rep.slice(0, 3).map(r => esc(r.company) + '，' + esc(r.title) + '，' + esc(r.status))) + btn('https://mail.google.com/', '打開信箱'), '#FDF3F2', '#F3D9D6');
   const big = 'font-size:17px;line-height:26px;font-weight:700';
   if (p) h += box(H('今天聽') + P(esc(p.zh || p.title), big) + P(esc(p.channel) + '，' + p.seg + ' 分鐘', grey) + (p.why ? P(esc(p.why), 'margin-top:6px') : '') + ((p.notes || {}).before ? P('聽之前先知道', 'margin-top:12px;' + grey) + num(p.notes.before.map(esc)) : '') + btn(APP + '#en', '去聽，再答題'), '#E8F1EB', '#D3E3D9');
-  if (y) h += box(H('供應鏈分析') + P(esc(y.t), big) + P(esc(y.l), 'margin-top:4px') + num((y.p || []).map(esc)) + P(a(SITE + y.u, '讀全文'), 'margin-top:12px'));
+  const row = (n, v) => v ? '<tr><td style="width:44px;padding-top:10px;vertical-align:top;font-size:13px;line-height:25px;color:#0F3D2E;font-weight:600">' + n + '</td><td style="padding-top:10px;vertical-align:top;font-size:15px;line-height:25px"><b>' + esc(v.n) + '</b><br>' + esc(v.t) + '</td></tr>' : '';
+  if (y) h += box(H(y.k ? '不得不知道' : '供應鏈分析') + P(esc(y.k ? y.k.one : y.t), big) + (y.k ? '<table style="width:100%;border-collapse:collapse">' + row('人物', y.k.who) + row('數字', y.k.num) + row('觀念', y.k.idea) + '</table>' : P(esc(y.l), 'margin-top:4px') + num((y.p || []).map(esc))) + P(a(SITE + y.u, '讀全文'), 'margin-top:12px'));
   if (g) h += box(H('今天的勵志') + P(esc(g.t), big) + num(g.p.slice(0, 4).map(esc)) + P(a(APP + '#mo', '看全部重點'), 'margin-top:12px'), '#F6F2E9', '#E9E2D3');
   h += box(H(md(x.d) + ' 日報的重點') + P(esc(x.h), 'font-size:17px;line-height:26px;font-weight:700') + num(x.t.map(esc)) + (x.en ? P(esc(x.en.h), 'margin-top:12px;color:#6E726F') : '') + P(a(SITE + '/issues/' + x.d + '/', '讀全文') + (x.en ? '　' + a(SITE + x.en.u, '讀英文版') : ''), 'margin-top:12px'));
   if (due) h += box(H('你 ' + md(due.d) + ' 寫的，做了嗎') + P(esc(due.x), 'font-size:17px;line-height:26px;font-weight:700') + btn(APP + '#go', '打開回答'), '#F6F2E9', '#E9E2D3');
   const d = new Date(today + 'T12:00:00Z');
   const html = '<!doctype html><html lang="zh-Hant"><body style="margin:0;background:#F6F6F4"><div style="max-width:600px;margin:0 auto;padding:20px 14px 32px;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;font-size:15px;line-height:25px;color:#1B1D1C">'
     + P((d.getUTCMonth() + 1) + ' 月 ' + d.getUTCDate() + ' 日 星期' + WD[d.getUTCDay()] + (w.n ? '，這週聽了 ' + w.n + ' 天英文' : ''), 'padding:0 4px 12px;' + grey) + h + '</div></body></html>';
-  return { subject: rep.length ? '有 ' + rep.length + ' 家公司回覆你' : p ? '今天聽｜' + (p.zh || p.title) : '早上好｜' + (x.s || x.h), html, text: (p ? '今天聽：' + (p.zh || p.title) + '\n' + (p.why || '') + '\n' + APP + '#en\n\n' : '') + (y ? '供應鏈：' + y.t + '\n' + (y.p || []).join('\n') + '\n\n' : '') + x.h + '\n' + x.t.join('\n') };
+  return { subject: rep.length ? '有 ' + rep.length + ' 家公司回覆你' : p ? '今天聽｜' + (p.zh || p.title) : '早上好｜' + (x.s || x.h), html, text: (p ? '今天聽：' + (p.zh || p.title) + '\n' + (p.why || '') + '\n' + APP + '#en\n\n' : '') + (y ? '供應鏈：' + (y.k ? [y.k.one].concat(['who', 'num', 'idea'].map(f => y.k[f]).filter(Boolean).map(v => v.n + '，' + v.t)) : [y.t].concat(y.p || [])).join('\n') + '\n\n' : '') + x.h + '\n' + x.t.join('\n') };
 }
 
 async function run() {

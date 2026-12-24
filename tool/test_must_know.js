@@ -7,6 +7,8 @@ A.ok(numsIn('7,000 億和 1.5 兆', T)); A.ok(!numsIn('1.6 兆', T)); A.ok(!nums
 A.equal(clean(Object.assign({}, J, { num: { n: '9000 億美元', t: '四大巨頭一年砸在設備上的錢' } }), T).num, undefined);  // 原文沒有的數字
 A.equal(clean(Object.assign({}, J, { who: { n: '別家公司', t: '放棄一般消費者，專心賣給企業' } }), T).who, undefined);  // 原文沒有的名字
 A.equal(clean(Object.assign({}, J, { num: null }), T).num, undefined); A.equal(clean(Object.assign({}, J, { one: '估值衝上 3 兆美元，比對手更早開始賺錢' }), T), null); A.equal(clean(null, T), null); A.equal(clean({ one: J.one }, T), null);
+A.equal(clean(Object.assign({}, J, { num: { n: '2026 年', t: '四大巨頭一年砸在設備上的錢' } }), T + '\n2026 年').num, undefined);  // 年份不算關鍵數字
+A.ok(/遺憾/.test(clean(Object.assign({}, J, { one: '沒有早點做企業生意，是他們這幾年最大的遺撼' }), T).one));
 A.ok(!/。/.test(clean(Object.assign({}, J, { one: J.one + '。' }), T).one));
 { const k = clean(J, T); A.equal(keep(k, { one: false, who: true, num: true, idea: true }), null); A.equal(keep(k, undefined), null); A.deepEqual(Object.keys(keep(k, { one: true, who: true, num: false, idea: true })), ['one', 'who', 'idea']); A.equal(keep(k, { one: true }), null); }
 // 存著的每一支：來源還在，人名和數字都在原文裡

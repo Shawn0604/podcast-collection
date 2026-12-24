@@ -358,7 +358,7 @@ flowchart LR
 
 ### 深淺色
 
-使用者 2026-11-26：後台一直沒有切換深淺色的地方。右上角的按鈕依序切換「◐ 自動」（跟手機或電腦的設定）→「☀ 淺色」→「☾ 深色」；選了淺色或深色就記在這台裝置（`localStorage` 的 `fm_admin_theme`，和網站的 `fm_theme` 分開），重新整理後照舊。顏色都用 `:root` 的變數，深色定義在 `@media (prefers-color-scheme: dark)` 的 `:root:not([data-theme="light"])` 和 `:root[data-theme="dark"]` 兩處，新加的顏色兩處都要寫。
+使用者 2026-11-26：後台一直沒有切換深淺色的地方。右上角的按鈕只有「☀ 淺色」和「☾ 深色」，按一下切換，預設淺色、不跟系統（2026-12-24 拿掉「自動」，使用者：「這個自動也很奇怪」）；選了就記在這台裝置（`localStorage` 的 `fm_admin_theme`，和網站的 `fm_theme` 分開），重新整理後照舊。顏色都用 `:root` 的變數，深色定義在 `@media (prefers-color-scheme: dark)` 的 `:root:not([data-theme="light"])` 和 `:root[data-theme="dark"]` 兩處，新加的顏色兩處都要寫。
 
 ### 運作方式
 

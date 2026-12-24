@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0F3D2E">
 <title>後台｜早上五分鐘</title>
 <link rel="stylesheet" href="/admin/bar.css">
-<script>try{var t=localStorage.getItem('fm_admin_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);
+<script>try{document.documentElement.setAttribute('data-theme','light');if(localStorage.getItem('fm_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');
 /* 網址沒指定頁面、上次看的是統整（或第一次打開）：擁有者直接到〈統整〉；第一次還不知道角色，等 get('me') 回來再轉 */
 var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&(!l||l==='all')){if(localStorage.getItem('fm_role')==='owner')location.replace('/admin/boss/');else window.FM_ALL=true}}catch(e){}</script>
 <link rel="icon" href="/admin/boss/icon-180.png?v=5"><link rel="apple-touch-icon" href="/admin/boss/icon-180.png?v=5">
@@ -18,7 +18,7 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&(!l||l==
     --bg:#F6F6F4; --card:#FFFFFF; --ink:#1B1D1C; --ink2:#454846; --muted:#6E726F; --hair:#E7E7E3; --soft:#F2F2EF; --tint:#E1EFE6; --acc:#0F3D2E; --key:#E8F1EB; --key-l:#D3E3D9; --side:#FBFBF9;
     --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#6250d6;
   }
-  /* 深色：跟系統設定（沒選「淺色」時），或在右上角選了「深色」（html[data-theme]，存在 localStorage fm_admin_theme，和網站的設定分開） */
+  /* 深色：在右上角選了「深色」才會，預設淺色、不跟系統（12-24）（html[data-theme]，存在 localStorage fm_admin_theme，和網站的設定分開） */
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) { --leaf:#8FD4A8; --red:#F97066; --amber:#F5A04C; --bg:#111212; --card:#1A1C1B; --ink:#EEF0EF; --ink2:#C2C6C4; --muted:#929694; --hair:#2A2D2B; --soft:#232625; --tint:#1B3A2C; --acc:#8FD4A8; --key:#1B2B23; --key-l:#2B4035; --side:#161817; --edge:#4A504D; --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#9085e9; color-scheme:dark; }
   }

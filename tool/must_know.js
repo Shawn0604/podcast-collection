@@ -29,33 +29,36 @@ const PROMPT = list => `讀者很懶，每支影片只肯花 10 秒。請把下�
 
 - one：如果只能記一句話，就是這句。20–40 字，要是結論加上原因，不是「在談什麼」
 - who：最關鍵的一個人或一家公司。n 是名字，照原文寫；t 是他做了什麼或主張什麼，10–28 字
-- num：最關鍵的一個數字。n 是數字加單位，照原文寫，例如「1.5 兆美元」；t 是這個數字代表什麼，10–28 字。原文沒有重要的數字就填 null，年份和年紀不算，除非它就是重點
+- num：最關鍵的一個數字。n 是數字加單位，照原文寫，例如「1.5 兆美元」；t 是這個數字代表什麼，10–28 字。原文沒有重要的數字就填 null，年份一律不算
 - idea：最值得帶走的一個觀念。n 是 2–10 字的名稱；t 是白話解釋，15–35 字，要讓沒聽過的人看得懂
 - 四項不要講同一件事
+- 讀者不是工程師：產品型號、縮寫、內部功能名稱不要拿來當重點，非用不可就在 t 說明它是什麼
+- 範圍不能放大：一個人的說法不能寫成大家都這樣，「預估」「最多」「超過」要留著
 - 只能用原文有的內容，不能補充你知道的事；不確定是誰說的就不要寫是誰說的
 - 繁體中文（台灣用語）、白話、有人味，不要句號、不要驚嘆號、不要誇飾
 
 ${list.map(x => '=== id: ' + x.id + '\n' + x.text).join('\n\n')}`;
 
-const VERIFY = list => `你是查證編輯。逐項檢查每一篇的濃縮有沒有忠於原文：人、公司、數字代表的意思、因果都要對，原文沒有講的就算錯
+const VERIFY = list => `你是查證編輯。逐項檢查每一篇的濃縮有沒有忠於原文：人、公司、數字代表的意思、因果都要對，原文沒有講的就算錯，把一個人的說法寫成所有人、把預估寫成已經發生也算錯
 只輸出 JSON 陣列：[{"id":"","one":true,"who":true,"num":true,"idea":true}]，對的填 true，錯的或原文沒有的填 false
 
 ${list.map(x => '=== id: ' + x.id + '\n原文：\n' + x.text + '\n\n濃縮：\n' + JSON.stringify(x.k)).join('\n\n')}`;
 
 // ===== 不用 AI 的檢查 =====
+const fix = s => s.replace(/遺撼/g, '遺憾').replace(/裏/g, '裡');  // 模型常打錯的字
 const flat = s => String(s || '').replace(/[\s,，]/g, '').toLowerCase();
 const nums = s => String(s || '').replace(/(\d),(?=\d)/g, '$1').match(/\d+(?:\.\d+)?/g) || [];
 const numsIn = (s, text) => { const have = new Set(nums(text)); return nums(s).every(n => have.has(n)); };
 function clean(j, text) {
   const part = (x, max, test) => {
     if (!x || !x.n || !x.t) return null;
-    const n = zh(x.n, 24), t = zh(x.t, 60);
+    const n = fix(zh(x.n, 24)), t = fix(zh(x.t, 60));
     return n && t.length >= 6 && t.length <= max && numsIn(n + ' ' + t, text) && test(n) ? { n, t } : null;
   };
-  const one = zh(j && j.one, 80);
+  const one = fix(zh(j && j.one, 80));
   if (one.length < 12 || one.length > 56 || !numsIn(one, text)) return null;
   const k = { one }, has = n => flat(text).includes(flat(n));
-  const who = part(j.who, 40, has), num = part(j.num, 40, n => nums(n).length > 0 && has(n)), idea = part(j.idea, 48, n => n.length <= 14);
+  const who = part(j.who, 40, has), num = part(j.num, 40, n => nums(n).length > 0 && !/^\d{4}\s*年/.test(n) && has(n)), idea = part(j.idea, 48, n => n.length <= 14);
   if (who) k.who = who; if (num) k.num = num; if (idea) k.idea = idea;
   return who || num || idea ? k : null;
 }
