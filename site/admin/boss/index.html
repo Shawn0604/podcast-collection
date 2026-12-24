@@ -383,7 +383,7 @@
   <a href="#en" data-tab="en"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8M8 4v2M5.5 6c.8 3 3 5.5 6 7"/><path d="M11 6c-.6 3-3 6-6.5 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/></svg>英文</a>
   <a href="#mo" data-tab="mo"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-2.7-7-6.6 0-3 2-5 3.5-6.4.3 1.7 1.2 2.9 2.4 3.4C10.6 8 12 5.3 14.5 3c.4 3.2 4.5 5.7 4.5 11.1C19 18.2 16 21 12 21z"/><path d="M12 21c-1.7 0-3-1.2-3-2.9 0-1.6 1.3-2.6 2.2-3.6.4 1.1 1.1 1.6 1.8 1.8.3-.9.8-1.7 1.4-2.2.4 1.2 1.6 2.2 1.6 4 0 1.7-1.3 2.9-4 2.9z"/></svg>勵志</a>
 </div></nav>
-<script src="job.js?v=59f446dd"></script>
+<script src="job.js?v=a2c4f453"></script>
 <script src="state.js?v=44749a23"></script>
 <script src="learn.js?v=b3012d53"></script>
 <script src="/admin/rules.js"></script>
@@ -485,9 +485,8 @@ function todayItems(now) {
   // 自己的自動工作（own）：只放在時間表，不算進「今天發了幾個」
   const c = D.career, e = D.english;
   if (o && o.today && c && c.rows && window.FMJob) {
-    const at = asOf('career', Date.now()), a = FMJob.autoRun(c.rows, day, (at - tzAt(day, 0, 0, MEL)) / 3600e3);
-    if (a) out.push({ own: 'job', t: tzAt(day, a.h, 0, MEL), name: '自動投履歷', st: a.st, lab: { ok: '投了 ' + a.n + ' 封', going: '等開機', miss: '還沒投出去' }[a.st],
-      sub: { ok: '今天投了 ' + a.n + ' 封', going: '打開筆電就會自己投，投完約一小時內更新', wait: 'SEEK、LinkedIn、Indeed', miss: '今天還沒有投遞紀錄，打開筆電就會補投' }[a.st] });
+    const at = asOf('career', Date.now()), a = FMJob.picks(c.rows, day, (at - tzAt(day, 0, 0, MEL)) / 3600e3);
+    if (a) out.push({ own: 'job', t: tzAt(day, a.h, 0, MEL), name: '今天可以投的職缺', st: a.st, lab: { ok: '投了 ' + a.n + ' 封', going: '看信箱' }[a.st], sub: a.n ? '今天投了 ' + a.n + ' 封' : '挑好的職缺寄到你的信箱，點連結就能投' });
   }
   if (o && o.today && e && e.date) {
     const p = (e.picks || [])[0], at = asOf('english', Date.now()), t = tzAt(day, 6, 0, MEL), ok = e.date >= day;
@@ -758,7 +757,6 @@ function cmdModel(now) {
   else if (Object.keys(ERR).length) X.push({ t: '有 ' + Object.keys(ERR).length + ' 項資料讀不到', s: Object.values(ERR)[0], btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="">重新整理</a>' });
   failedJobs().forEach(x => X.push({ t: '「' + x.name + '」沒有跑成功', s: NOTE[x.f] || when(x.last.created) + ' 那次', btn: SENT[x.f] ? '<span class="st wait">已送出</span>' : '<button class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" data-rerun="' + esc(x.f) + '">重跑</button>' }));
   list.filter(x => ['miss', 'part', 'skip'].includes(x.st) && !(x.name === '供應鏈分析' && ERR.morning)).forEach(x => X.push({ t: x.name + '：' + (ST[x.st] || ST.wait)[0], s: melHM(x.t) + '（台北 ' + tpeHM(x.t) + '）・' + x.sub, btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="#today">看時間表</a>' }));
-  if (aj && aj.st === 'miss') X.push({ t: '今天還沒投履歷', s: '打開筆電就會補投，已經開過的話行事曆會寫原因', btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="https://calendar.google.com/calendar/u/0/r/day" target="_blank" rel="noopener">看行事曆</a>' });
   // 早上五分鐘：近 7 天觀看對每週目標
   const r = D.reach;
   if (r) {
@@ -940,7 +938,7 @@ function deskToday() {
 const jobDot = t => '<span class="dot' + (/未|拒|等待/.test(t) ? ' off' : /面試|回覆|錄取|offer/i.test(t) ? ' hot' : '') + '">' + esc(t) + '</span>';
 function deskJob() {
   const c = D.career, m = jm(), b = '<a class="wbtn" href="' + SHEET_URL + '" target="_blank" rel="noopener">打開試算表</a>';
-  if (!m) return deskTitle('求職', '墨爾本 IT 兼職・自動投遞，每小時從 Gmail 更新', b) + wEmpty(ERR.career ? esc(ERR.career) : c ? '明細還沒連上，目前只知道投了 ' + num(c.total) + ' 封' : '讀取中…');
+  if (!m) return deskTitle('求職', '墨爾本 IT 兼職・每小時從 Gmail 更新', b) + wEmpty(ERR.career ? esc(ERR.career) : c ? '明細還沒連上，目前只知道投了 ' + num(c.total) + ' 封' : '讀取中…');
   return deskTitle(esc(m.title), esc(m.sub), b) + jobBody(m, c);
 }
 function deskEn() {

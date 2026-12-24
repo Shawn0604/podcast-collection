@@ -59,14 +59,13 @@
     + ' and wanted to check whether it is still open.\n\nI am still very interested, and happy to send anything else you need. If it has been filled, I would be glad to be considered for similar roles.\n\nKind regards,\nShawn Tsai';
   // 公司放假的時候不要叫人寄信：12/20 到 1/4
   const holiday = today => { const d = today.slice(5); return d >= '12-20' || d <= '01-04'; };
-  // 自動投遞跑了沒（12-24 使用者：「今天好像還沒投履歷」）：平日 10:00、週六 20:00（墨爾本），排程在 Shawn 的電腦上
-  // 只看今天有沒有投遞紀錄，分不出是沒連上還是沒有合適的職缺，所以不猜原因。Shawn 晚上會關機、常常下午才開，開機後會自己補跑，所以平日過 20:00（週六 23:00）還沒有才算沒投
-  const AUTO = d => { const w = new Date(d + 'T12:00:00Z').getUTCDay(); return w === 0 ? null : w === 6 ? 20 : 10; };
-  function autoRun(rows, today, hour) {
-    const h = AUTO(today); if (h == null) return null;
-    const n = (rows || []).filter(r => r.date === today).length;
-    return { h, n, st: n ? 'ok' : hour < h ? 'wait' : hour < (h === 20 ? 23 : 20) ? 'going' : 'miss' };
+  // 今天的求職（12-24 使用者：不要用我的電腦當排程）：平日 09:00（墨爾本）雲端從信箱挑職缺寄給 Shawn，他用手機自己投
+  // App 看不到信寄了沒，只知道今天投了幾封，所以沒投不算錯，也不提醒；週末沒有信，有投才顯示
+  function picks(rows, today, hour) {
+    const w = new Date(today + 'T12:00:00Z').getUTCDay(), n = (rows || []).filter(r => r.date === today).length;
+    if (!n && (w === 0 || w === 6)) return null;
+    return { h: 9, n, st: n ? 'ok' : hour < 9 ? 'wait' : 'going' };
   }
-  root.FMJob = { autoRun, letter, jobModel, catOf, part, blank, keyOf, holiday, NAME };
+  root.FMJob = { picks, letter, jobModel, catOf, part, blank, keyOf, holiday, NAME };
   if (typeof module !== 'undefined') module.exports = root.FMJob;
 })(typeof window !== 'undefined' ? window : globalThis);
