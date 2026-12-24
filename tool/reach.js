@@ -166,10 +166,12 @@ async function facebook(page, today) {
       type, value: views, extra });
   }
   if (skipped.length) console.warn('⚠ Facebook 有 ' + skipped.length + ' 支貼文抓不到觀看數，先跳過：' + skipped.join('、'));
-  if (!rows.length && skipped.length) throw new Error('Facebook 每一支都抓不到觀看數');
   const info = await getJson(G + '/' + page.id + '?fields=followers_count,fan_count&' + q, 'Facebook 粉專資料');
   const fans = info.followers_count !== undefined ? info.followers_count : info.fan_count;
-  if (fans !== undefined) rows.push({ kind: 'audience', platform: 'facebook', item: today, date: today, value: fans });
+  const aRow = fans !== undefined ? [{ kind: 'audience', platform: 'facebook', item: today, date: today, value: fans }] : [];
+  // 觀看數全部抓不到（例：權杖少了 read_insights）照樣算失敗，但追蹤人數不用那個權限，讀得到就照寫（2026-12-24：12/19 起追蹤人數跟著停了 5 天）
+  if (!rows.length && skipped.length) throw Object.assign(new Error('Facebook 每一支都抓不到觀看數'), { rows: aRow });
+  rows.push(...aRow);
   const sum = aud.summary();
   if (sum) rows.push({ kind: 'fbaud', platform: 'facebook', item: today, date: today, value: sum.n, extra: sum });
   return rows;
@@ -352,7 +354,7 @@ async function main() {
   const tryOne = async (platform, fn) => {
     const status = (ok, why) => ({ kind: 'status', platform, item: today, date: today, title: why || '', value: ok ? 1 : 0 });
     try { const r = await fn(); rows.push(...r, status(true)); console.log(platform + '：' + r.length + ' 筆'); }
-    catch (e) { problems.push(platform); console.warn('⚠ ' + platform + ' 抓不到：' + e.message); rows.push(status(false, String(e.message).slice(0, 200))); }
+    catch (e) { problems.push(platform); console.warn('⚠ ' + platform + ' 抓不到：' + e.message); rows.push(...(e.rows || []), status(false, String(e.message).slice(0, 200))); }
   };
   for (const [platform, ch] of Object.entries(CHANNELS)) await tryOne(platform, () => telegram(platform, ch, today));
   if (process.env.LINE_CHANNEL_ACCESS_TOKEN) await tryOne('line', () => line(process.env.LINE_CHANNEL_ACCESS_TOKEN, today));
@@ -390,4 +392,4 @@ function stamp(rows) {
     r.extra = Object.assign({}, r.extra || {}, { t: new Date(t + 8 * 3600e3).toISOString().slice(11, 16) }); }
   return rows;
 }
-module.exports = { stamp, parseTelegram, count, uname, titleOf, metricsOf, youtube, watchOf, fbWatch, clipOf, slotOf, rawOf, fbPostStats, audOf, audAcc };
+module.exports = { facebook, stamp, parseTelegram, count, uname, titleOf, metricsOf, youtube, watchOf, fbWatch, clipOf, slotOf, rawOf, fbPostStats, audOf, audAcc };

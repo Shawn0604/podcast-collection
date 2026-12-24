@@ -66,7 +66,8 @@ function clipHead(short, n) {
 // 短版的說明文字：這一段的重點（標題）→ 主影片的標題當背景 → 去哪裡看完整版 → 標籤 → 免責聲明＋刊頭
 // n＝當天的精華編號（早上那支 1–4、傍晚那支 5–8）；沒給就用 clip.n
 function clipCaption(short, clip, platform, n) {
-  const tags = ['早上五分鐘'].concat((clip.solo ? clip.tags : short.tags) || [])  // 獨立短片用自己那一支的 tags.map(t => '#' + String(t).replace(/^#/, '')).join(' ');
+  // 獨立短片用自己那一支的 tags（2026-12-24 修：12/19 起這句註解把後半行程式吃掉，標籤變成「早上五分鐘,景碩」沒有 #）
+  const tags = ['早上五分鐘'].concat((clip.solo ? clip.tags : short.tags) || []).map(t => '#' + String(t).replace(/^#/, '')).join(' ');
   // 傍晚那支的精華 6、7、8 隔天一大早（3、4、5 點）才發（2026-12-03）：那時要說「昨天傍晚」
   const day = short.date < new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) ? '昨天' : '今天';
   const where = platform === 'facebook' ? '完整解說在粉專' + day + (isB(short) ? '傍晚' : '早上') + '的影片，連結在留言' : '完整解說與免費訂閱：' + SITE;

@@ -115,6 +115,8 @@ Facebook、Instagram 的縮圖網址過幾天會失效，每晚只重抓最近 1
 1. **Threads**：[Meta for Developers](https://developers.facebook.com/apps/) → FiveMinute Daily → 使用案例「存取 Threads API」→ 自訂 → 權限加上 `threads_manage_insights`。再到同一頁的用戶權杖產生器產生新權杖，更新 GitHub secret `THREADS_TOKEN`，並刪掉 `state/threads_token.enc`（它會蓋過 secret，見 [threads.md](threads.md)）。
 2. **Facebook、Instagram**：同一個應用程式 → 圖形 API 測試工具，權限勾原本那 5 個（見 [instagram.md](instagram.md)）再加 `read_insights`、`instagram_manage_insights`，產生權杖，更新 secret `FB_USER_TOKEN`，然後 Actions → facebook → `setup`。
 
+**權限是整個應用程式共用的**：替別的粉專授權時少勾，主粉專也會一起失去。2026-12-19 設定「早晨日報」時 6 項沒給，主粉專的觀看數、IG 數字、訂閱留言就停了（12/24 才找到原因）。要重做時照上面第 2 步，並加上 `pages_manage_engagement`、`pages_read_user_content`，共 9 項全部勾選。追蹤人數不用 `read_insights`，2026-12-24 起觀看數抓不到也照寫。
+
 應用程式不需要送審：開發模式下，應用程式可以讀自己帳號的數字。
 
 ## 第三階段：網站訪客（2026-11-26 完成）

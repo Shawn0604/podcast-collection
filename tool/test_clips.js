@@ -196,6 +196,10 @@ assert.ok(hint([base[0], ...base.slice(1, -1), Object.assign({}, base[base.lengt
   assert.ok(!CS.check(path.join(tmpI, '2026-12-02'), { noRepeat: true }).warns.some(w => /why_over_three|self_review\.from/.test(w)), '寫了原因就不提醒');
 }
 console.log('test_clips：全部通過');
+// 2026-12-24：標籤要有 #（12/19 起一句註解把加 # 的程式吃掉）
+{ const cc = require('./short_post').clipCaption, sh = { date: '2026-12-24', slot: 'b', title: 't', tags: ['台積電'] };
+  assert.ok(cc(sh, { solo: true, title: 'a', caption: 'b', tags: ['內需消費', '#批發業'], n: 5 }, 'facebook', 9).includes('\n#早上五分鐘 #內需消費 #批發業\n'), '獨立短片的標籤');
+  assert.ok(cc(sh, { title: 'a', n: 1 }, 'youtube', 5).includes('#早上五分鐘 #台積電'), '一般精華的標籤'); }
 // 2026-12-16：FB 說明文字第一行是追蹤句，後台標題（reach.js titleOf）要跳過它、拿到真正的標題
 assert.strictEqual(require('./reach').titleOf(S.clipCaption(short, { n: 2, title: '台灣 10 月出口，年增 58.9%' }, 'facebook')), '台灣 10 月出口，年增 58.9%');
 console.log('test_clips：追蹤句第一行也通過');

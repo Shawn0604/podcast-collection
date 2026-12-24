@@ -95,6 +95,14 @@ global.fetch = async (url, opt) => {
   const R = require('./reach');
   const fw = await R.fbWatch('https://graph.facebook.com/v27.0', 'access_token=t', { attachments: { data: [{ target: { id: 'VID9' } }] } });
   assert.deepStrictEqual(fw, { avg_s: 9.6, len_s: 80, pct: 12, plays: 310, thumb: 'https://scontent.example/v9.jpg' }, 'FB watch + thumbnail');
+  // 權杖少了 read_insights：觀看數全部失敗照樣報錯，但追蹤人數要留下來（2026-12-24）
+  const f0 = global.fetch;
+  global.fetch = async url => { const u = new URL(url), ok = d => ({ ok: true, status: 200, json: async () => d });
+    if (/published_posts$/.test(u.pathname)) return ok({ data: [{ id: 'P1', message: 'x', created_time: '2026-12-24T01:00:00+0000' }] });
+    if (/insights$/.test(u.pathname)) return { ok: false, status: 400, json: async () => ({ error: { message: '(#100) The value must be a valid insights metric' } }) };
+    return ok({ followers_count: 412, fan_count: 400 }); };
+  await assert.rejects(R.facebook({ id: '1', token: 't' }, '2026-12-24'), e => /每一支都抓不到/.test(e.message) && e.rows.length === 1 && e.rows[0].kind === 'audience' && e.rows[0].value === 412);
+  global.fetch = f0;
   // 發出時間（台北）放進 extra.t（2026-12-04，後台〈影片〉週曆）
   const stp = R.stamp([{ kind: 'post', published: '2026-12-02T16:30:00Z', extra: { a: 1 } }, { kind: 'audience' }, { kind: 'post', published: '' }]);
   assert.deepStrictEqual([stp[0].extra, stp[1].extra, stp[2].extra], [{ a: 1, t: '00:30' }, undefined, undefined]);
