@@ -31,6 +31,9 @@ GEMINI_STYLE_38 = '台灣口音的國語，像財經節目主持人在解說：�
 # 2026-11-28：FB 短影音觀眾 45 歲以上占八成 → 語速放慢、咬字清楚、句子之間停一下
 GEMINI_STYLE = '用台灣口音的國語，語氣溫暖、自然，語速比一般聊天稍慢、咬字清楚，每句之間稍微停頓，像在跟朋友聊今天看到的新聞，不要像新聞主播，說：'
 GEMINI_GAP = 21.0  # 免費額度每分鐘 3 次
+# 2026-12-24：配音做好後用語音辨識核對數字（tool/voice_check.py），念錯就重配。12/22「10 億」念成「一億」、12/18「11.48%」念成「1.48%」都發出去了
+VOICE_RETRY = 2        # 一場最多重配幾次
+VOICE_RETRY_ALL = 4    # 一支最多重配幾次（每個模型每天 10 次、一支用 6–7 次）
 # 英文版（short.json 的 "lang": "en"，放在 issues/日期/en/short.json）：旁白用 Kokoro（開源、Apache 2.0、可商用），
 #   在本機或 Actions 上跑，不花 Gemini 額度。模型檔第一次會下載到 KOKORO_DIR（預設 ~/.cache/kokoro，約 340MB）
 KOKORO_VOICE = 'af_heart'
@@ -846,6 +849,48 @@ def line_times(lines, wav):
     return starts, ends
 
 
+def check_voice(text, wav, redo, report, budget):
+    """核對一場旁白的數字，念錯就用 redo(改寫的文字, 檔名) 重配；全部都不對就留念錯最少的那次。
+    重配時數字寫成國字（10 億→十億）：念錯都是模型自己把阿拉伯數字轉成念法時漏字；字幕用原稿，不受影響"""
+    import voice_check
+    ok = wav.with_suffix('.ok')  # 檢查過的快取不用再聽
+    if ok.exists():
+        return
+    bad, heard = voice_check.check(text, wav, FFMPEG)
+    if bad is None:
+        report['skipped'] = heard[:200]
+        return
+    if heard:
+        print(f'旁白核對：{"念錯 " + "、".join(bad) if bad else "數字都對"}｜聽到「{heard}」')
+    first, tries, quota = bad, 0, False
+    while bad and tries < VOICE_RETRY and budget[0] > 0:
+        print(f'重配第 {tries + 1} 次：{voice_check.spell(text)}')
+        take = wav.with_suffix('.take.wav')
+        tries, budget[0] = tries + 1, budget[0] - 1
+        try:
+            redo(voice_check.spell(text), take)
+        except (Exception, SystemExit) as e:  # 額度用完、連線或服務出錯：用手上最好的那次，不為了重配讓整支做不出來
+            quota = True
+            print(f'重配沒做成（{type(e).__name__} {e}），用原本的')
+            break
+        again, h2 = voice_check.check(text, take, FFMPEG)
+        print(f'重配後{"念錯 " + "、".join(again) if again else "沒辦法核對" if again is None else "數字都對"}｜聽到「{h2}」')
+        if again is None:  # 辨識中途壞掉：重配的沒核對過，用原本的
+            take.unlink()
+            break
+        if len(again) < len(bad):
+            os.replace(take, wav)
+            bad, heard = again, h2
+        else:
+            take.unlink()
+    if first:
+        report['scenes'].append(dict(text=text, first=first, tries=tries, left=bad, heard=heard, quota=quota))
+    if bad:
+        print(f'注意：旁白數字還是不對：{"、".join(bad)}（聽到「{heard}」）')
+    else:
+        ok.write_text('ok', encoding='utf-8')
+
+
 def narrate(short, work):
     """每一場整段念完一次（語調才連貫）。回傳 [(wav, 場景文字)]；用哪個模型記在 work/model.txt"""
     if LANG[0] == 'en':
@@ -872,27 +917,42 @@ def narrate(short, work):
         models = [m for m in models if m != GEMINI_MODELS[0]]
     # 後台〈額度〉（2026-12-19）：記下這一支實際呼叫了幾次語音（快取的不算）、哪個模型用完，寫 work/tts-usage.json，main_v6 帶到 日期[-b]-tts.json
     usage = {'at': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'), 'calls': {}, 'exhausted': []}
+    report = {}  # 旁白數字檢查的結果（一起寫進 tts-usage.json；還有念錯的由 short.yml 私訊使用者）
     def note_usage(model_used=None):
         usage['model'] = model_used
+        usage['voice'] = report
         (work / 'tts-usage.json').write_text(json.dumps(usage, ensure_ascii=False), encoding='utf-8')
     for model in models:
         out = []
         new = model.startswith('gemini-3.8')
         style = GEMINI_STYLE_38 if new else GEMINI_STYLE
+        report.clear()
+        report['scenes'] = []
+        budget = [VOICE_RETRY_ALL]
+
+        def make(t, wv):
+            if model == 'edge':
+                return tts_edge(t, wv)
+            usage['calls'][model] = usage['calls'].get(model, 0) + 1
+            (tts_gemini38 if new else tts_gemini)(t, voice, style, wv, model)
+
+        def redo(t, wv):
+            try:
+                make(t, wv)
+            except DailyQuota:
+                usage['exhausted'].append(model)
+                raise
         try:
             for text in texts:
                 key = hashlib.sha1(f'{model}|{voice}|{style}|{text}'.encode()).hexdigest()[:12]
                 wv = work / f'tts_{key}.wav'
                 if not wv.exists():
-                    if model == 'edge':
-                        tts_edge(text, wv)
-                    elif new:
-                        usage['calls'][model] = usage['calls'].get(model, 0) + 1
-                        tts_gemini38(text, voice, style, wv, model)
-                    else:
-                        usage['calls'][model] = usage['calls'].get(model, 0) + 1
-                        tts_gemini(text, voice, style, wv, model)
+                    wv.with_suffix('.ok').unlink(missing_ok=True)  # 重新配的聲音要重新核對
+                    make(text, wv)
                 out.append(wv)
+            # 整支都配好才核對、重配：重配只用剩下的額度，不會害後面幾場沒額度
+            for text, wv in zip(texts, out):
+                check_voice(text, wv, redo, report, budget)
             (work / 'model.txt').write_text(model, encoding='utf-8')
             note_usage(model)
             return out, model
