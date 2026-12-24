@@ -75,6 +75,9 @@ async function setup(env, file) {
   if (old) console.log('這次的權杖列不出粉專，沿用已經存好的粉專權杖：' + (old.name || old.id));
   const page = old ? { id: old.id, name: old.name || '', access_token: old.token } : env.FB_PAGE_ID ? pages.find(p => p.id === env.FB_PAGE_ID) : pages.length === 1 ? pages[0] : null;
   if (!page) throw new Error('找不到要用的粉專，請設定 FB_PAGE_ID。可用的：' + pages.map(p => p.name + '（' + p.id + '）').join('、'));
+  // 已經設定過的粉專不會自動換成另一個（2026-12-24：授權時只選到早晨日報，主粉專的權杖被蓋掉，差點發錯粉專）；真的要換就設 FB_PAGE_ID
+  const cur = loadStored(env, file);
+  if (cur && cur.id !== page.id && !env.FB_PAGE_ID) throw new Error('這次授權的粉專是「' + page.name + '」，和已經設定的「' + (cur.name || cur.id) + '」不同，沒有存。授權時要選對粉專；真的要換就設定 FB_PAGE_ID');
   if (page.tasks && !page.tasks.includes('CREATE_CONTENT')) throw new Error('這個帳號在粉專「' + page.name + '」沒有發文權限');
   // Instagram（選用，tool/instagram.js）：權杖有 instagram_basic、instagram_content_publish，而且粉專連結了 Instagram 專業帳號，就把那個帳號記下來
   let ig = null;
