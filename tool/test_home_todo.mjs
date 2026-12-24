@@ -1,5 +1,6 @@
 // 首頁〈待辦事項〉的重跑、收起來、已自動修好（site/admin/rules.js 的 fixFor／todoBusy／todoFixed、functions/admin/api/home.js）：node tool/test_home_todo.mjs，不連網路
 import assert from 'node:assert';
+import fs from 'node:fs';
 import rules from '../site/admin/rules.js';
 import { fix, onRequest } from '../functions/admin/api/home.js';
 const { fixFor, planFix, todoBusy, todoFixed } = rules;
@@ -67,6 +68,14 @@ const req = h => onRequest({ request: new Request('https://x.test/admin/api/home
 calls = []; assert.equal((await req({})).status, 400); assert.equal((await req({ 'X-Admin': '1' })).status, 403); assert.ok(!calls.some(c => /dispatches/.test(c.url)));
 // 目標進度（2026-12-25）：數字是 12/24 的真實走勢，中間缺 12/20–12/23
 const fb = [['11-26', 35], ['11-29', 36], ['12-03', 119], ['12-16', 201], ['12-17', 202], ['12-19', 206], ['12-24', 454]].map(([d, value]) => ({ date: '2026-' + d, value }));
+// 同一個數字每一格都要一樣（2026-12-25）：照資料的 today（台北日期）切，不看現在是墨爾本哪一天
+{ const w = rules.weekViews({ today: '2026-12-24', posts: [['2026-12-10', 1], ['2026-12-11', 10], ['2026-12-17', 20], ['2026-12-18', 100], ['2026-12-24', 200], ['2026-12-25', 999]].map(([date, views]) => ({ date, views })) });
+  assert.deepEqual([w.now, w.prev, w.days.length, w.days[13].d, w.days[7].d], [300, 30, 14, '2026-12-24', '2026-12-18']);
+  assert.deepEqual([[300, 30], [120, 100], [80, 100], [100, 100], [5, 0]].map(a => rules.vsPrev(...a)), ['是前 7 天的 10 倍', '比前 7 天多 20%', '比前 7 天少 20%', '和前 7 天一樣', '']);
+  // 供應鏈：墨爾本日期，00:30（墨爾本）時含今天往回 7 天
+  assert.equal(rules.weekPosts([{ at: '2026-12-18T12:30:00Z' }, { at: '2026-12-18T13:30:00Z' }, { at: '2026-12-23T23:00:00Z' }, { at: '2026-12-25T23:00:00Z' }], Date.parse('2026-12-24T13:30:00Z')), 2);
+  const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  ['site/admin/index.html', 'site/admin/boss/index.html', 'lib/admin_assistant.mjs'].forEach(f => { const s = read(f); assert.ok(/weekViews\(/.test(s) && /weekPosts\(/.test(s), f + ' 的最近 7 天要用 rules.js 的算法'); }); }
 let g = rules.goalPace(fb, 5000);
 assert.deepEqual([g.now, g.done, g.week.rate, g.week.left, g.week.eta], [454, false, 36, 127, '2027-04-30']);
 assert.deepEqual([g.month.rate, g.month.eta], [(454 - 35) / 28, '2027-10-24']);

@@ -123,10 +123,9 @@
         + '<a class="tb-b" href="/admin/"><img src="/icons/favicon.svg" alt="">後台</a>'
         + '<div class="tb-s" role="navigation" aria-label="切換後台">' + TABS.map(t => '<a href="' + t[3] + '" data-bar="' + t[0] + '" class="tb-' + t[0] + '" aria-label="' + t[1] + '"><span class="tb-lg">' + t[1] + '</span><span class="tb-sh">' + t[2] + '</span></a>').join('') + '</div>'
         + '<span class="tb-sp"></span><button type="button" class="tb-i" id="find" aria-label="搜尋" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">' + S('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>') + '<span class="tb-fl">搜尋</span><kbd>' + (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K') + '</kbd></button><button type="button" class="tb-i" id="fresh" title="重新讀取這一頁的資料">' + REF + '<span class="fr-t">更新</span></button><button type="button" class="tb-i" id="thm"></button>'
-        + '<a class="tb-site" target="_blank" rel="noopener">打開網站 ↗</a>'
         // 帳號：先看到身分，按開才是信箱（使用者 2026-12-24：「登入應該是要顯示管理者 之後才是我的帳號」；成熟後台都放右上角，登出也在這裡）
         + '<div class="tb-a"><button type="button" class="tb-i" id="acct" aria-haspopup="true" aria-expanded="false" aria-controls="acctm" hidden><i class="tb-av" aria-hidden="true">' + S('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.6-4 3.6-6.2 7.5-6.2s6.9 2.2 7.5 6.2"/>', 15) + '</i><span class="tb-r"></span></button>'
-        + '<div class="tb-m" id="acctm" hidden><div class="tb-mh"><b class="tb-r"></b><span class="tb-w"></span><small></small></div><a href="/admin/#team">人員與權限</a><a href="/admin/#quota">額度</a><a class="tb-m2" target="_blank" rel="noopener" href="/">打開網站</a><button type="button" class="tb-m3">切換深淺色</button><a class="tb-out" href="/cdn-cgi/access/logout">登出</a></div></div></div>';
+        + '<div class="tb-m" id="acctm" hidden><div class="tb-mh"><b class="tb-r"></b><span class="tb-w"></span><small></small></div><a href="/admin/#team">人員與權限</a><a href="/admin/#quota">額度</a><button type="button" class="tb-m3">切換深淺色</button><a class="tb-out" href="/cdn-cgi/access/logout">登出</a></div></div></div>';
       Ask.init();
       const am = $('#acctm'), ab = $('#acct'), aOpen = on => { am.hidden = !on; ab.setAttribute('aria-expanded', String(on)); };
       ab.onclick = () => aOpen(am.hidden);
@@ -147,7 +146,6 @@
       if (!keep) LS.set('fm_admin_last', pf);
       PF = TABS.some(t => t[0] === pf) ? pf : 'all'; if (Ask.box && !Ask.box.hidden && !Ask.st.msgs.length) Ask.draw();
       el.querySelectorAll('[data-bar]').forEach(a => { const on = a.dataset.bar === pf; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-      $('.tb-site').href = $('.tb-m2').href = pf === 'morning' ? '/supply/' : '/';
     },
     // at＝資料的時間（HH:MM）；busy＝讀取中（old＝先畫的是比較舊的資料，寫出是幾點的）；at 是 null 就不顯示
     fresh(at, busy, old) { const b = $('#fresh'); b.hidden = at === null; b.classList.toggle('busy', !!busy); $('.fr-t').innerHTML = busy ? '更新中' + (at && old ? '<span class="fr-w">，先看 ' + at + ' 的</span>' : '') : at ? '<span class="fr-w">更新於 </span>' + at : '更新'; b.setAttribute('aria-label', busy ? '資料更新中' : at ? '更新於 ' + at + '，按一下重新讀取' : '重新讀取'); },

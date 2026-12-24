@@ -35,11 +35,13 @@ assert.equal((await AA.ask({ text: '  ', key: 'k' })).ok, false);
 assert.equal((await AA.ask({ text: 'a' })).ok, false);
 assert.deepEqual(AA.englishView({ picks: [{ id: 'a', zh: '甲' }, { id: 'b', zh: '乙', channel: 'c' }], feedback: { a: -1 } }).title, '乙');
 // 每週目標：墨爾本剛過午夜時照墨爾本的日子算（台北還是前一天）
-const g = AA.goalsView({ posts: [{ date: '2026-12-17', views: 5000 }, { date: '2026-12-18', views: 100 }, { date: '2026-12-23', views: 200 }] }, { posts: [{ at: '2026-12-22T23:00:00.000Z' }, { at: '2026-12-16T23:00:00.000Z' }] }, { week: 10 }, Date.parse('2026-12-23T13:26:00Z'));
+const g = AA.goalsView({ today: '2026-12-24', posts: [{ date: '2026-12-17', views: 5000 }, { date: '2026-12-18', views: 100 }, { date: '2026-12-23', views: 200 }] }, { posts: [{ at: '2026-12-22T23:00:00.000Z' }, { at: '2026-12-16T23:00:00.000Z' }] }, { week: 10 }, Date.parse('2026-12-23T13:26:00Z'));
 assert.deepEqual(g.lines.map(l => [l.name, l.done, l.left]), [['早上五分鐘觀看', 300, 19700], ['供應鏈分析', 1, 6]]);
 assert.equal(g.job, undefined);  // 沒有明細就不猜
 const jv = AA.jobView({ rows: Array.from({ length: 12 }, (_, i) => ({ date: '2026-12-20', company: '秘密公司' + i, title: i ? 'Business Analyst' : 'IT Technician', status: i === 11 ? '面試' : '已投遞' })), app: { drop: [] } });
 assert.deepEqual([jv.total, jv.replied, jv.waiting], [12, 1, 11]); assert.ok(!/秘密公司|Analyst/.test(JSON.stringify(jv)), '公司和職位不送出去');
+{ const c = { rows: Array.from({ length: 12 }, (_, i) => ({ date: '2026-12-20', company: '秘密公司' + i, title: i ? 'Business Analyst' : 'IT Technician', status: '已投遞' })) }, v = AA.jobView(c), w = AA.goalsView(null, null, c);  // 沒有回覆時的建議也不能帶
+  assert.ok(v.adviceThisWeek.why.length && !/秘密公司|Analyst|Technician/.test(JSON.stringify([v, w])), '公司和職位不送出去'); }
 assert.equal(g.lines[0].previous7days, 5000);
 // 墨爾本過了午夜、台北還沒過：講清楚那份是昨天的
 const tv = AA.todayView({ summary: 'x' }, Date.parse('2026-12-23T13:58:00Z'));

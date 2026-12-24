@@ -298,6 +298,26 @@ function goalPace(rows, goal) {
   return { now: last.value, date: last.date, goal, pct: Math.min(100, last.value / goal * 100), done: last.value >= goal, week: pace(7), month: pace(28) };
 }
 
+// ===== 同一個數字每一格都要一樣（2026-12-25：〈統整〉寫 117k、早上五分鐘寫 12.5 萬，都說是最近 7 天的觀看）=====
+// 觀看：全部內容、全部平台。資料的 date 是台北的日期，「今天」要用資料自己的 today，不能用瀏覽器或墨爾本的日期，不然半夜到 3 點會差一天
+// 〈統整〉、早上五分鐘首頁、助手都用這個；回傳 { now 最近 7 天, prev 前 7 天, days 最近 14 天 [{ d, v }] }
+function weekViews(reach) {
+  const T = (reach && reach.today) || new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10), by = {};
+  ((reach && reach.posts) || []).forEach(p => { by[p.date] = (by[p.date] || 0) + (Number(p.views) || 0); });
+  const days = [...Array(14)].map((_, i) => { const d = new Date(Date.parse(T + 'T12:00:00Z') + (i - 13) * 864e5).toISOString().slice(0, 10); return { d, v: by[d] || 0 }; }), sum = a => a.reduce((s, x) => s + x.v, 0);
+  return { today: T, now: sum(days.slice(7)), prev: sum(days.slice(0, 7)), days };
+}
+// 和前 7 天比的說法：3 倍以上寫倍數，「多 447%」看不懂；沒有前 7 天就不寫
+function vsPrev(a, b) {
+  if (!b) return ''; const p = Math.round((a - b) / b * 100);
+  return a >= b * 3 ? '是前 7 天的 ' + Math.round(a / b * 10) / 10 + ' 倍' : p ? '比前 7 天' + (p > 0 ? '多 ' : '少 ') + Math.abs(p) + '%' : '和前 7 天一樣';
+}
+// 供應鏈分析最近 7 天上線幾篇：墨爾本日期，含今天往回 7 天
+function weekPosts(posts, now) {
+  const day = t => new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Melbourne' }).format(new Date(t)), T = day(now || Date.now()), from = new Date(Date.parse(T + 'T12:00:00Z') - 6 * 864e5).toISOString().slice(0, 10);
+  return (posts || []).filter(p => { const d = day(Date.parse(p.at)); return d >= from && d <= T; }).length;
+}
+
 if (typeof module === 'object' && module.exports) {
-  module.exports = { FOLLOW_GOAL, goalPace, planFix, fixFor, todoBusy, todoFixed, withYT, SOLO_FROM, soloClip, soloPosted, clipName, SHORTS1203_FROM, SOCIAL, SOCIAL_STOP, socialStopped, liveOn, SHORT, SHORT_EN, SHORT_B, SHORT_B_FROM, SCHED7_FROM, isBRun, CLIPS, CLIPS_FROM, CLIPS8_FROM, CLIPS_STOP_AT, CLIPS_STOP_FROM, CLIPS_RESUME_AT, CLIPS2_FROM, CLIPS3_FROM, FB_LONG_STOP, fbLongStopped, clipsStopped, YOUTUBE_FROM, SHORT_EN_PAUSE, enPaused, SHORT_EN_STOP, enStopped, EN_AMERICAS_STOP, amStopped, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, OWNER_TZ, ownerHm, readerErr, waveRuns, dayItems, judge, dayVerdict };
+  module.exports = { weekViews, vsPrev, weekPosts, FOLLOW_GOAL, goalPace, planFix, fixFor, todoBusy, todoFixed, withYT, SOLO_FROM, soloClip, soloPosted, clipName, SHORTS1203_FROM, SOCIAL, SOCIAL_STOP, socialStopped, liveOn, SHORT, SHORT_EN, SHORT_B, SHORT_B_FROM, SCHED7_FROM, isBRun, CLIPS, CLIPS_FROM, CLIPS8_FROM, CLIPS_STOP_AT, CLIPS_STOP_FROM, CLIPS_RESUME_AT, CLIPS2_FROM, CLIPS3_FROM, FB_LONG_STOP, fbLongStopped, clipsStopped, YOUTUBE_FROM, SHORT_EN_PAUSE, enPaused, SHORT_EN_STOP, enStopped, EN_AMERICAS_STOP, amStopped, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, OWNER_TZ, ownerHm, readerErr, waveRuns, dayItems, judge, dayVerdict };
 }

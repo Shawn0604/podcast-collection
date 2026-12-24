@@ -13,14 +13,34 @@
   const gap = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
   const WANT = 'support', RECENT = 20, OLD = 14, END = 30;  // 要找的是 IT 支援兼職；建議看最近 20 封，才會跟著你的調整變
 
-  function advice(m) {
+  const rel = n => n <= 0 ? '今天' : n === 1 ? '昨天' : n === 2 ? '前天' : n + ' 天前';
+
+  // 標題講最近真的發生的事，沒有新消息就說幾天沒消息（12-25 使用者：「這樣很像網站寫死的」，原本永遠是「投了 N 封，還沒有人找你面試」）
+  const FRESH = 3;
+  function news(m, today) {
+    const near = a => { const n = Math.min(...a); return a.length && n <= FRESH ? { n, c: a.filter(x => x === n).length } : null; };
+    const sent = near(m.rows.map(r => Math.max(0, r.age))), rej = near(m.rej.filter(r => r.result).map(r => Math.max(0, gap(r.result, today))));
+    const S = sent && { n: sent.n, t: '投了 ' + sent.c + ' 封' }, J = rej && { n: rej.n, t: '收到 ' + rej.c + ' 封拒絕信' };
+    if (S && J) return S.n === J.n ? rel(S.n) + S.t + '，也' + J.t : [S, J].sort((a, b) => a.n - b.n).map(x => rel(x.n) + x.t).join('，');
+    if (S || J) return rel((S || J).n) + (S || J).t;
+    const quiet = Math.min(...m.rows.map(r => r.age), ...m.rej.filter(r => r.result).map(r => gap(r.result, today)));
+    return quiet + ' 天沒有新消息，' + (m.wait.length ? m.wait.length + ' 封還在等' : '下次投遞是週六');
+  }
+
+  function advice(m, today) {
     const last = m.rows.slice(0, RECENT), n = last.length, k = c => last.filter(r => r.cat === c).length, want = k(WANT), pt = last.filter(r => part(r.title)).length;
     const hot = m.rows.filter(r => r.yes && r.age <= 14);
     if (hot.length) return { key: 'reply', title: '先回覆找你的 ' + hot.length + ' 家，投遞可以慢一點', why: hot.slice(0, 3).map(r => (blank(r.company) ? '信裡沒寫公司' : r.company) + '：' + r.status) };
     if (n < 5) return { key: 'start', title: '先投滿 10 封，才看得出哪一類有回覆', why: ['目前只有 ' + n + ' 封'] };
     if (want / n < 0.6) {
       const far = [['dev', k('dev')], ['system', k('system')], ['other', k('other')]].sort((a, b) => b[1] - a[1])[0];
-      return { key: 'focus', title: '接下來 10 封，只投 IT 支援的兼職和 Casual', why: ['你要找的是 IT 支援兼職，最近 ' + n + ' 封裡這一類有 ' + want + ' 封', '職缺名稱有寫兼職或 Casual 的有 ' + pt + ' 封'].concat(far[1] ? [NAME[far[0]] + '投了 ' + far[1] + ' 封，離目標比較遠'] : []) };
+      const w = (a, b) => { const x = m.rows.filter(r => r.age >= a && r.age < b); return [x.filter(r => r.cat === WANT).length, x.length]; }, now = w(0, 7), old = w(7, 14), newest = m.rows.find(r => r.cat === WANT);
+      const sat = new Date(today + 'T12:00:00Z').getUTCDay() === 6;
+      const own = newest ? '上一封是' + (newest.age > 2 ? ' ' : '') + rel(newest.age) + '投的 ' + newest.title.split('|')[0].trim() : '';
+      return { key: 'focus', own, title: (sat ? '今天' : '這週六') + '先投 IT 支援兼職，最近 ' + n + ' 封只有 ' + want + ' 封', why: [
+        now[1] && old[1] ? '近 7 天 ' + now[1] + ' 封裡有 ' + now[0] + ' 封，前 7 天 ' + old[1] + ' 封裡有 ' + old[0] + ' 封' : '',
+        own || '到現在還沒投過這一類',
+        far[1] ? '投最多的是' + NAME[far[0]] + '，' + far[1] + ' 封' + (pt ? '；寫明兼職或 Casual 的 ' + pt + ' 封' : '；沒有一封寫明兼職或 Casual') : ''].filter(Boolean) };
     }
     const c = m.cats.filter(x => x.n >= 5 && x.yes).sort((a, b) => b.yes / b.n - a.yes / a.n)[0];
     if (c) return { key: 'more', title: '多投「' + c.name + '」，這類最常有人回', why: [c.n + ' 封裡有 ' + c.yes + ' 封回覆'] };
@@ -43,12 +63,13 @@
     m.ages = [wait.filter(r => r.age <= 7).length, wait.filter(r => r.age > 7 && r.age <= OLD).length, wait.filter(r => r.age > OLD).length];
     const old = wait.filter(r => r.age > OLD);
     m.stale = old;
-    m.title = !rows.length ? '還沒有投遞紀錄' : rep.length ? '投了 ' + rows.length + ' 封，有 ' + rep.length + ' 家回覆你' : '投了 ' + rows.length + ' 封，還沒有人找你面試';
+    m.title = !rows.length ? '還沒有投遞紀錄' : rep.length ? '有 ' + rep.length + ' 家回覆你，' + (blank(rep[0].company) ? '最近一封是' + rel(rep[0].age) + '投的' : '最近的是 ' + rep[0].company) : news(m, today);
     const t = m.took, late = t && t[1];
-    m.sub = !rep.length && took.length >= 5 && late <= 7 && wait.some(r => r.age > late)
-      ? '拒絕信都在 ' + (t[0] === late ? late : t[0] + '–' + late) + ' 天內到，超過 ' + late + ' 天沒消息的，目前沒有一封再有下文'
-      : rows.length ? wait.length + ' 封還在等，' + rej.length + ' 封沒錄取' : '';
-    m.advice = advice(m);
+    m.brief = rep.length ? '有 ' + rep.length + ' 家回覆你' : m.title;  // 給助手的：助手用外部的 AI，不能帶公司和職位（advice.own 也是只在畫面顯示的那一句）
+    m.sub = rows.length ? '一共 ' + rows.length + ' 封，' + wait.length + ' 封還在等，' + rej.length + ' 封沒錄取' : '';
+    const over = wait.filter(r => r.age > late).length;  // 之前的拒絕信最慢幾天到；等超過這個天數的有幾封
+    m.late = !rep.length && took.length >= 5 && late <= 7 && over ? '之前的拒絕信最慢 ' + late + ' 天就到，現在有 ' + over + ' 封等得比這還久' : '';
+    m.advice = advice(m, today);
     return m;
   }
   // 只存編號，不存公司名稱
