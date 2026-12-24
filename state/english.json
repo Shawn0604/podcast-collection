@@ -1,100 +1,6 @@
 {
  "picks": [
   {
-   "id": "gkFkIP2gKgY",
-   "channel": "Lex Clips",
-   "tag": "科技",
-   "title": "Jensen Huang explains why Taiwan is so good at semiconductor engineering | Lex Fridman",
-   "minutes": null,
-   "zh": "黃仁勳：台灣為什麼做得出全世界的晶片",
-   "why": "逛夜市之前的閒聊，他從 1950 年代的一個台灣官員講起，一路講到麥可戴爾怎麼靠台灣主機板起家",
-   "start": 0,
-   "seg": 7,
-   "sec": 420,
-   "notes": {
-    "who": "Lex Fridman 在台灣街頭訪問 NVIDIA 創辦人黃仁勳",
-    "before": [
-     "re-industrialize 是把製造業重新蓋回來，他一直用這個字講美國",
-     "飛利浦是荷蘭家電公司，台積電和艾司摩爾早期都和它有關",
-     "晶片組 chipset 是主機板上負責溝通的晶片，1980 年代台灣靠它起家"
-    ],
-    "quiz": [
-     {
-      "q": "Why does he say now is a good time to build factories in the US?",
-      "o": [
-       "Labor is cheaper than before",
-       "Demand for AI is so strong that companies can afford it",
-       "The government pays for everything"
-      ],
-      "a": 1,
-      "t": 115,
-      "x": "AI 需求大到在哪裡蓋都負擔得起"
-     },
-     {
-      "q": "What was missing when Taiwan helped set up chip factories in the US?",
-      "o": [
-       "Enough skilled people",
-       "Enough land",
-       "Enough electricity"
-      ],
-      "a": 0,
-      "t": 173,
-      "x": "人才不夠，所以台灣派一批工程師過去教"
-     },
-     {
-      "q": "How did Michael Dell get started, according to Jensen?",
-      "o": [
-       "He designed his own chips",
-       "He bought a factory in Taiwan",
-       "He bought motherboards from Taiwan and put PCs together"
-      ],
-      "a": 2,
-      "t": 329,
-      "x": "買台灣主機板來組裝，加上微軟的系統就能賣電腦"
-     }
-    ],
-    "ph": [
-     {
-      "k": "e1rjo2ze",
-      "en": "plant the seed",
-      "zh": "種下種子、打下最初的基礎",
-      "t": 276,
-      "ex": "That first IT job planted the seed for my career",
-      "exzh": "第一份 IT 工作替我的職涯打下基礎"
-     },
-     {
-      "k": "e0kms3jo",
-      "en": "take the opportunity",
-      "zh": "把握機會",
-      "t": 137,
-      "ex": "I took the opportunity to learn how the network was set up",
-      "exzh": "我趁機學會網路是怎麼架的"
-     },
-     {
-      "k": "e1uani51",
-      "en": "in the early days",
-      "zh": "在早期",
-      "t": 265,
-      "ex": "In the early days, I fixed every laptop myself",
-      "exzh": "早期每台筆電都是我自己修"
-     },
-     {
-      "k": "e1iqpr63",
-      "en": "go way back",
-      "zh": "認識很久、淵源很深",
-      "t": 355,
-      "ex": "My manager and I go way back",
-      "exzh": "我和我主管認識很久了"
-     }
-    ],
-    "hear": [
-     "他認為 AI 帶來的需求，是美國把製造業找回來最好的時機",
-     "台灣的起點是一位官員在 1950 年代就想把科技製造帶進來，後來才有飛利浦和台積電",
-     "IBM 公開規格，台灣工程師照著做晶片組，才讓戴爾這種小公司也能做電腦"
-    ]
-   }
-  },
-  {
    "id": "tn3OdH4LqIY",
    "channel": "60 Minutes",
    "tag": "NBA",
@@ -283,6 +189,100 @@
    }
   },
   {
+   "id": "8_zk2DpgLCs",
+   "channel": "TED",
+   "tag": "勵志",
+   "title": "3 things I learned while my plane crashed | Ric Elias",
+   "minutes": null,
+   "zh": "飛機要墜河那兩分鐘，我學到三件事",
+   "why": "2009 年迫降哈德遜河的班機，他坐在第一排，機長只說了三個字，之後他的人生排序全變了",
+   "start": 0,
+   "seg": 5,
+   "sec": 303,
+   "notes": {
+    "who": "創業家 Ric Elias，那班飛機上的乘客",
+    "before": [
+     "2009 年全美航空班機起飛後撞上鳥群，兩個引擎停掉，最後降在紐約的河面上，全員生還",
+     "bucket list 是死前想完成的清單",
+     "他說的 1D 是座位，就在空服員對面"
+    ],
+    "quiz": [
+     {
+      "q": "What did the pilot tell the passengers?",
+      "o": [
+       "Everything will be fine",
+       "Look out of the window",
+       "Get ready to hit"
+      ],
+      "a": 2,
+      "t": 64,
+      "x": "原本的說法只有三個字，叫大家準備承受撞擊"
+     },
+     {
+      "q": "What did he regret most?",
+      "o": [
+       "Wasting time on unimportant things with people he loved",
+       "Not making more money",
+       "Never learning to fly"
+      ],
+      "a": 0,
+      "t": 135,
+      "x": "他說是自尊心作祟"
+     },
+     {
+      "q": "What does he now see as his only goal?",
+      "o": [
+       "Running a bigger company",
+       "Being a good dad",
+       "Flying again"
+      ],
+      "a": 1,
+      "t": 233,
+      "x": "看女兒表演時哭了，把兩件事連了起來"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e1rdvkmf",
+      "en": "brace for impact",
+      "zh": "準備承受衝擊",
+      "t": 73,
+      "ex": "The update is tonight, so brace for impact",
+      "exzh": "今晚要更新，大家做好準備"
+     },
+     {
+      "k": "e0k49cu4",
+      "en": "in an instant",
+      "zh": "一瞬間",
+      "t": 92,
+      "ex": "The whole network went down in an instant",
+      "exzh": "整個網路一瞬間斷掉"
+     },
+     {
+      "k": "e15t1uel",
+      "en": "reach out",
+      "zh": "主動聯絡",
+      "t": 101,
+      "ex": "Please reach out to me if anything is unclear",
+      "exzh": "有不清楚的地方，請直接找我"
+     },
+     {
+      "k": "e1coqkmm",
+      "en": "get in",
+      "zh": "跑進來、介入",
+      "t": 147,
+      "ex": "I try not to let my ego get in when I ask for help",
+      "exzh": "請教別人的時候，我盡量不讓自尊心作祟"
+     }
+    ],
+    "hear": [
+     "一切會在一瞬間改變，所以想做的事不再往後延",
+     "他不再爭誰對，選擇開心，兩年沒跟太太吵架",
+     "最後只剩一個願望，看著孩子長大"
+    ]
+   }
+  },
+  {
    "long": true,
    "id": "fWtz2rP38vs",
    "channel": "Lenny's Podcast",
@@ -334,11 +334,15 @@
   {
    "id": "gkFkIP2gKgY",
    "date": "2026-12-24"
+  },
+  {
+   "id": "tn3OdH4LqIY",
+   "date": "2026-12-25"
   }
  ],
  "feedback": {},
- "date": "2026-12-24",
- "updated": "2026-12-23T23:30:50.010Z",
+ "date": "2026-12-25",
+ "updated": "2026-12-24T19:36:01.856Z",
  "phrases": [
   {
    "id": "gkFkIP2gKgY",
