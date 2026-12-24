@@ -2713,7 +2713,7 @@ async function renderTeam() {
     + d.audit.map(a => { const t = byId[a.target]; return '<tr><td>' + esc(a.time) + '</td><td>' + esc(a.who) + '</td><td>' + esc(AUDIT_ACT[a.act] || a.act) + '</td><td>'
       + (t ? '<a data-sub="' + esc(a.target) + '" style="cursor:pointer">' + esc(nameOf(t)) + '</a>' : esc(a.target === 'owner' ? '擁有者' : a.target || '—')) + '</td><td class="note">' + esc(/^team-/.test(a.act) ? a.note.replace(/\b(admin|support|viewer|owner)\b/g, r => ROLE[r]).replace(/^on$/, '打開').replace(/^off$/, '關掉') : a.note) + '</td></tr>'; }).join('') + '</table></div>'
     : '<p class="empty">還沒有紀錄</p>') + '</div>' : '';
-  $('#tbody').innerHTML = mine + team + perm + log;
+  $('#tbody').innerHTML = team + mine + perm + log;  // 先看有哪些管理者，再看自己的帳號（使用者 2026-12-24）
   const save = async body => {
     const r = await fetch('/admin/api/team', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify(body) }).then(x => x.json()).catch(() => ({ ok: false, msg: '出了點問題' }));
     toast(r.msg || (r.ok ? '好了' : '失敗'), r.ok); return r;
@@ -3035,6 +3035,7 @@ let CUR = '';
 // 頁首高度（手機上分頁會換行），給黏在上面的篩選列用
 const setHH = () => document.documentElement.style.setProperty('--hh', ($('header') ? $('header').offsetHeight : 56) + 'px');
 window.addEventListener('resize', setHH);
+window.addEventListener('hashchange', () => { const t = location.hash.slice(1); if (TABS[t] && t !== CUR) { show(t); window.scrollTo(0, 0); } });  // 右上角帳號選單的連結
 function show(tab) {
   hideTip(); clearTimeout(hideTip.t);
   setHH();

@@ -9,6 +9,7 @@
   const REF = S('<path d="M20 12a8 8 0 1 1-8-8c2.2 0 4.3.9 5.8 2.4L20 8.5"/><path d="M20 4v4.5h-4.5"/>');
   const TABS = [['all', '統整', '統整', '/admin/boss/'], ['five', '早上五分鐘', '五分鐘', '/admin/#home'], ['morning', '供應鏈分析', '供應鏈', '/admin/#mhome']];
   const MODE = { light: ['☀', '淺色'], dark: ['☾', '深色'] }, mode = () => root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  const ROLE = { owner: ['管理者', '擁有者，全部都能做'], admin: ['管理員', '除了管人員，其他都能做'], support: ['客服', '處理單一讀者'], viewer: ['檢視者', '只能看數字'] };
   const isDark = () => mode() === 'dark';
   // 上次讀到的資料（三格共用，存在這台裝置）：切過去先畫，新的在背景讀。跟著登入的信箱走，換人就丟掉；讀者的 Email、名字不存
   const KEEP = ['overview', 'jobs', 'reach', 'morning'], KEY = k => 'fm_c_' + k;
@@ -119,8 +120,18 @@
         + '<a class="tb-b" href="/admin/"><img src="/icons/favicon.svg" alt="">後台</a>'
         + '<div class="tb-s" role="navigation" aria-label="切換後台">' + TABS.map(t => '<a href="' + t[3] + '" data-bar="' + t[0] + '" class="tb-' + t[0] + '" aria-label="' + t[1] + '"><span class="tb-lg">' + t[1] + '</span><span class="tb-sh">' + t[2] + '</span></a>').join('') + '</div>'
         + '<span class="tb-sp"></span><button type="button" class="tb-i" id="fresh" title="重新讀取這一頁的資料">' + REF + '<span class="fr-t">更新</span></button><button type="button" class="tb-i" id="thm"></button>'
-        + '<span class="tb-w"></span><a class="tb-site" target="_blank" rel="noopener">打開網站 ↗</a></div>';
+        + '<a class="tb-site" target="_blank" rel="noopener">打開網站 ↗</a>'
+        // 帳號：先看到身分，按開才是信箱（使用者 2026-12-24：「登入應該是要顯示管理者 之後才是我的帳號」；成熟後台都放右上角，登出也在這裡）
+        + '<div class="tb-a"><button type="button" class="tb-i" id="acct" aria-haspopup="true" aria-expanded="false" aria-controls="acctm" hidden><i class="tb-av" aria-hidden="true">' + S('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.6-4 3.6-6.2 7.5-6.2s6.9 2.2 7.5 6.2"/>', 15) + '</i><span class="tb-r"></span></button>'
+        + '<div class="tb-m" id="acctm" hidden><div class="tb-mh"><b class="tb-r"></b><span class="tb-w"></span><small></small></div><a href="/admin/#team">人員與權限</a><a href="/admin/#quota">額度</a><a class="tb-m2" target="_blank" rel="noopener" href="/">打開網站</a><button type="button" class="tb-m3">切換深淺色</button><a class="tb-out" href="/cdn-cgi/access/logout">登出</a></div></div></div>';
       Ask.init();
+      const am = $('#acctm'), ab = $('#acct'), aOpen = on => { am.hidden = !on; ab.setAttribute('aria-expanded', String(on)); };
+      ab.onclick = () => aOpen(am.hidden);
+      document.addEventListener('click', e => { if (!am.hidden && !e.target.closest('.tb-a')) aOpen(false); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !am.hidden) { aOpen(false); ab.focus(); } });
+      am.addEventListener('click', e => { if (e.target.closest('a')) aOpen(false); });
+      $('.tb-m3').onclick = () => { aOpen(false); $('#thm').click(); };
+      $('.tb-out').onclick = () => { this.drop(); LS.set('fm_role', null); try { sessionStorage.removeItem('fm_ask'); } catch (e) { /* 無痕視窗 */ } };  // 登出就把這台裝置記住的資料清掉
       this.role(LS.get('fm_role') || (o.demo ? 'owner' : ''), true);
       this.set(o.pf, o.keep); paintTheme();
       $('.tb-s').addEventListener('click', e => { const a = e.target.closest('a[data-bar]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; if (O.onSwitch && O.onSwitch(a.dataset.bar)) e.preventDefault(); });
@@ -132,11 +143,12 @@
       if (!keep) LS.set('fm_admin_last', pf);
       PF = TRY[pf] ? pf : 'all'; if (Ask.box && !Ask.box.hidden && !Ask.st.msgs.length) Ask.draw();
       el.querySelectorAll('[data-bar]').forEach(a => { const on = a.dataset.bar === pf; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-      $('.tb-site').href = pf === 'morning' ? '/supply/' : '/';
+      $('.tb-site').href = $('.tb-m2').href = pf === 'morning' ? '/supply/' : '/';
     },
     // at＝資料的時間（HH:MM）；busy＝讀取中（old＝先畫的是比較舊的資料，寫出是幾點的）；at 是 null 就不顯示
     fresh(at, busy, old) { const b = $('#fresh'); b.hidden = at === null; b.classList.toggle('busy', !!busy); $('.fr-t').innerHTML = busy ? '更新中' + (at && old ? '<span class="fr-w">，先看 ' + at + ' 的</span>' : '') : at ? '<span class="fr-w">更新於 </span>' + at : '更新'; b.setAttribute('aria-label', busy ? '資料更新中' : at ? '更新於 ' + at + '，按一下重新讀取' : '重新讀取'); },
-    role(r, cached, who) { el.dataset.owner = r === 'owner' ? '1' : '0'; if (!cached) LS.set('fm_role', r || null); if (who) $('.tb-w').textContent = who; Ask.btn.hidden = r !== 'owner';
+    role(r, cached, who) { el.dataset.owner = r === 'owner' ? '1' : '0'; if (!cached) LS.set('fm_role', r || null); if (who) $('.tb-w').textContent = who; const R = ROLE[r]; $('#acct').hidden = !R; if (R) { el.querySelectorAll('.tb-r').forEach(x => { x.textContent = R[0]; }); $('.tb-mh small').textContent = R[1]; $('#acct').setAttribute('aria-label', '帳號：' + R[0]); }
+      Ask.btn.hidden = r !== 'owner';
       if (r === 'owner' ? Ask.st.open && Ask.box.hidden : !cached && !Ask.box.hidden) Ask.toggle(r === 'owner', true); }
   };
 })();
