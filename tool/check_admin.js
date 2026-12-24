@@ -3,7 +3,7 @@
 // 版面也檢查（使用者 2026-12-24：側邊選單只畫一半、字疊在一起都是使用者自己發現的）：字超出格子、表格超出卡片、直排的字、選單沒有蓋滿整個高度、停發平台被當成少發。
 // 用法：node tool/check_admin.js [網站資料夾，預設 site] [--shots 截圖資料夾] [--dark]
 //   需要 playwright-core（tool/explainer 裡 npm install 過）和 Chrome（CHROME 環境變數，或系統的 Chrome）
-//   有問題時結束碼 1。site.yml 部署前跑。
+//   有問題時結束碼 1。site.yml 部署後跑（有問題會變紅，不擋部署）。
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os');
 const root = path.join(__dirname, '..');
