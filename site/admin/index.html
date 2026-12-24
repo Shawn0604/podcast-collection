@@ -327,6 +327,7 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&(!l||l==
   .shell .subtabs { width:100%; box-sizing:border-box; max-width:1760px; margin:0 auto; padding:28px 44px 0; }
   .side { position:sticky; top:var(--hh, 56px); align-self:start; height:calc(100vh - var(--hh, 56px)); box-sizing:border-box; overflow:auto; padding:14px 10px 30px; border-right:1px solid var(--hair); scrollbar-width:thin; }
   .side h3 { font-size:12px; line-height:19px; color:var(--muted); font-weight:700; margin:16px 12px 4px; }
+  .side hr { border:0; border-top:1px solid var(--hair); margin:12px 12px 10px; }
   .side button { display:flex; align-items:center; gap:12px; width:100%; border:0; background:transparent; color:var(--ink2); font:inherit; font-size:15px; font-weight:600; line-height:23px; padding:9px 12px; border-radius:10px; cursor:pointer; text-align:left; }
   .side button:hover { background:var(--soft); color:var(--ink); }
   .side button.on { background:var(--green); color:#fff; }
@@ -2315,10 +2316,10 @@ async function renderResearch(useCached) {
     + '<ol class="rs-cyc">' + cyc.map(([t, d]) => '<li>' + (t ? '<b>' + t + '</b>' : '') + d + '</li>').join('') + '</ol>'
     + '<div class="rs-last">' + (g ? '<span>上一次 ' + md(g.date) + '</span>' + (stale ? '<span class="rs-warn">超過一週沒有更新，上週一可能沒跑完</span>' : '') : '<span>還沒跑過</span>')
     + '</div>'
-    + '<p class="note">寫稿、影片做法的實驗改成每天比、自動決定，看左邊選單的〈自動迭代〉</p></div>';
+    + '<p class="note">寫稿、影片做法的實驗改成每天比、自動決定，看上面的〈自動迭代〉</p></div>';
   // ---- AI 自動改進：2026-12-05 搬到〈自動迭代〉分頁（使用者：「這是我目前流量的重中之重」），這裡留一張連過去的小卡 ----
   const labLink = '<div class="card hl it-link"><div class="rs-ah"><h2>自動迭代</h2><button class="btn pri" type="button" data-go="iterate">打開 →</button></div>'
-    + '<p class="note">AI 自己提出要試的做法、每天用兩支影片測試、有把握才上線、上線兩週後驗收，在左邊選單的〈自動迭代〉</p></div>';
+    + '<p class="note">AI 自己提出要試的做法、每天用兩支影片測試、有把握才上線、上線兩週後驗收，在上面的〈自動迭代〉</p></div>';
   // ---- 每週模仿檢討（使用者 2026-12-02：最重要的就是模仿；學習對象不限一個帳號）----
   const im = bot.imitation || {}, L = im.latest;
   const tz8 = Date.now() + 8 * 3600e3, d8 = new Date(tz8), w8 = d8.getUTCDay(), m8 = d8.getUTCHours() * 60 + d8.getUTCMinutes();
@@ -3101,10 +3102,12 @@ async function renderMSet(force) {
 // 上面 5 個大類，每一類裡的頁面（頁面的 id 不變，舊的書籤 #reach、#subs 照樣打得開）
 // 2026-12-06 左邊 16 項合成 12 項（使用者：「分頁又很多」）：同一類的頁面放在同一項，頁面上方用小按鈕切換（頁面 id 不變，舊書籤照樣打得開）
 // NAV＝[類別, 小標題, [[選單上的名字, [頁面…]]]]
-// 2026-12-18 使用者：選題、自動迭代、讀者意見、運作、助理「沒有真的很有幫助」→ 從選單拿掉（頁面程式留著，#topics 這類網址照樣打得開）；加〈影片品質〉
-const NAV_FIVE = [['home', '首頁', [['首頁', ['home']]]], ['quality', '影片品質', [['影片品質', ['quality']]]],
-  ['content', '內容', [['發文時間表', ['schedule']], ['影片', ['videos']], ['運作流程', ['flow', 'how']]]], ['insights', '洞察報告', [['成果', ['reach']], ['受眾', ['audience']]]],
-  ['readers', '讀者', [['訂閱者', ['subs', 'growth']]]], ['set', '設定', [['管理者', ['team']], ['額度', ['quota']]]]];
+// 2026-12-18 使用者：選題、自動迭代、讀者意見、運作、助理「沒有真的很有幫助」→ 不佔選單的位置；加〈影片品質〉
+// 2026-12-25 使用者同意「選單收乾淨」：10 項變 8 項，沒有列在選單、只能打網址的 8 頁併進最接近的一項（研究有等他決定的提案，不能找不到）。每一頁都要在這裡，tool/test_admin_nav.js 會檢查
+const NAV_FIVE = [['home', '首頁', [['首頁', ['home']]]],
+  ['content', '內容', [['發文時間表', ['schedule']], ['影片', ['videos']], ['運作流程', ['flow', 'today', 'log', 'how']]]],
+  ['data', '數據', [['影片品質', ['quality', 'topics', 'research', 'iterate', 'assist']], ['成果', ['reach', 'audience']], ['訂閱者', ['subs', 'growth', 'feedback', 'menu']]]],
+  ['set', '設定', [['設定', ['team', 'quota']]]]];
 const PAGE_NAME = { home: '首頁', quality: '影片品質', quota: '額度', flow: '出片流程', topics: '選題', iterate: '自動迭代', research: '研究', schedule: '發文時間表', videos: '影片', reach: '成果', audience: '受眾',
   mhome: '首頁', mqueue: '排程', mposts: '文章', msrc: '追蹤頻道', mset: '設定',
   subs: '訂閱者', growth: '訂閱人數', feedback: '讀者意見', menu: '主題熱度', today: '今天的流程', log: '每日紀錄', assist: '助理', team: '管理者', how: '整個專案' };
@@ -3133,7 +3136,7 @@ function show(tab) {
   document.querySelectorAll('#side button[data-tab]').forEach(b => { const on = b.dataset.pages.split(' ').includes(tab); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   // 同一項裡有幾個頁面：頁面上方的小按鈕
   const ent = entryOf(tab), st = $('#subtabs');
-  if (ent && ent[1].length > 1) { st.innerHTML = ent[1].map(id => '<button type="button" data-sub="' + id + '"' + (id === tab ? ' class="on" aria-current="page"' : '') + '>' + PAGE_NAME[id] + '</button>').join(''); st.hidden = false; }
+  if (ent && ent[1].length > 1) { st.innerHTML = ent[1].map(id => '<button type="button" data-sub="' + id + '"' + (id === tab ? ' class="on" aria-current="page"' : '') + '>' + PAGE_NAME[id] + '</button>').join(''); st.hidden = false; const on = st.querySelector('.on'); st.scrollLeft = on.offsetLeft + on.offsetWidth / 2 - st.offsetWidth / 2; }
   else { st.hidden = true; st.innerHTML = ''; }
   sideOpen(false);
   history.replaceState(null, '', tab === 'home' ? '#' : '#' + tab);
@@ -3158,7 +3161,7 @@ function setPF(pf) {
   buildSide();
 }
 function buildSide() {
-$('#side').innerHTML = NAV.map(g => (g[2].length > 1 || g[1] !== g[2][0][0] ? '<h3>' + g[1] + '</h3>' : '') + g[2].map(([t, ps]) => '<button type="button" data-tab="' + ps[0] + '" data-pages="' + ps.join(' ') + '">' + iconSVG(ps[0]) + '<span>' + t + '</span></button>').join('')).join('');
+$('#side').innerHTML = NAV.map((g, i) => (g[2].length > 1 || g[1] !== g[2][0][0] ? '<h3>' + g[1] + '</h3>' : i ? '<hr>' : '') + g[2].map(([t, ps]) => '<button type="button" data-tab="' + ps[0] + '" data-pages="' + ps.join(' ') + '">' + iconSVG(t === '設定' ? 'mset' : ps[0]) + '<span>' + t + '</span></button>').join('')).join('');
 }
 setPF(PF);
 $('#subtabs').addEventListener('click', e => { const b = e.target.closest('button[data-sub]'); if (b) show(b.dataset.sub); });

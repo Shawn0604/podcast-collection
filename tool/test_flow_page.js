@@ -23,7 +23,7 @@ same('retryAll', grab('tool/short_video.py', /VOICE_RETRY_ALL = (\d+)/));
 same('retryScene', grab('tool/short_video.py', /VOICE_RETRY = (\d+)/));
 
 // 選單、標題、畫面都有這一頁
-for (const re of [/\['運作流程', \['flow', 'how'\]\]/, /flow: '出片流程'/, /flow: renderFlow/]) assert(re.test(html), 'index.html 少了 ' + re);
+for (const re of [/\['運作流程', \['flow', (?:'\w+', )*'how'\]\]/, /flow: '出片流程'/, /flow: renderFlow/]) assert(re.test(html), 'index.html 少了 ' + re);
 
 // 叫法：12/21 起傍晚那批（5–10）叫獨立短片 1–6；早上剪的 1–4 仍叫精華（使用者 2026-12-24：「這應該不是精華了吧，不是每個都獨立的嗎」）
 const R = require(path.join(root, 'site/admin/rules.js')), T = require(path.join(root, 'site/admin/timeline.js'));
