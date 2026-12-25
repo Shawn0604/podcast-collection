@@ -35,8 +35,11 @@ assert.equal((await AA.ask({ text: '  ', key: 'k' })).ok, false);
 assert.equal((await AA.ask({ text: 'a' })).ok, false);
 assert.deepEqual(AA.englishView({ picks: [{ id: 'a', zh: '甲' }, { id: 'b', zh: '乙', channel: 'c' }], feedback: { a: -1 } }).title, '乙');
 // 答完的下一步：跟著查了什麼變、問過的不再放、有失敗的才提補發、每一份資料都有
-{ const n = AA.nextSteps(['today_status'], '12/24 都發出去了', ['下一支影片幾點發']); assert.deepEqual([n.next, n.go], [['昨天的成績怎麼樣', '這週哪條線落後，先做哪個'], [{ t: '今天的流程', u: '/admin/#today' }]]);
+{ const n = AA.nextSteps(['today_status'], '12/24 都發出去了', ['下一支影片幾點發']); assert.deepEqual([n.next, n.go], [['昨天的成績怎麼樣', '這週哪條線落後，先做哪個', '這週數據和上週比怎麼樣'], [{ t: '今天的流程', u: '/admin/#today' }]]);
   assert.equal(AA.nextSteps(['today_status'], 'Facebook 沒發出去', []).next[0], '失敗的可以補發嗎'); assert.ok(!AA.nextSteps(['today_status'], '沒有失敗的工作', []).next.includes('失敗的可以補發嗎'));
+  assert.equal(AA.nextSteps(['shorts_performance'], 'x', ['哪個平台的觀看最多', '目前在測什麼，有結果了嗎', '這週數據和上週比怎麼樣']).next.length, 3);
+  assert.equal(AA.plain('目前各項工作執行順利，今天沒有需要你處理的事情'), '今天沒有需要你處理的事情'); assert.equal(AA.plain('各項工作都有紀錄，2 項失敗'), '各項工作都有紀錄，2 項失敗');
+  { const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), v = AA.jobView({ rows: [{ date: day(20), company: '甲', title: 'x', status: '已投遞' }, { date: day(3), company: '乙', title: 'y', status: '已投遞' }] }); assert.ok(v.longestWaitDays >= 19 && v.longestWaitDays <= 21); }
   assert.equal(AA.nextSteps([], '早安', []).next.length, 3); assert.deepEqual(Object.keys(AA.TOOL_NAME).filter(k => !AA.NEXT[k]), []);
   const { PAGES } = await import('../site/admin/find.js').then(m => m.default || m), ok = new Set(PAGES.map(p => (p[0] === 'five' || p[0] === 'morning' ? '/admin/#' : '/admin/boss/#') + p[1]).concat('/admin/boss/'));
   assert.deepEqual(Object.values(AA.NEXT).map(x => x[1]).filter(u => u && !ok.has(u)), [], '連到的頁面要真的有');

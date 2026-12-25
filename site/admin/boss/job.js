@@ -37,7 +37,7 @@
       const w = (a, b) => { const x = m.rows.filter(r => r.age >= a && r.age < b); return [x.filter(r => r.cat === WANT).length, x.length]; }, now = w(0, 7), old = w(7, 14), newest = m.rows.find(r => r.cat === WANT);
       const sat = new Date(today + 'T12:00:00Z').getUTCDay() === 6;
       const own = newest ? '上一封是' + (newest.age > 2 ? ' ' : '') + rel(newest.age) + '投的 ' + newest.title.split('|')[0].trim() : '';
-      return { key: 'focus', own, title: (sat ? '今天' : '這週六') + '先投 IT 支援兼職，最近 ' + n + ' 封只有 ' + want + ' 封', why: [
+      return { key: 'focus', own, title: (sat ? '今天' : '這週六') + '先投 IT 支援兼職，最近投的 ' + n + ' 封裡這類只有 ' + want + ' 封', why: [
         now[1] && old[1] ? '近 7 天 ' + now[1] + ' 封裡有 ' + now[0] + ' 封，前 7 天 ' + old[1] + ' 封裡有 ' + old[0] + ' 封' : '',
         own || '到現在還沒投過這一類',
         far[1] ? '投最多的是' + NAME[far[0]] + '，' + far[1] + ' 封' + (pt ? '；寫明兼職或 Casual 的 ' + pt + ' 封' : '；沒有一封寫明兼職或 Casual') : ''].filter(Boolean) };

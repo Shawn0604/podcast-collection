@@ -74,7 +74,7 @@ export function readers(env, origin) {
     daily_issue: async () => AD.issueView(await pub('/latest.json')),
     motivation: async a => AD.motivationView(await pub('/admin/boss/motivation.json'), a && a.topic, now),
     weather: AD.weather,
-    today_status: async () => { const [c, mem] = await Promise.all([C(), MEM()]); return { summary: statusText(c, now, mem, {}), detail: snapshot(c, now, mem) }; },
+    today_status: async () => { const [c, mem, bot, latest] = await Promise.all([C(), MEM(), BOT(), pub('/latest.json')]); return { notice: V.notices(bot, latest, c.OV.today), summary: statusText(c, now, mem, {}), detail: snapshot(c, now, mem) }; },
     yesterday_report: async () => { const [c, mem, reach] = await Promise.all([C(), MEM(), REACH()]); return dailyReport(c, prevDay(c.OV.today), now, mem, reach); },
     growth_stats: async () => { const [c, reach] = await Promise.all([C(), REACH()]); return V.stats(c.OV, reach, mel); },
     subscribers: async () => { const o = (await C()).OV; const out = { active: o.active, new7: o.new7, left7: o.left7, waves: o.waves };

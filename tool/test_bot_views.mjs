@@ -83,6 +83,10 @@ for (const re of [/第一階段：只量、不改/, /進度 ▓▓░░░ 2／
 bot.playbook[1].status = '測試中'; bot.experiments = ['R2：單數日用新標題（12/7 開始）']; bot.proposals = [{ id: '2026-12-21-1' }];
 ln = strip(V.learning(bot));
 for (const re of [/第二階段：一次試一件事/, /等你決定　1 條（下面各一則，有按鈕）/, /🧪 R2/, /• R2：單數日用新標題/]) assert.ok(re.test(ln), re + '\n' + ln);
+bot.learning.coverage.shorts_with_24h = 34; ln = strip(V.learning(bot)); assert.ok(/已經量到 34 支/.test(ln) && !/34／5/.test(ln), ln);
+{ const B = { topics: { alerts: [{ day: '2026-12-24', low: true, mains: 1, clips: 5, total: 2914 }] } };
+  assert.deepStrictEqual(V.notices(B, { date: '2026-12-25', items: 1 }, '2026-12-25'), ['12/24 1 支影片和 5 支短片觀看偏低，合計 2914 次', '今天這期只有 1 則新聞，平常是 3–4 則']);
+  assert.deepStrictEqual([V.notices(B, { date: '2026-12-25', items: 3 }, '2026-12-28'), V.notices({}, null, '2026-12-25'), V.notices(null, { date: '2026-12-24', items: 1 }, '2026-12-25')], [[], [], []]); }
 assert.ok(/週一週報・11\/27\n第一行/.test(strip(V.weekly(bot))));
 assert.ok(/還沒有週一週報/.test(V.weekly({})));
 assert.ok(V.help().split('\n').filter(l => /^\S+ \S+：/.test(l)).length >= 8);

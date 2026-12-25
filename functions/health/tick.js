@@ -128,10 +128,11 @@ export function dailyReport(c, date, now, st, reach) {
   L.push('📰 <b>今天這期</b>');
   L.push(by('content').map(y => DOT[y.s] + ' ' + esc(y.x.node.replace(/版$/, ''))).join('　'));
   L.push('');
-  L.push('✉️ <b>寄給讀者</b>');
+  const sum = k => by('mail').reduce((a, y) => a + (off(y) ? 0 : Number((y.x.run || {})[k]) || 0), 0), nl = sum('line');  // 合計先算好：讓助手自己加會把 Email 和 LINE 混在一起
+  L.push('✉️ <b>寄給讀者</b>　Email 共 ' + sum('sent') + ' 封' + (nl ? '，LINE 共 ' + nl + ' 則' : ''));
   by('mail').forEach(y => {
     const r = y.x.run || {};
-    L.push(DOT[y.s] + ' ' + esc(y.x.node) + '　' + (off(y) ? esc(y.x.short || '沒有讀者') : 'Email ' + (r.sent || 0) + (r.line ? '・LINE ' + r.line : '')));
+    L.push(DOT[y.s] + ' ' + esc(y.x.node) + '　' + (off(y) ? esc(y.x.short || '沒有讀者') : 'Email ' + (r.sent || 0) + ' 封' + (r.line ? '・LINE ' + r.line + ' 則' : '')));
   });
   L.push('');
   L.push('📣 <b>貼到社群</b>');

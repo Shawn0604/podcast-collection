@@ -153,7 +153,7 @@ r = await go({ items: { [yest + ':social']: { at: 1, fix: 1, ok: 1 }, [yest + ':
 assert.strictEqual(r.out.messages.length, 1);
 const rep = r.out.messages[0].text.replace(/<[^>]+>/g, '');
 assert.ok(!r.out.messages[0].silent, 'report rings');
-for (const re of [/早上五分鐘・日報\n11\/26（四）/, /🟢 全部順利・10 項都成功/, /🟢 中文　🟢 英文亞洲　🟢 英文歐洲　🟢 英文美洲/, /🟢 亞洲　Email 3\n/, /🟢 美洲　Email 1/, /⚪ 歐洲　沒有寄送紀錄/,
+for (const re of [/早上五分鐘・日報\n11\/26（四）/, /🟢 全部順利・10 項都成功/, /🟢 中文　🟢 英文亞洲　🟢 英文歐洲　🟢 英文美洲/, /寄給讀者　Email 共 4 封\n/, /🟢 亞洲　Email 3 封\n/, /🟢 美洲　Email 1 封/, /⚪ 歐洲　沒有寄送紀錄/,
   /🟢 圖文 4\/4　🟢 中文短影音 4\/4/, /自己處理 1 件・交給 Claude 1 件/, /訂閱　15 位\n昨天 \+2 \/ −1・近 7 天 \+11 \/ −0/, /👍 3・👎 0・留言 1/, /貼文觀看 1,234・網站造訪 87/]) assert.ok(re.test(rep), re + '\n' + rep);
 assert.deepStrictEqual(r.out.messages[0].buttons.inline_keyboard[0].map(b => b.url), ['https://fiveminute.today/admin/', 'https://fiveminute.today/issues/' + yest + '/']);
 r = await go(r.st, at('08:20'));

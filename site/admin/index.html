@@ -945,7 +945,7 @@ function paintToday() {
 const cutTxt = (t, n) => { t = String(t || '（沒有文字）'); return t.length > n ? t.slice(0, n) + '…' : t; };
 function todayTips(o, jobs, today, issueOk, wd) {
   const tips = [];
-  if (issueOk && wd !== 0 && o.latest.items != null && Number(o.latest.items) <= 1) tips.push({ k: 'few:' + today, lvl: 'warn', text: '今天這期只有 ' + o.latest.items + ' 則新聞，平常是 3–4 則，確認一下內容　<a href="/issues/' + esc(today) + '/" target="_blank" rel="noopener">看這期 ↗</a>' });
+  if (issueOk && wd !== 0 && o.latest.items != null && Number(o.latest.items) <= 1) tips.push({ k: 'few:' + today, fyi: 1, lvl: 'warn', text: '今天這期只有 ' + o.latest.items + ' 則新聞，平常是 3–4 則　<a href="/issues/' + esc(today) + '/" target="_blank" rel="noopener">看這期 ↗</a>' });
   const other = ['live', 'live-europe', 'live-americas'].flatMap(m => waveRuns(o.runs, today, m).otherErrs);
   [...new Set(other)].forEach(e => tips.push({ k: 'mailmsg:' + today + tipId(e), lvl: 'warn', text: '寄信時的訊息：' + esc(e) }));
   const pf = dayRuns(o.runs, today).pf;
@@ -954,7 +954,7 @@ function todayTips(o, jobs, today, issueOk, wd) {
   if (q && q.limit && perMonth > q.limit) tips.push({ k: 'line:' + today.slice(0, 7), lvl: 'warn', text: 'LINE 讀者每月大約要 ' + perMonth + ' 則推播，超過免費上限 ' + q.limit + ' 則' });
   else if (q && q.limit && q.used >= q.limit * 0.9) tips.push({ k: 'lineused:' + today.slice(0, 7), lvl: 'warn', text: 'LINE 本月推播已用 ' + q.used + '／' + q.limit + ' 則' });
   const weak = weakShorts(REACH, -3);  // 好幾支合成一條，原因只寫一次
-  if (weak.length) tips.push({ k: 'weak:' + tipId(weak.map(x => x.url || x.title).sort().join()), lvl: 'warn', text: 'Facebook 幾乎沒推的影片 ' + weak.length + ' 支：<br>' + weak.slice(0, 3).map(x => md(x.date) + '「' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(cutTxt(x.title, 18)) + '</a>' : esc(cutTxt(x.title, 18))) + '」<span class="nb">' + x.views + ' 次</span>').join('<br>') + (weak.length > 3 ? '<br>還有 ' + (weak.length - 3) + ' 支' : '') + '<br><span class="note">' + WEAK_WHY + '；到<a data-go="reach">成果</a>看全部</span>' });
+  if (weak.length) tips.push({ k: 'weak:' + tipId(weak.map(x => x.url || x.title).sort().join()), fyi: 1, lvl: 'warn', text: 'Facebook 幾乎沒推的影片 ' + weak.length + ' 支：<br>' + weak.slice(0, 3).map(x => md(x.date) + '「' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(cutTxt(x.title, 18)) + '</a>' : esc(cutTxt(x.title, 18))) + '」<span class="nb">' + x.views + ' 次</span>').join('<br>') + (weak.length > 3 ? '<br>還有 ' + (weak.length - 3) + ' 支' : '') + '<br><span class="note">' + WEAK_WHY + '；到<a data-go="reach">成果</a>看全部</span>' });
   const tk = o.social && o.social.token;
   if (tk && tk.status === 'failed') tips.push({ k: 'token:' + tipId(tk.time), lvl: 'bad', text: 'Threads 權杖更新失敗（' + esc(tk.time) + '）：' + esc(tk.note.slice(0, 100)) });
   SCHED.forEach(s => { const r = lastDone(jobs, s.wf); if (s.wf && s.wf !== 'mail.yml' && s.wf !== 'short.yml' && r && r.conclusion !== 'success' && r.conclusion !== 'skipped') tips.push({ k: 'job:' + s.wf + ':' + r.id, fix: r.conclusion === 'failure' && !['docs.yml', 'approve.yml', 'plan.yml'].includes(s.wf) ? { wf: s.wf, name: s.name } : null, lvl: 'bad', text: '<b>' + s.name + '</b>最近一次失敗，' + (tpDate(r.created) === today ? '' : md(tpDate(r.created)) + ' ') + dualTxt(Date.parse(r.created)) + '　<a href="' + esc(r.url) + '" target="_blank" rel="noopener">記錄 ↗</a>' }); });
@@ -1727,14 +1727,14 @@ async function renderHome(force) {
 function homeAlertTip(today) {
   const al = ((TOPICS || {}).alerts || [])[0];
   if (!al || !al.low || al.day < dayShift(today, -2)) return [];
-  return [{ k: 'traffic:' + al.day, lvl: 'bad', text: '<b>流量警示</b>：' + md(al.day) + ' ' + al.mains + ' 支影片' + (al.clips ? '＋' + al.clips + ' 支短片' : '') + '都沒起來（合計 ' + nfmt(al.total) + ' 次觀看）' + (al.why ? '・' + esc(al.why) : '') + '　<a data-go="topics">看選題</a>' }];
+  return [{ k: 'traffic:' + al.day, fyi: 1, lvl: 'bad', text: '<b>流量警示</b>：' + md(al.day) + ' ' + al.mains + ' 支影片' + (al.clips ? '＋' + al.clips + ' 支短片' : '') + '都沒起來（合計 ' + nfmt(al.total) + ' 次觀看）' + (al.why ? '・' + esc(al.why) : '') + '　<a data-go="topics">看選題</a>' }];
 }
 // 有平台沒發出去的影片：最多列 3 支，其他到〈影片〉看
 function missTips(vs, pfName) {
-  const all = vs.map(v => ({ k: 'miss:' + tipId(v.date + v.title + v.miss), lvl: 'warn', text: md(v.date) + ' ' + esc(kindName(v)) + '「' + esc(v.title.slice(0, 22)) + '」少發 ' + v.miss.map(pfName).join('、'), sub: '發出超過一天，不會再補發' }));
+  const all = vs.map(v => ({ k: 'miss:' + tipId(v.date + v.title + v.miss), fyi: 1, lvl: 'warn', text: md(v.date) + ' ' + esc(kindName(v)) + '「' + esc(v.title.slice(0, 22)) + '」少發 ' + v.miss.map(pfName).join('、'), sub: '發出超過一天，不會再補發' }));
   const hid = all.filter(t => HIDE[t.k]), out = all.filter(t => !HIDE[t.k]);
   vs = out.slice(); out.length = Math.min(3, out.length);
-  if (vs.length > 3) out.push({ lvl: 'warn', text: '還有 ' + (vs.length - 3) + ' 支有平台沒發出去　<a data-go="videos">看影片</a>' });
+  if (vs.length > 3) out.push({ fyi: 1, lvl: 'warn', text: '還有 ' + (vs.length - 3) + ' 支有平台沒發出去　<a data-go="videos">看影片</a>' });
   return out.concat(hid);
 }
 // ===== 待辦事項：要你處理（重跑、收起來）、正在處理、已自動修好（使用者 2026-12-25）=====
@@ -1753,8 +1753,8 @@ function itemTip(x, s, now) {
   return { k: x.date + ':' + x.key + ':' + s, rec: x.date + ':' + x.key, lvl: s === 'fail' ? 'bad' : 'warn', text: '<b>' + x.label + '</b>' + (s === 'partial' ? '只完成一部分' : '沒有成功'), sub: what, go: 'today', fix: ok ? { key: x.key, name: x.label, label: f.label } : null };
 }
 function todoHTML(todo, today, now) {
-  const act = can('full'), busy = [], need = [], hid = [];
-  todo.forEach(t => { const b = todoBusy(t.rec || t.k, HREC, SENT, now); if (HIDE[t.k]) hid.push(t); else if (b) busy.push([t, b]); else need.push(t); });
+  const act = can('full'), busy = [], need = [], info = [], hid = [];  // info＝知道就好：按了也不能怎樣的（流量低、過了補發時間），不算進要你處理的數字（2026-12-25）
+  todo.forEach(t => { const b = todoBusy(t.rec || t.k, HREC, SENT, now); if (HIDE[t.k]) hid.push(t); else if (b) busy.push([t, b]); else (t.fyi ? info : need).push(t); });
   const rank = t => act && t.fix ? 0 : t.lvl === 'bad' ? 1 : 2; need.sort((a, b) => rank(a) - rank(b));  // 按得動的排前面
   const fixed = todoFixed(HREC, JOBS, today, todo.map(t => t.rec || t.k));
   const more = t => t.go ? '<a class="lnk" data-go="' + t.go + '">看細節</a>' : '';
@@ -1764,6 +1764,7 @@ function todoHTML(todo, today, now) {
   const h3 = (t, n) => '<h3>' + t + ' <span>' + n + '</span></h3>';
   return '<h2>要你處理' + (need.length ? '　<span class="tag ' + (need.some(t => t.lvl === 'bad') ? 'unsubscribed' : 'pending') + '">' + need.length + '</span>' : '') + '</h2>'
     + (need.length ? need.map(t => row(t, t.sub, (act && t.fix ? '<button type="button" class="btn sm pri" data-fix="' + esc(t.k) + '">重跑</button>' : '') + more(t) + (act && t.k ? '<button type="button" class="td-x" data-hide="' + esc(t.k) + '">收起來</button>' : ''))).join('') : '<p class="empty" style="margin:0">目前沒有要你處理的事</p>')
+    + (info.length ? h3('知道就好', info.length) + info.map(t => row(t, t.sub, act && t.k ? '<button type="button" class="td-x" data-hide="' + esc(t.k) + '">收起來</button>' : '')).join('') : '')
     + (busy.length ? h3('正在處理', busy.length) + busy.map(([t, b]) => row(t, how(b), more(t))).join('') : '')
     + (fixed.length ? h3('今天已自動修好', fixed.length) + fixed.map(f => row({ text: esc(fname(f)) }, (f.by === 'claude' ? '交給 Claude 處理' : esc(f.label.replace(/（.*）$/, '')) || '值班助理處理') + (f.ok ? '，' + auHM(f.ok) + ' 恢復' : '，已恢復'))).join('') : '')
     + (hid.length ? '<details' + (HIDE_OPEN ? ' open' : '') + '><summary>收起來的 ' + hid.length + ' 件</summary>' + hid.map(t => row(t, '', act ? '<button type="button" class="td-x" data-show="' + esc(t.k) + '">放回</button>' : '')).join('') + '</details>' : '');
