@@ -47,19 +47,20 @@
     return { now: V.find(v => v.d === t) || null, days: V.length, n: w.reduce((s, v) => s + v.n, 0), all: w.reduce((s, v) => s + v.all, 0) };
   }
   // 漸進（12-25 使用者：「我希望是大概1分鐘左右的英文聽力」「當然我之後可以聽長一點的 但就是漸進」）：一次聽多長照成績，最近 5 天答對八成就加長，連 3 天不到一半就退一級
+  // 12-26 使用者：「題目有點難 我希望是漸進式的」→ 最前面加一階簡單題（one.z，兩個選項、答案直接聽得到），3 天就能升；一次只變難一樣：先變題目，再變長度
   // 只看今天以前的，今天答完不會變長；日期從改成 1 分鐘那天算起
-  const LEN = [60, 90, 120, 180], UP = 5, FROM = dayNo('2026-12-26');
+  const LEN = [60, 60, 90, 120, 180], UP = [3, 5, 5, 5, 5], FROM = dayNo('2026-12-26');
   function level(S, today) {
     const t = dayNo(today), V = Object.keys(S.card || {}).filter(k => /^v\d{8}$/.test(k)).map(k => parse(S.card[k])).filter(c => c && c.last >= FROM && c.last < t).map(c => ({ n: c.g, all: c.due - 99990, d: c.last })).sort((a, b) => a.d - b.d);
     let l = 0, w = [], dir = 0; const rate = a => a.reduce((s, v) => s + v.n, 0) / a.reduce((s, v) => s + v.all, 0);
     for (const v of V) {
       w.push(v);
-      if (l < LEN.length - 1 && w.length >= UP && rate(w.slice(-UP)) >= .8) { l++; w = []; dir = 1; } else if (l && w.length >= 3 && rate(w.slice(-3)) < .5) { l--; w = []; dir = -1; }
+      if (l < LEN.length - 1 && w.length >= UP[l] && rate(w.slice(-UP[l])) >= .8) { l++; w = []; dir = 1; } else if (l && w.length >= 3 && rate(w.slice(-3)) < .5) { l--; w = []; dir = -1; }
     }
-    return { l, len: LEN[l], next: LEN[l + 1] || 0, n: w.length, left: Math.max(0, UP - w.length), dir: w.length ? 0 : dir };
+    return { l, easy: !l, up: UP[l], len: LEN[l], next: LEN[l + 1] || 0, n: w.length, left: Math.max(0, UP[l] - w.length), dir: w.length ? 0 : dir };
   }
   // 今天聽到哪一秒、考哪幾題：影片沒有那麼長的段落就用最長的
-  function cut(o, S, today) { const e = o.e[Math.min(level(S, today).l, o.e.length - 1)]; return { s: o.s, e, len: e - o.s, q: o.q.filter(q => q.t < e - 2) }; }
+  function cut(o, S, today) { const v = level(S, today), e = o.e[Math.min(Math.max(0, v.l - 1), o.e.length - 1)], easy = !!(v.easy && o.z && o.z.length); return { s: o.s, e, len: e - o.s, easy, q: easy ? o.z : o.q.filter(q => q.t < e - 2) }; }
   const mins = s => { const h = Math.max(2, Math.round(s / 30)); return h % 2 ? (h - 1) / 2 + ' 分半' : h / 2 + ' 分鐘'; };
   // 今天的勵志：沒讀過的裡面一天換一支，沒按讀過明天也會換；手機、電腦、早晨信同一支
   function daily(items, seen, today) { const l = (items || []).filter(x => !seen(x)), a = l.length ? l : items || []; return a.length ? a[dayNo(today) % a.length] : null; }
