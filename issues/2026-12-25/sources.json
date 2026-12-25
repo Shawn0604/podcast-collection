@@ -1,0 +1,53 @@
+{
+ "date": "2026-12-25",
+ "items": [
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "中央社",
+   "title": "台股平安夜漲 768 點，外資買回 253 億元",
+   "url": "https://www.cna.com.tw/news/afe/202612240146.aspx",
+   "length": "約 2 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "台股平安夜反彈",
+   "published": "2026-12-24",
+   "tier": "原始報導",
+   "confirm": "https://www.ftnn.com.tw/news/608120",
+   "why": "12/23 寫過美中晶片戰讓台股重挫，這是後續：外資轉買、跌幅回補一部分"
+  },
+  {
+   "section": "calendar",
+   "type": "新聞",
+   "source": "路透（LINE TODAY 刊載）",
+   "title": "中國商務部：中美將朝延長貿易休戰努力",
+   "url": "https://today.line.me/tw/v3/article/j792ODx",
+   "length": "約 2 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美中貿易休戰 1/10 到期",
+   "published": "2026-12-17",
+   "tier": "原始報導",
+   "confirm": "https://scmp.com/economy/global-economy/article/3378449/beijing-confirms-further-extension-us-china-trade-truce",
+   "why": "美中關稅和稀土出口豁免靠這份休戰撐著，1/10 到期前的延長細節會影響明年關稅方向"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BLS",
+   "title": "美國 12 月就業報告",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "美國 12 月就業報告"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BLS",
+   "title": "美國 12 月物價（CPI）",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "美國 12 月物價"
+  }
+ ]
+}
