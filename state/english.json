@@ -30,8 +30,9 @@
        "How he learned to make coffee"
       ],
       "a": 1,
-      "t": 156,
-      "x": "He was selling to a customer in Seattle called Starbucks"
+      "t": 166,
+      "x": "He was selling to a customer in Seattle called Starbucks",
+      "k": "They needed someone like me"
      },
      {
       "q": "Why did he leave Xerox?",
@@ -42,7 +43,8 @@
       ],
       "a": 2,
       "t": 136,
-      "x": "He did not fit in a very structured environment"
+      "x": "He did not fit in a very structured environment",
+      "k": "I just didn't feel I belonged"
      },
      {
       "q": "What did Starbucks mainly sell in 1982?",
@@ -52,8 +54,9 @@
        "Coffee machines"
       ],
       "a": 0,
-      "t": 176,
-      "x": "The core business was ground coffee for home use"
+      "t": 177,
+      "x": "The core business was ground coffee for home use",
+      "k": "Roasted coffee for home use"
      },
      {
       "q": "What did he notice in Italy?",
@@ -64,7 +67,8 @@
       ],
       "a": 1,
       "t": 192,
-      "x": "Coffee bars were everywhere, and people met there"
+      "x": "Coffee bars were everywhere, and people met there",
+      "k": "The sense of community"
      },
      {
       "q": "What did the founders do with his idea?",
@@ -74,8 +78,9 @@
        "They rejected it for two years"
       ],
       "a": 2,
-      "t": 232,
-      "x": "They rejected it, so he left and started his own"
+      "t": 233,
+      "x": "They rejected it, so he left and started his own",
+      "k": "Rejected it over a period of two years"
      },
      {
       "q": "How many stores did Starbucks have when he bought it?",
@@ -86,7 +91,8 @@
       ],
       "a": 0,
       "t": 262,
-      "x": "Six stores for 3.8 million dollars"
+      "x": "Six stores for 3.8 million dollars",
+      "k": "They had six stores"
      }
     ],
     "ph": [
@@ -121,8 +127,9 @@
        "Where he was born"
       ],
       "a": 0,
-      "t": 132,
-      "x": "He says he worked at Xerox for a number of years"
+      "t": 133,
+      "x": "He says he worked at Xerox for a number of years",
+      "k": "I worked there for a number of years"
      },
      {
       "q": "Which city was Starbucks in?",
@@ -131,8 +138,9 @@
        "Seattle"
       ],
       "a": 1,
-      "t": 154,
-      "x": "Starbucks was a customer in Seattle, Washington"
+      "t": 153,
+      "x": "Starbucks was a customer in Seattle, Washington",
+      "k": "A customer in Seattle Washington"
      },
      {
       "q": "How many stores did Starbucks have?",
@@ -142,7 +150,8 @@
       ],
       "a": 1,
       "t": 173,
-      "x": "Starbucks had only three stores in 1982"
+      "x": "Starbucks had only three stores in 1982",
+      "k": "Starbucks had three stores"
      }
     ]
    }
@@ -178,7 +187,8 @@
       ],
       "a": 1,
       "t": 103,
-      "x": "No loyalty program, no online shopping, and a smaller selection"
+      "x": "No loyalty program, no online shopping, and a smaller selection",
+      "k": "There's no loyalty program"
      },
      {
       "q": "What do some fans do with its products?",
@@ -189,7 +199,8 @@
       ],
       "a": 0,
       "t": 120,
-      "x": "They sell them on eBay for much more than the store price"
+      "x": "They sell them on eBay for much more than the store price",
+      "k": "On places like eBay"
      },
      {
       "q": "What can it control by selling its own brands?",
@@ -200,7 +211,8 @@
       ],
       "a": 2,
       "t": 153,
-      "x": "Its own brands give it control of its supply chain"
+      "x": "Its own brands give it control of its supply chain",
+      "k": "Control its own supply chain"
      },
      {
       "q": "Who does it buy from when it can?",
@@ -210,8 +222,9 @@
        "Companies in the middle"
       ],
       "a": 1,
-      "t": 162,
-      "x": "It buys directly, so there is no middleman to pay"
+      "t": 163,
+      "x": "It buys directly, so there is no middleman to pay",
+      "k": "Directly from producers and manufacturers"
      },
      {
       "q": "What happens to products that do not sell well?",
@@ -221,8 +234,9 @@
        "They get a new name"
       ],
       "a": 0,
-      "t": 218,
-      "x": "They are removed to make room for something better"
+      "t": 222,
+      "x": "They are removed to make room for something better",
+      "k": "They remove them from their shelves"
      },
      {
       "q": "When does Trader Joe's say it makes money?",
@@ -233,7 +247,8 @@
       ],
       "a": 2,
       "t": 233,
-      "x": "Some stores charge brands to stock products, but it says it does not"
+      "x": "Some stores charge brands to stock products, but it says it does not",
+      "k": "Only makes money when customers make a purchase"
      }
     ],
     "ph": [
@@ -268,8 +283,9 @@
        "Low prices"
       ],
       "a": 0,
-      "t": 102,
-      "x": "There is no online shopping platform"
+      "t": 104,
+      "x": "There is no online shopping platform",
+      "k": "No online shopping platform"
      },
      {
       "q": "Where do some fans sell the products?",
@@ -278,8 +294,9 @@
        "On eBay"
       ],
       "a": 1,
-      "t": 118,
-      "x": "They sell them on places like eBay"
+      "t": 120,
+      "x": "They sell them on places like eBay",
+      "k": "On places like eBay"
      },
      {
       "q": "How do customers choose a sauce there?",
@@ -288,8 +305,9 @@
        "Slowly"
       ],
       "a": 0,
-      "t": 144,
-      "x": "With fewer options, they can quickly select one"
+      "t": 146,
+      "x": "With fewer options, they can quickly select one",
+      "k": "Can quickly select one"
      }
     ]
    }
@@ -325,7 +343,8 @@
       ],
       "a": 1,
       "t": 177,
-      "x": "Steve cared about products and wanted to sell to normal people"
+      "x": "Steve cared about products and wanted to sell to normal people",
+      "k": "I love that vision"
      },
      {
       "q": "What did Steve believe about small teams?",
@@ -336,7 +355,8 @@
       ],
       "a": 0,
       "t": 173,
-      "x": "He believed that small teams could do amazing work"
+      "x": "He believed that small teams could do amazing work",
+      "k": "Small teams could do amazing work"
      },
      {
       "q": "What did others think about selling to consumers?",
@@ -347,7 +367,8 @@
       ],
       "a": 2,
       "t": 195,
-      "x": "Everyone else was selling to big companies"
+      "x": "Everyone else was selling to big companies",
+      "k": "You could not make any money"
      },
      {
       "q": "How was Apple doing at that time?",
@@ -358,7 +379,8 @@
       ],
       "a": 2,
       "t": 220,
-      "x": "It was close to bankruptcy, and people told him not to go"
+      "x": "It was close to bankruptcy, and people told him not to go",
+      "k": "On the verge of bankruptcy"
      },
      {
       "q": "What kind of people does he say you should hire?",
@@ -369,7 +391,8 @@
       ],
       "a": 1,
       "t": 281,
-      "x": "The best people challenge you and can do what you cannot"
+      "x": "The best people challenge you and can do what you cannot",
+      "k": "Have skills that you don't"
      },
      {
       "q": "What happened when he and Steve talked?",
@@ -380,7 +403,8 @@
       ],
       "a": 0,
       "t": 319,
-      "x": "They both changed their minds about many things"
+      "x": "They both changed their minds about many things",
+      "k": "He changed my mind about a lot"
      }
     ],
     "ph": [
@@ -415,8 +439,9 @@
        "I hate it"
       ],
       "a": 0,
-      "t": 175,
-      "x": "He says, I love that vision"
+      "t": 177,
+      "x": "He says, I love that vision",
+      "k": "I love that vision"
      },
      {
       "q": "What size of team can do amazing work?",
@@ -426,7 +451,8 @@
       ],
       "a": 1,
       "t": 173,
-      "x": "Steve believed that small teams could do amazing work"
+      "x": "Steve believed that small teams could do amazing work",
+      "k": "Small teams could do amazing work"
      },
      {
       "q": "Who did Steve want to sell to?",
@@ -435,8 +461,9 @@
        "Big companies"
       ],
       "a": 0,
-      "t": 186,
-      "x": "He wanted Apple to focus on consumers again"
+      "t": 187,
+      "x": "He wanted Apple to focus on consumers again",
+      "k": "Refocus Apple on consumers"
      }
     ]
    }

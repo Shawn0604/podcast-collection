@@ -22,6 +22,7 @@ const W = [60, 90, 120, 180], han = /[\u4e00-\u9fff]/, made = talks.filter(t => 
 for (const t of talks) { A.ok(t.sec >= 130 && t.sec <= 560 && t.zh && t.tag && t.channel && !t.notes, t.id); const o = t.one; if (!o) continue;
   A.ok(!han.test(JSON.stringify(o)) && o.h && o.who, t.id + ' 只能有英文'); A.ok(o.e[0] - o.s >= 42 && o.e[0] - o.s <= 78 && o.e.length <= W.length && o.e.every((e, i) => e <= t.sec + 1 && (!i || e > o.e[i - 1])), t.id);
   o.e.forEach((e, i) => A.ok(o.q.filter(q => q.t < e - 2).length >= 2 + i, t.id + ' 第 ' + i + ' 段題目不夠')); o.q.forEach(q => A.ok(q.o.length === 3 && new Set(q.o).size === 3 && q.o[q.a] && q.t >= o.s && q.x, t.id));
+  (o.z || []).concat(o.q).forEach(q => A.ok(q.k && words(q.k).length >= 2 && words(q.k).length <= 10, t.id + ' 沒有原話 ' + q.q));
   if (o.z) { A.ok(o.z.length >= 2 && o.z.length <= 3, t.id); o.z.forEach(q => A.ok(q.o.length === 2 && q.o[0] !== q.o[1] && q.o[q.a] && q.x && q.t >= o.s && q.t < o.e[0] - 2 && words(q.q).length <= 10 && !/^(yes|no)$/i.test(q.o[q.a]) && q.o.every(x => words(x).length <= 5), t.id + ' 簡單題 ' + q.q)); }
   A.ok(o.ph.length); o.ph.forEach(p => { A.ok(p.t >= o.s && p.t < o.e[0] && p.ex && p.df && words(p.en).length >= 2, t.id); ks.push(p.k); }); }
 A.equal(new Set(ks).size, ks.length);
