@@ -42,13 +42,13 @@ Pick the single best passage of about one minute: a complete little story or ide
 The speaker must have a standard, easy accent: General American, or standard British or Australian. If the main speaker has a strong regional or foreign accent, or mumbles, set accent to false.
 
 Return JSON:
-{"subs":false,"accent":true,"why":"一句繁體中文，25–45 字，說會聽到什麼，要具體，不要誇飾、不要句號，不要先講出題目的答案","h":"","who":"","from":"mm:ss","to":["mm:ss"],"easy":[{"q":"","o":["",""],"a":0,"at":"mm:ss","x":""}],"quiz":[{"q":"","o":["","",""],"a":0,"at":"mm:ss","x":""}],"phrases":[{"en":"","quote":"","at":"mm:ss","df":"","ex":""}]}
+{"subs":false,"accent":true,"why":"一句繁體中文，25–45 字，說會聽到什麼，要具體，不要誇飾、不要句號，不要先講出題目的答案","h":"","who":"","from":"mm:ss","to":["mm:ss"],"easy":[{"q":"","o":["",""],"a":0,"at":"mm:ss","say":"","x":""}],"quiz":[{"q":"","o":["","",""],"a":0,"at":"mm:ss","say":"","x":""}],"phrases":[{"en":"","quote":"","at":"mm:ss","df":"","ex":""}]}
 
 - subs: true if the spoken words are shown as subtitles in the picture itself during the passage. Titles, names and slides do not count
 - h: a short English title, 3-8 words, must not give away any answer, and who must not either. who: who is speaking and about what, 5-14 English words
 - from: where the passage starts, exactly at the beginning of a sentence. to: 1 to 4 end times, each exactly at the end of a sentence, about 60, 90, 120 and 180 seconds after from. Leave out the longer ones if the topic changes. The first must be 45-70 seconds after from
-- easy: exactly 4 very easy questions for a beginner, all answered before the first end time. The FIRST asks what the passage is about, the others ask for one word or number that is clearly said. q: 3-9 very simple English words. o: two options of 1-4 words, clearly different from each other. a: index of the right one, mix 0 and 1. at and x as in quiz, x under 12 simple words
-- quiz: exactly 4 questions answered before the first end time, then 1 more for each longer part, in order of time. The FIRST question asks for the main idea, the others for details. q: 5-14 simple English words. o: three options of 1-8 words, similar length, only one right, cannot be guessed from common sense. a: index of the right one, spread over 0, 1, 2. at: when the answer is said. x: one simple English sentence that explains the answer, not a word-for-word quote
+- easy: exactly 4 very easy questions for a beginner, all answered before the first end time. The FIRST asks what the passage is about, the others ask for one word or number that is clearly said. q: 3-9 very simple English words. o: two options of 1-4 words, clearly different from each other. a: index of the right one, mix 0 and 1. The right option must be the exact words said, never yes or no. The answer must not appear in h, who or the video title. at, say and x as in quiz, x under 12 simple words
+- quiz: exactly 4 questions answered before the first end time, then 1 more for each longer part, in order of time. The FIRST question asks for the main idea, the others for details. q: 5-14 simple English words. o: three options of 1-8 words, similar length, only one right, cannot be guessed from common sense. a: index of the right one, spread over 0, 1, 2. at: when the answer is said. say: the exact words said there that give the answer, 3-15 words. The listener must be able to hear the answer in the passage: no guessing, no outside knowledge, and the right option reuses the words said. x: one simple English sentence that explains the answer, not a word-for-word quote
 - phrases: 8, all said before the first end time. en: 2-6 words, useful at work or in daily life, no names, not too easy. quote: the exact words said, 5-14 words, containing the phrase. at: when it is said. df: the meaning in simple English, 3-10 words. ex: a natural sentence he could say at work, 6-14 words, using the phrase
 Everything except why is in English. Only use what is really in the video`;
 
@@ -95,6 +95,14 @@ function fit(c, quiz) {
   return { e, q: out };
 }
 
+// 答案真的講出來了嗎（12-26 使用者：「題目的答案要是真的可以從這一段英頻聽出來的」）：答案那句要在逐字稿裡；簡單題的正解每個字都要在那一句裡，一般題至少一半
+const SMALL = new Set('a an the of to in on at it is was be he she they we i you his her their its and that with for'.split(' ')), stem = w => w.replace(/'s$/, '').replace(/(ing|ed|es|s)$/, '');
+function told(q, text, need) {
+  if (words(q.say).length < 3 || ratio(q.say, text) < 0.8) return false;
+  const S = new Set(words(q.say).map(stem)), a = words(q.o[q.a]).filter(w => !SMALL.has(w));
+  return a.length > 0 && a.filter(w => S.has(stem(w))).length / a.length >= need;
+}
+
 // 口音：另外聽一次，不讓挑段落的那次自己說了算
 async function accent(id, c) {
   const j = JSON.parse(await gemini([clip(id, c.s, c.e[0]), { text: `Listen to how the people in this clip speak. The listener is learning English and wants a standard, easy accent.
@@ -126,11 +134,13 @@ async function notes(p) {
   const last = c.e[c.e.length - 1], cand = (list.phrases || []).filter(x => usable(x) && secs(x.at) >= c.s && secs(x.at) < c.e[0]), ph = [], seen = {};
   await sleep(7000);
   const shape = q => ({ q: en(q.q, 120), o: q.o.map(o => en(o, 80)), a: q.a, t: Math.max(c.s, secs(q.at) - 2), x: en(q.x, 140).replace(/\.$/, '') });
-  const ok = (await answer(p, (list.quiz || []).filter(q => okQuiz(q, last, c.s)), c)).map(shape);
+  const text = await gemini([clip(p.id, c.s, last), { text: 'Transcribe every word spoken in this clip, verbatim, in English. Output only the transcript.' }], false, CHECK);
+  await sleep(7000);
+  const ok = (await answer(p, (list.quiz || []).filter(q => okQuiz(q, last, c.s) && told(q, text, 0.5)), c)).map(shape);
   const f = fit(c, ok); if (!f) throw new Error('題目重新作答對不上');
   await sleep(7000);
   // 簡單題（12-26 使用者：「題目有點難 我希望是漸進式的」）：頁面第一階用；對得上的不到兩題就不放，頁面改用一般題
-  const ez = (list.easy || []).filter(q => okQuiz(q, f.e[0] - 2, c.s, 2)), z = ez.length > 1 ? (await answer(p, ez, c).catch(() => [])).map(shape).slice(0, 3) : [];
+  const ez = (list.easy || []).filter(q => okQuiz(q, f.e[0] - 2, c.s, 2) && told(q, text, 1)), z = ez.length > 1 ? (await answer(p, ez, c).catch(() => [])).map(shape).slice(0, 3) : [];
   await sleep(7000);
   for (const x of cand) {
     if (ph.length >= KEEP) break;
@@ -176,5 +186,5 @@ async function main() {
   archive(st);
   fs.writeFileSync(STATE, JSON.stringify(st, null, 1) + '\n');
 }
-module.exports = { gemini, CHECK, notes, ratio, usable, okQuiz, cut, fit, archive, secs, words, zh };
+module.exports = { gemini, CHECK, notes, ratio, usable, okQuiz, told, cut, fit, archive, secs, words, zh };
 if (require.main === module) main().catch(e => { console.log('::warning::英文沒有整理出來：' + e.message.slice(0, 300)); });

@@ -1,5 +1,5 @@
 // 〈英文〉句子檢查的測試：node tool/test_english_notes.js，不連網路
-const A = require('assert'), { ratio, usable, okQuiz, cut, fit, archive, secs, zh, words } = require('./english_notes.js');
+const A = require('assert'), { ratio, usable, okQuiz, told, cut, fit, archive, secs, zh, words } = require('./english_notes.js');
 const T = "so we were, you know, burning through cash and I had to make a call. It turns out nobody wanted to pull the plug on it";
 A.equal(ratio('I had to make a call', T), 1); A.ok(ratio("nobody wanted to pull the plug", T) >= 0.99); A.ok(ratio('we decided to raise a new round of money', T) < 0.5); A.equal(ratio('', T), 0); A.equal(ratio('make a call', ''), 0);
 A.ok(ratio('it turned out nobody wanted to pull the plug', T) >= 0.85);  // 差一個字可以
@@ -12,6 +12,9 @@ const Q = { q: 'What does he say his job is?', o: ['To know more', 'To help peop
 A.ok(okQuiz(Q, 240)); for (const bad of [{ a: 3 }, { o: ['a', 'b'] }, { o: ['Yes', 'yes', 'No'] }, { at: '9:00' }, { x: '讓聰明的人能合作' }, { q: '他說 what does he say here' }]) A.ok(!okQuiz(Object.assign({}, Q, bad), 240), JSON.stringify(bad));
 // 簡單題只有兩個選項
 { const z = { q: 'What did she win?', o: ['A poker game', 'A car race'], a: 0, at: '0:31', x: 'She won a poker game' }; A.ok(okQuiz(z, 240, 0, 2)); A.ok(!okQuiz(z, 240)); A.ok(!okQuiz(Object.assign({}, z, { a: 2 }), 240, 0, 2)); A.ok(!okQuiz(Q, 240, 0, 2)); }
+// 答案要真的講出來
+{ const tx = 'the stock was trading around two dollars a share and she was really excited', q = { o: ['Two dollars', 'Ten dollars'], a: 0, say: 'trading around two dollars a share' };
+  A.ok(told(q, tx, 1)); A.ok(!told(q, 'something else was said here today', 1)); A.ok(!told(Object.assign({}, q, { a: 1 }), tx, 1)); A.ok(!told(Object.assign({}, q, { say: '' }), tx, 1)); A.ok(!told({ o: ['Yes', 'No'], a: 0, say: 'she was really excited' }, tx, 1)); A.ok(told({ o: ['She was excited about it'], a: 0, say: 'she was really excited' }, tx, 0.5)); }
 // 片單：每支格式對、影片和片語不重複、秒數在影片裡
 const talks = require('../data/english/listen.json').talks, { order, toPick, ready } = require('./english.js'), ids = talks.map(t => t.id), ks = [];
 A.equal(new Set(ids).size, ids.length); A.ok(!JSON.stringify(talks).includes('。'));
@@ -19,7 +22,7 @@ const W = [60, 90, 120, 180], han = /[\u4e00-\u9fff]/, made = talks.filter(t => 
 for (const t of talks) { A.ok(t.sec >= 130 && t.sec <= 560 && t.zh && t.tag && t.channel && !t.notes, t.id); const o = t.one; if (!o) continue;
   A.ok(!han.test(JSON.stringify(o)) && o.h && o.who, t.id + ' 只能有英文'); A.ok(o.e[0] - o.s >= 42 && o.e[0] - o.s <= 78 && o.e.length <= W.length && o.e.every((e, i) => e <= t.sec + 1 && (!i || e > o.e[i - 1])), t.id);
   o.e.forEach((e, i) => A.ok(o.q.filter(q => q.t < e - 2).length >= 2 + i, t.id + ' 第 ' + i + ' 段題目不夠')); o.q.forEach(q => A.ok(q.o.length === 3 && new Set(q.o).size === 3 && q.o[q.a] && q.t >= o.s && q.x, t.id));
-  if (o.z) { A.ok(o.z.length >= 2 && o.z.length <= 3, t.id); o.z.forEach(q => A.ok(q.o.length === 2 && q.o[0] !== q.o[1] && q.o[q.a] && q.x && q.t >= o.s && q.t < o.e[0] - 2 && words(q.q).length <= 10 && q.o.every(x => words(x).length <= 5), t.id + ' 簡單題 ' + q.q)); }
+  if (o.z) { A.ok(o.z.length >= 2 && o.z.length <= 3, t.id); o.z.forEach(q => A.ok(q.o.length === 2 && q.o[0] !== q.o[1] && q.o[q.a] && q.x && q.t >= o.s && q.t < o.e[0] - 2 && words(q.q).length <= 10 && !/^(yes|no)$/i.test(q.o[q.a]) && q.o.every(x => words(x).length <= 5), t.id + ' 簡單題 ' + q.q)); }
   A.ok(o.ph.length); o.ph.forEach(p => { A.ok(p.t >= o.s && p.t < o.e[0] && p.ex && p.df && words(p.en).length >= 2, t.id); ks.push(p.k); }); }
 A.equal(new Set(ks).size, ks.length);
 // AI 給的段落：太短太長、超過影片的不要；題目不夠就縮回來

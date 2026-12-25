@@ -114,7 +114,7 @@
       "q": "How is Trader Joe's different from other grocery stores?",
       "o": [
        "It stays open all night",
-       "It offers fewer services and fewer choices",
+       "It has no loyalty program or deli counter",
        "It sells most things online"
       ],
       "a": 1,
@@ -124,7 +124,7 @@
      {
       "q": "What do some fans do with its products?",
       "o": [
-       "Sell them online for more money",
+       "Sell them on places like eBay",
        "Send them back to the store",
        "Copy them at home"
       ],
@@ -147,7 +147,7 @@
       "q": "Who does it buy from when it can?",
       "o": [
        "Other supermarkets",
-       "The people who make the products",
+       "Producers and manufacturers",
        "Companies in the middle"
       ],
       "a": 1,
@@ -157,7 +157,7 @@
      {
       "q": "What happens to products that do not sell well?",
       "o": [
-       "They are taken off the shelves",
+       "They are removed from the shelves",
        "They are given away",
        "They get a new name"
       ],
@@ -170,7 +170,7 @@
       "o": [
        "When brands pay for shelf space",
        "When people join as members",
-       "Only when customers buy something"
+       "Only when customers make a purchase"
       ],
       "a": 2,
       "t": 233,
@@ -203,14 +203,14 @@
     "wpm": 141,
     "z": [
      {
-      "q": "Is this store like other food stores?",
+      "q": "What does the store not have?",
       "o": [
-       "Yes",
-       "No"
+       "Online shopping",
+       "Low prices"
       ],
-      "a": 1,
-      "t": 100,
-      "x": "It does not do many things that other stores do"
+      "a": 0,
+      "t": 102,
+      "x": "There is no online shopping platform"
      },
      {
       "q": "Where do some fans sell the products?",
@@ -223,14 +223,14 @@
       "x": "They sell them on places like eBay"
      },
      {
-      "q": "Does it have many brands to choose from?",
+      "q": "How do customers choose a sauce there?",
       "o": [
-       "Yes",
-       "No"
+       "Quickly",
+       "Slowly"
       ],
-      "a": 1,
-      "t": 142,
-      "x": "The store has a small selection, so choosing is quick"
+      "a": 0,
+      "t": 144,
+      "x": "With fewer options, they can quickly select one"
      }
     ]
    },
@@ -263,7 +263,7 @@
       "q": "Why did Tim Cook join Apple?",
       "o": [
        "The pay was much better",
-       "He loved what Steve wanted to do",
+       "He loved the vision",
        "His old company had closed"
       ],
       "a": 1,
@@ -297,7 +297,7 @@
       "o": [
        "It was growing fast",
        "It was the biggest in the world",
-       "It was almost out of money"
+       "It was on the verge of bankruptcy"
       ],
       "a": 2,
       "t": 220,
@@ -307,7 +307,7 @@
       "q": "What kind of people does he say you should hire?",
       "o": [
        "People who agree with you",
-       "People with skills you do not have",
+       "People who have skills that you do not",
        "People who work the longest"
       ],
       "a": 1,
@@ -317,7 +317,7 @@
      {
       "q": "What happened when he and Steve talked?",
       "o": [
-       "They both changed their minds",
+       "They changed their minds about a lot",
        "They never agreed",
        "Steve always won"
       ],
@@ -352,14 +352,14 @@
     "wpm": 154,
     "z": [
      {
-      "q": "How did he feel about Steve's plan?",
+      "q": "What does he say about the vision?",
       "o": [
-       "He loved it",
-       "He did not like it"
+       "I love it",
+       "I hate it"
       ],
       "a": 0,
-      "t": 173,
-      "x": "He says he loved that vision"
+      "t": 175,
+      "x": "He says, I love that vision"
      },
      {
       "q": "What size of team can do amazing work?",
@@ -411,7 +411,7 @@
      {
       "q": "How does Aldi keep its prices low?",
       "o": [
-       "With small, simple stores",
+       "With smaller stores that save money",
        "With a lot of advertising",
        "With older products"
       ],
@@ -444,7 +444,7 @@
      {
       "q": "Why does Aldi leave items in their boxes?",
       "o": [
-       "Staff spend less time on shelves",
+       "Staff spend less time stocking shelves",
        "It keeps them clean",
        "Customers like the boxes"
       ],
@@ -456,7 +456,7 @@
       "q": "What may people think when something is cheap?",
       "o": [
        "It is very popular",
-       "It is not very good",
+       "It is lower quality",
        "It is a mistake"
       ],
       "a": 1,
@@ -468,7 +468,7 @@
       "o": [
        "Close early",
        "Hire more people",
-       "Check their own prices again"
+       "Look at their prices again"
       ],
       "a": 2,
       "t": 189,
@@ -511,24 +511,24 @@
       "x": "The question is how Aldi keeps its prices so low"
      },
      {
-      "q": "How big are the stores?",
+      "q": "How big is the store?",
       "o": [
-       "Small",
-       "Very big"
-      ],
-      "a": 0,
-      "t": 44,
-      "x": "They are much smaller than a normal supermarket"
-     },
-     {
-      "q": "Does Aldi have a fresh bakery?",
-      "o": [
-       "Yes",
-       "No"
+       "Much bigger than others",
+       "Much smaller than others"
       ],
       "a": 1,
+      "t": 44,
+      "x": "It is much smaller than the average supermarket"
+     },
+     {
+      "q": "What does Aldi not have?",
+      "o": [
+       "A fresh bakery",
+       "Milk and eggs"
+      ],
+      "a": 0,
       "t": 75,
-      "x": "It has no fresh bakery and no butcher"
+      "x": "It has no fresh bakery"
      }
     ]
    },
@@ -582,7 +582,7 @@
      {
       "q": "What did Starbucks mainly sell in 1982?",
       "o": [
-       "Coffee to make at home",
+       "Ground coffee for home use",
        "Hot drinks to go",
        "Coffee machines"
       ],
@@ -606,7 +606,7 @@
       "o": [
        "They tried it at once",
        "They sold it",
-       "They said no for two years"
+       "They rejected it for two years"
       ],
       "a": 2,
       "t": 232,
@@ -652,20 +652,20 @@
      {
       "q": "What is he talking about?",
       "o": [
-       "His family",
-       "His early jobs"
+       "Where he worked",
+       "Where he was born"
       ],
-      "a": 1,
-      "t": 131,
-      "x": "He talks about the jobs he had before Starbucks"
+      "a": 0,
+      "t": 132,
+      "x": "He says he worked at Xerox for a number of years"
      },
      {
       "q": "Which city was Starbucks in?",
       "o": [
-       "Seattle",
-       "New York"
+       "New York",
+       "Seattle"
       ],
-      "a": 0,
+      "a": 1,
       "t": 154,
       "x": "Starbucks was a customer in Seattle, Washington"
      },
@@ -710,7 +710,7 @@
       "q": "What is special about money on the Starbucks card?",
       "o": [
        "It can be used in any shop",
-       "Starbucks holds it before people buy",
+       "Starbucks holds it to be used later",
        "It grows a little every month"
       ],
       "a": 1,
@@ -743,7 +743,7 @@
       "q": "How did most US customers buy before the pandemic?",
       "o": [
        "They sat down inside",
-       "They took it on the go",
+       "They bought it on the go",
        "They had it sent home"
       ],
       "a": 1,
@@ -753,7 +753,7 @@
      {
       "q": "What does Starbucks give its stores a score for?",
       "o": [
-       "How well staff connect with customers",
+       "The connection with its customers",
        "How fast the coffee is made",
        "How clean the tables are"
       ],
@@ -799,24 +799,24 @@
     "wpm": 167,
     "z": [
      {
-      "q": "Do many people pay with the card?",
+      "q": "How many sales are done with the card?",
       "o": [
-       "Yes",
-       "No"
+       "4%",
+       "44%"
       ],
-      "a": 0,
+      "a": 1,
       "t": 209,
-      "x": "A little under half of all sales are paid with the card"
+      "x": "44% of all transactions are done with a Starbucks card"
      },
      {
       "q": "How much cash does Starbucks hold?",
       "o": [
-       "About 2 million dollars",
-       "About 2 billion dollars"
+       "2.4 million dollars",
+       "2.4 billion dollars"
       ],
       "a": 1,
       "t": 221,
-      "x": "It holds about 2.4 billion dollars from customers"
+      "x": "It holds about 2.4 billion dollars in cash"
      },
      {
       "q": "What does Starbucks get a lot of?",
@@ -859,7 +859,7 @@
       "q": "What state was AMD in when she took over?",
       "o": [
        "Growing fast",
-       "Close to bankruptcy",
+       "In debt and facing bankruptcy",
        "About to move to Asia"
       ],
       "a": 1,
@@ -880,7 +880,7 @@
      {
       "q": "What was her plan?",
       "o": [
-       "Focus on a few kinds of chips",
+       "Focus on microchips for games and data centers",
        "Cut every price",
        "Buy other companies"
       ],
@@ -904,7 +904,7 @@
       "o": [
        "Most of it is private",
        "Most of it is wrong",
-       "There is not enough computing power"
+       "There is not enough computing"
       ],
       "a": 2,
       "t": 107,
@@ -950,20 +950,20 @@
      {
       "q": "How was the company doing?",
       "o": [
-       "Very well",
-       "Very badly"
+       "It was in trouble",
+       "It was number one"
       ],
-      "a": 1,
+      "a": 0,
       "t": 1,
-      "x": "The company was in trouble"
+      "x": "Five years ago the company was in trouble"
      },
      {
       "q": "How much was one share?",
       "o": [
-       "About 2 dollars",
-       "About 20 dollars"
+       "Twenty dollars",
+       "Two dollars"
       ],
-      "a": 0,
+      "a": 1,
       "t": 18,
       "x": "The stock was around two dollars a share"
      },
@@ -1009,7 +1009,7 @@
       "o": [
        "We like stores that are easy to walk through",
        "We buy more when things are cheap",
-       "We value things more when we build them"
+       "We are more attached to things we put effort into"
       ],
       "a": 2,
       "t": 135,
@@ -1042,7 +1042,7 @@
       "o": [
        "It copied an old one",
        "It asked its customers",
-       "It chose the price first"
+       "It worked backward from the price"
       ],
       "a": 2,
       "t": 215,
@@ -1051,7 +1051,7 @@
      {
       "q": "Who does IKEA want to sell to?",
       "o": [
-       "Students and rich people alike",
+       "Both students and wealthy people",
        "Mostly big companies",
        "Only people with small homes"
       ],
@@ -1063,7 +1063,7 @@
       "q": "Why was flat packing a big change?",
       "o": [
        "It made furniture stronger",
-       "It made shipping much cheaper",
+       "It reduced the cost of shipping",
        "It made stores look better"
       ],
       "a": 1,
@@ -1099,30 +1099,30 @@
      {
       "q": "How do people feel about things they build?",
       "o": [
-       "They like them less",
-       "They like them more"
+       "More positive",
+       "Less positive"
       ],
-      "a": 1,
+      "a": 0,
       "t": 133,
-      "x": "We like things more when we put effort into them"
+      "x": "They have more positive feelings about them"
      },
      {
-      "q": "Is building a cabinet always easy?",
+      "q": "What can building a cabinet be?",
       "o": [
-       "Yes",
-       "No"
+       "Relaxing",
+       "Challenging"
       ],
       "a": 1,
       "t": 126,
-      "x": "It can be hard, even for couples"
+      "x": "Building your own cabinet can be challenging"
      },
      {
       "q": "What did they add to the cake mix?",
       "o": [
-       "Milk",
-       "An egg"
+       "An egg",
+       "Milk"
       ],
-      "a": 1,
+      "a": 0,
       "t": 161,
       "x": "They said, let us add a fresh egg"
      }
@@ -1155,7 +1155,7 @@
       "o": [
        "Writing a film",
        "Running a race",
-       "Designing a product"
+       "Building products"
       ],
       "a": 2,
       "t": 183,
@@ -1164,7 +1164,7 @@
      {
       "q": "Where do you start?",
       "o": [
-       "With the result you want",
+       "With where you want your game to be",
        "With the easiest move",
        "With your weakest point"
       ],
@@ -1210,22 +1210,22 @@
     "wpm": 190,
     "z": [
      {
-      "q": "What is building his game like?",
+      "q": "What does he compare it to?",
       "o": [
-       "Making a product",
-       "Making a film"
+       "Making films",
+       "Building products"
       ],
-      "a": 0,
+      "a": 1,
       "t": 183,
-      "x": "He says it is like the way products are built"
+      "x": "He says it is much like the way he builds products"
      },
      {
       "q": "Which part do you look at first?",
       "o": [
-       "The start",
-       "The end"
+       "The end",
+       "The start"
       ],
-      "a": 1,
+      "a": 0,
       "t": 186,
       "x": "You look at the end result first"
      },
@@ -1271,7 +1271,7 @@
       "o": [
        "To follow the four seasons",
        "Because its suppliers run out",
-       "So people explore and buy more"
+       "So customers explore and shop longer"
       ],
       "a": 2,
       "t": 75,
@@ -1280,7 +1280,7 @@
      {
       "q": "What happened to one shopper?",
       "o": [
-       "The cart ended up full",
+       "They ended up with a whole cart",
        "They got lost in the store",
        "They went home with nothing"
       ],
@@ -1292,7 +1292,7 @@
       "q": "How do shoppers feel when the store keeps changing?",
       "o": [
        "They get tired of it",
-       "They want to buy now",
+       "They have a sense of urgency",
        "They trust it less"
       ],
       "a": 1,
@@ -1303,7 +1303,7 @@
       "q": "Where does Costco make most of its money?",
       "o": [
        "From selling food",
-       "From member fees",
+       "From membership dues",
        "From its own brand"
       ],
       "a": 1,
@@ -1313,7 +1313,7 @@
      {
       "q": "What is against Costco's internal code?",
       "o": [
-       "Raising a price just to earn more",
+       "Raising the price to increase profit",
        "Selling food from other countries",
        "Giving money back to members"
       ],
@@ -1326,7 +1326,7 @@
       "o": [
        "It looks more modern",
        "It keeps the food fresh",
-       "It saves time and work"
+       "It saves labor and time"
       ],
       "a": 2,
       "t": 177,
@@ -1359,14 +1359,14 @@
     "wpm": 203,
     "z": [
      {
-      "q": "What does Costco use to bring people in?",
+      "q": "Why do people say wow?",
       "o": [
-       "Free coffee",
-       "Good deals"
+       "A good discount",
+       "A free coffee"
       ],
-      "a": 1,
+      "a": 0,
       "t": 64,
-      "x": "Some prices are so good that people say wow"
+      "x": "The price is a wow price because it is such a good discount"
      },
      {
       "q": "How much did one shopper plan to buy?",
@@ -1379,10 +1379,10 @@
       "x": "The plan was only a few items"
      },
      {
-      "q": "Does the store feel the same every time?",
+      "q": "How does the store feel next time?",
       "o": [
-       "Yes",
-       "No"
+       "The same",
+       "Not the same"
       ],
       "a": 1,
       "t": 95,
@@ -1418,7 +1418,7 @@
       "o": [
        "He studied the numbers",
        "He asked his boss to decide",
-       "He imagined looking back at 80"
+       "He thought of himself at age 80"
       ],
       "a": 2,
       "t": 43,
@@ -1439,7 +1439,7 @@
       "q": "What are most of our biggest regrets about?",
       "o": [
        "Things we said",
-       "Things we never did",
+       "Paths we did not take",
        "Money we lost"
       ],
       "a": 1,
@@ -1484,34 +1484,34 @@
     "wpm": 197,
     "z": [
      {
-      "q": "What did he listen to?",
+      "q": "What does he listen to?",
       "o": [
        "His heart",
        "His boss"
       ],
       "a": 0,
       "t": 37,
-      "x": "He asked what his heart said"
+      "x": "He asks, what does your heart say"
      },
      {
       "q": "What age does he think about?",
       "o": [
-       "80",
-       "18"
+       "18",
+       "80"
       ],
-      "a": 0,
+      "a": 1,
       "t": 45,
       "x": "He imagined that he was 80 years old"
      },
      {
-      "q": "Does he want many regrets?",
+      "q": "What does he not want to have?",
       "o": [
-       "Yes",
-       "No"
+       "Regrets",
+       "Children"
       ],
-      "a": 1,
+      "a": 0,
       "t": 49,
-      "x": "He wants as few regrets as possible"
+      "x": "He wants to minimize the number of regrets"
      }
     ]
    },
@@ -1542,7 +1542,7 @@
       "q": "What is TJ Maxx better at than department stores?",
       "o": [
        "Making its own clothes",
-       "Moving quickly",
+       "Buying things quickly",
        "Selling online"
       ],
       "a": 1,
@@ -1552,7 +1552,7 @@
      {
       "q": "What problem does the bathing suit brand have?",
       "o": [
-       "It has too many left",
+       "It is stuck with extra suits",
        "It has no more to sell",
        "It chose a bad color"
       ],
@@ -1565,7 +1565,7 @@
       "o": [
        "The store never closes",
        "There are 24 kinds of goods",
-       "New goods go on sale the same day"
+       "New goods are on the floor by the end of the day"
       ],
       "a": 2,
       "t": 237,
@@ -1575,7 +1575,7 @@
       "q": "Why do shoppers buy right away?",
       "o": [
        "The staff ask them to",
-       "It may be gone later",
+       "It may be sold out",
        "The price goes up at night"
       ],
       "a": 1,
@@ -1609,14 +1609,14 @@
     "wpm": 212,
     "z": [
      {
-      "q": "How does TJ Maxx work?",
+      "q": "How does TJ Maxx buy things?",
       "o": [
        "Slowly",
-       "Fast"
+       "Quickly"
       ],
       "a": 1,
-      "t": 223,
-      "x": "It can get goods to its stores within a week"
+      "t": 230,
+      "x": "It buys the merchandise quickly"
      },
      {
       "q": "What does the brand have too many of?",
@@ -1668,7 +1668,7 @@
      {
       "q": "What is different about a procrastinator's brain?",
       "o": [
-       "It has a monkey that wants fun now",
+       "It also has a monkey",
        "It has no decision maker",
        "It gets tired faster"
       ],
@@ -1692,7 +1692,7 @@
       "o": [
        "Only the deadlines",
        "More than we do",
-       "Nothing at all"
+       "He has no knowledge of it"
       ],
       "a": 2,
       "t": 85,
@@ -1725,7 +1725,7 @@
       "o": [
        "It costs more money",
        "It makes people angry",
-       "Nobody sees it or talks about it"
+       "It is less visible and less talked about"
       ],
       "a": 2,
       "t": 171,
@@ -1816,7 +1816,7 @@
       "q": "Why did her show work for so long?",
       "o": [
        "It had famous guests",
-       "People saw themselves in her",
+       "People could see themselves in her",
        "It gave away money"
       ],
       "a": 1,
@@ -1828,7 +1828,7 @@
       "o": [
        "How early she had to get up",
        "How few men watched",
-       "How much money she made"
+       "Becoming financially successful"
       ],
       "a": 2,
       "t": 49,
@@ -1837,7 +1837,7 @@
      {
       "q": "What does she mean by feet on the ground?",
       "o": [
-       "Success did not change who she is",
+       "She is grounded in her own self",
        "She does not like flying",
        "She stopped buying shoes"
       ],
@@ -1850,7 +1850,7 @@
       "o": [
        "Why they left their last job",
        "What their religion was",
-       "How they take care of themselves"
+       "What they do to take care of themselves"
       ],
       "a": 2,
       "t": 125,
@@ -1893,14 +1893,14 @@
       "x": "People all over the world could see themselves in her"
      },
      {
-      "q": "Was the money a surprise to her?",
+      "q": "What was the money to her?",
       "o": [
-       "Yes",
-       "No"
+       "A big surprise",
+       "A big problem"
       ],
       "a": 0,
       "t": 51,
-      "x": "She says it was a big surprise"
+      "x": "She says it was a big surprise to her"
      },
      {
       "q": "What does she have more of?",
@@ -1944,7 +1944,7 @@
       "o": [
        "She stopped playing",
        "She gave the money away",
-       "She thought it was all skill"
+       "She thought she was brilliant"
       ],
       "a": 2,
       "t": 71,
@@ -1965,7 +1965,7 @@
       "q": "What happened to her profits?",
       "o": [
        "They kept going up",
-       "They fell for a long time",
+       "They went downhill for a long time",
        "They stayed the same"
       ],
       "a": 1,
@@ -1977,7 +1977,7 @@
       "o": [
        "When you are young",
        "When you work alone",
-       "When the whole market is rising"
+       "When the market is going up fast"
       ],
       "a": 2,
       "t": 119,
@@ -1986,7 +1986,7 @@
      {
       "q": "What does she do when her thinking is vague?",
       "o": [
-       "She puts a number on it",
+       "She estimates it numerically",
        "She asks a friend",
        "She goes for a walk"
       ],
@@ -2032,14 +2032,14 @@
     "wpm": 184,
     "z": [
      {
-      "q": "How did her results go later?",
+      "q": "Which way did her profits go?",
       "o": [
-       "Down",
-       "Up"
+       "Uphill",
+       "Downhill"
       ],
-      "a": 0,
-      "t": 88,
-      "x": "Her results went down for a long time"
+      "a": 1,
+      "t": 90,
+      "x": "It was a downhill trend for a long time"
      },
      {
       "q": "What year did she win?",
@@ -2052,12 +2052,12 @@
       "x": "She won the tournament in 2010"
      },
      {
-      "q": "Did she study more after that?",
+      "q": "How was she with studying?",
       "o": [
-       "Yes",
-       "No"
+       "Lazy",
+       "Careful"
       ],
-      "a": 1,
+      "a": 0,
       "t": 76,
       "x": "She got lazy with studying the game"
      }
@@ -2085,7 +2085,7 @@
       "q": "What does he say about asking why?",
       "o": [
        "It leads to one true answer",
-       "It always ends in a dead end",
+       "You end up in a dead end",
        "Only children do it"
       ],
       "a": 1,
@@ -2097,7 +2097,7 @@
       "o": [
        "Asking an expert",
        "Changing the question",
-       "Going round in a circle"
+       "Circular reasoning"
       ],
       "a": 2,
       "t": 97,
@@ -2118,7 +2118,7 @@
       "q": "Why is it good that there is no single answer?",
       "o": [
        "We can stop thinking",
-       "We are free",
+       "We would not be free with one answer",
        "We can all agree"
       ],
       "a": 1,
@@ -2152,14 +2152,14 @@
     "wpm": 206,
     "z": [
      {
-      "q": "What happens after every answer?",
+      "q": "What do you ask again and again?",
       "o": [
-       "You stop talking",
-       "You ask again"
+       "Why",
+       "When"
       ],
-      "a": 1,
+      "a": 0,
       "t": 69,
-      "x": "Any answer you give, you can ask why again"
+      "x": "Any answer you give, you ask why again"
      },
      {
       "q": "How many ways can it end?",
@@ -2172,14 +2172,14 @@
       "x": "It always ends in one of three places"
      },
      {
-      "q": "Is there an answer in the end?",
+      "q": "What does he say in the end?",
       "o": [
-       "Yes",
-       "No"
+       "There is one answer",
+       "There is no answer"
       ],
       "a": 1,
-      "t": 126,
-      "x": "He says there is no answer"
+      "t": 125,
+      "x": "He says, there is no answer"
      }
     ]
    }
@@ -2205,7 +2205,7 @@
      {
       "q": "What kind of work does he think is good?",
       "o": [
-       "Anything useful, big or small",
+       "Work that is useful to society",
        "Only things that change the world",
        "Whatever pays the most"
       ],
@@ -2217,7 +2217,7 @@
       "q": "Why can a small app still be a good thing?",
       "o": [
        "It is cheap to make",
-       "It helps many people a little",
+       "It does a small amount of good for many people",
        "It teaches you to code"
       ],
       "a": 1,
@@ -2284,24 +2284,24 @@
     "wpm": 188,
     "z": [
      {
-      "q": "What does he think is a good thing?",
+      "q": "What kind of work is a good thing?",
       "o": [
-       "Useful work",
-       "A lot of money"
+       "Something useful",
+       "Something famous"
       ],
       "a": 0,
       "t": 12,
-      "x": "Doing something useful is a good thing"
+      "x": "He says something useful is a good thing"
      },
      {
-      "q": "Does it have to change the world?",
+      "q": "What does it not have to change?",
       "o": [
-       "Yes",
-       "No"
+       "Your mind",
+       "The world"
       ],
       "a": 1,
       "t": 16,
-      "x": "It does not have to change the world to be good"
+      "x": "It does not have to change the world"
      },
      {
       "q": "What is the biggest thing now?",
@@ -2338,7 +2338,7 @@
       "q": "What does shifting to neutral mean to him?",
       "o": [
        "Always thinking positive",
-       "Not letting one loss control you",
+       "Not letting it define his life",
        "Taking a year off"
       ],
       "a": 1,
@@ -2359,7 +2359,7 @@
      {
       "q": "What do the best shooters think about?",
       "o": [
-       "The shot in front of them",
+       "This shot, not the one they missed",
        "The shot they just missed",
        "The people watching"
       ],
@@ -2383,7 +2383,7 @@
       "o": [
        "Go home",
        "Play baseball",
-       "Try to beat it"
+       "Overcome it"
       ],
       "a": 2,
       "t": 253,
@@ -2426,22 +2426,22 @@
       "x": "You shift to neutral, like in a car"
      },
      {
-      "q": "Can you learn mindset?",
+      "q": "What does he say mindset is?",
       "o": [
-       "Yes",
-       "No"
+       "A secret",
+       "A skill"
       ],
-      "a": 0,
+      "a": 1,
       "t": 173,
-      "x": "He says it can be taught and learned"
+      "x": "He says mindset is a skill"
      },
      {
       "q": "How long has he trained his mind?",
       "o": [
-       "10 days",
-       "10 years"
+       "10 years",
+       "10 days"
       ],
-      "a": 1,
+      "a": 0,
       "t": 178,
       "x": "He started 10 years ago"
      }
@@ -2471,7 +2471,7 @@
       "o": [
        "Find a rich partner",
        "Change jobs every year",
-       "Work hard and keep learning"
+       "Work hard and spend your life learning"
       ],
       "a": 2,
       "t": 14,
@@ -2480,7 +2480,7 @@
      {
       "q": "What does he do every morning?",
       "o": [
-       "Reads several newspapers",
+       "Reads four or five newspapers",
        "Goes for a run",
        "Calls his clients"
       ],
@@ -2492,7 +2492,7 @@
       "q": "What does the iPhone example show?",
       "o": [
        "Good ideas come in one moment",
-       "Innovation is many small things",
+       "Innovation is a lot of little things",
        "Phones are too expensive"
       ],
       "a": 1,
@@ -2504,7 +2504,7 @@
       "o": [
        "Never take it",
        "Ask for more after a year",
-       "It can be the right choice"
+       "Sometimes it is the right thing to do"
       ],
       "a": 2,
       "t": 73,
@@ -2513,7 +2513,7 @@
      {
       "q": "What does he do when he travels overseas?",
       "o": [
-       "He plans time to exercise",
+       "He schedules exercise time",
        "He brings his family",
        "He works at night"
       ],
@@ -2602,7 +2602,7 @@
      {
       "q": "What does he talk about here?",
       "o": [
-       "Nearly failing and wanting to go on",
+       "Being on the edge and trying again",
        "Designing his first shoe",
        "Selling the company"
       ],
@@ -2626,7 +2626,7 @@
       "o": [
        "A store burned down",
        "His partner left",
-       "The bank kicked them out again"
+       "Getting kicked out of the bank"
       ],
       "a": 2,
       "t": 139,
@@ -2647,7 +2647,7 @@
       "q": "What was his best business decision?",
       "o": [
        "Moving to Japan",
-       "Taking on a partner",
+       "Shaking hands with a partner",
        "Raising the price"
       ],
       "a": 1,
@@ -2712,14 +2712,14 @@
       "x": "They got kicked out of the bank"
      },
      {
-      "q": "Would he try again?",
+      "q": "What was he going to do if they failed?",
       "o": [
-       "Yes",
-       "No"
+       "Try again",
+       "Go home"
       ],
       "a": 0,
       "t": 147,
-      "x": "He said that if they failed, he would try again"
+      "x": "He was going to try it again"
      }
     ]
    }

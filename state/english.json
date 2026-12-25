@@ -47,7 +47,7 @@
      {
       "q": "What did Starbucks mainly sell in 1982?",
       "o": [
-       "Coffee to make at home",
+       "Ground coffee for home use",
        "Hot drinks to go",
        "Coffee machines"
       ],
@@ -71,7 +71,7 @@
       "o": [
        "They tried it at once",
        "They sold it",
-       "They said no for two years"
+       "They rejected it for two years"
       ],
       "a": 2,
       "t": 232,
@@ -117,20 +117,20 @@
      {
       "q": "What is he talking about?",
       "o": [
-       "His family",
-       "His early jobs"
+       "Where he worked",
+       "Where he was born"
       ],
-      "a": 1,
-      "t": 131,
-      "x": "He talks about the jobs he had before Starbucks"
+      "a": 0,
+      "t": 132,
+      "x": "He says he worked at Xerox for a number of years"
      },
      {
       "q": "Which city was Starbucks in?",
       "o": [
-       "Seattle",
-       "New York"
+       "New York",
+       "Seattle"
       ],
-      "a": 0,
+      "a": 1,
       "t": 154,
       "x": "Starbucks was a customer in Seattle, Washington"
      },
@@ -173,7 +173,7 @@
       "q": "How is Trader Joe's different from other grocery stores?",
       "o": [
        "It stays open all night",
-       "It offers fewer services and fewer choices",
+       "It has no loyalty program or deli counter",
        "It sells most things online"
       ],
       "a": 1,
@@ -183,7 +183,7 @@
      {
       "q": "What do some fans do with its products?",
       "o": [
-       "Sell them online for more money",
+       "Sell them on places like eBay",
        "Send them back to the store",
        "Copy them at home"
       ],
@@ -206,7 +206,7 @@
       "q": "Who does it buy from when it can?",
       "o": [
        "Other supermarkets",
-       "The people who make the products",
+       "Producers and manufacturers",
        "Companies in the middle"
       ],
       "a": 1,
@@ -216,7 +216,7 @@
      {
       "q": "What happens to products that do not sell well?",
       "o": [
-       "They are taken off the shelves",
+       "They are removed from the shelves",
        "They are given away",
        "They get a new name"
       ],
@@ -229,7 +229,7 @@
       "o": [
        "When brands pay for shelf space",
        "When people join as members",
-       "Only when customers buy something"
+       "Only when customers make a purchase"
       ],
       "a": 2,
       "t": 233,
@@ -262,14 +262,14 @@
     "wpm": 141,
     "z": [
      {
-      "q": "Is this store like other food stores?",
+      "q": "What does the store not have?",
       "o": [
-       "Yes",
-       "No"
+       "Online shopping",
+       "Low prices"
       ],
-      "a": 1,
-      "t": 100,
-      "x": "It does not do many things that other stores do"
+      "a": 0,
+      "t": 102,
+      "x": "There is no online shopping platform"
      },
      {
       "q": "Where do some fans sell the products?",
@@ -282,14 +282,14 @@
       "x": "They sell them on places like eBay"
      },
      {
-      "q": "Does it have many brands to choose from?",
+      "q": "How do customers choose a sauce there?",
       "o": [
-       "Yes",
-       "No"
+       "Quickly",
+       "Slowly"
       ],
-      "a": 1,
-      "t": 142,
-      "x": "The store has a small selection, so choosing is quick"
+      "a": 0,
+      "t": 144,
+      "x": "With fewer options, they can quickly select one"
      }
     ]
    }
@@ -320,7 +320,7 @@
       "q": "Why did Tim Cook join Apple?",
       "o": [
        "The pay was much better",
-       "He loved what Steve wanted to do",
+       "He loved the vision",
        "His old company had closed"
       ],
       "a": 1,
@@ -354,7 +354,7 @@
       "o": [
        "It was growing fast",
        "It was the biggest in the world",
-       "It was almost out of money"
+       "It was on the verge of bankruptcy"
       ],
       "a": 2,
       "t": 220,
@@ -364,7 +364,7 @@
       "q": "What kind of people does he say you should hire?",
       "o": [
        "People who agree with you",
-       "People with skills you do not have",
+       "People who have skills that you do not",
        "People who work the longest"
       ],
       "a": 1,
@@ -374,7 +374,7 @@
      {
       "q": "What happened when he and Steve talked?",
       "o": [
-       "They both changed their minds",
+       "They changed their minds about a lot",
        "They never agreed",
        "Steve always won"
       ],
@@ -409,14 +409,14 @@
     "wpm": 154,
     "z": [
      {
-      "q": "How did he feel about Steve's plan?",
+      "q": "What does he say about the vision?",
       "o": [
-       "He loved it",
-       "He did not like it"
+       "I love it",
+       "I hate it"
       ],
       "a": 0,
-      "t": 173,
-      "x": "He says he loved that vision"
+      "t": 175,
+      "x": "He says, I love that vision"
      },
      {
       "q": "What size of team can do amazing work?",
