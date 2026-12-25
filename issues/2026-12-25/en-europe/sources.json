@@ -1,0 +1,53 @@
+{
+ "date": "2026-12-25",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Reuters",
+   "title": "US-China truce runs to July",
+   "url": "https://www.regionalmedianews.com/news/national/business/us-china-trade-truce-lends-christmas-lift-to-stocks/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "US-China truce extended to July 10",
+   "published": "2026-12-23",
+   "tier": "原始報導",
+   "confirm": "https://www.businessday.co.za/markets/2026-12-24-european-shares-gain-on-us-china-trade-truce-optimism-lower-oil/",
+   "why": "Removes a Jan 10 tariff cliff that would have hit European exporters and markets"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Proactive",
+   "title": "Imperial board leans to yes",
+   "url": "https://uk.finance.yahoo.com/news/imperial-brands-poised-back-30-071800963.html",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "Imperial Brands takeover",
+   "published": "2026-12-24",
+   "tier": "原始報導",
+   "confirm": "https://stockanalysis.com/news/imperial-brands-board-minded-back-altria-offer/",
+   "why": "New step: the board now backs the £40 bid and the deadline moved to Jan 15"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US December jobs report",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "US December jobs report"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "ECB February decision",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+   "length": "",
+   "verified": "webfetch",
+   "event": "ECB February decision"
+  }
+ ]
+}

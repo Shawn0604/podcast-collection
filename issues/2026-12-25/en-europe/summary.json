@@ -1,0 +1,51 @@
+{
+ "date": "2026-12-25",
+ "subject": "📬 Dec 25 | US-China truce extended to July",
+ "headline": "Trade calm got six more months, and a big UK takeover moved a step closer",
+ "takeaways": [
+  "The US and China extended their trade truce to July 10. Tariff caps stay, so a January clash is off.",
+  "Imperial Brands' board says it's ready to back a £40-a-share takeover. A FTSE 100 name may soon leave London.",
+  "US December jobs data lands Jan 8. Strong hiring could keep the dollar firm."
+ ],
+ "takeaway_events": [
+  "US-China truce extended to July 10",
+  "Imperial Brands takeover",
+  "US December jobs report"
+ ],
+ "items": 2,
+ "dropped": [
+  {
+   "title": "Stoxx 600 hits five-week high on Christmas Eve",
+   "why": "Just a market move; folded into the truce item"
+  },
+  {
+   "title": "Ukraine peace talks over Christmas",
+   "why": "Could not verify a fresh 2026 development from an opened page"
+  },
+  {
+   "title": "Oil falls on Trump Iran signal",
+   "why": "Covered yesterday, no new development"
+  }
+ ],
+ "leads": [
+  {
+   "outlet": "Reuters",
+   "top": [
+    "not opened this run"
+   ]
+  },
+  {
+   "outlet": "FT",
+   "top": [
+    "not opened this run"
+   ]
+  },
+  {
+   "outlet": "WSJ",
+   "top": [
+    "not opened this run"
+   ]
+  }
+ ],
+ "notes": "Christmas Day; most European markets shut Dec 25-26. Homepages not opened to avoid permission prompts. Markets table from FRED offline (Yahoo unreachable). Truce item reuses en-asia's verified Reuters link. No new English podcast episodes in media.json. markets_table.js --en printed 持平 for an unchanged row; replaced with flat by hand (tool bug)."
+}
