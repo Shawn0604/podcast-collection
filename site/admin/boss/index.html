@@ -12,7 +12,7 @@
     供應鏈分析（網站 /supply/ 的文章，12-23 起不發粉專）讀 /admin/api/morning。排程失敗的工作（/admin/api/jobs）列在最上面，可以直接重跑（POST /admin/api/rerun）。
   - 求職：/admin/api/career（後台代讀「求職投遞紀錄」試算表，帶 CAREER_KEY 才有每一筆紀錄）。
   - 英文：每天一支短聽力（/admin/api/english，tool/english.js 換），喜歡／不對味 POST 回去調口味。
-  - 勵志：2026-12-23 從使用者 3849 支抖音收藏裡挑出來、講得出結論的（motivation.json，靜態檔，一樣在 Access 後面），直接攤開，每天有一支放最前面。
+  - 勵志：2026-12-23 從使用者 3849 支抖音收藏裡挑出來、講得出結論的（motivation.json，靜態檔，一樣在 Access 後面），一次一張字卡，每天一張新的。
   - 手機上存的快取（boss_cache）不含讀者 Email：總覽只留時間表要的欄位，各時段只留人數。
   - iPhone 用 Safari 打開 → 分享 → 加入主畫面。在電腦上打開（localhost）會用示意資料。
 -->
@@ -300,13 +300,19 @@
   .pts li { counter-increment:p; display:grid; grid-template-columns:26px 1fr; font-size:16px; line-height:1.7; color:var(--ink); text-wrap:pretty; padding:11px 0; border-top:0.5px solid var(--hair); } .pts li:first-child { border-top:0; padding-top:0; }
   .pts li::before { content:counter(p); font-size:13px; line-height:27px; color:var(--acc-t); font-weight:700; font-variant-numeric:tabular-nums; }
   body.w .pts li { font-size:16px; line-height:28px; grid-template-columns:32px 1fr; padding:13px 0; border-top-width:1px; } body.w .pts li:first-child { padding-top:0; } body.w .pts li::before { line-height:28px; }
-  .mo-r { display:block; width:100%; text-align:left; font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:0; } .mo-r + .mo-x { padding:2px 16px 16px; } .mo-x .pts li { font-size:15px; padding:9px 0; } .mo-x .pts li::before { line-height:25px; }
   .mo-a { display:inline-block; margin-top:12px; font-size:15px; color:var(--acc); text-decoration:none; }
-  .mo-c { font-size:13px; color:var(--acc); font-weight:700; }
   .mo-k { break-inside:avoid; margin:0 0 12px; padding:16px; } .mo-k h3 { margin:0; font-size:16px; line-height:25px; font-weight:700; color:var(--ink); text-wrap:pretty; } .mo-k p, .mo-k ul { margin:6px 0 0; padding:0; font-size:15px; line-height:24px; color:var(--ink2); text-wrap:pretty; }
-  .mo-k ul { list-style:none; } .mo-k li { position:relative; padding:3px 0 3px 14px; } .mo-k li::before { content:''; position:absolute; left:1px; top:14px; width:4px; height:4px; border-radius:50%; background:var(--acc-t); } .mo-h { display:flex; align-items:baseline; gap:12px; } .mo-h h3 { flex:1; min-width:0; } .mo-h a { font-size:13px; line-height:20px; color:var(--muted); text-decoration:none; } .mo-h a:hover { text-decoration:underline; text-underline-offset:3px; }
-  body.w .mo-g { columns:2; column-gap:20px; } body.w .mo-k { margin:0 0 20px; padding:20px 24px; } @media (min-width:1500px) { body.w .mo-g { columns:3; } }
-  .mo-t { font-size:20px; font-weight:700; line-height:1.4; margin:6px 0 4px; }
+  .mo-k ul { list-style:none; } .mo-k li { position:relative; padding:3px 0 3px 14px; } .mo-k li::before { content:''; position:absolute; left:1px; top:14px; width:4px; height:4px; border-radius:50%; background:var(--acc-t); }
+  body.w .mo-k { margin:0 0 20px; padding:20px 24px; }
+  /* 字卡：一次一張，高度固定，按鈕才不會跟著跳 */
+  .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .mo-f article { display:flex; flex-direction:column; justify-content:center; box-sizing:border-box; min-height:min(520px, calc(100dvh - 340px)); padding:28px 24px 24px; border-radius:16px; border:1px solid var(--warm-l, var(--hair)); background:var(--warm); touch-action:pan-y; overflow-wrap:anywhere; }
+  .mo-f h2 { margin:0; font-size:24px; line-height:35px; font-weight:700; color:var(--ink); text-wrap:pretty; } .mo-f h2 span { display:inline-block; } .mo-f p, .mo-f ul { margin:16px 0 0; padding:0; list-style:none; font-size:17px; line-height:28px; color:var(--ink2); text-wrap:pretty; } .mo-f li + li { margin-top:10px; padding-top:10px; border-top:1px solid var(--hair); }
+  .mo-f article > a { align-self:flex-start; margin-top:20px; font-size:13px; line-height:20px; color:var(--muted); text-decoration:none; } .mo-f article > a:hover { text-decoration:underline; text-underline-offset:3px; }
+  .mo-n { display:flex; gap:10px; margin-top:12px; } .mo-n button { display:grid; place-items:center; height:48px; min-width:48px; padding:0; border:0; border-radius:12px; background:var(--card); color:var(--ink); font:inherit; font-size:15px; font-weight:700; cursor:pointer; } .mo-n button:disabled { opacity:.35; cursor:default; } .mo-n .pri { flex:1; background:var(--solid); color:#fff; }
+  .mo-f { overflow-x:clip; }
+  body.w .mo-f { max-width:680px; margin:clamp(0px, 5vh, 56px) auto 0; } body.w .mo-f article { min-height:min(460px, calc(100dvh - 280px)); padding:44px 56px 36px; } body.w .mo-f h2 { font-size:30px; line-height:43px; } body.w .mo-n { justify-content:center; margin-top:20px; } body.w .mo-n .pri { flex:none; width:200px; }
+  @media (prefers-reduced-motion:no-preference) { .mo-f .in-r { animation:mo-r .22s ease-out; } .mo-f .in-l { animation:mo-l .22s ease-out; } } @keyframes mo-r { from { opacity:0; transform:translateX(28px); } } @keyframes mo-l { from { opacity:0; transform:translateX(-28px); } }
   .mo-go { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:14px; padding:11px; border-radius:10px; background:var(--solid); color:#fff; text-decoration:none; font-size:15px; font-weight:700; }
   .more { display:block; width:100%; font:inherit; font-size:15px; color:var(--acc); background:none; border:0; padding:12px; cursor:pointer; }
   a, button { outline:none; } a:focus-visible, button:focus-visible { outline:2px solid var(--acc); outline-offset:2px; border-radius:8px; }
@@ -775,17 +781,47 @@ function loadMo() {
   fetch('motivation.json', { credentials: 'same-origin' }).then(r => { if (!r.ok) throw new Error('讀不到（' + r.status + '）'); return r.json(); })
     .then(j => { j.items = j.items.filter(x => x.p && x.p.length); MO = j; pullSeen(); }).catch(e => { MOERR = String(e.message || e); }).finally(() => { if (secOf(route())[0] !== 'en') render(); });
 }
-// 今天的那一支：每天換一支，和早晨信同一支；MOP 是從搜尋點進來的，放第一個
-let MOP = '';
-const moToday = () => FMLearn.daily(MO.items, x => MS.seen[x.id], melDay(Date.now()));
+// 今天的那一支：每天換一支，和早晨信同一支；看過了今天還是它，明天才換
+const moToday = () => { const d = toDay(); return (MS.day === d && MO.items.find(x => x.id === MS.id)) || FMLearn.daily(MO.items, x => MS.seen[x.id], melDay(Date.now())); };
 const moPs = x => x.p.length > 1 ? '<ul>' + x.p.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '<p>' + esc(x.p[0]) + '</p>';
 function moCat(r) { MF = MCAT[r.slice(3)] || '全部'; }
 const moName = () => MF === '全部' ? '勵志' : MF;
-function moCards(card) {
-  const l = MO.items.filter(x => MF === '全部' || x.c === MF), t = moToday().id, f = l.find(x => x.id === MOP) || l.find(x => x.id === t);
-  return '<div class="mo-g">' + (f ? [f].concat(l.filter(x => x !== f)) : l).map(x => '<article class="' + card + ' mo-k' + (x === f ? ' warm' : '') + '"><div class="mo-h"><h3>' + esc(x.t) + '</h3><a href="' + dyUrl(x) + '" target="_blank" rel="noopener" aria-label="看原片：' + esc(x.t) + '">原片</a></div>' + moPs(x) + '</article>').join('') + '</div>';
+// 一次一張字卡（12-25 使用者：「一次一大堆 誰會認真看 改成一個字卡一個字卡吧」）：先今天那張，再沒看過的（每天換順序），看過的排最後
+// 按下一張才算看過；不顯示第幾張、還剩幾張，不是作業。MQ 是這次的順序，MOP 是從搜尋點進來的那張
+let MOP = '', MQ = null;
+function moQ() {
+  const k = MF + toDay();
+  if (!MQ || MQ.k !== k || MOP) {
+    const t = moToday(), n = FMLearn.dayNo(toDay()), h = x => Number(sk(x.id)) * (n % 97 + 3) % 9973, on = x => (x.id === MOP ? 0 : MS.seen[x.id] ? 3 : x === t ? 1 : 2);
+    MQ = { k, i: 0, l: MO.items.filter(x => MF === '全部' || x.c === MF || x.id === MOP).sort((a, b) => on(a) - on(b) || h(a) - h(b)) }; MOP = '';
+  }
+  return MQ;
 }
-function pageMo() { return pageHead(moName(), '') + (MO ? moCards('card') : '<div class="card"><div class="empty">' + (MOERR ? esc(MOERR) : '讀取中…') + '</div></div>'); }
+const moCard = x => '<h2>' + x.t.split(/(?<=[，：])/).map(t => '<span>' + esc(t) + '</span>').join('') + '</h2>' + moPs(x) + '<a href="' + dyUrl(x) + '" target="_blank" rel="noopener">看原片</a>';
+const moOne = () => { const q = moQ(); return '<div class="mo-f"><article class="warm" id="mocard" aria-live="polite">' + moCard(q.l[q.i]) + '</article><div class="mo-n"><button type="button" id="mopv" aria-label="上一張"' + (q.i ? '' : ' disabled') + '>' + ARR(1) + '</button><button type="button" id="monx" class="pri">下一張</button></div></div>'; };
+const ARR = b => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (b ? 'M14.5 6 8.5 12l6 6' : 'M9.5 6l6 6-6 6') + '"/></svg>';
+function moGo(d) {
+  const q = moQ(), c = document.getElementById('mocard'); if (!c || (d < 0 && !q.i)) return;
+  if (d > 0) {
+    const x = q.l[q.i], t = moToday();
+    if (MS.day !== toDay()) { MS.day = toDay(); MS.id = t.id; }
+    if (!MS.seen[x.id]) { MS.seen[x.id] = 1; ST_.set('seen', sk(x.id), 1); } saveMS();
+  }
+  q.i = (q.i + d) % q.l.length;
+  c.innerHTML = moCard(q.l[q.i]); c.className = 'warm'; void c.offsetWidth; c.className = 'warm ' + (d > 0 ? 'in-r' : 'in-l');
+  document.getElementById('mopv').disabled = !q.i;
+  const top = c.getBoundingClientRect().top; if (top < 0) window.scrollTo(0, 0);
+}
+function moWire() {
+  const c = document.getElementById('mocard'); if (!c) return;
+  document.getElementById('monx').onclick = () => moGo(1); document.getElementById('mopv').onclick = () => moGo(-1);
+  let a = null;
+  c.addEventListener('touchstart', e => { a = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  c.addEventListener('touchend', e => { if (!a) return; const x = e.changedTouches[0].clientX - a[0], y = e.changedTouches[0].clientY - a[1]; a = null; if (Math.abs(x) > 48 && Math.abs(x) > Math.abs(y) * 1.5) moGo(x < 0 ? 1 : -1); }, { passive: true });
+}
+document.addEventListener('keydown', e => { if ((e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') || e.ctrlKey || e.metaKey || e.altKey || !document.getElementById('mocard') || e.target.closest('input,textarea,select,[role="dialog"],dialog')) return; e.preventDefault(); moGo(e.key === 'ArrowRight' ? 1 : -1); });
+const moDemo = () => DEMO ? '<div class="demo">示意資料（在電腦上預覽），正式版讀真實資料</div>' : '';
+function pageMo() { return moDemo() + '<h1 class="vh">' + moName() + '</h1>' + (MO ? moOne() : '<div class="card"><div class="empty">' + (MOERR ? esc(MOERR) : '讀取中…') + '</div></div>'); }
 
 // ===== 首頁=====
 // 12-23 使用者：「能不能做到極致，如果你的老闆是馬斯克、黃仁勳，你會怎麼設計」→ 照建議做
@@ -895,7 +931,7 @@ const secOf = r => { const s = r.split('/')[0], k = SECT[s] && s !== 'all' ? s :
 function sideNum(k) {
   if (k === '') { const n = cmdModel(Date.now()).X.length; return n ? '<em class="hot">' + n + '</em>' : ''; }
   let n = 0;
-  if (k === 'job/wait') { const m = jm(); n = m ? m.stale.length : 0; } else if (k === 'en/rv') n = LN ? goQ().list.length : 0; else if (k.startsWith('mo') && MO) n = k === 'mo' ? MO.items.length : MO.items.filter(x => x.c === MCAT[k.slice(3)]).length;
+  if (k === 'job/wait') { const m = jm(); n = m ? m.stale.length : 0; } else if (k === 'en/rv') n = LN ? goQ().list.length : 0;
   return n ? '<em>' + n + '</em>' : '';
 }
 const wEmpty = t => '<div class="wc"><div class="wempty">' + t + '</div></div>';
@@ -1007,7 +1043,7 @@ function deskEn(r) {
   if (liked.length) h += wCard('你喜歡過的', '', liked.map(([id, f]) => '<a class="wl" href="https://www.youtube.com/watch?v=' + encodeURIComponent(id) + '" target="_blank" rel="noopener"><div class="g">' + esc(f.title) + '</div><span class="r">' + esc(f.channel) + '</span></a>').join(''));
   return h;
 }
-function deskMo() { return deskTitle(moName(), '') + (MO ? moCards('wc') : wEmpty(MOERR ? esc(MOERR) : '讀取中…')); }
+function deskMo() { return moDemo() + '<h1 class="vh">' + moName() + '</h1>' + (MO ? moOne() : wEmpty(MOERR ? esc(MOERR) : '讀取中…')); }
 
 // ===== 今日重點（#go）=====
 // 12-24 使用者：「我目前的重點是英文聽力」「激勵跟供應鏈分析 幫我排程做整理」→ 要考的只有英文（在 #en），這頁是每天自動整理好的：供應鏈、勵志、日報，看就好
@@ -1139,6 +1175,7 @@ function render(auto) {
   if (cat) { cat.classList.toggle('need', need > 0); cat.setAttribute('aria-label', need ? '助手，有 ' + need + ' 件事要你處理' : '助手'); }
   document.querySelectorAll('[data-fb]').forEach(b => b.onclick = () => sendFb(b));
   if (sec === 'en') enWire(enNow() || { id: '' });
+  if (sec === 'mo') moWire();
 
   const cm = document.getElementById('cmore'); if (cm) cm.onclick = () => { CN += 25; render(); };
   document.querySelectorAll('[data-write]').forEach(b => b.onclick = () => { JW = JW === b.dataset.write ? '' : b.dataset.write; render(); });
