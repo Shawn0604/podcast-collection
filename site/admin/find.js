@@ -9,7 +9,7 @@
     ['all', '', '首頁', '待辦 目標 總覽'], ['all', 'go', '今日重點', '新概念 寫一句 筆記 不得不知道'], ['all', 'today', '今日排程', '時間表 幾點 重跑'],
     ['job', 'job', '總覽', '求職進度 投履歷 應徵 seek linkedin'], ['job', 'job/wait', '等回覆', '求職進度 追蹤信 放掉 面試'], ['job', 'job/all', '投遞紀錄', '求職進度 公司 職位 應徵'],
     ['en', 'en', '今天這支', '英文聽力 english 單字'], ['en', 'en/rv', '複習', '英文聽力 句子'], ['en', 'en/more', '更多可以聽的', '英文聽力 長對談 喜歡過的'],
-    ['mo', 'mo', '全部', '勵志影片 重點'], ['mo', 'mo/mind', '心態', '勵志影片'], ['mo', 'mo/know', '認知', '勵志影片'], ['mo', 'mo/self', '自律', '勵志影片'], ['mo', 'mo/money', '財富', '勵志影片'], ['mo', 'mo/people', '人物', '勵志影片'],
+    ['mo', 'mo', '全部', '勵志影片 重點'], ['mo', 'mo/know', '認知', '勵志影片'], ['mo', 'mo/self', '自律', '勵志影片'], ['mo', 'mo/money', '財富', '勵志影片'], ['mo', 'mo/people', '人物', '勵志影片'],
     ['five', 'home', '首頁', '待辦 目標 總覽'], ['five', 'schedule', '發文時間表', '排程 幾點 日曆 社群'], ['five', 'videos', '影片', '短影音 觀看 成績 reels shorts'], ['five', 'subs', '訂閱者', '讀者 名單 email line'],
     ['five', 'growth', '訂閱人數', '成長 走勢 來源'], ['five', 'reach', '成果', '觀看 曝光 追蹤 facebook instagram youtube threads'], ['five', 'audience', '受眾', '年齡 性別 地區 觀眾'], ['five', 'quality', '影片品質', '檢查 分數'],
     ['five', 'topics', '選題', '題目 主題'], ['five', 'research', '研究', '等你決定 提案 實驗'], ['five', 'iterate', '自動迭代', '調整 改版'], ['five', 'feedback', '讀者意見', '回饋 評分 留言'], ['five', 'menu', '主題熱度', '勾選 主題'],

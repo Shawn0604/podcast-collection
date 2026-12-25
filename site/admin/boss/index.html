@@ -12,7 +12,7 @@
     供應鏈分析（網站 /supply/ 的文章，12-23 起不發粉專）讀 /admin/api/morning。排程失敗的工作（/admin/api/jobs）列在最上面，可以直接重跑（POST /admin/api/rerun）。
   - 求職：/admin/api/career（後台代讀「求職投遞紀錄」試算表，帶 CAREER_KEY 才有每一筆紀錄）。
   - 英文：每天一支短聽力（/admin/api/english，tool/english.js 換），喜歡／不對味 POST 回去調口味。
-  - 勵志：2026-12-23 從使用者 3849 支抖音收藏裡挑的 220 支（motivation.json，靜態檔，一樣在 Access 後面），每天推一支，看過／換一支記在這支手機（boss_mot）。
+  - 勵志：2026-12-23 從使用者 3849 支抖音收藏裡挑出來、講得出結論的（motivation.json，靜態檔，一樣在 Access 後面），直接攤開，每天有一支放最前面。
   - 手機上存的快取（boss_cache）不含讀者 Email：總覽只留時間表要的欄位，各時段只留人數。
   - iPhone 用 Safari 打開 → 分享 → 加入主畫面。在電腦上打開（localhost）會用示意資料。
 -->
@@ -234,18 +234,7 @@
   .whero h3 { font-size:22px; font-weight:700; line-height:32px; margin:6px 0 10px; } .whero .w { font-size:15px; color:var(--ink2); line-height:26px; } .whero .o { font-size:13px; color:var(--muted); margin-top:12px; }
   .wth { display:block; text-decoration:none; color:inherit; } .wth .yt { aspect-ratio:16/9; border-radius:0; } .wth .yt .play { width:40px; height:40px; }
   .wth .c { padding:14px 18px 18px; } .wth .c b { display:block; font-size:15px; font-weight:700; line-height:22px; } .wth .c span { display:block; font-size:13px; line-height:20px; color:var(--muted); margin-top:4px; }
-  /* 勵志：左邊清單、右邊一條一條的重點 */
-  .rd { display:grid; grid-template-columns:320px minmax(0,1fr); border:1px solid var(--hair); border-radius:12px; overflow:hidden; background:var(--card); height:calc(100vh - 176px); min-height:520px; } .wp:has(.rd) { padding-bottom:40px; }
-  .rd-l { border-right:1px solid var(--hair); display:flex; flex-direction:column; min-height:0; }
-  .rd-f { padding:12px; border-bottom:1px solid var(--hair); display:grid; gap:10px; } .rd-f input { font:inherit; font-size:14px; width:100%; height:36px; border:0; border-radius:8px; background:var(--fill); color:var(--ink); padding:0 12px; outline:none; } .rd-f input:focus { box-shadow:0 0 0 1.5px var(--muted); } .rd-f input::placeholder { color:var(--muted); }
-  .rd-f .wseg button { flex:1; padding:4px 0; }
-  .rd-i { overflow-y:auto; flex:1; padding:6px; scrollbar-width:thin; }
-  .rd-i button { display:block; width:100%; text-align:left; font:inherit; border:0; background:none; color:var(--ink); padding:10px 12px; border-radius:8px; cursor:pointer; } .rd-i button:hover { background:var(--fill); } .rd-i button.on { background:var(--tint); } .rd-i button.on b { color:var(--acc-t); }
-  .rd-i b { display:block; font-size:14px; line-height:21px; font-weight:400; } .rd-i .on b { font-weight:700; } .rd-i small { display:block; font-size:12px; line-height:18px; color:var(--muted); margin-top:2px; } .rd-i .sn b { color:var(--muted); }
-  .rd-r { overflow-y:auto; padding:36px 48px 96px; scrollbar-width:thin; } .rd-r .k { font-size:13px; line-height:20px; color:var(--acc-t); }
-  .rd-r h2 { font-size:24px; line-height:35px; font-weight:700; color:var(--ink); margin:6px 0 26px; max-width:30em; text-wrap:balance; }
-  .rd-r .wbtns { margin-top:32px; padding-top:24px; border-top:1px solid var(--hair); max-width:42em; }
-  @media (max-width:1180px) { .rd { grid-template-columns:270px minmax(0,1fr); } .rd-r { padding:28px 32px 96px; } }
+  
   @media (max-width:1300px) { .wp { padding:28px 28px 112px; } }
   /* 縮窄時和早上五分鐘同一種做法（12-24 使用者：「手機跟電腦的切換 尺寸有點怪 早上五分鐘的好很多」）：同一套版面一路縮，
      ≤1000 左邊選單收進 ☰、≤900 兩欄疊成一欄，到手機寬度（<641）才換成手機版；以前 960 以下就放大手機版，中間那段很怪 */
@@ -271,14 +260,10 @@
   .one { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .en-c { display:flex; flex-direction:column; } .en-c .yt { aspect-ratio:auto; height:168px; flex:none; border-radius:0; } .en-c .yt .play { width:44px; height:44px; }
   .en-c .c { padding:14px 24px 18px; } .en-c .k { font-size:13px; line-height:20px; color:var(--muted); } .en-c b { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:16px; line-height:25px; font-weight:700; margin-top:3px; } .en-c b a { color:inherit; text-decoration:none; } .en-c .w { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:14px; line-height:22px; color:var(--ink2); margin-top:4px; }
-  .mo-d { display:flex; flex-direction:column; } .mo-d .c { padding:0 24px; } .mo-d b { display:block; font-size:16px; line-height:25px; font-weight:700; } .mo-d ol { list-style:none; margin:8px 0 0; padding:0; } .mo-d li { display:grid; grid-template-columns:22px 1fr; font-size:14px; line-height:22px; padding:7px 0; border-top:1px solid var(--hair); color:var(--ink2); } .mo-d li:first-child { border-top:0; } .mo-d li i { font-style:normal; font-weight:700; font-size:13px; color:var(--acc-t); } .mo-d li span { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; } .mo-d .f { margin-top:auto; padding:8px 24px 18px; }
+  body.w .go .mo-k { margin:0; }  body.w .mo-k.mo-d { padding:0 24px 20px; margin:0; } .mo-d .wc-h { padding-left:0; padding-right:0; }
   .bl { display:grid; grid-template-columns:92px minmax(0,1fr) 56px; gap:14px; align-items:center; padding:11px 24px; font-size:14px; line-height:20px; } .bl .br { height:6px; border-radius:3px; background:var(--track); overflow:hidden; } .bl .br i { display:block; height:100%; border-radius:3px; background:var(--acc); } .bl .r { text-align:right; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; } .bl:last-child { padding-bottom:20px; }
-  .rd-s { display:none; border-left:1px solid var(--warm-l); } .ga { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-content:start; } .ga .yt { background:#0F3D2E; } .ga .wth:hover b { text-decoration:underline; text-underline-offset:3px; }
   @media (min-width:1500px) {
     .x3 { grid-column:span 3; } .x4 { grid-column:span 4; } .x5 { grid-column:span 5; } .x8 { grid-column:span 8; } .x9 { grid-column:span 9; }
-    .rd { grid-template-columns:380px minmax(0,1fr) 340px; } .rd-r { padding:40px 56px 96px; } .rd-r h2, .rd-r .pts, .rd-r .wbtns { max-width:46em; }
-    .rd-s { display:block; overflow-y:auto; border-radius:0; padding:28px 0 20px; } .rd-s h3 { margin:0; padding:0 24px; font-size:13px; line-height:20px; font-weight:400; color:var(--muted); } .rd-s .big { padding:2px 24px 16px; font-size:34px; line-height:44px; font-weight:700; letter-spacing:-.8px; font-variant-numeric:tabular-nums; } .rd-s .big small { font-size:15px; font-weight:400; color:var(--muted); letter-spacing:0; }
-    .rd-s .nx { display:block; width:100%; text-align:left; font:inherit; font-size:14px; line-height:21px; color:var(--ink); background:none; border:0; border-top:1px solid var(--hair); padding:12px 24px; cursor:pointer; } .rd-s .nx:hover { background:var(--fill); }
     .whero h3 { font-size:28px; line-height:40px; } .whero .tx { padding:40px 48px; } .whero .w { font-size:16px; line-height:28px; }
   }
   /* ===== 首頁 ===== */
@@ -318,6 +303,9 @@
   .mo-r { display:block; width:100%; text-align:left; font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:0; } .mo-r + .mo-x { padding:2px 16px 16px; } .mo-x .pts li { font-size:15px; padding:9px 0; } .mo-x .pts li::before { line-height:25px; }
   .mo-a { display:inline-block; margin-top:12px; font-size:15px; color:var(--acc); text-decoration:none; }
   .mo-c { font-size:13px; color:var(--acc); font-weight:700; }
+  .mo-k { break-inside:avoid; margin:0 0 12px; padding:16px; } .mo-k h3 { margin:0; font-size:16px; line-height:25px; font-weight:700; color:var(--ink); text-wrap:pretty; } .mo-k p, .mo-k ul { margin:6px 0 0; padding:0; font-size:15px; line-height:24px; color:var(--ink2); text-wrap:pretty; }
+  .mo-k ul { list-style:none; } .mo-k li { position:relative; padding:3px 0 3px 14px; } .mo-k li::before { content:''; position:absolute; left:1px; top:14px; width:4px; height:4px; border-radius:50%; background:var(--acc-t); } .mo-h { display:flex; align-items:baseline; gap:12px; } .mo-h h3 { flex:1; min-width:0; } .mo-h a { font-size:13px; line-height:20px; color:var(--muted); text-decoration:none; } .mo-h a:hover { text-decoration:underline; text-underline-offset:3px; }
+  body.w .mo-g { columns:2; column-gap:20px; } body.w .mo-k { margin:0 0 20px; padding:20px 24px; } @media (min-width:1500px) { body.w .mo-g { columns:3; } }
   .mo-t { font-size:20px; font-weight:700; line-height:1.4; margin:6px 0 4px; }
   .mo-go { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:14px; padding:11px; border-radius:10px; background:var(--solid); color:#fff; text-decoration:none; font-size:15px; font-weight:700; }
   .more { display:block; width:100%; font:inherit; font-size:15px; color:var(--acc); background:none; border:0; padding:12px; cursor:pointer; }
@@ -343,7 +331,6 @@
   .jbs { display:flex; gap:8px; align-items:center; } .jf { flex-wrap:wrap; } .jbs .pri { background:var(--pri); color:var(--on-pri); } body:not(.w) .jbs { width:100%; } body:not(.w) .jbs > button, body:not(.w) .jbs > a { flex:1; font-size:14px; line-height:20px; padding:9px 10px; border-radius:11px; text-align:center; white-space:nowrap; } body:not(.w) .jbs > .jm { flex:1; }
   .jw { width:100%; } .jw textarea { width:100%; box-sizing:border-box; font:inherit; font-size:15px; line-height:23px; color:var(--ink); background:var(--fill); border:0; border-radius:12px; padding:14px; resize:vertical; } .jw textarea:focus-visible { outline:2px solid var(--ring); outline-offset:1px; } .jw .jbs { margin:10px 0; flex-wrap:wrap; } .jf .jw p { margin:0; white-space:normal; }
 #ask.need::after { content:""; position:absolute; top:2px; right:2px; width:14px; height:14px; border-radius:50%; background:var(--bad-s); border:2px solid #fff; box-sizing:content-box; }
-  .jrec .jf > .jm:last-child { min-width:42px; text-align:right; }
   body.w .jx, body.w .jcol { gap:20px; } body.w .jx .jc { padding:20px 24px 22px; } body.w .jx { grid-template-columns:repeat(12,minmax(0,1fr)); margin-top:20px; } body.w .jx > * { grid-column:span 12; } body.w .jw1 { margin-top:0; }
   body.w .jr { grid-template-columns:96px minmax(0,1fr) auto; gap:16px; } body.w .jcat { display:flex; flex-direction:column; } body.w .jcat .rs { flex:1; display:flex; flex-direction:column; justify-content:space-between; }
   @media (min-width:1181px) { body.w .jx > .j5 { grid-column:span 5; } body.w .jx > .j7 { grid-column:span 7; } }
@@ -385,7 +372,7 @@
   @media (max-width:900px) {
     .wg2, .wg3, .wg21, body.w .go, body.w .en-g, .wst.c12 { grid-template-columns:minmax(0,1fr); } .wst.c12 > :first-child:nth-last-child(odd) { grid-column:auto; }
     .wx > :is(.c5, .c6, .c7) { grid-column:span 12; } .wx, .wg, body.w .go, body.w .en-g, body.w .go > div, body.w .en-g > div { gap:14px; }
-    .wk { padding:0 16px; } .rd { grid-template-columns:230px minmax(0,1fr); } .rd-r { padding:24px 24px 80px; }
+    .wk { padding:0 16px; }
     body.w .cm-l { grid-template-columns:92px minmax(0,1fr) 110px 96px; gap:14px; padding:14px 18px; }
     body.w .hm-e { gap:18px; margin-bottom:14px; } body.w .hm-e .yt { width:200px; } body.w .mk-c { margin-bottom:14px; } body.w .mk-c .mk { gap:20px; }
   }
@@ -546,7 +533,6 @@ function pageToday() {
       : x.st === 'wait' ? '<span class="chip">稍後</span>' : '<span class="st ' + cls + '">' + esc(x.lab || lab) + '</span>';
     return '<div class="row ind' + (x === next ? ' now' : x.st === 'ok' ? ' past' : '') + '"><div class="tm">' + melHM(x.t) + '<small>台北 ' + tpeHM(x.t) + '</small></div><span class="tbar" style="background:' + (x === next ? 'var(--acc)' : typeColor(x.name)) + '"></span><div class="g"><div class="t">' + esc(x.name) + '</div><div class="s">' + esc(x.sub) + '</div></div>' + right + '</div>';
   }).join('') + '</div>';
-  h += '<p class="note">墨爾本時間，下面一行是台北。排程和後台〈發文時間表〉同一份</p>';
   return h;
 }
 async function rerun(btn) {
@@ -583,24 +569,21 @@ const jLetter = r => '<div class="jw"><textarea id="jtx" rows="11" lang="en" spe
 // sub：'job' 總覽、'job/wait' 等回覆（超過 14 天的）、'job/all' 全部紀錄
 function jobBody(m, c, sub) {
   if (!m.total) return WIDE ? wEmpty('投出第一封之後，這裡會開始算哪一類有人回') : '<div class="card"><div class="empty">投出第一封之後，這裡會開始算哪一類有人回</div></div>';
-  const K = WIDE ? 'wc' : 'card', max = Math.max(1, ...m.cats.map(x => x.n)), W = n => 'style="width:' + (n / max * 100).toFixed(1) + '%"', A = m.advice, old = Math.max(0, ...m.wait.map(r => r.age));
-  const kp = [['有回覆', m.rep.length, '面試、回覆、錄取'], ['等待中', m.wait.length, m.ages[2] ? m.ages[2] + ' 封超過 14 天' : '都在 14 天內'], ['未錄取', m.rej.length, m.took ? '最慢 ' + m.took[1] + ' 天回' : '還沒有拒絕信'], ['近 7 天投遞', m.week, '上週 ' + m.lastWeek]];
-  const foot = c.updated ? '<p class="' + (WIDE ? 'wnote' : 'note') + '">' + esc(c.updated) + '（墨爾本）從 Gmail 更新，每小時一次' + (WIDE ? '' : '・<a href="' + SHEET_URL + '">打開試算表</a>') + '</p>' : '';
+  const K = WIDE ? 'wc' : 'card', max = Math.max(1, ...m.cats.map(x => x.n)), W = n => 'style="width:' + (n / max * 100).toFixed(1) + '%"', A = m.advice;
+  const kp = [['有回覆', m.rep.length, ''], ['等待中', m.wait.length, m.ages[2] ? m.ages[2] + ' 封超過 14 天' : '都在 14 天內'], ['未錄取', m.rej.length, m.took ? '最慢 ' + m.took[1] + ' 天回' : '還沒有拒絕信'], ['近 7 天投遞', m.week, '上週 ' + m.lastWeek]];
+  const foot = WIDE ? '' : '<p class="note"><a href="' + SHEET_URL + '">打開試算表</a></p>';
   if (sub === 'job/all') return jobAll(m) + foot;
   let h = WIDE ? wKpis(kp) : '<div class="card slab jc" style="padding:16px;margin-bottom:12px"><div class="jk">' + kp.map(x => '<div><div class="jm">' + x[0] + '</div><div class="v">' + x[1] + '</div><div class="jm">' + x[2] + '</div></div>').join('') + '</div></div>';
-  h += '<div class="jx"><div class="jcol j5"><div class="' + K + ' jc warm jadv"><div class="jm">看你最近 ' + Math.min(20, m.total) + ' 封算的建議</div><div class="t">' + esc(A.title) + '</div><ul>' + A.why.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>'
-    + '<div class="' + K + ' jc"><div class="jh"><h2>等多久了</h2><span>' + m.wait.length + ' 封</span></div><div class="ja">' + ['7 天內', '8–14 天', '超過 14 天'].map((t, i) => '<div><div class="jm">' + t + '</div><div class="v">' + m.ages[i] + '</div></div>').join('') + '</div>'
-    + (m.wait.length ? '<p class="jft">' + (m.late ? m.late + '<br>' : '') + (FMJob.holiday(ago(0)) ? '聖誕到新年很多公司放假，追蹤信 1/5 後再寄' : '等最久的一封已經 ' + old + ' 天') + '</p>' : '') + '</div></div>';
+  h += '<div class="jx"><div class="jcol j5"><div class="' + K + ' jc warm jadv"><div class="t">' + esc(A.title) + '</div><ul>' + (A.key === 'focus' ? A.why.slice(0, 2) : A.why).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div></div>';
   h += '<div class="' + K + ' jc j7 jcat"><div class="jh"><h2>投到哪一類</h2><span>全部 ' + m.total + ' 封</span></div><div class="rs">' + m.cats.map(x => { const w = x.n - x.no - x.yes; return '<div class="jr"><span>' + esc(x.name) + '</span><div class="jb">' + (x.yes ? '<i class="y" ' + W(x.yes) + '></i>' : '') + (w ? '<i ' + W(w) + '></i>' : '') + (x.no ? '<i class="n" ' + W(x.no) + '></i>' : '') + '</div><span class="jm">' + x.n + ' 封' + (x.yes ? '・回 ' + x.yes : '・拒 ' + x.no) + '</span></div>'; }).join('')
     + '</div><div class="jl">' + (m.rep.length ? '<span><i class="y"></i>有回覆</span>' : '') + '<span><i></i>等待中</span><span><i class="n"></i>未錄取</span></div></div>';
   const st = m.stale, sh = JO ? st : st.slice(0, 12);
-  if (sub === 'job/wait') h = '<div class="jx jw1"><div class="' + K + ' jc"><div class="jh"><h2>超過 14 天沒消息，追還是放掉</h2><span>' + st.length + ' 封</span></div>'
-    + (st.length ? sh.map(r => '<div class="jf"><div class="g"><b>' + esc(jTi(r)) + '</b><span class="jm">' + esc(jCo(r)) + '</span></div><span class="jm">' + md(r.date) + ' 投・' + r.age + ' 天</span><div class="jbs">' + (ST_.has('ask', r.key) ? '<span class="jm">追過了</span>' : jBtn(JW === r.key ? '' : ' pri', 'data-write="' + r.key + '" aria-expanded="' + (JW === r.key) + '"', JW === r.key ? '收起' : '寫追蹤信')) + jBtn('', 'data-drop="' + r.key + '"', '放掉') + '</div>' + (JW === r.key ? jLetter(r) : '') + '</div>').join('')
+  if (sub === 'job/wait') h = '<div class="jx jw1"><div class="' + K + ' jc"><div class="jh"><h2>追，還是放掉</h2><span>' + st.length + ' 封</span></div>'
+    + (st.length ? (FMJob.holiday(ago(0)) ? '<div class="jm">很多公司在放假，1/5 後再寄</div>' : '') + sh.map(r => '<div class="jf"><div class="g"><b>' + esc(jTi(r)) + '</b><span class="jm">' + esc(jCo(r)) + '</span></div><span class="jm">' + md(r.date) + ' 投・' + r.age + ' 天</span><div class="jbs">' + (ST_.has('ask', r.key) ? '<span class="jm">追過了</span>' : jBtn(JW === r.key ? '' : ' pri', 'data-write="' + r.key + '" aria-expanded="' + (JW === r.key) + '"', JW === r.key ? '收起' : '寫追蹤信')) + jBtn('', 'data-drop="' + r.key + '"', '放掉') + '</div>' + (JW === r.key ? jLetter(r) : '') + '</div>').join('')
       + (st.length > sh.length ? '<div class="jf"><button class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" id="jold">再看 ' + (st.length - sh.length) + ' 封</button></div>' : '') : '<div class="jm">目前沒有拖太久的</div>')
-    + (m.auto.length ? '<div class="jf"><span class="jm" style="flex:1;min-width:0;white-space:normal">另外 ' + m.auto.length + ' 封自動收起了：超過 30 天，或信裡沒寫公司沒辦法追，之後有回覆會自己回來</span></div>' : '')
+    + (m.auto.length ? '<div class="jf"><span class="jm" style="flex:1;min-width:0;white-space:normal">另外 ' + m.auto.length + ' 封太久沒消息，自動收起了</span></div>' : '')
     + (m.gone.length ? '<div class="jf"><span class="jm" style="flex:1">放掉了 ' + m.gone.length + ' 封</span>' + jBtn('', 'id="jgone" aria-expanded="' + JG + '"', JG ? '收起' : '看一下') + '</div>' + (JG ? m.gone.map(r => '<div class="jf"><div class="g"><b>' + esc(jTi(r)) + '</b><span class="jm">' + esc(jCo(r)) + '・' + md(r.date) + '</span></div>' + jBtn('', 'data-undrop="' + r.key + '"', '放回') + '</div>').join('') : '') : '') + '</div>';
   if (sub === 'job/wait') return h + '</div>' + foot;
-  h += '<div class="' + K + ' jc jrec"><div class="jh"><h2>最近投遞</h2><a href="#job/all">看全部 ' + m.total + ' 封</a></div>' + (m.rows.length ? m.rows.slice(0, 6).map(r => '<div class="jf"><div class="g"><b>' + esc(jTi(r)) + '</b><span class="jm">' + esc(jCo(r)) + '</span></div><span class="jm">' + md(r.date) + '</span><span class="jm">' + esc(jSt(r)) + '</span></div>').join('') : '<div class="jm">還沒有投遞紀錄</div>') + '</div>';
   return h + '</div>' + foot;
 }
 let JO = false;  // 超過 14 天的全部打開了沒
@@ -613,8 +596,8 @@ function jobAll(m) {
     + show.map(r => '<tr><td>' + esc(jTi(r)) + '</td><td class="q">' + esc(jCo(r)) + '</td><td class="m">' + esc(FMJob.NAME[r.cat]) + '</td><td class="m">' + esc(r.channel) + '</td><td class="m">' + md(r.date) + '</td><td>' + jobDot(jSt(r)) + '</td></tr>').join('') + '</tbody></table>' + (left > 0 ? '<button class="wmore" id="cmore">再看 ' + Math.min(25, left) + ' 筆，共 ' + rows.length + ' 筆</button>' : '') + '</div>';
   return seg + '<div class="card">' + show.map(r => '<div class="row"><div class="g"><div class="t">' + esc(jTi(r)) + '</div><div class="s">' + esc(jCo(r)) + '・' + esc(r.channel) + '・' + md(r.date) + '</div></div>' + stPill(jSt(r)) + '</div>').join('') + '</div>' + (left > 0 ? '<button class="btn full" id="cmore">再看 ' + Math.min(25, left) + ' 筆</button>' : '');
 }
-const JSUB = { 'job/wait': m => ['等回覆', m.wait.length + ' 封在等，' + (m.stale.length ? '其中 ' + m.stale.length + ' 封超過 14 天，追還是放掉' : '沒有拖太久的')], 'job/all': m => ['投遞紀錄', '一共 ' + m.total + ' 封' + (m.rows[0] ? '，最新一封是 ' + md(m.rows[0].date) + ' 投的 ' + jTi(m.rows[0]) : '')] };
-const jSub = (m, c, r) => JSUB[r] ? JSUB[r](m)[1] : [m.sub, c.updated && c.updated + ' 從 Gmail 更新'].filter(Boolean).join('・');
+const JSUB = { 'job/wait': m => ['等回覆', m.wait.length + ' 封在等，' + (m.stale.length ? m.stale.length + ' 封超過 14 天' : '沒有拖太久的')], 'job/all': m => ['投遞紀錄', '一共 ' + m.total + ' 封'] };
+const jSub = (m, c, r) => JSUB[r] ? JSUB[r](m)[1] : c.updated ? c.updated + ' 更新' : '';
 function pageJob(r) {
   const c = D.career, m = jm();
   if (!m) return pageHead('求職', '墨爾本 IT 兼職') + '<div class="card"><div class="empty">' + (ERR.career ? esc(ERR.career) : c ? '明細還沒連上，目前只知道投了 ' + num(c.total) + ' 封' : '讀取中…') + '</div></div>';
@@ -673,9 +656,8 @@ function enQuiz(p) {
 let ENI = {}, RV = null;  // ENI 今天的句子看到第幾句；RV 複習剛答的那句 { k, w }
 const enNow = () => ((D.english || {}).picks || []).find(p => fbOf(D.english, p.id) >= 0);
 // 副標題用今天的真實狀況，不寫每天都一樣的介紹（12-25 使用者：「很像網站寫死的」）
-const enSub = () => { const v = FMLearn.ear(goS(), toDay()), w = FMLearn.week(goS(), toDay()), p = enNow(); return [v.now ? '今天對 ' + v.now.n + ' / ' + v.now.all + ' 題' : p ? '今天這支還沒聽' : '', '這週聽了 ' + w.n + ' 天', v.all ? '近 7 天聽懂 ' + v.n + ' / ' + v.all + ' 題' : ''].filter(Boolean).join('・'); };
+const enSub = () => { const v = FMLearn.ear(goS(), toDay()); return v.now ? '今天對 ' + v.now.n + ' / ' + v.now.all + ' 題' : enNow() ? '今天這支還沒聽' : ''; };
 const enRvHead = () => { if (!LN) return ''; const q = goQ(); return q.list.length ? '今天還有 ' + q.list.length + ' 句' + (q.done ? '，已經聽了 ' + q.done + ' 句' : '') : q.done ? '今天的 ' + q.done + ' 句聽完了' : '今天沒有要複習的句子'; };
-const moSub = () => { const a = MO.items.filter(x => MF === '全部' || x.c === MF), n = a.filter(x => MS.seen[x.id]).length; return a.length + ' 支影片，' + (n === a.length ? '都讀過了' : n ? '讀過 ' + n + ' 支' : '今天從第一支開始'); };
 const enPool = () => ((LN && LN.eng) || []).concat(...((D.english || {}).picks || []).map(p => ((p.notes || {}).ph || []).map(x => Object.assign({ id: p.id }, x))));
 const enClip = (x, slot) => ' data-vid="' + esc(x.id) + '" data-slot="' + slot + '" data-play="' + Math.max(0, x.t - 3) + '" data-stop="' + (x.t + 5) + '"';
 const enShot = (x, slot) => '<div class="yt en-s" id="' + slot + '"><button class="yt-b"' + enClip(x, slot) + ' aria-label="聽這句"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(x.id) + '/hqdefault.jpg" alt=""><span class="play">' + PLAY + '</span><span class="from">8 秒</span></button></div>';
@@ -710,7 +692,7 @@ let MKE = '';  // 還沒答完就先看重點的那支
 function enMk(p) {
   const k = LN && LN.must && LN.must[p.id]; if (!k) return '';
   const Z = (p.notes || {}).quiz || [], a = enA(p).a, on = MKE === p.id || Z.every((q, i) => a[i] != null);
-  return '<div class="go-hd"><h3>不得不知道</h3></div>' + (on ? mkBody(k) : '<p class="who">今天懶得聽，至少帶走這幾句，會先看到答案</p><button class="ls" data-mke="1">直接看重點</button>');
+  return '<div class="go-hd"><h3>不得不知道</h3></div>' + (on ? mkBody(k) : '<p class="who">會先看到題目的答案</p><button class="ls" data-mke="1">直接看重點</button>');
 }
 function enWeek() {
   const w = FMLearn.week(goS(), toDay()), e = FMLearn.ear(goS(), toDay());
@@ -747,7 +729,7 @@ const enRvPage = card => { const b = enRv(); return '<div class="en-g one"><sect
 const enLiked = (e, n) => Object.entries(e.feedback || {}).filter(([id, f]) => fbOf(e, id) > 0 && f.title).sort((a, b) => a[1].at < b[1].at ? 1 : -1).slice(0, n);
 function pageEn(r) {
   if (r === 'en/rv') return pageHead('複習', enRvHead()) + (LN ? enRvPage('card') : '<div class="card"><div class="empty">' + goWait() + '</div></div>');
-  let h = r === 'en/more' ? pageHead('更多可以聽的', '接下來幾天的、長一點的，和你喜歡過的') : pageHead('英文聽力', enSub());
+  let h = r === 'en/more' ? pageHead('更多可以聽的', '') : pageHead('英文聽力', enSub());
   const e = D.english;
   if (!e) return h + '<div class="card"><div class="empty">' + (ERR.english ? esc(ERR.english) : '讀取中…') + '</div></div>';
   const ps = (e.picks || []).filter(p => fbOf(e, p.id) >= 0);
@@ -757,7 +739,7 @@ function pageEn(r) {
     + '<div class="s" style="margin:0">' + esc(p.channel) + '・' + esc(p.tag) + '・' + p.seg + ' 分鐘</div><div class="en-t">' + esc(p.zh || p.title) + '</div>' + (p.why ? '<div class="en-w">' + esc(p.why) + '</div>' : '')
     + '<div class="fb" style="grid-template-columns:repeat(3,1fr)">' + enSpeed() + '<button data-fb="1" data-id="' + esc(p.id) + '" class="' + (v > 0 ? 'on' : '') + '">' + (v > 0 ? '喜歡 ✓' : '喜歡') + '</button><button data-fb="-1" data-id="' + esc(p.id) + '">換一支</button></div>'
     + '<div class="s en-o"><a href="' + ytUrl(p) + '" target="_blank" rel="noopener" style="color:var(--acc)">在 YouTube 打開</a></div>'
-    + '</div></div>' + enNotes(p, 'card') + '<p class="note">按喜歡或換一支，之後會多排你愛聽的類型</p>';
+    + '</div></div>' + enNotes(p, 'card');
   h += enTomorrow(ps, (t, a, m) => '<h2>' + t + '</h2><div class="card">' + a.map(q => '<a class="row" href="' + ytUrl(q) + '" target="_blank" rel="noopener"><div class="g"><div class="t">' + esc(q.zh || q.title) + '</div><div class="s">' + m(q) + '</div></div></a>').join('') + '</div>');
   const liked = enLiked(e, 10);
   if (liked.length) h += '<h2>你喜歡過的</h2><div class="card">' + liked.map(([id, f]) => '<a class="row" href="https://www.youtube.com/watch?v=' + encodeURIComponent(id) + '" target="_blank" rel="noopener"><div class="g"><div class="t" style="font-weight:400">' + esc(f.title) + '</div><div class="s">' + esc(f.channel) + '</div></div></a>').join('') + '</div>';
@@ -776,10 +758,10 @@ async function sendFb(btn) {
 const C1 = '<div class="cols"><div class="c1">', C2 = '</div><div class="c2">';
 const PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l11-6.5z"/></svg>';
 
-// ===== 勵志：從抖音收藏挑出來的影片（motivation.json），每支有一條一條的重點（p），從影片字幕和抖音章節整理，沒有重點的不顯示=====
+// ===== 勵志：從抖音收藏挑出來的影片（motivation.json），標題是結論，p 是能照做或有證據的句子（tools/douyin/one.txt）=====
 // 使用者 12-23：「我不是要你做那些有主旨，而是我需要幫我總結裡面的內容，一條一條跟我說」
 // 使用者 12-23：「我想做勵志影片統整，但我大部分都收藏在抖音」「不是所有收藏都是勵志影片，你要自己判斷」
-let MO = null, MOERR = '', MF = '全部', MN = 25, MS = { seen: {}, skip: {}, day: '', id: '' };
+let MO = null, MOERR = '', MF = '全部', MS = { seen: {} };
 try { MS = Object.assign(MS, JSON.parse(localStorage.getItem('boss_mot') || '{}')); } catch (e) { }
 // 讀過、放掉、追過了：手機電腦同步（state.js）
 const ST_ = FMState.make(localStorage, ops => DEMO ? Promise.resolve(true) : fetch('/admin/api/boss', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Admin': '1' }, body: JSON.stringify({ ops }) }).then(r => r.ok ? r.json() : null).then(j => !!(j && j.ok)));
@@ -787,51 +769,27 @@ const sk = id => String(id).slice(-6);
 ST_.seed('seen', Object.keys(MS.seen).map(sk));
 const pullSeen = () => { if (!MO) return; const a = MS.seen; MS.seen = {}; MO.items.forEach(x => { if (ST_.has('seen', sk(x.id))) MS.seen[x.id] = a[x.id] || 1; }); saveMS(); };
 const saveMS = () => { try { localStorage.setItem('boss_mot', JSON.stringify(MS)); } catch (e) { } };
-const MSHORT = { '人生與心態': '心態', '認知與思維': '認知', '自律與行動': '自律', '創業與財富': '財富', '人物與演講': '人物' };
+const MSHORT = { '認知與思維': '認知', '自律與行動': '自律', '創業與財富': '財富', '人物與演講': '人物' };
 const dyUrl = x => 'https://www.douyin.com/' + (x.k === 'n' ? 'note/' : 'video/') + x.id;
 function loadMo() {
   fetch('motivation.json', { credentials: 'same-origin' }).then(r => { if (!r.ok) throw new Error('讀不到（' + r.status + '）'); return r.json(); })
     .then(j => { j.items = j.items.filter(x => x.p && x.p.length); MO = j; pullSeen(); }).catch(e => { MOERR = String(e.message || e); }).finally(() => { if (secOf(route())[0] !== 'en') render(); });
 }
-function moToday() {
-  const day = melDay(Date.now()), it = MO.items;
-  if (MS.day === day && it.some(x => x.id === MS.id)) return it.find(x => x.id === MS.id);
-  const p = FMLearn.daily(it, x => MS.seen[x.id] || MS.skip[x.id], day);
-  MS.day = day; MS.id = p.id; saveMS(); return p;
+// 今天的那一支：每天換一支，和早晨信同一支；MOP 是從搜尋點進來的，放第一個
+let MOP = '';
+const moToday = () => FMLearn.daily(MO.items, x => MS.seen[x.id], melDay(Date.now()));
+const moPs = x => x.p.length > 1 ? '<ul>' + x.p.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '<p>' + esc(x.p[0]) + '</p>';
+function moCat(r) { MF = MCAT[r.slice(3)] || '全部'; }
+const moName = () => MF === '全部' ? '勵志' : MF;
+function moCards(card) {
+  const l = MO.items.filter(x => MF === '全部' || x.c === MF), t = moToday().id, f = l.find(x => x.id === MOP) || l.find(x => x.id === t);
+  return '<div class="mo-g">' + (f ? [f].concat(l.filter(x => x !== f)) : l).map(x => '<article class="' + card + ' mo-k' + (x === f ? ' warm' : '') + '"><div class="mo-h"><h3>' + esc(x.t) + '</h3><a href="' + dyUrl(x) + '" target="_blank" rel="noopener" aria-label="看原片：' + esc(x.t) + '">原片</a></div>' + moPs(x) + '</article>').join('') + '</div>';
 }
-function moNext() {
-  MS.seen[MS.id] = melDay(Date.now()); ST_.set('seen', sk(MS.id), 1);
-  const l = MO.items.filter(x => MF === '全部' || x.c === MF), i = l.findIndex(x => x.id === MS.id), rest = l.slice(i + 1).concat(l.slice(0, Math.max(0, i)));
-  const p = rest.find(x => !MS.seen[x.id]) || rest[0];
-  if (p) MS.id = p.id; saveMS(); render(); window.scrollTo(0, 0);
-  const on = document.querySelector('#molist .on'); if (on) on.scrollIntoView({ block: 'nearest' });
-}
-const moPts = x => '<ol class="pts">' + x.p.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>';
-let MOPEN = '';
-// 分類跟著網址（選單點的）；這一類沒有現在這支，就換成這一類還沒讀過的第一支
-function moCat(r) {
-  const c = MCAT[r.slice(3)] || '全部'; if (c !== MF) { MF = c; MN = 25; MSCROLL = 0; MOPEN = ''; }
-  if (!MO || c === '全部') return;
-  const l = MO.items.filter(x => x.c === c); if (l.length && !l.some(x => x.id === MS.id)) { MS.id = (l.find(x => !MS.seen[x.id]) || l[0]).id; MS.day = toDay(); saveMS(); }
-}
-const moName = () => MF === '全部' ? '勵志影片' : MF, moN = () => MO.items.filter(x => MF === '全部' || x.c === MF).length;
-function pageMo() {
-  let h = pageHead(moName(), MO ? moSub() : '從你的抖音收藏整理的重點');
-  if (!MO) return h + '<div class="card"><div class="empty">' + (MOERR ? esc(MOERR) : '讀取中…') + '</div></div>';
-  const p = moToday(), seen = !!MS.seen[p.id];
-  h += C1 + '<div class="card"><div class="pad" style="padding:16px"><div class="s" style="margin:0">' + esc(p.c) + (p.likes ? '・' + esc(p.likes) + (/萬$/.test(p.likes) ? '' : ' ') + '人按讚' : '') + '</div><div class="mo-t" style="margin:4px 0 16px">' + esc(p.t) + '</div>' + moPts(p)
-    + '<div class="fb" style="margin-top:16px"><button id="monext" class="on">' + '讀完，下一支' + '</button></div><a class="mo-a" href="' + dyUrl(p) + '" target="_blank" rel="noopener">在抖音看原片</a>' + (seen ? '<span class="s" style="margin-left:12px">讀過了</span>' : '') + '</div></div>';
-  const list = MO.items.filter(x => MF === '全部' || x.c === MF);
-  h += C2 + '<h2>每一支的重點・讀過 ' + list.filter(x => MS.seen[x.id]).length + ' / ' + list.length + '</h2>';
-  h += '<div class="card">' + list.slice(0, MN).map(x => '<button class="mo-r" data-mopen="' + x.id + '" aria-expanded="' + (MOPEN === x.id) + '"><div class="row"><div class="g"><div class="t" style="font-weight:' + (MOPEN === x.id ? 600 : 400) + ';white-space:normal">' + esc(x.t) + '</div><div class="s">' + esc(MSHORT[x.c]) + '・' + x.p.length + ' 條' + (MS.seen[x.id] ? '・讀過' : '') + '</div></div><span class="s" style="margin:0">' + (MOPEN === x.id ? '收起' : '展開') + '</span></div></button>'
-    + (MOPEN === x.id ? '<div class="mo-x">' + moPts(x) + '<a class="mo-a" href="' + dyUrl(x) + '" target="_blank" rel="noopener">在抖音看原片</a></div>' : '')).join('')
-    + (list.length > MN ? '<button class="more" id="momore">再顯示 ' + Math.min(25, list.length - MN) + ' 支，共 ' + list.length + ' 支</button>' : '') + '</div>';
-  return h;
-}
+function pageMo() { return pageHead(moName(), '') + (MO ? moCards('card') : '<div class="card"><div class="empty">' + (MOERR ? esc(MOERR) : '讀取中…') + '</div></div>'); }
 
 // ===== 首頁=====
 // 12-23 使用者：「能不能做到極致，如果你的老闆是馬斯克、黃仁勳，你會怎麼設計」→ 照建議做
-// 三個原則：只顯示例外（正常的事不佔版面）、每條線對目標、一個畫面看完五條線；完整時間表移到 #today
+// 三個原則：只顯示例外（正常的事不佔版面）、同一個數字只出現一次；完整時間表移到 #today
 const GOALS = { views: 20000, supply: 7 };  // 每週目標（使用者 12-23 同意的建議值）；求職 12-24 起不看投幾封，看有沒有回覆
 function spark(vals, w = 120, h = 28) {
   if (!vals.length) return '';
@@ -878,9 +836,6 @@ function cmdModel(now) {
     const p = enNow(), v = FMLearn.ear(goS(), toDay()), w = FMLearn.week(goS(), toDay());
     L.unshift({ k: 'en', n: '英文', m: '這週聽了 ' + w.n + ' 天' + (v.all ? '・近 7 天聽懂 ' + v.n + ' / ' + v.all + ' 題' : p ? '・今天：' + (p.zh || p.title) : ''), r: w.n / 7, st: v.now ? '今天對 ' + v.now.n + ' / ' + v.now.all : p ? '今天還沒聽' : '還沒挑好', todo: !!p && !v.now });
   } else L.unshift({ k: 'en', n: '英文', m: ERR.english ? '讀不到：' + ERR.english : '讀取中…' });
-  // 勵志：看過幾支
-  if (MO) { const p = moToday(), s = MO.items.filter(x => MS.seen[x.id]).length; L.push({ k: 'mo', n: '勵志', m: '讀過 ' + s + ' / ' + MO.items.length + '・今天：' + p.t, r: s / MO.items.length, st: MS.seen[p.id] ? '今天讀過了' : '今天還沒讀' }); }
-  else L.push({ k: 'mo', n: '勵志', m: MOERR ? '讀不到：' + MOERR : '讀取中…' });
   return { X, L, list };
 }
 function cmdStrip(list, now) {
@@ -899,16 +854,15 @@ function cmdHead(X, L, list, now) {
   const far = G.filter(l => l.gap).sort((x, y) => x.r - y.r)[0], job = L.find(l => l.k === 'job'), b = L.some(l => l.todo) ? '今天的英文還沒聽' : far ? far.gap : (job && job.hint) || (G.length ? '供應鏈達標了' : '');
   const title = X.length ? '今天有 <span class="bad">' + X.length + ' 件事</span>要你處理' : [a, b].filter(Boolean).map((t, i, A) => '<span style="display:inline-block">' + t + (i < A.length - 1 ? '，' : '') + '</span>').join('') || '讀取中…';
   const sub = [];
-  if (list.length) sub.push((sent ? '今天發了 ' + sent + ' 個' : '今天還沒開始發') + (next ? '，下一個是 ' + melHM(next.t) + ' 的' + esc(next.name) + '，' + esc(until(next.t - now)) : ''));
+  if (list.length) sub.push((sent ? '今天發了 ' + sent + ' 個' : '今天還沒開始發') + (next ? '，下一個是 ' + melHM(next.t) + ' 的' + esc(next.name) : ''));
   else sub.push(D.overview ? '今天沒有排內容' : '今天的進度還沒讀到');
-  if (updatedAt && !busy) sub.push(hhmm(updatedAt) + ' 檢查過' + (D.jobs && D.overview && !Object.keys(ERR).length && !X.length && !list.some(x => ['miss', 'part', 'skip'].includes(x.st)) ? '，排程都正常' : ''));
   return { title, sub };
 }
 function cmdHTML() {
   const now = Date.now(), { X, L, list } = cmdModel(now), card = WIDE ? 'wc' : 'card', H = cmdHead(X, L, list, now);
   let h = '<div class="card slab cm-top"><h1 class="cm-h1">' + H.title + '</h1><p class="cm-sub">' + H.sub.join('<br>') + '</p></div>';
   if (X.length) h += '<div class="cm-xs">' + X.map(x => '<div class="' + card + ' cm-x"><div class="g"><div class="t">' + esc(x.t) + '</div><div class="s">' + esc(x.s) + '</div></div>' + x.btn + '</div>').join('') + '</div>';
-  h += goHome() + mkHome() + '<div class="cm-lab">五條線・近 7 天</div><div class="' + card + ' cm-ls">' + L.map(l => '<a class="cm-l" href="' + lineHref(l.k) + '"><span class="nm">' + esc(l.n) + '</span><span class="mt"><span class="tx">' + esc(l.m) + '</span>'
+  h += goHome() + mkHome() + (MO ? goMo('card') : '') + '<div class="cm-lab">近 7 天</div><div class="' + card + ' cm-ls">' + L.filter(l => l.k !== 'en').map(l => '<a class="cm-l" href="' + lineHref(l.k) + '"><span class="nm">' + esc(l.n) + '</span><span class="mt"><span class="tx">' + esc(l.m) + '</span>'
     + (l.r != null ? '<span class="br"><i style="width:' + Math.min(100, Math.round(l.r * 100)) + '%"></i></span>' : l.sub ? '<span class="tx2">' + esc(l.sub) + '</span>' : '') + '</span>'
     + (l.sp ? spark(l.sp) : '<span class="cm-sp"></span>') + '<span class="st' + (l.hot ? ' acc' : '') + '">' + esc(l.st || '') + '</span></a>').join('') + '</div>';
   if (list.length) h += '<div class="cm-lab">今天的節奏・墨爾本時間</div>' + cmdStrip(list, now);
@@ -932,9 +886,9 @@ const SECT = {
   all: [['', '首頁', I.home], ['go', '今日重點', I.go], ['today', '今日排程', I.today]],
   job: [['job', '總覽', I.job], ['job/wait', '等回覆', I.wait], ['job/all', '投遞紀錄', I.list]],
   en: [['en', '今天這支', I.en], ['en/rv', '複習', I.rv], ['en/more', '更多可以聽的', I.more]],
-  mo: [['mo', '全部', I.list], ['mo/mind', '心態', I.mo], ['mo/know', '認知', I.mo], ['mo/self', '自律', I.mo], ['mo/money', '財富', I.mo], ['mo/people', '人物', I.mo]]
+  mo: [['mo', '全部', I.list], ['mo/know', '認知', I.mo], ['mo/self', '自律', I.mo], ['mo/money', '財富', I.mo], ['mo/people', '人物', I.mo]]
 };
-const MCAT = { mind: '人生與心態', know: '認知與思維', self: '自律與行動', money: '創業與財富', people: '人物與演講' };
+const MCAT = { know: '認知與思維', self: '自律與行動', money: '創業與財富', people: '人物與演講' };
 // 網址 → [哪一格, 哪一頁]，不認得的頁回到那一格的第一頁
 const secOf = r => { const s = r.split('/')[0], k = SECT[s] && s !== 'all' ? s : 'all'; return [k, SECT[k].some(x => x[0] === r) ? r : k === 'all' ? '' : k]; };
 // 選單旁邊的數字：要處理的用紅色，其他只是幾筆
@@ -971,7 +925,7 @@ const pillIn = r => '<nav class="pl" aria-label="這一格的頁面">' + SECT[se
 const sideOpen = on => { document.body.classList.toggle('side-open', on); const m = document.getElementById('menu'); if (m) m.setAttribute('aria-expanded', String(on)); let c = document.getElementById('sidescrim');
   if (on && !c) { c = document.createElement('div'); c.id = 'sidescrim'; c.className = 'scrim'; c.onclick = () => sideOpen(false); document.body.appendChild(c); } if (!on && c) c.remove(); };
 const deskTitle = (title, sub, right) => (DEMO ? '<div class="demo">示意資料（在電腦上預覽），正式版讀真實資料</div>' : '')
-  + '<div class="wp-h"><div><h1>' + title + '</h1><p>' + sub + '</p></div>' + (right || '') + '</div>';
+  + '<div class="wp-h"><div><h1>' + title + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (right || '') + '</div>';
 function deskPage(r) {
   const F = { all: { '': deskCmd, go: deskGo, today: deskToday }[r], job: deskJob, en: deskEn, mo: deskMo };
   return '<aside class="sd">' + sideIn(r) + '</aside><div class="wp">' + pillIn(r) + F[secOf(r)[0]](r) + '</div>';
@@ -987,26 +941,20 @@ function cardEn(cls) {
 }
 function cardMo(cls) {
   if (!MO) return '<div class="wc ' + cls + '"><div class="wc-h"><h2>今天的勵志</h2></div><div class="wempty">' + (MOERR ? esc(MOERR) : '讀取中…') + '</div></div>';
-  const p = moToday(), n = 3;
-  return '<div class="wc warm mo-d ' + cls + '"><div class="wc-h"><h2>今天的勵志</h2><span>' + esc(MSHORT[p.c] || p.c) + '</span></div><div class="c"><b>' + esc(p.t) + '</b><ol>' + p.p.slice(0, n).map((t, i) => '<li><i>' + (i + 1) + '</i><span>' + esc(t) + '</span></li>').join('') + '</ol></div>'
-    + '<div class="f"><a class="wbtn sm" href="#mo">' + (p.p.length > n ? '讀完另外 ' + (p.p.length - n) + ' 條' : '看全部重點') + '</a></div></div>';
+  const p = moToday();
+  return '<div class="wc warm mo-k mo-d ' + cls + '"><div class="wc-h"><h2>今天的勵志</h2><a href="#mo">更多</a></div><h3>' + esc(p.t) + '</h3>' + moPs(p) + '</div>';
 }
 function cardSupply(cls) {
-  const m = D.morning, h = '<div class="wc ' + cls + '"><div class="wc-h"><h2>供應鏈新文章</h2><a href="/admin/#mposts">全部</a></div>';
+  const m = D.morning, h = '<div class="wc ' + cls + '"><div class="wc-h"><h2>供應鏈新文章</h2><a href="/admin/#mposts">' + (m ? '近 7 天 ' + weekPosts(m.posts || []) + ' / ' + GOALS.supply + ' 篇' : '全部') + '</a></div>';
   if (!m) return h + wFill('morning') + '</div>';
   const S = supplyStat(m), nx = S.sc[0];
   const rows = (nx ? ['<div class="wl"><div class="g one">' + esc(nx.head) + '</div><span class="dot nx">' + esc(supplyWhen(nx)) + '</span></div>'] : []).concat(S.posts.slice(0, nx ? 4 : 5).map(p => '<a class="wl" href="' + esc(p.url) + '" target="_blank" rel="noopener"><div class="g one">' + esc(p.head) + '</div><span class="r">' + md(ymd(new Date(parseT(p.at)))) + '</span></a>'));
   return h + (rows.join('') || '<div class="wempty">還沒有上線的文章</div>') + '</div>';
 }
 function cardJob(cls) {
-  const c = D.career, m = jm(), h = '<div class="wc ' + cls + '"><div class="wc-h"><h2>求職這週只改一件事</h2><a href="#job">打開</a></div>';
+  const c = D.career, m = jm(), h = '<div class="wc ' + cls + '"><div class="wc-h"><h2>求職</h2><a href="#job">打開</a></div>';
   if (!m || !m.total) return h + wFill('career', c && (m ? '還沒有投遞紀錄' : '明細還沒連上，目前只看得到數字')) + '</div>';
-  return h + '<div class="wl"><div class="g" style="font-size:15px;line-height:23px;font-weight:700">' + esc(m.advice.title) + '</div></div>' + m.rows.slice(0, 4).map(x => '<div class="wl"><div class="g one">' + esc(jTi(x)) + '<span class="s">　' + esc(jCo(x)) + '</span></div>' + jobDot(jSt(x)) + '</div>').join('') + '</div>';
-}
-const weekTop = n => ((D.reach && D.reach.posts) || []).filter(p => p.date >= weekViews(D.reach).days[7].d).sort((a, b) => b.views - a.views).slice(0, n);
-function cardTop(cls) {
-  const t = weekTop(5);
-  return '<div class="wc ' + cls + '"><div class="wc-h"><h2>這週最多人看</h2><a href="/admin/#reach">全部</a></div>' + (t.length ? t.map(p => '<' + (p.url ? 'a href="' + esc(p.url) + '" target="_blank" rel="noopener"' : 'div') + ' class="wl"><div class="g one">' + esc(p.title || p.item) + '<span class="s">　' + (PF[p.platform] || esc(p.platform)) + '</span></div><span class="r">' + Number(p.views || 0).toLocaleString('en-US') + '</span></' + (p.url ? 'a' : 'div') + '>').join('') : wFill('reach', D.reach && '這週還沒有資料')) + '</div>';
+  return h + '<div class="wl"><div class="g" style="font-size:15px;line-height:23px;font-weight:700">' + esc(m.advice.title) + '</div></div>' + (m.advice.key === 'focus' ? m.advice.why.slice(0, 2) : m.advice.why).map(x => '<div class="wl"><div class="g">' + esc(x) + '</div></div>').join('') + '</div>';
 }
 function deskCmd() {
   const now = Date.now(), { X, L, list } = cmdModel(now), next = list.find(x => x.st === 'wait'), d = new Date();
@@ -1023,24 +971,18 @@ function deskCmd() {
   const b = '<div class="wc c5 x3"><div class="wc-h"><h2>今天的內容</h2><a href="#today">' + (list.length ? dn + ' / ' + list.length + ' 已處理' : '今日排程') + '</a></div>'
     + (show.length ? show.map(x => '<div class="wl"><span class="h">' + melHM(x.t) + '</span><div class="g">' + esc(x.name) + '</div>' + stDot(x, next, now) + '</div>').join('') : '<div class="wempty">' + (ERR.overview ? esc(ERR.overview) : !D.overview ? '讀取中…' : '今天沒有排內容') + '</div>') + '</div>';
   h += '<div class="wx">' + a + b + (BIG() ? cardSupply('x4') : '');
-  h += '<div class="wc c12 x8"><div class="wc-h"><h2>五條線</h2><span>近 7 天對每週目標</span></div>' + L.map(l => '<a class="cm-l" href="' + lineHref(l.k) + '"><span class="nm">' + esc(l.n) + '</span><span class="tx">' + esc(l.m) + '</span>'
-    + (l.r != null ? '<span class="br"><i style="width:' + Math.min(100, Math.round(l.r * 100)) + '%"></i></span>' : '<span></span>') + '<span class="st">' + '<span class="dot' + (l.hot ? ' hot' : l.r == null ? ' off' : l.r >= 1 ? ' ok' : '') + '">' + esc(l.st || '—') + '</span></span></a>').join('') + '</div>';
-  return h + cardMo('c6 x4') + (BIG() ? '' : cardSupply('c6')) + cardJob('c6') + cardTop('c6') + '</div>';
+  return h + cardMo('c6') + (BIG() ? '' : cardSupply('c6')) + cardJob(BIG() ? 'c6' : 'c12') + '</div>';
 }
 const stDot = (x, next, now) => x.st === 'ok' ? '<span class="dot ok">' + esc(x.lab || '已發') + '</span>' : x === next ? '<span class="dot nx">' + esc(until(x.t - now)) + '</span>' : x.st === 'wait' ? '<span class="dot off">稍後</span>' : '<span class="dot' + (x.st === 'going' && x.own ? '' : ' bad') + '">' + esc(x.lab || (ST[x.st] || ST.wait)[0]) + '</span>';
 function deskToday() {
   const now = Date.now(), d = new Date(), list = todayItems(now);
-  let h = deskTitle('今日排程', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・先寫墨爾本時間，旁邊是台北');
+  let h = deskTitle('今日排程', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + (list.length ? '・' + list.filter(x => x.st !== 'wait').length + ' / ' + list.length + ' 做完' : ''));
   if (!list.length) return h + wEmpty(busy ? '讀取中…' : ERR.overview ? esc(ERR.overview) : '今天沒有排內容');
-  const fj = failedJobs(), done = list.filter(x => x.st !== 'wait').length, next = list.find(x => x.st === 'wait'), bad = list.filter(x => ['miss', 'part', 'skip'].includes(x.st)).length;
-  h += wKpis([['今天的進度', done + ' / ' + list.length, bad ? '<span class="down">' + bad + ' 項沒完成</span>' : '都照排程進行'],
-    ['下一個', next ? melHM(next.t) : '—', next ? esc(next.name) + '，' + esc(until(next.t - now)) : '今天都跑完了'],
-    ['排程工作', fj.length ? fj.length + ' 個失敗' : '正常', fj.length ? '下面可以直接重跑' : '最近一次都跑成功', 'sm'],
-    ['訂閱讀者', num(D.overview && D.overview.active), '早上五分鐘，Email 加 LINE']]);
+  const fj = failedJobs(), next = list.find(x => x.st === 'wait');
   if (fj.length) h += wCard('需要處理', '', fj.map(x => '<div class="wl"><div class="g"><div>「' + esc(x.name) + '」沒有跑成功</div><div class="s">' + esc(NOTE[x.f] || when(x.last.created) + ' 那次') + '</div></div>' + (SENT[x.f] ? '<span class="dot">已送出</span>' : '<button class="wbtn sm" data-rerun="' + esc(x.f) + '">重跑</button>') + '</div>').join(''));
-  h += '<div class="wx"><div class="wc c12 x8" style="padding-top:14px"><table class="wt"><thead><tr><th style="width:92px">墨爾本</th><th style="width:92px">台北</th><th style="width:150px">項目</th><th>內容</th><th style="width:150px">狀態</th></tr></thead><tbody>'
+  h += '<div class="wx"><div class="wc c12" style="padding-top:14px"><table class="wt"><thead><tr><th style="width:92px">墨爾本</th><th style="width:92px">台北</th><th style="width:150px">項目</th><th>內容</th><th style="width:150px">狀態</th></tr></thead><tbody>'
     + list.map(x => '<tr' + (x === next ? ' class="now"' : x.st === 'ok' ? ' class="past"' : '') + '><td style="font-variant-numeric:tabular-nums">' + melHM(x.t) + '</td><td class="m">' + tpeHM(x.t) + '</td><td style="white-space:nowrap">' + esc(x.name) + '</td><td class="q">' + esc(x.sub) + '</td><td>' + stDot(x, next, now) + '</td></tr>').join('') + '</tbody></table></div>';
-  return h + (BIG() ? '<div class="wst x4">' + cardEn('') + cardMo('') + '</div>' : cardEn('c6') + cardMo('c6')) + '</div>';
+  return h + '</div>';
 }
 const jobDot = t => '<span class="dot' + (/未|拒|等待/.test(t) ? ' off' : /面試|回覆|錄取|offer/i.test(t) ? ' hot' : '') + '">' + esc(t) + '</span>';
 function deskJob(r) {
@@ -1050,7 +992,7 @@ function deskJob(r) {
 }
 function deskEn(r) {
   if (r === 'en/rv') return deskTitle('複習', enRvHead()) + (LN ? enRvPage('wc') : wEmpty(goWait()));
-  let h = r === 'en/more' ? deskTitle('更多可以聽的', '接下來幾天的、長一點的，和你喜歡過的') : deskTitle('英文聽力', enSub());
+  let h = r === 'en/more' ? deskTitle('更多可以聽的', '') : deskTitle('英文聽力', enSub());
   const e = D.english;
   if (!e) return h + wEmpty(ERR.english ? esc(ERR.english) : '讀取中…');
   const ps = (e.picks || []).filter(p => fbOf(e, p.id) >= 0);
@@ -1065,20 +1007,7 @@ function deskEn(r) {
   if (liked.length) h += wCard('你喜歡過的', '', liked.map(([id, f]) => '<a class="wl" href="https://www.youtube.com/watch?v=' + encodeURIComponent(id) + '" target="_blank" rel="noopener"><div class="g">' + esc(f.title) + '</div><span class="r">' + esc(f.channel) + '</span></a>').join(''));
   return h;
 }
-// 勵志（桌機）：左邊挑、右邊讀，重點一條一條列出來
-let MQ = '', MSCROLL = 0;
-const moList = () => MO.items.filter(x => (MF === '全部' || x.c === MF) && (!MQ || (x.t + x.p.join('')).toLowerCase().includes(MQ.toLowerCase())));
-const moRows = () => { const l = moList(); return l.length ? l.map(x => '<button data-mo="' + x.id + '" class="' + (x.id === MS.id ? 'on ' : '') + (MS.seen[x.id] ? 'sn' : '') + '"><b>' + esc(x.t) + '</b><small>' + esc(MSHORT[x.c]) + '・' + x.p.length + ' 條' + (MS.seen[x.id] ? '・讀過' : '') + '</small></button>').join('') : '<div class="wempty">找不到，換個字試試</div>'; };
-function deskMo() {
-  let h = deskTitle(moName(), MO ? moSub() : '從你的抖音收藏整理的重點', MO && !BIG() ? '<span class="wnote" style="margin:8px 0 0">讀過 ' + MO.items.filter(x => MS.seen[x.id]).length + ' / ' + MO.items.length + '</span>' : '');
-  if (!MO) return h + wEmpty(MOERR ? esc(MOERR) : '讀取中…');
-  const p = moToday(), seen = !!MS.seen[p.id];
-  return h + '<div class="rd"><div class="rd-l"><div class="rd-f"><input id="moq" type="search" placeholder="搜尋重點" aria-label="搜尋重點" value="' + esc(MQ) + '"></div><div class="rd-i" id="molist">' + moRows() + '</div></div>'
-    + '<article class="rd-r" id="moread"><div class="k">' + esc(p.c) + (p.likes ? '・' + esc(p.likes) + (/萬$/.test(p.likes) ? '' : ' ') + '人按讚' : '') + '</div><h2>' + esc(p.t) + '</h2>' + moPts(p)
-    + '<div class="wbtns"><button class="wbtn pri" id="monext">讀完，下一支</button><a class="wbtn" href="' + dyUrl(p) + '" target="_blank" rel="noopener">看原片</a>' + (seen ? '<button class="wbtn on" id="moseen">讀過 ✓</button>' : '') + '</div></article>'
-    + '<aside class="rd-s warm"><h3>讀過</h3><div class="big">' + MO.items.filter(x => MS.seen[x.id]).length + ' <small>/ ' + MO.items.length + ' 支</small></div>' + MO.cats.map(k => { const a = MO.items.filter(x => x.c === k), n = a.filter(x => MS.seen[x.id]).length; return '<div class="bl"><span>' + esc(MSHORT[k] || k) + '</span><span class="br"><i style="width:' + Math.round(n / Math.max(1, a.length) * 100) + '%"></i></span><span class="r">' + n + ' / ' + a.length + '</span></div>'; }).join('')
-    + '<h3 style="padding-top:16px;padding-bottom:10px">同一類的還有</h3>' + MO.items.filter(x => x.c === p.c && x.id !== p.id && !MS.seen[x.id]).slice(0, 5).map(x => '<button class="nx" data-mo="' + x.id + '">' + esc(x.t) + '</button>').join('') + '</aside></div>';
-}
+function deskMo() { return deskTitle(moName(), '') + (MO ? moCards('wc') : wEmpty(MOERR ? esc(MOERR) : '讀取中…')); }
 
 // ===== 今日重點（#go）=====
 // 12-24 使用者：「我目前的重點是英文聽力」「激勵跟供應鏈分析 幫我排程做整理」→ 要考的只有英文（在 #en），這頁是每天自動整理好的：供應鏈、勵志、日報，看就好
@@ -1111,7 +1040,7 @@ function mkHome() {
 }
 function goPast(card) {
   const l = LN.supply.slice(1, 7).filter(x => x.k); if (!l.length) return '';
-  return '<section class="' + card + ' mk-p"><div class="go-hd"><h3>前幾支影片，各記一句</h3></div>' + l.map(x => '<details' + (MKO === x.u ? ' open' : '') + ' data-mk="' + esc(x.u) + '"><summary><span>' + esc(x.k.one) + '</span><small>' + md(x.d) + '・' + esc(x.c) + '</small></summary>' + mkBody(x.k).replace(/^<p.*?<\/p>/, '') + '<div class="ft">' + aTo(x.u, '讀全文') + '</div></details>').join('') + '</section>';
+  return '<section class="' + card + ' mk-p"><div class="go-hd"><h3>前幾支</h3></div>' + l.map(x => '<details' + (MKO === x.u ? ' open' : '') + ' data-mk="' + esc(x.u) + '"><summary><span>' + esc(x.k.one) + '</span><small>' + md(x.d) + '・' + esc(x.c) + '</small></summary>' + mkBody(x.k).replace(/^<p.*?<\/p>/, '') + '<div class="ft">' + aTo(x.u, '讀全文') + '</div></details>').join('') + '</section>';
 }
 function goSupply(card) {
   const x = LN.supply[0]; if (!x) return '';
@@ -1120,7 +1049,7 @@ function goSupply(card) {
 }
 function goMo(card) {
   if (!MO) return ''; const p = moToday();
-  return '<section class="' + card + ' warm"><div class="go-hd"><h3>今天的勵志</h3><span>' + esc(MSHORT[p.c] || p.c) + '</span></div><p class="q">' + esc(p.t) + '</p>' + ol(p.p.slice(0, 4)) + '<div class="ft">' + aTo('#mo', p.p.length > 4 ? '讀完另外 ' + (p.p.length - 4) + ' 條' : '看原片和其他重點') + '</div></section>';
+  return '<section class="' + card + ' warm mo-k"><div class="go-hd"><h3>今天的勵志</h3>' + aTo('#mo', '更多') + '</div><h3>' + esc(p.t) + '</h3>' + moPs(p) + '</section>';
 }
 function goNews(card) {
   const x = LN.news[0], e = GEN && x.en, n = FMLearn.dayNo(toDay()) - FMLearn.dayNo(x.d), pts = e ? x.en.t : x.t;
@@ -1130,22 +1059,22 @@ function goNews(card) {
 function goCon(card, btn) {
   const c = FMLearn.concept(LN, goS(), toDay());
   if (!c) return '';
-  const h = '<section class="' + card + '"><div class="go-hd"><h3>今天的新概念</h3><span>' + (c.done ? '看過了，明天換一個' : '') + '</span></div><p class="q">' + esc(c.q) + '</p><p class="body">' + esc(c.a) + '</p>'
-    + (c.en && GEN ? '<p class="body en" lang="en">' + esc(c.en) + '</p>' : '') + (c.hit && c.hit.t ? '<div class="hit"><b>' + md(c.hit.d) + ' 日報用到</b>' + esc(c.hit.t) + '</div>' : '');
+  const h = '<section class="' + card + '"><div class="go-hd"><h3>今天的新概念</h3><span>' + (c.done ? '看過了，明天換一個' : c.hit ? md(c.hit.d) + ' 日報用到' : '') + '</span></div><p class="q">' + esc(c.q) + '</p><p class="body">' + esc(c.a) + '</p>'
+    + (c.en && GEN ? '<p class="body en" lang="en">' + esc(c.en) + '</p>' : '');
   return h + '<div class="bt">' + (c.done ? '' : '<button class="' + btn + ' pri" data-con="' + c.k + '">看懂了</button>') + aTo(c.u, '看完整說明', c.done ? 'mo-a' : btn) + '</div></section>';
 }
 function goWrite(card, btn) {
   const due = FMLearn.noteDue(goS(), toDay());
   let h = '';
   if (due) h += '<section class="' + card + ' warm"><div class="go-hd"><h3>你 ' + md(due.d) + ' 寫的</h3></div><p class="q">' + esc(due.x) + '</p><p class="ask">做了嗎</p><div class="bt"><button class="' + btn + ' pri" data-nr="1" data-k="' + due.k + '">做了</button><button class="' + btn + '" data-nr="0" data-k="' + due.k + '">還沒</button><button class="' + btn + '" data-nr="2" data-k="' + due.k + '">不做了</button></div></section>';
-  h += '<section class="' + card + ' warm"><div class="go-hd"><h3>寫一句</h3><span>可以不寫</span></div><p class="ask">今天看到的，你什麼時候、會用在哪裡</p><textarea id="gont" rows="3" maxlength="300" placeholder="例如：明天面試被問到 AI，用算力租金漲價當例子">' + esc(NTX) + '</textarea><div class="bt"><button class="' + btn + ' pri" id="gosv">記下來</button></div></section>';
+  h += '<section class="' + card + ' warm"><div class="go-hd"><h3>寫一句</h3></div><p class="ask">今天看到的，你什麼時候、會用在哪裡</p><textarea id="gont" rows="3" maxlength="300" placeholder="例如：明天面試被問到 AI，用算力租金漲價當例子">' + esc(NTX) + '</textarea><div class="bt"><button class="' + btn + ' pri" id="gosv">記下來</button></div></section>';
   return h;
 }
 function goNotes(card) {
   const l = FMLearn.noteList(goS()); if (!l.length) return '';
   return '<section class="' + card + ' nt"><div class="go-hd"><h3>你寫過的</h3><span>' + l.length + ' 句，做了 ' + l.filter(x => x.r === 1).length + ' 句</span></div>' + l.slice(0, NALL ? 200 : 5).map(x => '<div class="n"><div class="g">' + esc(x.x) + '<small>' + md(x.d) + (x.r === 1 ? '・做了' : x.r === 2 ? '・不做了' : '') + '</small></div><button class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" data-nd="' + x.k + '" aria-label="刪除這一句">刪除</button></div>').join('') + (l.length > 5 && !NALL ? '<button class="' + (WIDE ? 'wmore' : 'more') + '" id="ntall">全部 ' + l.length + ' 句</button>' : '') + '</section>';
 }
-const goSub = () => { const d = new Date(); return (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・每天自動整理好，看就好'; };
+const goSub = () => { const d = new Date(); return (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()]; };
 const goWait = () => LNERR ? esc(LNERR) : '讀取中…';
 function deskGo() {
   if (!LN) return deskTitle('今日重點', goSub()) + wEmpty(goWait());
@@ -1172,7 +1101,7 @@ function wireGo() {
 
 // ===== 外框 =====
 const pageHead = (title, sub, right) => (DEMO ? '<div class="demo">示意資料（在電腦上預覽），正式版讀真實資料</div>' : '')
-  + '<div class="top"><div><div class="date">' + sub + '</div><h1>' + esc(title) + '</h1></div>' + (right || '') + '</div>';
+  + '<div class="top"><div>' + (sub ? '<div class="date">' + sub + '</div>' : '') + '<h1>' + esc(title) + '</h1></div>' + (right || '') + '</div>';
 // 頂條（/admin/bar.js）：切換平台、更新、深淺色。早上五分鐘和供應鏈分析在 /admin/
 const BAR = window.FMBar || { mount() { }, fresh() { }, role() { } };
 // 助手打開時先講的狀況：和首頁同一份算法
@@ -1184,7 +1113,7 @@ function askBrief() {
 BAR.mount({ pf: secOf(location.hash.slice(1))[0], menu: true, demo: DEMO, brief: askBrief, onSwitch: pf => { if (!SECT[pf]) return false; const h = pf === 'all' ? '' : pf; if (route() !== h) location.hash = h; window.scrollTo(0, 0); return true; }, onRefresh: () => { if (!MO) { MOERR = ''; loadMo(); } loadLearn(); load(true); }, onTheme: () => render(1),
   // 三格共用的搜尋（/admin/find.js）：用這頁讀過的影片、文章；點到勵志就翻到那一支
   get: k => DEMO ? null : k === 'reach' || k === 'morning' || k === 'english' ? D[k] : null, onOpen: (k, id) => { if (k !== 'mo') return false; openMo(id); if (route() === 'mo') { render(); window.scrollTo(0, 0); } else location.hash = 'mo'; return true; } });
-function openMo(id) { MS.id = id; MS.day = toDay(); saveMS(); }
+function openMo(id) { MOP = id; }
 { const o = window.FMFind && FMFind.take(); if (o && o[0] === 'mo') openMo(o[1]); }
 // 求職紀錄只有擁有者看得到：其他角色直接到早上五分鐘
 const ME_P = DEMO ? Promise.resolve(null) : fetch('/admin/api/me', { credentials: 'same-origin' }).then(r => r.json()).then(m => { if (!m.ok) return null; BAR.role(m.role, false, m.who); if (m.role !== 'owner') location.replace('/admin/#home'); return m; }).catch(() => null);
@@ -1221,17 +1150,6 @@ function render(auto) {
   const jo = document.getElementById('jold'); if (jo) jo.onclick = () => { JO = true; render(); };
   document.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { CF = b.dataset.cf; CN = 25; render(); });
   document.querySelectorAll('[data-rerun]').forEach(b => b.onclick = () => rerun(b));
-  const mm = document.getElementById('momore'); if (mm) mm.onclick = () => { MN += 25; render(); };
-  const ms = document.getElementById('moseen'); if (ms) ms.onclick = () => { const id = MS.id, put = on => { if (on) MS.seen[id] = melDay(Date.now()); else delete MS.seen[id]; ST_.set('seen', sk(id), on); saveMS(); render(); }; put(0); FMSure.did('改成還沒讀', () => put(1)); };
-  const mx = document.getElementById('monext'); if (mx) mx.onclick = moNext;
-  document.querySelectorAll('[data-mopen]').forEach(b => b.onclick = () => { MOPEN = MOPEN === b.dataset.mopen ? '' : b.dataset.mopen; render(); });
-  const ml = document.getElementById('molist');
-  if (ml) {
-    ml.scrollTop = MSCROLL; ml.onscroll = () => { MSCROLL = ml.scrollTop; };
-    document.querySelectorAll('.rd-s .nx').forEach(b => b.onclick = () => { MS.id = b.dataset.mo; saveMS(); render(); });
-    ml.onclick = e => { const b = e.target.closest('[data-mo]'); if (!b) return; MS.id = b.dataset.mo; saveMS(); render(); };
-    const q = document.getElementById('moq'); q.oninput = () => { MQ = q.value.trim(); ml.innerHTML = moRows(); ml.scrollTop = 0; };
-  }
 }
 let wasBig = BIG();
 window.addEventListener('resize', () => { if (isWide() !== WIDE || BIG() !== wasBig) { wasBig = BIG(); render(1); } });
