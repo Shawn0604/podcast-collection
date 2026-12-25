@@ -2228,8 +2228,9 @@ async function renderResearch(useCached) {
   const left30 = days.filter(x => inDays(x.date, -29, 0)).reduce((s, x) => s + (x.left || 0), 0);
   const rt14 = ratings.filter(x => inDays(x.date, -13, 0)), good14 = rt14.length ? Math.round(rt14.filter(x => x.v === 'up').length / rt14.length * 100) : null;
   const score = (t, big, sub, sp, warn) => '<div class="rs-sc' + (warn ? ' warn' : '') + '"><span>' + t + '</span><b>' + big + '</b><small>' + sub + '</small>' + sp + '</div>';
+  const gAt = g && g.date ? esc(md(String(g.date).slice(0, 10)).replace(/（.）/, '')) + ' 週報：' : '';  // 每週一寫的結論，標日期才不會和上面的即時數字打架
   const board = '<div class="card"><h2>成績單　<span class="note">最近 7 天和前 7 天比</span></h2>'
-    + (g && g.headline ? '<p class="rs-head">' + esc(g.headline) + '</p>' : '')
+    + (g && g.headline ? '<p class="rs-head">' + gAt + esc(g.headline) + '</p>' : '')
     + '<div class="rs-board">'
     + score('FB 追蹤', now.fbf == null ? '—' : nfmt(now.fbf), (delta(now.fbf, prev.fbf) ? delta(now.fbf, prev.fbf) + '・比上週' : '粉專追蹤人數') + '・目標 ' + nfmt(FOLLOW_GOAL), spark('fbf', nfmt, 'FB 追蹤'))
     + score('曝光', compact(now.views), '上週 ' + compact(prev.views), spark('views', compact, '社群觀看'))
@@ -2244,7 +2245,7 @@ async function renderResearch(useCached) {
   const audienceLine = au ? '<p class="rs-aud"><b>誰在看</b>　' + esc(au.summary || '') + '<span class="note">（' + esc(md(au.date).replace(/（.）/, '')) + '・' + esc(au.source || '') + '）</span></p>' : '';
   const funnel = '<div class="card"><h2>卡在哪一步</h2><div class="rs-fun">' + steps.map(([k, t, n, p], i) => (i ? '<span class="rs-arr" aria-hidden="true">→</span>' : '')
       + '<div class="rs-st' + (bn === k ? ' bn' : '') + '"><span>' + t + '</span><b>' + (n == null ? (p == null ? '—' : p + '%') : compact(n)) + '</b><small>' + (k === 'keep' ? '30 天沒退訂' : p == null ? '7 天' : '上一步 ' + p + '%') + '</small>' + (bn === k ? '<em>瓶頸</em>' : '') + '</div>').join('') + '</div>'
-    + (g && g.bottleneck && g.bottleneck.text ? '<p class="rs-bn">' + esc(g.bottleneck.text) + '</p>' : '') + audienceLine + stepLine(RESEARCH.fun, T) + '</div>';
+    + (g && g.bottleneck && g.bottleneck.text ? '<p class="rs-bn">' + gAt + esc(g.bottleneck.text) + '</p>' : '') + audienceLine + stepLine(RESEARCH.fun, T) + '</div>';
   // ---- 正在試、等你決定 ----
   const plan = bot.plan || [];
   const badge = (t, cls) => '<span class="tag' + (cls ? ' ' + cls : '') + '">' + esc(t) + '</span>';
