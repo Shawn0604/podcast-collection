@@ -631,8 +631,10 @@ let ENP = null, ENR = 1;  // { id, t, stop, cc, slot }，正在播的那支、�
 const ytf = () => document.querySelector('.yt iframe'), POSTER = {};
 const ytCmd = (f, a) => { const x = ytf(); if (x) x.contentWindow.postMessage(JSON.stringify({ event: 'command', func: f, args: a || [] }), ytn()); };
 const enFrame = () => '<iframe src="' + ytn() + '/embed/' + encodeURIComponent(ENP.id) + '?autoplay=1&playsinline=1&rel=0&enablejsapi=1' + (ENP.cc ? '&cc_load_policy=1&cc_lang_pref=en&hl=en' : '&hl=zh-TW') + '&start=' + Math.floor(ENP.t) + '&origin=' + encodeURIComponent(location.origin) + '" title="今天的英文" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+// 舊影片沒有大張封面，YouTube 會回一張 120 寬的灰色圖（不算讀取失敗），換成小張的
+function ytImg(x, bad) { if ((bad || x.naturalWidth <= 120) && x.src.includes('maxresdefault')) x.src = x.src.replace('maxresdefault', 'hqdefault'); }
 const enVideo = (p, img) => { const s = enAt(p); return ENP && ENP.id === p.id && ENP.slot === 'enyt' ? '<div class="yt" id="enyt">' + enFrame() + '</div>'
-  : '<div class="yt" id="enyt"><button class="yt-b" data-replay="1" aria-label="播放"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(p.id) + '/' + img + '.jpg" onerror="this.onerror=null;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')" alt=""><span class="play">' + PLAY + '</span><span class="from">' + mmss(s.c.len) + '</span></button></div>'; };
+  : '<div class="yt" id="enyt"><button class="yt-b" data-replay="1" aria-label="播放"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(p.id) + '/' + img + '.jpg" onload="ytImg(this)" onerror="ytImg(this,1)" alt=""><span class="play">' + PLAY + '</span><span class="from">' + mmss(s.c.len) + '</span></button></div>'; };
 function enPlay(id, t, stop, cc, slot) {
   slot = slot || 'enyt'; cc = !!cc; const y = document.getElementById(slot); if (!y) return;
   if (ytf() && ENP && ENP.id === id && ENP.slot === slot && ENP.cc === cc) { ENP.t = t; ENP.stop = stop || 0; ENP.ok = 0; ytCmd('seekTo', [t, true]); ytCmd('playVideo'); }
@@ -1008,7 +1010,7 @@ const wBars = rows => { const max = Math.max(1, ...rows.map(x => x[1])); return 
 function cardEn(cls) {
   const e = D.english, p = e && (e.picks || []).filter(x => fbOf(e, x.id) >= 0)[0];
   if (!p) return '<div class="wc ' + cls + '"><div class="wc-h"><h2>今天的英文</h2></div>' + wFill('english', e && esc(e.msg || '正在挑下一支')) + '</div>';
-  return '<div class="wc warm en-c ' + cls + '"><a href="#en" class="yt" aria-label="聽今天的英文"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(p.id) + '/maxresdefault.jpg" onerror="this.onerror=null;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')" alt="" loading="lazy"><span class="play">' + PLAY + '</span>' + '<span class="from">' + mmss(enCut(p).len) + '</span></a>'
+  return '<div class="wc warm en-c ' + cls + '"><a href="#en" class="yt" aria-label="聽今天的英文"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(p.id) + '/maxresdefault.jpg" onload="ytImg(this)" onerror="ytImg(this,1)" alt="" loading="lazy"><span class="play">' + PLAY + '</span>' + '<span class="from">' + mmss(enCut(p).len) + '</span></a>'
     + '<div class="c"><div class="k one">今天的英文・' + esc(p.channel) + '・' + enLen(p) + '</div><b><a href="#en">' + esc(p.zh || p.title) + '</a></b><div class="w">' + esc(p.why) + '</div></div></div>';
 }
 function cardMo(cls) {
