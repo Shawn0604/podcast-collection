@@ -1,5 +1,6 @@
 // 老闆 App〈英文〉的每日推薦（使用者 2026-12-22：「給我一些我喜歡看的深度英文對談，但關鍵是我要很喜歡」「我只需要你推薦給我」）
 // 12-24 起第一支改成短聽力（使用者：「我是想要學習聽力，尤其是 5 分鐘左右」「勵志影片跟一些名人訪談」「依據我的喜好，讓我願意去聽有深度的英文聽力」）
+// 12-26 起每支只聽最值得聽的 1 分鐘（使用者：「我希望是大概1分鐘左右的英文聽力 然後不要有中文翻譯」「就是漸進」），段落在 listen.json 的 one，整理好的先排；要多長由頁面照成績決定（site/admin/boss/learn.js 的 level）
 //   短的：data/english/listen.json 照順序一天一支，不用 AI 挑；按過的喜歡和不對味會調整類別先後；換一支馬上有下一支；片單快用完會從 channels.json 的 short 頻道補
 //   長的：下面這套，放在「想聽久一點」，挑不出來不影響短的
 // 長的流程：data/english/channels.json 的頻道 → YouTube RSS 近 30 天的影片（跳過 Shorts、太短的）
@@ -116,9 +117,10 @@ function order(talks, st, today) {
   for (let prev = last && last.tag; left.length;) { left.sort((a, b) => (a.r + (a.t.tag === prev ? 2.5 : 0)) - (b.r + (b.t.tag === prev ? 2.5 : 0))); const x = left.shift(); out.push(x.t); prev = x.t.tag; }
   return out;
 }
-const toPick = t => Object.assign({ id: t.id, channel: t.channel, tag: t.tag, title: t.title, minutes: null, zh: t.zh, why: t.why || '', start: 0, seg: Math.max(1, Math.round(t.sec / 60)), sec: t.sec }, t.notes ? { notes: t.notes } : {});
+const toPick = t => Object.assign({ id: t.id, channel: t.channel, tag: t.tag, title: t.title, minutes: null, zh: t.zh, why: t.why || '', start: t.one ? t.one.s : 0, seg: Math.max(1, Math.round((t.one ? t.one.e[0] - t.one.s : t.sec) / 60)), sec: t.sec }, t.one ? { one: t.one } : {});
+const ready = q => q.filter(t => t.one).concat(q.filter(t => !t.one));  // 還沒整理好 1 分鐘的排後面
 function setShort(st) {
-  const today = melDate(), q = order(JSON.parse(fs.readFileSync(LISTEN, 'utf8')).talks, st, today);
+  const today = melDate(), q = ready(order(JSON.parse(fs.readFileSync(LISTEN, 'utf8')).talks, st, today));
   if (!q.length) return 0;
   const cur = (st.shown || []).find(s => s.date === today), i = cur ? q.findIndex(t => t.id === cur.id) : -1; if (i > 0) q.unshift(q.splice(i, 1)[0]);  // 同一天重跑不換片
   st.picks = q.slice(0, 3).map(toPick).concat((st.picks || []).filter(p => p.long));
@@ -207,5 +209,5 @@ async function main() {
   save(st);
 }
 
-module.exports = { order, toPick };
+module.exports = { order, toPick, ready, melDate };
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });

@@ -1,7 +1,7 @@
 // 〈統整〉的「不得不知道」：每支影片濃縮成一句結論、一個關鍵人物、一個關鍵數字、一個關鍵觀念（2026-12-24）
 // 使用者：「我有時候很懶得看 我需要影片有很簡短 但我不得不知道的重點 濃縮成幾句話 包含 關鍵人物 關鍵數字 關鍵觀念」
 //   node tool/must_know.js        還沒濃縮的才做，一次最多 30 支，存 data/must_know.json；english.yml 每天晚上跑
-// 來源只有已經整理好的內容，不重看影片：供應鏈分析的文章（notes/watch/*.md）、短聽力的背景和重點（data/english/listen.json）
+// 來源只有已經整理好的內容，不重看影片：供應鏈分析的文章（notes/watch/*.md）；短聽力 12-26 起不做，那裡不放中文
 // 為什麼要核對：濃縮最容易把數字和人記錯。人名和每個數字都要在原文找得到，再請另一個模型對一次意思，對不上的那一項不放，結論對不上就整支不放，沒有數字就不寫數字
 // 給誰用：Integration 的 tools/learn.py 收進 learn.json（頁面），tool/boss_mail.mjs（早晨信）
 const fs = require('fs');
@@ -18,7 +18,6 @@ function sources() {
     let id; try { id = JSON.parse(m[1]).id; } catch (e) { continue; }
     out.push({ id, text: s.slice(m[0].length).split('資料來源：')[0].trim() });
   }
-  for (const t of JSON.parse(fs.readFileSync(path.join(ROOT, 'data/english/listen.json'), 'utf8')).talks) if (t.notes) out.push({ id: t.id, text: [t.zh, t.why, t.notes.who].concat(t.notes.before, t.notes.hear).filter(Boolean).join('\n') });
   return out;
 }
 

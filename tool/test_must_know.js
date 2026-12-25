@@ -12,6 +12,6 @@ A.ok(/遺憾/.test(clean(Object.assign({}, J, { one: '沒有早點做企業生�
 A.ok(!/。/.test(clean(Object.assign({}, J, { one: J.one + '。' }), T).one));
 { const k = clean(J, T); A.equal(keep(k, { one: false, who: true, num: true, idea: true }), null); A.equal(keep(k, undefined), null); A.deepEqual(Object.keys(keep(k, { one: true, who: true, num: false, idea: true })), ['one', 'who', 'idea']); A.equal(keep(k, { one: true }), null); }
 // 存著的每一支：來源還在，人名和數字都在原文裡
-const f = path.join(__dirname, '../data/must_know.json'), S = Object.fromEntries(sources().map(x => [x.id, x.text])); A.ok(Object.keys(S).length > 20);
+const f = path.join(__dirname, '../data/must_know.json'), S = Object.fromEntries(sources().map(x => [x.id, x.text])); A.ok(Object.keys(S).length > 4);
 if (fs.existsSync(f)) for (const [id, k] of Object.entries(JSON.parse(fs.readFileSync(f, 'utf8')).items)) if (S[id]) A.deepEqual(clean(k, S[id]), k, id);
 console.log('must know tests passed');

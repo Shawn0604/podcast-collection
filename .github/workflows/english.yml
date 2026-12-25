@@ -46,7 +46,7 @@ jobs:
         run: |
           if [ -n "$FB" ]; then node tool/english.js fb "${FB%%:*}" "${FB##*:}"; else node tool/english.js; fi
           bash tool/push_english.sh
-      - name: 還沒整理的就聽過一遍，整理背景、題目和說法（失敗不影響推薦）
+      - name: 整理好的不到兩週份就補，挑出最值得聽的 1 分鐘，出題目和說法（失敗不影響推薦）
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ONLY: ${{ inputs.only }}

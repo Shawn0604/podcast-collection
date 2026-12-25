@@ -1,191 +1,221 @@
 {
  "picks": [
   {
-   "id": "tn3OdH4LqIY",
-   "channel": "60 Minutes",
-   "tag": "NBA",
-   "title": "The game that changed Charles Barkley's life | 60 Minutes",
+   "id": "crjU5hu2fag",
+   "channel": "TED",
+   "tag": "勵志",
+   "title": "William Kamkwamba: How I harnessed the wind",
    "minutes": null,
-   "zh": "巴克利：我高中只有一雙鞋，還要還給媽媽",
-   "why": "前 76 人球星回到老家，從每場比賽後媽媽來敲門收鞋，講到為什麼他說自己只是抽到好籤",
-   "start": 0,
-   "seg": 5,
-   "sec": 306,
-   "notes": {
-    "who": "60 Minutes 的記者聊他們訪問巴克利的過程，中間穿插巴克利本人",
-    "before": [
-     "巴克利生涯前 8 年在 76 人，退休後成為電視上最敢講的球評",
-     "projects 在這裡指政府蓋的平價住宅，不是專案",
-     "junior college 是兩年制學院，球探比較少注意"
+   "zh": "馬拉威少年：那一年，我們什麼都沒有",
+   "why": "看著家裡乾掉的田，他不接受這種未來，最後走進了圖書館",
+   "start": 98,
+   "seg": 1,
+   "sec": 356,
+   "one": {
+    "h": "The future I couldn't accept",
+    "who": "William Kamkwamba, on growing up on a farm in Malawi",
+    "s": 98,
+    "e": [
+     159,
+     192,
+     215
     ],
-    "quiz": [
+    "q": [
      {
-      "q": "When did big colleges start to notice him?",
+      "q": "What problem did his family face?",
       "o": [
-       "After a Christmas tournament in his last year",
-       "After he won a national title",
-       "After his coach called them"
+       "There was not enough food",
+       "Their house burned down",
+       "His father was ill"
       ],
       "a": 0,
-      "t": 113,
-      "x": "高三那年的聖誕節比賽，對上全國最好的高中球員"
+      "t": 103,
+      "x": "A terrible famine hit the country in 2001"
      },
      {
-      "q": "Why did his mom come to the door after each game?",
+      "q": "How much did his family eat?",
       "o": [
-       "To drive him home",
-       "To take the basketball shoes back",
-       "To talk to the coach"
-      ],
-      "a": 1,
-      "t": 163,
-      "x": "全家湊錢只買得起一雙，要穿一整季"
-     },
-     {
-      "q": "How does he explain his success?",
-      "o": [
-       "He worked harder than anyone",
-       "His family had connections",
-       "He was lucky"
+       "Only fruit",
+       "Three small meals a day",
+       "One meal a day"
       ],
       "a": 2,
-      "t": 238,
-      "x": "他說打掃旅館的人比他辛苦三倍"
+      "t": 114,
+      "x": "One meal per day, at night"
+     },
+     {
+      "q": "Why did he leave school?",
+      "o": [
+       "It was too far away",
+       "His family could not pay",
+       "He failed a test"
+      ],
+      "a": 1,
+      "t": 130,
+      "x": "You have to pay school fees, and there was no money"
+     },
+     {
+      "q": "What did the book say a windmill could do?",
+      "o": [
+       "Keep animals away",
+       "Dry the corn",
+       "Pump water and make electricity"
+      ],
+      "a": 2,
+      "t": 179,
+      "x": "Water for the fields was a defense against hunger"
+     },
+     {
+      "q": "Where did he find his materials?",
+      "o": [
+       "In a scrapyard",
+       "In a shop",
+       "At his school"
+      ],
+      "a": 0,
+      "t": 199,
+      "x": "He could not buy materials, so he used things people threw away"
      }
     ],
     "ph": [
      {
-      "k": "e0n3o1l9",
-      "en": "get past",
-      "zh": "跨過、不再放在心上",
-      "t": 224,
-      "ex": "It took me a while to get past that mistake",
-      "exzh": "那次失誤我花了一段時間才放下"
+      "k": "e0bnsvj3",
+      "en": "drop out of school",
+      "df": "leave school before you finish",
+      "t": 137,
+      "ex": "She had to drop out of school to help her family"
      },
      {
-      "k": "e1m0fod7",
-      "en": "to be honest with you",
-      "zh": "老實跟你說",
-      "t": 76,
-      "ex": "To be honest with you, I have not used that tool before",
-      "exzh": "老實說，我沒用過那個工具"
+      "k": "e17klzff",
+      "en": "one meal per day",
+      "df": "eating only once each day",
+      "t": 117,
+      "ex": "They could only give us one meal per day"
      },
      {
-      "k": "e0jijy8j",
-      "en": "never gets old",
-      "zh": "永遠不膩",
-      "t": 108,
-      "ex": "Helping someone fix a problem never gets old",
-      "exzh": "幫人解決問題，永遠不會膩"
-     },
-     {
-      "k": "e0mxhywx",
-      "en": "make your parents proud",
-      "zh": "讓爸媽驕傲",
-      "t": 268,
-      "ex": "I moved here to study and make my parents proud",
-      "exzh": "我搬來讀書，想讓爸媽驕傲"
+      "k": "e16u33nd",
+      "en": "be determined to do",
+      "df": "want it so much that nothing will stop you",
+      "t": 155,
+      "ex": "I am determined to do well in this job"
      }
     ],
-    "hear": [
-     "他到高三的聖誕節都沒有收過大學校的信，一場比賽改變了一切",
-     "從一雙鞋要穿一季，到 Nike 說寄給你的大概只夠穿一週",
-     "他把成功歸給運氣，希望走的時候有人說會想念他"
-    ]
+    "wpm": 115
    }
   },
   {
-   "id": "MwixREUJOI0",
-   "channel": "South China Morning Post",
-   "tag": "人生建議",
-   "title": "Jack Ma career advice: You don��t have to be smart to be successful",
+   "id": "LnA7n9qSB7E",
+   "channel": "Bloomberg Originals",
+   "tag": "公司故事",
+   "title": "The Man Behind Starbucks Reveals How He Changed the World",
    "minutes": null,
-   "zh": "馬雲：20 歲到 60 歲，每十年該做什麼",
-   "why": "他說自己不懂技術也不懂管理，只做對一件事，然後把一輩子拆成五段來講",
-   "start": 0,
-   "seg": 4,
-   "sec": 239,
-   "notes": {
-    "who": "阿里巴巴創辦人馬雲，在論壇上回答提問",
-    "before": [
-     "他講的是台灣人很熟的中式英文，節奏慢，適合暖身",
-     "globalization 是全球化，他中段一直在講這個",
-     "他創業前是英文老師，最後那段講的是老師教他的事"
+   "zh": "星巴克不是他創的，那他是誰",
+   "why": "離開大公司之後，他在西雅圖遇到一個只有三家店的客戶",
+   "start": 130,
+   "seg": 1,
+   "sec": 311,
+   "one": {
+    "h": "Before the first latte",
+    "who": "Howard Schultz, the man who built Starbucks",
+    "s": 130,
+    "e": [
+     182,
+     216,
+     245,
+     270
     ],
-    "quiz": [
+    "q": [
      {
-      "q": "What does he say his job is?",
+      "q": "What is he telling us here?",
       "o": [
-       "To know more than everyone",
-       "To make smart people work together",
-       "To write the technology plan"
+       "Why he left Seattle",
+       "How he ended up at Starbucks",
+       "How he learned to make coffee"
       ],
       "a": 1,
-      "t": 31,
-      "x": "找比自己聰明的人，讓他們能合作"
+      "t": 156,
+      "x": "He was selling to a customer in Seattle called Starbucks"
      },
      {
-      "q": "What should you do between 20 and 30?",
+      "q": "Why did he leave Xerox?",
       "o": [
-       "Start your own company",
-       "Travel as much as you can",
-       "Follow a good boss and learn"
+       "The pay was too low",
+       "The company closed",
+       "He did not feel he belonged"
       ],
       "a": 2,
-      "t": 58,
-      "x": "先跟一個好老闆，學會把事情做對"
+      "t": 136,
+      "x": "He did not fit in a very structured environment"
      },
      {
-      "q": "What should schools teach children?",
+      "q": "What did Starbucks mainly sell in 1982?",
       "o": [
-       "Things machines cannot catch up with",
-       "More facts and knowledge",
-       "How to repair machines"
+       "Coffee to make at home",
+       "Hot drinks to go",
+       "Coffee machines"
       ],
       "a": 0,
-      "t": 178,
-      "x": "教知識會輸給機器，要教機器學不來的"
+      "t": 176,
+      "x": "The core business was ground coffee for home use"
+     },
+     {
+      "q": "What did he notice in Italy?",
+      "o": [
+       "The low prices",
+       "The sense of community",
+       "The size of the cups"
+      ],
+      "a": 1,
+      "t": 192,
+      "x": "Coffee bars were everywhere, and people met there"
+     },
+     {
+      "q": "What did the founders do with his idea?",
+      "o": [
+       "They tried it at once",
+       "They sold it",
+       "They said no for two years"
+      ],
+      "a": 2,
+      "t": 232,
+      "x": "They rejected it, so he left and started his own"
+     },
+     {
+      "q": "How many stores did Starbucks have when he bought it?",
+      "o": [
+       "Six",
+       "Sixteen",
+       "Sixty"
+      ],
+      "a": 0,
+      "t": 262,
+      "x": "Six stores for 3.8 million dollars"
      }
     ],
     "ph": [
      {
-      "k": "e0m8dd81",
-      "en": "afford to lose",
-      "zh": "輸得起",
-      "t": 75,
-      "ex": "At this stage, I can still afford to lose a few months",
-      "exzh": "這個階段，花幾個月去試我還輸得起"
+      "k": "e1i7oi7q",
+      "en": "get hired by",
+      "df": "be given a job by a company",
+      "t": 133,
+      "ex": "I got hired by a small IT company"
      },
      {
-      "k": "e1bg83nx",
-      "en": "good at",
-      "zh": "擅長",
-      "t": 86,
-      "ex": "I am good at explaining technical problems in plain words",
-      "exzh": "我擅長用白話解釋技術問題"
+      "k": "e1bc5dmb",
+      "en": "for a number of years",
+      "df": "for several years",
+      "t": 136,
+      "ex": "I worked there for a number of years"
      },
      {
-      "k": "e1e60j3l",
-      "en": "in trouble",
-      "zh": "有麻煩了",
-      "t": 177,
-      "ex": "If the backup fails, we are in trouble",
-      "exzh": "如果備份失敗，我們就麻煩了"
-     },
-     {
-      "k": "e161nx0z",
-      "en": "catch up with",
-      "zh": "追上",
-      "t": 198,
-      "ex": "I need a day to catch up with the new system",
-      "exzh": "我需要一天跟上新系統"
+      "k": "e1n9o0gy",
+      "en": "a roundabout way",
+      "df": "not direct or simple",
+      "t": 154,
+      "ex": "I got into IT in a roundabout way"
      }
     ],
-    "hear": [
-     "領導者不用最懂，要會找比自己聰明的人，讓他們一起做事",
-     "20 多歲學、30 多歲試、40 多歲做擅長的、50 多歲帶年輕人",
-     "好老師會期待學生比自己更好，他說這讓他後來成為執行長"
-    ]
+    "wpm": 152
    }
   },
   {
@@ -194,92 +224,101 @@
    "tag": "勵志",
    "title": "3 things I learned while my plane crashed | Ric Elias",
    "minutes": null,
-   "zh": "飛機要墜河那兩分鐘，我學到三件事",
-   "why": "2009 年迫降哈德遜河的班機，他坐在第一排，機長只說了三個字，之後他的人生排序全變了",
-   "start": 0,
-   "seg": 5,
+   "zh": "坐在第一排，機長只說了三個字",
+   "why": "2009 年一架剛起飛的班機，引擎關掉之後一片安靜",
+   "start": 15,
+   "seg": 1,
    "sec": 303,
-   "notes": {
-    "who": "創業家 Ric Elias，那班飛機上的乘客",
-    "before": [
-     "2009 年全美航空班機起飛後撞上鳥群，兩個引擎停掉，最後降在紐約的河面上，全員生還",
-     "bucket list 是死前想完成的清單",
-     "他說的 1D 是座位，就在空服員對面"
+   "one": {
+    "h": "Seat 1D",
+    "who": "Ric Elias, who sat in the first row of a plane one day in 2009",
+    "s": 15,
+    "e": [
+     77,
+     122,
+     178
     ],
-    "quiz": [
+    "q": [
      {
-      "q": "What did the pilot tell the passengers?",
+      "q": "What is he describing?",
       "o": [
-       "Everything will be fine",
-       "Look out of the window",
-       "Get ready to hit"
-      ],
-      "a": 2,
-      "t": 64,
-      "x": "原本的說法只有三個字，叫大家準備承受撞擊"
-     },
-     {
-      "q": "What did he regret most?",
-      "o": [
-       "Wasting time on unimportant things with people he loved",
-       "Not making more money",
-       "Never learning to fly"
-      ],
-      "a": 0,
-      "t": 135,
-      "x": "他說是自尊心作祟"
-     },
-     {
-      "q": "What does he now see as his only goal?",
-      "o": [
-       "Running a bigger company",
-       "Being a good dad",
-       "Flying again"
+       "A film he watched",
+       "A plane in serious trouble",
+       "His first flying lesson"
       ],
       "a": 1,
-      "t": 233,
-      "x": "看女兒表演時哭了，把兩件事連了起來"
+      "t": 21,
+      "x": "An explosion, smoke, and then the engines went quiet"
+     },
+     {
+      "q": "What did the flight attendants say at first?",
+      "o": [
+       "They probably hit some birds",
+       "The engine was on fire",
+       "Nobody should move"
+      ],
+      "a": 0,
+      "t": 39,
+      "x": "They said no problem, it was probably some birds"
+     },
+     {
+      "q": "Where did the pilot take the plane?",
+      "o": [
+       "Back to the airport",
+       "To a wide road",
+       "Toward the Hudson River"
+      ],
+      "a": 2,
+      "t": 53,
+      "x": "He lined up the plane with the river, which is not the usual route"
+     },
+     {
+      "q": "What did he decide that day?",
+      "o": [
+       "To stop flying",
+       "To stop putting things off",
+       "To drink less wine"
+      ],
+      "a": 1,
+      "t": 116,
+      "x": "If the wine is ready and the person is there, he opens it"
+     },
+     {
+      "q": "What does he choose now instead of being right?",
+      "o": [
+       "Being rich",
+       "Being quiet",
+       "Being happy"
+      ],
+      "a": 2,
+      "t": 172,
+      "x": "He has not had a fight with his wife in two years"
      }
     ],
     "ph": [
      {
+      "k": "e05rsbvl",
+      "en": "right away",
+      "df": "immediately",
+      "t": 39,
+      "ex": "I will look at your laptop right away"
+     },
+     {
+      "k": "e0t9yh7g",
+      "en": "turn the plane around",
+      "df": "make it go back the other way",
+      "t": 44,
+      "ex": "They turned the plane around because of the storm"
+     },
+     {
       "k": "e1rdvkmf",
       "en": "brace for impact",
-      "zh": "準備承受衝擊",
-      "t": 73,
-      "ex": "The update is tonight, so brace for impact",
-      "exzh": "今晚要更新，大家做好準備"
-     },
-     {
-      "k": "e0k49cu4",
-      "en": "in an instant",
-      "zh": "一瞬間",
-      "t": 92,
-      "ex": "The whole network went down in an instant",
-      "exzh": "整個網路一瞬間斷掉"
-     },
-     {
-      "k": "e15t1uel",
-      "en": "reach out",
-      "zh": "主動聯絡",
-      "t": 101,
-      "ex": "Please reach out to me if anything is unclear",
-      "exzh": "有不清楚的地方，請直接找我"
-     },
-     {
-      "k": "e1coqkmm",
-      "en": "get in",
-      "zh": "跑進來、介入",
-      "t": 147,
-      "ex": "I try not to let my ego get in when I ask for help",
-      "exzh": "請教別人的時候，我盡量不讓自尊心作祟"
+      "df": "get your body ready for a crash",
+      "t": 74,
+      "ex": "The captain told everyone to brace for impact"
      }
     ],
-    "hear": [
-     "一切會在一瞬間改變，所以想做的事不再往後延",
-     "他不再爭誰對，選擇開心，兩年沒跟太太吵架",
-     "最後只剩一個願望，看著孩子長大"
-    ]
+    "wpm": 147
    }
   },
   {
@@ -338,12 +377,58 @@
   {
    "id": "tn3OdH4LqIY",
    "date": "2026-12-25"
+  },
+  {
+   "id": "crjU5hu2fag",
+   "date": "2026-12-26"
   }
  ],
  "feedback": {},
- "date": "2026-12-25",
- "updated": "2026-12-24T19:37:01.061Z",
+ "date": "2026-12-26",
+ "updated": "2026-12-25T13:03:56.619Z",
  "phrases": [
+  {
+   "id": "crjU5hu2fag",
+   "ch": "TED",
+   "d": "2026-12-26",
+   "c": [
+    98,
+    159
+   ],
+   "k": "e0bnsvj3",
+   "en": "drop out of school",
+   "df": "leave school before you finish",
+   "t": 137,
+   "ex": "She had to drop out of school to help her family"
+  },
+  {
+   "id": "crjU5hu2fag",
+   "ch": "TED",
+   "d": "2026-12-26",
+   "c": [
+    98,
+    159
+   ],
+   "k": "e17klzff",
+   "en": "one meal per day",
+   "df": "eating only once each day",
+   "t": 117,
+   "ex": "They could only give us one meal per day"
+  },
+  {
+   "id": "crjU5hu2fag",
+   "ch": "TED",
+   "d": "2026-12-26",
+   "c": [
+    98,
+    159
+   ],
+   "k": "e16u33nd",
+   "en": "be determined to do",
+   "df": "want it so much that nothing will stop you",
+   "t": 155,
+   "ex": "I am determined to do well in this job"
+  },
   {
    "id": "tn3OdH4LqIY",
    "ch": "60 Minutes",
@@ -353,7 +438,8 @@
    "zh": "跨過、不再放在心上",
    "t": 224,
    "ex": "It took me a while to get past that mistake",
-   "exzh": "那次失誤我花了一段時間才放下"
+   "exzh": "那次失誤我花了一段時間才放下",
+   "df": "stop being upset or surprised by something"
   },
   {
    "id": "tn3OdH4LqIY",
@@ -364,7 +450,8 @@
    "zh": "老實跟你說",
    "t": 76,
    "ex": "To be honest with you, I have not used that tool before",
-   "exzh": "老實說，我沒用過那個工具"
+   "exzh": "老實說，我沒用過那個工具",
+   "df": "used before you say what you really think"
   },
   {
    "id": "tn3OdH4LqIY",
@@ -375,7 +462,8 @@
    "zh": "永遠不膩",
    "t": 108,
    "ex": "Helping someone fix a problem never gets old",
-   "exzh": "幫人解決問題，永遠不會膩"
+   "exzh": "幫人解決問題，永遠不會膩",
+   "df": "is always fun, even after many times"
   },
   {
    "id": "tn3OdH4LqIY",
@@ -386,7 +474,8 @@
    "zh": "讓爸媽驕傲",
    "t": 268,
    "ex": "I moved here to study and make my parents proud",
-   "exzh": "我搬來讀書，想讓爸媽驕傲"
+   "exzh": "我搬來讀書，想讓爸媽驕傲",
+   "df": "do something your parents feel good about"
   },
   {
    "id": "gkFkIP2gKgY",
@@ -397,7 +486,8 @@
    "zh": "種下種子、打下最初的基礎",
    "t": 276,
    "ex": "That first IT job planted the seed for my career",
-   "exzh": "第一份 IT 工作替我的職涯打下基礎"
+   "exzh": "第一份 IT 工作替我的職涯打下基礎",
+   "df": "do a small thing that grows into something big later"
   },
   {
    "id": "gkFkIP2gKgY",
@@ -408,7 +498,8 @@
    "zh": "把握機會",
    "t": 137,
    "ex": "I took the opportunity to learn how the network was set up",
-   "exzh": "我趁機學會網路是怎麼架的"
+   "exzh": "我趁機學會網路是怎麼架的",
+   "df": "use a chance while you have it"
   },
   {
    "id": "gkFkIP2gKgY",
@@ -419,7 +510,8 @@
    "zh": "在早期",
    "t": 265,
    "ex": "In the early days, I fixed every laptop myself",
-   "exzh": "早期每台筆電都是我自己修"
+   "exzh": "早期每台筆電都是我自己修",
+   "df": "when something had just started"
   },
   {
    "id": "gkFkIP2gKgY",
@@ -430,7 +522,8 @@
    "zh": "認識很久、淵源很深",
    "t": 355,
    "ex": "My manager and I go way back",
-   "exzh": "我和我主管認識很久了"
+   "exzh": "我和我主管認識很久了",
+   "df": "have known each other for a long time"
   }
  ]
 }
