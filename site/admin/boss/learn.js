@@ -32,12 +32,12 @@
     const fresh = E.filter(e => !e.c).sort((a, b) => a.x.d < b.x.d ? 1 : a.x.d > b.x.d ? -1 : a.x.k < b.x.k ? -1 : 1);
     return { done, left, list: due.concat(fresh).slice(0, left).map(e => e.x), due: due.length };
   }
-  // 聽原句三選一：錯的選項用別句真的說法，長短差不多；同一支影片前後 15 秒內的不放，可能剛好也聽得到
+  // 聽原句三選一：錯的選項用別句真的說法，長短差不多；同一支影片的先不放，因為整段 1 分鐘裡可能也聽得到，不夠才放離得遠的
   const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h; };
   function options(x, pool) {
-    const wd = s => s.toLowerCase().split(/\s+/), n = wd(x.en).length, seen = { [x.en.toLowerCase()]: 1 }, near = y => y.id === x.id && Math.abs(y.t - x.t) < 15;
-    const L = pool.filter(y => { const l = y.en.toLowerCase(); if (seen[l] || near(y) || l.includes(x.en.toLowerCase()) || x.en.toLowerCase().includes(l)) return false; seen[l] = 1; return true; })
-      .map(y => ({ y: y.en, d: Math.abs(wd(y.en).length - n), h: hash(x.k + y.en) })).sort((a, b) => a.d - b.d || a.h - b.h).slice(0, 2).map(v => v.y);
+    const wd = s => s.toLowerCase().split(/\s+/), n = wd(x.en).length, seen = { [x.en.toLowerCase()]: 1 }, near = y => y.id === x.id && Math.abs(y.t - x.t) < 15, far = y => y.id === x.id ? 1 : 0;
+    const L = pool.slice().sort((a, b) => far(a) - far(b)).filter(y => { const l = y.en.toLowerCase(); if (seen[l] || near(y) || l.includes(x.en.toLowerCase()) || x.en.toLowerCase().includes(l)) return false; seen[l] = 1; return true; })
+      .map(y => ({ y: y.en, s: far(y), d: Math.abs(wd(y.en).length - n), h: hash(x.k + y.en) })).sort((a, b) => a.s - b.s || a.d - b.d || a.h - b.h).slice(0, 2).map(v => v.y);
     return [x.en].concat(L).sort((a, b) => hash(a + x.k) - hash(b + x.k));
   }
   // 今天那支答對幾題，和近 7 天的成績
@@ -46,6 +46,21 @@
     const t = dayNo(today), V = Object.keys(S.card || {}).filter(k => /^v\d{8}$/.test(k)).map(k => parse(S.card[k])).filter(Boolean).map(c => ({ n: c.g, all: c.due - 99990, d: c.last })), w = V.filter(v => v.d > t - 7 && v.d <= t);
     return { now: V.find(v => v.d === t) || null, days: V.length, n: w.reduce((s, v) => s + v.n, 0), all: w.reduce((s, v) => s + v.all, 0) };
   }
+  // 漸進（12-25 使用者：「我希望是大概1分鐘左右的英文聽力」「當然我之後可以聽長一點的 但就是漸進」）：一次聽多長照成績，最近 5 天答對八成就加長，連 3 天不到一半就退一級
+  // 只看今天以前的，今天答完不會變長；日期從改成 1 分鐘那天算起
+  const LEN = [60, 90, 120, 180], UP = 5, FROM = dayNo('2026-12-26');
+  function level(S, today) {
+    const t = dayNo(today), V = Object.keys(S.card || {}).filter(k => /^v\d{8}$/.test(k)).map(k => parse(S.card[k])).filter(c => c && c.last >= FROM && c.last < t).map(c => ({ n: c.g, all: c.due - 99990, d: c.last })).sort((a, b) => a.d - b.d);
+    let l = 0, w = [], dir = 0; const rate = a => a.reduce((s, v) => s + v.n, 0) / a.reduce((s, v) => s + v.all, 0);
+    for (const v of V) {
+      w.push(v);
+      if (l < LEN.length - 1 && w.length >= UP && rate(w.slice(-UP)) >= .8) { l++; w = []; dir = 1; } else if (l && w.length >= 3 && rate(w.slice(-3)) < .5) { l--; w = []; dir = -1; }
+    }
+    return { l, len: LEN[l], next: LEN[l + 1] || 0, n: w.length, left: Math.max(0, UP - w.length), dir: w.length ? 0 : dir };
+  }
+  // 今天聽到哪一秒、考哪幾題：影片沒有那麼長的段落就用最長的
+  function cut(o, S, today) { const e = o.e[Math.min(level(S, today).l, o.e.length - 1)]; return { s: o.s, e, len: e - o.s, q: o.q.filter(q => q.t < e - 2) }; }
+  const mins = s => { const h = Math.max(2, Math.round(s / 30)); return h % 2 ? (h - 1) / 2 + ' 分半' : h / 2 + ' 分鐘'; };
   // 今天的勵志：沒讀過的裡面一天換一支，沒按讀過明天也會換；手機、電腦、早晨信同一支
   function daily(items, seen, today) { const l = (items || []).filter(x => !seen(x)), a = l.length ? l : items || []; return a.length ? a[dayNo(today) % a.length] : null; }
   // 今天的新概念：還沒學過的裡面，挑最近的日報提到的，看新聞時馬上用得到
@@ -75,11 +90,11 @@
     (L.news || []).forEach(x => add('日報', x.s || x.h, [x.h].concat(x.t, x.en ? x.en.t : []), '/issues/' + x.d + '/', x.d));
     (L.supply || []).forEach(x => add('供應鏈分析', x.t, [x.l].concat(x.p || [], x.k ? [x.k.one].concat(['who', 'num', 'idea'].map(f => x.k[f]).filter(Boolean).map(v => v.n + '，' + v.t)) : []), x.u, x.d));
     (mo || []).forEach(x => add('勵志', x.t, x.p, '#mo', '', { mo: x.id }));
-    (L.eng || []).forEach(x => add('英文', x.en + '，' + x.zh, [x.ex, x.exzh], 'https://www.youtube.com/watch?v=' + x.id + '&t=' + Math.max(0, x.t - 3) + 's', x.d));
+    (L.eng || []).forEach(x => add('英文', x.en, [x.df || '', x.zh || '', x.ex].filter(Boolean), 'https://www.youtube.com/watch?v=' + x.id + '&t=' + Math.max(0, x.t - 3) + 's', x.d));
     (en || []).forEach(x => add('英文', x.zh || x.title, [x.title, x.why, x.channel], '#en'));
     const G = ['你寫的', '名詞和主題', '日報', '供應鏈分析', '勵志', '英文'];
     return G.map(g => ({ g, l: out.filter(x => x.g === g).sort((a, b) => b.r - a.r || (a.d < b.d ? 1 : a.d > b.d ? -1 : 0)) })).filter(x => x.l.length);
   }
-  root.FMLearn = { dayNo, dayStr, parse, grade, learn, quiz, options, vkey, heard, ear, daily, concept, noteList, noteDue, newNote, week, find, MAX };
+  root.FMLearn = { dayNo, dayStr, parse, grade, learn, quiz, options, vkey, heard, ear, level, cut, mins, LEN, daily, concept, noteList, noteDue, newNote, week, find, MAX };
   if (typeof module !== 'undefined') module.exports = root.FMLearn;
 })(typeof window !== 'undefined' ? window : globalThis);
