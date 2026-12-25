@@ -1,6 +1,6 @@
 {
   "_說明": "老闆 App〈英文〉每天推薦的英文深度對談從這些頻道挑（使用者 2026-12-22：要我很喜歡的深度英文對談，只要推薦）。channels 是長的（想聽久一點），short 是短聽力片單快用完時補貨的頻道，片單在 listen.json。tool/english.js 照這份跑；tag 是給 App 顯示的類別。頻道 ID 2026-12-22 從各頻道的 YouTube 頁面確認過",
-  "profile": "台灣人，住墨爾本，2027 年起讀資訊碩士，做過 IT 工程師；英文中上，想練聽力。最愛：勵志影片和名人訪談（貝佐斯、黃仁勳、蘇姿豐、馬斯克、Kobe）、過來人的人生建議、看一家公司是怎麼起來的故事、財經與投資（喜歡台灣的股癌、硅谷101 這類節目）、科技產業與 AI、NBA（費城 76 人）。喜歡有新知又有共鳴、有故事性但邏輯嚴密的長對談；不要新聞快報、不要片段剪輯、不要純閒聊或八卦",
+  "profile": "台灣人，住墨爾本，2027 年起讀資訊碩士，做過 IT 工程師；英文中上，想練聽力。最愛：勵志影片和名人訪談（貝佐斯、黃仁勳、蘇姿豐、馬斯克、Kobe）、過來人的人生建議、看一家公司是怎麼起來的故事、財經與投資（喜歡台灣的股癌、硅谷101 這類節目）、科技產業與 AI、NBA（費城 76 人）。口音要標準好懂，不要很重的外國腔或地方腔。喜歡有新知又有共鳴、有故事性但邏輯嚴密的長對談；不要新聞快報、不要片段剪輯、不要純閒聊或八卦",
   "channels": [
     { "name": "Acquired", "id": "UCyFqFYfTW2VoIQKylJ04Rtw", "tag": "公司故事" },
     { "name": "How I Built This", "id": "UCpgddymxIIzX914mF6BnzzQ", "tag": "公司故事" },
@@ -13,6 +13,7 @@
     { "name": "Bill Simmons", "id": "UCP032AGFh2KzzIUGylB9BjA", "tag": "NBA" }
   ],
   "short": [
+    { "name": "The Wall Street Journal", "id": "UCK7tptUDHh-RYDsdxO1-5QQ", "tag": "公司故事" },
     { "name": "Lex Fridman", "id": "UCJIfeSCssxSC_Dhc5s7woww", "tag": "科技" },
     { "name": "Big Think", "id": "UCvQECJukTDE2i6aCoMnS-Vg", "tag": "心態" },
     { "name": "60 Minutes", "id": "UCsN32BtMd0IoByjJRNF12cw", "tag": "人物" },

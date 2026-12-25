@@ -108,12 +108,12 @@ ${JSON.stringify(cands)}
 只輸出 JSON：{"picks":[{"id":"","zh":"","why":"","start":0,"seg":30}]}`;
 
 // ===== 短聽力 =====
-// 照片單順序；喜歡過的類別往前、不對味的往後；盡量不要和昨天同一類
+// 口音不標準的（ac.ok 是 false，english_notes.js 聽過）不排；照片單順序；喜歡過的類別往前、不對味的往後；盡量不要和昨天同一類
 function order(talks, st, today) {
   const fb = st.feedback || {}, shown = (st.shown || []).filter(s => s.date !== today || (fb[s.id] || {}).v < 0), seen = new Set(shown.map(s => s.id)), score = {};
   for (const f of Object.values(fb)) if (f.tag) score[f.tag] = Math.max(-2, Math.min(2, (score[f.tag] || 0) + f.v));
   const by = new Map(talks.map(t => [t.id, t])), last = shown.map(s => by.get(s.id)).filter(Boolean).pop(), out = [];
-  const left = talks.map((t, i) => ({ t, r: i - 4 * (score[t.tag] || 0) })).filter(x => !seen.has(x.t.id) && !((fb[x.t.id] || {}).v < 0));
+  const left = talks.map((t, i) => ({ t, r: i - 4 * (score[t.tag] || 0) })).filter(x => !seen.has(x.t.id) && !(x.t.ac && !x.t.ac.ok) && !((fb[x.t.id] || {}).v < 0));
   for (let prev = last && last.tag; left.length;) { left.sort((a, b) => (a.r + (a.t.tag === prev ? 2.5 : 0)) - (b.r + (b.t.tag === prev ? 2.5 : 0))); const x = left.shift(); out.push(x.t); prev = x.t.tag; }
   return out;
 }
@@ -133,7 +133,7 @@ const FILL_PROMPT = (cands, liked) => `你替一位聽眾挑短的英文聽力�
 聽眾：${CFG.profile}
 他喜歡過：${liked.join('；') || '（還沒有）'}
 候選（JSON）：${JSON.stringify(cands)}
-挑出最多 8 支，要有深度、有故事或有觀點，講者要真的在說話。不要新聞快報、表演、健康偏方、政治口水、商品廣告
+挑出最多 8 支，要有深度、有故事或有觀點，講者要真的在說話，而且是標準好懂的口音（標準美式、英式、澳洲都可以），看得出來講者有明顯外國腔或很重的地方腔就不要。公司怎麼賺錢、怎麼起來的故事優先。不要新聞快報、表演、健康偏方、政治口水、商品廣告
 每支輸出 id（原封不動）、zh（中文標題 10–22 字，只寫看得出來的內容，不要誇張、不要句號）、tag（從這些選一個：公司故事、財經、科技、NBA、勵志、人生、心態、自律、職場、決策、人物）
 只輸出 JSON：{"picks":[{"id":"","zh":"","tag":""}]}`;
 async function refill(st) {

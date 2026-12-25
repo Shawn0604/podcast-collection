@@ -87,203 +87,339 @@
    }
   },
   {
-   "id": "crjU5hu2fag",
-   "channel": "TED",
-   "tag": "勵志",
-   "title": "William Kamkwamba: How I harnessed the wind",
-   "sec": 356,
-   "zh": "馬拉威少年：那一年，我們什麼都沒有",
-   "why": "看著家裡乾掉的田，他不接受這種未來，最後走進了圖書館",
+   "id": "8MzQjtIkF5g",
+   "channel": "The Wall Street Journal",
+   "tag": "公司故事",
+   "title": "How Is Trader Joe’s So Cheap and Popular? | WSJ The Economics Of",
+   "sec": 275,
+   "zh": "Trader Joe’s：東西賣得少，反而賺更多",
+   "why": "一家美國超市刻意不做別人都在做的事，粉絲還多到有人幫它轉賣",
    "one": {
-    "h": "The future I couldn't accept",
-    "who": "William Kamkwamba, on growing up on a farm in Malawi",
-    "s": 98,
+    "h": "The store that does less",
+    "who": "The Wall Street Journal, on the American grocery chain Trader Joe's",
+    "s": 100,
     "e": [
-     159,
-     192,
-     215
+     160,
+     189,
+     229,
+     269
     ],
     "q": [
      {
-      "q": "What problem did his family face?",
+      "q": "How is Trader Joe's different from other grocery stores?",
       "o": [
-       "There was not enough food",
-       "Their house burned down",
-       "His father was ill"
-      ],
-      "a": 0,
-      "t": 103,
-      "x": "A terrible famine hit the country in 2001"
-     },
-     {
-      "q": "How much did his family eat?",
-      "o": [
-       "Only fruit",
-       "Three small meals a day",
-       "One meal a day"
-      ],
-      "a": 2,
-      "t": 114,
-      "x": "One meal per day, at night"
-     },
-     {
-      "q": "Why did he leave school?",
-      "o": [
-       "It was too far away",
-       "His family could not pay",
-       "He failed a test"
+       "It stays open all night",
+       "It offers fewer services and fewer choices",
+       "It sells most things online"
       ],
       "a": 1,
-      "t": 130,
-      "x": "You have to pay school fees, and there was no money"
+      "t": 103,
+      "x": "No loyalty program, no online shopping, and a smaller selection"
      },
      {
-      "q": "What did the book say a windmill could do?",
+      "q": "What do some fans do with its products?",
       "o": [
-       "Keep animals away",
-       "Dry the corn",
-       "Pump water and make electricity"
-      ],
-      "a": 2,
-      "t": 179,
-      "x": "Water for the fields was a defense against hunger"
-     },
-     {
-      "q": "Where did he find his materials?",
-      "o": [
-       "In a scrapyard",
-       "In a shop",
-       "At his school"
+       "Sell them online for more money",
+       "Send them back to the store",
+       "Copy them at home"
       ],
       "a": 0,
-      "t": 199,
-      "x": "He could not buy materials, so he used things people threw away"
+      "t": 120,
+      "x": "They sell them on eBay for much more than the store price"
+     },
+     {
+      "q": "What can it control by selling its own brands?",
+      "o": [
+       "The weather",
+       "The size of its stores",
+       "Its supply chain"
+      ],
+      "a": 2,
+      "t": 153,
+      "x": "Its own brands give it control of its supply chain"
+     },
+     {
+      "q": "Who does it buy from when it can?",
+      "o": [
+       "Other supermarkets",
+       "The people who make the products",
+       "Companies in the middle"
+      ],
+      "a": 1,
+      "t": 162,
+      "x": "It buys directly, so there is no middleman to pay"
+     },
+     {
+      "q": "What happens to products that do not sell well?",
+      "o": [
+       "They are taken off the shelves",
+       "They are given away",
+       "They get a new name"
+      ],
+      "a": 0,
+      "t": 218,
+      "x": "They are removed to make room for something better"
+     },
+     {
+      "q": "When does Trader Joe's say it makes money?",
+      "o": [
+       "When brands pay for shelf space",
+       "When people join as members",
+       "Only when customers buy something"
+      ],
+      "a": 2,
+      "t": 233,
+      "x": "Some stores charge brands to stock products, but it says it does not"
      }
     ],
     "ph": [
      {
-      "k": "e0bnsvj3",
-      "en": "drop out of school",
-      "df": "leave school before you finish",
-      "t": 137,
-      "ex": "She had to drop out of school to help her family"
+      "k": "e0vso9pt",
+      "en": "a much higher price tag",
+      "df": "a cost that is a lot more",
+      "t": 125,
+      "ex": "The new laptops come with a much higher price tag"
      },
      {
-      "k": "e17klzff",
-      "en": "one meal per day",
-      "df": "eating only once each day",
-      "t": 117,
-      "ex": "They could only give us one meal per day"
+      "k": "e0k7m67c",
+      "en": "more limited options",
+      "df": "fewer things to choose from",
+      "t": 150,
+      "ex": "We have more limited options if we order this late"
      },
      {
-      "k": "e16u33nd",
-      "en": "be determined to do",
-      "df": "want it so much that nothing will stop you",
-      "t": 155,
-      "ex": "I am determined to do well in this job"
+      "k": "e0g0n325",
+      "en": "bring down prices",
+      "df": "make things cost less",
+      "t": 158,
+      "ex": "Buying in bulk can bring down prices for the whole team"
      }
     ],
-    "wpm": 115
+    "wpm": 141
    }
   },
   {
-   "id": "8_zk2DpgLCs",
-   "channel": "TED",
-   "tag": "勵志",
-   "title": "3 things I learned while my plane crashed | Ric Elias",
-   "sec": 303,
-   "zh": "坐在第一排，機長只說了三個字",
-   "why": "2009 年一架剛起飛的班機，引擎關掉之後一片安靜",
+   "id": "m4RVTK7iU1c",
+   "channel": "WSJ. Style",
+   "tag": "人物",
+   "title": "Apple CEO Tim Cook on How Steve Jobs Recruited Him and More | The Job Interview",
+   "sec": 540,
+   "zh": "庫克：第一次見到賈伯斯的那個感覺",
+   "why": "所有人都勸他別去蘋果，他講那次談話裡看到了什麼",
    "one": {
-    "h": "Seat 1D",
-    "who": "Ric Elias, who sat in the first row of a plane one day in 2009",
-    "s": 15,
+    "h": "The feeling I had",
+    "who": "Tim Cook, head of Apple, on meeting Steve Jobs",
+    "s": 154,
     "e": [
-     77,
-     122,
-     178
+     205,
+     257,
+     300,
+     328
     ],
     "q": [
      {
-      "q": "What is he describing?",
+      "q": "Why did Tim Cook join Apple?",
       "o": [
-       "A film he watched",
-       "A plane in serious trouble",
-       "His first flying lesson"
+       "The pay was much better",
+       "He loved what Steve wanted to do",
+       "His old company had closed"
       ],
       "a": 1,
-      "t": 21,
-      "x": "An explosion, smoke, and then the engines went quiet"
+      "t": 177,
+      "x": "Steve cared about products and wanted to sell to normal people"
      },
      {
-      "q": "What did the flight attendants say at first?",
+      "q": "What did Steve believe about small teams?",
       "o": [
-       "They probably hit some birds",
-       "The engine was on fire",
-       "Nobody should move"
+       "They could do amazing work",
+       "They needed more people",
+       "They were cheaper"
       ],
       "a": 0,
-      "t": 39,
-      "x": "They said no problem, it was probably some birds"
+      "t": 173,
+      "x": "He believed that small teams could do amazing work"
      },
      {
-      "q": "Where did the pilot take the plane?",
+      "q": "What did others think about selling to consumers?",
       "o": [
-       "Back to the airport",
-       "To a wide road",
-       "Toward the Hudson River"
+       "It was easy",
+       "It was only for young people",
+       "It could not make money"
       ],
       "a": 2,
-      "t": 53,
-      "x": "He lined up the plane with the river, which is not the usual route"
+      "t": 195,
+      "x": "Everyone else was selling to big companies"
      },
      {
-      "q": "What did he decide that day?",
+      "q": "How was Apple doing at that time?",
       "o": [
-       "To stop flying",
-       "To stop putting things off",
-       "To drink less wine"
+       "It was growing fast",
+       "It was the biggest in the world",
+       "It was almost out of money"
+      ],
+      "a": 2,
+      "t": 220,
+      "x": "It was close to bankruptcy, and people told him not to go"
+     },
+     {
+      "q": "What kind of people does he say you should hire?",
+      "o": [
+       "People who agree with you",
+       "People with skills you do not have",
+       "People who work the longest"
       ],
       "a": 1,
-      "t": 116,
-      "x": "If the wine is ready and the person is there, he opens it"
+      "t": 281,
+      "x": "The best people challenge you and can do what you cannot"
      },
      {
-      "q": "What does he choose now instead of being right?",
+      "q": "What happened when he and Steve talked?",
       "o": [
-       "Being rich",
-       "Being quiet",
-       "Being happy"
+       "They both changed their minds",
+       "They never agreed",
+       "Steve always won"
       ],
-      "a": 2,
-      "t": 172,
-      "x": "He has not had a fight with his wife in two years"
+      "a": 0,
+      "t": 319,
+      "x": "They both changed their minds about many things"
      }
     ],
     "ph": [
      {
-      "k": "e05rsbvl",
-      "en": "right away",
-      "df": "immediately",
-      "t": 39,
-      "ex": "I will look at your laptop right away"
+      "k": "e0vzj00w",
+      "en": "trust your gut",
+      "df": "follow what you feel is right",
+      "t": 158,
+      "ex": "If the email looks strange, trust your gut and do not click"
      },
      {
-      "k": "e0t9yh7g",
-      "en": "turn the plane around",
-      "df": "make it go back the other way",
-      "t": 44,
-      "ex": "They turned the plane around because of the storm"
+      "k": "e09fnz14",
+      "en": "make the right decision",
+      "df": "choose well",
+      "t": 160,
+      "ex": "I think we made the right decision to wait"
      },
      {
-      "k": "e1rdvkmf",
-      "en": "brace for impact",
-      "df": "get your body ready for a crash",
-      "t": 74,
-      "ex": "The captain told everyone to brace for impact"
+      "k": "e0znmad0",
+      "en": "follow the herd",
+      "df": "do what everyone else does",
+      "t": 203,
+      "ex": "Do not follow the herd, test the tool yourself first"
      }
     ],
-    "wpm": 147
+    "wpm": 154
+   }
+  },
+  {
+   "id": "vT5-cV4oMY8",
+   "channel": "The Wall Street Journal",
+   "tag": "財經",
+   "title": "Why Aldi Is America’s Fastest Growing Grocery Store | WSJ The Economics Of",
+   "sec": 363,
+   "zh": "Aldi：你家附近那間超市怎麼做到的",
+   "why": "墨爾本也有的 Aldi，走進店裡看到的每個細節都是算過的",
+   "one": {
+    "h": "See all four walls",
+    "who": "The Wall Street Journal, on the grocery store Aldi",
+    "s": 33,
+    "e": [
+     95,
+     122,
+     154,
+     208
+    ],
+    "q": [
+     {
+      "q": "How does Aldi keep its prices low?",
+      "o": [
+       "With small, simple stores",
+       "With a lot of advertising",
+       "With older products"
+      ],
+      "a": 0,
+      "t": 50,
+      "x": "Small stores cost less to buy, rent and run"
+     },
+     {
+      "q": "What does Aldi not have?",
+      "o": [
+       "Milk and eggs",
+       "A place to pay",
+       "A customer help desk"
+      ],
+      "a": 2,
+      "t": 75,
+      "x": "It has no help desk, no fresh bakery and no butcher"
+     },
+     {
+      "q": "About how many products does Aldi carry?",
+      "o": [
+       "31,000",
+       "1,600",
+       "4,000"
+      ],
+      "a": 1,
+      "t": 80,
+      "x": "A normal supermarket carries about 31,000"
+     },
+     {
+      "q": "Why does Aldi leave items in their boxes?",
+      "o": [
+       "Staff spend less time on shelves",
+       "It keeps them clean",
+       "Customers like the boxes"
+      ],
+      "a": 0,
+      "t": 97,
+      "x": "Only three to five people may be working on the floor"
+     },
+     {
+      "q": "What may people think when something is cheap?",
+      "o": [
+       "It is very popular",
+       "It is not very good",
+       "It is a mistake"
+      ],
+      "a": 1,
+      "t": 129,
+      "x": "So Aldi shows people the other reasons it is cheap"
+     },
+     {
+      "q": "What do other stores do when Aldi opens nearby?",
+      "o": [
+       "Close early",
+       "Hire more people",
+       "Check their own prices again"
+      ],
+      "a": 2,
+      "t": 189,
+      "x": "Many of them lower the prices people remember"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e1pd66fk",
+      "en": "step foot in",
+      "df": "enter a place",
+      "t": 40,
+      "ex": "Call me before you step foot in the server room"
+     },
+     {
+      "k": "e1iwkhgr",
+      "en": "about the same as",
+      "df": "almost equal to",
+      "t": 46,
+      "ex": "The new office is about the same as the old one"
+     },
+     {
+      "k": "e0bj4e34",
+      "en": "a customer help desk",
+      "df": "a place where people go for support",
+      "t": 78,
+      "ex": "I worked at a customer help desk for two years"
+     }
+    ],
+    "wpm": 163
    }
   },
   {
@@ -399,91 +535,115 @@
    }
   },
   {
-   "id": "fohCkaIhnBc",
-   "channel": "Stanford GSB",
-   "tag": "人物",
-   "title": "Oprah Winfrey: The Secret of My Success",
-   "sec": 324,
-   "zh": "歐普拉：節目紅 25 年，只因為一件事",
-   "why": "她講這個節目為什麼能紅遍全世界，還有自己那雙比較好的鞋子",
+   "id": "1-OJX1rwnl8",
+   "channel": "The Wall Street Journal",
+   "tag": "公司故事",
+   "title": "Why Starbucks Operates Like a Bank | WSJ The Economics Of",
+   "sec": 442,
+   "zh": "星巴克：一張儲值卡能做多大的生意",
+   "why": "從手機點餐講到儲值卡，看一家咖啡店怎麼用科技賺錢",
    "one": {
-    "h": "Better shoes",
-    "who": "Oprah Winfrey, on why her show lasted 25 years",
-    "s": 37,
+    "h": "More than a coffee app",
+    "who": "The Wall Street Journal, on the Starbucks card and app",
+    "s": 196,
     "e": [
-     92,
-     143
+     253,
+     291,
+     321,
+     361
     ],
     "q": [
      {
-      "q": "Why did her show work for so long?",
+      "q": "What is special about money on the Starbucks card?",
       "o": [
-       "It had famous guests",
-       "People saw themselves in her",
-       "It gave away money"
+       "It can be used in any shop",
+       "Starbucks holds it before people buy",
+       "It grows a little every month"
       ],
       "a": 1,
-      "t": 39,
-      "x": "People all over the world could see themselves in her"
+      "t": 224,
+      "x": "Customers load billions of dollars first and use it later"
      },
      {
-      "q": "What was a big surprise to her?",
+      "q": "How many US orders were mobile at the end of 2021?",
       "o": [
-       "How early she had to get up",
-       "How few men watched",
-       "How much money she made"
-      ],
-      "a": 2,
-      "t": 49,
-      "x": "She became more and more financially successful"
-     },
-     {
-      "q": "What does she mean by feet on the ground?",
-      "o": [
-       "Success did not change who she is",
-       "She does not like flying",
-       "She stopped buying shoes"
+       "Nearly a quarter",
+       "Nearly half",
+       "Almost all of them"
       ],
       "a": 0,
-      "t": 80,
-      "x": "She had better shoes, but she was still the same person"
+      "t": 197,
+      "x": "Mobile orders were nearly a quarter of all US transactions"
      },
      {
-      "q": "What did she ask people who wanted a job?",
+      "q": "What else does Starbucks get from its app?",
       "o": [
-       "Why they left their last job",
-       "What their religion was",
-       "How they take care of themselves"
+       "Ideas for new drinks",
+       "Money from other brands",
+       "A lot of data"
       ],
       "a": 2,
-      "t": 125,
-      "x": "She asked about their spiritual practice, not their religion"
+      "t": 233,
+      "x": "It owns the data because people use its own system"
+     },
+     {
+      "q": "How did most US customers buy before the pandemic?",
+      "o": [
+       "They sat down inside",
+       "They took it on the go",
+       "They had it sent home"
+      ],
+      "a": 1,
+      "t": 259,
+      "x": "About 80 percent used the drive-through or a mobile order"
+     },
+     {
+      "q": "What does Starbucks give its stores a score for?",
+      "o": [
+       "How well staff connect with customers",
+       "How fast the coffee is made",
+       "How clean the tables are"
+      ],
+      "a": 0,
+      "t": 305,
+      "x": "It wants people to feel good, even in the drive-through"
+     },
+     {
+      "q": "What does Starbucks call its workers?",
+      "o": [
+       "Hosts",
+       "Members",
+       "Partners"
+      ],
+      "a": 2,
+      "t": 345,
+      "x": "They are called partners, and they get shares in the company"
      }
     ],
     "ph": [
      {
-      "k": "e127qa8x",
-      "en": "all over the world",
-      "df": "in every part of the world",
-      "t": 44,
-      "ex": "We have users all over the world"
+      "k": "e02otjqj",
+      "en": "account for",
+      "df": "be a part of a total",
+      "t": 199,
+      "ex": "Password problems account for half of our support tickets"
      },
      {
-      "k": "e1tnushe",
-      "en": "by the time I was thirty",
-      "df": "when I reached thirty or before",
-      "t": 63,
-      "ex": "By the time I was thirty, I had lived in two countries"
+      "k": "e0gj8mhv",
+      "en": "a little under one half",
+      "df": "almost 50 percent",
+      "t": 212,
+      "ex": "A little under one half of the team works from home"
      },
      {
-      "k": "e1q8temb",
-      "en": "keep my feet on the ground",
-      "df": "stay humble and sensible",
-      "t": 87,
-      "ex": "My friends help me keep my feet on the ground"
+      "k": "e0khfxlw",
+      "en": "be hooked into",
+      "df": "be connected to something",
+      "t": 249,
+      "ex": "All our laptops are hooked into the same system"
      }
     ],
-    "wpm": 157
+    "wpm": 167
    }
   },
   {
@@ -599,203 +759,479 @@
    }
   },
   {
-   "id": "PZFS0kewLRQ",
-   "channel": "60 Minutes",
-   "tag": "人物",
-   "title": "A chess prodigy explains how his mind works",
-   "sec": 271,
-   "zh": "21 歲的棋王，坐在那裡想什麼",
-   "why": "記者看他下了一個禮拜的棋，直接問他為什麼要坐那麼久",
+   "id": "tkfq__rdoD0",
+   "channel": "The Wall Street Journal",
+   "tag": "公司故事",
+   "title": "The ‘IKEA Effect:’ Behind the Company’s Unique Business Model | WSJ The Economics Of",
+   "sec": 350,
+   "zh": "IKEA：讓客人自己動手的生意",
+   "why": "從組裝櫃子講到蛋糕粉，一個很怪但很有效的生意心理學",
    "one": {
-    "h": "What is he waiting for?",
-    "who": "Magnus Carlsen, chess champion, on 60 Minutes at 21",
-    "s": 7,
+    "h": "The work you do yourself",
+    "who": "The Wall Street Journal, on IKEA and its customers",
+    "s": 114,
     "e": [
-     71,
-     115
+     172,
+     222,
+     244,
+     274
     ],
     "q": [
      {
-      "q": "What is special about how he plays?",
+      "q": "What is the IKEA effect?",
       "o": [
-       "He studies each move for hours",
-       "He copies older players",
-       "He feels the right move at once"
+       "We like stores that are easy to walk through",
+       "We buy more when things are cheap",
+       "We value things more when we build them"
       ],
       "a": 2,
-      "t": 38,
-      "x": "He can usually just feel it immediately"
+      "t": 135,
+      "x": "When we put effort into something, it feels more valuable"
      },
      {
-      "q": "Why does he still sit there for so long?",
+      "q": "What can be hard for many couples?",
       "o": [
-       "To check he has not missed anything",
-       "To make the other player tired",
-       "Because the rules say so"
+       "Building an IKEA cabinet",
+       "Choosing a color",
+       "Finding the way out"
       ],
       "a": 0,
-      "t": 52,
-      "x": "He wants to verify his opinion before he moves"
+      "t": 127,
+      "x": "The video jokes that their therapists know this well"
      },
      {
-      "q": "How does the reporter feel watching him wait?",
+      "q": "What was added to cake mixes in the 1950s?",
       "o": [
-       "Excited",
-       "Bored",
-       "Afraid"
+       "More sugar",
+       "A fresh egg",
+       "A free pan"
       ],
       "a": 1,
-      "t": 48,
-      "x": "Watching paint dry means something very boring"
+      "t": 161,
+      "x": "People wanted to feel they had taken part"
      },
      {
-      "q": "What did he do with ten players at once?",
+      "q": "How did IKEA design its one dollar light bulb?",
       "o": [
-       "He lost every game",
-       "He taught them to play",
-       "He played without seeing the boards"
+       "It copied an old one",
+       "It asked its customers",
+       "It chose the price first"
       ],
       "a": 2,
-      "t": 87,
-      "x": "He looked the other way and kept ten boards in his mind"
+      "t": 215,
+      "x": "It started with the price and worked backward"
+     },
+     {
+      "q": "Who does IKEA want to sell to?",
+      "o": [
+       "Students and rich people alike",
+       "Mostly big companies",
+       "Only people with small homes"
+      ],
+      "a": 0,
+      "t": 232,
+      "x": "You can find IKEA in a dorm room and in a rich home"
+     },
+     {
+      "q": "Why was flat packing a big change?",
+      "o": [
+       "It made furniture stronger",
+       "It made shipping much cheaper",
+       "It made stores look better"
+      ],
+      "a": 1,
+      "t": 266,
+      "x": "Flat boxes cut the cost of shipping"
      }
     ],
     "ph": [
      {
-      "k": "e1r22gra",
-      "en": "figure it out",
-      "df": "think until you understand or solve it",
-      "t": 30,
-      "ex": "Give me ten minutes and I will figure it out"
+      "k": "e0gvbpbe",
+      "en": "put effort into",
+      "df": "work hard on something",
+      "t": 141,
+      "ex": "She put effort into making the guide easy to read"
      },
      {
-      "k": "e0202iz9",
-      "en": "most of the time",
-      "df": "usually",
-      "t": 24,
-      "ex": "Most of the time, a restart fixes it"
+      "k": "e0bun7ws",
+      "en": "be more attached to",
+      "df": "like something and not want to lose it",
+      "t": 137,
+      "ex": "People are more attached to tools they set up themselves"
      },
      {
-      "k": "e008jkbq",
-      "en": "watch the paint dry",
-      "df": "do something very slow and boring",
-      "t": 51,
-      "ex": "Waiting for this update is like watching the paint dry"
+      "k": "e1g5bpe1",
+      "en": "take a shortcut",
+      "df": "do something in a faster, easier way",
+      "t": 170,
+      "ex": "Do not take a shortcut when you back up the files"
      }
     ],
-    "wpm": 172
+    "wpm": 156
    }
   },
   {
-   "id": "nisSeC81u2M",
-   "channel": "TED",
-   "tag": "決策",
-   "title": "3 lessons on decision-making from a poker champion | Liv Boeree",
-   "sec": 367,
-   "zh": "撲克冠軍：拿下大賽之後發生的事",
-   "why": "她拿下歐洲大賽冠軍，接下來那一年學到的事，投資也用得上",
+   "id": "4r-u7YAGLoA",
+   "channel": "Bloomberg Originals",
+   "tag": "NBA",
+   "title": "Kobe Bryant's Best Advice: Be You With No Gimmicks",
+   "sec": 411,
+   "zh": "Kobe：我怎麼打造自己的球技",
+   "why": "蘋果的設計師問他怎麼準備比賽，他一步一步講給對方聽",
    "one": {
-    "h": "After the big win",
-    "who": "Liv Boeree, poker champion",
-    "s": 43,
+    "h": "How I build my game",
+    "who": "Kobe Bryant, basketball star, on how he got better",
+    "s": 157,
     "e": [
-     102,
-     140,
-     177,
-     216
+     221
     ],
     "q": [
      {
-      "q": "What was her mistake after the big win?",
+      "q": "What does he compare building his game to?",
       "o": [
-       "She stopped playing",
-       "She gave the money away",
-       "She thought it was all skill"
+       "Writing a film",
+       "Running a race",
+       "Designing a product"
       ],
       "a": 2,
-      "t": 71,
-      "x": "She thought she was brilliant and forgot about luck"
+      "t": 183,
+      "x": "He says it is no different from the way products are built"
      },
      {
-      "q": "What did she do after she won?",
+      "q": "Where do you start?",
       "o": [
-       "She got lazy about studying",
-       "She took a long holiday",
-       "She wrote a book"
+       "With the result you want",
+       "With the easiest move",
+       "With your weakest point"
       ],
       "a": 0,
-      "t": 76,
-      "x": "She got lazy with studying and took more risks"
+      "t": 200,
+      "x": "Decide where you want to be, then work backwards"
      },
      {
-      "q": "What happened to her profits?",
+      "q": "What did the designer Jony want to know?",
       "o": [
-       "They kept going up",
-       "They fell for a long time",
-       "They stayed the same"
+       "How much Kobe earns",
+       "How Kobe prepares and studies",
+       "Who taught Kobe"
       ],
       "a": 1,
-      "t": 93,
-      "x": "The graph went downhill for a long time"
-     },
-     {
-      "q": "When is it easy to feel like a genius?",
-      "o": [
-       "When you are young",
-       "When you work alone",
-       "When the whole market is rising"
-      ],
-      "a": 2,
-      "t": 119,
-      "x": "In a rising market, even bad strategies make money"
-     },
-     {
-      "q": "What does she do when her thinking is vague?",
-      "o": [
-       "She puts a number on it",
-       "She asks a friend",
-       "She goes for a walk"
-      ],
-      "a": 0,
-      "t": 168,
-      "x": "She tries to estimate it as a number"
-     },
-     {
-      "q": "How did people understand the word probably?",
-      "o": [
-       "All in the same way",
-       "In very different ways",
-       "As a joke"
-      ],
-      "a": 1,
-      "t": 207,
-      "x": "The answers were spread very widely, so the word tells you little"
+      "t": 172,
+      "x": "He asked how Kobe prepares, studies and sees the game"
      }
     ],
     "ph": [
      {
-      "k": "e16d1ct3",
-      "en": "get my act together",
-      "df": "start doing things properly",
-      "t": 101,
-      "ex": "I got my act together and passed the exam"
+      "k": "e1509g5o",
+      "en": "work backwards from there",
+      "df": "start from the goal and plan each earlier step",
+      "t": 210,
+      "ex": "The deadline is Friday, so work backwards from there"
      },
      {
-      "k": "e0tkcmld",
-      "en": "live to a ripe old age",
-      "df": "live until you are very old",
-      "t": 52,
-      "ex": "My grandfather lived to a ripe old age"
+      "k": "e0popkpq",
+      "en": "one piece at a time",
+      "df": "slowly, doing one small part and then the next",
+      "t": 213,
+      "ex": "We moved the system one piece at a time"
      },
      {
-      "k": "e1phbag2",
-      "en": "must be rather brilliant",
-      "df": "surely very clever",
-      "t": 74,
-      "ex": "Whoever designed this network must be rather brilliant"
+      "k": "e0054u12",
+      "en": "no different than",
+      "df": "the same as",
+      "t": 199,
+      "ex": "Fixing a network is no different than fixing a car"
      }
     ],
-    "wpm": 184
+    "wpm": 190
+   }
+  },
+  {
+   "id": "BOHG-TGip3Q",
+   "channel": "The Wall Street Journal",
+   "tag": "財經",
+   "title": "Behind Costco's Treasure-Hunt Shopping Strategy | WSJ The Economics Of",
+   "sec": 368,
+   "zh": "好市多：為什麼每次都買超過",
+   "why": "賣場怎麼排、東西為什麼一直換，背後有一套讓你逛更久的算盤",
+   "one": {
+    "h": "Why shoppers stay longer",
+    "who": "The Wall Street Journal, on how Costco sets up its stores",
+    "s": 59,
+    "e": [
+     108,
+     148,
+     169,
+     192
+    ],
+    "q": [
+     {
+      "q": "Why does Costco always have new and different deals?",
+      "o": [
+       "To follow the four seasons",
+       "Because its suppliers run out",
+       "So people explore and buy more"
+      ],
+      "a": 2,
+      "t": 75,
+      "x": "People who explore the store shop longer and buy more"
+     },
+     {
+      "q": "What happened to one shopper?",
+      "o": [
+       "The cart ended up full",
+       "They got lost in the store",
+       "They went home with nothing"
+      ],
+      "a": 0,
+      "t": 90,
+      "x": "The plan was a few items, but the cart was full at the end"
+     },
+     {
+      "q": "How do shoppers feel when the store keeps changing?",
+      "o": [
+       "They get tired of it",
+       "They want to buy now",
+       "They trust it less"
+      ],
+      "a": 1,
+      "t": 97,
+      "x": "The item may be gone next time, so they buy it today"
+     },
+     {
+      "q": "Where does Costco make most of its money?",
+      "o": [
+       "From selling food",
+       "From member fees",
+       "From its own brand"
+      ],
+      "a": 1,
+      "t": 141,
+      "x": "Members pay every year, and that is most of the money"
+     },
+     {
+      "q": "What is against Costco's internal code?",
+      "o": [
+       "Raising a price just to earn more",
+       "Selling food from other countries",
+       "Giving money back to members"
+      ],
+      "a": 0,
+      "t": 161,
+      "x": "It earns from members and sells things as cheaply as possible"
+     },
+     {
+      "q": "Why are goods left on big pallets?",
+      "o": [
+       "It looks more modern",
+       "It keeps the food fresh",
+       "It saves time and work"
+      ],
+      "a": 2,
+      "t": 177,
+      "x": "Nobody has to put each product on the shelf"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e0p3dt7b",
+      "en": "draw you in",
+      "df": "make you interested so you come closer",
+      "t": 65,
+      "ex": "A clear title will draw you in and make you read more"
+     },
+     {
+      "k": "e1xtg6jh",
+      "en": "end up with",
+      "df": "have something in the end that you did not plan",
+      "t": 94,
+      "ex": "We ended up with two printers and no paper"
+     },
+     {
+      "k": "e10j80p8",
+      "en": "a sense of urgency",
+      "df": "a feeling that you must act soon",
+      "t": 99,
+      "ex": "The email had a sense of urgency, so I called right away"
+     }
+    ],
+    "wpm": 203
+   }
+  },
+  {
+   "id": "kAuNmtZ5A5Y",
+   "channel": "CNBC Make It",
+   "tag": "決策",
+   "title": "Here's The Future Jeff Bezos Saw For Himself At 80, If He Didn't Found Amazon At 30 | CNBC Make It.",
+   "sec": 139,
+   "zh": "貝佐斯：要不要辭職，他用一個問題決定",
+   "why": "他當年有一份好工作，老闆勸他別走，他用一個問題就想通了",
+   "one": {
+    "h": "One question before I quit",
+    "who": "Jeff Bezos, on leaving a good job to start Amazon",
+    "s": 28,
+    "e": [
+     87,
+     127
+    ],
+    "q": [
+     {
+      "q": "How did he make this decision?",
+      "o": [
+       "He studied the numbers",
+       "He asked his boss to decide",
+       "He imagined looking back at 80"
+      ],
+      "a": 2,
+      "t": 43,
+      "x": "He pictured himself at 80 and asked what he would regret"
+     },
+     {
+      "q": "What did he want to have as few of as possible?",
+      "o": [
+       "Regrets",
+       "Debts",
+       "Meetings"
+      ],
+      "a": 0,
+      "t": 48,
+      "x": "He wanted to minimize the number of regrets"
+     },
+     {
+      "q": "What are most of our biggest regrets about?",
+      "o": [
+       "Things we said",
+       "Things we never did",
+       "Money we lost"
+      ],
+      "a": 1,
+      "t": 68,
+      "x": "Acts of omission are things you did not do"
+     },
+     {
+      "q": "How would he feel if he tried and failed?",
+      "o": [
+       "Proud that he tried",
+       "Angry at his boss",
+       "Sorry he quit"
+      ],
+      "a": 0,
+      "t": 100,
+      "x": "Failing was fine, not trying would haunt him"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e10vanlw",
+      "en": "turn out to be",
+      "df": "be different from what you expected in the end",
+      "t": 70,
+      "ex": "The problem turned out to be a bad cable"
+     },
+     {
+      "k": "e0gdf29x",
+      "en": "frame of mind",
+      "df": "the way you are thinking or feeling at that time",
+      "t": 85,
+      "ex": "I was in a good frame of mind before the interview"
+     },
+     {
+      "k": "e1j0sq5g",
+      "en": "think back over my life",
+      "df": "remember the things that happened to you",
+      "t": 55,
+      "ex": "When I think back over my life, I am glad I moved here"
+     }
+    ],
+    "wpm": 197
+   }
+  },
+  {
+   "id": "jA5rB24dNrQ",
+   "channel": "The Wall Street Journal",
+   "tag": "財經",
+   "title": "T.J. Maxx’s Recession-Proof Pricing Strategy, Explained | WSJ The Economics Of",
+   "sec": 353,
+   "zh": "TJ Maxx：名牌折扣店的採購祕訣",
+   "why": "別家的麻煩怎麼變成它的貨源，採購員當場就能談生意",
+   "one": {
+    "h": "Door to floor",
+    "who": "The Wall Street Journal, on the discount store TJ Maxx",
+    "s": 212,
+    "e": [
+     261,
+     290
+    ],
+    "q": [
+     {
+      "q": "What is TJ Maxx better at than department stores?",
+      "o": [
+       "Making its own clothes",
+       "Moving quickly",
+       "Selling online"
+      ],
+      "a": 1,
+      "t": 227,
+      "x": "Department stores can take weeks, TJ Maxx decides at once"
+     },
+     {
+      "q": "What problem does the bathing suit brand have?",
+      "o": [
+       "It has too many left",
+       "It has no more to sell",
+       "It chose a bad color"
+      ],
+      "a": 0,
+      "t": 216,
+      "x": "It has extra bathing suits, so it is happy to sell them cheaply"
+     },
+     {
+      "q": "What does \"door to floor in 24\" mean?",
+      "o": [
+       "The store never closes",
+       "There are 24 kinds of goods",
+       "New goods go on sale the same day"
+      ],
+      "a": 2,
+      "t": 237,
+      "x": "Goods that arrive in the morning are on sale by the end of the day"
+     },
+     {
+      "q": "Why do shoppers buy right away?",
+      "o": [
+       "The staff ask them to",
+       "It may be gone later",
+       "The price goes up at night"
+      ],
+      "a": 1,
+      "t": 284,
+      "x": "If they wait, it may be sold out or hard to find"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e1lin1fg",
+      "en": "be stuck with",
+      "df": "have something you do not want and cannot get rid of",
+      "t": 219,
+      "ex": "We are stuck with this old system until June"
+     },
+     {
+      "k": "e1ted6ou",
+      "en": "cut a deal",
+      "df": "agree on something in business",
+      "t": 224,
+      "ex": "The two teams cut a deal and shared the budget"
+     },
+     {
+      "k": "e0bq6gl6",
+      "en": "on the other hand",
+      "df": "used to show a different side",
+      "t": 229,
+      "ex": "The new phone is fast, but on the other hand, it is heavy"
+     }
+    ],
+    "wpm": 212
    }
   },
   {
@@ -911,6 +1347,294 @@
    }
   },
   {
+   "id": "fohCkaIhnBc",
+   "channel": "Stanford GSB",
+   "tag": "人物",
+   "title": "Oprah Winfrey: The Secret of My Success",
+   "sec": 324,
+   "zh": "歐普拉：節目紅 25 年，只因為一件事",
+   "why": "她講這個節目為什麼能紅遍全世界，還有自己那雙比較好的鞋子",
+   "one": {
+    "h": "Better shoes",
+    "who": "Oprah Winfrey, on why her show lasted 25 years",
+    "s": 37,
+    "e": [
+     92,
+     143
+    ],
+    "q": [
+     {
+      "q": "Why did her show work for so long?",
+      "o": [
+       "It had famous guests",
+       "People saw themselves in her",
+       "It gave away money"
+      ],
+      "a": 1,
+      "t": 39,
+      "x": "People all over the world could see themselves in her"
+     },
+     {
+      "q": "What was a big surprise to her?",
+      "o": [
+       "How early she had to get up",
+       "How few men watched",
+       "How much money she made"
+      ],
+      "a": 2,
+      "t": 49,
+      "x": "She became more and more financially successful"
+     },
+     {
+      "q": "What does she mean by feet on the ground?",
+      "o": [
+       "Success did not change who she is",
+       "She does not like flying",
+       "She stopped buying shoes"
+      ],
+      "a": 0,
+      "t": 80,
+      "x": "She had better shoes, but she was still the same person"
+     },
+     {
+      "q": "What did she ask people who wanted a job?",
+      "o": [
+       "Why they left their last job",
+       "What their religion was",
+       "How they take care of themselves"
+      ],
+      "a": 2,
+      "t": 125,
+      "x": "She asked about their spiritual practice, not their religion"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e127qa8x",
+      "en": "all over the world",
+      "df": "in every part of the world",
+      "t": 44,
+      "ex": "We have users all over the world"
+     },
+     {
+      "k": "e1tnushe",
+      "en": "by the time I was thirty",
+      "df": "when I reached thirty or before",
+      "t": 63,
+      "ex": "By the time I was thirty, I had lived in two countries"
+     },
+     {
+      "k": "e1q8temb",
+      "en": "keep my feet on the ground",
+      "df": "stay humble and sensible",
+      "t": 87,
+      "ex": "My friends help me keep my feet on the ground"
+     }
+    ],
+    "wpm": 157
+   }
+  },
+  {
+   "id": "nisSeC81u2M",
+   "channel": "TED",
+   "tag": "決策",
+   "title": "3 lessons on decision-making from a poker champion | Liv Boeree",
+   "sec": 367,
+   "zh": "撲克冠軍：拿下大賽之後發生的事",
+   "why": "她拿下歐洲大賽冠軍，接下來那一年學到的事，投資也用得上",
+   "one": {
+    "h": "After the big win",
+    "who": "Liv Boeree, poker champion",
+    "s": 43,
+    "e": [
+     102,
+     140,
+     177,
+     216
+    ],
+    "q": [
+     {
+      "q": "What was her mistake after the big win?",
+      "o": [
+       "She stopped playing",
+       "She gave the money away",
+       "She thought it was all skill"
+      ],
+      "a": 2,
+      "t": 71,
+      "x": "She thought she was brilliant and forgot about luck"
+     },
+     {
+      "q": "What did she do after she won?",
+      "o": [
+       "She got lazy about studying",
+       "She took a long holiday",
+       "She wrote a book"
+      ],
+      "a": 0,
+      "t": 76,
+      "x": "She got lazy with studying and took more risks"
+     },
+     {
+      "q": "What happened to her profits?",
+      "o": [
+       "They kept going up",
+       "They fell for a long time",
+       "They stayed the same"
+      ],
+      "a": 1,
+      "t": 93,
+      "x": "The graph went downhill for a long time"
+     },
+     {
+      "q": "When is it easy to feel like a genius?",
+      "o": [
+       "When you are young",
+       "When you work alone",
+       "When the whole market is rising"
+      ],
+      "a": 2,
+      "t": 119,
+      "x": "In a rising market, even bad strategies make money"
+     },
+     {
+      "q": "What does she do when her thinking is vague?",
+      "o": [
+       "She puts a number on it",
+       "She asks a friend",
+       "She goes for a walk"
+      ],
+      "a": 0,
+      "t": 168,
+      "x": "She tries to estimate it as a number"
+     },
+     {
+      "q": "How did people understand the word probably?",
+      "o": [
+       "All in the same way",
+       "In very different ways",
+       "As a joke"
+      ],
+      "a": 1,
+      "t": 207,
+      "x": "The answers were spread very widely, so the word tells you little"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e16d1ct3",
+      "en": "get my act together",
+      "df": "start doing things properly",
+      "t": 101,
+      "ex": "I got my act together and passed the exam"
+     },
+     {
+      "k": "e0tkcmld",
+      "en": "live to a ripe old age",
+      "df": "live until you are very old",
+      "t": 52,
+      "ex": "My grandfather lived to a ripe old age"
+     },
+     {
+      "k": "e1phbag2",
+      "en": "must be rather brilliant",
+      "df": "surely very clever",
+      "t": 74,
+      "ex": "Whoever designed this network must be rather brilliant"
+     }
+    ],
+    "wpm": 184
+   }
+  },
+  {
+   "id": "sctMPouTWiQ",
+   "channel": "Joe Rogan",
+   "tag": "人生",
+   "title": "What's the Meaning of Life? | Joe Rogan and Naval Ravikant",
+   "sec": 275,
+   "zh": "人生的意義是什麼，一路問到底會怎樣",
+   "why": "矽谷投資人把「為什麼」一直問下去，最後笑著說這是好消息",
+   "one": {
+    "h": "Why, why, why",
+    "who": "Naval Ravikant, investor, on the meaning of life",
+    "s": 69,
+    "e": [
+     131,
+     159
+    ],
+    "q": [
+     {
+      "q": "What does he say about asking why?",
+      "o": [
+       "It leads to one true answer",
+       "It always ends in a dead end",
+       "Only children do it"
+      ],
+      "a": 1,
+      "t": 124,
+      "x": "You end up in one of three dead ends, so there is no answer"
+     },
+     {
+      "q": "Which of these is one of the three endings?",
+      "o": [
+       "Asking an expert",
+       "Changing the question",
+       "Going round in a circle"
+      ],
+      "a": 2,
+      "t": 97,
+      "x": "A because of B, and B because of A"
+     },
+     {
+      "q": "What does he say about the Big Bang here?",
+      "o": [
+       "It is another way of saying God",
+       "It has been proven wrong",
+       "It is the best answer"
+      ],
+      "a": 0,
+      "t": 117,
+      "x": "It is just a stopping point, like God, math or science"
+     },
+     {
+      "q": "Why is it good that there is no single answer?",
+      "o": [
+       "We can stop thinking",
+       "We are free",
+       "We can all agree"
+      ],
+      "a": 1,
+      "t": 139,
+      "x": "If there was one answer, we would be trapped by it"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e15exg6i",
+      "en": "end up in",
+      "df": "finally be somewhere you did not plan",
+      "t": 76,
+      "ex": "If you ignore the alerts, you will end up in trouble"
+     },
+     {
+      "k": "e19w41bh",
+      "en": "think it through",
+      "df": "think carefully about all of it",
+      "t": 82,
+      "ex": "Let me think it through before I answer"
+     },
+     {
+      "k": "e1jkeuhx",
+      "en": "keep going forever",
+      "df": "never stop",
+      "t": 98,
+      "ex": "This meeting could keep going forever"
+     }
+    ],
+    "wpm": 206
+   }
+  },
+  {
    "id": "vVnDE8wSrVo",
    "channel": "Y Combinator",
    "tag": "科技",
@@ -1008,258 +1732,6 @@
      }
     ],
     "wpm": 188
-   }
-  },
-  {
-   "id": "4r-u7YAGLoA",
-   "channel": "Bloomberg Originals",
-   "tag": "NBA",
-   "title": "Kobe Bryant's Best Advice: Be You With No Gimmicks",
-   "sec": 411,
-   "zh": "Kobe：我怎麼打造自己的球技",
-   "why": "蘋果的設計師問他怎麼準備比賽，他一步一步講給對方聽",
-   "one": {
-    "h": "How I build my game",
-    "who": "Kobe Bryant, basketball star, on how he got better",
-    "s": 157,
-    "e": [
-     221
-    ],
-    "q": [
-     {
-      "q": "What does he compare building his game to?",
-      "o": [
-       "Writing a film",
-       "Running a race",
-       "Designing a product"
-      ],
-      "a": 2,
-      "t": 183,
-      "x": "He says it is no different from the way products are built"
-     },
-     {
-      "q": "Where do you start?",
-      "o": [
-       "With the result you want",
-       "With the easiest move",
-       "With your weakest point"
-      ],
-      "a": 0,
-      "t": 200,
-      "x": "Decide where you want to be, then work backwards"
-     },
-     {
-      "q": "What did the designer Jony want to know?",
-      "o": [
-       "How much Kobe earns",
-       "How Kobe prepares and studies",
-       "Who taught Kobe"
-      ],
-      "a": 1,
-      "t": 172,
-      "x": "He asked how Kobe prepares, studies and sees the game"
-     }
-    ],
-    "ph": [
-     {
-      "k": "e1509g5o",
-      "en": "work backwards from there",
-      "df": "start from the goal and plan each earlier step",
-      "t": 210,
-      "ex": "The deadline is Friday, so work backwards from there"
-     },
-     {
-      "k": "e0popkpq",
-      "en": "one piece at a time",
-      "df": "slowly, doing one small part and then the next",
-      "t": 213,
-      "ex": "We moved the system one piece at a time"
-     },
-     {
-      "k": "e0054u12",
-      "en": "no different than",
-      "df": "the same as",
-      "t": 199,
-      "ex": "Fixing a network is no different than fixing a car"
-     }
-    ],
-    "wpm": 190
-   }
-  },
-  {
-   "id": "kAuNmtZ5A5Y",
-   "channel": "CNBC Make It",
-   "tag": "決策",
-   "title": "Here's The Future Jeff Bezos Saw For Himself At 80, If He Didn't Found Amazon At 30 | CNBC Make It.",
-   "sec": 139,
-   "zh": "貝佐斯：要不要辭職，他用一個問題決定",
-   "why": "他當年有一份好工作，老闆勸他別走，他用一個問題就想通了",
-   "one": {
-    "h": "One question before I quit",
-    "who": "Jeff Bezos, on leaving a good job to start Amazon",
-    "s": 28,
-    "e": [
-     87,
-     127
-    ],
-    "q": [
-     {
-      "q": "How did he make this decision?",
-      "o": [
-       "He studied the numbers",
-       "He asked his boss to decide",
-       "He imagined looking back at 80"
-      ],
-      "a": 2,
-      "t": 43,
-      "x": "He pictured himself at 80 and asked what he would regret"
-     },
-     {
-      "q": "What did he want to have as few of as possible?",
-      "o": [
-       "Regrets",
-       "Debts",
-       "Meetings"
-      ],
-      "a": 0,
-      "t": 48,
-      "x": "He wanted to minimize the number of regrets"
-     },
-     {
-      "q": "What are most of our biggest regrets about?",
-      "o": [
-       "Things we said",
-       "Things we never did",
-       "Money we lost"
-      ],
-      "a": 1,
-      "t": 68,
-      "x": "Acts of omission are things you did not do"
-     },
-     {
-      "q": "How would he feel if he tried and failed?",
-      "o": [
-       "Proud that he tried",
-       "Angry at his boss",
-       "Sorry he quit"
-      ],
-      "a": 0,
-      "t": 100,
-      "x": "Failing was fine, not trying would haunt him"
-     }
-    ],
-    "ph": [
-     {
-      "k": "e10vanlw",
-      "en": "turn out to be",
-      "df": "be different from what you expected in the end",
-      "t": 70,
-      "ex": "The problem turned out to be a bad cable"
-     },
-     {
-      "k": "e0gdf29x",
-      "en": "frame of mind",
-      "df": "the way you are thinking or feeling at that time",
-      "t": 85,
-      "ex": "I was in a good frame of mind before the interview"
-     },
-     {
-      "k": "e1j0sq5g",
-      "en": "think back over my life",
-      "df": "remember the things that happened to you",
-      "t": 55,
-      "ex": "When I think back over my life, I am glad I moved here"
-     }
-    ],
-    "wpm": 197
-   }
-  },
-  {
-   "id": "sctMPouTWiQ",
-   "channel": "Joe Rogan",
-   "tag": "人生",
-   "title": "What's the Meaning of Life? | Joe Rogan and Naval Ravikant",
-   "sec": 275,
-   "zh": "人生的意義是什麼，一路問到底會怎樣",
-   "why": "矽谷投資人把「為什麼」一直問下去，最後笑著說這是好消息",
-   "one": {
-    "h": "Why, why, why",
-    "who": "Naval Ravikant, investor, on the meaning of life",
-    "s": 69,
-    "e": [
-     131,
-     159
-    ],
-    "q": [
-     {
-      "q": "What does he say about asking why?",
-      "o": [
-       "It leads to one true answer",
-       "It always ends in a dead end",
-       "Only children do it"
-      ],
-      "a": 1,
-      "t": 124,
-      "x": "You end up in one of three dead ends, so there is no answer"
-     },
-     {
-      "q": "Which of these is one of the three endings?",
-      "o": [
-       "Asking an expert",
-       "Changing the question",
-       "Going round in a circle"
-      ],
-      "a": 2,
-      "t": 97,
-      "x": "A because of B, and B because of A"
-     },
-     {
-      "q": "What does he say about the Big Bang here?",
-      "o": [
-       "It is another way of saying God",
-       "It has been proven wrong",
-       "It is the best answer"
-      ],
-      "a": 0,
-      "t": 117,
-      "x": "It is just a stopping point, like God, math or science"
-     },
-     {
-      "q": "Why is it good that there is no single answer?",
-      "o": [
-       "We can stop thinking",
-       "We are free",
-       "We can all agree"
-      ],
-      "a": 1,
-      "t": 139,
-      "x": "If there was one answer, we would be trapped by it"
-     }
-    ],
-    "ph": [
-     {
-      "k": "e15exg6i",
-      "en": "end up in",
-      "df": "finally be somewhere you did not plan",
-      "t": 76,
-      "ex": "If you ignore the alerts, you will end up in trouble"
-     },
-     {
-      "k": "e19w41bh",
-      "en": "think it through",
-      "df": "think carefully about all of it",
-      "t": 82,
-      "ex": "Let me think it through before I answer"
-     },
-     {
-      "k": "e1jkeuhx",
-      "en": "keep going forever",
-      "df": "never stop",
-      "t": 98,
-      "ex": "This meeting could keep going forever"
-     }
-    ],
-    "wpm": 206
    }
   },
   {
@@ -1593,14 +2065,6 @@
    "why": "知名製片 Jerry Weintraub 講述他如何用一億美金把貓王帶上全美巡演，以及從零籌錢的過程"
   },
   {
-   "id": "uCRBLKGaHtY",
-   "channel": "Y Combinator",
-   "tag": "自律",
-   "title": "Consume Information That Encourages You To Do More - Dalton Caldwell",
-   "sec": 312,
-   "zh": "少看讓你焦慮的，多看讓你想動手的"
-  },
-  {
    "id": "a7BSGdyjAL4",
    "channel": "The Tonight Show",
    "tag": "人物",
@@ -1617,44 +2081,12 @@
    "zh": "新創會成功，最大的原因是什麼"
   },
   {
-   "id": "sibESmao22A",
-   "channel": "CNBC Make It",
-   "tag": "公司故事",
-   "title": "How I Built KIND Into A Multibillion-Dollar Business",
-   "sec": 399,
-   "zh": "KIND 能量棒怎麼做到幾十億美元"
-  },
-  {
-   "id": "NmEyx9TEkRw",
-   "channel": "Y Combinator",
-   "tag": "人生建議",
-   "title": "How to Create Luck - Dalton Caldwell, Y Combinator Partner",
-   "sec": 363,
-   "zh": "運氣可以自己創造嗎"
-  },
-  {
-   "id": "guXxy8LH2QM",
-   "channel": "TED",
-   "tag": "職場",
-   "title": "Looking for a job? Highlight your ability, not your experience | Jason Shen",
-   "sec": 390,
-   "zh": "找工作：讓人看見能力，不是經歷"
-  },
-  {
    "id": "slW-vTxM374",
    "channel": "60 Minutes",
    "tag": "人物",
    "title": "How Timothe Chalamet's drama teacher helped him change his life",
    "sec": 320,
    "zh": "改變提摩西夏勒梅一生的戲劇老師"
-  },
-  {
-   "id": "xAMde6OjqSU",
-   "channel": "Big Think",
-   "tag": "心態",
-   "title": "Your life needs more ��existential grit.�� Here��s how to find it | Kate Bowler",
-   "sec": 390,
-   "zh": "日子很難的時候，靠什麼撐下去"
   },
   {
    "id": "l2AbxWr6I4s",
@@ -1673,20 +2105,92 @@
    "zh": "祖克柏談冒險和找人"
   },
   {
-   "id": "H14bBuluwB8",
-   "channel": "TED",
-   "tag": "自律",
-   "title": "Grit: The Power of Passion and Perseverance | Angela Lee Duckworth",
-   "sec": 373,
-   "zh": "恆毅力：比聰明更能預測成功的事"
-  },
-  {
    "id": "Ydd2pdvdYG8",
    "channel": "CNBC Make It",
    "tag": "公司故事",
    "title": "Justin's: How I Built A Peanut Butter Company And Sold It For $281 Million",
    "sec": 396,
    "zh": "花生醬公司怎麼賣到 2.81 億美元"
+  },
+  {
+   "id": "CRoJGiQjbGQ",
+   "channel": "Joe Rogan",
+   "tag": "財經",
+   "title": "The Principles of Wealth Creation | Joe Rogan",
+   "sec": 232,
+   "zh": "創造財富的幾個原則"
+  },
+  {
+   "id": "VEIrQUXm_hY",
+   "channel": "Charlie Rose",
+   "tag": "人物",
+   "title": "George Lucas on the \"downside\" of Star Wars (Dec. 25, 2015) | Charlie Rose",
+   "sec": 187,
+   "zh": "盧卡斯談星際大戰的代價"
+  },
+  {
+   "id": "Ogce5D2XMZ0",
+   "channel": "TED",
+   "tag": "公司故事",
+   "title": "How I became an entrepreneur at 66 | Paul Tasner",
+   "sec": 418,
+   "zh": "66 歲才第一次創業"
+  },
+  {
+   "id": "V74AxCqOTvg",
+   "channel": "TED",
+   "tag": "人物",
+   "title": "How to start a movement | Derek Sivers",
+   "sec": 342,
+   "zh": "一支舞講完，運動是怎麼開始的"
+  },
+  {
+   "id": "apf28jyKMmg",
+   "channel": "The Diary Of A CEO",
+   "tag": "人物",
+   "title": "Bear Grylls Reveals What Climbing Mount Everest Is Really Like",
+   "sec": 190,
+   "zh": "貝爾吉羅斯：爬聖母峰到底是什麼感覺"
+  },
+  {
+   "id": "uCRBLKGaHtY",
+   "channel": "Y Combinator",
+   "tag": "自律",
+   "title": "Consume Information That Encourages You To Do More - Dalton Caldwell",
+   "sec": 312,
+   "zh": "少看讓你焦慮的，多看讓你想動手的"
+  },
+  {
+   "id": "NmEyx9TEkRw",
+   "channel": "Y Combinator",
+   "tag": "人生建議",
+   "title": "How to Create Luck - Dalton Caldwell, Y Combinator Partner",
+   "sec": 363,
+   "zh": "運氣可以自己創造嗎"
+  },
+  {
+   "id": "guXxy8LH2QM",
+   "channel": "TED",
+   "tag": "職場",
+   "title": "Looking for a job? Highlight your ability, not your experience | Jason Shen",
+   "sec": 390,
+   "zh": "找工作：讓人看見能力，不是經歷"
+  },
+  {
+   "id": "xAMde6OjqSU",
+   "channel": "Big Think",
+   "tag": "心態",
+   "title": "Your life needs more ��existential grit.�� Here��s how to find it | Kate Bowler",
+   "sec": 390,
+   "zh": "日子很難的時候，靠什麼撐下去"
+  },
+  {
+   "id": "H14bBuluwB8",
+   "channel": "TED",
+   "tag": "自律",
+   "title": "Grit: The Power of Passion and Perseverance | Angela Lee Duckworth",
+   "sec": 373,
+   "zh": "恆毅力：比聰明更能預測成功的事"
   },
   {
    "id": "sAQfzHBpRsc",
@@ -1703,14 +2207,6 @@
    "title": "Let go of labels. Transform your life. | Ryan Holiday",
    "sec": 313,
    "zh": "放下你給自己的標籤"
-  },
-  {
-   "id": "CRoJGiQjbGQ",
-   "channel": "Joe Rogan",
-   "tag": "財經",
-   "title": "The Principles of Wealth Creation | Joe Rogan",
-   "sec": 232,
-   "zh": "創造財富的幾個原則"
   },
   {
    "id": "0ITHly-bhJE",
@@ -1737,36 +2233,12 @@
    "zh": "我們為什麼總是猜錯未來的自己"
   },
   {
-   "id": "VEIrQUXm_hY",
-   "channel": "Charlie Rose",
-   "tag": "人物",
-   "title": "George Lucas on the \"downside\" of Star Wars (Dec. 25, 2015) | Charlie Rose",
-   "sec": 187,
-   "zh": "盧卡斯談星際大戰的代價"
-  },
-  {
    "id": "xJM_CQN8-ns",
    "channel": "TED",
    "tag": "職場",
    "title": "3 ways to measure your adaptability -- and how to improve it | Natalie Fratto",
    "sec": 391,
    "zh": "怎麼看一個人適不適應得了改變"
-  },
-  {
-   "id": "e-or_D-qNqM",
-   "channel": "Big Think",
-   "tag": "心態",
-   "title": "Don��t chase happiness. Become antifragile | Tal Ben-Shahar | Big Think",
-   "sec": 434,
-   "zh": "不要追快樂，要越挫越強"
-  },
-  {
-   "id": "Ogce5D2XMZ0",
-   "channel": "TED",
-   "tag": "公司故事",
-   "title": "How I became an entrepreneur at 66 | Paul Tasner",
-   "sec": 418,
-   "zh": "66 歲才第一次創業"
   },
   {
    "id": "6amgO4dIotk",
@@ -1777,36 +2249,12 @@
    "zh": "大公司的工作，為什麼可能是陷阱"
   },
   {
-   "id": "V74AxCqOTvg",
-   "channel": "TED",
-   "tag": "人物",
-   "title": "How to start a movement | Derek Sivers",
-   "sec": 342,
-   "zh": "一支舞講完，運動是怎麼開始的"
-  },
-  {
    "id": "v32ZtHUEqYQ",
    "channel": "Big Think",
    "tag": "自律",
    "title": "Why successful people set habits, not just goals | Wendy Wood",
    "sec": 221,
    "zh": "成功的人靠習慣，不只靠目標"
-  },
-  {
-   "id": "JlbwchclCBo",
-   "channel": "TED",
-   "tag": "人生",
-   "title": "What I learned from 2,000 obituaries | Lux Narayan",
-   "sec": 368,
-   "zh": "讀完 2,000 篇訃聞之後"
-  },
-  {
-   "id": "apf28jyKMmg",
-   "channel": "The Diary Of A CEO",
-   "tag": "人物",
-   "title": "Bear Grylls Reveals What Climbing Mount Everest Is Really Like",
-   "sec": 190,
-   "zh": "貝爾吉羅斯：爬聖母峰到底是什麼感覺"
   },
   {
    "id": "pUmTQ-86-YI",
@@ -1825,28 +2273,12 @@
    "zh": "60 秒把一個故事講好"
   },
   {
-   "id": "SwdJnc94uQY",
-   "channel": "Charlie Rose",
-   "tag": "人物",
-   "title": "��I was born to be a warrior.�� Maria Sharapova on adversity (Oct 4, 2016) | Charlie Rose",
-   "sec": 175,
-   "zh": "莎拉波娃：我天生就是戰士"
-  },
-  {
    "id": "JnfBXjWm7hc",
    "channel": "TED",
    "tag": "自律",
    "title": "Try something new for 30 days | Matt Cutts",
    "sec": 207,
    "zh": "試一件新的事，30 天就好"
-  },
-  {
-   "id": "6SuFGpYQt0E",
-   "channel": "World Economic Forum",
-   "tag": "勵志",
-   "title": "Alibaba Founder Jack Ma: 'Harvard Rejected Me 10 Times'",
-   "sec": 180,
-   "zh": "馬雲：哈佛拒絕了我 10 次"
   },
   {
    "id": "NHopJHSlVo4",

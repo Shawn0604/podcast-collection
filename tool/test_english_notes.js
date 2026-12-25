@@ -23,9 +23,11 @@ A.equal(new Set(ks).size, ks.length);
 A.deepEqual(cut({ from: '0:10', to: ['1:10', '1:40', '9:00'] }, 300), { s: 10, e: [70, 100] }); A.equal(cut({ from: '0:10', to: ['0:30'] }, 300), null); A.equal(cut({ from: 'x', to: ['1:10'] }, 300), null);
 { const q = [15, 30, 50, 60, 80].map(t => ({ t })); A.deepEqual(fit({ s: 10, e: [70, 100, 130] }, q), { e: [70, 100], q: [15, 30, 50, 80].map(t => ({ t })) }); A.equal(fit({ s: 10, e: [70] }, q.slice(4)), null); }
 // 順序：看過的不再出現、不對味的換掉、喜歡的類別往前、不連續同一類
-const day = '2026-12-24', o = order(talks, {}, day); A.equal(o[0].id, ids[0]); A.ok(o[0].tag !== o[1].tag); A.equal(o.length, talks.length);
+const day = '2026-12-24', o = order(talks, {}, day); A.equal(o[0].id, ids[0]); A.ok(o[0].tag !== o[1].tag); A.equal(o.length, talks.filter(t => !(t.ac && !t.ac.ok)).length);
+// 口音不標準的不排
+A.deepEqual(order([{ id: 'a', tag: 'x', ac: { ok: false } }, { id: 'b', tag: 'x', ac: { ok: true } }, { id: 'c', tag: 'y' }], {}, day).map(t => t.id).sort(), ['b', 'c']);
 A.ok(!order(talks, { shown: [{ id: ids[0], date: '2026-12-23' }] }, day).some(t => t.id === ids[0]));
-A.equal(order(talks, { shown: [{ id: ids[0], date: day }] }, day).length, talks.length);
+A.equal(order(talks, { shown: [{ id: ids[0], date: day }] }, day).length, o.length);
 A.ok(!order(talks, { shown: [{ id: ids[0], date: day }], feedback: { [ids[0]]: { v: -1, tag: talks[0].tag } } }, day).some(t => t.id === ids[0]));
 const pos = (st, tag) => order(talks, st, day).findIndex(t => t.tag === tag); A.ok(pos({ feedback: { x: { v: 1, tag: '財經' }, y: { v: 1, tag: '財經' } } }, '財經') < pos({}, '財經'));
 A.equal(toPick(made[0]).seg, 1); A.equal(ready([{ id: 1 }, { id: 2, one: {} }])[0].id, 2);
