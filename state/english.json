@@ -112,7 +112,333 @@
       "ex": "I got into IT in a roundabout way"
      }
     ],
-    "wpm": 152
+    "wpm": 152,
+    "z": [
+     {
+      "q": "What is he talking about?",
+      "o": [
+       "His family",
+       "His early jobs"
+      ],
+      "a": 1,
+      "t": 131,
+      "x": "He talks about the jobs he had before Starbucks"
+     },
+     {
+      "q": "Which city was Starbucks in?",
+      "o": [
+       "Seattle",
+       "New York"
+      ],
+      "a": 0,
+      "t": 154,
+      "x": "Starbucks was a customer in Seattle, Washington"
+     },
+     {
+      "q": "How many stores did Starbucks have?",
+      "o": [
+       "Thirty",
+       "Three"
+      ],
+      "a": 1,
+      "t": 173,
+      "x": "Starbucks had only three stores in 1982"
+     }
+    ]
+   }
+  },
+  {
+   "id": "8MzQjtIkF5g",
+   "channel": "The Wall Street Journal",
+   "tag": "公司故事",
+   "title": "How Is Trader Joe’s So Cheap and Popular? | WSJ The Economics Of",
+   "minutes": null,
+   "zh": "Trader Joe’s：東西賣得少，反而賺更多",
+   "why": "一家美國超市刻意不做別人都在做的事，粉絲還多到有人幫它轉賣",
+   "start": 100,
+   "seg": 1,
+   "sec": 275,
+   "one": {
+    "h": "The store that does less",
+    "who": "The Wall Street Journal, on the American grocery chain Trader Joe's",
+    "s": 100,
+    "e": [
+     160,
+     189,
+     229,
+     269
+    ],
+    "q": [
+     {
+      "q": "How is Trader Joe's different from other grocery stores?",
+      "o": [
+       "It stays open all night",
+       "It offers fewer services and fewer choices",
+       "It sells most things online"
+      ],
+      "a": 1,
+      "t": 103,
+      "x": "No loyalty program, no online shopping, and a smaller selection"
+     },
+     {
+      "q": "What do some fans do with its products?",
+      "o": [
+       "Sell them online for more money",
+       "Send them back to the store",
+       "Copy them at home"
+      ],
+      "a": 0,
+      "t": 120,
+      "x": "They sell them on eBay for much more than the store price"
+     },
+     {
+      "q": "What can it control by selling its own brands?",
+      "o": [
+       "The weather",
+       "The size of its stores",
+       "Its supply chain"
+      ],
+      "a": 2,
+      "t": 153,
+      "x": "Its own brands give it control of its supply chain"
+     },
+     {
+      "q": "Who does it buy from when it can?",
+      "o": [
+       "Other supermarkets",
+       "The people who make the products",
+       "Companies in the middle"
+      ],
+      "a": 1,
+      "t": 162,
+      "x": "It buys directly, so there is no middleman to pay"
+     },
+     {
+      "q": "What happens to products that do not sell well?",
+      "o": [
+       "They are taken off the shelves",
+       "They are given away",
+       "They get a new name"
+      ],
+      "a": 0,
+      "t": 218,
+      "x": "They are removed to make room for something better"
+     },
+     {
+      "q": "When does Trader Joe's say it makes money?",
+      "o": [
+       "When brands pay for shelf space",
+       "When people join as members",
+       "Only when customers buy something"
+      ],
+      "a": 2,
+      "t": 233,
+      "x": "Some stores charge brands to stock products, but it says it does not"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e0vso9pt",
+      "en": "a much higher price tag",
+      "df": "a cost that is a lot more",
+      "t": 125,
+      "ex": "The new laptops come with a much higher price tag"
+     },
+     {
+      "k": "e0k7m67c",
+      "en": "more limited options",
+      "df": "fewer things to choose from",
+      "t": 150,
+      "ex": "We have more limited options if we order this late"
+     },
+     {
+      "k": "e0g0n325",
+      "en": "bring down prices",
+      "df": "make things cost less",
+      "t": 158,
+      "ex": "Buying in bulk can bring down prices for the whole team"
+     }
+    ],
+    "wpm": 141,
+    "z": [
+     {
+      "q": "Is this store like other food stores?",
+      "o": [
+       "Yes",
+       "No"
+      ],
+      "a": 1,
+      "t": 100,
+      "x": "It does not do many things that other stores do"
+     },
+     {
+      "q": "Where do some fans sell the products?",
+      "o": [
+       "At school",
+       "On eBay"
+      ],
+      "a": 1,
+      "t": 118,
+      "x": "They sell them on places like eBay"
+     },
+     {
+      "q": "Does it have many brands to choose from?",
+      "o": [
+       "Yes",
+       "No"
+      ],
+      "a": 1,
+      "t": 142,
+      "x": "The store has a small selection, so choosing is quick"
+     }
+    ]
+   }
+  },
+  {
+   "id": "m4RVTK7iU1c",
+   "channel": "WSJ. Style",
+   "tag": "人物",
+   "title": "Apple CEO Tim Cook on How Steve Jobs Recruited Him and More | The Job Interview",
+   "minutes": null,
+   "zh": "庫克：第一次見到賈伯斯的那個感覺",
+   "why": "所有人都勸他別去蘋果，他講那次談話裡看到了什麼",
+   "start": 154,
+   "seg": 1,
+   "sec": 540,
+   "one": {
+    "h": "The feeling I had",
+    "who": "Tim Cook, head of Apple, on meeting Steve Jobs",
+    "s": 154,
+    "e": [
+     205,
+     257,
+     300,
+     328
+    ],
+    "q": [
+     {
+      "q": "Why did Tim Cook join Apple?",
+      "o": [
+       "The pay was much better",
+       "He loved what Steve wanted to do",
+       "His old company had closed"
+      ],
+      "a": 1,
+      "t": 177,
+      "x": "Steve cared about products and wanted to sell to normal people"
+     },
+     {
+      "q": "What did Steve believe about small teams?",
+      "o": [
+       "They could do amazing work",
+       "They needed more people",
+       "They were cheaper"
+      ],
+      "a": 0,
+      "t": 173,
+      "x": "He believed that small teams could do amazing work"
+     },
+     {
+      "q": "What did others think about selling to consumers?",
+      "o": [
+       "It was easy",
+       "It was only for young people",
+       "It could not make money"
+      ],
+      "a": 2,
+      "t": 195,
+      "x": "Everyone else was selling to big companies"
+     },
+     {
+      "q": "How was Apple doing at that time?",
+      "o": [
+       "It was growing fast",
+       "It was the biggest in the world",
+       "It was almost out of money"
+      ],
+      "a": 2,
+      "t": 220,
+      "x": "It was close to bankruptcy, and people told him not to go"
+     },
+     {
+      "q": "What kind of people does he say you should hire?",
+      "o": [
+       "People who agree with you",
+       "People with skills you do not have",
+       "People who work the longest"
+      ],
+      "a": 1,
+      "t": 281,
+      "x": "The best people challenge you and can do what you cannot"
+     },
+     {
+      "q": "What happened when he and Steve talked?",
+      "o": [
+       "They both changed their minds",
+       "They never agreed",
+       "Steve always won"
+      ],
+      "a": 0,
+      "t": 319,
+      "x": "They both changed their minds about many things"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e0vzj00w",
+      "en": "trust your gut",
+      "df": "follow what you feel is right",
+      "t": 158,
+      "ex": "If the email looks strange, trust your gut and do not click"
+     },
+     {
+      "k": "e09fnz14",
+      "en": "make the right decision",
+      "df": "choose well",
+      "t": 160,
+      "ex": "I think we made the right decision to wait"
+     },
+     {
+      "k": "e0znmad0",
+      "en": "follow the herd",
+      "df": "do what everyone else does",
+      "t": 203,
+      "ex": "Do not follow the herd, test the tool yourself first"
+     }
+    ],
+    "wpm": 154,
+    "z": [
+     {
+      "q": "How did he feel about Steve's plan?",
+      "o": [
+       "He loved it",
+       "He did not like it"
+      ],
+      "a": 0,
+      "t": 173,
+      "x": "He says he loved that vision"
+     },
+     {
+      "q": "What size of team can do amazing work?",
+      "o": [
+       "Big teams",
+       "Small teams"
+      ],
+      "a": 1,
+      "t": 173,
+      "x": "Steve believed that small teams could do amazing work"
+     },
+     {
+      "q": "Who did Steve want to sell to?",
+      "o": [
+       "Consumers",
+       "Big companies"
+      ],
+      "a": 0,
+      "t": 186,
+      "x": "He wanted Apple to focus on consumers again"
+     }
+    ]
    }
   },
   {
@@ -174,6 +500,10 @@
   },
   {
    "id": "crjU5hu2fag",
+   "date": "2026-12-25"
+  },
+  {
+   "id": "LnA7n9qSB7E",
    "date": "2026-12-26"
   }
  ],
@@ -181,6 +511,48 @@
  "date": "2026-12-26",
  "updated": "2026-12-25T13:03:56.619Z",
  "phrases": [
+  {
+   "id": "LnA7n9qSB7E",
+   "ch": "Bloomberg Originals",
+   "d": "2026-12-26",
+   "c": [
+    130,
+    182
+   ],
+   "k": "e1i7oi7q",
+   "en": "get hired by",
+   "df": "be given a job by a company",
+   "t": 133,
+   "ex": "I got hired by a small IT company"
+  },
+  {
+   "id": "LnA7n9qSB7E",
+   "ch": "Bloomberg Originals",
+   "d": "2026-12-26",
+   "c": [
+    130,
+    182
+   ],
+   "k": "e1bc5dmb",
+   "en": "for a number of years",
+   "df": "for several years",
+   "t": 136,
+   "ex": "I worked there for a number of years"
+  },
+  {
+   "id": "LnA7n9qSB7E",
+   "ch": "Bloomberg Originals",
+   "d": "2026-12-26",
+   "c": [
+    130,
+    182
+   ],
+   "k": "e1n9o0gy",
+   "en": "a roundabout way",
+   "df": "not direct or simple",
+   "t": 154,
+   "ex": "I got into IT in a roundabout way"
+  },
   {
    "id": "gkFkIP2gKgY",
    "ch": "Lex Clips",

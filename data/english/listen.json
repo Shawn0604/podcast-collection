@@ -84,6 +84,11 @@
      }
     ],
     "wpm": 201
+   },
+   "ac": {
+    "ok": true,
+    "a": "American General English",
+    "n": 4
    }
   },
   {
@@ -195,7 +200,44 @@
       "ex": "Buying in bulk can bring down prices for the whole team"
      }
     ],
-    "wpm": 141
+    "wpm": 141,
+    "z": [
+     {
+      "q": "Is this store like other food stores?",
+      "o": [
+       "Yes",
+       "No"
+      ],
+      "a": 1,
+      "t": 100,
+      "x": "It does not do many things that other stores do"
+     },
+     {
+      "q": "Where do some fans sell the products?",
+      "o": [
+       "At school",
+       "On eBay"
+      ],
+      "a": 1,
+      "t": 118,
+      "x": "They sell them on places like eBay"
+     },
+     {
+      "q": "Does it have many brands to choose from?",
+      "o": [
+       "Yes",
+       "No"
+      ],
+      "a": 1,
+      "t": 142,
+      "x": "The store has a small selection, so choosing is quick"
+     }
+    ]
+   },
+   "ac": {
+    "ok": true,
+    "a": "General American",
+    "n": 5
    }
   },
   {
@@ -307,7 +349,44 @@
       "ex": "Do not follow the herd, test the tool yourself first"
      }
     ],
-    "wpm": 154
+    "wpm": 154,
+    "z": [
+     {
+      "q": "How did he feel about Steve's plan?",
+      "o": [
+       "He loved it",
+       "He did not like it"
+      ],
+      "a": 0,
+      "t": 173,
+      "x": "He says he loved that vision"
+     },
+     {
+      "q": "What size of team can do amazing work?",
+      "o": [
+       "Big teams",
+       "Small teams"
+      ],
+      "a": 1,
+      "t": 173,
+      "x": "Steve believed that small teams could do amazing work"
+     },
+     {
+      "q": "Who did Steve want to sell to?",
+      "o": [
+       "Consumers",
+       "Big companies"
+      ],
+      "a": 0,
+      "t": 186,
+      "x": "He wanted Apple to focus on consumers again"
+     }
+    ]
+   },
+   "ac": {
+    "ok": true,
+    "a": "General American English",
+    "n": 5
    }
   },
   {
@@ -419,7 +498,44 @@
       "ex": "I worked at a customer help desk for two years"
      }
     ],
-    "wpm": 163
+    "wpm": 163,
+    "z": [
+     {
+      "q": "What does Aldi keep low?",
+      "o": [
+       "Its lights",
+       "Its prices"
+      ],
+      "a": 1,
+      "t": 34,
+      "x": "The question is how Aldi keeps its prices so low"
+     },
+     {
+      "q": "How big are the stores?",
+      "o": [
+       "Small",
+       "Very big"
+      ],
+      "a": 0,
+      "t": 44,
+      "x": "They are much smaller than a normal supermarket"
+     },
+     {
+      "q": "Does Aldi have a fresh bakery?",
+      "o": [
+       "Yes",
+       "No"
+      ],
+      "a": 1,
+      "t": 75,
+      "x": "It has no fresh bakery and no butcher"
+     }
+    ]
+   },
+   "ac": {
+    "ok": true,
+    "a": "General American English",
+    "n": 5
    }
   },
   {
@@ -531,7 +647,44 @@
       "ex": "I got into IT in a roundabout way"
      }
     ],
-    "wpm": 152
+    "wpm": 152,
+    "z": [
+     {
+      "q": "What is he talking about?",
+      "o": [
+       "His family",
+       "His early jobs"
+      ],
+      "a": 1,
+      "t": 131,
+      "x": "He talks about the jobs he had before Starbucks"
+     },
+     {
+      "q": "Which city was Starbucks in?",
+      "o": [
+       "Seattle",
+       "New York"
+      ],
+      "a": 0,
+      "t": 154,
+      "x": "Starbucks was a customer in Seattle, Washington"
+     },
+     {
+      "q": "How many stores did Starbucks have?",
+      "o": [
+       "Thirty",
+       "Three"
+      ],
+      "a": 1,
+      "t": 173,
+      "x": "Starbucks had only three stores in 1982"
+     }
+    ]
+   },
+   "ac": {
+    "ok": true,
+    "a": "General American",
+    "n": 5
    }
   },
   {
@@ -643,7 +796,44 @@
       "ex": "All our laptops are hooked into the same system"
      }
     ],
-    "wpm": 167
+    "wpm": 167,
+    "z": [
+     {
+      "q": "Do many people pay with the card?",
+      "o": [
+       "Yes",
+       "No"
+      ],
+      "a": 0,
+      "t": 209,
+      "x": "A little under half of all sales are paid with the card"
+     },
+     {
+      "q": "How much cash does Starbucks hold?",
+      "o": [
+       "About 2 million dollars",
+       "About 2 billion dollars"
+      ],
+      "a": 1,
+      "t": 221,
+      "x": "It holds about 2.4 billion dollars from customers"
+     },
+     {
+      "q": "What does Starbucks get a lot of?",
+      "o": [
+       "Data",
+       "Letters"
+      ],
+      "a": 0,
+      "t": 234,
+      "x": "It gets a lot of data from the app"
+     }
+    ]
+   },
+   "ac": {
+    "ok": true,
+    "a": "General American English",
+    "n": 5
    }
   },
   {
@@ -655,7 +845,7 @@
    "zh": "蘇姿豐接手 AMD 的那一年",
    "why": "股價剩 2 美元的時候她當上執行長，很多決定要等五年才知道對不對",
    "one": {
-    "h": "Two dollars a share",
+    "h": "The woman who took over",
     "who": "Lisa Su, who took over the chip company AMD in 2014",
     "s": 0,
     "e": [
@@ -755,7 +945,44 @@
       "ex": "Our manager laid out a plan for the new network"
      }
     ],
-    "wpm": 165
+    "wpm": 165,
+    "z": [
+     {
+      "q": "How was the company doing?",
+      "o": [
+       "Very well",
+       "Very badly"
+      ],
+      "a": 1,
+      "t": 1,
+      "x": "The company was in trouble"
+     },
+     {
+      "q": "How much was one share?",
+      "o": [
+       "About 2 dollars",
+       "About 20 dollars"
+      ],
+      "a": 0,
+      "t": 18,
+      "x": "The stock was around two dollars a share"
+     },
+     {
+      "q": "Where did she study?",
+      "o": [
+       "At Harvard",
+       "At MIT"
+      ],
+      "a": 1,
+      "t": 33,
+      "x": "She studied engineering at MIT"
+     }
+    ]
+   },
+   "ac": {
+    "ok": true,
+    "a": "American",
+    "n": 5
    }
   },
   {
@@ -867,7 +1094,44 @@
       "ex": "Do not take a shortcut when you back up the files"
      }
     ],
-    "wpm": 156
+    "wpm": 156,
+    "z": [
+     {
+      "q": "How do people feel about things they build?",
+      "o": [
+       "They like them less",
+       "They like them more"
+      ],
+      "a": 1,
+      "t": 133,
+      "x": "We like things more when we put effort into them"
+     },
+     {
+      "q": "Is building a cabinet always easy?",
+      "o": [
+       "Yes",
+       "No"
+      ],
+      "a": 1,
+      "t": 126,
+      "x": "It can be hard, even for couples"
+     },
+     {
+      "q": "What did they add to the cake mix?",
+      "o": [
+       "Milk",
+       "An egg"
+      ],
+      "a": 1,
+      "t": 161,
+      "x": "They said, let us add a fresh egg"
+     }
+    ]
+   },
+   "ac": {
+    "ok": true,
+    "a": "American",
+    "n": 5
    }
   },
   {
@@ -943,7 +1207,44 @@
       "ex": "Fixing a network is no different than fixing a car"
      }
     ],
-    "wpm": 190
+    "wpm": 190,
+    "z": [
+     {
+      "q": "What is building his game like?",
+      "o": [
+       "Making a product",
+       "Making a film"
+      ],
+      "a": 0,
+      "t": 183,
+      "x": "He says it is like the way products are built"
+     },
+     {
+      "q": "Which part do you look at first?",
+      "o": [
+       "The start",
+       "The end"
+      ],
+      "a": 1,
+      "t": 186,
+      "x": "You look at the end result first"
+     },
+     {
+      "q": "How many moves do you build at a time?",
+      "o": [
+       "One",
+       "Ten"
+      ],
+      "a": 0,
+      "t": 208,
+      "x": "You build it one move at a time"
+     }
+    ]
+   },
+   "ac": {
+    "ok": true,
+    "a": "General American English",
+    "n": 5
    }
   },
   {
@@ -1055,7 +1356,44 @@
       "ex": "The email had a sense of urgency, so I called right away"
      }
     ],
-    "wpm": 203
+    "wpm": 203,
+    "z": [
+     {
+      "q": "What does Costco use to bring people in?",
+      "o": [
+       "Free coffee",
+       "Good deals"
+      ],
+      "a": 1,
+      "t": 64,
+      "x": "Some prices are so good that people say wow"
+     },
+     {
+      "q": "How much did one shopper plan to buy?",
+      "o": [
+       "A few items",
+       "A full cart"
+      ],
+      "a": 0,
+      "t": 90,
+      "x": "The plan was only a few items"
+     },
+     {
+      "q": "Does the store feel the same every time?",
+      "o": [
+       "Yes",
+       "No"
+      ],
+      "a": 1,
+      "t": 95,
+      "x": "It does not feel the same as the last time"
+     }
+    ]
+   },
+   "ac": {
+    "ok": true,
+    "a": "General American English",
+    "n": 5
    }
   },
   {
@@ -1143,7 +1481,44 @@
       "ex": "When I think back over my life, I am glad I moved here"
      }
     ],
-    "wpm": 197
+    "wpm": 197,
+    "z": [
+     {
+      "q": "What did he listen to?",
+      "o": [
+       "His heart",
+       "His boss"
+      ],
+      "a": 0,
+      "t": 37,
+      "x": "He asked what his heart said"
+     },
+     {
+      "q": "What age does he think about?",
+      "o": [
+       "80",
+       "18"
+      ],
+      "a": 0,
+      "t": 45,
+      "x": "He imagined that he was 80 years old"
+     },
+     {
+      "q": "Does he want many regrets?",
+      "o": [
+       "Yes",
+       "No"
+      ],
+      "a": 1,
+      "t": 49,
+      "x": "He wants as few regrets as possible"
+     }
+    ]
+   },
+   "ac": {
+    "ok": true,
+    "a": "North American",
+    "n": 5
    }
   },
   {
@@ -1231,7 +1606,44 @@
       "ex": "The new phone is fast, but on the other hand, it is heavy"
      }
     ],
-    "wpm": 212
+    "wpm": 212,
+    "z": [
+     {
+      "q": "How does TJ Maxx work?",
+      "o": [
+       "Slowly",
+       "Fast"
+      ],
+      "a": 1,
+      "t": 223,
+      "x": "It can get goods to its stores within a week"
+     },
+     {
+      "q": "What does the brand have too many of?",
+      "o": [
+       "Bathing suits",
+       "Winter coats"
+      ],
+      "a": 0,
+      "t": 216,
+      "x": "The brand is stuck with extra bathing suits"
+     },
+     {
+      "q": "How many hours from door to floor?",
+      "o": [
+       "48",
+       "24"
+      ],
+      "a": 1,
+      "t": 236,
+      "x": "They say door to floor in 24"
+     }
+    ]
+   },
+   "ac": {
+    "ok": true,
+    "a": "General American English",
+    "n": 5
    }
   },
   {
@@ -1343,7 +1755,44 @@
       "ex": "This ticket is small, but think about the big picture"
      }
     ],
-    "wpm": 188
+    "wpm": 188,
+    "z": [
+     {
+      "q": "What animal is in the brain?",
+      "o": [
+       "A monkey",
+       "A dog"
+      ],
+      "a": 0,
+      "t": 53,
+      "x": "He says there is a monkey in the brain"
+     },
+     {
+      "q": "What does the monkey want to read?",
+      "o": [
+       "A newspaper",
+       "Wikipedia"
+      ],
+      "a": 1,
+      "t": 72,
+      "x": "The monkey wants to read a page on Wikipedia"
+     },
+     {
+      "q": "What does the monkey like?",
+      "o": [
+       "Easy things",
+       "Hard things"
+      ],
+      "a": 0,
+      "t": 88,
+      "x": "He only cares about easy and fun"
+     }
+    ]
+   },
+   "ac": {
+    "ok": true,
+    "a": "American",
+    "n": 5
    }
   },
   {
@@ -1355,7 +1804,7 @@
    "zh": "歐普拉：節目紅 25 年，只因為一件事",
    "why": "她講這個節目為什麼能紅遍全世界，還有自己那雙比較好的鞋子",
    "one": {
-    "h": "Better shoes",
+    "h": "The secret of the show",
     "who": "Oprah Winfrey, on why her show lasted 25 years",
     "s": 37,
     "e": [
@@ -1431,7 +1880,44 @@
       "ex": "My friends help me keep my feet on the ground"
      }
     ],
-    "wpm": 157
+    "wpm": 157,
+    "z": [
+     {
+      "q": "Who could see themselves in her?",
+      "o": [
+       "Only her friends",
+       "People all over the world"
+      ],
+      "a": 1,
+      "t": 41,
+      "x": "People all over the world could see themselves in her"
+     },
+     {
+      "q": "Was the money a surprise to her?",
+      "o": [
+       "Yes",
+       "No"
+      ],
+      "a": 0,
+      "t": 51,
+      "x": "She says it was a big surprise"
+     },
+     {
+      "q": "What does she have more of?",
+      "o": [
+       "Cars",
+       "Shoes"
+      ],
+      "a": 1,
+      "t": 78,
+      "x": "She could have more shoes, but her feet stayed on the ground"
+     }
+    ]
+   },
+   "ac": {
+    "ok": true,
+    "a": "General American",
+    "n": 4
    }
   },
   {
@@ -1543,7 +2029,39 @@
       "ex": "Whoever designed this network must be rather brilliant"
      }
     ],
-    "wpm": 184
+    "wpm": 184,
+    "z": [
+     {
+      "q": "How did her results go later?",
+      "o": [
+       "Down",
+       "Up"
+      ],
+      "a": 0,
+      "t": 88,
+      "x": "Her results went down for a long time"
+     },
+     {
+      "q": "What year did she win?",
+      "o": [
+       "2020",
+       "2010"
+      ],
+      "a": 1,
+      "t": 60,
+      "x": "She won the tournament in 2010"
+     },
+     {
+      "q": "Did she study more after that?",
+      "o": [
+       "Yes",
+       "No"
+      ],
+      "a": 1,
+      "t": 76,
+      "x": "She got lazy with studying the game"
+     }
+    ]
    }
   },
   {
@@ -1631,7 +2149,39 @@
       "ex": "This meeting could keep going forever"
      }
     ],
-    "wpm": 206
+    "wpm": 206,
+    "z": [
+     {
+      "q": "What happens after every answer?",
+      "o": [
+       "You stop talking",
+       "You ask again"
+      ],
+      "a": 1,
+      "t": 69,
+      "x": "Any answer you give, you can ask why again"
+     },
+     {
+      "q": "How many ways can it end?",
+      "o": [
+       "Seven",
+       "Three"
+      ],
+      "a": 1,
+      "t": 90,
+      "x": "It always ends in one of three places"
+     },
+     {
+      "q": "Is there an answer in the end?",
+      "o": [
+       "Yes",
+       "No"
+      ],
+      "a": 1,
+      "t": 126,
+      "x": "He says there is no answer"
+     }
+    ]
    }
   },
   {
@@ -1731,7 +2281,39 @@
       "ex": "In the near term, I want to find a part-time job"
      }
     ],
-    "wpm": 188
+    "wpm": 188,
+    "z": [
+     {
+      "q": "What does he think is a good thing?",
+      "o": [
+       "Useful work",
+       "A lot of money"
+      ],
+      "a": 0,
+      "t": 12,
+      "x": "Doing something useful is a good thing"
+     },
+     {
+      "q": "Does it have to change the world?",
+      "o": [
+       "Yes",
+       "No"
+      ],
+      "a": 1,
+      "t": 16,
+      "x": "It does not have to change the world to be good"
+     },
+     {
+      "q": "What is the biggest thing now?",
+      "o": [
+       "Cars",
+       "AI"
+      ],
+      "a": 1,
+      "t": 53,
+      "x": "He says AI is probably the biggest item"
+     }
+    ]
    }
   },
   {
@@ -1831,7 +2413,39 @@
       "ex": "If the steps are hard to remember, write it out"
      }
     ],
-    "wpm": 224
+    "wpm": 224,
+    "z": [
+     {
+      "q": "What does he compare his mind to?",
+      "o": [
+       "A car",
+       "A house"
+      ],
+      "a": 0,
+      "t": 153,
+      "x": "You shift to neutral, like in a car"
+     },
+     {
+      "q": "Can you learn mindset?",
+      "o": [
+       "Yes",
+       "No"
+      ],
+      "a": 0,
+      "t": 173,
+      "x": "He says it can be taught and learned"
+     },
+     {
+      "q": "How long has he trained his mind?",
+      "o": [
+       "10 days",
+       "10 years"
+      ],
+      "a": 1,
+      "t": 178,
+      "x": "He started 10 years ago"
+     }
+    ]
    }
   },
   {
@@ -1931,7 +2545,39 @@
       "ex": "I learned tons of stuff in my first month"
      }
     ],
-    "wpm": 232
+    "wpm": 232,
+    "z": [
+     {
+      "q": "What does he tell people to do?",
+      "o": [
+       "Work hard",
+       "Get rich quick"
+      ],
+      "a": 0,
+      "t": 14,
+      "x": "He says there is no success without hard work"
+     },
+     {
+      "q": "What does he read every morning?",
+      "o": [
+       "Old books",
+       "Newspapers"
+      ],
+      "a": 1,
+      "t": 26,
+      "x": "He reads four or five newspapers"
+     },
+     {
+      "q": "Which product does he talk about?",
+      "o": [
+       "The iPhone",
+       "A car"
+      ],
+      "a": 0,
+      "t": 51,
+      "x": "He says it was not one thing that created the iPhone"
+     }
+    ]
    }
   },
   {
@@ -2043,7 +2689,39 @@
       "ex": "The old server was right on the edge all week"
      }
     ],
-    "wpm": 260
+    "wpm": 260,
+    "z": [
+     {
+      "q": "What did he want to be when he was young?",
+      "o": [
+       "A doctor",
+       "An athlete"
+      ],
+      "a": 1,
+      "t": 110,
+      "x": "He wanted to be a professional athlete"
+     },
+     {
+      "q": "Who kicked them out?",
+      "o": [
+       "The bank",
+       "The school"
+      ],
+      "a": 0,
+      "t": 138,
+      "x": "They got kicked out of the bank"
+     },
+     {
+      "q": "Would he try again?",
+      "o": [
+       "Yes",
+       "No"
+      ],
+      "a": 0,
+      "t": 147,
+      "x": "He said that if they failed, he would try again"
+     }
+    ]
    }
   },
   {

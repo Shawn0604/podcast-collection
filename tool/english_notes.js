@@ -3,7 +3,7 @@
 // 使用者：「我是想要學習聽力」→ 先聽、答題、再一句一句聽；說法聽原句三選一，隔幾天在〈英文〉再考
 //   node tool/english_notes.js        整理好的不到兩週份就補，存回 data/english/listen.json 的 one；english.yml 挑完之後跑
 //   node tool/english_notes.js ID     只整理片單裡的那一支
-//   node tool/english_notes.js accent 整理好但還沒聽過口音的，請 Gemini 聽一遍（12-26 使用者：「可以挑口音不這麼重的嗎 標準一點 我有興趣一點」）；不標準的記在 ac，english.js 就不會排到
+//   node tool/english_notes.js accent 整理好但還沒聽過口音的，請 Gemini 聽一遍，一次最多 8 支（12-26 使用者：「可以挑口音不這麼重的嗎 標準一點 我有興趣一點」）；不標準的記在 ac，english.js 就不會排到
 // 片單前面那幾支是先整理好的（秒數從英文字幕找），不會再跑
 // 為什麼要重聽：AI 會把句子記錯或編出來。每個說法都只切出頁面會播的那 8 秒，請它重新逐字寫一次，對得上才留；題目不給答案請它重新作答，答案一樣才留
 // 只存片語和秒數，不存原句：要聽原句就回到影片那一秒
@@ -42,11 +42,12 @@ Pick the single best passage of about one minute: a complete little story or ide
 The speaker must have a standard, easy accent: General American, or standard British or Australian. If the main speaker has a strong regional or foreign accent, or mumbles, set accent to false.
 
 Return JSON:
-{"subs":false,"accent":true,"why":"一句繁體中文，25–45 字，說會聽到什麼，要具體，不要誇飾、不要句號，不要先講出題目的答案","h":"","who":"","from":"mm:ss","to":["mm:ss"],"quiz":[{"q":"","o":["","",""],"a":0,"at":"mm:ss","x":""}],"phrases":[{"en":"","quote":"","at":"mm:ss","df":"","ex":""}]}
+{"subs":false,"accent":true,"why":"一句繁體中文，25–45 字，說會聽到什麼，要具體，不要誇飾、不要句號，不要先講出題目的答案","h":"","who":"","from":"mm:ss","to":["mm:ss"],"easy":[{"q":"","o":["",""],"a":0,"at":"mm:ss","x":""}],"quiz":[{"q":"","o":["","",""],"a":0,"at":"mm:ss","x":""}],"phrases":[{"en":"","quote":"","at":"mm:ss","df":"","ex":""}]}
 
 - subs: true if the spoken words are shown as subtitles in the picture itself during the passage. Titles, names and slides do not count
 - h: a short English title, 3-8 words, must not give away any answer, and who must not either. who: who is speaking and about what, 5-14 English words
 - from: where the passage starts, exactly at the beginning of a sentence. to: 1 to 4 end times, each exactly at the end of a sentence, about 60, 90, 120 and 180 seconds after from. Leave out the longer ones if the topic changes. The first must be 45-70 seconds after from
+- easy: exactly 4 very easy questions for a beginner, all answered before the first end time. The FIRST asks what the passage is about, the others ask for one word or number that is clearly said. q: 3-9 very simple English words. o: two options of 1-4 words, clearly different from each other. a: index of the right one, mix 0 and 1. at and x as in quiz, x under 12 simple words
 - quiz: exactly 4 questions answered before the first end time, then 1 more for each longer part, in order of time. The FIRST question asks for the main idea, the others for details. q: 5-14 simple English words. o: three options of 1-8 words, similar length, only one right, cannot be guessed from common sense. a: index of the right one, spread over 0, 1, 2. at: when the answer is said. x: one simple English sentence that explains the answer, not a word-for-word quote
 - phrases: 8, all said before the first end time. en: 2-6 words, useful at work or in daily life, no names, not too easy. quote: the exact words said, 5-14 words, containing the phrase. at: when it is said. df: the meaning in simple English, 3-10 words. ex: a natural sentence he could say at work, 6-14 words, using the phrase
 Everything except why is in English. Only use what is really in the video`;
@@ -80,7 +81,7 @@ async function answer(p, qs, c) {
   const j = JSON.parse(await gemini([clip(p.id, c.s, c.e[c.e.length - 1]), { text: 'Answer these listening questions using only this video. If none or more than one option is right, answer -1.\n' + JSON.stringify(qs.map(q => ({ q: q.q, options: q.o }))) + '\nReturn JSON only: {"a":[index, ...]}' }], true, CHECK));
   const a = (Array.isArray(j) ? j : j.a) || []; return qs.filter((q, i) => Number(a[i]) === q.a);
 }
-const okQuiz = (q, sec, from) => q && words(q.q).length >= 4 && Array.isArray(q.o) && q.o.length === 3 && q.o.every(o => words(o).length) && new Set(q.o.map(o => words(o).join(' '))).size === 3 && [0, 1, 2].includes(q.a) && secs(q.at) != null && secs(q.at) < sec && secs(q.at) >= (from || 0) && [q.q, q.x].concat(q.o).every(eng);
+const okQuiz = (q, sec, from, n = 3) => q && words(q.q).length >= n && Array.isArray(q.o) && q.o.length === n && q.o.every(o => words(o).length) && new Set(q.o.map(o => words(o).join(' '))).size === n && Number.isInteger(q.a) && q.a >= 0 && q.a < n && secs(q.at) != null && secs(q.at) < sec && secs(q.at) >= (from || 0) && [q.q, q.x].concat(q.o).every(eng);
 // 段落：第一段 45–75 秒，後面的越來越長，都在影片裡
 function cut(j, sec) {
   const s = secs(j.from), e = [];
@@ -124,8 +125,12 @@ async function notes(p) {
   const ac = await accent(p.id, c); if (!ac.ok) throw Object.assign(new Error('口音不標準：' + ac.a), { skip: 1, ac });
   const last = c.e[c.e.length - 1], cand = (list.phrases || []).filter(x => usable(x) && secs(x.at) >= c.s && secs(x.at) < c.e[0]), ph = [], seen = {};
   await sleep(7000);
-  const ok = (await answer(p, (list.quiz || []).filter(q => okQuiz(q, last, c.s)), c)).map(q => ({ q: en(q.q, 120), o: q.o.map(o => en(o, 80)), a: q.a, t: Math.max(c.s, secs(q.at) - 2), x: en(q.x, 140).replace(/\.$/, '') }));
+  const shape = q => ({ q: en(q.q, 120), o: q.o.map(o => en(o, 80)), a: q.a, t: Math.max(c.s, secs(q.at) - 2), x: en(q.x, 140).replace(/\.$/, '') });
+  const ok = (await answer(p, (list.quiz || []).filter(q => okQuiz(q, last, c.s)), c)).map(shape);
   const f = fit(c, ok); if (!f) throw new Error('題目重新作答對不上');
+  await sleep(7000);
+  // 簡單題（12-26 使用者：「題目有點難 我希望是漸進式的」）：頁面第一階用；對得上的不到兩題就不放，頁面改用一般題
+  const ez = (list.easy || []).filter(q => okQuiz(q, f.e[0] - 2, c.s, 2)), z = ez.length > 1 ? (await answer(p, ez, c).catch(() => [])).map(shape).slice(0, 3) : [];
   await sleep(7000);
   for (const x of cand) {
     if (ph.length >= KEEP) break;
@@ -135,7 +140,7 @@ async function notes(p) {
   }
   if (!ph.length) throw new Error('說法重聽對不上');
   console.log(p.zh + '：從 ' + c.s + ' 秒開始，' + f.e.map(e => e - c.s).join('、') + ' 秒，題目 ' + f.q.length + ' 題，說法 ' + ph.length + ' 個');
-  return { ac, why: zh(list.why, 80), one: { h: en(list.h, 70), who: en(list.who, 120), s: c.s, e: f.e, q: f.q, ph } };
+  return { ac, why: zh(list.why, 80), one: Object.assign({ h: en(list.h, 70), who: en(list.who, 120), s: c.s, e: f.e, q: f.q, ph }, z.length > 1 ? { z } : {}) };
 }
 // 句子要等真的輪到那天才進複習
 function archive(st) {
@@ -146,8 +151,12 @@ function archive(st) {
 
 async function main() {
   const st = JSON.parse(fs.readFileSync(STATE, 'utf8')), f = JSON.parse(fs.readFileSync(LISTEN, 'utf8')), only = process.argv[2];
+  if (/^accent /.test(only || '')) {  // accent 影片ID 開始秒 結束秒：只聽、不存，用來確認這道檢查擋得住口音重的
+    await Promise.all(only.split(',').map(async v => { const [id, a, b] = v.replace('accent', '').trim().split(/\s+/); console.log('試聽 ' + id + ' ' + JSON.stringify(await accent(id, { s: Number(a), e: [Number(b)] }).catch(e => e.message.slice(0, 200)))); }));
+    return;
+  }
   if (only === 'accent') {
-    for (const t of f.talks.filter(t => t.one && !t.ac)) {
+    for (const t of f.talks.filter(t => t.one && !t.ac).slice(0, 8)) {
       const ac = await accent(t.id, t.one).catch(e => { console.log('::warning::' + t.id + ' 口音沒聽到：' + e.message.slice(0, 200)); return null; });
       if (ac) { t.ac = ac; console.log((ac.ok ? 'OK ' : 'XX ') + t.id + ' ' + ac.n + ' ' + ac.a + '｜' + t.zh); }
       fs.writeFileSync(LISTEN, JSON.stringify(f, null, 1) + '\n'); await sleep(5000);
