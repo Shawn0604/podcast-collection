@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-26T01:10:05.361Z",
+ "fetched_at": "2026-12-26T21:47:40.430Z",
  "window_hours": 96,
  "podcasts": [
   {
@@ -54,57 +54,12 @@
   {
    "source": "Invest Like the Best",
    "feed": "https://feeds.megaphone.fm/CLS2859450455",
-   "items": [
-    {
-     "title": "Jeremy Stern on Art, Culture, and Politics in the Shadow of AI - [Invest Like the Best, EP.506]",
-     "url": "https://colossus.com/episode/human-watermarks/",
-     "published": "2026-12-22T13:00:00.000Z",
-     "minutes": 80,
-     "chapters": [
-      "(00:02:15) The Pursuit of Human Excellence",
-      "(00:10:00) Why Colossus Writes Profiles",
-      "(00:14:51) What Technology Can't Decide for Us",
-      "(00:19:15) Can AI Art Give You Chills?",
-      "(00:23:06) How Writers Leave Human Watermarks",
-      "(00:27:10) What Makes a Great Profile Subject",
-      "(00:32:35) A Writer's Education in Russia",
-      "(00:40:25) Why Jeremy Chose Bomb Disposal",
-      "(00:43:24) The Psychology of Power",
-      "(00:47:26) Nine Months With Walter Russell Mead",
-      "(00:51:03) The Rise of Independent Media",
-      "(00:55:59) The Case for a Fair Hearing",
-      "(01:01:48) The CIA and the Art of Patronage",
-      "(01:08:43) Lana Del Rey and American Self-Invention",
-      "(01:15:29) The Kindest Thing"
-     ],
-     "description": "My guest today is Jeremy Stern, the editor-in-chief of Colossus. Over lunch, he and I were trying to put into words what we could spend the next few decades studying together. The phrase he landed on was \"human excellence.\"\n\nWhen I asked him who best embodied that idea, he told me about David, a bomb technician from East Texas who served alongside him in the Army. David turned down every chance to become an officer so he could devote himself to his craft. We begin with that story and what Jeremy believes Leo Tolstoy could have learned from David.\n\nLater, I ask Jeremy what would make him proudest when he looks back on Colossus. He gives me two answers and says they're in conflict. He wants us to have chosen the people the world will still care about in 100 years. And he wants the stories to be so good that readers don't care who they're about.\n\nFor Jeremy, it's because a great profile lets you spend time with two people, the subject and the writer. And if AI does the writing, you lose the person who keeps you coming back.\n\nI've loved working with Jeremy these past two years. I hope you enjoy his company as much as I do.\n\nFor the full show notes, transcript, and links to mentioned content, check out the episode page ⁠⁠⁠⁠⁠⁠here⁠⁠⁠⁠⁠⁠.\n\n-----\n\nBecome a Colossus member to get our quarterly print magazine and private audio experience, including exclusive profiles and early access to select episodes. Subscribe at ⁠⁠⁠⁠⁠⁠⁠colossus.com/subscribe⁠⁠⁠⁠⁠⁠⁠.\n\n-----\n\n⁠⁠⁠⁠⁠⁠⁠Ramp’s⁠⁠⁠⁠⁠⁠⁠ mis…"
-    }
-   ]
+   "items": []
   },
   {
    "source": "Dwarkesh Podcast",
    "feed": "https://apple.dwarkesh-podcast.workers.dev/feed.rss",
-   "items": [
-    {
-     "title": "Sergey Levine – Will we unlock general-purpose robotics in 2027?",
-     "url": "https://www.dwarkesh.com/p/sergey-levine-2",
-     "published": "2026-12-22T17:17:06.000Z",
-     "minutes": 71,
-     "chapters": [
-      "(00:00:00) – Will LLMs just learn to use robots on their own?",
-      "(00:10:22) – Robotics has less data, so learning from experience will matter more",
-      "(00:17:09) – LLMs give robots the common sense they were missing",
-      "(00:24:17) – Robots could assemble IKEA furniture within a year",
-      "(00:28:02) – AI has to learn from its own actions to really understand the world",
-      "(00:36:55) – How robots will change the economy",
-      "(00:46:14) – Is it a good thing to automate physical work?",
-      "(00:55:14) – Is there a scaling law for robots?",
-      "(01:03:48) – Do we actually need continual learning?",
-      "(01:07:11) – Why RL works for coding but is much harder in the real world"
-     ],
-     "description": "Sergey Levine is a co-founder of Physical Intelligence and a professor at UC Berkeley. He did some of the foundational work on deep reinforcement learning, and is widely regarded as one of the world’s leading experts on RL.\nI pushed him on whether the big labs are just going to eat robotics.\nAIs are getting incredibly good at building simulations (building simulations is very RLable: are you able to write code that renders scenes/dynamics/deformation/etc that are indistinguishable from real footage?).\nAt the same time, computer use models like Skydive are getting really good at interleaving video, audio, and actions at incredibly high speeds.\nAnd what if we get automated AI researchers? They could iterate in simulation nonstop, designing algorithms that need very little fine-tuning on real-world data to master robot control (just as humans need very little fine-tuning within our lifetimes to master control of our own bodies). It seems like thousands of parallel robots could accumulate within weeks the amount of physical world experience that a human accumulates in the first 18 years of their life.\nSergey thinks simulation will be useful, but that ultimately, AIs need to be trained on actual outcomes. Just as LLMs were RLVRed on actual coding and math, robots will need to learn from acting in the real world.\nAnd there’s no internet of robot data to scrape, so he expects the most plentiful source to be deployed robots, whose experience makes the next model better.\nWe also discu…"
-    }
-   ]
+   "items": []
   },
   {
    "source": "Big Technology Podcast",
@@ -131,27 +86,7 @@
   {
    "source": "20VC",
    "feed": "https://rss.libsyn.com/shows/61840/destinations/240976.xml",
-   "items": [
-    {
-     "title": "20VC: The 2026 Startup Awards: Best Founder, Best Investor, Biggest Comeback & Biggest Surprise of the Year",
-     "url": "https://thetwentyminutevc.libsyn.com/20vc-the-2026-startup-awards-best-founder-best-investor-biggest-comeback-biggest-surprise-of-the-year",
-     "published": "2026-12-22T07:07:00.000Z",
-     "minutes": 53,
-     "chapters": [
-      "03:47 – Best Founder of the Year",
-      "09:58 – Breakout Founder of the Year",
-      "13:35 – Comeback of the Year",
-      "19:42 – Best Supporting Actor of the Year",
-      "24:13 – Investor of the Year",
-      "32:24 – Best Emerging Investor of the Year",
-      "35:17 – Best Product of the Year",
-      "42:30 – Biggest Surprise of the Year",
-      "47:04 – Deal of the Year",
-      "47:18 – The \"We Owe You an Apology\" Award"
-     ],
-     "description": "AGENDA:\n 03:47 – Best Founder of the Year 09:58 – Breakout Founder of the Year 13:35 – Comeback of the Year 19:42 – Best Supporting Actor of the Year 24:13 – Investor of the Year 32:24 – Best Emerging Investor of the Year 35:17 – Best Product of the Year 42:30 – Biggest Surprise of the Year 47:04 – Deal of the Year 47:18 – The \"We Owe You an Apology\" Award"
-    }
-   ]
+   "items": []
   },
   {
    "source": "Monetary Matters",
@@ -164,31 +99,6 @@
      "minutes": 52,
      "chapters": [],
      "description": "20% discounted access on annual subscriptions to Prometheus Macro Substack through end of year:https://www.prometheus-macro.com/7cb0d4fc\n\nThis episode is brought to you by Sarmaya Partners. Learn more about Sarmaya's LENS ETF, their full data and comparison, including performance here: https://sarmayaetf.com/\n\nAahan Menon, founder of Prometheus Macro, returns to Monetary Matters to explain why the Fed's hiking cycle may have much further to run, and why he has moved his model portfolio to 100% cash. Drawing on 15 hiking cycles since the early 1960s, Menon finds the median cycle totaled about 270 basis points, far more than the Fed has delivered so far. He explains why markets keep pricing in cuts that don't come, why Treasuries are a poor holding while the Fed is hiking, and why higher rates now put more cash in private sector pockets than in past cycles. On stocks, he lays out how a correction becomes a bear market, and why roughly 7,000 on the S&P 500 is his line in the sand for household finances. Menon calls the current sell-off a growth scare rather than a recession, and says much depends on whether AI companies can meet the market's expectations. He also shares what would get him to buy stocks again. Recorded December 16, 2026.\n\nFollow Monetary Matters on:\n\nApple Podcasts https://rb.gy/s5qfyh\n\nSpotify https://rb.gy/x56dx5\n\nYouTube https://rb.gy/dpwxez\n\nJack Farley on X https://x.com/JackFarley96\n\nAahan Menon on X https://x.com/AahanPrometheus\n\nPrometheus Macro on X http…"
-    },
-    {
-     "title": "Healthcare Hedge Fund Manager & Former Cancer Researcher Sees AI Drug Discovery Bubble | Dr. Jay Rao",
-     "url": "",
-     "published": "2026-12-22T14:00:00.000Z",
-     "minutes": 64,
-     "chapters": [
-      "00:00 Intro",
-      "01:55 Healthcare vs Biotech",
-      "04:43 Catalysts and Moderna",
-      "09:57 How Cancer Vaccines Work",
-      "13:34 Personalized Medicine Economics",
-      "18:32 LENS from Sarmaya",
-      "19:59 Manufacturing and Scale",
-      "21:49 Froth and Bubble Risks",
-      "26:29 Investor Moats and China",
-      "32:17 Cybersecurity in Healthcare",
-      "36:41 Biggest Biotech Bottlenecks",
-      "43:30 AI Hype Reality Check",
-      "45:05 Prevention and Diagnostics",
-      "49:48 White Whale Diseases",
-      "51:21 GLP-1s at Scale",
-      "54:14 Longevity and Health Focus"
-     ],
-     "description": "This episode is brought to you by Sarmaya Partners. Learn more about Sarmaya’s LENS ETF, their full data and comparison, including performance here: https://sarmayaetf.com/\n\nDr. Jay Rao, CIO and founder of the $1.8 billion healthcare-focused investment manager Integral Health, joins Other People’s Money to discuss why strength in the biotech and healthcare sectors is being driven by completely different forces. Dr. Rao characterizes healthcare as exhibiting defensive strength as investors reassess AI spending while saying biotech is in benefiting from bubble-like enthusiasm. He also separates the real breakthroughs in biotech like Moderna’s AI-enabled personalized cancer vaccines AI drug discovery narratives that are far removed from reality. He explains why human biology remains the ultimate bottleneck in drug development, how proprietary datasets could create unprecedented long-tail margins, and why the rise of China’s biotech ecosystem poses a serious competitive threat.\n\nLearn more about Integral Health: https://www.integralhlth.com/\n\nFollow Max on X: https://x.com/maxwiethe\n\nFollow Other People’s Money on:\n\nApple Podcast https://bit.ly/4e7QJ1M\n\nSpotify https://bit.ly/3Yhaazi\n\nYouTube https://bit.ly/3C63VXR\n\nX https://x.com/opmpod\n\nImportant Information\n\nThe Fund’s investment objectives, risks, charges and expenses must be considered carefully before investing. This and other important information are contained in the prospectus, which may be obtained by following the lin…"
     }
    ]
   },
@@ -219,14 +129,6 @@
      "minutes": 79,
      "chapters": [],
      "description": "For this holiday replay, we’re revisiting our 2022 conversation with Neal Stephenson, who coined the term “metaverse” in Snow Crash three decades earlier and was then building Lamina1, a blockchain project designed around creators.\nNeal discusses what a metaverse actually requires, the roles of gaming and AR/VR, interoperability, incentives, AI, and digital ownership, as well as the design choices involved in turning ideas from science fiction into real technology.\n\nResources:\nFollow Neal Stephenson on X: https://twitter.com/nealstephenson\n\nStay Updated:\nFind a16z on YouTube: YouTube\nFind a16z on X\nFind a16z on LinkedIn\nListen to the a16z Show on Spotify\nListen to the a16z Show on Apple Podcasts\nFollow our host: https://twitter.com/eriktorenberg\n\nPlease note that the content here is for informational purposes only; should NOT be taken as legal, business, tax, or investment advice or be used to evaluate any investment or security; and is not directed at any investors or potential investors in any a16z fund. a16z and its affiliates may maintain investments in the companies discussed. For more details please see a16z.com/disclosures.\n\n Hosted by Simplecast, an AdsWizz company. See pcm.adswizz.com for information about our collection and use of personal data for advertising."
-    },
-    {
-     "title": "Gemini Is at the Frontier. Now Comes the Product Race.",
-     "url": "https://a16z.simplecast.com/episodes/gemini-is-at-the-frontier-now-comes-the-product-race-Cw6_WV2g",
-     "published": "2026-12-22T11:00:00.000Z",
-     "minutes": 54,
-     "chapters": [],
-     "description": "Google DeepMind’s Logan Kilpatrick and Melvin Johnson join a16z’s Anish Acharya and Alex Immerman to discuss faster model iteration, the gap between model and product velocity, and what makes AI agents trustworthy enough to act on our behalf. They also cover general versus specialized agents, agent swarms, Google’s full-stack advantage, and why the best AI products may need to optimize for experience, not just productivity.\n\nResources:\nFollow Melvin Johnson on X:\nhttps://x.com/melvinjohnsonp\nMelvin Johnson on LinkedIn:\nhttps://www.linkedin.com/in/melvinjosej\nFollow Logan Kilpatrick on X:\nhttps://x.com/OfficialLoganK\nLogan Kilpatrick on LinkedIn:\nhttps://www.linkedin.com/in/logankilpatrick/\nFollow Anish Acharya on X:\nhttps://x.com/illscience\nFollow Alex Immerman on X:\nhttps://x.com/aleximm\n\nStay Updated:\nFind a16z on YouTube: YouTube\nFind a16z on X\nFind a16z on LinkedIn\nListen to the a16z Show on Spotify\nListen to the a16z Show on Apple Podcasts\nFollow our host: https://twitter.com/eriktorenberg\n\nPlease note that the content here is for informational purposes only; should NOT be taken as legal, business, tax, or investment advice or be used to evaluate any investment or security; and is not directed at any investors or potential investors in any a16z fund. a16z and its affiliates may maintain investments in the companies discussed. For more details please see a16z.com/disclosures.\n\n Hosted by Simplecast, an AdsWizz company. See pcm.adswizz.com for information about our collect…"
     }
    ]
   },
@@ -259,6 +161,14 @@
    "source": "股癌 Gooaye",
    "feed": "https://feeds.soundon.fm/podcasts/954689a5-3096-43a4-a80b-7810b219cef3.xml",
    "items": [
+    {
+     "title": "EP726 | 🎄",
+     "url": "https://player.soundon.fm/p/954689a5-3096-43a4-a80b-7810b219cef3/episodes/75cd35b2-8a0b-4079-976e-62282d0c8336",
+     "published": "2026-12-26T08:00:00.000Z",
+     "minutes": 50,
+     "chapters": [],
+     "description": "were so back\n\n本集節目由【佳銥國際 2027 全明星年菜大集合】贊助播出\n\n2027 年菜全明星大集合｜https://s.add.one/a2xlyd\n\n小林山川烏魚子單獨購買｜https://s.add.one/a2xm32\n\n鬍子國王手工蛋捲 https://s.add.one/a2xm6a\n\n你各位捏軟陣線的，年菜開盤啦！前兩年有跟過的就知道，熱門那幾道很快就沒了。股票錯過今天，明天還有盤，紅蟳米糕賣完可就沒了。\n\n今年【佳銥國際】全明星年菜大集合，照慣例一一點名！飯店有台北晶華、桃園喜來登、礁溪長榮鳳凰，台菜有黃景龍師傅的儂來餐廳、台南錦霞樓、北投興蓬萊、台中馨苑小料理，江浙菜有上海鄉村、紅豆食府、新月梧桐。\n\n還有胡同燒肉的秘製醬香牛三寶、胡同跟錦霞樓聯手出的頂級鮑魚烏蔘佛跳牆、鳥喜的干貝雲吞濃雞湯、四代目菊川的鰻魚炊飯、呷七碗跟筑前屋的干貝米糕、寶來發的蜜汁火腿、戰酒黑金龍的高粱醉蝦，左營劉家的酸菜白肉鍋今年買一送一！\n\n全雞有元榆牧場、臺灣土雞王，港點有易牙居跟心港點，另外還有星廚饌、春水良品，吃素的也有米其林綠星餐廳陽明春天的蔬食年菜。\n\n拜年伴手禮有拿下 iTi 國際風味評鑑大賞二星的鬍子國王蛋捲，還有連續 8 年外銷日本的小林山川低鹽野生烏魚子。烏魚子可以跟年菜一起買、一起寄，也可以單獨買來送禮。\n\n26 間名店、84 道年菜，開放「自由申購」！喜來登只買紅蟳米糕、馨苑只挑芋泥鴨、上海鄉村只要豆沙鍋餅，不用整套買，通通可以併運出貨。\n\n年菜單筆滿 3,800 元免運，滿 6,000 元，佳銥國際再送兩份胡同日本 A5 和牛漢堡排。點上方「捏軟陣線」專屬連結，用 Facebook、LINE 或手機號碼登入下單。今年除夕，讓媽媽跟老婆也放個假，大家都好過年！\n\n股癌傳送門：https://linktr.ee/gooaye\n\n--\n\nHosting provided by SoundOn"
+    },
     {
      "title": "EP725 | 🍰",
      "url": "https://player.soundon.fm/p/954689a5-3096-43a4-a80b-7810b219cef3/episodes/819a663c-e784-4af7-9bcb-0f4d80cc5a6b",
