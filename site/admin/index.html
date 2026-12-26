@@ -584,7 +584,7 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&l!=='fiv
   .it-yd { margin:12px 0 0; font-size:13px; color:var(--ink2); }
   .rs-more { margin-top:8px; } .rs-more summary { cursor:pointer; font-size:13px; color:var(--muted); padding:4px 0; }
   .rs-stepsl { margin:6px 0 0; padding-left:20px; line-height:1.7; } .rs-state { color:var(--ink2); font-weight:600; }
-.rr-k{grid-template-columns:1fr 1fr;margin-top:12px}.rr-k .kpi{padding:0}.rr-t{width:100%;table-layout:fixed}.rr-t th:first-child,.rr-t td:first-child{width:31%}.rr-h{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:15px}.rr-v{display:grid;grid-template-columns:1fr 1fr;max-width:420px;font-size:13px;color:var(--muted)}.rr-v b{color:var(--ink);font-size:15px;margin:0 6px 0 2px}.rr-v small{font-size:12px}.rr-row{display:grid;gap:3px;padding:12px 0;border-top:1px solid var(--hair)}.rr-row:first-of-type{border-top:0}.rr-row a{color:var(--ink);font-weight:600;font-size:15px;text-decoration:none}.rr-row a:hover{text-decoration:underline}.rr-row p{margin:0;font-size:15px}
+.rr-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.rr-h h2{margin:0}.rr-t{width:100%;table-layout:fixed;margin-top:8px}.rr-t th:first-child,.rr-t td:first-child{width:46%}.rr-row{display:grid;gap:3px;padding:12px 0;border-top:1px solid var(--hair)}.rr-row:first-of-type{border-top:0}.rr-b{font-size:15px}.rr-row p{margin:0;font-size:15px}.rr-row a{color:inherit;text-decoration:underline}
 .q-part{padding:12px 0;border-top:1px solid var(--hair)}.q-part:first-of-type{border-top:0}.q-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.q-ev{margin:6px 0;font-size:14px}
 .q-w{overflow:auto}@media (max-width:700px){.q-open,.q-open tbody{display:block}.q-open tr{display:grid;grid-template-columns:auto auto 1fr;border-bottom:1px solid var(--hair);padding:6px 0}.q-open th,.q-open td{border:0;padding:3px 10px 3px 0}.q-open tr:first-child{display:none}.q-open td.q-l{grid-column:1/-1;max-width:none;color:var(--ink2)}}.q-t{margin-top:8px}.q-t td:first-child{white-space:nowrap}.q-t td,.q-t th{font-size:13px}.q-l{max-width:420px}.q-clip{padding:10px 0;border-top:1px solid var(--hair)}.q-lines{margin:6px 0;font-size:14px;line-height:1.6}
 .q-o1 i{display:inline-block;width:18px;text-align:center;font-style:normal;font-weight:700}.q-o1 .ok{color:var(--good)}.q-o1 .no{color:var(--bad,#c0392b)}.q-big{display:flex;flex-direction:column;gap:4px}.q-big b{font-size:18px}
@@ -1714,7 +1714,7 @@ async function renderQuality() {
   main.innerHTML = '<h1>影片品質</h1><p class="sub">數字到 ' + md(q.last) + '</p>' + yesterdayCard(true) + soloCard + parts + o1 + gap;
   main.querySelectorAll('[data-go]').forEach(a => { a.onclick = e => { e.stopPropagation(); show(a.dataset.go); }; });
 }
-// 〈研究員〉（使用者 2026-12-27：「你直接在後台加入一個"研究員"吧」）：為什麼有些影片會爆，用自己的數據驗證論文的說法。只回報，不改寫稿規則、不改發片
+// 〈研究員〉（使用者 2026-12-27：「你直接在後台加入一個"研究員"吧」）：一句結論、改過的東西有沒有變好、接下來做什麼（同一天使用者：「以怎麼真的有用 真的讓流量變好來簡化」）。只回報，不改寫稿規則、不改發片
 // 資料：tool/researcher.js（部署時寫進 bot.json 的 researcher）
 async function renderResearcher() {
   const head = '<h1>研究員</h1>';
@@ -1722,38 +1722,26 @@ async function renderResearcher() {
   let r; try { const bot = await fetch('/admin/data/bot.json', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : {}); r = bot.researcher; } catch (e) { return fail(e); }
   if (CUR !== 'researcher') return;
   if (!r) { main.innerHTML = head + '<div class="card"><p>還沒有資料（下一次部署後會出現）</p></div>'; return; }
-  const V = { yes: ['看得出差別', 'active'], maybe: ['有跡象，還不確定', 'pending'], no: ['看不出差別', ''], wait: ['收集中', ''] };
-  const yes = r.signs.filter(s => s.verdict === 'yes'), maybe = r.signs.filter(s => s.verdict === 'maybe'), no = r.signs.filter(s => s.verdict === 'no'), wait = r.signs.filter(s => s.verdict === 'wait');
-  const names = a => a.map(s => s.name).join('、');
-  const answer = yes.length ? '爆款一開始的' + names(yes) + '就和別人不一樣' : maybe.length ? names(maybe) + '有一點跡象，還不能確定' : '還沒找到能提早看出爆款的訊號';
-  const kpi = (n, t) => '<div class="kpi"><b>' + n + '</b><span>' + t + '</span></div>';
-  const top = '<div class="card hm-0"><h2>' + esc(answer) + '</h2><p class="note">' + [no.length ? names(no) + '比過了，爆款和一般影片看不出差別' : '', wait.length ? names(wait) + '還在收集' : ''].filter(Boolean).join('；') + '</p>'
-    + '<div class="grid kp2 rr-k">' + kpi(r.hits + ' 支', '爆款（' + nfmt(r.hitAt) + ' 次以上）') + kpi(r.total + ' 支', '看過的影片') + '</div></div>';
-
-  const lab = b => b.to == null ? nfmt(b.from) + ' 次以上' : b.from ? nfmt(b.from) + '–' + nfmt(b.to) + ' 次' : '不到 ' + nfmt(b.to) + ' 次';
-  const wide = r.gap.above && r.gap.below && r.gap.above > r.gap.below * 2;
-  const dist = '<div class="card"><h2>' + (wide ? '不是爆，就是普通，中間沒有' : '觀看次數分布') + '</h2>'
-    + (wide ? '<p class="note">' + nfmt(r.gap.below) + ' 到 ' + nfmt(r.gap.above) + ' 次之間一支都沒有，像是有一道關卡，過了平台才大量推</p>' : '')
-    + hbars(r.dist.map(b => ({ label: lab(b), value: b.n, c: b.from >= r.hitAt ? 'var(--acc)' : 'var(--edge)' })), ' 支')
-    + '<details class="how"><summary>怎麼算</summary><p class="note">Facebook 中文影片，' + md(r.from) + '起、發出滿一天的，數字是最近一次抓到的觀看。關卡是從分布推測的，Facebook 沒有公布</p></details></div>';
-
-  const side = (t, g, s) => '<span>' + t + ' <b>' + g.med + s.unit + '</b><small>' + g.n + ' 支</small></span>';
-  const signs = '<div class="card"><h2>剛發出 ' + r.earlyH + ' 小時，看得出來嗎</h2>'
-    + r.signs.map(s => '<div class="rr-row"><div class="rr-h"><b>' + esc(s.name) + '</b><span class="tag ' + V[s.verdict][1] + '">' + V[s.verdict][0] + '</span></div>'
-      + (s.verdict === 'wait' ? '<span class="note">爆款 ' + s.hit.n + '／' + r.minN + ' 支・一般 ' + Math.min(s.rest.n, r.minN) + '／' + r.minN + ' 支</span>' : '<div class="rr-v">' + side('爆款', s.hit, s) + side('一般', s.rest, s) + '</div>') + '</div>').join('')
-    + '<details class="how"><summary>怎麼算</summary><p class="note">只看還沒爆之前的第一筆數字，都是中位數，每百人是每 100 個看到的人。只比 30 秒以內的短片，不到 ' + r.tried + ' 次的 ' + r.dead + ' 支不比，因為平台幾乎沒推。兩邊各滿 ' + r.minN + ' 支才比，差別要大到不像運氣才算（一次看 ' + r.signs.length + ' 項，標準跟著變嚴）。看不出差別不等於沒有關係，也可能是支數還太少</p></details></div>';
-
-  const a = r.share.hit, b = r.share.rest;
-  const share = a.n ? '<div class="card"><h2>爆款不像是靠分享傳開的</h2><p class="note">爆款有 ' + nfmt(a.reach) + ' 人看到，只有 ' + nfmt(a.shares) + ' 次分享' + (a.n < r.minN ? '；目前只有 ' + a.n + ' 支有紀錄，還不能下定論' : '') + '</p>'
-    + '<table class="tbl rr-t"><tr><th>每千人</th><th>爆款</th><th>一般</th></tr>' + [['分享', 'sharesPer1k'], ['按讚', 'likesPer1k'], ['新追蹤', 'followsPer1k']].map(x => '<tr><td>' + x[0] + '</td><td><b>' + a[x[1]].toFixed(1) + '</b></td><td>' + (b.n ? b[x[1]].toFixed(1) : '—') + '</td></tr>').join('')
-    + '<tr><td>支數</td><td>' + a.n + '</td><td>' + b.n + '</td></tr></table></div>' : '';
-  const shareOk = a.n && a.sharesPer1k != null && a.sharesPer1k < 5;  // 分享多到可能是傳開的時候，標題就不成立，不顯示
-
-  const hr = h => h < 1 ? Math.round(h * 60) + ' 分鐘' : (h % 1 ? h.toFixed(1) : h) + ' 小時';
-  const starts = r.starts.length ? '<div class="card"><h2>每一支爆款怎麼開始</h2>' + r.starts.map(s => '<div class="rr-row"><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a><span class="note">' + md(s.date) + '・' + (s.first ? '發出 ' + hr(s.first.h) + ' ' + nfmt(s.first.v) + ' 次 → ' : '爆之前沒有紀錄 → ') + '<b style="color:var(--ink)">' + nfmt(s.last.v) + ' 次</b></span></div>').join('') + '</div>' : '';
-
-  const papers = r.papers ? '<div class="card"><h2>論文怎麼說</h2>' + r.papers.items.map(p => '<div class="rr-row"><span class="note">' + esc(p.q) + '</span><p>' + esc(p.say) + '</p><span class="note">限制：' + esc(p.limit) + '・<a href="' + esc(p.url) + '" target="_blank" rel="noopener" style="font-size:13px;font-weight:400;color:var(--muted);text-decoration:underline">' + esc(p.src) + '</a></span></div>').join('') + '</div>' : '';
-  main.innerHTML = head + '<p class="sub">數字到 ' + md(new Date(Date.parse(r.updated) + 8 * 3600e3).toISOString().slice(0, 10)) + '</p>' + top + signs + dist + (shareOk ? share : '') + starts + papers;
+  const c = r.change, by = k => r.signs.filter(s => s.verdict === k), names = a => a.map(s => s.name.replace(/^每百人(按)?/, '')).join('、');
+  const yes = by('yes').concat(by('maybe')), no = by('no'), wait = by('wait');
+  const T = { yes: ['有效', 'active'], maybe: ['有變好，還不確定', 'active'], no: ['還沒變好', 'pending'] };
+  const answer = !c ? '還在收集數據' : c.verdict === 'no' ? c.after.days < 10 ? '少發、隔開發還沒看到效果，再看幾天' : '少發、隔開發沒有變好，該換做法了' : '照現在的發法繼續，先不要大改';
+  const row = (t, x, y) => '<tr><td>' + t + '</td><td>' + x + '</td><td><b>' + y + '</b></td></tr>';
+  const top = '<div class="card hm-0"><div class="rr-h"><h2>' + answer + '</h2>' + (c ? '<span class="tag ' + T[c.verdict][1] + '">' + T[c.verdict][0] + '</span>' : '') + '</div>'
+    + (c ? '<p class="note">12/21 起一天少發幾支、每支隔開' + (c.verdict !== 'yes' && c.after.days < 10 ? '，才 ' + c.after.days + ' 天，還要再看' : '') + '</p>'
+      + '<table class="tbl rr-t"><tr><th></th><th>改之前</th><th>現在</th></tr>' + row('一天發幾支', c.before.perDay, c.after.perDay) + row('沒被推出去', c.before.dead + '%', c.after.dead + '%')
+      + row('一般一支的觀看', nfmt(c.before.med), nfmt(c.after.med)) + row('每天觀看，不算爆款', nfmt(c.before.daily), nfmt(c.after.daily)) + '</table>' : '') + '</div>';
+  const step = (t, d) => '<div class="rr-row"><b class="rr-b">' + t + '</b><span class="note">' + d + '</span></div>', S = r.hitShare;
+  const todo = '<div class="card"><h2>接下來</h2>'
+    + (c && c.verdict !== 'no' ? step('繼續：一天 6 支，隔開發', S.oneIn ? '被推出去的影片大約每 ' + S.oneIn + ' 支會爆 1 支，爆款帶來 ' + S.views + '% 的觀看、' + S.follows + '% 的新追蹤，所以先讓每一支都有機會' : '先讓每一支都有機會被推出去') : '')
+    + (yes.length ? step('有線索：' + names(yes), '爆款剛發出時的' + names(yes) + '和一般影片不一樣') : step('先不要動：影片內容', (no.length ? names(no) + '比過了，' : '') + '還看不出哪種影片比較會爆，現在改只是猜'))
+    + (wait.length ? step('正在收集：' + names(wait), '爆款 ' + Math.min(...wait.map(s => s.hit.n)) + '／' + r.minN + ' 支，滿了自動比，有差別會寫在這裡') : '') + '</div>';
+  const V = { yes: '看得出差別', maybe: '有跡象，還不確定', no: '看不出差別', wait: '收集中' };
+  const why = '<div class="card"><details class="how" style="margin:0"><summary>看依據</summary><p class="note">Facebook 中文影片 ' + r.total + ' 支，爆款是 ' + nfmt(r.hitAt) + ' 次以上，有 ' + r.hits + ' 支；沒被推出去是不到 ' + r.tried + ' 次</p>'
+    + (c ? '<p class="note">改之前是 ' + md(c.before.from) + '到 ' + md(c.before.to) + '，現在是 ' + md(c.after.from) + '到 ' + md(c.after.to) + '，一般一支是中位數。同一時間也改成題目不重複，所以分不出是哪一個的功勞</p>' : '')
+    + '<p class="note">剛發出 ' + r.earlyH + ' 小時內，爆款和一般影片的中位數：' + r.signs.filter(s => s.verdict !== 'wait').map(s => s.name + ' ' + s.hit.med + s.unit + ' 對 ' + s.rest.med + s.unit + '，' + V[s.verdict]).join('；') + '</p>'
+    + (r.papers ? r.papers.items.map(p => '<div class="rr-row"><p>' + esc(p.say) + '</p><span class="note">' + esc(p.limit) + '・<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.src) + '</a></span></div>').join('') : '') + '</details></div>';
+  main.innerHTML = head + '<p class="sub">數字到 ' + md(new Date(Date.parse(r.updated) + 8 * 3600e3).toISOString().slice(0, 10)) + '</p>' + top + todo + why;
 }
 // 資料和〈今天的流程〉同一份（loadToday：overview、GitHub、過去各期、曝光數字），讀過就先畫，超過 30 秒在背景更新
 async function renderHome(force) {

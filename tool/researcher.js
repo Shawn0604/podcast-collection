@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 後台〈研究員〉（使用者 2026-12-27：「你直接在後台加入一個"研究員"吧」）：為什麼有些影片會被大量推送，用自己的數據驗證論文的說法。
+// 後台〈研究員〉（使用者 2026-12-27：「你直接在後台加入一個"研究員"吧」「以怎麼真的有用 真的讓流量變好來簡化」）：一句結論、改過的東西有沒有變好、接下來做什麼。
 // 只算、只回報：不改寫稿規則、不改發片、不叫 Claude。資料是 data/learning/early.json（tool/learning.js early）和 research/papers.json。
 // tool/admin_bundle.js 部署時呼叫 build()，寫進 /admin/data/bot.json 的 researcher。見 docs/learning.md〈研究員〉
 //   node tool/researcher.js     印出結果（檢查用）
@@ -8,13 +8,14 @@ const fs = require('fs');
 const path = require('path');
 
 const FROM = '2026-12-02';   // v6 動畫第一天，之前的版本不比（和 tool/quality.js 一樣）
-const HIT = 5000;            // 爆款：觀看 5,000 次以上。這個數字落在我們影片觀看分布的空白裡（見 gap），往上往下調都不會改變誰是爆款
+const HIT = 5000;            // 爆款：觀看 5,000 次以上。2,029 到 6,922 次之間一支都沒有（12/27），往上往下調都不會改變誰是爆款
 const EARLY_H = 6;           // 「爆之前」：發出 6 小時內的第一筆，而且那時候還沒到 HIT
 const TRIED = 30;            // 最後不到 30 次＝平台幾乎沒推，是另一個問題；拿來和爆款比，什麼都會看起來有差（2026-12-27 查過：每小時觀看的差別主要是它們拉出來的）
 const SETTLED_H = 24;        // 滿一天才算有結果
 const MIN_N = 5;             // 兩組都要 5 支以上才比（和寫稿實驗同一個標準，routine/playbook-shorts.md〈調整週期〉）
 const ALPHA = 0.05;
-const BUCKETS = [[0, 30], [30, 200], [200, 500], [500, 1000], [1000, 2500], [2500, 5000], [5000, 10000], [10000, Infinity]];
+// 發法改動的驗收（README 待驗證 54：12/21 起一天 6 支、隔 3–4 小時，比死片比例和每天觀看；比哪幾天是改動當下就定好的）
+const CHANGE = { from: '2026-12-21', before: ['2026-12-16', '2026-12-20'] };
 
 const readJson = (root, f) => { try { return JSON.parse(fs.readFileSync(path.join(root, f), 'utf8')); } catch (e) { return null; } };
 const median = a => { const s = a.filter(x => x != null).sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
@@ -47,7 +48,7 @@ function build(root) {
   const all = Object.values((db && db.posts) || {}).filter(p => p.platform === 'facebook' && p.date >= FROM && /[㐀-鿿]/.test(p.title || '') && p.last);
   const done = all.filter(p => p.last.h >= SETTLED_H);
   if (!done.length) return null;
-  const isHit = p => p.last.v >= HIT, hits = done.filter(isHit).sort((a, b) => b.last.v - a.last.v), rest = done.filter(p => !isHit(p));
+  const isHit = p => p.last.v >= HIT, hits = done.filter(isHit);
 
   // 爆之前看得出來嗎：只比短片（30 秒以內），完整版長、看完率本來就低，混在一起會誤判
   const first = p => { const e = (p.early || []).find(x => x.v > 0); return e && e.h <= EARLY_H && e.v < HIT ? e : null; };
@@ -61,17 +62,28 @@ function build(root) {
       p: round(p, 3), verdict: !ok ? 'wait' : p < ALPHA / SIGNS.length ? 'yes' : p < ALPHA ? 'maybe' : 'no' };
   });
 
-  // 是不是靠分享傳開：有記到分享的影片，每千個看到的人有幾次分享
-  const eng = ps => { const q = ps.filter(p => p.last.shares != null && p.last.reach >= 100), sum = k => q.reduce((s, p) => s + (p.last[k] || 0), 0), reach = sum('reach');
-    return { n: q.length, reach, shares: sum('shares'), likes: sum('likes'), follows: sum('follows'), sharesPer1k: round(per(sum('shares'), reach, 1000), 1), likesPer1k: round(per(sum('likes'), reach, 1000), 1), followsPer1k: round(per(sum('follows'), reach, 1000), 1) }; };
-
-  const views = done.map(p => p.last.v), papers = readJson(root, 'research/papers.json');
+  // 12/21 改發法前後：以天為單位（同一天的影片會互相影響，不能當成各自獨立）；還沒過完、還沒滿一天的那天不算
+  const dayOf = p => new Date(Date.parse(p.published) + 8 * 3600e3).toISOString().slice(0, 10), byDay = {};
+  done.forEach(p => { const d = dayOf(p); (byDay[d] = byDay[d] || []).push(p); });
+  const full = d => Date.parse(d + 'T00:00:00+08:00') + 48 * 3600e3 <= Date.parse(db.updated);
+  const dead = ps => ps.filter(p => p.last.v < TRIED).length / ps.length * 100;
+  const span = (a, b) => { const ds = Object.keys(byDay).filter(d => d >= a && d <= b && full(d)).sort(), ps = ds.flatMap(d => byDay[d]); if (!ds.length) return null;
+    return { from: ds[0], to: ds[ds.length - 1], days: ds.length, n: ps.length, perDay: round(ps.length / ds.length, 1), dead: Math.round(dead(ps)), med: Math.round(median(ps.map(p => p.last.v))),
+      daily: Math.round(ps.filter(p => !isHit(p)).reduce((s, p) => s + p.last.v, 0) / ds.length), rates: ds.map(d => dead(byDay[d])) }; };
+  const b = span(...CHANGE.before), a = span(CHANGE.from, '9999');
+  let change = null;
+  if (a && b) {
+    const p = permP(a.rates, b.rates), better = a.dead < b.dead && a.daily > b.daily;
+    change = { before: b, after: a, p: round(p, 3), verdict: better ? (p < ALPHA ? 'yes' : 'maybe') : 'no' };
+    delete a.rates; delete b.rates;
+  }
+  // 爆款占多少：流量和追蹤是不是都靠它們
+  const sum = (ps, k) => ps.reduce((s, p) => s + (p.last[k] || 0), 0), pushed = done.filter(p => p.last.v >= TRIED).length;
+  const papers = readJson(root, 'research/papers.json');
   return {
-    updated: db.updated, total: done.length, hits: hits.length, hitAt: HIT, minN: MIN_N, earlyH: EARLY_H, tried: TRIED, dead: views.filter(v => v < TRIED).length, from: FROM,
-    gap: { below: rest.length ? Math.max(...rest.map(p => p.last.v)) : null, above: hits.length ? Math.min(...hits.map(p => p.last.v)) : null },
-    dist: BUCKETS.map(([a, b]) => ({ from: a, to: b === Infinity ? null : b, n: views.filter(v => v >= a && v < b).length })),
-    signs, share: { hit: eng(hits), rest: eng(rest) },
-    starts: hits.map(p => { const e = first(p); return { title: p.title, url: p.url, date: p.date, len: p.len || null, first: e ? { h: e.h, v: e.v, pct: e.pct == null ? null : e.pct } : null, last: { v: p.last.v, pct: p.last.pct == null ? null : p.last.pct } }; }),
+    updated: db.updated, total: done.length, hits: hits.length, hitAt: HIT, minN: MIN_N, earlyH: EARLY_H, tried: TRIED, from: FROM,
+    hitShare: { views: Math.round(per(sum(hits, 'v'), sum(done, 'v'), 100) || 0), follows: Math.round(per(sum(hits, 'follows'), sum(done, 'follows'), 100) || 0), oneIn: hits.length ? Math.round(pushed / hits.length) : null },
+    change, signs,
     papers: papers ? { read: papers.read, items: papers.items } : null,
   };
 }

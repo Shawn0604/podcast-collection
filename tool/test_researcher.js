@@ -5,7 +5,7 @@ const { build, permP } = require('./researcher');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'researcher-'));
 fs.mkdirSync(path.join(tmp, 'data', 'learning'), { recursive: true });
 const run = posts => { fs.writeFileSync(path.join(tmp, 'data', 'learning', 'early.json'), JSON.stringify({ updated: '2026-12-27T00:00:00Z', posts: Object.fromEntries(posts.map((p, i) => ['facebook|' + i, p])) })); return build(tmp); };
-const post = (last, early, more) => Object.assign({ platform: 'facebook', date: '2026-12-10', title: '測試影片', url: 'https://fb/x', len: 12, early: early ? [early] : [], last: Object.assign({ h: 48, v: last }, (more || {}).l) }, more && more.p);
+const post = (last, early, more) => Object.assign({ platform: 'facebook', date: '2026-12-10', published: '2026-12-10T04:00:00Z', title: '測試影片', url: 'https://fb/x', len: 12, early: early ? [early] : [], last: Object.assign({ h: 48, v: last }, (more || {}).l) }, more && more.p);
 const first = (pct, likes) => Object.assign({ h: 2, v: 200, pct }, likes == null ? {} : { reach: 200, likes });
 const sign = (r, k) => r.signs.find(s => s.key === k);
 
@@ -18,19 +18,22 @@ let r = run([...hits(4), ...rest(12)]);
 assert.strictEqual(sign(r, 'pct').verdict, 'wait', '爆款不到 5 支不下結論'); assert.strictEqual(sign(r, 'pct').p, null);
 r = run([...hits(6), ...rest(12)]);
 assert.strictEqual(sign(r, 'pct').verdict, 'yes'); assert.strictEqual(sign(r, 'speed').verdict, 'no'); assert.strictEqual(sign(r, 'likes').verdict, 'wait');
-assert.deepStrictEqual([r.hits, r.total, r.gap.below, r.gap.above], [6, 18, 311, 9000]);
-assert.strictEqual(r.dist.reduce((s, b) => s + b.n, 0), r.total, '每一支都落在某一格');
+assert.deepStrictEqual([r.hits, r.total, r.hitShare.oneIn, r.change], [6, 18, 3, null], '12/21 前後沒有資料就不下結論');
 
 // 不能拿來比的：已經爆了才抓到的第一筆、超過 6 小時、完整版、幾乎沒被推的、英文、還沒滿一天、別的平台
 r = run([...hits(5), ...rest(5), post(50000, { h: 3, v: 6000, pct: 99 }), post(50000, { h: 9, v: 300, pct: 99 }), post(50000, first(99), { p: { len: 70 } }), post(8, first(99)),
   post(400, first(99), { p: { title: 'English only' } }), post(400, first(99), { l: { h: 5 } }), post(400, first(99), { p: { platform: 'youtube' } })]);
-assert.deepStrictEqual([sign(r, 'pct').hit.n, sign(r, 'pct').rest.n, r.total, r.dead], [5, 5, 14, 1]);
+assert.deepStrictEqual([sign(r, 'pct').hit.n, sign(r, 'pct').rest.n, r.total], [5, 5, 14]);
 
-// 分享：沒抓到的不當成 0
-r = run([post(9000, null, { l: { reach: 6000, shares: 3, likes: 30, follows: 6 } }), post(9000, null), post(300, null, { l: { reach: 200, shares: 0, likes: 1, follows: 0 } })]);
-assert.deepStrictEqual([r.share.hit.n, r.share.hit.sharesPer1k, r.share.rest.n, r.share.rest.sharesPer1k], [1, 0.5, 1, 0]); assert.strictEqual(r.starts[0].first, null);
+// 12/21 改發法前後：以天比；還沒滿一天的那天不算；爆款不算進每天觀看
+const on = (day, vs) => vs.map(v => post(v, null, { p: { date: day, published: day + 'T04:00:00Z' } }));
+const days = (a, b, vs) => Array.from({ length: b - a + 1 }, (_, i) => on('2026-12-' + String(a + i).padStart(2, '0'), vs)).flat();
+r = run([...days(16, 20, [5, 8, 300, 300]), ...days(21, 25, [400, 500, 9000]), ...on('2026-12-26', [1, 1, 1])]);
+assert.deepStrictEqual([r.change.before.dead, r.change.after.dead, r.change.before.daily, r.change.after.daily, r.change.after.to, r.change.after.perDay, r.change.verdict], [50, 0, 613, 900, '2026-12-25', 3, 'yes']);
+r = run([...days(16, 20, [5, 300]), ...days(21, 25, [5, 8, 200])]); assert.strictEqual(r.change.verdict, 'no');
+r = run([...days(16, 20, [5, 300]), ...days(21, 21, [400])]); assert.strictEqual(r.change.verdict, 'maybe', '天數太少不能寫有效');
 
 // 真的資料也算得出來，論文清單每一條都有出處和限制
-const live = build(); assert.ok(live && live.total > 100); live.papers.items.forEach(p => assert.ok(p.q && p.say && p.limit && p.src && /^https:\/\//.test(p.url)));
+const live = build(); assert.ok(live && live.total > 100 && live.change); live.papers.items.forEach(p => assert.ok(p.q && p.say && p.limit && p.src && /^https:\/\//.test(p.url)));
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('researcher tests passed');
