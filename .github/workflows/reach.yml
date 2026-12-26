@@ -94,6 +94,29 @@ jobs:
           echo "$out"
           note=$(echo "$out" | sed -n 's/^NOTE //p')
           if [ -n "$note" ]; then ACTION=forward FILES="$note" node tool/health_notify.js; fi
+      # 爆量提醒（2026-12-26，成長清單 G-2026-12-25-1）：每次都看，最近 3 天的 FB 中文影片第一次被 5,000 人以上看到就私訊去邀請按讚的人追蹤
+      # （tool/viral_alert.js）。同一支只提醒一次，記在 data/viral_alert.json（只有提醒時才推，不觸發網站部署）；失敗不影響曝光數字
+      - name: 爆量提醒
+        if: ${{ !inputs.dry }}
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
+        run: |
+          git pull --rebase -q || true
+          out=$(node tool/viral_alert.js reach /tmp/reach-rows.json)
+          echo "$out"
+          note=$(printf '%s\n' "$out" | sed -n 's/^NOTE //p')
+          [ -n "$note" ] || exit 0
+          ok=1; ACTION=forward FILES="$note" node tool/health_notify.js || ok=0
+          rm -f "$note"   # 不讓後面「自動實驗」的 git add notes/research/ 收進去
+          [ "$ok" = 1 ] || exit 0   # 沒送出去就不記，下一次再提醒
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add data/viral_alert.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "爆量提醒 $(TZ=Asia/Taipei date +%F)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
       # 自動實驗（2026-12-05，docs/experiments.md）：學習紀錄更新後重算每個實驗，夠了就自動決定、自動套用，下一個自動開始，
       # 排好明天兩支各用哪一組。有開始或決定就直接私訊（GITHUB_TOKEN 推的不會觸發 health.yml）。和學習紀錄一樣只在 23:30 那次與手動跑
       - name: 自動實驗

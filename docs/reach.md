@@ -137,6 +137,14 @@ Facebook、Instagram 的縮圖網址過幾天會失效，每晚只重抓最近 1
 - **寫稿接住：**`routine/prompt.txt` 6.6〈選題〉要先跑 `node tool/traffic_alert.js routine`（讀 data/learning/table.json 的昨天、前天）；有警示就只挑新聞事件、開頭放意外的大數字、不用沒起來的那幾類，`self_review.alert` 寫改了什麼
 - 門檻寫在 traffic_alert.js 的 `HIT`、`LOW_TOTAL`；粉專變大以後要跟著調
 
+## 爆量提醒（2026-12-26）
+
+成長清單 G-2026-12-25-1（成長迭代自動上線）：12/22、12/23 兩支精華 65,457 人看到、帶來 277 位追蹤，但沒有人提醒去邀請按讚的人追蹤（G-2026-12-04-1）。`tool/viral_alert.js`（測試 `tool/test_viral_alert.js`）：
+
+- reach.yml 每次（台北 12:07、18:07、23:30）都看：最近 3 天發的 FB 中文影片，看到的人（fb.reach）第一次到 5,000 → 寫 `notes/research/viral-日期.txt`（不推回 repo）、`health_notify.js` 私訊「🔥 爆量提醒」：哪幾支、看到的人、讚、已帶來的追蹤、連結、邀請的做法
+- 同一支只提醒一次：記在 `data/viral_alert.json`（只在有提醒、而且私訊送出後才推；data/ 不觸發網站部署），只留 30 天
+- 門檻寫在 viral_alert.js 的 `MIN_REACH`、`DAYS`
+
 ## 爆款續集（2026-12-07）
 
 誰做（使用者 2026-12-07「放早上那支」）：週一到週五由早上那支先做續集（routine 6.6〈平日續集〉），早上沒做、傍晚那支也可以做（2026-12-16 起傍晚不再固定做收盤，quality #48）；週六、週日由傍晚那支做（6.6b）。check_short 只提醒平日早上、週末傍晚。

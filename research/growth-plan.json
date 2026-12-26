@@ -759,14 +759,42 @@
     7
    ],
    "why": "爆量時提醒你，趁按讚的人還在就邀請追蹤",
-   "why_more": "12/22、12/23 兩支精華一共 65,457 人看到、帶來 277 位追蹤（data/learning/table.json rows 的 fb.reach、fb.follows），其他 12/17–12/25 的 FB 影片沒有一支看到的人破 1,200。G-2026-12-04-1（邀請按讚的人追蹤）要你自己去找哪一支爆量，現在沒有人提醒，晚幾天按讚名單就沉下去。reach.yml 白天會抓兩次（台北 12:07、18:07）。把握給 4：白天那兩次有沒有抓到 FB 每支的看到的人要先查；提醒走現有的 Telegram 私訊，不花錢、不動 secret、不改發文",
+   "why_more": "12/22、12/23 兩支精華一共 65,457 人看到、帶來 277 位追蹤（data/learning/table.json rows 的 fb.reach、fb.follows），其他 12/17–12/25 的 FB 影片沒有一支看到的人破 1,200。G-2026-12-04-1（邀請按讚的人追蹤）要你自己去找哪一支爆量，現在沒有人提醒，晚幾天按讚名單就沉下去。reach.yml 白天會抓兩次（台北 12:07、18:07）。把握給 4：白天那兩次有沒有抓到 FB 每支的看到的人要先查；提醒走現有的 Telegram 私訊，不花錢、不動 secret、不改發文；2026-12-26 修正：前提查過成立，把握 4 不變",
    "task": "直接在 main：1) 先查 reach.yml 白天兩次（台北 12:07、18:07）有沒有更新 FB 每支影片的 fb.reach，沒有就不做，把把握調成 2、why_more 寫原因；2) 有的話在 reach 那一步後面加：最近 3 天的 FB 影片 fb.reach 第一次超過 5,000，就用現有的 tool/telegram.js 私訊使用者一則「這支爆量了，可以去邀請按讚的人追蹤」附連結和 G-2026-12-04-1 的步驟，同一支只提醒一次（記在 data/ 底下的小檔）；3) 補 tool/test_*.js 的測試、跑 node tool/check_docs.js；不改發文、不動 secret、不寄信",
    "metric": "爆量後 7 天追蹤",
    "metric_note": "data/learning/table.json followers.facebook 的 d7；對照 12/22–12/23 兩支爆量後那一週（+285，沒有提醒、不知道有沒有邀請），同時看有沒有被提醒、使用者有沒有按「我做完了」",
    "baseline": "285",
    "target": "+15%",
+   "status": "measuring",
+   "created": "2026-12-25",
+   "started_by": "auto",
+   "started": "2026-12-26",
+   "done": "2026-12-26",
+   "check_on": "2027-01-09",
+   "note": "2026-12-26 自動上線：前提成立（reach.yml 台北 12:07、18:07 白天兩次也跑完整的 tool/reach.js，FB 每支影片都有 extra.reach）。新增 tool/viral_alert.js，reach.yml 每次跑完看最近 3 天的 FB 中文影片，第一次 ≥5,000 人看到就私訊（🔥 爆量提醒），提醒過的記在 data/viral_alert.json。拿 12/17–12/26 的真實資料試：只有 12/22 美元（22,093 人）、12/23 景碩（44,863 人）兩支會提醒，其他沒有一支破 1,800，平均約一週一兩次，不會吵。效果要看使用者收到後有沒有去邀請，爆量本身不受這個影響"
+  },
+  {
+   "id": "G-2026-12-26-1",
+   "title": "網站每一頁加追蹤 FB 粉專",
+   "stage": "follow",
+   "type": "build",
+   "auto": true,
+   "impact": "低",
+   "effort": "低",
+   "ice": [
+    3,
+    4,
+    8
+   ],
+   "why": "網站沒有任何追蹤粉專的連結，來看的人追不到",
+   "why_more": "2026-12-26 查 site/：index.html 只有 FB 分享鈕（facebook.com/sharer），沒有一個連到粉專的追蹤連結，tool/build_site.js 產生的每天頁面也沒有；FB 追蹤 12/26 是 498（7 天 +292，幾乎都來自爆量影片）。只影響網站來的人，所以追蹤影響最多給 3；把握 4：網站一天多少人看要先看後台〈曝光〉的 Cloudflare 流量",
+   "task": "直接在 main：1) 先看後台〈曝光〉網站流量，一天不到 30 人就不做，把握調成 2；2) 在 site/index.html 和 tool/build_site.js 產生的每日頁面底部加一行「每天兩支 60 秒影片，在 FB 追蹤早上五分鐘」連到粉專（網址用 site/admin 已有的粉專連結）；3) 跑 node tool/check_layout.js --quick、node tool/check_docs.js；不改寄給讀者的 Email、LINE 內容",
+   "metric": "FB 追蹤 7 天變化（網站來的）",
+   "metric_note": "FB 後台看不到每個來源的追蹤，改看連結點擊（Cloudflare 或加 ?utm_source=site）；data/learning/table.json followers.facebook 的 d7 當參考",
+   "baseline": "0（沒有連結）",
+   "target": "每週 5 次以上點擊",
    "status": "proposed",
-   "created": "2026-12-25"
+   "created": "2026-12-26"
   }
  ]
 }
