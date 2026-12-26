@@ -1,0 +1,53 @@
+{
+ "date": "2026-12-26",
+ "items": [
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Al Jazeera, Reuters",
+   "title": "Trump backs new chip curbs",
+   "url": "https://www.aljazeera.com/news/2026/12/25/trump-set-to-sign-bill-seeking-ai-chip-curbs-on-china-what-we-know",
+   "length": "5-min read",
+   "verified": "webfetch",
+   "event": "US chip export bill",
+   "published": "2026-12-25",
+   "tier": "原始報導",
+   "confirm": "https://abcnews.com/Politics/trump-hell-sign-chip-export-control-bill-congress/story?id=139175009",
+   "why": "Tighter US chip rules hit Asia's chip supply chain and could test the US-China truce"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "IndexBox, citing Reuters",
+   "title": "Tokyo prices rise 3.1%",
+   "url": "https://www.indexbox.io/blog/tokyo-core-inflation-speeds-up-to-31-in-december/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Tokyo December CPI",
+   "published": "2026-12-25",
+   "tier": "轉述",
+   "confirm": "https://global-view.com/market-desk/fx-start-tokyo-core-cpi-december/",
+   "why": "Japan's inflation shapes the next BOJ move and the yen"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US December jobs report",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "US December jobs report"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Bank of Japan",
+   "title": "Bank of Japan January meeting",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "Bank of Japan January meeting"
+  }
+ ]
+}
