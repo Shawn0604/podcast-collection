@@ -17,9 +17,16 @@ await Promise.all(later);
 assert.equal((await get()).n, 2, '背景換成新的');
 assert.equal((await get(true)).n, 3, 'fresh 一定讀新的');
 assert.equal((await get()).n, 3, 'fresh 讀到的也存起來');
+// 後台頁面：超過 5 分鐘就等新的，不給舊的；讀不到、太慢才給舊的，附上舊的時間
+const page = (ms = 1000) => reachData({ SEND_API_KEY: 'k' }, false, p => later.push(p), ms);
+assert.equal((await page()).n, 3, '5 分鐘內不用重讀');
+age(6); assert.equal((await page()).n, 4, '一打開就是新的');
+age(6); { const f = globalThis.fetch; globalThis.fetch = async () => { throw new Error('連不上'); }; const d = await page(); assert.ok(d.n === 4 && d._at < Date.now() - 5 * 60e3, '連不上給舊的'); globalThis.fetch = () => new Promise(() => {}); assert.equal((await page(20)).n, 4, '太慢給舊的'); globalThis.fetch = f; }
+assert.equal((await get(true)).n, 5);
 reply = { ok: false, msg: '壞了' };
+age(6); assert.equal((await page()).n, 5, '回錯誤也給舊的');
 assert.equal((await get(true)).ok, false);
-assert.equal((await get()).n, 3, '讀失敗不蓋掉好的');
+assert.equal((await get()).n, 5, '讀失敗不蓋掉好的');
 globalThis.caches = undefined; reply = { ok: true };
 assert.ok((await get()).ok, '沒有快取也能用');
 console.log('admin cache tests passed');
