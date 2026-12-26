@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  後台的〈統整〉：https://fiveminute.today/admin/boss/
+  後台的〈總部〉：https://fiveminute.today/admin/boss/
   2026-12-23 起和早上五分鐘、供應鏈分析是同一個後台：最上面共用 podcast-collection 的 /admin/bar.css、/admin/bar.js 切換，早上五分鐘和供應鏈分析的數字都在那邊看，這裡只留 首頁、時間表、求職、英文、勵志
   〈今日重點〉（#go）是每天整理好的內容，看就好；要作答的只有〈英文〉（#en）。複習、成績和搜尋的算法在 learn.js（搜尋的畫面三格共用，在 /admin/find.js），資料是 Integration 的 data 分支 learn.json（tools/learn.py 整理），考過的卡片和寫的一句話存在求職試算表那支程式
   原始碼在 github.com/Shawn0604/Integration 的 boss/（12-23 搬過去），推上 main 後 GitHub Actions 會同步到 podcast-collection 的 site/admin/boss/ 再部署，不要直接改 podcast-collection 那份
@@ -24,11 +24,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="統整">
+<meta name="apple-mobile-web-app-title" content="總部">
 <meta name="theme-color" content="#0F3D2E">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
-<title>統整</title>
+<title>總部</title>
 <link rel="stylesheet" href="/admin/bar.css">
 <script>try{document.documentElement.setAttribute('data-theme','light');if(localStorage.getItem('fm_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <style>
@@ -968,8 +968,8 @@ const isWide = () => window.innerWidth > 640;
 let WIDE = false;
 const BIG = () => matchMedia('(min-width:1500px)').matches;
 const ic = d => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
-// 12-25 使用者：「求職 聽力 跟勵志 應該要跟早上五分鐘 供應鏈分析一樣有分頁」→ 最上面六格，這個檔管四格：統整、求職、聽力、勵志，各自有自己的左邊選單
-// 網址是 #格/頁（#job、#job/wait），統整的是 #、#go、#today；加頁面時 podcast-collection 的 site/admin/find.js（PAGES）也要加
+// 12-25 使用者：「求職 聽力 跟勵志 應該要跟早上五分鐘 供應鏈分析一樣有分頁」→ 最上面六格，這個檔管四格：總部、求職、聽力、勵志，各自有自己的左邊選單
+// 網址是 #格/頁（#job、#job/wait），總部的是 #、#go、#today；加頁面時 podcast-collection 的 site/admin/find.js（PAGES）也要加
 const I = {
   home: ic('<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>'), go: ic('<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.2 1.4M9.8 3h4.4"/>'), today: ic('<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>'),
   job: ic('<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8M4 12.5h16"/>'), en: ic('<path d="M5 6h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/>'), mo: ic('<path d="M6 4.5h12V20l-6-4-6 4z"/>'),
