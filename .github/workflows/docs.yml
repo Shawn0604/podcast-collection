@@ -106,6 +106,8 @@ jobs:
         run: node tool/test_admin_assistant.mjs
       - name: 統整同步用的 API（讀過、放掉）
         run: node tool/test_boss_state.mjs
+      - name: 統整每天早上的後台報告（不寄信、不連網路）
+        run: node tool/test_boss_mail.mjs
       - name: 英文句子對不對得上的檢查
         run: node tool/test_english_notes.js
       - name: 不得不知道的檢查（人名和數字都要在原文裡）

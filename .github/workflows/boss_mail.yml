@@ -1,4 +1,4 @@
-# 〈統整〉早晨信（今天聽的英文、供應鏈、勵志、日報）：只寄給 Shawn 自己（使用者 2026-12-24：「不僅限於網站，mail 也可以」），和訂閱者的日報（mail.yml）無關，壞了也不影響那邊
+# 〈統整〉每天早上的後台報告（昨天的觀看、要處理的事、今天的英文、一件值得知道的事、76 人）：只寄給 Shawn 自己（使用者 2026-12-24：「不僅限於網站，mail 也可以」），和訂閱者的日報（mail.yml）無關，壞了也不影響那邊
 # 程式 tool/boss_mail.mjs；資料由 Integration 的 learn.yml 整理。不想收：Actions 頁把這個工作 Disable
 name: boss mail
 
@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  actions: read   # 看哪個自動工作失敗
 
 concurrency:
   group: boss-mail
@@ -65,6 +66,8 @@ jobs:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           CAREER_KEY: ${{ secrets.CAREER_KEY }}
+          SEND_API_KEY: ${{ secrets.SEND_API_KEY }}   # 只用來讀觀看數（adminReach）
+          GH_TOKEN: ${{ github.token }}
         run: node tool/boss_mail.mjs && date > .boss-mail-sent
       - name: 記下今天寄過了
         if: steps.go.outputs.send == 'yes'
