@@ -1229,7 +1229,8 @@ function render(auto) {
   if (r === 'find' || r.startsWith('find/')) { history.replaceState(null, '', '#'); if (window.FMFind) FMFind.open(decodeURIComponent(r.slice(5))); return render(auto); }  // 舊的書籤：搜尋搬到頂條了
   if (r === 'data' || r === 'data/supply') return location.replace(lineHref(r));  // 舊的書籤
   LASTR = r; const [sec, page] = secOf(r); r = page; if (BAR.now && BAR.now() !== sec) BAR.set(sec); if (sec === 'mo') moCat(r);
-  BAR.fresh(updatedAt ? hhmm(updatedAt) : '', busy > 0);
+  const got = Math.min(updatedAt, AT.reach || updatedAt);  // 觀看數讀不到新的、拿到舊的時，照實寫舊的時間
+  BAR.fresh(got ? hhmm(got) : '', busy > 0, got && Date.now() - got > 600e3);
   WIDE = isWide(); document.body.classList.toggle('w', WIDE);
   const fo = document.activeElement, keep = fo && ['gont', 'jtx'].includes(fo.id) ? [fo.id, fo.selectionStart, fo.selectionEnd, fo.value] : null;  // 資料讀完重畫時，不打斷正在打的字
   $app.innerHTML = WIDE ? deskPage(r) : pillIn(r) + ({ job: pageJob, en: pageEn, mo: pageMo }[sec] || { today: pageToday, go: pageGo }[r] || pageCmd)(r);
