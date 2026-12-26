@@ -584,6 +584,7 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&l!=='fiv
   .it-yd { margin:12px 0 0; font-size:13px; color:var(--ink2); }
   .rs-more { margin-top:8px; } .rs-more summary { cursor:pointer; font-size:13px; color:var(--muted); padding:4px 0; }
   .rs-stepsl { margin:6px 0 0; padding-left:20px; line-height:1.7; } .rs-state { color:var(--ink2); font-weight:600; }
+.rr-k{grid-template-columns:1fr 1fr;margin-top:12px}.rr-k .kpi{padding:0}.rr-t{width:100%;table-layout:fixed}.rr-t th:first-child,.rr-t td:first-child{width:31%}.rr-h{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:15px}.rr-v{display:grid;grid-template-columns:1fr 1fr;max-width:420px;font-size:13px;color:var(--muted)}.rr-v b{color:var(--ink);font-size:15px;margin:0 6px 0 2px}.rr-v small{font-size:12px}.rr-row{display:grid;gap:3px;padding:12px 0;border-top:1px solid var(--hair)}.rr-row:first-of-type{border-top:0}.rr-row a{color:var(--ink);font-weight:600;font-size:15px;text-decoration:none}.rr-row a:hover{text-decoration:underline}.rr-row p{margin:0;font-size:15px}
 .q-part{padding:12px 0;border-top:1px solid var(--hair)}.q-part:first-of-type{border-top:0}.q-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.q-ev{margin:6px 0;font-size:14px}
 .q-w{overflow:auto}@media (max-width:700px){.q-open,.q-open tbody{display:block}.q-open tr{display:grid;grid-template-columns:auto auto 1fr;border-bottom:1px solid var(--hair);padding:6px 0}.q-open th,.q-open td{border:0;padding:3px 10px 3px 0}.q-open tr:first-child{display:none}.q-open td.q-l{grid-column:1/-1;max-width:none;color:var(--ink2)}}.q-t{margin-top:8px}.q-t td:first-child{white-space:nowrap}.q-t td,.q-t th{font-size:13px}.q-l{max-width:420px}.q-clip{padding:10px 0;border-top:1px solid var(--hair)}.q-lines{margin:6px 0;font-size:14px;line-height:1.6}
 .q-o1 i{display:inline-block;width:18px;text-align:center;font-style:normal;font-weight:700}.q-o1 .ok{color:var(--good)}.q-o1 .no{color:var(--bad,#c0392b)}.q-big{display:flex;flex-direction:column;gap:4px}.q-big b{font-size:18px}
@@ -971,7 +972,7 @@ const SCHED = [
   { when: '每期推上後', name: '市場表換成當天數字', wf: 'markets.yml', how: 'Yahoo Finance；換好推回去並重新部署網站（寄信前也會再換一次）' },
   { when: '每天 02:17、05:17', name: '市場資料更新', wf: 'data.yml' },
   { when: '每週二 11:17', name: 'Threads 權杖更新', wf: 'threads.yml' },
-  { when: '每天 12:07、18:07、23:30', name: '曝光數字', wf: 'reach.yml', how: '抓各平台的觀看數和追蹤人數，給〈成果〉〈發文時間表〉；23:30 那次順便記學習紀錄的觀看快照' },
+  { when: '每天 06:07、12:07、18:07、23:30', name: '曝光數字', wf: 'reach.yml', how: '抓各平台的觀看數和追蹤人數，給〈成果〉〈發文時間表〉；23:30 那次順便記學習紀錄的觀看快照' },
   { when: '每週一 10:00', name: '文件檢查', wf: 'docs.yml' },
   { when: '每小時', name: '值班助理檢查', how: 'Apps Script healthTick → 網站 /health/tick：和〈今天〉同一套規則檢查，能修的自己修，其他叫醒 Claude、私訊 Telegram（〈助理〉分頁）' },
   { when: '每週一 00:00', name: '週一週報的資料', wf: 'research.yml', how: '抓同類型 YouTube 短片的觀看、整理訂閱與讀者意見' },
@@ -1712,6 +1713,47 @@ async function renderQuality() {
     + '<div class="grid g2"><div class="q-big"><span class="note">獨立短片</span>' + sv(so.solo) + '</div><div class="q-big"><span class="note">剪出來的精華</span>' + sv(so.cut) + '</div></div></div>' : '';
   main.innerHTML = '<h1>影片品質</h1><p class="sub">數字到 ' + md(q.last) + '</p>' + yesterdayCard(true) + soloCard + parts + o1 + gap;
   main.querySelectorAll('[data-go]').forEach(a => { a.onclick = e => { e.stopPropagation(); show(a.dataset.go); }; });
+}
+// 〈研究員〉（使用者 2026-12-27：「你直接在後台加入一個"研究員"吧」）：為什麼有些影片會爆，用自己的數據驗證論文的說法。只回報，不改寫稿規則、不改發片
+// 資料：tool/researcher.js（部署時寫進 bot.json 的 researcher）
+async function renderResearcher() {
+  const head = '<h1>研究員</h1>';
+  main.innerHTML = head + '<div class="card"><div class="sk"></div><div class="sk"></div></div>';
+  let r; try { const bot = await fetch('/admin/data/bot.json', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : {}); r = bot.researcher; } catch (e) { return fail(e); }
+  if (CUR !== 'researcher') return;
+  if (!r) { main.innerHTML = head + '<div class="card"><p>還沒有資料（下一次部署後會出現）</p></div>'; return; }
+  const V = { yes: ['看得出差別', 'active'], maybe: ['有跡象，還不確定', 'pending'], no: ['看不出差別', ''], wait: ['收集中', ''] };
+  const yes = r.signs.filter(s => s.verdict === 'yes'), maybe = r.signs.filter(s => s.verdict === 'maybe'), no = r.signs.filter(s => s.verdict === 'no'), wait = r.signs.filter(s => s.verdict === 'wait');
+  const names = a => a.map(s => s.name).join('、');
+  const answer = yes.length ? '爆款一開始的' + names(yes) + '就和別人不一樣' : maybe.length ? names(maybe) + '有一點跡象，還不能確定' : '還沒找到能提早看出爆款的訊號';
+  const kpi = (n, t) => '<div class="kpi"><b>' + n + '</b><span>' + t + '</span></div>';
+  const top = '<div class="card hm-0"><h2>' + esc(answer) + '</h2><p class="note">' + [no.length ? names(no) + '比過了，爆款和一般影片看不出差別' : '', wait.length ? names(wait) + '還在收集' : ''].filter(Boolean).join('；') + '</p>'
+    + '<div class="grid kp2 rr-k">' + kpi(r.hits + ' 支', '爆款（' + nfmt(r.hitAt) + ' 次以上）') + kpi(r.total + ' 支', '看過的影片') + '</div></div>';
+
+  const lab = b => b.to == null ? nfmt(b.from) + ' 次以上' : b.from ? nfmt(b.from) + '–' + nfmt(b.to) + ' 次' : '不到 ' + nfmt(b.to) + ' 次';
+  const wide = r.gap.above && r.gap.below && r.gap.above > r.gap.below * 2;
+  const dist = '<div class="card"><h2>' + (wide ? '不是爆，就是普通，中間沒有' : '觀看次數分布') + '</h2>'
+    + (wide ? '<p class="note">' + nfmt(r.gap.below) + ' 到 ' + nfmt(r.gap.above) + ' 次之間一支都沒有，像是有一道關卡，過了平台才大量推</p>' : '')
+    + hbars(r.dist.map(b => ({ label: lab(b), value: b.n, c: b.from >= r.hitAt ? 'var(--acc)' : 'var(--edge)' })), ' 支')
+    + '<details class="how"><summary>怎麼算</summary><p class="note">Facebook 中文影片，' + md(r.from) + '起、發出滿一天的，數字是最近一次抓到的觀看。關卡是從分布推測的，Facebook 沒有公布</p></details></div>';
+
+  const side = (t, g, s) => '<span>' + t + ' <b>' + g.med + s.unit + '</b><small>' + g.n + ' 支</small></span>';
+  const signs = '<div class="card"><h2>剛發出 ' + r.earlyH + ' 小時，看得出來嗎</h2>'
+    + r.signs.map(s => '<div class="rr-row"><div class="rr-h"><b>' + esc(s.name) + '</b><span class="tag ' + V[s.verdict][1] + '">' + V[s.verdict][0] + '</span></div>'
+      + (s.verdict === 'wait' ? '<span class="note">爆款 ' + s.hit.n + '／' + r.minN + ' 支・一般 ' + Math.min(s.rest.n, r.minN) + '／' + r.minN + ' 支</span>' : '<div class="rr-v">' + side('爆款', s.hit, s) + side('一般', s.rest, s) + '</div>') + '</div>').join('')
+    + '<details class="how"><summary>怎麼算</summary><p class="note">只看還沒爆之前的第一筆數字，都是中位數，每百人是每 100 個看到的人。只比 30 秒以內的短片，不到 ' + r.tried + ' 次的 ' + r.dead + ' 支不比，因為平台幾乎沒推。兩邊各滿 ' + r.minN + ' 支才比，差別要大到不像運氣才算（一次看 ' + r.signs.length + ' 項，標準跟著變嚴）。看不出差別不等於沒有關係，也可能是支數還太少</p></details></div>';
+
+  const a = r.share.hit, b = r.share.rest;
+  const share = a.n ? '<div class="card"><h2>爆款不像是靠分享傳開的</h2><p class="note">爆款有 ' + nfmt(a.reach) + ' 人看到，只有 ' + nfmt(a.shares) + ' 次分享' + (a.n < r.minN ? '；目前只有 ' + a.n + ' 支有紀錄，還不能下定論' : '') + '</p>'
+    + '<table class="tbl rr-t"><tr><th>每千人</th><th>爆款</th><th>一般</th></tr>' + [['分享', 'sharesPer1k'], ['按讚', 'likesPer1k'], ['新追蹤', 'followsPer1k']].map(x => '<tr><td>' + x[0] + '</td><td><b>' + a[x[1]].toFixed(1) + '</b></td><td>' + (b.n ? b[x[1]].toFixed(1) : '—') + '</td></tr>').join('')
+    + '<tr><td>支數</td><td>' + a.n + '</td><td>' + b.n + '</td></tr></table></div>' : '';
+  const shareOk = a.n && a.sharesPer1k != null && a.sharesPer1k < 5;  // 分享多到可能是傳開的時候，標題就不成立，不顯示
+
+  const hr = h => h < 1 ? Math.round(h * 60) + ' 分鐘' : (h % 1 ? h.toFixed(1) : h) + ' 小時';
+  const starts = r.starts.length ? '<div class="card"><h2>每一支爆款怎麼開始</h2>' + r.starts.map(s => '<div class="rr-row"><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a><span class="note">' + md(s.date) + '・' + (s.first ? '發出 ' + hr(s.first.h) + ' ' + nfmt(s.first.v) + ' 次 → ' : '爆之前沒有紀錄 → ') + '<b style="color:var(--ink)">' + nfmt(s.last.v) + ' 次</b></span></div>').join('') + '</div>' : '';
+
+  const papers = r.papers ? '<div class="card"><h2>論文怎麼說</h2>' + r.papers.items.map(p => '<div class="rr-row"><span class="note">' + esc(p.q) + '</span><p>' + esc(p.say) + '</p><span class="note">限制：' + esc(p.limit) + '・<a href="' + esc(p.url) + '" target="_blank" rel="noopener" style="font-size:13px;font-weight:400;color:var(--muted);text-decoration:underline">' + esc(p.src) + '</a></span></div>').join('') + '</div>' : '';
+  main.innerHTML = head + '<p class="sub">數字到 ' + md(new Date(Date.parse(r.updated) + 8 * 3600e3).toISOString().slice(0, 10)) + '</p>' + top + signs + dist + (shareOk ? share : '') + starts + papers;
 }
 // 資料和〈今天的流程〉同一份（loadToday：overview、GitHub、過去各期、曝光數字），讀過就先畫，超過 30 秒在背景更新
 async function renderHome(force) {
@@ -2822,7 +2864,7 @@ function renderFlow() {
       '早上那支不能超過 ' + F.mainMax + ' 秒；每一支都要在網址上打得開才會發', '做失敗：早上那支值班助理重做一次；沒額度就等台北 16:10 自動補做'],
     ['發布', 'out', '時間到自動發到 Facebook、YouTube，並在 Facebook 留言放訂閱連結',
       '發之前先看有沒有發過，不會重複；一個平台失敗不影響另一個', '30 秒後再試一次。過 ' + F.clipRetryMin + ' 分鐘還沒有任何紀錄，自動補發一次並私訊你'],
-    ['看成績', 'data', '每天台北 12:07、18:07、23:30 抓觀看、看完率、新追蹤，記下來給之後寫稿參考',
+    ['看成績', 'data', '每天台北 06:07、12:07、18:07、23:30 抓觀看、看完率、讚、留言、分享、新追蹤，記下來給之後寫稿參考',
       '昨天沒有一支破 3,000 次、加起來也不到 5,000 次，就是流量警示', '私訊你，隔天寫稿照警示換方向'],
   ];
   const flow = '<ol class="fw">' + steps.map(([t, c, d, chk, bad], i) => '<li><span class="fw-n ' + c + '">' + (i + 1) + '</span><div class="fw-m"><b>' + t + '</b><p>' + d + '</p></div>'
@@ -3085,9 +3127,9 @@ async function renderMSet(force) {
 // 2026-12-25 使用者同意「選單收乾淨」：10 項變 8 項，沒有列在選單、只能打網址的 8 頁併進最接近的一項（研究有等他決定的提案，不能找不到）。每一頁都要在這裡，tool/test_admin_nav.js 會檢查
 const NAV_FIVE = [['home', '首頁', [['首頁', ['home']]]],
   ['content', '內容', [['發文時間表', ['schedule']], ['影片', ['videos']], ['運作流程', ['flow', 'today', 'log', 'how']]]],
-  ['data', '數據', [['影片品質', ['quality', 'topics', 'research', 'iterate', 'assist']], ['成果', ['reach', 'audience']], ['訂閱者', ['subs', 'growth', 'feedback', 'menu']]]],
+  ['data', '數據', [['影片品質', ['quality', 'researcher', 'topics', 'research', 'iterate', 'assist']], ['成果', ['reach', 'audience']], ['訂閱者', ['subs', 'growth', 'feedback', 'menu']]]],
   ['set', '設定', [['設定', ['team', 'quota']]]]];
-const PAGE_NAME = { home: '首頁', quality: '影片品質', quota: '額度', flow: '出片流程', topics: '選題', iterate: '自動迭代', research: '研究', schedule: '發文時間表', videos: '影片', reach: '成果', audience: '受眾',
+const PAGE_NAME = { home: '首頁', quality: '影片品質', researcher: '研究員', quota: '額度', flow: '出片流程', topics: '選題', iterate: '自動迭代', research: '研究', schedule: '發文時間表', videos: '影片', reach: '成果', audience: '受眾',
   mhome: '首頁', mqueue: '排程', mposts: '文章', msrc: '追蹤頻道', mset: '設定',
   subs: '訂閱者', growth: '訂閱人數', feedback: '讀者意見', menu: '主題熱度', today: '今天的流程', log: '每日紀錄', assist: '助理', team: '管理者', how: '整個專案' };
 // 供應鏈分析：頂條切換平台，左邊選單換成這一組
@@ -3097,7 +3139,7 @@ const PF_NAME = { five: '早上五分鐘', morning: '供應鏈分析' };
 let PF = (() => { try { return localStorage.getItem('fm_admin_last') === 'morning' ? 'morning' : 'five'; } catch (e) { return 'five'; } })();
 let NAV = NAV_FIVE, ENTRIES = [], PAGES = [];
 const entryOf = id => ENTRIES.find(e => e[1].includes(id));
-const TABS = { home: renderHome, quality: renderQuality, quota: renderQuota, topics: renderTopics, schedule: renderSchedule, today: renderToday, audience: renderAudience, subs: renderSubs, growth: renderGrowth, videos: renderVideos, reach: renderReach, research: renderResearch, iterate: renderIterate, feedback: renderFeedback, menu: renderMenu, log: renderLog, assist: renderAssist, team: renderTeam, how: renderHow, flow: renderFlow, mhome: renderMHome, mqueue: renderMQueue, mposts: renderMPosts, msrc: renderMSrc, mset: renderMSet };
+const TABS = { home: renderHome, quality: renderQuality, researcher: renderResearcher, quota: renderQuota, topics: renderTopics, schedule: renderSchedule, today: renderToday, audience: renderAudience, subs: renderSubs, growth: renderGrowth, videos: renderVideos, reach: renderReach, research: renderResearch, iterate: renderIterate, feedback: renderFeedback, menu: renderMenu, log: renderLog, assist: renderAssist, team: renderTeam, how: renderHow, flow: renderFlow, mhome: renderMHome, mqueue: renderMQueue, mposts: renderMPosts, msrc: renderMSrc, mset: renderMSet };
 let CUR = '';
 // 頁首高度（手機上分頁會換行），給黏在上面的篩選列用
 const setHH = () => document.documentElement.style.setProperty('--hh', ($('header') ? $('header').offsetHeight : 56) + 'px');
@@ -3126,7 +3168,7 @@ function show(tab) {
 }
 // ===== 左邊的選單（2026-12-04，使用者：學 FB 整個後台）=====
 // 像 Facebook 商業套件：桌機固定在左邊，一類一個小標題；手機（1000px 以下）收起來，按左上角 ☰ 打開
-const ICON = { flow: 'M4 4h6v5H4zM14 15h6v5h-6zM7 9v4a2 2 0 0 0 2 2h5M14 4h6v5h-6zM17 9v6', home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', quality: 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z', topics: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z', iterate: 'M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2', schedule: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h3M8 17h6', videos: 'M4 5h16v14H4zM10 9l5 3-5 3z', reach: 'M4 19V5M4 19h16M7 15l4-4 3 3 5-6', audience: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .7 3 2.8 3 6',
+const ICON = { researcher: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L21 21', flow: 'M4 4h6v5H4zM14 15h6v5h-6zM7 9v4a2 2 0 0 0 2 2h5M14 4h6v5h-6zM17 9v6', home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', quality: 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z', topics: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z', iterate: 'M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2', schedule: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h3M8 17h6', videos: 'M4 5h16v14H4zM10 9l5 3-5 3z', reach: 'M4 19V5M4 19h16M7 15l4-4 3 3 5-6', audience: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .7 3 2.8 3 6',
   growth: 'M4 19h16M7 16V11M12 16V7M17 16V4', research: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3', subs: 'M4 6h16M4 12h16M4 18h10', feedback: 'M4 5h16v11H9l-5 4z', menu: 'M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 2 3 3 3 0-2 0-4 0-6z',
   today: 'M5 6h6v5H5zM13 13h6v5h-6zM8 11v4h5', log: 'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5', assist: 'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z', team: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', how: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5v.5' };
 const iconSVG = id => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' + (ICON[id] || ICON.how) + '"/></svg>';

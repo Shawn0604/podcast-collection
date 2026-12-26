@@ -19,6 +19,8 @@ on:
       - issues/*/b/short.json
       - tool/build_site.js
       - tool/admin_bundle.js
+      - tool/researcher.js
+      - research/papers.json
       - notes/weekly/**
       - data/research/**
       - data/learning/**

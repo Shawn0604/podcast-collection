@@ -50,6 +50,8 @@ jobs:
         run: node tool/test_health.mjs
       - name: 學習紀錄測試
         run: node tool/test_learning.js
+      - name: 後台〈研究員〉測試（爆款和一般影片的比較）
+        run: node tool/test_researcher.js
       - name: 社群紀錄測試（連不上 Apps Script 不乾等）
         run: node tool/test_social_log.js
       - name: 每週重算出片邏輯的測試

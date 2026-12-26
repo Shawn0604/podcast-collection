@@ -1,0 +1,11 @@
+{
+ "_說明": "後台〈研究員〉的論文清單（使用者 2026-12-27：研究影片怎麼擴散）。只放讀過原文的；limit 寫清楚哪裡不能直接套用。tool/researcher.js 讀",
+ "read": "2026-12-27",
+ "items": [
+  { "q": "新影片怎麼被看到", "say": "Facebook Reels 會留名額給還沒滿 1 萬人看過的新影片，先試再說", "limit": "沒有公布名額多少、怎麼算過關", "src": "Meta，2024，Epinet for Content Cold Start", "url": "https://arxiv.org/html/2412.04484v1" },
+  { "q": "試完怎麼擴大", "say": "先給追蹤者看，再推給和「有反應的人」喜好相近的人，效果比沿著朋友圈擴散好將近一倍", "limit": "Meta 的人寫的，但沒寫明是不是用在 Reels", "src": "Meta，2025，SocRipple", "url": "https://arxiv.org/pdf/2508.07241" },
+  { "q": "是一傳十、十傳百嗎", "say": "看了十億次擴散，影片紅不紅和「一傳十」幾乎無關，主要看最大的那一次推送", "limit": "Twitter 的資料，那時還不是演算法推薦", "src": "Goel 等人，2016，Management Science", "url": "https://www.5harad.com/papers/twiral.pdf" },
+  { "q": "能不能事先看出來", "say": "內容、作者、過去成績全部放進去，也只能解釋不到一半，只看內容幾乎沒有預測力", "limit": "Twitter 的資料，不是短影音", "src": "Martin 等人，2016，WWW", "url": "https://arxiv.org/pdf/1602.01013" },
+  { "q": "平台看哪些反應", "say": "排序時會預測這個人會不會看完、看多久、按讚、分享、滑走", "limit": "沒有公布各項的比重", "src": "Meta 官方說明，2026/12/16 更新", "url": "https://transparency.meta.com/features/explaining-ranking/fb-reels/" }
+ ]
+}

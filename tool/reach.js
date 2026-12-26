@@ -191,8 +191,9 @@ async function fbPostStats(G, q, id, video) {
     try { raw = rawOf(await getJson(G + '/' + id + '/insights?metric=' + metric + '&' + q, 'Facebook 洞察報告')); break; } catch (e) { /* 換下一種 */ }
   }
   if (!raw || raw.post_media_view === undefined) return null;
-  const n = v => Number(v) || 0, clicks = raw.post_clicks_by_type || {}, act = raw.post_activity_by_action_type || {};
-  const extra = { reach: n(raw.post_total_media_view_unique), link: n(clicks['link clicks']), likes: n(act.like), cm: n(act.comment), sh: n(act.share) };
+  const n = v => Number(v) || 0, clicks = raw.post_clicks_by_type || {}, act = raw.post_activity_by_action_type;
+  // 互動那一項有回傳、但沒有讚＝真的是 0；整項沒回傳＝不知道，不寫（2026-12-27：寫成 0 會被當成「沒有人按讚」拿去比）
+  const extra = Object.assign({ reach: n(raw.post_total_media_view_unique), link: n(clicks['link clicks']) }, act && typeof act === 'object' ? { likes: n(act.like), cm: n(act.comment), sh: n(act.share) } : {});
   const ag = raw.post_video_view_time_by_age_bucket_and_gender, rg = raw.post_video_view_time_by_region_id, ct = raw.post_video_view_time_by_country_id;
   const aud = ag && typeof ag === 'object' ? { ag, rg: rg || {}, ct: ct || {} } : null;
   if (aud) Object.assign(extra, audOf(aud));

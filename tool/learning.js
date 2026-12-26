@@ -3,6 +3,7 @@
 //
 //   node tool/learning.js snapshot <rows.json>   把 reach.js 這次抓到的每則貼文觀看數記成一筆快照（data/learning/views.json）
 //                                                 觀看數會一直累積，所以要記「發出後第幾小時是多少」，才能公平地比「發出後 24 小時、3 天」
+//   node tool/learning.js early <rows.json>      每支影片剛發出那幾次的讚、留言、分享、看完率（data/learning/early.json），後台〈研究員〉用（2026-12-27）
 //   node tool/learning.js table                  整理成 data/learning/table.json：每則貼文的 24 小時／3 天觀看＋這支短影音的特徵，
 //                                                 和各特徵、各平台的中位數比較（週一週報的「學到什麼」讀它）
 // 特徵分兩種：程式自己算得出來的（標題長度、問句、數字、引號、星期幾、幾點發、場數…），
@@ -59,6 +60,43 @@ function snapshot(file, now) {
   db.updated = new Date(at).toISOString();
   fs.mkdirSync(DIR, { recursive: true });
   fs.writeFileSync(path.join(DIR, 'views.json'), JSON.stringify(db));
+  return added;
+}
+
+// 剛發出時的數字（2026-12-27 使用者：「把讚、留言、分享存進分析資料」）：影片會不會被大量推送，要拿「還沒被推之前」的數字比，
+// 事後的看完率、讚會跟著推送變，不能拿來當原因。reach.yml 每次抓完都記（views.json 只在深夜記一次，白天發的第一筆常常已經十幾小時）
+// early＝發出後 24 小時內每次抓到的；last＝最近一次（FB 只抓得到最近 14 天，之後就停在最後那筆）。不刪舊的：爆款很少，要累積
+const EARLY_HOURS = 24;
+function reading(r, h) {
+  const x = r.extra || {}, o = { h, v: Number(r.value) || 0 };
+  const put = (k, v) => { if (v !== undefined && v !== null && !isNaN(Number(v))) o[k] = Number(v); };  // 平台沒給就不寫，不能當成 0
+  put('pct', x.pct); put('reach', x.reach); put('follows', x.follows); put('likes', x.likes);
+  put('comments', x.cm !== undefined ? x.cm : x.comments); put('shares', x.sh !== undefined ? x.sh : x.shares);
+  return o;
+}
+function early(file, now) {
+  const src = readJson(file, null);
+  if (!src || !Array.isArray(src.rows)) throw new Error('讀不到 ' + file);
+  const at = Date.parse(src.fetched_at || '') || now || Date.now(), f = path.join(DIR, 'early.json');
+  const db = fs.existsSync(f) ? readJson(f, null) : { posts: {} };
+  if (!db || !db.posts) throw new Error('early.json 讀不懂，不覆蓋');  // 累積的紀錄不能因為一次壞檔就清空
+  let added = 0;
+  for (const r of src.rows) {
+    if (r.kind !== 'post' || r.type !== 'video' || !r.item || !r.platform || isNaN(Date.parse(r.published || ''))) continue;  // 沒有發出時間就算不出第幾小時
+    const k = r.platform + '|' + r.item, h = Math.round((at - Date.parse(r.published)) / H * 10) / 10;
+    if (h < 0) continue;
+    const p = db.posts[k] = db.posts[k] || { early: [] }, x = r.extra || {};
+    Object.assign(p, { platform: r.platform, date: r.date, published: r.published, title: r.title || p.title || '', url: r.url || p.url || '' });
+    if (x.len_s) p.len = x.len_s;
+    if (x.clip) p.clip = x.clip;
+    const o = reading(r, h), prev = p.early[p.early.length - 1];
+    if (h <= EARLY_HOURS && (!prev || h - prev.h >= 0.5)) { p.early.push(o); added++; }
+    if (!p.last || h >= p.last.h) p.last = o;
+  }
+  db.updated = new Date(at).toISOString();
+  fs.mkdirSync(DIR, { recursive: true });
+  // 一支一行：每次只有動到的那幾行會變
+  fs.writeFileSync(f, '{"updated":' + JSON.stringify(db.updated) + ',"posts":{\n' + Object.keys(db.posts).map(k => JSON.stringify(k) + ':' + JSON.stringify(db.posts[k])).join(',\n') + '\n}}\n');
   return added;
 }
 
@@ -195,8 +233,9 @@ if (require.main === module) {
   const [cmd, arg] = process.argv.slice(2);
   try {
     if (cmd === 'snapshot') console.log('學習紀錄：新增 ' + snapshot(arg) + ' 筆快照');
+    else if (cmd === 'early') console.log('前幾小時紀錄：新增 ' + early(arg) + ' 筆');
     else if (cmd === 'table') console.log('學習紀錄表：' + JSON.stringify(table()));
-    else { console.error('用法：node tool/learning.js snapshot <rows.json> ｜ table'); process.exit(2); }
+    else { console.error('用法：node tool/learning.js snapshot <rows.json> ｜ early <rows.json> ｜ table'); process.exit(2); }
   } catch (e) { console.error(e.message); process.exit(1); }
 }
-module.exports = { openingOf, snapshot, table, at, features, median, DIR };
+module.exports = { openingOf, snapshot, early, table, at, features, median, DIR };

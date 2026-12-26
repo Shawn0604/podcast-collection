@@ -64,12 +64,23 @@ reach.yml 每天台北 23:30：各平台觀看數 → 試算表（後台「曝�
 2. **第二階段：一次試一件事**。每個實驗兩週、一個變數（第一個候選：R2「人名＋職稱：原話」標題），不同天輪流用；開始前使用者同意
 3. **第三階段：在核准的選項裡自動調整比例**（像 Duolingo 的做法：表現好的多用、保留一點機會給其他），連續兩週變差自動退回並通知；使用者只核准新的選項
 
+## 研究員（2026-12-27）
+
+使用者：「你直接在後台加入一個"研究員"吧」。後台〈影片品質 › 研究員〉，程式 [tool/researcher.js](../tool/researcher.js)，部署時算進 `bot.json`。**只回報，不改寫稿規則、不改發片、不接自動實驗。**
+
+- 要回答的：為什麼有些影片會被平台大量推。看完率、讚會跟著推送一起變，所以只拿「還沒爆之前」的第一筆數字比，不用最後的數字倒推
+- 爆款＝Facebook 觀看 5,000 次以上（中文影片，2026-12-02 起、滿一天）。我們的影片 2,029 到 6,922 次之間一支都沒有，門檻往上往下調都不影響誰是爆款
+- 比的是 30 秒以內的短片、發出 6 小時內的第一筆、那時候還沒到 5,000 次。最後不到 30 次的不比：平台幾乎沒推是另一個問題，放進去每小時觀看會看起來有差（p 0.011，拿掉後 0.071）
+- 兩邊各滿 5 支才比；用名次做隨機重排檢定，p 小於 0.05 除以項數（5 項）才寫「看得出差別」，介於中間寫「有跡象，還不確定」。看不出差別不等於沒有關係，也可能是支數太少
+- 論文清單在 [research/papers.json](../research/papers.json)，只放讀過原文的，每一篇都寫不能直接套用的地方
+
 ## 檔案
 
 | 檔案 | 內容 |
 |---|---|
 | `data/learning/views.json` | 每則貼文的快照 `{ platform, item, date, published, type, title, url, snaps: [{ h, v }] }`；`audience`（2026-12-04）：各平台每天的追蹤人數 `{ facebook: { 日期: 人數 } }`（reach.js 的 audience 列，23:30 那次記）；都只留 60 天 |
 | `data/learning/table.json` | 每則貼文的 `views_24h`、`views_72h`、短影音 `features`、`labels`、`watch`（2026-12-02：平均看幾秒、看完 %、IG 前 3 秒滑走；2026-12-04 起 FB 影片多 `ret` 留存曲線，每個點還剩幾 %，平均分在 `len_s` 上）；`fb`（2026-12-03：Facebook 看到的人 `reach`、看了影片後追蹤 `follows`、每千人追蹤 `per1k`，看到的人不到 100 不算）；`compare` 各特徵的觀看中位數、看完 % 中位數（`median_pct`）和每千人追蹤中位數（`median_per1k`）；`follow_rate` 最近 7、14 天 FB 短影音的每千人追蹤（合計除合計，key `7d|zh|all`、`main`、`clip`；**2026-12-03 起的主指標**）；`followers`（2026-12-04）：各平台追蹤人數 `{ latest, date, d1 比前一天, d7 比 7 天前, d28, series 最近 30 天 }`，`followers.facebook` 是成長清單的北極星；`coverage` 量到多少 |
+| `data/learning/early.json` | 每支影片剛發出時的數字（2026-12-27，每次抓完都記）：`{ platform, date, published, title, url, len, clip, early: [{ h, v, pct, reach, follows, likes, comments, shares }], last }`；`early` 是發出 24 小時內每次抓到的，`last` 是最近一次；平台沒給的欄位不寫，不當成 0；不刪舊的。12/27 以前的從 `views.json` 的歷史補進來，沒有讚、留言、分享 |
 | `data/learning/labels.json` | 週一週報替每支短影音標的特徵，key＝`日期|zh`／`日期|en` |
 | [routine/playbook-shorts.md](../routine/playbook-shorts.md) | 學到的規則、狀態、證據、改動紀錄 |
 | [research/experiments.json](../research/experiments.json)、[docs/experiments.md](experiments.md) | 2026-12-05 起的自動實驗：每天兩支一 A 一 B，[tool/experiments.js](../tool/experiments.js) 每晚自動決定、自動套用（取代週一才判斷、14 天才結束的寫稿實驗） |
@@ -77,4 +88,4 @@ reach.yml 每天台北 23:30：各平台觀看數 → 試算表（後台「曝�
 | [research/logic-rules.json](../research/logic-rules.json)、`data/research/logic-check.json` | 每週一自動重算出片邏輯（[tool/logic_check.js](../tool/logic_check.js)）：每條規則怎麼量、同類基準；這週的結果；同類和我們自己的資料都同意才由週報第一段照 [routine/logic-check-prompt.txt](../routine/logic-check-prompt.txt) 直接改（記在 short-logic.md〈修改紀錄〉），不一致的排進 A/B 實驗（[experiments.md](experiments.md)） |
 | [routine/learning-prompt.txt](../routine/learning-prompt.txt) | 週一週報第四段的做法 |
 
-本機測試：`node tool/test_learning.js`。限制：Telegram 的觀看數是頻道網頁上的數字；發出時間沒有時當作台北 08:30。
+本機測試：`node tool/test_learning.js`、`node tool/test_researcher.js`。限制：Telegram 的觀看數是頻道網頁上的數字；發出時間沒有時當作台北 08:30。

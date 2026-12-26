@@ -13,6 +13,9 @@ on:
     # 白天多抓兩次（2026-12-04，使用者同意：後台〈發文時間表〉白天就看得到早上影片、精華的觀看）：台北 12:07、18:07。只更新曝光數字，不記學習紀錄
     - cron: '7 4 * * *'
     - cron: '7 10 * * *'
+    # 2026-12-27：再加一次，只為了抓到早上那幾支剛發出時的讚、留言、分享（tool/learning.js early）。GitHub 排程實際常晚 4–7 小時，
+    # 原本三次大約落在台北 19 點、0 點半、4 點，台北 6–12 點發的影片第一筆都超過 10 小時
+    - cron: '7 22 * * *'
   workflow_dispatch:
     inputs:
       dry:
@@ -66,6 +69,20 @@ jobs:
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
           git add state/interview.json
           git commit -q -m "深度訪談自動暫停"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+      # 前幾小時紀錄（2026-12-27，使用者：「把讚、留言、分享存進分析資料」）：每次抓完都記，後台〈研究員〉用。只記數字，不影響寫稿和發片；
+      # 這一步失敗不影響曝光數字。GITHUB_TOKEN 推的不會觸發網站部署
+      - name: 前幾小時紀錄
+        if: ${{ !inputs.dry }}
+        continue-on-error: true
+        run: |
+          git pull --rebase -q || true
+          node tool/learning.js early /tmp/reach-rows.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add data/learning/early.json
+          if git diff --cached --quiet; then echo "沒有變化"; exit 0; fi
+          git commit -q -m "前幾小時紀錄 $(TZ=Asia/Taipei date '+%F %H:%M')"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
       # 學習紀錄：曝光數字寫進試算表以後才做；這一步失敗不影響曝光數字。
       # 只在 23:30 那次（和手動）記：快照 6 小時內只記一次，白天也記的話 23:30 那筆會被跳過；也不會多推一次 commit 觸發網站部署

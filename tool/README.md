@@ -58,7 +58,7 @@
 | [growth_rank.js](growth_rank.js) | 每週模仿檢討（使用者電腦上的 Claude 排程）、[admin_bundle.js](admin_bundle.js) | 起號成長排行（使用者 2026-12-05）：讀 `research/growth-watch.json`，算每個帳號每天增加的追蹤（兩次紀錄相隔 5 天以上用實測，不然用追蹤數 ÷ 開始發片天數估計），同類、起號不久的才排名，前 3 名是這週的學習對象。`node tool/growth_rank.js` 印排行、`--json` 印 JSON；後台〈研究〉〈起號成長排行〉 |
 | [fetch_shorts.js](fetch_shorts.js) | [research.yml](../.github/workflows/research.yml) | 短影音研究員的資料：抓 `research/shorts-watchlist.json` 每個 YouTube 頻道最新的 Shorts 和觀看次數，算出比該頻道中位數好 2.5 倍以上的，附上我們自己最近 14 天的短影音數字，寫進 `data/research/shorts.json`；`--check` 只印不寫。見 [docs/shorts.md](../docs/shorts.md)〈短影音研究員〉 |
 | [weekly_data.js](weekly_data.js) | [research.yml](../.github/workflows/research.yml) | 週一週報的資料：後台的訂閱、來源、曝光、網站造訪、評分、想追，加上 Threads／Facebook／Instagram 貼文底下的留言（只有文字，沒有讀者名字或帳號），寫進 `data/research/weekly.json`；`--print` 只印摘要。見 [docs/weekly.md](../docs/weekly.md) |
-| [learning.js](learning.js) | [reach.yml](../.github/workflows/reach.yml) | 學習紀錄：`snapshot` 把每則貼文這次的觀看數記成「發出後第幾小時」的快照（`data/learning/views.json`）；`table` 整理成發出後 24 小時、3 天的觀看＋短影音特徵與中位數比較（`data/learning/table.json`）。見 [docs/learning.md](../docs/learning.md) |
+| [learning.js](learning.js) | [reach.yml](../.github/workflows/reach.yml) | 學習紀錄：`snapshot` 把每則貼文這次的觀看數記成「發出後第幾小時」的快照（`data/learning/views.json`）；`table` 整理成發出後 24 小時、3 天的觀看＋短影音特徵與中位數比較（`data/learning/table.json`）；`early` 每次抓完都記剛發出那幾次的讚、留言、分享、看完率（`data/learning/early.json`，2026-12-27）。見 [docs/learning.md](../docs/learning.md) |
 | [auto_experiment.js](auto_experiment.js) | 週一週報 routine | 寫稿實驗自動開始：playbook 沒有測試中的規則、至少 5 支短影音有 24 小時觀看時，開始排隊中效果最高的寫稿計畫（寫錯的跳過）；結果寫進 `research/growth/auto.json` 給後台看。見 [docs/growth-system.md](../docs/growth-system.md) |
 | [plan_action.js](plan_action.js) | [plan.yml](../.github/workflows/plan.yml)、週一週報 routine | 成長計畫的「開始執行」「不做／停止」「我做完了」，和成長研究用的 `close worked|no_effect|worse`（寫稿類一次只試一個；停止改回開始前的狀態；結束時改成採用或不採用）：改 `research/growth-plan.json` 那一項的狀態；寫稿類把規則寫進 `routine/playbook-shorts.md` 成測試中，網站類輸出要叫醒 Claude 的任務，你做類輸出步驟。見 [docs/growth-system.md](../docs/growth-system.md) |
 | [fix_branch.js](fix_branch.js) | [fix.yml](../.github/workflows/fix.yml) | 值班助理的修法（`assistant/` 分支）：照白名單分成自動上線、等使用者按合併、不能用按鈕三類；合併前在合併後的版本跑全部檢查；合併、放棄、撤回（只撤回自己做的合併）；GitHub 權杖推的不會觸發部署，所以合併後自己觸發 docs.yml、需要時 site.yml、apps-script.yml、line-richmenu.yml。見 [docs/admin.md](../docs/admin.md)〈值班助理〉 |
@@ -68,6 +68,7 @@
 | [sequel.js](sequel.js) | 寫稿 routine（6.6b）、check_short.js | 爆款續集（2026-12-07）：`routine` 印最近 2 天 FB 觸及破 5,000、還沒做續集的那支（原稿路徑、`self_review.sequel` 要寫的 of）；`validOf` 給 check_short 判斷 sequel 有沒有指到真的稿子。見 docs/reach.md〈爆款續集〉 |
 | [admin_bundle.js](admin_bundle.js) | [site.yml](../.github/workflows/site.yml) | 值班助理 bot 選單的資料（2026-12-02 加 `imitation`：最新一份 `research/imitation/*.json`、之前幾次的結論、學習對象標準與清單，給後台〈研究〉的每週模仿檢討卡片）：部署時把最新的週一週報（切成四段）、研究的特別成功短片、學習紀錄的進度、`routine/playbook-shorts.md` 的規則整理成 `_site/admin/data/bot.json`（在 Cloudflare Access 後面，`functions/telegram/webhook.js` 用 `env.ASSETS` 讀） |
 | [quality.js](quality.js) | [admin_bundle.js](admin_bundle.js) | 後台〈影片品質〉、首頁〈昨天哪一支最好〉（2026-12-18）：只用 `data/learning/table.json` 我們自己的 FB 影片（12/02 起），算 5 個大部分（選題、第 1 場、聲音、畫面、發布時段）各組的精華觀看中位數、看完率、破 1,000 支數；12/19 起每支稿子第 1 場的 `self_review.open1` 對上它的精華 1；主影片和精華每天的看完率。`node tool/quality.js` 印摘要 |
+| [researcher.js](researcher.js) | [admin_bundle.js](admin_bundle.js) | 後台〈研究員〉（2026-12-27）：用 `data/learning/early.json` 比爆款和一般影片在爆之前有沒有差別、觀看分布、分享，加上論文清單（[research/papers.json](../research/papers.json)）。只回報，不改寫稿和發片。見 [docs/learning.md](../docs/learning.md)〈研究員〉 |
 | [quota.js](quota.js) | [admin_bundle.js](admin_bundle.js) | 後台〈設定 › 額度〉（2026-12-19）：Claude、Gemini 語音／文字、YouTube、Facebook、GitHub Actions、Gmail、Cloudflare、Apps Script 每天用多少、上限、用完的備案、目前；上限是 12/19 查的，變了改這個檔 |
 | [../lib/line_card.mjs](../lib/line_card.mjs) | send_mail.js、LINE webhook | LINE 卡片版面（3 件事＋你追的更新數＋看我的全文＋下載 PDF） |
 | [line_richmenu.py](line_richmenu.py) | [line-richmenu.yml](../.github/workflows/line-richmenu.yml) | 畫 LINE 圖文選單（2500×1686），同時輸出每格的位置 `richmenu.json` |
@@ -157,6 +158,7 @@
 | [test_logic_check.js](test_logic_check.js) | `node tool/test_logic_check.js`：每週重算出片邏輯的測試（存檔、同類篩選、迴歸找得回已知倍數、判斷與改規則的條件、同一週重跑、該改沒改的警告、被擋就停、翻頁解析），不連網路 |
 | [test_social_log.js](test_social_log.js) | `node tool/test_social_log.js`：社群紀錄連不上 Apps Script 時每次最多等設定的秒數、連續 2 次就跳過，用本機假伺服器 |
 | [test_learning.js](test_learning.js) | `node tool/test_learning.js`：學習紀錄的測試（內插、6 小時內不重複記、沒有發出時間的預設、對上短影音與標籤、中位數比較、60 天清掉），不連網路 |
+| [test_researcher.js](test_researcher.js) | `node tool/test_researcher.js`：後台〈研究員〉的計算（不到 5 支不下結論、哪些影片不能拿來比、沒抓到的不當成 0），不連網路 |
 | [test_twse_close.js](test_twse_close.js) | `node tool/test_twse_close.js`：今日台股收盤的計算（用 `fixtures/twse-2026-12-04.json` 真實回應：收盤、盤中反轉、漲跌家數用股票欄、類股、一張 0050 少 2,800 元、週六回 null），不連網路 |
 | [test_traffic_alert.js](test_traffic_alert.js) | `node tool/test_traffic_alert.js`：流量警示的門檻、原因判斷、私訊稿和寫稿 routine 看到的字（docs.yml） |
 | [test_viral_alert.js](test_viral_alert.js) | `node tool/test_viral_alert.js`：爆量提醒挑哪幾支、同一支只提醒一次、私訊稿（docs.yml） |
