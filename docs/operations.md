@@ -58,7 +58,7 @@
 | `CF_ANALYTICS_TOKEN` | 讀網站流量（Cloudflare 帳戶權杖 fiveminute-analytics-read，權限只有 Account Analytics → Read，不會到期；2026-11-26 建立） | reach.yml（[reach.md](reach.md)） |
 | `CLASPRC_JSON` | fiveminute.brief 的 clasp 登入檔，自動部署 Apps Script | apps-script.yml |
 | `LINE_CHANNEL_SECRET` | 驗證 LINE 送來的訊息是真的 | site.yml → Cloudflare |
-| `LINE_CHANNEL_ACCESS_TOKEN` | 推 LINE 訊息、回覆、設定圖文選單、後台讀推播用量 | mail.yml、site.yml、line-richmenu.yml |
+| `LINE_CHANNEL_ACCESS_TOKEN` | 推 LINE 訊息、回覆、設定圖文選單、後台讀推播用量 | mail.yml、site.yml、line-richmenu.yml、line-check.yml |
 | `ACCESS_TEAM`、`ACCESS_AUD` | 後台 API 驗證 Cloudflare Access 簽章用（團隊網域、應用程式 AUD）；可另設 `ADMIN_EMAILS` | site.yml → Cloudflare |
 | `MAIL_DISPATCH_TOKEN` | 後台「寄測試信」「補寄」按鈕觸發 mail.yml 用；fine-grained、只有這個 repo 的 Actions: Read and write（見 [admin.md](admin.md)） | site.yml → Cloudflare |
 | `YOUTUBE_CLIENT_ID`、`YOUTUBE_CLIENT_SECRET`、`YOUTUBE_REFRESH_TOKEN` | YouTube Shorts 上傳（Google Cloud 專案的電腦版 OAuth 用戶端＋fiveminute.brief 授權的 refresh token；`node tool/youtube.js setup` 寫入，見 [youtube.md](youtube.md)） | short.yml |

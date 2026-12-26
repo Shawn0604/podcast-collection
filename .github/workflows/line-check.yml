@@ -1,0 +1,28 @@
+# 改了 LINE 卡片（每天推的卡片、影片卡）就用 LINE 的驗證 API 檢查格式：不發訊息、不算額度（tool/check_line.js）。
+# 不限 main：分支推上來就先驗，過了再進 main。
+name: line check
+
+on:
+  push:
+    paths:
+      - lib/line_card.mjs
+      - tool/line_video.js
+      - tool/check_line.js
+      - .github/workflows/line-check.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tool/check_line.js
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}

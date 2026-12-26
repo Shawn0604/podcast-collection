@@ -31,6 +31,7 @@
 | **boss mail** | [boss_mail.yml](boss_mail.yml) | 每天墨爾本 06:30 寄（半夜起每小時叫一次，太早就等，一天只寄一封）；手動 | 〈統整〉每天早上的後台報告（昨天的觀看、要處理的事、今天的英文、一件值得知道的事、76 人的比賽），只寄給 Shawn 自己（`tool/boss_mail.mjs`），和訂閱者的日報無關 | `GMAIL_USER`、`GMAIL_APP_PASSWORD`、`CAREER_KEY`、`SEND_API_KEY` |
 | **short** | [short.yml](short.yml) | routine 推了新的 `issues/*/short.json`（今天那一期才發）或 `issues/*/en/short.json`、`issues/*/b/short.json`（傍晚那支，2026-12-03 起；都只產生影片）；Apps Script 紐約早上 8 點觸發英文版發文、台北 17 點起觸發傍晚那支發文（`scheduled=yes`）；手動（`action`：build、post、check；`issue` 可填 `example`、`example-en`） | 每日短影音：檢查稿子 → 語音（中文 Gemini、英文 Kokoro）＋畫面合成 MP4 → 放上 Pages 專案 fiveminute-shorts → 貼到 Threads、Facebook、Instagram Reels、Telegram（中文版中文頻道、英文版英文頻道）。見 [docs/shorts.md](../../docs/shorts.md) | `GEMINI_API_KEY`；沿用 `CLOUDFLARE_*`、`THREADS_*`、`TELEGRAM_*`、`SEND_API_KEY` |
 | **line rich menu** | [line-richmenu.yml](line-richmenu.yml) | `tool/line_richmenu.*` 有改時；手動 | 畫中英文兩個圖文選單、上傳；中文設成預設，英文由 `lib/line_menu.mjs` 個別接給英文讀者 | `LINE_CHANNEL_ACCESS_TOKEN` |
+| **line check** | [line-check.yml](line-check.yml) | LINE 卡片的程式有改時（任何分支）；手動 | 把每天推的卡片送 LINE 驗證 API 檢查格式，不發訊息 | `LINE_CHANNEL_ACCESS_TOKEN` |
 | **docs** | [docs.yml](docs.yml) | main 上的文件、`apps-script/Code.gs`、`functions/`、`site/index.html`、`tool/`、`research/experiments.json` 有改時；每週一台北 10:00；手動 | 推上來時跑 `node tool/check_docs.js`（文件對程式碼）、`node tool/check_experiments.js`（實驗結果只能由程式寫）、程式語法檢查、`node tool/test_code_gs.js`（Apps Script 流程測試）、`node tool/test_instagram.js`；每週一和手動時另外跑 `node tool/check_api.js`（對正式站做 55 項唯讀檢查） | 不需要 |
 
 ## mail 的手動參數
