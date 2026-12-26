@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-25T22:51:52.127Z",
+ "fetched_at": "2026-12-26T01:10:08.606Z",
  "date": "2026-12-26",
  "seed_run": false,
  "active": {
@@ -176,7 +176,7 @@
     "title": "【會員專屬 – 專題影片】AI的雙重悖論",
     "url": "https://www.youtube.com/watch?v=4L2qIz7RP-8",
     "views": "",
-    "ago": "3 天前",
+    "ago": "4 天前",
     "first_seen": "2026-12-22"
    },
    {
@@ -184,7 +184,7 @@
     "title": "【會員專屬 – 專題影片】當輝達不再 只是賣鏟子",
     "url": "https://www.youtube.com/watch?v=_cNJTI-UHPE",
     "views": "",
-    "ago": "3 天前",
+    "ago": "4 天前",
     "first_seen": "2026-12-22"
    }
   ],
@@ -194,7 +194,7 @@
     "title": "保障西藏自治、守護世界和平⋯中華民國憲法，開了多少空頭支票？改掉真的會比較好嗎？ft. 法律白話文運動 珞亦《強者我朋友》EP 288｜志祺七七",
     "url": "https://www.youtube.com/watch?v=a24OiamviwM",
     "views": "15萬",
-    "ago": "11 小時前",
+    "ago": "14 小時前",
     "first_seen": "2026-12-26"
    },
    {
@@ -207,7 +207,7 @@
    },
    {
     "id": "yt|5WlNlFGtoM0",
-    "title": "人人都能 Vibe Coding、AI 寫 Code 比人快，工程師靠什麼保飯碗？哪些技能，不再需要花時間學？ft. 資深工程師 高見龍《強者我朋友》EP 286｜志祺七七",
+    "title": "資深工程師心中的 Vibe Coding 神作＆翻車作！一般人用 AI，真能贏過工程師？Vibe Coding 最長在哪出包？ft. 資深工程師 高見龍《強者我朋友》EP 286｜志祺七七",
     "url": "https://www.youtube.com/watch?v=5WlNlFGtoM0",
     "views": "10萬",
     "ago": "2 天前",
@@ -223,7 +223,7 @@
    },
    {
     "id": "yt|T6_e2S7srmY",
-    "title": "先抓人再找罪名、精神折磨逼認罪⋯在中國「被消失」會怎樣？前央視主播揭中國關押內幕 ft.前中國官媒主播 成蕾《強者我朋友》EP 285｜志祺七七",
+    "title": "先抓人再找罪名，還用精神折磨逼認罪！在中國被消失的人，都經歷了什麼？ ft.前中國官媒主播 成蕾《強者我朋友》EP 285｜志祺七七",
     "url": "https://www.youtube.com/watch?v=T6_e2S7srmY",
     "views": "39萬",
     "ago": "4 天前",
@@ -333,7 +333,7 @@
     "id": "yt|rM_IG4-Iwjw",
     "title": "【真正的人】課本沒說的的霧社事件，活下來的人最痛苦（莫那魯道本人更是痛苦交響樂）【行萬里路#27】｜HOOK ft. Surfshark",
     "url": "https://www.youtube.com/watch?v=rM_IG4-Iwjw",
-    "views": "276萬",
+    "views": "277萬",
     "ago": "6 天前",
     "first_seen": "2026-12-20"
    }
@@ -341,22 +341,22 @@
  },
  "nba": {
   "nba:phi": {
-   "record": "19-11",
+   "record": "20-11",
    "standing": "2nd in Atlantic Division",
    "last": {
-    "date": "2026-12-24T00:30Z",
-    "home": true,
-    "opp": "hou",
-    "opp_name": "Houston Rockets",
-    "us": "97",
-    "them": "124",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-25T22:00Z",
     "home": false,
     "opp": "lal",
     "opp_name": "Los Angeles Lakers",
+    "us": "126",
+    "them": "104",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-28T02:00Z",
+    "home": false,
+    "opp": "lac",
+    "opp_name": "LA Clippers",
     "win": false
    }
   },
@@ -381,22 +381,22 @@
    }
   },
   "nba:lal": {
-   "record": "23-7",
+   "record": "23-8",
    "standing": "1st in Pacific Division",
    "last": {
-    "date": "2026-12-24T03:00Z",
-    "home": true,
-    "opp": "den",
-    "opp_name": "Denver Nuggets",
-    "us": "110",
-    "them": "132",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-25T22:00Z",
     "home": true,
     "opp": "phi",
     "opp_name": "Philadelphia 76ers",
+    "us": "104",
+    "them": "126",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-28T02:00Z",
+    "home": true,
+    "opp": "mem",
+    "opp_name": "Memphis Grizzlies",
     "win": false
    }
   },
