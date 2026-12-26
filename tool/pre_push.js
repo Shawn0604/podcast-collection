@@ -15,6 +15,8 @@ const { execFileSync, spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const WF = fs.readFileSync(path.join(ROOT, '.github/workflows/docs.yml'), 'utf8');
 const ZERO = /^0+$/;
+// 在 worktree 裡推送時，git 會把 GIT_DIR 等變數傳給 hook；不清掉的話，測試裡建的臨時倉庫（test_fix.js）會寫進真的倉庫（2026-12-26 發生過：分支多了一個 init commit）
+for (const k of Object.keys(process.env)) if (/^GIT_(DIR|WORK_TREE|INDEX_FILE|PREFIX|COMMON_DIR|OBJECT_DIRECTORY)$/.test(k)) delete process.env[k];
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8' }).trim();
 
 // docs.yml 的 on.push.paths：'**/*.md'、'tool/**'、'apps-script/Code.gs' 這種寫法轉成正規表示式
