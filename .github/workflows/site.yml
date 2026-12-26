@@ -101,7 +101,7 @@ jobs:
           rsync -a --exclude 'README.md' site/ _site/
           # 後台的 rules.js 加上內容版本號（2026-12-04）：Cloudflare 讓瀏覽器把 .js 存 4 小時，後台頁面卻是立刻更新，
           # 新頁面配上舊 rules.js 會缺函式（12/4 發文時間表因此整頁空白）。檔名後面帶指紋，改了 rules.js 瀏覽器就會抓新的
-          # 2026-12-23：頂條 bar.css、bar.js 和 timeline.js 也一樣，〈總部〉（admin/boss）用的也要加
+          # 2026-12-23：頂條 bar.css、bar.js 和 timeline.js 也一樣，〈總覽〉（admin/boss）用的也要加
           for f in rules.js timeline.js bar.js bar.css find.js sure.js; do
             v=$(sha1sum site/admin/$f | cut -c1-10)
             for p in _site/admin/index.html _site/admin/boss/index.html; do

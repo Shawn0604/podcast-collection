@@ -18,7 +18,7 @@
 | [_middleware.js](_middleware.js) | 所有網址 | 舊網址 `fiveminute-5hu.pages.dev` 和 `www.fiveminute.today` 301 轉到 `fiveminute.today`（路徑與參數照帶），只有 `/line/` 不轉 |
 | [admin/api/[[path]].js](admin/api/[[path]].js) | `https://fiveminute.today/admin/api/…` | 後台 API：自己驗 Cloudflare Access 簽章，再帶 `SEND_API_KEY` 呼叫 Apps Script；寄信按鈕用 `MAIL_DISPATCH_TOKEN` 觸發 `mail.yml` |
 | [admin/api/home.js](admin/api/home.js) | `https://fiveminute.today/admin/api/home` | 後台首頁待辦的「重跑」「收起來」（2026-12-25）：要做什麼由 `site/admin/rules.js` 的 `fixFor` 決定，和值班助理同一套；身分沿用 `[[path]].js` |
-| [admin/api/boss.js](admin/api/boss.js) | `https://fiveminute.today/admin/api/boss` | 〈總部〉自己按過的選擇（勵志讀過、求職放掉、追過了）存進求職試算表的 Apps Script，手機電腦同步；只有擁有者，身分沿用上面那支 |
+| [admin/api/boss.js](admin/api/boss.js) | `https://fiveminute.today/admin/api/boss` | 〈總覽〉自己按過的選擇（勵志讀過、求職放掉、追過了）存進求職試算表的 Apps Script，手機電腦同步；只有擁有者，身分沿用上面那支 |
 
 每個端點的方法、參數、回應與狀態碼：[docs/api.md](../docs/api.md#二cloudflare-pages-functions)。
 

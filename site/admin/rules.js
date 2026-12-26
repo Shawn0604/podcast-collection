@@ -298,9 +298,9 @@ function goalPace(rows, goal) {
   return { now: last.value, date: last.date, goal, pct: Math.min(100, last.value / goal * 100), done: last.value >= goal, week: pace(7), month: pace(28) };
 }
 
-// ===== 同一個數字每一格都要一樣（2026-12-25：〈總部〉寫 117k、早上五分鐘寫 12.5 萬，都說是最近 7 天的觀看）=====
+// ===== 同一個數字每一格都要一樣（2026-12-25：〈總覽〉寫 117k、早上五分鐘寫 12.5 萬，都說是最近 7 天的觀看）=====
 // 觀看：全部內容、全部平台。資料的 date 是台北的日期，「今天」要用資料自己的 today，不能用瀏覽器或墨爾本的日期，不然半夜到 3 點會差一天
-// 〈總部〉、早上五分鐘首頁、助手都用這個；回傳 { now 最近 7 天, prev 前 7 天, days 最近 14 天 [{ d, v }] }
+// 〈總覽〉、早上五分鐘首頁、助手都用這個；回傳 { now 最近 7 天, prev 前 7 天, days 最近 14 天 [{ d, v }] }
 function weekViews(reach) {
   const T = (reach && reach.today) || new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10), by = {};
   ((reach && reach.posts) || []).forEach(p => { by[p.date] = (by[p.date] || 0) + (Number(p.views) || 0); });

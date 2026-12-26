@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  後台的〈總部〉：https://fiveminute.today/admin/boss/
+  後台的〈總覽〉：https://fiveminute.today/admin/boss/
   2026-12-23 起和早上五分鐘、供應鏈分析是同一個後台：最上面共用 podcast-collection 的 /admin/bar.css、/admin/bar.js 切換，早上五分鐘和供應鏈分析的數字都在那邊看，這裡只留 首頁、時間表、求職、英文、勵志
   〈今日重點〉（#go）是每天整理好的內容，看就好；要作答的只有〈英文〉（#en）。複習、成績和搜尋的算法在 learn.js（搜尋的畫面三格共用，在 /admin/find.js），資料是 Integration 的 data 分支 learn.json（tools/learn.py 整理），考過的卡片和寫的一句話存在求職試算表那支程式
   原始碼在 github.com/Shawn0604/Integration 的 boss/（12-23 搬過去），推上 main 後 GitHub Actions 會同步到 podcast-collection 的 site/admin/boss/ 再部署，不要直接改 podcast-collection 那份
@@ -24,11 +24,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="總部">
+<meta name="apple-mobile-web-app-title" content="後台">
 <meta name="theme-color" content="#0F3D2E">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
-<title>總部</title>
+<title>後台</title>
 <link rel="stylesheet" href="/admin/bar.css">
 <script>try{document.documentElement.setAttribute('data-theme','light');if(localStorage.getItem('fm_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <style>
@@ -577,7 +577,7 @@ const jCo = r => FMJob.blank(r.company) ? '信裡沒寫公司' : r.company, jTi 
 let JW = '', JG = false;  // 正在寫哪一封追蹤信、放掉的打開了沒
 const jBtn = (cls, attr, t) => '<button class="' + (WIDE ? 'wbtn sm' : 'btn sm') + cls + '" ' + attr + '>' + t + '</button>';
 const jLetter = r => '<div class="jw"><textarea id="jtx" rows="11" lang="en" spellcheck="false" aria-label="追蹤信草稿">' + esc(FMJob.letter(r)) + '</textarea><div class="jbs">' + jBtn(' pri', 'id="jcopy"', '複製') + '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="https://mail.google.com/mail/#search/' + encodeURIComponent('"' + r.company + '"') + '" target="_blank" rel="noopener">找這家公司的信</a>' + jBtn('', 'data-ask="' + r.key + '"', '寄出了') + '</div><p class="jm">直接回公司寄給你的那封信，求職網站自動寄的確認信回不到公司，找不到就放掉' + (FMJob.holiday(ago(0)) ? '<br>現在很多公司放假，1/5 後再寄' : '') + '</p></div>';
-// sub：'job' 總覽、'job/wait' 等回覆（超過 14 天的）、'job/all' 全部紀錄
+// sub：'job' 進度、'job/wait' 等回覆（超過 14 天的）、'job/all' 全部紀錄
 function jobBody(m, c, sub) {
   if (!m.total) return WIDE ? wEmpty('投出第一封之後，這裡會開始算哪一類有人回') : '<div class="card"><div class="empty">投出第一封之後，這裡會開始算哪一類有人回</div></div>';
   const K = WIDE ? 'wc' : 'card', max = Math.max(1, ...m.cats.map(x => x.n)), W = n => 'style="width:' + (n / max * 100).toFixed(1) + '%"', A = m.advice;
@@ -968,15 +968,15 @@ const isWide = () => window.innerWidth > 640;
 let WIDE = false;
 const BIG = () => matchMedia('(min-width:1500px)').matches;
 const ic = d => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
-// 12-25 使用者：「求職 聽力 跟勵志 應該要跟早上五分鐘 供應鏈分析一樣有分頁」→ 最上面六格，這個檔管四格：總部、求職、聽力、勵志，各自有自己的左邊選單
-// 網址是 #格/頁（#job、#job/wait），總部的是 #、#go、#today；加頁面時 podcast-collection 的 site/admin/find.js（PAGES）也要加
+// 12-25 使用者：「求職 聽力 跟勵志 應該要跟早上五分鐘 供應鏈分析一樣有分頁」→ 最上面六格，這個檔管四格：總覽、求職、聽力、勵志，各自有自己的左邊選單
+// 網址是 #格/頁（#job、#job/wait），總覽的是 #、#go、#today；加頁面時 podcast-collection 的 site/admin/find.js（PAGES）也要加
 const I = {
   home: ic('<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>'), go: ic('<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.2 1.4M9.8 3h4.4"/>'), today: ic('<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>'),
   job: ic('<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8M4 12.5h16"/>'), en: ic('<path d="M5 6h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/>'), mo: ic('<path d="M6 4.5h12V20l-6-4-6 4z"/>'),
   wait: ic('<path d="M7 4h10M7 20h10M8 4c0 5 8 6 8 8s-8 3-8 8M16 4c0 5-8 6-8 8s8 3 8 8"/>'), list: ic('<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>'), rv: ic('<path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5"/>'), more: ic('<rect x="4" y="5.5" width="16" height="13" rx="2"/><path d="m10.5 9.5 4 2.5-4 2.5z"/>') };
 const SECT = {
   all: [['', '首頁', I.home], ['go', '今日重點', I.go], ['today', '今日排程', I.today]],
-  job: [['job', '總覽', I.job], ['job/wait', '等回覆', I.wait], ['job/all', '投遞紀錄', I.list]],
+  job: [['job', '進度', I.job], ['job/wait', '等回覆', I.wait], ['job/all', '投遞紀錄', I.list]],
   en: [['en', '今天這支', I.en], ['en/rv', '複習', I.rv], ['en/more', '更多可以聽的', I.more]],
   mo: [['mo', '全部', I.list], ['mo/know', '認知', I.mo], ['mo/self', '自律', I.mo], ['mo/money', '財富', I.mo], ['mo/people', '人物', I.mo]]
 };

@@ -1,22 +1,22 @@
 // 三格共用的搜尋（2026-12-25，使用者：「三格都能搜影片、文章、讀者和頁面」）：頂條的搜尋鈕、Ctrl K（Mac 是 ⌘ K）、/ 都打開同一個視窗
 // 全部在這台裝置上比對，打的字不送出去；讀者名單只放在記憶體，不存起來、不進網址
-// 文章、名詞、勵志、英文、自己寫的話用〈總部〉那份資料（learn.json）和算法（boss/learn.js 的 find），不另外寫一套
+// 文章、名詞、勵志、英文、自己寫的話用〈總覽〉那份資料（learn.json）和算法（boss/learn.js 的 find），不另外寫一套
 // 畫面要另外處理的（打開影片側欄、讀者側欄、勵志那一支）：頂條 mount 的 onOpen(種類, 編號)；跨頁時先放 sessionStorage，到了那頁用 FMFind.take() 拿。測試：node tool/test_admin_find.js
 (function (root) {
   'use strict';
   // 每一頁：平台、id、名字、別的叫法。名字要和 index.html 的 PAGE_NAME 一樣（test_admin_find.js 會比對，新增頁面沒加進來會擋）
   const PAGES = [
     ['all', '', '首頁', '待辦 目標 總覽'], ['all', 'go', '今日重點', '新概念 寫一句 筆記 不得不知道'], ['all', 'today', '今日排程', '時間表 幾點 重跑'],
-    ['job', 'job', '總覽', '求職進度 投履歷 應徵 seek linkedin'], ['job', 'job/wait', '等回覆', '求職進度 追蹤信 放掉 面試'], ['job', 'job/all', '投遞紀錄', '求職進度 公司 職位 應徵'],
+    ['job', 'job', '進度', '求職進度 投履歷 應徵 seek linkedin'], ['job', 'job/wait', '等回覆', '求職進度 追蹤信 放掉 面試'], ['job', 'job/all', '投遞紀錄', '求職進度 公司 職位 應徵'],
     ['en', 'en', '今天這支', '英文聽力 english 單字'], ['en', 'en/rv', '複習', '英文聽力 句子'], ['en', 'en/more', '更多可以聽的', '英文聽力 長對談 喜歡過的'],
     ['mo', 'mo', '全部', '勵志影片 重點'], ['mo', 'mo/know', '認知', '勵志影片'], ['mo', 'mo/self', '自律', '勵志影片'], ['mo', 'mo/money', '財富', '勵志影片'], ['mo', 'mo/people', '人物', '勵志影片'],
-    ['five', 'home', '首頁', '待辦 目標 總覽'], ['five', 'schedule', '發文時間表', '排程 幾點 日曆 社群'], ['five', 'videos', '影片', '短影音 觀看 成績 reels shorts'], ['five', 'subs', '訂閱者', '讀者 名單 email line'],
+    ['five', 'home', '首頁', '待辦 目標'], ['five', 'schedule', '發文時間表', '排程 幾點 日曆 社群'], ['five', 'videos', '影片', '短影音 觀看 成績 reels shorts'], ['five', 'subs', '訂閱者', '讀者 名單 email line'],
     ['five', 'growth', '訂閱人數', '成長 走勢 來源'], ['five', 'reach', '成果', '觀看 曝光 追蹤 facebook instagram youtube threads'], ['five', 'audience', '受眾', '年齡 性別 地區 觀眾'], ['five', 'quality', '影片品質', '檢查 分數'],
     ['five', 'topics', '選題', '題目 主題'], ['five', 'research', '研究', '等你決定 提案 實驗'], ['five', 'iterate', '自動迭代', '調整 改版'], ['five', 'feedback', '讀者意見', '回饋 評分 留言'], ['five', 'menu', '主題熱度', '勾選 主題'],
     ['five', 'flow', '出片流程', '運作流程 步驟'], ['five', 'today', '今天的流程', '運作流程 進度'], ['five', 'log', '每日紀錄', '紀錄 寄送'], ['five', 'how', '整個專案', '運作方式 說明'], ['five', 'assist', '助理', '值班 自動修復'],
     ['five', 'team', '管理者', '人員 權限 帳號 設定'], ['five', 'quota', '額度', '用量 gemini claude 設定'],
-    ['morning', 'mhome', '首頁', '待辦 總覽'], ['morning', 'mqueue', '排程', '待上線 幾點'], ['morning', 'mposts', '文章', '上線 全文'], ['morning', 'msrc', '追蹤頻道', '來源 youtube 頻道'], ['morning', 'mset', '設定', '篇數 字數']];
-  const PFN = { all: '總部', five: '早上五分鐘', morning: '供應鏈分析', job: '求職', en: '聽力', mo: '勵志' }, MINE = p => p === 'five' || p === 'morning', PFS = { facebook: 'FB', instagram: 'IG', youtube: 'YouTube', threads: 'Threads', 'telegram-zh': 'Telegram', 'telegram-en': 'Telegram' };
+    ['morning', 'mhome', '首頁', '待辦'], ['morning', 'mqueue', '排程', '待上線 幾點'], ['morning', 'mposts', '文章', '上線 全文'], ['morning', 'msrc', '追蹤頻道', '來源 youtube 頻道'], ['morning', 'mset', '設定', '篇數 字數']];
+  const PFN = { all: '總覽', five: '早上五分鐘', morning: '供應鏈分析', job: '求職', en: '聽力', mo: '勵志' }, MINE = p => p === 'five' || p === 'morning', PFS = { facebook: 'FB', instagram: 'IG', youtube: 'YouTube', threads: 'Threads', 'telegram-zh': 'Telegram', 'telegram-en': 'Telegram' };
   const CHN = { email: 'Email', line: 'LINE', both: 'Email、LINE' }, STN = { active: '訂閱中', unsubscribed: '已取消', pending: '待確認' };
   const pageUrl = p => (MINE(p[0]) ? '/admin/#' : '/admin/boss/#') + p[1];
   const words = q => String(q || '').toLowerCase().replace(/臺/g, '台').split(/\s+/).filter(Boolean), low = s => String(s == null ? '' : s).toLowerCase().replace(/臺/g, '台');
@@ -67,7 +67,7 @@
   let box, inp, out, Q = '', MORE = {}, CUR = 0, IME = false;
   const json = u => fetch(u, { credentials: 'same-origin' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => { if (j && j.ok === false) throw new Error(j.msg); return j; });
   const api = k => Promise.resolve(BAR.opt().get ? BAR.opt().get(k) : null).then(d => d || json('/admin/api/' + k));
-  // 〈總部〉的算法：在另外兩格要另外載入；加上日期，瀏覽器才不會一直用舊檔
+  // 〈總覽〉的算法：在另外兩格要另外載入；加上日期，瀏覽器才不會一直用舊檔
   const algo = () => root.FMLearn ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/admin/boss/learn.js?v=' + new Date().toISOString().slice(0, 10); s.onload = ok; s.onerror = no; document.head.append(s); });
   const LOAD = { reach: () => api('reach'), morning: () => api('morning'), subs: () => api('subscribers').then(j => j.subscribers || []),
     learn: () => algo().then(() => json(LOCAL ? '/admin/boss/learn.json' : 'https://raw.githubusercontent.com/Shawn0604/Integration/data/learn.json')).then(j => { if (!j.news) throw new Error('learn'); return j; }),

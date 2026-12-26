@@ -1,5 +1,5 @@
 // 後台搜尋檢查：node tool/test_admin_find.js（2026-12-25）
-// 每一頁都搜得到而且名字和選單一樣、影片合併成一支、權限（不是擁有者看不到〈總部〉的東西）、打的字和讀者名單不會送出去或存起來
+// 每一頁都搜得到而且名字和選單一樣、影片合併成一支、權限（不是擁有者看不到〈總覽〉的東西）、打的字和讀者名單不會送出去或存起來
 'use strict';
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const at = p => path.join(__dirname, '..', 'site', 'admin', p), html = fs.readFileSync(at('index.html'), 'utf8'), src = fs.readFileSync(at('find.js'), 'utf8');
@@ -9,9 +9,9 @@ const names = eval('(' + grab('PAGE_NAME', '};') + ')'), morning = eval(grab('NA
 const mine = F.PAGES.filter(p => p[0] === 'five' || p[0] === 'morning');
 assert.deepEqual(mine.map(p => p[1]).sort(), Object.keys(names).sort(), '後台多了或少了頁面，find.js 的 PAGES 要跟著改');
 mine.forEach(p => { assert.equal(p[2], names[p[1]], p[1] + ' 的名字和選單不一樣'); assert.equal(p[0], morning.includes(p[1]) ? 'morning' : 'five', p[1] + ' 放錯平台'); });
-// 總部、求職、聽力、勵志的選單在 boss/index.html 的 SECT
+// 總覽、求職、聽力、勵志的選單在 boss/index.html 的 SECT
 if (fs.existsSync(at('boss/index.html'))) { const b = fs.readFileSync(at('boss/index.html'), 'utf8'), i = b.indexOf('const SECT = {'), S = b.slice(i, b.indexOf('};', i));
-  const theirs = [...S.matchAll(/\['([a-z\/]*)', '([^']+)', I\./g)].map(m => m[1] + ' ' + m[2]).sort(); assert.deepEqual(F.PAGES.filter(p => !mine.includes(p)).map(p => p[1] + ' ' + p[2]).sort(), theirs, '和〈總部〉那邊的選單對不上'); }
+  const theirs = [...S.matchAll(/\['([a-z\/]*)', '([^']+)', I\./g)].map(m => m[1] + ' ' + m[2]).sort(); assert.deepEqual(F.PAGES.filter(p => !mine.includes(p)).map(p => p[1] + ' ' + p[2]).sort(), theirs, '和〈總覽〉那邊的選單對不上'); }
 
 const D = { owner: true, reach: { posts: [
     { type: 'video', title: '台積電漲價', date: '2026-12-24', platform: 'facebook', views: 100 }, { type: 'video', title: '台積電漲價', date: '2026-12-23', platform: 'youtube', views: 20 }, { type: 'post', title: '台積電圖文', date: '2026-12-24', platform: 'threads', views: 5 }] },

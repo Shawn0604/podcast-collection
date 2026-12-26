@@ -1,4 +1,4 @@
-// 〈總部〉每天早上的後台報告：node tool/test_boss_mail.mjs（不寄信、不連網路，公司和標題都是假的）
+// 〈總覽〉每天早上的後台報告：node tool/test_boss_mail.mjs（不寄信、不連網路，公司和標題都是假的）
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { build, views, game, todo, MAX_BLOCKS } from './boss_mail.mjs';
