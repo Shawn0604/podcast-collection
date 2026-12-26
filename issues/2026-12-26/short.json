@@ -1,0 +1,324 @@
+{
+ "date": "2026-12-26",
+ "lang": "zh",
+ "style": "v6",
+ "title": "美國晶片法案罰款翻 4 倍到 120 萬美元，川普說會簽、北京揚言反制",
+ "series": "新聞解說｜晶片",
+ "head": "川普說會簽晶片法案",
+ "head_hl": "北京會怎麼反制？",
+ "cover": [
+  "晶片管制法案",
+  "川普說會簽"
+ ],
+ "cover_num": "US$120 萬",
+ "scenes": [
+  {
+   "type": "beat",
+   "lines": [
+    "美國國會全票通過",
+    "晶片出口管制法案",
+    "川普 24 日說會簽",
+    "中國揚言堅決反制",
+    "罰款上限 120 萬美元"
+   ],
+   "source": "資料｜Al Jazeera、路透 2026.12.25；ABC News 2026.12.24",
+   "els": [
+    {
+     "type": "map",
+     "at": 0,
+     "view": [
+      70,
+      5,
+      150,
+      55
+     ],
+     "height": 560,
+     "groups": [
+      {
+       "names": [
+        "China"
+       ],
+       "at": 3,
+       "tone": "red"
+      },
+      {
+       "names": [
+        "Taiwan"
+       ],
+       "at": 3,
+       "tone": "acc"
+      }
+     ],
+     "labels": [
+      {
+       "name": "China",
+       "text": "中國",
+       "sub": "揚言反制",
+       "at": 3,
+       "dx": -40,
+       "dy": 20
+      },
+      {
+       "name": "Taiwan",
+       "text": "台灣",
+       "sub": "晶片供應鏈",
+       "at": 3,
+       "big": true,
+       "dx": 110,
+       "dy": 10
+      }
+     ]
+    },
+    {
+     "type": "counter",
+     "at": 4,
+     "count_at": 4,
+     "label": "違規罰款上限（美元）",
+     "value": 120,
+     "decimals": 0,
+     "suffix": " 萬"
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "川普原本有點猶豫",
+    "說這可能讓晶片股大跌",
+    "1 月 1 日前要決定"
+   ],
+   "source": "資料｜ABC News 2026.12.24；Al Jazeera 2026.12.25",
+   "els": [
+    {
+     "type": "quote",
+     "at": 0,
+     "meta": "ABC News｜2026.12.24｜川普談法案",
+     "text": "It could drive these stocks down very substantially.",
+     "hl": [
+      [
+       "down very substantially",
+       1
+      ]
+     ],
+     "zh": "這可能讓這些股票大跌"
+    },
+    {
+     "type": "datecard",
+     "at": 2,
+     "date": "01.01",
+     "text": "簽署或否決的期限"
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "輝達最新的 Blackwell",
+    "不准賣給中國公司",
+    "較舊的 H200",
+    "要先 15 天通知國會"
+   ],
+   "source": "資料｜ABC News 2026.12.24",
+   "els": [
+    {
+     "type": "split",
+     "at": 0,
+     "cols": [
+      [
+       "Blackwell",
+       "禁止",
+       "warn",
+       1
+      ],
+      [
+       "H200",
+       "15 天",
+       "",
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "晶片還要能追蹤位置",
+    "罰款從 30 萬美元",
+    "提高到 120 萬美元",
+    "追訴期拉長到 10 年"
+   ],
+   "source": "資料｜Al Jazeera、路透 2026.12.25",
+   "els": [
+    {
+     "type": "checks",
+     "at": 0,
+     "items": [
+      [
+       "追蹤位置",
+       "定期驗證晶片在哪",
+       0
+      ]
+     ]
+    },
+    {
+     "type": "formula",
+     "at": 2,
+     "label": "本節目換算",
+     "expr": "120 萬 ÷ 30 萬",
+     "result": "罰款上限 4 倍"
+    },
+    {
+     "type": "chips",
+     "at": 3,
+     "items": [
+      "追訴期 10 年"
+     ],
+     "tone": "warn"
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "日本、荷蘭設備商也要照做",
+    "消息出來那天",
+    "台積電 ADR 跌 0.5%"
+   ],
+   "source": "資料｜Al Jazeera 2026.12.25；Newtalk 2026.12.24",
+   "els": [
+    {
+     "type": "chips",
+     "at": 0,
+     "items": [
+      "東京威力",
+      "艾司摩爾"
+     ],
+     "label": "海外設備商也適用"
+    },
+    {
+     "type": "counter",
+     "at": 1,
+     "count_at": 2,
+     "label": "台積電 ADR 12/24",
+     "value": 0.5,
+     "decimals": 1,
+     "suffix": "%"
+    }
+   ]
+  },
+  {
+   "type": "beat",
+   "lines": [
+    "美中前一天才宣布",
+    "關稅休戰延到 7 月 10 日",
+    "北京如果反制",
+    "休戰可能先受考驗"
+   ],
+   "source": "資料｜美聯社 2026.12.23",
+   "els": [
+    {
+     "type": "timeline",
+     "at": 0,
+     "nodes": [
+      [
+       "12.23",
+       "休戰延長"
+      ],
+      [
+       "01.01",
+       "簽署期限"
+      ],
+      [
+       "07.10",
+       "休戰到期"
+      ]
+     ],
+     "steps": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "type": "note",
+     "at": 2,
+     "label": "本節目判斷",
+     "text": "反制可能衝擊休戰"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "lines": [
+    "1 月 1 日前看川普簽字",
+    "北京會怎麼反制？",
+    "你猜稀土還是關稅？留言告訴我",
+    "先收藏，1 月 1 日拿出來對照",
+    "想每天免費收到，連結在下方，明天見。"
+   ],
+   "source": "資料｜Al Jazeera 2026.12.25",
+   "els": [
+    {
+     "type": "datecard",
+     "at": 0,
+     "date": "01.01",
+     "text": "川普簽署期限"
+    },
+    {
+     "type": "question",
+     "at": 1,
+     "small": "接下來看",
+     "big": "川普簽字之後",
+     "hl": "北京怎麼反制？"
+    }
+   ]
+  }
+ ],
+ "caption": "美國參眾兩院全票通過晶片出口管制法案，川普 12/24 說會簽，1/1 前要決定，中國外交部說會堅決反制（Al Jazeera、路透）\n\n法案不准對中國公司發輝達 Blackwell 晶片的許可，較舊的 H200 要先 15 天通知國會；違規罰款上限從 30 萬美元提高到 120 萬美元（ABC News、Al Jazeera）\n\n美中 12/23 才宣布關稅休戰延長到 7/10，北京如果反制，休戰可能先受考驗（美聯社）\n\n你覺得北京會先拿稀土還是關稅反制？",
+ "tags": [
+  "晶片",
+  "美中關係",
+  "輝達"
+ ],
+ "evidence": [
+  {
+   "source": "Al Jazeera／路透",
+   "date": "2026-12-25",
+   "url": "https://www.aljazeera.com/news/2026/12/25/trump-set-to-sign-bill-seeking-ai-chip-curbs-on-china-what-we-know",
+   "fact": "參院週日全票通過、眾院隔天通過；罰款從 30 萬美元提高到 120 萬美元，追訴期加倍到 10 年；晶片要有追蹤機制、定期驗證位置；海外設備商如東京威力、艾司摩爾也要遵守；1 月 1 日前簽署或否決；中國外交部郭嘉昆說會堅決反制"
+  },
+  {
+   "source": "ABC News",
+   "date": "2026-12-24",
+   "url": "https://abcnews.com/Politics/trump-hell-sign-chip-export-control-bill-congress/story?id=139175009",
+   "fact": "川普說 you know I'll sign it；對華爾街日報說可能讓股票大跌；Blackwell 屬限制級不准發許可給中國公司，H200 屬列管級需 15 天前通知國會"
+  },
+  {
+   "source": "美聯社",
+   "date": "2026-12-23",
+   "url": "https://www.bnnbloomberg.ca/business/international/2026/12/23/trump-administration-says-the-us-and-china-have-agreed-to-extend-their-trade-truce-for-6-months/",
+   "fact": "美中休戰延長 6 個月到 2027 年 7 月 10 日，原本 1 月 10 日到期"
+  },
+  {
+   "source": "Newtalk",
+   "date": "2026-12-24",
+   "url": "https://tw.news.yahoo.com/%E5%B7%9D%E6%99%AE%E5%B0%87%E7%B0%BD%E6%99%B6%E7%89%87%E7%AE%A1%E5%88%B6%E6%B3%95%E6%A1%88-%E7%BE%8E%E8%82%A1%E8%80%B6%E8%AA%95%E5%A4%9C%E5%A4%9A%E6%94%B6%E9%AB%98-%E8%B2%BB%E5%8D%8A%E8%BD%89%E8%B7%8C-%E5%8F%B0%E7%A9%8D%E9%9B%BBadr%E8%B7%8C0-50-002935557.html",
+   "fact": "台積電 ADR 12/24 跌 0.50% 收 348.11 美元，費城半導體指數跌 0.90%"
+  }
+ ],
+ "derived": [
+  {
+   "value": "4",
+   "how": "120 萬 ÷ 30 萬 = 4 倍"
+  }
+ ],
+ "self_review": {
+  "open1": [
+   1,
+   0,
+   1,
+   1
+  ]
+ }
+}
