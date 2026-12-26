@@ -1,4 +1,4 @@
-// 〈統整〉同步用的 API（functions/admin/api/boss.js）：node tool/test_boss_state.mjs，不連網路
+// 〈總部〉同步用的 API（functions/admin/api/boss.js）：node tool/test_boss_state.mjs，不連網路
 import assert from 'node:assert';
 import { onRequest, clean } from '../functions/admin/api/boss.js';
 const hit = async o => (await onRequest({ request: new Request('https://x.test/admin/api/boss', o), env: {}, params: {}, waitUntil() { } })).status;

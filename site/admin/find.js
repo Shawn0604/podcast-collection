@@ -1,6 +1,6 @@
 // 三格共用的搜尋（2026-12-25，使用者：「三格都能搜影片、文章、讀者和頁面」）：頂條的搜尋鈕、Ctrl K（Mac 是 ⌘ K）、/ 都打開同一個視窗
 // 全部在這台裝置上比對，打的字不送出去；讀者名單只放在記憶體，不存起來、不進網址
-// 文章、名詞、勵志、英文、自己寫的話用〈統整〉那份資料（learn.json）和算法（boss/learn.js 的 find），不另外寫一套
+// 文章、名詞、勵志、英文、自己寫的話用〈總部〉那份資料（learn.json）和算法（boss/learn.js 的 find），不另外寫一套
 // 畫面要另外處理的（打開影片側欄、讀者側欄、勵志那一支）：頂條 mount 的 onOpen(種類, 編號)；跨頁時先放 sessionStorage，到了那頁用 FMFind.take() 拿。測試：node tool/test_admin_find.js
 (function (root) {
   'use strict';
@@ -16,7 +16,7 @@
     ['five', 'flow', '出片流程', '運作流程 步驟'], ['five', 'today', '今天的流程', '運作流程 進度'], ['five', 'log', '每日紀錄', '紀錄 寄送'], ['five', 'how', '整個專案', '運作方式 說明'], ['five', 'assist', '助理', '值班 自動修復'],
     ['five', 'team', '管理者', '人員 權限 帳號 設定'], ['five', 'quota', '額度', '用量 gemini claude 設定'],
     ['morning', 'mhome', '首頁', '待辦 總覽'], ['morning', 'mqueue', '排程', '待上線 幾點'], ['morning', 'mposts', '文章', '上線 全文'], ['morning', 'msrc', '追蹤頻道', '來源 youtube 頻道'], ['morning', 'mset', '設定', '篇數 字數']];
-  const PFN = { all: '統整', five: '早上五分鐘', morning: '供應鏈分析', job: '求職', en: '聽力', mo: '勵志' }, MINE = p => p === 'five' || p === 'morning', PFS = { facebook: 'FB', instagram: 'IG', youtube: 'YouTube', threads: 'Threads', 'telegram-zh': 'Telegram', 'telegram-en': 'Telegram' };
+  const PFN = { all: '總部', five: '早上五分鐘', morning: '供應鏈分析', job: '求職', en: '聽力', mo: '勵志' }, MINE = p => p === 'five' || p === 'morning', PFS = { facebook: 'FB', instagram: 'IG', youtube: 'YouTube', threads: 'Threads', 'telegram-zh': 'Telegram', 'telegram-en': 'Telegram' };
   const CHN = { email: 'Email', line: 'LINE', both: 'Email、LINE' }, STN = { active: '訂閱中', unsubscribed: '已取消', pending: '待確認' };
   const pageUrl = p => (MINE(p[0]) ? '/admin/#' : '/admin/boss/#') + p[1];
   const words = q => String(q || '').toLowerCase().replace(/臺/g, '台').split(/\s+/).filter(Boolean), low = s => String(s == null ? '' : s).toLowerCase().replace(/臺/g, '台');
@@ -67,7 +67,7 @@
   let box, inp, out, Q = '', MORE = {}, CUR = 0, IME = false;
   const json = u => fetch(u, { credentials: 'same-origin' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => { if (j && j.ok === false) throw new Error(j.msg); return j; });
   const api = k => Promise.resolve(BAR.opt().get ? BAR.opt().get(k) : null).then(d => d || json('/admin/api/' + k));
-  // 〈統整〉的算法：在另外兩格要另外載入；加上日期，瀏覽器才不會一直用舊檔
+  // 〈總部〉的算法：在另外兩格要另外載入；加上日期，瀏覽器才不會一直用舊檔
   const algo = () => root.FMLearn ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/admin/boss/learn.js?v=' + new Date().toISOString().slice(0, 10); s.onload = ok; s.onerror = no; document.head.append(s); });
   const LOAD = { reach: () => api('reach'), morning: () => api('morning'), subs: () => api('subscribers').then(j => j.subscribers || []),
     learn: () => algo().then(() => json(LOCAL ? '/admin/boss/learn.json' : 'https://raw.githubusercontent.com/Shawn0604/Integration/data/learn.json')).then(j => { if (!j.news) throw new Error('learn'); return j; }),

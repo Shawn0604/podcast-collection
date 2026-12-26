@@ -65,7 +65,7 @@ export function readers(env, origin) {
   const once = f => { let p; return () => (p = p || f()); };
   const C = once(() => load(env, origin)), MEM = once(() => memory(env)), BOT = once(() => botData(env, origin));
   const REACH = once(() => app(env, { api: 'adminReach' }).catch(() => null)), FB = once(() => app(env, { api: 'adminFeedback' }).catch(() => null));
-  const now = Date.now(), mel = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Australia/Melbourne' }).format(new Date(now));  // 近 7 天照墨爾本的日期算，和〈統整〉的數字一樣
+  const now = Date.now(), mel = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Australia/Melbourne' }).format(new Date(now));  // 近 7 天照墨爾本的日期算，和〈總部〉的數字一樣
   const pub = p => env.ASSETS ? env.ASSETS.fetch(new Request(origin + p)).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
   const counts = async () => ({ ask: [await chatCount(false, '__ask-count'), 80], claude: [await chatCount(false), CHAT_LIMIT] });
   return {

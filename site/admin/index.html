@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 早上五分鐘、供應鏈分析 後台：/admin。頂條（bar.css、bar.js）和〈統整〉/admin/boss/ 共用，2026-12-23 起三邊是同一個後台。Cloudflare Access 只放管理者進來；資料由 functions/admin/api 提供（見那個檔案開頭的說明）。 -->
+<!-- 早上五分鐘、供應鏈分析 後台：/admin。頂條（bar.css、bar.js）和〈總部〉/admin/boss/ 共用，2026-12-23 起三邊是同一個後台。Cloudflare Access 只放管理者進來；資料由 functions/admin/api 提供（見那個檔案開頭的說明）。 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
@@ -9,7 +9,7 @@
 <title>後台｜早上五分鐘</title>
 <link rel="stylesheet" href="/admin/bar.css">
 <script>try{document.documentElement.setAttribute('data-theme','light');if(localStorage.getItem('fm_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');
-/* 網址沒指定頁面、上次看的是統整（或第一次打開）：擁有者直接到〈統整〉；第一次還不知道角色，等 get('me') 回來再轉 */
+/* 網址沒指定頁面、上次看的是總部（或第一次打開）：擁有者直接到〈總部〉；第一次還不知道角色，等 get('me') 回來再轉 */
 var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&l!=='five'&&l!=='morning'){if(localStorage.getItem('fm_role')==='owner')location.replace('/admin/boss/'+(/^(job|en|mo)$/.test(l)?'#'+l:''));else window.FM_ALL=true}}catch(e){}</script>
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">
 <style>
@@ -67,7 +67,7 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&l!=='fiv
     .g4 { grid-template-columns:1fr; }
   }
   .card { background:var(--card); border:1px solid var(--hair); border-radius:12px; padding:18px 22px; }
-  .card.hm-0 { background:var(--key); border-color:var(--key-l); --hair:var(--key-l); }  /* 這頁最重要的數字：淺綠（和統整一樣） */
+  .card.hm-0 { background:var(--key); border-color:var(--key-l); --hair:var(--key-l); }  /* 這頁最重要的數字：淺綠（和總部一樣） */
   .card + .card, .grid + .card, .card + .grid, .grid + .grid { margin-top:14px; }
   .grid > .card { margin-top:0; } /* 同一排的卡片要對齊（上面那條會讓第 2 張以後往下掉） */
   .step { display:flex; gap:12px; align-items:flex-start; }

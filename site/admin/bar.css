@@ -1,5 +1,5 @@
 /* 後台共用的頂條（使用者 2026-12-23：「我希望我只看一個後台」「喜歡早上五分鐘後台最上面那個切換的感覺」）
-   統整（/admin/boss/，原始碼在 Integration repo）、早上五分鐘、供應鏈分析（/admin/）三邊都用這一份，要改只改這裡 */
+   總部（/admin/boss/，原始碼在 Integration repo）、早上五分鐘、供應鏈分析（/admin/）三邊都用這一份，要改只改這裡 */
 .tb { position:sticky; top:0; z-index:10; background:#0F3D2E; color:#fff; padding-top:env(safe-area-inset-top); view-transition-name:tb; }
 .tb *, .tb { box-sizing:border-box; }
 .tb-in { display:flex; align-items:center; gap:14px; height:56px; padding:0 24px 0 22px; font:700 14px/22px -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; }
@@ -9,7 +9,7 @@
 .tb-s a { display:block; padding:5px 14px; border-radius:999px; color:rgba(255,255,255,.78); text-decoration:none; white-space:nowrap; }
 .tb-s a:hover { color:#fff; background:rgba(255,255,255,.1); }
 .tb-s a.on { background:#C6F432; color:#0F3D2E; }
-.tb:not([data-owner="1"]) :is(.tb-all, .tb-job, .tb-en, .tb-mo) { display:none; }  /* 統整有求職紀錄：只有擁有者看得到這一格 */
+.tb:not([data-owner="1"]) :is(.tb-all, .tb-job, .tb-en, .tb-mo) { display:none; }  /* 總部有求職紀錄：只有擁有者看得到這一格 */
 .tb-sh { display:none; }
 .tb-sp { flex:1; min-width:0; }
 .tb-i { flex:none; display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid rgba(255,255,255,.28); border-radius:999px; background:transparent; color:#fff; font:inherit; font-size:13px; line-height:20px; padding:4px 12px; cursor:pointer; white-space:nowrap; font-variant-numeric:tabular-nums; }
@@ -34,7 +34,7 @@
 @media (max-width:600px) { .tb-s a { padding:5px 4px; font-size:13px; } .tb-lg { display:none; } .tb-sh { display:inline; } .tb-i { padding:4px 9px; } .tb #thm .th-n, #acct .tb-r { display:none; } #acct { padding:4px; } }
 @media (max-width:480px) { .tb #fresh .fr-t { display:none; } .tb #fresh { padding:7px; } }
 @media (prefers-reduced-motion: reduce) { .tb-i.busy svg { animation:none; } }
-/* 助手（招財貓）：固定在右下角；--fk-b＝離底部多遠（統整的手機版底下有分頁列，boss/index.html 會調高） */
+/* 助手（招財貓）：固定在右下角；--fk-b＝離底部多遠（總部的手機版底下有分頁列，boss/index.html 會調高） */
 .fk { position:fixed; z-index:15; right:calc(20px + env(safe-area-inset-right)); bottom:calc(var(--fk-b, 16px) + env(safe-area-inset-bottom)); width:72px; height:72px; padding:0; border:0; border-radius:50%; background:none; cursor:pointer; filter:drop-shadow(0 5px 10px rgba(8,30,20,.26)); transition:transform .18s ease-out; view-transition-name:fk; -webkit-tap-highlight-color:transparent; }
 .fk[hidden] { display:none; } .fk:hover { transform:translateY(-3px); } .fk:active { transform:scale(.95); } .fk:focus-visible { outline:2px solid #2A7653; outline-offset:2px; }
 .fk-i { display:block; flex:none; overflow:visible; } .fk .fk-i { width:100%; height:100%; }

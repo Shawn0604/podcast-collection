@@ -1,4 +1,4 @@
-// 〈統整〉自己按過的選擇（2026-12-24）：POST /admin/api/boss { ops: [{ t, k, v }] }，t＝seen 勵志讀過、drop 求職放掉、ask 追過了、day 三分鐘做完的日子（v 是 1 或 0）
+// 〈總部〉自己按過的選擇（2026-12-24）：POST /admin/api/boss { ops: [{ t, k, v }] }，t＝seen 勵志讀過、drop 求職放掉、ask 追過了、day 三分鐘做完的日子（v 是 1 或 0）
 // card 考過的卡片（v＝第幾關.下次哪天.上次哪天）、note 自己寫的一句話（v＝{ x, s, d, r, n }），v 給 0 就是刪掉；格式說明在 site/admin/boss/learn.js
 // 存在求職試算表那支 Apps Script（擁有者自己的，不進公開 repo），讀的時候跟著 GET /admin/api/career 的 app 一起回來
 // 為什麼獨立一檔：和早上五分鐘的後台分開，這裡壞了不影響那邊。身分沿用 [[path]].js 的驗證，不另外寫一份；只有擁有者能用

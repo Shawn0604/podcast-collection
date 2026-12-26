@@ -1,4 +1,4 @@
-// 〈統整〉每天早上的後台報告（2026-12-24 做成早晨信，2026-12-26 改版）：只寄給 Shawn 自己，和訂閱者的日報是兩回事。由 .github/workflows/boss_mail.yml 每天墨爾本早上寄
+// 〈總部〉每天早上的後台報告（2026-12-24 做成早晨信，2026-12-26 改版）：只寄給 Shawn 自己，和訂閱者的日報是兩回事。由 .github/workflows/boss_mail.yml 每天墨爾本早上寄
 // 使用者 2026-12-26：「每天寄一個後臺報告給我」「依據我的喜好來做 因為如果我不想看 再多的資訊我也不會看」
 // 改版前那兩封（一封 1,500 字）他都沒打開，現在大約 500 字，所以只留會改變他今天做什麼、或他本來就想知道的：
 //   一句昨天的結果 → 要他處理的（沒有就不出現）→ 今天的英文 → 觀看從哪裡來 → 一件值得知道的事 → 76 人昨天的比賽（有打才出現）
@@ -104,7 +104,7 @@ async function run() {
   if (!m.blocks) throw new Error('每一份資料都讀不到，不寄空的信');
   if (env.DRY) { fs.writeFileSync(env.DRY, m.html); console.log('存好了，沒有寄'); return; }
   const to = fs.readFileSync(new URL('tool/send_mail.js', root), 'utf8').match(/const ADMIN = '([^']+)'/)[1];
-  await require('nodemailer').createTransport({ service: 'gmail', auth: { user: env.GMAIL_USER, pass: env.GMAIL_APP_PASSWORD } }).sendMail({ from: { name: '統整', address: env.GMAIL_USER }, to, subject: m.subject, text: m.text, html: m.html });
+  await require('nodemailer').createTransport({ service: 'gmail', auth: { user: env.GMAIL_USER, pass: env.GMAIL_APP_PASSWORD } }).sendMail({ from: { name: '總部', address: env.GMAIL_USER }, to, subject: m.subject, text: m.text, html: m.html });
   console.log('寄好了，' + m.blocks + ' 塊');
 }
 if (process.argv[1] && import.meta.url.endsWith('/' + process.argv[1].split(/[\\/]/).pop())) run().catch(e => { console.error('沒寄出去：' + String(e.message).slice(0, 200)); process.exit(1); });

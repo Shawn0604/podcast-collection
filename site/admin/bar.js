@@ -1,14 +1,14 @@
-// 後台共用的頂條：統整／早上五分鐘／供應鏈分析（樣式在 bar.css）
+// 後台共用的頂條：總部／早上五分鐘／供應鏈分析（樣式在 bar.css）
 // FMBar.mount({ pf:'all'|'five'|'morning'|'job'|'en'|'mo', menu, onSwitch(pf)→true 表示自己處理, onRefresh, onTheme, brief()＝助手打開時先講的狀況 { t, s, todo:[] }, get(資料) 和 onOpen(種類, 編號)＝搜尋用（find.js） })；FMBar.set(pf)、FMBar.fresh(時間, 讀取中)、FMBar.role(角色, 是不是記住的, 登入的信箱)
-// 記在這台裝置：fm_admin_last＝上次看哪一個（/admin/ 打開時回到那裡，第一次是統整）、fm_role＝角色（擁有者才有「統整」）、fm_admin_theme＝深淺色（三邊共用）
+// 記在這台裝置：fm_admin_last＝上次看哪一個（/admin/ 打開時回到那裡，第一次是總部）、fm_role＝角色（擁有者才有「總部」）、fm_admin_theme＝深淺色（三邊共用）
 (() => {
   'use strict';
   const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { /* 無痕視窗 */ } } };
   const root = document.documentElement;
   const S = (d, n) => '<svg width="' + (n || 16) + '" height="' + (n || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const REF = S('<path d="M20 12a8 8 0 1 1-8-8c2.2 0 4.3.9 5.8 2.4L20 8.5"/><path d="M20 4v4.5h-4.5"/>');
-  const TABS = [['all', '統整', '統整', '/admin/boss/'], ['five', '早上五分鐘', '五分鐘', '/admin/#home'], ['morning', '供應鏈分析', '供應鏈', '/admin/#mhome'],
-    ['job', '求職', '求職', '/admin/boss/#job'], ['en', '聽力', '聽力', '/admin/boss/#en'], ['mo', '勵志', '勵志', '/admin/boss/#mo']];  // 後三格 2026-12-25 使用者：「應該要跟早上五分鐘 供應鏈分析一樣有分頁」，和統整一樣只有擁有者看得到
+  const TABS = [['all', '總部', '總部', '/admin/boss/'], ['five', '早上五分鐘', '五分鐘', '/admin/#home'], ['morning', '供應鏈分析', '供應鏈', '/admin/#mhome'],
+    ['job', '求職', '求職', '/admin/boss/#job'], ['en', '聽力', '聽力', '/admin/boss/#en'], ['mo', '勵志', '勵志', '/admin/boss/#mo']];  // 後三格 2026-12-25 使用者：「應該要跟早上五分鐘 供應鏈分析一樣有分頁」，和總部一樣只有擁有者看得到
   const MODE = { light: ['☀', '淺色'], dark: ['☾', '深色'] }, mode = () => root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   const ROLE = { owner: ['管理者', '擁有者，全部都能做'], admin: ['管理員', '除了管人員，其他都能做'], support: ['客服', '處理單一讀者'], viewer: ['檢視者', '只能看數字'] };
   const isDark = () => mode() === 'dark';
