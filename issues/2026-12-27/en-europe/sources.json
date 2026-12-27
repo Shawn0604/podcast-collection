@@ -1,0 +1,105 @@
+{
+ "date": "2026-12-27",
+ "items": [
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "AP",
+   "title": "Chip law puts ASML on the spot",
+   "url": "https://abcnews.com/Technology/wireStory/trump-sign-bill-curbing-chinas-access-advanced-us-139173770",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "US chip export bill",
+   "published": "2026-12-24",
+   "tier": "原始報導",
+   "confirm": "https://nltimes.nl/node/94060",
+   "why": "The bill could cut Europe's most valuable tech firm off from a fifth of its sales"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Reuters",
+   "title": "US-China truce runs to July",
+   "url": "https://www.regionalmedianews.com/news/national/business/us-china-trade-truce-lends-christmas-lift-to-stocks/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "US-China truce extended to July 10",
+   "published": "2026-12-23",
+   "tier": "原始報導",
+   "confirm": "https://www.businessday.co.za/markets/2026-12-24-european-shares-gain-on-us-china-trade-truce-optimism-lower-oil/",
+   "why": "Removes a Jan 10 tariff cliff that would have hit European exporters and markets"
+  },
+  {
+   "section": "macro",
+   "type": "Official",
+   "source": "ONS",
+   "title": "UK growth trimmed to 0.6%",
+   "url": "https://www.ons.gov.uk/economy/grossdomesticproductgdp/bulletins/quarterlynationalaccounts/latest",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "UK Q3 GDP revision",
+   "published": "2026-12-22",
+   "tier": "一手",
+   "confirm": "",
+   "why": "Official revision shows UK living standards stalled over the summer"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Proactive",
+   "title": "Imperial board leans to yes",
+   "url": "https://uk.finance.yahoo.com/news/imperial-brands-poised-back-30-071800963.html",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "Imperial Brands takeover",
+   "published": "2026-12-24",
+   "tier": "原始報導",
+   "confirm": "https://stockanalysis.com/news/imperial-brands-board-minded-back-altria-offer/",
+   "why": "A FTSE 100 firm is close to agreeing a cash takeover by US and Japanese bidders"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "a16z",
+   "title": "The Capital Behind the AI Buildout | Blue Owl’s Marc Lipschultz",
+   "url": "https://a16z.simplecast.com/episodes/the-capital-behind-the-ai-buildout-blue-owls-marc-lipschultz-f4aWKcXO",
+   "length": "51 min",
+   "verified": "media.json",
+   "event": "AI buildout financing",
+   "published": "2026-12-18",
+   "tier": "",
+   "confirm": "",
+   "why": "Explains who funds data centers and the risks if AI spending slows"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US December jobs report",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "US December jobs report"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Bank of England",
+   "title": "BoE February decision",
+   "url": "https://www.bankofengland.co.uk/news/2026/september/monetary-policy-committee-dates-for-2027",
+   "length": "",
+   "verified": "webfetch",
+   "event": "BoE February decision"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "ECB February meeting",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+   "length": "",
+   "verified": "webfetch",
+   "event": "ECB February meeting"
+  }
+ ]
+}
