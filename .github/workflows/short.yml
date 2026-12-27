@@ -45,6 +45,10 @@ on:
         type: choice
         options: [gemini, edge]
         default: gemini
+      only:
+        description: '只換傍晚或早上的哪幾支短版（例如 4、或 2 4；改了 short.json 的畫面後用，action 選 build）：其他影片沿用網址上的原檔。旁白要全部有快取，不然就停下來不上線'
+        required: false
+        default: ''
       scheduled:
         description: 'Apps Script 定時發英文版、傍晚那支用：yes＝找不到稿子就跳過（不算失敗）'
         required: false
@@ -203,6 +207,7 @@ jobs:
       - name: Build video
         if: steps.d.outputs.go == 'yes'
         env:
+          ONLY: ${{ inputs.only }}
           TTS_ENGINE: ${{ steps.d.outputs.tts }}   # 空白＝Gemini；edge＝試聽聲音（不放網址、不發文）
           HF_HUB_OFFLINE: '1'   # 辨識模型上一步已經下載好；沒下載到就直接不核對，不在這裡等
         run: |
@@ -225,6 +230,14 @@ jobs:
           # 2026-12-07 修：12-06 精華加到 4 段時這裡還只帶 c1–c3，第 4、8 支一直 404 沒發出去。改段數要一起改這裡
           # 2026-12-19 傍晚 6 支獨立短片（clips.py SOLO_N=6）：帶到 c6
           for f in _shorts/$d-c[1-6].mp4 "_shorts/$d-clips.json" "_shorts/$d-cover.jpg" _shorts/$d-c[1-6]-cover.jpg "_shorts/$d-tts.json"; do [ -f "$f" ] && cp "$f" _site_shorts/ || true; done
+          # 只換其中幾支（2026-12-27 南亞科那支重做畫面）：其他的拿掉，下面從網址帶回原檔；聲音有重配就停，免得換掉已經核對過的旁白
+          if [ -n "$ONLY" ]; then
+            echo "$ONLY" | grep -Eq '^[1-6]( [1-6])*$' || { echo "only 要寫 1–6，用空格隔開"; exit 1; }
+            node -e 'const c=Object.values(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).calls||{}).reduce((a,b)=>a+b,0);if(c){console.log("旁白重配了 "+c+" 次（沒有吃到快取），不上線");process.exit(1)}' "_shorts/$d-tts.json"
+            for n in $ONLY; do [ -f "_site_shorts/$d-c$n.mp4" ] || { echo "第 $n 支沒有做出來，不上線"; exit 1; }; done
+            rm -f "_site_shorts/$d.mp4" "_site_shorts/$d.srt" "_site_shorts/$d-tts.json"
+            for n in 1 2 3 4 5 6; do case " $ONLY " in *" $n "*) ;; *) rm -f "_site_shorts/$d-c$n.mp4";; esac; done
+          fi
           # 每次上傳會蓋掉整個網址專案：同一天的其他影片（英文版、傍晚那支）、短版還在網址上就一起帶著（要留到晚上發文、短版留到 22 點多）
           D="${{ steps.d.outputs.date }}"
           # 2026-12-03（LINE 每天附前一天最多人看的那支，使用者：三項都做）：前 6 天的中文影片、短版和縮圖也一起帶著，LINE 裡的影片一週內都點得開
@@ -243,6 +256,11 @@ jobs:
             min=$(case "$f" in *.mp4) echo 100000;; *.sha) echo 40;; *) echo 300;; esac)
             [ "$(stat -c %s "_site_shorts/$f")" -ge "$min" ] || rm -f "_site_shorts/$f"
           done
+          for n in $ONLY; do rm -f "_site_shorts/$d-c$n.jpg"; done  # 換過的那幾支，縮圖重截
+          # 只換幾支時，同一批的其他支一定要都帶回來，少一支就不上線（上傳會蓋掉整個網址專案）
+          if [ -n "$ONLY" ]; then
+            for f in $(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).clips.map(c=>c.file).join(" ")' "_shorts/$d-clips.json"); do [ -f "_site_shorts/$f" ] || { echo "$f 沒有帶回來，不上線"; exit 1; }; done
+          fi
           # 中文影片的縮圖（LINE 影片訊息一定要有預覽圖，JPEG、1MB 內）：取 0.5 秒那一格、寬 480；已經有的不重做，失敗不擋發文
           for v in _site_shorts/*.mp4; do
             case "$v" in *-en.mp4) continue;; esac
