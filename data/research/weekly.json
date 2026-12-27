@@ -1,51 +1,15 @@
 {
- "fetched_at": "2026-12-20T19:42:45.150Z",
+ "fetched_at": "2026-12-27T20:16:46.770Z",
  "growth": {
-  "active": 21,
+  "active": 28,
   "by_channel": {
-   "email": 15,
+   "email": 22,
    "line": 6,
    "both": 0
   },
-  "new7": 0,
+  "new7": 3,
   "left7": 0,
-  "pending_stuck": 4,
   "days": [
-   {
-    "date": "2026-11-22",
-    "joined": 1,
-    "left": 0
-   },
-   {
-    "date": "2026-11-23",
-    "joined": 4,
-    "left": 0
-   },
-   {
-    "date": "2026-11-24",
-    "joined": 1,
-    "left": 0
-   },
-   {
-    "date": "2026-11-25",
-    "joined": 3,
-    "left": 0
-   },
-   {
-    "date": "2026-11-26",
-    "joined": 1,
-    "left": 0
-   },
-   {
-    "date": "2026-11-27",
-    "joined": 1,
-    "left": 0
-   },
-   {
-    "date": "2026-11-28",
-    "joined": 0,
-    "left": 0
-   },
    {
     "date": "2026-11-29",
     "joined": 0,
@@ -68,7 +32,7 @@
    },
    {
     "date": "2026-12-03",
-    "joined": 1,
+    "joined": 3,
     "left": 0
    },
    {
@@ -93,7 +57,7 @@
    },
    {
     "date": "2026-12-08",
-    "joined": 1,
+    "joined": 2,
     "left": 0
    },
    {
@@ -108,7 +72,7 @@
    },
    {
     "date": "2026-12-11",
-    "joined": 0,
+    "joined": 1,
     "left": 0
    },
    {
@@ -160,20 +124,61 @@
     "date": "2026-12-21",
     "joined": 0,
     "left": 0
+   },
+   {
+    "date": "2026-12-22",
+    "joined": 0,
+    "left": 0
+   },
+   {
+    "date": "2026-12-23",
+    "joined": 1,
+    "left": 0
+   },
+   {
+    "date": "2026-12-24",
+    "joined": 0,
+    "left": 0
+   },
+   {
+    "date": "2026-12-25",
+    "joined": 1,
+    "left": 0
+   },
+   {
+    "date": "2026-12-26",
+    "joined": 0,
+    "left": 0
+   },
+   {
+    "date": "2026-12-27",
+    "joined": 1,
+    "left": 0
+   },
+   {
+    "date": "2026-12-28",
+    "joined": 0,
+    "left": 0
    }
   ],
   "sources": [
    {
     "source": "direct:home",
-    "total": 8,
-    "active": 8,
-    "new30": 7
+    "total": 11,
+    "active": 11,
+    "new30": 5
    },
    {
     "source": "line",
     "total": 6,
     "active": 6,
-    "new30": 5
+    "new30": 3
+   },
+   {
+    "source": "inboxreads.co:home",
+    "total": 4,
+    "active": 4,
+    "new30": 3
    },
    {
     "source": "",
@@ -185,19 +190,19 @@
     "source": "direct:adr",
     "total": 1,
     "active": 1,
-    "new30": 1
+    "new30": 0
    },
    {
     "source": "direct:issue",
     "total": 1,
     "active": 1,
-    "new30": 1
+    "new30": 0
    },
    {
     "source": "direct:other",
     "total": 1,
     "active": 1,
-    "new30": 1
+    "new30": 0
    },
    {
     "source": "facebook_clip:short",
@@ -206,7 +211,7 @@
     "new30": 1
    },
    {
-    "source": "inboxreads.co:home",
+    "source": "facebook:other",
     "total": 1,
     "active": 1,
     "new30": 1
@@ -214,19 +219,731 @@
   ],
   "posts": [
    {
+    "date": "2026-12-28",
+    "platform": "facebook",
+    "type": "video",
+    "title": "中油宣布跨年油價不漲，這已經是第 33 次凍漲",
+    "views": 16,
+    "url": "https://www.facebook.com/reel/1218940110812892/"
+   },
+   {
+    "date": "2026-12-28",
+    "platform": "youtube",
+    "type": "video",
+    "title": "中油宣布跨年油價不漲，這已經是第 33 次凍漲",
+    "views": 3,
+    "url": "https://www.youtube.com/shorts/6WhCYE8HpyY"
+   },
+   {
+    "date": "2026-12-27",
+    "platform": "facebook",
+    "type": "video",
+    "title": "主計總處 12 月 23 日公布，電子商務 9.28 兆元",
+    "views": 416,
+    "url": "https://www.facebook.com/reel/1177255085047219/"
+   },
+   {
+    "date": "2026-12-27",
+    "platform": "youtube",
+    "type": "video",
+    "title": "主計總處 12 月 23 日公布，電子商務 9.28 兆元",
+    "views": 428,
+    "url": "https://www.youtube.com/shorts/tF9yKwwM8jw"
+   },
+   {
+    "date": "2026-12-27",
+    "platform": "facebook",
+    "type": "video",
+    "title": "俄烏 12 月 24 日停火，美國斡旋 3 次停火",
+    "views": 675,
+    "url": "https://www.facebook.com/reel/1506004861695729/"
+   },
+   {
+    "date": "2026-12-27",
+    "platform": "facebook",
+    "type": "video",
+    "title": "布蘭特今年要漲 48%，西德州漲 40%",
+    "views": 748,
+    "url": "https://www.facebook.com/reel/1743270947413348/"
+   },
+   {
+    "date": "2026-12-27",
+    "platform": "facebook",
+    "type": "video",
+    "title": "輝達砸逾 10 億美元鎖台灣載板到 2030，外銷訂單創新高 1,309.8 億",
+    "views": 1033,
+    "url": "https://www.facebook.com/reel/1167912289323227/"
+   },
+   {
+    "date": "2026-12-27",
+    "platform": "facebook",
+    "type": "post",
+    "title": "美國晶片管制法案過關",
+    "views": 12,
+    "url": "https://www.facebook.com/122112896613542603/posts/122122053999542603"
+   },
+   {
+    "date": "2026-12-27",
+    "platform": "facebook",
+    "type": "video",
+    "title": "美股 12 月 24 日收紅，道瓊漲 0.9%",
+    "views": 5229,
+    "url": "https://www.facebook.com/reel/2720681951693775/"
+   },
+   {
+    "date": "2026-12-27",
+    "platform": "youtube",
+    "type": "video",
+    "title": "俄烏 12 月 24 日停火，美國斡旋 3 次停火",
+    "views": 20,
+    "url": "https://www.youtube.com/shorts/IeU6bH2l67E"
+   },
+   {
+    "date": "2026-12-27",
+    "platform": "youtube",
+    "type": "video",
+    "title": "布蘭特今年要漲 48%，西德州漲 40%",
+    "views": 107,
+    "url": "https://www.youtube.com/shorts/3jcLT558Aq8"
+   },
+   {
+    "date": "2026-12-27",
+    "platform": "youtube",
+    "type": "video",
+    "title": "輝達砸逾 10 億美元鎖台灣載板到 2030，外銷訂單創新高 1,309.8 億",
+    "views": 284,
+    "url": "https://www.youtube.com/shorts/aYILpByeTXU"
+   },
+   {
+    "date": "2026-12-27",
+    "platform": "youtube",
+    "type": "video",
+    "title": "美股 12 月 24 日收紅，道瓊漲 0.9%",
+    "views": 545,
+    "url": "https://www.youtube.com/shorts/uIFiwXx0sTc"
+   },
+   {
+    "date": "2026-12-27",
+    "platform": "facebook",
+    "type": "video",
+    "title": "美國前三季進口工業產品，台灣拿下 8.6%",
+    "views": 385,
+    "url": "https://www.facebook.com/reel/2369818307139337/"
+   },
+   {
+    "date": "2026-12-27",
+    "platform": "youtube",
+    "type": "video",
+    "title": "美國前三季進口工業產品，台灣拿下 8.6%",
+    "views": 135,
+    "url": "https://www.youtube.com/shorts/rQqgunTDajY"
+   },
+   {
+    "date": "2026-12-26",
+    "platform": "facebook",
+    "type": "video",
+    "title": "美國 12 月 23 日公布，新屋年化 56.2 萬戶",
+    "views": 345,
+    "url": "https://www.facebook.com/reel/1813220223096077/"
+   },
+   {
+    "date": "2026-12-26",
+    "platform": "youtube",
+    "type": "video",
+    "title": "美國 12 月 23 日公布，新屋年化 56.2 萬戶",
+    "views": 287,
+    "url": "https://www.youtube.com/shorts/I3lRjnbmeeI"
+   },
+   {
+    "date": "2026-12-26",
+    "platform": "facebook",
+    "type": "video",
+    "title": "英國帝國菸草 12 月 24 日說，願意支持每股 40 英鎊",
+    "views": 459,
+    "url": "https://www.facebook.com/reel/1751666733143330/"
+   },
+   {
+    "date": "2026-12-26",
+    "platform": "facebook",
+    "type": "video",
+    "title": "美國 12 月 23 日公布，初領失業救濟 18.1 萬人",
+    "views": 1138,
+    "url": "https://www.facebook.com/reel/1016362364462228/"
+   },
+   {
+    "date": "2026-12-26",
+    "platform": "facebook",
+    "type": "video",
+    "title": "美國晶片法案罰款翻 4 倍到 120 萬美元，川普說會簽、北京揚言反制",
+    "views": 2246,
+    "url": "https://www.facebook.com/reel/30073171142288803/"
+   },
+   {
+    "date": "2026-12-26",
+    "platform": "facebook",
+    "type": "post",
+    "title": "川普說會簽晶片管制法案",
+    "views": 3,
+    "url": "https://www.facebook.com/122112896613542603/posts/122121783879542603"
+   },
+   {
+    "date": "2026-12-26",
+    "platform": "facebook",
+    "type": "video",
+    "title": "歐洲股市 12 月 24 日，斯托克 600 指數到 658 點",
+    "views": 705,
+    "url": "https://www.facebook.com/reel/1224286516943386/"
+   },
+   {
+    "date": "2026-12-26",
+    "platform": "youtube",
+    "type": "video",
+    "title": "英國帝國菸草 12 月 24 日說，願意支持每股 40 英鎊",
+    "views": 124,
+    "url": "https://www.youtube.com/shorts/YRnrtnKW2E0"
+   },
+   {
+    "date": "2026-12-26",
+    "platform": "youtube",
+    "type": "video",
+    "title": "美國 12 月 23 日公布，初領失業救濟 18.1 萬人",
+    "views": 77,
+    "url": "https://www.youtube.com/shorts/YrueBmuk7aI"
+   },
+   {
+    "date": "2026-12-26",
+    "platform": "youtube",
+    "type": "video",
+    "title": "美國晶片法案罰款翻 4 倍到 120 萬美元，川普說會簽、北京揚言反制",
+    "views": 1418,
+    "url": "https://www.youtube.com/shorts/-d6Oat0zOV0"
+   },
+   {
+    "date": "2026-12-26",
+    "platform": "youtube",
+    "type": "video",
+    "title": "歐洲股市 12 月 24 日，斯托克 600 指數到 658 點",
+    "views": 294,
+    "url": "https://www.youtube.com/shorts/KxBXU8E8fE8"
+   },
+   {
+    "date": "2026-12-26",
+    "platform": "facebook",
+    "type": "video",
+    "title": "長榮航 12 月 23 日決議，增購 16 架波音 787",
+    "views": 1065,
+    "url": "https://www.facebook.com/reel/1330530945915722/"
+   },
+   {
+    "date": "2026-12-26",
+    "platform": "youtube",
+    "type": "video",
+    "title": "長榮航 12 月 23 日決議，增購 16 架波音 787",
+    "views": 409,
+    "url": "https://www.youtube.com/shorts/3n2o_ZhMCiM"
+   },
+   {
+    "date": "2026-12-25",
+    "platform": "facebook",
+    "type": "video",
+    "title": "布蘭特油價 12 月 23 日，一天跌了 3.5%",
+    "views": 1388,
+    "url": "https://www.facebook.com/reel/1906056984146395/"
+   },
+   {
+    "date": "2026-12-25",
+    "platform": "youtube",
+    "type": "video",
+    "title": "布蘭特油價 12 月 23 日，一天跌了 3.5%",
+    "views": 587,
+    "url": "https://www.youtube.com/shorts/UOsyvmvBV7E"
+   },
+   {
+    "date": "2026-12-25",
+    "platform": "facebook",
+    "type": "video",
+    "title": "經濟部 12 月 23 日公布，11 月批發業同月新高",
+    "views": 328,
+    "url": "https://www.facebook.com/reel/1940564913751121/"
+   },
+   {
+    "date": "2026-12-25",
+    "platform": "facebook",
+    "type": "video",
+    "title": "美日菸草巨頭 12 月 23 日，出價每股 40 英鎊",
+    "views": 19,
+    "url": "https://www.facebook.com/reel/1150854624424833/"
+   },
+   {
+    "date": "2026-12-25",
+    "platform": "facebook",
+    "type": "video",
+    "title": "美中休戰再延 6 個月，台股平安夜漲 768 點、外資買回 253 億",
+    "views": 2002,
+    "url": "https://www.facebook.com/reel/1132141799853957/"
+   },
+   {
+    "date": "2026-12-25",
+    "platform": "facebook",
+    "type": "post",
+    "title": "美中貿易休戰 1/10 到期",
+    "views": 9,
+    "url": "https://www.facebook.com/122112896613542603/posts/122121527883542603"
+   },
+   {
+    "date": "2026-12-25",
+    "platform": "facebook",
+    "type": "video",
+    "title": "美國 12 月 23 日公布，第三季成長年率 4.3%",
+    "views": 840,
+    "url": "https://www.facebook.com/reel/1821790362269442/"
+   },
+   {
+    "date": "2026-12-25",
+    "platform": "youtube",
+    "type": "video",
+    "title": "經濟部 12 月 23 日公布，11 月批發業同月新高",
+    "views": 166,
+    "url": "https://www.youtube.com/shorts/JAX060eJ2GQ"
+   },
+   {
+    "date": "2026-12-25",
+    "platform": "youtube",
+    "type": "video",
+    "title": "美日菸草巨頭 12 月 23 日，出價每股 40 英鎊",
+    "views": 706,
+    "url": "https://www.youtube.com/shorts/pp3Ec-QGPX8"
+   },
+   {
+    "date": "2026-12-25",
+    "platform": "youtube",
+    "type": "video",
+    "title": "美中休戰再延 6 個月，台股平安夜漲 768 點、外資買回 253 億",
+    "views": 387,
+    "url": "https://www.youtube.com/shorts/BqPWm6XZyME"
+   },
+   {
+    "date": "2026-12-25",
+    "platform": "youtube",
+    "type": "video",
+    "title": "美國 12 月 23 日公布，第三季成長年率 4.3%",
+    "views": 354,
+    "url": "https://www.youtube.com/shorts/7as8sJL-szQ"
+   },
+   {
+    "date": "2026-12-25",
+    "platform": "facebook",
+    "type": "video",
+    "title": "主計總處 12 月 22 日公布，11 月失業率 3.31%",
+    "views": 361,
+    "url": "https://www.facebook.com/reel/1651462982857543/"
+   },
+   {
+    "date": "2026-12-25",
+    "platform": "youtube",
+    "type": "video",
+    "title": "主計總處 12 月 22 日公布，11 月失業率 3.31%",
+    "views": 261,
+    "url": "https://www.youtube.com/shorts/D2CaSsFdUyU"
+   },
+   {
+    "date": "2026-12-24",
+    "platform": "youtube",
+    "type": "video",
+    "title": "英國 12 月 22 日公布，經濟成長下修到 0.6%",
+    "views": 207,
+    "url": "https://www.youtube.com/shorts/z5npAfbWPSc"
+   },
+   {
+    "date": "2026-12-24",
+    "platform": "facebook",
+    "type": "video",
+    "title": "晶片管制過關，美國晶片股 22 日跌 4.6%",
+    "views": 774,
+    "url": "https://www.facebook.com/reel/1747257070364132/"
+   },
+   {
+    "date": "2026-12-24",
+    "platform": "facebook",
+    "type": "video",
+    "title": "美國 11 月物價漲 3.8%，台灣青安房貸利率也升到 1.9%",
+    "views": 327,
+    "url": "https://www.facebook.com/reel/1235831808768389/"
+   },
+   {
+    "date": "2026-12-24",
+    "platform": "facebook",
+    "type": "post",
+    "title": "美國 11 月物價年漲 3.8%",
+    "views": 11,
+    "url": "https://www.facebook.com/122112896613542603/posts/122121287853542603"
+   },
+   {
+    "date": "2026-12-24",
+    "platform": "facebook",
+    "type": "video",
+    "title": "歐盟 12 月 17 日通過，第 22 輪對俄制裁",
+    "views": 626,
+    "url": "https://www.facebook.com/reel/1222342023478997/"
+   },
+   {
+    "date": "2026-12-24",
+    "platform": "facebook",
+    "type": "video",
+    "title": "英國 12 月 22 日公布，經濟成長下修到 0.6%",
+    "views": 510,
+    "url": "https://www.facebook.com/reel/1850005432971032/"
+   },
+   {
+    "date": "2026-12-24",
+    "platform": "youtube",
+    "type": "video",
+    "title": "晶片管制過關，美國晶片股 22 日跌 4.6%",
+    "views": 616,
+    "url": "https://www.youtube.com/shorts/K2HsqryW3C0"
+   },
+   {
+    "date": "2026-12-24",
+    "platform": "youtube",
+    "type": "video",
+    "title": "美國 11 月物價漲 3.8%，台灣青安房貸利率也升到 1.9%",
+    "views": 144,
+    "url": "https://www.youtube.com/shorts/X52jeZTrxG4"
+   },
+   {
+    "date": "2026-12-24",
+    "platform": "youtube",
+    "type": "video",
+    "title": "歐盟 12 月 17 日通過，第 22 輪對俄制裁",
+    "views": 1069,
+    "url": "https://www.youtube.com/shorts/wFP2cKnmcOQ"
+   },
+   {
+    "date": "2026-12-24",
+    "platform": "facebook",
+    "type": "video",
+    "title": "這裡是早上五分鐘",
+    "views": 316,
+    "url": "https://www.facebook.com/reel/1847595763173941/"
+   },
+   {
+    "date": "2026-12-24",
+    "platform": "facebook",
+    "type": "video",
+    "title": "布蘭特油價 12 月 22 日，漲超過 3%",
+    "views": 536,
+    "url": "https://www.facebook.com/reel/1152952564320538/"
+   },
+   {
+    "date": "2026-12-24",
+    "platform": "youtube",
+    "type": "video",
+    "title": "布蘭特油價 12 月 22 日，漲超過 3%",
+    "views": 407,
+    "url": "https://www.youtube.com/shorts/mnfQ9BVcVs0"
+   },
+   {
+    "date": "2026-12-24",
+    "platform": "facebook",
+    "type": "video",
+    "title": "台股 12 月 23 日，重挫 1,396 點",
+    "views": 291,
+    "url": "https://www.facebook.com/reel/29639854439009591/"
+   },
+   {
+    "date": "2026-12-24",
+    "platform": "youtube",
+    "type": "video",
+    "title": "台股 12 月 23 日，重挫 1,396 點",
+    "views": 289,
+    "url": "https://www.youtube.com/shorts/0jxmgQngGNk"
+   },
+   {
+    "date": "2026-12-23",
+    "platform": "youtube",
+    "type": "video",
+    "title": "英國 12 月房屋開價，比上月跌 2.9%",
+    "views": 23,
+    "url": "https://www.youtube.com/shorts/Twoj3XrmpO8"
+   },
+   {
+    "date": "2026-12-23",
+    "platform": "youtube",
+    "type": "video",
+    "title": "歐盟對中國逆差創紀錄，每天約 10 億歐元",
+    "views": 1394,
+    "url": "https://www.youtube.com/shorts/oqPo5MG2TYc"
+   },
+   {
+    "date": "2026-12-23",
+    "platform": "youtube",
+    "type": "video",
+    "title": "景碩 12 月 21 日宣布，再砸 146.5 億元擴產",
+    "views": 136,
+    "url": "https://www.youtube.com/shorts/0R8s3vy1lNs"
+   },
+   {
+    "date": "2026-12-23",
+    "platform": "youtube",
+    "type": "video",
+    "title": "台灣 11 月外銷訂單創新高，美國的單是中國加香港的 3.6 倍",
+    "views": 420,
+    "url": "https://www.youtube.com/shorts/MPA5uPVqriE"
+   },
+   {
+    "date": "2026-12-23",
+    "platform": "youtube",
+    "type": "video",
+    "title": "美國 12 月 23 日公布物價，10 月年漲 3.8%",
+    "views": 714,
+    "url": "https://www.youtube.com/shorts/STO_x8qVVEs"
+   },
+   {
+    "date": "2026-12-23",
+    "platform": "youtube",
+    "type": "video",
+    "title": "日本央行 12 月 18 日升息，利率升到 1.5%",
+    "views": 381,
+    "url": "https://www.youtube.com/shorts/64Cj5LPmeb8"
+   },
+   {
+    "date": "2026-12-23",
+    "platform": "facebook",
+    "type": "video",
+    "title": "日本央行 12 月 18 日升息，利率升到 1.5%",
+    "views": 980,
+    "url": "https://www.facebook.com/reel/2407414896695331/"
+   },
+   {
+    "date": "2026-12-23",
+    "platform": "facebook",
+    "type": "video",
+    "title": "歐盟對中國逆差創紀錄，每天約 10 億歐元",
+    "views": 890,
+    "url": "https://www.facebook.com/reel/1203207842283031/"
+   },
+   {
+    "date": "2026-12-23",
+    "platform": "facebook",
+    "type": "video",
+    "title": "景碩 12 月 21 日宣布，再砸 146.5 億元擴產",
+    "views": 65385,
+    "url": "https://www.facebook.com/reel/1844921153443859/"
+   },
+   {
+    "date": "2026-12-23",
+    "platform": "facebook",
+    "type": "video",
+    "title": "台灣 11 月外銷訂單創新高，美國的單是中國加香港的 3.6 倍",
+    "views": 300,
+    "url": "https://www.facebook.com/reel/1586711683279221/"
+   },
+   {
+    "date": "2026-12-23",
+    "platform": "facebook",
+    "type": "post",
+    "title": "台灣外銷訂單創單月新高",
+    "views": 11,
+    "url": "https://www.facebook.com/122112896613542603/posts/122121023595542603"
+   },
+   {
+    "date": "2026-12-23",
+    "platform": "facebook",
+    "type": "video",
+    "title": "美國 12 月 23 日公布物價，10 月年漲 3.8%",
+    "views": 42,
+    "url": "https://www.facebook.com/reel/1517121063892569/"
+   },
+   {
+    "date": "2026-12-23",
+    "platform": "facebook",
+    "type": "video",
+    "title": "英國 12 月房屋開價，比上月跌 2.9%",
+    "views": 380,
+    "url": "https://www.facebook.com/reel/2802412786926166/"
+   },
+   {
+    "date": "2026-12-22",
+    "platform": "youtube",
+    "type": "video",
+    "title": "法國 12 月 18 日，撐過最後 4 次不信任投票",
+    "views": 410,
+    "url": "https://www.youtube.com/shorts/gwW9tKVcbnY"
+   },
+   {
+    "date": "2026-12-22",
+    "platform": "youtube",
+    "type": "video",
+    "title": "美國 12 月 18 日，出口黑名單新增 47 家",
+    "views": 179,
+    "url": "https://www.youtube.com/shorts/1La-9llaZ84"
+   },
+   {
+    "date": "2026-12-22",
+    "platform": "youtube",
+    "type": "video",
+    "title": "美元今年可能是，11 年來最強的一年",
+    "views": 1045,
+    "url": "https://www.youtube.com/shorts/YsD_L0ZXlQQ"
+   },
+   {
+    "date": "2026-12-22",
+    "platform": "youtube",
+    "type": "video",
+    "title": "全球股市 12 月，到目前跌超過 2%",
+    "views": 86,
+    "url": "https://www.youtube.com/shorts/5tHjoInFheI"
+   },
+   {
+    "date": "2026-12-22",
+    "platform": "youtube",
+    "type": "video",
+    "title": "美國眾議院 331 比 0 通過 AI 晶片管制，上週黑名單台灣占 10 家",
+    "views": 927,
+    "url": "https://www.youtube.com/shorts/KzzdvrVjva8"
+   },
+   {
+    "date": "2026-12-22",
+    "platform": "youtube",
+    "type": "video",
+    "title": "歐洲央行 12 月 17 日升息，利率升到 2.75%",
+    "views": 137,
+    "url": "https://www.youtube.com/shorts/XnA0g8r2Siw"
+   },
+   {
+    "date": "2026-12-22",
+    "platform": "facebook",
+    "type": "video",
+    "title": "歐洲央行 12 月 17 日升息，利率升到 2.75%",
+    "views": 335,
+    "url": "https://www.facebook.com/reel/1066101876565728/"
+   },
+   {
+    "date": "2026-12-22",
+    "platform": "facebook",
+    "type": "video",
+    "title": "美元今年可能是，11 年來最強的一年",
+    "views": 33803,
+    "url": "https://www.facebook.com/reel/2612375949226626/"
+   },
+   {
+    "date": "2026-12-22",
+    "platform": "facebook",
+    "type": "video",
+    "title": "全球股市 12 月，到目前跌超過 2%",
+    "views": 1106,
+    "url": "https://www.facebook.com/reel/1560722899437657/"
+   },
+   {
+    "date": "2026-12-22",
+    "platform": "facebook",
+    "type": "video",
+    "title": "美國眾議院 331 比 0 通過 AI 晶片管制，上週黑名單台灣占 10 家",
+    "views": 1118,
+    "url": "https://www.facebook.com/reel/2358455598061742/"
+   },
+   {
+    "date": "2026-12-22",
+    "platform": "facebook",
+    "type": "post",
+    "title": "美國國會通過 AI 晶片出口管制",
+    "views": 4,
+    "url": "https://www.facebook.com/122112896613542603/posts/122120765175542603"
+   },
+   {
+    "date": "2026-12-22",
+    "platform": "facebook",
+    "type": "video",
+    "title": "美國 12 月 18 日，出口黑名單新增 47 家",
+    "views": 1224,
+    "url": "https://www.facebook.com/reel/1174760332085845/"
+   },
+   {
+    "date": "2026-12-22",
+    "platform": "facebook",
+    "type": "video",
+    "title": "法國 12 月 18 日，撐過最後 4 次不信任投票",
+    "views": 14,
+    "url": "https://www.facebook.com/reel/1655367128975981/"
+   },
+   {
     "date": "2026-12-21",
     "platform": "youtube",
     "type": "video",
     "title": "中國 12 月 17 日表態，美中休戰要延長",
-    "views": 0,
+    "views": 705,
     "url": "https://www.youtube.com/shorts/HiadcGeKrKc"
+   },
+   {
+    "date": "2026-12-21",
+    "platform": "youtube",
+    "type": "video",
+    "title": "伊朗一天攻擊 8 艘油輪創開戰以來新高，中油已吸收 383.2 億元",
+    "views": 485,
+    "url": "https://www.youtube.com/shorts/p9TLgbBK0XY"
+   },
+   {
+    "date": "2026-12-21",
+    "platform": "youtube",
+    "type": "video",
+    "title": "甲骨文一季營收，220.9 億美元，多 38%",
+    "views": 52,
+    "url": "https://www.youtube.com/shorts/LMPj_5GQtjw"
+   },
+   {
+    "date": "2026-12-21",
+    "platform": "youtube",
+    "type": "video",
+    "title": "三星 12 月 17 日宣布，德州投資加到 1,330 億美元",
+    "views": 975,
+    "url": "https://www.youtube.com/shorts/FeEepyMvdXQ"
+   },
+   {
+    "date": "2026-12-21",
+    "platform": "facebook",
+    "type": "video",
+    "title": "三星 12 月 17 日宣布，德州投資加到 1,330 億美元",
+    "views": 54,
+    "url": "https://www.facebook.com/reel/1139150132425441/"
+   },
+   {
+    "date": "2026-12-21",
+    "platform": "facebook",
+    "type": "video",
+    "title": "伊朗一天攻擊 8 艘油輪創開戰以來新高，中油已吸收 383.2 億元",
+    "views": 19,
+    "url": "https://www.facebook.com/reel/1487251322950126/"
+   },
+   {
+    "date": "2026-12-21",
+    "platform": "facebook",
+    "type": "post",
+    "title": "美國出口黑名單，台灣 10 家入列",
+    "views": 1,
+    "url": "https://www.facebook.com/122112896613542603/posts/122120508537542603"
+   },
+   {
+    "date": "2026-12-21",
+    "platform": "facebook",
+    "type": "video",
+    "title": "甲骨文一季營收，220.9 億美元，多 38%",
+    "views": 15,
+    "url": "https://www.facebook.com/reel/1696460628611894/"
+   },
+   {
+    "date": "2026-12-21",
+    "platform": "facebook",
+    "type": "video",
+    "title": "中國 12 月 17 日表態，美中休戰要延長",
+    "views": 10,
+    "url": "https://www.facebook.com/reel/2746362955825157/"
    },
    {
     "date": "2026-12-20",
     "platform": "youtube",
     "type": "video",
     "title": "170 億除以 5,000 億，只用掉平台 3.4%",
-    "views": 253,
+    "views": 418,
     "url": "https://www.youtube.com/shorts/ufD6O8TR4Ns"
    },
    {
@@ -234,7 +951,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "輝達 12 月 15 日，比 10 月高點少 49%",
-    "views": 4,
+    "views": 11,
     "url": "https://www.youtube.com/shorts/KwLx57nTSeE"
    },
    {
@@ -242,7 +959,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "Anthropic 傳出要借 170 億美元，全拿去買輝達晶片",
-    "views": 335,
+    "views": 686,
     "url": "https://www.youtube.com/shorts/PIAUzR1dzdo"
    },
    {
@@ -250,7 +967,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "Anthropic 據報借 170 億美元買晶片，輝達平台只用掉 3.4%",
-    "views": 161,
+    "views": 229,
     "url": "https://www.youtube.com/shorts/gdSJrRgxycM"
    },
    {
@@ -258,7 +975,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "德國央行 12 月 18 日預測，明年通膨 3.2%",
-    "views": 175,
+    "views": 205,
     "url": "https://www.youtube.com/shorts/squvlYi4vEA"
    },
    {
@@ -266,7 +983,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "台股 12 月 18 日，盤中大漲 1,141 點",
-    "views": 469,
+    "views": 681,
     "url": "https://www.youtube.com/shorts/LiK6S9Gwc-U"
    },
    {
@@ -274,7 +991,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "全球手機明年出貨，預估 9.53 億支",
-    "views": 142,
+    "views": 367,
     "url": "https://www.youtube.com/shorts/T9oSE6ovRGk"
    },
    {
@@ -282,7 +999,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "台灣央行 12 月 17 日，取消第 2 戶成數上限",
-    "views": 176,
+    "views": 612,
     "url": "https://www.youtube.com/shorts/mBfpu5JTlhs"
    },
    {
@@ -290,7 +1007,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "美國 11 月批發物價，扣掉食物能源漲 0.4%",
-    "views": 166,
+    "views": 307,
     "url": "https://www.youtube.com/shorts/g8wWc48416s"
    },
    {
@@ -298,15 +1015,103 @@
     "platform": "youtube",
     "type": "video",
     "title": "英國央行 12 月 17 日，5 比 4 不升息",
-    "views": 191,
+    "views": 329,
     "url": "https://www.youtube.com/shorts/7ushws4zxKk"
+   },
+   {
+    "date": "2026-12-20",
+    "platform": "facebook",
+    "type": "video",
+    "title": "全球手機明年出貨，預估 9.53 億支",
+    "views": 269,
+    "url": "https://www.facebook.com/reel/1723274692757651/"
+   },
+   {
+    "date": "2026-12-20",
+    "platform": "facebook",
+    "type": "video",
+    "title": "台灣央行 12 月 17 日，取消第 2 戶成數上限",
+    "views": 425,
+    "url": "https://www.facebook.com/reel/1184710540673635/"
+   },
+   {
+    "date": "2026-12-20",
+    "platform": "facebook",
+    "type": "video",
+    "title": "美國 11 月批發物價，扣掉食物能源漲 0.4%",
+    "views": 271,
+    "url": "https://www.facebook.com/reel/1154413797423554/"
+   },
+   {
+    "date": "2026-12-20",
+    "platform": "facebook",
+    "type": "video",
+    "title": "英國央行 12 月 17 日，5 比 4 不升息",
+    "views": 8,
+    "url": "https://www.facebook.com/reel/28707848612221199/"
+   },
+   {
+    "date": "2026-12-20",
+    "platform": "facebook",
+    "type": "video",
+    "title": "170 億除以 5,000 億，只用掉平台 3.4%",
+    "views": 365,
+    "url": "https://www.facebook.com/reel/3083461925335803/"
+   },
+   {
+    "date": "2026-12-20",
+    "platform": "facebook",
+    "type": "video",
+    "title": "輝達 12 月 15 日，比 10 月高點少 49%",
+    "views": 22,
+    "url": "https://www.facebook.com/reel/1475803391303764/"
+   },
+   {
+    "date": "2026-12-20",
+    "platform": "facebook",
+    "type": "video",
+    "title": "Anthropic 傳出要借 170 億美元，全拿去買輝達晶片",
+    "views": 12,
+    "url": "https://www.facebook.com/reel/1177746241443068/"
+   },
+   {
+    "date": "2026-12-20",
+    "platform": "facebook",
+    "type": "video",
+    "title": "Anthropic 據報借 170 億美元買晶片，輝達平台只用掉 3.4%",
+    "views": 40,
+    "url": "https://www.facebook.com/reel/1043286772166019/"
+   },
+   {
+    "date": "2026-12-20",
+    "platform": "facebook",
+    "type": "post",
+    "title": "日本央行升息到 31 年來最高",
+    "views": 3,
+    "url": "https://www.facebook.com/122112896613542603/posts/122120257563542603"
+   },
+   {
+    "date": "2026-12-20",
+    "platform": "facebook",
+    "type": "video",
+    "title": "德國央行 12 月 18 日預測，明年通膨 3.2%",
+    "views": 10,
+    "url": "https://www.facebook.com/reel/2114327269225673/"
+   },
+   {
+    "date": "2026-12-20",
+    "platform": "facebook",
+    "type": "video",
+    "title": "台股 12 月 18 日，盤中大漲 1,141 點",
+    "views": 1494,
+    "url": "https://www.facebook.com/reel/1500296412202450/"
    },
    {
     "date": "2026-12-19",
     "platform": "facebook",
     "type": "video",
     "title": "一年前只有 136.4 億，這一季稅後賺 472.1 億",
-    "views": 489,
+    "views": 513,
     "url": "https://www.facebook.com/reel/2402252507183101/"
    },
    {
@@ -314,7 +1119,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "一年前只有 136.4 億，這一季稅後賺 472.1 億",
-    "views": 1000,
+    "views": 1034,
     "url": "https://www.youtube.com/shorts/bMFeT-TQ7S0"
    },
    {
@@ -322,7 +1127,7 @@
     "platform": "facebook",
     "type": "video",
     "title": "但日圓還是沒變強，美國利率上限 4.25%",
-    "views": 0,
+    "views": 1,
     "url": "https://www.facebook.com/reel/1065810246534376/"
    },
    {
@@ -330,7 +1135,7 @@
     "platform": "facebook",
     "type": "video",
     "title": "日本央行 12 月 18 日宣布，利率升到 1.5%",
-    "views": 138,
+    "views": 156,
     "url": "https://www.facebook.com/reel/30373553692229081/"
    },
    {
@@ -346,7 +1151,7 @@
     "platform": "facebook",
     "type": "post",
     "title": "日本央行升息到 1.5%",
-    "views": 1,
+    "views": 2,
     "url": "https://www.facebook.com/122112896613542603/posts/122120030469542603"
    },
    {
@@ -354,7 +1159,7 @@
     "platform": "facebook",
     "type": "video",
     "title": "隔天台灣記憶體股跟著跌，華邦電盤中跌 5.8%",
-    "views": 521,
+    "views": 695,
     "url": "https://www.facebook.com/reel/1016649714402625/"
    },
    {
@@ -362,7 +1167,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "但日圓還是沒變強，美國利率上限 4.25%",
-    "views": 139,
+    "views": 174,
     "url": "https://www.youtube.com/shorts/niLn6xKgEiU"
    },
    {
@@ -370,7 +1175,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "日本央行 12 月 18 日宣布，利率升到 1.5%",
-    "views": 1068,
+    "views": 1136,
     "url": "https://www.youtube.com/shorts/AqNZqVL59tY"
    },
    {
@@ -378,7 +1183,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "10 天內美歐台日四個央行都升息，日本和美國利率還差 2.75 個百分點",
-    "views": 556,
+    "views": 663,
     "url": "https://www.youtube.com/shorts/UB0PzeExOf8"
    },
    {
@@ -386,7 +1191,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "隔天台灣記憶體股跟著跌，華邦電盤中跌 5.8%",
-    "views": 365,
+    "views": 377,
     "url": "https://www.youtube.com/shorts/wMA0qRUcM8A"
    },
    {
@@ -394,7 +1199,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "英國 11 月零售量，比上月成長 0.3%",
-    "views": 8,
+    "views": 11,
     "url": "https://www.youtube.com/shorts/BYUUagIPW1U"
    },
    {
@@ -402,7 +1207,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "美國 11 月零售銷售，7,487 億美元",
-    "views": 612,
+    "views": 668,
     "url": "https://www.youtube.com/shorts/turozIIVfWI"
    },
    {
@@ -410,7 +1215,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "輝達 12 月 17 日，一天大漲 11.8%",
-    "views": 619,
+    "views": 688,
     "url": "https://www.youtube.com/shorts/f1HyoQXWDoo"
    },
    {
@@ -418,8 +1223,40 @@
     "platform": "youtube",
     "type": "video",
     "title": "美國 12 月 17 日，首次核准這種藥",
-    "views": 308,
+    "views": 321,
     "url": "https://www.youtube.com/shorts/Gl-K5W3f2mY"
+   },
+   {
+    "date": "2026-12-19",
+    "platform": "facebook",
+    "type": "video",
+    "title": "英國 11 月零售量，比上月成長 0.3%",
+    "views": 5,
+    "url": "https://www.facebook.com/reel/1078594964639369/"
+   },
+   {
+    "date": "2026-12-19",
+    "platform": "facebook",
+    "type": "video",
+    "title": "美國 11 月零售銷售，7,487 億美元",
+    "views": 340,
+    "url": "https://www.facebook.com/reel/1724916812397970/"
+   },
+   {
+    "date": "2026-12-19",
+    "platform": "facebook",
+    "type": "video",
+    "title": "輝達 12 月 17 日，一天大漲 11.8%",
+    "views": 8,
+    "url": "https://www.facebook.com/reel/1850816736125291/"
+   },
+   {
+    "date": "2026-12-19",
+    "platform": "facebook",
+    "type": "video",
+    "title": "美國 12 月 17 日，首次核准這種藥",
+    "views": 6,
+    "url": "https://www.facebook.com/reel/1125784797177709/"
    },
    {
     "date": "2026-12-18",
@@ -434,7 +1271,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "台灣也在這盤棋裡，140 億美元對台軍售",
-    "views": 1410,
+    "views": 1426,
     "url": "https://www.youtube.com/shorts/EoeW9fKwoFk"
    },
    {
@@ -442,7 +1279,7 @@
     "platform": "facebook",
     "type": "video",
     "title": "為什麼現在升，今年經濟成長預測",
-    "views": 3,
+    "views": 5,
     "url": "https://www.facebook.com/reel/1163458439865023/"
    },
    {
@@ -474,7 +1311,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "為什麼現在升，今年經濟成長預測",
-    "views": 605,
+    "views": 620,
     "url": "https://www.youtube.com/shorts/Rh91yyb9SAc"
    },
    {
@@ -482,7 +1319,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "台灣經濟成長預測調高到 13.5%，央行升息半碼到 18 年來最高",
-    "views": 362,
+    "views": 367,
     "url": "https://www.youtube.com/shorts/OBgqn_UnRO4"
    },
    {
@@ -490,7 +1327,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "本節目換算，軍售加安全援助",
-    "views": 428,
+    "views": 431,
     "url": "https://www.youtube.com/shorts/EbENPAN2C9s"
    },
    {
@@ -498,7 +1335,7 @@
     "platform": "facebook",
     "type": "video",
     "title": "美光 12 月 17 日公布財報，上一季營收 636.1 億美元",
-    "views": 264,
+    "views": 267,
     "url": "https://www.facebook.com/reel/2386183071920389/"
    },
    {
@@ -506,7 +1343,7 @@
     "platform": "facebook",
     "type": "video",
     "title": "1,000 萬元房貸，利率多 0.125 個百分點",
-    "views": 677,
+    "views": 700,
     "url": "https://www.facebook.com/reel/1175500405230635/"
    },
    {
@@ -514,7 +1351,7 @@
     "platform": "facebook",
     "type": "video",
     "title": "美國央行 12 月 9 日，剛升到 4% 到 4.25%",
-    "views": 7,
+    "views": 10,
     "url": "https://www.facebook.com/reel/1144443545026293/"
    },
    {
@@ -522,7 +1359,7 @@
     "platform": "facebook",
     "type": "video",
     "title": "美光一季賣 636.1 億美元創新高，盤後股價卻跌超過 6%",
-    "views": 260,
+    "views": 264,
     "url": "https://www.facebook.com/reel/1496290392632533/"
    },
    {
@@ -530,7 +1367,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "美光 12 月 17 日公布財報，上一季營收 636.1 億美元",
-    "views": 377,
+    "views": 387,
     "url": "https://www.youtube.com/shorts/65ZpML7haSQ"
    },
    {
@@ -538,7 +1375,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "1,000 萬元房貸，利率多 0.125 個百分點",
-    "views": 1004,
+    "views": 1040,
     "url": "https://www.youtube.com/shorts/LCysJepxH6w"
    },
    {
@@ -546,7 +1383,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "美國央行 12 月 9 日，剛升到 4% 到 4.25%",
-    "views": 317,
+    "views": 319,
     "url": "https://www.youtube.com/shorts/QVwkGKgeCO0"
    },
    {
@@ -634,7 +1471,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "休戰從 2025 年 10 月開始，讓兩國避開三位數關稅",
-    "views": 510,
+    "views": 513,
     "url": "https://www.youtube.com/shorts/jLE3gBBFZPQ"
    },
    {
@@ -642,7 +1479,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "美中休戰 1 月 10 日到期晚宴沒談延長，台灣 153 億美元軍援還卡著",
-    "views": 387,
+    "views": 388,
     "url": "https://www.youtube.com/shorts/BW7fg-JTy-U"
    },
    {
@@ -650,7 +1487,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "經濟學家估 2027 年底，日本利率中位數 2%",
-    "views": 297,
+    "views": 300,
     "url": "https://www.youtube.com/shorts/p70me8kMp4g"
    },
    {
@@ -698,7 +1535,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "金融股跌 2.8%，比電子還多，下跌 810 家，上漲 204 家",
-    "views": 422,
+    "views": 429,
     "url": "https://www.youtube.com/shorts/6B22etdeTqw"
    },
    {
@@ -730,7 +1567,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "10 萬美元保單今天值 330.6 萬台幣，美國批發物價又比預期熱一倍",
-    "views": 149,
+    "views": 150,
     "url": "https://www.youtube.com/shorts/568lfcd5NOA"
    },
    {
@@ -754,7 +1591,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "10 萬美元保單換成台幣，330.6 萬，美元還會更強嗎",
-    "views": 1159,
+    "views": 1169,
     "url": "https://www.youtube.com/shorts/9o9EiKucOGA"
    },
    {
@@ -794,7 +1631,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "甲骨文一季花約 1 兆台幣蓋 AI 機房，比營收還多，鴻海、廣達都在供應名單",
-    "views": 3,
+    "views": 4,
     "url": "https://www.youtube.com/shorts/d9zifDMD06M"
    },
    {
@@ -834,7 +1671,7 @@
     "platform": "youtube",
     "type": "video",
     "title": "甲骨文一季花了約 1 兆台幣，這筆錢會流進你的台股嗎",
-    "views": 82,
+    "views": 83,
     "url": "https://www.youtube.com/shorts/RT8K47wBG1I"
    },
    {
@@ -876,1121 +1713,49 @@
     "title": "台股收盤漲 213 點，下跌的股票 663 家，快是上漲的兩倍",
     "views": 1,
     "url": "https://www.youtube.com/shorts/_mLL_zArUo0"
-   },
-   {
-    "date": "2026-12-13",
-    "platform": "facebook",
-    "type": "video",
-    "title": "11 月單月，物價跌了 0.1%，因為汽油一個月跌 8.6%",
-    "views": 903,
-    "url": "https://www.facebook.com/reel/1043838658028531/"
-   },
-   {
-    "date": "2026-12-13",
-    "platform": "facebook",
-    "type": "post",
-    "title": "",
-    "views": 5,
-    "url": "https://www.facebook.com/122112896613542603/posts/122118371247542603"
-   },
-   {
-    "date": "2026-12-13",
-    "platform": "facebook",
-    "type": "post",
-    "title": "美國升息，台股兩度重挫",
-    "views": 10,
-    "url": "https://www.facebook.com/122112896613542603/posts/122118365715542603"
-   },
-   {
-    "date": "2026-12-13",
-    "platform": "facebook",
-    "type": "video",
-    "title": "台積電一張，一天少了 10 萬元，12 月 11 日股價跌 100 元",
-    "views": 7,
-    "url": "https://www.facebook.com/reel/2152532975362152/"
-   },
-   {
-    "date": "2026-12-13",
-    "platform": "facebook",
-    "type": "video",
-    "title": "美國央行利率升到 4% 到 4.25%，還預估明年再升兩次",
-    "views": 17,
-    "url": "https://www.facebook.com/reel/3068163616881228/"
-   },
-   {
-    "date": "2026-12-13",
-    "platform": "facebook",
-    "type": "video",
-    "title": "美國人買菜比去年貴 3.1%，麵包、牛肉、蔬果都在漲",
-    "views": 12,
-    "url": "https://www.facebook.com/reel/1635069862027498/"
-   },
-   {
-    "date": "2026-12-13",
-    "platform": "facebook",
-    "type": "video",
-    "title": "上週五收在 40,963 點，這週五只剩 36,814 點",
-    "views": 5,
-    "url": "https://www.facebook.com/reel/1232754585947181/"
-   },
-   {
-    "date": "2026-12-13",
-    "platform": "facebook",
-    "type": "video",
-    "title": "台股這一週，跌了 4,149 點，等於整整少了一成",
-    "views": 181,
-    "url": "https://www.facebook.com/reel/1541671597858755/"
-   },
-   {
-    "date": "2026-12-13",
-    "platform": "facebook",
-    "type": "video",
-    "title": "預估從 1.25% 升到 1.5%，這是今年第三次升息",
-    "views": 8,
-    "url": "https://www.facebook.com/reel/1623616756236416/"
-   },
-   {
-    "date": "2026-12-13",
-    "platform": "facebook",
-    "type": "video",
-    "title": "日本經濟上一季萎縮，換算成一年，少了 0.8%",
-    "views": 9,
-    "url": "https://www.facebook.com/reel/1515259450670446/"
-   },
-   {
-    "date": "2026-12-13",
-    "platform": "facebook",
-    "type": "video",
-    "title": "台股一週跌了 4,149 點、少了一成，兩天各跌超過 2,000 點",
-    "views": 260,
-    "url": "https://www.facebook.com/reel/1142657482122769/"
-   },
-   {
-    "date": "2026-12-13",
-    "platform": "facebook",
-    "type": "video",
-    "title": "日本今年花約 1,680 億美元護日圓，經濟萎縮央行卻可能升到 1.5%",
-    "views": 290,
-    "url": "https://www.facebook.com/reel/1490499925746356/"
-   },
-   {
-    "date": "2026-12-13",
-    "platform": "youtube",
-    "type": "video",
-    "title": "週一先跌 2,077 點，是史上第 4 大跌點",
-    "views": 1,
-    "url": "https://www.youtube.com/shorts/gJL815TZqpw"
-   },
-   {
-    "date": "2026-12-13",
-    "platform": "youtube",
-    "type": "video",
-    "title": "上週五收在 40,963 點，這週五只剩 36,814 點",
-    "views": 0,
-    "url": "https://www.youtube.com/shorts/0HOl3s7LjfI"
-   },
-   {
-    "date": "2026-12-13",
-    "platform": "youtube",
-    "type": "video",
-    "title": "台股這一週，跌了 4,149 點，等於整整少了一成",
-    "views": 461,
-    "url": "https://www.youtube.com/shorts/d0sSd4UJh2I"
-   },
-   {
-    "date": "2026-12-13",
-    "platform": "youtube",
-    "type": "video",
-    "title": "預估從 1.25% 升到 1.5%，這是今年第三次升息",
-    "views": 269,
-    "url": "https://www.youtube.com/shorts/w_6gnXTZXMc"
-   },
-   {
-    "date": "2026-12-13",
-    "platform": "youtube",
-    "type": "video",
-    "title": "日本經濟上一季萎縮，換算成一年，少了 0.8%",
-    "views": 5,
-    "url": "https://www.youtube.com/shorts/ZOj6oxTVO0w"
-   },
-   {
-    "date": "2026-12-13",
-    "platform": "youtube",
-    "type": "video",
-    "title": "台股一週跌了 4,149 點、少了一成，兩天各跌超過 2,000 點",
-    "views": 371,
-    "url": "https://www.youtube.com/shorts/PD5aXWGKDzo"
-   },
-   {
-    "date": "2026-12-13",
-    "platform": "youtube",
-    "type": "video",
-    "title": "日本今年花約 1,680 億美元護日圓，經濟萎縮央行卻可能升到 1.5%",
-    "views": 37,
-    "url": "https://www.youtube.com/shorts/xJRk7woRvPw"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "facebook",
-    "type": "interview",
-    "title": "2008 年 10 月，金融海嘯最恐慌的時候，巴菲特說：「別人恐懼的時候，你要貪婪。」",
-    "views": 243,
-    "url": "https://www.facebook.com/reel/2333807328015387/"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "facebook",
-    "type": "video",
-    "title": "台積電一張一天少 10 萬元，11 月營收卻比去年多 63.5%",
-    "views": 458,
-    "url": "https://www.facebook.com/reel/1948896956278334/"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "facebook",
-    "type": "post",
-    "title": "美國物價仍高，Fed 預估明年再升息",
-    "views": 2,
-    "url": "https://www.facebook.com/122112896613542603/posts/122118059199542603"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "youtube",
-    "type": "interview",
-    "title": "巴菲特辭世｜金融海嘯最恐慌的那一天，他說「別人恐懼時，就該貪婪」｜2008 Charlie Rose 專訪｜真實訪談、單字解釋、雙語字幕",
-    "views": 266,
-    "url": "https://www.youtube.com/watch?v=DHEnvPzJjQ4"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "youtube",
-    "type": "video",
-    "title": "Deleted video",
-    "views": 0,
-    "url": "https://www.youtube.com/shorts/TekckTfBqlM"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "youtube",
-    "type": "video",
-    "title": "台積電一張一天少 10 萬元，11 月營收卻比去年多 63.5%",
-    "views": 1,
-    "url": "https://www.youtube.com/shorts/dClLVlVfQjc"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "facebook",
-    "type": "video",
-    "title": "美國晶片股指數前一晚跌 4.69%，台積電在美國的股票跌近 5%",
-    "views": 216,
-    "url": "https://www.facebook.com/reel/1837704774041360/"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "facebook",
-    "type": "interview",
-    "title": "身價上百億的巴菲特說，他繳的稅率是這輩子最低，比辦公室裡的秘書還低，所以有錢人應該多繳一點",
-    "views": 876,
-    "url": "https://www.facebook.com/reel/993234643645324/"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "facebook",
-    "type": "interview",
-    "title": "2008 年金融海嘯最恐慌的時候，大家都說現金為王。巴菲特說：錢放著不動就不是王，別人恐懼的時候，正是該出手的時候",
-    "views": 6,
-    "url": "https://www.facebook.com/reel/1158600773668743/"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "youtube",
-    "type": "video",
-    "title": "美國晶片股指數前一晚跌 4.69%，台積電在美國的股票跌近 5%",
-    "views": 1081,
-    "url": "https://www.youtube.com/shorts/7K0jJ55HzkM"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "youtube",
-    "type": "interview",
-    "title": "巴菲特：我繳的稅率比我的秘書還低｜2008 Charlie Rose 專訪 #Shorts",
-    "views": 1304,
-    "url": "https://www.youtube.com/watch?v=p8B0Qp3XZJE"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "youtube",
-    "type": "interview",
-    "title": "現金為王？巴菲特說不一定｜2008 金融海嘯專訪 #Shorts",
-    "views": 1037,
-    "url": "https://www.youtube.com/watch?v=6Ka016IZBSc"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "facebook",
-    "type": "post",
-    "title": "美國物價仍高，Fed 預估明年再升息",
-    "views": 0,
-    "url": "https://www.facebook.com/122112896613542603/posts/122118263703542603"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "facebook",
-    "type": "video",
-    "title": "台積電 11 月營收多 63.5%，股價一天卻跌 100 元",
-    "views": 166,
-    "url": "https://www.facebook.com/reel/995227446691627/"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "facebook",
-    "type": "video",
-    "title": "美國 11 月物價，比去年貴了 3.7%",
-    "views": 2,
-    "url": "https://www.facebook.com/reel/1714892486894688/"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "facebook",
-    "type": "video",
-    "title": "博通 AI 晶片一季賣 223 億美元，是去年的 3 倍多",
-    "views": 246,
-    "url": "https://www.facebook.com/reel/1134963029383129/"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "facebook",
-    "type": "video",
-    "title": "川普：沒有真正的通膨，美國 11 月物價卻比去年貴 3.7%",
-    "views": 352,
-    "url": "https://www.facebook.com/reel/30162830153405626/"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "facebook",
-    "type": "video",
-    "title": "台積電 11 月營收 5,619 億元，比去年同月多 63.5%",
-    "views": 16,
-    "url": "https://www.facebook.com/reel/2673874669744379/"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "youtube",
-    "type": "video",
-    "title": "美國 11 月物價，比去年貴了 3.7%",
-    "views": 370,
-    "url": "https://www.youtube.com/shorts/K6s2sK1kaNg"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "youtube",
-    "type": "video",
-    "title": "博通 AI 晶片一季賣 223 億美元，是去年的 3 倍多",
-    "views": 916,
-    "url": "https://www.youtube.com/shorts/GPsajiO3p5g"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "youtube",
-    "type": "video",
-    "title": "川普：沒有真正的通膨，美國 11 月物價卻比去年貴 3.7%",
-    "views": 46,
-    "url": "https://www.youtube.com/shorts/1SPA-9iNfhw"
-   },
-   {
-    "date": "2026-12-12",
-    "platform": "youtube",
-    "type": "video",
-    "title": "台積電 11 月營收 5,619 億元，比去年同月多 63.5%",
-    "views": 1239,
-    "url": "https://www.youtube.com/shorts/1OSyMAeP3BI"
-   },
-   {
-    "date": "2026-12-10",
-    "platform": "facebook",
-    "type": "video",
-    "title": "澳洲利率升到 4.85%，18 年來最高",
-    "views": 773,
-    "url": "https://www.facebook.com/reel/1735138208207327/"
-   },
-   {
-    "date": "2026-12-10",
-    "platform": "instagram",
-    "type": "video",
-    "title": "澳洲利率升到 4.85%，18 年來最高",
-    "views": 149,
-    "url": "https://www.instagram.com/reel/DgvoMvFBWTe/"
-   },
-   {
-    "date": "2026-12-10",
-    "platform": "youtube",
-    "type": "video",
-    "title": "澳洲利率升到 4.85%，18 年來最高",
-    "views": 6,
-    "url": "https://www.youtube.com/shorts/YkRwsyC8kl0"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "facebook",
-    "type": "video",
-    "title": "答案是紡織股，漲了 3.7%，儒鴻漲停，收 401.5 元",
-    "views": 9,
-    "url": "https://www.facebook.com/reel/1578630117356813/"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "facebook",
-    "type": "video",
-    "title": "上市股票今天 946 家上漲，下跌的只有 325 家",
-    "views": 5,
-    "url": "https://www.facebook.com/reel/1808194726904911/"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "facebook",
-    "type": "video",
-    "title": "外資昨天賣超 107 億元，期貨空單卻回補 6,631 口",
-    "views": 247,
-    "url": "https://www.facebook.com/reel/4619828254920686/"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "instagram",
-    "type": "video",
-    "title": "答案是紡織股，漲了 3.7%，儒鴻漲停，收 401.5 元",
-    "views": 5,
-    "url": "https://www.instagram.com/reel/Dgs8kFBq1OL/"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "instagram",
-    "type": "video",
-    "title": "上市股票今天 946 家上漲，下跌的只有 325 家",
-    "views": 6,
-    "url": "https://www.instagram.com/reel/Dgs1vCqh6y0/"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "instagram",
-    "type": "video",
-    "title": "外資昨天賣超 107 億元，期貨空單卻回補 6,631 口",
-    "views": 4,
-    "url": "https://www.instagram.com/reel/Dgsuzu0qV9C/"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "youtube",
-    "type": "video",
-    "title": "答案是紡織股，漲了 3.7%，儒鴻漲停，收 401.5 元",
-    "views": 221,
-    "url": "https://www.youtube.com/shorts/Ba5zfKSYS_s"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "youtube",
-    "type": "video",
-    "title": "上市股票今天 946 家上漲，下跌的只有 325 家",
-    "views": 14,
-    "url": "https://www.youtube.com/shorts/o5AJ-rKuhbY"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "youtube",
-    "type": "video",
-    "title": "外資昨天賣超 107 億元，期貨空單卻回補 6,631 口",
-    "views": 12,
-    "url": "https://www.youtube.com/shorts/HNm5Hbo4yOc"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "telegram-zh",
-    "type": "post",
-    "title": "美國央行決議前夕，市場押升息",
-    "views": 1,
-    "url": "https://t.me/fiveminute_daily_zh/69"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "telegram-zh",
-    "type": "video",
-    "title": "澳洲利率 4.85%、18 年來最高，澳幣卻跌到 0.655 美元、一年新低",
-    "views": 1,
-    "url": "https://t.me/fiveminute_daily_zh/71"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "threads",
-    "type": "video",
-    "title": "澳洲利率 4.85%、18 年來最高，澳幣卻跌到 0.655 美元、一年新低",
-    "views": 96,
-    "url": "https://www.threads.com/@fiveminute.brief/post/DgtSQHXKY3n"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "threads",
-    "type": "post",
-    "title": "美國央行決議前夕，市場押升息",
-    "views": 349,
-    "url": "https://www.threads.com/@fiveminute.brief/post/DgtRKiBmdJe"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "facebook",
-    "type": "video",
-    "title": "澳洲利率 4.85%、18 年來最高，澳幣卻跌到 0.655 美元、一年新低",
-    "views": 12,
-    "url": "https://www.facebook.com/reel/2123002288360791/"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "facebook",
-    "type": "post",
-    "title": "美國央行決議前夕，市場押升息",
-    "views": 1,
-    "url": "https://www.facebook.com/122112896613542603/posts/122117155629542603"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "facebook",
-    "type": "video",
-    "title": "特斯拉一早跌超過 1 成，市值少了 1,500 億美元",
-    "views": 2,
-    "url": "https://www.facebook.com/reel/1791323451949492/"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "instagram",
-    "type": "video",
-    "title": "澳洲利率 4.85%、18 年來最高，澳幣卻跌到 0.655 美元、一年新低",
-    "views": 131,
-    "url": "https://www.instagram.com/reel/DgtSbjyyY5a/"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "instagram",
-    "type": "post",
-    "title": "美國央行決議前夕，市場押升息",
-    "views": 6,
-    "url": "https://www.instagram.com/p/DgtRPXQlCeK/"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "instagram",
-    "type": "video",
-    "title": "特斯拉一早跌超過 1 成，市值少了 1,500 億美元",
-    "views": 37,
-    "url": "https://www.instagram.com/reel/DgtDfivhxZ7/"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "youtube",
-    "type": "video",
-    "title": "澳洲利率 4.85%、18 年來最高，澳幣卻跌到 0.655 美元、一年新低",
-    "views": 45,
-    "url": "https://www.youtube.com/shorts/ItJOuiy9kys"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "youtube",
-    "type": "video",
-    "title": "特斯拉一早跌超過 1 成，市值少了 1,500 億美元",
-    "views": 9,
-    "url": "https://www.youtube.com/shorts/ehK6hbVCCBU"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "telegram-en",
-    "type": "post",
-    "title": "The Fed decides overnight, and a hike looks likely",
-    "views": 1,
-    "url": "https://t.me/fiveminute_daily/64"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "facebook",
-    "type": "video",
-    "title": "美元從 9 月初漲了約 5.5%，Fed 明天凌晨公布利率",
-    "views": 314,
-    "url": "https://www.facebook.com/reel/1156246727209614/"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "facebook",
-    "type": "video",
-    "title": "澳洲失業率升到 4.9%，是五年來最高",
-    "views": 2,
-    "url": "https://www.facebook.com/reel/1164582889279446/"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "facebook",
-    "type": "video",
-    "title": "去年底澳洲利率是 3.6%，小午幫你算了一下",
-    "views": 13,
-    "url": "https://www.facebook.com/reel/1747502020377578/"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "instagram",
-    "type": "video",
-    "title": "美元從 9 月初漲了約 5.5%，Fed 明天凌晨公布利率",
-    "views": 21,
-    "url": "https://www.instagram.com/reel/DguO_ZiBPbv/"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "instagram",
-    "type": "video",
-    "title": "澳洲失業率升到 4.9%，是五年來最高",
-    "views": 140,
-    "url": "https://www.instagram.com/reel/DguIGHcBRFu/"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "instagram",
-    "type": "video",
-    "title": "去年底澳洲利率是 3.6%，小午幫你算了一下",
-    "views": 141,
-    "url": "https://www.instagram.com/reel/DguBM6tJFb_/"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "youtube",
-    "type": "video",
-    "title": "美元從 9 月初漲了約 5.5%，Fed 明天凌晨公布利率",
-    "views": 2,
-    "url": "https://www.youtube.com/shorts/3yFTwv-eBCQ"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "youtube",
-    "type": "video",
-    "title": "澳洲失業率升到 4.9%，是五年來最高",
-    "views": 5,
-    "url": "https://www.youtube.com/shorts/HCQjiceFjoE"
-   },
-   {
-    "date": "2026-12-09",
-    "platform": "youtube",
-    "type": "video",
-    "title": "去年底澳洲利率是 3.6%，小午幫你算了一下",
-    "views": 10,
-    "url": "https://www.youtube.com/shorts/2IbMJPsYBi0"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "facebook",
-    "type": "video",
-    "title": "市場押美國升息，機率 100%，川普卻在週末喊，要大幅降息",
-    "views": 2029,
-    "url": "https://www.facebook.com/reel/1164953399449855/"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "facebook",
-    "type": "video",
-    "title": "美股從今天起一天交易 23 小時，台灣白天，美股也開著",
-    "views": 581,
-    "url": "https://www.facebook.com/reel/1923095432027147/"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "instagram",
-    "type": "video",
-    "title": "市場押美國升息，機率 100%，川普卻在週末喊，要大幅降息",
-    "views": 12,
-    "url": "https://www.instagram.com/reel/DgqenFiRAWE/"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "instagram",
-    "type": "video",
-    "title": "美股從今天起一天交易 23 小時，台灣白天，美股也開著",
-    "views": 4,
-    "url": "https://www.instagram.com/reel/DgqQ4v_SIGe/"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "youtube",
-    "type": "video",
-    "title": "台積電收 2,140 元，一天跌了 120 元",
-    "views": 28,
-    "url": "https://www.youtube.com/shorts/y-xHd4yysvc"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "youtube",
-    "type": "video",
-    "title": "市場押美國升息，機率 100%，川普卻在週末喊，要大幅降息",
-    "views": 12,
-    "url": "https://www.youtube.com/shorts/ZOj6Rfcpyeo"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "youtube",
-    "type": "video",
-    "title": "美股從今天起一天交易 23 小時，台灣白天，美股也開著",
-    "views": 10,
-    "url": "https://www.youtube.com/shorts/18AaZ7WeXTo"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "telegram-zh",
-    "type": "post",
-    "title": "台股重挫 2,077 點，史上第四大",
-    "views": 1,
-    "url": "https://t.me/fiveminute_daily_zh/66"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "telegram-zh",
-    "type": "video",
-    "title": "特斯拉和 SpaceX 談不攏價格，股價一早跌超過 1 成",
-    "views": 1,
-    "url": "https://t.me/fiveminute_daily_zh/68"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "threads",
-    "type": "video",
-    "title": "特斯拉和 SpaceX 談不攏價格，股價一早跌超過 1 成",
-    "views": 133,
-    "url": "https://www.threads.com/@fiveminute.brief/post/DgqtUAAh_E8"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "threads",
-    "type": "post",
-    "title": "台股重挫 2,077 點，史上第四大",
-    "views": 105,
-    "url": "https://www.threads.com/@fiveminute.brief/post/DgqsTEkoAnd"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "facebook",
-    "type": "video",
-    "title": "特斯拉和 SpaceX 談不攏價格，股價一早跌超過 1 成",
-    "views": 3,
-    "url": "https://www.facebook.com/reel/1744461727384572/"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "facebook",
-    "type": "post",
-    "title": "台股重挫 2,077 點，史上第四大",
-    "views": 4,
-    "url": "https://www.facebook.com/122112896613542603/posts/122116813329542603"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "facebook",
-    "type": "video",
-    "title": "台積電收 2,140 元，一天跌了 120 元",
-    "views": 10,
-    "url": "https://www.facebook.com/reel/1611619140718708/"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "instagram",
-    "type": "video",
-    "title": "特斯拉和 SpaceX 談不攏價格，股價一早跌超過 1 成",
-    "views": 20,
-    "url": "https://www.instagram.com/reel/Dgqtl7uIXgh/"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "instagram",
-    "type": "post",
-    "title": "台股重挫 2,077 點，史上第四大",
-    "views": 11,
-    "url": "https://www.instagram.com/p/DgqsX5aDAq7/"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "instagram",
-    "type": "video",
-    "title": "台積電收 2,140 元，一天跌了 120 元",
-    "views": 5,
-    "url": "https://www.instagram.com/reel/Dgqo-MKKx42/"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "youtube",
-    "type": "video",
-    "title": "特斯拉和 SpaceX 談不攏價格，股價一早跌超過 1 成",
-    "views": 0,
-    "url": "https://www.youtube.com/shorts/BxE7Nz-EV0c"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "telegram-en",
-    "type": "post",
-    "title": "Nvidia and Tesla drag Wall Street down",
-    "views": 1,
-    "url": "https://t.me/fiveminute_daily/62"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "threads",
-    "type": "video",
-    "title": "台股盤中一度跌 642 點，收盤反而漲 90 點，紡織股漲最多",
-    "views": 4,
-    "url": "https://www.threads.com/@fiveminute.brief/post/DgrqHSjB5Ma"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "facebook",
-    "type": "video",
-    "title": "台股早上一度跌 642 點、1.7%，收盤卻翻紅，漲了 90 點",
-    "views": 383,
-    "url": "https://www.facebook.com/reel/975097105479723/"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "facebook",
-    "type": "video",
-    "title": "合併的期待消失了，股價可能回到看賣車本業",
-    "views": 7,
-    "url": "https://www.facebook.com/reel/29298097733219494/"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "facebook",
-    "type": "video",
-    "title": "台股盤中一度跌 642 點，收盤反而漲 90 點，紡織股漲最多",
-    "views": 191,
-    "url": "https://www.facebook.com/reel/1206855895243315/"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "facebook",
-    "type": "video",
-    "title": "分析師說特斯拉要到 475 美元，交易才談得成",
-    "views": 223,
-    "url": "https://www.facebook.com/reel/4466169670299729/"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "facebook",
-    "type": "video",
-    "title": "分析師預估 2027 年，SpaceX 獲利約 1,100 億",
-    "views": 11,
-    "url": "https://www.facebook.com/reel/2121497462355969/"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "instagram",
-    "type": "video",
-    "title": "台股早上一度跌 642 點、1.7%，收盤卻翻紅，漲了 90 點",
-    "views": 5,
-    "url": "https://www.instagram.com/reel/Dgr39zkg4UZ/"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "instagram",
-    "type": "video",
-    "title": "合併的期待消失了，股價可能回到看賣車本業",
-    "views": 5,
-    "url": "https://www.instagram.com/reel/DgrxANGBZzH/"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "instagram",
-    "type": "video",
-    "title": "台股盤中一度跌 642 點，收盤反而漲 90 點，紡織股漲最多",
-    "views": 9,
-    "url": "https://www.instagram.com/reel/DgrqQsBBfPJ/"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "instagram",
-    "type": "video",
-    "title": "分析師說特斯拉要到 475 美元，交易才談得成",
-    "views": 12,
-    "url": "https://www.instagram.com/reel/DgrjUjhBn-N/"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "instagram",
-    "type": "video",
-    "title": "分析師預估 2027 年，SpaceX 獲利約 1,100 億",
-    "views": 35,
-    "url": "https://www.instagram.com/reel/DgrcaBfvFz1/"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "youtube",
-    "type": "video",
-    "title": "台股早上一度跌 642 點、1.7%，收盤卻翻紅，漲了 90 點",
-    "views": 21,
-    "url": "https://www.youtube.com/shorts/JwVnke_c2p8"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "youtube",
-    "type": "video",
-    "title": "合併的期待消失了，股價可能回到看賣車本業",
-    "views": 15,
-    "url": "https://www.youtube.com/shorts/rzgMfQfp8A4"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "youtube",
-    "type": "video",
-    "title": "台股盤中一度跌 642 點，收盤反而漲 90 點，紡織股漲最多",
-    "views": 3,
-    "url": "https://www.youtube.com/shorts/hlEDGiUSXW4"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "youtube",
-    "type": "video",
-    "title": "分析師說特斯拉要到 475 美元，交易才談得成",
-    "views": 5,
-    "url": "https://www.youtube.com/shorts/Hib7cRJDmC4"
-   },
-   {
-    "date": "2026-12-08",
-    "platform": "youtube",
-    "type": "video",
-    "title": "分析師預估 2027 年，SpaceX 獲利約 1,100 億",
-    "views": 9,
-    "url": "https://www.youtube.com/shorts/aR6acuJPdCE"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "facebook",
-    "type": "video",
-    "title": "中油這週每公升扛 2.6 元，上週還是 1.8 元",
-    "views": 265,
-    "url": "https://www.facebook.com/reel/1823749608847511/"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "facebook",
-    "type": "video",
-    "title": "加滿 40 公升少付 252 元，小午幫你算了一下",
-    "views": 670,
-    "url": "https://www.facebook.com/reel/1909143333782989/"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "instagram",
-    "type": "video",
-    "title": "中油這週每公升扛 2.6 元，上週還是 1.8 元",
-    "views": 187,
-    "url": "https://www.instagram.com/reel/DgnsFcahzOP/"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "instagram",
-    "type": "video",
-    "title": "加滿 40 公升少付 252 元，小午幫你算了一下",
-    "views": 175,
-    "url": "https://www.instagram.com/reel/DgnlNlrR2sq/"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "youtube",
-    "type": "video",
-    "title": "中油這週每公升扛 2.6 元，上週還是 1.8 元",
-    "views": 23,
-    "url": "https://www.youtube.com/shorts/fjvRRhlBVK8"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "youtube",
-    "type": "video",
-    "title": "加滿 40 公升少付 252 元，小午幫你算了一下",
-    "views": 13,
-    "url": "https://www.youtube.com/shorts/L0lDf9rC3wY"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "telegram-zh",
-    "type": "post",
-    "title": "Fed 這週開會，市場押注升息",
-    "views": 1,
-    "url": "https://t.me/fiveminute_daily_zh/63"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "telegram-zh",
-    "type": "video",
-    "title": "川普：我們需要大降息，市場押 Fed 這週升息的機率卻是 100%",
-    "views": 1,
-    "url": "https://t.me/fiveminute_daily_zh/65"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "threads",
-    "type": "video",
-    "title": "台股一天跌 2,077 點、史上第 4 大，美股夜盤今天剛上路",
-    "views": 4,
-    "url": "https://www.threads.com/@fiveminute.brief/post/DgpFUyfBZDn"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "threads",
-    "type": "video",
-    "title": "川普：我們需要大降息，市場押 Fed 這週升息的機率卻是 100%",
-    "views": 126,
-    "url": "https://www.threads.com/@fiveminute.brief/post/DgoIt2jsLcs"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "threads",
-    "type": "post",
-    "title": "Fed 這週開會，市場押注升息",
-    "views": 108,
-    "url": "https://www.threads.com/@fiveminute.brief/post/DgoH5helDQN"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "facebook",
-    "type": "video",
-    "title": "台股一天跌 2,077 點、史上第 4 大，美股夜盤今天剛上路",
-    "views": 406,
-    "url": "https://www.facebook.com/reel/1654383820054351/"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "facebook",
-    "type": "video",
-    "title": "路透調查 93 位經濟學家，全部預期 Fed 這週升息",
-    "views": 37,
-    "url": "https://www.facebook.com/reel/1183191364699083/"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "facebook",
-    "type": "video",
-    "title": "美國物價一年漲了 3.8%，Fed 的目標只有 2%",
-    "views": 24,
-    "url": "https://www.facebook.com/reel/1136102952665829/"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "facebook",
-    "type": "video",
-    "title": "川普：我們需要大降息，市場押 Fed 這週升息的機率卻是 100%",
-    "views": 1182,
-    "url": "https://www.facebook.com/reel/2313456372529567/"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "facebook",
-    "type": "post",
-    "title": "Fed 這週開會，市場押注升息",
-    "views": 4,
-    "url": "https://www.facebook.com/122112896613542603/posts/122116488909542603"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "instagram",
-    "type": "video",
-    "title": "台股一天跌 2,077 點、史上第 4 大，美股夜盤今天剛上路",
-    "views": 32,
-    "url": "https://www.instagram.com/reel/DgpFerdMAqT/"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "instagram",
-    "type": "video",
-    "title": "路透調查 93 位經濟學家，全部預期 Fed 這週升息",
-    "views": 10,
-    "url": "https://www.instagram.com/reel/Dgo-eKuOw9t/"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "instagram",
-    "type": "video",
-    "title": "美國物價一年漲了 3.8%，Fed 的目標只有 2%",
-    "views": 158,
-    "url": "https://www.instagram.com/reel/Dgo3ny3hicZ/"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "instagram",
-    "type": "video",
-    "title": "川普：我們需要大降息，市場押 Fed 這週升息的機率卻是 100%",
-    "views": 132,
-    "url": "https://www.instagram.com/reel/DgoI3XDPsQ8/"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "instagram",
-    "type": "post",
-    "title": "Fed 這週開會，市場押注升息",
-    "views": 6,
-    "url": "https://www.instagram.com/p/DgoH94Smt7g/"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "youtube",
-    "type": "video",
-    "title": "台股一天跌 2,077 點、史上第 4 大，美股夜盤今天剛上路",
-    "views": 1,
-    "url": "https://www.youtube.com/shorts/EVkTCTbsook"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "youtube",
-    "type": "video",
-    "title": "路透調查 93 位經濟學家，全部預期 Fed 這週升息",
-    "views": 18,
-    "url": "https://www.youtube.com/shorts/Sl4NfP0hyNc"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "youtube",
-    "type": "video",
-    "title": "美國物價一年漲了 3.8%，Fed 的目標只有 2%",
-    "views": 34,
-    "url": "https://www.youtube.com/shorts/kkjvME1Jc8Q"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "youtube",
-    "type": "video",
-    "title": "川普：我們需要大降息，市場押 Fed 這週升息的機率卻是 100%",
-    "views": 3,
-    "url": "https://www.youtube.com/shorts/fXJiCZObOSs"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "telegram-en",
-    "type": "post",
-    "title": "Fed week, and US stocks now trade overnight",
-    "views": 1,
-    "url": "https://t.me/fiveminute_daily/60"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "facebook",
-    "type": "video",
-    "title": "台股今天一天跌了 2,077 點，跌幅 5.07%",
-    "views": 237,
-    "url": "https://www.facebook.com/reel/1452777243198466/"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "instagram",
-    "type": "video",
-    "title": "台股今天一天跌了 2,077 點，跌幅 5.07%",
-    "views": 5,
-    "url": "https://www.instagram.com/reel/DgpTE8vIw8A/"
-   },
-   {
-    "date": "2026-12-07",
-    "platform": "youtube",
-    "type": "video",
-    "title": "台股今天一天跌了 2,077 點，跌幅 5.07%",
-    "views": 28,
-    "url": "https://www.youtube.com/shorts/tu0ujUtNykQ"
    }
   ],
   "visits": [
+   {
+    "date": "2026-12-28",
+    "visits": 10,
+    "views": 10
+   },
+   {
+    "date": "2026-12-27",
+    "visits": 70,
+    "views": 70
+   },
+   {
+    "date": "2026-12-26",
+    "visits": 80,
+    "views": 80
+   },
+   {
+    "date": "2026-12-25",
+    "visits": 60,
+    "views": 60
+   },
+   {
+    "date": "2026-12-24",
+    "visits": 70,
+    "views": 70
+   },
+   {
+    "date": "2026-12-23",
+    "visits": 90,
+    "views": 100
+   },
+   {
+    "date": "2026-12-22",
+    "visits": 110,
+    "views": 110
+   },
+   {
+    "date": "2026-12-21",
+    "visits": 110,
+    "views": 110
+   },
    {
     "date": "2026-12-20",
     "visits": 40,
@@ -2105,63 +1870,13 @@
     "date": "2026-11-28",
     "visits": 140,
     "views": 140
-   },
-   {
-    "date": "2026-11-27",
-    "visits": 80,
-    "views": 80
-   },
-   {
-    "date": "2026-11-26",
-    "visits": 130,
-    "views": 130
-   },
-   {
-    "date": "2026-11-25",
-    "visits": 160,
-    "views": 170
-   },
-   {
-    "date": "2026-11-24",
-    "visits": 130,
-    "views": 130
-   },
-   {
-    "date": "2026-11-23",
-    "visits": 110,
-    "views": 200
-   },
-   {
-    "date": "2026-11-22",
-    "visits": 10,
-    "views": 10
-   },
-   {
-    "date": "2026-11-21",
-    "visits": 10,
-    "views": 10
    }
   ],
   "pages": [
    {
     "title": "/",
     "url": "https://fiveminute.today/",
-    "visits": 630
-   },
-   {
-    "title": "/en/",
-    "url": "https://fiveminute.today/en/",
-    "visits": 140
-   },
-   {
-    "title": "/en/tsmc-adr/",
-    "url": "https://fiveminute.today/en/tsmc-adr/",
-    "visits": 20
-   },
-   {
-    "title": "/videos/",
-    "url": "https://fiveminute.today/videos/",
-    "visits": 20
+    "visits": 830
    },
    {
     "title": "/issues/2026-12-19/",
@@ -2169,18 +1884,28 @@
     "visits": 20
    },
    {
-    "title": "/v/2026-12-07/",
-    "url": "https://fiveminute.today/v/2026-12-07/",
+    "title": "/issues/2026-12-22/",
+    "url": "https://fiveminute.today/issues/2026-12-22/",
+    "visits": 20
+   },
+   {
+    "title": "/en/",
+    "url": "https://fiveminute.today/en/",
     "visits": 10
    },
    {
-    "title": "/issues/2026-12-09/",
-    "url": "https://fiveminute.today/issues/2026-12-09/",
+    "title": "/en/tsmc-adr/",
+    "url": "https://fiveminute.today/en/tsmc-adr/",
     "visits": 10
    },
    {
-    "title": "/issues/2026-12-13/",
-    "url": "https://fiveminute.today/issues/2026-12-13/",
+    "title": "/tsmc-adr/",
+    "url": "https://fiveminute.today/tsmc-adr/",
+    "visits": 10
+   },
+   {
+    "title": "/videos/",
+    "url": "https://fiveminute.today/videos/",
     "visits": 10
    },
    {
@@ -2202,24 +1927,30 @@
     "title": "/issues/2026-12-18/",
     "url": "https://fiveminute.today/issues/2026-12-18/",
     "visits": 10
+   },
+   {
+    "title": "/issues/2026-12-21/",
+    "url": "https://fiveminute.today/issues/2026-12-21/",
+    "visits": 10
+   },
+   {
+    "title": "/issues/2026-12-08/",
+    "url": "https://fiveminute.today/issues/2026-12-08/",
+    "visits": 10
    }
   ],
   "refs": [
    {
     "source": "direct",
-    "visits": 730
+    "visits": 820
+   },
+   {
+    "source": "m.facebook.com",
+    "visits": 50
    },
    {
     "source": "www.facebook.com",
     "visits": 40
-   },
-   {
-    "source": "m.facebook.com",
-    "visits": 40
-   },
-   {
-    "source": "inboxreads.co",
-    "visits": 10
    },
    {
     "source": "lm.facebook.com",
@@ -2230,101 +1961,101 @@
    {
     "platform": "telegram-zh",
     "latest": 2,
-    "latest_date": "2026-12-21",
+    "latest_date": "2026-12-28",
     "first": 2,
-    "first_date": "2026-12-07"
+    "first_date": "2026-12-14"
    },
    {
     "platform": "telegram-en",
     "latest": 2,
-    "latest_date": "2026-12-21",
+    "latest_date": "2026-12-28",
     "first": 2,
-    "first_date": "2026-12-07"
+    "first_date": "2026-12-14"
    },
    {
     "platform": "threads",
     "latest": 3,
-    "latest_date": "2026-12-21",
-    "first": 4,
-    "first_date": "2026-12-07"
-   },
-   {
-    "platform": "youtube",
-    "latest": 34,
-    "latest_date": "2026-12-21",
-    "first": 7,
-    "first_date": "2026-12-07"
-   },
-   {
-    "platform": "line",
-    "latest": 6,
-    "latest_date": "2026-12-20",
+    "latest_date": "2026-12-28",
     "first": 3,
-    "first_date": "2026-12-07"
+    "first_date": "2026-12-14"
    },
    {
     "platform": "facebook",
-    "latest": 206,
-    "latest_date": "2026-12-19",
-    "first": 183,
-    "first_date": "2026-12-07"
+    "latest": 516,
+    "latest_date": "2026-12-28",
+    "first": 197,
+    "first_date": "2026-12-14"
    },
    {
     "platform": "instagram",
     "latest": 7,
-    "latest_date": "2026-12-19",
+    "latest_date": "2026-12-28",
+    "first": 7,
+    "first_date": "2026-12-14"
+   },
+   {
+    "platform": "youtube",
+    "latest": 48,
+    "latest_date": "2026-12-28",
+    "first": 15,
+    "first_date": "2026-12-14"
+   },
+   {
+    "platform": "line",
+    "latest": 6,
+    "latest_date": "2026-12-27",
     "first": 6,
-    "first_date": "2026-12-07"
+    "first_date": "2026-12-14"
    }
   ],
   "reach_status": {
    "telegram-zh": {
-    "date": "2026-12-21",
+    "date": "2026-12-28",
     "ok": true,
     "note": "",
-    "at": "12/21 03:27"
+    "at": "12/28 03:55"
    },
    "telegram-en": {
-    "date": "2026-12-21",
+    "date": "2026-12-28",
     "ok": true,
     "note": "",
-    "at": "12/21 03:27"
+    "at": "12/28 03:55"
    },
    "line": {
-    "date": "2026-12-21",
+    "date": "2026-12-28",
     "ok": true,
     "note": "",
-    "at": "12/21 03:27"
+    "at": "12/28 03:55"
    },
    "threads": {
-    "date": "2026-12-21",
+    "date": "2026-12-28",
     "ok": true,
     "note": "",
-    "at": "12/21 03:27"
+    "at": "12/28 03:55"
    },
    "facebook": {
-    "date": "2026-12-21",
-    "ok": false,
-    "note": "Facebook 每一支都抓不到觀看數",
-    "at": "12/21 03:27"
+    "date": "2026-12-28",
+    "ok": true,
+    "note": "",
+    "at": "12/28 03:55"
    },
    "instagram": {
-    "date": "2026-12-21",
-    "ok": false,
-    "note": "Instagram 貼文列表 400 Unsupported get request. Object with ID '17841450517553141' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Ple",
-    "at": "12/21 03:27"
+    "date": "2026-12-28",
+    "ok": true,
+    "note": "",
+    "at": "12/28 03:55"
    },
    "site": {
-    "date": "2026-12-21",
+    "date": "2026-12-28",
     "ok": true,
     "note": "",
-    "at": "12/21 03:27"
+    "at": "12/28 03:55"
    },
    "youtube": {
-    "date": "2026-12-21",
+    "date": "2026-12-28",
     "ok": true,
     "note": "",
-    "at": "12/21 03:27"
+    "at": "12/28 03:55"
    }
   }
  },
@@ -2337,11 +2068,38 @@
    }
   ],
   "wishes": [],
-  "comments": [],
+  "comments": [
+   {
+    "platform": "facebook",
+    "date": "2026-12-26",
+    "post": "美國晶片法案罰款翻 4 倍到 120 萬美元，川普說會簽、北京揚言反制",
+    "post_url": "https://www.facebook.com/reel/30073171142288803/",
+    "text": "受影響台積電"
+   },
+   {
+    "platform": "facebook",
+    "date": "2026-12-23",
+    "post": "景碩 12 月 21 日宣布，再砸 146.5 億元擴產",
+    "post_url": "https://www.facebook.com/reel/1844921153443859/",
+    "text": "K7／K8 等開出產能還好久喔！"
+   },
+   {
+    "platform": "facebook",
+    "date": "2026-12-23",
+    "post": "景碩 12 月 21 日宣布，再砸 146.5 億元擴產",
+    "post_url": "https://www.facebook.com/reel/1844921153443859/",
+    "text": "全世界最不希望，中國大陸民主化，的國家不是美國、日本，而是我們台灣人，對岸的：當年你們不是趕走蔣介石，而是把200萬支￼，能保命的機關槍丟掉了，如今已經是21世紀，真感謝對岸的中國大陸，我們要保護好中共的政權，14億的老百姓，跟北朝鮮百姓一樣，都只能當豬仔圈養，永遠都不可以得到民主，一輩子只能當共產黨的韭菜，這樣子美國才會把，所有的：電子半導體、AI、科技、醫療、股市5萬點，放在台灣，我們台灣人已經過習慣，有錢、富人的優越生活了，一輩子都在負責出國玩，買高檔轎車，住高級豪宅，￼享用美食，代表：華人、華裔、過上好日子，所以對岸的老百姓一輩子都不能民主，只能當畜生、低等下人，中國豬🐷￼在辛苦200年😏😏😏"
+   },
+   {
+    "platform": "facebook",
+    "date": "2026-12-20",
+    "post": "台灣也在這盤棋裡，140 億美元對台軍售",
+    "post_url": "https://www.facebook.com/reel/1474612097614663/",
+    "text": "把台吸乾然後再賣個好價錢.川川很拿手"
+   }
+  ],
   "comment_errors": {
-   "youtube": "YouTube /commentThreads 403 Request had insufficient authentication scopes.",
-   "facebook": "400 (#10) This endpoint requires the 'pages_read_user_content' permission or the 'Page Public Content Access' feature. Refer to https://developers.facebook.com/docs",
-   "instagram": "400 Unsupported get request. Object with ID '17951194236363228' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Ple"
+   "youtube": "YouTube /commentThreads 403 Request had insufficient authentication scopes."
   }
  }
 }
