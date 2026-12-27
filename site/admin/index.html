@@ -392,7 +392,8 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&l!=='fiv
   .td.one { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 14px; align-items:end; } .td.one .td-b { margin:0; } .td.one .td-x { padding:0; }
   .td-x { font:inherit; font-size:14px; margin-left:auto; border:0; background:none; color:var(--ink2); padding:6px 0; cursor:pointer; } .td-x:hover { text-decoration:underline; } .td-x:focus-visible { outline:2px solid var(--leaf); outline-offset:2px; }
   .hm-2 h3 { font-size:15px; font-weight:700; margin:18px 0 4px; } .hm-2 h3 + .td { border-top:0; padding-top:4px; } .hm-2 h3 span { color:var(--muted); font-weight:400; }
-  .hm-2 details { margin-top:14px; border-top:1px solid var(--hair); padding-top:12px; } .hm-2 summary { font-size:14px; color:var(--ink2); cursor:pointer; } .hm-2 details .td { color:var(--ink2); }
+  .hm-2 .td details { margin:4px 0 0; border:0; padding:0; } .td ol { margin:4px 0 0; padding-left:20px; font-size:14px; line-height:22px; color:var(--ink2); }
+  .hm-2 > details { margin-top:14px; border-top:1px solid var(--hair); padding-top:12px; } .hm-2 summary { font-size:14px; color:var(--ink2); cursor:pointer; } .hm-2 > details .td { color:var(--ink2); }
   @media (max-width:1100px) { .hm-kp { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media (max-width:900px) {
     .hm { display:flex; flex-direction:column; align-items:stretch; } .hm-main, .hm-side { display:contents; }
@@ -1631,7 +1632,7 @@ async function renderResearcher() {
 // 等你決定、你正在做的（2026-12-27 從〈研究〉搬來，那一頁拿掉）：成長清單（research/growth-plan.json）裡要你按的。按鈕 → /admin/api/plan → plan.yml
 function decideCard(plan) {
   const mine = x => x.type === 'manual' || (x.type === 'build' && !x.auto);
-  const list = plan.filter(x => mine(x) && (x.status === 'proposed' || x.status === 'running')); if (!list.length) return '';
+  const list = plan.filter(x => mine(x) && !x.home && (x.status === 'proposed' || x.status === 'running')); if (!list.length) return '';
   const canAct = can('rules'), btn = (it, a, t, pri) => '<button class="btn sm' + (pri ? ' pri' : '') + '" data-plan="' + esc(it.id) + '" data-a="' + a + '">' + t + '</button>';
   const how = it => (it.steps || []).length ? '<ol class="rs-stepsl">' + it.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' : it.action ? '<p class="note">' + esc(it.action) + '</p>' : '';
   return '<div class="card"><h2>等你決定</h2>' + list.map(it => '<div class="rr-row rr-d"><b class="rr-b">' + esc(it.title) + '</b><span class="note">' + esc(it.why || '') + '</span>'
@@ -1669,6 +1670,18 @@ function homeAlertTip(today) {
   if (!al || !al.low || al.day < dayShift(today, -2)) return [];
   return [{ k: 'traffic:' + al.day, fyi: 1, lvl: 'bad', text: '<b>流量警示</b>：' + md(al.day) + ' ' + al.mains + ' 支影片' + (al.clips ? '＋' + al.clips + ' 支短片' : '') + '都沒起來（合計 ' + nfmt(al.total) + ' 次觀看）' + (al.why ? '・' + esc(al.why) : '') + '　<a data-go="topics">看選題</a>' }];
 }
+// 爆款（FB 中文影片 5,000 人以上看到，和 tool/viral_alert.js 同一個門檻）→ 待辦一條：邀請按讚的人追蹤（使用者 2026-12-27：「這個你放到首頁好了」）。
+// 發出 14 天內都在，按「做完了」就收起來；按鈕時有時無，所以兩條路都給：影片的按讚名單、Business Suite 企劃工具的「傳送邀請」
+const INVITE_REACH = 5000, INVITE_DAYS = 14, INVITE_ALL = 'https://business.facebook.com/latest/content_calendar';
+function inviteTips(vs, today) {
+  return vs.filter(v => v.lang === 'zh' && v.fb && v.fb.fb && v.fb.fb.reach >= INVITE_REACH && v.fb.url && v.date >= dayShift(today, 1 - INVITE_DAYS)).map(v => {
+    const f = v.fb.fb;
+    return { k: 'invite:' + tipId(v.fb.url), lvl: 'warn', done: '做完了', text: '<b>邀請按讚的人追蹤</b>：「' + esc(v.title.length > 32 ? v.title.slice(0, 32).replace(/[\d,.\s]+$/, '') + '…' : v.title) + '」',
+      sub: md(v.date) + '・' + (f.likes ? nfmt(f.likes) + ' 個讚・' : '') + '已帶來 ' + nfmt(f.follows || 0) + ' 位追蹤',
+      open: '<a class="btn sm pri" href="' + esc(v.fb.url) + '" target="_blank" rel="noopener">打開影片</a><a class="lnk" href="' + INVITE_ALL + '" target="_blank" rel="noopener">一次邀請</a>',
+      how: ['用電腦，身分切成粉專', '打開影片，點讚的數字，名字旁邊有「邀請」就按', '沒看到「邀請」就按「一次邀請」，在那幾天下面找「心情」或 Reactions，按傳送邀請', '兩邊都沒有就先跳過，隔天再看'] };
+  });
+}
 // 有平台沒發出去的影片：最多列 3 支，其他到〈影片〉看
 function missTips(vs, pfName) {
   const all = vs.map(v => ({ k: 'miss:' + tipId(v.date + v.title + v.miss), fyi: 1, lvl: 'warn', text: md(v.date) + ' ' + esc(kindName(v)) + '「' + esc(v.title.slice(0, 22)) + '」少發 ' + v.miss.map(pfName).join('、'), sub: '發出超過一天，不會再補發' }));
@@ -1698,12 +1711,12 @@ function todoHTML(todo, today, now) {
   const rank = t => act && t.fix ? 0 : t.lvl === 'bad' ? 1 : 2; need.sort((a, b) => rank(a) - rank(b));  // 按得動的排前面
   const fixed = todoFixed(HREC, JOBS, today, todo.map(t => t.rec || t.k));
   const more = t => t.go ? '<a class="lnk" data-go="' + t.go + '">看細節</a>' : '';
-  const row = (t, sub, btns) => '<div class="td' + (btns && !/<a|pri/.test(btns) ? ' one' : '') + '"><div>' + t.text + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + (btns ? '<div class="td-b">' + btns + '</div>' : '') + '</div>';
+  const row = (t, sub, btns) => '<div class="td' + (btns && !/<a|pri/.test(btns) ? ' one' : '') + '"><div>' + t.text + (sub ? '<small>' + sub + '</small>' : '') + (btns && t.how ? '<details><summary>怎麼做</summary><ol>' + t.how.map(s => '<li>' + s + '</li>').join('') + '</ol></details>' : '') + '</div>' + (btns ? '<div class="td-b">' + btns + '</div>' : '') + '</div>';
   const how = b => b.how === 'sent' ? auHM(b.at) + ' 已送出重跑，等結果' : b.how === 'claude' ? auHM(b.at) + ' 已交給 Claude 查原因' : auHM(b.at) + ' 值班助理已重試' + (b.label ? '：' + esc(b.label) : '');
   const fname = f => f.wf ? (SCHED.find(s => s.wf === f.wf) || { name: f.wf }).name : (ITEM_NAME[f.key] || f.key) + (f.date !== today ? '（' + md(f.date) + '）' : '');
   const h3 = (t, n) => '<h3>' + t + ' <span>' + n + '</span></h3>';
   return '<h2>要你處理' + (need.length ? '　<span class="tag ' + (need.some(t => t.lvl === 'bad') ? 'unsubscribed' : 'pending') + '">' + need.length + '</span>' : '') + '</h2>'
-    + (need.length ? need.map(t => row(t, t.sub, (act && t.fix ? '<button type="button" class="btn sm pri" data-fix="' + esc(t.k) + '">重跑</button>' : '') + more(t) + (act && t.k ? '<button type="button" class="td-x" data-hide="' + esc(t.k) + '">收起來</button>' : ''))).join('') : '<p class="empty" style="margin:0">目前沒有要你處理的事</p>')
+    + (need.length ? need.map(t => row(t, t.sub, (act && t.fix ? '<button type="button" class="btn sm pri" data-fix="' + esc(t.k) + '">重跑</button>' : '') + (t.open || '') + more(t) + (act && t.k ? '<button type="button" class="td-x" data-hide="' + esc(t.k) + '">' + (t.done || '收起來') + '</button>' : ''))).join('') : '<p class="empty" style="margin:0">目前沒有要你處理的事</p>')
     + (info.length ? h3('知道就好', info.length) + info.map(t => row(t, t.sub, act && t.k ? '<button type="button" class="td-x" data-hide="' + esc(t.k) + '">收起來</button>' : '')).join('') : '')
     + (busy.length ? h3('正在處理', busy.length) + busy.map(([t, b]) => row(t, how(b), more(t))).join('') : '')
     + (fixed.length ? h3('今天已自動修好', fixed.length) + fixed.map(f => row({ text: esc(fname(f)) }, (f.by === 'claude' ? '交給 Claude 處理' : esc(f.label.replace(/（.*）$/, '')) || '值班助理處理') + (f.ok ? '，' + auHM(f.ok) + ' 恢復' : '，已恢復'))).join('') : '')
@@ -1728,7 +1741,7 @@ function wireTodo(todo) {
   };
   box.querySelectorAll('[data-hide]').forEach(b => b.onclick = () => flip(b.dataset.hide, true));
   box.querySelectorAll('[data-show]').forEach(b => b.onclick = () => flip(b.dataset.show, false));
-  const d = box.querySelector('details'); if (d) d.ontoggle = () => { HIDE_OPEN = d.open; };
+  const d = box.querySelector(':scope > details'); if (d) d.ontoggle = () => { HIDE_OPEN = d.open; };
 }
 // 目標進度：現在多少、照最近 7 天的速度哪天到；28 天平均差超過兩週就一起寫（爆款那幾天會讓 7 天太樂觀）
 function goalHTML(g, today) {
@@ -1769,6 +1782,7 @@ function paintHome() {
     .map(y => itemTip(y.x, y.s, now))
     .concat(stale ? [] : todayTips(o, JOBS, today, issueOk, wd))
     .concat(stale ? [] : homeAlertTip(today))
+    .concat(inviteTips(vids, today))
     .concat(missTips(vids.filter(v => v.miss.length && v.date >= dayShift(today, -6)), pfName));
   const todoCard = '<div class="card hm-2">' + todoHTML(todo, today, now) + '</div>';
   // 發文時間表（今天，澳洲日期）：所有平台、所有內容照時間排（使用者 2026-12-04：最重要的是看到所有平台的發文時間序）

@@ -34,8 +34,9 @@ function message(xs) {
     xs.length === 1 ? 'FB 有一支影片爆量了，可以去邀請按讚的人追蹤' : 'FB 有 ' + xs.length + ' 支影片爆量了，可以去邀請按讚的人追蹤',
     ...xs.map(r => '・「' + cut(r.title, 24) + '」' + nf(r.extra.reach) + ' 人看到' + (r.extra.likes ? '、' + nf(r.extra.likes) + ' 個讚' : '')
       + (r.extra.follows != null ? '、已帶來 ' + nf(r.extra.follows) + ' 位追蹤' : '') + (r.url ? '\n  ' + r.url : '')),
-    '做法（2 分鐘）：打開影片 → 點心情人數打開按讚名單 → 還沒追蹤的人旁邊按「邀請」',
-    '做完回後台〈研究員〉在 G-2026-12-04-1 按「✓ 我做完了」；同一支只提醒一次',
+    '做法（2 分鐘，用電腦、身分切成粉專）：打開影片 → 點心情人數打開按讚名單 → 還沒追蹤的人旁邊按「邀請」',
+    '沒看到「邀請」：到 https://business.facebook.com/latest/content_calendar ，在那幾天下面找「心情」或 Reactions，按傳送邀請',
+    '做完在後台首頁〈要你處理〉按「做完了」；同一支只提醒一次',
   ].join('\n');
 }
 
