@@ -69,6 +69,10 @@ const done = state().fffffffffff;
 assert.ok(done.slot && !done.todo && done.told === false && done.head === '【這是一個長度剛好的直述句標題】' && S.articles(root, 0, true).length === 1);
 put('state/watch.json', JSON.stringify({ seen: { fffffffffff: Object.assign(done, { slot: '2026-12-21', todo: true }) } }));
 sd('done', 'fffffffffff'); assert.strictEqual(state().fffffffffff.slot, '2026-12-21');
+// 兩邊同時改 state/watch.json：不同影片都留，同一支影片不同欄位也都留，刪掉的欄位不會跑回來
+const o = { seen: { a: { file: 'x', told: false }, b: { todo: true, notes: 'n' } }, tries: { c: 1 } };
+assert.deepStrictEqual(W.mergeState(o, { seen: { a: { file: 'x', told: true }, b: { notes: 'n', slot: 's' } }, tries: { c: 1 } }, { seen: { a: { file: 'x', told: false, pic: 'p' }, b: { todo: true, notes: 'n' }, c: { todo: true } }, tries: {} }),
+  { seen: { a: { file: 'x', told: true, pic: 'p' }, b: { notes: 'n', slot: 's' }, c: { todo: true } }, tries: {} });
 // 私訊：排好的送一次；筆記放 2 天提醒一次；送不出去下次再試
 (async () => {
   const at = '2026-12-20T00:00:00Z', later = Date.parse('2026-12-23T00:00:00Z'), box = [];

@@ -254,8 +254,24 @@ async function tell(st, now = Date.now(), send = dm) {
   }
 }
 
+// state/watch.json 有兩邊會改（這支程式、雲端排程的 supply_draft.js）：git 照行合併會衝突，改成一支影片一個欄位合併
+// 2026-12-28 第一次試跑就撞到，筆記沒存進去。.gitattributes 指定用這個，watch.yml 和 supply-prompt.txt 先跑 git config 打開
+function mergeState(base, a, b) {
+  const same = (x, y) => JSON.stringify(x) === JSON.stringify(y), isObj = x => x && typeof x === 'object' && !Array.isArray(x);
+  const out = {};
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const o = base[k], x = a[k], y = b[k], v = same(x, y) || same(y, o) ? x : same(x, o) ? y : isObj(x) && isObj(y) ? mergeState(isObj(o) ? o : {}, x, y) : y;  // 兩邊都改同一格：用後來的
+    if (v !== undefined) out[k] = v;
+  }
+  return out;
+}
+
 async function main() {
   const [cmd, arg] = process.argv.slice(2);
+  if (cmd === 'merge') {  // git 呼叫：merge 共同祖先 對方（結果寫回這裡） 我方
+    const [o, a, b] = process.argv.slice(3), J = f => JSON.parse(fs.readFileSync(f, 'utf8') || '{}');
+    fs.writeFileSync(a, JSON.stringify(mergeState(J(o), J(a), J(b)), null, 1) + '\n'); return;
+  }
   const channels = readJSON(CH_FILE, { channels: [] }).channels;
   const st = Object.assign({ seen: {}, tries: {} }, readJSON(STATE, {}));
   const save = () => { if (!DRY) { fs.mkdirSync(path.dirname(STATE), { recursive: true }); fs.writeFileSync(STATE, JSON.stringify(st, null, 1) + '\n'); } };
@@ -311,4 +327,4 @@ async function backlog(channels, st, now = Date.now()) {
 }
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
-module.exports = { SET, SLOT_HOUR, nextSlot, gemini, polish, shortTitle, handle, due, tell };
+module.exports = { SET, SLOT_HOUR, nextSlot, gemini, polish, shortTitle, handle, due, tell, mergeState };

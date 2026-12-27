@@ -24,6 +24,8 @@
    - GitHub 排程常晚 0.5–2 小時；每天 08:15 左右日報的部署會一起帶上，所以最晚大約 08:30 看得到
 10. 同一支影片做筆記失敗 3 次就跳過並私訊原因
 
+`state/watch.json` 有 watch.yml 和雲端排程兩邊會改，git 照 `.gitattributes` 用 `node tool/watch.js merge` 逐支影片合併（2026-12-28 第一次試跑時撞到衝突，筆記沒存進去還顯示成功）；要先跑 `git config merge.watch.driver 'node tool/watch.js merge %O %A %B'`，沒跑就是一般的文字合併。watch.yml 推不回 main 會變紅
+
 2026-12-28 以前的文章是 Gemini 照筆記寫的整理版，頁尾寫「未另行查證」；第一行資料有 `"style":"research"` 的才是查證版，頁尾列出資料來源
 
 ## 粉專「早晨日報」（停發）

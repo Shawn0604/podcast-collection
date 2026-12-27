@@ -45,6 +45,6 @@ Shawn 對之前稿子說過的話，每一句都要記得：
 - 對照查證紀錄再讀一次文章，每個事實都要一致，範圍不能放大
 - node tool/supply_draft.js done 影片ID（會排好上線日、更新 state/watch.json）
 - node tool/check_docs.js 和 node tool/test_supply.js 都要過
-- 只 commit notes/watch/ 和 state/watch.json，訊息「供應鏈研究：標題」，推上 main；被拒絕就 git pull --rebase 再推
+- 只 commit notes/watch/ 和 state/watch.json，訊息「供應鏈研究：標題」，推上 main；被拒絕就先跑 git config merge.watch.driver 'node tool/watch.js merge %O %A %B'，再 git pull --rebase 後重推（別的程式也會改 state/watch.json，這樣會逐支影片合併）
 推上去之後網站和 Telegram 都是自動的。不要寄信、不要發到 Facebook 或任何社群、不要改其他檔案、不要動任何 secret。
 寫不出來就不要硬上：不要跑 done，不要 commit，最後一行說明卡在哪裡。筆記會留著，明天再試。
