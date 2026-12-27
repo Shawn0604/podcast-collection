@@ -7,27 +7,31 @@
   // 一個月的每一週，週日開頭，前後補滿
   function weeks(m) { const out = []; for (let d = add(m + '-01', -wd(m + '-01')); d.slice(0, 7) <= m; d = add(d, 7)) out.push([0, 1, 2, 3, 4, 5, 6].map(i => add(d, i))); return out; }
   const RANK = { project: 0, idea: 1, try: 2 }, isBar = x => x.kind in RANK;
-  // 這一週的長條：c＝從第幾格開始、n＝幾格、lane＝第幾層、l、r＝左右是不是真的頭尾（不是就代表接到別週）
-  function bars(items, w) {
-    const end = [];
-    return items.filter(x => isBar(x) && x.from <= w[6] && x.to >= w[0]).sort((a, b) => RANK[a.kind] - RANK[b.kind] || (a.from < b.from ? -1 : a.from > b.from ? 1 : 0)).map(x => {
-      const c = x.from > w[0] ? w.indexOf(x.from) : 0, e = x.to < w[6] ? w.indexOf(x.to) : 6;
-      let lane = end.findIndex(v => v < c); if (lane < 0) lane = end.length; end[lane] = e;
-      return { x, c, n: e - c + 1, lane, l: x.from >= w[0], r: x.to <= w[6] };
-    });
-  }
-  // 那一天要標記號的：看成績、到期日
-  const marks = (items, d) => items.filter(x => x.kind === 'date' ? x.from === d : x.check === d);
   const isLate = (x, today) => !!x.check && x.check < today && !x.paused;
-  // 那一天的清單：有時間的（照時間排）→ 看成績 → 到期日 → 進行中的
-  function day(items, d) {
-    const ev = [], ck = [], dt = [], on = [];
-    items.forEach(x => {
-      const mine = (x.events || []).filter(e => mel(Date.parse(e.at)) === d).map(e => ({ type: 'event', at: Date.parse(e.at), name: e.name, s: e.s, x }));
-      if (mine.length) ev.push(...mine); else if (x.check === d) ck.push({ type: 'check', name: x.name, s: x.judge || x.what, x }); else if (x.kind === 'date') { if (x.from === d) dt.push({ type: 'date', name: x.name, s: x.what, x }); }
-      else if (isBar(x) && x.from <= d && x.to >= d) { const st = (x.steps || []).filter(s => s.date === d); on.push({ type: 'on', name: x.name, s: st.length ? st.map(s => s.t).join('，') : '', x }); }
-    });
-    return ev.sort((a, b) => a.at - b.at).concat(ck, dt, on.sort((a, b) => RANK[a.x.kind] - RANK[b.x.kind]));
+  // 顏色和開關用的分類：專案的步驟、時間跟著專案
+  const cat = o => o.type === 'check' ? 'check' : o.type === 'date' ? 'date' : o.x.kind;
+  // 專案範圍外、還沒做的步驟（例如元旦過後的看結果）：自己佔那一天，不把長條拉長；提案還沒點頭、取消了的不放
+  const loose = x => x.kind === 'project' && !(x.send && !x.send.live) ? (x.steps || []).filter(s => !s.done && (s.date < x.from || s.date > x.to)).map(s => ({ type: 'step', x, d: s.date, name: s.t + '・' + x.name, short: s.t, s: s.s })) : [];
+  const times = x => x.send && !x.send.live ? [] : (x.events || []).map(e => ({ type: 'event', x, at: Date.parse(e.at), d: mel(Date.parse(e.at)), name: e.name, s: e.s }));
+  // 只佔一天的，順序和 Google 日曆一樣：整天的在前，有時間的在後
+  const ones = items => [].concat(...items.map(loose), items.filter(x => x.check).map(x => ({ type: 'check', x, d: x.check, name: x.kind === 'try' ? '策略看成績' : x.name, s: x.judge || x.what })),
+    items.filter(x => x.kind === 'date').map(x => ({ type: 'date', x, d: x.from, name: x.name, s: x.what })), [].concat(...items.map(times)).sort((a, b) => a.at - b.at));
+  // 一週怎麼排：每件事 c＝從第幾格開始、n＝幾格、lane＝第幾層、l、r＝左右是不是真的頭尾；一天放不下 max 層就收成 more（還有幾個）；hide＝哪幾類不看
+  function lay(items, w, max, hide = {}) {
+    const use = [], put = (c, n) => { let k = 0; while ((use[k] || (use[k] = [])).slice(c, c + n).some(Boolean)) k++; for (let i = c; i < c + n; i++) use[k][i] = 1; return k; };
+    const list = items.filter(x => isBar(x) && !hide[x.kind] && x.from <= w[6] && x.to >= w[0]).sort((a, b) => RANK[a.kind] - RANK[b.kind] || (a.from < b.from ? -1 : a.from > b.from ? 1 : 0)).map(x => {
+      const c = x.from > w[0] ? w.indexOf(x.from) : 0, e = x.to < w[6] ? w.indexOf(x.to) : 6;
+      return { type: 'bar', x, name: x.name, c, n: e - c + 1, lane: put(c, e - c + 1), l: x.from >= w[0], r: x.to <= w[6] };
+    }), one = ones(items).filter(o => !hide[cat(o)] && o.d >= w[0] && o.d <= w[6]).map(o => { const c = w.indexOf(o.d); return Object.assign({ c, n: 1, lane: put(c, 1), l: true, r: true }, o); });
+    const more = [];
+    w.forEach((d, c) => { const mine = one.filter(o => o.c === c); if (!mine.some(o => o.lane >= max)) return; const cut = mine.filter(o => o.lane >= max - 1), low = Math.min(...cut.map(o => o.lane)); cut.forEach(o => { o.hide = 1; }); more.push({ d, c, n: cut.length, lane: low }); });
+    const out = list.concat(one.filter(o => !o.hide));
+    return { list: out, more, lanes: out.concat(more).reduce((n, o) => Math.max(n, o.lane + 1), 0) };
+  }
+  // 那一天的清單：進行中的 → 專案範圍外的步驟 → 看成績 → 到期日 → 有時間的（照時間排）；策略的最後一天只列看成績
+  function day(items, d, hide = {}) {
+    const one = ones(items).filter(o => o.d === d && !hide[cat(o)]);
+    return items.filter(x => isBar(x) && !hide[x.kind] && x.from <= d && x.to >= d && x.check !== d).sort((a, b) => RANK[a.kind] - RANK[b.kind]).map(x => ({ type: 'on', name: x.name, s: (x.steps || []).filter(s => s.date === d && !s.done).map(s => s.t).join('，'), x })).concat(one);
   }
   // 步驟的狀態：done 做完、you 等你、late 時間過了還沒記結果、wait 還沒到；「不做也沒關係」的過了就算完
   const step = (s, today) => s.done || (s.opt && s.date < today) ? 'done' : s.date < today ? 'late' : s.you ? 'you' : 'wait';
@@ -50,6 +54,6 @@
     return items.map(x => { const p = P[x.id]; if (!p || now - p.at > 18e5 || !WANT[p.a] || WANT[p.a](x)) return x;
       return p.a === 'no' ? null : Object.assign({}, x, { saving: true }, p.a === 'ok' ? { kind: 'project' } : { send: Object.assign({}, x.send, { live: p.a === 'resume' }) }); }).filter(Boolean);
   }
-  const api = { add, wd, mel, md, shift, weeks, bars, marks, isLate, day, step, state, need, apply };
+  const api = { add, wd, mel, md, shift, weeks, lay, cat, isLate, day, step, state, need, apply };
   if (typeof module !== 'undefined') module.exports = api; else root.FMCal = api;
 })(this);

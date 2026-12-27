@@ -390,33 +390,50 @@
   .qz { padding:16px 0; border-top:1px solid var(--hair); } .go-hd + .qz { border-top:0; padding-top:4px; } .qz:last-child { padding-bottom:0; } .qz p { margin:0 0 10px; font-size:17px; line-height:25px; font-weight:600; } .op { display:grid; gap:8px; } .op + .ls { margin-top:10px; } .wy { margin-top:12px; padding:14px 16px; border-radius:12px; background:var(--key); } .wy.no { background:var(--warm-l); } .wy > b { display:block; font-size:15px; line-height:22px; } .wy.ok > b { color:var(--ok); } .qz .wy p { margin:6px 0 0; font-size:15px; line-height:23px; font-weight:400; color:var(--ink2); } .qz .wy .sy { font-size:17px; line-height:25px; font-weight:600; color:var(--ink); } .sy small { display:block; font-size:13px; line-height:20px; font-weight:400; color:var(--ink2); } #enst .bt { scroll-margin-bottom:16px; }
   .op button { display:flex; align-items:center; gap:12px; min-height:44px; padding:10px 14px; border:1px solid var(--hair); border-radius:12px; background:none; color:var(--ink); font:inherit; font-size:15px; line-height:22px; text-align:left; cursor:pointer; } .op button:not(:disabled):hover { background:var(--fill); } .op button:disabled { cursor:default; color:var(--muted); opacity:1; } .op .ok { background:var(--key); border-color:transparent; color:var(--ink) !important; font-weight:600; } .op .no { background:var(--fill); border-color:transparent; } .op em { margin-left:auto; flex:none; font-style:normal; font-size:13px; font-weight:600; color:var(--acc-t); } .op .no em { color:var(--muted); }
   .qz .ex { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin-top:12px; font-size:15px; line-height:23px; color:var(--ink2); } .qz .ex span { flex:1 1 200px; } .hr { padding-top:16px; border-top:1px solid var(--hair); } .hr h4 { margin:0 0 8px; font-size:15px; line-height:24px; font-weight:700; } .hr .pts { margin-bottom:14px; }
-  /* 日曆（12-27）：格子是按鈕，長條疊在上面；手機點哪裡都是選那一天，電腦可以直接點長條 */
-  .kh { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 10px; } .kh h1 { font-size:26px; line-height:38px; } .kh h1 small { font-size:15px; font-weight:400; color:var(--muted); margin-left:8px; }
-  .kn { display:flex; align-items:center; margin-right:-8px; } .kn button { min-width:40px; height:40px; padding:0 8px; border:0; border-radius:10px; background:none; color:var(--acc-t); font:inherit; font-size:15px; font-weight:600; cursor:pointer; display:grid; place-items:center; } .kn button:hover { background:var(--fill); }
-  .kws, .kwk { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); } .kws span { text-align:center; font-size:13px; line-height:20px; color:var(--muted); padding-bottom:6px; }
-  .kwk { border-top:1px solid var(--hair); padding-bottom:4px; row-gap:2px; }
-  .kd { grid-row:1/-1; border:0; background:none; padding:4px 0 0; margin:0; font:inherit; font-size:15px; color:var(--ink); cursor:pointer; display:flex; justify-content:center; align-items:flex-start; font-variant-numeric:tabular-nums; min-width:0; border-radius:8px; }
-  .kd span { width:30px; height:30px; line-height:30px; border-radius:50%; text-align:center; } .kd.o { color:var(--muted); } .kd.td { color:var(--acc-t); font-weight:700; } .kd.on span { background:var(--solid); color:#fff; font-weight:700; }
-  .kb { z-index:1; align-self:center; margin:0 1px; height:18px; padding:0 6px; box-sizing:border-box; font-size:12px; line-height:18px; font-weight:600; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-decoration:none; background:var(--press); color:var(--ink2); min-width:0; }
-  .kb.l { border-top-left-radius:5px; border-bottom-left-radius:5px; margin-left:2px; } .kb.r { border-top-right-radius:5px; border-bottom-right-radius:5px; margin-right:2px; }
-  .kb.project { background:var(--tint); color:var(--acc-t); } .kb.idea { background:none; border:1px dashed var(--muted); color:var(--ink2); line-height:16px; } .kb.idea:not(.l) { border-left:0; } .kb.idea:not(.r) { border-right:0; } .kb.off { text-decoration:line-through; background:var(--fill); color:var(--muted); }
-  .kk { z-index:1; min-width:0; display:flex; justify-content:center; min-height:12px; padding:2px 0; } .km { text-decoration:none; color:var(--ink2); } .km i { display:block; width:7px; height:7px; box-sizing:border-box; border:1.5px solid var(--ink2); border-radius:50%; } .km.due i { border-radius:1.5px; } .km.late i { border-color:var(--bad); background:var(--bad); } .km.off i { border-color:var(--muted); opacity:.6; }
-  body:not(.w) .kb, body:not(.w) .kk { pointer-events:none; } body:not(.w) .kk :is(b, .km + .km, em) { display:none; }
-  .klg { display:flex; flex-wrap:wrap; gap:6px 16px; padding:10px 0 0; border-top:1px solid var(--hair); font-size:13px; line-height:20px; color:var(--muted); } .klg span { display:flex; align-items:center; gap:6px; } .klg .kb { width:16px; height:10px; padding:0; margin:0; border-radius:3px; } .klg .km { font-size:13px; line-height:20px; color:var(--muted); } .klg .km b { display:inline; font-weight:400; }
+  /* 日曆（12-27；12-28 Shawn：「仿造一下google 日歷」「顏色鮮艷一點 可以參考google日歷」）：版面和顏色照 Google 日曆，只有這一頁用彩色，後台其他頁照舊
+     同一天再說「顏色可以不要這麼醜嗎」「高級感」：大塊飽和色全部一樣搶眼就廉價。只有專案的長條用實色，其他都是淡底＋同色深字＋左邊細色條，深淺一致
+     --c 色條和勾選框、--b 底、--ct 字：專案藍、策略綠、提案紫（只有框）、看成績琥珀、提醒石板灰、過期紅、暫停淺灰 */
+  :root { --g-now:#3462D1; --g-now-t:#fff; --g-sel:#E3EAFB; --g-sel-t:#24468F; }
+  :root[data-theme="dark"] { --g-now:#8FB0FA; --g-now-t:#14264D; --g-sel:#26324D; --g-sel-t:#C9D8FC; }
+  .c-project, .c-ev { --c:#3462D1; --b:#3462D1; --ct:#fff; } .c-ev { --b:#E9EFFC; --ct:#24468F; } .c-try { --c:#1E9A70; --b:#E4F3EC; --ct:#0E5A41; } .c-idea { --c:#8C6BD6; --b:var(--card); --ct:#5E419F; } .c-check { --c:#DF9139; --b:#FBF0E1; --ct:#7F4A12; } .c-date { --c:#6B7F99; --b:#EBEFF4; --ct:#3F5069; } .c-late { --c:#D6453F; --b:#FBE9E7; --ct:#9A2620; } .c-off { --c:var(--hair); --b:var(--fill); --ct:var(--muted); }
+  :root[data-theme="dark"] { & .c-project { --c:#4C78E6; --b:#3A63CC; } & .c-ev { --c:#7FA2F5; --b:#222C44; --ct:#C5D5FC; } & .c-try { --c:#3DB58B; --b:#1B332A; --ct:#A5DEC7; } & .c-idea { --c:#A78BE8; --ct:#CDBCF5; } & .c-check { --c:#E2A052; --b:#38291A; --ct:#F2CD9E; } & .c-date { --c:#8C9FB8; --b:#272D35; --ct:#C5D0DE; } & .c-late { --c:#EC6A63; --b:#3C2120; --ct:#F8B8B3; } }
+  .kh { display:flex; align-items:center; gap:4px; margin:0 0 12px; } .kh h1 { order:-1; flex:1; margin:0; font-size:22px; line-height:32px; font-weight:600; } body.w .kh h1 { order:0; margin-left:12px; font-weight:400; font-size:24px; }
+  .kh button { height:40px; min-width:40px; padding:0; border:0; border-radius:20px; background:none; color:var(--ink2); font:inherit; font-size:15px; font-weight:600; cursor:pointer; display:grid; place-items:center; } .kh button.now { border:1px solid var(--muted); padding:0 18px; height:36px; color:var(--ink); margin-left:6px; } body.w .kh button.now { order:-1; margin:0 8px 0 0; } .kh button:hover { background:var(--fill); }
+  .kcal { background:var(--card); margin:0 -16px; border:solid var(--hair); border-width:1px 0; touch-action:pan-y; } body.w .kcal { margin:0; border-width:1px; border-radius:20px; overflow:hidden; }
+  .kws, .kwk { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); } .kws span { text-align:center; font-size:12px; line-height:18px; color:var(--muted); padding-top:8px; border-left:1px solid var(--hair); } .kws span:first-child { border-left:0; } .kws i { display:none; font-style:normal; } body.w .kws i { display:inline; }
+  .kwk { min-height:84px; row-gap:2px; padding-bottom:4px; border-bottom:1px solid var(--hair); position:relative; } .kwk:last-child { border-bottom:0; } body.w .kwk { min-height:max(104px, calc((100vh - 236px) / var(--n))); padding-bottom:6px; }
+  .kd { grid-row:1/-1; border:0; border-left:1px solid var(--hair); background:none; padding:3px 0 0; margin:0 0 -4px; font:inherit; font-size:13px; color:var(--ink); cursor:pointer; display:flex; justify-content:center; align-items:flex-start; font-variant-numeric:tabular-nums; min-width:0; } body.w .kd { margin-bottom:-6px; } .kd.f { border-left-color:transparent; }
+  .kd span { min-width:26px; height:26px; line-height:26px; box-sizing:border-box; border-radius:13px; text-align:center; font-weight:500; } .kd span.wd { padding:0 8px; } .kd.o { color:var(--muted); } .kd.on span { background:var(--g-sel); color:var(--g-sel-t); } .kd.td span { background:var(--g-now); color:var(--g-now-t); font-weight:700; } body.w .kd:hover:not(.td, .on) span { background:var(--fill); }
+  .kb { z-index:1; align-self:center; margin:0 1px 0 2px; height:19px; padding:0 0 0 5px; box-sizing:border-box; font-size:12px; line-height:19px; font-weight:600; overflow:hidden; white-space:nowrap; text-decoration:none; background:linear-gradient(var(--c), var(--c)) 0 0 / 2px 100% no-repeat var(--b); color:var(--ct); border-radius:4px; min-width:0; }
+  body.w .kb { margin:0 6px 0 4px; height:22px; line-height:22px; padding:0 8px 0 10px; border-radius:5px; background-size:3px 100%; text-overflow:ellipsis; } body.w .kb:hover { filter:brightness(.96); } body.w .kb.sel { outline:2px solid var(--c); outline-offset:1px; }
+  .kb:is(.c-project, .c-off, .c-idea, :not(.l)) { background-image:none; } .kb:not(.l) { margin-left:0; border-top-left-radius:0; border-bottom-left-radius:0; } .kb:not(.r) { margin-right:0; border-top-right-radius:0; border-bottom-right-radius:0; } body.w .kb:not(.l) { margin-left:0; } body.w .kb:not(.r) { margin-right:0; }
+  .kb.c-idea { border:1px solid var(--c); line-height:17px; padding-left:4px; } body.w .kb.c-idea { line-height:20px; padding-left:9px; } .kb.cut { text-decoration:line-through; }
+  .kb u { display:none; } body.w .kb.ktm { background:none; color:var(--ink2); font-weight:500; padding-left:6px; text-overflow:clip; } body.w .kb.ktm::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--c); margin-right:6px; vertical-align:1px; } body.w .kb.ktm u { display:inline; text-decoration:none; margin-right:5px; color:var(--muted); font-variant-numeric:tabular-nums; } body.w .kb.ktm:hover { background:var(--fill); filter:none; }
+  .kmo { z-index:1; align-self:center; border:0; background:none; margin:0 2px; padding:0; height:19px; font:inherit; font-size:12px; line-height:19px; font-weight:600; color:var(--ink2); text-align:center; white-space:nowrap; overflow:hidden; pointer-events:none; } body.w .kmo { text-align:left; padding-left:8px; } .kmo i { display:none; font-style:normal; } body.w .kmo i { display:inline; } body.w .kmo s { display:none; } .kmo s { text-decoration:none; }
+  body:not(.w) .kb { pointer-events:none; }
+  .kcs { display:flex; flex-wrap:wrap; gap:2px 16px; margin:8px 0 0; } .kcs button { display:flex; align-items:center; gap:8px; border:0; background:none; padding:8px 0; font:inherit; font-size:13px; line-height:20px; color:var(--ink2); cursor:pointer; } .kcs i { flex:none; width:18px; height:18px; box-sizing:border-box; border-radius:4px; border:1.5px solid var(--c); background:var(--c); color:#fff; display:grid; place-items:center; } .kcs [aria-checked="false"] i { background:none; } .kcs [aria-checked="false"] svg { visibility:hidden; }
+  .sd .kcs { display:block; margin:20px 0 0; } .sd .kcs h2 { font-size:13px; line-height:20px; font-weight:600; color:var(--muted); margin:0 0 4px; padding:0 12px; } .sd .kcs button { width:100%; padding:7px 12px; border-radius:10px; font-size:14px; gap:12px; } .sd .kcs button:hover { background:var(--fill); } body.w .wp .kcs { margin-left:4px; }
+  @media (min-width:1001px) { .wp .kcs { display:none; } }
+  /* 那一天：照 Google 日曆的「時間表」，左邊日期，右邊一塊一塊有顏色 */
+  .kag { display:flex; gap:12px; margin-top:20px; } .kag .n { flex:none; width:44px; text-align:center; font-size:13px; line-height:18px; color:var(--muted); } .kag .n b { display:block; margin:2px auto 0; width:38px; height:38px; line-height:38px; border-radius:50%; font-size:22px; font-weight:500; color:var(--ink); font-variant-numeric:tabular-nums; } .kag .n.td { color:var(--g-now); font-weight:600; } .kag .n.td b { background:var(--g-now); color:var(--g-now-t); } .kag .l { flex:1; min-width:0; display:grid; gap:6px; }
+  .kv { display:block; box-sizing:border-box; border-radius:10px; padding:10px 14px 10px 18px; background:linear-gradient(var(--c), var(--c)) 0 0 / 4px 100% no-repeat var(--b); color:var(--ct); text-decoration:none; } .kv b { display:block; font-size:15px; line-height:22px; font-weight:600; } .kv small { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:13px; line-height:19px; opacity:.86; }
+  .kv.c-idea { background:var(--card); border:1px solid var(--c); padding:9px 13px 9px 17px; } a.kv:hover { filter:brightness(.97); } .kv.cut b { text-decoration:line-through; } .kv.none { background:none; color:var(--muted); font-size:15px; line-height:22px; padding:12px 0; }
+  .kag .kfx, .kag .l > .kr { border:1px solid var(--hair); border-radius:10px; background:var(--card); overflow:hidden; } .kag .kr { padding:9px 14px; } .kag .kfx div.kr { padding-top:4px; padding-bottom:4px; }
   .kt { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:22px 0 8px; } .kt h2 { margin:0; font-size:17px; line-height:26px; font-weight:700; color:var(--ink); } .kt span { font-size:13px; color:var(--muted); }
   .kr { display:flex; align-items:flex-start; gap:12px; padding:12px 16px; text-decoration:none; color:inherit; border-top:1px solid var(--hair); } .kr:first-child { border-top:0; } a.kr:hover { background:var(--fill); }
   .kr .h { flex:none; width:92px; font-size:15px; line-height:22px; color:var(--ink2); font-variant-numeric:tabular-nums; } .kr .h.tt { color:var(--ink); } .kr .h.bad { color:var(--bad); font-weight:600; } .kr small { display:block; font-size:13px; line-height:20px; color:var(--muted); } .kr .h small { white-space:nowrap; } .kr .g small { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
   .kr .g b { display:block; font-size:15px; line-height:22px; font-weight:600; } .kr .go { flex:none; width:16px; height:22px; color:var(--muted); display:grid; place-items:center; }
   .kfx { border-top:1px solid var(--hair); } .kfx:first-child { border-top:0; } .kfx summary { list-style:none; cursor:pointer; } .kfx summary::-webkit-details-marker { display:none; } .kfx .kr { border-top:0; } .kfx[open] summary .go { transform:rotate(90deg); } .kfx div.kr { padding-top:4px; padding-bottom:4px; } .kfx div.kr:last-child { padding-bottom:14px; } .kfx div.kr .g b { font-weight:400; }
-  .kback { display:inline-flex; align-items:center; gap:4px; min-height:36px; color:var(--acc-t); text-decoration:none; font-size:15px; font-weight:600; } .kp { max-width:720px; } .kp h1 { margin:0 0 12px; }
-  .kst { background:var(--key); border:1px solid var(--key-l); border-radius:12px; padding:16px; } .kst.q { background:var(--card); border-color:var(--hair); } .kst p { margin:0; font-size:13px; line-height:20px; color:var(--ink2); } .kst b { display:block; font-size:19px; line-height:28px; margin:2px 0; }
-  .ks { display:flex; gap:12px; padding:12px 16px; border-top:1px solid var(--hair); } .ks:first-child { border-top:0; } .ks > i { flex:none; width:22px; height:22px; box-sizing:border-box; border-radius:50%; border:1.5px solid var(--muted); display:grid; place-items:center; } .ks.done > i { background:var(--solid); border-color:var(--solid); } .ks.you > i { border-color:var(--acc); border-width:2px; }
+  .kback { display:inline-flex; align-items:center; gap:4px; min-height:36px; color:var(--ink2); text-decoration:none; font-size:15px; font-weight:600; } .kp { max-width:720px; }
+  .kti { display:flex; align-items:flex-start; gap:14px; margin:6px 0 14px; } .kti > i { flex:none; width:16px; height:16px; margin-top:8px; box-sizing:border-box; border-radius:5px; background:var(--c); border:2px solid var(--c); } .kti > i.c-idea { background:none; } .kti h1 { margin:0; font-size:22px; line-height:32px; font-weight:600; } .kti p { margin:0; font-size:15px; line-height:22px; color:var(--ink2); }
+  .kw .kp { background:var(--card); border:1px solid var(--hair); border-radius:20px; padding:12px 20px 20px; position:relative; } .kw .kp .kback { position:absolute; top:12px; right:12px; width:40px; height:40px; justify-content:center; border-radius:50%; font-size:0; z-index:1; } .kw .kp .kback:hover { background:var(--fill); } .kw .kp .kti { padding-right:36px; } .kback .x { display:none; } .kw .kp .kback svg { display:none; } .kw .kp .kback svg.x { display:block; }
+  .kst { background:var(--fill); border:0; border-radius:12px; padding:16px; } .kst p { margin:0; font-size:13px; line-height:20px; color:var(--ink2); } .kst b { display:block; font-size:19px; line-height:28px; margin:2px 0; }
+  .ks { display:flex; gap:12px; padding:12px 16px; border-top:1px solid var(--hair); } .ks:first-child { border-top:0; } .ks > i { flex:none; width:22px; height:22px; box-sizing:border-box; border-radius:50%; border:1.5px solid var(--muted); display:grid; place-items:center; } .ks.done > i { background:#3462D1; border-color:#3462D1; } .ks.you > i { border-color:#3462D1; border-width:2px; }
   .ks b { color:var(--ink); font-size:15px; line-height:22px; font-weight:600; } .ks.done b { font-weight:400; color:var(--ink2); } .ks small { display:block; font-size:13px; line-height:20px; color:var(--muted); } .ks em { font-style:normal; font-size:12px; line-height:20px; font-weight:600; margin-left:8px; padding:0 8px; border-radius:999px; background:var(--tint); color:var(--acc-t); display:inline-block; } .ks.late em { background:var(--bad-bg); color:var(--bad); }
-  .kact { display:flex; gap:10px; margin-top:14px; } .kact button { flex:1; min-height:46px; border:1px solid var(--hair); border-radius:12px; background:var(--card); color:var(--ink); font:inherit; font-size:15px; font-weight:600; cursor:pointer; } .kact button.pri { background:var(--solid); border-color:var(--solid); color:#fff; } .kact button:hover { filter:brightness(.97); } .kact button:disabled { opacity:.5; cursor:default; }
-  .kw { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(320px,1fr); gap:20px; align-items:start; } .kw > div { min-width:0; } .kw .wc + .kt, .kw .kt:first-child { margin-top:0; } .kw .wc + .kt { margin-top:22px; }
-  body.w .kcal { padding:14px 16px 16px; } body.w .kws span { text-align:left; padding-left:13px; } body.w .kd { justify-content:flex-start; padding:5px 0 0 5px; } body.w .kd:hover { background:var(--fill); } body.w .kwk { min-height:88px; } body.w .kwk .kb:hover { filter:brightness(.96); } body.w .kk { flex-direction:column; justify-content:flex-start; gap:1px; padding:2px 6px; pointer-events:none; } body.w .km { pointer-events:auto; display:flex; align-items:center; gap:6px; min-width:0; font-size:12px; line-height:19px; } body.w .km i { flex:none; } body.w .km b { font-weight:400; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } body.w .km:hover b { text-decoration:underline; text-underline-offset:2px; } .kk em { font-style:normal; font-size:12px; line-height:18px; color:var(--muted); padding-left:13px; }
-  body.w .kact button { flex:none; padding:0 24px; } body.w .kp h1 { font-size:26px; }
-  .kd:focus-visible, .kb:focus-visible, .kn button:focus-visible, .kr:focus-visible, .kact button:focus-visible, .kfx summary:focus-visible { outline:2px solid var(--acc); outline-offset:-2px; }
+  .kact { display:flex; gap:10px; margin-top:14px; } .kact button { flex:1; min-height:46px; border:1px solid var(--hair); border-radius:12px; background:var(--card); color:var(--ink); font:inherit; font-size:15px; font-weight:600; cursor:pointer; } .kact button.pri { background:#3462D1; border-color:#3462D1; color:#fff; } .kact button:hover { filter:brightness(.97); } .kact button:disabled { opacity:.5; cursor:default; }
+  .kw { display:grid; grid-template-columns:minmax(0,2.6fr) minmax(310px,1fr); gap:20px; align-items:start; } .kw > div { min-width:0; } .kw .kag:first-child { margin-top:4px; }
+  body.w .kact button { flex:none; padding:0 24px; } 
+  .kd:focus-visible, .kv:focus-visible, .kh button:focus-visible, .kcs button:focus-visible, .kback:focus-visible, .kr:focus-visible, .kact button:focus-visible, .kfx summary:focus-visible { outline:2px solid var(--acc); outline-offset:-2px; }
   @media (max-width:900px) {
     .kw { grid-template-columns:minmax(0,1fr); }
     .wg2, .wg3, .wg21,   .wst.c12 { grid-template-columns:minmax(0,1fr); } .wst.c12 > :first-child:nth-last-child(odd) { grid-column:auto; }
@@ -437,7 +454,7 @@
 <script src="job.js?v=82575121"></script>
 <script src="state.js?v=b7c5c0e2"></script>
 <script src="learn.js?v=3144cae1"></script>
-<script src="cal.js?v=85e1978f"></script>
+<script src="cal.js?v=a2030520"></script>
 <script src="/admin/rules.js"></script>
 <script src="/admin/timeline.js"></script>
 <script>
@@ -598,8 +615,8 @@ function todayList(now) {
 // ===== 日曆（12-27）=====
 // 使用者：「直接在後台直接新增一個日曆如何? 除了既定的排程也可以放上你計畫的專案計畫」→ 由〈今日排程〉升級，網址照舊是 #today，專案是 #today/編號
 // 每天都一樣的發文不畫在月曆上（每格都塞滿等於沒說），點某一天才看得到。計算在 cal.js，資料在 podcast-collection 的 research/projects.json、tool/calendar.js
-let KM = '', KD = '', KO = false, KP = {};  // 看哪個月、選哪一天、固定排程有沒有打開、按過還沒存好的
-try { KP = JSON.parse(localStorage.getItem('boss_cal') || '{}') || {}; } catch (e) { }
+let KM = '', KD = '', KO = false, KP = {}, KH = {};  // 看哪個月、選哪一天、固定排程有沒有打開、按過還沒存好的、哪幾類先不看
+try { KP = JSON.parse(localStorage.getItem('boss_cal') || '{}') || {}; KH = JSON.parse(localStorage.getItem('boss_cal_hide') || '{}') || {}; } catch (e) { }
 const calInit = today => { if (!KD) { KD = today; KM = today.slice(0, 7); } };
 const calItems = now => D.calendar ? FMCal.apply(D.calendar.items || [], KP, now) : null;
 const calAt = () => { const m = route().match(/^today\/(.+)$/); return m ? decodeURIComponent(m[1]) : null; };
@@ -608,61 +625,67 @@ const dayName = d => Number(d.slice(5, 7)) + ' 月 ' + Number(d.slice(8, 10)) + 
 const CHEV = '<span class="go"><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></span>';
 const calArr = l => '<svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (l ? 'M8 1L1 8l7 7' : 'M2 1l7 7-7 7') + '"/></svg>';
 const calUrl = x => '#today/' + encodeURIComponent(x.id), calOff = x => x.send && !x.send.live;
+// 顏色：過期紅、暫停灰，其他照分類（cal.js 的 cat）
+const calCls = (e, today) => 'c-' + (e.type === 'check' && FMCal.isLate(e.x, today) ? 'late' : e.type === 'check' && e.x.paused || calOff(e.x) ? 'off' : e.type === 'event' || e.type === 'step' ? 'ev' : FMCal.cat(e)) + (calOff(e.x) ? ' cut' : '');
+const KCAT = [['project', '專案'], ['try', '策略'], ['idea', '提案'], ['check', '看成績'], ['date', '提醒']];
+const calCats = title => '<div class="kcs" role="group" aria-label="日曆上要看哪幾類">' + (title ? '<h2>我的日曆</h2>' : '') + KCAT.map(([k, n]) => '<button class="c-' + k + '" role="checkbox" aria-checked="' + !KH[k] + '" data-kc="' + k + '"><i>' + CHECK.replace('var(--ok)', 'currentColor').replace('stroke-width="3"', 'stroke-width="4"') + '</i>' + n + '</button>').join('') + '</div>';
 function calHead() {
-  return '<div class="kh"><h1>' + Number(KM.slice(5)) + ' 月<small>' + KM.slice(0, 4) + '</small></h1><div class="kn"><button data-km="-1" aria-label="上個月">' + calArr(1) + '</button><button data-km="0">今天</button><button data-km="1" aria-label="下個月">' + calArr(0) + '</button></div></div>';
+  return '<div class="kh"><button data-km="-1" aria-label="上個月">' + calArr(1) + '</button><button data-km="1" aria-label="下個月">' + calArr(0) + '</button><button class="now" data-km="0">今天</button><h1>' + KM.slice(0, 4) + '年 ' + Number(KM.slice(5)) + '月</h1></div>';
 }
 function calMonth(A, today) {
-  const it = A || [];
-  return '<div class="kcal"><div class="kws" aria-hidden="true">' + WD.map(x => '<span>' + x + '</span>').join('') + '</div>' + FMCal.weeks(KM).map(w => {
-    const B = FMCal.bars(it, w), L = B.reduce((n, b) => Math.max(n, b.lane + 1), 0);
-    return '<div class="kwk" style="grid-template-rows:34px ' + (L ? 'repeat(' + L + ',18px) ' : '') + 'minmax(12px,1fr)">' + w.map((d, i) => {
-      const mk = FMCal.marks(it, d), n = FMCal.day(it, d);
-      return '<button class="kd' + (d.slice(0, 7) !== KM ? ' o' : '') + (d === today ? ' td' : '') + (d === KD ? ' on' : '') + '" style="grid-column:' + (i + 1) + '" data-day="' + d + '" aria-pressed="' + (d === KD) + '" aria-label="' + esc(dayName(d) + (d === today ? '，今天' : '') + (n.length ? '，' + n.map(x => x.name).join('、') : '')) + '"><span>' + Number(d.slice(8)) + '</span></button>'
-        + (mk.length ? '<span class="kk" style="grid-column:' + (i + 1) + ';grid-row:' + (L + 2) + '">' + mk.slice(0, 3).map(x => '<a class="km' + (x.kind === 'date' ? ' due' : '') + (FMCal.isLate(x, today) ? ' late' : x.paused ? ' off' : '') + '" href="' + calUrl(x) + '" title="' + esc(x.name) + '" tabindex="-1"><i></i><b>' + esc(x.short || x.name) + '</b></a>').join('') + (mk.length > 3 ? '<em>還有 ' + (mk.length - 3) + ' 件</em>' : '') + '</span>' : '');
-    }).join('') + B.map(b => '<a class="kb ' + b.x.kind + (b.l ? ' l' : '') + (b.r ? ' r' : '') + (calOff(b.x) ? ' off' : '') + '" href="' + calUrl(b.x) + '" tabindex="-1" title="' + esc(b.x.name) + '" style="grid-column:' + (b.c + 1) + '/span ' + b.n + ';grid-row:' + (b.lane + 2) + '">' + (b.n > 1 || b.l ? esc(b.l ? b.x.name + (b.x.kind === 'idea' ? '・等你點頭' : '') : b.x.short || b.x.name) : '') + '</a>').join('') + '</div>';
-  }).join('') + '<div class="klg"><span><i class="kb project"></i>專案</span><span><i class="kb"></i>正在試</span><span><i class="kb idea"></i>提案</span><span class="km"><i></i>看成績</span><span class="km due"><i></i>提醒</span></div></div>';
+  const it = A || [], W = FMCal.weeks(KM), id = calAt();
+  return '<div class="kcal" style="--n:' + W.length + '"><div class="kws" aria-hidden="true">' + WD.map(x => '<span><i>週</i>' + x + '</span>').join('') + '</div>' + W.map(w => {
+    const G = FMCal.lay(it, w, WIDE ? 6 : 4, KH), H = WIDE ? 22 : 19;
+    return '<div class="kwk" style="grid-template-rows:30px ' + (G.lanes ? 'repeat(' + G.lanes + ',' + H + 'px) ' : '') + 'minmax(0,1fr)">' + w.map((d, i) => {
+      const n = FMCal.day(it, d, KH), first = WIDE && d.slice(8) === '01';
+      return '<button class="kd' + (i ? '' : ' f') + (d.slice(0, 7) !== KM ? ' o' : '') + (d === today ? ' td' : '') + (d === KD ? ' on' : '') + '" style="grid-column:' + (i + 1) + '" data-day="' + d + '" aria-pressed="' + (d === KD) + '" aria-label="' + esc(dayName(d) + (d === today ? '，今天' : '') + (n.length ? '，' + n.map(x => x.name).join('、') : '')) + '"><span' + (first ? ' class="wd"' : '') + '>' + (first ? Number(d.slice(5, 7)) + '月1日' : Number(d.slice(8))) + '</span></button>';
+    }).join('') + G.list.map(e => '<a class="kb ' + calCls(e, today) + (e.l ? ' l' : '') + (e.r ? ' r' : '') + (e.type === 'event' ? ' ktm' : '') + (e.x.id === id ? ' sel' : '') + '" href="' + calUrl(e.x) + '" tabindex="-1" title="' + esc(e.name) + '" style="grid-column:' + (e.c + 1) + '/span ' + e.n + ';grid-row:' + (e.lane + 2) + '">' + (e.type === 'event' ? '<u>' + melHM(e.at) + '</u>' : '') + esc(!WIDE && e.short || e.name) + '</a>').join('')
+      + G.more.map(m => '<span class="kmo" style="grid-column:' + (m.c + 1) + ';grid-row:' + (m.lane + 2) + '"><i>還有 ' + m.n + ' 個</i><s>+' + m.n + '</s></span>').join('') + '</div>';
+  }).join('') + '</div>' + calCats(0);
 }
-const calRow = (h, name, sub, url, cls) => '<a class="kr" href="' + url + '"><span class="h' + (cls ? ' ' + cls : '') + '">' + h + '</span><span class="g"><b>' + esc(name) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + CHEV + '</a>';
+const calRow = (h, name, sub, url) => '<a class="kr" href="' + url + '"><span class="g"><b>' + esc(name) + '</b><small>' + esc((h ? h + '・' : '') + sub) + '</small></span>' + CHEV + '</a>';
+const calBlk = (cls, name, sub, url) => '<a class="kv ' + cls + '" href="' + url + '"><b>' + esc(name) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</a>';
+const calSpan = x => x.from === x.to ? md(x.from) : md(x.from) + ' – ' + md(x.to);
 // 每天固定的：以後的日子照排程算，今天的在下面（手機）或整張表（電腦），以前的看〈發文時間表〉
 function calFixed(d, today) {
   if (d === today) return '';
-  if (d < today) return calRow('固定排程', '那天發了什麼', '早上五分鐘的〈發文時間表〉', '/admin/#schedule');
+  if (d < today) return calRow('', '那天發了什麼', '早上五分鐘的〈發文時間表〉', '/admin/#schedule');
   const now = Date.now(), L = dayTimeline(d, { today: zDay(now, TPE), runs: [], social: { events: [] } }, { posts: [] }, now, MEL).filter(x => x.st !== 'none').map(x => ({ t: x.t, n: x.S.kind === 'clip' ? '短片' : x.S.name }));
   L.push({ t: tzAt(d, 7, 0, TPE), n: '供應鏈分析' }, { t: tzAt(d, 6, 0, MEL), n: '換今天的英文' }); if (FMCal.wd(d) === 6) L.push({ t: tzAt(d, 15, 0, MEL), n: '每週投履歷，要開著筆電和 Claude' });
   L.sort((a, b) => a.t - b.t);
-  return '<details class="kfx" id="kfx"' + (KO ? ' open' : '') + '><summary class="kr"><span class="h">每天</span><span class="g"><b>固定排程</b><small>' + L.length + ' 件，' + (FMCal.wd(d) === 6 ? '日報、短片、投履歷' : '日報、短片、文章') + '</small></span>' + CHEV + '</summary>'
+  return '<details class="kfx" id="kfx"' + (KO ? ' open' : '') + '><summary class="kr"><span class="g"><b>固定排程</b><small>每天 ' + L.length + ' 件，' + (FMCal.wd(d) === 6 ? '日報、短片、投履歷' : '日報、短片、文章') + '</small></span>' + CHEV + '</summary>'
     + L.map(x => '<div class="kr"><span class="h tt">' + melHM(x.t) + '<small>' + calTpe(x.t) + '</small></span><span class="g"><b>' + esc(x.n) + '</b></span></div>').join('') + '</details>';
 }
 function calDay(A, now, today) {
-  const card = isWide() ? 'wc' : 'card', head = '<div class="kt"><h2>' + dayName(KD) + (KD === today ? '・今天' : '') + '</h2><span>墨爾本時間</span></div>';
-  if (!A) return head + '<div class="' + card + '"><div class="empty">' + (ERR.calendar ? esc(ERR.calendar) : '讀取中…') + '</div></div>';
-  const rows = FMCal.day(A, KD).map(e => { const x = e.x, late = FMCal.isLate(x, today);
-    if (e.type === 'event') return calRow(melHM(e.at) + '<small>' + calTpe(e.at) + '</small>', e.name, calOff(x) ? '取消了' : e.s, calUrl(x), 'tt');
-    if (e.type === 'check') return calRow(late ? '該看成績了' : x.paused ? '暫停中' : '看成績', e.name, x.paused ? md(x.paused) + ' 起暫停，不會有結果' : e.s, calUrl(x), late ? 'bad' : '');
-    if (e.type === 'date') return calRow('提醒', e.name, e.s, calUrl(x));
-    return calRow(x.kind === 'idea' ? '提案' : '進行中', e.name, x.kind === 'try' ? md(x.check) + ' 看成績' : calOff(x) ? '取消了' : e.s || md(x.from) + ' – ' + md(x.to), calUrl(x)); }).join('') + calFixed(KD, today);
-  return head + '<div class="' + card + '">' + (rows || '<div class="empty" style="padding:24px 16px">今天沒有專案要顧</div>') + '</div>';
+  const say = t => '<div class="kv none">' + t + '</div>', n = '<div class="kag"><div class="n' + (KD === today ? ' td' : '') + '" role="heading" aria-level="2" aria-label="' + dayName(KD) + '">週' + WD[FMCal.wd(KD)] + '<b>' + Number(KD.slice(8)) + '</b></div><div class="l">';
+  if (!A) return n + say(ERR.calendar ? esc(ERR.calendar) : '讀取中…') + '</div></div>';
+  const L = FMCal.day(A, KD, KH).map(e => { const x = e.x, late = FMCal.isLate(x, today), sub = e.type === 'event' ? melHM(e.at) + '（' + calTpe(e.at) + '）・' + e.s
+    : e.type === 'check' ? (x.paused ? md(x.paused) + ' 起暫停，不會有結果' : (late ? '該看成績了' : '看成績') + '・' + e.s) : e.type === 'date' ? '提醒・' + e.s : e.type === 'step' ? e.s
+    : x.kind === 'try' ? '試到 ' + md(x.check) + ' 看成績' : calOff(x) ? '取消了，不會送出' : (x.kind === 'idea' ? '提案，等你點頭' : calSpan(x)) + (e.s ? '・' + e.s : '');
+    return calBlk(calCls(e, today), e.name, sub, calUrl(x)); }).join('');
+  return n + (L || say(KD === today ? '今天沒有專案要顧' : '這天沒有專案')) + calFixed(KD, today) + '</div></div>';
 }
 function calNeed(A, today) {
   const N = A ? FMCal.need(A, today) : []; if (!N.length) return '';
-  return '<div class="kt"><h2>等你看</h2><span>' + N.length + ' 件</span></div><div class="' + (isWide() ? 'wc' : 'card') + '">' + N.map(x => x.kind === 'idea' ? calRow('提案', x.name, md(x.from) + ' – ' + md(x.to) + '，要不要做', calUrl(x)) : x.kind === 'project' ? calRow('該看結果了', x.name, '「' + (x.steps.find(s => FMCal.step(s, today) === 'late') || {}).t + '」還沒確認', calUrl(x), 'bad') : calRow('該看成績了', x.name, md(x.check) + ' 到期', calUrl(x), 'bad')).join('') + '</div>';
+  return '<div class="kt"><h2>等你看</h2><span>' + N.length + ' 件</span></div><div style="display:grid;gap:6px">' + N.map(x => x.kind === 'idea' ? calBlk('c-idea', x.name, calSpan(x) + '・提案，要不要做', calUrl(x)) : x.kind === 'project' ? calBlk('c-late', x.name, '「' + (x.steps.find(s => FMCal.step(s, today) === 'late') || {}).t + '」還沒確認', calUrl(x)) : calBlk('c-late', x.name, md(x.check) + ' 就該看成績了', calUrl(x))).join('') + '</div>';
 }
 // 點進一件事：專案看進度和按鈕，其他看在試什麼、哪天決定
 const KBTN = { ok: ['可以做', 'pri'], no: ['不做', ''], cancel: ['取消這次祝福', ''], resume: ['恢復，照時間送出', 'pri'] };
 function calItem(id) {
   const now = Date.now(), today = melDay(now), A = calItems(now), x = A && A.find(y => y.id === id), card = isWide() ? 'wc' : 'card';
-  let h = '<div class="kp"><a class="kback" href="#today">' + calArr(1) + '日曆</a>';
+  let h = '<div class="kp"><a class="kback" href="#today">' + calArr(1) + '日曆<svg class="x" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></a>';
   if (!x) return h + '<div class="' + card + '"><div class="empty">' + (A ? '這一件已經不在日曆上了' : ERR.calendar ? esc(ERR.calendar) : '讀取中…') + '</div></div></div>';
-  h += '<h1>' + esc(x.name) + '</h1>';
+  const kind = { type: x.kind === 'check' ? 'check' : x.kind === 'date' ? 'date' : 'on', x }, dn = d => md(d) + '（週' + WD[FMCal.wd(d)] + '）';
+  h += '<div class="kti"><i class="' + calCls(kind, today) + '"></i><div><h1>' + esc(x.name) + '</h1><p>' + (x.kind === 'check' ? dn(x.check) : dn(x.from) + (x.to && x.to !== x.from ? ' – ' + dn(x.to) : '')) + '</p></div></div>';
   if (x.kind === 'project' || x.kind === 'idea') {
     const S = FMCal.state(x, now), n = x.steps.filter(s => FMCal.step(s, today) === 'done').length;
-    h += '<div class="kst"><p>' + md(x.from) + ' – ' + md(x.to) + '</p><b>' + esc(S.t) + '</b><p>為什麼做：' + esc(x.why) + '</p>' + (x.saving ? '<p>正在存，約 3 分鐘，好了 Telegram 會通知</p>' : '') + (x.next && x.kind !== 'idea' ? '<p>' + esc(x.next) + '</p>' : '') + '</div>'
+    h += '<div class="kst"><b>' + esc(S.t) + '</b><p>為什麼做：' + esc(x.why) + '</p>' + (x.saving ? '<p>正在存，約 3 分鐘，好了 Telegram 會通知</p>' : '') + (x.next && x.kind !== 'idea' ? '<p>' + esc(x.next) + '</p>' : '') + '</div>'
       + '<div class="kt"><h2>' + (x.kind === 'idea' ? '打算怎麼做' : '進度') + '</h2>' + (x.kind === 'idea' ? '' : '<span>' + n + ' / ' + x.steps.length + '</span>') + '</div><div class="' + card + '">' + x.steps.map(s => { const t = calOff(x) && !s.done ? 'wait' : FMCal.step(s, today);
         return '<div class="ks ' + t + '"><i>' + (t === 'done' ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-label="做完"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '') + '</i><div class="g"><b>' + esc(s.t) + '</b>' + (t === 'you' ? '<em>等你</em>' : t === 'late' ? '<em>還沒確認</em>' : '') + '<small>' + md(s.date) + '・' + esc(s.s) + '</small></div></div>'; }).join('') + '</div>'
       + (S.act && !x.saving ? '<div class="kact">' + S.act.map(a => '<button class="' + KBTN[a][1] + '" data-kact="' + a + '">' + KBTN[a][0] + '</button>').join('') + '</div>' : '');
   } else {
     const late = FMCal.isLate(x, today);
-    h += '<div class="kst' + (x.kind === 'date' ? ' q' : '') + '"><p>' + (x.kind === 'date' ? '提醒' : '從 ' + md(x.from) + ' 開始試') + '</p><b>' + (x.kind === 'date' ? dayName(x.from) : x.paused ? md(x.paused) + ' 起暫停' : late ? md(x.check) + ' 就該看成績了' : md(x.check) + ' 看成績') + '</b><p>' + esc(x.what) + '</p></div>';
+    h += '<div class="kst"><p>' + (x.kind === 'date' ? '' : '從 ' + md(x.from) + ' 開始試') + '</p><b>' + (x.kind === 'date' ? '到期前要處理' : x.paused ? md(x.paused) + ' 起暫停' : late ? md(x.check) + ' 就該看成績了' : md(x.check) + ' 看成績') + '</b><p>' + esc(x.what) + '</p></div>';
     if (x.judge) h += '<div class="kt"><h2>怎麼決定</h2></div><div class="' + card + '"><div class="kr"><span class="g">' + esc(x.judge) + '</span></div></div>';
     if (x.href) h += '<div class="' + card + '" style="margin-top:12px"><a class="kr" href="' + esc(x.href) + '"><span class="g"><b>到〈' + esc(x.src) + '〉看細節</b></span>' + CHEV + '</a></div>';
   }
@@ -680,8 +703,11 @@ async function calAct(a, btn) {
 }
 function calWire(r) {
   if (r !== 'today') return;
-  document.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { KD = b.dataset.day; KM = KD.slice(0, 7); render(); const n = document.querySelector('[data-day="' + KD + '"]'); if (n) n.focus({ preventScroll: true }); });
-  document.querySelectorAll('[data-km]').forEach(b => b.onclick = () => { const n = Number(b.dataset.km), today = melDay(Date.now()); KM = n ? FMCal.shift(KM, n) : today.slice(0, 7); KD = KM === today.slice(0, 7) ? today : KM + '-01'; render(); const k = document.querySelector('[data-km="' + n + '"]'); if (k) k.focus({ preventScroll: true }); });
+  const go = n => { const today = melDay(Date.now()); KM = n ? FMCal.shift(KM, n) : today.slice(0, 7); KD = KM === today.slice(0, 7) ? today : KM + '-01'; if (calAt() !== null) history.replaceState(null, '', '#today'); render(); };
+  document.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { KD = b.dataset.day; KM = KD.slice(0, 7); if (calAt() !== null) history.replaceState(null, '', '#today'); render(); const n = document.querySelector('[data-day="' + KD + '"]'); if (n) n.focus({ preventScroll: true }); });
+  document.querySelectorAll('[data-km]').forEach(b => b.onclick = () => { const n = Number(b.dataset.km); go(n); const k = document.querySelector('[data-km="' + n + '"]'); if (k) k.focus({ preventScroll: true }); });
+  document.querySelectorAll('[data-kc]').forEach(b => b.onclick = () => { const k = b.dataset.kc, side = !!b.closest('.sd'); if (KH[k]) delete KH[k]; else KH[k] = 1; try { localStorage.setItem('boss_cal_hide', JSON.stringify(KH)); } catch (e) { } render(); const n = [...document.querySelectorAll('[data-kc="' + k + '"]')].find(y => !!y.closest('.sd') === side); if (n) n.focus({ preventScroll: true }); });
+  const mo = document.querySelector('.kcal'); if (mo && !WIDE) swipe(mo, go);  // 手機左右滑換月
   document.querySelectorAll('[data-kact]').forEach(b => b.onclick = () => calAct(b.dataset.kact, b));
   const f = document.getElementById('kfx'); if (f) f.ontoggle = () => { KO = f.open; };
 }
@@ -1140,7 +1166,7 @@ function pageCmd() { const d = new Date(); return pageHead('首頁', (d.getMonth
 // 12-23 使用者：研究市面上成熟的後台，美感可以更好 → 參考 Mercury／Linear／Vercel：左側導覽、輕字重、一組數字一張卡、線圖、顏色只給狀態；手機版另外一套
 const isWide = () => window.innerWidth > 640;
 let WIDE = false;
-const BIG = () => matchMedia('(min-width:1500px)').matches;
+const BIG = () => matchMedia('(min-width:1500px)').matches, MID = () => window.innerWidth > 900;
 const ic = d => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 // 12-25 使用者：「求職 聽力 跟勵志 應該要跟早上五分鐘 供應鏈分析一樣有分頁」→ 最上面六格，這個檔管四格：總覽、求職、聽力、勵志，各自有自己的左邊選單
 // 網址是 #格/頁（#job、#job/wait），總覽的是 #、#go、#today（日曆，點進一件事是 #today/編號）；加頁面時 podcast-collection 的 site/admin/find.js（PAGES）也要加
@@ -1194,7 +1220,7 @@ const deskTitle = (title, sub, right) => (DEMO ? '<div class="demo">示意資料
   + '<div class="wp-h"><div><h1>' + title + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (right || '') + '</div>';
 function deskPage(r) {
   const F = { all: { '': deskCmd, go: deskGo, today: deskToday }[r], job: deskJob, en: deskEn, mo: deskMo };
-  return '<aside class="sd">' + sideIn(r) + '</aside><div class="wp">' + pillIn(r) + F[secOf(r)[0]](r) + '</div>';
+  return '<aside class="sd">' + sideIn(r) + (r === 'today' ? calCats(1) : '') + '</aside><div class="wp">' + pillIn(r) + F[secOf(r)[0]](r) + '</div>';
 }
 // 寬螢幕的內容卡：首頁和時間表共用
 const wFill = (k, on) => '<div class="wempty">' + (ERR[k] ? esc(ERR[k]) : on || '讀取中…') + '</div>';
@@ -1241,11 +1267,11 @@ function deskCmd() {
 }
 const stDot = (x, next, now) => x.st === 'ok' ? '<span class="dot ok">' + esc(x.lab || '已發') + '</span>' : x === next ? '<span class="dot nx">' + esc(until(x.t - now)) + '</span>' : x.st === 'wait' ? '<span class="dot off">稍後</span>' : '<span class="dot' + (x.st === 'going' && x.own ? '' : ' bad') + '">' + esc(x.lab || (ST[x.st] || ST.wait)[0]) + '</span>';
 function deskToday() {
-  const id = calAt(), demo = DEMO ? '<div class="demo">示意資料（在電腦上預覽），正式版讀真實資料</div>' : ''; if (id !== null) return demo + calItem(id);
+  const id = calAt(), demo = DEMO ? '<div class="demo">示意資料（在電腦上預覽），正式版讀真實資料</div>' : ''; if (id !== null && !MID()) return demo + calItem(id);
   const now = Date.now(), today = melDay(now), A = calItems(now), fj = failedJobs(); calInit(today);
   let h = demo;
   if (fj.length) h += wCard('需要處理', '', fj.map(x => '<div class="wl"><div class="g"><div>「' + esc(x.name) + '」沒有跑成功</div><div class="s">' + esc(NOTE[x.f] || when(x.last.created) + ' 那次') + '</div></div>' + (SENT[x.f] ? '<span class="dot">已送出</span>' : '<button class="wbtn sm" data-rerun="' + esc(x.f) + '">重跑</button>') + '</div>').join('')) + '<div style="height:20px"></div>';
-  return h + calHead() + '<div class="kw"><div class="wc">' + calMonth(A, today) + '</div><div>' + calDay(A, now, today) + calNeed(A, today) + '</div></div>' + (KD === today ? deskTodayList(now) : '');
+  return h + calHead() + '<div class="kw"><div>' + calMonth(A, today) + '</div><div>' + (id !== null ? calItem(id) : calDay(A, now, today) + calNeed(A, today)) + '</div></div>' + (KD === today && id === null ? deskTodayList(now) : '');
 }
 // 電腦：今天每一個固定排程幾點、跑了沒
 function deskTodayList(now) {
@@ -1435,7 +1461,7 @@ function barH() { document.documentElement.style.setProperty('--tbh', document.q
 window.addEventListener('resize', barH);
 let wasBig = BIG();
 window.addEventListener('resize', () => { if (isWide() !== WIDE || BIG() !== wasBig) { wasBig = BIG(); render(1); } });
-window.addEventListener('hashchange', () => { sideOpen(false); render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { const cal = MID() && LASTR && /^today/.test(LASTR) && /^today/.test(route()); sideOpen(false); render(); if (!cal) window.scrollTo(0, 0); });  // 電腦的日曆點一件事，右邊換內容，不跳回最上面
 document.getElementById('menu').onclick = () => sideOpen(!document.body.classList.contains('side-open'));
 document.getElementById('side').addEventListener('click', e => { if (e.target.closest('a')) sideOpen(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('side-open')) { sideOpen(false); document.getElementById('menu').focus(); } });
@@ -1461,12 +1487,12 @@ function demo(k) {
   }
   if (k === 'calendar') {
     // 照真的那份做，日期跟著今天走；?cal=off 取消了、?cal=late 有過期的、?cal=empty 沒有東西
-    const S = (location.search.match(/cal=(\w+)/) || [])[1], t = melDay(now), a = n => FMCal.add(t, n), ny = a(5); if (S === 'empty') return { ok: true, items: [] };
+    const S = (location.search.match(/cal=(\w+)/) || [])[1], t = melDay(now), a = n => FMCal.add(t, n), ny = a(4); if (S === 'empty') return { ok: true, items: [] };
     return { ok: true, items: [
-      { id: 'new-year', kind: 'project', name: '元旦祝福', from: t, to: a(6), why: '節日有點溫度，不打擾日報', send: { live: S !== 'off', until: new Date(tzAt(a(4), 20, 0, MEL)).toISOString(), end: new Date(tzAt(ny, 19, 0, MEL)).toISOString() },
-        steps: [{ t: '賀圖定案', s: '你選的照片，加上 icon', date: t, done: t }, { t: '中文、英文信做好', s: '測試信已寄到你的信箱', date: t, done: t }, { t: '看一下英文版', s: '前一晚 20:00 前都能改或取消', date: a(4), you: true, opt: true }, { t: '送出', s: '0 點起，信、LINE、FB、Threads', date: ny }, { t: '看結果', s: '寄到幾封、幾次觀看', date: a(6) }],
+      { id: 'new-year', kind: 'project', name: '元旦祝福', from: a(3), to: ny, why: '節日有點溫度，不打擾日報', send: { live: S !== 'off', until: new Date(tzAt(a(3), 20, 0, MEL)).toISOString(), end: new Date(tzAt(ny, 19, 0, MEL)).toISOString() },
+        steps: [{ t: '賀圖定案', s: '你選的照片，加上 icon', date: t, done: t }, { t: '中文、英文信做好', s: '測試信已寄到你的信箱', date: t, done: t }, { t: '英文版定案', s: '你看過，說可以了', date: t, done: t }, { t: '送出', s: '0 點起，信、LINE、FB、Threads；前一晚 20:00 前都能取消', date: ny }, { t: '看結果', s: '寄到幾封、幾次觀看', date: a(5) }],
         events: [{ at: new Date(tzAt(ny, 0, 0, MEL)).toISOString(), name: '元旦祝福開始送出', s: '每個人在自己的 0 點收到' }, { at: new Date(tzAt(ny, 0, 0, TPE)).toISOString(), name: 'FB、Threads 發賀圖', s: '台灣讀者的信和 LINE 同時送出' }] },
-      { id: 'lunar', kind: 'idea', name: '春節祝福', from: a(29), to: a(41), why: '台灣讀者最重要的節日，做法和元旦一樣', next: '到時候開一個 Claude 對話，說「做春節祝福」就會接手', events: [], steps: [{ t: '找 3 張照片給你選', s: '真實的團圓照片', date: a(29) }, { t: '選一張', s: '選好就加字和 icon', date: a(32), you: true }, { t: '大年初一送出', s: '當地 0 點', date: a(41) }] },
+      { id: 'lunar', kind: 'idea', name: '春節祝福', from: a(39), to: a(40), why: '台灣讀者最重要的節日，做法和元旦一樣', next: '到時候開一個 Claude 對話，說「做春節祝福」就會接手', events: [], steps: [{ t: '找 3 張照片給你選', s: '真實的團圓照片', date: a(29) }, { t: '選一張', s: '選好就加字和 icon', date: a(32), you: true }, { t: '大年初一送出', s: '當地 0 點', date: a(40) }] },
       { id: 'strategy', kind: 'try', name: '策略：世界 × 台灣', short: '世界 × 台灣', from: t, to: a(14), check: a(14), what: '講世界大事或國際大咖，怎麼影響台灣', judge: '比這類和其他短片的爆款比例、每支帶來的追蹤、看完率，沒有比較好就改回來', href: '/admin/#strategy', src: '策略' },
       { id: 'trial-1', kind: 'check', name: '公司大動作雷達', from: t, check: a(14), what: '每天抓上市櫃公司花大錢的決定', judge: '', href: '/admin/#strategy', src: '策略' }, { id: 'trial-2', kind: 'check', name: '3 支換好聲音', from: t, check: a(7), what: '每天輪流 3 支用完整版語音', judge: '', href: '/admin/#strategy', src: '策略' },
       { id: 'trial-3', kind: 'check', name: '立體字卡', from: a(-2), check: S === 'late' ? a(-1) : ny, what: '看平均觀看秒數有沒有變長', judge: '', href: '/admin/#strategy', src: '策略' }, { id: 'G-1', kind: 'check', name: '開頭輪流試', from: a(-25), check: a(-10), paused: a(-9), what: '開頭決定曝光', judge: '3 秒還在看', href: '/admin/#researcher', src: '研究員' },
