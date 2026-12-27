@@ -1,0 +1,10 @@
+{
+ "_說明": "節日賀圖：放在當天中文信最上面（tool/send_mail.js greetingOf）。live 是 false 時正式信不放，只有測試信（mail → test，greeting 填日期）看得到；使用者看過同意後才改 true。圖放 site/greetings/，1080×1350",
+ "2027-01-01": {
+  "live": false,
+  "img": "/greetings/2027-new-year.jpg",
+  "alt": "2027 新年快樂",
+  "text": "新年快樂，祝大家 2027 年身體健康、平安順利",
+  "photo": "Kyle Miller，Pexels 免費授權：https://www.pexels.com/photo/back-view-of-a-man-holding-a-girl-on-his-shoulders-on-the-background-of-firework-display-19372193/"
+ }
+}

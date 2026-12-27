@@ -121,6 +121,8 @@ routine 寫的 `sections.json` 仍照 `check_digest.js` 的規定用葉綠色（
 2. `mode` 留 **test**；`issue` 可以指定某一期（例如 `issues/2026-11-10`），留空就是今天。
 3. ADMIN 會收到「[測試 HH:MM] 📬 …」，內容照 ADMIN 在試算表裡勾的區塊、帶 ADMIN 自己的推薦連結。ADMIN 有綁 LINE 的話也會收到卡片。只想看信件外觀就勾 `mail_only`：只寄信，不推 LINE、不貼 Telegram 測試頻道、不更新個人版。
 
+**節日賀圖**（使用者 2026-12-27）：`content/greetings.json` 一天一筆，圖放 `site/greetings/`（1080×1350，真實照片加節日名稱）。放在中文信最上面、今天一句話上面，英文信和網頁個人版不放。`live` 是 `false` 時正式信不放；預覽用 mail → test、`greeting` 填日期（例如 `2027-01-01`），看過同意才改成 `true`。
+
 本機只想看樣子、不寄信：
 
 ```bash

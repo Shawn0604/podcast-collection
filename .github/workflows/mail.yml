@@ -53,6 +53,10 @@ on:
         description: 'test 模式只寄信：不推 LINE、不貼 Telegram 測試頻道、不更新個人版（看信件外觀用）'
         type: boolean
         default: false
+      greeting:
+        description: 'test 模式預覽節日賀圖：填日期（例如 2027-01-01，content/greetings.json），空白＝不放'
+        required: false
+        default: ''
       only:
         description: 'live 模式只寄給這一位（閱讀碼，16 碼；後台「重寄今天這期給他」用）。空白＝照時段寄給今天還沒收到的人'
         required: false
@@ -87,6 +91,7 @@ jobs:
           WAVE: ${{ inputs.wave || 'asia' }}
           ONLY: ${{ inputs.only }}
           MAIL_ONLY: ${{ inputs.mail_only }}
+          GREETING: ${{ inputs.greeting }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           BREVO_SMTP_USER: ${{ secrets.BREVO_SMTP_USER }}

@@ -8,6 +8,7 @@
 //   MODE        live（寄給所有訂閱者）｜test（只寄給 ADMIN，主旨加 [測試]，不回寫）。預設 test
 //   ISSUE       期數資料夾，例如 issues/2026-11-09 或 test/2026-11-08-v7。預設 issues/今天
 //   TEST_LANG   en＝測試模式寄英文版給 ADMIN（要有 ISSUE/en/sections.json，或地區版 ISSUE/en-<地區>/sections.json）
+//   GREETING    測試模式預覽哪一天的節日賀圖（例如 2027-01-01，content/greetings.json）；空白＝不放
 //   TEST_REGION 測試英文版時寄哪個地區版：asia、europe、americas（預設 americas）
 //   WAVE        寄哪個時段的讀者：asia（預設，routine 推上來就寄）、europe、americas（Apps Script 在倫敦早上 8 點、紐約早上 7 點觸發）
 //   ONLY        live 模式只寄給這一位讀者（閱讀碼 viewId，16 碼小寫十六進位；後台「重寄今天這期給他」）：
@@ -214,11 +215,23 @@ const masthead = (base, date, wd, lang) => '<table role="presentation" width="10
   + (date ? '<td align="right" style="font-size:12px;letter-spacing:.5px;color:' + A_SUB + ';white-space:nowrap">' + L[lang || 'zh'].date(date, wd) + '</td>' : '')
   + '</tr></table><div style="border-top:2px solid ' + A_INK + ';border-bottom:1px solid ' + A_INK + ';height:3px;margin:12px 0 10px"></div>';
 
+// 節日賀圖（content/greetings.json，使用者 2026-12-27）：中文信最上面放一張圖和一句祝福。
+// 正式信只在當天、而且 live 是 true 才放；測試信用 GREETING＝日期 預覽，圖從這次推上 GitHub 的檔案讀（還沒部署到網站也看得到）
+function greetingOf(date, test, all) {
+  const g = (all || require('../content/greetings.json'))[test || date];
+  if (!g || !g.img || (!test && g.live !== true)) return null;
+  const base = test && env.GITHUB_SHA ? 'https://raw.githubusercontent.com/' + REPO + '/' + env.GITHUB_SHA + '/site' : PUBLIC_URL.replace(/\/$/, '');
+  return { img: base + g.img, alt: g.alt || '', text: g.text || '' };
+}
+const greetingHtml = g => '<img src="' + esc(g.img) + '" alt="' + esc(g.alt) + '" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:12px;margin:16px auto 14px">'
+  + '<div style="font-size:17px;font-weight:700;color:' + A_INK + ';margin:0 0 18px">' + esc(g.text).split(/(?<=，)/).map(x => '<span style="display:inline-block">' + x + '</span>').join('') + '</div>';  // 只在逗號換行，詞不會斷成兩半
+
 function assemble(j, keys, token, opts) {
   opts = opts || {};
   const lang = opts.lang === 'en' ? 'en' : 'zh', T_ = L[lang];
   const F = follow.make(j.date, keys, FOLLOW, j, MENU, null, lang);
   const S = j.sections, T = j.text || {};
+  const greet = lang === 'zh' && !opts.web ? greetingOf(j.date, opts.greeting) : null;
   const wd = '日一二三四五六'[weekday(j.date)];
   const picked = SECTIONS.filter(s => keys.indexOf(s.key) >= 0 && S[s.key] && S[s.key].html);
   const items = picked.reduce((n, s) => n + (S[s.key].html.match(ITEM_RE) || []).length, 0);
@@ -243,6 +256,7 @@ function assemble(j, keys, token, opts) {
   const html = '<div style="max-width:600px;margin:0 auto;background:' + A_BG + ';padding:' + (opts.web ? '6px 0 8px' : '26px 20px 32px') + ';font-family:' + FONT + ';color:' + A_INK + ';font-size:16px;line-height:1.75">'
     + (opts.web ? '' : preheader(S))
     + masthead(PUBLIC_URL, j.date, wd, lang)
+    + (greet ? greetingHtml(greet) : '')
     // 被轉寄的人看不到信尾，所以訂閱連結放在最上面（訂閱者自己也會看到這一行，成熟日報都這樣放）
     + (opts.web ? '' : '<div style="font-size:12px;color:' + A_SUB + ';margin:0 0 4px">' + T_.fwd('<a href="' + esc(fwdUrl) + '" style="' + blue + '">' + T_.fwdLink + '</a>') + '</div>')
     + '<div style="font-size:12px;color:' + A_SUB + ';letter-spacing:.5px">' + T_.meta(items, minutes)
@@ -258,7 +272,7 @@ function assemble(j, keys, token, opts) {
     + (url ? '<br>' + T_.why + '<a href="' + esc(url) + '" style="color:' + A_SUB + ';text-decoration:underline">' + T_.manage + '</a>' : '')
     + '　<a href="' + esc(PUBLIC_URL + (lang === 'en' ? '/en/issues/' : '/?archive')) + '" style="color:' + A_SUB + ';text-decoration:underline">' + T_.archive + '</a></div>'
     + '</div>';
-  const text = [T_.textHead(j.date, items, minutes), T_.textWeb + issueUrl].concat(opts.web ? [] : [T_.textFwd + fwdUrl]).concat(['', T.takeaways || ''])
+  const text = [T_.textHead(j.date, items, minutes), T_.textWeb + issueUrl].concat(opts.web ? [] : [T_.textFwd + fwdUrl]).concat(greet ? ['', greet.text] : []).concat(['', T.takeaways || ''])
     .concat(F ? [F.text] : [])
     .concat(picked.map(s => T_.textSec(secName(s)) + (T[s.key] || '')))
     .concat(url ? ['', T_.textManage + url] : []).join('\n');
@@ -568,7 +582,7 @@ async function main() {
     const mailOnly = env.MAIL_ONLY === 'true';
     let pv = null;
     if (me && !mailOnly) { try { pv = await personal(j, me); } catch (e) { console.warn('個人版存檔失敗：' + e.message); } }
-    const m = assemble(j, me ? me.keys : ALL_KEYS, me ? me.token : '', { ref: me ? me.ref : '' });
+    const m = assemble(j, me ? me.keys : ALL_KEYS, me ? me.token : '', { ref: me ? me.ref : '', greeting: env.GREETING || '' });
     await send(ADMIN, '[測試 ' + new Date().toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false }) + '] ' + j.subject, m.text, m.html, me ? manageUrl(me.token) : null);
     console.log('測試信已寄給 ' + ADMIN + '（' + file + '）');
     if (mailOnly) { console.log('只寄信：LINE、Telegram、個人版都沒動'); return; }
@@ -677,7 +691,7 @@ async function main() {
   if (errors.length) await fail(d, '寄出 ' + sent + ' 封，有 ' + errors.length + ' 個問題：\n' + errors.join('\n'));
 }
 
-module.exports = { assemble, mailDoc, KEYS, lineMessage, issuePath, EN_NAME, pickEn, enCandidates };
+module.exports = { assemble, greetingOf, mailDoc, KEYS, lineMessage, issuePath, EN_NAME, pickEn, enCandidates };
 
 if (require.main === module) {
   main()

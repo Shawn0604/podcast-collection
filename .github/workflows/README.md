@@ -42,6 +42,7 @@
 | | `live` | 寄給所有今天還沒寄過的訂閱者 |
 | `issue` | 例如 `issues/2026-11-10` | 指定某一期（live 只接受今天這期）；留空＝今天 |
 | `lang` | `zh`（預設）、`en` | test 模式寄哪個語言 |
+| `greeting` | 例如 `2027-01-01` | test 模式預覽那一天的節日賀圖（`content/greetings.json`）；留空＝不放 |
 | `wave` | `asia`（預設）、`europe`、`americas` | live 模式寄哪個時段的讀者 |
 
 ## 注意
