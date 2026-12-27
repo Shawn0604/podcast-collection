@@ -26,7 +26,7 @@ flowchart LR
     G["GitHub Action<br/>send_mail.js"]
     subgraph CF["Cloudflare Pages（fiveminute.today）"]
         ST["靜態 JSON<br/>latest／archive／menu／issue"]
-        FN["Functions<br/>/line/webhook、/mail/wave、/health/tick、/comments/tick、/telegram/webhook、/u、/ev、/go/line、/admin/api/*"]
+        FN["Functions<br/>/line/webhook、/mail/wave、/health/tick、/comments/tick、/telegram/webhook、/u、/ev、/go/line、/video/*、/admin/api/*"]
     end
     AS["Apps Script doPost<br/>（唯一能讀寫試算表的地方）"]
     SH[("Google 試算表")]
@@ -559,6 +559,15 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 | 方法 | 參數 | 回應 |
 |---|---|---|
 | `GET` | `src`：來源類別（例：`facebook_comment`、`facebook_clip`）；`v`：哪一支影片（日期，傍晚那支多 `b`，只給發文程式判斷留言貼過沒） | `302` 到 `https://line.me/R/ti/p/@<LINE 帳號>`；讀不到 `/line.json` 就 `302` 到首頁 `/?src=` |
+
+### `/video/日期.mp4`
+[functions/video/[file].js](../functions/video/[file].js)
+
+LINE 影片卡的影片（2026-12-27）。iPhone 只播能分段給的影片，fiveminute-shorts.pages.dev 的靜態檔不理 `Range`，所以由這裡分段回。
+
+| 方法 | 參數 | 回應 |
+|---|---|---|
+| `GET`、`HEAD` | 檔名 `YYYY-MM-DD.mp4` 或 `YYYY-MM-DD-b.mp4`；標頭 `Range`（選用） | 有 `Range`：`206` 那一段；沒有：`200` 整支；超出範圍 `416`；檔名不對或影片過期（只留 7 天）`404` |
 
 ### `/health/tick`
 [functions/health/tick.js](../functions/health/tick.js)　**［線上驗證：沒 key 回 401、GET 回 200］**

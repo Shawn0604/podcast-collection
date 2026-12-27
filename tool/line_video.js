@@ -7,11 +7,14 @@
 // 標題用影片畫面上那一句（short.json 的 head＋head_hl），比塞滿數字的 title 好讀；沒有就用 title。
 // 分享：打開 LINE 的選好友畫面，帶 YouTube 連結（朋友看得到縮圖、永久有效）；還沒有 YouTube 連結就用影片的文字頁 /v/日期/。
 // 影片和縮圖放在 fiveminute-shorts.pages.dev（short.yml 留 7 天、做縮圖）；兩個網址都要打得開才附，不然只推卡片。
+// 影片網址走 fiveminute.today/video/（functions/video/[file].js）：iPhone 只播能分段給的影片，pages.dev 靜態檔不行（2026-12-27 使用者：手機版 LINE 播不了）。
+//   挑的時候照 iPhone 的方式要一小段，沒有回 206 就不附，不會再發出手機播不了的影片。
 // LINE 的則數照「推給幾個人」算，同一次推送多幾個對話框不會多算（developers.line.biz 計費說明），所以不會多用免費額度。
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const BASE = process.env.SHORTS_BASE || 'https://fiveminute-shorts.pages.dev';
 const SITE = 'https://fiveminute.today';
+const VIDEO = process.env.LINE_VIDEO_BASE || SITE + '/video';
 const C = { ink: '#0F3D2E', ink2: '#3E5A4F', bg: '#F2F5EF' };  // 和 lib/line_card.mjs 相同
 
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
@@ -36,7 +39,7 @@ function candidates(y, o) {
 }
 
 async function pick(date, opts) {
-  const o = Object.assign({ fetch: global.fetch, base: BASE, issues: path.join(ROOT, 'issues'), views: path.join(ROOT, 'data', 'learning', 'views.json') }, opts || {});
+  const o = Object.assign({ fetch: global.fetch, base: BASE, videoBase: VIDEO, issues: path.join(ROOT, 'issues'), views: path.join(ROOT, 'data', 'learning', 'views.json') }, opts || {});
   const y = dayBefore(date);
   const list = candidates(y, o);
   const posts = Object.values((readJson(o.views, { posts: {} }).posts) || {}).filter(p => p.type === 'video' && (p.date === y || p.date === date));
@@ -48,14 +51,15 @@ async function pick(date, opts) {
   }
   list.sort((a, b) => b.views - a.views);  // 一樣多（都沒有觀看數）時維持早上那支在前面
   for (const c of list) {
-    const video = o.base + '/' + c.file, preview = video.replace(/\.mp4$/, '.jpg');
-    if (await ok(o.fetch, video, 100000) && await ok(o.fetch, preview, 1000)) return { title: c.title, views: c.views, video, preview, page: c.page, share: c.share };
+    const video = o.videoBase + '/' + c.file, preview = o.base + '/' + c.file.replace(/\.mp4$/, '.jpg');
+    if (await ok(o.fetch, video, 100000, true) && await ok(o.fetch, preview, 1000)) return { title: c.title, views: c.views, video, preview, page: c.page, share: c.share };
   }
   return null;
 }
 // 網址打得開而且夠大（找不到的檔案以前會拿到首頁 200、約 200 bytes）
-async function ok(f, url, min) {
-  try { const r = await f(url, { headers: { Range: 'bytes=0-0' } }); if (!(r.ok || r.status === 206)) return false;
+// ranged：一定要回 206（iPhone 才播得了）
+async function ok(f, url, min, ranged) {
+  try { const r = await f(url, { headers: { Range: 'bytes=0-0' } }); if (ranged ? r.status !== 206 : !(r.ok || r.status === 206)) return false;
     const len = Number((r.headers.get('content-range') || '').split('/')[1] || r.headers.get('content-length') || 0); return !len || len >= min; }
   catch (e) { return false; }
 }
