@@ -18,7 +18,7 @@
 
 排程管理頁：claude.ai → Code → Routines。排程的指令只有一句「git pull 後照 `routine/*.txt` 執行」，**要改內容，改這個資料夾的檔案並 push 就好**，不用動排程設定。
 
-另一個排程「供應鏈研究」（2026-12-28）每天台北 05:00 照 [supply-prompt.txt](supply-prompt.txt) 跑：有新片的筆記就查證、寫一篇〈供應鏈分析〉，沒有就直接結束。流程見 [docs/watch.md](../docs/watch.md)
+另一個排程「供應鏈研究」（2026-12-28，`trig_01NpWP1xsGtH7zK31Zcf92F7`，`claude-opus-5-5`，不接任何連接器）每天台北 05:00 照 [supply-prompt.txt](supply-prompt.txt) 跑：有新片的筆記就查證、寫一篇〈供應鏈分析〉，沒有就直接結束。流程見 [docs/watch.md](../docs/watch.md)
 
 ## 雲端排程的限制（實測）
 
