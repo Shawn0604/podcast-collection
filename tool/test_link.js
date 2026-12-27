@@ -1,7 +1,7 @@
 // 傍晚 6 支至少 4 支「世界 × 台灣」（tool/check_short.js linkCheck）和成績對照（tool/link_report.js）的離線測試。node tool/test_link.js（docs.yml 會跑）
 'use strict';
 const assert = require('assert');
-const { linkCheck } = require('./check_short'), R = require('./link_report');
+const { linkCheck, screenHints } = require('./check_short'), R = require('./link_report');
 const S = (lines, tw, world) => Object.assign({ lines }, tw ? { link: { tw, world } } : {});
 const good = [
   S(['南亞科一口氣下單 134 億', '賣家是曝光機巨頭 ASML', '明年還要花 3,028 億', '今年才 697 億'], '南亞科', 'ASML'),
@@ -23,6 +23,18 @@ assert.match(one(S(['台灣外銷訂單創新高', '一個月多了三成'], '�
 assert.match(one(S(['輝達昨晚大跌', '台股開盤就跌 467 點'], '台股', '輝達')), /漲跌不算/);
 assert.match(one(S(['台灣出口創紀錄', '台灣連 36 個月成長'], '台灣', '台灣')), /國際那一邊/);
 assert.match(one(Object.assign(S(['a', 'b']), { link: true })), /link 要寫/);
+
+// 畫面一個大數字，最多再加一個對比（只提醒）
+const C = (at, value) => ({ type: 'counter', at, value }), scr = (o, date = '2026-12-28') => { const w = []; screenHints({ date }, [Object.assign({ lines: ['南亞科一口氣下單 134 億', '賣家是 ASML', '今年才 697 億', '明年上看 3,028 億'], head: '南亞科掃貨 ASML', head_hl: '明年上看 3,028 億' }, o)], w); return w; };
+assert.deepStrictEqual(scr({ els: [C(0, 134), C(3, 3028)] }), [], '一個大數字加一個對比');
+assert.deepStrictEqual(scr({ els: [C(0, 134)], head_hl: '一次 134 億' }), [], '只有一個大數字也可以');
+assert.deepStrictEqual(scr({ els: [C(0, 134), C(2, 697)], lines: ['a', 'b', 'c', '下一步看 1 月 10 日'], head_hl: '12/22 公告' }), [], '日期不算數字');
+assert.match(scr({ els: [C(0, 134), { type: 'bars', at: 2 }] })[0], /拿掉 bars/);
+assert.match(scr({ els: [C(0, 134), C(1, 697), C(3, 3028)] })[0], /現在 3 個/);
+assert.match(scr({ els: [C(1, 134), C(3, 3028)] })[0], /at 要寫 0/);
+assert.match(scr({ els: [C(0, 134), C(2, 697)], head_hl: '掃貨' })[0], /最後一句的 3028/);
+assert.match(scr({ els: [C(0, 134)] })[0], /head、head_hl 的數字 3028/);
+assert.deepStrictEqual(scr({ els: [] }, '2026-12-27'), [], '以前的稿子不提醒');
 
 // 成績對照：標題對得到、隔天凌晨才發的也算、沒滿 20 小時的不算、別的平台不算
 const script = { date: '2026-12-27', scenes: [...good.slice(0, 2), Object.assign({}, good[2], { radar: true }), rest[0], { lines: ['結尾'] }] };

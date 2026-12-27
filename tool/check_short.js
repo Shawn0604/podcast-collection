@@ -152,6 +152,24 @@ function linkCheck(j, beats, errors, warns) {
   const why = String(j.link_short || '').trim(), m = '「世界 × 台灣」要 ' + LINK_MIN + ' 支以上（每支寫 link），現在 ' + n + ' 支';
   if (why.length >= 10) warns.push(m + '；這次的原因：' + why); else errors.push(m + '；真的湊不到，在最外層寫 link_short 說明查過哪些');
 }
+// 畫面一個大數字、最多再加一個對比，大數字第 0 句就在（使用者 2026-12-27：「畫面資訊不能太多 不然會很亂」「加進去」；寫法在 routine/prompt.txt 6.6b）。
+//   只提醒不擋：畫面多一張卡不值得讓整批停發。最後一句的數字不在畫面上時，player.html lastOf 會自動多排一列，所以一起看
+const SCREEN_FROM = '2026-12-28';
+function screenHints(j, beats, warns) {
+  if (String(j.date) < SCREEN_FROM) return;
+  // 日期和期間不算（「1 月 10 日」「12/21」「第 3 季」）
+  const nums = x => (String(x || '').replace(/\d+\s*\/\s*\d+|第\s*\d+|\d+\s*(年|個月|月|日|號|週|天|小時|季)/g, ' ').match(/\d[\d,]*(?:\.\d+)?/g) || []).map(n => parseFloat(n.replace(/,/g, '')));
+  beats.forEach((s, i) => {
+    const els = Array.isArray(s.els) ? s.els : [], c = els.filter(e => e && e.type === 'counter'), m = '第 ' + (i + 1) + ' 支短片畫面太多：';
+    const other = els.filter(e => e && e.type !== 'counter').map(e => e.type);
+    if (other.length || c.length > 2) warns.push(m + '只放 1–2 個 counter（一個大數字，最多再加一個對比）' + (other.length ? '，拿掉 ' + other.join('、') : '，現在 ' + c.length + ' 個'));
+    if (!c.length || c[0].at !== 0) warns.push('第 ' + (i + 1) + ' 支短片：第 1 個 counter 是大數字，at 要寫 0（一開場就在）');
+    const on = c.map(e => Math.abs(Number(e.value))), L = (s.lines || []).map(String), last = nums(L[L.length - 1]).pop();
+    if (c.length > 1 && last != null && !on.includes(last)) warns.push(m + '最後一句的 ' + last + ' 不在兩個 counter 裡，程式會自動多排一列；把它當對比，或最後一句不講數字');
+    const hd = nums(String(s.head || '') + ' ' + String(s.head_hl || '')).filter(n => !on.includes(n));
+    if (c.length && hd.length) warns.push(m + 'head、head_hl 的數字 ' + hd.join('、') + ' 不是畫面上那兩個');
+  });
+}
 function soloCheck(j, errors, warns) {
   if (!j.solo) return;
   if (String(j.date || '') < SOLO_FROM) return errors.push('solo（獨立短片）' + SOLO_FROM + ' 起才有');
@@ -181,6 +199,7 @@ function soloCheck(j, errors, warns) {
     else seen[f] = i;
   });
   linkCheck(j, beats, errors, warns);
+  screenHints(j, beats, warns);
   const tg = beats.map(s => (Array.isArray(s.tags) ? s.tags : []).map(x => String(x).trim()).filter(x => x.length >= 2));
   for (let a = 0; a < tg.length; a++) for (let b = a + 1; b < tg.length; b++) {
     const hit = tg[a].find(x => tg[b].some(y => x.includes(y) || y.includes(x)));
@@ -689,7 +708,7 @@ function topicRepeats(j, issues, folder, isB) {
   return out;
 }
 
-module.exports = { check, numbersIn, topicWords, linkCheck };
+module.exports = { check, numbersIn, topicWords, linkCheck, screenHints };
 
 if (require.main === module) {
   const dir = process.argv[2];
