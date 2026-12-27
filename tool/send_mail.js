@@ -130,7 +130,8 @@ const withParams = (u, ref, src) => u + '?' + (ref ? 'ref=' + ref + '&' : '') + 
 const A_BG = '#FFFFFF', A_INK = '#1B1F1D', A_BODY = '#333836', A_SUB = '#4A6257', A_LINE = '#DDE4E0', A_SOFT = '#F3F6F4';
 // 墨綠卡片：白字、萊姆編號與連結（萊姆只放在墨綠上，和網站、LINE 一樣）
 const CARD = { bg: '#0F3D2E', ink: '#FFFFFF', sub: '#BCC8C4', accent: '#C6F432', rule: '#355C4F' };
-const SERIF = "'Noto Serif TC','Songti TC','Source Han Serif TC','PMingLiU',serif";
+// 整封信一種字體（使用者 2026-12-27：「字體我希望統一」）：黑體，和網站、LINE 一樣，只在最外層設一次；層次靠大小和粗細
+const FONT = "-apple-system,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif";
 const cChip = t => '<div style="margin:36px 0 2px;border-top:1px solid ' + A_INK + ';padding-top:10px;font-size:12px;font-weight:700;letter-spacing:2px;color:' + LINK + '">' + esc(t) + '</div>';
 const cSafe = s => String(s || '').trim();
 // dark：放在墨綠卡片裡（字縮成 22px，手機上才不會多一行只剩一個字）
@@ -138,7 +139,7 @@ function cOneLine(j, T_, dark) {
   const h = cSafe(j.__headline);
   if (!h || h.length > 80 || /(還沒|尚未|未經|未能|無法)(查證|證實)|未證實|unverified/i.test(h)) return '';
   return '<div style="margin:' + (dark ? '0 0 18px' : '24px 0 22px') + '"><div style="font-size:12px;font-weight:700;letter-spacing:2px;color:' + (dark ? CARD.accent : LINK) + '">' + T_.oneLine + '</div>'
-    + '<div style="font-family:' + SERIF + ';font-size:' + (dark ? 22 : 24) + 'px;font-weight:700;line-height:1.5;color:' + (dark ? CARD.ink : A_INK) + ';margin-top:8px">' + esc(h) + '</div></div>';
+    + '<div style="font-size:' + (dark ? 22 : 24) + 'px;font-weight:700;line-height:1.5;color:' + (dark ? CARD.ink : A_INK) + ';margin-top:8px">' + esc(h) + '</div></div>';
 }
 // 墨綠卡片：今天一句話＋三件事。三件事解析不出來就回 null（assemble 改放原本的 HTML）；one 是空的就只放三件事
 function cTakeaways(html, T_, one) {
@@ -150,7 +151,7 @@ function cTakeaways(html, T_, one) {
     const cut = (t.match(/^(.{8,}?)[；;]\s*(.+)$/) || t.match(/^(.{8,}?)(?:。|\.\s)\s*(.+)$/) || [null, t, '']);
     const fact = cut[1].trim(), so = cut[2].trim();
     return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"' + (i || one ? ' style="border-top:1px solid ' + CARD.rule + '"' : '') + '><tr>'
-      + '<td valign="top" style="width:34px;padding:15px 0 14px;font-family:' + SERIF + ';font-size:28px;font-weight:700;line-height:1;color:' + CARD.accent + '">' + it.n + '</td>'
+      + '<td valign="top" style="width:34px;padding:15px 0 14px;font-size:28px;font-weight:700;line-height:1;color:' + CARD.accent + '">' + it.n + '</td>'
       + '<td style="padding:13px 0 13px"><div style="font-size:17px;font-weight:700;line-height:1.5;color:' + CARD.ink + '">' + esc(fact) + '</div>'
       + (so || it.url ? '<div style="font-size:15px;line-height:1.65;color:' + CARD.sub + ';margin-top:3px">' + esc(so)
         + (it.url ? (so ? '　' : '') + '<a href="' + esc(it.url) + '" style="color:' + CARD.accent + ';text-decoration:none;white-space:nowrap">' + T_.srcLink + '</a>' : '') + '</div>' : '')
@@ -169,7 +170,7 @@ function cItems(html, T_) {
     const box = it.tip ? '<div style="margin-top:12px;border-left:3px solid ' + LINK + ';padding:1px 0 1px 12px;font-size:15px;line-height:1.7;color:' + A_INK + '"><b style="color:' + LINK + '">' + esc(it.label) + '</b>　' + esc(it.tip)
       + (it.next ? '<br><b style="color:' + A_SUB + '">' + esc(it.nextLabel) + '</b>　<span style="color:' + A_SUB + '">' + esc(it.next) + '</span>' : '') + '</div>' : '';
     return '<div style="padding:12px 0 20px' + (k < its.length - 1 ? ';border-bottom:1px solid ' + A_LINE : '') + '">'
-      + '<a href="' + it.url + '" style="font-family:' + SERIF + ';font-size:20px;font-weight:700;line-height:1.45;color:' + A_INK + ';text-decoration:none">' + esc(it.title) + '</a>'
+      + '<a href="' + it.url + '" style="font-size:20px;font-weight:700;line-height:1.45;color:' + A_INK + ';text-decoration:none">' + esc(it.title) + '</a>'
       + (it.sum ? '<div style="margin-top:8px;color:' + A_BODY + '">' + esc(it.sum) + '</div>' : '') + box
       + '<div style="font-size:12px;color:' + A_SUB + ';margin-top:12px;letter-spacing:.3px">' + (meta ? esc(meta) + '　' : '')
       + '<a href="' + it.url + '" style="color:' + LINK + ';text-decoration:none;white-space:nowrap">' + (pod ? T_.listen : T_.readAll) + '</a></div></div>';
@@ -208,7 +209,7 @@ const neutral = h => String(h || '')
   .replace(NEUTRAL_RE, (m, p, c) => p + NEUTRAL[c.toUpperCase()]);
 // 刊頭：logo＋刊名，右邊日期，下面一條細線
 const masthead = (base, date, wd, lang) => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
-  + '<td style="font-family:' + SERIF + ';font-size:26px;font-weight:900;letter-spacing:' + (lang === 'en' ? '0' : '2px') + ';color:' + A_INK + ';line-height:1.3">' + L[lang || 'zh'].name + '</td>'
+  + '<td style="font-size:26px;font-weight:700;letter-spacing:' + (lang === 'en' ? '0' : '2px') + ';color:' + A_INK + ';line-height:1.3">' + L[lang || 'zh'].name + '</td>'
   + (date ? '<td align="right" style="font-size:12px;letter-spacing:.5px;color:' + A_SUB + ';white-space:nowrap">' + L[lang || 'zh'].date(date, wd) + '</td>' : '')
   + '</tr></table><div style="border-top:2px solid ' + A_INK + ';border-bottom:1px solid ' + A_INK + ';height:3px;margin:12px 0 10px"></div>';
 
@@ -238,7 +239,7 @@ function assemble(j, keys, token, opts) {
   const shareHtml = T_.nets.map(n => '<a href="' + esc(SHARE_NETS[n].url(withParams(shareBase, ref, 'share_' + n), shareTitle)) + '" style="' + blue + ';white-space:nowrap">' + SHARE_NETS[n].name + '</a>').join(T_.sep)
     + (ref ? T_.sep + '<a href="' + esc(withParams(siteUrl(lang), ref, 'share_mail')) + '" style="' + blue + ';white-space:nowrap">' + T_.refLink + '</a>' : '');
   const rateBtn = (v, label) => '<a href="' + esc(siteUrl(lang) + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:' + A_INK + ';border:1px solid ' + A_INK + ';border-radius:4px;padding:5px 14px;margin-right:8px;text-decoration:none;background:#FFFFFF">' + label + '</a>';
-  const html = '<div style="max-width:600px;margin:0 auto;background:' + A_BG + ';padding:26px 20px 32px;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:' + A_INK + ';font-size:16px;line-height:1.75">'
+  const html = '<div style="max-width:600px;margin:0 auto;background:' + A_BG + ';padding:26px 20px 32px;font-family:' + FONT + ';color:' + A_INK + ';font-size:16px;line-height:1.75">'
     + (opts.web ? '' : preheader(S))
     + masthead(PUBLIC_URL, j.date, wd, lang)
     // 被轉寄的人看不到信尾，所以訂閱連結放在最上面（訂閱者自己也會看到這一行，成熟日報都這樣放）
@@ -314,12 +315,16 @@ function smtp() {
 // 每封信最後加一段看不見、每次都不同的字，Gmail 就不會把內文折起來。
 const unique = () => '<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;color:#ffffff">'
   + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '</div>';
+// 整份 HTML：白底、請信箱保持淺色（Apple 郵件會照做；Gmail 的深色模式不理會，會自己改色，擋不掉）
+const mailDoc = (body, lang) => '<!DOCTYPE html><html lang="' + (lang === 'en' ? 'en' : 'zh-Hant') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+  + '<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><style>:root{color-scheme:light only}</style></head>'
+  + '<body style="margin:0;padding:0;background:#FFFFFF">' + body + '</body></html>';
 // unsubUrl：這個人的設定頁。另外給一鍵退訂網址（Gmail、Apple Mail 的「取消訂閱」按鈕直接用，Gmail 的大量寄件規則要求）
 async function send(to, subject, text, html, unsubUrl, lang, token) {
   const msg = {
     from: { name: lang === 'en' ? EN_NAME : '早上五分鐘', address: useGmail ? env.GMAIL_USER : FROM_ADDR },
     replyTo: useGmail ? undefined : FROM_ADDR,
-    to, subject, text, html: (html || esc(text).replace(/\n/g, '<br>')) + unique(),
+    to, subject, text, html: mailDoc((html || esc(text).replace(/\n/g, '<br>')) + unique(), lang),
     headers: token
       ? { 'List-Unsubscribe': '<' + PUBLIC_URL + '/u?t=' + token + '>, <' + unsubUrl + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }
       : unsubUrl ? { 'List-Unsubscribe': '<' + unsubUrl + '>' } : {},
