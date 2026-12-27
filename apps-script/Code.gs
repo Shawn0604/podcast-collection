@@ -1209,7 +1209,7 @@ function reachLog(p) {
 // 網站訂閱框的匿名計數：functions/ev.js（網站送來的事件）、functions/go/line.js（FB 留言的加 LINE 連結）用 SEND_API_KEY 轉進來。
 // 每天每種「事件｜頁面｜來源」一列、只記次數；不記 Email、不記是誰（隱私權頁有寫）。後台〈研究〉讀 adminFunnel
 const FUNNEL = '訂閱步驟', FUNNEL_HEAD = ['key', 'date', 'event', 'page', 'src', 'count', 'updated'];
-const FUNNEL_EVENTS = ['box', 'line', 'email', 'google', 'tg', 'ok', 'go_line'];
+const FUNNEL_EVENTS = ['box', 'line', 'email', 'google', 'tg', 'ok', 'go_line', 'fb'];
 const FUNNEL_PAGES = ['home', 'issue', 'v', 'learn', 'podcast', 'company', 'tool', 'other', 'en', 'go'];
 function evLog(p) {
   const e = String(p.e || ''), pg = String(p.p || ''), src = String(p.s || 'direct').toLowerCase();

@@ -3,7 +3,7 @@
 // 這裡只檢查格式，再用 SEND_API_KEY 轉給 Apps Script evLog（每天每種組合一列、只記次數；不記 Email、不記是誰）。
 // 回 204，不讓讀者等 Apps Script
 const APP = 'https://script.google.com/macros/s/AKfycbxTsUMnYHOME-Hmdyazlp69g_C6c6VKM9w4_33kM7fLwqrJSJa41Gm8iqyW8MugeEwP/exec';
-export const EVENTS = ['box', 'line', 'email', 'google', 'tg', 'ok'];
+export const EVENTS = ['box', 'line', 'email', 'google', 'tg', 'ok', 'fb'];
 export const PAGES = ['home', 'issue', 'v', 'learn', 'podcast', 'company', 'tool', 'other', 'en'];
 export const SRC_RE = /^[a-z0-9_.-]{1,30}$/;
 

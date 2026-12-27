@@ -793,8 +793,14 @@
    "metric_note": "FB 後台看不到每個來源的追蹤，改看連結點擊（Cloudflare 或加 ?utm_source=site）；data/learning/table.json followers.facebook 的 d7 當參考",
    "baseline": "0（沒有連結）",
    "target": "每週 5 次以上點擊",
-   "status": "proposed",
-   "created": "2026-12-26"
+   "status": "measuring",
+   "created": "2026-12-26",
+   "started_by": "auto",
+   "started": "2026-12-27",
+   "done": "2026-12-27",
+   "check_on": "2027-01-10",
+   "done_note": "網站頁尾〈每日日報〉加「追蹤 FB 粉專」（site/index.html FOOT，中文網站每一頁共用，含每期頁面），連 facebook.com/profile.php?id=61596278114949；點了記匿名事件 fb（ev() → functions/ev.js → Apps Script evLog FUNNEL_EVENTS），記在試算表「訂閱步驟」（後台還沒有顯示 fb 這一列，1/10 看效果時直接看試算表）",
+   "note": "前提驗證：data/research/weekly.json 12/14–12/20 網站造訪每天 10–80、平均約 46（≥30，照做）；check_layout --quick（chromium 375px）嚴重問題 0；英文頁尾沒加（粉專是中文）。網站一週約 300 次造訪，點擊數可能很少，帶來的追蹤在 FB 總數裡看不出來"
   }
  ]
 }

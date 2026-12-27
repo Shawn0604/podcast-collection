@@ -677,7 +677,7 @@ const WEEK_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MARK = '<svg class="mark" viewBox="0 0 81.4 86.9" aria-hidden="true"><g transform="translate(-10.10 -4.50)"><path transform="translate(11.75 86) scale(0.1 -0.1)" d="M269 -14Q183 -14 128.0 9.5Q73 33 47.5 79.0Q22 125 24 190L176 204Q176 163 201.0 140.5Q226 118 272 118Q324 118 348.0 147.0Q372 176 372 228Q372 256 366.0 277.0Q360 298 349.0 312.5Q338 327 322.0 334.0Q306 341 285 341Q270 341 256.0 337.0Q242 333 231.0 325.0Q220 317 212.0 305.0Q204 293 200 277H36L68 661H512V527H204L186 322H190Q201 380 240.0 415.5Q279 451 349 451Q412 451 454.5 422.5Q497 394 518.5 343.0Q540 292 540 224Q540 144 509.0 91.0Q478 38 417.5 12.0Q357 -14 269 -14Z" fill="#FFFFFF"/><path d="M82 14 L72 40" fill="none" stroke="#C6F432" stroke-width="11" stroke-linecap="round"/></g></svg>';
 const FOOT = '<footer class="slab"><div class="fin">' + MARK + L(
-  '<nav class="fcols" aria-label="網站導覽"><div><h4>每日日報</h4><a href="/">免費訂閱</a><a href="/?archive">往期內容</a><a href="/?me">我的訂閱</a><a href="/rss.xml">RSS 訂閱</a></div>'
+  '<nav class="fcols" aria-label="網站導覽"><div><h4>每日日報</h4><a href="/">免費訂閱</a><a href="/?archive">往期內容</a><a href="/?me">我的訂閱</a><a href="/rss.xml">RSS 訂閱</a><a href="https://www.facebook.com/profile.php?id=61596278114949" target="_blank" rel="noopener" data-fbfollow title="每天兩支 60 秒影片">追蹤 FB 粉專</a></div>'
   + '<div class="ftools"><h4>財經工具</h4><a href="/videos/">影片</a><a href="/supply/">供應鏈分析</a><a href="/companies/">看懂公司</a><a href="/tsmc-adr/">台積電 ADR 溢價</a><a href="/usd-twd/">新台幣匯率</a><a href="/twse-holidays/">台股休市日</a><a href="/learn/">名詞解釋</a><a href="/podcasts/">Podcast 摘要</a></div>'
   + '<div><h4>關於我們</h4><a href="/about/">關於</a><a href="/method/">編輯原則</a><a href="/privacy/">隱私權</a><a href="mailto:brief@fiveminute.today">聯絡我們</a><a href="/en/" hreflang="en" lang="en">English</a></div></nav>'
   + '<div class="fbar"><div class="theme" role="group" aria-label="外觀"><span>外觀</span><button type="button" data-theme-set="auto">自動</button><button type="button" data-theme-set="light">淺色</button><button type="button" data-theme-set="dark">深色</button></div>'
@@ -790,6 +790,8 @@ function ev(e) {
   mo.observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener('DOMContentLoaded', scan);
 })();
+// 按下頁尾「FB 追蹤」（成長清單 G-2026-12-26-1）：只記次數，看網站帶去粉專的人有多少
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('a[data-fbfollow]')) ev('fb'); }, true);
 // 按下加 LINE（落地頁的大按鈕、訂閱框的 LINE 分頁與加好友按鈕）、Telegram
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a[href*="line.me/R/ti/p"], #seg [data-m=line], #tgjoin, #seg [data-m=tg]');
