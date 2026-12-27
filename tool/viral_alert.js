@@ -35,7 +35,7 @@ function message(xs) {
     ...xs.map(r => '・「' + cut(r.title, 24) + '」' + nf(r.extra.reach) + ' 人看到' + (r.extra.likes ? '、' + nf(r.extra.likes) + ' 個讚' : '')
       + (r.extra.follows != null ? '、已帶來 ' + nf(r.extra.follows) + ' 位追蹤' : '') + (r.url ? '\n  ' + r.url : '')),
     '做法（2 分鐘）：打開影片 → 點心情人數打開按讚名單 → 還沒追蹤的人旁邊按「邀請」',
-    '做完回後台〈研究〉在 G-2026-12-04-1 按「✓ 我做完了」；同一支只提醒一次',
+    '做完回後台〈研究員〉在 G-2026-12-04-1 按「✓ 我做完了」；同一支只提醒一次',
   ].join('\n');
 }
 

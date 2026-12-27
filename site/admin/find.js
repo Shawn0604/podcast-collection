@@ -12,7 +12,7 @@
     ['mo', 'mo', '全部', '勵志影片 重點'], ['mo', 'mo/know', '認知', '勵志影片'], ['mo', 'mo/self', '自律', '勵志影片'], ['mo', 'mo/money', '財富', '勵志影片'], ['mo', 'mo/people', '人物', '勵志影片'],
     ['five', 'home', '首頁', '待辦 目標'], ['five', 'schedule', '發文時間表', '排程 幾點 日曆 社群'], ['five', 'videos', '影片', '短影音 觀看 成績 reels shorts'], ['five', 'subs', '訂閱者', '讀者 名單 email line'],
     ['five', 'growth', '訂閱人數', '成長 走勢 來源'], ['five', 'reach', '成果', '觀看 曝光 追蹤 facebook instagram youtube threads'], ['five', 'audience', '受眾', '年齡 性別 地區 觀眾'], ['five', 'quality', '影片品質', '檢查 分數'],
-    ['five', 'researcher', '研究員', '爆款 擴散 為什麼 論文 流量'], ['five', 'topics', '選題', '題目 主題'], ['five', 'research', '研究', '等你決定 提案 實驗'], ['five', 'iterate', '自動迭代', '調整 改版'], ['five', 'feedback', '讀者意見', '回饋 評分 留言'], ['five', 'menu', '主題熱度', '勾選 主題'],
+    ['five', 'researcher', '研究員', '研究 等你決定 提案 爆款 流量 論文'], ['five', 'topics', '選題', '題目 主題'], ['five', 'iterate', '自動迭代', '調整 改版'], ['five', 'feedback', '讀者意見', '回饋 評分 留言'], ['five', 'menu', '主題熱度', '勾選 主題'],
     ['five', 'flow', '出片流程', '運作流程 步驟'], ['five', 'today', '今天的流程', '運作流程 進度'], ['five', 'log', '每日紀錄', '紀錄 寄送'], ['five', 'how', '整個專案', '運作方式 說明'], ['five', 'assist', '助理', '值班 自動修復'],
     ['five', 'team', '管理者', '人員 權限 帳號 設定'], ['five', 'quota', '額度', '用量 gemini claude 設定'],
     ['morning', 'mhome', '首頁', '待辦'], ['morning', 'mqueue', '排程', '待上線 幾點'], ['morning', 'mposts', '文章', '上線 全文'], ['morning', 'msrc', '追蹤頻道', '來源 youtube 頻道'], ['morning', 'mset', '設定', '篇數 字數']];

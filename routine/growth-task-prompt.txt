@@ -1,6 +1,6 @@
 早上五分鐘・執行成長計畫裡的網站或程式項目（雲端 Claude；由 routine/assistant-prompt.txt 在 payload 的 mode 是 growth-task 時叫用）
 
-使用者在後台〈研究〉按了「開始執行」，這一項是 build（網站或程式）。payload 的 item 是 research/growth-plan.json 的那一項（id、title、why、action、task、metric、baseline、target）。
+使用者在後台〈研究員〉按了「開始執行」，這一項是 build（網站或程式）。payload 的 item 是 research/growth-plan.json 的那一項（id、title、why、action、task、metric、baseline、target）。
 
 一、準備
 1. git checkout main && git pull（舊的 clone 照 routine/prompt.txt 第 0 節的做法）

@@ -7,7 +7,7 @@
 //   2. 夠了就自動決定：B 勝出 → 照 apply.B 改設定檔或 routine/short-logic.md，記〈修改紀錄〉、成長清單結案；
 //      A 勝出或量到上限還分不出來 → 留原本（apply.A）
 //   3. queued 的下一個自動開始（同一種輪法一次一個）；寫出今天、明天每一支排到哪一組（days、assign），寫稿 routine 照做
-//   4. 有開始、有決定就寫 notes/research/exp-日期.txt（reach.yml 直接私訊）；結果 data/research/experiments-live.json（後台〈研究〉）
+//   4. 有開始、有決定就寫 notes/research/exp-日期.txt（reach.yml 直接私訊）；結果 data/research/experiments-live.json（後台〈自動迭代〉）
 //   node tool/experiments.js [--date 2026-12-06] [--dry]
 'use strict';
 const fs = require('fs');

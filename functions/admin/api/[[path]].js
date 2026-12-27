@@ -181,7 +181,7 @@ async function dispatchRule(env, b) {
   return json({ ok: true, msg: decision === 'approve' ? '已送出，約 3 分鐘改好，Telegram 會通知結果' : '已記下，維持現狀' });
 }
 
-// 〈研究〉的「開始執行」「不做」「我做完了」：觸發 .github/workflows/plan.yml（tool/plan_action.js；程式類會叫醒雲端的 Claude，見 docs/growth-system.md）
+// 〈研究員〉的「開始執行」「不做」「我做完了」：觸發 .github/workflows/plan.yml（tool/plan_action.js；程式類會叫醒雲端的 Claude，見 docs/growth-system.md）
 async function dispatchPlan(env, b) {
   const id = String(b.id || ''), action = ['start', 'drop', 'done'].includes(b.action) ? b.action : '';
   if (!/^G-\d{4}-\d{2}-\d{2}-\d{1,2}$/.test(id) || !action) return json({ ok: false, msg: '格式不對。' }, 400);

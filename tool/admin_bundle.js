@@ -191,7 +191,7 @@ function main() {
     playbook: playbook(),
     experiments: experiments(),
     proposals: ((readJson('data/learning/proposals.json') || {}).proposals || []).filter(p => p.status === 'pending'),  // 等使用者按同意／不要的
-    // 〈研究〉分頁（成長研究，2026-11-28）：計畫、成熟產品、這週的總結、觀察名單每個頻道的訂閱數與短片中位數
+    // 成長研究（2026-11-28）：計畫（後台〈研究員〉的「等你決定」、Telegram 的成長研究）、成熟產品、這週的總結、觀察名單每個頻道的訂閱數與短片中位數
     plan: ((readJson('research/growth-plan.json') || {}).items || []).slice(-40),
     peers: readJson('research/peers.json') || { peers: [] },
     growth: readJson('research/growth/summary.json'),

@@ -103,7 +103,7 @@ function act(id, action, now, opts) {
     if (it.type === 'manual') out.steps = (it.steps || []).map((s, k) => (k + 1) + '. ' + s).join('\n');
     out.msg = it.type === 'content' ? (opts.by === 'auto' ? '🧪 自動開始寫稿實驗' : '✅ 開始執行') + '「' + it.title + '」：' + it.rule + ' 改成測試中，明天寫稿就照做，' + mmdd(it.check_on) + ' 看效果'
       : it.type === 'build' ? '🛠 開始執行「' + it.title + '」：雲端的 Claude 接手做，做好會私訊預覽網址，說「合併」才上線'
-      : '📝 開始執行「' + it.title + '」：步驟在下面，做完到後台〈研究〉按「我做完了」';
+      : '📝 開始執行「' + it.title + '」：步驟在下面，做完到後台〈研究員〉按「我做完了」';
   } else if (action === 'drop') {
     if (it.status === 'measuring' && it.type === 'content' && it.rule) {
       const to = !it.rule_prev || it.rule_prev === 'new' ? '不採用' : it.rule_prev;

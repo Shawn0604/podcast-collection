@@ -347,7 +347,7 @@ curl -sL -H 'Content-Type: text/plain' -d "{\"key\":\"$SEND_API_KEY\",\"api\":\"
 回應：`{ ok: true }`；格式不對 `{ ok: false, error: "bad evLog" }`；同時太多人寫 `{ ok: false, error: "busy" }`。不記 Email、不記是誰。
 
 #### `adminFunnel`
-後台〈研究〉「進站之後」那一行的資料。不用參數。回應：`{ ok, today, rows: [ { date, event, page, src, count } ] }`（最近 14 天；來源 `check…`、`test…` 是上線驗證、測試時自己點的，不列）。
+後台〈訂閱人數〉「訂閱走到哪一步」的資料。不用參數。回應：`{ ok, today, rows: [ { date, event, page, src, count } ] }`（最近 14 天；來源 `check…`、`test…` 是上線驗證、測試時自己點的，不列）。
 
 #### `adminReach`
 後台「曝光」分頁的資料。不用參數。回應：`{ ok, today, updated, updatedAt, posts, audience, delivered, visits, pages, refs, status, fbaud }`：`posts` 是最近 30 天的貼文 `[ { date, platform, item, title, url, type, views, at, t, thumb, clip, slot, watch, fb } ]`（`t`＝發出時間（台北 `HH:MM`，沒有是空字串）、`thumb`＝縮圖網址（只收 https，沒有是空字串）、`clip`＝精華第幾支（不是精華是 0）、`slot`＝傍晚那支是 `'b'`，其他空字串；`watch`＝短影音留存 `{ avg_s, len_s, pct, skip3 }`；`fb`＝Facebook 的 `{ reach, link, likes, cm, sh, replays, follows, ret, male, o55, abroad }`，其他平台是 `null`；欄位見 reach.md），`fbaud` 是最新一列 FB 觀眾輪廓 `{ date, n, hours, g, age, region, abroad, country }`（沒有是 `null`），`audience`、`delivered`、`visits` 是最近 60 天每天的人數、送出則數、網站造訪 `[ { date, platform, value, extra } ]`（新的在前），`pages`、`refs` 是網站最近一次算的熱門頁面與來源 `[ { date, title, url, value, extra } ]`（由多到少），`status` 是每個平台最後一次抓的結果 `{ 平台: { date, ok, note, at } }`，`updated` 是最後寫入時間（`MM/dd HH:mm`，沒有資料是空字串），`updatedAt` 是同一個時間的毫秒數（沒有資料是 0）。
@@ -631,7 +631,7 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 | `POST /admin/api/home` | `{ op: 'fix', key: 今天的哪一項（例如 short）}`、`{ op: 'hide', k: 編號, on }` | 首頁待辦的重跑（要 `full` 權限，寄信那幾項還要 `mail:live`；重新看一次狀態，好了或正在跑就不動，先寫後台紀錄 `home-fix` 再觸發 GitHub）、收起來（Apps Script `homeHide`）；[functions/admin/api/home.js](../functions/admin/api/home.js) | `{ ok, msg }`、`{ ok, hide }` |
 | `GET /admin/api/career` | — | 「求職投遞紀錄」試算表的 Apps Script（只有擁有者；帶 Pages secret `CAREER_KEY` 才有每一筆紀錄 `rows`，沒設只有數字）；老闆 App〈求職〉 | `{ ok, total, week, lastWeek, month, lastDate, byStatus, byChannel, daily, rows?, app? }` |
 | `POST /admin/api/boss` | `{ ops: [{ t: 'seen' \| 'drop' \| 'ask' \| 'day' \| 'card' \| 'note', k: 編號, v: 1 \| 0，card 和 note 是內容 }] }`（最多 300 筆） | 求職試算表的 Apps Script（只有擁有者）；〈總覽〉勵志讀過、求職放掉、追過了、英文考過的卡片和寫的一句話，手機電腦同步，讀的時候在 `career` 的 `app`。獨立一檔 [functions/admin/api/boss.js](../functions/admin/api/boss.js) | `{ ok, msg? }` |
-| `POST /admin/api/plan` | `{ id: 計畫編號（G-日期-序號）, action: 'start' \| 'drop' \| 'done' }` | GitHub：觸發 `plan.yml`（要 `rules` 權限；〈研究〉的開始執行、不做、我做完了；見 docs/growth-system.md） | `{ ok, msg }` |
+| `POST /admin/api/plan` | `{ id: 計畫編號（G-日期-序號）, action: 'start' \| 'drop' \| 'done' }` | GitHub：觸發 `plan.yml`（要 `rules` 權限；〈研究員〉的開始執行、不做、我做完了；見 docs/growth-system.md） | `{ ok, msg }` |
 | `POST /admin/api/rerun` | `{ wf: 排程檔名（例如 short.yml）}` | GitHub：那個排程最近一次失敗的工作重跑（`rerun-failed-jobs`；只有擁有者；文件檢查、核准、計畫不接受；正在跑或沒失敗就不動）；老闆 App〈待決定〉的「重跑」 | `{ ok, msg }` |
 | `GET /admin/api/english` | — | GitHub 上的 `state/english.json`（`tool/english.js` 每天產生）：老闆 App〈英文〉的每日短聽力（前三支，第一支是今天）和想聽久一點的長節目（`long: true`），公開 YouTube 影片，沒有讀者資料 | `{ ok, updated, date, picks: [{ id, channel, tag, title, zh, why, start, seg, minutes, published, sec, long, notes: { who, before, quiz: [{ q, o, a, t, x }], ph: [{ k, en, zh, t, ex, exzh }], hear } }], feedback: { 影片ID: { v, at, channel, title, tag } } }` |
 | `POST /admin/api/english` | `{ id: YouTube 影片 ID, v: 1（喜歡）／-1（不對味）／0（取消）}` | GitHub：觸發 english.yml 記下回饋（只有擁有者；不對味的是今天這段就重挑）；老闆 App〈英文〉 | `{ ok, msg }` |

@@ -1,5 +1,5 @@
 # 成長計畫的「開始執行」「不做」「我做完了」（使用者 2026-11-28）。見 docs/growth-system.md。
-# 後台〈研究〉按了 → functions/admin/api 觸發這裡（MAIL_DISPATCH_TOKEN）→ tool/plan_action.js 更新 research/growth-plan.json，
+# 後台〈研究員〉按了 → functions/admin/api 觸發這裡（MAIL_DISPATCH_TOKEN）→ tool/plan_action.js 更新 research/growth-plan.json，
 # 寫稿規則類寫進 routine/playbook-shorts.md（測試中）；網站程式類叫醒雲端的 Claude（值班助理 routine，mode＝growth-task）在分支做；
 # 你要做的類私訊步驟。推上 main，私訊結果。不寄信、不發文。
 # 需要 repo secrets：TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT、CLAUDE_ASSISTANT_TOKEN（叫醒 Claude）

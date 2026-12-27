@@ -4,7 +4,7 @@
 //   - 估計（estimated）：只有一次紀錄 → 追蹤數 ÷ 開始發片（started，沒有就用開粉專 created）到那天的天數（假設從接近 0 開始）
 //   - 沒有數字（none）：還沒記過追蹤數，或紀錄太舊又沒有開始日期（missing 列出來，這次模仿檢討要記）
 // 能排名的＝同類（peer）、起號不久（young：開始發片 180 天內或追蹤不到 30,000）、不是我們自己（ours）；依每天增加排，前 3 名是這週的學習對象。
-// 用法：node tool/growth_rank.js（印排行）、node tool/growth_rank.js --json（印 JSON）。後台〈研究〉的〈起號成長排行〉由 tool/admin_bundle.js 呼叫 rank()
+// 用法：node tool/growth_rank.js（印排行）、node tool/growth_rank.js --json（印 JSON）。tool/admin_bundle.js 也會呼叫 rank()（後台頁面 2026-12-27 拿掉）
 'use strict';
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');

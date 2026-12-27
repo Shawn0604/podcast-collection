@@ -14,7 +14,7 @@ const P = require('./plan_action');
 const root = path.join(__dirname, '..');
 const MIN_SHORTS = 5;
 
-// 成長清單分數（後台〈研究〉也用同一個算法）：[追蹤影響, 把握, 容易] 相乘÷100，0–10；沒打分數的照效果給 高 5／中 3／低 1
+// 成長清單分數：[追蹤影響, 把握, 容易] 相乘÷100，0–10；沒打分數的照效果給 高 5／中 3／低 1
 const score = x => Array.isArray(x.ice) && x.ice.length === 3 ? Math.round(x.ice.reduce((m, v) => m * (Number(v) || 0), 1) / 10) / 10 : ({ 高: 5, 中: 3, 低: 1 }[x.impact] || 0);
 function waiting(x, items) {
   if (!x.after) return false;
@@ -44,7 +44,7 @@ function run(now) {
 }
 
 if (require.main === module) {
-  // 結果也存一份給後台〈研究〉的「每週一自動執行」看（research/growth/auto.json，週報一起 commit）
+  // 結果也存一份（research/growth/auto.json，週報一起 commit）
   const save = r => fs.writeFileSync(process.env.AUTO_LOG || path.join(root, 'research', 'growth', 'auto.json'), JSON.stringify({ at: new Date().toISOString(), ...r }, null, 1) + '\n');
   try { const r = run(); console.log(r.msg); save(r); } catch (e) { console.error('寫稿實驗沒有自動開始：' + e.message); save({ started: false, msg: '寫稿實驗沒有自動開始：' + e.message }); process.exit(1); }
 }

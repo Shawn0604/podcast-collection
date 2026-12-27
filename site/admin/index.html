@@ -460,51 +460,16 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&l!=='fiv
   main.sw-l { animation:swl .22s ease-out; } main.sw-r { animation:swr .22s ease-out; }
   @media (prefers-reduced-motion: reduce) { main.sw-l, main.sw-r { animation:none; } }
   .wk { background:var(--soft); border-radius:12px; padding:12px 14px; } .wk h3 { font-size:14px; margin:0 0 6px; } .pre { white-space:pre-wrap; font-size:13px; color:var(--ink2); line-height:1.6; }
-  /* 〈研究〉 */
-  .rs-steps { list-style:none; margin:0 0 8px; padding:0; display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; counter-reset:none; }
-  .rs-steps li { background:var(--soft); border-radius:10px; padding:10px 12px; position:relative; }
-  .rs-steps li b { display:block; font-size:14px; } .rs-steps li span { font-size:12px; color:var(--muted); }
-  .rs-steps li + li::before { content:'→'; position:absolute; left:-9px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:12px; }
-  @media (max-width:560px) { .rs-steps { grid-template-columns:1fr 1fr; } .rs-steps li + li::before { display:none; } }
+  /* 〈研究員〉〈自動迭代〉〈助理〉共用 */
   .rs-h3 { font-size:14px; margin:16px 0 8px; } .rs-h3:first-child { margin-top:0; }
   .rs-list { margin:0; padding-left:18px; font-size:14px; line-height:1.7; } .rs-list li + li { margin-top:4px; }
-  .rs-peers { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:10px; }
-  .rs-peer { background:var(--soft); border-radius:12px; padding:12px 14px; font-size:13px; } .rs-peer p { margin:6px 0 0; line-height:1.6; }
-  .rs-ph { display:flex; justify-content:space-between; gap:8px; align-items:baseline; } .rs-pf { margin-top:4px; } .rs-pf b { font-size:18px; font-variant-numeric:tabular-nums; }
-  .rs-learn { color:var(--ink); margin:4px 0 0 !important; }
   .rs-head { font-size:15px; font-weight:600; line-height:1.5; margin:14px 0 6px; }
-  .rs-why { color:var(--ink2); } .rs-next { margin:8px 0 6px !important; }
-  .rs-metric { font-size:13px; } .rs-item details p { margin:4px 0 0; }
   td.nw, th.nw, tr.nwn > td.num { white-space:nowrap; }
-  .rs-item { border-top:1px solid var(--hair); padding:12px 0; font-size:14px; } .rs-item:first-of-type { border-top:0; } .rs-item p { margin:6px 0 0; line-height:1.6; }
-  .rs-ih { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; flex-wrap:wrap; } .rs-ih b { font-size:15px; }
-  .rs-badges { display:flex; gap:6px; flex-wrap:wrap; } .rs-metric b { font-variant-numeric:tabular-nums; }
-  .rs-bl { list-style:none; margin:4px 0 0; padding:0; } .rs-bl li { display:grid; grid-template-columns:26px minmax(0,1fr) auto; gap:4px 10px; align-items:baseline; padding:9px 0; border-top:1px solid var(--hair); font-size:14px; }
-  .rs-bl li:first-child { border-top:0; } .rs-bl .n { color:var(--muted); font-variant-numeric:tabular-nums; } .rs-bl .sc { font-weight:700; font-variant-numeric:tabular-nums; text-align:right; }
-  .rs-bl small { grid-column:2 / 4; color:var(--muted); font-size:12px; } .rs-bl li.on b { color:var(--s1); }
-  .rs-board { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; }
-  @media (max-width:720px) { .rs-board { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-  .rs-sc { background:var(--soft); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:2px; min-width:0; }
-  .rs-sc span { font-size:13px; color:var(--muted); } .rs-sc b { font-size:24px; font-variant-numeric:tabular-nums; line-height:1.2; } .rs-sc small { font-size:12px; color:var(--muted); }
-  .rs-sc.warn b { color:var(--amber); }
-  .rs-spark { display:flex; align-items:flex-end; gap:3px; height:30px; margin-top:6px; } .rs-spark i { flex:1; background:color-mix(in srgb, var(--s1) 35%, transparent); border-radius:2px 2px 0 0; } .rs-spark i.on { background:var(--s1); }
-  .rs-fun { display:flex; align-items:stretch; gap:6px; } .rs-arr { align-self:center; color:var(--muted); font-size:13px; flex:none; }
-  @media (max-width:560px) { .rs-fun { gap:4px; } .rs-arr { display:none; } }
-  .rs-st { flex:1 1 0; background:var(--soft); border-radius:10px; padding:8px; display:flex; flex-direction:column; min-width:0; border:1px solid transparent; }
-  .rs-st em { font-style:normal; font-size:11px; font-weight:600; color:var(--rs-red); margin-top:2px; }
   :root { --rs-red:#B42318; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --rs-red:#F97066; } } :root[data-theme="dark"] { --rs-red:#F97066; }
-  .rs-st span { font-size:12px; color:var(--muted); } .rs-st b { font-size:18px; font-variant-numeric:tabular-nums; } .rs-st small { font-size:11px; color:var(--muted); }
-  .rs-st.bn { border-color:var(--rs-red); background:color-mix(in srgb, var(--rs-red) 8%, var(--card)); } .rs-st.bn span { color:var(--rs-red); font-weight:600; }
   .tag.bn { background:color-mix(in srgb, var(--rs-red) 12%, var(--card)); color:var(--rs-red); }
   .rs-aud { margin:10px 0 0; font-size:14px; line-height:1.6; } .rs-aud .note { margin-left:4px; }
-  .rs-bn { margin:10px 0 0; font-size:14px; line-height:1.6; } .rs-guard { margin-top:10px !important; }
   .rs-ah { display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; } .rs-ah h2 { margin:0; } .rs-nx { font-size:14px; color:var(--ink2); }
-  .rs-cyc { list-style:none; margin:12px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:6px; counter-reset:c; }
-  .rs-cyc li { font-size:13px; background:var(--soft); border-radius:999px; padding:4px 10px; color:var(--ink2); } .rs-cyc li b { margin-right:4px; color:var(--ink); }
-  .rs-cyc li + li::before { content:'→'; margin-right:6px; color:var(--muted); }
-  .rs-last { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:10px; font-size:13px; color:var(--muted); } .rs-warn { color:var(--amber); font-weight:600; }
-  .rs-gate { display:grid; grid-template-columns:1fr 80px auto; gap:10px; align-items:center; margin-top:10px; font-size:13px; color:var(--muted); } .rs-gate b { color:var(--ink); font-variant-numeric:tabular-nums; }
-  @media (max-width:560px) { .rs-gate { grid-template-columns:1fr auto; } .rs-gate span { grid-column:1 / -1; } }
+  .rs-warn { color:var(--amber); font-weight:600; }
   .lab-hb { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 4px; } .lab-hb span { font-size:12px; background:var(--soft); border-radius:999px; padding:3px 10px; color:var(--ink2); } .lab-hb span.ok::before { content:'● '; color:var(--leaf); } .lab-hb span.old::before { content:'● '; color:var(--amber); }
   .lab-ex { border-top:1px solid var(--hair); padding:12px 0 4px; } .lab-eh { display:flex; justify-content:space-between; gap:8px; align-items:baseline; flex-wrap:wrap; } .lab-eh b { font-size:15px; }
   .lab-ab { display:grid; grid-template-columns:auto 1fr auto; gap:4px 10px; align-items:center; margin:8px 0 4px; font-size:13px; } .lab-ab em { font-style:normal; font-weight:700; width:22px; height:22px; border-radius:6px; display:grid; place-items:center; background:var(--soft); }
@@ -976,8 +941,8 @@ const SCHED = [
   { when: '每週一 10:00', name: '文件檢查', wf: 'docs.yml' },
   { when: '每小時', name: '值班助理檢查', how: 'Apps Script healthTick → 網站 /health/tick：和〈今天〉同一套規則檢查，能修的自己修，其他叫醒 Claude、私訊 Telegram（〈助理〉分頁）' },
   { when: '每週一 00:00', name: '週一週報的資料', wf: 'research.yml', how: '抓同類型 YouTube 短片的觀看、整理訂閱與讀者意見' },
-  { when: '每週一 10:00', name: '週一週報＋成長研究', how: 'Claude 雲端排程：寫法的證據、讀者之聲、成長研究（成績單、瓶頸、實驗結果、新計畫），自動開始下一個寫稿實驗，私訊 Telegram（〈研究〉分頁）' },
-  { when: '按了開始執行、停止', name: '成長計畫', wf: 'plan.yml', how: '〈研究〉分頁按的：網站程式交給 Claude、你要做的私訊步驟、寫稿實驗停止並改回去' },
+  { when: '每週一 10:00', name: '週一週報＋成長研究', how: 'Claude 雲端排程：寫法的證據、讀者之聲、成長研究（成績單、瓶頸、實驗結果、新計畫），自動開始下一個寫稿實驗，私訊 Telegram，全文在〈助理〉' },
+  { when: '按了開始執行、停止', name: '成長計畫', wf: 'plan.yml', how: '〈研究員〉按的：網站程式交給 Claude、你要做的私訊步驟、寫稿實驗停止並改回去' },
   { when: '推到 growth/ 分支', name: '網站改動預覽', wf: 'preview.yml', how: 'Claude 做好網站類計畫時，部署一份預覽站並私訊網址' },
   { when: '按了同意／不要', name: '改學到的規則（舊）', wf: 'approve.yml', how: '以前的一鍵同意；2026-11-28 起規則改動都經過成長計畫' },
   { when: '有回報時', name: '助理私訊', wf: 'health.yml', how: '值班助理、週一週報的回報轉到 Telegram' },
@@ -1056,8 +1021,10 @@ function wireMail(o, left) {
 // ===== 訂閱人數（分頁 id 還是 growth，舊的書籤才打得開）=====
 async function renderGrowth() {
   main.innerHTML = '<h1>訂閱人數</h1><div class="card"><div class="sk"></div><div class="sk"></div></div>';
-  try { if (!OV) OV = await get('overview'); } catch (e) { return fail(e); }
-  const o = OV;
+  let fun = null;
+  try { [fun] = await Promise.all([get('funnel').catch(() => null), OV ? null : get('overview').then(x => { OV = x; })]); } catch (e) { return fail(e); }
+  if (CUR !== 'growth') return;
+  const o = OV, step = stepLine(fun, new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10));  // 訂閱每一步（2026-12-03；2026-12-27 從〈研究〉搬來），讀不到就不出現
   const kpi = (n, t) => '<div class="card kpi"><b>' + n + '</b><span>' + t + '</span></div>';
   const kpis = '<div class="grid g4">' + kpi(o.active, '有效訂閱') + kpi('+' + o.new7 + '／−' + o.left7, '最近 7 天加入／退訂')
     + kpi('<span style="font-size:21px;font-weight:800;color:var(--ink);white-space:nowrap;line-height:36px">Email ' + o.byChannel.email + '・LINE ' + o.byChannel.line + '</span>', '收信管道' + (o.byChannel.both ? '（兩個都收 ' + o.byChannel.both + '）' : ''))
@@ -1071,7 +1038,7 @@ async function renderGrowth() {
     : '<p class="empty">還沒有資料</p>') + '</div>';
   const rates = '<div class="card"><h2>最近幾期評分</h2>' + (o.ratings.length ? '<table><tr><th>期數</th><th class="num">👍</th><th class="num">👎</th><th class="num">留言</th></tr>'
     + o.ratings.map(r => '<tr><td>' + md(r.date) + '</td><td class="num">' + r.up + '</td><td class="num">' + r.down + '</td><td class="num">' + r.comments + '</td></tr>').join('') + '</table>' : '<p class="empty">還沒有人評分</p>') + '</div>';
-  main.innerHTML = '<h1>訂閱人數</h1>' + kpis + chart + '<div class="grid g2">' + srcs + rates + '</div>';
+  main.innerHTML = '<h1>訂閱人數</h1>' + kpis + chart + (step ? '<div class="card"><h2>訂閱走到哪一步</h2>' + step + '</div>' : '') + '<div class="grid g2">' + srcs + rates + '</div>';
   wireTips(main);
 }
 
@@ -1719,9 +1686,9 @@ async function renderQuality() {
 async function renderResearcher() {
   const head = '<h1>研究員</h1>';
   main.innerHTML = head + '<div class="card"><div class="sk"></div><div class="sk"></div></div>';
-  let r; try { const bot = await fetch('/admin/data/bot.json', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : {}); r = bot.researcher; } catch (e) { return fail(e); }
+  let r, plan; try { const bot = await fetch('/admin/data/bot.json', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : {}); r = bot.researcher; plan = bot.plan || []; } catch (e) { return fail(e); }
   if (CUR !== 'researcher') return;
-  if (!r) { main.innerHTML = head + '<div class="card"><p>還沒有資料（下一次部署後會出現）</p></div>'; return; }
+  if (!r) { main.innerHTML = head + decideCard(plan) + '<div class="card"><p>還沒有資料（下一次部署後會出現）</p></div>'; wirePlan(plan); return; }
   const c = r.change, by = k => r.signs.filter(s => s.verdict === k), names = a => a.map(s => s.name.replace(/^每百人(按)?/, '')).join('、');
   const yes = by('yes').concat(by('maybe')), no = by('no'), wait = by('wait');
   const T = { yes: ['有效', 'active'], maybe: ['有變好，還不確定', 'active'], no: ['還沒變好', 'pending'] };
@@ -1741,7 +1708,32 @@ async function renderResearcher() {
     + (c ? '<p class="note">改之前是 ' + md(c.before.from) + '到 ' + md(c.before.to) + '，現在是 ' + md(c.after.from) + '到 ' + md(c.after.to) + '，一般一支是中位數。同一時間也改成題目不重複，所以分不出是哪一個的功勞</p>' : '')
     + '<p class="note">剛發出 ' + r.earlyH + ' 小時內，爆款和一般影片的中位數：' + r.signs.filter(s => s.verdict !== 'wait').map(s => s.name + ' ' + s.hit.med + s.unit + ' 對 ' + s.rest.med + s.unit + '，' + V[s.verdict]).join('；') + '</p>'
     + (r.papers ? r.papers.items.map(p => '<div class="rr-row"><p>' + esc(p.say) + '</p><span class="note">' + esc(p.limit) + '・<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.src) + '</a></span></div>').join('') : '') + '</details></div>';
-  main.innerHTML = head + '<p class="sub">數字到 ' + md(new Date(Date.parse(r.updated) + 8 * 3600e3).toISOString().slice(0, 10)) + '</p>' + top + todo + why;
+  main.innerHTML = head + '<p class="sub">數字到 ' + md(new Date(Date.parse(r.updated) + 8 * 3600e3).toISOString().slice(0, 10)) + '</p>' + top + decideCard(plan) + todo + why;
+  wirePlan(plan);
+}
+// 等你決定、你正在做的（2026-12-27 從〈研究〉搬來，那一頁拿掉）：成長清單（research/growth-plan.json）裡要你按的。按鈕 → /admin/api/plan → plan.yml
+function decideCard(plan) {
+  const mine = x => x.type === 'manual' || (x.type === 'build' && !x.auto);
+  const list = plan.filter(x => mine(x) && (x.status === 'proposed' || x.status === 'running')); if (!list.length) return '';
+  const canAct = can('rules'), btn = (it, a, t, pri) => '<button class="btn sm' + (pri ? ' pri' : '') + '" data-plan="' + esc(it.id) + '" data-a="' + a + '">' + t + '</button>';
+  const how = it => (it.steps || []).length ? '<ol class="rs-stepsl">' + it.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' : it.action ? '<p class="note">' + esc(it.action) + '</p>' : '';
+  return '<div class="card"><h2>等你決定</h2>' + list.map(it => '<div class="rr-row rr-d"><b class="rr-b">' + esc(it.title) + '</b><span class="note">' + esc(it.why || '') + '</span>'
+    + (it.status === 'running' && it.type === 'build' ? '<span class="note">Claude 在做・<a href="' + previewURL(it.id) + '" target="_blank" rel="noopener">預覽</a></span>' : '')
+    + (how(it) ? '<details class="how"' + (it.status === 'running' ? ' open' : '') + '><summary>怎麼做</summary>' + how(it) + '</details>' : '')
+    + (canAct ? '<div class="row">' + (it.status === 'proposed' ? btn(it, 'start', '開始', true) + btn(it, 'drop', '不做') : (it.type === 'manual' ? btn(it, 'done', '我做完了', true) : '') + btn(it, 'drop', '取消')) + '</div>' : '<span class="note">擁有者、管理員才能按</span>') + '</div>').join('') + '</div>';
+}
+function wirePlan(plan) {
+  main.querySelectorAll('[data-plan]').forEach(b => b.onclick = async () => {
+    const a = b.dataset.a, it = plan.find(x => x.id === b.dataset.plan) || {};
+    const w = a === 'start' ? ['開始「' + it.title + '」', (PLAN_TYPE[it.type] || [])[1] || '', '開始', '開始']
+      : a === 'drop' ? (it.status === 'running' ? ['取消「' + it.title + '」', '會記成不做，之後不會再提同一個', '取消執行', '取消'] : ['不做「' + it.title + '」', '之後不會再提', '不做', '送出'])
+      : ['「' + it.title + '」做完了', '之後 14 天看效果', '做完了', '送出'];
+    const lock = on => main.querySelectorAll('[data-plan="' + b.dataset.plan + '"]').forEach(x => x.disabled = on);
+    const res = await FMSure.go({ key: 'plan:' + b.dataset.plan, title: w[0], lines: w[1], yes: w[2], doing: w[3], start: () => lock(true), run: () => FMSure.post('plan', { id: b.dataset.plan, action: a }) });
+    if (!res) return;
+    if (!res.ok) lock(false);
+    else b.closest('.rr-d').insertAdjacentHTML('beforeend', '<span class="note">已送出，約 3 分鐘後這一頁會更新，Telegram 也會通知</span>');
+  });
 }
 // 資料和〈今天的流程〉同一份（loadToday：overview、GitHub、過去各期、曝光數字），讀過就先畫，超過 30 秒在背景更新
 async function renderHome(force) {
@@ -1906,11 +1898,8 @@ function paintHome() {
 // 計畫、成熟產品、Claude 的總結：週一週報的成長研究寫的（routine/growth-prompt.txt），部署時整理進 /admin/data/bot.json。分工見 docs/growth-system.md
 const PLAN_TYPE = { content: ['寫稿', '隔天起寫稿照做，自動量效果'], build: ['網站', 'Claude 改好先給你預覽，你說「合併」才上線'], manual: ['你做', '私訊你步驟，做完按「我做完了」'] };
 const previewURL = id => 'https://growth-' + String(id).toLowerCase() + '.fiveminute.pages.dev/';  // .github/workflows/preview.yml 部署的分支預覽
-const OUTCOME = { worked: ['有效', 'active'], no_effect: ['沒差', ''], worse: ['變差', 'unsubscribed'], adopted: ['已採用', 'active'] };  // adopted：沒量完、你直接決定採用（或已經做成別的版本）
-let RESEARCH = null;
-// 〈研究〉（使用者 2026-11-28：核心是靠 AI 讓曝光、追蹤、訂閱變高，隨時間迭代，而且真的對讀者有幫助；原本的研究太模糊）
+// 成長清單、訂閱每一步（原〈研究〉，2026-12-27 拿掉那一頁）
 // 一頁固定回答四件事：成績單（這週有沒有變好）→ 卡在哪一步 → 正在試什麼 → 學到什麼。成熟產品收在最下面當參考。
-const STAGE = { exposure: '曝光', visit: '進站', subscribe: '訂閱', keep: '留下來', follow: '追蹤', value: '有幫助' };
 // 進站之後的每一步（2026-12-03，成長計畫 G-2026-11-30-1）：網站訂閱框的匿名次數（functions/ev.js → Apps Script「訂閱步驟」），最近 7 天
 function stepLine(f, T) {
   const rows = f && f.ok && Array.isArray(f.rows) ? f.rows.filter(x => x.date >= dayShift(T, -6)) : null;
@@ -2215,191 +2204,6 @@ async function renderIterate(useCached) {
     li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   });
 }
-async function renderResearch(useCached) {
-  const head = '<h1>研究</h1>';
-  if (!(useCached === true && RESEARCH)) {
-    main.innerHTML = head + '<div class="card"><div class="sk"></div><div class="sk"></div></div>';
-    try {
-      const [r, bot] = await Promise.all([REACH ? REACH : get('reach'), fetch('/admin/data/bot.json', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : {}).catch(() => ({})),
-        OV ? null : get('overview').then(o => { OV = o; }), FB ? null : get('feedback').then(f => { FB = f; }).catch(() => null)]);
-      const fun = await get('funnel').catch(() => null);  // 訂閱每一步（2026-12-03）；讀不到不影響這一頁
-      REACH = r; RESEARCH = { bot, fun };
-    } catch (e) { return fail(e); }
-  }
-  if (CUR !== 'research') return;
-  const r = REACH, o = OV, bot = RESEARCH.bot || {}, T = r.today, g = bot.growth || null;
-  const inDays = (d, from, to) => d >= dayShift(T, from) && d <= dayShift(T, to);
-  const more = (label, html) => html ? '<details class="rs-more"><summary>' + label + '</summary>' + html + '</details>' : '';
-  const li = a => a.length ? '<ul class="rs-list">' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
-  const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
-  // ---- 每週的數字（k＝0 是最近 7 天）----
-  const days = o.days || [], ratings = (FB && FB.ratings) || [];
-  const wk = k => [-7 * k - 6, -7 * k];
-  const W = [5, 4, 3, 2, 1, 0].map(k => {
-    const [a, b] = wk(k), hasDays = days.some(x => x.date <= dayShift(T, a));
-    const rt = ratings.filter(x => inDays(x.date, a, b));
-    const up = rt.filter(x => x.v === 'up').length;
-    const end = dayShift(T, b), last = {};
-    r.audience.forEach(x => { if (x.date <= end && (!last[x.platform] || x.date > last[x.platform].date)) last[x.platform] = x; });
-    return { k, label: md(dayShift(T, a)).replace(/（.）/, '') + ' 起',
-      views: r.posts.filter(x => inDays(x.date, a, b)).reduce((s, x) => s + (x.views || 0), 0),
-      joined: hasDays || k === 0 ? days.filter(x => inDays(x.date, a, b)).reduce((s, x) => s + (x.joined || 0), 0) : null,
-      left: days.filter(x => inDays(x.date, a, b)).reduce((s, x) => s + (x.left || 0), 0),
-      follow: Object.keys(last).length ? Object.values(last).reduce((s, x) => s + x.value, 0) : null,
-      fbf: last.facebook ? last.facebook.value : null,  // FB 粉專追蹤人數（2026-12-04 使用者：以 FB 追蹤人數為核心，目標超過 5,000）
-      good: rt.length ? Math.round(up / rt.length * 100) : null, nRate: rt.length,
-      visits: (r.visits || []).filter(x => x.platform === 'site' && inDays(x.date, a, b)).reduce((s, x) => s + x.value, 0) };
-  });
-  const now = W[5], prev = W[4];
-  // 迷你柱狀圖：最近 6 週，最後一根是這週
-  const spark = (key, fmt, name) => '<div class="rs-spark">' + W.map((w, i) => { const v = w[key], max = Math.max(1, ...W.map(x => x[key] || 0));
-    return '<i' + tipAttr(w.label, [[name, v == null ? '沒有資料' : fmt(v), '']]) + (i === 5 ? ' class="on"' : '') + ' style="height:' + (v == null ? 2 : Math.max(3, Math.round(v / max * 28))) + 'px"></i>'; }).join('') + '</div>';
-  const delta = (a, b, unit) => a == null || b == null ? '' : (a - b >= 0 ? '+' : '−') + nfmt(Math.abs(a - b)) + (unit || '');
-  const left30 = days.filter(x => inDays(x.date, -29, 0)).reduce((s, x) => s + (x.left || 0), 0);
-  const rt14 = ratings.filter(x => inDays(x.date, -13, 0)), good14 = rt14.length ? Math.round(rt14.filter(x => x.v === 'up').length / rt14.length * 100) : null;
-  const score = (t, big, sub, sp, warn) => '<div class="rs-sc' + (warn ? ' warn' : '') + '"><span>' + t + '</span><b>' + big + '</b><small>' + sub + '</small>' + sp + '</div>';
-  const gAt = g && g.date ? esc(md(String(g.date).slice(0, 10)).replace(/（.）/, '')) + ' 週報：' : '';  // 每週一寫的結論，標日期才不會和上面的即時數字打架
-  const board = '<div class="card"><h2>成績單　<span class="note">最近 7 天和前 7 天比</span></h2>'
-    + (g && g.headline ? '<p class="rs-head">' + gAt + esc(g.headline) + '</p>' : '')
-    + '<div class="rs-board">'
-    + score('FB 追蹤', now.fbf == null ? '—' : nfmt(now.fbf), (delta(now.fbf, prev.fbf) ? delta(now.fbf, prev.fbf) + '・比上週' : '粉專追蹤人數') + '・目標 ' + nfmt(FOLLOW_GOAL), spark('fbf', nfmt, 'FB 追蹤'))
-    + score('曝光', compact(now.views), '上週 ' + compact(prev.views), spark('views', compact, '社群觀看'))
-    + score('訂閱', nfmt(o.active), '+' + now.joined + '／−' + now.left + '・上週 +' + (prev.joined ?? '—'), spark('joined', v => '+' + v, '新訂閱'))
-    + score('有幫助', good14 == null ? '—' : good14 + '%', (good14 == null ? '還沒有評分' : '好評（' + rt14.length + ' 則）') + '・退訂 ' + now.left, spark('good', v => v + '%', '好評'), good14 != null && good14 < 70 || now.left > Math.max(1, (o.active || 0) * 0.05))
-    + '</div></div>';
-  // ---- 卡在哪一步 ----
-  const steps = [['exposure', '看到', now.views, null], ['visit', '進站', now.visits, pct(now.visits, now.views)], ['subscribe', '訂閱', now.joined || 0, pct(now.joined || 0, now.visits)],
-    ['keep', '留下來', null, (o.active || 0) + left30 ? pct(o.active || 0, (o.active || 0) + left30) : null]];
-  const bn = g && g.bottleneck && g.bottleneck.step;
-  const au = bot.audience;
-  const audienceLine = au ? '<p class="rs-aud"><b>誰在看</b>　' + esc(au.summary || '') + '<span class="note">（' + esc(md(au.date).replace(/（.）/, '')) + '・' + esc(au.source || '') + '）</span></p>' : '';
-  const funnel = '<div class="card"><h2>卡在哪一步</h2><div class="rs-fun">' + steps.map(([k, t, n, p], i) => (i ? '<span class="rs-arr" aria-hidden="true">→</span>' : '')
-      + '<div class="rs-st' + (bn === k ? ' bn' : '') + '"><span>' + t + '</span><b>' + (n == null ? (p == null ? '—' : p + '%') : compact(n)) + '</b><small>' + (k === 'keep' ? '30 天沒退訂' : p == null ? '7 天' : '上一步 ' + p + '%') + '</small>' + (bn === k ? '<em>瓶頸</em>' : '') + '</div>').join('') + '</div>'
-    + (g && g.bottleneck && g.bottleneck.text ? '<p class="rs-bn">' + gAt + esc(g.bottleneck.text) + '</p>' : '') + audienceLine + stepLine(RESEARCH.fun, T) + '</div>';
-  // ---- 正在試、等你決定 ----
-  const plan = bot.plan || [];
-  const badge = (t, cls) => '<span class="tag' + (cls ? ' ' + cls : '') + '">' + esc(t) + '</span>';
-  const canAct = can('rules');
-  const btn = (it, action, label, pri) => canAct ? '<button class="btn sm' + (pri ? ' pri' : '') + '" data-plan="' + esc(it.id) + '" data-a="' + action + '">' + label + '</button>' : '';
-  const detail = it => it.type === 'content' ? (it.experiment ? '<p>' + esc(it.experiment) + '</p>' : '') + (it.rule ? '<p class="note">規則 ' + esc(it.rule) + '</p>' : it.rule_text ? '<p class="note">新規則：' + esc(it.rule_text) + '</p>' : '')
-    : it.type === 'build' ? (it.task ? '<p>' + esc(it.task) + '</p>' : '')
-    : (it.steps || []).length ? '<ol class="rs-stepsl">' + it.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' : '';
-  const card = (it, extra) => '<div class="rs-item"><div class="rs-ih"><b>' + esc(it.title) + '</b><span class="rs-badges">' + (it.stage && STAGE[it.stage] ? badge(STAGE[it.stage], bn && it.stage === bn ? 'bn' : '') : '') + badge((PLAN_TYPE[it.type] || [it.type])[0]) + '</span></div>'
-    + (it.metric ? '<p class="rs-metric">' + esc(it.metric) + (it.baseline ? '　<b>' + esc(it.baseline) + '</b>' : '') + (it.target ? ' → <b>' + esc(it.target) + '</b>' : '') + '</p>' : '')
-    + (it.why ? '<p class="rs-why">' + esc(it.why) + '</p>' : '')
-    + more('怎麼做', (it.action && it.action !== it.task ? '<p>' + esc(it.action) + '</p>' : '') + detail(it) + (it.why_more ? '<p class="note">' + esc(it.why_more) + '</p>' : '') + (it.metric_note ? '<p class="note">數字：' + esc(it.metric_note) + '</p>' : ''))
-    + (extra || '') + '</div>';
-  const daysIn = d => Math.max(1, Math.floor((Date.parse(T + 'T12:00:00Z') - Date.parse(d + 'T12:00:00Z')) / 864e5) + 1);
-  // ---- 成長清單（2026-12-03，使用者：把專案當公司在做、自己列清單不斷迭代）：還沒結束的全部照分數排；分數算法同 tool/auto_experiment.js ----
-  const iceScore = x => Array.isArray(x.ice) && x.ice.length === 3 ? Math.round(x.ice.reduce((m, v) => m * (Number(v) || 0), 1) / 10) / 10 : ({ 高: 5, 中: 3, 低: 1 }[x.impact] || 0);
-  const owner = x => x.type === 'content' ? '自動（寫稿）' : x.type === 'manual' ? '你做' : x.auto ? 'Claude 自己做' : 'Claude 做、你合併';
-  const blState = x => x.status === 'measuring' ? '看效果到 ' + md(x.check_on).replace(/（.）/, '') : x.status === 'running' ? '進行中'
-    : x.after && plan.some(y => y.id === x.after && ['proposed', 'running', 'measuring'].includes(y.status)) ? '等前一項結束' : x.type === 'manual' || (x.type === 'build' && !x.auto) ? '等你決定' : '排隊';
-  const open = plan.filter(x => ['proposed', 'running', 'measuring'].includes(x.status)).sort((a, b) => iceScore(b) - iceScore(a));
-  const backlogCard = open.length ? '<div class="card"><h2>成長清單　<span class="note">' + open.length + ' 項</span></h2><ol class="rs-bl">'
-    + open.map((x, i) => '<li class="' + (x.status === 'proposed' ? '' : 'on') + '"><span class="n">' + (i + 1) + '</span><b>' + esc(x.title) + '</b><span class="sc">' + iceScore(x).toFixed(1) + '</span><small>' + (x.status === 'proposed' ? esc(owner(x)) + '・' : '') + esc(blState(x)) + (x.stage && STAGE[x.stage] ? '・' + STAGE[x.stage] : '') + '</small></li>').join('')
-    + '</ol><p class="note">寫稿和標了「Claude 自己做」的會自動開始，不用等你</p></div>' : '';
-  const decide = plan.filter(x => x.status === 'proposed' && x.type !== 'content' && !x.auto);
-  const queued = plan.filter(x => x.status === 'proposed' && x.type === 'content');
-  const trying = plan.filter(x => x.status === 'running' || x.status === 'measuring');
-  const decideCard = decide.length ? '<div class="card hl"><h2>等你決定　<span class="note">' + decide.length + ' 項・網站和你要做的才需要你按</span></h2>'
-    + decide.map(it => card(it, '<p class="note rs-next">按下去：' + esc((PLAN_TYPE[it.type] || [])[1] || '') + '</p><div class="row">' + btn(it, 'start', '▶ 開始執行', true) + btn(it, 'drop', '不做') + (canAct ? '' : '<span class="note">（擁有者、管理員才能按）</span>') + '</div>')).join('') + '</div>' : '';
-  const state = it => it.status === 'measuring'
-    ? '⏳ 看效果・第 ' + Math.min(14, daysIn(it.started || it.done || T)) + '／14 天・' + esc(md(it.check_on)) + ' 結果' + (it.started_by === 'auto' ? '・自動開始' : '')
-    : it.type === 'build' ? '🛠 Claude 在做・<a href="' + previewURL(it.id) + '" target="_blank" rel="noopener">預覽</a>' : '📝 等你做完';
-  const tryCard = '<div class="card"><h2>正在試　<span class="note">' + trying.length + ' 項</span></h2>'
-    + (trying.length ? trying.map(it => card(it, '<p class="rs-state">' + state(it) + '</p>'
-        + (it.status === 'running' ? '<div class="row">' + (it.type === 'manual' ? btn(it, 'done', '✓ 我做完了', true) : '') + btn(it, 'drop', '取消') + '</div>'
-          : it.type === 'content' ? '<div class="row">' + btn(it, 'drop', '停止，改回去') + '</div>' : ''))).join('') : '<p class="empty">目前沒有</p>')
-    + (queued.length ? '<h3 class="rs-h3">待測試的寫稿實驗　<span class="note">上一個結束就自動開始，一次只試一個</span></h3>' + queued.map(it => card(it, '<div class="row">' + btn(it, 'drop', '不要試') + '</div>')).join('') : '')
-    + '<p class="note rs-guard">守門：好評掉到 70% 以下或退訂變多，實驗就停，數字再好也停</p></div>';
-  // ---- 學到的 ----
-  const doneItems = plan.filter(x => x.status === 'done' || (x.status === 'dropped' && x.outcome === 'stopped')).slice().reverse();
-  const OUTI = { worked: '✅', no_effect: '➖', worse: '↩️', stopped: '⏹', adopted: '✔' };
-  const learned = doneItems.map(it => '<li><span class="rs-li">' + (OUTI[it.outcome] || '•') + '</span><span><b>' + esc(it.title) + '</b>　' + esc(it.outcome === 'stopped' ? '你停掉了' : (OUTCOME[it.outcome] || ['看不出來'])[0]) + (it.result ? '：' + esc(it.result) : '') + '</span></li>')
-    .concat((bot.playbook || []).filter(p => p.status === '採用' || p.status === '不採用').map(p => '<li><span class="rs-li">' + (p.status === '採用' ? '✅' : '✗') + '</span><span>' + esc(p.rule) + '　<span class="note">寫稿規則・' + p.status + '</span></span></li>'));
-  const learnCard = '<div class="card"><h2>學到的</h2>'
-    + (learned.length ? '<ul class="rs-learned">' + learned.slice(0, 6).join('') + '</ul>' + more('還有 ' + (learned.length - 6) + ' 項', learned.length > 6 ? '<ul class="rs-learned">' + learned.slice(6).join('') + '</ul>' : '') : '<p class="empty">第一個實驗結束後會出現在這裡</p>') + '</div>';
-  // ---- 參考：成熟的同類型產品（收起來；它們是計畫的依據，不是另一份報告）----
-  const ch = (bot.channels || []).filter(c => c.subscribers).sort((a, b) => b.subscribers - a.subscribers);
-  const LANGC = { zh: 'var(--s1)', en: 'var(--s2)' };
-  const ytRow = c => ({ label: c.name, href: 'https://www.youtube.com/' + c.handle, value: c.subscribers, c: LANGC[c.lang] || 'var(--s3)',
-      sub: 'Shorts 一支中位數 ' + compact(c.median) + (c.best ? '・這週最好 ' + compact(c.best.views) + '（' + c.best.ratio + ' 倍）' : ''), tip: c.name + '（YouTube 訂閱）' });
-  const ps = (bot.peers && bot.peers.peers) || [];
-  const peerRow = p => '<div class="rs-peer"><div class="rs-ph"><b>' + (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.name) + '</a>' : esc(p.name)) + '</b>'
-      + '<span class="rs-pf">' + (p.followers != null ? '<b>' + compact(p.followers) + '</b>' : '<span class="note">查不到</span>') + '</span></div>' + (p.learn ? '<p class="rs-learn">' + esc(p.learn) + '</p>' : '') + '</div>';
-  const bm = (g && g.benchmark) || [];
-  const refCard = (bm.length || ps.length || ch.length) ? '<div class="card"><h2>參考：成熟的同類型產品　<span class="note">計畫的依據</span></h2>'
-    + li(bm.slice(0, 3))
-    + more('同類型產品（' + ps.length + ' 個' + (bot.peers && bot.peers.updated ? '・' + esc(md(bot.peers.updated).replace(/（.）/, '')) + ' 查' : '') + '）', ps.length ? '<div class="rs-peers">' + ps.map(peerRow).join('') + '</div>' : '')
-    + more('YouTube 頻道訂閱數（' + ch.length + ' 個）', ch.length ? legendHTML([['中文頻道', LANGC.zh], ['英文頻道', LANGC.en]]) + hbars(ch.map(ytRow), ' 位') : '') + '</div>' : '';
-  // 每週一自動做的事：下一次、上一次做了什麼、寫稿實驗自動開始的條件（量到幾支）
-  const tpe = Date.now() + 8 * 3600e3, dTp = new Date(tpe), dow = dTp.getUTCDay(), mins = dTp.getUTCHours() * 60 + dTp.getUTCMinutes();
-  const addD = (8 - dow) % 7 || (mins < 600 ? 0 : 7), nextMon = new Date(tpe + addD * 864e5).toISOString().slice(0, 10);
-  const cov = (bot.learning && bot.learning.coverage && bot.learning.coverage.shorts_with_24h) || 0, auto = bot.auto || null;
-  const stale = g && g.date < dayShift(T, -8);
-  const cyc = [['00:00', '抓數字、重算出片邏輯'], ['10:00', '週報：成長研究、讀者之聲、學到什麼']];  // 寫稿、影片做法的實驗 2026-12-05 起每天比，在〈自動迭代〉
-  const autoCard = '<div class="card rs-auto"><div class="rs-ah"><h2>每週一自動執行</h2><span class="rs-nx">下一次 <b>' + md(nextMon) + ' 10:00</b></span></div>'
-    + '<ol class="rs-cyc">' + cyc.map(([t, d]) => '<li>' + (t ? '<b>' + t + '</b>' : '') + d + '</li>').join('') + '</ol>'
-    + '<div class="rs-last">' + (g ? '<span>上一次 ' + md(g.date) + '</span>' + (stale ? '<span class="rs-warn">超過一週沒有更新，上週一可能沒跑完</span>' : '') : '<span>還沒跑過</span>')
-    + '</div>'
-    + '</div>';
-  // ---- AI 自動改進：2026-12-05 搬到〈自動迭代〉分頁（使用者：「這是我目前流量的重中之重」），這裡留一張連過去的小卡 ----
-  const labLink = '<div class="card hl it-link"><div class="rs-ah"><h2>自動迭代</h2><button class="btn pri" type="button" data-go="iterate">打開 →</button></div>'
-    + '</div>';
-  // ---- 每週模仿檢討（使用者 2026-12-02：最重要的就是模仿；學習對象不限一個帳號）----
-  const im = bot.imitation || {}, L = im.latest;
-  const tz8 = Date.now() + 8 * 3600e3, d8 = new Date(tz8), w8 = d8.getUTCDay(), m8 = d8.getUTCHours() * 60 + d8.getUTCMinutes();
-  const nextIm = new Date(tz8 + ((8 - w8) % 7 || (m8 < 690 ? 0 : 7)) * 864e5).toISOString().slice(0, 10);
-  const num = v => v == null || v === '' ? '' : typeof v === 'number' ? compact(v) : esc(String(v));
-  const imRow = (x, studied) => '<li><span class="rs-li">' + (studied ? '🔍' : '•') + '</span><span><b>' + esc(x.name || '') + '</b>　'
-    + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title || '影片') + '</a>' : esc(x.title || ''))
-    + '<span class="note">　' + [x.views != null ? num(x.views) + (typeof x.views === 'number' ? ' ' : '') + '次觀看' : '', x.reactions != null ? num(x.reactions) + ' 個讚' : '', x.shares != null ? num(x.shares) + ' 次分享' : '', x.age ? esc(x.age) + '前' : ''].filter(Boolean).join('・') + '</span>'
-    + (x.note ? '<br><span class="note">' + esc(x.note) + '</span>' : '') + '</span></li>';
-  const STI = { awaiting: '⏳ 樣片在分支，等你說可以', ab: '🧪 已排 A/B，用我們的追蹤驗證', merged: '✅ 已上線', dropped: '✗ 不採用', none: '這週沒有要改的' };
-  const studiedSet = new Set(((L && L.studied) || []).map(x => x.url || x.title));
-  // ---- 起號成長排行（使用者 2026-12-05：找起號成長最好、類型跟我們相似的來模仿）：tool/growth_rank.js 算的，模仿檢討從前 3 名（★）挑學習對象 ----
-  const GR = bot.growthRank || { rows: [] };
-  const grHow = r => r.basis === 'measured' ? '實測：' + md(r.from.date) + ' 起 ' + r.from.days + ' 天' : r.basis === 'estimated' ? '估計：開始發片 ' + r.from.days + ' 天' : '還沒有數字';
-  const grRow = r => '<tr' + (r.ours ? ' class="note"' : '') + '><td>' + (r.rank ? (r.learn ? '★ ' : '') + '#' + r.rank : r.ours ? '對照' : '—') + '</td><td><b>' + (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.name) + '</a>' : esc(r.name)) + '</b>'
-    + (r.note ? '<br><span class="note">' + esc(r.note) + '</span>' : !r.eligible && !r.ours && r.per_day != null ? '<br><span class="note">' + (!r.peer ? '不是同類' : '不算起號不久') + '，不排名</span>' : '') + '</td>'
-    + '<td class="num">' + (r.followers == null ? '—' : compact(r.followers)) + '</td><td class="num">' + (r.per_day == null ? '—' : '+' + compact(r.per_day)) + '</td><td class="note">' + grHow(r) + (r.as_of ? '・' + md(r.as_of) + ' 記' : '') + '</td></tr>';
-  const growCard = '<div class="card"><div class="rs-ah"><h2>起號成長排行</h2><span class="rs-nx">每週一模仿檢討更新</span></div>'
-    + '<details class="how"><summary>怎麼算</summary><p class="note">同類、起號不久（開始發片半年內或追蹤不到 3 萬）的帳號，依每天增加的追蹤排，不看觀看數。★ 前 3 名是這週的學習對象。兩次紀錄相隔 5 天以上就用實測，不然用「追蹤數 ÷ 開始發片天數」估計</p></details>'
-    + (GR.rows.length ? '<div class="q-w"><table class="tbl"><tr><th>排名</th><th>帳號</th><th class="num">追蹤</th><th class="num">每天</th><th>怎麼算</th></tr>' + GR.rows.map(grRow).join('') + '</table></div>' : '<p class="empty">名單還是空的</p>')
-    + ((GR.missing || []).length ? '<p class="note" style="margin:10px 0 0">下次模仿檢討要記追蹤數：' + GR.missing.map(esc).join('、') + '</p>' : '') + '</div>';
-  const imCard = '<div class="card"><div class="rs-ah"><h2>每週模仿檢討</h2><span class="rs-nx">下一次 <b>' + md(nextIm) + ' 11:30</b></span></div>'
-    + '<details class="how"><summary>怎麼做</summary><p class="note">在你電腦上的 Claude 排程：每週先記〈起號成長排行〉每個帳號的追蹤數，從成長最快的同類帳號挑學習對象，逐格拆解、和我們並排比。寫稿的差距排進 A/B 用我們的追蹤驗證，影片做法做成樣片給你決定。熱門影片只當題材參考（2026-12-05 起）</p></details>'
-    + (L ? '<p class="rs-head">' + esc(L.summary || '') + '</p><p class="note">' + md(L.date) + (L.scope ? '・' + esc(L.scope) : '') + '</p>'
-        + (L.ours ? '<p class="rs-aud"><b>我們這週</b>　' + esc(L.ours.text || '') + '</p>' : '')
-        + ((L.top || []).length ? '<h3 class="rs-h3">這週最值得學　<span class="note">🔍＝逐格拆解過</span></h3><ul class="rs-learned">' + L.top.slice(0, 5).map(x => imRow(x, studiedSet.has(x.url || x.title))).join('') + '</ul>'
-            + more('其他 ' + Math.max(0, L.top.length - 5) + ' 支', L.top.length > 5 ? '<ul class="rs-learned">' + L.top.slice(5).map(x => imRow(x, studiedSet.has(x.url || x.title))).join('') + '</ul>' : '') : '')
-        + ((L.gaps || []).length ? '<h3 class="rs-h3">最大的差距</h3><ol class="rs-stepsl">' + L.gaps.slice(0, 3).map(gp => '<li>' + esc(gp.text) + (gp.evidence ? '<br><span class="note">' + esc(gp.evidence) + '</span>' : '') + '</li>').join('') + '</ol>' : '')
-        + ((L.scores || []).length ? more('評分表（1–5 分）', '<table class="tbl"><tr><th>項目</th><th class="num">學習對象</th><th class="num">我們</th><th>說明</th></tr>' + L.scores.map(sc => '<tr><td>' + esc(sc.item) + '</td><td class="num">' + esc(sc.best ?? '') + '</td><td class="num">' + esc(sc.ours ?? '') + '</td><td class="note">' + esc(sc.note || '') + '</td></tr>').join('') + '</table>') : '')
-        + (L.change ? '<p class="rs-state">' + (STI[L.change.status] || esc(L.change.status || '')) + (L.change.what ? '：' + esc(L.change.what) : '')
-            + (L.change.branch && L.change.status === 'awaiting' ? '　<a href="https://github.com/Shawn0604/podcast-collection/compare/main...' + encodeURIComponent(L.change.branch) + '" target="_blank" rel="noopener">看改了什麼 ↗</a>' : '') + '</p>' : '')
-      : '<p class="empty">第一次會在 ' + md(nextIm) + ' 跑</p>')
-    + ((im.history || []).length ? more('之前幾次', '<ul class="rs-learned">' + im.history.map(h => '<li><span class="rs-li">' + (h.status === 'merged' ? '✅' : h.status === 'dropped' ? '✗' : '•') + '</span><span>' + md(h.date) + '　' + esc(h.summary || '') + '</span></li>').join('') + '</ul>') : '')
-    + (im.criteria ? more('學習對象怎麼挑', '<p>' + esc(im.criteria.format || '') + '・' + esc(im.criteria.content || '') + '</p><p>' + esc(im.criteria.rank || '') + '</p>'
-        + ((im.benchmarks || []).concat(im.candidates || []).length ? '<ul class="rs-learned">' + (im.benchmarks || []).map(b => '<li><span class="rs-li">★</span><span><b>' + esc(b.name) + '</b>　<span class="note">' + esc(b.why || '') + '</span></span></li>').join('')
-            + (im.candidates || []).map(b => '<li><span class="rs-li">☆</span><span><b>' + esc(b.name) + '</b>　<span class="note">' + esc(b.why || '') + '</span></span></li>').join('') + '</ul><p class="note">★ 連續上榜的固定對象・☆ 候選</p>' : '')) : '')
-    + '</div>';
-  main.innerHTML = head + labLink + board + funnel + backlogCard + decideCard + tryCard + learnCard + growCard + imCard + autoCard + refCard;  // 2026-12-05：AI 自動改進放最上面；每週一自動執行、模仿檢討移到下面
-  wireTips(main);
-  main.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { show(b.dataset.go); window.scrollTo(0, 0); });
-  main.querySelectorAll('[data-plan]').forEach(b => b.onclick = async () => {
-    const a = b.dataset.a, it = plan.find(x => x.id === b.dataset.plan) || {};
-    const w = a === 'start' ? ['開始執行「' + it.title + '」', (PLAN_TYPE[it.type] || [])[1] || '', '開始執行', '開始']
-      : a === 'drop' ? (it.status === 'measuring' ? ['停止「' + it.title + '」', '規則會改回開始前，明天起照舊寫', '停止', '停止'] : it.status === 'running' ? ['取消「' + it.title + '」', '會記成不做，之後不會再提同一個', '取消執行', '取消'] : ['不試「' + it.title + '」', '之後不會再提', '不要試', '送出'])
-      : ['「' + it.title + '」做完了', '之後 14 天看效果', '做完了', '送出'];
-    const lock = on => main.querySelectorAll('[data-plan="' + b.dataset.plan + '"]').forEach(x => x.disabled = on);
-    const res = await FMSure.go({ key: 'plan:' + b.dataset.plan, title: w[0], lines: w[1], yes: w[2], doing: w[3], start: () => lock(true), run: () => FMSure.post('plan', { id: b.dataset.plan, action: a }) });
-    if (!res) return;
-    if (!res.ok) main.querySelectorAll('[data-plan="' + b.dataset.plan + '"]').forEach(x => x.disabled = false);
-    else b.closest('.rs-item').insertAdjacentHTML('beforeend', '<p class="rs-state">已送出，約 3 分鐘後這一頁會更新，Telegram 也會通知</p>');
-  });
-}
-
 // ===== 助理：值班助理、學習循環、週一週報（使用者 2026-11-28：後台也要看得到這兩天加的助理）=====
 // 資料：值班助理的記憶（/admin/api/health → Apps Script healthState）、網站部署時整理的 /admin/data/bot.json（tool/admin_bundle.js）
 const ITEM_NAME = { zh: '中文版', en: '英文版', 'en-asia': '英文亞洲版', 'en-europe': '英文歐洲版', 'en-americas': '英文美洲版', asia: '寄給亞洲讀者', europe: '寄給歐洲讀者', americas: '寄給美洲讀者',
@@ -3115,9 +2919,9 @@ async function renderMSet(force) {
 // 2026-12-25 使用者同意「選單收乾淨」：10 項變 8 項，沒有列在選單、只能打網址的 8 頁併進最接近的一項（研究有等他決定的提案，不能找不到）。每一頁都要在這裡，tool/test_admin_nav.js 會檢查
 const NAV_FIVE = [['home', '首頁', [['首頁', ['home']]]],
   ['content', '內容', [['發文時間表', ['schedule']], ['影片', ['videos']], ['運作流程', ['flow', 'today', 'log', 'how']]]],
-  ['data', '數據', [['影片品質', ['quality', 'researcher', 'topics', 'research', 'iterate', 'assist']], ['成果', ['reach', 'audience']], ['訂閱者', ['subs', 'growth', 'feedback', 'menu']]]],
+  ['data', '數據', [['影片品質', ['quality', 'researcher', 'topics', 'iterate', 'assist']], ['成果', ['reach', 'audience']], ['訂閱者', ['subs', 'growth', 'feedback', 'menu']]]],
   ['set', '設定', [['設定', ['team', 'quota']]]]];
-const PAGE_NAME = { home: '首頁', quality: '影片品質', researcher: '研究員', quota: '額度', flow: '出片流程', topics: '選題', iterate: '自動迭代', research: '研究', schedule: '發文時間表', videos: '影片', reach: '成果', audience: '受眾',
+const PAGE_NAME = { home: '首頁', quality: '影片品質', researcher: '研究員', quota: '額度', flow: '出片流程', topics: '選題', iterate: '自動迭代', schedule: '發文時間表', videos: '影片', reach: '成果', audience: '受眾',
   mhome: '首頁', mqueue: '排程', mposts: '文章', msrc: '追蹤頻道', mset: '設定',
   subs: '訂閱者', growth: '訂閱人數', feedback: '讀者意見', menu: '主題熱度', today: '今天的流程', log: '每日紀錄', assist: '助理', team: '管理者', how: '整個專案' };
 // 供應鏈分析：頂條切換平台，左邊選單換成這一組
@@ -3127,15 +2931,17 @@ const PF_NAME = { five: '早上五分鐘', morning: '供應鏈分析' };
 let PF = (() => { try { return localStorage.getItem('fm_admin_last') === 'morning' ? 'morning' : 'five'; } catch (e) { return 'five'; } })();
 let NAV = NAV_FIVE, ENTRIES = [], PAGES = [];
 const entryOf = id => ENTRIES.find(e => e[1].includes(id));
-const TABS = { home: renderHome, quality: renderQuality, researcher: renderResearcher, quota: renderQuota, topics: renderTopics, schedule: renderSchedule, today: renderToday, audience: renderAudience, subs: renderSubs, growth: renderGrowth, videos: renderVideos, reach: renderReach, research: renderResearch, iterate: renderIterate, feedback: renderFeedback, menu: renderMenu, log: renderLog, assist: renderAssist, team: renderTeam, how: renderHow, flow: renderFlow, mhome: renderMHome, mqueue: renderMQueue, mposts: renderMPosts, msrc: renderMSrc, mset: renderMSet };
+const OLD_TAB = { research: 'researcher' };  // 拿掉的頁：舊書籤、Telegram 舊訊息的連結帶去接手的那頁
+const TABS = { home: renderHome, quality: renderQuality, researcher: renderResearcher, quota: renderQuota, topics: renderTopics, schedule: renderSchedule, today: renderToday, audience: renderAudience, subs: renderSubs, growth: renderGrowth, videos: renderVideos, reach: renderReach, iterate: renderIterate, feedback: renderFeedback, menu: renderMenu, log: renderLog, assist: renderAssist, team: renderTeam, how: renderHow, flow: renderFlow, mhome: renderMHome, mqueue: renderMQueue, mposts: renderMPosts, msrc: renderMSrc, mset: renderMSet };
 let CUR = '';
 // 頁首高度（手機上分頁會換行），給黏在上面的篩選列用
 const setHH = () => document.documentElement.style.setProperty('--hh', ($('header') ? $('header').offsetHeight : 56) + 'px');
 window.addEventListener('resize', setHH);
-window.addEventListener('hashchange', () => { const t = location.hash.slice(1); if (TABS[t] && t !== CUR) { show(t); window.scrollTo(0, 0); } });  // 右上角帳號選單的連結
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1), t = OLD_TAB[h] || h; if (TABS[t] && t !== CUR) { show(t); window.scrollTo(0, 0); } });  // 右上角帳號選單的連結
 function show(tab) {
   hideTip(); clearTimeout(hideTip.t);
   setHH();
+  tab = OLD_TAB[tab] || tab;
   if (!TABS[tab]) tab = PF === 'morning' ? 'mhome' : 'home';
   const pf = MORNING_TABS.includes(tab) ? 'morning' : 'five';  // 網址是另一個平台的頁面：跟著切過去
   if (pf !== PF) setPF(pf);
@@ -3157,7 +2963,7 @@ function show(tab) {
 // ===== 左邊的選單（2026-12-04，使用者：學 FB 整個後台）=====
 // 像 Facebook 商業套件：桌機固定在左邊，一類一個小標題；手機（1000px 以下）收起來，按左上角 ☰ 打開
 const ICON = { researcher: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L21 21', flow: 'M4 4h6v5H4zM14 15h6v5h-6zM7 9v4a2 2 0 0 0 2 2h5M14 4h6v5h-6zM17 9v6', home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', quality: 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z', topics: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z', iterate: 'M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2', schedule: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h3M8 17h6', videos: 'M4 5h16v14H4zM10 9l5 3-5 3z', reach: 'M4 19V5M4 19h16M7 15l4-4 3 3 5-6', audience: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .7 3 2.8 3 6',
-  growth: 'M4 19h16M7 16V11M12 16V7M17 16V4', research: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3', subs: 'M4 6h16M4 12h16M4 18h10', feedback: 'M4 5h16v11H9l-5 4z', menu: 'M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 2 3 3 3 0-2 0-4 0-6z',
+  growth: 'M4 19h16M7 16V11M12 16V7M17 16V4', subs: 'M4 6h16M4 12h16M4 18h10', feedback: 'M4 5h16v11H9l-5 4z', menu: 'M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 2 3 3 3 0-2 0-4 0-6z',
   today: 'M5 6h6v5H5zM13 13h6v5h-6zM8 11v4h5', log: 'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5', assist: 'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z', team: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', how: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5v.5' };
 const iconSVG = id => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' + (ICON[id] || ICON.how) + '"/></svg>';
 Object.assign(ICON, { site: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5', mhome: ICON.home, mqueue: ICON.schedule, mposts: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5', msrc: ICON.videos, mset: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4z' });
@@ -3209,7 +3015,7 @@ $('#side').addEventListener('click', e => { const b = e.target.closest('button[d
 // 每一頁的資料都是打開時向後台 API 即時讀的；這裡顯示這一頁用到的資料最舊是什麼時候讀的，按一下全部重讀。
 // 正在讀（任何一個 get）時轉圈、寫「更新中…」。畫面開著時每 5 分鐘自動重讀一次（有對話框、側欄打開或正在打字時不動，訂閱者、管理者頁有自己的背景更新也不動）
 const TAB_SRC = { mhome: ['morning'], mqueue: ['morning'], mposts: ['morning'], msrc: ['morning'], mset: ['morning'], home: ['overview', 'jobs', 'reach'], schedule: ['overview', 'jobs', 'reach'], videos: ['reach'], audience: ['reach'], today: ['overview', 'jobs'], log: ['overview', 'jobs'], subs: ['subscribers'], growth: ['overview'], reach: ['reach', 'overview'], research: ['reach', 'overview', 'feedback'], feedback: ['feedback'], menu: ['menu'], assist: ['health'], team: ['team'], how: [], flow: [] };
-const AUTO_TABS = ['mhome', 'mqueue', 'mposts', 'msrc', 'home', 'iterate', 'schedule', 'audience', 'today', 'log', 'growth', 'videos', 'reach', 'research', 'feedback', 'menu', 'assist'];
+const AUTO_TABS = ['mhome', 'mqueue', 'mposts', 'msrc', 'home', 'iterate', 'schedule', 'audience', 'today', 'log', 'growth', 'videos', 'reach', 'feedback', 'menu', 'assist'];
 let REFRESHING = false;
 var FRESH_READY = true;  // var：在宣告之前讀到的是 undefined，不會出錯
 function freshLabel() {
