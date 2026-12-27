@@ -31,7 +31,7 @@ const SLOTS = {
   // 第 6 支只有 12/19、12/20 發過（Code.gs CLIP_PLAN_SOLO）；12/21 起做好但不發
   clip10: { name: '精華 10', kind: 'clip', until: '2026-12-21', at: d => tzAt(d, 21, 0, TPE), hrs: 3, from: SOLO_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: subB },
   mailAsia: { name: '每日報', kind: 'mail', mode: 'live', wave: 'asia', at: d => tzAt(d, 8, 0, TPE), hrs: 1.75, sub: '寄給亞洲讀者' },
-  post: { name: '圖文', kind: 'post', at: d => tzAt(d, 8, 0, TPE), hrs: 2, from: '2026-11-18', keys: d => liveOn((d => d >= EN_REGIONAL_FROM ? SOCIAL.filter(p => p[0] !== 'telegram-en') : SOCIAL)(d), d), sub: '每日報圖卡' },
+  post: { name: '圖文', kind: 'post', at: d => tzAt(d, 8, 0, TPE), hrs: 2, from: '2026-11-18', ok: d => SOCIAL.some(p => !postStopped(p[0], d)), keys: d => liveOn((d => d >= EN_REGIONAL_FROM ? SOCIAL.filter(p => p[0] !== 'telegram-en') : SOCIAL)(d), d), sub: '每日報圖卡' },
   shortA: { name: '早上影片', kind: 'video', at: d => tzAt(d, 8, 30, TPE), hrs: 3, from: '2026-11-24', keys: d => liveOn((d => withYT(SHORT, 'youtube-shorts', d))(d), d), ok: shortDay, sub: '中文短影音' },
   // 精華 1：12/7 那支起改成隔天 6 點發（d＝影片那天；以前是當天 9 點，接在完整版後面 Facebook 幾乎不推）
   // 12/15 起（again）：精華 1＝早上那支最好的一段，當天 20 點；精華 5＝傍晚那支最好的一段，隔天 6 點（使用者 2026-12-14「好，照 7 點改」）

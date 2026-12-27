@@ -15,7 +15,13 @@ const SOCIAL = [
 // 後台與值班助理也不再等它們。tool/send_mail.js、tool/short_post.js 照這裡跳過。值班助理私訊使用者的 Telegram 不受影響。要恢復就把 from 清成 ''
 const SOCIAL_STOP = { from: '2026-12-12', prefixes: ['telegram', 'threads', 'instagram'] };
 const socialStopped = (key, date) => !!SOCIAL_STOP.from && String(date) >= SOCIAL_STOP.from && SOCIAL_STOP.prefixes.some(p => String(key).startsWith(p));
-const liveOn = (list, date) => list.filter(p => !socialStopped(p[0], date));
+// Facebook 每天早上的圖文 2026-12-28 起停發（使用者 2026-12-27：「停 FB 圖文…後台一起改，短片不動」；圖卡照做，改給訂閱者）：11/15 起 45 則，一則中位數 4 次觀看、最多 24 次。
+// 不能把 facebook 加進 SOCIAL_STOP：那邊比的是開頭，facebook-video、facebook-clip（短影音）會一起停。這裡只認 'facebook' 這一個 key（圖文）。
+// 圖文的平台全部停了，tool/send_mail.js 就不等圖卡、不貼（postsOn）。要恢復就把 FB_POST_STOP 清成 ''
+const FB_POST_STOP = '2026-12-28';
+const postStopped = (key, date) => socialStopped(key, date) || (key === 'facebook' && !!FB_POST_STOP && String(date) >= FB_POST_STOP);
+const postsOn = date => ['threads', 'facebook', 'instagram'].some(k => !postStopped(k, date));
+const liveOn = (list, date) => list.filter(p => !postStopped(p[0], date));
 // 短影音（tool/short_post.js 寫入同一張「社群紀錄」）
 const SHORT = [['threads-video', 'Threads'], ['facebook-video', 'Facebook'], ['instagram-reels', 'IG Reels'], ['telegram-zh-video', 'TG 中文']];
 // 英文短影音（同一組帳號，Telegram 是英文頻道；紐約早上 8 點由 Apps Script 觸發發文）
@@ -159,6 +165,7 @@ function dayItems(date, now, c) {
     mail('asia', '亞洲', 'asia', 'live', TPE, '台北早上，出刊就寄', 8, 9, 45),
     mail('europe', '歐洲', 'europe', 'live-europe', LDN, '倫敦早上 8–10 點', 8, 10),
     mail('americas', '美洲', 'americas', 'live-americas', NYC, '紐約早上 7–10 點', 7, 10),
+    SOCIAL.every(p => postStopped(p[0], date)) ? { key: 'social', node: '圖文', label: '社群圖文', group: 'social', kind: 'plat', date, start: T(8, 0), deadline: T(10, 0), na: true, short: '已停發', why: '社群圖文 12/28 起全部停發（Threads、Instagram、Telegram 12/12 起，Facebook 12/28 起）；短影音照常', targets: [] } :
     { key: 'social', node: '圖文', label: '社群圖文', group: 'social', kind: 'plat', date, start: T(8, 0), deadline: T(10, 0), since: '2026-11-18', waiting: !zhOut, targets: plat(regional ? SOCIAL.filter(p => p[0] !== 'telegram-en') : SOCIAL) },
     // 2026-12-02 起改成 v6 動畫解說，每天一支（使用者 2026-12-02：額度夠就每天發）。v6 要查資料、逐格畫面，期限放寬到 11:30；
     // shortDay() 留著：以後要改成只有某幾天做，改 SHORT_DAYS 就好，其他天顯示「今天沒有排」
@@ -319,5 +326,5 @@ function weekPosts(posts, now) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { weekViews, vsPrev, weekPosts, FOLLOW_GOAL, goalPace, planFix, fixFor, todoBusy, todoFixed, withYT, SOLO_FROM, soloClip, soloPosted, clipName, SHORTS1203_FROM, SOCIAL, SOCIAL_STOP, socialStopped, liveOn, SHORT, SHORT_EN, SHORT_B, SHORT_B_FROM, SCHED7_FROM, isBRun, CLIPS, CLIPS_FROM, CLIPS8_FROM, CLIPS_STOP_AT, CLIPS_STOP_FROM, CLIPS_RESUME_AT, CLIPS2_FROM, CLIPS3_FROM, FB_LONG_STOP, fbLongStopped, clipsStopped, YOUTUBE_FROM, SHORT_EN_PAUSE, enPaused, SHORT_EN_STOP, enStopped, EN_AMERICAS_STOP, amStopped, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, OWNER_TZ, ownerHm, readerErr, waveRuns, dayItems, judge, dayVerdict };
+  module.exports = { weekViews, vsPrev, weekPosts, FOLLOW_GOAL, goalPace, planFix, fixFor, todoBusy, todoFixed, withYT, SOLO_FROM, soloClip, soloPosted, clipName, SHORTS1203_FROM, SOCIAL, SOCIAL_STOP, socialStopped, FB_POST_STOP, postStopped, postsOn, liveOn, SHORT, SHORT_EN, SHORT_B, SHORT_B_FROM, SCHED7_FROM, isBRun, CLIPS, CLIPS_FROM, CLIPS8_FROM, CLIPS_STOP_AT, CLIPS_STOP_FROM, CLIPS_RESUME_AT, CLIPS2_FROM, CLIPS3_FROM, FB_LONG_STOP, fbLongStopped, clipsStopped, YOUTUBE_FROM, SHORT_EN_PAUSE, enPaused, SHORT_EN_STOP, enStopped, EN_AMERICAS_STOP, amStopped, SHORT_V6_FROM, SHORT_DAYS, shortDay, isEnRun, tpDate, tpTime, TPE, LDN, NYC, EN_REGIONAL_FROM, tzAt, hm, OWNER_TZ, ownerHm, readerErr, waveRuns, dayItems, judge, dayVerdict };
 }

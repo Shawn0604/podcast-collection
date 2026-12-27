@@ -154,6 +154,8 @@ if (require.main === module) {
     const issue = th.issueOf(require('./takeaways').withSummary(JSON.parse(fs.readFileSync(path.join(root, dir, 'sections.json'), 'utf8')), path.join(root, dir)));
     if (cmd === 'preview') { const p = th.threadsPost(issue, 'facebook'); console.log(p.text + '\n\n' + FOLLOW + '\n\n（連結預覽：' + p.link + '）'); return; }
     if (cmd === 'post') {
+      // 2026-12-28 起圖文停發：手動補貼、值班助理重發、AI 助理的重發按鈕都走這裡，一起擋（短影音是 tool/short_post.js，不受影響）
+      if (require('../site/admin/rules.js').postStopped('facebook', issue.date)) { console.log('Facebook 圖文已停發（site/admin/rules.js FB_POST_STOP），不貼'); return; }
       const page = loadPage(process.env);
       if (!page) throw new Error('還沒有粉專權杖：先跑 setup，或設定 FB_PAGE_TOKEN');
       const image = await th.socialImage(issue.date);

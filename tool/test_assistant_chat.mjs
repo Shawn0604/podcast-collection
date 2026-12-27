@@ -25,6 +25,9 @@ assert.deepStrictEqual(AI.parseAction('ai:m:americas').inputs, { mode: 'live', w
 assert.deepStrictEqual([AI.parseAction('ai:p:instagram').wf, AI.parseAction('ai:p:instagram').inputs], ['facebook.yml', { action: 'ig-post' }]);
 assert.strictEqual(AI.parseAction('ai:s').wf, 'site.yml');
 for (const bad of ['ai:m:mars', 'ai:p:tiktok', 'ai:s:x', 'ai:x', 'fx:m:a', '']) assert.strictEqual(AI.parseAction(bad), null, bad);
+// 圖文全部停發（2026-12-28 起）後，不再提供重發圖文
+const hasRepost = t => AI.actionTools(Date.parse(t)).some(x => x.name === 'propose_repost');
+assert.deepStrictEqual([hasRepost('2026-12-27T04:00:00Z'), hasRepost('2026-12-28T04:00:00Z')], [true, false]);
 // 所有按鈕資料都在 Telegram 的 64 位元組內
 for (const w of Object.keys(AI.WAVES)) assert.ok(Buffer.byteLength(AI.actionButton('propose_resend', { wave: w }).callback_data) <= 64);
 // 說話方式寫進系統提示

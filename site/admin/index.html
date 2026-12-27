@@ -848,7 +848,7 @@ function todayTips(o, jobs, today, issueOk, wd) {
 // ===== 自動排程：每個自動工作什麼時候跑、最近一次結果 =====
 const SCHED = [
   { when: '每天 08:00、14:00', name: '寫日報和影片稿', last: 'issue', how: 'Claude 雲端排程（routine）：08:00 寫中文版、英文亞洲版和早上影片稿，14:00 寫英文歐洲版和傍晚 6 支獨立短片的稿' },
-  { when: '推上就寄、09:30 備援', name: '寄給亞洲讀者、社群圖文', wf: 'mail.yml' },
+  { when: '推上就寄、09:30 備援', name: '寄給亞洲讀者', wf: 'mail.yml' },
   { when: '稿子推上後', name: '中文短影音', wf: 'short.yml', how: '早上一支 60–85 秒的完整版，傍晚 6 支 10–13 秒的獨立短片（發 5 支）；發到 Facebook、YouTube，做法看〈出片流程〉' },
   { when: '倫敦 8 點、紐約 7 點', name: '寄給歐洲、美洲讀者', last: 'waves', how: 'Apps Script 每小時檢查一次（waveTick）' },
   { when: '每期推上後', name: '市場表換成當天數字', wf: 'markets.yml', how: 'Yahoo Finance；換好推回去並重新部署網站（寄信前也會再換一次）' },
@@ -1983,7 +1983,7 @@ async function renderLog() {
         + x.items.map((it, k) => '<div class="ddi">' + pill(x.st[k]) + ' <b>' + it.label + '</b>　' + (x.st[k] === 'ok' || x.st[k] === 'na' || x.st[k] === 'none' ? itemSum(it, x.st[k], now) : '<div class="it-d">' + itemDetail(it, x.st[k], now) + '</div>') + '</div>').join('')
         + '</td></tr>';
     }).join('') + '</table></div><p class="note" style="margin:8px 0 0">' + Object.keys(STATES).map(k => STATES[k].i + ' ' + STATES[k].t).join('・')
-    + '・數字是完成／應完成（平台或讀者）・Email、LINE 是當天所有正式寄送的合計（含各時段、補寄、單獨重寄）・社群圖文從 11/18、英文短影音從 11/23、中文短影音從 11/24、英文歐洲版／美洲版與 TG 英文（美洲版）從 11/26 開始有紀錄</p></div>';
+    + '・數字是完成／應完成（平台或讀者）・Email、LINE 是當天所有正式寄送的合計（含各時段、補寄、單獨重寄）・社群圖文從 11/18（12/28 起全部停發）、英文短影音從 11/23、中文短影音從 11/24、英文歐洲版／美洲版與 TG 英文（美洲版）從 11/26 開始有紀錄</p></div>';
   const q = o.lineQuota, gmail = o.runs.filter(r => r.date === o.today).reduce((n, r) => n + (Number(r.sent) || 0), 0);
   const meter = (used, limit) => { const p = limit ? Math.min(100, Math.round(used / limit * 100)) : 0; return '<div class="meter ' + (p >= 90 ? 'hot' : p >= 70 ? 'warm' : '') + '"><i style="width:' + p + '%"></i></div>'; };
   const lineReaders = o.byChannel.line + o.byChannel.both, perMonth = lineReaders * 30;
@@ -2376,7 +2376,7 @@ function renderHow() {
     + col('④ 讀者收到', [
       box('out', 'Email、LINE', '照每個人勾的區塊、語言、所在地，在當地早上收到'),
       box('out', '網站 fiveminute.today', '每一期的網頁、PDF、往期內容'),
-      box('out', 'Facebook、YouTube', '早上一支完整版、傍晚起五支獨立短片；Facebook 另有一則圖文。做法看' + go('flow', '出片流程'))])
+      box('out', 'Facebook、YouTube', '早上一支完整版、傍晚起五支獨立短片。做法看' + go('flow', '出片流程'))])
     + '</div>'
     + '<p class="hw-h" style="margin-top:18px">⑤ 自己檢查、自己學</p><div class="hw-svc">'
     + box('ai', '值班助理（每小時）', '用' + go('today', '今天的流程') + '同一套規則檢查；補寄、重發、重新部署這類安全的自己修；其他叫醒 Claude 查原因，Telegram 私訊你附對話連結')
@@ -2396,7 +2396,7 @@ function renderHow() {
   const tl = [
     [at(2, 17), '', 'data', '抓資料', 'Podcast 新集數、YouTube、NBA、官方數據（台北 05:17 再跑一次，以防延遲）'],
     [at(8, 0), '', 'ai', 'Claude 寫早上那一輪', '中文版、英文亞洲版、早上影片稿'],
-    [SLOTS.post.at(D0) + 10 * 60e3, '', 'out', '寄給亞洲讀者、貼圖文', '推上就寄 Email、LINE；Facebook 貼一則圖文'],
+    [SLOTS.post.at(D0) + 10 * 60e3, '', 'out', '寄給亞洲讀者', '推上就寄 Email、LINE'],
     [at(9, 0), '', 'out', '早上影片', '做好就發：Facebook、YouTube'],
     [at(14, 0), '', 'ai', 'Claude 寫下午那一輪', '英文歐洲版、傍晚 6 支獨立短片的稿'],
     [at(8, 0, LDN), '倫敦 08:00', 'out', '寄給歐洲讀者', '中文、英文歐洲版'],

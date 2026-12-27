@@ -421,7 +421,7 @@ async function telegramPost(j, live, lang) {
 
 // 社群發文結果寫進「社群紀錄」（tool/social_log.js），後台「今天」的社群發文卡片讀它。只記正式寄送，測試模式不記
 const { logSocial } = require('./social_log');
-const { socialStopped, amStopped } = require('../site/admin/rules.js');  // 停發的平台（使用者 2026-12-12）
+const { socialStopped, postStopped, postsOn, amStopped } = require('../site/admin/rules.js');  // 停發的平台（使用者 2026-12-12）
 const socialStatus = r => r === 'posted-text' ? 'text' : r === 'posted-fallback' ? 'posted' : r === 'no-image' ? 'failed' : r;
 // 發文失敗（網路或平台一時出錯）：30 秒後再試一次。各平台發之前都會先查今天貼過沒有，所以重試不會重複貼
 const pause = ms => new Promise(r => setTimeout(r, ms));
@@ -476,6 +476,7 @@ async function instagramPost(j) {
 // ===== Facebook 粉絲專頁（tool/facebook.js）=====
 // 和 Threads 一樣：每期發一則，只有中文版、只在正式寄送時。沒有粉專權杖就不發；今天這期貼過就跳過。
 async function facebookPost(j, image) {
+  if (postStopped('facebook', j.date)) { console.log('Facebook 圖文已停發（rules.js FB_POST_STOP），不貼；短影音照常'); return null; }
   try {
     const fb = require('./facebook');
     const page = fb.loadPage(env);
@@ -632,7 +633,9 @@ async function main() {
   }
   // Threads、Facebook 粉專：公開的、大家同一份，只在亞洲時段那次貼。放在寄信之後：
   // 圖卡（/issues/日期/social.png）要等網站部署好才有，最多等 6 分鐘；等不到就發純文字貼文
-  if (social) {
+  // 圖文的平台都停發了（2026-12-28 起）就整段跳過，不用等圖卡
+  if (social && !postsOn(j.date)) console.log('社群圖文都停發了（rules.js），不等圖卡、不貼');
+  else if (social) {
     let image = '';
     try { if (require('./threads').loadToken(env) || require('./facebook').loadPage(env)) image = await require('./threads').socialImage(j.date, 24, 15000); } catch (e) { /* 沒有圖就發純文字 */ }
     console.log(image ? '社群圖卡：' + image : '沒有社群圖卡，發純文字貼文');

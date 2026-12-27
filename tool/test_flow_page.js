@@ -32,4 +32,16 @@ assert.strictEqual(T.slotName('clip6', '2026-12-24'), '獨立短片 2');
 assert.strictEqual(R.soloClip(5, '2026-12-18'), false); assert.strictEqual(R.soloClip(5, '2026-12-19'), true); assert.strictEqual(R.soloClip(3, '2026-12-24'), false);
 // 停發的平台不能算少發
 assert.strictEqual(R.socialStopped('instagram-clip', '2026-12-24'), true); assert.strictEqual(R.socialStopped('facebook-clip', '2026-12-24'), false);
+// Facebook 圖文 12/28 起停發，短影音不能跟著停（使用者 2026-12-27：「短片不動」）
+assert.strictEqual(R.postStopped('facebook', '2026-12-27'), false); assert.strictEqual(R.postStopped('facebook', '2026-12-28'), true);
+for (const k of ['facebook-video', 'facebook-clip', 'youtube-shorts', 'youtube-clip']) assert.strictEqual(R.postStopped(k, '2026-12-28'), false, k + ' 不能停');
+assert.strictEqual(R.socialStopped('facebook', '2026-12-28'), false);  // 後台的 Facebook 數字照抓照顯示
+assert.strictEqual(R.postsOn('2026-12-27'), true); assert.strictEqual(R.postsOn('2026-12-28'), false);
+{ const day = d => R.dayItems(d, Date.parse(d + 'T15:00:00Z'), { OV: { today: '2026-12-29', runs: [], social: { days: [] } }, JOBS: null, ARCH: { zh: new Set([d]), en: new Set(), enR: new Map() } });
+  const pick = (d, k) => day(d).find(x => x.key === k), late = Date.parse('2026-12-29T15:00:00Z');
+  assert.strictEqual(R.judge(pick('2026-12-27', 'social'), late), 'fail');  // 停發前沒貼還是算漏
+  assert.strictEqual(R.judge(pick('2026-12-28', 'social'), late), 'na'); assert.strictEqual(pick('2026-12-28', 'social').short, '已停發');
+  assert.deepStrictEqual(pick('2026-12-28', 'short').targets.map(t => t.label), ['Facebook', 'YouTube']);
+  assert.deepStrictEqual(pick('2026-12-28', 'clips').targets.map(t => t.label), ['Facebook', 'YouTube']); }
+assert.strictEqual(T.SLOTS.post.ok('2026-12-27'), true); assert.strictEqual(T.SLOTS.post.ok('2026-12-28'), false);
 console.log('test_flow_page 通過');
