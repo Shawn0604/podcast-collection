@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+// 供應鏈分析的撰稿工具：Claude 雲端排程（routine/supply-prompt.txt）用，本機改稿也用同一支
+//   node tool/supply_draft.js next       下一支要寫的：印出筆記、文章、查證紀錄的檔名；沒有就印「沒有要寫的」
+//   node tool/supply_draft.js check ID   檢查寫好的文章，有問題就列出來（結束碼 1）
+//   node tool/supply_draft.js done ID    檢查通過才排進 state/watch.json：重寫的留在原本那天，新的排到下一個空的早上
+// 文章檔 notes/watch/日期-影片ID.md：【標題】、內文（一行一件事，幾行一組，組和組之間空一行）、「資料來源：」、每行「名稱｜網址」
+// 查證紀錄 notes/watch/research/日期-影片ID.md：內文出現的每個數字都要在裡面找得到，沒有就不能上線
+'use strict';
+const fs = require('fs'), path = require('path');
+const noPeriod = require('./no_period'), supply = require('./supply_pages'), W = require('./watch');
+
+const ROOT = process.env.SUPPLY_ROOT || path.join(__dirname, '..');
+const STATE = path.join(ROOT, 'state/watch.json');
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
+const files = x => { const base = path.basename(x.notes); return { notes: x.notes, article: 'notes/watch/' + base, research: 'notes/watch/research/' + base }; };
+const nums = s => String(s).replace(/(\d)[,，](?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) || [];
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+const MAX_LINE = 45, MAX_GROUP = 6;  // 手機一行約 20 字：一句最多折兩行多，一組不超過一個畫面的三分之一
+
+function issues(md, research, id) {
+  const out = [], a = supply.parse(md), text = a.blocks.map(b => b.p || b.h || (b.ul || []).join('\n')).join('\n'), n = text.replace(/\s/g, '').length;
+  const [lo, hi] = W.SET.words;
+  if (!a.title) out.push('第一行要是【標題】');
+  else if (a.title.length < 12 || a.title.length > 28 || /[？?！!]/.test(a.title)) out.push('標題要 12–28 字的直述句（現在 ' + a.title.length + ' 字）');
+  if (n < lo || n > hi) out.push('內文要 ' + lo + '–' + hi + ' 字（現在 ' + n + ' 字）');
+  if (a.blocks.some(b => b.h || b.ul)) out.push('不要小標（◆）和列點（・）');
+  if (/。/.test(a.title + text)) out.push('不要用句號');
+  if (/[#＃]\S|\p{Extended_Pictographic}/u.test(text)) out.push('不要 hashtag 和 emoji');
+  const long = text.split('\n').filter(l => l.length > MAX_LINE);
+  if (long.length) out.push('一行只講一件事，這幾行超過 ' + MAX_LINE + ' 字：' + long.map(l => l.slice(0, 14) + '…').join('、'));
+  if (a.blocks.some(b => (b.p || '').split('\n').length > MAX_GROUP)) out.push('一組最多 ' + MAX_GROUP + ' 行，中間空一行');
+  const said = text.match(/(?:這|那|該|原)[支部]影片|影片(?:裡|中|提到|指出)|節目(?:裡|中)|講者|主持人/) || (a.meta.channel && text.includes(a.meta.channel) ? [a.meta.channel] : null);
+  if (said) out.push('內文不要提到影片或頻道（「' + said[0] + '」），出處放資料來源');
+  const other = new Set(a.refs.map(r => host(r.url)).filter(h => h && !/(^|\.)(youtube\.com|youtu\.be)$/.test(h)));
+  if (!a.refs.some(r => r.url.includes(id))) out.push('資料來源要列出原影片');
+  if (other.size < 2) out.push('除了原影片，至少要有 2 個不同網站的來源（現在 ' + other.size + ' 個）');
+  const have = new Set(nums(research)), miss = [...new Set(nums(a.title + '\n' + text))].filter(x => !have.has(x));
+  if (!research) out.push('沒有查證紀錄檔');
+  else if (miss.length) out.push('這些數字在查證紀錄裡找不到：' + miss.join('、'));
+  return out;
+}
+
+function main([cmd, id]) {
+  const st = JSON.parse(fs.readFileSync(STATE, 'utf8'));
+  if (cmd === 'next') {
+    const todo = Object.entries(st.seen).filter(([, x]) => x.todo && x.notes).sort((a, b) => a[1].at.localeCompare(b[1].at));
+    if (!todo.length) return console.log('沒有要寫的');
+    const [k, x] = todo[0], f = files(x);
+    return console.log(['影片ID：' + k, '頻道：' + x.channel, '影片標題：' + x.title, '筆記：' + f.notes, '文章寫到：' + f.article, '查證紀錄寫到：' + f.research, x.file ? '這支之前寫過，這次是重寫，上線日不變' : '', '還有 ' + (todo.length - 1) + ' 支在等'].filter(Boolean).join('\n'));
+  }
+  const x = st.seen[id];
+  if (!/^(check|done)$/.test(cmd || '') || !x || !x.notes) throw new Error('用法：node tool/supply_draft.js next｜check 影片ID｜done 影片ID（影片要先有筆記）');
+  const f = files(x), meta = Object.assign(supply.parse(read(f.notes)).meta, { style: 'research' });
+  // 第一行的資料由程式寫，撰稿的人不用管；大陸用語、句號順手換掉
+  const raw = read(f.article).replace(/^<!--.*-->\n/, ''), cut = raw.search(/^資料來源/m);
+  const body = W.polish(noPeriod.text(cut < 0 ? raw : raw.slice(0, cut))).trim(), md = '<!-- ' + JSON.stringify(meta) + ' -->\n' + body + '\n\n' + (cut < 0 ? '' : raw.slice(cut).trim()) + '\n';
+  const research = fs.existsSync(path.join(ROOT, f.research)) ? read(f.research) : '', bad = issues(md, research, id);
+  if (bad.length) { console.log('還不能上線：\n- ' + bad.join('\n- ')); process.exitCode = 1; return; }
+  if (cmd === 'check') return console.log('檢查通過');
+  const slot = x.slot || (W.nextSlot(st) || {}).iso;
+  if (!slot) throw new Error('30 天內的早上都排滿了');
+  fs.writeFileSync(path.join(ROOT, f.article), md);
+  if (x.file && x.file !== f.article && fs.existsSync(path.join(ROOT, x.file))) fs.rmSync(path.join(ROOT, x.file));
+  Object.assign(x, { at: new Date().toISOString(), file: f.article, head: '【' + supply.parse(md).title + '】', slot, told: false });
+  delete x.todo; delete x.warned;
+  fs.writeFileSync(STATE, JSON.stringify(st, null, 1) + '\n');
+  console.log('排好了：' + slot + ' 早上上線');
+}
+
+if (require.main === module) { try { main(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exit(1); } }
+module.exports = { issues };

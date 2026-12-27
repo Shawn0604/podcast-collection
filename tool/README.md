@@ -41,7 +41,8 @@
 | [fb_thumb.js](fb_thumb.js) | [thumb.yml](../.github/workflows/thumb.yml)（手動） | 把某一天已經發出去的 FB 主影片、精華換成問題型封面；稿子沒有 thumb 的那天，標題寫在 `research/thumbs/日期.json` |
 | [fb_stories.js](fb_stories.js) | [stories.yml](../.github/workflows/stories.yml)（手動） | 查粉專限時動態：每則限動跟在哪支影片後面、是哪裡發的（12/13：Reel 自動冒出的相片限動是 Facebook 自己做的，API 刪不掉，clean 只會報錯） |
 | [post_long.js](post_long.js) | [long.yml](../.github/workflows/long.yml)（手動） | 深度解說長版（學價值股雷達，約 4 分鐘）發到 FB：影片先放 GitHub Release `long-日期`，稿子在 `issues/日期/long/short.json`，換問題型封面＋留言 |
-| [watch.js](watch.js) | [watch.yml](../.github/workflows/watch.yml) | 追蹤頻道的新片整理（2026-12-20）：`data/watch/channels.json` 的頻道（硅谷101、滢洁投資圈）發新片 → Gemini 直接看影片做筆記 → 寫成有故事性的文章 → 存 `notes/watch/`、排到網站〈供應鏈分析〉下一個早上 07:00、私訊 Telegram；`seed` 記下現有影片、`video ID` 重做一支、`due` 檢查該上線的上了沒。見 [docs/watch.md](../docs/watch.md) |
+| [watch.js](watch.js) | [watch.yml](../.github/workflows/watch.yml) | 追蹤頻道的新片整理（2026-12-20）：`data/watch/channels.json` 的頻道發新片 → Gemini 直接看影片做筆記，存 `notes/watch/raw/` 等查證撰稿（2026-12-28 起文章由雲端排程寫，見 supply_draft.js）；`tell` 私訊剛排好的文章，`due` 檢查該上線的上了沒。見 [docs/watch.md](../docs/watch.md) |
+| [supply_draft.js](supply_draft.js) | Claude 雲端排程「供應鏈研究」（[routine/supply-prompt.txt](../routine/supply-prompt.txt)） | 供應鏈分析的撰稿工具（2026-12-28）：`next` 印下一支要寫的、`check` 檢查格式和數字出處、`done` 檢查通過才排上線日 |
 | [supply_pages.js](supply_pages.js) | [build_site.js](build_site.js)（經 seo_pages.js）、[watch.js](watch.js) | 供應鏈分析 /supply/ 與每篇 /supply/上線日/（2026-12-23，只有中文）：讀 `notes/watch/` 和 `state/watch.json`，到了上線時間才做成網頁；另寫 `/supply/index.json`（現在網站上有哪幾篇） |
 | [test_supply.js](test_supply.js) | [docs.yml](../.github/workflows/docs.yml) | 供應鏈分析的離線測試：文章解析、上線時間、一天一篇的排程、頁面內容 |
 | [watch_map.js](watch_map.js) | [watch.js](watch.js)（watch.yml） | 「一張圖看懂」邏輯圖（2026-12-20，粉專時期用的；現在配影片封面，沒有在用）：Gemini 從影片筆記抽 3–4 步因果鏈（JSON）→ 品牌樣式 HTML → Chrome 截成 1080×1350 PNG。本機試：`node tool/watch_map.js 筆記.json 輸出.png`。見 [docs/watch.md](../docs/watch.md) |

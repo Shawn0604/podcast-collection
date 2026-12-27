@@ -6,19 +6,25 @@
 
 使用者 2026-12-23：「我覺得不需要有排程的粉絲團了，排程放在早上五分鐘的網站裡面就好」→ 文章改放 <https://fiveminute.today/supply/>，不再發到粉專「早晨日報」
 
+使用者 2026-12-28：「我不僅只是整理重點，而是去真的深入研究」→ 影片只用來找出該研究的問題，答案另外上網查證，寫成短文。先放後台和網站，「等內容真的穩定了再放到 FB」
+
 ## 怎麼運作
 
 1. [watch.yml](../.github/workflows/watch.yml) 每 3 小時跑 [tool/watch.js](../tool/watch.js)
 2. 讀 [data/watch/channels.json](../data/watch/channels.json) 每個頻道的 YouTube RSS，找 7 天內、還沒處理過的新片；Shorts 和 3 分鐘以下的跳過
-3. 一次只整理 1 支（省 Gemini 額度），其他等下次
-4. Gemini（`gemini-3.8-flash`，忙線依序換 `gemini-3.5-flash`、`gemini-flash-latest`、`gemini-3.5-flash-lite`，每個重試 3 次）直接看 YouTube 影片，低解析度、每 20 分鐘一段做筆記（10 分鐘約 5.5 萬 token），最多看 2 小時
-5. 用筆記寫一篇有故事性的文章（使用者 2026-12-20：列點版「還不錯，但缺少故事性」，要有溫度、邏輯嚴密）：先抓整支影片在回答的一個問題，【】直述句標題（不用問句）、反差畫面開場、3–4 個 ◆ 小標像章節、每段第一句接住上一段的疑問、結尾回到開頭的問題；每段 80 字內、段落間空一行，只用筆記裡的事實（不自己補對台灣的影響）。`storyIssues` 檢查小標數、段落長度、列點、問句標題，不合格就把問題丟回去重寫一次。第三人稱、阿拉伯數字、不用 emoji／hashtag，大陸用語換台灣用語，經 `tool/no_period.js` 拿掉句號，最後加「資料來源：頻道〈標題〉＋連結」
-6. 配圖用原影片的 YouTube 封面（maxres → sd → hq，存 `notes/watch/日期-影片ID.jpg`）；抓不到就由頁面直接用 YouTube 的縮圖。`settings.image`：`thumbnail`（預設）、`map`＝邏輯圖（[tool/watch_map.js](../tool/watch_map.js)，粉專時期試過，使用者：「還是很 AI、一眼就看得出來」，只留給本機試）、`false`＝不存
-7. 存成 `notes/watch/日期-影片ID.md`，排到**下一個還沒排的早上 07:00（台北）**，一天最多一篇，記在 `state/watch.json` 的 `slot`；私訊 Telegram 告訴使用者哪天上線、網址、全文
-8. 上線：[tool/supply_pages.js](../tool/supply_pages.js) 在部署網站時把時間到了的文章做成 `/supply/上線日/`，還沒到的不放。誰觸發部署：
+3. 一次只看 1 支（省 Gemini 額度），其他等下次
+4. Gemini（`gemini-3.8-flash`，忙線依序換 `gemini-3.5-flash`、`gemini-flash-latest`、`gemini-3.5-flash-lite`，每個重試 3 次）直接看 YouTube 影片，低解析度、每 20 分鐘一段做筆記（10 分鐘約 5.5 萬 token），最多看 2 小時。筆記存 `notes/watch/raw/日期-影片ID.md`，包含「還沒回答的問題」；`state/watch.json` 記 `todo`，後台顯示「查證撰稿中」
+5. Claude 雲端排程「供應鏈研究」每天台北 05:00 左右照 [routine/supply-prompt.txt](../routine/supply-prompt.txt) 跑，一次最多一篇：挑一個問題 → 上網查證，記在 `notes/watch/research/日期-影片ID.md` → 寫成 `notes/watch/日期-影片ID.md`。沒有要寫的就直接結束
+   - 為什麼不用 Gemini 查：2026-12-28 實測，免費金鑰一般請求會通，加上 `googleSearch` 四個模型都回 429
+6. [tool/supply_draft.js](../tool/supply_draft.js) 檢查：字數、標題、一行的長度、沒有小標和列點、不提影片、至少 2 個不同網站的來源、內文每個數字都在查證紀錄裡。沒過就不能排。檢查只看得出格式和數字有沒有出處，看不出文筆和推論對不對
+7. 通過的排到**下一個還沒排的早上 07:00（台北）**，一天最多一篇，記在 `state/watch.json` 的 `slot`；重寫的留在原本那天、網址不變。推上 main 時 watch.yml 的 `tell` 私訊 Telegram 全文；筆記放超過 2 天還沒寫成文章會提醒一次
+8. 配圖用原影片的 YouTube 封面（maxres → sd → hq，存 `notes/watch/日期-影片ID.jpg`）；抓不到就由頁面直接用 YouTube 的縮圖。`settings.image`：`thumbnail`（預設）、`map`＝邏輯圖（[tool/watch_map.js](../tool/watch_map.js)，使用者：「還是很 AI、一眼就看得出來」，只留給本機試）、`false`＝不存
+9. 上線：[tool/supply_pages.js](../tool/supply_pages.js) 在部署網站時把時間到了的文章做成 `/supply/上線日/`，還沒到的不放。誰觸發部署：
    - watch.yml 每次跑完（每 3 小時，另加台北 07:05）執行 `node tool/watch.js due`，拿網站的 `/supply/index.json` 比對上線日和內容指紋，少了或改寫過就觸發 site.yml
    - GitHub 排程常晚 0.5–2 小時；每天 08:15 左右日報的部署會一起帶上，所以最晚大約 08:30 看得到
-9. 同一支失敗 3 次就跳過並私訊原因
+10. 同一支影片做筆記失敗 3 次就跳過並私訊原因
+
+2026-12-28 以前的文章是 Gemini 照筆記寫的整理版，頁尾寫「未另行查證」；第一行資料有 `"style":"research"` 的才是查證版，頁尾列出資料來源
 
 ## 粉專「早晨日報」（停發）
 
@@ -32,7 +38,7 @@
 
 ## 手動
 
-- GitHub → Actions → **watch** → Run workflow：`video` 填影片 ID 重做那一支（排過的留在原本那天、網址不變，已上線的幾分鐘後更新；新稿失敗就保留舊的）；`dry`＝yes 只印草稿
+- GitHub → Actions → **watch** → Run workflow：`video` 填影片 ID 重做那一支的筆記，隔天早上的研究排程會重寫（留在原本那天、網址不變，寫好之前舊的照樣在）；`dry`＝yes 只印筆記
 - 本機：`DRY=1 node tool/watch.js video 影片ID`
 
 ## 設定與後台

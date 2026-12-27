@@ -489,7 +489,7 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&l!=='fiv
 .sp-hero + .sp-grid { margin-top:20px; } .sp-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; margin-bottom:16px; } .sp-c:hover b, .sp-hero:hover b.sp-h { text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; }
 .sp-c:focus-visible { outline:2px solid var(--green); outline-offset:4px; border-radius:12px; }
 .sp-sec { display:flex; align-items:baseline; gap:12px; font-size:18px; margin:24px 0 12px; }
-.sp-art { max-width:720px; margin:0 auto; } .sp-art h1 { margin:12px 0 6px; text-wrap:balance; } .sp-art .sp-pic { margin:16px 0 20px; border-radius:14px; } .sp-art h2 { font-size:18px; line-height:28px; margin:28px 0 8px; } .sp-art p, .sp-art li { font-size:16px; line-height:28px; margin:0 0 14px; } .sp-art .sp-lead { font-weight:600; }
+.sp-art { max-width:720px; margin:0 auto; } .sp-art h1 { margin:12px 0 6px; text-wrap:balance; } .sp-art .sp-pic { margin:16px 0 20px; border-radius:14px; } .sp-art h2 { font-size:18px; line-height:28px; margin:28px 0 8px; } .sp-art p, .sp-art li { font-size:16px; line-height:28px; margin:0 0 14px; } .sp-art p { white-space:pre-line; } .sp-art .sp-lead { font-weight:600; } .sp-art .sp-refs { padding:0; list-style:none; } .sp-art .sp-refs li { font-size:14px; line-height:22px; margin:0 0 8px; }
 .sp-back { border:0; background:none; padding:6px 0; font:inherit; font-size:14px; font-weight:700; color:var(--leaf); cursor:pointer; }
 @media (min-width:1500px) { .sp-hero { grid-template-columns:minmax(0,560px) minmax(0,1fr); gap:32px; } }
 @media (max-width:900px) { .sp-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
@@ -2483,7 +2483,7 @@ async function loadMorning(force) {
 }
 const mWhen = iso => { const ms = Date.parse(iso); return md(zDay(ms, AUZ)) + ' ' + dualTxt(ms); };
 const mDayTxt = iso => md(zDay(Date.parse(iso), AUZ));
-const M_STATE = { published: ['active', '已上線'], scheduled: ['pending', '已排程'], draft: ['pending', '只有草稿'], waiting: ['pending', '等下次檢查'], retry: ['pending', '重試中'], failed: ['unsubscribed', '失敗'], skip: ['', '跳過'], short: ['', 'Shorts 不整理'], before: ['', '舊片不補'], backlog: ['pending', '排隊補寫'], done: ['active', '已整理'] };
+const M_STATE = { published: ['active', '已上線'], scheduled: ['pending', '已排程'], draft: ['pending', '只有草稿'], waiting: ['pending', '等下次檢查'], writing: ['pending', '查證撰稿中'], retry: ['pending', '重試中'], failed: ['unsubscribed', '失敗'], skip: ['', '跳過'], short: ['', 'Shorts 不整理'], before: ['', '舊片不補'], backlog: ['pending', '排隊補寫'], done: ['active', '已整理'] };
 const mTag = s => { const t = M_STATE[s] || ['', s]; return '<span class="tag ' + t[0] + '">' + t[1] + '</span>'; };
 // 台北 HH:00 換成現在選的澳洲時間
 const mSlotTxt = h => { const d = zDay(Date.now(), TPE); return dualTxt(Date.parse(d + 'T' + String(h).padStart(2, '0') + ':00:00+08:00')); };
@@ -2537,7 +2537,8 @@ async function renderMHome(force) {
   main.querySelectorAll('[data-go]').forEach(a => { a.onclick = e => { e.stopPropagation(); show(a.dataset.go); }; if (a.getAttribute('role') === 'link') a.onkeydown = e => { if (e.key === 'Enter') show(a.dataset.go); }; });
 }
 // 文章卡片：最新一篇大張，其他三張一排；點了在後台裡直接讀全文
-const spKick = x => '<span class="sp-k">' + mDayTxt(x.at) + '・整理自' + esc(x.channel) + '</span>';
+const spFrom = x => x.refs ? '查證 ' + x.refs + ' 個來源' : '整理自' + esc(x.channel);
+const spKick = x => '<span class="sp-k">' + mDayTxt(x.at) + '・' + spFrom(x) + '</span>';
 const spPic = (x, big) => '<img class="sp-pic" src="' + esc(x.pic || 'https://i.ytimg.com/vi/' + x.id + '/hqdefault.jpg') + '" alt="" width="1280" height="720"' + (big ? '' : ' loading="lazy"') + '>';
 const spHero = x => '<div class="card sp-hero" data-read="' + esc(x.slot) + '">' + spPic(x, true) + '<div>' + spKick(x) + '<b class="sp-h">' + esc(x.head) + '</b>' + (x.lead ? '<p>' + esc(x.lead) + '</p>' : '')
   + (x.mins ? '<span class="sp-k">閱讀約 ' + x.mins + ' 分鐘</span>' : '') + '<button type="button" class="btn pri">閱讀全文</button></div></div>';
@@ -2551,27 +2552,30 @@ async function loadArt(x) {
   const r = await fetch('/supply/' + x.slot + '/'); if (!r.ok) throw new Error('網站回 ' + r.status);
   const d = new DOMParser().parseFromString(await r.text(), 'text/html'), b = d.querySelector('article.sa .sa-b'), s = d.querySelector('.sa-src');
   if (!b) throw new Error('網站上還沒有這一篇');
-  return ARTS[x.slot] = { blocks: [...b.children].map(n => n.tagName === 'UL' ? ['ul', [...n.children].map(l => l.textContent)] : [n.tagName === 'H2' ? 'h2' : 'p', n.textContent]), src: s ? s.querySelector('b').textContent : '' };
+  b.querySelectorAll('br').forEach(n => n.replaceWith('\n'));  // 查證版一組好幾行，換行要留著
+  return ARTS[x.slot] = { refs: [...d.querySelectorAll('.sa-refs a')].map(n => [n.textContent, n.getAttribute('href')]), blocks: [...b.children].map(n => n.tagName === 'UL' ? ['ul', [...n.children].map(l => l.textContent)] : [n.tagName === 'H2' ? 'h2' : 'p', n.textContent]), src: s ? s.querySelector('b').textContent : '' };
 }
 async function renderMRead() {
   const slot = READ, x = ((MORN || {}).posts || []).find(p => p.slot === slot); if (!x) { READ = ''; return renderMPosts(); }
-  const page = body => { main.innerHTML = '<article class="sp-art"><button type="button" class="sp-back">← 回' + (READ_FROM === 'mhome' ? '首頁' : '文章') + '</button><h1>' + esc(x.head) + '</h1><p class="sub" style="margin:0">' + mDayTxt(x.at) + '・整理自' + esc(x.channel) + (x.mins ? '・閱讀約 ' + x.mins + ' 分鐘' : '') + '</p>' + spPic(x, true) + body + '</article>';
+  const page = body => { main.innerHTML = '<article class="sp-art"><button type="button" class="sp-back">← 回' + (READ_FROM === 'mhome' ? '首頁' : '文章') + '</button><h1>' + esc(x.head) + '</h1><p class="sub" style="margin:0">' + mDayTxt(x.at) + '・' + spFrom(x) + (x.mins ? '・閱讀約 ' + x.mins + ' 分鐘' : '') + '</p>' + spPic(x, true) + body + '</article>';
     main.querySelector('.sp-back').onclick = () => { const to = READ_FROM || 'mposts'; READ = ''; show(to); window.scrollTo(0, 0); }; };
   const links = src => '<p class="note"><a href="/supply/' + esc(slot) + '/" target="_blank" rel="noopener">在網站打開 ↗</a>　<a href="https://www.youtube.com/watch?v=' + esc(x.id) + '" target="_blank" rel="noopener">原影片' + (src ? '〈' + esc(src) + '〉' : '') + ' ↗</a></p>';
   if (!ARTS[slot]) page('<div class="sk"></div><div class="sk"></div><div class="sk"></div>');
   let a; try { a = await loadArt(x); } catch (e) { if (CUR === 'mposts' && READ === slot) page('<p>全文讀不到：' + esc(e.message) + '</p>' + links('')); return; }
   if (CUR !== 'mposts' || READ !== slot) return;
+  const refs = a.refs.length ? '<h2>資料來源</h2><ul class="sp-refs">' + a.refs.filter(r => /^https?:/.test(r[1])).map(r => '<li><a href="' + esc(r[1]) + '" target="_blank" rel="noopener">' + esc(r[0]) + '</a></li>').join('') + '</ul>' : '';
   let first = true;
-  page(a.blocks.map(([t, v]) => { if (t === 'ul') return '<ul>' + v.map(l => '<li>' + esc(l) + '</li>').join('') + '</ul>'; const c = t === 'p' && first ? ' class="sp-lead"' : ''; if (t === 'p') first = false; return '<' + t + c + '>' + esc(v) + '</' + t + '>'; }).join('') + links(a.src));
+  page(a.blocks.map(([t, v]) => { if (t === 'ul') return '<ul>' + v.map(l => '<li>' + esc(l) + '</li>').join('') + '</ul>'; const c = t === 'p' && first ? ' class="sp-lead"' : ''; if (t === 'p') first = false; return '<' + t + c + '>' + esc(v) + '</' + t + '>'; }).join('') + refs + links(a.src));
 }
 
 function mPostPreview(text) {
   // 第一行標題粗體，◆ 小標粗一點，其餘照原本換行
-  return '<div class="mo-post">' + String(text || '').split('\n').map((l, i) => { const t = esc(l);
+  let src = false;  // 「資料來源」以後都是出處
+  return '<div class="mo-post">' + String(text || '').split('\n').map((l, i) => { const t = esc(l); if (/^資料來源/.test(l)) src = true;
     if (!l.trim()) return '<br>';
     if (i === 0) return '<div class="mo-h">' + t + '</div>';
     if (/^◆/.test(l)) return '<div class="mo-s">' + t + '</div>';
-    if (/^資料來源|^https?:\/\//.test(l)) return '<div class="mo-src">' + t + '</div>';
+    if (src || /^https?:\/\//.test(l)) { const m = l.match(/^(.+?)｜(https?:\/\/\S+)$/); return '<div class="mo-src">' + (m ? '<a href="' + esc(m[2]) + '" target="_blank" rel="noopener">' + esc(m[1]) + ' ↗</a>' : t) + '</div>'; }
     return '<div>' + t + '</div>'; }).join('') + '</div>';
 }
 
@@ -2617,7 +2621,7 @@ async function renderMSrc(force) {
   const runCard = '<div class="card"><h2>最近幾次找新片　<span class="note">每 ' + (set.check_every_hours || 3) + ' 小時一次（GitHub 有時會晚一點）</span></h2>' + (runs.length
     ? '<ul class="tips">' + runs.map(r => '<li class="' + (r.conclusion === 'failure' ? 'bad' : r.status !== 'completed' ? 'warn' : '') + '">' + mWhen(r.at) + '・' + (r.status !== 'completed' ? '進行中' : r.conclusion === 'success' ? '完成' : r.conclusion === 'failure' ? '失敗' : esc(r.conclusion || '')) + (r.event === 'workflow_dispatch' ? '（手動）' : '') + '　<a href="' + esc(r.url) + '" target="_blank" rel="noopener">紀錄 ↗</a></li>').join('') + '</ul>'
     : '<p class="empty" style="margin:0">讀不到執行紀錄</p>') + '</div>';
-  const legend = '<details class="how"><summary>狀態是什麼意思</summary><p class="note">狀態：' + ['published', 'scheduled', 'backlog', 'waiting', 'retry', 'failed', 'skip', 'short', 'before'].map(mTag).join(' ') + '　「排隊補寫」是開始追蹤前的舊片，沒有新片的晚上一次補一支；「舊片不補」是超過 7 天、沒有排隊的影片</p></details>';
+  const legend = '<details class="how"><summary>狀態是什麼意思</summary><p class="note">狀態：' + ['published', 'scheduled', 'writing', 'backlog', 'waiting', 'retry', 'failed', 'skip', 'short', 'before'].map(mTag).join(' ') + '　「查證撰稿中」是影片看完了，等每天早上的研究排程上網查證、寫成文章；「排隊補寫」是開始追蹤前的舊片，沒有新片的晚上一次補一支；「舊片不補」是超過 7 天、沒有排隊的影片</p></details>';
   main.innerHTML = '<h1>追蹤頻道</h1>' + legend + cards + runCard
     + '<div class="card"><h2>想加或換頻道</h2><p style="margin:0">跟 Claude 說頻道名稱就好，新頻道會從加入那天之後的新片開始整理，不會一次補發舊片</p></div>';
 }
@@ -2628,14 +2632,14 @@ async function renderMSet(force) {
   main.innerHTML = '<h1>設定</h1><div class="card"><div class="sk"></div></div>';
   let m; try { m = await loadMorning(force); } catch (e) { return fail(e); }
   if (CUR !== 'mset') return;
-  const s = Object.assign({ post_hour: 7, per_day: 1, words: [350, 550], check_every_hours: 3, max_age_days: 7, min_minutes: 3 }, m.settings || {});
+  const s = Object.assign({ post_hour: 7, per_day: 1, words: [400, 600], check_every_hours: 3, max_age_days: 7, min_minutes: 3 }, m.settings || {});
   const kv = rows => '<div class="mo-kv">' + rows.map(([k, v]) => '<div><span>' + k + '</span><b>' + v + '</b></div>').join('') + '</div>';
   const post = '<div class="card"><h2>上線</h2>' + kv([
     ['時間', '每天 ' + mSlotTxt(s.post_hour) + ' 起'], ['一天最多', s.per_day + ' 篇'], ['找新片', '每 ' + s.check_every_hours + ' 小時'],
-    ['不整理', 'Shorts、' + s.min_minutes + ' 分鐘以下、超過 ' + s.max_age_days + ' 天的舊片'], ['放在哪裡', '<a href="/supply/" target="_blank" rel="noopener">fiveminute.today/supply ↗</a>'], ['配圖', '原影片的封面'], ['上線之前', '排好就私訊 Telegram，附全文']]) + '</div>';
+    ['不整理', 'Shorts、' + s.min_minutes + ' 分鐘以下、超過 ' + s.max_age_days + ' 天的舊片'], ['放在哪裡', '<a href="/supply/" target="_blank" rel="noopener">fiveminute.today/supply ↗</a>'], ['查證撰稿', '每天 ' + mSlotTxt(5) + ' 左右，一次一篇'], ['配圖', '原影片的封面'], ['上線之前', '排好就私訊 Telegram，附全文']]) + '</div>';
   const fmt = '<div class="card"><h2>文章格式　<span class="note">' + s.words[0] + '–' + s.words[1] + ' 字</span></h2>' + mPostPreview(
-    '【標題：18–28 字，一句直述句點出反差】\n開場：一個具體的畫面或反差數字\n\n◆ 第一個小標\n一段只講一件事，每段接住上一段的疑問\n\n◆ 第二個小標\n……\n\n◆ 第三個小標\n……\n\n結尾：回到開頭的問題，接下來值得看什麼\n\n資料來源：頻道〈影片標題〉') + '</div>';
-  const rules = '<div class="card"><h2>寫作規範</h2><ul class="tips"><li>第三人稱敘事，不用「我」「你」</li><li>不加 emoji、hashtag，不用驚嘆號</li><li>不給買賣建議，只寫影片裡講到的事實</li><li>中文不用句號，句尾直接結束</li>'
+    '【標題：12–28 字的直述句】\n\n從一個人、一個場景開始\n一行只講一件事，幾行一組\n\n整篇只追一個問題\n前一組留下的疑問，下一組接著回答\n\n查到的事實講清楚，自己的推測寫「我猜」\n\n資料來源：\n每個來源附連結，原影片也列在這裡') + '</div>';
+  const rules = '<div class="card"><h2>寫作規範</h2><ul class="tips"><li>影片只用來找出該研究的問題，內文不提影片</li><li>每個數字都要在查證紀錄裡找得到，不然不能上線</li><li>不加小標、列點、emoji、hashtag</li><li>不給買賣建議</li><li>中文不用句號，句尾直接結束</li>'
     + '<li>台灣用語：' + M_TERMS.map(([a, b]) => a + '→' + b).join('、') + '</li></ul></div>';
   const page = '<div class="card"><h2>粉專「早晨日報」</h2><p style="margin:0">2026/12/23 起不再排程發文，文章改放網站。粉專和之前發出的貼文都還在，要恢復跟 Claude 說</p></div>';
   main.innerHTML = '<h1>設定</h1><div class="grid g2">' + post + rules + '</div>' + fmt + page;

@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // 追蹤頻道的新片整理（使用者 2026-12-20：硅谷101、滢洁投資圈一發片就整理）
 // 流程：data/watch/channels.json 的頻道 → YouTube RSS 找新片（跳過 Shorts、太短的）→ Gemini 直接看影片（每 20 分鐘一段做筆記）
-//   → 用筆記寫一篇有故事性的繁中文章＋存影片封面 → 存 notes/watch/日期-影片ID.md → 私訊到 Telegram（TELEGRAM_OWNER_CHAT）給使用者看
-//   → 排到網站〈供應鏈分析〉/supply/ 下一個空的早上 07:00（台北）上線（tool/supply_pages.js 部署時做成網頁）。記錄在 state/watch.json（seen：處理過的影片，slot＝上線日；tries：失敗次數）。
+//   → 筆記存 notes/watch/raw/日期-影片ID.md，state/watch.json 記成「等查證撰稿」
+//   → Claude 雲端排程（routine/supply-prompt.txt）每天早上挑一支：上網查證、寫成短文，用 tool/supply_draft.js 檢查後排到下一個空的早上 07:00（台北）
+//   → 這支程式的 tell 把全文私訊到 Telegram（TELEGRAM_OWNER_CHAT）；網頁是 tool/supply_pages.js 部署時做的
+// 2026-12-28 起文章不再由 Gemini 照筆記寫（使用者：「我不僅只是整理重點，而是去真的深入研究」）：影片只用來找出該研究的問題，免費的 Gemini 金鑰不能上網搜尋，所以查證和撰稿交給 Claude
 // 2026-12-23 起不再發到粉專「早晨日報」（使用者：「不需要有排程的粉絲團了，排程放在早上五分鐘的網站裡面就好」）
 // 上線時間、字數這些設定在 data/watch/channels.json 的 settings（後台〈供應鏈分析 › 設定〉讀同一份）
 // 用法：
@@ -10,12 +12,12 @@
 //   node tool/watch.js seed       第一次用：把每個頻道現有的影片都記成看過，之後只整理新的
 //   node tool/watch.js video ID   指定一支影片重做（不管看過沒有）
 //   node tool/watch.js due        該上線的文章網站上有沒有：有缺就印 deploy=1（watch.yml 接著部署網站）
-//   DRY=1                          不私訊、不寫檔，只印出草稿
+//   node tool/watch.js tell       剛排好的文章私訊給使用者；筆記放超過 2 天還沒寫成文章也提醒一次
+//   DRY=1                          不私訊、不寫檔，只印出筆記
 // 需要：GEMINI_API_KEY；私訊另需 TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT（沒設就只存檔）
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const noPeriod = require('./no_period');
 const supply = require('./supply_pages');
 const { ownerHm } = require('../site/admin/rules.js');
 
@@ -29,7 +31,7 @@ const MAX_CHUNKS = 6;           // 最多看 2 小時
 const TOK_PER_SEC = 92;         // 低解析度每秒影片約 92 token（實測 10 分鐘 5.5 萬）
 const SITE = 'https://fiveminute.today';
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
-const SET = Object.assign({ post_hour: 7, words: [350, 550], max_age_days: 7, min_minutes: 3 }, (readJSON(CH_FILE, {}) || {}).settings);
+const SET = Object.assign({ post_hour: 7, words: [400, 600], max_age_days: 7, min_minutes: 3 }, (readJSON(CH_FILE, {}) || {}).settings);
 const MIN_LEN = SET.min_minutes * 60;  // 太短當作短片，不整理
 const MAX_AGE_DAYS = SET.max_age_days;  // 太舊的不補
 const MAX_TRIES = 3;            // 同一支失敗 3 次就放棄並私訊
@@ -93,70 +95,24 @@ async function gemini(parts, opts = {}) {
 const NOTE_PROMPT = (v, from, to) => `這是 YouTube 頻道「${v.channel}」的影片〈${v.title}〉第 ${Math.floor(from / 60)}–${Math.floor(to / 60)} 分鐘
 請用繁體中文（台灣用語）把這一段的內容整理成詳細筆記：
 - 依序列出講者的每個論點，以及支持它的具體數字、公司、人名、例子、比喻
-- 如果有受訪者，寫出是誰、什麼身分
+- 如果有受訪者，寫出是誰、什麼身分、親身遇到什麼事（時間、地點、做了什麼、結果怎樣）
+- 具體的場景寫下來（看到什麼、發生在哪裡）
+- 最後另起一行「還沒回答的問題：」，列出這一段讓人想追問、但影片沒有講清楚或沒有給出處的 1–3 件事
 - 只整理影片裡講到的內容，不要加入你自己的評論或影片沒說的資訊
 - 這一段如果沒有實質內容（片頭、廣告、片尾），就寫「無實質內容」`;
 
-// 〈供應鏈分析〉的寫法：深度文章，和每天日報的白話短句要有區隔
-// 使用者 2026-12-20：列點版「還不錯，但缺少故事性」→ 改寫成故事：要有溫度，同時邏輯要嚴密
-const POST_PROMPT = (v, notes) => `你是台灣財經媒體的資深科技記者，替財經網站「早上五分鐘」的〈供應鏈分析〉專欄寫一篇財經故事
-讀者是早上用手機看網站的上班族：要讓他願意一路讀完，讀完能清楚講出「發生了什麼、為什麼、接下來會怎樣」
-下面是 YouTube 頻道「${v.channel}」的影片〈${v.title}〉的完整筆記，請把它寫成一個故事，不是條列摘要
-
-怎麼寫成故事：
-A. 動筆前先在心裡想好（不要輸出）：整支影片其實在回答哪一個問題？答案要經過哪 3–4 步推論才走得到？每一步各用哪個證據？全文只追這一條線，和主線無關的內容大膽捨棄，不要什麼都放
-B. 開頭從一個具體的畫面、人物或反差數字切入（例：一個 Agent 有 80% 的時間在等人類按確認），讓人想知道「為什麼會這樣」，不要用「近年來」「隨著科技發展」這種空泛開場
-C. 中段一步一步推：一段只講一件事，每一段的第一句都要接住上一段留下的疑問，讀者不需要猜段落之間的關係；轉折詞要用對：「原因在於」後面必須是上一段那個現象的原因，「也就是說」後面必須是同一件事換句話說，「但」後面必須真的相反，用不對就不要用
-D. 每個論點都要有證據：具體數字、公司、研究、受訪者的經驗；講者的推測要寫成推測（「他認為」「預估」），不能寫成事實
-E. 溫度來自具體和人：用一個生活化的比喻解釋最難懂的概念（全文最多 2 個比喻），寫出受訪者的親身例子；不要煽情、不要誇飾、不要說教
-F. 結尾回到開頭的那個畫面或問題，收在「接下來值得看什麼」：一兩句清楚的判斷，讓人有餘韻，不要喊口號、不要建議讀者買賣任何股票
-G. 寫完自己檢查一遍：把每段第一句連起來讀，應該就是一條說得通的因果鏈；有跳步就補一句，有和主線不相干的段落就刪掉
-
-規則：
-1. 繁體中文、台灣用語（晶片不是芯片、影片不是視頻、軟體不是軟件、網路不是網絡、品質不是質量）；人名用台灣常見譯名（馬斯克、黃仁勳）
-2. 全文不要出現「。」：句子中間用「，」，段落最後一句直接結束
-3. 數字一律用阿拉伯數字（2026 年、493 家、30%～40%、6 倍），不要寫成國字
-4. 人名、機構名只在筆記清楚寫出時才用，不確定就寫「受訪者」「節目」
-5. 版面照下面的格式，每個區塊之間空一行：
-
-【（標題寫在括號裡）】18–28 字，像故事的標題：用一句直述句點出一個反差，同時說清楚主題（例：AI 跑得飛快 企業卻卡在等人按確認），不要用「為什麼」「如何」「怎麼」這種問句、不要驚嘆號、不要聳動用語
-
-開場段：2–3 句、80 字以內，具體畫面或反差數字
-
-◆ 第一個小標（10 字以內，讀起來像故事的下一章，例：卡住的不是 AI，是人）
-1–2 段，每段 2–4 句
-
-◆ 第二個小標
-……
-
-◆ 第三個小標
-……
-
-結尾段：1–2 句，不加小標
-
-6. 小標 3–4 個；每段最多 4 句、80 字以內（手機上一段不超過 5 行）；不要用 ・ 或任何列點
-7. 全文 ${SET.words[0]}–${SET.words[1]} 字；用第三人稱敘事，不要用「我」「你」，「我們」全文最多 1 次；不要用 emoji、hashtag，不要用「竟然」「驚人」「震撼」這類誇張字眼
-8. 不要逐字翻譯或大段照抄講者原話，用自己的話重新寫；只用筆記裡有的事實，筆記沒寫的數字、公司、對台灣的影響都不要自己補
-9. 不要寫資料來源（程式會自己加）
-只輸出文章本身
-
-筆記：
-${notes}`;
-
 async function summarize(v) {
   const url = 'https://www.youtube.com/watch?v=' + v.id;
-  const cache = process.env.NOTES_FILE;  // 本機調寫法用：筆記存檔，重跑只重寫貼文、不再看影片
-  if (cache && fs.existsSync(cache)) { const c = readJSON(cache, {}); return write(v, c.notes, c.len, c.tokens, url); }
   const len = await length(v.id);
   if (len && len < MIN_LEN) return { skip: '太短（' + len + ' 秒）' };
   const n = len ? Math.min(MAX_CHUNKS, Math.ceil(len / CHUNK)) : MAX_CHUNKS;
-  const notes = []; let tokens = 0, seen = 0;
+  const notes = []; let tokens = 0, seen = 0, model = '';
   for (let i = 0; i < n; i++) {
     const from = i * CHUNK, to = len ? Math.min(len, (i + 1) * CHUNK) : (i + 1) * CHUNK;
     if (i) await sleep(20e3);
     try {
       const r = await gemini([{ fileData: { fileUri: url }, videoMetadata: { startOffset: from + 's', endOffset: to + 's' } }, { text: NOTE_PROMPT(v, from, to) }], { video: true });
-      tokens += r.tokens;
+      tokens += r.tokens; model = r.model;
       if (!/^無實質內容/.test(r.text)) notes.push('【第 ' + Math.floor(from / 60) + '–' + Math.floor(to / 60) + ' 分鐘】\n' + r.text);
       if (!len && r.tokens < TOK_PER_SEC * CHUNK * 0.9) { seen = from + Math.round(r.tokens / TOK_PER_SEC); break; }  // 不知道長度時：這段不滿 20 分鐘，表示看到最後了
       seen = to;
@@ -166,8 +122,8 @@ async function summarize(v) {
     }
   }
   if (!notes.length) throw new Error('Gemini 沒有整理出內容');
-  if (cache) fs.writeFileSync(cache, JSON.stringify({ notes, len: len || seen, tokens }));
-  return write(v, notes, len || seen, tokens, url);
+  const image = await drawMap(v, notes);
+  return { notes, image, minutes: Math.round((len || seen) / 60), tokens: tokens + (image ? image.tokens : 0), model };
 }
 
 // 標題：中文標題後面接的整段英文翻譯拿掉（滢洁投資圈的標題是中英並列）
@@ -180,35 +136,6 @@ function polish(t) {
   t = t.replace(/【\s*(?:標題|（標題寫在括號裡）)\s*】\s*/g, '【').replace(/^【([^】\n]*)$/m, '【$1】');
   t = t.replace(/^【[^】\n]*】/m, h => h.replace(/[！!]/g, ' ').replace(/\s+】/, '】'));
   return t.replace(/\n{3,}/g, '\n\n');
-}
-// 故事版：每段之間空一行（模型常只換行不空行，手機上整區黏成一塊）；◆ 小標緊貼它的第一段
-const spaceParas = t => t.split('\n').map(l => l.trim()).filter(Boolean).map((l, i, a) => l + (i === a.length - 1 ? '' : /^◆/.test(l) ? '\n' : '\n\n')).join('');
-
-// 故事版的版面檢查（模型常忘記小標、把段落寫太長、標題寫成問句）：不合格就把問題列給它重寫一次
-function storyIssues(t) {
-  const out = [], paras = t.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
-  const heads = paras.filter(p => /^◆/.test(p)).length;
-  if (heads < 3 || heads > 4) out.push('小標要 3–4 個（現在 ' + heads + ' 個），每個小標單獨一行、以 ◆ 開頭');
-  const long = paras.filter(p => !/^[◆【]/.test(p) && p.replace(/\s/g, '').length > 90).length;
-  if (long) out.push('有 ' + long + ' 段超過 80 字，請拆成兩段或刪掉次要內容');
-  if (/^・/m.test(t)) out.push('不要用 ・ 列點，寫成段落');
-  if (/^【[^】\n]*(為什麼|如何|怎麼|？|\?)[^】\n]*】/m.test(t)) out.push('標題不要用問句，改成直述句');
-  return out;
-}
-
-async function write(v, notes, len, tokens, url) {
-  const prompt = POST_PROMPT(v, notes.join('\n\n'));
-  let post = await gemini([{ text: prompt }]);
-  const issues = storyIssues(post.text);
-  if (issues.length) {
-    console.log('版面不合格，重寫一次：' + issues.join('；'));
-    const again = await gemini([{ text: prompt + '\n\n你上一次寫的草稿如下，內容方向可以保留，但有這些問題要改：\n- ' + issues.join('\n- ') + '\n\n上一次的草稿：\n' + post.text }]).catch(() => null);
-    if (again && storyIssues(again.text).length < issues.length) post = { ...again, tokens: post.tokens + again.tokens };
-  }
-  const body = spaceParas(polish(noPeriod.text(post.text.replace(/^```\w*\n?|```$/g, '').trim())));
-  const source = '資料來源：' + v.channel + '〈' + shortTitle(v.title) + '〉\n' + url;
-  const image = await drawMap(v, notes);
-  return { text: body + '\n\n' + source, image, minutes: Math.round(len / 60), tokens: tokens + post.tokens + (image ? image.tokens : 0), model: post.model };
 }
 
 // 「一張圖看懂」邏輯圖（使用者 2026-12-20：改成圖文貼文）：再叫一次 Gemini 抽因果鏈 → 畫成 1080×1350 PNG
@@ -288,21 +215,16 @@ async function handle(v, st) {
     const r = await summarize(v);
     if (r.skip) { console.log('跳過：' + r.skip); if (!(prev && prev.file)) st.seen[v.id] = { at: new Date().toISOString(), skip: r.skip }; return; }
     const date = taipei(v.published || Date.now());
-    console.log('\n' + r.text + '\n\n（影片約 ' + r.minutes + ' 分鐘，Gemini 讀了 ' + r.tokens + ' token，' + r.model + '）');
-    if (!supply.parse(r.text).title) throw new Error('文章沒有【標題】，網站上放不出來');
+    const text = r.notes.join('\n\n');
+    console.log('\n' + text + '\n\n（影片約 ' + r.minutes + ' 分鐘，Gemini 讀了 ' + r.tokens + ' token，' + r.model + '）');
     if (DRY) return;
-    const slot = prev && prev.slot ? prev.slot : (nextSlot(st) || {}).iso;
-    if (!slot) throw new Error('30 天內的早上都排滿了');
-    fs.mkdirSync(OUT, { recursive: true });
-    const file = path.join(OUT, date + '-' + v.id + '.md');
-    fs.writeFileSync(file, '<!-- ' + JSON.stringify({ channel: v.channel, title: v.title, id: v.id, published: v.published, minutes: r.minutes, model: r.model }) + ' -->\n' + r.text + '\n');
-    st.seen[v.id] = { at: new Date().toISOString(), file: path.relative(ROOT, file).replace(/\\/g, '/'), channel: v.channel, title: v.title, head: (r.text.split('\n').find(l => l.trim()) || '').slice(0, 60) };  // 標題給後台看
-    delete st.tries[v.id];
-    st.seen[v.id].slot = slot;
+    const file = path.join(OUT, 'raw', date + '-' + v.id + '.md');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, '<!-- ' + JSON.stringify({ channel: v.channel, title: v.title, id: v.id, published: v.published, minutes: r.minutes, model: r.model }) + ' -->\n' + text + '\n');
+    // 重做的：原本那篇和上線日先留著，新稿寫好才換掉
+    st.seen[v.id] = Object.assign({}, prev && prev.file ? prev : {}, { at: new Date().toISOString(), channel: v.channel, title: v.title, notes: path.relative(ROOT, file).replace(/\\/g, '/'), todo: true });
     if (r.image) st.seen[v.id].pic = path.relative(ROOT, r.image.file).replace(/\\/g, '/');
-    const t = supply.slotTime(slot, SLOT_HOUR), live = t <= Date.now();
-    await dm('🗞 供應鏈分析' + (live ? '已改寫，幾分鐘後網站更新' : '已排好：' + slot.slice(5).replace('-', '/') + ' ' + ownerHm(t) + ' 在網站上線') + '\n' + SITE + '/supply/' + slot + '/\n' + v.channel + '，影片約 ' + r.minutes + ' 分鐘\n\n' + r.text)
-      .catch(e => console.log('私訊失敗：' + e.message));  // 私訊不通不影響上線
+    delete st.tries[v.id];
   } catch (e) {
     console.log('失敗：' + e.message);
     if (DRY) return;
@@ -313,6 +235,22 @@ async function handle(v, st) {
       await dm('⚠️ 新片整理失敗 ' + MAX_TRIES + ' 次，先跳過\n' + v.channel + '〈' + v.title + '〉\nhttps://www.youtube.com/watch?v=' + v.id + '\n原因：' + e.message.slice(0, 300)).catch(() => {});
     }
     process.exitCode = 1;
+  }
+}
+
+// 剛排好的文章私訊全文；筆記放太久沒人寫（雲端排程停了或一直失敗）提醒一次
+async function tell(st, now = Date.now(), send = dm) {
+  if (send === dm && (DRY || !process.env.TELEGRAM_BOT_TOKEN || !process.env.TELEGRAM_OWNER_CHAT)) return;  // 本機沒有金鑰：留給 watch.yml 送，不要記成送過了
+  for (const [id, x] of Object.entries(st.seen)) {
+    if (x.told === false && x.file && x.slot) {
+      const md = fs.readFileSync(path.join(ROOT, x.file), 'utf8').replace(/\r\n/g, '\n'), t = supply.slotTime(x.slot, SLOT_HOUR);
+      await send('🗞 供應鏈分析' + (t <= now ? '已改寫，幾分鐘後網站更新' : '已排好：' + x.slot.slice(5).replace('-', '/') + ' ' + ownerHm(t) + ' 在網站上線') + '\n' + SITE + '/supply/' + x.slot + '/\n\n' + md.replace(/^<!--.*-->\n/, ''))
+        .then(() => { x.told = true; }).catch(e => console.log('私訊失敗，下次再試：' + e.message));  // 私訊不通不影響上線
+    }
+    if (x.todo && !x.warned && now - Date.parse(x.at) > 2 * 864e5) {
+      await send('⚠️ 供應鏈分析有一篇筆記放了 2 天還沒寫成文章，雲端排程「供應鏈研究」可能停了\n' + (x.channel || '') + '〈' + shortTitle(x.title || id) + '〉')
+        .then(() => { x.warned = true; }).catch(e => console.log('私訊失敗，下次再試：' + e.message));
+    }
   }
 }
 
@@ -334,6 +272,7 @@ async function main() {
     await handle(v || (old && old.id ? old : { id: arg, title: arg, channel: 'YouTube', published: new Date().toISOString() }), st);
     save(); return;
   }
+  if (cmd === 'tell') { await tell(st); save(); return; }
   if (cmd === 'due') {
     const miss = await due();
     miss.forEach(a => console.error('網站上還沒有：' + a.slot + ' ' + a.title));
@@ -353,13 +292,14 @@ async function main() {
   console.log('新片 ' + fresh.length + ' 支' + (fresh.length > 1 ? '，這次整理 1 支，其他下次' : ''));
   if (fresh.length) await handle(fresh[0], st);
   else await backlog(channels, st);
+  await tell(st);
   save();
 }
 
 // 補舊片（使用者 2026-12-20：「如果沒事，可以分析滢洁投資圈之前的」）：channels.json 的 backlog 照順序，一次一支。
 // 只在這次沒有新片、下一個空的發文日是明天（或今天）、台北 backlog_after_hour 點以後才補，新片永遠優先、也不和白天的 Gemini 用量搶
 async function backlog(channels, st, now = Date.now()) {
-  const list = (readJSON(CH_FILE, {}).backlog || []).filter(b => !(st.seen[b.id] && (st.seen[b.id].file || st.seen[b.id].failed)));
+  const list = (readJSON(CH_FILE, {}).backlog || []).filter(b => !(st.seen[b.id] && (st.seen[b.id].file || st.seen[b.id].todo || st.seen[b.id].failed)));
   if (!list.length) return;
   const tpHour = new Date(now + 8 * 3600e3).getUTCHours(), tomorrow = taipei(now + 864e5);
   const slot = nextSlot(st, now);
@@ -371,4 +311,4 @@ async function backlog(channels, st, now = Date.now()) {
 }
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
-module.exports = { SET, nextSlot, gemini, polish, shortTitle, handle, due };
+module.exports = { SET, SLOT_HOUR, nextSlot, gemini, polish, shortTitle, handle, due, tell };

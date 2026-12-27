@@ -36,5 +36,47 @@ assert.ok(h.includes('watch?v=aaaaaaaaaaa') && h.includes('原片標題 &lt;b&gt
 assert.ok(h.includes('<span class="sa-t">前半句標題</span> <span class="sa-t">後半句標題</span>'), '標題在停頓的地方換行');
 assert.ok(!pages['/supply/2026-12-23/'].html.includes('重複的出處'));
 assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(out, 'supply', 'index.json'), 'utf8')).items.map(x => x.url), ['/supply/2026-12-24/', '/supply/2026-12-23/']);
-fs.rmSync(root, { recursive: true, force: true });
-console.log('供應鏈分析測試通過');
+// 查證版：連續幾行是同一段、換行保留；來源列在頁尾，不放影片卡片，也不寫「未另行查證」
+const refs = '資料來源：\n原影片：測試頻道〈片〉｜https://www.youtube.com/watch?v=fffffffffff\n甲 <b>｜https://a.test/1\n乙｜https://b.test/2\n壞的｜javascript:alert(1)\n';
+const line = '這一行剛好二十個字用來湊滿內文的字數喔', para = [line, line, line, line].join('\n');
+const good = '<!-- ' + JSON.stringify({ channel: '測試頻道', id: 'fffffffffff', style: 'research' }) + ' -->\n【這是一個長度剛好的直述句標題】\n\n有人問 3 件事？\n第二行\n\n' + Array(6).fill(para).join('\n\n') + '\n\n' + refs;
+const f = S.parse(good);
+assert.deepStrictEqual([f.title, f.lead, f.blocks[0].p, f.blocks.length, f.refs.map(r => r.url)], ['這是一個長度剛好的直述句標題', '有人問 3 件事？第二行', '有人問 3 件事？\n第二行', 7, ['https://www.youtube.com/watch?v=fffffffffff', 'https://a.test/1', 'https://b.test/2']]);
+put('notes/watch/f.md', good);
+put('state/watch.json', JSON.stringify({ seen: { fffffffffff: { file: 'notes/watch/f.md', slot: '2026-12-25' } } }));
+S({ OUT: out, ROOT: root, SITE: 'https://x.test', now: Date.parse('2026-12-26T08:00:00+08:00'), write: (l, p) => { pages[p.path] = p; }, head: (c, x, l) => x + l, esc, crumbs: x => x, dateText: d => d });
+const fh = pages['/supply/2026-12-25/'].html;
+assert.ok(fh.includes('有人問 3 件事？<br>第二行') && fh.includes('查證 3 個來源') && fh.includes('甲 &lt;b&gt;</a>') && !fh.includes('javascript:') && !fh.includes('sa-src') && !fh.includes('未另行查證'));
+// 撰稿檢查：合格的過；每一種問題都抓得到
+const D = require('./supply_draft'), bad = (from, to, re, research = '3') => { const r = D.issues(good.replace(from, to), research, 'fffffffffff').join('\n'); assert.ok(re.test(r), re + ' 沒抓到：' + r); };
+assert.deepStrictEqual(D.issues(good, '查到 3 件', 'fffffffffff'), []);
+bad('3 件', '4 件', /找不到：4/); bad('3 件', '3 件', /找不到：3/, '13、30、3.5'); bad('第二行', '這支影片說', /不要提到影片/); bad('第二行', '測試頻道', /不要提到影片/);
+bad('第二行', '◆ 小標', /小標/); bad('第二行', '第二行。', /句號/); bad('第二行', line + line + line, /超過 45 字/); bad('https://b.test/2', 'https://www.a.test/2', /2 個不同網站/);
+bad('直述句標題', '直述句標題？', /標題/); bad(para + '\n\n' + para, para, /內文要/); bad('watch?v=fffffffffff', 'watch?v=x', /原影片/);
+assert.ok(/沒有查證紀錄/.test(D.issues(good, '', 'fffffffffff').join()));
+// 整條流程：筆記 → next → 檢查沒過不排 → done 排進下一個早上；重寫的留在原本那天
+const { spawnSync } = require('child_process'), sd = (...a) => spawnSync(process.execPath, [path.join(__dirname, 'supply_draft.js'), ...a], { env: Object.assign({}, process.env, { SUPPLY_ROOT: root }), encoding: 'utf8' }), state = () => JSON.parse(fs.readFileSync(path.join(root, 'state/watch.json'), 'utf8')).seen;
+put('state/watch.json', JSON.stringify({ seen: { x: { slot: '2026-01-01' } } }));
+assert.ok(sd('next').stdout.includes('沒有要寫的'));
+put('notes/watch/raw/2026-12-20-fffffffffff.md', '<!-- {"channel":"測試頻道","id":"fffffffffff"} -->\n筆記');
+put('state/watch.json', JSON.stringify({ seen: { fffffffffff: { at: '2026-12-20T00:00:00Z', notes: 'notes/watch/raw/2026-12-20-fffffffffff.md', todo: true, channel: '測試頻道', title: '片' } } }));
+assert.ok(sd('next').stdout.includes('notes/watch/research/2026-12-20-fffffffffff.md'));
+put('notes/watch/2026-12-20-fffffffffff.md', good.replace(/^<!--.*-->\n/, ''));
+assert.strictEqual(sd('done', 'fffffffffff').status, 1); assert.ok(state().fffffffffff.todo, '沒有查證紀錄就不能排');
+put('notes/watch/research/2026-12-20-fffffffffff.md', '查到 3 件');
+assert.strictEqual(sd('done', 'fffffffffff').status, 0);
+const done = state().fffffffffff;
+assert.ok(done.slot && !done.todo && done.told === false && done.head === '【這是一個長度剛好的直述句標題】' && S.articles(root, 0, true).length === 1);
+put('state/watch.json', JSON.stringify({ seen: { fffffffffff: Object.assign(done, { slot: '2026-12-21', todo: true }) } }));
+sd('done', 'fffffffffff'); assert.strictEqual(state().fffffffffff.slot, '2026-12-21');
+// 私訊：排好的送一次；筆記放 2 天提醒一次；送不出去下次再試
+(async () => {
+  const at = '2026-12-20T00:00:00Z', later = Date.parse('2026-12-23T00:00:00Z'), box = [];
+  const real = Object.entries(JSON.parse(fs.readFileSync(path.join(__dirname, '../state/watch.json'), 'utf8')).seen).find(([, x]) => x.file && x.slot)[1];
+  const s = { seen: { a: { file: real.file, slot: real.slot, told: false }, b: { at, todo: true, title: '片', channel: '頻道' }, c: { file: real.file, slot: real.slot } } };
+  await W.tell(s, later, async () => { throw new Error('不通'); }); assert.ok(s.seen.a.told === false && !s.seen.b.warned);
+  await W.tell(s, later, async t => { box.push(t); }); await W.tell(s, later, async t => { box.push(t); });
+  assert.strictEqual(box.length, 2); assert.ok(box[0].includes('/supply/' + real.slot + '/') && !box[0].includes('<!--') && box[1].includes('2 天'));
+  fs.rmSync(root, { recursive: true, force: true });
+  console.log('供應鏈分析測試通過');
+})().catch(e => { console.error(e); process.exit(1); });

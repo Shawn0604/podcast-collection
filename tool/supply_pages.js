@@ -1,6 +1,6 @@
 // 供應鏈分析 /supply/、/supply/<上線日>/（只有中文），由 tool/seo_pages.js 在部署時呼叫。
 // 使用者 2026-12-23：不用再排到粉專「早晨日報」，「排程放在早上五分鐘的網站裡面就好」。
-// 文章是 tool/watch.js 寫的（notes/watch/日期-影片ID.md），哪一天上線記在 state/watch.json 的 slot：
+// 文章在 notes/watch/日期-影片ID.md（tool/watch.js 做筆記，routine/supply-prompt.txt 查證撰稿），哪一天上線記在 state/watch.json 的 slot：
 // 台北那天早上 post_hour 點以後部署才會出現，還沒到的不會先放上去。
 // 另外寫一份 /supply/index.json（現在網站上有哪幾篇、內容指紋 v）：
 //   tool/watch.js due 拿它判斷「該上線的上了沒」，後台與老闆 App（lib/morning_data.mjs）拿它顯示「已上線」，不靠時間猜。
@@ -12,11 +12,14 @@ const crypto = require('crypto');
 const PATH = '/supply/';
 const slotTime = (slot, hour) => Date.parse(slot + 'T' + String(hour).padStart(2, '0') + ':00:00+08:00');
 
-// 文章檔 → { title, lead, blocks:[{ h } | { p } | { ul:[…] }], source, meta }
+// 文章檔 → { title, lead, blocks:[{ h } | { p } | { ul:[…] }], source, refs:[{ name, url }], meta }
+// 2026-12-28 起的查證版（meta.style 是 research）：連續幾行是一組，存成同一個 p（用換行隔開）；「資料來源：」後面每行「名稱｜網址」
 // 兩種寫法都吃得下：故事版（段落）和 12/20 以前的列點版（・開頭）；「---」或「資料來源」以後是出處，頁面自己排
 function parse(md) {
   const meta = JSON.parse((md.match(/^<!-- (\{.*\}) -->/) || [])[1] || '{}');
-  const lines = md.replace(/^<!--.*-->\n/, '').split('\n').map(l => l.trim()).filter(Boolean);
+  const text = md.replace(/^<!--.*-->\n/, '');
+  if (meta.style === 'research') return parseResearch(text, meta);
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
   const end = lines.findIndex(l => /^(-{3,}|資料來源)/.test(l));
   const body = end < 0 ? lines : lines.slice(0, end);
   const ti = body.findIndex(l => /^【.*】$/.test(l));
@@ -29,7 +32,22 @@ function parse(md) {
     else blocks.push({ p: l });
   });
   const src = lines.filter(l => /^資料來源/.test(l)).pop() || '';
-  return { title, lead: (blocks.find(b => b.p) || {}).p || '', blocks, source: (src.match(/〈(.*)〉/) || [])[1] || meta.title || '', meta };
+  return { title, lead: (blocks.find(b => b.p) || {}).p || '', blocks, source: (src.match(/〈(.*)〉/) || [])[1] || meta.title || '', refs: [], meta };
+}
+function parseResearch(text, meta) {
+  const lines = text.split('\n').map(l => l.trim()), end = lines.findIndex(l => /^資料來源/.test(l)), body = end < 0 ? lines : lines.slice(0, end);
+  const ti = body.findIndex(l => /^【.*】$/.test(l)), blocks = [];
+  let open = false;  // 空行就是一組結束
+  body.forEach((l, i) => {
+    if (!l || i === ti) { open = false; return; }
+    if (/^◆/.test(l)) { blocks.push({ h: l.replace(/^◆\s*/, '') }); open = false; }
+    else if (/^・/.test(l)) { blocks.push({ ul: [l.replace(/^・\s*/, '')] }); open = false; }
+    else if (open) blocks[blocks.length - 1].p += '\n' + l;
+    else { blocks.push({ p: l }); open = true; }
+  });
+  const refs = end < 0 ? [] : lines.slice(end + 1).map(l => l.match(/^(.+?)\s*｜\s*(https?:\/\/\S+)$/)).filter(Boolean).map(m => ({ name: m[1], url: m[2] }));
+  const lead = ((blocks.find(b => b.p) || {}).p || '').replace(/([，、？?！!])?\n/g, (m, p) => p || '，');
+  return { title: ti < 0 ? '' : body[ti].slice(1, -1).trim(), lead, blocks, source: meta.title || '', refs, meta };
 }
 
 // 到 now 為止該在網站上的文章，新的在前。all：連還沒到時間的也列（預覽用）
@@ -56,20 +74,20 @@ function build(o) {
   const chars = a => a.blocks.reduce((n, b) => n + (b.h || b.p || (b.ul || []).join('')).length, 0);
   const mins = a => Math.max(1, Math.round(chars(a) / 350));
   // pic、lead、mins：後台〈供應鏈分析〉照網站的版面顯示（2026-12-24）
-  fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify({ items: list.map(a => ({ slot: a.slot, id: a.id, title: a.title, channel: a.channel, url: PATH + a.slot + '/', v: a.v, pic: img(a), lead: a.lead, mins: mins(a) })) }));
+  fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify({ items: list.map(a => ({ slot: a.slot, id: a.id, title: a.title, channel: a.channel, url: PATH + a.slot + '/', v: a.v, pic: img(a), lead: a.lead, mins: mins(a), refs: a.refs.length })) }));
+  const from = a => a.refs.length ? '查證 ' + a.refs.length + ' 個來源' : '整理自' + esc(a.channel);
   const short = t => t.length > 110 ? t.slice(0, 108) + '…' : t;
   // 標題裡中文和中文之間的空格是停頓：在那裡換行，不要切在詞中間
   const ttl = t => { const p = esc(t).split(/(?<=[\u4e00-\u9fff]) (?=[\u4e00-\u9fff])/); return p.length > 1 ? p.map(x => '<span class="sa-t">' + x + '</span>').join(' ') : p[0]; };
   const card = (a, big) => '<a class="vd-card' + (big ? ' vd-hero glass' : '') + '" href="' + url(a) + '">'
     + '<span class="vd-th"><img src="' + img(a) + '" alt="" loading="' + (big ? 'eager' : 'lazy') + '" width="1280" height="720"></span>'
-    + '<span class="vd-tx"><small class="vd-k">' + esc(dateText(a.slot)) + '・整理自' + esc(a.channel) + '</small><b>' + esc(a.title) + '</b>'
+    + '<span class="vd-tx"><small class="vd-k">' + esc(dateText(a.slot)) + '・' + from(a) + '</small><b>' + esc(a.title) + '</b>'
     + (big ? '<span class="vd-d">' + esc(a.lead) + '</span><small class="vd-m">閱讀約 ' + mins(a) + ' 分鐘</small><span class="btn primary small vd-go">閱讀全文</span>' : '') + '</span></a>';
 
   const cta = ['每天早上五分鐘，看懂財經新聞', '每天早上寄到信箱，完全免費'];
-  const names = [...new Set(list.map(a => a.channel).filter(Boolean))];
-  const lead = '晶片、算力、AI 與機器人背後的產業邏輯，從長影片整理成幾分鐘讀完的文章';
+  const lead = '晶片、算力、AI 與機器人背後的產業邏輯，一次弄懂一個問題，幾分鐘讀完';
   write('zh', { path: PATH, title: '供應鏈分析：晶片、算力與 AI 的產業邏輯｜早上五分鐘',
-    desc: '從' + (names.length ? names.join('、') : '科技與投資頻道') + '的長影片，整理出晶片、算力、AI 與機器人的產業邏輯，幾分鐘讀完一篇，附原影片連結',
+    desc: '晶片、算力、AI 與機器人背後的產業邏輯，一篇弄懂一個問題，幾分鐘讀完，附資料來源',
     html: head(null, '供應鏈分析', lead)
       + (list.length ? card(list[0], true) + (list.length > 1 ? '<h2 class="sub-h">之前的文章</h2><div class="vd-grid" style="margin-top:0">' + list.slice(1).map(a => card(a)).join('') + '</div>' : '')
         : '<p class="muted" style="margin:0 6px">第一篇即將上線</p>'),
@@ -81,14 +99,15 @@ function build(o) {
     const body = a.blocks.map(b => {
       if (b.h) return '<h2>' + esc(b.h) + '</h2>';
       if (b.ul) return '<ul>' + b.ul.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
-      const c = first ? ' class="sa-lead"' : ''; first = false; return '<p' + c + '>' + esc(b.p) + '</p>';
+      const c = first ? ' class="sa-lead"' : ''; first = false; return '<p' + c + '>' + esc(b.p).replace(/\n/g, '<br>') + '</p>';
     }).join('');
+    const refs = '<section class="sa-refs"><h2>資料來源</h2><ul>' + a.refs.map(r => '<li><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.name) + '</a></li>').join('') + '</ul></section>';
     const html = '<article class="sa"><header class="page-h rise"><p class="crumb"><a href="' + PATH + '">← 供應鏈分析</a></p><h1>' + ttl(a.title) + '</h1>'
-      + '<p class="sa-m">' + esc(dateText(a.slot)) + '・整理自' + esc(a.channel) + '・閱讀約 ' + mins(a) + ' 分鐘</p></header>'
+      + '<p class="sa-m">' + esc(dateText(a.slot)) + '・' + from(a) + '・閱讀約 ' + mins(a) + ' 分鐘</p></header>'
       + '<img class="sa-pic" src="' + img(a) + '" alt="" width="1280" height="720">'
       + '<div class="sa-b">' + body + '</div>'
-      + '<a class="glass sa-src" href="' + yt(a) + '" target="_blank" rel="noopener"><small>原影片' + (a.minutes ? '・約 ' + a.minutes + ' 分鐘' : '') + '</small><b>' + esc(a.source) + '</b><span>' + esc(a.channel) + '・到 YouTube 觀看 ↗</span></a>'
-      + '<p class="sa-n">本文由 AI 依影片內容整理，數字與觀點來自影片，未另行查證，不構成投資建議</p></article>'
+      + (a.refs.length ? refs : '<a class="glass sa-src" href="' + yt(a) + '" target="_blank" rel="noopener"><small>原影片' + (a.minutes ? '・約 ' + a.minutes + ' 分鐘' : '') + '</small><b>' + esc(a.source) + '</b><span>' + esc(a.channel) + '・到 YouTube 觀看 ↗</span></a>')
+      + '<p class="sa-n">' + (a.refs.length ? '本文由 AI 查證與撰寫，依據列在資料來源，不構成投資建議' : '本文由 AI 依影片內容整理，數字與觀點來自影片，未另行查證，不構成投資建議') + '</p></article>'
       + (more.length ? '<h2 class="sub-h">更多供應鏈分析</h2><div class="vd-grid" style="margin-top:0">' + more.map(x => card(x)).join('') + '</div>' : '');
     write('zh', { path: url(a), title: a.title + '｜早上五分鐘', desc: short(a.lead), html, cta, og: (a.pic ? SITE : '') + img(a),
       ld: [{ '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: short(a.lead), image: (a.pic ? SITE : '') + img(a), datePublished: a.at, dateModified: a.at, inLanguage: 'zh-Hant',
