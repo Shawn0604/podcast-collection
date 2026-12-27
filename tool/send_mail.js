@@ -125,18 +125,23 @@ const withParams = (u, ref, src) => u + '?' + (ref ? 'ref=' + ref + '&' : '') + 
 // 今天一句話（明體大字）→ 今日重點（鮭魚色框，三列：酒紅明體數字＋粗體事實＋灰字所以呢）→ 各區塊（酒紅小標＋上方細黑線）：
 // 明體標題、摘要、酒紅左線「對你的影響／接下來看」、來源小字＋閱讀全文 → 市場數字 → 接下來要看。
 // 內容全部來自 routine 寫的 sections.json，這裡只重排；哪一區解析不出來就照原本的 HTML 放，不會漏。
-// 這些 HTML 最後還是會過 neutral()（只換葉綠、墨綠那幾個色），所以這裡直接寫最後要的顏色
-const A_BG = '#FFF9F3', A_INK = '#262220', A_BODY = '#3A3532', A_SUB = '#6E6560', A_LINE = '#E8DCCF', A_SALMON = '#FFF1E5', A_RULE = '#EBD9C6';
+// 顏色（使用者 2026-12-27：「只需要圖卡有深色就好，這樣大家也會知道那是重點」，三種圖卡選「整張深綠」）：整封白底，只有今天一句話＋今日重點是墨綠卡片。
+// 這裡直接寫最後要的顏色；neutral() 只處理 routine 寫的 HTML
+const A_BG = '#FFFFFF', A_INK = '#1B1F1D', A_BODY = '#333836', A_SUB = '#4A6257', A_LINE = '#DDE4E0', A_SOFT = '#F3F6F4';
+// 墨綠卡片：白字、萊姆編號與連結（萊姆只放在墨綠上，和網站、LINE 一樣）
+const CARD = { bg: '#0F3D2E', ink: '#FFFFFF', sub: '#BCC8C4', accent: '#C6F432', rule: '#355C4F' };
 const SERIF = "'Noto Serif TC','Songti TC','Source Han Serif TC','PMingLiU',serif";
-const cChip = t => '<div style="margin:36px 0 2px;border-top:1px solid ' + A_INK + ';padding-top:10px;font-size:12px;font-weight:700;letter-spacing:2px;color:' + RED + '">' + esc(t) + '</div>';
+const cChip = t => '<div style="margin:36px 0 2px;border-top:1px solid ' + A_INK + ';padding-top:10px;font-size:12px;font-weight:700;letter-spacing:2px;color:' + LINK + '">' + esc(t) + '</div>';
 const cSafe = s => String(s || '').trim();
-function cOneLine(j, T_) {
+// dark：放在墨綠卡片裡（字縮成 22px，手機上才不會多一行只剩一個字）
+function cOneLine(j, T_, dark) {
   const h = cSafe(j.__headline);
   if (!h || h.length > 80 || /(還沒|尚未|未經|未能|無法)(查證|證實)|未證實|unverified/i.test(h)) return '';
-  return '<div style="margin:24px 0 22px"><div style="font-size:12px;font-weight:700;letter-spacing:2px;color:' + RED + '">' + T_.oneLine + '</div>'
-    + '<div style="font-family:' + SERIF + ';font-size:24px;font-weight:700;line-height:1.5;color:' + A_INK + ';margin-top:8px">' + esc(h) + '</div></div>';
+  return '<div style="margin:' + (dark ? '0 0 18px' : '24px 0 22px') + '"><div style="font-size:12px;font-weight:700;letter-spacing:2px;color:' + (dark ? CARD.accent : LINK) + '">' + T_.oneLine + '</div>'
+    + '<div style="font-family:' + SERIF + ';font-size:' + (dark ? 22 : 24) + 'px;font-weight:700;line-height:1.5;color:' + (dark ? CARD.ink : A_INK) + ';margin-top:8px">' + esc(h) + '</div></div>';
 }
-function cTakeaways(html, T_) {
+// 墨綠卡片：今天一句話＋三件事。三件事解析不出來就回 null（assemble 改放原本的 HTML）；one 是空的就只放三件事
+function cTakeaways(html, T_, one) {
   const p = layout.parseTakeaways(html);
   if (p.items.length < 3) return null;
   const rows = p.items.map((it, i) => {
@@ -144,15 +149,15 @@ function cTakeaways(html, T_) {
     const t = it.text.replace(/[。.]\s*$/, '');
     const cut = (t.match(/^(.{8,}?)[；;]\s*(.+)$/) || t.match(/^(.{8,}?)(?:。|\.\s)\s*(.+)$/) || [null, t, '']);
     const fact = cut[1].trim(), so = cut[2].trim();
-    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"' + (i ? ' style="border-top:1px solid ' + A_RULE + '"' : '') + '><tr>'
-      + '<td valign="top" style="width:34px;padding:15px 0 14px;font-family:' + SERIF + ';font-size:28px;font-weight:700;line-height:1;color:' + RED + '">' + it.n + '</td>'
-      + '<td style="padding:13px 0 13px"><div style="font-size:17px;font-weight:700;line-height:1.5;color:' + A_INK + '">' + esc(fact) + '</div>'
-      + (so || it.url ? '<div style="font-size:15px;line-height:1.65;color:' + A_SUB + ';margin-top:3px">' + esc(so)
-        + (it.url ? (so ? '　' : '') + '<a href="' + esc(it.url) + '" style="color:' + RED + ';text-decoration:none;white-space:nowrap">' + T_.srcLink + '</a>' : '') + '</div>' : '')
+    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"' + (i || one ? ' style="border-top:1px solid ' + CARD.rule + '"' : '') + '><tr>'
+      + '<td valign="top" style="width:34px;padding:15px 0 14px;font-family:' + SERIF + ';font-size:28px;font-weight:700;line-height:1;color:' + CARD.accent + '">' + it.n + '</td>'
+      + '<td style="padding:13px 0 13px"><div style="font-size:17px;font-weight:700;line-height:1.5;color:' + CARD.ink + '">' + esc(fact) + '</div>'
+      + (so || it.url ? '<div style="font-size:15px;line-height:1.65;color:' + CARD.sub + ';margin-top:3px">' + esc(so)
+        + (it.url ? (so ? '　' : '') + '<a href="' + esc(it.url) + '" style="color:' + CARD.accent + ';text-decoration:none;white-space:nowrap">' + T_.srcLink + '</a>' : '') + '</div>' : '')
       + '</td></tr></table>';
   }).join('');
-  return '<div style="background:' + A_SALMON + ';border-radius:4px;padding:4px 18px">' + rows + '</div>'
-    + p.notes.map(n => '<div style="font-size:13px;color:' + A_SUB + ';margin:8px 2px">' + n + '</div>').join('');
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px"><tr><td bgcolor="' + CARD.bg + '" style="background:' + CARD.bg + ';border-radius:12px;padding:' + (one ? '20px 18px 6px' : '6px 18px') + '">' + one + rows + '</td></tr></table>'
+    + p.notes.map(n => '<div style="font-size:13px;color:' + A_SUB + ';margin:8px 2px">' + neutral(n) + '</div>').join('');
 }
 function cItems(html, T_) {
   const n = (String(html || '').match(ITEM_RE) || []).length;
@@ -161,13 +166,13 @@ function cItems(html, T_) {
   return its.map((it, k) => {
     const meta = it.meta.filter(m => !/^(依節目介紹|By show notes)$/i.test(m)).join('・');
     const pod = /^(Podcast)$/i.test(it.meta[0] || '');
-    const box = it.tip ? '<div style="margin-top:12px;border-left:3px solid ' + RED + ';padding:1px 0 1px 12px;font-size:15px;line-height:1.7;color:' + A_INK + '"><b style="color:' + RED + '">' + esc(it.label) + '</b>　' + esc(it.tip)
+    const box = it.tip ? '<div style="margin-top:12px;border-left:3px solid ' + LINK + ';padding:1px 0 1px 12px;font-size:15px;line-height:1.7;color:' + A_INK + '"><b style="color:' + LINK + '">' + esc(it.label) + '</b>　' + esc(it.tip)
       + (it.next ? '<br><b style="color:' + A_SUB + '">' + esc(it.nextLabel) + '</b>　<span style="color:' + A_SUB + '">' + esc(it.next) + '</span>' : '') + '</div>' : '';
     return '<div style="padding:12px 0 20px' + (k < its.length - 1 ? ';border-bottom:1px solid ' + A_LINE : '') + '">'
       + '<a href="' + it.url + '" style="font-family:' + SERIF + ';font-size:20px;font-weight:700;line-height:1.45;color:' + A_INK + ';text-decoration:none">' + esc(it.title) + '</a>'
       + (it.sum ? '<div style="margin-top:8px;color:' + A_BODY + '">' + esc(it.sum) + '</div>' : '') + box
       + '<div style="font-size:12px;color:' + A_SUB + ';margin-top:12px;letter-spacing:.3px">' + (meta ? esc(meta) + '　' : '')
-      + '<a href="' + it.url + '" style="color:' + RED + ';text-decoration:none;white-space:nowrap">' + (pod ? T_.listen : T_.readAll) + '</a></div></div>';
+      + '<a href="' + it.url + '" style="color:' + LINK + ';text-decoration:none;white-space:nowrap">' + (pod ? T_.listen : T_.readAll) + '</a></div></div>';
   }).join('');
 }
 // 一則＝一個 16px 粗體標題連結（舊期數的「值得點嗎」、新期數的「對你的影響」都一樣有標題）
@@ -187,21 +192,20 @@ function preheader(S) {
 
 // ===== 組信（照搬 Code.gs 的 assemble，加上「你追的更新」） =====
 // opts.web：網頁版（tool/build_site.js 用），不放「在網頁上看」
-// 信件外觀照一般成熟日報：白底、暖灰黑字、酒紅連結、鮭魚粉重點框。綠色只出現在 logo 圖上。
-// routine 寫的 sections.json 照 check_digest 用葉綠連結、墨綠框線；顯示時在這裡全部換成黑白灰。
-// 連結、按鈕用紅色（#990F3D，白底對比 5.9:1），其餘黑白灰
-const RED = '#990F3D';
-const NEUTRAL = { '#0F3D2E': '#33302E', '#1F2328': '#33302E', '#3F8F12': RED, '#3E5A4F': '#33302E',
-  '#5E7268': '#66605C', '#66786F': '#66605C', '#6F837A': '#66605C', '#8A9A92': '#66605C', '#A9B7B0': '#66605C', '#E3EAE5': '#E6D9CE' };
+// 信件外觀照一般成熟日報：白底、深灰字、墨綠連結（#0F3D2E，和網站、LINE 同一個，白底對比 12:1）；紅綠只留給市場漲跌。
+// routine 寫的 sections.json 照 check_digest 用葉綠連結、墨綠框線；照原樣放的那幾塊在這裡換成信件的顏色
+const LINK = '#0F3D2E';
+const NEUTRAL = { '#0F3D2E': A_INK, '#1F2328': A_INK, '#3F8F12': LINK, '#3E5A4F': A_INK,
+  '#5E7268': A_SUB, '#66786F': A_SUB, '#6F837A': A_SUB, '#8A9A92': A_SUB, '#A9B7B0': A_SUB, '#E3EAE5': A_LINE };
 const NEUTRAL_RE = new RegExp('((?:color:\\s*|solid\\s+))(' + Object.keys(NEUTRAL).join('|') + ')', 'gi');
 const neutral = h => String(h || '')
-  .replace(/border-left:4px solid #(?:0F3D2E|1F2328|1A1A1A);padding:4px 0 4px 14px;/gi, 'background:#FFF1E5;border-radius:8px;padding:14px 16px;')
-  .replace(/<b style="color:#3F8F12">/gi, '<b style="color:#33302E">')
-  // 每則大標題：黑色粗體＋紅色底線＋紅色箭頭，一看就知道可以點
+  .replace(/border-left:4px solid #(?:0F3D2E|1F2328|1A1A1A);padding:4px 0 4px 14px;/gi, 'background:' + A_SOFT + ';border-radius:8px;padding:14px 16px;')
+  .replace(/<b style="color:#3F8F12">/gi, '<b style="color:' + A_INK + '">')
+  // 每則大標題：黑色粗體＋墨綠底線＋墨綠箭頭，一看就知道可以點
   .replace(/(<a\s[^>]*?)font-size:16px;font-weight:700;color:#3F8F12;text-decoration:underline([^>]*>)([\s\S]*?)<\/a>/gi,
-    (m, a, b, t) => a + 'font-size:16px;font-weight:700;color:#33302E;text-decoration:underline;text-decoration-color:' + RED + ';text-underline-offset:3px' + b + t + '<span style="color:' + RED + ';text-decoration:none">&nbsp;→</span></a>')
-  .replace(NEUTRAL_RE, (m, p, c) => p + NEUTRAL[c.toUpperCase()])
-  .replace(/border:1\.5px solid #990F3D/gi, 'border:1px solid #990F3D');
+    (m, a, b, t) => a + 'font-size:16px;font-weight:700;color:' + A_INK + ';text-decoration:underline;text-decoration-color:' + LINK + ';text-underline-offset:3px' + b + t + '<span style="color:' + LINK + ';text-decoration:none">&nbsp;→</span></a>')
+  .replace(/border:1\.5px solid #3F8F12/gi, 'border:1px solid #3F8F12')
+  .replace(NEUTRAL_RE, (m, p, c) => p + NEUTRAL[c.toUpperCase()]);
 // 刊頭：logo＋刊名，右邊日期，下面一條細線
 const masthead = (base, date, wd, lang) => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
   + '<td style="font-family:' + SERIF + ';font-size:26px;font-weight:900;letter-spacing:' + (lang === 'en' ? '0' : '2px') + ';color:' + A_INK + ';line-height:1.3">' + L[lang || 'zh'].name + '</td>'
@@ -221,11 +225,11 @@ function assemble(j, keys, token, opts) {
   const issueUrl = token ? PUBLIC_URL + issuePath(j.date, lang, j.region) + '?v=' + viewId(token) : (lang === 'en' ? PUBLIC_URL + issuePath(j.date, lang, j.region) : PUBLIC_URL + '?issue=' + j.date);
   const url = token ? manageUrl(token, lang) : '';
   const secName = s => S[s.key].title || (lang === 'en' ? s.en : '') || s.label;
-  const blue = 'color:' + RED + ';text-decoration:underline';
+  const blue = 'color:' + LINK + ';text-decoration:underline';
   const title = s => cChip(secName(s));
   const order = picked.filter(s => s.key !== 'markets' && s.key !== 'calendar').concat(picked.filter(s => s.key === 'markets'), picked.filter(s => s.key === 'calendar'));
-  const body = s => s.key === 'markets' ? '<div style="margin-top:8px">' + S[s.key].html.replace(/#666666/gi, A_SUB).replace(/#E5E5E5|#EEEEEE/gi, A_LINE) + '</div>'
-    : s.key === 'calendar' ? '<div style="margin-top:8px;font-size:15px">' + S[s.key].html + '</div>' : (cItems(S[s.key].html, T_) || S[s.key].html);
+  const body = s => s.key === 'markets' ? '<div style="margin-top:8px">' + neutral(S[s.key].html).replace(/#666666/gi, A_SUB).replace(/#E5E5E5|#EEEEEE/gi, A_LINE) + '</div>'
+    : s.key === 'calendar' ? '<div style="margin-top:8px;font-size:15px">' + neutral(S[s.key].html) + '</div>' : (cItems(S[s.key].html, T_) || neutral(S[s.key].html));
   // 轉寄與分享：ref＝這位讀者的推薦碼（沒有就不帶）
   const ref = /^[0-9a-f]{8}$/.test(opts.ref || '') ? opts.ref : '';
   const fwdUrl = withParams(siteUrl(lang), ref, 'forward');
@@ -234,7 +238,7 @@ function assemble(j, keys, token, opts) {
   const shareHtml = T_.nets.map(n => '<a href="' + esc(SHARE_NETS[n].url(withParams(shareBase, ref, 'share_' + n), shareTitle)) + '" style="' + blue + ';white-space:nowrap">' + SHARE_NETS[n].name + '</a>').join(T_.sep)
     + (ref ? T_.sep + '<a href="' + esc(withParams(siteUrl(lang), ref, 'share_mail')) + '" style="' + blue + ';white-space:nowrap">' + T_.refLink + '</a>' : '');
   const rateBtn = (v, label) => '<a href="' + esc(siteUrl(lang) + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:' + A_INK + ';border:1px solid ' + A_INK + ';border-radius:4px;padding:5px 14px;margin-right:8px;text-decoration:none;background:#FFFFFF">' + label + '</a>';
-  const html = neutral('<div style="max-width:600px;margin:0 auto;background:' + A_BG + ';padding:26px 20px 32px;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:' + A_INK + ';font-size:16px;line-height:1.75">'
+  const html = '<div style="max-width:600px;margin:0 auto;background:' + A_BG + ';padding:26px 20px 32px;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:' + A_INK + ';font-size:16px;line-height:1.75">'
     + (opts.web ? '' : preheader(S))
     + masthead(PUBLIC_URL, j.date, wd, lang)
     // 被轉寄的人看不到信尾，所以訂閱連結放在最上面（訂閱者自己也會看到這一行，成熟日報都這樣放）
@@ -242,17 +246,16 @@ function assemble(j, keys, token, opts) {
     + '<div style="font-size:12px;color:' + A_SUB + ';letter-spacing:.5px">' + T_.meta(items, minutes)
     + (F ? T_.follow(F.count) : '')
     + (opts.web ? '' : '　<a href="' + esc(issueUrl) + '" style="' + blue + ';white-space:nowrap">' + T_.web + '</a>') + '</div>'
-    + cOneLine(j, T_)
-    + (cTakeaways(S.takeaways.html, T_) || S.takeaways.html)
-    + (F ? F.html : '')
+    + (cTakeaways(S.takeaways.html, T_, cOneLine(j, T_, true)) || cOneLine(j, T_) + neutral(S.takeaways.html))
+    + (F ? neutral(F.html) : '')
     + order.map(s => title(s) + body(s)).join('')
     + (token ? '<div style="margin-top:32px;padding:14px 0 4px;border-top:1px solid ' + A_INK + '"><div style="font-size:14px;font-weight:700;margin-bottom:8px">' + T_.rateQ + '</div>' + rateBtn('up', T_.up) + rateBtn('down', T_.down) + '</div>' : '')
-    + '<div style="font-size:13px;color:#66605C;margin-top:12px;line-height:1.9">' + T_.share(shareHtml)
+    + '<div style="font-size:13px;color:' + A_SUB + ';margin-top:12px;line-height:1.9">' + T_.share(shareHtml)
     + (T_.fbFollow ? '<br>' + T_.fbFollow('<a href="' + esc(FB_PAGE) + '" style="' + blue + ';white-space:nowrap">' + T_.fbFollowLink + '</a>') : '') + '</div>'
     + '<div style="font-size:11px;color:' + A_SUB + ';margin-top:14px;border-top:1px solid ' + A_LINE + ';padding-top:10px">' + T_.disclaimer
-    + (url ? '<br>' + T_.why + '<a href="' + esc(url) + '" style="color:#66605C;text-decoration:underline">' + T_.manage + '</a>' : '')
-    + '　<a href="' + esc(PUBLIC_URL + (lang === 'en' ? '/en/issues/' : '/?archive')) + '" style="color:#66605C;text-decoration:underline">' + T_.archive + '</a></div>'
-    + '</div>');
+    + (url ? '<br>' + T_.why + '<a href="' + esc(url) + '" style="color:' + A_SUB + ';text-decoration:underline">' + T_.manage + '</a>' : '')
+    + '　<a href="' + esc(PUBLIC_URL + (lang === 'en' ? '/en/issues/' : '/?archive')) + '" style="color:' + A_SUB + ';text-decoration:underline">' + T_.archive + '</a></div>'
+    + '</div>';
   const text = [T_.textHead(j.date, items, minutes), T_.textWeb + issueUrl].concat(opts.web ? [] : [T_.textFwd + fwdUrl]).concat(['', T.takeaways || ''])
     .concat(F ? [F.text] : [])
     .concat(picked.map(s => T_.textSec(secName(s)) + (T[s.key] || '')))
@@ -536,11 +539,14 @@ async function main() {
     let me = null;
     try { me = (await api({ api: 'subscribers' })).subscribers.find(r => r.email === ADMIN) || null; }
     catch (e) { console.warn('讀不到訂閱者名單，用全部區塊、不附連結寄測試信：' + e.message); }
+    // MAIL_ONLY：只寄這一封信（看外觀用），不更新個人版、不推 LINE、不貼 Telegram 測試頻道
+    const mailOnly = env.MAIL_ONLY === 'true';
     let pv = null;
-    if (me) { try { pv = await personal(j, me); } catch (e) { console.warn('個人版存檔失敗：' + e.message); } }
+    if (me && !mailOnly) { try { pv = await personal(j, me); } catch (e) { console.warn('個人版存檔失敗：' + e.message); } }
     const m = assemble(j, me ? me.keys : ALL_KEYS, me ? me.token : '', { ref: me ? me.ref : '' });
     await send(ADMIN, '[測試 ' + new Date().toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false }) + '] ' + j.subject, m.text, m.html, me ? manageUrl(me.token) : null);
     console.log('測試信已寄給 ' + ADMIN + '（' + file + '）');
+    if (mailOnly) { console.log('只寄信：LINE、Telegram、個人版都沒動'); return; }
     await runLog({ date: j.date, mode: 'test', total: 1, sent: 1, line: me && me.line ? 1 : 0, personalFail, errors: [] });
     if (me && me.line) {
       try { if (await linePush(me.line, j, me, pv)) console.log('LINE 測試訊息已推送'); else console.log('沒有 LINE_CHANNEL_ACCESS_TOKEN，沒推 LINE'); }
