@@ -134,7 +134,7 @@ assert.deepStrictEqual([R.slotOf(S.captionOf(sb, 'facebook')), R.slotOf(S.captio
   assert.ok(hrs.every((h, i) => !i || h - hrs[i - 1] >= 3) && 24 + hrs[0] - hrs[hrs.length - 1] >= 3, '每支至少隔 3 小時');
   assert.ok(!/n: [1-4],/.test(sp) && /n: 9, from: 16, to: 18, prev: true/.test(sp), '12/21 起不發早上那支剪的精華（同主題第二支 FB 不推），16 點是昨天的精華 9');
   assert.ok(/d >= SPACED_FROM \? CLIP_PLAN_SPACED/.test(gs), 'clipPlanOf 12/21 起用 CLIP_PLAN_SPACED');
-  assert.ok(/ORDER_FROM:\n\s+return solo_order\(short\)/.test(rd('tool/explainer/clips.py')), 'clips.py 獨立短片 12/27 起照 solo_order 排（世界 × 台灣優先發、每天輪流）');
+  assert.ok(/ORDER_FROM:\s+return solo_order\(short\)/.test(rd('tool/explainer/clips.py')), 'clips.py 獨立短片 12/27 起照 solo_order 排（世界 × 台灣優先發、每天輪流）');
   const plan = (/const CLIP_PLAN = \[([\s\S]*?)\];/.exec(gs) || [])[1] || '';
   assert.deepStrictEqual([...plan.matchAll(/n: (\d)/g)].map(m => +m[1]).sort(), [1, 2, 3, 5, 6, 7], 'CLIP_PLAN（2026-12-17 起回到 12/03）：早上那支的精華 1–3、傍晚那支的精華 5–7（clips.py N=3）');
 }
