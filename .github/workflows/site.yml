@@ -118,8 +118,13 @@ jobs:
           # 每期一份手機尺寸的 PDF（Chrome 列印，用上面裝的思源黑體）。做不成的那幾期就不放下載按鈕
           rm -f .cache/pdf/.changed
           PDF_CACHE=.cache/pdf node tool/build_pdf.js _site || echo "PDF 沒做成"
-          # 圖卡（/issues/日期/social.png 與直式 social-story.png），最近 3 期。社群圖文 2026-12-28 起全部停發，圖卡照做：要改放進訂閱者收到的內容（使用者 2026-12-27）
-          node tool/social_card.js _site || echo "社群圖卡沒做成"
+          # 圖卡（/issues/日期/social.png 與直式 social-story.png），最近 3 期。只給社群圖文用
+          # 2026-12-28 起圖文的平台全部停發，就不做（使用者 2026-12-27：「不再每天做圖卡，程式留著」）。恢復任何一個平台（site/admin/rules.js）會自動再做
+          if node -e "process.exit(require('./site/admin/rules.js').postsOn(new Date(Date.now()+8*3600e3).toISOString().slice(0,10)) ? 0 : 1)"; then
+            node tool/social_card.js _site || echo "社群圖卡沒做成"
+          else
+            echo "社群圖文都停發了，不做圖卡"
+          fi
           TG_CHANNEL="$TG_CHANNEL" node tool/build_site.js _site
           # 值班助理 bot 選單的資料（/admin/data/bot.json，在 Access 後面；functions/telegram/webhook.js 讀）
           node tool/admin_bundle.js _site || echo "bot.json 沒做成"

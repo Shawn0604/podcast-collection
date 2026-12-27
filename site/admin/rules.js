@@ -15,9 +15,9 @@ const SOCIAL = [
 // 後台與值班助理也不再等它們。tool/send_mail.js、tool/short_post.js 照這裡跳過。值班助理私訊使用者的 Telegram 不受影響。要恢復就把 from 清成 ''
 const SOCIAL_STOP = { from: '2026-12-12', prefixes: ['telegram', 'threads', 'instagram'] };
 const socialStopped = (key, date) => !!SOCIAL_STOP.from && String(date) >= SOCIAL_STOP.from && SOCIAL_STOP.prefixes.some(p => String(key).startsWith(p));
-// Facebook 每天早上的圖文 2026-12-28 起停發（使用者 2026-12-27：「停 FB 圖文…後台一起改，短片不動」；圖卡照做，改給訂閱者）：11/15 起 45 則，一則中位數 4 次觀看、最多 24 次。
+// Facebook 每天早上的圖文 2026-12-28 起停發（使用者 2026-12-27：「停 FB 圖文…後台一起改，短片不動」）：11/15 起 45 則，一則中位數 4 次觀看、最多 24 次。
 // 不能把 facebook 加進 SOCIAL_STOP：那邊比的是開頭，facebook-video、facebook-clip（短影音）會一起停。這裡只認 'facebook' 這一個 key（圖文）。
-// 圖文的平台全部停了，tool/send_mail.js 就不等圖卡、不貼（postsOn）。要恢復就把 FB_POST_STOP 清成 ''
+// 圖文的平台全部停了，tool/send_mail.js 就不等圖卡、不貼，site.yml 也不做圖卡（postsOn）。要恢復就把 FB_POST_STOP 清成 ''
 const FB_POST_STOP = '2026-12-28';
 const postStopped = (key, date) => socialStopped(key, date) || (key === 'facebook' && !!FB_POST_STOP && String(date) >= FB_POST_STOP);
 const postsOn = date => ['threads', 'facebook', 'instagram'].some(k => !postStopped(k, date));
