@@ -350,17 +350,17 @@ function polishBuild(b, bi) {
 // 放不下時只縮字，不整張縮（左右對齊線不能跑掉）
 // 高級感來自減速：起步快、收尾很長
 const glide = x => { x = clamp(x); return x >= 1 ? 1 : (1 - Math.pow(2, -9 * x)) / (1 - Math.pow(2, -9)); };
-// 整支連續的慢速運鏡：字卡微微轉過來、背景走得比字卡慢，做出景深。不循環、不回頭
+// 整支連續的慢速運鏡：字卡慢慢靠近、背景走得比字卡慢，做出景深。不循環、不回頭。字卡全程端正，不轉角度（使用者 2026-12-27：「字卡不要斜斜的」）
 function polishCamera(t, total) {
   const k = clamp(t / total), e = k * k * (3 - 2 * k);
   BEATS.forEach(B => {
     if (B.box.style.display === 'none') return;
-    B.box.style.transform = `rotateY(${(-5 + 5.6 * e).toFixed(3)}deg) rotateX(${(2.4 - 2.4 * e).toFixed(3)}deg) scale(${(0.955 + 0.04 * e).toFixed(4)})`;
+    B.box.style.transform = `scale(${(0.955 + 0.04 * e).toFixed(4)})`;
     B.els.forEach(x => {
       if (x.card == null) return;
       const p = x.card ? glide((t - 0.05 - x.card * 0.14) / 1.2) : 0.72 + 0.28 * glide(t / 1.1), r = 1 - p;  // 第一張卡第 0 秒就看得清楚，其他依序落定
       x.node.style.opacity = x.card ? clamp(p * 1.6) : 1;
-      x.node.style.transform = `translate3d(0,${(r * 150).toFixed(2)}px,${(-r * 420).toFixed(2)}px) rotateX(${(-r * 34).toFixed(3)}deg)`;
+      x.node.style.transform = `translate3d(0,${(r * 150).toFixed(2)}px,${(-r * 420).toFixed(2)}px)`;
     });
   });
   $('#bg').style.transform = `translate(${(46 - 92 * e).toFixed(2)}px,${(26 - 52 * e).toFixed(2)}px) scale(${(1.02 + 0.05 * e).toFixed(4)})`;

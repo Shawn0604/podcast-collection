@@ -215,6 +215,8 @@ console.log('test_clips：追蹤句第一行也通過');
   assert.deepStrictEqual(oil.map(x => [x.label, x.text, !!x.hero]), [['布蘭特油價', '90.65', true], ['前一天', '93.9', false]], '主數字在最前面、90.65 只出現一次');
   const css = html.slice(html.indexOf('body.polish #bg'), html.indexOf('.rl{'));
   assert.ok(css.length > 3000 && !/\.pb[^{]*\{[^}]*text-shadow/.test(css) && !/shadow:[^;}]*(var\(--acc|198,244)/.test(css), '獨立短片不發光（陰影只能是黑色）');
+  const cam = html.slice(html.indexOf('function polishCamera('), html.indexOf('function polishFit('));
+  assert.ok(cam.includes('scale(') && !/rotate|skew/.test(cam), '字卡全程端正，不轉角度（使用者 2026-12-27）');
   assert.ok(/^POLISH_FROM = '\d{4}-\d\d-\d\d'$/m.test(fs.readFileSync(path.join(__dirname, 'explainer', 'clips.py'), 'utf8')), 'clips.py POLISH_FROM');
 }
 console.log('test_clips：獨立短片的版面也通過');
