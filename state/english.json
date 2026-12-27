@@ -1,162 +1,6 @@
 {
  "picks": [
   {
-   "id": "m4RVTK7iU1c",
-   "channel": "WSJ. Style",
-   "tag": "人物",
-   "title": "Apple CEO Tim Cook on How Steve Jobs Recruited Him and More | The Job Interview",
-   "minutes": null,
-   "zh": "庫克：第一次見到賈伯斯的那個感覺",
-   "why": "所有人都勸他別去蘋果，他講那次談話裡看到了什麼",
-   "start": 154,
-   "seg": 1,
-   "sec": 540,
-   "one": {
-    "h": "The feeling I had",
-    "who": "Tim Cook, head of Apple, on meeting Steve Jobs",
-    "s": 154,
-    "e": [
-     205,
-     257,
-     300,
-     328
-    ],
-    "q": [
-     {
-      "q": "Why did Tim Cook join Apple?",
-      "o": [
-       "The pay was much better",
-       "He loved the vision",
-       "His old company had closed"
-      ],
-      "a": 1,
-      "t": 177,
-      "x": "Steve cared about products and wanted to sell to normal people",
-      "k": "I love that vision"
-     },
-     {
-      "q": "What did Steve believe about small teams?",
-      "o": [
-       "They could do amazing work",
-       "They needed more people",
-       "They were cheaper"
-      ],
-      "a": 0,
-      "t": 173,
-      "x": "He believed that small teams could do amazing work",
-      "k": "Small teams could do amazing work"
-     },
-     {
-      "q": "What did others think about selling to consumers?",
-      "o": [
-       "It was easy",
-       "It was only for young people",
-       "It could not make money"
-      ],
-      "a": 2,
-      "t": 195,
-      "x": "Everyone else was selling to big companies",
-      "k": "You could not make any money"
-     },
-     {
-      "q": "How was Apple doing at that time?",
-      "o": [
-       "It was growing fast",
-       "It was the biggest in the world",
-       "It was on the verge of bankruptcy"
-      ],
-      "a": 2,
-      "t": 220,
-      "x": "It was close to bankruptcy, and people told him not to go",
-      "k": "On the verge of bankruptcy"
-     },
-     {
-      "q": "What kind of people does he say you should hire?",
-      "o": [
-       "People who agree with you",
-       "People who have skills that you do not",
-       "People who work the longest"
-      ],
-      "a": 1,
-      "t": 281,
-      "x": "The best people challenge you and can do what you cannot",
-      "k": "Have skills that you don't"
-     },
-     {
-      "q": "What happened when he and Steve talked?",
-      "o": [
-       "They changed their minds about a lot",
-       "They never agreed",
-       "Steve always won"
-      ],
-      "a": 0,
-      "t": 319,
-      "x": "They both changed their minds about many things",
-      "k": "He changed my mind about a lot"
-     }
-    ],
-    "ph": [
-     {
-      "k": "e0vzj00w",
-      "en": "trust your gut",
-      "df": "follow what you feel is right",
-      "t": 158,
-      "ex": "If the email looks strange, trust your gut and do not click"
-     },
-     {
-      "k": "e09fnz14",
-      "en": "make the right decision",
-      "df": "choose well",
-      "t": 160,
-      "ex": "I think we made the right decision to wait"
-     },
-     {
-      "k": "e0znmad0",
-      "en": "follow the herd",
-      "df": "do what everyone else does",
-      "t": 203,
-      "ex": "Do not follow the herd, test the tool yourself first"
-     }
-    ],
-    "wpm": 154,
-    "z": [
-     {
-      "q": "What does he say about the vision?",
-      "o": [
-       "I love it",
-       "I hate it"
-      ],
-      "a": 0,
-      "t": 177,
-      "x": "He says, I love that vision",
-      "k": "I love that vision"
-     },
-     {
-      "q": "What size of team can do amazing work?",
-      "o": [
-       "Big teams",
-       "Small teams"
-      ],
-      "a": 1,
-      "t": 173,
-      "x": "Steve believed that small teams could do amazing work",
-      "k": "Small teams could do amazing work"
-     },
-     {
-      "q": "Who did Steve want to sell to?",
-      "o": [
-       "Consumers",
-       "Big companies"
-      ],
-      "a": 0,
-      "t": 187,
-      "x": "He wanted Apple to focus on consumers again",
-      "k": "Refocus Apple on consumers"
-     }
-    ]
-   }
-  },
-  {
    "id": "8MzQjtIkF5g",
    "channel": "The Wall Street Journal",
    "tag": "公司故事",
@@ -469,6 +313,162 @@
    }
   },
   {
+   "id": "1-OJX1rwnl8",
+   "channel": "The Wall Street Journal",
+   "tag": "公司故事",
+   "title": "Why Starbucks Operates Like a Bank | WSJ The Economics Of",
+   "minutes": null,
+   "zh": "星巴克：一張儲值卡能做多大的生意",
+   "why": "從手機點餐講到儲值卡，看一家咖啡店怎麼用科技賺錢",
+   "start": 196,
+   "seg": 1,
+   "sec": 442,
+   "one": {
+    "h": "More than a coffee app",
+    "who": "The Wall Street Journal, on the Starbucks card and app",
+    "s": 196,
+    "e": [
+     253,
+     291,
+     321,
+     361
+    ],
+    "q": [
+     {
+      "q": "What is special about money on the Starbucks card?",
+      "o": [
+       "It can be used in any shop",
+       "Starbucks holds it to be used later",
+       "It grows a little every month"
+      ],
+      "a": 1,
+      "t": 226,
+      "x": "Customers load billions of dollars first and use it later",
+      "k": "Uploaded by customers to be used later"
+     },
+     {
+      "q": "How many US orders were mobile at the end of 2021?",
+      "o": [
+       "Nearly a quarter",
+       "Nearly half",
+       "Almost all of them"
+      ],
+      "a": 0,
+      "t": 197,
+      "x": "Mobile orders were nearly a quarter of all US transactions",
+      "k": "Nearly a quarter of all"
+     },
+     {
+      "q": "What else does Starbucks get from its app?",
+      "o": [
+       "Ideas for new drinks",
+       "Money from other brands",
+       "A lot of data"
+      ],
+      "a": 2,
+      "t": 233,
+      "x": "It owns the data because people use its own system",
+      "k": "Gets a lot of data"
+     },
+     {
+      "q": "How did most US customers buy before the pandemic?",
+      "o": [
+       "They sat down inside",
+       "They bought it on the go",
+       "They had it sent home"
+      ],
+      "a": 1,
+      "t": 258,
+      "x": "About 80 percent used the drive-through or a mobile order",
+      "k": "Transactions were on the go"
+     },
+     {
+      "q": "What does Starbucks give its stores a score for?",
+      "o": [
+       "The connection with its customers",
+       "How fast the coffee is made",
+       "How clean the tables are"
+      ],
+      "a": 0,
+      "t": 305,
+      "x": "It wants people to feel good, even in the drive-through",
+      "k": "These customer connection scores"
+     },
+     {
+      "q": "What does Starbucks call its workers?",
+      "o": [
+       "Hosts",
+       "Members",
+       "Partners"
+      ],
+      "a": 2,
+      "t": 345,
+      "x": "They are called partners, and they get shares in the company",
+      "k": "They are called partners"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e02otjqj",
+      "en": "account for",
+      "df": "be a part of a total",
+      "t": 199,
+      "ex": "Password problems account for half of our support tickets"
+     },
+     {
+      "k": "e0gj8mhv",
+      "en": "a little under one half",
+      "df": "almost 50 percent",
+      "t": 212,
+      "ex": "A little under one half of the team works from home"
+     },
+     {
+      "k": "e0khfxlw",
+      "en": "be hooked into",
+      "df": "be connected to something",
+      "t": 249,
+      "ex": "All our laptops are hooked into the same system"
+     }
+    ],
+    "wpm": 167,
+    "z": [
+     {
+      "q": "How many sales are done with the card?",
+      "o": [
+       "4%",
+       "44%"
+      ],
+      "a": 1,
+      "t": 212,
+      "x": "44% of all transactions are done with a Starbucks card",
+      "k": "44% of all transactions"
+     },
+     {
+      "q": "How much cash does Starbucks hold?",
+      "o": [
+       "2.4 million dollars",
+       "2.4 billion dollars"
+      ],
+      "a": 1,
+      "t": 224,
+      "x": "It holds about 2.4 billion dollars in cash",
+      "k": "About $2.4 billion in cash"
+     },
+     {
+      "q": "What does Starbucks get a lot of?",
+      "o": [
+       "Data",
+       "Letters"
+      ],
+      "a": 0,
+      "t": 233,
+      "x": "It gets a lot of data from the app",
+      "k": "Gets a lot of data"
+     }
+    ]
+   }
+  },
+  {
    "long": true,
    "id": "fWtz2rP38vs",
    "channel": "Lenny's Podcast",
@@ -536,11 +536,15 @@
   {
    "id": "m4RVTK7iU1c",
    "date": "2026-12-27"
+  },
+  {
+   "id": "8MzQjtIkF5g",
+   "date": "2026-12-28"
   }
  ],
  "feedback": {},
- "date": "2026-12-27",
- "updated": "2026-12-26T18:15:04.796Z",
+ "date": "2026-12-28",
+ "updated": "2026-12-27T18:31:35.625Z",
  "phrases": [
   {
    "id": "m4RVTK7iU1c",
