@@ -33,7 +33,7 @@ assert.deepStrictEqual(picked.tooLong, [0, 3], '旁白超過 26 秒的那段不�
 assert.deepStrictEqual(picked.given, [1, 2], 'short.json 指定的照用，最後一場（問題）不剪');
 assert.strictEqual(picked.title, '台灣 10 月出口，年增 58.9%');
 // 1c. 獨立短片的順序（2026-12-27）：有 link 的都會發、每天輪流（test_solo_order.py）
-execFileSync(py, ['-X', 'utf8', path.join(__dirname, 'test_solo_order.py')], { stdio: 'inherit' });
+execFileSync(py, ['-X', 'utf8', path.join(__dirname, 'test_solo_order.py')], { stdio: 'inherit', env: Object.assign({}, process.env, { FFMPEG_OPTIONAL: '1' }) });
 // 1b.（12-04 的「開頭大數字加分、最後一句沒講完扣分」隨 12/03 的 clips.py 一起拿掉：使用者 2026-12-16 要回到流量最好時的設定）
 
 // 2. 開頭規則：Python（做影片）和 JS（學習循環）一樣
