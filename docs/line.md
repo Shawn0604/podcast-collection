@@ -162,7 +162,7 @@ sequenceDiagram
 ## 額度與費用
 
 - 免費方案**每月推播約 200 則**。每天推給每位 LINE 讀者算 1 則（2026-11-16 起每天出刊，一個月 30 則），所以**大約夠 6 位 LINE 讀者**，再多就要升級方案。
-- 同一次推送裡多幾個對話框不會多算（LINE 照「推給幾個人」計費）：2026-12-03 起中文卡片後面多附前一天最多人看的短影音（12-26 起是一張影片卡：聊天室裡直接播、標題、「分享給親友」按鈕，只選一分鐘的主影片，[tool/line_video.js](../tool/line_video.js)），一樣算 1 則。影片和縮圖放在 fiveminute-shorts.pages.dev（short.yml 留 7 天），兩個網址都打得開才附；LINE 不收影片就改成只推卡片。實際上限和已用量看後台「今天」頁（直接問 LINE 的 quota API）。
+- 同一次推送裡多幾個對話框不會多算（LINE 照「推給幾個人」計費）：2026-12-03 起中文卡片後面多附前一天最多人看的短影音（12-26 起是一張影片卡：聊天室裡直接播、標題、「分享給親友」按鈕，只選一分鐘的主影片，[tool/line_video.js](../tool/line_video.js)），一樣算 1 則。影片和縮圖放在 fiveminute-shorts.pages.dev（short.yml 留 7 天），影片網址走 `fiveminute.today/video/日期.mp4`（[functions/video/[file].js](../functions/video/[file].js)，2026-12-27）：iPhone 只播能分段給的影片，pages.dev 靜態檔不行，手機會打開一片黑。影片能分段、縮圖打得開才附；LINE 不收影片就改成只推卡片。實際上限和已用量看後台「今天」頁（直接問 LINE 的 quota API）。
 - 回覆（加好友的歡迎訊息、按選單、傳指令、傳登入號碼）**不算**額度。
 - 超過額度時推送會失敗，Email 不受影響，ADMIN 會收到失敗通知。要更多就到 LINE Official Account Manager 升級方案。
 

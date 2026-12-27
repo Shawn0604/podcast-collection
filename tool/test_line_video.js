@@ -17,20 +17,21 @@ fs.writeFileSync(views, JSON.stringify({ posts: {
   d: post('d', '2026-11-30', AM, 99999),  // 太早的不算
   e: post('BqPWm6XZyME', '2026-12-03', AM, 50000, 'youtube'),  // 觀看數只看 Facebook，YouTube 只拿來當分享連結
 } }));
-const B = 'https://shorts.example';
-let missing = new Set();
+const B = 'https://shorts.example', V = 'https://video.example';
+let missing = new Set(), noRange = false;
 const fakeFetch = async url => {
   const p = new URL(url).pathname;
+  if (noRange && p.endsWith('.mp4')) return { ok: true, status: 200, headers: { get: k => k === 'content-length' ? '600000' : null } };
   if (/\.(mp4|jpg)$/.test(p) && !missing.has(p)) return { ok: false, status: 206, headers: { get: k => k === 'content-range' ? 'bytes 0-0/' + (p.endsWith('.mp4') ? 600000 : 40000) : null } };
   return { ok: false, status: 404, headers: { get: () => null } };
 };
-const o = { fetch: fakeFetch, base: B, issues, views };
+const o = { fetch: fakeFetch, base: B, videoBase: V, issues, views };
 
 (async () => {
   assert.strictEqual(LV.dayBefore('2026-12-01'), '2026-11-30');
   // 傍晚那支比較多人看；沒有 head 就用 title，沒有 YouTube 連結就分享文字頁
   let p = await LV.pick('2026-12-04', o);
-  assert.deepStrictEqual([p.title, p.views, p.video, p.preview, p.share], [PM, 9000, B + '/2026-12-03-b.mp4', B + '/2026-12-03-b.jpg', 'https://fiveminute.today/v/2026-12-03/b/']);
+  assert.deepStrictEqual([p.title, p.views, p.video, p.preview, p.share], [PM, 9000, V + '/2026-12-03-b.mp4', B + '/2026-12-03-b.jpg', 'https://fiveminute.today/v/2026-12-03/b/']);
   // 縮圖不在：換另一支；標題用畫面上那一句，分享 YouTube
   missing = new Set(['/2026-12-03-b.jpg']);
   p = await LV.pick('2026-12-04', o);
@@ -38,8 +39,12 @@ const o = { fetch: fakeFetch, base: B, issues, views };
   // 沒有觀看數：用前一天早上那支，而且不說「最多人觀看」
   missing = new Set();
   p = await LV.pick('2026-12-04', Object.assign({}, o, { views: path.join(tmp, 'none.json') }));
-  assert.strictEqual(p.video, B + '/2026-12-03.mp4');
+  assert.strictEqual(p.video, V + '/2026-12-03.mp4');
   assert.ok(!/最多人/.test(JSON.stringify(LV.messages(p))));
+  // 主機不能分段給（回 200 整個檔案）：iPhone 播不了，不附
+  noRange = true;
+  assert.strictEqual(await LV.pick('2026-12-04', o), null);
+  noRange = false;
   // 什麼都打不開：不附
   missing = new Set(['/2026-12-03.mp4', '/2026-12-03-b.mp4']);
   assert.strictEqual(await LV.pick('2026-12-04', o), null);
