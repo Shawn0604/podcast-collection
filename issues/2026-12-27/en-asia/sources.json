@@ -1,0 +1,116 @@
+{
+ "date": "2026-12-27",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "CNA (in Chinese)",
+   "title": "Taiwan orders hit a record",
+   "url": "https://www.cna.com.tw/news/ahel/202612235001.aspx",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "台灣 11 月外銷訂單",
+   "published": "2026-12-23",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "Taiwan's best lead on exports hit a record on AI demand"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Reuters",
+   "title": "US-China truce gets six more months",
+   "url": "https://www.regionalmedianews.com/news/national/business/us-china-trade-truce-lends-christmas-lift-to-stocks/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "US-China truce extended to July 10",
+   "published": "2026-12-23",
+   "tier": "原始報導",
+   "confirm": "https://www.newsbreak.com/the-independent-517119/5088539927669-asian-shares-advance-on-us-china-trade-truce-extension-and-a-rally-by-us-stocks",
+   "why": "Avoids a tariff clash on Jan 10 and sets the next deadline for Asia's trade-exposed economies"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Al Jazeera, Reuters",
+   "title": "Trump backs new chip curbs",
+   "url": "https://www.aljazeera.com/news/2026/12/25/trump-set-to-sign-bill-seeking-ai-chip-curbs-on-china-what-we-know",
+   "length": "5-min read",
+   "verified": "webfetch",
+   "event": "US chip export bill",
+   "published": "2026-12-25",
+   "tier": "原始報導",
+   "confirm": "https://abcnews.com/Politics/trump-hell-sign-chip-export-control-bill-congress/story?id=139175009",
+   "why": "Tighter US chip rules hit Asia's chip supply chain and could test the US-China truce"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Anadolu Agency",
+   "title": "US blacklist hits Taiwan firms",
+   "url": "https://aa.com.tr/en/economy/us-adds-47-entities-individuals-to-export-blacklist/4164195",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "US AI chip diversion blacklist",
+   "published": "2026-12-18",
+   "tier": "原始報導",
+   "confirm": "https://www.cna.com.tw/news/afe/202612190024.aspx",
+   "why": "US controls now name Taiwan logistics and trading firms directly"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "CNA (in Chinese)",
+   "title": "Nvidia locks in Taiwan supply",
+   "url": "https://www.cna.com.tw/news/afe/202612210270.aspx",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "景碩擴充 AI 載板產能",
+   "published": "2026-12-21",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "Shows Nvidia securing Taiwan supply chain capacity through 2030"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "a16z",
+   "title": "The Path to AGI Runs Through the Enterprise | OpenAI’s Ronnie Chatterji",
+   "url": "https://a16z.simplecast.com/episodes/the-path-to-agi-runs-through-the-enterprise-openais-ronnie-chatterji-ZBb0ha0m",
+   "length": "79 min",
+   "verified": "media.json",
+   "event": "Enterprise AI adoption",
+   "published": "2026-12-20",
+   "tier": "",
+   "confirm": "",
+   "why": "Data on whether AI spending pays off for companies"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US December jobs report",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US December inflation",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BOJ",
+   "title": "Bank of Japan meeting",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
