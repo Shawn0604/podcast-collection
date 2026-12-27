@@ -7,7 +7,7 @@
 //   2. 夠了就自動決定：B 勝出 → 照 apply.B 改設定檔或 routine/short-logic.md，記〈修改紀錄〉、成長清單結案；
 //      A 勝出或量到上限還分不出來 → 留原本（apply.A）
 //   3. queued 的下一個自動開始（同一種輪法一次一個）；寫出今天、明天每一支排到哪一組（days、assign），寫稿 routine 照做
-//   4. 有開始、有決定就寫 notes/research/exp-日期.txt（reach.yml 直接私訊）；結果 data/research/experiments-live.json（後台〈自動迭代〉）
+//   4. 有開始、有決定就寫 notes/research/exp-日期.txt（reach.yml 直接私訊）；結果 data/research/experiments-live.json
 //   node tool/experiments.js [--date 2026-12-06] [--dry]
 'use strict';
 const fs = require('fs');
@@ -372,7 +372,7 @@ function reverseOf(e, items, today, why) {
   if (e.kind === 'writing') { r.instruction = e.instruction_a || '照原本的出片邏輯寫'; r.instruction_a = e.instruction; }
   return r;
 }
-// ⑦ 迭代成績單（每週一週報、後台〈自動迭代〉最上面）：7 天和 28 天的提案、開始、有結果、上線、驗收、平均幾天有結果、照做率、北極星
+// ⑦ 迭代成績單（每週一週報）：7 天和 28 天的提案、開始、有結果、上線、驗收、平均幾天有結果、照做率、北極星
 // 標準（沒達到後台標紅、週報寫原因和改法）：照做率、數字有進來 ≥90%；同時 2 個在測；待測試至少 1 個；平均 14 天內有結果；上線後追蹤不能掉超過兩成
 const TARGET = { follow_pct: 90, data_pct: 90, running: 2, queued: 1, cycle: 14, verify_ratio: 0.8 };
 function kpi(items, rows, today, healths) {
@@ -592,7 +592,7 @@ function run(opts) {
       kids: db.items.filter(x => x.parent === e.id).map(x => ({ id: x.id, status: x.status, winner: x.result ? x.result.winner : null })) })).sort((a, b) => a.decided < b.decided ? 1 : -1).slice(0, 12),
     queue: order.filter(e => e.status === 'queued').map(e => ({ id: e.id, title: e.title, arms: e.arms, why: e.why || '', source: e.source || 'daily', rule: e.source_rule || null, topic: e.source_topic || null, metric: e.metric, parent: e.parent || null, retest_of: e.retest_of || null })),
     refine: refineList(db.items),
-    // 後台〈自動迭代〉點 ① 提案看得到這 7 天提了哪些（含已經開始、拿掉的）
+    // 這 7 天提了哪些（含已經開始、拿掉的）
     proposed: db.items.filter(e => e.kind !== 'observe' && e.design === 'pair' && (e.queued || e.started) && (e.queued || e.started) > addDays(today, -7) && (e.queued || e.started) <= today)
       .map(e => ({ id: e.id, title: e.title, source: e.source || 'daily', date: e.queued || e.started, status: e.status, why: e.why || '', result: e.result ? e.result.text || '' : '' })),
     assign, events, idle_since: db.idle_since || null,
@@ -606,7 +606,7 @@ function run(opts) {
     if (events.length) {
       fs.mkdirSync(F.notes(), { recursive: true });
       const f = path.join(F.notes(), 'exp-' + today + '.txt');
-      fs.appendFileSync(f, events.join('\n\n') + '\n\n後台左邊選單〈自動迭代〉看即時數字\n');
+      fs.appendFileSync(f, events.join('\n\n') + '\n');
       live.note = path.relative(root, f).replace(/\\/g, '/');
     }
   }
