@@ -126,6 +126,7 @@
 | [fetch_media.js](fetch_media.js) | [data.yml](../.github/workflows/data.yml) | 讀 `routine/sources.md` 的 Podcast RSS，抓最近的新集數 → `data/latest/media.json` |
 | [fetch_adr.js](fetch_adr.js) | data.yml | 台積電 ADR 溢價：證交所 2330 收盤（官方）、Yahoo Finance 的 TSM 收盤（抓不到改用 Nasdaq）與美元兌新台幣，三個都有的交易日算一筆 → `data/latest/adr-tsm.json`（最多 500 筆，最近幾天每次覆寫）。數字超出合理範圍就略過那一天；失敗不影響其他資料 |
 | [fetch_tw.js](fetch_tw.js) | data.yml | 新台幣匯率（Yahoo Finance：美元近 2 年日線，歐元、日圓、澳幣、加幣、英鎊、港幣、新加坡幣的最新、前一日與一年前）→ `data/latest/fx-twd.json`；臺灣證券交易所今年與明年的開休市日期（中英文）→ `data/latest/twse-holidays.json`。兩份各自獨立，抓不到的保留上一次的檔案 |
+| [fetch_moves.js](fetch_moves.js) | data.yml | 公司大動作雷達（2026-12-27）：上市櫃公司花大錢的決定（每日重大訊息）和營收大增的公司，證交所、櫃買中心 OpenAPI，免費不用金鑰；存 `data/latest/tw-moves.json`，傍晚獨立短片每天挑 1 支。`--dry` 只印不存。測試 [test_moves.js](test_moves.js)（docs.yml） |
 | [twse_close.js](twse_close.js) | routine（傍晚那支，交易日） | `node tool/twse_close.js DATE [--out issues/DATE/b/twse.json]`（2026-12-05，「今日台股收盤」系列）：臺灣證券交易所官方 JSON 抓加權指數收盤、盤中最高最低（盤中反轉）、漲跌家數、類股漲跌最多、0050／0056／00878／台積電一張多或少多少元，印出可以直接貼進 short.json 的 evidence、derived；沒開盤 exit 2、抓不到 exit 1 |
 | [fetch_companies.js](fetch_companies.js) | data.yml | 看懂公司頁的數字：讀 SEC 的 submissions 找各公司最新 10-Q／10-K（跟上次同一份就跳過），從申報文件的 inline XBRL 讀這一期與去年同期的損益、期末資產負債、現金流與營收拆分，從 companyfacts 算最近 8 季營收與淨利，寫到 `data/latest/companies.json`。只處理 `content/companies.json` 裡 `source` 為 `sec` 的公司；抓不到的沿用上次資料；設定的拆分項目這期找不到會印 warning |
 | [indexnow.js](indexnow.js) | site.yml | 部署後通知 Bing、Yahoo 等搜尋引擎有網頁更新（IndexNow；Google 不參加）：最新 2 期、首頁與每天會變的長青頁。金鑰檔是 `site/<金鑰>.txt`（公開的，不是密碼）；失敗不影響部署 |

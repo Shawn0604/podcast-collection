@@ -22,6 +22,7 @@ on:
       - tool/fetch_follow.js
       - tool/fetch_adr.js
       - tool/fetch_tw.js
+      - tool/fetch_moves.js
       - tool/fetch_companies.js
       - content/companies.json
       - site/menu.json
@@ -63,6 +64,10 @@ jobs:
       - name: Fetch TWD rates and TWSE holidays
         continue-on-error: true
         run: node tool/fetch_tw.js
+      # 公司大動作雷達：上市櫃公司的重大決定與營收大增（證交所、櫃買中心 OpenAPI），傍晚獨立短片選題用；失敗沿用上次的資料
+      - name: Fetch Taiwan company moves
+        continue-on-error: true
+        run: node tool/fetch_moves.js
       # 全球市值前 10 大公司的財報數字（網站 /companies/ 用，SEC 申報）：每家公司有新的 10-Q／10-K 才重抓；失敗沿用上次的資料
       - name: Fetch company financials
         continue-on-error: true
