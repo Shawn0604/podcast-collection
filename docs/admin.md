@@ -108,7 +108,9 @@ flowchart LR
 使用者：「直接在後台直接新增一個日曆如何? 除了既定的排程也可以放上你計畫的專案計畫 例如元旦一個專案計畫」。放在〈總覽〉，由〈今日排程〉升級，網址照舊 `/admin/boss/#today`，點進一件事是 `#today/編號`；畫面和計算在 Integration 的 `boss/index.html`、`boss/cal.js`。
 
 - 資料：[tool/calendar.js](../tool/calendar.js) 部署時整理成 `/admin/data/calendar.json`。專案、提案和到期日在 [research/projects.json](../research/projects.json)，祝福要不要送看 `content/greetings.json` 的 `live`，策略和試驗讀 `research/strategy.json`，實驗讀 `research/growth-plan.json`（`measuring`）
-- 月曆上：綠色長條＝專案、灰色＝現在的策略、虛線＝提案等他點頭、圓點＝看成績的日子（過了還沒處理變紅）、方點＝到期提醒。每天固定的發文不畫，點那一天才列；今天的列在下面，看得到幾點跑、跑了沒
+- 版面和顏色照 Google 日曆（使用者 2026-12-28：「仿造一下google 日歷」「顏色鮮艷一點 可以參考google日歷」），配色要有高級感（「顏色可以不要這麼醜嗎」），只有專案用實色，其他淡底深字：藍＝專案、綠＝現在的策略、紫框＝提案等他點頭、琥珀＝看成績的日子（過了還沒處理變紅、暫停的灰色）、石板灰＝到期提醒；後台其他頁照舊單一深綠
+- 專案的長條只畫節日本身那幾天（使用者：「應該是直接12/31-1/1排專案」）：`from`、`to` 不含準備期，範圍外還沒做的步驟（例如 1/2 看結果）自己佔那一天
+- 每天固定的發文不畫，點那一天才列；今天的列在下面，看得到幾點跑、跑了沒
 - 接在自動實驗上的計畫，實驗暫停時（`experiments-live.json` 的 `paused`）標「暫停中」，不算過期
 - **規劃新專案時**：在 `projects.json` 加一筆 `status: "idea"`，推上 main 就會出現，等他按。步驟做完補 `done`。新增節日祝福一定要有對應的專案（`tool/test_calendar.js` 會擋）
 - 按鈕：可以做、不做、取消這次祝福、恢復 → `POST /admin/api/project`（只有擁有者）→ [project.yml](../.github/workflows/project.yml) → [tool/project_action.js](../tool/project_action.js) 改檔案推回 main，Telegram 回報；沒存進去也會講
