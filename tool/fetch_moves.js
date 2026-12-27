@@ -24,7 +24,7 @@ const NO = /存款|存單|債券|公司債|票券|基金|受益憑證|理財|資
 const MAIN = /總金額|投資金額|交易金額|契約金額|合約金額|預算金額|價金|取得金額|處分金額/, PAST = /迄目前|累積|累計|實際投資|赴大陸|前已/;
 const SKIP = /資本額|淨值|總資產|資產總額|權益|營運資金|限額|營業收入|營業額|營收|市值|持股比例|帳面|損益|利益|損失|鑑價|估價|每股|財務報表/;
 // 大家聽過的國際公司：和它們做的交易排前面（景碩 × 輝達就是這一種）
-const GLOBAL = /輝達|NVIDIA|戴爾|DELL|ASML|艾司摩爾|應用材料|APPLIED MATERIALS|LAM RESEARCH|科林研發|東京威力|TOKYO ELECTRON|KLA|蘋果|APPLE|微軟|MICROSOFT|GOOGLE|谷歌|AMAZON|亞馬遜|\bMETA\b|OPENAI|特斯拉|TESLA|波音|BOEING|空中巴士|AIRBUS|英特爾|INTEL\b|\bAMD\b|超微|高通|QUALCOMM|博通|BROADCOM|美光|MICRON|三星|SAMSUNG|SK海力士|HYNIX|索尼|SONY|西門子|SIEMENS|立訊|比亞迪|\bBYD\b|惠普|HEWLETT|\bIBM\b|ORACLE|甲骨文|SUPERMICRO|美超微|軟銀|SOFTBANK|豐田|TOYOTA|787|A350/i;
+const GLOBAL = /輝達|NVIDIA|戴爾|DELL|ASML|艾司摩爾|應用材料|APPLIED MATERIALS|LAM RESEARCH|科林研發|東京威力|TOKYO ELECTRON|KLA|蘋果|APPLE|微軟|MICROSOFT|GOOGLE|谷歌|AMAZON|亞馬遜|\bMETA\b|OPENAI|特斯拉|TESLA|波音|BOEING|空中巴士|AIRBUS|英特爾|INTEL\b|\bAMD\b|超微|高通|QUALCOMM|博通|BROADCOM|美光|MICRON|三星|SAMSUNG|SK海力士|HYNIX|索尼|SONY|西門子|SIEMENS|立訊|比亞迪|\bBYD\b|惠普|HEWLETT|\bIBM\b|ORACLE|甲骨文|SUPERMICRO|美超微|軟銀|SOFTBANK|豐田|TOYOTA|愛德萬|ADVANTEST|泰瑞達|TERADYNE|杜邦|DUPONT|787|A350/i;
 const CUR = [['TWD', /新臺幣|新台幣|台幣|臺幣|NTD?\$?/i], ['USD', /美金|美元|US(D|\$)/i], ['CNY', /人民幣|RMB|CNY/i], ['EUR', /歐元|EUR/i], ['JPY', /日圓|日幣|JPY/i]];
 const RATE = { TWD: 1, USD: 32, CNY: 4.5, EUR: 36, JPY: 0.21 };
 const UNIT = { 兆: 1e12, 億: 1e8, 百萬: 1e6, 佰萬: 1e6, 萬: 1e4, 仟: 1e3, 千: 1e3 };
@@ -56,6 +56,7 @@ function amount(text, rate) {
 }
 
 const pickKey = (r, re) => r[Object.keys(r).find(k => re.test(k.trim()))];
+const isGlobal = (w, title) => GLOBAL.test((w || '') + ' ' + (title || ''));
 const rank = (a, b) => (b.global ? 1 : 0) - (a.global ? 1 : 0) || b.yi - a.yi;  // 對象是國際大廠的在前，再照金額
 function moves(rows, rate) {
   const best = new Map();
@@ -64,7 +65,7 @@ function moves(rows, rate) {
     if (!date || !name || !YES.test(title) || NO.test(title)) continue;
     const a = amount(r['說明'], rate); if (a.yi < MIN_YI) continue;
     const k = date + code, x = { date, code, name, title, yi: a.yi, raw: a.raw, with: partner(r['說明']) };
-    x.global = GLOBAL.test(x.with + ' ' + title);
+    x.global = isGlobal(x.with, title);
     if (!best.has(k) || best.get(k).yi < x.yi) best.set(k, x);  // 同一天同一家只留最大的一筆
   }
   return [...best.values()].sort(rank);
@@ -78,7 +79,7 @@ function revenue(rows, today) {
 // 這次抓到的和前幾天留下來的合起來（OpenAPI 只給一天）
 function merge(old, now, today) {
   const m = new Map(), from = dayAdd(today, -DAYS);
-  for (const x of [...(old || []), ...now]) if (x.date >= from) m.set(x.date + x.code, x);
+  for (const x of [...(old || []), ...now]) if (x.date >= from) m.set(x.date + x.code, Object.assign({}, x, { global: isGlobal(x.with, x.title) }));  // 名單改過，前幾天留下來的也重算
   return [...m.values()].sort(rank).slice(0, TOP);
 }
 

@@ -92,6 +92,8 @@ jobs:
         run: node tool/test_voice_check.js
       - name: 公司大動作雷達測試（用真的公告，不連網路）
         run: node tool/test_moves.js
+      - name: 傍晚「世界 × 台灣」檢查與成績對照測試（不連網路）
+        run: node tool/test_link.js
       - name: 信件 C 版排版測試
         run: node tool/test_email_c.js
       - name: 中文句尾不放句號

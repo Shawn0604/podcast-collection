@@ -130,6 +130,28 @@ const SOLO_FROM = '2026-12-19', LIMITS6SOLO = { scenes: [7, 7], chars: [200, 360
 //   66 支沒爆的短片，4 個以上的看完率中位數 50%、不到 4 個 54%（p 0.48），看不出數字多比較好
 // 字數上限 42（2026-12-19 核對）：12/13–12/18 實際 30 段精華，Charon 每字 0.2–0.42 秒（中位數 0.32）＋片尾約 1 秒；範本 12/02 南韓那段約 42 字＝13.7 秒。
 //   52 字在慢的那天會到 15–17 秒（14 秒以上的精華中位數只有 12 次觀看）
+// 6 支至少 4 支「世界 × 台灣」（使用者 2026-12-27：「改成 4 支並上線」「前兩句就講到台灣」；依據和驗證方式見 docs/shorts-v6.md、README 待驗證 59，成績 tool/link_report.js）
+//   場次寫 link: { tw, world }：tw 要出現在前兩句、world 要出現在旁白；股市漲跌不算。湊不到就在最外層寫 link_short（原因），只提醒，不讓整批停發
+const LINK_FROM = '2026-12-27', LINK_MIN = 4;
+const LINK_PRICE = /(台股|股價|股市|指數|收盤|盤中|大盤|一張).*(漲|跌|崩|飆|殺|挫)|(漲|跌|崩|飆|殺|挫).*(台股|股價|股市|指數|收盤|盤中|大盤|一張)/;
+function linkCheck(j, beats, errors, warns) {
+  if (String(j.date) < LINK_FROM) return;
+  let n = 0;
+  beats.forEach((s, i) => {
+    if (s.link == null) return;
+    const at = '第 ' + (i + 1) + ' 支短片', L = (s.lines || []).map(x => String(x).trim()).filter(Boolean), head = L.slice(0, 2).join('，');
+    const tw = String(s.link.tw || '').trim(), w = String(s.link.world || '').trim();
+    if (tw.length < 2 || w.length < 2) return errors.push(at + '：link 要寫 { "tw": 台灣這一邊, "world": 世界那一邊 }，各 2 個字以上');
+    if (tw === w || /台灣|台股|新台幣/.test(w)) return errors.push(at + '：link.world 要是國際那一邊（國家、公司、人），現在「' + w + '」');
+    if (!head.includes(tw)) return errors.push(at + '：前兩句就要講到台灣這一邊（link.tw「' + tw + '」），現在前兩句是：' + head);
+    if (!L.join('，').includes(w)) return errors.push(at + '：旁白裡沒有 link.world「' + w + '」');
+    if (LINK_PRICE.test(head)) return errors.push(at + '：股市、股價的漲跌不算「世界 × 台灣」，拿掉 link 或換一件事：' + head);
+    n++;
+  });
+  if (n >= LINK_MIN) return;
+  const why = String(j.link_short || '').trim(), m = '「世界 × 台灣」要 ' + LINK_MIN + ' 支以上（每支寫 link），現在 ' + n + ' 支';
+  if (why.length >= 10) warns.push(m + '；這次的原因：' + why); else errors.push(m + '；真的湊不到，在最外層寫 link_short 說明查過哪些');
+}
 function soloCheck(j, errors, warns) {
   if (!j.solo) return;
   if (String(j.date || '') < SOLO_FROM) return errors.push('solo（獨立短片）' + SOLO_FROM + ' 起才有');
@@ -158,6 +180,7 @@ function soloCheck(j, errors, warns) {
     if (seen[f] != null) errors.push(at + '：領域「' + f + '」和第 ' + (seen[f] + 1) + ' 支一樣，6 支要 6 個不同領域（同主題 FB 只推一支）');
     else seen[f] = i;
   });
+  linkCheck(j, beats, errors, warns);
   const tg = beats.map(s => (Array.isArray(s.tags) ? s.tags : []).map(x => String(x).trim()).filter(x => x.length >= 2));
   for (let a = 0; a < tg.length; a++) for (let b = a + 1; b < tg.length; b++) {
     const hit = tg[a].find(x => tg[b].some(y => x.includes(y) || y.includes(x)));
@@ -666,7 +689,7 @@ function topicRepeats(j, issues, folder, isB) {
   return out;
 }
 
-module.exports = { check, numbersIn, topicWords };
+module.exports = { check, numbersIn, topicWords, linkCheck };
 
 if (require.main === module) {
   const dir = process.argv[2];

@@ -29,8 +29,8 @@ assert.strictEqual(got[0].date, '2026-12-23', '民國日期換成西元');
 assert.strictEqual(M.moves([{ 發言日期: '1151221', SecuritiesCompanyCode: '1', CompanyName: '上櫃公司', 主旨: '董事會決議通過資本支出預算案', 說明: '3.預計投資金額:新台幣69.2億元' }])[0].name, '上櫃公司');
 
 // 前幾天的留 5 天，同一筆不重複
-const keep = M.merge([{ date: '2026-12-20', code: 'old', yi: 999 }, { date: '2026-12-23', code: '2618', yi: 1, global: true }], got.slice(0, 1), '2026-12-27');
-assert.deepStrictEqual(keep.map(x => [x.code, x.yi]), [['2618', 2232.5]]);
+const keep = M.merge([{ date: '2026-12-20', code: 'old', yi: 999 }, { date: '2026-12-23', code: '2618', yi: 1, global: true }, { date: '2026-12-23', code: '5876', yi: 63.5, with: '英屬開曼群島商威獅倉儲股份有限公司', title: '公告本公司購得不動產事宜' }, { date: '2026-12-24', code: '3264', yi: 47, with: 'TERADYNE PTE LTD', title: '本公司取得機器設備公告', global: false }], got.slice(0, 1), '2026-12-27');
+assert.deepStrictEqual(keep.map(x => [x.code, x.yi, x.global]), [['2618', 2232.5, true], ['3264', 47, true], ['5876', 63.5, false]], '前幾天留下來的也重算是不是國際大廠；沒有國際大廠的往後排，金額大也一樣');
 
 // 營收：只在每月 1–14 日、要是上個月的
 const rev = [{ 資料年月: '11511', 公司代號: '3661', 公司名稱: '世芯-KY', 產業別: '半導體業', '營業收入-當月營收': '10540000', '營業收入-去年同月增減(%)': '521.2', 備註: '量產產品增加' },

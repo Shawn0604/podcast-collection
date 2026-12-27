@@ -1,0 +1,36 @@
+// 傍晚 6 支至少 4 支「世界 × 台灣」（tool/check_short.js linkCheck）和成績對照（tool/link_report.js）的離線測試。node tool/test_link.js（docs.yml 會跑）
+'use strict';
+const assert = require('assert');
+const { linkCheck } = require('./check_short'), R = require('./link_report');
+const S = (lines, tw, world) => Object.assign({ lines }, tw ? { link: { tw, world } } : {});
+const good = [
+  S(['南亞科一口氣下單 134 億', '賣家是曝光機巨頭 ASML', '明年還要花 3,028 億', '今年才 697 億'], '南亞科', 'ASML'),
+  S(['美國出口黑名單新增 47 家', '台灣一次占了 10 家', '理由是轉運 AI 晶片', '下一步看 1 月 10 日'], '台灣', '美國'),
+  S(['鴻海砸 273 億買算力', '賣家是戴爾', '設備放在高雄', '一次買齊'], '鴻海', '戴爾'),
+  S(['荷莫茲海峽兩艘油輪觸雷', '台灣約 6 成石油走這裡', '油價一天漲 3%', '船東開始繞路'], '台灣', '荷莫茲'),
+];
+const rest = [S(['英國 12 月房屋開價', '比上月跌 2.9%']), S(['美國新屋年化 56.2 萬戶', '比去年少 25.8%'])];
+const run = (beats, extra) => { const e = [], w = []; linkCheck(Object.assign({ date: '2026-12-27' }, extra), beats, e, w); return { e, w }; };
+
+assert.deepStrictEqual(run([...good, ...rest]), { e: [], w: [] }, '4 支剛好過');
+assert.match(run([...good.slice(1), ...rest]).e[0], /要 4 支以上.*現在 3 支/);
+let r = run([...good.slice(1), ...rest], { link_short: '三天的日報和雷達都查過，只有 3 件牽到台灣' });
+assert.deepStrictEqual(r.e, [], '有寫原因就不擋，整批照發'); assert.match(r.w[0], /現在 3 支；這次的原因/);
+assert.deepStrictEqual(run(rest, { date: '2026-12-26' }), { e: [], w: [] }, '以前的稿子不檢查');
+const one = s => run([...good, s]).e[0];
+assert.match(one(S(['南韓昨天公布', '11 月出口 1,216 億美元', '比去年多一倍', '台灣 10 月也創紀錄'], '台灣', '南韓')), /前兩句就要講到台灣/);
+assert.match(one(S(['台灣外銷訂單創新高', '一個月多了三成'], '台灣', '美國')), /旁白裡沒有 link\.world/);
+assert.match(one(S(['輝達昨晚大跌', '台股開盤就跌 467 點'], '台股', '輝達')), /漲跌不算/);
+assert.match(one(S(['台灣出口創紀錄', '台灣連 36 個月成長'], '台灣', '台灣')), /國際那一邊/);
+assert.match(one(Object.assign(S(['a', 'b']), { link: true })), /link 要寫/);
+
+// 成績對照：標題對得到、隔天凌晨才發的也算、沒滿 20 小時的不算、別的平台不算
+const script = { date: '2026-12-27', scenes: [...good.slice(0, 2), Object.assign({}, good[2], { radar: true }), rest[0], { lines: ['結尾'] }] };
+const post = (title, date, v, o) => ({ platform: 'facebook', title, date, last: Object.assign({ h: 40, v, reach: v, follows: 0, pct: 50 }, o) });
+const rows = R.rows([script], [post('南亞科一口氣下單 134 億，賣家是曝光機巨頭 ASML', '2026-12-28', 6000, { follows: 12, pct: 80 }), post('美國出口黑名單新增 47 家，台灣一次占了 10 家', '2026-12-27', 20),
+  post('鴻海砸 273 億買算力，賣家是戴爾', '2026-12-27', 900, { h: 5 }), Object.assign(post('英國 12 月房屋開價，比上月跌 2.9%', '2026-12-27', 999), { platform: 'youtube' }), post('英國 12 月房屋開價，比上月跌 2.9%', '2026-12-28', 300)]);
+assert.deepStrictEqual(rows.map(x => [x.v, x.link]), [[6000, true], [20, true], [300, false]]);
+const st = R.stat(rows.filter(x => x.link));
+assert.deepStrictEqual([st.n, st.median, st.hits, st.dead, st.follows, st.per_video, st.per_1000, st.pct], [2, 3010, 1, 1, 12, 6, 2, 80]);
+assert.deepStrictEqual([R.stat([]).n, R.stat([]).median, R.stat([]).per_1000], [0, null, null]);
+console.log('「世界 × 台灣」檢查與成績對照測試通過');
