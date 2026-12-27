@@ -701,8 +701,18 @@ function sendWelcome(r) {
     j = issueJson(d, lang, waveOfRow(r));
   }
   if (!j) return mail(r.email, T.welcomeSubj, note(T.welcomeNoIssue.replace('{when}', WHEN[lang][waveOfRow(r)]), T.manageBtn, manageUrl(r.token, lang), lang), lang);
+  j.__headline = issueHeadline(j, lang);
   const m = assemble(j, r.keys, r.token, { intro: esc(T.welcome.replace('{when}', WHEN[lang][waveOfRow(r)])), lang, ref: refOf(r) });
   send(r.email, T.welcomeSubjIssue, m.text, m.html, manageUrl(r.token, lang), lang);
+}
+
+// 今天一句話（summary.json 的 headline，和每日信卡片最上面那句一樣）；讀不到就不放，信照寄
+function issueHeadline(j, lang) {
+  try {
+    const sub = langOf(lang) !== 'en' ? '' : j.region ? '/en-' + j.region : '/en';
+    const res = gh('issues/' + j.date + sub + '/summary.json');
+    return res.getResponseCode() === 200 ? String(JSON.parse(res.getContentText('UTF-8')).headline || '') : '';
+  } catch (e) { return ''; }
 }
 
 // 剛開始收的人：停掉同一個 LINE 的「只用 LINE」那筆（免得每天收到兩次）、寄歡迎信、通知後台人員
@@ -1289,7 +1299,7 @@ function notifyAdmin(r, kind, how) {
     const html = '<div style="font-family:-apple-system,Segoe UI,sans-serif;font-size:15px;color:#33302E;max-width:520px">'
       + '<p style="margin:0 0 12px;font-size:17px"><b>' + esc(head) + '：' + esc(name) + '</b></p><table style="border-collapse:collapse">'
       + lines.map(l => '<tr><td style="padding:4px 14px 4px 0;color:#66605C;white-space:nowrap">' + esc(l[0]) + '</td><td style="padding:4px 0">' + esc(l[1]) + '</td></tr>').join('')
-      + '</table><p style="margin:16px 0 0"><a href="' + PUBLIC_URL + '/admin/#subs" style="color:#990F3D">打開後台的訂閱者 →</a></p>'
+      + '</table><p style="margin:16px 0 0"><a href="' + PUBLIC_URL + '/admin/#subs" style="color:#0F3D2E">打開後台的訂閱者 →</a></p>'
       + '<p style="margin:12px 0 0;font-size:12px;color:#66605C">有讀者開始收或取消訂閱時寄出。不想收的話，到後台「管理者」關掉「訂閱通知信」</p></div>';
     const subj = '【早上五分鐘】' + head + '：' + name + '（共 ' + active + ' 位）', text = lines.map(l => l[0] + '：' + l[1]).join('\n') + '\n\n' + PUBLIC_URL + '/admin/#subs';
     to.forEach(addr => { try { send(addr, subj, text, html, null, 'zh'); } catch (e) { console.error('訂閱通知寄不出去：' + e); } });
@@ -1828,37 +1838,128 @@ function preheader(S) {
 
 // 依勾選的區塊組信：刊頭（則數、閱讀時間、目錄、網頁版）→ 3 件事 → 勾選的區塊（固定順序）→ 頁尾
 // token：訂閱者的 token（有的話頁尾放評分與修改喜好）；opts.web：網頁版（不放「在網頁上看」與評分）；opts.intro：歡迎信開頭的一段話
-// 信件外觀照一般成熟日報：白底、暖灰黑字、酒紅連結、鮭魚粉重點框。綠色只出現在 logo 圖上。
-// routine 寫的 sections.json 照 check_digest 用葉綠連結、墨綠框線；顯示時在這裡全部換成黑白灰。
-// 連結、按鈕用紅色（#990F3D，白底對比 5.9:1），其餘黑白灰
-const RED = '#990F3D';
-const NEUTRAL = { '#0F3D2E': '#33302E', '#1F2328': '#33302E', '#3F8F12': RED, '#3E5A4F': '#33302E',
-  '#5E7268': '#66605C', '#66786F': '#66605C', '#6F837A': '#66605C', '#8A9A92': '#66605C', '#A9B7B0': '#66605C', '#E3EAE5': '#E6D9CE' };
+// 外觀和每日信同一套（使用者 2026-12-27）：白底、整封一種黑體，只有今日重點是墨綠卡片，深淺模式都能看。
+// 下面三段「共用外觀」和 tool/send_mail.js 一字不差，layout 和 tool/pdf_layout.js 的同名函式一樣（tool/test_email_c.js 會比對），改一邊要改另一邊
+const NEXT_RE = /^(接下來看|What's next|Next)$/i;
+const strip = h => String(h || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+function parseItems(html) {
+  return String(html || '').split('<div style="margin:12px 0 20px">').slice(1).map(b => {
+    const meta = (b.match(/<div style="font-size:12px;color:#666666">([\s\S]*?)<\/div>/) || [])[1];
+    const a = b.match(/<a\s[^>]*href="([^"]+)"[^>]*font-size:16px[^>]*>([\s\S]*?)<\/a>/);
+    const sum = (b.match(/<div style="margin:4px 0">([\s\S]*?)<\/div>/) || [])[1];
+    // 標籤行：第一個是「對你的影響」或「建議收聽」；2026-12-19 起新聞可以多一行「接下來看」（C 版）
+    const tips = [...b.matchAll(/<b style="color:#3F8F12">([\s\S]*?)<\/b>([\s\S]*?)<\/div>/g)].map(m => ({ label: strip(m[1]).replace(/[：:?]\s*$/, ''), text: strip(m[2]) }));
+    const nx = tips.find(t => NEXT_RE.test(t.label)), tip = tips.find(t => !NEXT_RE.test(t.label));
+    if (!a) return null;
+    return { meta: strip(meta).split('｜').map(s => s.trim()).filter(Boolean), url: a[1], title: strip(a[2]), sum: strip(sum), label: tip ? tip.label : '', tip: tip ? tip.text : '', next: nx ? nx.text : '', nextLabel: nx ? nx.label : '' };
+  });
+}
+function parseTakeaways(html) {
+  const out = { items: [], notes: [] };
+  for (const m of String(html || '').matchAll(/<div style="margin:4px 0">([\s\S]*?)<\/div>/g)) {
+    const n = m[1].match(/^<b>(\d)<\/b>/), a = m[1].match(/<a\s[^>]*href="([^"]+)"/);
+    if (n) out.items.push({ n: n[1], text: strip(m[1].replace(/^<b>\d<\/b>/, '').replace(/<a\s[\s\S]*?<\/a>/g, '')), url: a ? a[1] : '' });
+    else out.notes.push(m[1]);
+  }
+  return out;
+}
+const layout = { parseItems, parseTakeaways };
+// ----- 共用外觀 1 -----
+const A_BG = '#FFFFFF', A_INK = '#1B1F1D', A_BODY = '#333836', A_SUB = '#4A6257', A_LINE = '#DDE4E0', A_SOFT = '#F3F6F4';
+// 墨綠卡片：白字、萊姆編號與連結（萊姆只放在墨綠上，和網站、LINE 一樣）
+const CARD = { bg: '#0F3D2E', ink: '#FFFFFF', sub: '#BCC8C4', accent: '#C6F432', rule: '#355C4F' };
+// 整封信一種字體（使用者 2026-12-27：「字體我希望統一」）：黑體，和網站、LINE 一樣，只在最外層設一次；層次靠大小和粗細
+const FONT = "-apple-system,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif";
+const cChip = t => '<div style="margin:36px 0 2px;border-top:1px solid ' + A_INK + ';padding-top:10px;font-size:12px;font-weight:700;letter-spacing:2px;color:' + LINK + '">' + esc(t) + '</div>';
+const cSafe = s => String(s || '').trim();
+// dark：放在墨綠卡片裡（字縮成 22px，手機上才不會多一行只剩一個字）
+function cOneLine(j, T_, dark) {
+  const h = cSafe(j.__headline);
+  if (!h || h.length > 80 || /(還沒|尚未|未經|未能|無法)(查證|證實)|未證實|unverified/i.test(h)) return '';
+  return '<div style="margin:' + (dark ? '0 0 18px' : '24px 0 22px') + '"><div' + (dark ? ' class="ca"' : '') + ' style="font-size:12px;font-weight:700;letter-spacing:2px;color:' + (dark ? CARD.accent : LINK) + '">' + T_.oneLine + '</div>'
+    + '<div style="font-size:' + (dark ? 22 : 24) + 'px;font-weight:700;line-height:1.5;color:' + (dark ? CARD.ink : A_INK) + ';margin-top:8px">' + esc(h) + '</div></div>';
+}
+// 墨綠卡片：今天一句話＋三件事。三件事解析不出來就回 null（assemble 改放原本的 HTML）；one 是空的就只放三件事
+function cTakeaways(html, T_, one) {
+  const p = layout.parseTakeaways(html);
+  if (p.items.length < 3) return null;
+  const rows = p.items.map((it, i) => {
+    // 事實和「所以呢」：先找分號，沒有就找第一個句號（英文版常寫成兩句）
+    const t = it.text.replace(/[。.]\s*$/, '');
+    const cut = (t.match(/^(.{8,}?)[；;]\s*(.+)$/) || t.match(/^(.{8,}?)(?:。|\.\s)\s*(.+)$/) || [null, t, '']);
+    const fact = cut[1].trim(), so = cut[2].trim();
+    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"' + (i || one ? ' class="cr" style="border-top:1px solid ' + CARD.rule + '"' : '') + '><tr>'
+      + '<td valign="top" class="ca" style="width:34px;padding:15px 0 14px;font-size:28px;font-weight:700;line-height:1;color:' + CARD.accent + '">' + it.n + '</td>'
+      + '<td style="padding:13px 0 13px"><div style="font-size:17px;font-weight:700;line-height:1.5;color:' + CARD.ink + '">' + esc(fact) + '</div>'
+      + (so || it.url ? '<div class="cs" style="font-size:15px;line-height:1.65;color:' + CARD.sub + ';margin-top:3px">' + esc(so)
+        + (it.url ? (so ? '　' : '') + '<a class="ca" href="' + esc(it.url) + '" style="color:' + CARD.accent + ';text-decoration:none;white-space:nowrap">' + T_.srcLink + '</a>' : '') + '</div>' : '')
+      + '</td></tr></table>';
+  }).join('');
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px"><tr><td class="card" bgcolor="' + CARD.bg + '" style="background:' + CARD.bg + ';border-radius:12px;padding:' + (one ? '20px 18px 6px' : '6px 18px') + '"><div class="gs"><div class="gd">' + one + rows + '</div></div></td></tr></table>'
+    + p.notes.map(n => '<div style="font-size:13px;color:' + A_SUB + ';margin:8px 2px">' + neutral(n) + '</div>').join('');
+}
+function cItems(html, T_) {
+  const n = (String(html || '').match(ITEM_RE) || []).length;
+  const its = layout.parseItems(html);
+  if (!n || its.length !== n || its.some(x => !x)) return null;
+  return its.map((it, k) => {
+    const meta = it.meta.filter(m => !/^(依節目介紹|By show notes)$/i.test(m)).join('・');
+    const pod = /^(Podcast)$/i.test(it.meta[0] || '');
+    const box = it.tip ? '<div style="margin-top:12px;border-left:3px solid ' + LINK + ';padding:1px 0 1px 12px;font-size:15px;line-height:1.7;color:' + A_INK + '"><b style="color:' + LINK + '">' + esc(it.label) + '</b>　' + esc(it.tip)
+      + (it.next ? '<br><b style="color:' + A_SUB + '">' + esc(it.nextLabel) + '</b>　<span style="color:' + A_SUB + '">' + esc(it.next) + '</span>' : '') + '</div>' : '';
+    return '<div style="padding:12px 0 20px' + (k < its.length - 1 ? ';border-bottom:1px solid ' + A_LINE : '') + '">'
+      + '<a href="' + it.url + '" style="font-size:20px;font-weight:700;line-height:1.45;color:' + A_INK + ';text-decoration:none">' + esc(it.title) + '</a>'
+      + (it.sum ? '<div style="margin-top:8px;color:' + A_BODY + '">' + esc(it.sum) + '</div>' : '') + box
+      + '<div style="font-size:12px;color:' + A_SUB + ';margin-top:12px;letter-spacing:.3px">' + (meta ? esc(meta) + '　' : '')
+      + '<a href="' + it.url + '" style="color:' + LINK + ';text-decoration:none;white-space:nowrap">' + (pod ? T_.listen : T_.readAll) + '</a></div></div>';
+  }).join('');
+}
+// 一則＝一個 16px 粗體標題連結（舊期數的「值得點嗎」、新期數的「對你的影響」都一樣有標題）
+const ITEM_RE = /<a\s[^>]*font-size:16px[^>]*>/g;
+// ----- 共用外觀 2 -----
+const LINK = '#0F3D2E';
+const NEUTRAL = { '#0F3D2E': A_INK, '#1F2328': A_INK, '#3F8F12': LINK, '#3E5A4F': A_INK,
+  '#5E7268': A_SUB, '#66786F': A_SUB, '#6F837A': A_SUB, '#8A9A92': A_SUB, '#A9B7B0': A_SUB, '#E3EAE5': A_LINE };
 const NEUTRAL_RE = new RegExp('((?:color:\\s*|solid\\s+))(' + Object.keys(NEUTRAL).join('|') + ')', 'gi');
 const neutral = h => String(h || '')
-  .replace(/border-left:4px solid #(?:0F3D2E|1F2328|1A1A1A);padding:4px 0 4px 14px;/gi, 'background:#FFF1E5;border-radius:8px;padding:14px 16px;')
-  .replace(/<b style="color:#3F8F12">/gi, '<b style="color:#33302E">')
-  // 每則大標題：黑色粗體＋紅色底線＋紅色箭頭，一看就知道可以點
+  .replace(/border-left:4px solid #(?:0F3D2E|1F2328|1A1A1A);padding:4px 0 4px 14px;/gi, 'background:' + A_SOFT + ';border-radius:8px;padding:14px 16px;')
+  .replace(/<b style="color:#3F8F12">/gi, '<b style="color:' + A_INK + '">')
+  // 每則大標題：黑色粗體＋墨綠底線＋墨綠箭頭，一看就知道可以點
   .replace(/(<a\s[^>]*?)font-size:16px;font-weight:700;color:#3F8F12;text-decoration:underline([^>]*>)([\s\S]*?)<\/a>/gi,
-    (m, a, b, t) => a + 'font-size:16px;font-weight:700;color:#33302E;text-decoration:underline;text-decoration-color:' + RED + ';text-underline-offset:3px' + b + t + '<span style="color:' + RED + ';text-decoration:none">&nbsp;→</span></a>')
-  .replace(NEUTRAL_RE, (m, p, c) => p + NEUTRAL[c.toUpperCase()])
-  .replace(/border:1\.5px solid #990F3D/gi, 'border:1px solid #990F3D');
-// 刊頭：logo＋刊名，右邊日期，下面一條細線
-const masthead = (base, date, wd, lang) => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #E6D9CE;margin-bottom:14px"><tr>'
-  + '<td style="padding:0 0 12px"><img src="' + base + '/icons/android-chrome-192.png" width="32" height="32" alt="" style="vertical-align:middle;border:0;border-radius:8px">'
-  + '<b style="font-size:18px;color:#33302E;vertical-align:middle;margin-left:10px;letter-spacing:.5px">' + M(lang).name + '</b></td>'
-  + (date ? '<td align="right" style="padding:0 0 12px;font-size:13px;color:#66605C;white-space:nowrap">' + (langOf(lang) === 'en'
+    (m, a, b, t) => a + 'font-size:16px;font-weight:700;color:' + A_INK + ';text-decoration:underline;text-decoration-color:' + LINK + ';text-underline-offset:3px' + b + t + '<span style="color:' + LINK + ';text-decoration:none">&nbsp;→</span></a>')
+  .replace(/border:1\.5px solid #3F8F12/gi, 'border:1px solid #3F8F12')
+  .replace(NEUTRAL_RE, (m, p, c) => p + NEUTRAL[c.toUpperCase()]);
+// ----- 共用外觀 3：深淺兩用（各信箱深色模式的做法見 tool/send_mail.js 同一段的說明）-----
+const DARK = { bg: '#121614', ink: '#F1F4F2', body: '#D3DAD6', sub: '#9DACA5', line: '#2C3632', soft: '#1C2320', link: '#8FD4A8', up: '#FF8A8A', down: '#6FCF97' };
+const CARD_FIX = 'background-image:linear-gradient(' + CARD.bg + ',' + CARD.bg + ')!important';
+const GMAIL_CSS = 'u + .body .card{' + CARD_FIX + '}'
+  + 'u + .body .gs{background:#000;mix-blend-mode:screen}u + .body .gd{background:#000;mix-blend-mode:difference}'
+  + 'u + .body .ca{color:#fff!important}u + .body .cs{color:#c8c8c8!important}u + .body .cr{border-color:#444!important}';
+const has = (v, css) => '[style*="' + v + '"]{' + css + '!important}';
+const DARK_CSS = '[data-ogsb] .card,.card[data-ogsb]{' + CARD_FIX + '}'
+  + '@media (prefers-color-scheme:dark){.body{background:' + DARK.bg + '!important}.card{' + CARD_FIX + '}'
+  + has('background:' + A_BG, 'background:' + DARK.bg) + has('background:' + A_SOFT, 'background:' + DARK.soft)
+  + [[A_INK, DARK.ink], [A_BODY, DARK.body], [A_SUB, DARK.sub], [LINK, DARK.link], ['#444444', DARK.body], ['#666666', DARK.sub], ['#C8102E', DARK.up], ['#0B7A3E', DARK.down]].map(([l, d]) => has('color:' + l, 'color:' + d)).join('')
+  + [[A_INK, DARK.sub], [A_LINE, DARK.line], [LINK, DARK.link]].map(([l, d]) => has('solid ' + l, 'border-color:' + d)).join('') + '}';
+const mailDoc = (body, lang) => '<!DOCTYPE html><html lang="' + (lang === 'en' ? 'en' : 'zh-Hant') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+  + '<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>' + GMAIL_CSS + '</style><style>:root{color-scheme:light dark}' + DARK_CSS + '</style></head>'
+  + '<body class="body" style="margin:0;padding:0;background:' + A_BG + '">' + body + '</body></html>';
+// ----- 共用外觀結束 -----
+// 刊頭：刊名，右邊日期，下面一粗一細雙線
+const masthead = (date, wd, lang) => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
+  + '<td style="font-size:26px;font-weight:700;letter-spacing:' + (langOf(lang) === 'en' ? '0' : '2px') + ';color:' + A_INK + ';line-height:1.3">' + M(lang).name + '</td>'
+  + (date ? '<td align="right" style="font-size:12px;letter-spacing:.5px;color:' + A_SUB + ';white-space:nowrap">' + (langOf(lang) === 'en'
     ? Utilities.formatDate(new Date(date + 'T12:00:00+08:00'), TZ, 'EEE, MMM d')
     : Number(date.slice(5, 7)) + ' 月 ' + Number(date.slice(8, 10)) + ' 日・週' + wd) + '</td>' : '')
-  + '</tr></table>';
+  + '</tr></table><div style="border-top:2px solid ' + A_INK + ';border-bottom:1px solid ' + A_INK + ';height:3px;margin:12px 0 10px"></div>';
 
 // 英文版（歡迎信用）：外框文字換英文，連到 /en/ 的頁面
 const ASM = {
-  zh: { meta: (n, m) => n + ' 則・約 ' + m + ' 分鐘', web: '網頁版 →', sep: '・', rateQ: '本期內容對你有幫助嗎？', up: '👍 有幫助', down: '👎 普通',
+  zh: { meta: (n, m) => n + ' 則・約 ' + m + ' 分鐘', web: '網頁版 →', sep: '・', oneLine: '今天一句話', srcLink: '來源 →', readAll: '閱讀全文 →', listen: '收聽 →', rateQ: '本期內容對你有幫助嗎？', up: '👍 有幫助', down: '👎 普通',
     share: a => '覺得實用？分享給朋友：' + a, refLink: '你的推薦連結', nets: ['line', 'whatsapp', 'facebook'], disclaimer: '本內容僅為資訊整理，不構成投資建議；摘要依各來源撰寫，細節請以原文為準',
     why: '你收到此信是因為訂閱了早上五分鐘　', manage: '修改訂閱設定或取消訂閱', archive: '往期內容',
     textHead: (d, n, m) => '早上五分鐘 ' + d + '（' + n + ' 則・約 ' + m + ' 分鐘）', textWeb: '網頁版：', textSec: t => '\n【' + t + '】\n', textManage: '修改訂閱設定或取消訂閱：' },
-  en: { meta: (n, m) => n + ' items · about ' + m + ' min', web: 'Read on the web →', sep: ' · ', rateQ: 'Was today\'s issue useful?', up: '👍 Useful', down: '👎 Meh',
+  en: { meta: (n, m) => n + ' items · about ' + m + ' min', web: 'Read on the web →', sep: ' · ', oneLine: 'Today in one line', srcLink: 'Source →', readAll: 'Read more →', listen: 'Listen →', rateQ: 'Was today\'s issue useful?', up: '👍 Useful', down: '👎 Meh',
     share: a => 'Enjoying it? Share it: ' + a, refLink: 'your referral link', nets: ['whatsapp', 'linkedin', 'facebook'], disclaimer: 'For information only, not investment advice. Summaries are based on each source; check the original for details.',
     why: 'You are receiving this because you subscribed to ' + EN_NAME + '. ', manage: 'Change preferences or unsubscribe', archive: 'Past issues',
     textHead: (d, n, m) => EN_NAME + ' ' + d + ' (' + n + ' items, about ' + m + ' min)', textWeb: 'Read on the web: ', textSec: t => '\n[' + t + ']\n', textManage: 'Change preferences or unsubscribe: ' },
@@ -1883,31 +1984,33 @@ function assemble(j, keys, token, opts) {
   const minutes = Math.max(2, Math.ceil(items / 3));
   const issueUrl = en ? webUrl() + '/en/issues/' + j.date + '/' + (WAVES.indexOf(j.region) >= 0 ? j.region + '/' : '') : webUrl() + '?issue=' + j.date;
   const url = token ? manageUrl(token, lang) : '';
-  const blue = 'color:' + RED + ';text-decoration:underline';
+  const blue = 'color:' + LINK + ';text-decoration:underline';
   const secName = s => S[s.key].title || (en ? SECTION_EN[s.key] : '') || s.label;
-  const title = s => '<div style="font-size:13px;font-weight:700;color:#33302E;border-bottom:2px solid #1F2328;padding-bottom:4px;margin-top:24px">' + esc(secName(s)) + '</div>';
-  const rateBtn = (v, label) => '<a href="' + esc(siteUrl(lang) + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:#33302E;border:1px solid #33302E;border-radius:6px;padding:4px 12px;margin-right:8px;text-decoration:none">' + label + '</a>';
+  // 排序和每日信一樣：新聞在前，市場數字、接下來要看在後
+  const order = picked.filter(s => s.key !== 'markets' && s.key !== 'calendar').concat(picked.filter(s => s.key === 'markets'), picked.filter(s => s.key === 'calendar'));
+  const body = s => s.key === 'markets' ? '<div style="margin-top:8px">' + neutral(S[s.key].html).replace(/#666666/gi, A_SUB).replace(/#E5E5E5|#EEEEEE/gi, A_LINE) + '</div>'
+    : s.key === 'calendar' ? '<div style="margin-top:8px;font-size:15px">' + neutral(S[s.key].html) + '</div>' : (cItems(S[s.key].html, A) || neutral(S[s.key].html));
+  const rateBtn = (v, label) => '<a href="' + esc(siteUrl(lang) + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:' + A_INK + ';border:1px solid ' + A_INK + ';border-radius:4px;padding:5px 14px;margin-right:8px;text-decoration:none;background:#FFFFFF">' + label + '</a>';
   // 分享：連到這一期的共用網頁（英文版是 /en/issues/日期/，朋友依時區看到他那一區），帶這位讀者的推薦碼
   const ref = /^[0-9a-f]{8}$/.test(opts.ref || '') ? opts.ref : '';
   const shareBase = PUBLIC_URL + (en ? '/en' : '') + '/issues/' + j.date + '/';
   const shareTitle = (en ? EN_NAME + ': ' : '早上五分鐘：') + String(j.subject || '').replace(/^📬\s*/, '');
   const shareLinks = A.nets.map(n => '<a href="' + esc(SHARE_NETS[n].url(shareParams(shareBase, ref, 'share_' + n), shareTitle)) + '" style="' + blue + ';white-space:nowrap">' + SHARE_NETS[n].name + '</a>').join(A.sep)
     + (ref ? A.sep + '<a href="' + esc(shareParams(PUBLIC_URL + (en ? '/en/' : '/'), ref, 'share_mail')) + '" style="' + blue + ';white-space:nowrap">' + A.refLink + '</a>' : '');
-  const html = neutral('<div style="max-width:600px;margin:0 auto;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#1F2328;font-size:15px;line-height:1.6">'
+  const html = '<div style="max-width:600px;margin:0 auto;background:' + A_BG + ';padding:' + (opts.web ? '6px 0 8px' : '26px 20px 32px') + ';font-family:' + FONT + ';color:' + A_INK + ';font-size:16px;line-height:1.75">'
     + (opts.web ? '' : preheader(S))
-    + (opts.intro ? '<div style="border-left:4px solid #1F2328;padding:8px 12px;margin-bottom:16px;font-size:14px">' + opts.intro + '</div>' : '')
-    + masthead(webUrl(), j.date, wd, lang)
-    + '<div style="font-size:12px;color:#66605C;letter-spacing:.5px">' + A.meta(items, minutes)
+    + masthead(j.date, wd, lang)
+    + (opts.intro ? '<div style="background:' + A_SOFT + ';border-radius:8px;padding:12px 14px;margin:14px 0;font-size:15px;line-height:1.65">' + opts.intro + '</div>' : '')
+    + '<div style="font-size:12px;color:' + A_SUB + ';letter-spacing:.5px">' + A.meta(items, minutes)
     + (opts.web ? '' : '　<a href="' + esc(issueUrl) + '" style="' + blue + ';white-space:nowrap">' + A.web + '</a>') + '</div>'
-    + '<div style="font-size:12px;color:#66605C;margin-top:2px">' + picked.map(s => esc(secName(s))).join(A.sep) + '</div>'
-    + S.takeaways.html
-    + picked.map(s => title(s) + S[s.key].html).join('')
-    + (token && !opts.web ? '<div style="margin-top:28px;padding:12px 0;border-top:1px solid #E6D9CE"><div style="font-size:14px;font-weight:700;margin-bottom:8px">' + A.rateQ + '</div>' + rateBtn('up', A.up) + rateBtn('down', A.down) + '</div>' : '')
-    + '<div style="font-size:13px;color:#66605C;margin-top:12px;line-height:1.9">' + A.share(shareLinks) + '</div>'
-    + '<div style="font-size:11px;color:#66605C;margin-top:12px;border-top:1px solid #E6D9CE;padding-top:8px">' + A.disclaimer
-    + (url ? '<br>' + A.why + '<a href="' + esc(url) + '" style="color:#66605C;text-decoration:underline">' + A.manage + '</a>' : '')
-    + '　<a href="' + esc(en ? webUrl() + '/en/issues/' : webUrl() + '?archive') + '" style="color:#66605C;text-decoration:underline">' + A.archive + '</a></div>'
-    + '</div>');
+    + (cTakeaways(S.takeaways.html, A, cOneLine(j, A, true)) || cOneLine(j, A) + neutral(S.takeaways.html))
+    + order.map(s => cChip(secName(s)) + body(s)).join('')
+    + (token && !opts.web ? '<div style="margin-top:32px;padding:14px 0 4px;border-top:1px solid ' + A_INK + '"><div style="font-size:14px;font-weight:700;margin-bottom:8px">' + A.rateQ + '</div>' + rateBtn('up', A.up) + rateBtn('down', A.down) + '</div>' : '')
+    + '<div style="font-size:13px;color:' + A_SUB + ';margin-top:12px;line-height:1.9">' + A.share(shareLinks) + '</div>'
+    + '<div style="font-size:11px;color:' + A_SUB + ';margin-top:14px;border-top:1px solid ' + A_LINE + ';padding-top:10px">' + A.disclaimer
+    + (url ? '<br>' + A.why + '<a href="' + esc(url) + '" style="color:' + A_SUB + ';text-decoration:underline">' + A.manage + '</a>' : '')
+    + '　<a href="' + esc(en ? webUrl() + '/en/issues/' : webUrl() + '?archive') + '" style="color:' + A_SUB + ';text-decoration:underline">' + A.archive + '</a></div>'
+    + '</div>';
   const text = [A.textHead(j.date, items, minutes), A.textWeb + issueUrl, '', T.takeaways || '']
     .concat(picked.map(s => A.textSec(secName(s)) + (T[s.key] || '')))
     .concat(url ? ['', A.textManage + url] : []).join('\n');
@@ -1915,13 +2018,15 @@ function assemble(j, keys, token, opts) {
 }
 
 // 管理連結信的內文
-// 刊頭和每日信相同：logo＋刊名、細線
+// 刊頭和每日信相同
 function note(msg, button, link, lang) {
-  return '<div style="font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#1F2328;max-width:480px;font-size:15px;line-height:1.7">'
-    + masthead(webUrl(), '', '', lang)
-    + '<p style="margin:0 0 16px">' + esc(msg) + '</p>'
-    + '<p style="margin:0 0 16px"><a href="' + esc(link) + '" style="display:inline-block;background:#33302E;color:#ffffff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:700">' + esc(button) + ' →</a></p>'
-    + '<p style="font-size:12px;color:#66605C;margin:0">' + M(lang).copyLink + '<br>' + esc(link) + '</p></div>';
+  return '<div style="max-width:480px;margin:0 auto;background:' + A_BG + ';padding:26px 20px 32px;font-family:' + FONT + ';color:' + A_INK + ';font-size:16px;line-height:1.75">'
+    + masthead('', '', lang)
+    + '<p style="margin:16px 0">' + esc(msg) + '</p>'
+    // 按鈕和重點卡片同一個墨綠，深色模式也用同一招固定顏色（class 見共用外觀 3）
+    + '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px"><tr><td class="card" bgcolor="' + CARD.bg + '" style="background:' + CARD.bg + ';border-radius:8px"><div class="gs"><div class="gd">'
+    + '<a href="' + esc(link) + '" style="display:inline-block;color:' + CARD.ink + ';padding:12px 22px;text-decoration:none;font-weight:700">' + esc(button) + ' →</a></div></div></td></tr></table>'
+    + '<p style="font-size:12px;color:' + A_SUB + ';margin:0;word-break:break-all">' + M(lang).copyLink + '<br>' + esc(link) + '</p></div>';
 }
 function mail(to, subject, html, lang) { send(to, subject, html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), html, null, lang); }
 
@@ -1953,7 +2058,7 @@ function send(to, subject, text, html, unsubUrl, lang) {
   if (key && to !== ADMIN) {
     try {
       const body = { sender: { name: M(lang).name, email: MAIL_FROM }, replyTo: { email: MAIL_FROM }, to: [{ email: to }], subject,
-        htmlContent: html || esc(text).replace(/\n/g, '<br>'), textContent: text };
+        htmlContent: mailDoc(html || esc(text).replace(/\n/g, '<br>'), langOf(lang)), textContent: text };
       if (unsubUrl) body.headers = { 'List-Unsubscribe': '<' + unsubUrl + '>' };
       const res = UrlFetchApp.fetch('https://api.brevo.com/v3/smtp/email', { method: 'post', contentType: 'application/json',
         headers: { 'api-key': key, accept: 'application/json' }, payload: JSON.stringify(body), muteHttpExceptions: true });
@@ -1986,7 +2091,7 @@ function sendGmail(to, subject, text, html, unsubUrl, lang) {
     'Content-Type: text/html; charset=UTF-8',
     'Content-Transfer-Encoding: base64',
     '',
-    b64(html || esc(text).replace(/\n/g, '<br>')),
+    b64(mailDoc(html || esc(text).replace(/\n/g, '<br>'), langOf(lang))),
     '--' + alt + '--');
   const raw = Utilities.base64EncodeWebSafe(lines.join('\r\n'), Utilities.Charset.UTF_8);
   Gmail.Users.Messages.send({ raw: raw }, 'me');

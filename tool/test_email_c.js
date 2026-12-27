@@ -40,4 +40,11 @@ assert(css.length === 2 && !/@media|data-ogsb|\[style/.test(css[0]) && /prefers-
 assert(/<!DOCTYPE html>/.test(doc) && /<body class="body"/.test(doc), 'u + .body 要有 DOCTYPE 和 body class');
 assert(!/linear-gradient|mix-blend/.test(h), '漸層和混色只放在 <style>：不吃 <style> 的信箱才不會變成深字配深底');
 for (const c of ['card', 'gs', 'gd', 'ca', 'cs', 'cr']) assert(h.includes('class="' + c + '"') && css[0].includes('.' + c + '{'), '卡片少了 ' + c);
+// 歡迎信、確認信（Code.gs）和每日信同一套外觀：共用的三段、解析函式一字不差
+const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n'), sm = rd('tool/send_mail.js'), gs = rd('apps-script/Code.gs'), pl = rd('tool/pdf_layout.js');
+const part = (s, a, b) => { const i = s.indexOf(a), k = s.indexOf(b, i); assert(i >= 0 && k > i, '找不到 ' + a); return s.slice(i, k + b.length); };
+for (const [a, b] of [['const A_BG', 'const ITEM_RE = '], ['const LINK =', 'NEUTRAL[c.toUpperCase()]);'], ['const DARK =', "+ body + '</body></html>';"]]) assert.strictEqual(part(gs, a, b), part(sm, a, b), 'Code.gs 的「' + a + '」和 send_mail.js 不一樣');
+for (const f of ['parseItems', 'parseTakeaways']) assert.strictEqual(part(gs, 'function ' + f + '(', '\n}\n'), part(pl, 'function ' + f + '(', '\n}\n'), 'Code.gs 的 ' + f + ' 和 pdf_layout.js 不一樣');
+// 個人版放在網站裡：信件用的 class 不能和網站的樣式撞名
+assert(!/\.(card|gs|gd|ca|cs|cr)\b\s*[{,.: ]/.test((rd('site/index.html').match(/<style>[\s\S]*?<\/style>/g) || []).join('')), '網站樣式和信件的 class 撞名');
 console.log('email C tests passed');

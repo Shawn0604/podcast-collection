@@ -208,7 +208,7 @@ curl -sL -H 'Content-Type: text/plain' -d '{"api":"page","t":"000000000000000000
 | `v` | 是 | 閱讀碼 |
 | `d` | 是 | 日期 |
 
-回應：有的話 `{ ok: true, html }`；沒有或格式不對 `{ ok: false, msg: "" }`，網站改顯示共用版。`html` 是寄信時存的 Email 版面，網站用 `personalize()` 換成網頁版面（見 [site/README.md](../site/README.md)）。
+回應：有的話 `{ ok: true, html }`；沒有或格式不對 `{ ok: false, msg: "" }`，網站改顯示共用版。`html` 是寄信時存的 Email 版面，2026-12-19 起網站直接放這個版面（和信件一樣）；更早的期數用 `personalize()` 換成網頁版面（見 [site/README.md](../site/README.md)）。
 
 #### `loginStart`
 **［本機測試］** LINE 登入或 LINE 訂閱的第一步：取得 6 位數號碼。

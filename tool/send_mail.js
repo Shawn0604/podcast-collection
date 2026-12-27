@@ -122,10 +122,11 @@ const SHARE_NETS = {
 const FB_PAGE = 'https://www.facebook.com/profile.php?id=61596278114949';
 const withParams = (u, ref, src) => u + '?' + (ref ? 'ref=' + ref + '&' : '') + 'src=' + src;
 // ===== C 版（卡片晨報式，使用者 2026-12-19 選「簡單直接」）＋ A 報紙精品配色（同一天從三份配色樣稿選） =====
-// 今天一句話（明體大字）→ 今日重點（鮭魚色框，三列：酒紅明體數字＋粗體事實＋灰字所以呢）→ 各區塊（酒紅小標＋上方細黑線）：
-// 明體標題、摘要、酒紅左線「對你的影響／接下來看」、來源小字＋閱讀全文 → 市場數字 → 接下來要看。
+// 墨綠卡片（今天一句話＋今日重點三件：編號、粗體事實、灰字所以呢）→ 各區塊（墨綠小標＋上方細黑線）：
+// 標題、摘要、墨綠左線「對你的影響／接下來看」、來源小字＋閱讀全文 → 市場數字 → 接下來要看。
 // 內容全部來自 routine 寫的 sections.json，這裡只重排；哪一區解析不出來就照原本的 HTML 放，不會漏。
 // 顏色（使用者 2026-12-27：「只需要圖卡有深色就好，這樣大家也會知道那是重點」，三種圖卡選「整張深綠」）：整封白底，只有今天一句話＋今日重點是墨綠卡片。
+// 歡迎信、確認信（apps-script/Code.gs）用同一套：下面三段「共用外觀」兩邊要一字不差，tool/test_email_c.js 會比對。
 // 這裡直接寫最後要的顏色；neutral() 只處理 routine 寫的 HTML
 const A_BG = '#FFFFFF', A_INK = '#1B1F1D', A_BODY = '#333836', A_SUB = '#4A6257', A_LINE = '#DDE4E0', A_SOFT = '#F3F6F4';
 // 墨綠卡片：白字、萊姆編號與連結（萊姆只放在墨綠上，和網站、LINE 一樣）
@@ -239,7 +240,7 @@ function assemble(j, keys, token, opts) {
   const shareHtml = T_.nets.map(n => '<a href="' + esc(SHARE_NETS[n].url(withParams(shareBase, ref, 'share_' + n), shareTitle)) + '" style="' + blue + ';white-space:nowrap">' + SHARE_NETS[n].name + '</a>').join(T_.sep)
     + (ref ? T_.sep + '<a href="' + esc(withParams(siteUrl(lang), ref, 'share_mail')) + '" style="' + blue + ';white-space:nowrap">' + T_.refLink + '</a>' : '');
   const rateBtn = (v, label) => '<a href="' + esc(siteUrl(lang) + '?rate=' + v + '&d=' + j.date + '&t=' + token) + '" style="display:inline-block;font-size:13px;font-weight:700;color:' + A_INK + ';border:1px solid ' + A_INK + ';border-radius:4px;padding:5px 14px;margin-right:8px;text-decoration:none;background:#FFFFFF">' + label + '</a>';
-  const html = '<div style="max-width:600px;margin:0 auto;background:' + A_BG + ';padding:26px 20px 32px;font-family:' + FONT + ';color:' + A_INK + ';font-size:16px;line-height:1.75">'
+  const html = '<div style="max-width:600px;margin:0 auto;background:' + A_BG + ';padding:' + (opts.web ? '6px 0 8px' : '26px 20px 32px') + ';font-family:' + FONT + ';color:' + A_INK + ';font-size:16px;line-height:1.75">'
     + (opts.web ? '' : preheader(S))
     + masthead(PUBLIC_URL, j.date, wd, lang)
     // 被轉寄的人看不到信尾，所以訂閱連結放在最上面（訂閱者自己也會看到這一行，成熟日報都這樣放）
