@@ -240,6 +240,11 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&l!=='fiv
   .hw-b span { color:var(--ink2); }
   .hw-b.ai { border-left-color:#7A5AF8; } .hw-b.gh { border-left-color:var(--green); } .hw-b.out { border-left-color:var(--amber); }
   .hw-svc { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; margin-top:16px; }
+  .st-t { margin:0; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; } .st-h { margin:2px 0 0 !important; font-size:22px; } .st-l { margin:4px 0 16px; font-size:15px; color:var(--ink2); }
+  .st-s, .st-p { list-style:none; margin:0; padding:0; } .st-s li { display:flex; justify-content:space-between; align-items:baseline; gap:16px; padding:12px 0; border-top:1px solid var(--hair); } .st-s li:first-child { border-top:0; } .st-s p, .st-p p { margin:2px 0 0; font-size:15px; line-height:1.6; color:var(--ink2); } .st-s .nb { flex:none; } .st-b { font-size:15px; margin:18px 0 6px; } .st-l + .grid .st-b { margin-top:0; }
+  .st-p li { padding:18px 0; border-top:1px solid var(--hair); } .st-p li:last-child { padding-bottom:0; } .st-p h3 { margin:2px 0 0; } .st-p p.st-t { font-size:13px; color:var(--muted); } .st-p .st-c .note { display:block; }
+  .st-n { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin:12px 0; padding:12px 14px; border-radius:10px; background:var(--soft); } .st-n div > .note:first-child { display:block; } .st-n b { font-size:17px; font-variant-numeric:tabular-nums; }
+  @media (max-width:560px) { .st-n { grid-template-columns:repeat(2, minmax(0,1fr)); } }
   .fw { list-style:none; margin:0; padding:0; }
   .fw li { display:grid; grid-template-columns:34px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr); gap:14px; padding:0 0 22px; position:relative; }
   .fw li:not(:last-child)::before { content:''; position:absolute; left:16px; top:38px; bottom:4px; width:2px; background:var(--hair); }
@@ -1595,7 +1600,7 @@ async function renderQuality() {
   const gap = '<div class="card"><h2>還沒解開的一題：完整版看不完</h2><p class="note">完整版看完率 ' + g.main.watch + '%、3 秒還在看 ' + g.main.hold3 + '%；短片看完率 ' + g.clip.watch + '%、3 秒還在看 ' + g.clip.hold3 + '%。「封面 vs 直接開始」的實驗看不出差別，所以不是片頭封面；目前只知道完整版長、比較難看完</p>'
     + box('<table class="tbl q-t"><tr><th>日期</th><th>完整版<br>看完率</th><th>完整版<br>3 秒還在看</th><th>短片<br>看完率</th></tr>' + tr.slice().reverse().map(d => '<tr><td>' + md(d.date) + '</td><td>' + cell(d.main.watch) + '</td><td>' + cell(d.main.hold3) + '</td><td>' + cell(d.clip.watch) + '</td></tr>').join('') + '</table>') + '</div>';
   const so = q.solo, sv = x => x && x.n ? num(x.views, '看完 ' + x.watch + '%・破 1,000 的 ' + x.k1 + ' 支・共 ' + x.n + ' 支') : '<b>還沒有</b>';
-  const soloCard = so ? '<div class="card"><h2>獨立短片 vs 以前剪的精華</h2><p class="note">' + md(so.since) + ' 起傍晚改做獨立短片：每支自己一個題目、自己寫稿，10–13 秒、4–5 句、4 個以上數字。之前的精華是從完整版剪一段出來' + (so.cutTo ? '，最後一支在 ' + md(so.cutTo) : '') + '。都是 FB 觀看中位數；兩段時間不同，只能當參考</p>'
+  const soloCard = so ? '<div class="card"><h2>獨立短片 vs 以前剪的精華</h2><p class="note">' + md(so.since) + ' 起傍晚改做獨立短片：每支自己一個題目、自己寫稿，10–13 秒、4–5 句。之前的精華是從完整版剪一段出來' + (so.cutTo ? '，最後一支在 ' + md(so.cutTo) : '') + '。都是 FB 觀看中位數；兩段時間不同，只能當參考</p>'
     + '<div class="grid g2"><div class="q-big"><span class="note">獨立短片</span>' + sv(so.solo) + '</div><div class="q-big"><span class="note">剪出來的精華</span>' + sv(so.cut) + '</div></div></div>' : '';
   main.innerHTML = '<h1>影片品質</h1><p class="sub">數字到 ' + md(q.last) + '</p>' + yesterdayCard(true) + soloCard + parts + o1 + gap;
   main.querySelectorAll('[data-go]').forEach(a => { a.onclick = e => { e.stopPropagation(); show(a.dataset.go); }; });
@@ -2333,7 +2338,7 @@ async function renderTeam() {
 
 // ===== 出片流程（使用者 2026-12-24：「現在出片的流程應該也要在某一個新的分頁畫出來，怎麼抓、怎麼出、怎麼檢測」）=====
 // 靜態說明，不讀資料；時間從 SLOTS（timeline.js）算，數字集中在 FLOW_N。FLOW_N 和程式不一樣時 tool/test_flow_page.js 會擋，改做法時兩邊一起改
-const FLOW_N = { mainScenes: [5, 8], mainChars: [220, 260], mainMax: 88, soloMade: 6, soloLines: [4, 5], soloChars: [28, 42], soloNums: 2, models: 4, retryScene: 2, retryAll: 4, clipRetryMin: 60 };
+const FLOW_N = { mainScenes: [5, 8], mainChars: [220, 260], mainMax: 88, soloMade: 6, soloLines: [4, 5], soloChars: [28, 42], soloNums: 2, linkMin: 4, models: 4, retryScene: 2, retryAll: 4, clipRetryMin: 60 };
 function renderFlow() {
   const F = FLOW_N, D = tpNow().toISOString().slice(0, 10), rng = a => a[0] + '–' + a[1];
   // 這一批（今天的稿子）幾點發：兩邊的時區都從 SLOTS 算，排程改了這裡跟著改
@@ -2344,12 +2349,12 @@ function renderFlow() {
   const line = (cls, t, sub, rows) => '<div class="card fw-l ' + cls + '"><h2>' + t + '</h2><p class="note">' + sub + '</p><dl>' + rows.map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('') + '</dl></div>';
   const two = '<div class="grid g2">'
     + line('a', '早上：1 支完整版', '一件事講清楚', [['題目', '最近 3 天日報裡最有格局的一件'], ['長度', rng(F.mainScenes) + ' 場、' + rng(F.mainChars) + ' 字，約 60–85 秒'], ['寫稿', tp(8) + '起'], ['發布', '做好就發，約 ' + tp(9)]])
-    + line('b', '傍晚：' + F.soloMade + ' 支獨立短片，發 ' + ids.length + ' 支', '每支自己一個題目、自己一份稿', [['題目', F.soloMade + ' 件事、' + F.soloMade + ' 個不同領域，不和早上同一件'], ['長度', '每支 ' + rng(F.soloLines) + ' 句、' + rng(F.soloChars) + ' 字，約 10–13 秒'], ['寫稿', tp(14) + '起'], ['發布', '一支一支分開發，每支隔 3–4 小時']]) + '</div>';
+    + line('b', '傍晚：' + F.soloMade + ' 支獨立短片，發 ' + ids.length + ' 支', '每支自己一個題目、自己一份稿', [['題目', F.soloMade + ' 件事、' + F.soloMade + ' 個不同領域，至少 ' + F.linkMin + ' 件是' + '<a class="lnk" data-go="strategy">世界 × 台灣</a>' + '，不和早上同一件'], ['長度', '每支 ' + rng(F.soloLines) + ' 句、' + rng(F.soloChars) + ' 字，約 10–13 秒'], ['寫稿', tp(14) + '起'], ['發布', '一支一支分開發，每支隔 3–4 小時']]) + '</div>';
   const steps = [
     ['抓資料', 'data', '每天凌晨自動抓 Podcast、YouTube、比分、官方數據；寫稿時再上網搜尋、打開原文',
       '每個數字都要記來源、日期、網址；自己算的要寫算法', '找不到原文的不能用，換題目'],
-    ['選題', 'ai', '早上從最近 3 天的日報挑 1 件；傍晚從最近 3 天日報加今天的英文版挑 ' + F.soloMade + ' 件',
-      '和前兩天講過的比對，傍晚 ' + F.soloMade + ' 支的領域、標籤不能重複', '撞題就換'],
+    ['選題', 'ai', '早上從最近 3 天的日報挑 1 件；傍晚從最近 3 天日報、今天的英文版和公司大動作雷達挑 ' + F.soloMade + ' 件，至少 ' + F.linkMin + ' 件是「世界 × 台灣」',
+      '和前兩天講過的比對，傍晚 ' + F.soloMade + ' 支的領域、標籤不能重複；「世界 × 台灣」的前兩句要講到台灣', '撞題就換；湊不到 ' + F.linkMin + ' 件要寫原因，照常發'],
     ['寫稿', 'ai', 'Claude 只寫稿子，不碰影片：旁白、畫面要放什麼、標題、貼文說明',
       '程式逐條檢查：數字在日報或來源找得到、字數、句長、畫面放得下、第一句單獨看得懂、短片至少 ' + F.soloNums + ' 個數字', '沒過就改，改三次還不過，當天不做'],
     ['配音', 'gh', 'Gemini 語音照稿子念，一場一段；' + F.models + ' 個模型輪流用，一個額度用完就換下一個',
@@ -2373,6 +2378,29 @@ function renderFlow() {
   main.innerHTML = '<h1>出片流程</h1>' + two
     + '<div class="card"><h2>七個步驟　<span class="note">早上、傍晚都走這七步</span></h2>' + flow + '</div>' + times + gaps;
   main.querySelectorAll('[data-go]').forEach(a => { a.onclick = () => show(a.dataset.go); });
+}
+
+// ===== 策略（使用者 2026-12-27：「後台記得也要說目前的策略 以前的策略 等等」）=====
+// 內容在 research/strategy.json，成績由 tool/quality.js strategy() 每次部署重算（bot.json 的 strategy）。換策略只改 strategy.json
+let STRATEGY = null;
+async function renderStrategy() {
+  main.innerHTML = '<h1>策略</h1><div class="card"><div class="sk"></div><div class="sk"></div></div>';
+  if (!STRATEGY) { try { const bot = await fetch('/admin/data/bot.json', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : {}); STRATEGY = bot.strategy || null; } catch (e) { return fail(e); } }
+  if (CUR !== 'strategy') return;
+  const s = STRATEGY, day = x => Number(String(x).slice(5, 7)) + '/' + Number(String(x).slice(8, 10));
+  if (!s) { main.innerHTML = '<h1>策略</h1><div class="card"><p>還沒有資料（下一次部署後會出現）</p></div>'; return; }
+  const nums = c => '<div class="st-n">' + [['影片', nfmt(c.n), '支'], ['觀看中位數', c.views == null ? '—' : nfmt(c.views), c.views == null ? '' : '次'], ['破 5,000', nfmt(c.hits), '支'], ['帶來追蹤', nfmt(c.follows), '位']]
+    .map(([k, v, u]) => '<div><span class="note">' + k + '</span><b>' + v + '</b> <span class="note">' + u + '</span></div>').join('') + '</div>';
+  const n = s.now, c = n.compare, side = (t, x) => '<div class="q-big"><span class="note">' + t + '</span>' + (x && x.n ? '<b class="nb">每支 ' + x.per_video + ' 位追蹤</b><span class="note">' + x.n + ' 支・破 5,000 的 ' + x.hits + ' 支・看完 ' + (x.pct == null ? '—' : Math.round(x.pct) + '%') + '</span>' : '<b>還沒有</b>') + '</div>';
+  const now = '<div class="card"><p class="st-t">現在的策略・' + day(n.from) + ' 起</p><h2 class="st-h">' + esc(n.name) + '</h2><p class="st-l">' + esc(n.line) + '</p>'
+    + '<div class="grid g2"><div><h3 class="st-b">怎麼做</h3><ul class="tips">' + n.rules.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div><div><h3 class="st-b">為什麼</h3><ul class="tips">' + n.why.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div></div>'
+    + '<h3 class="st-b">目前成績</h3><div class="grid g2">' + side('世界 × 台灣', c && c.link) + side('同一批的其他短片', c && c.other) + '</div>'
+    + '<p class="note">發出滿 20 小時才算。<b class="nb">' + day(n.check) + ' 決定要不要留</b>：' + esc(n.judge) + '</p></div>';
+  const trials = '<div class="card"><h2>同時在試的</h2><ul class="st-s">' + s.trials.map(t => '<li><div><b>' + esc(t.name) + '</b><p>' + esc(t.what) + '</p></div><span class="note nb">' + day(t.check) + ' 看結果</span></li>').join('') + '</ul></div>';
+  const past = '<div class="card"><h2>以前的策略</h2><p class="note">FB 中文影片，數字每天更新。每段時間長短不同，中間也常同時改好幾件事，只能當參考</p><ol class="st-p">'
+    + s.past.map(p => '<li><p class="st-t">' + day(p.from) + '–' + day(p.to) + '</p><h3>' + esc(p.name) + '</h3><p>' + esc(p.did) + '</p>' + nums(p.score) + '<p class="st-c"><span class="note">為什麼換</span>' + esc(p.changed) + '</p></li>').join('') + '</ol></div>';
+  const stopped = '<div class="card"><h2>已經停掉的</h2><ul class="st-s">' + s.stopped.map(t => '<li><p>' + esc(t.what) + '</p><span class="note nb">' + day(t.date) + ' 起</span></li>').join('') + '</ul></div>';
+  main.innerHTML = '<h1>策略</h1><p class="sub">現在怎麼做、以前怎麼做、為什麼換</p>' + now + trials + past + stopped;
 }
 
 // ===== 整個專案怎麼跑（原〈運作方式〉，2026-12-24 從設定搬到〈運作流程〉，和〈出片流程〉放一起。使用者 2026-11-25：在後台寫一下整個專案大概怎麼跑，要有流程圖）=====
@@ -2620,10 +2648,10 @@ async function renderMSet(force) {
 // 2026-12-18 使用者：選題、自動迭代、讀者意見、運作、助理「沒有真的很有幫助」→ 不佔選單的位置；加〈影片品質〉
 // 2026-12-25 使用者同意「選單收乾淨」：10 項變 8 項，沒有列在選單、只能打網址的 8 頁併進最接近的一項（研究有等他決定的提案，不能找不到）。每一頁都要在這裡，tool/test_admin_nav.js 會檢查
 const NAV_FIVE = [['home', '首頁', [['首頁', ['home']]]],
-  ['content', '內容', [['發文時間表', ['schedule']], ['影片', ['videos']], ['運作流程', ['flow', 'today', 'log', 'how']]]],
+  ['content', '內容', [['發文時間表', ['schedule']], ['影片', ['videos']], ['運作流程', ['flow', 'strategy', 'today', 'log', 'how']]]],
   ['data', '數據', [['影片品質', ['quality', 'researcher', 'topics', 'assist']], ['成果', ['reach', 'audience']], ['訂閱者', ['subs', 'growth', 'feedback', 'menu']]]],
   ['set', '設定', [['設定', ['team', 'quota']]]]];
-const PAGE_NAME = { home: '首頁', quality: '影片品質', researcher: '研究員', quota: '額度', flow: '出片流程', topics: '選題', schedule: '發文時間表', videos: '影片', reach: '成果', audience: '受眾',
+const PAGE_NAME = { home: '首頁', quality: '影片品質', researcher: '研究員', quota: '額度', flow: '出片流程', strategy: '策略', topics: '選題', schedule: '發文時間表', videos: '影片', reach: '成果', audience: '受眾',
   mhome: '首頁', mqueue: '排程', mposts: '文章', msrc: '追蹤頻道', mset: '設定',
   subs: '訂閱者', growth: '訂閱人數', feedback: '讀者意見', menu: '主題熱度', today: '今天的流程', log: '每日紀錄', assist: '助理', team: '管理者', how: '整個專案' };
 // 供應鏈分析：頂條切換平台，左邊選單換成這一組
@@ -2634,7 +2662,7 @@ let PF = (() => { try { return localStorage.getItem('fm_admin_last') === 'mornin
 let NAV = NAV_FIVE, ENTRIES = [], PAGES = [];
 const entryOf = id => ENTRIES.find(e => e[1].includes(id));
 const OLD_TAB = { research: 'researcher', iterate: 'researcher' };  // 拿掉的頁：舊書籤、Telegram 舊訊息的連結帶去接手的那頁
-const TABS = { home: renderHome, quality: renderQuality, researcher: renderResearcher, quota: renderQuota, topics: renderTopics, schedule: renderSchedule, today: renderToday, audience: renderAudience, subs: renderSubs, growth: renderGrowth, videos: renderVideos, reach: renderReach, feedback: renderFeedback, menu: renderMenu, log: renderLog, assist: renderAssist, team: renderTeam, how: renderHow, flow: renderFlow, mhome: renderMHome, mqueue: renderMQueue, mposts: renderMPosts, msrc: renderMSrc, mset: renderMSet };
+const TABS = { home: renderHome, quality: renderQuality, researcher: renderResearcher, quota: renderQuota, topics: renderTopics, schedule: renderSchedule, today: renderToday, audience: renderAudience, subs: renderSubs, growth: renderGrowth, videos: renderVideos, reach: renderReach, feedback: renderFeedback, menu: renderMenu, log: renderLog, assist: renderAssist, team: renderTeam, how: renderHow, flow: renderFlow, strategy: renderStrategy, mhome: renderMHome, mqueue: renderMQueue, mposts: renderMPosts, msrc: renderMSrc, mset: renderMSet };
 let CUR = '';
 // 頁首高度（手機上分頁會換行），給黏在上面的篩選列用
 const setHH = () => document.documentElement.style.setProperty('--hh', ($('header') ? $('header').offsetHeight : 56) + 'px');

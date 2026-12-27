@@ -62,7 +62,7 @@ flowchart LR
 | （最上面） | 首頁 | 首頁 |
 | 內容 | 發文時間表 | — |
 | 內容 | 影片 | — |
-| 內容 | 運作流程 | 出片流程、今天的流程、每日紀錄、整個專案 |
+| 內容 | 運作流程 | 出片流程、策略、今天的流程、每日紀錄、整個專案 |
 | 數據 | 影片品質 | 影片品質、研究員、選題、助理 |
 | 數據 | 成果 | 成果、受眾 |
 | 數據 | 訂閱者 | 訂閱者、訂閱人數、讀者意見、主題熱度 |
@@ -102,6 +102,13 @@ flowchart LR
 ### 時間顯示：澳洲時間（台北時間）（2026-12-04）
 
 使用者人在澳洲：「每天的發文時間以及發 Reels 或任何內容的時間都要在後台，顯示澳洲時間（台灣時間）」，同一天又說寫墨爾本時間。後台的發文時間、流程時段、影片發出時間都寫成「11:25（台北 08:25）」；不是同一天時寫「台北 前一天 21:00」。預設墨爾本（Australia/Melbourne，夏令時間自動換算），首頁和〈發文時間表〉的「時區」可以換布里斯本、阿德萊德、伯斯，記在這台裝置（`localStorage` 的 `fm_admin_tz`）。程式：`site/admin/index.html` 的 `AUZ`、`auHM`、`dualTxt`、`tpRel`。值班助理的 Telegram 訊息（`functions/health/tick.js`）也寫「墨爾本（台北）」，用 `rules.js` 的 `ownerHm`（固定墨爾本）；交給 Claude 修的說明（`window`…`（台北）`）照舊台北時間。Telegram 對話助理（`lib/assistant_chat.mjs`）的指示也要它回覆時寫墨爾本時間、括號附台北時間。〈運作方式〉的「一天的時間表」照現在的排程重寫（精華、傍晚影片、YouTube），時間同樣是墨爾本（台北），歐美那幾項用倫敦、紐約當地時間換算。
+
+### 策略（2026-12-27）
+
+使用者：「後台記得也要說目前的策略 以前的策略 等等」。分頁 id `strategy`（`renderStrategy`），在〈運作流程〉裡：現在的策略（怎麼做、為什麼、目前成績、哪天決定要不要留）→ 同時在試的 → 以前的策略（做法、FB 成績、為什麼換）→ 已經停掉的。
+
+- 內容在 [research/strategy.json](../research/strategy.json)，成績不寫死：`tool/quality.js` 的 `strategy()` 每次部署用 `data/learning/table.json` 重算每一段時期，現在這個策略的兩組對照用 `tool/link_report.js`；結果在 bot.json 的 `strategy`
+- **換策略時**：把 `now` 收進 `past` 最前面（補 `to`、`changed`），再寫新的 `now`；試驗結束就從 `trials` 拿掉。[tool/test_strategy.js](../tool/test_strategy.js) 檢查日期接得起來、規則和 `check_short.js` 一致
 
 ### 出片流程（2026-12-24）
 

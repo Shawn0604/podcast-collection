@@ -13,6 +13,7 @@ const solo = /LIMITS6SOLO = \{ scenes: \[(\d+), \d+\][^;]*SOLO_BEAT = \{ lines: 
 const [scenes, l1, l2, c1, c2, nums] = grab('tool/check_short.js', solo);
 same('soloMade', [scenes - 1]);  // 最後一場是結尾問句，不發
 same('soloLines', [l1, l2]); same('soloChars', [c1, c2]); same('soloNums', [nums]);
+same('linkMin', grab('tool/check_short.js', /LINK_MIN = (\d+)/));
 const lim = grab('tool/check_short.js', /const LIMITS6 = \{ scenes: \[(\d+), (\d+)\], chars: \[(\d+), (\d+)\]/);
 same('mainScenes', lim.slice(0, 2)); same('mainChars', lim.slice(2));
 same('mainMax', grab('tool/short_video.py', /^V6_MAX = (\d+)/m));

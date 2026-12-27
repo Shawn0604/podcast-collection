@@ -69,7 +69,7 @@ function build(root, opts) {
   const visual = groups(clips, visualOf, ['v6 動畫', '深藍數據卡']);
   const slot = groups(clips, slotOf, ['00–05 點', '06–11 點', '12–16 點', '17–23 點']);
   const parts = [
-    { key: 'topic', name: '選題', weight: '最大', now: '最近 3 天日報裡有格局的事（國與國、產業版圖、總體大轉折），不用跟錢包有關（使用者 12/16）',
+    { key: 'topic', name: '選題', weight: '最大', now: '傍晚 6 支至少 4 支是「世界 × 台灣」（12/27 起，見〈策略〉）；早上那支是最近 3 天日報裡最有格局的一件',
       evidence: '同樣的畫面和聲音，題目不同，觀看從個位數到幾萬', verdict: 'keep' },
     { key: 'open1', name: '開頭（第 1 場）', weight: '最大', now: '早上那支照 4 條寫：第一句不用前情提要、有紀錄級的字、第 3–4 句有第二個主角、停在數字（12/19 起）；獨立短片每支第一句要單獨看得懂',
       evidence: '12/02 同一個題目：14 秒的短片 48,110 次、看完 92%；73 秒的完整版 22 次', verdict: 'watch' },
@@ -118,8 +118,24 @@ function build(root, opts) {
   return { at: new Date().toISOString(), last, solo, total: { videos: rows.length, clips: clips.length, mains: mains.length }, parts, open1, open1Sum, trend, gap, yesterday };
 }
 
+// ⑥ 後台〈策略〉（使用者 2026-12-27）：內容在 research/strategy.json，這裡補每一段時期的 FB 成績（中文影片、發出滿 20 小時）和現在這個策略的兩組對照
+function strategy(root) {
+  root = root || path.join(__dirname, '..');
+  const s = readJson(root, 'research/strategy.json'); if (!s) return null;
+  const rows = (((readJson(root, 'data/learning/table.json') || {}).rows) || []).filter(r => r.platform === 'facebook' && r.type === 'video' && r.lang !== 'en' && r.views_now != null && r.watch && r.watch.len_s && !(r.age_h < 20));
+  const at = r => r.date + ' ' + String(r.hour).padStart(2, '0');
+  const score = p => { const v = rows.filter(r => at(r) >= p.from && (!p.to || at(r) <= p.to));
+    return { n: v.length, views: median(v.map(r => r.views_now)), hits: v.filter(r => r.views_now >= 5000).length, follows: v.reduce((n, r) => n + ((r.fb && r.fb.follows) || 0), 0) }; };
+  let compare = null;
+  try {
+    const L = require('./link_report'), R = L.report(root, s.now.from.slice(0, 10));
+    compare = { link: L.stat(R.filter(x => x.link)), other: L.stat(R.filter(x => !x.link)) };
+  } catch (e) { compare = null; }
+  return Object.assign({}, s, { now: Object.assign({}, s.now, { score: score(s.now), compare }), past: s.past.map(p => Object.assign({}, p, { score: score(p) })) });
+}
+
 if (require.main === module) {
   const q = build();
   console.log(JSON.stringify(q && { last: q.last, total: q.total, voice: q.parts[2].rows, visual: q.parts[3].rows, gap: q.gap, yesterday: q.yesterday, open1: q.open1.length }, null, 1));
 }
-module.exports = { build, videos, stat, voiceOf, visualOf, slotOf, OPEN1_NAMES };
+module.exports = { build, strategy, videos, stat, voiceOf, visualOf, slotOf, OPEN1_NAMES };

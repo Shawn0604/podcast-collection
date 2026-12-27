@@ -22,11 +22,14 @@ function stat(a) {
   return { n: a.length, median: med(a.map(x => x.v)), hits: a.filter(x => x.v >= HIT).length, dead: a.filter(x => x.v < DEAD).length, follows: sum('follows'),
     per_video: a.length ? Math.round(100 * sum('follows') / a.length) / 100 : null, per_1000: reach ? Math.round(1e4 * sum('follows') / reach) / 10 : null, pct: med(a.filter(x => x.pct != null && x.reach >= 100).map(x => x.pct)) };
 }
-function main(from) {
-  const dir = path.join(root, 'issues'), scripts = fs.readdirSync(dir).filter(d => /^\d{4}-\d\d-\d\d$/.test(d) && d >= from && fs.existsSync(path.join(dir, d, 'b', 'short.json')))
+function report(base, from) {
+  const dir = path.join(base, 'issues'), scripts = fs.readdirSync(dir).filter(d => /^\d{4}-\d\d-\d\d$/.test(d) && d >= from && fs.existsSync(path.join(dir, d, 'b', 'short.json')))
     .map(d => Object.assign({}, JSON.parse(fs.readFileSync(path.join(dir, d, 'b', 'short.json'), 'utf8')), { date: d })).filter(j => j.solo);
-  const R = rows(scripts, Object.values(JSON.parse(fs.readFileSync(path.join(root, 'data', 'learning', 'early.json'), 'utf8')).posts));
-  console.log(from + ' 起 ' + scripts.length + ' 批，對到 ' + R.length + ' 支發出滿 ' + MIN_H + ' 小時的 FB 短片');
+  return rows(scripts, Object.values(JSON.parse(fs.readFileSync(path.join(base, 'data', 'learning', 'early.json'), 'utf8')).posts));
+}
+function main(from) {
+  const R = report(root, from);
+  console.log(from + ' 起，對到 ' + R.length + ' 支發出滿 ' + MIN_H + ' 小時的 FB 短片');
   for (const [name, a] of [['世界 × 台灣', R.filter(x => x.link)], ['其他', R.filter(x => !x.link)], ['其中用雷達的', R.filter(x => x.radar)]]) {
     const s = stat(a);
     console.log(name + '：' + (s.n ? s.n + ' 支｜中位 ' + s.median + ' 次｜破 5,000 ' + s.hits + ' 支｜不到 30 次 ' + s.dead + ' 支｜追蹤 ' + s.follows + ' 位（每支 ' + s.per_video + '、每千人 ' + s.per_1000 + '）｜看完 ' + s.pct + '%' : '還沒有'));
@@ -34,4 +37,4 @@ function main(from) {
   if (R.length) console.log('兩組的差距要看支數：爆款本來就少，各組不到 30 支時一支爆款就會翻盤，先看看完率和每千人追蹤');
 }
 if (require.main === module) main(process.argv[2] || FROM);
-module.exports = { rows, stat };
+module.exports = { rows, stat, report };
