@@ -60,7 +60,7 @@ const g = {
 const harness = code + `
 function mail(to, subject, html) { __sent.push([to, subject, html || '']); }
 function sendWelcome(r) { __sent.push([r.email, 'welcome', langOf(r.lang)]); }
-return { doPost, rows, apiSubscribers, waveTick, startPending, mergeSame, mailbox };`;
+return { doPost, rows, apiSubscribers, waveTick, greetTick, startPending, mergeSame, mailbox };`;
 const api = new Function(...Object.keys(g), '__sent', harness)(...Object.values(g), sent);
 const post = b => api.doPost({ postData: { contents: JSON.stringify(b) } });
 
@@ -613,6 +613,23 @@ console.log('all reach log tests passed');
   const lb = post({ api: 'lineAddEmail', token: find('line:' + L8).token, email: 'both@example.com', keys: ['ai'] });
   assert.ok(lb.ok && !lb.token && find('both@example.com').line === L9 && find('line:' + L8).status === 'active', 'someone else cannot take over an email');
   console.log('all no-confirmation tests passed');
+}
+
+// 節日祝福（2026-12-27）：節日前後才觸發、登記過的不會再登記
+{
+  const fetch0 = g.UrlFetchApp.fetch, calls = [], Z = s => Date.parse(s);
+  g.UrlFetchApp.fetch = (u, o) => { calls.push([u, JSON.parse(o.payload)]); return { getResponseCode: () => 200, getContentText: () => '{}' }; };
+  for (const [t, n] of [['2026-12-31T08:00:00Z', 0], ['2026-12-31T08:45:00Z', 1], ['2027-01-01T14:59:00Z', 1], ['2027-01-01T16:00:00Z', 0]]) { calls.length = 0; api.greetTick(Z(t), 'k'); assert.strictEqual(calls.length, n, 'greeting ' + t); }
+  calls.length = 0; api.greetTick(Z('2026-12-31T15:00:00Z'), 'k');
+  assert.ok(/\/mail\/wave$/.test(calls[0][0]) && calls[0][1].wave === 'greeting' && calls[0][1].date === '2027-01-01' && calls[0][1].key === 'k');
+  g.UrlFetchApp.fetch = fetch0;
+  const L = o => post(Object.assign({ api: 'greetLog', key: 'k', date: '2027-01-01' }, o));
+  assert.strictEqual(post({ api: 'greetLog', key: 'no', date: '2027-01-01' }).ok, false, 'greetLog needs the key');
+  assert.deepStrictEqual(L({ add: ['a-m', 'b-m', 'a-m'] }).added, ['a-m', 'b-m']);
+  assert.deepStrictEqual(L({ add: ['b-m', 'facebook'] }).added, ['facebook'], 'claimed once');
+  L({ remove: ['b-m'] }); assert.deepStrictEqual(L({}).ids, ['a-m', 'facebook']);
+  assert.strictEqual(L({ date: 'x' }).ok, false);
+  console.log('all greeting tests passed');
 }
 
 // 重複的信箱只留一個（使用者 2026-12-23）

@@ -1,10 +1,10 @@
 {
- "_說明": "節日祝福信：和日報分開，單獨一封（tool/send_mail.js greetingMail）。現在只能寄測試信（mail → test，greeting 填日期）。圖放 site/greetings/，1080×1350",
+ "_說明": "節日祝福：和日報分開，單獨一封（tool/greeting.js）。live 是 true 才會在每個人當地那一天的 0 點送出；日期也要加進 apps-script/Code.gs 的 GREET_DAYS。zh＝中文讀者、en＝英文讀者（沒有 en 就不寄給英文讀者）；social＝台北 0 點發中文那張圖的平台。圖放 site/greetings/，1080×1350",
  "2027-01-01": {
-  "subject": "新年快樂",
-  "img": "/greetings/2027-new-year.jpg",
-  "alt": "2027 新年快樂",
-  "text": "新年快樂，祝大家 2027 年身體健康、平安順利",
+  "live": true,
+  "zh": { "subject": "新年快樂", "img": "/greetings/2027-new-year.jpg", "alt": "2027 新年快樂", "text": "新年快樂，祝大家 2027 年身體健康、平安順利" },
+  "en": { "subject": "Happy New Year", "img": "/greetings/2027-new-year-en.jpg", "alt": "Happy New Year 2027", "text": "Happy New Year, wishing you good health and all the best in 2027" },
+  "social": ["facebook", "threads"],
   "photo": "Nguyễn Đức，Unsplash 免費授權：https://unsplash.com/photos/child-on-shoulders-watching-night-fireworks-6Im1VWVIdtk"
  }
 }

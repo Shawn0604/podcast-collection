@@ -8,6 +8,7 @@
 |---|---|---|---|---|
 | **data snapshot** | [data.yml](data.yml) | 每天台北 02:17、05:17；改到 `routine/sources.md`、`site/menu.json`、`tool/fetch_*.js`、`tool/data*.js` 時 | 抓 Podcast RSS、YouTube 頻道、NBA、FRED、SEC、台積電 ADR 溢價、新台幣匯率、台股休市日 → `data/latest/`、`state/follow_seen.json`，推回 main | — |
 | **mail** | [mail.yml](mail.yml) | routine 推 `issues/*/sections.json`（中文）、`issues/*/en/sections.json`（舊的英文版）或 `issues/*/en-asia/sections.json`（英文亞洲版）到 main 時**立刻**；沒寄成由值班助理過了期限觸發補寄（2026-12-16 拿掉 09:30 備援排程）；歐洲、美洲時段由 Apps Script 經 `/mail/wave` 觸發；手動（預設 test） | `tool/send_mail.js`：依時段（wave）挑讀者、存個人版、經 Brevo 寄信（超過額度改用 Gmail）、推 LINE 卡片、貼 Telegram 中英文頻道（英文頻道有地區版時貼美洲版，在美洲時段那次）、寫寄送紀錄 | `BREVO_SMTP_USER`、`BREVO_SMTP_KEY`、`GMAIL_USER`、`GMAIL_APP_PASSWORD`、`SEND_API_KEY`、`LINE_CHANNEL_ACCESS_TOKEN`、`TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHANNEL`、`TELEGRAM_CHANNEL_ZH` |
+| **greeting** | [greeting.yml](greeting.yml) | 節日前後由 Apps Script 的 `waveTick` 每小時觸發（`content/greetings.json` 的日期）；手動（`date`、`mode`：test 只寄給 ADMIN、dry 只印人數、live 正式送） | `tool/greeting.js`：每個人當地 0 點送節日祝福（Email、LINE），台北 0 點發 Facebook、Threads。見 [docs/email.md](../../docs/email.md) | 沿用 mail 的 |
 | **markets** | [markets.yml](markets.yml) | 英文地區版（`issues/*/en-*/sections.json`）推上 main 時；手動 | `tool/refresh_markets.js`：把市場表換成 Yahoo Finance 當天的數字（routine 連不到 Yahoo），推回 main 後觸發 site.yml 重新部署 | 無（`GITHUB_TOKEN`） |
 | **deploy site** | [site.yml](site.yml) | main 上的 `site/`、`issues/*/summary.json`、`issues/*/sections.json`、建站程式、`content/`（名詞解釋與節目簡介）、`functions/`、`lib/` 有改時；手動 | 分享圖 → PDF → 社群圖卡 → 靜態頁 → `/line.json` → 把 LINE 與後台金鑰寫進 Cloudflare → 部署到 Cloudflare Pages（含 `functions/`：LINE webhook、後台 API）→ 通知搜尋引擎（IndexNow）→ 列出最近部署 | `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`；LINE：`LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN`、`SEND_API_KEY`；後台：`ACCESS_TEAM`、`ACCESS_AUD`（可加 `ADMIN_EMAILS`；寄信按鈕 `MAIL_DISPATCH_TOKEN`） |
 | **deploy apps script** | [apps-script.yml](apps-script.yml) | main 上的 `apps-script/` 有改時；手動 | clasp 上傳 `Code.gs` 並更新正式部署（`/exec` 網址不變）；把 `BREVO_API_KEY`、`GOOGLE_CLIENT_ID`（有設才存）存進指令碼屬性；建立每小時的 waveTick 觸發器 | `CLASPRC_JSON`、`SEND_API_KEY`、`BREVO_API_KEY`、`GOOGLE_CLIENT_ID` |
@@ -42,7 +43,6 @@
 | | `live` | 寄給所有今天還沒寄過的訂閱者 |
 | `issue` | 例如 `issues/2026-11-10` | 指定某一期（live 只接受今天這期）；留空＝今天 |
 | `lang` | `zh`（預設）、`en` | test 模式寄哪個語言 |
-| `greeting` | 例如 `2027-01-01` | test 模式不寄日報，改寄那一天的節日祝福信給 ADMIN（`content/greetings.json`）；留空＝照常寄日報 |
 | `wave` | `asia`（預設）、`europe`、`americas` | live 模式寄哪個時段的讀者 |
 
 ## 注意

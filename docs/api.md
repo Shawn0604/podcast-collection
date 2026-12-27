@@ -271,7 +271,10 @@ curl -sL -H 'Content-Type: text/plain' -d "{\"key\":\"$SEND_API_KEY\",\"api\":\"
 **寄信程式（[tool/send_mail.js](../tool/send_mail.js)）用的：**
 
 #### `subscribers`
-有效的訂閱者。不用參數。回應：`{ ok, subscribers: [ { email, keys, token, last_sent, ref, line, lang, wave } ] }`。
+有效的訂閱者。不用參數。回應：`{ ok, subscribers: [ { email, keys, token, last_sent, ref, line, lang, wave, tz } ] }`。
+
+#### `greetLog`
+節日祝福送過誰（[tool/greeting.js](../tool/greeting.js)，2026-12-27）。參數：`date`（節日那天）、`add`（送之前登記的代號，例如 `閱讀碼-m`、`閱讀碼-l`、`facebook`）、`remove`（沒送成，取消登記）；都不帶就只讀。回應：`{ ok, ids, added }`，`added` 是這次新登記到的，已經登記過的不會再出現，所以同一份不會送兩次。
 
 #### `sent`
 把一批讀者的 `last_sent` 設成某一期，避免重複寄。
@@ -528,7 +531,7 @@ Apps Script 每小時的 `waveTick` 在倫敦、紐約早上呼叫，這裡再�
 
 | 方法 | 內文 | 回應 |
 |---|---|---|
-| `POST` | `{ "key": SEND_API_KEY, "wave": "europe" \| "americas" \| "short-en" \| "short-b" \| "clip", "date": "YYYY-MM-DD", "n": 1–8 }`（`date` 只有 `short-en`、`short-b`、`clip` 要；`n` 只有 `clip` 要），`Content-Type: application/json` | `200 { ok: true, wave }`；`401 unauthorized`；`400 bad wave`／`bad date`／`bad n`／`bad json`；`502`（GitHub 拒絕） |
+| `POST` | `{ "key": SEND_API_KEY, "wave": "europe" \| "americas" \| "short-en" \| "short-b" \| "clip" \| "greeting", "date": "YYYY-MM-DD", "n": 1–8 }`（`date` 只有 `short-en`、`short-b`、`clip`、`greeting` 要；`n` 只有 `clip` 要），`Content-Type: application/json` | `200 { ok: true, wave }`；`401 unauthorized`；`400 bad wave`／`bad date`／`bad n`／`bad json`；`502`（GitHub 拒絕） |
 | `GET` | 無 | `200`，一行字（確認端點存在） |
 
 ### `/api`（網站 API 轉送）

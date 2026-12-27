@@ -8,7 +8,7 @@
 //   MODE        live（寄給所有訂閱者）｜test（只寄給 ADMIN，主旨加 [測試]，不回寫）。預設 test
 //   ISSUE       期數資料夾，例如 issues/2026-11-09 或 test/2026-11-08-v7。預設 issues/今天
 //   TEST_LANG   en＝測試模式寄英文版給 ADMIN（要有 ISSUE/en/sections.json，或地區版 ISSUE/en-<地區>/sections.json）
-//   GREETING    測試模式：不寄日報，改寄那一天的節日祝福信給 ADMIN（例如 2027-01-01，content/greetings.json）
+//   GREETING    不寄日報，改處理那一天的節日祝福（greeting.yml 用，例如 2027-01-01，content/greetings.json）
 //   TEST_REGION 測試英文版時寄哪個地區版：asia、europe、americas（預設 americas）
 //   WAVE        寄哪個時段的讀者：asia（預設，routine 推上來就寄）、europe、americas（Apps Script 在倫敦早上 8 點、紐約早上 7 點觸發）
 //   ONLY        live 模式只寄給這一位讀者（閱讀碼 viewId，16 碼小寫十六進位；後台「重寄今天這期給他」）：
@@ -215,21 +215,16 @@ const masthead = (base, date, wd, lang) => '<table role="presentation" width="10
   + (date ? '<td align="right" style="font-size:12px;letter-spacing:.5px;color:' + A_SUB + ';white-space:nowrap">' + L[lang || 'zh'].date(date, wd) + '</td>' : '')
   + '</tr></table><div style="border-top:2px solid ' + A_INK + ';border-bottom:1px solid ' + A_INK + ';height:3px;margin:12px 0 10px"></div>';
 
-// 節日祝福信（content/greetings.json，使用者 2026-12-27：「放在日報超級奇怪 你單獨寄」）：單獨一封，只有一張賀圖和一句祝福，和日報分開。
-// 現在只有測試信（MODE=test＋GREETING＝日期）會寄，只寄給 ADMIN；還沒有寄給訂閱者的路
-function greetingMail(date, token, all) {
-  const g = (all || require('../content/greetings.json'))[date];
-  if (!g || !g.img) return null;
-  // 測試時圖從這次推上 GitHub 的檔案讀，還沒部署到網站也看得到
-  const base = env.GITHUB_SHA ? 'https://raw.githubusercontent.com/' + REPO + '/' + env.GITHUB_SHA + '/site' : PUBLIC_URL;
-  const url = token ? manageUrl(token, 'zh') : '';
+// 節日祝福信（tool/greeting.js、content/greetings.json）：單獨一封，只有一張賀圖和一句祝福，和日報分開。g＝那一天那個語言的內容
+function greetingMail(g, token, lang) {
+  const en = lang === 'en', url = token ? manageUrl(token, lang) : '', name = en ? EN_NAME : '早上五分鐘', off = en ? 'Manage or unsubscribe' : '修改或退訂';
   // 祝福只在逗號換行，詞不會斷成兩半
-  const line = esc(g.text).split(/(?<=，)/).map(x => '<span style="display:inline-block">' + x + '</span>').join('');
+  const line = esc(g.text).split(/(?<=，|, )/).map(x => '<span style="display:inline-block">' + x + '</span>').join('');
   const html = '<div style="max-width:600px;margin:0 auto;background:' + A_BG + ';padding:20px 20px 28px;font-family:' + FONT + ';color:' + A_INK + ';font-size:18px;line-height:1.7;text-align:center">'
-    + '<img src="' + esc(base + g.img) + '" alt="' + esc(g.alt) + '" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:12px;margin:0 auto 20px">'
+    + '<img src="' + esc(PUBLIC_URL + g.img) + '" alt="' + esc(g.alt) + '" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:12px;margin:0 auto 20px">'
     + '<div>' + line + '</div>'
-    + '<div style="font-size:12px;color:' + A_SUB + ';margin-top:28px">早上五分鐘' + (url ? '　<a href="' + esc(url) + '" style="color:' + A_SUB + ';text-decoration:underline">修改或退訂</a>' : '') + '</div></div>';
-  return { subject: g.subject, html, text: g.text + '\n\n早上五分鐘' + (url ? '\n修改或退訂：' + url : '') };
+    + '<div style="font-size:12px;color:' + A_SUB + ';margin-top:28px">' + name + (url ? '　<a href="' + esc(url) + '" style="color:' + A_SUB + ';text-decoration:underline">' + off + '</a>' : '') + '</div></div>';
+  return { subject: g.subject, html, text: g.text + '\n\n' + name + (url ? '\n' + off + (en ? ': ' : '：') + url : '') };
 }
 
 function assemble(j, keys, token, opts) {
@@ -538,19 +533,46 @@ async function facebookPost(j, image) {
   }
 }
 
-async function main() {
-  const d = today();
-  if (env.GREETING) {
-    if (MODE !== 'test') return fail(d, '節日祝福信現在只能寄測試信，沒有寄給任何訂閱者。');
-    let me = null;
-    try { me = (await api({ api: 'subscribers' })).subscribers.find(r => r.email === ADMIN) || null; }
-    catch (e) { console.warn('讀不到訂閱者名單，祝福信不附退訂連結：' + e.message); }
-    const g = greetingMail(env.GREETING, me ? me.token : '');
-    if (!g) return fail(d, 'content/greetings.json 沒有 ' + env.GREETING + ' 這一天。');
-    await send(ADMIN, '[測試] ' + g.subject, g.text, g.html, me ? manageUrl(me.token) : null);
-    console.log('節日祝福測試信已寄給 ADMIN（' + env.GREETING + '），日報、LINE、社群都沒動');
+// 節日祝福（.github/workflows/greeting.yml）：GREETING＝日期。MODE 不是 live、dry 就是測試：只寄給 ADMIN，不登記、不發社群
+async function greeting(date) {
+  const gr = require('./greeting'), g = require('../content/greetings.json')[date], kind = env.MODE;
+  if (!g || !g.zh) return fail(date, 'content/greetings.json 沒有 ' + date + ' 這一天。');
+  const of = r => g[r.lang === 'en' ? 'en' : 'zh'];
+  // 圖還沒上線就先停，通知 ADMIN（下一個小時會再試）
+  for (const x of [g.zh, g.en]) if (x) { const r = await fetch(PUBLIC_URL + x.img, { method: 'HEAD' }); if (!r.ok || !/image\/jpeg/.test(r.headers.get('content-type') || '')) return fail(date, '祝福信的圖讀不到：' + x.img + '，還沒有寄。'); }
+  const mail = async (r, tag) => { const l = r.lang === 'en' ? 'en' : 'zh', m = greetingMail(of(r), r.token, l); await send(r.email, (tag || '') + m.subject, m.text, m.html, manageUrl(r.token, l), l, r.token); };
+  const line = async r => {
+    const res = await fetch('https://api.line.me/v2/bot/message/push', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.LINE_CHANNEL_ACCESS_TOKEN }, body: JSON.stringify({ to: r.line, messages: gr.lineMessages(of(r)) }) });
+    if (!res.ok) throw new Error('LINE ' + res.status + ' ' + (await res.text()).slice(0, 200));
+  };
+  const subs = async () => (await api({ api: 'subscribers' })).subscribers;
+  if (kind === 'dry') {
+    // 只印人數，不印是誰（這個 repo 的執行紀錄是公開的）
+    const n = {};
+    for (const x of gr.targets(date, g, await subs(), viewId)) { const k = new Date(x.at).toISOString(); n[k] = n[k] || {}; n[k][x.kind] = (n[k][x.kind] || 0) + 1; }
+    Object.keys(n).sort().forEach(k => console.log(k + ' ' + JSON.stringify(n[k])));
+    console.log('已登記 ' + (await api({ api: 'greetLog', date })).ids.length + ' 份；live＝' + g.live);
     return;
   }
+  if (kind !== 'live') {
+    const me = (await subs()).find(r => r.email === ADMIN);
+    if (!me) return fail(date, '名單上找不到 ADMIN，測試信沒寄。');
+    await mail(Object.assign({}, me, { lang: '' }), '[測試] ');
+    if (g.en) await mail(Object.assign({}, me, { lang: 'en' }), '[測試] ');
+    if (me.line) await line(Object.assign({}, me, { lang: '' }));
+    console.log('節日祝福測試已寄給 ADMIN（' + date + '）：中文信' + (g.en ? '、英文信' : '') + (me.line ? '、LINE' : '') + '，訂閱者和社群都沒動');
+    return;
+  }
+  if (g.live !== true) { console.log(date + ' 的 live 不是 true，不送'); return; }
+  const r = await gr.run({ date, g, subs, idOf: viewId, now: Date.now, sleep: pause, say: console.log, log: o => api(Object.assign({ api: 'greetLog', date }, o)),
+    send: { mail, line, facebook: () => twice('Facebook', () => gr.facebook(g.zh, env)), threads: () => twice('Threads', () => gr.threads(g.zh, env)) } });
+  console.log('節日祝福送出 ' + r.sent + ' 份');
+  if (r.errors.length) await fail(date, '節日祝福送出 ' + r.sent + ' 份，有 ' + r.errors.length + ' 份沒送成，下一個小時會自動補：\n' + r.errors.join('\n'));
+}
+
+async function main() {
+  const d = today();
+  if (env.GREETING) return greeting(env.GREETING);
   const dir = env.ISSUE || 'issues/' + d;
   const file = path.join(dir, 'sections.json');
   if (!fs.existsSync(file)) {

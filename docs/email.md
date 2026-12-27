@@ -121,7 +121,11 @@ routine 寫的 `sections.json` 仍照 `check_digest.js` 的規定用葉綠色（
 2. `mode` 留 **test**；`issue` 可以指定某一期（例如 `issues/2026-11-10`），留空就是今天。
 3. ADMIN 會收到「[測試 HH:MM] 📬 …」，內容照 ADMIN 在試算表裡勾的區塊、帶 ADMIN 自己的推薦連結。ADMIN 有綁 LINE 的話也會收到卡片。只想看信件外觀就勾 `mail_only`：只寄信，不推 LINE、不貼 Telegram 測試頻道、不更新個人版。
 
-**節日祝福信**（使用者 2026-12-27：「放在日報超級奇怪 你單獨寄」）：和日報分開的一封，只有一張賀圖和一句祝福。`content/greetings.json` 一天一筆，圖放 `site/greetings/`（1080×1350，真實照片加節日名稱）。預覽用 mail → test、`greeting` 填日期（例如 `2027-01-01`），只寄給 ADMIN。還沒有寄給訂閱者的功能，用 live 會直接停。
+**節日祝福信**（使用者 2026-12-27：「放在日報超級奇怪 你單獨寄」「時間一到就發 依照當地時間」）：和日報分開的一封，只有一張賀圖和一句祝福，每個人在自己當地那一天的 0 點收到；有綁 LINE 的也收到同一張圖，Facebook、Threads 在台北 0 點發。程式是 [tool/greeting.js](../tool/greeting.js)，由 [greeting.yml](../.github/workflows/greeting.yml) 跑。
+
+- 新增一個節日：圖放 `site/greetings/`（1080×1350，真實照片加節日名稱和 icon），內容寫進 `content/greetings.json`，推上 main 後跑 greeting → `test` 寄給自己看；同意後 `live` 改 `true`、日期加進 `apps-script/Code.gs` 的 `GREET_DAYS`
+- 臨時不寄：`live` 改 `false` 推上 main
+- 送之前先登記，送失敗取消登記、下一個小時補，最晚補到 0 點後 3 小時；登記過的不會再收到
 
 本機只想看樣子、不寄信：
 

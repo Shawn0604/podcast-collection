@@ -927,6 +927,7 @@ function doPost(e) {
       case 'archive': return out(archiveData());
       case 'subscribers':
       case 'sent':
+      case 'greetLog':
       case 'putIssue':
       case 'lineBind':
       case 'lineUnbind':
@@ -964,6 +965,7 @@ function doPost(e) {
           if (p.api === 'lineLogin') return lineLogin(p.code, p.userId);
           if (p.api === 'putIssue') return putIssue(p.token, p.date, p.html);
           if (p.api === 'runLog') return runLog(p);
+          if (p.api === 'greetLog') return greetLog(p);
           if (p.api === 'socialLog') return socialLog(p);
           if (p.api === 'reachLog') return reachLog(p);
           if (p.api === 'healthState') return healthState();
@@ -1497,7 +1499,33 @@ function adminLog(who, act, note, id) {
 
 function apiSubscribers() {
   return { ok: true, subscribers: rows().filter(r => r.status === 'active').map(r => ({
-    email: String(r.email).trim().toLowerCase(), keys: r.keys, token: r.token, last_sent: r.last_sent ? cellDate(r.last_sent) : '', ref: refOf(r), line: String(r.line || ''), lang: String(r.lang || ''), wave: waveOfRow(r) })) };
+    email: String(r.email).trim().toLowerCase(), keys: r.keys, token: r.token, last_sent: r.last_sent ? cellDate(r.last_sent) : '', ref: refOf(r), line: String(r.line || ''), lang: String(r.lang || ''), wave: waveOfRow(r), tz: String(r.tz || '') })) };
+}
+
+// ===== 節日祝福（tool/greeting.js，使用者 2026-12-27：「時間一到就發 依照當地時間」）=====
+// GREET_DAYS：有祝福的日子（內容在 content/greetings.json，兩邊要一樣）。全世界最早到 0 點的時區前 1.5 小時起、最晚的時區後 3 小時止，
+// 每小時觸發一次 greeting.yml；誰幾點收、送過沒有，都由 tool/greeting.js 判斷
+const GREET_DAYS = ['2027-01-01'];
+function greetTick(now, key) {
+  GREET_DAYS.forEach(d => {
+    const t0 = Date.parse(d + 'T00:00:00Z');
+    if (now < t0 - 15.5 * 3600e3 || now > t0 + 15 * 3600e3) return;
+    const res = UrlFetchApp.fetch(PUBLIC_URL + '/mail/wave', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, wave: 'greeting', date: d }), muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) console.error('觸發節日祝福失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
+  });
+}
+// 送過誰（代號，不是 Email）：存在指令碼屬性 greet_日期。add 只回這次新登記到的（added），同一份不會被登記兩次；remove＝沒送成，取消登記
+function greetLog(p) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(p.date || '')) return { ok: false, error: 'bad args' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const k = 'greet_' + p.date, gone = (p.remove || []).map(String);
+    let ids = JSON.parse(props().getProperty(k) || '[]');
+    const added = (p.add || []).map(String).filter((x, i, a) => /^[\w-]{1,24}$/.test(x) && ids.indexOf(x) < 0 && a.indexOf(x) === i);
+    if (added.length || gone.length) { ids = ids.filter(x => gone.indexOf(x) < 0).concat(added); props().setProperty(k, JSON.stringify(ids)); }
+    return { ok: true, ids, added };
+  } finally { lock.releaseLock(); }
 }
 
 function apiSent(p) {
@@ -1649,6 +1677,8 @@ function waveTick() {
   const d = today();
   const P = props(), key = P.getProperty('SEND_API_KEY');
   if (!key) return;
+  // 節日祝福要準時，放最前面
+  try { greetTick(Date.now(), key); } catch (e) { console.error('節日祝福：' + e); }
   // 還停在待確認的人直接開通（同一個每小時的觸發器）：出錯只記 log，不影響後面的分時段寄送
   try { startPending(); } catch (e) { console.error('待確認開通：' + e); }
   try { mergeSame(); } catch (e) { console.error('重複的信箱：' + e); }

@@ -1,0 +1,50 @@
+# 節日祝福（tool/greeting.js、content/greetings.json）：每個人在自己當地那一天的 0 點收到，和日報分開。
+# - 節日前後由 Apps Script 的 waveTick 每小時經 functions/mail/wave.js 觸發（mode=live）；這裡等到 0 點整才送，所以一次可能跑一個多小時。
+# - 手動：預設 test 只寄給 ADMIN；dry 只印出幾點有幾位；live 正式送（送過的人不會再收到）。
+# 不和 mail.yml 共用 concurrency：這裡會等很久，不能擋到日報。
+name: greeting
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '節日日期（content/greetings.json 裡的，例如 2027-01-01）'
+        required: true
+      mode:
+        description: 'test＝只寄給 ADMIN；dry＝只印出幾點有幾位；live＝正式送'
+        type: choice
+        options: [test, dry, live]
+        default: test
+
+permissions:
+  contents: read
+
+concurrency:
+  group: greeting
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install nodemailer
+        run: npm install --no-save --no-package-lock nodemailer@6.9.16
+      - name: Send
+        run: node tool/send_mail.js
+        env:
+          GREETING: ${{ inputs.date }}
+          MODE: ${{ inputs.mode }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          BREVO_SMTP_USER: ${{ secrets.BREVO_SMTP_USER }}
+          BREVO_SMTP_KEY: ${{ secrets.BREVO_SMTP_KEY }}
+          SEND_API_KEY: ${{ secrets.SEND_API_KEY }}
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          THREADS_KEY: ${{ secrets.THREADS_KEY }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}

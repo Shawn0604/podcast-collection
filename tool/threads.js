@@ -138,7 +138,7 @@ function issueOf(j) {
   return { date: j.date, subject: j.subject, takeaways: require('./takeaways').takeawaysOf(j) };
 }
 
-module.exports = { threadsPost, postIssue, refresh, loadToken, issueOf, headOf, encrypt, decrypt, socialImage };
+module.exports = { API, call, threadsPost, postIssue, refresh, loadToken, issueOf, headOf, encrypt, decrypt, socialImage };
 
 if (require.main === module) {
   (async () => {
