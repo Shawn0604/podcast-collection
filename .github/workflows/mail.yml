@@ -54,7 +54,7 @@ on:
         type: boolean
         default: false
       greeting:
-        description: 'test 模式預覽節日賀圖：填日期（例如 2027-01-01，content/greetings.json），空白＝不放'
+        description: 'test 模式改寄節日祝福信：填日期（例如 2027-01-01，content/greetings.json），空白＝照常寄日報'
         required: false
         default: ''
       only:

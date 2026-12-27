@@ -47,18 +47,12 @@ for (const [a, b] of [['const A_BG', 'const ITEM_RE = '], ['const LINK =', 'NEUT
 for (const f of ['parseItems', 'parseTakeaways']) assert.strictEqual(part(gs, 'function ' + f + '(', '\n}\n'), part(pl, 'function ' + f + '(', '\n}\n'), 'Code.gs 的 ' + f + ' 和 pdf_layout.js 不一樣');
 // 個人版放在網站裡：信件用的 class 不能和網站的樣式撞名
 assert(!/\.(card|gs|gd|ca|cs|cr)\b\s*[{,.: ]/.test((rd('site/index.html').match(/<style>[\s\S]*?<\/style>/g) || []).join('')), '網站樣式和信件的 class 撞名');
-// 節日賀圖（content/greetings.json）：沒打開 live 正式信不放；測試信填日期才看得到；英文信、網頁個人版不放
-const all = { '2027-01-01': { live: false, img: '/greetings/x.jpg', alt: 'a', text: 't' } };
-assert.strictEqual(m.greetingOf('2027-01-01', '', all), null, 'live 是 false，正式信不放');
-assert.strictEqual(m.greetingOf('2027-01-02', '', all), null, '不是那一天不放');
-assert(m.greetingOf('2026-12-27', '2027-01-01', all).img.endsWith('/greetings/x.jpg'), '測試信可以預覽');
-all['2027-01-01'].live = true;
-assert.strictEqual(m.greetingOf('2027-01-01', '', all).img, 'https://fiveminute.today/greetings/x.jpg', '打開後當天放，圖用網站的');
+// 節日祝福信（content/greetings.json）：單獨一封，有圖、有祝福、有退訂；日報裡不放
+assert.strictEqual(m.greetingMail('2027-01-02', ''), null, '沒有那一天就不寄');
 for (const [d, g] of Object.entries(require('../content/greetings.json'))) if (/^\d/.test(d)) {
   assert(fs.existsSync(path.join(__dirname, '..', 'site', g.img)), d + ' 的賀圖檔案要在 site/ 裡');
-  const o = m.assemble(j, m.KEYS, 'tok', { greeting: d });
-  assert(o.html.includes(g.img) && o.html.indexOf(g.img) < o.html.indexOf('今天一句話') && o.text.includes(g.text), '賀圖在今天一句話上面，純文字版也有祝福');
-  assert(!m.assemble(j, m.KEYS, 'tok', {}).html.includes(g.img), '平常的信沒有賀圖');
-  assert(!m.assemble(j, m.KEYS, '', { greeting: d, web: true }).html.includes(g.img), '網頁個人版不放');
+  const o = m.greetingMail(d, 'tok');
+  assert(o.subject && o.html.includes(g.img) && o.html.includes('修改或退訂') && o.text.includes(g.text), d + ' 的祝福信要有主旨、圖、退訂、純文字版');
+  assert(!m.assemble(Object.assign({}, j, { date: d }), m.KEYS, 'tok', {}).html.includes(g.img), '日報裡不放賀圖');
 }
 console.log('email C tests passed');
