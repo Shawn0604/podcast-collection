@@ -70,4 +70,26 @@ for (const k of ['quota', 'net', 'exit']) assert.deepStrictEqual([f[k].final, f[
 assert.strictEqual(f.none.asked.length, 0, '這支的重配次數用完就不再配');
 assert.ok(/沒有模型/.test(f.broken.rep.skipped) && !f.broken.asked.length && !f.broken.ok, '辨識壞掉：照常出片、不重配，記下沒核對');
 
+// 4. 獨立短片換完整版語音（2026-12-27）：最好的 3 支才換；念錯、額度用完都留輕量版，不能讓整支做不出來
+const full = run(`
+V.listen = lambda w, f='ffmpeg', pad=False: Path(w).read_text(encoding='utf-8')
+def go(takes, order=[4, 0, 2, 1]):
+    V._off[0] = False
+    d = Path(tempfile.mkdtemp()); asked = []
+    (d / 'tts-usage.json').write_text(json.dumps(dict(calls={'lite': 7})), encoding='utf-8')
+    texts = [f'第{c}支 {n} 億！' for c, n in zip('甲乙丙丁戊', (10, 20, 30, 40, 50))]
+    def fake(t, voice, style, wv, model):
+        asked.append(t); x = takes[len(asked) - 1]
+        if isinstance(x, BaseException): raise x
+        Path(wv).write_text(x or t, encoding='utf-8')
+    keep, sv.tts_gemini38 = sv.tts_gemini38, fake
+    out = sv.full_voice(texts, order, ['L'] * 5, 'Charon', d)
+    sv.tts_gemini38 = keep
+    return dict(full=[i for i, w in enumerate(out) if w != 'L'], asked=len(asked), usage=json.loads((d / 'tts-usage.json').read_text(encoding='utf-8')))
+print(json.dumps(dict(ok=go(['', '', '']), bad=go(['', '第甲支1億', '']), quota=go(['', sv.DailyQuota('m')]), none=go([sv.DailyQuota('m')]), net=go([SystemExit('x')])), ensure_ascii=False))`);
+assert.deepStrictEqual([full.ok.full, full.ok.asked, full.ok.usage.full, full.ok.usage.calls['gemini-3.8-flash-tts']], [[0, 2, 4], 3, [5, 1, 3], 3], '只換最好的 3 支、記下用了幾次');
+assert.deepStrictEqual([full.bad.full, full.bad.asked], [[2, 4], 3], '念錯數字的留輕量版，不重配');
+assert.deepStrictEqual([full.quota.full, full.quota.asked], [[4], 2], '額度用完：已經配好的留著，其餘輕量版');
+assert.deepStrictEqual([full.none.full, full.net.full], [[], []], '一支都沒配成：整批照舊');
+
 console.log('旁白數字核對測試通過（' + cases.length + ' 組比對、' + Object.keys(sp).length + ' 種寫法、重配流程）');

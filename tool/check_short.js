@@ -125,7 +125,9 @@ const OPEN1_FROM = '2026-12-19';
 // 2026-12-21 起每支要寫 field（領域），6 支各不相同，標籤也不能重疊（使用者 2026-12-21「照這個改」：12/20 六支有三支講央行利率，英國央行只有 1 次觀看；
 //   FB 洞察看得到同主題的第二支幾乎不推，Meta Reels 系統卡把「與其他 Reels 的相似度」列為依據）
 const SOLO_FIELD_FROM = '2026-12-21', SOLO_FIELDS = ['台股', '台灣經濟', '匯率', '央行利率', '美國經濟', '國際政經', '科技產業', '個別公司', '能源原物料', '房市', '消費生活', '其他'];
-const SOLO_FROM = '2026-12-19', LIMITS6SOLO = { scenes: [7, 7], chars: [200, 360] }, SOLO_BEAT = { lines: [4, 5], chars: [28, 42], nums: 4 };
+const SOLO_FROM = '2026-12-19', LIMITS6SOLO = { scenes: [7, 7], chars: [200, 360] }, SOLO_BEAT = { lines: [4, 5], chars: [28, 42], nums: 2 };
+// 數字下限 2026-12-27 從 4 改成 2（使用者：「每一句其實沒有什麼關聯性，有點生硬」）：4 個數字擠在 42 字裡，只能一句塞一個；
+//   66 支沒爆的短片，4 個以上的看完率中位數 50%、不到 4 個 54%（p 0.48），看不出數字多比較好
 // 字數上限 42（2026-12-19 核對）：12/13–12/18 實際 30 段精華，Charon 每字 0.2–0.42 秒（中位數 0.32）＋片尾約 1 秒；範本 12/02 南韓那段約 42 字＝13.7 秒。
 //   52 字在慢的那天會到 15–17 秒（14 秒以上的精華中位數只有 12 次觀看）
 function soloCheck(j, errors, warns) {
@@ -137,9 +139,11 @@ function soloCheck(j, errors, warns) {
     const L = (s.lines || []).map(x => String(x).trim()).filter(Boolean), t = L.join(''), at = '第 ' + (i + 1) + ' 支短片';
     if (L.length < SOLO_BEAT.lines[0] || L.length > SOLO_BEAT.lines[1]) errors.push(at + '：要 4–5 句（約 10–13 秒），現在 ' + L.length + ' 句');
     const n = (t.match(/\d[\d,.]*/g) || []).length;
-    if (n < SOLO_BEAT.nums) errors.push(at + '：要 4 個以上數字（破 1,000 的精華 7 支有 6 支是這樣），現在 ' + n + ' 個');
+    if (n < SOLO_BEAT.nums) errors.push(at + '：要 ' + SOLO_BEAT.nums + ' 個以上數字，現在 ' + n + ' 個');
     const c = t.replace(/[\s，、。！？：；「」]/g, '').length;
     if (c < SOLO_BEAT.chars[0] || c > SOLO_BEAT.chars[1]) errors.push(at + '：旁白 ' + SOLO_BEAT.chars.join('–') + ' 字（約 10–13 秒；14 秒以上的精華中位數只有 12 次），現在 ' + c + ' 字');
+    const bare = x => String(x).replace(/[\s，、。！？：；「」]/g, '');
+    if (s.say != null && bare(s.say) !== bare(t)) errors.push(at + '：say 要和 lines 一字不差，只能換標點：' + s.say);
     if (L[0] && (OPEN1_LEAD.test(L[0]) || /^.{1,3}也/.test(L[0]) || /什麼關係/.test(L[0]))) errors.push(at + '：第一句要單獨看得懂（「誰＋做了什麼」），不要接前一支：' + L[0]);
     if (!OPEN1_RECORD.test(t)) warns.push(at + '：沒有紀錄級的字（第一次、翻倍、創紀錄、N 年來最高…）；破 1,000 的範本有，不擋');
     const hd = String(s.head || '').trim(), hh = String(s.head_hl || '').trim();

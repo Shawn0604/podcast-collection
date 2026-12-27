@@ -30,6 +30,10 @@ GEMINI_VOICE = 'Charon'
 GEMINI_STYLE_38 = '台灣口音的國語，像財經節目主持人在解說：自然、有精神、節奏明快，不拖長音'  # 2026-12-17 起回到 12/03 的風格（見上面 GEMINI_VOICE）
 # 2026-11-28：FB 短影音觀眾 45 歲以上占八成 → 語速放慢、咬字清楚、句子之間停一下
 GEMINI_STYLE = '用台灣口音的國語，語氣溫暖、自然，語速比一般聊天稍慢、咬字清楚，每句之間稍微停頓，像在跟朋友聊今天看到的新聞，不要像新聞主播，說：'
+# 傍晚獨立短片的完整版語音（使用者 2026-12-27 聽了 7 種，選「語氣_加強」：完整版模型＋這個風格＋有輕重的標點；輕量版念同樣的指示、再加速，使用者說「很奇怪」）。
+# 完整版每天 10 次，早上那支用 6–7 次，所以只給分數最高的 3 支，其餘照舊用輕量版
+GEMINI_STYLE_SOLO = '台灣口音的國語，像財經節目主持人在講今天最大的新聞：抑揚頓挫明顯，重點數字和轉折加重、拉高，節奏明快，最後一句收得肯定，完全照稿念，不加語助詞'
+SOLO_FULL_MAX = 3
 GEMINI_GAP = 21.0  # 免費額度每分鐘 3 次
 # 2026-12-24：配音做好後用語音辨識核對數字（tool/voice_check.py），念錯就重配。12/22「10 億」念成「一億」、12/18「11.48%」念成「1.48%」都發出去了
 VOICE_RETRY = 2        # 一場最多重配幾次
@@ -912,7 +916,7 @@ def narrate(short, work):
     voice = short.get('voice', GEMINI_VOICE)
     texts = [''.join(sc['lines']) for sc in short['scenes']]
     models = (os.environ.get('GEMINI_MODELS', '').split(',') if os.environ.get('GEMINI_MODELS') else GEMINI_MODELS) if engine == 'gemini' else ['edge']
-    # 傍晚那支（"slot": "b"，2026-12-03）：不用 3.8，從 3.8 輕量版開始——早上那支用 3.8 的 7 次，兩支各用各的模型額度，不互搶
+    # 傍晚那支（"slot": "b"，2026-12-03）：不用 3.8，從 3.8 輕量版開始（獨立短片最好的 3 支之後再換完整版，見 full_voice）——早上那支用 3.8 的 7 次，兩支各用各的模型額度，不互搶
     if short.get('slot') == 'b' and engine == 'gemini' and not os.environ.get('GEMINI_MODELS'):
         models = [m for m in models if m != GEMINI_MODELS[0]]
     # 後台〈額度〉（2026-12-19）：記下這一支實際呼叫了幾次語音（快取的不算）、哪個模型用完，寫 work/tts-usage.json，main_v6 帶到 日期[-b]-tts.json
@@ -961,6 +965,41 @@ def narrate(short, work):
             note_usage()
             print(f'{model} 今天的免費額度用完，整支改用下一個模型重做（不混用聲音）')
     raise SystemExit('Gemini 語音模型今天的免費額度都用完了（' + '、'.join(models) + '），今天不發影片')
+
+
+def full_voice(texts, order, wavs, voice, work):
+    """傍晚獨立短片：照 order（分數高的在前）把前 SOLO_FULL_MAX 支換成完整版語音，回傳新的 wav 清單。
+    輕量版已經整批配好當保底：額度用完、連線出錯、數字念錯都留輕量版，不重配（不搶早上那支的額度），不會讓影片做不出來"""
+    model, wavs, used, calls = GEMINI_MODELS[0], list(wavs), [], 0
+    for i in order[:SOLO_FULL_MAX]:
+        key = hashlib.sha1(f'{model}|{voice}|{GEMINI_STYLE_SOLO}|{texts[i]}'.encode()).hexdigest()[:12]
+        wv = work / f'tts_{key}.wav'
+        try:
+            if not wv.exists():
+                wv.with_suffix('.ok').unlink(missing_ok=True)
+                calls += 1
+                tts_gemini38(texts[i], voice, GEMINI_STYLE_SOLO, wv, model)
+        except (Exception, SystemExit) as e:
+            print(f'完整版語音沒配成（{type(e).__name__} {e}），剩下的用輕量版')
+            break
+        rep = {'scenes': []}
+        check_voice(texts[i], wv, None, rep, [0])
+        if rep['scenes']:
+            print(f'第 {i + 1} 支完整版念錯數字，用輕量版')
+            continue
+        wavs[i] = wv
+        used.append(i + 1)
+    print(f'完整版語音：第 {"、".join(map(str, used))} 支' if used else '完整版語音：這批沒有用到')
+    f = work / 'tts-usage.json'
+    try:
+        u = json.loads(f.read_text(encoding='utf-8'))
+        if calls:
+            u['calls'][model] = u['calls'].get(model, 0) + calls
+        u['full'] = used
+        f.write_text(json.dumps(u, ensure_ascii=False), encoding='utf-8')
+    except (OSError, ValueError, KeyError):
+        pass
+    return wavs
 
 
 def srt_time(t):

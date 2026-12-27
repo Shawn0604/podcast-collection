@@ -49,7 +49,11 @@ def narrate(script, out):
     # Gemini：交給 short_video.narrate（快取、每分鐘額度、整支換模型都在那裡）。每句後面補逗號，語調才會分句
     sv.GEMINI_STYLE = V6_STYLE
     pseudo = {'voice': script.get('voice', sv.GEMINI_VOICE), 'slot': script.get('slot', ''), 'scenes': [{'lines': [scene_text(b['lines'])]} for b in scenes]}
-    return sv.narrate(pseudo, out)
+    wavs, model = sv.narrate(pseudo, out)
+    if script.get('solo'):  # 傍晚獨立短片：最好的 3 支換成完整版語音；say＝同一段旁白、標點照要念的輕重寫
+        import clips
+        wavs = sv.full_voice([b.get('say') or scene_text(b['lines']) for b in scenes], clips.pick(script, []), wavs, pseudo['voice'], out)
+    return wavs, model
 
 
 def main(script_path, out_dir):

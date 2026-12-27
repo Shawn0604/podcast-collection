@@ -2312,7 +2312,7 @@ async function renderTeam() {
 
 // ===== 出片流程（使用者 2026-12-24：「現在出片的流程應該也要在某一個新的分頁畫出來，怎麼抓、怎麼出、怎麼檢測」）=====
 // 靜態說明，不讀資料；時間從 SLOTS（timeline.js）算，數字集中在 FLOW_N。FLOW_N 和程式不一樣時 tool/test_flow_page.js 會擋，改做法時兩邊一起改
-const FLOW_N = { mainScenes: [5, 8], mainChars: [220, 260], mainMax: 88, soloMade: 6, soloLines: [4, 5], soloChars: [28, 42], soloNums: 4, models: 4, retryScene: 2, retryAll: 4, clipRetryMin: 60 };
+const FLOW_N = { mainScenes: [5, 8], mainChars: [220, 260], mainMax: 88, soloMade: 6, soloLines: [4, 5], soloChars: [28, 42], soloNums: 2, models: 4, retryScene: 2, retryAll: 4, clipRetryMin: 60 };
 function renderFlow() {
   const F = FLOW_N, D = tpNow().toISOString().slice(0, 10), rng = a => a[0] + '–' + a[1];
   // 這一批（今天的稿子）幾點發：兩邊的時區都從 SLOTS 算，排程改了這裡跟著改
