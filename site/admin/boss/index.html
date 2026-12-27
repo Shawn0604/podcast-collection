@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   後台的〈總覽〉：https://fiveminute.today/admin/boss/
-  2026-12-23 起和早上五分鐘、供應鏈分析是同一個後台：最上面共用 podcast-collection 的 /admin/bar.css、/admin/bar.js 切換，早上五分鐘和供應鏈分析的數字都在那邊看，這裡只留 首頁、時間表、求職、英文、勵志
+  2026-12-23 起和早上五分鐘、供應鏈分析是同一個後台：最上面共用 podcast-collection 的 /admin/bar.css、/admin/bar.js 切換，早上五分鐘和供應鏈分析的數字都在那邊看，這裡只留 首頁、日曆、求職、英文、勵志
   〈今日重點〉（#go）是每天整理好的內容，看就好；要作答的只有〈英文〉（#en）。複習、成績和搜尋的算法在 learn.js（搜尋的畫面三格共用，在 /admin/find.js），資料是 Integration 的 data 分支 learn.json（tools/learn.py 整理），考過的卡片和寫的一句話存在求職試算表那支程式
   原始碼在 github.com/Shawn0604/Integration 的 boss/（12-23 搬過去），推上 main 後 GitHub Actions 會同步到 podcast-collection 的 site/admin/boss/ 再部署，不要直接改 podcast-collection 那份
   2026-12-22 第 3 版（使用者：字太小、不直覺、待決定像亂給，寧願知道一天有哪些內容、啥時執行啥）
@@ -390,7 +390,35 @@
   .qz { padding:16px 0; border-top:1px solid var(--hair); } .go-hd + .qz { border-top:0; padding-top:4px; } .qz:last-child { padding-bottom:0; } .qz p { margin:0 0 10px; font-size:17px; line-height:25px; font-weight:600; } .op { display:grid; gap:8px; } .op + .ls { margin-top:10px; } .wy { margin-top:12px; padding:14px 16px; border-radius:12px; background:var(--key); } .wy.no { background:var(--warm-l); } .wy > b { display:block; font-size:15px; line-height:22px; } .wy.ok > b { color:var(--ok); } .qz .wy p { margin:6px 0 0; font-size:15px; line-height:23px; font-weight:400; color:var(--ink2); } .qz .wy .sy { font-size:17px; line-height:25px; font-weight:600; color:var(--ink); } .sy small { display:block; font-size:13px; line-height:20px; font-weight:400; color:var(--ink2); } #enst .bt { scroll-margin-bottom:16px; }
   .op button { display:flex; align-items:center; gap:12px; min-height:44px; padding:10px 14px; border:1px solid var(--hair); border-radius:12px; background:none; color:var(--ink); font:inherit; font-size:15px; line-height:22px; text-align:left; cursor:pointer; } .op button:not(:disabled):hover { background:var(--fill); } .op button:disabled { cursor:default; color:var(--muted); opacity:1; } .op .ok { background:var(--key); border-color:transparent; color:var(--ink) !important; font-weight:600; } .op .no { background:var(--fill); border-color:transparent; } .op em { margin-left:auto; flex:none; font-style:normal; font-size:13px; font-weight:600; color:var(--acc-t); } .op .no em { color:var(--muted); }
   .qz .ex { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin-top:12px; font-size:15px; line-height:23px; color:var(--ink2); } .qz .ex span { flex:1 1 200px; } .hr { padding-top:16px; border-top:1px solid var(--hair); } .hr h4 { margin:0 0 8px; font-size:15px; line-height:24px; font-weight:700; } .hr .pts { margin-bottom:14px; }
+  /* 日曆（12-27）：格子是按鈕，長條疊在上面；手機點哪裡都是選那一天，電腦可以直接點長條 */
+  .kh { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 10px; } .kh h1 { font-size:26px; line-height:38px; } .kh h1 small { font-size:15px; font-weight:400; color:var(--muted); margin-left:8px; }
+  .kn { display:flex; align-items:center; margin-right:-8px; } .kn button { min-width:40px; height:40px; padding:0 8px; border:0; border-radius:10px; background:none; color:var(--acc-t); font:inherit; font-size:15px; font-weight:600; cursor:pointer; display:grid; place-items:center; } .kn button:hover { background:var(--fill); }
+  .kws, .kwk { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); } .kws span { text-align:center; font-size:13px; line-height:20px; color:var(--muted); padding-bottom:6px; }
+  .kwk { border-top:1px solid var(--hair); padding-bottom:4px; row-gap:2px; }
+  .kd { grid-row:1/-1; border:0; background:none; padding:4px 0 0; margin:0; font:inherit; font-size:15px; color:var(--ink); cursor:pointer; display:flex; justify-content:center; align-items:flex-start; font-variant-numeric:tabular-nums; min-width:0; border-radius:8px; }
+  .kd span { width:30px; height:30px; line-height:30px; border-radius:50%; text-align:center; } .kd.o { color:var(--muted); } .kd.td { color:var(--acc-t); font-weight:700; } .kd.on span { background:var(--solid); color:#fff; font-weight:700; }
+  .kb { z-index:1; align-self:center; margin:0 1px; height:18px; padding:0 6px; box-sizing:border-box; font-size:12px; line-height:18px; font-weight:600; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-decoration:none; background:var(--press); color:var(--ink2); min-width:0; }
+  .kb.l { border-top-left-radius:5px; border-bottom-left-radius:5px; margin-left:2px; } .kb.r { border-top-right-radius:5px; border-bottom-right-radius:5px; margin-right:2px; }
+  .kb.project { background:var(--tint); color:var(--acc-t); } .kb.idea { background:none; border:1px dashed var(--muted); color:var(--ink2); line-height:16px; } .kb.idea:not(.l) { border-left:0; } .kb.idea:not(.r) { border-right:0; } .kb.off { text-decoration:line-through; background:var(--fill); color:var(--muted); }
+  .kk { z-index:1; min-width:0; display:flex; justify-content:center; min-height:12px; padding:2px 0; } .km { text-decoration:none; color:var(--ink2); } .km i { display:block; width:7px; height:7px; box-sizing:border-box; border:1.5px solid var(--ink2); border-radius:50%; } .km.due i { border-radius:1.5px; } .km.late i { border-color:var(--bad); background:var(--bad); } .km.off i { border-color:var(--muted); opacity:.6; }
+  body:not(.w) .kb, body:not(.w) .kk { pointer-events:none; } body:not(.w) .kk :is(b, .km + .km, em) { display:none; }
+  .klg { display:flex; flex-wrap:wrap; gap:6px 16px; padding:10px 0 0; border-top:1px solid var(--hair); font-size:13px; line-height:20px; color:var(--muted); } .klg span { display:flex; align-items:center; gap:6px; } .klg .kb { width:16px; height:10px; padding:0; margin:0; border-radius:3px; } .klg .km { font-size:13px; line-height:20px; color:var(--muted); } .klg .km b { display:inline; font-weight:400; }
+  .kt { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:22px 0 8px; } .kt h2 { margin:0; font-size:17px; line-height:26px; font-weight:700; color:var(--ink); } .kt span { font-size:13px; color:var(--muted); }
+  .kr { display:flex; align-items:flex-start; gap:12px; padding:12px 16px; text-decoration:none; color:inherit; border-top:1px solid var(--hair); } .kr:first-child { border-top:0; } a.kr:hover { background:var(--fill); }
+  .kr .h { flex:none; width:92px; font-size:15px; line-height:22px; color:var(--ink2); font-variant-numeric:tabular-nums; } .kr .h.tt { color:var(--ink); } .kr .h.bad { color:var(--bad); font-weight:600; } .kr small { display:block; font-size:13px; line-height:20px; color:var(--muted); } .kr .h small { white-space:nowrap; } .kr .g small { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+  .kr .g b { display:block; font-size:15px; line-height:22px; font-weight:600; } .kr .go { flex:none; width:16px; height:22px; color:var(--muted); display:grid; place-items:center; }
+  .kfx { border-top:1px solid var(--hair); } .kfx:first-child { border-top:0; } .kfx summary { list-style:none; cursor:pointer; } .kfx summary::-webkit-details-marker { display:none; } .kfx .kr { border-top:0; } .kfx[open] summary .go { transform:rotate(90deg); } .kfx div.kr { padding-top:4px; padding-bottom:4px; } .kfx div.kr:last-child { padding-bottom:14px; } .kfx div.kr .g b { font-weight:400; }
+  .kback { display:inline-flex; align-items:center; gap:4px; min-height:36px; color:var(--acc-t); text-decoration:none; font-size:15px; font-weight:600; } .kp { max-width:720px; } .kp h1 { margin:0 0 12px; }
+  .kst { background:var(--key); border:1px solid var(--key-l); border-radius:12px; padding:16px; } .kst.q { background:var(--card); border-color:var(--hair); } .kst p { margin:0; font-size:13px; line-height:20px; color:var(--ink2); } .kst b { display:block; font-size:19px; line-height:28px; margin:2px 0; }
+  .ks { display:flex; gap:12px; padding:12px 16px; border-top:1px solid var(--hair); } .ks:first-child { border-top:0; } .ks > i { flex:none; width:22px; height:22px; box-sizing:border-box; border-radius:50%; border:1.5px solid var(--muted); display:grid; place-items:center; } .ks.done > i { background:var(--solid); border-color:var(--solid); } .ks.you > i { border-color:var(--acc); border-width:2px; }
+  .ks b { color:var(--ink); font-size:15px; line-height:22px; font-weight:600; } .ks.done b { font-weight:400; color:var(--ink2); } .ks small { display:block; font-size:13px; line-height:20px; color:var(--muted); } .ks em { font-style:normal; font-size:12px; line-height:20px; font-weight:600; margin-left:8px; padding:0 8px; border-radius:999px; background:var(--tint); color:var(--acc-t); display:inline-block; } .ks.late em { background:var(--bad-bg); color:var(--bad); }
+  .kact { display:flex; gap:10px; margin-top:14px; } .kact button { flex:1; min-height:46px; border:1px solid var(--hair); border-radius:12px; background:var(--card); color:var(--ink); font:inherit; font-size:15px; font-weight:600; cursor:pointer; } .kact button.pri { background:var(--solid); border-color:var(--solid); color:#fff; } .kact button:hover { filter:brightness(.97); } .kact button:disabled { opacity:.5; cursor:default; }
+  .kw { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(320px,1fr); gap:20px; align-items:start; } .kw > div { min-width:0; } .kw .wc + .kt, .kw .kt:first-child { margin-top:0; } .kw .wc + .kt { margin-top:22px; }
+  body.w .kcal { padding:14px 16px 16px; } body.w .kws span { text-align:left; padding-left:13px; } body.w .kd { justify-content:flex-start; padding:5px 0 0 5px; } body.w .kd:hover { background:var(--fill); } body.w .kwk { min-height:88px; } body.w .kwk .kb:hover { filter:brightness(.96); } body.w .kk { flex-direction:column; justify-content:flex-start; gap:1px; padding:2px 6px; pointer-events:none; } body.w .km { pointer-events:auto; display:flex; align-items:center; gap:6px; min-width:0; font-size:12px; line-height:19px; } body.w .km i { flex:none; } body.w .km b { font-weight:400; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } body.w .km:hover b { text-decoration:underline; text-underline-offset:2px; } .kk em { font-style:normal; font-size:12px; line-height:18px; color:var(--muted); padding-left:13px; }
+  body.w .kact button { flex:none; padding:0 24px; } body.w .kp h1 { font-size:26px; }
+  .kd:focus-visible, .kb:focus-visible, .kn button:focus-visible, .kr:focus-visible, .kact button:focus-visible, .kfx summary:focus-visible { outline:2px solid var(--acc); outline-offset:-2px; }
   @media (max-width:900px) {
+    .kw { grid-template-columns:minmax(0,1fr); }
     .wg2, .wg3, .wg21,   .wst.c12 { grid-template-columns:minmax(0,1fr); } .wst.c12 > :first-child:nth-last-child(odd) { grid-column:auto; }
     .wx > :is(.c5, .c6, .c7) { grid-column:span 12; } .wx, .wg { gap:14px; }
     .wk { padding:0 16px; }
@@ -409,6 +437,7 @@
 <script src="job.js?v=82575121"></script>
 <script src="state.js?v=b7c5c0e2"></script>
 <script src="learn.js?v=3144cae1"></script>
+<script src="cal.js?v=85e1978f"></script>
 <script src="/admin/rules.js"></script>
 <script src="/admin/timeline.js"></script>
 <script>
@@ -437,7 +466,7 @@ const WD = ['日', '一', '二', '三', '四', '五', '六'];
 const icon = () => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>';
 
 // ===== 資料 =====
-const KEYS = ['overview', 'reach', 'morning', 'jobs', 'career', 'english'];
+const KEYS = ['overview', 'reach', 'morning', 'jobs', 'career', 'english', 'calendar'];
 let D = {}, ERR = {}, busy = 0, updatedAt = 0, NOTE = {}, SENT = {};
 try { const c = JSON.parse(localStorage.getItem('boss_cache') || 'null'); if (c && !DEMO && c.v === 3) { D = c.d || {}; updatedAt = c.at || 0; } } catch (e) { }
 
@@ -446,6 +475,10 @@ async function api(k, fresh) {
   if (DEMO) { await new Promise(r => setTimeout(r, 120)); return demo(k); }
   let r;
   // Access 登入過期時會轉到 cloudflareaccess.com 的登入頁（跨網域），fetch 直接失敗
+  if (k === 'calendar') {  // 部署時整理好的檔案（podcast-collection 的 tool/calendar.js），不是 API
+    try { r = await fetch('/admin/data/calendar.json', { credentials: 'same-origin', cache: 'no-cache' }); } catch (e) { throw new Error('登入過期'); }
+    return r.json().catch(() => { throw new Error('日曆讀不到'); });
+  }
   try { r = await fetch('/admin/api/' + k + (fresh && k === 'reach' ? '?fresh=1' : ''), { credentials: 'same-origin' }); } catch (e) { throw new Error('登入過期'); }
   if (!r.ok) throw new Error(r.status === 403 ? '登入過期' : '讀不到（' + r.status + '）');
   const j = await r.json().catch(() => { throw new Error('登入過期'); });
@@ -535,26 +568,122 @@ const typeColor = () => 'var(--hair)';  // 改成單一色調：分類色條不�
 const CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const until = ms => ms <= 60e3 ? '現在' : ms < 3600e3 ? Math.round(ms / 60e3) + ' 分鐘後' : Math.floor(ms / 3600e3) + ' 小時' + (Math.round(ms % 3600e3 / 60e3) ? ' ' + Math.round(ms % 3600e3 / 60e3) + ' 分' : '') + '後';
 function pageToday() {
-  const now = Date.now(), d = new Date(), list = todayItems(now);
-  let h = pageHead('今日排程', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・墨爾本');
-  h += C1;
+  const x = calAt(); if (x !== null) return calItem(x);
+  const now = Date.now(), today = melDay(now), A = calItems(now); calInit(today);
+  let h = (DEMO ? '<div class="demo">示意資料（在電腦上預覽），正式版讀真實資料</div>' : '') + calHead();
   if (Object.values(ERR).some(e => /登入/.test(e))) h += '<div class="alert warn">登入過期了，<a href="" style="color:inherit">點這裡重新登入</a></div>';
   // 排程失敗：最上面、可以直接重跑
   const fj = failedJobs();
   if (fj.length) h += '<div class="card" style="margin-bottom:10px">' + fj.map(x => '<div class="row"><div class="g"><div class="t bad">「' + esc(x.name) + '」沒有跑成功</div><div class="s">' + esc(NOTE[x.f] || when(x.last.created) + ' 那次') + '</div></div>' + (SENT[x.f] ? '<span class="st wait">已送出</span>' : '<button class="btn sm" data-rerun="' + esc(x.f) + '">重跑</button>') + '</div>').join('') + '</div>';
-  if (!list.length) return h + '<div class="card"><div class="empty">' + (busy ? '讀取中…' : ERR.overview ? esc(ERR.overview) : '今天沒有排內容') + '</div></div>';
+  h += calMonth(A, today) + calDay(A, now, today) + calNeed(A, today);
+  return h + (KD === today ? '<div class="kt"><h2>今天的固定排程</h2><span>墨爾本時間</span></div>' + todayList(now) : '');
+}
+// 手機：今天每一個固定排程幾點、跑了沒
+function todayList(now) {
+  const list = todayItems(now); let h = '';
+  if (!list.length) return '<div class="card"><div class="empty">' + (busy ? '讀取中…' : ERR.overview ? esc(ERR.overview) : '今天沒有排內容') + '</div></div>';
   const done = list.filter(x => x.st !== 'wait').length, next = list.find(x => x.st === 'wait');
   const deg = Math.round(done / list.length * 360);
   h += '<div class="card nx"><div class="ring" style="--deg:' + deg + 'deg"><b>' + done + '/' + list.length + '</b></div><div class="g">'
     + (next ? '<div class="k">下一個・' + esc(until(next.t - now)) + '</div><div class="big">' + esc(next.name) + '</div><div class="s" style="margin:0">' + melHM(next.t) + '（台北 ' + tpeHM(next.t) + '）</div>'
       : '<div class="k">今天的內容</div><div class="big">全部跑完了</div><div class="s" style="margin:0">' + (list.some(x => ['miss', 'part', 'skip'].includes(x.st)) ? '有幾項沒完成，看下面' : '每一項都完成了') + '</div>') + '</div></div>';
-  h += C2 + '<h2>時間表</h2><div class="card">' + list.map(x => {
+  h += '<div class="card">' + list.map(x => {
     const [lab, cls] = ST[x.st] || ST.wait;
     const right = x.st === 'ok' ? '<span class="ico ok" title="' + lab + '">' + CHECK + '</span>' : x === next ? '<span class="chip next">' + esc(until(x.t - now)) + '</span>'
       : x.st === 'wait' ? '<span class="chip">稍後</span>' : '<span class="st ' + cls + '">' + esc(x.lab || lab) + '</span>';
     return '<div class="row ind' + (x === next ? ' now' : x.st === 'ok' ? ' past' : '') + '"><div class="tm">' + melHM(x.t) + '<small>台北 ' + tpeHM(x.t) + '</small></div><span class="tbar" style="background:' + (x === next ? 'var(--acc)' : typeColor(x.name)) + '"></span><div class="g"><div class="t">' + esc(x.name) + '</div><div class="s">' + esc(x.sub) + '</div></div>' + right + '</div>';
   }).join('') + '</div>';
   return h;
+}
+// ===== 日曆（12-27）=====
+// 使用者：「直接在後台直接新增一個日曆如何? 除了既定的排程也可以放上你計畫的專案計畫」→ 由〈今日排程〉升級，網址照舊是 #today，專案是 #today/編號
+// 每天都一樣的發文不畫在月曆上（每格都塞滿等於沒說），點某一天才看得到。計算在 cal.js，資料在 podcast-collection 的 research/projects.json、tool/calendar.js
+let KM = '', KD = '', KO = false, KP = {};  // 看哪個月、選哪一天、固定排程有沒有打開、按過還沒存好的
+try { KP = JSON.parse(localStorage.getItem('boss_cal') || '{}') || {}; } catch (e) { }
+const calInit = today => { if (!KD) { KD = today; KM = today.slice(0, 7); } };
+const calItems = now => D.calendar ? FMCal.apply(D.calendar.items || [], KP, now) : null;
+const calAt = () => { const m = route().match(/^today\/(.+)$/); return m ? decodeURIComponent(m[1]) : null; };
+const calTpe = ms => '台北' + tpeHM(ms).replace(/^前一天 /, '前晚 ').replace(/^(\d)/, ' $1');
+const dayName = d => Number(d.slice(5, 7)) + ' 月 ' + Number(d.slice(8, 10)) + ' 日 週' + WD[FMCal.wd(d)];
+const CHEV = '<span class="go"><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></span>';
+const calArr = l => '<svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (l ? 'M8 1L1 8l7 7' : 'M2 1l7 7-7 7') + '"/></svg>';
+const calUrl = x => '#today/' + encodeURIComponent(x.id), calOff = x => x.send && !x.send.live;
+function calHead() {
+  return '<div class="kh"><h1>' + Number(KM.slice(5)) + ' 月<small>' + KM.slice(0, 4) + '</small></h1><div class="kn"><button data-km="-1" aria-label="上個月">' + calArr(1) + '</button><button data-km="0">今天</button><button data-km="1" aria-label="下個月">' + calArr(0) + '</button></div></div>';
+}
+function calMonth(A, today) {
+  const it = A || [];
+  return '<div class="kcal"><div class="kws" aria-hidden="true">' + WD.map(x => '<span>' + x + '</span>').join('') + '</div>' + FMCal.weeks(KM).map(w => {
+    const B = FMCal.bars(it, w), L = B.reduce((n, b) => Math.max(n, b.lane + 1), 0);
+    return '<div class="kwk" style="grid-template-rows:34px ' + (L ? 'repeat(' + L + ',18px) ' : '') + 'minmax(12px,1fr)">' + w.map((d, i) => {
+      const mk = FMCal.marks(it, d), n = FMCal.day(it, d);
+      return '<button class="kd' + (d.slice(0, 7) !== KM ? ' o' : '') + (d === today ? ' td' : '') + (d === KD ? ' on' : '') + '" style="grid-column:' + (i + 1) + '" data-day="' + d + '" aria-pressed="' + (d === KD) + '" aria-label="' + esc(dayName(d) + (d === today ? '，今天' : '') + (n.length ? '，' + n.map(x => x.name).join('、') : '')) + '"><span>' + Number(d.slice(8)) + '</span></button>'
+        + (mk.length ? '<span class="kk" style="grid-column:' + (i + 1) + ';grid-row:' + (L + 2) + '">' + mk.slice(0, 3).map(x => '<a class="km' + (x.kind === 'date' ? ' due' : '') + (FMCal.isLate(x, today) ? ' late' : x.paused ? ' off' : '') + '" href="' + calUrl(x) + '" title="' + esc(x.name) + '" tabindex="-1"><i></i><b>' + esc(x.short || x.name) + '</b></a>').join('') + (mk.length > 3 ? '<em>還有 ' + (mk.length - 3) + ' 件</em>' : '') + '</span>' : '');
+    }).join('') + B.map(b => '<a class="kb ' + b.x.kind + (b.l ? ' l' : '') + (b.r ? ' r' : '') + (calOff(b.x) ? ' off' : '') + '" href="' + calUrl(b.x) + '" tabindex="-1" title="' + esc(b.x.name) + '" style="grid-column:' + (b.c + 1) + '/span ' + b.n + ';grid-row:' + (b.lane + 2) + '">' + (b.n > 1 || b.l ? esc(b.l ? b.x.name + (b.x.kind === 'idea' ? '・等你點頭' : '') : b.x.short || b.x.name) : '') + '</a>').join('') + '</div>';
+  }).join('') + '<div class="klg"><span><i class="kb project"></i>專案</span><span><i class="kb"></i>正在試</span><span><i class="kb idea"></i>提案</span><span class="km"><i></i>看成績</span><span class="km due"><i></i>提醒</span></div></div>';
+}
+const calRow = (h, name, sub, url, cls) => '<a class="kr" href="' + url + '"><span class="h' + (cls ? ' ' + cls : '') + '">' + h + '</span><span class="g"><b>' + esc(name) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + CHEV + '</a>';
+// 每天固定的：以後的日子照排程算，今天的在下面（手機）或整張表（電腦），以前的看〈發文時間表〉
+function calFixed(d, today) {
+  if (d === today) return '';
+  if (d < today) return calRow('固定排程', '那天發了什麼', '早上五分鐘的〈發文時間表〉', '/admin/#schedule');
+  const now = Date.now(), L = dayTimeline(d, { today: zDay(now, TPE), runs: [], social: { events: [] } }, { posts: [] }, now, MEL).filter(x => x.st !== 'none').map(x => ({ t: x.t, n: x.S.kind === 'clip' ? '短片' : x.S.name }));
+  L.push({ t: tzAt(d, 7, 0, TPE), n: '供應鏈分析' }, { t: tzAt(d, 6, 0, MEL), n: '換今天的英文' }); if (FMCal.wd(d) === 6) L.push({ t: tzAt(d, 15, 0, MEL), n: '每週投履歷，要開著筆電和 Claude' });
+  L.sort((a, b) => a.t - b.t);
+  return '<details class="kfx" id="kfx"' + (KO ? ' open' : '') + '><summary class="kr"><span class="h">每天</span><span class="g"><b>固定排程</b><small>' + L.length + ' 件，' + (FMCal.wd(d) === 6 ? '日報、短片、投履歷' : '日報、短片、文章') + '</small></span>' + CHEV + '</summary>'
+    + L.map(x => '<div class="kr"><span class="h tt">' + melHM(x.t) + '<small>' + calTpe(x.t) + '</small></span><span class="g"><b>' + esc(x.n) + '</b></span></div>').join('') + '</details>';
+}
+function calDay(A, now, today) {
+  const card = isWide() ? 'wc' : 'card', head = '<div class="kt"><h2>' + dayName(KD) + (KD === today ? '・今天' : '') + '</h2><span>墨爾本時間</span></div>';
+  if (!A) return head + '<div class="' + card + '"><div class="empty">' + (ERR.calendar ? esc(ERR.calendar) : '讀取中…') + '</div></div>';
+  const rows = FMCal.day(A, KD).map(e => { const x = e.x, late = FMCal.isLate(x, today);
+    if (e.type === 'event') return calRow(melHM(e.at) + '<small>' + calTpe(e.at) + '</small>', e.name, calOff(x) ? '取消了' : e.s, calUrl(x), 'tt');
+    if (e.type === 'check') return calRow(late ? '該看成績了' : x.paused ? '暫停中' : '看成績', e.name, x.paused ? md(x.paused) + ' 起暫停，不會有結果' : e.s, calUrl(x), late ? 'bad' : '');
+    if (e.type === 'date') return calRow('提醒', e.name, e.s, calUrl(x));
+    return calRow(x.kind === 'idea' ? '提案' : '進行中', e.name, x.kind === 'try' ? md(x.check) + ' 看成績' : calOff(x) ? '取消了' : e.s || md(x.from) + ' – ' + md(x.to), calUrl(x)); }).join('') + calFixed(KD, today);
+  return head + '<div class="' + card + '">' + (rows || '<div class="empty" style="padding:24px 16px">今天沒有專案要顧</div>') + '</div>';
+}
+function calNeed(A, today) {
+  const N = A ? FMCal.need(A, today) : []; if (!N.length) return '';
+  return '<div class="kt"><h2>等你看</h2><span>' + N.length + ' 件</span></div><div class="' + (isWide() ? 'wc' : 'card') + '">' + N.map(x => x.kind === 'idea' ? calRow('提案', x.name, md(x.from) + ' – ' + md(x.to) + '，要不要做', calUrl(x)) : x.kind === 'project' ? calRow('該看結果了', x.name, '「' + (x.steps.find(s => FMCal.step(s, today) === 'late') || {}).t + '」還沒確認', calUrl(x), 'bad') : calRow('該看成績了', x.name, md(x.check) + ' 到期', calUrl(x), 'bad')).join('') + '</div>';
+}
+// 點進一件事：專案看進度和按鈕，其他看在試什麼、哪天決定
+const KBTN = { ok: ['可以做', 'pri'], no: ['不做', ''], cancel: ['取消這次祝福', ''], resume: ['恢復，照時間送出', 'pri'] };
+function calItem(id) {
+  const now = Date.now(), today = melDay(now), A = calItems(now), x = A && A.find(y => y.id === id), card = isWide() ? 'wc' : 'card';
+  let h = '<div class="kp"><a class="kback" href="#today">' + calArr(1) + '日曆</a>';
+  if (!x) return h + '<div class="' + card + '"><div class="empty">' + (A ? '這一件已經不在日曆上了' : ERR.calendar ? esc(ERR.calendar) : '讀取中…') + '</div></div></div>';
+  h += '<h1>' + esc(x.name) + '</h1>';
+  if (x.kind === 'project' || x.kind === 'idea') {
+    const S = FMCal.state(x, now), n = x.steps.filter(s => FMCal.step(s, today) === 'done').length;
+    h += '<div class="kst"><p>' + md(x.from) + ' – ' + md(x.to) + '</p><b>' + esc(S.t) + '</b><p>為什麼做：' + esc(x.why) + '</p>' + (x.saving ? '<p>正在存，約 3 分鐘，好了 Telegram 會通知</p>' : '') + (x.next && x.kind !== 'idea' ? '<p>' + esc(x.next) + '</p>' : '') + '</div>'
+      + '<div class="kt"><h2>' + (x.kind === 'idea' ? '打算怎麼做' : '進度') + '</h2>' + (x.kind === 'idea' ? '' : '<span>' + n + ' / ' + x.steps.length + '</span>') + '</div><div class="' + card + '">' + x.steps.map(s => { const t = calOff(x) && !s.done ? 'wait' : FMCal.step(s, today);
+        return '<div class="ks ' + t + '"><i>' + (t === 'done' ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-label="做完"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '') + '</i><div class="g"><b>' + esc(s.t) + '</b>' + (t === 'you' ? '<em>等你</em>' : t === 'late' ? '<em>還沒確認</em>' : '') + '<small>' + md(s.date) + '・' + esc(s.s) + '</small></div></div>'; }).join('') + '</div>'
+      + (S.act && !x.saving ? '<div class="kact">' + S.act.map(a => '<button class="' + KBTN[a][1] + '" data-kact="' + a + '">' + KBTN[a][0] + '</button>').join('') + '</div>' : '');
+  } else {
+    const late = FMCal.isLate(x, today);
+    h += '<div class="kst' + (x.kind === 'date' ? ' q' : '') + '"><p>' + (x.kind === 'date' ? '提醒' : '從 ' + md(x.from) + ' 開始試') + '</p><b>' + (x.kind === 'date' ? dayName(x.from) : x.paused ? md(x.paused) + ' 起暫停' : late ? md(x.check) + ' 就該看成績了' : md(x.check) + ' 看成績') + '</b><p>' + esc(x.what) + '</p></div>';
+    if (x.judge) h += '<div class="kt"><h2>怎麼決定</h2></div><div class="' + card + '"><div class="kr"><span class="g">' + esc(x.judge) + '</span></div></div>';
+    if (x.href) h += '<div class="' + card + '" style="margin-top:12px"><a class="kr" href="' + esc(x.href) + '"><span class="g"><b>到〈' + esc(x.src) + '〉看細節</b></span>' + CHEV + '</a></div>';
+  }
+  return h + '</div>';
+}
+async function calAct(a, btn) {
+  const now = Date.now(), x = (calItems(now) || []).find(y => y.id === calAt()); if (!x) return;
+  const started = x.send && now >= Date.parse(x.send.until), T = {
+    ok: ['開始「' + x.name + '」', ['日曆上會從提案變成專案', x.next], '可以做'], no: ['不做「' + x.name + '」', '會從日曆拿掉', '不做'],
+    cancel: ['取消「' + x.name + '」', started ? ['已經在等 0 點的那一批還是會送出，之後的都不送', '送出去的收不回來'] : '信、LINE、FB、Threads 都不會送出，' + md(FMCal.mel(Date.parse(x.send && x.send.end))) + ' 之前還能恢復', '不送了'],
+    resume: ['恢復「' + x.name + '」', started ? '還沒到 0 點的人會收到，錯過的不補' : '每個人在自己當地 0 點收到', '恢復'] }[a];
+  const r = await FMSure.go({ key: 'project:' + x.id, title: T[0], lines: T[1], yes: T[2], doing: T[2], danger: a === 'cancel', start: () => { btn.disabled = true; }, run: () => DEMO ? { ok: true, msg: '示意：收到了' } : FMSure.post('project', { id: x.id, action: a }) });
+  if (r && r.ok) { KP[x.id] = { a, at: Date.now() }; if (!DEMO) try { localStorage.setItem('boss_cal', JSON.stringify(KP)); } catch (e) { } if (a === 'no') location.hash = 'today'; }
+  render();
+}
+function calWire(r) {
+  if (r !== 'today') return;
+  document.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { KD = b.dataset.day; KM = KD.slice(0, 7); render(); const n = document.querySelector('[data-day="' + KD + '"]'); if (n) n.focus({ preventScroll: true }); });
+  document.querySelectorAll('[data-km]').forEach(b => b.onclick = () => { const n = Number(b.dataset.km), today = melDay(Date.now()); KM = n ? FMCal.shift(KM, n) : today.slice(0, 7); KD = KM === today.slice(0, 7) ? today : KM + '-01'; render(); const k = document.querySelector('[data-km="' + n + '"]'); if (k) k.focus({ preventScroll: true }); });
+  document.querySelectorAll('[data-kact]').forEach(b => b.onclick = () => calAct(b.dataset.kact, b));
+  const f = document.getElementById('kfx'); if (f) f.ontoggle = () => { KO = f.open; };
 }
 async function rerun(btn) {
   const f = btn.dataset.rerun, x = failedJobs().find(y => y.f === f) || { name: f };
@@ -854,7 +983,6 @@ async function sendFb(btn) {
   const r = await FMSure.go({ key, plain: true, quiet: true, say: v < 0 ? '換一支了，這一類之後會少排' : v > 0 ? '記下來了，之後多排這一類' : '拿掉喜歡了', undone: '復原了', doing: '送出', back, run: () => DEMO ? { ok: true } : FMSure.post('english', { id, v }) });
   if (r && !r.ok) back();
 }
-const C1 = '<div class="cols"><div class="c1">', C2 = '</div><div class="c2">';
 const PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l11-6.5z"/></svg>';
 
 // ===== 勵志：從抖音收藏挑出來的影片（motivation.json），標題是結論，p 是能照做或有證據的句子（tools/douyin/one.txt）=====
@@ -1015,25 +1143,25 @@ let WIDE = false;
 const BIG = () => matchMedia('(min-width:1500px)').matches;
 const ic = d => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 // 12-25 使用者：「求職 聽力 跟勵志 應該要跟早上五分鐘 供應鏈分析一樣有分頁」→ 最上面六格，這個檔管四格：總覽、求職、聽力、勵志，各自有自己的左邊選單
-// 網址是 #格/頁（#job、#job/wait），總覽的是 #、#go、#today；加頁面時 podcast-collection 的 site/admin/find.js（PAGES）也要加
+// 網址是 #格/頁（#job、#job/wait），總覽的是 #、#go、#today（日曆，點進一件事是 #today/編號）；加頁面時 podcast-collection 的 site/admin/find.js（PAGES）也要加
 const I = {
-  home: ic('<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>'), go: ic('<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.2 1.4M9.8 3h4.4"/>'), today: ic('<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>'),
+  home: ic('<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>'), go: ic('<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.2 1.4M9.8 3h4.4"/>'), today: ic('<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'),
   job: ic('<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8M4 12.5h16"/>'), en: ic('<path d="M5 6h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/>'), mo: ic('<path d="M6 4.5h12V20l-6-4-6 4z"/>'),
   wait: ic('<path d="M7 4h10M7 20h10M8 4c0 5 8 6 8 8s-8 3-8 8M16 4c0 5-8 6-8 8s8 3 8 8"/>'), list: ic('<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>'), rv: ic('<path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5"/>'), more: ic('<rect x="4" y="5.5" width="16" height="13" rx="2"/><path d="m10.5 9.5 4 2.5-4 2.5z"/>') };
 const SECT = {
-  all: [['', '首頁', I.home], ['go', '今日重點', I.go], ['today', '今日排程', I.today]],
+  all: [['', '首頁', I.home], ['go', '今日重點', I.go], ['today', '日曆', I.today]],
   job: [['job', '進度', I.job], ['job/wait', '等回覆', I.wait], ['job/all', '投遞紀錄', I.list]],
   en: [['en', '今天這支', I.en], ['en/rv', '複習', I.rv], ['en/more', '更多可以聽的', I.more]],
   mo: [['mo', '全部', I.list], ['mo/know', '認知', I.mo], ['mo/self', '自律', I.mo], ['mo/money', '財富', I.mo], ['mo/people', '人物', I.mo]]
 };
 const MCAT = { know: '認知與思維', self: '自律與行動', money: '創業與財富', people: '人物與演講' };
 // 網址 → [哪一格, 哪一頁]，不認得的頁回到那一格的第一頁
-const secOf = r => { const s = r.split('/')[0], k = SECT[s] && s !== 'all' ? s : 'all'; return [k, SECT[k].some(x => x[0] === r) ? r : k === 'all' ? '' : k]; };
+const secOf = r => { const s = r.split('/')[0], k = SECT[s] && s !== 'all' ? s : 'all'; return [k, SECT[k].some(x => x[0] === r) ? r : k === 'all' ? (s === 'today' ? s : '') : k]; };
 // 選單旁邊的數字：要處理的用紅色，其他只是幾筆
 function sideNum(k) {
   if (k === '') { const n = cmdModel(Date.now()).X.length; return n ? '<em class="hot">' + n + '</em>' : ''; }
   let n = 0;
-  if (k === 'job/wait') { const m = jm(); n = m ? m.stale.length : 0; } else if (k === 'en/rv') n = LN ? goQ().list.length : 0;
+  if (k === 'job/wait') { const m = jm(); n = m ? m.stale.length : 0; } else if (k === 'en/rv') n = LN ? goQ().list.length : 0; else if (k === 'today') { const t = Date.now(), A = calItems(t); n = A ? FMCal.need(A, FMCal.mel(t)).length : 0; }
   return n ? '<em>' + n + '</em>' : '';
 }
 const wEmpty = t => '<div class="wc"><div class="wempty">' + t + '</div></div>';
@@ -1106,21 +1234,25 @@ function deskCmd() {
     a = '<div class="wc slab vw c7 x5"><div class="wc-h"><h2>早上五分鐘的觀看</h2><a href="/admin/#reach">看數據</a></div><div style="padding:0 24px 8px;display:flex;align-items:baseline;gap:12px"><div class="wbig" style="margin:0">' + num(W.now) + '</div><span class="wnote" style="margin:0">近 7 天' + (vs && '，' + vs) + '・目標 ' + num(GOALS.views) + '</span></div>' + area(ds, num, ' 次', 170) + '</div>';
   } else a = '<div class="wc slab c7 x5"><div class="wc-h"><h2>早上五分鐘的觀看</h2></div>' + wFill('reach') + '</div>';
   const up = list.filter(x => x.st === 'wait'), dn = list.length - up.length, show = up.length >= 6 ? up.slice(0, 6) : list.slice(-6);
-  const b = '<div class="wc c5 x3"><div class="wc-h"><h2>今天的內容</h2><a href="#today">' + (list.length ? dn + ' / ' + list.length + ' 已處理' : '今日排程') + '</a></div>'
+  const b = '<div class="wc c5 x3"><div class="wc-h"><h2>今天的內容</h2><a href="#today">' + (list.length ? dn + ' / ' + list.length + ' 已處理' : '日曆') + '</a></div>'
     + (show.length ? show.map(x => '<div class="wl"><span class="h">' + melHM(x.t) + '</span><div class="g">' + esc(x.name) + '</div>' + stDot(x, next, now) + '</div>').join('') : '<div class="wempty">' + (ERR.overview ? esc(ERR.overview) : !D.overview ? '讀取中…' : '今天沒有排內容') + '</div>') + '</div>';
   h += '<div class="wx">' + a + b + (BIG() ? cardSupply('x4') : '');
   return h + cardMo('c6') + (BIG() ? '' : cardSupply('c6')) + cardJob(BIG() ? 'c6' : 'c12') + '</div>';
 }
 const stDot = (x, next, now) => x.st === 'ok' ? '<span class="dot ok">' + esc(x.lab || '已發') + '</span>' : x === next ? '<span class="dot nx">' + esc(until(x.t - now)) + '</span>' : x.st === 'wait' ? '<span class="dot off">稍後</span>' : '<span class="dot' + (x.st === 'going' && x.own ? '' : ' bad') + '">' + esc(x.lab || (ST[x.st] || ST.wait)[0]) + '</span>';
 function deskToday() {
-  const now = Date.now(), d = new Date(), list = todayItems(now);
-  let h = deskTitle('今日排程', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + (list.length ? '・' + list.filter(x => x.st !== 'wait').length + ' / ' + list.length + ' 做完' : ''));
+  const id = calAt(), demo = DEMO ? '<div class="demo">示意資料（在電腦上預覽），正式版讀真實資料</div>' : ''; if (id !== null) return demo + calItem(id);
+  const now = Date.now(), today = melDay(now), A = calItems(now), fj = failedJobs(); calInit(today);
+  let h = demo;
+  if (fj.length) h += wCard('需要處理', '', fj.map(x => '<div class="wl"><div class="g"><div>「' + esc(x.name) + '」沒有跑成功</div><div class="s">' + esc(NOTE[x.f] || when(x.last.created) + ' 那次') + '</div></div>' + (SENT[x.f] ? '<span class="dot">已送出</span>' : '<button class="wbtn sm" data-rerun="' + esc(x.f) + '">重跑</button>') + '</div>').join('')) + '<div style="height:20px"></div>';
+  return h + calHead() + '<div class="kw"><div class="wc">' + calMonth(A, today) + '</div><div>' + calDay(A, now, today) + calNeed(A, today) + '</div></div>' + (KD === today ? deskTodayList(now) : '');
+}
+// 電腦：今天每一個固定排程幾點、跑了沒
+function deskTodayList(now) {
+  const list = todayItems(now), next = list.find(x => x.st === 'wait'), h = '<div class="kt"><h2>今天的固定排程</h2><span>' + (list.length ? list.filter(x => x.st !== 'wait').length + ' / ' + list.length + ' 做完' : '') + '</span></div>';
   if (!list.length) return h + wEmpty(busy ? '讀取中…' : ERR.overview ? esc(ERR.overview) : '今天沒有排內容');
-  const fj = failedJobs(), next = list.find(x => x.st === 'wait');
-  if (fj.length) h += wCard('需要處理', '', fj.map(x => '<div class="wl"><div class="g"><div>「' + esc(x.name) + '」沒有跑成功</div><div class="s">' + esc(NOTE[x.f] || when(x.last.created) + ' 那次') + '</div></div>' + (SENT[x.f] ? '<span class="dot">已送出</span>' : '<button class="wbtn sm" data-rerun="' + esc(x.f) + '">重跑</button>') + '</div>').join(''));
-  h += '<div class="wx"><div class="wc c12" style="padding-top:14px"><table class="wt"><thead><tr><th style="width:92px">墨爾本</th><th style="width:92px">台北</th><th style="width:150px">項目</th><th>內容</th><th style="width:150px">狀態</th></tr></thead><tbody>'
+  return h + '<div class="wc" style="padding-top:14px"><table class="wt"><thead><tr><th style="width:92px">墨爾本</th><th style="width:92px">台北</th><th style="width:150px">項目</th><th>內容</th><th style="width:150px">狀態</th></tr></thead><tbody>'
     + list.map(x => '<tr' + (x === next ? ' class="now"' : x.st === 'ok' ? ' class="past"' : '') + '><td style="font-variant-numeric:tabular-nums">' + melHM(x.t) + '</td><td class="m">' + tpeHM(x.t) + '</td><td style="white-space:nowrap">' + esc(x.name) + '</td><td class="q">' + esc(x.sub) + '</td><td>' + stDot(x, next, now) + '</td></tr>').join('') + '</tbody></table></div>';
-  return h + '</div>';
 }
 const jobDot = t => '<span class="dot' + (/未|拒|等待/.test(t) ? ' off' : /面試|回覆|錄取|offer/i.test(t) ? ' hot' : '') + '">' + esc(t) + '</span>';
 function deskJob(r) {
@@ -1279,7 +1411,7 @@ function render(auto) {
   $app.innerHTML = WIDE ? deskPage(r) : pillIn(r) + ({ job: pageJob, en: pageEn, mo: pageMo }[sec] || { today: pageToday, go: pageGo }[r] || pageCmd)(r);
   { const on = document.querySelector('.pl .on'); if (on) on.parentNode.scrollLeft = on.offsetLeft + on.offsetWidth / 2 - on.parentNode.offsetWidth / 2; }
   document.getElementById('side').innerHTML = sideIn(r); barH(); document.body.classList.toggle('en-on', !!document.getElementById('engame'));
-  wireGo();
+  wireGo(); calWire(r);
   if (keep) { const x = document.getElementById(keep[0]); if (x) { x.value = keep[3]; x.focus({ preventScroll: true }); try { x.setSelectionRange(keep[1], keep[2]); } catch (e) { } } }
   // 有事要處理時招財貓亮紅點（12-24）：沒亮就不用自己去問「狀況」
   const cat = document.getElementById('ask'), need = cmdModel(Date.now()).X.length;
@@ -1308,7 +1440,7 @@ document.getElementById('menu').onclick = () => sideOpen(!document.body.classLis
 document.getElementById('side').addEventListener('click', e => { if (e.target.closest('a')) sideOpen(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('side-open')) { sideOpen(false); document.getElementById('menu').focus(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - updatedAt > 600e3) load(); });
-setInterval(() => { if (document.hidden || (route() && route() !== 'today')) return; if (!DEMO && !busy && Date.now() - updatedAt > 600e3) load(); else render(); }, 60e3);  // 「下一個・幾分鐘後」每分鐘更新；頁面一直開著也每 10 分鐘重抓資料
+setInterval(() => { if (document.hidden || (route() && route().split('/')[0] !== 'today')) return; if (!DEMO && !busy && Date.now() - updatedAt > 600e3) load(); else render(); }, 60e3);  // 「下一個・幾分鐘後」每分鐘更新；頁面一直開著也每 10 分鐘重抓資料
 
 // ===== 示意資料（只在電腦上預覽時用）=====
 function demo(k) {
@@ -1326,6 +1458,19 @@ function demo(k) {
     const posts = [], v = [2100, 2900, 1800, 2600, 3400, 3000, 3700, 1900, 2400, 2200, 2800, 2500, 2300, 2700];
     v.forEach((x, i) => { posts.push({ date: d(i), platform: 'facebook', item: 'a' + i, type: 'video', title: ['南韓出口創新高，台灣呢', '輝達財報三個重點', '台股收盤：電子股回神', '美債殖利率為什麼又漲', '日圓貶到哪裡才停'][i % 5], views: Math.round(x * 0.8) }); });
     return { ok: true, posts, audience: [{ date: d(0), platform: 'facebook', value: 5312 }, { date: d(0), platform: 'youtube', value: 486 }, { date: d(0), platform: 'instagram', value: 212 }, { date: d(0), platform: 'threads', value: 95 }], pages: [{ title: '/', value: 2600 }, { title: '/supply/', value: 60 }, { title: '/supply/' + ago(1) + '/', value: 20 }] };
+  }
+  if (k === 'calendar') {
+    // 照真的那份做，日期跟著今天走；?cal=off 取消了、?cal=late 有過期的、?cal=empty 沒有東西
+    const S = (location.search.match(/cal=(\w+)/) || [])[1], t = melDay(now), a = n => FMCal.add(t, n), ny = a(5); if (S === 'empty') return { ok: true, items: [] };
+    return { ok: true, items: [
+      { id: 'new-year', kind: 'project', name: '元旦祝福', from: t, to: a(6), why: '節日有點溫度，不打擾日報', send: { live: S !== 'off', until: new Date(tzAt(a(4), 20, 0, MEL)).toISOString(), end: new Date(tzAt(ny, 19, 0, MEL)).toISOString() },
+        steps: [{ t: '賀圖定案', s: '你選的照片，加上 icon', date: t, done: t }, { t: '中文、英文信做好', s: '測試信已寄到你的信箱', date: t, done: t }, { t: '看一下英文版', s: '前一晚 20:00 前都能改或取消', date: a(4), you: true, opt: true }, { t: '送出', s: '0 點起，信、LINE、FB、Threads', date: ny }, { t: '看結果', s: '寄到幾封、幾次觀看', date: a(6) }],
+        events: [{ at: new Date(tzAt(ny, 0, 0, MEL)).toISOString(), name: '元旦祝福開始送出', s: '每個人在自己的 0 點收到' }, { at: new Date(tzAt(ny, 0, 0, TPE)).toISOString(), name: 'FB、Threads 發賀圖', s: '台灣讀者的信和 LINE 同時送出' }] },
+      { id: 'lunar', kind: 'idea', name: '春節祝福', from: a(29), to: a(41), why: '台灣讀者最重要的節日，做法和元旦一樣', next: '到時候開一個 Claude 對話，說「做春節祝福」就會接手', events: [], steps: [{ t: '找 3 張照片給你選', s: '真實的團圓照片', date: a(29) }, { t: '選一張', s: '選好就加字和 icon', date: a(32), you: true }, { t: '大年初一送出', s: '當地 0 點', date: a(41) }] },
+      { id: 'strategy', kind: 'try', name: '策略：世界 × 台灣', short: '世界 × 台灣', from: t, to: a(14), check: a(14), what: '講世界大事或國際大咖，怎麼影響台灣', judge: '比這類和其他短片的爆款比例、每支帶來的追蹤、看完率，沒有比較好就改回來', href: '/admin/#strategy', src: '策略' },
+      { id: 'trial-1', kind: 'check', name: '公司大動作雷達', from: t, check: a(14), what: '每天抓上市櫃公司花大錢的決定', judge: '', href: '/admin/#strategy', src: '策略' }, { id: 'trial-2', kind: 'check', name: '3 支換好聲音', from: t, check: a(7), what: '每天輪流 3 支用完整版語音', judge: '', href: '/admin/#strategy', src: '策略' },
+      { id: 'trial-3', kind: 'check', name: '立體字卡', from: a(-2), check: S === 'late' ? a(-1) : ny, what: '看平均觀看秒數有沒有變長', judge: '', href: '/admin/#strategy', src: '策略' }, { id: 'G-1', kind: 'check', name: '開頭輪流試', from: a(-25), check: a(-10), paused: a(-9), what: '開頭決定曝光', judge: '3 秒還在看', href: '/admin/#researcher', src: '研究員' },
+      { id: 'date-1', kind: 'date', name: '網域到期', from: a(20), what: '沒有開自動續約，要手動續' }] };
   }
   if (k === 'jobs') { const j = {}; Object.keys(WF).forEach((f, i) => j[f] = [{ id: i, status: 'completed', conclusion: 'success', created: new Date(now - i * 36e5).toISOString() }]); return { ok: true, ready: true, jobs: j }; }
   if (k === 'morning') {

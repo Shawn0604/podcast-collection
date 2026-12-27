@@ -45,7 +45,8 @@ assert.strictEqual(gr.midnightOf(D, { tz: 'Bad/Zone', wave: '' }), gr.midnight(D
 
   // 內容：圖在、沒有句號、祝福信有主旨、圖、退訂、純文字版；日期和 Code.gs 一致
   const gs = fs.readFileSync(path.join(__dirname, '..', 'apps-script', 'Code.gs'), 'utf8'), days = Object.keys(all).filter(k => /^\d/.test(k));
-  assert.deepStrictEqual(JSON.parse(gs.match(/GREET_DAYS = (\[[^\]]*\])/)[1].replace(/'/g, '"')).sort(), days.filter(d => all[d].live).sort(), 'Code.gs 的 GREET_DAYS 要和 content/greetings.json 的 live 日期一樣');
+  const gd = JSON.parse(gs.match(/GREET_DAYS = (\[[^\]]*\])/)[1].replace(/'/g, '"'));  // 在後台〈日曆〉取消會把 live 改 false，GREET_DAYS 留著沒關係（greeting.js 看 live）
+  assert.ok(days.filter(d => all[d].live).every(d => gd.includes(d)) && gd.every(d => days.includes(d)), '要送的日子都要在 Code.gs 的 GREET_DAYS');
   for (const d of days) for (const l of ['zh', 'en']) if (all[d][l]) {
     const x = all[d][l], file = path.join(__dirname, '..', 'site', x.img), o = m.greetingMail(x, 'tok', l);
     assert(fs.existsSync(file) && fs.statSync(file).size < 1e6, d + ' ' + l + ' 的圖要在 site/ 裡、小於 1 MB（LINE 預覽圖上限）');

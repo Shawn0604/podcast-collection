@@ -103,6 +103,17 @@ flowchart LR
 
 使用者人在澳洲：「每天的發文時間以及發 Reels 或任何內容的時間都要在後台，顯示澳洲時間（台灣時間）」，同一天又說寫墨爾本時間。後台的發文時間、流程時段、影片發出時間都寫成「11:25（台北 08:25）」；不是同一天時寫「台北 前一天 21:00」。預設墨爾本（Australia/Melbourne，夏令時間自動換算），首頁和〈發文時間表〉的「時區」可以換布里斯本、阿德萊德、伯斯，記在這台裝置（`localStorage` 的 `fm_admin_tz`）。程式：`site/admin/index.html` 的 `AUZ`、`auHM`、`dualTxt`、`tpRel`。值班助理的 Telegram 訊息（`functions/health/tick.js`）也寫「墨爾本（台北）」，用 `rules.js` 的 `ownerHm`（固定墨爾本）；交給 Claude 修的說明（`window`…`（台北）`）照舊台北時間。Telegram 對話助理（`lib/assistant_chat.mjs`）的指示也要它回覆時寫墨爾本時間、括號附台北時間。〈運作方式〉的「一天的時間表」照現在的排程重寫（精華、傍晚影片、YouTube），時間同樣是墨爾本（台北），歐美那幾項用倫敦、紐約當地時間換算。
 
+### 日曆（2026-12-27）
+
+使用者：「直接在後台直接新增一個日曆如何? 除了既定的排程也可以放上你計畫的專案計畫 例如元旦一個專案計畫」。放在〈總覽〉，由〈今日排程〉升級，網址照舊 `/admin/boss/#today`，點進一件事是 `#today/編號`；畫面和計算在 Integration 的 `boss/index.html`、`boss/cal.js`。
+
+- 資料：[tool/calendar.js](../tool/calendar.js) 部署時整理成 `/admin/data/calendar.json`。專案、提案和到期日在 [research/projects.json](../research/projects.json)，祝福要不要送看 `content/greetings.json` 的 `live`，策略和試驗讀 `research/strategy.json`，實驗讀 `research/growth-plan.json`（`measuring`）
+- 月曆上：綠色長條＝專案、灰色＝現在的策略、虛線＝提案等他點頭、圓點＝看成績的日子（過了還沒處理變紅）、方點＝到期提醒。每天固定的發文不畫，點那一天才列；今天的列在下面，看得到幾點跑、跑了沒
+- 接在自動實驗上的計畫，實驗暫停時（`experiments-live.json` 的 `paused`）標「暫停中」，不算過期
+- **規劃新專案時**：在 `projects.json` 加一筆 `status: "idea"`，推上 main 就會出現，等他按。步驟做完補 `done`。新增節日祝福一定要有對應的專案（`tool/test_calendar.js` 會擋）
+- 按鈕：可以做、不做、取消這次祝福、恢復 → `POST /admin/api/project`（只有擁有者）→ [project.yml](../.github/workflows/project.yml) → [tool/project_action.js](../tool/project_action.js) 改檔案推回 main，Telegram 回報；沒存進去也會講
+- 祝福開始送之後才取消：已經在等 0 點的那一批還是會送出（workflow 一開始就讀好內容），下一個小時起才停。後台沒有逐筆寄送紀錄，所以過了時間只寫「等看結果」，不說已經寄到
+
 ### 策略（2026-12-27）
 
 使用者：「後台記得也要說目前的策略 以前的策略 等等」。分頁 id `strategy`（`renderStrategy`），在〈運作流程〉裡：現在的策略（怎麼做、為什麼、目前成績、哪天決定要不要留）→ 同時在試的 → 以前的策略（做法、FB 成績、為什麼換）→ 已經停掉的。

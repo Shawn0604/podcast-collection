@@ -213,6 +213,7 @@ function main() {
   const dir = path.join(out, 'admin', 'data');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'bot.json'), JSON.stringify(bot));
+  fs.writeFileSync(path.join(dir, 'calendar.json'), JSON.stringify(require('./calendar').build(root)));  // 〈總覽 › 日曆〉（2026-12-27）
   console.log('bot.json：週報 ' + (bot.weekly ? bot.weekly.date : '沒有') + '、研究 ' + (bot.research ? bot.research.top.length : 0) + ' 支、規則 ' + bot.playbook.length + ' 條、學習紀錄 ' + (bot.learning ? '有' : '沒有'));
 }
 

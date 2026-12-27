@@ -18,6 +18,9 @@
 | [test_voice_check.js](test_voice_check.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 短影音旁白數字核對：真的念錯過的 3 段要抓到、同音字不誤判、重配次數與失敗時照常出片（不裝語音辨識、不連網路） |
 | [greeting.js](greeting.js) | [greeting.yml](../.github/workflows/greeting.yml)（經 send_mail.js） | 節日祝福：每個人當地 0 點送一張賀圖和一句祝福，Facebook、Threads 在台北 0 點發 |
 | [test_greeting.js](test_greeting.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 用假時鐘把跨年前後每小時跑一遍：每個人剛好在自己的 0 點收到一次、失敗會補、退訂不寄 |
+| [calendar.js](calendar.js) | [site.yml](../.github/workflows/site.yml)（經 admin_bundle.js）、手動 | 後台〈日曆〉的資料：專案、提案、策略、試驗、實驗、到期日；直接跑會印出來 |
+| [project_action.js](project_action.js) | [project.yml](../.github/workflows/project.yml) | 〈日曆〉的按鈕：可以做、不做、取消祝福、恢復 |
+| [test_calendar.js](test_calendar.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 日曆的資料完整、每個節日祝福都有專案、按鈕只改該改的那一個字；不連網路 |
 | [test_email_c.js](test_email_c.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 信件 C 版（2026-12-19）：今天一句話、三張卡片、每則重排（對你的影響＋接下來看）、市場數字移到新聞後面、按鈕拿掉；解析不出來照原樣放；用 issues/2026-12-19，不連網路 |
 | [no_period.js](no_period.js) | send_mail、pdf_layout、telegram、facebook、short_post | 中文句尾不放句號（使用者 2026-12-19）：每段、每行最後的「。」拿掉，段落中間保留，英文句點不動 |
 | [test_no_period.js](test_no_period.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 句尾句號：no_period 本身、信件、網頁、PDF、短影音說明文字、LINE 卡片；不連網路 |

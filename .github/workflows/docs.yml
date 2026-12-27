@@ -100,6 +100,8 @@ jobs:
         run: node tool/test_email_c.js
       - name: 節日祝福測試（每個人當地 0 點剛好一次）
         run: node tool/test_greeting.js
+      - name: 後台〈日曆〉的資料和按鈕
+        run: node tool/test_calendar.js
       - name: 中文句尾不放句號
         run: node tool/test_no_period.js
       - name: 訂閱每一步的端點（/ev、/go/line）

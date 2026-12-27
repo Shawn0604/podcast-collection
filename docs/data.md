@@ -155,6 +155,7 @@ stateDiagram-v2
 | 檔案 | 內容 |
 |---|---|
 | `research/growth-plan.json` | 成長計畫與結果（欄位寫在檔案的 `_說明`；見 [growth-system.md](growth-system.md)） |
+| `research/projects.json` | 〈總覽 › 日曆〉的專案、提案和到期日（欄位寫在檔案的 `_說明`；見 [admin.md](admin.md)〈日曆〉） |
 | `research/peers.json` | 成熟的同類型產品（每月重查） |
 | `research/audience.json` | 平台上看得到、API 抓不到的觀眾資料（年齡、性別、怎麼看到的），使用者截圖提供後手動記錄；只有比例，沒有個人資料。後台〈研究〉顯示最新一筆 |
 | `research/growth/summary.json`、`research/growth/auto.json` | 最新一次成長研究的總結、上次自動開始寫稿實驗的結果 |

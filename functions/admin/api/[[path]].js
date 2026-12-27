@@ -191,6 +191,16 @@ async function dispatchPlan(env, b) {
   return json({ ok: true, msg: action === 'start' ? '開始執行了，約 3 分鐘這一頁會更新，Telegram 會通知下一步' : action === 'drop' ? '收到，約 3 分鐘這一頁會更新（寫稿實驗會改回原本的規則）' : '收到，開始看效果' });
 }
 
+// 〈總覽 › 日曆〉專案的按鈕：觸發 .github/workflows/project.yml（tool/project_action.js），只有擁有者能按
+async function dispatchProject(env, b) {
+  const id = String(b.id || ''), action = ['ok', 'no', 'cancel', 'resume'].includes(b.action) ? b.action : '';
+  if (!/^[a-z0-9-]{1,40}$/.test(id) || !action) return json({ ok: false, msg: '格式不對。' }, 400);
+  if (!env.MAIL_DISPATCH_TOKEN) return json({ ok: false, msg: '還沒設定 MAIL_DISPATCH_TOKEN。' }, 400);
+  const r = await gh(env, '/actions/workflows/project.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { id, action } }) });
+  if (r.status !== 204) return json({ ok: false, msg: 'GitHub 拒絕了（' + r.status + '）。' }, 502);
+  return json({ ok: true, msg: '收到，存好會用 Telegram 告訴你' });
+}
+
 // 老闆 App〈待決定〉的「重跑」（2026-12-22）：只重跑那一個排程最近一次失敗的工作（GitHub 的 rerun-failed-jobs），不改程式、不改設定。
 // 老闆 App〈英文〉：推薦清單直接讀 GitHub 上的 state/english.json（english.yml 每天更新）
 async function englishData() {
@@ -296,7 +306,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === 'career') return me.role === 'owner' ? json(await careerData(env)) : json({ ok: false, msg: '只有擁有者看得到求職紀錄。' }, 403);  // 老闆 App〈求職〉  // 值班助理的記憶（〈助理〉分頁）；沒有讀者資料
     return json({ ok: false, msg: 'not found' }, 404);
   }
-  if (request.method === 'POST' && (path === 'action' || path === 'mail' || path === 'team' || path === 'reach' || path === 'rules' || path === 'plan' || path === 'rerun' || path === 'english' || path === 'assistant')) {
+  if (request.method === 'POST' && (path === 'action' || path === 'mail' || path === 'team' || path === 'reach' || path === 'rules' || path === 'plan' || path === 'project' || path === 'rerun' || path === 'english' || path === 'assistant')) {
     // 自訂標頭：別的網站沒辦法替你送出（瀏覽器會先問，這裡不允許跨站）
     if (request.headers.get('X-Admin') !== '1') return json({ ok: false, msg: 'bad request' }, 400);
     let b = {};
@@ -312,6 +322,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === 'reach') return full ? dispatchReach(env) : deny();
     if (path === 'rules') return can('rules') ? dispatchRule(env, b) : deny();
     if (path === 'plan') return can('rules') ? dispatchPlan(env, b) : deny();
+    if (path === 'project') return me.role === 'owner' ? dispatchProject(env, b) : deny();
     if (path === 'rerun') return full ? rerunJob(env, b) : deny();
     if (path === 'english') return full ? englishFeedback(env, b) : deny();
     if (path === 'assistant') return me.role === 'owner' ? json(await assistant(env, url.origin, b, waitUntil)) : deny();  // 看得到求職數字，只給擁有者

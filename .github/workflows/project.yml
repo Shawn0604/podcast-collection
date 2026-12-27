@@ -1,0 +1,75 @@
+# 後台〈總覽 › 日曆〉專案的按鈕（使用者 2026-12-27）：可以做、不做、取消祝福、恢復。見 docs/admin.md〈日曆〉。
+# 後台按了 → functions/admin/api 觸發這裡（MAIL_DISPATCH_TOKEN，只有擁有者能按）→ tool/project_action.js 改 research/projects.json 或 content/greetings.json
+# 推上 main、重新部署，再用 Telegram 回報。推不上去一定要講：畫面寫取消了、其實照樣送出，是最糟的情況。不寄信、不發文。
+# 需要 repo secrets：TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT
+name: project
+
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: '專案 id（research/projects.json）'
+        required: true
+      action:
+        description: 'ok＝可以做、no＝不做、cancel＝取消祝福、resume＝恢復'
+        type: choice
+        options: [ok, 'no', cancel, resume]
+
+permissions:
+  contents: write
+  actions: write   # 推完觸發 site.yml
+
+concurrency:
+  group: project
+  cancel-in-progress: false
+
+jobs:
+  act:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ID: ${{ inputs.id }}
+      ACTION: ${{ inputs.action }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 改專案
+        id: act
+        run: node tool/project_action.js "$ID" "$ACTION"
+      # 衝突就丟掉這次的修改、拿最新的 main 重做一次（和 plan.yml 同一種做法）
+      - name: 推回 main
+        id: push
+        if: ${{ steps.act.outputs.changed == 'yes' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          commit() { git add research/projects.json content/greetings.json; git diff --cached --quiet || git commit -q -m "日曆：$ID $ACTION（使用者在後台按的）"; }
+          commit
+          for i in 1 2 3; do
+            if git pull --rebase -q && git push -q; then echo "已推上 main"; exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            git fetch -q origin main && git reset -q --hard origin/main
+            GITHUB_OUTPUT= node tool/project_action.js "$ID" "$ACTION" > /dev/null
+            commit
+            sleep 3
+          done
+          echo "::error::三次都推不上 main"; exit 1
+      - name: 重新部署網站（GITHUB_TOKEN 推的不會自動觸發 site.yml）
+        if: ${{ steps.act.outputs.changed == 'yes' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run site.yml --ref main -R "$GITHUB_REPOSITORY"
+      - name: 私訊結果
+        if: ${{ always() }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
+          MSG: ${{ (steps.act.outcome != 'success' || steps.push.outcome == 'failure') && '⚠️ 日曆的修改沒有存進去，專案還是原本的狀態，請再按一次或找 Claude' || steps.act.outputs.msg }}
+        run: |
+          node -e '
+            const e = process.env;
+            fetch("https://api.telegram.org/bot" + e.TELEGRAM_BOT_TOKEN + "/sendMessage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: e.TELEGRAM_OWNER_CHAT, text: "📅 " + e.MSG }) })
+              .then(r => r.json()).then(j => { if (!j.ok) { console.error(j.description); process.exit(1); } });
+          '
