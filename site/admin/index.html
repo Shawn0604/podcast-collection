@@ -2370,7 +2370,7 @@ function renderFlow() {
     + '<div class="fw-c"><small>檢查</small><p>' + chk + '</p></div><div class="fw-x"><small>沒過的話</small><p>' + bad + '</p></div></li>').join('') + '</ol>'
     + '<p class="hw-key"><span><i style="background:#7A5AF8"></i>Claude</span><span><i style="background:var(--green)"></i>GitHub 自動做</span><span><i style="background:var(--amber)"></i>發到平台</span><span><i style="background:#9AA9A1"></i>抓資料</span></p>';
   const times = '<div class="card"><h2>今天傍晚這批，幾點發哪一支　<span class="note">' + auCity() + '時間（台北時間）</span></h2><ol class="fw-t">'
-    + ids.map(x => '<li><span>' + dayTag(x.at) + '</span><b>' + dualTxt(x.at) + '</b><span>獨立短片 ' + x.n + (x.n === 1 ? '（分數最高）' : '') + '</span></li>').join('') + '</ol>'
+    + ids.map(x => '<li><span>' + dayTag(x.at) + '</span><b>' + dualTxt(x.at) + '</b><span>獨立短片 ' + x.n + '</span></li>').join('') + '</ol>'
     + '<p class="note">第 ' + F.soloMade + ' 支做好但不發。有沒有發出去看<a class="lnk" data-go="schedule">發文時間表</a></p></div>';
   const gaps = '<div class="card"><h2>現在還檢查不到的</h2><ul class="tips">'
     + ['人名、公司名、外文縮寫念錯：語音核對只比數字', '標題語氣比來源強（來源說「可能」，標題寫成「將」）：現在靠寫稿規則，沒有程式擋', '來源本身寫錯：會照著錯', '傍晚那批整批做失敗：值班助理要到台北 22:30、當天那支過了期限才發現，不會自己重做']

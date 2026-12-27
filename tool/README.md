@@ -166,6 +166,7 @@
 | [test_viral_alert.js](test_viral_alert.js) | `node tool/test_viral_alert.js`：爆量提醒挑哪幾支、同一支只提醒一次、私訊稿（docs.yml） |
 | [test_flow_page.js](test_flow_page.js) | 後台〈出片流程〉頁的數字（`FLOW_N`）和 `check_short.js`、`short_video.py`、`Code.gs` 一樣；獨立短片的叫法、停發平台判斷 |
 | [test_strategy.js](test_strategy.js) | 後台〈策略〉的內容（`research/strategy.json`）：每段時期日期接得起來、規則和 `check_short.js` 一致、成績算得出來（docs.yml） |
+| [test_solo_order.py](test_solo_order.py) | 獨立短片的順序（`explainer/clips.py` `solo_order`）：有 `link` 的都會發、時段每天輪流、舊稿照舊（`test_clips.js` 會一起跑，docs.yml） |
 | [test_sequel.js](test_sequel.js) | `node tool/test_sequel.js`：續集的門檻、同一支稿子只算一次、做過不再做、sequel 要指到真的稿子（docs.yml） |
 | [test_topics.js](test_topics.js) | `node tool/test_topics.js`：後台〈選題〉的資料（`admin_bundle.js` `topics()`）：補標的題目類型、只看最近 21 天、結尾 datecard 的日子（docs.yml） |
 | [test_plan.js](test_plan.js) | `node tool/test_plan.js`：成長計畫的測試（寫稿用現有規則、一次只試一個、停止改回去、新增規則、結束改成採用或不採用、自動開始的條件與排序、寫錯的跳過、網站、你做、不做、我做完了、規則不存在、編號與狀態不對），用暫存的計畫和 playbook，不連網路 |

@@ -9,7 +9,7 @@
 # 用法（tool/short_video.py main_v6 會呼叫）：python3 tool/explainer/clips.py 稿子.json 主影片工作資料夾 輸出資料夾
 #   輸出：輸出資料夾/日期-c1.mp4、-c2.mp4、-c3.mp4、日期-clips.json（每支的場次、標題、長度）
 #   傍晚那支（"slot": "b"，2026-12-03）：日期-b-c1..3.mp4、日期-b-clips.json（發文時是當天的精華 4–6）
-import json, os, re, subprocess, sys
+import datetime, json, os, re, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -20,6 +20,11 @@ import short_video as sv  # noqa: E402
 
 N = 3
 SOLO_N = 6  # 傍晚獨立短片一天 6 支（apps-script/Code.gs CLIP_PLAN_SOLO 精華 5–10）
+# 獨立短片的順序（2026-12-27）：不再照 score 排。拿 12/19–12/26 的 34 支對過，score（數字多、大圖表多）和觀看沒關係，看完率還反過來（相關 −0.55，
+# 扣掉字數和發片順位後 −0.47、p=0.007）。改成有 link（世界 × 台灣）的都發，不發的那支從沒有 link 的挑；發的 5 支每天輪流換時段和聲音，1/10 比成績才公平。
+# 要退回照分數排，把日期改成 9999-12-31
+ORDER_FROM = '2026-12-27'
+SOLO_POST = 5  # 6 支裡實際發幾支（Code.gs CLIP_PLAN_SPACED：精華 5–9）
 # 獨立短片的版面（使用者 2026-12-24：製片邏輯不改，提高影片水準；字卡不要一直刷新、數字不要螢光）、特效要高級）：立體字卡、慢速運鏡、數字滾到定位
 # （player.html body.polish）。要退回原本的畫面，把日期改成 9999-12-31；試做時 SOLO_POLISH=1／0 強制開關
 POLISH_FROM = '2026-12-25'
@@ -39,11 +44,22 @@ def score(scene):
     return digits + 2 * strong - (4 if CONNECTIVE.match(first) else 0) - (2 if first.endswith(('？', '?')) else 0)
 
 
+def solo_order(short):
+    """獨立短片的順序（場次，從 0 算）：前 5 支會發，第 1 支當天 20 點、前 3 支用完整版語音；第 6 支不發"""
+    scenes = short['scenes'][:-1]
+    idx = sorted(range(len(scenes)), key=lambda i: (not scenes[i].get('link'), i))
+    go, spare = idx[:SOLO_POST], idx[SOLO_POST:SOLO_N]
+    k = datetime.date.fromisoformat(short['date']).toordinal() % len(go) if go else 0
+    return go[k:] + go[:k] + spare
+
+
 def pick(short, lens):
     """回傳要剪的場次（從 0 算），最多 N 段"""
     scenes = short['scenes']
     if short.get('solo'):  # 傍晚 6 支獨立短片（2026-12-19）：最後一場（問題）以外每一場都是一支，全剪
-        # 2026-12-21 起照分數排（數字、強畫面多的在前）：精華 5＝最好的一支（當天 20 點），6、7、8＝隔天 3、6、12 點，9、10 不發（Code.gs CLIP_PLAN_SPACED）
+        # 精華 5＝當天 20 點，6、7、8、9＝隔天 3、6、12、16 點，10 不發（Code.gs CLIP_PLAN_SPACED）
+        if short.get('date', '') >= ORDER_FROM:
+            return solo_order(short)
         return sorted(range(len(scenes) - 1), key=lambda i: (-score(scenes[i]), i))[:SOLO_N]
     if short.get('clips'):
         return [i for i in short['clips'] if 0 <= i < len(scenes) - 1][:N]
