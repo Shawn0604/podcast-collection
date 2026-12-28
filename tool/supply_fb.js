@@ -73,7 +73,7 @@ async function run(st, o) {
       if (!f.live) {
         const g = await fb.call('GET', fb.GRAPH + '/' + f.post, { fields: 'is_published', access_token: page.token });
         if (g.is_published === false) { if (now - Date.parse(f.at) > 60 * MIN) throw new Error('時間過了還沒發出：' + a.title); continue; }
-        f.live = true; await log(f.day, 'posted', a.title + ' ' + f.at);
+        f.live = true; await log(f.day, 'posted', a.title);
       }
       await fb.call('POST', fb.GRAPH + '/' + f.post + '/comments', { message: comment(a), access_token: page.token });
       f.commented = true; console.log('已發出，補上留言：' + a.title);

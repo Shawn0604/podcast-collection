@@ -555,7 +555,7 @@ function todayItems(now) {
     const p = (m.posts || []).find(near), q = (m.scheduled || []).find(near), late = now > slot + 3 * 3600e3;
     if (p) out.push({ t: slot, name: '供應鏈分析', sub: p.head, st: 'ok' });
     else if (q) out.push({ t: slot, name: '供應鏈分析', sub: q.head + (now < slot ? '' : late ? '・網站上還沒有' : '・等網站更新'), st: now < slot ? 'wait' : late ? 'miss' : 'going' });
-    else if (now < slot) out.push({ t: slot, name: '供應鏈分析', sub: '還沒有稿子，追蹤的頻道有新片會自動排', st: 'wait' });
+    else if (now < slot) out.push({ t: slot, name: '供應鏈分析', sub: '還沒有寫好，今天網站沒有新的一篇', st: 'wait' });
   } else if (ERR.morning) out.push({ t: tzAt(day, 7, 0, TPE), name: '供應鏈分析', sub: '讀不到：' + ERR.morning, st: 'skip' });
   // 自己的自動工作（own）：只放在時間表，不算進「今天發了幾個」
   const c = D.career, e = D.english;

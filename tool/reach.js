@@ -103,6 +103,8 @@ const titleOf = text => { const lines = String(text || '').split('\n').map(s => 
   const t = (/[｜|]/.test(lines[0] || '') && lines[1]) || lines[0] || ''; return t.length > 120 ? t.slice(0, 119) + '…' : t; };
 // 深度訪談（2026-12-12）：長片，說明／貼文帶這個標記，另外歸成 type interview，不算進短影音的成績、警報和學習
 const isInterview = text => /早上五分鐘｜深度訪談/.test(String(text || ''));
+// 供應鏈分析每天一篇（2026-12-28，tool/supply_fb.js）：最後一行是「資料來源放在留言」，另外歸成 type supply
+const isSupply = text => /\n資料來源放在留言$/.test(String(text || '').trim());
 const isShort = text => /^(早上五分鐘｜短影音|FiveMinute Daily \| Short)/.test(String(text || '').trim());
 // 中文短版（tool/short_post.js clip）：說明文字最後一行是「早上五分鐘・精華 1｜12/2（三）」→ 1
 const clipOf = text => { const m = String(text || '').match(/早上五分鐘・精華 (\d)｜/); return m ? Number(m[1]) : null; };
@@ -147,7 +149,7 @@ async function facebook(page, today) {
   const list = await getJson(G + '/' + page.id + '/published_posts?fields=id,message,created_time,permalink_url,status_type,attachments%7Btarget%7Bid%7D%7D&limit=50&since=' + sinceOf(today) + '&' + q, 'Facebook 貼文列表');
   const rows = [], aud = audAcc(), skipped = [];
   for (const p of list.data || []) {
-    const type = isInterview(p.message) ? 'interview' : /video/.test(p.status_type || '') || isShort(p.message) || /\/reel\//.test(p.permalink_url || '') ? 'video' : 'post';
+    const type = isInterview(p.message) ? 'interview' : isSupply(p.message) ? 'supply' : /video/.test(p.status_type || '') || isShort(p.message) || /\/reel\//.test(p.permalink_url || '') ? 'video' : 'post';
     // 先一次拿觀看＋觸及＋互動（短影音再加觀眾輪廓）；拿不到就退回原本只拿觀看數的寫法
     const st = await fbPostStats(G, q, p.id, type === 'video');
     let views = st ? st.views : null, used = st ? 'post_media_view' : '', last = '';
