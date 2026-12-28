@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-27T22:15:54.679Z",
+ "fetched_at": "2026-12-28T01:03:56.316Z",
  "date": "2026-12-28",
  "seed_run": false,
  "active": {
@@ -123,8 +123,8 @@
     "id": "yt|B5EVEw_4ow4",
     "title": "一口气了解2026全球经济",
     "url": "https://www.youtube.com/watch?v=B5EVEw_4ow4",
-    "views": "44萬",
-    "ago": "9 小時前",
+    "views": "51萬",
+    "ago": "12 小時前",
     "first_seen": "2026-12-28"
    }
   ],
@@ -149,10 +149,10 @@
   "yt:shasha77": [
    {
     "id": "yt|HqWPW3e27hU",
-    "title": "電動車、風力發電到飛彈，都非常仰賴中國稀土！北京雖然答應加快出口許可，歐洲為何還是無法安心？｜志祺七七",
+    "title": "電動車、白蘭地、豬肉一路打到稀土！歐洲和中國打打停停，這場貿易戰最後誰會成為贏家？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=HqWPW3e27hU",
-    "views": "6.5萬",
-    "ago": "11 小時前",
+    "views": "7萬",
+    "ago": "14 小時前",
     "first_seen": "2026-12-28"
    },
    {
@@ -173,7 +173,7 @@
    },
    {
     "id": "yt|5WlNlFGtoM0",
-    "title": "人人都能 Vibe Coding、AI 寫 Code 比人快，工程師靠什麼保飯碗？哪些技能，不再需要花時間學？ft. 資深工程師 高見龍《強者我朋友》EP 286｜志祺七七",
+    "title": "資深工程師心中的 Vibe Coding 神作？翻車案例又有哪些？一般人用 AI 做的東西，真能贏過專業工程師？ft. 資深工程師 高見龍《強者我朋友》EP 286｜志祺七七",
     "url": "https://www.youtube.com/watch?v=5WlNlFGtoM0",
     "views": "11萬",
     "ago": "4 天前",
@@ -209,7 +209,7 @@
   "yt:chuchushoe": [
    {
     "id": "yt|hvDfC0a0n1Q",
-    "title": "我讓 AI 看了 24 小時的《康熙來了》，只為了破解小本本！｜啾啾鞋",
+    "title": "《康熙來了》的小本本，終於可以用 AI 破解了嗎！？｜啾啾鞋",
     "url": "https://www.youtube.com/watch?v=hvDfC0a0n1Q",
     "views": "102萬",
     "ago": "4 天前",
@@ -275,15 +275,15 @@
     "id": "yt|5cviGoq_7b4",
     "title": "公開2026給最多錢的五個客戶，謝謝你們又讓我活過一年（主委加碼互互得正尾牙）｜HOOK ft. Saily eSIM",
     "url": "https://www.youtube.com/watch?v=5cviGoq_7b4",
-    "views": "49萬",
-    "ago": "11 小時前",
+    "views": "51萬",
+    "ago": "14 小時前",
     "first_seen": "2026-12-28"
    },
    {
     "id": "yt|LrR6sdqXVpM",
     "title": "24小時只吃「顧肝料理」挑戰，我的人生罪不至此⋯（已經開始尋找諮商心理師）｜HOOK ft.  CASETiFY",
     "url": "https://www.youtube.com/watch?v=LrR6sdqXVpM",
-    "views": "126萬",
+    "views": "127萬",
     "ago": "7 天前",
     "first_seen": "2026-12-21"
    }
@@ -391,22 +391,22 @@
    }
   },
   "nba:okc": {
-   "record": "17-14",
+   "record": "18-14",
    "standing": "3rd in Northwest Division",
    "last": {
-    "date": "2026-12-26T01:00Z",
-    "home": false,
-    "opp": "min",
-    "opp_name": "Minnesota Timberwolves",
-    "us": "114",
-    "them": "107",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-27T20:30Z",
     "home": false,
     "opp": "hou",
     "opp_name": "Houston Rockets",
+    "us": "119",
+    "them": "102",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-30T01:00Z",
+    "home": true,
+    "opp": "mil",
+    "opp_name": "Milwaukee Bucks",
     "win": false
    }
   },
@@ -511,22 +511,22 @@
    }
   },
   "nba:hou": {
-   "record": "22-8",
+   "record": "22-9",
    "standing": "2nd in Southwest Division",
    "last": {
-    "date": "2026-12-24T00:30Z",
-    "home": false,
-    "opp": "phi",
-    "opp_name": "Philadelphia 76ers",
-    "us": "124",
-    "them": "97",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-27T20:30Z",
     "home": true,
     "opp": "okc",
     "opp_name": "Oklahoma City Thunder",
+    "us": "102",
+    "them": "119",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-30T03:30Z",
+    "home": false,
+    "opp": "lal",
+    "opp_name": "Los Angeles Lakers",
     "win": false
    }
   },
@@ -567,6 +567,8 @@
     "home": true,
     "opp": "atl",
     "opp_name": "Atlanta Hawks",
+    "us": "65",
+    "them": "41",
     "win": false
    }
   },
@@ -747,6 +749,8 @@
     "home": false,
     "opp": "sa",
     "opp_name": "San Antonio Spurs",
+    "us": "41",
+    "them": "65",
     "win": false
    }
   },
@@ -832,7 +836,7 @@
   },
   "nba:por": {
    "record": "17-14",
-   "standing": "3rd in Northwest Division",
+   "standing": "4th in Northwest Division",
    "last": {
     "date": "2026-12-26T18:00Z",
     "home": false,
