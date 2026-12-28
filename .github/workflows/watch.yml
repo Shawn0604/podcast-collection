@@ -1,5 +1,6 @@
 # 追蹤頻道的新片整理（使用者 2026-12-20）：硅谷101、滢洁投資圈發新片 → Gemini 看完做筆記 → Claude 雲端排程（routine/supply-prompt.txt）查證、寫成文章
 # 雲端排程把文章推上來時，這裡把全文私訊到 Telegram（tell）；GITHUB_TOKEN 推的 commit 不會再觸發自己
+# 每天一篇排進「早上五分鐘」粉專，台北 18:00 發（tool/supply_fb.js，使用者 2026-12-28）
 # 文章附的 notes/watch/pics/影片ID/draw.json 在這裡畫成圖（tool/supply_art.js auto，2026-12-28），和文章一起存回 main、一起部署
 # 頻道清單在 data/watch/channels.json；程式 tool/watch.js；記錄 state/watch.json、筆記 notes/watch/raw/
 # 2026-12-23 起排到網站〈供應鏈分析〉/supply/ 早上 07:00（台北）上線，不再發到粉專「早晨日報」；網頁是 tool/supply_pages.js 部署時做的
@@ -9,6 +10,7 @@ name: watch
 on:
   schedule:
     - cron: '23 */3 * * *'   # 每 3 小時（GitHub 常晚，不準時沒關係）
+    - cron: '10 10 * * *'    # 台北 18:10：Facebook 那篇剛發出，補上資料來源的留言
     - cron: '5 23 * * *'     # 台北 07:05：把當天那篇放上網站（晚了也沒關係，08:15 左右的日報部署會一起帶上）
   push:
     branches: [main]
@@ -63,6 +65,16 @@ jobs:
           VIDEO: ${{ inputs.video }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = push ]; then node tool/watch.js tell; elif [ -n "$VIDEO" ]; then node tool/watch.js video "$VIDEO"; else node tool/watch.js; fi
+      - name: 發 Facebook
+        id: fb
+        if: ${{ always() && inputs.dry != 'yes' }}
+        continue-on-error: true   # 排不進去先把其他結果存好，最後一步再讓這次變紅；下一次跑會再試
+        env:
+          THREADS_KEY: ${{ secrets.THREADS_KEY }}   # 解開 state/facebook_token.enc
+          SEND_API_KEY: ${{ secrets.SEND_API_KEY }} # 寫後台的社群紀錄
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
+        run: node tool/supply_fb.js run
       - name: 推回 main
         if: always()
         run: |
@@ -85,6 +97,11 @@ jobs:
         run: |
           node tool/watch.js due | tee /tmp/due
           if grep -q '^deploy=1' /tmp/due || [ "${{ steps.art.outputs.drew }}" = 1 ]; then gh workflow run site.yml --ref main -R "$GITHUB_REPOSITORY"; fi
+      - name: Facebook 沒排成
+        if: ${{ always() && steps.fb.outcome == 'failure' }}
+        run: |
+          echo '看「發 Facebook」那一步，下次排程會再試'
+          exit 1
       - name: 圖沒畫成
         if: ${{ always() && steps.art.outcome == 'failure' }}
         run: |

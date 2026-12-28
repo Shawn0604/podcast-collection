@@ -347,4 +347,4 @@ async function backlog(channels, st, now = Date.now()) {
 }
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
-module.exports = { feed, SET, SLOT_HOUR, nextSlot, gemini, polish, shortTitle, handle, due, tell, mergeState };
+module.exports = { feed, dm, SET, SLOT_HOUR, nextSlot, gemini, polish, shortTitle, handle, due, tell, mergeState };

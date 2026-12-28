@@ -11,7 +11,12 @@
     "max_age_days": 7,
     "min_minutes": 3,
     "backlog_after_hour": 18,
-    "image": "thumbnail"
+    "image": "thumbnail",
+    "fb": {
+      "on": true,
+      "hour": 18,
+      "first": ["1QiV84Ax_6U", "QHU1URoa2JQ", "CzFFCSy1aro", "q1nro25M6wI"]
+    }
   },
   "channels": [
     {
