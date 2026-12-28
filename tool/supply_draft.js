@@ -4,7 +4,7 @@
 //   node tool/supply_draft.js check ID   檢查寫好的文章，有問題就列出來（結束碼 1）
 //   node tool/supply_draft.js done ID    檢查通過才排進 state/watch.json：重寫的留在原本那天，新的排到下一個空的早上
 // 文章檔 notes/watch/日期-影片ID.md：【標題】、內文（一段連著講、用逗號接，段落裡不換行，段和段之間空一行）、「資料來源：」、每行「名稱｜網址」
-// 查證紀錄 notes/watch/research/日期-影片ID.md：內文出現的每個數字都要在裡面找得到，沒有就不能上線
+// 查證紀錄 notes/watch/research/日期-影片ID.md：內文出現的每個數字都要在裡面找得到，要有四塊和至少一份第一手原文，沒有就不能上線
 'use strict';
 const fs = require('fs'), path = require('path');
 const noPeriod = require('./no_period'), supply = require('./supply_pages'), W = require('./watch');
@@ -15,9 +15,17 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '
 const files = x => { const base = path.basename(x.notes); return { notes: x.notes, article: 'notes/watch/' + base, research: 'notes/watch/research/' + base }; };
 const nums = s => String(s).replace(/(\d)[,，](?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) || [];
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
-const MAX_PARA = 180;  // 手機約 9 行。使用者 2026-12-28：「要有逗號」「講了一些就換一句講，沒有將故事串聯起來」→ 段落裡不能斷行
+const MAX_PARA = 260;  // 手機約 13 行，2026-12-28 認可的美光那篇最長 233 字。使用者 2026-12-28：「要有逗號」「講了一些就換一句講，沒有將故事串聯起來」→ 段落裡不能斷行
 
-function issues(md, research, id) {
+// 查證紀錄的四塊，標題照抄（2026-12-28 使用者：「整體完完全全不夠深入」，之前的來源幾乎都是新聞，查到的判斷也沒寫進文章）
+const PARTS = ['查到的', '自己算的', '我推的', '反面的證據'];
+// 每篇最後一段。舊四篇有三篇用「接下來要觀察的事」收尾，讀起來像套公式，跟以前任何一篇有 8 個字一樣就要改
+const SAME = 8;
+const ending = md => (supply.parse(md).blocks.filter(b => b.p).pop() || { p: '' }).p.replace(/\s/g, '');
+const others = (st, id) => Object.entries(st.seen).filter(([k, x]) => k !== id && x.file && !x.todo && fs.existsSync(path.join(ROOT, x.file))).map(([, x]) => read(x.file)).filter(m => supply.parse(m).meta.style === 'research');
+function repeated(a, b) { for (let i = 0; i + SAME <= a.length; i++) { const s = a.slice(i, i + SAME); if (!/[0-9A-Za-z]{3}/.test(s) && b.includes(s)) return s; } return ''; }
+
+function issues(md, research, id, past = []) {
   const out = [], a = supply.parse(md), text = a.blocks.map(b => b.p || b.h || (b.ul || []).join('\n')).join('\n'), n = text.replace(/\s/g, '').length;
   const [lo, hi] = W.SET.words;
   if (!a.title) out.push('第一行要是【標題】');
@@ -33,6 +41,9 @@ function issues(md, research, id) {
   if (cut.length) out.push('段落裡不要斷行，用逗號接著講：' + show(cut));
   if (flat.length) out.push('這幾段沒有逗號：' + show(flat));
   if (long.length) out.push('這幾段超過 ' + MAX_PARA + ' 字，拆成兩段：' + show(long));
+  const end = ending(md), same = past.map(m => repeated(end, ending(m))).find(Boolean);
+  if (/接下來(?:要|可以|值得)?(?:觀察|看的|留意|關注)|後續(?:要|值得)?觀察/.test(end)) out.push('結尾不要停在「接下來要觀察」，把推論講出來就停');
+  if (same) out.push('結尾跟以前的文章用同一句（「' + same + '」），換一個寫法');
   const said = text.match(/(?:這|那|該|原)[支部]影片|影片(?:裡|中|提到|指出)|節目(?:裡|中)|講者|主持人/) || (a.meta.channel && text.includes(a.meta.channel) ? [a.meta.channel] : null);
   if (said) out.push('內文不要提到影片或頻道（「' + said[0] + '」），出處放資料來源');
   const other = new Set(a.refs.map(r => host(r.url)).filter(h => h && !/(^|\.)(youtube\.com|youtu\.be)$/.test(h)));
@@ -40,7 +51,12 @@ function issues(md, research, id) {
   if (other.size < 2) out.push('除了原影片，至少要有 2 個不同網站的來源（現在 ' + other.size + ' 個）');
   const have = new Set(nums(research)), miss = [...new Set(nums(a.title + '\n' + text))].filter(x => !have.has(x));
   if (!research) out.push('沒有查證紀錄檔');
-  else if (miss.length) out.push('這些數字在查證紀錄裡找不到：' + miss.join('、'));
+  else {
+    const lack = PARTS.filter(p => !new RegExp('^[#\\s]*' + p, 'm').test(research));
+    if (lack.length) out.push('查證紀錄少了：' + lack.join('、') + '（標題照抄，單獨一行）');
+    if (!research.includes('原文讀過')) out.push('查證紀錄要有至少一份自己讀過的第一手文件（財報、公告、法說會），寫上「原文讀過」');
+  }
+  if (research && miss.length) out.push('這些數字在查證紀錄裡找不到：' + miss.join('、'));
   return out;
 }
 
@@ -58,7 +74,7 @@ function main([cmd, id]) {
   // 第一行的資料由程式寫，撰稿的人不用管；大陸用語、句號順手換掉
   const raw = read(f.article).replace(/^<!--.*-->\n/, ''), cut = raw.search(/^資料來源/m);
   const body = W.polish(noPeriod.tail(cut < 0 ? raw : raw.slice(0, cut))).trim(), md = '<!-- ' + JSON.stringify(meta) + ' -->\n' + body + '\n\n' + (cut < 0 ? '' : raw.slice(cut).trim()) + '\n';
-  const research = fs.existsSync(path.join(ROOT, f.research)) ? read(f.research) : '', bad = issues(md, research, id);
+  const research = fs.existsSync(path.join(ROOT, f.research)) ? read(f.research) : '', bad = issues(md, research, id, others(st, id));
   // 有 draw.json 的圖推上去以後才在雲端畫（watch.yml），這裡只對文章用的圖和 draw.json 是不是同一組
   const drawn = fs.existsSync(path.join(ROOT, 'notes/watch/pics', id, 'draw.json')), used = supply.parse(md).blocks.filter(b => b.img).map(b => b.img);
   const lost = drawn ? [] : used.filter(n => !fs.existsSync(path.join(ROOT, supply.picFile(id, n))));

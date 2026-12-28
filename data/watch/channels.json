@@ -4,8 +4,8 @@
     "post_hour": 7,
     "per_day": 1,
     "words": [
-      250,
-      600
+      1000,
+      1500
     ],
     "check_every_hours": 3,
     "max_age_days": 7,
@@ -15,7 +15,8 @@
     "fb": {
       "on": true,
       "hour": 18,
-      "first": ["1QiV84Ax_6U", "QHU1URoa2JQ", "CzFFCSy1aro", "q1nro25M6wI"]
+      "first": ["q1nro25M6wI", "nuD-P-AFjG0"],
+      "last": ["QHU1URoa2JQ", "CzFFCSy1aro"]
     }
   },
   "channels": [

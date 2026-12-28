@@ -47,7 +47,7 @@
 | [post_long.js](post_long.js) | [long.yml](../.github/workflows/long.yml)（手動） | 深度解說長版（學價值股雷達，約 4 分鐘）發到 FB：影片先放 GitHub Release `long-日期`，稿子在 `issues/日期/long/short.json`，換問題型封面＋留言 |
 | [watch.js](watch.js) | [watch.yml](../.github/workflows/watch.yml) | 追蹤頻道的新片整理（2026-12-20）：`data/watch/channels.json` 的頻道發新片 → Gemini 直接看影片做筆記，存 `notes/watch/raw/` 等查證撰稿（2026-12-28 起文章由雲端排程寫，見 supply_draft.js）；`tell` 私訊剛排好的文章，`due` 檢查該上線的上了沒。見 [docs/watch.md](../docs/watch.md) |
 | [supply_fb.js](supply_fb.js) | [watch.yml](../.github/workflows/watch.yml) | 供應鏈分析每天一篇排進「早上五分鐘」粉專，台北 18:00 發（2026-12-28），發出後補上資料來源的留言；`next` 印今天要發哪一篇，雲端排程先核對有沒有過期 |
-| [supply_draft.js](supply_draft.js) | Claude 雲端排程「供應鏈研究」（[routine/supply-prompt.txt](../routine/supply-prompt.txt)） | 供應鏈分析的撰稿工具（2026-12-28）：`next` 印下一支要寫的、`check` 檢查格式和數字出處、`done` 檢查通過才排上線日 |
+| [supply_draft.js](supply_draft.js) | Claude 雲端排程「供應鏈研究」（[routine/supply-prompt.txt](../routine/supply-prompt.txt)） | 供應鏈分析的撰稿工具（2026-12-28）：`next` 印下一支要寫的、`check` 檢查格式、數字出處、查證紀錄的四塊和第一手原文、結尾有沒有重複、`done` 檢查通過才排上線日 |
 | [supply_art.js](supply_art.js) | [watch.yml](../.github/workflows/watch.yml)、本機手動 | 供應鏈分析的畫圖工具（2026-12-28）：照 `notes/watch/pics/影片ID/draw.json` 畫，一次輸出網站的橫式、文章封面和 FB、YouTube 的正方形（`social/`）；字太多、字疊在一起、數字查不到出處就停下來。加 `--out 資料夾` 只看樣子。要用 Chrome 和 Noto Serif TC、Noto Sans TC（雲端是 fonts-noto-cjk） |
 | [supply_kinds.js](supply_kinds.js) | supply_art.js | 九種固定版型和 24 種道具，寫法在檔案開頭；示範圖在 `notes/watch/pics/_kinds/`，後台〈製作方式〉看得到 |
 | [supply_pages.js](supply_pages.js) | [build_site.js](build_site.js)（經 seo_pages.js）、[watch.js](watch.js) | 供應鏈分析 /supply/ 與每篇 /supply/上線日/（2026-12-23，只有中文）：讀 `notes/watch/` 和 `state/watch.json`，到了上線時間才做成網頁；另寫 `/supply/index.json`（現在網站上有哪幾篇） |

@@ -1,6 +1,7 @@
 [
- {"kind": "cover", "title": ["亞馬遜先花錢買 AI 機器", "營收分好幾年才來"], "sub": ["租電腦給 AI 公司的生意"], "main": "dc", "side": ["money"], "src": "來源：亞馬遜 2026 年第三季財報"},
- {"kind": "flow", "title": ["機器先買好，再慢慢租出去"], "items": [{"prop": "factory", "name": "晶片和機櫃廠", "note": "賣機器"}, {"prop": "dc", "name": "亞馬遜", "note": "先花錢買好", "hot": true}, {"prop": "office", "name": "AI 公司", "note": "租好幾年"}], "src": "來源：亞馬遜 2026 年第三季財報"},
- {"kind": "bars", "title": ["簽好的合約", "4 成多來自兩家 AI 公司"], "items": [{"name": "全部合約", "value": "5780 億", "n": 5780}, {"name": "OpenAI 和 Anthropic", "value": "2480 億", "n": 2480, "hot": true}], "src": "單位美元，來源：亞馬遜 2026 年第三季季報"},
- {"kind": "bars", "title": ["合約還沒走完", "機器先舊了"], "items": [{"name": "合約平均還要走", "value": "6.1 年", "n": 61}, {"name": "一部分伺服器能用", "value": "5 年", "n": 50, "hot": true}], "src": "來源：亞馬遜季報，能用幾年是它自己估的"}
+ {"kind": "cover", "title": ["亞馬遜先投資客戶", "客戶再跟它租機器"], "sub": ["AI 公司付得出來嗎"], "main": "dc", "side": ["money"], "src": "來源：亞馬遜 2026 年第三季季報"},
+ {"kind": "flow", "title": ["亞馬遜給客戶錢", "客戶跟它簽長約"], "items": [{"prop": "money", "name": "亞馬遜投資", "note": "今年 600 億"}, {"prop": "ai", "name": "兩家 AI 公司", "note": "簽約租機器"}, {"prop": "dc", "name": "亞馬遜的機房", "note": "至少 2480 億", "hot": true}], "src": "單位美元，來源：亞馬遜季報、Anthropic 上市申請文件"},
+ {"kind": "bars", "title": ["Anthropic 要付出去的", "比客戶簽給它的多很多"], "items": [{"name": "要付給供應商", "value": "9009 億", "n": 9009, "hot": true}, {"name": "客戶簽約要付它", "value": "138 億", "n": 138}], "src": "多年合計，單位美元，來源：Anthropic 上市申請文件"},
+ {"kind": "bars", "title": ["一年收進來的現金", "不夠買機器"], "items": [{"name": "本業收進", "value": "1683 億", "n": 1683}, {"name": "買設備和蓋機房", "value": "2107 億", "n": 2107, "hot": true}], "src": "過去 12 個月，單位美元，來源：亞馬遜季報"},
+ {"kind": "bars", "title": ["合約還沒走完", "機器先舊了"], "items": [{"name": "長約平均還要走", "value": "6.1 年", "n": 61}, {"name": "一部分伺服器能用", "value": "5 年", "n": 50, "hot": true}], "src": "來源：亞馬遜季報，能用幾年是它自己估的"}
 ]

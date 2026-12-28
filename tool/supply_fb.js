@@ -4,7 +4,7 @@
 //   node tool/supply_fb.js preview   印出貼文和留言，不發
 //   node tool/supply_fb.js run       watch.yml 每次跑：今天的還沒排就排進 Facebook；文章改過就換掉；發出以後補上資料來源的留言
 // - 用 Facebook 自己的排程，時間準；GitHub 的排程常晚 0.5–2 小時，不能等到 18 點才發
-// - 先寫好的先發，channels.json 的 settings.fb.first 列的排最前面。文章比貼文多幾篇，就是哪天寫不出來的緩衝
+// - 先寫好的先發，channels.json 的 settings.fb.first 列的排最前面，last 列的排最後面當備用（2026-12-28：不是供應鏈題目的兩篇，哪天沒有新文章才發）
 // - 使用者在 Meta 商業套件把排程刪掉＝不發這一篇，程式不會再排回去
 // - 紀錄在 state/watch.json 每支影片的 fb：{ day, at, v, post, live, commented, off }
 'use strict';
@@ -16,7 +16,7 @@ const SITE = 'https://fiveminute.today', MIN = 60e3;
 const GAP = 15 * MIN;      // Facebook 的排程至少要在 10 分鐘以後
 const FROM = 6, LATE = 21;  // 台北 6 點起排當天的（05:00 那次撰稿會先核對內容）；過了 18 點還沒排到，21 點以前直接發，再晚就留到明天
 const J = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
-const settings = () => Object.assign({ on: false, hour: 18, first: [] }, (J('data/watch/channels.json').settings || {}).fb);
+const settings = () => Object.assign({ on: false, hour: 18, first: [], last: [] }, (J('data/watch/channels.json').settings || {}).fb);
 const taipei = t => new Date(t + 8 * 3600e3).toISOString();
 
 // 貼文：標題＋全文（和網站同一篇，圖另外附），來源放留言
@@ -26,7 +26,8 @@ const pics = id => { const d = path.join(ROOT, 'notes/watch/pics', id, 'social')
 
 // 還沒發過、可以發的：已經上線、是查證版、沒有小標（照定稿寫的）
 function queue(st, now, set = settings()) {
-  const rank = a => { const i = set.first.indexOf(a.id); return i < 0 ? set.first.length : i; };
+  const first = set.first || [], last = set.last || [];
+  const rank = a => first.includes(a.id) ? first.indexOf(a.id) : first.length + 1 + last.indexOf(a.id);
   return supply.articles(ROOT, now).filter(a => a.meta.style === 'research' && !a.blocks.some(b => b.h) && !st.seen[a.id].todo && !st.seen[a.id].fb)
     .sort((a, b) => rank(a) - rank(b) || a.slot.localeCompare(b.slot));
 }

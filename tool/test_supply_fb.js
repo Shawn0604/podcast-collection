@@ -24,6 +24,9 @@ const feed = () => calls.filter(c => c[0] === 'POST' && /\/feed$/.test(c[1]));
   // 順序：first 的排前面；整理版、還有小標的不發
   let st = fresh(); reset();
   assert.deepStrictEqual(F.queue(st, T('28T10:00')).map(a => a.id), [ids[1], ids[0]]);
+  // last 的排最後面，沒列到的排中間
+  assert.deepStrictEqual(F.queue(st, T('28T10:00'), { first: [], last: [ids[1]] }).map(a => a.id), [ids[0], ids[1]]);
+  assert.deepStrictEqual(F.queue(st, T('28T10:00'), { first: [], last: [ids[0]] }).map(a => a.id), [ids[1], ids[0]]);
   // 早上 6 點以前不排；之後排進 18:00，圖照數字順序、全部附上，全文沒有圖的語法
   await go(st, T('28T05:30')); assert.strictEqual(feed().length, 0);
   await go(st, T('28T07:10'));

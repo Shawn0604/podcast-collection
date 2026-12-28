@@ -14,9 +14,9 @@
 2. 讀 [data/watch/channels.json](../data/watch/channels.json) 每個頻道的 YouTube RSS（讀不到就改用官方 API，和發影片同一組授權，兩個都讀不到這次會變紅），找 7 天內、還沒處理過的新片；Shorts 和 3 分鐘以下的跳過
 3. 一次只看 1 支（省 Gemini 額度），其他等下次
 4. Gemini（`gemini-3.8-flash`，忙線依序換 `gemini-3.5-flash`、`gemini-flash-latest`、`gemini-3.5-flash-lite`，每個重試 3 次）直接看 YouTube 影片，低解析度、每 20 分鐘一段做筆記（10 分鐘約 5.5 萬 token），最多看 2 小時。筆記存 `notes/watch/raw/日期-影片ID.md`，包含「還沒回答的問題」；`state/watch.json` 記 `todo`，後台顯示「查證撰稿中」
-5. Claude 雲端排程「供應鏈研究」每天台北 05:00 左右照 [routine/supply-prompt.txt](../routine/supply-prompt.txt) 跑，一次最多一篇：挑一個問題 → 上網查證，記在 `notes/watch/research/日期-影片ID.md` → 把推論排成一條線（直覺的答案哪裡不夠、做決定的人在意什麼、接下來會怎樣、什麼情況會錯）→ 寫成 `notes/watch/日期-影片ID.md`。沒有要寫的就直接結束
+5. Claude 雲端排程「供應鏈研究」每天台北 05:00 左右照 [routine/supply-prompt.txt](../routine/supply-prompt.txt) 跑，一次最多一篇：挑一個供應鏈的問題 → 讀財報、公告的原文，自己算、找例子對照，記在 `notes/watch/research/日期-影片ID.md`（查到的、自己算的、我推的、反面的證據）→ 寫成 1000–1500 字的 `notes/watch/日期-影片ID.md`。沒有要寫的就直接結束
    - 為什麼不用 Gemini 查：2026-12-28 實測，免費金鑰一般請求會通，加上 `googleSearch` 四個模型都回 429
-6. [tool/supply_draft.js](../tool/supply_draft.js) 檢查：字數、標題、段落裡不能斷行而且要有逗號、太長的段落、沒有小標和列點、不提影片、至少 2 個不同網站的來源、內文每個數字都在查證紀錄裡。沒過就不能排。檢查只看得出格式和數字有沒有出處，看不出文筆和推論對不對
+6. [tool/supply_draft.js](../tool/supply_draft.js) 檢查：字數、標題、段落裡不能斷行而且要有逗號、太長的段落、沒有小標和列點、不提影片、至少 2 個不同網站的來源、內文每個數字都在查證紀錄裡、查證紀錄有四塊和至少一份「原文讀過」的第一手文件、結尾不是「接下來要觀察」也不跟以前的文章有 8 個字一樣。沒過就不能排。檢查只看得出格式和數字有沒有出處，看不出文筆和推論對不對
 7. 通過的排到**下一個還沒排的早上 07:00（台北）**，一天最多一篇，記在 `state/watch.json` 的 `slot`；重寫的留在原本那天、網址不變。推上 main 時 watch.yml 的 `tell` 私訊 Telegram 全文；筆記放超過 2 天還沒寫成文章會提醒一次
 8. 有 `draw.json` 的封面和內文圖自己畫；沒有、或封面沒通過檢查，就用原影片的 YouTube 封面（maxres → sd → hq，存 `notes/watch/日期-影片ID.jpg`）；抓不到就由頁面直接用 YouTube 的縮圖。`settings.image`：`thumbnail`（預設）、`map`＝邏輯圖（[tool/watch_map.js](../tool/watch_map.js)，使用者：「還是很 AI、一眼就看得出來」，只留給本機試）、`false`＝不存
 9. 上線：[tool/supply_pages.js](../tool/supply_pages.js) 在部署網站時把時間到了的文章做成 `/supply/上線日/`，還沒到的不放。誰觸發部署：
@@ -28,9 +28,9 @@
 
 文章可以放圖（2026-12-28，使用者要文章配分析圖）：在要放的位置單獨寫一行 `![替代文字]` 緊接 `(2.webp)`，前後空一行，圖檔放 `notes/watch/pics/影片ID/`；封面是同名的 `.jpg`（1280×720）。網站、後台的全文會照位置顯示，Telegram 私訊只送文字。鳳凰城那篇是第一篇，畫法：一張一句話、立體場景、墨藍配暖黃，字要跟短影音一樣白話。每天的排程會一起寫好 `draw.json`，推上 main 後 watch.yml 在雲端畫圖、存回 main、觸發部署；有問題的那張連同文章裡的位置一起拿掉，Telegram 會說少了幾張
 
-寫法的範本是無人車那篇定稿（[routine/supply-example-2.md](../routine/supply-example-2.md)，使用者 2026-12-28：「這個可以，請你以這個做為規範」）：一篇連貫的文章、不分小標、網站和 FB 同一篇。更早的文章有些還有小標，沒有動
+寫法的範本是美光那篇（[routine/supply-example-3.md](../routine/supply-example-3.md)，使用者 2026-12-28：「可以，照這個改」）：學它挖多深，不照抄句型。之前的範本 [supply-example-2.md](../routine/supply-example-2.md)（無人車）和 [supply-example.md](../routine/supply-example.md)（鳳凰城，使用者親自改的）留著對照，排程不再讀。一篇連貫的文章、不分小標、網站和 FB 同一篇。更早的文章有些還有小標，沒有動
 
-圖文的規範（寫完用來檢查的五個問題、題目類型、九種版型、配色、各平台尺寸、自動跑時遇到問題怎麼辦）只有一份：[research/supply-style.json](../research/supply-style.json)，後台〈供應鏈分析 › 製作方式〉照它顯示。圖用 [tool/supply_art.js](../tool/supply_art.js) 畫：每篇寫一份 `notes/watch/pics/影片ID/draw.json`，選版型、選道具、填字（寫法看 [tool/supply_kinds.js](../tool/supply_kinds.js)），位置由程式排；鳳凰城那篇是手工畫的 `draw.js`。`node tool/supply_art.js 影片ID` 一次輸出網站的橫式和 FB、YouTube 的正方形（`social/`）。使用者親自改的純文字版存在 [routine/supply-example.md](../routine/supply-example.md)，每天排程的範本改讀這份
+圖文的規範（寫完用來檢查的五個問題、題目類型、九種版型、配色、各平台尺寸、自動跑時遇到問題怎麼辦）只有一份：[research/supply-style.json](../research/supply-style.json)，後台〈供應鏈分析 › 製作方式〉照它顯示。圖用 [tool/supply_art.js](../tool/supply_art.js) 畫：每篇寫一份 `notes/watch/pics/影片ID/draw.json`，選版型、選道具、填字（寫法看 [tool/supply_kinds.js](../tool/supply_kinds.js)），位置由程式排；鳳凰城那篇是手工畫的 `draw.js`。`node tool/supply_art.js 影片ID` 一次輸出網站的橫式和 FB、YouTube 的正方形（`social/`）。
 
 2026-12-28 以前的文章是 Gemini 照筆記寫的整理版，頁尾寫「未另行查證」；第一行資料有 `"style":"research"` 的才是查證版，頁尾列出資料來源
 
@@ -99,6 +99,10 @@
 
 **使用者又改了一輪鳳凰城那篇**（2026-12-28）：刪掉「這裡有個問題」「換句話說」「更尷尬的是」這些解說句，讓事實自己產生衝突，最後一句不說滿。範本換成這一版，另一篇也只刪解說句。「再次開會」一樣改成「去開會」（沒查到之前開過）
 
+**「AI 感依然很重」「整體完完全全不夠深入」**（2026-12-28 晚上）：把 4 篇查證版放在一起看才看得出來，結尾 3 篇用「接下來要觀察的事」、1 篇用「接下來要看的是」；指令疊了幾十條不要這樣寫，範本又叫它照著寫，越補越像同一個模子。深度的問題在查證：來源幾乎都是新聞，字數上限 600 又寫「寧可少寫」，Waymo 那篇查到「卡住的是時間，不是錢」，文章刪掉了。先試寫美光那篇給他看，他說「可以，照這個改」：指令從 17KB 砍到 10KB，字數 250–600 改成 1000–1500，題目只留供應鏈，一定要讀第一手原文，段落上限 180 改 260 字。舊的四篇只重寫亞馬遜那篇，鳳凰城和 AI 寫程式不是供應鏈題目，留在網站，Facebook 排到最後當備用（`settings.fb.last`）
+
+**表格要連說明一起讀**（2026-12-28）：亞馬遜重寫的第一稿只看 Anthropic 上市文件裡 3200 億美元那張付款表，寫成「手上的錢付得出到 2028 年底」。表格下面還有一段說沒算進去的租約 4512 億，總數是 9009 億，結論整個改掉。數字都有出處，檢查程式擋不到這種錯，寫進指令〈2. 查證〉。同一篇還拿掉一個打不開原網頁、兩個來源說法不同的估計
+
 **盲測的結果，和它不能證明的事**：讓 Gemini 比同題目的新舊稿（左右對調，部分因免費額度沒回），推論比較嚴密 7 次有 5 次選新稿；比較像真人 7 次只有 3 次選新稿，但它也把真人寫的同題貼文 8 次都判成比較像 AI，所以這一題它不準。只換排版（分段或一行一句）分數一樣。所以「像不像真人」以使用者讀的感覺為準，不要拿模型評分當證據
 
 ## 粉專「早晨日報」（停發）
@@ -133,7 +137,7 @@
 使用者同意每天墨爾本 21:00（台北 18:00）自動發一篇到「早上五分鐘」粉專，從無人車那篇開始。程式是 [tool/supply_fb.js](../tool/supply_fb.js)，watch.yml 每次都跑：
 
 - 台北 6 點以後，今天的還沒排就用 Facebook 自己的排程排好（GitHub 的排程常晚 0.5–2 小時，不能等到 18 點才發），Telegram 會說今天發哪一篇、後面還有幾篇
-- 順序：`settings.fb.first` 列的排最前面，其他照上線日。只發查證版、沒有小標的文章。排之前先比對網站那一頁，標題和每一段都一樣才發，還沒更新就換下一篇（使用者：「放在FB的文章，也都要同步放在後台跟網站上」）
+- 順序：`settings.fb.first` 列的排最前面，其他照上線日，`settings.fb.last` 列的排最後面當備用。只發查證版、沒有小標的文章。排之前先比對網站那一頁，標題和每一段都一樣才發，還沒更新就換下一篇（使用者：「放在FB的文章，也都要同步放在後台跟網站上」）
 - 貼文是標題＋全文＋正方形的圖，發出以後補上第一則留言（資料來源的網址）
 - 文章或圖改過，排好的貼文會換成新的；在 Meta 商業套件刪掉排程＝不發這一篇，不會再排回去
 - 每天的 Claude 排程先跑 `node tool/supply_fb.js next`，上網查當天那篇有沒有過期，有變就改
