@@ -144,6 +144,7 @@ assert.deepStrictEqual([R.slotOf(S.captionOf(sb, 'facebook')), R.slotOf(S.captio
   const TL = require('../site/admin/timeline.js'), iss = '2026-12-28';
   for (const c of p6) assert.strictEqual(TL.SLOTS['clip' + c.n].at(iss), Date.parse((c.prev ? '2026-12-29' : iss) + 'T' + String(c.from).padStart(2, '0') + ':00:00+08:00'), '後台時間表的精華 ' + c.n + ' 和 Code.gs 一樣');
   assert.ok(/ORDER_FROM:\s+return solo_order\(short\)/.test(rd('tool/explainer/clips.py')), 'clips.py 獨立短片 12/27 起照 solo_order 排（世界 × 台灣優先發、每天輪流）');
+  assert.ok(rd('tool/explainer/voice.py').includes('clips.full_order(script)'), 'voice.py 完整版語音照 full_order（每天換時段）');
   const plan = (/const CLIP_PLAN = \[([\s\S]*?)\];/.exec(gs) || [])[1] || '';
   assert.deepStrictEqual([...plan.matchAll(/n: (\d)/g)].map(m => +m[1]).sort(), [1, 2, 3, 5, 6, 7], 'CLIP_PLAN（2026-12-17 起回到 12/03）：早上那支的精華 1–3、傍晚那支的精華 5–7（clips.py N=3）');
 }

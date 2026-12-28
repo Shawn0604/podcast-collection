@@ -14,17 +14,21 @@ p = clips.pick(short('2026-12-27', {1, 2, 4, 5}), [])
 assert {1, 2, 4, 5} <= set(p[:5]) and p[5] == 3, ('12/27 世界 × 台灣的要全部發', p)
 # 12/28 那批起 6 支全發，12 天裡每一支在每個時段各 2 次
 days = [(datetime.date(2026, 12, 28) + datetime.timedelta(d)).isoformat() for d in range(12)]
-slots, voiced = [[0] * 6 for _ in range(6)], [0] * 6
+slots, voiced = [[0] * 6 for _ in range(6)], [[0] * 6 for _ in range(6)]
 for d in days:
     p = clips.pick(short(d, {1, 2, 4, 5}), [])
     assert sorted(p) == list(range(6)), (d, p)
     assert p == clips.pick(short(d, {1, 2, 4, 5}), []), '配音和剪片各叫一次 pick，順序要一樣'
     for at, i in enumerate(p):
         slots[i][at] += 1
-    for i in p[:3]:
-        voiced[i] += 1
+    v = clips.full_order(short(d, {1, 2, 4, 5}))
+    assert len(v) == 3 and len(set(v) & {1, 2, 4, 5}) == 2, ('每天 3 支完整版語音，2 支是世界 × 台灣', d, v)
+    for i in v:
+        voiced[i][p.index(i)] += 1
 assert slots == [[2] * 6] * 6, ('每一支輪到每個時段的次數要一樣', slots)
-assert voiced == [6] * 6, ('完整版語音輪得平均', voiced)
+assert voiced == [[1] * 6] * 6, ('完整版語音：12 天裡每一支在每個時段都一次有、一次沒有', voiced)
+p = short('2026-12-27', {1, 2, 4, 5})
+assert clips.full_order(p) == clips.pick(p, [])[:3], '12/27 那批重做時聲音照舊'
 assert len(clips.pick(short(days[0], set()), [])) == 6 and len(clips.pick(dict(short(days[0], {0}), scenes=short(days[0], {0})['scenes'][:3] + [{'lines': ['？']}]), [])) == 3
 old = short('2026-12-26', {5})
 old['scenes'][3]['els'] = [{'type': 'counter'}]

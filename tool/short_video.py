@@ -31,7 +31,7 @@ GEMINI_STYLE_38 = '台灣口音的國語，像財經節目主持人在解說：�
 # 2026-11-28：FB 短影音觀眾 45 歲以上占八成 → 語速放慢、咬字清楚、句子之間停一下
 GEMINI_STYLE = '用台灣口音的國語，語氣溫暖、自然，語速比一般聊天稍慢、咬字清楚，每句之間稍微停頓，像在跟朋友聊今天看到的新聞，不要像新聞主播，說：'
 # 傍晚獨立短片的完整版語音（使用者 2026-12-27 聽了 7 種，選「語氣_加強」：完整版模型＋這個風格＋有輕重的標點；輕量版念同樣的指示、再加速，使用者說「很奇怪」）。
-# 完整版每天 10 次，早上那支用 6–7 次，所以只給排前面的 3 支（每天輪流，clips.py solo_order），其餘照舊用輕量版
+# 完整版每天 10 次，早上那支用 6–7 次，所以只給 3 支（每天換時段，clips.py full_order），其餘照舊用輕量版
 GEMINI_STYLE_SOLO = '台灣口音的國語，像財經節目主持人在講今天最大的新聞：抑揚頓挫明顯，重點數字和轉折加重、拉高，節奏明快，最後一句收得肯定，完全照稿念，不加語助詞'
 SOLO_FULL_MAX = 3
 GEMINI_GAP = 21.0  # 免費額度每分鐘 3 次
@@ -916,7 +916,7 @@ def narrate(short, work):
     voice = short.get('voice', GEMINI_VOICE)
     texts = [''.join(sc['lines']) for sc in short['scenes']]
     models = (os.environ.get('GEMINI_MODELS', '').split(',') if os.environ.get('GEMINI_MODELS') else GEMINI_MODELS) if engine == 'gemini' else ['edge']
-    # 傍晚那支（"slot": "b"，2026-12-03）：不用 3.8，從 3.8 輕量版開始（獨立短片排前面的 3 支之後再換完整版，見 full_voice）——早上那支用 3.8 的 7 次，兩支各用各的模型額度，不互搶
+    # 傍晚那支（"slot": "b"，2026-12-03）：不用 3.8，從 3.8 輕量版開始（獨立短片其中 3 支之後再換完整版，見 full_voice）——早上那支用 3.8 的 7 次，兩支各用各的模型額度，不互搶
     if short.get('slot') == 'b' and engine == 'gemini' and not os.environ.get('GEMINI_MODELS'):
         models = [m for m in models if m != GEMINI_MODELS[0]]
     # 後台〈額度〉（2026-12-19）：記下這一支實際呼叫了幾次語音（快取的不算）、哪個模型用完，寫 work/tts-usage.json，main_v6 帶到 日期[-b]-tts.json
@@ -968,7 +968,7 @@ def narrate(short, work):
 
 
 def full_voice(texts, order, wavs, voice, work):
-    """傍晚獨立短片：照 order（clips.py pick 的順序）把前 SOLO_FULL_MAX 支換成完整版語音，回傳新的 wav 清單。
+    """傍晚獨立短片：照 order（clips.py full_order）把前 SOLO_FULL_MAX 支換成完整版語音，回傳新的 wav 清單。
     輕量版已經整批配好當保底：額度用完、連線出錯、數字念錯都留輕量版，不重配（不搶早上那支的額度），不會讓影片做不出來"""
     model, wavs, used, calls = GEMINI_MODELS[0], list(wavs), [], 0
     for i in order[:SOLO_FULL_MAX]:
