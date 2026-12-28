@@ -15,7 +15,8 @@ const fresh = () => {
 };
 let calls, up, dms, logs, reply;
 global.fetch = async (u, o) => { up.push([...o.body.keys()].join()); return { ok: true, status: 200, json: async () => ({ id: 'photo' + up.length }) }; };
-const go = (st, now) => F.run(st, { now, page: { id: 'P', token: 'tk' }, tell: async m => { dms.push(m); }, log: async (...a) => { logs.push(a); },
+let site = () => true;
+const go = (st, now) => F.run(st, { now, online: async a => site(a), page: { id: 'P', token: 'tk' }, tell: async m => { dms.push(m); }, log: async (...a) => { logs.push(a); },
   fb: { GRAPH: 'https://g', call: async (m, u, p) => { calls.push([m, u, p]); const r = reply && reply(m, u, p); if (r instanceof Error) throw r; return r || (m === 'GET' ? { data: [] } : { id: 'P_' + calls.length }); } } });
 const reset = () => { calls = []; up = []; dms = []; logs = []; reply = null; };
 const feed = () => calls.filter(c => c[0] === 'POST' && /\/feed$/.test(c[1]));
@@ -49,6 +50,13 @@ const feed = () => calls.filter(c => c[0] === 'POST' && /\/feed$/.test(c[1]));
   // 排好但紀錄沒存到：粉專上已經有就認它，不重複發
   st = fresh(); reset(); reply = (m, u) => /scheduled_posts$/.test(u) ? { data: [{ id: 'P_7', message: '標題 b\n\n第一段', scheduled_publish_time: T('28T18:00') / 1000 }] } : null;
   await go(st, T('28T09:00')); assert.ok(!feed().length && st.seen[ids[1]].fb.post === 'P_7');
+  // 網站上還沒有（或還是舊版）的不發，先發下一篇；全部都沒有就等下一次
+  st = fresh(); reset(); site = a => a.id !== ids[1]; await go(st, T('28T09:00')); assert.ok(/標題 a/.test(feed()[0][2].message) && !st.seen[ids[1]].fb);
+  st = fresh(); reset(); site = () => false; await go(st, T('28T09:00')); assert.ok(!feed().length && !dms.length); site = () => true;
+  { const a = F.queue(fresh(), T('28T09:00'))[0], f = global.fetch, page = (status, html) => { global.fetch = async () => ({ ok: status === 200, status, text: async () => html }); };
+    page(200, '<h1><span>標題</span> b</h1><p>第一段，接著講</p><figure></figure><p>第二段</p>'); assert.strictEqual(await F.online(a), true);
+    page(200, '<h1>標題 b</h1><p>第一段，接著講</p>'); assert.strictEqual(await F.online(a), false); page(404, ''); assert.strictEqual(await F.online(a), false);
+    page(503, ''); await assert.rejects(F.online(a), /503/); global.fetch = f; }
   // 太晚才跑到：21 點前直接發，之後留到明天；關掉就不發
   st = fresh(); reset(); await go(st, T('28T17:55')); assert.ok(feed()[0][2].scheduled_publish_time === undefined && feed()[0][2].published === undefined);
   st = fresh(); reset(); await go(st, T('28T21:30')); assert.strictEqual(feed().length, 0);

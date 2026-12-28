@@ -2609,7 +2609,7 @@ async function renderMQueue(force) {
     + '<li>每天最多 ' + (set.per_day || 1) + ' 篇，早上 ' + mSlotTxt(set.post_hour || 7) + ' 起上線，最晚跟當天日報的網站更新一起出現</li>'
     + '<li>同一天有兩支新片時，第二篇自動排到隔天，依此類推</li>'
     + '<li>沒有新片的日子，用兩個頻道的舊片找題目，新片永遠先寫</li>'
-    + (fb ? '<li>Facebook 每天 ' + mSlotTxt(fb.hour) + ' 發一篇，先寫好的先發，發出前會再查一次內容有沒有過期</li><li>哪天沒寫出新的，就用排隊的文章補上</li><li>某一篇不想發：在 Meta 商業套件刪掉那則排程，不會再排回去</li>' : '')
+    + (fb ? '<li>Facebook 每天 ' + mSlotTxt(fb.hour) + ' 發一篇，先寫好的先發，發出前會再查一次內容有沒有過期</li><li>Facebook 發的每一篇，網站和後台都有同一篇，網站上還沒有的不會發</li><li>哪天沒寫出新的，就用排隊的文章補上</li><li>某一篇不想發：在 Meta 商業套件刪掉那則排程，不會再排回去</li>' : '')
     + '<li>想改寫：跟 Claude 說哪一篇就好，已經排好的貼文會跟著換</li></ul></div>';
   const fbRow = (when, head, tag, link) => '<li><span class="mo-fw">' + when + '</span><b>' + esc(head) + '</b><span class="tag ' + tag[0] + '">' + tag[1] + '</span>' + (link || '') + '</li>';
   const fbCard = !fb ? '' : '<div class="card"><h2>Facebook　<span class="note">早上五分鐘粉專・每天 ' + mSlotTxt(fb.hour) + '</span></h2>' + (fb.on ? '' : '<p>目前關掉，不會發</p>') + '<ul class="mo-fb">'

@@ -36,6 +36,15 @@ function today(st, now, set = settings()) {
   return { day, set: id, a: id ? supply.articles(ROOT, now).find(a => a.id === id) : queue(st, now, set)[0] };
 }
 
+// 網站上那一頁和貼文是不是同一篇：標題和每一段都要在（使用者 2026-12-28：「放在FB的文章，也都要同步放在後台跟網站上」；後台讀的是網站的清單）
+async function online(a) {
+  const r = await fetch(SITE + '/supply/' + a.slot + '/?t=' + Date.now());
+  if (r.status === 404) return false;
+  if (!r.ok) throw new Error('網站回 ' + r.status + '，這次先不排');
+  const bare = s => s.replace(/\s/g, ''), t = bare((await r.text()).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'));
+  return [a.title, ...a.blocks.filter(b => b.p).map(b => b.p)].every(p => t.includes(bare(p)));
+}
+
 async function upload(fb, page, file, later) {
   const form = new FormData();
   form.set('source', new Blob([fs.readFileSync(file)], { type: 'image/jpeg' }), path.basename(file));
@@ -93,6 +102,9 @@ async function run(st, o) {
     st.seen[t.set].fb = { day: t.day, at: new Date(n.at).toISOString(), v: ver(t.a), post: n.post }; console.log('文章改過，換成新的：' + t.a.title);
   } else if (h >= FROM && h < LATE) {
     if (!t.a) { console.log('沒有可以發的文章'); if (st.fb_empty !== t.day) { st.fb_empty = t.day; await tell('⚠️ 供應鏈分析今天沒有文章可以發到 Facebook，庫存用完了'); } if (err) throw err; return; }
+    t.a = null;
+    for (const a of queue(st, now, set)) { if (await (o.online || online)(a)) { t.a = a; break; } console.log('網站上還不是這一版，先不發：' + a.title); }
+    if (!t.a) { console.log('等網站更新，下一次再排'); if (err) throw err; return; }
     const at = plan - now >= GAP ? plan : now, n = await create(fb, page, t.a, at, now);
     st.seen[t.a.id].fb = { day: t.day, at: new Date(n.at).toISOString(), v: ver(t.a), post: n.post };
     const left = queue(st, now, set).length;
@@ -122,4 +134,4 @@ async function main([cmd]) {
 }
 
 if (require.main === module) main(process.argv.slice(2)).catch(e => { console.error(e.message); process.exit(1); });
-module.exports = { run, queue, today, message, comment, ver };
+module.exports = { online, run, queue, today, message, comment, ver };
