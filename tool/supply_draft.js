@@ -15,7 +15,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '
 const files = x => { const base = path.basename(x.notes); return { notes: x.notes, article: 'notes/watch/' + base, research: 'notes/watch/research/' + base }; };
 const nums = s => String(s).replace(/(\d)[,，](?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) || [];
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
-const MAX_PARA = 260;  // 手機約 13 行，2026-12-28 認可的美光那篇最長 233 字。使用者 2026-12-28：「要有逗號」「講了一些就換一句講，沒有將故事串聯起來」→ 段落裡不能斷行
+const MAX_PARA = 180;  // 手機約 9 行，沒有句號，太長會一口氣講到底。使用者 2026-12-28：「要有逗號」「講了一些就換一句講，沒有將故事串聯起來」→ 段落裡不能斷行
 
 // 查證紀錄的四塊，標題照抄（2026-12-28 使用者：「整體完完全全不夠深入」，之前的來源幾乎都是新聞，查到的判斷也沒寫進文章）
 const PARTS = ['查到的', '自己算的', '我推的', '反面的證據'];
@@ -36,7 +36,9 @@ function issues(md, research, id, past = []) {
   if (/!\[/.test(text)) out.push('圖的寫法不對，單獨一行 ![替代文字](1.webp)');
   if (/[#＃]\S|\p{Extended_Pictographic}/u.test(text)) out.push('不要 hashtag 和 emoji');
   const para = a.blocks.map(b => b.p || ''), show = l => l.map(p => p.slice(0, 14) + '…').join('、');
-  if (/。/.test(a.title) || para.some(p => /。\s*$/.test(p))) out.push('標題和段尾不要用句號（段落中間可以）');
+  // 使用者 2026-12-19：「連中間的句號也不要，改成逗號」；2026-12-28 放寬過一次，他看了說「句號的問題還是有」
+  const dot = [a.title, ...para].filter(p => p.includes('。'));
+  if (dot.length) out.push('不要句號，接著講的用逗號，換一件事就分段：' + show(dot));
   const cut = para.filter(p => p.includes('\n')), long = para.filter(p => p.length > MAX_PARA), flat = para.filter(p => p.length > 40 && !p.includes('，'));
   if (cut.length) out.push('段落裡不要斷行，用逗號接著講：' + show(cut));
   if (flat.length) out.push('這幾段沒有逗號：' + show(flat));

@@ -26,7 +26,7 @@
 | [test_project.mjs](test_project.mjs) | 手動、[docs.yml](../.github/workflows/docs.yml) | 日曆專案從提案走到報結果，一天一天模擬；沒按「可以送」就不會送；Telegram 按鈕；不連網路 |
 | [test_calendar.js](test_calendar.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 日曆的資料完整、每個節日祝福都有專案、按鈕只改該改的那一個字；不連網路 |
 | [test_email_c.js](test_email_c.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 信件 C 版（2026-12-19）：今天一句話、三張卡片、每則重排（對你的影響＋接下來看）、市場數字移到新聞後面、按鈕拿掉；解析不出來照原樣放；用 issues/2026-12-19，不連網路 |
-| [no_period.js](no_period.js) | send_mail、pdf_layout、telegram、facebook、short_post | 中文句尾不放句號（使用者 2026-12-19）：每段、每行最後的「。」拿掉，段落中間保留，英文句點不動 |
+| [no_period.js](no_period.js) | send_mail、pdf_layout、telegram、facebook、short_post | 中文句尾不放句號（使用者 2026-12-19）：每段、每行最後的「。」拿掉，段落中間改成逗號，英文句點不動 |
 | [test_no_period.js](test_no_period.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 句尾句號：no_period 本身、信件、網頁、PDF、短影音說明文字、LINE 卡片；不連網路 |
 | [test_admin_nav.js](test_admin_nav.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 後台左邊選單：每一頁都要在選單的某一項裡、只出現一次、有名字，最多 8 項（2026-12-25，之前有 8 頁只能打網址才到得了）；不連網路 |
 | [test_admin_find.js](test_admin_find.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 後台三格共用的搜尋（`site/admin/find.js`）：每一頁都搜得到、名字和選單一樣、影片合併成一支、權限、搜尋的字和讀者名單不送出去也不存起來（2026-12-25）；不連網路 |
