@@ -28,7 +28,7 @@
 
 文章可以放圖（2026-12-28，使用者要文章配分析圖）：在要放的位置單獨寫一行 `![替代文字]` 緊接 `(2.webp)`，前後空一行，圖檔放 `notes/watch/pics/影片ID/`；封面是同名的 `.jpg`（1280×720）。網站、後台的全文會照位置顯示，Telegram 私訊只送文字。鳳凰城那篇是第一篇，畫法：一張一句話、立體場景、墨藍配暖黃，字要跟短影音一樣白話。每天的排程會一起寫好 `draw.json`，推上 main 後 watch.yml 在雲端畫圖、存回 main、觸發部署；有問題的那張連同文章裡的位置一起拿掉，Telegram 會說少了幾張
 
-寫法的範本是美光那篇（[routine/supply-example-3.md](../routine/supply-example-3.md)，使用者 2026-12-28：「可以，照這個改」）：學它挖多深，不照抄句型。之前的範本 [supply-example-2.md](../routine/supply-example-2.md)（無人車）和 [supply-example.md](../routine/supply-example.md)（鳳凰城，使用者親自改的）留著對照，排程不再讀。一篇連貫的文章、不分小標、網站和 FB 同一篇。更早的文章有些還有小標，沒有動
+語氣的範本是 [routine/supply-example-4.md](../routine/supply-example-4.md)，深度的範本是舊美光那篇（[routine/supply-example-3.md](../routine/supply-example-3.md)，使用者 2026-12-28：「可以，照這個改」）：學它挖多深，不照抄句型。之前的範本 [supply-example-2.md](../routine/supply-example-2.md)（無人車）和 [supply-example.md](../routine/supply-example.md)（鳳凰城，使用者親自改的）留著對照，排程不再讀。一篇連貫的文章、不分小標、網站和 FB 同一篇。更早的文章有些還有小標，沒有動
 
 圖文的規範（寫完用來檢查的五個問題、題目類型、九種版型、配色、各平台尺寸、自動跑時遇到問題怎麼辦）只有一份：[research/supply-style.json](../research/supply-style.json)，後台〈供應鏈分析 › 製作方式〉照它顯示。圖用 [tool/supply_art.js](../tool/supply_art.js) 畫：每篇寫一份 `notes/watch/pics/影片ID/draw.json`，選版型、選道具、填字（寫法看 [tool/supply_kinds.js](../tool/supply_kinds.js)），位置由程式排；鳳凰城那篇是手工畫的 `draw.js`。`node tool/supply_art.js 影片ID` 一次輸出網站的橫式和 FB、YouTube 的正方形（`social/`）。
 
@@ -111,6 +111,13 @@
 - 它推翻一個之前的判斷：lieflat 同題同事實比較，真人和 AI 的數字量沒有差，使用者親手改的兩篇，每千字的數字也比我們寫的多，所以「數字太密」是好不好讀的問題，不是 AI 味
 - sepia 細讀的 169 篇台灣報導，用總結收尾的只有 7 篇
 - 限制：[qu-ai-wei](https://github.com/LifelongLazyLearner/qu-ai-wei) 試過好幾種改稿方法，盲評沒有一種穩定變好，評審也是 AI，所以裝了不等於就像真人，還是以使用者讀的感覺為準
+
+**自己評分**（2026-12-29，使用者：「你自己去評分好不好」）：兩關都過才上線，不用他每篇看
+
+- 程式量翻譯腔：每千字的連接詞和代名詞，各 13 個以下（[tool/supply_draft.js](../tool/supply_draft.js) 的 `tone`）。真人 3 篇是 8.2 到 8.6 和 2.5 到 9.2，他認可的無人車、鳳凰城、AI 寫程式定稿兩項都在 9 以下；亞馬遜前四版（他說過「很AI」的那篇）代名詞 16.6 到 18.3
+- 抓不到的：他說很 AI 的舊美光兩項都正常，毛病是一篇講八件事；鳳凰城他第一次給的改寫版代名詞 15.8，會被誤擋。所以界線放寬，只當其中一關
+- 評分表：[speak-human-tw](https://github.com/Raymondhou0917/speak-human-tw)（MIT）的五項加「只講一件事」，滿分 60，48 分以上、沒有一項低於 7。自己評自己會偏高，所以每項要先抄出最差的一句
+- 語氣範本 [supply-example-4.md](../routine/supply-example-4.md) 是他說「像」的那個開頭，舊美光那篇只學深度
 
 **盲測的結果，和它不能證明的事**：讓 Gemini 比同題目的新舊稿（左右對調，部分因免費額度沒回），推論比較嚴密 7 次有 5 次選新稿；比較像真人 7 次只有 3 次選新稿，但它也把真人寫的同題貼文 8 次都判成比較像 AI，所以這一題它不準。只換排版（分段或一行一句）分數一樣。所以「像不像真人」以使用者讀的感覺為準，不要拿模型評分當證據
 

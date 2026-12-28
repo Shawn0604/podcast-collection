@@ -73,6 +73,10 @@ bad('3 件', '4 件', /找不到：4/); bad('3 件', '3 件', /找不到：3/, '
 bad('，第二行', '\n\n◆ 小標', /小標/); bad('第二行', '第二行。', /句號/); bad('？，第二行', '。第二行', /不要句號/); bad('？，第二行', '？\n第二行', /不要斷行/); bad(para, para.replace(/，/g, ''), /沒有逗號/); bad(para, Array(4).fill(para).join('，'), /超過 180 字/); bad('https://b.test/2', 'https://www.a.test/2', /2 個不同網站/);
 bad('直述句標題', '直述句標題？', /標題/); bad(Array(12).fill(para).join('\n\n'), line, /內文要/); bad('watch?v=fffffffffff', 'watch?v=x', /原影片/);
 assert.ok(/沒有查證紀錄/.test(D.issues(flow, '', 'fffffffffff').join()));
+// 2026-12-29 自己評分：每句都補「它」、每段都用連接詞開頭是翻譯腔；別人的原話不算；他說「像」的那段要過
+{ const it = flow.split(line).join('它這一行剛好二十個字用來湊滿它的字數'); assert.ok(/翻譯腔，代名詞/.test(D.issues(it, proof, 'fffffffffff').join())); } { const it = flow.split(line).join('不過所以這一行剛好二十個字用來湊滿'); assert.ok(/翻譯腔，連接詞/.test(D.issues(it, proof, 'fffffffffff').join())); }
+assert.ok(!/翻譯腔/.test(D.issues(flow.replace('第二行', '他說「' + '它們這些'.repeat(9) + '」'), proof, 'fffffffffff').join()));
+assert.ok(D.tone(fs.readFileSync(path.join(__dirname, '../routine/supply-example-4.md'), 'utf8').split('\n\n').slice(2).join('')).every(([, v]) => v <= 13));
 // 整條流程：筆記 → next → 檢查沒過不排 → done 排進下一個早上；重寫的留在原本那天
 const { spawnSync } = require('child_process'), sd = (...a) => spawnSync(process.execPath, [path.join(__dirname, 'supply_draft.js'), ...a], { env: Object.assign({}, process.env, { SUPPLY_ROOT: root }), encoding: 'utf8' }), state = () => JSON.parse(fs.readFileSync(path.join(root, 'state/watch.json'), 'utf8')).seen;
 put('state/watch.json', JSON.stringify({ seen: { x: { slot: '2026-01-01' } } }));

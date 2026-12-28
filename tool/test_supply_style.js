@@ -26,7 +26,7 @@ fs.readdirSync(path.join(root, 'notes/watch/pics')).forEach(id => {
 });
 // 查證版的每一篇、範本都沒有句號（使用者 2026-12-28：「句號的問題還是有」）
 P.articles(root, 0, true).filter(a => a.meta.style === 'research').forEach(a => assert.ok(![a.title, ...a.blocks.map(b => b.p || '')].join('').includes('。'), a.id + ' 有句號'));
-assert.ok(!fs.readFileSync(path.join(root, 'routine/supply-example-3.md'), 'utf8').includes('。'), '範本有句號');
+for (const n of [3, 4]) assert.ok(!fs.readFileSync(path.join(root, 'routine/supply-example-' + n + '.md'), 'utf8').includes('。'), '範本有句號');
 // 排程沒有人看著，該擋的要真的擋得下來
 const bad = (o, re) => assert.ok(A.problems('QHU1URoa2JQ', [A.load(A.DEMO)[0], require('./supply_kinds')(A.KIT).page(Object.assign({ kind: 'row', title: ['測試'], items: [{ prop: 'dc', name: '名稱' }], src: '來源' }, o))]).some(x => re.test(x)), String(re));
 bad({ title: ['用了 98765 度電'] }, /找不到：98765/); bad({ src: '' }, /沒有出處/); bad({ title: ['字'.repeat(40), '字'.repeat(40)] }, /字太多/); bad({ title: ['結束。'] }, /句號/);

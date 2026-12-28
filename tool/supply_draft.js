@@ -21,6 +21,10 @@ const MAX_PARA = 180;  // 手機約 9 行，沒有句號，太長會一口氣講
 const PARTS = ['查到的', '自己算的', '我推的', '反面的證據'];
 // 每篇最後一段。舊四篇有三篇用「接下來要觀察的事」收尾，讀起來像套公式，跟以前任何一篇有 8 個字一樣就要改
 const SAME = 8;
+// 翻譯腔（2026-12-29，使用者：「你自己去評分好不好」）：每千個中文字有幾個連接詞、幾個代名詞。真人 3 篇和他認可的文章兩項都在 10 以下，
+// 亞馬遜前四版（他說過很 AI）代名詞 16.6 到 18.3。樣本小，界線放寬到 13，只抓明顯的；一篇講太多件事這裡抓不到，靠指令裡的評分表
+const TONE = { '連接詞（但、不過、所以、還是）': /但|不過|所以|因為|而且|如果|就算|還是/g, '代名詞（它、這些、那筆）': /它|他們?|這些|這個|這次|那些|那筆/g }, TONE_MAX = 13;
+const tone = text => { const n = (text.match(/[\u4e00-\u9fff]/g) || []).length || 1; return Object.entries(TONE).map(([k, re]) => [k, Math.round((text.match(re) || []).length / n * 10000) / 10]); };
 const ending = md => (supply.parse(md).blocks.filter(b => b.p).pop() || { p: '' }).p.replace(/\s/g, '');
 const others = (st, id) => Object.entries(st.seen).filter(([k, x]) => k !== id && x.file && !x.todo && fs.existsSync(path.join(ROOT, x.file))).map(([, x]) => read(x.file)).filter(m => supply.parse(m).meta.style === 'research');
 function repeated(a, b) { for (let i = 0; i + SAME <= a.length; i++) { const s = a.slice(i, i + SAME); if (!/[0-9A-Za-z]{3}/.test(s) && b.includes(s)) return s; } return ''; }
@@ -39,6 +43,8 @@ function issues(md, research, id, past = []) {
   // 使用者 2026-12-19：「連中間的句號也不要，改成逗號」；2026-12-28 放寬過一次，他看了說「句號的問題還是有」
   const dot = [a.title, ...para].filter(p => p.includes('。'));
   if (dot.length) out.push('不要句號，接著講的用逗號，換一件事就分段：' + show(dot));
+  // 引號裡是別人的原話，不算
+  for (const [k, v] of tone(para.join('').replace(/「[^」]*」/g, ''))) if (v > TONE_MAX) out.push('翻譯腔，' + k + '每千字 ' + v + ' 個，要 ' + TONE_MAX + ' 以下，真人大約 3 到 9 個：能省的主詞就省，前後接得上就不用連接詞');
   const cut = para.filter(p => p.includes('\n')), long = para.filter(p => p.length > MAX_PARA), flat = para.filter(p => p.length > 40 && !p.includes('，'));
   if (cut.length) out.push('段落裡不要斷行，用逗號接著講：' + show(cut));
   if (flat.length) out.push('這幾段沒有逗號：' + show(flat));
@@ -89,7 +95,7 @@ function main([cmd, id]) {
     } catch (e) { bad.push('draw.json 讀不懂：' + e.message); }
   }
   if (bad.length) { console.log('還不能上線：\n- ' + bad.join('\n- ')); process.exitCode = 1; return; }
-  if (cmd === 'check') return console.log('檢查通過');
+  if (cmd === 'check') { console.log('檢查通過'); return console.log(tone(supply.parse(md).blocks.map(b => b.p || '').join('').replace(/「[^」]*」/g, '')).map(([k, v]) => k + '每千字 ' + v + ' 個').join('，')); }
   const slot = x.slot || (W.nextSlot(st) || {}).iso;
   if (!slot) throw new Error('30 天內的早上都排滿了');
   fs.writeFileSync(path.join(ROOT, f.article), md);
@@ -104,4 +110,4 @@ function main([cmd, id]) {
 }
 
 if (require.main === module) { try { main(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exit(1); } }
-module.exports = { issues };
+module.exports = { issues, tone };
