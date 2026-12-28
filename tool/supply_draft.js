@@ -24,6 +24,7 @@ function issues(md, research, id) {
   else if (a.title.length < 12 || a.title.length > 28 || /[？?！!]/.test(a.title)) out.push('標題要 12–28 字的直述句（現在 ' + a.title.length + ' 字）');
   if (n < lo || n > hi) out.push('內文要 ' + lo + '–' + hi + ' 字（現在 ' + n + ' 字）');
   if (a.blocks.some(b => b.h || b.ul)) out.push('不要小標（◆）和列點（・）');
+  if (/!\[/.test(text)) out.push('圖的寫法不對，單獨一行 ![替代文字](1.webp)');
   if (/[#＃]\S|\p{Extended_Pictographic}/u.test(text)) out.push('不要 hashtag 和 emoji');
   const para = a.blocks.map(b => b.p || ''), show = l => l.map(p => p.slice(0, 14) + '…').join('、');
   if (/。/.test(a.title) || para.some(p => /。\s*$/.test(p))) out.push('標題和段尾不要用句號（段落中間可以）');
@@ -57,6 +58,8 @@ function main([cmd, id]) {
   const raw = read(f.article).replace(/^<!--.*-->\n/, ''), cut = raw.search(/^資料來源/m);
   const body = W.polish(noPeriod.tail(cut < 0 ? raw : raw.slice(0, cut))).trim(), md = '<!-- ' + JSON.stringify(meta) + ' -->\n' + body + '\n\n' + (cut < 0 ? '' : raw.slice(cut).trim()) + '\n';
   const research = fs.existsSync(path.join(ROOT, f.research)) ? read(f.research) : '', bad = issues(md, research, id);
+  const lost = supply.parse(md).blocks.filter(b => b.img && !fs.existsSync(path.join(ROOT, supply.picFile(id, b.img)))).map(b => b.img);
+  if (lost.length) bad.push('找不到圖檔：' + lost.join('、'));
   if (bad.length) { console.log('還不能上線：\n- ' + bad.join('\n- ')); process.exitCode = 1; return; }
   if (cmd === 'check') return console.log('檢查通過');
   const slot = x.slot || (W.nextSlot(st) || {}).iso;

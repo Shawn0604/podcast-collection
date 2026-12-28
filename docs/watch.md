@@ -26,6 +26,8 @@
 
 `state/watch.json` 有 watch.yml 和雲端排程兩邊會改，git 照 `.gitattributes` 用 `node tool/watch.js merge` 逐支影片合併（2026-12-28 第一次試跑時撞到衝突，筆記沒存進去還顯示成功）；要先跑 `git config merge.watch.driver 'node tool/watch.js merge %O %A %B'`，沒跑就是一般的文字合併。watch.yml 推不回 main 會變紅
 
+文章可以放圖（2026-12-28，使用者要文章配分析圖）：在要放的位置單獨寫一行 `![替代文字](2.webp)`，前後空一行，圖檔放 `notes/watch/pics/影片ID/`；封面是同名的 `.jpg`（1280×720）。網站、後台的全文會照位置顯示，Telegram 私訊只送文字。鳳凰城那篇是第一篇，畫法：一張一句話、立體場景、墨藍配暖黃，字要跟短影音一樣白話。現在圖是手動做的，每天的排程還不會自己畫
+
 2026-12-28 以前的文章是 Gemini 照筆記寫的整理版，頁尾寫「未另行查證」；第一行資料有 `"style":"research"` 的才是查證版，頁尾列出資料來源
 
 ## 文筆的依據

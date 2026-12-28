@@ -12,6 +12,11 @@ const crypto = require('crypto');
 const PATH = '/supply/';
 const slotTime = (slot, hour) => Date.parse(slot + 'T' + String(hour).padStart(2, '0') + ':00:00+08:00');
 
+// 文章裡單獨一行「![替代文字](圖檔名)」：圖放在 notes/watch/pics/影片ID/，網站照那個位置放（使用者 2026-12-28 要文章配分析圖）
+const PIC = /^!\[(.*?)\]\(([\w-]+\.(?:webp|png|jpg))\)$/;
+const noPics = md => md.replace(/^!\[.*\]\(.*\)\n+/gm, '');  // 只要文字的地方用（Telegram 私訊）
+const picFile = (id, name) => 'notes/watch/pics/' + id + '/' + name;
+
 // 文章檔 → { title, lead, blocks:[{ h } | { p } | { ul:[…] }], source, refs:[{ name, url }], meta }
 // 2026-12-28 起的查證版（meta.style 是 research）：連續幾行是一組，存成同一個 p（用換行隔開）；「資料來源：」後面每行「名稱｜網址」
 // 兩種寫法都吃得下：故事版（段落）和 12/20 以前的列點版（・開頭）；「---」或「資料來源」以後是出處，頁面自己排
@@ -40,7 +45,9 @@ function parseResearch(text, meta) {
   let open = false;  // 空行就是一組結束
   body.forEach((l, i) => {
     if (!l || i === ti) { open = false; return; }
-    if (/^◆/.test(l)) { blocks.push({ h: l.replace(/^◆\s*/, '') }); open = false; }
+    const pic = l.match(PIC);
+    if (pic) { blocks.push({ img: pic[2], alt: pic[1] }); open = false; }
+    else if (/^◆/.test(l)) { blocks.push({ h: l.replace(/^◆\s*/, '') }); open = false; }
     else if (/^・/.test(l)) { blocks.push({ ul: [l.replace(/^・\s*/, '')] }); open = false; }
     else if (open) blocks[blocks.length - 1].p += '\n' + l;
     else { blocks.push({ p: l }); open = true; }
@@ -67,10 +74,16 @@ function build(o) {
   const list = articles(ROOT, o.now, o.all);
   const dir = path.join(OUT, 'supply');
   fs.mkdirSync(dir, { recursive: true });
-  list.forEach(a => { if (a.pic) fs.copyFileSync(path.join(ROOT, a.pic), path.join(dir, a.slot + '.jpg')); });
+  // 圖的網址帶內容指紋：換圖以後不會看到瀏覽器存著的舊圖
+  const put = (from, name) => { const b = fs.readFileSync(path.join(ROOT, from)); fs.writeFileSync(path.join(dir, name), b); return PATH + name + '?v=' + crypto.createHash('sha1').update(b).digest('hex').slice(0, 8); };
+  list.forEach(a => {
+    if (a.pic) a.src = put(a.pic, a.slot + '.jpg');
+    a.blocks = a.blocks.filter(b => !b.img || fs.existsSync(path.join(ROOT, picFile(a.id, b.img))));
+    a.blocks.forEach(b => { if (b.img) b.src = put(picFile(a.id, b.img), a.slot + '-' + b.img); });
+  });
 
   const url = a => PATH + a.slot + '/', yt = a => 'https://www.youtube.com/watch?v=' + a.id;
-  const img = a => a.pic ? PATH + a.slot + '.jpg' : 'https://i.ytimg.com/vi/' + a.id + '/hqdefault.jpg';
+  const img = a => a.src || 'https://i.ytimg.com/vi/' + a.id + '/hqdefault.jpg';
   const chars = a => a.blocks.reduce((n, b) => n + (b.h || b.p || (b.ul || []).join('')).length, 0);
   const mins = a => Math.max(1, Math.round(chars(a) / 350));
   // pic、lead、mins：後台〈供應鏈分析〉照網站的版面顯示（2026-12-24）
@@ -97,6 +110,7 @@ function build(o) {
     const more = list.filter(x => x !== a).slice(0, 3);
     let first = true;
     const body = a.blocks.map(b => {
+      if (b.img) return '<figure class="sa-fig"><a href="' + b.src + '" target="_blank" rel="noopener"><img src="' + b.src + '" alt="' + esc(b.alt) + '" loading="lazy" width="1684" height="1190"></a></figure>';
       if (b.h) return '<h2>' + esc(b.h) + '</h2>';
       if (b.ul) return '<ul>' + b.ul.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
       const c = first ? ' class="sa-lead"' : ''; first = false; return '<p' + c + '>' + esc(b.p).replace(/\n/g, '<br>') + '</p>';
@@ -117,4 +131,4 @@ function build(o) {
 }
 
 module.exports = build;
-Object.assign(module.exports, { articles, parse, slotTime, PATH });
+Object.assign(module.exports, { articles, parse, slotTime, PATH, noPics, picFile });

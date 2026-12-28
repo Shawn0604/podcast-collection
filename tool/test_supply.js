@@ -47,10 +47,20 @@ put('state/watch.json', JSON.stringify({ seen: { fffffffffff: { file: 'notes/wat
 S({ OUT: out, ROOT: root, SITE: 'https://x.test', now: Date.parse('2026-12-26T08:00:00+08:00'), write: (l, p) => { pages[p.path] = p; }, head: (c, x, l) => x + l, esc, crumbs: x => x, dateText: d => d });
 const fh = pages['/supply/2026-12-25/'].html;
 assert.ok(fh.includes('有人問 3 件事？<br>第二行') && fh.includes('查證 3 個來源') && fh.includes('甲 &lt;b&gt;</a>') && !fh.includes('javascript:') && !fh.includes('sa-src') && !fh.includes('未另行查證'));
+// 文章裡的圖：放在寫的那個位置、換行和特殊字元不出錯、檔案不在就不放；私訊不帶圖的語法；字數不算圖
+const withPic = good.replace('\n\n' + para, '\n\n![說明 <b>](1.webp)\n\n![不在](9.webp)\n\n' + para);
+put('notes/watch/f.md', withPic); put('notes/watch/pics/fffffffffff/1.webp', '圖');
+S({ OUT: out, ROOT: root, SITE: 'https://x.test', now: Date.parse('2026-12-26T08:00:00+08:00'), write: (l, p) => { pages[p.path] = p; }, head: (c, x, l) => x + l, esc, crumbs: x => x, dateText: d => d });
+const ph = pages['/supply/2026-12-25/'].html;
+assert.ok(/第二行<\/p><figure class="sa-fig"><a href="\/supply\/2026-12-25-1\.webp\?v=\w{8}"[^>]*><img [^>]*alt="說明 &lt;b&gt;"[^>]*><\/a><\/figure><p>/.test(ph) && !ph.includes('9.webp') && !ph.includes('!['), '圖要放在寫的位置');
+assert.ok(fs.existsSync(path.join(out, 'supply', '2026-12-25-1.webp')));
+assert.strictEqual(S.noPics(withPic), good);
+put('notes/watch/f.md', good);
 // 撰稿檢查：合格的過；每一種問題都抓得到（上面那篇第一段有斷行，是測頁面用的，這裡接起來）
 const flow = good.replace('？\n第二行', '？，第二行');
 const D = require('./supply_draft'), bad = (from, to, re, research = '3') => { const r = D.issues(flow.replace(from, to), research, 'fffffffffff').join('\n'); assert.ok(re.test(r), re + ' 沒抓到：' + r); };
 assert.deepStrictEqual(D.issues(flow, '查到 3 件', 'fffffffffff'), []);
+bad('\n\n' + para, '\n\n![說明](1.gif)\n\n' + para, /圖的寫法不對/); assert.deepStrictEqual(D.issues(flow.replace('\n\n' + para, '\n\n![說明](1.webp)\n\n' + para), '3', 'fffffffffff'), []);
 bad('3 件', '4 件', /找不到：4/); bad('3 件', '3 件', /找不到：3/, '13、30、3.5'); bad('第二行', '這支影片說', /不要提到影片/); bad('第二行', '測試頻道', /不要提到影片/);
 bad('，第二行', '\n\n◆ 小標', /小標/); bad('第二行', '第二行。', /句號/); assert.deepStrictEqual(D.issues(flow.replace('？，第二行', '。第二行'), '3', 'fffffffffff'), []); bad('？，第二行', '？\n第二行', /不要斷行/); bad(para, para.replace(/，/g, ''), /沒有逗號/); bad(para, para + '，' + para + '，' + para, /超過 180 字/); bad('https://b.test/2', 'https://www.a.test/2', /2 個不同網站/);
 bad('直述句標題', '直述句標題？', /標題/); bad(Array(5).fill(para).join('\n\n'), line, /內文要/); bad('watch?v=fffffffffff', 'watch?v=x', /原影片/);
