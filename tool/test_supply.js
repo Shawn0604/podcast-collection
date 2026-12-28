@@ -60,7 +60,7 @@ put('notes/watch/f.md', good);
 const flow = good.replace('？\n第二行', '？，第二行');
 const D = require('./supply_draft'), bad = (from, to, re, research = '3') => { const r = D.issues(flow.replace(from, to), research, 'fffffffffff').join('\n'); assert.ok(re.test(r), re + ' 沒抓到：' + r); };
 assert.deepStrictEqual(D.issues(flow, '查到 3 件', 'fffffffffff'), []);
-bad('\n\n' + para, '\n\n![說明](1.gif)\n\n' + para, /圖的寫法不對/); assert.deepStrictEqual(D.issues(flow.replace('\n\n' + para, '\n\n![說明](1.webp)\n\n' + para), '3', 'fffffffffff'), []);
+bad('\n\n' + para, '\n\n![說明](1.gif)\n\n' + para, /圖的寫法不對/); assert.deepStrictEqual(D.issues(flow.replace('\n\n' + para, '\n\n◆ 小標\n\n![說明](1.webp)\n\n' + para), '3', 'fffffffffff'), [], '有配圖的文章可以用小標'); assert.deepStrictEqual(D.issues(flow.replace('\n\n' + para, '\n\n![說明](1.webp)\n\n' + para), '3', 'fffffffffff'), []);
 bad('3 件', '4 件', /找不到：4/); bad('3 件', '3 件', /找不到：3/, '13、30、3.5'); bad('第二行', '這支影片說', /不要提到影片/); bad('第二行', '測試頻道', /不要提到影片/);
 bad('，第二行', '\n\n◆ 小標', /小標/); bad('第二行', '第二行。', /句號/); assert.deepStrictEqual(D.issues(flow.replace('？，第二行', '。第二行'), '3', 'fffffffffff'), []); bad('？，第二行', '？\n第二行', /不要斷行/); bad(para, para.replace(/，/g, ''), /沒有逗號/); bad(para, para + '，' + para + '，' + para, /超過 180 字/); bad('https://b.test/2', 'https://www.a.test/2', /2 個不同網站/);
 bad('直述句標題', '直述句標題？', /標題/); bad(Array(5).fill(para).join('\n\n'), line, /內文要/); bad('watch?v=fffffffffff', 'watch?v=x', /原影片/);
