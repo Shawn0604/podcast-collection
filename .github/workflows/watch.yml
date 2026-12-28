@@ -53,6 +53,17 @@ jobs:
           set -o pipefail
           node tool/supply_art.js auto | tee /tmp/art
           if grep -q '^drew=1' /tmp/art; then echo "drew=1" >> "$GITHUB_OUTPUT"; fi
+      # 排在做筆記前面：筆記一做就快 20 分鐘，不能拖到發文和留言（2026-12-28 第一篇的留言因此晚了 22 分鐘）
+      - name: 發 Facebook
+        id: fb
+        if: ${{ always() && inputs.dry != 'yes' }}
+        continue-on-error: true   # 排不進去先把其他結果存好，最後一步再讓這次變紅；下一次跑會再試
+        env:
+          THREADS_KEY: ${{ secrets.THREADS_KEY }}   # 解開 state/facebook_token.enc
+          SEND_API_KEY: ${{ secrets.SEND_API_KEY }} # 寫後台的社群紀錄
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
+        run: node tool/supply_fb.js run
       - name: 整理新片
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -65,16 +76,6 @@ jobs:
           VIDEO: ${{ inputs.video }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = push ]; then node tool/watch.js tell; elif [ -n "$VIDEO" ]; then node tool/watch.js video "$VIDEO"; else node tool/watch.js; fi
-      - name: 發 Facebook
-        id: fb
-        if: ${{ always() && inputs.dry != 'yes' }}
-        continue-on-error: true   # 排不進去先把其他結果存好，最後一步再讓這次變紅；下一次跑會再試
-        env:
-          THREADS_KEY: ${{ secrets.THREADS_KEY }}   # 解開 state/facebook_token.enc
-          SEND_API_KEY: ${{ secrets.SEND_API_KEY }} # 寫後台的社群紀錄
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
-        run: node tool/supply_fb.js run
       - name: 推回 main
         if: always()
         run: |
