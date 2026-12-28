@@ -23,9 +23,8 @@ function issues(md, research, id) {
   if (!a.title) out.push('第一行要是【標題】');
   else if (a.title.length < 12 || a.title.length > 28 || /[？?！!]/.test(a.title)) out.push('標題要 12–28 字的直述句（現在 ' + a.title.length + ' 字）');
   if (n < lo || n > hi) out.push('內文要 ' + lo + '–' + hi + ' 字（現在 ' + n + ' 字）');
-  // 圖文版（文章裡有圖）可以用小標：使用者 2026-12-28 給的五段結構，每段先講要回答的問題
-  const art = a.blocks.some(b => b.img);
-  if (a.blocks.some(b => b.ul || (b.h && !art))) out.push('不要小標（◆）和列點（・），有配圖的文章才可以用小標');
+  // 使用者 2026-12-28：「我認為應該要是一個文章」，看過無人車那篇後說「這個可以，請你以這個做為規範」。更早的文章有小標，留著不動
+  if (a.blocks.some(b => b.ul || b.h)) out.push('不要小標（◆）和列點（・），從頭到尾寫成一篇');
   if (/!\[/.test(text)) out.push('圖的寫法不對，單獨一行 ![替代文字](1.webp)');
   if (/[#＃]\S|\p{Extended_Pictographic}/u.test(text)) out.push('不要 hashtag 和 emoji');
   const para = a.blocks.map(b => b.p || ''), show = l => l.map(p => p.slice(0, 14) + '…').join('、');
