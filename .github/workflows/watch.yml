@@ -1,5 +1,6 @@
 # 追蹤頻道的新片整理（使用者 2026-12-20）：硅谷101、滢洁投資圈發新片 → Gemini 看完做筆記 → Claude 雲端排程（routine/supply-prompt.txt）查證、寫成文章
 # 雲端排程把文章推上來時，這裡把全文私訊到 Telegram（tell）；GITHUB_TOKEN 推的 commit 不會再觸發自己
+# 文章附的 notes/watch/pics/影片ID/draw.json 在這裡畫成圖（tool/supply_art.js auto，2026-12-28），和文章一起存回 main、一起部署
 # 頻道清單在 data/watch/channels.json；程式 tool/watch.js；記錄 state/watch.json、筆記 notes/watch/raw/
 # 2026-12-23 起排到網站〈供應鏈分析〉/supply/ 早上 07:00（台北）上線，不再發到粉專「早晨日報」；網頁是 tool/supply_pages.js 部署時做的
 # 最後一步檢查「該上線的上了沒」，網站上還沒有就觸發 site.yml（用 GITHUB_TOKEN 推的 commit 不會自動觸發部署）
@@ -11,7 +12,7 @@ on:
     - cron: '5 23 * * *'     # 台北 07:05：把當天那篇放上網站（晚了也沒關係，08:15 左右的日報部署會一起帶上）
   push:
     branches: [main]
-    paths: ['notes/watch/*.md']
+    paths: ['notes/watch/*.md', 'notes/watch/pics/*/draw.json']
   workflow_dispatch:
     inputs:
       video:
@@ -40,6 +41,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: 畫文章的圖
+        id: art
+        continue-on-error: true   # 圖畫不出來，文章照常上線（網站會略過沒有的圖），最後一步再讓這次變紅
+        run: |
+          node tool/supply_art.js pending | grep -q 'pending=1' || exit 0
+          sudo apt-get install -y -qq fonts-noto-cjk >/dev/null
+          (cd tool/explainer && npm install --no-audit --no-fund --silent)
+          set -o pipefail
+          node tool/supply_art.js auto | tee /tmp/art
+          if grep -q '^drew=1' /tmp/art; then echo "drew=1" >> "$GITHUB_OUTPUT"; fi
       - name: 整理新片
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -70,4 +81,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           node tool/watch.js due | tee /tmp/due
-          if grep -q '^deploy=1' /tmp/due; then gh workflow run site.yml --ref main -R "$GITHUB_REPOSITORY"; fi
+          if grep -q '^deploy=1' /tmp/due || [ "${{ steps.art.outputs.drew }}" = 1 ]; then gh workflow run site.yml --ref main -R "$GITHUB_REPOSITORY"; fi
+      - name: 圖沒畫成
+        if: ${{ always() && steps.art.outcome == 'failure' }}
+        run: |
+          echo '文章的圖沒畫成，看「畫文章的圖」那一步，下次排程會再試'
+          exit 1

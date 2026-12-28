@@ -1,5 +1,7 @@
 // 供應鏈分析的圖：等角立體場景的畫圖工具，同一份圖輸出兩種尺寸（使用者 2026-12-28：「之後會想要把這個圖文放在 FB 跟 YouTube」）
 //   node tool/supply_art.js 影片ID            畫 notes/watch/pics/影片ID/draw.json（固定版型，寫法看 supply_kinds.js），存成網站用的 N.webp、文章封面，和社群用的 social/N.jpg
+//   node tool/supply_art.js auto               雲端用（watch.yml）：還沒畫的都畫，有問題的那張拿掉
+//   node tool/supply_art.js help               版型和道具怎麼填（routine/supply-prompt.txt 叫它看）
 //   node tool/supply_art.js 影片ID --out 資料夾  只存到那個資料夾看樣子，不動專案裡的圖
 //   鳳凰城那篇是手工畫的，留著 draw.js 當範本；沒有 draw.json 才用它
 // 沒有人看著也不會出錯：字超出邊界、字疊在一起、字太多、數字查不到出處，都會停下來不存
@@ -73,31 +75,65 @@ function social(p) {
 // 這一篇的圖：draw.json（固定版型）或 draw.js（手工）
 function load(id) {
   const dir = path.join(ROOT, 'notes/watch/pics', id), j = path.join(dir, 'draw.json');
-  return fs.existsSync(j) ? JSON.parse(fs.readFileSync(j, 'utf8')).map(K.page) : require(path.join(dir, 'draw.js'))(KIT);
+  return fs.existsSync(j) ? JSON.parse(fs.readFileSync(j, 'utf8')).map(p => { try { return K.page(p); } catch (e) { return Object.assign({}, p, { broken: e.message }); } }) : require(path.join(dir, 'draw.js'))(KIT);
 }
 const texts = svg => [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(m => m[1]).filter(Boolean);
 const chars = p => texts(web(p)).join('').replace(/\s/g, '').length;
-// 不用畫出來就能檢查的：第一張是封面、每張有標題和出處、字數、數字都在查證紀錄裡
+const nums = s => String(s).replace(/(\d)[,，](?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) || [];
 const DEMO = '_kinds', DEMO_FROM = 'QHU1URoa2JQ';  // 後台的版型示範，數字取自鳳凰城那篇的查證紀錄
-function problems(id, pages = load(id)) {
-  const out = [], from = id === DEMO ? DEMO_FROM : id, base = fs.readdirSync(path.join(ROOT, 'notes/watch/research')).find(f => f.endsWith('-' + from + '.md')), nums = s => String(s).replace(/(\d)[,，](?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) || [];
-  const have = new Set(nums(base ? fs.readFileSync(path.join(ROOT, 'notes/watch/research', base), 'utf8') : ''));
-  pages.forEach((p, i) => { const n = '第 ' + (i + 1) + ' 張：', all = texts(web(p)).join('\n');
-    if (!!p.night !== (i === 0)) out.push(n + '第一張要是封面，後面不能再放封面');
-    if (!Array.isArray(p.title) || !p.title.length || p.title.length > 2) out.push(n + '標題要一行或兩行');
-    if (!p.src) out.push(n + '沒有出處（src）');
-    if (/。/.test(all)) out.push(n + '不要用句號');
-    if (chars(p) > MAX_CHARS) out.push(n + '字太多（' + chars(p) + ' 字，最多 ' + MAX_CHARS + ' 字）');
-    const miss = [...new Set(nums(all))].filter(x => !have.has(x)); if (miss.length) out.push(n + '這些數字在查證紀錄裡找不到：' + miss.join('、')); });
-  if (pages.length > 10) out.push('最多 10 張（YouTube 一篇的上限）');
+// 不開瀏覽器先估：字會不會超出邊界、疊在一起（雲端寫稿的時候就能發現，自己改短）
+function crowded(svg) {
+  const l = [...svg.replace(/<g class="fit"[\s\S]*?<\/g>/g, '').matchAll(/<text x="([\d.-]+)" y="([\d.-]+)" font-size="([\d.]+)" fill="[^"]*" text-anchor="(\w+)"[^>]*>([^<]+)</g)].map(([, x, y, z, a, s]) => { const w = wide(s) * z, x0 = a === 'middle' ? x - w / 2 : a === 'end' ? x - w : +x; return { s, x0, x1: x0 + w, y0: y - z * .8, y1: +y + z * .15 }; }), out = [];
+  l.forEach((p, i) => { if (p.x0 < 10 || p.x1 > W - 10) out.push('太長會超出邊界：' + p.s); l.slice(i + 1).forEach(q => { if (Math.min(p.x1, q.x1) - Math.max(p.x0, q.x0) > 2 && Math.min(p.y1, q.y1) - Math.max(p.y0, q.y0) > 14) out.push('會疊在一起，改短：' + p.s + '／' + q.s); }); });
   return out;
 }
-async function render(id, outDir) {
+// 一張圖的問題（不用畫出來）：封面在第一張、有標題和出處、字數、數字都在查證紀錄裡、排得下
+function pageProblems(p, i, have) {
+  if (p.skip) return [];
+  if (p.broken) return [p.broken];
+  let a, b; try { a = web(p); b = social(p); } catch (e) { return [e.message]; }
+  const out = [], all = texts(a).concat(p.src || '').join('\n');
+  if (!!p.night !== (i === 0)) out.push('第一張要是封面，後面不能再放封面');
+  if (i > 9) out.push('最多 10 張（YouTube 一篇的上限）');
+  if (!Array.isArray(p.title) || !p.title.length || p.title.length > 2) out.push('標題要一行或兩行');
+  else if (p.layout && p.night && ((p.title[1] && wide(p.title[1]) > 9.5) || (p.sub && (p.sub.length > 1 || wide(p.sub[0]) > 12)))) out.push('封面標題第二行最多 9 個字、小字只能一行最多 12 個字，不然會壓到圖');
+  if (!p.src) out.push('沒有出處（src）');
+  if (/。/.test(all)) out.push('不要用句號');
+  if (chars(p) > MAX_CHARS) out.push('字太多（' + chars(p) + ' 字，最多 ' + MAX_CHARS + ' 字）');
+  const miss = [...new Set(nums(all))].filter(x => !have.has(x)); if (miss.length) out.push('這些數字在查證紀錄裡找不到：' + miss.join('、'));
+  return out.concat([...new Set(crowded(a).concat(crowded(b)))]);
+}
+function known(id) { const from = id === DEMO ? DEMO_FROM : id, f = fs.readdirSync(path.join(ROOT, 'notes/watch/research')).find(x => x.endsWith('-' + from + '.md')); return new Set(nums(f ? fs.readFileSync(path.join(ROOT, 'notes/watch/research', f), 'utf8') : '')); }
+function problems(id, pages = load(id)) { const have = known(id); return pages.flatMap((p, i) => pageProblems(p, i, have).map(x => '第 ' + (i + 1) + ' 張：' + x)); }
+const mdOf = id => { const f = fs.readdirSync(path.join(ROOT, 'notes/watch')).find(x => x.endsWith('-' + id + '.md')); return f && path.join(ROOT, 'notes/watch', f); };
+const stamp = id => require('crypto').createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'notes/watch/pics', id, 'draw.json'), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 12);
+
+// 雲端（watch.yml）用：還沒畫、或內容改過的都畫。某一張有問題就拿掉那張，文章裡的圖也拿掉，其他照常；封面有問題就留著原影片的封面
+const PICS = path.join(ROOT, 'notes/watch/pics');
+const pending = () => fs.readdirSync(PICS).filter(id => { const done = path.join(PICS, id, 'drawn.txt'); return id !== DEMO && mdOf(id) && fs.existsSync(path.join(PICS, id, 'draw.json')) && !(fs.existsSync(done) && fs.readFileSync(done, 'utf8').trim() === stamp(id)); });
+async function auto() {
+  let drew = 0;
+  for (const id of pending()) {
+    const j = path.join(PICS, id, 'draw.json'), done = path.join(PICS, id, 'drawn.txt'), md = mdOf(id);
+    const bad = await render(id, null, true), list = JSON.parse(fs.readFileSync(j, 'utf8'));
+    if (bad.size) {
+      let t = fs.readFileSync(md, 'utf8');
+      bad.forEach((why, i) => { list[i].skip = why.join('；'); if (i) t = t.replace(new RegExp('^!\\[.*\\]\\(' + (i + 1) + '\\.webp\\)\\r?\\n(\\r?\\n)?', 'm'), ''); console.log(id + ' 第 ' + (i + 1) + ' 張拿掉：' + why.join('；')); });
+      fs.writeFileSync(md, t); fs.writeFileSync(j, '[\n' + list.map(x => ' ' + JSON.stringify(x)).join(',\n') + '\n]\n');
+    }
+    fs.writeFileSync(done, stamp(id) + '\n'); drew++; console.log(id + ' 畫好 ' + (list.length - bad.size) + ' 張');
+  }
+  console.log(drew ? 'drew=1' : '沒有要畫的');
+}
+// 畫一篇。loose：有問題的那張跳過，回傳 Map(第幾張 → 原因)；不然有問題就停
+async function render(id, outDir, loose) {
   const { chromium } = require(require.resolve('playwright-core', { paths: [path.join(__dirname, 'explainer'), 'C:/Coding/podcast-collection/tool/explainer', ROOT] }));
   const dir = path.join(ROOT, 'notes/watch/pics', id), pages = load(id), out = outDir || dir;
-  const wrong = problems(id, pages); if (wrong.length) throw new Error(wrong.join('\n'));
+  const have = known(id), off = new Map(pages.map((p, i) => [i, pageProblems(p, i, have)]).filter(([, x]) => x.length));
+  if (off.size && !loose) throw new Error(problems(id, pages).join('\n'));
   fs.mkdirSync(path.join(out, 'social'), { recursive: true });
-  const br = await chromium.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe' }), bad = [];
+  const br = await chromium.launch({ executablePath: process.env.CHROME || ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium'].find(f => fs.existsSync(f)) });
+  let bad = [];
   // 交給瀏覽器縮到要的大小再壓縮，不用裝別的東西
   const shot = async (svg, h, [w2, h2], type, file) => {
     const g = await br.newPage({ viewport: { width: W, height: h }, deviceScaleFactor: 2 });
@@ -112,15 +148,29 @@ async function render(id, outDir) {
     fs.writeFileSync(file, Buffer.from(data, 'base64')); await g.close();
   };
   for (let i = 0; i < pages.length; i++) {
-    const p = pages[i];
-    if (p.night) await shot(web(p), 631, SIZE.cover, 'image/jpeg', path.join(out, 'cover.jpg')); else await shot(web(p), 793, SIZE.web, 'image/webp', path.join(out, (i + 1) + '.webp'));
-    await shot(social(p), W, SIZE.social, 'image/jpeg', path.join(out, 'social', (i + 1) + '.jpg'));
+    const p = pages[i], main = path.join(out, i ? (i + 1) + '.webp' : 'cover.jpg'), sq = path.join(out, 'social', (i + 1) + '.jpg');
+    bad = [];
+    if (!p.skip && !off.has(i)) { await shot(web(p), i ? 793 : 631, i ? SIZE.web : SIZE.cover, i ? 'image/webp' : 'image/jpeg', main); await shot(social(p), W, SIZE.social, 'image/jpeg', sq); }
+    if (bad.length) off.set(i, bad);
+    if (loose && (p.skip || off.has(i))) [main, sq].forEach(f => fs.rmSync(f, { force: true }));
   }
   await br.close();
-  if (bad.length) { if (!outDir) console.error('圖已經存了，但有問題，改好再跑一次'); throw new Error(bad.join('\n')); }
+  if (off.size && !loose) throw new Error([...off].map(([i, x]) => '第 ' + (i + 1) + ' 張：' + x.join('；')).join('\n'));
   // 文章的封面在 notes/watch/日期-影片ID.jpg
-  if (!outDir) { const md = fs.readdirSync(path.join(ROOT, 'notes/watch')).find(f => f.endsWith('-' + id + '.md')); if (md) fs.renameSync(path.join(out, 'cover.jpg'), path.join(ROOT, 'notes/watch', md.replace(/md$/, 'jpg'))); }
-  return pages.length;
+  const cover = path.join(out, 'cover.jpg'), md = mdOf(id);
+  if (!outDir && md && fs.existsSync(cover)) fs.renameSync(cover, md.replace(/md$/, 'jpg'));
+  return loose ? off : pages.length;
 }
-if (require.main === module) { const [id, , out] = process.argv.slice(2); render(id, out && path.resolve(out)).then(n => console.log('畫好 ' + n + ' 張')).catch(e => { console.error(e.message); process.exit(1); }); }
-module.exports = { DEMO, COLOR, SIZE, TYPE, MAX_CHARS, KIT, KINDS: K.KINDS, PROPS: K.PROPS, web, social, load, chars, problems, render };
+// 雲端撰稿看的說明：有哪些版型、道具、每一種怎麼填
+function help() {
+  const s = JSON.parse(fs.readFileSync(path.join(ROOT, 'research/supply-style.json'), 'utf8')), ex = JSON.parse(fs.readFileSync(path.join(ROOT, 'notes/watch/pics', DEMO, 'draw.json'), 'utf8'));
+  return ['每張圖是一個物件，全部放在一個陣列。title 一行或兩行，每行最多 14 個中文字，封面第二行最多 9 個、sub 只放一行 12 個字以內；src 寫出處；item 有 prop 道具、name 名稱、value 重點數字、note 補充，都可以不寫；hot: true 是要強調的那一個', '一張最多 ' + MAX_CHARS + ' 個字，第一張一定是 cover，後面第 N 張在文章裡寫成單獨一行 ![替代文字](N.webp)，從 2 開始', '', '版型和範例：', ...s.charts.map((c, i) => '- ' + c.kind + '（' + c.t + '）' + c.when + '\n  ' + JSON.stringify(ex[i])), '  share 加 "gone": true 會把那幾個畫成少掉的；equal 右邊的道具只能用 house、person、box；ratio 的 n 是 2–50 的整數', '', '道具：' + Object.entries(K.PROPS).map(([k, v]) => k + ' ' + v[0]).join('、')].join('\n');
+}
+if (require.main === module) {
+  const [id, , out] = process.argv.slice(2), fail = e => { console.error(e.message); process.exit(1); };
+  if (id === 'help') console.log(help());
+  else if (id === 'auto') auto().catch(fail);
+  else if (id === 'pending') console.log(pending().length ? 'pending=1' : 'pending=0');
+  else render(id, out && path.resolve(out)).then(n => { if (!out && id !== DEMO && fs.existsSync(path.join(ROOT, 'notes/watch/pics', id, 'draw.json'))) fs.writeFileSync(path.join(ROOT, 'notes/watch/pics', id, 'drawn.txt'), stamp(id) + '\n'); console.log('畫好 ' + n + ' 張'); }).catch(fail);
+}
+module.exports = { DEMO, COLOR, SIZE, TYPE, MAX_CHARS, KIT, KINDS: K.KINDS, PROPS: K.PROPS, web, social, load, chars, problems, render, help };

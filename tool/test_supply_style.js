@@ -21,12 +21,13 @@ kinds.forEach((k, i) => assert.ok(fs.existsSync(path.join(root, 'notes/watch/pic
 fs.readdirSync(path.join(root, 'notes/watch/pics')).forEach(id => {
   assert.deepStrictEqual(A.problems(id), [], id);
   const pages = A.load(id), art = P.articles(root, 0, true).find(a => a.id === id);
-  if (art) assert.deepStrictEqual(art.blocks.filter(b => b.img).map(b => b.img), pages.slice(1).map((p, i) => (i + 2) + '.webp'), id);
-  pages.forEach((p, i) => [A.web(p), A.social(p)].forEach(v => [...v.replace(/<text transform[^>]*>/g, '').matchAll(/font-size="(\d+)/g)].forEach(m => assert.ok(+m[1] >= A.TYPE.min || +m[1] === 32, id + ' ' + (i + 1) + ' 字太小：' + m[1]))));
+  if (art) assert.deepStrictEqual(art.blocks.filter(b => b.img).map(b => b.img), pages.map((p, i) => p.skip || !i ? '' : (i + 1) + '.webp').filter(Boolean), id);
+  pages.filter(p => !p.skip).forEach((p, i) => [A.web(p), A.social(p)].forEach(v => [...v.replace(/<text transform[^>]*>/g, '').matchAll(/font-size="(\d+)/g)].forEach(m => assert.ok(+m[1] >= A.TYPE.min || +m[1] === 32, id + ' ' + (i + 1) + ' 字太小：' + m[1]))));
 });
 // 排程沒有人看著，該擋的要真的擋得下來
 const bad = (o, re) => assert.ok(A.problems('QHU1URoa2JQ', [A.load(A.DEMO)[0], require('./supply_kinds')(A.KIT).page(Object.assign({ kind: 'row', title: ['測試'], items: [{ prop: 'dc', name: '名稱' }], src: '來源' }, o))]).some(x => re.test(x)), String(re));
 bad({ title: ['用了 98765 度電'] }, /找不到：98765/); bad({ src: '' }, /沒有出處/); bad({ title: ['字'.repeat(40), '字'.repeat(40)] }, /字太多/); bad({ title: ['結束。'] }, /句號/);
+bad({ items: [{ prop: 'dc', name: '這個名稱實在太長了放不下' }, { prop: 'dc', name: '這個名稱實在太長了放不下' }, { prop: 'dc', name: '短' }] }, /疊在一起|超出邊界/); bad({ title: ['這一行標題寫得太長了會超出畫面的邊界'] }, /超出邊界/); assert.ok(/壓到圖/.test(A.problems(A.DEMO, [require('./supply_kinds')(A.KIT).page({ kind: 'cover', title: ['一行', '第二行寫得太長會壓到圖'], main: 'dc', src: '示範' })]).join())); assert.ok(A.help().includes('gate') && A.help().includes('timeline'));
 assert.throws(() => A.web(require('./supply_kinds')(A.KIT).page({ kind: 'row', title: ['x'], items: [{ prop: 'xx' }] })), /沒有這個道具/);
 assert.throws(() => require('./supply_kinds')(A.KIT).page({ kind: 'xx' }), /沒有這個版型/);
 console.log('供應鏈分析圖文規範測試通過');

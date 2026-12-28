@@ -244,7 +244,8 @@ async function tell(st, now = Date.now(), send = dm) {
   for (const [id, x] of Object.entries(st.seen)) {
     if (x.told === false && x.file && x.slot) {
       const md = fs.readFileSync(path.join(ROOT, x.file), 'utf8').replace(/\r\n/g, '\n'), t = supply.slotTime(x.slot, SLOT_HOUR);
-      await send('🗞 供應鏈分析' + (t <= now ? '已改寫，幾分鐘後網站更新' : '已排好：' + x.slot.slice(5).replace('-', '/') + ' ' + ownerHm(t) + ' 在網站上線') + '\n' + SITE + '/supply/' + x.slot + '/\n\n' + supply.noPics(md.replace(/^<!--.*-->\n/, '')))
+      let off = []; try { off = JSON.parse(fs.readFileSync(path.join(ROOT, 'notes/watch/pics', id, 'draw.json'), 'utf8')).filter(p => p.skip); } catch (e) { /* 沒有配圖 */ }
+      await send('🗞 供應鏈分析' + (t <= now ? '已改寫，幾分鐘後網站更新' : '已排好：' + x.slot.slice(5).replace('-', '/') + ' ' + ownerHm(t) + ' 在網站上線') + (off.length ? '\n（有 ' + off.length + ' 張圖沒通過檢查，先拿掉了）' : '') + '\n' + SITE + '/supply/' + x.slot + '/\n\n' + supply.noPics(md.replace(/^<!--.*-->\n/, '')))
         .then(() => { x.told = true; }).catch(e => console.log('私訊失敗，下次再試：' + e.message));  // 私訊不通不影響上線
     }
     if (x.todo && !x.warned && now - Date.parse(x.at) > 2 * 864e5) {

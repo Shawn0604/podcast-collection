@@ -60,9 +60,17 @@ function main([cmd, id]) {
   const raw = read(f.article).replace(/^<!--.*-->\n/, ''), cut = raw.search(/^資料來源/m);
   const body = W.polish(noPeriod.tail(cut < 0 ? raw : raw.slice(0, cut))).trim(), md = '<!-- ' + JSON.stringify(meta) + ' -->\n' + body + '\n\n' + (cut < 0 ? '' : raw.slice(cut).trim()) + '\n';
   const research = fs.existsSync(path.join(ROOT, f.research)) ? read(f.research) : '', bad = issues(md, research, id);
-  const lost = supply.parse(md).blocks.filter(b => b.img && !fs.existsSync(path.join(ROOT, supply.picFile(id, b.img)))).map(b => b.img);
+  // 有 draw.json 的圖推上去以後才在雲端畫（watch.yml），這裡只對文章用的圖和 draw.json 是不是同一組
+  const drawn = fs.existsSync(path.join(ROOT, 'notes/watch/pics', id, 'draw.json')), used = supply.parse(md).blocks.filter(b => b.img).map(b => b.img);
+  const lost = drawn ? [] : used.filter(n => !fs.existsSync(path.join(ROOT, supply.picFile(id, n))));
   if (lost.length) bad.push('找不到圖檔：' + lost.join('、'));
-  if (fs.existsSync(path.join(ROOT, 'notes/watch/pics', id, 'draw.json'))) bad.push(...require('./supply_art').problems(id).map(x => '圖' + x));
+  if (drawn) {
+    try {
+      const A = require('./supply_art'), want = A.load(id).map((p, i) => p.skip || !i ? '' : (i + 1) + '.webp').filter(Boolean);
+      bad.push(...A.problems(id).map(x => '圖' + x));
+      if (want.join() !== used.join()) bad.push('文章裡的圖要照順序是 ' + want.join('、') + '（現在是 ' + (used.join('、') || '沒有') + '）');
+    } catch (e) { bad.push('draw.json 讀不懂：' + e.message); }
+  }
   if (bad.length) { console.log('還不能上線：\n- ' + bad.join('\n- ')); process.exitCode = 1; return; }
   if (cmd === 'check') return console.log('檢查通過');
   const slot = x.slot || (W.nextSlot(st) || {}).iso;
