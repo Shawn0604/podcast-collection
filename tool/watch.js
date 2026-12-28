@@ -43,7 +43,12 @@ const taipei = t => new Date(new Date(t).getTime() + 8 * 3600e3).toISOString().s
 
 // ===== 找新片 =====
 async function feed(ch) {
-  const r = await fetch('https://www.youtube.com/feeds/videos.xml?channel_id=' + ch.channel_id);
+  let r;
+  for (let i = 0; i < 4; i++) {  // YouTube 偶爾回 503，隔一下再試（2026-12-28 兩個頻道同時遇到）
+    if (i) await new Promise(k => setTimeout(k, i * 5000));
+    r = await fetch('https://www.youtube.com/feeds/videos.xml?channel_id=' + ch.channel_id);
+    if (r.ok || r.status < 500) break;
+  }
   if (!r.ok) throw new Error(ch.name + ' RSS ' + r.status);
   const x = await r.text();
   return [...x.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(m => {
