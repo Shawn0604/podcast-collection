@@ -289,7 +289,7 @@ async function main() {
   if (cmd === 'video') {
     if (!arg) throw new Error('用法：node tool/watch.js video 影片ID');
     let v = null;
-    for (const ch of channels) v = v || (await feed(ch)).find(x => x.id === arg);
+    for (const ch of channels) v = v || (await feed(ch).catch(e => { console.log(e.message + '，用上次記的資料'); return []; })).find(x => x.id === arg);
     const old = st.seen[arg] && st.seen[arg].file && fs.existsSync(path.join(ROOT, st.seen[arg].file)) ? supply.parse(fs.readFileSync(path.join(ROOT, st.seen[arg].file), 'utf8').replace(/\r\n/g, '\n')).meta : null;  // RSS 只有最近 15 支，更早的用上次記的標題
     await handle(v || (old && old.id ? old : { id: arg, title: arg, channel: 'YouTube', published: new Date().toISOString() }), st);
     save(); return;
