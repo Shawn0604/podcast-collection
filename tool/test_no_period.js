@@ -5,6 +5,7 @@ assert.strictEqual(np.text('第一句。第二句。'), '第一句，第二句',
 assert.strictEqual(np.text('他說「好。」\n下一行。'), '他說「好」\n下一行', '每一行、引號前');
 assert.strictEqual(np.text('English stays.'), 'English stays.', '英文句點不動');
 assert.strictEqual(np.text('A。B'), 'A，B', '中間的句號改逗號');
+assert.strictEqual(np.tail('A。B。\n「C。」'), 'A。B\n「C」', 'tail 只拿掉行尾的');
 assert.strictEqual(np.html('<div>一。二。</div>'), '<div>一，二</div>');
 assert.strictEqual(np.html('<div>更久。 <a href="x">來源 →</a></div>'), '<div>更久 <a href="x">來源 →</a></div>');
 const ends = h => (h.match(/。[」』）)]*\s*(?:<\/(?:div|p|td|li|b|span)>|<br\s*\/?>)/g) || []).length;

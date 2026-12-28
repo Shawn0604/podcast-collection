@@ -10,6 +10,7 @@ const TEXT_RE = new RegExp('。(' + TAIL + ')(?=[ \\t\\u3000]*(?:\\r?\\n|$))', '
 const HTML_RE = new RegExp('。(' + TAIL + ')(?=\\s*(?:</(?:div|p|td|th|li|b|strong|span|h[1-6]|blockquote|figcaption)>|<br\\s*/?>|<a\\s[^>]*>[^<]{0,24}(?:→|↗)[^<]{0,4}</a>|$))', 'g');
 
 const text = s => String(s == null ? '' : s).replace(TEXT_RE, '$1').replace(/。/g, '，');
+const tail = s => String(s == null ? '' : s).replace(TEXT_RE, '$1');  // 只拿掉行尾的，中間的留著：供應鏈分析用（使用者 2026-12-28 自己改寫的範本，段落中間有句號）
 const html = h => String(h == null ? '' : h).replace(HTML_RE, '$1').replace(/。/g, '，');
 
-module.exports = { text, html };
+module.exports = { text, tail, html };

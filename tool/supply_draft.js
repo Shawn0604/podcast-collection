@@ -55,7 +55,7 @@ function main([cmd, id]) {
   const f = files(x), meta = Object.assign(supply.parse(read(f.notes)).meta, { style: 'research' });
   // 第一行的資料由程式寫，撰稿的人不用管；大陸用語、句號順手換掉
   const raw = read(f.article).replace(/^<!--.*-->\n/, ''), cut = raw.search(/^資料來源/m);
-  const body = W.polish(noPeriod.text(cut < 0 ? raw : raw.slice(0, cut))).trim(), md = '<!-- ' + JSON.stringify(meta) + ' -->\n' + body + '\n\n' + (cut < 0 ? '' : raw.slice(cut).trim()) + '\n';
+  const body = W.polish(noPeriod.tail(cut < 0 ? raw : raw.slice(0, cut))).trim(), md = '<!-- ' + JSON.stringify(meta) + ' -->\n' + body + '\n\n' + (cut < 0 ? '' : raw.slice(cut).trim()) + '\n';
   const research = fs.existsSync(path.join(ROOT, f.research)) ? read(f.research) : '', bad = issues(md, research, id);
   if (bad.length) { console.log('還不能上線：\n- ' + bad.join('\n- ')); process.exitCode = 1; return; }
   if (cmd === 'check') return console.log('檢查通過');

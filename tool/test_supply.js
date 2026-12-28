@@ -65,7 +65,7 @@ assert.ok(sd('next').stdout.includes('notes/watch/research/2026-12-20-ffffffffff
 put('notes/watch/2026-12-20-fffffffffff.md', flow.replace(/^<!--.*-->\n/, ''));
 assert.strictEqual(sd('done', 'fffffffffff').status, 1); assert.ok(state().fffffffffff.todo, '沒有查證紀錄就不能排');
 put('notes/watch/research/2026-12-20-fffffffffff.md', '查到 3 件');
-assert.strictEqual(sd('done', 'fffffffffff').status, 0);
+put('notes/watch/2026-12-20-fffffffffff.md', fs.readFileSync(path.join(root, 'notes/watch/2026-12-20-fffffffffff.md'), 'utf8').replace('，第二行', '。第二行')); assert.strictEqual(sd('done', 'fffffffffff').status, 0); assert.ok(fs.readFileSync(path.join(root, 'notes/watch/2026-12-20-fffffffffff.md'), 'utf8').includes('。第二行'), '段落中間的句號要留著');
 const done = state().fffffffffff;
 assert.ok(done.slot && !done.todo && done.told === false && done.head === '【這是一個長度剛好的直述句標題】' && S.articles(root, 0, true).length === 1);
 put('state/watch.json', JSON.stringify({ seen: { fffffffffff: Object.assign(done, { slot: '2026-12-21', todo: true }) } }));
