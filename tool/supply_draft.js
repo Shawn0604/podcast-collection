@@ -3,7 +3,7 @@
 //   node tool/supply_draft.js next       下一支要寫的：印出筆記、文章、查證紀錄的檔名；沒有就印「沒有要寫的」
 //   node tool/supply_draft.js check ID   檢查寫好的文章，有問題就列出來（結束碼 1）
 //   node tool/supply_draft.js done ID    檢查通過才排進 state/watch.json：重寫的留在原本那天，新的排到下一個空的早上
-// 文章檔 notes/watch/日期-影片ID.md：【標題】、內文（一行一件事，幾行一組，組和組之間空一行）、「資料來源：」、每行「名稱｜網址」
+// 文章檔 notes/watch/日期-影片ID.md：【標題】、內文（一行一個完整的意思，1–5 行一段，段和段之間空一行）、「資料來源：」、每行「名稱｜網址」
 // 查證紀錄 notes/watch/research/日期-影片ID.md：內文出現的每個數字都要在裡面找得到，沒有就不能上線
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -15,7 +15,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '
 const files = x => { const base = path.basename(x.notes); return { notes: x.notes, article: 'notes/watch/' + base, research: 'notes/watch/research/' + base }; };
 const nums = s => String(s).replace(/(\d)[,，](?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) || [];
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
-const MAX_LINE = 45, MAX_GROUP = 6;  // 手機一行約 20 字：一句最多折兩行多，一組不超過一個畫面的三分之一
+const MAX_LINE = 100, MAX_GROUP = 5;  // 只擋太長不好讀的。2026-12-28 以前一行限 45 字，逼得每句一樣長、推論被切碎（docs/watch.md〈文筆的依據〉）
 
 function issues(md, research, id) {
   const out = [], a = supply.parse(md), text = a.blocks.map(b => b.p || b.h || (b.ul || []).join('\n')).join('\n'), n = text.replace(/\s/g, '').length;
@@ -27,8 +27,8 @@ function issues(md, research, id) {
   if (/。/.test(a.title + text)) out.push('不要用句號');
   if (/[#＃]\S|\p{Extended_Pictographic}/u.test(text)) out.push('不要 hashtag 和 emoji');
   const long = text.split('\n').filter(l => l.length > MAX_LINE);
-  if (long.length) out.push('一行只講一件事，這幾行超過 ' + MAX_LINE + ' 字：' + long.map(l => l.slice(0, 14) + '…').join('、'));
-  if (a.blocks.some(b => (b.p || '').split('\n').length > MAX_GROUP)) out.push('一組最多 ' + MAX_GROUP + ' 行，中間空一行');
+  if (long.length) out.push('這幾行太長，超過 ' + MAX_LINE + ' 字：' + long.map(l => l.slice(0, 14) + '…').join('、'));
+  if (a.blocks.some(b => (b.p || '').split('\n').length > MAX_GROUP)) out.push('一段最多 ' + MAX_GROUP + ' 行，中間空一行');
   const said = text.match(/(?:這|那|該|原)[支部]影片|影片(?:裡|中|提到|指出)|節目(?:裡|中)|講者|主持人/) || (a.meta.channel && text.includes(a.meta.channel) ? [a.meta.channel] : null);
   if (said) out.push('內文不要提到影片或頻道（「' + said[0] + '」），出處放資料來源');
   const other = new Set(a.refs.map(r => host(r.url)).filter(h => h && !/(^|\.)(youtube\.com|youtu\.be)$/.test(h)));

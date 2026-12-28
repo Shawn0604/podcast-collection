@@ -51,7 +51,7 @@ assert.ok(fh.includes('有人問 3 件事？<br>第二行') && fh.includes('查�
 const D = require('./supply_draft'), bad = (from, to, re, research = '3') => { const r = D.issues(good.replace(from, to), research, 'fffffffffff').join('\n'); assert.ok(re.test(r), re + ' 沒抓到：' + r); };
 assert.deepStrictEqual(D.issues(good, '查到 3 件', 'fffffffffff'), []);
 bad('3 件', '4 件', /找不到：4/); bad('3 件', '3 件', /找不到：3/, '13、30、3.5'); bad('第二行', '這支影片說', /不要提到影片/); bad('第二行', '測試頻道', /不要提到影片/);
-bad('第二行', '◆ 小標', /小標/); bad('第二行', '第二行。', /句號/); bad('第二行', line + line + line, /超過 45 字/); bad('https://b.test/2', 'https://www.a.test/2', /2 個不同網站/);
+bad('第二行', '◆ 小標', /小標/); bad('第二行', '第二行。', /句號/); bad('第二行', line.repeat(6), /超過 100 字/); bad(para, para + '\n' + line + '\n' + line, /一段最多 5 行/); bad('https://b.test/2', 'https://www.a.test/2', /2 個不同網站/);
 bad('直述句標題', '直述句標題？', /標題/); bad(para + '\n\n' + para, para, /內文要/); bad('watch?v=fffffffffff', 'watch?v=x', /原影片/);
 assert.ok(/沒有查證紀錄/.test(D.issues(good, '', 'fffffffffff').join()));
 // 整條流程：筆記 → next → 檢查沒過不排 → done 排進下一個早上；重寫的留在原本那天
