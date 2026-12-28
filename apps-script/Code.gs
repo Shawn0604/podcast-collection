@@ -72,7 +72,11 @@ const CLIP_PLAN_SPACED = [
 ];
 // 2026-12-21 起 16 點改發昨天傍晚第 5 好的獨立短片（精華 9），不再發早上那支剪的精華 1（使用者 2026-12-21「照這個改」）：FB 洞察 12/18 完整版「台灣央行升息」1,096 次（99% 非追蹤者），
 //   同一件事剪的精華 1、2 只有 3、7 次，沒有任何限制提示＝FB 推過一支就不太推同主題第二支（Meta Reels 系統卡列「與其他 Reels 的相似度」）。同一主題一天最多 2 支
-const clipPlanOf = d => d >= SPACED_FROM ? CLIP_PLAN_SPACED : d >= SOLO_FROM ? CLIP_PLAN_SOLO : d >= SHORTS_1203_FROM ? CLIP_PLAN : CLIP_PLAN_1216;
+// 2026-12-29 起一天 7 支（使用者 2026-12-28：「6 支全發，加台北 00:00 時段」）：0 點＝昨天傍晚第 6 支獨立短片（精華 10），前後離 20 點、3 點各 4、3 小時。
+//   只等到 1 點，再晚會貼著 3 點那支。7 支是上限（一天 2–7 支的日子死片 5%，8–10 支 50%）
+const ALL6_FROM = '2026-12-29';
+const CLIP_PLAN_ALL6 = [{ n: 10, from: 0, to: 1, prev: true }].concat(CLIP_PLAN_SPACED);
+const clipPlanOf = d => d >= ALL6_FROM ? CLIP_PLAN_ALL6 : d >= SPACED_FROM ? CLIP_PLAN_SPACED : d >= SOLO_FROM ? CLIP_PLAN_SOLO : d >= SHORTS_1203_FROM ? CLIP_PLAN : CLIP_PLAN_1216;
 // 傍晚那支中文（issues/日期/b，2026-12-03）：台北 17 點起發完整版（routine 14:00 那次寫；12/5–12/6 試過 15 點起，Facebook 兩天各只給 10、12 次，17 點時 559、827 次，使用者 2026-12-06 同意改回 17 點）。網站上有落地頁 /v/日期/b/＝稿子推上來了才觸發，
 // 還沒有就下一小時再看，到 20 點為止（short.yml 發文時會自己產生影片，推上來時影片沒做成也補得回來）
 // 2026-12-14 起 18 點（使用者 2026-12-13：「1 天兩隻，時間、內容都模仿他」：價值股雷達 FB 傍晚那支約 18 點發）

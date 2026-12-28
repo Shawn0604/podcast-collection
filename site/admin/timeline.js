@@ -28,8 +28,8 @@ const SLOTS = {
   clip8: { name: '精華 8', kind: 'clip', until: '2026-12-13', again: SOLO_FROM, at: d => d >= '2026-12-21' ? tzAt(dayShift(d, 1), 12, 0, TPE) : d >= SOLO_FROM ? tzAt(d, 19, 0, TPE) : tzAt(dayShift(d, 1), 5, 0, TPE), hrs: 2, from: CLIPS8_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: subB },
   // 12/21 起精華 9＝昨天傍晚第 5 好的獨立短片，隔天 16 點（取代早上那支的精華 1；同主題 FB 只推一支，使用者 2026-12-21）
   clip9: { name: '精華 9', kind: 'clip', at: d => d >= '2026-12-21' ? tzAt(dayShift(d, 1), 16, 0, TPE) : tzAt(d, 20, 0, TPE), hrs: 2, from: SOLO_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: subB },
-  // 第 6 支只有 12/19、12/20 發過（Code.gs CLIP_PLAN_SOLO）；12/21 起做好但不發
-  clip10: { name: '精華 10', kind: 'clip', until: '2026-12-21', at: d => tzAt(d, 21, 0, TPE), hrs: 3, from: SOLO_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: subB },
+  // 第 6 支：12/19、12/20 當天 21 點（Code.gs CLIP_PLAN_SOLO）；12/21–12/27 做好但不發；12/28 那批起隔天 0 點（使用者 2026-12-28「6 支全發」；CLIP_PLAN_ALL6）
+  clip10: { name: '精華 10', kind: 'clip', until: '2026-12-21', again: '2026-12-28', at: d => d >= '2026-12-28' ? tzAt(dayShift(d, 1), 0, 0, TPE) : tzAt(d, 21, 0, TPE), hrs: 2, from: SOLO_FROM, keys: d => liveOn((() => CLIPS)(d), d), sub: subB },
   mailAsia: { name: '每日報', kind: 'mail', mode: 'live', wave: 'asia', at: d => tzAt(d, 8, 0, TPE), hrs: 1.75, sub: '寄給亞洲讀者' },
   post: { name: '圖文', kind: 'post', at: d => tzAt(d, 8, 0, TPE), hrs: 2, from: '2026-11-18', ok: d => SOCIAL.some(p => !postStopped(p[0], d)), keys: d => liveOn((d => d >= EN_REGIONAL_FROM ? SOCIAL.filter(p => p[0] !== 'telegram-en') : SOCIAL)(d), d), sub: '每日報圖卡' },
   shortA: { name: '早上影片', kind: 'video', at: d => tzAt(d, 8, 30, TPE), hrs: 3, from: '2026-11-24', keys: d => liveOn((d => withYT(SHORT, 'youtube-shorts', d))(d), d), ok: shortDay, sub: '中文短影音' },
