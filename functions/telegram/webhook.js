@@ -12,6 +12,8 @@
 // 一天最多 CHAT_LIMIT 次（和寫日報共用 Claude 的用量）。Gemini 不能用（額度用完、沒設金鑰）時，整個問題交給 Claude（原本的做法）。
 // Facebook 新留言的卡片（functions/comments/tick.js 發的，使用者 2026-12-03）：「✅ 送出」「🔄 換一個」「🙈 不回」（cm:s:／cm:r:／cm:x:＋留言編號）；
 // 直接回覆卡片＝用使用者打的字回覆。送出前先寫後台紀錄（fb-reply），粉專已經回過的不再送。
+// 日曆專案的卡片（.github/workflows/project.yml 送的，使用者 2026-12-28）：「可以做」「不做」「第 n 張」「重找」「可以送」「要改」「做好了」（pj:…）→ 觸發 project.yml；
+// 「要改」等他直接回覆那張卡片，回覆的字就是要改什麼。
 // 只回 TELEGRAM_OWNER_CHAT（使用者本人）；別人私訊 bot 一律不理。驗證：setWebhook 時帶的 secret_token（lib/tg_secret.mjs）。
 // 設定（一次；改了選單也要再跑）：GitHub Actions → health → Run workflow `webhook`。設了 webhook 之後 getUpdates 不能用（chat-id 要先 unhook）。
 // Pages secrets：SEND_API_KEY、MAIL_DISPATCH_TOKEN、TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT、GEMINI_API_KEY（AI 助理）、CLAUDE_ASSISTANT_TOKEN、FB_PAGE_TOKEN＋FB_PAGE_ID（留言回覆）
@@ -21,6 +23,7 @@ import { tgSecret } from '../../lib/tg_secret.mjs';
 import * as V from '../../lib/bot_views.mjs';
 import * as AI from '../../lib/assistant_chat.mjs';
 import * as CM from '../../lib/comment_reply.mjs';
+import * as PJ from '../../lib/project_cards.mjs';
 import { graph, pageId } from '../comments/tick.js';
 import * as AD from '../../lib/assistant_data.mjs';
 import { quotaLive } from '../../lib/quota_live.mjs';
@@ -199,6 +202,31 @@ async function commentTyped(env, msg, where) {
   return sendComment(env, where.id, msg.text || '', card, msg.reply_to_message.message_id, where.url);
 }
 
+// ===== 日曆專案的卡片 =====
+const sendProject = async (env, inputs) => {
+  const r = env.MAIL_DISPATCH_TOKEN ? await gh(env, '/actions/workflows/project.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs }) }) : null;
+  return r && r.status === 204 ? '' : 'GitHub ' + (r ? r.status : '沒有權杖');
+};
+async function projectButton(env, cb) {
+  const b = PJ.parse(cb.data), m = cb.message || {};
+  if (!b) return api(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: '看不懂這個按鈕' });
+  // 要改：按鈕留著，還沒說要改什麼之前他還是可以按可以送
+  if (b.action === 'edit') { await api(env, 'answerCallbackQuery', { callback_query_id: cb.id }); return api(env, 'sendMessage', { chat_id: env.TELEGRAM_OWNER_CHAT, text: '直接回覆上面那張卡片，說要改什麼就好', reply_parameters: { message_id: m.message_id } }); }
+  await api(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: '收到' });
+  const mark = markup => api(env, 'editMessageReplyMarkup', { chat_id: env.TELEGRAM_OWNER_CHAT, message_id: m.message_id, reply_markup: markup });
+  await mark({ inline_keyboard: [[{ text: PJ.pressed(b), callback_data: 'noop' }]] });
+  const bad = await sendProject(env, { id: b.id, action: b.action, n: b.n ? String(b.n) : '' });
+  if (!bad) return { project: b };
+  await mark(m.reply_markup);
+  return tg(env, '⚠️ 沒送出去（' + bad + '），過幾分鐘再按一次');
+}
+async function projectTyped(env, msg, id) {
+  const note = String(msg.text || '').trim().slice(0, 500), bad = await sendProject(env, { id, action: 'edit', note });
+  if (bad) return tg(env, '⚠️ 沒送出去（' + bad + '），過幾分鐘再回覆一次');
+  await api(env, 'editMessageReplyMarkup', { chat_id: env.TELEGRAM_OWNER_CHAT, message_id: msg.reply_to_message.message_id, reply_markup: { inline_keyboard: [[{ text: '✏️ 正在改', callback_data: 'noop' }]] } });
+  return { project: { id, action: 'edit' } };
+}
+
 // 問助理（交給 Claude）：先拿即時的狀況（和〈今天〉同一套規則），一起交給 Claude；Claude 讀不到 Apps Script、GitHub Actions 的即時資料
 async function askAssistant(env, origin, msg, note) {
   const text = String(msg.text || msg.caption || '').trim().slice(0, 2000);
@@ -293,7 +321,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const what = V.route(msg ? msg.text : (cb && cb.data));
   // 回覆 Facebook 留言卡片（被回覆的那則訊息上有 cm: 按鈕）：不是問 AI，是要用這段字回覆留言
   const typedFor = msg && msg.text && msg.reply_to_message ? CM.fromMarkup(msg.reply_to_message.reply_markup) : null;
+  const editFor = !typedFor && msg && msg.text && msg.reply_to_message ? PJ.fromMarkup(msg.reply_to_message.reply_markup) : null;
   const work = (async () => {
+    if (editFor) return projectTyped(env, msg, editFor);
+    if (what === 'project' && cb) return projectButton(env, cb);
     if (typedFor) return commentTyped(env, msg, typedFor);
     if (what === 'comment' && cb) return commentButton(env, cb);
     // 週報建議下面的「✅ 同意」「❌ 不要」：拿掉按鈕、觸發 approve.yml（tool/approve_rule.js 只改那一條，改好私訊結果）

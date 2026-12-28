@@ -19,7 +19,11 @@
 | [greeting.js](greeting.js) | [greeting.yml](../.github/workflows/greeting.yml)（經 send_mail.js） | 節日祝福：每個人當地 0 點送一張賀圖和一句祝福，Facebook、Threads 在台北 0 點發 |
 | [test_greeting.js](test_greeting.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 用假時鐘把跨年前後每小時跑一遍：每個人剛好在自己的 0 點收到一次、失敗會補、退訂不寄 |
 | [calendar.js](calendar.js) | [site.yml](../.github/workflows/site.yml)（經 admin_bundle.js）、手動 | 後台〈日曆〉的資料：專案、提案、策略、試驗、實驗、到期日；直接跑會印出來 |
-| [project_action.js](project_action.js) | [project.yml](../.github/workflows/project.yml) | 〈日曆〉的按鈕：可以做、不做、取消祝福、恢復 |
+| [project_action.js](project_action.js) | [project.yml](../.github/workflows/project.yml) | 〈日曆〉的按鈕（可以做、不做、選照片、重找、可以送、要改、做好了、取消、恢復）和每天看輪到誰（`advance()`） |
+| [project_run.js](project_run.js) | [project.yml](../.github/workflows/project.yml) | 先改 `research/projects.json`，推上 main 之後才傳 Telegram 卡片、寄測試信、叫醒雲端 Claude；直接跑會改到檔案，測試用 test_project.mjs |
+| [photos.js](photos.js) | [photos.yml](../.github/workflows/photos.yml) | 替連不到圖片網站的雲端 Claude 抓照片，只收 Unsplash、Pexels |
+| [greeting_image.js](greeting_image.js) | 雲端 Claude（[project-prompt.txt](../routine/project-prompt.txt)）、手動 | 把照片做成節日賀圖：裁成 1080×1350、加字和 icon |
+| [test_project.mjs](test_project.mjs) | 手動、[docs.yml](../.github/workflows/docs.yml) | 日曆專案從提案走到報結果，一天一天模擬；沒按「可以送」就不會送；Telegram 按鈕；不連網路 |
 | [test_calendar.js](test_calendar.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 日曆的資料完整、每個節日祝福都有專案、按鈕只改該改的那一個字；不連網路 |
 | [test_email_c.js](test_email_c.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 信件 C 版（2026-12-19）：今天一句話、三張卡片、每則重排（對你的影響＋接下來看）、市場數字移到新聞後面、按鈕拿掉；解析不出來照原樣放；用 issues/2026-12-19，不連網路 |
 | [no_period.js](no_period.js) | send_mail、pdf_layout、telegram、facebook、short_post | 中文句尾不放句號（使用者 2026-12-19）：每段、每行最後的「。」拿掉，段落中間保留，英文句點不動 |

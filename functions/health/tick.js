@@ -328,6 +328,14 @@ export async function run(env, origin, state, opt) {
     say(dailyReport(c, yest, now, st, reach), false, reportButtons(yest));
   }
 
+  // 每天墨爾本早上 9 點後第一次檢查：看日曆專案今天輪到誰（project.yml，使用者 2026-12-28：不要每次都要打開 Claude）。沒送成下一個小時再試，連三次才說
+  const mel = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Australia/Melbourne', dateStyle: 'short', timeStyle: 'short' }).format(new Date(now)), melDay = mel.slice(0, 10);
+  if (Number(mel.slice(11, 13)) >= 9 && st.proj !== melDay) {
+    out.project = true;
+    if (!dry) try { await doActs(env, [{ wf: 'project.yml', inputs: { action: 'tick' } }]); st.proj = melDay; st.projErr = 0; }
+    catch (e) { st.projErr = (st.projErr || 0) + 1; if (st.projErr === 3) say('⚠️ 日曆今天沒辦法檢查：' + esc(e.message) + '，專案的步驟可能會晚'); }
+  }
+
   // 只留昨天以後的紀錄（Apps Script 指令碼屬性一個值最多 9KB）
   Object.keys(st.items).forEach(k => { const d = k.slice(0, 10), it = st.items[k]; if ((/^\d{4}/.test(d) ? d : it.day || '') < yest) delete st.items[k]; });
   Object.keys(st.days).forEach(k => { if (k.slice(-10) < yest) delete st.days[k]; });

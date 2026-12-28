@@ -102,6 +102,8 @@ jobs:
         run: node tool/test_greeting.js
       - name: 後台〈日曆〉的資料和按鈕
         run: node tool/test_calendar.js
+      - name: 日曆專案（提案 → 選照片 → 可以送 → 報結果）
+        run: node tool/test_project.mjs
       - name: 中文句尾不放句號
         run: node tool/test_no_period.js
       - name: 訂閱每一步的端點（/ev、/go/line）

@@ -58,7 +58,7 @@ const env = { SEND_API_KEY: 'k', MAIL_DISPATCH_TOKEN: 'g', TELEGRAM_BOT_TOKEN: '
 const O = 'https://fiveminute.today';
 const go = async (state, now, dry) => { calls = []; return T.run(env, O, state, { now, dry }); };
 const posts = re => calls.filter(c => c.method === 'POST' && re.test(c.url));
-const base = { sum: yest };
+const base = { sum: yest, proj: today };
 
 // 1. 10:30 全部正常：不出聲、不動手
 reset();
@@ -217,6 +217,15 @@ console.log('12 ok: telegram status text');
   assert.strictEqual(T.planFix(item('short', 'miss', 'ok'), C, Date.parse('2026-12-03T10:00:00+08:00'), '2026-12-03'), null, 'before the deadline a missing YouTube is just waiting');
   assert.strictEqual(T.planFix(item('short', 'fail', 'ok'), { JOBS: { jobs: { 'short.yml': [{ status: 'in_progress' }] } } }, now, '2026-12-03'), null, 'not while short.yml is running');
   console.log('13 ok: YouTube-only short repost');
+}
+{
+  // 14. 日曆專案（2026-12-28）：墨爾本早上 9 點後看一次，一天一次；dry 不動手
+  reset(); const tick = () => posts(/project\.yml\/dispatches/), st = { sum: yest, proj: yest };
+  await go({ ...st }, at('05:50')); assert.strictEqual(tick().length, 0, 'before 09:00 Melbourne');
+  let x = await go({ ...st }, at('10:30')); assert.deepStrictEqual(tick().map(c => c.body), [{ ref: 'main', inputs: { action: 'tick' } }]); assert.strictEqual(x.st.proj, today);
+  await go(x.st, at('11:30')); assert.strictEqual(tick().length, 0, 'once a day');
+  await go({ ...st }, at('10:30'), true); assert.strictEqual(tick().length, 0, 'dry');
+  console.log('14 ok: daily project check');
 }
 fs.unlinkSync(tmp);
 console.log('all tick tests passed');

@@ -112,8 +112,16 @@ flowchart LR
 - 專案的長條只畫節日本身那幾天（使用者：「應該是直接12/31-1/1排專案」）：`from`、`to` 不含準備期，範圍外還沒做的步驟（例如 1/2 看結果）自己佔那一天
 - 每天固定的發文不畫，點那一天才列；今天的列在下面，看得到幾點跑、跑了沒
 - 接在自動實驗上的計畫，實驗暫停時（`experiments-live.json` 的 `paused`）標「暫停中」，不算過期
-- **規劃新專案時**：在 `projects.json` 加一筆 `status: "idea"`，推上 main 就會出現，等他按。步驟做完補 `done`。新增節日祝福一定要有對應的專案（`tool/test_calendar.js` 會擋）
-- 按鈕：可以做、不做、取消這次祝福、恢復 → `POST /admin/api/project`（只有擁有者）→ [project.yml](../.github/workflows/project.yml) → [tool/project_action.js](../tool/project_action.js) 改檔案推回 main，Telegram 回報；沒存進去也會講
+- **規劃新專案時**：在 `projects.json` 加一筆 `status: "idea"`，推上 main 就會出現在日曆，也會傳到他的 Telegram，等他按。新增節日祝福一定要有對應的專案（`tool/test_calendar.js` 會擋）
+- **不用打開 Claude（2026-12-28）**：使用者：「我希望這個日曆我是真的可以用」「我需要助理真的告訴我他的提案」「但這樣我每次都要打開claude」。提案、選照片、送出前確認都是 Telegram 卡片（[lib/project_cards.mjs](../lib/project_cards.mjs)），日曆上也能按：
+  - 誰提案：每週一的週一週報（[routine/monday-report-prompt.txt](../routine/monday-report-prompt.txt)〈二〉第 6 步），看未來 4–8 週，最多 2 個，沒有好的不提
+  - 誰做：步驟標 `run: "claude"` 的，日期到了叫醒雲端 Claude（值班助理 routine，`mode: project`，照 [routine/project-prompt.txt](../routine/project-prompt.txt)），電腦關著也會做；隔天沒做完再叫一次，再沒做完就說卡住了。同一天到期的一起給，只叫一次
+  - 輪到他：`you` 的步驟，Claude 填好 `ask` 推上來就傳卡片。提案三天沒回答、其他兩天沒回答各提醒一次，要送的前一天再提醒一次，之後不再吵
+  - 要寄給讀者的：他按「可以送」才會把 `content/greetings.json` 的 `live` 打開，沒按、過了時間都不會送。「要改」直接回覆那張卡片說要改什麼
+  - 祝福送完的隔天自動報結果：寄到幾封、FB 和 Threads 幾次觀看（只在私訊，不寫進公開的 repo），後面接著的節日附上「不做」
+  - 什麼時候檢查：[functions/health/tick.js](../functions/health/tick.js) 每天墨爾本 9 點後觸發一次 [project.yml](../.github/workflows/project.yml)，按按鈕、`projects.json` 有人推的時候也會跑；規則在 [tool/project_action.js](../tool/project_action.js) 的 `advance()`，一天一天模擬的測試是 [tool/test_project.mjs](../tool/test_project.mjs)
+  - 找照片：雲端 Claude 連不到圖片網站，它找到網址後推到 `photos/` 分支，[photos.yml](../.github/workflows/photos.yml) 用 [tool/photos.js](../tool/photos.js) 抓回來給它看、挑；加字用 [tool/greeting_image.js](../tool/greeting_image.js)
+- 按鈕：可以做、不做、選第幾張、重找、可以送、做好了、取消這次祝福、恢復 → `POST /admin/api/project`（只有擁有者）→ [project.yml](../.github/workflows/project.yml) → [tool/project_action.js](../tool/project_action.js) 改檔案推回 main，Telegram 回報；沒存進去也會講
 - 祝福開始送之後才取消：已經在等 0 點的那一批還是會送出（workflow 一開始就讀好內容），下一個小時起才停。後台沒有逐筆寄送紀錄，所以過了時間只寫「等看結果」，不說已經寄到
 
 ### 策略（2026-12-27）

@@ -17,7 +17,9 @@
 
 這個 repo 是整個系統的中樞：每天撰稿的規則、來源清單、抓資料的程式、信件與網站的程式碼、LINE 機器人、後台，以及每一期的成品都在這裡。改了程式推上 `main`，GitHub Actions 會自動部署到各個地方。
 
-> 最後更新：2026-12-27（後台〈研究員〉、每支影片剛發出時的讚、留言、分享，見「[學習紀錄](docs/learning.md)」〈研究員〉；每一版改了什麼看最下面的版本歷史）
+> 最後更新：2026-12-28（日曆會自己提案、日期到了叫醒雲端 Claude 做，見「[後台](docs/admin.md)」〈日曆〉）
+>
+> 2026-12-27（後台〈研究員〉、每支影片剛發出時的讚、留言、分享，見「[學習紀錄](docs/learning.md)」〈研究員〉；每一版改了什麼看最下面的版本歷史）
 >
 > 2026-11-28（AI 助理團隊：值班助理、學習紀錄、成長研究、週一週報；寫稿實驗自動跑；後台分成 5 大類，見「[AI 助理團隊](#ai-助理團隊2026-11-2728)」「[後台](#後台admin)」）
 
@@ -191,7 +193,7 @@ sequenceDiagram
 | **值班助理** | 系統正常嗎（寄信、社群、短影音、部署） | 每小時（Apps Script `healthTick` → `/health/tick`）；每天早上一份日報 | 只修壞掉的：補寄、重發社群、重跑短影音、重新部署；修不了就叫醒 Claude（routine `trig_01GEgQ6qALM1MsurYRZZUJKs`），程式修法先放分支 | Telegram 私訊、後台〈助理〉 |
 | **學習紀錄** | 短影音、貼文的寫法有沒有效（證據） | 每天記觀看快照（reach.yml）、每週一整理 | `routine/playbook-shorts.md` 每條規則的證據欄；不改狀態 | 後台〈助理〉、Telegram 🧪 |
 | **成長研究** | 怎麼讓更多人看到、追蹤、訂閱、留下來 | 每週一 10:00（週一週報裡） | `research/growth-plan.json`（計畫與結果）、`research/peers.json`（成熟產品）；寫稿規則的狀態只經過 `tool/plan_action.js` 改 | 後台〈洞察報告 → 研究〉、Telegram 🔎 |
-| **週一週報** | 這週發生什麼 | 每週一 10:00（routine `trig_01XiH2x42WJB5ZpZzi9HmiYd`） | 不動東西，把學習紀錄、讀者之聲、成長研究合成一則 | Telegram 私訊 |
+| **週一週報** | 這週發生什麼 | 每週一 10:00（routine `trig_01XiH2x42WJB5ZpZzi9HmiYd`） | 把學習紀錄、讀者之聲、成長研究合成一則；看未來 4–8 週，最多提 2 個專案（`research/projects.json`），等使用者按「可以做」 | Telegram 私訊 |
 
 原本的「短影音研究員」「成長分析師」在 11/28 併進成長研究。
 
@@ -243,7 +245,8 @@ flowchart LR
 | [routine/learning-prompt.txt](routine/learning-prompt.txt)、[routine/playbook-shorts.md](routine/playbook-shorts.md)、[tool/learning.js](tool/learning.js) | 學習紀錄；學到的寫稿規則（每天寫短影音前會讀）；觀看快照與 24 小時／3 天觀看 |
 | [research/growth-plan.json](research/growth-plan.json)、[research/peers.json](research/peers.json)、`research/growth/` | 計畫與結果、成熟產品、每週的成長研究（`summary.json` 給後台和 Telegram，`auto.json` 是上次自動開始的結果） |
 | [tool/plan_action.js](tool/plan_action.js)、[tool/auto_experiment.js](tool/auto_experiment.js) | 開始執行、停止、我做完了、結束；寫稿實驗自動開始 |
-| [research/projects.json](research/projects.json)、[tool/calendar.js](tool/calendar.js)、[tool/project_action.js](tool/project_action.js)、[.github/workflows/project.yml](.github/workflows/project.yml) | 後台〈日曆〉的專案和提案、資料整理、按鈕 |
+| [research/projects.json](research/projects.json)、[tool/calendar.js](tool/calendar.js)、[tool/project_action.js](tool/project_action.js)、[tool/project_run.js](tool/project_run.js)、[lib/project_cards.mjs](lib/project_cards.mjs)、[.github/workflows/project.yml](.github/workflows/project.yml) | 後台〈日曆〉的專案和提案、資料整理、按鈕；每天看輪到誰、Telegram 卡片、叫醒 Claude |
+| [routine/project-prompt.txt](routine/project-prompt.txt)、[tool/photos.js](tool/photos.js)、[tool/greeting_image.js](tool/greeting_image.js)、[.github/workflows/photos.yml](.github/workflows/photos.yml) | 雲端 Claude 做日曆專案的步驟：找照片、做賀圖、寫信 |
 | [.github/workflows/plan.yml](.github/workflows/plan.yml)、[.github/workflows/preview.yml](.github/workflows/preview.yml)、[.github/workflows/research.yml](.github/workflows/research.yml)、[.github/workflows/health.yml](.github/workflows/health.yml) | 按鈕、網站改動預覽、每週一的資料、私訊 |
 | [lib/bot_views.mjs](lib/bot_views.mjs)、[lib/assistant_chat.mjs](lib/assistant_chat.mjs)、[functions/telegram/](functions/telegram/) | Telegram 九個按鈕的內容、AI 助理（直接打字問）與 webhook |
 
@@ -763,6 +766,7 @@ podcast-collection/
 | v8.54 | 2026-12-19 | **傍晚改發 6 支獨立短片**（使用者 2026-12-18：「為啥不要直接獨立做更短的影片」→「照這個方式做」；12/02–12/17 FB 精華占觀看 87%、追蹤 84%，破 1,000 的 7 支精華都是 10–13 秒）：早上那支照 12/03（對照組）；傍晚 `b/short.json` 寫 `"solo": true`，6 場 beat 各是一支獨立短片（4–5 句、28–52 字、4 個以上數字、第一句單獨看得懂、自己的 caption、tags；`tool/check_short.js` `soloCheck`）＋最後一場 question（不發）。完整版不發（`tool/short_post.js`），`tool/explainer/clips.py` 6 場全剪（片尾「每天更多在早上五分鐘」），當精華 5、8、9、10（當天 18–21 點）與 6、7（隔天 3、4 點）發（`apps-script/Code.gs` `CLIP_PLAN_SOLO`；`functions/mail/wave.js`、`clips.yml` 收到 10）。後台〈影片品質〉加〈獨立短片 vs 剪出來的精華〉；監控把傍晚完整版標「改發獨立短片」 |
 | v8.56 | 2026-12-20 | **FB 一天 6 支、每支隔 3–4 小時**（使用者 2026-12-20「照這個改」，12/21 起）：12/02–12/18 FB 97 支 Reel，跟上一支隔 1 小時以內的 41% 觀看不到 30（FB 沒推），隔 3–4 小時的 0%；一天 8–10 支的日子死片 50%、2–7 支 5%；12/20 一天 9 支一半個位數。台北 3、6、12 點＝昨天傍晚第 2–4 好的獨立短片（精華 6、7、8），9 點早上完整版，16 點精華 1，20 點今天傍晚最好的獨立短片（精華 5）。拿掉精華 2、3、9、10 與完整版後緊接的精華 1。`tool/explainer/clips.py` 獨立短片照分數排；`apps-script/Code.gs` `CLIP_PLAN_SPACED`；後台時間表同步。12/26 比死片比例與每天總觀看 |
 | v8.57 | 2026-12-21 | **同一主題一天最多 2 支**（使用者 2026-12-21「照這個改」）：FB 洞察 12/18 完整版「台灣央行升息」1,096 次（99% 非追蹤者），同一件事剪的精華 1、2 只有 3、7 次，三支死片都沒有任何限制提示；Meta Reels 系統卡把「與其他 Reels 的相似度」列為依據（研究報告 handoff/reports/FB Reels 推薦演算法研究.md）。早上那支不再剪精華發，16 點改發昨天傍晚第 5 好的獨立短片（精華 9）；`b/short.json` 每支多寫 `field`（12 個領域之一），6 支各不相同、tags 不能重疊（`tool/check_short.js` `soloCheck`，routine 6.6b） |
+| v8.95 | 2026-12-28 | **日曆會自己提案、自己開工**（使用者：「我需要助理真的告訴我他的提案」「但這樣我每次都要打開claude」）：週一週報順便看未來 4–8 週，最多提 2 個，傳到 Telegram 等他按；按了可以做，日期到了叫醒雲端 Claude 做；輪到他選照片、送出前確認才傳卡片，沒按「可以送」就不會送；祝福送完隔天自動報結果。`tool/project_run.js`、`lib/project_cards.mjs`、`routine/project-prompt.txt`、`photos.yml`，見 [docs/admin.md](docs/admin.md)〈日曆〉 |
 | v8.94 | 2026-12-28 | **信件配色：品牌亮綠回來**（使用者：「我感覺色調有點太單一了」「我不是有亮綠色嗎」，看過前後對照圖選「用品牌亮綠」）：12/27 的 Gmail 深色模式修正把萊姆改成白字，連電腦版也一起改掉；電腦版 Gmail 換回萊姆（`GMAIL_WIDE_CSS`），手機 Gmail 會反轉顏色，卡片裡維持白字。「對你的影響」「建議收聽」改成萊姆小標籤加淺灰底，手機也看得到。每日信、英文版、網頁個人版、歡迎信同一套。見 [docs/email.md](docs/email.md) |
 | v8.93 | 2026-12-28 | **供應鏈分析的用詞改成那一行的人在講的話**（使用者：「你的用詞依然非常 AI」「要去查看人類寫的文章，思考問題出在哪，尤其是供應鏈的」）：讀了 AI 出現以前的 PTT、方格子、今周刊，問題在比喻和轉折詞太多、交期產能營收卻沒講；兩篇重寫，指令附改前改後對照。依據在 docs/watch.md〈文筆的依據〉 |
 | v8.92 | 2026-12-28 | **後台補上好聲音和半夜那支**（使用者：「後台也要更新喔」）：〈出片流程〉標出今天哪 3 支排到好聲音（`timeline.js` `fullVoice`，和 `clips.py` 同一張表、測試會比對），〈影片品質〉聲音說明更新，〈策略〉和日曆加「半夜多發 1 支」1/5 看結果 |
