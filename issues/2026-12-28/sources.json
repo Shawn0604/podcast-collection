@@ -1,0 +1,71 @@
+{
+ "date": "2026-12-28",
+ "items": [
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "中央社",
+   "title": "川普改口拒簽晶片管制法案　稱傷美中關係與美農民",
+   "url": "https://www.cna.com.tw/news/aopl/202612280009.aspx",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美國晶片出口管制法案",
+   "published": "2026-12-28",
+   "tier": "原始報導",
+   "confirm": "https://townhall.com/news/scott-mcclallen/2026/12/27/trump-wont-sign-china-chip-bill-but-he-wont-veto-it-either-n2688739",
+   "why": "川普從會簽改成不簽但放行，晶片出口規則可能被國會寫死"
+  },
+  {
+   "section": "ai",
+   "type": "新聞",
+   "source": "中央社（據日經亞洲）",
+   "title": "DeepSeek等中國AI加速轉向華為晶片　減輕輝達依賴",
+   "url": "https://www.cna.com.tw/news/acn/202612280005.aspx",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "中國 AI 改用華為晶片",
+   "published": "2026-12-28",
+   "tier": "轉述",
+   "confirm": "",
+   "why": "美國管制下中國 AI 開始用自家晶片訓練模型，輝達和台灣供應鏈的中國市場可能變小"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "財經M平方 After Meeting",
+   "title": "聖誕特輯 ｜ 2027 是 AI 行情轉折奇點嗎？",
+   "url": "https://player.soundon.fm/p/d2aab16c-3a70-4023-b52b-e50f07852ecd/episodes/708d049d-b985-46e2-9404-7625662d6168",
+   "length": "58 分鐘",
+   "verified": "media.json",
+   "event": "2027 AI 行情",
+   "published": "2026-12-26",
+   "tier": "",
+   "confirm": "",
+   "why": "業內人士從台廠庫存和利率談明年 AI 供應鏈，和台股讀者切身相關"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BLS",
+   "title": "美國 12 月就業報告",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BLS",
+   "title": "美國 12 月物價（CPI）",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed",
+   "title": "美國央行開會",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "verified": "webfetch"
+  }
+ ]
+}
