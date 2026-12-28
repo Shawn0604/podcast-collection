@@ -1,0 +1,8 @@
+[
+ {"kind": "cover", "title": ["AI 寫程式，老手檢查", "那新手怎麼變老手"], "sub": ["淘寶今年已經這樣做"], "main": "ai", "side": ["check"], "src": "來源：呂行訪談、Anthropic、史丹佛大學"},
+ {"kind": "flow", "title": ["人出主意，AI 寫，人再檢查"], "items": [{"prop": "person", "name": "人", "note": "說要做什麼"}, {"prop": "ai", "name": "AI", "note": "寫程式、測試", "hot": true}, {"prop": "check", "name": "人", "note": "最後檢查"}], "src": "來源：淘寶天貓 AI 研發負責人呂行"},
+ {"kind": "row", "title": ["客人退貨", "訂金該還給誰"], "items": [{"prop": "office", "name": "平台"}, {"prop": "box", "name": "品牌"}, {"prop": "person", "name": "主播"}], "src": "來源：淘寶天貓 AI 研發負責人呂行"},
+ {"kind": "share", "title": ["100 個檢查 AI 程式的人", "只有 26 個很有把握看懂"], "count": 26, "unit": "377 位工程師和主管的調查", "src": "來源：LeadDev 2026 年調查"},
+ {"kind": "bars", "title": ["邊用 AI 邊學的人", "考試分數比較低"], "items": [{"name": "自己寫", "value": "67 分", "n": 67}, {"name": "可以用 AI", "value": "50 分", "n": 50, "hot": true}], "src": "來源：Anthropic 2026 年實驗，滿分 100"},
+ {"kind": "share", "title": ["本來該有 100 個年輕人", "現在只有 81 個"], "count": 19, "gone": true, "unit": "美國容易被 AI 影響的工作，22 到 25 歲", "src": "來源：史丹佛大學 2026/8"}
+]
