@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:reuters.com)",
+      "WebFetch(domain:www.reuters.com)",
+      "WebFetch(domain:ft.com)",
+      "WebFetch(domain:www.ft.com)",
+      "WebFetch(domain:wsj.com)",
+      "WebFetch(domain:www.wsj.com)",
+      "WebFetch(domain:asia.nikkei.com)",
+      "WebFetch(domain:cna.com.tw)",
+      "WebFetch(domain:www.cna.com.tw)"
+    ]
+  }
+}
