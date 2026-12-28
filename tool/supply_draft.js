@@ -24,9 +24,9 @@ function issues(md, research, id) {
   else if (a.title.length < 12 || a.title.length > 28 || /[？?！!]/.test(a.title)) out.push('標題要 12–28 字的直述句（現在 ' + a.title.length + ' 字）');
   if (n < lo || n > hi) out.push('內文要 ' + lo + '–' + hi + ' 字（現在 ' + n + ' 字）');
   if (a.blocks.some(b => b.h || b.ul)) out.push('不要小標（◆）和列點（・）');
-  if (/。/.test(a.title + text)) out.push('不要用句號');
   if (/[#＃]\S|\p{Extended_Pictographic}/u.test(text)) out.push('不要 hashtag 和 emoji');
   const para = a.blocks.map(b => b.p || ''), show = l => l.map(p => p.slice(0, 14) + '…').join('、');
+  if (/。/.test(a.title) || para.some(p => /。\s*$/.test(p))) out.push('標題和段尾不要用句號（段落中間可以）');
   const cut = para.filter(p => p.includes('\n')), long = para.filter(p => p.length > MAX_PARA), flat = para.filter(p => p.length > 40 && !p.includes('，'));
   if (cut.length) out.push('段落裡不要斷行，用逗號接著講：' + show(cut));
   if (flat.length) out.push('這幾段沒有逗號：' + show(flat));
