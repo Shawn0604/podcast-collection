@@ -1,0 +1,57 @@
+{
+ "date": "2026-12-28",
+ "items": [
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Townhall",
+   "title": "Trump Won't Sign China Chip Bill, but He Won't Veto It Either",
+   "url": "https://townhall.com/news/scott-mcclallen/2026/12/27/trump-wont-sign-china-chip-bill-but-he-wont-veto-it-either-n2688739",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "US chip export bill",
+   "published": "2026-12-27",
+   "tier": "原始報導",
+   "confirm": "https://unusualwhales.com/news/trump-wont-sign-ai-chip-export-bill-let-it-become-law-2026-12-27",
+   "why": "Trump flipped from signing to letting the bill pass unsigned, locking chip curbs into law"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "CNA (in Chinese)",
+   "title": "DeepSeek等中國AI加速轉向華為晶片　減輕輝達依賴",
+   "url": "https://www.cna.com.tw/news/acn/202612280005.aspx",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "China AI shifts to Huawei chips",
+   "published": "2026-12-28",
+   "tier": "轉述",
+   "confirm": "",
+   "why": "Chinese AI firms training on Huawei chips could shrink Nvidia and Asian suppliers' China business"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US jobs report",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BOJ",
+   "title": "BOJ meeting",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "verified": "webfetch"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Fed",
+   "title": "Fed meeting",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "verified": "webfetch"
+  }
+ ]
+}
