@@ -75,7 +75,7 @@ function build(root, opts) {
       evidence: '12/02 同一個題目：14 秒的短片 48,110 次、看完 92%；73 秒的完整版 22 次', verdict: 'watch' },
     { key: 'voice', name: '聲音', weight: '中', now: 'Charon 男聲（12/17 起）', rows: voice, verdict: 'keep' },
     { key: 'visual', name: '畫面', weight: '中', now: 'v6 動畫（12/17 起）', rows: visual, verdict: 'keep' },
-    { key: 'publish', name: '發布時段', weight: '小', now: '台北 9 點早上那支；獨立短片當天 20 點、隔天 3、6、12、16 點（12/21 起，每支隔 3–4 小時）', rows: slot,
+    { key: 'publish', name: '發布時段', weight: '小', now: '台北 9 點早上那支；獨立短片當天 20 點、隔天 0、3、6、12、16 點（12/29 起加 0 點，每支隔 3–4 小時）', rows: slot,
       evidence: '同一個時段有爆有冷：12/03 15、16 點 11,657、9,750 次，12/04 同時段 11、19 次', verdict: 'keep' },
   ];
 

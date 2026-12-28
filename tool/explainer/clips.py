@@ -24,7 +24,9 @@ SOLO_N = 6  # 傍晚獨立短片一天 6 支（apps-script/Code.gs CLIP_PLAN_SOL
 # 扣掉字數和發片順位後 −0.47、p=0.007）。改成有 link（世界 × 台灣）的都發，不發的那支從沒有 link 的挑；發的 5 支每天輪流換時段和聲音，1/10 比成績才公平。
 # 要退回照分數排，把日期改成 9999-12-31
 ORDER_FROM = '2026-12-27'
-SOLO_POST = 5  # 6 支裡實際發幾支（Code.gs CLIP_PLAN_SPACED：精華 5–9）
+SOLO_POST = 5  # 12/27 那批：6 支裡實際發幾支（Code.gs CLIP_PLAN_SPACED：精華 5–9）
+# 2026-12-28 那批起 6 支全發、6 支一起輪流換時段（使用者 2026-12-28；Code.gs CLIP_PLAN_ALL6 多了隔天 0 點的精華 10）
+ALL6_FROM = '2026-12-28'
 # 獨立短片的版面（使用者 2026-12-24：製片邏輯不改，提高影片水準；字卡不要一直刷新、數字不要螢光）、特效要高級）：立體字卡、慢速運鏡、數字滾到定位
 # （player.html body.polish）。要退回原本的畫面，把日期改成 9999-12-31；試做時 SOLO_POLISH=1／0 強制開關
 POLISH_FROM = '2026-12-25'
@@ -45,10 +47,11 @@ def score(scene):
 
 
 def solo_order(short):
-    """獨立短片的順序（場次，從 0 算）：前 5 支會發，第 1 支當天 20 點、前 3 支用完整版語音；第 6 支不發"""
+    """獨立短片的順序（場次，從 0 算）：第 1 支當天 20 點、前 3 支用完整版語音、第 6 支隔天 0 點；12/27 那批第 6 支不發"""
     scenes = short['scenes'][:-1]
     idx = sorted(range(len(scenes)), key=lambda i: (not scenes[i].get('link'), i))
-    go, spare = idx[:SOLO_POST], idx[SOLO_POST:SOLO_N]
+    post = SOLO_N if short['date'] >= ALL6_FROM else SOLO_POST
+    go, spare = idx[:post], idx[post:SOLO_N]
     k = datetime.date.fromisoformat(short['date']).toordinal() % len(go) if go else 0
     return go[k:] + go[:k] + spare
 
@@ -57,7 +60,7 @@ def pick(short, lens):
     """回傳要剪的場次（從 0 算），最多 N 段"""
     scenes = short['scenes']
     if short.get('solo'):  # 傍晚 6 支獨立短片（2026-12-19）：最後一場（問題）以外每一場都是一支，全剪
-        # 精華 5＝當天 20 點，6、7、8、9＝隔天 3、6、12、16 點，10 不發（Code.gs CLIP_PLAN_SPACED）
+        # 精華 5＝當天 20 點，10＝隔天 0 點（12/28 那批起），6、7、8、9＝隔天 3、6、12、16 點（Code.gs CLIP_PLAN_ALL6）
         if short.get('date', '') >= ORDER_FROM:
             return solo_order(short)
         return sorted(range(len(scenes) - 1), key=lambda i: (-score(scenes[i]), i))[:SOLO_N]

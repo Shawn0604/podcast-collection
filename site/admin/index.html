@@ -856,7 +856,7 @@ function todayTips(o, jobs, today, issueOk, wd) {
 const SCHED = [
   { when: '每天 08:00、14:00', name: '寫日報和影片稿', last: 'issue', how: 'Claude 雲端排程（routine）：08:00 寫中文版、英文亞洲版和早上影片稿，14:00 寫英文歐洲版和傍晚 6 支獨立短片的稿' },
   { when: '推上就寄、09:30 備援', name: '寄給亞洲讀者', wf: 'mail.yml' },
-  { when: '稿子推上後', name: '中文短影音', wf: 'short.yml', how: '早上一支 60–85 秒的完整版，傍晚 6 支 10–13 秒的獨立短片（發 5 支）；發到 Facebook、YouTube，做法看〈出片流程〉' },
+  { when: '稿子推上後', name: '中文短影音', wf: 'short.yml', how: '早上一支 60–85 秒的完整版，傍晚 6 支 10–13 秒的獨立短片；發到 Facebook、YouTube，做法看〈出片流程〉' },
   { when: '倫敦 8 點、紐約 7 點', name: '寄給歐洲、美洲讀者', last: 'waves', how: 'Apps Script 每小時檢查一次（waveTick）' },
   { when: '每期推上後', name: '市場表換成當天數字', wf: 'markets.yml', how: 'Yahoo Finance；換好推回去並重新部署網站（寄信前也會再換一次）' },
   { when: '每天 02:17、05:17', name: '市場資料更新', wf: 'data.yml' },
@@ -1619,12 +1619,12 @@ async function renderResearcher() {
   const answer = !c ? '還在收集數據' : c.verdict === 'no' ? c.after.days < 10 ? '少發、隔開發還沒看到效果，再看幾天' : '少發、隔開發沒有變好，該換做法了' : '照現在的發法繼續，先不要大改';
   const row = (t, x, y) => '<tr><td>' + t + '</td><td>' + x + '</td><td><b>' + y + '</b></td></tr>';
   const top = '<div class="card hm-0"><div class="rr-h"><h2>' + answer + '</h2>' + (c ? '<span class="tag ' + T[c.verdict][1] + '">' + T[c.verdict][0] + '</span>' : '') + '</div>'
-    + (c ? '<p class="note">12/21 起一天少發幾支、每支隔開' + (c.verdict !== 'yes' && c.after.days < 10 ? '，才 ' + c.after.days + ' 天，還要再看' : '') + '</p>'
+    + (c ? '<p class="note">12/21 起一天少發幾支、每支隔開；12/29 起多發半夜一支，一天 7 支' + (c.verdict !== 'yes' && c.after.days < 10 ? '，才 ' + c.after.days + ' 天，還要再看' : '') + '</p>'
       + '<table class="tbl rr-t"><tr><th></th><th>改之前</th><th>現在</th></tr>' + row('一天發幾支', c.before.perDay, c.after.perDay) + row('沒被推出去', c.before.dead + '%', c.after.dead + '%')
       + row('一般一支的觀看', nfmt(c.before.med), nfmt(c.after.med)) + row('每天觀看，不算爆款', nfmt(c.before.daily), nfmt(c.after.daily)) + '</table>' : '') + '</div>';
   const step = (t, d) => '<div class="rr-row"><b class="rr-b">' + t + '</b><span class="note">' + d + '</span></div>', S = r.hitShare;
   const todo = '<div class="card"><h2>接下來</h2>'
-    + (c && c.verdict !== 'no' ? step('繼續：一天 6 支，隔開發', S.oneIn ? '被推出去的影片大約每 ' + S.oneIn + ' 支會爆 1 支，爆款帶來 ' + S.views + '% 的觀看、' + S.follows + '% 的新追蹤，所以先讓每一支都有機會' : '先讓每一支都有機會被推出去') : '')
+    + (c && c.verdict !== 'no' ? step('繼續：每支隔 3–4 小時發', S.oneIn ? '被推出去的影片大約每 ' + S.oneIn + ' 支會爆 1 支，爆款帶來 ' + S.views + '% 的觀看、' + S.follows + '% 的新追蹤，所以先讓每一支都有機會' : '先讓每一支都有機會被推出去') : '')
     + (yes.length ? step('有線索：' + names(yes), '爆款剛發出時的' + names(yes) + '和一般影片不一樣') : step('先不要動：影片內容', (no.length ? names(no) + '比過了，' : '') + '還看不出哪種影片比較會爆，現在改只是猜'))
     + (wait.length ? step('正在收集：' + names(wait), '爆款 ' + Math.min(...wait.map(s => s.hit.n)) + '／' + r.minN + ' 支，滿了自動比，有差別會寫在這裡') : '') + '</div>';
   const V = { yes: '看得出差別', maybe: '有跡象，還不確定', no: '看不出差別', wait: '收集中' };
@@ -2349,7 +2349,7 @@ function renderFlow() {
   const line = (cls, t, sub, rows) => '<div class="card fw-l ' + cls + '"><h2>' + t + '</h2><p class="note">' + sub + '</p><dl>' + rows.map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('') + '</dl></div>';
   const two = '<div class="grid g2">'
     + line('a', '早上：1 支完整版', '一件事講清楚', [['題目', '最近 3 天日報裡最有格局的一件'], ['長度', rng(F.mainScenes) + ' 場、' + rng(F.mainChars) + ' 字，約 60–85 秒'], ['寫稿', tp(8) + '起'], ['發布', '做好就發，約 ' + tp(9)]])
-    + line('b', '傍晚：' + F.soloMade + ' 支獨立短片，發 ' + ids.length + ' 支', '每支自己一個題目、自己一份稿', [['題目', F.soloMade + ' 件事、' + F.soloMade + ' 個不同領域，至少 ' + F.linkMin + ' 件是' + '<a class="lnk" data-go="strategy">世界 × 台灣</a>' + '，不和早上同一件'], ['長度', '每支 ' + rng(F.soloLines) + ' 句、' + rng(F.soloChars) + ' 字，約 10–13 秒'], ['寫稿', tp(14) + '起'], ['發布', '一支一支分開發，每支隔 3–4 小時']]) + '</div>';
+    + line('b', '傍晚：' + F.soloMade + ' 支獨立短片' + (ids.length < F.soloMade ? '，發 ' + ids.length + ' 支' : '，全發'), '每支自己一個題目、自己一份稿', [['題目', F.soloMade + ' 件事、' + F.soloMade + ' 個不同領域，至少 ' + F.linkMin + ' 件是' + '<a class="lnk" data-go="strategy">世界 × 台灣</a>' + '，不和早上同一件'], ['長度', '每支 ' + rng(F.soloLines) + ' 句、' + rng(F.soloChars) + ' 字，約 10–13 秒'], ['寫稿', tp(14) + '起'], ['發布', '一支一支分開發，每支隔 3–4 小時']]) + '</div>';
   const steps = [
     ['抓資料', 'data', '每天凌晨自動抓 Podcast、YouTube、比分、官方數據；寫稿時再上網搜尋、打開原文',
       '每個數字都要記來源、日期、網址；自己算的要寫算法', '找不到原文的不能用，換題目'],
@@ -2359,7 +2359,7 @@ function renderFlow() {
       '程式逐條檢查：數字在日報或來源找得到、字數、句長、畫面放得下、第一句單獨看得懂、短片至少 ' + F.soloNums + ' 個數字', '沒過就改，改三次還不過，當天不做'],
     ['配音', 'gh', 'Gemini 語音照稿子念，一場一段；' + F.models + ' 個模型輪流用，一個額度用完就換下一個',
       '念完再用語音辨識聽一遍，逐場核對每個數字有沒有念錯（12/24 起）', '念錯就把數字改寫成國字重配：一場最多 ' + F.retryScene + ' 次、一支最多 ' + F.retryAll + ' 次。還是錯照常發，並私訊你'],
-    ['做畫面、剪片', 'gh', '一格一格畫動畫，合成影片。傍晚那批照稿子的分數由高到低排，切成 ' + F.soloMade + ' 支，各自加上片尾',
+    ['做畫面、剪片', 'gh', '一格一格畫動畫，合成影片。傍晚那批切成 ' + F.soloMade + ' 支，各自加上片尾，發片時段每天輪流',
       '早上那支不能超過 ' + F.mainMax + ' 秒；每一支都要在網址上打得開才會發', '做失敗：早上那支值班助理重做一次；沒額度就等台北 16:10 自動補做'],
     ['發布', 'out', '時間到自動發到 Facebook、YouTube，並在 Facebook 留言放訂閱連結',
       '發之前先看有沒有發過，不會重複；一個平台失敗不影響另一個', '30 秒後再試一次。過 ' + F.clipRetryMin + ' 分鐘還沒有任何紀錄，自動補發一次並私訊你'],
@@ -2371,7 +2371,7 @@ function renderFlow() {
     + '<p class="hw-key"><span><i style="background:#7A5AF8"></i>Claude</span><span><i style="background:var(--green)"></i>GitHub 自動做</span><span><i style="background:var(--amber)"></i>發到平台</span><span><i style="background:#9AA9A1"></i>抓資料</span></p>';
   const times = '<div class="card"><h2>今天傍晚這批，幾點發哪一支　<span class="note">' + auCity() + '時間（台北時間）</span></h2><ol class="fw-t">'
     + ids.map(x => '<li><span>' + dayTag(x.at) + '</span><b>' + dualTxt(x.at) + '</b><span>獨立短片 ' + x.n + '</span></li>').join('') + '</ol>'
-    + '<p class="note">第 ' + F.soloMade + ' 支做好但不發。有沒有發出去看<a class="lnk" data-go="schedule">發文時間表</a></p></div>';
+    + '<p class="note">' + (ids.length < F.soloMade ? '第 ' + F.soloMade + ' 支做好但不發。' : '') + '有沒有發出去看<a class="lnk" data-go="schedule">發文時間表</a></p></div>';
   const gaps = '<div class="card"><h2>現在還檢查不到的</h2><ul class="tips">'
     + ['人名、公司名、外文縮寫念錯：語音核對只比數字', '標題語氣比來源強（來源說「可能」，標題寫成「將」）：現在靠寫稿規則，沒有程式擋', '來源本身寫錯：會照著錯', '傍晚那批整批做失敗：值班助理要到台北 22:30、當天那支過了期限才發現，不會自己重做']
       .map(t => '<li class="warn">' + t + '</li>').join('') + '</ul></div>';
@@ -2425,7 +2425,7 @@ function renderHow() {
     + col('④ 讀者收到', [
       box('out', 'Email、LINE', '照每個人勾的區塊、語言、所在地，在當地早上收到'),
       box('out', '網站 fiveminute.today', '每一期的網頁、PDF、往期內容'),
-      box('out', 'Facebook、YouTube', '早上一支完整版、傍晚起五支獨立短片。做法看' + go('flow', '出片流程'))])
+      box('out', 'Facebook、YouTube', '早上一支完整版、傍晚起六支獨立短片。做法看' + go('flow', '出片流程'))])
     + '</div>'
     + '<p class="hw-h" style="margin-top:18px">⑤ 自己檢查、自己學</p><div class="hw-svc">'
     + box('ai', '值班助理（每小時）', '用' + go('today', '今天的流程') + '同一套規則檢查；補寄、重發、重新部署這類安全的自己修；其他叫醒 Claude 查原因，Telegram 私訊你附對話連結')
@@ -2440,7 +2440,7 @@ function renderHow() {
   // 一天的時間表：發文的時間從 SLOTS（timeline.js）算，其他照排程；歐美那幾項用倫敦、紐約當地時間換算，夏令時間自動對
   const D0 = tpNow().toISOString().slice(0, 10), noonAU = zDay(tzAt(D0, 12, 0, TPE), AUZ), Y = dayShift(D0, -1);
   const clips = SLOT_ORDER.filter(id => SLOTS[id].kind === 'clip' && soloClip(id.slice(4), D0) && !(SLOTS[id].until && !SLOTS[id].again && D0 >= SLOTS[id].until))
-    .map(id => { const t = SLOTS[id].at(D0), prev = zDay(t, TPE) > D0; return [prev ? SLOTS[id].at(Y) : t, '', 'out', slotName(id, D0), (prev ? '昨天傍晚那批' : '今天傍晚那批') + '：Facebook、YouTube']; });
+    .map(id => { const t = SLOTS[id].at(D0), prev = zDay(t, TPE) > D0; return [prev ? t - 864e5 : t, '', 'out', slotName(id, D0), (prev ? '昨天傍晚那批' : '今天傍晚那批') + '：Facebook、YouTube']; });
   const at = (h, m, tz) => tzAt(D0, h, m, tz || TPE);
   const tl = [
     [at(2, 17), '', 'data', '抓資料', 'Podcast 新集數、YouTube、NBA、官方數據（台北 05:17 再跑一次，以防延遲）'],
