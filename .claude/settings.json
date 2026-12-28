@@ -2,7 +2,9 @@
   "permissions": {
     "allow": [
       "WebFetch(domain:asia.nikkei.com)",
-      "WebFetch(domain:www.cna.com.tw)"
+      "WebFetch(domain:www.cna.com.tw)",
+      "WebFetch(domain:images.unsplash.com)",
+      "WebFetch(domain:images.pexels.com)"
     ]
   }
 }
