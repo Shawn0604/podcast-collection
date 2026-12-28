@@ -1,162 +1,6 @@
 {
  "picks": [
   {
-   "id": "8MzQjtIkF5g",
-   "channel": "The Wall Street Journal",
-   "tag": "公司故事",
-   "title": "How Is Trader Joe’s So Cheap and Popular? | WSJ The Economics Of",
-   "minutes": null,
-   "zh": "Trader Joe’s：東西賣得少，反而賺更多",
-   "why": "一家美國超市刻意不做別人都在做的事，粉絲還多到有人幫它轉賣",
-   "start": 100,
-   "seg": 1,
-   "sec": 275,
-   "one": {
-    "h": "The store that does less",
-    "who": "The Wall Street Journal, on the American grocery chain Trader Joe's",
-    "s": 100,
-    "e": [
-     160,
-     189,
-     229,
-     269
-    ],
-    "q": [
-     {
-      "q": "How is Trader Joe's different from other grocery stores?",
-      "o": [
-       "It stays open all night",
-       "It has no loyalty program or deli counter",
-       "It sells most things online"
-      ],
-      "a": 1,
-      "t": 103,
-      "x": "No loyalty program, no online shopping, and a smaller selection",
-      "k": "There's no loyalty program"
-     },
-     {
-      "q": "What do some fans do with its products?",
-      "o": [
-       "Sell them on places like eBay",
-       "Send them back to the store",
-       "Copy them at home"
-      ],
-      "a": 0,
-      "t": 120,
-      "x": "They sell them on eBay for much more than the store price",
-      "k": "On places like eBay"
-     },
-     {
-      "q": "What can it control by selling its own brands?",
-      "o": [
-       "The weather",
-       "The size of its stores",
-       "Its supply chain"
-      ],
-      "a": 2,
-      "t": 153,
-      "x": "Its own brands give it control of its supply chain",
-      "k": "Control its own supply chain"
-     },
-     {
-      "q": "Who does it buy from when it can?",
-      "o": [
-       "Other supermarkets",
-       "Producers and manufacturers",
-       "Companies in the middle"
-      ],
-      "a": 1,
-      "t": 163,
-      "x": "It buys directly, so there is no middleman to pay",
-      "k": "Directly from producers and manufacturers"
-     },
-     {
-      "q": "What happens to products that do not sell well?",
-      "o": [
-       "They are removed from the shelves",
-       "They are given away",
-       "They get a new name"
-      ],
-      "a": 0,
-      "t": 222,
-      "x": "They are removed to make room for something better",
-      "k": "They remove them from their shelves"
-     },
-     {
-      "q": "When does Trader Joe's say it makes money?",
-      "o": [
-       "When brands pay for shelf space",
-       "When people join as members",
-       "Only when customers make a purchase"
-      ],
-      "a": 2,
-      "t": 233,
-      "x": "Some stores charge brands to stock products, but it says it does not",
-      "k": "Only makes money when customers make a purchase"
-     }
-    ],
-    "ph": [
-     {
-      "k": "e0vso9pt",
-      "en": "a much higher price tag",
-      "df": "a cost that is a lot more",
-      "t": 125,
-      "ex": "The new laptops come with a much higher price tag"
-     },
-     {
-      "k": "e0k7m67c",
-      "en": "more limited options",
-      "df": "fewer things to choose from",
-      "t": 150,
-      "ex": "We have more limited options if we order this late"
-     },
-     {
-      "k": "e0g0n325",
-      "en": "bring down prices",
-      "df": "make things cost less",
-      "t": 158,
-      "ex": "Buying in bulk can bring down prices for the whole team"
-     }
-    ],
-    "wpm": 141,
-    "z": [
-     {
-      "q": "What does the store not have?",
-      "o": [
-       "Online shopping",
-       "Low prices"
-      ],
-      "a": 0,
-      "t": 104,
-      "x": "There is no online shopping platform",
-      "k": "No online shopping platform"
-     },
-     {
-      "q": "Where do some fans sell the products?",
-      "o": [
-       "At school",
-       "On eBay"
-      ],
-      "a": 1,
-      "t": 120,
-      "x": "They sell them on places like eBay",
-      "k": "On places like eBay"
-     },
-     {
-      "q": "How do customers choose a sauce there?",
-      "o": [
-       "Quickly",
-       "Slowly"
-      ],
-      "a": 0,
-      "t": 146,
-      "x": "With fewer options, they can quickly select one",
-      "k": "Can quickly select one"
-     }
-    ]
-   }
-  },
-  {
    "id": "vT5-cV4oMY8",
    "channel": "The Wall Street Journal",
    "tag": "財經",
@@ -469,6 +313,123 @@
    }
   },
   {
+   "id": "4r-u7YAGLoA",
+   "channel": "Bloomberg Originals",
+   "tag": "NBA",
+   "title": "Kobe Bryant's Best Advice: Be You With No Gimmicks",
+   "minutes": null,
+   "zh": "Kobe：我怎麼打造自己的球技",
+   "why": "蘋果的設計師問他怎麼準備比賽，他一步一步講給對方聽",
+   "start": 157,
+   "seg": 1,
+   "sec": 411,
+   "one": {
+    "h": "How I build my game",
+    "who": "Kobe Bryant, basketball star, on how he got better",
+    "s": 157,
+    "e": [
+     221
+    ],
+    "q": [
+     {
+      "q": "What does he compare building his game to?",
+      "o": [
+       "Writing a film",
+       "Running a race",
+       "Building products"
+      ],
+      "a": 2,
+      "t": 183,
+      "x": "He says it is no different from the way products are built",
+      "k": "The way he builds products"
+     },
+     {
+      "q": "Where do you start?",
+      "o": [
+       "With where you want your game to be",
+       "With the easiest move",
+       "With your weakest point"
+      ],
+      "a": 0,
+      "t": 200,
+      "x": "Decide where you want to be, then work backwards",
+      "k": "Where do you want your game to be"
+     },
+     {
+      "q": "What did the designer Jony want to know?",
+      "o": [
+       "How much Kobe earns",
+       "How Kobe prepares and studies",
+       "Who taught Kobe"
+      ],
+      "a": 1,
+      "t": 175,
+      "x": "He asked how Kobe prepares, studies and sees the game",
+      "k": "How do I prepare how do I study"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e1509g5o",
+      "en": "work backwards from there",
+      "df": "start from the goal and plan each earlier step",
+      "t": 210,
+      "ex": "The deadline is Friday, so work backwards from there"
+     },
+     {
+      "k": "e0popkpq",
+      "en": "one piece at a time",
+      "df": "slowly, doing one small part and then the next",
+      "t": 213,
+      "ex": "We moved the system one piece at a time"
+     },
+     {
+      "k": "e0054u12",
+      "en": "no different than",
+      "df": "the same as",
+      "t": 199,
+      "ex": "Fixing a network is no different than fixing a car"
+     }
+    ],
+    "wpm": 190,
+    "z": [
+     {
+      "q": "What does he compare it to?",
+      "o": [
+       "Making films",
+       "Building products"
+      ],
+      "a": 1,
+      "t": 183,
+      "x": "He says it is much like the way he builds products",
+      "k": "The way he builds products"
+     },
+     {
+      "q": "Which part do you look at first?",
+      "o": [
+       "The end",
+       "The start"
+      ],
+      "a": 0,
+      "t": 188,
+      "x": "You look at the end result first",
+      "k": "The end result"
+     },
+     {
+      "q": "How many moves do you build at a time?",
+      "o": [
+       "One",
+       "Ten"
+      ],
+      "a": 0,
+      "t": 212,
+      "x": "You build it one move at a time",
+      "k": "One move at a time"
+     }
+    ]
+   }
+  },
+  {
    "long": true,
    "id": "fWtz2rP38vs",
    "channel": "Lenny's Podcast",
@@ -540,11 +501,15 @@
   {
    "id": "8MzQjtIkF5g",
    "date": "2026-12-28"
+  },
+  {
+   "id": "vT5-cV4oMY8",
+   "date": "2026-12-29"
   }
  ],
  "feedback": {},
- "date": "2026-12-28",
- "updated": "2026-12-27T18:36:54.613Z",
+ "date": "2026-12-29",
+ "updated": "2026-12-28T23:26:25.734Z",
  "phrases": [
   {
    "id": "8MzQjtIkF5g",
