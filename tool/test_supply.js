@@ -38,7 +38,7 @@ assert.ok(!pages['/supply/2026-12-23/'].html.includes('重複的出處'));
 assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(out, 'supply', 'index.json'), 'utf8')).items.map(x => x.url), ['/supply/2026-12-24/', '/supply/2026-12-23/']);
 // 查證版：連續幾行是同一段、換行保留；來源列在頁尾，不放影片卡片，也不寫「未另行查證」
 const refs = '資料來源：\n原影片：測試頻道〈片〉｜https://www.youtube.com/watch?v=fffffffffff\n甲 <b>｜https://a.test/1\n乙｜https://b.test/2\n壞的｜javascript:alert(1)\n';
-const line = '這一行剛好二十個字用來湊滿內文的字數喔', para = [line, line, line, line].join('\n');
+const line = '這一行剛好二十個字用來湊滿內文的字數喔', para = [line, line, line, line].join('，');
 const good = '<!-- ' + JSON.stringify({ channel: '測試頻道', id: 'fffffffffff', style: 'research' }) + ' -->\n【這是一個長度剛好的直述句標題】\n\n有人問 3 件事？\n第二行\n\n' + Array(6).fill(para).join('\n\n') + '\n\n' + refs;
 const f = S.parse(good);
 assert.deepStrictEqual([f.title, f.lead, f.blocks[0].p, f.blocks.length, f.refs.map(r => r.url)], ['這是一個長度剛好的直述句標題', '有人問 3 件事？第二行', '有人問 3 件事？\n第二行', 7, ['https://www.youtube.com/watch?v=fffffffffff', 'https://a.test/1', 'https://b.test/2']]);
@@ -47,13 +47,14 @@ put('state/watch.json', JSON.stringify({ seen: { fffffffffff: { file: 'notes/wat
 S({ OUT: out, ROOT: root, SITE: 'https://x.test', now: Date.parse('2026-12-26T08:00:00+08:00'), write: (l, p) => { pages[p.path] = p; }, head: (c, x, l) => x + l, esc, crumbs: x => x, dateText: d => d });
 const fh = pages['/supply/2026-12-25/'].html;
 assert.ok(fh.includes('有人問 3 件事？<br>第二行') && fh.includes('查證 3 個來源') && fh.includes('甲 &lt;b&gt;</a>') && !fh.includes('javascript:') && !fh.includes('sa-src') && !fh.includes('未另行查證'));
-// 撰稿檢查：合格的過；每一種問題都抓得到
-const D = require('./supply_draft'), bad = (from, to, re, research = '3') => { const r = D.issues(good.replace(from, to), research, 'fffffffffff').join('\n'); assert.ok(re.test(r), re + ' 沒抓到：' + r); };
-assert.deepStrictEqual(D.issues(good, '查到 3 件', 'fffffffffff'), []);
+// 撰稿檢查：合格的過；每一種問題都抓得到（上面那篇第一段有斷行，是測頁面用的，這裡接起來）
+const flow = good.replace('？\n第二行', '？，第二行');
+const D = require('./supply_draft'), bad = (from, to, re, research = '3') => { const r = D.issues(flow.replace(from, to), research, 'fffffffffff').join('\n'); assert.ok(re.test(r), re + ' 沒抓到：' + r); };
+assert.deepStrictEqual(D.issues(flow, '查到 3 件', 'fffffffffff'), []);
 bad('3 件', '4 件', /找不到：4/); bad('3 件', '3 件', /找不到：3/, '13、30、3.5'); bad('第二行', '這支影片說', /不要提到影片/); bad('第二行', '測試頻道', /不要提到影片/);
-bad('第二行', '◆ 小標', /小標/); bad('第二行', '第二行。', /句號/); bad('第二行', line.repeat(6), /超過 100 字/); bad(para, para + '\n' + line + '\n' + line, /一段最多 5 行/); bad('https://b.test/2', 'https://www.a.test/2', /2 個不同網站/);
+bad('，第二行', '\n\n◆ 小標', /小標/); bad('第二行', '第二行。', /句號/); bad('？，第二行', '？\n第二行', /不要斷行/); bad(para, para.replace(/，/g, ''), /沒有逗號/); bad(para, para + '，' + para + '，' + para, /超過 180 字/); bad('https://b.test/2', 'https://www.a.test/2', /2 個不同網站/);
 bad('直述句標題', '直述句標題？', /標題/); bad(para + '\n\n' + para, para, /內文要/); bad('watch?v=fffffffffff', 'watch?v=x', /原影片/);
-assert.ok(/沒有查證紀錄/.test(D.issues(good, '', 'fffffffffff').join()));
+assert.ok(/沒有查證紀錄/.test(D.issues(flow, '', 'fffffffffff').join()));
 // 整條流程：筆記 → next → 檢查沒過不排 → done 排進下一個早上；重寫的留在原本那天
 const { spawnSync } = require('child_process'), sd = (...a) => spawnSync(process.execPath, [path.join(__dirname, 'supply_draft.js'), ...a], { env: Object.assign({}, process.env, { SUPPLY_ROOT: root }), encoding: 'utf8' }), state = () => JSON.parse(fs.readFileSync(path.join(root, 'state/watch.json'), 'utf8')).seen;
 put('state/watch.json', JSON.stringify({ seen: { x: { slot: '2026-01-01' } } }));
@@ -61,7 +62,7 @@ assert.ok(sd('next').stdout.includes('沒有要寫的'));
 put('notes/watch/raw/2026-12-20-fffffffffff.md', '<!-- {"channel":"測試頻道","id":"fffffffffff"} -->\n筆記');
 put('state/watch.json', JSON.stringify({ seen: { fffffffffff: { at: '2026-12-20T00:00:00Z', notes: 'notes/watch/raw/2026-12-20-fffffffffff.md', todo: true, channel: '測試頻道', title: '片' } } }));
 assert.ok(sd('next').stdout.includes('notes/watch/research/2026-12-20-fffffffffff.md'));
-put('notes/watch/2026-12-20-fffffffffff.md', good.replace(/^<!--.*-->\n/, ''));
+put('notes/watch/2026-12-20-fffffffffff.md', flow.replace(/^<!--.*-->\n/, ''));
 assert.strictEqual(sd('done', 'fffffffffff').status, 1); assert.ok(state().fffffffffff.todo, '沒有查證紀錄就不能排');
 put('notes/watch/research/2026-12-20-fffffffffff.md', '查到 3 件');
 assert.strictEqual(sd('done', 'fffffffffff').status, 0);
