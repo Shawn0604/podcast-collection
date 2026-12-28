@@ -35,7 +35,7 @@ repo Shawn0604/podcast-collection 已在工作目錄（找不到就 find / -maxd
 讀：routine/sources.md（固定追蹤的來源）、state/covered.json（已推薦過的，不要重複）、最近 3 天的 issues/*/summary.json、tool/digest-template.html（區塊與每則的 HTML 版型）、site/menu.json（訂閱頁的菜單）、data/latest/follow.json（讀者追蹤項目的新東西，第 5.5 節用）。
 
 == 1. 找內容（15 分鐘）==
-雲端排程的 WebFetch 只能打開「這次 WebSearch 結果裡出現過」的網址；其他網址（例如從 repo 檔案讀到的）會跳出權限確認、在使用者手機上等他按「允許」（沒人按約 5 分鐘後逾時），拖慢出刊又打擾使用者。例外只有下面「對照一線媒體的頭條」列的兩個首頁，已在 .claude/settings.json 放行。所以：
+雲端排程的 WebFetch 只能打開「這次 WebSearch 結果裡出現過」的網址；其他網址（例如從 repo 檔案讀到的）會跳出權限確認、在使用者手機上等他按「允許」（沒人按約 5 分鐘後逾時），拖慢出刊又打擾使用者。（.claude/settings.json 在 2026-12-28 放行了所有網頁，但還沒實測有效，先照舊。）例外只有下面「對照一線媒體的頭條」列的兩個首頁。所以：
   · 不要 WebFetch YouTube 或 Podcast 頁面找新集數，影音一律用 data/latest/media.json。
   · 新聞與文章先 WebSearch，再 WebFetch 搜尋結果裡的網址。不要自己拼網址。WebFetch 回「REDIRECT DETECTED」轉到別的網址時不要跟過去（新網址同樣會卡住），改用別的來源。
   · 今天較早的版本（中文版、其他英文地區版）sources.json 裡 verified 是 webfetch 的網址，內容已經確認過：直接沿用那份紀錄（published、摘要依據），不要再 WebFetch 一次，重開會跳出要使用者按「允許」的確認。要補新細節就另外 WebSearch，打開搜尋結果裡的頁面。
