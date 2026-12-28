@@ -11,13 +11,22 @@ assert.ok(!words.includes('。') && !/\{\w+\}/.test(words), '有句號，或有�
 assert.deepStrictEqual(raw.color.map(c => c[1]).sort(), Object.keys(A.COLOR).sort());
 const size = k => A.SIZE[k].join(' × '), place = t => s.places.find(p => p.t === t).size;
 assert.ok(place('網站').includes(size('web')) && place('網站').includes(size('cover')) && place('Facebook').includes(size('social')));
-// 範本那篇：每一種圖都有，文章用到的圖和正方形的數量一樣，YouTube 一篇最多 10 張
-const ID = s.sample.id, dir = path.join(root, 'notes/watch/pics', ID), pages = require(path.join(dir, 'draw.js'))(A.KIT);
-const art = P.articles(root, 0, true).find(a => a.id === ID), used = art.blocks.filter(b => b.img).map(b => b.img);
-assert.deepStrictEqual(used, pages.slice(1).map((p, i) => (i + 2) + '.webp'));
-assert.deepStrictEqual(s.charts.map(c => c.n), pages.map((p, i) => i + 1));
-assert.ok(pages.length <= 10 && place('Facebook').includes('一篇放 ' + pages.length + ' 張') && art.slot === s.sample.slot);
-pages.forEach((p, i) => { assert.ok(p.src && p.title.length <= 2, (i + 1) + ' 缺出處或標題太多行'); assert.ok(fs.existsSync(path.join(dir, 'social', (i + 1) + '.jpg'))); });
-// 字不能比規定的小（32 是正方形底下的出處）
-pages.forEach((p, i) => [A.web(p), A.social(p)].forEach(v => [...v.replace(/<text transform[^>]*>/g, '').matchAll(/font-size="(\d+)/g)].forEach(m => assert.ok(+m[1] >= A.TYPE.min || +m[1] === 32, (i + 1) + ' 字太小：' + m[1]))));
+// 規範列的版型就是程式有的版型，順序和示範圖一樣，題目類型用的圖都存在
+const demo = A.load(A.DEMO), kinds = demo.map(p => p.kind);
+assert.deepStrictEqual(s.charts.map(c => c.kind), kinds);
+assert.deepStrictEqual(kinds.slice().sort(), Object.keys(A.KINDS).sort());
+s.types.forEach(x => x.pics.forEach(k => assert.ok(A.KINDS[k], x.t + ' 用了沒有的版型：' + k)));
+kinds.forEach((k, i) => assert.ok(fs.existsSync(path.join(root, 'notes/watch/pics', A.DEMO, 'social', (i + 1) + '.jpg')), k + ' 沒有示範圖'));
+// 每一篇有圖的文章：檢查得過，文章用到的圖和畫的一樣多，字不會太小（32 是正方形底下的出處）
+fs.readdirSync(path.join(root, 'notes/watch/pics')).forEach(id => {
+  assert.deepStrictEqual(A.problems(id), [], id);
+  const pages = A.load(id), art = P.articles(root, 0, true).find(a => a.id === id);
+  if (art) assert.deepStrictEqual(art.blocks.filter(b => b.img).map(b => b.img), pages.slice(1).map((p, i) => (i + 2) + '.webp'), id);
+  pages.forEach((p, i) => [A.web(p), A.social(p)].forEach(v => [...v.replace(/<text transform[^>]*>/g, '').matchAll(/font-size="(\d+)/g)].forEach(m => assert.ok(+m[1] >= A.TYPE.min || +m[1] === 32, id + ' ' + (i + 1) + ' 字太小：' + m[1]))));
+});
+// 排程沒有人看著，該擋的要真的擋得下來
+const bad = (o, re) => assert.ok(A.problems('QHU1URoa2JQ', [A.load(A.DEMO)[0], require('./supply_kinds')(A.KIT).page(Object.assign({ kind: 'row', title: ['測試'], items: [{ prop: 'dc', name: '名稱' }], src: '來源' }, o))]).some(x => re.test(x)), String(re));
+bad({ title: ['用了 98765 度電'] }, /找不到：98765/); bad({ src: '' }, /沒有出處/); bad({ title: ['字'.repeat(40), '字'.repeat(40)] }, /字太多/); bad({ title: ['結束。'] }, /句號/);
+assert.throws(() => A.web(require('./supply_kinds')(A.KIT).page({ kind: 'row', title: ['x'], items: [{ prop: 'xx' }] })), /沒有這個道具/);
+assert.throws(() => require('./supply_kinds')(A.KIT).page({ kind: 'xx' }), /沒有這個版型/);
 console.log('供應鏈分析圖文規範測試通過');

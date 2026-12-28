@@ -62,6 +62,7 @@ function main([cmd, id]) {
   const research = fs.existsSync(path.join(ROOT, f.research)) ? read(f.research) : '', bad = issues(md, research, id);
   const lost = supply.parse(md).blocks.filter(b => b.img && !fs.existsSync(path.join(ROOT, supply.picFile(id, b.img)))).map(b => b.img);
   if (lost.length) bad.push('找不到圖檔：' + lost.join('、'));
+  if (fs.existsSync(path.join(ROOT, 'notes/watch/pics', id, 'draw.json'))) bad.push(...require('./supply_art').problems(id).map(x => '圖' + x));
   if (bad.length) { console.log('還不能上線：\n- ' + bad.join('\n- ')); process.exitCode = 1; return; }
   if (cmd === 'check') return console.log('檢查通過');
   const slot = x.slot || (W.nextSlot(st) || {}).iso;

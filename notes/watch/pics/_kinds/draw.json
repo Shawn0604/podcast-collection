@@ -1,0 +1,11 @@
+[
+ {"kind": "cover", "title": ["家後面蓋起資料中心", "鄰居擋不掉"], "sub": ["美國鳳凰城"], "main": "dc", "side": ["houses"], "src": "版型示範，內容取自鳳凰城那篇"},
+ {"kind": "row", "title": ["資料中心旁邊有什麼"], "items": [{"prop": "dc", "name": "資料中心", "note": "裝滿電腦"}, {"prop": "power", "name": "變電站", "note": "供電"}, {"prop": "houses", "name": "住家"}], "src": "版型示範，內容取自鳳凰城那篇"},
+ {"kind": "flow", "title": ["市府當成辦公室，就通過了"], "items": [{"prop": "paper", "name": "開發商申請"}, {"prop": "city", "name": "市府審查", "note": "照辦公室的標準", "hot": true}, {"prop": "site", "name": "開工"}], "src": "版型示範，內容取自鳳凰城那篇"},
+ {"kind": "timeline", "title": ["先核准，規定才來"], "items": [{"prop": "city", "name": "市府核准", "note": "2024 年", "hot": true}, {"prop": "gate", "name": "新規定", "note": "2025 年"}, {"prop": "protest", "name": "居民去問", "note": "2026/2"}, {"prop": "site", "name": "開工", "note": "2026/4"}], "src": "版型示範，內容取自鳳凰城那篇"},
+ {"kind": "ratio", "title": ["房子一樣大", "用電最多差 50 倍"], "items": [{"name": "一般辦公室", "note": "1 份電"}, {"name": "資料中心", "value": "50 份電", "n": 50}], "src": "版型示範，內容取自鳳凰城那篇"},
+ {"kind": "equal", "title": ["5 棟資料中心用的電", "夠 5 萬 8 千戶人家用"], "items": [{"prop": "dc", "name": "5 棟"}, {"prop": "house", "n": 58, "note": "一間代表 1 千戶"}], "src": "版型示範，內容取自鳳凰城那篇"},
+ {"kind": "bars", "title": ["變壓器廠華城擴廠", "一年能做的量變多"], "items": [{"name": "現在", "value": "5 萬", "n": 5}, {"name": "擴廠後", "value": "9 萬", "n": 9, "hot": true}], "src": "單位 MVA，來源：民報 2026/12/21"},
+ {"kind": "share", "title": ["100 個投票的人裡", "有 88 個贊成禁止"], "count": 88, "unit": "加州 Monterey Park，禁止蓋資料中心", "src": "版型示範，內容取自鳳凰城那篇的查證紀錄"},
+ {"kind": "conflict", "title": ["市府被兩邊求償"], "items": [{"prop": "protest", "name": "居民", "value": "1100 萬美元"}, {"prop": "city", "name": "市府"}, {"prop": "land", "name": "地主", "value": "7.53 億美元"}], "src": "版型示範，內容取自鳳凰城那篇"}
+]

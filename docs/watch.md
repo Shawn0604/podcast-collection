@@ -28,7 +28,7 @@
 
 文章可以放圖（2026-12-28，使用者要文章配分析圖）：在要放的位置單獨寫一行 `![替代文字]` 緊接 `(2.webp)`，前後空一行，圖檔放 `notes/watch/pics/影片ID/`；封面是同名的 `.jpg`（1280×720）。網站、後台的全文會照位置顯示，Telegram 私訊只送文字。鳳凰城那篇是第一篇，畫法：一張一句話、立體場景、墨藍配暖黃，字要跟短影音一樣白話。現在圖是手動做的，每天的排程還不會自己畫
 
-圖文的規範（五段寫法、七種圖、配色、各平台尺寸）只有一份：[research/supply-style.json](../research/supply-style.json)，後台〈供應鏈分析 › 製作方式〉照它顯示。圖用 [tool/supply_art.js](../tool/supply_art.js) 畫：每篇的畫面寫在 `notes/watch/pics/影片ID/draw.js`，`node tool/supply_art.js 影片ID` 一次輸出網站的橫式和 FB、YouTube 的正方形（`social/`）。使用者親自改的純文字版存在 [routine/supply-example.md](../routine/supply-example.md)，每天排程的範本改讀這份
+圖文的規範（每篇回答的五個問題、題目類型、九種版型、配色、各平台尺寸、自動跑時遇到問題怎麼辦）只有一份：[research/supply-style.json](../research/supply-style.json)，後台〈供應鏈分析 › 製作方式〉照它顯示。圖用 [tool/supply_art.js](../tool/supply_art.js) 畫：每篇寫一份 `notes/watch/pics/影片ID/draw.json`，選版型、選道具、填字（寫法看 [tool/supply_kinds.js](../tool/supply_kinds.js)），位置由程式排；鳳凰城那篇是手工畫的 `draw.js`。`node tool/supply_art.js 影片ID` 一次輸出網站的橫式和 FB、YouTube 的正方形（`social/`）。使用者親自改的純文字版存在 [routine/supply-example.md](../routine/supply-example.md)，每天排程的範本改讀這份
 
 2026-12-28 以前的文章是 Gemini 照筆記寫的整理版，頁尾寫「未另行查證」；第一行資料有 `"style":"research"` 的才是查證版，頁尾列出資料來源
 

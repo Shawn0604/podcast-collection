@@ -249,9 +249,10 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&l!=='fiv
   .gd-n { margin:-8px 0 14px; }
   .gd-r, .gd-p { list-style:none; margin:0; padding:0; } .gd-r li { display:grid; grid-template-columns:minmax(0,1fr) 5.5em; gap:14px; padding:11px 0; border-top:1px solid var(--hair); } .gd-r li:first-child { border-top:0; padding-top:0; } .gd-r p { margin:0; font-size:15px; line-height:1.55; } .gd-r .note { font-size:13px; } .gd-r li > .note { text-align:right; line-height:1.55; }
   .gd-p { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:18px; counter-reset:p; } .gd-p li { counter-increment:p; border-top:3px solid var(--ink); padding-top:10px; } .gd-p b { font-size:16px; } .gd-p b::before { content:counter(p) ' '; color:var(--muted); } .gd-p p { margin:4px 0 0; font-size:15px; line-height:1.55; } .gd-p p.note { font-size:13px; margin-top:8px; }
-  .gd-g { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:20px 16px; } .gd-g figure { margin:0; } .gd-g img { display:block; width:100%; height:auto; border-radius:12px; border:1px solid var(--hair); } .gd-g figcaption { padding:8px 2px 0; } .gd-g b, .gd-g span { display:block; } .gd-g b { font-size:15px; } .gd-g .note { font-size:13px; line-height:1.5; }
+  .gd-g { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:20px 16px; } .gd-g figure { margin:0; } .gd-g img { display:block; width:100%; height:auto; border-radius:12px; border:1px solid var(--hair); } .gd-g figcaption { padding:8px 2px 0; } .gd-g b, .gd-g span { display:block; } .gd-g b { font-size:15px; } .gd-g .note { font-size:13px; line-height:1.5; }
   .gd-c { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px 10px; margin-top:16px; } .gd-c i { display:block; height:36px; border-radius:8px; border:1px solid var(--hair); margin-bottom:6px; } .gd-c b, .gd-c span { display:block; font-size:13px; }
   .gd-w { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:24px; } .gd-w h3 { margin:0 0 6px; font-size:16px; } .gd-w p { margin:0 0 4px; font-size:15px; line-height:1.55; } .gd-w p.note { font-size:13px; }
+  .gd-4 { grid-template-columns:repeat(4, minmax(0,1fr)); } .gd-do { font-size:15px; text-align:right; } @media (max-width:860px) { .st-s li:has(.gd-do) { display:block; } .gd-do { display:block; text-align:left; } }
   @media (max-width:860px) { .gd-p, .gd-w { grid-template-columns:minmax(0,1fr); gap:18px; } .gd-g { grid-template-columns:repeat(2, minmax(0,1fr)); gap:18px 12px; } }
   .fw { list-style:none; margin:0; padding:0; }
   .fw li { display:grid; grid-template-columns:34px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr); gap:14px; padding:0 0 22px; position:relative; }
@@ -2649,13 +2650,17 @@ async function renderMGuide() {
   const top = '<div class="card"><p class="st-t">目標</p><h2 class="st-h">' + esc(g.goal) + '</h2><p class="st-l" style="margin-bottom:0">範本是<a class="lnk" href="/supply/' + g.sample.slot + '/" target="_blank" rel="noopener">' + esc(g.sample.title) + ' ↗</a></p></div>';
   const steps = '<ol class="fw">' + g.steps.map((x, i) => '<li><span class="fw-n' + (x.who === '自動' ? ' gh' : '') + '">' + (i + 1) + '</span><div class="fw-m"><b>' + esc(x.t) + '</b> <span class="tag">' + esc(x.who) + '</span><p>' + esc(x.how) + '</p></div>'
     + (x.check ? '<div class="fw-c"><small>檢查</small><p>' + esc(x.check) + '</p></div><div class="fw-x"><small>沒過的話</small><p>' + esc(x.bad) + '</p></div>' : '') + '</li>').join('') + '</ol>';
-  const parts = '<ol class="gd-p">' + g.parts.map(x => '<li><b>' + esc(x.t) + '</b><p>' + esc(x.ask) + '</p><p class="note">鳳凰城：' + esc(x.eg) + '</p></li>').join('') + '</ol>';
+  const parts = '<ol class="gd-p">' + g.parts.map(x => '<li><b>' + esc(x.t) + '</b><p>' + esc(x.ask) + (x.skip ? '，沒有就跳過' : '') + '</p><p class="note">鳳凰城：' + esc(x.eg[0]) + '</p><p class="note">AI 寫程式：' + esc(x.eg[1]) + '</p></li>').join('') + '</ol>';
+  const kn = k => (g.charts.find(c => c.kind === k) || {}).t || k;
+  const types = '<div class="gd-w gd-4">' + g.types.map(x => '<div><h3>' + esc(x.t) + '</h3><p>重點放在：' + esc(x.focus) + '</p><p>常用的圖：' + x.pics.map(kn).join('、') + '</p><p class="note">' + (x.done ? '做過：' + esc(x.done) : '還沒做過') + '</p></div>').join('') + '</div>';
+  const alone = '<ul class="st-s">' + g.alone.map(x => '<li><p>' + esc(x.when) + '</p><b class="gd-do">' + esc(x.do) + '</b></li>').join('') + '</ul>';
   const pics = '<div class="gd-g">' + g.charts.map(c => '<figure><a href="' + esc(c.pic) + '" target="_blank" rel="noopener"><img src="' + esc(c.pic) + '" alt="' + esc(c.t) + '" loading="lazy" width="1440" height="1440"></a><figcaption><b>' + esc(c.t) + '</b><span class="note">' + esc(c.when) + '</span></figcaption></figure>').join('') + '</div>';
   const colors = '<div class="gd-c">' + g.color.map(c => '<div><i style="background:' + c.hex + '"></i><b>' + esc(c.t) + '</b><span class="note">' + esc(c.use) + '</span></div>').join('') + '</div>';
   const places = '<div class="gd-w">' + g.places.map(p => '<div><h3>' + esc(p.t) + ' <span class="tag' + (p.state === '已上線' ? ' active' : '') + '">' + esc(p.state) + '</span></h3><p>' + esc(p.size) + '</p><p>' + esc(p.text) + '</p>' + (p.note ? '<p class="note">' + esc(p.note) + (p.url ? ' <a class="lnk" href="' + esc(p.url) + '" target="_blank" rel="noopener">看官方說明 ↗</a>' : '') + '</p>' : '') + '</div>').join('') + '</div>';
-  main.innerHTML = '<h1>製作方式</h1>' + top + card('七個步驟', '', steps) + card('圖文版照五段寫', '每一段回答讀者的一個問題，下面用鳳凰城那篇當例子', parts)
-    + card('圖有七種', '看要講什麼來挑，不用每種都有，這裡放的是正方形那組，點開可以存下來', pics)
+  main.innerHTML = '<h1>製作方式</h1>' + top + card('七個步驟', '', steps) + card('每一篇回答五個問題', '題目換了，問題不變，下面是兩篇的例子', parts) + card('先看是哪一種題目', '決定重點放在哪裡、用哪幾種圖', types)
+    + card('圖有九種版型', '選版型、放道具、填字，程式會自己排好，一篇用幾張看內容', pics)
     + '<div class="grid g2">' + card('寫文章的規範', '右邊是這條怎麼來的，「Claude 判斷」還沒驗證過', rules(g.write) + '<p class="note" style="margin:12px 0 0">台灣用語：' + M_TERMS.map(([a, b]) => a + '→' + b).join('、') + '</p>') + card('畫圖的規範', '右邊是這條怎麼來的，「Claude 判斷」還沒驗證過', rules(g.draw) + colors) + '</div>'
+    + card('自動跑的時候，遇到問題怎麼辦', '沒有人在旁邊看，寧可少一張或晚一天', alone)
     + card('發到三個地方', '圖畫一次，輸出兩種尺寸', places) + card('還沒定、還沒驗證的', '', '<ul class="tips">' + g.open.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>');
 }
 
