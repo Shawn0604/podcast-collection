@@ -1,0 +1,87 @@
+[
+ {
+  "kind": "cover",
+  "title": [
+   "亞馬遜先把 AI 機器買齊",
+   "營收分好幾年才進來"
+  ],
+  "sub": [
+   "AWS 的 AI 生意"
+  ],
+  "main": "dc",
+  "side": [
+   "money"
+  ],
+  "src": "來源：亞馬遜 2026 年第三季財報"
+ },
+ {
+  "kind": "flow",
+  "title": [
+   "今年先付錢，營收分年進來"
+  ],
+  "items": [
+   {
+    "prop": "factory",
+    "name": "晶片和機櫃廠",
+    "note": "今年出貨"
+   },
+   {
+    "prop": "dc",
+    "name": "亞馬遜",
+    "note": "約 2200 億美元",
+    "hot": true
+   },
+   {
+    "prop": "office",
+    "name": "AI 公司",
+    "note": "平均還剩 6.1 年"
+   }
+  ],
+  "src": "來源：亞馬遜財報、季報"
+ },
+ {
+  "kind": "timeline",
+  "title": [
+   "一年多裝好，合約有 7 年"
+  ],
+  "items": [
+   {
+    "prop": "paper",
+    "name": "OpenAI 簽約",
+    "note": "2025/11"
+   },
+   {
+    "prop": "chip",
+    "name": "機器全部到位",
+    "note": "2026 年底",
+    "hot": true
+   },
+   {
+    "prop": "money",
+    "name": "合約走完",
+    "note": "約 2032 年"
+   }
+  ],
+  "src": "來源：亞馬遜 2025/11/3"
+ },
+ {
+  "kind": "bars",
+  "title": [
+   "合約比機器活得久"
+  ],
+  "items": [
+   {
+    "name": "合約平均還剩",
+    "value": "6.1 年",
+    "n": 61,
+    "hot": true
+   },
+   {
+    "name": "部分伺服器可用",
+    "value": "5 年",
+    "n": 50
+   }
+  ],
+  "src": "來源：亞馬遜季報，伺服器年限是亞馬遜自己估的"
+ }
+]
