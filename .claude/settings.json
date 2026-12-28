@@ -1,8 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "WebFetch(domain:asia.nikkei.com)",
-      "WebFetch(domain:www.cna.com.tw)"
+      "WebFetch",
+      "WebFetch(domain:*)"
     ]
   }
 }
