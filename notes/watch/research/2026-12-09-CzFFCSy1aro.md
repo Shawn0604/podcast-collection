@@ -11,6 +11,7 @@
 - 阿里巴巴員工 2025/12/31 共 128197 人，一年前 194320 人，主要是賣掉高鑫零售和銀泰（AOL 引 CNBC 與公司財報，2026/2）https://www.aol.com/articles/alibaba-headcount-falls-sun-art-235200862.html
 - 2026/3/31 共 131462 人，2026/6/30 共 132165 人（阿里巴巴 2026 年 6 月季度業績公告，港交所 2026/8/20）https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0820/2026082000745.pdf
 - 2026/9/30 共 133073 人（阿里巴巴 2026 年 9 月季度業績公告，2026/11/19）https://investingnews.com/alibaba-group-announces-september-quarter-2026-results-and-interim-results-for-the-six-months-ended-september-30-2026/
+- 133073 人，文章寫成「大概 13 萬 3 千人」
 - 133073 − 128197 = 4876，9 個月多了約 4900 人（自己算的；這是全集團人數，財報沒有拆工程師）
 - 阿里 2027 屆應屆生招聘 2026/8/5 開跑，8 大職類，AI 相關職缺占 80%（時代周報，東方財富轉載 2026/8/5）https://finance.eastmoney.com/a/202608053832519213.html
 - 淘天同一天開招，AI 技術類職缺超過 9 成，職稱像「AI 應用研發工程師」「AI Agent 優化工程師」；目標是新人從「技術實現者」變成「智能系統架構師」（量子位 2026/8）https://www.qbitai.com/2026/08/466998.html
