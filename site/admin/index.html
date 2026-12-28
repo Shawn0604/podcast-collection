@@ -509,8 +509,10 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&l!=='fiv
 .mo-post .mo-h { font-weight:800; font-size:16px; } .mo-post .mo-s { font-weight:700; margin-top:2px; } .mo-post .mo-src { color:var(--muted); font-size:13px; }
 .mo-q .mo-qh { display:flex; flex-wrap:wrap; align-items:center; gap:8px; } .mo-q summary { cursor:pointer; margin-top:8px; font-weight:700; color:var(--ink); }
 .mo-kv { display:grid; grid-template-columns:auto 1fr; gap:8px 16px; font-size:14px; } .mo-kv > div { display:contents; } .mo-kv span { color:var(--muted); white-space:nowrap; } .mo-kv b { font-weight:600; overflow-wrap:anywhere; }
-.mo-fb { list-style:none; margin:0; padding:0; } .mo-fb li { display:grid; grid-template-columns:1fr auto; gap:2px 12px; align-items:center; padding:12px 0; border-top:1px solid var(--hair); } .mo-fb li:first-child { border-top:0; padding-top:0; } .mo-fb li:last-child { padding-bottom:0; }
-.mo-fb .mo-fw { grid-column:1 / -1; color:var(--muted); font-size:13px; } .mo-fb b { font-size:15px; font-weight:600; line-height:1.5; } .mo-fb .lnk { grid-column:1 / -1; font-size:13px; }
+.mo-fb { list-style:none; margin:0 -12px; padding:0; } .mo-fb li + li { border-top:1px solid var(--hair); }
+.mo-fb button { all:unset; box-sizing:border-box; width:100%; display:grid; grid-template-columns:1fr auto auto; gap:2px 12px; align-items:center; padding:12px; border-radius:10px; cursor:pointer; } .mo-fb button:hover { background:var(--hair); } .mo-fb button:focus-visible, .mo-rd:focus-visible { outline:2px solid var(--mo-ink); outline-offset:2px; }
+.mo-fb .mo-fw { grid-column:1 / -1; color:var(--muted); font-size:13px; } .mo-fb b { font-size:15px; font-weight:600; line-height:1.5; } .mo-fb i { font-style:normal; font-size:20px; line-height:1; color:var(--muted); } .mo-fb li > .lnk { display:inline-block; padding:0 12px 12px; font-size:13px; }
+.mo-rd { all:unset; cursor:pointer; text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; }
 .mo-col { padding:10px 0; border-top:1px solid var(--hair); } .mo-col:first-of-type { border-top:0; } .mo-col > span { display:block; color:var(--ink2); font-size:14px; margin-top:2px; }
 </style>
 </head>
@@ -2519,11 +2521,12 @@ const mViews = async () => { if (!STORE.reach) { pull('reach').then(() => { if (
 // Facebook 那一篇（tool/supply_fb.js 每天排一篇）：一句話的狀態
 const FB_STATE = { set: ['active', '已排好'], posted: ['active', '已發出'], off: ['', '不發這篇'] };
 const fbLink = x => x.post ? ' <a class="lnk" href="https://www.facebook.com/' + esc(x.post) + '" target="_blank" rel="noopener">看貼文 ↗</a>' : '';
+const fbRead = x => '<button type="button" class="mo-rd" data-read="' + esc(x.slot) + '">' + esc(x.head) + '</button>';
 function fbBanner(f) {
   if (!f || !f.on) return '';
   const t = f.today, n = f.queue[0], more = '<a class="lnk" data-go="mqueue">看排隊 →</a>';
-  if (t && t.state !== 'off') return '<div class="banner ok"><b>Facebook ' + (t.state === 'posted' ? '今天已發出' : mWhen(t.at)) + '</b><span>' + esc(t.head) + '</span>' + (t.state === 'posted' ? fbLink(t) : more) + '</div>';
-  if (n) return '<div class="banner ok"><b>Facebook ' + mWhen(n.at) + '</b><span>' + esc(n.head) + '</span>' + more + '</div>';
+  if (t && t.state !== 'off') return '<div class="banner ok"><b>Facebook ' + (t.state === 'posted' ? '今天已發出' : mWhen(t.at)) + '</b><span>' + fbRead(t) + '</span>' + (t.state === 'posted' ? fbLink(t) : more) + '</div>';
+  if (n) return '<div class="banner ok"><b>Facebook ' + mWhen(n.at) + '</b><span>' + fbRead(n) + '</span>' + more + '</div>';
   return '<div class="banner wait"><b>Facebook 沒有文章可以發了</b><span>寫好下一篇就會自動接上</span>' + more + '</div>';
 }
 async function renderMHome(force) {
@@ -2578,7 +2581,7 @@ async function loadArt(x) {
 }
 async function renderMRead() {
   const slot = READ, x = ((MORN || {}).posts || []).find(p => p.slot === slot); if (!x) { READ = ''; return renderMPosts(); }
-  const page = body => { main.innerHTML = '<article class="sp-art"><button type="button" class="sp-back">← 回' + (READ_FROM === 'mhome' ? '首頁' : '文章') + '</button><h1>' + esc(x.head) + '</h1><p class="sub" style="margin:0">' + mDayTxt(x.at) + '・' + spFrom(x) + (x.mins ? '・閱讀約 ' + x.mins + ' 分鐘' : '') + '</p>' + spPic(x, true) + body + '</article>';
+  const page = body => { main.innerHTML = '<article class="sp-art"><button type="button" class="sp-back">← 回' + ({ mhome: '首頁', mqueue: '排程' }[READ_FROM] || '文章') + '</button><h1>' + esc(x.head) + '</h1><p class="sub" style="margin:0">' + mDayTxt(x.at) + '・' + spFrom(x) + (x.mins ? '・閱讀約 ' + x.mins + ' 分鐘' : '') + '</p>' + spPic(x, true) + body + '</article>';
     main.querySelector('.sp-back').onclick = () => { const to = READ_FROM || 'mposts'; READ = ''; show(to); window.scrollTo(0, 0); }; };
   const links = src => '<p class="note"><a href="/supply/' + esc(slot) + '/" target="_blank" rel="noopener">在網站打開 ↗</a>　<a href="https://www.youtube.com/watch?v=' + esc(x.id) + '" target="_blank" rel="noopener">原影片' + (src ? '〈' + esc(src) + '〉' : '') + ' ↗</a></p>';
   if (!ARTS[slot]) page('<div class="sk"></div><div class="sk"></div><div class="sk"></div>');
@@ -2611,15 +2614,16 @@ async function renderMQueue(force) {
     + '<li>沒有新片的日子，用兩個頻道的舊片找題目，新片永遠先寫</li>'
     + (fb ? '<li>Facebook 每天 ' + mSlotTxt(fb.hour) + ' 發一篇，先寫好的先發，發出前會再查一次內容有沒有過期</li><li>Facebook 發的每一篇，網站和後台都有同一篇，網站上還沒有的不會發</li><li>哪天沒寫出新的，就用排隊的文章補上</li><li>某一篇不想發：在 Meta 商業套件刪掉那則排程，不會再排回去</li>' : '')
     + '<li>想改寫：跟 Claude 說哪一篇就好，已經排好的貼文會跟著換</li></ul></div>';
-  const fbRow = (when, head, tag, link) => '<li><span class="mo-fw">' + when + '</span><b>' + esc(head) + '</b><span class="tag ' + tag[0] + '">' + tag[1] + '</span>' + (link || '') + '</li>';
+  const fbRow = (x, tag, link) => '<li><button type="button" data-read="' + esc(x.slot) + '"><span class="mo-fw">' + mWhen(x.at) + '</span><b>' + esc(x.head) + '</b><span class="tag ' + tag[0] + '">' + tag[1] + '</span><i aria-hidden="true">›</i></button>' + (link || '') + '</li>';
   const fbCard = !fb ? '' : '<div class="card"><h2>Facebook　<span class="note">早上五分鐘粉專・每天 ' + mSlotTxt(fb.hour) + '</span></h2>' + (fb.on ? '' : '<p>目前關掉，不會發</p>') + '<ul class="mo-fb">'
-    + (fb.today ? fbRow(mWhen(fb.today.at), fb.today.head, FB_STATE[fb.today.state], fb.today.state === 'posted' ? fbLink(fb.today) : '') : '')
-    + fb.queue.map(x => fbRow(mWhen(x.at), x.head, ['pending', '排隊中'])).join('') + '</ul>'
+    + (fb.today ? fbRow(fb.today, FB_STATE[fb.today.state], fb.today.state === 'posted' ? fbLink(fb.today) : '') : '')
+    + fb.queue.map(x => fbRow(x, ['pending', '排隊中'])).join('') + '</ul>'
     + (fb.queue.length ? '' : '<p class="note">後面沒有排隊的文章，寫好下一篇會自動接上</p>') + '</div>';
   const list = q.length ? q.map((x, i) => '<div class="card mo-q"><div class="mo-qh"><span class="tag ' + (x.late ? 'pending' : 'active') + '">' + (x.late ? '等網站更新' : i === 0 ? '下一篇' : '第 ' + (i + 1) + ' 篇') + '</span><b>' + mWhen(x.at) + '</b></div>'
       + '<details' + (i === 0 ? ' open' : '') + '><summary>' + esc(x.head) + '</summary>' + (x.message ? mPostPreview(x.message) : '<p class="note">全文讀不到，重新整理再試一次</p>') + '</details></div>').join('')
     : '<div class="card"><p class="empty" style="margin:0">目前沒有排好的文章，追蹤的頻道發新片後會自動排進來</p></div>';
   main.innerHTML = '<h1>排程</h1>' + fbCard + '<h2 class="sp-sec">網站</h2>' + list + rule;
+  spWire();
 }
 
 async function renderMPosts(force) {
@@ -2635,7 +2639,7 @@ async function renderMPosts(force) {
   // Facebook 每篇的成績（tool/reach.js 歸成 type supply）
   const rp = ((STORE.reach || {}).posts || (v ? ((await get('reach')).posts || []) : [])).filter(x => x.type === 'supply'), fp = (m.fb || {}).posted || [];
   const fbT = !fp.length ? '' : '<div class="card"><h2>Facebook　<span class="note">每篇的觀看</span></h2><div style="overflow:auto"><table class="mo-t"><tr><th>發出</th><th>文章</th><th>觀看</th></tr>' + fp.map(x => { const r = rp.find(y => y.item === x.post || y.title === x.head);
-    return '<tr><td class="nw">' + mDayTxt(x.at) + '</td><td>' + esc(x.head) + fbLink(x) + '</td><td>' + (r ? nfmt(r.views) : '還沒有') + '</td></tr>'; }).join('') + '</table></div></div>';
+    return '<tr><td class="nw">' + mDayTxt(x.at) + '</td><td>' + fbRead(x) + fbLink(x) + '</td><td>' + (r ? nfmt(r.views) : '還沒有') + '</td></tr>'; }).join('') + '</table></div></div>';
   main.innerHTML = '<h1>文章</h1>' + table + fbT + vw;
   spWire();
 }
