@@ -2632,7 +2632,7 @@ async function renderMSet(force) {
   main.innerHTML = '<h1>設定</h1><div class="card"><div class="sk"></div></div>';
   let m; try { m = await loadMorning(force); } catch (e) { return fail(e); }
   if (CUR !== 'mset') return;
-  const s = Object.assign({ post_hour: 7, per_day: 1, words: [400, 600], check_every_hours: 3, max_age_days: 7, min_minutes: 3 }, m.settings || {});
+  const s = Object.assign({ post_hour: 7, per_day: 1, words: [250, 600], check_every_hours: 3, max_age_days: 7, min_minutes: 3 }, m.settings || {});
   const kv = rows => '<div class="mo-kv">' + rows.map(([k, v]) => '<div><span>' + k + '</span><b>' + v + '</b></div>').join('') + '</div>';
   const post = '<div class="card"><h2>上線</h2>' + kv([
     ['時間', '每天 ' + mSlotTxt(s.post_hour) + ' 起'], ['一天最多', s.per_day + ' 篇'], ['找新片', '每 ' + s.check_every_hours + ' 小時'],
