@@ -27,6 +27,10 @@ ORDER_FROM = '2026-12-27'
 SOLO_POST = 5  # 12/27 那批：6 支裡實際發幾支（Code.gs CLIP_PLAN_SPACED：精華 5–9）
 # 2026-12-28 那批起 6 支全發、6 支一起輪流換時段（使用者 2026-12-28；Code.gs CLIP_PLAN_ALL6 多了隔天 0 點的精華 10）
 ALL6_FROM = '2026-12-28'
+# 哪 3 支用完整版語音（使用者 2026-12-28「好聲音每天換時段」）：以前固定給前 3 支＝台北 20、3、6 點，聲音和時段綁在一起，比不出是哪個的功勞。
+# 每列是那天用完整版語音的時段（0＝20 點，1、2、3、4＝隔天 3、6、12、16 點，5＝隔天 0 點），照日期序數除以 6 的餘數查；下一個 6 天換成沒輪到的那 3 個。
+# 12 天一輪：每個題目順位在每個時段都剛好一次完整版、一次輕量版；每天 3 支裡固定 2 支排在前 4 順位（世界 × 台灣）。改這張表要跑 test_solo_order.py
+FULL_SLOTS = [(0, 3, 4), (2, 4, 5), (0, 1, 3), (2, 4, 5), (0, 3, 4), (1, 2, 5)]
 # 獨立短片的版面（使用者 2026-12-24：製片邏輯不改，提高影片水準；字卡不要一直刷新、數字不要螢光）、特效要高級）：立體字卡、慢速運鏡、數字滾到定位
 # （player.html body.polish）。要退回原本的畫面，把日期改成 9999-12-31；試做時 SOLO_POLISH=1／0 強制開關
 POLISH_FROM = '2026-12-25'
@@ -47,13 +51,23 @@ def score(scene):
 
 
 def solo_order(short):
-    """獨立短片的順序（場次，從 0 算）：第 1 支當天 20 點、前 3 支用完整版語音、第 6 支隔天 0 點；12/27 那批第 6 支不發"""
+    """獨立短片的順序（場次，從 0 算）：第 1 支當天 20 點、第 6 支隔天 0 點；12/27 那批第 6 支不發"""
     scenes = short['scenes'][:-1]
     idx = sorted(range(len(scenes)), key=lambda i: (not scenes[i].get('link'), i))
     post = SOLO_N if short['date'] >= ALL6_FROM else SOLO_POST
     go, spare = idx[:post], idx[post:SOLO_N]
     k = datetime.date.fromisoformat(short['date']).toordinal() % len(go) if go else 0
     return go[k:] + go[:k] + spare
+
+
+def full_order(short):
+    """哪幾支用完整版語音（場次，從 0 算，最多 3 支）；12/27 以前的稿子照舊是排前面的 3 支"""
+    order = pick(short, [])
+    if short.get('date', '') < ALL6_FROM:
+        return order[:3]
+    day = datetime.date.fromisoformat(short['date'])
+    slots, half = FULL_SLOTS[day.toordinal() % 6], (day - datetime.date.fromisoformat(ALL6_FROM)).days // 6 % 2
+    return [i for at, i in enumerate(order) if (at in slots) != bool(half)]
 
 
 def pick(short, lens):

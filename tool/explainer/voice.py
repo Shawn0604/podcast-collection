@@ -50,9 +50,9 @@ def narrate(script, out):
     sv.GEMINI_STYLE = V6_STYLE
     pseudo = {'voice': script.get('voice', sv.GEMINI_VOICE), 'slot': script.get('slot', ''), 'scenes': [{'lines': [scene_text(b['lines'])]} for b in scenes]}
     wavs, model = sv.narrate(pseudo, out)
-    if script.get('solo'):  # 傍晚獨立短片：排前面的 3 支（每天輪流，clips.py solo_order）換成完整版語音；say＝同一段旁白、標點照要念的輕重寫
+    if script.get('solo'):  # 傍晚獨立短片：其中 3 支（每天換時段，clips.py full_order）換成完整版語音；say＝同一段旁白、標點照要念的輕重寫
         import clips
-        wavs = sv.full_voice([b.get('say') or scene_text(b['lines']) for b in scenes], clips.pick(script, []), wavs, pseudo['voice'], out)
+        wavs = sv.full_voice([b.get('say') or scene_text(b['lines']) for b in scenes], clips.full_order(script), wavs, pseudo['voice'], out)
     return wavs, model
 
 
