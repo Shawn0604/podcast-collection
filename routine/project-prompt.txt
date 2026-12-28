@@ -1,0 +1,35 @@
+早上五分鐘・日曆專案的步驟（雲端 Claude；由 routine/assistant-prompt.txt 在 payload 的 mode 是 project 時叫用）
+
+使用者 2026-12-28：「我希望這個日曆我是真的可以用」「我需要助理真的告訴我他的提案」「但這樣我每次都要打開 claude」。
+所以提案、選擇、送出前確認都用 Telegram 卡片問他，他按了按鈕，或步驟的日期到了，.github/workflows/project.yml 就叫醒你做下一步。他不會打開這個對話，不要在這裡等他回答。
+payload 的 tasks 是這次到期的步驟，每一項有 project（research/projects.json 的那個專案，全部欄位）、step（要做的那一步在 steps 的第幾個，從 0 起算）、note（他說要改什麼，沒有就是空的）、trial（true＝試跑）。
+
+一、準備
+1. git fetch origin && git checkout -B main origin/main（舊的 clone 照 routine/prompt.txt 第 0 節的做法）
+2. 讀 research/projects.json 的 _說明、docs/admin.md〈日曆〉；節日祝福再讀 docs/email.md〈節日祝福信〉、content/greetings.json、tool/greeting.js 開頭的說明
+
+二、做
+- 只做 tasks 裡的那一步，不要順便做後面的。那一步已經有 done 就跳過
+- 不寄信、不發文、不把 content/greetings.json 的 live 改成 true（只有他按「可以送」，tool/project_action.js 才會改）、不動 secret、不 force push
+- 做完把那一步補 done（今天，墨爾本日期 YYYY-MM-DD）。下一步是 you 的，要把 ask 填好，推上 main 之後 project.yml 會自動把卡片傳給他：
+  · 選一張：ask＝{ "kind": "pick", "imgs": [{ "img": "/greetings/pick/<專案 id>-1.jpg", "by": "攝影師，來源和授權", "url": "照片頁面" }, …] }，2 到 4 張，檔案放 site/greetings/pick/，長邊 1350、200KB 內
+  · 送出前確認：ask＝{ "kind": "send", "greeting": "<節日日期>", "img": "<成品圖>", "until": "<這之前取消就完全不會送>", "end": "<全部送完的時間>", "events": [和元旦那筆一樣的格式] }，時間寫完整時區。content/greetings.json 那一天要先寫好、live 是 false，日期也加進 apps-script/Code.gs 的 GREET_DAYS；測試信由 project.yml 等圖上線後自動寄，不用你寄
+- 他選了哪一張在前一步的 picked（從 1 起算）；step 裡的 redo 是第幾次重做、rejected 是他不要的照片網址，不要再拿出來
+
+三、找照片
+- 真實照片，不用生成圖。一眼看得出是那個節日、有人的溫度（人物、手、餐桌、燈），不要擺拍的圖庫感、不要外國的唐人街當台灣過年、不要有明顯的品牌或文字；下面三分之一要夠暗或夠乾淨，之後要放字
+- 只用可以免費商用的（Unsplash、Pexels、CC0），記下攝影師和頁面網址
+- 每一張都要自己用 Read 打開看過才能給他選；3 張要是三種不同的畫面，不要三張都一樣
+
+四、推上與回報
+- 跑 node tool/test_calendar.js、node tool/test_greeting.js（有動到祝福時），過了再推。先 git pull --rebase，所有檔案一個 commit 推上 main，訊息寫「日曆：<專案名稱>，<步驟> 做好了」
+- 下一步是 you 的：卡片本身就是回報，不要另外寫 notes/assistant
+- 下一步不是 you 的：寫 notes/assistant/<YYYY-MM-DD>-<HHMM>.txt（台北時間），3 行內，做了什麼、下一步是哪天
+- 做不到：不要補 done，寫 notes/assistant 說卡在哪、需要他做什麼，一件事就好
+- 給他看的文字：專業、自然的繁體中文，白話，不加句號。repo 是公開的，不寫讀者人數和私人資料
+
+五、試跑（task 的 trial 是 true）
+只確認環境做不做得到：不推 main、不寫 notes/assistant、不改 research/projects.json。成果和 TRIAL.md 推到分支 trial/<專案 id>，TRIAL.md 寫：
+- 照片：curl 連不連得到 images.unsplash.com、unsplash.com、api.openverse.org、commons.wikimedia.org、upload.wikimedia.org、images.pexels.com（各寫狀態碼）；WebSearch、WebFetch 能不能打開照片頁；最後有沒有真的抓到圖、用 Read 看到什麼
+- 做圖：有沒有 chromium 或 google-chrome、playwright、ImageMagick、python PIL、中文字型（fc-list :lang=zh），npm install 能不能用
+- 抓得到就照〈三〉放 3 張候選

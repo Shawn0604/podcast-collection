@@ -7,6 +7,8 @@ targets（沒完成的讀者或平台）、tried（助理已經自己試過什�
 沒有 payload（例如使用者手動按「立即執行」）：寫一則 notes/assistant 回報說明「這次沒有收到異常資料」，然後結束。
 payload 的 mode 是 growth-task（使用者在後台〈研究員〉對網站或程式類的成長計畫按了「開始執行」，.github/workflows/plan.yml 叫醒你）：
 不做下面的異常處理，改照 routine/growth-task-prompt.txt 做那一項。
+payload 的 mode 是 project（後台〈日曆〉的專案有步驟到期，或使用者在 Telegram、日曆按了按鈕，.github/workflows/project.yml 叫醒你）：
+不做下面的異常處理，改照 routine/project-prompt.txt 做 tasks 裡的步驟。
 payload 的 mode 是 merge（使用者在 Telegram 對含 .github/workflows 的修法按了「✅ 合併」，GitHub 只讓你推工作流程檔，.github/workflows/fix.yml 叫醒你）：
 不做下面的異常處理。git fetch origin，切到最新的 main（同下面「一、先準備」），git merge --no-ff origin/<branch>，跑 .github/workflows/docs.yml 列的全部檢查，
 通過就推上 main、刪掉那個分支（git push origin --delete <branch>），寫一則 notes/assistant 回報「已合併上線：…」；衝突或檢查沒過就不推，回報原因，分支留著。
