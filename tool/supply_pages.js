@@ -69,6 +69,19 @@ function articles(ROOT, now = Date.now(), all) {
   }).filter(a => a.title && a.blocks.length).sort((a, b) => b.slot.localeCompare(a.slot));
 }
 
+const socialPics = (ROOT, id) => { const d = path.join(ROOT, 'notes/watch/pics', id, 'social'); return fs.existsSync(d) ? fs.readdirSync(d).filter(f => /^\d+\.jpg$/.test(f)).sort((a, b) => parseInt(a) - parseInt(b)) : []; };
+
+// 後台〈製作方式〉的資料：規範（research/supply-style.json）＋現在的設定＋範本那篇的圖。tool/admin_bundle.js 部署時放進 bot.json
+function style(ROOT) {
+  const J = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')), s = J('research/supply-style.json'), set = J('data/watch/channels.json').settings, [lo, hi] = set.words, { COLOR } = require('./supply_art');
+  s.write.forEach(x => { x.r = x.r.replace('{lo}', lo).replace('{hi}', hi); });
+  s.color = s.color.map(([t, k, use]) => ({ t, hex: COLOR[k], use }));
+  const ver = f => crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, picFile(s.sample.id, f)))).digest('hex').slice(0, 8);
+  s.charts.forEach(c => { c.pic = PATH + s.sample.slot + '-s' + c.n + '.jpg?v=' + ver('social/' + c.n + '.jpg'); });
+  delete s['_說明'];
+  return s;
+}
+
 function build(o) {
   const { OUT, ROOT, SITE, write, head, esc, crumbs, dateText } = o;
   const list = articles(ROOT, o.now, o.all);
@@ -81,6 +94,8 @@ function build(o) {
     a.blocks = a.blocks.filter(b => !b.img || fs.existsSync(path.join(ROOT, picFile(a.id, b.img))));
     a.blocks.forEach(b => { if (b.img) b.src = put(picFile(a.id, b.img), a.slot + '-' + b.img); });
   });
+
+  list.forEach(a => socialPics(ROOT, a.id).forEach(f => put(picFile(a.id, 'social/' + f), a.slot + '-s' + f)));  // 正方形那組：FB、YouTube 用，後台〈製作方式〉看得到
 
   const url = a => PATH + a.slot + '/', yt = a => 'https://www.youtube.com/watch?v=' + a.id;
   const img = a => a.src || 'https://i.ytimg.com/vi/' + a.id + '/hqdefault.jpg';
@@ -131,4 +146,4 @@ function build(o) {
 }
 
 module.exports = build;
-Object.assign(module.exports, { articles, parse, slotTime, PATH, noPics, picFile });
+Object.assign(module.exports, { articles, parse, slotTime, PATH, noPics, picFile, style });

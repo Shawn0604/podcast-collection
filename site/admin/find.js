@@ -15,7 +15,7 @@
     ['five', 'researcher', '研究員', '研究 等你決定 提案 爆款 流量 論文'], ['five', 'topics', '選題', '題目 主題'], ['five', 'feedback', '讀者意見', '回饋 評分 留言'], ['five', 'menu', '主題熱度', '勾選 主題'],
     ['five', 'flow', '出片流程', '運作流程 步驟'], ['five', 'strategy', '策略', '方向 目前 以前 選題 世界 台灣 試驗'], ['five', 'today', '今天的流程', '運作流程 進度'], ['five', 'log', '每日紀錄', '紀錄 寄送'], ['five', 'how', '整個專案', '運作方式 說明'], ['five', 'assist', '助理', '值班 自動修復'],
     ['five', 'team', '管理者', '人員 權限 帳號 設定'], ['five', 'quota', '額度', '用量 gemini claude 設定'],
-    ['morning', 'mhome', '首頁', '待辦'], ['morning', 'mqueue', '排程', '待上線 幾點'], ['morning', 'mposts', '文章', '上線 全文'], ['morning', 'msrc', '追蹤頻道', '來源 youtube 頻道'], ['morning', 'mset', '設定', '篇數 字數']];
+    ['morning', 'mhome', '首頁', '待辦'], ['morning', 'mqueue', '排程', '待上線 幾點'], ['morning', 'mposts', '文章', '上線 全文'], ['morning', 'mguide', '製作方式', '規範 寫法 配圖 尺寸 facebook youtube 流程'], ['morning', 'msrc', '追蹤頻道', '來源 youtube 頻道'], ['morning', 'mset', '設定', '篇數 字數']];
   const PFN = { all: '總覽', five: '早上五分鐘', morning: '供應鏈分析', job: '求職', en: '聽力', mo: '勵志' }, MINE = p => p === 'five' || p === 'morning', PFS = { facebook: 'FB', instagram: 'IG', youtube: 'YouTube', threads: 'Threads', 'telegram-zh': 'Telegram', 'telegram-en': 'Telegram' };
   const CHN = { email: 'Email', line: 'LINE', both: 'Email、LINE' }, STN = { active: '訂閱中', unsubscribed: '已取消', pending: '待確認' };
   const pageUrl = p => (MINE(p[0]) ? '/admin/#' : '/admin/boss/#') + p[1];

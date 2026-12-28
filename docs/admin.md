@@ -92,8 +92,9 @@ flowchart LR
 | 首頁 | `#mhome` | 網站上的文章數、已排程、最近 7 天上線、最近 14 天瀏覽；下一篇什麼時候上線；待辦（該上線還沒上、整理失敗）；最近文章、追蹤頻道最新影片 |
 | 排程 | `#mqueue` | 排好還沒上線的文章（預覽全文）、排程規則 |
 | 文章 | `#mposts` | 網站上的每一篇；瀏覽數（Cloudflare 最近 14 天，只有全站前 30 名的頁面） |
+| 製作方式 | `#mguide` | 圖文怎麼做：七個步驟、文章五段、七種圖、寫作和畫圖的規範（每條標是誰定的）、三個平台的尺寸、還沒定的事。內容在 `research/supply-style.json`（2026-12-28） |
 | 追蹤頻道 | `#msrc` | 每個頻道最近 6 支影片和處理狀態、watch.yml 最近幾次執行 |
-| 設定 | `#mset` | 上線設定（讀 data/watch/channels.json 的 settings，tool/watch.js 照同一份跑）、文章格式、寫作規範 |
+| 設定 | `#mset` | 上線設定（讀 data/watch/channels.json 的 settings，tool/watch.js 照同一份跑） |
 
 首頁和〈文章〉照網站 `/supply/` 的版面：最新一篇大張封面，其他一排三張，點開直接在後台讀全文（2026-12-24，使用者：「同步也放到後台好了，我也想要在這邊看」）。封面、開頭、閱讀時間來自網站的 `/supply/index.json`（`tool/supply_pages.js` 的 `pic`、`lead`、`mins`），全文讀網站上那一頁。待辦事項有事才出現。
 
