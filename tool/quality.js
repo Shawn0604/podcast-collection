@@ -73,7 +73,7 @@ function build(root, opts) {
       evidence: '同樣的畫面和聲音，題目不同，觀看從個位數到幾萬', verdict: 'keep' },
     { key: 'open1', name: '開頭（第 1 場）', weight: '最大', now: '早上那支照 4 條寫：第一句不用前情提要、有紀錄級的字、第 3–4 句有第二個主角、停在數字（12/19 起）；獨立短片每支第一句要單獨看得懂',
       evidence: '12/02 同一個題目：14 秒的短片 48,110 次、看完 92%；73 秒的完整版 22 次', verdict: 'watch' },
-    { key: 'voice', name: '聲音', weight: '中', now: 'Charon 男聲（12/17 起）', rows: voice, verdict: 'keep' },
+    { key: 'voice', name: '聲音', weight: '中', now: 'Charon 男聲（12/17 起）；獨立短片每天 3 支用完整版語音、語氣有輕重，每天換時段（12/28 那批起），1/10 看結果', rows: voice, verdict: 'keep' },
     { key: 'visual', name: '畫面', weight: '中', now: 'v6 動畫（12/17 起）', rows: visual, verdict: 'keep' },
     { key: 'publish', name: '發布時段', weight: '小', now: '台北 9 點早上那支；獨立短片當天 20 點、隔天 0、3、6、12、16 點（12/29 起加 0 點，每支隔 3–4 小時）', rows: slot,
       evidence: '同一個時段有爆有冷：12/03 15、16 點 11,657、9,750 次，12/04 同時段 11、19 次', verdict: 'keep' },

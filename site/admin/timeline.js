@@ -124,4 +124,13 @@ function dayTimeline(day, o, r, now, tz) {
   const a = tzAt(day, 0, 0, tz), b = tzAt(dayShift(day, 1), 0, 0, tz);
   return [-2, -1, 0, 1].flatMap(k => slotItems(dayShift(day, k), o, r, now)).filter(it => it.t >= a && it.t < b).sort((x, y) => x.t - y.t);
 }
-if (typeof module === 'object' && module.exports) module.exports = { dayTimeline, dayShift, subOf, slotName, SLOTS };
+// 傍晚那批哪 3 支排到完整版語音（獨立短片 1–6 的編號；d＝稿子日期）。和 tool/explainer/clips.py 的 FULL_SLOTS、full_order 同一張表，tool/test_flow_page.js 會比對。
+// 這是排定的；當天額度用完或念錯數字，那支會改用一般聲音（實際用了哪幾支記在 日期-b-tts.json 的 full）
+const FULL_SLOTS = [[0, 3, 4], [2, 4, 5], [0, 1, 3], [2, 4, 5], [0, 3, 4], [1, 2, 5]], FULL_FROM = '2026-12-28';
+function fullVoice(d) {
+  if (d < '2026-12-27') return [];
+  if (d < FULL_FROM) return [1, 2, 3];
+  const n = Math.round((Date.parse(d + 'T00:00:00Z') - Date.parse(FULL_FROM + 'T00:00:00Z')) / 864e5), S = FULL_SLOTS[(n + 4) % 6];  // 12/28 的日期序數除以 6 餘 4
+  return [0, 1, 2, 3, 4, 5].filter(i => S.includes(i) !== (Math.floor(n / 6) % 2 === 1)).map(i => i + 1);
+}
+if (typeof module === 'object' && module.exports) module.exports = { dayTimeline, dayShift, subOf, slotName, SLOTS, FULL_SLOTS, fullVoice };
