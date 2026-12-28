@@ -1900,8 +1900,10 @@ function parseTakeaways(html) {
 const layout = { parseItems, parseTakeaways };
 // ----- 共用外觀 1 -----
 const A_BG = '#FFFFFF', A_INK = '#1B1F1D', A_BODY = '#333836', A_SUB = '#4A6257', A_LINE = '#DDE4E0', A_SOFT = '#F3F6F4';
-// 墨綠卡片：白字、萊姆編號與連結（萊姆只放在墨綠上，和網站、LINE 一樣）
+// 墨綠卡片：白字、萊姆編號與連結（品牌色，和網站、LINE 一樣）
 const CARD = { bg: '#0F3D2E', ink: '#FFFFFF', sub: '#BCC8C4', accent: '#C6F432', rule: '#355C4F' };
+// 「對你的影響」的小標籤：萊姆底、深綠字。字色故意和 LINK 差一點，深色模式換 LINK 顏色時才不會連它一起換淺
+const CHIP = 'display:inline-block;background:#C6F432;color:#0F3D2D;border-radius:4px;padding:0 7px;font-size:13px;line-height:1.7';
 // 整封信一種字體（使用者 2026-12-27：「字體我希望統一」）：黑體，和網站、LINE 一樣，只在最外層設一次；層次靠大小和粗細
 const FONT = "-apple-system,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif";
 const cChip = t => '<div style="margin:36px 0 2px;border-top:1px solid ' + A_INK + ';padding-top:10px;font-size:12px;font-weight:700;letter-spacing:2px;color:' + LINK + '">' + esc(t) + '</div>';
@@ -1939,7 +1941,7 @@ function cItems(html, T_) {
   return its.map((it, k) => {
     const meta = it.meta.filter(m => !/^(依節目介紹|By show notes)$/i.test(m)).join('・');
     const pod = /^(Podcast)$/i.test(it.meta[0] || '');
-    const box = it.tip ? '<div style="margin-top:12px;border-left:3px solid ' + LINK + ';padding:1px 0 1px 12px;font-size:15px;line-height:1.7;color:' + A_INK + '"><b style="color:' + LINK + '">' + esc(it.label) + '</b>　' + esc(it.tip)
+    const box = it.tip ? '<div style="margin-top:12px;background:' + A_SOFT + ';border-radius:8px;padding:12px 14px;font-size:15px;line-height:1.7;color:' + A_INK + '"><b style="' + CHIP + '">' + esc(it.label) + '</b>　' + esc(it.tip)
       + (it.next ? '<br><b style="color:' + A_SUB + '">' + esc(it.nextLabel) + '</b>　<span style="color:' + A_SUB + '">' + esc(it.next) + '</span>' : '') + '</div>' : '';
     return '<div style="padding:12px 0 20px' + (k < its.length - 1 ? ';border-bottom:1px solid ' + A_LINE : '') + '">'
       + '<a href="' + it.url + '" style="font-size:20px;font-weight:700;line-height:1.45;color:' + A_INK + ';text-decoration:none">' + esc(it.title) + '</a>'
@@ -1969,6 +1971,8 @@ const CARD_FIX = 'background-image:linear-gradient(' + CARD.bg + ',' + CARD.bg +
 const GMAIL_CSS = 'u + .body .card{' + CARD_FIX + '}'
   + 'u + .body .gs{background:#000;mix-blend-mode:screen}u + .body .gd{background:#000;mix-blend-mode:difference}'
   + 'u + .body .ca{color:#fff!important}u + .body .cs{color:#c8c8c8!important}u + .body .cr{border-color:#444!important}';
+// 電腦版 Gmail 不會反轉顏色，卡片可以用萊姆；手機和平板會反轉，維持白字。單獨一個 <style>，不影響上面那段
+const GMAIL_WIDE_CSS = '@media only screen and (min-width:1025px){u + .body .ca{color:' + CARD.accent + '!important}u + .body .cs{color:' + CARD.sub + '!important}u + .body .cr{border-color:' + CARD.rule + '!important}}';
 const has = (v, css) => '[style*="' + v + '"]{' + css + '!important}';
 const DARK_CSS = '[data-ogsb] .card,.card[data-ogsb]{' + CARD_FIX + '}'
   + '@media (prefers-color-scheme:dark){.body{background:' + DARK.bg + '!important}.card{' + CARD_FIX + '}'
@@ -1976,7 +1980,7 @@ const DARK_CSS = '[data-ogsb] .card,.card[data-ogsb]{' + CARD_FIX + '}'
   + [[A_INK, DARK.ink], [A_BODY, DARK.body], [A_SUB, DARK.sub], [LINK, DARK.link], ['#444444', DARK.body], ['#666666', DARK.sub], ['#C8102E', DARK.up], ['#0B7A3E', DARK.down]].map(([l, d]) => has('color:' + l, 'color:' + d)).join('')
   + [[A_INK, DARK.sub], [A_LINE, DARK.line], [LINK, DARK.link]].map(([l, d]) => has('solid ' + l, 'border-color:' + d)).join('') + '}';
 const mailDoc = (body, lang) => '<!DOCTYPE html><html lang="' + (lang === 'en' ? 'en' : 'zh-Hant') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-  + '<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>' + GMAIL_CSS + '</style><style>:root{color-scheme:light dark}' + DARK_CSS + '</style></head>'
+  + '<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>' + GMAIL_CSS + '</style><style>' + GMAIL_WIDE_CSS + '</style><style>:root{color-scheme:light dark}' + DARK_CSS + '</style></head>'
   + '<body class="body" style="margin:0;padding:0;background:' + A_BG + '">' + body + '</body></html>';
 // ----- 共用外觀結束 -----
 // 刊頭：刊名，右邊日期，下面一粗一細雙線

@@ -36,7 +36,9 @@ const h4 = m.assemble(j4, m.KEYS, '', {}).html;
 assert(h4.includes('怪格式重點') && h4.includes('今天一句話') && !h4.includes('background:#0F3D2E') && !/color:#FFFFFF/.test(h4));
 // 深淺兩用：卡片用漸層固定墨綠，Gmail 和其他信箱的樣式分開放（Gmail 看到不懂的規則會整個 <style> 丟掉）
 const doc = m.mailDoc(h, 'zh'), css = doc.match(/<style>[\s\S]*?<\/style>/g);
-assert(css.length === 2 && !/@media|data-ogsb|\[style/.test(css[0]) && /prefers-color-scheme:dark/.test(css[1]));
+assert(css.length === 3 && !/@media|data-ogsb|\[style/.test(css[0]) && /prefers-color-scheme:dark/.test(css[2]));
+assert(/^<style>@media only screen and \(min-width:1025px\)/.test(css[1]) && !/prefers-color|data-ogsb|\[style/.test(css[1]), '電腦版 Gmail 的萊姆單獨一段');
+assert(/background:#C6F432;color:#0F3D2D[^>]*>對你的影響</.test(h), '「對你的影響」是萊姆小標籤');
 assert(/<!DOCTYPE html>/.test(doc) && /<body class="body"/.test(doc), 'u + .body 要有 DOCTYPE 和 body class');
 assert(!/linear-gradient|mix-blend/.test(h), '漸層和混色只放在 <style>：不吃 <style> 的信箱才不會變成深字配深底');
 for (const c of ['card', 'gs', 'gd', 'ca', 'cs', 'cr']) assert(h.includes('class="' + c + '"') && css[0].includes('.' + c + '{'), '卡片少了 ' + c);
