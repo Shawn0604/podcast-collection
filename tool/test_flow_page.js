@@ -31,6 +31,10 @@ const R = require(path.join(root, 'site/admin/rules.js')), T = require(path.join
 assert.strictEqual(R.clipName(5, true), '獨立短片 1'); assert.strictEqual(R.clipName(10, true), '獨立短片 6'); assert.strictEqual(R.clipName(2, false), '精華 2');
 assert.strictEqual(T.slotName('clip6', '2026-12-24'), '獨立短片 2');
 assert.strictEqual(R.soloClip(5, '2026-12-18'), false); assert.strictEqual(R.soloClip(5, '2026-12-19'), true); assert.strictEqual(R.soloClip(3, '2026-12-24'), false);
+// 哪 3 支是好聲音：後台的表和 clips.py 一樣（python 那邊 12 天一輪由 test_solo_order.py 測）；12/28 和 6 天後剛好互補
+const tbl = read('tool/explainer/clips.py').match(/^FULL_SLOTS = \[(.*)\]$/m)[1];
+assert.deepStrictEqual(T.FULL_SLOTS, JSON.parse('[' + tbl.replace(/\(/g, '[').replace(/\)/g, ']') + ']'), 'timeline.js 和 clips.py 的 FULL_SLOTS 不一樣');
+assert.deepStrictEqual([T.fullVoice('2026-12-27'), T.fullVoice('2026-12-28'), T.fullVoice('2026-12-29'), T.fullVoice('2027-01-03'), T.fullVoice('2027-01-09')], [[1, 2, 3], [1, 4, 5], [2, 3, 6], [2, 3, 6], [1, 4, 5]]);
 // 停發的平台不能算少發
 assert.strictEqual(R.socialStopped('instagram-clip', '2026-12-24'), true); assert.strictEqual(R.socialStopped('facebook-clip', '2026-12-24'), false);
 // Facebook 圖文 12/28 起停發，短影音不能跟著停（使用者 2026-12-27：「短片不動」）

@@ -2357,7 +2357,7 @@ function renderFlow() {
       '和前兩天講過的比對，傍晚 ' + F.soloMade + ' 支的領域、標籤不能重複；「世界 × 台灣」的前兩句要講到台灣', '撞題就換；湊不到 ' + F.linkMin + ' 件要寫原因，照常發'],
     ['寫稿', 'ai', 'Claude 只寫稿子，不碰影片：旁白、畫面要放什麼、標題、貼文說明',
       '程式逐條檢查：數字在日報或來源找得到、字數、句長、畫面放得下、第一句單獨看得懂、短片至少 ' + F.soloNums + ' 個數字', '沒過就改，改三次還不過，當天不做'],
-    ['配音', 'gh', 'Gemini 語音照稿子念，一場一段；' + F.models + ' 個模型輪流用，一個額度用完就換下一個',
+    ['配音', 'gh', 'Gemini 語音照稿子念，一場一段；' + F.models + ' 個模型輪流用，一個額度用完就換下一個。傍晚那批有 ' + fullVoice(D).length + ' 支換成好聲音（完整版語音，語氣有輕重），每天換時段',
       '念完再用語音辨識聽一遍，逐場核對每個數字有沒有念錯（12/24 起）', '念錯就把數字改寫成國字重配：一場最多 ' + F.retryScene + ' 次、一支最多 ' + F.retryAll + ' 次。還是錯照常發，並私訊你'],
     ['做畫面、剪片', 'gh', '一格一格畫動畫，合成影片。傍晚那批切成 ' + F.soloMade + ' 支，各自加上片尾，發片時段每天輪流',
       '早上那支不能超過 ' + F.mainMax + ' 秒；每一支都要在網址上打得開才會發', '做失敗：早上那支值班助理重做一次；沒額度就等台北 16:10 自動補做'],
@@ -2370,8 +2370,8 @@ function renderFlow() {
     + '<div class="fw-c"><small>檢查</small><p>' + chk + '</p></div><div class="fw-x"><small>沒過的話</small><p>' + bad + '</p></div></li>').join('') + '</ol>'
     + '<p class="hw-key"><span><i style="background:#7A5AF8"></i>Claude</span><span><i style="background:var(--green)"></i>GitHub 自動做</span><span><i style="background:var(--amber)"></i>發到平台</span><span><i style="background:#9AA9A1"></i>抓資料</span></p>';
   const times = '<div class="card"><h2>今天傍晚這批，幾點發哪一支　<span class="note">' + auCity() + '時間（台北時間）</span></h2><ol class="fw-t">'
-    + ids.map(x => '<li><span>' + dayTag(x.at) + '</span><b>' + dualTxt(x.at) + '</b><span>獨立短片 ' + x.n + '</span></li>').join('') + '</ol>'
-    + '<p class="note">' + (ids.length < F.soloMade ? '第 ' + F.soloMade + ' 支做好但不發。' : '') + '有沒有發出去看<a class="lnk" data-go="schedule">發文時間表</a></p></div>';
+    + ids.map(x => '<li><span>' + dayTag(x.at) + '</span><b>' + dualTxt(x.at) + '</b><span>獨立短片 ' + x.n + (fullVoice(D).includes(x.n) ? '　<i class="tag active" style="font-style:normal">好聲音</i>' : '') + '</span></li>').join('') + '</ol>'
+    + '<p class="note">' + (ids.length < F.soloMade ? '第 ' + F.soloMade + ' 支做好但不發。' : '') + '好聲音是排定的，額度用完或念錯數字會改用一般聲音。有沒有發出去看<a class="lnk" data-go="schedule">發文時間表</a></p></div>';
   const gaps = '<div class="card"><h2>現在還檢查不到的</h2><ul class="tips">'
     + ['人名、公司名、外文縮寫念錯：語音核對只比數字', '標題語氣比來源強（來源說「可能」，標題寫成「將」）：現在靠寫稿規則，沒有程式擋', '來源本身寫錯：會照著錯', '傍晚那批整批做失敗：值班助理要到台北 22:30、當天那支過了期限才發現，不會自己重做']
       .map(t => '<li class="warn">' + t + '</li>').join('') + '</ul></div>';
