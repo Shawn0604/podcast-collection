@@ -80,6 +80,9 @@ function main([cmd, id]) {
   Object.assign(x, { at: new Date().toISOString(), file: f.article, head: '【' + supply.parse(md).title + '】', slot, told: false });
   delete x.todo; delete x.warned;
   fs.writeFileSync(STATE, JSON.stringify(st, null, 1) + '\n');
+  // 重寫的：〈不得不知道〉那則是照舊文章濃縮的，數字對不上會擋住推送，拿掉讓它晚上重做（2026-12-28 第一次自動重寫就卡在這裡）
+  const mk = path.join(ROOT, 'data/must_know.json');
+  if (fs.existsSync(mk)) { const d = JSON.parse(fs.readFileSync(mk, 'utf8')); if ((d.items || {})[id] || (d.tries || {})[id]) { if (d.items) delete d.items[id]; if (d.tries) delete d.tries[id]; fs.writeFileSync(mk, JSON.stringify(d, null, 1) + '\n'); } }
   console.log('排好了：' + slot + ' 早上上線');
 }
 
