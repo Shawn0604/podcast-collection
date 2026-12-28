@@ -1,0 +1,6 @@
+[
+ {"kind": "cover", "title": ["輝達出錢讓雷射廠擴產", "有些基板要等北京"], "sub": ["AI 光通訊的雷射"], "main": "factory", "side": ["gate"], "src": "來源：輝達新聞稿 2026/3/2、AXT 季報"},
+ {"kind": "flow", "title": ["錢往上游走", "最上面卡在出口許可"], "items": [{"prop": "money", "name": "輝達", "note": "投資 20 億美元"}, {"prop": "factory", "name": "Lumentum", "note": "押金 4350 萬"}, {"prop": "box", "name": "AXT 北京廠", "note": "長基板"}, {"prop": "gate", "name": "中國商務部", "note": "每批要許可", "hot": true}], "src": "單位美元，來源：輝達新聞稿、AXT 新聞稿 2026/7/29"},
+ {"kind": "bars", "title": ["AXT 今年第三季", "賣到哪裡"], "items": [{"name": "全部", "value": "7340 萬", "n": 7340}, {"name": "中國", "value": "4030 萬", "n": 4030}, {"name": "北美", "value": "70 萬", "n": 70, "hot": true}], "src": "單位美元，來源：AXT 2026/9 季報（FourWeekMBA 引）"},
+ {"kind": "bars", "title": ["錢越往上游越小"], "items": [{"name": "輝達給 Lumentum", "value": "20 億", "n": 2000}, {"name": "Lumentum 給 AXT", "value": "4350 萬", "n": 43.5, "hot": true}], "src": "美元，4350萬÷20億≈2%，輝達、AXT"}
+]
