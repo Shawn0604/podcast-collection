@@ -91,11 +91,11 @@ flowchart TB
 | 重點卡片 | 墨綠 `#0F3D2E` 底、白字、萊姆 `#C6F432` 編號與連結 |
 | 對你的影響、建議收聽 | 萊姆 `#C6F432` 小標籤配深綠字、淺灰底 `#F3F6F4`（2026-12-28 起，使用者：「我感覺色調有點太單一了」） |
 
-**深色模式**（實機截圖 2026-12-27：什麼都不做的話，Gmail 把卡片變薄荷綠、Outlook 變灰綠）。樣式在 `mailDoc()` 的三個 `<style>`，信件內文只放 class：
+**深色模式**（實機截圖 2026-12-27：什麼都不做的話，Gmail 把卡片變薄荷綠、Outlook 變灰綠）。樣式在 `mailDoc()` 的兩個 `<style>`，信件內文只放 class：
 
 | 信箱 | 它怎麼改色 | 我們怎麼做 |
 |---|---|---|
-| Gmail（iPhone） | 每個顏色明暗反轉，單色漸層不改 | 卡片底色用漸層固定，白字用兩層混色轉回來（只有白和灰能用，所以手機 Gmail 裡萊姆改白字；電腦版 Gmail 不反轉，用 `GMAIL_WIDE_CSS` 換回萊姆）。[做法出處](https://www.hteumeuleu.com/2021/fixing-gmail-dark-mode-css-blend-modes/) |
+| Gmail（iPhone） | 每個顏色明暗反轉，單色漸層不改 | 卡片底色用漸層固定，白字用兩層混色轉回來；萊姆字和萊姆標籤再和萊姆漸層相乘（`cLime`、`GMAIL_CSS`，2026-12-28 起，使用者手機截圖：「Gmail沒有顏色」）。[做法出處](https://www.hteumeuleu.com/2021/fixing-gmail-dark-mode-css-blend-modes/) |
 | Outlook（手機） | 白底變黑、深色調淺 | 一樣用漸層固定（`data-ogsb`） |
 | Apple 郵件 | 照 `prefers-color-scheme` | 換成 `DARK` 那組顏色：近黑底、淺字、漲跌色調亮 |
 | 不吃 `<style>` 的（例：Gmail App 加別家帳號） | 自己改色 | 都不套用，字照樣讀得到 |

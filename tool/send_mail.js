@@ -133,7 +133,11 @@ const A_BG = '#FFFFFF', A_INK = '#1B1F1D', A_BODY = '#333836', A_SUB = '#4A6257'
 // 墨綠卡片：白字、萊姆編號與連結（品牌色，和網站、LINE 一樣）
 const CARD = { bg: '#0F3D2E', ink: '#FFFFFF', sub: '#BCC8C4', accent: '#C6F432', rule: '#355C4F' };
 // 「對你的影響」的小標籤：萊姆底、深綠字。字色故意和 LINK 差一點，深色模式換 LINK 顏色時才不會連它一起換淺
-const CHIP = 'display:inline-block;background:#C6F432;color:#0F3D2D;border-radius:4px;padding:0 7px;font-size:13px;line-height:1.7';
+const CHIP = 'display:inline-block;background:#C6F432;color:#0F3D2D;border-radius:4px;font-size:13px;line-height:1.7';
+// 萊姆字、白字各包一層：平常只是普通的字，Gmail 才用混色固定顏色（見 GMAIL_CSS）
+const cLime = t => '<span class="gc"><span class="gx"><span class="gd">' + t + '</span></span></span>';
+const cWhite = t => '<span class="gs"><span class="gd">' + t + '</span></span>';
+const cRule = '<div class="cr" style="height:1px;line-height:1px;font-size:0;background:' + CARD.rule + '"></div>';
 // 整封信一種字體（使用者 2026-12-27：「字體我希望統一」）：黑體，和網站、LINE 一樣，只在最外層設一次；層次靠大小和粗細
 const FONT = "-apple-system,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif";
 const cChip = t => '<div style="margin:36px 0 2px;border-top:1px solid ' + A_INK + ';padding-top:10px;font-size:12px;font-weight:700;letter-spacing:2px;color:' + LINK + '">' + esc(t) + '</div>';
@@ -142,8 +146,8 @@ const cSafe = s => String(s || '').trim();
 function cOneLine(j, T_, dark) {
   const h = cSafe(j.__headline);
   if (!h || h.length > 80 || /(還沒|尚未|未經|未能|無法)(查證|證實)|未證實|unverified/i.test(h)) return '';
-  return '<div style="margin:' + (dark ? '0 0 18px' : '24px 0 22px') + '"><div' + (dark ? ' class="ca"' : '') + ' style="font-size:12px;font-weight:700;letter-spacing:2px;color:' + (dark ? CARD.accent : LINK) + '">' + T_.oneLine + '</div>'
-    + '<div style="font-size:' + (dark ? 22 : 24) + 'px;font-weight:700;line-height:1.5;color:' + (dark ? CARD.ink : A_INK) + ';margin-top:8px">' + esc(h) + '</div></div>';
+  return '<div style="margin:' + (dark ? '0 0 18px' : '24px 0 22px') + '"><div style="font-size:12px;font-weight:700;letter-spacing:2px;color:' + (dark ? CARD.accent : LINK) + '">' + (dark ? cLime(T_.oneLine) : T_.oneLine) + '</div>'
+    + '<div style="font-size:' + (dark ? 22 : 24) + 'px;font-weight:700;line-height:1.5;color:' + (dark ? CARD.ink : A_INK) + ';margin-top:8px">' + (dark ? cWhite(esc(h)) : esc(h)) + '</div></div>';
 }
 // 墨綠卡片：今天一句話＋三件事。三件事解析不出來就回 null（assemble 改放原本的 HTML）；one 是空的就只放三件事
 function cTakeaways(html, T_, one) {
@@ -154,14 +158,14 @@ function cTakeaways(html, T_, one) {
     const t = it.text.replace(/[。.]\s*$/, '');
     const cut = (t.match(/^(.{8,}?)[；;]\s*(.+)$/) || t.match(/^(.{8,}?)(?:。|\.\s)\s*(.+)$/) || [null, t, '']);
     const fact = cut[1].trim(), so = cut[2].trim();
-    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"' + (i || one ? ' class="cr" style="border-top:1px solid ' + CARD.rule + '"' : '') + '><tr>'
-      + '<td valign="top" class="ca" style="width:34px;padding:15px 0 14px;font-size:28px;font-weight:700;line-height:1;color:' + CARD.accent + '">' + it.n + '</td>'
-      + '<td style="padding:13px 0 13px"><div style="font-size:17px;font-weight:700;line-height:1.5;color:' + CARD.ink + '">' + esc(fact) + '</div>'
-      + (so || it.url ? '<div class="cs" style="font-size:15px;line-height:1.65;color:' + CARD.sub + ';margin-top:3px">' + esc(so)
-        + (it.url ? (so ? '　' : '') + '<a class="ca" href="' + esc(it.url) + '" style="color:' + CARD.accent + ';text-decoration:none;white-space:nowrap">' + T_.srcLink + '</a>' : '') + '</div>' : '')
+    return (i || one ? cRule : '') + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
+      + '<td valign="top" style="width:34px;padding:15px 0 14px;font-size:28px;font-weight:700;line-height:1;color:' + CARD.accent + '">' + cLime(it.n) + '</td>'
+      + '<td style="padding:13px 0 13px"><div style="font-size:17px;font-weight:700;line-height:1.5;color:' + CARD.ink + '">' + cWhite(esc(fact)) + '</div>'
+      + (so || it.url ? '<div class="cs" style="font-size:15px;line-height:1.65;color:' + CARD.sub + ';margin-top:3px">' + (so ? cWhite(esc(so)) : '')
+        + (it.url ? (so ? '　' : '') + '<a href="' + esc(it.url) + '" style="color:' + CARD.accent + ';text-decoration:none;white-space:nowrap">' + cLime(T_.srcLink) + '</a>' : '') + '</div>' : '')
       + '</td></tr></table>';
   }).join('');
-  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px"><tr><td class="card" bgcolor="' + CARD.bg + '" style="background:' + CARD.bg + ';border-radius:12px;padding:' + (one ? '20px 18px 6px' : '6px 18px') + '"><div class="gs"><div class="gd">' + one + rows + '</div></div></td></tr></table>'
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px"><tr><td class="card" bgcolor="' + CARD.bg + '" style="background:' + CARD.bg + ';border-radius:12px;padding:' + (one ? '20px 18px 6px' : '6px 18px') + '">' + one + rows + '</td></tr></table>'
     + p.notes.map(n => '<div style="font-size:13px;color:' + A_SUB + ';margin:8px 2px">' + neutral(n) + '</div>').join('');
 }
 function cItems(html, T_) {
@@ -171,7 +175,7 @@ function cItems(html, T_) {
   return its.map((it, k) => {
     const meta = it.meta.filter(m => !/^(依節目介紹|By show notes)$/i.test(m)).join('・');
     const pod = /^(Podcast)$/i.test(it.meta[0] || '');
-    const box = it.tip ? '<div style="margin-top:12px;background:' + A_SOFT + ';border-radius:8px;padding:12px 14px;font-size:15px;line-height:1.7;color:' + A_INK + '"><b style="' + CHIP + '">' + esc(it.label) + '</b>　' + esc(it.tip)
+    const box = it.tip ? '<div style="margin-top:12px;background:' + A_SOFT + ';border-radius:8px;padding:12px 14px;font-size:15px;line-height:1.7;color:' + A_INK + '"><b class="gk" style="' + CHIP + '"><span class="gy"><span class="gd" style="padding:0 7px">' + esc(it.label) + '</span></span></b>　' + esc(it.tip)
       + (it.next ? '<br><b style="color:' + A_SUB + '">' + esc(it.nextLabel) + '</b>　<span style="color:' + A_SUB + '">' + esc(it.next) + '</span>' : '') + '</div>' : '';
     return '<div style="padding:12px 0 20px' + (k < its.length - 1 ? ';border-bottom:1px solid ' + A_LINE : '') + '">'
       + '<a href="' + it.url + '" style="font-size:20px;font-weight:700;line-height:1.45;color:' + A_INK + ';text-decoration:none">' + esc(it.title) + '</a>'
@@ -334,7 +338,8 @@ const unique = () => '<div style="display:none;max-height:0;overflow:hidden;mso-
 // ===== 深淺兩用（使用者 2026-12-27：「適應手機的深淺，只是要做一版深淺都是好看的」） =====
 // 淺色＝白底、深色＝近黑底，兩邊的重點卡片都是墨綠。各信箱深色模式的做法不同（實機截圖 2026-12-27）：
 // - Gmail（iPhone）：自己把每個顏色明暗反轉，墨綠卡片會變薄荷綠。單色漸層它不改，所以卡片底色用漸層固定；
-//   裡面的白字也會被反轉，用兩層混色（screen、difference）轉回來。這招只適用白和灰，所以手機 Gmail 裡萊姆改成白字（電腦版見 GMAIL_WIDE_CSS）。
+//   裡面的白字也會被反轉，用兩層混色（screen、difference）轉回來。白字轉好後再和萊姆漸層相乘（multiply）就是萊姆字；
+//   「對你的影響」標籤一樣，換成白底黑字再相乘，就是萊姆底黑字。每段字各包一層（cLime、cWhite），不能整張卡片包一層，不然萊姆會被轉成藍色。
 //   做法：https://www.hteumeuleu.com/2021/fixing-gmail-dark-mode-css-blend-modes/（u + .body 只有 Gmail 會中）
 // - Outlook（iPhone、Android）：只把卡片調淺變灰綠，一樣用漸層固定；改過色的元素會有 data-ogsb。
 // - Apple 郵件：照 prefers-color-scheme 換成下面 DARK 的顏色。
@@ -342,11 +347,13 @@ const unique = () => '<div style="display:none;max-height:0;overflow:hidden;mso-
 // 分成幾個 <style>：Gmail 只要看到一條不懂的規則，就會丟掉整個 <style>
 const DARK = { bg: '#121614', ink: '#F1F4F2', body: '#D3DAD6', sub: '#9DACA5', line: '#2C3632', soft: '#1C2320', link: '#8FD4A8', up: '#FF8A8A', down: '#6FCF97' };
 const CARD_FIX = 'background-image:linear-gradient(' + CARD.bg + ',' + CARD.bg + ')!important';
+const LIME = 'linear-gradient(' + CARD.accent + ',' + CARD.accent + ')';
 const GMAIL_CSS = 'u + .body .card{' + CARD_FIX + '}'
   + 'u + .body .gs{background:#000;mix-blend-mode:screen}u + .body .gd{background:#000;mix-blend-mode:difference}'
-  + 'u + .body .ca{color:#fff!important}u + .body .cs{color:#c8c8c8!important}u + .body .cr{border-color:#444!important}';
-// 電腦版 Gmail 不會反轉顏色，卡片可以用萊姆；手機和平板會反轉，維持白字。單獨一個 <style>，不影響上面那段
-const GMAIL_WIDE_CSS = '@media only screen and (min-width:1025px){u + .body .ca{color:' + CARD.accent + '!important}u + .body .cs{color:' + CARD.sub + '!important}u + .body .cr{border-color:' + CARD.rule + '!important}}';
+  + 'u + .body .cs{color:#c8c8c8!important}u + .body .cr{background-image:linear-gradient(' + CARD.rule + ',' + CARD.rule + ')!important}'
+  + 'u + .body .gc,u + .body .gk{background-image:' + LIME + '!important}u + .body .gc{display:inline-block;mix-blend-mode:screen}'
+  + 'u + .body .gx{display:block;background:#000;mix-blend-mode:multiply}u + .body .gy{display:block;background:#fff;mix-blend-mode:multiply}'
+  + 'u + .body .gx .gd,u + .body .gy .gd{display:block;color:#fff}';
 const has = (v, css) => '[style*="' + v + '"]{' + css + '!important}';
 const DARK_CSS = '[data-ogsb] .card,.card[data-ogsb]{' + CARD_FIX + '}'
   + '@media (prefers-color-scheme:dark){.body{background:' + DARK.bg + '!important}.card{' + CARD_FIX + '}'
@@ -354,7 +361,7 @@ const DARK_CSS = '[data-ogsb] .card,.card[data-ogsb]{' + CARD_FIX + '}'
   + [[A_INK, DARK.ink], [A_BODY, DARK.body], [A_SUB, DARK.sub], [LINK, DARK.link], ['#444444', DARK.body], ['#666666', DARK.sub], ['#C8102E', DARK.up], ['#0B7A3E', DARK.down]].map(([l, d]) => has('color:' + l, 'color:' + d)).join('')
   + [[A_INK, DARK.sub], [A_LINE, DARK.line], [LINK, DARK.link]].map(([l, d]) => has('solid ' + l, 'border-color:' + d)).join('') + '}';
 const mailDoc = (body, lang) => '<!DOCTYPE html><html lang="' + (lang === 'en' ? 'en' : 'zh-Hant') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-  + '<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>' + GMAIL_CSS + '</style><style>' + GMAIL_WIDE_CSS + '</style><style>:root{color-scheme:light dark}' + DARK_CSS + '</style></head>'
+  + '<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>' + GMAIL_CSS + '</style><style>:root{color-scheme:light dark}' + DARK_CSS + '</style></head>'
   + '<body class="body" style="margin:0;padding:0;background:' + A_BG + '">' + body + '</body></html>';
 // unsubUrl：這個人的設定頁。另外給一鍵退訂網址（Gmail、Apple Mail 的「取消訂閱」按鈕直接用，Gmail 的大量寄件規則要求）
 async function send(to, subject, text, html, unsubUrl, lang, token) {

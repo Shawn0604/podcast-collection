@@ -36,17 +36,19 @@ const h4 = m.assemble(j4, m.KEYS, '', {}).html;
 assert(h4.includes('怪格式重點') && h4.includes('今天一句話') && !h4.includes('background:#0F3D2E') && !/color:#FFFFFF/.test(h4));
 // 深淺兩用：卡片用漸層固定墨綠，Gmail 和其他信箱的樣式分開放（Gmail 看到不懂的規則會整個 <style> 丟掉）
 const doc = m.mailDoc(h, 'zh'), css = doc.match(/<style>[\s\S]*?<\/style>/g);
-assert(css.length === 3 && !/@media|data-ogsb|\[style/.test(css[0]) && /prefers-color-scheme:dark/.test(css[2]));
-assert(/^<style>@media only screen and \(min-width:1025px\)/.test(css[1]) && !/prefers-color|data-ogsb|\[style/.test(css[1]), '電腦版 Gmail 的萊姆單獨一段');
-assert(/background:#C6F432;color:#0F3D2D[^>]*>對你的影響</.test(h), '「對你的影響」是萊姆小標籤');
+assert(css.length === 2 && !/@media|data-ogsb|\[style/.test(css[0]) && /prefers-color-scheme:dark/.test(css[1]));
+assert.strictEqual((css[0].match(/background-image:linear-gradient\(#C6F432,#C6F432\)!important/g) || []).length, 1, 'Gmail 的萊姆放在漸層裡（漸層不會被反轉），而且要蓋過行內的底色');
+assert.strictEqual((h.match(/class="gc"/g) || []).length, 7, '卡片裡的萊姆字：一句話小標、三個編號、三個來源');
+assert(!/class="gd">(?:(?!<\/span>)[\s\S])*class="g[cx]"/.test(h), '萊姆字不能包在白字那一層裡面（會變藍色）');
+assert(/background:#C6F432;color:#0F3D2D[^>]*>(?:<span[^>]*>)*對你的影響</.test(h), '「對你的影響」是萊姆小標籤');
 assert(/<!DOCTYPE html>/.test(doc) && /<body class="body"/.test(doc), 'u + .body 要有 DOCTYPE 和 body class');
 assert(!/linear-gradient|mix-blend/.test(h), '漸層和混色只放在 <style>：不吃 <style> 的信箱才不會變成深字配深底');
-for (const c of ['card', 'gs', 'gd', 'ca', 'cs', 'cr']) assert(h.includes('class="' + c + '"') && css[0].includes('.' + c + '{'), '卡片少了 ' + c);
+for (const c of ['card', 'gs', 'gd', 'gc', 'gx', 'gk', 'gy', 'cs', 'cr']) assert(h.includes('class="' + c + '"') && css[0].includes('.' + c), '卡片少了 ' + c);
 // 歡迎信、確認信（Code.gs）和每日信同一套外觀：共用的三段、解析函式一字不差
 const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n'), sm = rd('tool/send_mail.js'), gs = rd('apps-script/Code.gs'), pl = rd('tool/pdf_layout.js');
 const part = (s, a, b) => { const i = s.indexOf(a), k = s.indexOf(b, i); assert(i >= 0 && k > i, '找不到 ' + a); return s.slice(i, k + b.length); };
 for (const [a, b] of [['const A_BG', 'const ITEM_RE = '], ['const LINK =', 'NEUTRAL[c.toUpperCase()]);'], ['const DARK =', "+ body + '</body></html>';"]]) assert.strictEqual(part(gs, a, b), part(sm, a, b), 'Code.gs 的「' + a + '」和 send_mail.js 不一樣');
 for (const f of ['parseItems', 'parseTakeaways']) assert.strictEqual(part(gs, 'function ' + f + '(', '\n}\n'), part(pl, 'function ' + f + '(', '\n}\n'), 'Code.gs 的 ' + f + ' 和 pdf_layout.js 不一樣');
 // 個人版放在網站裡：信件用的 class 不能和網站的樣式撞名
-assert(!/\.(card|gs|gd|ca|cs|cr)\b\s*[{,.: ]/.test((rd('site/index.html').match(/<style>[\s\S]*?<\/style>/g) || []).join('')), '網站樣式和信件的 class 撞名');
+assert(!/\.(card|gs|gd|gc|gx|gk|gy|cs|cr)\b\s*[{,.: ]/.test((rd('site/index.html').match(/<style>[\s\S]*?<\/style>/g) || []).join('')), '網站樣式和信件的 class 撞名');
 console.log('email C tests passed');
