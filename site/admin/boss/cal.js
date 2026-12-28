@@ -35,6 +35,8 @@
   }
   // 步驟的狀態：done 做完、you 等你、late 時間過了還沒記結果、wait 還沒到；「不做也沒關係」的過了就算完
   const step = (s, today) => s.done || (s.opt && s.date < today) ? 'done' : s.date < today ? 'late' : s.you ? 'you' : 'wait';
+  // 現在輪到哪一步；mine＝輪到他而且可以回答了（卡片準備好，或日期到了）
+  const turn = (x, today) => (x.steps || []).find(s => step(s, today) !== 'done'), mine = (s, today) => !!s && !!s.you && (!!s.ask || s.date <= today);
   // 專案頁最上面那一句。祝福送出之後不猜結果：這裡沒有寄送紀錄，只說時間過了
   function state(x, now) {
     const S = x.send, today = mel(now);
@@ -42,18 +44,23 @@
     if (S && !S.live) return now >= Date.parse(S.end) ? { t: '取消了' } : { t: now < Date.parse(S.until) ? '取消了，不會送出' : '取消了，還沒輪到的不會送', act: ['resume'] };
     if (S) { const first = Math.min(...x.events.map(e => Date.parse(e.at))), t = md(mel(first)) + ' 0 點';
       return now < first ? { t: '排好了，' + t + '自動送出', act: ['cancel'] } : now < Date.parse(S.end) ? { t: '正在送，每個人當地 0 點', act: ['cancel'] } : { t: '送完了，等看結果' }; }
-    const nx = (x.steps || []).find(s => step(s, today) !== 'done');
-    return { t: nx ? '下一步：' + nx.t : '做完了' };
+    const nx = turn(x, today); if (!nx) return { t: '做完了' };
+    // 輪到他：選照片、可以送、做好了；Claude 正在做的寫正在做。還沒排定要送的都可以不做
+    if (mine(nx, today)) return { t: '等你：' + nx.t, ask: nx.ask, act: (nx.ask ? nx.ask.kind === 'pick' ? ['redo'] : ['go'] : ['did']).concat('no') };
+    return { t: (nx.woke ? '正在做：' : '下一步：') + nx.t, act: ['no'] };
   }
   const md = d => Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10));
-  // 要他看一下的：提案、過了看成績日的（暫停的不算）、專案的步驟過期
-  const need = (items, today) => items.filter(x => x.kind === 'idea' || isLate(x, today) || x.kind === 'project' && !(x.send && !x.send.live) && x.steps.some(s => step(s, today) === 'late'));
+  // 要他看一下的：提案、過了看成績日的（暫停的不算）、專案輪到他的、步驟過期的
+  const need = (items, today) => items.filter(x => x.kind === 'idea' || isLate(x, today) || x.kind === 'project' && !(x.send && !x.send.live) && (mine(turn(x, today), today) || x.steps.some(s => step(s, today) === 'late')));
   // 按過、網站還沒更新的：先照按的結果顯示；半小時還沒變就照網站的（代表沒存進去）
   const WANT = { ok: x => x.kind === 'project', no: x => !x, cancel: x => x.send && !x.send.live, resume: x => x.send && x.send.live };
+  // 回答步驟的（選照片、重找、可以送、做好了）：那一步記的樣子變了就是存進去了
+  const mark = x => JSON.stringify((x.steps || []).map(s => [s.done, !!s.ask, s.redo]));
+  ['pick', 'redo', 'go', 'did'].forEach(a => { WANT[a] = (x, p) => mark(x) !== p.m; });
   function apply(items, P, now) {
-    return items.map(x => { const p = P[x.id]; if (!p || now - p.at > 18e5 || !WANT[p.a] || WANT[p.a](x)) return x;
-      return p.a === 'no' ? null : Object.assign({}, x, { saving: true }, p.a === 'ok' ? { kind: 'project' } : { send: Object.assign({}, x.send, { live: p.a === 'resume' }) }); }).filter(Boolean);
+    return items.map(x => { const p = P[x.id]; if (!p || now - p.at > 18e5 || !WANT[p.a] || WANT[p.a](x, p)) return x;
+      return p.a === 'no' ? null : Object.assign({}, x, { saving: true }, p.a === 'ok' ? { kind: 'project' } : !['cancel', 'resume'].includes(p.a) ? {} : { send: Object.assign({}, x.send, { live: p.a === 'resume' }) }); }).filter(Boolean);
   }
-  const api = { add, wd, mel, md, shift, weeks, lay, cat, isLate, day, step, state, need, apply };
+  const api = { add, wd, mel, md, shift, weeks, lay, cat, isLate, day, step, state, turn, mine, mark, need, apply };
   if (typeof module !== 'undefined') module.exports = api; else root.FMCal = api;
 })(this);

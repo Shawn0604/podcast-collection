@@ -12,14 +12,21 @@ payload 的 tasks 是這次到期的步驟，每一項有 project（research/pro
 - 只做 tasks 裡的那一步，不要順便做後面的。那一步已經有 done 就跳過
 - 不寄信、不發文、不把 content/greetings.json 的 live 改成 true（只有他按「可以送」，tool/project_action.js 才會改）、不動 secret、不 force push
 - 做完把那一步補 done（今天，墨爾本日期 YYYY-MM-DD）。下一步是 you 的，要把 ask 填好，推上 main 之後 project.yml 會自動把卡片傳給他：
-  · 選一張：ask＝{ "kind": "pick", "imgs": [{ "img": "/greetings/pick/<專案 id>-1.jpg", "by": "攝影師，來源和授權", "url": "照片頁面" }, …] }，2 到 4 張，檔案放 site/greetings/pick/，長邊 1350、200KB 內
+  · 選一張：ask＝{ "kind": "pick", "imgs": [{ "img": "/greetings/pick/<專案 id>-1.jpg", "by": "攝影師，來源和授權", "url": "照片頁面" }, …] }，2 到 4 張，檔案放 site/greetings/pick/，大小照〈三〉第 4 點
   · 送出前確認：ask＝{ "kind": "send", "greeting": "<節日日期>", "img": "<成品圖>", "until": "<這之前取消就完全不會送>", "end": "<全部送完的時間>", "events": [和元旦那筆一樣的格式] }，時間寫完整時區。content/greetings.json 那一天要先寫好、live 是 false，日期也加進 apps-script/Code.gs 的 GREET_DAYS；測試信由 project.yml 等圖上線後自動寄，不用你寄
 - 他選了哪一張在前一步的 picked（從 1 起算）；step 裡的 redo 是第幾次重做、rejected 是他不要的照片網址，不要再拿出來
 
 三、找照片
-- 真實照片，不用生成圖。一眼看得出是那個節日、有人的溫度（人物、手、餐桌、燈），不要擺拍的圖庫感、不要外國的唐人街當台灣過年、不要有明顯的品牌或文字；下面三分之一要夠暗或夠乾淨，之後要放字
-- 只用可以免費商用的（Unsplash、Pexels、CC0），記下攝影師和頁面網址
-- 每一張都要自己用 Read 打開看過才能給他選；3 張要是三種不同的畫面，不要三張都一樣
+你的環境連不到圖片網站（2026-12-28 試跑過，Unsplash、Pexels、Openverse、Wikimedia 全部連不上），照這個做：
+1. WebSearch 找 Unsplash、Pexels 的照片頁（unsplash.com/photos/…），換幾種說法找，中英文都試；WebFetch 只打開搜尋結果裡有的照片頁，問它攝影師、授權、拍攝地點、圖片網址（images.unsplash.com/photo-… 或 images.pexels.com/photos/…）。不要用 WebFetch 打開圖片網址，會卡 5 分鐘
+2. 湊 8–12 張候選，寫進 photos.json：{ "photos": [{ "src": "圖片網址", "url": "照片頁面", "by": "攝影師，Unsplash 免費授權" }, …] }，從 main 開分支 photos/<專案 id>-<HHMM> 推上去；GitHub（.github/workflows/photos.yml）會抓下來推回同一個分支，大約一分鐘：每 15 秒 git fetch 看有沒有 photos/result.json，最多等 6 分鐘
+3. 每一張都用 Read 打開看過才能挑（可以先用 ImageMagick montage 拼成一張看大概）。3 張不夠好就再找一輪，最多三輪；還是不夠就挑 2 張，不要硬湊
+4. 挑好的用 convert 縮到短邊 1080（原本比較小就不放大）、300KB 左右，放 site/greetings/pick/，刪掉 photos/ 那個分支
+挑的標準：
+- 真實照片，不用生成圖。一眼看得出是那個節日、有人的溫度（人物、手、餐桌、燈），不要擺拍的圖庫感、不要外國的唐人街當台灣過年、不要有明顯的品牌或文字（簡體字也算，讀者在台灣）、不要有過期的年份或生肖；下面三分之一要夠暗或夠乾淨，之後要放字
+- 只用可以免費商用的（Unsplash、Pexels；Unsplash+ 要付費，不能用），記下攝影師和頁面網址。挑中的那幾張都要用 WebFetch 打開照片頁確認授權
+- 3 張要是三種不同的畫面，不要三張都一樣
+加字：node tool/greeting_image.js 照片.jpg site/greetings/<檔名>.jpg --title 新年快樂 --top 2027（1080×1350，和元旦同一個版型），做完用 Read 打開看：字有沒有壓到臉、看不看得清楚，用 --x、--y 換裁切的位置，還是不行就在回報寫清楚。選剩的 pick 照片一起刪掉
 
 四、推上與回報
 - 跑 node tool/test_calendar.js、node tool/test_greeting.js（有動到祝福時），過了再推。先 git pull --rebase，所有檔案一個 commit 推上 main，訊息寫「日曆：<專案名稱>，<步驟> 做好了」
@@ -29,7 +36,4 @@ payload 的 tasks 是這次到期的步驟，每一項有 project（research/pro
 - 給他看的文字：專業、自然的繁體中文，白話，不加句號。repo 是公開的，不寫讀者人數和私人資料
 
 五、試跑（task 的 trial 是 true）
-只確認環境做不做得到：不推 main、不寫 notes/assistant、不改 research/projects.json。成果和 TRIAL.md 推到分支 trial/<專案 id>，TRIAL.md 寫：
-- 照片：curl 連不連得到 images.unsplash.com、unsplash.com、api.openverse.org、commons.wikimedia.org、upload.wikimedia.org、images.pexels.com（各寫狀態碼）；WebSearch、WebFetch 能不能打開照片頁；最後有沒有真的抓到圖、用 Read 看到什麼
-- 做圖：有沒有 chromium 或 google-chrome、playwright、ImageMagick、python PIL、中文字型（fc-list :lang=zh），npm install 能不能用
-- 抓得到就照〈三〉放 3 張候選
+只確認做不做得到：不推 main、不寫 notes/assistant、不改 research/projects.json。成果推到分支 trial/<專案 id>（已經有同名分支就把 main 合進去再推，不要 force push），附 TRIAL.md 寫每一步的實際結果、卡在哪、花多久

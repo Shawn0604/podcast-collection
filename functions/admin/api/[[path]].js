@@ -191,12 +191,13 @@ async function dispatchPlan(env, b) {
   return json({ ok: true, msg: action === 'start' ? '開始執行了，約 3 分鐘這一頁會更新，Telegram 會通知下一步' : action === 'drop' ? '收到，約 3 分鐘這一頁會更新（寫稿實驗會改回原本的規則）' : '收到，開始看效果' });
 }
 
-// 〈總覽 › 日曆〉專案的按鈕：觸發 .github/workflows/project.yml（tool/project_action.js），只有擁有者能按
+// 〈總覽 › 日曆〉專案的按鈕：觸發 .github/workflows/project.yml（tool/project_action.js），只有擁有者能按。pick 要帶 n（第幾張），edit 要帶 note（要改什麼）
 async function dispatchProject(env, b) {
-  const id = String(b.id || ''), action = ['ok', 'no', 'cancel', 'resume'].includes(b.action) ? b.action : '';
-  if (!/^[a-z0-9-]{1,40}$/.test(id) || !action) return json({ ok: false, msg: '格式不對。' }, 400);
+  const id = String(b.id || ''), action = ['ok', 'no', 'cancel', 'resume', 'pick', 'redo', 'go', 'edit', 'did'].includes(b.action) ? b.action : '';
+  const n = action === 'pick' ? String(b.n || '') : '', note = action === 'edit' ? String(b.note || '').trim().slice(0, 500) : '';
+  if (!/^[a-z0-9-]{1,40}$/.test(id) || !action || (action === 'pick' && !/^[1-9]$/.test(n)) || (action === 'edit' && !note)) return json({ ok: false, msg: '格式不對。' }, 400);
   if (!env.MAIL_DISPATCH_TOKEN) return json({ ok: false, msg: '還沒設定 MAIL_DISPATCH_TOKEN。' }, 400);
-  const r = await gh(env, '/actions/workflows/project.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { id, action } }) });
+  const r = await gh(env, '/actions/workflows/project.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { id, action, n, note } }) });
   if (r.status !== 204) return json({ ok: false, msg: 'GitHub 拒絕了（' + r.status + '）。' }, 502);
   return json({ ok: true, msg: '收到，存好會用 Telegram 告訴你' });
 }

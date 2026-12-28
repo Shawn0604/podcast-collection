@@ -19,6 +19,12 @@
    b. 迭代成績單：讀 data/research/experiments-live.json 的 kpi（w7、w28 的提案、開始、有結果、上線、留原本、驗收、驗收沒過、平均幾天有結果；照做率 follow_pct、數字有進來 data_pct；北極星 ns.now 和 ns.prev＝每千位看到的人帶來的追蹤；capacity 同時在測幾個；queued 待測試幾個）、running（每個的 health：照做、沒照做、做不到、FB 沒數字）、decided、idle_since。對照 kpi.target，refine 有冠軍等細修的，寫這週補了哪個細修版；沒達標的每項寫一行：原因＋這週怎麼改（能自己改的直接做，例如照 a 補待測試、照 routine/prompt.txt 修寫稿沒照排的地方；要使用者的寫最後一行）
    c. 舊的寫稿實驗程式照跑，印出的那一行放進 📈 段最後：node tool/auto_experiment.js（一次只試一個、量得夠準才開始；照成長清單分數挑，寫了 after 的等前一項結束；結果也會寫進 research/growth/auto.json）；印出的那一行放進週報的 📈 段最後
 5. Claude 自己做：照 routine/growth-prompt.txt〈五〉，做成長清單裡分數最高的 auto 網站／程式項目（週一這次最多 1 項，條件同 routine/growth-daily-prompt.txt〈三〉；其他天由每天的成長迭代做；檢查都過才上線）；做了什麼、怎麼撤回寫進 📈 段
+6. 主動提案（使用者 2026-12-28：「我需要助理真的告訴我他的提案」「但這樣我每次都要打開 claude」）：看未來 4–8 週，有沒有值得做成專案、要先準備的事，加進 research/projects.json（status idea；格式看檔案的 _說明，照春節那筆寫），推上 main 後 .github/workflows/project.yml 會把提案傳到他的 Telegram，他按了可以做就照步驟自己開始
+   - 看：台灣和主要讀者所在地的節日、一定會有很多人關心的日子（台積電法說會、輝達財報、Fed 開會、選舉、NBA 總冠軍賽這類，日期要查證過）、這週數據指出來而且要好幾步才做得完的事
+   - 一週最多 2 個，沒有好的就不提，不要湊數。已經在 projects.json 的（包括 dropped 不做的）、成長清單（growth-plan.json）和實驗裡有的不再提；還有 2 個以上提案沒回答就這週不提
+   - 每個都要有依據：why 一句話寫為什麼值得做，有我們自己的數字就寫數字（觀看、追蹤；不寫讀者人數），沒有依據就不要提。不花錢、不改發文時段、不碰使用者定的底線（docs/quality.md〈不能退步〉）
+   - 步驟寫到雲端 Claude 看了就能做：run claude 的一步做完一件事，最多 3 步（每一步都用掉一次 Claude 額度）；要他做的（you）最多 2 步。會寄給讀者或發出去的，前面一定要有一步 you 給他確認
+   - 跑 node tool/test_calendar.js 確認格式
 其中一份的資料讀不到或出錯：那一段寫一行原因，其他照做，不要整份放棄
 
 三、合成週報：notes/weekly/<YYYY-MM-DD>.txt（台北日期）
@@ -44,7 +50,8 @@
   最後一行：「完整報告在後台〈助理〉；成長清單裡寫稿和標「Claude 自己做」的會自己跑，其他的到〈研究員〉按開始執行」
 
 段落標題照上面寫（含圖示），段落之間空一行；專業、自然的繁體中文，不用口語標籤，句尾不加句號。
-這些檔（完整報告、research/experiments.json（第 4a 步補的）、research/growth/summary.json、research/growth/auto.json、peers.json、growth-plan.json、labels.json、playbook-shorts.md、routine/short-logic.md、research/logic-rules.json、週報）一起 commit，先 git pull --rebase 再推 main（第 5 步的程式改動另外一個 commit，方便撤回）。不寄信、不發文、不回覆留言、不動任何 secret。
+提了新的專案，週報最後一行前面加一行「📅 這週提了：<名稱>，在下一則訊息等你按」，沒有就不寫。
+這些檔（完整報告、research/projects.json（第 6 步提的）、research/experiments.json（第 4a 步補的）、research/growth/summary.json、research/growth/auto.json、peers.json、growth-plan.json、labels.json、playbook-shorts.md、routine/short-logic.md、research/logic-rules.json、週報）一起 commit，先 git pull --rebase 再推 main（第 5 步的程式改動另外一個 commit，方便撤回）。不寄信、不發文、不回覆留言、不動任何 secret。
 
 四、使用者回到這個對話時
 照各份檔案寫的做（「照第 N 條改」「照做」「合併」），改完再寫一則 notes/weekly/<日期>-<HHMM>.txt 說改了什麼，推上 main。

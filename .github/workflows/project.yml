@@ -1,43 +1,62 @@
-# 後台〈總覽 › 日曆〉專案的按鈕（使用者 2026-12-27）：可以做、不做、取消祝福、恢復。見 docs/admin.md〈日曆〉。
-# 後台按了 → functions/admin/api 觸發這裡（MAIL_DISPATCH_TOKEN，只有擁有者能按）→ tool/project_action.js 改 research/projects.json 或 content/greetings.json
-# 推上 main、重新部署，再用 Telegram 回報。推不上去一定要講：畫面寫取消了、其實照樣送出，是最糟的情況。不寄信、不發文。
-# 需要 repo secrets：TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT
+# 後台〈日曆〉的專案（使用者 2026-12-27、2026-12-28：「我需要助理真的告訴我他的提案」「但這樣我每次都要打開 claude」）。見 docs/admin.md〈日曆〉。
+# 三種時候會跑：
+# - 他在 Telegram 或日曆按了按鈕（functions/telegram/webhook.js、functions/admin/api，MAIL_DISPATCH_TOKEN，只有擁有者能按）
+# - 每天墨爾本早上 9 點後一次，action＝tick（functions/health/tick.js；GitHub 自己的排程常晚好幾小時）
+# - 有人把 research/projects.json 推上 main（Claude 寫了提案、做完一步）：新提案、輪到他的步驟就傳卡片
+# 做什麼：tool/project_run.js 改 research/projects.json 或 content/greetings.json → 推上 main → 才傳 Telegram 卡片、叫醒雲端 Claude（routine/project-prompt.txt）。
+# 推不上去一定要講：畫面寫取消了、其實照樣送出，是最糟的情況。祝福只有他按「可以送」才會送。
+# 需要 repo secrets：TELEGRAM_BOT_TOKEN、TELEGRAM_OWNER_CHAT、CLAUDE_ASSISTANT_TOKEN、SEND_API_KEY（報結果用）
 name: project
 
 on:
+  push:
+    branches: [main]
+    paths: [research/projects.json]
   workflow_dispatch:
     inputs:
       id:
-        description: '專案 id（research/projects.json）'
-        required: true
+        description: '專案 id（research/projects.json）；tick 不用填'
+        default: ''
       action:
-        description: 'ok＝可以做、no＝不做、cancel＝取消祝福、resume＝恢復'
+        description: 'tick＝看今天輪到誰、ok＝可以做、no＝不做、cancel＝取消祝福、resume＝恢復、pick＝選第 n 張、redo＝重找、go＝可以送、edit＝要改、did＝做好了'
         type: choice
-        options: [ok, 'no', cancel, resume]
+        options: [tick, ok, 'no', cancel, resume, pick, redo, go, edit, did]
+      n:
+        description: 'pick：第幾張'
+        default: ''
+      note:
+        description: 'edit：要改什麼'
+        default: ''
 
 permissions:
   contents: write
-  actions: write   # 推完觸發 site.yml
+  actions: write   # 推完觸發 site.yml、greeting.yml（測試信）
 
+# 同一組只會留一個在排隊，再來的會把它擠掉：每個按鈕自己一組，才不會按了沒反應。同時推的衝突由下面重做一次處理
 concurrency:
-  group: project
+  group: project-${{ github.event_name }}-${{ inputs.action }}-${{ inputs.id }}
   cancel-in-progress: false
 
 jobs:
   act:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     env:
       ID: ${{ inputs.id }}
       ACTION: ${{ inputs.action }}
+      N: ${{ inputs.n }}
+      NOTE: ${{ inputs.note }}
+      OUT: /tmp/project-todo.json
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: 改專案
         id: act
-        run: node tool/project_action.js "$ID" "$ACTION"
+        run: node tool/project_run.js
       # 衝突就丟掉這次的修改、拿最新的 main 重做一次（和 plan.yml 同一種做法）
       - name: 推回 main
         id: push
@@ -45,31 +64,39 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          commit() { git add research/projects.json content/greetings.json; git diff --cached --quiet || git commit -q -m "日曆：$ID $ACTION（使用者在後台按的）"; }
+          commit() { git add research/projects.json content/greetings.json; git diff --cached --quiet || git commit -q -m "日曆：${ID:-看今天輪到誰} ${ACTION:-有更新}"; }
           commit
           for i in 1 2 3; do
             if git pull --rebase -q && git push -q; then echo "已推上 main"; exit 0; fi
             git rebase --abort 2>/dev/null || true
             git fetch -q origin main && git reset -q --hard origin/main
-            GITHUB_OUTPUT= node tool/project_action.js "$ID" "$ACTION" > /dev/null
+            GITHUB_OUTPUT= node tool/project_run.js
             commit
             sleep 3
           done
           echo "::error::三次都推不上 main"; exit 1
-      - name: 重新部署網站（GITHUB_TOKEN 推的不會自動觸發 site.yml）
-        if: ${{ steps.act.outputs.changed == 'yes' }}
+      # GITHUB_TOKEN 推的不會自動觸發 site.yml；推 projects.json 進來的那次 site.yml 自己會跑
+      - name: 重新部署網站
+        if: ${{ steps.act.outputs.changed == 'yes' && github.event_name != 'push' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run site.yml --ref main -R "$GITHUB_REPOSITORY"
-      - name: 私訊結果
-        if: ${{ always() }}
+      - name: 傳卡片、叫醒 Claude
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
-          MSG: ${{ (steps.act.outcome != 'success' || steps.push.outcome == 'failure') && '⚠️ 日曆的修改沒有存進去，專案還是原本的狀態，請再按一次或找 Claude' || steps.act.outputs.msg }}
+          CLAUDE_ASSISTANT_TOKEN: ${{ secrets.CLAUDE_ASSISTANT_TOKEN }}
+          SEND_API_KEY: ${{ secrets.SEND_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: node tool/project_run.js send
+      - name: 沒存進去要講
+        if: ${{ failure() && (steps.act.outcome == 'failure' || steps.push.outcome == 'failure') }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
         run: |
           node -e '
             const e = process.env;
-            fetch("https://api.telegram.org/bot" + e.TELEGRAM_BOT_TOKEN + "/sendMessage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: e.TELEGRAM_OWNER_CHAT, text: "📅 " + e.MSG }) })
+            fetch("https://api.telegram.org/bot" + e.TELEGRAM_BOT_TOKEN + "/sendMessage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: e.TELEGRAM_OWNER_CHAT, text: "⚠️ 日曆的修改沒有存進去，專案還是原本的狀態，請再按一次" }) })
               .then(r => r.json()).then(j => { if (!j.ok) { console.error(j.description); process.exit(1); } });
           '

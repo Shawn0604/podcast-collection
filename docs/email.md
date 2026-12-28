@@ -124,7 +124,7 @@ routine 寫的 `sections.json` 仍照 `check_digest.js` 的規定用葉綠色（
 
 **節日祝福信**（使用者 2026-12-27：「放在日報超級奇怪 你單獨寄」「時間一到就發 依照當地時間」）：和日報分開的一封，只有一張賀圖和一句祝福，每個人在自己當地那一天的 0 點收到；有綁 LINE 的也收到同一張圖，Facebook、Threads 在台北 0 點發。程式是 [tool/greeting.js](../tool/greeting.js)，由 [greeting.yml](../.github/workflows/greeting.yml) 跑。
 
-- 新增一個節日：先在 `research/projects.json` 加一筆專案（後台〈日曆〉看得到、能取消），圖放 `site/greetings/`（1080×1350，真實照片加節日名稱和 icon），內容寫進 `content/greetings.json`，推上 main 後跑 greeting → `test` 寄給自己看；同意後 `live` 改 `true`、日期加進 `apps-script/Code.gs` 的 `GREET_DAYS`
+- 新增一個節日：先在 `research/projects.json` 加一筆專案（後台〈日曆〉看得到、能取消），圖放 `site/greetings/`（1080×1350，真實照片加節日名稱和 icon），內容寫進 `content/greetings.json`（`live` 是 `false`），日期加進 `apps-script/Code.gs` 的 `GREET_DAYS`，推上 main。平常這些由雲端 Claude 照日曆專案做（[admin.md](admin.md)〈日曆〉）：測試信自動寄，他在 Telegram 按「可以送」才把 `live` 改 `true`；手動做就自己跑 greeting → `test`
 - 臨時不寄：`live` 改 `false` 推上 main
 - 送之前先登記，送失敗取消登記、下一個小時補，最晚補到 0 點後 3 小時；登記過的不會再收到
 

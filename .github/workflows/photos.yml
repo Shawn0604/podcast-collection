@@ -1,0 +1,27 @@
+# 替雲端 Claude 抓照片（日曆專案，2026-12-28）：它的環境連不到圖片網站，把網址寫進 photos.json 推到 photos/ 開頭的分支，
+# 這裡用 tool/photos.js 抓下來推回同一個分支（photos/1.jpg…、photos/result.json）。不碰 main、不需要 secret
+name: photos
+
+on:
+  push:
+    branches: ['photos/**']
+    paths: [photos.json]
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tool/photos.js
+      - name: 推回同一個分支
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -f photos && git commit -q -m "照片抓好了" && git push -q
