@@ -42,10 +42,24 @@ const unesc = s => String(s || '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').
 const taipei = t => new Date(new Date(t).getTime() + 8 * 3600e3).toISOString().slice(0, 10);
 
 // ===== 找新片 =====
+// RSS 讀不到就改問 YouTube 官方 API（2026-12-28 RSS 整個下午都回 503）：用發影片那組授權，只讀公開的上傳清單，每次 1 單位、免費
+let ytTok;
+async function apiFeed(ch) {
+  const yt = require('./youtube.js'), auth = yt.loadAuth(process.env);
+  if (!auth) throw new Error('沒有 YOUTUBE_* 可以用');
+  ytTok = ytTok || await yt.accessToken(auth);
+  return (await yt.uploads(ytTok, 'UU' + ch.channel_id.slice(2), 15)).map(v => Object.assign(v, { link: 'https://www.youtube.com/watch?v=' + v.id, channel: ch.name, key: ch.key }));
+}
 async function feed(ch) {
+  try { return await rss(ch); } catch (e) {
+    try { const l = await apiFeed(ch); console.log(e.message + '，改用官方 API 讀到 ' + l.length + ' 支'); return l; }
+    catch (e2) { throw new Error(e.message + '，官方 API 也讀不到：' + e2.message); }
+  }
+}
+async function rss(ch) {
   let r;
-  for (let i = 0; i < 4; i++) {  // YouTube 偶爾回 503，隔一下再試（2026-12-28 兩個頻道同時遇到）
-    if (i) await new Promise(k => setTimeout(k, i * 5000));
+  for (let i = 0; i < 2; i++) {
+    if (i) await new Promise(k => setTimeout(k, 3000));
     r = await fetch('https://www.youtube.com/feeds/videos.xml?channel_id=' + ch.channel_id);
     if (r.ok || r.status < 500) break;
   }
@@ -308,7 +322,7 @@ async function main() {
         if (isShort(v)) { st.seen[v.id] = { at: new Date().toISOString(), skip: 'Shorts' }; continue; }
         fresh.push(v);
       }
-    } catch (e) { console.log(e.message); }
+    } catch (e) { console.log(e.message); process.exitCode = 1; }  // 兩個來源都讀不到：讓這次變紅，不然新片進不來也沒人知道
   }
   fresh.sort((a, b) => a.published.localeCompare(b.published));  // 先整理比較早發的
   console.log('新片 ' + fresh.length + ' 支' + (fresh.length > 1 ? '，這次整理 1 支，其他下次' : ''));
@@ -333,4 +347,4 @@ async function backlog(channels, st, now = Date.now()) {
 }
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
-module.exports = { SET, SLOT_HOUR, nextSlot, gemini, polish, shortTitle, handle, due, tell, mergeState };
+module.exports = { feed, SET, SLOT_HOUR, nextSlot, gemini, polish, shortTitle, handle, due, tell, mergeState };

@@ -1,6 +1,6 @@
 [
- {"kind": "cover", "title": ["Waymo 最便宜的無人車", "在中國造"], "sub": ["美國國會投票禁中國車"], "main": "container", "side": ["gate"], "src": "來源：Electrek、Fast Company、美國國會"},
- {"kind": "flow", "title": ["中國造車身，美國裝自駕"], "items": [{"prop": "factory", "name": "極氪", "note": "中國寧波造車身"}, {"prop": "container", "name": "運到亞利桑那"}, {"prop": "chip", "name": "Waymo", "note": "裝上自駕設備", "hot": true}, {"prop": "people", "name": "上路載客"}], "src": "來源：Electrek、Fast Company"},
- {"kind": "timeline", "title": ["先簽約，禁令後來才到"], "items": [{"prop": "paper", "name": "和極氪簽約", "note": "2021 年", "hot": true}, {"prop": "gate", "name": "商務部規定", "note": "2025 年"}, {"prop": "people", "name": "開放載客", "note": "2026/8"}, {"prop": "city", "name": "國會通過禁令", "note": "2026/12"}], "src": "來源：Fast Company、美國國會"},
- {"kind": "bars", "title": ["加上關稅以後", "中國車身不便宜了"], "items": [{"name": "極氪原價", "value": "3.8 萬", "n": 38}, {"name": "加上關稅", "value": "8.6 萬", "n": 86, "hot": true}, {"name": "現代平均", "value": "約 5 萬", "n": 50}], "src": "單位美元，都是報導估計，現代是 25 億除以 5 萬台"}
+ {"kind": "cover", "title": ["美國要禁中國車", "Waymo 的車中國造"], "sub": ["沒有司機的計程車"], "main": "container", "side": ["gate"], "src": "來源：Electrek、Fast Company、美國國會"},
+ {"kind": "flow", "title": ["中國造車身，美國裝自駕"], "items": [{"prop": "factory", "name": "極氪", "note": "中國寧波造車身"}, {"prop": "container", "name": "運到美國", "note": "亞利桑那州"}, {"prop": "chip", "name": "Waymo", "note": "裝上自駕設備", "hot": true}, {"prop": "people", "name": "上路載客"}], "src": "來源：Electrek、Fast Company"},
+ {"kind": "bars", "title": ["付了高關稅", "還是比以前的車便宜"], "items": [{"name": "以前的捷豹", "value": "約 20 萬", "n": 200}, {"name": "新的無人車", "value": "不到 11 萬", "n": 106, "hot": true}], "src": "單位美元，含自駕設備，據 Fast Company 報導"},
+ {"kind": "timeline", "title": ["先找好車廠", "禁令後來才到"], "items": [{"prop": "paper", "name": "和極氪合作", "note": "2021 年", "hot": true}, {"prop": "gate", "name": "商務部規定", "note": "2025 年"}, {"prop": "people", "name": "開放載客", "note": "2026/8"}, {"prop": "city", "name": "國會通過", "note": "2026/12"}], "src": "來源：Fast Company、美國國會"}
 ]

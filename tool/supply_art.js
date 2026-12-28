@@ -96,7 +96,7 @@ function pageProblems(p, i, have) {
   if (!!p.night !== (i === 0)) out.push('第一張要是封面，後面不能再放封面');
   if (i > 9) out.push('最多 10 張（YouTube 一篇的上限）');
   if (!Array.isArray(p.title) || !p.title.length || p.title.length > 2) out.push('標題要一行或兩行');
-  else if (p.layout && p.night && ((p.title[1] && wide(p.title[1]) > 9.5) || (p.sub && (p.sub.length > 1 || wide(p.sub[0]) > 12)))) out.push('封面標題第二行最多 9 個字、小字只能一行最多 12 個字，不然會壓到圖');
+  else if (p.layout && p.night && ((p.title[1] && wide(p.title[1]) > 9) || (p.sub && (p.sub.length > 1 || wide(p.sub[0]) > 12)))) out.push('封面標題第二行最多 9 個字、小字只能一行最多 12 個字，不然會壓到圖');
   if (!p.src) out.push('沒有出處（src）');
   if (/。/.test(all)) out.push('不要用句號');
   if (chars(p) > MAX_CHARS) out.push('字太多（' + chars(p) + ' 字，最多 ' + MAX_CHARS + ' 字）');

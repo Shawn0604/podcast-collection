@@ -58,6 +58,12 @@ async function recentUploads(tok, n) {
     published: x.contentDetails.videoPublishedAt || x.snippet.publishedAt })) };
 }
 
+// 任何頻道公開的上傳清單（tool/watch.js 的備用來源；清單 id 是頻道 id 的 UC 換成 UU，每次 1 單位）
+async function uploads(tok, playlistId, n) {
+  const j = await get(tok, '/playlistItems', { part: 'snippet,contentDetails', playlistId, maxResults: String(n || 15) });
+  return (j.items || []).map(x => ({ id: x.contentDetails.videoId, title: x.snippet.title, published: x.contentDetails.videoPublishedAt || x.snippet.publishedAt }));
+}
+
 // ISO 8601 的影片長度（PT1M14S）→ 秒
 const isoSec = d => { const m = String(d || '').match(/^P(?:\d+D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:([\d.]+)S)?$/); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : null; };
 
@@ -162,7 +168,7 @@ async function setup(id, secret) {
   console.log('完成。到 Actions → short → Run workflow 選 check，確認 YouTube 那一項通過');
 }
 
-module.exports = { loadAuth, accessToken, channel, recentDescriptions, recentUploads, stats, videos, watch, comments, upload, isoSec, SCOPES };
+module.exports = { loadAuth, accessToken, channel, recentDescriptions, recentUploads, uploads, stats, videos, watch, comments, upload, isoSec, SCOPES };
 
 if (require.main === module) {
   const [cmd, a, b] = process.argv.slice(2);

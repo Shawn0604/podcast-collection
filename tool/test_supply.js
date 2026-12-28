@@ -93,5 +93,12 @@ assert.deepStrictEqual(W.mergeState(o, { seen: { a: { file: 'x', told: true }, b
   await W.tell(s, later, async t => { box.push(t); }); await W.tell(s, later, async t => { box.push(t); });
   assert.strictEqual(box.length, 2); assert.ok(box[0].includes('/supply/' + real.slot + '/') && !box[0].includes('<!--') && box[1].includes('2 天'));
   fs.rmSync(root, { recursive: true, force: true });
+  // 找新片：RSS 讀不到就改用官方 API，兩個都讀不到要說清楚
+  const net = global.fetch, env = Object.assign({}, process.env), res = (s, b) => ({ ok: s < 400, status: s, json: async () => b, text: async () => '' });
+  Object.assign(process.env, { YOUTUBE_CLIENT_ID: 'a', YOUTUBE_CLIENT_SECRET: 'b', YOUTUBE_REFRESH_TOKEN: 'c' });
+  global.fetch = async u => /feeds/.test(u) ? res(404) : /oauth2/.test(u) ? res(200, { access_token: 't' }) : /playlistId=UUok/.test(u) ? res(200, { items: [{ snippet: { title: 'T' }, contentDetails: { videoId: 'abc', videoPublishedAt: '2026-12-27T00:00:00Z' } }] }) : res(404, { error: { message: 'x' } });
+  assert.deepStrictEqual((await W.feed({ name: '測', key: 'k', channel_id: 'UCok' })).map(v => v.id + v.published + v.key), ['abc2026-12-27T00:00:00Zk']);
+  await assert.rejects(W.feed({ name: '壞', key: 'k', channel_id: 'UCbad' }), /RSS 404，官方 API 也讀不到/);
+  global.fetch = net; process.env = env;
   console.log('供應鏈分析測試通過');
 })().catch(e => { console.error(e); process.exit(1); });

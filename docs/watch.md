@@ -11,7 +11,7 @@
 ## 怎麼運作
 
 1. [watch.yml](../.github/workflows/watch.yml) 每 3 小時跑 [tool/watch.js](../tool/watch.js)
-2. 讀 [data/watch/channels.json](../data/watch/channels.json) 每個頻道的 YouTube RSS，找 7 天內、還沒處理過的新片；Shorts 和 3 分鐘以下的跳過
+2. 讀 [data/watch/channels.json](../data/watch/channels.json) 每個頻道的 YouTube RSS（讀不到就改用官方 API，和發影片同一組授權，兩個都讀不到這次會變紅），找 7 天內、還沒處理過的新片；Shorts 和 3 分鐘以下的跳過
 3. 一次只看 1 支（省 Gemini 額度），其他等下次
 4. Gemini（`gemini-3.8-flash`，忙線依序換 `gemini-3.5-flash`、`gemini-flash-latest`、`gemini-3.5-flash-lite`，每個重試 3 次）直接看 YouTube 影片，低解析度、每 20 分鐘一段做筆記（10 分鐘約 5.5 萬 token），最多看 2 小時。筆記存 `notes/watch/raw/日期-影片ID.md`，包含「還沒回答的問題」；`state/watch.json` 記 `todo`，後台顯示「查證撰稿中」
 5. Claude 雲端排程「供應鏈研究」每天台北 05:00 左右照 [routine/supply-prompt.txt](../routine/supply-prompt.txt) 跑，一次最多一篇：挑一個問題 → 上網查證，記在 `notes/watch/research/日期-影片ID.md` → 把推論排成一條線（直覺的答案哪裡不夠、做決定的人在意什麼、接下來會怎樣、什麼情況會錯）→ 寫成 `notes/watch/日期-影片ID.md`。沒有要寫的就直接結束
