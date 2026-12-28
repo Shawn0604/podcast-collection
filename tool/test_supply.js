@@ -99,6 +99,12 @@ assert.deepStrictEqual(W.mergeState(o, { seen: { a: { file: 'x', told: true }, b
   global.fetch = async u => /feeds/.test(u) ? res(404) : /oauth2/.test(u) ? res(200, { access_token: 't' }) : /playlistId=UUok/.test(u) ? res(200, { items: [{ snippet: { title: 'T' }, contentDetails: { videoId: 'abc', videoPublishedAt: '2026-12-27T00:00:00Z' } }] }) : res(404, { error: { message: 'x' } });
   assert.deepStrictEqual((await W.feed({ name: '測', key: 'k', channel_id: 'UCok' })).map(v => v.id + v.published + v.key), ['abc2026-12-27T00:00:00Zk']);
   await assert.rejects(W.feed({ name: '壞', key: 'k', channel_id: 'UCbad' }), /RSS 404，官方 API 也讀不到/);
+  // 沒有新片的日子：晚上補舊片，做好 2 份筆記就停；白天不補；快用完會先再找
+  { const night = Date.parse('2026-12-28T20:00:00+08:00'), day = Date.parse('2026-12-28T12:00:00+08:00'), did = [], o = { handle: async (v, s) => { did.push(v.id); s.seen[v.id] = { todo: true, at: new Date(night).toISOString() }; }, refill: async () => { did.push('refill'); } };
+    const s = { seen: {} }, all = W.backlogLeft(s).length; await W.backlog([], s, day, o); assert.deepStrictEqual(did, []);
+    for (let i = 0; i < 4; i++) await W.backlog([], s, night, o); assert.strictEqual(did.filter(x => x !== 'refill').length, 2); assert.strictEqual(W.backlogLeft(s).length, all - 2); assert.ok(Object.values(s.seen).every(x => x.old));
+    const e = { seen: Object.fromEntries(W.backlogLeft({ seen: {} }).map(b => [b.id, { file: 'x' }])) }; did.length = 0; await W.backlog([], e, night, o); assert.deepStrictEqual(did, ['refill']);
+    e.backlog = [{ id: 'zzzzzzzzzzz', title: '自己找的' }]; await W.backlog([], e, Date.parse('2026-12-29T02:00:00+08:00'), o); assert.ok(e.seen.zzzzzzzzzzz.todo); }
   global.fetch = net; process.env = env;
   console.log('供應鏈分析測試通過');
 })().catch(e => { console.error(e); process.exit(1); });

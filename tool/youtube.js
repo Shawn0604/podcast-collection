@@ -60,8 +60,12 @@ async function recentUploads(tok, n) {
 
 // 任何頻道公開的上傳清單（tool/watch.js 的備用來源；清單 id 是頻道 id 的 UC 換成 UU，每次 1 單位）
 async function uploads(tok, playlistId, n) {
-  const j = await get(tok, '/playlistItems', { part: 'snippet,contentDetails', playlistId, maxResults: String(n || 15) });
-  return (j.items || []).map(x => ({ id: x.contentDetails.videoId, title: x.snippet.title, published: x.contentDetails.videoPublishedAt || x.snippet.publishedAt }));
+  const items = [];
+  for (let left = n || 15, page = ''; left > 0;) {  // 一頁最多 50 支
+    const j = await get(tok, '/playlistItems', Object.assign({ part: 'snippet,contentDetails', playlistId, maxResults: String(Math.min(50, left)) }, page ? { pageToken: page } : {}));
+    items.push(...(j.items || [])); left -= 50; page = j.nextPageToken; if (!page) break;
+  }
+  return items.map(x => ({ id: x.contentDetails.videoId, title: x.snippet.title, published: x.contentDetails.videoPublishedAt || x.snippet.publishedAt }));
 }
 
 // ISO 8601 的影片長度（PT1M14S）→ 秒

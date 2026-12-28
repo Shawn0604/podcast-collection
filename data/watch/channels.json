@@ -30,23 +30,25 @@
       "channel_id": "UCVdMnZbA6FtWYQAmnM48Y7Q"
     }
   ],
-  "_補舊片": "backlog：開始追蹤前的舊片（使用者 2026-12-20：「如果沒事，可以分析滢洁投資圈之前的」）。只在沒有新片、明天早上還空著、台北 18 點以後才補一支（不和早上五分鐘白天的 Gemini 用量搶），新片永遠優先。先挑 AI、科技題目，信託稅務這類和供應鏈、科技無關的不補",
+  "_補舊片": "backlog：沒有新片的日子用的舊片，照順序一次一支（使用者 2026-12-20：「如果沒事，可以分析滢洁投資圈之前的」；2026-12-28：每天都要有一篇）。新片永遠優先；先做好 2 份筆記放著，台北晚上 18 點到清晨 5 點才補，不和早上五分鐘白天的 Gemini 用量搶。剩不到 7 支時 tool/watch.js 會從兩個頻道更早的影片自己挑，記在 state/watch.json 的 backlog",
   "backlog": [
-    {
-      "channel": "yingjie",
-      "id": "EVyV18hhp7s"
-    },
-    {
-      "channel": "yingjie",
-      "id": "OPQIzSeJleQ"
-    },
-    {
-      "channel": "yingjie",
-      "id": "AFfAk4Anu34"
-    },
-    {
-      "channel": "yingjie",
-      "id": "1QiV84Ax_6U"
-    }
+    {"channel": "valley101", "id": "TYo20zW3MCo", "title": "黄仁勋的“光”：详解AI算力背后的光通信产业链、英伟达赌注与技术博弈"},
+    {"channel": "valley101", "id": "nuD-P-AFjG0", "title": "美光崛起背后：美国内存“独苗”的生存战、资本博弈与AI重生"},
+    {"channel": "valley101", "id": "89ThCi5qq-A", "title": "“消失”的万亿债务：深扒数据中心“影子借贷”、GPU金融化与次贷风险"},
+    {"channel": "yingjie", "id": "aeFTlLLmlx8", "title": "美元霸权与稳定币"},
+    {"channel": "valley101", "id": "xJUWVxZfNVI", "title": "“后黄仁勋时代”：英伟达的护城河、资本棋局与AI产业变数"},
+    {"channel": "valley101", "id": "l_Yc7YeBSxc", "title": "智能体手机加速爆发？换机困境、端侧AI与下一代入口之争"},
+    {"channel": "valley101", "id": "BmcoQDwdkeM", "title": "机器人触觉的爆发前夜：五大技术路线、数据困局与模型之争"},
+    {"channel": "valley101", "id": "xzc99JOBMlY", "title": "“只要敢借，就有人敢贷”：聊数据中心融资、电力、算力与泡沫"},
+    {"channel": "valley101", "id": "wPMjMlgJuU4", "title": "AI重构跨境支付：效率、风控与Agent商业时代"},
+    {"channel": "valley101", "id": "cmhym0OcoS8", "title": "半导体的未来：从新材料到新芯片，AI能否推动自身进化？"},
+    {"channel": "valley101", "id": "2pZ9Gl7qVUo", "title": "让人类交出方向盘：特斯拉FSD十三年的冒险、争议与进化"},
+    {"channel": "valley101", "id": "ARocqV7DtC8", "title": "AI助理争夺战：解析Muse、Grok Bot与Instinct背后的产品布局、入口生意与盈利难题"},
+    {"channel": "yingjie", "id": "PdTbgQLog_M", "title": "2025年日本经济——真复苏，还是假繁荣？"},
+    {"channel": "valley101", "id": "YRm4UuK-_tY", "title": "“世界模型may work、WAM不work”？硅谷聊机器人的下一步"},
+    {"channel": "valley101", "id": "--ePbkaRwl4", "title": "AI开始预测人类：83亿虚拟人格、数字社会，与一门押注未来的生意"},
+    {"channel": "valley101", "id": "1Ogy04Rv7Wg", "title": "个人智能体，究竟是一门好生意吗？"},
+    {"channel": "yingjie", "id": "IIccK_xTGsg", "title": "2025年东京楼市：上涨背后的真相"},
+    {"channel": "valley101", "id": "ptwS_o3JcRg", "title": "独家对话亚马逊CTO Werner Vogels：全球最大云计算巨头，如何建造下一个AI时代？"}
   ]
 }

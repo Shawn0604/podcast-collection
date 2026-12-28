@@ -47,7 +47,7 @@ function issues(md, research, id) {
 function main([cmd, id]) {
   const st = JSON.parse(fs.readFileSync(STATE, 'utf8'));
   if (cmd === 'next') {
-    const todo = Object.entries(st.seen).filter(([, x]) => x.todo && x.notes).sort((a, b) => a[1].at.localeCompare(b[1].at));
+    const todo = Object.entries(st.seen).filter(([, x]) => x.todo && x.notes).sort((a, b) => !!a[1].old - !!b[1].old || a[1].at.localeCompare(b[1].at));  // 新片先寫，舊片是沒有新片那天用的
     if (!todo.length) return console.log('沒有要寫的');
     const [k, x] = todo[0], f = files(x);
     return console.log(['影片ID：' + k, '頻道：' + x.channel, '影片標題：' + x.title, '筆記：' + f.notes, '文章寫到：' + f.article, '查證紀錄寫到：' + f.research, x.file ? '這支之前寫過，這次是重寫，上線日不變' : '', '還有 ' + (todo.length - 1) + ' 支在等'].filter(Boolean).join('\n'));
@@ -77,7 +77,7 @@ function main([cmd, id]) {
   fs.writeFileSync(path.join(ROOT, f.article), md);
   if (x.file && x.file !== f.article && fs.existsSync(path.join(ROOT, x.file))) fs.rmSync(path.join(ROOT, x.file));
   Object.assign(x, { at: new Date().toISOString(), file: f.article, head: '【' + supply.parse(md).title + '】', slot, told: false });
-  delete x.todo; delete x.warned;
+  delete x.todo; delete x.warned; delete x.old;
   fs.writeFileSync(STATE, JSON.stringify(st, null, 1) + '\n');
   // 重寫的：〈不得不知道〉那則是照舊文章濃縮的，數字對不上會擋住推送，拿掉讓它晚上重做（2026-12-28 第一次自動重寫就卡在這裡）
   const mk = path.join(ROOT, 'data/must_know.json');

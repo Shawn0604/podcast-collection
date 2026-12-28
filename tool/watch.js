@@ -267,8 +267,8 @@ async function tell(st, now = Date.now(), send = dm) {
       await send('🗞 供應鏈分析' + (t <= now ? '已改寫，幾分鐘後網站更新' : '已排好：' + x.slot.slice(5).replace('-', '/') + ' ' + ownerHm(t) + ' 在網站上線') + (off.length ? '\n（有 ' + off.length + ' 張圖沒通過檢查，先拿掉了）' : '') + '\n' + SITE + '/supply/' + x.slot + '/\n\n' + supply.noPics(md.replace(/^<!--.*-->\n/, '')))
         .then(() => { x.told = true; }).catch(e => console.log('私訊失敗，下次再試：' + e.message));  // 私訊不通不影響上線
     }
-    if (x.todo && !x.warned && now - Date.parse(x.at) > 2 * 864e5) {
-      await send('⚠️ 供應鏈分析有一篇筆記放了 2 天還沒寫成文章，雲端排程「供應鏈研究」可能停了\n' + (x.channel || '') + '〈' + shortTitle(x.title || id) + '〉')
+    if (x.todo && !x.warned && now - Date.parse(x.at) > (x.old ? 6 : 2) * 864e5) {  // 舊片的筆記是庫存，本來就會放幾天
+      await send('⚠️ 供應鏈分析有一篇筆記放了 ' + (x.old ? 6 : 2) + ' 天還沒寫成文章，雲端排程「供應鏈研究」可能停了\n' + (x.channel || '') + '〈' + shortTitle(x.title || id) + '〉')
         .then(() => { x.warned = true; }).catch(e => console.log('私訊失敗，下次再試：' + e.message));
     }
   }
@@ -333,18 +333,35 @@ async function main() {
 }
 
 // 補舊片（使用者 2026-12-20：「如果沒事，可以分析滢洁投資圈之前的」）：channels.json 的 backlog 照順序，一次一支。
-// 只在這次沒有新片、下一個空的發文日是明天（或今天）、台北 backlog_after_hour 點以後才補，新片永遠優先、也不和白天的 Gemini 用量搶
-async function backlog(channels, st, now = Date.now()) {
-  const list = (readJSON(CH_FILE, {}).backlog || []).filter(b => !(st.seen[b.id] && (st.seen[b.id].file || st.seen[b.id].todo || st.seen[b.id].failed)));
+// 使用者 2026-12-28：「現在是一天一篇，這樣會不會哪一天沒東西」→ 兩個頻道一星期只有 2 支左右的新片，所以先做好 STOCK 份筆記放著，撰稿那邊每天都有得寫
+// 只在這次沒有新片、台北 backlog_after_hour 點到隔天清晨 5 點才補，新片永遠優先、也不和白天的 Gemini 用量搶
+const STOCK = 2, LOW = 7;
+const backlogLeft = st => (readJSON(CH_FILE, {}).backlog || []).concat(st.backlog || []).filter(b => { const s = st.seen[b.id]; return !(s && (s.file || s.todo || s.failed || s.skip)); });
+async function backlog(channels, st, now = Date.now(), o = {}) {
+  const run = o.handle || handle, ready = Object.values(st.seen).filter(x => x.todo).length, tpHour = new Date(now + 8 * 3600e3).getUTCHours();
+  if (tpHour >= 5 && tpHour < (SET.backlog_after_hour || 18)) { console.log('舊片還有 ' + backlogLeft(st).length + ' 支，晚上再補'); return; }
+  if (backlogLeft(st).length < LOW) await (o.refill || refill)(channels, st).catch(e => console.log('找不到更多舊片：' + e.message));
+  const list = backlogLeft(st);
+  if (ready >= STOCK) { console.log('已經有 ' + ready + ' 份筆記等著寫，舊片還有 ' + list.length + ' 支'); return; }
   if (!list.length) return;
-  const tpHour = new Date(now + 8 * 3600e3).getUTCHours(), tomorrow = taipei(now + 864e5);
-  const slot = nextSlot(st, now);
-  if (tpHour < (SET.backlog_after_hour || 18) || !slot || slot.iso > tomorrow) { console.log('舊片還有 ' + list.length + ' 支，等沒事時再補'); return; }
   const b = list[0], ch = channels.find(c => c.key === b.channel);
   const v = ch && (await feed(ch).catch(() => [])).find(x => x.id === b.id);
   console.log('補舊片（還有 ' + list.length + ' 支）');
-  await handle(v || { id: b.id, title: b.id, channel: ch ? ch.name : 'YouTube', published: new Date(now).toISOString() }, st);
+  await run(v || { id: b.id, title: b.title || b.id, channel: ch ? ch.name : 'YouTube', published: b.published || new Date(now).toISOString() }, st);
+  if ((st.seen[b.id] || {}).todo) st.seen[b.id].old = true;  // 撰稿時新片排前面
+}
+// 舊片快用完：從每個頻道最近 200 支上傳裡，請 Gemini 照標題挑跟產業、科技、財經有關的，接在後面
+async function refill(channels, st) {
+  const yt = require('./youtube.js'), auth = yt.loadAuth(process.env); if (!auth) throw new Error('沒有 YOUTUBE_* 可以用');
+  ytTok = ytTok || await yt.accessToken(auth);
+  const have = new Set((readJSON(CH_FILE, {}).backlog || []).concat(st.backlog || []).map(b => b.id).concat(Object.keys(st.seen))), all = [];
+  for (const ch of channels) for (const v of await yt.uploads(ytTok, 'UU' + ch.channel_id.slice(2), 200)) if (!have.has(v.id) && !isShort({ title: v.title, link: '' })) all.push({ channel: ch.key, id: v.id, title: v.title, published: v.published });
+  if (!all.length) throw new Error('兩個頻道都沒有還沒寫過的影片');
+  const r = await gemini([{ text: '下面是 YouTube 影片清單，每行是「編號｜日期｜標題」。挑出最多 20 支適合延伸成供應鏈、科技、產業或財經研究短文的，內容現在還不過時的優先。不要信託、稅務、保險、活動預告、拜年。只回 JSON 陣列，裡面是編號，最適合的放前面\n' + all.map((v, i) => i + '｜' + String(v.published).slice(0, 10) + '｜' + v.title).join('\n') }], { json: true });
+  const pick = [...new Set([].concat(JSON.parse(r.text)))].map(i => all[i]).filter(Boolean).slice(0, 20);
+  st.backlog = (st.backlog || []).filter(b => !st.seen[b.id]).concat(pick);
+  console.log('舊片快用完，多找了 ' + pick.length + ' 支');
 }
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
-module.exports = { feed, dm, SET, SLOT_HOUR, nextSlot, gemini, polish, shortTitle, handle, due, tell, mergeState };
+module.exports = { feed, dm, backlog, backlogLeft, refill, SET, SLOT_HOUR, nextSlot, gemini, polish, shortTitle, handle, due, tell, mergeState };
