@@ -430,6 +430,8 @@
   .kst { background:var(--fill); border:0; border-radius:12px; padding:16px; } .kst p { margin:0; font-size:13px; line-height:20px; color:var(--ink2); } .kst b { display:block; font-size:19px; line-height:28px; margin:2px 0; }
   .ks { display:flex; gap:12px; padding:12px 16px; border-top:1px solid var(--hair); } .ks:first-child { border-top:0; } .ks > i { flex:none; width:22px; height:22px; box-sizing:border-box; border-radius:50%; border:1.5px solid var(--muted); display:grid; place-items:center; } .ks.done > i { background:#3462D1; border-color:#3462D1; } .ks.you > i { border-color:#3462D1; border-width:2px; }
   .ks b { color:var(--ink); font-size:15px; line-height:22px; font-weight:600; } .ks.done b { font-weight:400; color:var(--ink2); } .ks small { display:block; font-size:13px; line-height:20px; color:var(--muted); } .ks em { font-style:normal; font-size:12px; line-height:20px; font-weight:600; margin-left:8px; padding:0 8px; border-radius:999px; background:var(--tint); color:var(--acc-t); display:inline-block; } .ks.late em { background:var(--bad-bg); color:var(--bad); }
+  .kpk { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:14px; } .kpk > div { display:grid; gap:8px; align-content:start; } .kpk img { width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:12px; display:block; background:var(--fill); } .kpk.one { grid-template-columns:minmax(0,240px); }
+  .kpk button { min-height:44px; border:1px solid var(--hair); border-radius:12px; background:var(--card); color:var(--ink); font:inherit; font-size:15px; font-weight:600; cursor:pointer; } .kpk button:focus-visible { outline:2px solid var(--acc); outline-offset:2px; } .kpn { font-size:13px; line-height:20px; margin:8px 0 0; color:var(--muted); }
   .kact { display:flex; gap:10px; margin-top:14px; } .kact button { flex:1; min-height:46px; border:1px solid var(--hair); border-radius:12px; background:var(--card); color:var(--ink); font:inherit; font-size:15px; font-weight:600; cursor:pointer; } .kact button.pri { background:#3462D1; border-color:#3462D1; color:#fff; } .kact button:hover { filter:brightness(.97); } .kact button:disabled { opacity:.5; cursor:default; }
   .kw { display:grid; grid-template-columns:minmax(0,2.6fr) minmax(310px,1fr); gap:20px; align-items:start; } .kw > div { min-width:0; } .kw .kag:first-child { margin-top:4px; }
   body.w .kact button { flex:none; padding:0 24px; } 
@@ -454,7 +456,7 @@
 <script src="job.js?v=82575121"></script>
 <script src="state.js?v=b7c5c0e2"></script>
 <script src="learn.js?v=3144cae1"></script>
-<script src="cal.js?v=a2030520"></script>
+<script src="cal.js?v=5bfca349"></script>
 <script src="/admin/rules.js"></script>
 <script src="/admin/timeline.js"></script>
 <script>
@@ -667,10 +669,13 @@ function calDay(A, now, today) {
 }
 function calNeed(A, today) {
   const N = A ? FMCal.need(A, today) : []; if (!N.length) return '';
-  return '<div class="kt"><h2>等你看</h2><span>' + N.length + ' 件</span></div><div style="display:grid;gap:6px">' + N.map(x => x.kind === 'idea' ? calBlk('c-idea', x.name, calSpan(x) + '・提案，要不要做', calUrl(x)) : x.kind === 'project' ? calBlk('c-late', x.name, '「' + (x.steps.find(s => FMCal.step(s, today) === 'late') || {}).t + '」還沒確認', calUrl(x)) : calBlk('c-late', x.name, md(x.check) + ' 就該看成績了', calUrl(x))).join('') + '</div>';
+  return '<div class="kt"><h2>等你看</h2><span>' + N.length + ' 件</span></div><div style="display:grid;gap:6px">' + N.map(x => x.kind === 'idea' ? calBlk('c-idea', x.name, calSpan(x) + '・提案，要不要做', calUrl(x)) : x.kind === 'project' ? FMCal.mine(FMCal.turn(x, today), today) ? calBlk('c-idea', x.name, '等你：' + FMCal.turn(x, today).t, calUrl(x)) : calBlk('c-late', x.name, '「' + (x.steps.find(s => FMCal.step(s, today) === 'late') || {}).t + '」還沒確認', calUrl(x)) : calBlk('c-late', x.name, md(x.check) + ' 就該看成績了', calUrl(x))).join('') + '</div>';
 }
 // 點進一件事：專案看進度和按鈕，其他看在試什麼、哪天決定
-const KBTN = { ok: ['可以做', 'pri'], no: ['不做', ''], cancel: ['取消這次祝福', ''], resume: ['恢復，照時間送出', 'pri'] };
+const KBTN = { ok: ['可以做', 'pri'], no: ['不做', ''], cancel: ['取消這次祝福', ''], resume: ['恢復，照時間送出', 'pri'], redo: ['都不喜歡，重找', ''], go: ['可以送', 'pri'], did: ['做好了', 'pri'] };
+// 輪到他選照片、看成品：和 Telegram 那張卡片同一份
+const calAsk = (a, saving) => !a ? '' : a.kind === 'pick' ? '<div class="kpk">' + a.imgs.map((m, i) => '<div><img src="' + esc(m.img) + '" alt="第 ' + (i + 1) + ' 張" loading="lazy">' + (saving ? '' : '<button data-kact="pick" data-n="' + (i + 1) + '">第 ' + (i + 1) + ' 張</button>') + '</div>').join('') + '</div>'
+  : '<div class="kpk one"><div><img src="' + esc(a.img) + '" alt="要送的圖" loading="lazy"></div></div><p class="kpn">測試信在你的信箱，要改就回覆 Telegram 那張卡片</p>';
 function calItem(id) {
   const now = Date.now(), today = melDay(now), A = calItems(now), x = A && A.find(y => y.id === id), card = isWide() ? 'wc' : 'card';
   let h = '<div class="kp"><a class="kback" href="#today">' + calArr(1) + '日曆<svg class="x" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></a>';
@@ -679,9 +684,9 @@ function calItem(id) {
   h += '<div class="kti"><i class="' + calCls(kind, today) + '"></i><div><h1>' + esc(x.name) + '</h1><p>' + (x.kind === 'check' ? dn(x.check) : dn(x.from) + (x.to && x.to !== x.from ? ' – ' + dn(x.to) : '')) + '</p></div></div>';
   if (x.kind === 'project' || x.kind === 'idea') {
     const S = FMCal.state(x, now), n = x.steps.filter(s => FMCal.step(s, today) === 'done').length;
-    h += '<div class="kst"><b>' + esc(S.t) + '</b><p>為什麼做：' + esc(x.why) + '</p>' + (x.saving ? '<p>正在存，約 3 分鐘，好了 Telegram 會通知</p>' : '') + (x.next && x.kind !== 'idea' ? '<p>' + esc(x.next) + '</p>' : '') + '</div>'
+    h += '<div class="kst"><b>' + esc(S.t) + '</b><p>為什麼做：' + esc(x.why) + '</p>' + (x.saving ? '<p>正在存，約 3 分鐘，好了 Telegram 會通知</p>' : '') + '</div>' + calAsk(S.ask, x.saving)
       + '<div class="kt"><h2>' + (x.kind === 'idea' ? '打算怎麼做' : '進度') + '</h2>' + (x.kind === 'idea' ? '' : '<span>' + n + ' / ' + x.steps.length + '</span>') + '</div><div class="' + card + '">' + x.steps.map(s => { const t = calOff(x) && !s.done ? 'wait' : FMCal.step(s, today);
-        return '<div class="ks ' + t + '"><i>' + (t === 'done' ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-label="做完"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '') + '</i><div class="g"><b>' + esc(s.t) + '</b>' + (t === 'you' ? '<em>等你</em>' : t === 'late' ? '<em>還沒確認</em>' : '') + '<small>' + md(s.date) + '・' + esc(s.s) + '</small></div></div>'; }).join('') + '</div>'
+        return '<div class="ks ' + t + '"><i>' + (t === 'done' ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-label="做完"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '') + '</i><div class="g"><b>' + esc(s.t) + '</b>' + (t === 'you' && (x.kind === 'idea' || s === FMCal.turn(x, today)) ? '<em>等你</em>' : t === 'late' ? '<em>還沒確認</em>' : '') + '<small>' + md(s.date) + '・' + esc(s.s) + '</small></div></div>'; }).join('') + '</div>'
       + (S.act && !x.saving ? '<div class="kact">' + S.act.map(a => '<button class="' + KBTN[a][1] + '" data-kact="' + a + '">' + KBTN[a][0] + '</button>').join('') + '</div>' : '');
   } else {
     const late = FMCal.isLate(x, today);
@@ -694,11 +699,12 @@ function calItem(id) {
 async function calAct(a, btn) {
   const now = Date.now(), x = (calItems(now) || []).find(y => y.id === calAt()); if (!x) return;
   const started = x.send && now >= Date.parse(x.send.until), T = {
-    ok: ['開始「' + x.name + '」', ['日曆上會從提案變成專案', x.next], '可以做'], no: ['不做「' + x.name + '」', '會從日曆拿掉', '不做'],
-    cancel: ['取消「' + x.name + '」', started ? ['已經在等 0 點的那一批還是會送出，之後的都不送', '送出去的收不回來'] : '信、LINE、FB、Threads 都不會送出，' + md(FMCal.mel(Date.parse(x.send && x.send.end))) + ' 之前還能恢復', '不送了'],
+    ok: ['開始「' + x.name + '」', ['日期到了 Claude 會自己做', '輪到你的時候 Telegram 會傳給你'], '可以做'], pick: ['「' + x.name + '」用第 ' + btn.dataset.n + ' 張', '選好就開始做，好了會傳給你看', '用這張'], redo: ['重找照片', '這幾張不會再出現，找到再傳給你', '重找'],
+    go: ['「' + x.name + '」可以送', ['每個人當地 0 點自動送出', '在那之前都能在這裡取消'], '可以送'], did: ['做好了', '記下來，接著做下一步', '做好了'], no: ['不做「' + x.name + '」', '會從日曆拿掉', '不做'],
+    cancel: ['取消「' + x.name + '」', started ? ['已經在等 0 點的那一批還是會送出，之後的都不送', '送出去的收不回來'] : '信、LINE、FB、Threads 都不會送出，' + (x.send ? md(FMCal.mel(Date.parse(x.send.end))) : '') + ' 之前還能恢復', '不送了'],
     resume: ['恢復「' + x.name + '」', started ? '還沒到 0 點的人會收到，錯過的不補' : '每個人在自己當地 0 點收到', '恢復'] }[a];
-  const r = await FMSure.go({ key: 'project:' + x.id, title: T[0], lines: T[1], yes: T[2], doing: T[2], danger: a === 'cancel', start: () => { btn.disabled = true; }, run: () => DEMO ? { ok: true, msg: '示意：收到了' } : FMSure.post('project', { id: x.id, action: a }) });
-  if (r && r.ok) { KP[x.id] = { a, at: Date.now() }; if (!DEMO) try { localStorage.setItem('boss_cal', JSON.stringify(KP)); } catch (e) { } if (a === 'no') location.hash = 'today'; }
+  const r = await FMSure.go({ key: 'project:' + x.id, title: T[0], lines: T[1], yes: T[2], doing: T[2], danger: a === 'cancel', start: () => { btn.disabled = true; }, run: () => DEMO ? { ok: true, msg: '示意：收到了' } : FMSure.post('project', { id: x.id, action: a, n: btn.dataset.n }) });
+  if (r && r.ok) { KP[x.id] = { a, at: Date.now(), m: FMCal.mark(x) }; if (!DEMO) try { localStorage.setItem('boss_cal', JSON.stringify(KP)); } catch (e) { } if (a === 'no') location.hash = 'today'; }
   render();
 }
 function calWire(r) {
@@ -1486,13 +1492,17 @@ function demo(k) {
     return { ok: true, posts, audience: [{ date: d(0), platform: 'facebook', value: 5312 }, { date: d(0), platform: 'youtube', value: 486 }, { date: d(0), platform: 'instagram', value: 212 }, { date: d(0), platform: 'threads', value: 95 }], pages: [{ title: '/', value: 2600 }, { title: '/supply/', value: 60 }, { title: '/supply/' + ago(1) + '/', value: 20 }] };
   }
   if (k === 'calendar') {
-    // 照真的那份做，日期跟著今天走；?cal=off 取消了、?cal=late 有過期的、?cal=empty 沒有東西
+    // 照真的那份做，日期跟著今天走；?cal=off 取消了、?cal=late 有過期的、?cal=pick 等他選照片、?cal=send 等他按可以送、?cal=empty 沒有東西
     const S = (location.search.match(/cal=(\w+)/) || [])[1], t = melDay(now), a = n => FMCal.add(t, n), ny = a(4); if (S === 'empty') return { ok: true, items: [] };
     return { ok: true, items: [
       { id: 'new-year', kind: 'project', name: '元旦祝福', from: a(3), to: ny, why: '節日有點溫度，不打擾日報', send: { live: S !== 'off', until: new Date(tzAt(a(3), 20, 0, MEL)).toISOString(), end: new Date(tzAt(ny, 19, 0, MEL)).toISOString() },
         steps: [{ t: '賀圖定案', s: '你選的照片，加上 icon', date: t, done: t }, { t: '中文、英文信做好', s: '測試信已寄到你的信箱', date: t, done: t }, { t: '英文版定案', s: '你看過，說可以了', date: t, done: t }, { t: '送出', s: '0 點起，信、LINE、FB、Threads；前一晚 20:00 前都能取消', date: ny }, { t: '看結果', s: '寄到幾封、幾次觀看', date: a(5) }],
         events: [{ at: new Date(tzAt(ny, 0, 0, MEL)).toISOString(), name: '元旦祝福開始送出', s: '每個人在自己的 0 點收到' }, { at: new Date(tzAt(ny, 0, 0, TPE)).toISOString(), name: 'FB、Threads 發賀圖', s: '台灣讀者的信和 LINE 同時送出' }] },
-      { id: 'lunar', kind: 'idea', name: '春節祝福', from: a(39), to: a(40), why: '台灣讀者最重要的節日，做法和元旦一樣', next: '到時候開一個 Claude 對話，說「做春節祝福」就會接手', events: [], steps: [{ t: '找 3 張照片給你選', s: '真實的團圓照片', date: a(29) }, { t: '選一張', s: '選好就加字和 icon', date: a(32), you: true }, { t: '大年初一送出', s: '當地 0 點', date: a(40) }] },
+      { id: 'lunar', kind: 'idea', name: '春節祝福', from: a(39), to: a(40), why: '台灣讀者最重要的節日，做法和元旦一樣', events: [], ...(S === 'pick' || S === 'send' ? { kind: 'project' } : {}),
+        steps: [{ t: '找 3 張照片給你選', s: '真實的團圓照片，不用生成圖', date: a(29), run: 'claude', ...(S === 'pick' || S === 'send' ? { done: t } : {}) },
+          { t: '選一張', s: '選好我就加字和 icon', date: a(32), you: true, ...(S === 'pick' ? { ask: { kind: 'pick', imgs: [1, 2, 3].map(() => ({ img: '/greetings/2027-new-year.jpg' })) } } : S === 'send' ? { done: t } : {}) },
+          { t: '加字、寫好信', s: '只寄中文讀者，英文讀者不寄', date: a(33), run: 'claude', ...(S === 'send' ? { done: t } : {}) },
+          { t: '看測試信，按可以送', s: '沒按就不會送', date: a(34), you: true, ...(S === 'send' ? { ask: { kind: 'send', img: '/greetings/2027-new-year.jpg' } } : {}) }, { t: '大年初一送出', s: '當地 0 點', date: a(40) }] },
       { id: 'strategy', kind: 'try', name: '策略：世界 × 台灣', short: '世界 × 台灣', from: t, to: a(14), check: a(14), what: '講世界大事或國際大咖，怎麼影響台灣', judge: '比這類和其他短片的爆款比例、每支帶來的追蹤、看完率，沒有比較好就改回來', href: '/admin/#strategy', src: '策略' },
       { id: 'trial-1', kind: 'check', name: '公司大動作雷達', from: t, check: a(14), what: '每天抓上市櫃公司花大錢的決定', judge: '', href: '/admin/#strategy', src: '策略' }, { id: 'trial-2', kind: 'check', name: '3 支換好聲音', from: t, check: a(7), what: '每天輪流 3 支用完整版語音', judge: '', href: '/admin/#strategy', src: '策略' },
       { id: 'trial-3', kind: 'check', name: '立體字卡', from: a(-2), check: S === 'late' ? a(-1) : ny, what: '看平均觀看秒數有沒有變長', judge: '', href: '/admin/#strategy', src: '策略' }, { id: 'G-1', kind: 'check', name: '開頭輪流試', from: a(-25), check: a(-10), paused: a(-9), what: '開頭決定曝光', judge: '3 秒還在看', href: '/admin/#researcher', src: '研究員' },
