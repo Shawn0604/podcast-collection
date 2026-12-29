@@ -89,7 +89,7 @@ const fit5 = s => [
   s.question && lines2(s.question, 2, 11, len) && 'question 最多 2 行、每行 11 字',
 ];
 // v6 動畫解說（使用者 2026-12-02 核可：「完全依照晶思的製作方式模仿」；docs/shorts-v6.md）
-// 一支 60–85 秒、5–8 場；每場 1–3 個畫面元素，跟著旁白第幾句（at）出現；至少一個「本節目換算」；每場要有出處。
+// 一支 60–85 秒、5–8 場；每場 1–3 個畫面元素，跟著旁白第幾句（at）出現；「本節目換算」有需要才放（2026-12-30 起不強制）；每場要有出處。
 const TYPES6 = ['quote', 'chips', 'timeline', 'entity', 'bars', 'counter', 'formula', 'block', 'route', 'checks', 'note', 'split', 'datecard', 'question', 'map'];
 const LIMITS6 = { scenes: [5, 8], chars: [220, 260], line: 16, els: [1, 3] };  // 2026-12-02：290 字用第二個語音模型念成 92.2 秒、超過 88 秒上限，上限改 260（約 83 秒）
 // 15 秒版（"length": "15s"，2026-12-05 使用者：「適不適真的 <15 秒的效果比較好」「以每支影片來說 97/13 遠遠大於 38/10」→ 自動實驗 E5 比 15 秒以下和現在的長度）：
@@ -365,6 +365,13 @@ const TOPIC_KINDS = ['新聞事件', '錢包換算', '台股行情', '其他'];
 const SCOPES = ['台灣', '全球', '外國本地'];
 const FOREIGN_LOCAL = /澳洲|澳幣|澳央|RBA|特斯拉|SpaceX|馬斯克|日本央行|植田|英國|英格蘭銀行|歐洲央行|加拿大|紐西蘭|美國人買/;
 const EMOTIONS = ['怕', '比', '錢包'];  // 和 tool/admin_bundle.js〈選題〉一樣  // 和 tool/admin_bundle.js KINDS 一樣
+// 除出來剛好是 2–10 倍的整數，觀眾自己看得出來（使用者 2026-12-29：「這不用換算吧」，那張卡是 200 萬 ÷ 100 萬＝2 倍）
+function easyMath(expr) {
+  const m = String(expr || '').replace(/,/g, '').match(/^\s*([\d.]+)\s*(\D*?)\s*[÷/]\s*([\d.]+)\s*(\D*?)\s*$/);
+  if (!m || (m[2] && m[4] && m[2].trim() !== m[4].trim())) return false;
+  const q = Number(m[1]) / Number(m[3]);
+  return Number.isInteger(q) && q >= 1 && q <= 10;
+}
 function checkV6(j, errors) {
   if (j.kind != null && !TOPIC_KINDS.includes(j.kind)) errors.push('kind 只能是 ' + TOPIC_KINDS.join('、'));
   const sc = Array.isArray(j.scenes) ? j.scenes : [];
@@ -400,7 +407,7 @@ function checkV6(j, errors) {
     if (s.thumb_dir != null && !['up', 'down'].includes(s.thumb_dir)) errors.push('第 ' + (i + 1) + ' 場：thumb_dir 只能是 up 或 down');
   });
   if (sc.length < LIM.scenes[0] || sc.length > LIM.scenes[1]) errors.push('scenes 要 ' + LIM.scenes.join('–') + ' 場' + (short ? '（15 秒版）' : '') + '，現在 ' + sc.length);
-  let chars = 0, formula = 0;
+  let chars = 0;
   sc.forEach((s, i) => {
     const at = '第 ' + (i + 1) + ' 場', last = i === sc.length - 1;
     if (s.type !== (last ? 'question' : 'beat')) errors.push(at + '：type 要是 ' + (last ? '"question"（最後一場）' : '"beat"'));
@@ -417,7 +424,9 @@ function checkV6(j, errors) {
     if (els.length < LIMITS6.els[0] || els.length > LIMITS6.els[1]) errors.push(at + '：els（畫面元素）要 1–3 個');
     els.forEach(e => {
       if (!TYPES6.includes(e.type)) return errors.push(at + '：元素 type 只能是 ' + TYPES6.join('、'));
-      if (e.type === 'formula') formula++;
+      if (e.type === 'formula') {
+        if (String(j.date) >= '2026-12-30' && easyMath(e.expr)) errors.push(at + '：「' + e.expr + '」一眼就看得出來，不用「本節目換算」，拿掉這張算式卡（前後對照用 split）');
+      }
       fit6(e, lines.length).forEach(m => errors.push(at + '（' + e.type + '）：' + m));
     });
     if (last && !els.some(e => e.type === 'question')) errors.push('最後一場要有 question 元素（結尾的問題）');
@@ -710,7 +719,7 @@ function topicRepeats(j, issues, folder, isB) {
   return out;
 }
 
-module.exports = { check, numbersIn, topicWords, linkCheck, screenHints };
+module.exports = { check, numbersIn, topicWords, linkCheck, screenHints, easyMath };
 
 if (require.main === module) {
   const dir = process.argv[2];

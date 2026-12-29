@@ -1,7 +1,7 @@
 // 傍晚「世界 × 台灣」（12/27 起至少 4 支，12/30 起 6 支）（tool/check_short.js linkCheck）和成績對照（tool/link_report.js）的離線測試。node tool/test_link.js（docs.yml 會跑）
 'use strict';
 const assert = require('assert');
-const { linkCheck, screenHints } = require('./check_short'), R = require('./link_report');
+const { linkCheck, screenHints, easyMath } = require('./check_short'), R = require('./link_report');
 const S = (lines, tw, world) => Object.assign({ lines }, tw ? { link: { tw, world } } : {});
 const good = [
   S(['南亞科一口氣下單 134 億', '賣家是曝光機巨頭 ASML', '明年還要花 3,028 億', '今年才 697 億'], '南亞科', 'ASML'),
@@ -42,6 +42,9 @@ assert.match(scr({ els: [C(1, 134), C(3, 3028)] })[0], /at 要寫 0/);
 assert.match(scr({ els: [C(0, 134), C(2, 697)], head_hl: '掃貨' })[0], /最後一句的 3028/);
 assert.match(scr({ els: [C(0, 134)] })[0], /head、head_hl 的數字 3028/);
 assert.deepStrictEqual(scr({ els: [] }, '2026-12-27'), [], '以前的稿子不提醒');
+
+// 一眼看得出來的倍數不用「本節目換算」
+assert.deepStrictEqual(['200 萬 ÷ 100 萬', '120 萬 ÷ 30 萬', '560.1 億 ÷ 157.5 億', '7,582.9 億 × 31.7%', '10 ÷ 47', '31.2 元 + 4.5 元', '3 億 ÷ 1 萬', ''].map(easyMath), [true, true, false, false, false, false, false, false]);
 
 // 成績對照：標題對得到、隔天凌晨才發的也算、沒滿 20 小時的不算、別的平台不算
 const script = { date: '2026-12-27', scenes: [...good.slice(0, 2), Object.assign({}, good[2], { radar: true }), rest[0], { lines: ['結尾'] }] };
