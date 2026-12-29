@@ -1,5 +1,5 @@
 # 獨立短片的順序（tool/explainer/clips.py solo_order，2026-12-27）：有 link（世界 × 台灣）的都會發、每天輪流換時段；12/28 那批起 6 支全發；12/27 以前的稿子照舊。python3 tool/test_solo_order.py（test_clips.js 會一起跑）
-import datetime, os, sys
+import datetime, json, os, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'explainer'))
 import clips  # noqa: E402
@@ -39,4 +39,12 @@ p = clips.pick(short(days[0], {1, 2, 4, 5}), [])
 assert sorted(p) == [0, 1, 3, 4, 5] and 2 not in clips.full_order(short(days[0], {1, 2, 4, 5})), p
 del os.environ['SOLO_DROP']
 assert len(clips.pick(short(days[0], {1, 2, 4, 5}), [])) == 6
+# 後台標嚴格、寬鬆用的順序（tool/topic_gate.js soloOrder）要和這裡一樣
+cases = [(short(d, l), dr) for d in days for l, dr in (({1, 2, 4, 5}, []), (set(range(6)), []), (set(range(6)), [2]))]
+js = subprocess.run(['node', '-e', "const G=require('./tool/topic_gate');console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0,'utf8')).map(([j,d])=>G.soloOrder(j,d))))"],
+                    input=json.dumps(cases), stdout=subprocess.PIPE, universal_newlines=True, check=True, cwd=str(Path(__file__).resolve().parent.parent)).stdout
+for (s, dr), got in zip(cases, json.loads(js)):
+    os.environ['SOLO_DROP'] = ','.join(str(i + 1) for i in dr)
+    assert got == clips.solo_order(s), (s['date'], dr, got, clips.solo_order(s))
+del os.environ['SOLO_DROP']
 print('獨立短片順序測試通過')

@@ -26,13 +26,13 @@ assert.match(G.gate(S(['景碩擴產', '砸 146.5 億'], '景碩', ok), db, new 
 for (const l of [['三星德州投資加到 1,330 億美元'], ['全台今年房屋買賣恐只有 27 萬件'], ['新華社說，兩國同意晶片合作'], ['資通產品出口創紀錄'], ['中油宣布跨年油價不漲'], ['新興市場指數'], ['南韓昨天公布']]) assert.strictEqual(G.companyOf(S(l), db), null, '不是台灣上市櫃公司：' + l);
 assert.strictEqual(G.companyOf(S(['長榮航決議增購波音']), db), '長榮航'); assert.strictEqual(G.companyOf(S(['世界先進赴星設廠'], '世界先進'), db), '世界');
 
-assert.match(G.gate(Object.assign(S(['測試設備大廠泰瑞達', '接到台灣訂單'], '台灣', ok), { radar: true }), db)[0], /看不出是哪一家/, '雷達挑的要寫公司名');
+assert.match(G.gate(S(['美國關稅', '台灣出口'], '台灣', ok), db)[0], /公司簡稱/, '嚴格的一定要是公司');
 assert.strictEqual(G.companyOf(S(['momo 找來酷澎對手', '合作'], 'momo'), db), '富邦媒');
 
-// 7 天內講過：假的 issues。沒過關、沒出片的不算講過
+// 7 天內講過：假的 issues，嚴格、寬鬆都算；有錢包換算沒出片的不算
 const iss = fs.mkdtempSync(path.join(os.tmpdir(), 'gate7-')), put = (d, ...sc) => { const p = path.join(iss, 'issues', d, 'b'); fs.mkdirSync(p, { recursive: true }); fs.writeFileSync(path.join(p, 'short.json'), JSON.stringify({ solo: true, date: d, scenes: [...sc, { lines: ['結尾'] }] })); };
-const JS = S(['景碩擴產', '砸 146.5 億'], '景碩', ok); put('2099-01-01', JS); put('2099-01-05', JS, S(['欣銓買設備'], '欣銓', ok));
-assert.deepStrictEqual([...G.recentOf(iss, '2099-01-08', db)], [['景碩', '2099-01-01']], '1/5 重複沒出片，日子照 1/1 算；欣銓沒出片'); assert.strictEqual(G.recentOf(iss, '2099-01-09', db).size, 0, '第 8 天就可以再講');
+const JS = S(['景碩擴產', '砸 146.5 億'], '景碩', ok); put('2099-01-01', JS); put('2099-01-05', Object.assign({ tier: 'loose' }, S(['欣銓買設備'], '欣銓')), S(['南亞科擴產', '加滿一箱油'], '南亞科', ok));
+assert.deepStrictEqual([...G.recentOf(iss, '2099-01-08', db)].sort(), [['景碩', '2099-01-01'], ['欣銓', '2099-01-05']].sort()); assert.ok(!G.recentOf(iss, '2099-01-09', db).has('景碩'), '第 8 天就可以再講');
 fs.rmSync(iss, { recursive: true, force: true });
 
 // 整份稿子：拿 12/29 傍晚那份，第 2 支換成錢包換算。平常會擋；--drop-bad 只拿掉第 2 支，其他照發
@@ -40,7 +40,15 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-')), src = path.join(ROO
 const j = JSON.parse(fs.readFileSync(path.join(src, 'b', 'short.json'), 'utf8')); j.date = '2099-12-31';  // 用很遠的日子，7 天內沒有別的稿子
 j.scenes.forEach(s => { if (G.companyOf(s, db)) s.care = ok; });
 assert.deepStrictEqual(C.badBeats(j, ROOT), [], '原稿沒有錢包換算');
-const j2 = JSON.parse(JSON.stringify(j)); j2.scenes[2].care = ''; assert.match(C.badBeats(j2, ROOT)[0].msg, /care/, '第 3 支台達電沒寫 care'); assert.deepStrictEqual(C.badBeats(Object.assign(j2, { date: '2026-12-29' }), ROOT), [], '打開以前的稿子不擋');
+// 2 支嚴格、4 支寬鬆（使用者 2026-12-30）
+const T6 = (...st) => { const x = JSON.parse(JSON.stringify(j)); x.scenes.slice(0, -1).forEach((s, i) => { s.tier = st.includes(i) ? 'strict' : 'loose'; if (st.includes(i) && i !== 2) Object.assign(s, JSON.parse(JSON.stringify(S(['景碩擴產', '砸 146.5 億'], '景碩', ok)))); }); return x; }, sb = x => G.strictBad(x, ROOT);
+assert.strictEqual(sb(j).beats.length, 6, '沒寫 tier'); assert.deepStrictEqual(sb(T6(0, 2)), { beats: [], count: null }, '2 嚴格 4 寬鬆');
+assert.match(sb(T6(2)).count, /現在 1 支/); assert.match(sb(T6(0, 1, 2)).count, /多的改成/); assert.match(sb(T6(0, 1)).beats[0].msg, /今天另一支/, '兩支不能同一家');
+{ const x = T6(2); x.strict_short = ['華碩：只有股價', '廣達：只有營收', '長榮：找不到原文']; assert.strictEqual(sb(x).count, null, '找過 3 個就可以改寬鬆'); x.strict_short.pop(); assert.ok(sb(x).count); }
+{ const x = T6(0, 2); x.scenes[2].care = ''; assert.match(sb(x).beats[0].msg, /care/); x.scenes[2].tier = 'loose'; assert.deepStrictEqual(sb(x).beats, [], '寬鬆的不查三關'); assert.deepStrictEqual(sb(Object.assign(x, { date: '2026-12-29' })), { beats: [], count: null }, '以前的稿子不查'); }
+{ const x = T6(0, 2), d0 = path.join(tmp, '2099-12-30', 'b'); x.date = '2099-12-30'; x.scenes[2].care = ''; fs.mkdirSync(d0, { recursive: true }); fs.writeFileSync(path.join(d0, 'short.json'), JSON.stringify(x));
+  assert.ok(C.check(d0, { noRepeat: true }).errors.some(e => /care/.test(e)), '寫稿時擋'); const p = C.check(d0, { noRepeat: true, dropBad: true }); assert.ok(!p.errors.some(e => /care/.test(e)) && !p.drop.length, '出片時不會因此少一支'); }
+j.scenes.slice(0, -1).forEach((s, i) => { s.tier = 'loose'; }); j.strict_short = ['a：找不到原文', 'b：找不到原文', 'c：找不到原文', 'd：找不到原文', 'e：找不到原文', 'f：找不到原文'];
 j.scenes[1].caption = '加滿 40 公升多付 220 元。' + j.scenes[1].caption; assert.deepStrictEqual(C.badBeats(j, ROOT).map(b => b.i), [1]);
 const dir = path.join(tmp, '2099-12-31', 'b'); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'short.json'), JSON.stringify(j));
 const mine = r => r.errors.filter(e => /錢包換算/.test(e)); let r = C.check(dir, { noRepeat: true }); assert.strictEqual(mine(r).length, 1); assert.match(mine(r)[0], /^第 2 支短片/); assert.deepStrictEqual(r.drop, []);

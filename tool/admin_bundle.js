@@ -127,16 +127,22 @@ function topics(now) {
   const back = (readJson('research/topic-kinds.json') || {}).kinds || {};
   const dir = path.join(root, 'issues');
   const dates = (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter(n => /^\d{4}-\d{2}-\d{2}$/.test(n) && n >= dayAdd(today, -21) && n <= dayAdd(today, 1)).sort().reverse();
-  const items = [], upcoming = new Map(), cares = [];
+  const items = [], upcoming = new Map(), solo = [], soloWhy = {};
   const TG = require('./topic_gate'), gdb = TG.load(root);
   for (const D of dates) for (const slot of ['a', 'b']) {
     const j = readJson('issues/' + D + (slot === 'b' ? '/b' : '') + '/short.json');
     if (!j || j.lang === 'en') continue;
     const scenes = Array.isArray(j.scenes) ? j.scenes : [];
-    // 台灣公司的短片：「看完會改變什麼看法」給使用者抽查（2026-12-30，tool/topic_gate.js 三關）；out＝沒過關、沒出片
-    if (slot === 'b' && j.solo && D >= (gdb.from || '9') && D >= dayAdd(today, -14)) {
-      const bad = require('./check_short').badBeats(j, root);
-      scenes.slice(0, -1).forEach((s, i) => { const c = TG.companyOf(s, gdb); if (c) cares.push({ date: D, company: c, title: [s.head, s.head_hl].filter(Boolean).join('，') || String((s.lines || [])[0] || ''), care: String(s.care || ''), out: (bad.find(b => b.i === i) || {}).msg || null }); });
+    // 傍晚每一支是嚴格還是寬鬆（使用者 2026-12-30：「後台要註記一下哪些是嚴格哪些是寬鬆」）：n＝第幾個時段，key＝旁白，用來對影片標題
+    if (slot === 'b' && j.solo && gdb.on && D >= gdb.from) {
+      const out = require('./check_short').badBeats(j, root).filter(x => x.i < scenes.length - 1), order = TG.soloOrder(j, out.map(x => x.i));
+      const rs = rows.filter(r => r.platform === 'facebook' && r.clip && r.date >= D && r.date <= dayAdd(D, 2) && norm(r.title).length >= 6);
+      scenes.slice(0, -1).forEach((s, i) => {
+        const key = norm((s.lines || []).join('')), r = rs.find(x => key.includes(norm(x.title))), n = order.indexOf(i) + 1;
+        solo.push({ date: D, n: n || null, tier: s.tier === 'strict' ? 'strict' : 'loose', key, company: TG.companyOf(s, gdb), title: [s.head, s.head_hl].filter(Boolean).join('，') || String((s.lines || [])[0] || ''),
+          care: s.tier === 'strict' ? String(s.care || '') : '', out: (out.find(x => x.i === i) || {}).msg || null, views: r ? r.views_now : null, follows: r && r.fb ? r.fb.follows || 0 : null, age: r ? r.age_h : null });
+      });
+      if (j.strict_short) soloWhy[D] = [].concat(j.strict_short).map(String);
     }
     const text = norm(j.title + scenes.map(s => (s.lines || []).join('')).join(''));
     const fb = rows.filter(r => r.platform === 'facebook' && r.lang === 'zh' && r.type === 'video' && r.date >= D && r.date <= dayAdd(D, 2));
@@ -179,7 +185,7 @@ function topics(now) {
   const TA = require('./traffic_alert'), ps = TA.posts(rows, 'table');
   const alerts = [...Array(7).keys()].map(k => TA.judge(ps, dayAdd(today, -1 - k))).filter(Boolean)
     .map(j => ({ day: j.day, mains: j.mains, clips: j.clips, total: j.total, follows: j.follows, best: j.best, low: j.low, why: j.low ? TA.why(j) : '' }));
-  return { today, built_at: table ? table.built_at : null, kinds: KINDS, items, cares, known: gdb.on ? [...gdb.known] : [], byKind, alerts, hit: TA.HIT, upcoming: [...upcoming.values()].sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 8),
+  return { today, built_at: table ? table.built_at : null, kinds: KINDS, items, solo: solo.sort((a, b) => a.date !== b.date ? (a.date < b.date ? 1 : -1) : (a.n || 9) - (b.n || 9)), soloWhy, known: gdb.on ? [...gdb.known] : [], byKind, alerts, hit: TA.HIT, upcoming: [...upcoming.values()].sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 8),
     peers, peers_at: shorts ? shorts.fetched_at : null };
 }
 

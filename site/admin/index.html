@@ -42,6 +42,7 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&l!=='fiv
   .tp-top { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin-bottom:8px; }
   .tp-when { font-weight:700; font-size:14px; }
   .tp-known { margin-top:12px; border-top:1px solid var(--hair); padding-top:4px; } .tp-known summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:600; } .tp-known summary::before { content:'＋'; margin-right:8px; color:var(--muted); } .tp-known[open] summary::before { content:'－'; } .tp-known p { margin:0 0 4px; line-height:1.8; }
+  .tag.tier { font-style:normal; white-space:nowrap; } .tp-solo { list-style:none; margin:0; padding:0; } .tp-solo li { padding:12px 0; border-top:1px solid var(--hair); } .tp-solo li:first-child { border-top:0; } .tp-solo p { margin:4px 0; } .tp-s1 { display:flex; gap:8px; align-items:baseline; }
   .tp-gates { display:inline-flex; gap:6px; font-size:12px; } .tp-gates .ok { color:var(--good); } .tp-gates .no { color:var(--red); }
   .tp-head { font-size:19px; font-weight:700; line-height:1.4; } .tp-head span { display:block; color:var(--ink2); font-size:16px; }
   .tp-title { margin:6px 0 0; color:var(--ink2); font-size:14px; }
@@ -1355,7 +1356,7 @@ async function renderVideos(useCached) {
   const oldest = dayShift(T, -30), canPrev = sun > oldest, canNext = VWEEK < 0;
   const wvids = all.filter(v => (VF.lang === 'all' || v.lang === VF.lang) && (VF.kind === 'all' || (VF.kind === 'clip') === !!v.clip));
   const IDX = []; const vcard = v => { IDX.push(v); const i = IDX.length - 1;
-    return '<div class="vc" role="button" tabindex="0" data-vi="' + i + '"><div class="vc-th">' + thumbHTML(v) + '<span class="vc-k">' + esc(kindName(v)) + '</span></div><div class="vc-b">'
+    return '<div class="vc" role="button" tabindex="0" data-vi="' + i + '"><div class="vc-th">' + thumbHTML(v) + '<span class="vc-k">' + esc(kindName(v)) + ({ strict: '・嚴格', loose: '・寬鬆' }[tierOf(v)] || '') + '</span></div><div class="vc-b">'
       + '<div class="vc-t">' + (v.t ? esc(dualTxt(tpMs(v.date, v.t))) : md(v.date)) + '</div><div class="vc-n">' + esc(v.title) + '</div>'
       + '<div class="vc-v"><b>' + nfmt(v.views) + '</b>次 <span class="pc ' + v.verdict + '">' + VERDICT[v.verdict] + '</span></div><div class="vc-p">' + pfChips(v) + '</div></div></div>'; };
   const calCard = '<div class="card"><div class="row" style="align-items:center;gap:8px;margin-bottom:10px"><h2 style="margin:0;flex:1">每一支影片　<span class="note">' + md(wk[0]) + ' 到 ' + md(wk[6]) + '</span></h2>'
@@ -1367,7 +1368,7 @@ async function renderVideos(useCached) {
   // ---- 最多人看的影片（像 FB 熱門內容）----
   const best = cur.slice().sort((a, b) => b.views - a.views).slice(0, 10);
   const topCard = '<div class="card"><h2>最多人看的影片　<span class="note">最近 ' + N + ' 天・各平台加起來</span></h2>' + (best.length ? '<div class="toprow">' + best.map(v => { IDX.push(v); const i = IDX.length - 1;
-    return '<div class="tv" role="button" tabindex="0" data-vi="' + i + '"><div class="vc-th">' + thumbHTML(v) + '<span class="vc-k">' + esc(kindName(v)) + '</span><span class="tv-v">' + compact(v.views) + ' 次</span></div><div class="vc-n">' + esc(v.title) + '</div><div class="vc-t">' + md(v.date) + (v.fb && v.fb.fb && v.fb.fb.follows != null ? '・新追蹤 ' + v.fb.fb.follows : '') + '</div></div>'; }).join('') + '</div>' : '<p class="empty">沒有影片</p>') + '</div>';
+    return '<div class="tv" role="button" tabindex="0" data-vi="' + i + '"><div class="vc-th">' + thumbHTML(v) + '<span class="vc-k">' + esc(kindName(v)) + ({ strict: '・嚴格', loose: '・寬鬆' }[tierOf(v)] || '') + '</span><span class="tv-v">' + compact(v.views) + ' 次</span></div><div class="vc-n">' + esc(v.title) + '</div><div class="vc-t">' + md(v.date) + (v.fb && v.fb.fb && v.fb.fb.follows != null ? '・新追蹤 ' + v.fb.fb.follows : '') + '</div></div>'; }).join('') + '</div>' : '<p class="empty">沒有影片</p>') + '</div>';
   const keepY = window.scrollY;
   main.innerHTML = head + fbar + sumCard + kpis + calCard + topCard;
   if (useCached === true) window.scrollTo(0, keepY);
@@ -1486,7 +1487,7 @@ function tlRow(it, now, vmap) {
   const late = it.at && it.at > it.deadline;
   const vi = vmap && it.title && vmap.has(it.title) ? ' data-vt="' + esc(it.title) + '" role="button" tabindex="0"' : '';
   return '<li class="tl-i ' + (future ? 'fut' : '') + ' k-' + S.kind + '"' + vi + '><div class="tl-t"><b>' + (future ? '約 ' : '') + auHM(it.t) + '</b><small>台北 ' + tpRel(it.t) + '</small></div>'
-    + '<div class="tl-b"><div class="tl-h"><span class="tl-k">' + slotName(it.id, it.d) + '</span><span class="tl-s">' + subOf(S, it.d) + (it.d !== zDay(it.t, TPE) ? '・' + md(it.d).replace(/（.）/, '') + ' 那期' : '') + '</span>'
+    + '<div class="tl-b"><div class="tl-h"><span class="tl-k">' + slotName(it.id, it.d) + '</span>' + tierTag(tierAt(it.d, it.id)) + '<span class="tl-s">' + subOf(S, it.d) + (it.d !== zDay(it.t, TPE) ? '・' + md(it.d).replace(/（.）/, '') + ' 那期' : '') + '</span>'
     + '<span class="pc ' + tag[1] + '">' + tag[0] + '</span>' + (late ? '<span class="pc warn" title="排定 ' + esc(dualTxt(it.plan)) + '">比平常晚</span>' : '') + (it.views ? '<span class="tl-v">' + compact(it.views) + ' 次</span>' : '') + '</div>'
     + (it.title ? '<div class="tl-n">' + esc(it.title) + '</div>' : '') + '<div class="tl-p">' + chips + '</div></div></li>';
 }
@@ -1514,6 +1515,7 @@ async function renderSchedule(force) {
     try { await loadToday(); } catch (e) { return fail(e); }
   }
   if (CUR !== 'schedule') return;
+  needTopics(() => { if (CUR === 'schedule') renderSchedule(); });
   const o = OV, r = REACH, now = asOf(), today = auToday();
   const day = SCHED_DAY && SCHED_DAY <= dayShift(today, 1) && SCHED_DAY >= dayShift(today, -13) ? SCHED_DAY : today;
   const vmap = new Set(r ? videosOf(r).map(v => v.title) : []);
@@ -1882,6 +1884,12 @@ function stepLine(f, T) {
 // 資料：/admin/data/bot.json 的 topics（tool/admin_bundle.js topics()，部署網站時整理）。FB 數字是每晚的學習紀錄（data/learning/table.json）：
 // 主影片加上從它剪出來的精華；題目類型寫稿時寫在 short.json 的 kind，12/6 以前的補在 research/topic-kinds.json
 let TOPICS = null;
+// 傍晚獨立短片是嚴格還是寬鬆：發文時間表、出片流程用「稿子日期＋第幾支」，影片清單用標題（標題就是旁白）
+const tierTag = k => k ? '<i class="tag tier' + (k === 'strict' ? ' active' : '') + '">' + (k === 'strict' ? '嚴格' : '寬鬆') + '</i>' : '';
+const tierAt = (d, id) => { const n = Number((/^clip(\d+)$/.exec(id) || [])[1]) - 4; return n > 0 ? ((((TOPICS || {}).solo || []).find(x => x.date === d && x.n === n)) || {}).tier : null; };
+const tierOf = v => { if (!v.clip) return null; const k = String(v.title || '').replace(/[^0-9A-Za-z\u4e00-\u9fff]/g, ''); return k.length >= 6 ? (((TOPICS || {}).solo || []).find(x => x.key.includes(k)) || {}).tier : null; };
+// 還沒讀過 bot.json 就在背景讀，讀到再畫一次
+const needTopics = redraw => { if (!TOPICS) fetch('/admin/data/bot.json', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : {}).then(bot => { TOPICS = bot.topics || {}; redraw(); }).catch(() => {}); };
 const KIND_C = { '新聞事件': 'var(--s1)', '錢包換算': 'var(--s4)', '台股行情': 'var(--s2)', '其他': 'var(--muted)' };
 async function renderTopics(useCached) {
   const head = '<h1>選題</h1>';
@@ -1915,12 +1923,17 @@ async function renderTopics(useCached) {
     // 今天的還沒寫時，講清楚下面是哪天、照哪套規則做的（使用者 2026-12-16 看到 12/15 的收盤以為後台沒改）
     + (day !== t.today ? '<p class="note"><b>' + md(t.today) + ' 的兩支還沒寫</b>：早上那支台北 08:00 寫、傍晚那支 14:00 寫，寫好推上來就換成今天的。下面是 ' + md(day) + (day < '2026-12-16' ? ' 的，那時還是舊規則（傍晚固定做收盤）' : ' 的') + '</p>' : '')
     + '<div class="grid g2">' + slots.map((x, i) => x ? slotCard(x) : '<div class="tp-slot"><div class="tp-top"><span class="tp-when">' + SLOT[i ? 'b' : 'a'] + '</span></div><p class="empty">' + (day === t.today ? '還沒寫好' : '這天沒有') + '</p></div>').join('') + '</div></div>';
-  // 台灣公司的短片：看完會改變什麼看法（使用者 2026-12-30「照這 94 家打開」；程式只能擋沒寫或太短，寫得好不好給他抽查）
-  const cares = t.cares || [], known = t.known || [];
-  const careCard = !known.length ? '' : '<div class="card"><h2>台灣公司的短片　<span class="note">看完會改變什麼看法・最近 14 天</span></h2>'
-    + (cares.length ? '<ul class="rs-list">' + cares.map(c => '<li><b>' + esc(c.company) + '</b>　' + esc(c.title) + '<br>' + (c.care ? esc(c.care) : '<span class="note">沒有寫</span>') + '<br><span class="note">' + md(c.date) + (c.out ? '・沒出片：' + esc(c.out) : '') + '</span></li>').join('') + '</ul>'
-      : '<p class="empty">還沒有。今天傍晚寫的稿開始，講到台灣公司就會列在這裡</p>')
-    + '<details class="tp-known"><summary>可以做的公司 ' + known.length + ' 家</summary><p>' + known.map(esc).join('、') + '</p></details></div>';
+  // 傍晚 6 支：2 支嚴格、4 支寬鬆（使用者 2026-12-30）。「看完會改變什麼看法」程式只能擋沒寫或太短，寫得好不好給他抽查
+  const solo = t.solo || [], known = t.known || [], sDays = [...new Set(solo.map(x => x.date))];
+  const sRow = x => '<li><div class="tp-s1">' + tierTag(x.tier) + '<b>' + esc(x.title) + '</b></div>' + (x.care ? '<p>' + esc(x.care) + '</p>' : '')
+    + '<span class="note">' + (x.out ? '沒出片：' + esc(x.out) : '獨立短片 ' + x.n + (x.views == null ? '・還沒有成績' : '・FB ' + nfmt(x.views) + ' 次・新追蹤 ' + nfmt(x.follows || 0))) + '</span></li>';
+  const sDay = d => '<ul class="tp-solo">' + solo.filter(x => x.date === d).map(sRow).join('') + '</ul>' + ((t.soloWhy || {})[d] ? '<p class="note">嚴格的不到 2 支，找過：' + t.soloWhy[d].map(esc).join('；') + '</p>' : '');
+  const sStat = k => { const a = solo.filter(x => x.tier === k && x.views != null && x.age >= 20); return '<div class="q-big"><span class="note">' + (k === 'strict' ? '嚴格' : '寬鬆') + '</span>' + (a.length ? '<b class="nb">中位 ' + nfmt(medianOf(a.map(x => x.views))) + ' 次</b><span class="note">' + a.length + ' 支・新追蹤 ' + nfmt(a.reduce((s, x) => s + (x.follows || 0), 0)) + ' 位</span>' : '<b>還沒有</b>') + '</div>'; };
+  const soloCard = !known.length ? '' : '<div class="card"><h2>傍晚 6 支：嚴格和寬鬆</h2><p class="note">' + tierTag('strict') + ' 2 支：大家認得的台灣公司 × 世界，沒聽膩、看完會改變看法<br>' + tierTag('loose') + ' 4 支：平常的世界 × 台灣</p>'
+    + (sDays.length ? '<h3>' + md(sDays[0]) + ' 那批</h3>' + sDay(sDays[0]) + '<h3>哪一種比較好　<span class="note">發出滿 20 小時才算</span></h3><div class="grid g2">' + sStat('strict') + sStat('loose') + '</div>'
+      : '<p class="empty">還沒有，今天傍晚的稿寫好就會列在這裡</p>')
+    + (sDays.length > 1 ? '<details class="tp-known"><summary>之前的 ' + (sDays.length - 1) + ' 天</summary>' + sDays.slice(1).map(d => '<h3>' + md(d) + '</h3>' + sDay(d)).join('') + '</details>' : '')
+    + '<details class="tp-known"><summary>嚴格的可以做哪些公司（' + known.length + ' 家）</summary><p>' + known.map(esc).join('、') + '</p></details></div>';
   // ② 哪一類題目有流量
   const ks = (t.byKind || []).filter(k => k.n);
   const kindCard = '<div class="card"><h2>哪一類題目有流量　<span class="note">每支平均 FB 觀看（完整版＋短片）・只算 12/2 起現在的版型</span></h2>'
@@ -1939,7 +1952,7 @@ async function renderTopics(useCached) {
   const alertCard = al && al.low ? '<div class="card alert"><h2>📉 ' + md(al.day) + ' ' + al.mains + ' 支影片' + (al.clips ? '＋' + al.clips + ' 支短片' : '') + '都沒起來' + ((streak < 0 ? (t.alerts || []).length : streak) > 1 ? '　<span class="note">連 ' + (streak < 0 ? t.alerts.length : streak) + ' 天</span>' : '') + '</h2>'
     + '<p>FB 合計 <b>' + nfmt(al.total) + '</b> 次、最高 <b>' + nfmt(al.best.views) + '</b> 次（「' + esc(al.best.title) + '」），新追蹤 ' + al.follows + ' 位。起來的標準：至少一支破 ' + nfmt(t.hit || 3000) + ' 次</p>'
     + '<p>看起來的原因：' + esc(al.why) + '</p><p class="note">這時候會私訊你；下一支寫稿會先看到這個警示，題目只挑新聞事件、開頭放意外的大數字</p></div>' : '';
-  main.innerHTML = head + alertCard + todayCard + careCard + kindCard + listCard + '<div class="grid g2">' + upCard + peerCard + '</div>';
+  main.innerHTML = head + alertCard + todayCard + soloCard + kindCard + listCard + '<div class="grid g2">' + upCard + peerCard + '</div>';
 }
 
 // ===== 助理：值班助理、學習循環、週一週報（使用者 2026-11-28：後台也要看得到這兩天加的助理）=====
@@ -2371,6 +2384,7 @@ async function renderTeam() {
 // 靜態說明，不讀資料；時間從 SLOTS（timeline.js）算，數字集中在 FLOW_N。FLOW_N 和程式不一樣時 tool/test_flow_page.js 會擋，改做法時兩邊一起改
 const FLOW_N = { mainScenes: [5, 8], mainChars: [220, 260], mainMax: 88, soloMade: 6, soloLines: [4, 5], soloChars: [28, 42], soloNums: 2, linkMin: 6, models: 4, retryScene: 2, retryAll: 4, clipRetryMin: 60 };
 function renderFlow() {
+  needTopics(() => { if (CUR === 'flow') renderFlow(); });
   const F = FLOW_N, D = tpNow().toISOString().slice(0, 10), rng = a => a[0] + '–' + a[1];
   // 這一批（今天的稿子）幾點發：兩邊的時區都從 SLOTS 算，排程改了這裡跟著改
   const ids = SLOT_ORDER.filter(id => { const S = SLOTS[id]; return S.kind === 'clip' && (!S.from || D >= S.from) && !(S.until && D >= S.until && !(S.again && D >= S.again)) && (!S.ok || S.ok(D)) && soloClip(id.slice(4), D); })
@@ -2385,9 +2399,9 @@ function renderFlow() {
     ['抓資料', 'data', '每天凌晨自動抓 Podcast、YouTube、比分、官方數據；寫稿時再上網搜尋、打開原文',
       '每個數字都要記來源、日期、網址；自己算的要寫算法', '找不到原文的不能用，換題目'],
     ['選題', 'ai', '早上從最近 3 天的日報挑 1 件；傍晚從最近 3 天日報、今天的英文版和公司大動作雷達挑 ' + F.soloMade + ' 件，' + (F.linkMin < F.soloMade ? '至少 ' + F.linkMin + ' 件' : '全部') + '是「世界 × 台灣」',
-      '和前兩天講過的比對，傍晚 ' + F.soloMade + ' 支的領域、標籤不能重複；「世界 × 台灣」的前兩句要講到台灣。台灣公司只做<a class="lnk" data-go="topics">大家認得的名單</a>，不講股價和營收，7 天內不重複同一家', '撞題就換；湊不到 ' + F.linkMin + ' 件要寫原因，照常發'],
+      '和前兩天講過的比對，傍晚 ' + F.soloMade + ' 支的領域、標籤不能重複；「世界 × 台灣」的前兩句要講到台灣。其中 2 支<a class="lnk" data-go="topics">嚴格</a>：只做大家認得的台灣公司，不講股價和營收，7 天內不重複同一家；另外 4 支寬鬆', '撞題就換；湊不到 ' + F.linkMin + ' 件要寫原因，照常發'],
     ['寫稿', 'ai', 'Claude 只寫稿子，不碰影片：旁白、畫面要放什麼、標題、貼文說明',
-      '程式逐條檢查：數字在日報或來源找得到、字數、句長、畫面放得下、第一句單獨看得懂、短片至少 ' + F.soloNums + ' 個數字，不能有錢包換算', '沒過就改，改三次還不過，當天不做。傍晚某一支有錢包換算、或公司不合格，就換備用題目補滿 ' + F.soloMade + ' 支，換過 3 個題目都不行才少那一支'],
+      '程式逐條檢查：數字在日報或來源找得到、字數、句長、畫面放得下、第一句單獨看得懂、短片至少 ' + F.soloNums + ' 個數字，不能有錢包換算', '沒過就改，改三次還不過，當天不做。傍晚某一支不合格就換題目，一樣做滿 ' + F.soloMade + ' 支；嚴格的找過 3 個題目都不行，改做寬鬆的'],
     ['配音', 'gh', 'Gemini 語音照稿子念，一場一段；' + F.models + ' 個模型輪流用，一個額度用完就換下一個。傍晚那批有 ' + fullVoice(D).length + ' 支換成好聲音（完整版語音，語氣有輕重），每天換時段',
       '念完再用語音辨識聽一遍，逐場核對每個數字有沒有念錯（12/24 起）', '念錯就把數字改寫成國字重配：一場最多 ' + F.retryScene + ' 次、一支最多 ' + F.retryAll + ' 次。還是錯照常發，並私訊你'],
     ['做畫面、剪片', 'gh', '一格一格畫動畫，合成影片。傍晚那批切成 ' + F.soloMade + ' 支，各自加上片尾，發片時段每天輪流',
@@ -2401,7 +2415,7 @@ function renderFlow() {
     + '<div class="fw-c"><small>檢查</small><p>' + chk + '</p></div><div class="fw-x"><small>沒過的話</small><p>' + bad + '</p></div></li>').join('') + '</ol>'
     + '<p class="hw-key"><span><i style="background:#7A5AF8"></i>Claude</span><span><i style="background:var(--green)"></i>GitHub 自動做</span><span><i style="background:var(--amber)"></i>發到平台</span><span><i style="background:#9AA9A1"></i>抓資料</span></p>';
   const times = '<div class="card"><h2>今天傍晚這批，幾點發哪一支　<span class="note">' + auCity() + '時間（台北時間）</span></h2><ol class="fw-t">'
-    + ids.map(x => '<li><span>' + dayTag(x.at) + '</span><b>' + dualTxt(x.at) + '</b><span>獨立短片 ' + x.n + (fullVoice(D).includes(x.n) ? '　<i class="tag active" style="font-style:normal">好聲音</i>' : '') + '</span></li>').join('') + '</ol>'
+    + ids.map(x => '<li><span>' + dayTag(x.at) + '</span><b>' + dualTxt(x.at) + '</b><span>獨立短片 ' + x.n + (tierAt(D, 'clip' + (x.n + 4)) ? '　' + tierTag(tierAt(D, 'clip' + (x.n + 4))) : '') + (fullVoice(D).includes(x.n) ? '　<i class="tag active" style="font-style:normal">好聲音</i>' : '') + '</span></li>').join('') + '</ol>'
     + '<p class="note">' + (ids.length < F.soloMade ? '第 ' + F.soloMade + ' 支做好但不發。' : '') + '好聲音是排定的，額度用完或念錯數字會改用一般聲音。有沒有發出去看<a class="lnk" data-go="schedule">發文時間表</a></p></div>';
   const gaps = '<div class="card"><h2>現在還檢查不到的</h2><ul class="tips">'
     + ['人名、公司名、外文縮寫念錯：語音核對只比數字', '標題語氣比來源強（來源說「可能」，標題寫成「將」）：現在靠寫稿規則，沒有程式擋', '來源本身寫錯：會照著錯', '傍晚那批整批做失敗：值班助理要到台北 22:30、當天那支過了期限才發現，不會自己重做']

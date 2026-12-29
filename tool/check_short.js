@@ -247,8 +247,6 @@ function badBeats(j, root) {
   const sc = Array.isArray(j.scenes) ? j.scenes : [], out = [];
   if (j.lang === 'en') return out;
   sc.forEach((s, i) => { const m = TG.wallet(s, j.date, j.solo); if (m) out.push({ i, msg: m }); });
-  const db = TG.load(root);
-  if (j.solo && db.on && String(j.date) >= db.from) { const seen = TG.recentOf(root, j.date, db); sc.slice(0, -1).forEach((s, i) => TG.gate(s, db, seen).forEach(msg => out.push({ i, msg }))); }
   return out;
 }
 
@@ -555,6 +553,8 @@ function check(dir, opts) {
   if (need) errors.push('一天要維持 6 支，不能直接少一支：先換備用題目，優先用不是台灣上市櫃公司的「世界 × 台灣」；每一支換過 3 個題目都不行，才在最外層寫 drop_tried（換過的題目和為什麼不行，現在 ' + tried.length + ' 個、要 ' + 3 * drop.length + ' 個）');
   const dropOk = opts.dropBad && !need && j.solo && drop.length < sc.length - 1;
   bad.forEach(b => (dropOk ? warns : errors).push('第 ' + (b.i + 1) + (j.solo ? ' 支短片：' : ' 場：') + b.msg + (dropOk ? '。這一支不出片，其他照發' : '')));
+  // 一天 2 支嚴格（三關）、4 支寬鬆：寫稿時擋；出片時只提醒，不會因此少一支
+  if (v6 && j.solo) { const T = TG.strictBad(j, path.join(__dirname, '..')), to = opts.dropBad && !opts.writing ? warns : errors; T.beats.forEach(b => to.push('第 ' + (b.i + 1) + ' 支短片：' + b.msg)); if (T.count) to.push(T.count); }
   if (v6) { chars = checkV6(j, errors); if (j.solo) soloCheck(j, errors, warns); else open1(j, errors, warns); if (!reverted(j)) { warns.push(...hintsV6(j)); if (!opts.noRepeat) warns.push(...hintsSequel(j, folder, isB)); } }
   else {
   if (sc.length < LIMITS.scenes[0] || sc.length > LIMITS.scenes[1]) errors.push('scenes 要 ' + LIMITS.scenes.join('–') + ' 場，現在 ' + sc.length);
@@ -626,7 +626,7 @@ function check(dir, opts) {
   }
   // v6：另外查證過的事實寫在 evidence（網址＋那一頁的事實），裡面的數字也算查得到
   for (const x of j.evidence || []) if (x && x.fact) numbersIn(x.fact).forEach(v => known.add(v));
-  const SKIP = new Set(['care', 'drop_tried', 'lines_source', 'source', 'tag', 'kicker', 'label', 'at', 'type', 'theme', 'date', 'how', 'derived', 'image',
+  const SKIP = new Set(['care', 'tier', 'drop_tried', 'strict_short', 'lines_source', 'source', 'tag', 'kicker', 'label', 'at', 'type', 'theme', 'date', 'how', 'derived', 'image',
     'meta', 'view', 'steps', 'height', 'dx', 'dy', 'lonlat', 'count_at', 'stamp_at', 'names', 'tone', 'to']);
   const seen = new Set();
   (function walk(x, key) {

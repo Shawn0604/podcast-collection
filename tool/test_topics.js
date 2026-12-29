@@ -17,5 +17,5 @@ assert.ok(t.upcoming.every(u => u.date >= t.today), '過去的日子不列');
 assert.ok(t.upcoming.every((u, i, a) => !i || a[i - 1].date <= u.date), '照日期排');
 // 每一類只算 v6 版型、而且有 FB 數字的
 for (const k of t.byKind) assert.ok(k.n === 0 ? k.views === null : k.views >= 0, k.kind);
-assert.strictEqual(t.known.length, 94, '可以做的公司'); assert.deepStrictEqual(t.cares, [], '12/30 以前的稿子沒有 care，不列');
+assert.strictEqual(t.known.length, 94, '可以做的公司'); assert.deepStrictEqual(t.solo, [], '12/30 以前的稿子沒有嚴格、寬鬆');
 console.log('test_topics 通過（' + t.items.length + ' 支、' + t.upcoming.length + ' 個日子）');
