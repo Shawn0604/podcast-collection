@@ -73,7 +73,7 @@ assert.ok(/第一手文件/.test(D.issues(flow, proof.replace('原文讀過', '�
   assert.ok(/接下來要觀察/.test(same('缺貨還沒有結束，接下來要觀察的是價格會不會跌', '另一篇的結尾，講完就停')));
   assert.ok(/同一句/.test(same('到時候先付錢的人會先受傷，機器還在路上', '工廠蓋好了，先付錢的人會先受傷')));
   assert.strictEqual(same('缺貨還沒有結束，價格已經先跌了', '工廠蓋好了，先付錢的人會先受傷'), ''); }
-bad('\n\n' + para, '\n\n![說明](1.gif)\n\n' + para, /圖的寫法不對/); bad('◆ 第二層\n\n', '', /要分段/); bad(T2 + '\n\n', '', /兩張表/); bad('| 封裝 | 沒有查到 |\n\n◆ 第一層', '| 封裝 |  |\n\n◆ 第一層', /不能空著/); bad('甲公司', '甲公司。乙', /不要句號/); bad('甲公司', '甲公司 77 片', /找不到：77/); assert.deepStrictEqual(D.issues(flow.replace('\n\n' + para, '\n\n![說明](1.webp)\n\n' + para), proof, 'fffffffffff'), []);
+bad('\n\n' + para, '\n\n![說明](1.gif)\n\n' + para, /圖的寫法不對/); assert.deepStrictEqual(D.issues(flow.replace('◆ 第二層\n\n', '').replace(T2 + '\n\n', ''), proof, 'fffffffffff'), [], '小標和表格不強制'); bad('| 封裝 | 沒有查到 |\n\n◆ 第一層', '| 封裝 |  |\n\n◆ 第一層', /不能空著/); bad('甲公司', '甲公司。乙', /不要句號/); bad('甲公司', '甲公司 77 片', /找不到：77/); assert.deepStrictEqual(D.issues(flow.replace('\n\n' + para, '\n\n![說明](1.webp)\n\n' + para), proof, 'fffffffffff'), []);
 bad('3 件', '4 件', /找不到：4/); bad('3 件', '3 件', /找不到：3/, '13、30、3.5'); bad('第二行', '這支影片說', /不要提到影片/); bad('第二行', '測試頻道', /不要提到影片/);
 bad('第二行', '第二行。', /句號/); bad('？，第二行', '。第二行', /不要句號/); bad('？，第二行', '？\n第二行', /不要斷行/); bad(para, para.replace(/，/g, ''), /沒有逗號/); bad(para, Array(4).fill(para).join('，'), /超過 180 字/); bad('https://b.test/2', 'https://www.a.test/2', /2 個不同網站/);
 bad('直述句標題', '直述句標題？', /標題/); assert.deepStrictEqual([line, Array(40).fill(para).join('\n\n')].map(t => D.issues(flow.replace(para, t), proof, 'fffffffffff').length), [0, 0], '不限字數，短的長的都過'); bad('watch?v=fffffffffff', 'watch?v=x', /原影片/);
@@ -95,6 +95,8 @@ assert.ok(sd('next').stdout.includes('notes/watch/research/2026-12-20-ffffffffff
 put('notes/watch/2026-12-20-fffffffffff.md', flow.replace(/^<!--.*-->\n/, ''));
 assert.strictEqual(sd('done', 'fffffffffff').status, 1); assert.ok(state().fffffffffff.todo, '沒有查證紀錄就不能排');
 put('notes/watch/research/2026-12-20-fffffffffff.md', proof);
+{ const r = sd('done', 'fffffffffff'); assert.strictEqual(r.status, 1); assert.ok(/去 AI 味清單/.test(r.stdout), '新文章沒留下 sepia 的清單不能排'); assert.ok(state().fffffffffff.todo); }
+put('notes/watch/research/2026-12-20-fffffffffff.md', proof + '\n去 AI 味清單\n- 段尾的結論刪掉');
 { const p = 'notes/watch/2026-12-20-fffffffffff.md', ok = fs.readFileSync(path.join(root, p), 'utf8');
   put(p, ok.replace('，第二行', '。第二行')); assert.strictEqual(sd('done', 'fffffffffff').status, 1, '段落中間有句號不能排'); assert.ok(state().fffffffffff.todo);
   put(p, ok.replace('第二行', '第二行。')); assert.strictEqual(sd('done', 'fffffffffff').status, 0); assert.ok(!fs.readFileSync(path.join(root, p), 'utf8').includes('。'), '段尾的句號順手拿掉'); }

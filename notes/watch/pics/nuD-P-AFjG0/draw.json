@@ -1,7 +1,7 @@
 [
- {"kind":"cover","title":["記憶體為什麼會缺","從三年前講起"],"sub":["一層一層往上游找"],"main":"chip","side":["site"],"src":"來源：美光財報、IEEE Spectrum"},
+ {"kind":"cover","title":["美光買下銅鑼廠","要的是空間"],"sub":["機台會搬回新竹"],"main":"factory","side":["truck"],"src":"來源：科技新報、中央社"},
  {"kind":"bars","title":["做同樣的容量","HBM 用掉幾倍晶圓"],"items":[{"name":"一般記憶體","value":"1 倍","n":1},{"name":"HBM3E","value":"約 3 倍","n":3,"hot":true},{"name":"HBM4E","value":"近 4 倍","n":4,"hot":true}],"src":"來源：美光 2026/12/17 講稿"},
- {"kind":"timeline","title":["新廠要等很久","最晚排到 2030 年"],"items":[{"prop":"site","name":"龍仁廠","note":"2027 年 2 月"},{"prop":"factory","name":"銅鑼廠","note":"2027 年中"},{"prop":"site","name":"愛達荷二廠","note":"2028 年底","hot":true},{"prop":"land","name":"紐約廠","note":"2030 年","hot":true}],"src":"龍仁和愛達荷二廠是無塵室啟用"},
- {"kind":"flow","title":["錢從下游往上付","環球晶那筆還沒付"],"items":[{"prop":"dc","name":"大客戶","note":"付押金"},{"prop":"chip","name":"美光","note":"先付訂金","hot":true},{"prop":"factory","name":"艾司摩爾","note":"和環球晶"}],"src":"來源：美光 2026/12/17 講稿、工商時報 2026/12/22"},
+ {"kind":"timeline","title":["晚三年多才開始","差不多同時有產出"],"items":[{"prop":"site","name":"愛達荷廠動土","note":"2022/9"},{"prop":"factory","name":"銅鑼廠到手","note":"2026/3","hot":true},{"prop":"chip","name":"兩座都有產出","note":"2027 年中","hot":true}],"src":"來源：美光 2022/9/12、2026/12/17，中央社"},
+ {"kind":"flow","title":["客戶拿錢給美光擔保","美光答應借環球晶"],"items":[{"prop":"dc","name":"大客戶","note":"付擔保金"},{"prop":"chip","name":"美光","note":"答應借錢","hot":true},{"prop":"factory","name":"環球晶","note":"供應晶圓 10 年"}],"src":"來源：美光 2026/12 季報、財訊，借款還沒付"},
  {"kind":"bars","title":["伺服器用的記憶體條","現貨價八週少四成"],"items":[{"name":"10/12","value":"2,185 美元","n":2185},{"name":"12/7","value":"1,365 美元","n":1365,"hot":true}],"src":"32GB DDR5，來源：TrendForce，XenoSpectrum 引用"}
 ]

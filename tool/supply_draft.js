@@ -38,10 +38,8 @@ function issues(md, research, id, past = []) {
   if (!a.title) out.push('第一行要是【標題】');
   else if (a.title.length < 12 || a.title.length > 28 || /[？?！!]/.test(a.title)) out.push('標題要 12–28 字的直述句（現在 ' + a.title.length + ' 字）');
   if (!n) out.push('還沒有內文');
-  // 使用者 2026-12-29：「我需要的是藉由這個文章完整理解這個供應鏈」「關鍵是內容要實用」→ 分層寫、要有整條供應鏈的表和判斷新聞的表，之前「不分小標」作廢
-  const heads = a.blocks.filter(b => b.h).length, tables = a.blocks.filter(b => b.table).map(b => b.table);
-  if (heads < 4) out.push('要分段：一層一個小標（◆），現在只有 ' + heads + ' 個');
-  if (tables.length < 2) out.push('至少要兩張表：整條供應鏈一張、看到新聞怎麼判斷一張，每行「| 甲 | 乙 |」，第一行是欄名');
+  // 小標和表格可以有、不強制（使用者 2026-12-30 說分層加大表格那版「我實在看不下去」，換成一件事講到底的版本說「好一點」）；有表格就要填滿
+  const tables = a.blocks.filter(b => b.table).map(b => b.table);
   const ragged = tables.filter(x => x.length < 3 || x.some(w => w.length !== x[0].length || w.some(c => !c)));
   if (ragged.length) out.push('表格每一列的格數要一樣、不能空著，查不到就寫「沒有查到」：' + ragged.map(x => x[0][0]).join('、'));
   if (/!\[/.test(text)) out.push('圖的寫法不對，單獨一行 ![替代文字](1.webp)');
@@ -92,6 +90,8 @@ function main([cmd, id]) {
   const raw = read(f.article).replace(/^<!--.*-->\n/, ''), cut = raw.search(/^資料來源/m);
   const body = W.polish(noPeriod.tail(cut < 0 ? raw : raw.slice(0, cut))).trim(), md = '<!-- ' + JSON.stringify(meta) + ' -->\n' + body + '\n\n' + (cut < 0 ? '' : raw.slice(cut).trim()) + '\n';
   const research = fs.existsSync(path.join(ROOT, f.research)) ? read(f.research) : '', bad = issues(md, research, id, others(st, id));
+  // 使用者 2026-12-30：「sepia 你有用嗎 我怎麼覺得你裝了沒再用阿」→ 新文章要留下抓到的毛病；已經上線的回頭核對事實時不擋
+  if (!x.file && !/^[#\s]*去 AI 味清單/m.test(research)) bad.push('查證紀錄少了「去 AI 味清單」：先用 sepia 列出毛病和怎麼改，標題照抄，單獨一行');
   // 有 draw.json 的圖推上去以後才在雲端畫（watch.yml），這裡只對文章用的圖和 draw.json 是不是同一組
   const drawn = fs.existsSync(path.join(ROOT, 'notes/watch/pics', id, 'draw.json')), used = supply.parse(md).blocks.filter(b => b.img).map(b => b.img);
   const lost = drawn ? [] : used.filter(n => !fs.existsSync(path.join(ROOT, supply.picFile(id, n))));

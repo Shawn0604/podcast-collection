@@ -16,7 +16,7 @@
 4. Gemini（`gemini-3.8-flash`，忙線依序換 `gemini-3.5-flash`、`gemini-flash-latest`、`gemini-3.5-flash-lite`，每個重試 3 次）直接看 YouTube 影片，低解析度、每 20 分鐘一段做筆記（10 分鐘約 5.5 萬 token），最多看 2 小時。筆記存 `notes/watch/raw/日期-影片ID.md`，包含「還沒回答的問題」；`state/watch.json` 記 `todo`，後台顯示「查證撰稿中」
 5. Claude 雲端排程「供應鏈研究」每天台北 05:00 左右照 [routine/supply-prompt.txt](../routine/supply-prompt.txt) 跑，一次最多一篇：挑一個供應鏈的問題 → 讀財報、公告的原文，自己算、找例子對照，記在 `notes/watch/research/日期-影片ID.md`（查到的、自己算的、我推的、反面的證據）→ 寫成不限字數的 `notes/watch/日期-影片ID.md`。沒有要寫的就直接結束
    - 為什麼不用 Gemini 查：2026-12-28 實測，免費金鑰一般請求會通，加上 `googleSearch` 四個模型都回 429
-6. [tool/supply_draft.js](../tool/supply_draft.js) 檢查：標題、段落裡不能斷行而且要有逗號、太長的段落、至少 4 個小標和 2 張表、表格不能有空格、不提影片、至少 2 個不同網站的來源、內文每個數字都在查證紀錄裡、查證紀錄有四塊和至少一份「原文讀過」的第一手文件、結尾不是「接下來要觀察」也不跟以前的文章有 8 個字一樣。沒過就不能排。檢查只看得出格式和數字有沒有出處，看不出文筆和推論對不對
+6. [tool/supply_draft.js](../tool/supply_draft.js) 檢查：標題、段落裡不能斷行而且要有逗號、太長的段落、表格不能有空格、新文章的查證紀錄要有「去 AI 味清單」、不提影片、至少 2 個不同網站的來源、內文每個數字都在查證紀錄裡、查證紀錄有四塊和至少一份「原文讀過」的第一手文件、結尾不是「接下來要觀察」也不跟以前的文章有 8 個字一樣。沒過就不能排。檢查只看得出格式和數字有沒有出處，看不出文筆和推論對不對
 7. 通過的排到**下一個還沒排的早上 07:00（台北）**，一天最多一篇，記在 `state/watch.json` 的 `slot`；重寫的留在原本那天、網址不變。推上 main 時 watch.yml 的 `tell` 私訊 Telegram 全文；筆記放超過 2 天還沒寫成文章會提醒一次
 8. 有 `draw.json` 的封面和內文圖自己畫；沒有、或封面沒通過檢查，就用原影片的 YouTube 封面（maxres → sd → hq，存 `notes/watch/日期-影片ID.jpg`）；抓不到就由頁面直接用 YouTube 的縮圖。`settings.image`：`thumbnail`（預設）、`map`＝邏輯圖（[tool/watch_map.js](../tool/watch_map.js)，使用者：「還是很 AI、一眼就看得出來」，只留給本機試）、`false`＝不存
 9. 上線：[tool/supply_pages.js](../tool/supply_pages.js) 在部署網站時把時間到了的文章做成 `/supply/上線日/`，還沒到的不放。誰觸發部署：
@@ -28,7 +28,7 @@
 
 文章可以放圖（2026-12-28，使用者要文章配分析圖）：在要放的位置單獨寫一行 `![替代文字]` 緊接 `(2.webp)`，前後空一行，圖檔放 `notes/watch/pics/影片ID/`；封面是同名的 `.jpg`（1280×720）。網站、後台的全文會照位置顯示，Telegram 私訊只送文字。鳳凰城那篇是第一篇，畫法：一張一句話、立體場景、墨藍配暖黃，字要跟短影音一樣白話。每天的排程會一起寫好 `draw.json`，推上 main 後 watch.yml 在雲端畫圖、存回 main、觸發部署；有問題的那張連同文章裡的位置一起拿掉，Telegram 會說少了幾張
 
-語氣的範本是 [routine/supply-example-4.md](../routine/supply-example-4.md)，深度的範本是舊美光那篇（[routine/supply-example-3.md](../routine/supply-example-3.md)，使用者 2026-12-28：「可以，照這個改」）：學它挖多深，不照抄句型。之前的範本 [supply-example-2.md](../routine/supply-example-2.md)（無人車）和 [supply-example.md](../routine/supply-example.md)（鳳凰城，使用者親自改的）留著對照，排程不再讀。2026-12-29 起結構照記憶體那篇（notes/watch/2026-12-28-nuD-P-AFjG0.md）：分層、有小標和表格，網站和 FB 同一篇，FB 把表格改成文字。更早的文章有些還有小標，沒有動
+語氣的範本是 [routine/supply-example-4.md](../routine/supply-example-4.md)，深度的範本是舊美光那篇（[routine/supply-example-3.md](../routine/supply-example-3.md)，使用者 2026-12-28：「可以，照這個改」）：學它挖多深，不照抄句型。之前的範本 [supply-example-2.md](../routine/supply-example-2.md)（無人車）和 [supply-example.md](../routine/supply-example.md)（鳳凰城，使用者親自改的）留著對照，排程不再讀。2026-12-30 起寫法照銅鑼廠那篇（notes/watch/2026-12-28-nuD-P-AFjG0.md），看最下面〈一件事講到底〉，網站和 FB 同一篇，有表格的話 FB 改成文字。更早的文章有些還有小標，沒有動
 
 圖文的規範（寫完用來檢查的五個問題、題目類型、九種版型、配色、各平台尺寸、自動跑時遇到問題怎麼辦）只有一份：[research/supply-style.json](../research/supply-style.json)，後台〈供應鏈分析 › 製作方式〉照它顯示。圖用 [tool/supply_art.js](../tool/supply_art.js) 畫：每篇寫一份 `notes/watch/pics/影片ID/draw.json`，選版型、選道具、填字（寫法看 [tool/supply_kinds.js](../tool/supply_kinds.js)），位置由程式排；鳳凰城那篇是手工畫的 `draw.js`。`node tool/supply_art.js 影片ID` 一次輸出網站的橫式和 FB、YouTube 的正方形（`social/`）。
 
@@ -179,7 +179,7 @@
 - 每天的 Claude 排程先跑 `node tool/supply_fb.js next`，上網查當天那篇有沒有過期，有變就改
 - 要停：`settings.fb.on` 改成 false。紀錄在 state/watch.json 每支影片的 `fb`
 
-## 分層、有表格（2026-12-29）
+## 分層、有表格（2026-12-29，2026-12-30 起不強制）
 
 使用者：「我覺得這個供應鏈分析做得挺不好，我不需要理解觀眾，我需要的是藉由這個文章完整理解這個供應鏈，你可以寫多一點，但關鍵是內容要實用」
 
@@ -187,3 +187,11 @@
 - 改法：小標、列點、表格（`| 甲 | 乙 |`）都能用，`supply_draft.js` 會擋沒有分段、少於兩張表的稿子。「從頭到尾是一篇文章、不分小標」那條作廢
 - 重查時抓到的錯：前一版寫「沒有查到記憶體廠出錢讓晶圓廠擴產」，其實美光 2026/7 就宣布支持環球晶 5 億美元。檢查程式擋不到這種錯，寫進指令〈2. 查證〉
 - 還沒驗證：排程自己寫的下一篇會不會有這個水準，雷射和亞馬遜那兩篇還是舊格式
+
+## 一件事講到底（2026-12-30）
+
+使用者看分層、有大表格的版本：「我實在看不下去」，試過互動頁：「你搞錯了，我還是要文章」，看過銅鑼廠這篇的前一版：「好一點，但我希望你的文章可以稍微口語化一點，加一些大家常用的連接詞或是自然的語言」
+
+- 寫法：從一件奇怪的事開始（美光買下銅鑼廠，機台卻要搬走），跟著它往上下游問為什麼，補當事人的原話和場合，小標和表格不強制
+- 「sepia 你有用嗎」：查紀錄，亞馬遜、雷射、舊美光有留下紀錄，12/30 手動重寫的兩版沒有照流程跑。之後新文章的查證紀錄要有「去 AI 味清單」，`supply_draft.js` 會擋；清單只證明列過，改得好不好還是看使用者的感覺
+- 還沒驗證：口語版他還沒看過，每天自動寫的能不能有這個水準也還不知道
