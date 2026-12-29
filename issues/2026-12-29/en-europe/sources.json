@@ -1,0 +1,63 @@
+{
+ "date": "2026-12-29",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Euronews",
+   "title": "US strikes Cuba, euro dips",
+   "url": "https://euronews.com/2026/12/28/wall-street-slips-and-dollar-rises-after-us-strikes-on-cuba",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "US strike on Cuba",
+   "published": "2026-12-28",
+   "tier": "原始報導",
+   "confirm": "https://www.brecorder.com/news/40455766/oil-prices-edge-lower",
+   "why": "A new US military conflict, and how Europe's currency and oil reacted"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Reuters via MarketScreener",
+   "title": "Europe shrugs off chip curbs",
+   "url": "https://www.marketscreener.com/news/european-shares-inch-up-as-energy-gains-offset-chip-concerns-ce7959dbde89f223",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "European stocks six-week high",
+   "published": "2026-12-28",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "Shows European investors are less worried about the US chip bill hitting ASML"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US December jobs report",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "US December jobs report"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Bank of England",
+   "title": "BoE February decision",
+   "url": "https://www.bankofengland.co.uk/news/2026/september/monetary-policy-committee-dates-for-2027",
+   "length": "",
+   "verified": "webfetch",
+   "event": "BoE February decision"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "ECB February meeting",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+   "length": "",
+   "verified": "webfetch",
+   "event": "ECB February meeting"
+  }
+ ]
+}
