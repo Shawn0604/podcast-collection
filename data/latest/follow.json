@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-29T01:52:06.155Z",
+ "fetched_at": "2026-12-29T03:42:14.350Z",
  "date": "2026-12-29",
  "seed_run": false,
  "active": {
@@ -123,7 +123,7 @@
     "id": "yt|B5EVEw_4ow4",
     "title": "一口气了解2026全球经济",
     "url": "https://www.youtube.com/watch?v=B5EVEw_4ow4",
-    "views": "130萬",
+    "views": "134萬",
     "ago": "1 天前",
     "first_seen": "2026-12-28"
    }
@@ -134,7 +134,7 @@
     "title": "【會員專屬 – 專題影片】網際網路 最後一塊淨土",
     "url": "https://www.youtube.com/watch?v=vYKnaK4Ej5Q",
     "views": "",
-    "ago": "11 小時前",
+    "ago": "13 小時前",
     "first_seen": "2026-12-29"
    },
    {
@@ -142,7 +142,7 @@
     "title": "【會員專屬 – 專題影片】AI破窗悖論",
     "url": "https://www.youtube.com/watch?v=FUt1kxNajUw",
     "views": "",
-    "ago": "11 小時前",
+    "ago": "13 小時前",
     "first_seen": "2026-12-29"
    },
    {
@@ -167,8 +167,8 @@
     "id": "yt|JiznlCyp9gY",
     "title": "情報局長找上黑道，跑到美國暗殺作家！1984 年震驚台美的「江南案」，到底有多離譜？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=JiznlCyp9gY",
-    "views": "7.1萬",
-    "ago": "14 小時前",
+    "views": "7.6萬",
+    "ago": "16 小時前",
     "first_seen": "2026-12-29"
    },
    {
@@ -245,8 +245,8 @@
     "id": "yt|n6pvq8KZgGQ",
     "title": "一個人的名古屋獨旅！48小時快閃！名古屋城、犬山城、鰻魚飯、紅豆吐司、味噌豬排【Joeman】",
     "url": "https://www.youtube.com/watch?v=n6pvq8KZgGQ",
-    "views": "37萬",
-    "ago": "14 小時前",
+    "views": "39萬",
+    "ago": "16 小時前",
     "first_seen": "2026-12-29"
    },
    {
@@ -259,7 +259,7 @@
    },
    {
     "id": "yt|anlyHsF9Iag",
-    "title": "跟我穩聊半年結果被公開！開箱我的奇葩私訊【Joeman】",
+    "title": "不好意思讓你懷孕！開箱超傻眼觀眾私訊！【Joeman】",
     "url": "https://www.youtube.com/watch?v=anlyHsF9Iag",
     "views": "75萬",
     "ago": "4 天前",
@@ -375,22 +375,22 @@
    }
   },
   "nba:bos": {
-   "record": "23-8",
+   "record": "24-8",
    "standing": "1st in Atlantic Division",
    "last": {
-    "date": "2026-12-25T19:30Z",
-    "home": true,
-    "opp": "mia",
-    "opp_name": "Miami Heat",
-    "us": "131",
-    "them": "85",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-29T01:00Z",
     "home": true,
     "opp": "cle",
     "opp_name": "Cleveland Cavaliers",
+    "us": "134",
+    "them": "120",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-31T01:00Z",
+    "home": false,
+    "opp": "chi",
+    "opp_name": "Chicago Bulls",
     "win": false
    }
   },
@@ -515,22 +515,22 @@
    }
   },
   "nba:cle": {
-   "record": "15-17",
+   "record": "15-18",
    "standing": "2nd in Central Division",
    "last": {
-    "date": "2026-12-27T23:00Z",
-    "home": true,
-    "opp": "wsh",
-    "opp_name": "Washington Wizards",
-    "us": "123",
-    "them": "104",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-29T01:00Z",
     "home": false,
     "opp": "bos",
     "opp_name": "Boston Celtics",
+    "us": "120",
+    "them": "134",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-31T20:00Z",
+    "home": true,
+    "opp": "lac",
+    "opp_name": "LA Clippers",
     "win": false
    }
   },
@@ -735,24 +735,22 @@
    }
   },
   "nba:no": {
-   "record": "8-25",
+   "record": "8-26",
    "standing": "5th in Southwest Division",
    "last": {
-    "date": "2026-12-26T23:00Z",
-    "home": false,
-    "opp": "bkn",
-    "opp_name": "Brooklyn Nets",
-    "us": "110",
-    "them": "113",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-29T00:30Z",
     "home": false,
     "opp": "tor",
     "opp_name": "Toronto Raptors",
-    "us": "52",
-    "them": "55",
+    "us": "95",
+    "them": "108",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-31T00:00Z",
+    "home": false,
+    "opp": "det",
+    "opp_name": "Detroit Pistons",
     "win": false
    }
   },
@@ -797,24 +795,22 @@
    }
   },
   "nba:tor": {
-   "record": "12-19",
+   "record": "13-19",
    "standing": "4th in Atlantic Division",
    "last": {
-    "date": "2026-12-27T00:00Z",
-    "home": false,
-    "opp": "orl",
-    "opp_name": "Orlando Magic",
-    "us": "84",
-    "them": "94",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-29T00:30Z",
     "home": true,
     "opp": "no",
     "opp_name": "New Orleans Pelicans",
-    "us": "55",
-    "them": "52",
+    "us": "108",
+    "them": "95",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-31T00:30Z",
+    "home": true,
+    "opp": "wsh",
+    "opp_name": "Washington Wizards",
     "win": false
    }
   },
