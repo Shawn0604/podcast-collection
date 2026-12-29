@@ -6,6 +6,7 @@
 // 格式與寫稿規則見 docs/shorts.md，範例 routine/short-example.json。
 'use strict';
 const fs = require('fs');
+const TG = require('./topic_gate');
 const path = require('path');
 
 const TYPES = ['hook', 'chart', 'bignumber', 'cards', 'chain', 'takeaway', 'cta'];
@@ -239,6 +240,16 @@ function soloCheck(j, errors, warns) {
     const hit = tg[a].find(x => tg[b].some(y => x.includes(y) || y.includes(x)));
     if (hit) errors.push('第 ' + (a + 1) + ' 支和第 ' + (b + 1) + ' 支的標籤重疊（' + hit + '）：同一個機構或同一件事只能出現在一支');
   }
+}
+
+// 選題的硬性檢查（tool/topic_gate.js，使用者 2026-12-30「照這樣做」）：回傳 [{ i: 第幾場, msg }]。傍晚一場就是一支，只拿掉那一支，其他照發
+function badBeats(j, root) {
+  const sc = Array.isArray(j.scenes) ? j.scenes : [], out = [];
+  if (j.lang === 'en') return out;
+  sc.forEach((s, i) => { const m = TG.wallet(s, j.date, j.solo); if (m) out.push({ i, msg: m }); });
+  const db = TG.load(root);
+  if (j.solo && db.on) { const seen = TG.recentOf(root, j.date, db); sc.slice(0, -1).forEach((s, i) => TG.gate(s, db, seen).forEach(msg => out.push({ i, msg }))); }
+  return out;
 }
 
 const OPEN1_LEAD = /^(跟|和|與|這|那|其中|另一邊|另外|也|而|但|可是|不過|所以|因為|還有|接著|然後|同時|至於)/;
@@ -536,6 +547,10 @@ function check(dir, opts) {
   const sc = Array.isArray(j.scenes) ? j.scenes : [];
   const v6 = j.style === 'v6';
   let chars = 0;
+  // 傍晚的最後一場（問題）不發，不用查
+  const bad = v6 ? badBeats(j, path.join(__dirname, '..')).filter(b => !j.solo || b.i < sc.length - 1) : [], drop = [...new Set(bad.map(b => b.i))];
+  const dropOk = opts.dropBad && j.solo && drop.length < sc.length - 1;
+  bad.forEach(b => (dropOk ? warns : errors).push('第 ' + (b.i + 1) + (j.solo ? ' 支短片：' : ' 場：') + b.msg + (dropOk ? '。這一支不出片，其他照發' : '')));
   if (v6) { chars = checkV6(j, errors); if (j.solo) soloCheck(j, errors, warns); else open1(j, errors, warns); if (!reverted(j)) { warns.push(...hintsV6(j)); if (!opts.noRepeat) warns.push(...hintsSequel(j, folder, isB)); } }
   else {
   if (sc.length < LIMITS.scenes[0] || sc.length > LIMITS.scenes[1]) errors.push('scenes 要 ' + LIMITS.scenes.join('–') + ' 場，現在 ' + sc.length);
@@ -629,7 +644,7 @@ function check(dir, opts) {
   // 撞題只在寫稿時擋（routine）；short.yml 產生影片前的複查帶 --no-repeat，已經推上來的稿子照樣做成影片、照樣發（無論如何都要發文）
   if (!opts.noRepeat) repeats(j, issues, folder, en, isB).forEach(m => errors.push(m));
   if (!opts.noRepeat && !en) topicRepeats(j, issues, folder, isB).forEach(m => (m.soft ? warns : errors).push(m.text));
-  return { errors, warns, chars, en };
+  return { errors, warns, chars, en, drop: dropOk ? drop : [] };
 }
 
 // 貼文說明文字（使用者 2026-11-27，學「晶思 Chip Think」：說明文字是一篇小短文，有日期、來源，最後問觀眾一句；不放連結）
@@ -757,12 +772,14 @@ function topicRepeats(j, issues, folder, isB) {
   return out;
 }
 
-module.exports = { check, numbersIn, topicWords, linkCheck, screenHints, storyCheck, easyMath };
+module.exports = { check, badBeats, numbersIn, topicWords, linkCheck, screenHints, storyCheck, easyMath };
 
 if (require.main === module) {
   const dir = process.argv[2];
   if (!dir) { console.error('用法：node tool/check_short.js issues/日期'); process.exit(2); }
-  const r = check(dir, { noRepeat: process.argv.includes('--no-repeat') });
+  // --drop-bad：傍晚的短片選題不合格時只拿掉那幾支（short.yml 固定用；寫稿改三次還不行也用這個）。SOLO_DROP 給 tool/explainer/clips.py 讀
+  const r = check(dir, { noRepeat: process.argv.includes('--no-repeat'), dropBad: process.argv.includes('--drop-bad') });
+  if (!r.errors.length && (r.drop || []).length && process.env.GITHUB_ENV) fs.appendFileSync(process.env.GITHUB_ENV, 'SOLO_DROP=' + r.drop.map(i => i + 1).join(',') + '\n');
   r.warns.forEach(w => console.log('注意：' + w));
   if (r.errors.length) { console.error('short.json 沒通過（' + r.errors.length + ' 項）：\n- ' + r.errors.join('\n- ')); process.exit(1); }
   console.log('short.json 通過檢查（旁白 ' + r.chars + (r.en ? ' words' : ' 字') + '）');

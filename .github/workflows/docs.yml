@@ -98,6 +98,8 @@ jobs:
         run: node tool/test_moves.js
       - name: 傍晚「世界 × 台灣」檢查與成績對照測試（不連網路）
         run: node tool/test_link.js
+      - name: 短片選題的硬性檢查測試（錢包換算、認得的公司，不連網路）
+        run: node tool/test_topic_gate.js
       - name: 後台〈策略〉內容測試（日期接得起來、和程式一致）
         run: node tool/test_strategy.js
       - name: 信件 C 版排版測試

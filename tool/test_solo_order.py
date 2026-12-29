@@ -1,5 +1,5 @@
 # 獨立短片的順序（tool/explainer/clips.py solo_order，2026-12-27）：有 link（世界 × 台灣）的都會發、每天輪流換時段；12/28 那批起 6 支全發；12/27 以前的稿子照舊。python3 tool/test_solo_order.py（test_clips.js 會一起跑）
-import datetime, sys
+import datetime, os, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'explainer'))
 import clips  # noqa: E402
@@ -33,4 +33,10 @@ assert len(clips.pick(short(days[0], set()), [])) == 6 and len(clips.pick(dict(s
 old = short('2026-12-26', {5})
 old['scenes'][3]['els'] = [{'type': 'counter'}]
 assert clips.pick(old, [])[0] == 3, '12/27 以前的稿子重做時照舊用分數排'
+# 選題不合格的那一支不剪，其他 5 支照發（2026-12-30）
+os.environ['SOLO_DROP'] = '3'
+p = clips.pick(short(days[0], {1, 2, 4, 5}), [])
+assert sorted(p) == [0, 1, 3, 4, 5] and 2 not in clips.full_order(short(days[0], {1, 2, 4, 5})), p
+del os.environ['SOLO_DROP']
+assert len(clips.pick(short(days[0], {1, 2, 4, 5}), [])) == 6
 print('獨立短片順序測試通過')

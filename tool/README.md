@@ -142,6 +142,7 @@
 | [fetch_adr.js](fetch_adr.js) | data.yml | 台積電 ADR 溢價：證交所 2330 收盤（官方）、Yahoo Finance 的 TSM 收盤（抓不到改用 Nasdaq）與美元兌新台幣，三個都有的交易日算一筆 → `data/latest/adr-tsm.json`（最多 500 筆，最近幾天每次覆寫）。數字超出合理範圍就略過那一天；失敗不影響其他資料 |
 | [fetch_tw.js](fetch_tw.js) | data.yml | 新台幣匯率（Yahoo Finance：美元近 2 年日線，歐元、日圓、澳幣、加幣、英鎊、港幣、新加坡幣的最新、前一日與一年前）→ `data/latest/fx-twd.json`；臺灣證券交易所今年與明年的開休市日期（中英文）→ `data/latest/twse-holidays.json`。兩份各自獨立，抓不到的保留上一次的檔案 |
 | [fetch_moves.js](fetch_moves.js) | data.yml | 公司大動作雷達（2026-12-27）：上市櫃公司花大錢的決定（每日重大訊息）和營收大增的公司，證交所、櫃買中心 OpenAPI，免費不用金鑰；存 `data/latest/tw-moves.json`，傍晚獨立短片每天挑 1 支。`--dry` 只印不存。測試 [test_moves.js](test_moves.js)（docs.yml） |
+| [topic_gate.js](topic_gate.js) | [check_short.js](check_short.js) | 短片選題的硬性檢查（2026-12-30）：錢包換算、台灣公司題目的三關（名單 [research/known-companies.json](../research/known-companies.json)，`on` 是 true 才擋）。傍晚用 `--drop-bad` 只拿掉不合格的那一支，`SOLO_DROP` 傳給 `explainer/clips.py` |
 | [link_report.js](link_report.js) | 手動 | 傍晚獨立短片「世界 × 台灣」（稿子有 `link`）和其他短片的 FB 成績對照（2026-12-27 起），另列用公司大動作雷達的；`node tool/link_report.js [起始日]`。測試 [test_link.js](test_link.js)（docs.yml） |
 | [twse_close.js](twse_close.js) | routine（傍晚那支，交易日） | `node tool/twse_close.js DATE [--out issues/DATE/b/twse.json]`（2026-12-05，「今日台股收盤」系列）：臺灣證券交易所官方 JSON 抓加權指數收盤、盤中最高最低（盤中反轉）、漲跌家數、類股漲跌最多、0050／0056／00878／台積電一張多或少多少元，印出可以直接貼進 short.json 的 evidence、derived；沒開盤 exit 2、抓不到 exit 1 |
 | [fetch_companies.js](fetch_companies.js) | data.yml | 看懂公司頁的數字：讀 SEC 的 submissions 找各公司最新 10-Q／10-K（跟上次同一份就跳過），從申報文件的 inline XBRL 讀這一期與去年同期的損益、期末資產負債、現金流與營收拆分，從 companyfacts 算最近 8 季營收與淨利，寫到 `data/latest/companies.json`。只處理 `content/companies.json` 裡 `source` 為 `sec` 的公司；抓不到的沿用上次資料；設定的拆分項目這期找不到會印 warning |
@@ -181,6 +182,7 @@
 | [test_viral_alert.js](test_viral_alert.js) | `node tool/test_viral_alert.js`：爆量提醒挑哪幾支、同一支只提醒一次、私訊稿（docs.yml） |
 | [test_flow_page.js](test_flow_page.js) | 後台〈出片流程〉頁的數字（`FLOW_N`）和 `check_short.js`、`short_video.py`、`Code.gs` 一樣；獨立短片的叫法、停發平台判斷 |
 | [test_strategy.js](test_strategy.js) | 後台〈策略〉的內容（`research/strategy.json`）：每段時期日期接得起來、規則和 `check_short.js` 一致、成績算得出來（docs.yml） |
+| [test_topic_gate.js](test_topic_gate.js) | `node tool/test_topic_gate.js`：錢包換算要擋和不能擋的句子、三關、只拿掉一支，不連網路 |
 | [test_solo_order.py](test_solo_order.py) | 獨立短片的順序（`explainer/clips.py` `solo_order`）：有 `link` 的都會發、時段每天輪流、舊稿照舊（`test_clips.js` 會一起跑，docs.yml） |
 | [test_sequel.js](test_sequel.js) | `node tool/test_sequel.js`：續集的門檻、同一支稿子只算一次、做過不再做、sequel 要指到真的稿子（docs.yml） |
 | [test_topics.js](test_topics.js) | `node tool/test_topics.js`：後台〈選題〉的資料（`admin_bundle.js` `topics()`）：補標的題目類型、只看最近 21 天、結尾 datecard 的日子（docs.yml） |

@@ -53,7 +53,9 @@ def score(scene):
 def solo_order(short):
     """獨立短片的順序（場次，從 0 算）：第 1 支當天 20 點、第 6 支隔天 0 點；12/27 那批第 6 支不發"""
     scenes = short['scenes'][:-1]
-    idx = sorted(range(len(scenes)), key=lambda i: (not scenes[i].get('link'), i))
+    # 選題不合格的那幾支不剪（tool/check_short.js --drop-bad 寫的，例：'2,5'，2026-12-30）；少一支時空下來的是最後一個時段（隔天 0 點）
+    drop = {int(x) - 1 for x in os.environ.get('SOLO_DROP', '').split(',') if x.strip().isdigit()}
+    idx = sorted((i for i in range(len(scenes)) if i not in drop), key=lambda i: (not scenes[i].get('link'), i))
     post = SOLO_N if short['date'] >= ALL6_FROM else SOLO_POST
     go, spare = idx[:post], idx[post:SOLO_N]
     k = datetime.date.fromisoformat(short['date']).toordinal() % len(go) if go else 0
