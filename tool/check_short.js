@@ -337,7 +337,7 @@ function hintsExp(j) {
 function hintsV6(j) {
   const sc = Array.isArray(j.scenes) ? j.scenes : [], out = hintsExp(j);
   // 後台〈選題〉（2026-12-06）：題目類型和寫之前想過的候選題
-  if (!j.kind) out.push('short.json 要寫 "kind"（題目類型：' + TOPIC_KINDS.join('、') + ' 擇一），後台〈選題〉照它算每一類的流量');
+  if (!j.kind) out.push('short.json 要寫 "kind"（題目類型：' + TOPIC_KINDS.filter(k => k !== '錢包換算').join('、') + ' 擇一），後台〈選題〉照它算每一類的流量');
   const tp = j.self_review && Array.isArray(j.self_review.topics) ? j.self_review.topics : [];
   // 共鳴與新知（使用者 2026-12-06：「重點是 1 大家要有共鳴 2 影片真的有內容是大家不知道但需要知道或是好奇的」）
   const sr0 = j.self_review || {};
@@ -410,6 +410,8 @@ function easyMath(expr) {
 }
 function checkV6(j, errors) {
   if (j.kind != null && !TOPIC_KINDS.includes(j.kind)) errors.push('kind 只能是 ' + TOPIC_KINDS.join('、'));
+  // 使用者 2026-12-30：「不要再出現什麼錢包換算 是一定要的標準」；類型留在清單裡是給舊影片看的
+  if (j.kind === '錢包換算' && String(j.date) >= '2026-12-31') errors.push('不做錢包換算的題目（保單、房貸、換匯、配息換成個人的錢），換一件新聞事件');
   const sc = Array.isArray(j.scenes) ? j.scenes : [];
   if (j.lang === 'en') errors.push('v6 is Chinese only for now');
   // 自動實驗 E4（共鳴句）：resonance 要是旁白裡的原句，實驗才算得準
