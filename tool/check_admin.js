@@ -40,6 +40,7 @@ async function main() {
   const WIDTHS = [1280, 1100, 923, 390];  // 1001–1200 選單收不收的交界、923＝使用者的電腦視窗
   await Promise.all(WIDTHS.map(async width => {
     const page = await browser.newPage({ viewport: { width, height: 1800 }, colorScheme: process.argv.includes('--dark') ? 'dark' : 'light' });  // --dark：深色模式也看一次
+    if (process.argv.includes('--dark')) await page.addInitScript(() => { try { localStorage.setItem('fm_admin_theme', 'dark'); } catch (e) {} });  // 後台不跟系統，要照右上角的選擇切（2026-12-29：之前 --dark 看到的還是淺色）
     let errs = [];
     page.on('pageerror', e => errs.push('程式錯誤：' + e.message + (process.env.STACK ? '\n' + e.stack : '')));
     await page.route('**/*', async r => {

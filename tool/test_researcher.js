@@ -33,6 +33,23 @@ assert.deepStrictEqual([r.change.before.dead, r.change.after.dead, r.change.befo
 r = run([...days(16, 20, [5, 300]), ...days(21, 25, [5, 8, 200])]); assert.strictEqual(r.change.verdict, 'no');
 r = run([...days(16, 20, [5, 300]), ...days(21, 21, [400])]); assert.strictEqual(r.change.verdict, 'maybe', '天數太少不能寫有效');
 
+// 三級分類（2026-12-29）：邊界算進上面那一級；看到的人不到 1,000 不算每千人追蹤
+const fol = (v, reach, follows) => post(v, null, { l: { reach, follows } }), tier = k => r.tiers.find(t => t.key === k);
+r = run([fol(5000, 4000, 12), fol(4999, 900, 1), fol(1000, 900, 1), fol(999, 800, 0), fol(30, 25, 0), fol(29, 20, 1)]);
+assert.deepStrictEqual(r.tiers.map(t => [t.key, t.n, t.follows, t.per1k]), [['hit', 1, 12, 3], ['broke', 2, 2, 1.1], ['normal', 2, 0, null], ['dead', 1, 1, null]]);
+assert.strictEqual(tier('hit').share, 80); assert.strictEqual(r.tiers.reduce((s, t) => s + t.n, 0), r.total, '每一支剛好在一級');
+assert.strictEqual(r.cross, null, 'YouTube 沒有同一支就不出現');
+
+// 兩平台對照：標題對得上才算、差太久的不算、同一份資料每次一樣
+const both = (day, i, fb, yt, more) => [['facebook', fb], ['youtube', yt]].map(([platform, v]) => post(v, null, { p: Object.assign({ platform, date: day, published: day + 'T04:00:00Z', title: '影片 ' + day + ' 第 ' + i + ' 支' }, platform === 'youtube' ? more : {}) }));
+const week = fn => Array.from({ length: 6 }, (_, d) => Array.from({ length: 6 }, (_, i) => both('2026-12-' + String(10 + d), i, ...fn(d, i))).flat()).flat();
+r = run(week((d, i) => i === 0 ? [2000, 2000] : [100, 100])); assert.deepStrictEqual([r.cross.n, r.cross.both, r.cross.none, r.cross.verdict], [36, 6, 30, 'yes'], '每次都同一支紅');
+r = run(week((d, i) => i === 0 ? [2000, 100] : i === 1 ? [100, 2000] : [100, 100])); assert.deepStrictEqual([r.cross.both, r.cross.fbOnly, r.cross.ytOnly, r.cross.verdict], [0, 6, 6, 'no']);
+assert.deepStrictEqual(run(week((d, i) => i === 0 ? [2000, 100] : i === 1 ? [100, 2000] : [100, 100])).cross, r.cross);
+r = run(week((d, i) => d < 3 ? [2000, 2000] : [100, 100])); assert.strictEqual(r.cross.verdict, 'no', '整天一起好是平台那幾天好，不是題目');
+r = run(week((d, i) => d < 4 && i === 0 ? [2000, 2000] : [100, 100])); assert.deepStrictEqual([r.cross.verdict, r.cross.p], ['wait', null], '破千不到 5 支不下結論');
+r = run([...both('2026-12-10', 1, 100, 100), ...both('2026-12-11', 1, 100, 100, { title: '別的標題' }), ...both('2026-12-12', 1, 100, 100, { published: '2026-12-15T04:00:00Z' })]); assert.strictEqual(r.cross.n, 1);
+
 // 真的資料也算得出來，論文清單每一條都有出處和限制
 const live = build(); assert.ok(live && live.total > 100 && live.change); live.papers.items.forEach(p => assert.ok(p.q && p.say && p.limit && p.src && /^https:\/\//.test(p.url)));
 fs.rmSync(tmp, { recursive: true, force: true });

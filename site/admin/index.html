@@ -1633,19 +1633,30 @@ async function renderResearcher() {
   const row = (t, x, y) => '<tr><td>' + t + '</td><td>' + x + '</td><td><b>' + y + '</b></td></tr>';
   const top = '<div class="card hm-0"><div class="rr-h"><h2>' + answer + '</h2>' + (c ? '<span class="tag ' + T[c.verdict][1] + '">' + T[c.verdict][0] + '</span>' : '') + '</div>'
     + (c ? '<p class="note">12/21 起一天少發幾支、每支隔開；12/29 起多發半夜一支，一天 7 支' + (c.verdict !== 'yes' && c.after.days < 10 ? '，才 ' + c.after.days + ' 天，還要再看' : '') + '</p>'
-      + '<table class="tbl rr-t"><tr><th></th><th>改之前</th><th>現在</th></tr>' + row('一天發幾支', c.before.perDay, c.after.perDay) + row('沒被推出去', c.before.dead + '%', c.after.dead + '%')
+      + '<table class="tbl rr-t"><tr><th></th><th>改之前</th><th>現在</th></tr>' + row('一天發幾支', c.before.perDay, c.after.perDay) + row('沒被推出去', c.before.dead + '%', c.after.dead + '%') + row('破千的比例', c.before.broke + '%', c.after.broke + '%')
       + row('一般一支的觀看', nfmt(c.before.med), nfmt(c.after.med)) + row('每天觀看，不算爆款', nfmt(c.before.daily), nfmt(c.after.daily)) + '</table>' : '') + '</div>';
   const step = (t, d) => '<div class="rr-row"><b class="rr-b">' + t + '</b><span class="note">' + d + '</span></div>', S = r.hitShare;
   const todo = '<div class="card"><h2>接下來</h2>'
     + (c && c.verdict !== 'no' ? step('繼續：每支隔 3–4 小時發', S.oneIn ? '被推出去的影片大約每 ' + S.oneIn + ' 支會爆 1 支，爆款帶來 ' + S.views + '% 的觀看、' + S.follows + '% 的新追蹤，所以先讓每一支都有機會' : '先讓每一支都有機會被推出去') : '')
     + (yes.length ? step('有線索：' + names(yes), '爆款剛發出時的' + names(yes) + '和一般影片不一樣') : step('先不要動：影片內容', (no.length ? names(no) + '比過了，' : '') + '還看不出哪種影片比較會爆，現在改只是猜'))
     + (wait.length ? step('正在收集：' + names(wait), '爆款 ' + Math.min(...wait.map(s => s.hit.n)) + '／' + r.minN + ' 支，滿了自動比，有差別會寫在這裡') : '') + '</div>';
+  // 三級分類、兩平台對照（使用者 2026-12-29：「兩個都加」）：標題那句話跟著數字變，不寫死
+  const tr = Object.fromEntries(r.tiers.map(t => [t.key, t])), TN = { hit: ['爆款', nfmt(r.hitAt) + ' 次以上'], broke: ['破千', nfmt(r.brokeAt) + '–' + nfmt(r.hitAt - 1) + ' 次'], normal: ['一般', r.tried + '–' + (r.brokeAt - 1) + ' 次'], dead: ['沒被推出去', '不到 ' + r.tried + ' 次'] };
+  const lead = tr.hit.share >= 50 ? '新追蹤有 ' + tr.hit.share + '% 是爆款帶來的' : '新追蹤不是只靠爆款', near = tr.broke.per1k != null && tr.normal.per1k != null ? (tr.broke.per1k < tr.normal.per1k * 1.5 ? '破千但沒爆的，帶追蹤的效果和一般影片差不多' : '破千的也比一般影片會帶追蹤') : '';
+  const tiers = '<div class="card"><h2>' + lead + '</h2>' + (near ? '<p class="note">' + near + '</p>' : '')
+    + '<table class="tbl rr-t"><tr><th>Facebook 觀看</th><th>支數</th><th>新追蹤</th><th>每千人<br>追蹤</th></tr>' + r.tiers.map(t => '<tr><td>' + TN[t.key][0] + '<br><span class="note">' + TN[t.key][1] + '</span></td><td>' + t.n + '</td><td>' + nfmt(t.follows) + '</td><td>' + (t.per1k == null ? '—' : t.per1k.toFixed(1)) + '</td></tr>').join('') + '</table></div>';
+  const x = r.cross, XH = { yes: '在一個平台紅的，另一個也比較會紅', no: '同一支影片，兩個平台各紅各的', wait: '兩平台對照還在收集' };
+  const XN = { yes: '比運氣多，題目和內容有影響', no: '和運氣差不多，所以一邊沒紅，不代表題目不好', wait: '兩個平台各要有 ' + r.minN + ' 支破千才比' };
+  const cross = !x ? '' : '<div class="card"><h2>' + XH[x.verdict] + '</h2><p class="note">' + (x.verdict === 'wait' ? '' : '兩邊都破千的有 ' + x.both + ' 支，全憑運氣大約 ' + Math.round(x.luck) + ' 支，') + XN[x.verdict] + '</p>'
+    + '<table class="tbl rr-t"><tr><th>兩邊都發的 ' + x.n + ' 支</th><th>支數</th></tr>' + [['兩邊都破千', x.both], ['只有 Facebook 破千', x.fbOnly], ['只有 YouTube 破千', x.ytOnly], ['都沒破千', x.none]].map(a => '<tr><td>' + a[0] + '</td><td><b>' + a[1] + '</b></td></tr>').join('') + '</table>'
+    + (x.titles.length ? '<details class="how"><summary>兩邊都破千的是哪幾支</summary>' + x.titles.map(t => '<div class="rr-row"><p>' + esc(t.title) + '</p><span class="note">' + md(t.date) + '</span></div>').join('') + '</details>' : '') + '</div>';
   const V = { yes: '看得出差別', maybe: '有跡象，還不確定', no: '看不出差別', wait: '收集中' };
   const why = '<div class="card"><details class="how" style="margin:0"><summary>看依據</summary><p class="note">Facebook 中文影片 ' + r.total + ' 支，爆款是 ' + nfmt(r.hitAt) + ' 次以上，有 ' + r.hits + ' 支；沒被推出去是不到 ' + r.tried + ' 次</p>'
     + (c ? '<p class="note">改之前是 ' + md(c.before.from) + '到 ' + md(c.before.to) + '，現在是 ' + md(c.after.from) + '到 ' + md(c.after.to) + '，一般一支是中位數。同一時間也改成題目不重複，所以分不出是哪一個的功勞</p>' : '')
+    + '<p class="note">從 ' + md(r.from) + '起、發出滿一天的才算；看到的人加起來不到 1,000 不算每千人追蹤。兩平台的運氣是把同一天的影片隨機重配 5,000 次算的</p>'
     + '<p class="note">剛發出 ' + r.earlyH + ' 小時內，爆款和一般影片的中位數：' + r.signs.filter(s => s.verdict !== 'wait').map(s => s.name + ' ' + s.hit.med + s.unit + ' 對 ' + s.rest.med + s.unit + '，' + V[s.verdict]).join('；') + '</p>'
     + (r.papers ? r.papers.items.map(p => '<div class="rr-row"><p>' + esc(p.say) + '</p><span class="note">' + esc(p.limit) + '・<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.src) + '</a></span></div>').join('') : '') + '</details></div>';
-  main.innerHTML = head + '<p class="sub">數字到 ' + md(new Date(Date.parse(r.updated) + 8 * 3600e3).toISOString().slice(0, 10)) + '</p>' + top + decideCard(plan) + todo + why;
+  main.innerHTML = head + '<p class="sub">數字到 ' + md(new Date(Date.parse(r.updated) + 8 * 3600e3).toISOString().slice(0, 10)) + '</p>' + top + decideCard(plan) + todo + tiers + cross + why;
   wirePlan(plan);
 }
 // 等你決定、你正在做的（2026-12-27 從〈研究〉搬來，那一頁拿掉）：成長清單（research/growth-plan.json）裡要你按的。按鈕 → /admin/api/plan → plan.yml
