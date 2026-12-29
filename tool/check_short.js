@@ -549,7 +549,11 @@ function check(dir, opts) {
   let chars = 0;
   // 傍晚的最後一場（問題）不發，不用查
   const bad = v6 ? badBeats(j, path.join(__dirname, '..')).filter(b => !j.solo || b.i < sc.length - 1) : [], drop = [...new Set(bad.map(b => b.i))];
-  const dropOk = opts.dropBad && j.solo && drop.length < sc.length - 1;
+  // 使用者 2026-12-30：「我還是希望維持一樣的量」。寫稿時要先換題目補滿 6 支，drop_tried 記下換過哪些才准少一支；出片（GitHub）時不查這個，免得整批停
+  const tried = (Array.isArray(j.drop_tried) ? j.drop_tried : []).filter(x => String(x || '').trim().length >= 6);
+  const need = opts.dropBad && opts.writing && j.solo && drop.length && new Set(tried).size < 3 * drop.length;
+  if (need) errors.push('一天要維持 6 支，不能直接少一支：先換備用題目，優先用不是台灣上市櫃公司的「世界 × 台灣」；每一支換過 3 個題目都不行，才在最外層寫 drop_tried（換過的題目和為什麼不行，現在 ' + tried.length + ' 個、要 ' + 3 * drop.length + ' 個）');
+  const dropOk = opts.dropBad && !need && j.solo && drop.length < sc.length - 1;
   bad.forEach(b => (dropOk ? warns : errors).push('第 ' + (b.i + 1) + (j.solo ? ' 支短片：' : ' 場：') + b.msg + (dropOk ? '。這一支不出片，其他照發' : '')));
   if (v6) { chars = checkV6(j, errors); if (j.solo) soloCheck(j, errors, warns); else open1(j, errors, warns); if (!reverted(j)) { warns.push(...hintsV6(j)); if (!opts.noRepeat) warns.push(...hintsSequel(j, folder, isB)); } }
   else {
@@ -622,7 +626,7 @@ function check(dir, opts) {
   }
   // v6：另外查證過的事實寫在 evidence（網址＋那一頁的事實），裡面的數字也算查得到
   for (const x of j.evidence || []) if (x && x.fact) numbersIn(x.fact).forEach(v => known.add(v));
-  const SKIP = new Set(['care', 'lines_source', 'source', 'tag', 'kicker', 'label', 'at', 'type', 'theme', 'date', 'how', 'derived', 'image',
+  const SKIP = new Set(['care', 'drop_tried', 'lines_source', 'source', 'tag', 'kicker', 'label', 'at', 'type', 'theme', 'date', 'how', 'derived', 'image',
     'meta', 'view', 'steps', 'height', 'dx', 'dy', 'lonlat', 'count_at', 'stamp_at', 'names', 'tone', 'to']);
   const seen = new Set();
   (function walk(x, key) {
@@ -777,8 +781,8 @@ module.exports = { check, badBeats, numbersIn, topicWords, linkCheck, screenHint
 if (require.main === module) {
   const dir = process.argv[2];
   if (!dir) { console.error('用法：node tool/check_short.js issues/日期'); process.exit(2); }
-  // --drop-bad：傍晚的短片選題不合格時只拿掉那幾支（short.yml 固定用；寫稿改三次還不行也用這個）。SOLO_DROP 給 tool/explainer/clips.py 讀
-  const r = check(dir, { noRepeat: process.argv.includes('--no-repeat'), dropBad: process.argv.includes('--drop-bad') });
+  // --drop-bad：傍晚的短片選題不合格時只拿掉那幾支（short.yml 固定用；寫稿時換過 3 個題目還不行才用，要寫 drop_tried）。SOLO_DROP 給 tool/explainer/clips.py 讀
+  const r = check(dir, { noRepeat: process.argv.includes('--no-repeat'), dropBad: process.argv.includes('--drop-bad'), writing: !process.env.GITHUB_ACTIONS });
   if (!r.errors.length && (r.drop || []).length && process.env.GITHUB_ENV) fs.appendFileSync(process.env.GITHUB_ENV, 'SOLO_DROP=' + r.drop.map(i => i + 1).join(',') + '\n');
   r.warns.forEach(w => console.log('注意：' + w));
   if (r.errors.length) { console.error('short.json 沒通過（' + r.errors.length + ' 項）：\n- ' + r.errors.join('\n- ')); process.exit(1); }

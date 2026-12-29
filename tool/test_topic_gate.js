@@ -45,6 +45,11 @@ j.scenes[1].caption = '加滿 40 公升多付 220 元。' + j.scenes[1].caption;
 const dir = path.join(tmp, '2099-12-31', 'b'); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'short.json'), JSON.stringify(j));
 const mine = r => r.errors.filter(e => /錢包換算/.test(e)); let r = C.check(dir, { noRepeat: true }); assert.strictEqual(mine(r).length, 1); assert.match(mine(r)[0], /^第 2 支短片/); assert.deepStrictEqual(r.drop, []);
 r = C.check(dir, { noRepeat: true, dropBad: true }); assert.deepStrictEqual([mine(r).length, r.drop], [0, [1]]); assert.ok(r.warns.some(x => /這一支不出片，其他照發/.test(x)));
+// 寫稿時不能直接少一支：要先換過 3 個題目（使用者 2026-12-30：「我還是希望維持一樣的量」）；出片時不查，免得整批停
+const six = r => r.errors.filter(e => /維持 6 支/.test(e)).length, W = () => C.check(dir, { noRepeat: true, dropBad: true, writing: true });
+r = W(); assert.deepStrictEqual([six(r), r.drop], [1, []]);
+j.drop_tried = ['油價凍漲：上週講過', '油價凍漲：上週講過', '關稅：找不到原文']; fs.writeFileSync(path.join(dir, 'short.json'), JSON.stringify(j)); assert.strictEqual(six(W()), 1, '同一個題目寫兩次不算');
+j.drop_tried[1] = '美國進口：早上那支講過'; fs.writeFileSync(path.join(dir, 'short.json'), JSON.stringify(j)); r = W(); assert.deepStrictEqual([six(r), r.drop], [0, [1]]);
 j.scenes.slice(0, -1).forEach(s => { s.caption = '加滿 40 公升。' + s.caption; }); fs.writeFileSync(path.join(dir, 'short.json'), JSON.stringify(j));
 assert.strictEqual(mine(C.check(dir, { noRepeat: true, dropBad: true })).length, 6, '6 支都不合格就整批擋');
 fs.rmSync(tmp, { recursive: true, force: true });
