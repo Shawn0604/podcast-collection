@@ -39,9 +39,9 @@ assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(out, 'supply', 'inde
 // 查證版：連續幾行是同一段、換行保留；來源列在頁尾，不放影片卡片，也不寫「未另行查證」
 const refs = '資料來源：\n原影片：測試頻道〈片〉｜https://www.youtube.com/watch?v=fffffffffff\n甲 <b>｜https://a.test/1\n乙｜https://b.test/2\n壞的｜javascript:alert(1)\n';
 const line = '這一行剛好二十個字用來湊滿內文的字數喔', para = [line, line, line, line].join('，');
-const good = '<!-- ' + JSON.stringify({ channel: '測試頻道', id: 'fffffffffff', style: 'research' }) + ' -->\n【這是一個長度剛好的直述句標題】\n\n有人問 3 件事？\n第二行\n\n' + Array(13).fill(para).join('\n\n') + '\n\n' + refs;
+const good = '<!-- ' + JSON.stringify({ channel: '測試頻道', id: 'fffffffffff', style: 'research' }) + ' -->\n【這是一個長度剛好的直述句標題】\n\n有人問 3 件事？\n第二行\n\n' + Array(10).fill(para).join('\n\n') + '\n\n' + refs;
 const f = S.parse(good);
-assert.deepStrictEqual([f.title, f.lead, f.blocks[0].p, f.blocks.length, f.refs.map(r => r.url)], ['這是一個長度剛好的直述句標題', '有人問 3 件事？第二行', '有人問 3 件事？\n第二行', 14, ['https://www.youtube.com/watch?v=fffffffffff', 'https://a.test/1', 'https://b.test/2']]);
+assert.deepStrictEqual([f.title, f.lead, f.blocks[0].p, f.blocks.length, f.refs.map(r => r.url)], ['這是一個長度剛好的直述句標題', '有人問 3 件事？第二行', '有人問 3 件事？\n第二行', 11, ['https://www.youtube.com/watch?v=fffffffffff', 'https://a.test/1', 'https://b.test/2']]);
 put('notes/watch/f.md', good);
 put('state/watch.json', JSON.stringify({ seen: { fffffffffff: { file: 'notes/watch/f.md', slot: '2026-12-25' } } }));
 S({ OUT: out, ROOT: root, SITE: 'https://x.test', now: Date.parse('2026-12-26T08:00:00+08:00'), write: (l, p) => { pages[p.path] = p; }, head: (c, x, l) => x + l, esc, crumbs: x => x, dateText: d => d });
@@ -71,7 +71,7 @@ assert.ok(/第一手文件/.test(D.issues(flow, proof.replace('原文讀過', '�
 bad('\n\n' + para, '\n\n![說明](1.gif)\n\n' + para, /圖的寫法不對/); bad('\n\n' + para, '\n\n◆ 小標\n\n![說明](1.webp)\n\n' + para, /不要小標/); assert.deepStrictEqual(D.issues(flow.replace('\n\n' + para, '\n\n![說明](1.webp)\n\n' + para), proof, 'fffffffffff'), []);
 bad('3 件', '4 件', /找不到：4/); bad('3 件', '3 件', /找不到：3/, '13、30、3.5'); bad('第二行', '這支影片說', /不要提到影片/); bad('第二行', '測試頻道', /不要提到影片/);
 bad('，第二行', '\n\n◆ 小標', /小標/); bad('第二行', '第二行。', /句號/); bad('？，第二行', '。第二行', /不要句號/); bad('？，第二行', '？\n第二行', /不要斷行/); bad(para, para.replace(/，/g, ''), /沒有逗號/); bad(para, Array(4).fill(para).join('，'), /超過 180 字/); bad('https://b.test/2', 'https://www.a.test/2', /2 個不同網站/);
-bad('直述句標題', '直述句標題？', /標題/); bad(Array(12).fill(para).join('\n\n'), line, /內文要/); bad('watch?v=fffffffffff', 'watch?v=x', /原影片/);
+bad('直述句標題', '直述句標題？', /標題/); bad(Array(9).fill(para).join('\n\n'), line, /內文要/); bad(para, Array(4).fill(para).join('\n\n'), /內文要/); bad('watch?v=fffffffffff', 'watch?v=x', /原影片/);
 assert.ok(/沒有查證紀錄/.test(D.issues(flow, '', 'fffffffffff').join()));
 // 2026-12-29 自己評分：每句都補「它」、每段都用連接詞開頭是翻譯腔；別人的原話不算；他說「像」的那段要過
 { const it = flow.split(line).join('它這一行剛好二十個字用來湊滿它的字數'); assert.ok(/翻譯腔，代名詞/.test(D.issues(it, proof, 'fffffffffff').join())); } { const it = flow.split(line).join('不過所以這一行剛好二十個字用來湊滿'); assert.ok(/翻譯腔，連接詞/.test(D.issues(it, proof, 'fffffffffff').join())); }

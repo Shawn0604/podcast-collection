@@ -1,9 +1,8 @@
 [
- {"kind": "cover", "title": ["供應商出錢", "客戶再跟它買"], "sub": ["二十幾年前有人做過"], "main": "dc", "side": ["money"], "src": "來源：美國上訴法院 2009 年判決、亞馬遜季報"},
- {"kind": "bars", "title": ["朗訊要客戶買的軟體", "不到 9 天變成 5 倍多"], "items": [{"name": "一開始提的", "value": "2500 萬", "n": 25}, {"name": "最後買的", "value": "1.35 億", "n": 135, "hot": true}, {"name": "真的有用的", "value": "不到 2000 萬", "n": 20}], "src": "單位美元，來源：美國上訴法院 2009 年判決"},
- {"kind": "flow", "title": ["朗訊借錢給客戶", "客戶拿來買朗訊的貨"], "items": [{"prop": "money", "name": "朗訊借錢", "note": "兩次 20 億額度"}, {"prop": "office", "name": "Winstar", "note": "大部分跟朗訊買"}, {"prop": "box", "name": "朗訊記成營收", "note": "有些貨沒出倉庫", "hot": true}], "src": "單位美元，來源：美國上訴法院 2009 年判決"},
- {"kind": "flow", "title": ["亞馬遜投資客戶", "客戶簽約租它的機器"], "items": [{"prop": "money", "name": "亞馬遜投資", "note": "前 9 個月 600 億"}, {"prop": "ai", "name": "兩家 AI 公司", "note": "機器不夠用"}, {"prop": "dc", "name": "租亞馬遜的機器", "note": "簽約至少 2480 億", "hot": true}], "src": "單位美元，來源：亞馬遜季報、Anthropic 上市申請文件"},
- {"kind": "bars", "title": ["Anthropic 要付出去的", "比客戶簽給它的多很多"], "items": [{"name": "要付給供應商", "value": "9009 億", "n": 9009, "hot": true}, {"name": "客戶簽約要付它", "value": "138 億", "n": 138}], "src": "多年合計，單位美元，來源：Anthropic 上市申請文件"},
- {"kind": "flow", "title": ["用 AI 的人變少", "兩件壞事會一起來"], "items": [{"prop": "people", "name": "用的人變少"}, {"prop": "ai", "name": "AI 公司", "note": "付不出租金"}, {"prop": "dc", "name": "退回來的機器", "note": "別家也不想租", "hot": true}], "src": "這是推論，還沒有發生"},
- {"kind": "bars", "title": ["亞馬遜買的設備", "大多還沒簽下去"], "items": [{"name": "過去 12 個月", "value": "2107 億", "n": 2107}, {"name": "2027 年已簽", "value": "639 億", "n": 639, "hot": true}, {"name": "2028 年已簽", "value": "252 億", "n": 252}], "src": "單位美元，來源：亞馬遜 2026 年第三季季報"}
+ {"kind":"cover","title":["亞馬遜出錢","客戶再租它的機器"],"sub":["朗訊以前也這樣做過"],"main":"dc","side":["money"],"src":"來源：亞馬遜季報、美國上訴法院判決"},
+ {"kind":"flow","title":["亞馬遜投資客戶","客戶簽約租它的機器"],"items":[{"prop":"money","name":"亞馬遜投資","note":"前 9 個月 600 億"},{"prop":"ai","name":"兩家 AI 公司","note":"機器不夠用"},{"prop":"dc","name":"租亞馬遜的機器","note":"簽約至少 2480 億","hot":true}],"src":"單位美元，來源：亞馬遜季報、Anthropic 上市申請文件"},
+ {"kind":"flow","title":["朗訊借錢給客戶","客戶拿來買朗訊的貨"],"items":[{"prop":"money","name":"朗訊借錢","note":"兩次 20 億額度"},{"prop":"office","name":"Winstar","note":"大部分跟朗訊買"},{"prop":"box","name":"朗訊記成營收","note":"有些貨沒出倉庫","hot":true}],"src":"單位美元，來源：美國上訴法院 2009 年判決"},
+ {"kind":"bars","title":["朗訊要客戶買的軟體","不到 9 天變成 5 倍多"],"items":[{"name":"一開始提的","value":"2500 萬","n":25},{"name":"最後買的","value":"1.35 億","n":135,"hot":true},{"name":"真的有用的","value":"不到 2000 萬","n":20}],"src":"單位美元，來源：美國上訴法院 2009 年判決"},
+ {"kind":"bars","title":["Anthropic 要付出去的","比客戶簽給它的多很多"],"items":[{"name":"要付給供應商","value":"9009 億","n":9009,"hot":true},{"name":"客戶簽約要付它","value":"138 億","n":138}],"src":"多年合計，單位美元，來源：Anthropic 上市申請文件"},
+ {"kind":"bars","title":["亞馬遜買的設備","大多還沒簽下去"],"items":[{"name":"過去 12 個月","value":"2107 億","n":2107},{"name":"2027 年已簽","value":"639 億","n":639,"hot":true},{"name":"2028 年已簽","value":"252 億","n":252}],"src":"單位美元，來源：亞馬遜 2026 年第三季季報"}
 ]

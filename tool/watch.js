@@ -31,7 +31,7 @@ const MAX_CHUNKS = 6;           // 最多看 2 小時
 const TOK_PER_SEC = 92;         // 低解析度每秒影片約 92 token（實測 10 分鐘 5.5 萬）
 const SITE = 'https://fiveminute.today';
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
-const SET = Object.assign({ post_hour: 7, words: [1000, 1500], max_age_days: 7, min_minutes: 3 }, (readJSON(CH_FILE, {}) || {}).settings);
+const SET = Object.assign({ post_hour: 7, words: [600, 1000], max_age_days: 7, min_minutes: 3 }, (readJSON(CH_FILE, {}) || {}).settings);
 const MIN_LEN = SET.min_minutes * 60;  // 太短當作短片，不整理
 const MAX_AGE_DAYS = SET.max_age_days;  // 太舊的不補
 const MAX_TRIES = 3;            // 同一支失敗 3 次就放棄並私訊
