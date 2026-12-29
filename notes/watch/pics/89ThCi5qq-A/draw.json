@@ -1,0 +1,8 @@
+[
+ {"kind": "cover", "title": ["AI 資料中心的錢", "誰在先墊"], "sub": ["從退休金到輝達"], "main": "dc", "side": ["money"], "src": "來源：Meta、CoreWeave、甲骨文、輝達財報"},
+ {"kind": "flow", "title": ["AI 資料中心的錢", "一層一層往下借"], "items": [{"prop": "people", "name": "退休金", "note": "和保險公司"}, {"prop": "office", "name": "私募信貸", "note": "和債券，變貴", "hot": true}, {"prop": "paper", "name": "殼公司", "note": "和新雲借錢"}, {"prop": "chip", "name": "輝達", "note": "和伺服器代工"}], "src": "示意圖，來源：摩根士丹利、Meta、CoreWeave 季報"},
+ {"kind": "timeline", "title": ["債券借到 2049 年", "租約首期只有 4 年"], "items": [{"prop": "paper", "name": "債券發行", "note": "2025/10"}, {"prop": "dc", "name": "租約開始", "note": "2029 年"}, {"prop": "gate", "name": "可以不續租", "note": "2033 年", "hot": true}, {"prop": "money", "name": "債券到期", "note": "2049 年"}], "src": "來源：Meta 2026 年第三季季報、IFR"},
+ {"kind": "bars", "title": ["Meta 兩個合資案", "最多可能損失多少"], "items": [{"name": "殘值擔保", "value": "415 億", "n": 415, "hot": true}, {"name": "租約承諾", "value": "185 億", "n": 185}, {"name": "股權帳面", "value": "47 億", "n": 47}], "src": "單位美元，來源：Meta 2026 年第三季季報"},
+ {"kind": "bars", "title": ["CoreWeave 每收 100 元", "要付多少利息"], "items": [{"name": "營收", "value": "100 元", "n": 100}, {"name": "利息", "value": "23 元", "n": 23, "hot": true}], "src": "2026 年第三季，來源：CoreWeave 季報"},
+ {"kind": "bars", "title": ["甲骨文延後的", "1100 億美元從哪來"], "items": [{"name": "客戶預付", "value": "400 億", "n": 400}, {"name": "客戶自備硬體", "value": "450 億", "n": 450, "hot": true}, {"name": "供應商融資", "value": "250 億", "n": 250}], "src": "單位美元，來源：甲骨文 2026/12/14 財報新聞稿"}
+]
