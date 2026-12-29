@@ -73,8 +73,7 @@ const socialPics = (ROOT, id) => { const d = path.join(ROOT, 'notes/watch/pics',
 
 // 後台〈製作方式〉的資料：規範（research/supply-style.json）＋現在的設定＋範本那篇的圖。tool/admin_bundle.js 部署時放進 bot.json
 function style(ROOT) {
-  const J = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')), s = J('research/supply-style.json'), set = J('data/watch/channels.json').settings, [lo, hi] = set.words, { COLOR, MAX_CHARS, DEMO } = require('./supply_art');
-  s.write.forEach(x => { x.r = x.r.replace('{lo}', lo).replace('{hi}', hi); });
+  const J = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')), s = J('research/supply-style.json'), set = J('data/watch/channels.json').settings, { COLOR, MAX_CHARS, DEMO } = require('./supply_art');
   s.draw.forEach(x => { x.r = x.r.replace('{chars}', MAX_CHARS); });
   s.color = s.color.map(([t, k, use]) => ({ t, hex: COLOR[k], use }));
   const ver = f => crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, picFile(DEMO, f)))).digest('hex').slice(0, 8);

@@ -1,6 +1,8 @@
 [
- {"kind":"cover","title":["美國缺的雷射材料","卡在出口許可"],"sub":["工廠全部在中國"],"main":"factory","side":["gate"],"src":"來源：AXT 年報、2026/10 法說會"},
- {"kind":"timeline","title":["AXT 從加州搬到北京"],"items":[{"prop":"factory","name":"加州創立","note":"1986 年"},{"prop":"truck","name":"開始搬","note":"1998 年"},{"prop":"land","name":"全部搬完","note":"2004 年"},{"prop":"gate","name":"出口要許可","note":"2025 年","hot":true}],"src":"來源：East Bay Express 2004、AXT 年報"},
- {"kind":"bars","title":["AXT 今年第三季","賣到哪裡"],"items":[{"name":"全部","value":"7340 萬","n":7340},{"name":"中國","value":"4030 萬","n":4030},{"name":"北美","value":"70 萬","n":70,"hot":true}],"src":"單位美元，來源：AXT 2026/9 季報（FourWeekMBA 引）"},
- {"kind":"conflict","title":["AXT 夾在中間"],"items":[{"prop":"gate","name":"中國","value":"每張訂單要許可"},{"prop":"factory","name":"AXT"},{"prop":"paper","name":"Coherent","value":"拿不到可以解約"}],"src":"解約從 2027 年第一季起，來源：供應合約 2026/6/25"}
+ {"kind":"cover","title":["AI 缺的雷射","卡在哪一關"],"sub":["從銦到資料中心"],"main":"chip","side":["gate"],"src":"來源：Lumentum、Coherent、AXT 法說會"},
+ {"kind":"flow","title":["雷射的供應鏈","每一段都很集中"],"items":[{"prop":"land","name":"銦","note":"中國約七成"},{"prop":"factory","name":"磷化銦基板","note":"三家約九成","hot":true},{"prop":"chip","name":"雷射晶片","note":"少數大廠"},{"prop":"dc","name":"資料中心"}],"src":"來源：Tom's Hardware、與非網、TrendForce"},
+ {"kind":"bars","title":["磷化銦基板的產能","三家占了約九成"],"items":[{"name":"住友電工","value":"42%","n":42},{"name":"AXT","value":"36%","n":36,"hot":true},{"name":"JX 金屬","value":"13%","n":13}],"src":"來源：與非網 2026/8/19"},
+ {"kind":"flow","title":["錢一路付到上游","先付才有產能"],"items":[{"prop":"dc","name":"一家客戶","note":"頭期款 1 億"},{"prop":"chip","name":"Lumentum","note":"付 4350 萬"},{"prop":"factory","name":"AXT","note":"保留到 2031 年","hot":true}],"src":"單位美元，來源：Lumentum 2026/9 季報、AXT 公告"},
+ {"kind":"timeline","title":["雷射廠先開出來","基板廠比較慢"],"items":[{"prop":"factory","name":"蘇黎世廠","note":"2027 上半年"},{"prop":"site","name":"美國北卡廠","note":"2028 年初"},{"prop":"land","name":"住友基板","note":"2028 年度","hot":true},{"prop":"land","name":"JX 基板","note":"2030 年度","hot":true}],"src":"來源：各公司公告、TrendForce"},
+ {"kind":"bars","title":["AXT 今年第三季","賣到哪裡"],"items":[{"name":"全部","value":"7340 萬","n":7340},{"name":"中國","value":"4030 萬","n":4030},{"name":"北美","value":"70 萬","n":70,"hot":true}],"src":"單位美元，來源：AXT 2026/9 季報（FourWeekMBA 引）"}
 ]

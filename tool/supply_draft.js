@@ -34,10 +34,10 @@ function repeated(a, b) { for (let i = 0; i + SAME <= a.length; i++) { const s =
 
 function issues(md, research, id, past = []) {
   const out = [], a = supply.parse(md), text = a.blocks.map(b => b.p || b.h || (b.ul || []).join('\n')).join('\n'), n = text.replace(/\s/g, '').length;
-  const [lo, hi] = W.SET.words;
+  // 不限字數（使用者 2026-12-29：「我希望不要有字數的限制，重點是要完全理解這個供應鏈」）
   if (!a.title) out.push('第一行要是【標題】');
   else if (a.title.length < 12 || a.title.length > 28 || /[？?！!]/.test(a.title)) out.push('標題要 12–28 字的直述句（現在 ' + a.title.length + ' 字）');
-  if (n < lo || n > hi) out.push('內文要 ' + lo + '–' + hi + ' 字（現在 ' + n + ' 字）');
+  if (!n) out.push('還沒有內文');
   // 使用者 2026-12-28：「我認為應該要是一個文章」，看過無人車那篇後說「這個可以，請你以這個做為規範」。更早的文章有小標，留著不動
   if (a.blocks.some(b => b.ul || b.h)) out.push('不要小標（◆）和列點（・），從頭到尾寫成一篇');
   if (/!\[/.test(text)) out.push('圖的寫法不對，單獨一行 ![替代文字](1.webp)');
