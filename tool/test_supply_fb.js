@@ -17,7 +17,7 @@ const fresh = withD => {
 let calls, up, dms, logs, reply;
 global.fetch = async (u, o) => { up.push([...o.body.keys()].join()); return { ok: true, status: 200, json: async () => ({ id: 'photo' + up.length }) }; };
 let site = () => true;
-const go = (st, now) => F.run(st, { now, online: async a => site(a), page: { id: 'P', token: 'tk' }, tell: async m => { dms.push(m); }, log: async (...a) => { logs.push(a); },
+const go = (st, now) => F.run(st, { now, online: async a => site(a), pages: { main: { id: 'P', token: 'tk' }, morning: { id: 'M', token: 'mk' } }, tell: async m => { dms.push(m); }, log: async (...a) => { logs.push(a); },
   fb: { GRAPH: 'https://g', call: async (m, u, p) => { calls.push([m, u, p]); const r = reply && reply(m, u, p); if (r instanceof Error) throw r; return r || (m === 'GET' ? { data: [] } : { id: 'P_' + calls.length }); } } });
 const reset = () => { calls = []; up = []; dms = []; logs = []; reply = null; };
 const feed = () => calls.filter(c => c[0] === 'POST' && /\/feed$/.test(c[1]));
@@ -61,6 +61,15 @@ const feed = () => calls.filter(c => c[0] === 'POST' && /\/feed$/.test(c[1]));
     page(200, '<h1><span>標題</span> b</h1><p>第一段，接著講</p><figure></figure><p>第二段</p>'); assert.strictEqual(await F.online(a), true);
     page(200, '<h1>標題 b</h1><p>第一段，接著講</p>'); assert.strictEqual(await F.online(a), false); page(404, ''); assert.strictEqual(await F.online(a), false);
     page(503, ''); await assert.rejects(F.online(a), /503/); global.fetch = f; }
+  // 換粉專：排在舊粉專、還沒發的撤掉，改排到新粉專，兩邊用各自的權杖；已經發在舊粉專的照樣用舊的補留言，不會重發
+  const cfg = page => put('data/watch/channels.json', JSON.stringify({ settings: { fb: { on: true, page, hour: 18, first: [ids[1]] } } }));
+  st = fresh(); reset(); await go(st, T('28T07:10')); const old = st.seen[ids[1]].fb.post; cfg('morning'); reset(); await go(st, T('28T09:00'));
+  assert.deepStrictEqual(calls.filter(c => c[2].method === 'delete').map(c => [c[1], c[2].access_token]), [['https://g/' + old, 'tk']]);
+  assert.ok(feed().length === 1 && feed()[0][1] === 'https://g/M/feed' && feed()[0][2].access_token === 'mk' && st.seen[ids[1]].fb.page === 'morning' && /早晨日報/.test(dms[0]));
+  reset(); await go(st, T('28T10:00')); assert.strictEqual(calls.length, 0);
+  st = fresh(); st.seen[ids[1]].fb = { day: '2026-12-28', at: new Date(T('28T18:00')).toISOString(), v: 'x', post: 'P_9' }; cfg('morning'); reset(); reply = (m, u) => m === 'GET' && !/_posts$/.test(u) ? { is_published: true } : null;
+  await go(st, T('28T18:20')); assert.ok(calls.every(c => c[2].access_token === 'tk') && calls.some(c => /\/comments$/.test(c[1])) && !feed().length);
+  cfg('main');
   // 太晚才跑到：21 點前直接發，之後留到明天；關掉就不發
   st = fresh(); reset(); await go(st, T('28T17:55')); assert.ok(feed()[0][2].scheduled_publish_time === undefined && feed()[0][2].published === undefined);
   st = fresh(); reset(); await go(st, T('28T21:30')); assert.strictEqual(feed().length, 0);

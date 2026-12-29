@@ -2517,7 +2517,7 @@ function renderHow() {
   main.querySelectorAll('[data-go]').forEach(a => { a.onclick = () => show(a.dataset.go); });
 }
 
-// ===== 供應鏈分析（2026-12-20 開始時叫「早晨日報」，發在粉專；2026-12-23 起文章放在網站 /supply/，粉專停發）=====
+// ===== 供應鏈分析（2026-12-20 開始時叫「早晨日報」，發在粉專；2026-12-23 起文章放在網站 /supply/，2026-12-30 起每天再發一篇到早晨日報）=====
 // 頁首切換「早上五分鐘／供應鏈分析」頂條切換，左邊選單換成自己的頁面：首頁、排程、文章、追蹤頻道、設定。
 // 資料：GET /admin/api/morning（lib/morning_data.mjs）：網站上的文章、排好還沒上線的、追蹤頻道最近的影片和處理狀態、watch.yml 執行紀錄。
 // 設定讀 data/watch/channels.json 的 settings（tool/watch.js 照同一份跑）
@@ -2552,6 +2552,7 @@ const mViews = async () => { if (!STORE.reach) { pull('reach').then(() => { if (
   return ((await get('reach')).pages || []).filter(p => /^\/supply(\/|$)/.test(p.title)); };
 // Facebook 那一篇（tool/supply_fb.js 每天排一篇）：一句話的狀態
 const FB_STATE = { set: ['active', '已排好'], posted: ['active', '已發出'], off: ['', '不發這篇'] };
+const FB_PAGE = { main: '早上五分鐘', morning: '早晨日報' };
 const fbLink = x => x.post ? ' <a class="lnk" href="https://www.facebook.com/' + esc(x.post) + '" target="_blank" rel="noopener">看貼文 ↗</a>' : '';
 const fbRead = x => '<button type="button" class="mo-rd" data-read="' + esc(x.slot) + '">' + esc(x.head) + '</button>';
 function fbBanner(f) {
@@ -2647,7 +2648,7 @@ async function renderMQueue(force) {
     + (fb ? '<li>Facebook 每天 ' + mSlotTxt(fb.hour) + ' 發一篇，先寫好的先發，發出前會再查一次內容有沒有過期</li><li>Facebook 發的每一篇，網站和後台都有同一篇，網站上還沒有的不會發</li><li>哪天沒寫出新的，就用排隊的文章補上，不是供應鏈題目的兩篇排最後</li><li>某一篇不想發：在 Meta 商業套件刪掉那則排程，不會再排回去</li>' : '')
     + '<li>想改寫：跟 Claude 說哪一篇就好，已經排好的貼文會跟著換</li></ul></div>';
   const fbRow = (x, tag, link) => '<li><button type="button" data-read="' + esc(x.slot) + '"><span class="mo-fw">' + mWhen(x.at) + '</span><b>' + esc(x.head) + '</b><span class="tag ' + tag[0] + '">' + tag[1] + '</span><i aria-hidden="true">›</i></button>' + (link || '') + '</li>';
-  const fbCard = !fb ? '' : '<div class="card"><h2>Facebook　<span class="note">早上五分鐘粉專・每天 ' + mSlotTxt(fb.hour) + '</span></h2>' + (fb.on ? '' : '<p>目前關掉，不會發</p>') + '<ul class="mo-fb">'
+  const fbCard = !fb ? '' : '<div class="card"><h2>Facebook　<span class="note">' + (FB_PAGE[fb.page] || '早上五分鐘') + '粉專・每天 ' + mSlotTxt(fb.hour) + '</span></h2>' + (fb.on ? '' : '<p>目前關掉，不會發</p>') + '<ul class="mo-fb">'
     + (fb.today ? fbRow(fb.today, FB_STATE[fb.today.state], fb.today.state === 'posted' ? fbLink(fb.today) : '') : '')
     + fb.queue.map(x => fbRow(x, ['pending', '排隊中'])).join('') + '</ul>'
     + (fb.queue.length ? '' : '<p class="note">後面沒有排隊的文章，寫好下一篇會自動接上</p>') + '</div>';
@@ -2671,7 +2672,7 @@ async function renderMPosts(force) {
   // Facebook 每篇的成績（tool/reach.js 歸成 type supply）
   const rp = ((STORE.reach || {}).posts || (v ? ((await get('reach')).posts || []) : [])).filter(x => x.type === 'supply'), fp = (m.fb || {}).posted || [];
   const fbT = !fp.length ? '' : '<div class="card"><h2>Facebook　<span class="note">每篇的觀看</span></h2><div style="overflow:auto"><table class="mo-t"><tr><th>發出</th><th>文章</th><th>觀看</th></tr>' + fp.map(x => { const r = rp.find(y => y.item === x.post || y.title === x.head);
-    return '<tr><td class="nw">' + mDayTxt(x.at) + '</td><td>' + fbRead(x) + fbLink(x) + '</td><td>' + (r ? nfmt(r.views) : '還沒有') + '</td></tr>'; }).join('') + '</table></div></div>';
+    return '<tr><td class="nw">' + mDayTxt(x.at) + '</td><td>' + fbRead(x) + fbLink(x) + '</td><td>' + (r ? nfmt(r.views) : x.page === 'morning' ? '早晨日報沒有統計' : '還沒有') + '</td></tr>'; }).join('') + '</table></div></div>';
   main.innerHTML = '<h1>文章</h1>' + table + fbT + vw;
   spWire();
 }
@@ -2733,8 +2734,7 @@ async function renderMSet(force) {
   const post = '<div class="card"><h2>上線</h2>' + kv([
     ['時間', '每天 ' + mSlotTxt(s.post_hour) + ' 起'], ['一天最多', s.per_day + ' 篇'], ['找新片', '每 ' + s.check_every_hours + ' 小時'],
     ['不整理', 'Shorts、' + s.min_minutes + ' 分鐘以下、超過 ' + s.max_age_days + ' 天的舊片'], ['放在哪裡', '<a href="/supply/" target="_blank" rel="noopener">fiveminute.today/supply ↗</a>'], ['查證撰稿', '每天 ' + mSlotTxt(5) + ' 左右，一次一篇'], ['上線之前', '排好就私訊 Telegram，附全文']]) + '</div>';
-  const F = s.fb, page = (F ? '<div class="card"><h2>Facebook</h2>' + kv([['發文', F.on ? '每天 ' + mSlotTxt(F.hour) + '，一篇' : '目前關掉'], ['發到哪裡', '早上五分鐘粉專'], ['內容', '跟網站同一篇，附正方形的圖'], ['資料來源', '放在第一則留言'], ['發之前', '當天早上再查一次有沒有過期'], ['想停掉或換時間', '跟 Claude 說']]) + '</div>' : '')
-    + '<div class="card"><h2>舊粉專「早晨日報」</h2><p style="margin:0">2026/12/23 起不再發文，之前的貼文都還在</p></div>';
+  const F = s.fb, page = (F ? '<div class="card"><h2>Facebook</h2>' + kv([['發文', F.on ? '每天 ' + mSlotTxt(F.hour) + '，一篇' : '目前關掉'], ['發到哪裡', (FB_PAGE[F.page] || '早上五分鐘') + '粉專'], ['內容', '跟網站同一篇，附正方形的圖'], ['資料來源', '放在第一則留言'], ['發之前', '當天早上再查一次有沒有過期'], ['想停掉或換時間', '跟 Claude 說']]) + '</div>' : '');
   const guide = '<div class="card"><h2>文章和圖怎麼做</h2><p style="margin:0">寫法、配圖和各平台的尺寸都在<a class="lnk" data-go="mguide">製作方式</a></p></div>';
   main.innerHTML = '<h1>設定</h1><div class="grid g2">' + post + '<div>' + guide + page + '</div></div>';
   main.querySelectorAll('[data-go]').forEach(a => { a.onclick = () => show(a.dataset.go); });

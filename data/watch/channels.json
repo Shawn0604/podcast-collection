@@ -1,5 +1,5 @@
 {
-  "_說明": "〈供應鏈分析〉（網站 /supply/，2026-12-23 起不再發粉專）的設定與追蹤的 YouTube 頻道。tool/watch.js 照這裡跑，後台〈供應鏈分析 › 設定〉也讀這一份（使用者 2026-12-20：先做硅谷101 和滢洁投資圈，這兩位最喜歡）",
+  "_說明": "〈供應鏈分析〉（網站 /supply/，2026-12-30 起 settings.fb.page 決定發到哪個粉專，morning＝早晨日報、main＝早上五分鐘）的設定與追蹤的 YouTube 頻道。tool/watch.js 照這裡跑，後台〈供應鏈分析 › 設定〉也讀這一份（使用者 2026-12-20：先做硅谷101 和滢洁投資圈，這兩位最喜歡）",
   "settings": {
     "post_hour": 7,
     "per_day": 1,
@@ -10,6 +10,7 @@
     "image": "thumbnail",
     "fb": {
       "on": true,
+      "page": "morning",
       "hour": 18,
       "first": ["q1nro25M6wI", "nuD-P-AFjG0"],
       "last": ["QHU1URoa2JQ", "CzFFCSy1aro"]

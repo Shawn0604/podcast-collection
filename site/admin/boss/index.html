@@ -9,7 +9,7 @@
   - 五個分頁：今天（時間表）、數據（早上五分鐘＋供應鏈分析）、求職、英文、勵志。
   - 在 /admin 底下，和後台一樣由 Cloudflare Access 擋住，只有擁有者進得來。
   - 時間表：/admin/timeline.js 的 dayTimeline（和後台〈發文時間表〉同一份排程與判斷），資料是 /admin/api/overview（社群紀錄、寄送紀錄）＋ reach（標題、觀看）。
-    供應鏈分析（網站 /supply/ 的文章，12-23 起不發粉專）讀 /admin/api/morning。排程失敗的工作（/admin/api/jobs）列在最上面，可以直接重跑（POST /admin/api/rerun）。
+    供應鏈分析（網站 /supply/ 的文章，12-30 起發到早晨日報粉專）讀 /admin/api/morning。排程失敗的工作（/admin/api/jobs）列在最上面，可以直接重跑（POST /admin/api/rerun）。
   - 求職：/admin/api/career（後台代讀「求職投遞紀錄」試算表，帶 CAREER_KEY 才有每一筆紀錄）。
   - 英文：每天一支短聽力（/admin/api/english，tool/english.js 換），喜歡／不對味 POST 回去調口味。
   - 勵志：2026-12-23 從使用者 3849 支抖音收藏裡挑出來、講得出結論的（motivation.json，靜態檔，一樣在 Access 後面），一次一張字卡，每天一張新的。
