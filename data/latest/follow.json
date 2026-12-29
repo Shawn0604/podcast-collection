@@ -1,6 +1,6 @@
 {
- "fetched_at": "2026-12-29T03:42:14.350Z",
- "date": "2026-12-29",
+ "fetched_at": "2026-12-29T23:35:06.869Z",
+ "date": "2026-12-30",
  "seed_run": false,
  "active": {
   "markets": 28,
@@ -42,6 +42,14 @@
   ],
   "pod:macromicro": [
    {
+    "id": "pod|pod:macromicro|房市特輯 ft.樂居科技｜房市大寬鬆時代來了嗎？",
+    "title": "房市特輯 ft.樂居科技｜房市大寬鬆時代來了嗎？",
+    "url": "https://player.soundon.fm/p/d2aab16c-3a70-4023-b52b-e50f07852ecd/episodes/332ed4ad-fd41-4954-8bd6-24509162054c",
+    "minutes": 43,
+    "published": "2026-12-29T23:00:00.000Z",
+    "first_seen": "2026-12-30"
+   },
+   {
     "id": "pod|pod:macromicro|聖誕特輯 ｜ 2027 是 AI 行情轉折奇點嗎？",
     "title": "聖誕特輯 ｜ 2027 是 AI 行情轉折奇點嗎？",
     "url": "https://player.soundon.fm/p/d2aab16c-3a70-4023-b52b-e50f07852ecd/episodes/708d049d-b985-46e2-9404-7625662d6168",
@@ -58,24 +66,16 @@
     "minutes": 70,
     "published": "2026-12-28T09:00:00.000Z",
     "first_seen": "2026-12-29"
-   },
-   {
-    "id": "pod|pod:oddlots|Danny Meyer on What It Takes to Scale a Restaurant",
-    "title": "Danny Meyer on What It Takes to Scale a Restaurant",
-    "url": "https://omny.fm/shows/odd-lots/danny-meyer-on-what-it-takes-to-scale-a-restaurant",
-    "minutes": 54,
-    "published": "2026-12-25T09:00:00.000Z",
-    "first_seen": "2026-12-26"
    }
   ],
-  "pod:bigtech": [
+  "pod:iltb": [
    {
-    "id": "pod|pod:bigtech|2026 In Review: It Really Was The Year Of Agents!",
-    "title": "2026 In Review: It Really Was The Year Of Agents!",
-    "url": "https://www.bigtechnology.com/",
-    "minutes": 32,
-    "published": "2026-12-25T16:00:00.000Z",
-    "first_seen": "2026-12-26"
+    "id": "pod|pod:iltb|Max Levchin on the PayPal Mafia, Building Affirm, and AI's Blind Spot - [Invest Like the Best, EP.507]",
+    "title": "Max Levchin on the PayPal Mafia, Building Affirm, and AI's Blind Spot - [Invest Like the Best, EP.507]",
+    "url": "https://colossus.com/episode/return-on-ideas/",
+    "minutes": 73,
+    "published": "2026-12-29T13:00:00.000Z",
+    "first_seen": "2026-12-30"
    }
   ],
   "pod:20vc": [
@@ -90,6 +90,14 @@
   ],
   "pod:monetary": [
    {
+    "id": "pod|pod:monetary|The AI Boom Will End in Tears (Just Not in 2027) | Luca Paolini | Pictet Asset Management",
+    "title": "The AI Boom Will End in Tears (Just Not in 2027) | Luca Paolini | Pictet Asset Management",
+    "url": "",
+    "minutes": 52,
+    "published": "2026-12-29T14:00:00.000Z",
+    "first_seen": "2026-12-30"
+   },
+   {
     "id": "pod|pod:monetary|16 Trades For 2027 Beyond AI (From Stockpicking Team up 109%) | Aurelion Research’s Léo-Pierre Trudel",
     "title": "16 Trades For 2027 Beyond AI (From Stockpicking Team up 109%) | Aurelion Research’s Léo-Pierre Trudel",
     "url": "",
@@ -100,20 +108,20 @@
   ],
   "pod:a16z": [
    {
+    "id": "pod|pod:a16z|REPLAY: Designing a Culture of Reinvention [2020]",
+    "title": "REPLAY: Designing a Culture of Reinvention [2020]",
+    "url": "https://a16z.simplecast.com/episodes/replay-designing-a-culture-of-reinvention-2020-bZn_U6zv",
+    "minutes": 43,
+    "published": "2026-12-29T11:00:00.000Z",
+    "first_seen": "2026-12-30"
+   },
+   {
     "id": "pod|pod:a16z|REPLAY: Mellody Hobson and Ben Horowitz Talk Investing, Career, and Star Wars! [2016]",
     "title": "REPLAY: Mellody Hobson and Ben Horowitz Talk Investing, Career, and Star Wars! [2016]",
     "url": "https://a16z.simplecast.com/episodes/replay-mellody-hobson-and-ben-horowitz-talk-investing-career-and-star-wars-2016-Oyeh0hmU",
     "minutes": 62,
     "published": "2026-12-28T11:00:00.000Z",
     "first_seen": "2026-12-29"
-   },
-   {
-    "id": "pod|pod:a16z|REPLAY: Inside Apple Software Design [2019]",
-    "title": "REPLAY: Inside Apple Software Design [2019]",
-    "url": "https://a16z.simplecast.com/episodes/replay-inside-apple-software-design-2019-jO_ntedM",
-    "minutes": 97,
-    "published": "2026-12-25T11:00:00.000Z",
-    "first_seen": "2026-12-26"
    }
   ]
  },
@@ -123,8 +131,8 @@
     "id": "yt|B5EVEw_4ow4",
     "title": "一口气了解2026全球经济",
     "url": "https://www.youtube.com/watch?v=B5EVEw_4ow4",
-    "views": "134萬",
-    "ago": "1 天前",
+    "views": "163萬",
+    "ago": "2 天前",
     "first_seen": "2026-12-28"
    }
   ],
@@ -134,7 +142,7 @@
     "title": "【會員專屬 – 專題影片】網際網路 最後一塊淨土",
     "url": "https://www.youtube.com/watch?v=vYKnaK4Ej5Q",
     "views": "",
-    "ago": "13 小時前",
+    "ago": "1 天前",
     "first_seen": "2026-12-29"
    },
    {
@@ -142,82 +150,66 @@
     "title": "【會員專屬 – 專題影片】AI破窗悖論",
     "url": "https://www.youtube.com/watch?v=FUt1kxNajUw",
     "views": "",
-    "ago": "13 小時前",
+    "ago": "1 天前",
     "first_seen": "2026-12-29"
-   },
-   {
-    "id": "yt|4L2qIz7RP-8",
-    "title": "【會員專屬 – 專題影片】AI的雙重悖論",
-    "url": "https://www.youtube.com/watch?v=4L2qIz7RP-8",
-    "views": "",
-    "ago": "7 天前",
-    "first_seen": "2026-12-22"
-   },
-   {
-    "id": "yt|_cNJTI-UHPE",
-    "title": "【會員專屬 – 專題影片】當輝達不再 只是賣鏟子",
-    "url": "https://www.youtube.com/watch?v=_cNJTI-UHPE",
-    "views": "",
-    "ago": "7 天前",
-    "first_seen": "2026-12-22"
    }
   ],
   "yt:shasha77": [
    {
+    "id": "yt|Emp8duN8C2I",
+    "title": "懸賞社運領袖、攻擊喜劇演員、偷拍普通民眾⋯中國跨國鎮壓有多扯？為何一般人也可能被盯上？ft. 國際特赦組織香港海外分會 邵嵐《強者我朋友》EP 289｜志祺七七",
+    "url": "https://www.youtube.com/watch?v=Emp8duN8C2I",
+    "views": "6.7萬",
+    "ago": "12 小時前",
+    "first_seen": "2026-12-30"
+   },
+   {
     "id": "yt|JiznlCyp9gY",
     "title": "情報局長找上黑道，跑到美國暗殺作家！1984 年震驚台美的「江南案」，到底有多離譜？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=JiznlCyp9gY",
-    "views": "7.6萬",
-    "ago": "16 小時前",
+    "views": "14萬",
+    "ago": "1 天前",
     "first_seen": "2026-12-29"
    },
    {
     "id": "yt|HqWPW3e27hU",
     "title": "賣16萬輛新車到中國，卻買進超過110萬輛！歐洲最自豪的汽車業，為何被中國打到招架不住？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=HqWPW3e27hU",
-    "views": "15萬",
-    "ago": "1 天前",
+    "views": "19萬",
+    "ago": "2 天前",
     "first_seen": "2026-12-28"
    },
    {
     "id": "yt|a24OiamviwM",
     "title": "保障西藏自治、守護世界和平⋯中華民國憲法，開了多少空頭支票？改掉真的會比較好嗎？ft. 法律白話文運動 珞亦《強者我朋友》EP 288｜志祺七七",
     "url": "https://www.youtube.com/watch?v=a24OiamviwM",
-    "views": "51萬",
-    "ago": "3 天前",
+    "views": "53萬",
+    "ago": "4 天前",
     "first_seen": "2026-12-26"
    },
    {
     "id": "yt|hhy6HdGJmgA",
     "title": "貓咪吐毛球其實不正常？狗狗翹屁股可能是病了？獸醫教你從便便、嘔吐看懂毛孩的求救訊號！ft. 謝明瑞獸醫師《強者我朋友》EP 287｜志祺七七",
     "url": "https://www.youtube.com/watch?v=hhy6HdGJmgA",
-    "views": "21萬",
-    "ago": "4 天前",
+    "views": "22萬",
+    "ago": "5 天前",
     "first_seen": "2026-12-25"
    },
    {
     "id": "yt|5WlNlFGtoM0",
-    "title": "一上線就出包！資深工程師點名 AI 地雷用法！Vibe Coding 最常見的翻車原因有哪些？ft. 資深工程師 高見龍《強者我朋友》EP 286｜志祺七七",
+    "title": "Vibe Coding 出包！資深工程師點名 AI 地雷用法！Vibe Coding 最常見的翻車原因有哪些？ft. 資深工程師 高見龍《強者我朋友》EP 286｜志祺七七",
     "url": "https://www.youtube.com/watch?v=5WlNlFGtoM0",
     "views": "12萬",
-    "ago": "5 天前",
+    "ago": "6 天前",
     "first_seen": "2026-12-24"
    },
    {
     "id": "yt|jiIN4ZdYm8A",
     "title": "男友白目、婆媳爭吵⋯脆上爆紅貼文，全是「業配劇本」？引戰業配文一則多少錢？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=jiIN4ZdYm8A",
-    "views": "51萬",
-    "ago": "6 天前",
-    "first_seen": "2026-12-23"
-   },
-   {
-    "id": "yt|T6_e2S7srmY",
-    "title": "先抓人再找罪名，還用精神折磨逼認罪！在中國被消失的人，都經歷了什麼？ ft.前中國官媒主播 成蕾《強者我朋友》EP 285｜志祺七七",
-    "url": "https://www.youtube.com/watch?v=T6_e2S7srmY",
-    "views": "44萬",
+    "views": "52萬",
     "ago": "7 天前",
-    "first_seen": "2026-12-22"
+    "first_seen": "2026-12-23"
    }
   ],
   "yt:laogao": [
@@ -226,27 +218,35 @@
     "title": "【本頻道首部4K影片】加密危機 | 老高與小茉 Mr & Mrs Gao",
     "url": "https://www.youtube.com/watch?v=yziAR9Gg8cw",
     "views": "",
-    "ago": "5 天前",
+    "ago": "6 天前",
     "first_seen": "2026-12-24"
    }
   ],
   "yt:chuchushoe": [
    {
     "id": "yt|hvDfC0a0n1Q",
-    "title": "我讓 AI 看了 24 小時的《康熙來了》，只為了破解小本本！｜啾啾鞋",
+    "title": "《康熙來了》的小本本，終於可以用 AI 破解了嗎！？｜啾啾鞋",
     "url": "https://www.youtube.com/watch?v=hvDfC0a0n1Q",
-    "views": "107萬",
-    "ago": "5 天前",
+    "views": "111萬",
+    "ago": "6 天前",
     "first_seen": "2026-12-24"
    }
   ],
   "yt:joeman": [
    {
+    "id": "yt|Hf5PqF69Wu8",
+    "title": "從世界第一到全網撻伐！為何Claude被討厭👎投毒事件與地端算力的重要！MSI EdgeMesa N AI+ RTX Spark 128Gb開箱【Joeman】",
+    "url": "https://www.youtube.com/watch?v=Hf5PqF69Wu8",
+    "views": "42萬",
+    "ago": "13 小時前",
+    "first_seen": "2026-12-30"
+   },
+   {
     "id": "yt|n6pvq8KZgGQ",
     "title": "一個人的名古屋獨旅！48小時快閃！名古屋城、犬山城、鰻魚飯、紅豆吐司、味噌豬排【Joeman】",
     "url": "https://www.youtube.com/watch?v=n6pvq8KZgGQ",
-    "views": "39萬",
-    "ago": "16 小時前",
+    "views": "66萬",
+    "ago": "1 天前",
     "first_seen": "2026-12-29"
    },
    {
@@ -254,15 +254,15 @@
     "title": "記憶斷片！我竟然癲癇發作…【Joeman會員專屬】",
     "url": "https://www.youtube.com/watch?v=xrM3kLBDNy8",
     "views": "",
-    "ago": "4 天前",
+    "ago": "5 天前",
     "first_seen": "2026-12-25"
    },
    {
     "id": "yt|anlyHsF9Iag",
-    "title": "不好意思讓你懷孕！開箱超傻眼觀眾私訊！【Joeman】",
+    "title": "跟我穩聊半年結果被公開！開箱我的奇葩私訊【Joeman】",
     "url": "https://www.youtube.com/watch?v=anlyHsF9Iag",
-    "views": "75萬",
-    "ago": "4 天前",
+    "views": "77萬",
+    "ago": "5 天前",
     "first_seen": "2026-12-25"
    },
    {
@@ -270,36 +270,16 @@
     "title": "拍廢片結果拍到走心大爆哭【Joeman會員專屬】",
     "url": "https://www.youtube.com/watch?v=KI___fD4ewo",
     "views": "",
-    "ago": "6 天前",
+    "ago": "7 天前",
     "first_seen": "2026-12-23"
    },
    {
     "id": "yt|Pbnn-H8tJCA",
     "title": "開箱建文的新車！大家的薪水都買了些什麼？《工作室日常廢片ep15》【Joeman】",
     "url": "https://www.youtube.com/watch?v=Pbnn-H8tJCA",
-    "views": "116萬",
-    "ago": "6 天前",
-    "first_seen": "2026-12-23"
-   }
-  ],
-  "yt:tsaiaga": [
-   {
-    "id": "yt|CpGvbcz-ZOQ",
-    "title": "【咱ㄟ阿嬤#1】一起走回我們記憶裡的鄉下老家：嘉義縣東石鄉鰲鼓村！",
-    "url": "https://www.youtube.com/watch?v=CpGvbcz-ZOQ",
-    "views": "36萬",
-    "ago": "6 天前",
-    "first_seen": "2026-12-22"
-   }
-  ],
-  "yt:raydu": [
-   {
-    "id": "yt|NybtmmA0UvI",
-    "title": "滴妹新家裝潢心得大公開! 最後悔的設計是這個?",
-    "url": "https://www.youtube.com/watch?v=NybtmmA0UvI",
-    "views": "81萬",
+    "views": "118萬",
     "ago": "7 天前",
-    "first_seen": "2026-12-22"
+    "first_seen": "2026-12-23"
    }
   ],
   "yt:hook": [
@@ -307,8 +287,8 @@
     "id": "yt|5cviGoq_7b4",
     "title": "公開2026給最多錢的五個客戶，謝謝你們又讓我活過一年（主委加碼互互得正尾牙）｜HOOK ft. Saily eSIM",
     "url": "https://www.youtube.com/watch?v=5cviGoq_7b4",
-    "views": "86萬",
-    "ago": "1 天前",
+    "views": "103萬",
+    "ago": "2 天前",
     "first_seen": "2026-12-28"
    }
   ]
@@ -335,22 +315,22 @@
    }
   },
   "nba:gs": {
-   "record": "16-16",
-   "standing": "2nd in Pacific Division",
+   "record": "16-17",
+   "standing": "3rd in Pacific Division",
    "last": {
-    "date": "2026-12-28T01:30Z",
-    "home": true,
-    "opp": "min",
-    "opp_name": "Minnesota Timberwolves",
-    "us": "105",
-    "them": "104",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-29T02:00Z",
     "home": false,
     "opp": "phx",
     "opp_name": "Phoenix Suns",
+    "us": "107",
+    "them": "110",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-31T03:00Z",
+    "home": true,
+    "opp": "hou",
+    "opp_name": "Houston Rockets",
     "win": false
    }
   },
@@ -435,20 +415,20 @@
    }
   },
   "nba:den": {
-   "record": "18-12",
+   "record": "18-13",
    "standing": "2nd in Northwest Division",
    "last": {
-    "date": "2026-12-28T01:00Z",
-    "home": true,
-    "opp": "ind",
-    "opp_name": "Indiana Pacers",
-    "us": "125",
-    "them": "102",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-29T03:30Z",
     "home": true,
+    "opp": "min",
+    "opp_name": "Minnesota Timberwolves",
+    "us": "101",
+    "them": "113",
+    "win": false
+   },
+   "next": {
+    "date": "2026-12-31T21:00Z",
+    "home": false,
     "opp": "min",
     "opp_name": "Minnesota Timberwolves",
     "win": false
@@ -555,20 +535,20 @@
    }
   },
   "nba:min": {
-   "record": "21-12",
+   "record": "22-12",
    "standing": "1st in Northwest Division",
    "last": {
-    "date": "2026-12-28T01:30Z",
-    "home": false,
-    "opp": "gs",
-    "opp_name": "Golden State Warriors",
-    "us": "104",
-    "them": "105",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-29T03:30Z",
     "home": false,
+    "opp": "den",
+    "opp_name": "Denver Nuggets",
+    "us": "113",
+    "them": "101",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-31T21:00Z",
+    "home": true,
     "opp": "den",
     "opp_name": "Denver Nuggets",
     "win": false
@@ -595,22 +575,22 @@
    }
   },
   "nba:phx": {
-   "record": "15-16",
-   "standing": "3rd in Pacific Division",
+   "record": "16-16",
+   "standing": "2nd in Pacific Division",
    "last": {
-    "date": "2026-12-27T01:00Z",
-    "home": false,
-    "opp": "dal",
-    "opp_name": "Dallas Mavericks",
-    "us": "109",
-    "them": "117",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-29T02:00Z",
     "home": true,
     "opp": "gs",
     "opp_name": "Golden State Warriors",
+    "us": "110",
+    "them": "107",
+    "win": true
+   },
+   "next": {
+    "date": "2026-12-31T02:00Z",
+    "home": true,
+    "opp": "phi",
+    "opp_name": "Philadelphia 76ers",
     "win": false
    }
   },
