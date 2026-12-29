@@ -498,7 +498,7 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&l!=='fiv
 .sp-hero + .sp-grid { margin-top:20px; } .sp-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; margin-bottom:16px; } .sp-c:hover b, .sp-hero:hover b.sp-h { text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; }
 .sp-c:focus-visible { outline:2px solid var(--green); outline-offset:4px; border-radius:12px; }
 .sp-sec { display:flex; align-items:baseline; gap:12px; font-size:18px; margin:24px 0 12px; }
-.sp-art { max-width:720px; margin:0 auto; } .sp-art h1 { margin:12px 0 6px; text-wrap:balance; } .sp-art .sp-pic { margin:16px 0 20px; border-radius:14px; } .sp-fig { display:block; width:100%; height:auto; margin:18px 0; border-radius:14px; } .sp-art h2 { font-size:18px; line-height:28px; margin:28px 0 8px; } .sp-art p, .sp-art li { font-size:16px; line-height:28px; margin:0 0 14px; } .sp-art p { white-space:pre-line; } .sp-art .sp-lead { font-weight:600; } .sp-art .sp-refs { padding:0; list-style:none; } .sp-art .sp-refs li { font-size:14px; line-height:22px; margin:0 0 8px; }
+.sp-art { max-width:720px; margin:0 auto; } .sp-art h1 { margin:12px 0 6px; text-wrap:balance; } .sp-art .sp-pic { margin:16px 0 20px; border-radius:14px; } .sp-fig { display:block; width:100%; height:auto; margin:18px 0; border-radius:14px; } .sp-art h2 { font-size:18px; line-height:28px; margin:28px 0 8px; } .sp-art p, .sp-art li { font-size:16px; line-height:28px; margin:0 0 14px; } .sp-art p { white-space:pre-line; } .sp-art .sp-lead { font-weight:600; } .sp-tb { margin:4px 0 20px; border-top:1px solid var(--hair); } .sp-tb > div { padding:12px 0; border-bottom:1px solid var(--hair); font-size:15px; line-height:24px; } .sp-tb dl { display:grid; grid-template-columns:6.5em minmax(0,1fr); gap:4px 10px; margin:4px 0 0; } .sp-tb dt { color:var(--ink2); font-size:13px; } .sp-tb dd { margin:0; } .sp-art .sp-refs { padding:0; list-style:none; } .sp-art .sp-refs li { font-size:14px; line-height:22px; margin:0 0 8px; }
 .sp-back { border:0; background:none; padding:6px 0; font:inherit; font-size:14px; font-weight:700; color:var(--leaf); cursor:pointer; }
 @media (min-width:1500px) { .sp-hero { grid-template-columns:minmax(0,560px) minmax(0,1fr); gap:32px; } }
 @media (max-width:900px) { .sp-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
@@ -2577,7 +2577,7 @@ async function loadArt(x) {
   const d = new DOMParser().parseFromString(await r.text(), 'text/html'), b = d.querySelector('article.sa .sa-b'), s = d.querySelector('.sa-src');
   if (!b) throw new Error('網站上還沒有這一篇');
   b.querySelectorAll('br').forEach(n => n.replaceWith('\n'));  // 查證版一組好幾行，換行要留著
-  return ARTS[x.slot] = { refs: [...d.querySelectorAll('.sa-refs a')].map(n => [n.textContent, n.getAttribute('href')]), blocks: [...b.children].map(n => n.tagName === 'FIGURE' ? ['img', [n.querySelector('img').getAttribute('src'), n.querySelector('img').alt]] : n.tagName === 'UL' ? ['ul', [...n.children].map(l => l.textContent)] : [n.tagName === 'H2' ? 'h2' : 'p', n.textContent]), src: s ? s.querySelector('b').textContent : '' };
+  return ARTS[x.slot] = { refs: [...d.querySelectorAll('.sa-refs a')].map(n => [n.textContent, n.getAttribute('href')]), blocks: [...b.children].map(n => n.tagName === 'FIGURE' ? ['img', [n.querySelector('img').getAttribute('src'), n.querySelector('img').alt]] : n.tagName === 'UL' ? ['ul', [...n.children].map(l => l.textContent)] : n.className === 'sa-tw' ? ['table', [...n.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.textContent))] : [n.tagName === 'H2' ? 'h2' : 'p', n.textContent]), src: s ? s.querySelector('b').textContent : '' };
 }
 async function renderMRead() {
   const slot = READ, x = ((MORN || {}).posts || []).find(p => p.slot === slot); if (!x) { READ = ''; return renderMPosts(); }
@@ -2589,7 +2589,7 @@ async function renderMRead() {
   if (CUR !== 'mposts' || READ !== slot) return;
   const refs = a.refs.length ? '<h2>資料來源</h2><ul class="sp-refs">' + a.refs.filter(r => /^https?:/.test(r[1])).map(r => '<li><a href="' + esc(r[1]) + '" target="_blank" rel="noopener">' + esc(r[0]) + '</a></li>').join('') + '</ul>' : '';
   let first = true;
-  page(a.blocks.map(([t, v]) => { if (t === 'img') return '<img class="sp-fig" src="' + esc(v[0]) + '" alt="' + esc(v[1]) + '" loading="lazy">'; if (t === 'ul') return '<ul>' + v.map(l => '<li>' + esc(l) + '</li>').join('') + '</ul>'; const c = t === 'p' && first ? ' class="sp-lead"' : ''; if (t === 'p') first = false; return '<' + t + c + '>' + esc(v) + '</' + t + '>'; }).join('') + refs + links(a.src));
+  page(a.blocks.map(([t, v]) => { if (t === 'img') return '<img class="sp-fig" src="' + esc(v[0]) + '" alt="' + esc(v[1]) + '" loading="lazy">'; if (t === 'ul') return '<ul>' + v.map(l => '<li>' + esc(l) + '</li>').join('') + '</ul>'; if (t === 'table') return '<div class="sp-tb">' + v.slice(1).map(w => '<div><b>' + esc(w[0]) + '</b><dl>' + w.slice(1).map((c, i) => '<dt>' + esc(v[0][i + 1] || '') + '</dt><dd>' + esc(c) + '</dd>').join('') + '</dl></div>').join('') + '</div>'; const c = t === 'p' && first ? ' class="sp-lead"' : ''; if (t === 'p') first = false; return '<' + t + c + '>' + esc(v) + '</' + t + '>'; }).join('') + refs + links(a.src));
 }
 
 function mPostPreview(text) {

@@ -3,7 +3,7 @@
 //   node tool/supply_draft.js next       下一支要寫的：印出筆記、文章、查證紀錄的檔名；沒有就印「沒有要寫的」
 //   node tool/supply_draft.js check ID   檢查寫好的文章，有問題就列出來（結束碼 1）
 //   node tool/supply_draft.js done ID    檢查通過才排進 state/watch.json：重寫的留在原本那天，新的排到下一個空的早上
-// 文章檔 notes/watch/日期-影片ID.md：【標題】、內文（一段連著講、用逗號接，段落裡不換行，段和段之間空一行）、「資料來源：」、每行「名稱｜網址」
+// 文章檔 notes/watch/日期-影片ID.md：【標題】、內文（◆ 小標、・列點、| 表格 |，段落用逗號接著講、裡面不換行，段和段之間空一行）、「資料來源：」、每行「名稱｜網址」
 // 查證紀錄 notes/watch/research/日期-影片ID.md：內文出現的每個數字都要在裡面找得到，要有四塊和至少一份第一手原文，沒有就不能上線
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -33,18 +33,22 @@ const others = (st, id) => Object.entries(st.seen).filter(([k, x]) => k !== id &
 function repeated(a, b) { for (let i = 0; i + SAME <= a.length; i++) { const s = a.slice(i, i + SAME); if (!/[0-9A-Za-z]{3}/.test(s) && b.includes(s)) return s; } return ''; }
 
 function issues(md, research, id, past = []) {
-  const out = [], a = supply.parse(md), text = a.blocks.map(b => b.p || b.h || (b.ul || []).join('\n')).join('\n'), n = text.replace(/\s/g, '').length;
+  const out = [], a = supply.parse(md), text = a.blocks.map(b => b.p || b.h || (b.ul || []).join('\n') || (b.table || []).map(x => x.join('｜')).join('\n')).join('\n'), n = text.replace(/\s/g, '').length;
   // 不限字數（使用者 2026-12-29：「我希望不要有字數的限制，重點是要完全理解這個供應鏈」）
   if (!a.title) out.push('第一行要是【標題】');
   else if (a.title.length < 12 || a.title.length > 28 || /[？?！!]/.test(a.title)) out.push('標題要 12–28 字的直述句（現在 ' + a.title.length + ' 字）');
   if (!n) out.push('還沒有內文');
-  // 使用者 2026-12-28：「我認為應該要是一個文章」，看過無人車那篇後說「這個可以，請你以這個做為規範」。更早的文章有小標，留著不動
-  if (a.blocks.some(b => b.ul || b.h)) out.push('不要小標（◆）和列點（・），從頭到尾寫成一篇');
+  // 使用者 2026-12-29：「我需要的是藉由這個文章完整理解這個供應鏈」「關鍵是內容要實用」→ 分層寫、要有整條供應鏈的表和判斷新聞的表，之前「不分小標」作廢
+  const heads = a.blocks.filter(b => b.h).length, tables = a.blocks.filter(b => b.table).map(b => b.table);
+  if (heads < 4) out.push('要分段：一層一個小標（◆），現在只有 ' + heads + ' 個');
+  if (tables.length < 2) out.push('至少要兩張表：整條供應鏈一張、看到新聞怎麼判斷一張，每行「| 甲 | 乙 |」，第一行是欄名');
+  const ragged = tables.filter(x => x.length < 3 || x.some(w => w.length !== x[0].length || w.some(c => !c)));
+  if (ragged.length) out.push('表格每一列的格數要一樣、不能空著，查不到就寫「沒有查到」：' + ragged.map(x => x[0][0]).join('、'));
   if (/!\[/.test(text)) out.push('圖的寫法不對，單獨一行 ![替代文字](1.webp)');
   if (/[#＃]\S|\p{Extended_Pictographic}/u.test(text)) out.push('不要 hashtag 和 emoji');
   const para = a.blocks.map(b => b.p || ''), show = l => l.map(p => p.slice(0, 14) + '…').join('、');
   // 使用者 2026-12-19：「連中間的句號也不要，改成逗號」；2026-12-28 放寬過一次，他看了說「句號的問題還是有」
-  const dot = [a.title, ...para].filter(p => p.includes('。'));
+  const dot = [a.title, ...text.split('\n')].filter(p => p.includes('。'));
   if (dot.length) out.push('不要句號，接著講的用逗號，換一件事就分段：' + show(dot));
   // 引號裡是別人的原話，不算
   for (const [k, v] of tone(para.join('').replace(/「[^」]*」/g, ''))) if (v > TONE_MAX) out.push('翻譯腔，' + k + '每千字 ' + v + ' 個，要 ' + TONE_MAX + ' 以下，真人大約 3 到 9 個：能省的主詞就省，前後接得上就不用連接詞');

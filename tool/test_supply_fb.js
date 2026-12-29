@@ -6,11 +6,12 @@ process.env.SUPPLY_ROOT = root;
 const F = require('./supply_fb');
 const T = s => Date.parse('2026-12-' + s + ':00+08:00'), ids = ['aaaaaaaaaaa', 'bbbbbbbbbbb', 'ccccccccccc', 'ddddddddddd'];
 const art = (id, style, extra = '') => '<!-- ' + JSON.stringify({ id, style, channel: '頻道' }) + ' -->\n【標題 ' + id[0] + '】\n\n第一段，接著講\n\n![圖](2.webp)\n\n' + extra + '第二段\n\n資料來源：\n甲｜https://a.test/1\n乙｜https://b.test/2\n';
-const fresh = () => {
+const fresh = withD => {
   put('data/watch/channels.json', JSON.stringify({ settings: { post_hour: 7, fb: { on: true, hour: 18, first: [ids[1]] } } }));
-  put('notes/a.md', art(ids[0], 'research')); put('notes/b.md', art(ids[1], 'research')); put('notes/c.md', art(ids[2], '')); put('notes/d.md', art(ids[3], 'research', '◆ 小標\n\n'));
+  put('notes/a.md', art(ids[0], 'research')); put('notes/b.md', art(ids[1], 'research')); put('notes/c.md', art(ids[2], '')); put('notes/d.md', art(ids[3], 'research', '◆ 小標\n\n| 公司 | 狀況 |\n| 甲 | 缺貨 |\n\n'));
   ids.slice(0, 2).forEach(i => ['1', '2', '10'].forEach(n => put('notes/watch/pics/' + i + '/social/' + n + '.jpg', i + n)));
   const st = { seen: { [ids[0]]: { file: 'notes/a.md', slot: '2026-12-20' }, [ids[1]]: { file: 'notes/b.md', slot: '2026-12-25' }, [ids[2]]: { file: 'notes/c.md', slot: '2026-12-19' }, [ids[3]]: { file: 'notes/d.md', slot: '2026-12-18' } } };
+  if (!withD) delete st.seen[ids[3]];
   put('state/watch.json', JSON.stringify(st)); return st;
 };
 let calls, up, dms, logs, reply;
@@ -21,9 +22,9 @@ const go = (st, now) => F.run(st, { now, online: async a => site(a), page: { id:
 const reset = () => { calls = []; up = []; dms = []; logs = []; reply = null; };
 const feed = () => calls.filter(c => c[0] === 'POST' && /\/feed$/.test(c[1]));
 (async () => {
-  // 順序：first 的排前面；整理版、還有小標的不發
-  let st = fresh(); reset();
-  assert.deepStrictEqual(F.queue(st, T('28T10:00')).map(a => a.id), [ids[1], ids[0]]);
+  // 順序：first 的排前面；整理版不發，有小標和表格的照發（2026-12-29 起文章分段）
+  let st = fresh(true); reset();
+  assert.deepStrictEqual(F.queue(st, T('28T10:00')).map(a => a.id), [ids[1], ids[3], ids[0]]); assert.strictEqual(F.message(F.queue(st, T('28T10:00'))[1]), '標題 d\n\n第一段，接著講\n\n◆ 小標\n\n甲\n狀況：缺貨\n\n第二段\n\n資料來源放在留言'); st = fresh();
   // last 的排最後面，沒列到的排中間
   assert.deepStrictEqual(F.queue(st, T('28T10:00'), { first: [], last: [ids[1]] }).map(a => a.id), [ids[0], ids[1]]);
   assert.deepStrictEqual(F.queue(st, T('28T10:00'), { first: [], last: [ids[0]] }).map(a => a.id), [ids[1], ids[0]]);

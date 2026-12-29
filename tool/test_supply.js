@@ -57,7 +57,12 @@ assert.ok(fs.existsSync(path.join(out, 'supply', '2026-12-25-1.webp')));
 assert.strictEqual(S.noPics(withPic), good);
 put('notes/watch/f.md', good);
 // 撰稿檢查：合格的過；每一種問題都抓得到（上面那篇第一段有斷行，是測頁面用的，這裡接起來）
-const flow = good.replace('？\n第二行', '？，第二行');
+const T1 = '| 環節 | 誰在做 |\n| 晶圓 | 甲公司 |\n| 封裝 | 沒有查到 |', T2 = T1.replace('環節', '看到什麼');
+const flow = good.replace('？\n第二行', '？，第二行').replace('\n\n' + refs, '\n\n◆ 整條供應鏈\n\n' + T1 + '\n\n◆ 第一層\n\n・一件事\n・另一件\n\n◆ 第二層\n\n◆ 怎麼判斷\n\n' + T2 + '\n\n' + para + '\n\n' + refs);
+{ const b = S.parse(flow).blocks; assert.deepStrictEqual(b.filter(x => x.table)[0].table, [['環節', '誰在做'], ['晶圓', '甲公司'], ['封裝', '沒有查到']]); assert.deepStrictEqual(b.filter(x => x.ul), [{ ul: ['一件事', '另一件'] }]);
+  assert.deepStrictEqual(S.plainText(b.find(x => x.table)), ['晶圓\n誰在做：甲公司', '封裝\n誰在做：沒有查到']);
+  put('notes/watch/f.md', flow.replace('甲公司', '甲 <b>')); S({ OUT: out, ROOT: root, SITE: 'https://x.test', now: Date.parse('2026-12-26T08:00:00+08:00'), write: (l, p) => { pages[p.path] = p; }, head: (c, x, l) => x + l, esc, crumbs: x => x, dateText: d => d });
+  const h = pages['/supply/2026-12-25/'].html; assert.ok(h.includes('<a href="#s1">整條供應鏈</a>') && h.includes('<h2 id="s4">怎麼判斷</h2>') && h.includes('<td data-k="誰在做"><span>甲 &lt;b&gt;</span></td>') && h.includes('<ul><li>一件事</li><li>另一件</li></ul>'), '目錄、表格、列點'); put('notes/watch/f.md', good); }
 const proof = '查到的\n- 3 件（原文讀過）\n自己算的\n- 無\n我推的\n- 無\n反面的證據\n- 查過，沒找到';
 const D = require('./supply_draft'), bad = (from, to, re, research = proof) => { const r = D.issues(flow.replace(from, to), research, 'fffffffffff').join('\n'); assert.ok(re.test(r), re + ' 沒抓到：' + r); };
 assert.deepStrictEqual(D.issues(flow, proof, 'fffffffffff'), []);
@@ -68,9 +73,9 @@ assert.ok(/第一手文件/.test(D.issues(flow, proof.replace('原文讀過', '�
   assert.ok(/接下來要觀察/.test(same('缺貨還沒有結束，接下來要觀察的是價格會不會跌', '另一篇的結尾，講完就停')));
   assert.ok(/同一句/.test(same('到時候先付錢的人會先受傷，機器還在路上', '工廠蓋好了，先付錢的人會先受傷')));
   assert.strictEqual(same('缺貨還沒有結束，價格已經先跌了', '工廠蓋好了，先付錢的人會先受傷'), ''); }
-bad('\n\n' + para, '\n\n![說明](1.gif)\n\n' + para, /圖的寫法不對/); bad('\n\n' + para, '\n\n◆ 小標\n\n![說明](1.webp)\n\n' + para, /不要小標/); assert.deepStrictEqual(D.issues(flow.replace('\n\n' + para, '\n\n![說明](1.webp)\n\n' + para), proof, 'fffffffffff'), []);
+bad('\n\n' + para, '\n\n![說明](1.gif)\n\n' + para, /圖的寫法不對/); bad('◆ 第二層\n\n', '', /要分段/); bad(T2 + '\n\n', '', /兩張表/); bad('| 封裝 | 沒有查到 |\n\n◆ 第一層', '| 封裝 |  |\n\n◆ 第一層', /不能空著/); bad('甲公司', '甲公司。乙', /不要句號/); bad('甲公司', '甲公司 77 片', /找不到：77/); assert.deepStrictEqual(D.issues(flow.replace('\n\n' + para, '\n\n![說明](1.webp)\n\n' + para), proof, 'fffffffffff'), []);
 bad('3 件', '4 件', /找不到：4/); bad('3 件', '3 件', /找不到：3/, '13、30、3.5'); bad('第二行', '這支影片說', /不要提到影片/); bad('第二行', '測試頻道', /不要提到影片/);
-bad('，第二行', '\n\n◆ 小標', /小標/); bad('第二行', '第二行。', /句號/); bad('？，第二行', '。第二行', /不要句號/); bad('？，第二行', '？\n第二行', /不要斷行/); bad(para, para.replace(/，/g, ''), /沒有逗號/); bad(para, Array(4).fill(para).join('，'), /超過 180 字/); bad('https://b.test/2', 'https://www.a.test/2', /2 個不同網站/);
+bad('第二行', '第二行。', /句號/); bad('？，第二行', '。第二行', /不要句號/); bad('？，第二行', '？\n第二行', /不要斷行/); bad(para, para.replace(/，/g, ''), /沒有逗號/); bad(para, Array(4).fill(para).join('，'), /超過 180 字/); bad('https://b.test/2', 'https://www.a.test/2', /2 個不同網站/);
 bad('直述句標題', '直述句標題？', /標題/); assert.deepStrictEqual([line, Array(40).fill(para).join('\n\n')].map(t => D.issues(flow.replace(para, t), proof, 'fffffffffff').length), [0, 0], '不限字數，短的長的都過'); bad('watch?v=fffffffffff', 'watch?v=x', /原影片/);
 assert.ok(/沒有查證紀錄/.test(D.issues(flow, '', 'fffffffffff').join()));
 // 2026-12-29 自己評分：每句都補「它」、每段都用連接詞開頭是翻譯腔；別人的原話不算；他說「像」的那段要過

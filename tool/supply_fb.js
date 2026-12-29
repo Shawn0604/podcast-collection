@@ -20,15 +20,15 @@ const settings = () => Object.assign({ on: false, hour: 18, first: [], last: [] 
 const taipei = t => new Date(t + 8 * 3600e3).toISOString();
 
 // 貼文：標題＋全文（和網站同一篇，圖另外附），來源放留言
-const message = a => [a.title, ...a.blocks.filter(b => b.p).map(b => b.p.replace(/\n/g, '，')), '資料來源放在留言'].join('\n\n');
+const message = a => [a.title, ...a.blocks.flatMap(supply.plainText), '資料來源放在留言'].join('\n\n');
 const comment = a => a.refs.length + ' 個資料來源都在這裡：' + SITE + '/supply/' + a.slot + '/';
 const pics = id => { const d = path.join(ROOT, 'notes/watch/pics', id, 'social'); return fs.existsSync(d) ? fs.readdirSync(d).filter(f => /^\d+\.jpg$/.test(f)).sort((a, b) => parseInt(a) - parseInt(b)).map(f => path.join(d, f)) : []; };
 
-// 還沒發過、可以發的：已經上線、是查證版、沒有小標（照定稿寫的）
+// 還沒發過、可以發的：已經上線、是查證版
 function queue(st, now, set = settings()) {
   const first = set.first || [], last = set.last || [];
   const rank = a => first.includes(a.id) ? first.indexOf(a.id) : first.length + 1 + last.indexOf(a.id);
-  return supply.articles(ROOT, now).filter(a => a.meta.style === 'research' && !a.blocks.some(b => b.h) && !st.seen[a.id].todo && !st.seen[a.id].fb)
+  return supply.articles(ROOT, now).filter(a => a.meta.style === 'research' && !st.seen[a.id].todo && !st.seen[a.id].fb)
     .sort((a, b) => rank(a) - rank(b) || a.slot.localeCompare(b.slot));
 }
 // 今天的那一篇：排過就是排的那篇，沒有就是隊伍第一篇
@@ -43,7 +43,7 @@ async function online(a) {
   if (r.status === 404) return false;
   if (!r.ok) throw new Error('網站回 ' + r.status + '，這次先不排');
   const bare = s => s.replace(/\s/g, ''), t = bare((await r.text()).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'));
-  return [a.title, ...a.blocks.filter(b => b.p).map(b => b.p)].every(p => t.includes(bare(p)));
+  return [a.title, ...a.blocks.flatMap(b => b.h || b.p || b.ul || (b.table || []).flat())].every(p => t.includes(bare(p)));
 }
 
 async function upload(fb, page, file, later) {
