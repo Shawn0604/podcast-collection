@@ -180,6 +180,29 @@ function screenHints(j, beats, warns) {
     if (c.length && hd.length) warns.push(m + 'head、head_hl 的數字 ' + hd.join('、') + ' 不是畫面上那兩個');
   });
 }
+// 每一句都要接上一句（使用者 2026-12-29 看台積電 3,650 億那支：「這稿子也太爛 每一句都沒什麼關係」）。12/27 就寫進規則，但檢查只看字數和數字，四個事實排在一起也會過。
+//   story.ask＝觀眾聽完第一句最想問的；story.answer＝有來源的答案，要一字不差出現在第 2 句以後
+//   flow＝第 2 句起，每句各回答了上一句引出的哪個問題（句數減 1 個）。寫不出來就是沒接上。程式看不懂意思，只擋沒寫、重複和敷衍的
+const STORY_FROM = '2026-12-30', FLOW_LAZY = /^(還有|然後|接著|另外|補充|其他|再來|更多|背景|細節|數字|日期)/;
+function storyCheck(j, beats, errors, warns) {
+  if (String(j.date || '') < STORY_FROM) return;
+  const bare = x => String(x || '').replace(/[\s，、。！？：；「」]/g, '');
+  let asks = 0;
+  beats.forEach((s, i) => {
+    const at = '第 ' + (i + 1) + ' 支短片', L = (s.lines || []).map(String), st = s.story || {}, ask = bare(st.ask), ans = bare(st.answer);
+    if (ask.length < 4 || !ans) errors.push(at + '：要寫 story：{"ask": 觀眾聽完第一句最想問的, "answer": 旁白裡回答它的那一句}；找不到有來源的答案就換題目');
+    else if (!L.slice(1).some(l => bare(l).includes(ans))) errors.push(at + '：story.answer「' + st.answer + '」要一字不差出現在第 2 句以後');
+    const f = Array.isArray(s.flow) ? s.flow.map(bare) : [];
+    if (f.length !== L.length - 1 || f.some(x => x.length < 2)) errors.push(at + '：flow 要 ' + (L.length - 1) + ' 個（第 2 句起，每句各回答了上一句引出的哪個問題），現在 ' + f.length + ' 個');
+    else {
+      const lazy = f.find(x => FLOW_LAZY.test(x));
+      if (lazy) errors.push(at + '：flow「' + lazy + '」不是問題，代表那一句沒接上：改寫那一句，或拿掉');
+      if (new Set(f).size < f.length) errors.push(at + '：flow 不能重複，每句要往前推一步');
+    }
+    if (L.some(l => /[？?]/.test(l))) asks++;
+  });
+  if (asks > 3) warns.push('6 支有 ' + asks + ' 支旁白用問句，最多 3 支，不然聽起來都一樣');
+}
 function soloCheck(j, errors, warns) {
   if (!j.solo) return;
   if (String(j.date || '') < SOLO_FROM) return errors.push('solo（獨立短片）' + SOLO_FROM + ' 起才有');
@@ -209,6 +232,7 @@ function soloCheck(j, errors, warns) {
     else seen[f] = i;
   });
   linkCheck(j, beats, errors, warns);
+  storyCheck(j, beats, errors, warns);
   screenHints(j, beats, warns);
   const tg = beats.map(s => (Array.isArray(s.tags) ? s.tags : []).map(x => String(x).trim()).filter(x => x.length >= 2));
   for (let a = 0; a < tg.length; a++) for (let b = a + 1; b < tg.length; b++) {
@@ -731,7 +755,7 @@ function topicRepeats(j, issues, folder, isB) {
   return out;
 }
 
-module.exports = { check, numbersIn, topicWords, linkCheck, screenHints, easyMath };
+module.exports = { check, numbersIn, topicWords, linkCheck, screenHints, storyCheck, easyMath };
 
 if (require.main === module) {
   const dir = process.argv[2];

@@ -1,7 +1,7 @@
 // 傍晚「世界 × 台灣」（12/27 起至少 4 支，12/30 起 6 支）（tool/check_short.js linkCheck）和成績對照（tool/link_report.js）的離線測試。node tool/test_link.js（docs.yml 會跑）
 'use strict';
 const assert = require('assert');
-const { linkCheck, screenHints, easyMath } = require('./check_short'), R = require('./link_report');
+const { linkCheck, screenHints, storyCheck, easyMath } = require('./check_short'), R = require('./link_report');
 const S = (lines, tw, world) => Object.assign({ lines }, tw ? { link: { tw, world } } : {});
 const good = [
   S(['南亞科一口氣下單 134 億', '賣家是曝光機巨頭 ASML', '明年還要花 3,028 億', '今年才 697 億'], '南亞科', 'ASML'),
@@ -54,6 +54,19 @@ assert.deepStrictEqual(scr(Object.assign({ els: [V(0, 134), { type: 'timeline', 
 assert.match(scr(Object.assign({ els: [V(0, 134), M, { type: 'timeline', at: 0 }] }, L1), D)[0], /只放一塊.*拿掉 timeline/);
 assert.match(scr({ els: [V(0, 134), V(3, 3028, { vs: true }), M] }, D)[0], /拿掉 map/);
 assert.match(scr(Object.assign({ els: [V(0, 134), M] }, L1), '2026-12-29')[0], /拿掉 map/, '12/29 以前照舊');
+
+// 12/30 起每一句都要接上一句
+const T = { lines: ['川普說台積電砸 3,650 億美元', '台積電說是 2,650 億', '差在哪？', '7 月加碼的錢，他算了兩次'], story: { ask: '到底是多少，為什麼差這麼多？', answer: '7 月加碼的錢，他算了兩次' }, flow: ['台積電怎麼說？', '兩邊數字不一樣，差在哪？', '多的 1,000 億哪來的？'] };
+const sty = (o, date = '2026-12-30', n = 1) => { const e = [], w = []; storyCheck({ date }, Array(n).fill(Object.assign({}, T, o)), e, w); return { e, w }; };
+assert.deepStrictEqual(sty({}), { e: [], w: [] });
+assert.match(sty({ story: null }).e[0], /要寫 story/);
+assert.match(sty({ story: { ask: T.story.ask, answer: '他記錯了' } }).e[0], /一字不差/);
+assert.match(sty({ story: { ask: T.story.ask, answer: T.lines[0] } }).e[0], /第 2 句以後/);
+assert.match(sty({ flow: T.flow.slice(1) }).e[0], /flow 要 3 個.*現在 2 個/);
+assert.match(sty({ flow: [T.flow[0], T.flow[1], '還有呢？'] }).e[0], /沒接上/);
+assert.match(sty({ flow: [T.flow[0], T.flow[0], T.flow[2]] }).e[0], /不能重複/);
+assert.match(sty({}, '2026-12-30', 4).w[0], /4 支旁白用問句/);
+assert.deepStrictEqual(sty({ story: null, flow: null }, '2026-12-29'), { e: [], w: [] }, '以前的稿子不檢查');
 
 // 一眼看得出來的倍數不用「本節目換算」
 assert.deepStrictEqual(['200 萬 ÷ 100 萬', '120 萬 ÷ 30 萬', '560.1 億 ÷ 157.5 億', '7,582.9 億 × 31.7%', '10 ÷ 47', '31.2 元 + 4.5 元', '3 億 ÷ 1 萬', ''].map(easyMath), [true, true, false, false, false, false, false, false]);
