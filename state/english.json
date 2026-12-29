@@ -1,162 +1,6 @@
 {
  "picks": [
   {
-   "id": "vT5-cV4oMY8",
-   "channel": "The Wall Street Journal",
-   "tag": "財經",
-   "title": "Why Aldi Is America’s Fastest Growing Grocery Store | WSJ The Economics Of",
-   "minutes": null,
-   "zh": "Aldi：你家附近那間超市怎麼做到的",
-   "why": "墨爾本也有的 Aldi，走進店裡看到的每個細節都是算過的",
-   "start": 33,
-   "seg": 1,
-   "sec": 363,
-   "one": {
-    "h": "See all four walls",
-    "who": "The Wall Street Journal, on the grocery store Aldi",
-    "s": 33,
-    "e": [
-     95,
-     122,
-     154,
-     208
-    ],
-    "q": [
-     {
-      "q": "How does Aldi keep its prices low?",
-      "o": [
-       "With smaller stores that save money",
-       "With a lot of advertising",
-       "With older products"
-      ],
-      "a": 0,
-      "t": 50,
-      "x": "Small stores cost less to buy, rent and run",
-      "k": "A smaller space saves money"
-     },
-     {
-      "q": "What does Aldi not have?",
-      "o": [
-       "Milk and eggs",
-       "A place to pay",
-       "A customer help desk"
-      ],
-      "a": 2,
-      "t": 76,
-      "x": "It has no help desk, no fresh bakery and no butcher",
-      "k": "Like a customer help desk"
-     },
-     {
-      "q": "About how many products does Aldi carry?",
-      "o": [
-       "31,000",
-       "1,600",
-       "4,000"
-      ],
-      "a": 1,
-      "t": 88,
-      "x": "A normal supermarket carries about 31,000",
-      "k": "Aldi stocks about 1,600"
-     },
-     {
-      "q": "Why does Aldi leave items in their boxes?",
-      "o": [
-       "Staff spend less time stocking shelves",
-       "It keeps them clean",
-       "Customers like the boxes"
-      ],
-      "a": 0,
-      "t": 100,
-      "x": "Only three to five people may be working on the floor",
-      "k": "Less time stocking shelves"
-     },
-     {
-      "q": "What may people think when something is cheap?",
-      "o": [
-       "It is very popular",
-       "It is lower quality",
-       "It is a mistake"
-      ],
-      "a": 1,
-      "t": 129,
-      "x": "So Aldi shows people the other reasons it is cheap",
-      "k": "Assume its lower quality"
-     },
-     {
-      "q": "What do other stores do when Aldi opens nearby?",
-      "o": [
-       "Close early",
-       "Hire more people",
-       "Look at their prices again"
-      ],
-      "a": 2,
-      "t": 189,
-      "x": "Many of them lower the prices people remember",
-      "k": "Look at their prices again"
-     }
-    ],
-    "ph": [
-     {
-      "k": "e1pd66fk",
-      "en": "step foot in",
-      "df": "enter a place",
-      "t": 40,
-      "ex": "Call me before you step foot in the server room"
-     },
-     {
-      "k": "e1iwkhgr",
-      "en": "about the same as",
-      "df": "almost equal to",
-      "t": 46,
-      "ex": "The new office is about the same as the old one"
-     },
-     {
-      "k": "e0bj4e34",
-      "en": "a customer help desk",
-      "df": "a place where people go for support",
-      "t": 78,
-      "ex": "I worked at a customer help desk for two years"
-     }
-    ],
-    "wpm": 163,
-    "z": [
-     {
-      "q": "What does Aldi keep low?",
-      "o": [
-       "Its lights",
-       "Its prices"
-      ],
-      "a": 1,
-      "t": 33,
-      "x": "The question is how Aldi keeps its prices so low",
-      "k": "Keep its prices so low"
-     },
-     {
-      "q": "How big is the store?",
-      "o": [
-       "Much bigger than others",
-       "Much smaller than others"
-      ],
-      "a": 1,
-      "t": 47,
-      "x": "It is much smaller than the average supermarket",
-      "k": "Much smaller than the average supermarket"
-     },
-     {
-      "q": "What does Aldi not have?",
-      "o": [
-       "A fresh bakery",
-       "Milk and eggs"
-      ],
-      "a": 0,
-      "t": 74,
-      "x": "It has no fresh bakery",
-      "k": "Doesn't have extra services"
-     }
-    ]
-   }
-  },
-  {
    "id": "1-OJX1rwnl8",
    "channel": "The Wall Street Journal",
    "tag": "公司故事",
@@ -430,6 +274,162 @@
    }
   },
   {
+   "id": "lHT5MRky9SA",
+   "channel": "CNN Business",
+   "tag": "公司故事",
+   "title": "She brought AMD back from the brink of bankruptcy | Risk Takers",
+   "minutes": null,
+   "zh": "蘇姿豐接手 AMD 的那一年",
+   "why": "股價剩 2 美元的時候她當上執行長，很多決定要等五年才知道對不對",
+   "start": 0,
+   "seg": 1,
+   "sec": 203,
+   "one": {
+    "h": "The woman who took over",
+    "who": "Lisa Su, who took over the chip company AMD in 2014",
+    "s": 0,
+    "e": [
+     51,
+     81,
+     120,
+     137
+    ],
+    "q": [
+     {
+      "q": "What state was AMD in when she took over?",
+      "o": [
+       "Growing fast",
+       "In debt and facing bankruptcy",
+       "About to move to Asia"
+      ],
+      "a": 1,
+      "t": 14,
+      "x": "It was losing money, deep in debt and close to bankruptcy",
+      "k": "Facing a possible bankruptcy"
+     },
+     {
+      "q": "How did she feel about becoming CEO?",
+      "o": [
+       "Completely sure",
+       "Sad to leave her old job",
+       "Excited but a little scared"
+      ],
+      "a": 2,
+      "t": 30,
+      "x": "She was really excited, and a little bit scared",
+      "k": "A little bit scared"
+     },
+     {
+      "q": "What was her plan?",
+      "o": [
+       "Focus on microchips for games and data centers",
+       "Cut every price",
+       "Buy other companies"
+      ],
+      "a": 0,
+      "t": 42,
+      "x": "Chips for games, data centers and virtual reality",
+      "k": "Focus on microchips for gaming consoles"
+     },
+     {
+      "q": "Which exciting area did they decide to skip?",
+      "o": [
+       "Gaming",
+       "Mobile",
+       "Data centers"
+      ],
+      "a": 1,
+      "t": 65,
+      "x": "Mobile was exciting, but it was not what they were good at",
+      "k": "Mobile was a very very exciting field"
+     },
+     {
+      "q": "Why do we use only a small part of our data?",
+      "o": [
+       "Most of it is private",
+       "Most of it is wrong",
+       "There is not enough computing"
+      ],
+      "a": 2,
+      "t": 106,
+      "x": "We do not have enough computing to process all of it",
+      "k": "We don't have enough computing"
+     },
+     {
+      "q": "How does she choose which products to make?",
+      "o": [
+       "She looks at where the market is going",
+       "She copies the biggest company",
+       "She asks the investors"
+      ],
+      "a": 0,
+      "t": 132,
+      "x": "They ask where the market will be years from now",
+      "k": "Where do we see the market going"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e117mkt9",
+      "en": "take on a new job",
+      "df": "accept new work or responsibility",
+      "t": 33,
+      "ex": "Anyone taking on a new job feels nervous"
+     },
+     {
+      "k": "e1yib6qp",
+      "en": "ready for the challenge",
+      "df": "prepared to do something hard",
+      "t": 42,
+      "ex": "I have trained for this and I am ready for the challenge"
+     },
+     {
+      "k": "e0rwxiop",
+      "en": "lay out a plan",
+      "df": "explain a plan clearly, step by step",
+      "t": 44,
+      "ex": "Our manager laid out a plan for the new network"
+     }
+    ],
+    "wpm": 165,
+    "z": [
+     {
+      "q": "How was the company doing?",
+      "o": [
+       "It was in trouble",
+       "It was number one"
+      ],
+      "a": 0,
+      "t": 0,
+      "x": "Five years ago the company was in trouble",
+      "k": "Was in trouble"
+     },
+     {
+      "q": "How much was one share?",
+      "o": [
+       "Twenty dollars",
+       "Two dollars"
+      ],
+      "a": 1,
+      "t": 18,
+      "x": "The stock was around two dollars a share",
+      "k": "Around two dollars a share"
+     },
+     {
+      "q": "Where did she study?",
+      "o": [
+       "At Harvard",
+       "At MIT"
+      ],
+      "a": 1,
+      "t": 34,
+      "x": "She studied engineering at MIT",
+      "k": "Engineering at MIT"
+     }
+    ]
+   }
+  },
+  {
    "long": true,
    "id": "fWtz2rP38vs",
    "channel": "Lenny's Podcast",
@@ -505,11 +505,15 @@
   {
    "id": "vT5-cV4oMY8",
    "date": "2026-12-29"
+  },
+  {
+   "id": "1-OJX1rwnl8",
+   "date": "2026-12-30"
   }
  ],
  "feedback": {},
- "date": "2026-12-29",
- "updated": "2026-12-28T23:31:40.535Z",
+ "date": "2026-12-30",
+ "updated": "2026-12-29T20:52:55.394Z",
  "phrases": [
   {
    "id": "vT5-cV4oMY8",
