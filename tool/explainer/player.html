@@ -219,6 +219,19 @@ body.polish .beat{--d:1;top:430px;height:826px;padding:0;gap:calc(24px*var(--d))
 .rl{display:inline-block;height:1.14em;overflow:hidden;vertical-align:bottom;-webkit-mask-image:linear-gradient(transparent 0,#000 16%,#000 84%,transparent);mask-image:linear-gradient(transparent 0,#000 16%,#000 84%,transparent)}
 .rl.done{-webkit-mask-image:none;mask-image:none}
 .rl u{display:block;text-decoration:none}.rl u em{display:block;font-style:normal;height:1.14em;line-height:1.14em}
+/* 大數字下面那一塊依題目變（2026-12-30 那批起）：比例線、小地圖、時間線。標題和大數字卡不動 */
+.pb .mb{position:absolute;left:44px;right:44px;bottom:28px;height:10px;border-radius:5px;background:rgba(0,0,0,.3)}
+.pb .mb i{position:absolute;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#5d7268,#a9b8b0)}
+.pb.hero .mb i{background:linear-gradient(90deg,#6f9a1f,var(--acc))}
+.pb.mt.hero{padding-bottom:calc(74px*var(--d))}.pb.mt.line{padding-bottom:calc(60px*var(--d))}
+.pb.mini{padding:0;overflow:hidden}
+.pb.mini svg{display:block;width:100%;height:auto}
+.pb.mini .land{fill:rgba(242,239,230,.12);stroke:rgba(242,239,230,.22);stroke-width:1}
+.pb.mini .hi{fill:var(--acc);stroke:#E9FF9A;stroke-width:1.5}
+.pb.mini circle{fill:var(--acc);stroke:#0B1A12;stroke-width:3}
+.pb.mini circle.pt{fill:var(--ink)}
+.pb.mini text{font:700 40px var(--sans);fill:var(--ink);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(7,19,14,.8);stroke-width:7px;stroke-linejoin:round}
+.pb.mini text.in{fill:#0B1A12;stroke:none}
 body.polish #src{font:500 28px var(--sans);border-left-width:3px;top:1290px;color:#8FA398}
 body.polish #cap{left:40px;right:40px;top:1352px;font:900 64px/1.35 var(--sans);text-shadow:0 2px 10px rgba(0,0,0,.45);white-space:nowrap}
 #cap{position:absolute;left:40px;right:40px;top:1360px;text-align:center;font:900 58px/1.3 var(--sans);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 24px rgba(0,0,0,.6)}
@@ -267,14 +280,15 @@ function lastOf(b) {
   if (numsIn(JSON.stringify(b.els.map(e => Object.assign({}, e, { svg: 0, at: 0, count_at: 0 })))).includes(numOf(m[0]))) return null;
   return { label: pre, text: m[0], unit };
 }
-function polishBlocks(b) {
+const SECOND_FROM = '2026-12-30';  // 比例線、小地圖、時間線從這天起；以前的稿子重做也要長得一樣
+function polishBlocks(b, date = '') {
   const out = [], counters = b.els.filter(e => e.type === 'counter'), cv = counters.map(e => e.value);
   // 這個數字旁白第幾句講到（稿子的 at 常常只寫整張卡出現的時間）
   const said = (v, at) => { const n = numOf(v), k = b.lines.findIndex(l => numsIn(l).includes(n)); return k < 0 ? at : k; };
   const same = c => cv.includes(numOf(c[1])) && /^[\d.,]+\s*%?$/.test(String(c[1]).trim());
   b.els.forEach(e => {
     const at = e.at === 'now' ? 0 : e.at;
-    if (e.type === 'counter') out.push({ k: 'num', at: Number.isInteger(e.spoken_at) ? e.spoken_at : at, label: e.label, text: fmt(e.value, e.decimals || 0), unit: (e.suffix || '').trim(), note: e.note });
+    if (e.type === 'counter') out.push({ k: 'num', at: Number.isInteger(e.spoken_at) ? e.spoken_at : at, label: e.label, text: fmt(e.value, e.decimals || 0), unit: (e.suffix || '').trim(), note: e.note, e });
     else if (e.type === 'split') {
       // 同一個數字不出現兩次：和大數字一樣的那一欄拿掉，另一欄補上同樣的單位排成一列（油價 90.65 ＋ 前一天 93.9）
       const dup = e.cols.find(same), cols = e.cols.filter(c => !same(c)), sfx = dup ? ((counters.find(c => c.value === numOf(dup[1])) || {}).suffix || '').trim() : '';
@@ -283,6 +297,7 @@ function polishBlocks(b) {
       if (e.note) out.push({ k: 'sub', at, text: e.note });
     } else if (e.type === 'bars') out.push({ k: 'bars', at: Math.min(...e.items.map(x => x[3] ?? at)), label: e.label, items: e.items });
     else if (e.type === 'timeline') out.push({ k: 'tl', at, e });
+    else if (e.type === 'map' && e.svg && e.svg.mini) out.push({ k: 'mini', at: 0, e });
     else if (e.type === 'chips') out.push({ k: 'text', at, label: e.label, items: e.items });
     else if (e.type === 'checks') e.items.forEach(([a, c, k, tag]) => out.push({ k: 'words', at: k ?? at, label: a, text: c, key: tag === 'hl' }));
     else if (e.type === 'datecard') out.push({ k: 'num', row: true, at, label: e.text, text: e.date, unit: '' });
@@ -290,7 +305,11 @@ function polishBlocks(b) {
     else if (e.type === 'formula') out.push({ k: 'num', row: true, key: true, at, label: e.label, ex: e.expr, text: e.result, unit: '' });
     else out.push({ k: 'raw', at, e });
   });
-  const last = lastOf(b);
+  // 同一種東西的兩個數字（第 2 個 counter 寫 vs: true）：各加一條細線，從 0 開始照比例
+  const next = date >= SECOND_FROM, two = out.filter(x => x.e && x.e.type === 'counter');
+  if (next && two.length === 2 && counters[1].vs && two[0].unit === two[1].unit && cv.every(v => v > 0)) two.forEach(x => { x.bar = x.e.value / Math.max(...cv); });
+  // 下面已經有小地圖或時間線就不再多排一列，最後一句的數字看字幕
+  const last = next && b.els.some(e => e.type === 'timeline' || (e.svg && e.svg.mini)) ? null : lastOf(b);
   if (last) out.push({ k: 'num', row: true, key: true, at: b.lines.length - 1, label: last.label, text: last.text, unit: last.unit });
   // 照講到的先後排；同一句的話大數字在前
   out.forEach((x, i) => { x.i = i; }); out.sort((x, y) => x.at - y.at || (y.k === 'num' && !y.row) - (x.k === 'num' && !x.row) || x.i - y.i);
@@ -298,7 +317,7 @@ function polishBlocks(b) {
   return out;
 }
 function polishBuild(b, bi) {
-  const L = T.beats[bi].lines, blocks = polishBlocks(b), els = [];
+  const L = T.beats[bi].lines, blocks = polishBlocks(b, S.date), els = [];
   const when = (k, first) => first ? -5 : L[Math.min(k, L.length - 1)].s;
   const minus = t => esc(t).replace(/^-(?=\d)/, '−').replace(/\d/g, c => `<span class="rl"><u>${[7, 6, 5, 4, 3, 2, 1, 0].map(k => `<em>${(Number(c) + 10 - k) % 10}</em>`).join('')}</u></span>`);  // 滾輪停在最後一格＝正確的數字
   const roll = (node, at) => node.querySelectorAll('.rl').forEach((r, i) => anim0.push({ node: r, u: r.firstChild, kind: 'roll', at: at + i * 0.07 }));
@@ -311,6 +330,10 @@ function polishBuild(b, bi) {
       d.classList.add(x.hero ? 'hero' : 'line'); if (x.key) d.classList.add('key'); if (x.ex) d.classList.add('calc');
       d.innerHTML = `<div class="pl">${esc(x.label || '')}${x.ex ? `<span class="ex">${esc(x.ex)}</span>` : ''}</div>${val(x)}`;
       show(d.querySelector('.pv'), when(x.at, !n)); show(d.querySelector('.pl'), when(x.at, !n), 0.55);
+      if (x.bar) { d.classList.add('mt'); d.insertAdjacentHTML('beforeend', '<div class="mb"><i></i></div>'); anim.push({ node: d.querySelector('.mb i'), kind: 'len', at: n ? when(x.at) : 0, zero: 0, len: 100 * x.bar }); }
+    } else if (x.k === 'mini') {
+      const m = x.e.svg; d.classList.add('mini');
+      d.innerHTML = `<svg viewBox="0 0 ${m.w} ${m.h}"><path class="land" d="${m.base}"/><path class="hi" d="${m.hi}"/>${m.dots.map(([a, c, pt]) => `<circle${pt ? ' class="pt"' : ''} cx="${a}" cy="${c}" r="10"/>`).join('')}${m.labels.map(l => `<text x="${l.x}" y="${l.y}"${l.in ? ' class="in"' : ''}>${esc(l.text)}</text>`).join('')}</svg>`;
     } else if (x.k === 'words') {
       d.classList.add('line'); if (x.key) d.classList.add('key'); d.innerHTML = `<div class="pl">${esc(x.label)}</div><div class="pt">${esc(x.text)}</div>`;
       show(d.querySelector('.pt'), when(x.at, !n)); show(d.querySelector('.pl'), when(x.at, !n), 0.55);
@@ -343,7 +366,7 @@ function polishBuild(b, bi) {
         if (i + 1 < N.length) anim.push({ node: q.querySelector('.seg i'), kind: 'grow2', at: ats[i + 1] - 0.7 });
       });
     }
-    els.push({ node: d, at: -5, anim, card: n });
+    els.push({ node: d, at: -5, anim, card: x.k === 'mini' ? 0 : n });  // 地圖和大數字一起，第 0 秒就在（縮圖用這一格）
   });
   return els;
 }

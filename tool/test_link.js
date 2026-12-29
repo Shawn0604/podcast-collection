@@ -43,6 +43,18 @@ assert.match(scr({ els: [C(0, 134), C(2, 697)], head_hl: '掃貨' })[0], /最後
 assert.match(scr({ els: [C(0, 134)] })[0], /head、head_hl 的數字 3028/);
 assert.deepStrictEqual(scr({ els: [] }, '2026-12-27'), [], '以前的稿子不提醒');
 
+// 12/30 起大數字下面那一塊：比例線、小地圖、時間線選一種
+const D = '2026-12-30', V = (at, value, o) => Object.assign(C(at, value), { suffix: ' 億' }, o), M = { type: 'map', at: 0 }, L1 = { lines: ['a', 'b'], head: 'a', head_hl: '' };
+assert.deepStrictEqual(scr({ els: [V(0, 134), V(3, 3028, { vs: true })] }, D), [], '同一種東西加比例線');
+assert.deepStrictEqual(scr({ els: [V(0, 134), V(3, 3028, { vs: false })] }, D), [], '不能直接比就寫 false');
+assert.match(scr({ els: [V(0, 134), V(3, 3028)] }, D)[0], /第 2 個要寫 "vs"/);
+assert.match(scr({ els: [V(0, 134), V(3, 3028, { vs: true, suffix: ' 人' })] }, D)[0], /單位不同/);
+assert.deepStrictEqual(scr(Object.assign({ els: [V(0, 134), M] }, L1), D), [], '大數字加小地圖');
+assert.deepStrictEqual(scr(Object.assign({ els: [V(0, 134), { type: 'timeline', at: 0 }] }, L1), D), [], '大數字加時間線');
+assert.match(scr(Object.assign({ els: [V(0, 134), M, { type: 'timeline', at: 0 }] }, L1), D)[0], /只放一塊.*拿掉 timeline/);
+assert.match(scr({ els: [V(0, 134), V(3, 3028, { vs: true }), M] }, D)[0], /拿掉 map/);
+assert.match(scr(Object.assign({ els: [V(0, 134), M] }, L1), '2026-12-29')[0], /拿掉 map/, '12/29 以前照舊');
+
 // 一眼看得出來的倍數不用「本節目換算」
 assert.deepStrictEqual(['200 萬 ÷ 100 萬', '120 萬 ÷ 30 萬', '560.1 億 ÷ 157.5 億', '7,582.9 億 × 31.7%', '10 ÷ 47', '31.2 元 + 4.5 元', '3 億 ÷ 1 萬', ''].map(easyMath), [true, true, false, false, false, false, false, false]);
 

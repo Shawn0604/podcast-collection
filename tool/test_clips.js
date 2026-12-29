@@ -225,6 +225,13 @@ console.log('test_clips：追蹤句第一行也通過');
   assert.strictEqual(p('總價約 1,302 億', [{ type: 'counter', value: 1302 }]), null, '畫面上已經有的數字不再排一次');
   const oil = polishBlocks({ lines: ['布蘭特油價 12 月 23 日', '一天跌了 3.5%', '收在每桶 90.65 美元', '前一天還有 93.9 美元'], els: [{ type: 'split', at: 2, cols: [['前一天', 93.9, false, 1], ['跌後', 90.65, true, 2]] }, { type: 'counter', at: 2, count_at: 2, label: '布蘭特油價', value: 90.65, decimals: 2, suffix: '' }] });
   assert.deepStrictEqual(oil.map(x => [x.label, x.text, !!x.hero]), [['布蘭特油價', '90.65', true], ['前一天', '93.9', false]], '主數字在最前面、90.65 只出現一次');
+  // 2026-12-30 起大數字下面那一塊依題目變；以前的稿子長得一樣
+  const N = (value, o) => Object.assign({ type: 'counter', at: 0, label: 'a', value, suffix: ' 個月' }, o), B = (els, date, last = '國發會說明年會放慢') => polishBlocks({ lines: ['台灣景氣連 12 個月紅燈', last], els }, date);
+  assert.deepStrictEqual(B([N(12), N(9, { vs: true })], '2026-12-30').map(x => x.bar), [1, 0.75], '比例線從 0 開始照比例');
+  for (const [els, date] of [[[N(12), N(9, { vs: true })], '2026-12-29'], [[N(12), N(9)], '2026-12-30'], [[N(12), N(9, { vs: true, suffix: ' 人' })], '2026-12-30'], [[N(12), N(-9, { vs: true })], '2026-12-30']]) assert.ok(B(els, date).every(x => x.bar == null), '不該有比例線');
+  const tl = { type: 'timeline', at: 0, nodes: [['12.29', 'a'], ['01.02', 'b']] }, mini = { type: 'map', at: 1, svg: { mini: true } };
+  assert.deepStrictEqual([tl, mini].map(e => B([N(12), e], '2026-12-30', '已在泰國雇 2.5 萬人').map(x => x.k).join()), ['num,tl', 'num,mini'], '有時間線或地圖就不多排一列');
+  assert.strictEqual(B([N(12), tl], '2026-12-29', '已在泰國雇 2.5 萬人').length, 3, '以前的稿子照舊');
   const css = html.slice(html.indexOf('body.polish #bg'), html.indexOf('.rl{'));
   assert.ok(css.length > 3000 && !/\.pb[^{]*\{[^}]*text-shadow/.test(css) && !/shadow:[^;}]*(var\(--acc|198,244)/.test(css), '獨立短片不發光（陰影只能是黑色）');
   const cam = html.slice(html.indexOf('function polishCamera('), html.indexOf('function polishFit('));

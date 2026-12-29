@@ -156,15 +156,23 @@ function linkCheck(j, beats, errors, warns) {
 }
 // 畫面一個大數字、最多再加一個對比，大數字第 0 句就在（使用者 2026-12-27：「畫面資訊不能太多 不然會很亂」「加進去」；寫法在 routine/prompt.txt 6.6b）。
 //   只提醒不擋：畫面多一張卡不值得讓整批停發。最後一句的數字不在畫面上時，player.html lastOf 會自動多排一列，所以一起看
-const SCREEN_FROM = '2026-12-28';
+// 12/30 起大數字下面那一塊依題目變（使用者 2026-12-29：「希望依據現有的風格做得更好 但不是大改」）：對比（同一種東西加比例線 vs）、小地圖 map、時間線 timeline，只選一種
+const SCREEN_FROM = '2026-12-28', SECOND_FROM = '2026-12-30';
 function screenHints(j, beats, warns) {
   if (String(j.date) < SCREEN_FROM) return;
   // 日期和期間不算（「1 月 10 日」「12/21」「第 3 季」）
   const nums = x => (String(x || '').replace(/\d+\s*\/\s*\d+|第\s*\d+|\d+\s*(年|個月|月|日|號|週|天|小時|季)/g, ' ').match(/\d[\d,]*(?:\.\d+)?/g) || []).map(n => parseFloat(n.replace(/,/g, '')));
   beats.forEach((s, i) => {
     const els = Array.isArray(s.els) ? s.els : [], c = els.filter(e => e && e.type === 'counter'), m = '第 ' + (i + 1) + ' 支短片畫面太多：';
-    const other = els.filter(e => e && e.type !== 'counter').map(e => e.type);
-    if (other.length || c.length > 2) warns.push(m + '只放 1–2 個 counter（一個大數字，最多再加一個對比）' + (other.length ? '，拿掉 ' + other.join('、') : '，現在 ' + c.length + ' 個'));
+    const next = String(j.date) >= SECOND_FROM, extra = next && c.length === 1 ? els.filter(e => e && ['map', 'timeline'].includes(e.type)).slice(0, 1) : [];
+    const other = els.filter(e => e && e.type !== 'counter' && !extra.includes(e)).map(e => e.type);
+    if (next && c.length === 2) {
+      const unit = e => String(e.suffix || '').trim(), same = unit(c[0]) === unit(c[1]) && c.every(e => Number(e.value) > 0);
+      if (c[1].vs && !same) warns.push('第 ' + (i + 1) + ' 支短片：兩個 counter 的單位不同或有負數，畫不出比例線，拿掉 vs 或換成同一個單位');
+      if (c[1].vs == null && same) warns.push('第 ' + (i + 1) + ' 支短片：兩個 counter 單位一樣，第 2 個要寫 "vs": true（同一種東西，加比例線）或 "vs": false（不能直接比）');
+    }
+    if (next && other.length) warns.push(m + '大數字下面只放一塊：第 2 個 counter、map、timeline 選一種，拿掉 ' + other.join('、'));
+    else if (other.length || c.length > 2) warns.push(m + '只放 1–2 個 counter（一個大數字，最多再加一個對比）' + (other.length ? '，拿掉 ' + other.join('、') : '，現在 ' + c.length + ' 個'));
     if (!c.length || c[0].at !== 0) warns.push('第 ' + (i + 1) + ' 支短片：第 1 個 counter 是大數字，at 要寫 0（一開場就在）');
     const on = c.map(e => Math.abs(Number(e.value))), L = (s.lines || []).map(String), last = nums(L[L.length - 1]).pop();
     if (c.length > 1 && last != null && !on.includes(last)) warns.push(m + '最後一句的 ' + last + ' 不在兩個 counter 裡，程式會自動多排一列；把它當對比，或最後一句不講數字');
@@ -230,7 +238,7 @@ const LONG_SERIES = '深度解說', LIMITS6L = { scenes: [9, 16], chars: [650, 1
 const wid = s => [...String(s || '').replace(/[*\s]/g, '')].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? 0.55 : 1), 0);
 let COUNTRIES = null;
 const countries = () => COUNTRIES || (COUNTRIES = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'explainer', 'countries.json'), 'utf8'))));
-function fit6(e, nLines) {
+function fit6(e, nLines, solo) {
   const W = wid, out = [], bad = m => out.push(m);
   const atOk = a => a == null || (Number.isInteger(Number(a)) && Number(a) >= 0 && Number(a) < nLines);
   const ats = [e.at, e.count_at, e.stamp_at, ...(e.steps || []), ...(e.type === 'quote' && Array.isArray(e.hl) ? e.hl : []).map(x => x[1]), ...(e.type === 'bars' ? (e.items || []).map(x => x[3]) : []),
@@ -270,7 +278,11 @@ function fit6(e, nLines) {
   if (T === 'datecard') { if (W(e.date) > 16) bad('datecard 的 date 16 字寬內'); if (W(e.text) > 20) bad('datecard 的 text 20 字內'); }
   if (T === 'question') { if (!e.big || !e.hl) bad('question 要有 big 和 hl'); if (W(e.big) > 10 || W(e.hl) > 10) bad('question 的 big、hl 各 10 字內'); }
   if (T === 'map') {
-    if (!Array.isArray(e.view) || e.view.length !== 4 || e.view.some(v => !Number.isFinite(Number(v)))) bad('map 的 view 要是 [西經, 南緯, 東經, 北緯]');
+    if (solo && !e.view) {  // 獨立短片的小地圖：範圍自動算（tool/explainer/maps.js buildMini）
+      if (!(e.labels || []).length || e.labels.length > 3) bad('小地圖要有 1–3 個 labels（中文名）');
+      if ((e.labels || []).some(l => !String(l.text || '').trim())) bad('小地圖每個 label 都要有 text');
+      if ((e.labels || []).some(l => l.lonlat && !(Array.isArray(l.lonlat) && l.lonlat.length === 2 && Math.abs(l.lonlat[0]) <= 180 && Math.abs(l.lonlat[1]) <= 72))) bad('小地圖的 lonlat 要是 [經度, 緯度]');
+    } else if (!Array.isArray(e.view) || e.view.length !== 4 || e.view.some(v => !Number.isFinite(Number(v)))) bad('map 的 view 要是 [西經, 南緯, 東經, 北緯]');
     const C = countries(), names = [...(e.groups || []).flatMap(g => g.names || []), ...(e.labels || []).filter(l => !l.lonlat).map(l => l.name), ...(e.arc ? [e.arc.from] : [])];
     names.filter(n => !C.has(n)).forEach(n => bad('map 找不到國名「' + n + '」（用 tool/explainer/countries.json 裡的英文名）'));
     if ((e.labels || []).some(l => W(l.text) > 6 || W(l.sub) > 8)) bad('map 標籤 text 6 字、sub 8 字寬內');
@@ -427,7 +439,7 @@ function checkV6(j, errors) {
       if (e.type === 'formula') {
         if (String(j.date) >= '2026-12-30' && easyMath(e.expr)) errors.push(at + '：「' + e.expr + '」一眼就看得出來，不用「本節目換算」，拿掉這張算式卡（前後對照用 split）');
       }
-      fit6(e, lines.length).forEach(m => errors.push(at + '（' + e.type + '）：' + m));
+      fit6(e, lines.length, j.solo).forEach(m => errors.push(at + '（' + e.type + '）：' + m));
     });
     if (last && !els.some(e => e.type === 'question')) errors.push('最後一場要有 question 元素（結尾的問題）');
     if (last && ![BYE9, BYE8, BYE7, BYE6, BYE5].includes(lines.slice(-1)[0])) errors.push('最後一句固定是：' + BYE9);
