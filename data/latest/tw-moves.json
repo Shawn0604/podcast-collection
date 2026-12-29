@@ -1,17 +1,7 @@
 {
- "fetched_at": "2026-12-28T01:05:08.240Z",
+ "fetched_at": "2026-12-29T01:53:40.240Z",
  "source": "公開資訊觀測站（證交所、櫃買中心 OpenAPI）",
  "moves": [
-  {
-   "date": "2026-12-23",
-   "code": "2618",
-   "name": "長榮航",
-   "title": "公告本公司購買16架787-9型客機之相關訊息",
-   "yi": 2232.5,
-   "raw": "美金67.57億元",
-   "with": "The Boeing Company",
-   "global": true
-  },
   {
    "date": "2026-12-24",
    "code": "3264",
@@ -23,23 +13,13 @@
    "global": true
   },
   {
-   "date": "2026-12-23",
-   "code": "5874",
-   "name": "南山人壽",
-   "title": "公告本公司購得不動產事宜",
-   "yi": 63.5,
-   "raw": "6,350,000,000元",
-   "with": "英屬開曼群島商威獅倉儲股份有限公司",
-   "global": false
-  },
-  {
-   "date": "2026-12-23",
-   "code": "2023",
-   "name": "燁輝",
-   "title": "公告本公司擬處分聯守香港股權及子公司持有之印尼股權案",
-   "yi": 41.4,
-   "raw": "美金125,249,500元",
-   "with": "拓石投資有限公司",
+   "date": "2026-12-28",
+   "code": "2524",
+   "name": "京城",
+   "title": "說明三地開發地產公司(1438)於12月24日法說會中與本公司合作 開發個案內容",
+   "yi": 279,
+   "raw": "279億元",
+   "with": "",
    "global": false
   },
   {
@@ -61,8 +41,60 @@
    "raw": "NT$2,307,296,959元",
    "with": "BRAVE LOONG ENGINEERING PTE LTD",
    "global": false
+  },
+  {
+   "date": "2026-12-28",
+   "code": "2038",
+   "name": "海光",
+   "title": "公告本公司董事會決議通過小港廠建廠及設備升級改造 整體投資規劃調整案(調整投資金額)",
+   "yi": 22.8,
+   "raw": "新臺幣22.8億元",
+   "with": "",
+   "global": false
+  },
+  {
+   "date": "2026-12-28",
+   "code": "2408",
+   "name": "南亞科",
+   "title": "公告本公司取得機器設備",
+   "yi": 16,
+   "raw": "1,595,396,900元",
+   "with": "AXCELIS TECHNOLOGIES, INC.",
+   "global": false
+  },
+  {
+   "date": "2026-12-28",
+   "code": "4958",
+   "name": "臻鼎-KY",
+   "title": "代子公司禮鼎半導體科技(深圳)股份有限公司公告取得機器設備",
+   "yi": 15.8,
+   "raw": "新台幣1,582,014,120元",
+   "with": "SHINBU CORPORATION",
+   "global": false
+  },
+  {
+   "date": "2026-12-28",
+   "code": "2308",
+   "name": "台達電",
+   "title": "本公司代子公司Delta Electronics (Thailand) Public Company Limited公告向非關係 人取得供營業使用之設備",
+   "yi": 11,
+   "raw": "美金33.4佰萬元",
+   "with": "CHROMA ATE INC.",
+   "global": false
+  },
+  {
+   "date": "2026-12-28",
+   "code": "2603",
+   "name": "長榮",
+   "title": "代本公司之子公司Evergreen Marine (Asia) Pte. Ltd. 公告購買新造乾櫃及冷凍櫃",
+   "yi": 10.5,
+   "raw": "USD 31,892,000",
+   "with": "東方國際集裝箱有限公司 Pte. Ltd.之關係人",
+   "global": false
   }
  ],
  "revenue": [],
- "errors": []
+ "errors": [
+  "The operation was aborted due to timeout"
+ ]
 }
