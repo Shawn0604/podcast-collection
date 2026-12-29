@@ -1,9 +1,9 @@
 [
- {"kind": "cover", "title": ["記憶體缺成這樣", "還要先付押金"], "sub": ["美光跟客戶簽的新約"], "main": "factory", "side": ["money"], "src": "來源：美光 2026/12/17 財報會議講稿"},
- {"kind": "bars", "title": ["2025 年 11 月", "客戶跟威剛買記憶體"], "items": [{"name": "下單", "value": "10 個", "n": 10}, {"name": "拿得到", "value": "大約 3 個", "n": 3, "hot": true}], "src": "來源：經濟日報 2025/11/26"},
- {"kind": "flow", "title": ["先付押金", "買滿了才退"], "items": [{"prop": "money", "name": "客戶付押金", "note": "約好要買的量"}, {"prop": "chip", "name": "照約定買", "note": "不拿也要付錢"}, {"prop": "paper", "name": "買滿才退", "note": "沒買滿可能沒了", "hot": true}], "src": "來源：美光 2026/12 季報"},
- {"kind": "bars", "title": ["美光最近兩季", "不靠押金也夠蓋廠"], "items": [{"name": "本業收進來", "value": "922 億", "n": 922}, {"name": "蓋廠買設備", "value": "225 億", "n": 225}, {"name": "收到的押金", "value": "260 億", "n": 260, "hot": true}], "src": "單位美元，花費已扣掉政府補助，來源：美光講稿"},
- {"kind": "flow", "title": ["義隆電簽了三年的約", "後來付錢提早解約"], "items": [{"prop": "paper", "name": "簽三年約", "note": "缺晶片的時候"}, {"prop": "chip", "name": "貨消化不掉", "note": "2022 年電腦賣不動"}, {"prop": "money", "name": "付違約金", "note": "提早解約", "hot": true}], "src": "來源：科技新報、公視 2022/11"},
- {"kind": "bars", "title": ["客戶拿出來擔保的錢", "大約是合約的四分之一"], "items": [{"name": "照最低價買完", "value": "1720 億", "n": 1720}, {"name": "客戶的擔保", "value": "410 億", "n": 410, "hot": true}], "src": "單位美元，兩者範圍不完全相同，來源：美光講稿"},
- {"kind": "bars", "title": ["威剛手上的庫存", "是去年的 3 倍"], "items": [{"name": "去年這時候", "value": "約 200 億", "n": 200}, {"name": "現在", "value": "600 億", "n": 600, "hot": true}], "src": "單位台幣，去年用 3 倍回推，來源：民報 2026/12/27"}
+ {"kind":"cover","title":["記憶體缺貨","卡在哪一關"],"sub":["從矽晶圓到手機"],"main":"chip","side":["site"],"src":"來源：美光、勝高、艾司摩爾法說會"},
+ {"kind":"flow","title":["記憶體的供應鏈","每一段都很集中"],"items":[{"prop":"land","name":"矽晶圓","note":"五家逾八成"},{"prop":"factory","name":"EUV 機台","note":"只有一家"},{"prop":"chip","name":"記憶體","note":"三家約 87%","hot":true},{"prop":"dc","name":"資料中心","note":"買走過半"}],"src":"來源：TrendForce、Averroes 引美國商務部"},
+ {"kind":"bars","title":["每賣 100 元","扣掉製造成本剩多少"],"items":[{"name":"美光","value":"87 元","n":87,"hot":true},{"name":"環球晶","value":"20 元","n":20}],"src":"來源：兩家公司最近一季財報"},
+ {"kind":"timeline","title":["新廠要等很久","最晚排到 2030 年"],"items":[{"prop":"site","name":"龍仁廠","note":"2027 年初"},{"prop":"factory","name":"愛達荷一廠","note":"2027 年中"},{"prop":"site","name":"愛達荷二廠","note":"2028 年底","hot":true},{"prop":"land","name":"紐約廠","note":"2030 年","hot":true}],"src":"龍仁和愛達荷二廠是無塵室啟用，其他是第一批晶圓"},
+ {"kind":"bars","title":["做同樣的容量","HBM 用掉幾倍晶圓"],"items":[{"name":"一般記憶體","value":"1 倍","n":1},{"name":"HBM3E","value":"約 3 倍","n":3},{"name":"HBM4E","value":"近 4 倍","n":4},{"name":"HBM5","value":"逾 5 倍","n":5,"hot":true}],"src":"來源：美光 2026/12/17 講稿"},
+ {"kind":"bars","title":["便宜的手機","記憶體占材料成本"],"items":[{"name":"去年第三季","value":"20%","n":20},{"name":"現在","value":"54%","n":54,"hot":true}],"src":"來源：Counterpoint 2026/11/11"},
+ {"kind":"flow","title":["先付錢換產能","還沒付到矽晶圓"],"items":[{"prop":"dc","name":"大客戶","note":"付押金"},{"prop":"chip","name":"美光","note":"預付訂機台"},{"prop":"factory","name":"艾司摩爾","hot":true}],"src":"來源：美光 2026/12/17 講稿"}
 ]
