@@ -19,7 +19,7 @@ assert.ok(!/。/.test(JSON.stringify(shown)), '給 Shawn 看的文字不加句�
 // 現在的策略寫的支數和起始日要和檢查程式一樣
 const src = fs.readFileSync(path.join(__dirname, 'check_short.js'), 'utf8');
 if (s.now.name === '世界 × 台灣') {
-  assert.ok(s.now.rules.some(x => x.includes('至少 ' + src.match(/LINK_MIN = (\d+)/)[1] + ' 支')), '支數和 check_short.js 的 LINK_MIN 不一樣');
+  assert.ok(s.now.rules.some(x => x.includes('傍晚 ' + src.match(/LINK_MIN = (\d+)/)[1] + ' 支全部')), '支數和 check_short.js 的 LINK_MIN 不一樣');
   assert.strictEqual(s.now.from.slice(0, 10), src.match(/LINK_FROM = '([\d-]+)'/)[1]);
 }
 

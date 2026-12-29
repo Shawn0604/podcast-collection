@@ -132,7 +132,8 @@ const SOLO_FROM = '2026-12-19', LIMITS6SOLO = { scenes: [7, 7], chars: [200, 360
 //   52 字在慢的那天會到 15–17 秒（14 秒以上的精華中位數只有 12 次觀看）
 // 6 支至少 4 支「世界 × 台灣」（使用者 2026-12-27：「改成 4 支並上線」「前兩句就講到台灣」；依據和驗證方式見 docs/shorts-v6.md、README 待驗證 59，成績 tool/link_report.js）
 //   場次寫 link: { tw, world }：tw 要出現在前兩句、world 要出現在旁白；股市漲跌不算。湊不到就在最外層寫 link_short（原因），只提醒，不讓整批停發
-const LINK_FROM = '2026-12-27', LINK_MIN = 4;
+//   2026-12-30 起 6 支全部都要（使用者 2026-12-29：「現在可以 6 隻都用世界 X 台灣了」）
+const LINK_FROM = '2026-12-27', LINK_ALL_FROM = '2026-12-30', LINK_MIN = 6;
 const LINK_PRICE = /(台股|股價|股市|指數|收盤|盤中|大盤|一張).*(漲|跌|崩|飆|殺|挫)|(漲|跌|崩|飆|殺|挫).*(台股|股價|股市|指數|收盤|盤中|大盤|一張)/;
 function linkCheck(j, beats, errors, warns) {
   if (String(j.date) < LINK_FROM) return;
@@ -148,8 +149,9 @@ function linkCheck(j, beats, errors, warns) {
     if (LINK_PRICE.test(head)) return errors.push(at + '：股市、股價的漲跌不算「世界 × 台灣」，拿掉 link 或換一件事：' + head);
     n++;
   });
-  if (n >= LINK_MIN) return;
-  const why = String(j.link_short || '').trim(), m = '「世界 × 台灣」要 ' + LINK_MIN + ' 支以上（每支寫 link），現在 ' + n + ' 支';
+  const min = String(j.date) < LINK_ALL_FROM ? 4 : LINK_MIN;
+  if (n >= min) return;
+  const why = String(j.link_short || '').trim(), m = '「世界 × 台灣」要 ' + min + ' 支' + (min < 6 ? '以上' : '') + '（每支寫 link），現在 ' + n + ' 支';
   if (why.length >= 10) warns.push(m + '；這次的原因：' + why); else errors.push(m + '；真的湊不到，在最外層寫 link_short 說明查過哪些');
 }
 // 畫面一個大數字、最多再加一個對比，大數字第 0 句就在（使用者 2026-12-27：「畫面資訊不能太多 不然會很亂」「加進去」；寫法在 routine/prompt.txt 6.6b）。

@@ -2351,7 +2351,7 @@ async function renderTeam() {
 
 // ===== 出片流程（使用者 2026-12-24：「現在出片的流程應該也要在某一個新的分頁畫出來，怎麼抓、怎麼出、怎麼檢測」）=====
 // 靜態說明，不讀資料；時間從 SLOTS（timeline.js）算，數字集中在 FLOW_N。FLOW_N 和程式不一樣時 tool/test_flow_page.js 會擋，改做法時兩邊一起改
-const FLOW_N = { mainScenes: [5, 8], mainChars: [220, 260], mainMax: 88, soloMade: 6, soloLines: [4, 5], soloChars: [28, 42], soloNums: 2, linkMin: 4, models: 4, retryScene: 2, retryAll: 4, clipRetryMin: 60 };
+const FLOW_N = { mainScenes: [5, 8], mainChars: [220, 260], mainMax: 88, soloMade: 6, soloLines: [4, 5], soloChars: [28, 42], soloNums: 2, linkMin: 6, models: 4, retryScene: 2, retryAll: 4, clipRetryMin: 60 };
 function renderFlow() {
   const F = FLOW_N, D = tpNow().toISOString().slice(0, 10), rng = a => a[0] + '–' + a[1];
   // 這一批（今天的稿子）幾點發：兩邊的時區都從 SLOTS 算，排程改了這裡跟著改
@@ -2362,11 +2362,11 @@ function renderFlow() {
   const line = (cls, t, sub, rows) => '<div class="card fw-l ' + cls + '"><h2>' + t + '</h2><p class="note">' + sub + '</p><dl>' + rows.map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('') + '</dl></div>';
   const two = '<div class="grid g2">'
     + line('a', '早上：1 支完整版', '一件事講清楚', [['題目', '最近 3 天日報裡最有格局的一件'], ['長度', rng(F.mainScenes) + ' 場、' + rng(F.mainChars) + ' 字，約 60–85 秒'], ['寫稿', tp(8) + '起'], ['發布', '做好就發，約 ' + tp(9)]])
-    + line('b', '傍晚：' + F.soloMade + ' 支獨立短片' + (ids.length < F.soloMade ? '，發 ' + ids.length + ' 支' : '，全發'), '每支自己一個題目、自己一份稿', [['題目', F.soloMade + ' 件事、' + F.soloMade + ' 個不同領域，至少 ' + F.linkMin + ' 件是' + '<a class="lnk" data-go="strategy">世界 × 台灣</a>' + '，不和早上同一件'], ['長度', '每支 ' + rng(F.soloLines) + ' 句、' + rng(F.soloChars) + ' 字，約 10–13 秒'], ['寫稿', tp(14) + '起'], ['發布', '一支一支分開發，每支隔 3–4 小時']]) + '</div>';
+    + line('b', '傍晚：' + F.soloMade + ' 支獨立短片' + (ids.length < F.soloMade ? '，發 ' + ids.length + ' 支' : '，全發'), '每支自己一個題目、自己一份稿', [['題目', F.soloMade + ' 件事、' + F.soloMade + ' 個不同領域，' + (F.linkMin < F.soloMade ? '至少 ' + F.linkMin + ' 件' : '全部') + '是' + '<a class="lnk" data-go="strategy">世界 × 台灣</a>' + '，不和早上同一件'], ['長度', '每支 ' + rng(F.soloLines) + ' 句、' + rng(F.soloChars) + ' 字，約 10–13 秒'], ['寫稿', tp(14) + '起'], ['發布', '一支一支分開發，每支隔 3–4 小時']]) + '</div>';
   const steps = [
     ['抓資料', 'data', '每天凌晨自動抓 Podcast、YouTube、比分、官方數據；寫稿時再上網搜尋、打開原文',
       '每個數字都要記來源、日期、網址；自己算的要寫算法', '找不到原文的不能用，換題目'],
-    ['選題', 'ai', '早上從最近 3 天的日報挑 1 件；傍晚從最近 3 天日報、今天的英文版和公司大動作雷達挑 ' + F.soloMade + ' 件，至少 ' + F.linkMin + ' 件是「世界 × 台灣」',
+    ['選題', 'ai', '早上從最近 3 天的日報挑 1 件；傍晚從最近 3 天日報、今天的英文版和公司大動作雷達挑 ' + F.soloMade + ' 件，' + (F.linkMin < F.soloMade ? '至少 ' + F.linkMin + ' 件' : '全部') + '是「世界 × 台灣」',
       '和前兩天講過的比對，傍晚 ' + F.soloMade + ' 支的領域、標籤不能重複；「世界 × 台灣」的前兩句要講到台灣', '撞題就換；湊不到 ' + F.linkMin + ' 件要寫原因，照常發'],
     ['寫稿', 'ai', 'Claude 只寫稿子，不碰影片：旁白、畫面要放什麼、標題、貼文說明',
       '程式逐條檢查：數字在日報或來源找得到、字數、句長、畫面放得下、第一句單獨看得懂、短片至少 ' + F.soloNums + ' 個數字', '沒過就改，改三次還不過，當天不做'],

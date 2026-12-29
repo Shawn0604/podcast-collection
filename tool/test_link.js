@@ -1,4 +1,4 @@
-// 傍晚 6 支至少 4 支「世界 × 台灣」（tool/check_short.js linkCheck）和成績對照（tool/link_report.js）的離線測試。node tool/test_link.js（docs.yml 會跑）
+// 傍晚「世界 × 台灣」（12/27 起至少 4 支，12/30 起 6 支）（tool/check_short.js linkCheck）和成績對照（tool/link_report.js）的離線測試。node tool/test_link.js（docs.yml 會跑）
 'use strict';
 const assert = require('assert');
 const { linkCheck, screenHints } = require('./check_short'), R = require('./link_report');
@@ -23,6 +23,13 @@ assert.match(one(S(['台灣外銷訂單創新高', '一個月多了三成'], '�
 assert.match(one(S(['輝達昨晚大跌', '台股開盤就跌 467 點'], '台股', '輝達')), /漲跌不算/);
 assert.match(one(S(['台灣出口創紀錄', '台灣連 36 個月成長'], '台灣', '台灣')), /國際那一邊/);
 assert.match(one(Object.assign(S(['a', 'b']), { link: true })), /link 要寫/);
+// 2026-12-30 起 6 支都要（使用者 2026-12-29）
+const more = [S(['中油宣布跨年油價不漲', '美伊開戰後第 33 次'], '中油', '美伊'), S(['欣銓買進 47 億設備', '賣家是泰瑞達'], '欣銓', '泰瑞達')], all6 = { date: '2026-12-30' };
+assert.deepStrictEqual(run([...good, ...more], all6), { e: [], w: [] }, '6 支都是就過');
+assert.match(run([...good, more[0], rest[0]], all6).e[0], /要 6 支（.*現在 5 支/);
+r = run([...good, ...rest], Object.assign({ link_short: '三天的日報和雷達都查過，只有 4 件牽到台灣' }, all6));
+assert.deepStrictEqual(r.e, [], '寫了原因照發'); assert.match(r.w[0], /現在 4 支；這次的原因/);
+assert.deepStrictEqual(run([...good, ...rest], { date: '2026-12-29' }), { e: [], w: [] }, '12/29 以前還是 4 支');
 
 // 畫面一個大數字，最多再加一個對比（只提醒）
 const C = (at, value) => ({ type: 'counter', at, value }), scr = (o, date = '2026-12-28') => { const w = []; screenHints({ date }, [Object.assign({ lines: ['南亞科一口氣下單 134 億', '賣家是 ASML', '今年才 697 億', '明年上看 3,028 億'], head: '南亞科掃貨 ASML', head_hl: '明年上看 3,028 億' }, o)], w); return w; };

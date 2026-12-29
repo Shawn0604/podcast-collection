@@ -69,7 +69,7 @@ function build(root, opts) {
   const visual = groups(clips, visualOf, ['v6 動畫', '深藍數據卡']);
   const slot = groups(clips, slotOf, ['00–05 點', '06–11 點', '12–16 點', '17–23 點']);
   const parts = [
-    { key: 'topic', name: '選題', weight: '最大', now: '傍晚 6 支至少 4 支是「世界 × 台灣」（12/27 起，見〈策略〉）；早上那支是最近 3 天日報裡最有格局的一件',
+    { key: 'topic', name: '選題', weight: '最大', now: '傍晚 6 支都是「世界 × 台灣」（12/27 起至少 4 支、12/30 起 6 支，見〈策略〉）；早上那支是最近 3 天日報裡最有格局的一件',
       evidence: '同樣的畫面和聲音，題目不同，觀看從個位數到幾萬', verdict: 'keep' },
     { key: 'open1', name: '開頭（第 1 場）', weight: '最大', now: '早上那支照 4 條寫：第一句不用前情提要、有紀錄級的字、第 3–4 句有第二個主角、停在數字（12/19 起）；獨立短片每支第一句要單獨看得懂',
       evidence: '12/02 同一個題目：14 秒的短片 48,110 次、看完 92%；73 秒的完整版 22 次', verdict: 'watch' },
