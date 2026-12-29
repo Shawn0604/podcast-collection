@@ -1,9 +1,7 @@
 [
- {"kind":"cover","title":["記憶體供應鏈","缺在哪一層"],"sub":["從矽晶圓到手機"],"main":"chip","side":["site"],"src":"來源：美光、環球晶、艾司摩爾法說會"},
- {"kind":"flow","title":["記憶體的供應鏈","每一段都很集中"],"items":[{"prop":"land","name":"矽晶圓","note":"五家逾八成"},{"prop":"factory","name":"EUV 機台","note":"只有一家"},{"prop":"chip","name":"記憶體","note":"三家約 87%","hot":true},{"prop":"dc","name":"資料中心","note":"買走過半"}],"src":"來源：TrendForce、Averroes 引美國商務部"},
- {"kind":"bars","title":["每賣 100 元","扣掉製造成本剩多少"],"items":[{"name":"美光","value":"87 元","n":87,"hot":true},{"name":"環球晶","value":"20 元","n":20}],"src":"來源：兩家公司最近一季財報"},
- {"kind":"timeline","title":["新廠要等很久","最晚排到 2030 年"],"items":[{"prop":"site","name":"龍仁廠","note":"2027 年初"},{"prop":"factory","name":"愛達荷一廠","note":"2027 年中"},{"prop":"site","name":"愛達荷二廠","note":"2028 年底","hot":true},{"prop":"land","name":"紐約廠","note":"2030 年","hot":true}],"src":"龍仁和愛達荷二廠是無塵室啟用，其他是第一批晶圓"},
- {"kind":"bars","title":["做同樣的容量","HBM 用掉幾倍晶圓"],"items":[{"name":"一般記憶體","value":"1 倍","n":1},{"name":"HBM3E","value":"約 3 倍","n":3},{"name":"HBM4E","value":"近 4 倍","n":4},{"name":"HBM5","value":"逾 5 倍","n":5,"hot":true}],"src":"來源：美光 2026/12/17 講稿"},
- {"kind":"bars","title":["便宜的手機","記憶體占材料成本"],"items":[{"name":"去年第三季","value":"20%","n":20},{"name":"現在","value":"54%","n":54,"hot":true}],"src":"來源：Counterpoint 2026/11/11"},
- {"kind":"flow","title":["錢從下游往上付","矽晶圓這筆還沒付"],"items":[{"prop":"dc","name":"大客戶","note":"付押金"},{"prop":"chip","name":"美光","note":"同意出錢"},{"prop":"factory","name":"環球晶","note":"5 億美元","hot":true}],"src":"來源：美光 2026/12/17 講稿、工商時報 2026/12/22"}
+ {"kind":"cover","title":["記憶體為什麼會缺","從三年前講起"],"sub":["一層一層往上游找"],"main":"chip","side":["site"],"src":"來源：美光財報、IEEE Spectrum"},
+ {"kind":"bars","title":["做同樣的容量","HBM 用掉幾倍晶圓"],"items":[{"name":"一般記憶體","value":"1 倍","n":1},{"name":"HBM3E","value":"約 3 倍","n":3,"hot":true},{"name":"HBM4E","value":"近 4 倍","n":4,"hot":true}],"src":"來源：美光 2026/12/17 講稿"},
+ {"kind":"timeline","title":["新廠要等很久","最晚排到 2030 年"],"items":[{"prop":"site","name":"龍仁廠","note":"2027 年 2 月"},{"prop":"factory","name":"銅鑼廠","note":"2027 年中"},{"prop":"site","name":"愛達荷二廠","note":"2028 年底","hot":true},{"prop":"land","name":"紐約廠","note":"2030 年","hot":true}],"src":"龍仁和愛達荷二廠是無塵室啟用"},
+ {"kind":"flow","title":["錢從下游往上付","環球晶那筆還沒付"],"items":[{"prop":"dc","name":"大客戶","note":"付押金"},{"prop":"chip","name":"美光","note":"先付訂金","hot":true},{"prop":"factory","name":"艾司摩爾","note":"和環球晶"}],"src":"來源：美光 2026/12/17 講稿、工商時報 2026/12/22"},
+ {"kind":"bars","title":["伺服器用的記憶體條","現貨價八週少四成"],"items":[{"name":"10/12","value":"2,185 美元","n":2185},{"name":"12/7","value":"1,365 美元","n":1365,"hot":true}],"src":"32GB DDR5，來源：TrendForce，XenoSpectrum 引用"}
 ]
