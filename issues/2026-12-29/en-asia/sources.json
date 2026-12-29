@@ -1,0 +1,56 @@
+{
+ "date": "2026-12-29",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Al Jazeera",
+   "title": "US strikes Cuba, ties cut",
+   "url": "https://www.aljazeera.com/news/2026/12/28/trump-says-us-launched-strike-against-cuba",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "US strike on Cuba",
+   "published": "2026-12-28",
+   "tier": "原始報導",
+   "confirm": "https://www.cbsnews.com/news/cuba-us-military-strikes/",
+   "why": "A new US military conflict that could move oil and risk appetite"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Freedom 96.9 (Reuters)",
+   "title": "BOJ split over weak yen",
+   "url": "https://www.freedom969.com/business/bank-of-japan-debated-inflationary-impact-of-weak-yen-december-summary-shows",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "BOJ December summary",
+   "published": "2026-12-28",
+   "tier": "轉述",
+   "confirm": "",
+   "why": "Shows how worried the BOJ is about the yen ahead of its January meeting"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "CNA (in Chinese)",
+   "title": "Thailand backs Delta expansion",
+   "url": "https://www.cna.com.tw/news/afe/202612280263.aspx",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Delta Thailand expansion",
+   "published": "2026-12-28",
+   "tier": "轉述",
+   "confirm": "",
+   "why": "AI supply chains keep expanding into Southeast Asia"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US jobs report",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch"
+  }
+ ]
+}
