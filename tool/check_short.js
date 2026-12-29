@@ -248,7 +248,7 @@ function badBeats(j, root) {
   if (j.lang === 'en') return out;
   sc.forEach((s, i) => { const m = TG.wallet(s, j.date, j.solo); if (m) out.push({ i, msg: m }); });
   const db = TG.load(root);
-  if (j.solo && db.on) { const seen = TG.recentOf(root, j.date, db); sc.slice(0, -1).forEach((s, i) => TG.gate(s, db, seen).forEach(msg => out.push({ i, msg }))); }
+  if (j.solo && db.on && String(j.date) >= db.from) { const seen = TG.recentOf(root, j.date, db); sc.slice(0, -1).forEach((s, i) => TG.gate(s, db, seen).forEach(msg => out.push({ i, msg }))); }
   return out;
 }
 
@@ -622,7 +622,7 @@ function check(dir, opts) {
   }
   // v6：另外查證過的事實寫在 evidence（網址＋那一頁的事實），裡面的數字也算查得到
   for (const x of j.evidence || []) if (x && x.fact) numbersIn(x.fact).forEach(v => known.add(v));
-  const SKIP = new Set(['lines_source', 'source', 'tag', 'kicker', 'label', 'at', 'type', 'theme', 'date', 'how', 'derived', 'image',
+  const SKIP = new Set(['care', 'lines_source', 'source', 'tag', 'kicker', 'label', 'at', 'type', 'theme', 'date', 'how', 'derived', 'image',
     'meta', 'view', 'steps', 'height', 'dx', 'dy', 'lonlat', 'count_at', 'stamp_at', 'names', 'tone', 'to']);
   const seen = new Set();
   (function walk(x, key) {

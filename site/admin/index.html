@@ -41,6 +41,7 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&l!=='fiv
   .tp-slot { border:1px solid var(--hair); border-radius:12px; padding:14px 16px; min-width:0; }
   .tp-top { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin-bottom:8px; }
   .tp-when { font-weight:700; font-size:14px; }
+  .tp-known { margin-top:12px; border-top:1px solid var(--hair); padding-top:4px; } .tp-known summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:600; } .tp-known summary::before { content:'＋'; margin-right:8px; color:var(--muted); } .tp-known[open] summary::before { content:'－'; } .tp-known p { margin:0 0 4px; line-height:1.8; }
   .tp-gates { display:inline-flex; gap:6px; font-size:12px; } .tp-gates .ok { color:var(--good); } .tp-gates .no { color:var(--red); }
   .tp-head { font-size:19px; font-weight:700; line-height:1.4; } .tp-head span { display:block; color:var(--ink2); font-size:16px; }
   .tp-title { margin:6px 0 0; color:var(--ink2); font-size:14px; }
@@ -1914,6 +1915,12 @@ async function renderTopics(useCached) {
     // 今天的還沒寫時，講清楚下面是哪天、照哪套規則做的（使用者 2026-12-16 看到 12/15 的收盤以為後台沒改）
     + (day !== t.today ? '<p class="note"><b>' + md(t.today) + ' 的兩支還沒寫</b>：早上那支台北 08:00 寫、傍晚那支 14:00 寫，寫好推上來就換成今天的。下面是 ' + md(day) + (day < '2026-12-16' ? ' 的，那時還是舊規則（傍晚固定做收盤）' : ' 的') + '</p>' : '')
     + '<div class="grid g2">' + slots.map((x, i) => x ? slotCard(x) : '<div class="tp-slot"><div class="tp-top"><span class="tp-when">' + SLOT[i ? 'b' : 'a'] + '</span></div><p class="empty">' + (day === t.today ? '還沒寫好' : '這天沒有') + '</p></div>').join('') + '</div></div>';
+  // 台灣公司的短片：看完會改變什麼看法（使用者 2026-12-30「照這 94 家打開」；程式只能擋沒寫或太短，寫得好不好給他抽查）
+  const cares = t.cares || [], known = t.known || [];
+  const careCard = !known.length ? '' : '<div class="card"><h2>台灣公司的短片　<span class="note">看完會改變什麼看法・最近 14 天</span></h2>'
+    + (cares.length ? '<ul class="rs-list">' + cares.map(c => '<li><b>' + esc(c.company) + '</b>　' + esc(c.title) + '<br>' + (c.care ? esc(c.care) : '<span class="note">沒有寫</span>') + '<br><span class="note">' + md(c.date) + (c.out ? '・沒出片：' + esc(c.out) : '') + '</span></li>').join('') + '</ul>'
+      : '<p class="empty">還沒有。今天傍晚寫的稿開始，講到台灣公司就會列在這裡</p>')
+    + '<details class="tp-known"><summary>可以做的公司 ' + known.length + ' 家</summary><p>' + known.map(esc).join('、') + '</p></details></div>';
   // ② 哪一類題目有流量
   const ks = (t.byKind || []).filter(k => k.n);
   const kindCard = '<div class="card"><h2>哪一類題目有流量　<span class="note">每支平均 FB 觀看（完整版＋短片）・只算 12/2 起現在的版型</span></h2>'
@@ -1932,7 +1939,7 @@ async function renderTopics(useCached) {
   const alertCard = al && al.low ? '<div class="card alert"><h2>📉 ' + md(al.day) + ' ' + al.mains + ' 支影片' + (al.clips ? '＋' + al.clips + ' 支短片' : '') + '都沒起來' + ((streak < 0 ? (t.alerts || []).length : streak) > 1 ? '　<span class="note">連 ' + (streak < 0 ? t.alerts.length : streak) + ' 天</span>' : '') + '</h2>'
     + '<p>FB 合計 <b>' + nfmt(al.total) + '</b> 次、最高 <b>' + nfmt(al.best.views) + '</b> 次（「' + esc(al.best.title) + '」），新追蹤 ' + al.follows + ' 位。起來的標準：至少一支破 ' + nfmt(t.hit || 3000) + ' 次</p>'
     + '<p>看起來的原因：' + esc(al.why) + '</p><p class="note">這時候會私訊你；下一支寫稿會先看到這個警示，題目只挑新聞事件、開頭放意外的大數字</p></div>' : '';
-  main.innerHTML = head + alertCard + todayCard + kindCard + listCard + '<div class="grid g2">' + upCard + peerCard + '</div>';
+  main.innerHTML = head + alertCard + todayCard + careCard + kindCard + listCard + '<div class="grid g2">' + upCard + peerCard + '</div>';
 }
 
 // ===== 助理：值班助理、學習循環、週一週報（使用者 2026-11-28：後台也要看得到這兩天加的助理）=====
@@ -2378,9 +2385,9 @@ function renderFlow() {
     ['抓資料', 'data', '每天凌晨自動抓 Podcast、YouTube、比分、官方數據；寫稿時再上網搜尋、打開原文',
       '每個數字都要記來源、日期、網址；自己算的要寫算法', '找不到原文的不能用，換題目'],
     ['選題', 'ai', '早上從最近 3 天的日報挑 1 件；傍晚從最近 3 天日報、今天的英文版和公司大動作雷達挑 ' + F.soloMade + ' 件，' + (F.linkMin < F.soloMade ? '至少 ' + F.linkMin + ' 件' : '全部') + '是「世界 × 台灣」',
-      '和前兩天講過的比對，傍晚 ' + F.soloMade + ' 支的領域、標籤不能重複；「世界 × 台灣」的前兩句要講到台灣', '撞題就換；湊不到 ' + F.linkMin + ' 件要寫原因，照常發'],
+      '和前兩天講過的比對，傍晚 ' + F.soloMade + ' 支的領域、標籤不能重複；「世界 × 台灣」的前兩句要講到台灣。台灣公司只做<a class="lnk" data-go="topics">大家認得的名單</a>，不講股價和營收，7 天內不重複同一家', '撞題就換；湊不到 ' + F.linkMin + ' 件要寫原因，照常發'],
     ['寫稿', 'ai', 'Claude 只寫稿子，不碰影片：旁白、畫面要放什麼、標題、貼文說明',
-      '程式逐條檢查：數字在日報或來源找得到、字數、句長、畫面放得下、第一句單獨看得懂、短片至少 ' + F.soloNums + ' 個數字，不能有錢包換算', '沒過就改，改三次還不過，當天不做。傍晚只是某一支有錢包換算，就只拿掉那一支，其他照發'],
+      '程式逐條檢查：數字在日報或來源找得到、字數、句長、畫面放得下、第一句單獨看得懂、短片至少 ' + F.soloNums + ' 個數字，不能有錢包換算', '沒過就改，改三次還不過，當天不做。傍晚只是某一支有錢包換算、或公司不合格，就只拿掉那一支，其他照發'],
     ['配音', 'gh', 'Gemini 語音照稿子念，一場一段；' + F.models + ' 個模型輪流用，一個額度用完就換下一個。傍晚那批有 ' + fullVoice(D).length + ' 支換成好聲音（完整版語音，語氣有輕重），每天換時段',
       '念完再用語音辨識聽一遍，逐場核對每個數字有沒有念錯（12/24 起）', '念錯就把數字改寫成國字重配：一場最多 ' + F.retryScene + ' 次、一支最多 ' + F.retryAll + ' 次。還是錯照常發，並私訊你'],
     ['做畫面、剪片', 'gh', '一格一格畫動畫，合成影片。傍晚那批切成 ' + F.soloMade + ' 支，各自加上片尾，發片時段每天輪流',
