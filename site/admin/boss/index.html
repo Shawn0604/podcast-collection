@@ -208,7 +208,7 @@
   .wt tr.past td { color:var(--muted); } .wt tr.now td { color:var(--ink); font-weight:700; background:color-mix(in srgb, var(--tint) 45%, var(--card)); }
   .wt a { color:inherit; text-decoration:none; } .wt a:hover { color:var(--acc-t); text-decoration:underline; text-underline-offset:3px; }
   /* 哪個帳號發的（12-30 使用者：「標註 這個哪個平台發的 早上五分鐘 還是 早晨日報」）：同一個深綠，早上五分鐘淺底、早晨日報實色 */
-  .ac { display:inline-block; flex:none; font-size:12px; line-height:18px; font-weight:600; padding:1px 8px; border-radius:999px; white-space:nowrap; color:var(--acc); background:var(--acc-bg); } .ac.m { color:#fff; background:var(--solid); }
+  .ac { display:inline-block; flex:none; font-size:12px; line-height:18px; font-weight:600; padding:1px 8px; border-radius:999px; white-space:nowrap; background:#DBEEE2; color:#0F5138; } .ac.m { background:#FBE5C5; color:#8A4A06; } :root[data-theme="dark"] .ac { background:#1B3F2E; color:#8FD4A8; } :root[data-theme="dark"] .ac.m { background:#4A3210; color:#F4C173; }  /* 照各自的主題色：早上五分鐘綠、早晨日報橘；和 admin/index.html 的 .tag.ac 同一組 */
   .row .t .ac, .kr b .ac { margin-left:8px; vertical-align:1px; } .wt .wh { white-space:nowrap; font-size:13px; color:var(--muted); } @media (max-width:1100px) { .wt .wh { display:none; } }
   .wt .ci { display:none; } @media (max-width:900px) { .wt .ca { display:none; } .wt .ci { display:block; margin-top:4px; } }  /* 窄視窗：帳號放到項目下面，內容才不會擠成一條 */
   .row.ind .s.two { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }  /* 手機：標題放得下兩行 */
