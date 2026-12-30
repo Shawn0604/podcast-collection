@@ -3,7 +3,9 @@
 // - data/latest/fx-twd.json：新台幣匯率（Yahoo Finance 日線）。美元兌新台幣存近 2 年，
 //   其他幣別（歐元、日圓、澳幣、加幣、英鎊、港幣、新加坡幣；人民幣 Yahoo 的日線幾乎沒有資料，不放）存最近一筆與前一日、一年前 → 網站 /usd-twd/
 // - data/latest/twse-holidays.json：臺灣證券交易所的市場開休市日期（官方，今年與明年，中英文）→ 網站 /twse-holidays/
-// 兩份各自獨立：一份抓不到，另一份照常更新；抓不到的那份保留上一次的檔案。
+// - data/latest/aud-twd.json：台灣銀行每天的澳幣即期賣出價，最近一年多（FinMind）→ 後台〈匯率〉和早上的後台報告（lib/aud.mjs）。
+//   先存一份的原因：Cloudflare 連 FinMind 讀不到，兩邊各自抓會用到不同來源、數字對不起來（2026-12-30 上線當天發現）
+// 各自獨立：一份抓不到，其他照常更新；抓不到的那份保留上一次的檔案。
 'use strict';
 const fs = require('fs'), path = require('path');
 const DIR = path.join(__dirname, '..', 'data', 'latest');
@@ -74,9 +76,16 @@ async function holidays() {
   console.log('台股開休市日期：' + Object.keys(years).map(y => y + ' 年 ' + years[y].length + ' 筆').join('、'));
 }
 
+async function audHistory() {
+  const { bot, BOT } = await import('../lib/aud.mjs'), series = bot(await get(BOT(Date.now())));
+  if (series.length < 200) throw new Error('只有 ' + series.length + ' 筆');
+  save('aud-twd.json', { name: '台灣銀行澳幣即期賣出價', unit: '1 澳幣兌新台幣', source: { name: 'FinMind', url: 'https://finmindtrade.com/' }, series });
+  console.log('澳幣歷史：' + series.length + ' 筆，最新 ' + series[series.length - 1].join(' '));
+}
+
 (async () => {
   let failed = 0;
-  for (const [name, fn] of [['匯率', fx], ['休市日', holidays]]) {
+  for (const [name, fn] of [['匯率', fx], ['休市日', holidays], ['澳幣歷史', audHistory]]) {
     try { await fn(); } catch (e) { failed++; console.error(name + '抓取失敗：' + e.message); }
   }
   if (failed) process.exit(1);

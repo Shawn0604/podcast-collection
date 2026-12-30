@@ -1355,7 +1355,7 @@ function fxBody(c) {
   const line = a.series.length > 20 ? '<div class="' + c + ' fx-l">' + h3('這一年') + fxLine(a.series) + '</div>' : '';
   const bank = a.banks.length ? '<div class="' + c + ' fx-t">' + h3('換 1 萬澳幣要多少台幣') + '<table><thead><tr><th>銀行</th><th>一般</th><th>用 App</th></tr></thead><tbody>' + a.banks.map(b => '<tr><td>' + esc(b.name) + '</td>' + [b.sell, b.app].map(v => '<td>' + (v ? Math.round(v * 1e4).toLocaleString('en-US') + '<small>' + f2(v) + '</small>' : '—') + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' : '';
   const per = a.per.length ? '<div class="' + c + ' fx-t">' + h3('和平均比') + '<table><thead><tr><th>期間</th><th>平均</th><th>最低到最高</th><th>現在</th></tr></thead><tbody>' + a.per.map(p => '<tr><td>' + (p.d === 365 ? '一年' : p.d + ' 天') + '</td><td>' + f2(p.avg) + '</td><td>' + f2(p.lo) + '–' + f2(p.hi) + '</td><td>' + (p.diff < 0 ? '便宜 ' : p.diff > 0 ? '貴 ' : '') + Math.abs(p.diff) + '%</td></tr>').join('') + '</tbody></table></div>' : '';
-  return '<div class="fx">' + now + line + per + bank + '</div><p class="' + (WIDE ? 'wnote' : 'note') + '">比 30 天平均便宜 1% 以上，或在一年最低的三成裡，算相對便宜；貴 1% 以上，或在最高的兩成裡，算偏貴<br>以前的價格是台灣銀行每天的即期賣出' + (a.banks.some(b => b.id === 'ctbc') ? '' : '<br>中國信託今天沒有可靠的價格，先不列') + '</p>';
+  return '<div class="fx">' + now + line + per + bank + '</div><p class="' + (WIDE ? 'wnote' : 'note') + '">比 30 天平均便宜 1% 以上，或在一年最低的三成裡，算相對便宜；貴 1% 以上，或在最高的兩成裡，算偏貴<br>以前的價格是' + (a.src === 'yahoo' ? ' Yahoo 的市場價換算' : '台灣銀行每天的即期賣出') + (a.banks.some(b => b.id === 'ctbc') ? '' : '<br>中國信託今天沒有可靠的價格，先不列') + '</p>';
 }
 function deskFx() { return deskTitle('澳幣匯率', fxSub()) + fxBody('wc'); }
 function pageFx() { return pageHead('澳幣匯率', fxSub()) + fxBody('card'); }

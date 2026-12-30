@@ -147,7 +147,7 @@
 |---|---|---|
 | [fetch_media.js](fetch_media.js) | [data.yml](../.github/workflows/data.yml) | 讀 `routine/sources.md` 的 Podcast RSS，抓最近的新集數 → `data/latest/media.json` |
 | [fetch_adr.js](fetch_adr.js) | data.yml | 台積電 ADR 溢價：證交所 2330 收盤（官方）、Yahoo Finance 的 TSM 收盤（抓不到改用 Nasdaq）與美元兌新台幣，三個都有的交易日算一筆 → `data/latest/adr-tsm.json`（最多 500 筆，最近幾天每次覆寫）。數字超出合理範圍就略過那一天；失敗不影響其他資料 |
-| [fetch_tw.js](fetch_tw.js) | data.yml | 新台幣匯率（Yahoo Finance：美元近 2 年日線，歐元、日圓、澳幣、加幣、英鎊、港幣、新加坡幣的最新、前一日與一年前）→ `data/latest/fx-twd.json`；臺灣證券交易所今年與明年的開休市日期（中英文）→ `data/latest/twse-holidays.json`。兩份各自獨立，抓不到的保留上一次的檔案 |
+| [fetch_tw.js](fetch_tw.js) | data.yml | 新台幣匯率（Yahoo Finance：美元近 2 年日線，歐元、日圓、澳幣、加幣、英鎊、港幣、新加坡幣的最新、前一日與一年前）→ `data/latest/fx-twd.json`；台灣銀行澳幣歷史牌告 → `data/latest/aud-twd.json`；臺灣證券交易所今年與明年的開休市日期（中英文）→ `data/latest/twse-holidays.json`。兩份各自獨立，抓不到的保留上一次的檔案 |
 | [fetch_moves.js](fetch_moves.js) | data.yml | 公司大動作雷達（2026-12-27）：上市櫃公司花大錢的決定（每日重大訊息）和營收大增的公司，證交所、櫃買中心 OpenAPI，免費不用金鑰；存 `data/latest/tw-moves.json`，傍晚獨立短片每天挑 1 支。`--dry` 只印不存。測試 [test_moves.js](test_moves.js)（docs.yml） |
 | [topic_gate.js](topic_gate.js) | [check_short.js](check_short.js) | 短片選題的硬性檢查（2026-12-30）：錢包換算（6 支都查）、一天 2 支嚴格的三關（名單 [research/known-companies.json](../research/known-companies.json)，`on` 是 true 才擋，2026-12-30 打開）。`node tool/topic_gate.js DATE` 列出那天可以做的公司。錢包換算要先換題目補滿 6 支，寫了 `drop_tried`（換過的 3 個題目）才能用 `--drop-bad` 只拿掉那一支；嚴格的不夠寫 `strict_short`，`SOLO_DROP` 傳給 `explainer/clips.py` |
 | [link_report.js](link_report.js) | 手動 | 傍晚獨立短片「世界 × 台灣」（稿子有 `link`）和其他短片的 FB 成績對照（2026-12-27 起），另列用公司大動作雷達的；`node tool/link_report.js [起始日]`。測試 [test_link.js](test_link.js)（docs.yml） |

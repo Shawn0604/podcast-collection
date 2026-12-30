@@ -16,6 +16,9 @@ const at = p => model([{ ...c, sell: p }], S, NOW).sig; assert.deepEqual([at(21.
 assert.equal(model([e], S, NOW).bank, '玉山'); m = model([], S, NOW); assert.equal(m.bank, '台灣銀行'); assert.equal(m.day, day(1));
 assert.equal(model([], [], NOW).ok, false); m = model([c], [], NOW); assert.equal(m.ok, true); assert.equal(m.sig, ''); assert.equal(m.why, ''); assert.equal(m.pos, null);  // 歷史讀不到：只有價格，不判斷
 assert.deepEqual(bot({ data: [{ date: 'a', spot_sell: -1 }, { date: 'b', spot_sell: 21.6 }] }), [['b', 21.6]]); assert.deepEqual(yahoo({}), []);
+// 歷史的順序：存好的那份 → FinMind → Yahoo；太舊的不用
+const web = (saved, fin) => async u => { const R = x => ({ ok: true, json: async () => x, text: async () => x }); if (/cathaybk/.test(u)) return R(CH); if (/aud-twd/.test(u) && saved) return R({ series: saved }); if (/finmind/.test(u) && fin) return R({ data: S.map(x => ({ date: x[0], spot_sell: 22 })) }); if (/yahoo/.test(u)) return R({ chart: { result: [{ timestamp: S.map(x => Date.parse(x[0]) / 1e3), indicators: { quote: [{ close: S.map(() => 22) }] } }] } }); throw new Error('x'); };
+m = await aud(NOW, web(S)); assert.deepEqual([m.src, m.per[0].avg], ['bot', 21.6]); m = await aud(NOW, web(null, 1)); assert.deepEqual([m.src, m.per[0].avg], ['bot', 22]); m = await aud(NOW, web(S.slice(0, 300), 1)); assert.equal(m.per[0].avg, 22); m = await aud(NOW, web()); assert.deepEqual([m.src, m.per[0].avg], ['yahoo', 22.1]);
 m = await aud(NOW, async () => { throw new Error('斷線'); }); assert.equal(m.ok, false);
 if (process.argv.includes('--live')) { const x = await aud(); console.log({ ...x, series: x.series && x.series.length }); }
 console.log('澳幣匯率測試通過');
