@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<style>
+  /* 早晨日報 YouTube 的頭像和橫幅（2026-12-30）。#avatar 800×800（會被裁成圓形，印章留在圓裡）；#banner 2560×1440，字放中央 1546×423 的安全區
+     chrome --headless=new --window-size=800,800 --screenshot=avatar.png art.html#avatar；橫幅 --window-size=2560,1440 …art.html#banner */
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&display=block');
+  html, body { margin: 0; background: #FBF6EA; color: #1F1B18; font-family: 'Noto Serif TC', serif; }
+  #avatar, #banner { display: none; align-items: center; justify-content: center; }
+  #avatar:target { display: flex; width: 800px; height: 800px; }
+  #banner:target { display: flex; width: 2560px; height: 1440px; gap: 72px; }
+  .seal { width: 260px; height: 260px; background: #9B2C2A; border-radius: 20px; position: relative; color: #FBF6EA; font-weight: 700; font-size: 104px; line-height: 108px; writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center; text-align: center; white-space: pre; }
+  .seal::after { content: ''; position: absolute; inset: 13px; border: 2.5px solid #FBF6EA; border-radius: 12px; opacity: .75; }
+  #avatar .seal { zoom: 1.9; }
+  .n { font-size: 100px; font-weight: 700; line-height: 1.2; letter-spacing: 6px; }
+  .t { font-size: 50px; font-weight: 500; line-height: 1.5; margin-top: 10px; }
+  .e { font-size: 34px; font-weight: 500; line-height: 1.5; margin-top: 8px; color: #6B625A; }
+</style>
+</head>
+<body>
+  <div id="avatar"><div class="seal">早晨
+日報</div></div>
+  <div id="banner"><div class="seal">早晨
+日報</div><div><div class="n">早晨日報</div><div class="t">每天一支，看懂一條供應鏈</div><div class="e">Morning Daily, one supply chain explained each day</div></div></div>
+</body>
+</html>

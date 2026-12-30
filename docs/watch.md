@@ -166,6 +166,8 @@
 - 和早上五分鐘用同一個 Google Cloud 專案（`YOUTUBE_CLIENT_ID`、`YOUTUBE_CLIENT_SECRET`），權杖分開，加密存在 `state/morning_youtube.enc`（用 `THREADS_KEY` 解）。還沒授權就跳過，Facebook 照發
 - 第一次授權，或權杖失效時：先在 YouTube 開好頻道，在使用者的電腦跑 `node tool/morning_youtube.js listen`，授權連結會寄到信箱，在同一台電腦點開（手機點接不回來）、選「早晨日報」、按允許就好，不用貼金鑰。選到「早上五分鐘」會擋下來
 - 觀看和訂閱人數由 reach.js 抓，平台代號 `youtube-morning`，後台在 `reach.morning.yt`
+- 頻道 2026-12-30 開好，編號 `UCAKBzPhQCvLcNd-_65dj1Cg`。頭像和橫幅在 [assets/morning/](../assets/morning/art.html)（改 HTML 再截圖，指令寫在檔案裡），中英文並列（使用者：「感覺也需要英文」）
+- 簡介：「每天一支動畫，看懂一條供應鏈」「Morning Daily: one supply chain explained each day, in Mandarin」「全文和資料來源 https://fiveminute.today/supply/」「資訊整理，不構成投資建議」
 
 ## 加一個頻道
 
