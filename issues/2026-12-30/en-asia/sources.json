@@ -1,0 +1,85 @@
+{
+ "date": "2026-12-30",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Yahoo Finance",
+   "title": "US bond yields top 5%",
+   "url": "https://finance.yahoo.com/markets/live/stock-market-today-tuesday-december-29-dow-sp-500-nasdaq-123917494.html",
+   "length": "5-min read",
+   "verified": "webfetch",
+   "event": "US yields top 5%",
+   "published": "2026-12-29",
+   "tier": "原始報導",
+   "confirm": "https://www.stocktitan.net/articles/stock-market-today-live-december-29-2026",
+   "why": "US long rates set borrowing costs across Asia too"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Focus Taiwan",
+   "title": "Trump calls Taiwan \"China\"",
+   "url": "https://focustaiwan.tw/politics/202612290005",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Trump Taiwan remarks and chip bill",
+   "published": "2026-12-29",
+   "tier": "原始報導",
+   "confirm": "https://www.cna.com.tw/news/afe/202612290033.aspx",
+   "why": "A US president blurring Taiwan's status matters for Taiwan's chip trade"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Engadget, citing Bloomberg",
+   "title": "Pentagon drops CXMT from blacklist",
+   "url": "https://www.engadget.com/2358525/pentagon-removes-cxmt-blacklist/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "CXMT removed from Pentagon list",
+   "published": "2026-12-29",
+   "tier": "轉述",
+   "confirm": "https://qz.com/pentagon-removes-cxmt-chinese-military-list-122926",
+   "why": "China's memory maker gets room to compete with Samsung, SK Hynix and Micron"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "CyberScoop",
+   "title": "Hackers copied Gemini code",
+   "url": "https://cyberscoop.com/google-sec-disclosure-gemini-4-carbon-hydrogen-code-theft-breach/",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "Gemini code theft",
+   "published": "2026-12-29",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/technology/article/google-says-hacker-stole-code-from-2-gemini-ai-models-144350942.html",
+   "why": "A rare disclosed theft of frontier AI model code"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Fed",
+   "title": "Fed December minutes",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": ""
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US December jobs report",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": ""
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BOJ",
+   "title": "Bank of Japan meeting",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+   "length": ""
+  }
+ ]
+}
