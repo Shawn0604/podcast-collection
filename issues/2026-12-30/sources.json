@@ -1,0 +1,85 @@
+{
+ "date": "2026-12-30",
+ "items": [
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "Yahoo Finance",
+   "title": "美國 10 年公債利率破 5%，12 月初以來最高",
+   "url": "https://finance.yahoo.com/markets/live/stock-market-today-tuesday-december-29-dow-sp-500-nasdaq-123917494.html",
+   "length": "約 5 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美國公債利率破 5%",
+   "published": "2026-12-29",
+   "tier": "原始報導",
+   "confirm": "https://www.stocktitan.net/articles/stock-market-today-live-december-29-2026",
+   "why": "美國長期利率是全球房貸、股市估值的錨，破 5% 會牽動所有人的借錢成本"
+  },
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "中央社",
+   "title": "美國晶片管制法 1/2 生效，經濟部稱台灣影響中性",
+   "url": "https://www.cna.com.tw/news/afe/202612290033.aspx",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美國晶片出口管制法案",
+   "published": "2026-12-29",
+   "tier": "原始報導",
+   "confirm": "https://focustaiwan.tw/politics/202612290005",
+   "why": "法案確定生效日，台灣官方第一次說明對供應鏈的實際影響"
+  },
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "Engadget（據彭博報導）",
+   "title": "美國防部把長鑫移出軍事企業黑名單，美光股價跌",
+   "url": "https://www.engadget.com/2358525/pentagon-removes-cxmt-blacklist/",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "長鑫移出美軍事企業清單",
+   "published": "2026-12-29",
+   "tier": "轉述",
+   "confirm": "https://qz.com/pentagon-removes-cxmt-chinese-military-list-122926",
+   "why": "中國記憶體廠少一道美國限制，全球記憶體競爭版圖可能改變"
+  },
+  {
+   "section": "ai",
+   "type": "新聞",
+   "source": "CyberScoop",
+   "title": "Google 稱兩款 Gemini 模型程式碼遭竊",
+   "url": "https://cyberscoop.com/google-sec-disclosure-gemini-4-carbon-hydrogen-code-theft-breach/",
+   "length": "約 4 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "Gemini 程式碼遭竊",
+   "published": "2026-12-29",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/technology/article/google-says-hacker-stole-code-from-2-gemini-ai-models-144350942.html",
+   "why": "頂尖 AI 模型程式碼外洩少見，向證管會申報代表公司視為重大事件"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed",
+   "title": "美國央行 12 月會議紀要",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": ""
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BLS",
+   "title": "美國 12 月就業報告",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": ""
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed",
+   "title": "美國央行開會",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": ""
+  }
+ ]
+}
