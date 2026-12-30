@@ -1,162 +1,6 @@
 {
  "picks": [
   {
-   "id": "1-OJX1rwnl8",
-   "channel": "The Wall Street Journal",
-   "tag": "公司故事",
-   "title": "Why Starbucks Operates Like a Bank | WSJ The Economics Of",
-   "minutes": null,
-   "zh": "星巴克：一張儲值卡能做多大的生意",
-   "why": "從手機點餐講到儲值卡，看一家咖啡店怎麼用科技賺錢",
-   "start": 196,
-   "seg": 1,
-   "sec": 442,
-   "one": {
-    "h": "More than a coffee app",
-    "who": "The Wall Street Journal, on the Starbucks card and app",
-    "s": 196,
-    "e": [
-     253,
-     291,
-     321,
-     361
-    ],
-    "q": [
-     {
-      "q": "What is special about money on the Starbucks card?",
-      "o": [
-       "It can be used in any shop",
-       "Starbucks holds it to be used later",
-       "It grows a little every month"
-      ],
-      "a": 1,
-      "t": 226,
-      "x": "Customers load billions of dollars first and use it later",
-      "k": "Uploaded by customers to be used later"
-     },
-     {
-      "q": "How many US orders were mobile at the end of 2021?",
-      "o": [
-       "Nearly a quarter",
-       "Nearly half",
-       "Almost all of them"
-      ],
-      "a": 0,
-      "t": 197,
-      "x": "Mobile orders were nearly a quarter of all US transactions",
-      "k": "Nearly a quarter of all"
-     },
-     {
-      "q": "What else does Starbucks get from its app?",
-      "o": [
-       "Ideas for new drinks",
-       "Money from other brands",
-       "A lot of data"
-      ],
-      "a": 2,
-      "t": 233,
-      "x": "It owns the data because people use its own system",
-      "k": "Gets a lot of data"
-     },
-     {
-      "q": "How did most US customers buy before the pandemic?",
-      "o": [
-       "They sat down inside",
-       "They bought it on the go",
-       "They had it sent home"
-      ],
-      "a": 1,
-      "t": 258,
-      "x": "About 80 percent used the drive-through or a mobile order",
-      "k": "Transactions were on the go"
-     },
-     {
-      "q": "What does Starbucks give its stores a score for?",
-      "o": [
-       "The connection with its customers",
-       "How fast the coffee is made",
-       "How clean the tables are"
-      ],
-      "a": 0,
-      "t": 305,
-      "x": "It wants people to feel good, even in the drive-through",
-      "k": "These customer connection scores"
-     },
-     {
-      "q": "What does Starbucks call its workers?",
-      "o": [
-       "Hosts",
-       "Members",
-       "Partners"
-      ],
-      "a": 2,
-      "t": 345,
-      "x": "They are called partners, and they get shares in the company",
-      "k": "They are called partners"
-     }
-    ],
-    "ph": [
-     {
-      "k": "e02otjqj",
-      "en": "account for",
-      "df": "be a part of a total",
-      "t": 199,
-      "ex": "Password problems account for half of our support tickets"
-     },
-     {
-      "k": "e0gj8mhv",
-      "en": "a little under one half",
-      "df": "almost 50 percent",
-      "t": 212,
-      "ex": "A little under one half of the team works from home"
-     },
-     {
-      "k": "e0khfxlw",
-      "en": "be hooked into",
-      "df": "be connected to something",
-      "t": 249,
-      "ex": "All our laptops are hooked into the same system"
-     }
-    ],
-    "wpm": 167,
-    "z": [
-     {
-      "q": "How many sales are done with the card?",
-      "o": [
-       "4%",
-       "44%"
-      ],
-      "a": 1,
-      "t": 212,
-      "x": "44% of all transactions are done with a Starbucks card",
-      "k": "44% of all transactions"
-     },
-     {
-      "q": "How much cash does Starbucks hold?",
-      "o": [
-       "2.4 million dollars",
-       "2.4 billion dollars"
-      ],
-      "a": 1,
-      "t": 224,
-      "x": "It holds about 2.4 billion dollars in cash",
-      "k": "About $2.4 billion in cash"
-     },
-     {
-      "q": "What does Starbucks get a lot of?",
-      "o": [
-       "Data",
-       "Letters"
-      ],
-      "a": 0,
-      "t": 233,
-      "x": "It gets a lot of data from the app",
-      "k": "Gets a lot of data"
-     }
-    ]
-   }
-  },
-  {
    "id": "4r-u7YAGLoA",
    "channel": "Bloomberg Originals",
    "tag": "NBA",
@@ -430,6 +274,162 @@
    }
   },
   {
+   "id": "BOHG-TGip3Q",
+   "channel": "The Wall Street Journal",
+   "tag": "財經",
+   "title": "Behind Costco's Treasure-Hunt Shopping Strategy | WSJ The Economics Of",
+   "minutes": null,
+   "zh": "好市多：為什麼每次都買超過",
+   "why": "賣場怎麼排、東西為什麼一直換，背後有一套讓你逛更久的算盤",
+   "start": 59,
+   "seg": 1,
+   "sec": 368,
+   "one": {
+    "h": "Why shoppers stay longer",
+    "who": "The Wall Street Journal, on how Costco sets up its stores",
+    "s": 59,
+    "e": [
+     108,
+     148,
+     169,
+     192
+    ],
+    "q": [
+     {
+      "q": "Why does Costco always have new and different deals?",
+      "o": [
+       "To follow the four seasons",
+       "Because its suppliers run out",
+       "So customers explore and shop longer"
+      ],
+      "a": 2,
+      "t": 79,
+      "x": "People who explore the store shop longer and buy more",
+      "k": "Encouraging customers to explore"
+     },
+     {
+      "q": "What happened to one shopper?",
+      "o": [
+       "They ended up with a whole cart",
+       "They got lost in the store",
+       "They went home with nothing"
+      ],
+      "a": 0,
+      "t": 91,
+      "x": "The plan was a few items, but the cart was full at the end",
+      "k": "Ended up with the whole entire cart"
+     },
+     {
+      "q": "How do shoppers feel when the store keeps changing?",
+      "o": [
+       "They get tired of it",
+       "They have a sense of urgency",
+       "They trust it less"
+      ],
+      "a": 1,
+      "t": 97,
+      "x": "The item may be gone next time, so they buy it today",
+      "k": "A sense of urgency"
+     },
+     {
+      "q": "Where does Costco make most of its money?",
+      "o": [
+       "From selling food",
+       "From membership dues",
+       "From its own brand"
+      ],
+      "a": 1,
+      "t": 141,
+      "x": "Members pay every year, and that is most of the money",
+      "k": "Membership dues"
+     },
+     {
+      "q": "What is against Costco's internal code?",
+      "o": [
+       "Raising the price to increase profit",
+       "Selling food from other countries",
+       "Giving money back to members"
+      ],
+      "a": 0,
+      "t": 162,
+      "x": "It earns from members and sells things as cheaply as possible",
+      "k": "Raise the price on something"
+     },
+     {
+      "q": "Why are goods left on big pallets?",
+      "o": [
+       "It looks more modern",
+       "It keeps the food fresh",
+       "It saves labor and time"
+      ],
+      "a": 2,
+      "t": 183,
+      "x": "Nobody has to put each product on the shelf",
+      "k": "A little bit of labor savings"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e0p3dt7b",
+      "en": "draw you in",
+      "df": "make you interested so you come closer",
+      "t": 65,
+      "ex": "A clear title will draw you in and make you read more"
+     },
+     {
+      "k": "e1xtg6jh",
+      "en": "end up with",
+      "df": "have something in the end that you did not plan",
+      "t": 94,
+      "ex": "We ended up with two printers and no paper"
+     },
+     {
+      "k": "e10j80p8",
+      "en": "a sense of urgency",
+      "df": "a feeling that you must act soon",
+      "t": 99,
+      "ex": "The email had a sense of urgency, so I called right away"
+     }
+    ],
+    "wpm": 203,
+    "z": [
+     {
+      "q": "Why do people say wow?",
+      "o": [
+       "A good discount",
+       "A free coffee"
+      ],
+      "a": 0,
+      "t": 69,
+      "x": "The price is a wow price because it is such a good discount",
+      "k": "Such a good discount"
+     },
+     {
+      "q": "How much did one shopper plan to buy?",
+      "o": [
+       "A few items",
+       "A full cart"
+      ],
+      "a": 0,
+      "t": 90,
+      "x": "The plan was only a few items",
+      "k": "Just going to get a few items"
+     },
+     {
+      "q": "How does the store feel next time?",
+      "o": [
+       "The same",
+       "Not the same"
+      ],
+      "a": 1,
+      "t": 94,
+      "x": "It does not feel the same as the last time",
+      "k": "Doesn't feel the same"
+     }
+    ]
+   }
+  },
+  {
    "long": true,
    "id": "fWtz2rP38vs",
    "channel": "Lenny's Podcast",
@@ -509,11 +509,15 @@
   {
    "id": "1-OJX1rwnl8",
    "date": "2026-12-30"
+  },
+  {
+   "id": "4r-u7YAGLoA",
+   "date": "2026-12-31"
   }
  ],
  "feedback": {},
- "date": "2026-12-30",
- "updated": "2026-12-29T20:54:34.195Z",
+ "date": "2026-12-31",
+ "updated": "2026-12-30T20:20:06.570Z",
  "phrases": [
   {
    "id": "1-OJX1rwnl8",
