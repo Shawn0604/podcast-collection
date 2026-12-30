@@ -24,11 +24,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="我的一天">
+<meta name="apple-mobile-web-app-title" content="今天">
 <meta name="theme-color" content="#0F3D2E">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
-<title>我的一天</title>
+<title>今天</title>
 <link rel="stylesheet" href="/admin/bar.css">
 <script>try{document.documentElement.setAttribute('data-theme','light');if(localStorage.getItem('fm_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <style>
@@ -1193,7 +1193,7 @@ function cmdHTML() {
   if (list.length) h += '<div class="cm-lab">今天的節奏・墨爾本時間</div>' + cmdStrip(list, now);
   return h;
 }
-function pageCmd() { const d = new Date(); return pageHead('首頁', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + '・墨爾本') + cmdHTML(); }
+function pageCmd() { return pageHead('首頁', '') + cmdHTML(); }  // 日期在最上面的頂條（12-30）
 
 // ===== 桌機版（視窗 >640px）第 4 版 =====
 // 12-23 使用者：研究市面上成熟的後台，美感可以更好 → 參考 Mercury／Linear／Vercel：左側導覽、輕字重、一組數字一張卡、線圖、顏色只給狀態；手機版另外一套
@@ -1285,9 +1285,9 @@ function cardJob(cls) {
   return h + '<div class="wl"><div class="g" style="font-size:15px;line-height:23px;font-weight:700">' + esc(m.advice.title) + '</div></div>' + (m.advice.key === 'focus' ? m.advice.why.slice(0, 2) : m.advice.why).map(x => '<div class="wl"><div class="g">' + esc(x) + '</div></div>').join('') + '</div>';
 }
 function deskCmd() {
-  const now = Date.now(), { X, L, list } = cmdModel(now), next = list.find(x => x.st === 'wait'), d = new Date();
+  const now = Date.now(), { X, L, list } = cmdModel(now), next = list.find(x => x.st === 'wait');
   const H = cmdHead(X, L, list, now);
-  let h = deskTitle(H.title, [(d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()]].concat(H.sub).join('・'));
+  let h = deskTitle(H.title, [].concat(H.sub).join('・'));
   if (X.length) h += '<div class="wc">' + X.map(x => '<div class="wl" style="padding:14px 24px"><span class="dot need" aria-hidden="true"></span><div class="g"><div>' + esc(x.t) + '</div><div class="s">' + esc(x.s) + '</div></div>' + x.btn + '</div>').join('') + '</div>';
   h += goHome() + mkHome();
   let a = '';

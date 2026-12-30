@@ -141,12 +141,15 @@
     mount(o) {
       O = o; el = document.querySelector('header.tb'); el.classList.toggle('has-menu', !!o.menu);
       el.innerHTML = '<div class="tb-in"><button type="button" class="tb-i" id="menu" aria-label="打開選單" aria-expanded="false" aria-controls="side">' + S('<path d="M4 7h16M4 12h16M4 17h16"/>', 22) + '</button>'
-        + '<a class="tb-b" href="/admin/"><img src="/icons/favicon.svg" alt="">我的一天</a>'
+        + '<a class="tb-b" href="/admin/"><img src="/icons/favicon.svg" alt=""><span class="tb-d"></span></a>'
         + '<div class="tb-s" role="navigation" aria-label="切換頁面">' + TABS.map(t => '<a href="' + t[3] + '" data-bar="' + t[0] + '" class="tb-' + t[0] + '" aria-label="' + t[1] + '"><span class="tb-lg">' + t[1] + '</span><span class="tb-sh">' + t[2] + '</span></a>').join('') + '</div>'
         + '<span class="tb-sp"></span><button type="button" class="tb-i" id="find" aria-label="搜尋" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">' + S('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>') + '<span class="tb-fl">搜尋</span><kbd>' + (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K') + '</kbd></button><button type="button" class="tb-i" id="fresh" title="重新讀取這一頁的資料">' + REF + '<span class="fr-t">更新</span></button><button type="button" class="tb-i" id="thm"></button>'
         // 帳號：先看到身分，按開才是信箱（使用者 2026-12-24：「登入應該是要顯示管理者 之後才是我的帳號」；成熟後台都放右上角，登出也在這裡）
         + '<div class="tb-a"><button type="button" class="tb-i" id="acct" aria-haspopup="true" aria-expanded="false" aria-controls="acctm" hidden><i class="tb-av" aria-hidden="true">' + S('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.6-4 3.6-6.2 7.5-6.2s6.9 2.2 7.5 6.2"/>', 15) + '</i><span class="tb-r"></span></button>'
         + '<div class="tb-m" id="acctm" hidden><div class="tb-mh"><b class="tb-r"></b><span class="tb-w"></span><small></small></div><a href="/admin/#team">人員與權限</a><a href="/admin/#quota">額度</a><button type="button" class="tb-m3">切換深淺色</button><a class="tb-out" href="/cdn-cgi/access/logout">登出</a></div></div></div>';
+      // 左上角是當天日期（墨爾本，使用者 2026-12-30：「我是當天日期」）；放著過了半夜、從背景切回來都會換
+      const day = () => { const p = {}; new Intl.DateTimeFormat('zh-TW', { timeZone: 'Australia/Melbourne', month: 'numeric', day: 'numeric', weekday: 'short' }).formatToParts(new Date()).forEach(x => { p[x.type] = x.value; }); const h = p.month + ' 月 ' + p.day + ' 日<span class="tb-dw"> ' + p.weekday + '</span>', d = $('.tb-d'); if (d.innerHTML !== h) d.innerHTML = h; };
+      day(); setInterval(day, 6e4); document.addEventListener('visibilitychange', day);
       Ask.init();
       const am = $('#acctm'), ab = $('#acct'), aOpen = on => { am.hidden = !on; ab.setAttribute('aria-expanded', String(on)); };
       ab.onclick = () => aOpen(am.hidden);

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0F3D2E">
-<title>早上五分鐘｜我的一天</title>
+<title>早上五分鐘｜今天</title>
 <link rel="stylesheet" href="/admin/bar.css">
 <script>try{document.documentElement.setAttribute('data-theme','light');if(localStorage.getItem('fm_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');
 /* 網址沒指定頁面、上次看的是總覽（或第一次打開）：擁有者直接到〈總覽〉；第一次還不知道角色，等 get('me') 回來再轉 */
@@ -2503,8 +2503,8 @@ function renderHow() {
     + box('ai', '記錄成績', '每天記每支影片的觀看變化，寫稿時對照哪種題目、哪種開頭比較好；結果在' + go('quality', '影片品質'))
     + '</div>'
     + '<p class="hw-h" style="margin-top:18px">用到的服務</p><div class="hw-svc" style="margin-top:0">'
-    + box('', 'Google 試算表＋Apps Script', '訂閱者名單、歡迎信、每小時檢查該不該寄信和發短片、「我的一天」的資料')
-    + box('', 'Cloudflare', '網站與網域、LINE 機器人、「我的一天」的登入保護、讀者回信轉到 Gmail')
+    + box('', 'Google 試算表＋Apps Script', '訂閱者名單、歡迎信、每小時檢查該不該寄信和發短片、這個網頁的資料')
+    + box('', 'Cloudflare', '網站與網域、LINE 機器人、這個網頁的登入保護、讀者回信轉到 Gmail')
     + box('', 'Brevo、Gmail', '寄信；每天的用量看' + go('quota', '額度'))
     + '</div>';
   // 一天的時間表：發文的時間從 SLOTS（timeline.js）算，其他照排程；歐美那幾項用倫敦、紐約當地時間換算，夏令時間自動對
@@ -2843,7 +2843,7 @@ function show(tab) {
   else { st.hidden = true; st.innerHTML = ''; }
   sideOpen(false);
   history.replaceState(null, '', tab === 'home' ? '#' : '#' + tab);
-  document.title = PF_NAME[PF] + '｜我的一天';
+  document.title = PF_NAME[PF] + '｜今天';
   clearTimeout(loadRuns.t);
   freshLabel();
   Promise.resolve(TABS[tab]()).finally(freshLabel);

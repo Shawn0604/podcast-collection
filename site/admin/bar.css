@@ -4,6 +4,7 @@
 .tb *, .tb { box-sizing:border-box; }
 .tb-in { display:flex; align-items:center; gap:14px; height:56px; padding:0 24px 0 22px; font:700 14px/22px -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; }
 .tb-b { display:flex; align-items:center; gap:10px; flex:none; color:#C6F432; text-decoration:none; font-size:13px; white-space:nowrap; }
+.tb-d { font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; }
 .tb-b img { width:28px; height:28px; border-radius:7px; display:block; }
 .tb-s { display:flex; flex:none; gap:2px; padding:3px; border-radius:999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.22); }
 .tb-s a { display:block; padding:5px 14px; border-radius:999px; color:rgba(255,255,255,.78); text-decoration:none; white-space:nowrap; }
@@ -31,7 +32,9 @@
 /* 六格放不下：切換自己一排，品牌和按鈕在上面一排（2026-12-25） */
 @media (max-width:1000px) { .fr-w { display:inline; } .tb .tb-in { flex-wrap:wrap; height:auto; row-gap:6px; padding-top:8px; padding-bottom:8px; } .tb-s { order:9; flex:1 0 100%; } .tb-s a { flex:1 1 auto; text-align:center; } }
 @media (max-width:720px) { .fr-w { display:none; } .tb-in { gap:8px; padding:0 12px; } }
-@media (max-width:600px) { .tb-s a { padding:5px 4px; font-size:13px; } .tb-lg { display:none; } .tb-sh { display:inline; } .tb-i { padding:4px 9px; } .tb #thm .th-n, #acct .tb-r { display:none; } #acct { padding:4px; } }
+@media (max-width:600px) { .tb-s a { padding:5px 4px; font-size:13px; } .tb-dw, .tb-lg { display:none; } .tb-sh { display:inline; } .tb-i { padding:4px 9px; } .tb #thm .th-n, #acct .tb-r { display:none; } #acct { padding:4px; } }
+@media (min-width:1001px) and (max-width:1100px) { .tb-dw { display:none; } }
+@media (max-width:350px) { .tb-b img { display:none; } }
 @media (max-width:480px) { .tb #fresh .fr-t { display:none; } .tb #fresh { padding:7px; } }
 @media (prefers-reduced-motion: reduce) { .tb-i.busy svg { animation:none; } }
 /* 助手（招財貓）：固定在右下角；--fk-b＝離底部多遠（總覽的手機版底下有分頁列，boss/index.html 會調高） */
