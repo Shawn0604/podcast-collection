@@ -2602,7 +2602,7 @@ const filmLeft = m => m.films.next.filter(x => x.state === 'ready').length;  // 
 const filmTag = x => '<span class="tag ' + FILM_STATE[x.state][0] + '">' + FILM_STATE[x.state][1] + '</span>';
 const filmVid = x => x.video ? '<video class="flm-v" controls playsinline preload="none" poster="' + esc(x.pic) + '"><source src="' + esc(x.video) + '" type="video/mp4"></video>' : '<div class="flm-v flm-no"><span>還在做</span></div>';
 // 早晨日報粉專的數字（tool/reach.js 每天抓四次；adminReach 的 morning，和早上五分鐘分開）
-const MR = () => (STORE.reach || {}).morning || { posts: [], audience: [] };
+const MR = () => ((STORE.reach || {}).d || {}).morning || { posts: [], audience: [] };
 const mrOf = x => MR().posts.find(p => p.item === x.post || p.title === x.head);
 // YouTube 頻道「早晨日報」（12-30）：同一支另外算，reach 的 morning.yt
 const yrOf = x => x.yt && ((MR().yt || {}).posts || []).find(p => p.item === x.yt), ytLink = x => x.yt ? ' <a class="lnk" href="https://www.youtube.com/shorts/' + esc(x.yt) + '" target="_blank" rel="noopener">看 YouTube ↗</a>' : '';
@@ -2729,7 +2729,7 @@ async function renderMPosts(force) {
     + '<div style="overflow:auto"><table class="mo-t"><tr><th>頁面</th><th>瀏覽</th></tr>' + v.map(p => { const x = posts.find(a => p.title.includes(a.slot)); return '<tr><td>' + esc(x ? x.head : /^\/supply\/?$/.test(p.title) ? '列表頁' : p.title) + '</td><td>' + nfmt(p.value) + '</td></tr>'; }).join('') + '</table></div>'
     + '</div>';
   // Facebook 每篇的成績（tool/reach.js 歸成 type supply）
-  const rp = ((STORE.reach || {}).posts || (v ? ((await get('reach')).posts || []) : [])).filter(x => x.type === 'supply'), fp = (m.fb || {}).posted || [];
+  const rp = (((STORE.reach || {}).d || {}).posts || (v ? ((await get('reach')).posts || []) : [])).filter(x => x.type === 'supply'), fp = (m.fb || {}).posted || [];
   const fbT = !fp.length ? '' : '<div class="card"><h2>Facebook　<span class="note">每則的觀看，12/30 起是動畫</span></h2><div style="overflow:auto"><table class="mo-t"><tr><th>發出</th><th>帳號</th><th>標題</th><th>觀看</th></tr>' + fp.map(x => { const r = x.page === 'morning' ? mrOf(x) : rp.find(y => y.item === x.post || y.title === x.head);
     return '<tr><td class="nw">' + mDayTxt(x.at) + '</td><td class="nw">' + acTag(FB_PAGE[x.page] || FB_PAGE.main) + '</td><td>' + fbRead(x) + fbLink(x) + '</td><td class="nw">' + (r ? nfmt(r.views) : '還沒有') + '</td></tr>'; }).join('') + '</table></div></div>';
   main.innerHTML = '<h1>文章</h1>' + table + fbT + vw;
