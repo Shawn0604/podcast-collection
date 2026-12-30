@@ -1,0 +1,68 @@
+{
+ "date": "2026-12-30",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Yahoo Finance",
+   "title": "US bond yields top 5%",
+   "url": "https://finance.yahoo.com/markets/live/stock-market-today-tuesday-december-29-dow-sp-500-nasdaq-123917494.html",
+   "length": "5-min read",
+   "verified": "webfetch",
+   "event": "US yields top 5%",
+   "published": "2026-12-29",
+   "tier": "原始報導",
+   "confirm": "https://www.finanzen.at/nachrichten/aktien/european-shares-likely-to-open-higher-ahead-of-fed-minutes-1036855916",
+   "why": "US long rates set the tone for borrowing costs in Europe"
+  },
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "IO+",
+   "title": "US chip law hits ASML",
+   "url": "https://ioplus.nl/en/posts/trump-refuses-to-sign-match-act-but-asml-still-faces-curbs",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "US chip law and ASML",
+   "published": "2026-12-28",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/markets/article/trump-wont-sign-chip-export-control-bill-saying-it-does-serious-damage-to-us-china-relations-221512574.html",
+   "why": "Europe's most valuable tech company faces new limits on its China business within days"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "CyberScoop",
+   "title": "Hackers copied Gemini code",
+   "url": "https://cyberscoop.com/google-sec-disclosure-gemini-4-carbon-hydrogen-code-theft-breach/",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "Gemini code theft",
+   "published": "2026-12-29",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "A rare disclosed theft of frontier AI model code"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Federal Reserve",
+   "title": "Fed December minutes",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US December jobs report",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "ECB decision",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+  }
+ ]
+}
