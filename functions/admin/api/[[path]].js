@@ -141,7 +141,7 @@ async function dispatchMail(env, who, b) {
   const note = (mode === 'live' ? '補寄 ' : '測試信 ') + (issue || 'issues/' + taipeiToday());
   // 先寫後台紀錄；寫不進去就不觸發（正式寄送一定要留紀錄）
   const log = await app(env, { api: 'adminLog', who, act: 'mail-' + mode, note }).catch(() => null);
-  if (!log || !log.ok) return json({ ok: false, msg: '後台紀錄寫不進去，沒有寄。' }, 502);
+  if (!log || !log.ok) return json({ ok: false, msg: '操作紀錄寫不進去，沒有寄。' }, 502);
   const r = await gh(env, '/actions/workflows/mail.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { mode, issue: mode === 'live' ? '' : issue } }) });
   if (r.status !== 204) return json({ ok: false, msg: 'GitHub 拒絕了（' + r.status + '）。權杖可能過期或權限不對。' }, 502);
   return json({ ok: true, msg: mode === 'live' ? '已開始補寄，約 1–3 分鐘。' : '測試信已排上，約 1–2 分鐘寄到。' });
@@ -154,7 +154,7 @@ async function resendOne(env, who, b) {
   if (!/^[0-9a-f]{16}$/.test(id)) return json({ ok: false, msg: '讀者代號不對。' }, 400);
   if (b.confirm !== '重寄') return json({ ok: false, msg: '要輸入「重寄」確認。' }, 400);
   const log = await app(env, { api: 'adminLog', who, act: 'mail-resend', id, note: '重寄 issues/' + taipeiToday() + ' 給 ' + id }).catch(() => null);
-  if (!log || !log.ok) return json({ ok: false, msg: (log && log.msg) || '後台紀錄寫不進去，沒有寄。' }, 502);
+  if (!log || !log.ok) return json({ ok: false, msg: (log && log.msg) || '操作紀錄寫不進去，沒有寄。' }, 502);
   const r = await gh(env, '/actions/workflows/mail.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { mode: 'live', issue: '', only: id } }) });
   if (r.status !== 204) return json({ ok: false, msg: 'GitHub 拒絕了（' + r.status + '）。權杖可能過期或權限不對。' }, 502);
   return json({ ok: true, msg: '已開始重寄，約 1–3 分鐘。' });
@@ -265,7 +265,7 @@ async function assistant(env, origin, b, waitUntil) {
     const a = parseAction(b.act);
     if (!a) return { ok: false, msg: '不認得的動作' };
     const r = await runAction(env, a, '後台');
-    return r.ok ? { ok: true, msg: '已開始：' + a.label + '，約 2–5 分鐘完成' } : { ok: false, msg: r.log ? '沒送出去（GitHub ' + r.status + '），過幾分鐘再按一次' : '後台紀錄寫不進去，為了安全先不做，過幾分鐘再試' };
+    return r.ok ? { ok: true, msg: '已開始：' + a.label + '，約 2–5 分鐘完成' } : { ok: false, msg: r.log ? '沒送出去（GitHub ' + r.status + '），過幾分鐘再按一次' : '操作紀錄寫不進去，為了安全先不做，過幾分鐘再試' };
   }
   if (b.claude) {
     const r = await handToClaude(env, origin, { task: String(b.claude).slice(0, 2000), original: String(b.text || '').slice(0, 1000), recent: [] });
@@ -290,7 +290,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
   const path = [].concat(params.path || []).join('/');
   const url = new URL(request.url);
   const me = await roleOf(env, who);
-  if (!me.role) return json({ ok: false, msg: me.error ? '暫時查不到你的權限（Apps Script 沒回應），請稍後再試。' : who + ' 不在後台人員名單上。請擁有者在後台「管理者」把你加進來。' }, 403);
+  if (!me.role) return json({ ok: false, msg: me.error ? '暫時查不到你的權限（Apps Script 沒回應），請稍後再試。' : who + ' 不在管理人員名單上，請擁有者到「管理者」把你加進來。' }, 403);
   const perms = PERMS[me.role], can = k => perms.includes(k), full = can('full');
   if (request.method === 'GET') {
     if (path === 'me') return json({ ok: true, who, role: me.role, name: me.name || '', perms });

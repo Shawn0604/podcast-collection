@@ -57,7 +57,7 @@
       p.innerHTML = '<div class="fa-h">' + buddy(36) + '<b>助手</b><button type="button" class="fa-n fa-new">新對話</button><button type="button" class="fa-x" aria-label="關閉助手">' + S('<path d="M6 6l12 12M18 6L6 18"/>', 20) + '</button></div>'
         + '<div class="fa-l" role="log" aria-live="polite"></div>'
         + '<div class="fa-k" role="group" aria-label="常問的主題">' + MORE.map(g => '<button type="button" aria-pressed="false">' + g[0] + '</button>').join('') + '</div>'
-        + '<form class="fa-f"><textarea rows="1" maxlength="1000" placeholder="問後台裡的任何事" aria-label="問助手"></textarea><button type="submit" aria-label="送出">' + S('<path d="M12 19V5M5 12l7-7 7 7"/>', 20) + '</button></form>';
+        + '<form class="fa-f"><textarea rows="1" maxlength="1000" placeholder="想問什麼都可以" aria-label="問助手"></textarea><button type="submit" aria-label="送出">' + S('<path d="M12 19V5M5 12l7-7 7 7"/>', 20) + '</button></form>';
       document.body.appendChild(p);
       const k = this.btn = document.createElement('button'); k.type = 'button'; k.id = 'ask'; k.className = 'fk'; k.hidden = true; k.title = '問助手'; k.setAttribute('aria-label', '助手'); k.setAttribute('aria-expanded', 'false'); k.setAttribute('aria-controls', 'fa'); k.innerHTML = buddy(72);
       document.body.appendChild(k);
@@ -89,7 +89,7 @@
         // 換頁時助手是開著的：頂條先畫、那一頁的資料還沒準備好，問了會出錯讓整頁停住，先不放，讀好再補（fresh 會重畫）
         let w = null; try { w = O.brief && O.brief(); } catch (e) { /* 還沒準備好 */ }
         if (w) { const c = add('fa-w'); add('fa-wt', w.t, c); if (w.s) add('fa-ws', w.s, c); (w.todo || []).slice(0, 3).forEach(x => btn('', x, () => this.busy || this.send(x + '，怎麼回事'), c)); }
-        add('fa-e', w ? '想問什麼' : '看得到這個後台的資料，問了才去查'); list((TRY[PF] || TRY.all).slice(w ? 1 : 0, 4), add('fa-t')); l.scrollTop = 0; if (!this.busy) return;
+        add('fa-e', w ? '想問什麼' : '這裡的資料我都看得到，問了才去查'); list((TRY[PF] || TRY.all).slice(w ? 1 : 0, 4), add('fa-t')); l.scrollTop = 0; if (!this.busy) return;
       }
       const last = M[M.length - 1]; let q;
       M.forEach(m => {
@@ -141,8 +141,8 @@
     mount(o) {
       O = o; el = document.querySelector('header.tb'); el.classList.toggle('has-menu', !!o.menu);
       el.innerHTML = '<div class="tb-in"><button type="button" class="tb-i" id="menu" aria-label="打開選單" aria-expanded="false" aria-controls="side">' + S('<path d="M4 7h16M4 12h16M4 17h16"/>', 22) + '</button>'
-        + '<a class="tb-b" href="/admin/"><img src="/icons/favicon.svg" alt="">後台</a>'
-        + '<div class="tb-s" role="navigation" aria-label="切換後台">' + TABS.map(t => '<a href="' + t[3] + '" data-bar="' + t[0] + '" class="tb-' + t[0] + '" aria-label="' + t[1] + '"><span class="tb-lg">' + t[1] + '</span><span class="tb-sh">' + t[2] + '</span></a>').join('') + '</div>'
+        + '<a class="tb-b" href="/admin/"><img src="/icons/favicon.svg" alt="">我的一天</a>'
+        + '<div class="tb-s" role="navigation" aria-label="切換頁面">' + TABS.map(t => '<a href="' + t[3] + '" data-bar="' + t[0] + '" class="tb-' + t[0] + '" aria-label="' + t[1] + '"><span class="tb-lg">' + t[1] + '</span><span class="tb-sh">' + t[2] + '</span></a>').join('') + '</div>'
         + '<span class="tb-sp"></span><button type="button" class="tb-i" id="find" aria-label="搜尋" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">' + S('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>') + '<span class="tb-fl">搜尋</span><kbd>' + (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K') + '</kbd></button><button type="button" class="tb-i" id="fresh" title="重新讀取這一頁的資料">' + REF + '<span class="fr-t">更新</span></button><button type="button" class="tb-i" id="thm"></button>'
         // 帳號：先看到身分，按開才是信箱（使用者 2026-12-24：「登入應該是要顯示管理者 之後才是我的帳號」；成熟後台都放右上角，登出也在這裡）
         + '<div class="tb-a"><button type="button" class="tb-i" id="acct" aria-haspopup="true" aria-expanded="false" aria-controls="acctm" hidden><i class="tb-av" aria-hidden="true">' + S('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.6-4 3.6-6.2 7.5-6.2s6.9 2.2 7.5 6.2"/>', 15) + '</i><span class="tb-r"></span></button>'

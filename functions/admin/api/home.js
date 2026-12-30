@@ -24,7 +24,7 @@ export async function fix(env, origin, me, key, now) {
     if ((r.workflow_runs || []).some(y => y.status !== 'completed')) return no('正在跑，等它跑完再看');
   }
   const log = await app(env, { api: 'adminLog', who: me.who, act: 'home-fix', note: today + ' ' + x.label + '：' + f.label }).catch(() => null);
-  if (!log || !log.ok) return no('後台紀錄寫不進去，為了安全先不做，過幾分鐘再按', 502);
+  if (!log || !log.ok) return no('操作紀錄寫不進去，為了安全先不做，過幾分鐘再按', 502);
   try { await doActs(env, f.acts); } catch (e) { return no(e.message, 502); }
   return json({ ok: true, msg: '開始重跑了，好了這裡會自動更新' });
 }

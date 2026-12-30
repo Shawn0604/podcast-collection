@@ -24,11 +24,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="後台">
+<meta name="apple-mobile-web-app-title" content="我的一天">
 <meta name="theme-color" content="#0F3D2E">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
-<title>後台</title>
+<title>我的一天</title>
 <link rel="stylesheet" href="/admin/bar.css">
 <script>try{document.documentElement.setAttribute('data-theme','light');if(localStorage.getItem('fm_admin_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <style>
@@ -589,7 +589,7 @@ function todayItems(now) {
 }
 const WF = { 'mail.yml': '寄日報', 'short.yml': '短影音', 'markets.yml': '行情資料', 'data.yml': '每日資料', 'threads.yml': '社群發文', 'reach.yml': '曝光統計',
   'site.yml': '網站部署', 'research.yml': '每週研究', 'health.yml': '值班助理',
-  'clips.yml': '發短片', 'watch.yml': '早晨日報找新片、排動畫', 'film.yml': '做早晨日報的動畫', 'english.yml': '挑今天的英文', 'boss_mail.yml': '早上的後台報告', 'project.yml': '日曆專案' };
+  'clips.yml': '發短片', 'watch.yml': '早晨日報找新片、排動畫', 'film.yml': '做早晨日報的動畫', 'english.yml': '挑今天的英文', 'boss_mail.yml': '早上的信', 'project.yml': '日曆專案' };
 // 這幾個不能重跑（會用舊的檔案，可能重複發），一天本來就會自己再跑：只給紀錄
 const NO_RE = ['clips.yml', 'watch.yml', 'film.yml', 'english.yml', 'boss_mail.yml', 'project.yml'];
 const reBtn = (x, cls) => NO_RE.includes(x.f) ? '<a class="' + cls + '" href="' + esc(x.last.url || 'https://github.com/Shawn0604/podcast-collection/actions') + '" target="_blank" rel="noopener">看紀錄</a>' : '<button class="' + cls + '" data-rerun="' + esc(x.f) + '">重跑</button>';

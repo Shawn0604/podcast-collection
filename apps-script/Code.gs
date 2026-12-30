@@ -1058,13 +1058,13 @@ function adminTeamSave(who, p) {
   if (op === 'notify') {
     if (who === ADMIN) { props().setProperty('NOTIFY_OWNER', notify ? 'on' : 'off'); audit(who, 'team-notify', 'owner', notify ? 'on' : 'off'); return { ok: true, msg: notify ? '會寄訂閱通知信給你' : '不再寄訂閱通知信給你' }; }
     const m = teamList().find(x => x.email === who);
-    if (!m) return { ok: false, msg: '你不在後台人員名單上' };
+    if (!m) return { ok: false, msg: '你不在管理人員名單上' };
     if (m.role === 'viewer' && notify) return { ok: false, msg: '檢視者看不到讀者的 Email，所以不寄通知信' };
     sheet().getParent().getSheetByName(TEAM).getRange(m.row, 6).setValue(notify ? 'on' : 'off');
     audit(who, 'team-notify', who, notify ? 'on' : 'off');
     return { ok: true, msg: notify ? '會寄訂閱通知信給你' : '不再寄訂閱通知信給你' };
   }
-  if (who !== ADMIN) return { ok: false, msg: '只有擁有者能管理後台人員' };
+  if (who !== ADMIN) return { ok: false, msg: '只有擁有者能管理人員' };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, msg: 'Email 格式不對' };
   if (email === ADMIN) return { ok: false, msg: '擁有者不能被修改' };
   const role = String(p.role || ''), name = String(p.name || '').trim().slice(0, 40);
