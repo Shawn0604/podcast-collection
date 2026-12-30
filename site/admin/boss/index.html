@@ -283,7 +283,7 @@
   .cm-top { padding:16px 14px; margin-bottom:12px; } .cm-top .cm-h1 { margin-top:0; font-size:24px; } .cm-top .cm-sub { margin-bottom:0; }
   .cm-xs { display:grid; gap:8px; margin-bottom:6px; }
   .cm-x { display:flex; gap:12px; align-items:center; padding:12px 16px; }
-  .cm-x .g { flex:1; min-width:0; } .cm-x .t { font-size:15px; font-weight:700; white-space:normal; } .cm-x .s { white-space:normal; }
+  .cm-x .g { flex:1; min-width:0; } .cm-x .t { font-size:15px; font-weight:700; white-space:normal; } .cm-x .s { white-space:normal; } .cm-x .btn + .btn { margin-left:-6px; }
   .cm-lab { font-size:13px; color:var(--muted); margin:22px 0 8px; }
   .cm-l { display:grid; grid-template-columns:1fr auto; gap:6px 12px; padding:13px 16px; text-decoration:none; color:inherit; position:relative; }
   .cm-l + .cm-l { border-top:0.5px solid var(--hair); }
@@ -1116,6 +1116,10 @@ function spark(vals, w = 120, h = 28) {
   const pts = vals.map((v, i) => (i * st).toFixed(1) + ',' + (h - 3 - (v - min) / rg * (h - 6)).toFixed(1)).join(' ');
   return '<svg class="cm-sp" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 }
+// 知道就好的事（觀看掉、有公司回覆）可以按「知道了」關掉（12-30 Shawn：「啊我知道就好了 要可以讓我關閉吧」），紅字、紅點一起消失；沒發出去、跑失敗、登入過期要修好才會不見，不給關
+// 記在 drop（和求職放掉同一種，手機電腦同步）。觀看是近 7 天比，關掉後 7 天內不再提醒，之後還是少三成以上才再說一次
+const VK = d => 'v' + d.replace(/-/g, ''), viewSeen = () => { for (let i = 0; i < 7; i++) if (ST_.has('drop', VK(ago(i)))) return true; return false; };
+const okBtn = k => '<button class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" data-know="' + esc(k) + '">知道了</button>';
 const goalWord = r => r >= 1 ? '達標' : r >= 0.7 ? '接近目標' : '落後';
 function cmdModel(now) {
   const X = [], L = [], all = todayItems(now), list = all.filter(x => !x.own), aj = all.find(x => x.own === 'job');
@@ -1129,8 +1133,8 @@ function cmdModel(now) {
   if (r) {
     const W = weekViews(r), vals = W.days.slice(7).map(x => x.v), v7 = W.now, p7 = W.prev;  // 算法在 /admin/rules.js，早上五分鐘首頁、助手同一個
     const ch = pct(v7, p7);
-    if (ch != null && ch <= -30) X.push({ t: '早上五分鐘的觀看比上週少 ' + Math.abs(ch) + '%', s: '近 7 天 ' + num(v7) + '，前 7 天 ' + num(p7), btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="/admin/#reach">看數據</a>' });
-    L.push({ k: 'data', n: '早上五分鐘', m: '觀看 ' + num(v7) + ' / 目標 ' + num(GOALS.views), r: v7 / GOALS.views, sp: vals, st: goalWord(v7 / GOALS.views), ch, vs: vsPrev(v7, p7), left: GOALS.views - v7 });
+    const seen = viewSeen(); if (ch != null && ch <= -30 && !seen) X.push({ t: '早上五分鐘的觀看比上週少 ' + Math.abs(ch) + '%', s: '近 7 天 ' + num(v7) + '，前 7 天 ' + num(p7), btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="/admin/#reach">看數據</a>' + okBtn(VK(ago(0))) });
+    L.push({ k: 'data', n: '早上五分鐘', m: '觀看 ' + num(v7) + ' / 目標 ' + num(GOALS.views), r: v7 / GOALS.views, sp: vals, st: goalWord(v7 / GOALS.views), seen, ch, vs: vsPrev(v7, p7), left: GOALS.views - v7 });
   } else L.push({ k: 'data', n: '早上五分鐘', m: ERR.reach ? '讀不到：' + ERR.reach : '讀取中…' });
   // 早晨日報：近 7 天網站上線幾篇文章；粉專和 YouTube 一天一支動畫（12-30），觀看和追蹤在 reach 的 morning
   const m = D.morning;
@@ -1144,7 +1148,8 @@ function cmdModel(now) {
   const c = D.career;
   if (c) {
     const rep = (c.rows || []).filter(x => /回覆|面試|錄取|offer/i.test(x.status) && !/未/.test(x.status) && x.date > ago(7));
-    rep.slice(0, 3).forEach(x => X.push({ t: '求職：' + (/信中沒寫|^$/.test(x.company) ? '有公司' : x.company) + ' ' + x.status, s: (x.title || '') + '・' + md(x.date), btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="https://mail.google.com/" target="_blank" rel="noopener">打開信箱</a>' }));
+    const rk = x => FMJob.keyOf({ date: x.date, company: x.company, title: (x.title || '') + x.status });  // 狀態變了（回覆→面試）算新的事，會再提醒
+    rep.filter(x => !window.FMJob || !ST_.has('drop', rk(x))).slice(0, 3).forEach(x => X.push({ t: '求職：' + (/信中沒寫|^$/.test(x.company) ? '有公司' : x.company) + ' ' + x.status, s: (x.title || '') + '・' + md(x.date), btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="https://mail.google.com/" target="_blank" rel="noopener">打開信箱</a>' + (window.FMJob ? okBtn(rk(x)) : '') }));
     const m = jm();
     if (m) L.push({ k: 'job', n: '求職', m: (aj && aj.st === 'ok' ? aj.sub + '・' : '') + '回覆 ' + m.rep.length + '・等待 ' + m.wait.length + (WIDE ? '・這週：' + m.advice.title : ''), sub: m.advice.title, st: m.rep.length ? m.rep.length + ' 家回覆' : '還沒有回覆', hot: rep.length > 0, hint: m.rep.length || !m.total ? '' : '求職' + m.title });
     else L.push({ k: 'job', n: '求職', m: '投了 ' + num(c.total) + ' 封', st: '' });
@@ -1175,7 +1180,7 @@ function cmdStrip(list, now) {
 // 前半句＝今天最值得知道的事（發完了、觀看漲跌、離目標多遠），後半句＝離每週目標最遠的那條線
 function cmdHead(X, L, list, now) {
   const next = list.find(x => x.st === 'wait'), v = L.find(l => l.k === 'data'), G = L.filter(l => l.gap != null), sent = list.filter(x => x.st === 'ok').length;
-  const a = list.length && !next ? '今天的內容都發完了' : v && v.ch != null && Math.abs(v.ch) >= 5 ? '觀看' + v.vs : v && v.r != null ? (v.r >= 1 ? '觀看達標了' : '觀看離目標還差 ' + num(v.left)) : '';
+  const a = list.length && !next ? '今天的內容都發完了' : v && v.ch != null && Math.abs(v.ch) >= 5 && !(v.seen && v.ch < 0) ? '觀看' + v.vs : v && v.r != null ? (v.r >= 1 ? '觀看達標了' : '觀看離目標還差 ' + num(v.left)) : '';
   const far = G.filter(l => l.gap).sort((x, y) => x.r - y.r)[0], job = L.find(l => l.k === 'job'), b = L.some(l => l.todo) ? '今天的英文還沒聽' : far ? far.gap : (job && job.hint) || (G.length ? '早晨日報達標了' : '');
   const title = X.length ? '今天有 <span class="bad">' + X.length + ' 件事</span>要你處理' : [a, b].filter(Boolean).map((t, i, A) => '<span style="display:inline-block">' + t + (i < A.length - 1 ? '，' : '') + '</span>').join('') || '讀取中…';
   const sub = [];
@@ -1508,6 +1513,7 @@ function render(auto) {
   const cm = document.getElementById('cmore'); if (cm) cm.onclick = () => { CN += 25; render(); };
   document.querySelectorAll('[data-write]').forEach(b => b.onclick = () => { JW = JW === b.dataset.write ? '' : b.dataset.write; render(); });
   document.querySelectorAll('[data-drop]').forEach(b => b.onclick = () => { const k = b.dataset.drop.split(','); JW = ''; ST_.set('drop', k, 1); render(); FMSure.did('放掉了' + (k.length > 1 ? ' ' + k.length + ' 封' : ''), () => { ST_.set('drop', k, 0); render(); }); });
+  document.querySelectorAll('[data-know]').forEach(b => b.onclick = () => { const k = b.dataset.know; ST_.set('drop', k, 1); render(); FMSure.did('知道了，收起來了', () => { ST_.set('drop', k, 0); render(); }); });
   document.querySelectorAll('[data-undrop]').forEach(b => b.onclick = () => { const k = b.dataset.undrop; ST_.set('drop', k, 0); render(); FMSure.did('放回來了', () => { ST_.set('drop', k, 1); render(); }); });
   document.querySelectorAll('[data-ask]').forEach(b => b.onclick = () => { const k = b.dataset.ask, was = JW; JW = ''; ST_.set('ask', k, 1); render(); FMSure.did('記成追過了', () => { ST_.set('ask', k, 0); JW = was; render(); }); });
   const jg = document.getElementById('jgone'); if (jg) jg.onclick = () => { JG = !JG; render(); };
