@@ -1,4 +1,4 @@
-// 供應鏈分析 /supply/、/supply/<上線日>/（只有中文），由 tool/seo_pages.js 在部署時呼叫。
+// 早晨日報 /supply/、/supply/<上線日>/（只有中文），由 tool/seo_pages.js 在部署時呼叫。
 // 使用者 2026-12-23：不用再排到粉專「早晨日報」，「排程放在早上五分鐘的網站裡面就好」。
 // 文章在 notes/watch/日期-影片ID.md（tool/watch.js 做筆記，routine/supply-prompt.txt 查證撰稿），哪一天上線記在 state/watch.json 的 slot：
 // 台北那天早上 post_hour 點以後部署才會出現，還沒到的不會先放上去。
@@ -108,7 +108,7 @@ function build(o) {
   const img = a => a.src || 'https://i.ytimg.com/vi/' + a.id + '/hqdefault.jpg';
   const chars = a => a.blocks.reduce((n, b) => n + (b.h || b.p || (b.ul || []).join('') || (b.table || []).flat().join('')).length, 0);
   const mins = a => Math.max(1, Math.round(chars(a) / 350));
-  // pic、lead、mins：後台〈供應鏈分析〉照網站的版面顯示（2026-12-24）
+  // pic、lead、mins：後台〈早晨日報〉照網站的版面顯示（2026-12-24）
   fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify({ items: list.map(a => ({ slot: a.slot, id: a.id, title: a.title, channel: a.channel, url: PATH + a.slot + '/', v: a.v, pic: img(a), lead: a.lead, mins: mins(a), refs: a.refs.length })) }));
   const from = a => a.refs.length ? '查證 ' + a.refs.length + ' 個來源' : '整理自' + esc(a.channel);
   const short = t => t.length > 110 ? t.slice(0, 108) + '…' : t;
@@ -121,12 +121,12 @@ function build(o) {
 
   const cta = ['每天早上五分鐘，看懂財經新聞', '每天早上寄到信箱，完全免費'];
   const lead = '晶片、算力、AI 與機器人背後的產業邏輯，一次弄懂一個問題，幾分鐘讀完';
-  write('zh', { path: PATH, title: '供應鏈分析：晶片、算力與 AI 的產業邏輯｜早上五分鐘',
+  write('zh', { path: PATH, title: '早晨日報：晶片、算力與 AI 的供應鏈｜早上五分鐘',
     desc: '晶片、算力、AI 與機器人背後的產業邏輯，一篇弄懂一個問題，幾分鐘讀完，附資料來源',
-    html: head(null, '供應鏈分析', lead)
+    html: head(null, '早晨日報', lead)
       + (list.length ? card(list[0], true) + (list.length > 1 ? '<h2 class="sub-h">之前的文章</h2><div class="vd-grid" style="margin-top:0">' + list.slice(1).map(a => card(a)).join('') + '</div>' : '')
         : '<p class="muted" style="margin:0 6px">第一篇即將上線</p>'),
-    cta, ld: [crumbs([['早上五分鐘', '/'], ['供應鏈分析', PATH]])] });
+    cta, ld: [crumbs([['早上五分鐘', '/'], ['早晨日報', PATH]])] });
 
   list.forEach(a => {
     const more = list.filter(x => x !== a).slice(0, 3);
@@ -141,17 +141,17 @@ function build(o) {
       const c = first ? ' class="sa-lead"' : ''; first = false; return '<p' + c + '>' + esc(b.p).replace(/\n/g, '<br>') + '</p>';
     }).join('');
     const refs = '<section class="sa-refs"><h2>資料來源</h2><ul>' + a.refs.map(r => '<li><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.name) + '</a></li>').join('') + '</ul></section>';
-    const html = '<article class="sa"><header class="page-h rise"><p class="crumb"><a href="' + PATH + '">← 供應鏈分析</a></p><h1>' + ttl(a.title) + '</h1>'
+    const html = '<article class="sa"><header class="page-h rise"><p class="crumb"><a href="' + PATH + '">← 早晨日報</a></p><h1>' + ttl(a.title) + '</h1>'
       + '<p class="sa-m">' + esc(dateText(a.slot)) + '・' + from(a) + '・閱讀約 ' + mins(a) + ' 分鐘</p></header>'
       + '<img class="sa-pic" src="' + img(a) + '" alt="" width="1280" height="720">'
       + toc + '<div class="sa-b">' + body + '</div>'
       + (a.refs.length ? refs : '<a class="glass sa-src" href="' + yt(a) + '" target="_blank" rel="noopener"><small>原影片' + (a.minutes ? '・約 ' + a.minutes + ' 分鐘' : '') + '</small><b>' + esc(a.source) + '</b><span>' + esc(a.channel) + '・到 YouTube 觀看 ↗</span></a>')
       + '<p class="sa-n">' + (a.refs.length ? '本文由 AI 查證與撰寫，依據列在資料來源，不構成投資建議' : '本文由 AI 依影片內容整理，數字與觀點來自影片，未另行查證，不構成投資建議') + '</p></article>'
-      + (more.length ? '<h2 class="sub-h">更多供應鏈分析</h2><div class="vd-grid" style="margin-top:0">' + more.map(x => card(x)).join('') + '</div>' : '');
+      + (more.length ? '<h2 class="sub-h">更多早晨日報</h2><div class="vd-grid" style="margin-top:0">' + more.map(x => card(x)).join('') + '</div>' : '');
     write('zh', { path: url(a), title: a.title + '｜早上五分鐘', desc: short(a.lead), html, cta, og: (a.pic ? SITE : '') + img(a),
       ld: [{ '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: short(a.lead), image: (a.pic ? SITE : '') + img(a), datePublished: a.at, dateModified: a.at, inLanguage: 'zh-Hant',
         mainEntityOfPage: SITE + url(a), author: { '@type': 'Organization', name: '早上五分鐘', url: SITE + '/' }, publisher: { '@type': 'Organization', name: '早上五分鐘', url: SITE + '/' }, isBasedOn: yt(a) },
-        crumbs([['早上五分鐘', '/'], ['供應鏈分析', PATH], [a.title, url(a)]])] });
+        crumbs([['早上五分鐘', '/'], ['早晨日報', PATH], [a.title, url(a)]])] });
   });
 }
 

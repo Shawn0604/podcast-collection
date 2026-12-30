@@ -319,7 +319,7 @@ function vsPrev(a, b) {
   if (!b) return ''; const p = Math.round((a - b) / b * 100);
   return a >= b * 3 ? '是前 7 天的 ' + Math.round(a / b * 10) / 10 + ' 倍' : p ? '比前 7 天' + (p > 0 ? '多 ' : '少 ') + Math.abs(p) + '%' : '和前 7 天一樣';
 }
-// 供應鏈分析最近 7 天上線幾篇：墨爾本日期，含今天往回 7 天
+// 早晨日報最近 7 天上線幾篇：墨爾本日期，含今天往回 7 天
 function weekPosts(posts, now) {
   const day = t => new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Melbourne' }).format(new Date(t)), T = day(now || Date.now()), from = new Date(Date.parse(T + 'T12:00:00Z') - 6 * 864e5).toISOString().slice(0, 10);
   return (posts || []).filter(p => { const d = day(Date.parse(p.at)); return d >= from && d <= T; }).length;

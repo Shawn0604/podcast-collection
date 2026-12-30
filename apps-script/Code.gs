@@ -1157,7 +1157,7 @@ const SOCIAL_PLATFORMS = ['telegram-zh', 'telegram-en', 'threads', 'facebook', '
   'threads-video-en', 'facebook-video-en', 'instagram-reels-en', 'telegram-en-video', 'youtube-shorts', 'youtube-shorts-en',
   'facebook-clip', 'instagram-clip', 'youtube-clip',  // 中文短版（tool/short_post.js clip，2026-12-02）
   'threads-video-b', 'facebook-video-b', 'instagram-reels-b', 'youtube-shorts-b',  // 傍晚那支中文（2026-12-03）
-  'facebook-supply'];  // 供應鏈分析每天一篇（tool/supply_fb.js，2026-12-28）
+  'facebook-supply'];  // 早晨日報每天一篇（tool/supply_fb.js，2026-12-28）
 const SOCIAL_STATUS = ['posted', 'skipped', 'text', 'failed'];
 function socialLog(p) {
   const date = String(p.date || ''), platform = String(p.platform || ''), status = String(p.status || '');

@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const STATE = path.join(__dirname, '..', 'state/english.json'), LISTEN = path.join(__dirname, '..', 'data/english/listen.json');
 const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'];  // 和 tool/english.js 同一組
-const CHECK = [MODELS[3], MODELS[2], MODELS[1], MODELS[0]];  // 對答案和重聽先用輕量的：免費額度一個模型一份，主力留給供應鏈分析（tool/watch.js）
+const CHECK = [MODELS[3], MODELS[2], MODELS[1], MODELS[0]];  // 對答案和重聽先用輕量的：免費額度一個模型一份，主力留給早晨日報（tool/watch.js）
 const { order, toPick, melDate } = require('./english.js');
 const KEEP = 3, ARCHIVE = 200, STOCK = 14;
 const sleep = ms => new Promise(r => setTimeout(r, ms));

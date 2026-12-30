@@ -16,7 +16,7 @@
     ['five', 'flow', '出片流程', '運作流程 步驟'], ['five', 'strategy', '策略', '方向 目前 以前 選題 世界 台灣 試驗'], ['five', 'today', '今天的流程', '運作流程 進度'], ['five', 'log', '每日紀錄', '紀錄 寄送'], ['five', 'how', '整個專案', '運作方式 說明'], ['five', 'assist', '助理', '值班 自動修復'],
     ['five', 'team', '管理者', '人員 權限 帳號 設定'], ['five', 'quota', '額度', '用量 gemini claude 設定'],
     ['morning', 'mhome', '首頁', '待辦'], ['morning', 'mqueue', '排程', '待上線 幾點'], ['morning', 'mposts', '文章', '上線 全文'], ['morning', 'mguide', '製作方式', '規範 寫法 配圖 尺寸 facebook youtube 流程'], ['morning', 'msrc', '追蹤頻道', '來源 youtube 頻道'], ['morning', 'mset', '設定', '篇數 字數']];
-  const PFN = { all: '總覽', five: '早上五分鐘', morning: '供應鏈分析', job: '求職', en: '聽力', mo: '勵志' }, MINE = p => p === 'five' || p === 'morning', PFS = { facebook: 'FB', instagram: 'IG', youtube: 'YouTube', threads: 'Threads', 'telegram-zh': 'Telegram', 'telegram-en': 'Telegram' };
+  const PFN = { all: '總覽', five: '早上五分鐘', morning: '早晨日報', job: '求職', en: '聽力', mo: '勵志' }, MINE = p => p === 'five' || p === 'morning', PFS = { facebook: 'FB', instagram: 'IG', youtube: 'YouTube', threads: 'Threads', 'telegram-zh': 'Telegram', 'telegram-en': 'Telegram' };
   const CHN = { email: 'Email', line: 'LINE', both: 'Email、LINE' }, STN = { active: '訂閱中', unsubscribed: '已取消', pending: '待確認' };
   const pageUrl = p => (MINE(p[0]) ? '/admin/#' : '/admin/boss/#') + p[1];
   const words = q => String(q || '').toLowerCase().replace(/臺/g, '台').split(/\s+/).filter(Boolean), low = s => String(s == null ? '' : s).toLowerCase().replace(/臺/g, '台');
@@ -40,10 +40,10 @@
     put('影片', videos(D.reach && D.reach.posts).map(v => ({ t: v.t, s: [day(v.d), v.n.toLocaleString('en-US') + ' 次', v.pf.join('、')].join('・'), u: '/admin/#videos', open: ['video', v.t], d: v.d, r: hit(v.t, v.d + ' ' + day(v.d)) })).filter(x => x.r), '最近 30 天');
     const L = F && D.learn ? F.find(q, D.learn, D.owner ? D.mo : [], D.owner ? D.S : {}, D.owner ? D.en : []) : [], of = g => (L.find(x => x.g === g) || { l: [] }).l;
     const row = (x, s) => ({ t: x.t, s, b: x.b[0] || '', u: !x.u ? '/admin/boss/#go' : x.u[0] === '#' ? '/admin/boss/' + x.u : x.u, open: x.mo ? ['mo', x.mo] : null, d: x.d, r: x.r + 1 });
-    const art = of('日報').map(x => row(x, '早上五分鐘・' + day(x.d))).concat(of('供應鏈分析').map(x => row(x, '供應鏈分析・' + day(x.d)))), have = {}; art.forEach(x => { have[x.u] = 1; });
+    const art = of('日報').map(x => row(x, '早上五分鐘・' + day(x.d))).concat(of('早晨日報').map(x => row(x, '早晨日報・' + day(x.d)))), have = {}; art.forEach(x => { have[x.u] = 1; });
     const M = D.morning || {};
     (M.posts || []).concat(M.scheduled || []).forEach(x => { const u = '/supply/' + x.slot + '/', r = hit(x.head, [x.lead, x.channel, x.slot, day(x.slot)].join(' ')); if (!r || have[u]) return; have[u] = 1;
-      art.push({ t: x.head, s: ['供應鏈分析', day(x.slot), x.live ? '' : '還沒上線'].filter(Boolean).join('・'), u: x.live ? u : '/admin/#mqueue', d: x.slot, r }); });
+      art.push({ t: x.head, s: ['早晨日報', day(x.slot), x.live ? '' : '還沒上線'].filter(Boolean).join('・'), u: x.live ? u : '/admin/#mqueue', d: x.slot, r }); });
     // 早晨日報的動畫（2026-12-30）：發過的打開貼文，還沒發的到〈排程〉
     const fl = M.films || {}; put('動畫', (fl.now || []).concat(fl.next || []).map(x => ({ t: x.head, s: ['早晨日報', x.day ? day(x.day) : '', { posted: '已發出', set: '已排好', off: '不發', ready: '做好了', making: '還在做' }[x.state]].filter(Boolean).join('・'), u: x.state === 'posted' && x.post ? 'https://www.facebook.com/' + x.post : '/admin/#mqueue', d: x.day || x.slot || '', r: hit(x.head, [x.text, x.article].join(' ')) })).filter(x => x.r));
     put('文章', art);
@@ -64,7 +64,7 @@
   const BAR = root.FMBar, LS = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), SITE = LOCAL ? 'https://fiveminute.today' : '';
-  const SRC = { reach: '影片', learn: '文章', morning: '供應鏈文章', subs: '讀者', mo: '勵志影片', en: '英文' }, FRESH = 5 * 60e3;
+  const SRC = { reach: '影片', learn: '文章', morning: '早晨日報的文章', subs: '讀者', mo: '勵志影片', en: '英文' }, FRESH = 5 * 60e3;
   const D = {}, AT = {}, ST = {};  // 資料、什麼時候讀的、load｜bad
   let box, inp, out, Q = '', MORE = {}, CUR = 0, IME = false;
   const json = u => fetch(u, { credentials: 'same-origin' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => { if (j && j.ok === false) throw new Error(j.msg); return j; });

@@ -103,7 +103,7 @@ const titleOf = text => { const lines = String(text || '').split('\n').map(s => 
   const t = (/[｜|]/.test(lines[0] || '') && lines[1]) || lines[0] || ''; return t.length > 120 ? t.slice(0, 119) + '…' : t; };
 // 深度訪談（2026-12-12）：長片，說明／貼文帶這個標記，另外歸成 type interview，不算進短影音的成績、警報和學習
 const isInterview = text => /早上五分鐘｜深度訪談/.test(String(text || ''));
-// 供應鏈分析每天一篇（2026-12-28，tool/supply_fb.js）：最後一行是「資料來源放在留言」，另外歸成 type supply
+// 早晨日報每天一篇（2026-12-28，tool/supply_fb.js）：最後一行是「資料來源放在留言」，另外歸成 type supply
 const isSupply = text => /\n資料來源放在留言$/.test(String(text || '').trim());
 const isShort = text => /^(早上五分鐘｜短影音|FiveMinute Daily \| Short)/.test(String(text || '').trim());
 // 中文短版（tool/short_post.js clip）：說明文字最後一行是「早上五分鐘・精華 1｜12/2（三）」→ 1

@@ -1,15 +1,15 @@
 <!doctype html>
 <!--
   後台的〈總覽〉：https://fiveminute.today/admin/boss/
-  2026-12-23 起和早上五分鐘、供應鏈分析是同一個後台：最上面共用 podcast-collection 的 /admin/bar.css、/admin/bar.js 切換，早上五分鐘和供應鏈分析的數字都在那邊看，這裡只留 首頁、日曆、求職、英文、勵志
+  2026-12-23 起和早上五分鐘、早晨日報是同一個後台：最上面共用 podcast-collection 的 /admin/bar.css、/admin/bar.js 切換，早上五分鐘和早晨日報的數字都在那邊看，這裡只留 首頁、日曆、求職、英文、勵志
   〈今日重點〉（#go）是每天整理好的內容，看就好；要作答的只有〈英文〉（#en）。複習、成績和搜尋的算法在 learn.js（搜尋的畫面三格共用，在 /admin/find.js），資料是 Integration 的 data 分支 learn.json（tools/learn.py 整理），考過的卡片和寫的一句話存在求職試算表那支程式
   原始碼在 github.com/Shawn0604/Integration 的 boss/（12-23 搬過去），推上 main 後 GitHub Actions 會同步到 podcast-collection 的 site/admin/boss/ 再部署，不要直接改 podcast-collection 那份
   2026-12-22 第 3 版（使用者：字太小、不直覺、待決定像亂給，寧願知道一天有哪些內容、啥時執行啥）
   → 參考 iOS 行事曆與內建 App：白底卡片、iOS 標準字級（標題 28、內文 15、次要 13），首頁改成〈今天〉的時間表。
-  - 五個分頁：今天（時間表）、數據（早上五分鐘＋供應鏈分析）、求職、英文、勵志。
+  - 五個分頁：今天（時間表）、數據（早上五分鐘＋早晨日報）、求職、英文、勵志。
   - 在 /admin 底下，和後台一樣由 Cloudflare Access 擋住，只有擁有者進得來。
   - 時間表：/admin/timeline.js 的 dayTimeline（和後台〈發文時間表〉同一份排程與判斷），資料是 /admin/api/overview（社群紀錄、寄送紀錄）＋ reach（標題、觀看）。
-    供應鏈分析（文章放網站 /supply/，12-30 起早晨日報粉專一天一支動畫）讀 /admin/api/morning。排程失敗的工作（/admin/api/jobs）列在最上面，可以直接重跑（POST /admin/api/rerun）。
+    早晨日報（文章放網站 /supply/，12-30 起早晨日報粉專一天一支動畫）讀 /admin/api/morning。排程失敗的工作（/admin/api/jobs）列在最上面，可以直接重跑（POST /admin/api/rerun）。
   - 求職：/admin/api/career（後台代讀「求職投遞紀錄」試算表，帶 CAREER_KEY 才有每一筆紀錄）。
   - 英文：每天一支短聽力（/admin/api/english，tool/english.js 換），喜歡／不對味 POST 回去調口味。
   - 勵志：2026-12-23 從使用者 3849 支抖音收藏裡挑出來、講得出結論的（motivation.json，靜態檔，一樣在 Access 後面），一次一張字卡，每天一張新的。
@@ -494,7 +494,7 @@ const KEYS = ['overview', 'reach', 'morning', 'jobs', 'career', 'english', 'cale
 let D = {}, ERR = {}, busy = 0, updatedAt = 0, NOTE = {}, SENT = {};
 try { const c = JSON.parse(localStorage.getItem('boss_cache') || 'null'); if (c && !DEMO && c.v === 3) { D = c.d || {}; updatedAt = c.at || 0; } } catch (e) { }
 
-// 讀到的完整資料也交給頂條存一份（bar.js keep），切到早上五分鐘、供應鏈分析就不用等
+// 讀到的完整資料也交給頂條存一份（bar.js keep），切到早上五分鐘、早晨日報就不用等
 async function api(k, fresh) {
   if (DEMO) { await new Promise(r => setTimeout(r, 120)); return demo(k); }
   let r;
@@ -550,24 +550,24 @@ function todayItems(now) {
       let sub = it.title || (typeof S.sub === 'function' ? S.sub(it.d) : S.sub) || '';
       if (S.kind === 'mail') sub = (it.mail && (it.mail.sent || it.mail.line) ? '寄出 ' + (it.mail.sent + it.mail.line) + ' 封・' : '') + (S.sub || '');
       else if (it.views != null) sub += '・' + num(it.views) + ' 觀看';
-      // 早晨日報的動畫：標題和做到哪裡照〈供應鏈分析〉的資料
+      // 早晨日報的動畫：標題和做到哪裡照〈早晨日報〉的資料
       const F = acct === ACCT.morning && D.morning && D.morning.films, fx = F && (F.now.find(v => v.day === it.d) || F.next.find(v => v.at && zDay(parseT(v.at), TPE) === it.d));
       if (F && it.views == null) sub = fx ? fx.head + (fx.state === 'making' ? '・還在做' : fx.state === 'off' ? '・不發這支' : '') : '還沒有做好的動畫';
       out.push({ t: it.t, name: S.kind === 'clip' ? '短片' : slotName(it.id, it.d), acct, where, sub, st: fx && fx.state === 'posted' ? 'ok' : it.st });
     });
   }
-  // 供應鏈分析：每天台北 07:00 一篇，放在網站 /supply/；posts＝網站上真的有的，scheduled＝排好還沒上線的
+  // 早晨日報：每天台北 07:00 一篇，放在網站 /supply/；posts＝網站上真的有的，scheduled＝排好還沒上線的
   // 時間到了網站通常 07:00–08:30 之間更新（當天日報部署會一起帶上），10:00 還沒有才算沒上線
   const m = D.morning;
   now = asOf('morning', now);
   if (m) {
     const slot = tzAt(day, 7, 0, TPE), near = p => Math.abs(parseT(p.at) - slot) < 3 * 3600e3;
     const p = (m.posts || []).find(near), q = (m.scheduled || []).find(near), late = now > slot + 3 * 3600e3;
-    const w = { acct: ACCT.main, where: '網站' };
-    if (p) out.push({ ...w, t: slot, name: '供應鏈分析', sub: p.head, st: 'ok' });
-    else if (q) out.push({ ...w, t: slot, name: '供應鏈分析', sub: q.head + (now < slot ? '' : late ? '・網站上還沒有' : '・等網站更新'), st: now < slot ? 'wait' : late ? 'miss' : 'going' });
-    else if (now < slot) out.push({ ...w, t: slot, name: '供應鏈分析', sub: '還沒有寫好，今天網站沒有新的一篇', st: 'wait' });
-  } else if (ERR.morning) out.push({ acct: ACCT.main, where: '網站', t: tzAt(day, 7, 0, TPE), name: '供應鏈分析', sub: '讀不到：' + ERR.morning, st: 'skip' });
+    const w = { acct: ACCT.morning, where: '網站' };
+    if (p) out.push({ ...w, t: slot, name: '文章', sub: p.head, st: 'ok' });
+    else if (q) out.push({ ...w, t: slot, name: '文章', sub: q.head + (now < slot ? '' : late ? '・網站上還沒有' : '・等網站更新'), st: now < slot ? 'wait' : late ? 'miss' : 'going' });
+    else if (now < slot) out.push({ ...w, t: slot, name: '文章', sub: '還沒有寫好，今天網站沒有新的一篇', st: 'wait' });
+  } else if (ERR.morning) out.push({ acct: ACCT.morning, where: '網站', t: tzAt(day, 7, 0, TPE), name: '文章', sub: '讀不到：' + ERR.morning, st: 'skip' });
   // 自己的自動工作（own）：只放在時間表，不算進「今天發了幾個」
   const c = D.career, e = D.english;
   if (o && o.today && c && c.rows && window.FMJob) {
@@ -583,7 +583,7 @@ function todayItems(now) {
 }
 const WF = { 'mail.yml': '寄日報', 'short.yml': '短影音', 'markets.yml': '行情資料', 'data.yml': '每日資料', 'threads.yml': '社群發文', 'reach.yml': '曝光統計',
   'site.yml': '網站部署', 'research.yml': '每週研究', 'health.yml': '值班助理',
-  'clips.yml': '發短片', 'watch.yml': '供應鏈找新片、排動畫', 'film.yml': '做早晨日報的動畫', 'english.yml': '挑今天的英文', 'boss_mail.yml': '早上的後台報告', 'project.yml': '日曆專案' };
+  'clips.yml': '發短片', 'watch.yml': '早晨日報找新片、排動畫', 'film.yml': '做早晨日報的動畫', 'english.yml': '挑今天的英文', 'boss_mail.yml': '早上的後台報告', 'project.yml': '日曆專案' };
 // 這幾個不能重跑（會用舊的檔案，可能重複發），一天本來就會自己再跑：只給紀錄
 const NO_RE = ['clips.yml', 'watch.yml', 'film.yml', 'english.yml', 'boss_mail.yml', 'project.yml'];
 const reBtn = (x, cls) => NO_RE.includes(x.f) ? '<a class="' + cls + '" href="' + esc(x.last.url || 'https://github.com/Shawn0604/podcast-collection/actions') + '" target="_blank" rel="noopener">看紀錄</a>' : '<button class="' + cls + '" data-rerun="' + esc(x.f) + '">重跑</button>';
@@ -668,7 +668,7 @@ function calFixed(d, today) {
   if (d === today) return '';
   if (d < today) return calRow('', '那天發了什麼', '早上五分鐘的〈發文時間表〉', '/admin/#schedule');
   const now = Date.now(), L = dayTimeline(d, { today: zDay(now, TPE), runs: [], social: { events: [] } }, { posts: [] }, now, MEL).filter(x => x.st !== 'none').map(x => ({ t: x.t, name: x.S.kind === 'clip' ? '短片' : slotName(x.id, x.d), acct: acctOf(x.id, x.d) }));
-  L.push({ t: tzAt(d, 7, 0, TPE), name: '供應鏈分析', acct: ACCT.main }, { t: tzAt(d, 6, 0, MEL), name: '換今天的英文' }); if (FMCal.wd(d) === 6) L.push({ t: tzAt(d, 15, 0, MEL), name: '每週投履歷，要開著筆電和 Claude' });
+  L.push({ t: tzAt(d, 7, 0, TPE), name: '文章', acct: ACCT.morning }, { t: tzAt(d, 6, 0, MEL), name: '換今天的英文' }); if (FMCal.wd(d) === 6) L.push({ t: tzAt(d, 15, 0, MEL), name: '每週投履歷，要開著筆電和 Claude' });
   L.sort((a, b) => a.t - b.t);
   return '<details class="kfx" id="kfx"' + (KO ? ' open' : '') + '><summary class="kr"><span class="g"><b>固定排程</b><small>每天 ' + L.length + ' 件，' + (FMCal.wd(d) === 6 ? '日報、短片、投履歷' : '日報、短片、文章、動畫') + '</small></span>' + CHEV + '</summary>'
     + L.map(x => '<div class="kr"><span class="h tt">' + melHM(x.t) + '<small>' + calTpe(x.t) + '</small></span><span class="g"><b>' + esc(acName(x)) + acTag(x.acct) + '</b></span></div>').join('') + '</details>';
@@ -1116,7 +1116,7 @@ function cmdModel(now) {
   if (Object.values(ERR).some(e => /登入/.test(e))) X.push({ t: '登入過期了', s: '重新整理後再登入一次', btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="">重新登入</a>' });
   else if (Object.keys(ERR).length) X.push({ t: '有 ' + Object.keys(ERR).length + ' 項資料讀不到', s: Object.values(ERR)[0], btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="">重新整理</a>' });
   failedJobs().forEach(x => X.push({ t: '「' + x.name + '」沒有跑成功', s: NOTE[x.f] || when(x.last.created) + ' 那次', btn: SENT[x.f] ? '<span class="st wait">已送出</span>' : reBtn(x, WIDE ? 'wbtn sm' : 'btn sm') }));
-  list.filter(x => ['miss', 'part', 'skip'].includes(x.st) && !(x.name === '供應鏈分析' && ERR.morning)).forEach(x => X.push({ t: (x.acct && !x.name.includes(x.acct) ? x.acct + '的' : '') + x.name + '：' + (ST[x.st] || ST.wait)[0], s: melHM(x.t) + '（台北 ' + tpeHM(x.t) + '）・' + x.sub, btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="#today">看時間表</a>' }));
+  list.filter(x => ['miss', 'part', 'skip'].includes(x.st) && !(x.name === '文章' && ERR.morning)).forEach(x => X.push({ t: (x.acct && !x.name.includes(x.acct) ? x.acct + '的' : '') + x.name + '：' + (ST[x.st] || ST.wait)[0], s: melHM(x.t) + '（台北 ' + tpeHM(x.t) + '）・' + x.sub, btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="#today">看時間表</a>' }));
   if (aj && aj.st !== 'ok') X.push({ t: aj.st === 'miss' ? '這週還沒投履歷' : '今天是投履歷日', s: aj.st === 'wait' ? '下午 3 點自動投，打開筆電和 Claude 放著就好' : aj.sub, btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="#job">看求職</a>' });
   // 早上五分鐘：近 7 天觀看對每週目標
   const r = D.reach;
@@ -1126,16 +1126,14 @@ function cmdModel(now) {
     if (ch != null && ch <= -30) X.push({ t: '早上五分鐘的觀看比上週少 ' + Math.abs(ch) + '%', s: '近 7 天 ' + num(v7) + '，前 7 天 ' + num(p7), btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="/admin/#reach">看數據</a>' });
     L.push({ k: 'data', n: '早上五分鐘', m: '觀看 ' + num(v7) + ' / 目標 ' + num(GOALS.views), r: v7 / GOALS.views, sp: vals, st: goalWord(v7 / GOALS.views), ch, vs: vsPrev(v7, p7), left: GOALS.views - v7 });
   } else L.push({ k: 'data', n: '早上五分鐘', m: ERR.reach ? '讀不到：' + ERR.reach : '讀取中…' });
-  // 供應鏈分析：近 7 天網站上線幾篇
+  // 早晨日報：近 7 天網站上線幾篇文章；粉專一天一支動畫（12-30），觀看和追蹤在 reach 的 morning
   const m = D.morning;
   if (m) {
     const ps = m.posts || [], vals = [];
     for (let i = 6; i >= 0; i--) { const d = ago(i); vals.push(ps.filter(p => ymd(new Date(parseT(p.at))) === d).length); }
-    const n7 = weekPosts(ps);
-    L.push({ k: 'data/supply', n: '供應鏈分析', m: n7 + ' 篇 / 目標 ' + GOALS.supply + ' 篇・排程中 ' + (m.scheduled || []).length, r: n7 / GOALS.supply, sp: vals, st: goalWord(n7 / GOALS.supply), gap: n7 < GOALS.supply ? '供應鏈還差 ' + (GOALS.supply - n7) + ' 篇' : '' });
-  } else L.push({ k: 'data/supply', n: '供應鏈分析', m: ERR.morning ? '讀不到：' + ERR.morning : '讀取中…' });
-  // 早晨日報：粉專一天一支動畫（12-30），觀看和追蹤在 reach 的 morning
-  const ms = mornStat(); if (ms) L.push({ k: 'data/film', n: '早晨日報', m: ms });
+    const n7 = weekPosts(ps), ms = mornStat();
+    L.push({ k: 'data/supply', n: '早晨日報', m: '文章 ' + n7 + ' / ' + GOALS.supply + ' 篇' + (ms ? '・' + ms.replace('發了 ', ' ') : ''), r: n7 / GOALS.supply, sp: vals, st: goalWord(n7 / GOALS.supply), gap: n7 < GOALS.supply ? '早晨日報的文章還差 ' + (GOALS.supply - n7) + ' 篇' : '' });
+  } else L.push({ k: 'data/supply', n: '早晨日報', m: ERR.morning ? '讀不到：' + ERR.morning : '讀取中…' });
   // 求職：看有沒有回覆，不催投遞數（12-24）；近 7 天有回覆的放到「要你處理」
   const c = D.career;
   if (c) {
@@ -1172,7 +1170,7 @@ function cmdStrip(list, now) {
 function cmdHead(X, L, list, now) {
   const next = list.find(x => x.st === 'wait'), v = L.find(l => l.k === 'data'), G = L.filter(l => l.gap != null), sent = list.filter(x => x.st === 'ok').length;
   const a = list.length && !next ? '今天的內容都發完了' : v && v.ch != null && Math.abs(v.ch) >= 5 ? '觀看' + v.vs : v && v.r != null ? (v.r >= 1 ? '觀看達標了' : '觀看離目標還差 ' + num(v.left)) : '';
-  const far = G.filter(l => l.gap).sort((x, y) => x.r - y.r)[0], job = L.find(l => l.k === 'job'), b = L.some(l => l.todo) ? '今天的英文還沒聽' : far ? far.gap : (job && job.hint) || (G.length ? '供應鏈達標了' : '');
+  const far = G.filter(l => l.gap).sort((x, y) => x.r - y.r)[0], job = L.find(l => l.k === 'job'), b = L.some(l => l.todo) ? '今天的英文還沒聽' : far ? far.gap : (job && job.hint) || (G.length ? '早晨日報達標了' : '');
   const title = X.length ? '今天有 <span class="bad">' + X.length + ' 件事</span>要你處理' : [a, b].filter(Boolean).map((t, i, A) => '<span style="display:inline-block">' + t + (i < A.length - 1 ? '，' : '') + '</span>').join('') || '讀取中…';
   const sub = [];
   if (list.length) sub.push((sent ? '今天發了 ' + sent + ' 個' : '今天還沒開始發') + (next ? '，下一個是 ' + melHM(next.t) + ' 的' + esc(next.name) : ''));
@@ -1266,10 +1264,10 @@ function cardMo(cls) {
   return '<div class="wc warm mo-k mo-d ' + cls + '"><div class="wc-h"><h2>今天的勵志</h2><a href="#mo">更多</a></div><h3>' + esc(p.t) + '</h3>' + moPs(p) + '</div>';
 }
 function cardSupply(cls) {
-  const m = D.morning, h = '<div class="wc ' + cls + '"><div class="wc-h"><h2>供應鏈分析</h2><a href="/admin/#mposts">' + (m ? '近 7 天 ' + weekPosts(m.posts || []) + ' / ' + GOALS.supply + ' 篇' : '全部') + '</a></div>';
+  const m = D.morning, h = '<div class="wc ' + cls + '"><div class="wc-h"><h2>早晨日報</h2><a href="/admin/#mposts">' + (m ? '近 7 天 ' + weekPosts(m.posts || []) + ' / ' + GOALS.supply + ' 篇' : '全部') + '</a></div>';
   if (!m) return h + wFill('morning') + '</div>';
   const S = supplyStat(m), nx = S.sc[0], F = m.films, fx = F && (F.now.find(v => v.state === 'set') || F.next[0]), ms = mornStat();
-  const film = fx ? '<a class="wl" href="/admin/#mhome">' + acTag(ACCT.morning) + '<div class="g"><div class="one">' + esc(fx.head) + '</div>' + (ms ? '<div class="s">近 7 天' + esc(ms) + '</div>' : '') + '</div><span class="dot nx">' + (fx.state === 'making' ? '還在做' : when(fx.at)) + '</span></a>' : '';
+  const film = fx ? '<a class="wl" href="/admin/#mhome"><span class="ac m">動畫</span><div class="g"><div class="one">' + esc(fx.head) + '</div>' + (ms ? '<div class="s">近 7 天' + esc(ms) + '</div>' : '') + '</div><span class="dot nx">' + (fx.state === 'making' ? '還在做' : when(fx.at)) + '</span></a>' : '';
   const rows = (nx ? ['<div class="wl"><div class="g one">' + esc(nx.head) + '</div><span class="dot nx">' + esc(supplyWhen(nx)) + '</span></div>'] : []).concat(S.posts.slice(0, nx ? 4 : 5).map(p => '<a class="wl" href="' + esc(p.url) + '" target="_blank" rel="noopener"><div class="g one">' + esc(p.head) + '</div><span class="r">' + md(ymd(new Date(parseT(p.at)))) + '</span></a>'));
   return h + film + (rows.slice(0, film ? 4 : 5).join('') || '<div class="wempty">還沒有上線的文章</div>') + '</div>';
 }
@@ -1360,7 +1358,7 @@ const MK = [['who', '人物'], ['num', '數字'], ['idea', '觀念']];
 const mkBody = k => '<p class="mk-1">' + esc(k.one) + '</p><dl class="mk">' + MK.filter(([f]) => k[f]).map(([f, n]) => '<div><dt>' + n + '</dt><dd><b>' + esc(k[f].n) + '</b><span>' + esc(k[f].t) + '</span></dd></div>').join('') + '</dl>';
 function mkHome() {
   const x = LN && LN.supply[0]; if (!x || !x.k) return '';
-  return '<section class="' + (WIDE ? 'wc' : 'card') + ' mk-c"><div class="go-hd"><h3>不得不知道</h3><span>供應鏈分析・' + md(x.d) + '</span></div>' + mkBody(x.k) + '<div class="ft">' + aTo('#go', '前幾支的重點') + aTo(x.u, '讀全文') + '</div></section>';
+  return '<section class="' + (WIDE ? 'wc' : 'card') + ' mk-c"><div class="go-hd"><h3>不得不知道</h3><span>早晨日報・' + md(x.d) + '</span></div>' + mkBody(x.k) + '<div class="ft">' + aTo('#go', '前幾支的重點') + aTo(x.u, '讀全文') + '</div></section>';
 }
 const goFold = (id, t, b) => '<details class="go-d" data-mk="' + id + '"' + (MKO === id || MKO.startsWith(id + ':') ? ' open' : '') + '><summary>' + t + '</summary>' + b + '</details>';
 const goK = (n, s) => '<div class="go-k"><b>' + n + '</b>' + (s ? '<span>' + s + '</span>' : '') + '</div>';
@@ -1370,7 +1368,7 @@ function goPast() {
 }
 function goSupply() {
   const x = LN.supply[0]; if (!x) return '';
-  const k = goK('供應鏈', md(x.d) + '・' + esc(x.c)), ft = '<div class="ft">' + aTo(x.u, '讀全文' + (x.m ? '，' + x.m + ' 分鐘' : '')) + '</div>' + goPast();
+  const k = goK('早晨日報', md(x.d) + '・' + esc(x.c)), ft = '<div class="ft">' + aTo(x.u, '讀全文' + (x.m ? '，' + x.m + ' 分鐘' : '')) + '</div>' + goPast();
   return x.k ? k + '<h2>' + cut2(x.k.one) + '</h2>' + mkBody(x.k).replace(/^<p.*?<\/p>/, '') + ft : k + '<h2>' + cut2(x.t) + '</h2><p>' + esc(x.l) + '</p>' + ft;
 }
 function goMo(card) {
@@ -1436,7 +1434,7 @@ function wireGo() {
 // ===== 外框 =====
 const pageHead = (title, sub, right) => (DEMO ? '<div class="demo">示意資料（在電腦上預覽），正式版讀真實資料</div>' : '')
   + '<div class="top"><div>' + (sub ? '<div class="date">' + sub + '</div>' : '') + '<h1>' + esc(title) + '</h1></div>' + (right || '') + '</div>';
-// 頂條（/admin/bar.js）：切換平台、更新、深淺色。早上五分鐘和供應鏈分析在 /admin/
+// 頂條（/admin/bar.js）：切換平台、更新、深淺色。早上五分鐘和早晨日報在 /admin/
 const BAR = window.FMBar || { mount() { }, fresh() { }, role() { } };
 // 助手打開時先講的狀況：和首頁同一份算法
 function askBrief() {
@@ -1451,7 +1449,7 @@ function openMo(id) { MOP = id; }
 { const o = window.FMFind && FMFind.take(); if (o && o[0] === 'mo') openMo(o[1]); }
 // 求職紀錄只有擁有者看得到：其他角色直接到早上五分鐘
 const ME_P = DEMO ? Promise.resolve(null) : fetch('/admin/api/me', { credentials: 'same-origin' }).then(r => r.json()).then(m => { if (!m.ok) return null; BAR.role(m.role, false, m.who); if (m.role !== 'owner') location.replace('/admin/#home'); return m; }).catch(() => null);
-const lineHref = k => ({ data: '/admin/#reach', 'data/supply': '/admin/#mhome', 'data/film': '/admin/#mhome' })[k] || '#' + k;
+const lineHref = k => ({ data: '/admin/#reach', 'data/supply': '/admin/#mhome' })[k] || '#' + k;
 function route() { return (location.hash || '').replace(/^#/, ''); }
 let LASTR = null;
 function render(auto) {

@@ -1,4 +1,4 @@
-// 供應鏈分析的離線測試：文章解析、上線時間、排程、頁面內容。node tool/test_supply.js
+// 早晨日報的離線測試：文章解析、上線時間、排程、頁面內容。node tool/test_supply.js
 'use strict';
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 const S = require('./supply_pages'), W = require('./watch');
@@ -130,5 +130,5 @@ assert.deepStrictEqual(W.mergeState(o, { seen: { a: { file: 'x', told: true }, b
     const e = { seen: Object.fromEntries(W.backlogLeft({ seen: {} }).map(b => [b.id, { file: 'x' }])) }; did.length = 0; await W.backlog([], e, night, o); assert.deepStrictEqual(did, ['refill']);
     e.backlog = [{ id: 'zzzzzzzzzzz', title: '自己找的' }]; await W.backlog([], e, Date.parse('2026-12-29T02:00:00+08:00'), o); assert.ok(e.seen.zzzzzzzzzzz.todo); }
   global.fetch = net; process.env = env;
-  console.log('供應鏈分析測試通過');
+  console.log('早晨日報測試通過');
 })().catch(e => { console.error(e); process.exit(1); });

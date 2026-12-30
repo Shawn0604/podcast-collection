@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 供應鏈分析的文章，每天一篇發到 Facebook 粉專（使用者 2026-12-28：每天墨爾本 21:00、台北 18:00，從無人車那篇開始）
+// 早晨日報的文章，每天一篇發到 Facebook 粉專（使用者 2026-12-28：每天墨爾本 21:00、台北 18:00，從無人車那篇開始）
 // 2026-12-30 起發到「早晨日報」，不發「早上五分鐘」（使用者：「先放到這邊好了，現在的文章我認為還不夠好可以放到早上五分鐘那」）。要換回來改 channels.json 的 settings.fb.page
 //   node tool/supply_fb.js next      今天要發哪一篇、後面還有幾篇（Claude 雲端排程用它知道要核對哪一篇）
 //   node tool/supply_fb.js preview   印出貼文和留言，不發
@@ -126,7 +126,7 @@ async function run(st, o) {
     const n = await create(fb, page, t.a, Date.parse(f.at), now, mv(t.a));
     st.seen[t.set].fb = { day: t.day, at: new Date(n.at).toISOString(), v: vOf(t.a), post: n.post, page: to }; console.log((set.film ? '動畫' : '文章') + '改過，換成新的：' + t.a.title);
   } else if (h >= FROM && h < LATE) {
-    if (!t.a) { console.log(set.film ? '沒有做好的動畫' : '沒有可以發的文章'); if (st.fb_empty !== t.day) { st.fb_empty = t.day; await tell(set.film ? '⚠️ 早晨日報今天還沒有做好的動畫可以發' : '⚠️ 供應鏈分析今天沒有文章可以發到 Facebook，庫存用完了'); } if (err) throw err; return; }
+    if (!t.a) { console.log(set.film ? '沒有做好的動畫' : '沒有可以發的文章'); if (st.fb_empty !== t.day) { st.fb_empty = t.day; await tell(set.film ? '⚠️ 早晨日報今天還沒有做好的動畫可以發' : '⚠️ 早晨日報今天沒有文章可以發到 Facebook，庫存用完了'); } if (err) throw err; return; }
     t.a = null;
     for (const a of queue(st, now, set)) { if (await (o.online || online)(a)) { t.a = a; break; } console.log('網站上還不是這一版，先不發：' + a.title); }
     if (!t.a) { console.log('等網站更新，下一次再排'); if (err) throw err; return; }

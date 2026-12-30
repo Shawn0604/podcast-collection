@@ -1,4 +1,4 @@
-// 後台共用的頂條：總覽／早上五分鐘／供應鏈分析（樣式在 bar.css）
+// 後台共用的頂條：總覽／早上五分鐘／早晨日報（樣式在 bar.css）
 // FMBar.mount({ pf:'all'|'five'|'morning'|'job'|'en'|'mo', menu, onSwitch(pf)→true 表示自己處理, onRefresh, onTheme, brief()＝助手打開時先講的狀況 { t, s, todo:[] }, get(資料) 和 onOpen(種類, 編號)＝搜尋用（find.js） })；FMBar.set(pf)、FMBar.fresh(時間, 讀取中)、FMBar.role(角色, 是不是記住的, 登入的信箱)
 // 記在這台裝置：fm_admin_last＝上次看哪一個（/admin/ 打開時回到那裡，第一次是總覽）、fm_role＝角色（擁有者才有「總覽」）、fm_admin_theme＝深淺色（三邊共用）
 (() => {
@@ -7,7 +7,7 @@
   const root = document.documentElement;
   const S = (d, n) => '<svg width="' + (n || 16) + '" height="' + (n || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const REF = S('<path d="M20 12a8 8 0 1 1-8-8c2.2 0 4.3.9 5.8 2.4L20 8.5"/><path d="M20 4v4.5h-4.5"/>');
-  const TABS = [['all', '總覽', '總覽', '/admin/boss/'], ['five', '早上五分鐘', '五分鐘', '/admin/#home'], ['morning', '供應鏈分析', '供應鏈', '/admin/#mhome'],
+  const TABS = [['all', '總覽', '總覽', '/admin/boss/'], ['five', '早上五分鐘', '五分鐘', '/admin/#home'], ['morning', '早晨日報', '早晨日報', '/admin/#mhome'],
     ['job', '求職', '求職', '/admin/boss/#job'], ['en', '聽力', '聽力', '/admin/boss/#en'], ['mo', '勵志', '勵志', '/admin/boss/#mo']];  // 後三格 2026-12-25 使用者：「應該要跟早上五分鐘 供應鏈分析一樣有分頁」，和總覽一樣只有擁有者看得到
   const MODE = { light: ['☀', '淺色'], dark: ['☾', '深色'] }, mode = () => root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   const ROLE = { owner: ['管理者', '擁有者，全部都能做'], admin: ['管理員', '除了管人員，其他都能做'], support: ['客服', '處理單一讀者'], viewer: ['檢視者', '只能看數字'] };
@@ -42,7 +42,7 @@
   const MORE = [['狀況', ['現在狀況怎麼樣，有沒有要我處理的', '今天的都發出去了嗎', '下一支影片幾點發', '失敗的可以補發嗎', '有沒有在等我決定的']],
     ['數據', ['這週數據和上週比怎麼樣', '最近的訂閱從哪裡來', '這週哪支影片最好，為什麼', '哪個平台的觀看最多', '讀者最近說了什麼']],
     ['先做什麼', ['這週哪條線落後，先做哪個', '最近投了幾封，有沒有回覆', '研究最近有什麼新發現']],
-    ['供應鏈', ['接下來要上線哪幾篇', '最近的文章在講什麼', '有沒有整理失敗的影片']],
+    ['早晨日報', ['接下來要上線哪幾篇', '最近的文章在講什麼', '有沒有整理失敗的影片']],
     ['今天', ['墨爾本明天天氣', '今天的日報重點是什麼', '今天推薦我聽哪一支英文，為什麼', '給我一個關於自律的重點', '給我一個關於財富的重點']],
     ['額度', ['Claude 額度滿了會影響什麼', '影片配音的額度什麼時候重置', '現在哪些額度快滿了']]];
   const HM = t => { const d = new Date(t || Date.now()); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };

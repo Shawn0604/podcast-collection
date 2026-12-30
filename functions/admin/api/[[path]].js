@@ -302,7 +302,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === 'runs') return json(await mailRuns(env));
     if (path === 'jobs') return json(await jobRuns(env));
     if (path === 'quota') return json(await quotaLive(env, { ask: [await chatCount(false, '__ask-count'), AA.DAY_LIMIT], claude: [await chatCount(false), CHAT_LIMIT] }));  // 〈設定 › 額度〉即時用量（2026-12-19）：只有數字，沒有讀者資料
-    if (path === 'morning') return json(await morningData(env));  // 〈供應鏈分析〉：網站 /supply/ 的文章、排程、追蹤頻道；沒有讀者資料
+    if (path === 'morning') return json(await morningData(env));  // 〈早晨日報〉：網站 /supply/ 的文章、排程、追蹤頻道；沒有讀者資料
     if (path === 'health') return json(await app(env, { api: 'healthState' }));
     if (path === 'english') return json(await englishData());  // 老闆 App〈英文〉每日推薦（state/english.json，tool/english.js 產生）；公開 YouTube 影片，沒有讀者資料
     if (path === 'career') return me.role === 'owner' ? json(await careerData(env)) : json({ ok: false, msg: '只有擁有者看得到求職紀錄。' }, 403);  // 老闆 App〈求職〉  // 值班助理的記憶（〈助理〉分頁）；沒有讀者資料

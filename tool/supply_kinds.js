@@ -1,4 +1,4 @@
-// 供應鏈分析的圖：固定版型（使用者 2026-12-28：「我之後是要排程的，所以你可能要調整一下」）
+// 早晨日報的圖：固定版型（使用者 2026-12-28：「我之後是要排程的，所以你可能要調整一下」）
 // 每篇只寫 notes/watch/pics/影片ID/draw.json：選版型、選道具、填字，位置和大小由程式排，不用人調
 //   [{ "kind":"cover", "title":["一行","兩行"], "sub":["小字"], "main":"ai", "side":["person"], "src":"來源：…" }, { "kind":"row", "title":[…], "items":[{ "prop":"phone", "name":"…", "value":"…", "note":"…" }] }, …]
 // 有哪些版型、什麼時候用，寫在 research/supply-style.json 的 charts；道具看下面 PROPS（tool/test_supply_style.js 會比兩邊一不一樣）

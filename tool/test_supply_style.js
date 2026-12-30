@@ -1,4 +1,4 @@
-// 供應鏈分析圖文的規範（research/supply-style.json，後台〈製作方式〉）和程式、圖檔要對得起來。node tool/test_supply_style.js（docs.yml 會跑）
+// 早晨日報圖文的規範（research/supply-style.json，後台〈製作方式〉）和程式、圖檔要對得起來。node tool/test_supply_style.js（docs.yml 會跑）
 'use strict';
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), P = require('./supply_pages'), A = require('./supply_art');
@@ -35,4 +35,4 @@ bad({ title: ['用了 98765 度電'] }, /找不到：98765/); bad({ src: '' }, /
 bad({ items: [{ prop: 'dc', name: '這個名稱實在太長了放不下' }, { prop: 'dc', name: '這個名稱實在太長了放不下' }, { prop: 'dc', name: '短' }] }, /疊在一起|超出邊界/); bad({ title: ['這一行標題寫得太長了會超出畫面的邊界'] }, /超出邊界/); assert.ok(/壓到圖/.test(A.problems(A.DEMO, [require('./supply_kinds')(A.KIT).page({ kind: 'cover', title: ['一行', '第二行寫得太長會壓到圖'], main: 'dc', src: '示範' })]).join())); assert.ok(A.help().includes('gate') && A.help().includes('timeline'));
 assert.throws(() => A.web(require('./supply_kinds')(A.KIT).page({ kind: 'row', title: ['x'], items: [{ prop: 'xx' }] })), /沒有這個道具/);
 assert.throws(() => require('./supply_kinds')(A.KIT).page({ kind: 'xx' }), /沒有這個版型/);
-console.log('供應鏈分析圖文規範測試通過');
+console.log('早晨日報圖文規範測試通過');

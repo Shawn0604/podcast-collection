@@ -1,5 +1,5 @@
 /* 後台共用的頂條（使用者 2026-12-23：「我希望我只看一個後台」「喜歡早上五分鐘後台最上面那個切換的感覺」）
-   總覽（/admin/boss/，原始碼在 Integration repo）、早上五分鐘、供應鏈分析（/admin/）三邊都用這一份，要改只改這裡 */
+   總覽（/admin/boss/，原始碼在 Integration repo）、早上五分鐘、早晨日報（/admin/）三邊都用這一份，要改只改這裡 */
 .tb { position:sticky; top:0; z-index:10; background:#0F3D2E; color:#fff; padding-top:env(safe-area-inset-top); view-transition-name:tb; }
 .tb *, .tb { box-sizing:border-box; }
 .tb-in { display:flex; align-items:center; gap:14px; height:56px; padding:0 24px 0 22px; font:700 14px/22px -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; }

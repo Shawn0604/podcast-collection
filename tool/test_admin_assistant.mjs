@@ -10,12 +10,12 @@ const read = { job_stats: async () => AA.jobView(career), supply_status: async (
 // 查求職、供應鏈，公司和職位不會送出去；問題裡的 Email 也遮掉
 let f = fake([ok([{ functionCall: { name: 'job_stats', args: {} } }, { functionCall: { name: 'supply_status', args: {} } }]), ok([{ text: '**求職還差 10 封**。' }])]);
 let r = await AA.ask({ text: 'reader@example.com 是誰', history: [{ role: 'user', text: '早' }, { role: 'model', text: '早安' }, { role: 'x' }], view: 'morning', key: 'k', read, fetch: f, models: ['m'] });
-assert.deepEqual([r.ok, r.text, r.used], [true, '求職還差 10 封', ['求職', '供應鏈分析']]);
+assert.deepEqual([r.ok, r.text, r.used], [true, '求職還差 10 封', ['求職', '早晨日報']]);
 const all = JSON.stringify(f.calls);
 assert.ok(!/某某公司|IT Support|reader@/.test(all), '個資不送出去');
 assert.ok(/標題甲/.test(all) && /墨爾本 2026-12-23 10:00（台北 2026-12-23 07:00）/.test(all) && /沒有字幕/.test(all) && !/短的/.test(all));
 const sys = f.calls[0].systemInstruction.parts[0].text;
-assert.ok(/網站後台裡/.test(sys) && /使用者現在看的是「供應鏈分析/.test(sys) && /看有沒有回覆/.test(sys));
+assert.ok(/網站後台裡/.test(sys) && /使用者現在看的是「早晨日報/.test(sys) && /看有沒有回覆/.test(sys));
 assert.ok(f.calls[0].tools[0].functionDeclarations.some(t => t.name === 'supply_status'));
 assert.deepEqual(AA.jobView(career).byStatus, { 已投遞: 2, 未錄取: 1 });
 
@@ -46,7 +46,7 @@ assert.deepEqual(AA.englishView({ picks: [{ id: 'a', zh: '甲' }, { id: 'b', zh:
   assert.equal(AA.plain('昨天修了 1 件，目前一切正常\n・01:25（台北 22:25） ，沒有要你處理的'), '昨天修了 1 件\n・01:25（台北 22:25），沒有要你處理的'); }
 // 每週目標：墨爾本剛過午夜時照墨爾本的日子算（台北還是前一天）
 const g = AA.goalsView({ today: '2026-12-24', posts: [{ date: '2026-12-17', views: 5000 }, { date: '2026-12-18', views: 100 }, { date: '2026-12-23', views: 200 }] }, { posts: [{ at: '2026-12-22T23:00:00.000Z' }, { at: '2026-12-16T23:00:00.000Z' }] }, { week: 10 }, Date.parse('2026-12-23T13:26:00Z'));
-assert.deepEqual(g.lines.map(l => [l.name, l.done, l.left]), [['早上五分鐘觀看', 300, 19700], ['供應鏈分析', 1, 6]]);
+assert.deepEqual(g.lines.map(l => [l.name, l.done, l.left]), [['早上五分鐘觀看', 300, 19700], ['早晨日報的文章', 1, 6]]);
 assert.equal(g.job, undefined);  // 沒有明細就不猜
 const jv = AA.jobView({ rows: Array.from({ length: 12 }, (_, i) => ({ date: '2026-12-20', company: '秘密公司' + i, title: i ? 'Business Analyst' : 'IT Technician', status: i === 11 ? '面試' : '已投遞' })), app: { drop: [] } });
 assert.deepEqual([jv.total, jv.replied, jv.waiting], [12, 1, 11]); assert.ok(!/秘密公司|Analyst/.test(JSON.stringify(jv)), '公司和職位不送出去');

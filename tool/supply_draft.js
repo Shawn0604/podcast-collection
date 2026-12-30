@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 供應鏈分析的撰稿工具：Claude 雲端排程（routine/supply-prompt.txt）用，本機改稿也用同一支
+// 早晨日報的撰稿工具：Claude 雲端排程（routine/supply-prompt.txt）用，本機改稿也用同一支
 //   node tool/supply_draft.js next       下一支要寫的：印出筆記、文章、查證紀錄的檔名；沒有就印「沒有要寫的」
 //   node tool/supply_draft.js check ID   檢查寫好的文章，有問題就列出來（結束碼 1）
 //   node tool/supply_draft.js done ID    檢查通過才排進 state/watch.json：重寫的留在原本那天，新的排到下一個空的早上

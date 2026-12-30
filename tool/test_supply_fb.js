@@ -1,4 +1,4 @@
-// 供應鏈分析發 Facebook（tool/supply_fb.js）：全部用假的 Graph API，不連網。node tool/test_supply_fb.js（docs.yml 會跑）
+// 早晨日報發 Facebook（tool/supply_fb.js）：全部用假的 Graph API，不連網。node tool/test_supply_fb.js（docs.yml 會跑）
 'use strict';
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sfb-')), put = (f, t) => { const p = path.join(root, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, t); };
@@ -84,5 +84,5 @@ const feed = () => calls.filter(c => c[0] === 'POST' && /\/feed$/.test(c[1]));
   assert.ok(calls.some(c => c[1] === 'https://g/M_1' && c[2].method === 'delete') && !feed().length); assert.deepStrictEqual(vids.map(v => [v[0].id, v[1], v[2], v[3], v[4]]), [['M', 'film-b', '動畫標題', '動畫標題\n\n內文', T('28T18:00') / 1000]]);
   assert.ok(st.seen[ids[1]].fb.post === 'M_9' && st.seen[ids[1]].fb.at === new Date(T('28T18:00')).toISOString()); reset(); await goV(st, T('28T12:00')); assert.ok(vids.length === 1 && !calls.length);
   st = fresh(); reset(); vids.length = 0; await goV(st, T('28T10:00')); assert.ok(vids.length === 1 && st.seen[ids[1]].fb.post === 'M_9' && /後面還有 0 篇/.test(dms[0]));
-  fs.rmSync(root, { recursive: true, force: true }); console.log('供應鏈分析發 Facebook 測試通過');
+  fs.rmSync(root, { recursive: true, force: true }); console.log('早晨日報發 Facebook 測試通過');
 })().catch(e => { console.error(e); process.exit(1); });

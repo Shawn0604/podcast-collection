@@ -6,7 +6,7 @@
 //   → 這支程式的 tell 把全文私訊到 Telegram（TELEGRAM_OWNER_CHAT）；網頁是 tool/supply_pages.js 部署時做的
 // 2026-12-28 起文章不再由 Gemini 照筆記寫（使用者：「我不僅只是整理重點，而是去真的深入研究」）：影片只用來找出該研究的問題，免費的 Gemini 金鑰不能上網搜尋，所以查證和撰稿交給 Claude
 // 2026-12-23 起不再發到粉專「早晨日報」（使用者：「不需要有排程的粉絲團了，排程放在早上五分鐘的網站裡面就好」）
-// 上線時間、字數這些設定在 data/watch/channels.json 的 settings（後台〈供應鏈分析 › 設定〉讀同一份）
+// 上線時間、字數這些設定在 data/watch/channels.json 的 settings（後台〈早晨日報 › 設定〉讀同一份）
 // 用法：
 //   node tool/watch.js            找新片，一次最多整理 1 支（省 Gemini 額度，排程每 3 小時一次）
 //   node tool/watch.js seed       第一次用：把每個頻道現有的影片都記成看過，之後只整理新的
@@ -193,7 +193,7 @@ async function drawMap(v, notes) {
   } catch (e) { console.log('邏輯圖沒畫成：' + e.message); return null; }
 }
 
-// ===== 排到網站〈供應鏈分析〉=====
+// ===== 排到網站〈早晨日報〉=====
 // 每天早上 07:00（台北）最多一篇：找下一個還沒排的早上（至少 20 分鐘後）。時間到了之後，下一次部署網站就會出現：
 // watch.yml 台北 07:05 和每 3 小時跑一次 due，網站上還沒有就觸發部署；每天 08:15 左右日報部署也會一起帶上（保底）
 const SLOT_HOUR = SET.post_hour;
@@ -264,11 +264,11 @@ async function tell(st, now = Date.now(), send = dm) {
     if (x.told === false && x.file && x.slot) {
       const md = fs.readFileSync(path.join(ROOT, x.file), 'utf8').replace(/\r\n/g, '\n'), t = supply.slotTime(x.slot, SLOT_HOUR);
       let off = []; try { off = JSON.parse(fs.readFileSync(path.join(ROOT, 'notes/watch/pics', id, 'draw.json'), 'utf8')).filter(p => p.skip); } catch (e) { /* 沒有配圖 */ }
-      await send('🗞 供應鏈分析' + (t <= now ? '已改寫，幾分鐘後網站更新' : '已排好：' + x.slot.slice(5).replace('-', '/') + ' ' + ownerHm(t) + ' 在網站上線') + (off.length ? '\n（有 ' + off.length + ' 張圖沒通過檢查，先拿掉了）' : '') + '\n' + SITE + '/supply/' + x.slot + '/\n\n' + supply.noPics(md.replace(/^<!--.*-->\n/, '')))
+      await send('🗞 早晨日報' + (t <= now ? '已改寫，幾分鐘後網站更新' : '已排好：' + x.slot.slice(5).replace('-', '/') + ' ' + ownerHm(t) + ' 在網站上線') + (off.length ? '\n（有 ' + off.length + ' 張圖沒通過檢查，先拿掉了）' : '') + '\n' + SITE + '/supply/' + x.slot + '/\n\n' + supply.noPics(md.replace(/^<!--.*-->\n/, '')))
         .then(() => { x.told = true; }).catch(e => console.log('私訊失敗，下次再試：' + e.message));  // 私訊不通不影響上線
     }
     if (x.todo && !x.warned && now - Date.parse(x.at) > (x.old ? 6 : 2) * 864e5) {  // 舊片的筆記是庫存，本來就會放幾天
-      await send('⚠️ 供應鏈分析有一篇筆記放了 ' + (x.old ? 6 : 2) + ' 天還沒寫成文章，雲端排程「供應鏈研究」可能停了\n' + (x.channel || '') + '〈' + shortTitle(x.title || id) + '〉')
+      await send('⚠️ 早晨日報有一篇筆記放了 ' + (x.old ? 6 : 2) + ' 天還沒寫成文章，雲端排程「供應鏈研究」可能停了\n' + (x.channel || '') + '〈' + shortTitle(x.title || id) + '〉')
         .then(() => { x.warned = true; }).catch(e => console.log('私訊失敗，下次再試：' + e.message));
     }
   }

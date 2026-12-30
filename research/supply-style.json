@@ -1,5 +1,5 @@
 {
- "_說明": "供應鏈分析圖文的規範，只有這一份。後台〈供應鏈分析 › 製作方式〉照這裡顯示（tool/supply_pages.js 的 style()，部署時放進 bot.json），改規範只改這裡。by：you＝Shawn 說過的、spec＝平台官方規格、err＝踩過的錯、own＝Claude 的判斷還沒驗證。auto＝程式會擋。{lo}{hi} 換成 data/watch/channels.json 的字數",
+ "_說明": "早晨日報圖文的規範，只有這一份。後台〈早晨日報 › 製作方式〉照這裡顯示（tool/supply_pages.js 的 style()，部署時放進 bot.json），改規範只改這裡。by：you＝Shawn 說過的、spec＝平台官方規格、err＝踩過的錯、own＝Claude 的判斷還沒驗證。auto＝程式會擋。{lo}{hi} 換成 data/watch/channels.json 的字數",
  "goal": "看完一篇就完整理解一條供應鏈，之後看到新聞能自己判斷",
  "from": "2026-12-28",
  "sample": {"slot": "2026-12-29", "id": "nuD-P-AFjG0", "title": "美光花 18 億美元買下銅鑼廠，看上的是裡面的空間"},

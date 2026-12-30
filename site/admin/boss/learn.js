@@ -89,11 +89,11 @@
     L = L || {};
     (L.terms || []).forEach(x => add('名詞和主題', x.q, [x.a, x.en], x.u)); (L.topics || []).forEach(x => add('名詞和主題', x.q, [x.a], x.u)); (L.firms || []).forEach(x => add('名詞和主題', x.q, [x.a].concat(x.p), x.u));
     (L.news || []).forEach(x => add('日報', x.s || x.h, [x.h].concat(x.t, x.en ? x.en.t : []), '/issues/' + x.d + '/', x.d));
-    (L.supply || []).forEach(x => add('供應鏈分析', x.t, [x.l].concat(x.p || [], x.k ? [x.k.one].concat(['who', 'num', 'idea'].map(f => x.k[f]).filter(Boolean).map(v => v.n + '，' + v.t)) : []), x.u, x.d));
+    (L.supply || []).forEach(x => add('早晨日報', x.t, [x.l].concat(x.p || [], x.k ? [x.k.one].concat(['who', 'num', 'idea'].map(f => x.k[f]).filter(Boolean).map(v => v.n + '，' + v.t)) : []), x.u, x.d));
     (mo || []).forEach(x => add('勵志', x.t, x.p, '#mo', '', { mo: x.id }));
     (L.eng || []).forEach(x => add('英文', x.en, [x.df || '', x.zh || '', x.ex].filter(Boolean), 'https://www.youtube.com/watch?v=' + x.id + '&t=' + Math.max(0, x.t - 3) + 's', x.d));
     (en || []).forEach(x => add('英文', x.zh || x.title, [x.title, x.why, x.channel], '#en'));
-    const G = ['你寫的', '名詞和主題', '日報', '供應鏈分析', '勵志', '英文'];
+    const G = ['你寫的', '名詞和主題', '日報', '早晨日報', '勵志', '英文'];
     return G.map(g => ({ g, l: out.filter(x => x.g === g).sort((a, b) => b.r - a.r || (a.d < b.d ? 1 : a.d > b.d ? -1 : 0)) })).filter(x => x.l.length);
   }
   root.FMLearn = { dayNo, dayStr, parse, grade, learn, quiz, options, vkey, heard, ear, level, cut, mins, LEN, daily, concept, noteList, noteDue, newNote, week, find, MAX };

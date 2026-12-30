@@ -121,7 +121,7 @@ enTpl = swap(enTpl, '<a class="logo" href="/"><img src="/icons/favicon.svg" alt=
 enTpl = swap(enTpl, '<a class="tab hide-s" href="/#how">訂閱方式</a>', '<a class="tab hide-s" href="/en/#how">How it works</a>');
 enTpl = swap(enTpl, '<a class="tab" href="/?archive" id="navarch">往期內容</a>', '<a class="tab" href="/en/issues/" id="navarch">Past issues</a>');
 enTpl = swap(enTpl, '<a class="tab" href="/videos/" id="navvid">影片</a>', '<a class="tab" href="/en/videos/" id="navvid">Videos</a>');
-enTpl = swap(enTpl, '<a class="tab" href="/supply/" id="navsup">供應鏈分析</a>\n    ', '');  // 供應鏈分析只有中文
+enTpl = swap(enTpl, '<a class="tab" href="/supply/" id="navsup">早晨日報</a>\n    ', '');  // 早晨日報只有中文
 enTpl = swap(enTpl, '<a class="tab" href="/companies/" id="navco">看懂公司</a>', '<a class="tab" href="/en/companies/" id="navco">Companies</a>');
 enTpl = swap(enTpl, '<a class="tab hide-s" href="/?me" id="navme">登入</a>', '<a class="tab hide-s" href="/en/?me" id="navme">Sign in</a>');
 enTpl = meta(enTpl, /<a class="lang"[^>]*>[\s\S]*?EN<\/a>/, '<a class="lang" href="/" id="navlang" hreflang="zh-Hant" lang="zh-Hant" title="中文版" aria-label="中文版">' + GLOBE + '中文</a>');

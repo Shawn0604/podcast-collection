@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 早上五分鐘、供應鏈分析 後台：/admin。頂條（bar.css、bar.js）和〈總覽〉/admin/boss/ 共用，2026-12-23 起三邊是同一個後台。Cloudflare Access 只放管理者進來；資料由 functions/admin/api 提供（見那個檔案開頭的說明）。 -->
+<!-- 早上五分鐘、早晨日報 後台：/admin。頂條（bar.css、bar.js）和〈總覽〉/admin/boss/ 共用，2026-12-23 起三邊是同一個後台。Cloudflare Access 只放管理者進來；資料由 functions/admin/api 提供（見那個檔案開頭的說明）。 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
@@ -249,7 +249,7 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&l!=='fiv
   .st-p li { padding:18px 0; border-top:1px solid var(--hair); } .st-p li:last-child { padding-bottom:0; } .st-p h3 { margin:2px 0 0; } .st-p p.st-t { font-size:13px; color:var(--muted); } .st-p .st-c .note { display:block; }
   .st-n { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin:12px 0; padding:12px 14px; border-radius:10px; background:var(--soft); } .st-n div > .note:first-child { display:block; } .st-n b { font-size:17px; font-variant-numeric:tabular-nums; }
   @media (max-width:560px) { .st-n { grid-template-columns:repeat(2, minmax(0,1fr)); } }
-  /* 供應鏈分析〈製作方式〉 */
+  /* 早晨日報〈製作方式〉 */
   .gd-n { margin:-8px 0 14px; }
   .gd-r, .gd-p { list-style:none; margin:0; padding:0; } .gd-r li { display:grid; grid-template-columns:minmax(0,1fr) 5.5em; gap:14px; padding:11px 0; border-top:1px solid var(--hair); } .gd-r li:first-child { border-top:0; padding-top:0; } .gd-r p { margin:0; font-size:15px; line-height:1.55; } .gd-r .note { font-size:13px; } .gd-r li > .note { text-align:right; line-height:1.55; }
   .gd-p { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:18px; counter-reset:p; } .gd-p li { counter-increment:p; border-top:3px solid var(--ink); padding-top:10px; } .gd-p b { font-size:16px; } .gd-p b::before { content:counter(p) ' '; color:var(--muted); } .gd-p p { margin:4px 0 0; font-size:15px; line-height:1.55; } .gd-p p.note { font-size:13px; margin-top:8px; }
@@ -893,7 +893,7 @@ const SCHED = [
   { when: '按了同意／不要', name: '改學到的規則（舊）', wf: 'approve.yml', how: '以前的一鍵同意；2026-11-28 起規則改動都經過成長計畫' },
   { when: '有回報時', name: '助理私訊', wf: 'health.yml', how: '值班助理、週一週報的回報轉到 Telegram' },
   { when: '20:00、隔天 00:00–16:00', name: '發短片', wf: 'clips.yml', how: '傍晚那批 6 支，一次發一支，隔 3–4 小時；沒發出去 45 分鐘後自動補一次' },
-  { when: '每天 05:00', name: '寫供應鏈文章、做動畫', how: 'Claude 雲端排程：查證、寫一篇放網站 07:00 上線，接著替寫好的文章做一支動畫' },
+  { when: '每天 05:00', name: '寫早晨日報的文章、做動畫', how: 'Claude 雲端排程：查證、寫一篇放網站 07:00 上線，接著替寫好的文章做一支動畫' },
   { when: '每 3 小時', name: '找新片、排動畫', wf: 'watch.yml', how: '看追蹤頻道有沒有新片、把文章放上網站、把今天的動畫排進早晨日報粉專（18:00 發）、發完補資料來源的留言' },
   { when: '動畫稿推上後', name: '輸出動畫', wf: 'film.yml', how: '配音、畫面、音效合成一支影片，做好才會排進早晨日報；另外每 6 小時檢查一次有沒有漏做的' },
   { when: '每天 21:23 起', name: '挑今天的英文', wf: 'english.yml', how: '半夜到清晨試三次，成功就換；〈聽力〉用' },
@@ -2482,7 +2482,7 @@ function renderHow() {
       box('', '市場數字', 'Yahoo Finance 當天收盤（台股、日股、韓股、美股、歐股、利率、匯率、油價）')])
     + col('② 寫稿', [
       box('ai', 'Claude 雲端排程', '台北每天兩次：08:00 中文版、英文亞洲版、早上影片稿；14:00 英文歐洲版、傍晚影片稿'),
-      box('ai', '供應鏈文章和動畫', '台北每天 05:00：查證、寫一篇文章，再替寫好的文章做一支動畫'),
+      box('ai', '早晨日報的文章和動畫', '台北每天 05:00：查證、寫一篇文章，再替寫好的文章做一支動畫'),
       box('ai', '照規則挑、照規則寫', '只放重要的；每則寫發生什麼、為什麼、對你的影響；查不到來源的不放'),
       box('ai', '推上去前先檢查', '格式、字數、來源、連結，有錯不准推')])
     + col('③ 自動處理', [
@@ -2492,7 +2492,7 @@ function renderHow() {
     + col('④ 讀者收到', [
       box('out', 'Email、LINE', '照每個人勾的區塊、語言、所在地，在當地早上收到'),
       box('out', '網站 fiveminute.today', '每一期的網頁、PDF、往期內容'),
-      box('out', '早晨日報粉專', '一天一支供應鏈的動畫，文章放 fiveminute.today/supply。進度看' + go('mhome', '供應鏈分析')),
+      box('out', '早晨日報粉專', '一天一支供應鏈的動畫，文章放 fiveminute.today/supply。進度看' + go('mhome', '早晨日報')),
       box('out', '早上五分鐘：Facebook、YouTube', '早上一支完整版、傍晚起六支獨立短片。做法看' + go('flow', '出片流程'))])
     + '</div>'
     + '<p class="hw-h" style="margin-top:18px">⑤ 自己檢查、自己學</p><div class="hw-svc">'
@@ -2514,8 +2514,8 @@ function renderHow() {
   const at = (h, m, tz) => tzAt(D0, h, m, tz || TPE);
   const tl = [
     [at(2, 17), '', 'data', '抓資料', 'Podcast 新集數、YouTube、NBA、官方數據（台北 05:17 再跑一次，以防延遲）'],
-    [at(5, 0), '', 'ai', 'Claude 寫供應鏈文章、做動畫', '文章放網站；動畫通常提前一天做好'],
-    [at(7, 0), '', 'out', '供應鏈文章上線', 'fiveminute.today/supply，最晚跟日報的網站更新一起出現'],
+    [at(5, 0), '', 'ai', 'Claude 寫早晨日報的文章、做動畫', '文章放網站；動畫通常提前一天做好'],
+    [at(7, 0), '', 'out', '早晨日報的文章上線', 'fiveminute.today/supply，最晚跟日報的網站更新一起出現'],
     [SLOTS.supply.at(D0), '', 'out', '早晨日報：動畫', '發到早晨日報的 Facebook 粉專，資料來源放第一則留言'],
     [at(8, 0), '', 'ai', 'Claude 寫早上那一輪', '中文版、英文亞洲版、早上影片稿'],
     [SLOTS.post.at(D0) + 10 * 60e3, '', 'out', '寄給亞洲讀者', '推上就寄 Email、LINE'],
@@ -2534,7 +2534,7 @@ function renderHow() {
     ['今天沒出刊、某一版沒推上', go('today', '今天的流程') + '「今天這期」那一格 → 到 Claude 的排程看執行紀錄'],
     ['有讀者沒收到', go('today', '今天的流程') + '「寄給讀者」那一格點開，看是誰、為什麼；當天可以用寄信工具補寄'],
     ['影片沒發、哪個平台沒發', go('schedule', '發文時間表') + '看紅色 ✗；錯誤原因在' + go('today', '今天的流程') + '「貼到社群」那一格'],
-    ['早晨日報沒發動畫', go('mqueue', '供應鏈分析的排程') + '看那支做到哪裡；沒做好就不發，會私訊你'],
+    ['早晨日報沒發動畫', go('mqueue', '早晨日報的排程') + '看那支做到哪裡；沒做好就不發，會私訊你'],
     ['市場數字不是當天的', go('log', '每日紀錄') + '最下面「所有自動工作」的「市場表換成當天數字」'],
     ['想知道每個人收到什麼', go('subs', '訂閱者') + '點一個人，看他每天收到的內容'],
   ].map(([a, b]) => '<tr><td><b>' + a + '</b></td><td>' + b + '</td></tr>').join('');
@@ -2546,8 +2546,8 @@ function renderHow() {
   main.querySelectorAll('[data-go]').forEach(a => { a.onclick = () => show(a.dataset.go); });
 }
 
-// ===== 供應鏈分析（2026-12-20 開始時叫「早晨日報」，發在粉專；2026-12-23 起文章放在網站 /supply/，2026-12-30 起每天再發一篇到早晨日報）=====
-// 頁首切換「早上五分鐘／供應鏈分析」頂條切換，左邊選單換成自己的頁面：首頁、排程、文章、追蹤頻道、設定。
+// ===== 早晨日報（2026-12-20 開始時叫「早晨日報」，發在粉專；2026-12-23 起文章放在網站 /supply/，2026-12-30 起每天再發一篇到早晨日報）=====
+// 頁首切換「早上五分鐘／早晨日報」頂條切換，左邊選單換成自己的頁面：首頁、排程、文章、追蹤頻道、設定。
 // 資料：GET /admin/api/morning（lib/morning_data.mjs）：網站上的文章、排好還沒上線的、追蹤頻道最近的影片和處理狀態、watch.yml 執行紀錄。
 // 設定讀 data/watch/channels.json 的 settings（tool/watch.js 照同一份跑）
 let MORN = null, MORN_AT = 0;
@@ -2621,12 +2621,12 @@ async function renderMHome(force) {
   let m, v; try { [m, v] = await Promise.all([loadMorning(force), mViews()]); } catch (e) { return fail(e); }
   if (CUR !== 'mhome') return;
   const posts = m.posts || [], q = m.scheduled || [];
-  const top = '<div class="card hm-0 mo-top"><div class="hm-top"><div class="hm-id"><h2>供應鏈分析</h2><span class="note">'
+  const top = '<div class="card hm-0 mo-top"><div class="hm-top"><div class="hm-id"><h2>早晨日報</h2><span class="note">'
     + '<a href="/supply/" target="_blank" rel="noopener">打開網站 ↗</a></span></div>'
     + '<div class="hm-fl">'
     + '<div class="hm-f" role="link" tabindex="0" data-go="mposts"><span><i style="background:var(--mo-ink)"></i>網站上的文章</span><b>' + nfmt(m.total == null ? posts.length : m.total) + '</b></div>'
     + '<div class="hm-f" role="link" tabindex="0" data-go="mqueue"><span><i style="background:var(--s4)"></i>' + (m.fb && m.fb.film ? '做好的動畫還有幾支' : 'Facebook 還有幾篇可發') + '</span><b>' + (m.films ? filmLeft(m) : m.fb ? m.fb.queue.length : q.length) + '</b></div>'
-    + (MR().audience[0] ? '<div class="hm-f"><span><i style="background:var(--green)"></i>早晨日報追蹤</span><b>' + nfmt(MR().audience[0].value) + '</b></div>' : '')
+    + (MR().audience[0] ? '<div class="hm-f"><span><i style="background:var(--green)"></i>粉專追蹤</span><b>' + nfmt(MR().audience[0].value) + '</b></div>' : '')
     + '<div class="hm-f" role="link" tabindex="0" data-go="mposts"><span><i style="background:var(--s1)"></i>最近 7 天上線</span><b>' + weekPosts(posts) + '</b></div>'
     + (v && v.length ? '<div class="hm-f"><span><i style="background:var(--mo-red)"></i>最近 14 天瀏覽</span><b>' + nfmt(v.reduce((s, p) => s + p.value, 0)) + '</b></div>' : '')
     + '</div></div></div>';
@@ -2644,7 +2644,7 @@ async function renderMHome(force) {
     : '<div class="card"><p class="empty" style="margin:0">還沒有上線的文章</p></div>';
   const src = '<div class="card"><h2>追蹤頻道的最新影片　<a class="lnk" data-go="msrc">全部 →</a></h2>' + (m.channels || []).map(c => { const v = c.videos.find(x => x.state !== 'short');
     return '<div class="mo-src1"><b>' + esc(c.name) + '</b>' + (v ? '<span>' + mDayTxt(v.published) + '・' + esc(v.title.slice(0, 40)) + '</span>' + mTag(v.state) : '<span class="note">讀不到影片</span>') + '</div>'; }).join('') + '</div>';
-  main.innerHTML = '<h1>首頁</h1>' + top + todoCard + (m.films ? '<h2 class="sp-sec">早晨日報的動畫</h2>' + filmCard(m) + '<h2 class="sp-sec">網站的文章</h2>' : '') + banner + recent + src;
+  main.innerHTML = '<h1>首頁</h1>' + top + todoCard + (m.films ? '<h2 class="sp-sec">動畫</h2>' + filmCard(m) + '<h2 class="sp-sec">網站的文章</h2>' : '') + banner + recent + src;
   spWire();
   main.querySelectorAll('[data-go]').forEach(a => { a.onclick = e => { e.stopPropagation(); show(a.dataset.go); }; if (a.getAttribute('role') === 'link') a.onkeydown = e => { if (e.key === 'Enter') show(a.dataset.go); }; });
 }
@@ -2703,7 +2703,7 @@ async function renderMQueue(force) {
     + (fb && fb.film ? '<li>早晨日報粉專每天 ' + mSlotTxt(fb.hour) + ' 發一支動畫，文章只放網站</li><li>每天清晨寫完文章，接著替一篇寫好的文章做動畫，通常提前一天做好</li><li>動畫講的每一件事，網站上都有同一篇文章，附資料來源</li><li>哪天沒做好就不發，不會拿文章去補</li><li>某一支不想發：在 Meta 商業套件刪掉那則排程，不會再排回去</li>' : fb ? '<li>Facebook 每天 ' + mSlotTxt(fb.hour) + ' 發一篇，先寫好的先發，發出前會再查一次內容有沒有過期</li><li>Facebook 發的每一篇，網站和後台都有同一篇，網站上還沒有的不會發</li><li>哪天沒寫出新的，就用排隊的文章補上，不是供應鏈題目的兩篇排最後</li><li>某一篇不想發：在 Meta 商業套件刪掉那則排程，不會再排回去</li>' : '')
     + '<li>想改寫：跟 Claude 說哪一篇就好，已經排好的貼文會跟著換</li></ul></div>';
   const fbRow = (x, tag, link) => '<li><button type="button" data-read="' + esc(x.slot) + '"><span class="mo-fw">' + mWhen(x.at) + '</span><b>' + esc(x.head) + '</b><span class="tag ' + tag[0] + '">' + tag[1] + '</span><i aria-hidden="true">›</i></button>' + (link || '') + '</li>';
-  const fbCard = !fb ? '' : fb.film ? '<h2 class="sp-sec">早晨日報的動畫　<span class="note">每天 ' + mSlotTxt(fb.hour) + '</span></h2>' + (fb.on ? '' : '<div class="card"><p style="margin:0">目前關掉，不會發</p></div>') + filmCard(m) : '<div class="card"><h2>Facebook　<span class="note">' + (FB_PAGE[fb.page] || '早上五分鐘') + '粉專・每天 ' + mSlotTxt(fb.hour) + '</span></h2>' + (fb.on ? '' : '<p>目前關掉，不會發</p>') + '<ul class="mo-fb">'
+  const fbCard = !fb ? '' : fb.film ? '<h2 class="sp-sec">動畫　<span class="note">每天 ' + mSlotTxt(fb.hour) + '</span></h2>' + (fb.on ? '' : '<div class="card"><p style="margin:0">目前關掉，不會發</p></div>') + filmCard(m) : '<div class="card"><h2>Facebook　<span class="note">' + (FB_PAGE[fb.page] || '早上五分鐘') + '粉專・每天 ' + mSlotTxt(fb.hour) + '</span></h2>' + (fb.on ? '' : '<p>目前關掉，不會發</p>') + '<ul class="mo-fb">'
     + (fb.today ? fbRow(fb.today, FB_STATE[fb.today.state], fb.today.state === 'posted' ? fbLink(fb.today) : '') : '')
     + fb.queue.map(x => fbRow(x, ['pending', '排隊中'])).join('') + '</ul>'
     + (fb.queue.length ? '' : '<p class="note">後面沒有排隊的文章，寫好下一篇會自動接上</p>') + '</div>';
@@ -2808,10 +2808,10 @@ const NAV_FIVE = [['home', '首頁', [['首頁', ['home']]]],
 const PAGE_NAME = { home: '首頁', quality: '影片品質', researcher: '研究員', quota: '額度', flow: '出片流程', strategy: '策略', topics: '選題', schedule: '發文時間表', videos: '影片', reach: '成果', audience: '受眾',
   mhome: '首頁', mqueue: '排程', mposts: '文章', mguide: '製作方式', msrc: '追蹤頻道', mset: '設定',
   subs: '訂閱者', growth: '訂閱人數', feedback: '讀者意見', menu: '主題熱度', today: '今天的流程', log: '每日紀錄', assist: '助理', team: '管理者', how: '整個專案' };
-// 供應鏈分析：頂條切換平台，左邊選單換成這一組
+// 早晨日報：頂條切換平台，左邊選單換成這一組
 const NAV_MORNING = [['mhome', '首頁', [['首頁', ['mhome']]]], ['mcontent', '內容', [['排程', ['mqueue']], ['文章', ['mposts']], ['製作方式', ['mguide']]]], ['msrc', '來源', [['追蹤頻道', ['msrc']]]], ['mset', '設定', [['設定', ['mset']]]]];
 const MORNING_TABS = NAV_MORNING.flatMap(g => g[2]).flatMap(e => e[1]);
-const PF_NAME = { five: '早上五分鐘', morning: '供應鏈分析' };
+const PF_NAME = { five: '早上五分鐘', morning: '早晨日報' };
 let PF = (() => { try { return localStorage.getItem('fm_admin_last') === 'morning' ? 'morning' : 'five'; } catch (e) { return 'five'; } })();
 let NAV = NAV_FIVE, ENTRIES = [], PAGES = [];
 const entryOf = id => ENTRIES.find(e => e[1].includes(id));
@@ -2861,7 +2861,7 @@ function setPF(pf) {
 }
 function buildSide() {
 $('#side').innerHTML = NAV.map((g, i) => (g[2].length > 1 || g[1] !== g[2][0][0] ? '<h3>' + g[1] + '</h3>' : i ? '<hr>' : '') + g[2].map(([t, ps]) => '<button type="button" data-tab="' + ps[0] + '" data-pages="' + ps.join(' ') + '">' + iconSVG(t === '設定' ? 'mset' : ps[0]) + '<span>' + t + '</span></button>').join('')).join('')
-  // 打開網站只有早上五分鐘需要，放選單最下面，不放頂條（使用者 2026-12-25）；供應鏈分析的首頁本來就有
+  // 打開網站只有早上五分鐘需要，放選單最下面，不放頂條（使用者 2026-12-25）；早晨日報的首頁本來就有
   + (PF === 'five' ? '<a href="/" target="_blank" rel="noopener">' + iconSVG('site') + '<span>打開網站</span></a>' : '');
 }
 setPF(PF);

@@ -1,11 +1,11 @@
-// 供應鏈分析的圖：等角立體場景的畫圖工具，同一份圖輸出兩種尺寸（使用者 2026-12-28：「之後會想要把這個圖文放在 FB 跟 YouTube」）
+// 早晨日報的圖：等角立體場景的畫圖工具，同一份圖輸出兩種尺寸（使用者 2026-12-28：「之後會想要把這個圖文放在 FB 跟 YouTube」）
 //   node tool/supply_art.js 影片ID            畫 notes/watch/pics/影片ID/draw.json（固定版型，寫法看 supply_kinds.js），存成網站用的 N.webp、文章封面，和社群用的 social/N.jpg
 //   node tool/supply_art.js auto               雲端用（watch.yml）：還沒畫的都畫，有問題的那張拿掉
 //   node tool/supply_art.js help               版型和道具怎麼填（routine/supply-prompt.txt 叫它看）
 //   node tool/supply_art.js 影片ID --out 資料夾  只存到那個資料夾看樣子，不動專案裡的圖
 //   鳳凰城那篇是手工畫的，留著 draw.js 當範本；沒有 draw.json 才用它
 // 沒有人看著也不會出錯：字超出邊界、字疊在一起、字太多、數字查不到出處，都會停下來不存
-// 規範（配色、字級、什麼時候用哪一種圖）在 research/supply-style.json，後台〈供應鏈分析 › 製作方式〉顯示同一份，tool/test_supply_style.js 會比
+// 規範（配色、字級、什麼時候用哪一種圖）在 research/supply-style.json，後台〈早晨日報 › 製作方式〉顯示同一份，tool/test_supply_style.js 會比
 // 本機用 Chrome 和 Noto Serif TC、Noto Sans TC；GitHub 上裝 fonts-noto-cjk 就能跑（名稱是 Noto Serif CJK TC）
 'use strict';
 const fs = require('fs'), path = require('path');

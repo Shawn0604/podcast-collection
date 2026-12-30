@@ -1,4 +1,4 @@
-# 供應鏈分析：追蹤頻道的新片整理
+# 早晨日報：追蹤頻道的新片整理
 
 ← 回到 [總覽](../README.md)
 
@@ -30,7 +30,7 @@
 
 語氣的範本是 [routine/supply-example-4.md](../routine/supply-example-4.md)，深度的範本是舊美光那篇（[routine/supply-example-3.md](../routine/supply-example-3.md)，使用者 2026-12-28：「可以，照這個改」）：學它挖多深，不照抄句型。之前的範本 [supply-example-2.md](../routine/supply-example-2.md)（無人車）和 [supply-example.md](../routine/supply-example.md)（鳳凰城，使用者親自改的）留著對照，排程不再讀。2026-12-30 起寫法照銅鑼廠那篇（notes/watch/2026-12-28-nuD-P-AFjG0.md），看最下面〈一件事講到底〉，網站和 FB 同一篇，有表格的話 FB 改成文字。更早的文章有些還有小標，沒有動
 
-圖文的規範（寫完用來檢查的五個問題、題目類型、九種版型、配色、各平台尺寸、自動跑時遇到問題怎麼辦）只有一份：[research/supply-style.json](../research/supply-style.json)，後台〈供應鏈分析 › 製作方式〉照它顯示。圖用 [tool/supply_art.js](../tool/supply_art.js) 畫：每篇寫一份 `notes/watch/pics/影片ID/draw.json`，選版型、選道具、填字（寫法看 [tool/supply_kinds.js](../tool/supply_kinds.js)），位置由程式排；鳳凰城那篇是手工畫的 `draw.js`。`node tool/supply_art.js 影片ID` 一次輸出網站的橫式和 FB、YouTube 的正方形（`social/`）。
+圖文的規範（寫完用來檢查的五個問題、題目類型、九種版型、配色、各平台尺寸、自動跑時遇到問題怎麼辦）只有一份：[research/supply-style.json](../research/supply-style.json)，後台〈早晨日報 › 製作方式〉照它顯示。圖用 [tool/supply_art.js](../tool/supply_art.js) 畫：每篇寫一份 `notes/watch/pics/影片ID/draw.json`，選版型、選道具、填字（寫法看 [tool/supply_kinds.js](../tool/supply_kinds.js)），位置由程式排；鳳凰城那篇是手工畫的 `draw.js`。`node tool/supply_art.js 影片ID` 一次輸出網站的橫式和 FB、YouTube 的正方形（`social/`）。
 
 2026-12-28 以前的文章是 Gemini 照筆記寫的整理版，頁尾寫「未另行查證」；第一行資料有 `"style":"research"` 的才是查證版，頁尾列出資料來源
 
@@ -141,7 +141,7 @@
 
 ## 粉專「早晨日報」（2026-12-30 起恢復）
 
-- 2026-12-20 建立，發了 4 篇（12/20–12/23），2026-12-23 停發，2026-12-30 起供應鏈分析每天晚上發在這裡 <https://www.facebook.com/profile.php?id=61597616767658>
+- 2026-12-20 建立，發了 4 篇（12/20–12/23），2026-12-23 停發，2026-12-30 起早晨日報每天晚上發在這裡 <https://www.facebook.com/profile.php?id=61597616767658>
 - 權杖還在 `state/morning_token.enc`，supply_fb.js 發文用；facebook.yml 的 `cancel-morning` 可以取消還沒發出的排程
 - 抖音沒有 RSS，所以追的是滢洁投資圈的 YouTube 頻道（內容和抖音相同）
 
@@ -168,7 +168,7 @@
 
 ## 設定與後台
 
-上線時間、一天幾篇、多久找一次新片都在 data/watch/channels.json 的 `settings`，tool/watch.js 讀這一份；後台頁首切到「供應鏈分析」看排程、文章、追蹤頻道和設定（見 docs/admin.md〈供應鏈分析〉），老闆 App 的〈供應鏈分析〉讀同一份資料。
+上線時間、一天幾篇、多久找一次新片都在 data/watch/channels.json 的 `settings`，tool/watch.js 讀這一份；後台頁首切到「早晨日報」看排程、文章、追蹤頻道和設定（見 docs/admin.md〈早晨日報〉），老闆 App 的〈早晨日報〉讀同一份資料。
 
 ## 每天都要有一篇（2026-12-28）
 

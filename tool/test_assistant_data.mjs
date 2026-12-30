@@ -11,7 +11,7 @@ const now = Date.parse('2026-12-23T14:10:00Z');  // 墨爾本 12/24 01:10
 const p = AD.planView({ ...FX.overview, today: '2026-12-23' }, FX.reach, { posts: [], scheduled: [{ at: '2026-12-23T23:00:00Z', head: '測試文章' }] }, now);
 assert.equal(p.now, '12/24 01:10（台北 22:10）');
 assert.equal(p.nextVideo.kind, '影片'); assert.match(p.nextVideo.at, /^12\/24 \d\d:\d\d（台北 \d\d:\d\d）$/); assert.match(p.nextVideo.in, /後$/);
-assert.ok(p.schedule.some(x => x.what === '供應鏈分析' && x.at === '12/24 10:00（台北 07:00）'));
+assert.ok(p.schedule.some(x => x.account === '早晨日報' && x.what === '文章（放在網站）' && x.at === '12/24 10:00（台北 07:00）'));
 assert.ok(AD.planView(null).error);
 // 額度：配音額度下一次重置、Claude 滿了會怎樣
 const q = AD.quotaView(quota.build(), { items: { tts: { used: 14, limit: 40, unit: '次' }, youtube: { err: '讀不到' } } }, Date.parse('2026-12-13T05:26:00Z'));

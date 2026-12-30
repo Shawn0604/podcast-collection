@@ -3,7 +3,7 @@
 # 每天一支動畫排進「早晨日報」粉專，台北 18:00 發（tool/supply_fb.js，使用者 2026-12-30；文章只放網站）
 # 文章附的 notes/watch/pics/影片ID/draw.json 在這裡畫成圖（tool/supply_art.js auto，2026-12-28），和文章一起存回 main、一起部署
 # 頻道清單在 data/watch/channels.json；程式 tool/watch.js；記錄 state/watch.json、筆記 notes/watch/raw/
-# 2026-12-23 起排到網站〈供應鏈分析〉/supply/ 早上 07:00（台北）上線，早上不發粉專；網頁是 tool/supply_pages.js 部署時做的
+# 2026-12-23 起排到網站〈早晨日報〉/supply/ 早上 07:00（台北）上線，早上不發粉專；網頁是 tool/supply_pages.js 部署時做的
 # 最後一步檢查「該上線的上了沒」，網站上還沒有就觸發 site.yml（用 GITHUB_TOKEN 推的 commit 不會自動觸發部署）
 name: watch
 
