@@ -2,6 +2,7 @@
 // 供應鏈動畫（使用者 2026-12-30：「我是希望一天一個動畫」「做固定的有點無聊」）：這裡只放共用的零件和輸出，每一支的畫面自己寫在 notes/watch/film/影片ID/film.js。見 docs/watch.md
 //   node tool/film.js stills ID 0.2:1,3.0:0.5   截圖看畫面（第幾段.第幾句:之後幾秒，或直接寫秒數），存到 film_out/s00.png…，另外拼一張 sheet.png
 //   node tool/film.js times ID                   印出每句的時間和音效（film_audio.py 用）
+//   node tool/film.js next                       下一支要做哪一篇（雲端排程用）
 //   node tool/film.js pending                    還沒輸出、或改過的（film.yml 用）；hash ID、ready ID tag 也是它用的
 //   node tool/film.js part ID 0 3                輸出第 1/3 段影片（film_render.sh 平行跑）
 // 旁白稿 script.json：[[["念的字","字幕"],…],…]，一段一個畫面；配音做好以後時間讀 film_out/voice.json，還沒配音就用字數估
@@ -56,6 +57,12 @@ const hash = id => require('crypto').createHash('sha1').update(['script.json', '
 const pending = () => !fs.existsSync(FILM) ? [] : fs.readdirSync(FILM).filter(id => ['script.json', 'film.js', 'post.txt'].every(f => fs.existsSync(path.join(FILM, id, f)))).filter(id => { try { return JSON.parse(fs.readFileSync(path.join(FILM, id, 'ready.json'), 'utf8')).v !== hash(id); } catch (e) { return true; } });
 
 async function main([mode, id, a, b]) {
+  if (mode === 'next') {  // 下一支要做哪一篇：照發粉專的順序，還沒做動畫的第一篇；存了 3 支就先不用做
+    const fb = require('./supply_fb'), st = JSON.parse(fs.readFileSync(path.join(ROOT, 'state/watch.json'), 'utf8')), q = fb.queue(st, Date.now() + 2 * 864e5, Object.assign({}, JSON.parse(fs.readFileSync(path.join(ROOT, 'data/watch/channels.json'), 'utf8')).settings.fb, { film: false }));
+    const has = x => fs.existsSync(path.join(FILM, x.id, 'film.js')), stock = q.filter(has).length, x = q.find(y => !has(y));
+    if (stock >= 3 || !x) return console.log(x ? '已經存了 ' + stock + ' 支，今天不用做' : '沒有要做的動畫');
+    return console.log(['要做的動畫：' + x.title, '影片ID：' + x.id, '文章：' + st.seen[x.id].file, '查證紀錄：notes/watch/research/' + path.basename(st.seen[x.id].file), '文章網址：fiveminute.today/supply/' + x.slot, '放在：notes/watch/film/' + x.id + '/', '還沒發的動畫：' + stock + ' 支'].join('\n'));
+  }
   if (mode === 'pending') return console.log(pending().join('\n'));
   if (mode === 'ready') { const v = hash(id); fs.writeFileSync(path.join(FILM, id, 'ready.json'), JSON.stringify({ tag: a, v }) + '\n'); return; }
   if (mode === 'hash') return console.log(hash(id));
