@@ -10,13 +10,14 @@
     ['job', 'job', '進度', '求職進度 投履歷 應徵 seek linkedin'], ['job', 'job/wait', '等回覆', '求職進度 追蹤信 放掉 面試'], ['job', 'job/all', '投遞紀錄', '求職進度 公司 職位 應徵'],
     ['en', 'en', '今天這支', '英文聽力 english 單字'], ['en', 'en/rv', '複習', '英文聽力 句子'], ['en', 'en/more', '更多可以聽的', '英文聽力 長對談 喜歡過的'],
     ['mo', 'mo', '全部', '勵志影片 重點'], ['mo', 'mo/know', '認知', '勵志影片'], ['mo', 'mo/self', '自律', '勵志影片'], ['mo', 'mo/money', '財富', '勵志影片'], ['mo', 'mo/people', '人物', '勵志影片'],
+    ['fx', 'fx', '澳幣', '匯率 換匯 換錢 台幣 aud twd 國泰 中信'],
     ['five', 'home', '首頁', '待辦 目標'], ['five', 'schedule', '發文時間表', '排程 幾點 日曆 社群'], ['five', 'videos', '影片', '短影音 觀看 成績 reels shorts'], ['five', 'subs', '訂閱者', '讀者 名單 email line'],
     ['five', 'growth', '訂閱人數', '成長 走勢 來源'], ['five', 'reach', '成果', '觀看 曝光 追蹤 facebook instagram youtube threads'], ['five', 'audience', '受眾', '年齡 性別 地區 觀眾'], ['five', 'quality', '影片品質', '檢查 分數'],
     ['five', 'researcher', '研究員', '研究 等你決定 提案 爆款 流量 論文'], ['five', 'topics', '選題', '題目 主題'], ['five', 'feedback', '讀者意見', '回饋 評分 留言'], ['five', 'menu', '主題熱度', '勾選 主題'],
     ['five', 'flow', '出片流程', '運作流程 步驟'], ['five', 'strategy', '策略', '方向 目前 以前 選題 世界 台灣 試驗'], ['five', 'today', '今天的流程', '運作流程 進度'], ['five', 'log', '每日紀錄', '紀錄 寄送'], ['five', 'how', '整個專案', '運作方式 說明'], ['five', 'assist', '助理', '值班 自動修復'],
     ['five', 'team', '管理者', '人員 權限 帳號 設定'], ['five', 'quota', '額度', '用量 gemini claude 設定'],
     ['morning', 'mhome', '首頁', '待辦'], ['morning', 'mqueue', '排程', '待上線 幾點'], ['morning', 'mposts', '文章', '上線 全文'], ['morning', 'mguide', '製作方式', '規範 寫法 配圖 尺寸 facebook youtube 流程'], ['morning', 'msrc', '追蹤頻道', '來源 youtube 頻道'], ['morning', 'mset', '設定', '篇數 字數']];
-  const PFN = { all: '總覽', five: '早上五分鐘', morning: '早晨日報', job: '求職', en: '聽力', mo: '勵志' }, MINE = p => p === 'five' || p === 'morning', PFS = { facebook: 'FB', instagram: 'IG', youtube: 'YouTube', threads: 'Threads', 'telegram-zh': 'Telegram', 'telegram-en': 'Telegram' };
+  const PFN = { all: '總覽', five: '早上五分鐘', morning: '早晨日報', job: '求職', en: '聽力', mo: '勵志', fx: '匯率' }, MINE = p => p === 'five' || p === 'morning', PFS = { facebook: 'FB', instagram: 'IG', youtube: 'YouTube', threads: 'Threads', 'telegram-zh': 'Telegram', 'telegram-en': 'Telegram' };
   const CHN = { email: 'Email', line: 'LINE', both: 'Email、LINE' }, STN = { active: '訂閱中', unsubscribed: '已取消', pending: '待確認' };
   const pageUrl = p => (MINE(p[0]) ? '/admin/#' : '/admin/boss/#') + p[1];
   const words = q => String(q || '').toLowerCase().replace(/臺/g, '台').split(/\s+/).filter(Boolean), low = s => String(s == null ? '' : s).toLowerCase().replace(/臺/g, '台');

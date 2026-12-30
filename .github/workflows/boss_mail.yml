@@ -1,4 +1,4 @@
-# 〈總覽〉每天早上的後台報告（昨天的觀看、要處理的事、今天的英文、一件值得知道的事、76 人）：只寄給 Shawn 自己（使用者 2026-12-24：「不僅限於網站，mail 也可以」），和訂閱者的日報（mail.yml）無關，壞了也不影響那邊
+# 〈總覽〉每天早上的後台報告（昨天的觀看和追蹤、最多人看的、要處理的事、今天的英文、76 人）：只寄給 Shawn 自己（使用者 2026-12-24：「不僅限於網站，mail 也可以」），和訂閱者的日報（mail.yml）無關，壞了也不影響那邊
 # 程式 tool/boss_mail.mjs；資料由 Integration 的 learn.yml 整理。不想收：Actions 頁把這個工作 Disable
 name: boss mail
 
@@ -11,7 +11,7 @@ on:
 
 permissions:
   contents: read
-  actions: read   # 看哪個自動工作失敗
+  actions: write   # 看哪個自動工作失敗；寄之前先叫 reach.yml 更新數字
 
 concurrency:
   group: boss-mail
@@ -52,6 +52,23 @@ jobs:
           if [ "$GO" != yes ] || [ "$HIT" = true ]; then echo "這次不用寄"; exit 0; fi
           sleep $(( WAIT * 60 ))
           echo "send=yes" >> "$GITHUB_OUTPUT"
+      # 寄之前先抓一次最新的觀看和追蹤（大約 1 分半），昨天才算得完整；沒抓到就用上一次的，信照樣寄
+      - name: 更新數字
+        if: steps.go.outputs.send == 'yes'
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          since=$(date -u +%FT%TZ)
+          gh workflow run reach.yml -f only=true
+          for i in $(seq 1 40); do
+            sleep 10
+            s=$(gh run list --workflow reach.yml --event workflow_dispatch --limit 5 --json createdAt,status,conclusion --jq "[.[] | select(.createdAt >= \"$since\")][0] | \"\(.status) \(.conclusion)\"")
+            case "$s" in completed*) echo "$s"; exit 0;; esac
+          done
+          echo "等不到，用上一次的數字"
       - uses: actions/checkout@v4
         if: steps.go.outputs.send == 'yes'
       - uses: actions/setup-node@v4
@@ -66,7 +83,7 @@ jobs:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           CAREER_KEY: ${{ secrets.CAREER_KEY }}
-          SEND_API_KEY: ${{ secrets.SEND_API_KEY }}   # 只用來讀觀看數（adminReach）
+          SEND_API_KEY: ${{ secrets.SEND_API_KEY }}   # 只用來讀觀看數和訂閱人數（adminReach、adminOverview）
           GH_TOKEN: ${{ github.token }}
         run: node tool/boss_mail.mjs && date > .boss-mail-sent
       - name: 記下今天寄過了

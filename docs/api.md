@@ -647,6 +647,7 @@ LINE 影片卡的影片（2026-12-27）。iPhone 只播能分段給的影片，f
 | `POST /admin/api/project` | `{ id: 專案 id（research/projects.json）, action: 'ok' \| 'no' \| 'cancel' \| 'resume' \| 'pick' \| 'redo' \| 'go' \| 'edit' \| 'did', n: 第幾張（pick）, note: 要改什麼（edit） }` | GitHub：觸發 `project.yml`（只有擁有者；〈總覽 › 日曆〉的可以做、不做、取消祝福、恢復） | `{ ok, msg }` |
 | `POST /admin/api/rerun` | `{ wf: 排程檔名（例如 short.yml）}` | GitHub：那個排程最近一次失敗的工作重跑（`rerun-failed-jobs`；只有擁有者；文件檢查、核准、計畫不接受；正在跑或沒失敗就不動）；老闆 App〈待決定〉的「重跑」 | `{ ok, msg }` |
 | `GET /admin/api/english` | — | GitHub 上的 `state/english.json`（`tool/english.js` 每天產生）：老闆 App〈英文〉的每日短聽力（前三支，第一支是今天）和想聽久一點的長節目（`long: true`），公開 YouTube 影片，沒有讀者資料 | `{ ok, updated, date, picks: [{ id, channel, tag, title, zh, why, start, seg, minutes, published, sec, long, notes: { who, before, quiz: [{ q, o, a, t, x }], ph: [{ k, en, zh, t, ex, exzh }], hear } }], feedback: { 影片ID: { v, at, channel, title, tag } } }` |
+| `GET /admin/api/aud` | — | 國泰、玉山官網的牌告，歷史是台灣銀行（FinMind），存 10 分鐘（`lib/aud.mjs`）：〈匯率〉1 澳幣要付多少台幣、和 30 天／90 天／一年平均比、各家銀行的價格。公開資料，沒有讀者資料 | `{ ok, price, bank, at, sig, label, why, pos, per, banks, series }` |
 | `POST /admin/api/english` | `{ id: YouTube 影片 ID, v: 1（喜歡）／-1（不對味）／0（取消）}` | GitHub：觸發 english.yml 記下回饋（只有擁有者；不對味的是今天這段就重挑）；老闆 App〈英文〉 | `{ ok, msg }` |
 | `POST /admin/api/rules` | `{ id: 建議編號, decision: 'approve' \| 'reject' }` | GitHub：觸發 `approve.yml`（要 `rules` 權限＝擁有者、管理員；和 Telegram 的同意按鈕同一條路） | `{ ok, msg }` |
 | `GET /admin/api/runs` | 無 | GitHub：最近 8 次 `mail.yml` | `{ ok, ready, runs: [ { id, event, status, conclusion, created, url, title } ] }` |

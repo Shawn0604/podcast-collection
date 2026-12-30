@@ -223,6 +223,12 @@
   .wp-h .wbtn { background:var(--card); box-shadow:inset 0 0 0 1px var(--hair); } .wp-h .wbtn:hover { background:var(--fill); }
   .wbtns { display:flex; gap:8px; flex-wrap:wrap; }
   .wempty { padding:36px 24px; text-align:center; color:var(--muted); font-size:14px; }
+  /* 〈匯率〉 */
+  .fx > * { margin:0 0 12px; } .fx h3 { margin:0; padding:16px 20px 4px; font-size:15px; line-height:22px; font-weight:700; } .fx .wa { margin-top:8px; }
+  .fx-n { padding:20px; } .fx-p { font-size:44px; line-height:54px; font-weight:700; letter-spacing:-1px; margin-top:6px; color:var(--acc); font-variant-numeric:tabular-nums; } .fx-n p { margin:0; font-size:13px; line-height:20px; color:var(--muted); } .fx-n p.b { margin-top:10px; font-size:15px; line-height:23px; color:var(--ink); }
+  .fx-b { position:relative; height:6px; border-radius:3px; background:var(--track); margin:20px 7px 8px; } .fx-b i { position:absolute; top:-4px; width:14px; height:14px; margin-left:-7px; border-radius:50%; background:var(--acc); box-shadow:0 0 0 3px var(--card); } .fx-e { display:flex; justify-content:space-between; font-size:13px; line-height:20px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .fx table { width:100%; border-collapse:collapse; font-size:15px; line-height:22px; font-variant-numeric:tabular-nums; margin-bottom:6px; } .fx th { font-size:13px; font-weight:400; color:var(--muted); text-align:right; padding:4px 0 6px 8px; } .fx td { text-align:right; padding:10px 0 10px 8px; border-top:1px solid var(--hair); white-space:nowrap; } .fx tr > :first-child { text-align:left; padding-left:20px; } .fx tr > :last-child { padding-right:20px; } .fx td small { display:block; font-size:13px; line-height:18px; color:var(--muted); }
+  @media (min-width:900px) { .fx { display:grid; grid-template-columns:1fr 1fr; gap:20px; } .fx > * { margin:0 !important; min-width:0; } }
   .wnote { font-size:13px; color:var(--muted); margin:16px 2px 0; } .wnote a { color:var(--ink2); }
   .wmore { display:block; width:100%; font:inherit; font-size:14px; color:var(--ink2); background:none; border:0; border-top:1px solid var(--hair); padding:13px; cursor:pointer; } .wmore:hover { background:var(--fill); }
   /* 圖表：一條線加很淡的面，只標最後一點，滑過去才看每天的數字 */
@@ -458,10 +464,10 @@
 <script src="/admin/sure.js"></script>
 <aside class="sd drw" id="side" aria-label="選單"></aside>
 <main id="app"></main>
-<script src="job.js?v=82575121"></script>
-<script src="state.js?v=b7c5c0e2"></script>
-<script src="learn.js?v=a5a67bc8"></script>
-<script src="cal.js?v=5bfca349"></script>
+<script src="job.js"></script>
+<script src="state.js"></script>
+<script src="learn.js"></script>
+<script src="cal.js"></script>
 <script src="/admin/rules.js"></script>
 <script src="/admin/timeline.js"></script>
 <script>
@@ -490,7 +496,7 @@ const WD = ['日', '一', '二', '三', '四', '五', '六'];
 const icon = () => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>';
 
 // ===== 資料 =====
-const KEYS = ['overview', 'reach', 'morning', 'jobs', 'career', 'english', 'calendar'];
+const KEYS = ['overview', 'reach', 'morning', 'jobs', 'career', 'english', 'calendar', 'aud'];
 let D = {}, ERR = {}, busy = 0, updatedAt = 0, NOTE = {}, SENT = {};
 try { const c = JSON.parse(localStorage.getItem('boss_cache') || 'null'); if (c && !DEMO && c.v === 3) { D = c.d || {}; updatedAt = c.at || 0; } } catch (e) { }
 
@@ -1199,13 +1205,15 @@ const ic = d => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" str
 // 網址是 #格/頁（#job、#job/wait），總覽的是 #、#go、#today（日曆，點進一件事是 #today/編號）；加頁面時 podcast-collection 的 site/admin/find.js（PAGES）也要加
 const I = {
   home: ic('<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>'), go: ic('<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.2 1.4M9.8 3h4.4"/>'), today: ic('<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'),
+  fx: ic('<path d="M4 9h14M15 5.5 18.5 9 15 12.500M20 15H6M9 11.500 5.500 15 9 18.500"/>'),
   job: ic('<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8M4 12.5h16"/>'), en: ic('<path d="M5 6h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/>'), mo: ic('<path d="M6 4.5h12V20l-6-4-6 4z"/>'),
   wait: ic('<path d="M7 4h10M7 20h10M8 4c0 5 8 6 8 8s-8 3-8 8M16 4c0 5-8 6-8 8s8 3 8 8"/>'), list: ic('<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>'), rv: ic('<path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5"/>'), more: ic('<rect x="4" y="5.5" width="16" height="13" rx="2"/><path d="m10.5 9.5 4 2.5-4 2.5z"/>') };
 const SECT = {
   all: [['', '首頁', I.home], ['go', '今日重點', I.go], ['today', '日曆', I.today]],
   job: [['job', '進度', I.job], ['job/wait', '等回覆', I.wait], ['job/all', '投遞紀錄', I.list]],
   en: [['en', '今天這支', I.en], ['en/rv', '複習', I.rv], ['en/more', '更多可以聽的', I.more]],
-  mo: [['mo', '全部', I.list], ['mo/know', '認知', I.mo], ['mo/self', '自律', I.mo], ['mo/money', '財富', I.mo], ['mo/people', '人物', I.mo]]
+  mo: [['mo', '全部', I.list], ['mo/know', '認知', I.mo], ['mo/self', '自律', I.mo], ['mo/money', '財富', I.mo], ['mo/people', '人物', I.mo]],
+  fx: [['fx', '澳幣', I.fx]]
 };
 const MCAT = { know: '認知與思維', self: '自律與行動', money: '創業與財富', people: '人物與演講' };
 // 網址 → [哪一格, 哪一頁]，不認得的頁回到那一格的第一頁
@@ -1240,13 +1248,13 @@ document.addEventListener('pointermove', e => {
 const secLink = (r, cls) => ([k, name, svg]) => '<a class="' + cls + (k === r ? ' on' : '') + '" href="#' + k + '"' + (k === r ? ' aria-current="page"' : '') + '>' + (svg || '') + name + sideNum(k) + '</a>';
 const sideIn = r => SECT[secOf(r)[0]].map(secLink(r, 'it')).join('');
 // 左邊選單收起來的時候（手機、窄視窗），同一格的頁面放在上面一排，和早上五分鐘的小按鈕一樣
-const pillIn = r => '<nav class="pl" aria-label="這一格的頁面">' + SECT[secOf(r)[0]].map(([k, name]) => secLink(r, '')([k, name, ''])).join('') + '</nav>';
+const pillIn = r => SECT[secOf(r)[0]].length < 2 ? '' : '<nav class="pl" aria-label="這一格的頁面">' + SECT[secOf(r)[0]].map(([k, name]) => secLink(r, '')([k, name, ''])).join('') + '</nav>';
 const sideOpen = on => { document.body.classList.toggle('side-open', on); const m = document.getElementById('menu'); if (m) m.setAttribute('aria-expanded', String(on)); let c = document.getElementById('sidescrim');
   if (on && !c) { c = document.createElement('div'); c.id = 'sidescrim'; c.className = 'scrim'; c.onclick = () => sideOpen(false); document.body.appendChild(c); } if (!on && c) c.remove(); };
 const deskTitle = (title, sub, right) => (DEMO ? '<div class="demo">示意資料（在電腦上預覽），正式版讀真實資料</div>' : '')
   + '<div class="wp-h"><div><h1>' + title + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (right || '') + '</div>';
 function deskPage(r) {
-  const F = { all: { '': deskCmd, go: deskGo, today: deskToday }[r], job: deskJob, en: deskEn, mo: deskMo };
+  const F = { all: { '': deskCmd, go: deskGo, today: deskToday }[r], job: deskJob, en: deskEn, mo: deskMo, fx: deskFx };
   return '<aside class="sd">' + sideIn(r) + (r === 'today' ? calCats(1) : '') + '</aside><div class="wp">' + pillIn(r) + F[secOf(r)[0]](r) + '</div>';
 }
 // 寬螢幕的內容卡：首頁和時間表共用
@@ -1328,6 +1336,29 @@ function deskEn(r) {
   if (liked.length) h += wCard('你喜歡過的', '', liked.map(([id, f]) => '<a class="wl" href="https://www.youtube.com/watch?v=' + encodeURIComponent(id) + '" target="_blank" rel="noopener"><div class="g">' + esc(f.title) + '</div><span class="r">' + esc(f.channel) + '</span></a>').join(''));
   return h;
 }
+// ===== 匯率（#fx）=====
+// 12-30 使用者：「後台就順便把匯率加入到這邊裡面」→ 1 澳幣要付多少台幣、現在算貴還是便宜。資料和判斷在 podcast-collection 的 lib/aud.mjs（早上的後台報告同一份），這裡只畫
+// 只寫便宜或貴，不寫該不該換、不預測
+const f2 = v => Number(v).toFixed(2);
+// 匯率一年只動一成，從 0 開始畫會變成一條直線 → 從最低畫到最高；滑過去看那天的價格，和觀看的線圖共用（.wa）
+function fxLine(S, H = 170) {
+  const v = S.map(x => x[1]), lo = Math.min(...v), hi = Math.max(...v), n = S.length, X = i => i / (n - 1) * 1000, Y = p => 6 + (hi - p) / (hi - lo || 1) * (H - 12), last = S[n - 1], pts = S.map((x, i) => X(i).toFixed(1) + ',' + Y(x[1]).toFixed(1));
+  return '<div class="wa" data-area="' + esc(JSON.stringify(S.map(x => [x[0].slice(0, 4) + '/' + md(x[0]), f2(x[1]), Y(x[1])]))) + '"><svg height="' + H + '" viewBox="0 0 1000 ' + H + '" preserveAspectRatio="none" role="img" aria-label="一年來最低 ' + f2(lo) + '，最高 ' + f2(hi) + '，現在 ' + f2(last[1]) + '"><path d="M' + pts.join(' L') + '" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'
+    + '<div class="vl"></div><div class="pt" style="left:calc(100% - 5px);top:' + (8 + Y(last[1])).toFixed(1) + 'px"></div><div class="tip"></div><div class="ax">' + [0, 1 / 3, 2 / 3, 1].map(f => Math.round((n - 1) * f)).map(i => '<span>' + (i === n - 1 ? '今天' : md(S[i][0])) + '</span>').join('') + '</div></div>';
+}
+const fxSub = () => { const a = D.aud; return !a ? '' : a.at ? '墨爾本 ' + when(new Date(a.at).toISOString()) + '（台北 ' + zHM(a.at, TPE) + '）的價格' : a.day ? md(a.day) + ' 的價格' : ''; };
+function fxBody(c) {
+  const a = D.aud; if (!a) return '<div class="' + c + '"><div class="' + (WIDE ? 'wempty' : 'empty') + '">' + (ERR.aud ? esc(ERR.aud) : '讀取中…') + '</div></div>';
+  const y = a.per.find(p => p.d === 365), h3 = t => '<h3>' + t + '</h3>';
+  const now = '<div class="' + c + ' fx-n">' + (a.label ? '<span class="pill' + ({ low: ' ok', high: ' bad' }[a.sig] || '') + '">' + a.label + '</span>' : '') + '<div class="fx-p">' + f2(a.price) + '</div><p>1 澳幣要付的台幣，' + esc(a.bank) + '即期賣出</p>' + (a.why ? '<p class="b">' + esc(a.why) + '</p>' : '')
+    + (a.pos != null ? '<div class="fx-b" role="img" aria-label="在一年最低和最高之間的 ' + a.pos + '%"><i style="left:' + a.pos + '%"></i></div><div class="fx-e"><span>一年最低 ' + f2(y.lo) + '</span><span>最高 ' + f2(y.hi) + '</span></div>' : '') + '</div>';
+  const line = a.series.length > 20 ? '<div class="' + c + ' fx-l">' + h3('這一年') + fxLine(a.series) + '</div>' : '';
+  const bank = a.banks.length ? '<div class="' + c + ' fx-t">' + h3('換 1 萬澳幣要多少台幣') + '<table><thead><tr><th>銀行</th><th>一般</th><th>用 App</th></tr></thead><tbody>' + a.banks.map(b => '<tr><td>' + esc(b.name) + '</td>' + [b.sell, b.app].map(v => '<td>' + (v ? Math.round(v * 1e4).toLocaleString('en-US') + '<small>' + f2(v) + '</small>' : '—') + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' : '';
+  const per = a.per.length ? '<div class="' + c + ' fx-t">' + h3('和平均比') + '<table><thead><tr><th>期間</th><th>平均</th><th>最低到最高</th><th>現在</th></tr></thead><tbody>' + a.per.map(p => '<tr><td>' + (p.d === 365 ? '一年' : p.d + ' 天') + '</td><td>' + f2(p.avg) + '</td><td>' + f2(p.lo) + '–' + f2(p.hi) + '</td><td>' + (p.diff < 0 ? '便宜 ' : p.diff > 0 ? '貴 ' : '') + Math.abs(p.diff) + '%</td></tr>').join('') + '</tbody></table></div>' : '';
+  return '<div class="fx">' + now + line + per + bank + '</div><p class="' + (WIDE ? 'wnote' : 'note') + '">比 30 天平均便宜 1% 以上，或在一年最低的三成裡，算相對便宜；貴 1% 以上，或在最高的兩成裡，算偏貴<br>以前的價格是台灣銀行每天的即期賣出' + (a.banks.some(b => b.id === 'ctbc') ? '' : '<br>中國信託今天沒有可靠的價格，先不列') + '</p>';
+}
+function deskFx() { return deskTitle('澳幣匯率', fxSub()) + fxBody('wc'); }
+function pageFx() { return pageHead('澳幣匯率', fxSub()) + fxBody('card'); }
 function deskMo() { return moDemo() + '<h1 class="vh">' + moName() + '</h1>' + (MO ? moOne() : wEmpty(MOERR ? esc(MOERR) : '讀取中…')); }
 
 // ===== 今日重點（#go）=====
@@ -1462,7 +1493,7 @@ function render(auto) {
   BAR.fresh(got ? hhmm(got) : '', busy > 0, got && Date.now() - got > 600e3);
   WIDE = isWide(); document.body.classList.toggle('w', WIDE);
   const fo = document.activeElement, keep = fo && ['gont', 'jtx'].includes(fo.id) ? [fo.id, fo.selectionStart, fo.selectionEnd, fo.value] : null;  // 資料讀完重畫時，不打斷正在打的字
-  $app.innerHTML = WIDE ? deskPage(r) : pillIn(r) + ({ job: pageJob, en: pageEn, mo: pageMo }[sec] || { today: pageToday, go: pageGo }[r] || pageCmd)(r);
+  $app.innerHTML = WIDE ? deskPage(r) : pillIn(r) + ({ job: pageJob, en: pageEn, mo: pageMo, fx: pageFx }[sec] || { today: pageToday, go: pageGo }[r] || pageCmd)(r);
   { const on = document.querySelector('.pl .on'); if (on) on.parentNode.scrollLeft = on.offsetLeft + on.offsetWidth / 2 - on.parentNode.offsetWidth / 2; }
   document.getElementById('side').innerHTML = sideIn(r); barH(); document.body.classList.toggle('en-on', !!document.getElementById('engame'));
   wireGo(); calWire(r);
@@ -1498,6 +1529,7 @@ setInterval(() => { if (document.hidden || (route() && route().split('/')[0] !==
 
 // ===== 示意資料（只在電腦上預覽時用）=====
 function demo(k) {
+  if (k === 'aud') { const S = Array.from({ length: 246 }, (_, i) => [ago(Math.round((245 - i) * 1.49)), Math.round((22.2 + Math.sin(i / 34 + 3.79) * .8 + Math.sin(i / 7) * .15 - i / 900) * 100) / 100]), v = S.map(x => x[1]), p = S[245][1]; return { ok: true, price: p, bank: '國泰世華', at: Date.now() - 6e5, sig: 'low', label: '相對便宜', why: '比 30 天平均便宜 0.6%，比一年平均便宜 3.7%', pos: Math.round((p - Math.min(...v)) / (Math.max(...v) - Math.min(...v)) * 100), per: [{ d: 30, avg: 21.68, lo: 21.28, hi: 22, diff: -.6 }, { d: 90, avg: 22.23, lo: 21.28, hi: 23.16, diff: -3 }, { d: 365, avg: 22.37, lo: Math.min(...v), hi: Math.max(...v), diff: -3.7 }], banks: [{ id: 'cathay', name: '國泰世華', sell: p, app: p - .03 }, { id: 'esun', name: '玉山', sell: p, app: p - .05 }], series: S }; }
   const d = i => ago(i), now = Date.now(), tp = zDay(now, TPE);
   if (k === 'overview') {
     // 依今天的排程，現在以前的時段當作已發

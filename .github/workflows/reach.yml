@@ -22,6 +22,10 @@ on:
         description: '只印出抓到的數字，不寫進試算表'
         type: boolean
         default: false
+      only:
+        description: '只更新數字（早上的後台報告寄出前用，不記學習紀錄、不跑警示和實驗）'
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # 學習紀錄推回 main
@@ -58,7 +62,7 @@ jobs:
         run: node tool/reach.js ${{ inputs.dry && '--dry' || '' }}
       # 深度訪談版權監測（2026-12-12）：已發的集數被下架、封鎖 → 暫停（state/interview.json paused）＋私訊。只在 23:30 那次和手動跑；失敗不影響曝光數字
       - name: 深度訪談版權監測
-        if: ${{ !inputs.dry && (github.event_name != 'schedule' || github.event.schedule == '30 15 * * *') }}
+        if: ${{ !inputs.dry && !inputs.only && (github.event_name != 'schedule' || github.event.schedule == '30 15 * * *') }}
         continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -87,7 +91,7 @@ jobs:
       # 學習紀錄：曝光數字寫進試算表以後才做；這一步失敗不影響曝光數字。
       # 只在 23:30 那次（和手動）記：快照 6 小時內只記一次，白天也記的話 23:30 那筆會被跳過；也不會多推一次 commit 觸發網站部署
       - name: 學習紀錄
-        if: ${{ !inputs.dry && (github.event_name != 'schedule' || github.event.schedule == '30 15 * * *') }}
+        if: ${{ !inputs.dry && !inputs.only && (github.event_name != 'schedule' || github.event.schedule == '30 15 * * *') }}
         continue-on-error: true
         run: |
           node tool/learning.js snapshot /tmp/reach-rows.json
@@ -101,7 +105,7 @@ jobs:
       # 流量警示（2026-12-06，使用者：「2+8 的流量都很差的時候」要有警覺）：台北 12:07 那次（和手動）看昨天的 2 支影片＋8 支精華，
       # 沒有一支破 3,000 次、合計不到 5,000 次就私訊（tool/traffic_alert.js；檔案只在這次的機器上，不推回 repo）
       - name: 流量警示
-        if: ${{ !inputs.dry && (github.event_name != 'schedule' || github.event.schedule == '7 4 * * *') }}
+        if: ${{ !inputs.dry && !inputs.only && (github.event_name != 'schedule' || github.event.schedule == '7 4 * * *') }}
         continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -137,7 +141,7 @@ jobs:
       # 自動實驗（2026-12-05，docs/experiments.md）：學習紀錄更新後重算每個實驗，夠了就自動決定、自動套用，下一個自動開始，
       # 排好明天兩支各用哪一組。有開始或決定就直接私訊（GITHUB_TOKEN 推的不會觸發 health.yml）。和學習紀錄一樣只在 23:30 那次與手動跑
       - name: 自動實驗
-        if: ${{ !inputs.dry && (github.event_name != 'schedule' || github.event.schedule == '30 15 * * *') }}
+        if: ${{ !inputs.dry && !inputs.only && (github.event_name != 'schedule' || github.event.schedule == '30 15 * * *') }}
         continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

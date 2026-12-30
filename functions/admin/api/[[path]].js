@@ -13,6 +13,7 @@
 //   MAIL_DISPATCH_TOKEN（GitHub fine-grained 權杖，只對這個 repo 有 Actions: Read and write；後台的「寄測試信」「補寄」按鈕用。沒設就不能按）
 // Apps Script、GitHub 的讀取放在 lib/admin_data.mjs，和值班助理（functions/health/tick.js）共用
 import { app, gh, mailRuns, jobRuns, overviewData, reachData, JOBS, REPO } from '../../../lib/admin_data.mjs';
+import { aud } from '../../../lib/aud.mjs';
 import { quotaLive } from '../../../lib/quota_live.mjs';
 import { morningData } from '../../../lib/morning_data.mjs';
 import * as AA from '../../../lib/admin_assistant.mjs';
@@ -204,6 +205,16 @@ async function dispatchProject(env, b) {
 
 // 老闆 App〈待決定〉的「重跑」（2026-12-22）：只重跑那一個排程最近一次失敗的工作（GitHub 的 rerun-failed-jobs），不改程式、不改設定。
 // 老闆 App〈英文〉：推薦清單直接讀 GitHub 上的 state/english.json（english.yml 每天更新）
+// 澳幣匯率：10 分鐘內用同一份，不要每次打開都去問銀行；讀不到新的就用上一份，畫面上有寫是幾點的價格
+async function audData(later) {
+  const C = globalThis.caches && caches.default, key = new Request('https://admin-cache.fiveminute.today/aud'), hit = C ? await C.match(key).then(r => r ? r.json() : null).catch(() => null) : null;
+  if (hit && Date.now() - hit.read < 600e3) return hit;
+  const d = await aud().catch(() => null);
+  if (!d || !d.ok) return hit || d || { ok: false, msg: '匯率現在讀不到，等一下再試' };
+  d.read = Date.now();
+  if (C) later(C.put(key, new Response(JSON.stringify(d), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=86400' } })).catch(() => {}));
+  return d;
+}
 async function englishData() {
   const r = await fetch('https://raw.githubusercontent.com/' + REPO + '/main/state/english.json?t=' + Date.now(), { cf: { cacheTtl: 0 } }).catch(() => null);
   if (!r || !r.ok) return { ok: true, picks: [], feedback: {}, msg: '還沒有推薦，第一次會在 english.yml 跑完後出現' };
@@ -265,7 +276,7 @@ async function assistant(env, origin, b, waitUntil) {
   const base = readers(env, origin), read = Object.assign({}, base, {
     today_status: async () => AA.todayView(await base.today_status()),
     goals_progress: async () => AA.goalsView(...await Promise.all([reachData(env, false, p => waitUntil(p)).catch(none), morningData(env).catch(none), careerData(env).catch(none)])),
-    supply_status: async () => AA.supplyView(await morningData(env)), job_stats: async () => AA.jobView(await careerData(env)), english_pick: async () => AA.englishView(await englishData()) });
+    supply_status: async () => AA.supplyView(await morningData(env)), job_stats: async () => AA.jobView(await careerData(env)), english_pick: async () => AA.englishView(await englishData()), aud_rate: async () => AA.audView(await audData(p => waitUntil(p))) });
   const r = await AA.ask({ text: b.text, history: b.history, view: b.view, key: env.GEMINI_API_KEY, read });
   if (r.ok) await chatCount(true, '__ask-count');
   return r;
@@ -305,6 +316,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === 'morning') return json(await morningData(env));  // 〈早晨日報〉：網站 /supply/ 的文章、排程、追蹤頻道；沒有讀者資料
     if (path === 'health') return json(await app(env, { api: 'healthState' }));
     if (path === 'english') return json(await englishData());  // 老闆 App〈英文〉每日推薦（state/english.json，tool/english.js 產生）；公開 YouTube 影片，沒有讀者資料
+    if (path === 'aud') return json(await audData(p => waitUntil(p)));  // 〈匯率〉澳幣（lib/aud.mjs）：銀行公開的牌告，沒有讀者資料
     if (path === 'career') return me.role === 'owner' ? json(await careerData(env)) : json({ ok: false, msg: '只有擁有者看得到求職紀錄。' }, 403);  // 老闆 App〈求職〉  // 值班助理的記憶（〈助理〉分頁）；沒有讀者資料
     return json({ ok: false, msg: 'not found' }, 404);
   }

@@ -11,6 +11,7 @@ on:
       - '**/*.md'
       - apps-script/Code.gs
       - functions/**
+      - lib/**
       - site/index.html
       - site/admin/rules.js
       - tool/**
@@ -134,6 +135,8 @@ jobs:
         run: node tool/test_boss_state.mjs
       - name: 總覽每天早上的後台報告（不寄信、不連網路）
         run: node tool/test_boss_mail.mjs
+      - name: 澳幣匯率（後台和早上的報告共用，不連網路）
+        run: node tool/test_aud.mjs
       - name: 英文句子對不對得上的檢查
         run: node tool/test_english_notes.js
       - name: 不得不知道的檢查（人名和數字都要在原文裡）
