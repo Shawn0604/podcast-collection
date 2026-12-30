@@ -22,7 +22,7 @@ module.exports = k => {
   const X = y => mix(120, 960, (y - 2025) / 24);
   return {
     src: '示意圖，來源：Meta 新聞稿、2026 年第三季季報、Protos',
-    calc: ['16＝2049-2033'],
+    calc: ['16＝2049-2033', '138＝969-831'],
     hot: /八成是別人的|很花錢|不在 Meta 帳上|不租了|保證|風險還是會回來/g,
     head: [['Meta 蓋的資料中心', '八成是別人的'], ['先講資料中心是什麼'], ['可是 AI 很花錢'], ['那自己去借不就好了？'], ['Meta 找人開了一家新公司'], ['這樣債就不在 Meta 帳上'], ['那是誰借錢給它？'], ['萬一 Meta 不租了呢？'], ['所以 Meta 給了一個保證'], ['債在別人的名下', '風險還是會回來']],
     gap: [1.2, .9, 1.3, 1, 1.4, 1.2, 1, 1.5, 1.2, 3.2],
@@ -34,11 +34,13 @@ module.exports = k => {
         b += label(...w.P(-5, 2, 4), 330, 470, '一整間都是電腦', seg(T, r + 1.2, r + 1.8), C.text, 'middle') + G(seg(T, q - .3, q + .4), prop('phone', 170, 960, 1.7) + txt(170, 1110, 38, C.text, SB, '你', 'middle'));
         const g1 = seg(T, q + .5, q + 1.5), g2 = seg(T, z + 1.1, z + 2.1); if (g1 > 0) b += G(1 - seg(T, q + 1.4, q + 1.7), at2(mix(200, 520, g1), mix(880, 780, g1) - Math.sin(g1 * 3.14) * 60, 1, '<rect x="-66" y="-36" width="132" height="72" rx="20" fill="#F7F8F7"/>' + txt(0, 14, 36, '#1C263D', SB, '問題', 'middle')));
         if (g2 > 0) b += at2(mix(520, 215, g2), mix(780, 850, g2) - Math.sin(g2 * 3.14) * 60, 1, `<rect x="-66" y="-36" width="132" height="72" rx="20" fill="${Y[0]}"/>` + txt(0, 14, 36, '#1C263D', SB, '答案', 'middle')); return b; },
-      // 14 枚硬幣＝969 億，12 枚拿去蓋（831 億）
-      T => { const a = at(2, 1), i0 = at(2, 2), s = at(2, 3), px = 270; let b = prop('office', px, 430, 1.1) + txt(px + 90, 440, 40, C.text, SB, 'Meta') + G(seg(T, a, a + .5), txt(px, 1070, 34, C.sub, SR, '今年前三季，本業收進', 'middle')) + G(seg(T, i0 + .6, i0 + 1.2), txt(px, 1126, 46, C.text, SB, '969 億美元', 'middle')), fly = '';
-        b += G(seg(T, s, s + .6), prop('dc', 800, 560, 1.25) + txt(800, 1070, 34, C.sub, SR, '買設備、蓋廠房', 'middle')) + G(seg(T, s + 2, s + 2.6), txt(800, 1126, 46, Y[0], SB, '用掉 831 億', 'middle'));
+      // 14 枚硬幣＝969 億，12 枚拿去蓋（831 億），剩 2 枚（138 億），園區要 270 億＝4 個空格
+      T => { const a = at(2, 1), i0 = at(2, 2), s = at(2, 3), l = at(2, 4), n0 = at(2, 5), L = 1 - seg(T, l - .1, l + .3), R = 1 - seg(T, n0 - .3, n0 + .2), px = 270; let b = prop('office', px, 430, 1.1) + txt(px + 90, 440, 40, C.text, SB, 'Meta') + G(seg(T, a, a + .5) * L, txt(px, 1070, 34, C.sub, SR, '今年前三季，本業收進', 'middle')) + G(seg(T, i0 + .6, i0 + 1.2) * L, txt(px, 1126, 46, C.text, SB, '969 億美元', 'middle')), fly = '';
+        b += G(seg(T, s, s + .6), prop('dc', 800, 560, 1.25)) + G(seg(T, s, s + .6) * R, txt(800, 1070, 34, C.sub, SR, '買設備、蓋廠房', 'middle')) + G(seg(T, s + 1.6, s + 2.2) * R, txt(800, 1126, 46, C.text, SB, '用掉 831 億', 'middle'))
+          + G(seg(T, l + .2, l + .8), txt(px, 1070, 34, C.sub, SR, '剩下', 'middle') + txt(px, 1126, 46, C.text, SB, '138 億美元', 'middle')) + G(seg(T, n0 + .2, n0 + .8), txt(800, 1070, 34, C.sub, SR, '光這座園區，就要', 'middle') + txt(800, 1126, 46, Y[0], SB, '270 億美元', 'middle'));
+        for (let j = 0; j < 4; j++) b += G(seg(T, n0 + .3 + j * .18, n0 + .8 + j * .18), `<ellipse cx="${738 + (j % 2) * 124}" cy="${960 - (j >> 1) * 62}" rx="54" ry="27" fill="none" stroke="${Y[0]}" stroke-width="3" stroke-dasharray="9 8"/>`);
         for (let n = 0; n < 14; n++) { const u = out((T - a - .2 - n * .1) / .8), col = n % 2, row = n >> 1, x = px - 62 + col * 124, y = 960 - row * 42, m = n >= 2 ? seg(T, s + .5 + (13 - n) * .13, s + 1.4 + (13 - n) * .13) : 0, c2 = (13 - n) % 2, r2 = (13 - n) >> 1; if (T < a + .2 + n * .1) continue; const piece = coin(mix(x, 738 + c2 * 124, m), mix(y - (1 - u) * 160, 960 - r2 * 42, m) - Math.sin(m * 3.14) * 130, 56, Y, cl(u * 3)); if (m > 0) fly = m < 1 ? piece + fly : fly + piece; else b += piece; }
-        return b + fly + G(seg(T, s + 2.6, s + 3.2), txt(px, 850, 36, C.sub, SB, '剩這些', 'middle')); },
+        return b + G(R, fly); },
       // 自己借：債記在自己的帳上
       T => { const b1 = at(3, 1), d = at(3, 2), e = at(3, 3), g = seg(T, d + .1, e + 1.3); let b = book(90, 420, 480, 'Meta 的帳', g); for (let j = 0; j < 5; j++) { const u = seg(T, b1 + .5 + j * .28, b1 + 1.6 + j * .28); if (T > b1 + .5 + j * .28 && u < 1) b += coin(mix(800, 480, u), mix(620, 745, u) - Math.sin(u * 3.14) * 90, 40, Y, Math.min(1, u * 5, (1 - u) * 5)); }
         return b + G(seg(T, b1, b1 + .6), prop('people', 850, 590, 1.5) + txt(850, 760, 40, C.sub, SB, '借錢的人', 'middle')) + G(seg(T, e + .5, e + 1.1), txt(330, 900, 44, Y[0], SB, '一下子多出一大筆', 'middle')); },
