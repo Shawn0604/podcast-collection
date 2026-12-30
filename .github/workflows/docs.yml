@@ -127,6 +127,8 @@ jobs:
         run: node tool/test_home_todo.mjs
       - name: 後台選單（每一頁都點得到）
         run: node tool/test_admin_nav.js
+      - name: 頭條 RSS（不用開首頁）
+        run: node tool/test_headlines.js
       - name: 後台搜尋（三格共用）
         run: node tool/test_admin_find.js
       - name: 後台確認和復原（每個改資料的按鈕）

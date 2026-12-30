@@ -31,6 +31,7 @@
 | [test_no_period.js](test_no_period.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 句尾句號：no_period 本身、信件、網頁、PDF、短影音說明文字、LINE 卡片；不連網路 |
 | [test_admin_nav.js](test_admin_nav.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 後台左邊選單：每一頁都要在選單的某一項裡、只出現一次、有名字，最多 8 項（2026-12-25，之前有 8 頁只能打網址才到得了）；不連網路 |
 | [test_admin_find.js](test_admin_find.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 後台三格共用的搜尋（`site/admin/find.js`）：每一頁都搜得到、名字和選單一樣、影片合併成一支、權限、搜尋的字和讀者名單不送出去也不存起來（2026-12-25）；不連網路 |
+| [test_headlines.js](test_headlines.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | `headlines.js`：兩種 RSS 格式、抓不到用存好的、超過 24 小時不用、不印網址 |
 | [test_admin_sure.js](test_admin_sure.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 後台確認和復原（`site/admin/sure.js`）：時間到才送、復原就沒送、不會送兩次、離開頁面馬上送，後台不能再用瀏覽器的確認視窗或自己直接送（2026-12-25）；不連網路 |
 | [test_line_video.js](test_line_video.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 用假的網址和檔案測 `line_video.js` 怎麼挑影片、打不開就跳下一支、推送的影片卡、當期卡片怎麼拆事實和影響；不連網路 |
 | [test_youtube.js](test_youtube.js) | 手動、[docs.yml](../.github/workflows/docs.yml) | 用假的接口測 `youtube.js` 的換權杖、讀上傳、上傳送出的資料，和 short_post.js 的 YouTube 說明文字；不連網路、不上傳 |
@@ -147,6 +148,7 @@
 | 程式 | 誰執行 | 做什麼 |
 |---|---|---|
 | [fetch_media.js](fetch_media.js) | [data.yml](../.github/workflows/data.yml) | 讀 `routine/sources.md` 的 Podcast RSS，抓最近的新集數 → `data/latest/media.json` |
+| [headlines.js](headlines.js) | 每日排程（[routine/prompt.txt](../routine/prompt.txt)）、[data.yml](../.github/workflows/data.yml) | 印出日經亞洲、中央社財經的最新頭條（官方 RSS，只有標題），排程不用開首頁、不會跳「允許」；`--save` 存成 `data/latest/headlines.json` 當備援 |
 | [fetch_adr.js](fetch_adr.js) | data.yml | 台積電 ADR 溢價：證交所 2330 收盤（官方）、Yahoo Finance 的 TSM 收盤（抓不到改用 Nasdaq）與美元兌新台幣，三個都有的交易日算一筆 → `data/latest/adr-tsm.json`（最多 500 筆，最近幾天每次覆寫）。數字超出合理範圍就略過那一天；失敗不影響其他資料 |
 | [fetch_tw.js](fetch_tw.js) | data.yml | 新台幣匯率（Yahoo Finance：美元近 2 年日線，歐元、日圓、澳幣、加幣、英鎊、港幣、新加坡幣的最新、前一日與一年前）→ `data/latest/fx-twd.json`；台灣銀行澳幣歷史牌告 → `data/latest/aud-twd.json`；臺灣證券交易所今年與明年的開休市日期（中英文）→ `data/latest/twse-holidays.json`。兩份各自獨立，抓不到的保留上一次的檔案 |
 | [fetch_moves.js](fetch_moves.js) | data.yml | 公司大動作雷達（2026-12-27）：上市櫃公司花大錢的決定（每日重大訊息）和營收大增的公司，證交所、櫃買中心 OpenAPI，免費不用金鑰；存 `data/latest/tw-moves.json`，傍晚獨立短片每天挑 1 支。`--dry` 只印不存。測試 [test_moves.js](test_moves.js)（docs.yml） |

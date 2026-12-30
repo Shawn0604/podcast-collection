@@ -18,6 +18,7 @@ on:
       - tool/fetch_data.js
       - tool/data.js
       - tool/fetch_media.js
+      - tool/headlines.js
       - routine/sources.md
       - tool/fetch_follow.js
       - tool/fetch_adr.js
@@ -50,6 +51,10 @@ jobs:
       - name: Fetch podcast episodes
         continue-on-error: true
         run: node tool/fetch_media.js
+      # 日經亞洲、中央社財經的頭條（RSS），每日排程直接抓不到時的備援
+      - name: Fetch headlines
+        continue-on-error: true
+        run: node tool/headlines.js --save
       # 讀者追蹤的 Podcast／YouTube／NBA（清單在 site/menu.json），寄信時組成「你追的更新」
       - name: Fetch followed items
         continue-on-error: true

@@ -131,6 +131,7 @@ stateDiagram-v2
 | 檔案 | 內容 |
 |---|---|
 | `media.json` | `{ fetched_at, window_hours, podcasts: [ 節目與新集數 ], failed }`。來源清單在 [routine/sources.md](../routine/sources.md) |
+| `headlines.json` | `{ outlets: [ { outlet, fetched_at, items: [ { title, published } ] } ] }`：日經亞洲、中央社財經 RSS 的最新標題（`tool/headlines.js --save`）。排程執行 `node tool/headlines.js` 時先直接抓，抓不到才讀這份 |
 | `adr-tsm.json` | `{ fetched_at, name, ratio, columns, sources: { tw, adr, fx }, errors, series }`；`series` 每筆 `[日期, 溢價（%）, ADR 收盤（美元）, 台股收盤（新台幣）, 美元兌新台幣]`。[tool/fetch_adr.js](../tool/fetch_adr.js) 寫入，網站 `/tsmc-adr/` 用 |
 | `fx-twd.json` | `{ fetched_at, name, unit, source, usd: { code, date, rate, prev, prev_date, year_ago, year_ago_date, series }, others: [ 同 usd 但沒有 series ], errors }`；匯率都是「1 單位外幣＝多少新台幣」，`series` 每筆 `[日期, 匯率]`（近 2 年）。[tool/fetch_tw.js](../tool/fetch_tw.js) 寫入，網站 `/usd-twd/` 用 |
 | `aud-twd.json` | `{ fetched_at, name, unit, source, series: [[日期, 即期賣出]] }`：台灣銀行每天的澳幣即期賣出價，最近一年多（FinMind，`tool/fetch_tw.js`）。後台〈匯率〉和早上的後台報告讀這份（`lib/aud.mjs`） |

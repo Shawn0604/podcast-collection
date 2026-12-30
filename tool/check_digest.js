@@ -173,11 +173,11 @@ const overlap = (a, b) => { const A = bigrams(a), B = bigrams(b); let n = 0; for
     const hl = String(read('summary.json').headline || '');
     if (/(尚未|還沒|未經|未能|無法)(查證|證實|確認)|未證實|謠傳|網傳/.test(hl)) err('summary.json 的 headline 有沒查證到的說法：這一句會放上網站首頁，備註寫在 notes');
     else if (hl.length > 60) warn(`summary.json 的 headline ${hl.length} 字，太長（40 字內）：這一句會放上網站首頁`);
-    // 頭條對照（2026-12-19 起）：日經亞洲、中央社兩家首頁的頭條，記在 leads（路透、FT、華爾街日報首頁打不開，2026-12-28 起不開）
+    // 頭條對照（2026-12-19 起）：日經亞洲、中央社兩家的頭條（node tool/headlines.js），記在 leads（路透、FT、華爾街日報首頁打不開，2026-12-28 起不開）
     if (date >= '2026-12-20' && !weekly) {
       const leads = read('summary.json').leads;
       const got = Array.isArray(leads) ? leads.filter(x => x && Array.isArray(x.top) && x.top.length) : [];
-      if (got.length < 2) warn(`summary.json 的 leads 只有 ${got.length} 家：要對照日經亞洲、中央社兩家的首頁頭條（打不開就寫「打不開」），確定沒漏掉大家都在報的事`);
+      if (got.length < 2) warn(`summary.json 的 leads 只有 ${got.length} 家：要對照日經亞洲、中央社兩家的頭條（node tool/headlines.js，抓不到就寫「打不開」），確定沒漏掉大家都在報的事`);
     }
   } catch (e) {}
   let ev = null;

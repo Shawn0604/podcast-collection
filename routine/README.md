@@ -24,7 +24,7 @@
 
 | 限制 | 影響 | 對策 |
 |---|---|---|
-| WebFetch 只能打開「這次 WebSearch 結果裡出現過」的網址；其他網址會跳出沒人能回答的權限確認，約 5 分鐘後逾時（`PROVENANCE_REQUIRED`） | 不能直接打開 sources.md 裡的網址、YouTube 頁面，也不能跟著轉址 | 影音由 GitHub Actions 先抓成 `data/latest/media.json`；新聞一律先搜尋再打開；遇到 REDIRECT 換來源。[.claude/settings.json](../.claude/settings.json) 放行所有網頁（使用者 2026-12-28：「全部都放行 不然我每天都要批准很浪費時間」；還沒經過排程實測，確認有效前仍照先搜尋再打開的做法） |
+| WebFetch 只能打開「這次 WebSearch 結果裡出現過」的網址；其他網址會跳出沒人能回答的權限確認，約 5 分鐘後逾時（`PROVENANCE_REQUIRED`） | 不能直接打開 sources.md 裡的網址、YouTube 頁面，也不能跟著轉址 | 影音由 GitHub Actions 先抓成 `data/latest/media.json`；新聞一律先搜尋再打開；遇到 REDIRECT 換來源。網頁裡的連結也要再搜尋一次才能開。日經亞洲、中央社的頭條改由 [tool/headlines.js](../tool/headlines.js) 讀 RSS（2026-12-30）。[.claude/settings.json](../.claude/settings.json) 放行所有網頁（使用者 2026-12-28 要求），但實測對這種確認沒有作用 |
 | 子代理（Agent）的 WebFetch 一樣會卡住 | 整個執行停住 | 排程設定 `disallowed_tools: ["Agent","Task"]` |
 | 沙箱連不到 FRED、SEC | 抓不到官方數據 | GitHub Actions 每天凌晨（02:17、05:17）存快照，`tool/data.js` 自動讀快照 |
 | FRED 常落後 1–2 個交易日 | 市場數字不是最新 | 表下註明每列的資料日 |
