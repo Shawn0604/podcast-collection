@@ -1,21 +1,16 @@
-# 供應鏈動畫排進「早晨日報」粉專（tool/morning_video.js，使用者 2026-12-30）。只有手動跑，沒有排程，不寫回 repo。
-# 影片在本機做好、上傳到 GitHub release（tag morning-video-日期：video.mp4、thumb.jpg、post.txt），這裡下載後用 Facebook 自己的排程排好。
+# 查看、取消「早晨日報」粉專還沒發出的排程（tool/morning_video.js，2026-12-30）。只有手動跑，不寫回 repo；發文由 watch.yml 的 supply_fb.js 做
 name: morning video
 
 on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'list＝只列出還沒發出的排程；schedule＝把影片排進去'
+        description: 'list＝列出還沒發出的排程；cancel＝取消一則'
         type: choice
-        options: [list, schedule]
+        options: [list, cancel]
         default: list
-      tag:
-        description: 'schedule 才要：release 的 tag（例如 morning-video-2026-12-31）'
-        required: false
-        default: ''
-      at:
-        description: 'schedule 才要：發出的時間（例如 2026-12-31T09:00+08:00）'
+      id:
+        description: 'cancel 才要：貼文編號（list 會印）'
         required: false
         default: ''
 
@@ -29,23 +24,16 @@ concurrency:
 jobs:
   video:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     env:
       ACTION: ${{ inputs.action }}
-      TAG: ${{ inputs.tag }}
-      AT: ${{ inputs.at }}
+      ID: ${{ inputs.id }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Download video
-        if: ${{ inputs.action == 'schedule' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release download "$TAG" -D _video && ls -la _video
       - name: Run
         env:
           THREADS_KEY: ${{ secrets.THREADS_KEY }}  # 解開早晨日報粉專的權杖
-        run: |
-          if [ "$ACTION" = schedule ]; then node tool/morning_video.js schedule _video "$AT"; else node tool/morning_video.js list; fi
+        run: node tool/morning_video.js "$ACTION" "$ID"

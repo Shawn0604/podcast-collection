@@ -147,7 +147,13 @@
 
 ### 動畫（2026-12-30）
 
-一篇文章做成有旁白的動畫，只發「早晨日報」。使用者：「完全不能影響現在既有的排程」，所以不排進每天的流程、不用 Gemini，影片在電腦上做好，放到 Release `morning-video-日期`（`video.mp4`、`thumb.jpg`、`post.txt`），再手動跑 [morning_video.yml](../.github/workflows/morning_video.yml) 排時間。要取消，在 Meta 商業套件刪掉排程
+使用者：「我是希望一天一個動畫，文章反而不用，因為動畫更能夠讓人理解」「今天開始都用動畫取代」「文章放在早上五分鐘的網站裡就好」
+
+- 粉專「早晨日報」每天只發一支動畫，文章照寫，只放在網站 /supply/。開關是 [channels.json](../data/watch/channels.json) 的 `settings.fb.film`
+- 做好一支：影片放 GitHub Release（`video.mp4`、`thumb.jpg`），`notes/watch/film/影片ID/` 放 `post.txt`（貼文，第一行是標題）和 `ready.json`（`tag` 是 Release，`v` 改了就會換掉還沒發出的那則）
+- [supply_fb.js](../tool/supply_fb.js) 照原本的時間和順序排，沒有做好的動畫就不發，Telegram 會說
+- 配音用微軟免費的男聲（edge-tts `zh-TW-YunJheNeural`），不用 Gemini，不佔早上五分鐘的額度
+- 要取消，在 Meta 商業套件刪掉排程，或手動跑 [morning_video.yml](../.github/workflows/morning_video.yml)
 
 ## 加一個頻道
 
