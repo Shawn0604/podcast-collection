@@ -56,6 +56,16 @@ def narrate(script, out):
     return wavs, model
 
 
+# 最後跳一張「追蹤 早上五分鐘」的卡（使用者 2026-12-30：早晨日報的動畫要「另外跳一張卡更好」，早上五分鐘也做），沒有旁白、不用語音額度。
+# 獨立短片從 12/30 傍晚那批、完整版從 12/31 起；要退回原本的結尾，把日期改成 9999-12-31。卡片畫在 player.html 的 #follow
+FOLLOW_FROM = {'b': '2026-12-30', '': '2026-12-31'}
+FOLLOW_TAIL = 1.8  # 有卡的完整版片尾多留 0.6 秒，卡片才看得完（約 2 秒）；短片的 END_S 本來就是 1.8，長度不變
+
+
+def follow(script):
+    return script.get('lang', 'zh') == 'zh' and script.get('series') != '深度解說' and str(script.get('date', '')) >= FOLLOW_FROM.get(script.get('slot') or '', '9999')
+
+
 def main(script_path, out_dir):
     script = json.loads(Path(script_path).read_text(encoding='utf-8'))
     scenes = script.get('scenes') or script['beats']
@@ -63,7 +73,9 @@ def main(script_path, out_dir):
     out.mkdir(parents=True, exist_ok=True)
     wav_list, model = narrate(script, out)
     hook = script.get('hook') or 'cover'
-    timing = assemble(scenes, wav_list, out, LEAD.get(hook, LEAD_IN), TAIL, 'voice')
+    timing = assemble(scenes, wav_list, out, LEAD.get(hook, LEAD_IN), FOLLOW_TAIL if follow(script) else TAIL, 'voice')
+    if follow(script):
+        timing['follow_at'] = timing['beats'][-1]['lines'][-1]['e'] + 0.4
     timing.update(model=model, hook=hook, wavs=[Path(w).name for w in wav_list])  # wavs：短版（clips.py）直接拿每場的旁白，不用再念
     (out / 'timing.json').write_text(json.dumps(timing, ensure_ascii=False, indent=1), encoding='utf-8')
     print(f'旁白 {timing["total"]:.1f} 秒，{sum(len(b["lines"]) for b in timing["beats"])} 句（{model}，開頭 {hook}）')

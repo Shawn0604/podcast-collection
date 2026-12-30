@@ -237,6 +237,9 @@ body.polish #cap{left:40px;right:40px;top:1352px;font:900 64px/1.35 var(--sans);
 #cap{position:absolute;left:40px;right:40px;top:1360px;text-align:center;font:900 58px/1.3 var(--sans);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 24px rgba(0,0,0,.6)}
 /* 封面 */
 /* 封面（使用者 2026-12-02：學晶思，大數字直接蓋在第一個畫面上；粉專影片牆一眼看得到）：上半部透出第一場的地圖或證據 */
+#follow{position:absolute;inset:0;z-index:60;opacity:0;display:flex;flex-direction:column;align-items:center;padding-top:600px;background:radial-gradient(1100px 900px at 50% 42%,rgba(198,244,50,.06),transparent 70%),var(--bg)}
+#follow b{margin-top:64px;font:900 84px/1.3 var(--sans);color:var(--ink)}
+#follow span{margin-top:18px;font:500 42px/1.4 var(--sans);color:var(--sub)}
 #cover{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,19,14,0) 0%,rgba(7,19,14,0) 30%,rgba(7,19,14,.82) 50%,rgba(7,19,14,.94) 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:0 70px 330px}
 #cover .cn{white-space:nowrap;font:700 168px/1.05 var(--mono);color:var(--acc);letter-spacing:-3px;margin-bottom:18px;text-shadow:0 6px 30px rgba(0,0,0,.6)}
 #cover .c1{font:900 118px/1.15 var(--serif);color:var(--ink)}
@@ -253,6 +256,8 @@ body.polish #cap{left:40px;right:40px;top:1352px;font:900 64px/1.35 var(--sans);
 <div id="src"></div>
 <div id="cap"></div>
 <div id="cover"></div>
+<!-- 最後的追蹤卡（2026-12-30）：timing 有 follow_at 才出現，標誌同 site/icons/favicon.svg -->
+<div id="follow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="230" height="230"><rect width="512" height="512" rx="112.6" fill="#0F3D2E"/><g transform="translate(25.243 38.189) scale(4.5425)"><path transform="translate(11.75 86) scale(0.1 -0.1)" d="M269 -14Q183 -14 128.0 9.5Q73 33 47.5 79.0Q22 125 24 190L176 204Q176 163 201.0 140.5Q226 118 272 118Q324 118 348.0 147.0Q372 176 372 228Q372 256 366.0 277.0Q360 298 349.0 312.5Q338 327 322.0 334.0Q306 341 285 341Q270 341 256.0 337.0Q242 333 231.0 325.0Q220 317 212.0 305.0Q204 293 200 277H36L68 661H512V527H204L186 322H190Q201 380 240.0 415.5Q279 451 349 451Q412 451 454.5 422.5Q497 394 518.5 343.0Q540 292 540 224Q540 144 509.0 91.0Q478 38 417.5 12.0Q357 -14 269 -14Z" fill="#FFFFFF"/><path d="M82 14 L72 40" fill="none" stroke="#C6F432" stroke-width="11" stroke-linecap="round"/></g></svg><b>追蹤 早上五分鐘</b><span>每天看懂一件事</span></div>
 <script>
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -558,8 +563,10 @@ function render(t) {
     const s0 = S.hook === 'direct' && bi === 0 && k === 0 ? 0 : l.s;  // direct：第一句字幕第 0 秒就出現
     if (t >= s0 && t < Math.min(nx, l.e + 0.35)) cap = S.beats[bi].lines[k];
   }));
+  const fo = T.follow_at ? ease((t - T.follow_at) / 0.25) : 0, fw = $('#follow'); fw.style.opacity = fo;
+  [...fw.children].forEach((x, i) => { const k = ease((t - (T.follow_at || 0) - 0.2 - i * 0.08) / 0.4); x.style.opacity = k; x.style.transform = `translateY(${(1 - k) * 20}px)`; });
   // 短版的片尾字卡（clips.py 的 endcard）：最後一句念完後，字幕位置改成「完整解說在…」
-  if (!cap && S.endcard && t >= T.endcard_at) cap = S.endcard;
+  if (!cap && S.endcard && !T.follow_at && t >= T.endcard_at) cap = S.endcard;
   const capT = cap.replace(/[，。；：、]$/, '').replace(/。/g, '，');
   if (S.solo) $('#cap').innerHTML = esc(capT).replace(S.polish ? /(\d[\d,.]*(?:\s?%)?)/g : /(\d[\d,.]*\s?%?)/g, '<span class="n">$1</span>'); else $('#cap').textContent = capT;
   if (S.polish && cap && $('#cap').dataset.k !== capT) { const c = $('#cap'); c.dataset.k = capT; let f = 64; c.style.fontSize = f + 'px'; while (c.scrollWidth > c.clientWidth && f > 44) { f -= 2; c.style.fontSize = f + 'px'; } }

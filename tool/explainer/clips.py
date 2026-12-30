@@ -2,7 +2,7 @@
 # 中午、傍晚、晚上另外發（tool/short_post.js clip 1|2|3，.github/workflows/clips.yml）。2026-12-03 起從兩支改三支
 # （使用者：好，改成 3 支；12/2 第一支短版 FB 9,360 次觀看、主影片 12 次）
 # - 旁白直接拿主影片每一場的 wav（voice.py 的 timing.json 記了檔名），不多花語音額度
-# - 開頭一律 direct（不放封面，第 0 秒就有畫面和字幕），片尾多 1.8 秒字卡「完整解說在早上五分鐘」
+# - 開頭一律 direct（不放封面，第 0 秒就有畫面和字幕），片尾多 1.8 秒字卡「完整解說在早上五分鐘」；2026-12-30 起中文改成單獨一張「追蹤 早上五分鐘」的卡（voice.py follow）
 # - 挑哪三段：short.json 有 "clips": [場次, …]（從 0 算）就照它；沒有就自動挑——不含最後一場（問題）、
 #   旁白 7–26 秒、句子裡的數字多、畫面有計數器／長條／公式的優先，盡量不相鄰（不相鄰的湊不滿三段，才用相鄰的補；
 #   沒內容的段落不硬湊第三支，那天就只發兩支）
@@ -144,6 +144,8 @@ def main(script_path, work_dir, out_dir):
         script.update(hook='direct', endcard=ENDCARD['solo' if short.get('solo') else 'en' if lang == 'en' else 'zh'], scenes=[sc])
         t = voice.assemble([sc], [wavs[i]], cdir, voice.LEAD['direct'], END_S, 'voice')
         t['endcard_at'] = t['beats'][-1]['lines'][-1]['e'] + 0.4
+        if voice.follow(short):  # 字幕那句換成一張追蹤卡（2026-12-30）
+            t['follow_at'] = t['endcard_at']
         (cdir / 'timing.json').write_text(json.dumps(t, ensure_ascii=False, indent=1), encoding='utf-8')
         cs = cdir / 'script.json'
         cs.write_text(json.dumps(script, ensure_ascii=False, indent=1), encoding='utf-8')
