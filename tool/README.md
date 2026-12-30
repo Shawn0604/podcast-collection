@@ -49,6 +49,7 @@
 | [watch.js](watch.js) | [watch.yml](../.github/workflows/watch.yml) | 追蹤頻道的新片整理（2026-12-20）：`data/watch/channels.json` 的頻道發新片 → Gemini 直接看影片做筆記，存 `notes/watch/raw/` 等查證撰稿（2026-12-28 起文章由雲端排程寫，見 supply_draft.js）；`tell` 私訊剛排好的文章，`due` 檢查該上線的上了沒。見 [docs/watch.md](../docs/watch.md) |
 | [supply_fb.js](supply_fb.js) | [watch.yml](../.github/workflows/watch.yml) | 每天一支供應鏈動畫排進「早晨日報」粉專，台北 18:00 發（2026-12-30 起只發動畫，文章只放網站；`settings.fb.film`），發出後補上資料來源的留言；`next` 印今天要發哪一篇，雲端排程先核對有沒有過期 |
 | [morning_video.js](morning_video.js) | [watch.yml](../.github/workflows/watch.yml)、[morning_video.yml](../.github/workflows/morning_video.yml)（手動） | 供應鏈動畫的影片上傳（supply_fb.js 用），還有列出、取消「早晨日報」的排程 |
+| [morning_youtube.js](morning_youtube.js) | [watch.yml](../.github/workflows/watch.yml)、[morning_youtube.yml](../.github/workflows/morning_youtube.yml)（第一次授權） | 早晨日報的動畫在 Facebook 發出後，同一支傳到獨立的 YouTube 頻道「早晨日報」；`listen` 在使用者的電腦等他按允許（2026-12-30） |
 | [film.js](film.js) | [film.yml](../.github/workflows/film.yml) | 供應鏈動畫：共用的零件、換場、字幕和輸出，每一支的畫面寫在 `notes/watch/film/影片ID/film.js`；`stills` 截圖看畫面 |
 | [film_voice.py](film_voice.py) | [film.yml](../.github/workflows/film.yml) | 動畫的旁白：微軟免費的台灣男聲（edge-tts），一段一段做、連不上就重試，不用 Gemini |
 | [film_audio.py](film_audio.py) | [film_render.sh](film_render.sh) | 動畫的底音和音效，程式合成的，旁白的時候變小聲 |

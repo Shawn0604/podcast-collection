@@ -185,6 +185,9 @@ async function morning(page, today) {
   try { return own(await facebook(page, today)); } catch (e) { throw Object.assign(e, { rows: own(e.rows || []) }); }
 }
 
+// 早晨日報的 YouTube 頻道（tool/morning_youtube.js，2026-12-30）：和粉專一樣另外取平台代號，不混進早上五分鐘
+const morningYT = async (auth, today) => (await youtube(auth, today)).map(r => Object.assign(r, { platform: 'youtube-morning' }, r.kind === 'post' ? { type: 'supply' } : {}));
+
 // ===== Facebook 觀眾輪廓與互動（2026-12-03，使用者：FB 後台的數據蠻有參考意義的，你可以抓出來嗎）=====
 // Graph API 實測（tool 探測 2026-12-03）：年齡性別、地區、國家要從「貼文」的 insights 拿（從影片的 video_insights 拿會回 unknown error）；
 // 三個都是「觀看時間」的分布（年齡性別、地區是毫秒，國家是分鐘），所以用來看比例，不是人數。粉專層級的人口統計（page_fans_*）Meta 已經停用
@@ -376,6 +379,8 @@ async function main() {
   // 早晨日報粉專（2026-12-30 起一天一支動畫）：平台代號另外取，Apps Script 放在 adminReach 的 morning，不混進早上五分鐘的觀看、追蹤和學習紀錄
   const mp = require('./facebook').loadStored(process.env, require('./facebook').MORNING_STORE);
   if (mp) await tryOne('facebook-morning', () => morning(mp, today)); else console.log('facebook-morning：沒有粉專權杖，跳過');
+  const my = require('./morning_youtube').load(process.env);
+  if (my) await tryOne('youtube-morning', () => morningYT(my, today)); else console.log('youtube-morning：還沒授權，跳過');
   const ytAuth = require('./youtube').loadAuth(process.env);
   if (ytAuth) await tryOne('youtube', () => youtube(ytAuth, today)); else console.log('youtube：還沒設定，跳過');
   if (process.env.CF_ANALYTICS_TOKEN && process.env.CLOUDFLARE_ACCOUNT_ID) await tryOne('site', () => site(process.env.CF_ANALYTICS_TOKEN, process.env.CLOUDFLARE_ACCOUNT_ID, today));
@@ -383,7 +388,7 @@ async function main() {
 
   stamp(rows);
   // 學習紀錄（tool/learning.js snapshot）要每則貼文這次的觀看數和發出時間，還有各平台追蹤人數（audience，FB 追蹤人數是北極星；2026-12-05 修：之前只留 post，追蹤人數停在 11/30）：reach.yml 設 REACH_OUT，另外存一份
-  if (process.env.REACH_OUT) require('fs').writeFileSync(process.env.REACH_OUT, JSON.stringify({ fetched_at: new Date().toISOString(), rows: rows.filter(r => (r.kind === 'post' || r.kind === 'audience') && r.platform !== 'facebook-morning') }));
+  if (process.env.REACH_OUT) require('fs').writeFileSync(process.env.REACH_OUT, JSON.stringify({ fetched_at: new Date().toISOString(), rows: rows.filter(r => (r.kind === 'post' || r.kind === 'audience') && !/-morning$/.test(r.platform)) }));
   if (dry) { console.log(JSON.stringify(rows, null, 1)); return; }
   if (!process.env.SEND_API_KEY) throw new Error('沒有 SEND_API_KEY，寫不進試算表（只看資料用 --dry）');
   const res = await fetch(APP_URL, {

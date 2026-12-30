@@ -526,7 +526,7 @@ function slim(k, j) {
       social: { events: ((j.social && j.social.events) || []).map(e => ({ at: e.at, date: e.date, platform: e.platform, status: e.status, note: String(e.note || '').slice(0, 40) })) },
       runs: (j.runs || []).map(x => ({ date: x.date, mode: x.mode, sent: x.sent, line: x.line, time: x.time })), waves: w };
   }
-  if (k === 'reach') return { ok: true, today: j.today, posts: (j.posts || []).map(p => ({ date: p.date, platform: p.platform, item: p.item, title: p.title, views: p.views, type: p.type, clip: p.clip, slot: p.slot, url: p.url })), audience: j.audience || [], morning: j.morning ? { posts: j.morning.posts || [], audience: j.morning.audience || [] } : null };
+  if (k === 'reach') return { ok: true, today: j.today, posts: (j.posts || []).map(p => ({ date: p.date, platform: p.platform, item: p.item, title: p.title, views: p.views, type: p.type, clip: p.clip, slot: p.slot, url: p.url })), audience: j.audience || [], morning: j.morning ? { posts: j.morning.posts || [], audience: j.morning.audience || [], yt: { posts: ((j.morning.yt || {}).posts || []), audience: ((j.morning.yt || {}).audience || []) } } : null };
   return j;
 }
 // AT＝手上每一份資料什麼時候讀的（沒有就是整批存的時間）。先畫舊資料時用那個時間判斷有沒有發，不然會把還沒讀到的說成沒發
@@ -1160,8 +1160,8 @@ function cmdModel(now) {
 // 早晨日報近 7 天：發了幾支、觀看、追蹤；還沒發過、還沒抓到的不寫成 0
 function mornStat() {
   const F = D.morning && D.morning.films, R = D.reach && D.reach.morning; if (!F) return '';
-  const T = zDay(Date.now(), TPE), from = dayShift(T, -6), n = F.now.filter(x => x.state === 'posted' && x.day >= from).length, ps = R ? R.posts.filter(p => p.date >= from) : [], fo = R && R.audience[0];
-  return ['動畫發了 ' + n + ' 支', ps.length ? '觀看 ' + num(ps.reduce((s, p) => s + p.views, 0)) : '', fo ? '追蹤 ' + num(fo.value) : ''].filter(Boolean).join('・');
+  const T = zDay(Date.now(), TPE), from = dayShift(T, -6), n = F.now.filter(x => x.state === 'posted' && x.day >= from).length, yt = (R && R.yt) || {}, ps = R ? R.posts.concat(yt.posts || []).filter(p => p.date >= from) : [], fo = R && R.audience[0], su = (yt.audience || [])[0];  // 觀看＝粉專＋YouTube 頻道
+  return ['動畫發了 ' + n + ' 支', ps.length ? '觀看 ' + num(ps.reduce((s, p) => s + p.views, 0)) : '', fo ? '追蹤 ' + num(fo.value) : '', su ? 'YouTube 訂閱 ' + num(su.value) : ''].filter(Boolean).join('・');
 }
 function cmdStrip(list, now) {
   if (!list.length) return '';

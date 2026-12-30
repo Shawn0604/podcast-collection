@@ -98,7 +98,7 @@ flowchart LR
 | 追蹤頻道 | `#msrc` | 題目夠不夠（筆記、舊片、做好還沒發的動畫各剩幾個）、每個頻道最近 6 支影片和處理狀態、watch.yml 最近幾次執行 |
 | 設定 | `#mset` | 上線設定（讀 data/watch/channels.json 的 settings，tool/watch.js 照同一份跑） |
 
-**早晨日報的成績**（2026-12-30）：〈首頁〉「發過的」和〈文章〉的 Facebook 表列每支動畫的觀看，〈總覽〉寫近 7 天支數、觀看和追蹤人數。資料是 `reach` 的 `morning`（平台 `facebook-morning`，見 [reach.md](reach.md)），和早上五分鐘分開算，不會混進早上五分鐘的觀看。「做好的動畫還有幾支」只算做好、還沒發的。
+**早晨日報的成績**（2026-12-30）：〈首頁〉「發過的」和〈文章〉的 Facebook 表列每支動畫的觀看，〈總覽〉寫近 7 天支數、觀看和追蹤人數。有 YouTube 頻道以後，觀看是兩邊加起來，〈首頁〉那支動畫分開寫，另外多一個 YouTube 訂閱。資料是 `reach` 的 `morning`（平台 `facebook-morning`，YouTube 在 `morning.yt`，見 [reach.md](reach.md)），和早上五分鐘分開算，不會混進早上五分鐘的觀看。「做好的動畫還有幾支」只算做好、還沒發的。
 
 首頁和〈文章〉照網站 `/supply/` 的版面：最新一篇大張封面，其他一排三張，點開直接在後台讀全文（2026-12-24，使用者：「同步也放到後台好了，我也想要在這邊看」）。封面、開頭、閱讀時間來自網站的 `/supply/index.json`（`tool/supply_pages.js` 的 `pic`、`lead`、`mins`），全文讀網站上那一頁。待辦事項有事才出現。
 

@@ -64,6 +64,8 @@ short.yml → short_post.js（其他平台貼完之後）
 7. **檢查**：Actions → short → Run workflow，action 選 `check`，YouTube 那一項要是 ✓
 8. **後台開始算**：第一支 YouTube 發出去那天，把 [site/admin/rules.js](../site/admin/rules.js) 的 `YOUTUBE_FROM` 填成那天的日期，後台「今天」的中英文短影音才會多一格 YouTube
 
+早晨日報是另一個頻道，權杖分開存，設定方法不同，見 [watch.md](watch.md) 的〈YouTube 頻道「早晨日報」〉
+
 ## 出問題時
 
 | 現象 | 原因 | 怎麼辦 |

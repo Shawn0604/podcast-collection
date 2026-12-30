@@ -1,0 +1,54 @@
+# 「早晨日報」YouTube 頻道的第一次授權（tool/morning_youtube.js，2026-12-30）。只有手動跑，平常發片在 watch.yml
+# 在使用者的電腦跑 node tool/morning_youtube.js listen，它會自己叫這兩個動作：link＝把授權連結寄給自己；save＝換成權杖，加密存成 state/morning_youtube.enc
+name: morning youtube
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'link＝寄授權連結；save＝存權杖（都由 listen 自動叫）'
+        type: choice
+        options: [link, save]
+        default: link
+
+permissions:
+  contents: write
+
+concurrency:
+  group: morning-youtube
+  cancel-in-progress: false
+
+jobs:
+  auth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ACTION: ${{ inputs.action }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - if: ${{ inputs.action == 'link' }}
+        run: npm install --no-save --no-package-lock nodemailer@6.9.16
+      - name: Run
+        env:
+          THREADS_KEY: ${{ secrets.THREADS_KEY }}   # 加密權杖
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          MORNING_YT_CODE: ${{ secrets.MORNING_YT_CODE }}   # 一次性的授權碼，用過就失效
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
+        run: node tool/morning_youtube.js "$ACTION"
+      - name: 推回 main
+        if: ${{ inputs.action == 'save' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/morning_youtube.enc
+          git diff --cached --quiet && exit 0
+          git commit -q -m "早晨日報 YouTube 權杖"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1

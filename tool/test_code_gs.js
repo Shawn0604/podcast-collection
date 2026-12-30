@@ -542,6 +542,10 @@ assert.strictEqual(ar3.posts.find(x => x.platform === 'telegram-zh').fb, null, '
 assert.deepStrictEqual([fbp.t, fbp.thumb, fbp.clip, fbp.slot], ['00:30', 'https://scontent.example/p1.jpg', 1, ''], 'FB post time/thumb/clip');
 const igp = ar3.posts.find(x => x.item === 'I_1');
 assert.deepStrictEqual([igp.t, igp.thumb, igp.clip, igp.slot], ['', '', 0, 'b'], 'non-https thumb dropped; slot b');
+// 早晨日報的粉專和 YouTube 頻道：放在 morning、morning.yt，不混進早上五分鐘（2026-12-30）
+post({ api: 'reachLog', key: 'k', rows: [{ kind: 'post', platform: 'facebook-morning', item: 'M_1', date: '2026-12-02', title: '動畫', type: 'supply', value: 88 }, { kind: 'post', platform: 'youtube-morning', item: 'Y_1', date: '2026-12-02', title: '動畫', type: 'supply', value: 7, extra: { likes: 1 } }, { kind: 'audience', platform: 'youtube-morning', item: '2026-12-02', date: '2026-12-02', value: 3 }] });
+const rm = post({ api: 'adminReach', key: 'k' });
+assert.deepStrictEqual([rm.morning.posts.map(p => p.views), rm.morning.yt.posts.map(p => [p.item, p.views, p.likes]), rm.morning.yt.audience[0].value, rm.posts.some(p => /-morning/.test(p.platform)), rm.audience.some(p => /-morning/.test(p.platform))], [[88], [['Y_1', 7, 1]], 3, false, false]);
 console.log('all reach log tests passed');
 
 // 訂閱不用驗證（使用者 2026-12-23）：填了就生效；以前待確認的每小時自動開通；打錯的網域先擋；LINE 讀者加 Email 直接合併

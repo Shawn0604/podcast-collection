@@ -2604,17 +2604,20 @@ const filmVid = x => x.video ? '<video class="flm-v" controls playsinline preloa
 // 早晨日報粉專的數字（tool/reach.js 每天抓四次；adminReach 的 morning，和早上五分鐘分開）
 const MR = () => (STORE.reach || {}).morning || { posts: [], audience: [] };
 const mrOf = x => MR().posts.find(p => p.item === x.post || p.title === x.head);
-const filmNum = x => { const r = x.state === 'posted' && mrOf(x); return r ? '<p class="flm-s">' + [['觀看', r.views, ' 次'], ['看完', r.watch && r.watch.pct, '%'], ['讚', r.likes, ''], ['新追蹤', r.follows, '']].filter(a => a[1] != null).map(([k, v, u]) => '<span>' + k + ' <b>' + nfmt(v) + '</b>' + u + '</span>').join('') + '</p>' : ''; };
+// YouTube 頻道「早晨日報」（12-30）：同一支另外算，reach 的 morning.yt
+const yrOf = x => x.yt && ((MR().yt || {}).posts || []).find(p => p.item === x.yt), ytLink = x => x.yt ? ' <a class="lnk" href="https://www.youtube.com/shorts/' + esc(x.yt) + '" target="_blank" rel="noopener">看 YouTube ↗</a>' : '';
+const filmViews = x => { const a = [mrOf(x), yrOf(x)].filter(Boolean); return a.length ? a.reduce((s, p) => s + p.views, 0) : null; };
+const filmNum = x => { const y = yrOf(x), r = x.state === 'posted' && (mrOf(x) || (y ? {} : null)); return r ? '<p class="flm-s">' + [[y ? 'Facebook 觀看' : '觀看', r.views, ' 次'], ['YouTube 觀看', y && y.views, ' 次'], ['看完', r.watch && r.watch.pct, '%'], ['讚', r.likes, ''], ['新追蹤', r.follows, '']].filter(a => a[1] != null).map(([k, v, u]) => '<span>' + k + ' <b>' + nfmt(v) + '</b>' + u + '</span>').join('') + '</p>' : ''; };
 function filmCard(m) {
   const f = m.films; if (!f) return '';
   const today = zDay(Date.now(), TPE), x = f.now.find(v => v.day === today && v.state !== 'off') || null, big = x || f.next[0] || f.now[0], rest = f.next.filter(v => v !== big), by = m.fb || {};
   if (!big) return '<div class="card"><h2>動畫</h2><p class="empty" style="margin:0">還沒有動畫，每天 ' + mSlotTxt(5) + ' 左右做一支</p></div>';
   return '<div class="card film"><div class="flm-m">' + filmVid(big) + '<div class="flm-t"><span class="sp-k">' + (big.at ? (big.state === 'posted' ? mWhen(big.at) + ' 發到' : mWhen(big.at) + ' 會發到') : '會發到') + (FB_PAGE[by.page] || '粉專') + '</span><b class="sp-h">' + esc(big.head) + '</b>' + filmTag(big)
-    + '<p>' + esc(big.text).replace(/\n+全文在.*$/, '').replace(/\n+/g, '<br>') + '</p>' + filmNum(big) + '<div class="flm-a">' + ((m.posts || []).some(p => p.slot === big.slot) ? '<button type="button" class="mo-rd" data-read="' + esc(big.slot) + '">看這支的文章</button>' : '') + fbLink(big) + '</div></div></div>'
+    + '<p>' + esc(big.text).replace(/\n+全文在.*$/, '').replace(/\n+/g, '<br>') + '</p>' + filmNum(big) + '<div class="flm-a">' + ((m.posts || []).some(p => p.slot === big.slot) ? '<button type="button" class="mo-rd" data-read="' + esc(big.slot) + '">看這支的文章</button>' : '') + fbLink(big) + ytLink(big) + '</div></div></div>'
     + (x ? '' : '<p class="note">今天沒有動畫要發</p>')
     + '<h3 class="flm-h">後面要發的</h3><ul class="flm-l">' + rest.map(v => '<li><span class="flm-w">' + (v.at ? mWhen(v.at) : '還沒排') + '</span><b>' + esc(v.head) + '</b>' + filmTag(v) + '</li>').join('')
     + f.todo.slice(0, 3).map(h => '<li><span class="flm-w">還沒做</span><b>' + esc(h) + '</b><span class="tag">排隊</span></li>').join('') + '</ul>'
-    + (old => old.length ? '<h3 class="flm-h">發過的</h3><ul class="flm-l">' + old.map(v => { const r = mrOf(v); return '<li><span class="flm-w">' + mWhen(v.at) + '</span><b>' + esc(v.head) + '</b><span class="flm-r">' + (r ? nfmt(r.views) + ' 次' : '還沒有觀看') + '</span></li>'; }).join('') + '</ul>' : '')(f.now.filter(v => v.state === 'posted' && v !== big).slice(0, 7)) + '</div>';
+    + (old => old.length ? '<h3 class="flm-h">發過的</h3><ul class="flm-l">' + old.map(v => { const r = filmViews(v); return '<li><span class="flm-w">' + mWhen(v.at) + '</span><b>' + esc(v.head) + '</b><span class="flm-r">' + (r == null ? '還沒有觀看' : nfmt(r) + ' 次') + '</span></li>'; }).join('') + '</ul>' : '')(f.now.filter(v => v.state === 'posted' && v !== big).slice(0, 7)) + '</div>';
 }
 async function renderMHome(force) {
   main.innerHTML = '<h1>首頁</h1><div class="card"><div class="sk"></div><div class="sk"></div></div>';
@@ -2627,6 +2630,7 @@ async function renderMHome(force) {
     + '<div class="hm-f" role="link" tabindex="0" data-go="mposts"><span><i style="background:var(--mo-ink)"></i>網站上的文章</span><b>' + nfmt(m.total == null ? posts.length : m.total) + '</b></div>'
     + '<div class="hm-f" role="link" tabindex="0" data-go="mqueue"><span><i style="background:var(--s4)"></i>' + (m.fb && m.fb.film ? '做好的動畫還有幾支' : 'Facebook 還有幾篇可發') + '</span><b>' + (m.films ? filmLeft(m) : m.fb ? m.fb.queue.length : q.length) + '</b></div>'
     + (MR().audience[0] ? '<div class="hm-f"><span><i style="background:var(--green)"></i>粉專追蹤</span><b>' + nfmt(MR().audience[0].value) + '</b></div>' : '')
+    + (((MR().yt || {}).audience || [])[0] ? '<div class="hm-f"><span><i style="background:var(--s6)"></i>YouTube 訂閱</span><b>' + nfmt(MR().yt.audience[0].value) + '</b></div>' : '')
     + '<div class="hm-f" role="link" tabindex="0" data-go="mposts"><span><i style="background:var(--s1)"></i>最近 7 天上線</span><b>' + weekPosts(posts) + '</b></div>'
     + (v && v.length ? '<div class="hm-f"><span><i style="background:var(--mo-red)"></i>最近 14 天瀏覽</span><b>' + nfmt(v.reduce((s, p) => s + p.value, 0)) + '</b></div>' : '')
     + '</div></div></div>';

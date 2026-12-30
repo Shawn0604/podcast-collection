@@ -63,6 +63,8 @@ jobs:
         run: node tool/test_supply.js
       - name: 早晨日報發 Facebook 的測試（排程、換稿、留言、不重複發）
         run: node tool/test_supply_fb.js
+      - name: 早晨日報發 YouTube 的測試（只發 Facebook 發過的、不重複傳、選錯頻道會擋、權杖加密）
+        run: node tool/test_morning_youtube.js
       - name: 供應鏈動畫的檢查（旁白和畫面對得上、數字在文章裡、沒有壞掉的畫面）
         run: node tool/test_film.js
       - name: 早晨日報圖文規範測試（規範和畫圖程式一致、圖都在）

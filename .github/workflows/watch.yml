@@ -64,6 +64,19 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
         run: node tool/supply_fb.js run
+      # Facebook 那支真的發出去以後，同一支傳到獨立的 YouTube 頻道「早晨日報」（2026-12-30）。還沒授權（沒有 state/morning_youtube.enc）就跳過；失敗不影響 Facebook
+      - name: 發 YouTube
+        id: yt
+        if: ${{ always() && inputs.dry != 'yes' }}
+        continue-on-error: true
+        env:
+          THREADS_KEY: ${{ secrets.THREADS_KEY }}   # 解開 state/morning_youtube.enc
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          SEND_API_KEY: ${{ secrets.SEND_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_CHAT: ${{ secrets.TELEGRAM_OWNER_CHAT }}
+        run: node tool/morning_youtube.js run
       - name: 整理新片
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -102,6 +115,11 @@ jobs:
         if: ${{ always() && steps.fb.outcome == 'failure' }}
         run: |
           echo '看「發 Facebook」那一步，下次排程會再試'
+          exit 1
+      - name: YouTube 沒發成
+        if: ${{ always() && steps.yt.outcome == 'failure' }}
+        run: |
+          echo '看「發 YouTube」那一步，下次排程會再試'
           exit 1
       - name: 圖沒畫成
         if: ${{ always() && steps.art.outcome == 'failure' }}

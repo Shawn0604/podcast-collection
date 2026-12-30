@@ -14,6 +14,7 @@ const reach = { today: T, updatedAt: AT, posts: [post('2026-12-28', '昨天甲',
 const over = { active: 28, new7: 2, left7: 0 }, N = x => numbers({ reach, db, over, today: T, now: NOW, ...x });
 let v = N(); assert.equal(v.views, 1500 + 3000 + 100); assert.deepEqual(v.top.map(x => [x.t, x.v]), [['爆紅 <一>', 3000], ['昨天甲', 1000], ['昨天乙', 500]]);  // 沒有快照的舊片不猜；同一支在兩個平台加在一起
 assert.equal(v.prev, 1000 + 200); assert.deepEqual([v.fb, v.yt, v.mfan], [{ n: 533, up: 14 }, { n: 57, up: 0 }, { n: 12, up: 9 }]); assert.deepEqual([v.site, v.site0, v.film.v, v.subs.n, v.subs.up], [120, 170, 342, 28, 2]);
+{ const r = { ...reach, morning: { ...reach.morning, yt: { posts: [{ date: '2026-12-28', views: 58 }], audience: [{ date: '2026-12-28', value: 5 }, { date: '2026-12-27', value: 1 }] } } }, w = N({ reach: r }); assert.deepEqual([w.film.v, w.myt, v.myt], [400, { n: 5, up: 4 }, null]); }  // 早晨日報的 YouTube 頻道
 assert.equal(numbers({ reach: null, now: NOW, today: T }), null); assert.equal(N({ reach: { posts: [] } }), null);
 v = N({ now: NOW + 12 * H }); assert.equal(v.views, null); assert.deepEqual(v.top, []); assert.equal(v.fb.n, 533);  // 數字太舊：不講昨天的觀看，追蹤照樣有
 v = N({ reach: { ...reach, audience: [{ date: '2026-12-28', platform: 'facebook', value: 531 }, { date: '2026-12-20', platform: 'facebook', value: 400 }], visits: [], morning: undefined }, over: null });
