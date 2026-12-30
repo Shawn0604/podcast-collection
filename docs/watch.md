@@ -145,6 +145,10 @@
 - 權杖還在 `state/morning_token.enc`，supply_fb.js 發文用；facebook.yml 的 `cancel-morning` 可以取消還沒發出的排程
 - 抖音沒有 RSS，所以追的是滢洁投資圈的 YouTube 頻道（內容和抖音相同）
 
+### 動畫（2026-12-30）
+
+一篇文章做成有旁白的動畫，只發「早晨日報」。使用者：「完全不能影響現在既有的排程」，所以不排進每天的流程、不用 Gemini，影片在電腦上做好，放到 Release `morning-video-日期`（`video.mp4`、`thumb.jpg`、`post.txt`），再手動跑 [morning_video.yml](../.github/workflows/morning_video.yml) 排時間。要取消，在 Meta 商業套件刪掉排程
+
 ## 加一個頻道
 
 在 `data/watch/channels.json` 加一行 `{ "key", "name", "channel_id" }`，然後手動跑一次 `node tool/watch.js seed`（或等排程：7 天內的舊片會被整理，一次一支）

@@ -74,5 +74,12 @@ const feed = () => calls.filter(c => c[0] === 'POST' && /\/feed$/.test(c[1]));
   st = fresh(); reset(); await go(st, T('28T17:55')); assert.ok(feed()[0][2].scheduled_publish_time === undefined && feed()[0][2].published === undefined);
   st = fresh(); reset(); await go(st, T('28T21:30')); assert.strictEqual(feed().length, 0);
   put('data/watch/channels.json', JSON.stringify({ settings: { fb: { on: false, hour: 18, first: [] } } })); await go(st, T('28T10:00')); assert.strictEqual(feed().length, 0);
+  // 供應鏈動畫（morning_video.js）：時間要有時區、不能太近；同標題排過或發過就跳過；讀不到清單就不排
+  const V = require('./morning_video'), iso = '2026-12-31T09:00+08:00', at = T('31T09:00') / 1000; put('v/post.txt', '影片標題\n\n內文\n');
+  assert.strictEqual(V.when(iso, T('30T10:00')), at); assert.throws(() => V.when('2026-12-31T09:00', T('30T10:00'))); assert.throws(() => V.when(iso, T('31T08:50')));
+  const vid = async (posts, vids) => { const sent = []; await V.schedule({ page: { id: 'M', token: 'mk' }, dir: path.join(root, 'v'), iso, now: T('30T10:00'), upload: async (...a) => { sent.push(a); return 'V1'; },
+    fb: { GRAPH: 'https://g', call: async (m, u) => { const d = /scheduled_posts$/.test(u) ? posts : vids; if (!d) throw new Error('讀不到'); return { data: d }; } } }); return sent; };
+  const sent = await vid([{ id: 'x', message: '別的文章' }], []); assert.ok(sent.length === 1 && sent[0][0].id === 'M' && sent[0][3] === '影片標題' && sent[0][4] === '影片標題\n\n內文' && sent[0][5] === at);
+  assert.strictEqual((await vid([{ id: 'x', message: '影片標題\n\n內文' }], [])).length, 0); assert.strictEqual((await vid([], [{ id: 'y', description: '影片標題\n' }])).length, 0); await assert.rejects(vid([], null));
   fs.rmSync(root, { recursive: true, force: true }); console.log('供應鏈分析發 Facebook 測試通過');
 })().catch(e => { console.error(e); process.exit(1); });
