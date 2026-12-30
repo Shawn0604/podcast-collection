@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-30T01:53:47.111Z",
+ "fetched_at": "2026-12-30T03:27:38.893Z",
  "source": "公開資訊觀測站（證交所、櫃買中心 OpenAPI）",
  "moves": [
   {
@@ -47,7 +47,7 @@
    "code": "2356",
    "name": "英業達",
    "title": "董事會通過美國地區子公司 Inventec (USA) Corp.，考量業務發展之長期需求， 規劃增加廠房裝修成本",
-   "yi": 72.6,
+   "yi": 72.7,
    "raw": "美金220百萬元",
    "with": "",
    "global": false
@@ -124,5 +124,7 @@
   }
  ],
  "revenue": [],
- "errors": []
+ "errors": [
+  "www.tpex.org.tw HTTP 525"
+ ]
 }
