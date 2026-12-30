@@ -1,10 +1,11 @@
-// 〈總覽〉每天早上的後台報告（2026-12-24 做成早晨信，2026-12-26、12-30 改版）：只寄給 Shawn 自己，和訂閱者的日報是兩回事。由 .github/workflows/boss_mail.yml 每天墨爾本早上寄
+// 每天早上的「昨天的成績」（2026-12-24 做成早晨信，2026-12-26、12-30 改版）：只寄給 Shawn 自己，和訂閱者的日報是兩回事。由 .github/workflows/boss_mail.yml 每天墨爾本早上寄
 // 使用者 2026-12-26：「依據我的喜好來做 因為如果我不想看 再多的資訊我也不會看」
 // 使用者 2026-12-30：「我後台東西有點多 所以我需要你每天早上寄前一天的最重要資訊 像是瀏覽量 追蹤數 等等」（那時最近 4 封有 3 封沒打開）→ 數字放最前面，主旨就是數字，不點開也看得到：
-//   昨天的數字（早上五分鐘、早晨日報、澳幣匯率）→ 昨天最多人看的 3 支 → 要他處理的（沒有就不出現，有公司回覆就排第一）→ 今天的英文 → 76 人昨天的比賽（有打才出現）
+//   昨天的觀看和追蹤 → 昨天最多人看的 3 支（封面）→ 早晨日報、澳幣匯率各半格 → 要他處理的（沒有就不出現，有公司回覆就排第一）→ 今天的英文 → 76 人昨天的比賽（有打才出現）
+// 使用者 2026-12-30 看過數字版：「這個可以改得漂亮一點嗎 然後 後台 這個詞讓我很不想點進去」→ 寄件人改叫「昨天的成績」，信裡不出現「後台」；一個大數字、影片封面排一排，不要像報表一行一行列
 // 拿掉的：日報重點、勵志、人物和觀念、不得不知道（都在後台）、7 天長條圖，不要再加回來；要加一塊就先拿掉一塊，MAX_BLOCKS 會擋
 // 昨天的觀看＝這 24 小時多了幾次，舊影片昨天又被看的也算（以前只算昨天發的，12/29 少算 2,900 次）；過去的累積數用 data/learning/views.json 的快照內插
-// 澳幣匯率（12-30 使用者：「包含匯率一起包含在裡面可以嗎」）用 lib/aud.mjs，和後台〈匯率〉同一份；放在第一塊裡，不另外佔一塊
+// 澳幣匯率（12-30 使用者：「包含匯率一起包含在裡面可以嗎」）用 lib/aud.mjs，和後台〈匯率〉同一份；和早晨日報並排，合起來算一塊
 // 投履歷日用 boss/job.js 的 weekly，和首頁同一份計算；英文用 boss/learn.js
 // 環境變數：GMAIL_USER、GMAIL_APP_PASSWORD、CAREER_KEY（求職、做到哪）、SEND_API_KEY（觀看、訂閱人數）、GH_TOKEN（哪個自動工作失敗）；後三個讀不到就少那一塊，信照樣寄。DRY=檔名：只存成 HTML 不寄
 // 這個 repo 的紀錄是公開的：不要印出信的內容、公司名稱、自己寫的話
@@ -33,14 +34,14 @@ export function numbers({ reach, db, over, today, now }) {
   const t1 = reach.updatedAt || now, y = F.dayStr(F.dayNo(today) - 1), fresh = now - t1 < 10 * 36e5, P = {};
   Object.entries((db && db.posts) || {}).forEach(([k, p]) => { const t0 = Date.parse(p.published || p.date + 'T08:30:00+08:00'); P[k] = { t0, title: p.title, date: p.date, url: p.url, pts: [[t0, 0]].concat((p.snaps || []).map(s => [t0 + s.h * 36e5, s.v])) }; });
   // 快照裡還沒有的是新發的：今天、昨天發的整支都算，更早的不猜
-  reach.posts.forEach(p => { const k = p.platform + '|' + p.item, x = P[k] || (p.date >= tpe(t1 - DAY) ? P[k] = { t0: t1 - DAY, title: p.title, date: p.date, pts: [[t1 - DAY, 0]] } : null); if (!x) return; x.url = p.url || x.url; x.title = p.title || x.title; x.pts = x.pts.filter(a => a[0] < t1 - 6e4).concat([[t1, Number(p.views) || 0]]); });
+  reach.posts.forEach(p => { const k = p.platform + '|' + p.item, x = P[k] || (p.date >= tpe(t1 - DAY) ? P[k] = { t0: t1 - DAY, title: p.title, date: p.date, pts: [[t1 - DAY, 0]] } : null); if (!x) return; x.url = p.url || x.url; x.yt = p.platform === 'youtube' && p.item; x.th = p.platform === 'facebook' && p.thumb; x.title = p.title || x.title; x.pts = x.pts.filter(a => a[0] < t1 - 6e4).concat([[t1, Number(p.views) || 0]]); });
   const at = (x, t) => { if (t <= x.t0) return 0; let a = x.pts[0]; for (const b of x.pts) { if (b[0] >= t) return b[0] === a[0] ? b[1] : a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); a = b; } return a[1]; };
   const all = Object.values(P), up = (x, i) => Math.max(0, at(x, t1 - i * DAY) - at(x, t1 - (i + 1) * DAY)), sum = i => Math.round(all.reduce((s, x) => s + up(x, i), 0));
   const had = i => all.some(x => x.pts.length > 1 && x.t0 < t1 - (i + 1) * DAY), past = [1, 2, 3, 4, 5, 6, 7].filter(had).map(sum), mid = [...past].sort((a, b) => a - b);
-  const by = {}; all.forEach(x => { const v = up(x, 0); if (v < 1) return; const b = by[x.date + x.title] = by[x.date + x.title] || { t: x.title, d: x.date, v: 0, m: 0 }; b.v += v; if (v > b.m) { b.m = v; b.u = x.url; } });
+  const by = {}; all.forEach(x => { const v = up(x, 0); if (v < 1) return; const b = by[x.date + x.title] = by[x.date + x.title] || { t: x.title, d: x.date, v: 0, m: 0 }; b.v += v; b.yt = b.yt || x.yt; b.th = b.th || x.th; if (v > b.m) { b.m = v; b.u = x.url; } });
   const fan = rows => { const a = (rows || []).filter(x => x.date <= today).sort((p, q) => p.date < q.date ? 1 : -1), b = a.find(x => x.date <= y), c = b && a.find(x => x.date < b.date); return a.length ? { n: a[0].value, up: b && b.date === y && c && F.dayNo(b.date) - F.dayNo(c.date) <= 2 ? b.value - c.value : null } : null; };
   const aud = f => fan((reach.audience || []).filter(x => x.platform === f)), site = d => { const x = (reach.visits || []).find(v => v.date === d); return x ? Number((x.extra || {}).views) || x.value : null; }, M = reach.morning || {}, film = (M.posts || []).concat((M.yt || {}).posts || []).filter(p => p.date === y);  // 早晨日報：粉專＋YouTube 頻道
-  return { at: t1, views: fresh ? sum(0) : null, prev: past.length ? past[0] : null, usual: mid.length >= 5 ? mid[mid.length >> 1] : null, top: fresh ? Object.values(by).map(x => ({ ...x, v: Math.round(x.v) })).sort((a, b) => b.v - a.v).slice(0, 3) : [],
+  return { at: t1, views: fresh ? sum(0) : null, prev: past.length ? past[0] : null, usual: mid.length >= 5 ? mid[mid.length >> 1] : null, top: fresh ? Object.values(by).map(({ yt, th, ...x }) => ({ ...x, v: Math.round(x.v), img: yt ? 'https://i.ytimg.com/vi/' + yt + '/oardefault.jpg' : /^https:/.test(th || '') ? th : '' })).sort((a, b) => b.v - a.v).slice(0, 3) : [],
     fb: aud('facebook'), yt: aud('youtube'), site: site(y), site0: site(F.dayStr(F.dayNo(y) - 1)), subs: over && over.active != null ? { n: over.active, up: (over.new7 || 0) - (over.left7 || 0) } : null,
     film: film.length ? { v: film.reduce((s, p) => s + (Number(p.views) || 0), 0) } : null, mfan: fan(M.audience), myt: fan((M.yt || {}).audience) };
 }
@@ -64,46 +65,58 @@ export function todo(rows, jobs, S, today, hour) {
   return X;
 }
 
-export function build({ app, rows, picks, reach, db, over, jobs, nba, fx, today, hour, now }) {
+export const NAME = '昨天的成績';
+export function build({ noimg, app, rows, picks, reach, db, over, jobs, nba, fx, today, hour, now }) {
   const S = { card: (app || {}).card || {}, note: (app || {}).note || {}, seen: (app || {}).seen || [], day: (app || {}).day || [] };
   const p = (picks || [])[0], v = numbers({ reach, db, over, today, now: now || Date.now() }), X = todo(rows, jobs, S, today, hour == null ? 6 : hour), rep = X.filter(x => x.rep).length, g = game(nba, today);
   const P = (t, c, s) => '<p class="' + (c || '') + '" style="margin:0;' + (s || '') + '">' + t + '</p>', GR = 'font-size:13px;line-height:20px;color:#6E726F', B = 'font-size:16px;line-height:24px;font-weight:700';
-  const box = (h, key) => '<div class="' + (key ? 'k' : 'c') + '" style="margin:0 0 12px;padding:16px 18px;border:1px solid ' + (key ? '#D3E3D9' : '#E7E7E3') + ';border-radius:12px;background:' + (key ? '#E8F1EB' : '#FFFFFF') + '">' + h + '</div>';
+  const box = (h, key) => '<div class="' + (key ? 'k' : 'c') + '" style="margin:0 0 12px;padding:16px 18px;border:1px solid ' + (key ? '#D3E3D9' : '#E7E7E3') + ';border-radius:14px;background:' + (key ? '#E8F1EB' : '#FFFFFF') + '">' + h + '</div>';
   const a = (u, t, s) => '<a class="a" href="' + esc(u) + '" style="color:#0F3D2E;font-weight:600;text-decoration:none;' + (s || '') + '">' + t + '</a>', tb = r => '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse">' + r + '</table>';
   const H = [];
   const fans = v ? [v.fb, v.yt, v.mfan, v.myt].filter(f => f && f.up != null).reduce((s, f) => s + f.up, 0) : 0;
   const sg = f => f.up == null ? '' : f.up ? (f.up > 0 ? '+' : '−') + n0(Math.abs(f.up)) : '沒有變', was = n => n == null ? '' : '前一天 ' + n0(n);
-  const A = fx && fx.ok ? fx : null;
-  if (v || A) {
-    // 一行一個數字：名稱、數字、和前一天比；讀不到的那一行不出現
-    const row = (t, n, d, up) => '<tr><td class="ln" style="padding:9px 0;border-top:1px solid #E7E7E3">' + t + '</td><td class="ln" style="padding:9px 0;border-top:1px solid #E7E7E3;text-align:right;font-size:18px;font-weight:700;white-space:nowrap">' + n + '</td><td class="ln ' + (up ? 'n' : 'g') + '" style="padding:9px 0 9px 12px;border-top:1px solid #E7E7E3;text-align:right;white-space:nowrap;width:96px;' + GR + (up ? ';color:#0F5138;font-weight:700' : '') + '">' + d + '</td></tr>';
-    const tag = (t, c, bg, fg) => '<div style="padding:0 0 10px"><span class="' + c + '" style="display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;line-height:20px;font-weight:700;background:' + bg + ';color:' + fg + '">' + t + '</span></div>', f = (t, x) => x ? row(t, n0(x.n), sg(x), x.up > 0) : '';
-    const V = v || { top: [] }, five = !v ? '' : (v.views != null ? row('觀看', n0(v.views), was(v.prev)) : '') + f('Facebook 追蹤', v.fb) + f('YouTube 訂閱', v.yt) + (v.site != null ? row('網站瀏覽', n0(v.site), was(v.site0)) : '') + (v.subs ? row('日報讀者', n0(v.subs.n), v.subs.up ? '7 天 ' + sg(v.subs) : '7 天沒有變') : '');
-    const morn = !v ? '' : (v.film ? row('昨晚那支動畫的觀看', n0(v.film.v), '') : v.mfan ? row('昨天沒有發動畫', '', '') : '') + f('Facebook 追蹤', v.mfan) + f('YouTube 訂閱', v.myt);
-    // 匯率：價格、便宜還是貴、為什麼；讀不到就不出現
-    const rate = A ? '<tr><td class="ln" style="padding:9px 0;border-top:1px solid #E7E7E3">' + a(APP + '#fx', esc(A.bank) + '賣出價', 'font-weight:400') + '</td><td class="ln" style="padding:9px 0;border-top:1px solid #E7E7E3;text-align:right;vertical-align:top;font-size:18px;font-weight:700;white-space:nowrap">' + A.price.toFixed(2) + '</td><td class="ln ' + (A.sig === 'low' ? 'n' : 'g') + '" style="padding:9px 0 9px 12px;border-top:1px solid #E7E7E3;text-align:right;vertical-align:top;white-space:nowrap;' + GR + ';line-height:24px' + (A.sig === 'low' ? ';color:#0F5138;font-weight:700' : '') + '">' + A.label + '</td></tr>' + (A.why ? '<tr><td colspan="3" class="g" style="' + GR + '">' + esc(A.why) + '</td></tr>' : '') : '';
-    const gap = '<div style="height:16px;line-height:16px;font-size:0">&nbsp;</div>';
-    if (five || morn || rate) H.push(box((five ? tag('早上五分鐘', 't5', '#DBEEE2', '#0F5138') + tb(five) : '') + (morn ? (five ? gap : '') + tag('早晨日報', 'tm', '#FBE5C5', '#8A4A06') + tb(morn) : '') + (rate ? (five || morn ? gap : '') + tag('澳幣匯率', 'tx', '#ECEEEC', '#454846') + tb(rate) : '')));
-    if (V.top.length) H.push(box(P('昨天最多人看的', '', B) + tb(v.top.map(x => '<tr><td style="padding-top:8px;vertical-align:top">' + a(x.u, esc(x.t), 'font-weight:400') + (x.d < F.dayStr(F.dayNo(today) - 1) ? P(md(x.d) + ' 發的', 'g', GR) : '') + '</td><td style="padding:8px 0 0 12px;text-align:right;vertical-align:top;font-weight:700">' + n0(x.v) + '</td></tr>').join(''))));
+  const A = fx && fx.ok ? fx : null, q = v && v.views != null && v.usual ? v.views / v.usual : 0, V = v || { top: [] };
+  const dot = (t, c) => P('<span style="display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:' + c + ';vertical-align:1px"></span>' + t, '', 'font-size:13px;line-height:20px;font-weight:600'), up = f => f.up > 0 ? P(sg(f), 'n', GR + ';color:#0F5138;font-weight:700') : P(sg(f) || '&nbsp;', 'g', GR);
+  // 早上五分鐘：追蹤、訂閱、網站、讀者排一排，讀不到的那格不出現
+  const cells = [v && v.fb && ['Facebook', v.fb.n, up(v.fb)], v && v.yt && ['YouTube', v.yt.n, up(v.yt)], v && v.subs && ['日報讀者', v.subs.n, up(v.subs)], v && v.site != null && ['網站瀏覽', v.site, P(v.site0 == null ? '&nbsp;' : '前天 ' + n0(v.site0), 'g', GR)]].filter(Boolean);
+  const strip = cells.length ? '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;table-layout:fixed;margin-top:18px"><tr>' + cells.map((c, i) => '<td class="ln" style="vertical-align:top;padding:0 0 0 ' + (i ? 12 : 0) + 'px;' + (i ? 'border-left:1px solid #DDDFDB' : '') + '">' + P(c[0], 'g', GR) + P(n0(c[1]), '', 'font-size:20px;line-height:28px;font-weight:700') + c[2] + '</td>').join('') + '</tr></table>' : '';
+  // 最多人看的 3 支：有封面就排一排，少一張就改成一行一支
+  if (V.top.length) {
+    const old = x => x.d < F.dayStr(F.dayNo(today) - 1) ? P(md(x.d) + ' 發的', 'g', GR) : '', pic = !noimg && V.top.every(x => x.img);
+    H.push(box(P('昨天最多人看的', '', B + ';margin-bottom:12px') + (pic ? '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;table-layout:fixed"><tr>' + [0, 1, 2].map(i => { const x = V.top[i], pad = 'padding:0 ' + [8, 4, 0][i] + 'px 0 ' + [0, 4, 8][i] + 'px'; return '<td style="vertical-align:top;' + pad + '">' + (x ? '<a href="' + esc(x.u) + '" style="text-decoration:none"><img src="' + esc(x.img) + '" width="160" alt="" style="display:block;width:100%;height:auto;border:0;border-radius:10px"></a>' + P(n0(x.v), '', 'margin-top:8px;font-size:17px;line-height:24px;font-weight:700') + P(a(x.u, esc(x.t), 'font-weight:400'), '', 'font-size:13px;line-height:20px') + old(x) : '') + '</td>'; }).join('') + '</tr></table>'
+      : tb(V.top.map(x => '<tr><td style="padding-bottom:8px;vertical-align:top">' + a(x.u, esc(x.t), 'font-weight:400') + old(x) + '</td><td style="padding:0 0 8px 12px;text-align:right;vertical-align:top;font-weight:700">' + n0(x.v) + '</td></tr>').join('')))));
   }
-  if (X.length) H[rep ? 'unshift' : 'push'](box(tb(X.map((x, i) => '<tr><td style="padding:' + (i ? 12 : 0) + 'px 0 0;vertical-align:top">' + P('<span style="display:inline-block;width:7px;height:7px;margin-right:9px;border-radius:50%;background:#D92D20;vertical-align:middle"></span>' + esc(x.t), '', 'font-weight:600') + (x.s ? P(esc(x.s), 'g', GR) : '') + '</td><td style="padding:' + (i ? 12 : 0) + 'px 0 0 12px;text-align:right;white-space:nowrap;vertical-align:top">' + (x.u ? a(x.u, x.b, 'font-size:13px') : '') + '</td></tr>').join(''))));
+  // 早晨日報、澳幣各半格；只有一個就整格
+  const line = (t, f) => f ? P(t + ' ' + n0(f.n) + (f.up ? ' <span class="' + (f.up > 0 ? 'n' : '') + '"' + (f.up > 0 ? ' style="color:#0F5138;font-weight:700"' : '') + '>' + sg(f) + '</span>' : ''), 'g', GR) : '', big = (t, s) => P(t, '', 'margin-top:6px;font-size:' + (s || 24) + 'px;line-height:32px;font-weight:700');
+  const morn = v && (v.film || v.mfan || v.myt) ? dot('早晨日報', '#C8762B') + (v.film ? big(n0(v.film.v)) + P('昨晚那支動畫的觀看', 'g', GR) : big('昨天沒有發動畫', 17)) + '<div style="height:8px;line-height:8px;font-size:0">&nbsp;</div>' + line('Facebook 追蹤', v.mfan) + line('YouTube 訂閱', v.myt) : '';
+  // 澳幣：價格、便宜還是貴，下面一條線是現在在一年最低和最高之間的哪裡
+  const Y = A && A.pos != null ? (A.per || []).find(x => x.d === 365) : null, pos = Y ? Math.max(3, Math.min(97, A.pos)) : 0;
+  const rate = A ? dot('澳幣', '#8A8F8C') + big(a(APP + '#fx', A.price.toFixed(2), 'color:inherit;font-weight:700')) + P(esc([A.label, A.bank].filter(Boolean).join('，')), A.sig === 'low' ? 'n' : 'g', GR + (A.sig === 'low' ? ';color:#0F5138' : ''))
+    + (Y ? '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin-top:12px"><tr><td class="b" style="width:' + pos + '%;height:4px;line-height:4px;font-size:0;background:#0F3D2E;border-radius:2px">&nbsp;</td><td class="tr" style="height:4px;line-height:4px;font-size:0;background:#E3E5E1;border-radius:2px">&nbsp;</td></tr></table>' + '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse"><tr><td class="g" style="padding-top:4px;' + GR + '">' + Y.lo.toFixed(2) + '</td><td class="g" style="padding-top:4px;text-align:right;' + GR + '">' + Y.hi.toFixed(2) + '</td></tr></table>' + P('一年最低到最高', 'g', GR) : A.why ? P(esc(A.why), 'g', GR) : '') : '';
+  const half = (h, i) => '<td class="c" style="width:50%;vertical-align:top;padding:14px 16px;border:1px solid #E7E7E3;border-radius:14px;background:#FFFFFF">' + h + '</td>' + (i ? '' : '<td style="width:12px;font-size:0">&nbsp;</td>');
+  if (morn && rate) H.push('<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:separate;table-layout:fixed;margin:0 0 12px"><tr>' + half(morn, 0) + half(rate, 1) + '</tr></table>'); else if (morn || rate) H.push(box(morn || rate));
+  // 要處理的：有公司回覆就放整封信最上面
+  let first = '';
+  const put = h => { if (rep) first = h; else H.push(h); };
+  if (X.length) put(box(tb(X.map((x, i) => '<tr><td style="padding:' + (i ? 12 : 0) + 'px 0 0;vertical-align:top">' + P('<span style="display:inline-block;width:7px;height:7px;margin-right:9px;border-radius:50%;background:#D92D20;vertical-align:middle"></span>' + esc(x.t), '', 'font-weight:600') + (x.s ? P(esc(x.s), 'g', GR) : '') + '</td><td style="padding:' + (i ? 12 : 0) + 'px 0 0 12px;text-align:right;white-space:nowrap;vertical-align:top">' + (x.u ? a(x.u, x.b, 'font-size:13px') : '') + '</td></tr>').join(''))));
   if (p) {
     H.push(box(tb('<tr><td style="width:112px;vertical-align:top"><a href="' + APP + '#en"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(p.id) + '/mqdefault.jpg" width="112" height="63" alt="" style="display:block;border:0;border-radius:8px"></a></td><td style="padding-left:14px;vertical-align:top">'
       + P('今天的英文，' + (p.one ? F.mins(F.cut(p.one, S, today).len) : p.seg + ' 分鐘'), 'g', GR) + P(a(APP + '#en', esc(p.zh || p.title), B)) + '</td></tr>'))); }
   if (g) H.push(box(P(esc(g.t), '', B) + (g.s ? P(g.s, 'g', GR) : '')));
-  if (H.length > MAX_BLOCKS) throw new Error('信太長：' + H.length + ' 塊');
+  const N = H.length + (first ? 1 : 0) + (!H.length && !first && v ? 1 : 0); if (N > MAX_BLOCKS) throw new Error('信太長：' + N + ' 塊');
   // 標題和主旨就是昨天的數字；有公司回覆放最前面。中文主旨不用縮寫，直接看得懂
-  const got = v && v.views != null ? '昨天 ' + n0(v.views) + ' 次觀看' + (fans > 0 ? '，追蹤 +' + n0(fans) : '') : v && fans > 0 ? '昨天追蹤 +' + n0(fans) : '';
+  const got = v && v.views != null ? n0(v.views) + ' 次觀看' + (q >= 1.3 ? '，平常的 ' + q.toFixed(1) + ' 倍' : '') + (fans > 0 ? '，追蹤 +' + n0(fans) : '') : v && fans > 0 ? '追蹤 +' + n0(fans) : '';
   const reply = rep ? '有 ' + rep + ' 家公司回覆你' : '', head = got || reply || (A ? '澳幣 ' + A.price.toFixed(2) + (A.label ? '，' + A.label : '') : X.length ? '今天有 ' + X.length + ' 件事要你處理' : g ? g.t : p ? '今天的英文' : ''), subject = [reply, got, A && '澳幣 ' + A.price.toFixed(2) + (A.sig === 'low' ? ' 便宜' : A.sig === 'high' ? ' 偏貴' : '')].filter(Boolean).join('｜') || head;
-  const d = new Date(today + 'T12:00:00Z'), q = v && v.views != null && v.usual ? v.views / v.usual : 0, sub = q ? (q >= 1.3 ? '比平常多' : q <= .7 ? '比平常少' : '跟平常差不多') + '，平常一天大約 ' + n0(Math.round(v.usual / 100) * 100) + ' 次' : '';
+  const d = new Date(today + 'T12:00:00Z'), sub = q ? (q >= 1.3 ? '是平常的 ' + q.toFixed(1) + ' 倍' : q <= .7 ? '比平常少，平常大約 ' + n0(Math.round(v.usual / 100) * 100) : '跟平常差不多') : '', date = (d.getUTCMonth() + 1) + ' 月 ' + d.getUTCDate() + ' 日 星期' + WD[d.getUTCDay()];
   const hm = v && new Intl.DateTimeFormat('en-GB', { timeZone: MEL, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(v.at));
-  const css = '@media (prefers-color-scheme:dark){.bg{background:#121413!important;color:#ECEEED!important}.c{background:#1C1F1E!important;border-color:#2C302E!important}.k{background:#17251F!important;border-color:#274034!important}.g{color:#A3A9A6!important}.a,.n{color:#A9D3BC!important}div.b{background:#6FB592!important}a.b{background:#2C6B52!important}.ln{border-color:#2C302E!important}.t5{background:#1B3F2E!important;color:#8FD4A8!important}.tm{background:#4A3210!important;color:#F4C173!important}.tx{background:#2C302E!important;color:#C6C9C7!important}}';
-  const html = '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>' + css + '</style></head><body class="bg" style="margin:0;background:#F6F6F4"><div style="display:none;max-height:0;overflow:hidden">' + esc(sub || (X[0] || {}).t || '') + '</div><div class="bg" style="max-width:560px;margin:0 auto;padding:20px 14px 28px;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;font-size:15px;line-height:24px;color:#1B1D1C">'
-    + '<div style="padding:0 4px 16px">' + P((d.getUTCMonth() + 1) + ' 月 ' + d.getUTCDate() + ' 日 星期' + WD[d.getUTCDay()], 'g', GR) + '<h1 style="margin:2px 0 0;font-size:22px;line-height:31px;font-weight:700">' + esc(head) + '</h1>' + (sub ? P(esc(sub), 'g', 'margin-top:4px;' + GR) : '') + '</div>'
-    + H.join('') + (v && v.views != null ? P('觀看是到墨爾本 ' + hm + ' 為止的 24 小時，所有平台加起來', 'g', 'padding:0 4px;text-align:center;' + GR) : '') + P(a(APP, '打開後台', 'font-size:13px'), '', 'padding:4px;text-align:center') + '</div></body></html>';
+  const css = '@media (prefers-color-scheme:dark){.bg{background:#121413!important;color:#ECEEED!important}.tr{background:#343937!important}.c{background:#1C1F1E!important;border-color:#2C302E!important}.k{background:#17251F!important;border-color:#274034!important}.g{color:#A3A9A6!important}.a,.n,.hn{color:#A9D3BC!important}.b{background:#6FB592!important}.ln{border-color:#2C302E!important}}';
+  const html = '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>' + css + '</style></head><body class="bg" style="margin:0;background:#F6F6F4"><div style="display:none;max-height:0;overflow:hidden">' + esc(V.top.length ? '最多人看：' + V.top[0].t : (X[0] || {}).t || '') + '</div><div class="bg" style="max-width:560px;margin:0 auto;padding:20px 14px 28px;font-family:-apple-system,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;font-size:15px;line-height:24px;color:#1B1D1C">'
+    + first + '<div style="padding:4px 4px 22px">' + (v && v.views != null ? tb('<tr><td>' + dot('早上五分鐘', '#2F7D57') + '</td><td class="g" style="text-align:right;' + GR + '">' + date + '</td></tr>') + P(n0(v.views), 'hn', 'margin-top:12px;font-size:46px;line-height:56px;font-weight:700;letter-spacing:-1px;color:#0F3D2E') + P('次觀看' + (sub ? '，' + esc(sub) : ''), '', 'font-size:17px;line-height:26px;font-weight:600') + (v.prev != null ? P('前天 ' + n0(v.prev), 'g', GR) : '')
+      : P(date, 'g', GR) + '<h1 style="margin:2px 0 0;font-size:22px;line-height:31px;font-weight:700">' + esc(head) + '</h1>') + strip + '</div>'
+    + H.join('') + (v && v.views != null ? P('觀看算到墨爾本 ' + hm + '，往前 24 小時，所有平台加起來', 'g', 'padding:4px 4px 0;text-align:center;' + GR) : '') + P(a(APP, '看完整的數字', 'font-size:13px'), '', 'padding:4px;text-align:center') + '</div></body></html>';
   const L1 = v ? [v.views != null && '觀看 ' + n0(v.views) + (v.prev != null ? '，前一天 ' + n0(v.prev) : ''), v.fb && 'Facebook 追蹤 ' + n0(v.fb.n) + ' ' + sg(v.fb), v.yt && 'YouTube 訂閱 ' + n0(v.yt.n) + ' ' + sg(v.yt), v.site != null && '網站瀏覽 ' + n0(v.site), v.subs && '日報讀者 ' + n0(v.subs.n), v.film && '早晨日報的動畫 ' + n0(v.film.v) + ' 次觀看', v.mfan && '早晨日報追蹤 ' + n0(v.mfan.n) + ' ' + sg(v.mfan), v.myt && '早晨日報 YouTube 訂閱 ' + n0(v.myt.n) + ' ' + sg(v.myt)].filter(Boolean).join('\n') : '';
   const text = [head, sub, L1, A ? '澳幣 ' + A.price.toFixed(2) + (A.label ? '，' + A.label : '') + (A.why ? '\n' + A.why : '') : '', v && v.top.length ? '昨天最多人看的' + v.top.map(x => '\n' + n0(x.v) + '　' + x.t).join('') : '', X.map(x => '・' + x.t + (x.s ? '，' + x.s : '')).join('\n'), p ? '今天的英文：' + (p.zh || p.title) + '\n' + APP + '#en' : '', g && g.t !== head ? g.t : ''].filter(Boolean).join('\n\n');
-  return { subject, html, text, blocks: H.length };
+  return { subject, html, text, blocks: N };
 }
 
 async function run() {
@@ -115,11 +128,13 @@ async function run() {
     env.SEND_API_KEY ? soft('觀看', () => sheet(env, { api: 'adminReach' }).then(ok)) : null, env.SEND_API_KEY ? soft('訂閱人數', () => sheet(env, { api: 'adminOverview' }).then(ok)) : null, env.GH_TOKEN ? soft('自動工作', () => jobRuns({ MAIL_DISPATCH_TOKEN: env.GH_TOKEN })) : null, soft('76 人', () => get(NBA)), soft('匯率', () => aud().then(ok))]);
   const e = read('state/english.json'), fb = e.feedback || {}, picks = (e.picks || []).filter(p => !fb[p.id] || (fb[p.id].v == null ? fb[p.id] : fb[p.id].v) >= 0);
   const today = dayIn(Date.now()), hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: MEL, hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
-  const m = build({ app: c && c.app, rows: c && c.rows, picks, reach, over, db: read('data/learning/views.json'), jobs, nba, fx, today, hour });
+  const D = { app: c && c.app, rows: c && c.rows, picks, reach, over, db: read('data/learning/views.json'), jobs, nba, fx, today, hour }, m0 = build(D);
+  // 封面讀不到就整排不放圖，不要出現破圖
+  const pics = [...m0.html.matchAll(/<img src="([^"]+oardefault[^"]*|[^"]+fbcdn[^"]*)"/g)].map(x => x[1].replace(/&amp;/g, '&')), good = (await Promise.all(pics.map(u => fetch(u, { signal: AbortSignal.timeout(15e3) }).then(r => r.ok, () => false)))).every(Boolean), m = good ? m0 : build({ ...D, noimg: true });
   if (!m.blocks) throw new Error('每一份資料都讀不到，不寄空的信');
   if (env.DRY) { fs.writeFileSync(env.DRY, m.html); console.log('存好了，沒有寄'); return; }
   const to = fs.readFileSync(new URL('tool/send_mail.js', root), 'utf8').match(/const ADMIN = '([^']+)'/)[1];
-  await require('nodemailer').createTransport({ service: 'gmail', auth: { user: env.GMAIL_USER, pass: env.GMAIL_APP_PASSWORD } }).sendMail({ from: { name: '後台', address: env.GMAIL_USER }, to, subject: m.subject, text: m.text, html: m.html });
+  await require('nodemailer').createTransport({ service: 'gmail', auth: { user: env.GMAIL_USER, pass: env.GMAIL_APP_PASSWORD } }).sendMail({ from: { name: NAME, address: env.GMAIL_USER }, to, subject: m.subject, text: m.text, html: m.html });
   console.log('寄好了，' + m.blocks + ' 塊');
 }
 if (process.argv[1] && import.meta.url.endsWith('/' + process.argv[1].split(/[\\/]/).pop())) run().catch(e => { console.error('沒寄出去：' + String(e.message).slice(0, 200)); process.exit(1); });

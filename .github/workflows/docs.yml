@@ -135,7 +135,7 @@ jobs:
         run: node tool/test_admin_assistant.mjs
       - name: 總覽同步用的 API（讀過、放掉）
         run: node tool/test_boss_state.mjs
-      - name: 總覽每天早上的後台報告（不寄信、不連網路）
+      - name: 每天早上的信「昨天的成績」（不寄信、不連網路）
         run: node tool/test_boss_mail.mjs
       - name: 澳幣匯率（後台和早上的報告共用，不連網路）
         run: node tool/test_aud.mjs

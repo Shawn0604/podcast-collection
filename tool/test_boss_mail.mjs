@@ -1,6 +1,6 @@
 // 〈總覽〉每天早上的後台報告：node tool/test_boss_mail.mjs（不寄信、不連網路，公司和標題都是假的）
 import assert from 'node:assert/strict';
-import { build, numbers, game, todo, MAX_BLOCKS } from './boss_mail.mjs';
+import { NAME, build, numbers, game, todo, MAX_BLOCKS } from './boss_mail.mjs';
 const T = '2026-12-29', H = 3600e3, NOW = Date.parse('2026-12-29T06:35:00+11:00'), AT = NOW - 6e5;  // 星期二
 const post = (date, title, n, platform = 'facebook', item = title) => ({ date, title, platform, item, type: 'video', views: n, url: 'https://example.com/' + platform + '/' + encodeURIComponent(item) });
 const snap = (published, title, snaps, platform = 'facebook') => [platform + '|' + title, { date: published.slice(0, 10), published, platform, title, url: 'https://example.com/', snaps }];
@@ -34,18 +34,23 @@ const run = (...c) => ({ jobs: { 'reach.yml': c.map(x => x ? { status: 'complete
 assert.equal(todo([], run('failure', 'success'), S, T, 6).length, 1); assert.equal(todo([], run('success', 'failure'), S, T, 6).length, 0); assert.equal(todo([], run(null, 'failure'), S, T, 6).length, 0); assert.equal(todo([], { jobs: { 'reach.yml': { error: 'x' } } }, S, T, 6).length, 0);
 // 整封信
 const picks = [{ id: 'abc', zh: '英文標題', why: '介紹', seg: 1 }], all = { picks, reach, db, over, nba, today: T, now: NOW, rows: [row('2026-12-26', '未回覆')], app: {} };
-let m = build(all); assert.equal(m.subject, '昨天 4,600 次觀看，追蹤 +23'); assert.equal(m.blocks, 4); assert.ok(m.blocks <= MAX_BLOCKS);
-assert.ok(m.html.includes('爆紅 &lt;一&gt;') && !m.html.includes('爆紅 <一>')); assert.match(m.html, /前一天 1,200/); assert.match(m.html, /12\/25 發的/); assert.match(m.html, /墨爾本 06:25/);
+let m = build(all); assert.equal(m.subject, '4,600 次觀看，追蹤 +23'); assert.equal(m.blocks, 4); assert.ok(m.blocks <= MAX_BLOCKS);
+assert.ok(m.html.includes('爆紅 &lt;一&gt;') && !m.html.includes('爆紅 <一>')); assert.match(m.html, /前天 1,200/); assert.match(m.html, /12\/25 發的/); assert.match(m.html, /墨爾本 06:25/);
 assert.ok(!/undefined|NaN|null|。|供應鏈分析|一切正常/.test(m.html + m.text + m.subject));
 const order = (h, ...t) => t.map(x => h.indexOf(x)).every((x, i, a) => x >= 0 && (!i || x > a[i - 1]));
-assert.ok(order(m.html, '早上五分鐘</span>', 'Facebook 追蹤', '早晨日報</span>', '昨晚那支動畫', '昨天最多人看的', '今天的英文', '本季 20 勝'));
-// 澳幣匯率放在第一塊裡，不另外佔一塊；讀不到就不出現
+assert.ok(order(m.html, '早上五分鐘</p>', '4,600</p>', '日報讀者', '昨天最多人看的', '早晨日報</p>', '昨晚那支動畫', '今天的英文', '本季 20 勝'));
+assert.equal(NAME, '昨天的成績'); assert.ok(!/後台/.test(m.html + m.text + m.subject));  // 使用者 2026-12-30：「後台 這個詞讓我很不想點進去」
+// 封面：三支都有才排一排；少一張或讀不到就一行一支，不出現破圖
+assert.ok(!/oardefault/.test(m.html)); { const r = { ...reach, posts: reach.posts.map(p => ({ ...p, thumb: p.platform === 'facebook' ? 'https://scontent.fbcdn.net/' + encodeURIComponent(p.item) + '.jpg' : '' })) }, w = build({ ...all, reach: r }); assert.equal((w.html.match(/<img src="https:\/\/(i\.ytimg\.com\/vi\/[^"]*oardefault|scontent)/g) || []).length, 3); assert.ok(!/oardefault|fbcdn/.test(build({ ...all, reach: r, noimg: true }).html)); }
+assert.equal(build({ ...all, db: { posts: {} } }).subject, '1,500 次觀看，追蹤 +23');
+// 澳幣匯率和早晨日報並排，合起來一塊；讀不到就不出現
 const fx = { ok: true, price: 21.55, bank: '國泰世華', sig: 'low', label: '相對便宜', why: '比 30 天平均便宜 0.6%' };
-assert.ok(!/澳幣/.test(m.html)); m = build({ ...all, fx }); assert.equal(m.subject, '昨天 4,600 次觀看，追蹤 +23｜澳幣 21.55 便宜'); assert.equal(m.blocks, 4); assert.ok(order(m.html, '早晨日報</span>', '澳幣匯率</span>', '21.55', '相對便宜', '昨天最多人看的')); assert.ok(m.text.includes('澳幣 21.55，相對便宜'));
-assert.equal(build({ ...all, fx: { ...fx, sig: 'mid', label: '普通' } }).subject, '昨天 4,600 次觀看，追蹤 +23｜澳幣 21.55'); m = build({ fx, today: T, now: NOW }); assert.equal(m.subject, '澳幣 21.55 便宜'); assert.equal(m.blocks, 1); assert.ok(!/undefined|NaN/.test(m.html + m.text)); assert.equal(build({ fx: { ok: false }, today: T, now: NOW }).blocks, 0);
-m = build({ ...all, rows: [row('2026-12-27', '面試')], nba: null }); assert.equal(m.subject, '有 1 家公司回覆你｜昨天 4,600 次觀看，追蹤 +23'); assert.ok(order(m.html, '打開信箱', 'Facebook 追蹤'));  // 有公司回覆排第一
+{ const w = build({ ...all, fx: { ...fx, pos: 21, per: [{ d: 365, lo: 21.11, hi: 23.16 }] } }); assert.ok(order(w.html, 'width:21%', '21.11', '23.16', '一年最低到最高')); }
+assert.ok(!/澳幣/.test(m.html)); m = build({ ...all, fx }); assert.equal(m.subject, '4,600 次觀看，追蹤 +23｜澳幣 21.55 便宜'); assert.equal(m.blocks, 4); assert.ok(order(m.html, '昨天最多人看的', '早晨日報</p>', '澳幣</p>', '21.55', '相對便宜', '今天的英文')); assert.ok(m.text.includes('澳幣 21.55，相對便宜'));
+assert.equal(build({ ...all, fx: { ...fx, sig: 'mid', label: '普通' } }).subject, '4,600 次觀看，追蹤 +23｜澳幣 21.55'); m = build({ fx, today: T, now: NOW }); assert.equal(m.subject, '澳幣 21.55 便宜'); assert.equal(m.blocks, 1); assert.ok(!/undefined|NaN/.test(m.html + m.text)); assert.equal(build({ fx: { ok: false }, today: T, now: NOW }).blocks, 0);
+m = build({ ...all, rows: [row('2026-12-27', '面試')], nba: null }); assert.equal(m.subject, '有 1 家公司回覆你｜4,600 次觀看，追蹤 +23'); assert.ok(order(m.html, '打開信箱', '4,600</p>'));  // 有公司回覆排第一
 assert.equal(build({ ...all, rows: [row('2026-12-27', '面試')], jobs: run('failure') }).blocks, MAX_BLOCKS);  // 全部都有也不超過
 assert.match(build({ ...all, reach: { ...reach, morning: { posts: [], audience: [{ date: T, value: 0 }] } } }).html, /昨天沒有發動畫/);
 for (const k of ['picks', 'reach', 'db', 'over', 'nba', 'rows', 'app']) { const x = build({ ...all, [k]: null }); assert.ok(x.subject && x.blocks && !/undefined|NaN|Invalid/.test(x.html + x.text + x.subject), k); }  // 哪一份讀不到都寄得出去
 assert.equal(build({ today: '2026-12-30' }).blocks, 0);
-console.log('後台報告測試通過');
+console.log('早上的信測試通過');

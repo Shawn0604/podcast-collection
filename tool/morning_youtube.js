@@ -69,7 +69,7 @@ async function save(env, api, file) {
 // 寄給自己（收件人同早上的後台報告）；repo 的執行紀錄是公開的，連結不印出來
 async function mail(env, u) {
   const to = fs.readFileSync(path.join(__dirname, 'send_mail.js'), 'utf8').match(/const ADMIN = '([^']+)'/)[1], P = 'margin:0 0 14px;font-size:16px;line-height:26px;color:#1C1E1D';
-  await require('nodemailer').createTransport({ service: 'gmail', auth: { user: env.GMAIL_USER, pass: env.GMAIL_APP_PASSWORD } }).sendMail({ from: { name: '後台', address: env.GMAIL_USER }, to, subject: '早晨日報 YouTube：頻道開好後按這裡允許',
+  await require('nodemailer').createTransport({ service: 'gmail', auth: { user: env.GMAIL_USER, pass: env.GMAIL_APP_PASSWORD } }).sendMail({ from: { name: '早晨日報', address: env.GMAIL_USER }, to, subject: '早晨日報 YouTube：頻道開好後按這裡允許',
     text: '用筆電打開這個連結，選「早晨日報」，按允許\n\n' + u,
     html: '<div style="max-width:560px;margin:0 auto;padding:24px 16px;font-family:-apple-system,\'PingFang TC\',\'Microsoft JhengHei\',sans-serif"><p style="' + P + '">用筆電點，手機點會接不回來</p><p style="margin:0 0 18px"><a href="' + u.replace(/&/g, '&amp;') + '" style="display:inline-block;padding:12px 22px;border-radius:10px;background:#0F3D2E;color:#fff;font-size:16px;font-weight:600;text-decoration:none">連接早晨日報 YouTube</a></p><p style="' + P + '">1　選 fiveminute.brief，再選「早晨日報」頻道<br>2　看到「Google 尚未驗證」按進階，再按前往<br>3　全部打勾，按允許</p></div>' });
 }
