@@ -62,6 +62,8 @@ jobs:
         run: node tool/test_supply.js
       - name: 供應鏈分析發 Facebook 的測試（排程、換稿、留言、不重複發）
         run: node tool/test_supply_fb.js
+      - name: 供應鏈動畫的檢查（旁白和畫面對得上、數字在文章裡、沒有壞掉的畫面）
+        run: node tool/test_film.js
       - name: 供應鏈分析圖文規範測試（規範和畫圖程式一致、圖都在）
         run: node tool/test_supply_style.js
       - name: 起號成長排行的測試

@@ -10,3 +10,6 @@ _pin/
 
 # Python 跑測試、做影片時產生的暫存檔
 __pycache__/
+
+# 供應鏈動畫輸出的暫存（tool/film.js）
+film_out/

@@ -48,6 +48,11 @@
 | [watch.js](watch.js) | [watch.yml](../.github/workflows/watch.yml) | 追蹤頻道的新片整理（2026-12-20）：`data/watch/channels.json` 的頻道發新片 → Gemini 直接看影片做筆記，存 `notes/watch/raw/` 等查證撰稿（2026-12-28 起文章由雲端排程寫，見 supply_draft.js）；`tell` 私訊剛排好的文章，`due` 檢查該上線的上了沒。見 [docs/watch.md](../docs/watch.md) |
 | [supply_fb.js](supply_fb.js) | [watch.yml](../.github/workflows/watch.yml) | 每天一支供應鏈動畫排進「早晨日報」粉專，台北 18:00 發（2026-12-30 起只發動畫，文章只放網站；`settings.fb.film`），發出後補上資料來源的留言；`next` 印今天要發哪一篇，雲端排程先核對有沒有過期 |
 | [morning_video.js](morning_video.js) | [watch.yml](../.github/workflows/watch.yml)、[morning_video.yml](../.github/workflows/morning_video.yml)（手動） | 供應鏈動畫的影片上傳（supply_fb.js 用），還有列出、取消「早晨日報」的排程 |
+| [film.js](film.js) | [film.yml](../.github/workflows/film.yml) | 供應鏈動畫：共用的零件、換場、字幕和輸出，每一支的畫面寫在 `notes/watch/film/影片ID/film.js`；`stills` 截圖看畫面 |
+| [film_voice.py](film_voice.py) | [film.yml](../.github/workflows/film.yml) | 動畫的旁白：微軟免費的台灣男聲（edge-tts），一段一段做、連不上就重試，不用 Gemini |
+| [film_audio.py](film_audio.py) | [film_render.sh](film_render.sh) | 動畫的底音和音效，程式合成的，旁白的時候變小聲 |
+| [film_render.sh](film_render.sh) | [film.yml](../.github/workflows/film.yml) | 配音做好以後輸出影片和封面，檢查長度 |
+| [test_film.js](test_film.js) | [docs.yml](../.github/workflows/docs.yml) | 動畫的檢查：旁白和畫面對得上、字不會超出去、數字在文章裡、沒有壞掉的畫面 |
 | [supply_draft.js](supply_draft.js) | Claude 雲端排程「供應鏈研究」（[routine/supply-prompt.txt](../routine/supply-prompt.txt)） | 供應鏈分析的撰稿工具（2026-12-28）：`next` 印下一支要寫的、`check` 檢查格式、數字出處、查證紀錄的四塊和第一手原文、結尾有沒有重複、`done` 檢查通過才排上線日 |
 | [supply_art.js](supply_art.js) | [watch.yml](../.github/workflows/watch.yml)、本機手動 | 供應鏈分析的畫圖工具（2026-12-28）：照 `notes/watch/pics/影片ID/draw.json` 畫，一次輸出網站的橫式、文章封面和 FB、YouTube 的正方形（`social/`）；字太多、字疊在一起、數字查不到出處就停下來。加 `--out 資料夾` 只看樣子。要用 Chrome 和 Noto Serif TC、Noto Sans TC（雲端是 fonts-noto-cjk） |
 | [supply_kinds.js](supply_kinds.js) | supply_art.js | 九種固定版型和 24 種道具，寫法在檔案開頭；示範圖在 `notes/watch/pics/_kinds/`，後台〈製作方式〉看得到 |

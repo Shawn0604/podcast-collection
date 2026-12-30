@@ -1,0 +1,86 @@
+# 供應鏈動畫輸出（使用者 2026-12-30：「我是希望一天一個動畫」）：notes/watch/film/影片ID/ 的 script.json（旁白）、film.js（畫面）、post.txt（貼文）推上來，
+# 這裡配音（微軟免費男聲，不用 Gemini）→ 輸出影片 → 放 Release（tag film-影片ID-指紋）→ 寫 ready.json 推回 main → 叫 watch.yml 排進「早晨日報」。不寫 state/，不碰早上五分鐘的流程
+# 那個男聲常常連不上，一次最多等 4 小時，做好的句子存在快取；還沒做好的，每 6 小時再接著做，沒有待辦就幾秒結束
+name: film
+
+on:
+  push:
+    branches: [main]
+    paths: ['notes/watch/film/*/script.json', 'notes/watch/film/*/film.js', 'notes/watch/film/*/post.txt']
+  schedule:
+    - cron: '40 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write   # 觸發 watch.yml 排進粉專
+
+concurrency:
+  group: film
+  cancel-in-progress: false
+
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 有沒有要做的
+        id: todo
+        run: |
+          id=$(node tool/film.js pending | head -1)
+          echo "id=$id" >> "$GITHUB_OUTPUT"; echo "要做的：${id:-沒有}"
+          if [ -n "$id" ]; then echo "v=$(node tool/film.js hash "$id")" >> "$GITHUB_OUTPUT"; fi
+      - name: 裝工具
+        if: ${{ steps.todo.outputs.id != '' }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk ffmpeg >/dev/null
+          pip install -q edge-tts==7.3.1 numpy scipy
+          (cd tool/explainer && npm install --no-audit --no-fund --silent)
+      - name: 做好的句子
+        if: ${{ steps.todo.outputs.id != '' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: film_out
+          key: film-voice-${{ steps.todo.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: film-voice-${{ steps.todo.outputs.id }}-
+      - name: 配音
+        id: voice
+        if: ${{ steps.todo.outputs.id != '' }}
+        env:
+          ID: ${{ steps.todo.outputs.id }}
+        run: python tool/film_voice.py "$ID" 240
+      - name: 存做好的句子
+        if: ${{ always() && steps.todo.outputs.id != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: film_out
+          key: film-voice-${{ steps.todo.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: 輸出影片、放 Release
+        if: ${{ steps.todo.outputs.id != '' }}
+        env:
+          ID: ${{ steps.todo.outputs.id }}
+          V: ${{ steps.todo.outputs.v }}
+        run: |
+          bash tool/film_render.sh "$ID"
+          tag="film-$ID-$V"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --latest=false --title "早晨日報動畫 $ID" --notes "供應鏈動畫（.github/workflows/film.yml）"
+          gh release upload "$tag" film_out/video.mp4 film_out/thumb.jpg --clobber
+          node tool/film.js ready "$ID" "$tag"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "notes/watch/film/$ID/ready.json"
+          git diff --cached --quiet || git commit -q -m "動畫做好了：$(head -1 "notes/watch/film/$ID/post.txt")"
+          git config merge.watch.driver 'node tool/watch.js merge %O %A %B'
+          for i in 1 2 3; do
+            if git pull --rebase -q && git push -q; then gh workflow run watch.yml --ref main; if [ -n "$(node tool/film.js pending)" ]; then gh workflow run film.yml --ref main; fi; exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          echo '推不回 main，下次再試'; exit 1
