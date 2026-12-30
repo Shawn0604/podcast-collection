@@ -854,6 +854,33 @@
    "target": "1.5",
    "status": "proposed",
    "created": "2026-12-28"
+  },
+  {
+   "id": "G-2026-12-30-1",
+   "title": "片尾追蹤卡",
+   "stage": "follow",
+   "type": "build",
+   "impact": "中",
+   "effort": "低",
+   "ice": [
+    5,
+    5,
+    9
+   ],
+   "why": "看完的人多一個按追蹤的提醒，看每千人追蹤有沒有變高",
+   "why_more": "使用者 2026-12-30 上線（commit ce8c79ed，docs/shorts-v6.md〈追蹤卡〉）：旁白念完跳一張「追蹤 早上五分鐘」約 2 秒，獨立短片從 12/30 傍晚起、早上完整版從 12/31 起（tool/explainer/voice.py FOLLOW_FROM）。上線前 7 天 FB 中文影片 40 支、2.8 萬人看到、41 位追蹤，每千人 1.4（data/learning/table.json follow_rate 7d|zh|all，12/30 快照）；拿掉觸及 3,000 以上的爆片約 0.9（12/23–12/29，21,221 人、18 位）。追蹤大多來自爆片，比的時候爆片和非爆片分開看。2026-12-30 成長迭代補進清單，好在到期時收結果",
+   "action": "影片片尾加一張追蹤卡（使用者已上線），清單只負責到期收結果",
+   "metric": "FB 每千人追蹤",
+   "baseline": "1.4",
+   "target": "1.7",
+   "metric_note": "data/learning/table.json follow_rate 7d|zh|all 和 7d|zh|clip，1/13 對照 12/23–12/29；同時看拿掉觸及 3,000 以上的那組，高 20% 以上才算有效",
+   "status": "measuring",
+   "created": "2026-12-30",
+   "started": "2026-12-30",
+   "started_by": "user",
+   "done": "2026-12-30",
+   "check_on": "2027-01-13",
+   "done_note": "使用者 2026-12-30：早上五分鐘影片最後跳一張追蹤卡，短片長度不變、不用語音額度"
   }
  ]
 }
