@@ -28,13 +28,9 @@ const arrow = (x0, y0, x1, y1, k, c = C.amber[1], w = 6) => { if (k <= 0) return
 const panel = (x, y, w, h, o = 1, c = '#1B2540', s = '#3A466A') => G(o, `<rect x="${n1(x)}" y="${n1(y)}" width="${w}" height="${h}" rx="22" fill="${c}" stroke="${s}" stroke-width="2.5"/>`);
 const machine = (w, x, y, z, c, s = 1.2) => w.box(x, y, z, s, s, s * 1.12, c) + w.poly([[x + s * .18, y + s, z + s * .46], [x + s * .82, y + s, z + s * .46], [x + s * .82, y + s, z + s * .88], [x + s * .18, y + s, z + s * .88]], c === C.grey ? '#4A5570' : '#5A3A0C');
 
-// 片尾（使用者 2026-12-30：「最後面跟早上五分鐘一樣，打上追蹤 早晨日報 但不出聲音」）：最後一段收掉，粉專的印章和「追蹤 早晨日報」，沒有旁白也沒有音效。每一支都一樣，改這裡要把 END_V 加 1 才會重做
-const END = 3, END_V = 1;
-function ending(e) {  // e＝片尾開始後幾秒
-  const a = seg(e, .05, .85), b = seg(e, .4, 1.2), ch = (x, y, q) => txt(x, y, 104, '#FBF6EA', SE, q, 'middle');
-  return G(a, `<rect x="-130" y="-130" width="260" height="260" rx="20" fill="#9B2C2A"/><rect x="-117" y="-117" width="234" height="234" rx="12" fill="none" stroke="#FBF6EA" stroke-width="2.5" opacity=".75"/>` + ch(56, -18, '早') + ch(56, 92, '晨') + ch(-56, -18, '日') + ch(-56, 92, '報'), `translate(540 ${n1(560 + (1 - a) * 18)})`)
-    + G(b, txt(540, 850, 72, C.text, SE, '追蹤 早晨日報', 'middle') + txt(540, 922, 36, C.sub, SR, '每天一支，看懂一條供應鏈', 'middle'), `translate(0 ${n1((1 - b) * 14)})`);
-}
+// 片尾（使用者 2026-12-30：「最後面跟早上五分鐘一樣，打上追蹤 早晨日報 但不出聲音」）：最後的畫面留著，旁白念完以後字幕的位置換成這句，沒有旁白也沒有音效。每一支都一樣，改這裡要把 END_V 加 1 才會重做
+const END_TEXT = '追蹤「早晨日報」', END_V = 2;
+const ending = e => G(seg(e, 0, .5), txt(540, 1240, 46, C.text, SB, END_TEXT, 'middle'));  // e＝字幕收掉後幾秒
 
 function load(id) {
   const dir = path.join(ROOT, 'notes/watch/film', id), S = JSON.parse(fs.readFileSync(path.join(dir, 'script.json'), 'utf8')), vf = path.join(OUT, 'voice.json');
@@ -44,7 +40,8 @@ function load(id) {
   const F = require(path.join(dir, 'film.js'))(k);
   let t = .5; V.forEach((v, i) => { ST.push(t); t += v.end + (F.gap[i] == null ? .8 : F.gap[i]); });
   if (F.sets.length !== V.length || F.head.length !== V.length) throw new Error('畫面、標題的段數要和旁白稿一樣');
-  const EN = Math.ceil(t * 10) / 10; return { F, V, ST, at: k.at, EN, DUR: Math.round((EN + END) * 10) / 10 };
+  const n = V.length - 1, EN = ST[n] + V[n].end + .5; t = Math.max(t, EN + 2.6);  // 片尾至少看得到 2.6 秒
+  return { F, V, ST, at: k.at, EN, DUR: Math.ceil(t * 10) / 10 };
 }
 function frame(m, T) {
   const { F, V, ST } = m; let s = '', c = '';
@@ -55,8 +52,8 @@ function frame(m, T) {
     let e = b, j = i; while (F.head[j + 1] && F.head[j + 1].join() === h.join()) { j++; e = j < F.head.length - 1 ? ST[j + 1] - .4 : 1e9; }
     const k = Math.min(i ? seg(T, a, a + .6) : 1, 1 - seg(T, e - .35, e)); c += G(k, h.map((l, n) => txt(66, 142 + n * 84, 64, C.text, SE, F.hot ? l.replace(F.hot, x => `<tspan fill="${C.amber[0]}">${x}</tspan>`) : l)).join(''), `translate(0 ${n1((1 - (i ? seg(T, a, a + .7) : 1)) * 16)})`); });
   V.forEach((v, i) => v.ph.forEach((p, j) => { const a = ST[i] + p[0] - .05, b = j < v.ph.length - 1 ? ST[i] + v.ph[j + 1][0] - .05 : ST[i] + v.end + .35; if (T >= a && T < b) c += txt(540, 1240, 40, C.text, SB, p[1], 'middle'); }));
-  const g = T - m.EN, o = 1 - seg(g, -.35, .35); if (g > -.4) { s = G(o, s); c = G(o, c); }
-  c += G(o, txt(66, 1312, 26, '#7F8AA5', SR, F.src) + txt(W - 66, 1312, 26, C.sub, SB, '早晨日報', 'end')) + (g > 0 ? ending(g) : '');
+  c += ending(T - m.EN);
+  c += txt(66, 1312, 26, '#7F8AA5', SR, F.src) + txt(W - 66, 1312, 26, C.sub, SB, '早晨日報', 'end');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><filter id="bl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="12"/></filter><radialGradient id="gl"><stop offset="0" stop-color="${AMB}" stop-opacity=".2"/><stop offset="1" stop-color="${AMB}" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="${C.bg}"/><ellipse cx="540" cy="760" rx="640" ry="420" fill="url(#gl)"/>${s}${c}</svg>`;
 }
 
@@ -100,4 +97,4 @@ async function main([mode, id, a, b]) {
   } finally { await br.close(); }
 }
 if (require.main === module) main(process.argv.slice(2)).catch(e => { console.error(e.message); process.exit(1); });
-module.exports = { ending, END, load, frame, hash, pending };
+module.exports = { ending, load, frame, hash, pending };
