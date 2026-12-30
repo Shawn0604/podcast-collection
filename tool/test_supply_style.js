@@ -10,7 +10,9 @@ assert.ok(!words.includes('。') && !/\{\w+\}/.test(words), '有句號，或有�
 // 配色、尺寸跟畫圖程式一樣
 assert.deepStrictEqual(raw.color.map(c => c[1]).sort(), Object.keys(A.COLOR).sort());
 const size = k => A.SIZE[k].join(' × '), place = t => s.places.find(p => p.t === t).size;
-assert.ok(place('網站').includes(size('web')) && place('網站').includes(size('cover')) && place('Facebook').includes(size('social')));
+assert.ok(place('網站').includes(size('web')) && place('網站').includes(size('cover')) && place('YouTube 圖文貼文').includes(size('social')));
+const fm = /W = (\d+), H = (\d+)/.exec(fs.readFileSync(path.join(root, 'tool/film.js'), 'utf8'));  // 粉專發動畫（2026-12-30）
+assert.ok(place('Facebook').includes(fm[1] + ' × ' + fm[2]));
 // 規範列的版型就是程式有的版型，順序和示範圖一樣，題目類型用的圖都存在
 const demo = A.load(A.DEMO), kinds = demo.map(p => p.kind);
 assert.deepStrictEqual(s.charts.map(c => c.kind), kinds);

@@ -42,7 +42,7 @@ const SLOTS = {
   // 12/19 起傍晚不發完整版，改成獨立短片（rules.js 的 SOLO_FROM，〈今天〉那一列也是這樣判斷）
   shortB: { name: '傍晚影片', kind: 'video', ok: d => d < SOLO_FROM, at: d => tzAt(d, d >= '2026-12-14' && d < '2026-12-17' ? 18 : 17, 0, TPE), hrs: 4, from: SHORT_B_FROM, keys: d => liveOn((() => SHORT_B)(d), d), sub: '中文短影音' },
   // 供應鏈分析：每天一篇（tool/supply_fb.js，使用者 2026-12-28）。用 FB 自己的排程準時發，紀錄要等 watch.yml 下一次跑才寫，所以多等幾小時
-  supply: { name: '供應鏈分析', kind: 'post', at: d => tzAt(d, 18, 0, TPE), hrs: 5, from: '2026-12-28', keys: () => [['facebook-supply', 'Facebook']], sub: d => d >= '2026-12-30' ? '發到早晨日報的動畫' : '發到 Facebook 的文章' },
+  supply: { name: '供應鏈分析', kind: 'post', at: d => tzAt(d, 18, 0, TPE), hrs: 5, from: '2026-12-28', keys: () => [['facebook-supply', 'Facebook']], sub: d => d >= '2026-12-30' ? '一天一支，講懂一條供應鏈' : '發到 Facebook 的文章' },
   // 精華 5：12/4 以前是傍晚那支的第 2 段（隔天 3 點）；12/5 沒有；12/6 起是傍晚那支的第 1 段（完整版發出 45 分鐘後）
   // 12/17 起：傍晚那支第 1 段，完整版發出 45 分鐘後（約 18 點）；12/16 那支的第 1 段沒有時段（12/17 換成 12/03 的排法，隔天一大早改發第 2、3 段）
   clip5: { name: '精華 5', kind: 'clip', until: '2026-12-14', again: CLIPS2_FROM, at: d => d >= '2026-12-21' ? tzAt(d, 20, 0, TPE) : d >= '2026-12-17' ? tzAt(d, 18, 0, TPE) : d >= CLIPS2_FROM ? tzAt(dayShift(d, 1), d >= CLIPS3_FROM ? 3 : 6, 0, TPE) : d >= CLIPS8_FROM ? tzAt(d, d >= SCHED7_FROM ? 19 : 18, 0, TPE) : tzAt(dayShift(d, 1), 3, 0, TPE), hrs: 3, from: SHORT_B_FROM, ok: d => d !== '2026-12-05' && d !== '2026-12-16', keys: d => liveOn((() => CLIPS)(d), d), sub: subB },
@@ -54,7 +54,7 @@ const SLOTS = {
 };
 const SLOT_ORDER = Object.keys(SLOTS);
 // 顯示的名字：短片照稿子日期叫「獨立短片 n」或「精華 n」（rules.js 的 clipName），其他就是 name
-const slotName = (id, d) => { const n = (/^clip(\d+)$/.exec(id) || [])[1]; return n ? clipName(Number(n), soloClip(n, d)) : SLOTS[id].name; };
+const slotName = (id, d) => { const n = (/^clip(\d+)$/.exec(id) || [])[1]; return n ? clipName(Number(n), soloClip(n, d)) : id === 'supply' && d >= '2026-12-30' ? '早晨日報動畫' : SLOTS[id].name; };
 const subOf = (S, d) => typeof S.sub === 'function' ? S.sub(d) : S.sub;
 // 社群紀錄：新的 overview 有 events（每次發文一筆）；舊的只有每期每平台一格（time 是台北 MM/dd HH:mm），先用它頂著
 function socialEvents(o) {

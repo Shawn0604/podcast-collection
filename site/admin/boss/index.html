@@ -9,7 +9,7 @@
   - 五個分頁：今天（時間表）、數據（早上五分鐘＋供應鏈分析）、求職、英文、勵志。
   - 在 /admin 底下，和後台一樣由 Cloudflare Access 擋住，只有擁有者進得來。
   - 時間表：/admin/timeline.js 的 dayTimeline（和後台〈發文時間表〉同一份排程與判斷），資料是 /admin/api/overview（社群紀錄、寄送紀錄）＋ reach（標題、觀看）。
-    供應鏈分析（網站 /supply/ 的文章，12-30 起發到早晨日報粉專）讀 /admin/api/morning。排程失敗的工作（/admin/api/jobs）列在最上面，可以直接重跑（POST /admin/api/rerun）。
+    供應鏈分析（文章放網站 /supply/，12-30 起早晨日報粉專一天一支動畫）讀 /admin/api/morning。排程失敗的工作（/admin/api/jobs）列在最上面，可以直接重跑（POST /admin/api/rerun）。
   - 求職：/admin/api/career（後台代讀「求職投遞紀錄」試算表，帶 CAREER_KEY 才有每一筆紀錄）。
   - 英文：每天一支短聽力（/admin/api/english，tool/english.js 換），喜歡／不對味 POST 回去調口味。
   - 勵志：2026-12-23 從使用者 3849 支抖音收藏裡挑出來、講得出結論的（motivation.json，靜態檔，一樣在 Access 後面），一次一張字卡，每天一張新的。
@@ -543,7 +543,10 @@ function todayItems(now) {
       else if (it.views != null) sub += '・' + num(it.views) + ' 觀看';
       else if (okP.length) sub += '・' + okP.join('・');
       else if (it.pfs.length) sub += '・' + it.pfs.map(p => p.label).join('・');
-      out.push({ t: it.t, name: S.kind === 'clip' ? '短片' : S.name, sub, st: it.st });
+      // 早晨日報的動畫：標題和做到哪裡照〈供應鏈分析〉的資料
+      const F = it.id === 'supply' && D.morning && D.morning.films, fx = F && (F.now.find(v => v.day === zDay(it.t, TPE)) || F.next.find(v => v.at && parseT(v.at) === it.t));
+      if (F && it.views == null) sub = fx ? fx.head + (fx.state === 'making' ? '・還在做' : fx.state === 'off' ? '・不發這支' : '') : '還沒有做好的動畫';
+      out.push({ t: it.t, name: S.kind === 'clip' ? '短片' : slotName(it.id, it.d), sub, st: fx && fx.state === 'posted' ? 'ok' : it.st });
     });
   }
   // 供應鏈分析：每天台北 07:00 一篇，放在網站 /supply/；posts＝網站上真的有的，scheduled＝排好還沒上線的
@@ -1243,11 +1246,12 @@ function cardMo(cls) {
   return '<div class="wc warm mo-k mo-d ' + cls + '"><div class="wc-h"><h2>今天的勵志</h2><a href="#mo">更多</a></div><h3>' + esc(p.t) + '</h3>' + moPs(p) + '</div>';
 }
 function cardSupply(cls) {
-  const m = D.morning, h = '<div class="wc ' + cls + '"><div class="wc-h"><h2>供應鏈新文章</h2><a href="/admin/#mposts">' + (m ? '近 7 天 ' + weekPosts(m.posts || []) + ' / ' + GOALS.supply + ' 篇' : '全部') + '</a></div>';
+  const m = D.morning, h = '<div class="wc ' + cls + '"><div class="wc-h"><h2>供應鏈分析</h2><a href="/admin/#mposts">' + (m ? '近 7 天 ' + weekPosts(m.posts || []) + ' / ' + GOALS.supply + ' 篇' : '全部') + '</a></div>';
   if (!m) return h + wFill('morning') + '</div>';
-  const S = supplyStat(m), nx = S.sc[0];
+  const S = supplyStat(m), nx = S.sc[0], F = m.films, fx = F && (F.now.find(v => v.state === 'set') || F.next[0]);
+  const film = fx ? '<a class="wl" href="/admin/#mhome"><div class="g one">動畫・' + esc(fx.head) + '</div><span class="dot nx">' + (fx.state === 'making' ? '還在做' : when(fx.at)) + '</span></a>' : '';
   const rows = (nx ? ['<div class="wl"><div class="g one">' + esc(nx.head) + '</div><span class="dot nx">' + esc(supplyWhen(nx)) + '</span></div>'] : []).concat(S.posts.slice(0, nx ? 4 : 5).map(p => '<a class="wl" href="' + esc(p.url) + '" target="_blank" rel="noopener"><div class="g one">' + esc(p.head) + '</div><span class="r">' + md(ymd(new Date(parseT(p.at)))) + '</span></a>'));
-  return h + (rows.join('') || '<div class="wempty">還沒有上線的文章</div>') + '</div>';
+  return h + film + (rows.slice(0, film ? 4 : 5).join('') || '<div class="wempty">還沒有上線的文章</div>') + '</div>';
 }
 function cardJob(cls) {
   const c = D.career, m = jm(), h = '<div class="wc ' + cls + '"><div class="wc-h"><h2>求職</h2><a href="#job">打開</a></div>';
