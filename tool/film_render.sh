@@ -10,7 +10,7 @@ printf "file 'p0.mp4'\nfile 'p1.mp4'\nfile 'p2.mp4'\n" > "$o/l.txt"
 ffmpeg -y -loglevel error -f concat -i "$o/l.txt" -i "$o/mix.wav" -map 0:v -map 1:a -c:v copy -af loudnorm=I=-15:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k -shortest -movflags +faststart "$o/video.mp4"
 ffmpeg -y -loglevel error -ss "${2:-6.6}" -i "$o/video.mp4" -frames:v 1 -q:v 2 "$o/thumb.jpg"
 # 長度、聲音都要對，不對就不發
-v=$(ffprobe -v error -select_streams v -show_entries stream=duration -of csv=p=0 "$o/video.mp4"); a=$(ffprobe -v error -select_streams a -show_entries stream=duration -of csv=p=0 "$o/video.mp4")
+v=$(ffprobe -v error -select_streams v -show_entries stream=duration -of default=nw=1:nk=1 "$o/video.mp4" | head -1); a=$(ffprobe -v error -select_streams a -show_entries stream=duration -of default=nw=1:nk=1 "$o/video.mp4" | head -1)
 python - "$v" "$a" "$o/times.json" <<'P'
 import json, sys
 v, a, d = float(sys.argv[1]), float(sys.argv[2]), json.load(open(sys.argv[3]))['DUR']
