@@ -894,7 +894,7 @@ const SCHED = [
   { when: '有回報時', name: '助理私訊', wf: 'health.yml', how: '值班助理、週一週報的回報轉到 Telegram' },
   { when: '20:00、隔天 00:00–16:00', name: '發短片', wf: 'clips.yml', how: '傍晚那批 6 支，一次發一支，隔 3–4 小時；沒發出去 45 分鐘後自動補一次' },
   { when: '每天 05:00', name: '寫早晨日報的文章、做動畫', how: 'Claude 雲端排程：查證、寫一篇放網站 07:00 上線，接著替寫好的文章做一支動畫' },
-  { when: '每 3 小時', name: '找新片、排動畫', wf: 'watch.yml', how: '看追蹤頻道有沒有新片、把文章放上網站、把今天的動畫排進早晨日報粉專（18:00 發）、發完補資料來源的留言，再把同一支傳上早晨日報的 YouTube' },
+  { when: '每 3 小時，台北 18:03、19:00 以後各加一次', name: '找新片、排動畫', wf: 'watch.yml', how: '看追蹤頻道有沒有新片、把文章放上網站、把今天的動畫排進早晨日報粉專（18:00 發）、發完補資料來源的留言，再把同一支傳上早晨日報的 YouTube' },
   { when: '動畫稿推上後', name: '輸出動畫', wf: 'film.yml', how: '配音、畫面、音效合成一支影片，做好才會排進早晨日報；另外每 6 小時檢查一次有沒有漏做的' },
   { when: '每天 21:23 起', name: '挑今天的英文', wf: 'english.yml', how: '半夜到清晨試三次，成功就換；〈聽力〉用' },
   { when: '每天 9:00（墨爾本）', name: '早上的信', wf: 'boss_mail.yml', how: '每天墨爾本 9:00 寄給你' },
@@ -2761,7 +2761,7 @@ async function renderMQueue(force) {
     + '<li>每天最多 ' + (set.per_day || 1) + ' 篇，早上 ' + mSlotTxt(set.post_hour || 7) + ' 起上線，最晚跟當天日報的網站更新一起出現</li>'
     + '<li>同一天有兩支新片時，第二篇自動排到隔天，依此類推</li>'
     + '<li>沒有新片的日子，用兩個頻道的舊片找題目，新片永遠先寫</li>'
-    + (fb && fb.film ? '<li>早晨日報粉專每天 ' + mSlotTxt(fb.hour) + ' 發一支動畫，幾小時內再傳上早晨日報的 YouTube，文章只放網站</li><li>每天清晨寫完文章，接著替一篇寫好的文章做動畫，通常提前一天做好</li><li>動畫講的每一件事，網站上都有同一篇文章，附資料來源</li><li>哪天沒做好就不發，不會拿文章去補</li><li>某一支不想發：在 Meta 商業套件刪掉那則排程，不會再排回去，YouTube 也不會傳</li>' : fb ? '<li>Facebook 每天 ' + mSlotTxt(fb.hour) + ' 發一篇，先寫好的先發，發出前會再查一次內容有沒有過期</li><li>Facebook 發的每一篇，網站和這裡都有同一篇，網站上還沒有的不會發</li><li>哪天沒寫出新的，就用排隊的文章補上，不是供應鏈題目的兩篇排最後</li><li>某一篇不想發：在 Meta 商業套件刪掉那則排程，不會再排回去</li>' : '')
+    + (fb && fb.film ? '<li>早晨日報粉專每天 ' + mSlotTxt(fb.hour) + ' 發一支動畫，大約 20 分鐘內再傳上早晨日報的 YouTube，文章只放網站</li><li>每天清晨寫完文章，接著替一篇寫好的文章做動畫，通常提前一天做好</li><li>動畫講的每一件事，網站上都有同一篇文章，附資料來源</li><li>哪天沒做好就不發，不會拿文章去補</li><li>某一支不想發：在 Meta 商業套件刪掉那則排程，不會再排回去，YouTube 也不會傳</li>' : fb ? '<li>Facebook 每天 ' + mSlotTxt(fb.hour) + ' 發一篇，先寫好的先發，發出前會再查一次內容有沒有過期</li><li>Facebook 發的每一篇，網站和這裡都有同一篇，網站上還沒有的不會發</li><li>哪天沒寫出新的，就用排隊的文章補上，不是供應鏈題目的兩篇排最後</li><li>某一篇不想發：在 Meta 商業套件刪掉那則排程，不會再排回去</li>' : '')
     + '<li>想改寫：跟 Claude 說哪一篇就好，已經排好的貼文會跟著換</li></ul></div>';
   const fbRow = (x, tag, link) => '<li><button type="button" data-read="' + esc(x.slot) + '"><span class="mo-fw">' + mWhen(x.at) + '</span><b>' + esc(x.head) + '</b><span class="tag ' + tag[0] + '">' + tag[1] + '</span><i aria-hidden="true">›</i></button>' + (link || '') + '</li>';
   const fbCard = !fb ? '' : fb.film ? '<h2 class="sp-sec">動畫　<span class="note">每天 ' + mSlotTxt(fb.hour) + '</span></h2>' + (fb.on ? '' : '<div class="card"><p style="margin:0">目前關掉，不會發</p></div>') + filmCard(m) : '<div class="card"><h2>Facebook　<span class="note">' + (FB_PAGE[fb.page] || '早上五分鐘') + '粉專・每天 ' + mSlotTxt(fb.hour) + '</span></h2>' + (fb.on ? '' : '<p>目前關掉，不會發</p>') + '<ul class="mo-fb">'

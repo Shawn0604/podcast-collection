@@ -161,7 +161,7 @@
 
 使用者：「我覺得早晨日報也要放到YOTUBE」「YOUTUBE帳號要不一樣 跟fb同一個概念」→ 和粉專一樣是獨立的頻道，不放進「早上五分鐘」的頻道
 
-- [morning_youtube.js](../tool/morning_youtube.js) 由 watch.yml 叫：Facebook 那支真的發出去以後，把同一支傳上去（1080×1350、3 分鐘內，YouTube 當 Shorts）。所以會比 Facebook 晚一點，看 GitHub 那次幾點跑；在 Meta 刪掉不發的，YouTube 也不會發
+- [morning_youtube.js](../tool/morning_youtube.js) 由 watch.yml 叫：Facebook 那支真的發出去以後，把同一支傳上去（1080×1350、3 分鐘內，YouTube 當 Shorts）。Facebook 台北 18:00 發，Apps Script 的 `filmTick` 在 18:03 以後（最晚約 18:18）叫 watch.yml 傳，19:00 以後再叫一次補漏；GitHub 自己的 18:10 排程常晚好幾小時，只當備援（2026-12-30 第一支因此沒準時上，手動補的）；在 Meta 刪掉不發的，YouTube 也不會發
 - 標題和內文用 `post.txt`，最後換成網站全文的網址；標示 AI 語音。傳過的記在 `state/watch.json` 的 `yt`，同一支不會傳兩次，只補最近 3 天
 - 和早上五分鐘用同一個 Google Cloud 專案（`YOUTUBE_CLIENT_ID`、`YOUTUBE_CLIENT_SECRET`），權杖分開，加密存在 `state/morning_youtube.enc`（用 `THREADS_KEY` 解）。還沒授權就跳過，Facebook 照發
 - 第一次授權，或權杖失效時：先在 YouTube 開好頻道，在使用者的電腦跑 `node tool/morning_youtube.js listen`，授權連結會寄到信箱，在同一台電腦點開（手機點接不回來）、選「早晨日報」、按允許就好，不用貼金鑰。選到「早上五分鐘」會擋下來

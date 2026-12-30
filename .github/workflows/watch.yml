@@ -10,7 +10,7 @@ name: watch
 on:
   schedule:
     - cron: '23 */3 * * *'   # 每 3 小時（GitHub 常晚，不準時沒關係）
-    - cron: '10 10 * * *'    # 台北 18:10：Facebook 那篇剛發出，補上資料來源的留言
+    - cron: '10 10 * * *'    # 台北 18:10：備援。平常由 Apps Script 的 filmTick 在 18:03 以後、19:00 以後各叫一次（functions/mail/wave.js 的 film），補留言、傳 YouTube
     - cron: '5 23 * * *'     # 台北 07:05：把當天那篇放上網站（晚了也沒關係，08:15 左右的日報部署會一起帶上）
   push:
     branches: [main]

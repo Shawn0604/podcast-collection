@@ -1542,6 +1542,18 @@ function bossTick(now, key) {
   if (res.getResponseCode() === 200) P.setProperty(k, new Date(now).toISOString());
   else console.error('觸發早上的信失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
 }
+// 早晨日報的動畫：Facebook 台北 18:00 自己發，發出後 watch.yml 才把同一支傳到 YouTube、補來源留言。GitHub 的排程常晚好幾小時
+// （2026-12-30 排 18:10，18:36 還沒跑，前一天晚 7 小時），所以由 commentTick（每 15 分鐘）叫：18:03 以後一次，19:00 以後再一次
+// （第一次失敗、或 Facebook 晚發時補上；傳過的不會重複傳）。沒叫成功下一個 15 分鐘再叫，到 21 點為止
+function filmTick(now, key) {
+  const at = f => Utilities.formatDate(new Date(now), 'Asia/Taipei', f), m = Number(at('H')) * 60 + Number(at('m')), P = props();
+  if (m < 1083 || m >= 1260) return;
+  const k = 'wave_film' + (m < 1140 ? 1 : 2) + '_' + at('yyyy-MM-dd');
+  if (P.getProperty(k)) return;
+  const res = UrlFetchApp.fetch(PUBLIC_URL + '/mail/wave', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, wave: 'film' }), muteHttpExceptions: true });
+  if (res.getResponseCode() === 200) P.setProperty(k, new Date(now).toISOString());
+  else console.error('觸發早晨日報 YouTube 失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
+}
 function greetTick(now, key) {
   GREET_DAYS.forEach(d => {
     const t0 = Date.parse(d + 'T00:00:00Z');
@@ -1659,7 +1671,9 @@ function ensureTriggers() {
 // 這裡只負責準時呼叫和保存它的記憶（comment_state：通知過哪些留言）。使用者 2026-12-03。指令碼屬性 COMMENTS=off 可以暫停
 function commentTick() {
   const P = props(), key = P.getProperty('SEND_API_KEY');
-  if (!key || P.getProperty('COMMENTS') === 'off') return;
+  if (!key) return;
+  try { filmTick(Date.now(), key); } catch (e) { console.error('早晨日報 YouTube：' + e); }
+  if (P.getProperty('COMMENTS') === 'off') return;
   let state = {};
   try { state = JSON.parse(P.getProperty('comment_state') || '{}'); } catch (e) { state = {}; }
   const res = UrlFetchApp.fetch(PUBLIC_URL + '/comments/tick', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, state }), muteHttpExceptions: true });

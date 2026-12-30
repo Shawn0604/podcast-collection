@@ -60,7 +60,7 @@ const g = {
 const harness = code + `
 function mail(to, subject, html) { __sent.push([to, subject, html || '']); }
 function sendWelcome(r) { __sent.push([r.email, 'welcome', langOf(r.lang)]); }
-return { doPost, rows, apiSubscribers, waveTick, greetTick, bossTick, startPending, mergeSame, mailbox };`;
+return { doPost, rows, apiSubscribers, waveTick, greetTick, bossTick, filmTick, startPending, mergeSame, mailbox };`;
 const api = new Function(...Object.keys(g), '__sent', harness)(...Object.values(g), sent);
 const post = b => api.doPost({ postData: { contents: JSON.stringify(b) } });
 
@@ -643,6 +643,13 @@ console.log('all reach log tests passed');
   for (const [d0, off] of [['2027-01-05', 11], ['2027-07-05', 10]]) for (const min of [0, 14, 29, 44, 49, 50, 59]) { calls.length = 0; const hit = [];
     for (let h = 0; h < 24; h++) { const t = Z(d0 + 'T00:00:00Z') + (h - off) * 3600e3 + min * 6e4, n = calls.length; api.bossTick(t, 'k'); if (calls.length > n) hit.push(h * 60 + min); }
     assert.ok(hit.length === 1 && hit[0] >= 470 && hit[0] < 530 && calls[0][1].wave === 'boss', d0 + ' 第 ' + min + ' 分：' + hit); SP.deleteProperty('wave_boss_' + d0); }
+  // 早晨日報傳 YouTube：每 15 分鐘的 commentTick 不管落在第幾分，台北 18:03–18:18 之間叫一次、19:00–19:15 之間再叫一次；沒叫成功下一輪再叫（2026-12-30）
+  for (let off = 0; off < 15; off++) { calls.length = 0; const hit = [];
+    for (let m = off; m < 1440; m += 15) { const n = calls.length; api.filmTick(Z('2027-01-05T00:00:00+08:00') + m * 6e4, 'k'); if (calls.length > n) hit.push(m); }
+    assert.ok(hit.length === 2 && hit[0] >= 1083 && hit[0] < 1098 && hit[1] >= 1140 && hit[1] < 1155 && calls[0][1].wave === 'film', '早晨日報 YouTube 第 ' + off + ' 分：' + hit);
+    SP.deleteProperty('wave_film1_2027-01-05'); SP.deleteProperty('wave_film2_2027-01-05'); }
+  { const ok = g.UrlFetchApp.fetch; let n = 0; g.UrlFetchApp.fetch = () => { n++; return { getResponseCode: () => 502, getContentText: () => '' }; };
+    for (const t of ['18:05', '18:20']) api.filmTick(Z('2027-01-05T' + t + ':00+08:00'), 'k'); assert.strictEqual(n, 2, '沒叫成功要再叫'); g.UrlFetchApp.fetch = ok; }
   g.UrlFetchApp.fetch = fetch0; g.Utilities.formatDate = fmt0;
   const L = o => post(Object.assign({ api: 'greetLog', key: 'k', date: '2027-01-01' }, o));
   assert.strictEqual(post({ api: 'greetLog', key: 'no', date: '2027-01-01' }).ok, false, 'greetLog needs the key');
