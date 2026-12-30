@@ -1446,7 +1446,7 @@ function whoCard(a, y, title) {
   const H = t => '<h3 style="margin:0 0 6px;font-size:14px">' + t + '　<span class="note">%</span></h3>';
   return '<div class="card"><h2>誰在看　<span class="note">' + (one ? only.filter(Boolean)[0] : 'Facebook 和 YouTube 比一比') + '</span></h2>' + sum
     + '<div class="grid g2"><div>' + H('年齡') + ages + '</div><div>' + H('國家') + duoBars(names.map(n => ({ label: n, v: nat.map(x => x && x[n] != null ? x[n] : null) })), '%', only) + '</div></div>'
-    + (a && (a.region || []).length ? '<h3 style="margin:16px 0 4px;font-size:14px">Facebook 觀眾在台灣哪裡</h3><p class="note" style="margin:0">' + a.region.slice(0, 8).map(([n, v]) => '<span class="nb">' + esc(n) + ' ' + v + '%</span>').join('、') + '</p>' : '')
+    + (a && (a.region = (a.region || []).filter(([n]) => !/[A-Za-z]/.test(n))).length ? '<h3 style="margin:16px 0 4px;font-size:14px">Facebook 觀眾在台灣哪裡</h3><p class="note" style="margin:0">' + a.region.slice(0, 8).map(([n, v]) => '<span class="nb">' + esc(n) + ' ' + v + '%</span>').join('、') + '</p>' : '')
     + (!a ? '<p class="note">Facebook 還沒有觀眾資料，看的人夠多之後會自動出現</p>' : !y ? '<p class="note">YouTube 還沒有觀眾資料，看的人夠多之後會自動出現</p>' : '')
     + '<details class="how"><summary>怎麼算</summary><p class="note">' + [a ? 'Facebook 是最近 14 天 ' + (a.n || 0) + ' 支影片，以觀看時間算，' + md(a.date) + ' 抓的' : '', y ? 'YouTube 是最近 28 天整個頻道，' + '年齡、性別、國家以觀看次數算，訂閱者看的以觀看時間算，' + md(y.date) + ' 抓的' : '', '兩邊算法不同，比大方向就好，差幾 % 不用在意', '「—」是那個平台沒有給這個數字'].filter(Boolean).join('；') + '</p></details></div>';
 }
@@ -2651,7 +2651,8 @@ async function renderMReach(force) {
   if (force !== true) main.innerHTML = head + '<div class="card"><div class="sk"></div><div class="sk"></div></div>';
   let r, m; try { [r, m] = await Promise.all([get('reach'), loadMorning().catch(() => null)]); } catch (e) { return fail(e); }
   if (CUR !== 'mreach') return;
-  const R = r.morning || { posts: [], audience: [] }, Y = R.yt || { posts: [], audience: [] }, L = morningFilms(R, (m || {}).films), T = r.today;
+  const R0 = r.morning || { posts: [], audience: [] }, R = Object.assign({}, R0, { posts: R0.posts.filter(p => p.title) });  // 沒有文字的是換封面、換頭像，不是動畫
+  const Y = R.yt || { posts: [], audience: [] }, L = morningFilms(R, (m || {}).films), T = r.today;
   const sum = a => a.reduce((s, x) => s + (x.views || 0), 0), num = v => v == null ? '<span class="note">—</span>' : nfmt(v);
   const kpi = (n, t, small) => '<div class="card kpi"><span>' + t + '</span><b>' + n + '</b><small>' + small + '</small></div>';
   const aud = l => { const a = (l || []).slice().sort((x, y) => x.date < y.date ? 1 : -1); if (!a.length) return null; const o = a.find(x => x.date <= dayShift(a[0].date, -7)); return { now: a[0].value, diff: o ? a[0].value - o.value : null, ser: a.slice(0, 30).map(x => x.value).reverse() }; };

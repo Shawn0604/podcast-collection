@@ -319,7 +319,7 @@ async function youtube(auth, today) {
     return { kind: 'post', platform: 'youtube', item: v.id, date: taipeiDate(Date.parse(v.published)), published: v.published || '', title: titleOf(v.title), url: 'https://www.youtube.com/' + (isInterview(v.description) ? 'watch?v=' : 'shorts/') + v.id,
       type: isInterview(v.description) ? 'interview' : 'video', value: s.views || 0, extra: Object.assign({ likes: s.likes || 0, comments: s.comments || 0, thumb: 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg' }, clipOf(v.description) ? { clip: clipOf(v.description) } : {}, slotOf(v.description) ? { slot: 'b' } : {}, x ? Object.assign(watchOf(x.avg_s, s.len), { pct: Math.round(x.pct) }) : (s.len ? { len_s: s.len } : {})) }; });
   if (channel.subscribers !== null) rows.push({ kind: 'audience', platform: 'youtube', item: today, date: today, value: channel.subscribers });
-  try { const from = new Date(Date.parse(today + 'T00:00:00Z') - 28 * 864e5).toISOString().slice(0, 10), x = ytAud(await yt.audience(tok, from, today)); if (x) rows.push({ kind: 'ytaud', platform: 'youtube', item: today, date: today, value: x.views, extra: Object.assign({ from }, x) }); }
+  if (items.length) try { const from = new Date(Date.parse(today + 'T00:00:00Z') - 28 * 864e5).toISOString().slice(0, 10), x = ytAud(await yt.audience(tok, from, today)); if (x) rows.push({ kind: 'ytaud', platform: 'youtube', item: today, date: today, value: x.views, extra: Object.assign({ from }, x) }); }
   catch (e) { console.warn('YouTube 觀眾抓不到：' + e.message.slice(0, 160)); }
   return rows;
 }
