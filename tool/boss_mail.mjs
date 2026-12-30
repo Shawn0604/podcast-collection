@@ -49,10 +49,10 @@ export function numbers({ reach, db, over, today, now }) {
     fb: aud('facebook'), yt: aud('youtube'), site: site(y), site0: site(F.dayStr(F.dayNo(y) - 1)), subs: over && over.active != null ? { n: over.active, up: (over.new7 || 0) - (over.left7 || 0) } : null,
     film: film || null, films: fl.filter(x => x.d < y).slice(0, 2), mfan: fan(M.audience), myt: fan((M.yt || {}).audience) };
 }
-// 76 人：上一封信之後打完的那一場。一場大約 3 小時，墨爾本 06:30 以前打完的算今天這封，之後的算明天，不會重複也不會漏
+// 76 人：上一封信之後打完的那一場。一場大約 3 小時，墨爾本 9:00 以前打完的算今天這封，之後的算明天，不會重複也不會漏
 export function game(nba, today) {
   const e = ((nba && nba.events) || []).map(x => { const c = (x.competitions || [])[0] || {}, t = c.competitors || []; return { at: Date.parse(x.date), done: !!(c.status && c.status.type && c.status.type.completed), us: t.find(v => v.team && v.team.abbreviation === 'PHI'), op: t.find(v => v.team && v.team.abbreviation !== 'PHI') }; })
-    .filter(x => x.done && x.us && x.op && dayIn(x.at + 20.5 * 3600e3) === today).pop();
+    .filter(x => x.done && x.us && x.op && dayIn(x.at + 18 * 3600e3) === today).pop();
   if (!e) return null;
   const s = v => Number(v.score && (v.score.value != null ? v.score.value : v.score)), a = s(e.us), b = s(e.op); if (!(a > 0 && b > 0)) return null;
   const rec = ((e.us.record || [])[0] || {}).displayValue || '', m = /^(\d+)-(\d+)$/.exec(rec);

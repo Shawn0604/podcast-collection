@@ -1533,6 +1533,15 @@ function apiSubscribers() {
 // GREET_DAYS：有祝福的日子（內容在 content/greetings.json，兩邊要一樣）。全世界最早到 0 點的時區前 1.5 小時起、最晚的時區後 3 小時止，
 // 每小時觸發一次 greeting.yml；誰幾點收、送過沒有，都由 tool/greeting.js 判斷
 const GREET_DAYS = ['2027-01-01'];
+// 早上的信「昨天的成績」（只寄給 Shawn；使用者 2026-12-30：「準時每天9點寄好了」）：墨爾本 07:50 以後的第一次 waveTick 叫 boss_mail.yml，
+// 那邊等到 9:00 整才寄。每小時跑一次，所以 07:50–08:50 之間一定有一次；沒叫成功下一小時再叫，到 11 點為止
+function bossTick(now, key) {
+  const at = f => Utilities.formatDate(new Date(now), 'Australia/Melbourne', f), m = Number(at('H')) * 60 + Number(at('m')), k = 'wave_boss_' + at('yyyy-MM-dd'), P = props();
+  if (!(m >= 470 && m < 660) || P.getProperty(k)) return;
+  const res = UrlFetchApp.fetch(PUBLIC_URL + '/mail/wave', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ key, wave: 'boss' }), muteHttpExceptions: true });
+  if (res.getResponseCode() === 200) P.setProperty(k, new Date(now).toISOString());
+  else console.error('觸發早上的信失敗：' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
+}
 function greetTick(now, key) {
   GREET_DAYS.forEach(d => {
     const t0 = Date.parse(d + 'T00:00:00Z');
@@ -1706,6 +1715,7 @@ function waveTick() {
   if (!key) return;
   // 節日祝福要準時，放最前面
   try { greetTick(Date.now(), key); } catch (e) { console.error('節日祝福：' + e); }
+  try { bossTick(Date.now(), key); } catch (e) { console.error('早上的信：' + e); }
   // 還停在待確認的人直接開通（同一個每小時的觸發器）：出錯只記 log，不影響後面的分時段寄送
   try { startPending(); } catch (e) { console.error('待確認開通：' + e); }
   try { mergeSame(); } catch (e) { console.error('重複的信箱：' + e); }

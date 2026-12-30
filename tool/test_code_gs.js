@@ -60,7 +60,7 @@ const g = {
 const harness = code + `
 function mail(to, subject, html) { __sent.push([to, subject, html || '']); }
 function sendWelcome(r) { __sent.push([r.email, 'welcome', langOf(r.lang)]); }
-return { doPost, rows, apiSubscribers, waveTick, greetTick, startPending, mergeSame, mailbox };`;
+return { doPost, rows, apiSubscribers, waveTick, greetTick, bossTick, startPending, mergeSame, mailbox };`;
 const api = new Function(...Object.keys(g), '__sent', harness)(...Object.values(g), sent);
 const post = b => api.doPost({ postData: { contents: JSON.stringify(b) } });
 
@@ -636,6 +636,14 @@ console.log('all reach log tests passed');
   calls.length = 0; api.greetTick(Z('2026-12-31T15:00:00Z'), 'k');
   assert.ok(/\/mail\/wave$/.test(calls[0][0]) && calls[0][1].wave === 'greeting' && calls[0][1].date === '2027-01-01' && calls[0][1].key === 'k');
   g.UrlFetchApp.fetch = fetch0;
+  g.UrlFetchApp.fetch = (u, o) => { calls.push([u, JSON.parse(o.payload)]); return { getResponseCode: () => 200, getContentText: () => '{}' }; };
+  const fmt0 = g.Utilities.formatDate, SP = g.PropertiesService.getScriptProperties();
+  g.Utilities.formatDate = (d, tz, f) => { const s = new Date(d).toLocaleString('sv-SE', { timeZone: tz }); return f === 'H' ? String(Number(s.slice(11, 13))) : f === 'm' ? String(Number(s.slice(14, 16))) : s.slice(0, 10); };
+  // 早上的信：每小時一次的 waveTick 不管落在第幾分，墨爾本 07:50–08:50 之間剛好叫一次；夏令、冬令時間都一樣（2026-12-30）
+  for (const [d0, off] of [['2027-01-05', 11], ['2027-07-05', 10]]) for (const min of [0, 14, 29, 44, 49, 50, 59]) { calls.length = 0; const hit = [];
+    for (let h = 0; h < 24; h++) { const t = Z(d0 + 'T00:00:00Z') + (h - off) * 3600e3 + min * 6e4, n = calls.length; api.bossTick(t, 'k'); if (calls.length > n) hit.push(h * 60 + min); }
+    assert.ok(hit.length === 1 && hit[0] >= 470 && hit[0] < 530 && calls[0][1].wave === 'boss', d0 + ' 第 ' + min + ' 分：' + hit); SP.deleteProperty('wave_boss_' + d0); }
+  g.UrlFetchApp.fetch = fetch0; g.Utilities.formatDate = fmt0;
   const L = o => post(Object.assign({ api: 'greetLog', key: 'k', date: '2027-01-01' }, o));
   assert.strictEqual(post({ api: 'greetLog', key: 'no', date: '2027-01-01' }).ok, false, 'greetLog needs the key');
   assert.deepStrictEqual(L({ add: ['a-m', 'b-m', 'a-m'] }).added, ['a-m', 'b-m']);

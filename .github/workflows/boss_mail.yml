@@ -4,10 +4,16 @@ name: boss mail
 
 on:
   schedule:
-    # GitHub 的排程半夜常晚 4 小時以上（12-24 排 06:37，10:50 才寄），所以從半夜開始每小時叫一次：
-    # 墨爾本 04:00 前叫到的直接結束，04:00–06:30 叫到的等到 06:30 再寄，之後叫到的馬上寄；一天只寄一封（用快取記今天寄過了）
-    - cron: '7 13-21 * * *'
+    # 每天墨爾本 9:00 整寄（使用者 2026-12-30：「準時每天9點寄好了」）。GitHub 的排程常晚好幾小時，所以平常不靠它：
+    # Apps Script 的 bossTick 在 07:50–08:50 之間經 functions/mail/wave.js 叫這裡（timed=yes），等到 9:00 整寄
+    # 下面的排程只是備援：9:05 以後叫到、今天還沒寄過才寄。一天只寄一封（用快取記今天寄過了）
+    - cron: '17 22,23,0,1,2 * * *'
   workflow_dispatch:
+    inputs:
+      timed:
+        description: 'yes＝等到墨爾本 9:00 再寄，今天寄過就不寄；空白＝現在就寄一封'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -26,17 +32,18 @@ jobs:
         id: t
         env:
           EVENT: ${{ github.event_name }}
+          TIMED: ${{ inputs.timed }}
         run: |
           export TZ=Australia/Melbourne
           now=$(( 10#$(date +%H) * 60 + 10#$(date +%M) )); wait=0; go=yes
           if [ "$EVENT" = schedule ]; then
-            if [ $now -lt 240 ]; then go=no; elif [ $now -lt 390 ]; then wait=$(( 390 - now )); fi
-          fi
+            if [ $now -lt 545 ]; then go=no; fi
+          elif [ "$TIMED" = yes ] && [ $now -lt 537 ]; then wait=$(( 537 - now )); fi   # 8:57 開始抓最新數字，大約 2 分鐘
           echo "墨爾本 $(date '+%F %H:%M')，go=$go，等 $wait 分鐘"
           { echo "day=$(date +%F)"; echo "go=$go"; echo "wait=$wait"; } >> "$GITHUB_OUTPUT"
       - name: 今天寄過了沒
         id: sent
-        if: steps.t.outputs.go == 'yes' && github.event_name == 'schedule'
+        if: steps.t.outputs.go == 'yes' && (github.event_name == 'schedule' || inputs.timed == 'yes')
         uses: actions/cache/restore@v4
         with:
           path: .boss-mail-sent
@@ -83,9 +90,15 @@ jobs:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           CAREER_KEY: ${{ secrets.CAREER_KEY }}
+          TIMED: ${{ inputs.timed }}
           SEND_API_KEY: ${{ secrets.SEND_API_KEY }}   # 只用來讀觀看數和訂閱人數（adminReach、adminOverview）
           GH_TOKEN: ${{ github.token }}
-        run: node tool/boss_mail.mjs && date > .boss-mail-sent
+        run: |
+          if [ "$TIMED" = yes ]; then
+            left=$(( $(TZ=Australia/Melbourne date -d 09:00 +%s) - $(date +%s) ))
+            if [ $left -gt 0 ] && [ $left -lt 600 ]; then sleep $left; fi
+          fi
+          node tool/boss_mail.mjs && date > .boss-mail-sent
       - name: 記下今天寄過了
         if: steps.go.outputs.send == 'yes'
         uses: actions/cache/save@v4

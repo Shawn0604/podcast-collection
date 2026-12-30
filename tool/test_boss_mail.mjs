@@ -19,7 +19,7 @@ assert.equal(numbers({ reach: null, now: NOW, today: T }), null); assert.equal(N
 v = N({ now: NOW + 12 * H }); assert.equal(v.views, null); assert.deepEqual(v.top, []); assert.equal(v.fb.n, 533);  // 數字太舊：不講昨天的觀看，追蹤照樣有
 v = N({ reach: { ...reach, audience: [{ date: '2026-12-28', platform: 'facebook', value: 531 }, { date: '2026-12-20', platform: 'facebook', value: 400 }], visits: [], morning: undefined }, over: null });
 assert.deepEqual(v.fb, { n: 531, up: null }); assert.deepEqual([v.yt, v.site, v.film, v.mfan, v.subs], [null, null, null, null, null]);  // 中間好幾天沒抓到，不能說成昨天多的
-// 76 人：06:30 前打完的算今天，之後的算明天，每一場只出現一次
+// 76 人：9:00 前打完的算今天，之後的算明天，每一場只出現一次
 const ev = (at, us, op, done = true, ab = 'LAL') => ({ date: at, competitions: [{ status: { type: { completed: done } }, competitors: [{ team: { abbreviation: ab, displayName: 'Other' }, score: { value: op } }, { team: { abbreviation: 'PHI' }, score: { value: us }, record: [{ displayValue: '20-11' }] }] }] });
 const nba = { events: [ev('2026-12-28T00:00Z', 126, 104), ev('2026-12-30T03:00Z', 0, 0, false)] };
 assert.deepEqual(game(nba, T), { t: '76 人 126:104 贏湖人', s: '本季 20 勝 11 敗' }); assert.equal(game(nba, '2026-12-28'), null); assert.equal(game(nba, '2026-12-30'), null); assert.equal(game(null, T), null);
