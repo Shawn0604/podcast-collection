@@ -63,11 +63,13 @@ function web(p) {
   return frame(H, dark, (dark ? '<ellipse cx="850" cy="420" rx="560" ry="330" fill="url(#gl)"/>' : '') + p.scene
     + p.title.map((x, i) => t(66, 124 + i * 86, TYPE.title, x, dark ? '#fff' : INK)).join('') + (p.sub || []).map((x, i) => t(68, y0 + i * 56, TYPE.small, x, dark ? '#E9C98F' : MUT, SR)).join('') + (p.foot ? t(68, 752, 38, p.foot, MUT, SR) : ''));
 }
+// 右下角的名字跟著發文的粉專（channels.json 的 settings.fb.page；使用者 2026-12-30：「這兩個的性質不太一樣，早晨日報是比較深入的」）
+const brand = () => (((JSON.parse(fs.readFileSync(path.join(ROOT, 'data/watch/channels.json'), 'utf8')).settings || {}).fb || {}).page === 'morning' ? '早晨日報' : '早上五分鐘');
 // 正方形：標題放大，畫面放到標題和出處中間（位置在瀏覽器裡量），每張單獨被看到也知道出處和是誰做的
 function social(p) {
   const dark = p.night, fs1 = Math.min(88, Math.floor(990 / Math.max(...p.title.map(wide)))), lh = fs1 * 1.28, y = 66 + fs1, ys = y + (p.title.length - 1) * lh + 74, top = (p.sub ? ys + (p.sub.length - 1) * 58 : y + (p.title.length - 1) * lh) + 40;
   const words = () => p.title.map((x, i) => t(66, y + i * lh, fs1, x, dark ? '#fff' : INK)).join('') + (p.sub || []).map((x, i) => t(68, ys + i * 58, 46, x, dark ? '#E9C98F' : MUT, SR)).join('')
-    + t(66, 1074, 32, [p.foot && '示意圖', p.src].filter(Boolean).join('，'), dark ? '#B9A783' : MUT, SR) + t(1056, 1074, 32, '早上五分鐘', dark ? '#B9A783' : MUT, SB,'end');
+    + t(66, 1074, 32, [p.foot && '示意圖', p.src].filter(Boolean).join('，'), dark ? '#B9A783' : MUT, SR) + t(1056, 1074, 32, brand(), dark ? '#B9A783' : MUT, SB,'end');
   if (p.layout) return frame(W, dark, `<ellipse id="glow" cx="620" cy="${(top + 1010) / 2 + 40}" rx="600" ry="400" fill="${dark ? 'url(#gl)' : 'none'}"/>` + p.layout({ x: 46, y: top + 10, w: 1030, h: 1000 - top - 10 }) + words());
   return frame(W, dark, `<ellipse id="glow" rx="600" ry="400" fill="${dark ? 'url(#gl)' : 'none'}"/><g id="scene" data-top="${top}" data-bottom="1010">${p.scene}</g>`
     + words());
