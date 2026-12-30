@@ -1546,12 +1546,14 @@ async function renderSchedule(force) {
   const used = SLOT_ORDER.filter(id => per.some(m => m[id]));
   const firstT = id => { const it = per.map(m => m[id]).filter(Boolean).pop(); return it ? zHM(it.t, AUZ) : '99'; };
   used.sort((a, b) => firstT(a) < firstT(b) ? -1 : firstT(a) > firstT(b) ? 1 : 0);
+  // 這 7 天裡換過粉專的（供應鏈 12/30 起改發早晨日報的動畫）拆成兩列，舊的不會標成新的粉專
+  const rowsOf = used.flatMap(id => { const ds = per.map(m => m[id]).filter(Boolean).map(it => it.d), last = {}; ds.forEach(d => { last[acctOf(id, d)] = d; }); return Object.values(last).map(d => [id, d]); });
   const cell = it => { if (!it) return '<td class="wk-c"><span class="note">—</span></td>';
     const tag = ST_TAG[it.st] || ST_TAG.wait, bad = it.st === 'miss' || it.st === 'part';
     return '<td class="wk-c"><span class="wk-x ' + (it.at ? bad ? 'warn' : 'ok' : bad ? 'bad' : '') + '" title="' + esc(slotName(it.id, it.d) + '・' + subOf(it.S, it.d) + '：' + tag[0] + '・' + dualTxt(it.t)) + '">' + (it.at ? auHM(it.at) : bad ? '✗' : '約 ' + auHM(it.t)) + '</span></td>'; };
   const weekCard = '<div class="card"><h2>最近 7 天每一種內容幾點發　<span class="note">' + auCity() + '時間</span></h2><div style="overflow:auto"><table class="wk"><tr><th>內容</th>'
     + days.map(d => '<th class="wk-c' + (d === day ? ' on' : '') + '">' + md(d).replace('（', '<br>（') + '</th>').join('') + '</tr>'
-    + used.map(id => '<tr><td class="nw"><b>' + acName(id, today) + '</b> ' + acTag(acctOf(id, today)) + '<small class="note" style="display:block">' + subOf(SLOTS[id], today) + '</small></td>' + per.map(m => cell(m[id])).join('') + '</tr>').join('')
+    + rowsOf.map(([id, d]) => '<tr><td class="nw"><b>' + acName(id, d) + '</b> ' + acTag(acctOf(id, d)) + '<small class="note" style="display:block">' + subOf(SLOTS[id], d) + '</small></td>' + per.map(m => cell(m[id] && acctOf(id, m[id].d) === acctOf(id, d) ? m[id] : null)).join('') + '</tr>').join('')
     + '</table></div><p class="note" style="margin-top:8px">綠色＝都發出了・黃色＝有平台沒發出去・✗＝整個沒發・灰色＝還沒到時間</p></div>';
   main.innerHTML = head() + dayCard + weekCard;
   wireTz(main, () => renderSchedule());
