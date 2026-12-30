@@ -22,7 +22,7 @@ assert.deepStrictEqual(AI.actionButton('propose_resend', { wave: 'europe' }), { 
 assert.strictEqual(AI.actionButton('propose_resend', { wave: 'mars' }), null);
 assert.deepStrictEqual(AI.parseAction('ai:m:asia').inputs, { mode: 'live' });
 assert.deepStrictEqual(AI.parseAction('ai:m:americas').inputs, { mode: 'live', wave: 'americas' });
-assert.deepStrictEqual([AI.parseAction('ai:p:instagram').wf, AI.parseAction('ai:p:instagram').inputs], ['facebook.yml', { action: 'ig-post' }]);
+assert.deepStrictEqual([AI.parseAction('ai:p:facebook').wf, AI.parseAction('ai:p:instagram'), AI.parseAction('ai:p:threads')], ['facebook.yml', null, null], '停發的平台不能重發');
 assert.strictEqual(AI.parseAction('ai:s').wf, 'site.yml');
 for (const bad of ['ai:m:mars', 'ai:p:tiktok', 'ai:s:x', 'ai:x', 'fx:m:a', '']) assert.strictEqual(AI.parseAction(bad), null, bad);
 // 圖文全部停發（2026-12-28 起）後，不再提供重發圖文

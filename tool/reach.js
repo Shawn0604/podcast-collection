@@ -181,7 +181,7 @@ async function facebook(page, today) {
 }
 
 async function morning(page, today) {
-  const own = rows => rows.filter(r => r.kind === 'post' || r.kind === 'audience').map(r => Object.assign(r, { platform: 'facebook-morning' }, r.kind === 'post' ? { type: 'supply' } : {}));
+  const own = rows => rows.filter(r => r.kind === 'post' || r.kind === 'audience' || r.kind === 'fbaud').map(r => Object.assign(r, { platform: 'facebook-morning' }, r.kind === 'post' ? { type: 'supply' } : {}));
   try { return own(await facebook(page, today)); } catch (e) { throw Object.assign(e, { rows: own(e.rows || []) }); }
 }
 
@@ -319,7 +319,18 @@ async function youtube(auth, today) {
     return { kind: 'post', platform: 'youtube', item: v.id, date: taipeiDate(Date.parse(v.published)), published: v.published || '', title: titleOf(v.title), url: 'https://www.youtube.com/' + (isInterview(v.description) ? 'watch?v=' : 'shorts/') + v.id,
       type: isInterview(v.description) ? 'interview' : 'video', value: s.views || 0, extra: Object.assign({ likes: s.likes || 0, comments: s.comments || 0, thumb: 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg' }, clipOf(v.description) ? { clip: clipOf(v.description) } : {}, slotOf(v.description) ? { slot: 'b' } : {}, x ? Object.assign(watchOf(x.avg_s, s.len), { pct: Math.round(x.pct) }) : (s.len ? { len_s: s.len } : {})) }; });
   if (channel.subscribers !== null) rows.push({ kind: 'audience', platform: 'youtube', item: today, date: today, value: channel.subscribers });
+  try { const from = new Date(Date.parse(today + 'T00:00:00Z') - 28 * 864e5).toISOString().slice(0, 10), x = ytAud(await yt.audience(tok, from, today)); if (x) rows.push({ kind: 'ytaud', platform: 'youtube', item: today, date: today, value: x.views, extra: Object.assign({ from }, x) }); }
+  catch (e) { console.warn('YouTube 觀眾抓不到：' + e.message.slice(0, 160)); }
   return rows;
+}
+// 觀眾 → 和 Facebook 的 fbaud 同一種欄位（g、age、country、abroad），另外多 subs＝訂閱者占觀看時間 %。最近 28 天；人太少時沒有年齡性別（age 是 null）
+function ytAud({ ag, ct, sub }) {
+  const r1 = v => Math.round(v * 10) / 10, sum = a => a.reduce((s, r) => s + Number(r[r.length - 1] || 0), 0), views = sum(ct), mins = sum(sub), all = sum(ag);
+  if (!views) return null;
+  const pick = f => r1(sum(ag.filter(f)) / all * 100), AGE = a => String(a).replace(/^age/, '').replace(/-$/, '+');
+  return { views, age: all ? Object.fromEntries(AGES.map(k => [k, pick(r => AGE(r[0]) === k)])) : null, g: all ? { M: pick(r => r[1] === 'male'), F: pick(r => r[1] === 'female'), U: pick(r => r[1] !== 'male' && r[1] !== 'female') } : null,
+    abroad: r1(sum(ct.filter(r => r[0] !== 'TW')) / views * 100), country: ct.filter(r => r[0] !== 'TW' && r[0] !== 'ZZ').slice(0, 8).map(r => [COUNTRY[r[0]] || r[0], r1(r[1] / views * 100)]),
+    subs: mins ? r1(sum(sub.filter(r => r[0] === 'SUBSCRIBED')) / mins * 100) : null };
 }
 
 const SITE_HOST = 'fiveminute.today';
@@ -363,7 +374,10 @@ async function main() {
   const dry = process.argv.includes('--dry');
   const today = taipeiDate(Date.now());
   const rows = [], problems = [];
+  // 停發的平台（rules.js 的 SOCIAL_STOP：Telegram 頻道、Threads、Instagram）不再抓（使用者 2026-12-30：「用不到的也可以關一關」）；要恢復發文，那邊改了這裡就會跟著抓
+  const off = require('../site/admin/rules.js').socialStopped;
   const tryOne = async (platform, fn) => {
+    if (off(platform, today)) return console.log(platform + '：停發了，不抓');
     const status = (ok, why) => ({ kind: 'status', platform, item: today, date: today, title: why || '', value: ok ? 1 : 0 });
     try { const r = await fn(); rows.push(...r, status(true)); console.log(platform + '：' + r.length + ' 筆'); }
     catch (e) { problems.push(platform); console.warn('⚠ ' + platform + ' 抓不到：' + e.message); rows.push(...(e.rows || []), status(false, String(e.message).slice(0, 200))); }
@@ -409,4 +423,4 @@ function stamp(rows) {
     r.extra = Object.assign({}, r.extra || {}, { t: new Date(t + 8 * 3600e3).toISOString().slice(11, 16) }); }
   return rows;
 }
-module.exports = { facebook, morning, stamp, parseTelegram, count, uname, titleOf, metricsOf, youtube, watchOf, fbWatch, clipOf, slotOf, rawOf, fbPostStats, audOf, audAcc };
+module.exports = { ytAud, facebook, morning, stamp, parseTelegram, count, uname, titleOf, metricsOf, youtube, watchOf, fbWatch, clipOf, slotOf, rawOf, fbPostStats, audOf, audAcc };

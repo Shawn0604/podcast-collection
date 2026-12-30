@@ -506,18 +506,18 @@ assert.ok(sd.p['instagram-reels-en'] && sd.p['telegram-en-video'].ok, 'overview 
 console.log('all social log tests passed');
 
 // 曝光紀錄：同一個 key 再寫一次是更新，不會多一列；不認得的平台、種類不寫
-const tg = d => ({ kind: 'post', platform: 'telegram-zh', item: '24', date: '2026-11-23', title: 'x', url: 'https://t.me/a/24', type: 'video', value: d });
+const tg = d => ({ kind: 'post', platform: 'facebook', item: '24', date: '2026-11-23', title: 'x', url: 'https://t.me/a/24', type: 'video', value: d });
 let rl = post({ api: 'reachLog', key: 'k', rows: [tg(1), { kind: 'audience', platform: 'line', item: '2026-11-23', date: '2026-11-23', value: 5, extra: { blocks: 1 } },
   { kind: 'status', platform: 'line', item: '2026-11-23', date: '2026-11-23', value: 1 }, { kind: 'post', platform: 'tiktok', item: '1', date: '2026-11-23', value: 9 }] });
 assert.deepStrictEqual([rl.ok, rl.added, rl.updated], [true, 3, 0], 'reachLog adds 3 rows, skips unknown platform');
-rl = post({ api: 'reachLog', key: 'k', rows: [tg(7), { kind: 'post', platform: 'telegram-en', item: '9', date: '2026-11-24', value: 2 }] });
+rl = post({ api: 'reachLog', key: 'k', rows: [tg(7), { kind: 'post', platform: 'youtube', item: '9', date: '2026-11-24', value: 2 }] });
 assert.deepStrictEqual([rl.added, rl.updated], [1, 1], 'same key updates in place');
 assert.strictEqual(named['曝光紀錄'].vals.length, 5, 'header + 4 rows');
 assert.strictEqual(post({ api: 'reachLog', key: 'bad', rows: [] }).ok, false, 'reachLog needs key');
 assert.strictEqual(post({ api: 'reachLog', key: 'k', rows: 'x' }).ok, false, 'rows must be an array');
 const ar = post({ api: 'adminReach', key: 'k' });
 assert.ok(ar.ok && ar.posts.length === 2 && ar.posts[0].date === '2026-11-24', 'adminReach lists posts newest first');
-assert.strictEqual(ar.posts.find(x => x.platform === 'telegram-zh').views, 7, 'adminReach shows the updated view count');
+assert.strictEqual(ar.posts.find(x => x.platform === 'facebook').views, 7, 'adminReach shows the updated view count');
 assert.ok(ar.audience[0].value === 5 && ar.audience[0].extra.blocks === 1 && ar.status.line.ok, 'adminReach audience + status');
 assert.strictEqual(post({ api: 'adminReach' }).error, 'unauthorized', 'adminReach needs key');
 // 網站：熱門頁面只留最近一次算的那批
@@ -531,13 +531,13 @@ assert.ok(ar2.visits[0].value === 40 && ar2.visits[0].extra.views === 60 && ar2.
 const ret = [...Array(80)].map((_, i) => 100 - i);
 post({ api: 'reachLog', key: 'k', rows: [{ kind: 'post', platform: 'facebook', item: 'P_1', date: '2026-12-02', title: '精華', type: 'video', value: 29905,
     extra: { metric: 'post_media_view', avg_s: 12.3, len_s: 13.7, pct: 90, reach: 18646, link: 3, likes: 125, cm: 2, sh: 4, replays: 11295, follows: 51, ret, male: 90, o55: 70, abroad: 9, t: '00:30', thumb: 'https://scontent.example/p1.jpg', clip: 1 } },
-  { kind: 'post', platform: 'instagram', item: 'I_1', date: '2026-12-02', title: '精華', type: 'video', value: 172, extra: { reach: 100, thumb: 'javascript:alert(1)', slot: 'b' } },
+  { kind: 'post', platform: 'youtube', item: 'I_1', date: '2026-12-02', title: '精華', type: 'video', value: 172, extra: { reach: 100, thumb: 'javascript:alert(1)', slot: 'b' } },
   { kind: 'fbaud', platform: 'facebook', item: '2026-12-02', date: '2026-12-02', value: 3, extra: { n: 3, g: { M: 88, F: 11, U: 1 } } },
   { kind: 'fbaud', platform: 'facebook', item: '2026-12-03', date: '2026-12-03', value: 4, extra: { n: 4, g: { M: 89, F: 10, U: 1 }, region: [['新北', 16.3]] } }] });
 const ar3 = post({ api: 'adminReach', key: 'k' }), fbp = ar3.posts.find(x => x.item === 'P_1');
 assert.ok(fbp.watch.pct === 90 && fbp.fb.follows === 51 && fbp.fb.reach === 18646 && fbp.fb.ret.length === 80, 'FB post keeps watch + reach/follows/retention');
 assert.ok(ar3.fbaud && ar3.fbaud.date === '2026-12-03' && ar3.fbaud.n === 4 && ar3.fbaud.region[0][0] === '新北', 'latest fbaud only');
-assert.strictEqual(ar3.posts.find(x => x.platform === 'telegram-zh').fb, null, 'other platforms have no fb block');
+assert.strictEqual(ar3.posts.find(x => x.platform === 'youtube' && x.item !== 'I_1').fb, null, 'other platforms have no fb block');
 // 後台〈影片〉（2026-12-04）：發出時間、縮圖（只收 https）、精華第幾支、傍晚那支
 assert.deepStrictEqual([fbp.t, fbp.thumb, fbp.clip, fbp.slot], ['00:30', 'https://scontent.example/p1.jpg', 1, ''], 'FB post time/thumb/clip');
 const igp = ar3.posts.find(x => x.item === 'I_1');
@@ -545,6 +545,15 @@ assert.deepStrictEqual([igp.t, igp.thumb, igp.clip, igp.slot], ['', '', 0, 'b'],
 // 早晨日報的粉專和 YouTube 頻道：放在 morning、morning.yt，不混進早上五分鐘（2026-12-30）
 post({ api: 'reachLog', key: 'k', rows: [{ kind: 'post', platform: 'facebook-morning', item: 'M_1', date: '2026-12-02', title: '動畫', type: 'supply', value: 88 }, { kind: 'post', platform: 'youtube-morning', item: 'Y_1', date: '2026-12-02', title: '動畫', type: 'supply', value: 7, extra: { likes: 1 } }, { kind: 'audience', platform: 'youtube-morning', item: '2026-12-02', date: '2026-12-02', value: 3 }] });
 const rm = post({ api: 'adminReach', key: 'k' });
+// YouTube 觀眾：最新一列；早晨日報的兩種觀眾各放各的；停發的平台（rules.js SOCIAL_STOP）不再給後台（2026-12-30）
+post({ api: 'reachLog', key: 'k', rows: [{ kind: 'ytaud', platform: 'youtube', item: '2026-12-02', date: '2026-12-02', value: 10, extra: { abroad: 30 } }, { kind: 'ytaud', platform: 'youtube', item: '2026-12-03', date: '2026-12-03', value: 11, extra: { abroad: 35 } }, { kind: 'ytaud', platform: 'youtube-morning', item: '2026-12-03', date: '2026-12-03', value: 2, extra: { abroad: 1 } }, { kind: 'fbaud', platform: 'facebook-morning', item: '2026-12-03', date: '2026-12-03', value: 1, extra: { n: 1 } }] });
+const ry = post({ api: 'adminReach', key: 'k' });
+assert.deepStrictEqual([ry.ytaud.abroad, ry.morning.yt.ytaud.abroad, ry.morning.fbaud.n, ry.fbaud.n], [35, 1, 1, 4]);
+{ const R = require('../site/admin/rules.js'), off = JSON.parse(code.match(/REACH_OFF = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
+  assert.deepStrictEqual(['telegram-zh', 'telegram-en', 'threads', 'instagram', 'facebook', 'youtube', 'line', 'site'].filter(p => R.socialStopped(p, '2026-12-30')), off, 'Code.gs REACH_OFF 要和 rules.js SOCIAL_STOP 一樣');
+  post({ api: 'reachLog', key: 'k', rows: off.map(p => ({ kind: 'post', platform: p, item: 'off_1', date: '2026-12-03', title: 'x', type: 'video', value: 1 })) });
+  const ro = post({ api: 'adminReach', key: 'k' });
+  assert.ok(ro.posts.length && ro.posts.concat(ro.audience).every(p => !off.includes(p.platform)), '停發的平台不給後台'); }
 assert.deepStrictEqual([rm.morning.posts.map(p => p.views), rm.morning.yt.posts.map(p => [p.item, p.views, p.likes]), rm.morning.yt.audience[0].value, rm.posts.some(p => /-morning/.test(p.platform)), rm.audience.some(p => /-morning/.test(p.platform))], [[88], [['Y_1', 7, 1]], 3, false, false]);
 console.log('all reach log tests passed');
 

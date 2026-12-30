@@ -95,6 +95,13 @@ async function watch(tok, ids, startDate, endDate) {
   return Object.fromEntries((j.rows || []).map(r => [r[col.indexOf('video')], { avg_s: Number(r[col.indexOf('averageViewDuration')]) || 0, pct: Number(r[col.indexOf('averageViewPercentage')]) || 0 }]));
 }
 
+// 整個頻道的觀眾（YouTube Analytics，使用者 2026-12-30：「加進去」）：年齡性別（viewerPercentage，合計 100）、國家（觀看次數）、訂閱者占觀看時間。人太少時 YouTube 不給年齡性別
+async function audience(tok, startDate, endDate) {
+  const q = async (dimensions, metrics, more) => (await json(await fetch('https://youtubeanalytics.googleapis.com/v2/reports?' + new URLSearchParams(Object.assign({ ids: 'channel==MINE', startDate, endDate, metrics, dimensions }, more)), { headers: { Authorization: 'Bearer ' + tok } }), 'YouTube Analytics')).rows || [];
+  const [ag, ct, sub] = await Promise.all([q('ageGroup,gender', 'viewerPercentage'), q('country', 'views', { sort: '-views', maxResults: '200' }), q('subscribedStatus', 'estimatedMinutesWatched')]);
+  return { ag, ct, sub };
+}
+
 // 影片底下的留言（週一週報的讀者之聲用；頻道自己的留言不算）
 async function comments(tok, videoId, channelId) {
   const j = await get(tok, '/commentThreads', { part: 'snippet', videoId, maxResults: '50', textFormat: 'plainText' });
@@ -172,7 +179,7 @@ async function setup(id, secret) {
   console.log('完成。到 Actions → short → Run workflow 選 check，確認 YouTube 那一項通過');
 }
 
-module.exports = { loadAuth, accessToken, channel, recentDescriptions, recentUploads, uploads, stats, videos, watch, comments, upload, isoSec, SCOPES };
+module.exports = { loadAuth, accessToken, channel, recentDescriptions, recentUploads, uploads, stats, videos, watch, audience, comments, upload, isoSec, SCOPES };
 
 if (require.main === module) {
   const [cmd, a, b] = process.argv.slice(2);

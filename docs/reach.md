@@ -16,6 +16,8 @@
 
 分三個階段接上。第一階段不用開任何權限；第二階段（Meta 的讀取權限）、第三階段（Cloudflare 讀數字的權杖）使用者都在 2026-11-26 晚上做好，當天接上。
 
+2026-12-30 起停發的平台（[rules.js](../site/admin/rules.js) 的 `SOCIAL_STOP`：Telegram 頻道、Threads、Instagram）不再抓，`adminReach` 也不給（Code.gs 的 `REACH_OFF`，測試會檢查兩邊一樣）；舊的紀錄留在試算表。下面這幾列是恢復時用的。
+
 | 平台 | 抓什麼 | 從哪裡抓 | 狀態 |
 |---|---|---|---|
 | Telegram 中文頻道、英文頻道 | 每則貼文的觀看數、頻道人數 | 頻道的公開網頁 `https://t.me/s/<頻道>`（不用權杖；一頁 20 則，往前翻到 14 天前，最多 5 頁） | ✅ 第一階段（2026-11-26） |
@@ -45,6 +47,7 @@
 | FB 短影音的 `extra` | `replays` 重播次數、`follows` 看了這支影片後追蹤粉專的人、`ret` 留存曲線：每個點還剩幾 % 的人（陣列；實測短影片約一秒一點，例：10 秒 13 個點、13.7 秒 17 個點；68.6 秒的影片是 41 個點平均分在影片長度上，要配 `len_s` 換算成秒） | `/{影片}/video_insights?metric=fb_reels_replay_count,post_video_followers,post_video_retention_graph`（另一次呼叫，拿不到不影響觀看秒數） |
 | FB 短影音的 `extra` | `male` 男性 %（不含沒填性別）、`o55` 55 歲以上 %、`abroad` 台灣以外 % | 同一次貼文 insights 加 `post_video_view_time_by_age_bucket_and_gender,post_video_view_time_by_region_id,post_video_view_time_by_country_id` |
 | 一列 `kind: fbaud`（item＝抓的那天） | 最近 14 天每支 FB 短影音加總：`g` 性別 %、`age` 七個年齡層 %、`region` 前 8 個地區 %（台灣縣市寫中文）、`abroad` 台灣以外 %、`country` 台灣以外前 8 國 %（占全部的 %）、`n` 幾支、`hours` 總觀看小時 | 同上三個指標加總 |
+| 一列 `kind: ytaud`（2026-12-30） | YouTube 頻道最近 28 天的觀眾：`age`、`g`（`viewerPercentage`）、`abroad`、`country`（觀看次數）、`subs` 訂閱者占觀看時間 %；人太少時 YouTube 不給年齡性別，`age`、`g` 是 null | YouTube Analytics `reports`，`dimensions=ageGroup,gender`、`country`、`subscribedStatus`。早晨日報的兩種觀眾放在 `morning.fbaud`、`morning.yt.ytaud` |
 
 實測結果與限制：
 - 年齡性別、地區、國家**只能從貼文拿**（`/{貼文}/insights`）；從影片拿（`/{影片}/video_insights`）回 `unknown error`。三個都是**觀看時間**的分布（年齡性別、地區是毫秒，國家是分鐘），所以只看比例，不是人數；FB 後台畫面是「看 3 秒以上的次數」，比例接近但數字不同

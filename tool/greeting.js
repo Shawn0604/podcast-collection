@@ -1,5 +1,5 @@
 // 節日祝福（使用者 2026-12-27：「放在日報超級奇怪 你單獨寄」「時間一到就發 依照當地時間」）：單獨一封，只有一張賀圖和一句祝福。
-// 內容在 content/greetings.json。每個人在自己當地那一天的 0 點收到（Email、LINE）；Facebook、Threads 在台北 0 點發。
+// 內容在 content/greetings.json。每個人在自己當地那一天的 0 點收到（Email、LINE）；Facebook 在台北 0 點發（Threads 2026-12-30 拿掉，使用者：「Threads 我就沒用了 幹嘛還發」）。
 // 怎麼準時：Apps Script 的 waveTick 每小時觸發一次 .github/workflows/greeting.yml，這裡找出接下來 80 分鐘內到 0 點的人，
 //   等到 0 點整才送。GitHub 自己的排程常晚好幾小時，不能用。
 // 怎麼不重複、不漏：送之前先在 Apps Script 登記（greetLog），登記過的不再送；送失敗就取消登記，下一個小時補（最晚補到 0 點後 3 小時）。
@@ -34,7 +34,7 @@ function targets(date, g, subs, idOf) {
   return out;
 }
 
-// d：{ date, g, subs(), log(o), idOf, now(), sleep(ms), send: { mail(r), line(r), facebook(), threads() }, say(文字) }
+// d：{ date, g, subs(), log(o), idOf, now(), sleep(ms), send: { mail(r), line(r), facebook() }, say(文字) }
 // 回傳 { sent, errors }
 async function run(d) {
   const due = async () => {
@@ -62,7 +62,7 @@ async function run(d) {
   return { sent, errors };
 }
 
-// ---------- LINE、Facebook、Threads ----------
+// ---------- LINE、Facebook ----------
 const lineMessages = g => [{ type: 'image', originalContentUrl: SITE + g.img, previewImageUrl: SITE + g.img }, { type: 'text', text: g.text }];
 const same = (list, key, text) => (list.data || []).some(p => String(p[key] || '').indexOf(text) === 0);
 async function facebook(g, env) {
@@ -73,20 +73,4 @@ async function facebook(g, env) {
   await fb.call('POST', fb.GRAPH + '/' + page.id + '/photos', { url: SITE + g.img, caption: g.text, access_token: page.token });
   return 'posted';
 }
-async function threads(g, env, wait) {
-  const th = require('./threads'), token = th.loadToken(env), V = th.API + '/v1.0';
-  if (!token) throw new Error('沒有 Threads 權杖');
-  const me = await th.call('GET', V + '/me', { fields: 'id', access_token: token });
-  const recent = await th.call('GET', V + '/' + me.id + '/threads', { fields: 'id,text', limit: '10', access_token: token });
-  if (same(recent, 'text', g.text)) return 'skipped';
-  const box = await th.call('POST', V + '/' + me.id + '/threads', { media_type: 'IMAGE', image_url: SITE + g.img, text: g.text, access_token: token });
-  let last = null;
-  for (let i = 0; i < 4; i++) {
-    await new Promise(r => setTimeout(r, wait == null ? 20000 : wait));  // 圖片要等 Threads 抓完
-    try { await th.call('POST', V + '/' + me.id + '/threads_publish', { creation_id: box.id, access_token: token }); return 'posted'; }
-    catch (e) { last = e; }
-  }
-  throw last;
-}
-
-module.exports = { midnight, midnightOf, targets, run, lineMessages, facebook, threads, SITE };
+module.exports = { midnight, midnightOf, targets, run, lineMessages, facebook, SITE };

@@ -1,5 +1,7 @@
 # Instagram 自動發文
 
+**狀態：停用。** 2026-12-12 起不發文，2026-12-30 起不抓數字、畫面上不列；要恢復就把 `site/admin/rules.js` 的 `SOCIAL_STOP` 拿掉 instagram。
+
 ← 回到 [總覽](../README.md)
 
 每期在 Instagram 發一則圖片貼文：社群圖卡加上今日重點。由寄信流程在亞洲時段寄完信之後自動發，和 Threads、Facebook 同一批。只發中文版。

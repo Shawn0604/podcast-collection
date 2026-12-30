@@ -1190,7 +1190,9 @@ function socialSummary(rows, n) {
 // 網站（platform site）：visits（那天的造訪次數，extra.views＝瀏覽次數）／page（最近 14 天某一頁的瀏覽次數，title＝路徑）／ref（最近 14 天從某個網站連過來的造訪次數，title＝網站，空白＝直接開啟）；page、ref 每天整批重算，date＝抓的那天
 const REACH_HEAD = ['key', 'date', 'platform', 'kind', 'item', 'title', 'url', 'type', 'value', 'extra', 'updated'];
 // fbaud（2026-12-03）：Facebook 短影音最近 14 天的觀眾輪廓（性別、年齡、地區、國家，以觀看時間算的 %），item＝抓的那天
-const REACH_KINDS = ['post', 'audience', 'delivered', 'status', 'visits', 'page', 'ref', 'fbaud'];
+const REACH_KINDS = ['post', 'audience', 'delivered', 'status', 'visits', 'page', 'ref', 'fbaud', 'ytaud'];  // ytaud（2026-12-30）：YouTube 頻道最近 28 天的觀眾，欄位和 fbaud 一樣
+// 停發的平台（site/admin/rules.js 的 SOCIAL_STOP）：舊的列留在試算表，不再給後台和助手（使用者 2026-12-30：「之前做的ig THREADS用不到的也可以關一關」）
+const REACH_OFF = ['telegram-zh', 'telegram-en', 'threads', 'instagram'];
 const REACH_PLATFORMS = ['telegram-zh', 'telegram-en', 'line', 'threads', 'facebook', 'instagram', 'youtube', 'site',
   'facebook-morning', 'youtube-morning'];  // 早晨日報的粉專和 YouTube 頻道（2026-12-30）：另外放在 adminReach 的 morning（YouTube 在 morning.yt），不和早上五分鐘加在一起
 function reachLog(p) {
@@ -1249,7 +1251,8 @@ function adminFunnel() {
 // 後台「曝光」：最近 30 天的貼文、最近 60 天每天的人數、送出則數與網站造訪、每個平台最後一次抓的結果、網站最近一次算的熱門頁面與來源
 function adminReach() {
   const s = sheet().getParent().getSheetByName(REACH);
-  const out = { ok: true, today: today(), updated: '', updatedAt: 0, posts: [], audience: [], delivered: [], visits: [], pages: [], refs: [], status: {}, fbaud: null, morning: { posts: [], audience: [], status: null, yt: { posts: [], audience: [], status: null } } };
+  const out = { ok: true, today: today(), updated: '', updatedAt: 0, posts: [], audience: [], delivered: [], visits: [], pages: [], refs: [], status: {}, fbaud: null, ytaud: null, morning: { posts: [], audience: [], status: null, fbaud: null, yt: { posts: [], audience: [], status: null, ytaud: null } } };
+  const W = x => x && x.avg_s != null ? { avg_s: x.avg_s, len_s: x.len_s, pct: x.pct } : null, pic = x => x && /^https:\/\//.test(x.thumb || '') ? String(x.thumb) : '', tm = x => x && x.t ? String(x.t) : '';
   if (!s || s.getLastRow() < 2) return out;
   const d30 = dayOf(new Date(Date.now() - 30 * 86400e3)), d60 = dayOf(new Date(Date.now() - 60 * 86400e3));
   let last = 0;
@@ -1258,16 +1261,19 @@ function adminReach() {
     let extra = null; try { extra = v[9] ? JSON.parse(v[9]) : null; } catch (e) { }
     if (up > last) last = up;
     const at = up ? Utilities.formatDate(new Date(up), TZ, 'MM/dd HH:mm') : '';
+    if (REACH_OFF.indexOf(platform) >= 0) return;
     if (platform === 'youtube-morning') {
       const y = out.morning.yt;
-      if (kind === 'post' && date >= d30) y.posts.push({ date, item: String(v[4]).replace(/^'/, ''), title: String(v[5]), url: String(v[6]), views: Number(v[8]) || 0, at, likes: extra && extra.likes != null ? extra.likes : null });
+      if (kind === 'post' && date >= d30) y.posts.push({ date, item: String(v[4]).replace(/^'/, ''), title: String(v[5]), url: String(v[6]), views: Number(v[8]) || 0, at, t: tm(extra), thumb: pic(extra), watch: W(extra), likes: extra && extra.likes != null ? extra.likes : null });
       else if (kind === 'audience' && date >= d60) y.audience.push({ date, value: Number(v[8]) || 0 });
+      else if (kind === 'ytaud' && extra && (!y.ytaud || date >= y.ytaud.date)) y.ytaud = Object.assign({ date }, extra);
       else if (kind === 'status' && (!y.status || date >= y.status.date)) y.status = { date, ok: Number(v[8]) === 1, note: String(v[5]), at };
       return;
     }
     if (platform === 'facebook-morning') {
-      if (kind === 'post' && date >= d30) out.morning.posts.push({ date, item: String(v[4]).replace(/^'/, ''), title: String(v[5]), url: String(v[6]), views: Number(v[8]) || 0, at, watch: extra && extra.avg_s != null ? { avg_s: extra.avg_s, len_s: extra.len_s, pct: extra.pct } : null, reach: extra && extra.reach != null ? extra.reach : null, likes: extra && extra.likes != null ? extra.likes : null, follows: extra && extra.follows != null ? extra.follows : null });
+      if (kind === 'post' && date >= d30) out.morning.posts.push({ date, item: String(v[4]).replace(/^'/, ''), title: String(v[5]), url: String(v[6]), views: Number(v[8]) || 0, at, t: tm(extra), thumb: pic(extra), watch: W(extra), fb: extra && extra.reach != null ? { reach: extra.reach, link: extra.link, likes: extra.likes, cm: extra.cm, sh: extra.sh, follows: extra.follows, o55: extra.o55 } : null, reach: extra && extra.reach != null ? extra.reach : null, likes: extra && extra.likes != null ? extra.likes : null, follows: extra && extra.follows != null ? extra.follows : null });
       else if (kind === 'audience' && date >= d60) out.morning.audience.push({ date, value: Number(v[8]) || 0 });
+      else if (kind === 'fbaud' && extra && (!out.morning.fbaud || date >= out.morning.fbaud.date)) out.morning.fbaud = Object.assign({ date }, extra);
       else if (kind === 'status' && (!out.morning.status || date >= out.morning.status.date)) out.morning.status = { date, ok: Number(v[8]) === 1, note: String(v[5]), at };
       return;
     }
@@ -1278,6 +1284,7 @@ function adminReach() {
     else if ((kind === 'audience' || kind === 'delivered' || kind === 'visits') && date >= d60) out[kind].push({ date, platform, value: Number(v[8]) || 0, extra });
     else if (kind === 'page' || kind === 'ref') out[kind + 's'].push({ date, title: String(v[5]), url: String(v[6]), value: Number(v[8]) || 0, extra });
     else if (kind === 'fbaud' && extra && (!out.fbaud || date >= out.fbaud.date)) out.fbaud = Object.assign({ date }, extra);
+    else if (kind === 'ytaud' && extra && (!out.ytaud || date >= out.ytaud.date)) out.ytaud = Object.assign({ date }, extra);
     else if (kind === 'status' && (!out.status[platform] || date >= out.status[platform].date)) out.status[platform] = { date, ok: Number(v[8]) === 1, note: String(v[5]), at };
   });
   if (last) { out.updated = Utilities.formatDate(new Date(last), TZ, 'MM/dd HH:mm'); out.updatedAt = last; }

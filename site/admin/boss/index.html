@@ -9,7 +9,7 @@
   - 五個分頁：今天（時間表）、數據（早上五分鐘＋早晨日報）、求職、英文、勵志。
   - 在 /admin 底下，和後台一樣由 Cloudflare Access 擋住，只有擁有者進得來。
   - 時間表：/admin/timeline.js 的 dayTimeline（和後台〈發文時間表〉同一份排程與判斷），資料是 /admin/api/overview（社群紀錄、寄送紀錄）＋ reach（標題、觀看）。
-    早晨日報（文章放網站 /supply/，12-30 起早晨日報粉專一天一支動畫）讀 /admin/api/morning。排程失敗的工作（/admin/api/jobs）列在最上面，可以直接重跑（POST /admin/api/rerun）。
+    早晨日報（文章放網站 /supply/，12-30 起早晨日報的粉專和 YouTube 一天一支動畫）讀 /admin/api/morning。排程失敗的工作（/admin/api/jobs）列在最上面，可以直接重跑（POST /admin/api/rerun）。
   - 求職：/admin/api/career（後台代讀「求職投遞紀錄」試算表，帶 CAREER_KEY 才有每一筆紀錄）。
   - 英文：每天一支短聽力（/admin/api/english，tool/english.js 換），喜歡／不對味 POST 回去調口味。
   - 勵志：2026-12-23 從使用者 3849 支抖音收藏裡挑出來、講得出結論的（motivation.json，靜態檔，一樣在 Access 後面），一次一張字卡，每天一張新的。
@@ -552,14 +552,14 @@ function todayItems(now) {
     dayTimeline(day, o, D.reach || { posts: [] }, asOf('overview', now), MEL).forEach(it => {
       if (it.st === 'none' && it.S.kind === 'mail') return;  // 這個時段沒有讀者：不列，免得一堆灰字
       const S = it.S, okP = it.pfs.filter(p => p.st === 'ok').map(p => p.label), acct = acctOf(it.id, it.d);
-      const where = S.kind === 'mail' ? 'Email・LINE' : (okP.length ? okP : it.pfs.map(p => p.label)).join('・').replace('Facebook', 'FB');
+      const where = S.kind === 'mail' ? 'Email・LINE' : (okP.length && acct !== ACCT.morning ? okP : it.pfs.map(p => p.label)).join('・').replace('Facebook', 'FB');
       let sub = it.title || (typeof S.sub === 'function' ? S.sub(it.d) : S.sub) || '';
       if (S.kind === 'mail') sub = (it.mail && (it.mail.sent || it.mail.line) ? '寄出 ' + (it.mail.sent + it.mail.line) + ' 封・' : '') + (S.sub || '');
       else if (it.views != null) sub += '・' + num(it.views) + ' 觀看';
       // 早晨日報的動畫：標題和做到哪裡照〈早晨日報〉的資料
       const F = acct === ACCT.morning && D.morning && D.morning.films, fx = F && (F.now.find(v => v.day === it.d) || F.next.find(v => v.at && zDay(parseT(v.at), TPE) === it.d));
       if (F && it.views == null) sub = fx ? fx.head + (fx.state === 'making' ? '・還在做' : fx.state === 'off' ? '・不發這支' : '') : '還沒有做好的動畫';
-      out.push({ t: it.t, name: S.kind === 'clip' ? '短片' : slotName(it.id, it.d), acct, where, sub, st: fx && fx.state === 'posted' ? 'ok' : it.st });
+      out.push({ t: it.t, name: S.kind === 'clip' ? '短片' : slotName(it.id, it.d), acct, where, sub, st: fx && fx.state === 'posted' && (it.st === 'wait' || it.st === 'miss') ? 'ok' : it.st });
     });
   }
   // 早晨日報：每天台北 07:00 一篇，放在網站 /supply/；posts＝網站上真的有的，scheduled＝排好還沒上線的
@@ -587,7 +587,7 @@ function todayItems(now) {
   }
   return out.sort((a, b) => a.t - b.t);
 }
-const WF = { 'mail.yml': '寄日報', 'short.yml': '短影音', 'markets.yml': '行情資料', 'data.yml': '每日資料', 'threads.yml': '社群發文', 'reach.yml': '曝光統計',
+const WF = { 'mail.yml': '寄日報', 'short.yml': '短影音', 'markets.yml': '行情資料', 'data.yml': '每日資料', 'reach.yml': '曝光統計',
   'site.yml': '網站部署', 'research.yml': '每週研究', 'health.yml': '值班助理',
   'clips.yml': '發短片', 'watch.yml': '早晨日報找新片、排動畫', 'film.yml': '做早晨日報的動畫', 'english.yml': '挑今天的英文', 'boss_mail.yml': '早上的信', 'project.yml': '日曆專案' };
 // 這幾個不能重跑（會用舊的檔案，可能重複發），一天本來就會自己再跑：只給紀錄
@@ -722,7 +722,7 @@ async function calAct(a, btn) {
   const started = x.send && now >= Date.parse(x.send.until), T = {
     ok: ['開始「' + x.name + '」', ['日期到了 Claude 會自己做', '輪到你的時候 Telegram 會傳給你'], '可以做'], pick: ['「' + x.name + '」用第 ' + btn.dataset.n + ' 張', '選好就開始做，好了會傳給你看', '用這張'], redo: ['重找照片', '這幾張不會再出現，找到再傳給你', '重找'],
     go: ['「' + x.name + '」可以送', ['每個人當地 0 點自動送出', '在那之前都能在這裡取消'], '可以送'], did: ['做好了', '記下來，接著做下一步', '做好了'], no: ['不做「' + x.name + '」', '會從日曆拿掉', '不做'],
-    cancel: ['取消「' + x.name + '」', started ? ['已經在等 0 點的那一批還是會送出，之後的都不送', '送出去的收不回來'] : '信、LINE、FB、Threads 都不會送出，' + (x.send ? md(FMCal.mel(Date.parse(x.send.end))) : '') + ' 之前還能恢復', '不送了'],
+    cancel: ['取消「' + x.name + '」', started ? ['已經在等 0 點的那一批還是會送出，之後的都不送', '送出去的收不回來'] : '信、LINE、FB 都不會送出，' + (x.send ? md(FMCal.mel(Date.parse(x.send.end))) : '') + ' 之前還能恢復', '不送了'],
     resume: ['恢復「' + x.name + '」', started ? '還沒到 0 點的人會收到，錯過的不補' : '每個人在自己當地 0 點收到', '恢復'] }[a];
   const r = await FMSure.go({ key: 'project:' + x.id, title: T[0], lines: T[1], yes: T[2], doing: T[2], danger: a === 'cancel', start: () => { btn.disabled = true; }, run: () => DEMO ? { ok: true, msg: '示意：收到了' } : FMSure.post('project', { id: x.id, action: a, n: btn.dataset.n }) });
   if (r && r.ok) { KP[x.id] = { a, at: Date.now(), m: FMCal.mark(x) }; if (!DEMO) try { localStorage.setItem('boss_cal', JSON.stringify(KP)); } catch (e) { } if (a === 'no') location.hash = 'today'; }
@@ -748,7 +748,7 @@ async function rerun(btn) {
 }
 
 // ===== 數據 =====
-const PF = { facebook: 'FB', youtube: 'YouTube', instagram: 'IG', threads: 'Threads', line: 'LINE' };
+const PF = { facebook: 'FB', youtube: 'YouTube', line: 'LINE' };
 function bars(days, fmt, H = 90) {
   const max = Math.max(1, ...days.map(x => x.v));
   return '<div class="bars">' + days.map((x, i) => '<div class="' + (i === days.length - 1 ? 'hi' : '') + '"><em>' + (x.v ? fmt(x.v) : '') + '</em><i style="height:' + Math.max(3, Math.round(x.v / max * H)) + 'px"></i><span>' + (days.length <= 7 || (days.length - 1 - i) % 2 === 0 ? md(x.d) : '&nbsp;') + '</span></div>').join('') + '</div>';
@@ -1132,7 +1132,7 @@ function cmdModel(now) {
     if (ch != null && ch <= -30) X.push({ t: '早上五分鐘的觀看比上週少 ' + Math.abs(ch) + '%', s: '近 7 天 ' + num(v7) + '，前 7 天 ' + num(p7), btn: '<a class="' + (WIDE ? 'wbtn sm' : 'btn sm') + '" href="/admin/#reach">看數據</a>' });
     L.push({ k: 'data', n: '早上五分鐘', m: '觀看 ' + num(v7) + ' / 目標 ' + num(GOALS.views), r: v7 / GOALS.views, sp: vals, st: goalWord(v7 / GOALS.views), ch, vs: vsPrev(v7, p7), left: GOALS.views - v7 });
   } else L.push({ k: 'data', n: '早上五分鐘', m: ERR.reach ? '讀不到：' + ERR.reach : '讀取中…' });
-  // 早晨日報：近 7 天網站上線幾篇文章；粉專一天一支動畫（12-30），觀看和追蹤在 reach 的 morning
+  // 早晨日報：近 7 天網站上線幾篇文章；粉專和 YouTube 一天一支動畫（12-30），觀看和追蹤在 reach 的 morning
   const m = D.morning;
   if (m) {
     const ps = m.posts || [], vals = [];
@@ -1550,8 +1550,8 @@ function demo(k) {
     const S = (location.search.match(/cal=(\w+)/) || [])[1], t = melDay(now), a = n => FMCal.add(t, n), ny = a(4), Z = ['三星 AI 記憶體，明年估反超，市占從 31% 衝到 40%', '美國買台灣貨，34 年來首度贏中國，一年買 2,933 億美元', '美國晶片管制法，再 4 天生效，台廠訂單會少嗎', '台達電砸 132 億到泰國擴產，做的是 AI 伺服器電源', '台灣景氣連 12 個月紅燈，上次最長，也才 9 個月', '美國緊急油庫剩 2.56 億桶，1982 年有紀錄以來最低'], titles = Object.fromEntries([-1, 0].map(n => [a(n), Object.assign({ a: '美國國防部把長鑫移出黑名單' }, ...Z.map((z, i) => ({ [i + 5]: z })))])); if (S === 'empty') return { ok: true, items: [] };
     return { ok: true, titles, items: [
       { id: 'new-year', kind: 'project', name: '元旦祝福', from: a(3), to: ny, why: '節日有點溫度，不打擾日報', send: { live: S !== 'off', until: new Date(tzAt(a(3), 20, 0, MEL)).toISOString(), end: new Date(tzAt(ny, 19, 0, MEL)).toISOString() },
-        steps: [{ t: '賀圖定案', s: '你選的照片，加上 icon', date: t, done: t }, { t: '中文、英文信做好', s: '測試信已寄到你的信箱', date: t, done: t }, { t: '英文版定案', s: '你看過，說可以了', date: t, done: t }, { t: '送出', s: '0 點起，信、LINE、FB、Threads；前一晚 20:00 前都能取消', date: ny }, { t: '看結果', s: '寄到幾封、幾次觀看', date: a(5) }],
-        events: [{ at: new Date(tzAt(ny, 0, 0, MEL)).toISOString(), name: '元旦祝福開始送出', s: '每個人在自己的 0 點收到' }, { at: new Date(tzAt(ny, 0, 0, TPE)).toISOString(), name: 'FB、Threads 發賀圖', s: '台灣讀者的信和 LINE 同時送出' }] },
+        steps: [{ t: '賀圖定案', s: '你選的照片，加上 icon', date: t, done: t }, { t: '中文、英文信做好', s: '測試信已寄到你的信箱', date: t, done: t }, { t: '英文版定案', s: '你看過，說可以了', date: t, done: t }, { t: '送出', s: '0 點起，信、LINE、FB；前一晚 20:00 前都能取消', date: ny }, { t: '看結果', s: '寄到幾封、幾次觀看', date: a(5) }],
+        events: [{ at: new Date(tzAt(ny, 0, 0, MEL)).toISOString(), name: '元旦祝福開始送出', s: '每個人在自己的 0 點收到' }, { at: new Date(tzAt(ny, 0, 0, TPE)).toISOString(), name: 'FB 發賀圖', s: '台灣讀者的信和 LINE 同時送出' }] },
       { id: 'lunar', kind: 'idea', name: '春節祝福', from: a(39), to: a(40), why: '台灣讀者最重要的節日，做法和元旦一樣', events: [], ...(S === 'pick' || S === 'send' ? { kind: 'project' } : {}),
         steps: [{ t: '找 3 張照片給你選', s: '真實的團圓照片，不用生成圖', date: a(29), run: 'claude', ...(S === 'pick' || S === 'send' ? { done: t } : {}) },
           { t: '選一張', s: '選好我就加字和 icon', date: a(32), you: true, ...(S === 'pick' ? { ask: { kind: 'pick', imgs: [1, 2, 3].map(() => ({ img: '/greetings/2027-new-year.jpg' })) } } : S === 'send' ? { done: t } : {}) },

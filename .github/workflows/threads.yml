@@ -1,13 +1,12 @@
 # Threads：每週更新一次發文用的權杖（長期權杖 60 天到期，到期前更新就能一直用），也可以手動補貼一期。
-# 平常不用跑：每天的 mail Action 會自動貼當天那一期。見 docs/threads.md。
-# - 排程／action=refresh：更新權杖，加密後存回 state/threads_token.enc 並推上 main。
+# 2026-12-12 起停發、12-30 起連排程也停：平常完全不會跑，只留手動。見 docs/threads.md。
+# - action=refresh：更新權杖，加密後存回 state/threads_token.enc 並推上 main。
 # - action=post：補貼一期（那一期貼過就跳過）。action=preview：只印出貼文內容，不發。
 # 需要 repo secrets：THREADS_TOKEN（第一次設定時的長期權杖）、THREADS_KEY（加密用的隨機字串）。
 name: threads
 
 on:
-  schedule:
-    - cron: '17 3 * * 2'   # 每週二台北 11:17
+  # 每週更新權杖 2026-12-30 停掉（使用者：「之前做的ig THREADS用不到的也可以關一關」）：最後一次是 12/29，權杖 2027 年 2 月底自己過期；要恢復發文，2 月底前手動跑一次 refresh，過了就要重新授權
   workflow_dispatch:
     inputs:
       action:

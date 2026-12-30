@@ -41,8 +41,8 @@ const SLOTS = {
   clip3: { name: '精華 3', kind: 'clip', until: '2026-12-14', again: '2026-12-17', at: d => tzAt(d, 16, 0, TPE), hrs: 2, from: CLIPS_FROM, ok: d => d < '2026-12-21', keys: d => liveOn((() => CLIPS)(d), d), sub: '早上那支的精華' },
   // 12/19 起傍晚不發完整版，改成獨立短片（rules.js 的 SOLO_FROM，〈今天〉那一列也是這樣判斷）
   shortB: { name: '傍晚影片', kind: 'video', ok: d => d < SOLO_FROM, at: d => tzAt(d, d >= '2026-12-14' && d < '2026-12-17' ? 18 : 17, 0, TPE), hrs: 4, from: SHORT_B_FROM, keys: d => liveOn((() => SHORT_B)(d), d), sub: '中文短影音' },
-  // 早晨日報：每天一篇（tool/supply_fb.js，使用者 2026-12-28）。用 FB 自己的排程準時發，紀錄要等 watch.yml 下一次跑才寫，所以多等幾小時
-  supply: { name: '文章', kind: 'post', at: d => tzAt(d, 18, 0, TPE), hrs: 5, from: '2026-12-28', keys: () => [['facebook-supply', 'Facebook']], sub: d => d >= '2026-12-30' ? '一天一支，講懂一條供應鏈' : '發到 Facebook 的文章' },
+  // 早晨日報：每天一篇（tool/supply_fb.js，使用者 2026-12-28）。用 FB 自己的排程準時發，紀錄要等 watch.yml 下一次跑才寫，所以多等幾小時；同一次把同一支傳上 YouTube（12/30 起，tool/morning_youtube.js）
+  supply: { name: '文章', kind: 'post', at: d => tzAt(d, 18, 0, TPE), hrs: 9, from: '2026-12-28', keys: d => [['facebook-supply', 'Facebook']].concat(d >= '2026-12-30' ? [['youtube-morning', 'YouTube']] : []), sub: d => d >= '2026-12-30' ? '一天一支，講懂一條供應鏈' : '發到 Facebook 的文章' },
   // 精華 5：12/4 以前是傍晚那支的第 2 段（隔天 3 點）；12/5 沒有；12/6 起是傍晚那支的第 1 段（完整版發出 45 分鐘後）
   // 12/17 起：傍晚那支第 1 段，完整版發出 45 分鐘後（約 18 點）；12/16 那支的第 1 段沒有時段（12/17 換成 12/03 的排法，隔天一大早改發第 2、3 段）
   clip5: { name: '精華 5', kind: 'clip', until: '2026-12-14', again: CLIPS2_FROM, at: d => d >= '2026-12-21' ? tzAt(d, 20, 0, TPE) : d >= '2026-12-17' ? tzAt(d, 18, 0, TPE) : d >= CLIPS2_FROM ? tzAt(dayShift(d, 1), d >= CLIPS3_FROM ? 3 : 6, 0, TPE) : d >= CLIPS8_FROM ? tzAt(d, d >= SCHED7_FROM ? 19 : 18, 0, TPE) : tzAt(dayShift(d, 1), 3, 0, TPE), hrs: 3, from: SHORT_B_FROM, ok: d => d !== '2026-12-05' && d !== '2026-12-16', keys: d => liveOn((() => CLIPS)(d), d), sub: subB },
@@ -74,6 +74,11 @@ function socialEvents(o) {
   })).filter(Boolean);
 }
 const runMs = t => { const m = /^(\d{4}-\d{2}-\d{2}) (\d{2}):(\d{2})/.exec(t || ''); return m ? tzAt(m[1], +m[2], +m[3], TPE) : null; };
+// 早晨日報那天的動畫：粉專那支，和 YouTube 同標題的那支（發出後幾小時才傳，過了半夜會是隔天的日期，所以不比日期）
+function morningPosts(m, day) {
+  const fb = ((m || {}).posts || []).filter(x => x.date === day), yt = (((m || {}).yt || {}).posts || []).filter(x => fb.length ? fb.some(f => f.title === x.title) : x.date === day), as = pf => x => Object.assign({}, x, { type: 'supply', platform: pf, date: day });
+  return fb.map(as('facebook')).concat(yt.map(as('youtube')));
+}
 // 某一期（台北日期 d）的每一種內容：實際發出時間、各平台狀態、觀看
 function slotItems(d, o, r, now) {
   const ev = socialEvents(o).filter(e => e.date === d);
@@ -114,7 +119,7 @@ function slotItems(d, o, r, now) {
       // 標題、觀看：REACH 的貼文（日期＝台北的發出日期）
       if (r && r.posts) {
         const pd = zDay(it.at || plan, TPE), clipN = n ? Number(n) : 0;
-        const ps = (id === 'supply' && acctOf(id, d) === ACCT.morning ? ((r.morning || {}).posts || []).map(x => Object.assign({ type: 'supply' }, x, { platform: 'facebook' })) : r.posts).filter(x => x.date === pd && SPF[x.platform] && (id === 'supply' ? x.type === 'supply' : S.kind === 'post' ? x.type !== 'video' && x.type !== 'supply' && (id === 'tgEn' ? x.platform === 'telegram-en' : x.platform !== 'telegram-en')
+        const ps = (id === 'supply' && acctOf(id, d) === ACCT.morning ? morningPosts(r.morning, pd) : r.posts).filter(x => x.date === pd && SPF[x.platform] && (id === 'supply' ? x.type === 'supply' : S.kind === 'post' ? x.type !== 'video' && x.type !== 'supply' && (id === 'tgEn' ? x.platform === 'telegram-en' : x.platform !== 'telegram-en')
             : x.type === 'video' && (clipN ? Number(x.clip) === clipN : !x.clip && (id === 'shortB' ? x.slot === 'b' : x.slot !== 'b') && (id === 'shortEn') === (langOf(x) === 'en'))));
         if (ps.length) {
           it.title = (ps.find(x => x.platform === 'facebook') || ps[0]).title || '';

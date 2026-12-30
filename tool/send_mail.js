@@ -576,7 +576,7 @@ async function greeting(date) {
   }
   if (g.live !== true) { console.log(date + ' 的 live 不是 true，不送'); return; }
   const r = await gr.run({ date, g, subs, idOf: viewId, now: Date.now, sleep: pause, say: console.log, log: o => api(Object.assign({ api: 'greetLog', date }, o)),
-    send: { mail, line, facebook: () => twice('Facebook', () => gr.facebook(g.zh, env)), threads: () => twice('Threads', () => gr.threads(g.zh, env)) } });
+    send: { mail, line, facebook: () => twice('Facebook', () => gr.facebook(g.zh, env)) } });
   console.log('節日祝福送出 ' + r.sent + ' 份');
   if (r.errors.length) await fail(date, '節日祝福送出 ' + r.sent + ' 份，有 ' + r.errors.length + ' 份沒送成，下一個小時會自動補：\n' + r.errors.join('\n'));
 }

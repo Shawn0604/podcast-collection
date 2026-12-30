@@ -912,16 +912,221 @@
      },
      "reach": 280,
      "likes": 6,
-     "follows": 2
+     "follows": 2,
+     "t": "18:00",
+     "thumb": ""
+    },
+    {
+     "date": "D-2",
+     "item": "1_3",
+     "title": "工程師有九成程式碼交給 AI，公司卻開始擔心沒有人看得懂",
+     "url": "https://www.facebook.com/1_3",
+     "views": 1286,
+     "at": "",
+     "watch": {
+      "avg_s": 40,
+      "len_s": 104,
+      "pct": 38
+     },
+     "reach": 990,
+     "likes": 21,
+     "follows": 9
+    },
+    {
+     "date": "D-3",
+     "item": "1_4",
+     "title": "無人車在中國造，美國要禁",
+     "url": "https://www.facebook.com/1_4",
+     "views": 97,
+     "at": "",
+     "watch": null,
+     "reach": null,
+     "likes": null,
+     "follows": null
     }
    ],
    "audience": [
     {
      "date": "TODAY",
      "value": 128
+    },
+    {
+     "date": "D-1",
+     "value": 125
+    },
+    {
+     "date": "D-2",
+     "value": 122
+    },
+    {
+     "date": "D-3",
+     "value": 119
+    },
+    {
+     "date": "D-4",
+     "value": 116
+    },
+    {
+     "date": "D-5",
+     "value": 113
+    },
+    {
+     "date": "D-6",
+     "value": 110
+    },
+    {
+     "date": "D-7",
+     "value": 107
+    },
+    {
+     "date": "D-8",
+     "value": 104
+    },
+    {
+     "date": "D-9",
+     "value": 101
     }
    ],
-   "status": null
+   "status": null,
+   "yt": {
+    "posts": [
+     {
+      "date": "D-1",
+      "item": "y1",
+      "title": "AI 進軍物理世界碰壁，卡在一隻手",
+      "url": "https://www.youtube.com/shorts/y1",
+      "views": 57,
+      "at": "",
+      "likes": 2,
+      "watch": null
+     },
+     {
+      "date": "D-2",
+      "item": "y3",
+      "title": "工程師有九成程式碼交給 AI，公司卻開始擔心沒有人看得懂",
+      "url": "https://www.youtube.com/shorts/y3",
+      "views": 413,
+      "at": "",
+      "likes": 5,
+      "watch": {
+       "avg_s": 44,
+       "len_s": 104,
+       "pct": 42
+      }
+     }
+    ],
+    "audience": [
+     {
+      "date": "TODAY",
+      "value": 12
+     },
+     {
+      "date": "D-1",
+      "value": 9
+     },
+     {
+      "date": "D-2",
+      "value": 4
+     },
+     {
+      "date": "D-3",
+      "value": 3
+     }
+    ],
+    "status": {
+     "date": "TODAY",
+     "ok": true,
+     "note": "",
+     "at": ""
+    },
+    "ytaud": null
+   },
+   "fbaud": {
+    "date": "TODAY",
+    "n": 3,
+    "g": {
+     "M": 81,
+     "F": 18,
+     "U": 1
+    },
+    "age": {
+     "13-17": 0,
+     "18-24": 2,
+     "25-34": 9,
+     "35-44": 15,
+     "45-54": 24,
+     "55-64": 27,
+     "65+": 23
+    },
+    "region": [
+     [
+      "新北",
+      17
+     ],
+     [
+      "台北",
+      14.5
+     ],
+     [
+      "台中",
+      11
+     ]
+    ],
+    "abroad": 8.4,
+    "country": [
+     [
+      "美國",
+      3.1
+     ],
+     [
+      "香港",
+      1.8
+     ]
+    ]
+   }
+  },
+  "ytaud": {
+   "date": "TODAY",
+   "from": "D-28",
+   "views": 8120,
+   "g": {
+    "M": 76.4,
+    "F": 23.6,
+    "U": 0
+   },
+   "age": {
+    "13-17": 0,
+    "18-24": 0.8,
+    "25-34": 7.2,
+    "35-44": 11.5,
+    "45-54": 17.1,
+    "55-64": 22.4,
+    "65+": 41
+   },
+   "abroad": 34.2,
+   "country": [
+    [
+     "美國",
+     10.4
+    ],
+    [
+     "香港",
+     5.1
+    ],
+    [
+     "馬來西亞",
+     3.6
+    ],
+    [
+     "新加坡",
+     2.7
+    ],
+    [
+     "日本",
+     1.9
+    ]
+   ],
+   "subs": 1.2
   }
  },
  "feedback": {
