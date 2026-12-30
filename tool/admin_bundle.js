@@ -185,7 +185,8 @@ function topics(now) {
   const TA = require('./traffic_alert'), ps = TA.posts(rows, 'table');
   const alerts = [...Array(7).keys()].map(k => TA.judge(ps, dayAdd(today, -1 - k))).filter(Boolean)
     .map(j => ({ day: j.day, mains: j.mains, clips: j.clips, total: j.total, follows: j.follows, best: j.best, low: j.low, why: j.low ? TA.why(j) : '' }));
-  return { today, built_at: table ? table.built_at : null, kinds: KINDS, items, solo: solo.sort((a, b) => a.date !== b.date ? (a.date < b.date ? 1 : -1) : (a.n || 9) - (b.n || 9)), soloWhy, known: gdb.on ? [...gdb.known] : [], byKind, alerts, hit: TA.HIT, upcoming: [...upcoming.values()].sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 8),
+  return { today, titles: require('./clip_titles').build(root, now),  // 每支短片的標題，〈發文時間表〉用
+    built_at: table ? table.built_at : null, kinds: KINDS, items, solo: solo.sort((a, b) => a.date !== b.date ? (a.date < b.date ? 1 : -1) : (a.n || 9) - (b.n || 9)), soloWhy, known: gdb.on ? [...gdb.known] : [], byKind, alerts, hit: TA.HIT, upcoming: [...upcoming.values()].sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 8),
     peers, peers_at: shorts ? shorts.fetched_at : null };
 }
 

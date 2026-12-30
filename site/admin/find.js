@@ -44,6 +44,8 @@
     const M = D.morning || {};
     (M.posts || []).concat(M.scheduled || []).forEach(x => { const u = '/supply/' + x.slot + '/', r = hit(x.head, [x.lead, x.channel, x.slot, day(x.slot)].join(' ')); if (!r || have[u]) return; have[u] = 1;
       art.push({ t: x.head, s: ['供應鏈分析', day(x.slot), x.live ? '' : '還沒上線'].filter(Boolean).join('・'), u: x.live ? u : '/admin/#mqueue', d: x.slot, r }); });
+    // 早晨日報的動畫（2026-12-30）：發過的打開貼文，還沒發的到〈排程〉
+    const fl = M.films || {}; put('動畫', (fl.now || []).concat(fl.next || []).map(x => ({ t: x.head, s: ['早晨日報', x.day ? day(x.day) : '', { posted: '已發出', set: '已排好', off: '不發', ready: '做好了', making: '還在做' }[x.state]].filter(Boolean).join('・'), u: x.state === 'posted' && x.post ? 'https://www.facebook.com/' + x.post : '/admin/#mqueue', d: x.day || x.slot || '', r: hit(x.head, [x.text, x.article].join(' ')) })).filter(x => x.r));
     put('文章', art);
     put('讀者', (D.subs || []).map(s => ({ t: s.email || s.lineName || 'LINE 讀者', s: [s.email ? s.lineName : '', STN[s.status] || s.status, CHN[s.channel], s.created ? day(s.created) + ' 加入' : ''].filter(Boolean).join('・'), u: '/admin/#subs', open: ['sub', s.id], d: s.created || '', r: hit(s.email + ' ' + (s.lineName || ''), '') })).filter(x => x.r));
     put('名詞和主題', of('名詞和主題').map(x => row(x, '')));

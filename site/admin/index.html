@@ -92,6 +92,7 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&l!=='fiv
   .num { text-align:right; font-variant-numeric:tabular-nums; }
   .tag { display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--soft); color:var(--ink2); white-space:nowrap; }
   .tag.active { background:var(--tint); color:var(--acc); }
+  .tag.ac { font-weight:600; background:var(--tint); color:var(--acc); } .tag.ac.m { background:#0F3D2E; color:#fff; } :root[data-theme="dark"] .tag.ac.m { background:#2F7A4E; }  /* 哪個帳號發的：早上五分鐘淺底、早晨日報實色（2026-12-30） */
   .tag.unsubscribed { background:color-mix(in srgb, var(--red) 12%, var(--card)); color:var(--red); }
   .tag.pending { background:color-mix(in srgb, var(--amber) 14%, var(--card)); color:var(--amber); }
   .soc td { vertical-align:top; } .soc td:first-child { white-space:nowrap; } .soc-note { min-width:120px; max-width:180px; font-size:11px; line-height:1.35; margin-top:3px; white-space:normal; }
@@ -513,6 +514,7 @@ var l=localStorage.getItem('fm_admin_last');if(!location.hash.slice(1)&&l!=='fiv
 .mo-kv { display:grid; grid-template-columns:auto 1fr; gap:8px 16px; font-size:14px; } .mo-kv > div { display:contents; } .mo-kv span { color:var(--muted); white-space:nowrap; } .mo-kv b { font-weight:600; overflow-wrap:anywhere; }
 .flm-m { display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr); gap:24px; align-items:center; } .flm-v { display:block; width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:12px; background:#111829; } .flm-no { display:grid; place-items:center; color:#B9C2D6; font-size:15px; }
 .flm-t b.sp-h { display:block; color:var(--ink); font-size:22px; line-height:32px; font-weight:700; margin:4px 0 10px; text-wrap:pretty; } .flm-t p { margin:14px 0; color:var(--ink2); font-size:15px; line-height:25px; max-width:40em; } .flm-a { display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+.flm-s { display:flex; flex-wrap:wrap; gap:4px 18px; } .flm-s b { font-size:17px; color:var(--ink); } .flm-r { grid-column:2; grid-row:1 / span 2; color:var(--ink2); font-size:14px; font-variant-numeric:tabular-nums; }
 .flm-h { font-size:15px; margin:22px 0 4px; } .flm-l { list-style:none; margin:0; padding:0; } .flm-l li { display:grid; grid-template-columns:1fr auto; gap:2px 12px; align-items:center; padding:12px 0; } .flm-l li + li { border-top:1px solid var(--hair); } .flm-w { grid-column:1; color:var(--ink2); font-size:13px; } .flm-l b { grid-column:1; font-size:15px; line-height:22px; color:var(--ink); } .flm-l .tag { grid-column:2; grid-row:1 / span 2; }
 @media (max-width:700px) { .flm-m { grid-template-columns:minmax(0,1fr); gap:14px; } .flm-t b.sp-h { font-size:19px; line-height:28px; } }
 .mo-fb { list-style:none; margin:0 -12px; padding:0; } .mo-fb li + li { border-top:1px solid var(--hair); }
@@ -867,7 +869,7 @@ function todayTips(o, jobs, today, issueOk, wd) {
   if (weak.length) tips.push({ k: 'weak:' + tipId(weak.map(x => x.url || x.title).sort().join()), fyi: 1, lvl: 'warn', text: 'Facebook 幾乎沒推的影片 ' + weak.length + ' 支：<br>' + weak.slice(0, 3).map(x => md(x.date) + '「' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(cutTxt(x.title, 18)) + '</a>' : esc(cutTxt(x.title, 18))) + '」<span class="nb">' + x.views + ' 次</span>').join('<br>') + (weak.length > 3 ? '<br>還有 ' + (weak.length - 3) + ' 支' : '') + '<br><span class="note">' + WEAK_WHY + '；到<a data-go="reach">成果</a>看全部</span>' });
   const tk = o.social && o.social.token;
   if (tk && tk.status === 'failed') tips.push({ k: 'token:' + tipId(tk.time), lvl: 'bad', text: 'Threads 權杖更新失敗（' + esc(tk.time) + '）：' + esc(tk.note.slice(0, 100)) });
-  SCHED.forEach(s => { const r = lastDone(jobs, s.wf); if (s.wf && s.wf !== 'mail.yml' && s.wf !== 'short.yml' && r && r.conclusion !== 'success' && r.conclusion !== 'skipped') tips.push({ k: 'job:' + s.wf + ':' + r.id, fix: r.conclusion === 'failure' && !['docs.yml', 'approve.yml', 'plan.yml'].includes(s.wf) ? { wf: s.wf, name: s.name } : null, lvl: 'bad', text: '<b>' + s.name + '</b>最近一次失敗，' + (tpDate(r.created) === today ? '' : md(tpDate(r.created)) + ' ') + dualTxt(Date.parse(r.created)) + '　<a href="' + esc(r.url) + '" target="_blank" rel="noopener">記錄 ↗</a>' }); });
+  SCHED.forEach(s => { const r = lastDone(jobs, s.wf); if (s.wf && s.wf !== 'mail.yml' && s.wf !== 'short.yml' && r && r.conclusion !== 'success' && r.conclusion !== 'skipped') tips.push({ k: 'job:' + s.wf + ':' + r.id, fix: r.conclusion === 'failure' && !['docs.yml', 'approve.yml', 'plan.yml', 'clips.yml', 'watch.yml', 'film.yml', 'english.yml', 'boss_mail.yml', 'project.yml'].includes(s.wf) ? { wf: s.wf, name: s.name } : null, lvl: 'bad', text: '<b>' + s.name + '</b>最近一次失敗，' + (tpDate(r.created) === today ? '' : md(tpDate(r.created)) + ' ') + dualTxt(Date.parse(r.created)) + '　<a href="' + esc(r.url) + '" target="_blank" rel="noopener">記錄 ↗</a>' }); });
   return tips;
 }
 
@@ -889,6 +891,13 @@ const SCHED = [
   { when: '推到 growth/ 分支', name: '網站改動預覽', wf: 'preview.yml', how: 'Claude 做好網站類計畫時，部署一份預覽站並私訊網址' },
   { when: '按了同意／不要', name: '改學到的規則（舊）', wf: 'approve.yml', how: '以前的一鍵同意；2026-11-28 起規則改動都經過成長計畫' },
   { when: '有回報時', name: '助理私訊', wf: 'health.yml', how: '值班助理、週一週報的回報轉到 Telegram' },
+  { when: '20:00、隔天 00:00–16:00', name: '發短片', wf: 'clips.yml', how: '傍晚那批 6 支，一次發一支，隔 3–4 小時；沒發出去 45 分鐘後自動補一次' },
+  { when: '每天 05:00', name: '寫供應鏈文章、做動畫', how: 'Claude 雲端排程：查證、寫一篇放網站 07:00 上線，接著替寫好的文章做一支動畫' },
+  { when: '每 3 小時', name: '找新片、排動畫', wf: 'watch.yml', how: '看追蹤頻道有沒有新片、把文章放上網站、把今天的動畫排進早晨日報粉專（18:00 發）、發完補資料來源的留言' },
+  { when: '動畫稿推上後', name: '輸出動畫', wf: 'film.yml', how: '配音、畫面、音效合成一支影片，做好才會排進早晨日報；另外每 6 小時檢查一次有沒有漏做的' },
+  { when: '每天 21:23 起', name: '挑今天的英文', wf: 'english.yml', how: '半夜到清晨試三次，成功就換；〈聽力〉用' },
+  { when: '每天清晨', name: '早上的後台報告', wf: 'boss_mail.yml', how: '墨爾本 06:30 寄給你，太早叫醒就等' },
+  { when: '每天一次、按了按鈕', name: '日曆專案', wf: 'project.yml', how: '看專案今天輪到誰做：Claude 的自己做，你的傳 Telegram 卡片' },
   { when: '有更新就部署', name: '網站部署', wf: 'site.yml' },
 ];
 const lastDone = (jobs, wf) => { const l = wf && jobs.jobs && jobs.jobs[wf]; return Array.isArray(l) ? l.find(r => r.status === 'completed') : null; };
@@ -1491,7 +1500,7 @@ function tlRow(it, now, vmap) {
   const late = it.at && it.at > it.deadline;
   const vi = vmap && it.title && vmap.has(it.title) ? ' data-vt="' + esc(it.title) + '" role="button" tabindex="0"' : '';
   return '<li class="tl-i ' + (future ? 'fut' : '') + ' k-' + S.kind + '"' + vi + '><div class="tl-t"><b>' + (future ? '約 ' : '') + auHM(it.t) + '</b><small>台北 ' + tpRel(it.t) + '</small></div>'
-    + '<div class="tl-b"><div class="tl-h"><span class="tl-k">' + slotName(it.id, it.d) + '</span>' + tierTag(tierAt(it.d, it.id)) + '<span class="tl-s">' + subOf(S, it.d) + (it.d !== zDay(it.t, TPE) ? '・' + md(it.d).replace(/（.）/, '') + ' 那期' : '') + '</span>'
+    + '<div class="tl-b"><div class="tl-h"><span class="tl-k">' + acName(it.id, it.d) + '</span>' + acTag(acctOf(it.id, it.d)) + tierTag(tierAt(it.d, it.id)) + '<span class="tl-s">' + subOf(S, it.d) + (it.d !== zDay(it.t, TPE) ? '・' + md(it.d).replace(/（.）/, '') + ' 那期' : '') + '</span>'
     + '<span class="pc ' + tag[1] + '">' + tag[0] + '</span>' + (late ? '<span class="pc warn" title="排定 ' + esc(dualTxt(it.plan)) + '">比平常晚</span>' : '') + (it.views ? '<span class="tl-v">' + compact(it.views) + ' 次</span>' : '') + '</div>'
     + (it.title ? '<div class="tl-n">' + esc(it.title) + '</div>' : '') + '<div class="tl-p">' + chips + '</div></div></li>';
 }
@@ -1521,6 +1530,7 @@ async function renderSchedule(force) {
   if (CUR !== 'schedule') return;
   needTopics(() => { if (CUR === 'schedule') renderSchedule(); });
   const o = OV, r = REACH, now = asOf(), today = auToday();
+  useTitles((TOPICS || {}).titles);
   const day = SCHED_DAY && SCHED_DAY <= dayShift(today, 1) && SCHED_DAY >= dayShift(today, -13) ? SCHED_DAY : today;
   const vmap = new Set(r ? videosOf(r).map(v => v.title) : []);
   const list = dayTimeline(day, o, r, now), c = tlCount(list);
@@ -1541,7 +1551,7 @@ async function renderSchedule(force) {
     return '<td class="wk-c"><span class="wk-x ' + (it.at ? bad ? 'warn' : 'ok' : bad ? 'bad' : '') + '" title="' + esc(slotName(it.id, it.d) + '・' + subOf(it.S, it.d) + '：' + tag[0] + '・' + dualTxt(it.t)) + '">' + (it.at ? auHM(it.at) : bad ? '✗' : '約 ' + auHM(it.t)) + '</span></td>'; };
   const weekCard = '<div class="card"><h2>最近 7 天每一種內容幾點發　<span class="note">' + auCity() + '時間</span></h2><div style="overflow:auto"><table class="wk"><tr><th>內容</th>'
     + days.map(d => '<th class="wk-c' + (d === day ? ' on' : '') + '">' + md(d).replace('（', '<br>（') + '</th>').join('') + '</tr>'
-    + used.map(id => '<tr><td class="nw"><b>' + slotName(id, today) + '</b><small class="note" style="display:block">' + subOf(SLOTS[id], today) + '</small></td>' + per.map(m => cell(m[id])).join('') + '</tr>').join('')
+    + used.map(id => '<tr><td class="nw"><b>' + acName(id, today) + '</b> ' + acTag(acctOf(id, today)) + '<small class="note" style="display:block">' + subOf(SLOTS[id], today) + '</small></td>' + per.map(m => cell(m[id])).join('') + '</tr>').join('')
     + '</table></div><p class="note" style="margin-top:8px">綠色＝都發出了・黃色＝有平台沒發出去・✗＝整個沒發・灰色＝還沒到時間</p></div>';
   main.innerHTML = head() + dayCard + weekCard;
   wireTz(main, () => renderSchedule());
@@ -1829,6 +1839,7 @@ function paintHome() {
     .concat(missTips(vids.filter(v => v.miss.length && v.date >= dayShift(today, -6)), pfName));
   const todoCard = '<div class="card hm-2">' + todoHTML(todo, today, now) + '</div>';
   // 發文時間表（今天，澳洲日期）：所有平台、所有內容照時間排（使用者 2026-12-04：最重要的是看到所有平台的發文時間序）
+  useTitles((TOPICS || {}).titles);
   const day = auToday(), list = dayTimeline(day, o, r, now), c = tlCount(list);
   const vmap = new Set(vids.map(v => v.title));
   const nowSt = c.done ? '今天發了 ' + c.done + ' 個' : '今天還沒開始發', yest = '昨天 ' + md(today) + '：' + verdict[1];
@@ -1889,6 +1900,8 @@ function stepLine(f, T) {
 // 主影片加上從它剪出來的精華；題目類型寫稿時寫在 short.json 的 kind，12/6 以前的補在 research/topic-kinds.json
 let TOPICS = null;
 // 傍晚獨立短片是嚴格還是寬鬆：發文時間表、出片流程用「稿子日期＋第幾支」，影片清單用標題（標題就是旁白）
+// 哪個帳號發的（使用者 2026-12-30：「標註 這個哪個平台發的 早上五分鐘 還是 早晨日報」）：判斷在 timeline.js 的 acctOf
+const acTag = a => '<span class="tag ac' + (a === ACCT.morning ? ' m' : '') + '">' + a + '</span>', acName = (id, d) => slotName(id, d).replace(acctOf(id, d), '');
 const tierTag = k => k ? '<i class="tag tier' + (k === 'strict' ? ' active' : '') + '">' + (k === 'strict' ? '嚴格' : '寬鬆') + '</i>' : '';
 const tierAt = (d, id) => { const n = Number((/^clip(\d+)$/.exec(id) || [])[1]) - 4; return n > 0 ? ((((TOPICS || {}).solo || []).find(x => x.date === d && x.n === n)) || {}).tier : null; };
 const tierOf = v => { if (!v.clip) return null; const k = String(v.title || '').replace(/[^0-9A-Za-z\u4e00-\u9fff]/g, ''); return k.length >= 6 ? (((TOPICS || {}).solo || []).find(x => x.key.includes(k)) || {}).tier : null; };
@@ -2408,7 +2421,7 @@ function renderFlow() {
       '程式逐條檢查：數字在日報或來源找得到、字數、句長、畫面放得下、第一句單獨看得懂、短片至少 ' + F.soloNums + ' 個數字，不能有錢包換算', '沒過就改，改三次還不過，當天不做。傍晚某一支不合格就換題目，一樣做滿 ' + F.soloMade + ' 支；嚴格的找過 3 個題目都不行，改做寬鬆的'],
     ['配音', 'gh', 'Gemini 語音照稿子念，一場一段；' + F.models + ' 個模型輪流用，一個額度用完就換下一個。傍晚那批有 ' + fullVoice(D).length + ' 支換成好聲音（完整版語音，語氣有輕重），每天換時段',
       '念完再用語音辨識聽一遍，逐場核對每個數字有沒有念錯（12/24 起）', '念錯就把數字改寫成國字重配：一場最多 ' + F.retryScene + ' 次、一支最多 ' + F.retryAll + ' 次。還是錯照常發，並私訊你'],
-    ['做畫面、剪片', 'gh', '一格一格畫動畫，合成影片。傍晚那批切成 ' + F.soloMade + ' 支，各自加上片尾，發片時段每天輪流',
+    ['做畫面、剪片', 'gh', '一格一格畫動畫，合成影片。傍晚那批切成 ' + F.soloMade + ' 支，發片時段每天輪流。最後跳一張「追蹤 早上五分鐘」的卡，約 2 秒，沒有旁白、不用語音額度',
       '早上那支不能超過 ' + F.mainMax + ' 秒；每一支都要在網址上打得開才會發', '做失敗：早上那支值班助理重做一次；沒額度就等台北 16:10 自動補做'],
     ['發布', 'out', '時間到自動發到 Facebook、YouTube，並在 Facebook 留言放訂閱連結',
       '發之前先看有沒有發過，不會重複；一個平台失敗不影響另一個', '30 秒後再試一次。過 ' + F.clipRetryMin + ' 分鐘還沒有任何紀錄，自動補發一次並私訊你'],
@@ -2462,9 +2475,11 @@ function renderHow() {
     + col('① 材料', [
       box('', '新聞與官方資料', '路透、AP、央行、統計局、公司公告；寫稿時上網搜尋、打開原文查證'),
       box('', 'Podcast、YouTube、NBA', '每天凌晨自動抓新集數、新影片、比分'),
+      box('', '追蹤頻道的長影片', '硅谷101、滢洁投資圈，每 3 小時看有沒有新片，做成筆記'),
       box('', '市場數字', 'Yahoo Finance 當天收盤（台股、日股、韓股、美股、歐股、利率、匯率、油價）')])
     + col('② 寫稿', [
       box('ai', 'Claude 雲端排程', '台北每天兩次：08:00 中文版、英文亞洲版、早上影片稿；14:00 英文歐洲版、傍晚影片稿'),
+      box('ai', '供應鏈文章和動畫', '台北每天 05:00：查證、寫一篇文章，再替寫好的文章做一支動畫'),
       box('ai', '照規則挑、照規則寫', '只放重要的；每則寫發生什麼、為什麼、對你的影響；查不到來源的不放'),
       box('ai', '推上去前先檢查', '格式、字數、來源、連結，有錯不准推')])
     + col('③ 自動處理', [
@@ -2474,11 +2489,14 @@ function renderHow() {
     + col('④ 讀者收到', [
       box('out', 'Email、LINE', '照每個人勾的區塊、語言、所在地，在當地早上收到'),
       box('out', '網站 fiveminute.today', '每一期的網頁、PDF、往期內容'),
-      box('out', 'Facebook、YouTube', '早上一支完整版、傍晚起六支獨立短片。做法看' + go('flow', '出片流程'))])
+      box('out', '早晨日報粉專', '一天一支供應鏈的動畫，文章放 fiveminute.today/supply。進度看' + go('mhome', '供應鏈分析')),
+      box('out', '早上五分鐘：Facebook、YouTube', '早上一支完整版、傍晚起六支獨立短片。做法看' + go('flow', '出片流程'))])
     + '</div>'
     + '<p class="hw-h" style="margin-top:18px">⑤ 自己檢查、自己學</p><div class="hw-svc">'
     + box('ai', '值班助理（每小時）', '用' + go('today', '今天的流程') + '同一套規則檢查；補寄、重發、重新部署這類安全的自己修；其他叫醒 Claude 查原因，Telegram 私訊你附對話連結')
     + box('ai', '週一週報（台北週一 10:00）', '成績單、卡在哪一步、讀者說了什麼，合成一則私訊')
+    + box('gh', '日曆專案（每天）', '看每個專案今天輪到誰：Claude 的自己做，輪到你的傳 Telegram 卡片')
+    + box('gh', '早上的後台報告', '墨爾本 06:30 寄給你：昨天的結果、要處理的事、今天的英文')
     + box('ai', '記錄成績', '每天記每支影片的觀看變化，寫稿時對照哪種題目、哪種開頭比較好；結果在' + go('quality', '影片品質'))
     + '</div>'
     + '<p class="hw-h" style="margin-top:18px">用到的服務</p><div class="hw-svc" style="margin-top:0">'
@@ -2493,6 +2511,9 @@ function renderHow() {
   const at = (h, m, tz) => tzAt(D0, h, m, tz || TPE);
   const tl = [
     [at(2, 17), '', 'data', '抓資料', 'Podcast 新集數、YouTube、NBA、官方數據（台北 05:17 再跑一次，以防延遲）'],
+    [at(5, 0), '', 'ai', 'Claude 寫供應鏈文章、做動畫', '文章放網站；動畫通常提前一天做好'],
+    [at(7, 0), '', 'out', '供應鏈文章上線', 'fiveminute.today/supply，最晚跟日報的網站更新一起出現'],
+    [SLOTS.supply.at(D0), '', 'out', '早晨日報：動畫', '發到早晨日報的 Facebook 粉專，資料來源放第一則留言'],
     [at(8, 0), '', 'ai', 'Claude 寫早上那一輪', '中文版、英文亞洲版、早上影片稿'],
     [SLOTS.post.at(D0) + 10 * 60e3, '', 'out', '寄給亞洲讀者', '推上就寄 Email、LINE'],
     [at(9, 0), '', 'out', '早上影片', '做好就發：Facebook、YouTube'],
@@ -2510,6 +2531,7 @@ function renderHow() {
     ['今天沒出刊、某一版沒推上', go('today', '今天的流程') + '「今天這期」那一格 → 到 Claude 的排程看執行紀錄'],
     ['有讀者沒收到', go('today', '今天的流程') + '「寄給讀者」那一格點開，看是誰、為什麼；當天可以用寄信工具補寄'],
     ['影片沒發、哪個平台沒發', go('schedule', '發文時間表') + '看紅色 ✗；錯誤原因在' + go('today', '今天的流程') + '「貼到社群」那一格'],
+    ['早晨日報沒發動畫', go('mqueue', '供應鏈分析的排程') + '看那支做到哪裡；沒做好就不發，會私訊你'],
     ['市場數字不是當天的', go('log', '每日紀錄') + '最下面「所有自動工作」的「市場表換成當天數字」'],
     ['想知道每個人收到什麼', go('subs', '訂閱者') + '點一個人，看他每天收到的內容'],
   ].map(([a, b]) => '<tr><td><b>' + a + '</b></td><td>' + b + '</td></tr>').join('');
@@ -2573,17 +2595,23 @@ function fbBanner(f) {
 }
 // 動畫（使用者 2026-12-30：粉專「早晨日報」一天一支動畫，「後台也要改」）：今天那支可以直接在後台播，下面是後面幾支
 const FILM_STATE = { posted: ['active', '已發出'], set: ['active', '已排好'], off: ['', '不發這支'], ready: ['active', '做好了'], making: ['pending', '配音、輸出中'] };
+const filmLeft = m => m.films.next.filter(x => x.state === 'ready').length;  // 做好還沒發的；文章還沒上線的也算（12-30：以前 Meta 那支做好了卻寫 0）
 const filmTag = x => '<span class="tag ' + FILM_STATE[x.state][0] + '">' + FILM_STATE[x.state][1] + '</span>';
 const filmVid = x => x.video ? '<video class="flm-v" controls playsinline preload="none" poster="' + esc(x.pic) + '"><source src="' + esc(x.video) + '" type="video/mp4"></video>' : '<div class="flm-v flm-no"><span>還在做</span></div>';
+// 早晨日報粉專的數字（tool/reach.js 每天抓四次；adminReach 的 morning，和早上五分鐘分開）
+const MR = () => (STORE.reach || {}).morning || { posts: [], audience: [] };
+const mrOf = x => MR().posts.find(p => p.item === x.post || p.title === x.head);
+const filmNum = x => { const r = x.state === 'posted' && mrOf(x); return r ? '<p class="flm-s">' + [['觀看', r.views, ' 次'], ['看完', r.watch && r.watch.pct, '%'], ['讚', r.likes, ''], ['新追蹤', r.follows, '']].filter(a => a[1] != null).map(([k, v, u]) => '<span>' + k + ' <b>' + nfmt(v) + '</b>' + u + '</span>').join('') + '</p>' : ''; };
 function filmCard(m) {
   const f = m.films; if (!f) return '';
   const today = zDay(Date.now(), TPE), x = f.now.find(v => v.day === today && v.state !== 'off') || null, big = x || f.next[0] || f.now[0], rest = f.next.filter(v => v !== big), by = m.fb || {};
   if (!big) return '<div class="card"><h2>動畫</h2><p class="empty" style="margin:0">還沒有動畫，每天 ' + mSlotTxt(5) + ' 左右做一支</p></div>';
   return '<div class="card film"><div class="flm-m">' + filmVid(big) + '<div class="flm-t"><span class="sp-k">' + (big.at ? (big.state === 'posted' ? mWhen(big.at) + ' 發到' : mWhen(big.at) + ' 會發到') : '會發到') + (FB_PAGE[by.page] || '粉專') + '</span><b class="sp-h">' + esc(big.head) + '</b>' + filmTag(big)
-    + '<p>' + esc(big.text).replace(/\n+全文在.*$/, '').replace(/\n+/g, '<br>') + '</p><div class="flm-a">' + ((m.posts || []).some(p => p.slot === big.slot) ? '<button type="button" class="mo-rd" data-read="' + esc(big.slot) + '">看這支的文章</button>' : '') + fbLink(big) + '</div></div></div>'
+    + '<p>' + esc(big.text).replace(/\n+全文在.*$/, '').replace(/\n+/g, '<br>') + '</p>' + filmNum(big) + '<div class="flm-a">' + ((m.posts || []).some(p => p.slot === big.slot) ? '<button type="button" class="mo-rd" data-read="' + esc(big.slot) + '">看這支的文章</button>' : '') + fbLink(big) + '</div></div></div>'
     + (x ? '' : '<p class="note">今天沒有動畫要發</p>')
     + '<h3 class="flm-h">後面要發的</h3><ul class="flm-l">' + rest.map(v => '<li><span class="flm-w">' + (v.at ? mWhen(v.at) : '還沒排') + '</span><b>' + esc(v.head) + '</b>' + filmTag(v) + '</li>').join('')
-    + f.todo.slice(0, 3).map(h => '<li><span class="flm-w">還沒做</span><b>' + esc(h) + '</b><span class="tag">排隊</span></li>').join('') + '</ul></div>';
+    + f.todo.slice(0, 3).map(h => '<li><span class="flm-w">還沒做</span><b>' + esc(h) + '</b><span class="tag">排隊</span></li>').join('') + '</ul>'
+    + (old => old.length ? '<h3 class="flm-h">發過的</h3><ul class="flm-l">' + old.map(v => { const r = mrOf(v); return '<li><span class="flm-w">' + mWhen(v.at) + '</span><b>' + esc(v.head) + '</b><span class="flm-r">' + (r ? nfmt(r.views) + ' 次' : '還沒有觀看') + '</span></li>'; }).join('') + '</ul>' : '')(f.now.filter(v => v.state === 'posted' && v !== big).slice(0, 7)) + '</div>';
 }
 async function renderMHome(force) {
   main.innerHTML = '<h1>首頁</h1><div class="card"><div class="sk"></div><div class="sk"></div></div>';
@@ -2594,7 +2622,8 @@ async function renderMHome(force) {
     + '<a href="/supply/" target="_blank" rel="noopener">打開網站 ↗</a></span></div>'
     + '<div class="hm-fl">'
     + '<div class="hm-f" role="link" tabindex="0" data-go="mposts"><span><i style="background:var(--mo-ink)"></i>網站上的文章</span><b>' + nfmt(m.total == null ? posts.length : m.total) + '</b></div>'
-    + '<div class="hm-f" role="link" tabindex="0" data-go="mqueue"><span><i style="background:var(--s4)"></i>' + (m.fb && m.fb.film ? '做好的動畫還有幾支' : 'Facebook 還有幾篇可發') + '</span><b>' + (m.fb ? m.fb.queue.length : q.length) + '</b></div>'
+    + '<div class="hm-f" role="link" tabindex="0" data-go="mqueue"><span><i style="background:var(--s4)"></i>' + (m.fb && m.fb.film ? '做好的動畫還有幾支' : 'Facebook 還有幾篇可發') + '</span><b>' + (m.films ? filmLeft(m) : m.fb ? m.fb.queue.length : q.length) + '</b></div>'
+    + (MR().audience[0] ? '<div class="hm-f"><span><i style="background:var(--green)"></i>早晨日報追蹤</span><b>' + nfmt(MR().audience[0].value) + '</b></div>' : '')
     + '<div class="hm-f" role="link" tabindex="0" data-go="mposts"><span><i style="background:var(--s1)"></i>最近 7 天上線</span><b>' + weekPosts(posts) + '</b></div>'
     + (v && v.length ? '<div class="hm-f"><span><i style="background:var(--mo-red)"></i>最近 14 天瀏覽</span><b>' + nfmt(v.reduce((s, p) => s + p.value, 0)) + '</b></div>' : '')
     + '</div></div></div>';
@@ -2694,8 +2723,8 @@ async function renderMPosts(force) {
     + '</div>';
   // Facebook 每篇的成績（tool/reach.js 歸成 type supply）
   const rp = ((STORE.reach || {}).posts || (v ? ((await get('reach')).posts || []) : [])).filter(x => x.type === 'supply'), fp = (m.fb || {}).posted || [];
-  const fbT = !fp.length ? '' : '<div class="card"><h2>Facebook　<span class="note">每則的觀看，12/30 起是動畫</span></h2><div style="overflow:auto"><table class="mo-t"><tr><th>發出</th><th>標題</th><th>觀看</th></tr>' + fp.map(x => { const r = rp.find(y => y.item === x.post || y.title === x.head);
-    return '<tr><td class="nw">' + mDayTxt(x.at) + '</td><td>' + fbRead(x) + fbLink(x) + '</td><td>' + (r ? nfmt(r.views) : x.page === 'morning' ? '早晨日報沒有統計' : '還沒有') + '</td></tr>'; }).join('') + '</table></div></div>';
+  const fbT = !fp.length ? '' : '<div class="card"><h2>Facebook　<span class="note">每則的觀看，12/30 起是動畫</span></h2><div style="overflow:auto"><table class="mo-t"><tr><th>發出</th><th>帳號</th><th>標題</th><th>觀看</th></tr>' + fp.map(x => { const r = x.page === 'morning' ? mrOf(x) : rp.find(y => y.item === x.post || y.title === x.head);
+    return '<tr><td class="nw">' + mDayTxt(x.at) + '</td><td class="nw">' + acTag(FB_PAGE[x.page] || FB_PAGE.main) + '</td><td>' + fbRead(x) + fbLink(x) + '</td><td class="nw">' + (r ? nfmt(r.views) : '還沒有') + '</td></tr>'; }).join('') + '</table></div></div>';
   main.innerHTML = '<h1>文章</h1>' + table + fbT + vw;
   spWire();
 }
@@ -2714,7 +2743,7 @@ async function renderMSrc(force) {
     ? '<ul class="tips">' + runs.map(r => '<li class="' + (r.conclusion === 'failure' ? 'bad' : r.status !== 'completed' ? 'warn' : '') + '">' + mWhen(r.at) + '・' + (r.status !== 'completed' ? '進行中' : r.conclusion === 'success' ? '完成' : r.conclusion === 'failure' ? '失敗' : esc(r.conclusion || '')) + (r.event === 'workflow_dispatch' ? '（手動）' : '') + '　<a href="' + esc(r.url) + '" target="_blank" rel="noopener">紀錄 ↗</a></li>').join('') + '</ul>'
     : '<p class="empty" style="margin:0">讀不到執行紀錄</p>') + '</div>';
   const legend = '<details class="how"><summary>狀態是什麼意思</summary><p class="note">狀態：' + ['published', 'scheduled', 'writing', 'backlog', 'waiting', 'retry', 'failed', 'skip', 'short', 'before'].map(mTag).join(' ') + '　「查證撰稿中」是影片看完了，等每天早上的研究排程上網查證、寫成文章；「排隊補寫」是還沒寫過的舊片，沒有新片時晚上會先做成筆記等著寫；「舊片不補」是超過 7 天、沒有排隊的影片</p></details>';
-  const sk = m.stock, stock = sk ? '<div class="card"><h2>題目夠不夠</h2><div class="mo-kv"><div><span>做好等著寫的筆記</span><b>' + sk.notes + ' 份</b></div><div><span>還能用的舊片</span><b>' + sk.old + ' 支</b></div><div><span>' + (m.fb && m.fb.film ? '做好還沒發的動畫' : '寫好還沒發 Facebook') + '</span><b>' + (m.fb ? m.fb.queue.length : 0) + (m.fb && m.fb.film ? ' 支' : ' 篇') + '</b></div></div><p class="note" style="margin:10px 0 0">兩個頻道一星期大約只有 2 支新片，其他天用舊片的題目，剩不到 7 支會自己再找</p></div>' : '';
+  const sk = m.stock, stock = sk ? '<div class="card"><h2>題目夠不夠</h2><div class="mo-kv"><div><span>做好等著寫的筆記</span><b>' + sk.notes + ' 份</b></div><div><span>還能用的舊片</span><b>' + sk.old + ' 支</b></div><div><span>' + (m.fb && m.fb.film ? '做好還沒發的動畫' : '寫好還沒發 Facebook') + '</span><b>' + (m.films ? filmLeft(m) : m.fb ? m.fb.queue.length : 0) + (m.fb && m.fb.film ? ' 支' : ' 篇') + '</b></div></div><p class="note" style="margin:10px 0 0">兩個頻道一星期大約只有 2 支新片，其他天用舊片的題目，剩不到 7 支會自己再找</p></div>' : '';
   main.innerHTML = '<h1>追蹤頻道</h1>' + stock + legend + cards + runCard
     + '<div class="card"><h2>想加或換頻道</h2><p style="margin:0">跟 Claude 說頻道名稱就好，新頻道會從加入那天之後的新片開始整理，不會一次補發舊片</p></div>';
 }

@@ -221,7 +221,8 @@ async function englishFeedback(env, b) {
 }
 
 // 只接受 JOBS 裡的排程；文件檢查、核准、計畫這三個重跑沒有意義，不接受
-const NO_RERUN = ['docs.yml', 'approve.yml', 'plan.yml'];
+// 會發文或寫紀錄的那幾個也不接受：GitHub 的「重跑」用當時的舊檔案，可能重複發；它們一天本來就會自己再跑好幾次
+const NO_RERUN = ['docs.yml', 'approve.yml', 'plan.yml', 'clips.yml', 'watch.yml', 'film.yml', 'english.yml', 'boss_mail.yml', 'project.yml'];
 async function rerunJob(env, b) {
   const wf = String(b.wf || '');
   if (!JOBS.includes(wf) || NO_RERUN.includes(wf)) return json({ ok: false, msg: '這個排程不能從這裡重跑。' }, 400);

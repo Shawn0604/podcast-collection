@@ -64,6 +64,21 @@ assert.ok(/fiveminute\.today/.test(S.clipCaption(short, { n: 1, title: 'x' }, 'y
 assert.deepStrictEqual(S.PLATFORMS.clip, { facebook: 'facebook-clip', instagram: 'instagram-clip', youtube: 'youtube-clip' });
 const R = require('./reach');
 assert.deepStrictEqual([R.clipOf(cap), R.clipOf(S.headOf(short))], [2, null]);
+assert.strictEqual(R.clipOf('早上五分鐘・精華 10｜12/29（二）'), 10, '第 10 支也要認得，不然會被當成早上影片（2026-12-30）');
+{ // 後台時間表（2026-12-30）：標題照稿子、哪個帳號發的、供應鏈那則照排程的時間不照紀錄寫進來的時間
+  const TL = require('../site/admin/timeline.js'), T = require('./clip_titles').build(path.join(__dirname, '..'), Date.parse('2026-12-30T03:00:00Z'));
+  assert.strictEqual(T['2026-12-29'][10], '美國緊急油庫剩 2.56 億桶，1982 年有紀錄以來最低');
+  assert.strictEqual(T['2026-12-29'][6], '美國買台灣貨，34 年來首度贏中國，一年買 2,933 億美元');
+  TL.useTitles(T);
+  const ev = [{ at: '2026-12-29T17:26:00Z', date: '2026-12-29', platform: 'facebook-supply', status: 'posted', note: '亞馬遜那篇' }], o = { today: '2026-12-30', runs: [], social: { events: ev } };
+  const day = d => TL.dayTimeline(d, o, { posts: [], morning: { posts: [{ date: '2026-12-30', item: '1', title: '銅鑼廠', views: 88 }] } }, Date.parse('2026-12-30T02:00:00Z'), 'Australia/Melbourne');
+  const y = day('2026-12-29').find(x => x.id === 'supply'), t = day('2026-12-30');
+  assert.deepStrictEqual([new Date(y.t).toISOString(), y.title, TL.acctOf(y.id, y.d)], ['2026-12-29T10:00:00.000Z', '亞馬遜那篇', '早上五分鐘']);
+  const s = t.filter(x => x.id === 'supply');
+  assert.deepStrictEqual([s.length, s[0].title, s[0].views, TL.acctOf('supply', s[0].d)], [1, '銅鑼廠', 88, '早晨日報']);
+  assert.ok(t.filter(x => x.S.kind === 'clip').slice(0, 5).every(x => x.title && TL.acctOf(x.id, x.d) === '早上五分鐘'), '今天要發的短片都有標題');
+  TL.useTitles();
+}
 const gs = fs.readFileSync(path.join(ROOT, 'apps-script', 'Code.gs'), 'utf8');
 for (const k of Object.values(S.PLATFORMS.clip)) assert.ok(gs.includes("'" + k + "'"), 'Code.gs SOCIAL_PLATFORMS has ' + k);
 

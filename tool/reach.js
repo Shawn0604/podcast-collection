@@ -107,7 +107,8 @@ const isInterview = text => /早上五分鐘｜深度訪談/.test(String(text ||
 const isSupply = text => /\n資料來源放在留言$/.test(String(text || '').trim());
 const isShort = text => /^(早上五分鐘｜短影音|FiveMinute Daily \| Short)/.test(String(text || '').trim());
 // 中文短版（tool/short_post.js clip）：說明文字最後一行是「早上五分鐘・精華 1｜12/2（三）」→ 1
-const clipOf = text => { const m = String(text || '').match(/早上五分鐘・精華 (\d)｜/); return m ? Number(m[1]) : null; };
+// 2026-12-30 修：以前只認一位數，第 10 支（隔天台北 0 點那支）被當成早上影片，成績也算錯
+const clipOf = text => { const m = String(text || '').match(/早上五分鐘・精華 (\d+)｜/); return m ? Number(m[1]) : null; };
 // 傍晚那支中文（2026-12-03）：刊頭「早上五分鐘｜短影音 2｜12/3（四）」→ 'b'（學習循環拿 issues/日期/b/short.json 的特徵）
 const slotOf = text => /早上五分鐘｜短影音 2｜/.test(String(text || '')) ? 'b' : null;
 async function getJson(url, label) {
@@ -177,6 +178,11 @@ async function facebook(page, today) {
   const sum = aud.summary();
   if (sum) rows.push({ kind: 'fbaud', platform: 'facebook', item: today, date: today, value: sum.n, extra: sum });
   return rows;
+}
+
+async function morning(page, today) {
+  const own = rows => rows.filter(r => r.kind === 'post' || r.kind === 'audience').map(r => Object.assign(r, { platform: 'facebook-morning' }, r.kind === 'post' ? { type: 'supply' } : {}));
+  try { return own(await facebook(page, today)); } catch (e) { throw Object.assign(e, { rows: own(e.rows || []) }); }
 }
 
 // ===== Facebook 觀眾輪廓與互動（2026-12-03，使用者：FB 後台的數據蠻有參考意義的，你可以抓出來嗎）=====
@@ -367,6 +373,9 @@ async function main() {
   const page = require('./facebook').loadPage(process.env), ig = require('./instagram').loadAccount(process.env);
   if (page) await tryOne('facebook', () => facebook(page, today)); else console.log('facebook：沒有粉專權杖，跳過');
   if (ig) await tryOne('instagram', () => instagram(ig, today)); else console.log('instagram：還沒設定，跳過');
+  // 早晨日報粉專（2026-12-30 起一天一支動畫）：平台代號另外取，Apps Script 放在 adminReach 的 morning，不混進早上五分鐘的觀看、追蹤和學習紀錄
+  const mp = require('./facebook').loadStored(process.env, require('./facebook').MORNING_STORE);
+  if (mp) await tryOne('facebook-morning', () => morning(mp, today)); else console.log('facebook-morning：沒有粉專權杖，跳過');
   const ytAuth = require('./youtube').loadAuth(process.env);
   if (ytAuth) await tryOne('youtube', () => youtube(ytAuth, today)); else console.log('youtube：還沒設定，跳過');
   if (process.env.CF_ANALYTICS_TOKEN && process.env.CLOUDFLARE_ACCOUNT_ID) await tryOne('site', () => site(process.env.CF_ANALYTICS_TOKEN, process.env.CLOUDFLARE_ACCOUNT_ID, today));
@@ -374,7 +383,7 @@ async function main() {
 
   stamp(rows);
   // 學習紀錄（tool/learning.js snapshot）要每則貼文這次的觀看數和發出時間，還有各平台追蹤人數（audience，FB 追蹤人數是北極星；2026-12-05 修：之前只留 post，追蹤人數停在 11/30）：reach.yml 設 REACH_OUT，另外存一份
-  if (process.env.REACH_OUT) require('fs').writeFileSync(process.env.REACH_OUT, JSON.stringify({ fetched_at: new Date().toISOString(), rows: rows.filter(r => r.kind === 'post' || r.kind === 'audience') }));
+  if (process.env.REACH_OUT) require('fs').writeFileSync(process.env.REACH_OUT, JSON.stringify({ fetched_at: new Date().toISOString(), rows: rows.filter(r => (r.kind === 'post' || r.kind === 'audience') && r.platform !== 'facebook-morning') }));
   if (dry) { console.log(JSON.stringify(rows, null, 1)); return; }
   if (!process.env.SEND_API_KEY) throw new Error('沒有 SEND_API_KEY，寫不進試算表（只看資料用 --dry）');
   const res = await fetch(APP_URL, {
@@ -395,4 +404,4 @@ function stamp(rows) {
     r.extra = Object.assign({}, r.extra || {}, { t: new Date(t + 8 * 3600e3).toISOString().slice(11, 16) }); }
   return rows;
 }
-module.exports = { facebook, stamp, parseTelegram, count, uname, titleOf, metricsOf, youtube, watchOf, fbWatch, clipOf, slotOf, rawOf, fbPostStats, audOf, audAcc };
+module.exports = { facebook, morning, stamp, parseTelegram, count, uname, titleOf, metricsOf, youtube, watchOf, fbWatch, clipOf, slotOf, rawOf, fbPostStats, audOf, audAcc };

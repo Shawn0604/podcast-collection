@@ -26,7 +26,7 @@ function build(root, now) {
     items.push({ id: x.id, kind: 'check', name: x.title, from: x.started, check: x.check_on, what: x.why, judge: [x.metric, x.target].filter(Boolean).join('，目標：'), href: '/admin/#researcher', src: '研究員', ...(off && e ? { paused: off } : {}) });
   }
   (P.dates || []).forEach((d, i) => items.push({ id: 'date-' + (i + 1), kind: 'date', name: d.name, from: d.date, what: d.s }));
-  return { built_at: new Date(now || Date.now()).toISOString(), items };
+  return { built_at: new Date(now || Date.now()).toISOString(), items, titles: require('./clip_titles').build(root, now) };  // titles：時間表上每支短片的標題
 }
 
 if (require.main === module) build().items.forEach(x => console.log([x.kind, x.from + (x.to ? '–' + x.to : ''), x.check ? '看成績 ' + x.check : '', x.name, x.paused ? '暫停' : '', x.send ? (x.send.live ? '會送' : '不送') : ''].join('｜')));

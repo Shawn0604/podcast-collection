@@ -1191,7 +1191,8 @@ function socialSummary(rows, n) {
 const REACH_HEAD = ['key', 'date', 'platform', 'kind', 'item', 'title', 'url', 'type', 'value', 'extra', 'updated'];
 // fbaud（2026-12-03）：Facebook 短影音最近 14 天的觀眾輪廓（性別、年齡、地區、國家，以觀看時間算的 %），item＝抓的那天
 const REACH_KINDS = ['post', 'audience', 'delivered', 'status', 'visits', 'page', 'ref', 'fbaud'];
-const REACH_PLATFORMS = ['telegram-zh', 'telegram-en', 'line', 'threads', 'facebook', 'instagram', 'youtube', 'site'];
+const REACH_PLATFORMS = ['telegram-zh', 'telegram-en', 'line', 'threads', 'facebook', 'instagram', 'youtube', 'site',
+  'facebook-morning'];  // 早晨日報粉專（2026-12-30）：另外放在 adminReach 的 morning，不和早上五分鐘加在一起
 function reachLog(p) {
   if (!Array.isArray(p.rows) || p.rows.length > 800) return { ok: false, error: 'bad reachLog' };
   const now = new Date(), incoming = {};
@@ -1248,7 +1249,7 @@ function adminFunnel() {
 // 後台「曝光」：最近 30 天的貼文、最近 60 天每天的人數、送出則數與網站造訪、每個平台最後一次抓的結果、網站最近一次算的熱門頁面與來源
 function adminReach() {
   const s = sheet().getParent().getSheetByName(REACH);
-  const out = { ok: true, today: today(), updated: '', updatedAt: 0, posts: [], audience: [], delivered: [], visits: [], pages: [], refs: [], status: {}, fbaud: null };
+  const out = { ok: true, today: today(), updated: '', updatedAt: 0, posts: [], audience: [], delivered: [], visits: [], pages: [], refs: [], status: {}, fbaud: null, morning: { posts: [], audience: [], status: null } };
   if (!s || s.getLastRow() < 2) return out;
   const d30 = dayOf(new Date(Date.now() - 30 * 86400e3)), d60 = dayOf(new Date(Date.now() - 60 * 86400e3));
   let last = 0;
@@ -1257,6 +1258,12 @@ function adminReach() {
     let extra = null; try { extra = v[9] ? JSON.parse(v[9]) : null; } catch (e) { }
     if (up > last) last = up;
     const at = up ? Utilities.formatDate(new Date(up), TZ, 'MM/dd HH:mm') : '';
+    if (platform === 'facebook-morning') {
+      if (kind === 'post' && date >= d30) out.morning.posts.push({ date, item: String(v[4]).replace(/^'/, ''), title: String(v[5]), url: String(v[6]), views: Number(v[8]) || 0, at, watch: extra && extra.avg_s != null ? { avg_s: extra.avg_s, len_s: extra.len_s, pct: extra.pct } : null, reach: extra && extra.reach != null ? extra.reach : null, likes: extra && extra.likes != null ? extra.likes : null, follows: extra && extra.follows != null ? extra.follows : null });
+      else if (kind === 'audience' && date >= d60) out.morning.audience.push({ date, value: Number(v[8]) || 0 });
+      else if (kind === 'status' && (!out.morning.status || date >= out.morning.status.date)) out.morning.status = { date, ok: Number(v[8]) === 1, note: String(v[5]), at };
+      return;
+    }
     if (kind === 'post' && date >= d30) out.posts.push({ date, platform, item: String(v[4]).replace(/^'/, ''), title: String(v[5]), url: String(v[6]), type: String(v[7]), views: Number(v[8]) || 0, at,
       t: extra && extra.t ? String(extra.t) : '', thumb: extra && /^https:\/\//.test(extra.thumb || '') ? String(extra.thumb) : '', clip: extra && extra.clip ? Number(extra.clip) || 0 : 0, slot: extra && extra.slot === 'b' ? 'b' : '',  // 後台〈影片〉：發出時間、縮圖、短版第幾支、傍晚那支（2026-12-04）
       watch: extra && extra.avg_s != null ? { avg_s: extra.avg_s, len_s: extra.len_s, pct: extra.pct, skip3: extra.skip3 } : null,  // 短影音留存（tool/reach.js，2026-12-02）
@@ -1268,6 +1275,7 @@ function adminReach() {
   });
   if (last) { out.updated = Utilities.formatDate(new Date(last), TZ, 'MM/dd HH:mm'); out.updatedAt = last; }
   ['posts', 'audience', 'delivered', 'visits'].forEach(k => out[k].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  ['posts', 'audience'].forEach(k => out.morning[k].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   // 熱門頁面、來源只留最近一次算的那批（掉出前幾名的舊列不算），由多到少
   ['pages', 'refs'].forEach(k => { const last = out[k].reduce((m, x) => x.date > m ? x.date : m, ''); out[k] = out[k].filter(x => x.date === last).sort((a, b) => b.value - a.value); });
   return out;

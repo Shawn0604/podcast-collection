@@ -55,6 +55,13 @@ const SLOTS = {
 const SLOT_ORDER = Object.keys(SLOTS);
 // 顯示的名字：短片照稿子日期叫「獨立短片 n」或「精華 n」（rules.js 的 clipName），其他就是 name
 const slotName = (id, d) => { const n = (/^clip(\d+)$/.exec(id) || [])[1]; return n ? clipName(Number(n), soloClip(n, d)) : id === 'supply' && d >= '2026-12-30' ? '早晨日報動畫' : SLOTS[id].name; };
+// 哪個帳號發的（使用者 2026-12-30：「我希望可以標註 這個哪個平台發的 早上五分鐘 還是 早晨日報」）：供應鏈的動畫 12/30 起發在早晨日報，其他都是早上五分鐘
+const ACCT = { main: '早上五分鐘', morning: '早晨日報' };
+const acctOf = (id, d) => ACCT[id === 'supply' && d >= '2026-12-30' ? 'morning' : 'main'];
+// 短片的標題照稿子（tool/clip_titles.js 部署時整理：{ 日期: { a: 早上那支, 5–10: 傍晚那批 } }），還沒發、還沒抓到觀看的也看得到是哪一支。頁面讀到資料就呼叫 useTitles
+let TITLES = {};
+const useTitles = t => { TITLES = t || {}; };
+const titleFor = (id, d) => (TITLES[d] || {})[id === 'shortA' ? 'a' : id.replace(/^clip/, '')] || '';
 const subOf = (S, d) => typeof S.sub === 'function' ? S.sub(d) : S.sub;
 // 社群紀錄：新的 overview 有 events（每次發文一筆）；舊的只有每期每平台一格（time 是台北 MM/dd HH:mm），先用它頂著
 function socialEvents(o) {
@@ -100,12 +107,14 @@ function slotItems(d, o, r, now) {
       });
       const ats = it.pfs.map(p => p.at).filter(Boolean).sort((a, b) => a - b);
       it.at = ats[0] || null;
+      // 供應鏈用 Facebook 自己的排程準時發，紀錄要等 watch.yml 下一次跑才寫（常晚好幾小時）：發出時間照排程，不然昨晚那則會跑到今天清晨
+      if (id === 'supply' && it.at) { it.at = plan; it.pfs.forEach(p => { if (p.at) p.at = plan; }); }
       const k = it.pfs.map(p => p.st);
       it.st = !k.length ? 'none' : k.every(s => s === 'ok') ? 'ok' : k.every(s => s === 'wait') ? 'wait' : k.some(s => s === 'ok') ? (k.some(s => s === 'fail' || s === 'miss') ? 'part' : 'going') : k.some(s => s === 'wait') ? (k.some(s => s === 'fail') ? 'part' : 'wait') : 'miss';
       // 標題、觀看：REACH 的貼文（日期＝台北的發出日期）
       if (r && r.posts) {
         const pd = zDay(it.at || plan, TPE), clipN = n ? Number(n) : 0;
-        const ps = r.posts.filter(x => x.date === pd && SPF[x.platform] && (id === 'supply' ? x.type === 'supply' : S.kind === 'post' ? x.type !== 'video' && x.type !== 'supply' && (id === 'tgEn' ? x.platform === 'telegram-en' : x.platform !== 'telegram-en')
+        const ps = (id === 'supply' && acctOf(id, d) === ACCT.morning ? ((r.morning || {}).posts || []).map(x => Object.assign({ type: 'supply' }, x, { platform: 'facebook' })) : r.posts).filter(x => x.date === pd && SPF[x.platform] && (id === 'supply' ? x.type === 'supply' : S.kind === 'post' ? x.type !== 'video' && x.type !== 'supply' && (id === 'tgEn' ? x.platform === 'telegram-en' : x.platform !== 'telegram-en')
             : x.type === 'video' && (clipN ? Number(x.clip) === clipN : !x.clip && (id === 'shortB' ? x.slot === 'b' : x.slot !== 'b') && (id === 'shortEn') === (langOf(x) === 'en'))));
         if (ps.length) {
           it.title = (ps.find(x => x.platform === 'facebook') || ps[0]).title || '';
@@ -113,6 +122,7 @@ function slotItems(d, o, r, now) {
           it.pfs.forEach(p => { const x = ps.filter(y => y.platform === p.pf); if (x.length) { p.views = x.reduce((s, y) => s + (y.views || 0), 0); p.url = x[0].url || ''; } });
         }
       }
+      if (!it.title) it.title = titleFor(id, d);
       if (!it.title && id === 'supply') it.title = (ev.find(e => e.platform === 'facebook-supply') || {}).note || '';
       if (!it.title && id !== 'supply' && S.kind === 'post' && d === o.today && o.latest && o.latest.date === d) it.title = o.latest.subject || '';
     }
@@ -136,4 +146,4 @@ function fullVoice(d) {
   const n = Math.round((Date.parse(d + 'T00:00:00Z') - Date.parse(FULL_FROM + 'T00:00:00Z')) / 864e5), S = FULL_SLOTS[(n + 4) % 6];  // 12/28 的日期序數除以 6 餘 4
   return [0, 1, 2, 3, 4, 5].filter(i => S.includes(i) !== (Math.floor(n / 6) % 2 === 1)).map(i => i + 1);
 }
-if (typeof module === 'object' && module.exports) module.exports = { dayTimeline, dayShift, subOf, slotName, SLOTS, FULL_SLOTS, fullVoice };
+if (typeof module === 'object' && module.exports) module.exports = { acctOf, ACCT, useTitles, titleFor, dayTimeline, dayShift, subOf, slotName, SLOTS, FULL_SLOTS, fullVoice };
