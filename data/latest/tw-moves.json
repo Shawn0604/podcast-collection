@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-30T03:27:38.893Z",
+ "fetched_at": "2026-12-30T07:28:46.295Z",
  "source": "公開資訊觀測站（證交所、櫃買中心 OpenAPI）",
  "moves": [
   {
@@ -37,7 +37,7 @@
    "code": "2317",
    "name": "鴻海",
    "title": "代子公司Foxconn Singapore Pte Ltd 公告取得Foxconn EV Energy & Component (Vietnam) Co., Ltd.股權",
-   "yi": 122.2,
+   "yi": 122.3,
    "raw": "美金370,000,000元",
    "with": "",
    "global": false
@@ -125,6 +125,7 @@
  ],
  "revenue": [],
  "errors": [
-  "www.tpex.org.tw HTTP 525"
+  "The operation was aborted due to timeout",
+  "The operation was aborted due to timeout"
  ]
 }
