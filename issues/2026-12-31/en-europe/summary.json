@@ -1,0 +1,57 @@
+{
+ "date": "2026-12-31",
+ "subject": "📬 Dec 31 | Fed wants more hikes, and the euro feels it",
+ "headline": "The Fed keeps braking and China keeps spending, and Europe feels both through a weaker euro and a tougher car market",
+ "takeaways": [
+  "Almost every Fed official wants more rate hikes. That's a big reason the euro is set for its worst year since 2015.",
+  "China will pay EV buyers again next year. German carmakers there may face a longer price war.",
+  "The ECB and Bank of England both meet Feb 4. A surprise hike would make euro and pound loans pricier."
+ ],
+ "takeaway_events": [
+  "Fed December minutes",
+  "China EV subsidies",
+  "ECB and BoE February meetings"
+ ],
+ "items": 4,
+ "dropped": [
+  {
+   "title": "US chip law and ASML",
+   "why": "Covered Dec 28 and Dec 30; no new step since Trump said he won't sign"
+  },
+  {
+   "title": "Nationwide sees UK house prices up 1% in 2027",
+   "why": "Published Dec 10, not new"
+  },
+  {
+   "title": "Kering CEO remarks to Gucci staff",
+   "why": "Week-old story; the Dec 30 customer remark report only found in Chinese relays"
+  },
+  {
+   "title": "Russian sabotage across Europe",
+   "why": "No new development in the last 24 hours"
+  },
+  {
+   "title": "All-In year-end awards",
+   "why": "Not about Europe; mostly a year-end recap"
+  }
+ ],
+ "leads": [
+  {
+   "outlet": "Nikkei Asia",
+   "top": [
+    "AI's massive funding needs test Japan's penchant for bank deposits",
+    "China's role in Russia-inflicted chaos in Europe: 4 things to know",
+    "China's GDP growth to decelerate to 4.4% in 2027, economists say"
+   ]
+  },
+  {
+   "outlet": "CNA",
+   "top": [
+    "Fed officials see two more hikes possible in 2027",
+    "US stocks close lower on AI worries",
+    "European stocks close higher as markets watch US rates"
+   ]
+  }
+ ],
+ "notes": "markets_world.js could not reach Yahoo; used markets_table.js --en. Fed minutes, China EV and SpaceX items reuse the en-asia verified sources. Headlines from headlines.js cache (09:42 Taipei); Nikkei live fetch blocked."
+}
