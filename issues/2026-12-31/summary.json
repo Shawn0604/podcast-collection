@@ -1,0 +1,67 @@
+{
+ "date": "2026-12-31",
+ "subject": "📬 12/31｜美國央行紀要：幾乎都想再升息",
+ "headline": "美國央行還想升息，中國掏錢救車市，兩大經濟體一個踩煞車、一個踩油門",
+ "takeaways": [
+  "美國央行紀要顯示幾乎所有委員還想再升息；美元和美國房貸利率短期可能都不容易降",
+  "中國明年重發電動車購車補助，每輛最多 1.3 萬人民幣；全球最大車市在救銷量，車價戰可能延續",
+  "美國央行 1/26–27 開會，期貨市場多數押再升息 0.25 個百分點；這個月美元和借錢成本可能都偏高"
+ ],
+ "takeaway_events": [
+  "美國央行 12 月會議紀要",
+  "中國電動車購車補助",
+  "美國央行 1 月會議"
+ ],
+ "items": 4,
+ "dropped": [
+  {
+   "title": "美股連三天收黑，Google Gemini 程式碼遭竊拖累科技股",
+   "why": "Gemini 事件昨天寫過，今天只是股價反應"
+  },
+  {
+   "title": "美國原油庫存大增，國際油價續跌",
+   "why": "只是價格漲跌，沒有改變方向的新消息"
+  },
+  {
+   "title": "台股今年漲近 9 千點創紀錄",
+   "why": "是 12/28 的累計數字，今天封關結果還沒出來"
+  },
+  {
+   "title": "台積電 2027 年漲價 3–6%",
+   "why": "Digitimes 9 月就報過，沒有新進展"
+  },
+  {
+   "title": "中國經濟學家預估 2027 年成長放慢到 4.4%",
+   "why": "只是預估調查，日經頭條但打不開內文"
+  },
+  {
+   "title": "富士通砸 18 億美元發展量子電腦",
+   "why": "單一公司投資，影響範圍小"
+  },
+  {
+   "title": "比特幣年底在 4.8 萬美元附近",
+   "why": "只是價格整理，沒有監管新消息"
+  }
+ ],
+ "leads": [
+  {
+   "outlet": "日經亞洲",
+   "top": [
+    "Fujitsu plans $1.8bn quantum computing build-up in Japan",
+    "BYD and Chinese EV stocks rally on Beijing's new subsidies",
+    "China's GDP growth to decelerate to 4.4% in 2027, economists say",
+    "South Korean investors strap in for AI's wild ride"
+   ]
+  },
+  {
+   "outlet": "中央社",
+   "top": [
+    "AI疑慮升溫　美股收黑",
+    "美原油庫存大增　國際油價續跌",
+    "市場關注美國利率走向　歐股收高",
+    "紐時：SpaceX暗中用Anthropic AI訓練Grok"
+   ]
+  }
+ ],
+ "notes": "headlines.js 日經亞洲與 feedburner 連線被 proxy 擋，日經標題為快取；美股收盤數字只有 stocktitan 盤中資料，沒有寫進信裡；topics（3C、加密貨幣）今天沒有值得看的新聞"
+}

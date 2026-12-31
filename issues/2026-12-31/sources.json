@@ -1,0 +1,77 @@
+{
+ "date": "2026-12-31",
+ "items": [
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "The National",
+   "title": "美國央行紀要：幾乎所有委員認為還要再升息",
+   "url": "https://www.thenationalnews.com/business/economy/2026/12/30/fed-minutes-rate-hikes/",
+   "length": "約 4 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美國央行 12 月會議紀要",
+   "published": "2026-12-30",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/economy/article/fed-officials-see-gradual-rate-hikes-but-jumbo-hikes-are-on-the-table-for-2027-195613350.html",
+   "why": "紀要定調 2027 年還會升息，影響全球利率、美元與房貸"
+  },
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "Quartz",
+   "title": "中國明年重發電動車購車補助，最多 1.3 萬人民幣",
+   "url": "https://qz.com/china-ev-purchase-subsidies-2027-car-market-123026",
+   "length": "約 4 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "中國電動車購車補助",
+   "published": "2026-12-30",
+   "tier": "原始報導",
+   "confirm": "https://www.freemalaysiatoday.com/category/business/2026/12/30/china-to-subsidise-new-ev-buyers-to-boost-sales-speed-up-shift",
+   "why": "全球最大車市重新補貼，牽動電動車價格戰與各國車廠"
+  },
+  {
+   "section": "ai",
+   "type": "新聞",
+   "source": "The Next Web",
+   "title": "據報 SpaceX 拿對手模型訓練自家聊天機器人",
+   "url": "https://thenextweb.com/news/spacex-grok-training-claude-anthropic-distillation",
+   "length": "約 4 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "SpaceX 用 Claude 訓練 Grok",
+   "published": "2026-12-30",
+   "tier": "轉述",
+   "confirm": "",
+   "why": "AI 大廠互相拿模型當老師的爭議浮上檯面，使用規則可能變嚴"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "財經M平方 After Meeting",
+   "title": "房市特輯 ft.樂居科技｜房市大寬鬆時代來了嗎？",
+   "url": "https://player.soundon.fm/p/d2aab16c-3a70-4023-b52b-e50f07852ecd/episodes/332ed4ad-fd41-4954-8bd6-24509162054c",
+   "length": "43 分鐘",
+   "verified": "media.json",
+   "event": "台灣央行房市鬆綁",
+   "published": "2026-12-29",
+   "tier": "",
+   "confirm": "https://ec.ltn.com.tw/article/paper/1782654",
+   "why": "央行升息又鬆綁房貸，請業內人士講清楚 2027 年房市"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BLS",
+   "title": "美國 12 月就業報告",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": ""
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed",
+   "title": "美國央行開會",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": ""
+  }
+ ]
+}
