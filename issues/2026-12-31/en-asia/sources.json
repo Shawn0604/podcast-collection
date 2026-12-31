@@ -1,0 +1,63 @@
+{
+ "date": "2026-12-31",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "The National",
+   "title": "Fed signals more hikes ahead",
+   "url": "https://www.thenationalnews.com/business/economy/2026/12/30/fed-minutes-rate-hikes/",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "Fed December minutes",
+   "published": "2026-12-30",
+   "tier": "原始報導",
+   "confirm": "https://finance.yahoo.com/economy/article/fed-officials-see-gradual-rate-hikes-but-jumbo-hikes-are-on-the-table-for-2027-195613350.html",
+   "why": "The minutes set up more US hikes in 2027, which moves rates and currencies across Asia"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Bloomberg via Free Malaysia Today",
+   "title": "China brings back EV cash",
+   "url": "https://www.freemalaysiatoday.com/category/business/2026/12/30/china-to-subsidise-new-ev-buyers-to-boost-sales-speed-up-shift",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "China EV subsidies",
+   "published": "2026-12-30",
+   "tier": "原始報導",
+   "confirm": "https://qz.com/china-ev-purchase-subsidies-2027-car-market-123026",
+   "why": "The world's biggest car market is paying buyers again, which hits rival Asian carmakers"
+  },
+  {
+   "section": "ai",
+   "type": "News",
+   "source": "The Next Web",
+   "title": "SpaceX reportedly trained Grok on Claude",
+   "url": "https://thenextweb.com/news/spacex-grok-training-claude-anthropic-distillation",
+   "length": "4-min read",
+   "verified": "webfetch",
+   "event": "SpaceX Claude Grok training",
+   "published": "2026-12-30",
+   "tier": "轉述",
+   "confirm": "",
+   "why": "A rare look at AI rivals copying each other, which may tighten model access rules"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "US December jobs",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": ""
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Fed",
+   "title": "Fed meeting",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": ""
+  }
+ ]
+}
