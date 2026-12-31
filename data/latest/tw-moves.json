@@ -1,7 +1,17 @@
 {
- "fetched_at": "2026-12-31T01:44:01.553Z",
+ "fetched_at": "2026-12-31T23:36:01.111Z",
  "source": "公開資訊觀測站（證交所、櫃買中心 OpenAPI）",
  "moves": [
+  {
+   "date": "2026-12-31",
+   "code": "2408",
+   "name": "南亞科",
+   "title": "公告本公司取得機器設備",
+   "yi": 30.7,
+   "raw": "3,069,095,152元",
+   "with": "APPLIED MATERIALS SOUTH EAST ASIA PTE. L",
+   "global": true
+  },
   {
    "date": "2026-12-28",
    "code": "6945",
@@ -53,6 +63,26 @@
    "global": false
   },
   {
+   "date": "2026-12-31",
+   "code": "3711",
+   "name": "日月光投控",
+   "title": "代子公司環電(股)公司公告董事會決議授權洽購新竹縣湖口 鄉不動產案",
+   "yi": 67,
+   "raw": "新臺幣67億元",
+   "with": "",
+   "global": false
+  },
+  {
+   "date": "2026-12-31",
+   "code": "3706",
+   "name": "神達",
+   "title": "代子公司MiTAC Information Systems Corp.公告董事會決議取得設備",
+   "yi": 61.5,
+   "raw": "美金185,622仟元",
+   "with": "Bloom Energy Corporation",
+   "global": false
+  },
+  {
    "date": "2026-12-28",
    "code": "2038",
    "name": "海光",
@@ -91,40 +121,8 @@
    "raw": "1,595,396,900元",
    "with": "AXCELIS TECHNOLOGIES, INC.",
    "global": false
-  },
-  {
-   "date": "2026-12-28",
-   "code": "4958",
-   "name": "臻鼎-KY",
-   "title": "代子公司禮鼎半導體科技(深圳)股份有限公司公告取得機器設備",
-   "yi": 15.8,
-   "raw": "新台幣1,582,014,120元",
-   "with": "SHINBU CORPORATION",
-   "global": false
-  },
-  {
-   "date": "2026-12-28",
-   "code": "2308",
-   "name": "台達電",
-   "title": "本公司代子公司Delta Electronics (Thailand) Public Company Limited公告向非關係 人取得供營業使用之設備",
-   "yi": 11,
-   "raw": "美金33.4佰萬元",
-   "with": "CHROMA ATE INC.",
-   "global": false
-  },
-  {
-   "date": "2026-12-30",
-   "code": "3711",
-   "name": "日月光投控",
-   "title": "代子公司矽品精密工業(股)公司公告取得營業用機器設備達十億元",
-   "yi": 11,
-   "raw": "NTD 1,098,336,070元",
-   "with": "迪思科高科技股份有限公司",
-   "global": false
   }
  ],
  "revenue": [],
- "errors": [
-  "www.tpex.org.tw HTTP 525"
- ]
+ "errors": []
 }
