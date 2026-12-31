@@ -116,6 +116,11 @@ body{font-family:var(--sans);color:var(--ink);position:relative}
 /* 地圖 */
 .map{position:relative;border-radius:18px;overflow:hidden}
 .map svg{display:block}
+.map.mini .hi{fill:var(--acc);stroke:#E9FF9A;stroke-width:1.5}
+.map.mini circle{fill:var(--acc);stroke:#0B1A12;stroke-width:3}
+.map.mini circle.pt{fill:var(--ink)}
+.map.mini text{font:700 40px var(--sans);fill:var(--ink);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(7,19,14,.8);stroke-width:7px;stroke-linejoin:round}
+.map.mini text.in{fill:#0B1A12;stroke:none}
 .map .land{fill:rgba(242,239,230,.07);stroke:rgba(242,239,230,.22);stroke-width:1}
 .map .g{stroke-width:1.5}
 .map .g.red{fill:rgba(255,91,79,.55);stroke:rgba(255,140,120,.9)}
@@ -462,6 +467,10 @@ function buildEl(e, bi) {
   } else if (e.type === 'datecard') {
     d.classList.add('card');
     d.innerHTML = `<div class="lab">台灣時間</div><div class="dd">${esc(e.date)}</div><div class="tx">${esc(e.text)}</div>`;
+  } else if (e.type === 'map' && e.svg && e.svg.mini) {
+    // 獨立短片的小地圖（maps.js buildMini）：獨立短片的完整版（不發，只拿來剪）不走 polish，以前這裡讀 m.groups 當掉（2026-12-31 傍晚那批整批沒做出來）
+    const m = e.svg; d.classList.add('mini');
+    d.innerHTML = `<svg width="${m.w}" height="${m.h}" viewBox="0 0 ${m.w} ${m.h}"><path class="land" d="${m.base}"/><path class="hi" d="${m.hi}"/>${m.dots.map(([a, c, pt]) => `<circle${pt ? ' class="pt"' : ''} cx="${a}" cy="${c}" r="10"/>`).join('')}${m.labels.map(l => `<text x="${l.x}" y="${l.y}"${l.in ? ' class="in"' : ''}>${esc(l.text)}</text>`).join('')}</svg>`;
   } else if (e.type === 'map') {
     const m = e.svg;
     d.innerHTML = `<svg width="${m.w}" height="${m.h}" viewBox="0 0 ${m.w} ${m.h}"><path class="land" d="${m.base}"/>` +
