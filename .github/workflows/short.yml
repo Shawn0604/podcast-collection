@@ -71,6 +71,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          # 手動、定時觸發的：按 Re-run 也抓分支上最新的程式。預設會用當初那個 commit，2026-12-31 傍晚那批合併修法後按 Re-run，跑的還是舊程式，又當在同一個地方
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -184,12 +186,15 @@ jobs:
         if: steps.d.outputs.go == 'yes' && steps.d.outputs.tts == 'edge'
         run: python3 -m pip install -q edge-tts
       # 旁白快取：同一期重跑不會再花 Gemini 額度（每個模型每天只有 10 次）
-      - uses: actions/cache@v4
+      # 讀和存分開（2026-12-31）：actions/cache 只在整個 job 成功時才存，畫面當掉那次配好的旁白就丟了，重跑又花一整份額度。存在 Build video 後面，失敗也存
+      - uses: actions/cache/restore@v4
         if: steps.d.outputs.go == 'yes'
         with:
           path: _shorts/work
-          key: short-${{ hashFiles(format('{0}/short.json', steps.d.outputs.dir)) }}
-          restore-keys: short-
+          key: short-${{ hashFiles(format('{0}/short.json', steps.d.outputs.dir)) }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            short-${{ hashFiles(format('{0}/short.json', steps.d.outputs.dir)) }}-
+            short-
       # 旁白數字核對（tool/voice_check.py，2026-12-24）：語音辨識 faster-whisper small（開源，在 runner 上跑，不花 Gemini 額度）。
       # 模型約 460MB，快取起來；裝不起來就不核對、影片照做，並私訊使用者
       - uses: actions/cache@v4
@@ -276,6 +281,13 @@ jobs:
           printf '/*.mp4\n  Content-Type: video/mp4\n  Cache-Control: public, max-age=86400\n/*.jpg\n  Content-Type: image/jpeg\n  Cache-Control: public, max-age=86400\n/*.json\n  Cache-Control: no-cache\n' > _site_shorts/_headers
           echo '<!doctype html><meta charset="utf-8"><title>早上五分鐘短影音</title><p>早上五分鐘每日短影音暫存，完整內容在 <a href="https://fiveminute.today">fiveminute.today</a></p>' > _site_shorts/index.html
           ls -la _site_shorts
+      - name: Save voice cache
+        if: ${{ !cancelled() && steps.d.outputs.go == 'yes' }}
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: _shorts/work
+          key: short-${{ hashFiles(format('{0}/short.json', steps.d.outputs.dir)) }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Upload video artifact
         if: steps.d.outputs.go == 'yes'
         uses: actions/upload-artifact@v4
