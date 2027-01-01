@@ -1,14 +1,14 @@
 {
- "fetched_at": "2027-01-01T01:54:51.845Z",
- "date": "2027-01-01",
+ "fetched_at": "2027-01-01T23:34:55.856Z",
+ "date": "2027-01-02",
  "seed_run": false,
  "active": {
-  "markets": 28,
-  "macro": 28,
-  "tw": 28,
-  "ai": 28,
-  "podcasts": 28,
-  "calendar": 28,
+  "markets": 32,
+  "macro": 32,
+  "tw": 32,
+  "ai": 32,
+  "podcasts": 32,
+  "calendar": 32,
   "pod:gooaye": 2,
   "yt:xiaolin": 1,
   "yt:yutinghao": 1,
@@ -38,14 +38,6 @@
     "minutes": 65,
     "published": "2026-12-31T05:51:16.000Z",
     "first_seen": "2027-01-01"
-   },
-   {
-    "id": "pod|pod:mview|EP366. 輝達 Nemotron 聯盟、SPCX 大買輝達晶片、2026 投資復盤 | M觀點",
-    "title": "EP366. 輝達 Nemotron 聯盟、SPCX 大買輝達晶片、2026 投資復盤 | M觀點",
-    "url": "https://player.soundon.fm/p/b8f5a471-f4f7-4763-9678-65887beda63a/episodes/694ac012-dc25-4d29-8447-b29afb361f89",
-    "minutes": 58,
-    "published": "2026-12-28T06:05:28.000Z",
-    "first_seen": "2026-12-29"
    }
   ],
   "pod:macromicro": [
@@ -70,20 +62,20 @@
   ],
   "pod:oddlots": [
    {
+    "id": "pod|pod:oddlots|The Odd Lots 2026 AMA Episode",
+    "title": "The Odd Lots 2026 AMA Episode",
+    "url": "https://omny.fm/shows/odd-lots/the-odd-lots-2026-ama-episode",
+    "minutes": 46,
+    "published": "2027-01-01T09:00:00.000Z",
+    "first_seen": "2027-01-02"
+   },
+   {
     "id": "pod|pod:oddlots|What Legendary Fed Watcher Lou Crandall Learned in His 44-Year Career",
     "title": "What Legendary Fed Watcher Lou Crandall Learned in His 44-Year Career",
     "url": "https://omny.fm/shows/odd-lots/what-legendary-fed-watcher-lou-crandall-learned-in-his-44-year-career",
     "minutes": 67,
     "published": "2026-12-31T09:00:00.000Z",
     "first_seen": "2027-01-01"
-   },
-   {
-    "id": "pod|pod:oddlots|Why We're Still Learning From Perry Mehrling (1959-2026)",
-    "title": "Why We're Still Learning From Perry Mehrling (1959-2026)",
-    "url": "https://omny.fm/shows/odd-lots/why-were-still-learning-from-perry-mehrling-1959-2026",
-    "minutes": 70,
-    "published": "2026-12-28T09:00:00.000Z",
-    "first_seen": "2026-12-29"
    }
   ],
   "pod:iltb": [
@@ -98,22 +90,20 @@
   ],
   "pod:bigtech": [
    {
+    "id": "pod|pod:bigtech|Alex and Ranjan's 2027 Predictions: Cyberattacks, Anthropic Backlash, End of the Interface, AI At Work",
+    "title": "Alex and Ranjan's 2027 Predictions: Cyberattacks, Anthropic Backlash, End of the Interface, AI At Work",
+    "url": "https://www.bigtechnology.com/",
+    "minutes": 30,
+    "published": "2027-01-01T16:00:00.000Z",
+    "first_seen": "2027-01-02"
+   },
+   {
     "id": "pod|pod:bigtech|The Truth About How AI Is Changing Work — With Molly Graham",
     "title": "The Truth About How AI Is Changing Work — With Molly Graham",
     "url": "https://www.bigtechnology.com/",
     "minutes": 65,
     "published": "2026-12-30T11:00:00.000Z",
     "first_seen": "2026-12-31"
-   }
-  ],
-  "pod:20vc": [
-   {
-    "id": "pod|pod:20vc|20VC: 2027 Predictions: Biggest Acquisition of 2027 | Will IPO Floodgates Open | Which Mag 7 Stock To Buy vs Short | Which Major Tech CEO Will Lose Their Job in 2027",
-    "title": "20VC: 2027 Predictions: Biggest Acquisition of 2027 | Will IPO Floodgates Open | Which Mag 7 Stock To Buy vs Short | Which Major Tech CEO Will Lose Their Job in 2027",
-    "url": "https://thetwentyminutevc.libsyn.com/20vc-2027-predictions-biggest-acquisition-of-2027-will-ipo-floodgates-open-which-mag-7-stock-to-buy-vs-short-which-major-tech-ceo-will-lose-their-job-in-2027",
-    "minutes": 51,
-    "published": "2026-12-28T07:07:00.000Z",
-    "first_seen": "2026-12-29"
    }
   ],
   "pod:monetary": [
@@ -144,6 +134,14 @@
   ],
   "pod:a16z": [
    {
+    "id": "pod|pod:a16z|REPLAY: Why We Should Be Optimistic About the Future [Jan, 2020]",
+    "title": "REPLAY: Why We Should Be Optimistic About the Future [Jan, 2020]",
+    "url": "https://a16z.simplecast.com/episodes/replay-why-we-should-be-optimistic-about-the-future-jan-2020-4z3F8KSt",
+    "minutes": 45,
+    "published": "2027-01-01T23:04:09.000Z",
+    "first_seen": "2027-01-02"
+   },
+   {
     "id": "pod|pod:a16z|REPLAY: Making Culture, Making Influence: Dapper Dan [2019]",
     "title": "REPLAY: Making Culture, Making Influence: Dapper Dan [2019]",
     "url": "https://a16z.simplecast.com/episodes/replay-making-culture-making-influence-dapper-dan-2019-PdLaX77N",
@@ -166,14 +164,6 @@
     "minutes": 43,
     "published": "2026-12-29T11:00:00.000Z",
     "first_seen": "2026-12-30"
-   },
-   {
-    "id": "pod|pod:a16z|REPLAY: Mellody Hobson and Ben Horowitz Talk Investing, Career, and Star Wars! [2016]",
-    "title": "REPLAY: Mellody Hobson and Ben Horowitz Talk Investing, Career, and Star Wars! [2016]",
-    "url": "https://a16z.simplecast.com/episodes/replay-mellody-hobson-and-ben-horowitz-talk-investing-career-and-star-wars-2016-Oyeh0hmU",
-    "minutes": 62,
-    "published": "2026-12-28T11:00:00.000Z",
-    "first_seen": "2026-12-29"
    }
   ]
  },
@@ -183,8 +173,8 @@
     "id": "yt|B5EVEw_4ow4",
     "title": "一口气了解2026全球经济",
     "url": "https://www.youtube.com/watch?v=B5EVEw_4ow4",
-    "views": "194萬",
-    "ago": "4 天前",
+    "views": "204萬",
+    "ago": "5 天前",
     "first_seen": "2026-12-28"
    }
   ],
@@ -194,7 +184,7 @@
     "title": "【會員專屬 – 專題影片】網際網路 最後一塊淨土",
     "url": "https://www.youtube.com/watch?v=vYKnaK4Ej5Q",
     "views": "",
-    "ago": "3 天前",
+    "ago": "4 天前",
     "first_seen": "2026-12-29"
    },
    {
@@ -202,7 +192,7 @@
     "title": "【會員專屬 – 專題影片】AI破窗悖論",
     "url": "https://www.youtube.com/watch?v=FUt1kxNajUw",
     "views": "",
-    "ago": "3 天前",
+    "ago": "4 天前",
     "first_seen": "2026-12-29"
    }
   ],
@@ -211,24 +201,24 @@
     "id": "yt|oSlt5RBS2F8",
     "title": "房價暴漲、工作難找，執政黨卻忙著權力鬥爭？韓國學運大爆發，「民主富二代」為何集體氣炸？5 這種有國旗的抗議圖｜志祺七七",
     "url": "https://www.youtube.com/watch?v=oSlt5RBS2F8",
-    "views": "11萬",
-    "ago": "1 天前",
+    "views": "14萬",
+    "ago": "2 天前",
     "first_seen": "2026-12-31"
    },
    {
     "id": "yt|Emp8duN8C2I",
-    "title": "跟騷恐嚇、親友連坐、假車禍事故⋯流亡港人揭秘，中國如何跨國鎮壓？又到底想幹麻？ft. 國際特赦組織香港海外分會 邵嵐《強者我朋友》EP 289｜志祺七七",
+    "title": "懸賞社運領袖、攻擊喜劇演員、偷拍普通民眾⋯中國跨國鎮壓有多扯？為何一般人也可能被盯上？ft. 國際特赦組織香港海外分會 邵嵐《強者我朋友》EP 289｜志祺七七",
     "url": "https://www.youtube.com/watch?v=Emp8duN8C2I",
-    "views": "23萬",
-    "ago": "2 天前",
+    "views": "26萬",
+    "ago": "3 天前",
     "first_seen": "2026-12-30"
    },
    {
     "id": "yt|JiznlCyp9gY",
     "title": "情報局長找上黑道，跑到美國暗殺作家！1984 年震驚台美的「江南案」，到底有多離譜？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=JiznlCyp9gY",
-    "views": "18萬",
-    "ago": "3 天前",
+    "views": "19萬",
+    "ago": "4 天前",
     "first_seen": "2026-12-29"
    },
    {
@@ -236,24 +226,68 @@
     "title": "賣16萬輛新車到中國，卻買進超過110萬輛！歐洲最自豪的汽車業，為何被中國打到招架不住？｜志祺七七",
     "url": "https://www.youtube.com/watch?v=HqWPW3e27hU",
     "views": "21萬",
-    "ago": "4 天前",
+    "ago": "5 天前",
     "first_seen": "2026-12-28"
    },
    {
     "id": "yt|a24OiamviwM",
     "title": "保障西藏自治、守護世界和平⋯中華民國憲法，開了多少空頭支票？改掉真的會比較好嗎？ft. 法律白話文運動 珞亦《強者我朋友》EP 288｜志祺七七",
     "url": "https://www.youtube.com/watch?v=a24OiamviwM",
-    "views": "57萬",
-    "ago": "6 天前",
+    "views": "58萬",
+    "ago": "7 天前",
     "first_seen": "2026-12-26"
+   }
+  ],
+  "yt:joeman": [
+   {
+    "id": "yt|yrZ_UOu1_nM",
+    "title": "這是一隻用AI剪的幹片ft.洋蔥、建文、bryce《工作室日常廢片ep18》【Joeman】",
+    "url": "https://www.youtube.com/watch?v=yrZ_UOu1_nM",
+    "views": "46萬",
+    "ago": "19 小時前",
+    "first_seen": "2027-01-02"
    },
    {
-    "id": "yt|hhy6HdGJmgA",
-    "title": "貓咪吐毛球其實不正常？狗狗翹屁股可能是病了？獸醫教你從便便、嘔吐看懂毛孩的求救訊號！ft. 謝明瑞獸醫師《強者我朋友》EP 287｜志祺七七",
-    "url": "https://www.youtube.com/watch?v=hhy6HdGJmgA",
-    "views": "23萬",
-    "ago": "7 天前",
-    "first_seen": "2026-12-25"
+    "id": "yt|39uBXC2pSys",
+    "title": "建文、Bryce大爆紅！但是不聽老闆勸的下場是⋯《工作室日常廢片ep17》【Joeman會員專屬】",
+    "url": "https://www.youtube.com/watch?v=39uBXC2pSys",
+    "views": "",
+    "ago": "2 天前",
+    "first_seen": "2026-12-31"
+   },
+   {
+    "id": "yt|brvI12YFwHI",
+    "title": "突擊開箱員工的Youtube觀看紀錄！結果大走心😭 ft.建文、Bryce《工作室日常廢片ep16》【Joeman】",
+    "url": "https://www.youtube.com/watch?v=brvI12YFwHI",
+    "views": "61萬",
+    "ago": "2 天前",
+    "first_seen": "2026-12-31"
+   },
+   {
+    "id": "yt|Hf5PqF69Wu8",
+    "title": "從世界第一到全網撻伐！為何Claude被討厭👎投毒事件與地端算力的重要！MSI EdgeMesa N AI+ RTX Spark 128Gb開箱【Joeman】",
+    "url": "https://www.youtube.com/watch?v=Hf5PqF69Wu8",
+    "views": "76萬",
+    "ago": "3 天前",
+    "first_seen": "2026-12-30"
+   },
+   {
+    "id": "yt|n6pvq8KZgGQ",
+    "title": "一個人的名古屋獨旅！48小時快閃！名古屋城、犬山城、鰻魚飯、紅豆吐司、味噌豬排【Joeman】",
+    "url": "https://www.youtube.com/watch?v=n6pvq8KZgGQ",
+    "views": "88萬",
+    "ago": "4 天前",
+    "first_seen": "2026-12-29"
+   }
+  ],
+  "yt:raydu": [
+   {
+    "id": "yt|9o1jJzoonDE",
+    "title": "頻道減更後少了40萬固定觀眾，我卻更滿意了？聊聊近年頻道經營的轉捩點｜滴scussion EP43",
+    "url": "https://www.youtube.com/watch?v=9o1jJzoonDE",
+    "views": "",
+    "ago": "17 小時前",
+    "first_seen": "2027-01-02"
    }
   ],
   "yt:hook": [
@@ -261,8 +295,8 @@
     "id": "yt|5cviGoq_7b4",
     "title": "公開2026給最多錢的五個客戶，謝謝你們又讓我活過一年（主委加碼互互得正尾牙）｜HOOK ft. Saily eSIM",
     "url": "https://www.youtube.com/watch?v=5cviGoq_7b4",
-    "views": "135萬",
-    "ago": "4 天前",
+    "views": "151萬",
+    "ago": "5 天前",
     "first_seen": "2026-12-28"
    }
   ]
@@ -309,22 +343,22 @@
    }
   },
   "nba:lal": {
-   "record": "25-8",
+   "record": "26-8",
    "standing": "1st in Pacific Division",
    "last": {
-    "date": "2026-12-30T03:30Z",
-    "home": true,
-    "opp": "hou",
-    "opp_name": "Houston Rockets",
-    "us": "131",
-    "them": "113",
-    "win": true
-   },
-   "next": {
     "date": "2027-01-01T01:00Z",
     "home": false,
     "opp": "no",
     "opp_name": "New Orleans Pelicans",
+    "us": "116",
+    "them": "111",
+    "win": true
+   },
+   "next": {
+    "date": "2027-01-03T01:00Z",
+    "home": false,
+    "opp": "chi",
+    "opp_name": "Chicago Bulls",
     "win": false
    }
   },
@@ -349,42 +383,42 @@
    }
   },
   "nba:ny": {
-   "record": "17-16",
+   "record": "17-17",
    "standing": "3rd in Atlantic Division",
    "last": {
-    "date": "2026-12-31T02:00Z",
-    "home": false,
-    "opp": "utah",
-    "opp_name": "Utah Jazz",
-    "us": "115",
-    "them": "111",
-    "win": true
-   },
-   "next": {
     "date": "2027-01-01T02:00Z",
     "home": false,
     "opp": "phx",
     "opp_name": "Phoenix Suns",
+    "us": "102",
+    "them": "121",
+    "win": false
+   },
+   "next": {
+    "date": "2027-01-02T22:00Z",
+    "home": false,
+    "opp": "den",
+    "opp_name": "Denver Nuggets",
     "win": false
    }
   },
   "nba:okc": {
-   "record": "19-14",
-   "standing": "3rd in Northwest Division",
+   "record": "20-14",
+   "standing": "2nd in Northwest Division",
    "last": {
-    "date": "2026-12-30T01:00Z",
-    "home": true,
-    "opp": "mil",
-    "opp_name": "Milwaukee Bucks",
-    "us": "116",
-    "them": "104",
-    "win": true
-   },
-   "next": {
     "date": "2027-01-01T01:00Z",
     "home": true,
     "opp": "mia",
     "opp_name": "Miami Heat",
+    "us": "114",
+    "them": "109",
+    "win": true
+   },
+   "next": {
+    "date": "2027-01-03T01:00Z",
+    "home": true,
+    "opp": "utah",
+    "opp_name": "Utah Jazz",
     "win": false
    }
   },
@@ -449,22 +483,22 @@
    }
   },
   "nba:mia": {
-   "record": "20-13",
-   "standing": "1st in Southeast Division",
+   "record": "20-14",
+   "standing": "2nd in Southeast Division",
    "last": {
-    "date": "2026-12-30T01:00Z",
-    "home": false,
-    "opp": "dal",
-    "opp_name": "Dallas Mavericks",
-    "us": "99",
-    "them": "115",
-    "win": false
-   },
-   "next": {
     "date": "2027-01-01T01:00Z",
     "home": false,
     "opp": "okc",
     "opp_name": "Oklahoma City Thunder",
+    "us": "109",
+    "them": "114",
+    "win": false
+   },
+   "next": {
+    "date": "2027-01-03T00:00Z",
+    "home": false,
+    "opp": "no",
+    "opp_name": "New Orleans Pelicans",
     "win": false
    }
   },
@@ -549,22 +583,22 @@
    }
   },
   "nba:phx": {
-   "record": "17-16",
+   "record": "18-16",
    "standing": "2nd in Pacific Division",
    "last": {
-    "date": "2026-12-31T02:00Z",
-    "home": true,
-    "opp": "phi",
-    "opp_name": "Philadelphia 76ers",
-    "us": "123",
-    "them": "117",
-    "win": true
-   },
-   "next": {
     "date": "2027-01-01T02:00Z",
     "home": true,
     "opp": "ny",
     "opp_name": "New York Knicks",
+    "us": "121",
+    "them": "102",
+    "win": true
+   },
+   "next": {
+    "date": "2027-01-03T02:00Z",
+    "home": true,
+    "opp": "sac",
+    "opp_name": "Sacramento Kings",
     "win": false
    }
   },
@@ -689,22 +723,22 @@
    }
   },
   "nba:no": {
-   "record": "8-27",
+   "record": "8-28",
    "standing": "5th in Southwest Division",
    "last": {
-    "date": "2026-12-31T00:00Z",
-    "home": false,
-    "opp": "det",
-    "opp_name": "Detroit Pistons",
-    "us": "97",
-    "them": "115",
-    "win": false
-   },
-   "next": {
     "date": "2027-01-01T01:00Z",
     "home": true,
     "opp": "lal",
     "opp_name": "Los Angeles Lakers",
+    "us": "111",
+    "them": "116",
+    "win": false
+   },
+   "next": {
+    "date": "2027-01-03T00:00Z",
+    "home": true,
+    "opp": "mia",
+    "opp_name": "Miami Heat",
     "win": false
    }
   },
@@ -869,10 +903,5 @@
    }
   }
  },
- "failed": [
-  {
-   "key": "yt:joeman",
-   "error": "頁面裡沒有 ytInitialData（可能被擋）"
-  }
- ]
+ "failed": []
 }
