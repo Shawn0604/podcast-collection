@@ -1,162 +1,6 @@
 {
  "picks": [
   {
-   "id": "lHT5MRky9SA",
-   "channel": "CNN Business",
-   "tag": "公司故事",
-   "title": "She brought AMD back from the brink of bankruptcy | Risk Takers",
-   "minutes": null,
-   "zh": "蘇姿豐接手 AMD 的那一年",
-   "why": "股價剩 2 美元的時候她當上執行長，很多決定要等五年才知道對不對",
-   "start": 0,
-   "seg": 1,
-   "sec": 203,
-   "one": {
-    "h": "The woman who took over",
-    "who": "Lisa Su, who took over the chip company AMD in 2014",
-    "s": 0,
-    "e": [
-     51,
-     81,
-     120,
-     137
-    ],
-    "q": [
-     {
-      "q": "What state was AMD in when she took over?",
-      "o": [
-       "Growing fast",
-       "In debt and facing bankruptcy",
-       "About to move to Asia"
-      ],
-      "a": 1,
-      "t": 14,
-      "x": "It was losing money, deep in debt and close to bankruptcy",
-      "k": "Facing a possible bankruptcy"
-     },
-     {
-      "q": "How did she feel about becoming CEO?",
-      "o": [
-       "Completely sure",
-       "Sad to leave her old job",
-       "Excited but a little scared"
-      ],
-      "a": 2,
-      "t": 30,
-      "x": "She was really excited, and a little bit scared",
-      "k": "A little bit scared"
-     },
-     {
-      "q": "What was her plan?",
-      "o": [
-       "Focus on microchips for games and data centers",
-       "Cut every price",
-       "Buy other companies"
-      ],
-      "a": 0,
-      "t": 42,
-      "x": "Chips for games, data centers and virtual reality",
-      "k": "Focus on microchips for gaming consoles"
-     },
-     {
-      "q": "Which exciting area did they decide to skip?",
-      "o": [
-       "Gaming",
-       "Mobile",
-       "Data centers"
-      ],
-      "a": 1,
-      "t": 65,
-      "x": "Mobile was exciting, but it was not what they were good at",
-      "k": "Mobile was a very very exciting field"
-     },
-     {
-      "q": "Why do we use only a small part of our data?",
-      "o": [
-       "Most of it is private",
-       "Most of it is wrong",
-       "There is not enough computing"
-      ],
-      "a": 2,
-      "t": 106,
-      "x": "We do not have enough computing to process all of it",
-      "k": "We don't have enough computing"
-     },
-     {
-      "q": "How does she choose which products to make?",
-      "o": [
-       "She looks at where the market is going",
-       "She copies the biggest company",
-       "She asks the investors"
-      ],
-      "a": 0,
-      "t": 132,
-      "x": "They ask where the market will be years from now",
-      "k": "Where do we see the market going"
-     }
-    ],
-    "ph": [
-     {
-      "k": "e117mkt9",
-      "en": "take on a new job",
-      "df": "accept new work or responsibility",
-      "t": 33,
-      "ex": "Anyone taking on a new job feels nervous"
-     },
-     {
-      "k": "e1yib6qp",
-      "en": "ready for the challenge",
-      "df": "prepared to do something hard",
-      "t": 42,
-      "ex": "I have trained for this and I am ready for the challenge"
-     },
-     {
-      "k": "e0rwxiop",
-      "en": "lay out a plan",
-      "df": "explain a plan clearly, step by step",
-      "t": 44,
-      "ex": "Our manager laid out a plan for the new network"
-     }
-    ],
-    "wpm": 165,
-    "z": [
-     {
-      "q": "How was the company doing?",
-      "o": [
-       "It was in trouble",
-       "It was number one"
-      ],
-      "a": 0,
-      "t": 0,
-      "x": "Five years ago the company was in trouble",
-      "k": "Was in trouble"
-     },
-     {
-      "q": "How much was one share?",
-      "o": [
-       "Twenty dollars",
-       "Two dollars"
-      ],
-      "a": 1,
-      "t": 18,
-      "x": "The stock was around two dollars a share",
-      "k": "Around two dollars a share"
-     },
-     {
-      "q": "Where did she study?",
-      "o": [
-       "At Harvard",
-       "At MIT"
-      ],
-      "a": 1,
-      "t": 34,
-      "x": "She studied engineering at MIT",
-      "k": "Engineering at MIT"
-     }
-    ]
-   }
-  },
-  {
    "id": "BOHG-TGip3Q",
    "channel": "The Wall Street Journal",
    "tag": "財經",
@@ -469,6 +313,136 @@
    }
   },
   {
+   "id": "kAuNmtZ5A5Y",
+   "channel": "CNBC Make It",
+   "tag": "決策",
+   "title": "Here's The Future Jeff Bezos Saw For Himself At 80, If He Didn't Found Amazon At 30 | CNBC Make It.",
+   "minutes": null,
+   "zh": "貝佐斯：要不要辭職，他用一個問題決定",
+   "why": "他當年有一份好工作，老闆勸他別走，他用一個問題就想通了",
+   "start": 28,
+   "seg": 1,
+   "sec": 139,
+   "one": {
+    "h": "One question before I quit",
+    "who": "Jeff Bezos, on leaving a good job to start Amazon",
+    "s": 28,
+    "e": [
+     87,
+     127
+    ],
+    "q": [
+     {
+      "q": "How did he make this decision?",
+      "o": [
+       "He studied the numbers",
+       "He asked his boss to decide",
+       "He thought of himself at age 80"
+      ],
+      "a": 2,
+      "t": 43,
+      "x": "He pictured himself at 80 and asked what he would regret",
+      "k": "Project myself forward to age 80"
+     },
+     {
+      "q": "What did he want to have as few of as possible?",
+      "o": [
+       "Regrets",
+       "Debts",
+       "Meetings"
+      ],
+      "a": 0,
+      "t": 48,
+      "x": "He wanted to minimize the number of regrets",
+      "k": "Minimized the number of regrets"
+     },
+     {
+      "q": "What are most of our biggest regrets about?",
+      "o": [
+       "Things we said",
+       "Paths we did not take",
+       "Money we lost"
+      ],
+      "a": 1,
+      "t": 70,
+      "x": "Acts of omission are things you did not do",
+      "k": "Paths not taken"
+     },
+     {
+      "q": "How would he feel if he tried and failed?",
+      "o": [
+       "Proud that he tried",
+       "Angry at his boss",
+       "Sorry he quit"
+      ],
+      "a": 0,
+      "t": 100,
+      "x": "Failing was fine, not trying would haunt him",
+      "k": "Be very proud of"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e10vanlw",
+      "en": "turn out to be",
+      "df": "be different from what you expected in the end",
+      "t": 70,
+      "ex": "The problem turned out to be a bad cable"
+     },
+     {
+      "k": "e0gdf29x",
+      "en": "frame of mind",
+      "df": "the way you are thinking or feeling at that time",
+      "t": 85,
+      "ex": "I was in a good frame of mind before the interview"
+     },
+     {
+      "k": "e1j0sq5g",
+      "en": "think back over my life",
+      "df": "remember the things that happened to you",
+      "t": 55,
+      "ex": "When I think back over my life, I am glad I moved here"
+     }
+    ],
+    "wpm": 197,
+    "z": [
+     {
+      "q": "What does he listen to?",
+      "o": [
+       "His heart",
+       "His boss"
+      ],
+      "a": 0,
+      "t": 37,
+      "x": "He asks, what does your heart say",
+      "k": "What does your heart say"
+     },
+     {
+      "q": "What age does he think about?",
+      "o": [
+       "18",
+       "80"
+      ],
+      "a": 1,
+      "t": 46,
+      "x": "He imagined that he was 80 years old",
+      "k": "When I'm 80 years old"
+     },
+     {
+      "q": "What does he not want to have?",
+      "o": [
+       "Regrets",
+       "Children"
+      ],
+      "a": 0,
+      "t": 48,
+      "x": "He wants to minimize the number of regrets",
+      "k": "Minimized the number of regrets"
+     }
+    ]
+   }
+  },
+  {
    "long": true,
    "id": "fWtz2rP38vs",
    "channel": "Lenny's Podcast",
@@ -556,11 +530,15 @@
   {
    "id": "lHT5MRky9SA",
    "date": "2027-01-01"
+  },
+  {
+   "id": "BOHG-TGip3Q",
+   "date": "2027-01-02"
   }
  ],
  "feedback": {},
- "date": "2027-01-01",
- "updated": "2026-12-31T20:40:27.313Z",
+ "date": "2027-01-02",
+ "updated": "2027-01-01T20:55:55.266Z",
  "phrases": [
   {
    "id": "lHT5MRky9SA",
