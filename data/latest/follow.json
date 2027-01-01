@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-31T23:35:06.808Z",
+ "fetched_at": "2027-01-01T01:54:51.845Z",
  "date": "2027-01-01",
  "seed_run": false,
  "active": {
@@ -183,7 +183,7 @@
     "id": "yt|B5EVEw_4ow4",
     "title": "一口气了解2026全球经济",
     "url": "https://www.youtube.com/watch?v=B5EVEw_4ow4",
-    "views": "193萬",
+    "views": "194萬",
     "ago": "4 天前",
     "first_seen": "2026-12-28"
    }
@@ -256,62 +256,12 @@
     "first_seen": "2026-12-25"
    }
   ],
-  "yt:joeman": [
-   {
-    "id": "yt|39uBXC2pSys",
-    "title": "建文、Bryce大爆紅！但是不聽老闆勸的下場是⋯《工作室日常廢片ep17》【Joeman會員專屬】",
-    "url": "https://www.youtube.com/watch?v=39uBXC2pSys",
-    "views": "",
-    "ago": "1 天前",
-    "first_seen": "2026-12-31"
-   },
-   {
-    "id": "yt|brvI12YFwHI",
-    "title": "突擊開箱員工的Youtube觀看紀錄！結果大走心😭 ft.建文、Bryce《工作室日常廢片ep16》【Joeman】",
-    "url": "https://www.youtube.com/watch?v=brvI12YFwHI",
-    "views": "54萬",
-    "ago": "1 天前",
-    "first_seen": "2026-12-31"
-   },
-   {
-    "id": "yt|Hf5PqF69Wu8",
-    "title": "從世界第一到全網撻伐！為何Claude被討厭👎投毒事件與地端算力的重要！MSI EdgeMesa N AI+ RTX Spark 128Gb開箱【Joeman】",
-    "url": "https://www.youtube.com/watch?v=Hf5PqF69Wu8",
-    "views": "71萬",
-    "ago": "2 天前",
-    "first_seen": "2026-12-30"
-   },
-   {
-    "id": "yt|n6pvq8KZgGQ",
-    "title": "一個人的名古屋獨旅！48小時快閃！名古屋城、犬山城、鰻魚飯、紅豆吐司、味噌豬排【Joeman】",
-    "url": "https://www.youtube.com/watch?v=n6pvq8KZgGQ",
-    "views": "81萬",
-    "ago": "3 天前",
-    "first_seen": "2026-12-29"
-   },
-   {
-    "id": "yt|xrM3kLBDNy8",
-    "title": "記憶斷片！我竟然癲癇發作…【Joeman會員專屬】",
-    "url": "https://www.youtube.com/watch?v=xrM3kLBDNy8",
-    "views": "",
-    "ago": "7 天前",
-    "first_seen": "2026-12-25"
-   },
-   {
-    "id": "yt|anlyHsF9Iag",
-    "title": "跟我穩聊半年結果被公開！開箱我的奇葩私訊【Joeman】",
-    "url": "https://www.youtube.com/watch?v=anlyHsF9Iag",
-    "views": "79萬",
-    "ago": "7 天前",
-    "first_seen": "2026-12-25"
-   }
-  ],
   "yt:hook": [
    {
     "id": "yt|5cviGoq_7b4",
     "title": "公開2026給最多錢的五個客戶，謝謝你們又讓我活過一年（主委加碼互互得正尾牙）｜HOOK ft. Saily eSIM",
     "url": "https://www.youtube.com/watch?v=5cviGoq_7b4",
-    "views": "134萬",
+    "views": "135萬",
     "ago": "4 天前",
     "first_seen": "2026-12-28"
    }
@@ -420,7 +370,7 @@
   },
   "nba:okc": {
    "record": "19-14",
-   "standing": "2nd in Northwest Division",
+   "standing": "3rd in Northwest Division",
    "last": {
     "date": "2026-12-30T01:00Z",
     "home": true,
@@ -439,7 +389,7 @@
    }
   },
   "nba:den": {
-   "record": "18-13",
+   "record": "19-13",
    "standing": "2nd in Northwest Division",
    "last": {
     "date": "2026-12-31T21:00Z",
@@ -448,7 +398,7 @@
     "opp_name": "Minnesota Timberwolves",
     "us": "123",
     "them": "114",
-    "win": false
+    "win": true
    },
    "next": {
     "date": "2027-01-02T22:00Z",
@@ -559,22 +509,22 @@
    }
   },
   "nba:min": {
-   "record": "22-12",
+   "record": "22-13",
    "standing": "1st in Northwest Division",
    "last": {
-    "date": "2026-12-29T03:30Z",
-    "home": false,
-    "opp": "den",
-    "opp_name": "Denver Nuggets",
-    "us": "113",
-    "them": "101",
-    "win": true
-   },
-   "next": {
     "date": "2026-12-31T21:00Z",
     "home": true,
     "opp": "den",
     "opp_name": "Denver Nuggets",
+    "us": "114",
+    "them": "123",
+    "win": false
+   },
+   "next": {
+    "date": "2027-01-03T00:00Z",
+    "home": false,
+    "opp": "ind",
+    "opp_name": "Indiana Pacers",
     "win": false
    }
   },
@@ -719,22 +669,22 @@
    }
   },
   "nba:sac": {
-   "record": "4-27",
+   "record": "4-28",
    "standing": "5th in Pacific Division",
    "last": {
-    "date": "2026-12-30T03:00Z",
-    "home": true,
-    "opp": "phi",
-    "opp_name": "Philadelphia 76ers",
-    "us": "85",
-    "them": "128",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-31T23:00Z",
     "home": true,
     "opp": "bkn",
     "opp_name": "Brooklyn Nets",
+    "us": "105",
+    "them": "129",
+    "win": false
+   },
+   "next": {
+    "date": "2027-01-03T02:00Z",
+    "home": false,
+    "opp": "phx",
+    "opp_name": "Phoenix Suns",
     "win": false
    }
   },
@@ -819,22 +769,22 @@
    }
   },
   "nba:bkn": {
-   "record": "12-21",
+   "record": "13-21",
    "standing": "5th in Atlantic Division",
    "last": {
-    "date": "2026-12-30T03:00Z",
-    "home": false,
-    "opp": "por",
-    "opp_name": "Portland Trail Blazers",
-    "us": "118",
-    "them": "132",
-    "win": false
-   },
-   "next": {
     "date": "2026-12-31T23:00Z",
     "home": false,
     "opp": "sac",
     "opp_name": "Sacramento Kings",
+    "us": "129",
+    "them": "105",
+    "win": true
+   },
+   "next": {
+    "date": "2027-01-03T01:30Z",
+    "home": false,
+    "opp": "gs",
+    "opp_name": "Golden State Warriors",
     "win": false
    }
   },
@@ -919,5 +869,10 @@
    }
   }
  },
- "failed": []
+ "failed": [
+  {
+   "key": "yt:joeman",
+   "error": "頁面裡沒有 ytInitialData（可能被擋）"
+  }
+ ]
 }
