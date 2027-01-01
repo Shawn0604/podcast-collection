@@ -1,0 +1,61 @@
+{
+ "date": "2027-01-01",
+ "subject": "📬 Jan 1 | Europe's stocks beat Wall Street again",
+ "headline": "Europe's stocks won 2026 by leaning away from US tech, while oil and new US tariffs follow into 2027",
+ "takeaways": [
+  "European stocks rose about 12% in 2026 and beat Wall Street again. Investors moved away from pricey US tech.",
+  "The US raised tariffs on Canadian cars to 35%. Europe's carmakers, 2026's worst sector, face a rougher trade mood.",
+  "Oil had its best year since 2021 on the Iran war. Energy bills in Europe may stay high."
+ ],
+ "takeaway_events": [
+  "European stocks 2026 close",
+  "US Canada auto tariffs",
+  "Oil 2026 annual gain"
+ ],
+ "items": 3,
+ "dropped": [
+  {
+   "title": "Euro ends its worst year since 2015",
+   "why": "Covered Dec 31; no new development beyond the final level"
+  },
+  {
+   "title": "France's CAC 40 fell 2.8% in 2026",
+   "why": "Same event as the European stocks item; folded in"
+  },
+  {
+   "title": "Eurozone inflation at 3.7%",
+   "why": "Mid-December data; no new release"
+  },
+  {
+   "title": "US AI chip ban on China said to take effect Jan 1",
+   "why": "Reports conflict with Dec 30 coverage that Trump won't sign; not verified in time"
+  },
+  {
+   "title": "Gemini code theft",
+   "why": "Covered Dec 30; no new development"
+  },
+  {
+   "title": "Yen ends 2026 at 40-year year-end low",
+   "why": "Nikkei page blocked; Asia story"
+  }
+ ],
+ "leads": [
+  {
+   "outlet": "Nikkei Asia",
+   "top": [
+    "Yen closes 2026 at 40-year-end low against dollar",
+    "Xi charts grand blueprint in 2027",
+    "Indonesia imposes new mining levies and export controls"
+   ]
+  },
+  {
+   "outlet": "CNA",
+   "top": [
+    "US stocks' 2026 gain trails European stocks",
+    "White House raises Canada auto tariffs to 35%",
+    "Oil up over 40% in 2026 on US-Iran war"
+   ]
+  }
+ ],
+ "notes": "New Year's Day; European markets closed. markets_world.js could not reach Yahoo; used markets_table.js --en. Tariff, oil and BLS items reuse the en-asia verified sources. Headlines from headlines.js cache (09:54 Taipei). No Europe-relevant English podcast in the window."
+}
