@@ -1,0 +1,103 @@
+{
+ "date": "2027-01-01",
+ "items": [
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "中央社（白宮聲明）",
+   "title": "白宮宣布加拿大汽車關稅調高到 35%",
+   "url": "https://www.cna.com.tw/news/aopl/202701010019.aspx",
+   "length": "約 2 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "美國加拿大汽車關稅",
+   "published": "2027-01-01",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "美國開年就對鄰國加稅，關稅戰沒有降溫"
+  },
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "中央社（據路透）",
+   "title": "油價 2026 年漲近五成，2021 年以來最大",
+   "url": "https://www.cna.com.tw/news/afe/202701010017.aspx",
+   "length": "約 2 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "油價 2026 全年漲幅",
+   "published": "2027-01-01",
+   "tier": "轉述",
+   "confirm": "",
+   "why": "油價是今年物價和升息壓力的源頭之一，開年還在漲"
+  },
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "中央社",
+   "title": "台股 2026 年大漲 34%，漲點連 3 年創紀錄",
+   "url": "https://www.cna.com.tw/news/afe/202612310286.aspx",
+   "length": "約 2 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "台股 2026 封關",
+   "published": "2026-12-31",
+   "tier": "原始報導",
+   "confirm": "https://www.cna.com.tw/news/afe/202701010018.aspx",
+   "why": "台股一年表現遠勝美股，背後是台灣在 AI 供應鏈的位置"
+  },
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "中央社",
+   "title": "美國確認智邦不在出口黑名單，股價漲停",
+   "url": "https://www.cna.com.tw/news/afe/202612310287.aspx",
+   "length": "約 2 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "智邦實體清單更正",
+   "published": "2026-12-31",
+   "tier": "原始報導",
+   "confirm": "",
+   "why": "美國出口管制越收越緊，這是台灣廠商第一個成功澄清的例子"
+  },
+  {
+   "section": "podcasts",
+   "type": "Podcast",
+   "source": "Odd Lots",
+   "title": "What Legendary Fed Watcher Lou Crandall Learned in His 44-Year Career",
+   "url": "https://omny.fm/shows/odd-lots/what-legendary-fed-watcher-lou-crandall-learned-in-his-44-year-career",
+   "length": "67 分鐘",
+   "verified": "media.json",
+   "event": "Lou Crandall 退休訪談",
+   "published": "2026-12-31",
+   "tier": "一手",
+   "confirm": "",
+   "why": "美國央行又在升息，老手回顧上一輪高利率年代有參考價值"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BLS",
+   "title": "1/8 美國 12 月就業報告",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "1/8 美國 12 月就業報告",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": ""
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed",
+   "title": "1/26–27 美國央行開會",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch",
+   "event": "1/26–27 美國央行開會",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": ""
+  }
+ ]
+}
