@@ -2922,7 +2922,7 @@
    "sec": 258,
    "zh": "祖克柏：當年為什麼拒絕 10 億美元",
    "why": "雅虎開價 10 億美元，公司才成立兩年他就拒絕，接著一年內管理團隊全走光，他講當時怎麼撐過來",
-   "miss": 2
+   "miss": 3
   },
   {
    "id": "epwwGp2AA8k",
@@ -2932,7 +2932,115 @@
    "sec": 313,
    "zh": "他靠一張百萬美元支票，簽下貓王",
    "why": "知名製片 Jerry Weintraub 講述他如何用一億美金把貓王帶上全美巡演，以及從零籌錢的過程",
-   "miss": 2
+   "one": {
+    "h": "Securing the Million-Dollar Check in Vegas",
+    "who": "Producer Jerry Weintraub describes securing funds and picking up a check",
+    "s": 77,
+    "e": [
+     146
+    ],
+    "q": [
+     {
+      "q": "By what time of day was the money supposed to be ready?",
+      "o": [
+       "By noon",
+       "By evening",
+       "By midnight"
+      ],
+      "a": 0,
+      "t": 100,
+      "x": "The speaker needed to have the funds by midday",
+      "k": "had to have it by noon"
+     },
+     {
+      "q": "To whom was the cashier's check made out?",
+      "o": [
+       "Jerry Weintraub",
+       "Tom Parker",
+       "Elvis Presley"
+      ],
+      "a": 2,
+      "t": 140,
+      "x": "The cashier's check was written out to Elvis Presley",
+      "k": "made out to Elvis Presley cashier's check"
+     },
+     {
+      "q": "What decorative feature stood outside the Las Vegas bank?",
+      "o": [
+       "A neon guitar",
+       "A purple and gold crown",
+       "A giant gold coin"
+      ],
+      "a": 1,
+      "t": 120,
+      "x": "The bank had a purple and gold crown in front",
+      "k": "a purple crown purple and gold crown"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e02doiy1",
+      "en": "make a long story short",
+      "df": "to give only basic facts briefly",
+      "t": 83,
+      "ex": "To make a long story short, the server restart solved the bug"
+     },
+     {
+      "k": "e17o79zd",
+      "en": "verbal deal",
+      "df": "an agreement made by speaking",
+      "t": 91,
+      "ex": "We cannot begin work based only on a verbal deal"
+     },
+     {
+      "k": "e1fbmd96",
+      "en": "give me",
+      "df": "to grant extra time",
+      "t": 107,
+      "ex": "Can you give me another hour to check the logs?"
+     }
+    ],
+    "z": [
+     {
+      "q": "How much money did he ask for?",
+      "o": [
+       "A million dollars",
+       "Five hundred dollars"
+      ],
+      "a": 0,
+      "t": 77,
+      "x": "He asked for a million dollars",
+      "k": "I need a million dollars"
+     },
+     {
+      "q": "When was the money wired?",
+      "o": [
+       "Next day",
+       "Next month"
+      ],
+      "a": 0,
+      "t": 82,
+      "x": "The businessman wired the money the next day",
+      "k": "the next day he wired me"
+     },
+     {
+      "q": "Which city did he fly to?",
+      "o": [
+       "Las Vegas",
+       "Chicago"
+      ],
+      "a": 0,
+      "t": 97,
+      "x": "He went to a bank in Las Vegas",
+      "k": "bank in Las Vegas to pick the million"
+     }
+    ]
+   },
+   "ac": {
+    "ok": true,
+    "a": "General American",
+    "n": 4
+   }
   },
   {
    "id": "a7BSGdyjAL4",
