@@ -3048,7 +3048,8 @@
    "tag": "人物",
    "title": "How an Interview DISASTER Became a HUGE Success for Diary of a CEO's Steven Bartlett (Extended)",
    "sec": 508,
-   "zh": "一場搞砸的訪談，怎麼變成最紅的節目"
+   "zh": "一場搞砸的訪談，怎麼變成最紅的節目",
+   "miss": 1
   },
   {
    "id": "bNpx7gpSqbY",
@@ -3056,7 +3057,105 @@
    "tag": "公司故事",
    "title": "The single biggest reason why start-ups succeed | Bill Gross",
    "sec": 401,
-   "zh": "新創會成功，最大的原因是什麼"
+   "zh": "新創會成功，最大的原因是什麼",
+   "one": {
+    "h": "Factors for Startup Success",
+    "who": "Bill Gross analyzing what factors matter most for company success",
+    "s": 210,
+    "e": [
+     263
+    ],
+    "q": [
+     {
+      "q": "According to the speaker, which element ranked second?",
+      "o": [
+       "Idea differentiation",
+       "Team and execution",
+       "Initial business model"
+      ],
+      "a": 1,
+      "t": 222,
+      "x": "Team and execution was the second most important factor",
+      "k": "Team and execution came in second"
+     },
+     {
+      "q": "When is it very easy to get intense funding?",
+      "o": [
+       "When you are gaining traction",
+       "When the team has advanced degrees",
+       "When you hire marketing agencies early"
+      ],
+      "a": 0,
+      "t": 252,
+      "x": "Securing capital becomes straightforward once traction is established",
+      "k": "if you're underfunded at first but you're gaining traction"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e1s0low7",
+      "en": "the difference between",
+      "df": "the contrast or gap between two things",
+      "t": 220,
+      "ex": "Clear documentation marks the difference between smooth setups"
+     },
+     {
+      "k": "e0vlz013",
+      "en": "start out",
+      "df": "to begin a process or journey",
+      "t": 246,
+      "ex": "We can start out with a pilot test"
+     },
+     {
+      "k": "e147gdfq",
+      "en": "in today's age",
+      "df": "in the modern era",
+      "t": 256,
+      "ex": "Cloud backups are essential in today's age"
+     }
+    ],
+    "z": [
+     {
+      "q": "What is the speaker analyzing?",
+      "o": [
+       "success factors",
+       "office rent"
+      ],
+      "a": 0,
+      "t": 210,
+      "x": "The speaker investigates what drives startup success",
+      "k": "what factors actually accounted the most for success"
+     },
+     {
+      "q": "Which factor ranked number one?",
+      "o": [
+       "Ideas",
+       "Timing"
+      ],
+      "a": 1,
+      "t": 215,
+      "x": "Timing was identified as the top factor",
+      "k": "The number one thing was timing"
+     },
+     {
+      "q": "What percentage did timing account for?",
+      "o": [
+       "42 percent",
+       "14 percent"
+      ],
+      "a": 0,
+      "t": 217,
+      "x": "The speaker states timing accounted for 42 percent",
+      "k": "Timing accounted for 42 percent of the difference"
+     }
+    ]
+   },
+   "ac": {
+    "ok": true,
+    "a": "General American",
+    "n": 5
+   },
+   "why": "講者分析數百家新創公司的成功與失敗案例，並揭示影響創業成敗最關鍵的核心要素"
   },
   {
    "id": "slW-vTxM374",
