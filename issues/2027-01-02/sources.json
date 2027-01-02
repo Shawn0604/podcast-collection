@@ -1,0 +1,61 @@
+{
+ "date": "2027-01-02",
+ "items": [
+  {
+   "section": "tw",
+   "type": "新聞",
+   "source": "Korea Times（韓聯社）",
+   "title": "南韓 12 月出口翻倍，全年首度破 1 兆美元",
+   "url": "https://www.koreatimes.co.kr/economy/20270101/koreas-monthly-exports-hit-1413-bil-in-dec-on-record-chip-sales",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "南韓 12 月出口",
+   "published": "2027-01-01",
+   "tier": "原始報導",
+   "confirm": "https://nglobenews.com/en/article/south-korea-exports-record-141-billion-december-chips-258-percent-2026-full-year-1-19-trillion-2027-01-01",
+   "why": "南韓出口是全球晶片景氣的前哨，單月翻倍代表 AI 晶片需求還在加速"
+  },
+  {
+   "section": "macro",
+   "type": "新聞",
+   "source": "Global Times",
+   "title": "中國工廠景氣連 3 個月收縮，內需還是弱",
+   "url": "https://www.globaltimes.cn/page/202612/1377244.shtml",
+   "length": "約 3 分鐘閱讀",
+   "verified": "webfetch",
+   "event": "中國 12 月 PMI",
+   "published": "2026-12-31",
+   "tier": "原始報導",
+   "confirm": "https://www.hurriyetdailynews.com/chinas-factory-activity-contracts-for-third-straight-month-231234",
+   "why": "中國是台灣最大出口市場之一，工廠景氣連三個月收縮代表內需還沒回來"
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "BLS",
+   "title": "1/8 美國 12 月就業報告",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "1/8 美國 12 月就業報告",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": ""
+  },
+  {
+   "section": "calendar",
+   "type": "官方",
+   "source": "Fed",
+   "title": "1/26–27 美國央行開會",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch",
+   "event": "1/26–27 美國央行開會",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": ""
+  }
+ ]
+}
