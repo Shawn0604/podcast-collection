@@ -1,162 +1,6 @@
 {
  "picks": [
   {
-   "id": "BOHG-TGip3Q",
-   "channel": "The Wall Street Journal",
-   "tag": "財經",
-   "title": "Behind Costco's Treasure-Hunt Shopping Strategy | WSJ The Economics Of",
-   "minutes": null,
-   "zh": "好市多：為什麼每次都買超過",
-   "why": "賣場怎麼排、東西為什麼一直換，背後有一套讓你逛更久的算盤",
-   "start": 59,
-   "seg": 1,
-   "sec": 368,
-   "one": {
-    "h": "Why shoppers stay longer",
-    "who": "The Wall Street Journal, on how Costco sets up its stores",
-    "s": 59,
-    "e": [
-     108,
-     148,
-     169,
-     192
-    ],
-    "q": [
-     {
-      "q": "Why does Costco always have new and different deals?",
-      "o": [
-       "To follow the four seasons",
-       "Because its suppliers run out",
-       "So customers explore and shop longer"
-      ],
-      "a": 2,
-      "t": 79,
-      "x": "People who explore the store shop longer and buy more",
-      "k": "Encouraging customers to explore"
-     },
-     {
-      "q": "What happened to one shopper?",
-      "o": [
-       "They ended up with a whole cart",
-       "They got lost in the store",
-       "They went home with nothing"
-      ],
-      "a": 0,
-      "t": 91,
-      "x": "The plan was a few items, but the cart was full at the end",
-      "k": "Ended up with the whole entire cart"
-     },
-     {
-      "q": "How do shoppers feel when the store keeps changing?",
-      "o": [
-       "They get tired of it",
-       "They have a sense of urgency",
-       "They trust it less"
-      ],
-      "a": 1,
-      "t": 97,
-      "x": "The item may be gone next time, so they buy it today",
-      "k": "A sense of urgency"
-     },
-     {
-      "q": "Where does Costco make most of its money?",
-      "o": [
-       "From selling food",
-       "From membership dues",
-       "From its own brand"
-      ],
-      "a": 1,
-      "t": 141,
-      "x": "Members pay every year, and that is most of the money",
-      "k": "Membership dues"
-     },
-     {
-      "q": "What is against Costco's internal code?",
-      "o": [
-       "Raising the price to increase profit",
-       "Selling food from other countries",
-       "Giving money back to members"
-      ],
-      "a": 0,
-      "t": 162,
-      "x": "It earns from members and sells things as cheaply as possible",
-      "k": "Raise the price on something"
-     },
-     {
-      "q": "Why are goods left on big pallets?",
-      "o": [
-       "It looks more modern",
-       "It keeps the food fresh",
-       "It saves labor and time"
-      ],
-      "a": 2,
-      "t": 183,
-      "x": "Nobody has to put each product on the shelf",
-      "k": "A little bit of labor savings"
-     }
-    ],
-    "ph": [
-     {
-      "k": "e0p3dt7b",
-      "en": "draw you in",
-      "df": "make you interested so you come closer",
-      "t": 65,
-      "ex": "A clear title will draw you in and make you read more"
-     },
-     {
-      "k": "e1xtg6jh",
-      "en": "end up with",
-      "df": "have something in the end that you did not plan",
-      "t": 94,
-      "ex": "We ended up with two printers and no paper"
-     },
-     {
-      "k": "e10j80p8",
-      "en": "a sense of urgency",
-      "df": "a feeling that you must act soon",
-      "t": 99,
-      "ex": "The email had a sense of urgency, so I called right away"
-     }
-    ],
-    "wpm": 203,
-    "z": [
-     {
-      "q": "Why do people say wow?",
-      "o": [
-       "A good discount",
-       "A free coffee"
-      ],
-      "a": 0,
-      "t": 69,
-      "x": "The price is a wow price because it is such a good discount",
-      "k": "Such a good discount"
-     },
-     {
-      "q": "How much did one shopper plan to buy?",
-      "o": [
-       "A few items",
-       "A full cart"
-      ],
-      "a": 0,
-      "t": 90,
-      "x": "The plan was only a few items",
-      "k": "Just going to get a few items"
-     },
-     {
-      "q": "How does the store feel next time?",
-      "o": [
-       "The same",
-       "Not the same"
-      ],
-      "a": 1,
-      "t": 94,
-      "x": "It does not feel the same as the last time",
-      "k": "Doesn't feel the same"
-     }
-    ]
-   }
-  },
-  {
    "id": "tkfq__rdoD0",
    "channel": "The Wall Street Journal",
    "tag": "公司故事",
@@ -443,6 +287,136 @@
    }
   },
   {
+   "id": "jA5rB24dNrQ",
+   "channel": "The Wall Street Journal",
+   "tag": "財經",
+   "title": "T.J. Maxx’s Recession-Proof Pricing Strategy, Explained | WSJ The Economics Of",
+   "minutes": null,
+   "zh": "TJ Maxx：名牌折扣店的採購祕訣",
+   "why": "別家的麻煩怎麼變成它的貨源，採購員當場就能談生意",
+   "start": 212,
+   "seg": 1,
+   "sec": 353,
+   "one": {
+    "h": "Door to floor",
+    "who": "The Wall Street Journal, on the discount store TJ Maxx",
+    "s": 212,
+    "e": [
+     261,
+     290
+    ],
+    "q": [
+     {
+      "q": "What is TJ Maxx better at than department stores?",
+      "o": [
+       "Making its own clothes",
+       "Buying things quickly",
+       "Selling online"
+      ],
+      "a": 1,
+      "t": 231,
+      "x": "Department stores can take weeks, TJ Maxx decides at once",
+      "k": "Buys the merchandise quickly"
+     },
+     {
+      "q": "What problem does the bathing suit brand have?",
+      "o": [
+       "It is stuck with extra suits",
+       "It has no more to sell",
+       "It chose a bad color"
+      ],
+      "a": 0,
+      "t": 216,
+      "x": "It has extra bathing suits, so it is happy to sell them cheaply",
+      "k": "Stuck with extra bathing suits"
+     },
+     {
+      "q": "What does \"door to floor in 24\" mean?",
+      "o": [
+       "The store never closes",
+       "There are 24 kinds of goods",
+       "New goods are on the floor by the end of the day"
+      ],
+      "a": 2,
+      "t": 243,
+      "x": "Goods that arrive in the morning are on sale by the end of the day",
+      "k": "By the end of that day"
+     },
+     {
+      "q": "Why do shoppers buy right away?",
+      "o": [
+       "The staff ask them to",
+       "It may be sold out",
+       "The price goes up at night"
+      ],
+      "a": 1,
+      "t": 284,
+      "x": "If they wait, it may be sold out or hard to find",
+      "k": "It may be sold out"
+     }
+    ],
+    "ph": [
+     {
+      "k": "e1lin1fg",
+      "en": "be stuck with",
+      "df": "have something you do not want and cannot get rid of",
+      "t": 219,
+      "ex": "We are stuck with this old system until June"
+     },
+     {
+      "k": "e1ted6ou",
+      "en": "cut a deal",
+      "df": "agree on something in business",
+      "t": 224,
+      "ex": "The two teams cut a deal and shared the budget"
+     },
+     {
+      "k": "e0bq6gl6",
+      "en": "on the other hand",
+      "df": "used to show a different side",
+      "t": 229,
+      "ex": "The new phone is fast, but on the other hand, it is heavy"
+     }
+    ],
+    "wpm": 212,
+    "z": [
+     {
+      "q": "How does TJ Maxx buy things?",
+      "o": [
+       "Slowly",
+       "Quickly"
+      ],
+      "a": 1,
+      "t": 231,
+      "x": "It buys the merchandise quickly",
+      "k": "Buys the merchandise quickly"
+     },
+     {
+      "q": "What does the brand have too many of?",
+      "o": [
+       "Bathing suits",
+       "Winter coats"
+      ],
+      "a": 0,
+      "t": 216,
+      "x": "The brand is stuck with extra bathing suits",
+      "k": "Stuck with extra bathing suits"
+     },
+     {
+      "q": "How many hours from door to floor?",
+      "o": [
+       "48",
+       "24"
+      ],
+      "a": 1,
+      "t": 237,
+      "x": "They say door to floor in 24",
+      "k": "Door to floor in 24"
+     }
+    ]
+   }
+  },
+  {
    "long": true,
    "id": "fWtz2rP38vs",
    "channel": "Lenny's Podcast",
@@ -534,11 +508,15 @@
   {
    "id": "BOHG-TGip3Q",
    "date": "2027-01-02"
+  },
+  {
+   "id": "tkfq__rdoD0",
+   "date": "2027-01-03"
   }
  ],
  "feedback": {},
- "date": "2027-01-02",
- "updated": "2027-01-01T21:04:15.066Z",
+ "date": "2027-01-03",
+ "updated": "2027-01-02T18:59:32.233Z",
  "phrases": [
   {
    "id": "BOHG-TGip3Q",
