@@ -1,0 +1,61 @@
+{
+ "date": "2027-01-02",
+ "items": [
+  {
+   "section": "tw",
+   "type": "News",
+   "source": "Korea Times (Yonhap)",
+   "title": "Korea's exports double in December",
+   "url": "https://www.koreatimes.co.kr/economy/20270101/koreas-monthly-exports-hit-1413-bil-in-dec-on-record-chip-sales",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "Korea December exports",
+   "published": "2027-01-01",
+   "tier": "原始報導",
+   "confirm": "https://nglobenews.com/en/article/south-korea-exports-record-141-billion-december-chips-258-percent-2026-full-year-1-19-trillion-2027-01-01",
+   "why": "Korea's exports are an early read on the global chip cycle"
+  },
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Global Times",
+   "title": "China's factories shrink again",
+   "url": "https://www.globaltimes.cn/page/202612/1377244.shtml",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "China December PMI",
+   "published": "2026-12-31",
+   "tier": "原始報導",
+   "confirm": "https://www.hurriyetdailynews.com/chinas-factory-activity-contracts-for-third-straight-month-231234",
+   "why": "China's demand drives orders for suppliers across Asia"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "Jan 8 US December jobs",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "Jan 8 US December jobs",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": ""
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "Fed",
+   "title": "Jan 26-27 Fed meeting",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?os=0",
+   "length": "",
+   "verified": "webfetch",
+   "event": "Jan 26-27 Fed meeting",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": ""
+  }
+ ]
+}

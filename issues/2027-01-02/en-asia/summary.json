@@ -1,0 +1,36 @@
+{
+ "date": "2027-01-02",
+ "subject": "📬 Jan 2 | Korea's December exports double to a record",
+ "headline": "AI chips keep Asia's exports booming, but China's demand is still cool",
+ "takeaways": [
+  "Korea's December exports doubled to a record. AI chip demand is still running hot.",
+  "China's factories shrank for a third month. Weak demand there could weigh on Asian suppliers.",
+  "US jobs data lands Jan 8. Strong hiring could push the Fed toward another hike."
+ ],
+ "takeaway_events": [
+  "Korea December exports",
+  "China December PMI",
+  "Jan 8 US December jobs"
+ ],
+ "items": 2,
+ "dropped": [
+  {
+   "title": "Yen ends 2026 at 40-year year-end low",
+   "why": "Nikkei page could not be opened; other sources were aggregators"
+  },
+  {
+   "title": "TSMC price hike reports",
+   "why": "Supply-chain reports only; TSMC declined to comment; first reported Dec 29"
+  }
+ ],
+ "leads": [
+  {
+   "outlet": "Nikkei Asia",
+   "top": [
+    "China's BYD relies on foreign markets to notch 6th straight year of growth",
+    "Yen closes 2026 at 40-year-end low against dollar, but not weakest major currency"
+   ]
+  }
+ ],
+ "notes": "Quiet post-holiday Saturday; 2 items. China PMI released Dec 31, not covered on Jan 1. markets_world.js failed, used markets_table.js --en offline."
+}
