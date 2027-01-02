@@ -1,0 +1,61 @@
+{
+ "date": "2027-01-02",
+ "items": [
+  {
+   "section": "macro",
+   "type": "News",
+   "source": "Eunews",
+   "title": "EU's Russian LNG ban begins",
+   "url": "https://www.eunews.it/en/2026/12/30/eu-to-halt-russian-lng-imports-from-1-january-as-last-contract-with-moscow-ends/",
+   "length": "3-min read",
+   "verified": "webfetch",
+   "event": "EU Russian LNG ban",
+   "published": "2026-12-30",
+   "tier": "原始報導",
+   "confirm": "https://oilprice.com/Energy/Crude-Oil/Europes-Russian-LNG-Ban-Arrives-With-Gas-Storage-at-Five-Year-Low.amp.html",
+   "why": "Europe loses a big gas supplier mid-winter with storage already low"
+  },
+  {
+   "section": "macro",
+   "type": "Official",
+   "source": "German Labour Ministry",
+   "title": "Germany lifts minimum wage to €14.60",
+   "url": "https://www.bmas.de/EN/Labour/Minimum-Wage/the-minimum-wage-questions-and-answers.html",
+   "length": "2-min read",
+   "verified": "webfetch",
+   "event": "Germany minimum wage 2027",
+   "published": "2027-01-01",
+   "tier": "一手",
+   "confirm": "https://en.ilsole24ore.com/art/berlin-raises-minimum-wage-1460-euro-2027-AHYfzdQD",
+   "why": "Europe's biggest economy raised pay for millions of workers, which feeds into prices"
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "ECB",
+   "title": "Jan 6 eurozone inflation",
+   "url": "https://www.ecb.europa.eu/press/calendars/statscal/ges/html/sthicp.fr.html",
+   "length": "",
+   "verified": "webfetch",
+   "event": "Jan 6 eurozone inflation",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": ""
+  },
+  {
+   "section": "calendar",
+   "type": "Official",
+   "source": "BLS",
+   "title": "Jan 8 US jobs report",
+   "url": "https://www.bls.gov/schedule/2027/01_sched_list.htm",
+   "length": "",
+   "verified": "webfetch",
+   "event": "Jan 8 US jobs report",
+   "published": "",
+   "tier": "一手",
+   "confirm": "",
+   "why": ""
+  }
+ ]
+}
